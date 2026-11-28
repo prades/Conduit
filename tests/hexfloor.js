@@ -74,7 +74,7 @@ check('its stairs come in pairs that lead to each other, each on floor', () => {
 check('nothing of the map is left out: the electrical domain is reached by its door by the junction', () => { same(on('JSON.stringify(FACILITY_MAP._hexCut || [])'), '[]', 'left out'); });
 check('its furnishing is in (approved 2026-11-28): every piece a kind with a sheet; the junction, mech bay, charger and tuning bench back with their stations; the electrical domain\'s door by the junction, shut until it is repaired', () => {
     const r = JSON.parse(on(`(() => { const F = facilityBuild({ snap: true }), fur = HEX_FLOOR_MAP.props.map(p => p.id), S = F.solids.filter(s => fur.includes(s.id));
-        return JSON.stringify({ n: fur.length, built: S.length, nosheet: S.filter(s => !PS_FAMILY[s.kind]).map(s => s.kind), st: ['st_junction', 'st_mech_bay', 'st_charger', 'st_tune_bench', 'st_sequencer', 'st_serum_hood', 'st_clone_bay', 'st_analysis_bench'].filter(id => !F.stations.some(x => x.id === id)),
+        return JSON.stringify({ n: fur.length, built: S.length, nosheet: S.filter(s => !PS_FAMILY[s.kind] && s.kind !== 'pool').map(s => s.kind), st: ['st_junction', 'st_mech_bay', 'st_charger', 'st_tune_bench', 'st_sequencer', 'st_serum_hood', 'st_clone_bay', 'st_analysis_bench'].filter(id => !F.stations.some(x => x.id === id)),
             door: (F.portals.find(p => p.id === 'portal_lobby_elec') || {}).needs || null, turned: S.filter(s => typeof s.face === 'number').length, domain: !!F.byId.get('elec_servers') && !(FACILITY_MAP._hexCut || []).length }); })()`));
     ok(r.n >= 80, 'pieces: ' + r.n); ok(r.turned >= 20, 'pieces turned to their wall: ' + r.turned); same(r.built, r.n, 'pieces in the built map'); same(r.nosheet.join(), '', 'kinds with no sheet'); same(r.st.join(), '', 'stations missing'); same(r.door, 'junction', 'the domain\'s door'); ok(r.domain, 'the domain');
 });
@@ -86,6 +86,12 @@ check('the furniture walls nothing off: from the Main Hallway\'s middle a walk r
         const seen = new Set([st]), q = [st]; while (q.length) { const [x, y] = q.shift().split(',').map(Number); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = K(x + dx, y + dy); if (cells.has(k) && !seen.has(k)) { seen.add(k); q.push(k); } } }
         return JSON.stringify({ all: cells.size, reached: seen.size }); })()`));
     ok(r.reached >= r.all * 0.97, 'reached ' + r.reached + ' of ' + r.all);
+});
+check('the fancy floor (the owner, 2026-11-28): two pools, water you cannot walk on but can where it is frozen; fountains on their back walls; hexagon steps rising to the top-floor door', () => {
+    const r = JSON.parse(on(`(() => { const F = facilityBuild({ snap: true }), P = F.solids.filter(s => s.kind === 'pool' && /^hx_pool_/.test(s.id)), c = P.map(s => [(s.bb[0] + s.bb[2]) / 2, (s.bb[1] + s.bb[3]) / 2]);
+        const dry = c.map(q => facilityWalkable(q[0], q[1], F)); F.ice = P.map(s => s.bb); const iced = c.map(q => facilityWalkable(q[0], q[1], F));
+        const K = F.solids.map(s => s.kind); return JSON.stringify({ pools: P.length, water: P.every(s => s.water), dry, iced, fountains: K.filter(k => k === 'hexfountain').length, steps: K.filter(k => /^hexstep\\d+$/.test(k)).length, levels: new Set(K.filter(k => /^hexstep\\d+$/.test(k))).size, door: K.filter(k => k === 'hextopdoor').length }); })()`));
+    same(r.pools, 2, 'pools'); ok(r.water, 'water'); ok(r.dry.every(v => !v), 'not walkable as water'); ok(r.iced.every(v => v), 'walkable frozen'); ok(r.fountains >= 4, 'fountains: ' + r.fountains); ok(r.steps >= 30 && r.levels >= 10, 'steps: ' + r.steps + ' on ' + r.levels + ' heights'); same(r.door, 1, 'the top-floor door');
 });
 check('hexFloorStart is there', () => { ok(on('typeof hexFloorStart') === 'function', 'hexFloorStart'); });
 

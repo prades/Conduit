@@ -38,7 +38,7 @@ const interiors = [];   // (the Experiment Lab is a bay of the floor: no part of
 // (the junction, the mech bay, the charger, the tuning bench, by today's ids), the electrical domain's door beside the junction (and with it the domain), and the Crystal on its hex
 const FUR = JSON.parse(fs.readFileSync(path.join(ROOT, 'design/maps/hex-ground-floor/furnishing.json'), 'utf8'));
 const one = o => { const q = Object.assign({}, o); if (q.room) q.room = ONE; if (q.rooms) q.rooms = q.rooms.map(r => r === 'elec_servers' ? r : ONE); delete q.corner; return q; };   // (the furnishing's zones are the one floor)
-const props = FUR.props.map(one), stations = FUR.stations.map(one);
+const props = (FUR.pools || []).map(one).concat(FUR.props.map(one)), stations = FUR.stations.map(one);   // (the pools first: water, kind pool, walkable only where frozen)
 portals.push(...FUR.portals.map(one)); connections.push(...FUR.connections.map(one));
 if (FUR.crystal) ch.objects[0].at = FUR.crystal.map(v => Math.round(v));
 const out = { place: PLACE, rooms, interiors, openings, connections, portals, props, stations, removes, replaces, keep };

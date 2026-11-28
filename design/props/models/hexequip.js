@@ -192,16 +192,48 @@
     return { g };
   }
 
+  // ═════════ THE FANCY FLOOR (the owner, 2026-11-28: "I want this place to look like really fancy"): the staircase's hexagon steps, the top-floor door, the pools' wall fountains ═════════
+  // A STEP of the spiral staircase ("a spiral staircase in spirit. It should have hexagonal steps as it ascends"): a hexagon column, one hex of the floor, hexstep0 the lowest to hexstep11 the
+  // highest (a quarter of a tile to three tiles: provisional), a pale stone tread with a lit edge, a darker shaft
+  const STEP_N = 12, STEP_TOP = 3.0, stepH = i => 0.25 + (STEP_TOP - 0.25) * i / (STEP_N - 1);
+  const stone = S.std('#e9eef2', 0.15, 0.45), stoneDk = S.std('#aab6c0', 0.3, 0.55), gold = S.std('#d9b45a', 0.85, 0.3);
+  function step(i) {
+    const g = G(), h = stepH(i), R2 = 0.56;
+    g.add(at(hexB(R2 * 0.94, h - 0.08, stoneDk, 0.012), 0, 0, 0)); g.add(at(hexB(R2, 0.08, stone, 0.014), 0, h - 0.08, 0)); g.add(at(hexB(R2 + 0.006, 0.014, gold, 0.003), 0, h - 0.1, 0));
+    g.add(at(hexB(R2 * 0.6, 0.006, S.glow('#bfefff', 0.5), 0.001), 0, h + 0.001, 0));
+    return { g };
+  }
+  // THE TOP-FLOOR DOOR ("where the top floor door should be"): a landing at the staircase's height and on it a tall double door in a gold frame, shut (the floor above is not built)
+  function topdoor() {
+    const g = G(), h = STEP_TOP, R2 = 0.56;
+    g.add(at(hexB(R2 * 0.94, h - 0.08, stoneDk, 0.012), 0, 0, 0)); g.add(at(hexB(R2, 0.08, stone, 0.014), 0, h - 0.08, 0));
+    const d = G(); d.position.set(0, h, 0); g.add(d);
+    for (const x of [-0.42, 0.42]) d.add(at(cbox(0.1, 1.5, 0.14, 0.02, gold), x, 0.75, 0)); d.add(at(cbox(0.94, 0.12, 0.14, 0.02, gold), 0, 1.5, 0));
+    for (const x of [-0.19, 0.19]) { d.add(at(cbox(0.36, 1.42, 0.06, 0.012, S.std('#243042', 0.6, 0.35)), x, 0.72, 0)); d.add(at(cbox(0.24, 0.9, 0.012, 0.004, mt.glassTint), x, 0.86, 0.036)); d.add(at(cbox(0.03, 0.2, 0.03, 0.006, gold), x * 0.2, 0.7, 0.05)); }
+    d.add(at(cbox(0.3, 0.07, 0.02, 0.004, red), 0, 1.62, 0.07));
+    return { g };
+  }
+  // A WALL FOUNTAIN ("a pool there with a fountain feature on the back wall"): a tall stone back, a gold spout, a sheet of water falling into a hexagon basin standing in the pool
+  function fountain() {
+    const g = G(), water = S.glow('#7fe6ff', 0.75), R2 = 0.5;
+    g.add(at(hexB(R2, 0.3, stone, 0.02), 0, 0, 0)); g.add(at(hexB(R2 * 0.84, 0.02, water, 0.002), 0, 0.3, 0));
+    g.add(at(cbox(0.7, 1.7, 0.16, 0.03, stone), 0, 0.85, -0.36)); g.add(at(cbox(0.78, 0.1, 0.2, 0.02, gold), 0, 1.72, -0.36));
+    g.add(at(cbox(0.22, 0.1, 0.2, 0.02, gold), 0, 1.25, -0.24));
+    const sheet = new T.Mesh(new T.PlaneGeometry(0.18, 0.95), new T.MeshBasicMaterial({ color: new T.Color('#9ff0ff').convertSRGBToLinear(), transparent: true, opacity: 0.7, toneMapped: false, side: T.DoubleSide })); g.add(at(sheet, 0, 0.78, -0.15));
+    g.add(at(hexB(0.1, 0.5, gold, 0.01), 0, 0.3, 0.12));
+    return { g };
+  }
   const KINDS = { hexrack: rack, hexpallet: pallet, hexsofa: sofa, hextable: table, hexcoffee: coffee, hexbench: bench, hexrail: rail, hexhatch: hatch };
   const CORNERS = { hexcool: cool, hexshelf: shelf, hexplanter: planter, hexrelay: relay, hexflood: flood };
   // THE GAME'S CORNER PIECES (design/maps/hex-ground-floor/furnishing.json cornerKinds): kind + its corner's angle (60 or 120) + 'r' + its turn in twelfths of a round, so the floor's 2D sprite is
   // baked already turned to the corner it fills. Built with its corner at the origin opening along +x, turned, then moved so the middle of its outline's box is the origin (where the game draws it).
-  const USED = ['hexcool120r3', 'hexcool120r5', 'hexflood120r11', 'hexflood120r5', 'hexflood120r7', 'hexplanter120r11', 'hexplanter120r5', 'hexshelf120r1', 'hexshelf120r3', 'hexshelf120r5'];
+  const USED = ['hexcool120r3', 'hexcool120r7', 'hexplanter120r5', 'hexshelf120r1', 'hexshelf120r3', 'hexshelf120r5'];
   function turnedCorner(kind, foot, r12) {
     const inner = CORNERS[kind](foot).g, phi = r12 * PI / 6, F = FOOT[foot].map(([x, z]) => [x * Math.cos(phi) - z * Math.sin(phi), x * Math.sin(phi) + z * Math.cos(phi)]);
     const xs = F.map(p => p[0]), zs = F.map(p => p[1]), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2;
     const t = G(); t.rotation.y = -phi; t.add(inner); const g = G(); t.position.set(-cx, 0, -cz); g.add(t); return { g };
   }
+  KINDS.hextopdoor = topdoor; KINDS.hexfountain = fountain; for (let i = 0; i < STEP_N; i++) KINDS['hexstep' + i] = () => step(i);
   const variants = Object.keys(KINDS).concat(['hexsofa.2x1', 'hexbench.2x1', 'hexstairs']).filter(v => v !== 'hexsofa' && v !== 'hexbench').concat(USED);
   PROPS.hexequip = { variants, canvas: [700, 700], exposure: 0.95, build(name) {
     const [kind, v] = name.split('.');

@@ -90,9 +90,16 @@ _E = (O[at(6.47, 16.89)][0], O[at(6.47, 16.89)][1]); _s = 5.0; _c = (_E[0] - _s,
 LAB = [(_c[0] + _s * math.cos(math.radians(a_)), _c[1] - _s * math.sin(math.radians(a_))) for a_ in (0, 60, 120, 180, 240, 300)]
 rooms.append({'id': 'hx_lab', 'label': 'Experiment Lab', 'polygon': [[round(x, 3), round(y, 3)] for x, y in LAB], 'edge_kinds': ['open', 'wall', 'wall', 'wall', 'wall', 'open']})
 _all = unary_union([Polygon(r['polygon']).buffer(0.002) for r in rooms]).buffer(-0.002)
+# THE WATER FEATURE'S PLACE (the owner, 2026-11-28, marking the plan: "the top trapezoid is going to be a water feature. It's going to have a back wall and then a fountain area or a pool area";
+# "the wall is going to block off some of the server area now"): the lower part of the blocked-off area 3 is opened as floor (the pool lies in it and on into the Servers), and its back wall, a
+# tile thick along y = 9, runs west from area 3 across the Servers' floor
+POOL_A = [(17.6, 9.0), (36.63, 9.0), (34.35, 12.94), (19.87, 12.94)]
+_n3 = Polygon([(26.0, 9.0), (36.63, 9.0), (34.35, 12.95), (28.39, 12.95)])
+_all = _all.union(_n3.buffer(0.01)).buffer(0)
+_bw = _box(17.6, 8.0, 26.8, 9.0)
 _lw = _box(J[0] - 1.6, J[1], LEND[0], J[1] + 1.0)                                  # the Lounge's wall
 _dg = Polygon([(A[0] + 0.001, A[1]), (A[0] - 1.0, A[1]), (P1[0] - 1.0 + 0.6 * k, P1[1] + 0.6), (P1[0] + 0.001 + 0.6 * k, P1[1] + 0.6)])   # the diagonal wall, run on a little into the wedge
-_fl = _all.difference(_lw).difference(_dg)
+_fl = _all.difference(_lw).difference(_dg).difference(_bw)
 if _fl.geom_type != 'Polygon': _fl = max(_fl.geoms, key=lambda g: g.area)
 _V = list(_fl.exterior.coords)[:-1]
 if _fl.exterior.is_ccw: _V = _V[::-1]
@@ -101,10 +108,13 @@ while _m:   # corners on a straight run taken out
     _m = False
     for i in range(len(_V)):
         p0, p1, p2 = _V[i - 1], _V[i], _V[(i + 1) % len(_V)]
-        if abs((p1[0] - p0[0]) * (p2[1] - p1[1]) - (p1[1] - p0[1]) * (p2[0] - p1[0])) < 1e-4 or math.hypot(p2[0] - p1[0], p2[1] - p1[1]) < 0.02: _V = _V[:i] + _V[i + 1:]; _m = True; break
+        if abs((p1[0] - p0[0]) * (p2[1] - p1[1]) - (p1[1] - p0[1]) * (p2[0] - p1[0])) < 1e-4 or math.hypot(p2[0] - p1[0], p2[1] - p1[1]) < 0.3: _V = _V[:i] + _V[i + 1:]; _m = True; break   # (and a corner with a stub of an edge after it)
 _D = json.load(open(os.path.join(HERE, 'rooms.json')))
 _D['rooms'] = rooms
 _D['floor'] = [[round(x, 3), round(y, 3)] for x, y in _V]
+_D['pools'] = [{'id': 'hx_pool_a', 'polygon': POOL_A, 'back': [POOL_A[0], POOL_A[1]]},   # (each with its back wall, where its fountains stand)
+               {'id': 'hx_pool_b', 'polygon': [(16.52, 20.75), (20.8, 20.75), (13.38, 33.55), (10.92, 29.42)], 'back': [(16.52, 20.75), (10.92, 29.42)]}]
+_D['top_door'] = [(45.65, 19.33), (42.2, 23.25)]   # (the owner: the thick line by the staircase "is actually where the top floor door should be")
 _D['hangout'] = next(r['polygon'] for r in rooms if r['id'] == 'lab_hallway')
 json.dump(_D, open(os.path.join(HERE, 'rooms.json'), 'w'), indent=1)
 print('one floor:', len(_V), 'corners,', round(Polygon(_V).area), 'tiles; holes:', len(_fl.interiors))

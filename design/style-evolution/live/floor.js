@@ -392,7 +392,7 @@ function buildLabFloor(lab, P0, how) {
   // THE SEWERS' WATER (the sewers' own, below): a room's river and pools (solids of kind river and pool) have no floor, nor a bridge's tiles (decor bridge_deck: a grating over the water)
   const inPoly = (x, y, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
   const wet = new Map(), banks = [];   // (wet: a tile's key -> { room, deck, body, h }; banks: a floor tile's edge onto water, [x, y, dx, dy, h, room])
-  if (live) for (const rec of recs) { const waters = rec.solids.filter(s => (s.kind === 'river' || s.kind === 'pool') && s.poly), decks = (rec.decor || []).filter(d => d.kind === 'bridge_deck' && d.rect);
+  if (live) for (const rec of recs) { if (hexIds.has(rec.id)) continue;   /* (THE HEXAGON GROUND FLOOR's pools are drawn by their own outlines, straight-edged: below) */ const waters = rec.solids.filter(s => (s.kind === 'river' || s.kind === 'pool') && s.poly), decks = (rec.decor || []).filter(d => d.kind === 'bridge_deck' && d.rect);
     if (!waters.length) continue;
     for (const c of rec.cells) { const x = c[0], y = c[1], w = waters.find(s => inPoly(x, y, s.poly)), dk = decks.find(d => x > d.rect[0] && x < d.rect[2] && y > d.rect[1] && y < d.rect[3]);
       if (w || dk) wet.set(K(x, y), { room: rec.id, deck: !!dk, body: w ? w.id : 'river', h: hAt(x, y) }); } }
@@ -501,14 +501,24 @@ function buildLabFloor(lab, P0, how) {
     const streaks = () => canvasTex(64, 64, (g, w, h) => { g.fillStyle = '#b8b8b8'; g.fillRect(0, 0, w, h); for (let i = 0; i < 18; i++) { const x = rnd(i, 1, 21) * w, y = rnd(i, 2, 22) * h, L = 8 + rnd(i, 3, 23) * 16; g.fillStyle = 'rgba(255,255,255,' + (0.3 + rnd(i, 4, 24) * 0.5).toFixed(2) + ')'; g.fillRect(x, y, L, 1.6); g.fillRect(x - w, y, L, 1.6); } }, { repeat: true });
     const bodies = new Map(); for (const [k, v] of wet) { const [x, y] = k.split(',').map(Number); let b = bodies.get(v.body); if (!b) bodies.set(v.body, b = { cells: [], room: v.room }); b.cells.push([x, y, v.h]); }
     const sdLo = new Map(), SD_FILL = 15 / UH;   // (sdLo: a dungeon water tile's key -> its body's lowest height; SD_FILL: how far over that its water stands)
-    for (const [id, b] of bodies) { const q = quads(), tex = streaks(), mat = new T.MeshBasicMaterial({ map: tex, color: 0x2e7a1e }), f = id !== 'river' && typeof FP_POOL_FLOW !== 'undefined' && FP_POOL_FLOW[id] ? FP_POOL_FLOW[id] : [1, 0], fL = Math.hypot(f[0], f[1]) || 1;
+    for (const [id, b] of bodies) { const q = quads(), tex = streaks(), mat = new T.MeshBasicMaterial({ map: tex, color: hexIds.has(b.room) ? 0x3fc4ee : 0x2e7a1e }), f = id !== 'river' && typeof FP_POOL_FLOW !== 'undefined' && FP_POOL_FLOW[id] ? FP_POOL_FLOW[id] : [1, 0], fL = Math.hypot(f[0], f[1]) || 1;
       // (THE SEWER DUNGEON: one flat sheet of water a body, part way up its sloped sides, not a step a tile following the bank's heights. The owner, 2026-11-22: "the channels don't need to look like
       // they have stairs under them, under the water. It needs to be flat looking. It needs to have like an inverted trapezoid look". How full it stands, SD_FILL, is the agent's, provisional.)
       const sdB = isSd(b.room), lo = sdB ? Math.min(...b.cells.map(c => c[2])) : 0; if (sdB) for (const c of b.cells) sdLo.set(K(c[0], c[1]), lo);
       const fill = sdB ? Math.max(SD_FILL, (Math.max(...b.cells.map(c => c[2])) - lo) * 0.45) : 0;   /* (a channel with banks stands a little under half full, however deep it is: "a really deep channel that is not all the way full") */
       for (const [x, y, h] of b.cells) { const y0 = sdB ? lo + fill : h - S, C = [[x - 0.5, y0, y + 0.5], [x + 0.5, y0, y + 0.5], [x + 0.5, y0, y - 0.5], [x - 0.5, y0, y - 0.5]]; putQuad(q, C[0], C[1], C[2], C[3], [0, 1, 0], WHITE, C.map(c => [c[0] / 3, -c[2] / 3])); }
-      const m = quadMesh([{ q, mat }]); m.userData.noInk = true; m.userData.dynamic = true; m.userData.water = true; rooms[b.room].g.add(m); waters.push({ mat, tex, fl: [f[0] / fL, f[1] / fL], m, id, sd: sdB }); }
+      const m = quadMesh([{ q, mat }]); m.userData.noInk = true; m.userData.dynamic = true; m.userData.water = true; rooms[b.room].g.add(m); waters.push({ clean: hexIds.has(b.room), mat, tex, fl: [f[0] / fL, f[1] / fL], m, id, sd: sdB }); }
    // (dynamic: left out of the view's merging, so its colour can change)
+    // THE HEXAGON GROUND FLOOR'S POOLS (the owner, 2026-11-28: "the walls or the perimeter of the pool should be straight"): each drawn by its own outline, not tile by tile: a sheet of clear
+    // water just over the floor and a low gold kerb along every edge of the outline, straight from corner to corner
+    for (const rec of recs) { if (!hexIds.has(rec.id)) continue; for (const so of rec.solids) { if (so.kind !== 'pool' || !so.poly) continue;
+      const q = quads(), kq = quads(), tex = streaks(), mat = new T.MeshBasicMaterial({ map: tex, color: 0x3fc4ee }), h0 = baseOf(rec.id), P = so.poly, cx0 = P.reduce((a, c) => a + c[0], 0) / P.length, cy0 = P.reduce((a, c) => a + c[1], 0) / P.length;
+      polyTop(q, P, h0 + 0.05, WHITE, c => [c[0] / 3, -c[1] / 3]);
+      for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 1e-6) continue; let n = [(b[1] - a[1]) / L, -(b[0] - a[0]) / L]; if ((a[0] + b[0]) / 2 * n[0] + (a[1] + b[1]) / 2 * n[1] < cx0 * n[0] + cy0 * n[1]) n = [-n[0], -n[1]];   // (n: out of the pool)
+        const W = 0.14, ao = [a[0] + n[0] * W, a[1] + n[1] * W], bo = [b[0] + n[0] * W, b[1] + n[1] * W], top = h0 + 0.16;
+        polyTop(kq, [a, b, bo, ao], top, WHITE); segQuad(kq, ao, bo, n, h0, top, WHITE, 0, 1); segQuad(kq, a, b, [-n[0], -n[1]], h0, top, WHITE, 0, 1); }
+      const m = quadMesh([{ q, mat }]); m.userData.noInk = true; m.userData.dynamic = true; m.userData.water = true; rooms[rec.id].g.add(m); waters.push({ clean: true, mat, tex, fl: [1, 0], m, id: so.id, sd: false });
+      const km = quadMesh([{ q: kq, mat: new T.MeshStandardMaterial({ color: new T.Color('#d9b45a').convertSRGBToLinear(), roughness: 0.35, metalness: 0.8 }) }]); km.castShadow = km.receiveShadow = true; rooms[rec.id].g.add(km); } }
     // THE SEWER DUNGEON'S BEDS: under every body of its water one smooth concrete surface, a flat bottom and sloped sides (the inverted trapezoid), always there: seen above the water's
     // line, and whole when the water is gone ("Empty: walk the bed"). A tile's corner is as high as the tiles round it: the mean of the water tiles there; at a bank's lip, the walkway's own height.
     { const bt = quads(), by2 = new Map(), cornerH = (cx, cy) => { let sum = 0, n = 0, fl = -1e9, bank = true; for (const [ox, oy] of [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]]) { const k = K(cx + ox, cy + oy), w = wet.get(k);
@@ -529,14 +539,16 @@ function buildLabFloor(lab, P0, how) {
       for (const [room, q] of by2) { const bed = quadMesh([{ q, mat: P0.sdBed || (P0.sdBed = std('#46555b', { roughness: 0.9 })) }]); bed.receiveShadow = true; bed.userData.inkKey = 'floor'; rooms[room].g.add(bed); } }
     // the banks down to it, and the hazard stripe along their lips (yellow and black, four a tile)
     const stripes = canvasTex(64, 8, (g, w, h) => { for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#141414' : '#f2c11a'; g.beginPath(); g.moveTo(i * 8, h); g.lineTo(i * 8 + 8, h); g.lineTo(i * 8 + 12, 0); g.lineTo(i * 8 + 4, 0); g.fill(); } g.fillStyle = '#f2c11a'; g.beginPath(); g.moveTo(-4, h); g.lineTo(4, h); g.lineTo(8, 0); g.lineTo(0, 0); g.fill(); }, { repeat: true });
-    const bankMat = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, vertexColors: true }), lipMat = new T.MeshStandardMaterial({ map: stripes, roughness: 0.7 }), BANK = lin3('#1d2422');
+    const bankMat = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, vertexColors: true }), lipMat = new T.MeshStandardMaterial({ map: stripes, roughness: 0.7 }), BANK = lin3('#1d2422'), POOLBANK = lin3('#cfd9df'), rimMat = new T.MeshStandardMaterial({ color: new T.Color('#d9b45a').convertSRGBToLinear(), roughness: 0.35, metalness: 0.8 });
     const damOf = new Set(recs.flatMap(r => r.dam || [])), TRASH = ['#4a3c2c', '#3a3f3a', '#55432f', '#33403d', '#4b4a44'].map(lin3);   // (the dam's pools: their banks the dam's face of compacted trash, no stripe: the rim's junk along them, below)
     const byRoomBanks = new Map(); for (const bk of banks) { let e = byRoomBanks.get(bk[5]); if (!e) byRoomBanks.set(bk[5], e = { side: quads(), lip: quads() }); const [x, y, dx, dy, h] = bk, wq = wet.get(K(x + dx, y + dy));
       if (wq && damOf.has(wq.body)) { sideQuad(e.side, x, y, dx, dy, h - S - 0.1, h, TRASH[Math.abs(x * 7 + y * 13 + dx * 3 + dy * 5) % 5], 0, 1); continue; }
+      if (hexIds.has(bk[5])) { sideQuad(e.side, x, y, dx, dy, h - S - 0.1, h, POOLBANK, 0, 1); const W = 0.12, ex = x + dx * 0.5, ez = y + dy * 0.5, ax = dy !== 0, cx = ex - dx * W / 2, cz = ez - dy * W / 2, hx = ax ? 0.5 : W / 2, hz = ax ? W / 2 : 0.5, yy = h + 0.004;   // (THE HEXAGON GROUND FLOOR's pools: pale stone sides and a gold rim, no hazard stripe: the owner, 2026-11-28, "I want this place to look like really fancy")
+        putQuad(e.rim || (e.rim = quads()), [cx - hx, yy, cz + hz], [cx + hx, yy, cz + hz], [cx + hx, yy, cz - hz], [cx - hx, yy, cz - hz], [0, 1, 0], WHITE); continue; }
       sideQuad(e.side, x, y, dx, dy, h - S - 0.1, h, BANK, 0, 1);
       const W = 0.1, ex = x + dx * 0.5, ez = y + dy * 0.5, ax = dy !== 0, cx = ex - dx * W / 2, cz = ez - dy * W / 2, hx = ax ? 0.5 : W / 2, hz = ax ? W / 2 : 0.5, yy = h + 0.004;   // (the stripe along the edge, on the floor)
       const C = [[cx - hx, yy, cz + hz], [cx + hx, yy, cz + hz], [cx + hx, yy, cz - hz], [cx - hx, yy, cz - hz]]; putQuad(e.lip, C[0], C[1], C[2], C[3], [0, 1, 0], WHITE, ax ? [[0, 0], [1, 0], [1, 1], [0, 1]] : [[0, 1], [0, 0], [1, 0], [1, 1]]); }
-    for (const [room, e] of byRoomBanks) { const m = quadMesh([{ q: e.side, mat: bankMat }, { q: e.lip, mat: lipMat }]); m.receiveShadow = true; m.userData.inkKey = 'floor'; rooms[room].g.add(m); }
+    for (const [room, e] of byRoomBanks) { const m = quadMesh([{ q: e.side, mat: bankMat }, { q: e.lip, mat: lipMat }].concat(e.rim ? [{ q: e.rim, mat: rimMat }] : [])); m.receiveShadow = true; m.userData.inkKey = 'floor'; rooms[room].g.add(m); }
     // a bridge's grating, with a rail each side (posts every half tile, 30 px: the amber rail on top, a grey one halfway) and the girder under each side down to the water
     const grate = canvasTex(64, 64, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#5c6873'; for (let i = 0; i < 8; i++) { g.fillRect(i * 8, 0, 2.5, h); g.fillRect(0, i * 8, w, 2.5); } g.fillRect(0, 0, w, 3); g.fillRect(0, 0, 3, h); }, { repeat: true });
     const grateMat = new T.MeshStandardMaterial({ map: grate, alphaTest: 0.5, transparent: false, side: T.DoubleSide, roughness: 0.5, metalness: 0.4 });
@@ -632,7 +644,7 @@ function buildLabFloor(lab, P0, how) {
         for (const gl of glows) gl.m.material.opacity = T0.g * gl.k * (0.7 + 0.3 * Math.sin(f0 * T0.p * 2 + gl.ph));
         if (T0.s !== nestWas || T0.g > 0.05) { nestWas = T0.s; for (const em of eggMeshes) { const M = em.material; if (T0.s === 'cleared') { M.color.set('#5e6356').convertSRGBToLinear(); M.emissive.setRGB(0, 0, 0); } else { M.color.set('#d3e6ae').convertSRGBToLinear(); M.emissive.set('#8cff5a').convertSRGBToLinear().multiplyScalar(T0.g * (0.3 + 0.1 * ph)); } } } }
       const c = gm ? gm.col('#6b2cc4') : null; if (!c || c === was) return; was = c;
-      for (const w of waters) w.mat.color.setStyle(c).convertSRGBToLinear();
+      for (const w of waters) if (!w.clean) w.mat.color.setStyle(c).convertSRGBToLinear();   // (a pool of THE HEXAGON GROUND FLOOR is clean water: it keeps its own blue, not the Sewers' colour)
       for (const fl of flows) if (fl.stops && fl.col) { fl.stops.forEach((st, r) => { cc.setStyle(gm.tone(st[0], st[1])).convertSRGBToLinear(); fl.col.setXYZW(r * 2, cc.r, cc.g, cc.b, st[2]); fl.col.setXYZW(r * 2 + 1, cc.r, cc.g, cc.b, st[2]); }); fl.col.needsUpdate = true; } };
     // (for the tests, tests/view3d.js: what was built, and the water's colour as the screen shows it)
     sewer.waterAt = (x, y) => { const v = wet.get(K(Math.round(x), Math.round(y))); return v ? v.h - S : null; };

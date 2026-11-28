@@ -57,13 +57,41 @@ def add(room, kind, label, pts, wall=0.42):
 # ── THE RULES (the owner, 2026-11-28, of the first placement: "it looks pretty bad", asked: "Too scattered, Not against walls, Rooms too empty"): the equipment lines the walls in unbroken runs,
 # hex after hex, each room with its own run (racks in the Server Room, pallet racks in the Warehouse, the hallway's vending and benches), its corners filled; the stations and the owner's
 # diagonal racks first; the middles kept open for battles; nothing within reach of a doorway, a stairwell or the arena's door.
+# THE FANCY FLOOR (the owner, 2026-11-28, on the plan: two pools, each with fountains on its back wall, and "a spiral staircase in spirit ... hexagonal steps as it ascends", "It should go against
+# the wall", up to "where the top floor door should be"; of the pools: "You can walk through the pool if you freeze it"): nothing else stands in a pool or on the stairs
+W2 = lambda p: (p[0] + OFF[0], p[1] + OFF[1])
+POOLS = [dict(q, poly=Polygon([W2(p) for p in q['polygon']]).intersection(FLOORP.buffer(-0.02)), backw=[W2(p) for p in q['back']]) for q in R['pools']]
+DOORL = LineString([W2(p) for p in R['top_door']])
+FANCY = []   # (kind, x, y, face)
+for q in POOLS:   # fountains: on the pool's hexes nearest its back wall, three hexes apart
+    bw = LineString(q['backw']); hs = []
+    x0_, y0_, x1_, y1_ = q['poly'].bounds
+    for rr in range(int(y0_ / H) - 1, int(y1_ / H) + 2):
+        for qq in range(int(x0_) - 1, int(x1_) + 2):
+            x = qq + (rr % 2) * 0.5; y = rr * H
+            if q['poly'].contains(Point(x, y)) and 0.45 < bw.distance(Point(x, y)) < 1.25 and q['poly'].exterior.distance(Point(x, y)) > 0.4: hs.append((bw.project(Point(x, y)), x, y))
+    hs.sort(); last = -9
+    for t_, x, y in hs:
+        if t_ - last < 3.0 or t_ < 1.5 or t_ > bw.length - 1.5: continue
+        last = t_; pb = bw.interpolate(t_); FANCY.append(('hexfountain', x, y, math.atan2(x - pb.x, y - pb.y))); TAKEN.add((round(x, 2), round(y, 2)))
+STAIRZ = ROOMS['hx_stairs_up']; _st = []
+for rr in range(int(STAIRZ.bounds[1] / H) - 1, int(STAIRZ.bounds[3] / H) + 2):
+    for qq in range(int(STAIRZ.bounds[0]) - 1, int(STAIRZ.bounds[2]) + 2):
+        x = qq + (rr % 2) * 0.5; y = rr * H; pt = Point(x, y)
+        if STAIRZ.contains(pt) and 0.42 < FLOORP.exterior.distance(pt) < 2.3 and DOORL.distance(pt) > 0.9: _st.append((FLOORP.exterior.project(pt), x, y))
+_ts = [t for t, _, _ in _st]; _lo = min(_ts); _hi = max(_ts)
+if _hi - _lo > FLOORP.exterior.length / 2: _st = [((t - _hi) % FLOORP.exterior.length, x, y) for t, x, y in _st]; _ts = [t for t, _, _ in _st]; _lo = min(_ts); _hi = max(_ts)
+_door_t = FLOORP.exterior.project(Point(DOORL.coords[0])); _flip = abs((_door_t - _lo)) < abs((_door_t - _hi))   # (the door's end is the top)
+for t, x, y in _st:
+    u = (t - _lo) / (_hi - _lo); u = 1 - u if _flip else u
+    FANCY.append(('hexstep' + str(min(11, int(u * 12))), x, y, None)); TAKEN.add((round(x, 2), round(y, 2)))
+_dm = DOORL.interpolate(0.9); _dh = hx(_dm.x, _dm.y); FANCY.append(('hextopdoor', _dh[0], _dh[1], math.atan2(DOORL.coords[1][0] - DOORL.coords[0][0], DOORL.coords[1][1] - DOORL.coords[0][1]) + math.pi / 2)); TAKEN.add((round(_dh[0], 2), round(_dh[1], 2)))
 # THE STATIONS AND ANCHORS (draft-tile hints, as approved)
 add('crystal_chamber', 'R', 'Crystal in its tank', [(5.4, 6.6)])
 add('front_lobby', 'R', 'junction (the electrical domain\'s door beside it)', [(18.5, 0.9)])
 add('front_lobby', 'N', 'stair door down to the electrical domain', [(19.5, 0.9)])
 # (the four diagonal rows in the middle are gone: the owner, 2026-11-28, "All of the computers need to be aligning the walls, not just stacked in the middle of the room")
 add('show_room', 'R', 'mech bay', [(41.5, 9.2), (42.5, 9.2), (41.0, 10.1), (42.0, 10.1), (43.0, 10.1), (41.5, 11.0), (42.5, 11.0)])
-add('hx_stairs_up', 'N', 'staircase up (barred: the floor above is not built)', [(45.5, 25.5), (46.5, 25.5), (46.0, 26.4), (47.0, 26.4), (45.5, 27.3), (46.5, 27.3)])
 add('lab_hallway', 'R', 'charger', [(35.4, 20.9)])
 add('lab_hallway', 'R', 'sentry', [(35.4, 25.5)])
 add('crystal_chamber', 'R', 'sentry', [(8.6, 9.6)])
@@ -87,9 +115,10 @@ for wl in json.load(open(os.path.join(HERE, 'draft-5-chosen.json')))['walls']:  
     for rid, poly in ROOMS.items():
         if poly.buffer(0.05).intersects(seg): WALLS.setdefault(rid, []).append(seg)
 KEEP = list(OPENS) + [LineString([(19.0, 38.5), (22.5, 38.5)])]   # (the ways between rooms, and the arena's door: kept clear)
+KEEP += [q['poly'] for q in POOLS] + [STAIRZ.intersection(FLOORP.buffer(0)).buffer(-0.0)] if False else [q['poly'] for q in POOLS]
 for (a, b) in (((-1.9, 16.1), (0.3, 17.7)), ((3.5, 31.4), (7, 32.6))):   # (the lab bay's stairwell down to the Cold Storage, and the deck's)   # the stairwells (tools/hexfloor.js portals), kept clear
     KEEP.append(Polygon([(a[0] + OFF[0], a[1] + OFF[1]), (b[0] + OFF[0], a[1] + OFF[1]), (b[0] + OFF[0], b[1] + OFF[1]), (a[0] + OFF[0], b[1] + OFF[1])]))
-def ring(room):   # the free hexes against its walls, in order round the room
+def ring(room, clear=1.3):   # the free hexes against its walls, in order round the room
     poly = ROOMS[room]; W = WALLS.get(room, []); c = poly.centroid; out = []
     x0, y0, x1, y1 = poly.bounds
     for rr in range(int(y0 / H) - 1, int(y1 / H) + 2):
@@ -97,7 +126,7 @@ def ring(room):   # the free hexes against its walls, in order round the room
             x = q + (rr % 2) * 0.5; y = rr * H; pt = Point(x, y)
             if not poly.contains(pt) or poly.exterior.distance(pt) < 0.42 or (round(x, 2), round(y, 2)) in TAKEN: continue
             dw = FLOORP.exterior.distance(pt)
-            if dw > 1.0 or min(s.distance(pt) for s in KEEP) < 1.3: continue
+            if dw > 1.0 or min(s.distance(pt) for s in KEEP) < clear: continue
             out.append((math.atan2(y - c.y, x - c.x), x, y))
     return [(x, y) for _, x, y in sorted(out)]
 from shapely.ops import unary_union as _uu
@@ -139,7 +168,7 @@ wall_consoles('crystal_chamber')
 # THE EXPERIMENT LAB'S BAY (the owner, 2026-11-28: smaller, "It doesn't have all that junk in it anymore"; asked what stays: "Stations + Cold stairs"): its four stations against its walls, nothing else
 wall_consoles('hx_lab', labels=['serum hood'], limit=1)
 def once(area, labels, step=2):   # each piece once, on the hexes against the area's walls, a few apart
-    hs = ring(area); i = 0
+    hs = ring(area, 0.8); i = 0
     for lab in labels:
         while i < len(hs) and (round(hs[i][0], 2), round(hs[i][1], 2)) in TAKEN: i += 1
         if i >= len(hs): print('NO ROOM FOR', area, lab); break
@@ -157,7 +186,6 @@ run('front_lobby', 'N', ['server racks (a diagonal row)'], 'corner cooling unit'
 run('front_lobby', 'N', ['server racks (a diagonal row)'], None)   # (a second pass: the hexes the first left by the walls)
 run('show_room', 'N', ['pallet racks'], 'corner shelving')
 run('lab_hallway', 'R', ['vending machine', 'cooler', 'bin', 'plant', 'floodlight', 'plant'], 'corner planter')
-run('hx_stairs_up', 'X', ['six-sided crate stack', 'six-sided crates', 'six-sided barrels', 'floodlight'], 'corner floodlight')
 run('hx_stairs_hallway', 'R', ['plant', None, 'floodlight', None], 'corner planter')
 run('hx_observation_way', 'R', ['plant', None, 'floodlight', None], 'corner planter')
 # the Warehouse's floor: crates and barrels stacked against its racks, a cart and a locker by the way in
@@ -236,6 +264,12 @@ for area, label, rect, f in WIDE:
     props.append(pr)
     if len(kd) > 3: stations.append({'id': 'st_' + kd[3], 'room': area, 'prop': kd[2], 'kind': kd[3]})
 def pid(base): ids[base] = ids.get(base, 0) + 1; return 'hx_' + base + '_' + str(ids[base])
+POOL_PROPS = [{'id': q['id'], 'room': 'lab_hallway', 'shape': 'poly', 'poly': [topx(p) for p in list(q['poly'].exterior.coords)[:-1]], 'status': 'placed', 'kind': 'pool',
+               'note': 'A pool of the fancy floor: water, not walkable; walkable where it is frozen (js/facility.js facilityIced).'} for q in POOLS]
+for kind, x, y, f in FANCY:
+    pr = {'id': pid(kind), 'room': 'lab_hallway', 'shape': 'poly', 'poly': [topx(q) for q in HEXP(x, y)], 'status': 'placed', 'kind': kind}
+    if f is not None: pr['face'] = round(f, 4)
+    props.append(pr)
 FL = Polygon(ROOMS['crystal_chamber'])
 from shapely.ops import unary_union
 OUT = unary_union([p.buffer(0.001) for p in ROOMS.values()]).buffer(-0.001).exterior.coords[:-1]
@@ -272,7 +306,7 @@ hatch = next(p for p in props if p['kind'] == 'hexhatch'); hx0 = sum(q[0] for q 
 door = {'id': 'portal_lobby_elec', 'room': 'front_lobby', 'rect': [topx((hx0 - 0.5, hy0 + 0.55))[0], topx((hx0 - 0.5, hy0 + 0.55))[1], topx((hx0 + 0.5, hy0 + 1.4))[0], topx((hx0 + 0.5, hy0 + 1.4))[1]],
         'arrive': topx((hx0, hy0 + 2.2)), 'to': 'portal_elec_lobby', 'label': 'ELECTRICAL DOMAIN', 'kind': 'stairs_down', 'needs': 'junction', 'well': True,
         'note': 'The stair door down to the electrical domain: the hooded hatch in the Server Room beside the junction. Shut until the junction is repaired.'}
-json.dump({'props': props, 'stations': stations, 'crystal': crystal, 'portals': [door], 'connections': [{'id': 'conn_lobby_elec', 'rooms': ['front_lobby', 'elec_servers'], 'portal': 'portal_lobby_elec'}], 'cornerKinds': sorted(used)},
+json.dump({'pools': POOL_PROPS, 'props': props, 'stations': stations, 'crystal': crystal, 'portals': [door], 'connections': [{'id': 'conn_lobby_elec', 'rooms': ['front_lobby', 'elec_servers'], 'portal': 'portal_lobby_elec'}], 'cornerKinds': sorted(used)},
           open(os.path.join(HERE, 'furnishing.json'), 'w'), indent=1)
 print(len(props), 'props,', len(stations), 'stations; corner kinds:', ' '.join(sorted(used)))
 
