@@ -29446,7 +29446,7 @@ function buildLabFloor(lab, P0, how) {
                 for (let x = bx[0]; x <= bx[2]; x++)
                     for (let y = bx[1]; y <= bx[3]; y++) {
                         const k = K(x, y);
-                        if (band.has(k) || roomAt.has(k) || skip.has(k) || aprons.has(k) || sdR.some(r => { const q = clipCell(r.poly, x, y); if (!q)
+                        if (band.has(k) || roomAt.has(k) || aprons.has(k) || sdR.some(r => { const q = clipCell(r.poly, x, y); if (!q)
                             return false; let A2 = 0; for (let i = 0; i < q.length; i++) {
                             const j = (i + 1) % q.length;
                             A2 += q[i][0] * q[j][1] - q[j][0] * q[i][1];
@@ -29472,8 +29472,22 @@ function buildLabFloor(lab, P0, how) {
             }
         }
     const oneFloor = live && hexIds.size > 0 && typeof VIEW3D_GAME !== 'undefined' && !!VIEW3D_GAME.camLow, ownKey = k => TURNS.map(() => [k]);
+    const nearWall = b => {
+        let best = null, bd = 5;
+        for (const { w, rec, wi } of diag) {
+            if (!hexIds.has(rec.id))
+                continue;
+            const t = Math.max(0, Math.min(1, ((b.x - w.a[0]) * (w.b[0] - w.a[0]) + (b.y - w.a[1]) * (w.b[1] - w.a[1])) / (w.L * w.L))), d = Math.hypot(b.x - w.a[0] - (w.b[0] - w.a[0]) * t, b.y - w.a[1] - (w.b[1] - w.a[1]) * t);
+            if (d < bd) {
+                bd = d;
+                const N = Math.max(1, Math.round(w.L));
+                best = '#w' + rec.id + '_' + wi + '_' + Math.floor(Math.min(N - 1, Math.floor(t * N)) / 5);
+            }
+        }
+        return best;
+    };
     for (const b of band.values()) {
-        b.hides = oneFloor && hexIds.has(b.own) ? ownKey('#b' + Math.floor(b.x / 6) + '_' + Math.floor(b.y / 6)) : TURNS.map(t => { const s = hideOf(b.x, b.y, t); if (live)
+        b.hides = oneFloor && hexIds.has(b.own) ? ownKey((b.fill && nearWall(b)) || '#b' + Math.floor(b.x / 6) + '_' + Math.floor(b.y / 6)) : TURNS.map(t => { const s = hideOf(b.x, b.y, t); if (live)
             hideMore(b, t, s); return s.sort(); });
         b.hide = b.hides[0];
         b.G = groupOf(b.hides);
@@ -29656,7 +29670,7 @@ function buildLabFloor(lab, P0, how) {
         if (inP(w.mid[0] + n[0] * 0.3, w.mid[1] + n[1] * 0.3, rec.poly))
             n = [-n[0], -n[1]];
         const far = roomAt.get(K(Math.round(w.mid[0] + n[0] * 0.6), Math.round(w.mid[1] + n[1] * 0.6)));
-        let TH = isSd(rec.id) ? 1 : far && far !== rec.id ? 0.12 : 8;
+        let TH = isSd(rec.id) ? 1 : far && far !== rec.id ? 0.12 : 2.5;
         if (!isSd(rec.id) && TH > 0.12) {
             const others = recs.filter(r => r.poly), N2 = Math.max(2, Math.ceil(w.L * 2));
             for (let i = 0; i <= N2; i++) {
