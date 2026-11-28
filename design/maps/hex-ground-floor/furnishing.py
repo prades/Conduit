@@ -2,7 +2,7 @@
 # hexes of the game's floor grid (js/cardbattle.js THE HEXES), in the game's own frame: the rooms' corners as the game snaps them (js/facility.js _facP), so nothing drifts off its hex or into a wall.
 # Writes furnishing.json (the props, stations and the electrical domain's door, in sketch px, for tools/hexfloor.js) and furnishing.png (the plan, drawn from the same data). Run: python3 furnishing.py
 import json, math, os
-from shapely.geometry import Polygon, Point
+from shapely.geometry import Polygon, Point, LineString
 HERE = os.path.dirname(os.path.abspath(__file__))
 R = json.load(open(os.path.join(HERE, 'rooms.json')))
 PLACE = 760 - max(p[1] for r in R['rooms'] for p in r['polygon']) * 20   # (tools/hexfloor.js: its south wall on y = 760)
@@ -47,66 +47,81 @@ def add(room, kind, label, pts, wall=0.42):
     if not best: print('NO ROOM FOR', room, label); return
     for (x, y) in best: TAKEN.add((round(x, 2), round(y, 2)))
     P.append((room, kind, label, best))
-# 1 THE CRYSTAL CHAMBER
+# ── THE RULES (the owner, 2026-11-28, of the first placement: "it looks pretty bad", asked: "Too scattered, Not against walls, Rooms too empty"): the equipment lines the walls in unbroken runs,
+# hex after hex, each room with its own run (racks in the Server Room, pallet racks in the Warehouse, the hallway's vending and benches), its corners filled; the stations and the owner's
+# diagonal racks first; the middles kept open for battles; nothing within reach of a doorway, a stairwell or the arena's door.
+# THE STATIONS AND ANCHORS (draft-tile hints, as approved)
 add('crystal_chamber', 'R', 'Crystal in its tank', [(5.4, 6.6)])
-add('crystal_chamber', 'R', 'generator', [(7.0, 3.3)])
-add('crystal_chamber', 'R', 'console', [(3.2, 3.3)])
-add('crystal_chamber', 'R', 'tuning bench (was Teleport Room 1)', [(2.1, 8.0), (3.1, 8.0)])
-add('crystal_chamber', 'R', 'sentry', [(8.6, 9.6)])
-add('crystal_chamber', 'C', 'corner relay cabinet', [(1.0, 5.6)])
-# 2 THE SERVER ROOM
-# (the owner, 2026-11-28, drawing four strokes across the room: "Diagonal server rack like this": four rows down the floor's 60 degree line, as its slanted walls run)
-for (x0, y0, n) in ((12.3, 4.4, 7), (14.4, 3.7, 8), (18.3, 3.1, 6), (22.0, 3.4, 5)):
-    add('front_lobby', 'N', 'server racks (a diagonal row)', [(x0 + 0.5 * i, y0 + H * i) for i in range(n)])
+add('crystal_chamber', 'R', 'tuning bench (was Teleport Room 1)', [(2.6, 8.4), (3.6, 8.4)])
 add('front_lobby', 'R', 'junction (the electrical domain\'s door beside it)', [(18.5, 0.9)])
 add('front_lobby', 'N', 'stair door down to the electrical domain', [(19.5, 0.9)])
-add('front_lobby', 'R', 'console', [(24.5, 10.3)])
-add('front_lobby', 'C', 'corner cooling unit', [(12.8, 0.9)])
-add('front_lobby', 'C', 'corner cooling unit', [(24.8, 0.9)])
-add('front_lobby', 'C', 'corner cooling unit', [(26.9, 9.0)])
-add('front_lobby', 'R', 'relay node', [(13.4, 12.2)])
-# THE LOUNGE
-add('lounge', 'N', 'sofa', [(19, 16.8), (20, 16.8)])
-add('lounge', 'N', 'sofa', [(23.5, 16.8), (24.5, 16.8)])
-add('lounge', 'N', 'coffee table', [(21.5, 18.4)])
-add('lounge', 'R', 'beanbags', [(19.0, 18.8), (26.0, 18.8), (27.0, 18.8)])
-add('lounge', 'N', 'coffee machine', [(27.5, 16.8)])
-add('lounge', 'R', 'whiteboard', [(29.0, 17.4)])
-add('lounge', 'R', 'plant', [(17.8, 18.8)])
-# 4 THE WAREHOUSE
-add('show_room', 'N', 'pallet racks', [(x, 1.2) for x in (38.5, 39.5, 40.5, 41.5, 42.5)])
-add('show_room', 'N', 'pallet racks', [(47.5, 6.5), (48.0, 7.4), (48.5, 8.3)])
+for (x0, y0, n) in ((12.3, 4.4, 7), (14.4, 3.7, 8), (18.3, 3.1, 6), (22.0, 3.4, 5)):   # the owner's four diagonal rows of racks
+    add('front_lobby', 'N', 'server racks (a diagonal row)', [(x0 + 0.5 * i, y0 + H * i) for i in range(n)])
 add('show_room', 'R', 'mech bay', [(41.5, 9.2), (42.5, 9.2), (41.0, 10.1), (42.0, 10.1), (43.0, 10.1), (41.5, 11.0), (42.5, 11.0)])
-add('show_room', 'X', 'six-sided crates', [(36.5, 15.6), (37.5, 15.6), (37.0, 16.5)])
-add('show_room', 'X', 'six-sided barrels', [(44.0, 16.5), (45.0, 16.5)])
-add('show_room', 'R', 'cart', [(40.0, 17.4)])
-add('show_room', 'R', 'locker', [(35.4, 5.8)])
-add('show_room', 'C', 'corner shelving', [(49.3, 11.3)])
-add('show_room', 'C', 'corner shelving', [(37.9, 0.9)])
-# 5 THE STAIRS UP
-add('hx_stairs_up', 'N', 'staircase up (barred: the floor above is not built)', [(44.0, 25.5), (45.0, 25.5), (44.5, 26.4), (45.5, 26.4), (44.0, 27.3), (45.0, 27.3)])
-add('hx_stairs_up', 'R', 'floodlight', [(38.0, 21.0)])
-add('hx_stairs_up', 'X', 'six-sided crate stack', [(40.5, 31.2)])
-add('hx_stairs_up', 'C', 'corner floodlight', [(48.8, 26.5)])
-# 6 THE MAIN HALLWAY (the middle kept open for battles; the arena door's stretch kept clear)
+add('hx_stairs_up', 'N', 'staircase up (barred: the floor above is not built)', [(45.5, 25.5), (46.5, 25.5), (46.0, 26.4), (47.0, 26.4), (45.5, 27.3), (46.5, 27.3)])
 add('lab_hallway', 'R', 'charger', [(35.4, 20.9)])
-add('lab_hallway', 'R', 'vending machine', [(28.5, 20.8)])
-add('lab_hallway', 'R', 'cooler', [(27.4, 20.8)])
-add('lab_hallway', 'R', 'bin', [(26.3, 20.8)])
-add('lab_hallway', 'R', 'floodlight', [(14.4, 31.8)])
-add('lab_hallway', 'R', 'floodlight', [(35.4, 28.0)])
-add('lab_hallway', 'R', 'sentry', [(35.4, 24.5)])
-add('lab_hallway', 'N', 'bench', [(29.5, 25.0), (30.5, 25.0)])
-add('lab_hallway', 'C', 'corner planter', [(11.9, 29.4)])
-add('lab_hallway', 'C', 'corner planter', [(24.6, 30.6)])
-# 7 THE WAY TO THE OBSERVATION DECK
-add('hx_observation_way', 'N', 'stairs up to the deck (its stairwell)', [(5.0, 31.9), (6.0, 31.9)])
-add('hx_observation_way', 'C', 'corner planter', [(1.0, 28.0)])
-add('hx_observation_way', 'C', 'corner planter', [(9.3, 28.5)])
-# 8 THE STAIRS HALLWAY
-add('hx_stairs_hallway', 'N', 'railing round the stairwell down', [(6.5, 18.2), (9.5, 18.2), (6.0, 19.9), (10.0, 19.9)])
-add('hx_stairs_hallway', 'R', 'floodlight', [(4.4, 12.3)])
-add('hx_stairs_hallway', 'C', 'corner planter', [(2.8, 24.0)])
+add('lab_hallway', 'R', 'sentry', [(35.4, 25.5)])
+add('crystal_chamber', 'R', 'sentry', [(8.6, 9.6)])
+# THE LOUNGE (small: laid by hand along its wall): three sofas against the lounge wall, a coffee table before each, the coffee machine and the whiteboard at its ends, plants
+for x in (18.6, 22.4, 26.2):
+    add('lounge', 'N', 'sofa', [(x, 19.2), (x + 1, 19.2)])
+    add('lounge', 'N', 'coffee table', [(x + 0.5, 18.0)])
+add('lounge', 'N', 'coffee machine', [(17.8, 16.8)])
+add('lounge', 'R', 'whiteboard', [(29.4, 17.2)])
+add('lounge', 'R', 'plant', [(29.4, 19.2)])
+add('lounge', 'R', 'beanbags', [(20.5, 16.6), (24.3, 16.6)])
+# THE WALL RUNS
+WALLS = {}; OPENS = []
+for r in R['rooms']:
+    V = [(snapw(p[0]), snapw(p[1] + PLACE / 20)) for p in r['polygon']]
+    for k, kind in enumerate(r['edge_kinds']):
+        seg = LineString([V[k], V[(k + 1) % len(V)]])
+        (WALLS.setdefault(r['id'], []) if kind == 'wall' else OPENS).append(seg)
+for wl in json.load(open(os.path.join(HERE, 'draft-5-chosen.json')))['walls']:   # the owner's two walls inside the floor bound the rooms either side
+    seg = LineString([(snapw(p[0]), snapw(p[1] + PLACE / 20)) for p in wl])
+    for rid, poly in ROOMS.items():
+        if poly.buffer(0.05).intersects(seg): WALLS.setdefault(rid, []).append(seg)
+KEEP = list(OPENS) + [LineString([(19.0, 38.5), (22.5, 38.5)])]   # (the ways between rooms, and the arena's door: kept clear)
+for (a, b) in (((6.5, 18), (10, 20)), ((3.5, 31.4), (7, 32.6))):   # the stairwells (tools/hexfloor.js portals), kept clear
+    KEEP.append(Polygon([(a[0] + OFF[0], a[1] + OFF[1]), (b[0] + OFF[0], a[1] + OFF[1]), (b[0] + OFF[0], b[1] + OFF[1]), (a[0] + OFF[0], b[1] + OFF[1])]))
+def ring(room):   # the free hexes against its walls, in order round the room
+    poly = ROOMS[room]; W = WALLS.get(room, []); c = poly.centroid; out = []
+    x0, y0, x1, y1 = poly.bounds
+    for rr in range(int(y0 / H) - 1, int(y1 / H) + 2):
+        for q in range(int(x0) - 1, int(x1) + 2):
+            x = q + (rr % 2) * 0.5; y = rr * H; pt = Point(x, y)
+            if not poly.contains(pt) or poly.exterior.distance(pt) < 0.42 or (round(x, 2), round(y, 2)) in TAKEN: continue
+            dw = min((s.distance(pt) for s in W), default=9)
+            if dw > 1.0 or min(s.distance(pt) for s in KEEP) < 1.3: continue
+            out.append((math.atan2(y - c.y, x - c.x), x, y))
+    return [(x, y) for _, x, y in sorted(out)]
+from shapely.ops import unary_union as _uu
+_FLOOR = _uu([p.buffer(0.001) for p in ROOMS.values()]).buffer(-0.001); _OV = list(_FLOOR.exterior.coords)[:-1]
+_INWARD = []   # the floor outline's corners that turn inward (a 60 or 120 degree corner of the floor, where a corner piece fits)
+for k, v in enumerate(_OV):
+    a2, b2 = _OV[k - 1], _OV[(k + 1) % len(_OV)]; da = (a2[0] - v[0], a2[1] - v[1]); db = (b2[0] - v[0], b2[1] - v[1]); bi = (da[0] / math.hypot(*da) + db[0] / math.hypot(*db), da[1] / math.hypot(*da) + db[1] / math.hypot(*db))
+    if math.hypot(*bi) > 1e-6 and _FLOOR.contains(Point(v[0] + bi[0] * 0.2 / math.hypot(*bi), v[1] + bi[1] * 0.2 / math.hypot(*bi))): _INWARD.append(v)
+def corner_of(x, y):   # is this hex in an inward corner of the floor
+    return any(math.hypot(v[0] - x, v[1] - y) < 1.05 for v in _INWARD)
+def run(room, kind, pattern, corner=None):   # line its walls: the pattern along the run, the corners with a corner piece
+    for i, (x, y) in enumerate(ring(room)):
+        if (round(x, 2), round(y, 2)) in TAKEN: continue
+        lab = corner if (corner and corner_of(x, y)) else pattern[i % len(pattern)]
+        if lab is None: continue
+        TAKEN.add((round(x, 2), round(y, 2))); P.append((room, kind if lab != corner else 'C', lab, [(x, y)]))
+run('crystal_chamber', 'R', ['console', 'console', 'generator', 'console', 'floodlight'], 'corner relay cabinet')
+run('front_lobby', 'N', ['server racks (a diagonal row)'] * 5 + ['console'], 'corner cooling unit')
+run('show_room', 'N', ['pallet racks'], 'corner shelving')
+run('lab_hallway', 'R', ['vending machine', 'cooler', 'bin', 'plant', 'floodlight', 'plant'], 'corner planter')
+run('hx_stairs_up', 'X', ['six-sided crate stack', 'six-sided crates', 'six-sided barrels', 'floodlight'], 'corner floodlight')
+run('hx_stairs_hallway', 'R', ['plant', None, 'floodlight', None], 'corner planter')
+run('hx_observation_way', 'R', ['plant', None, 'floodlight', None], 'corner planter')
+# the Warehouse's floor: crates and barrels stacked against its racks, a cart and a locker by the way in
+add('show_room', 'X', 'six-sided crates', [(39.0, 3.0), (40.0, 3.0), (39.5, 3.9)])
+add('show_room', 'X', 'six-sided barrels', [(45.5, 4.6), (46.0, 5.5)])
+add('show_room', 'R', 'cart', [(38.0, 16.5)])
+add('show_room', 'R', 'locker', [(44.5, 17.0)])
+
 # CHECK: every hex on floor, in its room, a little off the walls; none two to a hex
 seen = {}; bad = []
 for room, k, label, hs in P:

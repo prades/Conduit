@@ -20964,7 +20964,7 @@ const STY = (function () {
     }
     const KINDS = { hexrack: rack, hexpallet: pallet, hexsofa: sofa, hextable: table, hexcoffee: coffee, hexbench: bench, hexrail: rail, hexhatch: hatch };
     const CORNERS = { hexcool: cool, hexshelf: shelf, hexplanter: planter, hexrelay: relay, hexflood: flood };
-    const USED = ['hexcool120r3', 'hexcool120r5', 'hexflood120r5', 'hexplanter120r1', 'hexplanter120r11', 'hexplanter120r5', 'hexplanter120r7', 'hexrelay120r1', 'hexshelf120r1', 'hexshelf120r7'];
+    const USED = ['hexcool120r3', 'hexcool120r5', 'hexflood120r11', 'hexflood120r5', 'hexflood120r7', 'hexplanter120r11', 'hexrelay120r3', 'hexshelf120r1', 'hexshelf120r3', 'hexshelf120r5'];
     function turnedCorner(kind, foot, r12) {
         const inner = CORNERS[kind](foot).g, phi = r12 * PI / 6, F = FOOT[foot].map(([x, z]) => [x * Math.cos(phi) - z * Math.sin(phi), x * Math.sin(phi) + z * Math.cos(phi)]);
         const xs = F.map(p => p[0]), zs = F.map(p => p[1]), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2;
