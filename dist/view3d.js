@@ -20681,6 +20681,317 @@ const STY = (function () {
         } };
 })();
 ;
+/* design/props/models/hexequip.js */
+(function () {
+    const S = STY, mt = S.mat;
+    const at = (m, x, y, z) => { m.position.set(x, y, z); return m; };
+    const C30 = Math.cos(PI / 6), R = 0.5;
+    function prism(pts, h, m, b) {
+        b = b == null ? 0.012 : b;
+        const s = new T.Shape();
+        pts.forEach((p, i) => i ? s.lineTo(p[0], -p[1]) : s.moveTo(p[0], -p[1]));
+        s.closePath();
+        const g = new T.ExtrudeGeometry(s, { depth: Math.max(0.002, h - 2 * b), bevelEnabled: b > 0, bevelThickness: b, bevelSize: b, bevelSegments: 1, steps: 1 });
+        g.rotateX(-PI / 2);
+        g.translate(0, b, 0);
+        return new T.Mesh(g, m);
+    }
+    const hexPts = (r, x0, z0) => { const o = []; for (let i = 0; i < 6; i++) {
+        const a = i * PI / 3;
+        o.push([(x0 || 0) + Math.sin(a) * r, (z0 || 0) + Math.cos(a) * r]);
+    } return o; };
+    const hexB = (r, h, m, b) => prism(hexPts(r), h, m, b);
+    function face(parent, k, r, y) { const th = PI / 6 + k * PI / 3, f = G(); f.position.set(Math.sin(th) * r * C30, y || 0, Math.cos(th) * r * C30); f.rotation.y = th; parent.add(f); return f; }
+    const decal = (w, h, draw) => {
+        const cw = Math.round(w * 256), ch = Math.round(h * 256), c = document.createElement('canvas');
+        c.width = cw;
+        c.height = ch;
+        const g = c.getContext('2d');
+        g.clearRect(0, 0, cw, ch);
+        draw(g, cw, ch);
+        const t = new T.CanvasTexture(c);
+        t.encoding = T.sRGBEncoding;
+        t.anisotropy = 4;
+        return new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshStandardMaterial({ map: t, transparent: true, roughness: 0.7, metalness: 0.05, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+    };
+    const text = (g, s, x, y, size, col) => { g.fillStyle = col; g.font = 'bold ' + size + 'px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, x, y); };
+    const wedge60 = (L) => [[0, 0], [L * Math.cos(PI / 6), -L / 2], [L * Math.cos(PI / 6), L / 2]];
+    const white = mt.laminate, whiteDk = mt.laminateDk, cap = mt.cap, steel = mt.steel, steelDk = mt.steelDk, graph = mt.graphite, rub = mt.rubber;
+    const teal = mt.teal, tealDk = mt.tealDk, cyan = mt.cyan, cyanDim = mt.cyanDim, amber = mt.amberGlow, green = mt.greenGlow || S.glow('#5dff8a'), red = mt.redGlow;
+    function rack() {
+        const g = G(), H = px(78), base = px(4);
+        g.add(at(hexB(R + 0.02, base, rub, 0.006), 0, 0, 0));
+        g.add(at(hexB(R, H - base - px(5), graph, 0.014), 0, base, 0));
+        g.add(at(hexB(R + 0.015, px(5), steelDk, 0.012), 0, H - px(5), 0));
+        for (let i = 0; i < 6; i++) {
+            const th = i * PI / 3, p = cbox(0.05, H - px(6), 0.05, 0.01, steelDk);
+            p.rotation.y = th;
+            g.add(at(p, Math.sin(th) * (R - 0.01), base + (H - px(6)) / 2, Math.cos(th) * (R - 0.01)));
+        }
+        const f0 = face(g, 0, R), fw = R * 0.92, bh = H - base - px(10);
+        f0.add(at(cbox(fw, bh, 0.02, 0.006, steel), 0, base + px(3) + bh / 2, 0.005));
+        const gl = new T.Mesh(new T.PlaneGeometry(fw * 0.86, bh * 0.92), mt.glassTint);
+        f0.add(at(gl, 0, base + px(3) + bh / 2, 0.03));
+        for (let r = 0; r < 9; r++) {
+            const y = base + px(6) + r * bh / 9.6;
+            f0.add(at(cbox(fw * 0.78, bh / 11, 0.012, 0.002, S.std('#141922', 0.6, 0.5)), 0, y + bh / 22, 0.018));
+            for (let k = 0; k < 4; k++)
+                f0.add(at(cbox(0.018, 0.012, 0.006, 0.001, (r * 3 + k) % 5 === 0 ? amber : (r + k) % 3 ? cyan : green), -fw * 0.3 + k * 0.04, y + bh / 22, 0.026));
+        }
+        f0.add(at(cbox(0.022, px(14), 0.03, 0.006, steel), fw * 0.4, base + bh * 0.55, 0.04));
+        for (const k of [1, 5]) {
+            const f = face(g, k, R);
+            for (let r = 0; r < 12; r++)
+                f.add(at(cbox(R * 0.7, px(1.4), 0.012, 0.002, rub), 0, base + px(8) + r * bh / 13, 0.006));
+        }
+        g.add(at(cbox(0.5, px(4), 0.16, 0.01, S.std('#2a2f38', 0.5, 0.5)), 0, H + px(2), 0));
+        g.add(at(cbox(0.06, px(3), 0.06, 0.006, cyan), R * 0.5, H + px(5), 0.0));
+        return { g };
+    }
+    function pallet() {
+        const g = G(), H = px(80), orange = S.std('#e2672a', 0.4, 0.45), deck = S.std('#7c8794', 0.7, 0.4);
+        for (let i = 0; i < 6; i++) {
+            const th = i * PI / 3;
+            g.add(at(cbox(0.05, H, 0.05, 0.008, orange), Math.sin(th) * R, H / 2, Math.cos(th) * R));
+        }
+        const loads = [S.std('#b98b55', 0.05, 0.8), S.std('#c9d6dc', 0.1, 0.35), S.std('#8a9b6c', 0.1, 0.75)];
+        [px(4), px(30), px(56)].forEach((y, i) => {
+            g.add(at(hexB(R + 0.01, px(2.4), deck, 0.006), 0, y, 0));
+            g.add(at(cbox(0.36, px(18), 0.3, 0.02, loads[i % 3]), -0.05, y + px(2.4), 0.04));
+            g.add(at(cbox(0.18, px(12), 0.2, 0.015, loads[(i + 1) % 3]), 0.2, y + px(2.4), -0.12));
+            if (i === 1) {
+                const w = new T.Mesh(new T.CylinderGeometry(0.1, 0.1, px(16), 12), S.std('#dfe9ef', 0, 0.2, { transparent: true, opacity: 0.7 }));
+                g.add(at(w, 0.22, y + px(10.4), 0.16));
+            }
+        });
+        for (let i = 0; i < 6; i++) {
+            const a = i * PI / 3 + PI / 6, b = cbox(R * 1.0, px(2), 0.04, 0.004, orange);
+            b.rotation.y = a;
+            g.add(at(b, Math.sin(a) * R * C30, H, Math.cos(a) * R * C30));
+        }
+        const f0 = face(g, 0, R);
+        f0.add(at(decal(0.32, 0.12, (c, w, h) => { c.fillStyle = '#ffd34d'; c.fillRect(0, 0, w, h); text(c, 'BAY 4-C', w / 2, h / 2, h * 0.6, '#1a1a1a'); }), 0, px(31.5), 0.03));
+        return { g };
+    }
+    function sofa() {
+        const g = G(), fab = S.std('#3b6fd6', 0, 0.85), fabDk = S.std('#2a52a3', 0, 0.88), seatH = px(14);
+        const two = [[-0.5, 0], [0.5, 0]], outline = [[-1.0, -0.28], [1.0, -0.28], [1.0, 0.36], [-1.0, 0.36]];
+        g.add(at(prism(outline, px(5), graph, 0.01), 0, 0, 0));
+        g.add(at(prism(outline.map(p => [p[0] * 0.98, p[1]]), seatH - px(5), fab, 0.03), 0, px(5), 0));
+        for (const [x] of two)
+            g.add(at(cbox(0.92, px(5), 0.56, 0.05, fabDk), x, seatH + px(2), 0.05));
+        g.add(at(cbox(2.0, px(18), 0.16, 0.05, fab), 0, seatH + px(9), -0.22));
+        for (const x of [-0.95, 0.95])
+            g.add(at(cbox(0.14, px(12), 0.62, 0.05, fab), x, seatH + px(5), 0.04));
+        for (const x of [-0.5, 0.5])
+            g.add(at(cbox(0.4, px(10), 0.08, 0.04, fabDk), x, seatH + px(9), -0.12));
+        return { g };
+    }
+    function table() {
+        const g = G();
+        g.add(at(hexB(R * 0.32, px(9), steelDk, 0.01), 0, 0, 0));
+        g.add(at(hexB(R * 0.9, px(2.5), mt.wood, 0.01), 0, px(9), 0));
+        g.add(at(hexB(R * 0.86, px(0.6), cap, 0.002), 0, px(11.5), 0));
+        g.add(at(cbox(0.14, px(1.2), 0.1, 0.01, S.std('#d83a3a', 0.1, 0.6)), 0.12, px(12.3), 0.05));
+        g.add(at(new T.Mesh(new T.CylinderGeometry(0.035, 0.03, px(6), 12), cap), -0.15, px(15), -0.05));
+        return { g };
+    }
+    function coffee() {
+        const g = G(), H = px(32);
+        g.add(at(hexB(R, H, white, 0.016), 0, 0, 0));
+        g.add(at(hexB(R + 0.02, px(2.4), mt.wood, 0.01), 0, H, 0));
+        const m = G();
+        m.position.set(-0.04, H + px(2.4), -0.06);
+        g.add(m);
+        m.add(at(cbox(0.32, px(26), 0.3, 0.03, graph), 0, px(13), 0));
+        m.add(at(cbox(0.3, px(5), 0.1, 0.02, steel), 0, px(16), 0.16));
+        m.add(at(cbox(0.12, px(6), 0.02, 0.005, mt.screenOff), 0, px(22), 0.155));
+        m.add(at(cbox(0.1, px(4), 0.015, 0.003, cyanDim), 0, px(22), 0.165));
+        m.add(at(new T.Mesh(new T.CylinderGeometry(0.04, 0.035, px(6), 12), cap), 0, px(3), 0.12));
+        g.add(at(new T.Mesh(new T.CylinderGeometry(0.03, 0.03, px(5), 10), S.std('#d83a3a', 0.1, 0.6)), 0.22, H + px(5), 0.1));
+        const f0 = face(g, 0, R);
+        f0.add(at(cbox(R * 0.8, px(1.4), 0.012, 0.003, cyanDim), 0, H - px(4), 0.01));
+        return { g };
+    }
+    function bench() {
+        const g = G(), out = [[-1.0, -0.2], [1.0, -0.2], [1.0, 0.2], [-1.0, 0.2]];
+        for (const x of [-0.7, 0, 0.7]) {
+            g.add(at(cbox(0.08, px(11), 0.3, 0.01, steelDk), x, px(5.5), 0));
+            g.add(at(cbox(0.14, px(1.5), 0.36, 0.004, rub), x, px(0.75), 0));
+        }
+        g.add(at(prism(out, px(3), mt.wood, 0.012), 0, px(11), 0));
+        for (let i = -4; i <= 4; i++)
+            g.add(at(cbox(0.012, px(0.6), 0.38, 0.002, mt.woodDk), i * 0.22, px(14.1), 0));
+        return { g };
+    }
+    function rail() {
+        const g = G(), H = px(26);
+        for (const x of [-0.5, 0.5]) {
+            g.add(at(hexB(0.04, H, steelDk, 0.006), x, 0, 0));
+            g.add(at(hexB(0.05, px(1.4), steel, 0.004), x, H, 0));
+        }
+        for (const y of [H, H * 0.55]) {
+            const b = new T.Mesh(new T.CylinderGeometry(0.018, 0.018, 1.0, 8), steel);
+            b.rotation.z = PI / 2;
+            g.add(at(b, 0, y, 0));
+        }
+        g.add(at(cbox(1.0, px(3), 0.02, 0.004, S.hazard(4, 1)), 0, px(4), 0));
+        return { g };
+    }
+    function stairs(barred) {
+        const g = G(), n = 8, run = 1.6 / n, rise = px(8), W = 1.6, tread = S.std('#c9d4da', 0.4, 0.5), riser = S.std('#56606c', 0.6, 0.45);
+        for (let i = 0; i < n; i++) {
+            g.add(at(cbox(W, rise * (i + 1), run, 0.006, i % 2 ? tread : S.std('#bccad1', 0.4, 0.5)), 0, rise * (i + 1) / 2, 0.8 - run * (i + 0.5)));
+            g.add(at(cbox(W, px(1), 0.02, 0.002, S.hazard(6, 1)), 0, rise * (i + 1) + px(0.4), 0.8 - run * i - 0.01));
+        }
+        g.add(at(cbox(W, px(2), 0.01, 0.002, riser), 0, px(1), 0.8));
+        for (const x of [-W / 2 - 0.04, W / 2 + 0.04]) {
+            g.add(at(cbox(0.06, rise * n + px(6), 1.6, 0.01, steelDk), x, (rise * n + px(6)) / 2, 0));
+            const hr = new T.Mesh(new T.CylinderGeometry(0.02, 0.02, Math.hypot(1.6, rise * n), 8), steel);
+            hr.rotation.x = PI / 2 - Math.atan2(rise * n, 1.6);
+            g.add(at(hr, x, rise * n / 2 + px(22), 0));
+        }
+        if (barred) {
+            const gate = G();
+            gate.position.set(0, 0, 0.86);
+            g.add(gate);
+            for (const x of [-0.78, 0.78])
+                gate.add(at(cbox(0.06, px(40), 0.06, 0.01, steelDk), x, px(20), 0));
+            for (let i = 0; i < 9; i++)
+                gate.add(at(cbox(0.018, px(36), 0.018, 0.004, steel), -0.64 + i * 0.16, px(20), 0));
+            for (const y of [px(6), px(36)])
+                gate.add(at(cbox(1.56, px(2), 0.03, 0.004, steel), 0, y, 0));
+            gate.add(at(decal(0.7, 0.22, (c, w, h) => { c.fillStyle = '#ffd34d'; c.fillRect(0, 0, w, h); c.fillStyle = '#1a1a1a'; c.fillRect(6, 6, w - 12, h - 12); text(c, 'FLOOR 1 · CLOSED', w / 2, h / 2, h * 0.38, '#ffd34d'); }), 0, px(24), 0.03));
+        }
+        return { g };
+    }
+    function hatch() {
+        const g = G(), H = px(44);
+        g.add(at(hexB(R, px(3), steelDk, 0.008), 0, 0, 0));
+        const hood = new T.Mesh(new T.CylinderGeometry(R * 0.82, R, H, 6, 1, true), S.std('#5a6470', 0.7, 0.4, { side: T.DoubleSide }));
+        g.add(at(hood, 0, px(3) + H / 2, 0));
+        g.add(at(hexB(R * 0.84, px(3), steelDk, 0.008), 0, H, 0));
+        const f0 = face(g, 0, R * 0.92);
+        f0.add(at(cbox(R * 0.7, H * 0.78, 0.02, 0.008, S.std('#2a3038', 0.7, 0.45)), 0, px(3) + H * 0.4, 0.0));
+        f0.add(at(cbox(R * 0.66, px(3), 0.022, 0.003, S.hazard(3, 1)), 0, px(3) + H * 0.82, 0.005));
+        f0.add(at(decal(0.22, 0.12, (c, w, h) => { text(c, 'DOWN B-1', w / 2, h / 2, h * 0.5, '#ffd34d'); }), 0, px(3) + H * 0.5, 0.02));
+        g.add(at(new T.Mesh(new T.CylinderGeometry(0.05, 0.05, px(5), 6), amber), 0.2, H + px(5.5), 0.05));
+        return { g };
+    }
+    const FOOT = { c60: wedge60(0.9), c120: [[0, 0], [0.45, -0.78], [0.9, 0], [0.45, 0.78]] };
+    const shrink = (pts, k) => { const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length, cz = pts.reduce((a, p) => a + p[1], 0) / pts.length; return pts.map(p => [cx + (p[0] - cx) * k, cz + (p[1] - cz) * k]); };
+    const centre = pts => [pts.reduce((a, p) => a + p[0], 0) / pts.length, pts.reduce((a, p) => a + p[1], 0) / pts.length];
+    function cool(foot) {
+        const g = G(), H = px(56), F = FOOT[foot], c = centre(F);
+        g.add(at(prism(F, px(3), rub, 0.004), 0, 0, 0));
+        g.add(at(prism(shrink(F, 0.96), H - px(3), white, 0.02), 0, px(3), 0));
+        g.add(at(prism(shrink(F, 0.98), px(3), cap, 0.01), 0, H, 0));
+        const fan = new T.Mesh(new T.CylinderGeometry(0.2, 0.2, px(2), 6), graph);
+        g.add(at(fan, c[0], H + px(3), c[1]));
+        for (let i = 0; i < 3; i++) {
+            const b = cbox(0.36, px(0.8), 0.04, 0.002, steel);
+            b.rotation.y = i * PI / 3;
+            g.add(at(b, c[0], H + px(4.4), c[1]));
+        }
+        for (let i = 0; i < F.length; i++) {
+            const pa = F[i], pb = F[(i + 1) % F.length];
+            if (Math.hypot(pa[0], pa[1]) < 1e-6 || Math.hypot(pb[0], pb[1]) < 1e-6)
+                continue;
+            const len = Math.hypot(pb[0] - pa[0], pb[1] - pa[1]), ang = Math.atan2(pb[1] - pa[1], pb[0] - pa[0]);
+            let nx = (pb[1] - pa[1]) / len, nz = -(pb[0] - pa[0]) / len;
+            const mx = (pa[0] + pb[0]) / 2, mz = (pa[1] + pb[1]) / 2;
+            if ((mx + nx * 0.05 - c[0]) * nx + (mz + nz * 0.05 - c[1]) * nz < 0) {
+                nx = -nx;
+                nz = -nz;
+            }
+            for (let k = 0; k < 9; k++) {
+                const l = cbox(len * 0.78, px(1.6), 0.04, 0.002, steelDk);
+                l.rotation.y = -ang;
+                l.rotation.x = 0.35;
+                g.add(at(l, mx + nx * 0.02, px(10) + k * px(4.2), mz + nz * 0.02));
+            }
+            const lamp = cbox(0.12, px(3), 0.02, 0.002, cyanDim);
+            lamp.rotation.y = -ang;
+            g.add(at(lamp, mx + nx * 0.025, H - px(6), mz + nz * 0.025));
+        }
+        return { g };
+    }
+    function shelf(foot) {
+        const g = G(), H = px(70), F = FOOT[foot], deck = S.std('#7c8794', 0.7, 0.4), orange = S.std('#e2672a', 0.4, 0.45), c = centre(F);
+        for (const p of shrink(F, 0.92))
+            g.add(at(cbox(0.045, H, 0.045, 0.008, orange), p[0], H / 2, p[1]));
+        [px(4), px(26), px(48), px(68)].forEach((y, i) => {
+            g.add(at(prism(shrink(F, 0.98), px(2), deck, 0.004), 0, y, 0));
+            if (i < 3) {
+                g.add(at(cbox(0.2, px(12), 0.16, 0.015, [S.std('#b98b55', 0.05, 0.8), S.std('#3a7bff', 0.2, 0.5), S.std('#ffd34d', 0.2, 0.5)][i]), c[0] + 0.05, y + px(8), c[1] - 0.04));
+                g.add(at(cbox(0.12, px(8), 0.12, 0.01, S.std('#c9d6dc', 0.1, 0.4)), c[0] - 0.12, y + px(6), c[1] + 0.08));
+            }
+        });
+        return { g };
+    }
+    function planter(foot) {
+        const g = G(), F = FOOT[foot], c = centre(F), H = px(18), leaf = S.std('#3f9a52', 0, 0.7), leafDk = S.std('#2b6e3a', 0, 0.75);
+        g.add(at(prism(F, H, white, 0.02), 0, 0, 0));
+        g.add(at(prism(shrink(F, 0.88), px(1), S.std('#3a2a1c', 0, 0.95), 0.004), 0, H - px(1.5), 0));
+        for (let i = 0; i < 14; i++) {
+            const a = i * 2.39, r = 0.06 + (i % 5) * 0.04, l = new T.Mesh(new T.ConeGeometry(0.05, 0.36 + (i % 3) * 0.12, 4), i % 2 ? leaf : leafDk);
+            l.position.set(c[0] + Math.cos(a) * r, H + 0.16 + (i % 3) * 0.05, c[1] + Math.sin(a) * r);
+            l.rotation.set(Math.sin(a) * 0.5, a, Math.cos(a) * 0.5);
+            g.add(l);
+        }
+        return { g };
+    }
+    function relay(foot) {
+        const g = G(), F = FOOT[foot], c = centre(F), H = px(64);
+        g.add(at(prism(F, H, graph, 0.02), 0, 0, 0));
+        g.add(at(prism(shrink(F, 1.04), px(3), steelDk, 0.01), 0, H, 0));
+        g.add(at(cbox(0.03, px(30), 0.12, 0.004, cyan), c[0] + 0.24, px(30), c[1]));
+        for (const dz of [-0.12, 0.12])
+            g.add(at(new T.Mesh(new T.CylinderGeometry(0.025, 0.025, px(40), 8), steelDk), 0.06, H + px(20), dz));
+        return { g };
+    }
+    function flood(foot) {
+        const g = G(), F = FOOT[foot], c = centre(F);
+        g.add(at(prism(shrink(F, 0.8), px(8), S.std('#ffd34d', 0.3, 0.5), 0.012), 0, 0, 0));
+        g.add(at(new T.Mesh(new T.CylinderGeometry(0.035, 0.045, px(70), 8), steelDk), c[0], px(43), c[1]));
+        const head = G();
+        head.position.set(c[0], px(80), c[1]);
+        head.rotation.z = -0.5;
+        g.add(head);
+        head.add(at(cbox(0.34, px(10), 0.24, 0.02, graph), 0.06, 0, 0));
+        head.add(at(cbox(0.02, px(7), 0.2, 0.003, S.glow('#fff6d8', 1.2)), 0.23, 0, 0));
+        return { g };
+    }
+    const KINDS = { hexrack: rack, hexpallet: pallet, hexsofa: sofa, hextable: table, hexcoffee: coffee, hexbench: bench, hexrail: rail, hexhatch: hatch };
+    const CORNERS = { hexcool: cool, hexshelf: shelf, hexplanter: planter, hexrelay: relay, hexflood: flood };
+    const USED = ['hexcool120r3', 'hexcool120r5', 'hexflood120r11', 'hexflood120r5', 'hexflood120r7', 'hexplanter120r11', 'hexrelay120r3', 'hexshelf120r1', 'hexshelf120r3', 'hexshelf120r5'];
+    function turnedCorner(kind, foot, r12) {
+        const inner = CORNERS[kind](foot).g, phi = r12 * PI / 6, F = FOOT[foot].map(([x, z]) => [x * Math.cos(phi) - z * Math.sin(phi), x * Math.sin(phi) + z * Math.cos(phi)]);
+        const xs = F.map(p => p[0]), zs = F.map(p => p[1]), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2;
+        const t = G();
+        t.rotation.y = -phi;
+        t.add(inner);
+        const g = G();
+        t.position.set(-cx, 0, -cz);
+        g.add(t);
+        return { g };
+    }
+    const variants = Object.keys(KINDS).concat(['hexsofa.2x1', 'hexbench.2x1', 'hexstairs']).filter(v => v !== 'hexsofa' && v !== 'hexbench').concat(USED);
+    PROPS.hexequip = { variants, canvas: [700, 700], exposure: 0.95, build(name) {
+            const [kind, v] = name.split('.');
+            if (KINDS[kind])
+                return KINDS[kind]();
+            if (kind === 'hexstairs')
+                return stairs(v !== 'open');
+            if (CORNERS[kind])
+                return CORNERS[kind](v || 'c60');
+            const m = /^(hex[a-z]+)(60|120)r(\d+)$/.exec(kind);
+            if (m && CORNERS[m[1]])
+                return turnedCorner(m[1], 'c' + m[2], +m[3]);
+            throw new Error('no such hexequip variant ' + name);
+        } };
+})();
+;
 /* design/props/models/holdtank.js */
 {
     const hc = c => new T.Color(c).convertSRGBToLinear();
@@ -26010,6 +26321,7 @@ const VIEW3D_GAME = (0, eval)(`({
 const VIEW3D_LAB = ['crystal_chamber', 'teleport_room_1', 'front_lobby', 'security_room', 'show_room', 'lab_hallway', 'lounge', 'lab_passage'];
 const VIEW3D_ROOMS = VIEW3D_LAB.concat(['experiment_lab', 'teleport_stair_room', 'teleport_room_2', 'observation_deck', 'arena', 'catwalks', 'catwalk_spur', 'cold_storage', 'cold_tunnel', 'cold_annex', 'sewers'])
     .concat((VIEW3D_GAME.fp && VIEW3D_GAME.fp.F ? VIEW3D_GAME.fp.F.rooms : []).filter(r => r.id.slice(0, 3) === 'sd_').map(r => r.id))
+    .concat((VIEW3D_GAME.fp && VIEW3D_GAME.fp.F ? VIEW3D_GAME.fp.F.rooms : []).filter(r => r.id.slice(0, 3) === 'hx_').map(r => r.id))
     .concat((VIEW3D_GAME.fp && VIEW3D_GAME.fp.F ? VIEW3D_GAME.fp.F.rooms : []).filter(r => r.id === 'test_chamber').map(r => r.id));
 function view3dRoomRecord(F, R, lab, live) {
     const G = VIEW3D_GAME, room = F.rooms.find(r => r.id === R);
@@ -26065,7 +26377,9 @@ function view3dRoomRecord(F, R, lab, live) {
     const obj = (room.objects || []).find(o => o.type === 'objective');
     const rec = { id: R, poly: room.poly, bb: room.bb, cells, walls, doors, crystal: obj ? obj.at : null,
         fixtures: (F.fixtures || []).filter(f => f.room === R).map(strip), decor: (F.decor || []).filter(d => d.room === R).map(strip), floor: (F.floors || []).find(f => f.room === R) || null,
-        solids: F.solids.filter(s => s.room === R).map(solid), style: G.roomStyle[R] || (R.slice(0, 3) === 'sd_' ? G.roomStyle.sewers || null : null) };
+        solids: F.solids.filter(s => s.room === R).map(solid), style: G.roomStyle[R] || (R.slice(0, 3) === 'sd_' ? G.roomStyle.sewers || null : R.slice(0, 3) === 'hx_' ? G.roomStyle[R.slice(3)] || G.roomStyle.lab_hallway || null : null) };
+    if (room.raw && room.raw.hex_floor)
+        rec.hex = true;
     if (lab)
         rec.label = room.label || R;
     if (live)
@@ -26080,6 +26394,8 @@ function view3dRoomRecord(F, R, lab, live) {
 }
 function view3dMap(F, ids, live) {
     const G = VIEW3D_GAME, out = { chamber: view3dRoomRecord(F, 'crystal_chamber', false), wallH: G.wallH, wallT: G.wallT, pal: G.pal, tile: [G.TILE_W, G.TILE_H], antColour: G.antColour, tank: G.tank };
+    if (ids)
+        ids = ids.filter(id => F.byId ? F.byId.has(id) : F.rooms.some(r => r.id === id));
     if (ids)
         out.lab = { rooms: ids.map(id => view3dRoomRecord(F, id, true, live)), openings: (F.openings || []).filter(o => o.rooms && o.rooms.some(x => ids.includes(x))).map(o => ({ id: o.id, a: o.a, b: o.b, rooms: o.rooms, door: o.door || null, open: !!o.open })) };
     if (live) {
@@ -28797,6 +29113,7 @@ function buildLabFloor(lab, P0, how) {
         minH = Math.min(minH, v);
     const at = (x, y) => roomAt.get(K(Math.round(x), Math.round(y))) || null;
     const isSd = id => typeof id === 'string' && id.slice(0, 3) === 'sd_', diag = [];
+    const hexIds = new Set(recs.filter(r => r.hex || (typeof r.id === 'string' && r.id.slice(0, 3) === 'hx_')).map(r => r.id)), slants = id => isSd(id) || hexIds.has(id);
     const inP = (x, y, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
         const a = P[i], b = P[j];
         if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0])
@@ -28866,7 +29183,7 @@ function buildLabFloor(lab, P0, how) {
                 rails.push({ w, room: rec.id });
                 return;
             }
-            if (live && isSd(rec.id)) {
+            if (live && slants(rec.id)) {
                 if (!(w.L > 1e-6))
                     return;
                 if (Math.abs(w.u[0]) > 1e-6 && Math.abs(w.u[1]) > 1e-6) {
@@ -28976,6 +29293,15 @@ function buildLabFloor(lab, P0, how) {
     for (const rec of recs)
         if (isSd(rec.id))
             SD_HI = Math.max(SD_HI, baseOf(rec.id));
+    if (live) {
+        const hx = recs.filter(r => slants(r.id) && !isSd(r.id) && r.poly);
+        if (hx.length)
+            for (const [k, b] of [...band.entries()]) {
+                const pts = [[-0.45, -0.45], [0.45, -0.45], [0.45, 0.45], [-0.45, 0.45], [0, 0]].map(d => [b.x + d[0], b.y + d[1]]);
+                if (hx.some(r => pts.some(q => inP(q[0], q[1], r.poly))))
+                    band.delete(k);
+            }
+    }
     for (const b of band.values()) {
         let lo = 1e9, hi = -1e9;
         const see = list => { for (const [dx, dy] of list)
@@ -29005,12 +29331,41 @@ function buildLabFloor(lab, P0, how) {
         }
     }
     const TOP_ROCK = (120 + (WALL_H * UH - 74) + 50) / UH, SEE = UH / 30, FEET = 0.15;
+    const partFloor = new Map();
+    if (live)
+        for (const r of recs) {
+            if (!hexIds.has(r.id) || !r.poly)
+                continue;
+            let bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9;
+            for (const q of r.poly) {
+                bx0 = Math.min(bx0, q[0]);
+                by0 = Math.min(by0, q[1]);
+                bx1 = Math.max(bx1, q[0]);
+                by1 = Math.max(by1, q[1]);
+            }
+            for (let x = Math.floor(bx0); x <= Math.ceil(bx1); x++)
+                for (let y = Math.floor(by0); y <= Math.ceil(by1); y++) {
+                    const k = K(x, y);
+                    if (roomAt.has(k) || partFloor.has(k))
+                        continue;
+                    const q = clipCell(r.poly, x, y);
+                    if (!q)
+                        continue;
+                    let A2 = 0;
+                    for (let i = 0; i < q.length; i++) {
+                        const j = (i + 1) % q.length;
+                        A2 += q[i][0] * q[j][1] - q[j][0] * q[i][1];
+                    }
+                    if (Math.abs(A2) > 0.002)
+                        partFloor.set(k, r.id);
+                }
+        }
     const hideMore = (b, t, list) => {
         const top = b.hi + (b.rock ? TOP_ROCK : WALL_H), U = tu(t, b.x, b.y), V = tv(t, b.x, b.y), s0 = U + V, d0 = U - V;
         for (let D = 1; D <= Math.ceil((top - minH) * SEE) + 1; D++)
             for (const sd of D % 2 ? [-1, 1] : [0]) {
-                const [cx, cy] = fromT(t, (s0 - D + d0 + sd) / 2, (s0 - D - d0 - sd) / 2), r = roomAt.get(K(cx, cy));
-                if (r && !list.includes(r) && D <= (top - hAt(cx, cy) - FEET) * SEE + 1)
+                const [cx, cy] = fromT(t, (s0 - D + d0 + sd) / 2, (s0 - D - d0 - sd) / 2), kc = K(cx, cy), r = roomAt.get(kc) || (b.fill ? partFloor.get(kc) : undefined);
+                if (r && !list.includes(r) && D <= (top - (roomAt.has(kc) ? hAt(cx, cy) : baseOf(r)) - FEET) * SEE + 1)
                     list.push(r);
             }
         return list;
@@ -29028,38 +29383,81 @@ function buildLabFloor(lab, P0, how) {
             }
         return list.sort();
     };
-    if (live && SD_HI > -1e8) {
-        const sdR = recs.filter(r => isSd(r.id)), skip = new Set();
-        let bx = [1e9, 1e9, -1e9, -1e9];
-        for (const r of sdR) {
-            for (const c of r.cells)
-                bx = [Math.min(bx[0], c[0]), Math.min(bx[1], c[1]), Math.max(bx[2], c[0]), Math.max(bx[3], c[1])];
-            const P = r.poly || [];
-            for (let i = 0; i < P.length; i++) {
-                const a = P[i], b = P[(i + 1) % P.length];
-                if (Math.abs(a[0] - b[0]) < 1e-6 || Math.abs(a[1] - b[1]) < 1e-6)
-                    continue;
-                for (let x = Math.round(Math.min(a[0], b[0]) + 0.5); x <= Math.round(Math.max(a[0], b[0]) - 0.5); x++)
-                    for (let y = Math.round(Math.min(a[1], b[1]) + 0.5); y <= Math.round(Math.max(a[1], b[1]) - 0.5); y++)
-                        skip.add(K(x, y));
+    for (const fam of [isSd, id => slants(id) && !isSd(id)])
+        if (live && recs.some(r => fam(r.id))) {
+            const sdR = recs.filter(r => fam(r.id)), skip = new Set();
+            let bx = [1e9, 1e9, -1e9, -1e9];
+            for (const r of sdR) {
+                for (const c of r.cells)
+                    bx = [Math.min(bx[0], c[0]), Math.min(bx[1], c[1]), Math.max(bx[2], c[0]), Math.max(bx[3], c[1])];
+                const P = r.poly || [];
+                for (let i = 0; i < P.length; i++) {
+                    const a = P[i], b = P[(i + 1) % P.length];
+                    if (Math.abs(a[0] - b[0]) < 1e-6 || Math.abs(a[1] - b[1]) < 1e-6)
+                        continue;
+                    if (fam !== isSd) {
+                        const L = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L];
+                        let n = [u[1], -u[0]];
+                        if (inP((a[0] + b[0]) / 2 + n[0] * 0.3, (a[1] + b[1]) / 2 + n[1] * 0.3, P))
+                            n = [-n[0], -n[1]];
+                        let Tw = 8;
+                        {
+                            const others = recs.filter(o => o.id !== r.id && o.poly), N2 = Math.max(2, Math.ceil(L * 2));
+                            for (let k = 0; k <= N2; k++) {
+                                const px0 = a[0] + (b[0] - a[0]) * k / N2, py0 = a[1] + (b[1] - a[1]) * k / N2;
+                                for (let d = 0.1; d < Tw; d += 0.1)
+                                    if (others.some(o => inP(px0 + n[0] * d, py0 + n[1] * d, o.poly))) {
+                                        Tw = Math.max(0.12, d - 0.15);
+                                        break;
+                                    }
+                            }
+                        }
+                        const rr = 0.5 * (Math.abs(n[0]) + Math.abs(n[1])) + 0.02;
+                        for (let x = Math.floor(Math.min(a[0], b[0])) - 2 - Math.ceil(Tw); x <= Math.ceil(Math.max(a[0], b[0])) + 2 + Math.ceil(Tw); x++)
+                            for (let y = Math.floor(Math.min(a[1], b[1])) - 2 - Math.ceil(Tw); y <= Math.ceil(Math.max(a[1], b[1])) + 2 + Math.ceil(Tw); y++) {
+                                const sN = (x - a[0]) * n[0] + (y - a[1]) * n[1], tU = (x - a[0]) * u[0] + (y - a[1]) * u[1];
+                                if (tU > -rr && tU < L + rr && sN + rr > 0 && sN - rr < Tw)
+                                    skip.add(K(x, y));
+                            }
+                        continue;
+                    }
+                    for (let x = Math.round(Math.min(a[0], b[0]) + 0.5); x <= Math.round(Math.max(a[0], b[0]) - 0.5); x++)
+                        for (let y = Math.round(Math.min(a[1], b[1]) + 0.5); y <= Math.round(Math.max(a[1], b[1]) - 0.5); y++)
+                            skip.add(K(x, y));
+                }
+            }
+            bx = [bx[0] - 3, bx[1] - 3, bx[2] + 3, bx[3] + 3];
+            let front = [...band.values()].filter(b => fam(b.own) && !b.header);
+            if (fam !== isSd && front.length) {
+                const s0 = front[0];
+                for (let x = bx[0]; x <= bx[2]; x++)
+                    for (let y = bx[1]; y <= bx[3]; y++) {
+                        const k = K(x, y);
+                        if (band.has(k) || roomAt.has(k) || skip.has(k) || aprons.has(k) || sdR.some(r => { const q = clipCell(r.poly, x, y); if (!q)
+                            return false; let A2 = 0; for (let i = 0; i < q.length; i++) {
+                            const j = (i + 1) % q.length;
+                            A2 += q[i][0] * q[j][1] - q[j][0] * q[i][1];
+                        } return Math.abs(A2) > 0.002; }))
+                            continue;
+                        const b = { x, y, own: s0.own, rock: false, fill: true, lo: s0.lo, hi: s0.hi, cutTop: s0.cutTop };
+                        band.set(k, b);
+                    }
+                front = [];
+            }
+            while (front.length) {
+                const next = [];
+                for (const s0 of front)
+                    for (const [dx, dy] of DIRS) {
+                        const x = s0.x + dx, y = s0.y + dy, k = K(x, y);
+                        if (x < bx[0] || y < bx[1] || x > bx[2] || y > bx[3] || band.has(k) || roomAt.has(k) || skip.has(k) || aprons.has(k))
+                            continue;
+                        const b = { x, y, own: s0.own, rock: false, fill: true, lo: s0.lo, hi: s0.hi, cutTop: s0.cutTop };
+                        band.set(k, b);
+                        next.push(b);
+                    }
+                front = next;
             }
         }
-        bx = [bx[0] - 3, bx[1] - 3, bx[2] + 3, bx[3] + 3];
-        let front = [...band.values()].filter(b => isSd(b.own) && !b.header);
-        while (front.length) {
-            const next = [];
-            for (const s0 of front)
-                for (const [dx, dy] of DIRS) {
-                    const x = s0.x + dx, y = s0.y + dy, k = K(x, y);
-                    if (x < bx[0] || y < bx[1] || x > bx[2] || y > bx[3] || band.has(k) || roomAt.has(k) || skip.has(k) || aprons.has(k))
-                        continue;
-                    const b = { x, y, own: s0.own, rock: false, fill: true, lo: s0.lo, hi: s0.hi, cutTop: s0.cutTop };
-                    band.set(k, b);
-                    next.push(b);
-                }
-            front = next;
-        }
-    }
     for (const b of band.values()) {
         b.hides = TURNS.map(t => { const s = hideOf(b.x, b.y, t); if (live)
             hideMore(b, t, s); return s.sort(); });
@@ -29184,7 +29582,7 @@ function buildLabFloor(lab, P0, how) {
                 rooms[b.own].iceRock = (rooms[b.own].iceRock || 0) + 1;
             }
         }
-        else if (typeof b.own === 'string' && b.own.slice(0, 3) === 'sd_')
+        else if (slants(b.own))
             topQuad(G.sdCap || (G.sdCap = quads()), b.x, b.y, top, WHITE);
         else
             topQuad(G.cap, b.x, b.y, top, WHITE);
@@ -29201,7 +29599,7 @@ function buildLabFloor(lab, P0, how) {
                     face(G.face, b, dx, dy, nb.lo + DOOR_H, top, c, nb.lo);
                 continue;
             }
-            if (!same && !rid && !nb && !b.rock && isSd(b.own)) {
+            if (!same && !rid && !nb && !b.rock && slants(b.own)) {
                 sideQuad(G.sdCap || (G.sdCap = quads()), b.x, b.y, dx, dy, z + B0, top, WHITE, 0, 1);
                 continue;
             }
@@ -29226,8 +29624,8 @@ function buildLabFloor(lab, P0, how) {
     for (const b of band.values()) {
         if (!b.hides.some(h => h.length) || b.header)
             continue;
-        sFace = isSd(b.own) ? sdFace : labFace;
-        sTop = isSd(b.own) ? sdTop : labTop;
+        sFace = isSd(b.own) || b.fill ? sdFace : labFace;
+        sTop = isSd(b.own) || b.fill ? sdTop : labTop;
         topQuad(sTop, b.x, b.y, cutT(b), WHITE);
         for (const [dx, dy] of DIRS) {
             const nb = band.get(K(b.x + dx, b.y + dy)), rid = roomAt.get(K(b.x + dx, b.y + dy));
@@ -29239,13 +29637,36 @@ function buildLabFloor(lab, P0, how) {
             sideQuad(!rid && sFace === sdFace ? sdTop : sFace, b.x, b.y, dx, dy, (rid ? hAt(b.x + dx, b.y + dy) : minH) + B0, cutT(b), WHITE, 0, 1);
         }
     }
+    const thOf = (w, rec) => {
+        let n = w.n.slice();
+        if (inP(w.mid[0] + n[0] * 0.3, w.mid[1] + n[1] * 0.3, rec.poly))
+            n = [-n[0], -n[1]];
+        const far = roomAt.get(K(Math.round(w.mid[0] + n[0] * 0.6), Math.round(w.mid[1] + n[1] * 0.6)));
+        let TH = isSd(rec.id) ? 1 : far && far !== rec.id ? 0.12 : 8;
+        if (!isSd(rec.id) && TH > 0.12) {
+            const others = recs.filter(r => r.id !== rec.id && r.poly), N2 = Math.max(2, Math.ceil(w.L * 2));
+            for (let i = 0; i <= N2; i++) {
+                const t = i / N2, px0 = w.a[0] + (w.b[0] - w.a[0]) * t, py0 = w.a[1] + (w.b[1] - w.a[1]) * t;
+                for (let d = 0.1; d < TH; d += 0.1)
+                    if (others.some(r => inP(px0 + n[0] * d, py0 + n[1] * d, r.poly))) {
+                        TH = Math.max(0.12, d - 0.15);
+                        break;
+                    }
+            }
+        }
+        return TH;
+    };
+    const diagTH = new Map();
+    for (const { w, rec, wi } of diag)
+        diagTH.set(rec.id + '|' + wi, thOf(w, rec));
     for (const { w, rec, wi } of diag) {
-        const P = rec.poly;
+        const P = rec.poly, HI0 = isSd(rec.id) ? SD_HI : baseOf(rec.id);
         let n = w.n.slice();
         if (inP(w.mid[0] + n[0] * 0.3, w.mid[1] + n[1] * 0.3, P))
             n = [-n[0], -n[1]];
+        const TH = diagTH.get(rec.id + '|' + wi);
         const endAt = (E, other) => {
-            const sq = { o: [E[0] + n[0], E[1] + n[1]] }, e1 = [(other[0] - E[0]) / w.L, (other[1] - E[1]) / w.L];
+            const sq = { o: [E[0] + n[0] * TH, E[1] + n[1] * TH] }, e1 = [(other[0] - E[0]) / w.L, (other[1] - E[1]) / w.L];
             const k = rec.walls.findIndex((w2, j) => j !== wi && w2.kind !== 'open' && w2.kind !== 'deck_rail' && w2.kind !== 'railing_wall' && w2.kind !== 'spill' && Math.hypot(w2.b[0] - w2.a[0], w2.b[1] - w2.a[1]) > 1e-6 && (Math.hypot(w2.a[0] - E[0], w2.a[1] - E[1]) < 0.02 || Math.hypot(w2.b[0] - E[0], w2.b[1] - E[1]) < 0.02));
             if (k < 0)
                 return sq;
@@ -29258,7 +29679,7 @@ function buildLabFloor(lab, P0, how) {
             const kk = 1 + n[0] * nO[0] + n[1] * nO[1];
             if (kk < 0.3)
                 return sq;
-            const o = [E[0] + (n[0] + nO[0]) / kk, E[1] + (n[1] + nO[1]) / kk], axis = Math.abs(d[0]) < 1e-6 || Math.abs(d[1]) < 1e-6;
+            const Tc = isSd(rec.id) ? TH : Math.min(TH, diagTH.has(rec.id + '|' + k) ? diagTH.get(rec.id + '|' + k) : 1), o = [E[0] + (n[0] + nO[0]) / kk * Tc, E[1] + (n[1] + nO[1]) / kk * Tc], axis = Math.abs(d[0]) < 1e-6 || Math.abs(d[1]) < 1e-6;
             return { o, mitred: true, wedge: nd < 0 && axis && band.has(K(Math.round(E[0] + d[0] * 0.5 + nO[0] * 0.5), Math.round(E[1] + d[1] * 0.5 + nO[1] * 0.5))) ? [E[0] + nO[0], E[1] + nO[1]] : null };
         };
         const eA = endAt(w.a, w.b), eB = endAt(w.b, w.a), N = Math.max(1, Math.round(w.L)), lerp = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t], c = wain(rec.id), body = bodyOf(rec.id), m1 = [-n[0], -n[1]], ua = [(w.a[0] - w.b[0]) / w.L, (w.a[1] - w.b[1]) / w.L], ub = [-ua[0], -ua[1]];
@@ -29266,14 +29687,14 @@ function buildLabFloor(lab, P0, how) {
         for (let i = 0; i < N; i++) {
             const a = lerp(w.a, w.b, i / N), b = lerp(w.a, w.b, (i + 1) / N), oa = lerp(eA.o, eB.o, i / N), ob = lerp(eA.o, eB.o, (i + 1) / N), pm = lerp(a, b, 0.5);
             const ci = [Math.round(pm[0] - n[0] * 0.5), Math.round(pm[1] - n[1] * 0.5)], z = roomAt.get(K(ci[0], ci[1])) === rec.id ? hAt(ci[0], ci[1]) : baseOf(rec.id);
-            const pb = { x: Math.round(pm[0] + n[0] * 0.5), y: Math.round(pm[1] + n[1] * 0.5), hi: SD_HI, rock: false }, hides = TURNS.map(t => hideMore(pb, t, hideOf(pb.x, pb.y, t)).sort()), G = groupOf(hides);
+            const pb = { x: Math.round(pm[0] + n[0] * 0.5), y: Math.round(pm[1] + n[1] * 0.5), hi: HI0, rock: false }, hides = TURNS.map(t => hideMore(pb, t, hideOf(pb.x, pb.y, t)).sort()), G = groupOf(hides);
             G.sink = Math.max(G.sink || 0, WALL_H - B0 + 0.16);
             pcs.push({ a, b, oa, ob, pm, z, G, stub: hides.some(h => h.length) });
         }
         const away = (p, q, from) => { const dx = q[0] - p[0], dy = q[1] - p[1], L2 = Math.hypot(dx, dy) || 1; let nn = [dy / L2, -dx / L2]; if (nn[0] * ((p[0] + q[0]) / 2 - from[0]) + nn[1] * ((p[1] + q[1]) / 2 - from[1]) < 0)
             nn = [-nn[0], -nn[1]]; return nn; };
         pcs.forEach((pc, i) => {
-            const { a, b, oa, ob, pm, z, G } = pc, top = SD_HI + WALL_H, zc = z + SD_CUT, mid = [(a[0] + b[0] + oa[0] + ob[0]) / 4, (a[1] + b[1] + oa[1] + ob[1]) / 4], plans = [[a, b, ob, oa]], outs = [[oa, ob, n]];
+            const { a, b, oa, ob, pm, z, G } = pc, top = HI0 + WALL_H, zc = z + (isSd(rec.id) ? SD_CUT : CUT_H), mid = [(a[0] + b[0] + oa[0] + ob[0]) / 4, (a[1] + b[1] + oa[1] + ob[1]) / 4], plans = [[a, b, ob, oa]], outs = [[oa, ob, n]];
             for (const [e, E, O, end, nbr, ue] of [[eA, a, oa, i === 0, pcs[i - 1], ua], [eB, b, ob, i === N - 1, pcs[i + 1], ub]]) {
                 if (!end) {
                     if (nbr.G !== G || Math.abs(nbr.z - z) > 1e-4)
@@ -29287,18 +29708,19 @@ function buildLabFloor(lab, P0, how) {
                 else
                     outs.push([E, e.o, away(E, e.o, mid)]);
             }
+            const sdW = isSd(rec.id), cap = G.sdCap || (G.sdCap = quads()), sTop2 = sdW ? sdTop : labTop, sFace2 = sdW ? sdFace : labFace;
             face2(G.face, a, b, m1, z + B0, top, c, z, body);
             for (const [p, q, nn] of outs)
-                segQuad(G.sdCap || (G.sdCap = quads()), p, q, nn, minH + B0, top, WHITE, 0, 1);
+                segQuad(cap, p, q, nn, minH + B0, top, WHITE, 0, 1);
             for (const pl of plans) {
-                polyTop(G.sdCap || (G.sdCap = quads()), pl, top, WHITE);
+                polyTop(cap, pl, top, WHITE);
                 if (pc.stub)
-                    polyTop(sdTop, pl, zc, WHITE);
+                    polyTop(sTop2, pl, zc, WHITE);
             }
             if (pc.stub) {
-                segQuad(sdFace, a, b, m1, z + B0, zc, WHITE, 0, 1);
+                segQuad(sFace2, a, b, m1, z + B0, zc, WHITE, 0, 1);
                 for (const [p, q, nn] of outs)
-                    segQuad(sdTop, p, q, nn, minH + B0, zc, WHITE, 0, 1);
+                    segQuad(sTop2, p, q, nn, minH + B0, zc, WHITE, 0, 1);
             }
             const L1 = Math.hypot(b[0] - a[0], b[1] - a[1]), sm = new T.Mesh(new T.BoxGeometry(L1, 0.028, 0.03), seamOf(rec.id));
             sm.rotation.y = -Math.atan2(w.u[1], w.u[0]);
@@ -29411,7 +29833,7 @@ function buildLabFloor(lab, P0, how) {
         const rm = rooms[rec.id], st = rm.style, kind = (rec.floor && rec.floor.style) || 'plate', own = kind === 'wood' || kind === 'grate', top = quads(), side = quads(), base = live && isSd(rec.id) && rec.floor && rec.floor.colour ? lin(rec.floor.colour) : lin(hexMix(st.fa, st.fb, 0.4)), cliff = { rface: quads() };
         const mat = own ? (floorMats[rec.id] = new T.MeshStandardMaterial({ map: kind === 'wood' ? plankTexture(st.fa, st.fb) : grateTexture(st.fa, st.fb), roughness: 0.5, metalness: 0.05, vertexColors: true })) : plate, k = own ? [1, 1, 1] : [base.r / F0.r, base.g / F0.g, base.b / F0.b];
         const cut = new Map();
-        if (live && isSd(rec.id) && rec.poly && !(rec.cells.length && rec.cells.every(c => wet.has(K(c[0], c[1]))))) {
+        if (live && slants(rec.id) && rec.poly && !(rec.cells.length && rec.cells.every(c => wet.has(K(c[0], c[1]))))) {
             const P = rec.poly;
             for (let i = 0; i < P.length; i++) {
                 const a = P[i], b = P[(i + 1) % P.length];

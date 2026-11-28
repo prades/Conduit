@@ -19,6 +19,7 @@
 // `status` says how sure the tracing is: "traced" (read straight off the sketch), "approximate" (drawn loosely), "unconfirmed" (a guess about what it is).
 // THE SEWER DUNGEON, WHILE IT IS BUILT (docs/SEWER-DUNGEON.md; the owner, 2026-11-21: "build it"): its rooms are in the map only with ?sewerdungeon in the address, a builder's look at it.
 // The owner chose "Replace outright": when its first stage is whole the old Sewers go and this switch with them.
+const HEX_FLOOR_ON = typeof location !== "undefined" && /[?&]hexfloor\b/.test(location.search || "");   // THE HEXAGON GROUND FLOOR while it is built (docs/FACILITY.md; js/hexfloormap.js, tools/hexfloor.js)
 const SEWER_DUNGEON_ON = typeof location !== "undefined" && /[?&]sewerdungeon\b/.test(location.search || "");
 const FACILITY_MAP = {
     id: "conduit_facility_01",
@@ -1477,6 +1478,7 @@ const FACILITY_MAP = {
         "The CARRIER NPC drawn beside the map is a creature design, not map geometry: it is not part of this file",
     ],
 };
+
 // THE ANT NEST'S ROOMS (docs/DOMAINS.md §2, 10): the queen's cavern and every room of the Nest grown out (`nest: true`), one place: the tables that colour, name and light a room, the Nest's console and
 // the arming of THE ANT QUEEN take them all (THE ANT QUEEN herself keeps to her cavern, `nest_area`).
 const FP_NEST_ROOMS = new Set(FACILITY_MAP.rooms.filter(r => r.id === "nest_area" || r.nest).map(r => r.id));
