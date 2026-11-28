@@ -3,6 +3,7 @@
 # Writes furnishing.json (the props, stations and the electrical domain's door, in sketch px, for tools/hexfloor.js) and furnishing.png (the plan, drawn from the same data). Run: python3 furnishing.py
 import json, math, os
 from shapely.geometry import Polygon, Point, LineString
+from shapely.ops import unary_union
 HERE = os.path.dirname(os.path.abspath(__file__))
 R = json.load(open(os.path.join(HERE, 'rooms.json')))
 PLACE = 760 - max(p[1] for r in R['rooms'] for p in r['polygon']) * 20   # (tools/hexfloor.js: its south wall on y = 760)
@@ -78,25 +79,43 @@ for q in POOLS:   # fountains: on the pool's hexes nearest its back wall, three 
 # and north-east walls, a landing in each corner between them, the last landing the top-floor door's (near where the owner drew its line)
 STAIRZ = ROOMS['hx_stairs_up']; STAIRS = []   # (kind, outline, face)
 _SW = [W2(p) for p in ((38.4, 32.6), (46.3, 32.6), (49.8, 26.5), (45.9, 19.7))]; _SW = [min(FLOORP.exterior.coords, key=lambda c: math.hypot(c[0] - p[0], c[1] - p[1])) for p in _SW]   # (the walls' corners, as the floor has them)
-FL_L, FL_W, LAND_R = 4.6, 2.6, 1.9
+# ONE STAIRCASE, FITTED (the owner, 2026-11-28, of three separate flights and hexagon landings: "They're overlapping a little bit ... make it look clean, Mr. Architect"): the flights are strips
+# STAIR_W wide flat against the three walls; at each corner the two strips meet on the lines square to their walls through one point (where their inner edges cross), and the landing is the
+# kite between them, so nothing overlaps and nothing gaps; the slope is one all the way (each flight rises by its length's share of three tiles); the top landing runs on along the last
+# wall, the top-floor door on it against the wall. Written to design/props/models/_hexstairdata.js (the model's measures, about the footprint's middle) for the one model, grandstair.
+STAIR_W, STAIR_TOP, STAIR_START, TOP_LAND = 2.4, 3.0, 1.2, 2.4
 def _inw(m, u):
     n = (-u[1], u[0]); return n if FLOORP.contains(Point(m[0] + n[0] * 0.5, m[1] + n[1] * 0.5)) else (u[1], -u[0])
-_lands = []
+def _unit(a, b): L = math.hypot(b[0] - a[0], b[1] - a[1]); return ((b[0] - a[0]) / L, (b[1] - a[1]) / L), L
+_seg = []
 for k in range(3):
-    a, b = _SW[k], _SW[k + 1]; L = math.hypot(b[0] - a[0], b[1] - a[1]); u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L); m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); n = _inw(m, u)
-    c = (m[0] + n[0] * (FL_W / 2 + 0.08) + u[0] * (0.35 if k == 0 else 0), m[1] + n[1] * (FL_W / 2 + 0.08) + u[1] * (0.35 if k == 0 else 0))
-    STAIRS.append(('wallstair' + str(k), [(c[0] + u[0] * sx * FL_L / 2 + n[0] * sy * FL_W / 2, c[1] + u[1] * sx * FL_L / 2 + n[1] * sy * FL_W / 2) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))], math.atan2(-u[1], u[0])))
-    # the landing at this flight's top: in the corner at b (the last: a little short of the wall's end, the door's)
-    if k < 2:
-        b2 = _SW[k + 2]; L2 = math.hypot(b2[0] - b[0], b2[1] - b[1]); u2 = ((b2[0] - b[0]) / L2, (b2[1] - b[1]) / L2); bi = (u2[0] - u[0], u2[1] - u[1]); bl = math.hypot(*bi); lc = (b[0] + bi[0] / bl * (LAND_R + 0.25), b[1] + bi[1] / bl * (LAND_R + 0.25)); STAIRS.append(('stairland' + str(k + 1), HEXP(lc[0], lc[1], LAND_R) if False else [(lc[0] + LAND_R * math.sin(i * math.pi / 3), lc[1] + LAND_R * math.cos(i * math.pi / 3)) for i in range(6)], None))
-    else:
-        lc = (b[0] - u[0] * (LAND_R + 0.2) + n[0] * (LAND_R * 0.87 + 0.1), b[1] - u[1] * (LAND_R + 0.2) + n[1] * (LAND_R * 0.87 + 0.1)); STAIRS.append(('hextopdoor', [(lc[0] + LAND_R * math.sin(i * math.pi / 3), lc[1] + LAND_R * math.cos(i * math.pi / 3)) for i in range(6)], math.atan2(n[0], n[1])))
-for kind, poly, f in STAIRS:   # nothing else stands on them or right beside them
-    pg = Polygon(poly).buffer(0.5); x0_, y0_, x1_, y1_ = pg.bounds
+    u, L = _unit(_SW[k], _SW[k + 1]); m = ((_SW[k][0] + _SW[k + 1][0]) / 2, (_SW[k][1] + _SW[k + 1][1]) / 2); _seg.append((u, L, _inw(m, u)))
+def _foot(k):   # how far from corner k+1 (between wall k and wall k+1) the strips' shared lines stand, along each wall
+    u0, u1 = _seg[k][0], _seg[k + 1][0]; th = math.acos(max(-1, min(1, -(u0[0] * u1[0] + u0[1] * u1[1])))); return STAIR_W / math.tan(th / 2)
+d1, d2 = _foot(0), _foot(1)
+_t = [(STAIR_START, _seg[0][1] - d1), (d1, _seg[1][1] - d2), (d2, _seg[2][1] - 0.25 - TOP_LAND)]   # each flight's stretch along its wall
+_len = [b - a for a, b in _t]; _tot = sum(_len); _h = [0]
+for L_ in _len: _h.append(_h[-1] + STAIR_TOP * L_ / _tot)
+P_ = lambda k, t, w: (_SW[k][0] + _seg[k][0][0] * t + _seg[k][2][0] * w, _SW[k][1] + _seg[k][0][1] * t + _seg[k][2][1] * w)
+flights = [dict(a=P_(k, _t[k][0], 0), b=P_(k, _t[k][1], 0), n=_seg[k][2], h0=_h[k], h1=_h[k + 1]) for k in range(3)]
+lands = [dict(poly=[_SW[k + 1], P_(k, _t[k][1], 0), P_(k, _t[k][1], STAIR_W), P_(k + 1, _t[k + 1][0], 0)], h=_h[k + 1]) for k in range(2)]
+lands[0]['poly'] = [_SW[1], P_(0, _t[0][1], 0), P_(0, _t[0][1], STAIR_W), P_(1, _t[1][0], 0)]; lands[1]['poly'] = [_SW[2], P_(1, _t[1][1], 0), P_(1, _t[1][1], STAIR_W), P_(2, _t[2][0], 0)]
+_te = _t[2][1]; lands.append(dict(poly=[P_(2, _te, 0), P_(2, _te + TOP_LAND, 0), P_(2, _te + TOP_LAND, STAIR_W), P_(2, _te, STAIR_W)], h=STAIR_TOP, top=True))
+door = dict(at=P_(2, _te + TOP_LAND / 2, 0.14), n=_seg[2][2])
+_foot_poly = unary_union([Polygon([f['a'], f['b'], (f['b'][0] + f['n'][0] * STAIR_W, f['b'][1] + f['n'][1] * STAIR_W), (f['a'][0] + f['n'][0] * STAIR_W, f['a'][1] + f['n'][1] * STAIR_W)]).buffer(0.01) for f in flights] + [Polygon(l['poly']).buffer(0.01) for l in lands]).buffer(-0.005)
+_bx = _foot_poly.bounds; _c = ((_bx[0] + _bx[2]) / 2, (_bx[1] + _bx[3]) / 2); rel = lambda q: [round(q[0] - _c[0], 4), round(q[1] - _c[1], 4)]
+open(os.path.join(HERE, '..', '..', 'props', 'models', '_hexstairdata.js'), 'w').write(
+    '// GENERATED by design/maps/hex-ground-floor/furnishing.py: the measures of the hexagon ground floor\'s staircase (the model grandstair, hexequip.js), about its footprint\'s middle; x the game\'s x, z its y. Do not edit.\n'
+    'const HEX_STAIR = ' + json.dumps({'w': STAIR_W, 'flights': [dict(a=rel(f['a']), b=rel(f['b']), n=[round(v, 5) for v in f['n']], h0=round(f['h0'], 4), h1=round(f['h1'], 4)) for f in flights],
+                                      'lands': [dict(poly=[rel(q) for q in l['poly']], h=round(l['h'], 4), top=bool(l.get('top'))) for l in lands], 'door': dict(at=rel(door['at']), n=[round(v, 5) for v in door['n']])}) + ';\n')
+STAIRS = [('grandstair', list(_foot_poly.exterior.coords)[:-1], None)]
+for kind, poly, f in STAIRS:   # nothing else stands on it or right beside it
+    pg = Polygon(poly).buffer(0.6); x0_, y0_, x1_, y1_ = pg.bounds
     for rr in range(int(y0_ / H) - 1, int(y1_ / H) + 2):
         for qq in range(int(x0_) - 1, int(x1_) + 2):
             hp = (qq + (rr % 2) * 0.5, rr * H)
             if pg.contains(Point(*hp)): TAKEN.add((round(hp[0], 2), round(hp[1], 2)))
+print('staircase: flights', [round(v, 2) for v in _len], 'heights', [round(v, 2) for v in _h])
 # THE STATIONS AND ANCHORS (draft-tile hints, as approved)
 add('crystal_chamber', 'R', 'Crystal in its tank', [(5.4, 6.6)])
 add('front_lobby', 'R', 'junction (the electrical domain\'s door beside it)', [(18.5, 0.9)])

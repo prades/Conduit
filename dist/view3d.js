@@ -18025,6 +18025,9 @@ fx(948, "THE MANTA RAY, the electric technician from the owner's concept sheet (
 if (!T.Pass) T.Pass = class {};
 const px = h => h / 73.48469228349533, PROPS = {};
 (function () {
+/* design/props/models/_hexstairdata.js */
+const HEX_STAIR = { "w": 2.4, "flights": [{ "a": [-4.9, 5.896], "b": [0.4167, 5.896], "n": [0.0, -1.0], "h0": 0, "h1": 1.295 }, { "a": [2.5633, 4.5693], "b": [4.2771, 1.1417], "n": [-0.89443, -0.44721], "h0": 1.295, "h1": 2.2283 }, { "a": [4.1274, -1.2629], "b": [2.37, -3.8991], "n": [-0.83205, 0.5547], "h0": 2.2283, "h1": 3.0 }], "lands": [{ "poly": [[1.9, 5.896], [0.4167, 5.896], [0.4167, 3.496], [2.5633, 4.5693]], "h": 1.295, "top": false }, { "poly": [[4.9, -0.104], [4.2771, 1.1417], [2.1305, 0.0684], [4.1274, -1.2629]], "h": 2.2283, "top": false }, { "poly": [[2.37, -3.8991], [1.0387, -5.896], [-0.9582, -4.5647], [0.373, -2.5678]], "h": 3.0, "top": true }], "door": { "at": [1.5878, -4.8199], "n": [-0.83205, 0.5547] } };
+;
 /* design/props/models/_items.js */
 const ITEM_3D_IDS = ["ammo_pack", "repair_kit", "flare", "power_cell", "mutagen_sample", "power_module", "mech_leg", "mech_core", "scrap_metal", "fuel_cell",
     "healing_serum", "specimen_capsule", "rock", "toxic_sample", "sewer_sample", "purification_module", "sleeping_potion", "sleeping_potion_copy"];
@@ -20963,45 +20966,44 @@ const STY = (function () {
         return { g };
     }
     const stone = S.std('#e9eef2', 0.15, 0.45), stoneDk = S.std('#aab6c0', 0.3, 0.55), gold = S.std('#d9b45a', 0.85, 0.3);
-    const FLIGHT_L = 4.6, FLIGHT_W = 2.6, FLIGHT_N = 8;
-    function flight(i) {
-        const g = G(), run = FLIGHT_L / FLIGHT_N, rise = 1 / FLIGHT_N;
-        if (i > 0)
-            g.add(at(cbox(FLIGHT_L, i, FLIGHT_W, 0.01, stoneDk), 0, i / 2, 0));
-        for (let k = 0; k < FLIGHT_N; k++) {
-            const h = rise * (k + 1), x = -FLIGHT_L / 2 + run * (k + 0.5);
-            g.add(at(cbox(run, h, FLIGHT_W, 0.006, k % 2 ? stone : S.std('#dfe6eb', 0.15, 0.45)), x, i + h / 2, 0));
-            g.add(at(cbox(0.04, 0.02, FLIGHT_W, 0.003, gold), x - run / 2 + 0.02, i + h + 0.006, 0));
+    function grandstair() {
+        const g = G(), D = HEX_STAIR, W = D.w, stoneB = S.std('#dfe6eb', 0.15, 0.45), glass = new T.MeshStandardMaterial({ color: new T.Color('#cfe6ff').convertSRGBToLinear(), transparent: true, opacity: 0.28, roughness: 0.05, side: T.DoubleSide, depthWrite: false });
+        const rod = (p, q, r, m) => { const a = new T.Vector3(p[0], p[1], p[2]), b = new T.Vector3(q[0], q[1], q[2]), d = b.clone().sub(a), c = new T.Mesh(new T.CylinderGeometry(r, r, d.length(), 8), m); c.position.copy(a.clone().add(b).multiplyScalar(0.5)); c.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.clone().normalize()); g.add(c); };
+        const pane = (p, q, y0, y1) => { const geo = new T.BufferGeometry(), v = [p[0], y0, p[1], q[0], y1, q[1], q[0], y1 + 0.62, q[1], p[0], y0, p[1], q[0], y1 + 0.62, q[1], p[0], y0 + 0.62, p[1]]; geo.setAttribute('position', new T.Float32BufferAttribute(v, 3)); geo.computeVertexNormals(); g.add(new T.Mesh(geo, glass)); };
+        const rail = (p, q, y0, y1) => { pane(p, q, y0, y1); rod([p[0], y0 + 0.66, p[1]], [q[0], y1 + 0.66, q[1]], 0.035, gold); rod([p[0], y0, p[1]], [p[0], y0 + 0.66, p[1]], 0.03, gold); rod([q[0], y1, q[1]], [q[0], y1 + 0.66, q[1]], 0.03, gold); };
+        for (const f of D.flights) {
+            const dx = f.b[0] - f.a[0], dz = f.b[1] - f.a[1], L = Math.hypot(dx, dz), u = [dx / L, dz / L], N = Math.max(4, Math.round(L / 0.42)), run = L / N, rise = (f.h1 - f.h0) / N;
+            const at2 = (t, w) => [f.a[0] + u[0] * t + f.n[0] * w, f.a[1] + u[1] * t + f.n[1] * w];
+            for (let k = 0; k < N; k++) {
+                const h = f.h0 + rise * (k + 1), t0 = run * k, t1 = run * (k + 1);
+                g.add(prism([at2(t0, 0), at2(t1, 0), at2(t1, W), at2(t0, W)], h, k % 2 ? stone : stoneB, 0));
+                g.add(prism([at2(t0, 0.02), at2(t0 + 0.06, 0.02), at2(t0 + 0.06, W - 0.02), at2(t0, W - 0.02)], h + 0.012, gold, 0));
+            }
+            rail(at2(0, W - 0.06), at2(L, W - 0.06), f.h0 + rise, f.h1);
         }
-        for (const z of [-FLIGHT_W / 2 + 0.04, FLIGHT_W / 2 - 0.04]) {
-            const L = Math.hypot(FLIGHT_L, 1), a = Math.atan2(1, FLIGHT_L), pane = new T.Mesh(new T.PlaneGeometry(L, 0.55), new T.MeshStandardMaterial({ color: new T.Color('#cfe6ff').convertSRGBToLinear(), transparent: true, opacity: 0.3, roughness: 0.05, side: T.DoubleSide, depthWrite: false }));
-            pane.rotation.z = a;
-            g.add(at(pane, 0, i + 0.5 + 0.34, z));
-            const rail = cbox(L, 0.04, 0.05, 0.01, gold);
-            rail.rotation.z = a;
-            g.add(at(rail, 0, i + 0.5 + 0.62, z));
+        for (const l of D.lands) {
+            g.add(prism(l.poly, l.h, stone, 0));
+            const P = l.poly;
+            if (l.top) {
+                rail(P[2], P[3], l.h, l.h);
+                rail(P[1], P[2], l.h, l.h);
+            }
         }
-        return { g };
-    }
-    function landing(h, door) {
-        const g = G(), R2 = 1.9;
-        g.add(at(hexB(R2 * 0.97, h - 0.08, stoneDk, 0.012), 0, 0, 0));
-        g.add(at(hexB(R2, 0.08, stone, 0.014), 0, h - 0.08, 0));
-        g.add(at(hexB(R2 + 0.01, 0.016, gold, 0.003), 0, h - 0.1, 0));
-        if (!door)
-            return { g };
-        const d = G();
-        d.position.set(0, h, -0.9);
-        g.add(d);
-        for (const x of [-0.62, 0.62])
-            d.add(at(cbox(0.12, 1.7, 0.16, 0.02, gold), x, 0.85, 0));
-        d.add(at(cbox(1.36, 0.14, 0.16, 0.02, gold), 0, 1.7, 0));
-        for (const x of [-0.29, 0.29]) {
-            d.add(at(cbox(0.54, 1.6, 0.07, 0.012, S.std('#243042', 0.6, 0.35)), x, 0.8, 0));
-            d.add(at(cbox(0.36, 1.0, 0.012, 0.004, mt.glassTint), x, 0.95, 0.04));
-            d.add(at(cbox(0.03, 0.24, 0.03, 0.006, gold), x * 0.14, 0.8, 0.055));
+        {
+            const top = D.lands[D.lands.length - 1], d = G();
+            d.position.set(D.door.at[0], top.h, D.door.at[1]);
+            d.rotation.y = Math.atan2(D.door.n[0], D.door.n[1]);
+            g.add(d);
+            for (const x of [-0.62, 0.62])
+                d.add(at(cbox(0.12, 1.7, 0.16, 0.02, gold), x, 0.85, 0));
+            d.add(at(cbox(1.36, 0.14, 0.16, 0.02, gold), 0, 1.7, 0));
+            for (const x of [-0.29, 0.29]) {
+                d.add(at(cbox(0.54, 1.6, 0.07, 0.012, S.std('#243042', 0.6, 0.35)), x, 0.8, 0));
+                d.add(at(cbox(0.36, 1.0, 0.012, 0.004, mt.glassTint), x, 0.95, 0.04));
+                d.add(at(cbox(0.03, 0.24, 0.03, 0.006, gold), x * 0.14, 0.8, 0.055));
+            }
+            d.add(at(cbox(0.36, 0.08, 0.02, 0.004, red), 0, 1.84, 0.08));
         }
-        d.add(at(cbox(0.36, 0.08, 0.02, 0.004, red), 0, 1.84, 0.08));
         return { g };
     }
     function fountain() {
@@ -21030,14 +21032,10 @@ const STY = (function () {
         g.add(t);
         return { g };
     }
-    KINDS.hextopdoor = () => landing(3, true);
-    KINDS.stairland1 = () => landing(1);
-    KINDS.stairland2 = () => landing(2);
+    KINDS.grandstair = grandstair;
     KINDS.hexfountain = fountain;
-    for (let i = 0; i < 3; i++)
-        KINDS['wallstair' + i] = () => flight(i);
     const variants = Object.keys(KINDS).concat(['hexsofa.2x1', 'hexbench.2x1', 'hexstairs']).filter(v => v !== 'hexsofa' && v !== 'hexbench').concat(USED);
-    PROPS.hexequip = { variants, canvas: [900, 900], exposure: 0.95, build(name) {
+    PROPS.hexequip = { variants, canvas: [1900, 1700], exposure: 0.95, build(name) {
             const [kind, v] = name.split('.');
             if (KINDS[kind])
                 return KINDS[kind]();
