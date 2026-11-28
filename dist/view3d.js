@@ -20962,32 +20962,46 @@ const STY = (function () {
         head.add(at(cbox(0.02, px(7), 0.2, 0.003, S.glow('#fff6d8', 1.2)), 0.23, 0, 0));
         return { g };
     }
-    const STEP_N = 12, STEP_TOP = 3.0, stepH = i => 0.25 + (STEP_TOP - 0.25) * i / (STEP_N - 1);
     const stone = S.std('#e9eef2', 0.15, 0.45), stoneDk = S.std('#aab6c0', 0.3, 0.55), gold = S.std('#d9b45a', 0.85, 0.3);
-    function step(i) {
-        const g = G(), h = stepH(i), R2 = 0.56;
-        g.add(at(hexB(R2 * 0.94, h - 0.08, stoneDk, 0.012), 0, 0, 0));
-        g.add(at(hexB(R2, 0.08, stone, 0.014), 0, h - 0.08, 0));
-        g.add(at(hexB(R2 + 0.006, 0.014, gold, 0.003), 0, h - 0.1, 0));
-        g.add(at(hexB(R2 * 0.6, 0.006, S.glow('#bfefff', 0.5), 0.001), 0, h + 0.001, 0));
+    const FLIGHT_L = 4.6, FLIGHT_W = 1.5, FLIGHT_N = 8;
+    function flight(i) {
+        const g = G(), run = FLIGHT_L / FLIGHT_N, rise = 1 / FLIGHT_N;
+        if (i > 0)
+            g.add(at(cbox(FLIGHT_L, i, FLIGHT_W, 0.01, stoneDk), 0, i / 2, 0));
+        for (let k = 0; k < FLIGHT_N; k++) {
+            const h = rise * (k + 1), x = -FLIGHT_L / 2 + run * (k + 0.5);
+            g.add(at(cbox(run, h, FLIGHT_W, 0.006, k % 2 ? stone : S.std('#dfe6eb', 0.15, 0.45)), x, i + h / 2, 0));
+            g.add(at(cbox(0.04, 0.02, FLIGHT_W, 0.003, gold), x - run / 2 + 0.02, i + h + 0.006, 0));
+        }
+        for (const z of [-FLIGHT_W / 2 + 0.04, FLIGHT_W / 2 - 0.04]) {
+            const L = Math.hypot(FLIGHT_L, 1), a = Math.atan2(1, FLIGHT_L), pane = new T.Mesh(new T.PlaneGeometry(L, 0.55), new T.MeshStandardMaterial({ color: new T.Color('#cfe6ff').convertSRGBToLinear(), transparent: true, opacity: 0.3, roughness: 0.05, side: T.DoubleSide, depthWrite: false }));
+            pane.rotation.z = a;
+            g.add(at(pane, 0, i + 0.5 + 0.34, z));
+            const rail = cbox(L, 0.04, 0.05, 0.01, gold);
+            rail.rotation.z = a;
+            g.add(at(rail, 0, i + 0.5 + 0.62, z));
+        }
         return { g };
     }
-    function topdoor() {
-        const g = G(), h = STEP_TOP, R2 = 0.56;
-        g.add(at(hexB(R2 * 0.94, h - 0.08, stoneDk, 0.012), 0, 0, 0));
+    function landing(h, door) {
+        const g = G(), R2 = 1.4;
+        g.add(at(hexB(R2 * 0.97, h - 0.08, stoneDk, 0.012), 0, 0, 0));
         g.add(at(hexB(R2, 0.08, stone, 0.014), 0, h - 0.08, 0));
+        g.add(at(hexB(R2 + 0.01, 0.016, gold, 0.003), 0, h - 0.1, 0));
+        if (!door)
+            return { g };
         const d = G();
-        d.position.set(0, h, 0);
+        d.position.set(0, h, -0.6);
         g.add(d);
-        for (const x of [-0.42, 0.42])
-            d.add(at(cbox(0.1, 1.5, 0.14, 0.02, gold), x, 0.75, 0));
-        d.add(at(cbox(0.94, 0.12, 0.14, 0.02, gold), 0, 1.5, 0));
-        for (const x of [-0.19, 0.19]) {
-            d.add(at(cbox(0.36, 1.42, 0.06, 0.012, S.std('#243042', 0.6, 0.35)), x, 0.72, 0));
-            d.add(at(cbox(0.24, 0.9, 0.012, 0.004, mt.glassTint), x, 0.86, 0.036));
-            d.add(at(cbox(0.03, 0.2, 0.03, 0.006, gold), x * 0.2, 0.7, 0.05));
+        for (const x of [-0.62, 0.62])
+            d.add(at(cbox(0.12, 1.7, 0.16, 0.02, gold), x, 0.85, 0));
+        d.add(at(cbox(1.36, 0.14, 0.16, 0.02, gold), 0, 1.7, 0));
+        for (const x of [-0.29, 0.29]) {
+            d.add(at(cbox(0.54, 1.6, 0.07, 0.012, S.std('#243042', 0.6, 0.35)), x, 0.8, 0));
+            d.add(at(cbox(0.36, 1.0, 0.012, 0.004, mt.glassTint), x, 0.95, 0.04));
+            d.add(at(cbox(0.03, 0.24, 0.03, 0.006, gold), x * 0.14, 0.8, 0.055));
         }
-        d.add(at(cbox(0.3, 0.07, 0.02, 0.004, red), 0, 1.62, 0.07));
+        d.add(at(cbox(0.36, 0.08, 0.02, 0.004, red), 0, 1.84, 0.08));
         return { g };
     }
     function fountain() {
@@ -21016,12 +21030,14 @@ const STY = (function () {
         g.add(t);
         return { g };
     }
-    KINDS.hextopdoor = topdoor;
+    KINDS.hextopdoor = () => landing(3, true);
+    KINDS.stairland1 = () => landing(1);
+    KINDS.stairland2 = () => landing(2);
     KINDS.hexfountain = fountain;
-    for (let i = 0; i < STEP_N; i++)
-        KINDS['hexstep' + i] = () => step(i);
+    for (let i = 0; i < 3; i++)
+        KINDS['wallstair' + i] = () => flight(i);
     const variants = Object.keys(KINDS).concat(['hexsofa.2x1', 'hexbench.2x1', 'hexstairs']).filter(v => v !== 'hexsofa' && v !== 'hexbench').concat(USED);
-    PROPS.hexequip = { variants, canvas: [700, 700], exposure: 0.95, build(name) {
+    PROPS.hexequip = { variants, canvas: [900, 900], exposure: 0.95, build(name) {
             const [kind, v] = name.split('.');
             if (KINDS[kind])
                 return KINDS[kind]();

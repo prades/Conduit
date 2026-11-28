@@ -74,18 +74,29 @@ for q in POOLS:   # fountains: on the pool's hexes nearest its back wall, three 
     for t_, x, y in hs:
         if t_ - last < 3.0 or t_ < 1.5 or t_ > bw.length - 1.5: continue
         last = t_; pb = bw.interpolate(t_); FANCY.append(('hexfountain', x, y, math.atan2(x - pb.x, y - pb.y))); TAKEN.add((round(x, 2), round(y, 2)))
-STAIRZ = ROOMS['hx_stairs_up']; _st = []
-for rr in range(int(STAIRZ.bounds[1] / H) - 1, int(STAIRZ.bounds[3] / H) + 2):
-    for qq in range(int(STAIRZ.bounds[0]) - 1, int(STAIRZ.bounds[2]) + 2):
-        x = qq + (rr % 2) * 0.5; y = rr * H; pt = Point(x, y)
-        if STAIRZ.contains(pt) and 0.42 < FLOORP.exterior.distance(pt) < 2.3 and DOORL.distance(pt) > 0.9: _st.append((FLOORP.exterior.project(pt), x, y))
-_ts = [t for t, _, _ in _st]; _lo = min(_ts); _hi = max(_ts)
-if _hi - _lo > FLOORP.exterior.length / 2: _st = [((t - _hi) % FLOORP.exterior.length, x, y) for t, x, y in _st]; _ts = [t for t, _, _ in _st]; _lo = min(_ts); _hi = max(_ts)
-_door_t = FLOORP.exterior.project(Point(DOORL.coords[0])); _flip = abs((_door_t - _lo)) < abs((_door_t - _hi))   # (the door's end is the top)
-for t, x, y in _st:
-    u = (t - _lo) / (_hi - _lo); u = 1 - u if _flip else u
-    FANCY.append(('hexstep' + str(min(11, int(u * 12))), x, y, None)); TAKEN.add((round(x, 2), round(y, 2)))
-_dm = DOORL.interpolate(0.9); _dh = hx(_dm.x, _dm.y); FANCY.append(('hextopdoor', _dh[0], _dh[1], math.atan2(DOORL.coords[1][0] - DOORL.coords[0][0], DOORL.coords[1][1] - DOORL.coords[0][1]) + math.pi / 2)); TAKEN.add((round(_dh[0], 2), round(_dh[1], 2)))
+# THE STAIRS (the owner, 2026-11-28, of the hexagon steps: "Can we just make them normal looking stairs but run along the wall?"): three straight flights along area 5's south, south-east
+# and north-east walls, a landing in each corner between them, the last landing the top-floor door's (near where the owner drew its line)
+STAIRZ = ROOMS['hx_stairs_up']; STAIRS = []   # (kind, outline, face)
+_SW = [W2(p) for p in ((38.4, 32.6), (46.3, 32.6), (49.8, 26.5), (45.9, 19.7))]; _SW = [min(FLOORP.exterior.coords, key=lambda c: math.hypot(c[0] - p[0], c[1] - p[1])) for p in _SW]   # (the walls' corners, as the floor has them)
+FL_L, FL_W, LAND_R = 4.6, 1.5, 1.4
+def _inw(m, u):
+    n = (-u[1], u[0]); return n if FLOORP.contains(Point(m[0] + n[0] * 0.5, m[1] + n[1] * 0.5)) else (u[1], -u[0])
+_lands = []
+for k in range(3):
+    a, b = _SW[k], _SW[k + 1]; L = math.hypot(b[0] - a[0], b[1] - a[1]); u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L); m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); n = _inw(m, u)
+    c = (m[0] + n[0] * (FL_W / 2 + 0.08) + u[0] * (0.35 if k == 0 else 0), m[1] + n[1] * (FL_W / 2 + 0.08) + u[1] * (0.35 if k == 0 else 0))
+    STAIRS.append(('wallstair' + str(k), [(c[0] + u[0] * sx * FL_L / 2 + n[0] * sy * FL_W / 2, c[1] + u[1] * sx * FL_L / 2 + n[1] * sy * FL_W / 2) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))], math.atan2(-u[1], u[0])))
+    # the landing at this flight's top: in the corner at b (the last: a little short of the wall's end, the door's)
+    if k < 2:
+        b2 = _SW[k + 2]; L2 = math.hypot(b2[0] - b[0], b2[1] - b[1]); u2 = ((b2[0] - b[0]) / L2, (b2[1] - b[1]) / L2); bi = (u2[0] - u[0], u2[1] - u[1]); bl = math.hypot(*bi); lc = (b[0] + bi[0] / bl * (LAND_R + 0.25), b[1] + bi[1] / bl * (LAND_R + 0.25)); STAIRS.append(('stairland' + str(k + 1), HEXP(lc[0], lc[1], LAND_R) if False else [(lc[0] + LAND_R * math.sin(i * math.pi / 3), lc[1] + LAND_R * math.cos(i * math.pi / 3)) for i in range(6)], None))
+    else:
+        lc = (b[0] - u[0] * (LAND_R + 0.2) + n[0] * (LAND_R * 0.87 + 0.1), b[1] - u[1] * (LAND_R + 0.2) + n[1] * (LAND_R * 0.87 + 0.1)); STAIRS.append(('hextopdoor', [(lc[0] + LAND_R * math.sin(i * math.pi / 3), lc[1] + LAND_R * math.cos(i * math.pi / 3)) for i in range(6)], math.atan2(n[0], n[1])))
+for kind, poly, f in STAIRS:   # nothing else stands on them or right beside them
+    pg = Polygon(poly).buffer(0.5); x0_, y0_, x1_, y1_ = pg.bounds
+    for rr in range(int(y0_ / H) - 1, int(y1_ / H) + 2):
+        for qq in range(int(x0_) - 1, int(x1_) + 2):
+            hp = (qq + (rr % 2) * 0.5, rr * H)
+            if pg.contains(Point(*hp)): TAKEN.add((round(hp[0], 2), round(hp[1], 2)))
 # THE STATIONS AND ANCHORS (draft-tile hints, as approved)
 add('crystal_chamber', 'R', 'Crystal in its tank', [(5.4, 6.6)])
 add('front_lobby', 'R', 'junction (the electrical domain\'s door beside it)', [(18.5, 0.9)])
@@ -266,6 +277,10 @@ for area, label, rect, f in WIDE:
 def pid(base): ids[base] = ids.get(base, 0) + 1; return 'hx_' + base + '_' + str(ids[base])
 POOL_PROPS = [{'id': q['id'], 'room': 'lab_hallway', 'shape': 'poly', 'poly': [topx(p) for p in list(q['poly'].exterior.coords)[:-1]], 'status': 'placed', 'kind': 'pool',
                'note': 'A pool of the fancy floor: water, not walkable; walkable where it is frozen (js/facility.js facilityIced).'} for q in POOLS]
+for kind, poly, f in STAIRS:
+    pr = {'id': pid(kind), 'room': 'lab_hallway', 'shape': 'poly', 'poly': [topx(q) for q in poly], 'status': 'placed', 'kind': kind}
+    if f is not None: pr['face'] = round(f, 4)
+    props.append(pr)
 for kind, x, y, f in FANCY:
     pr = {'id': pid(kind), 'room': 'lab_hallway', 'shape': 'poly', 'poly': [topx(q) for q in HEXP(x, y)], 'status': 'placed', 'kind': kind}
     if f is not None: pr['face'] = round(f, 4)

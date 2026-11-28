@@ -87,11 +87,11 @@ check('the furniture walls nothing off: from the Main Hallway\'s middle a walk r
         return JSON.stringify({ all: cells.size, reached: seen.size }); })()`));
     ok(r.reached >= r.all * 0.97, 'reached ' + r.reached + ' of ' + r.all);
 });
-check('the fancy floor (the owner, 2026-11-28): two pools, water you cannot walk on but can where it is frozen; fountains on their back walls; hexagon steps rising to the top-floor door', () => {
+check('the fancy floor (the owner, 2026-11-28): two pools, water you cannot walk on but can where it is frozen; fountains on their back walls; three flights of normal stairs along the walls, a landing between, up to the top-floor door', () => {
     const r = JSON.parse(on(`(() => { const F = facilityBuild({ snap: true }), P = F.solids.filter(s => s.kind === 'pool' && /^hx_pool_/.test(s.id)), c = P.map(s => [(s.bb[0] + s.bb[2]) / 2, (s.bb[1] + s.bb[3]) / 2]);
         const dry = c.map(q => facilityWalkable(q[0], q[1], F)); F.ice = P.map(s => s.bb); const iced = c.map(q => facilityWalkable(q[0], q[1], F));
-        const K = F.solids.map(s => s.kind); return JSON.stringify({ pools: P.length, water: P.every(s => s.water), dry, iced, fountains: K.filter(k => k === 'hexfountain').length, steps: K.filter(k => /^hexstep\\d+$/.test(k)).length, levels: new Set(K.filter(k => /^hexstep\\d+$/.test(k))).size, door: K.filter(k => k === 'hextopdoor').length }); })()`));
-    same(r.pools, 2, 'pools'); ok(r.water, 'water'); ok(r.dry.every(v => !v), 'not walkable as water'); ok(r.iced.every(v => v), 'walkable frozen'); ok(r.fountains >= 4, 'fountains: ' + r.fountains); ok(r.steps >= 30 && r.levels >= 10, 'steps: ' + r.steps + ' on ' + r.levels + ' heights'); same(r.door, 1, 'the top-floor door');
+        const K = F.solids.map(s => s.kind); return JSON.stringify({ pools: P.length, water: P.every(s => s.water), dry, iced, fountains: K.filter(k => k === 'hexfountain').length, flights: K.filter(k => /^wallstair[012]$/.test(k)).sort().join(), lands: K.filter(k => /^stairland[12]$/.test(k)).sort().join(), door: K.filter(k => k === 'hextopdoor').length }); })()`));
+    same(r.pools, 2, 'pools'); ok(r.water, 'water'); ok(r.dry.every(v => !v), 'not walkable as water'); ok(r.iced.every(v => v), 'walkable frozen'); ok(r.fountains >= 4, 'fountains: ' + r.fountains); same(r.flights, 'wallstair0,wallstair1,wallstair2', 'the three flights'); same(r.lands, 'stairland1,stairland2', 'the landings'); same(r.door, 1, 'the top-floor door');
 });
 check('hexFloorStart is there', () => { ok(on('typeof hexFloorStart') === 'function', 'hexFloorStart'); });
 

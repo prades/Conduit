@@ -193,24 +193,30 @@
   }
 
   // ═════════ THE FANCY FLOOR (the owner, 2026-11-28: "I want this place to look like really fancy"): the staircase's hexagon steps, the top-floor door, the pools' wall fountains ═════════
-  // A STEP of the spiral staircase ("a spiral staircase in spirit. It should have hexagonal steps as it ascends"): a hexagon column, one hex of the floor, hexstep0 the lowest to hexstep11 the
-  // highest (a quarter of a tile to three tiles: provisional), a pale stone tread with a lit edge, a darker shaft
-  const STEP_N = 12, STEP_TOP = 3.0, stepH = i => 0.25 + (STEP_TOP - 0.25) * i / (STEP_N - 1);
   const stone = S.std('#e9eef2', 0.15, 0.45), stoneDk = S.std('#aab6c0', 0.3, 0.55), gold = S.std('#d9b45a', 0.85, 0.3);
-  function step(i) {
-    const g = G(), h = stepH(i), R2 = 0.56;
-    g.add(at(hexB(R2 * 0.94, h - 0.08, stoneDk, 0.012), 0, 0, 0)); g.add(at(hexB(R2, 0.08, stone, 0.014), 0, h - 0.08, 0)); g.add(at(hexB(R2 + 0.006, 0.014, gold, 0.003), 0, h - 0.1, 0));
-    g.add(at(hexB(R2 * 0.6, 0.006, S.glow('#bfefff', 0.5), 0.001), 0, h + 0.001, 0));
+  // NORMAL STAIRS ALONG THE WALL (the owner, 2026-11-28, of the hexagon steps: "Those stairs are kind of whack. Can we just make them normal looking stairs but run along the wall?"): three
+  // straight flights, each FLIGHT_L long and FLIGHT_W wide, built along x and rising towards +x by a tile: wallstair0 from the floor, wallstair1 from one tile up, wallstair2 from two (each
+  // on a solid base down to the floor), pale treads with a gold nosing, a glass balustrade each side; and the landings between them, stairland1 and stairland2, and at the top hextopdoor:
+  // the landing three tiles up with the top-floor door on it, shut (the floor above is not built). The sizes are the agent's, provisional.
+  const FLIGHT_L = 4.6, FLIGHT_W = 1.5, FLIGHT_N = 8;
+  function flight(i) {
+    const g = G(), run = FLIGHT_L / FLIGHT_N, rise = 1 / FLIGHT_N;
+    if (i > 0) g.add(at(cbox(FLIGHT_L, i, FLIGHT_W, 0.01, stoneDk), 0, i / 2, 0));
+    for (let k = 0; k < FLIGHT_N; k++) { const h = rise * (k + 1), x = -FLIGHT_L / 2 + run * (k + 0.5);
+      g.add(at(cbox(run, h, FLIGHT_W, 0.006, k % 2 ? stone : S.std('#dfe6eb', 0.15, 0.45)), x, i + h / 2, 0)); g.add(at(cbox(0.04, 0.02, FLIGHT_W, 0.003, gold), x - run / 2 + 0.02, i + h + 0.006, 0)); }
+    for (const z of [-FLIGHT_W / 2 + 0.04, FLIGHT_W / 2 - 0.04]) {   // the balustrade: a glass pane rising with the flight, a gold rail on it
+      const L = Math.hypot(FLIGHT_L, 1), a = Math.atan2(1, FLIGHT_L), pane = new T.Mesh(new T.PlaneGeometry(L, 0.55), new T.MeshStandardMaterial({ color: new T.Color('#cfe6ff').convertSRGBToLinear(), transparent: true, opacity: 0.3, roughness: 0.05, side: T.DoubleSide, depthWrite: false }));
+      pane.rotation.z = a; g.add(at(pane, 0, i + 0.5 + 0.34, z)); const rail = cbox(L, 0.04, 0.05, 0.01, gold); rail.rotation.z = a; g.add(at(rail, 0, i + 0.5 + 0.62, z)); }
     return { g };
   }
-  // THE TOP-FLOOR DOOR ("where the top floor door should be"): a landing at the staircase's height and on it a tall double door in a gold frame, shut (the floor above is not built)
-  function topdoor() {
-    const g = G(), h = STEP_TOP, R2 = 0.56;
-    g.add(at(hexB(R2 * 0.94, h - 0.08, stoneDk, 0.012), 0, 0, 0)); g.add(at(hexB(R2, 0.08, stone, 0.014), 0, h - 0.08, 0));
-    const d = G(); d.position.set(0, h, 0); g.add(d);
-    for (const x of [-0.42, 0.42]) d.add(at(cbox(0.1, 1.5, 0.14, 0.02, gold), x, 0.75, 0)); d.add(at(cbox(0.94, 0.12, 0.14, 0.02, gold), 0, 1.5, 0));
-    for (const x of [-0.19, 0.19]) { d.add(at(cbox(0.36, 1.42, 0.06, 0.012, S.std('#243042', 0.6, 0.35)), x, 0.72, 0)); d.add(at(cbox(0.24, 0.9, 0.012, 0.004, mt.glassTint), x, 0.86, 0.036)); d.add(at(cbox(0.03, 0.2, 0.03, 0.006, gold), x * 0.2, 0.7, 0.05)); }
-    d.add(at(cbox(0.3, 0.07, 0.02, 0.004, red), 0, 1.62, 0.07));
+  function landing(h, door) {
+    const g = G(), R2 = 1.4;
+    g.add(at(hexB(R2 * 0.97, h - 0.08, stoneDk, 0.012), 0, 0, 0)); g.add(at(hexB(R2, 0.08, stone, 0.014), 0, h - 0.08, 0)); g.add(at(hexB(R2 + 0.01, 0.016, gold, 0.003), 0, h - 0.1, 0));
+    if (!door) return { g };
+    const d = G(); d.position.set(0, h, -0.6); g.add(d);   // the top-floor door, at the landing's back
+    for (const x of [-0.62, 0.62]) d.add(at(cbox(0.12, 1.7, 0.16, 0.02, gold), x, 0.85, 0)); d.add(at(cbox(1.36, 0.14, 0.16, 0.02, gold), 0, 1.7, 0));
+    for (const x of [-0.29, 0.29]) { d.add(at(cbox(0.54, 1.6, 0.07, 0.012, S.std('#243042', 0.6, 0.35)), x, 0.8, 0)); d.add(at(cbox(0.36, 1.0, 0.012, 0.004, mt.glassTint), x, 0.95, 0.04)); d.add(at(cbox(0.03, 0.24, 0.03, 0.006, gold), x * 0.14, 0.8, 0.055)); }
+    d.add(at(cbox(0.36, 0.08, 0.02, 0.004, red), 0, 1.84, 0.08));
     return { g };
   }
   // A WALL FOUNTAIN ("a pool there with a fountain feature on the back wall"): a tall stone back, a gold spout, a sheet of water falling into a hexagon basin standing in the pool
@@ -233,9 +239,9 @@
     const xs = F.map(p => p[0]), zs = F.map(p => p[1]), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2;
     const t = G(); t.rotation.y = -phi; t.add(inner); const g = G(); t.position.set(-cx, 0, -cz); g.add(t); return { g };
   }
-  KINDS.hextopdoor = topdoor; KINDS.hexfountain = fountain; for (let i = 0; i < STEP_N; i++) KINDS['hexstep' + i] = () => step(i);
+  KINDS.hextopdoor = () => landing(3, true); KINDS.stairland1 = () => landing(1); KINDS.stairland2 = () => landing(2); KINDS.hexfountain = fountain; for (let i = 0; i < 3; i++) KINDS['wallstair' + i] = () => flight(i);
   const variants = Object.keys(KINDS).concat(['hexsofa.2x1', 'hexbench.2x1', 'hexstairs']).filter(v => v !== 'hexsofa' && v !== 'hexbench').concat(USED);
-  PROPS.hexequip = { variants, canvas: [700, 700], exposure: 0.95, build(name) {
+  PROPS.hexequip = { variants, canvas: [900, 900], exposure: 0.95, build(name) {
     const [kind, v] = name.split('.');
     if (KINDS[kind]) return KINDS[kind]();
     if (kind === 'hexstairs') return stairs(v !== 'open');   // (the game's: barred, the floor above is not built)
