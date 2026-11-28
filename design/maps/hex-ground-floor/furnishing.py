@@ -52,11 +52,9 @@ def add(room, kind, label, pts, wall=0.42):
 # diagonal racks first; the middles kept open for battles; nothing within reach of a doorway, a stairwell or the arena's door.
 # THE STATIONS AND ANCHORS (draft-tile hints, as approved)
 add('crystal_chamber', 'R', 'Crystal in its tank', [(5.4, 6.6)])
-add('crystal_chamber', 'R', 'tuning bench (was Teleport Room 1)', [(2.6, 8.4), (3.6, 8.4)])
 add('front_lobby', 'R', 'junction (the electrical domain\'s door beside it)', [(18.5, 0.9)])
 add('front_lobby', 'N', 'stair door down to the electrical domain', [(19.5, 0.9)])
-for (x0, y0, n) in ((12.3, 4.4, 7), (14.4, 3.7, 8), (18.3, 3.1, 6), (22.0, 3.4, 5)):   # the owner's four diagonal rows of racks
-    add('front_lobby', 'N', 'server racks (a diagonal row)', [(x0 + 0.5 * i, y0 + H * i) for i in range(n)])
+# (the four diagonal rows in the middle are gone: the owner, 2026-11-28, "All of the computers need to be aligning the walls, not just stacked in the middle of the room")
 add('show_room', 'R', 'mech bay', [(41.5, 9.2), (42.5, 9.2), (41.0, 10.1), (42.0, 10.1), (43.0, 10.1), (41.5, 11.0), (42.5, 11.0)])
 add('hx_stairs_up', 'N', 'staircase up (barred: the floor above is not built)', [(45.5, 25.5), (46.5, 25.5), (46.0, 26.4), (47.0, 26.4), (45.5, 27.3), (46.5, 27.3)])
 add('lab_hallway', 'R', 'charger', [(35.4, 20.9)])
@@ -109,8 +107,12 @@ def run(room, kind, pattern, corner=None):   # line its walls: the pattern along
         lab = corner if (corner and corner_of(x, y)) else pattern[i % len(pattern)]
         if lab is None: continue
         TAKEN.add((round(x, 2), round(y, 2))); P.append((room, kind if lab != corner else 'C', lab, [(x, y)]))
+for (x, y) in ring('crystal_chamber'):   # the tuning bench: two hexes side by side along a wall of the chamber
+    if (round(x + 1, 2), round(y, 2)) in TAKEN or not ROOMS['crystal_chamber'].contains(Point(x + 1, y)) or min(s2.distance(Point(x + 1, y)) for s2 in WALLS['crystal_chamber']) > 1.0 or ROOMS['crystal_chamber'].exterior.distance(Point(x + 1, y)) < 0.42: continue
+    TAKEN.add((round(x, 2), round(y, 2))); TAKEN.add((round(x + 1, 2), round(y, 2))); P.append(('crystal_chamber', 'R', 'tuning bench (was Teleport Room 1)', [(x, y), (x + 1, y)])); break
 run('crystal_chamber', 'R', ['console', 'console', 'generator', 'console', 'floodlight'], 'corner relay cabinet')
 run('front_lobby', 'N', ['server racks (a diagonal row)'] * 5 + ['console'], 'corner cooling unit')
+run('front_lobby', 'N', ['server racks (a diagonal row)'], None)   # (a second pass: the hexes the first left by the walls)
 run('show_room', 'N', ['pallet racks'], 'corner shelving')
 run('lab_hallway', 'R', ['vending machine', 'cooler', 'bin', 'plant', 'floodlight', 'plant'], 'corner planter')
 run('hx_stairs_up', 'X', ['six-sided crate stack', 'six-sided crates', 'six-sided barrels', 'floodlight'], 'corner floodlight')
@@ -222,3 +224,11 @@ door = {'id': 'portal_lobby_elec', 'room': 'front_lobby', 'rect': [topx((hx0 - 0
 json.dump({'props': props, 'stations': stations, 'crystal': crystal, 'portals': [door], 'connections': [{'id': 'conn_lobby_elec', 'rooms': ['front_lobby', 'elec_servers'], 'portal': 'portal_lobby_elec'}], 'cornerKinds': sorted(used)},
           open(os.path.join(HERE, 'furnishing.json'), 'w'), indent=1)
 print(len(props), 'props,', len(stations), 'stations; corner kinds:', ' '.join(sorted(used)))
+
+# CHECK: every computer (server rack, console, junction) stands against a wall (the owner, 2026-11-28: "All of the computers need to be aligning the walls")
+_ALLW = sum(WALLS.values(), [])
+for room, k, label, hs in P:
+    if any(w in label for w in ('server rack', 'console', 'junction', 'tuning bench')):
+        for (x, y) in hs:
+            d = min(s.distance(Point(x, y)) for s in _ALLW)
+            if d > 1.05: print('COMPUTER OFF THE WALL', room, label, round(x, 1), round(y, 1), round(d, 2))
