@@ -4,12 +4,19 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-11-28
 
-### No build yet · branch `claude/ant-no-horns` (from main `7827d75c`, build `2026-11-17ef`) · the 3D ant without its raised sickles (behind `?engine=3d`)
+### Build `2026-11-17eh` · branch `claude/ant-no-horns` · the 3D ant without its raised sickles (behind `?engine=3d`)
 - **The ask** (the owner, 2026-11-28): "I kind of want to remove like the weird horns that the ants have." First "D" (no head horns, smaller sickles), chosen from a description and built; shown it: "They look the exact same, dude. I seriously can't tell the fucking difference." Then, from a sheet of five pictures at the battle camera: **"3"**, no raised sickles (`DECISION-LOG.md` 2026-11-28).
 - **What it does** (the 3D view only; the 2D drawing unchanged): every ant the view draws, wild or your clone, has no raised front sickles (the big sand arms held up over its head). The head horns, thorns, antennae, the low sickle jaws, the poses and their timing are as before; the bite reads by its jaws, its lunge and its snap. Its bars sit at its head's height.
 - **Also:** `ANT_LOOK` gains switches (`sickles`, `horns`, `thorns`, `sickleUp`, `antennae`), so another option is one value.
 - `design/style-evolution/round2/chamber.js` (`ANT_LOOK`, `buildAnt`), `dist/view3d.js` (made), `docs/VIEW-3D.md` §4.4, `docs/STYLE-EVOLUTION.md`, `docs/DECISION-LOG.md`.
 - **Verified:** see the handoff; pictures of the real game (a card battle zoomed in; the bite, LEAP STRIKE, GROUND SLAM and MANDIBLE FRENZY before and after). **Not seen on an iPad; not playtested.**
+
+### Build `2026-11-17eg` · branch `claude/friendly-thompson-w581x0` · Technicians strike from the hex next to their enemy
+- **The ask** (the owner, 2026-11-28, told Technicians fighting up close mostly stood off the hexes): "Why do the technicians mostly stay off [hexes]? Let them operate." (`CARD-BATTLES.md` §2.85)
+- **Why they did:** a Technician walked in to 0.8 tiles before striking; hexes' middles are a tile apart, so there was rarely a free one that near its enemy, and the settling rule took no hex farther off.
+- **What it does (the 3D game, out of your card battles):** a Technician fighting in real time stops 1.4 tiles from its enemy (a Brawler's reach) and steps onto that hex's middle; its hit lands from there (fire's ring reaches 1.5). Every fighter now settles onto any free hex within its own reach of its enemy (a Brawler 1.4, a Technician 1.4, a Mage 2.5 to 4), where before only one no farther than it stood. A follower stepping onto its hex is not pushed by the squad's spacing, and one standing on its hex holds it while one walking past is moved aside instead (found by the checks: it flickered off its middle and back). Patrol stops are free hexes' middles. The 2D game keeps 0.8.
+- `js/npc.js` (the Technician's reach), `js/formation.js` (`HEX_SETTLE.techReach`, `_hexReach`, `_hexStep`, `_hexHeld`), `js/game.js` (the spacing), `js/party.js` (patrol stops), `tests/cardbattle.js`.
+- **Verified:** `tests/cardbattle.js` (THE HEXES OUT OF A BATTLE, 5 checks now; the real-time fight with a Brawler, a Mage and a Technician, and three patrol rests, passed 40 runs of 40) and the suites in the handoff. **Not seen in a real browser; not playtested; not seen on an iPad.**
 
 ### Build `2026-11-17ef` · branch `claude/friendly-thompson-w581x0` · out of a battle, you and your squad stop on a hex's middle
 - **The ask** (the owner, 2026-11-28): "Need to make it to where whenever the player clicks to a new location, it assumes the middle of one of the hex tiles. And so do the followers." (`CARD-BATTLES.md` §2.85)
