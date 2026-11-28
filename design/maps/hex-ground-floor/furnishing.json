@@ -1,6 +1,58 @@
 {
  "props": [
   {
+   "id": "console_2",
+   "room": "crystal_chamber",
+   "shape": "poly",
+   "poly": [
+    [
+     107.0,
+     124.0
+    ],
+    [
+     53.0,
+     124.0
+    ],
+    [
+     53.0,
+     140.8
+    ],
+    [
+     107.0,
+     140.8
+    ]
+   ],
+   "status": "placed",
+   "kind": "console",
+   "face": -0.0
+  },
+  {
+   "id": "hx_console_w1",
+   "room": "crystal_chamber",
+   "shape": "poly",
+   "poly": [
+    [
+     19.54,
+     224.79
+    ],
+    [
+     47.32,
+     271.09
+    ],
+    [
+     61.73,
+     262.45
+    ],
+    [
+     33.94,
+     216.15
+    ]
+   ],
+   "status": "placed",
+   "kind": "console",
+   "face": 2.1112
+  },
+  {
    "id": "junction",
    "room": "front_lobby",
    "shape": "poly",
@@ -531,97 +583,6 @@
    "kind": "beanbag"
   },
   {
-   "id": "console_2",
-   "room": "crystal_chamber",
-   "shape": "poly",
-   "poly": [
-    [
-     40.6,
-     119.56
-    ],
-    [
-     79.4,
-     119.56
-    ],
-    [
-     79.4,
-     137.56
-    ],
-    [
-     40.6,
-     137.56
-    ]
-   ],
-   "status": "placed",
-   "kind": "console"
-  },
-  {
-   "id": "hx_console_1",
-   "room": "crystal_chamber",
-   "shape": "poly",
-   "poly": [
-    [
-     20.0,
-     224.57
-    ],
-    [
-     28.14,
-     219.87
-    ],
-    [
-     28.14,
-     210.47
-    ],
-    [
-     20.0,
-     205.77
-    ],
-    [
-     11.86,
-     210.47
-    ],
-    [
-     11.86,
-     219.87
-    ]
-   ],
-   "status": "placed",
-   "kind": "console"
-  },
-  {
-   "id": "hx_console_2",
-   "room": "crystal_chamber",
-   "shape": "poly",
-   "poly": [
-    [
-     20.0,
-     189.93
-    ],
-    [
-     28.14,
-     185.23
-    ],
-    [
-     28.14,
-     175.83
-    ],
-    [
-     20.0,
-     171.13
-    ],
-    [
-     11.86,
-     175.83
-    ],
-    [
-     11.86,
-     185.23
-    ]
-   ],
-   "status": "placed",
-   "kind": "console"
-  },
-  {
    "id": "hx_generator_1",
    "room": "crystal_chamber",
    "shape": "poly",
@@ -652,234 +613,8 @@
     ]
    ],
    "status": "placed",
-   "kind": "generator"
-  },
-  {
-   "id": "hx_console_3",
-   "room": "crystal_chamber",
-   "shape": "poly",
-   "poly": [
-    [
-     40.0,
-     155.28
-    ],
-    [
-     48.14,
-     150.58
-    ],
-    [
-     48.14,
-     141.18
-    ],
-    [
-     40.0,
-     136.48
-    ],
-    [
-     31.86,
-     141.18
-    ],
-    [
-     31.86,
-     150.58
-    ]
-   ],
-   "status": "placed",
-   "kind": "console"
-  },
-  {
-   "id": "hx_floodlight_1",
-   "room": "crystal_chamber",
-   "shape": "poly",
-   "poly": [
-    [
-     90.0,
-     137.96
-    ],
-    [
-     98.14,
-     133.26
-    ],
-    [
-     98.14,
-     123.86
-    ],
-    [
-     90.0,
-     119.16
-    ],
-    [
-     81.86,
-     123.86
-    ],
-    [
-     81.86,
-     133.26
-    ]
-   ],
-   "status": "placed",
-   "kind": "floodlight"
-  },
-  {
-   "id": "hx_relay_1",
-   "room": "crystal_chamber",
-   "shape": "poly",
-   "poly": [
-    [
-     119.97,
-     121.0
-    ],
-    [
-     135.57,
-     130.0
-    ],
-    [
-     119.97,
-     139.0
-    ],
-    [
-     104.37,
-     130.0
-    ]
-   ],
-   "status": "placed",
-   "kind": "hexrelay120r3",
-   "corner": [
-    120,
-    3
-   ]
-  },
-  {
-   "id": "hx_console_4",
-   "room": "crystal_chamber",
-   "shape": "poly",
-   "poly": [
-    [
-     120.0,
-     155.28
-    ],
-    [
-     128.14,
-     150.58
-    ],
-    [
-     128.14,
-     141.18
-    ],
-    [
-     120.0,
-     136.48
-    ],
-    [
-     111.86,
-     141.18
-    ],
-    [
-     111.86,
-     150.58
-    ]
-   ],
-   "status": "placed",
-   "kind": "console"
-  },
-  {
-   "id": "hx_generator_2",
-   "room": "crystal_chamber",
-   "shape": "poly",
-   "poly": [
-    [
-     130.0,
-     172.61
-    ],
-    [
-     138.14,
-     167.91
-    ],
-    [
-     138.14,
-     158.51
-    ],
-    [
-     130.0,
-     153.81
-    ],
-    [
-     121.86,
-     158.51
-    ],
-    [
-     121.86,
-     167.91
-    ]
-   ],
-   "status": "placed",
-   "kind": "generator"
-  },
-  {
-   "id": "hx_console_5",
-   "room": "crystal_chamber",
-   "shape": "poly",
-   "poly": [
-    [
-     40.0,
-     259.21
-    ],
-    [
-     48.14,
-     254.51
-    ],
-    [
-     48.14,
-     245.11
-    ],
-    [
-     40.0,
-     240.41
-    ],
-    [
-     31.86,
-     245.11
-    ],
-    [
-     31.86,
-     254.51
-    ]
-   ],
-   "status": "placed",
-   "kind": "console"
-  },
-  {
-   "id": "hx_floodlight_2",
-   "room": "crystal_chamber",
-   "shape": "poly",
-   "poly": [
-    [
-     30.0,
-     241.89
-    ],
-    [
-     38.14,
-     237.19
-    ],
-    [
-     38.14,
-     227.79
-    ],
-    [
-     30.0,
-     223.09
-    ],
-    [
-     21.86,
-     227.79
-    ],
-    [
-     21.86,
-     237.19
-    ]
-   ],
-   "status": "placed",
-   "kind": "floodlight"
+   "kind": "generator",
+   "face": 1.1071
   },
   {
    "id": "hx_hexrack_1",
@@ -1572,7 +1307,8 @@
     ]
    ],
    "status": "placed",
-   "kind": "hexrack"
+   "kind": "hexrack",
+   "face": 0.5068
   },
   {
    "id": "hx_hexrack_22",
@@ -1605,7 +1341,8 @@
     ]
    ],
    "status": "placed",
-   "kind": "hexrack"
+   "kind": "hexrack",
+   "face": 0.5068
   },
   {
    "id": "hx_hexrack_23",
@@ -1638,7 +1375,8 @@
     ]
    ],
    "status": "placed",
-   "kind": "hexrack"
+   "kind": "hexrack",
+   "face": 0.5068
   },
   {
    "id": "hx_hexrack_24",
@@ -1671,7 +1409,8 @@
     ]
    ],
    "status": "placed",
-   "kind": "hexrack"
+   "kind": "hexrack",
+   "face": 0.5068
   },
   {
    "id": "hx_cool_1",
@@ -1703,70 +1442,38 @@
    ]
   },
   {
-   "id": "hx_console_6",
-   "room": "front_lobby",
-   "shape": "poly",
-   "poly": [
-    [
-     250.0,
-     103.32
-    ],
-    [
-     258.14,
-     98.62
-    ],
-    [
-     258.14,
-     89.22
-    ],
-    [
-     250.0,
-     84.52
-    ],
-    [
-     241.86,
-     89.22
-    ],
-    [
-     241.86,
-     98.62
-    ]
-   ],
-   "status": "placed",
-   "kind": "console"
-  },
-  {
    "id": "hx_hexrack_25",
    "room": "front_lobby",
    "shape": "poly",
    "poly": [
     [
-     270.0,
+     250.0,
      103.32
     ],
     [
-     278.14,
+     258.14,
      98.62
     ],
     [
-     278.14,
+     258.14,
      89.22
     ],
     [
-     270.0,
+     250.0,
      84.52
     ],
     [
-     261.86,
+     241.86,
      89.22
     ],
     [
-     261.86,
+     241.86,
      98.62
     ]
    ],
    "status": "placed",
-   "kind": "hexrack"
+   "kind": "hexrack",
+   "face": -0.5236
   },
   {
    "id": "hx_hexrack_26",
@@ -1774,32 +1481,33 @@
    "shape": "poly",
    "poly": [
     [
-     290.0,
+     270.0,
      103.32
     ],
     [
-     298.14,
+     278.14,
      98.62
     ],
     [
-     298.14,
+     278.14,
      89.22
     ],
     [
-     290.0,
+     270.0,
      84.52
     ],
     [
-     281.86,
+     261.86,
      89.22
     ],
     [
-     281.86,
+     261.86,
      98.62
     ]
    ],
    "status": "placed",
-   "kind": "hexrack"
+   "kind": "hexrack",
+   "face": -0.5236
   },
   {
    "id": "hx_hexrack_27",
@@ -1807,32 +1515,33 @@
    "shape": "poly",
    "poly": [
     [
-     310.0,
+     290.0,
      103.32
     ],
     [
-     318.14,
+     298.14,
      98.62
     ],
     [
-     318.14,
+     298.14,
      89.22
     ],
     [
-     310.0,
+     290.0,
      84.52
     ],
     [
-     301.86,
+     281.86,
      89.22
     ],
     [
-     301.86,
+     281.86,
      98.62
     ]
    ],
    "status": "placed",
-   "kind": "hexrack"
+   "kind": "hexrack",
+   "face": -0.5236
   },
   {
    "id": "hx_hexrack_28",
@@ -1840,32 +1549,33 @@
    "shape": "poly",
    "poly": [
     [
-     330.0,
+     310.0,
      103.32
     ],
     [
-     338.14,
+     318.14,
      98.62
     ],
     [
-     338.14,
+     318.14,
      89.22
     ],
     [
-     330.0,
+     310.0,
      84.52
     ],
     [
-     321.86,
+     301.86,
      89.22
     ],
     [
-     321.86,
+     301.86,
      98.62
     ]
    ],
    "status": "placed",
-   "kind": "hexrack"
+   "kind": "hexrack",
+   "face": -0.5236
   },
   {
    "id": "hx_hexrack_29",
@@ -1873,65 +1583,33 @@
    "shape": "poly",
    "poly": [
     [
-     350.0,
+     330.0,
      103.32
     ],
     [
-     358.14,
+     338.14,
      98.62
     ],
     [
-     358.14,
+     338.14,
      89.22
     ],
     [
-     350.0,
+     330.0,
      84.52
     ],
     [
-     341.86,
+     321.86,
      89.22
     ],
     [
-     341.86,
+     321.86,
      98.62
     ]
    ],
    "status": "placed",
-   "kind": "hexrack"
-  },
-  {
-   "id": "hx_console_7",
-   "room": "front_lobby",
-   "shape": "poly",
-   "poly": [
-    [
-     410.0,
-     103.32
-    ],
-    [
-     418.14,
-     98.62
-    ],
-    [
-     418.14,
-     89.22
-    ],
-    [
-     410.0,
-     84.52
-    ],
-    [
-     401.86,
-     89.22
-    ],
-    [
-     401.86,
-     98.62
-    ]
-   ],
-   "status": "placed",
-   "kind": "console"
+   "kind": "hexrack",
+   "face": -0.5236
   },
   {
    "id": "hx_hexrack_30",
@@ -1939,32 +1617,33 @@
    "shape": "poly",
    "poly": [
     [
-     430.0,
+     350.0,
      103.32
     ],
     [
-     438.14,
+     358.14,
      98.62
     ],
     [
-     438.14,
+     358.14,
      89.22
     ],
     [
-     430.0,
+     350.0,
      84.52
     ],
     [
-     421.86,
+     341.86,
      89.22
     ],
     [
-     421.86,
+     341.86,
      98.62
     ]
    ],
    "status": "placed",
-   "kind": "hexrack"
+   "kind": "hexrack",
+   "face": -0.5236
   },
   {
    "id": "hx_hexrack_31",
@@ -1972,6 +1651,74 @@
    "shape": "poly",
    "poly": [
     [
+     410.0,
+     103.32
+    ],
+    [
+     418.14,
+     98.62
+    ],
+    [
+     418.14,
+     89.22
+    ],
+    [
+     410.0,
+     84.52
+    ],
+    [
+     401.86,
+     89.22
+    ],
+    [
+     401.86,
+     98.62
+    ]
+   ],
+   "status": "placed",
+   "kind": "hexrack",
+   "face": -0.5236
+  },
+  {
+   "id": "hx_hexrack_32",
+   "room": "front_lobby",
+   "shape": "poly",
+   "poly": [
+    [
+     430.0,
+     103.32
+    ],
+    [
+     438.14,
+     98.62
+    ],
+    [
+     438.14,
+     89.22
+    ],
+    [
+     430.0,
+     84.52
+    ],
+    [
+     421.86,
+     89.22
+    ],
+    [
+     421.86,
+     98.62
+    ]
+   ],
+   "status": "placed",
+   "kind": "hexrack",
+   "face": -0.5236
+  },
+  {
+   "id": "hx_hexrack_33",
+   "room": "front_lobby",
+   "shape": "poly",
+   "poly": [
+    [
      450.0,
      103.32
     ],
@@ -1997,10 +1744,11 @@
     ]
    ],
    "status": "placed",
-   "kind": "hexrack"
+   "kind": "hexrack",
+   "face": -0.5236
   },
   {
-   "id": "hx_hexrack_32",
+   "id": "hx_hexrack_34",
    "room": "front_lobby",
    "shape": "poly",
    "poly": [
@@ -2030,7 +1778,8 @@
     ]
    ],
    "status": "placed",
-   "kind": "hexrack"
+   "kind": "hexrack",
+   "face": -0.5236
   },
   {
    "id": "hx_cool_2",
@@ -2062,7 +1811,7 @@
    ]
   },
   {
-   "id": "hx_hexrack_33",
+   "id": "hx_hexrack_35",
    "room": "front_lobby",
    "shape": "poly",
    "poly": [
@@ -2092,10 +1841,11 @@
     ]
    ],
    "status": "placed",
-   "kind": "hexrack"
+   "kind": "hexrack",
+   "face": -1.554
   },
   {
-   "id": "hx_console_8",
+   "id": "hx_hexrack_36",
    "room": "front_lobby",
    "shape": "poly",
    "poly": [
@@ -2125,10 +1875,11 @@
     ]
    ],
    "status": "placed",
-   "kind": "console"
+   "kind": "hexrack",
+   "face": -1.554
   },
   {
-   "id": "hx_hexrack_34",
+   "id": "hx_hexrack_37",
    "room": "front_lobby",
    "shape": "poly",
    "poly": [
@@ -2158,10 +1909,11 @@
     ]
    ],
    "status": "placed",
-   "kind": "hexrack"
+   "kind": "hexrack",
+   "face": -1.554
   },
   {
-   "id": "hx_hexrack_35",
+   "id": "hx_hexrack_38",
    "room": "front_lobby",
    "shape": "poly",
    "poly": [
@@ -2191,7 +1943,8 @@
     ]
    ],
    "status": "placed",
-   "kind": "hexrack"
+   "kind": "hexrack",
+   "face": -1.554
   },
   {
    "id": "hx_cool_3",
@@ -2223,7 +1976,7 @@
    ]
   },
   {
-   "id": "hx_hexrack_36",
+   "id": "hx_hexrack_39",
    "room": "front_lobby",
    "shape": "poly",
    "poly": [
@@ -2253,10 +2006,11 @@
     ]
    ],
    "status": "placed",
-   "kind": "hexrack"
+   "kind": "hexrack",
+   "face": -2.558
   },
   {
-   "id": "hx_hexrack_37",
+   "id": "hx_hexrack_40",
    "room": "front_lobby",
    "shape": "poly",
    "poly": [
@@ -2286,10 +2040,11 @@
     ]
    ],
    "status": "placed",
-   "kind": "hexrack"
+   "kind": "hexrack",
+   "face": -1.6307
   },
   {
-   "id": "hx_console_9",
+   "id": "hx_hexrack_41",
    "room": "front_lobby",
    "shape": "poly",
    "poly": [
@@ -2319,10 +2074,11 @@
     ]
    ],
    "status": "placed",
-   "kind": "console"
+   "kind": "hexrack",
+   "face": -1.6307
   },
   {
-   "id": "hx_hexrack_38",
+   "id": "hx_hexrack_42",
    "room": "front_lobby",
    "shape": "poly",
    "poly": [
@@ -2352,10 +2108,11 @@
     ]
    ],
    "status": "placed",
-   "kind": "hexrack"
+   "kind": "hexrack",
+   "face": -1.6307
   },
   {
-   "id": "hx_hexrack_39",
+   "id": "hx_hexrack_43",
    "room": "front_lobby",
    "shape": "poly",
    "poly": [
@@ -2385,10 +2142,11 @@
     ]
    ],
    "status": "placed",
-   "kind": "hexrack"
+   "kind": "hexrack",
+   "face": -0.5236
   },
   {
-   "id": "hx_hexrack_40",
+   "id": "hx_hexrack_44",
    "room": "front_lobby",
    "shape": "poly",
    "poly": [
@@ -2418,10 +2176,11 @@
     ]
    ],
    "status": "placed",
-   "kind": "hexrack"
+   "kind": "hexrack",
+   "face": -1.6307
   },
   {
-   "id": "hx_hexrack_41",
+   "id": "hx_hexrack_45",
    "room": "front_lobby",
    "shape": "poly",
    "poly": [
@@ -2451,10 +2210,11 @@
     ]
    ],
    "status": "placed",
-   "kind": "hexrack"
+   "kind": "hexrack",
+   "face": -0.5236
   },
   {
-   "id": "hx_hexrack_42",
+   "id": "hx_hexrack_46",
    "room": "front_lobby",
    "shape": "poly",
    "poly": [
@@ -2484,10 +2244,11 @@
     ]
    ],
    "status": "placed",
-   "kind": "hexrack"
+   "kind": "hexrack",
+   "face": -0.5236
   },
   {
-   "id": "hx_console_10",
+   "id": "hx_hexrack_47",
    "room": "front_lobby",
    "shape": "poly",
    "poly": [
@@ -2517,10 +2278,11 @@
     ]
    ],
    "status": "placed",
-   "kind": "console"
+   "kind": "hexrack",
+   "face": -0.5236
   },
   {
-   "id": "hx_hexrack_43",
+   "id": "hx_hexrack_48",
    "room": "front_lobby",
    "shape": "poly",
    "poly": [
@@ -2550,10 +2312,11 @@
     ]
    ],
    "status": "placed",
-   "kind": "hexrack"
+   "kind": "hexrack",
+   "face": -0.5236
   },
   {
-   "id": "hx_hexrack_44",
+   "id": "hx_hexrack_49",
    "room": "front_lobby",
    "shape": "poly",
    "poly": [
@@ -2583,234 +2346,8 @@
     ]
    ],
    "status": "placed",
-   "kind": "hexrack"
-  },
-  {
-   "id": "hx_hexrack_45",
-   "room": "front_lobby",
-   "shape": "poly",
-   "poly": [
-    [
-     300.0,
-     432.41
-    ],
-    [
-     308.14,
-     427.71
-    ],
-    [
-     308.14,
-     418.31
-    ],
-    [
-     300.0,
-     413.61
-    ],
-    [
-     291.86,
-     418.31
-    ],
-    [
-     291.86,
-     427.71
-    ]
-   ],
-   "status": "placed",
-   "kind": "hexrack"
-  },
-  {
-   "id": "hx_hexrack_46",
-   "room": "front_lobby",
-   "shape": "poly",
-   "poly": [
-    [
-     290.0,
-     415.09
-    ],
-    [
-     298.14,
-     410.39
-    ],
-    [
-     298.14,
-     400.99
-    ],
-    [
-     290.0,
-     396.29
-    ],
-    [
-     281.86,
-     400.99
-    ],
-    [
-     281.86,
-     410.39
-    ]
-   ],
-   "status": "placed",
-   "kind": "hexrack"
-  },
-  {
-   "id": "hx_hexrack_47",
-   "room": "front_lobby",
-   "shape": "poly",
-   "poly": [
-    [
-     280.0,
-     397.77
-    ],
-    [
-     288.14,
-     393.07
-    ],
-    [
-     288.14,
-     383.67
-    ],
-    [
-     280.0,
-     378.97
-    ],
-    [
-     271.86,
-     383.67
-    ],
-    [
-     271.86,
-     393.07
-    ]
-   ],
-   "status": "placed",
-   "kind": "hexrack"
-  },
-  {
-   "id": "hx_cool_4",
-   "room": "front_lobby",
-   "shape": "poly",
-   "poly": [
-    [
-     259.27,
-     380.7
-    ],
-    [
-     259.28,
-     398.71
-    ],
-    [
-     243.69,
-     389.7
-    ],
-    [
-     243.68,
-     371.69
-    ]
-   ],
-   "status": "placed",
-   "kind": "hexcool120r5",
-   "corner": [
-    120,
-    5
-   ]
-  },
-  {
-   "id": "hx_hexrack_48",
-   "room": "front_lobby",
-   "shape": "poly",
-   "poly": [
-    [
-     260.0,
-     363.13
-    ],
-    [
-     268.14,
-     358.43
-    ],
-    [
-     268.14,
-     349.03
-    ],
-    [
-     260.0,
-     344.33
-    ],
-    [
-     251.86,
-     349.03
-    ],
-    [
-     251.86,
-     358.43
-    ]
-   ],
-   "status": "placed",
-   "kind": "hexrack"
-  },
-  {
-   "id": "hx_hexrack_49",
-   "room": "front_lobby",
-   "shape": "poly",
-   "poly": [
-    [
-     250.0,
-     345.81
-    ],
-    [
-     258.14,
-     341.11
-    ],
-    [
-     258.14,
-     331.71
-    ],
-    [
-     250.0,
-     327.01
-    ],
-    [
-     241.86,
-     331.71
-    ],
-    [
-     241.86,
-     341.11
-    ]
-   ],
-   "status": "placed",
-   "kind": "hexrack"
-  },
-  {
-   "id": "hx_hexrack_50",
-   "room": "front_lobby",
-   "shape": "poly",
-   "poly": [
-    [
-     240.0,
-     328.49
-    ],
-    [
-     248.14,
-     323.79
-    ],
-    [
-     248.14,
-     314.39
-    ],
-    [
-     240.0,
-     309.69
-    ],
-    [
-     231.86,
-     314.39
-    ],
-    [
-     231.86,
-     323.79
-    ]
-   ],
-   "status": "placed",
-   "kind": "hexrack"
+   "kind": "hexrack",
+   "face": 1.5108
   },
   {
    "id": "hx_hexpallet_1",
@@ -2843,7 +2380,8 @@
     ]
    ],
    "status": "placed",
-   "kind": "hexpallet"
+   "kind": "hexpallet",
+   "face": 0.5835
   },
   {
    "id": "hx_hexpallet_2",
@@ -2876,7 +2414,8 @@
     ]
    ],
    "status": "placed",
-   "kind": "hexpallet"
+   "kind": "hexpallet",
+   "face": 0.5835
   },
   {
    "id": "hx_hexpallet_3",
@@ -2909,7 +2448,8 @@
     ]
    ],
    "status": "placed",
-   "kind": "hexpallet"
+   "kind": "hexpallet",
+   "face": 1.5108
   },
   {
    "id": "hx_shelf_1",
@@ -2971,7 +2511,8 @@
     ]
    ],
    "status": "placed",
-   "kind": "hexpallet"
+   "kind": "hexpallet",
+   "face": 0.5068
   },
   {
    "id": "hx_hexpallet_5",
@@ -3004,7 +2545,8 @@
     ]
    ],
    "status": "placed",
-   "kind": "hexpallet"
+   "kind": "hexpallet",
+   "face": 0.5068
   },
   {
    "id": "hx_hexpallet_6",
@@ -3037,7 +2579,8 @@
     ]
    ],
    "status": "placed",
-   "kind": "hexpallet"
+   "kind": "hexpallet",
+   "face": 0.5068
   },
   {
    "id": "hx_hexpallet_7",
@@ -3070,7 +2613,8 @@
     ]
    ],
    "status": "placed",
-   "kind": "hexpallet"
+   "kind": "hexpallet",
+   "face": 0.5068
   },
   {
    "id": "hx_shelf_2",
@@ -3132,7 +2676,8 @@
     ]
    ],
    "status": "placed",
-   "kind": "hexpallet"
+   "kind": "hexpallet",
+   "face": -0.5236
   },
   {
    "id": "hx_hexpallet_9",
@@ -3165,7 +2710,8 @@
     ]
    ],
    "status": "placed",
-   "kind": "hexpallet"
+   "kind": "hexpallet",
+   "face": -0.5236
   },
   {
    "id": "hx_hexpallet_10",
@@ -3198,7 +2744,8 @@
     ]
    ],
    "status": "placed",
-   "kind": "hexpallet"
+   "kind": "hexpallet",
+   "face": -0.5236
   },
   {
    "id": "hx_hexpallet_11",
@@ -3231,7 +2778,8 @@
     ]
    ],
    "status": "placed",
-   "kind": "hexpallet"
+   "kind": "hexpallet",
+   "face": -0.5236
   },
   {
    "id": "hx_shelf_3",
@@ -3293,7 +2841,8 @@
     ]
    ],
    "status": "placed",
-   "kind": "hexpallet"
+   "kind": "hexpallet",
+   "face": -1.4509
   },
   {
    "id": "hx_shelf_4",
@@ -3384,7 +2933,8 @@
     ]
    ],
    "status": "placed",
-   "kind": "hexpallet"
+   "kind": "hexpallet",
+   "face": -1.5752
   },
   {
    "id": "hx_hexpallet_14",
@@ -3417,7 +2967,8 @@
     ]
    ],
    "status": "placed",
-   "kind": "hexpallet"
+   "kind": "hexpallet",
+   "face": -1.5752
   },
   {
    "id": "hx_hexpallet_15",
@@ -3450,7 +3001,8 @@
     ]
    ],
    "status": "placed",
-   "kind": "hexpallet"
+   "kind": "hexpallet",
+   "face": -1.5752
   },
   {
    "id": "hx_hexpallet_16",
@@ -3483,7 +3035,8 @@
     ]
    ],
    "status": "placed",
-   "kind": "hexpallet"
+   "kind": "hexpallet",
+   "face": -1.5752
   },
   {
    "id": "hx_hexpallet_17",
@@ -3516,7 +3069,8 @@
     ]
    ],
    "status": "placed",
-   "kind": "hexpallet"
+   "kind": "hexpallet",
+   "face": -1.5752
   },
   {
    "id": "hx_hexpallet_18",
@@ -3549,7 +3103,8 @@
     ]
    ],
    "status": "placed",
-   "kind": "hexpallet"
+   "kind": "hexpallet",
+   "face": -1.5752
   },
   {
    "id": "hx_hexpallet_19",
@@ -3582,7 +3137,8 @@
     ]
    ],
    "status": "placed",
-   "kind": "hexpallet"
+   "kind": "hexpallet",
+   "face": -2.653
   },
   {
    "id": "hx_hexpallet_20",
@@ -3615,7 +3171,8 @@
     ]
    ],
    "status": "placed",
-   "kind": "hexpallet"
+   "kind": "hexpallet",
+   "face": -2.653
   },
   {
    "id": "hx_hexpallet_21",
@@ -3648,7 +3205,8 @@
     ]
    ],
    "status": "placed",
-   "kind": "hexpallet"
+   "kind": "hexpallet",
+   "face": 0.5835
   },
   {
    "id": "hx_hexpallet_22",
@@ -3681,7 +3239,8 @@
     ]
    ],
    "status": "placed",
-   "kind": "hexpallet"
+   "kind": "hexpallet",
+   "face": 0.5835
   },
   {
    "id": "hx_vending_1",
@@ -3714,7 +3273,8 @@
     ]
    ],
    "status": "placed",
-   "kind": "vending"
+   "kind": "vending",
+   "face": 1.0122
   },
   {
    "id": "hx_cooler_1",
@@ -3747,7 +3307,8 @@
     ]
    ],
    "status": "placed",
-   "kind": "cooler"
+   "kind": "cooler",
+   "face": 1.0122
   },
   {
    "id": "hx_bin_1",
@@ -3816,7 +3377,7 @@
    "kind": "plant"
   },
   {
-   "id": "hx_floodlight_3",
+   "id": "hx_floodlight_1",
    "room": "lab_hallway",
    "shape": "poly",
    "poly": [
@@ -3854,28 +3415,28 @@
    "shape": "poly",
    "poly": [
     [
-     380.0,
-     501.69
+     330.0,
+     519.02
     ],
     [
-     388.14,
-     496.99
+     338.14,
+     514.32
     ],
     [
-     388.14,
-     487.59
+     338.14,
+     504.92
     ],
     [
-     380.0,
-     482.89
+     330.0,
+     500.22
     ],
     [
-     371.86,
-     487.59
+     321.86,
+     504.92
     ],
     [
-     371.86,
-     496.99
+     321.86,
+     514.32
     ]
    ],
    "status": "placed",
@@ -3887,32 +3448,33 @@
    "shape": "poly",
    "poly": [
     [
-     400.0,
-     501.69
+     350.0,
+     519.02
     ],
     [
-     408.14,
-     496.99
+     358.14,
+     514.32
     ],
     [
-     408.14,
-     487.59
+     358.14,
+     504.92
     ],
     [
-     400.0,
-     482.89
+     350.0,
+     500.22
     ],
     [
-     391.86,
-     487.59
+     341.86,
+     504.92
     ],
     [
-     391.86,
-     496.99
+     341.86,
+     514.32
     ]
    ],
    "status": "placed",
-   "kind": "vending"
+   "kind": "vending",
+   "face": 0.0
   },
   {
    "id": "hx_cooler_2",
@@ -3920,32 +3482,33 @@
    "shape": "poly",
    "poly": [
     [
-     420.0,
-     501.69
+     370.0,
+     519.02
     ],
     [
-     428.14,
-     496.99
+     378.14,
+     514.32
     ],
     [
-     428.14,
-     487.59
+     378.14,
+     504.92
     ],
     [
-     420.0,
-     482.89
+     370.0,
+     500.22
     ],
     [
-     411.86,
-     487.59
+     361.86,
+     504.92
     ],
     [
-     411.86,
-     496.99
+     361.86,
+     514.32
     ]
    ],
    "status": "placed",
-   "kind": "cooler"
+   "kind": "cooler",
+   "face": 0.0
   },
   {
    "id": "hx_bin_2",
@@ -3953,28 +3516,28 @@
    "shape": "poly",
    "poly": [
     [
-     440.0,
-     501.69
+     390.0,
+     519.02
     ],
     [
-     448.14,
-     496.99
+     398.14,
+     514.32
     ],
     [
-     448.14,
-     487.59
+     398.14,
+     504.92
     ],
     [
-     440.0,
-     482.89
+     390.0,
+     500.22
     ],
     [
-     431.86,
-     487.59
+     381.86,
+     504.92
     ],
     [
-     431.86,
-     496.99
+     381.86,
+     514.32
     ]
    ],
    "status": "placed",
@@ -3986,61 +3549,61 @@
    "shape": "poly",
    "poly": [
     [
-     460.0,
-     501.69
+     410.0,
+     519.02
     ],
     [
-     468.14,
-     496.99
+     418.14,
+     514.32
     ],
     [
-     468.14,
-     487.59
+     418.14,
+     504.92
     ],
     [
-     460.0,
-     482.89
+     410.0,
+     500.22
     ],
     [
-     451.86,
-     487.59
+     401.86,
+     504.92
     ],
     [
-     451.86,
-     496.99
+     401.86,
+     514.32
     ]
    ],
    "status": "placed",
    "kind": "plant"
   },
   {
-   "id": "hx_floodlight_4",
+   "id": "hx_floodlight_2",
    "room": "lab_hallway",
    "shape": "poly",
    "poly": [
     [
-     480.0,
-     501.69
+     430.0,
+     519.02
     ],
     [
-     488.14,
-     496.99
+     438.14,
+     514.32
     ],
     [
-     488.14,
-     487.59
+     438.14,
+     504.92
     ],
     [
-     480.0,
-     482.89
+     430.0,
+     500.22
     ],
     [
-     471.86,
-     487.59
+     421.86,
+     504.92
     ],
     [
-     471.86,
-     496.99
+     421.86,
+     514.32
     ]
    ],
    "status": "placed",
@@ -4052,28 +3615,28 @@
    "shape": "poly",
    "poly": [
     [
-     500.0,
-     501.69
+     450.0,
+     519.02
     ],
     [
-     508.14,
-     496.99
+     458.14,
+     514.32
     ],
     [
-     508.14,
-     487.59
+     458.14,
+     504.92
     ],
     [
-     500.0,
-     482.89
+     450.0,
+     500.22
     ],
     [
-     491.86,
-     487.59
+     441.86,
+     504.92
     ],
     [
-     491.86,
-     496.99
+     441.86,
+     514.32
     ]
    ],
    "status": "placed",
@@ -4085,32 +3648,33 @@
    "shape": "poly",
    "poly": [
     [
-     520.0,
-     501.69
+     470.0,
+     519.02
     ],
     [
-     528.14,
-     496.99
+     478.14,
+     514.32
     ],
     [
-     528.14,
-     487.59
+     478.14,
+     504.92
     ],
     [
-     520.0,
-     482.89
+     470.0,
+     500.22
     ],
     [
-     511.86,
-     487.59
+     461.86,
+     504.92
     ],
     [
-     511.86,
-     496.99
+     461.86,
+     514.32
     ]
    ],
    "status": "placed",
-   "kind": "vending"
+   "kind": "vending",
+   "face": 0.0
   },
   {
    "id": "hx_cooler_3",
@@ -4118,32 +3682,33 @@
    "shape": "poly",
    "poly": [
     [
-     540.0,
-     501.69
+     490.0,
+     519.02
     ],
     [
-     548.14,
-     496.99
+     498.14,
+     514.32
     ],
     [
-     548.14,
-     487.59
+     498.14,
+     504.92
     ],
     [
-     540.0,
-     482.89
+     490.0,
+     500.22
     ],
     [
-     531.86,
-     487.59
+     481.86,
+     504.92
     ],
     [
-     531.86,
-     496.99
+     481.86,
+     514.32
     ]
    ],
    "status": "placed",
-   "kind": "cooler"
+   "kind": "cooler",
+   "face": 0.0
   },
   {
    "id": "hx_bin_3",
@@ -4151,28 +3716,28 @@
    "shape": "poly",
    "poly": [
     [
-     560.0,
-     501.69
+     510.0,
+     519.02
     ],
     [
-     568.14,
-     496.99
+     518.14,
+     514.32
     ],
     [
-     568.14,
-     487.59
+     518.14,
+     504.92
     ],
     [
-     560.0,
-     482.89
+     510.0,
+     500.22
     ],
     [
-     551.86,
-     487.59
+     501.86,
+     504.92
     ],
     [
-     551.86,
-     496.99
+     501.86,
+     514.32
     ]
    ],
    "status": "placed",
@@ -4184,61 +3749,61 @@
    "shape": "poly",
    "poly": [
     [
-     690.0,
-     657.58
+     530.0,
+     519.02
     ],
     [
-     698.14,
-     652.88
+     538.14,
+     514.32
     ],
     [
-     698.14,
-     643.48
+     538.14,
+     504.92
     ],
     [
-     690.0,
-     638.78
+     530.0,
+     500.22
     ],
     [
-     681.86,
-     643.48
+     521.86,
+     504.92
     ],
     [
-     681.86,
-     652.88
+     521.86,
+     514.32
     ]
    ],
    "status": "placed",
    "kind": "plant"
   },
   {
-   "id": "hx_floodlight_5",
+   "id": "hx_floodlight_3",
    "room": "lab_hallway",
    "shape": "poly",
    "poly": [
     [
-     670.0,
-     657.58
+     550.0,
+     519.02
     ],
     [
-     678.14,
-     652.88
+     558.14,
+     514.32
     ],
     [
-     678.14,
-     643.48
+     558.14,
+     504.92
     ],
     [
-     670.0,
-     638.78
+     550.0,
+     500.22
     ],
     [
-     661.86,
-     643.48
+     541.86,
+     504.92
     ],
     [
-     661.86,
-     652.88
+     541.86,
+     514.32
     ]
    ],
    "status": "placed",
@@ -4250,28 +3815,28 @@
    "shape": "poly",
    "poly": [
     [
-     650.0,
-     657.58
+     570.0,
+     519.02
     ],
     [
-     658.14,
-     652.88
+     578.14,
+     514.32
     ],
     [
-     658.14,
-     643.48
+     578.14,
+     504.92
     ],
     [
-     650.0,
-     638.78
+     570.0,
+     500.22
     ],
     [
-     641.86,
-     643.48
+     561.86,
+     504.92
     ],
     [
-     641.86,
-     652.88
+     561.86,
+     514.32
     ]
    ],
    "status": "placed",
@@ -4283,32 +3848,33 @@
    "shape": "poly",
    "poly": [
     [
-     630.0,
-     657.58
+     590.0,
+     519.02
     ],
     [
-     638.14,
-     652.88
+     598.14,
+     514.32
     ],
     [
-     638.14,
-     643.48
+     598.14,
+     504.92
     ],
     [
-     630.0,
-     638.78
+     590.0,
+     500.22
     ],
     [
-     621.86,
-     643.48
+     581.86,
+     504.92
     ],
     [
-     621.86,
-     652.88
+     581.86,
+     514.32
     ]
    ],
    "status": "placed",
-   "kind": "vending"
+   "kind": "vending",
+   "face": 0.0
   },
   {
    "id": "hx_cooler_4",
@@ -4317,31 +3883,32 @@
    "poly": [
     [
      610.0,
-     657.58
+     519.02
     ],
     [
      618.14,
-     652.88
+     514.32
     ],
     [
      618.14,
-     643.48
+     504.92
     ],
     [
      610.0,
-     638.78
+     500.22
     ],
     [
      601.86,
-     643.48
+     504.92
     ],
     [
      601.86,
-     652.88
+     514.32
     ]
    ],
    "status": "placed",
-   "kind": "cooler"
+   "kind": "cooler",
+   "face": 0.805
   },
   {
    "id": "hx_bin_4",
@@ -4349,27 +3916,27 @@
    "shape": "poly",
    "poly": [
     [
-     590.0,
+     690.0,
      657.58
     ],
     [
-     598.14,
+     698.14,
      652.88
     ],
     [
-     598.14,
+     698.14,
      643.48
     ],
     [
-     590.0,
+     690.0,
      638.78
     ],
     [
-     581.86,
+     681.86,
      643.48
     ],
     [
-     581.86,
+     681.86,
      652.88
     ]
    ],
@@ -4382,27 +3949,27 @@
    "shape": "poly",
    "poly": [
     [
-     570.0,
+     670.0,
      657.58
     ],
     [
-     578.14,
+     678.14,
      652.88
     ],
     [
-     578.14,
+     678.14,
      643.48
     ],
     [
-     570.0,
+     670.0,
      638.78
     ],
     [
-     561.86,
+     661.86,
      643.48
     ],
     [
-     561.86,
+     661.86,
      652.88
     ]
    ],
@@ -4410,32 +3977,32 @@
    "kind": "plant"
   },
   {
-   "id": "hx_floodlight_6",
+   "id": "hx_floodlight_4",
    "room": "lab_hallway",
    "shape": "poly",
    "poly": [
     [
-     550.0,
+     650.0,
      657.58
     ],
     [
-     558.14,
+     658.14,
      652.88
     ],
     [
-     558.14,
+     658.14,
      643.48
     ],
     [
-     550.0,
+     650.0,
      638.78
     ],
     [
-     541.86,
+     641.86,
      643.48
     ],
     [
-     541.86,
+     641.86,
      652.88
     ]
    ],
@@ -4448,27 +4015,27 @@
    "shape": "poly",
    "poly": [
     [
-     530.0,
+     630.0,
      657.58
     ],
     [
-     538.14,
+     638.14,
      652.88
     ],
     [
-     538.14,
+     638.14,
      643.48
     ],
     [
-     530.0,
+     630.0,
      638.78
     ],
     [
-     521.86,
+     621.86,
      643.48
     ],
     [
-     521.86,
+     621.86,
      652.88
     ]
    ],
@@ -4481,6 +4048,173 @@
    "shape": "poly",
    "poly": [
     [
+     610.0,
+     657.58
+    ],
+    [
+     618.14,
+     652.88
+    ],
+    [
+     618.14,
+     643.48
+    ],
+    [
+     610.0,
+     638.78
+    ],
+    [
+     601.86,
+     643.48
+    ],
+    [
+     601.86,
+     652.88
+    ]
+   ],
+   "status": "placed",
+   "kind": "vending",
+   "face": 3.1416
+  },
+  {
+   "id": "hx_cooler_5",
+   "room": "lab_hallway",
+   "shape": "poly",
+   "poly": [
+    [
+     590.0,
+     657.58
+    ],
+    [
+     598.14,
+     652.88
+    ],
+    [
+     598.14,
+     643.48
+    ],
+    [
+     590.0,
+     638.78
+    ],
+    [
+     581.86,
+     643.48
+    ],
+    [
+     581.86,
+     652.88
+    ]
+   ],
+   "status": "placed",
+   "kind": "cooler",
+   "face": 3.1416
+  },
+  {
+   "id": "hx_bin_5",
+   "room": "lab_hallway",
+   "shape": "poly",
+   "poly": [
+    [
+     570.0,
+     657.58
+    ],
+    [
+     578.14,
+     652.88
+    ],
+    [
+     578.14,
+     643.48
+    ],
+    [
+     570.0,
+     638.78
+    ],
+    [
+     561.86,
+     643.48
+    ],
+    [
+     561.86,
+     652.88
+    ]
+   ],
+   "status": "placed",
+   "kind": "bin"
+  },
+  {
+   "id": "hx_plant_10",
+   "room": "lab_hallway",
+   "shape": "poly",
+   "poly": [
+    [
+     550.0,
+     657.58
+    ],
+    [
+     558.14,
+     652.88
+    ],
+    [
+     558.14,
+     643.48
+    ],
+    [
+     550.0,
+     638.78
+    ],
+    [
+     541.86,
+     643.48
+    ],
+    [
+     541.86,
+     652.88
+    ]
+   ],
+   "status": "placed",
+   "kind": "plant"
+  },
+  {
+   "id": "hx_floodlight_5",
+   "room": "lab_hallway",
+   "shape": "poly",
+   "poly": [
+    [
+     530.0,
+     657.58
+    ],
+    [
+     538.14,
+     652.88
+    ],
+    [
+     538.14,
+     643.48
+    ],
+    [
+     530.0,
+     638.78
+    ],
+    [
+     521.86,
+     643.48
+    ],
+    [
+     521.86,
+     652.88
+    ]
+   ],
+   "status": "placed",
+   "kind": "floodlight"
+  },
+  {
+   "id": "hx_plant_11",
+   "room": "lab_hallway",
+   "shape": "poly",
+   "poly": [
+    [
      510.0,
      657.58
     ],
@@ -4506,10 +4240,10 @@
     ]
    ],
    "status": "placed",
-   "kind": "vending"
+   "kind": "plant"
   },
   {
-   "id": "hx_cooler_5",
+   "id": "hx_vending_6",
    "room": "lab_hallway",
    "shape": "poly",
    "poly": [
@@ -4539,10 +4273,11 @@
     ]
    ],
    "status": "placed",
-   "kind": "cooler"
+   "kind": "vending",
+   "face": -2.4394
   },
   {
-   "id": "hx_bin_5",
+   "id": "hx_cooler_6",
    "room": "lab_hallway",
    "shape": "poly",
    "poly": [
@@ -4572,10 +4307,11 @@
     ]
    ],
    "status": "placed",
-   "kind": "bin"
+   "kind": "cooler",
+   "face": -1.9513
   },
   {
-   "id": "hx_plant_10",
+   "id": "hx_bin_6",
    "room": "lab_hallway",
    "shape": "poly",
    "poly": [
@@ -4605,10 +4341,10 @@
     ]
    ],
    "status": "placed",
-   "kind": "plant"
+   "kind": "bin"
   },
   {
-   "id": "hx_floodlight_7",
+   "id": "hx_plant_12",
    "room": "lab_hallway",
    "shape": "poly",
    "poly": [
@@ -4634,6 +4370,39 @@
     ],
     [
      451.86,
+     739.48
+    ]
+   ],
+   "status": "placed",
+   "kind": "plant"
+  },
+  {
+   "id": "hx_floodlight_6",
+   "room": "lab_hallway",
+   "shape": "poly",
+   "poly": [
+    [
+     260.0,
+     744.18
+    ],
+    [
+     268.14,
+     739.48
+    ],
+    [
+     268.14,
+     730.08
+    ],
+    [
+     260.0,
+     725.38
+    ],
+    [
+     251.86,
+     730.08
+    ],
+    [
+     251.86,
      739.48
     ]
    ],
@@ -4641,40 +4410,7 @@
    "kind": "floodlight"
   },
   {
-   "id": "hx_plant_11",
-   "room": "lab_hallway",
-   "shape": "poly",
-   "poly": [
-    [
-     260.0,
-     744.18
-    ],
-    [
-     268.14,
-     739.48
-    ],
-    [
-     268.14,
-     730.08
-    ],
-    [
-     260.0,
-     725.38
-    ],
-    [
-     251.86,
-     730.08
-    ],
-    [
-     251.86,
-     739.48
-    ]
-   ],
-   "status": "placed",
-   "kind": "plant"
-  },
-  {
-   "id": "hx_vending_6",
+   "id": "hx_plant_13",
    "room": "lab_hallway",
    "shape": "poly",
    "poly": [
@@ -4704,10 +4440,10 @@
     ]
    ],
    "status": "placed",
-   "kind": "vending"
+   "kind": "plant"
   },
   {
-   "id": "hx_cooler_6",
+   "id": "hx_vending_7",
    "room": "lab_hallway",
    "shape": "poly",
    "poly": [
@@ -4737,10 +4473,11 @@
     ]
    ],
    "status": "placed",
-   "kind": "cooler"
+   "kind": "vending",
+   "face": 2.1112
   },
   {
-   "id": "hx_bin_6",
+   "id": "hx_cooler_7",
    "room": "lab_hallway",
    "shape": "poly",
    "poly": [
@@ -4770,7 +4507,8 @@
     ]
    ],
    "status": "placed",
-   "kind": "bin"
+   "kind": "cooler",
+   "face": 2.1112
   },
   {
    "id": "hx_planter_1",
@@ -4802,7 +4540,7 @@
    ]
   },
   {
-   "id": "hx_floodlight_8",
+   "id": "hx_plant_14",
    "room": "lab_hallway",
    "shape": "poly",
    "poly": [
@@ -4832,10 +4570,10 @@
     ]
    ],
    "status": "placed",
-   "kind": "floodlight"
+   "kind": "plant"
   },
   {
-   "id": "hx_plant_12",
+   "id": "hx_floodlight_7",
    "room": "lab_hallway",
    "shape": "poly",
    "poly": [
@@ -4865,10 +4603,10 @@
     ]
    ],
    "status": "placed",
-   "kind": "plant"
+   "kind": "floodlight"
   },
   {
-   "id": "hx_vending_7",
+   "id": "hx_plant_15",
    "room": "lab_hallway",
    "shape": "poly",
    "poly": [
@@ -4898,7 +4636,7 @@
     ]
    ],
    "status": "placed",
-   "kind": "vending"
+   "kind": "plant"
   },
   {
    "id": "hx_hexcrate_stack_1",
@@ -5000,7 +4738,7 @@
    "kind": "hexbarrel"
   },
   {
-   "id": "hx_floodlight_9",
+   "id": "hx_floodlight_8",
    "room": "hx_stairs_up",
    "shape": "poly",
    "poly": [
@@ -5124,7 +4862,7 @@
    "kind": "hexbarrel"
   },
   {
-   "id": "hx_floodlight_10",
+   "id": "hx_floodlight_9",
    "room": "hx_stairs_up",
    "shape": "poly",
    "poly": [
@@ -5256,7 +4994,7 @@
    "kind": "hexbarrel"
   },
   {
-   "id": "hx_floodlight_11",
+   "id": "hx_floodlight_10",
    "room": "hx_stairs_up",
    "shape": "poly",
    "poly": [
@@ -5384,7 +5122,73 @@
    "kind": "hexbarrel"
   },
   {
-   "id": "hx_plant_13",
+   "id": "hx_plant_16",
+   "room": "hx_stairs_hallway",
+   "shape": "poly",
+   "poly": [
+    [
+     90.0,
+     345.81
+    ],
+    [
+     98.14,
+     341.11
+    ],
+    [
+     98.14,
+     331.71
+    ],
+    [
+     90.0,
+     327.01
+    ],
+    [
+     81.86,
+     331.71
+    ],
+    [
+     81.86,
+     341.11
+    ]
+   ],
+   "status": "placed",
+   "kind": "plant"
+  },
+  {
+   "id": "hx_floodlight_11",
+   "room": "hx_stairs_hallway",
+   "shape": "poly",
+   "poly": [
+    [
+     110.0,
+     380.45
+    ],
+    [
+     118.14,
+     375.75
+    ],
+    [
+     118.14,
+     366.35
+    ],
+    [
+     110.0,
+     361.65
+    ],
+    [
+     101.86,
+     366.35
+    ],
+    [
+     101.86,
+     375.75
+    ]
+   ],
+   "status": "placed",
+   "kind": "floodlight"
+  },
+  {
+   "id": "hx_plant_17",
    "room": "hx_stairs_hallway",
    "shape": "poly",
    "poly": [
@@ -5422,61 +5226,90 @@
    "shape": "poly",
    "poly": [
     [
-     110.0,
-     380.45
+     220.0,
+     363.13
     ],
     [
-     118.14,
-     375.75
+     228.14,
+     358.43
     ],
     [
-     118.14,
-     366.35
+     228.14,
+     349.03
     ],
     [
-     110.0,
-     361.65
+     220.0,
+     344.33
     ],
     [
-     101.86,
-     366.35
+     211.86,
+     349.03
     ],
     [
-     101.86,
-     375.75
+     211.86,
+     358.43
     ]
    ],
    "status": "placed",
    "kind": "floodlight"
   },
   {
-   "id": "hx_plant_14",
+   "id": "hx_planter_2",
    "room": "hx_stairs_hallway",
    "shape": "poly",
    "poly": [
     [
-     90.0,
-     345.81
+     253.68,
+     391.4
     ],
     [
-     98.14,
-     341.11
+     253.68,
+     409.41
     ],
     [
-     98.14,
-     331.71
+     238.09,
+     400.4
     ],
     [
-     90.0,
-     327.01
+     238.08,
+     382.39
+    ]
+   ],
+   "status": "placed",
+   "kind": "hexplanter120r5",
+   "corner": [
+    120,
+    5
+   ]
+  },
+  {
+   "id": "hx_plant_18",
+   "room": "hx_observation_way",
+   "shape": "poly",
+   "poly": [
+    [
+     20.0,
+     640.26
     ],
     [
-     81.86,
-     331.71
+     28.14,
+     635.56
     ],
     [
-     81.86,
-     341.11
+     28.14,
+     626.16
+    ],
+    [
+     20.0,
+     621.46
+    ],
+    [
+     11.86,
+     626.16
+    ],
+    [
+     11.86,
+     635.56
     ]
    ],
    "status": "placed",
@@ -5484,72 +5317,6 @@
   },
   {
    "id": "hx_floodlight_13",
-   "room": "hx_stairs_hallway",
-   "shape": "poly",
-   "poly": [
-    [
-     230.0,
-     415.09
-    ],
-    [
-     238.14,
-     410.39
-    ],
-    [
-     238.14,
-     400.99
-    ],
-    [
-     230.0,
-     396.29
-    ],
-    [
-     221.86,
-     400.99
-    ],
-    [
-     221.86,
-     410.39
-    ]
-   ],
-   "status": "placed",
-   "kind": "floodlight"
-  },
-  {
-   "id": "hx_plant_15",
-   "room": "hx_observation_way",
-   "shape": "poly",
-   "poly": [
-    [
-     20.0,
-     640.26
-    ],
-    [
-     28.14,
-     635.56
-    ],
-    [
-     28.14,
-     626.16
-    ],
-    [
-     20.0,
-     621.46
-    ],
-    [
-     11.86,
-     626.16
-    ],
-    [
-     11.86,
-     635.56
-    ]
-   ],
-   "status": "placed",
-   "kind": "plant"
-  },
-  {
-   "id": "hx_floodlight_14",
    "room": "hx_observation_way",
    "shape": "poly",
    "poly": [
@@ -5582,7 +5349,7 @@
    "kind": "floodlight"
   },
   {
-   "id": "hx_plant_16",
+   "id": "hx_plant_19",
    "room": "hx_observation_way",
    "shape": "poly",
    "poly": [
@@ -5848,6 +5615,12 @@
  ],
  "stations": [
   {
+   "id": "st_tune_bench",
+   "room": "crystal_chamber",
+   "prop": "console_2",
+   "kind": "tune_bench"
+  },
+  {
    "id": "st_junction",
    "room": "front_lobby",
    "prop": "junction",
@@ -5864,12 +5637,6 @@
    "room": "lab_hallway",
    "prop": "charger_hall",
    "kind": "charger"
-  },
-  {
-   "id": "st_tune_bench",
-   "room": "crystal_chamber",
-   "prop": "console_2",
-   "kind": "tune_bench"
   }
  ],
  "crystal": [
@@ -5915,7 +5682,7 @@
   "hexflood120r5",
   "hexflood120r7",
   "hexplanter120r11",
-  "hexrelay120r3",
+  "hexplanter120r5",
   "hexshelf120r1",
   "hexshelf120r3",
   "hexshelf120r5"

@@ -234,7 +234,7 @@ function buildLabFloor(lab, P0, how) {
     for (const r of sdR) { for (const c of r.cells) bx = [Math.min(bx[0], c[0]), Math.min(bx[1], c[1]), Math.max(bx[2], c[0]), Math.max(bx[3], c[1])];
       const P = r.poly || []; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; if (Math.abs(a[0] - b[0]) < 1e-6 || Math.abs(a[1] - b[1]) < 1e-6) continue;
         if (fam !== isSd) { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; let n = [u[1], -u[0]]; if (inP((a[0] + b[0]) / 2 + n[0] * 0.3, (a[1] + b[1]) / 2 + n[1] * 0.3, P)) n = [-n[0], -n[1]];   // (THE HEXAGON GROUND FLOOR: only the tiles a slanted wall stands on, its own tile of thickness outside its line; the rest behind it is filled, so no gap shows past a cut wall)
-          let Tw = 8; { const others = recs.filter(o => o.id !== r.id && o.poly), N2 = Math.max(2, Math.ceil(L * 2));   /* (its thickness, as the wall is built below: up to 8 tiles, short of another room's floor) */
+          let Tw = 8; { const others = recs.filter(o => o.poly), N2 = Math.max(2, Math.ceil(L * 2));   /* (its thickness, as the wall is built below: up to 8 tiles, short of another room's floor) */
             for (let k = 0; k <= N2; k++) { const px0 = a[0] + (b[0] - a[0]) * k / N2, py0 = a[1] + (b[1] - a[1]) * k / N2; for (let d = 0.1; d < Tw; d += 0.1) if (others.some(o => inP(px0 + n[0] * d, py0 + n[1] * d, o.poly))) { Tw = Math.max(0.12, d - 0.15); break; } } }
           const rr = 0.5 * (Math.abs(n[0]) + Math.abs(n[1])) + 0.02; for (let x = Math.floor(Math.min(a[0], b[0])) - 2 - Math.ceil(Tw); x <= Math.ceil(Math.max(a[0], b[0])) + 2 + Math.ceil(Tw); x++) for (let y = Math.floor(Math.min(a[1], b[1])) - 2 - Math.ceil(Tw); y <= Math.ceil(Math.max(a[1], b[1])) + 2 + Math.ceil(Tw); y++) {
             const sN = (x - a[0]) * n[0] + (y - a[1]) * n[1], tU = (x - a[0]) * u[0] + (y - a[1]) * u[1]; if (tU > -rr && tU < L + rr && sN + rr > 0 && sN - rr < Tw) skip.add(K(x, y)); } continue; }
@@ -325,7 +325,7 @@ function buildLabFloor(lab, P0, how) {
   // its stub). Its ends: where the room's next wall is a wall too, the two meet on the mitre (and, that one being of blocks, a wedge fills up to its last block's end); else square.
   const thOf = (w, rec) => { let n = w.n.slice(); if (inP(w.mid[0] + n[0] * 0.3, w.mid[1] + n[1] * 0.3, rec.poly)) n = [-n[0], -n[1]];   /* (a slanted wall's thickness outside its line: see below) */
     const far = roomAt.get(K(Math.round(w.mid[0] + n[0] * 0.6), Math.round(w.mid[1] + n[1] * 0.6))); let TH = isSd(rec.id) ? 1 : far && far !== rec.id ? 0.12 : 8;   /* (THE HEXAGON GROUND FLOOR: as thick as the space behind it, up to 8 tiles, so a narrow space between rooms (the wedge by the stairs hallway) is filled by its straight walls alone; the owner, 2026-11-28, of the square fill showing along it: "This wall could be straightened") */
-    if (!isSd(rec.id) && TH > 0.12) { const others = recs.filter(r => r.id !== rec.id && r.poly), N2 = Math.max(2, Math.ceil(w.L * 2));
+    if (!isSd(rec.id) && TH > 0.12) { const others = recs.filter(r => r.poly), N2 = Math.max(2, Math.ceil(w.L * 2));
       for (let i = 0; i <= N2; i++) { const t = i / N2, px0 = w.a[0] + (w.b[0] - w.a[0]) * t, py0 = w.a[1] + (w.b[1] - w.a[1]) * t;
         for (let d = 0.1; d < TH; d += 0.1) if (others.some(r => inP(px0 + n[0] * d, py0 + n[1] * d, r.poly))) { TH = Math.max(0.12, d - 0.15); break; } } }
     return TH; };
@@ -454,7 +454,7 @@ function buildLabFloor(lab, P0, how) {
 
   // each room's own things: its floor marks, wall fittings (which go with the wall they hang on) and props
   const props = {}, sentries = [], flows = [], glows = [];   // (flows, glows: the sewers' streams and the brood holes' glow, which their tick sets a frame: below)
-  for (const rec of recs) { const rm = rooms[rec.id], chamber = rec.id === 'crystal_chamber', hi = hexMix(rm.style.acc, '#ffffff', 0.35), Pr = Object.assign({}, P0, { puddle: ['#3a7a90', 0.2] });
+  for (const rec of recs) { const rm = rooms[rec.id], chamber = rec.id === 'crystal_chamber' || (!recs.some(r => r.id === 'crystal_chamber') && !!rec.crystal), hi = hexMix(rm.style.acc, '#ffffff', 0.35), Pr = Object.assign({}, P0, { puddle: ['#3a7a90', 0.2] });
     if (!chamber) Object.assign(Pr, { seam: seamOf(rec.id), lampOpen: seamOf(rec.id), screen: glowMat(hi, 0.95), ringGlow: [rm.style.acc, 0.85], ringDash: [hi, 0.55] });
     if (live) Object.assign(Pr, { flows, glows }); Pr.more = moreFittings(Pr, rm.style.acc); const B = buildRoom(rm.R, Pr, { shell: false }); rm.parts = B.parts; rm.g.add(B.g); B.g.position.y = baseOf(rec.id);   // (on its floor)
     for (const f of B.parts.fittings.children.slice()) { const w = f.userData.wall, b = w && band.get(K(Math.round(f.position.x + w.n[0] * 0.56), Math.round(f.position.z + w.n[1] * 0.56))); if (b) { f.position.y += B.g.position.y; b.G.g.add(f); } }
@@ -633,7 +633,7 @@ function buildLabFloor(lab, P0, how) {
   }
 
   // where one can walk
-  const blocked = new Set(), ch = rooms.crystal_chamber, crystal = ch ? ch.rec.crystal : null;
+  const blocked = new Set(), chRec = recs.find(r => r.id === 'crystal_chamber') || recs.find(r => r.crystal), ch = chRec ? rooms[chRec.id] : null, crystal = ch ? ch.rec.crystal : null;   // (the Crystal's room: the chamber, or on THE HEXAGON GROUND FLOOR, one room, the room that holds it)
   for (const rec of recs) for (const s of rec.solids) for (let x = Math.ceil(s.bb[0] + 0.01); x <= Math.floor(s.bb[2] - 0.01); x++) for (let y = Math.ceil(s.bb[1] + 0.01); y <= Math.floor(s.bb[3] - 0.01); y++) blocked.add(K(x, y));
   let padR = 1.2; if (ch && ch.parts.pad) { const box = new T.Box3().setFromObject(ch.parts.pad); padR = Math.max(box.max.x - box.min.x, box.max.z - box.min.z) / 2; }
   if (crystal) for (let x = Math.floor(crystal[0] - padR); x <= Math.ceil(crystal[0] + padR); x++) for (let y = Math.floor(crystal[1] - padR); y <= Math.ceil(crystal[1] + padR); y++) if (Math.hypot(x - crystal[0], y - crystal[1]) < padR - 0.15) blocked.add(K(x, y));

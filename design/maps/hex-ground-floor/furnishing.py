@@ -8,6 +8,13 @@ R = json.load(open(os.path.join(HERE, 'rooms.json')))
 PLACE = 760 - max(p[1] for r in R['rooms'] for p in r['polygon']) * 20   # (tools/hexfloor.js: its south wall on y = 760)
 snapw = lambda v: math.floor(v) + 0.5   # (a corner as the game snaps it: Math.round(px / 20 - 0.5) + 0.5)
 ROOMS = {r['id']: Polygon([(snapw(p[0]), snapw(p[1] + PLACE / 20)) for p in r['polygon']]) for r in R['rooms']}
+# THE FLOOR IS ONE (rooms.json `floor`: the owner, 2026-11-28, "we're getting rid of the rooms idea"): the areas are the furnishing's zones only, each kept inside the one floor's outline
+FLOORP = Polygon([(snapw(p[0]), snapw(p[1] + PLACE / 20)) for p in R['floor']]).buffer(0)
+for _k in list(ROOMS):
+    _g = ROOMS[_k].intersection(FLOORP); ROOMS[_k] = _g if _g.geom_type == 'Polygon' else max(_g.geoms, key=lambda q: q.area)
+FACE, WIDE = {}, []   # (a piece's facing, by its first hex; the wide pieces set along a wall)
+def inward(x, y):   # the way into the floor from the wall nearest a point: (nx, ny), and how far the wall is
+    q = FLOORP.exterior.interpolate(FLOORP.exterior.project(Point(x, y))); d = math.hypot(x - q.x, y - q.y) or 1; return ((x - q.x) / d, (y - q.y) / d), d
 OFF = (0.5, PLACE / 20 + 0.5)   # (a point of the drawn plan, in draft tiles, to the game's world tiles)
 DY = 0
 H = math.sqrt(3) / 2
@@ -89,7 +96,7 @@ def ring(room):   # the free hexes against its walls, in order round the room
         for q in range(int(x0) - 1, int(x1) + 2):
             x = q + (rr % 2) * 0.5; y = rr * H; pt = Point(x, y)
             if not poly.contains(pt) or poly.exterior.distance(pt) < 0.42 or (round(x, 2), round(y, 2)) in TAKEN: continue
-            dw = min((s.distance(pt) for s in W), default=9)
+            dw = FLOORP.exterior.distance(pt)
             if dw > 1.0 or min(s.distance(pt) for s in KEEP) < 1.3: continue
             out.append((math.atan2(y - c.y, x - c.x), x, y))
     return [(x, y) for _, x, y in sorted(out)]
@@ -106,11 +113,30 @@ def run(room, kind, pattern, corner=None):   # line its walls: the pattern along
         if (round(x, 2), round(y, 2)) in TAKEN: continue
         lab = corner if (corner and corner_of(x, y)) else pattern[i % len(pattern)]
         if lab is None: continue
-        TAKEN.add((round(x, 2), round(y, 2))); P.append((room, kind if lab != corner else 'C', lab, [(x, y)]))
-for (x, y) in ring('crystal_chamber'):   # the tuning bench: two hexes side by side along a wall of the chamber
-    if (round(x + 1, 2), round(y, 2)) in TAKEN or not ROOMS['crystal_chamber'].contains(Point(x + 1, y)) or min(s2.distance(Point(x + 1, y)) for s2 in WALLS['crystal_chamber']) > 1.0 or ROOMS['crystal_chamber'].exterior.distance(Point(x + 1, y)) < 0.42: continue
-    TAKEN.add((round(x, 2), round(y, 2))); TAKEN.add((round(x + 1, 2), round(y, 2))); P.append(('crystal_chamber', 'R', 'tuning bench (was Teleport Room 1)', [(x, y), (x + 1, y)])); break
-run('crystal_chamber', 'R', ['console', 'console', 'generator', 'console', 'floodlight'], 'corner relay cabinet')
+        TAKEN.add((round(x, 2), round(y, 2))); P.append((room, kind if lab != corner else 'C', lab, [(x, y)])); n_, _ = inward(x, y); FACE[(round(x, 2), round(y, 2))] = math.atan2(n_[0], n_[1])
+# THE CRYSTAL CHAMBER'S MODULES (the owner, 2026-11-28: "It should have all the modules and stuff on against the wall ... right now they're like stacked up like they just got delivered"):
+# its consoles are three tiles long, each set flat against a wall with its back to it, a gap between one and the next; the first is the tuning bench
+def wall_consoles(area, gap=3.4):
+    E = list(FLOORP.exterior.coords); zone = ROOMS[area].buffer(0.3); n = 0
+    for a, b in zip(E, E[1:]):
+        L = math.hypot(b[0] - a[0], b[1] - a[1]); u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+        if L < 3.2: continue
+        t = (L - gap * max(0, int((L - 3.0) / gap))) / 2
+        while t <= L - 1.5:
+            m = (a[0] + u[0] * t, a[1] + u[1] * t); nn, _ = inward(m[0] + (-u[1]) * 0.3, m[1] + u[0] * 0.3)
+            if not FLOORP.contains(Point(m[0] + nn[0] * 0.5, m[1] + nn[1] * 0.5)): nn = (-nn[0], -nn[1])
+            c = (m[0] + nn[0] * 0.62, m[1] + nn[1] * 0.62); rect = Polygon([(c[0] + u[0] * sx * 1.35 + nn[0] * sy * 0.42, c[1] + u[1] * sx * 1.35 + nn[1] * sy * 0.42) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+            ok = zone.contains(Point(*c)) and FLOORP.buffer(0.02).contains(rect) and min(k_.distance(rect) for k_ in KEEP) > 1.0 and not any(rect.distance(Point(*h)) < 0.5 for h in TAKEN) and not any(w[2].distance(rect) < 0.3 for w in WIDE)
+            if ok:
+                WIDE.append((area, 'tuning bench (was Teleport Room 1)' if n == 0 else 'console', rect, math.atan2(nn[0], nn[1]))); n += 1
+                x0, y0, x1, y1 = rect.bounds
+                for rr in range(int(y0 / H) - 1, int(y1 / H) + 2):
+                    for q in range(int(x0) - 1, int(x1) + 2):
+                        hxp = (q + (rr % 2) * 0.5, rr * H)
+                        if rect.distance(Point(*hxp)) < 0.5: TAKEN.add((round(hxp[0], 2), round(hxp[1], 2)))
+            t += gap
+wall_consoles('crystal_chamber')
+run('crystal_chamber', 'R', [None, 'generator', None, None, None, 'floodlight', None, None], 'corner relay cabinet')
 # THE SERVER ROOM'S MIDDLE (the owner, 2026-11-28: "servers are going to stay in little rows in the middle. Just make sure that they're not taking up the hallway"): short rows of four down the floor's
 # 60 degree line in its north block, an aisle between rows and a hex's gap from the wall racks; nothing in the way through, the room's south strip from the west openings to the Warehouse and the Lounge
 LANE = Polygon([(9.0 + OFF[0], 4.5 + OFF[1]), (13.5 + OFF[0], 9.5 + OFF[1]), (35 + OFF[0], 12.0 + OFF[1]), (35 + OFF[0], 20 + OFF[1]), (14 + OFF[0], 20 + OFF[1]), (9.0 + OFF[0], 12.5 + OFF[1])])
@@ -118,7 +144,7 @@ for x0 in (14.6, 17.0, 19.4, 21.8, 24.2):
     pts = [(x0 + 0.5 * i, 3.0 + H * i) for i in range(4)]
     if any(LANE.contains(Point(x + OFF[0], y + OFF[1])) for (x, y) in pts): continue
     add('front_lobby', 'N', 'server racks (a row in the middle)', pts)
-run('front_lobby', 'N', ['server racks (a diagonal row)'] * 5 + ['console'], 'corner cooling unit')
+run('front_lobby', 'N', ['server racks (a diagonal row)'], 'corner cooling unit')
 run('front_lobby', 'N', ['server racks (a diagonal row)'], None)   # (a second pass: the hexes the first left by the walls)
 run('show_room', 'N', ['pallet racks'], 'corner shelving')
 run('lab_hallway', 'R', ['vending machine', 'cooler', 'bin', 'plant', 'floodlight', 'plant'], 'corner planter')
@@ -194,6 +220,11 @@ CORNER = {'corner relay cabinet': 'hexrelay', 'corner cooling unit': 'hexcool', 
 HEXP = lambda x, y, r=0.47: [(x + r * math.sin(i * math.pi / 3), y + r * math.cos(i * math.pi / 3)) for i in range(6)]
 topx = lambda p: [round((p[0] - 0.5) * 20, 2), round((p[1] - 0.5) * 20 - PLACE + PLACE, 2)]   # (world tiles to sketch px, as a prop's outline is read: px / 20 + 0.5)
 props, stations, used, ids = [], [], set(), {}
+FRONTS = {'hexrack': -math.pi / 6, 'hexpallet': -math.pi / 6, 'hexcoffee': -math.pi / 6, 'vending': 0, 'cooler': 0, 'locker': 0, 'generator': 0}   # (a kind with a front, and where its model's front is: a hex piece's on its face 0, a sixth of a half turn from +z)
+for area, label, rect, f in WIDE:
+    kd = KIND[label]; pr = {'id': kd[2] if len(kd) > 2 else 'hx_console_w' + str(len(props)), 'room': area, 'shape': 'poly', 'poly': [topx(q) for q in list(rect.exterior.coords)[:-1]], 'status': 'placed', 'kind': 'console', 'face': round(f, 4)}
+    props.append(pr)
+    if len(kd) > 3: stations.append({'id': 'st_' + kd[3], 'room': area, 'prop': kd[2], 'kind': kd[3]})
 def pid(base): ids[base] = ids.get(base, 0) + 1; return 'hx_' + base + '_' + str(ids[base])
 FL = Polygon(ROOMS['crystal_chamber'])
 from shapely.ops import unary_union
@@ -216,7 +247,10 @@ for room, k, label, hs in P:
         props.append({'id': pid(CORNER[label][3:]), 'room': room, 'shape': 'poly', 'poly': [topx(q) for q in F], 'status': 'placed', 'kind': kind, 'corner': [shape, rr]}); continue
     kd = KIND[label]; kind = kd[0]
     if kd[1]:
-        for (x, y) in hs: props.append({'id': pid(kind), 'room': room, 'shape': 'poly', 'poly': [topx(q) for q in HEXP(x, y)], 'status': 'placed', 'kind': kind})
+        for (x, y) in hs:
+            pr = {'id': pid(kind), 'room': room, 'shape': 'poly', 'poly': [topx(q) for q in HEXP(x, y)], 'status': 'placed', 'kind': kind}; f = FACE.get((round(x, 2), round(y, 2)))
+            if f is not None and kind in FRONTS: pr['face'] = round(f + FRONTS[kind], 4)   # (turned to look into the floor from its wall)
+            props.append(pr)
     else:
         xs = [h[0] for h in hs]; ys = [h[1] for h in hs]; x0, x1, y0, y1 = min(xs) - 0.47, max(xs) + 0.47, min(ys) - 0.45, max(ys) + 0.45
         if kind in ('hexsofa', 'hexbench'): y0, y1 = (y0 + y1) / 2 - 0.3, (y0 + y1) / 2 + 0.36
@@ -233,9 +267,9 @@ json.dump({'props': props, 'stations': stations, 'crystal': crystal, 'portals': 
 print(len(props), 'props,', len(stations), 'stations; corner kinds:', ' '.join(sorted(used)))
 
 # CHECK: every computer (server rack, console, junction) stands against a wall (the owner, 2026-11-28: "All of the computers need to be aligning the walls")
-_ALLW = sum(WALLS.values(), [])
+
 for room, k, label, hs in P:
     if any(w in label for w in ('server racks (a diagonal', 'console', 'junction', 'tuning bench')):
         for (x, y) in hs:
-            d = min(s.distance(Point(x, y)) for s in _ALLW)
+            d = FLOORP.exterior.distance(Point(x, y))
             if d > 1.05: print('COMPUTER OFF THE WALL', room, label, round(x, 1), round(y, 1), round(d, 2))

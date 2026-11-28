@@ -38,6 +38,7 @@ function hexFloorApply(M, H) {
         for (const k of Object.keys(M)) if (k !== "rooms" && k !== "levels" && Array.isArray(M[k])) M[k] = M[k].filter(o => !o || typeof o !== "object" || !names(o).some(id => cut.has(id)));
         const pk = new Set(M.props.map(p => p.id)); M.stations = M.stations.filter(s => !s.prop || pk.has(s.prop)); M._hexCut = Array.from(cut); }
     for (const s of ["experiment_lab"]) if (!M.rooms.some(r => r.id === s)) throw new Error("hexFloorApply: " + s + " is missing");
+    for (const i of M.interiors) if (i.under && gone.has(i.under)) i.under = H.rooms[0].id;   /* (a part of the map drawn under a room that went: under the one floor now) */
     M._hexFloor = new Set(H.rooms.map(r => r.id));
     return M;
 }

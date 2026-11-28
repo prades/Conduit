@@ -111,7 +111,7 @@ function view3dRoomRecord(F, R, lab, live) {
     const sts = fam === 'sewer' ? G.psStates(fam, s.kind, dims) : [], state = sts.length ? (sts.indexOf(G.propState(s.id)) >= 0 ? G.propState(s.id) : sts[0]) : null; if (state) variant = G.psResolve(fam, s.kind, dims, state, seed);
     const o = { id: s.id, kind: s.kind, room: s.room, bb: s.bb, c, fam, variant, cover: !!s.cover, low: !!s.low };
     if (s.flux && !circle) { o.moves = true; const fp = live && typeof fluxPlace === "function" ? fluxPlace(s) : null; if (fp) { o.c = [fp.x, fp.y]; o.dir = fp.two ? fp.dir : 0; o.along = fp.two && Math.round(s.bb[3] - s.bb[1]) > Math.round(s.bb[2] - s.bb[0]) && /\.1x2$/.test(String(variant)) ? 1 : 0; } }   // (a prop FLUX MOVE can move: a thing of its own in the view, on its hex's middle, turned by sixths; `along`: its model was built lying along y)
-    if (state) { o.state = state; o.states = sts.map(st => [st, G.psResolve(fam, s.kind, dims, st, seed)]); } if (lab && circle) o.r = s.r; if (s.poly && /^(river|pool|gate|boss_gate)$/.test(s.kind)) o.poly = s.poly.map(q => q.slice()); return o;   // (the lab floor's: a round prop's radius, for where one can walk)
+    if (typeof s.face === 'number') o.face = s.face; if (state) { o.state = state; o.states = sts.map(st => [st, G.psResolve(fam, s.kind, dims, st, seed)]); } if (lab && circle) o.r = s.r; if (s.poly && /^(river|pool|gate|boss_gate)$/.test(s.kind)) o.poly = s.poly.map(q => q.slice()); return o;   // (the lab floor's: a round prop's radius, for where one can walk)
   };
   const cells = []; for (let x = Math.floor(room.bb[0]); x <= Math.ceil(room.bb[2]); x++) for (let y = Math.floor(room.bb[1]); y <= Math.ceil(room.bb[3]); y++) { const r = G.roomAt(x, y, F); if (!r || r.id !== R) continue; const h = live ? G.heightAt(x, y, F) * G.elevPx : 0; cells.push(h ? [x, y, h] : [x, y]); }
   const walls = F.walls.filter(w => w.room === R).map(w => { const o = { a: w.a, b: w.b, kind: w.kind, out: G.wallOut(w, F) }; if (lab && w.window) { o.window = w.window; if (w.divider) o.divider = true; } return o; });   // (out: +1 a near wall, the room behind the face the camera sees; -1 a far wall; window: glass, or with divider a thin solid wall)
@@ -131,11 +131,11 @@ function view3dRoomRecord(F, R, lab, live) {
 // live: for the game's own view. The Crystal stands where the game stands it (the middle of its tile: the pictures and the test page have it where the map's note is, half a tile off), and
 // an opening the game hangs no door in (a stairway, a way left open, a mouth in the rock: js/facilityplay.js) has none here either.
 function view3dMap(F, ids, live) {
-  const G = VIEW3D_GAME, out = { chamber: view3dRoomRecord(F, 'crystal_chamber', false), wallH: G.wallH, wallT: G.wallT, pal: G.pal, tile: [G.TILE_W, G.TILE_H], antColour: G.antColour, tank: G.tank };
+  const G = VIEW3D_GAME, CH = F.rooms.some(r => r.id === 'crystal_chamber') ? 'crystal_chamber' : (F.rooms.find(r => (r.objects || []).some(o => o.type === 'objective')) || F.rooms[0]).id, out = { chamber: view3dRoomRecord(F, CH, false),   /* (CH: the Crystal's room; on THE HEXAGON GROUND FLOOR, one room, the floor itself) */ wallH: G.wallH, wallT: G.wallT, pal: G.pal, tile: [G.TILE_W, G.TILE_H], antColour: G.antColour, tank: G.tank };
   if (ids) ids = ids.filter(id => F.byId ? F.byId.has(id) : F.rooms.some(r => r.id === id));   // (only the rooms the map has: with ?hexfloor today's ground floor's are not all there, docs/FACILITY.md)
   if (ids) out.lab = { rooms: ids.map(id => view3dRoomRecord(F, id, true, live)), openings: (F.openings || []).filter(o => o.rooms && o.rooms.some(x => ids.includes(x))).map(o => ({ id: o.id, a: o.a, b: o.b, rooms: o.rooms, door: o.door || null, open: !!o.open })) };
   if (live) { const at = [G.crystal.x, G.crystal.y]; out.chamber.crystal = at; out.live = true;
-    if (out.lab) { for (const r of out.lab.rooms) if (r.id === 'crystal_chamber') r.crystal = at;
+    if (out.lab) { for (const r of out.lab.rooms) if (r.id === CH) r.crystal = at;
       for (const o of out.lab.openings) { const src = F.openings.find(q => q.id === o.id); if (!src || src.cave || src.open || (F.connections || []).some(c => c.opening === o.id && c.ramp)) o.door = null; } } }
   return out;
 }

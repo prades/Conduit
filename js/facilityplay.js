@@ -548,7 +548,8 @@ function facilityPlayStart() {
     _fp.cells = _fpBuildWorld(F);
     _fp.cellsP = new Map(); for (const [k, c] of _fp.cells) if (facilityWalkable(c[0], c[1], P)) _fp.cellsP.set(k, c);
     // the crystal in its chamber, the player beside it, a small squad
-    const ob = F.byId.get("crystal_chamber").objects.find(o => o.id === "crystal");
+    const ob = (F.byId.get("crystal_chamber") || F.rooms.find(r => (r.objects || []).some(o => o.id === "crystal"))).objects.find(o => o.id === "crystal");   /* (THE HEXAGON GROUND FLOOR is one room, with no chamber of its own: the room that holds the Crystal) */
+    _fp.hangout = new Map(); for (const r of F.rooms) if (r.raw && r.raw.hangout) _fp.hangout.set(r.id, r.raw.hangout.map(q => [q[0] / facilityScale() + 0.5, q[1] / facilityScale() + 0.5]));   /* (where the followers keep to on a floor that is one room: js/party.js partyRoomCells) */
     const cx = Math.round(ob.at[0]), cy = Math.round(ob.at[1]);
     crystal.x = cx; crystal.y = cy;
     player.x = player.targetX = player.visualX = cx + 2; player.y = player.targetY = player.visualY = cy + 1; player.fpPath = null;
@@ -910,7 +911,7 @@ try { initFacilityPlay(); } catch (e) { /* no page (the test sandbox) */ }
 // THE HEXAGON GROUND FLOOR, WHILE IT IS BUILT (docs/FACILITY.md, "The hexagon ground floor"): with ?hexfloor in the address its rooms are in the map (js/facilitymap.js HEX_FLOOR_ON) and the game starts you
 //   in the middle of its Main Hallway, with the tutorial passed, as the sewer dungeon's start does. Stage 1: walls and floor only; its stairs go down to the Experiment Lab and up to the Observation Deck.
 function hexFloorStart(F) {
-    if (typeof HEX_FLOOR_ON === "undefined" || !HEX_FLOOR_ON || !_fp || !F || !F.byId || !F.byId.has("hx_stairs_hallway") || typeof partyRoomCells !== "function") return false;
+    if (typeof HEX_FLOOR_ON === "undefined" || !HEX_FLOOR_ON || !_fp || !F || !F.byId || !(F.byId.get("lab_hallway") && F.byId.get("lab_hallway").raw && F.byId.get("lab_hallway").raw.hex_floor) || typeof partyRoomCells !== "function") return false;
     if (typeof facilityBlackoutSet === "function") facilityBlackoutSet(false);
     const S = _fp.tut && _fp.tut.script; if (S && typeof TUT_STEPS !== "undefined") { S.step = TUT_STEPS.length; S.doneAt = Math.max(1, typeof frame !== "undefined" ? frame : 1); }
     const cs = partyRoomCells("lab_hallway"); if (!cs.length) return false;

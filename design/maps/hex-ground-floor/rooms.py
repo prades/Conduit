@@ -78,3 +78,26 @@ left = [p for p in pieces if not any(p.contains(Point(pt)) for _, _, pt in AREAS
 assert not left, 'pieces with no area: %d' % len(left)
 json.dump({'rooms': rooms, 'lounge': LOUNGE}, open(os.path.join(HERE, 'rooms.json'), 'w'), indent=1)
 for r in rooms: print(r['id'], len(r['polygon']), 'corners', round(Polygon(r['polygon']).area), 'tiles', r['edge_kinds'].count('open'), 'open edges')
+
+# ONE FLOOR (the owner, 2026-11-28: "you don't need to separate the rooms. All the rooms, the facility needs to be one whole area now ... we're getting rid of the rooms idea"): the areas above
+# are kept as the furnishing's zones only; the game's floor is ONE outline, the areas together, with the owner's two walls cut into it a tile thick (the Lounge's wall, taken from the hallway's side,
+# and the diagonal by the stairs hallway, a tile across, taken from the stairs hallway's side), each joined to the outline at the blocked wedge. `hangout`: the Main Hallway's area, where the followers keep to.
+from shapely.geometry import box as _box
+_all = unary_union([Polygon(r['polygon']).buffer(0.002) for r in rooms]).buffer(-0.002)
+_lw = _box(J[0] - 1.6, J[1], LEND[0], J[1] + 1.0)                                  # the Lounge's wall
+_dg = Polygon([(A[0] + 0.001, A[1]), (A[0] - 1.0, A[1]), (P1[0] - 1.0 + 0.6 * k, P1[1] + 0.6), (P1[0] + 0.001 + 0.6 * k, P1[1] + 0.6)])   # the diagonal wall, run on a little into the wedge
+_fl = _all.difference(_lw).difference(_dg)
+if _fl.geom_type != 'Polygon': _fl = max(_fl.geoms, key=lambda g: g.area)
+_V = list(_fl.exterior.coords)[:-1]
+if _fl.exterior.is_ccw: _V = _V[::-1]
+_m = True
+while _m:   # corners on a straight run taken out
+    _m = False
+    for i in range(len(_V)):
+        p0, p1, p2 = _V[i - 1], _V[i], _V[(i + 1) % len(_V)]
+        if abs((p1[0] - p0[0]) * (p2[1] - p1[1]) - (p1[1] - p0[1]) * (p2[0] - p1[0])) < 1e-4 or math.hypot(p2[0] - p1[0], p2[1] - p1[1]) < 0.02: _V = _V[:i] + _V[i + 1:]; _m = True; break
+_D = json.load(open(os.path.join(HERE, 'rooms.json')))
+_D['floor'] = [[round(x, 3), round(y, 3)] for x, y in _V]
+_D['hangout'] = next(r['polygon'] for r in rooms if r['id'] == 'lab_hallway')
+json.dump(_D, open(os.path.join(HERE, 'rooms.json'), 'w'), indent=1)
+print('one floor:', len(_V), 'corners,', round(Polygon(_V).area), 'tiles; holes:', len(_fl.interiors))
