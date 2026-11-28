@@ -29471,8 +29471,9 @@ function buildLabFloor(lab, P0, how) {
                 front = next;
             }
         }
+    const oneFloor = live && hexIds.size > 0 && typeof VIEW3D_GAME !== 'undefined' && !!VIEW3D_GAME.camLow, ownKey = k => TURNS.map(() => [k]);
     for (const b of band.values()) {
-        b.hides = TURNS.map(t => { const s = hideOf(b.x, b.y, t); if (live)
+        b.hides = oneFloor && hexIds.has(b.own) ? ownKey('#b' + Math.floor(b.x / 6) + '_' + Math.floor(b.y / 6)) : TURNS.map(t => { const s = hideOf(b.x, b.y, t); if (live)
             hideMore(b, t, s); return s.sort(); });
         b.hide = b.hides[0];
         b.G = groupOf(b.hides);
@@ -29700,7 +29701,7 @@ function buildLabFloor(lab, P0, how) {
         for (let i = 0; i < N; i++) {
             const a = lerp(w.a, w.b, i / N), b = lerp(w.a, w.b, (i + 1) / N), oa = lerp(eA.o, eB.o, i / N), ob = lerp(eA.o, eB.o, (i + 1) / N), pm = lerp(a, b, 0.5);
             const ci = [Math.round(pm[0] - n[0] * 0.5), Math.round(pm[1] - n[1] * 0.5)], z = roomAt.get(K(ci[0], ci[1])) === rec.id ? hAt(ci[0], ci[1]) : baseOf(rec.id);
-            const pb = { x: Math.round(pm[0] + n[0] * 0.5), y: Math.round(pm[1] + n[1] * 0.5), hi: HI0, rock: false }, hides = TURNS.map(t => hideMore(pb, t, hideOf(pb.x, pb.y, t)).sort()), G = groupOf(hides);
+            const pb = { x: Math.round(pm[0] + n[0] * 0.5), y: Math.round(pm[1] + n[1] * 0.5), hi: HI0, rock: false }, hides = oneFloor && hexIds.has(rec.id) ? ownKey('#w' + rec.id + '_' + wi + '_' + Math.floor(i / 5)) : TURNS.map(t => hideMore(pb, t, hideOf(pb.x, pb.y, t)).sort()), G = groupOf(hides);
             G.sink = Math.max(G.sink || 0, WALL_H - B0 + 0.16);
             pcs.push({ a, b, oa, ob, pm, z, G, stub: hides.some(h => h.length) });
         }

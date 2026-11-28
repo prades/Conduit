@@ -244,7 +244,11 @@ function buildLabFloor(lab, P0, how) {
         const b = { x, y, own: s0.own, rock: false, fill: true, lo: s0.lo, hi: s0.hi, cutTop: s0.cutTop }; band.set(k, b); } front = []; }   // (as tall as the walls, so the space behind them is one solid mass, no rafters of wall standing out of a low fill; it sinks for a floor its slanted wall cuts, too: partFloor)
     while (front.length) { const next = []; for (const s0 of front) for (const [dx, dy] of DIRS) { const x = s0.x + dx, y = s0.y + dy, k = K(x, y); if (x < bx[0] || y < bx[1] || x > bx[2] || y > bx[3] || band.has(k) || roomAt.has(k) || skip.has(k) || aprons.has(k)) continue;
         const b = { x, y, own: s0.own, rock: false, fill: true, lo: s0.lo, hi: s0.hi, cutTop: s0.cutTop }; band.set(k, b); next.push(b); } front = next; } }
-  for (const b of band.values()) { b.hides = TURNS.map(t => { const s = hideOf(b.x, b.y, t); if (live) hideMore(b, t, s); return s.sort(); }); b.hide = b.hides[0]; b.G = groupOf(b.hides); }
+  // (THE HEXAGON GROUND FLOOR, ONE ROOM, under the low camera: a wall with floor behind it stands in front of its own room, so by the rooms' rule it would sink for good, piece by piece (the owner,
+  //  2026-11-28, circling a slanted wall with every other piece down: "Holes in the walls"). There no wall of it sinks for a room: each stretch is a group of its own under a name no room has, and
+  //  the low camera lowers what stands between it and you, by sight (view3d/gameview.js coverGroups). The other camera keeps the rooms' rule.)
+  const oneFloor = live && hexIds.size > 0 && typeof VIEW3D_GAME !== 'undefined' && !!VIEW3D_GAME.camLow, ownKey = k => TURNS.map(() => [k]);
+  for (const b of band.values()) { b.hides = oneFloor && hexIds.has(b.own) ? ownKey('#b' + Math.floor(b.x / 6) + '_' + Math.floor(b.y / 6)) : TURNS.map(t => { const s = hideOf(b.x, b.y, t); if (live) hideMore(b, t, s); return s.sort(); }); b.hide = b.hides[0]; b.G = groupOf(b.hides); }
   for (const G of groups.values()) G.sink = WALL_H + 0.16;
   if (live) for (const b of band.values()) b.G.sink = Math.max(b.G.sink, b.hi + WALL_H - (b.lo + B0) + 0.16);   // (how far a group sinks: past its lowest floor)
 
@@ -341,7 +345,7 @@ function buildLabFloor(lab, P0, how) {
     const eA = endAt(w.a, w.b), eB = endAt(w.b, w.a), N = Math.max(1, Math.round(w.L)), lerp = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t], c = wain(rec.id), body = bodyOf(rec.id), m1 = [-n[0], -n[1]], ua = [(w.a[0] - w.b[0]) / w.L, (w.a[1] - w.b[1]) / w.L], ub = [-ua[0], -ua[1]];
     const pcs = []; for (let i = 0; i < N; i++) { const a = lerp(w.a, w.b, i / N), b = lerp(w.a, w.b, (i + 1) / N), oa = lerp(eA.o, eB.o, i / N), ob = lerp(eA.o, eB.o, (i + 1) / N), pm = lerp(a, b, 0.5);
       const ci = [Math.round(pm[0] - n[0] * 0.5), Math.round(pm[1] - n[1] * 0.5)], z = roomAt.get(K(ci[0], ci[1])) === rec.id ? hAt(ci[0], ci[1]) : baseOf(rec.id);
-      const pb = { x: Math.round(pm[0] + n[0] * 0.5), y: Math.round(pm[1] + n[1] * 0.5), hi: HI0, rock: false }, hides = TURNS.map(t => hideMore(pb, t, hideOf(pb.x, pb.y, t)).sort()), G = groupOf(hides); G.sink = Math.max(G.sink || 0, WALL_H - B0 + 0.16);
+      const pb = { x: Math.round(pm[0] + n[0] * 0.5), y: Math.round(pm[1] + n[1] * 0.5), hi: HI0, rock: false }, hides = oneFloor && hexIds.has(rec.id) ? ownKey('#w' + rec.id + '_' + wi + '_' + Math.floor(i / 5)) : TURNS.map(t => hideMore(pb, t, hideOf(pb.x, pb.y, t)).sort()), G = groupOf(hides); G.sink = Math.max(G.sink || 0, WALL_H - B0 + 0.16);
       pcs.push({ a, b, oa, ob, pm, z, G, stub: hides.some(h => h.length) }); }
     // (a piece is a closed solid: its two long faces, its top, and an end wherever what stands beside it can sink apart from it: the wall's own end, or a piece of another group or floor)
     const away = (p, q, from) => { const dx = q[0] - p[0], dy = q[1] - p[1], L2 = Math.hypot(dx, dy) || 1; let nn = [dy / L2, -dx / L2]; if (nn[0] * ((p[0] + q[0]) / 2 - from[0]) + nn[1] * ((p[1] + q[1]) / 2 - from[1]) < 0) nn = [-nn[0], -nn[1]]; return nn; };
