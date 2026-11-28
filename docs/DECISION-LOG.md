@@ -101,6 +101,16 @@ Decisions made before 2026-11-01's framework have not been migrated: their rules
 - **Supersedes:** FAITHFUL's timber boards on the walkways and boards on the bridges' girders, its wooden posts, and its darker ambient (the entry below, kept as history).
 - **Docs/code:** `VIEW-3D.md` stage 3; `SEWER-DUNGEON.md`; `CHANGELOG.md` 2026-11-23; `view3d/sewerdress.js`, `dist/view3d.js` (made), `tests/view3d.js`; the drafts and their tools `design/sewer-variety/`.
 
+## DECISION: The 3D ant loses its head horns and its sickles are smaller ("D")
+
+- **Date:** 2026-11-28 · **Branch/build:** `claude/ant-no-horns` (from main `7827d75c`, build `2026-11-17ef`); no build of its own, not pushed
+- **Status:** implemented in the 3D view (`?engine=3d`); checked by `tests/view3d.js` and pictures of the real game. **Chosen from a description: the owner has not yet seen the pictures.** Not seen on an iPad.
+- **Context:** the owner: **"I kind of want to remove like the weird horns that the ants have."** Which parts were "the horns" was not known (the Stalker has two back-swept horns on its head, three thorns along its back, one on its waist, one on each knee, raised sickles and elbowed antennae), so four options were described: A today; B no head horns; C B and no back, waist and knee thorns; D B and the raised front sickles lowered or smaller (not removed: the bite uses them).
+- **Decision (the owner's words):** **"D"**.
+- **The agent's reading, provisional:** "lowered or smaller" built as smaller (`ANT_LOOK.scythe` 1.05 to 0.8: shorter, narrower blades whose elbows sit lower, near the head's height), since lowering alone (`sickleUp` 0.7) laid the blades over the eyes. For the owner to judge from the pictures. Wild ants and clones share the body, so both change. The 2D drawing (`js/bugs3d.js`) is unchanged.
+- **Kept as switches, not chosen:** `ANT_LOOK.thorns` (C), `sickleUp`, `antennae`.
+- **Docs/code:** `VIEW-3D.md` §4.4, `STYLE-EVOLUTION.md` §3, `CHANGELOG.md` 2026-11-28; `design/style-evolution/round2/chamber.js`. Changes the look decided 2026-11-22 (THE STALKER, variation D, below) in these two parts only.
+
 ## DECISION: Your clone in 3D wears mark C, teal-tinted armour ("C teal mint"); the ant's first
 
 - **Date:** 2026-11-23 · **Branch/build:** `claude/clone-drafts` (main `edf4d978`, build `2026-11-17cq`, merged in); no build of its own, not pushed

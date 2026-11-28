@@ -4,6 +4,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-11-28
 
+### No build yet · branch `claude/ant-no-horns` (from main `7827d75c`, build `2026-11-17ef`) · the 3D ant without its head horns, its sickles smaller (behind `?engine=3d`)
+- **The ask** (the owner, 2026-11-28): "I kind of want to remove like the weird horns that the ants have." Offered four options (A today, B no head horns, C B and no thorns, D B and the sickles lowered or smaller), the owner: **"D"**, chosen from a description, the pictures still to be seen (`DECISION-LOG.md` 2026-11-28).
+- **What it does** (the 3D view only; the 2D drawing unchanged): every ant the view draws, wild or your clone, has no horns on its head, and its raised front sickles are smaller (`ANT_LOOK.scythe` 1.05 to 0.8: shorter, narrower, held a little lower). Thorns, antennae, jaws, poses and timing unchanged; the bite still swings the sickles.
+- **Also:** `ANT_LOOK` gains switches for the options not chosen (`horns`, `thorns`, `sickleUp`, `antennae`), so another can be built by changing one value.
+- `design/style-evolution/round2/chamber.js` (`ANT_LOOK`, `buildAnt`), `dist/view3d.js` (made), `docs/VIEW-3D.md` §4.4, `docs/STYLE-EVOLUTION.md`, `docs/DECISION-LOG.md`.
+- **Verified:** see the handoff; pictures of the real game (a card battle, every class and a clone close, the bite, LEAP STRIKE, GROUND SLAM and MANDIBLE FRENZY before and after). **Not seen on an iPad; not playtested.**
+
 ### Build `2026-11-17ef` · branch `claude/friendly-thompson-w581x0` · out of a battle, you and your squad stop on a hex's middle
 - **The ask** (the owner, 2026-11-28): "Need to make it to where whenever the player clicks to a new location, it assumes the middle of one of the hex tiles. And so do the followers." (`CARD-BATTLES.md` §2.85)
 - **What it does (the 3D game, either mode):** a tap walks you to the middle of the battles' hex under your finger and you stop exactly there (the nearest one when that is not floor). The step cut short by an enemy near, and a run an enemy stops, end on a hex's middle too. Your squad, following you, comes to rest each on the middle of its own hex near its formation place, never on yours; a follower sent with MOVE TO holds on one. Asked whether followers fighting in real time and patrolling a room they hold should too: **"Yes"**: one left standing (striking, shooting, resting at a stop) steps onto the nearest free hex's middle, no farther from its enemy than it stood (a Mage: within its 2.5 to 4 tiles), so it stays in reach. The walk itself, the game's own walks, the 2D game and the website's background are unchanged.

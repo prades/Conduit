@@ -27179,8 +27179,9 @@ function buildRoom(R, P, opt) {
     return { g, parts };
 }
 const ANT_W = { worker: 20, scout: 22, striker: 28, tank: 36 }, ANT_JAW_LEN = { worker: 0.9, scout: 1.05, striker: 1.15, tank: 1.3 }, ANT_ZK = 1.5;
-const ANT_LOOK = { lift: 1.5, knee: 6, ankle: 3.5, reach: 0.82, scythe: 1.05, jaw: 1.25, spines: 0.8, bk: 1.38, head: 1.08, legW: 1.75, sw: 1.4, antW: 1.6, spread: 0.45, antH: 5, tipAt: 0.6,
-    pal: ['#5a3418', '#b8874a', '#1a0f07'], tip: '#f2e2bd', leg: '#2b1a0d', sick: '#c99c5e', mottle: 0.9 };
+const ANT_LOOK = { lift: 1.5, knee: 6, ankle: 3.5, reach: 0.82, scythe: 0.8, jaw: 1.25, spines: 0.8, bk: 1.38, head: 1.08, legW: 1.75, sw: 1.4, antW: 1.6, spread: 0.45, antH: 5, tipAt: 0.6,
+    pal: ['#5a3418', '#b8874a', '#1a0f07'], tip: '#f2e2bd', leg: '#2b1a0d', sick: '#c99c5e', mottle: 0.9,
+    horns: false, thorns: true, sickleUp: 1, antennae: true };
 const ANT_CLONE = { eye: '#19e6c1', hue: '#3ee6b0', sat: [0.55, 0.25], light: 1.3 };
 function antCloneTint(g) {
     const V = ANT_CLONE, th = {}, hsl = {}, tc = new T.Color(), done = new Set();
@@ -27260,10 +27261,12 @@ function buildAnt(P, o) {
     const tipF = -1.14 - 0.17, tipZ = zb + 1.2 + 0.54 * 3.2;
     g.add(cone([tipF * UB, Z(tipZ), 0], [(tipF - 0.25) * UB, Z(tipZ - 1.5), 0], 0.05 * UB, tipM));
     g.add(blob(-0.38, 0.09, 0.08, zb, 2.6, { rings: 5 }));
-    g.add(cone([-0.38 * UB, Z(zb + 2.2), 0], [-0.44 * UB, Z(zb + 2.2 + 4 * V.spines), 0], 0.035 * UB));
+    if (V.thorns)
+        g.add(cone([-0.38 * UB, Z(zb + 2.2), 0], [-0.44 * UB, Z(zb + 2.2 + 4 * V.spines), 0], 0.035 * UB));
     g.add(blob(0.0, 0.34, 0.17, zb + 1.2, 3.2, { tilt: 0.25, ridge: 0.25 }));
-    for (const [f, h] of [[-0.18, 3], [0.02, 4.2], [0.2, 3.4]])
-        g.add(cone([f * UB, Z(zb + 1.2 + 3.2 + f * 2.5 - 0.4), 0], [(f - 0.08) * UB, Z(zb + 1.2 + 3.2 + f * 2.5 + h * V.spines), 0], 0.045 * UB));
+    if (V.thorns)
+        for (const [f, h] of [[-0.18, 3], [0.02, 4.2], [0.2, 3.4]])
+            g.add(cone([f * UB, Z(zb + 1.2 + 3.2 + f * 2.5 - 0.4), 0], [(f - 0.08) * UB, Z(zb + 1.2 + 3.2 + f * 2.5 + h * V.spines), 0], 0.045 * UB));
     const hf = 0.4 + 0.22 * hsz, hL = 0.22 * hsz, hW = 0.25 * hsz, hz = zb + 3.2 * BK, hr = 3.4 * hsz * BK, lobe = soldier ? 0.18 : 0.12, notch = soldier ? 0.26 : 0.18;
     const K = [];
     for (let i = 0; i < NR; i++) {
@@ -27272,14 +27275,17 @@ function buildAnt(P, o) {
     }
     g.add(blob(hf, hL, hW, hz, hr, { K, ridge: 0.1 }));
     for (const side of [-1, 1]) {
-        g.add(cone([(hf - hL * 0.55) * UB, Z(hz + hr * 0.6), side * hW * 0.7 * UB], [(hf - hL * 1.45) * UB, Z(hz + hr * (0.9 + 0.5 * V.spines)), side * hW * 0.95 * UB], 0.05 * UB * hsz));
+        if (V.horns)
+            g.add(cone([(hf - hL * 0.55) * UB, Z(hz + hr * 0.6), side * hW * 0.7 * UB], [(hf - hL * 1.45) * UB, Z(hz + hr * (0.9 + 0.5 * V.spines)), side * hW * 0.95 * UB], 0.05 * UB * hsz));
         const a = [(hf + hL * 0.02) * UB, Z(hz + hr * 0.5), side * hW * 0.9 * UB], b = [(hf + hL * 0.5) * UB, Z(hz + hr * 0.32), side * hW * 0.62 * UB], e = rodBetween(a, b, Z(1.05) * hsz, eye, 8);
         e.userData.noInk = true;
         g.add(e);
         g.add(rodBetween([(hf - hL * 0.1) * UB, Z(hz + hr * 0.82), side * hW * 0.95 * UB], [(hf + hL * 0.6) * UB, Z(hz + hr * 0.6), side * hW * 0.28 * UB], Z(1.0), legM, 6));
         const p0 = [(hf + hL * 0.6) * UB, Z(hz + hr * 0.6), side * 0.09 * UB], p1 = [(hf + hL * 0.5 + 0.1) * UB, Z(hz + V.antH), side * 0.3 * UB], p2 = [(hf + hL + 0.42) * UB, Z(hz + 3), side * 0.32 * UB];
-        g.add(rodBetween(p0, p1, 0.009 * s * V.antW, legM, 6));
-        g.add(rodBetween(p1, p2, 0.007 * s * V.antW, legM, 6));
+        if (V.antennae) {
+            g.add(rodBetween(p0, p1, 0.009 * s * V.antW, legM, 6));
+            g.add(rodBetween(p1, p2, 0.007 * s * V.antW, legM, 6));
+        }
     }
     for (const side of [-1, 1]) {
         const op = open * 1.2, b0 = hf + hL * 0.7, b1 = side * 0.12 * hsz, c0 = hf + hL + 0.12 * ml, c1 = side * (0.24 * hsz + op), d0 = hf + hL + 0.38 * ml, d1 = side * (0.22 * hsz + op), t0 = hf + hL + 0.5 * ml, t1 = side * (0.03 + op * 1.1);
@@ -27313,7 +27319,7 @@ function buildAnt(P, o) {
     }
     const sc = V.scythe;
     for (const side of [-1, 1]) {
-        const sh = [0.24 * UB, Z(zb + 2.6), side * 0.13 * UB], ex = (0.3 + 0.18 * strike) * sc, ey = zb + (5.5 * sc + 1.5) * BK - 2.5 * strike * sc, elbow = [(0.24 + ex) * UB, Z(ey), side * 0.3 * UB];
+        const sh = [0.24 * UB, Z(zb + 2.6), side * 0.13 * UB], ex = (0.3 + 0.18 * strike) * sc, ey = zb + (5.5 * sc + 1.5) * BK * V.sickleUp - 2.5 * strike * sc, elbow = [(0.24 + ex) * UB, Z(ey), side * 0.3 * UB];
         g.add(paint(rodBetween(sh, elbow, 0.026 * s * Math.max(1, sc) * SW, armour, 7)));
         g.add(at3(new T.Mesh(new T.SphereGeometry(0.028 * s * Math.max(1, sc) * SW, 8, 6), legM), elbow[0], elbow[1], elbow[2]));
         const len = 0.9 * sc, pts = [], N = 9, wAt = u => 0.075 * sc * SW * (1 - u * 0.85), cAt = u => 0.12 * sc * Math.sin(u * Math.PI);
@@ -27352,13 +27358,14 @@ function buildAnt(P, o) {
             g.add(rodBetween(knee, ank, 0.017 * s * LW, legM, 7));
             g.add(rodBetween(ank, foot, 0.011 * s * LW, legM, 6));
             g.add(at3(new T.Mesh(new T.SphereGeometry(0.026 * s * LW, 8, 6), legM), knee[0], knee[1], knee[2]));
-            g.add(cone(knee, [knee[0] - 0.02 * U, knee[1] + Z(1.2 + 1.6 * V.spines), knee[2] + side * 0.05 * U], 0.022 * s * LW, legM));
+            if (V.thorns)
+                g.add(cone(knee, [knee[0] - 0.02 * U, knee[1] + Z(1.2 + 1.6 * V.spines), knee[2] + side * 0.05 * U], 0.022 * s * LW, legM));
         }
     });
     if (o.clone)
         antCloneTint(g);
     setShadows(g);
-    g.userData.ant = { cls, s, len: 2.95 * UB, top: Z(Math.max(hz + hr + 3, zb + 5.5 * sc + 4)), headAt: [hf * UB, Z(hz), 0], jawTip: [(hf + hL + 0.5 * ml) * UB, Z(hz - 0.8), 0] };
+    g.userData.ant = { cls, s, len: 2.95 * UB, top: Z(Math.max(hz + hr + 3, zb + (5.5 * sc + 4) * V.sickleUp)), headAt: [hf * UB, Z(hz), 0], jawTip: [(hf + hL + 0.5 * ml) * UB, Z(hz - 0.8), 0] };
     return g;
 }
 function buildForm(c) {

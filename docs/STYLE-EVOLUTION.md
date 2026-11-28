@@ -40,7 +40,7 @@ Both still stood after the owner's pick: direction 1 kept real time (it slowed t
   - The squad and the player: the forms' own models (`design/evolutions/`).
   - The Crystal's pad and tank: the game's models.
 - **Modelled for the pictures** (stand-ins):
-  - The ant, after the game's drawing of it (`js/bugs3d.js`: the same parts and measures, its heights raised by half). *(Superseded 2026-11-22 as the ant's 3D look: THE STALKER, variation D (earthy), the owner: **"Earthy and the sewers look good"**; its builder, `buildAnt` in `design/style-evolution/round2/chamber.js`, is now the Stalker's, and the game's 3D view draws it: `VIEW-3D.md` §4.4. These pictures and the test page `lab3d/`, a snapshot made before, keep the old ant until they are made again.)*
+  - The ant, after the game's drawing of it (`js/bugs3d.js`: the same parts and measures, its heights raised by half). *(Superseded 2026-11-22 as the ant's 3D look: THE STALKER, variation D (earthy), the owner: **"Earthy and the sewers look good"**; its builder, `buildAnt` in `design/style-evolution/round2/chamber.js`, is now the Stalker's, and the game's 3D view draws it: `VIEW-3D.md` §4.4; since 2026-11-28 without its head horns and with smaller sickles, the owner's **"D"**. These pictures and the test page `lab3d/`, a snapshot made before, keep the old ant until they are made again.)*
   - The crystal, its liquid and its bubbles, the doors and the wall fittings (the game paints these flat, in code).
   - The walls nearest the camera are cut down so it can see in.
 - **The screens drawn over them** (bars, menus, cards, numbers, timings) are the agent's, for the picture. The move names are the game's; what they cost and do on these screens is not a proposal.
