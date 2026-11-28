@@ -887,6 +887,666 @@
    "shape": "poly",
    "poly": [
     [
+     300.0,
+     155.28
+    ],
+    [
+     308.14,
+     150.58
+    ],
+    [
+     308.14,
+     141.18
+    ],
+    [
+     300.0,
+     136.48
+    ],
+    [
+     291.86,
+     141.18
+    ],
+    [
+     291.86,
+     150.58
+    ]
+   ],
+   "status": "placed",
+   "kind": "hexrack"
+  },
+  {
+   "id": "hx_hexrack_2",
+   "room": "front_lobby",
+   "shape": "poly",
+   "poly": [
+    [
+     310.0,
+     172.61
+    ],
+    [
+     318.14,
+     167.91
+    ],
+    [
+     318.14,
+     158.51
+    ],
+    [
+     310.0,
+     153.81
+    ],
+    [
+     301.86,
+     158.51
+    ],
+    [
+     301.86,
+     167.91
+    ]
+   ],
+   "status": "placed",
+   "kind": "hexrack"
+  },
+  {
+   "id": "hx_hexrack_3",
+   "room": "front_lobby",
+   "shape": "poly",
+   "poly": [
+    [
+     320.0,
+     189.93
+    ],
+    [
+     328.14,
+     185.23
+    ],
+    [
+     328.14,
+     175.83
+    ],
+    [
+     320.0,
+     171.13
+    ],
+    [
+     311.86,
+     175.83
+    ],
+    [
+     311.86,
+     185.23
+    ]
+   ],
+   "status": "placed",
+   "kind": "hexrack"
+  },
+  {
+   "id": "hx_hexrack_4",
+   "room": "front_lobby",
+   "shape": "poly",
+   "poly": [
+    [
+     330.0,
+     207.25
+    ],
+    [
+     338.14,
+     202.55
+    ],
+    [
+     338.14,
+     193.15
+    ],
+    [
+     330.0,
+     188.45
+    ],
+    [
+     321.86,
+     193.15
+    ],
+    [
+     321.86,
+     202.55
+    ]
+   ],
+   "status": "placed",
+   "kind": "hexrack"
+  },
+  {
+   "id": "hx_hexrack_5",
+   "room": "front_lobby",
+   "shape": "poly",
+   "poly": [
+    [
+     340.0,
+     155.28
+    ],
+    [
+     348.14,
+     150.58
+    ],
+    [
+     348.14,
+     141.18
+    ],
+    [
+     340.0,
+     136.48
+    ],
+    [
+     331.86,
+     141.18
+    ],
+    [
+     331.86,
+     150.58
+    ]
+   ],
+   "status": "placed",
+   "kind": "hexrack"
+  },
+  {
+   "id": "hx_hexrack_6",
+   "room": "front_lobby",
+   "shape": "poly",
+   "poly": [
+    [
+     350.0,
+     172.61
+    ],
+    [
+     358.14,
+     167.91
+    ],
+    [
+     358.14,
+     158.51
+    ],
+    [
+     350.0,
+     153.81
+    ],
+    [
+     341.86,
+     158.51
+    ],
+    [
+     341.86,
+     167.91
+    ]
+   ],
+   "status": "placed",
+   "kind": "hexrack"
+  },
+  {
+   "id": "hx_hexrack_7",
+   "room": "front_lobby",
+   "shape": "poly",
+   "poly": [
+    [
+     360.0,
+     189.93
+    ],
+    [
+     368.14,
+     185.23
+    ],
+    [
+     368.14,
+     175.83
+    ],
+    [
+     360.0,
+     171.13
+    ],
+    [
+     351.86,
+     175.83
+    ],
+    [
+     351.86,
+     185.23
+    ]
+   ],
+   "status": "placed",
+   "kind": "hexrack"
+  },
+  {
+   "id": "hx_hexrack_8",
+   "room": "front_lobby",
+   "shape": "poly",
+   "poly": [
+    [
+     370.0,
+     207.25
+    ],
+    [
+     378.14,
+     202.55
+    ],
+    [
+     378.14,
+     193.15
+    ],
+    [
+     370.0,
+     188.45
+    ],
+    [
+     361.86,
+     193.15
+    ],
+    [
+     361.86,
+     202.55
+    ]
+   ],
+   "status": "placed",
+   "kind": "hexrack"
+  },
+  {
+   "id": "hx_hexrack_9",
+   "room": "front_lobby",
+   "shape": "poly",
+   "poly": [
+    [
+     380.0,
+     155.28
+    ],
+    [
+     388.14,
+     150.58
+    ],
+    [
+     388.14,
+     141.18
+    ],
+    [
+     380.0,
+     136.48
+    ],
+    [
+     371.86,
+     141.18
+    ],
+    [
+     371.86,
+     150.58
+    ]
+   ],
+   "status": "placed",
+   "kind": "hexrack"
+  },
+  {
+   "id": "hx_hexrack_10",
+   "room": "front_lobby",
+   "shape": "poly",
+   "poly": [
+    [
+     390.0,
+     172.61
+    ],
+    [
+     398.14,
+     167.91
+    ],
+    [
+     398.14,
+     158.51
+    ],
+    [
+     390.0,
+     153.81
+    ],
+    [
+     381.86,
+     158.51
+    ],
+    [
+     381.86,
+     167.91
+    ]
+   ],
+   "status": "placed",
+   "kind": "hexrack"
+  },
+  {
+   "id": "hx_hexrack_11",
+   "room": "front_lobby",
+   "shape": "poly",
+   "poly": [
+    [
+     400.0,
+     189.93
+    ],
+    [
+     408.14,
+     185.23
+    ],
+    [
+     408.14,
+     175.83
+    ],
+    [
+     400.0,
+     171.13
+    ],
+    [
+     391.86,
+     175.83
+    ],
+    [
+     391.86,
+     185.23
+    ]
+   ],
+   "status": "placed",
+   "kind": "hexrack"
+  },
+  {
+   "id": "hx_hexrack_12",
+   "room": "front_lobby",
+   "shape": "poly",
+   "poly": [
+    [
+     410.0,
+     207.25
+    ],
+    [
+     418.14,
+     202.55
+    ],
+    [
+     418.14,
+     193.15
+    ],
+    [
+     410.0,
+     188.45
+    ],
+    [
+     401.86,
+     193.15
+    ],
+    [
+     401.86,
+     202.55
+    ]
+   ],
+   "status": "placed",
+   "kind": "hexrack"
+  },
+  {
+   "id": "hx_hexrack_13",
+   "room": "front_lobby",
+   "shape": "poly",
+   "poly": [
+    [
+     440.0,
+     155.28
+    ],
+    [
+     448.14,
+     150.58
+    ],
+    [
+     448.14,
+     141.18
+    ],
+    [
+     440.0,
+     136.48
+    ],
+    [
+     431.86,
+     141.18
+    ],
+    [
+     431.86,
+     150.58
+    ]
+   ],
+   "status": "placed",
+   "kind": "hexrack"
+  },
+  {
+   "id": "hx_hexrack_14",
+   "room": "front_lobby",
+   "shape": "poly",
+   "poly": [
+    [
+     450.0,
+     172.61
+    ],
+    [
+     458.14,
+     167.91
+    ],
+    [
+     458.14,
+     158.51
+    ],
+    [
+     450.0,
+     153.81
+    ],
+    [
+     441.86,
+     158.51
+    ],
+    [
+     441.86,
+     167.91
+    ]
+   ],
+   "status": "placed",
+   "kind": "hexrack"
+  },
+  {
+   "id": "hx_hexrack_15",
+   "room": "front_lobby",
+   "shape": "poly",
+   "poly": [
+    [
+     460.0,
+     189.93
+    ],
+    [
+     468.14,
+     185.23
+    ],
+    [
+     468.14,
+     175.83
+    ],
+    [
+     460.0,
+     171.13
+    ],
+    [
+     451.86,
+     175.83
+    ],
+    [
+     451.86,
+     185.23
+    ]
+   ],
+   "status": "placed",
+   "kind": "hexrack"
+  },
+  {
+   "id": "hx_hexrack_16",
+   "room": "front_lobby",
+   "shape": "poly",
+   "poly": [
+    [
+     470.0,
+     207.25
+    ],
+    [
+     478.14,
+     202.55
+    ],
+    [
+     478.14,
+     193.15
+    ],
+    [
+     470.0,
+     188.45
+    ],
+    [
+     461.86,
+     193.15
+    ],
+    [
+     461.86,
+     202.55
+    ]
+   ],
+   "status": "placed",
+   "kind": "hexrack"
+  },
+  {
+   "id": "hx_hexrack_17",
+   "room": "front_lobby",
+   "shape": "poly",
+   "poly": [
+    [
+     480.0,
+     155.28
+    ],
+    [
+     488.14,
+     150.58
+    ],
+    [
+     488.14,
+     141.18
+    ],
+    [
+     480.0,
+     136.48
+    ],
+    [
+     471.86,
+     141.18
+    ],
+    [
+     471.86,
+     150.58
+    ]
+   ],
+   "status": "placed",
+   "kind": "hexrack"
+  },
+  {
+   "id": "hx_hexrack_18",
+   "room": "front_lobby",
+   "shape": "poly",
+   "poly": [
+    [
+     490.0,
+     172.61
+    ],
+    [
+     498.14,
+     167.91
+    ],
+    [
+     498.14,
+     158.51
+    ],
+    [
+     490.0,
+     153.81
+    ],
+    [
+     481.86,
+     158.51
+    ],
+    [
+     481.86,
+     167.91
+    ]
+   ],
+   "status": "placed",
+   "kind": "hexrack"
+  },
+  {
+   "id": "hx_hexrack_19",
+   "room": "front_lobby",
+   "shape": "poly",
+   "poly": [
+    [
+     500.0,
+     189.93
+    ],
+    [
+     508.14,
+     185.23
+    ],
+    [
+     508.14,
+     175.83
+    ],
+    [
+     500.0,
+     171.13
+    ],
+    [
+     491.86,
+     175.83
+    ],
+    [
+     491.86,
+     185.23
+    ]
+   ],
+   "status": "placed",
+   "kind": "hexrack"
+  },
+  {
+   "id": "hx_hexrack_20",
+   "room": "front_lobby",
+   "shape": "poly",
+   "poly": [
+    [
+     510.0,
+     207.25
+    ],
+    [
+     518.14,
+     202.55
+    ],
+    [
+     518.14,
+     193.15
+    ],
+    [
+     510.0,
+     188.45
+    ],
+    [
+     501.86,
+     193.15
+    ],
+    [
+     501.86,
+     202.55
+    ]
+   ],
+   "status": "placed",
+   "kind": "hexrack"
+  },
+  {
+   "id": "hx_hexrack_21",
+   "room": "front_lobby",
+   "shape": "poly",
+   "poly": [
+    [
      190.0,
      172.61
     ],
@@ -915,7 +1575,7 @@
    "kind": "hexrack"
   },
   {
-   "id": "hx_hexrack_2",
+   "id": "hx_hexrack_22",
    "room": "front_lobby",
    "shape": "poly",
    "poly": [
@@ -948,7 +1608,7 @@
    "kind": "hexrack"
   },
   {
-   "id": "hx_hexrack_3",
+   "id": "hx_hexrack_23",
    "room": "front_lobby",
    "shape": "poly",
    "poly": [
@@ -981,7 +1641,7 @@
    "kind": "hexrack"
   },
   {
-   "id": "hx_hexrack_4",
+   "id": "hx_hexrack_24",
    "room": "front_lobby",
    "shape": "poly",
    "poly": [
@@ -1076,7 +1736,7 @@
    "kind": "console"
   },
   {
-   "id": "hx_hexrack_5",
+   "id": "hx_hexrack_25",
    "room": "front_lobby",
    "shape": "poly",
    "poly": [
@@ -1109,7 +1769,7 @@
    "kind": "hexrack"
   },
   {
-   "id": "hx_hexrack_6",
+   "id": "hx_hexrack_26",
    "room": "front_lobby",
    "shape": "poly",
    "poly": [
@@ -1142,7 +1802,7 @@
    "kind": "hexrack"
   },
   {
-   "id": "hx_hexrack_7",
+   "id": "hx_hexrack_27",
    "room": "front_lobby",
    "shape": "poly",
    "poly": [
@@ -1175,7 +1835,7 @@
    "kind": "hexrack"
   },
   {
-   "id": "hx_hexrack_8",
+   "id": "hx_hexrack_28",
    "room": "front_lobby",
    "shape": "poly",
    "poly": [
@@ -1208,7 +1868,7 @@
    "kind": "hexrack"
   },
   {
-   "id": "hx_hexrack_9",
+   "id": "hx_hexrack_29",
    "room": "front_lobby",
    "shape": "poly",
    "poly": [
@@ -1274,7 +1934,7 @@
    "kind": "console"
   },
   {
-   "id": "hx_hexrack_10",
+   "id": "hx_hexrack_30",
    "room": "front_lobby",
    "shape": "poly",
    "poly": [
@@ -1307,7 +1967,7 @@
    "kind": "hexrack"
   },
   {
-   "id": "hx_hexrack_11",
+   "id": "hx_hexrack_31",
    "room": "front_lobby",
    "shape": "poly",
    "poly": [
@@ -1340,7 +2000,7 @@
    "kind": "hexrack"
   },
   {
-   "id": "hx_hexrack_12",
+   "id": "hx_hexrack_32",
    "room": "front_lobby",
    "shape": "poly",
    "poly": [
@@ -1402,7 +2062,7 @@
    ]
   },
   {
-   "id": "hx_hexrack_13",
+   "id": "hx_hexrack_33",
    "room": "front_lobby",
    "shape": "poly",
    "poly": [
@@ -1468,7 +2128,7 @@
    "kind": "console"
   },
   {
-   "id": "hx_hexrack_14",
+   "id": "hx_hexrack_34",
    "room": "front_lobby",
    "shape": "poly",
    "poly": [
@@ -1501,7 +2161,7 @@
    "kind": "hexrack"
   },
   {
-   "id": "hx_hexrack_15",
+   "id": "hx_hexrack_35",
    "room": "front_lobby",
    "shape": "poly",
    "poly": [
@@ -1563,7 +2223,7 @@
    ]
   },
   {
-   "id": "hx_hexrack_16",
+   "id": "hx_hexrack_36",
    "room": "front_lobby",
    "shape": "poly",
    "poly": [
@@ -1596,7 +2256,7 @@
    "kind": "hexrack"
   },
   {
-   "id": "hx_hexrack_17",
+   "id": "hx_hexrack_37",
    "room": "front_lobby",
    "shape": "poly",
    "poly": [
@@ -1662,7 +2322,7 @@
    "kind": "console"
   },
   {
-   "id": "hx_hexrack_18",
+   "id": "hx_hexrack_38",
    "room": "front_lobby",
    "shape": "poly",
    "poly": [
@@ -1695,7 +2355,7 @@
    "kind": "hexrack"
   },
   {
-   "id": "hx_hexrack_19",
+   "id": "hx_hexrack_39",
    "room": "front_lobby",
    "shape": "poly",
    "poly": [
@@ -1728,7 +2388,7 @@
    "kind": "hexrack"
   },
   {
-   "id": "hx_hexrack_20",
+   "id": "hx_hexrack_40",
    "room": "front_lobby",
    "shape": "poly",
    "poly": [
@@ -1761,7 +2421,7 @@
    "kind": "hexrack"
   },
   {
-   "id": "hx_hexrack_21",
+   "id": "hx_hexrack_41",
    "room": "front_lobby",
    "shape": "poly",
    "poly": [
@@ -1794,7 +2454,7 @@
    "kind": "hexrack"
   },
   {
-   "id": "hx_hexrack_22",
+   "id": "hx_hexrack_42",
    "room": "front_lobby",
    "shape": "poly",
    "poly": [
@@ -1860,7 +2520,7 @@
    "kind": "console"
   },
   {
-   "id": "hx_hexrack_23",
+   "id": "hx_hexrack_43",
    "room": "front_lobby",
    "shape": "poly",
    "poly": [
@@ -1893,7 +2553,7 @@
    "kind": "hexrack"
   },
   {
-   "id": "hx_hexrack_24",
+   "id": "hx_hexrack_44",
    "room": "front_lobby",
    "shape": "poly",
    "poly": [
@@ -1926,7 +2586,7 @@
    "kind": "hexrack"
   },
   {
-   "id": "hx_hexrack_25",
+   "id": "hx_hexrack_45",
    "room": "front_lobby",
    "shape": "poly",
    "poly": [
@@ -1959,7 +2619,7 @@
    "kind": "hexrack"
   },
   {
-   "id": "hx_hexrack_26",
+   "id": "hx_hexrack_46",
    "room": "front_lobby",
    "shape": "poly",
    "poly": [
@@ -1992,7 +2652,7 @@
    "kind": "hexrack"
   },
   {
-   "id": "hx_hexrack_27",
+   "id": "hx_hexrack_47",
    "room": "front_lobby",
    "shape": "poly",
    "poly": [
@@ -2054,7 +2714,7 @@
    ]
   },
   {
-   "id": "hx_hexrack_28",
+   "id": "hx_hexrack_48",
    "room": "front_lobby",
    "shape": "poly",
    "poly": [
@@ -2087,7 +2747,7 @@
    "kind": "hexrack"
   },
   {
-   "id": "hx_hexrack_29",
+   "id": "hx_hexrack_49",
    "room": "front_lobby",
    "shape": "poly",
    "poly": [
@@ -2120,7 +2780,7 @@
    "kind": "hexrack"
   },
   {
-   "id": "hx_hexrack_30",
+   "id": "hx_hexrack_50",
    "room": "front_lobby",
    "shape": "poly",
    "poly": [

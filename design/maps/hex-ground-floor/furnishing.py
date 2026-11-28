@@ -111,6 +111,13 @@ for (x, y) in ring('crystal_chamber'):   # the tuning bench: two hexes side by s
     if (round(x + 1, 2), round(y, 2)) in TAKEN or not ROOMS['crystal_chamber'].contains(Point(x + 1, y)) or min(s2.distance(Point(x + 1, y)) for s2 in WALLS['crystal_chamber']) > 1.0 or ROOMS['crystal_chamber'].exterior.distance(Point(x + 1, y)) < 0.42: continue
     TAKEN.add((round(x, 2), round(y, 2))); TAKEN.add((round(x + 1, 2), round(y, 2))); P.append(('crystal_chamber', 'R', 'tuning bench (was Teleport Room 1)', [(x, y), (x + 1, y)])); break
 run('crystal_chamber', 'R', ['console', 'console', 'generator', 'console', 'floodlight'], 'corner relay cabinet')
+# THE SERVER ROOM'S MIDDLE (the owner, 2026-11-28: "servers are going to stay in little rows in the middle. Just make sure that they're not taking up the hallway"): short rows of four down the floor's
+# 60 degree line in its north block, an aisle between rows and a hex's gap from the wall racks; nothing in the way through, the room's south strip from the west openings to the Warehouse and the Lounge
+LANE = Polygon([(9.0 + OFF[0], 4.5 + OFF[1]), (13.5 + OFF[0], 9.5 + OFF[1]), (35 + OFF[0], 12.0 + OFF[1]), (35 + OFF[0], 20 + OFF[1]), (14 + OFF[0], 20 + OFF[1]), (9.0 + OFF[0], 12.5 + OFF[1])])
+for x0 in (14.6, 17.0, 19.4, 21.8, 24.2):
+    pts = [(x0 + 0.5 * i, 3.0 + H * i) for i in range(4)]
+    if any(LANE.contains(Point(x + OFF[0], y + OFF[1])) for (x, y) in pts): continue
+    add('front_lobby', 'N', 'server racks (a row in the middle)', pts)
 run('front_lobby', 'N', ['server racks (a diagonal row)'] * 5 + ['console'], 'corner cooling unit')
 run('front_lobby', 'N', ['server racks (a diagonal row)'], None)   # (a second pass: the hexes the first left by the walls)
 run('show_room', 'N', ['pallet racks'], 'corner shelving')
@@ -175,7 +182,7 @@ o.append('</svg>'); open(os.path.join(HERE, 'furnishing.svg'), 'w').write('\n'.j
 KIND = {   # label -> (kind, one prop a hex?, id for a station's prop, station kind)
     'generator': ('generator', 1), 'console': ('console', 1), 'tuning bench (was Teleport Room 1)': ('console', 0, 'console_2', 'tune_bench'), 'sentry': ('sentry', 1),
     'junction (the electrical domain\'s door beside it)': ('junction', 0, 'junction', 'junction'), 'stair door down to the electrical domain': ('hexhatch', 0),
-    'server racks (a diagonal row)': ('hexrack', 1), 'sofa': ('hexsofa', 0), 'coffee table': ('hextable', 1), 'beanbags': ('beanbag', 1), 'coffee machine': ('hexcoffee', 1),
+    'server racks (a diagonal row)': ('hexrack', 1), 'server racks (a row in the middle)': ('hexrack', 1), 'sofa': ('hexsofa', 0), 'coffee table': ('hextable', 1), 'beanbags': ('beanbag', 1), 'coffee machine': ('hexcoffee', 1),
     'whiteboard': ('whiteboard_stand', 1), 'plant': ('plant', 1), 'pallet racks': ('hexpallet', 1), 'mech bay': ('mech_bay', 0, 'mech_bay', 'mech_bay'),
     'six-sided crates': ('hexcrate', 1), 'six-sided barrels': ('hexbarrel', 1), 'cart': ('cart', 1), 'locker': ('locker', 1),
     'staircase up (barred: the floor above is not built)': ('hexstairs', 0), 'floodlight': ('floodlight', 1), 'six-sided crate stack': ('hexcrate_stack', 1),
@@ -228,7 +235,7 @@ print(len(props), 'props,', len(stations), 'stations; corner kinds:', ' '.join(s
 # CHECK: every computer (server rack, console, junction) stands against a wall (the owner, 2026-11-28: "All of the computers need to be aligning the walls")
 _ALLW = sum(WALLS.values(), [])
 for room, k, label, hs in P:
-    if any(w in label for w in ('server rack', 'console', 'junction', 'tuning bench')):
+    if any(w in label for w in ('server racks (a diagonal', 'console', 'junction', 'tuning bench')):
         for (x, y) in hs:
             d = min(s.distance(Point(x, y)) for s in _ALLW)
             if d > 1.05: print('COMPUTER OFF THE WALL', room, label, round(x, 1), round(y, 1), round(d, 2))
