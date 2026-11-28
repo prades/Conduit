@@ -29392,11 +29392,23 @@ function buildLabFloor(lab, P0, how) {
                         let n = [u[1], -u[0]];
                         if (inP((a[0] + b[0]) / 2 + n[0] * 0.3, (a[1] + b[1]) / 2 + n[1] * 0.3, P))
                             n = [-n[0], -n[1]];
+                        let Tw = 8;
+                        {
+                            const others = recs.filter(o => o.id !== r.id && o.poly), N2 = Math.max(2, Math.ceil(L * 2));
+                            for (let k = 0; k <= N2; k++) {
+                                const px0 = a[0] + (b[0] - a[0]) * k / N2, py0 = a[1] + (b[1] - a[1]) * k / N2;
+                                for (let d = 0.1; d < Tw; d += 0.1)
+                                    if (others.some(o => inP(px0 + n[0] * d, py0 + n[1] * d, o.poly))) {
+                                        Tw = Math.max(0.12, d - 0.15);
+                                        break;
+                                    }
+                            }
+                        }
                         const rr = 0.5 * (Math.abs(n[0]) + Math.abs(n[1])) + 0.02;
-                        for (let x = Math.floor(Math.min(a[0], b[0])) - 2; x <= Math.ceil(Math.max(a[0], b[0])) + 2; x++)
-                            for (let y = Math.floor(Math.min(a[1], b[1])) - 2; y <= Math.ceil(Math.max(a[1], b[1])) + 2; y++) {
+                        for (let x = Math.floor(Math.min(a[0], b[0])) - 2 - Math.ceil(Tw); x <= Math.ceil(Math.max(a[0], b[0])) + 2 + Math.ceil(Tw); x++)
+                            for (let y = Math.floor(Math.min(a[1], b[1])) - 2 - Math.ceil(Tw); y <= Math.ceil(Math.max(a[1], b[1])) + 2 + Math.ceil(Tw); y++) {
                                 const sN = (x - a[0]) * n[0] + (y - a[1]) * n[1], tU = (x - a[0]) * u[0] + (y - a[1]) * u[1];
-                                if (tU > -rr && tU < L + rr && sN + rr > 0 && sN - rr < 1)
+                                if (tU > -rr && tU < L + rr && sN + rr > 0 && sN - rr < Tw)
                                     skip.add(K(x, y));
                             }
                         continue;
@@ -29622,7 +29634,7 @@ function buildLabFloor(lab, P0, how) {
         if (inP(w.mid[0] + n[0] * 0.3, w.mid[1] + n[1] * 0.3, rec.poly))
             n = [-n[0], -n[1]];
         const far = roomAt.get(K(Math.round(w.mid[0] + n[0] * 0.6), Math.round(w.mid[1] + n[1] * 0.6)));
-        let TH = isSd(rec.id) ? 1 : far && far !== rec.id ? 0.12 : 2.5;
+        let TH = isSd(rec.id) ? 1 : far && far !== rec.id ? 0.12 : 8;
         if (!isSd(rec.id) && TH > 0.12) {
             const others = recs.filter(r => r.id !== rec.id && r.poly), N2 = Math.max(2, Math.ceil(w.L * 2));
             for (let i = 0; i <= N2; i++) {
