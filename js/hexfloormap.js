@@ -2,20 +2,17 @@
 const HEX_FLOOR_MAP = {
     place: [0,86.48000000000002],
     rooms: [
-        {"id":"lab_hallway","label":"Facility","level":0,"status":"placed","wall_material":"solid","hex_floor":true,"polygon":[[63.48,310.08],[129.38,424.28],[37.06,584.22],[0.56,647.42],[57.92,746.78],[154.56,746.78],[207.24,655.5],[166.12,584.2],[271.26,402.08],[265.12,402.08],[212,310.08],[232.02,310.08],[285.1,402.08],[330.5,480.68],[608.6,480.68],[608.6,500.68],[318.96,500.68],[218.4,674.82],[267.6,760],[466.26,760],[518.06,670.3],[727.88,670.32],[767.76,739.42],[925.74,739.42],[996.2,617.4],[917.26,480.68],[912.94,473.14],[1005.62,312.58],[927.68,177.6],[875.92,86.48],[741.74,86.48],[685.62,183.68],[732.98,265.76],[687.04,345.3],[567.74,345.28],[521.84,265.72],[569.2,183.68],[513.08,86.48],[238.64,86.48],[175.76,195.26],[135.88,126.18],[42.7,126.18],[0,200.14]],"edge_kinds":["wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall"],"hangout":[[330.5,480.68],[218.4,674.82],[267.6,760],[466.26,760],[518.04,670.3],[727.86,670.3],[727.86,480.68],[608.6,480.68]],"objects":[{"id":"crystal","type":"objective","at":[100,215],"radius":40,"status":"placed"}]}
+        {"id":"lab_hallway","label":"Facility","level":0,"status":"placed","wall_material":"solid","hex_floor":true,"polygon":[[-20.6,510.88],[79.36,510.94],[37.06,584.22],[0.56,647.42],[57.92,746.78],[154.56,746.78],[207.24,655.5],[166.12,584.2],[271.26,402.08],[265.12,402.08],[212,310.08],[232.02,310.08],[285.1,402.08],[330.5,480.68],[608.6,480.68],[608.6,500.68],[318.96,500.68],[218.4,674.82],[267.6,760],[466.26,760],[518.06,670.3],[727.88,670.32],[767.76,739.42],[925.74,739.42],[996.2,617.4],[917.26,480.68],[912.94,473.14],[1005.62,312.58],[927.68,177.6],[875.92,86.48],[741.74,86.48],[685.62,183.68],[732.98,265.76],[687.04,345.3],[567.74,345.28],[521.84,265.72],[569.2,183.68],[513.08,86.48],[238.64,86.48],[175.76,195.26],[135.88,126.18],[42.7,126.18],[0,200.14],[63.48,310.08],[79.34,337.66],[-20.6,337.66],[-70.6,424.26]],"edge_kinds":["wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall"],"hangout":[[330.5,480.68],[218.4,674.82],[267.6,760],[466.26,760],[518.04,670.3],[727.86,670.3],[727.86,480.68],[608.6,480.68]],"objects":[{"id":"crystal","type":"objective","at":[100,215],"radius":40,"status":"placed"}]}
     ],
-    interiors: [
-        {"id":"experiment_lab","under":"lab_hallway","offset":[-3840,0]}
-    ],
+    interiors: [],
     openings: [],
     connections: [
-        {"id":"conn_hx_lab","rooms":["lab_hallway","experiment_lab"],"portal":"portal_hx_lab"},
+        {"id":"conn_lab_cold","rooms":["lab_hallway","cold_annex"],"portal":"portal_lab_cold"},
         {"id":"conn_hx_deck","rooms":["lab_hallway","observation_deck"],"portal":"portal_hx_deck"},
         {"id":"conn_lobby_elec","rooms":["lab_hallway","elec_servers"],"portal":"portal_lobby_elec"}
     ],
     portals: [
-        {"id":"portal_hx_lab","room":"lab_hallway","rect":[130,446.48,200,486.48],"arrive":[160,536.48],"to":"portal_lab_hx","label":"EXPERIMENT LAB","kind":"stairs_down","well":true,"note":"The stairs down to the Experiment Lab, in the stairs hallway (area 8 of the owner's map)."},
-        {"id":"portal_lab_hx","room":"experiment_lab","rect":[130,700,170,740],"arrive":[150,680],"to":"portal_hx_lab","label":"GROUND FLOOR","kind":"stairs_up","well":true,"note":"The stairs up to the ground floor, in the Experiment Lab's south-east corner (while the hexagon floor is built: ?hexfloor)."},
+        {"id":"portal_lab_cold","room":"lab_hallway","rect":[-30,412.48,-2,436.48],"arrive":[32,424.48],"to":"portal_cold_lab","label":"COLD STORAGE","kind":"stairs_down","well":true,"note":"The stairwell down to the Cold Storage, in the Experiment Lab's bay off the stairs hallway."},
         {"id":"portal_hx_deck","room":"lab_hallway","rect":[70,714.48,140,738.48],"arrive":[104,674.48],"to":"portal_deck_hx","label":"OBSERVATION DECK","kind":"stairs_up","well":true,"note":"The way up to the Observation Deck, at the far end of area 7 of the owner's map."},
         {"id":"portal_deck_hx","room":"observation_deck","rect":[230,790,270,820],"arrive":[250,845],"to":"portal_hx_deck","label":"GROUND FLOOR","kind":"stairs_down","well":true,"note":"The way back down to the ground floor, at the north of the Observation Deck (while the hexagon floor is built: ?hexfloor)."},
         {"id":"portal_lobby_elec","room":"lab_hallway","rect":[380,104.92,400,121.92],"arrive":[390,137.92],"to":"portal_elec_lobby","label":"ELECTRICAL DOMAIN","kind":"stairs_down","needs":"junction","well":true,"note":"The stair door down to the electrical domain: the hooded hatch in the Server Room beside the junction. Shut until the junction is repaired."}
@@ -23,6 +20,7 @@ const HEX_FLOOR_MAP = {
     props: [
         {"id":"console_2","room":"lab_hallway","shape":"poly","poly":[[107,124],[53,124],[53,140.8],[107,140.8]],"status":"placed","kind":"console","face":0},
         {"id":"hx_console_w1","room":"lab_hallway","shape":"poly","poly":[[19.54,224.79],[47.32,271.09],[61.73,262.45],[33.94,216.15]],"status":"placed","kind":"console","face":2.1112},
+        {"id":"lab_hood","room":"lab_hallway","shape":"poly","poly":[[-17,496],[37,496],[37,479.2],[-17,479.2]],"status":"placed","kind":"fume_hood","face":-3.1416},
         {"id":"junction","room":"lab_hallway","shape":"poly","poly":[[360.6,84.92],[379.4,84.92],[379.4,102.92],[360.6,102.92]],"status":"placed","kind":"junction"},
         {"id":"hx_hexhatch_1","room":"lab_hallway","shape":"poly","poly":[[380.6,84.92],[399.4,84.92],[399.4,102.92],[380.6,102.92]],"status":"placed","kind":"hexhatch"},
         {"id":"mech_bay","room":"lab_hallway","shape":"poly","poly":[[810.6,258.13],[869.4,258.13],[869.4,310.77],[810.6,310.77]],"status":"placed","kind":"mech_bay"},
@@ -41,6 +39,9 @@ const HEX_FLOOR_MAP = {
         {"id":"hx_plant_1","room":"lab_hallway","shape":"poly","poly":[[580,467.05],[588.14,462.35],[588.14,452.95],[580,448.25],[571.86,452.95],[571.86,462.35]],"status":"placed","kind":"plant"},
         {"id":"hx_beanbag_1","room":"lab_hallway","shape":"poly","poly":[[400,432.41],[408.14,427.71],[408.14,418.31],[400,413.61],[391.86,418.31],[391.86,427.71]],"status":"placed","kind":"beanbag"},
         {"id":"hx_beanbag_2","room":"lab_hallway","shape":"poly","poly":[[480,432.41],[488.14,427.71],[488.14,418.31],[480,413.61],[471.86,418.31],[471.86,427.71]],"status":"placed","kind":"beanbag"},
+        {"id":"chamber_1","room":"lab_hallway","shape":"poly","poly":[[-59.4,362.05],[-40.6,362.05],[-40.6,380.05],[-59.4,380.05]],"status":"placed","kind":"test_chamber"},
+        {"id":"chamber_2","room":"lab_hallway","shape":"poly","poly":[[-39.4,327.41],[-20.6,327.41],[-20.6,345.41],[-39.4,345.41]],"status":"placed","kind":"test_chamber"},
+        {"id":"cabinet_1","room":"lab_hallway","shape":"poly","poly":[[0.6,327.41],[19.4,327.41],[19.4,345.41],[0.6,345.41]],"status":"placed","kind":"cabinet"},
         {"id":"hx_generator_1","room":"lab_hallway","shape":"poly","poly":[[30,172.61],[38.14,167.91],[38.14,158.51],[30,153.81],[21.86,158.51],[21.86,167.91]],"status":"placed","kind":"generator","face":1.1071},
         {"id":"hx_hexrack_1","room":"lab_hallway","shape":"poly","poly":[[300,155.28],[308.14,150.58],[308.14,141.18],[300,136.48],[291.86,141.18],[291.86,150.58]],"status":"placed","kind":"hexrack"},
         {"id":"hx_hexrack_2","room":"lab_hallway","shape":"poly","poly":[[310,172.61],[318.14,167.91],[318.14,158.51],[310,153.81],[301.86,158.51],[301.86,167.91]],"status":"placed","kind":"hexrack"},
@@ -178,14 +179,12 @@ const HEX_FLOOR_MAP = {
         {"id":"hx_hexcrate_stack_3","room":"lab_hallway","shape":"poly","poly":[[780,709.54],[788.14,704.84],[788.14,695.44],[780,690.74],[771.86,695.44],[771.86,704.84]],"status":"placed","kind":"hexcrate_stack"},
         {"id":"hx_flood_3","room":"lab_hallway","shape":"poly","poly":[[760.82,719.42],[760.81,701.41],[776.41,710.42],[776.41,728.43]],"status":"placed","kind":"hexflood120r11"},
         {"id":"hx_hexbarrel_4","room":"lab_hallway","shape":"poly","poly":[[750,692.22],[758.14,687.52],[758.14,678.12],[750,673.42],[741.86,678.12],[741.86,687.52]],"status":"placed","kind":"hexbarrel"},
-        {"id":"hx_plant_16","room":"lab_hallway","shape":"poly","poly":[[90,345.81],[98.14,341.11],[98.14,331.71],[90,327.01],[81.86,331.71],[81.86,341.11]],"status":"placed","kind":"plant"},
-        {"id":"hx_floodlight_11","room":"lab_hallway","shape":"poly","poly":[[110,380.45],[118.14,375.75],[118.14,366.35],[110,361.65],[101.86,366.35],[101.86,375.75]],"status":"placed","kind":"floodlight"},
-        {"id":"hx_plant_17","room":"lab_hallway","shape":"poly","poly":[[130,415.09],[138.14,410.39],[138.14,400.99],[130,396.29],[121.86,400.99],[121.86,410.39]],"status":"placed","kind":"plant"},
-        {"id":"hx_floodlight_12","room":"lab_hallway","shape":"poly","poly":[[220,363.13],[228.14,358.43],[228.14,349.03],[220,344.33],[211.86,349.03],[211.86,358.43]],"status":"placed","kind":"floodlight"},
+        {"id":"hx_plant_16","room":"lab_hallway","shape":"poly","poly":[[210,345.81],[218.14,341.11],[218.14,331.71],[210,327.01],[201.86,331.71],[201.86,341.11]],"status":"placed","kind":"plant"},
+        {"id":"hx_floodlight_11","room":"lab_hallway","shape":"poly","poly":[[230,380.45],[238.14,375.75],[238.14,366.35],[230,361.65],[221.86,366.35],[221.86,375.75]],"status":"placed","kind":"floodlight"},
         {"id":"hx_planter_2","room":"lab_hallway","shape":"poly","poly":[[253.68,391.4],[253.68,409.41],[238.09,400.4],[238.08,382.39]],"status":"placed","kind":"hexplanter120r5"},
-        {"id":"hx_plant_18","room":"lab_hallway","shape":"poly","poly":[[20,640.26],[28.14,635.56],[28.14,626.16],[20,621.46],[11.86,626.16],[11.86,635.56]],"status":"placed","kind":"plant"},
-        {"id":"hx_floodlight_13","room":"lab_hallway","shape":"poly","poly":[[180,640.26],[188.14,635.56],[188.14,626.16],[180,621.46],[171.86,626.16],[171.86,635.56]],"status":"placed","kind":"floodlight"},
-        {"id":"hx_plant_19","room":"lab_hallway","shape":"poly","poly":[[30,692.22],[38.14,687.52],[38.14,678.12],[30,673.42],[21.86,678.12],[21.86,687.52]],"status":"placed","kind":"plant"},
+        {"id":"hx_plant_17","room":"lab_hallway","shape":"poly","poly":[[20,640.26],[28.14,635.56],[28.14,626.16],[20,621.46],[11.86,626.16],[11.86,635.56]],"status":"placed","kind":"plant"},
+        {"id":"hx_floodlight_12","room":"lab_hallway","shape":"poly","poly":[[180,640.26],[188.14,635.56],[188.14,626.16],[180,621.46],[171.86,626.16],[171.86,635.56]],"status":"placed","kind":"floodlight"},
+        {"id":"hx_plant_18","room":"lab_hallway","shape":"poly","poly":[[30,692.22],[38.14,687.52],[38.14,678.12],[30,673.42],[21.86,678.12],[21.86,687.52]],"status":"placed","kind":"plant"},
         {"id":"hx_hexcrate_3","room":"lab_hallway","shape":"poly","poly":[[780,155.28],[788.14,150.58],[788.14,141.18],[780,136.48],[771.86,141.18],[771.86,150.58]],"status":"placed","kind":"hexcrate"},
         {"id":"hx_hexcrate_4","room":"lab_hallway","shape":"poly","poly":[[800,155.28],[808.14,150.58],[808.14,141.18],[800,136.48],[791.86,141.18],[791.86,150.58]],"status":"placed","kind":"hexcrate"},
         {"id":"hx_hexcrate_5","room":"lab_hallway","shape":"poly","poly":[[790,172.61],[798.14,167.91],[798.14,158.51],[790,153.81],[781.86,158.51],[781.86,167.91]],"status":"placed","kind":"hexcrate"},
@@ -196,11 +195,15 @@ const HEX_FLOOR_MAP = {
     ],
     stations: [
         {"id":"st_tune_bench","room":"lab_hallway","prop":"console_2","kind":"tune_bench"},
+        {"id":"st_serum_hood","room":"lab_hallway","prop":"lab_hood","kind":"serum_hood"},
         {"id":"st_junction","room":"lab_hallway","prop":"junction","kind":"junction"},
         {"id":"st_mech_bay","room":"lab_hallway","prop":"mech_bay","kind":"mech_bay"},
-        {"id":"st_charger","room":"lab_hallway","prop":"charger_hall","kind":"charger"}
+        {"id":"st_charger","room":"lab_hallway","prop":"charger_hall","kind":"charger"},
+        {"id":"st_sequencer","room":"lab_hallway","prop":"chamber_1","kind":"sequencer"},
+        {"id":"st_clone_bay","room":"lab_hallway","prop":"chamber_2","kind":"clone_bay"},
+        {"id":"st_analysis_bench","room":"lab_hallway","prop":"cabinet_1","kind":"analysis_bench"}
     ],
-    removes: ["teleport_room_1","security_room","lab_passage","teleport_stair_room","teleport_room_2","crystal_chamber","front_lobby","show_room","lounge"],
+    removes: ["teleport_room_1","security_room","lab_passage","teleport_stair_room","teleport_room_2","crystal_chamber","front_lobby","show_room","lounge","experiment_lab"],
     replaces: ["lab_hallway"],
     keep: ["door_arena_hallway","conn_arena_hallway","r_arena_steps"]
 };

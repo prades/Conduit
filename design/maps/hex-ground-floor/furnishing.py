@@ -87,7 +87,7 @@ for wl in json.load(open(os.path.join(HERE, 'draft-5-chosen.json')))['walls']:  
     for rid, poly in ROOMS.items():
         if poly.buffer(0.05).intersects(seg): WALLS.setdefault(rid, []).append(seg)
 KEEP = list(OPENS) + [LineString([(19.0, 38.5), (22.5, 38.5)])]   # (the ways between rooms, and the arena's door: kept clear)
-for (a, b) in (((6.5, 18), (10, 20)), ((3.5, 31.4), (7, 32.6))):   # the stairwells (tools/hexfloor.js portals), kept clear
+for (a, b) in (((-1.9, 16.1), (0.3, 17.7)), ((3.5, 31.4), (7, 32.6))):   # (the lab bay's stairwell down to the Cold Storage, and the deck's)   # the stairwells (tools/hexfloor.js portals), kept clear
     KEEP.append(Polygon([(a[0] + OFF[0], a[1] + OFF[1]), (b[0] + OFF[0], a[1] + OFF[1]), (b[0] + OFF[0], b[1] + OFF[1]), (a[0] + OFF[0], b[1] + OFF[1])]))
 def ring(room):   # the free hexes against its walls, in order round the room
     poly = ROOMS[room]; W = WALLS.get(room, []); c = poly.centroid; out = []
@@ -116,7 +116,7 @@ def run(room, kind, pattern, corner=None):   # line its walls: the pattern along
         TAKEN.add((round(x, 2), round(y, 2))); P.append((room, kind if lab != corner else 'C', lab, [(x, y)])); n_, _ = inward(x, y); FACE[(round(x, 2), round(y, 2))] = math.atan2(n_[0], n_[1])
 # THE CRYSTAL CHAMBER'S MODULES (the owner, 2026-11-28: "It should have all the modules and stuff on against the wall ... right now they're like stacked up like they just got delivered"):
 # its consoles are three tiles long, each set flat against a wall with its back to it, a gap between one and the next; the first is the tuning bench
-def wall_consoles(area, gap=3.4):
+def wall_consoles(area, gap=3.4, labels=None, limit=None):
     E = list(FLOORP.exterior.coords); zone = ROOMS[area].buffer(0.3); n = 0
     for a, b in zip(E, E[1:]):
         L = math.hypot(b[0] - a[0], b[1] - a[1]); u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
@@ -127,8 +127,8 @@ def wall_consoles(area, gap=3.4):
             if not FLOORP.contains(Point(m[0] + nn[0] * 0.5, m[1] + nn[1] * 0.5)): nn = (-nn[0], -nn[1])
             c = (m[0] + nn[0] * 0.62, m[1] + nn[1] * 0.62); rect = Polygon([(c[0] + u[0] * sx * 1.35 + nn[0] * sy * 0.42, c[1] + u[1] * sx * 1.35 + nn[1] * sy * 0.42) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
             ok = zone.contains(Point(*c)) and FLOORP.buffer(0.02).contains(rect) and min(k_.distance(rect) for k_ in KEEP) > 1.0 and not any(rect.distance(Point(*h)) < 0.5 for h in TAKEN) and not any(w[2].distance(rect) < 0.3 for w in WIDE)
-            if ok:
-                WIDE.append((area, 'tuning bench (was Teleport Room 1)' if n == 0 else 'console', rect, math.atan2(nn[0], nn[1]))); n += 1
+            if ok and (limit is None or n < limit):
+                WIDE.append((area, labels[n] if labels else ('tuning bench (was Teleport Room 1)' if n == 0 else 'console'), rect, math.atan2(nn[0], nn[1]))); n += 1
                 x0, y0, x1, y1 = rect.bounds
                 for rr in range(int(y0 / H) - 1, int(y1 / H) + 2):
                     for q in range(int(x0) - 1, int(x1) + 2):
@@ -136,6 +136,15 @@ def wall_consoles(area, gap=3.4):
                         if rect.distance(Point(*hxp)) < 0.5: TAKEN.add((round(hxp[0], 2), round(hxp[1], 2)))
             t += gap
 wall_consoles('crystal_chamber')
+# THE EXPERIMENT LAB'S BAY (the owner, 2026-11-28: smaller, "It doesn't have all that junk in it anymore"; asked what stays: "Stations + Cold stairs"): its four stations against its walls, nothing else
+wall_consoles('hx_lab', labels=['serum hood'], limit=1)
+def once(area, labels, step=2):   # each piece once, on the hexes against the area's walls, a few apart
+    hs = ring(area); i = 0
+    for lab in labels:
+        while i < len(hs) and (round(hs[i][0], 2), round(hs[i][1], 2)) in TAKEN: i += 1
+        if i >= len(hs): print('NO ROOM FOR', area, lab); break
+        x, y = hs[i]; TAKEN.add((round(x, 2), round(y, 2))); P.append((area, 'R', lab, [(x, y)])); i += step
+once('hx_lab', ['sequencer chamber', 'clone bay chamber', 'analysis cabinet'])
 run('crystal_chamber', 'R', [None, 'generator', None, None, None, 'floodlight', None, None], 'corner relay cabinet')
 # THE SERVER ROOM'S MIDDLE (the owner, 2026-11-28: "servers are going to stay in little rows in the middle. Just make sure that they're not taking up the hallway"): short rows of four down the floor's
 # 60 degree line in its north block, an aisle between rows and a hex's gap from the wall racks; nothing in the way through, the room's south strip from the west openings to the Warehouse and the Lounge
@@ -214,6 +223,7 @@ KIND = {   # label -> (kind, one prop a hex?, id for a station's prop, station k
     'staircase up (barred: the floor above is not built)': ('hexstairs', 0), 'floodlight': ('floodlight', 1), 'six-sided crate stack': ('hexcrate_stack', 1),
     'charger': ('charger', 0, 'charger_hall', 'charger'), 'vending machine': ('vending', 1), 'cooler': ('cooler', 1), 'bin': ('bin', 1), 'bench': ('hexbench', 0),
     'railing round the stairwell down': ('hexrail', 1),
+    'serum hood': ('fume_hood', 0, 'lab_hood', 'serum_hood'), 'sequencer chamber': ('test_chamber', 0, 'chamber_1', 'sequencer'), 'clone bay chamber': ('test_chamber', 0, 'chamber_2', 'clone_bay'), 'analysis cabinet': ('cabinet', 0, 'cabinet_1', 'analysis_bench'),
 }
 SKIP = {'Crystal in its tank', 'relay node', 'stairs up to the deck (its stairwell)'}   # (the Crystal is the chamber's objective, moved onto its hex; the relay waits for the relays; the deck's stairs are its stairwell)
 CORNER = {'corner relay cabinet': 'hexrelay', 'corner cooling unit': 'hexcool', 'corner shelving': 'hexshelf', 'corner floodlight': 'hexflood', 'corner planter': 'hexplanter'}
@@ -222,7 +232,7 @@ topx = lambda p: [round((p[0] - 0.5) * 20, 2), round((p[1] - 0.5) * 20 - PLACE +
 props, stations, used, ids = [], [], set(), {}
 FRONTS = {'hexrack': -math.pi / 6, 'hexpallet': -math.pi / 6, 'hexcoffee': -math.pi / 6, 'vending': 0, 'cooler': 0, 'locker': 0, 'generator': 0}   # (a kind with a front, and where its model's front is: a hex piece's on its face 0, a sixth of a half turn from +z)
 for area, label, rect, f in WIDE:
-    kd = KIND[label]; pr = {'id': kd[2] if len(kd) > 2 else 'hx_console_w' + str(len(props)), 'room': area, 'shape': 'poly', 'poly': [topx(q) for q in list(rect.exterior.coords)[:-1]], 'status': 'placed', 'kind': 'console', 'face': round(f, 4)}
+    kd = KIND[label]; pr = {'id': kd[2] if len(kd) > 2 else 'hx_console_w' + str(len(props)), 'room': area, 'shape': 'poly', 'poly': [topx(q) for q in list(rect.exterior.coords)[:-1]], 'status': 'placed', 'kind': kd[0], 'face': round(f, 4)}
     props.append(pr)
     if len(kd) > 3: stations.append({'id': 'st_' + kd[3], 'room': area, 'prop': kd[2], 'kind': kd[3]})
 def pid(base): ids[base] = ids.get(base, 0) + 1; return 'hx_' + base + '_' + str(ids[base])

@@ -53,6 +53,32 @@
    "face": 2.1112
   },
   {
+   "id": "lab_hood",
+   "room": "hx_lab",
+   "shape": "poly",
+   "poly": [
+    [
+     -17.0,
+     496.0
+    ],
+    [
+     37.0,
+     496.0
+    ],
+    [
+     37.0,
+     479.2
+    ],
+    [
+     -17.0,
+     479.2
+    ]
+   ],
+   "status": "placed",
+   "kind": "fume_hood",
+   "face": -3.1416
+  },
+  {
    "id": "junction",
    "room": "front_lobby",
    "shape": "poly",
@@ -581,6 +607,81 @@
    ],
    "status": "placed",
    "kind": "beanbag"
+  },
+  {
+   "id": "chamber_1",
+   "room": "hx_lab",
+   "shape": "poly",
+   "poly": [
+    [
+     -59.4,
+     362.05
+    ],
+    [
+     -40.6,
+     362.05
+    ],
+    [
+     -40.6,
+     380.05
+    ],
+    [
+     -59.4,
+     380.05
+    ]
+   ],
+   "status": "placed",
+   "kind": "test_chamber"
+  },
+  {
+   "id": "chamber_2",
+   "room": "hx_lab",
+   "shape": "poly",
+   "poly": [
+    [
+     -39.4,
+     327.41
+    ],
+    [
+     -20.6,
+     327.41
+    ],
+    [
+     -20.6,
+     345.41
+    ],
+    [
+     -39.4,
+     345.41
+    ]
+   ],
+   "status": "placed",
+   "kind": "test_chamber"
+  },
+  {
+   "id": "cabinet_1",
+   "room": "hx_lab",
+   "shape": "poly",
+   "poly": [
+    [
+     0.6,
+     327.41
+    ],
+    [
+     19.4,
+     327.41
+    ],
+    [
+     19.4,
+     345.41
+    ],
+    [
+     0.6,
+     345.41
+    ]
+   ],
+   "status": "placed",
+   "kind": "cabinet"
   },
   {
    "id": "hx_generator_1",
@@ -5127,27 +5228,27 @@
    "shape": "poly",
    "poly": [
     [
-     90.0,
+     210.0,
      345.81
     ],
     [
-     98.14,
+     218.14,
      341.11
     ],
     [
-     98.14,
+     218.14,
      331.71
     ],
     [
-     90.0,
+     210.0,
      327.01
     ],
     [
-     81.86,
+     201.86,
      331.71
     ],
     [
-     81.86,
+     201.86,
      341.11
     ]
    ],
@@ -5160,94 +5261,28 @@
    "shape": "poly",
    "poly": [
     [
-     110.0,
+     230.0,
      380.45
     ],
     [
-     118.14,
+     238.14,
      375.75
     ],
     [
-     118.14,
+     238.14,
      366.35
     ],
     [
-     110.0,
+     230.0,
      361.65
     ],
     [
-     101.86,
+     221.86,
      366.35
     ],
     [
-     101.86,
+     221.86,
      375.75
-    ]
-   ],
-   "status": "placed",
-   "kind": "floodlight"
-  },
-  {
-   "id": "hx_plant_17",
-   "room": "hx_stairs_hallway",
-   "shape": "poly",
-   "poly": [
-    [
-     130.0,
-     415.09
-    ],
-    [
-     138.14,
-     410.39
-    ],
-    [
-     138.14,
-     400.99
-    ],
-    [
-     130.0,
-     396.29
-    ],
-    [
-     121.86,
-     400.99
-    ],
-    [
-     121.86,
-     410.39
-    ]
-   ],
-   "status": "placed",
-   "kind": "plant"
-  },
-  {
-   "id": "hx_floodlight_12",
-   "room": "hx_stairs_hallway",
-   "shape": "poly",
-   "poly": [
-    [
-     220.0,
-     363.13
-    ],
-    [
-     228.14,
-     358.43
-    ],
-    [
-     228.14,
-     349.03
-    ],
-    [
-     220.0,
-     344.33
-    ],
-    [
-     211.86,
-     349.03
-    ],
-    [
-     211.86,
-     358.43
     ]
    ],
    "status": "placed",
@@ -5283,7 +5318,7 @@
    ]
   },
   {
-   "id": "hx_plant_18",
+   "id": "hx_plant_17",
    "room": "hx_observation_way",
    "shape": "poly",
    "poly": [
@@ -5316,7 +5351,7 @@
    "kind": "plant"
   },
   {
-   "id": "hx_floodlight_13",
+   "id": "hx_floodlight_12",
    "room": "hx_observation_way",
    "shape": "poly",
    "poly": [
@@ -5349,7 +5384,7 @@
    "kind": "floodlight"
   },
   {
-   "id": "hx_plant_19",
+   "id": "hx_plant_18",
    "room": "hx_observation_way",
    "shape": "poly",
    "poly": [
@@ -5621,6 +5656,12 @@
    "kind": "tune_bench"
   },
   {
+   "id": "st_serum_hood",
+   "room": "hx_lab",
+   "prop": "lab_hood",
+   "kind": "serum_hood"
+  },
+  {
    "id": "st_junction",
    "room": "front_lobby",
    "prop": "junction",
@@ -5637,6 +5678,24 @@
    "room": "lab_hallway",
    "prop": "charger_hall",
    "kind": "charger"
+  },
+  {
+   "id": "st_sequencer",
+   "room": "hx_lab",
+   "prop": "chamber_1",
+   "kind": "sequencer"
+  },
+  {
+   "id": "st_clone_bay",
+   "room": "hx_lab",
+   "prop": "chamber_2",
+   "kind": "clone_bay"
+  },
+  {
+   "id": "st_analysis_bench",
+   "room": "hx_lab",
+   "prop": "cabinet_1",
+   "kind": "analysis_bench"
   }
  ],
  "crystal": [

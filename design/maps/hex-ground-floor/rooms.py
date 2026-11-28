@@ -83,6 +83,12 @@ for r in rooms: print(r['id'], len(r['polygon']), 'corners', round(Polygon(r['po
 # are kept as the furnishing's zones only; the game's floor is ONE outline, the areas together, with the owner's two walls cut into it a tile thick (the Lounge's wall, taken from the hallway's side,
 # and the diagonal by the stairs hallway, a tile across, taken from the stairs hallway's side), each joined to the outline at the blocked wedge. `hangout`: the Main Hallway's area, where the followers keep to.
 from shapely.geometry import box as _box
+# THE EXPERIMENT LAB, A BAY OF THE FLOOR (the owner, 2026-11-28: "The experiment lab needs to be its own room within the facility ... We're gonna make it smaller. It doesn't have all that junk in
+# it anymore ... you don't have to walk into it or anything. It should be another room, part of the whole facility"; asked where: "A new bay off area 8"): a flat-topped hexagon, 5 tiles a
+# side (provisional), its east corner the inward corner of the stairs hallway's west wall, so its two east sides lie along that wall and are open onto the hallway
+_E = (O[at(6.47, 16.89)][0], O[at(6.47, 16.89)][1]); _s = 5.0; _c = (_E[0] - _s, _E[1])
+LAB = [(_c[0] + _s * math.cos(math.radians(a_)), _c[1] - _s * math.sin(math.radians(a_))) for a_ in (0, 60, 120, 180, 240, 300)]
+rooms.append({'id': 'hx_lab', 'label': 'Experiment Lab', 'polygon': [[round(x, 3), round(y, 3)] for x, y in LAB], 'edge_kinds': ['open', 'wall', 'wall', 'wall', 'wall', 'open']})
 _all = unary_union([Polygon(r['polygon']).buffer(0.002) for r in rooms]).buffer(-0.002)
 _lw = _box(J[0] - 1.6, J[1], LEND[0], J[1] + 1.0)                                  # the Lounge's wall
 _dg = Polygon([(A[0] + 0.001, A[1]), (A[0] - 1.0, A[1]), (P1[0] - 1.0 + 0.6 * k, P1[1] + 0.6), (P1[0] + 0.001 + 0.6 * k, P1[1] + 0.6)])   # the diagonal wall, run on a little into the wedge
@@ -97,6 +103,7 @@ while _m:   # corners on a straight run taken out
         p0, p1, p2 = _V[i - 1], _V[i], _V[(i + 1) % len(_V)]
         if abs((p1[0] - p0[0]) * (p2[1] - p1[1]) - (p1[1] - p0[1]) * (p2[0] - p1[0])) < 1e-4 or math.hypot(p2[0] - p1[0], p2[1] - p1[1]) < 0.02: _V = _V[:i] + _V[i + 1:]; _m = True; break
 _D = json.load(open(os.path.join(HERE, 'rooms.json')))
+_D['rooms'] = rooms
 _D['floor'] = [[round(x, 3), round(y, 3)] for x, y in _V]
 _D['hangout'] = next(r['polygon'] for r in rooms if r['id'] == 'lab_hallway')
 json.dump(_D, open(os.path.join(HERE, 'rooms.json'), 'w'), indent=1)
