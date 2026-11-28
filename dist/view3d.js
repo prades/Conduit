@@ -20963,7 +20963,7 @@ const STY = (function () {
         return { g };
     }
     const stone = S.std('#e9eef2', 0.15, 0.45), stoneDk = S.std('#aab6c0', 0.3, 0.55), gold = S.std('#d9b45a', 0.85, 0.3);
-    const FLIGHT_L = 4.6, FLIGHT_W = 1.5, FLIGHT_N = 8;
+    const FLIGHT_L = 4.6, FLIGHT_W = 2.6, FLIGHT_N = 8;
     function flight(i) {
         const g = G(), run = FLIGHT_L / FLIGHT_N, rise = 1 / FLIGHT_N;
         if (i > 0)
@@ -20984,14 +20984,14 @@ const STY = (function () {
         return { g };
     }
     function landing(h, door) {
-        const g = G(), R2 = 1.4;
+        const g = G(), R2 = 1.9;
         g.add(at(hexB(R2 * 0.97, h - 0.08, stoneDk, 0.012), 0, 0, 0));
         g.add(at(hexB(R2, 0.08, stone, 0.014), 0, h - 0.08, 0));
         g.add(at(hexB(R2 + 0.01, 0.016, gold, 0.003), 0, h - 0.1, 0));
         if (!door)
             return { g };
         const d = G();
-        d.position.set(0, h, -0.6);
+        d.position.set(0, h, -0.9);
         g.add(d);
         for (const x of [-0.62, 0.62])
             d.add(at(cbox(0.12, 1.7, 0.16, 0.02, gold), x, 0.85, 0));

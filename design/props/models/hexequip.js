@@ -198,7 +198,7 @@
   // straight flights, each FLIGHT_L long and FLIGHT_W wide, built along x and rising towards +x by a tile: wallstair0 from the floor, wallstair1 from one tile up, wallstair2 from two (each
   // on a solid base down to the floor), pale treads with a gold nosing, a glass balustrade each side; and the landings between them, stairland1 and stairland2, and at the top hextopdoor:
   // the landing three tiles up with the top-floor door on it, shut (the floor above is not built). The sizes are the agent's, provisional.
-  const FLIGHT_L = 4.6, FLIGHT_W = 1.5, FLIGHT_N = 8;
+  const FLIGHT_L = 4.6, FLIGHT_W = 2.6, FLIGHT_N = 8;   // (2.6 wide since the owner's "Make them wider", 2026-11-28; 1.5 before)
   function flight(i) {
     const g = G(), run = FLIGHT_L / FLIGHT_N, rise = 1 / FLIGHT_N;
     if (i > 0) g.add(at(cbox(FLIGHT_L, i, FLIGHT_W, 0.01, stoneDk), 0, i / 2, 0));
@@ -210,10 +210,10 @@
     return { g };
   }
   function landing(h, door) {
-    const g = G(), R2 = 1.4;
+    const g = G(), R2 = 1.9;
     g.add(at(hexB(R2 * 0.97, h - 0.08, stoneDk, 0.012), 0, 0, 0)); g.add(at(hexB(R2, 0.08, stone, 0.014), 0, h - 0.08, 0)); g.add(at(hexB(R2 + 0.01, 0.016, gold, 0.003), 0, h - 0.1, 0));
     if (!door) return { g };
-    const d = G(); d.position.set(0, h, -0.6); g.add(d);   // the top-floor door, at the landing's back
+    const d = G(); d.position.set(0, h, -0.9); g.add(d);   // the top-floor door, at the landing's back
     for (const x of [-0.62, 0.62]) d.add(at(cbox(0.12, 1.7, 0.16, 0.02, gold), x, 0.85, 0)); d.add(at(cbox(1.36, 0.14, 0.16, 0.02, gold), 0, 1.7, 0));
     for (const x of [-0.29, 0.29]) { d.add(at(cbox(0.54, 1.6, 0.07, 0.012, S.std('#243042', 0.6, 0.35)), x, 0.8, 0)); d.add(at(cbox(0.36, 1.0, 0.012, 0.004, mt.glassTint), x, 0.95, 0.04)); d.add(at(cbox(0.03, 0.24, 0.03, 0.006, gold), x * 0.14, 0.8, 0.055)); }
     d.add(at(cbox(0.36, 0.08, 0.02, 0.004, red), 0, 1.84, 0.08));

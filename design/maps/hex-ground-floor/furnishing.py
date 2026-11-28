@@ -78,7 +78,7 @@ for q in POOLS:   # fountains: on the pool's hexes nearest its back wall, three 
 # and north-east walls, a landing in each corner between them, the last landing the top-floor door's (near where the owner drew its line)
 STAIRZ = ROOMS['hx_stairs_up']; STAIRS = []   # (kind, outline, face)
 _SW = [W2(p) for p in ((38.4, 32.6), (46.3, 32.6), (49.8, 26.5), (45.9, 19.7))]; _SW = [min(FLOORP.exterior.coords, key=lambda c: math.hypot(c[0] - p[0], c[1] - p[1])) for p in _SW]   # (the walls' corners, as the floor has them)
-FL_L, FL_W, LAND_R = 4.6, 1.5, 1.4
+FL_L, FL_W, LAND_R = 4.6, 2.6, 1.9
 def _inw(m, u):
     n = (-u[1], u[0]); return n if FLOORP.contains(Point(m[0] + n[0] * 0.5, m[1] + n[1] * 0.5)) else (u[1], -u[0])
 _lands = []
