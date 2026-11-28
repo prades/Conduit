@@ -4,12 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-11-28
 
-### No build yet · branch `claude/ant-no-horns` (from main `7827d75c`, build `2026-11-17ef`) · the 3D ant without its head horns, its sickles smaller (behind `?engine=3d`)
-- **The ask** (the owner, 2026-11-28): "I kind of want to remove like the weird horns that the ants have." Offered four options (A today, B no head horns, C B and no thorns, D B and the sickles lowered or smaller), the owner: **"D"**, chosen from a description, the pictures still to be seen (`DECISION-LOG.md` 2026-11-28).
-- **What it does** (the 3D view only; the 2D drawing unchanged): every ant the view draws, wild or your clone, has no horns on its head, and its raised front sickles are smaller (`ANT_LOOK.scythe` 1.05 to 0.8: shorter, narrower, held a little lower). Thorns, antennae, jaws, poses and timing unchanged; the bite still swings the sickles.
-- **Also:** `ANT_LOOK` gains switches for the options not chosen (`horns`, `thorns`, `sickleUp`, `antennae`), so another can be built by changing one value.
+### No build yet · branch `claude/ant-no-horns` (from main `7827d75c`, build `2026-11-17ef`) · the 3D ant without its raised sickles (behind `?engine=3d`)
+- **The ask** (the owner, 2026-11-28): "I kind of want to remove like the weird horns that the ants have." First "D" (no head horns, smaller sickles), chosen from a description and built; shown it: "They look the exact same, dude. I seriously can't tell the fucking difference." Then, from a sheet of five pictures at the battle camera: **"3"**, no raised sickles (`DECISION-LOG.md` 2026-11-28).
+- **What it does** (the 3D view only; the 2D drawing unchanged): every ant the view draws, wild or your clone, has no raised front sickles (the big sand arms held up over its head). The head horns, thorns, antennae, the low sickle jaws, the poses and their timing are as before; the bite reads by its jaws, its lunge and its snap. Its bars sit at its head's height.
+- **Also:** `ANT_LOOK` gains switches (`sickles`, `horns`, `thorns`, `sickleUp`, `antennae`), so another option is one value.
 - `design/style-evolution/round2/chamber.js` (`ANT_LOOK`, `buildAnt`), `dist/view3d.js` (made), `docs/VIEW-3D.md` §4.4, `docs/STYLE-EVOLUTION.md`, `docs/DECISION-LOG.md`.
-- **Verified:** see the handoff; pictures of the real game (a card battle, every class and a clone close, the bite, LEAP STRIKE, GROUND SLAM and MANDIBLE FRENZY before and after). **Not seen on an iPad; not playtested.**
+- **Verified:** see the handoff; pictures of the real game (a card battle zoomed in; the bite, LEAP STRIKE, GROUND SLAM and MANDIBLE FRENZY before and after). **Not seen on an iPad; not playtested.**
 
 ### Build `2026-11-17ef` · branch `claude/friendly-thompson-w581x0` · out of a battle, you and your squad stop on a hex's middle
 - **The ask** (the owner, 2026-11-28): "Need to make it to where whenever the player clicks to a new location, it assumes the middle of one of the hex tiles. And so do the followers." (`CARD-BATTLES.md` §2.85)

@@ -186,14 +186,15 @@ function buildRoom(R, P, opt) {
 // and its front pair of legs made sickles held up, swung forward and down on a bite (`open`). Look only ("Look only for now"): the poses are the game's own (walk, open, stand).
 // (size 0.5 with zk 2 is the game's own ant, measure for measure: the game's 3D view, view3d/gameview.js. As the pictures and the test page have it, it is twice as long and half as tall again.)
 const ANT_W = { worker: 20, scout: 22, striker: 28, tank: 36 }, ANT_JAW_LEN = { worker: 0.9, scout: 1.05, striker: 1.15, tank: 1.3 }, ANT_ZK = 1.5;
-const ANT_LOOK = { lift: 1.5, knee: 6, ankle: 3.5, reach: 0.82, scythe: 0.8, jaw: 1.25, spines: 0.8, bk: 1.38, head: 1.08, legW: 1.75, sw: 1.4, antW: 1.6, spread: 0.45, antH: 5, tipAt: 0.6,
+const ANT_LOOK = { lift: 1.5, knee: 6, ankle: 3.5, reach: 0.82, scythe: 1.05, jaw: 1.25, spines: 0.8, bk: 1.38, head: 1.08, legW: 1.75, sw: 1.4, antW: 1.6, spread: 0.45, antH: 5, tipAt: 0.6,
   pal: ['#5a3418', '#b8874a', '#1a0f07'], tip: '#f2e2bd', leg: '#2b1a0d', sick: '#c99c5e', mottle: 0.9,   // (pal: the armour's rust, its sand blotches, its dark plate edges and underside)
-  horns: false, thorns: true, sickleUp: 1, antennae: true };   // (D, the owner's pick, 2026-11-28: no head horns, the sickles smaller: scythe 1.05 to 0.8)
-// THE HORNS (the owner, 2026-11-28: "I kind of want to remove like the weird horns that the ants have"; then "D", chosen from a description, the pictures still to be seen):
-// D is no head horns and the raised sickles smaller (scythe 0.8: shorter, narrower blades held lower; still swung on the bite). The other options stay as switches:
+  horns: true, thorns: true, sickles: false, sickleUp: 1, antennae: true };   // (3, the owner's pick, 2026-11-28: no raised sickles; all else as before)
+// THE HORNS (the owner, 2026-11-28: "I kind of want to remove like the weird horns that the ants have"; "D" from a description, then, shown it, "They look the exact
+// same", and from a sheet of five pictures "3"): the raised sickles are the weird horns, and they are gone (sickles false: nothing of them is built, in any pose; the
+// bite reads by its jaws, its lunge and its snap). The other options stay as switches: sickles true builds them again (scythe their size, sickleUp their height);
 // horns false takes off the head's two back-swept horns; thorns false the three along the thorax's ridge, the waist's and each knee's;
-// sickleUp under 1 holds the raised sickles lower over the head (their rise above the body scaled: 1 today), kept for the bite and its swing (scythe, above, makes them
-// smaller as well as lower); antennae false takes off the two elbowed antennae.
+// sickleUp under 1 holds the raised sickles lower over the head (their rise above the body scaled), scythe (above) makes them smaller as well as lower;
+// antennae false takes off the two elbowed antennae.
 // YOUR CLONE (o.clone): MARK C, TEAL-TINTED ARMOUR. The owner, 2026-11-23, asked which of three marks a clone should wear (design/clones/drafts.js: A teal eyes and a stripe, B a ring at
 // its feet, C teal-tinted armour): "C teal mint". Its whole body tinted teal as if grown in the lab (each colour's hue made the teal's, its saturation and lightness kept in part: the
 // mottle, the plate edges and the sand sickles still read), its eyes teal (#19e6c1, your side's colour in the game's UI: js/draw.js drawHealthBar). Done once to each pose as it is built.
@@ -251,10 +252,10 @@ function buildAnt(P, o) {
     const blade = (pts, mat, lift, th) => { const sh = new T.Shape(pts.map(p => new T.Vector2(p[0] * UB, p[1] * UB))), m = new T.Mesh(new T.ExtrudeGeometry(sh, { depth: Z(th || 1.8), bevelEnabled: false }), mat); m.rotation.x = Math.PI / 2; m.position.y = Z(hz - 0.8) + (lift || 0); if (mat === armour) paint(m); return m; };
     const tipPts = tipO.map(p => [p[0] + 0.004, p[1] + side * 0.004]).concat(tipI.slice().reverse().map(p => [p[0] + 0.004, p[1] - side * 0.004]));   // (the pale point a hair proud of the blade, all round: no two faces in one place)
     g.add(blade(outer.concat(inner.slice().reverse()), armour)); g.add(blade(tipPts, tipM, Z(0.15), 2.1)); }
-  // THE SICKLES (its front legs), in a sand shade of their own: a thick arm up from the thorax's front to an elbow over the head, the blade hanging forward and down from it,
+  // THE SICKLES (its front legs; built only with ANT_LOOK.sickles, off since 2026-11-28: THE HORNS, above), in a sand shade of their own: a thick arm up from the thorax's front to an elbow over the head, the blade hanging forward and down from it,
   // serrated, its point pale. At rest (walking, standing) held high and folded, ready; on the bite (open 0.3, the game's bite pose) swung forward and down at what is in front
   const sc = V.scythe;
-  for (const side of [-1, 1]) {
+  if (V.sickles) for (const side of [-1, 1]) {
     const sh = [0.24 * UB, Z(zb + 2.6), side * 0.13 * UB], ex = (0.3 + 0.18 * strike) * sc, ey = zb + (5.5 * sc + 1.5) * BK * V.sickleUp - 2.5 * strike * sc, elbow = [(0.24 + ex) * UB, Z(ey), side * 0.3 * UB];
     g.add(paint(rodBetween(sh, elbow, 0.026 * s * Math.max(1, sc) * SW, armour, 7))); g.add(at3(new T.Mesh(new T.SphereGeometry(0.028 * s * Math.max(1, sc) * SW, 8, 6), legM), elbow[0], elbow[1], elbow[2]));
     // the blade, a flat curved shape in its own plane (u along it, v across), turned to hang from the elbow
@@ -271,7 +272,7 @@ function buildAnt(P, o) {
     g.add(rodBetween(hip, knee, 0.024 * s * LW, legM, 7)); g.add(rodBetween(knee, ank, 0.017 * s * LW, legM, 7)); g.add(rodBetween(ank, foot, 0.011 * s * LW, legM, 6));
     g.add(at3(new T.Mesh(new T.SphereGeometry(0.026 * s * LW, 8, 6), legM), knee[0], knee[1], knee[2])); if (V.thorns) g.add(cone(knee, [knee[0] - 0.02 * U, knee[1] + Z(1.2 + 1.6 * V.spines), knee[2] + side * 0.05 * U], 0.022 * s * LW, legM)); } });
   if (o.clone) antCloneTint(g);
-  setShadows(g); g.userData.ant = { cls, s, len: 2.95 * UB, top: Z(Math.max(hz + hr + 3, zb + (5.5 * sc + 4) * V.sickleUp)), headAt: [hf * UB, Z(hz), 0], jawTip: [(hf + hL + 0.5 * ml) * UB, Z(hz - 0.8), 0] };
+  setShadows(g); g.userData.ant = { cls, s, len: 2.95 * UB, top: Z(Math.max(hz + hr + 3, V.sickles ? zb + (5.5 * sc + 4) * V.sickleUp : 0)), headAt: [hf * UB, Z(hz), 0], jawTip: [(hf + hL + 0.5 * ml) * UB, Z(hz - 0.8), 0] };
   return g;
 }
 

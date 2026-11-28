@@ -27179,9 +27179,9 @@ function buildRoom(R, P, opt) {
     return { g, parts };
 }
 const ANT_W = { worker: 20, scout: 22, striker: 28, tank: 36 }, ANT_JAW_LEN = { worker: 0.9, scout: 1.05, striker: 1.15, tank: 1.3 }, ANT_ZK = 1.5;
-const ANT_LOOK = { lift: 1.5, knee: 6, ankle: 3.5, reach: 0.82, scythe: 0.8, jaw: 1.25, spines: 0.8, bk: 1.38, head: 1.08, legW: 1.75, sw: 1.4, antW: 1.6, spread: 0.45, antH: 5, tipAt: 0.6,
+const ANT_LOOK = { lift: 1.5, knee: 6, ankle: 3.5, reach: 0.82, scythe: 1.05, jaw: 1.25, spines: 0.8, bk: 1.38, head: 1.08, legW: 1.75, sw: 1.4, antW: 1.6, spread: 0.45, antH: 5, tipAt: 0.6,
     pal: ['#5a3418', '#b8874a', '#1a0f07'], tip: '#f2e2bd', leg: '#2b1a0d', sick: '#c99c5e', mottle: 0.9,
-    horns: false, thorns: true, sickleUp: 1, antennae: true };
+    horns: true, thorns: true, sickles: false, sickleUp: 1, antennae: true };
 const ANT_CLONE = { eye: '#19e6c1', hue: '#3ee6b0', sat: [0.55, 0.25], light: 1.3 };
 function antCloneTint(g) {
     const V = ANT_CLONE, th = {}, hsl = {}, tc = new T.Color(), done = new Set();
@@ -27318,38 +27318,39 @@ function buildAnt(P, o) {
         g.add(blade(tipPts, tipM, Z(0.15), 2.1));
     }
     const sc = V.scythe;
-    for (const side of [-1, 1]) {
-        const sh = [0.24 * UB, Z(zb + 2.6), side * 0.13 * UB], ex = (0.3 + 0.18 * strike) * sc, ey = zb + (5.5 * sc + 1.5) * BK * V.sickleUp - 2.5 * strike * sc, elbow = [(0.24 + ex) * UB, Z(ey), side * 0.3 * UB];
-        g.add(paint(rodBetween(sh, elbow, 0.026 * s * Math.max(1, sc) * SW, armour, 7)));
-        g.add(at3(new T.Mesh(new T.SphereGeometry(0.028 * s * Math.max(1, sc) * SW, 8, 6), legM), elbow[0], elbow[1], elbow[2]));
-        const len = 0.9 * sc, pts = [], N = 9, wAt = u => 0.075 * sc * SW * (1 - u * 0.85), cAt = u => 0.12 * sc * Math.sin(u * Math.PI);
-        for (let i = 0; i <= N; i++) {
-            const u = i / N;
-            pts.push([u * len, cAt(u) + wAt(u)]);
+    if (V.sickles)
+        for (const side of [-1, 1]) {
+            const sh = [0.24 * UB, Z(zb + 2.6), side * 0.13 * UB], ex = (0.3 + 0.18 * strike) * sc, ey = zb + (5.5 * sc + 1.5) * BK * V.sickleUp - 2.5 * strike * sc, elbow = [(0.24 + ex) * UB, Z(ey), side * 0.3 * UB];
+            g.add(paint(rodBetween(sh, elbow, 0.026 * s * Math.max(1, sc) * SW, armour, 7)));
+            g.add(at3(new T.Mesh(new T.SphereGeometry(0.028 * s * Math.max(1, sc) * SW, 8, 6), legM), elbow[0], elbow[1], elbow[2]));
+            const len = 0.9 * sc, pts = [], N = 9, wAt = u => 0.075 * sc * SW * (1 - u * 0.85), cAt = u => 0.12 * sc * Math.sin(u * Math.PI);
+            for (let i = 0; i <= N; i++) {
+                const u = i / N;
+                pts.push([u * len, cAt(u) + wAt(u)]);
+            }
+            const inn = [];
+            for (let i = N; i >= 0; i--) {
+                const u = i / N, bump = i > 0 && i < N && i % 2 === 0 ? 0.05 * sc : 0;
+                inn.push([u * len, cAt(u) - wAt(u) - bump]);
+            }
+            const bm = new T.Mesh(new T.ExtrudeGeometry(new T.Shape(pts.concat(inn).map(p => new T.Vector2(p[0] * UB, p[1] * UB))), { depth: Z(1.2 * SW), bevelEnabled: false }), sickM);
+            const tipShp = new T.Shape([[len * TA, cAt(TA) + wAt(TA) * 1.08], [len, wAt(0) * 0.17], [len, -wAt(0) * 0.17], [len * TA, cAt(TA) - wAt(TA) * 1.08]].map(p => new T.Vector2(p[0] * UB, p[1] * UB))), tm = new T.Mesh(new T.ExtrudeGeometry(tipShp, { depth: Z(1.2 * SW + 0.4), bevelEnabled: false }), tipM);
+            const pivot = new T.Group();
+            pivot.position.set(elbow[0], elbow[1], elbow[2] - Z(0.6));
+            tm.position.z = -Z(0.2);
+            pivot.add(bm);
+            pivot.add(tm);
+            pivot.rotation.z = -0.3 - 0.75 * strike;
+            pivot.rotation.y = -side * (V.spread - 0.22 * strike);
+            pivot.updateMatrixWorld(true);
+            for (const q of [bm, tm]) {
+                q.geometry.applyMatrix4(q.matrixWorld);
+                q.position.set(0, 0, 0);
+                q.rotation.set(0, 0, 0);
+                q.updateMatrix();
+                g.add(q);
+            }
         }
-        const inn = [];
-        for (let i = N; i >= 0; i--) {
-            const u = i / N, bump = i > 0 && i < N && i % 2 === 0 ? 0.05 * sc : 0;
-            inn.push([u * len, cAt(u) - wAt(u) - bump]);
-        }
-        const bm = new T.Mesh(new T.ExtrudeGeometry(new T.Shape(pts.concat(inn).map(p => new T.Vector2(p[0] * UB, p[1] * UB))), { depth: Z(1.2 * SW), bevelEnabled: false }), sickM);
-        const tipShp = new T.Shape([[len * TA, cAt(TA) + wAt(TA) * 1.08], [len, wAt(0) * 0.17], [len, -wAt(0) * 0.17], [len * TA, cAt(TA) - wAt(TA) * 1.08]].map(p => new T.Vector2(p[0] * UB, p[1] * UB))), tm = new T.Mesh(new T.ExtrudeGeometry(tipShp, { depth: Z(1.2 * SW + 0.4), bevelEnabled: false }), tipM);
-        const pivot = new T.Group();
-        pivot.position.set(elbow[0], elbow[1], elbow[2] - Z(0.6));
-        tm.position.z = -Z(0.2);
-        pivot.add(bm);
-        pivot.add(tm);
-        pivot.rotation.z = -0.3 - 0.75 * strike;
-        pivot.rotation.y = -side * (V.spread - 0.22 * strike);
-        pivot.updateMatrixWorld(true);
-        for (const q of [bm, tm]) {
-            q.geometry.applyMatrix4(q.matrixWorld);
-            q.position.set(0, 0, 0);
-            q.rotation.set(0, 0, 0);
-            q.updateMatrix();
-            g.add(q);
-        }
-    }
     ANT_LEGS_3D.forEach((Lg, i) => {
         for (const side of [-1, 1]) {
             const ph = walk * Math.PI * 2 + ((i % 2 === 0) === (side > 0) ? 0 : Math.PI), sw = o.stand ? 0 : Math.sin(ph) * 0.42, up = o.stand ? 0 : Math.pow(Math.max(0, Math.cos(ph)), 0.5) * 5;
@@ -27365,7 +27366,7 @@ function buildAnt(P, o) {
     if (o.clone)
         antCloneTint(g);
     setShadows(g);
-    g.userData.ant = { cls, s, len: 2.95 * UB, top: Z(Math.max(hz + hr + 3, zb + (5.5 * sc + 4) * V.sickleUp)), headAt: [hf * UB, Z(hz), 0], jawTip: [(hf + hL + 0.5 * ml) * UB, Z(hz - 0.8), 0] };
+    g.userData.ant = { cls, s, len: 2.95 * UB, top: Z(Math.max(hz + hr + 3, V.sickles ? zb + (5.5 * sc + 4) * V.sickleUp : 0)), headAt: [hf * UB, Z(hz), 0], jawTip: [(hf + hL + 0.5 * ml) * UB, Z(hz - 0.8), 0] };
     return g;
 }
 function buildForm(c) {
