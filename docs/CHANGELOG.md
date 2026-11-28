@@ -4,6 +4,14 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-11-28
 
+### Build `2026-11-17ei` · branch `claude/ant-no-horns` · the 3D ant without its raised sickles (behind `?engine=3d`)
+- **The ask** (the owner, 2026-11-28): "I kind of want to remove like the weird horns that the ants have." First "D" (no head horns, smaller sickles), chosen from a description and built; shown it: "They look the exact same, dude. I seriously can't tell the fucking difference." Then, from a sheet of five pictures at the battle camera: **"3"**, no raised sickles (`DECISION-LOG.md` 2026-11-28).
+- **What it does** (the 3D view only; the 2D drawing unchanged): every ant the view draws, wild or your clone, has no raised front sickles (the big sand arms held up over its head). The head horns, thorns, antennae, the low sickle jaws, the poses and their timing are as before; the bite reads by its jaws, its lunge and its snap. Its bars sit at its head's height.
+- **Also:** `ANT_LOOK` gains switches (`sickles`, `horns`, `thorns`, `sickleUp`, `antennae`), so another option is one value.
+- `design/style-evolution/round2/chamber.js` (`ANT_LOOK`, `buildAnt`), `dist/view3d.js` (made), `docs/VIEW-3D.md` §4.4, `docs/STYLE-EVOLUTION.md`, `docs/DECISION-LOG.md`.
+- **Verified:** see the handoff; pictures of the real game (a card battle zoomed in; the bite, LEAP STRIKE, GROUND SLAM and MANDIBLE FRENZY before and after). **Not seen on an iPad; not playtested.**
+
+
 ### Build `2026-11-17eh` · branch `claude/start-game-project-HSh7Z` · the hexagon ground floor, stage 1, behind `?hexfloor`
 - **The ask** (the owner, 2026-11-28, of the approved draft 5 of their map): "Save and create".
 - **What it does, only with `?hexfloor` in the address:** the new ground floor's eight rooms are in the map (the Crystal Chamber, the Server Room, the Warehouse, the stairs up, the Main Hallway, the way to the Observation Deck, the stairs hallway and the Lounge), with every wall flat, at 60°, upright or at 120°, in the 3D view (its slanted walls built straight, in the lab's look) and in the 2D game. You start in the Main Hallway. The stairs in the stairs hallway go down to the Experiment Lab (a stairwell in its south-east corner) and the far end of the way to the deck goes up to the Observation Deck (a stairwell at its north); both come back. Without the switch nothing changes.
@@ -14,6 +22,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The agent's, provisional:** where the four stairwells stand, the Lounge's size (about 4 tiles deep) and the stairs hallway's width (about 5½ tiles).
 - `design/maps/hex-ground-floor/rooms.py` and `rooms.json` (the rooms cut from draft 5), `tools/hexfloor.js` (new, makes `js/hexfloormap.js`), `js/facilitymap.js` (`HEX_FLOOR_ON`), `js/facilityplay.js` (`hexFloorStart`), `js/facilitynet.js` (the rooms' names), `view3d/gamemap.js`, `design/style-evolution/live/floor.js`, `tests/hexfloor.js` (new); generated files.
 - **Verified:** `tests/hexfloor.js` (new, 9 checks) and the suites in the handoff; in a real browser (3D and 2D) every room is reached on foot from the Main Hallway and all four stair ends take you through, the squad following. **Not playtested; not seen on an iPad.**
+
 ### Build `2026-11-17eg` · branch `claude/friendly-thompson-w581x0` · Technicians strike from the hex next to their enemy
 - **The ask** (the owner, 2026-11-28, told Technicians fighting up close mostly stood off the hexes): "Why do the technicians mostly stay off [hexes]? Let them operate." (`CARD-BATTLES.md` §2.85)
 - **Why they did:** a Technician walked in to 0.8 tiles before striking; hexes' middles are a tile apart, so there was rarely a free one that near its enemy, and the settling rule took no hex farther off.
