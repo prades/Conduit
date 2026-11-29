@@ -126,13 +126,10 @@ add('lab_hallway', 'R', 'charger', [(35.4, 20.9)])
 add('lab_hallway', 'R', 'sentry', [(35.4, 25.5)])
 add('crystal_chamber', 'R', 'sentry', [(8.6, 9.6)])
 # THE LOUNGE (small: laid by hand along its wall): three sofas against the lounge wall, a coffee table before each, the coffee machine and the whiteboard at its ends, plants
-for x in (18.6, 22.4, 26.2):
+# (the owner, 2026-11-29: "reassemble the lobby to where there's just couches along the wall facing outward, and then put some paintings up"; asked which is the lobby: "The Lounge"): four
+# couches in a row along the Lounge's wall, their backs to it, facing out into the room, a painting on the wall over each; nothing else
+for x in (17.9, 21.0, 24.1, 27.2):
     add('lounge', 'N', 'sofa', [(x, 19.2), (x + 1, 19.2)])
-    add('lounge', 'N', 'coffee table', [(x + 0.5, 18.0)])
-add('lounge', 'N', 'coffee machine', [(17.8, 16.8)])
-add('lounge', 'R', 'whiteboard', [(29.4, 17.2)])
-add('lounge', 'R', 'plant', [(29.4, 19.2)])
-add('lounge', 'R', 'beanbags', [(20.5, 16.6), (24.3, 16.6)])
 # THE WALL RUNS
 WALLS = {}; OPENS = []
 for r in R['rooms']:
@@ -146,7 +143,7 @@ for wl in json.load(open(os.path.join(HERE, 'draft-5-chosen.json')))['walls']:  
         if poly.buffer(0.05).intersects(seg): WALLS.setdefault(rid, []).append(seg)
 KEEP = list(OPENS) + [LineString([(19.0, 38.5), (22.5, 38.5)])]   # (the ways between rooms, and the arena's door: kept clear)
 KEEP += [q['poly'] for q in POOLS] + [STAIRZ.intersection(FLOORP.buffer(0)).buffer(-0.0)] if False else [q['poly'] for q in POOLS]
-for (a, b) in (((-1.9, 16.1), (0.3, 17.7)), ((3.5, 31.4), (7, 32.6))):   # (the lab bay's stairwell down to the Cold Storage, and the deck's)   # the stairwells (tools/hexfloor.js portals), kept clear
+for (a, b) in (((-1.9, 16.1), (0.3, 17.7)),):   # (the lab bay's stairwell down to the Cold Storage, and the deck's)   # the stairwells (tools/hexfloor.js portals), kept clear
     KEEP.append(Polygon([(a[0] + OFF[0], a[1] + OFF[1]), (b[0] + OFF[0], a[1] + OFF[1]), (b[0] + OFF[0], b[1] + OFF[1]), (a[0] + OFF[0], b[1] + OFF[1])]))
 def ring(room, clear=1.3):   # the free hexes against its walls, in order round the room
     poly = ROOMS[room]; W = WALLS.get(room, []); c = poly.centroid; out = []
@@ -208,16 +205,23 @@ run('crystal_chamber', 'R', [None, 'generator', None, None, None, 'floodlight', 
 # THE SERVER ROOM'S MIDDLE (the owner, 2026-11-28: "servers are going to stay in little rows in the middle. Just make sure that they're not taking up the hallway"): short rows of four down the floor's
 # 60 degree line in its north block, an aisle between rows and a hex's gap from the wall racks; nothing in the way through, the room's south strip from the west openings to the Warehouse and the Lounge
 LANE = Polygon([(9.0 + OFF[0], 4.5 + OFF[1]), (13.5 + OFF[0], 9.5 + OFF[1]), (35 + OFF[0], 12.0 + OFF[1]), (35 + OFF[0], 20 + OFF[1]), (14 + OFF[0], 20 + OFF[1]), (9.0 + OFF[0], 12.5 + OFF[1])])
-for x0 in (14.6, 17.0, 19.4, 21.8, 24.2):
+for x0 in (16.2, 19.6, 23.0):   # (three rows since the owner's "remove some of the servers ... make it easier to walk around ... Take them off of the walls. Just have a few server racks in the middle", 2026-11-29; five before, and racks round the walls)
     pts = [(x0 + 0.5 * i, 3.0 + H * i) for i in range(4)]
     if any(LANE.contains(Point(x + OFF[0], y + OFF[1])) for (x, y) in pts): continue
     add('front_lobby', 'N', 'server racks (a row in the middle)', pts)
-run('front_lobby', 'N', ['server racks (a diagonal row)'], 'corner cooling unit')
-run('front_lobby', 'N', ['server racks (a diagonal row)'], None)   # (a second pass: the hexes the first left by the walls)
+run('front_lobby', 'N', [None], 'corner cooling unit')   # (its walls bare but for the corners' cooling units)
 run('show_room', 'N', ['pallet racks'], 'corner shelving')
 run('lab_hallway', 'R', ['vending machine', 'cooler', 'bin', 'plant', 'floodlight', 'plant'], 'corner planter')
 run('hx_stairs_hallway', 'R', ['plant', None, 'floodlight', None], 'corner planter')
-run('hx_observation_way', 'R', ['plant', None, 'floodlight', None], 'corner planter')
+# THE OBSERVATORY (the owner, 2026-11-29: "make the observatory a part of the facility as well, and lay that out in a neat fashion"; asked how: "Area 7 becomes it"): telescopes evenly round
+# its outer walls, a planter in each corner, and in the middle two couches back to back with a table at each end
+run('hx_observation_way', 'R', ['telescope', None, None], 'corner planter')
+_oc = ROOMS['hx_observation_way'].centroid; _oh = hx(_oc.x - 0.5, _oc.y)
+for dy_, lab_ in ((-H, 'sofa (facing north)'), (H, 'sofa')):
+    hs_ = [(_oh[0] + (0.5 if dy_ else 0), _oh[1] + dy_), (_oh[0] + 1 + (0.5 if dy_ else 0), _oh[1] + dy_)]
+    if all(ROOMS['hx_observation_way'].contains(Point(*q)) and (round(q[0], 2), round(q[1], 2)) not in TAKEN for q in hs_):
+        for q in hs_: TAKEN.add((round(q[0], 2), round(q[1], 2)))
+        P.append(('hx_observation_way', 'N', lab_, hs_))
 # the Warehouse's floor: crates and barrels stacked against its racks, a cart and a locker by the way in
 add('show_room', 'X', 'six-sided crates', [(39.0, 3.0), (40.0, 3.0), (39.5, 3.9)])
 add('show_room', 'X', 'six-sided barrels', [(45.5, 4.6), (46.0, 5.5)])
@@ -275,7 +279,7 @@ o.append('</svg>'); open(os.path.join(HERE, 'furnishing.svg'), 'w').write('\n'.j
 KIND = {   # label -> (kind, one prop a hex?, id for a station's prop, station kind)
     'generator': ('generator', 1), 'console': ('console', 1), 'tuning bench (was Teleport Room 1)': ('console', 0, 'console_2', 'tune_bench'), 'sentry': ('sentry', 1),
     'junction (the electrical domain\'s door beside it)': ('junction', 0, 'junction', 'junction'), 'stair door down to the electrical domain': ('hexhatch', 0),
-    'server racks (a diagonal row)': ('hexrack', 1), 'server racks (a row in the middle)': ('hexrack', 1), 'sofa': ('hexsofa', 0), 'coffee table': ('hextable', 1), 'beanbags': ('beanbag', 1), 'coffee machine': ('hexcoffee', 1),
+    'server racks (a diagonal row)': ('hexrack', 1), 'server racks (a row in the middle)': ('hexrack', 1), 'sofa': ('hexsofa', 0), 'sofa (facing north)': ('hexsofa', 0), 'telescope': ('telescope', 1), 'coffee table': ('hextable', 1), 'beanbags': ('beanbag', 1), 'coffee machine': ('hexcoffee', 1),
     'whiteboard': ('whiteboard_stand', 1), 'plant': ('plant', 1), 'pallet racks': ('hexpallet', 1), 'mech bay': ('mech_bay', 0, 'mech_bay', 'mech_bay'),
     'six-sided crates': ('hexcrate', 1), 'six-sided barrels': ('hexbarrel', 1), 'cart': ('cart', 1), 'locker': ('locker', 1),
     'staircase up (barred: the floor above is not built)': ('hexstairs', 0), 'floodlight': ('floodlight', 1), 'six-sided crate stack': ('hexcrate_stack', 1),
@@ -332,7 +336,9 @@ for room, k, label, hs in P:
     else:
         xs = [h[0] for h in hs]; ys = [h[1] for h in hs]; x0, x1, y0, y1 = min(xs) - 0.47, max(xs) + 0.47, min(ys) - 0.45, max(ys) + 0.45
         if kind in ('hexsofa', 'hexbench'): y0, y1 = (y0 + y1) / 2 - 0.3, (y0 + y1) / 2 + 0.36
+        if kind == 'hexsofa' and room == 'lounge': kind = 'hexsofaart'   # (the Lounge's: a painting on the wall over it)
         pr = {'id': kd[2] if len(kd) > 2 else pid(kind), 'room': room, 'shape': 'poly', 'poly': [topx(q) for q in [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]], 'status': 'placed', 'kind': kind}
+        if kind == 'hexsofaart' or label == 'sofa (facing north)': pr['face'] = round(math.pi, 4)   # (its back to the south, looking north)
         props.append(pr)
         if len(kd) > 3: stations.append({'id': 'st_' + kd[3], 'room': room, 'prop': kd[2], 'kind': kd[3]})
 # the electrical domain's door: in front of the hatch, shut until the junction is repaired (as today's, js/facilityportals.js)

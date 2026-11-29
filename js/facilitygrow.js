@@ -38,6 +38,7 @@ function hexFloorApply(M, H) {
         for (const k of Object.keys(M)) if (k !== "rooms" && k !== "levels" && Array.isArray(M[k])) M[k] = M[k].filter(o => !o || typeof o !== "object" || !names(o).some(id => cut.has(id)));
         const pk = new Set(M.props.map(p => p.id)); M.stations = M.stations.filter(s => !s.prop || pk.has(s.prop)); M._hexCut = Array.from(cut); }
     for (const i of M.interiors) if (i.under && gone.has(i.under)) i.under = H.rooms[0].id;   /* (a part of the map drawn under a room that went: under the one floor now) */
+    for (const r of M.relays || []) { if (Array.isArray(r.powers)) r.powers = r.powers.filter(id => M.rooms.some(q => q.id === id)); if (Array.isArray(r.feeds)) r.feeds = r.feeds.filter(id => M.props.some(q => q.id === id)); }   /* (a relay that stays no longer names a room or a prop that went) */
     M._hexFloor = new Set(H.rooms.map(r => r.id));
     return M;
 }

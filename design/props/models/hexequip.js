@@ -81,6 +81,19 @@
     for (const x of [-0.5, 0.5]) g.add(at(cbox(0.4, px(10), 0.08, 0.04, fabDk), x, seatH + px(9), -0.12));   // the back cushions
     return { g };
   }
+  // THE LOUNGE'S COUCH WITH ITS PAINTING (the owner, 2026-11-29: "just couches along the wall facing outward, and then put some paintings up"): the sofa, and on the wall behind it a
+  // framed painting in a gold frame, one of three (s0 a teal horizon, s1 a violet crystal, s2 an amber sun): the look is the agent's, provisional
+  const ART = [['#0f2f3a', '#2ec7b0', '#dff8ff'], ['#1a1236', '#9a5cff', '#e9dcff'], ['#33200c', '#f2b13a', '#fff3d6']];
+  function sofaart(i) {
+    const B = sofa(), g = B.g, c = ART[i % 3], gold2 = S.std('#d9b45a', 0.85, 0.3);
+    g.add(at(cbox(1.5, 0.74, 0.05, 0.012, gold2), 0, 1.22, -0.33));
+    const cv = decal(1.36, 0.6, (x, w, h) => { x.fillStyle = c[0]; x.fillRect(0, 0, w, h); x.fillStyle = c[1];
+      if (i % 3 === 0) { x.fillRect(0, h * 0.55, w, h * 0.45); x.fillStyle = c[2]; x.fillRect(0, h * 0.53, w, h * 0.03); x.beginPath(); x.arc(w * 0.7, h * 0.3, h * 0.12, 0, 7); x.fill(); }
+      else if (i % 3 === 1) { x.beginPath(); x.moveTo(w * 0.5, h * 0.1); x.lineTo(w * 0.62, h * 0.5); x.lineTo(w * 0.5, h * 0.9); x.lineTo(w * 0.38, h * 0.5); x.fill(); x.fillStyle = c[2]; x.beginPath(); x.moveTo(w * 0.5, h * 0.1); x.lineTo(w * 0.56, h * 0.5); x.lineTo(w * 0.5, h * 0.9); x.fill(); }
+      else { x.beginPath(); x.arc(w * 0.5, h * 0.62, h * 0.34, 0, 7); x.fill(); x.fillStyle = c[0]; x.fillRect(0, h * 0.62, w, h); x.fillStyle = c[2]; for (let k = 0; k < 4; k++) x.fillRect(w * 0.2, h * (0.68 + k * 0.07), w * 0.6, h * 0.02); } });
+    g.add(at(cv, 0, 1.22, -0.3));
+    return { g };
+  }
   function table() {
     const g = G(); g.add(at(hexB(R * 0.32, px(9), steelDk, 0.01), 0, 0, 0)); g.add(at(hexB(R * 0.9, px(2.5), mt.wood, 0.01), 0, px(9), 0)); g.add(at(hexB(R * 0.86, px(0.6), cap, 0.002), 0, px(11.5), 0));
     g.add(at(cbox(0.14, px(1.2), 0.1, 0.01, S.std('#d83a3a', 0.1, 0.6)), 0.12, px(12.3), 0.05)); g.add(at(new T.Mesh(new T.CylinderGeometry(0.035, 0.03, px(6), 12), cap), -0.15, px(15), -0.05));   // a magazine, a mug
@@ -241,9 +254,10 @@
     const t = G(); t.rotation.y = -phi; t.add(inner); const g = G(); t.position.set(-cx, 0, -cz); g.add(t); return { g };
   }
   KINDS.grandstair = grandstair; KINDS.hexfountain = fountain;
-  const variants = Object.keys(KINDS).concat(['hexsofa.2x1', 'hexbench.2x1', 'hexstairs']).filter(v => v !== 'hexsofa' && v !== 'hexbench').concat(USED);
+  const variants = Object.keys(KINDS).concat(['hexsofa.2x1', 'hexbench.2x1', 'hexstairs', 'hexsofaart.s0', 'hexsofaart.s1', 'hexsofaart.s2']).filter(v => v !== 'hexsofa' && v !== 'hexbench').concat(USED);
   PROPS.hexequip = { variants, canvas: [1900, 1700], exposure: 0.95, build(name) {
     const [kind, v] = name.split('.');
+    if (kind === 'hexsofaart') return sofaart(+(v || 's0').slice(1));
     if (KINDS[kind]) return KINDS[kind]();
     if (kind === 'hexstairs') return stairs(v !== 'open');   // (the game's: barred, the floor above is not built)
     if (CORNERS[kind]) return CORNERS[kind](v || 'c60');      // (the drafts' sheets: unturned)

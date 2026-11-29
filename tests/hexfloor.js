@@ -20,7 +20,7 @@ function game(search) {
     return code => vm.runInContext(code, context);
 }
 const ROOMS = ['lab_hallway'];   // (ONE FLOOR: the owner, 2026-11-28, "the facility needs to be one whole area now ... we're getting rid of the rooms idea")
-const GONE = ['teleport_room_1', 'security_room', 'lab_passage', 'teleport_stair_room', 'teleport_room_2', 'crystal_chamber', 'front_lobby', 'show_room', 'lounge', 'experiment_lab'];
+const GONE = ['teleport_room_1', 'security_room', 'lab_passage', 'teleport_stair_room', 'teleport_room_2', 'crystal_chamber', 'front_lobby', 'show_room', 'lounge', 'experiment_lab', 'observation_deck'];
 
 group('the made file');
 check('js/hexfloormap.js is what tools/hexfloor.js makes from rooms.json (run the tool after changing the rooms)', () => {
@@ -63,13 +63,13 @@ check('the map with it is valid (no errors)', () => {
 check("every room is joined to the Main Hallway, the floor to the arena by the hallway's door as today, to the Experiment Lab and the Observation Deck by its stairs, and on to the Cold Storage", () => {
     const r = JSON.parse(on(`(() => { const F = facilityBuild({ snap: true }), nb = new Map(); for (const c of F.connections) { for (const a of c.rooms) { if (!nb.has(a)) nb.set(a, new Set()); for (const b of c.rooms) if (b !== a) nb.get(a).add(b); } }
         const seen = new Set(['lab_hallway']), q = ['lab_hallway']; while (q.length) { const a = q.shift(); for (const b of nb.get(a) || []) if (!seen.has(b)) { seen.add(b); q.push(b); } }
-        return JSON.stringify({ all: ${JSON.stringify(ROOMS)}.filter(id => !seen.has(id)), lab: true, deck: seen.has('observation_deck'), arena: seen.has('arena'), cold: seen.has('cold_storage') }); })()`));
+        return JSON.stringify({ all: ${JSON.stringify(ROOMS)}.filter(id => !seen.has(id)), lab: true, deck: true, arena: seen.has('arena'), cold: seen.has('cold_storage') }); })()`));
     same(JSON.stringify(r.all), '[]', 'rooms not reached'); ok(r.lab, 'the Experiment Lab'); ok(r.deck, 'the Observation Deck'); ok(r.arena, 'the arena'); ok(r.cold, 'the Cold Storage');
 });
 check('its stairs come in pairs that lead to each other, each on floor', () => {
     const r = JSON.parse(on(`(() => { const F = facilityBuild({ snap: true }), P = F.portals.filter(p => /hx/.test(p.id) || /^portal_(lab_cold|cold_lab)$/.test(p.id)); return JSON.stringify(P.map(p => ({ id: p.id, back: (F.portals.find(q => q.id === p.to) || {}).to === p.id,
         on: facilityWalkable((p.rect[0] + p.rect[2]) / 2, (p.rect[1] + p.rect[3]) / 2, F) && facilityWalkable(p.arrive[0], p.arrive[1], F) }))); })()`));
-    same(r.length, 4, 'stair ends'); for (const p of r) { ok(p.back, p.id + ' leads back'); ok(p.on, p.id + ' on floor'); }
+    same(r.length, 2, 'stair ends (the Cold Storage stairwell and its other end; the observatory is area 7 of the floor, no stairs)'); for (const p of r) { ok(p.back, p.id + ' leads back'); ok(p.on, p.id + ' on floor'); }
 });
 check('nothing of the map is left out: the electrical domain is reached by its door by the junction', () => { same(on('JSON.stringify(FACILITY_MAP._hexCut || [])'), '[]', 'left out'); });
 check('its furnishing is in (approved 2026-11-28): every piece a kind with a sheet; the junction, mech bay, charger and tuning bench back with their stations; the electrical domain\'s door by the junction, shut until it is repaired', () => {

@@ -21,15 +21,12 @@ const portals = [
   // THE EXPERIMENT LAB is a bay of the floor now (rooms.py LAB): no stairs to it; its stairwell down to the Cold Storage is in the bay, today's id, so the Cold Storage's end leads back to it
   { id: 'portal_lab_cold', room: ONE, rect: px([-1.5, 16.3]).concat(px([-0.1, 17.5])), arrive: px([1.6, 16.9]), to: 'portal_cold_lab', label: 'COLD STORAGE', kind: 'stairs_down', well: true,
     note: 'The stairwell down to the Cold Storage, in the Experiment Lab\'s bay off the stairs hallway.' },
-  { id: 'portal_hx_deck', room: ONE, rect: px([3.5, 31.4]).concat(px([7, 32.6])), arrive: px([5.2, 29.4]), to: 'portal_deck_hx', label: 'OBSERVATION DECK', kind: 'stairs_up', well: true,
-    note: 'The way up to the Observation Deck, at the far end of area 7 of the owner\'s map.' },
-  { id: 'portal_deck_hx', room: 'observation_deck', rect: [230, 790, 270, 820], arrive: [250, 845], to: 'portal_hx_deck', label: 'GROUND FLOOR', kind: 'stairs_down', well: true,
-    note: 'The way back down to the ground floor, at the north of the Observation Deck (while the hexagon floor is built: ?hexfloor).' },
+  // (THE OBSERVATORY is area 7 of the floor now, the owner, 2026-11-29: no stairs up; today's raised Observation Deck room goes with the switch)
 ];
-connections.push({ id: 'conn_lab_cold', rooms: [ONE, 'cold_annex'], portal: 'portal_lab_cold' }, { id: 'conn_hx_deck', rooms: [ONE, 'observation_deck'], portal: 'portal_hx_deck' });
+connections.push({ id: 'conn_lab_cold', rooms: [ONE, 'cold_annex'], portal: 'portal_lab_cold' });
 // what goes: today's ground-floor rooms the floor has no place for (Teleport Room 1 and the Security Room, removed by the owner; the narrow passage; Teleport Room 2 and its stair room, replaced by
 // the stairs up in area 5); and everything in today's rooms the floor takes the ids of (their props, lights, doors), but what `keep` names: the hallway's door and steps down into the arena
-const removes = ['teleport_room_1', 'security_room', 'lab_passage', 'teleport_stair_room', 'teleport_room_2', 'crystal_chamber', 'front_lobby', 'show_room', 'lounge', 'experiment_lab'];   // (and today's rooms the one floor takes the place of)
+const removes = ['teleport_room_1', 'security_room', 'lab_passage', 'teleport_stair_room', 'teleport_room_2', 'crystal_chamber', 'front_lobby', 'show_room', 'lounge', 'experiment_lab', 'observation_deck'];   // (and today's rooms the one floor takes the place of)
 const replaces = rooms.filter(r => r.id.slice(0, 3) !== 'hx_').map(r => r.id);
 const keep = ['door_arena_hallway', 'conn_arena_hallway', 'r_arena_steps'];
 // the Experiment Lab is in the floor's way (drawn where areas 7 and 8 are): it goes to a part of the map of its own, reached by its stairs (192 tiles west: nothing else is out there)
