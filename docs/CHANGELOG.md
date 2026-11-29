@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-11-29
 
+### Build `2026-11-17ez` · branch `claude/zen-cerf-3m8mq5` · the dealt cards checked in a real browser and by a soak; three seams closed
+- **The ask** (the owner, 2026-11-29): "We do need to make sure that these can be implemented and can work. Seamlessly."
+- **What it does:** a chance attack whose turn was only a walk is kept for the next hand; QUICK STEP's hint promises its hit only when it can land it; the battle pop-up names the tactic cards a follower wears and what a card has left on it. A soak test plays 24 random battles. `docs/DEALT-CARDS.md` §4.7.
+- `js/cardbattle.js`, `tests/cardbattle.js`, `design/battle/` (four pictures from the real browser).
+- **Verified:** `tests/cardbattle.js` (the soak among it), the real-browser passes of §4.7, and the full run in the handoff. **Not playtested by a person; not seen on an iPad.**
+
 ### Build `2026-11-17ey` · branch `claude/zen-cerf-3m8mq5` · four more chance cards, nine more tactic cards; a deck holds 2 chance cards
 - **The ask** (the owner, 2026-11-29): "Push and make more cards of every type." (Builds `eu` to `ex` went to main at that word.)
 - **What it does:** chance cards TAG TEAM (Brawlers), OVERCHARGE and REDRAW (Mages), COVER (Technicians): twelve in all. Tactic cards LUCKY DRAW, SLEIGHT, STACKED DECK, SECOND WIND, FINISHER, ENCORE, SHOWSTOPPER, SAPPER, SHIELD BASH: twenty-one in all; Series 2's pool 79 → 88. **A deck now holds 2 of its class's four chance cards, picked as it is made** (the agent's, provisional). `docs/DEALT-CARDS.md` §4.6.

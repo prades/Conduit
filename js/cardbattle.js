@@ -1115,6 +1115,7 @@ function cardBattlePlay(f, kind, id, target, fire) {
         if (!walk) return say("NO WAY THROUGH");
         _cb.turn = { who: "act", f, kind, id: kind === "move" ? id : null, target, t0: _cbF(), hit: 0, fired: false, saved: null, walk, wi: 0, arrived: 0 }; _cb.acted.add(f);
         if (chance && chance.step) { _cb.turn.quick = true; _cb.turn.chance = chance.name; }   // (QUICK STEP: its hit follows its walk, _cbQuickHit)
+        else if (chance && _cb.decks) { const D = _cb.decks.get(f), h = D && D.hand.find(c => c.kind === "chance" && CARD_CHANCE[c.id] === chance); if (h) h.kept = true; }   // (a chance attack that only walked is not lost: it is in its next hand, _cbDeal)
         _cbRefresh(); return true;
     }
     const S = def && _cb.lay && typeof cardShapeFor === "function" ? cardShapeFor(f, kind, id, aimK === "any" ? null : aim) : null;
@@ -1420,6 +1421,12 @@ const CARD_CHANCE = {
     cover:         { name: "COVER", role: "camper", self: true, cover: true, fx: "Until its next turn, the next hit on an ally beside it lands on it instead." },
 };
 CARD_BATTLE.chance = true;
+// what the pop-up says of a follower beside its level (docs/DEALT-CARDS.md §4.7): what a card has left on it (a guard card's twist, COVER, FOCUS, BRACED) and the TACTIC cards it wears, by name
+function _cbStateWords(f) {
+    let s = (f._cbPerfect ? " · PERFECT BLOCK" : "") + (f._cbCounter ? " · COUNTER" : "") + (f._cbCover ? " · COVERING" : "") + (f._cbFocus > 1 ? " · FOCUSED" : "") + (f._braced ? " · BRACED" : "");
+    if (Array.isArray(f.cards) && typeof equipCard === "function") { const n = []; for (const id of f.cards) { const c = id ? equipCard(id) : null; if (c && c.tactic && n.indexOf(c.name) < 0) n.push(c.name); } if (n.length) s += " · " + n.join(" + "); }
+    return _cbEsc(s);
+}
 function _cbTactic(f, kind) { return f && f.cards && typeof equipTactic === "function" ? equipTactic(f, kind) : null; }   // (a TACTIC card it wears: js/cards.js EQUIP_TACTICS)
 function cardBattleCover(target, source) {   // COVER: the follower that takes this hit for `target`, or null (js/helpers.js applyDamage)
     if (_cb.phase !== "on" || !target || !source || _cb.foes.indexOf(source) < 0 || typeof followerNextTo !== "function") return null;
@@ -1475,7 +1482,8 @@ function cardBattleUltChance(f) { const u = typeof followerUltimate === "functio
 function _cbDeal(f) {
     if (!f || (typeof player !== "undefined" && f === player)) return null;
     const fresh = !_cb.decks.get(f), D = _cbDeckOf(f), sl = _cbTactic(f, "sleight"), N = Math.max(1, CARD_BATTLE.deal.hand + (sl ? sl.extra : 0) - (f._cbShort || 0)); f._cbShort = 0;   // (SLEIGHT, a tactic card: a bigger hand; OVERCHARGE: a card short, once)
-    for (const c of D.hand) if (c.kind !== "ult" && !c.extra) D.discard.push(c); D.hand = [];
+    const kept = D.hand.filter(c => c.kept);   // (a chance attack whose turn was only its walk: kept for this hand)
+    for (const c of D.hand) if (c.kind !== "ult" && !c.extra && !c.kept) D.discard.push(c); D.hand = []; for (const c of kept) { c.kept = false; D.hand.push(c); }
     if (fresh && _cbTactic(f, "stacked_deck")) { const i = D.deck.findIndex(c => c.kind === "chance"); if (i >= 0) D.hand.push(D.deck.splice(i, 1)[0]); }   // (STACKED DECK: its first hand holds a chance card)
     const pu = cardBattleUltChance(f); if (pu > 0 && _cbRnd() < pu) D.hand.push({ kind: "ult", id: null });   // (its Ultimate, by its meter)
     for (let guard = 0; D.hand.length < N && guard < 60; guard++) {
@@ -1562,7 +1570,7 @@ function cardBattleScreen() {
             return { f, you: true, key: "you|" + (W ? W.id : ""), html: '<div class="cb-head"><canvas class="cb-pt" width="52" height="52"></canvas><div class="cb-hw"><b class="cb-name">YOU</b><i class="cb-sub">' + _cbEsc((typeof className === "function" ? className(playerClassKey) : "GUNSLINGER") + (W ? " · " + W.name + " LV " + (typeof weaponLevelOf === "function" ? weaponLevelOf(W.id) : 1) : _cbYouKind() === "serum" ? " · " + _cbSerums() + (_cbSerums() === 1 ? " SERUM" : " SERUMS") : "")) + '</i><i class="cb-hbar"><u style="width:' + Math.round(hp / mx * 100) + '%"></u></i></div><span class="cb-hpn">' + hp + "/" + mx + '</span></div><div class="cb-cards">' + cardBattleCards(f).map(_cbCardHTML).join("") + '</div>', col, down: false }; }
         const down = !_cbAlive(f), hp = Math.max(0, Math.round(f.health || 0)), mx = Math.round(f.maxHealth || 0), k = mx ? Math.max(0, Math.min(1, hp / mx)) : 0;
         const nm = typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "FOLLOWER", cards = down ? [] : cardBattleCards(f);
-        return { f, key: (f.uid || nm) + "|" + f.evolved + "|" + f.element, html: '<div class="cb-head"><canvas class="cb-pt" width="52" height="52"></canvas><div class="cb-hw"><b class="cb-name">' + _cbEsc(nm) + '</b><i class="cb-sub">LV ' + (f.level || 1) + (_cbTank(f) ? " · TANK" : "") + (f._cbBlock && !down ? " · BLOCKING" : "") + (down ? " · DOWN" : "") + (!down && cardBattleDealt() && _cb.decks.has(f) ? " · DECK " + _cb.decks.get(f).deck.length : "") + '</i><i class="cb-hbar"><u style="width:' + Math.round(k * 100) + '%"></u></i></div><span class="cb-hpn">' + hp + "/" + mx + '</span></div><div class="cb-cards">' + _cbCardsHTML(cards) + '</div>', col: _cbCol(f), down }; });
+        return { f, key: (f.uid || nm) + "|" + f.evolved + "|" + f.element, html: '<div class="cb-head"><canvas class="cb-pt" width="52" height="52"></canvas><div class="cb-hw"><b class="cb-name">' + _cbEsc(nm) + '</b><i class="cb-sub">LV ' + (f.level || 1) + (_cbTank(f) ? " · TANK" : "") + (f._cbBlock && !down ? " · BLOCKING" : "") + (down ? " · DOWN" : "") + (!down && cardBattleDealt() && _cb.decks.has(f) ? " · DECK " + _cb.decks.get(f).deck.length : "") + (down ? "" : _cbStateWords(f)) + '</i><i class="cb-hbar"><u style="width:' + Math.round(k * 100) + '%"></u></i></div><span class="cb-hpn">' + hp + "/" + mx + '</span></div><div class="cb-cards">' + _cbCardsHTML(cards) + '</div>', col: _cbCol(f), down }; });
     { const T = _cb.turn, nm = a => a ? (a === player ? "YOU" : typeof unitTypeLabel === "function" && _cbMine(a) ? unitTypeLabel(a) : typeof targetName === "function" ? targetName(a) : "") : "";
       const mv = T && T.lost ? " · " + T.lostWord : T && T.walk ? " · MOVES " + T.walk.length + (T.walk.length === 1 ? " TILE" : " TILES") : "";   // (a walk instead of its card or its bite: §2.39; a turn lost to a status: §2.52)
       const txt = !T ? "" : T.who === "you" ? (_cb.say && _cbF() < _cb.say.until ? _cb.say.text : "YOUR TURN · " + (() => { const n = _cbSquad().filter(f => !_cb.acted.has(f)).length + (_cbYouTurn() ? 1 : 0); return n > 1 ? n + " TO PLAY" : "DRAG A CARD ONTO THE FIGHT"; })()) : T.who === "act" ? nm(T.f) + (mv || " · " + (T.kind === "shoot" ? "SHOOT" : T.kind === "smash" ? "SMASH" : T.kind === "serum" ? "HEALING SERUM" : T.chance ? T.chance : T.kind === "ult" ? "ULTIMATE" : T.kind === "move" && typeof MOVES !== "undefined" && MOVES[T.id] ? MOVES[T.id].name : "BASIC ATTACK")) : T.run ? "RUNNING · " + nm(T.a) + "'S LAST HIT" : T.field && typeof cardUltBanner === "function" ? cardUltBanner() : "ENEMY TURN · " + nm(T.a) + mv;
@@ -1677,7 +1685,8 @@ function cardBattlePreview(f, kind, id, target) {
     if (aimK === "tile" && !aim) { if (!foe) return null; const q = _cbSq(foe), h = cardHex(q[0], q[1]); aim = { x: h[0], y: h[1], tile: true }; }
     if (aimK === "foe") aim = foe;
     const reachT = aimK === "tile" ? aim : foe;
-    if (kind !== "ult" && _cb.lay && aimK !== "any" && !_cbCanHit(f, reachT, kind, id)) return _cbWalkPath(f, reachT, kind, id) ? { text: chanceP && chanceP.step ? "MOVES IN, THEN HITS" : "MOVES IN FIRST", ok: "walk" } : { text: "NO WAY THROUGH", ok: "no" };
+    if (kind !== "ult" && _cb.lay && aimK !== "any" && !_cbCanHit(f, reachT, kind, id)) { const wp = _cbWalkPath(f, reachT, kind, id), end = wp && wp.length ? wp[wp.length - 1] : null;   // (QUICK STEP promises its hit only when this walk ends where it can land it)
+        return wp ? { text: chanceP && chanceP.step && end && _cbHitsFrom(end[0], end[1], f, reachT, kind, id) ? "MOVES IN, THEN HITS" : "MOVES IN FIRST", ok: "walk" } : { text: "NO WAY THROUGH", ok: "no" }; }
     const S = def && _cb.lay && typeof cardShapeFor === "function" ? cardShapeFor(f, kind, id, aimK === "any" ? null : aim) : null;
     if (S && !S.ok) return { text: S.why || "NOTHING TO HIT", ok: "no" };
     const ct = chanceP ? 0 : _cbChargeTurns(f, kind, id);

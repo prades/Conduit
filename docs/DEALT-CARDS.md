@@ -1,6 +1,6 @@
 # Dealt cards: card battles with a hand, and equip cards that pay off
 
-- **Status:** **Step 1 implemented in build `2026-11-17et`** (§4.1: the decks, the deal, the Ultimate by its meter, enemies that block); **the first five chance cards implemented in build `2026-11-17eu`** (§4.2) **and the next three in `2026-11-17ev`** (§4.3): the first list's eight are all in; **the tactic cards, a new family of equip cards, begun in `2026-11-17ew`** with the three that pay off blocking (§4.4), **and nine more in `2026-11-17ex`** (§4.5: position, combos, risk, momentum); **four more chance cards and nine more tactic cards in `2026-11-17ey`** (§4.6), with a deck now holding 2 of its class's chance cards; the second round's chance cards (§3.1) and the other equip effects (§3, §3.2) designed, not built. The owner's decisions of 2026-11-28/29 are §2. Everything in §3 and §4 is the agent's proposal, for the owner to approve, change or drop. No number here is approved.
+- **Status:** **Step 1 implemented in build `2026-11-17et`** (§4.1: the decks, the deal, the Ultimate by its meter, enemies that block); **the first five chance cards implemented in build `2026-11-17eu`** (§4.2) **and the next three in `2026-11-17ev`** (§4.3): the first list's eight are all in; **the tactic cards, a new family of equip cards, begun in `2026-11-17ew`** with the three that pay off blocking (§4.4), **and nine more in `2026-11-17ex`** (§4.5: position, combos, risk, momentum); **four more chance cards and nine more tactic cards in `2026-11-17ey`** (§4.6), with a deck now holding 2 of its class's chance cards; **checked in a real browser and by a soak of random battles in `2026-11-17ez`** (§4.7); the second round's chance cards (§3.1) and the other equip effects (§3, §3.2) designed, not built. The owner's decisions of 2026-11-28/29 are §2. Everything in §3 and §4 is the agent's proposal, for the owner to approve, change or drop. No number here is approved.
 - **Owner:** User (creative direction); agent (implementation support)
 - **Last updated:** 2026-11-29, branch `claude/zen-cerf-3m8mq5`, over main's build `2026-11-17es`
 - **Related docs:** `CARD-BATTLES.md` (the battles as built: every card always shown, §2.18; recharge and charge, §2.19, §2.55; BLOCK, §2.83; the hexes, §2.82), `UNIVERSAL-AND-PLAYER-CARDS.md` and `SERIES-2.md` (the equip cards as built), `ENERGY-CARDS.md`, `COMBAT.md` §7 (the damage types: each hit part physical, part elemental).
@@ -164,6 +164,20 @@ From the lists the owner liked (§3, §3.2), on §4.4's pattern: any follower we
 - **The agent's, provisional:** every number, every rarity, the words, which class has which chance card.
 - **Not built, of the liked lists:** the chance cards HOLD, SCOUT, SWAP, ALL IN; the tactic cards CONDUCTOR, PATIENCE, MULLIGAN, SPOTLIGHT, BODYGUARD, RELAY, CHORUS, PATIENT HUNTER, OPENING HAND, DEEP POCKETS, OPPORTUNIST, ELEMENT TUNER. Pictures for any of these cards.
 - **Tests:** `tests/cardbattle.js`, "MORE OF EVERY TYPE"; the tallies in the card suites. **Not playtested; not seen in a browser; not seen on an iPad.**
+
+### 4.7 Making them work seamlessly (build `2026-11-17ez`; the owner, 2026-11-29: "We do need to make sure that these can be implemented and can work. Seamlessly")
+- **Seen in a real browser** (Chromium, 1024 × 768, the scripts kept out of the repository; the pictures are `design/battle/chance-hand.png`, `tactic-card.png`, `tactic-equip.png`, `tactics-3d.png`):
+  - a battle of three rounds played to its end by real pointer drags of the cards (chance cards, BLOCK, second attacks, a short hand after OVERCHARGE), with the game's own loop: no error on the page;
+  - a hand of 4 (SLEIGHT) with MOVE fits the pop-up;
+  - the Cards screen shows the tactic cards (a plain crystal as their picture), names their kind TACTIC · ANY FOLLOWER, and EQUIP NOW offers every follower;
+  - the players' game (the 3D view with card battles, `?engine=3d&battles=cards`): HEAVY BLOW, FOCUS and COUNTER played, the enemy's turn, the next round: no error.
+- **The soak** (`tests/cardbattle.js`, "THE SOAK"): 24 whole battles of up to 14 rounds, every follower a random class wearing two random tactic cards, every card picked at random and dropped on a random enemy, enemies blocking, the classes' charge on in half of them. It fails if anything throws, a turn never ends, a deck gains or loses a card, or a health or a place is not a number.
+- **Three seams found and closed:**
+  - **A chance attack out of reach was lost.** Dropped on an enemy it cannot reach, any attack card's turn is a walk towards it (`CARD-BATTLES.md` §2.39); a rare card spent that way was discarded. Now **it is kept: it is in that follower's next hand**, in one of its places (QUICK STEP is not: it walks and hits).
+  - **QUICK STEP's hint promised a hit it could not land.** Dragged, it says `MOVES IN, THEN HITS` only when one walk brings it into reach; else `MOVES IN FIRST`.
+  - **Nothing said what was on a follower.** The pop-up's line under its name now names the tactic cards it wears (`THORNS + SLEIGHT`) and what a card has left on it (`PERFECT BLOCK`, `COUNTER`, `COVERING`, `FOCUSED`, `BRACED`).
+- **Still rough, not fixed:** the chance cards look like any other card but for the word CHANCE (a look of their own for a rare card is §3.1's, liked, not built); the tactic cards share one plain picture; a tactic card going off shows as a word over the creature (THORNS, BULWARK, LAST STAND) and nothing more; nothing in the game teaches the hand, the chance cards or the tactic cards.
+- **Not done:** a playtest by a person; an iPad.
 
 ## 5. Open questions
 1. ~~**A recharging card and the deal**~~ *(answered 2026-11-29: "1 yes": not dealt, another in its place; §4.1)*.

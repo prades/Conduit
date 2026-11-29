@@ -1711,6 +1711,34 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             return o; })()`);
         same(r.unblocked, 0, 'a hit not blocked'); same(r.meter, 10, 'a blocked hit'); same(r.hit, +(r.base / 2).toFixed(3), 'SAPPER\'s hit on a block'); same(r.block, false, 'the block after'); same(r.pushed, true, 'SHIELD BASH'); same(r.ult, true, 'its Ultimate played'); ok(r.encore >= 25 && r.encore < 60, 'ENCORE\'s meter: ' + r.encore);
     });
+    group('THE SOAK (docs/DEALT-CARDS.md §4.7; the owner, 2026-11-29: "We do need to make sure that these can be implemented and can work. Seamlessly"): whole battles played with random hands, random tactic cards and random choices');
+    check('24 battles of up to 14 rounds, every follower a random class with two random tactic cards, every card played picked at random and dropped on a random enemy, enemies blocking: nothing throws, no turn hangs, no deck gains or loses a card, no health is not a number, every battle is still on or has ended cleanly', () => {
+        const r = J(`(function(){ let seed = 20261129; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }, pick = (a) => a[Math.floor(rnd() * a.length)];
+            const R0 = Math.random; Math.random = rnd; const o = { battles: 0, turns: 0, played: {}, hung: [], bad: [], ended: 0, tactics: {} }; const roles = ['brawler', 'sniper', 'camper'], TAC = EQUIP_TACTICS.map(t => t[0]);
+            try { for (let b = 0; b < 24; b++) { __deal(3); CARD_BATTLE.chance = true; CARD_BATTLE.deal.chance = 2; CARD_BATTLE.foeBlock.on = true; CARD_BATTLE.byClass = b % 2 === 0; CARD_BATTLE.deal.rnd = rnd; const a0 = _cb.foes[0]; a0.health = a0.maxHealth = 60 + Math.floor(rnd() * 200);
+                for (const f of followers) { f.role = pick(roles); f.evolved = null; f.health = f.maxHealth = 80 + Math.floor(rnd() * 200); const w = [pick(TAC), pick(TAC)]; __wear(f, w[0] === w[1] ? [w[0]] : w); equipFound = TAC.slice(); for (const id of w) o.tactics[id] = 1; f.ultimateCharge = Math.floor(rnd() * 101); _cb.decks.delete(f); }
+                for (const f of followers) _cbDeal(f); const size = new Map(followers.map(f => { const D = _cb.decks.get(f); return [f, D.deck.length + D.discard.length + D.hand.filter(c => c.kind !== 'ult' && !c.extra).length]; }));
+                o.battles++; let rounds = 0;
+                for (let step = 0; step < 400 && cardBattleActive() && rounds < 14; step++) { const T = cardBattleTurnInfo(); if (!T) break;
+                    if (T.who !== 'you') { let i = 0; const r0 = _cb.round; for (; i < 6000 && cardBattleActive() && cardBattleTurnInfo() && cardBattleTurnInfo().who !== 'you'; i++) __live(1); if (i >= 6000) { o.hung.push('b' + b + ' ' + T.who + ' ' + (T.kind || '')); break; } if (_cb.round > r0) rounds++; continue; }
+                    const f = _cbCurrent(); if (!f) { __live(1); continue; }
+                    if (f === player) { cardBattlePlay(player, 'pass', null, null); __live(1); continue; }
+                    const D = _cb.decks.get(f); if (D) { const n = D.deck.length + D.discard.length + D.hand.filter(c => c.kind !== 'ult' && !c.extra).length; if (n !== size.get(f)) o.bad.push('b' + b + ' deck ' + size.get(f) + ' -> ' + n); }
+                    const cards = cardBattleCards(f).filter(c => c.ready), live = _cb.foes.filter(e => !e.dead && e.health > 0); let ok = false;
+                    for (let tries = 0; tries < 6 && !ok && cards.length; tries++) { const c = pick(cards), t = pick(live); let aim = t; if (c.kind === 'walk') { const nb = cardHexNb(f.x, f.y); const q = pick(nb); aim = { x: q[0], y: q[1], tile: true }; }
+                        ok = cardBattlePlay(f, c.kind, c.id, aim) === true; if (ok) { o.turns++; const k = c.kind === 'chance' ? c.id : c.kind; o.played[k] = (o.played[k] || 0) + 1; } }
+                    if (!ok) { if (_cbCurrent() === f && cardBattleTurnInfo().who === 'you') { _cb.acted.add(f); _cbAfterAct(frame); } }
+                    __live(1); }
+                for (const u of followers.concat(_cb.foes || [])) if (u && (!Number.isFinite(u.health) || !Number.isFinite(u.x) || !Number.isFinite(u.y))) o.bad.push('b' + b + ' not a number');
+                if (!cardBattleActive()) o.ended++; } } catch (e) { o.threw = String(e && e.stack || e).slice(0, 400); }
+            Math.random = R0; CARD_BATTLE.deal.rnd = null; CARD_BATTLE.foeBlock.on = false; CARD_BATTLE.byClass = false; o.kinds = Object.keys(o.played).length; o.nTac = Object.keys(o.tactics).length; return o; })()`);
+        same(r.threw, undefined, 'something threw'); same(r.hung.join(' / '), '', 'a turn that never ended'); same(r.bad.join(' / '), '', 'a deck or a number gone wrong'); same(r.battles, 24, 'battles played'); ok(r.turns > 150, 'cards played: ' + r.turns); ok(r.kinds >= 12, 'different cards played: ' + r.kinds + ' ' + JSON.stringify(r.played)); ok(r.nTac >= 15, 'different tactic cards worn: ' + r.nTac);
+    });
+    check('the pop-up says what is on a follower: the tactic cards it wears by name, and what a card has left on it (PERFECT BLOCK, COUNTER, COVERING, FOCUSED); QUICK STEP promises its hit only when one walk brings it into reach; a chance attack whose turn was only a walk is kept for its next hand', () => {
+        const r = J(`(function(){ const o = {}; const { f, a } = __chance('brawler', null); __wear(f, ['thorns', 'sleight']); o.worn = _cbStateWords(f); f.cards = undefined; f._cbCounter = true; f._cbFocus = 2; f._cbCover = true; o.state = _cbStateWords(f); f._cbCounter = false; f._cbFocus = 0; f._cbCover = false; o.none = _cbStateWords(f);
+            const put = (d) => { const h = cardHex(a.x - d, a.y); f.x = f.targetX = f.visualX = h[0]; f.y = f.targetY = f.visualY = h[1]; _cb.slots.set(f, { x: h[0], y: h[1] }); __hand(f, 'quick_step'); return (cardBattlePreview(f, 'chance', 'quick_step', a) || {}).text; }; o.near = put(2); o.far = put(4); put(4); __hand(f, 'heavy_blow'); const D = _cb.decks.get(f), total = D.deck.length + D.hand.length + D.discard.length; o.walked = cardBattlePlay(f, 'chance', 'heavy_blow', a) === true && !!_cb.turn.walk; __land(); const H = _cbDeal(f); o.keptCard = H.filter(c => c.kind === 'chance' && c.id === 'heavy_blow').length + ':' + H.length; o.sameDeck = D.deck.length + D.hand.length + D.discard.length === total; return o; })()`);
+        same(r.worn, ' · THORNS + SLEIGHT', 'its tactic cards'); same(r.state, ' · COUNTER · COVERING · FOCUSED', 'what is on it'); same(r.none, '', 'nothing on it'); same(r.near, 'MOVES IN, THEN HITS', 'two hexes off'); same(r.far, 'MOVES IN FIRST', 'too far for one walk'); same(r.walked, true, 'a chance attack out of reach: its turn is a walk'); same(r.keptCard, '1:3', 'and the card is in its next hand'); same(r.sameDeck, true, 'no card gained or lost');
+    });
 
     console.log(failures ? `\n${failures} FAILING\n` : '\nall passing\n');
     process.exit(failures ? 1 : 0);
