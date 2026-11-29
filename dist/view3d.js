@@ -18026,6 +18026,7 @@ if (!T.Pass) T.Pass = class {};
 const px = h => h / 73.48469228349533, PROPS = {};
 (function () {
 /* design/props/models/_hexstairdata.js */
+const HEX_WEDGE = [[-11.0, 5.0], [-9.0, 8.0], [-9.0, 9.0], [-4.0, 1.0], [11.0, 1.0], [11.0, 0.0], [-3.0, 0.0], [-5.0, -4.0], [-8.0, -9.0], [-9.0, -9.0], [-6.0, -4.0]];
 const HEX_STAIR = { "w": 2.4, "flights": [{ "a": [-4.9, 5.896], "b": [0.4167, 5.896], "n": [0.0, -1.0], "h0": 0, "h1": 1.295 }, { "a": [2.5633, 4.5693], "b": [4.2771, 1.1417], "n": [-0.89443, -0.44721], "h0": 1.295, "h1": 2.2283 }, { "a": [4.1274, -1.2629], "b": [2.37, -3.8991], "n": [-0.83205, 0.5547], "h0": 2.2283, "h1": 3.0 }], "lands": [{ "poly": [[1.9, 5.896], [0.4167, 5.896], [0.4167, 3.496], [2.5633, 4.5693]], "h": 1.295, "top": false }, { "poly": [[4.9, -0.104], [4.2771, 1.1417], [2.1305, 0.0684], [4.1274, -1.2629]], "h": 2.2283, "top": false }, { "poly": [[2.37, -3.8991], [1.0387, -5.896], [-0.9582, -4.5647], [0.373, -2.5678]], "h": 3.0, "top": true }], "door": { "at": [1.5878, -4.8199], "n": [-0.83205, 0.5547] } };
 ;
 /* design/props/models/_items.js */
@@ -21050,6 +21051,30 @@ const STY = (function () {
         }
         return { g };
     }
+    function wedgebed() {
+        const g = G(), P = HEX_WEDGE, leaf = S.std('#3f9a52', 0, 0.7), leafDk = S.std('#2b6e3a', 0, 0.75), cx = P.reduce((a, q) => a + q[0], 0) / P.length, cz = P.reduce((a, q) => a + q[1], 0) / P.length, inset = k => P.map(q => [cx + (q[0] - cx) * k, cz + (q[1] - cz) * k]);
+        const inside = (x, z, Q) => { let c = false; for (let i = 0, j = Q.length - 1; i < Q.length; j = i++)
+            if ((Q[i][1] > z) !== (Q[j][1] > z) && x < (Q[j][0] - Q[i][0]) * (z - Q[i][1]) / (Q[j][1] - Q[i][1]) + Q[i][0])
+                c = !c; return c; };
+        g.add(prism(P, 0.42, stone, 0));
+        g.add(prism(P, 0.46, gold, 0));
+        g.add(prism(inset(0.94), 0.47, stone, 0));
+        g.add(prism(inset(0.9), 0.48, S.std('#3a2a1c', 0, 0.95), 0));
+        const Q = inset(0.82);
+        let n = 0;
+        for (let x = -8; x <= 8; x += 0.62)
+            for (let z = -8; z <= 8; z += 0.62) {
+                const px0 = x + ((n * 37) % 10) * 0.02, pz0 = z + ((n * 53) % 10) * 0.02;
+                n++;
+                if (!inside(px0, pz0, Q))
+                    continue;
+                const l = new T.Mesh(new T.ConeGeometry(0.11, 0.5 + (n % 3) * 0.16, 5), n % 2 ? leaf : leafDk);
+                l.position.set(px0, 0.48 + 0.25 + (n % 3) * 0.08, pz0);
+                l.rotation.set(((n % 5) - 2) * 0.12, n, ((n % 7) - 3) * 0.1);
+                g.add(l);
+            }
+        return { g };
+    }
     function fountain() {
         const g = G(), water = S.glow('#7fe6ff', 0.75), R2 = 0.5;
         g.add(at(hexB(R2, 0.3, stone, 0.02), 0, 0, 0));
@@ -21077,6 +21102,7 @@ const STY = (function () {
         return { g };
     }
     KINDS.grandstair = grandstair;
+    KINDS.hexwedge = wedgebed;
     KINDS.hexfountain = fountain;
     const variants = Object.keys(KINDS).concat(['hexsofa.2x1', 'hexbench.2x1', 'hexstairs', 'hexsofaart.s0', 'hexsofaart.s1', 'hexsofaart.s2']).filter(v => v !== 'hexsofa' && v !== 'hexbench').concat(USED);
     PROPS.hexequip = { variants, canvas: [1900, 1700], exposure: 0.95, build(name) {

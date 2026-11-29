@@ -233,6 +233,16 @@
       d.add(at(cbox(0.36, 0.08, 0.02, 0.004, red), 0, 1.84, 0.08)); }
     return { g };
   }
+  // THE RAISED BED (the blocked wedge between the stairs hallway and the Main Hallway, an island in the floor since the wall beside the Observation Deck's foyer went: the owner, 2026-11-29,
+  // "Remove that column in the middle of it"): its outline from HEX_WEDGE (_hexstairdata.js), a low stone bed with a gold rim, soil and a planting of leaves. Low, so it hides nobody.
+  function wedgebed() {
+    const g = G(), P = HEX_WEDGE, leaf = S.std('#3f9a52', 0, 0.7), leafDk = S.std('#2b6e3a', 0, 0.75), cx = P.reduce((a, q) => a + q[0], 0) / P.length, cz = P.reduce((a, q) => a + q[1], 0) / P.length, inset = k => P.map(q => [cx + (q[0] - cx) * k, cz + (q[1] - cz) * k]);
+    const inside = (x, z, Q) => { let c = false; for (let i = 0, j = Q.length - 1; i < Q.length; j = i++) if ((Q[i][1] > z) !== (Q[j][1] > z) && x < (Q[j][0] - Q[i][0]) * (z - Q[i][1]) / (Q[j][1] - Q[i][1]) + Q[i][0]) c = !c; return c; };
+    g.add(prism(P, 0.42, stone, 0)); g.add(prism(P, 0.46, gold, 0)); g.add(prism(inset(0.94), 0.47, stone, 0)); g.add(prism(inset(0.9), 0.48, S.std('#3a2a1c', 0, 0.95), 0));
+    const Q = inset(0.82); let n = 0; for (let x = -8; x <= 8; x += 0.62) for (let z = -8; z <= 8; z += 0.62) { const px0 = x + ((n * 37) % 10) * 0.02, pz0 = z + ((n * 53) % 10) * 0.02; n++; if (!inside(px0, pz0, Q)) continue;
+      const l = new T.Mesh(new T.ConeGeometry(0.11, 0.5 + (n % 3) * 0.16, 5), n % 2 ? leaf : leafDk); l.position.set(px0, 0.48 + 0.25 + (n % 3) * 0.08, pz0); l.rotation.set(((n % 5) - 2) * 0.12, n, ((n % 7) - 3) * 0.1); g.add(l); }
+    return { g };
+  }
   // A WALL FOUNTAIN ("a pool there with a fountain feature on the back wall"): a tall stone back, a gold spout, a sheet of water falling into a hexagon basin standing in the pool
   function fountain() {
     const g = G(), water = S.glow('#7fe6ff', 0.75), R2 = 0.5;
@@ -253,7 +263,7 @@
     const xs = F.map(p => p[0]), zs = F.map(p => p[1]), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2;
     const t = G(); t.rotation.y = -phi; t.add(inner); const g = G(); t.position.set(-cx, 0, -cz); g.add(t); return { g };
   }
-  KINDS.grandstair = grandstair; KINDS.hexfountain = fountain;
+  KINDS.grandstair = grandstair; KINDS.hexwedge = wedgebed; KINDS.hexfountain = fountain;
   const variants = Object.keys(KINDS).concat(['hexsofa.2x1', 'hexbench.2x1', 'hexstairs', 'hexsofaart.s0', 'hexsofaart.s1', 'hexsofaart.s2']).filter(v => v !== 'hexsofa' && v !== 'hexbench').concat(USED);
   PROPS.hexequip = { variants, canvas: [1900, 1700], exposure: 0.95, build(name) {
     const [kind, v] = name.split('.');

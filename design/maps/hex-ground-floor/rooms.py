@@ -101,7 +101,7 @@ _bw = _box(17.6, 8.0, 26.8, 9.0)
 # connect"): the notch between area 7 and the Main Hallway's west tip is floor, a foyer whose south wall lies on the floor's south line; the old deck stands just south of it, and its door
 # and steps up (today's, from Teleport Room 1) open from this foyer (tools/hexfloor.js)
 _ap = O[at(10.36, 28.45)]; _ys = max(p[1] for r in rooms for p in r['polygon'])
-_g = 1.2   # (a wall's width kept between the foyer and the hallway's tip, where the pool lies: the blocked wedge stays outside the floor's one outline)
+_g = 0.0   # (no wall between the foyer and the hallway's tip: the owner, 2026-11-29, of the strip first kept there, "Remove that column in the middle of it". The blocked wedge is then an island in the floor: `wedge`, below, a raised bed standing on it)
 _c7 = O[at(7.73, 33.01)]; _ys = 33.72   # (area 7's south-east corner: the foyer's west wall runs on from it at 120 degrees exactly; its south wall a hair past the floor's south line, so both snap to one row)
 _ty = _ap[1] + _g / (2 * k)
 FOYER = [(_c7[0] + (_c7[1] - _ty) * k, _ty), (_c7[0] - (_ys - _c7[1]) * k, _ys), (_ap[0] - _g + (_ys - _ap[1]) * k, _ys)]
@@ -126,6 +126,7 @@ _D['floor'] = [[round(x, 3), round(y, 3)] for x, y in _V]
 _D['pools'] = [{'id': 'hx_pool_a', 'polygon': POOL_A, 'back': [POOL_A[0], POOL_A[1]]},   # (each with its back wall, where its fountains stand)
                {'id': 'hx_pool_b', 'polygon': [(16.52, 20.75), (20.8, 20.75), (13.38, 33.55), (10.92, 29.42)], 'back': [(16.52, 20.75), (10.92, 29.42)]}]
 _D['top_door'] = [(45.65, 19.33), (42.2, 23.25)]   # (the owner: the thick line by the staircase "is actually where the top floor door should be")
+_D['wedge'] = [[round(x, 3), round(y, 3)] for x, y in list(max(_fl.interiors, key=lambda r: Polygon(r).area).coords)[:-1]] if len(_fl.interiors) else None
 _D['hangout'] = next(r['polygon'] for r in rooms if r['id'] == 'lab_hallway')
 json.dump(_D, open(os.path.join(HERE, 'rooms.json'), 'w'), indent=1)
 print('one floor:', len(_V), 'corners,', round(Polygon(_V).area), 'tiles; holes:', len(_fl.interiors))
