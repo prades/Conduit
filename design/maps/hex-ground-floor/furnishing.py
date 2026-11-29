@@ -220,8 +220,8 @@ run('front_lobby', 'N', [None], 'corner cooling unit')   # (its walls bare but f
 # (pay_kiosk) against its south-east wall by the way in from the stairs; the centrepiece (feature_display) on the open floor west of the mech bay. Every shelf blank. The mech bay's floor and the
 # way through its south side left clear; its corners bare (the shelving and the warehouse's crates, barrels, cart and locker gone; no corner planters, the owner's "the worst looking plants"). A piece against a slanted wall is turned to it (face) and
 # keeps its own size (size: the model's, not its outline's box). The places and the numbers are the agent's, provisional.
-RACKS = []   # (label, outline, face or None, size): the shop's pieces
-RACK_D, RACK_BACK, RACK_GAP, RACK_AISLE = 0.9, 0.2, 0.15, 1.6   # (deep, off its wall, between two in a run, an aisle: a body and a hex's room to walk and fight)
+RACKS = []   # (label, outline, face or None, size[, stretch, at]): the shop's pieces
+RACK_D, RACK_BACK, RACK_GAP, RACK_AISLE = 0.9, 0.0, 0.15, 1.6   # (deep, off its wall, between two in a run, an aisle: a body and a hex's room to walk and fight)
 def rack_rect(c, u, nn, L, D=RACK_D):   # c its middle, u along it, nn the way its front looks
     return Polygon([(c[0] + u[0] * sx * L / 2 + nn[0] * sy * D / 2, c[1] + u[1] * sx * L / 2 + nn[1] * sy * D / 2) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
 def rack_ok(area, rect, near=RACK_GAP):
@@ -278,7 +278,55 @@ def centre_piece(area, label, at, R=0.72):   # a six-sided piece on the open flo
     if rack_ok(area, poly, 1.2): RACKS.append((label, poly, None, None)); rack_take(poly); return True
     print('NO ROOM FOR', area, label); return False
 centre_piece('show_room', 'feature display', (38.6, 14.7))   # (west of the mech bay, in sight from the way through)
-wall_racks('show_room')
+# FITTED (the owner, 2026-11-29: "Make the shelves fitted against the walls"): each wall of the shop one run of shelving flush against it, from corner to corner, with no gap between pieces:
+# a corner unit (display_corner, a kite made for the corner's angle) in each corner where two of its walls meet inward, the runs between them and up to the kiosk, each run the model nearest its
+# length stretched to it (stretch). A run ends where the shop's wall does (an opening, the way through: kept clear as before). Supersedes the 3- and 4-long units with gaps.
+def fitted_walls(area, label='display shelf'):
+    zone = ROOMS[area].buffer(0.3); E = list(FLOORP.exterior.coords)[:-1]; n = len(E)
+    ccw = Polygon(E).exterior.is_ccw
+    mine = [k for k in range(n) if zone.contains(Point((E[k][0] + E[(k + 1) % n][0]) / 2, (E[k][1] + E[(k + 1) % n][1]) / 2)) and math.dist(E[k], E[(k + 1) % n]) >= 0.3]
+    def corner_at(k):   # the corner at vertex k between segment k-1 and k: its angle inside the floor (degrees) and its bisector into the floor, or None where it turns outward
+        a, c, b = E[(k - 1) % n], E[k], E[(k + 1) % n]; ua = ((a[0] - c[0]) / math.dist(a, c), (a[1] - c[1]) / math.dist(a, c)); ub = ((b[0] - c[0]) / math.dist(b, c), (b[1] - c[1]) / math.dist(b, c))
+        cr = (c[0] - a[0]) * (b[1] - c[1]) - (c[1] - a[1]) * (b[0] - c[0]); inward = cr > 0 if ccw else cr < 0
+        th = math.degrees(math.acos(max(-1, min(1, ua[0] * ub[0] + ua[1] * ub[1])))); bi = (ua[0] + ub[0], ua[1] + ub[1]); bl = math.hypot(*bi) or 1
+        return (th, (bi[0] / bl, bi[1] / bl)) if inward else None
+    trims = {}   # (segment, end): how far in from that end its run starts
+    for k in mine:
+        if (k - 1) % n not in mine: continue
+        cn = corner_at(k)
+        if not cn: continue
+        th, bi = cn; tr = RACK_D / math.tan(math.radians(th) / 2); trims[(k, 0)] = trims[((k - 1) % n, 1)] = tr
+        if th <= 160:   # a corner unit: its kite (the corner, the two runs' ends, the point where their fronts meet), its model's corner on the floor's corner, turned along the bisector
+            c = E[k]; ua = ((E[(k - 1) % n][0] - c[0]), (E[(k - 1) % n][1] - c[1])); ub = ((E[(k + 1) % n][0] - c[0]), (E[(k + 1) % n][1] - c[1])); la = math.hypot(*ua); lb = math.hypot(*ub)
+            pa = (c[0] + ua[0] / la * tr, c[1] + ua[1] / la * tr); pb = (c[0] + ub[0] / lb * tr, c[1] + ub[1] / lb * tr); pp = (c[0] + bi[0] * RACK_D / math.sin(math.radians(th) / 2), c[1] + bi[1] * RACK_D / math.sin(math.radians(th) / 2))
+            kite = Polygon([c, pa, pp, pb]); ang = min((60, 90, 120, 150), key=lambda d: abs(d - th))
+            RACKS.append(('display corner', kite, math.atan2(-bi[1], bi[0]), 'r%d' % ang, None, (c[0], c[1]))); rack_take(kite)
+    kio = [r for r in RACKS if r[0] == 'payment kiosk']
+    for k in mine:
+        a, b = E[k], E[(k + 1) % n]; L = math.dist(a, b); u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L); m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+        nn, _ = inward(m[0] + (-u[1]) * 0.3, m[1] + u[0] * 0.3)
+        if not FLOORP.contains(Point(m[0] + nn[0] * 0.5, m[1] + nn[1] * 0.5)): nn = (-nn[0], -nn[1])
+        spans = [(trims.get((k, 0), 0.0), L - trims.get((k, 1), 0.0))]
+        for _l, kr, *_ in kio:   # the kiosk on this wall: the run stops on either side of it
+            ts = [((q[0] - a[0]) * u[0] + (q[1] - a[1]) * u[1]) for q in list(kr.exterior.coords)[:-1]]; ds = [abs((q[0] - a[0]) * nn[0] + (q[1] - a[1]) * nn[1]) for q in list(kr.exterior.coords)[:-1]]
+            if max(ds) > RACK_D + 0.3 or max(ts) < 0 or min(ts) > L: continue
+            spans = [p for (t0, t1) in spans for p in ((t0, min(t1, min(ts))), (max(t0, max(ts)), t1)) if p[1] - p[0] > 0.05]
+        for (t0, t1) in spans:
+            def rect_of(t0, t1):
+                mid = (a[0] + u[0] * (t0 + t1) / 2, a[1] + u[1] * (t0 + t1) / 2); return rack_rect((mid[0] + nn[0] * (RACK_BACK + RACK_D / 2), mid[1] + nn[1] * (RACK_BACK + RACK_D / 2)), u, nn, t1 - t0)
+            def fits(r):   # on the floor, clear of the ways kept open, the stations' hexes and the other pieces (touching the corner units and the kiosk is the point)
+                return (FLOORP.buffer(0.02).contains(r) and min(k_.distance(r) for k_ in KEEP) > 1.0 and not any(r.distance(Point(*h)) < 0.45 for h in STATION_HEXES)
+                        and not any(r.intersection(q[1]).area > 0.01 for q in RACKS))
+            while t1 - t0 >= 0.6 and not fits(rect_of(t0, t1)):   # (an end by the way through: in from it until clear, the end nearer the opening first)
+                e0, e1 = rect_of(t0, t0 + 0.6), rect_of(t1 - 0.6, t1)
+                if not fits(e0): t0 += 0.1
+                elif not fits(e1): t1 -= 0.1
+                else: break
+            if t1 - t0 < 0.6 or not fits(rect_of(t0, t1)): continue
+            Lr = t1 - t0; nr = max(1, min(10, round(Lr))); r = rect_of(t0, t1)
+            RACKS.append((label, r, math.atan2(nn[0], nn[1]), '%dx1' % nr, round(Lr / nr, 4), None)); rack_take(r)
+STATION_HEXES = [h for (room, k, label, hs) in P if label == 'mech bay' for h in hs]
+fitted_walls('show_room')
 rack_rows('show_room', [7.5 + 0.25 * k for k in range(21)], 12.6)   # (from the north wall down, a row wherever one fits an aisle from the last: the mech bay's floor below)
 run('lab_hallway', 'R', ['vending machine', 'cooler', 'bin', 'plant', 'floodlight', 'plant'], None)   # (no corner planters: the owner, 2026-11-29, of the agent's planters' leaves, "the worst looking plants")
 run('hx_stairs_hallway', 'R', ['plant', None, 'floodlight', None], None)   # (no corner planters: the owner, 2026-11-29, of the agent's planters' leaves, "the worst looking plants")
@@ -328,7 +376,7 @@ ky = 35.9 + OFF[1]
 for i, (k, t) in enumerate([('R', "today's piece, back (a station or furniture of the old rooms)"), ('X', 'the six-sided cargo already built'), ('N', 'NEW six-sided piece (to model)'), ('C', 'NEW corner piece, shaped to fill a 60/120 degree corner')]):
     x0 = 1 + OFF[0] + (i % 2) * 26; p = T((x0, ky + (i // 2) * 1.1))
     o.append(f'<rect x="{p[0]:.0f}" y="{p[1] - 10:.0f}" width="14" height="14" fill="{COL[k]}"/><text x="{p[0] + 20:.0f}" y="{p[1] + 2:.0f}" font-family="DejaVu Sans" font-size="11" fill="#cfe0ff">{t}</text>')
-for _lab, _rect, _f, _sz in RACKS:   # (the Gift Shop's pieces, as they stand)
+for _lab, _rect, _f, _sz, *_more in RACKS:   # (the Gift Shop's pieces, as they stand)
     o.append('<polygon points="%s" fill="#7ee08a" stroke="#0b1226" stroke-width="1.5"/>' % ' '.join('%.1f,%.1f' % T(q) for q in list(_rect.exterior.coords)[:-1]))
 for _w in WIDE:   # (the long pieces set against the walls: the consoles)
     o.append('<polygon points="%s" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>' % ' '.join('%.1f,%.1f' % T(q) for q in list(_w[2].exterior.coords)[:-1]))
@@ -360,10 +408,12 @@ for area, label, rect, f in WIDE:
     props.append(pr)
     if len(kd) > 3: stations.append({'id': 'st_' + kd[3], 'room': area, 'prop': kd[2], 'kind': kd[3]})
 def pid(base): ids[base] = ids.get(base, 0) + 1; return 'hx_' + base + '_' + str(ids[base])
-SHOP = {'display shelf': 'display_shelf', 'display island': 'display_gondola', 'payment kiosk': 'pay_kiosk', 'feature display': 'feature_display'}
-for label, rect, f, size in RACKS:   # (the Gift Shop's pieces: the model's own size, turned to their wall when set against one)
+SHOP = {'display shelf': 'display_shelf', 'display island': 'display_gondola', 'payment kiosk': 'pay_kiosk', 'feature display': 'feature_display', 'display corner': 'display_corner'}
+for label, rect, f, size, *more in RACKS:   # (the Gift Shop's pieces: the model's own size, turned to their wall when set against one; a run stretched to its length; a corner unit's origin on its corner)
     pr = {'id': pid(SHOP[label]), 'room': 'show_room', 'shape': 'poly', 'poly': [topx(q) for q in list(rect.exterior.coords)[:-1]], 'status': 'placed', 'kind': SHOP[label]}
     if size: pr['size'] = size
+    if more and more[0] and abs(more[0] - 1) > 1e-4: pr['stretch'] = more[0]
+    if len(more) > 1 and more[1]: pr['at'] = topx(more[1])
     if f is not None: pr['face'] = round(f, 4)
     props.append(pr)
 POOL_PROPS = [{'id': q['id'], 'room': 'lab_hallway', 'shape': 'poly', 'poly': [topx(p) for p in list(q['poly'].exterior.coords)[:-1]], 'status': 'placed', 'kind': 'pool',

@@ -164,6 +164,7 @@ function buildRoom(R, P, opt) {
     const B = fam.build(v); B.g.traverse(o => { if (o.isSprite) o.visible = false; }); setShadows(B.g); B.g.userData.inkGroup = true;
     if (s.moves) {   // A PROP FLUX MOVE CAN MOVE (view3d/gamemap.js): a thing of its own (the room's merge leaves it), under a holder the view places on its hex and turns by sixths (view3d/gameview.js fluxSync)
       const H = new T.Group(); H.userData.inkGroup = true; B.g.userData.dynamic = true; B.g.userData.inkGroup = false; H.add(B.g); H.position.set(s.c[0], 0, s.c[1]); H.rotation.y = -(s.dir || 0) * Math.PI / 3 + (s.along ? Math.PI / 2 : 0); props.add(H); parts.props[s.id] = { g: H, marks: B.marks || {}, s, moves: true }; continue; }
+    if (typeof s.stretch === 'number') B.g.scale.x = s.stretch;   // (a run of shelving made the model nearest its length, stretched along it to fit its wall: the Gift Shop, view3d/gamemap.js)
     if (typeof s.face === 'number') { const H = new T.Group(); H.userData.inkGroup = true; B.g.userData.inkGroup = false; H.add(B.g); H.position.set(s.c[0], 0, s.c[1]); H.rotation.y = s.face; props.add(H); parts.props[s.id] = { g: H, marks: B.marks || {}, s }; continue; }   // (a piece turned to its wall: THE HEXAGON GROUND FLOOR's, js/facility.js face)
     B.g.position.set(s.c[0], 0, s.c[1]); props.add(B.g); parts.props[s.id] = { g: B.g, marks: B.marks || {}, s }; }
   // the Crystal: the pad on the floor, the glass tank standing in its well, and in it the liquid, the bubbles and the crystal

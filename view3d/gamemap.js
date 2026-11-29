@@ -101,7 +101,7 @@ function view3dRoomRecord(F, R, lab, live) {
   const G = VIEW3D_GAME, room = F.rooms.find(r => r.id === R);
   const strip = o => JSON.parse(JSON.stringify(o, (k, v) => k === 'raw' || k === 'note' ? undefined : v));
   const solid = s => {   // a prop, with the family and the variant of its model the game draws it from (js/propsprites.js)
-    const circle = s.shape === 'circle', c = circle ? [s.at[0], s.at[1]] : [(s.bb[0] + s.bb[2]) / 2, (s.bb[1] + s.bb[3]) / 2];
+    const circle = s.shape === 'circle', c = circle ? [s.at[0], s.at[1]] : Array.isArray(s.at) ? [s.at[0], s.at[1]] : [(s.bb[0] + s.bb[2]) / 2, (s.bb[1] + s.bb[3]) / 2];   // (at: a piece's own origin, a corner unit's on its corner)
     const dk = G.psKind(s), fam = G.psFamily[dk] || null, seed = G.psHash(String(s.id)), dims = circle ? 'r' + Math.round(s.r * 100) : s.size || (Math.round(s.bb[2] - s.bb[0]) + 'x' + Math.round(s.bb[3] - s.bb[1]));   // (size: a turned piece's own, js/facility.js)
     let variant = null;
     if (s.kind === 'plant') variant = seed % 3 === 0 ? 'd' + (seed % 2) : 'p' + (seed % 4);
@@ -111,7 +111,7 @@ function view3dRoomRecord(F, R, lab, live) {
     const sts = fam === 'sewer' ? G.psStates(fam, s.kind, dims) : [], state = sts.length ? (sts.indexOf(G.propState(s.id)) >= 0 ? G.propState(s.id) : sts[0]) : null; if (state) variant = G.psResolve(fam, s.kind, dims, state, seed);
     const o = { id: s.id, kind: s.kind, room: s.room, bb: s.bb, c, fam, variant, cover: !!s.cover, low: !!s.low };
     if (s.flux && !circle) { o.moves = true; const fp = live && typeof fluxPlace === "function" ? fluxPlace(s) : null; if (fp) { o.c = [fp.x, fp.y]; o.dir = fp.two ? fp.dir : 0; o.along = fp.two && Math.round(s.bb[3] - s.bb[1]) > Math.round(s.bb[2] - s.bb[0]) && /\.1x2$/.test(String(variant)) ? 1 : 0; } }   // (a prop FLUX MOVE can move: a thing of its own in the view, on its hex's middle, turned by sixths; `along`: its model was built lying along y)
-    if (typeof s.face === 'number') o.face = s.face; if (state) { o.state = state; o.states = sts.map(st => [st, G.psResolve(fam, s.kind, dims, st, seed)]); } if (lab && circle) o.r = s.r; if (s.poly && /^(river|pool|gate|boss_gate)$/.test(s.kind)) o.poly = s.poly.map(q => q.slice()); return o;   // (the lab floor's: a round prop's radius, for where one can walk)
+    if (typeof s.face === 'number') o.face = s.face; if (typeof s.stretch === 'number') o.stretch = s.stretch; if (state) { o.state = state; o.states = sts.map(st => [st, G.psResolve(fam, s.kind, dims, st, seed)]); } if (lab && circle) o.r = s.r; if (s.poly && /^(river|pool|gate|boss_gate)$/.test(s.kind)) o.poly = s.poly.map(q => q.slice()); return o;   // (the lab floor's: a round prop's radius, for where one can walk)
   };
   const cells = []; for (let x = Math.floor(room.bb[0]); x <= Math.ceil(room.bb[2]); x++) for (let y = Math.floor(room.bb[1]); y <= Math.ceil(room.bb[3]); y++) { const r = G.roomAt(x, y, F); if (!r || r.id !== R) continue; const h = live ? G.heightAt(x, y, F) * G.elevPx : 0; cells.push(h ? [x, y, h] : [x, y]); }
   const walls = F.walls.filter(w => w.room === R).map(w => { const o = { a: w.a, b: w.b, kind: w.kind, out: G.wallOut(w, F) }; if (lab && w.window) { o.window = w.window; if (w.divider) o.divider = true; } return o; });   // (out: +1 a near wall, the room behind the face the camera sees; -1 a far wall; window: glass, or with divider a thin solid wall)

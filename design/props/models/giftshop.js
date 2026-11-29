@@ -6,6 +6,7 @@
 //   display_gondola.4x1 / .3x1   a free-standing display island, lower, blank shelves on both faces, brass end caps
 //   pay_kiosk.2x1                the payment kiosk: a white counter with a wood top and a brass band, a card terminal (its screen PAY), a card reader, a receipt printer, a PAY HERE sign on a post
 //   feature_display              the centrepiece: a six-sided plinth with a brass band, a glass case on it and a glowing crystal floating over a lit pedestal inside
+//   display_shelf.1x1 ... .10x1  (since 2026-11-29, "fitted against the walls") a run of any length: the nearest, stretched to its wall's length; display_corner.r60/r90/r120/r150 a corner unit
 (function () {
   const S = STY, mt = S.mat;
   const at = (m, x, y, z) => { m.position.set(x, y, z); return m; };
@@ -44,6 +45,28 @@
     g.add(at(cbox(L + 0.02, px(1.2), D * 1.04, 0.004, cap), 0, H + px(0.4), 0));                                    // its white cap
     g.add(at(cbox(L + 0.03, px(1.8), 0.035, 0.004, brass), 0, H + px(0.2), D * 0.52));                              // a brass edge along its front
     const c = cbox(L - 0.2, px(0.8), 0.02, 0.002, glowStrip); c.userData.noInk = true; g.add(at(c, 0, H - px(5.6), D * 0.42));   // the crown's light
+    return { g };
+  }
+  // ═════════ THE CORNER UNIT (the owner, 2026-11-29: "Make the shelves fitted against the walls"): the wall displays' corner, a kite that fills a corner of the floor between two runs of shelving,
+  // its back on both walls, its front edges where the two runs end. Built with its corner at the origin and the corner's bisector along +x (the game turns it: face, and puts its origin on the
+  // floor's corner: at). r<degrees> is the corner's angle, 60, 90, 120 or 150 (the sheet's r token). Its depth is the runs' outline's, 0.9.
+  const edgeBox = (a, b, h, t, m, y, dz) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), bx = cbox(L, h, t, 0.004, m); bx.rotation.y = -Math.atan2(b[1] - a[1], b[0] - a[0]);
+    const nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L; return at(bx, (a[0] + b[0]) / 2 + nx * (dz || 0), y, (a[1] + b[1]) / 2 + nz * (dz || 0)); };
+  function corner(deg) {
+    const g = G(), hh = deg * PI / 360, Dk = 0.9, sd = Dk / Math.tan(hh), pd = Dk / Math.sin(hh), H = px(86), base = px(7);
+    const A = [sd * Math.cos(hh), -sd * Math.sin(hh)], B = [sd * Math.cos(hh), sd * Math.sin(hh)], P = [pd, 0], kite = [[0, 0], A, P, B];
+    const shrink = k => kite.map(q => [q[0] * k, q[1] * k]);
+    g.add(prism(kite, base, white, 0.012));                                                                             // the plinth
+    for (const [a, b] of [[A, P], [P, B]]) g.add(edgeBox(a, b, px(1.2), 0.02, brass, px(1.4), 0.0));                  // its brass kick line along the front
+    for (const w of [A, B]) g.add(edgeBox([0, 0], w, H - base, 0.06, cap, base + (H - base) / 2, 0));                  // the backs, on the two walls
+    for (const y of [px(24), px(42), px(60)]) {
+      g.add(at(prism(shrink(0.97), px(1.4), white, 0.004), 0, y, 0));                                                 // a shelf, blank
+      for (const [a, b] of [[A, P], [P, B]]) { g.add(edgeBox([a[0] * 0.97, a[1] * 0.97], [b[0] * 0.97, b[1] * 0.97], px(1.6), 0.025, brass, y + px(0.2), 0));   // its brass lips
+        const l = edgeBox([a[0] * 0.9, a[1] * 0.9], [b[0] * 0.9, b[1] * 0.9], px(0.5), 0.03, glowStrip, y - px(1.2), 0); l.userData.noInk = true; g.add(l); }   // the light under it
+    }
+    g.add(at(prism(kite, px(5), white, 0.012), 0, H - px(5), 0)); g.add(at(prism(kite, px(1.2), cap, 0.004), 0, H, 0));   // the crown and its cap
+    for (const [a, b] of [[A, P], [P, B]]) g.add(edgeBox(a, b, px(1.8), 0.035, brass, H + px(0.2), 0));               // a brass edge along its front
+    g.add(at(new T.Mesh(new T.CylinderGeometry(0.022, 0.022, H, 8), brass), P[0] - 0.02, H / 2, 0));                    // a brass post at its front point
     return { g };
   }
   // ═════════ THE DISPLAY ISLAND: a lower case with blank shelves on both faces round a white spine, brass end caps, a lit top ═════════
@@ -106,13 +129,14 @@
     const halo = new T.Mesh(new T.OctahedronGeometry(0.26, 0), new T.MeshBasicMaterial({ color: S.col('#7ff6ff'), transparent: true, opacity: 0.18, depthWrite: false })); halo.scale.set(0.8, 1.45, 0.8); halo.userData.noInk = true; g.add(at(halo, 0, y1 + px(24), 0));
     return { g };
   }
-  const variants = ['display_shelf.4x1', 'display_shelf.3x1', 'display_gondola.4x1', 'display_gondola.3x1', 'pay_kiosk.2x1', 'feature_display'];
+  const variants = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => 'display_shelf.' + n + 'x1').concat(['display_gondola.4x1', 'display_gondola.3x1', 'pay_kiosk.2x1', 'feature_display'], [60, 90, 120, 150].map(d => 'display_corner.r' + d));   // (a wall's run is the length nearest it, stretched to fit: furnishing.py fitted_walls)
   PROPS.giftshop = { variants, canvas: [1400, 1100], exposure: 0.95, build(name) {
     const [kind, dims] = name.split('.'), L = dims ? +dims.split('x')[0] : 1;
     if (kind === 'display_shelf') return shelf(L);
     if (kind === 'display_gondola') return gondola(L);
     if (kind === 'pay_kiosk') return kiosk();
     if (kind === 'feature_display') return feature();
+    if (kind === 'display_corner') return corner(+String(dims).slice(1));
     throw new Error('no such giftshop variant ' + name);
   } };
 })();

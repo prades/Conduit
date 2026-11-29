@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-11-29
 
+### Build `2026-11-17eq` · branch `claude/friendly-thompson-w581x0` · the Gift Shop's shelves fitted against its walls
+- **The ask** (the owner, 2026-11-29): "Make the shelves fitted against the walls." (`FACILITY.md`, the Gift Shop)
+- **What it does (with `?hexfloor`):** each wall of the shop is one continuous run of display shelving, flush against the wall, corner to corner, in place of separate 3- and 4-tile units with gaps between them and 0.2 tiles off the wall. Where two of its walls meet, a corner unit shaped to the corner (60°, 90°, 120° or 150°) joins the two runs; the runs stop on either side of the payment kiosk and where the wall ends at the way through. A run is the model nearest its length (1 to 10 tiles), stretched a little to fit.
+- `design/props/models/giftshop.js` (runs 1 to 10 long, `display_corner`; the sheet re-baked), `design/maps/hex-ground-floor/furnishing.py` (`fitted_walls`), `js/facility.js` and `view3d/gamemap.js` (a piece's `stretch` and `at`), `design/style-evolution/round2/chamber.js` (the stretch applied), `js/hexfloormap.js`, `js/propatlas.js`, `bible.html` (its prop counts), `tests/hexfloor.js`.
+- **Verified:** `tests/hexfloor.js` (THE GIFT SHOP: flush, the corner units, no gap between neighbouring pieces, every stretch between 0.7 and 1.5) and the suites in the handoff; seen in a real browser at iPad size (three pictures). **Not playtested; not seen on an iPad.**
+
 ### Build `2026-11-17ep` · branch `claude/start-game-project-HSh7Z` · the arena's rubble a heap of rock in the 3D view
 - **The ask** (the owner, 2026-11-29, with a screenshot of the arena under the low camera, a flat honeycomb patch leaning on the south rock): "Fix that rubble patch".
 - **What it does:** the arena's rubble (the way down to the Ant Nest) is a heap of stones in 3D, as the Sewers' rubble has been since `2026-11-17dy`, in the arena rock's browns (`RUBBLE_COLS`, the agent's, provisional); whole till it is drilled, then a few low stones. The flat 2D patch is no longer drawn over the 3D view there.
