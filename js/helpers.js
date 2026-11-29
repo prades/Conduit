@@ -215,7 +215,7 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     // (a burn's or a pool's tick, a reflected hit, a card's echo).
     let _share = 1;   // (the hit's part with no bonus in it, js/damage.js dmgBaseShare: the battle view lands the rest second, js/battleview.js)
     if (hit && !fixed && !isReflected && typeof dmgApply === "function") { amount = dmgApply(target, amount, source, element, hit); if (typeof dmgBaseShare === "number") _share = dmgBaseShare; }
-    else { const _el = element || (source && source.element); if (_el && target.element) amount *= getElementMultiplier(_el, target.element); }
+    else { const _el = element || (source && source.element); if (_el && target.element) amount *= getElementMultiplier(_el, target.element); if (_el === "electric" && !fixed && !isReflected && target.soaked > 0 && typeof SOAKED !== "undefined") amount *= SOAKED.electric; }   // (SOAKED: a plain electric hit, all of it, js/combat.js)
     if (target.untargetable) return;   // underground: nothing reaches it
     if (target._consume && typeof consumeGuard === "function") amount = consumeGuard(target, amount);   // (SUNDEW holding a catch: 75% less, js/elements.js)
     if (target.curled > 0 && typeof rolyTaken === "function") amount = rolyTaken(target, amount);   // (a roly-poly curled into its wheel: x0.3, js/rolypoly.js; build 2026-11-13aa)
@@ -539,7 +539,7 @@ function tickArmySurge() {
 
 // `type`: the role it is made as (FOLLOWER_TYPES, js/species.js); none is a draw, as a follower found in the world is.
 function spawnFollowerAtCrystal(element, type) {
-    if (!element) { const pool = [...unlockedElements].filter(e => e !== "none"); element = pool[Math.floor(Math.random()*pool.length)] || "fire"; }   // (NO ELEMENT is asked for by name, never drawn: js/config.js)
+    if (!element) { const pool = [...unlockedElements].filter(e => e !== "none" && !(ELEMENTS.find(x => x.id === e) || {}).unfound); element = pool[Math.floor(Math.random()*pool.length)] || "fire"; }   // (NO ELEMENT is asked for by name, never drawn; nor is WATER yet, `unfound`: js/config.js)
     const def         = NPC_TYPES["virus"];
     const personality = personalityForType(type);
     const stats       = applyPersonality(personality);

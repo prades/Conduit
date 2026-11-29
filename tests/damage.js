@@ -222,6 +222,57 @@ function sameJSON(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw 
         near(r.fixed, 10, 'a set amount is left as it is', 1e-9);
     });
 
+    group('WATER, SOAKED AND THE BURN\'S CHANGE (docs/WATER-LINE.md, stage 1; js/elements.js, js/combat.js; the owner, 2026-11-29)');
+    check('WATER\'s match-ups: strong against FIRE, weak against ELECTRIC and BLOOM, at the wheel\'s ×1.75 and ×0.7 both ways; ×1 with the rest; the two triangles as they were', () => {
+        const m = (a, d) => run(`getElementMultiplier(${JSON.stringify(a)}, ${JSON.stringify(d)})`);
+        near(m('water', 'fire'), 1.75, 'water on fire'); near(m('fire', 'water'), 0.7, 'fire on water');
+        near(m('electric', 'water'), 1.75, 'electric on water'); near(m('water', 'electric'), 0.7, 'water on electric');
+        near(m('blossom', 'water'), 1.75, 'bloom on water'); near(m('water', 'blossom'), 0.7, 'water on bloom');
+        for (const e of ['ice', 'flux', 'core', 'toxic', 'water', 'none']) { near(m('water', e), 1, 'water on ' + e); near(m(e, 'water'), 1, e + ' on water'); }
+        sameJSON([m('fire', 'flux'), m('flux', 'fire'), m('electric', 'core'), m('core', 'electric'), m('ice', 'core'), m('fire', 'electric'), m('blossom', 'fire')], [1.75, 0.7, 1.75, 0.7, 0.5, 1, 1], 'the triangles and BLOOM elsewhere');
+    });
+    check('WATER is in the list, blue, and nothing makes it yet: not found, never a recruit\'s draw (even with every element online), no energy card', () => {
+        const r = J(`(function(){ const e = ELEMENTS.find(x => x.id === 'water'), keep = unlockedElements; unlockedElements = new Set(ELEMENTS.map(x => x.id)); const pool = recruitElementPool(); unlockedElements = keep;
+            return { label: e && e.label, col: e && e.color, unfound: e && e.unfound, found: elementsFound().includes('water'), owned: elementsOwned().includes('water'), pool: pool.includes('water'), energy: energyElementOk('water'), word: elementWord('water') }; })()`);
+        sameJSON(r, { label: 'WATER', col: '#2f8cff', unfound: true, found: false, owned: false, pool: false, energy: false, word: 'WATER' }, 'WATER');
+    });
+    check('SOAKED: slowed (×0.6, the primary slow\'s) for its 3 s, its own timer; refreshed, never stacked (the longer time wins); a stronger slow is kept', () => {
+        const r = J(`(function(){ const t = __tgt({ team: 'red', health: 100, maxHealth: 100 }); const a = applySoak(t, SOAKED.frames), s1 = [t.soaked, t.slowed, t.slowFactor];
+            const b = applySoak(t, 30), s2 = [t.soaked, t.slowed]; const u = __tgt({ team: 'red', health: 100, maxHealth: 100 }); applySlow(u, 60, 0.3); applySoak(u, SOAKED.frames);
+            return { a, b, s1, s2, u: [u.soaked, u.slowFactor], n: [SOAKED.frames, SOAKED.slow, SOAKED.electric] }; })()`);
+        sameJSON(r.n, [180, 0.6, 1.25], 'the provisional numbers'); ok(r.a === true && r.b === false, 'fresh, then refreshed: ' + r.a + ' ' + r.b);
+        sameJSON(r.s1, [180, 180, 0.6], 'soaked, slowed, its slow'); sameJSON(r.s2, [180, 180], 'a shorter soak does not cut it'); sameJSON(r.u, [180, 0.3], 'the web\'s stronger slow kept');
+    });
+    check('SOAKED runs out by itself, counted with what changes what is done to a unit (a card battle\'s "take"), not with its own turn ("act")', () => {
+        const r = J(`(function(){ const t = __tgt({ team: 'red', health: 100, maxHealth: 100 }); applySoak(t, 10); for (let i = 0; i < 10; i++) statusTimersStep(t, 'act'); const act = t.soaked;
+            for (let i = 0; i < 10; i++) statusTimersStep(t, 'take'); return { act, take: t.soaked }; })()`);
+        sameJSON(r, { act: 10, take: 0 }, 'its timer');
+    });
+    check('SOAKED: the electric part of a hit on it ×1.25 (the physical part as it was); another element\'s hit unchanged; a plain electric hit (no kind) ×1.25 whole', () => {
+        const r = J(`(function(){ const s = __src({ element: 'electric', evolved: 'staticorb' }), f = __src(), dry = __tgt(), wet = __tgt({ soaked: 60 }), kk = 10 / 20 * dmgNorm(s, 'atk', 0.5);
+            const e0 = dmgApply(dry, 10, s, 'electric', DMG_HIT_MAIN), e1 = dmgApply(wet, 10, s, 'electric', DMG_HIT_MAIN), f0 = dmgApply(dry, 10, f, 'fire', DMG_HIT_MAIN), f1 = dmgApply(wet, 10, f, 'fire', DMG_HIT_MAIN);
+            const p = (soaked) => { const t = __tgt({ health: 1000, maxHealth: 1000, team: 'red', soaked }); applyDamage(t, 10, null, 'electric'); return 1000 - t.health; };
+            return { e0, e1, want: kk * 0.5 * 20 + kk * 0.5 * 10 * 1.25, f0, f1, p0: p(0), p1: p(60) }; })()`);
+        near(r.e1, r.want, 'a Static Orb\'s hit on a soaked target', 1e-9); ok(r.e1 > r.e0, 'more than on a dry one'); near(r.f1, r.f0, 'fire on a soaked target', 1e-9);
+        near(r.p1, r.p0 * 1.25, 'a plain electric hit', 1e-6);
+    });
+    check('a primary attack can carry SOAKED: the status\'s word and colour, its timer and its slow (no form carries it yet: stage 2)', () => {
+        const r = J(`(function(){ const keep = PRIMARY_STATUS.quillstone; PRIMARY_STATUS.quillstone = 'soak'; __noWords(); const src = __src({ team: 'green', power: 10 }), t = __tgt({ team: 'red', health: 100, maxHealth: 100 });
+            const k = primaryStatusOnHit(src, t, () => 0); PRIMARY_STATUS.quillstone = keep; return { k, soaked: t.soaked, slowed: t.slowed, words: floatingTexts.map(x => x.text + x.color) }; })()`);
+        sameJSON(r, { k: 'soak', soaked: 180, slowed: 180, words: ['SOAKED#5fb4ff'] }, 'the status');
+        ok(!J('Object.values(PRIMARY_STATUS).includes("soak")'), 'a form carries SOAKED before the water forms are built');
+    });
+    check('BURNED, changed: while it burns, the physical part of a Slashing, Piercing or Crushing hit on it ×1.25 (the elemental part as it was); Earthquake and Projectile unchanged; the tick kept', () => {
+        const r = J(`(function(){ const s = __src(), kk = 10 / 20 * dmgNorm(s, 'atk', 0.5), cold = __tgt(), hot = __tgt({ burning: 60 });
+            const q0 = dmgApply(cold, 10, s, 'fire', DMG_HIT_MAIN), q1 = dmgApply(hot, 10, s, 'fire', DMG_HIT_MAIN), en = t => DMG_HIT_ENEMY[t], o = {};
+            for (const ty of ['slashing', 'piercing', 'crushing', 'earthquake', 'projectile']) o[ty] = dmgApply(hot, 10, null, null, en(ty)) / dmgApply(cold, 10, null, null, en(ty));
+            const b = __tgt({ health: 1000, maxHealth: 1000, team: 'red' }); applyBurn(b, 3, 60); for (let i = 0; i < 20; i++) statusTimersStep(b, 'act');
+            return { q0, q1, want: kk * 0.5 * 20 * 1.25 + kk * 0.5 * 10, o, tick: 1000 - b.health, n: [BURN_PHYSICAL.mult, BURN_PHYSICAL.types.join()] }; })()`);
+        sameJSON(r.n, [1.25, 'slashing,piercing,crushing'], 'the provisional number and the types'); near(r.q1, r.want, 'QUILLSTONE\'s Piercing on a burning target', 1e-9); ok(r.q1 > r.q0, 'more than on one not burning');
+        sameJSON(Object.values(r.o).map(x => +x.toFixed(6)), [1.25, 1.25, 1.25, 1, 1], 'an enemy\'s hit of each type on a burning target, against one not burning');
+        near(r.tick, 3, 'the burn still ticks (one tick of 3 in 20 frames)', 1e-9);
+    });
+
     console.log(failures ? `\n${failures} failing` : '\nall passing');
     process.exit(failures ? 1 : 0);
 })();

@@ -3990,6 +3990,13 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Open: the bolt's and the barrage's damage types and numbers, the Rain storm's numbers, and how much "stronger".
 - Status: **Designed**; nothing built. `WATER-LINE.md` §2c, `design/evolutions/water/strider-mage.js`, `approved-mage.jpg`, `OPEN-QUESTIONS.md` ("The water line"), `CHANGELOG.md`.
 
+## DECISION: The water line, stage 1: WATER, its match-ups, SOAKED and BURNED's change, built with provisional numbers (2026-11-29, no build yet, branch `claude/water-brawler-look`)
+- The owner, 2026-11-29: "Build it" (`WATER-LINE.md`). The rules were the owner's (question boxes, 2026-11-29): Water "strong against Fire", "weak against Electric and Bloom"; SOAKED "slowed and you take extra damage from electric attacks"; BURNED "extra damage from physical attacks", the tick kept ("Keep both"), physical Slashing, Piercing and Crushing.
+- Built (stage 1 of the plan, `WATER-LINE.md` §13): WATER in the element list, `unfound` (nothing makes it yet); its match-ups; SOAKED; BURNED's extra.
+- **The agent's, provisional:** the match-ups both ways at the wheel's own ×1.75 and ×0.7 (the wheel's reading of "strong" and "weak"; it makes BLOOM beat WATER, for the owner to confirm); SOAKED's slow ×0.6 (the primary attacks' slow), its electric extra ×1.25, its 180 frames (the poison's and the burn's); BURNED's physical extra ×1.25; the colour `#2f8cff`; the water icon; the drops drawn in 2D.
+- Supersedes: BLOOM ×1 against every element (`CONVERSION.md`), for WATER only; the burn as a tick alone (`COMBAT.md` §6).
+- Status: Implemented; verified by `tests/damage.js` and the suites in the handoff; not playtested. `WATER-LINE.md` §13.2, `COMBAT.md` §6, `CHANGELOG.md`, `OPEN-QUESTIONS.md`.
+
 ## DECISION: The hexagon floor's Warehouse: straight racks against the walls, rows across (2026-11-29, build `2026-11-17el`, branch `claude/friendly-thompson-w581x0`)
 - The owner: "Working within the hexagon tile map, I don't like the warehouse racks. I'd like them to be straight against the wall and maybe a few rows of them."
 - Built: today's straight pallet racks (3 or 4 long) end to end along every Warehouse wall, flat against it; two rows across its north half. Supersedes, for the Warehouse, furnishing draft 1's six-sided pallet racks round its walls (approved 2026-11-28, "Good to go").

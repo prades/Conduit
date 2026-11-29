@@ -94,7 +94,24 @@ const PRIMARY_STATUS_ODDS = { sundew: 1, maw: 0.5 };
 const PRIMARY_STATUS = { thunderhead: "stun", electroskink: "stun", staticorb: "stun", jellyram: "stun", maw: "slow", rimestar: "slow", hornshell: "glitch", sundew: "poison",
     seeper: "poison", rotshard: "poison", shrub: "poison", voidstar: "blind", mimic: "blind", embercowl: "burn", quillstone: "burn" };
 const PRIMARY_STATUS_FX = { stun: { frames: 45, text: "STUN", col: "#ffee55" }, slow: { frames: 120, factor: 0.6, text: "SLOW", col: "#aeeaff" }, poison: { frames: 180, factor: 0.6, text: "POISON", col: "#8cff5a" },
-    blind: { frames: 60, text: "BLIND", col: "#cfd8e3" }, glitch: { frames: 30, text: "GLITCH", col: "#fff27a" }, burn: { frames: 180, tick: 0.05, text: "BURN", col: "#ff8844" } };
+    blind: { frames: 60, text: "BLIND", col: "#cfd8e3" }, glitch: { frames: 30, text: "GLITCH", col: "#fff27a" }, burn: { frames: 180, tick: 0.05, text: "BURN", col: "#ff8844" },
+    soak: { frames: 180, text: "SOAKED", col: "#5fb4ff" } };   // (SOAKED, below: its slow and its electric extra are SOAKED's own; no form carries it yet, docs/WATER-LINE.md stage 2)
+// SOAKED (docs/WATER-LINE.md, docs/COMBAT.md §6; the owner, 2026-11-29: "Let's make soaked mean that you're slowed and you take extra damage from electric attacks"): a soaked unit is SLOWED (the game's
+// slow, applySlow, at `slow`, as the primary attacks' slow; a stronger slow it has is kept) and the ELECTRIC part of a hit on it does ×`electric` (js/damage.js dmgApply; a plain electric hit, all of it:
+// js/helpers.js applyDamage). Refreshed, never stacked: the longer time wins. Its own timer, `soaked` frames (statusTimersStep, with what changes what is done to it). THE NUMBERS ARE THE AGENT'S,
+// PROVISIONAL: the slow the primary slow's ×0.6, the electric extra ×1.25, three seconds (the poison's and the burn's 180 frames).
+const SOAKED = { frames: 180, slow: 0.6, electric: 1.25 };
+function applySoak(t, frames) {
+    if (!t || t.dead || !(frames > 0)) return false;
+    if (typeof cardBattleStatusOk === "function" && !cardBattleStatusOk(t)) return false;   // (a card's turn in a battle: none on an enemy of it off the card's shape, js/cardbattle.js)
+    const fresh = !(t.soaked > 0);
+    t.soaked = Math.max(t.soaked || 0, frames);
+    if (!(t.slowed > 0 && t.slowFactor < SOAKED.slow) && typeof applySlow === "function") applySlow(t, frames, SOAKED.slow);   // (a stronger slow it has, a web, is kept: js/cards.js does the same)
+    return fresh;
+}
+// BURNED, CHANGED (the owner, 2026-11-29: "let's make burned in effect where you take extra damage from physical attacks"; asked, "Keep both": the tick stays; "physical" is Slashing, Piercing and
+// Crushing, not Earthquake): while a unit burns (`burning`, applyBurn), the physical part of a hit of one of `types` on it does ×`mult` (js/damage.js dmgApply). ×1.25 is THE AGENT'S, PROVISIONAL.
+const BURN_PHYSICAL = { mult: 1.25, types: ["slashing", "piercing", "crushing"] };
 function primaryStatusOf(f) { const id = typeof dmgFormId === "function" ? dmgFormId(f) : (f && f.evolved); return id ? (PRIMARY_STATUS[id] || null) : null; }
 function primaryStatusOnHit(src, t, rnd) {   // called by applyDamage for a hit of `which` "main" from a follower of yours that landed (rnd: a draw, for tests)
     if (!src || !src.isFollower || src.team !== "green" || !t || t.dead || !(t.health > 0) || t.team === "green" || t.isClone) return null;
@@ -107,6 +124,7 @@ function primaryStatusOnHit(src, t, rnd) {   // called by applyDamage for a hit 
     else if (kind === "poison") fresh = applyWeaken(t, fx.frames, fx.factor);
     else if (kind === "glitch") fresh = applyGlitch(t, fx.frames);
     else if (kind === "burn") fresh = applyBurn(t, (src.power || 10) * fx.tick, fx.frames);
+    else if (kind === "soak") fresh = applySoak(t, fx.frames);
     if (fresh && typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: t.x, y: t.y, text: fx.text, color: fx.col, life: 40, vy: -0.05, size: 10 });
     return kind;
 }
@@ -264,6 +282,9 @@ function statusTimersStep(actor, part) {
         if (!(actor.toxicWeakened > 0) && actor.toxicWeakenFactor !== undefined) actor.toxicWeakenFactor = undefined;   // (a card's weakness has its own strength: gone with the time)
     }
     if (part !== "act") {
+        // ── SOAKED (applySoak: what an electric hit does to it; its slow runs with the slow, above) ──
+        if (actor.soaked > 0) actor.soaked--;
+
         // ── DEFENSE SHRED ──
         if (actor.defenseShredded > 0) actor.defenseShredded--;
 

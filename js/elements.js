@@ -12,12 +12,20 @@ const ELEMENT_WEAK_TO = {
     electric:"ice", core:"electric", ice:"core"
 };
 
+// WATER (docs/WATER-LINE.md; the owner, 2026-11-29: Water is "strong against Fire" and "weak against Electric and Bloom"): outside the two triangles, with match-ups of its own. Read as the wheel
+// reads "beats" and "weak to" (each pair both ways): WATER hits FIRE for ×1.75 and FIRE hits WATER for ×0.7; ELECTRIC and BLOOM hit WATER for ×1.75 and WATER hits them for ×0.7. (So BLOOM, ×1
+// against every element till now, beats WATER: the agent's reading of "weak against Bloom", for the owner to confirm.) `beats`: what it is strong against; `beatenBy`: what it is weak against.
+const ELEMENT_MATCHUPS_EXTRA = { water: { beats: ["fire"], beatenBy: ["electric", "blossom"] } };
+
 function getElementMultiplier(attackerElement, defenderElement) {
     if (!attackerElement || !defenderElement) return 1;
     // Ice is weak against core: half (it was nothing)
     if (attackerElement === "ice" && defenderElement === "core") return 0.5;   /* (0 till build 2026-11-17dd: nothing does nothing now, js/damage.js DMG_IMMUNE) */
     if (ELEMENT_STRONG_AGAINST[attackerElement] === defenderElement) return 1.75;   /* (1.3 till build 2026-11-17dd: an advantage counts for more, js/damage.js DMG_WEAK) */
     if (ELEMENT_WEAK_TO[attackerElement]         === defenderElement) return 0.7;
+    const A = ELEMENT_MATCHUPS_EXTRA[attackerElement], D = ELEMENT_MATCHUPS_EXTRA[defenderElement];   // (WATER's, above: the same ×1.75 and ×0.7)
+    if ((A && A.beats.indexOf(defenderElement) >= 0) || (D && D.beatenBy.indexOf(attackerElement) >= 0)) return 1.75;
+    if ((A && A.beatenBy.indexOf(defenderElement) >= 0) || (D && D.beats.indexOf(attackerElement) >= 0)) return 0.7;
     return 1;
 }
 

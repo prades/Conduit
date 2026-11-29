@@ -33,7 +33,7 @@ let energyStock = {};   // the run's: element id -> the cards of it you hold (no
 // what its energy row shows (the roster draws it again when this changes: js/commandcenter.js _ccSideSigNow)
 function energySig(f) { return energyFor(f) ? energySlots(f).join() + "/" + energyHeld().map(el => el + energyCount(el)).join() : ""; }
 // an element an energy card can be of: a real one (not "none")
-function energyElementOk(el) { return typeof el === "string" && el !== ENERGY_NONE && typeof ELEMENTS !== "undefined" && ELEMENTS.some(e => e.id === el && !e.none); }
+function energyElementOk(el) { return typeof el === "string" && el !== ENERGY_NONE && typeof ELEMENTS !== "undefined" && ELEMENTS.some(e => e.id === el && !e.none && !e.unfound); }   // (WATER, `unfound`: no energy card of it yet, docs/WATER-LINE.md stage 4)
 function energyLabel(el) { const e = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === el) : null; return e ? e.label : "NO"; }
 function energyColor(el) { const e = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === el) : null; return e ? e.color : "#cfd8e3"; }
 function energyCount(el) { return energyElementOk(el) ? Math.max(0, energyStock[el] | 0) : 0; }

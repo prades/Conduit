@@ -10,11 +10,12 @@ const ELEMENTS = [
     { id: "core", label: "CORE", color: "#00ccaa" },
     { id: "toxic", label: "TOXIC", color: "#66ff66" },
     { id: "blossom", label: "BLOOM", color: "#ff7ab8", converted: true },
+    { id: "water", label: "WATER", color: "#2f8cff", unfound: true },
     { id: "none", label: "NO ELEMENT", color: "#b4bcc8", none: true }
 ];
-function elementsFound() { return ELEMENTS.filter(e => !e.converted && !e.none).map(e => e.id); }
+function elementsFound() { return ELEMENTS.filter(e => !e.converted && !e.unfound && !e.none).map(e => e.id); }
 function elementWord(id) { const e = ELEMENTS.find(x => x.id === id); return e ? (e.none ? "" : e.label) : String(id || "").toUpperCase(); }
-function elementsOwned() { return ELEMENTS.filter(e => (!e.converted && !e.none) || (typeof followers !== "undefined" && followers.some(f => f && !f.dead && f.isFollower && f.element === e.id))).map(e => e.id); }
+function elementsOwned() { return ELEMENTS.filter(e => (!e.converted && !e.unfound && !e.none) || (typeof followers !== "undefined" && followers.some(f => f && !f.dead && f.isFollower && f.element === e.id))).map(e => e.id); }
 let unlockedElements = new Set(elementsFound());
 let lifetimeKills = 0;
 const canvas = document.getElementById('cavernCanvas');
@@ -551,6 +552,11 @@ const ICONS = {
         <path d="M3.6 22 L3.6 12.4 L5.9 8.6 L8.2 12.4 L8.2 22 Z" fill="${c}" opacity="0.85"/>
         <path d="M15.8 22 L15.8 13.8 L18.1 10 L20.4 13.8 L20.4 22 Z" fill="${c}" opacity="0.85"/>
         <path d="M12 2 L12 22" stroke="#fff" stroke-width="1" opacity="0.6"/>`,
+    water: c => `
+        <path d="M2.4 12.6 Q5.4 4.4 12.4 4.2 Q17.6 4.2 19.4 8.2 Q15.8 6.8 13.6 9 Q11.6 11.4 14.4 13.4 Q8.6 14.6 2.4 12.6 Z" fill="${c}"/>
+        <path d="M2 17.2 Q4.5 15 7 17.2 T12 17.2 T17 17.2 T22 17.2" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M2 21.4 Q4.5 19.2 7 21.4 T12 21.4 T17 21.4 T22 21.4" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+        <path d="M6 9.6 Q8.4 6.4 12 6" fill="none" stroke="#fff" stroke-width="1.2" opacity="0.8"/>`,
     crystal: c => `
         <path d="M12 1.6 L18.4 8.4 L12 22.4 L5.6 8.4 Z" fill="${c}"/>
         <path d="M12 1.6 L12 22.4 L5.6 8.4 Z" fill="#fff" opacity="0.25"/>
@@ -591,7 +597,7 @@ const ICONS = {
         <circle cx="13.2" cy="4.2" r="3.6" fill="none" stroke="${c}" stroke-width="1" opacity="0.6"/>`,
 };
 const ICON_IDS = Object.keys(ICONS);
-const ELEMENT_ICON = { fire: "fire", electric: "electric", ice: "ice", flux: "flux", core: "core", toxic: "toxic", blossom: "bloom" };
+const ELEMENT_ICON = { fire: "fire", electric: "electric", ice: "ice", flux: "flux", core: "core", toxic: "toxic", blossom: "bloom", water: "water" };
 function iconSVG(id, colour, size, title) {
     const f = ICONS[id];
     if (!f)
@@ -860,6 +866,7 @@ const ELEMENT_WEAK_TO = {
     fire: "toxic", flux: "fire", toxic: "flux",
     electric: "ice", core: "electric", ice: "core"
 };
+const ELEMENT_MATCHUPS_EXTRA = { water: { beats: ["fire"], beatenBy: ["electric", "blossom"] } };
 function getElementMultiplier(attackerElement, defenderElement) {
     if (!attackerElement || !defenderElement)
         return 1;
@@ -868,6 +875,11 @@ function getElementMultiplier(attackerElement, defenderElement) {
     if (ELEMENT_STRONG_AGAINST[attackerElement] === defenderElement)
         return 1.75;
     if (ELEMENT_WEAK_TO[attackerElement] === defenderElement)
+        return 0.7;
+    const A = ELEMENT_MATCHUPS_EXTRA[attackerElement], D = ELEMENT_MATCHUPS_EXTRA[defenderElement];
+    if ((A && A.beats.indexOf(defenderElement) >= 0) || (D && D.beatenBy.indexOf(attackerElement) >= 0))
+        return 1.75;
+    if ((A && A.beatenBy.indexOf(defenderElement) >= 0) || (D && D.beats.indexOf(attackerElement) >= 0))
         return 0.7;
     return 1;
 }
@@ -4512,7 +4524,7 @@ function dmgApply(target, amount, source, element, hit) {
         elem = amount * w;
     }
     const row = dmgRow(target);
-    const pm = dmgRowMult(row, ptype);
+    let pm = dmgRowMult(row, ptype);
     const bare = !el && !!source && source.element === "none";
     let em = 1, emBase = 1;
     if (elem > 0 && !bare) {
@@ -4545,6 +4557,14 @@ function dmgApply(target, amount, source, element, hit) {
         }
     }
     _dmgWords(target, ptype, pm, elem > 0 ? el : null, em);
+    if (phys > 0 && target.burning > 0 && typeof BURN_PHYSICAL !== "undefined" && BURN_PHYSICAL.types.indexOf(ptype) >= 0)
+        pm *= BURN_PHYSICAL.mult;
+    if (el === "electric" && target.soaked > 0 && typeof SOAKED !== "undefined") {
+        if (elem > 0 && !bare)
+            em *= SOAKED.electric;
+        if (player && phys > 0)
+            whole *= SOAKED.electric;
+    }
     const total = Math.min((phys * pm + elem * em) * whole, (phys + elem) * DMG_ADV_CAP) * opp, base = (phys * Math.min(pm, 1) + elem * emBase) * wholeBase;
     dmgBaseShare = total > 1e-9 && base < total - 1e-9 ? Math.max(0, base / total) : 1;
     return total;
@@ -4680,7 +4700,21 @@ const PRIMARY_STATUS_ODDS = { sundew: 1, maw: 0.5 };
 const PRIMARY_STATUS = { thunderhead: "stun", electroskink: "stun", staticorb: "stun", jellyram: "stun", maw: "slow", rimestar: "slow", hornshell: "glitch", sundew: "poison",
     seeper: "poison", rotshard: "poison", shrub: "poison", voidstar: "blind", mimic: "blind", embercowl: "burn", quillstone: "burn" };
 const PRIMARY_STATUS_FX = { stun: { frames: 45, text: "STUN", col: "#ffee55" }, slow: { frames: 120, factor: 0.6, text: "SLOW", col: "#aeeaff" }, poison: { frames: 180, factor: 0.6, text: "POISON", col: "#8cff5a" },
-    blind: { frames: 60, text: "BLIND", col: "#cfd8e3" }, glitch: { frames: 30, text: "GLITCH", col: "#fff27a" }, burn: { frames: 180, tick: 0.05, text: "BURN", col: "#ff8844" } };
+    blind: { frames: 60, text: "BLIND", col: "#cfd8e3" }, glitch: { frames: 30, text: "GLITCH", col: "#fff27a" }, burn: { frames: 180, tick: 0.05, text: "BURN", col: "#ff8844" },
+    soak: { frames: 180, text: "SOAKED", col: "#5fb4ff" } };
+const SOAKED = { frames: 180, slow: 0.6, electric: 1.25 };
+function applySoak(t, frames) {
+    if (!t || t.dead || !(frames > 0))
+        return false;
+    if (typeof cardBattleStatusOk === "function" && !cardBattleStatusOk(t))
+        return false;
+    const fresh = !(t.soaked > 0);
+    t.soaked = Math.max(t.soaked || 0, frames);
+    if (!(t.slowed > 0 && t.slowFactor < SOAKED.slow) && typeof applySlow === "function")
+        applySlow(t, frames, SOAKED.slow);
+    return fresh;
+}
+const BURN_PHYSICAL = { mult: 1.25, types: ["slashing", "piercing", "crushing"] };
 function primaryStatusOf(f) { const id = typeof dmgFormId === "function" ? dmgFormId(f) : (f && f.evolved); return id ? (PRIMARY_STATUS[id] || null) : null; }
 function primaryStatusOnHit(src, t, rnd) {
     if (!src || !src.isFollower || src.team !== "green" || !t || t.dead || !(t.health > 0) || t.team === "green" || t.isClone)
@@ -4716,6 +4750,8 @@ function primaryStatusOnHit(src, t, rnd) {
         fresh = applyGlitch(t, fx.frames);
     else if (kind === "burn")
         fresh = applyBurn(t, (src.power || 10) * fx.tick, fx.frames);
+    else if (kind === "soak")
+        fresh = applySoak(t, fx.frames);
     if (fresh && typeof floatingTexts !== "undefined")
         floatingTexts.push({ world: true, x: t.x, y: t.y, text: fx.text, color: fx.col, life: 40, vy: -0.05, size: 10 });
     return kind;
@@ -4925,6 +4961,8 @@ function statusTimersStep(actor, part) {
             actor.toxicWeakenFactor = undefined;
     }
     if (part !== "act") {
+        if (actor.soaked > 0)
+            actor.soaked--;
         if (actor.defenseShredded > 0)
             actor.defenseShredded--;
         if (actor.smokeForm > 0)
@@ -5775,6 +5813,8 @@ function applyDamage(target, amount, source = null, element = null, isReflected 
         const _el = element || (source && source.element);
         if (_el && target.element)
             amount *= getElementMultiplier(_el, target.element);
+        if (_el === "electric" && !fixed && !isReflected && target.soaked > 0 && typeof SOAKED !== "undefined")
+            amount *= SOAKED.electric;
     }
     if (target.untargetable)
         return;
@@ -6108,7 +6148,7 @@ function tickArmySurge() {
 }
 function spawnFollowerAtCrystal(element, type) {
     if (!element) {
-        const pool = [...unlockedElements].filter(e => e !== "none");
+        const pool = [...unlockedElements].filter(e => e !== "none" && !(ELEMENTS.find(x => x.id === e) || {}).unfound);
         element = pool[Math.floor(Math.random() * pool.length)] || "fire";
     }
     const def = NPC_TYPES["virus"];
@@ -8863,6 +8903,21 @@ function drawNPC(actor, px, py, drawCtx = ctx) {
                 drawCtx.beginPath();
                 drawCtx.arc(px + Math.cos(t + i * 2.1) * 6, py - 48 + Math.sin(t + i * 2.1) * 2, 3.5, 0, Math.PI * 1.4);
                 drawCtx.stroke();
+            }
+            drawCtx.restore();
+        }
+        if (actor.soaked > 0) {
+            const gf = frame || 0;
+            drawCtx.save();
+            drawCtx.fillStyle = "#5fb4ff";
+            for (let i = 0; i < 3; i++) {
+                const u = ((gf * 0.025) + i / 3) % 1, dx = px - 9 + i * 9, dy = py - 44 + u * 26;
+                drawCtx.globalAlpha = 0.85 * (1 - u);
+                drawCtx.beginPath();
+                drawCtx.moveTo(dx, dy - 4);
+                drawCtx.quadraticCurveTo(dx + 3, dy, dx, dy + 2.5);
+                drawCtx.quadraticCurveTo(dx - 3, dy, dx, dy - 4);
+                drawCtx.fill();
             }
             drawCtx.restore();
         }
@@ -12452,7 +12507,7 @@ function recruitDo() {
     return !!f;
 }
 function recruitElementPool() {
-    return ELEMENTS.filter(e => unlockedElements.has(e.id) && !e.none).map(e => e.id);
+    return ELEMENTS.filter(e => unlockedElements.has(e.id) && !e.none && !e.unfound).map(e => e.id);
 }
 function modulationPick(rnd) {
     const ids = recruitElementPool();
@@ -17066,7 +17121,7 @@ const ENERGY_NONE = "none";
 const ENERGY = { unevolvedSlots: 1, evolvedSlots: 3, evolveLevel: 8, altNeeds: 1, alt2Needs: 2, ultNeeds: 3, power: [0.25, 1, 1.25, 1.5] };
 let energyStock = {};
 function energySig(f) { return energyFor(f) ? energySlots(f).join() + "/" + energyHeld().map(el => el + energyCount(el)).join() : ""; }
-function energyElementOk(el) { return typeof el === "string" && el !== ENERGY_NONE && typeof ELEMENTS !== "undefined" && ELEMENTS.some(e => e.id === el && !e.none); }
+function energyElementOk(el) { return typeof el === "string" && el !== ENERGY_NONE && typeof ELEMENTS !== "undefined" && ELEMENTS.some(e => e.id === el && !e.none && !e.unfound); }
 function energyLabel(el) { const e = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === el) : null; return e ? e.label : "NO"; }
 function energyColor(el) { const e = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === el) : null; return e ? e.color : "#cfd8e3"; }
 function energyCount(el) { return energyElementOk(el) ? Math.max(0, energyStock[el] | 0) : 0; }
@@ -22281,12 +22336,23 @@ function infoEntries() {
     const mult = (a, d) => typeof getElementMultiplier === "function" ? getElementMultiplier(a, d) : 1;
     const strong = typeof ELEMENT_STRONG_AGAINST !== "undefined" ? ELEMENT_STRONG_AGAINST : { fire: "flux", flux: "toxic", toxic: "fire", electric: "core", core: "ice", ice: "electric" };
     const weak = typeof ELEMENT_WEAK_TO !== "undefined" ? ELEMENT_WEAK_TO : { fire: "toxic", flux: "fire", toxic: "flux", electric: "ice", core: "electric", ice: "core" };
-    add("wheel", "elements", "THE WHEEL", UI_GOLD, "Two triangles, on every hit", ["FIRE beats FLUX, FLUX beats TOXIC, TOXIC beats FIRE. ELECTRIC beats CORE, CORE beats ICE, ICE beats ELECTRIC. A hit of the element that beats its target's does ×" + mult("fire", "flux") + "; the one it is beaten by does ×" + mult("flux", "fire") + "; ice does " + (mult("ice", "core") === 0 ? "nothing" : "×" + mult("ice", "core")) + " to core.",
+    add("wheel", "elements", "THE WHEEL", UI_GOLD, "Two triangles, on every hit", ["FIRE beats FLUX, FLUX beats TOXIC, TOXIC beats FIRE. ELECTRIC beats CORE, CORE beats ICE, ICE beats ELECTRIC. A hit of the element that beats its target's does ×" + mult("fire", "flux") + "; the one it is beaten by does ×" + mult("flux", "fire") + "; ice does " + (mult("ice", "core") === 0 ? "nothing" : "×" + mult("ice", "core")) + " to core." +
+            " Outside the triangles, WATER beats FIRE and is beaten by ELECTRIC and BLOOM.",
         "It runs on every hit, your followers' and the creatures' alike, against anything that has an element. A follower's element comes from the energy card it holds (ENERGY CARDS); one with none has NO ELEMENT, and its hits are plain."], [["BEATS", "×" + mult("fire", "flux"), "#7fffb0"], ["BEATEN BY", "×" + mult("flux", "fire"), "#ff8a7a"], ["ICE ON CORE", mult("ice", "core") === 0 ? "no damage" : "×" + mult("ice", "core"), "#99ddff"]]);
     ELEMENTS.forEach(el => {
         if (el.none)
             return;
         const a = _IP_ATTACKS[el.id] || {}, proc = typeof ELEMENT_PROC_CHANCE !== "undefined" ? ELEMENT_PROC_CHANCE[el.id] : undefined;
+        const more = typeof ELEMENT_MATCHUPS_EXTRA !== "undefined" ? ELEMENT_MATCHUPS_EXTRA[el.id] : null;
+        if (more) {
+            const S = typeof SOAKED !== "undefined" ? SOAKED : { frames: 180, slow: 0.6, electric: 1.25 }, names = l => l.map(_ipElName).join(" and "), L = el.label.toUpperCase();
+            add("el_" + el.id, "elements", L, el.color, "Beats " + names(more.beats).toLowerCase() + ", weak to " + names(more.beatenBy).toLowerCase(), ["A " + L + " follower stands outside the two triangles: it hits " + names(more.beats) + " for ×" + mult(el.id, more.beats[0]) + " and " + names(more.beatenBy) + " for ×" + mult(el.id, more.beatenBy[0]) +
+                    "; " + names(more.beats) + " hits it for ×" + mult(more.beats[0], el.id) + ", and " + names(more.beatenBy) + " for ×" + mult(more.beatenBy[0], el.id) + ".",
+                "Its status is SOAKED: a soaked unit is slowed to ×" + S.slow + " of its pace, and the electric part of a hit on it does ×" + S.electric + ", for " + sec(S.frames) + ".",
+                "No follower, egg, creature or energy card is " + L + " yet: its forms are not in the game."], [["BEATS", _ipElName(more.beats[0]), (ELEMENTS.find(x => x.id === more.beats[0]) || {}).color]].concat(more.beatenBy.map(w => ["WEAK TO", _ipElName(w), (ELEMENTS.find(x => x.id === w) || {}).color]))
+                .concat([["SOAKED", "slowed ×" + S.slow + " · electric ×" + S.electric + " · " + sec(S.frames), el.color], ["FOUND", "not yet", UI_GOLD]]));
+            return;
+        }
         if (!strong[el.id]) {
             const M = typeof ELEMENT_MEND !== "undefined" ? ELEMENT_MEND : { radius: 4, share: 0.02 };
             add("el_" + el.id, "elements", el.label.toUpperCase(), el.color, "Outside the triangles; its hits mend", ["A " + el.label.toUpperCase() + " follower stands outside the two triangles: it hits every element for ×" + mult(el.id, "fire") + ", and every element hits it for ×" + mult("fire", el.id) + ".",
@@ -59390,7 +59456,7 @@ function mixToolHTML() {
         }
         else {
             h += '<div class="mt-who"><span class="mt-lab">' + (sel ? 'SEL ' + mixToolPool().length : 'WHO') + '</span><button class="mt-chip' + (!sel && squadMode === "all" ? ' on' : '') + '" data-scope="all" style="--c:#fff"><span>ALL</span></button>';
-            ELEMENTS.filter(e => unlockedElements.has(e.id) && !e.none).forEach(e => { h += '<button class="mt-chip gem' + (!sel && squadMode !== "all" && player.selectedElement === e.id ? ' on' : '') + '" data-scope="' + e.id + '" style="--c:' + e.color + '" aria-label="' + e.label + '">' + _MT_GEM(e.color, 14) + '</button>'; });
+            ELEMENTS.filter(e => unlockedElements.has(e.id) && !e.none && !e.unfound).forEach(e => { h += '<button class="mt-chip gem' + (!sel && squadMode !== "all" && player.selectedElement === e.id ? ' on' : '') + '" data-scope="' + e.id + '" style="--c:' + e.color + '" aria-label="' + e.label + '">' + _MT_GEM(e.color, 14) + '</button>'; });
             h += '</div>';
         }
         h += '<button class="mt-retreat' + (going ? ' going' : '') + '" data-act="retreat"><b>' + (going ? 'FALLING BACK' : 'RETREAT') + '</b></button>';

@@ -1,9 +1,9 @@
 # Water: the water line of followers
 
-- **Status:** **Designed**, as the owner's words, 2026-11-29: the line's name (Water), the water Brawler's name (HYDRA STONE), its 3D look, its everyday hit (a wave splash, Crushing, carrying the new status SOAKED), its second attack (a pool that pulls enemies in, hitting them), its stats (the other Brawlers'), its ability (Soaks attackers), its Ultimate (Tidal wave), how it is got (breeding, a quest or area, conversion; a conversion area planned); and a change to BURNED (extra damage from physical attacks); and **the water Technician's 3D look** (approved 2026-11-29, §2b); and **the water Mage's 3D look** and its everyday shot, status and Ultimate (approved 2026-11-29, §2c). **Nothing is built:** the game has no water element, no water follower and no water model (neither the Brawler's, the Technician's nor the Mage's). Everything else about the line is an **open question** (§11).
+- **Status:** **Designed**, as the owner's words, 2026-11-29: the line's name (Water), the water Brawler's name (HYDRA STONE), its 3D look, its everyday hit (a wave splash, Crushing, carrying the new status SOAKED), its second attack (a pool that pulls enemies in, hitting them), its stats (the other Brawlers'), its ability (Soaks attackers), its Ultimate (Tidal wave), how it is got (breeding, a quest or area, conversion; a conversion area planned); and a change to BURNED (extra damage from physical attacks); and **the water Technician's 3D look** (approved 2026-11-29, §2b); and **the water Mage's 3D look** and its everyday shot, status and Ultimate (approved 2026-11-29, §2c). **The owner, 2026-11-29: "Build it"**, in stages (§13, the build plan). **Stage 1 is implemented** (no build yet; §13.2): the WATER element in the list, its match-ups, the new status SOAKED and the BURNED change, with tests. **Not built yet:** no water follower, form, model in the game, card or way to get one (stages 2 to 5). Everything else about the line is an **open question** (§11).
 - **Owner:** User (creative direction); agent (implementation support)
 - **Last updated:** 2026-11-29
-- **Branch/build context:** branch `claude/water-brawler-look`, from `main` at build `2026-11-17ek`; docs and design files only, no build.
+- **Branch/build context:** branch `claude/water-brawler-look`, from `main` at build `2026-11-17ek`, with `main` merged in at build `2026-11-17ex` (2026-11-29); stage 1 in the code, **no build stamped yet**.
 - **Related docs:** `FOLLOWER-PROGRESSION.md` (the followers, their elements and roles), `VIEW-3D.md` (the game in 3D, where the forms are 3D models), `STYLE-EVOLUTION.md` (the look), `DECISION-LOG.md` ("The water Brawler's look"), `OPEN-QUESTIONS.md` ("The water line").
 
 ## 1. Intent
@@ -110,7 +110,8 @@ So a new line of followers, water, beside the others (fire, ice, electric, toxic
 
 ## 4. Non-goals
 - Anything beyond what §2 records: its rules, stats, moves, the other forms and how it is got are not designed (§11).
-- Nothing goes into the game, `dist/` or the tests until the owner asks.
+- ~~Nothing goes into the game, `dist/` or the tests until the owner asks.~~ *Superseded 2026-11-29: the owner asked ("Build it"); it goes in by the stages of §13.*
+- No new quest or area is built for it (§13.6).
 
 ## 5. Optional / future ideas
 None approved.
@@ -120,13 +121,13 @@ None approved.
 - When built: the forms' model kit (`design/evolutions/forms*.js`), the bakers' table (`design/evolutions/bake.js`), the 3D view (`tools/view3d.js`), the evolutions table (`js/evolution.js`), and whatever the water element's rules touch.
 
 ## 7. Edge cases and failure behavior
-Not applicable until it is built.
+Stage 1 (§13.2): SOAKED and a burn are refreshed, never stacked; a soaked unit that already has a stronger slow (a web) keeps it; SOAKED takes on a boss, as the slow does; in a card battle SOAKED's timer counts down with the turns, as what changes what is done to a unit ("take"), its slow as its own turn ("act"). The rest: not applicable until the forms are built.
 
 ## 8. Acceptance criteria
 - [ ] The owner sees it in the game and confirms it matches the approved sheet.
 
 ## 9. Implementation notes
-None in the game. The design file adds two numbered forms (9931, 9932) and two jobs (`waterX1`, `waterX2`) only inside the pictures' served copy of `dist/view3d.js` (`render.js`); those numbers and ids are the drafts' own, not reserved in the game. In the pictures the draft stands as a Brawler whose 2D stand-in is the Quillstone's sheet, on the ice element (there is no water element). The Technician's file adds form 9991 and job `waterZ1` the same way (`render-technician.js`), drawn on the same stand-in. The Mage's file adds forms 9901-9903 and jobs `waterM1` to `waterM3` (`render-mage.js`), drawn as a follower whose 2D stand-in is the Rimestar's.
+Stage 1 is in the game (§13.2). The forms are not. The design file adds two numbered forms (9931, 9932) and two jobs (`waterX1`, `waterX2`) only inside the pictures' served copy of `dist/view3d.js` (`render.js`); those numbers and ids are the drafts' own, not reserved in the game. In the pictures the draft stands as a Brawler whose 2D stand-in is the Quillstone's sheet, on the ice element (there is no water element). The Technician's file adds form 9991 and job `waterZ1` the same way (`render-technician.js`), drawn on the same stand-in. The Mage's file adds forms 9901-9903 and jobs `waterM1` to `waterM3` (`render-mage.js`), drawn as a follower whose 2D stand-in is the Rimestar's.
 
 ## 10. Verification record
 
@@ -135,6 +136,8 @@ None in the game. The design file adds two numbered forms (9931, 9932) and two j
 | The pictures | Made | `node design/evolutions/water/render.js <out>`: a real card battle in the Crystal Chamber (3D view, deviceScaleFactor 2), the draft beside the Rift Mimic; the close 3/4 view |
 | The Technician's pictures | Made | `node design/evolutions/water/render-technician.js <out>`: the same card battle, beside the Hover Shell; front, side and legs views (re-run from the repo's file, 2026-11-29, no page errors) |
 | The Mage's pictures | Made | `node design/evolutions/water/render-mage.js <out>`: the same card battle, beside the Rimestar; 3/4 and front views (re-run from the repo's file, 2026-11-29) |
+| Stage 1: WATER, its match-ups, SOAKED, the BURNED change | Verified by tests | `node tests/damage.js` "WATER, SOAKED AND THE BURN'S CHANGE" (7 checks); `tests/conversion.js`, `tests/infodex.js`, `tests/sewerkit.js`, `tests/bible.js`; the full run (see the commit) |
+| Stage 1 in play | Not checked | No form carries SOAKED yet; not seen in a fight, in 3D, or on an iPad |
 | The motion | Not checked | Only still pictures were looked at |
 | On an iPad | Not checked | |
 
@@ -147,3 +150,56 @@ The Hydra Stone: four rounds, each shown to the owner as a sheet (`design/evolut
 2. **Round 2** (`rounds/round2.jpg`): the Rift Mimic's body flattened into a swirl, three blue spikes (shards, or cones). The owner: **"No, you're gonna have to have some little arms that are part of his form coming out. This looks too. Formal. The shards coming out of them should not be so spiky and uniform either."** *Superseded.*
 3. **Round 3** (`rounds/round3.jpg`): an uneven, off-centre swirl with little water arms (stubby rim arms, or the swirl's arms rising into limbs), chunky rough-cut crystals. The owner: **"Absolutely, his arms do not come off of the ground. And there should be some foam in the middle that will make it to where the shards have separation from the middle, and make the shards just a little bit more bluer than the rest of the creature."** *Superseded.*
 4. **Round 4** (2026-11-29; `approved-round4.jpg`): the arms flat on the floor, foam in the middle, the crystals in it and a little bluer: 1 stubby arms, 2 swept arms. The owner: **"2 is fine"**. *Approved (§2).*
+
+## 13. Build plan (the owner, 2026-11-29: "Build it"; the agent's plan from a survey of the code, for the owner to see)
+Each stage is one coherent change with its tests; each is reported to the owner before the next. The plan follows how BLOOM, the seventh element, was added (builds `2026-11-08i` to `2026-11-09a`: `CONVERSION.md`, `js/conversion.js`, `js/breeding.js`).
+
+### 13.1 How an element and its three forms exist in the code (the survey, at build `2026-11-17ex`)
+- **The element:** `js/config.js` `ELEMENTS` (id, label, colour; flags: BLOOM's `converted`, NO ELEMENT's `none`); `elementsFound` (the pool of every random pick: recruits, creatures, energy in packs); `elementWord`, `elementsOwned`. Lists of their own: `js/icons.js` `ICONS` and `ELEMENT_ICON` (the element chips; `tests/index.js` asks one for every element), `js/energy.js` `ENERGY_GLYPHS` and `js/energygem.js` (the energy card's mark and gem), `js/cardart.js` `CARD_ART_ELEMENTS` (card textures and emblems), `js/hdsprites.js` `HD_ELEMENTS` (the eggs), `js/cardsui.js` `_CD_EL_ORDER`, `js/infodex.js` (the INFO panel's element entry), `design/props/models/_sewer.js` (the sewer kit's energy cards).
+- **Match-ups:** `js/elements.js` `getElementMultiplier` (the two triangles, ×1.75 and ×0.7; ice on core ×0.5), used on the elemental part of every typed hit (`js/damage.js` `dmgApply`) and on the whole of an untyped one (`js/helpers.js` `applyDamage`).
+- **Statuses:** `js/combat.js` (`applyBurn`, `applyStun`, `applyGlitch`, `applyWeaken`; `statusTimersStep`, with a card battle's "act" and "take" parts), `js/abilities.js` `applySlow`; a form's 25% status `PRIMARY_STATUS` and `PRIMARY_STATUS_FX`; drawn in 2D in `js/draw.js` `drawNPC` (glitch, blind), with a word on the hit (`floatingTexts`). The 3D view draws no status on a creature.
+- **A form:** `js/evolution.js` `EVOLUTIONS` (id, name, element, role, its hit or shot and moves, its 2D sheet); `evolutionFor` picks it by element and role, at level 8 with an energy card (`ENERGY-CARDS.md`). Beside it: `js/damage.js` `DMG_FORM` (its attacks' types), `js/cards.js` `EQUIP_FORM_SUBCLASS` (its subclass: its damage row), `js/combat.js` `PRIMARY_STATUS`, `js/elements.js` `ELEMENT_ATTACKS` (an evolved Brawler's and Technician's everyday hit, by element) and `FORM_ULTIMATES`, `js/moves.js` (second attacks), `js/techabilities.js` `TECH_ABILITIES` (a Technician's ability, by element), `js/unitinfo.js` (its INFO card), `js/game.js` (a Mage's shot drawn, by element).
+- **Its 3D model:** a form's model is code in `design/evolutions/forms*.js` with a job in `design/evolutions/bake.js` (the bakers' table); `node tools/view3d.js` builds `dist/view3d.js` from them, with each line's attacks in `view3d/attacks_<element>.js`. The water models exist only as design files (`design/evolutions/water/`: forms 9931/9932, 9991, 9901 to 9903), drawn by the pictures' tools on stand-ins.
+- **Its 2D sprite:** baked from the same model: `node design/evolutions/bake.js <three> img/evo <id> <cell> <half>` makes `img/evo/<id>.png` (8 facings × idle and action frames), then `crop_sheets.js` packs it (`js/evopack.js`), then `node tools/images.js` (the stamp runs it).
+- **Cards:** energy cards (`js/energy.js`; dealt from `elementsFound`), the equip cards matched to an element (`js/cards.js`: three element cards a line, three auras, class kits), the card-battle cards of each form's moves (`js/cardbattle.js`, `js/cardshapes.js`; `CARD-BATTLES.md`).
+- **Getting it:** recruits and creatures draw from `elementsFound`; breeding (`js/breeding.js` `breedElement`: one parent's element, or BLOOM from a TOXIC + FIRE pair once the purification has run); conversion (`js/conversion.js`); the test chamber (`?testchamber`, `TEST-CHAMBER.md`: any squad of any element with energy cards); code cards (`CODES.md`, `js/redeem.js`).
+- **The pages:** `bible.html` (its numbers checked and fixed from the code by `node tests/bible.js --fix`; its words by hand), `balance.html` (`node tools/balance.js`, from the forms; `node tools/balance-trial.js` measures them).
+
+### 13.2 Stage 1: the element (implemented, no build yet)
+- **WATER in `ELEMENTS`** (`js/config.js`), its colour `#2f8cff` (the water's light of the approved models; the agent's, provisional), marked **`unfound`**: nothing makes it yet. It is not in `elementsFound` (no recruit, creature or pack energy), not drawn by `recruitElementPool` or `spawnFollowerAtCrystal` even with every element online, has no energy card (`energyElementOk`), and the battle tool and the roster filter leave it out until one of yours is water.
+- **Its match-ups** (`js/elements.js` `ELEMENT_MATCHUPS_EXTRA`): water beats fire; electric and bloom beat water; each both ways at the wheel's ×1.75 and ×0.7 (§13.6, flag 1). The triangles are unchanged.
+- **SOAKED** (`js/combat.js` `SOAKED`, `applySoak`): slowed (the game's slow, ×0.6) and the electric part of a hit on it ×1.25 (a plain electric hit, all of it), for 180 frames; its own timer, refreshed, never stacked; a stronger slow is kept. A form's 25% status can be `soak` (`PRIMARY_STATUS_FX.soak`: the word SOAKED), but **no form carries it yet** (stage 2). In 2D, three blue drops fall off a soaked creature.
+- **BURNED, changed** (`js/combat.js` `BURN_PHYSICAL`, `js/damage.js` `dmgApply`): the tick stays; while a unit burns, the physical part of a Slashing, Piercing or Crushing hit on it does ×1.25 (inside the ×3 cap of advantages).
+- Also: a water icon (`js/icons.js`, two waves under a crest; the agent's, provisional), the INFO panel's WATER entry and the wheel's words (`js/infodex.js`), the Bible's words and numbers. Tests: `tests/damage.js` "WATER, SOAKED AND THE BURN'S CHANGE" (7 checks); `tests/conversion.js`, `tests/infodex.js` and `tests/sewerkit.js` updated for the eighth element.
+
+### 13.3 Stage 2: the three forms, their models in 3D, their everyday attacks, and their 2D look
+- `EVOLUTIONS` entries for HYDRA STONE (brawler), TIDESTRIDER (sniper, the Mage) and DIVEPOD (camper, the Technician), with `DMG_FORM` (the wave splash Crushing, approved; the Water bolt's and the jet's types are **open**), `EQUIP_FORM_SUBCLASS` (**open**: which subclass each is; it sets what they resist), `PRIMARY_STATUS` `soak` for all three (approved), stats the other Brawlers' (approved; the Mage and Technician: their roles' as every form's, the agent's reading).
+- The approved models moved from `design/evolutions/water/` into a forms file and the bakers' table (the drafts' numbers 9932, 9991, 9901 given game ids), `node tools/view3d.js`; their attacks' 3D looks in a new `view3d/attacks_water.js`, following `attacks_bloom.js`.
+- Their 2D sprite sheets baked from the models (`bake.js`, `crop_sheets.js`), as every form's are.
+- `ELEMENT_ATTACKS.water` (the evolved Brawler's and Technician's everyday hit), the Mage's shot drawn in 2D (`js/game.js`), their INFO cards.
+- The element's own pieces it needs once a follower can be water: its egg (`HD_ELEMENTS`), and an energy card glyph and gem (`unfound` lifted from the energy rule only when stage 5 gives a way to get it).
+- Needs from the owner: the numbers (the agent's, provisional, as every form's were), the damage types and subclasses above.
+
+### 13.4 Stage 3: second attacks, abilities, Ultimates, and DIVEPOD's utility
+- Second attacks: the Hydra Stone's pool that pulls enemies in (its name, reach, pull, damage open; told apart from the Rift Mimic's SHARD VORTEX), TIDESTRIDER's Bolt barrage, DIVEPOD's Pressure jet (`js/moves.js`, `js/evolution.js`).
+- Abilities: Soaks attackers (every hit or a chance, melee or any: open), Rain dancer (how much stronger: open), Sonar ping (how often, how much harder: open; `js/techabilities.js`).
+- Ultimates: Tidal wave, Rain storm, Bubble flood (`FORM_ULTIMATES`).
+- DIVEPOD's utility **Dive through** only as far as the map allows: the map has no flooded pipe or water a unit can pass through yet. The smallest version: a Technician's way through on the map's existing water tiles or pipes, if any fit; otherwise **left for the owner** with the new area (it needs places on the map, which are not designed).
+
+### 13.5 Stage 4: card-battle cards and energy cards
+- The forms' moves as card-battle cards (`js/cardbattle.js` lists, `js/cardshapes.js` shapes), as every form's are.
+- WATER energy cards (`js/energy.js` glyph, `js/energygem.js`, `js/cardart.js` texture and emblem, `_CD_EL_ORDER`, the sewer kit's energy card), dealt in packs only once players can get water (stage 5).
+- Water's equip cards (each line has three element cards and three auras in `js/cards.js`) are **new content the owner has not given**: not built without the owner's words.
+
+### 13.6 Stage 5: getting them, and the first water follower (NEEDS THE OWNER'S DECISION)
+The owner's answer is breeding, a new quest or area, and conversion (a conversion area planned, not designed). There is no water parent, no quest and no area yet, so **nothing in the game can give the first water follower**. The smallest options, for the owner to pick (no quest or area is to be built):
+1. **The test chamber** (`?testchamber`, the owner's own dev room): let its squad maker make a WATER follower (and give water energy cards there). A test and play-testing way only; players never see it. The smallest change, and it lets the owner see the forms in a real fight first.
+2. **A code card** (`CODES.md`): a new code, typed on the Cards sheet, that gives a water egg or a water follower (like the Emotional Support gift). Players could have it if they know the code.
+3. **A breeding rule** (`js/breeding.js`, as BLOOM's TOXIC + FIRE pair): a pair that can give water. Which pair, and its chance, is a new rule only the owner can give.
+The agent suggests 1 now (for testing) and leaves the players' way (2, 3, or the conversion area) to the owner.
+
+### 13.7 Flags: what changes existing rules beyond the approved design
+1. **The match-ups both ways.** The owner said water is "strong against Fire" and "weak against Electric and Bloom". The game's wheel reads each pair both ways (the one beaten hits back for ×0.7), so stage 1 makes **fire hit water for ×0.7, and electric and bloom hit water for ×1.75**. For BLOOM this is a change: it was ×1 against every element and now beats water. For the owner to confirm.
+2. **BURNED's change reaches every burn**, not only water's: every fire form that burns (the Ember Hood, the Quillstone, EMBER SLASH, fire bombs, Cinderbrand, burning ground) now also makes physical hits on the burned creature do more. Approved by the owner ("Keep both"); the amount is the agent's.
+3. **SOAKED's electric extra stacks with the match-up**: an electric hit on a soaked water creature is ×1.75 × 1.25, inside the ×3 cap.
+4. Nothing else changes for players: no recruit, creature or card is water until stage 5.
