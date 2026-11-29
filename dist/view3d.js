@@ -29480,7 +29480,7 @@ function buildLabFloor(lab, P0, how) {
         b.lo = lo;
         b.hi = hi;
         if (live && hexIds.has(b.own))
-            b.hi = raisedNear(b.x, b.y) ? hexTop : baseOf(b.own);
+            b.hi = baseOf(b.own);
         if (live && isSd(b.own)) {
             let top = -1e9;
             for (const [dx, dy] of DIRS.concat([[1, 1], [-1, -1], [1, -1], [-1, 1]])) {
@@ -29603,7 +29603,7 @@ function buildLabFloor(lab, P0, how) {
                             A2 += q[i][0] * q[j][1] - q[j][0] * q[i][1];
                         } return Math.abs(A2) > 0.002; }))
                             continue;
-                        const b = { x, y, own: s0.own, rock: false, fill: true, lo: baseOf(s0.own), hi: raisedNear(x, y) ? hexTop : baseOf(s0.own) };
+                        const b = { x, y, own: s0.own, rock: false, fill: true, lo: baseOf(s0.own), hi: baseOf(s0.own) };
                         band.set(k, b);
                     }
                 front = [];
@@ -29784,6 +29784,8 @@ function buildLabFloor(lab, P0, how) {
             }
             if (same)
                 continue;
+            if (!b.rock && hexIds.has(b.own) && z + B0 >= top - 0.01)
+                continue;
             if (b.rock) {
                 if (!(nb && nb.rock && nb.G === G))
                     rockFace(G, b, dx, dy, z + B0, z);
@@ -29848,7 +29850,7 @@ function buildLabFloor(lab, P0, how) {
             const N0 = Math.max(1, Math.round(w.L));
             for (let i = 0; i < N0; i++) {
                 const cx = Math.round(w.a[0] + (w.b[0] - w.a[0]) * (i + 0.5) / N0 - n[0] * 0.5), cy = Math.round(w.a[1] + (w.b[1] - w.a[1]) * (i + 0.5) / N0 - n[1] * 0.5);
-                if (raisedNear(cx, cy)) {
+                if (false && raisedNear(cx, cy)) {
                     HI0 = hexTop;
                     break;
                 }
@@ -29899,7 +29901,8 @@ function buildLabFloor(lab, P0, how) {
                     outs.push([E, e.o, away(E, e.o, mid)]);
             }
             const sdW = isSd(rec.id), cap = G.sdCap || (G.sdCap = quads()), sTop2 = sdW ? sdTop : labTop, sFace2 = sdW ? sdFace : labFace;
-            face2(G.face, a, b, m1, z + B0, top, c, z, body);
+            if (z + B0 < top - 0.01)
+                face2(G.face, a, b, m1, z + B0, top, c, z, body);
             for (const [p, q, nn] of outs)
                 segQuad(cap, p, q, nn, minH + B0, top, WHITE, 0, 1);
             for (const pl of plans) {
