@@ -1,6 +1,6 @@
 # Water: the water line of followers
 
-- **Status:** **Designed**, as the owner's words, 2026-11-29: the line's name (Water), the water Brawler's name (HYDRA STONE), its 3D look, its everyday hit (a wave splash, Crushing) and a pool attack that pulls enemies to it. **Nothing is built:** the game has no water element, no water follower and no water model. Everything else about the line is an **open question** (§11).
+- **Status:** **Designed**, as the owner's words, 2026-11-29: the line's name (Water), the water Brawler's name (HYDRA STONE), its 3D look, its everyday hit (a wave splash, Crushing, carrying the new status SOAKED), its second attack (a pool that pulls enemies in, hitting them), its stats (the other Brawlers'); and a change to BURNED (extra damage from physical attacks). **Nothing is built:** the game has no water element, no water follower and no water model. Everything else about the line is an **open question** (§11).
 - **Owner:** User (creative direction); agent (implementation support)
 - **Last updated:** 2026-11-29
 - **Branch/build context:** branch `claude/water-brawler-look`, from `main` at build `2026-11-17ek`; docs and design files only, no build.
@@ -17,8 +17,10 @@ So a new line of followers, water, beside the others (fire, ice, electric, toxic
 **The Brawler's name** (the owner, 2026-11-29): **HYDRA STONE** ("It's called Hydra Stone").
 
 **The Hydra Stone's attacks** (the owner, 2026-11-29: "Waterline is called water, and and a wave splash, which would do crushing damage, and a pool attack would be nice. Like a pooling, like where he pulls things to him."):
-- **Its everyday hit: a wave splash, doing Crushing damage.** Its look, reach and numbers are open.
-- **A pool attack that pulls enemies to it** ("a pooling, like where he pulls things to him"). The owner did not say which slot: **probably its second attack, to be confirmed**. Its name, damage type, reach, pull strength and energy cost are open.
+- **Its everyday hit: a wave splash, doing Crushing damage.** Its 25% status is a new one, **SOAKED** (the owner, 2026-11-29: "Let's make soaked mean that you're slowed and you take extra damage from electric attacks"): **slowed**, and **extra damage taken from electric attacks**. Its look, reach and numbers, and SOAKED's amounts and duration, are open (`COMBAT.md`, "Two statuses").
+- **Its second attack: a pool attack that pulls enemies to it** ("a pooling, like where he pulls things to him"); the slot and the rest answered by the owner, 2026-11-29: it is its **second attack**, and enemies are **hit while they are pulled in**. Its name, damage type, reach, pull strength, damage and energy cost are open.
+- **BURNED, changed with it** (the owner, 2026-11-29: "and then let's make burned in effect where you take extra damage from physical attacks."): a burned creature also takes **extra damage from physical attacks**. Designed, not built; open: whether the burn keeps its damage tick, how much extra, and whether "physical" means Slashing, Piercing and Crushing (and Earthquake?) (`COMBAT.md`, "Two statuses").
+- **Its stats** (the owner, 2026-11-29): **the same as the other Brawlers**.
 - *Note, not a decision:* the Rift Mimic's SHARD VORTEX (the flux line's Ultimate field, `CARD-BATTLES.md`) also pulls enemies in, so the two may need telling apart.
 
 **Its look.** Approved by the owner, 2026-11-29, of round 4's draft 2: **"2 is fine"**. As built in the design file (`design/evolutions/water/whirlpool-brawler.js`, `design(2)`) and pictured in `design/evolutions/water/approved-round4.jpg`:
@@ -36,7 +38,7 @@ So a new line of followers, water, beside the others (fire, ice, electric, toxic
 
 ## 3. Must-have requirements (for when it is built)
 - [ ] The water Brawler looks as in §2 in the 3D view, beside the other Brawlers at their scale.
-- [ ] Its everyday hit is a wave splash doing Crushing damage; its pool attack pulls enemies to it.
+- [ ] Its everyday hit is a wave splash doing Crushing damage that soaks on 25% of hits (slowed, extra damage from electric); its second attack pulls enemies to it and hits them as they are pulled; its stats are the other Brawlers'.
 - [ ] Its arms never leave the floor; its crystals rise from the foam; the crystals read bluer than the body, and not as core's colour.
 
 ## 4. Non-goals
