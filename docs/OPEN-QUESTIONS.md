@@ -966,3 +966,17 @@ Designed by the owner the same day (§2.1 to §2.25: each follower's own basic a
 1. **Lamps in the sewer dungeon.** Its map has no `light` or `wall_light` entries, so the look puts no lamps there and the rooms are drawn at its dark ambient. Should the dungeon get lights, and where? (Not invented: the owner's.)
 2. **The falls and the arch's stream** keep the 2D's toxic green beside the olive water. Should they follow the look?
 3. **The clean water** is the agent's: the game's clean `#2a8aa8` a quarter of the way to the olive (`#327e85`). To judge on an iPad.
+
+## The water line (the owner's direction, 2026-11-28; `WATER-LINE.md`)
+The line is called Water and the water Brawler HYDRA STONE (the owner, 2026-11-29: "Waterline is called water"; "It's called Hydra Stone"); its 3D look is approved ("2 is fine"); its everyday hit is a wave splash doing Crushing damage, and it has a pool attack that pulls enemies to it (2026-11-29). Nothing is built. Open:
+1. ~~**The names.**~~ **Answered 2026-11-29:** the line is **Water**, the Brawler **HYDRA STONE**.
+2. **The water element's rules:** what it is strong and weak against; the status its everyday hit carries (the 25% chance a hit every primary attack has, `COMBAT.md`); its energy cards and element chips; its colour in the interface. Is Water a full new element line beside the seven?
+3. **How it sits with the water already in the game:** the Hornshell's water rings (the core line), the Sewers' water and its purification, the flux line's whirlpool icon.
+4. **The look's details, the agent's to confirm** (`WATER-LINE.md` §2): the exact blues of the body, crystals and foam; its size beside the other Brawlers; whether it spins in its idle, and how fast.
+5. **Its stats**, level by level (the same as the other Brawlers? not answered yet).
+6. **Its moves:** the wave splash's look, reach and numbers (it is Crushing: answered 2026-11-29); the pool attack's slot (probably its second attack, to be confirmed), name, damage type, reach, pull strength and energy cost, and how it is told apart from the Rift Mimic's SHARD VORTEX, which also pulls enemies in; its ability; its Ultimate; its card-battle cards; how its hit looks (the action pose).
+7. **The water Mage and the water Technician:** their looks and kits.
+8. **How players get it:** recruiting, eggs or breeding, evolution, which crystal, quest or domain opens the line, and the conversion apparatus.
+9. **Its 2D look:** the sprite sheet baked from the model, and its card art (the attack cards' style for water).
+10. **Its place in the Bible and on the balance page.**
+

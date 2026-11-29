@@ -2,6 +2,14 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
+## 2026-11-29
+
+### No build yet · docs and design only · branch `claude/water-brawler-look` · Water's Brawler, HYDRA STONE: names, look and two attacks designed (nothing built)
+- **The ask** (the owner, 2026-11-28, with a pencil sketch): "Beginning the water line of followers with the brawler, it's a whirlpool it should be more circular than depicted it has 3 crystals coming out of it that are blue, not core color". Four rounds of 3D pictures; of round 4: **"2 is fine"**. Its name, 2026-11-29: **"It's called Hydra Stone"**. The line and its attacks, 2026-11-29: "Waterline is called water, and and a wave splash, which would do crushing damage, and a pool attack would be nice. Like a pooling, like where he pulls things to him."
+- **Designed** (`docs/WATER-LINE.md`, new): the line is **Water**; the Hydra Stone's everyday hit **a wave splash, Crushing**; **a pool attack that pulls enemies to it** (probably its second attack, to be confirmed). Its look: the Rift Mimic's body, low and flat, an uneven rim and an off-centre swirl; the swirl's swept arms flat on the floor, swaying only sideways; white foam at the centre; three chunky, irregular crystals (one big, two smaller) rising from it, a little deeper blue than the body. **The agent's, provisional:** the colours, the size, the idle motion.
+- `design/evolutions/water/` (new: `whirlpool-brawler.js`, the model; `render.js`, the pictures' tool; `owner-sketch.jpg`; `approved-round4.jpg`; `rounds/` 1 to 3), `docs/WATER-LINE.md`, `docs/DEVELOPMENT-FRAMEWORK.md` §7, `docs/DECISION-LOG.md`, `docs/OPEN-QUESTIONS.md` ("The water line").
+- **Not in the game:** no water element, follower or model is built; `dist/`, the game and the tests are unchanged.
+
 ## 2026-11-28
 
 ### Build `2026-11-17ek` · branch `claude/start-game-project-HSh7Z` · the fancy floor: two pools with fountains, hexagon steps up to the top-floor door (`?hexfloor`)

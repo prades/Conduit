@@ -164,6 +164,7 @@ Use existing documents first; add new ones only with a clear owner.
 | The fire and electric followers' attack redesign | `FOLLOWER-COMBAT-REDESIGN.md` |
 | Facility/core systems | `FACILITY.md` |
 | Followers/recruitment/breeding | `FOLLOWER-PROGRESSION.md` |
+| Water, the water line of followers (named 2026-11-29; the owner, 2026-11-28: "Beginning the water line of followers with the brawler"; the Brawler, HYDRA STONE, named and its 3D look approved 2026-11-29, a whirlpool on the Rift Mimic's body; its wave splash (Crushing) and a pool attack that pulls; its design files `../design/evolutions/water/`; nothing built) | `WATER-LINE.md` |
 | Energy cards (a follower's element and attacks from cards it spends; built in `2026-11-09s`) | `ENERGY-CARDS.md` |
 | The conversion apparatus and BLOOM; MAGNETIC, electric's conversion (direction only, 2026-11-07: §13) | `CONVERSION.md` |
 | Sewer quest/purification | `SEWER-QUEST.md` |
