@@ -214,12 +214,60 @@ for x0 in (14.6, 17.0, 19.4, 21.8, 24.2):
     add('front_lobby', 'N', 'server racks (a row in the middle)', pts)
 run('front_lobby', 'N', ['server racks (a diagonal row)'], 'corner cooling unit')
 run('front_lobby', 'N', ['server racks (a diagonal row)'], None)   # (a second pass: the hexes the first left by the walls)
-run('show_room', 'N', ['pallet racks'], 'corner shelving')
+# THE WAREHOUSE'S RACKS (the owner, 2026-11-29, of the six-sided pallet racks round its walls: "I don't like the warehouse racks. I'd like them to be straight against the wall and maybe a
+# few rows of them"): today's straight pallet racks (design/props/models/cargo.js pallet_rack, 3 or 4 tiles long, a tile deep), each flat against a wall with its back to it, end to end along
+# every wall of the Warehouse; then rows of them across its north half, an aisle between each (RACK_AISLE), the mech bay's floor and the way through its south side left clear. Its corner
+# shelving stays in its corners. A rack against a slanted wall is turned to it (face) and keeps its own size (size: the model's, not its outline's box). The numbers are the agent's, provisional.
+RACKS = []   # (label, outline, face or None, size)
+RACK_D, RACK_BACK, RACK_GAP, RACK_AISLE = 0.9, 0.2, 0.15, 1.6   # (deep, off its wall, between two in a run, an aisle: a body and a hex's room to walk and fight)
+def rack_rect(c, u, nn, L, D=RACK_D):   # c its middle, u along it, nn the way its front looks
+    return Polygon([(c[0] + u[0] * sx * L / 2 + nn[0] * sy * D / 2, c[1] + u[1] * sx * L / 2 + nn[1] * sy * D / 2) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+def rack_ok(area, rect, near=RACK_GAP):
+    return (ROOMS[area].buffer(0.3).contains(rect.centroid) and FLOORP.buffer(0.02).contains(rect) and min(k_.distance(rect) for k_ in KEEP) > 1.0
+            and not any(rect.distance(Point(*h)) < 0.45 for h in TAKEN) and not any(w[2].distance(rect) < 0.3 for w in WIDE) and not any(r[1].distance(rect) < near for r in RACKS))
+def rack_take(rect):   # the hexes under it, so nothing else is put there
+    x0, y0, x1, y1 = rect.bounds
+    for rr in range(int(y0 / H) - 1, int(y1 / H) + 2):
+        for q in range(int(x0) - 1, int(x1) + 2):
+            hxp = (q + (rr % 2) * 0.5, rr * H)
+            if rect.distance(Point(*hxp)) < 0.45: TAKEN.add((round(hxp[0], 2), round(hxp[1], 2)))
+def wall_racks(area):   # along each of its walls, from one end: a 4-long rack where it fits, else a 3-long, else a little further on
+    E = list(FLOORP.exterior.coords); zone = ROOMS[area].buffer(0.3)
+    for a, b in zip(E, E[1:]):
+        L = math.hypot(b[0] - a[0], b[1] - a[1])
+        if L < 3.2 or not zone.contains(Point((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)): continue
+        u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L); m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); nn, _ = inward(m[0] + (-u[1]) * 0.3, m[1] + u[0] * 0.3)
+        if not FLOORP.contains(Point(m[0] + nn[0] * 0.5, m[1] + nn[1] * 0.5)): nn = (-nn[0], -nn[1])
+        t = 0.1
+        while t <= L - 3.0:
+            for n_ in (4, 3):
+                if t + n_ > L - 0.1: continue
+                mid = (a[0] + u[0] * (t + n_ / 2), a[1] + u[1] * (t + n_ / 2)); c = (mid[0] + nn[0] * (RACK_BACK + RACK_D / 2), mid[1] + nn[1] * (RACK_BACK + RACK_D / 2))
+                rect = rack_rect(c, u, nn, n_)
+                if rack_ok(area, rect): RACKS.append(('pallet rack (straight)', rect, math.atan2(nn[0], nn[1]), '%dx1' % n_)); rack_take(rect); t += n_ + RACK_GAP; break
+            else: t += 0.25
+def rack_rows(area, ys, y_max):   # rows across, along the floor's flat walls (world y), each an aisle from every other rack, from the walls and from the mech bay
+    zone = ROOMS[area]; x0, _, x1, _ = zone.bounds; bay = [h for h in TAKEN]
+    for y in ys:
+        if y > y_max: continue
+        x = x0 + 0.1; row = []
+        while x <= x1 - 3.0:
+            for n_ in (4, 3):
+                rect = rack_rect((x + n_ / 2, y), (1, 0), (0, 1), n_)
+                far = all(r[1].distance(rect) >= RACK_AISLE for r in RACKS if r not in row) and FLOORP.exterior.distance(rect) >= RACK_AISLE
+                if far and rack_ok(area, rect) and not any(rect.distance(Point(*h)) < 1.6 for h in bay):
+                    it = ('pallet rack (a row)', rect, None, '%dx1' % n_); RACKS.append(it); row.append(it); rack_take(rect); x += n_ + RACK_GAP; break
+            else: x += 0.25
+run('show_room', 'N', [None], 'corner shelving')   # (its corners first: the shelving made for them)
+wall_racks('show_room')
+rack_rows('show_room', [7.5 + 0.25 * k for k in range(21)], 12.6)   # (from the north wall down, a row wherever one fits an aisle from the last: the mech bay's floor below)
 run('lab_hallway', 'R', ['vending machine', 'cooler', 'bin', 'plant', 'floodlight', 'plant'], 'corner planter')
 run('hx_stairs_hallway', 'R', ['plant', None, 'floodlight', None], 'corner planter')
 run('hx_observation_way', 'R', ['plant', None, 'floodlight', None], 'corner planter')
 # the Warehouse's floor: crates and barrels stacked against its racks, a cart and a locker by the way in
-add('show_room', 'X', 'six-sided crates', [(39.0, 3.0), (40.0, 3.0), (39.5, 3.9)])
+_row1 = next((r_ for r_ in RACKS if r_[0] == 'pallet rack (a row)'), None)   # (the crates at the west end of the first row, in line with it, out of the aisles: the owner's rows, 2026-11-29)
+if _row1: _b = _row1[1].bounds; _cy = (_b[1] + _b[3]) / 2; add('show_room', 'X', 'six-sided crates', [(_b[0] - 0.6 - OFF[0], _cy - OFF[1]), (_b[0] - 1.6 - OFF[0], _cy - OFF[1])])
+else: add('show_room', 'X', 'six-sided crates', [(39.0, 3.0), (40.0, 3.0), (39.5, 3.9)])
 add('show_room', 'X', 'six-sided barrels', [(45.5, 4.6), (46.0, 5.5)])
 add('show_room', 'R', 'cart', [(38.0, 16.5)])
 add('show_room', 'R', 'locker', [(44.5, 17.0)])
@@ -267,6 +315,10 @@ ky = 35.9 + OFF[1]
 for i, (k, t) in enumerate([('R', "today's piece, back (a station or furniture of the old rooms)"), ('X', 'the six-sided cargo already built'), ('N', 'NEW six-sided piece (to model)'), ('C', 'NEW corner piece, shaped to fill a 60/120 degree corner')]):
     x0 = 1 + OFF[0] + (i % 2) * 26; p = T((x0, ky + (i // 2) * 1.1))
     o.append(f'<rect x="{p[0]:.0f}" y="{p[1] - 10:.0f}" width="14" height="14" fill="{COL[k]}"/><text x="{p[0] + 20:.0f}" y="{p[1] + 2:.0f}" font-family="DejaVu Sans" font-size="11" fill="#cfe0ff">{t}</text>')
+for _lab, _rect, _f, _sz in RACKS:   # (the Warehouse's straight racks, as they stand)
+    o.append('<polygon points="%s" fill="#7ee08a" stroke="#0b1226" stroke-width="1.5"/>' % ' '.join('%.1f,%.1f' % T(q) for q in list(_rect.exterior.coords)[:-1]))
+for _w in WIDE:   # (the long pieces set against the walls: the consoles)
+    o.append('<polygon points="%s" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>' % ' '.join('%.1f,%.1f' % T(q) for q in list(_w[2].exterior.coords)[:-1]))
 o.append('</svg>'); open(os.path.join(HERE, 'furnishing.svg'), 'w').write('\n'.join(o))
 
 # ═════════ THE GAME'S DATA (furnishing.json; tools/hexfloor.js puts it in js/hexfloormap.js) ═════════
@@ -288,12 +340,17 @@ CORNER = {'corner relay cabinet': 'hexrelay', 'corner cooling unit': 'hexcool', 
 HEXP = lambda x, y, r=0.47: [(x + r * math.sin(i * math.pi / 3), y + r * math.cos(i * math.pi / 3)) for i in range(6)]
 topx = lambda p: [round((p[0] - 0.5) * 20, 2), round((p[1] - 0.5) * 20 - PLACE + PLACE, 2)]   # (world tiles to sketch px, as a prop's outline is read: px / 20 + 0.5)
 props, stations, used, ids = [], [], set(), {}
+CORNERS_USED = set()
 FRONTS = {'hexrack': -math.pi / 6, 'hexpallet': -math.pi / 6, 'hexcoffee': -math.pi / 6, 'vending': 0, 'cooler': 0, 'locker': 0, 'generator': 0}   # (a kind with a front, and where its model's front is: a hex piece's on its face 0, a sixth of a half turn from +z)
 for area, label, rect, f in WIDE:
     kd = KIND[label]; pr = {'id': kd[2] if len(kd) > 2 else 'hx_console_w' + str(len(props)), 'room': area, 'shape': 'poly', 'poly': [topx(q) for q in list(rect.exterior.coords)[:-1]], 'status': 'placed', 'kind': kd[0], 'face': round(f, 4)}
     props.append(pr)
     if len(kd) > 3: stations.append({'id': 'st_' + kd[3], 'room': area, 'prop': kd[2], 'kind': kd[3]})
 def pid(base): ids[base] = ids.get(base, 0) + 1; return 'hx_' + base + '_' + str(ids[base])
+for label, rect, f, size in RACKS:   # (the Warehouse's racks: the model's own size, turned to their wall when set against one)
+    pr = {'id': pid('pallet_rack'), 'room': 'show_room', 'shape': 'poly', 'poly': [topx(q) for q in list(rect.exterior.coords)[:-1]], 'status': 'placed', 'kind': 'pallet_rack', 'size': size}
+    if f is not None: pr['face'] = round(f, 4)
+    props.append(pr)
 POOL_PROPS = [{'id': q['id'], 'room': 'lab_hallway', 'shape': 'poly', 'poly': [topx(p) for p in list(q['poly'].exterior.coords)[:-1]], 'status': 'placed', 'kind': 'pool',
                'note': 'A pool of the fancy floor: water, not walkable; walkable where it is frozen (js/facility.js facilityIced).'} for q in POOLS]
 for kind, poly, f in STAIRS:
@@ -318,6 +375,8 @@ for room, k, label, hs in P:
         ang = math.degrees(math.acos(max(-1, min(1, da[0] * db[0] + da[1] * db[1])))); shape = 60 if ang < 90 else 120
         bi = (da[0] + db[0], da[1] + db[1]); bl = math.hypot(*bi); bi = (bi[0] / bl, bi[1] / bl)
         if not Polygon(OUT).contains(Point(c[0] + bi[0] * 0.3, c[1] + bi[1] * 0.3)): print('  (no corner to fill by', label, 'at', round(x, 1), round(y, 1), ': the wall turns outward there; left out)'); continue
+        if (round(c[0], 2), round(c[1], 2)) in CORNERS_USED: continue   # (one piece a corner: two hexes by one corner once put two pieces in it; the outline has the same corner twice there)
+        CORNERS_USED.add((round(c[0], 2), round(c[1], 2)))
         rr = round(math.degrees(math.atan2(bi[1], bi[0])) / 30) % 12; phi = math.radians(rr * 30)
         F = [(0, 0), (0.9 * math.cos(math.pi / 6), -0.45), (0.9 * math.cos(math.pi / 6), 0.45)] if shape == 60 else [(0, 0), (0.45, -0.78), (0.9, 0), (0.45, 0.78)]
         F = [(c[0] + bi[0] * 0.05 + px * math.cos(phi) - pz * math.sin(phi), c[1] + bi[1] * 0.05 + px * math.sin(phi) + pz * math.cos(phi)) for (px, pz) in F]

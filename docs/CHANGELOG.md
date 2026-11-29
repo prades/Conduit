@@ -2,6 +2,15 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
+## 2026-11-29
+
+### Build `2026-11-17el` · branch `claude/friendly-thompson-w581x0` · the hexagon floor's Warehouse: straight racks against the walls, two rows
+- **The ask** (the owner, 2026-11-29): "Working within the hexagon tile map, I don't like the warehouse racks. I'd like them to be straight against the wall and maybe a few rows of them." (`FACILITY.md`, the hexagon ground floor)
+- **What it does (with `?hexfloor`):** the Warehouse's six-sided pallet racks (one a hex, zigzagging along its slanted walls) are replaced by today's straight pallet racks, 3 or 4 tiles long: end to end along every wall, flat against it and turned to it, and two rows across the room's north half with aisles between. The mech bay and the way through the south side stay clear; the crates stand at the first row's end. A corner that had two identical shelving pieces in it has one.
+- **The 3D view:** a piece turned to a slanted wall keeps its model's own size (`size`), where its outline's box would have picked the wrong rack.
+- `design/maps/hex-ground-floor/furnishing.py` (and its `furnishing.json`, `furnishing.svg`, `furnishing.png`), `js/hexfloormap.js` (made by `tools/hexfloor.js`), `js/facility.js`, `view3d/gamemap.js`, `tests/hexfloor.js`.
+- **Verified:** `tests/hexfloor.js` (new: THE WAREHOUSE'S RACKS) and the suites in the handoff; seen in a real browser at iPad size (both cameras). **Not playtested; not seen on an iPad.**
+
 ## 2026-11-28
 
 ### Build `2026-11-17ek` · branch `claude/start-game-project-HSh7Z` · the fancy floor: two pools with fountains, hexagon steps up to the top-floor door (`?hexfloor`)

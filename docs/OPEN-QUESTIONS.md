@@ -966,3 +966,8 @@ Designed by the owner the same day (§2.1 to §2.25: each follower's own basic a
 1. **Lamps in the sewer dungeon.** Its map has no `light` or `wall_light` entries, so the look puts no lamps there and the rooms are drawn at its dark ambient. Should the dungeon get lights, and where? (Not invented: the owner's.)
 2. **The falls and the arch's stream** keep the 2D's toxic green beside the olive water. Should they follow the look?
 3. **The clean water** is the agent's: the game's clean `#2a8aa8` a quarter of the way to the olive (`#327e85`). To judge on an iPad.
+
+## The hexagon floor's Warehouse racks (build `2026-11-17el`, 2026-11-29; `FACILITY.md`, the hexagon ground floor)
+1. **Rows:** two fit with the mech bay in the middle and the way through the south side clear. More rows would mean moving the mech bay or narrowing the way through: wanted?
+2. **The aisles** are at least 1.6 tiles (a body and a hex to fight on): wider, fewer racks?
+3. **The corner shelving** stays in the corners beside the straight racks: keep, or let the racks run into the corners?

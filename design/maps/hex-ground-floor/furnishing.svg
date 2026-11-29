@@ -1563,121 +1563,84 @@
 <text x="616" y="190" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">51</text>
 <polygon points="394.9,439.0 385.0,444.7 375.1,439.0 375.1,427.5 385.0,421.8 394.9,427.5" fill="#7ee08a" stroke="#0b1226" stroke-width="1.5"/>
 <text x="385" y="437" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">52</text>
-<polygon points="834.9,172.2 825.0,177.9 815.1,172.2 815.1,160.8 825.0,155.1 834.9,160.8" fill="#7ee08a" stroke="#0b1226" stroke-width="1.5"/>
-<text x="825" y="171" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">53</text>
 <polygon points="823.9,153.2 814.0,158.9 804.1,153.2 804.1,141.7 814.0,136.0 823.9,141.7" fill="#ff7ac8" stroke="#0b1226" stroke-width="1.5"/>
-<text x="814" y="151" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">54</text>
-<polygon points="834.9,134.1 825.0,139.8 815.1,134.1 815.1,122.7 825.0,117.0 834.9,122.7" fill="#7ee08a" stroke="#0b1226" stroke-width="1.5"/>
-<text x="825" y="132" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">55</text>
-<polygon points="845.9,115.1 836.0,120.8 826.1,115.1 826.1,103.6 836.0,97.9 845.9,103.6" fill="#7ee08a" stroke="#0b1226" stroke-width="1.5"/>
-<text x="836" y="113" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">56</text>
-<polygon points="856.9,96.0 847.0,101.7 837.1,96.0 837.1,84.6 847.0,78.9 856.9,84.6" fill="#7ee08a" stroke="#0b1226" stroke-width="1.5"/>
-<text x="847" y="94" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">57</text>
-<polygon points="867.9,77.0 858.0,82.7 848.1,77.0 848.1,65.5 858.0,59.8 867.9,65.5" fill="#7ee08a" stroke="#0b1226" stroke-width="1.5"/>
-<text x="858" y="75" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">58</text>
+<text x="814" y="151" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">53</text>
 <polygon points="878.9,57.9 869.0,63.6 859.1,57.9 859.1,46.5 869.0,40.8 878.9,46.5" fill="#ff7ac8" stroke="#0b1226" stroke-width="1.5"/>
-<text x="869" y="56" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">59</text>
-<polygon points="900.9,57.9 891.0,63.6 881.1,57.9 881.1,46.5 891.0,40.8 900.9,46.5" fill="#7ee08a" stroke="#0b1226" stroke-width="1.5"/>
-<text x="891" y="56" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">60</text>
-<polygon points="922.9,57.9 913.0,63.6 903.1,57.9 903.1,46.5 913.0,40.8 922.9,46.5" fill="#7ee08a" stroke="#0b1226" stroke-width="1.5"/>
-<text x="913" y="56" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">61</text>
-<polygon points="944.9,57.9 935.0,63.6 925.1,57.9 925.1,46.5 935.0,40.8 944.9,46.5" fill="#7ee08a" stroke="#0b1226" stroke-width="1.5"/>
-<text x="935" y="56" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">62</text>
-<polygon points="966.9,57.9 957.0,63.6 947.1,57.9 947.1,46.5 957.0,40.8 966.9,46.5" fill="#7ee08a" stroke="#0b1226" stroke-width="1.5"/>
-<text x="957" y="56" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">63</text>
+<text x="869" y="56" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">54</text>
 <polygon points="988.9,57.9 979.0,63.6 969.1,57.9 969.1,46.5 979.0,40.8 988.9,46.5" fill="#ff7ac8" stroke="#0b1226" stroke-width="1.5"/>
-<text x="979" y="56" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">64</text>
-<polygon points="999.9,77.0 990.0,82.7 980.1,77.0 980.1,65.5 990.0,59.8 999.9,65.5" fill="#7ee08a" stroke="#0b1226" stroke-width="1.5"/>
-<text x="990" y="75" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">65</text>
+<text x="979" y="56" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">55</text>
 <polygon points="1054.9,134.1 1045.0,139.8 1035.1,134.1 1035.1,122.7 1045.0,117.0 1054.9,122.7" fill="#ff7ac8" stroke="#0b1226" stroke-width="1.5"/>
-<text x="1045" y="132" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">66</text>
+<text x="1045" y="132" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">56</text>
 <polygon points="1065.9,153.2 1056.0,158.9 1046.1,153.2 1046.1,141.7 1056.0,136.0 1065.9,141.7" fill="#ff7ac8" stroke="#0b1226" stroke-width="1.5"/>
-<text x="1056" y="151" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">67</text>
-<polygon points="1076.9,172.2 1067.0,177.9 1057.1,172.2 1057.1,160.8 1067.0,155.1 1076.9,160.8" fill="#7ee08a" stroke="#0b1226" stroke-width="1.5"/>
-<text x="1067" y="171" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">68</text>
-<polygon points="1087.9,191.3 1078.0,197.0 1068.1,191.3 1068.1,179.8 1078.0,174.1 1087.9,179.8" fill="#7ee08a" stroke="#0b1226" stroke-width="1.5"/>
-<text x="1078" y="190" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">69</text>
-<polygon points="1098.9,210.3 1089.0,216.0 1079.1,210.3 1079.1,198.9 1089.0,193.2 1098.9,198.9" fill="#7ee08a" stroke="#0b1226" stroke-width="1.5"/>
-<text x="1089" y="209" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">70</text>
-<polygon points="1109.9,229.4 1100.0,235.1 1090.1,229.4 1090.1,217.9 1100.0,212.2 1109.9,217.9" fill="#7ee08a" stroke="#0b1226" stroke-width="1.5"/>
-<text x="1100" y="228" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">71</text>
-<polygon points="1120.9,248.4 1111.0,254.1 1101.1,248.4 1101.1,237.0 1111.0,231.3 1120.9,237.0" fill="#7ee08a" stroke="#0b1226" stroke-width="1.5"/>
-<text x="1111" y="247" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">72</text>
-<polygon points="1131.9,267.5 1122.0,273.2 1112.1,267.5 1112.1,256.0 1122.0,250.3 1131.9,256.0" fill="#7ee08a" stroke="#0b1226" stroke-width="1.5"/>
-<text x="1122" y="266" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">73</text>
-<polygon points="1043.9,419.9 1034.0,425.6 1024.1,419.9 1024.1,408.5 1034.0,402.8 1043.9,408.5" fill="#7ee08a" stroke="#0b1226" stroke-width="1.5"/>
-<text x="1034" y="418" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">74</text>
-<polygon points="1032.9,439.0 1023.0,444.7 1013.1,439.0 1013.1,427.5 1023.0,421.8 1032.9,427.5" fill="#7ee08a" stroke="#0b1226" stroke-width="1.5"/>
-<text x="1023" y="437" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">75</text>
+<text x="1056" y="151" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">57</text>
 <polygon points="548.9,515.2 539.0,520.9 529.1,515.2 529.1,503.7 539.0,498.0 548.9,503.7" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>
-<text x="539" y="513" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">76</text>
+<text x="539" y="513" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">58</text>
 <polygon points="570.9,515.2 561.0,520.9 551.1,515.2 551.1,503.7 561.0,498.0 570.9,503.7" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>
-<text x="561" y="513" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">77</text>
+<text x="561" y="513" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">59</text>
 <polygon points="592.9,515.2 583.0,520.9 573.1,515.2 573.1,503.7 583.0,498.0 592.9,503.7" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>
-<text x="583" y="513" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">78</text>
+<text x="583" y="513" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">60</text>
 <polygon points="614.9,515.2 605.0,520.9 595.1,515.2 595.1,503.7 605.0,498.0 614.9,503.7" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>
-<text x="605" y="513" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">79</text>
+<text x="605" y="513" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">61</text>
 <polygon points="636.9,515.2 627.0,520.9 617.1,515.2 617.1,503.7 627.0,498.0 636.9,503.7" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>
-<text x="627" y="513" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">80</text>
+<text x="627" y="513" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">62</text>
 <polygon points="658.9,515.2 649.0,520.9 639.1,515.2 639.1,503.7 649.0,498.0 658.9,503.7" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>
-<text x="649" y="513" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">81</text>
+<text x="649" y="513" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">63</text>
 <polygon points="680.9,515.2 671.0,520.9 661.1,515.2 661.1,503.7 671.0,498.0 680.9,503.7" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>
-<text x="671" y="513" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">82</text>
+<text x="671" y="513" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">64</text>
 <polygon points="702.9,515.2 693.0,520.9 683.1,515.2 683.1,503.7 693.0,498.0 702.9,503.7" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>
-<text x="693" y="513" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">83</text>
+<text x="693" y="513" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">65</text>
 <polygon points="724.9,515.2 715.0,520.9 705.1,515.2 705.1,503.7 715.0,498.0 724.9,503.7" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>
-<text x="715" y="513" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">84</text>
+<text x="715" y="513" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">66</text>
 <polygon points="812.9,667.6 803.0,673.3 793.1,667.6 793.1,656.2 803.0,650.4 812.9,656.2" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>
-<text x="803" y="666" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">85</text>
+<text x="803" y="666" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">67</text>
 <polygon points="790.9,667.6 781.0,673.3 771.1,667.6 771.1,656.2 781.0,650.4 790.9,656.2" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>
-<text x="781" y="666" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">86</text>
+<text x="781" y="666" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">68</text>
 <polygon points="768.9,667.6 759.0,673.3 749.1,667.6 749.1,656.2 759.0,650.4 768.9,656.2" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>
-<text x="759" y="666" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">87</text>
+<text x="759" y="666" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">69</text>
 <polygon points="746.9,667.6 737.0,673.3 727.1,667.6 727.1,656.2 737.0,650.4 746.9,656.2" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>
-<text x="737" y="666" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">88</text>
+<text x="737" y="666" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">70</text>
 <polygon points="724.9,667.6 715.0,673.3 705.1,667.6 705.1,656.2 715.0,650.4 724.9,656.2" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>
-<text x="715" y="666" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">89</text>
+<text x="715" y="666" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">71</text>
 <polygon points="702.9,667.6 693.0,673.3 683.1,667.6 683.1,656.2 693.0,650.4 702.9,656.2" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>
-<text x="693" y="666" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">90</text>
+<text x="693" y="666" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">72</text>
 <polygon points="680.9,667.6 671.0,673.3 661.1,667.6 661.1,656.2 671.0,650.4 680.9,656.2" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>
-<text x="671" y="666" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">91</text>
+<text x="671" y="666" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">73</text>
 <polygon points="658.9,667.6 649.0,673.3 639.1,667.6 639.1,656.2 649.0,650.4 658.9,656.2" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>
-<text x="649" y="666" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">92</text>
+<text x="649" y="666" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">74</text>
 <polygon points="636.9,667.6 627.0,673.3 617.1,667.6 617.1,656.2 627.0,650.4 636.9,656.2" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>
-<text x="627" y="666" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">93</text>
+<text x="627" y="666" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">75</text>
 <polygon points="614.9,667.6 605.0,673.3 595.1,667.6 595.1,656.2 605.0,650.4 614.9,656.2" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>
-<text x="605" y="666" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">94</text>
+<text x="605" y="666" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">76</text>
 <polygon points="592.9,667.6 583.0,673.3 573.1,667.6 573.1,656.2 583.0,650.4 592.9,656.2" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>
-<text x="583" y="666" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">95</text>
+<text x="583" y="666" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">77</text>
 <polygon points="581.9,686.6 572.0,692.4 562.1,686.6 562.1,675.2 572.0,669.5 581.9,675.2" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>
-<text x="572" y="685" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">96</text>
+<text x="572" y="685" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">78</text>
 <polygon points="570.9,705.7 561.0,711.4 551.1,705.7 551.1,694.3 561.0,688.5 570.9,694.3" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>
-<text x="561" y="704" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">97</text>
+<text x="561" y="704" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">79</text>
 <polygon points="559.9,762.8 550.0,768.6 540.1,762.8 540.1,751.4 550.0,745.7 559.9,751.4" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>
-<text x="550" y="761" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">98</text>
+<text x="550" y="761" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">80</text>
 <polygon points="284.9,324.6 275.0,330.4 265.1,324.6 265.1,313.2 275.0,307.5 284.9,313.2" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>
-<text x="275" y="323" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">99</text>
+<text x="275" y="323" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">81</text>
 <polygon points="306.9,362.7 297.0,368.5 287.1,362.7 287.1,351.3 297.0,345.6 306.9,351.3" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>
-<text x="297" y="361" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">100</text>
+<text x="297" y="361" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">82</text>
 <polygon points="317.9,381.8 308.0,387.5 298.1,381.8 298.1,370.4 308.0,364.6 317.9,370.4" fill="#ff7ac8" stroke="#0b1226" stroke-width="1.5"/>
-<text x="308" y="380" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">101</text>
+<text x="308" y="380" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">83</text>
 <polygon points="75.9,648.5 66.0,654.2 56.1,648.5 56.1,637.1 66.0,631.4 75.9,637.1" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>
-<text x="66" y="647" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">102</text>
+<text x="66" y="647" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">84</text>
 <polygon points="251.9,648.5 242.0,654.2 232.1,648.5 232.1,637.1 242.0,631.4 251.9,637.1" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>
-<text x="242" y="647" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">103</text>
+<text x="242" y="647" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">85</text>
 <polygon points="86.9,705.7 77.0,711.4 67.1,705.7 67.1,694.3 77.0,688.5 86.9,694.3" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>
-<text x="77" y="704" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">104</text>
-<polygon points="911.9,115.1 902.0,120.8 892.1,115.1 892.1,103.6 902.0,97.9 911.9,103.6" fill="#ffb347" stroke="#0b1226" stroke-width="1.5"/>
-<polygon points="933.9,115.1 924.0,120.8 914.1,115.1 914.1,103.6 924.0,97.9 933.9,103.6" fill="#ffb347" stroke="#0b1226" stroke-width="1.5"/>
-<polygon points="922.9,134.1 913.0,139.8 903.1,134.1 903.1,122.7 913.0,117.0 922.9,122.7" fill="#ffb347" stroke="#0b1226" stroke-width="1.5"/>
-<text x="913" y="120" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">105</text>
+<text x="77" y="704" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">86</text>
+<polygon points="889.9,115.1 880.0,120.8 870.1,115.1 870.1,103.6 880.0,97.9 889.9,103.6" fill="#ffb347" stroke="#0b1226" stroke-width="1.5"/>
+<polygon points="867.9,115.1 858.0,120.8 848.1,115.1 848.1,103.6 858.0,97.9 867.9,103.6" fill="#ffb347" stroke="#0b1226" stroke-width="1.5"/>
+<text x="869" y="113" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">87</text>
 <polygon points="1043.9,153.2 1034.0,158.9 1024.1,153.2 1024.1,141.7 1034.0,136.0 1043.9,141.7" fill="#ffb347" stroke="#0b1226" stroke-width="1.5"/>
 <polygon points="1054.9,172.2 1045.0,177.9 1035.1,172.2 1035.1,160.8 1045.0,155.1 1054.9,160.8" fill="#ffb347" stroke="#0b1226" stroke-width="1.5"/>
-<text x="1040" y="161" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">106</text>
+<text x="1040" y="161" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">88</text>
 <polygon points="889.9,419.9 880.0,425.6 870.1,419.9 870.1,408.5 880.0,402.8 889.9,408.5" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>
-<text x="880" y="418" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">107</text>
+<text x="880" y="418" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">89</text>
 <polygon points="1021.9,419.9 1012.0,425.6 1002.1,419.9 1002.1,408.5 1012.0,402.8 1021.9,408.5" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>
-<text x="1012" y="418" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">108</text>
+<text x="1012" y="418" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">90</text>
 <text x="154" y="70" font-family="DejaVu Sans" font-size="12" font-weight="bold" text-anchor="middle" fill="#cfe0ff" opacity="0.85">1 CRYSTAL CHAMBER</text>
 <text x="462" y="275" font-family="DejaVu Sans" font-size="12" font-weight="bold" text-anchor="middle" fill="#cfe0ff" opacity="0.85">2 SERVER ROOM</text>
 <text x="968" y="132" font-family="DejaVu Sans" font-size="12" font-weight="bold" text-anchor="middle" fill="#cfe0ff" opacity="0.85">4 WAREHOUSE</text>
@@ -1690,4 +1653,15 @@
 <rect x="638" y="824" width="14" height="14" fill="#ffb347"/><text x="658" y="836" font-family="DejaVu Sans" font-size="11" fill="#cfe0ff">the six-sided cargo already built</text>
 <rect x="66" y="848" width="14" height="14" fill="#7ee08a"/><text x="86" y="860" font-family="DejaVu Sans" font-size="11" fill="#cfe0ff">NEW six-sided piece (to model)</text>
 <rect x="638" y="848" width="14" height="14" fill="#ff7ac8"/><text x="658" y="860" font-family="DejaVu Sans" font-size="11" fill="#cfe0ff">NEW corner piece, shaped to fill a 60/120 degree corner</text>
+<polygon points="1031.4,450.7 1078.1,376.1 1061.3,365.6 1014.6,440.2" fill="#7ee08a" stroke="#0b1226" stroke-width="1.5"/>
+<polygon points="1085.7,363.9 1132.3,289.3 1115.5,278.8 1068.9,353.4" fill="#7ee08a" stroke="#0b1226" stroke-width="1.5"/>
+<polygon points="1128.2,260.0 1084.5,183.6 1067.3,193.5 1111.0,269.9" fill="#7ee08a" stroke="#0b1226" stroke-width="1.5"/>
+<polygon points="1041.3,112.6 1001.7,59.8 985.8,71.6 1025.4,124.4" fill="#7ee08a" stroke="#0b1226" stroke-width="1.5"/>
+<polygon points="965.8,41.3 899.8,41.3 899.8,61.1 965.8,61.1" fill="#7ee08a" stroke="#0b1226" stroke-width="1.5"/>
+<polygon points="852.2,55.2 806.9,130.6 823.9,140.8 869.1,65.4" fill="#7ee08a" stroke="#0b1226" stroke-width="1.5"/>
+<polygon points="893.2,98.5 959.2,98.5 959.2,118.3 893.2,118.3" fill="#7ee08a" stroke="#0b1226" stroke-width="1.5"/>
+<polygon points="860.2,153.5 948.2,153.5 948.2,173.3 860.2,173.3" fill="#7ee08a" stroke="#0b1226" stroke-width="1.5"/>
+<polygon points="161.7,85.3 102.3,85.3 102.3,103.8 161.7,103.8" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>
+<polygon points="65.5,196.1 96.1,247.1 111.9,237.6 81.3,186.6" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>
+<polygon points="84.7,305.3 25.3,305.3 25.3,323.8 84.7,323.8" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>
 </svg>
