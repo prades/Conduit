@@ -200,9 +200,15 @@ function buildLabFloor(lab, P0, how) {
   //  the floor's edge a tile at a time, teeth along a wall cut down in front of the camera)
   if (live) { const hx = recs.filter(r => slants(r.id) && !isSd(r.id) && r.poly); if (hx.length) for (const [k, b] of [...band.entries()]) { const pts = [[-0.45, -0.45], [0.45, -0.45], [0.45, 0.45], [-0.45, 0.45], [0, 0]].map(d => [b.x + d[0], b.y + d[1]]);
     if (hx.some(r => pts.some(q => inP(q[0], q[1], r.poly)))) band.delete(k); } }
+  // (THE HEXAGON GROUND FLOOR: a wall beside raised floor, the stairs up to the Observation Deck, stands to ONE height, the floor's highest, not a step up a tread: the owner, 2026-11-29, of
+  //  wall tops stepping up beside the stairs and a ragged mass behind them: "Look at the ... walls around the ... fountain on the other side of the wall")
+  const hexTop = (() => { let m = -1e9; for (const r of recs) if (hexIds.has(r.id)) for (const c of r.cells) m = Math.max(m, hAt(c[0], c[1])); return m; })();
+  const hexRaised = []; for (const r of recs) if (hexIds.has(r.id)) for (const c of r.cells) if (hAt(c[0], c[1]) > baseOf(r.id) + 0.01) hexRaised.push(c);
+  const raisedNear = (x, y) => { for (const c of hexRaised) if (Math.abs(c[0] - x) < 2.6 && Math.abs(c[1] - y) < 2.6) return true; return false; };   // (within two and a half tiles of raised floor: every wall there to the one height, both faces of a wall and the mass behind it)
   for (const b of band.values()) {
     let lo = 1e9, hi = -1e9; const see = list => { for (const [dx, dy] of list) if (roomAt.has(K(b.x + dx, b.y + dy))) { const h = hAt(b.x + dx, b.y + dy); lo = Math.min(lo, h); hi = Math.max(hi, h); } };
     see(DIRS); if (lo > hi) see([[1, 1], [-1, -1], [1, -1], [-1, 1]]); if (lo > hi) lo = hi = 0; b.lo = lo; b.hi = hi;
+    if (live && hexIds.has(b.own)) b.hi = raisedNear(b.x, b.y) ? hexTop : baseOf(b.own);
     // (THE SEWER DUNGEON: a wall beside a flight of stairs keeps one height, its room's own floor's, and does not step down with the treads. The owner, 2026-11-22, circling the stepped stubs beside
     // a flight: "Looks junk here the walls dont need to descend too")
     if (live && isSd(b.own)) { let top = -1e9; for (const [dx, dy] of DIRS.concat([[1, 1], [-1, -1], [1, -1], [-1, 1]])) { const r = roomAt.get(K(b.x + dx, b.y + dy)); if (r) top = Math.max(top, baseOf(r)); } if (top > -1e8) b.hi = Math.max(b.hi, top);
@@ -241,7 +247,7 @@ function buildLabFloor(lab, P0, how) {
         for (let x = Math.round(Math.min(a[0], b[0]) + 0.5); x <= Math.round(Math.max(a[0], b[0]) - 0.5); x++) for (let y = Math.round(Math.min(a[1], b[1]) + 0.5); y <= Math.round(Math.max(a[1], b[1]) - 0.5); y++) skip.add(K(x, y)); } }
     bx = [bx[0] - 3, bx[1] - 3, bx[2] + 3, bx[3] + 3]; let front = [...band.values()].filter(b => fam(b.own) && !b.header);
     if (fam !== isSd && front.length) { const s0 = front[0]; for (let x = bx[0]; x <= bx[2]; x++) for (let y = bx[1]; y <= bx[3]; y++) { const k = K(x, y); if (band.has(k) || roomAt.has(k) || aprons.has(k) || sdR.some(r => { const q = clipCell(r.poly, x, y); if (!q) return false; let A2 = 0; for (let i = 0; i < q.length; i++) { const j = (i + 1) % q.length; A2 += q[i][0] * q[j][1] - q[j][0] * q[i][1]; } return Math.abs(A2) > 0.002; })) continue;   // (not a tile any of its rooms' floor reaches into)   // (THE HEXAGON GROUND FLOOR: every such tile, a space shut in by slanted walls alone too, as the wedge by the stairs hallway)
-        const b = { x, y, own: s0.own, rock: false, fill: true, lo: s0.lo, hi: s0.hi, cutTop: s0.cutTop }; band.set(k, b); } front = []; }   // (as tall as the walls, so the space behind them is one solid mass, no rafters of wall standing out of a low fill; it sinks for a floor its slanted wall cuts, too: partFloor)
+        const b = { x, y, own: s0.own, rock: false, fill: true, lo: baseOf(s0.own), hi: raisedNear(x, y) ? hexTop : baseOf(s0.own) }; band.set(k, b); } front = []; }   // (as tall as the walls, so the space behind them is one solid mass, no rafters of wall standing out of a low fill; it sinks for a floor its slanted wall cuts, too: partFloor)
     while (front.length) { const next = []; for (const s0 of front) for (const [dx, dy] of DIRS) { const x = s0.x + dx, y = s0.y + dy, k = K(x, y); if (x < bx[0] || y < bx[1] || x > bx[2] || y > bx[3] || band.has(k) || roomAt.has(k) || skip.has(k) || aprons.has(k)) continue;
         const b = { x, y, own: s0.own, rock: false, fill: true, lo: s0.lo, hi: s0.hi, cutTop: s0.cutTop }; band.set(k, b); next.push(b); } front = next; } }
   // (THE HEXAGON GROUND FLOOR, ONE ROOM, under the low camera: a wall with floor behind it stands in front of its own room, so by the rooms' rule it would sink for good, piece by piece (the owner,
@@ -337,7 +343,9 @@ function buildLabFloor(lab, P0, how) {
         for (let d = 0.1; d < TH; d += 0.1) if (others.some(r => inP(px0 + n[0] * d, py0 + n[1] * d, r.poly))) { TH = Math.max(0.12, d - 0.15); break; } } }
     return TH; };
   const diagTH = new Map(); for (const { w, rec, wi } of diag) diagTH.set(rec.id + '|' + wi, thOf(w, rec));
-  for (const { w, rec, wi } of diag) { const P = rec.poly, HI0 = isSd(rec.id) ? SD_HI : baseOf(rec.id); let n = w.n.slice();   /* (HI0: the floor its wall stands over: the dungeon's highest, else its room's own) */ if (inP(w.mid[0] + n[0] * 0.3, w.mid[1] + n[1] * 0.3, P)) n = [-n[0], -n[1]];
+  for (const { w, rec, wi } of diag) { const P = rec.poly; let HI0 = isSd(rec.id) ? SD_HI : baseOf(rec.id); let n = w.n.slice();   /* (HI0: the floor its wall stands over: the dungeon's highest, else its room's own) */ if (inP(w.mid[0] + n[0] * 0.3, w.mid[1] + n[1] * 0.3, P)) n = [-n[0], -n[1]];
+    if (!isSd(rec.id)) { const N0 = Math.max(1, Math.round(w.L)); for (let i = 0; i < N0; i++) { const cx = Math.round(w.a[0] + (w.b[0] - w.a[0]) * (i + 0.5) / N0 - n[0] * 0.5), cy = Math.round(w.a[1] + (w.b[1] - w.a[1]) * (i + 0.5) / N0 - n[1] * 0.5);
+        if (raisedNear(cx, cy)) { HI0 = hexTop; break; } } }   /* (a slanted wall beside raised floor: to the floor's highest too) */
     const TH = diagTH.get(rec.id + '|' + wi);   // (TH: how thick, outside its line: the dungeon's a tile; THE HEXAGON GROUND FLOOR's 2.5 with nothing behind it, never over another room's floor, and 0.12 between two rooms)
     const endAt = (E, other) => { const sq = { o: [E[0] + n[0] * TH, E[1] + n[1] * TH] }, e1 = [(other[0] - E[0]) / w.L, (other[1] - E[1]) / w.L];
       const k = rec.walls.findIndex((w2, j) => j !== wi && w2.kind !== 'open' && w2.kind !== 'deck_rail' && w2.kind !== 'railing_wall' && w2.kind !== 'spill' && Math.hypot(w2.b[0] - w2.a[0], w2.b[1] - w2.a[1]) > 1e-6 && (Math.hypot(w2.a[0] - E[0], w2.a[1] - E[1]) < 0.02 || Math.hypot(w2.b[0] - E[0], w2.b[1] - E[1]) < 0.02));

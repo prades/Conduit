@@ -29451,6 +29451,19 @@ function buildLabFloor(lab, P0, how) {
                     band.delete(k);
             }
     }
+    const hexTop = (() => { let m = -1e9; for (const r of recs)
+        if (hexIds.has(r.id))
+            for (const c of r.cells)
+                m = Math.max(m, hAt(c[0], c[1])); return m; })();
+    const hexRaised = [];
+    for (const r of recs)
+        if (hexIds.has(r.id))
+            for (const c of r.cells)
+                if (hAt(c[0], c[1]) > baseOf(r.id) + 0.01)
+                    hexRaised.push(c);
+    const raisedNear = (x, y) => { for (const c of hexRaised)
+        if (Math.abs(c[0] - x) < 2.6 && Math.abs(c[1] - y) < 2.6)
+            return true; return false; };
     for (const b of band.values()) {
         let lo = 1e9, hi = -1e9;
         const see = list => { for (const [dx, dy] of list)
@@ -29466,6 +29479,8 @@ function buildLabFloor(lab, P0, how) {
             lo = hi = 0;
         b.lo = lo;
         b.hi = hi;
+        if (live && hexIds.has(b.own))
+            b.hi = raisedNear(b.x, b.y) ? hexTop : baseOf(b.own);
         if (live && isSd(b.own)) {
             let top = -1e9;
             for (const [dx, dy] of DIRS.concat([[1, 1], [-1, -1], [1, -1], [-1, 1]])) {
@@ -29588,7 +29603,7 @@ function buildLabFloor(lab, P0, how) {
                             A2 += q[i][0] * q[j][1] - q[j][0] * q[i][1];
                         } return Math.abs(A2) > 0.002; }))
                             continue;
-                        const b = { x, y, own: s0.own, rock: false, fill: true, lo: s0.lo, hi: s0.hi, cutTop: s0.cutTop };
+                        const b = { x, y, own: s0.own, rock: false, fill: true, lo: baseOf(s0.own), hi: raisedNear(x, y) ? hexTop : baseOf(s0.own) };
                         band.set(k, b);
                     }
                 front = [];
@@ -29824,10 +29839,21 @@ function buildLabFloor(lab, P0, how) {
     for (const { w, rec, wi } of diag)
         diagTH.set(rec.id + '|' + wi, thOf(w, rec));
     for (const { w, rec, wi } of diag) {
-        const P = rec.poly, HI0 = isSd(rec.id) ? SD_HI : baseOf(rec.id);
+        const P = rec.poly;
+        let HI0 = isSd(rec.id) ? SD_HI : baseOf(rec.id);
         let n = w.n.slice();
         if (inP(w.mid[0] + n[0] * 0.3, w.mid[1] + n[1] * 0.3, P))
             n = [-n[0], -n[1]];
+        if (!isSd(rec.id)) {
+            const N0 = Math.max(1, Math.round(w.L));
+            for (let i = 0; i < N0; i++) {
+                const cx = Math.round(w.a[0] + (w.b[0] - w.a[0]) * (i + 0.5) / N0 - n[0] * 0.5), cy = Math.round(w.a[1] + (w.b[1] - w.a[1]) * (i + 0.5) / N0 - n[1] * 0.5);
+                if (raisedNear(cx, cy)) {
+                    HI0 = hexTop;
+                    break;
+                }
+            }
+        }
         const TH = diagTH.get(rec.id + '|' + wi);
         const endAt = (E, other) => {
             const sq = { o: [E[0] + n[0] * TH, E[1] + n[1] * TH] }, e1 = [(other[0] - E[0]) / w.L, (other[1] - E[1]) / w.L];
