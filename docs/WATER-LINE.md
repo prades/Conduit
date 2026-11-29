@@ -1,6 +1,6 @@
 # Water: the water line of followers
 
-- **Status:** **Designed**, as the owner's words, 2026-11-29: the line's name (Water), the water Brawler's name (HYDRA STONE), its 3D look, its everyday hit (a wave splash, Crushing, carrying the new status SOAKED), its second attack (a pool that pulls enemies in, hitting them), its stats (the other Brawlers'), its ability (Soaks attackers), its Ultimate (Tidal wave), how it is got (breeding, a quest or area, conversion; a conversion area planned); and a change to BURNED (extra damage from physical attacks); and **the water Technician's 3D look** (approved 2026-11-29, §2b). **Nothing is built:** the game has no water element, no water follower and no water model (neither the Brawler's nor the Technician's). Everything else about the line is an **open question** (§11).
+- **Status:** **Designed**, as the owner's words, 2026-11-29: the line's name (Water), the water Brawler's name (HYDRA STONE), its 3D look, its everyday hit (a wave splash, Crushing, carrying the new status SOAKED), its second attack (a pool that pulls enemies in, hitting them), its stats (the other Brawlers'), its ability (Soaks attackers), its Ultimate (Tidal wave), how it is got (breeding, a quest or area, conversion; a conversion area planned); and a change to BURNED (extra damage from physical attacks); and **the water Technician's 3D look** (approved 2026-11-29, §2b); and **the water Mage's 3D look** and its everyday shot, status and Ultimate (approved 2026-11-29, §2c). **Nothing is built:** the game has no water element, no water follower and no water model (neither the Brawler's, the Technician's nor the Mage's). Everything else about the line is an **open question** (§11).
 - **Owner:** User (creative direction); agent (implementation support)
 - **Last updated:** 2026-11-29
 - **Branch/build context:** branch `claude/water-brawler-look`, from `main` at build `2026-11-17ek`; docs and design files only, no build.
@@ -67,11 +67,34 @@ So a new line of followers, water, beside the others (fire, ice, electric, toxic
 5. **Round 5:** four clear portholes and a rounder shell, on both. The owner: **"all white, and shorter legs that are also white."** *Superseded.*
 6. **The final check:** white all over, shorter white legs. The owner: **"That's fine"**. *Approved.*
 
+## 2c. Approved look: the water Mage
+**Status: Designed** (its look approved by the owner, 2026-11-29: **"1"**, of three drafts). **Nothing is built.**
+
+**The ask** (the owner, 2026-11-29, with a pencil sketch, `design/evolutions/water/mage-sketch.jpg`): **"This is the water mage. It looks like a surskit from Pokémon. But it's also the ice mage walking with its wings on its side. Like a tripod with 6 legs"**. The ice Mage is the RIMESTAR, and its fins are the "wings". *Note:* the Pokémon was **only a reference for the water-strider stance**; nothing of its look is used (no pink, no round head, no antenna, no face).
+
+**Its look, as built** in the design file (`design/evolutions/water/strider-mage.js`, draft 1, form 9901) and pictured in `design/evolutions/water/approved-mage.jpg` (draft 1, WIDE AND LOW):
+- **Built from the Rimestar's model** (`design/evolutions/forms32.js`, `_rimestar`): its leaf fins, its dark joints ringed with light, the dark channel with a line of light down each fin.
+- **Six legs:** the Rimestar's six fins turned into **long, thin blade legs, splayed far out** round it, like a water strider's, the tips on the floor.
+- **The body** held **low, near the floor**: a **round faceted core** (the Rimestar's) with a **low peak** on top.
+- **Ripples** spread on the floor at the leg tips.
+- **The diamond** at the front, in the Rimestar's dark frame, in **the Hydra Stone's crystal blue** (the same material as the Hydra Stone's crystals).
+- **No eye or face** (the Rimestar's eye at its back is left off).
+
+**Its moves** (the owner's answers, 2026-11-29, from a question box; the descriptions are the option text the owner picked). Designed, not built:
+- **Its everyday shot: "Water bolt"**: it flings a ball of water at the enemy. Its **25% status: SOAKED** (§2).
+- **Its Ultimate: "Rain storm"**: rain falls over the whole fight and soaks every enemy.
+- Open: its name, its second attack and ability, and the bolt's damage type and numbers.
+
+**The agent's suggestions, still to be confirmed** (not asked of the owner): the colours (the body pale water blue, the legs paler), the sizes (the body, the legs' length, width and spread) and the ripples (their look and timing); its idle motion; the action pose is a placeholder.
+
+**The drafts** (one round, `approved-mage.jpg`): 1 WIDE AND LOW (legs splayed far out, body low, ripples, round core, low peak); 2 TALL TRIPOD (legs steep, body high, no ripples, boxy body, tall peak); 3 STRIDER (in between, ripples, boxy body, a peak with a small crystal). The owner: **"1"**. *Drafts 2 and 3 not chosen.*
+
 ## 3. Must-have requirements (for when it is built)
 - [ ] The water Brawler looks as in §2 in the 3D view, beside the other Brawlers at their scale.
 - [ ] Its everyday hit is a wave splash doing Crushing damage that soaks on 25% of hits (slowed, extra damage from electric); its second attack pulls enemies to it and hits them as they are pulled; its stats are the other Brawlers'.
 - [ ] Its arms never leave the floor; its crystals rise from the foam; the crystals read bluer than the body, and not as core's colour.
 - [ ] The water Technician looks as in §2b in the 3D view: white all over, the groove, the inlaid Hydra Stone-blue crystal, four clear portholes, no eyes, the rear bubble hole puffing bubbles, three short white legs, floating a little.
+- [ ] The water Mage looks as in §2c in the 3D view: the Rimestar's fins as six long blade legs splayed far out, the body low with a round faceted core and a low peak, ripples at the tips, the Hydra Stone-blue diamond, no eye or face.
 
 ## 4. Non-goals
 - Anything beyond what §2 records: its rules, stats, moves, the other forms and how it is got are not designed (§11).
@@ -81,7 +104,7 @@ So a new line of followers, water, beside the others (fire, ice, electric, toxic
 None approved.
 
 ## 6. Dependencies and affected systems
-- Art: `design/evolutions/water/` (the model code, the sketch, the approved sheet, the earlier rounds' sheets in `rounds/`, and `render.js`, the tool that made the pictures). The Technician: `submarine-technician.js`, `render-technician.js`, `technician-sketch.jpg`, `approved-technician.jpg`, `rounds/technician-round1.jpg` to `technician-round5.jpg`.
+- Art: `design/evolutions/water/` (the model code, the sketch, the approved sheet, the earlier rounds' sheets in `rounds/`, and `render.js`, the tool that made the pictures). The Technician: `submarine-technician.js`, `render-technician.js`, `technician-sketch.jpg`, `approved-technician.jpg`, `rounds/technician-round1.jpg` to `technician-round5.jpg`. The Mage: `strider-mage.js`, `render-mage.js`, `mage-sketch.jpg`, `approved-mage.jpg`.
 - When built: the forms' model kit (`design/evolutions/forms*.js`), the bakers' table (`design/evolutions/bake.js`), the 3D view (`tools/view3d.js`), the evolutions table (`js/evolution.js`), and whatever the water element's rules touch.
 
 ## 7. Edge cases and failure behavior
@@ -91,7 +114,7 @@ Not applicable until it is built.
 - [ ] The owner sees it in the game and confirms it matches the approved sheet.
 
 ## 9. Implementation notes
-None in the game. The design file adds two numbered forms (9931, 9932) and two jobs (`waterX1`, `waterX2`) only inside the pictures' served copy of `dist/view3d.js` (`render.js`); those numbers and ids are the drafts' own, not reserved in the game. In the pictures the draft stands as a Brawler whose 2D stand-in is the Quillstone's sheet, on the ice element (there is no water element). The Technician's file adds form 9991 and job `waterZ1` the same way (`render-technician.js`), drawn on the same stand-in.
+None in the game. The design file adds two numbered forms (9931, 9932) and two jobs (`waterX1`, `waterX2`) only inside the pictures' served copy of `dist/view3d.js` (`render.js`); those numbers and ids are the drafts' own, not reserved in the game. In the pictures the draft stands as a Brawler whose 2D stand-in is the Quillstone's sheet, on the ice element (there is no water element). The Technician's file adds form 9991 and job `waterZ1` the same way (`render-technician.js`), drawn on the same stand-in. The Mage's file adds forms 9901-9903 and jobs `waterM1` to `waterM3` (`render-mage.js`), drawn as a follower whose 2D stand-in is the Rimestar's.
 
 ## 10. Verification record
 
@@ -99,6 +122,7 @@ None in the game. The design file adds two numbered forms (9931, 9932) and two j
 |---|---|---|
 | The pictures | Made | `node design/evolutions/water/render.js <out>`: a real card battle in the Crystal Chamber (3D view, deviceScaleFactor 2), the draft beside the Rift Mimic; the close 3/4 view |
 | The Technician's pictures | Made | `node design/evolutions/water/render-technician.js <out>`: the same card battle, beside the Hover Shell; front, side and legs views (re-run from the repo's file, 2026-11-29, no page errors) |
+| The Mage's pictures | Made | `node design/evolutions/water/render-mage.js <out>`: the same card battle, beside the Rimestar; 3/4 and front views (re-run from the repo's file, 2026-11-29) |
 | The motion | Not checked | Only still pictures were looked at |
 | On an iPad | Not checked | |
 

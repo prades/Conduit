@@ -3979,3 +3979,11 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Answered 2026-11-29 (a question box): its everyday hit is a **water jet** from its bubble hole; its 25% status is **SOAKED**; its utility: "Decide later".
 - Open: its name, the jet's damage type and numbers, its second attack, ability, Ultimate and utility.
 - Status: **Designed**; nothing built. `WATER-LINE.md` §2b, `design/evolutions/water/submarine-technician.js`, `approved-technician.jpg`, `OPEN-QUESTIONS.md` ("The water line"), `CHANGELOG.md`.
+
+## DECISION: The water Mage's look: the Rimestar walking on its six fins like a water strider (2026-11-29, no build, branch `claude/water-brawler-look`)
+- The owner, 2026-11-29, with a pencil sketch: "This is the water mage. It looks like a surskit from Pokémon. But it's also the ice mage walking with its wings on its side. Like a tripod with 6 legs". Read as: the RIMESTAR (the ice Mage) re-posed, its six fin halves turned down to the sides as six long, thin legs. The Pokémon was only a reference for the water-strider stance; nothing of its look is used.
+- Three drafts shown (`WATER-LINE.md` §2c): 1 wide and low, 2 tall tripod, 3 strider. Decided by the owner: **"1"**: built from the Rimestar's model; its six fins long, thin blade legs splayed far out; the body low near the floor, a round faceted core with a low peak; ripples at the leg tips; the Hydra Stone's blue diamond at the front; no eye or face.
+- Its moves, the owner's answers, 2026-11-29 (a question box; the option text picked): its everyday shot **"Water bolt"** (it flings a ball of water at the enemy); its 25% status **SOAKED**; its Ultimate **"Rain storm"** (rain falls over the whole fight and soaks every enemy).
+- Agent's choices (provisional, not asked): the colours, sizes and ripples.
+- Open: its name, its second attack and ability, the bolt's damage type and numbers.
+- Status: **Designed**; nothing built. `WATER-LINE.md` §2c, `design/evolutions/water/strider-mage.js`, `approved-mage.jpg`, `OPEN-QUESTIONS.md` ("The water line"), `CHANGELOG.md`.
