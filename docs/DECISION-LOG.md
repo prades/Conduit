@@ -3976,5 +3976,6 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Decided by the owner, of the final check: **"That's fine"**: a narrow, softly rounded box-shaped body, white all over; a groove recessed all the way round the middle; the diamond crystal inlaid flush at the front in a thin, shallow indent, in the Hydra Stone's crystal blue; four clear porthole windows, two on each side; no eyes; a small exit hole at the rear, bubbles puffing out and rising; three short white legs (two under the body pointing back, one tail-like under the bubble hole); it floats a little.
 - Alternatives shown and not chosen: two egg-shaped halves with eyes and a propeller, nozzle or fish tail (round 1); a boxier body (round 2); a crystal standing proud in a deeper socket (round 3); a dark navy hull underneath (rounds 4 and 5). Sheets in `design/evolutions/water/rounds/`.
 - Agent's choices (provisional, not asked): the exact white, the sizes, the windows' look and the bubbles' timing (`WATER-LINE.md` §2b).
-- Open: its name, what it does (its utility, attacks, ability and Ultimate) and its 25% status.
+- Answered 2026-11-29 (a question box): its everyday hit is a **water jet** from its bubble hole; its 25% status is **SOAKED**; its utility: "Decide later".
+- Open: its name, the jet's damage type and numbers, its second attack, ability, Ultimate and utility.
 - Status: **Designed**; nothing built. `WATER-LINE.md` §2b, `design/evolutions/water/submarine-technician.js`, `approved-technician.jpg`, `OPEN-QUESTIONS.md` ("The water line"), `CHANGELOG.md`.

@@ -55,6 +55,8 @@ So a new line of followers, water, beside the others (fire, ice, electric, toxic
 - **The legs:** **three short white legs**, pointed, the body's white: **two under the body pointing back** towards the rear, and **one tail-like leg under the bubble hole**.
 - **It floats a little** above the floor, bobbing gently.
 
+**Its attacks so far** (the owner, 2026-11-29, a question box): **its everyday hit is a water jet** (it squirts a jet from its bubble hole, as the option the owner picked said); **its 25% status is SOAKED** (§2: slowed, and extra damage from electric attacks); **its utility: "Decide later"**. Open: its name, the jet's damage type, reach and numbers, its second attack, ability, Ultimate and utility.
+
 **The agent's suggestions, still to be confirmed** (not asked of the owner): the exact white (`#e4ecf4` in the model's terms), the sizes (the body's proportions, the crystal's, the windows' and the legs'), the windows' look (the dark blue inside, the glass, the two reflection streaks, the rims), the bubbles' timing and size, and the float height and bob.
 
 **The rounds** (each a sheet, `design/evolutions/water/rounds/technician-round1.jpg` to `technician-round5.jpg`; the approved one `approved-technician.jpg`):
