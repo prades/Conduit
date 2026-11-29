@@ -141,6 +141,7 @@ function buildLabFloor(lab, P0, how) {
   // and posts, and the floor under it as a zigzag. For a room of the dungeon (id sd_), live: a slanted wall is one straight wall along its line, a tile thick, mitred into the walls beside it;
   // the floor is cut along the room's own outline, tile by tile. Nothing of any other room changes.
   const isSd = id => typeof id === 'string' && id.slice(0, 3) === 'sd_', diag = [];
+  const hexIds = new Set(recs.filter(r => r.hex || (typeof r.id === 'string' && r.id.slice(0, 3) === 'hx_')).map(r => r.id)), slants = id => isSd(id) || hexIds.has(id);   // (rooms whose slanted walls are built straight, not in blocks: the sewer dungeon's and THE HEXAGON GROUND FLOOR's, docs/FACILITY.md)
   const inP = (x, y, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
   // a wall's face on any line: from p0 to p1, seen from nrm's side
   const segQuad = (q, p0, p1, nrm, y0, y1, col, v0, v1) => { if ((p1[0] - p0[0]) * nrm[1] - (p1[1] - p0[1]) * nrm[0] < 0) { const t = p0; p0 = p1; p1 = t; }
@@ -158,7 +159,7 @@ function buildLabFloor(lab, P0, how) {
   // the walls: a block a tile of the gap between rooms (band), or a thin wall on the line where two rooms touch (thin)
   const band = new Map(), thin = [], thinSeen = new Set(), rails = [], spills = [];
   for (const rec of recs) { const R = rooms[rec.id].R; rec.walls.forEach((w0, wi) => { if (w0.kind === 'open') return; const w = R.WALLS[wi]; if (live && w0.kind === 'spill') { spills.push({ w, room: rec.id }); return; }   /* (a spill lip: the sewers' own, below) */ if (live && (w0.kind === 'deck_rail' || w0.kind === 'railing_wall')) { rails.push({ w, room: rec.id }); return; }
-    if (live && isSd(rec.id)) { if (!(w.L > 1e-6)) return; if (Math.abs(w.u[0]) > 1e-6 && Math.abs(w.u[1]) > 1e-6) { diag.push({ w, rec, wi }); return; } }   /* (a slanted wall: one straight wall, below) */
+    if (live && slants(rec.id)) { if (!(w.L > 1e-6)) return; if (Math.abs(w.u[0]) > 1e-6 && Math.abs(w.u[1]) > 1e-6) { diag.push({ w, rec, wi }); return; } }   /* (a slanted wall: one straight wall, below) */
     for (let i = 0, n = Math.round(w.L); i < n; i++) { const m = [w.a[0] + w.u[0] * (i + 0.5), w.a[1] + w.u[1] * (i + 0.5)], bx = Math.round(m[0] + w.n[0] * 0.5), by = Math.round(m[1] + w.n[1] * 0.5);
       if (roomAt.has(K(bx, by))) { const k = m[0] + ',' + m[1]; if (!thinSeen.has(k)) { thinSeen.add(k); thin.push({ m, u: [Math.abs(w.u[0]), Math.abs(w.u[1])], glass: !!w0.window && !w0.divider }); } }
       else if (!band.has(K(bx, by))) band.set(K(bx, by), { x: bx, y: by, own: rec.id, rock: live && w0.kind === 'rock' }); } }); }
@@ -195,9 +196,19 @@ function buildLabFloor(lab, P0, how) {
     return s; };
   const groups = new Map(), groupOf = hides => { const k = hides.map(h => h.join('|')).join('/'); let G = groups.get(k); if (!G) { G = { key: k, hide: hides[0], hides, g: new T.Group(), face: quads(), cap: quads(), rface: quads(), rcap: quads(), down: 0, want: 0 }; G.g.userData.dynamic = true; groups.set(k, G); g.add(G.g); } return G; };   // (hide: the game's own angle's; hides: each turn's)
   let SD_HI = -1e9; const SD_CUT = 0.03, cutT = b => b.cutTop !== undefined ? b.cutTop : b.hi + CUT_H; for (const rec of recs) if (isSd(rec.id)) SD_HI = Math.max(SD_HI, baseOf(rec.id));   // (the dungeon's highest floor; how far over its floor a cut wall of the dungeon stands)
+  // (THE HEXAGON GROUND FLOOR: a square block of wall that reaches over one of its rooms' floor, a corner block beside a slanted wall, is taken away; the slanted wall stands there. Else it juts over
+  //  the floor's edge a tile at a time, teeth along a wall cut down in front of the camera)
+  if (live) { const hx = recs.filter(r => slants(r.id) && !isSd(r.id) && r.poly); if (hx.length) for (const [k, b] of [...band.entries()]) { const pts = [[-0.45, -0.45], [0.45, -0.45], [0.45, 0.45], [-0.45, 0.45], [0, 0]].map(d => [b.x + d[0], b.y + d[1]]);
+    if (hx.some(r => pts.some(q => inP(q[0], q[1], r.poly)))) band.delete(k); } }
+  // (THE HEXAGON GROUND FLOOR: a wall beside raised floor, the stairs up to the Observation Deck, stands to ONE height, the floor's highest, not a step up a tread: the owner, 2026-11-29, of
+  //  wall tops stepping up beside the stairs and a ragged mass behind them: "Look at the ... walls around the ... fountain on the other side of the wall")
+  const hexTop = (() => { let m = -1e9; for (const r of recs) if (hexIds.has(r.id)) for (const c of r.cells) m = Math.max(m, hAt(c[0], c[1])); return m; })();
+  const hexRaised = []; for (const r of recs) if (hexIds.has(r.id)) for (const c of r.cells) if (hAt(c[0], c[1]) > baseOf(r.id) + 0.01) hexRaised.push(c);
+  const raisedNear = (x, y) => { for (const c of hexRaised) if (Math.abs(c[0] - x) < 2.6 && Math.abs(c[1] - y) < 2.6) return true; return false; };   // (within two and a half tiles of raised floor: every wall there to the one height, both faces of a wall and the mass behind it)
   for (const b of band.values()) {
     let lo = 1e9, hi = -1e9; const see = list => { for (const [dx, dy] of list) if (roomAt.has(K(b.x + dx, b.y + dy))) { const h = hAt(b.x + dx, b.y + dy); lo = Math.min(lo, h); hi = Math.max(hi, h); } };
     see(DIRS); if (lo > hi) see([[1, 1], [-1, -1], [1, -1], [-1, 1]]); if (lo > hi) lo = hi = 0; b.lo = lo; b.hi = hi;
+    if (live && hexIds.has(b.own)) b.hi = baseOf(b.own);   // (THE HEXAGON GROUND FLOOR: every wall to ONE height, over its ground level, beside its stairs too. Tried and dropped the same day: walls beside the stairs taller, which stood out as a block over the pool: the owner, "Still a big obtrusion on both sides of the wall")
     // (THE SEWER DUNGEON: a wall beside a flight of stairs keeps one height, its room's own floor's, and does not step down with the treads. The owner, 2026-11-22, circling the stepped stubs beside
     // a flight: "Looks junk here the walls dont need to descend too")
     if (live && isSd(b.own)) { let top = -1e9; for (const [dx, dy] of DIRS.concat([[1, 1], [-1, -1], [1, -1], [-1, 1]])) { const r = roomAt.get(K(b.x + dx, b.y + dy)); if (r) top = Math.max(top, baseOf(r)); } if (top > -1e8) b.hi = Math.max(b.hi, top);
@@ -208,9 +219,13 @@ function buildLabFloor(lab, P0, how) {
   // the tiles behind it on the screen (smaller x + y, its x - y within one), as far back as its top, from that tile's floor, climbs on the screen: TILE_H 30 px of screen a step of x + y, UH px a
   // unit of height. Its top: a wall's height over its highest floor, a rock's skyline at its tallest. Measured from the feet of whoever stands there, a little over the floor.)
   const TOP_ROCK = (120 + (WALL_H * UH - 74) + 50) / UH, SEE = UH / 30, FEET = 0.15;
+  // (THE HEXAGON GROUND FLOOR: the tiles its slanted walls cut, part floor of a room though their middles are outside it; a block in front of one sinks with that room, else it would stand over the floor's edge)
+  const partFloor = new Map(); if (live) for (const r of recs) { if (!hexIds.has(r.id) || !r.poly) continue; let bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9; for (const q of r.poly) { bx0 = Math.min(bx0, q[0]); by0 = Math.min(by0, q[1]); bx1 = Math.max(bx1, q[0]); by1 = Math.max(by1, q[1]); }
+    for (let x = Math.floor(bx0); x <= Math.ceil(bx1); x++) for (let y = Math.floor(by0); y <= Math.ceil(by1); y++) { const k = K(x, y); if (roomAt.has(k) || partFloor.has(k)) continue; const q = clipCell(r.poly, x, y); if (!q) continue;
+      let A2 = 0; for (let i = 0; i < q.length; i++) { const j = (i + 1) % q.length; A2 += q[i][0] * q[j][1] - q[j][0] * q[i][1]; } if (Math.abs(A2) > 0.002) partFloor.set(k, r.id); } }
   const hideMore = (b, t, list) => { const top = b.hi + (b.rock ? TOP_ROCK : WALL_H), U = tu(t, b.x, b.y), V = tv(t, b.x, b.y), s0 = U + V, d0 = U - V;   // (in the turned view's x + y and x - y)
-    for (let D = 1; D <= Math.ceil((top - minH) * SEE) + 1; D++) for (const sd of D % 2 ? [-1, 1] : [0]) { const [cx, cy] = fromT(t, (s0 - D + d0 + sd) / 2, (s0 - D - d0 - sd) / 2), r = roomAt.get(K(cx, cy));
-      if (r && !list.includes(r) && D <= (top - hAt(cx, cy) - FEET) * SEE + 1) list.push(r); }   // (+ 1: from its back corner, a step nearer the tiles behind it than its middle)
+    for (let D = 1; D <= Math.ceil((top - minH) * SEE) + 1; D++) for (const sd of D % 2 ? [-1, 1] : [0]) { const [cx, cy] = fromT(t, (s0 - D + d0 + sd) / 2, (s0 - D - d0 - sd) / 2), kc = K(cx, cy), r = roomAt.get(kc) || (b.fill ? partFloor.get(kc) : undefined);
+      if (r && !list.includes(r) && D <= (top - (roomAt.has(kc) ? hAt(cx, cy) : baseOf(r)) - FEET) * SEE + 1) list.push(r); }   // (partFloor: a tile a slanted wall cuts, part of a room's floor though its middle is not)   // (+ 1: from its back corner, a step nearer the tiles behind it than its middle)
     return list; };
   // (and a thin wall, glass or a divider, on its line m: the tiles behind it on the screen, its x - y within half a tile of the line's)
   const hideThin = (m, top, list, t) => { const U = tu(t, m[0], m[1]), V = tv(t, m[0], m[1]), s0 = U + V, d0 = U - V;
@@ -220,13 +235,29 @@ function buildLabFloor(lab, P0, how) {
   // THE SEWER DUNGEON'S EMPTY SPACE, FILLED (the owner, 2026-11-23: "all the empty spaces, like behind walls that don't have any rooms to it. You should make that completely solid color"; of the
   // spaces only darkened, still pits: "Nope it looks incomplete"). Every tile of the dungeon's area that is no room and no wall is a block of wall too, as tall as the walls and cut down as low as
   // the wall it lies behind, so the space between rooms is one solid mass, level with the wall tops. Not a tile a slanted wall crosses (the slanted wall stands there, and part of it is floor).
-  if (live && SD_HI > -1e8) { const sdR = recs.filter(r => isSd(r.id)), skip = new Set(); let bx = [1e9, 1e9, -1e9, -1e9];
+  // (and THE HEXAGON GROUND FLOOR's, the same way, apart from the dungeon's: docs/FACILITY.md; the owner, 2026-11-28, of its slanted walls: "Needs to be taller and go along the hex floor tiles")
+  for (const fam of [isSd, id => slants(id) && !isSd(id)]) if (live && recs.some(r => fam(r.id))) {   /* (and THE HEXAGON GROUND FLOOR's the same way, dark as the dungeon's, so its edges never read: the owner, 2026-11-28, of a pale fill: "It looks jagged. It should be hidden") */ const sdR = recs.filter(r => fam(r.id)), skip = new Set(); let bx = [1e9, 1e9, -1e9, -1e9];
     for (const r of sdR) { for (const c of r.cells) bx = [Math.min(bx[0], c[0]), Math.min(bx[1], c[1]), Math.max(bx[2], c[0]), Math.max(bx[3], c[1])];
-      const P = r.poly || []; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; if (Math.abs(a[0] - b[0]) < 1e-6 || Math.abs(a[1] - b[1]) < 1e-6) continue; for (let x = Math.round(Math.min(a[0], b[0]) + 0.5); x <= Math.round(Math.max(a[0], b[0]) - 0.5); x++) for (let y = Math.round(Math.min(a[1], b[1]) + 0.5); y <= Math.round(Math.max(a[1], b[1]) - 0.5); y++) skip.add(K(x, y)); } }
-    bx = [bx[0] - 3, bx[1] - 3, bx[2] + 3, bx[3] + 3]; let front = [...band.values()].filter(b => isSd(b.own) && !b.header);
+      const P = r.poly || []; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; if (Math.abs(a[0] - b[0]) < 1e-6 || Math.abs(a[1] - b[1]) < 1e-6) continue;
+        if (fam !== isSd) { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; let n = [u[1], -u[0]]; if (inP((a[0] + b[0]) / 2 + n[0] * 0.3, (a[1] + b[1]) / 2 + n[1] * 0.3, P)) n = [-n[0], -n[1]];   // (THE HEXAGON GROUND FLOOR: only the tiles a slanted wall stands on, its own tile of thickness outside its line; the rest behind it is filled, so no gap shows past a cut wall)
+          let Tw = 8; { const others = recs.filter(o => o.poly), N2 = Math.max(2, Math.ceil(L * 2));   /* (its thickness, as the wall is built below: up to 8 tiles, short of another room's floor) */
+            for (let k = 0; k <= N2; k++) { const px0 = a[0] + (b[0] - a[0]) * k / N2, py0 = a[1] + (b[1] - a[1]) * k / N2; for (let d = 0.1; d < Tw; d += 0.1) if (others.some(o => inP(px0 + n[0] * d, py0 + n[1] * d, o.poly))) { Tw = Math.max(0.12, d - 0.15); break; } } }
+          const rr = 0.5 * (Math.abs(n[0]) + Math.abs(n[1])) + 0.02; for (let x = Math.floor(Math.min(a[0], b[0])) - 2 - Math.ceil(Tw); x <= Math.ceil(Math.max(a[0], b[0])) + 2 + Math.ceil(Tw); x++) for (let y = Math.floor(Math.min(a[1], b[1])) - 2 - Math.ceil(Tw); y <= Math.ceil(Math.max(a[1], b[1])) + 2 + Math.ceil(Tw); y++) {
+            const sN = (x - a[0]) * n[0] + (y - a[1]) * n[1], tU = (x - a[0]) * u[0] + (y - a[1]) * u[1]; if (tU > -rr && tU < L + rr && sN + rr > 0 && sN - rr < Tw) skip.add(K(x, y)); } continue; }
+        for (let x = Math.round(Math.min(a[0], b[0]) + 0.5); x <= Math.round(Math.max(a[0], b[0]) - 0.5); x++) for (let y = Math.round(Math.min(a[1], b[1]) + 0.5); y <= Math.round(Math.max(a[1], b[1]) - 0.5); y++) skip.add(K(x, y)); } }
+    bx = [bx[0] - 3, bx[1] - 3, bx[2] + 3, bx[3] + 3]; let front = [...band.values()].filter(b => fam(b.own) && !b.header);
+    if (fam !== isSd && front.length) { const s0 = front[0]; for (let x = bx[0]; x <= bx[2]; x++) for (let y = bx[1]; y <= bx[3]; y++) { const k = K(x, y); if (band.has(k) || roomAt.has(k) || aprons.has(k) || sdR.some(r => { const q = clipCell(r.poly, x, y); if (!q) return false; let A2 = 0; for (let i = 0; i < q.length; i++) { const j = (i + 1) % q.length; A2 += q[i][0] * q[j][1] - q[j][0] * q[i][1]; } return Math.abs(A2) > 0.002; })) continue;   // (not a tile any of its rooms' floor reaches into)   // (THE HEXAGON GROUND FLOOR: every such tile, a space shut in by slanted walls alone too, as the wedge by the stairs hallway)
+        const b = { x, y, own: s0.own, rock: false, fill: true, lo: baseOf(s0.own), hi: baseOf(s0.own) }; band.set(k, b); } front = []; }   // (as tall as the walls, so the space behind them is one solid mass, no rafters of wall standing out of a low fill; it sinks for a floor its slanted wall cuts, too: partFloor)
     while (front.length) { const next = []; for (const s0 of front) for (const [dx, dy] of DIRS) { const x = s0.x + dx, y = s0.y + dy, k = K(x, y); if (x < bx[0] || y < bx[1] || x > bx[2] || y > bx[3] || band.has(k) || roomAt.has(k) || skip.has(k) || aprons.has(k)) continue;
         const b = { x, y, own: s0.own, rock: false, fill: true, lo: s0.lo, hi: s0.hi, cutTop: s0.cutTop }; band.set(k, b); next.push(b); } front = next; } }
-  for (const b of band.values()) { b.hides = TURNS.map(t => { const s = hideOf(b.x, b.y, t); if (live) hideMore(b, t, s); return s.sort(); }); b.hide = b.hides[0]; b.G = groupOf(b.hides); }
+  // (THE HEXAGON GROUND FLOOR, ONE ROOM, under the low camera: a wall with floor behind it stands in front of its own room, so by the rooms' rule it would sink for good, piece by piece (the owner,
+  //  2026-11-28, circling a slanted wall with every other piece down: "Holes in the walls"). There no wall of it sinks for a room: each stretch is a group of its own under a name no room has, and
+  //  the low camera lowers what stands between it and you, by sight (view3d/gameview.js coverGroups). The other camera keeps the rooms' rule.)
+  const oneFloor = live && hexIds.size > 0 && typeof VIEW3D_GAME !== 'undefined' && !!VIEW3D_GAME.camLow, ownKey = k => TURNS.map(() => [k]);
+  // (a block of the fill goes down with the stretch of slanted wall nearest it, within 5 tiles: one mass with its wall, so no block is left standing beside a wall lowered in front of you)
+  const nearWall = b => { let best = null, bd = 5; for (const { w, rec, wi } of diag) { if (!hexIds.has(rec.id)) continue; const t = Math.max(0, Math.min(1, ((b.x - w.a[0]) * (w.b[0] - w.a[0]) + (b.y - w.a[1]) * (w.b[1] - w.a[1])) / (w.L * w.L))), d = Math.hypot(b.x - w.a[0] - (w.b[0] - w.a[0]) * t, b.y - w.a[1] - (w.b[1] - w.a[1]) * t);
+      if (d < bd) { bd = d; const N = Math.max(1, Math.round(w.L)); best = '#w' + rec.id + '_' + wi + '_' + Math.floor(Math.min(N - 1, Math.floor(t * N)) / 5); } } return best; };
+  for (const b of band.values()) { b.hides = oneFloor && hexIds.has(b.own) ? ownKey((b.fill && nearWall(b)) || '#b' + Math.floor(b.x / 6) + '_' + Math.floor(b.y / 6)) : TURNS.map(t => { const s = hideOf(b.x, b.y, t); if (live) hideMore(b, t, s); return s.sort(); }); b.hide = b.hides[0]; b.G = groupOf(b.hides); }
   for (const G of groups.values()) G.sink = WALL_H + 0.16;
   if (live) for (const b of band.values()) b.G.sink = Math.max(b.G.sink, b.hi + WALL_H - (b.lo + B0) + 0.16);   // (how far a group sinks: past its lowest floor)
 
@@ -286,46 +317,57 @@ function buildLabFloor(lab, P0, how) {
   // the top: the skyline's four corners, in the top stratum's colour
   const rockCap = (G, b, top) => { const x = b.x, z = b.y, h = (px, pz) => top + jag(px, pz), C = [[x - 0.5, z + 0.5], [x + 0.5, z + 0.5], [x + 0.5, z - 0.5], [x - 0.5, z - 0.5]].map(c => [c[0], h(c[0], c[1]), c[1]]), pal = STRATA(b.own), col = iceOf(b.own) ? FROST : pal[ROWS % pal.length];
     putQuad(G.rcap, C[0], C[1], C[2], C[3], [0, 1, 0], [col.r, col.g, col.b], C.map(c => [c[0] / 0.9, c[2] / 0.9])); };
-  for (const b of band.values()) { const G = b.G, top = b.rock ? b.hi + RH : b.hi + WALL_H; if (b.rock) { rockCap(G, b, top); if (iceOf(b.own)) { G.ice = true; rooms[b.own].iceRock = (rooms[b.own].iceRock || 0) + 1; } } else if (typeof b.own === 'string' && b.own.slice(0, 3) === 'sd_') topQuad(G.sdCap || (G.sdCap = quads()), b.x, b.y, top, WHITE); else topQuad(G.cap, b.x, b.y, top, WHITE);   // (THE SEWER DUNGEON's wall tops: dark concrete, not the lab's white cap)
+  for (const b of band.values()) { const G = b.G, top = b.rock ? b.hi + RH : b.hi + WALL_H; if (b.rock) { rockCap(G, b, top); if (iceOf(b.own)) { G.ice = true; rooms[b.own].iceRock = (rooms[b.own].iceRock || 0) + 1; } } else if (slants(b.own)) topQuad(G.sdCap || (G.sdCap = quads()), b.x, b.y, top, WHITE); else topQuad(G.cap, b.x, b.y, top, WHITE);   // (THE SEWER DUNGEON's wall tops, and THE HEXAGON GROUND FLOOR's: dark, the one colour of the solid space behind the walls, not the lab's white cap)
     for (const [dx, dy] of DIRS) { const k = K(b.x + dx, b.y + dy), nb = band.get(k), rid = roomAt.get(k), c = wain(rid || b.own), same = !!nb && nb.G === G, z = rid ? hAt(b.x + dx, b.y + dy) : nb ? b.lo : minH;   // (z: the floor this face rises from; over the void, the lowest)
       if (b.header) { if (!same) face(G.face, b, dx, dy, b.lo + DOOR_H, top, c, b.lo); continue; }
       if (nb && nb.header) { face(G.face, b, dx, dy, nb.lo + B0, nb.lo + DOOR_H, c, nb.lo); if (!same) face(G.face, b, dx, dy, nb.lo + DOOR_H, top, c, nb.lo); continue; }   // (the tunnel's side, under the wall that goes on over the door)
       // (THE SEWER DUNGEON: a wall's side over empty space, where no room is, is the one dark colour of its top and of the ground, not stone: so the space behind the walls reads as one solid mass.
       // The owner, 2026-11-23: "all the empty spaces, like behind walls that don't have any rooms to it. You should make that completely solid color")
-      if (!same && !rid && !nb && !b.rock && isSd(b.own)) { sideQuad(G.sdCap || (G.sdCap = quads()), b.x, b.y, dx, dy, z + B0, top, WHITE, 0, 1); continue; }
-      if (same) continue; if (b.rock) { if (!(nb && nb.rock && nb.G === G)) rockFace(G, b, dx, dy, z + B0, z); continue; } face(G.face, b, dx, dy, z + B0, top, c, z, bodyOf(rid || b.own));
+      if (!same && !rid && !nb && !b.rock && slants(b.own)) { sideQuad(G.sdCap || (G.sdCap = quads()), b.x, b.y, dx, dy, z + B0, top, WHITE, 0, 1); continue; }
+      if (same) continue; if (!b.rock && hexIds.has(b.own) && z + B0 >= top - 0.01) continue;   /* (a tread higher than this wall's top beside it: no face) */ if (b.rock) { if (!(nb && nb.rock && nb.G === G)) rockFace(G, b, dx, dy, z + B0, z); continue; } face(G.face, b, dx, dy, z + B0, top, c, z, bodyOf(rid || b.own));
       if (!nb && rid && (live || dx === 1 || dy === 1)) { const s = new T.Mesh(new T.BoxGeometry(dx ? 0.03 : 1, 0.028, dy ? 0.03 : 1), seamOf(rid)); s.position.set(b.x + dx * 0.512, z + WALL_H * 0.2 + 0.012, b.y + dy * 0.512); s.userData.noInk = true; G.g.add(s); } } }   // (the neon seam, on the faces the camera sees)
 
   // the cut stubs the sunk walls leave (under every block that can sink): their sides lie in the walls' own faces, so they are one solid with the walls for the ink line
   // (THE SEWER DUNGEON's stubs: the dark concrete of its walls, not the lab's pale cut. The owner, 2026-11-22, of the first 3D pass: "some spots look really messed up. I really want to have like a smooth looking game")
   const labFace = quads(), labTop = quads(), sdFace = quads(), sdTop = quads(); let sFace = labFace, sTop = labTop;
-  for (const b of band.values()) { if (!b.hides.some(h => h.length) || b.header) continue; sFace = isSd(b.own) ? sdFace : labFace; sTop = isSd(b.own) ? sdTop : labTop; topQuad(sTop, b.x, b.y, cutT(b), WHITE); for (const [dx, dy] of DIRS) { const nb = band.get(K(b.x + dx, b.y + dy)), rid = roomAt.get(K(b.x + dx, b.y + dy));
+  for (const b of band.values()) { if (!b.hides.some(h => h.length) || b.header) continue; sFace = isSd(b.own) || b.fill ? sdFace : labFace; sTop = isSd(b.own) || b.fill ? sdTop : labTop; topQuad(sTop, b.x, b.y, cutT(b), WHITE); for (const [dx, dy] of DIRS) { const nb = band.get(K(b.x + dx, b.y + dy)), rid = roomAt.get(K(b.x + dx, b.y + dy));
       if (nb && !nb.header) { if (live && nb.hides.some(h => h.length) && cutT(nb) < cutT(b) - 0.01) sideQuad(sFace, b.x, b.y, dx, dy, cutT(nb), cutT(b), WHITE, 0, 1); continue; }   // (live: down to a lower stub beside it, a thick wall's between two floors)
       sideQuad(!rid && sFace === sdFace ? sdTop : sFace, b.x, b.y, dx, dy, (rid ? hAt(b.x + dx, b.y + dy) : minH) + B0, cutT(b), WHITE, 0, 1); } }   // (over the highest floor beside it)
 
   // THE SEWER DUNGEON'S SLANTED WALLS: each a straight wall a tile thick outside its line, in pieces a tile long (each sinks with the rooms it stands in front of, as a block does, and leaves
   // its stub). Its ends: where the room's next wall is a wall too, the two meet on the mitre (and, that one being of blocks, a wedge fills up to its last block's end); else square.
-  for (const { w, rec, wi } of diag) { const P = rec.poly; let n = w.n.slice(); if (inP(w.mid[0] + n[0] * 0.3, w.mid[1] + n[1] * 0.3, P)) n = [-n[0], -n[1]];
-    const endAt = (E, other) => { const sq = { o: [E[0] + n[0], E[1] + n[1]] }, e1 = [(other[0] - E[0]) / w.L, (other[1] - E[1]) / w.L];
+  const thOf = (w, rec) => { let n = w.n.slice(); if (inP(w.mid[0] + n[0] * 0.3, w.mid[1] + n[1] * 0.3, rec.poly)) n = [-n[0], -n[1]];   /* (a slanted wall's thickness outside its line: see below) */
+    const far = roomAt.get(K(Math.round(w.mid[0] + n[0] * 0.6), Math.round(w.mid[1] + n[1] * 0.6))); let TH = isSd(rec.id) ? 1 : far && far !== rec.id ? 0.12 : 2.5;   /* (THE HEXAGON GROUND FLOOR: 2.5 tiles thick, short of the floor across a narrow space, so every tile its line cuts is under it; behind it the square fill stands on every tile no floor reaches into, so the space is one solid mass with no gap (the owner, 2026-11-28, of a pit in the mass west of the Warehouse: "It used to look like a triangle"); the owner, 2026-11-28, of the square fill showing along it: "This wall could be straightened") */
+    if (!isSd(rec.id) && TH > 0.12) { const others = recs.filter(r => r.poly), N2 = Math.max(2, Math.ceil(w.L * 2));
+      for (let i = 0; i <= N2; i++) { const t = i / N2, px0 = w.a[0] + (w.b[0] - w.a[0]) * t, py0 = w.a[1] + (w.b[1] - w.a[1]) * t;
+        for (let d = 0.1; d < TH; d += 0.1) if (others.some(r => inP(px0 + n[0] * d, py0 + n[1] * d, r.poly))) { TH = Math.max(0.12, d - 0.15); break; } } }
+    return TH; };
+  const diagTH = new Map(); for (const { w, rec, wi } of diag) diagTH.set(rec.id + '|' + wi, thOf(w, rec));
+  for (const { w, rec, wi } of diag) { const P = rec.poly; let HI0 = isSd(rec.id) ? SD_HI : baseOf(rec.id); let n = w.n.slice();   /* (HI0: the floor its wall stands over: the dungeon's highest, else its room's own) */ if (inP(w.mid[0] + n[0] * 0.3, w.mid[1] + n[1] * 0.3, P)) n = [-n[0], -n[1]];
+    if (!isSd(rec.id)) { const N0 = Math.max(1, Math.round(w.L)); for (let i = 0; i < N0; i++) { const cx = Math.round(w.a[0] + (w.b[0] - w.a[0]) * (i + 0.5) / N0 - n[0] * 0.5), cy = Math.round(w.a[1] + (w.b[1] - w.a[1]) * (i + 0.5) / N0 - n[1] * 0.5);
+        if (false && raisedNear(cx, cy)) { HI0 = hexTop; break; } } }   /* (a slanted wall beside raised floor: to the floor's highest too) */
+    const TH = diagTH.get(rec.id + '|' + wi);   // (TH: how thick, outside its line: the dungeon's a tile; THE HEXAGON GROUND FLOOR's 2.5 with nothing behind it, never over another room's floor, and 0.12 between two rooms)
+    const endAt = (E, other) => { const sq = { o: [E[0] + n[0] * TH, E[1] + n[1] * TH] }, e1 = [(other[0] - E[0]) / w.L, (other[1] - E[1]) / w.L];
       const k = rec.walls.findIndex((w2, j) => j !== wi && w2.kind !== 'open' && w2.kind !== 'deck_rail' && w2.kind !== 'railing_wall' && w2.kind !== 'spill' && Math.hypot(w2.b[0] - w2.a[0], w2.b[1] - w2.a[1]) > 1e-6 && (Math.hypot(w2.a[0] - E[0], w2.a[1] - E[1]) < 0.02 || Math.hypot(w2.b[0] - E[0], w2.b[1] - E[1]) < 0.02));
       if (k < 0) return sq; const w2 = rec.walls[k], V = Math.hypot(w2.a[0] - E[0], w2.a[1] - E[1]) < 0.02 ? w2.b : w2.a, dl = Math.hypot(V[0] - E[0], V[1] - E[1]), d = [(V[0] - E[0]) / dl, (V[1] - E[1]) / dl], nd = n[0] * d[0] + n[1] * d[1];
       if (Math.abs(nd) < 1e-3) return sq; let nO = [d[1], -d[0]]; if (Math.sign(nO[0] * e1[0] + nO[1] * e1[1]) !== Math.sign(nd)) nO = [-nO[0], -nO[1]];
-      const kk = 1 + n[0] * nO[0] + n[1] * nO[1]; if (kk < 0.3) return sq; const o = [E[0] + (n[0] + nO[0]) / kk, E[1] + (n[1] + nO[1]) / kk], axis = Math.abs(d[0]) < 1e-6 || Math.abs(d[1]) < 1e-6;
+      const kk = 1 + n[0] * nO[0] + n[1] * nO[1]; if (kk < 0.3) return sq; const Tc = isSd(rec.id) ? TH : Math.min(TH, diagTH.has(rec.id + '|' + k) ? diagTH.get(rec.id + '|' + k) : 1), o = [E[0] + (n[0] + nO[0]) / kk * Tc, E[1] + (n[1] + nO[1]) / kk * Tc],   /* (Tc: the thickness the two walls share at their corner, so their mitred ends meet) */ axis = Math.abs(d[0]) < 1e-6 || Math.abs(d[1]) < 1e-6;
       return { o, mitred: true, wedge: nd < 0 && axis && band.has(K(Math.round(E[0] + d[0] * 0.5 + nO[0] * 0.5), Math.round(E[1] + d[1] * 0.5 + nO[1] * 0.5))) ? [E[0] + nO[0], E[1] + nO[1]] : null }; };
     const eA = endAt(w.a, w.b), eB = endAt(w.b, w.a), N = Math.max(1, Math.round(w.L)), lerp = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t], c = wain(rec.id), body = bodyOf(rec.id), m1 = [-n[0], -n[1]], ua = [(w.a[0] - w.b[0]) / w.L, (w.a[1] - w.b[1]) / w.L], ub = [-ua[0], -ua[1]];
     const pcs = []; for (let i = 0; i < N; i++) { const a = lerp(w.a, w.b, i / N), b = lerp(w.a, w.b, (i + 1) / N), oa = lerp(eA.o, eB.o, i / N), ob = lerp(eA.o, eB.o, (i + 1) / N), pm = lerp(a, b, 0.5);
       const ci = [Math.round(pm[0] - n[0] * 0.5), Math.round(pm[1] - n[1] * 0.5)], z = roomAt.get(K(ci[0], ci[1])) === rec.id ? hAt(ci[0], ci[1]) : baseOf(rec.id);
-      const pb = { x: Math.round(pm[0] + n[0] * 0.5), y: Math.round(pm[1] + n[1] * 0.5), hi: SD_HI, rock: false }, hides = TURNS.map(t => hideMore(pb, t, hideOf(pb.x, pb.y, t)).sort()), G = groupOf(hides); G.sink = Math.max(G.sink || 0, WALL_H - B0 + 0.16);
+      const pb = { x: Math.round(pm[0] + n[0] * 0.5), y: Math.round(pm[1] + n[1] * 0.5), hi: HI0, rock: false }, hides = oneFloor && hexIds.has(rec.id) ? ownKey('#w' + rec.id + '_' + wi + '_' + Math.floor(i / 5)) : TURNS.map(t => hideMore(pb, t, hideOf(pb.x, pb.y, t)).sort()), G = groupOf(hides); G.sink = Math.max(G.sink || 0, WALL_H - B0 + 0.16);
       pcs.push({ a, b, oa, ob, pm, z, G, stub: hides.some(h => h.length) }); }
     // (a piece is a closed solid: its two long faces, its top, and an end wherever what stands beside it can sink apart from it: the wall's own end, or a piece of another group or floor)
     const away = (p, q, from) => { const dx = q[0] - p[0], dy = q[1] - p[1], L2 = Math.hypot(dx, dy) || 1; let nn = [dy / L2, -dx / L2]; if (nn[0] * ((p[0] + q[0]) / 2 - from[0]) + nn[1] * ((p[1] + q[1]) / 2 - from[1]) < 0) nn = [-nn[0], -nn[1]]; return nn; };
-    pcs.forEach((pc, i) => { const { a, b, oa, ob, pm, z, G } = pc, top = SD_HI + WALL_H, zc = z + SD_CUT, mid = [(a[0] + b[0] + oa[0] + ob[0]) / 4, (a[1] + b[1] + oa[1] + ob[1]) / 4], plans = [[a, b, ob, oa]], outs = [[oa, ob, n]];   // (plans: the outlines of its top; outs: its faces over the outside, each [from, to, its normal])
+    pcs.forEach((pc, i) => { const { a, b, oa, ob, pm, z, G } = pc, top = HI0 + WALL_H, zc = z + (isSd(rec.id) ? SD_CUT : CUT_H), mid = [(a[0] + b[0] + oa[0] + ob[0]) / 4, (a[1] + b[1] + oa[1] + ob[1]) / 4], plans = [[a, b, ob, oa]], outs = [[oa, ob, n]];   // (plans: the outlines of its top; outs: its faces over the outside, each [from, to, its normal])
       for (const [e, E, O, end, nbr, ue] of [[eA, a, oa, i === 0, pcs[i - 1], ua], [eB, b, ob, i === N - 1, pcs[i + 1], ub]]) {
         if (!end) { if (nbr.G !== G || Math.abs(nbr.z - z) > 1e-4) outs.push([E, O, ue]); continue; }
         if (e.wedge) { plans.push([E, e.o, e.wedge]); outs.push([e.o, e.wedge, away(e.o, e.wedge, mid)], [e.wedge, E, away(e.wedge, E, mid)]); } else outs.push([E, e.o, away(E, e.o, mid)]); }
-      face2(G.face, a, b, m1, z + B0, top, c, z, body); for (const [p, q, nn] of outs) segQuad(G.sdCap || (G.sdCap = quads()), p, q, nn, minH + B0, top, WHITE, 0, 1);
-      for (const pl of plans) { polyTop(G.sdCap || (G.sdCap = quads()), pl, top, WHITE); if (pc.stub) polyTop(sdTop, pl, zc, WHITE); }
-      if (pc.stub) { segQuad(sdFace, a, b, m1, z + B0, zc, WHITE, 0, 1); for (const [p, q, nn] of outs) segQuad(sdTop, p, q, nn, minH + B0, zc, WHITE, 0, 1); }
+      const sdW = isSd(rec.id), cap = G.sdCap || (G.sdCap = quads()), sTop2 = sdW ? sdTop : labTop, sFace2 = sdW ? sdFace : labFace;   // (THE HEXAGON GROUND FLOOR's: the lab's pale cut, not the sewers' dark concrete)
+      if (z + B0 < top - 0.01) face2(G.face, a, b, m1, z + B0, top, c, z, body); for (const [p, q, nn] of outs) segQuad(cap, p, q, nn, minH + B0, top, WHITE, 0, 1);
+      for (const pl of plans) { polyTop(cap, pl, top, WHITE); if (pc.stub) polyTop(sTop2, pl, zc, WHITE); }
+      if (pc.stub) { segQuad(sFace2, a, b, m1, z + B0, zc, WHITE, 0, 1); for (const [p, q, nn] of outs) segQuad(sTop2, p, q, nn, minH + B0, zc, WHITE, 0, 1); }
       const L1 = Math.hypot(b[0] - a[0], b[1] - a[1]), sm = new T.Mesh(new T.BoxGeometry(L1, 0.028, 0.03), seamOf(rec.id)); sm.rotation.y = -Math.atan2(w.u[1], w.u[0]); sm.position.set(pm[0] - n[0] * 0.012, z + WALL_H * 0.2 + 0.012, pm[1] - n[1] * 0.012); sm.userData.noInk = true; G.g.add(sm); }); }
 
   // thin walls: glass or a divider, on the line; each sinks when the room behind it (to its north or west) is opened
@@ -358,7 +400,7 @@ function buildLabFloor(lab, P0, how) {
   // THE SEWERS' WATER (the sewers' own, below): a room's river and pools (solids of kind river and pool) have no floor, nor a bridge's tiles (decor bridge_deck: a grating over the water)
   const inPoly = (x, y, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
   const wet = new Map(), banks = [];   // (wet: a tile's key -> { room, deck, body, h }; banks: a floor tile's edge onto water, [x, y, dx, dy, h, room])
-  if (live) for (const rec of recs) { const waters = rec.solids.filter(s => (s.kind === 'river' || s.kind === 'pool') && s.poly), decks = (rec.decor || []).filter(d => d.kind === 'bridge_deck' && d.rect);
+  if (live) for (const rec of recs) { if (hexIds.has(rec.id)) continue;   /* (THE HEXAGON GROUND FLOOR's pools are drawn by their own outlines, straight-edged: below) */ const waters = rec.solids.filter(s => (s.kind === 'river' || s.kind === 'pool') && s.poly), decks = (rec.decor || []).filter(d => d.kind === 'bridge_deck' && d.rect);
     if (!waters.length) continue;
     for (const c of rec.cells) { const x = c[0], y = c[1], w = waters.find(s => inPoly(x, y, s.poly)), dk = decks.find(d => x > d.rect[0] && x < d.rect[2] && y > d.rect[1] && y < d.rect[3]);
       if (w || dk) wet.set(K(x, y), { room: rec.id, deck: !!dk, body: w ? w.id : 'river', h: hAt(x, y) }); } }
@@ -371,7 +413,7 @@ function buildLabFloor(lab, P0, how) {
   for (const rec of recs) { const rm = rooms[rec.id], st = rm.style, kind = (rec.floor && rec.floor.style) || 'plate', own = kind === 'wood' || kind === 'grate', top = quads(), side = quads(), base = live && isSd(rec.id) && rec.floor && rec.floor.colour ? lin(rec.floor.colour) : lin(hexMix(st.fa, st.fb, 0.4)), cliff = { rface: quads() };   /* (THE SEWER DUNGEON: each room's floor in the colour its map gives it, pale walkways and darker rooms, so a floor is told from a wall's top, which is near black as a cut wall is on a plan. The owner, 2026-11-22, of floors and wall tops in one dark grey: "Those don't even look like rooms or tunnels anymore") */
     const mat = own ? (floorMats[rec.id] = new T.MeshStandardMaterial({ map: kind === 'wood' ? plankTexture(st.fa, st.fb) : grateTexture(st.fa, st.fb), roughness: 0.5, metalness: 0.05, vertexColors: true })) : plate, k = own ? [1, 1, 1] : [base.r / F0.r, base.g / F0.g, base.b / F0.b];
     // (THE SEWER DUNGEON: the tiles a slanted edge of the room's outline crosses are cut along it, the floor and its sides; a room that is all water has none)
-    const cut = new Map(); if (live && isSd(rec.id) && rec.poly && !(rec.cells.length && rec.cells.every(c => wet.has(K(c[0], c[1]))))) { const P = rec.poly; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; if (Math.abs(a[0] - b[0]) < 1e-6 || Math.abs(a[1] - b[1]) < 1e-6) continue;
+    const cut = new Map(); if (live && slants(rec.id) && rec.poly && !(rec.cells.length && rec.cells.every(c => wet.has(K(c[0], c[1]))))) { const P = rec.poly; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; if (Math.abs(a[0] - b[0]) < 1e-6 || Math.abs(a[1] - b[1]) < 1e-6) continue;
         for (let x = Math.round(Math.min(a[0], b[0]) + 0.5); x <= Math.round(Math.max(a[0], b[0]) - 0.5); x++) for (let y = Math.round(Math.min(a[1], b[1]) + 0.5); y <= Math.round(Math.max(a[1], b[1]) - 0.5); y++) cut.set(K(x, y), [x, y]); } }
     for (const [x, y] of cut.values()) { const kk = K(x, y), own = roomAt.get(kk) === rec.id; if (wet.has(kk) && own) continue; const pts = clipCell(rec.poly, x, y); if (!pts) continue;
       let h = own ? hAt(x, y) : null; if (h === null) { for (const [dx, dy] of DIRS.concat([[1, 1], [-1, -1], [1, -1], [-1, 1]])) if (roomAt.get(K(x + dx, y + dy)) === rec.id && !wet.has(K(x + dx, y + dy))) { h = hAt(x + dx, y + dy); break; } if (h === null) h = baseOf(rec.id); }
@@ -427,7 +469,7 @@ function buildLabFloor(lab, P0, how) {
 
   // each room's own things: its floor marks, wall fittings (which go with the wall they hang on) and props
   const props = {}, sentries = [], flows = [], glows = [];   // (flows, glows: the sewers' streams and the brood holes' glow, which their tick sets a frame: below)
-  for (const rec of recs) { const rm = rooms[rec.id], chamber = rec.id === 'crystal_chamber', hi = hexMix(rm.style.acc, '#ffffff', 0.35), Pr = Object.assign({}, P0, { puddle: ['#3a7a90', 0.2] });
+  for (const rec of recs) { const rm = rooms[rec.id], chamber = rec.id === 'crystal_chamber' || (!recs.some(r => r.id === 'crystal_chamber') && !!rec.crystal), hi = hexMix(rm.style.acc, '#ffffff', 0.35), Pr = Object.assign({}, P0, { puddle: ['#3a7a90', 0.2] });
     if (!chamber) Object.assign(Pr, { seam: seamOf(rec.id), lampOpen: seamOf(rec.id), screen: glowMat(hi, 0.95), ringGlow: [rm.style.acc, 0.85], ringDash: [hi, 0.55] });
     if (live) Object.assign(Pr, { flows, glows }); Pr.more = moreFittings(Pr, rm.style.acc); const B = buildRoom(rm.R, Pr, { shell: false }); rm.parts = B.parts; rm.g.add(B.g); B.g.position.y = baseOf(rec.id);   // (on its floor)
     for (const f of B.parts.fittings.children.slice()) { const w = f.userData.wall, b = w && band.get(K(Math.round(f.position.x + w.n[0] * 0.56), Math.round(f.position.z + w.n[1] * 0.56))); if (b) { f.position.y += B.g.position.y; b.G.g.add(f); } }
@@ -467,14 +509,24 @@ function buildLabFloor(lab, P0, how) {
     const streaks = () => canvasTex(64, 64, (g, w, h) => { g.fillStyle = '#b8b8b8'; g.fillRect(0, 0, w, h); for (let i = 0; i < 18; i++) { const x = rnd(i, 1, 21) * w, y = rnd(i, 2, 22) * h, L = 8 + rnd(i, 3, 23) * 16; g.fillStyle = 'rgba(255,255,255,' + (0.3 + rnd(i, 4, 24) * 0.5).toFixed(2) + ')'; g.fillRect(x, y, L, 1.6); g.fillRect(x - w, y, L, 1.6); } }, { repeat: true });
     const bodies = new Map(); for (const [k, v] of wet) { const [x, y] = k.split(',').map(Number); let b = bodies.get(v.body); if (!b) bodies.set(v.body, b = { cells: [], room: v.room }); b.cells.push([x, y, v.h]); }
     const sdLo = new Map(), SD_FILL = 15 / UH;   // (sdLo: a dungeon water tile's key -> its body's lowest height; SD_FILL: how far over that its water stands)
-    for (const [id, b] of bodies) { const q = quads(), tex = streaks(), mat = new T.MeshBasicMaterial({ map: tex, color: 0x2e7a1e }), f = id !== 'river' && typeof FP_POOL_FLOW !== 'undefined' && FP_POOL_FLOW[id] ? FP_POOL_FLOW[id] : [1, 0], fL = Math.hypot(f[0], f[1]) || 1;
+    for (const [id, b] of bodies) { const q = quads(), tex = streaks(), mat = new T.MeshBasicMaterial({ map: tex, color: hexIds.has(b.room) ? 0x3fc4ee : 0x2e7a1e }), f = id !== 'river' && typeof FP_POOL_FLOW !== 'undefined' && FP_POOL_FLOW[id] ? FP_POOL_FLOW[id] : [1, 0], fL = Math.hypot(f[0], f[1]) || 1;
       // (THE SEWER DUNGEON: one flat sheet of water a body, part way up its sloped sides, not a step a tile following the bank's heights. The owner, 2026-11-22: "the channels don't need to look like
       // they have stairs under them, under the water. It needs to be flat looking. It needs to have like an inverted trapezoid look". How full it stands, SD_FILL, is the agent's, provisional.)
       const sdB = isSd(b.room), lo = sdB ? Math.min(...b.cells.map(c => c[2])) : 0; if (sdB) for (const c of b.cells) sdLo.set(K(c[0], c[1]), lo);
       const fill = sdB ? Math.max(SD_FILL, (Math.max(...b.cells.map(c => c[2])) - lo) * 0.45) : 0;   /* (a channel with banks stands a little under half full, however deep it is: "a really deep channel that is not all the way full") */
       for (const [x, y, h] of b.cells) { const y0 = sdB ? lo + fill : h - S, C = [[x - 0.5, y0, y + 0.5], [x + 0.5, y0, y + 0.5], [x + 0.5, y0, y - 0.5], [x - 0.5, y0, y - 0.5]]; putQuad(q, C[0], C[1], C[2], C[3], [0, 1, 0], WHITE, C.map(c => [c[0] / 3, -c[2] / 3])); }
-      const m = quadMesh([{ q, mat }]); m.userData.noInk = true; m.userData.dynamic = true; m.userData.water = true; rooms[b.room].g.add(m); waters.push({ mat, tex, fl: [f[0] / fL, f[1] / fL], m, id, sd: sdB }); }
+      const m = quadMesh([{ q, mat }]); m.userData.noInk = true; m.userData.dynamic = true; m.userData.water = true; rooms[b.room].g.add(m); waters.push({ clean: hexIds.has(b.room), mat, tex, fl: [f[0] / fL, f[1] / fL], m, id, sd: sdB }); }
    // (dynamic: left out of the view's merging, so its colour can change)
+    // THE HEXAGON GROUND FLOOR'S POOLS (the owner, 2026-11-28: "the walls or the perimeter of the pool should be straight"): each drawn by its own outline, not tile by tile: a sheet of clear
+    // water just over the floor and a low gold kerb along every edge of the outline, straight from corner to corner
+    for (const rec of recs) { if (!hexIds.has(rec.id)) continue; for (const so of rec.solids) { if (so.kind !== 'pool' || !so.poly) continue;
+      const q = quads(), kq = quads(), tex = streaks(), mat = new T.MeshBasicMaterial({ map: tex, color: 0x3fc4ee }), h0 = baseOf(rec.id), P = so.poly, cx0 = P.reduce((a, c) => a + c[0], 0) / P.length, cy0 = P.reduce((a, c) => a + c[1], 0) / P.length;
+      polyTop(q, P, h0 + 0.05, WHITE, c => [c[0] / 3, -c[1] / 3]);
+      for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 1e-6) continue; let n = [(b[1] - a[1]) / L, -(b[0] - a[0]) / L]; if ((a[0] + b[0]) / 2 * n[0] + (a[1] + b[1]) / 2 * n[1] < cx0 * n[0] + cy0 * n[1]) n = [-n[0], -n[1]];   // (n: out of the pool)
+        const W = 0.14, ao = [a[0] + n[0] * W, a[1] + n[1] * W], bo = [b[0] + n[0] * W, b[1] + n[1] * W], top = h0 + 0.16;
+        polyTop(kq, [a, b, bo, ao], top, WHITE); segQuad(kq, ao, bo, n, h0, top, WHITE, 0, 1); segQuad(kq, a, b, [-n[0], -n[1]], h0, top, WHITE, 0, 1); }
+      const m = quadMesh([{ q, mat }]); m.userData.noInk = true; m.userData.dynamic = true; m.userData.water = true; rooms[rec.id].g.add(m); waters.push({ clean: true, mat, tex, fl: [1, 0], m, id: so.id, sd: false });
+      const km = quadMesh([{ q: kq, mat: new T.MeshStandardMaterial({ color: new T.Color('#d9b45a').convertSRGBToLinear(), roughness: 0.35, metalness: 0.8 }) }]); km.castShadow = km.receiveShadow = true; rooms[rec.id].g.add(km); } }
     // THE SEWER DUNGEON'S BEDS: under every body of its water one smooth concrete surface, a flat bottom and sloped sides (the inverted trapezoid), always there: seen above the water's
     // line, and whole when the water is gone ("Empty: walk the bed"). A tile's corner is as high as the tiles round it: the mean of the water tiles there; at a bank's lip, the walkway's own height.
     { const bt = quads(), by2 = new Map(), cornerH = (cx, cy) => { let sum = 0, n = 0, fl = -1e9, bank = true; for (const [ox, oy] of [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]]) { const k = K(cx + ox, cy + oy), w = wet.get(k);
@@ -495,14 +547,16 @@ function buildLabFloor(lab, P0, how) {
       for (const [room, q] of by2) { const bed = quadMesh([{ q, mat: P0.sdBed || (P0.sdBed = std('#46555b', { roughness: 0.9 })) }]); bed.receiveShadow = true; bed.userData.inkKey = 'floor'; rooms[room].g.add(bed); } }
     // the banks down to it, and the hazard stripe along their lips (yellow and black, four a tile)
     const stripes = canvasTex(64, 8, (g, w, h) => { for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#141414' : '#f2c11a'; g.beginPath(); g.moveTo(i * 8, h); g.lineTo(i * 8 + 8, h); g.lineTo(i * 8 + 12, 0); g.lineTo(i * 8 + 4, 0); g.fill(); } g.fillStyle = '#f2c11a'; g.beginPath(); g.moveTo(-4, h); g.lineTo(4, h); g.lineTo(8, 0); g.lineTo(0, 0); g.fill(); }, { repeat: true });
-    const bankMat = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, vertexColors: true }), lipMat = new T.MeshStandardMaterial({ map: stripes, roughness: 0.7 }), BANK = lin3('#1d2422');
+    const bankMat = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, vertexColors: true }), lipMat = new T.MeshStandardMaterial({ map: stripes, roughness: 0.7 }), BANK = lin3('#1d2422'), POOLBANK = lin3('#cfd9df'), rimMat = new T.MeshStandardMaterial({ color: new T.Color('#d9b45a').convertSRGBToLinear(), roughness: 0.35, metalness: 0.8 });
     const damOf = new Set(recs.flatMap(r => r.dam || [])), TRASH = ['#4a3c2c', '#3a3f3a', '#55432f', '#33403d', '#4b4a44'].map(lin3);   // (the dam's pools: their banks the dam's face of compacted trash, no stripe: the rim's junk along them, below)
     const byRoomBanks = new Map(); for (const bk of banks) { let e = byRoomBanks.get(bk[5]); if (!e) byRoomBanks.set(bk[5], e = { side: quads(), lip: quads() }); const [x, y, dx, dy, h] = bk, wq = wet.get(K(x + dx, y + dy));
       if (wq && damOf.has(wq.body)) { sideQuad(e.side, x, y, dx, dy, h - S - 0.1, h, TRASH[Math.abs(x * 7 + y * 13 + dx * 3 + dy * 5) % 5], 0, 1); continue; }
+      if (hexIds.has(bk[5])) { sideQuad(e.side, x, y, dx, dy, h - S - 0.1, h, POOLBANK, 0, 1); const W = 0.12, ex = x + dx * 0.5, ez = y + dy * 0.5, ax = dy !== 0, cx = ex - dx * W / 2, cz = ez - dy * W / 2, hx = ax ? 0.5 : W / 2, hz = ax ? W / 2 : 0.5, yy = h + 0.004;   // (THE HEXAGON GROUND FLOOR's pools: pale stone sides and a gold rim, no hazard stripe: the owner, 2026-11-28, "I want this place to look like really fancy")
+        putQuad(e.rim || (e.rim = quads()), [cx - hx, yy, cz + hz], [cx + hx, yy, cz + hz], [cx + hx, yy, cz - hz], [cx - hx, yy, cz - hz], [0, 1, 0], WHITE); continue; }
       sideQuad(e.side, x, y, dx, dy, h - S - 0.1, h, BANK, 0, 1);
       const W = 0.1, ex = x + dx * 0.5, ez = y + dy * 0.5, ax = dy !== 0, cx = ex - dx * W / 2, cz = ez - dy * W / 2, hx = ax ? 0.5 : W / 2, hz = ax ? W / 2 : 0.5, yy = h + 0.004;   // (the stripe along the edge, on the floor)
       const C = [[cx - hx, yy, cz + hz], [cx + hx, yy, cz + hz], [cx + hx, yy, cz - hz], [cx - hx, yy, cz - hz]]; putQuad(e.lip, C[0], C[1], C[2], C[3], [0, 1, 0], WHITE, ax ? [[0, 0], [1, 0], [1, 1], [0, 1]] : [[0, 1], [0, 0], [1, 0], [1, 1]]); }
-    for (const [room, e] of byRoomBanks) { const m = quadMesh([{ q: e.side, mat: bankMat }, { q: e.lip, mat: lipMat }]); m.receiveShadow = true; m.userData.inkKey = 'floor'; rooms[room].g.add(m); }
+    for (const [room, e] of byRoomBanks) { const m = quadMesh([{ q: e.side, mat: bankMat }, { q: e.lip, mat: lipMat }].concat(e.rim ? [{ q: e.rim, mat: rimMat }] : [])); m.receiveShadow = true; m.userData.inkKey = 'floor'; rooms[room].g.add(m); }
     // a bridge's grating, with a rail each side (posts every half tile, 30 px: the amber rail on top, a grey one halfway) and the girder under each side down to the water
     const grate = canvasTex(64, 64, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#5c6873'; for (let i = 0; i < 8; i++) { g.fillRect(i * 8, 0, 2.5, h); g.fillRect(0, i * 8, w, 2.5); } g.fillRect(0, 0, w, 3); g.fillRect(0, 0, 3, h); }, { repeat: true });
     const grateMat = new T.MeshStandardMaterial({ map: grate, alphaTest: 0.5, transparent: false, side: T.DoubleSide, roughness: 0.5, metalness: 0.4 });
@@ -598,7 +652,7 @@ function buildLabFloor(lab, P0, how) {
         for (const gl of glows) gl.m.material.opacity = T0.g * gl.k * (0.7 + 0.3 * Math.sin(f0 * T0.p * 2 + gl.ph));
         if (T0.s !== nestWas || T0.g > 0.05) { nestWas = T0.s; for (const em of eggMeshes) { const M = em.material; if (T0.s === 'cleared') { M.color.set('#5e6356').convertSRGBToLinear(); M.emissive.setRGB(0, 0, 0); } else { M.color.set('#d3e6ae').convertSRGBToLinear(); M.emissive.set('#8cff5a').convertSRGBToLinear().multiplyScalar(T0.g * (0.3 + 0.1 * ph)); } } } }
       const c = gm ? gm.col('#6b2cc4') : null; if (!c || c === was) return; was = c;
-      for (const w of waters) w.mat.color.setStyle(c).convertSRGBToLinear();
+      for (const w of waters) if (!w.clean) w.mat.color.setStyle(c).convertSRGBToLinear();   // (a pool of THE HEXAGON GROUND FLOOR is clean water: it keeps its own blue, not the Sewers' colour)
       for (const fl of flows) if (fl.stops && fl.col) { fl.stops.forEach((st, r) => { cc.setStyle(gm.tone(st[0], st[1])).convertSRGBToLinear(); fl.col.setXYZW(r * 2, cc.r, cc.g, cc.b, st[2]); fl.col.setXYZW(r * 2 + 1, cc.r, cc.g, cc.b, st[2]); }); fl.col.needsUpdate = true; } };
     // (for the tests, tests/view3d.js: what was built, and the water's colour as the screen shows it)
     sewer.waterAt = (x, y) => { const v = wet.get(K(Math.round(x), Math.round(y))); return v ? v.h - S : null; };
@@ -606,7 +660,7 @@ function buildLabFloor(lab, P0, how) {
   }
 
   // where one can walk
-  const blocked = new Set(), ch = rooms.crystal_chamber, crystal = ch ? ch.rec.crystal : null;
+  const blocked = new Set(), chRec = recs.find(r => r.id === 'crystal_chamber') || recs.find(r => r.crystal), ch = chRec ? rooms[chRec.id] : null, crystal = ch ? ch.rec.crystal : null;   // (the Crystal's room: the chamber, or on THE HEXAGON GROUND FLOOR, one room, the room that holds it)
   for (const rec of recs) for (const s of rec.solids) for (let x = Math.ceil(s.bb[0] + 0.01); x <= Math.floor(s.bb[2] - 0.01); x++) for (let y = Math.ceil(s.bb[1] + 0.01); y <= Math.floor(s.bb[3] - 0.01); y++) blocked.add(K(x, y));
   let padR = 1.2; if (ch && ch.parts.pad) { const box = new T.Box3().setFromObject(ch.parts.pad); padR = Math.max(box.max.x - box.min.x, box.max.z - box.min.z) / 2; }
   if (crystal) for (let x = Math.floor(crystal[0] - padR); x <= Math.ceil(crystal[0] + padR); x++) for (let y = Math.floor(crystal[1] - padR); y <= Math.ceil(crystal[1] + padR); y++) if (Math.hypot(x - crystal[0], y - crystal[1]) < padR - 0.15) blocked.add(K(x, y));

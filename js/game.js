@@ -901,8 +901,12 @@ function render() {
             if (_d2 >= _SEP2 || _d2 < 0.000001) continue;
             const _d = Math.sqrt(_d2);
             const _p = (1/_d) * (FOLLOWER_SEP - _d) * 0.5;
-            _a.x -= _dx*_p; _a.y -= _dy*_p;
-            _b.x += _dx*_p; _b.y += _dy*_p;
+            // ON THE HEXES (js/formation.js hexSettle): one stepping onto its hex is not jostled; one standing on its hex's middle holds it, and the other is moved the whole way (two holding
+            // are a tile apart: never here)
+            if (_a._hexStep === frame || _b._hexStep === frame) continue;
+            const _ha = _a._hexHeld === frame, _hb = _b._hexHeld === frame;
+            if (!_ha) { const k = _hb ? 2 : 1; _a.x -= _dx*_p*k; _a.y -= _dy*_p*k; }
+            if (!_hb) { const k = _ha ? 2 : 1; _b.x += _dx*_p*k; _b.y += _dy*_p*k; }
             // Jostling is still bounded by the walls. This pass runs AFTER the
             // per-actor constraint in updateNPC, so without this a crowd pressed up
             // against a wall pushed itself straight through it.

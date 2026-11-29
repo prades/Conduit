@@ -40,7 +40,7 @@ function partyRoomCells(id) {
     if (typeof _fp === "undefined" || !_fp || !_fp.cellsP) return [];
     if (!_fp.roomCells) {
         _fp.roomCells = new Map(); const add = (k, c) => { if (!_fp.roomCells.has(k)) _fp.roomCells.set(k, []); _fp.roomCells.get(k).push(c); };
-        for (const c of _fp.cellsP.values()) { const rid = partyRoomAt(c[0], c[1]); if (!rid) continue; add(rid, c); const pid = partyPlaceOf(rid); if (pid !== rid) add(pid, c); }
+        for (const c of _fp.cellsP.values()) { const rid = partyRoomAt(c[0], c[1]); if (!rid) continue; const hg = _fp.hangout && _fp.hangout.get(rid); if (hg && !facilityPointInPoly(c[0], c[1], hg)) continue;   /* (THE HEXAGON GROUND FLOOR, one room: its followers keep to the Main Hallway's area. The owner, 2026-11-28: "make it to where the followers mostly hang out in the main hallway areas") */ add(rid, c); const pid = partyPlaceOf(rid); if (pid !== rid) add(pid, c); }
     }
     return _fp.roomCells.get(id) || [];
 }
@@ -51,7 +51,8 @@ function partyRoomCells(id) {
 // squad is not counted. Every way of posting a follower goes through partyPlace: the room it means if that room has a place, else the nearest room with one that it can walk to. The arena takes one more and moves its weakest out.
 // THE CRYSTAL CHAMBER has no cap (build 2026-11-12o; the owner, 2026-11-12: "the crystal chamber, which has no limit now"): the fallen wait there. A place (the Nest, a domain) has one cap for all its rooms.
 const PARTY_ROOM_CAP = { lab_hallway: 3, arena: 6, crystal_chamber: Infinity }, PARTY_ROOM_CAP_ELSE = 2;
-function partyRoomCap(id) { return PARTY_ROOM_CAP[partyPlaceOf(id)] || PARTY_ROOM_CAP_ELSE; }
+function partyRoomCap(id) { if (typeof _fp !== "undefined" && _fp && _fp.hangout && _fp.hangout.has(id)) return Infinity;   /* (THE HEXAGON GROUND FLOOR, one room that holds the Crystal: no cap, as the Crystal Chamber had none; provisional) */
+    return PARTY_ROOM_CAP[partyPlaceOf(id)] || PARTY_ROOM_CAP_ELSE; }
 function partyRoomCount(id, except) {
     const p = partyPlaceOf(id); let n = 0; for (const f of partyPosted()) if (f.post === p && f !== except) n++;   // (one on its way back from the dead has let its place go since build 2026-11-12o)
     return n;
@@ -236,7 +237,9 @@ function partyPatrol(a) {
     let p = a._patrol;
     if (p && p.back) p = a._patrol = null;
     if (p && p.wait > 0) { if (--p.wait <= 0) a._patrol = null; return; }   // resting at a stop; then on to the next
-    if (!p) p = a._patrol = partyPickStop(a);
+    if (!p) { p = a._patrol = partyPickStop(a);
+        // ON THE HEXES (docs/CARD-BATTLES.md §2.85; the owner, 2026-11-28, of followers patrolling a room they hold: "Yes"): in the 3D game the stop is the middle of the nearest free hex there
+        if (p && typeof hexWalkOn === "function" && hexWalkOn() && typeof cardHexStand === "function") { const h = cardHexStand(p.x, p.y, 1.2, k => typeof hexTaken === "function" && hexTaken(a, k)); if (h) { p.x = h[0]; p.y = h[1]; if (typeof hexClaim === "function") hexClaim(a, h); } } }
     if (!p) return;
     const dx = p.x - a.x, dy = p.y - a.y, d = Math.hypot(dx, dy);
     if (d < 0.45 || ++p.age > 900) { p.wait = PARTY.rest[0] + Math.floor(Math.random() * (PARTY.rest[1] - PARTY.rest[0])); return; }

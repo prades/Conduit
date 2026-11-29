@@ -112,7 +112,7 @@ function _facilityBuild(ex) {
         if (d.path) o.path = d.path.map(pt); if (d.radius) o.radius = d.radius / s; return o; });
     const solids = (M.props || []).map(pr => {
         if (pr.shape === "circle") return { id: pr.id, room: pr.room, shape: "circle", at: _facP(pr.at), r: pr.radius / s, cargo: pr.cargo || null, provisional: !!pr.provisional_collision, status: pr.status, kind: pr.kind || null };
-        if (pr.shape === "poly") return { id: pr.id, room: pr.room, shape: "rect", poly: pr.poly.map(q => _facSnap ? [q[0] / s + 0.5, q[1] / s + 0.5] : [q[0] / s, q[1] / s]), provisional: false, status: pr.status, kind: pr.kind || null, cargo: pr.cargo || null, tilted: true };   // an outline as drawn (a toppled rack): not snapped, but in the snapped grid's frame
+        if (pr.shape === "poly") return { id: pr.id, room: pr.room, shape: "rect", poly: pr.poly.map(q => _facSnap ? [q[0] / s + 0.5, q[1] / s + 0.5] : [q[0] / s, q[1] / s]), provisional: false, status: pr.status, kind: pr.kind || null, cargo: pr.cargo || null, tilted: true, face: typeof pr.face === "number" ? pr.face : null, size: typeof pr.size === "string" ? pr.size : null, stretch: typeof pr.stretch === "number" ? pr.stretch : null, at: Array.isArray(pr.at) ? (_facSnap ? [pr.at[0] / s + 0.5, pr.at[1] / s + 0.5] : [pr.at[0] / s, pr.at[1] / s]) : null };   /* (stretch: a run of shelving made the model nearest its length, stretched along it; at: where its model's origin stands, a corner unit's on its corner: the Gift Shop, 2026-11-29) */   /* (face: the way its front looks, radians from +y towards +x, for the 3D view: a piece set against a slanted wall; size: its model's, "4x1", where its outline's box is not: a straight rack turned to a slanted wall) */   // an outline as drawn (a toppled rack): not snapped, but in the snapped grid's frame
         const [x0, y0, x1, y1] = pr.rect; return { id: pr.id, room: pr.room, shape: "rect", poly: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(_facP), provisional: false, status: pr.status, kind: pr.kind || null, cargo: pr.cargo || null,
             flux: pr.flux ? { range: Math.max(1, pr.flux.range | 0 || 2), turn: !!pr.flux.turn, turned: false } : null };   // (flux: the Flux technician can move it, js/fluxmove.js; `turned` is its state in play, along the other axis)
     });
@@ -137,6 +137,8 @@ function _facilityBuild(ex) {
         const o = r.centre ? Object.assign({}, r, { centre: _facP(r.centre), r_inner: r.r_inner / s, r_outer: r.r_outer / s }) : Object.assign({}, r);
         if (r.zone) { const a = _facP([r.zone.rect[0], r.zone.rect[1]]), b = _facP([r.zone.rect[2], r.zone.rect[3]]); const bl = r.between_levels || [0, 0];
             o.zone = { x0: Math.min(a[0], b[0]), y0: Math.min(a[1], b[1]), x1: Math.max(a[0], b[0]), y1: Math.max(a[1], b[1]), axis: r.zone.axis, c0: one(r.zone.c0), c1: one(r.zone.c1), steps: r.zone.steps | 0, hA: levelH.get(bl[0]) || 0, hB: levelH.get(bl[1]) || 0 };
+            if (r.zone.poly) o.zone.poly = r.zone.poly.map(q => [q[0] / s + 0.5, q[1] / s + 0.5]);   /* (poly: the slope only inside this outline, sketch px: a staircase that is not a rectangle, the hexagon ground floor's triangle of stairs) */
+            if (r.zone.square) o.zone.square = { cx: r.zone.square.cx / s + 0.5, hw: r.zone.square.hw };   /* (square: the treads wrap round the top, see facilityHeightAt) */
             if (r.zone.round) { const c = _facP(r.zone.round.c); o.zone.round = { cx: c[0], cy: c[1], r0: r.zone.round.r0, r1: r.zone.round.r1 }; } }   // (a BOWL: the height goes by how far from a centre, not along an axis: the sewer dungeon's round pool, docs/SEWER-DUNGEON.md)
         return o; });
     const candRamps = ((M.candidates && M.candidates.ramps) || []).map(r => Object.assign({}, r, { at: _facP(r.at) }));
@@ -292,9 +294,12 @@ function facilityMove(x, y, dx, dy, F) {
 function facilityHeightAt(x, y, F) {
     F = F || facilityGet();
     for (const r of F.ramps) {
-        const z = r.zone; if (!z || x < z.x0 || x > z.x1 || y < z.y0 || y > z.y1) continue;
+        const z = r.zone; if (!z || x < z.x0 || x > z.x1 || y < z.y0 || y > z.y1 || (z.poly && !facilityPointInPoly(x, y, z.poly))) continue;
         if (z.round) { const d = Math.hypot(x - z.round.cx, y - z.round.cy), r0 = z.round.r0; if (d >= r0) continue; const D = Math.max(1e-6, z.hA - z.hB), R = (r0 * r0 + D * D) / (2 * D); return z.hB + R - Math.sqrt(R * R - d * d); }   // (a bowl: a cap of a sphere, as deep in its middle as the two levels are apart, up to the higher level at its rim)
-        const v = z.axis === "x" ? x : y; let t = Math.max(0, Math.min(1, (v - z.c0) / ((z.c1 - z.c0) || 1)));
+        // (SQUARE: treads that wrap round the top: the height goes by how far a point is from the top's middle, sideways or along, whichever is more, so each tread is a band round the one
+        //  above and the top a small piece: the hexagon ground floor's stairs up to the Observation Deck. The owner, 2026-11-29: "It should wrap around the entire staircase and then the next one
+        //  should maybe as well until it ends up being just a square at the top")
+        const v = z.square ? (y >= z.c1 ? z.c1 : z.c1 - Math.max(Math.abs(x - z.square.cx) - z.square.hw, z.c1 - y)) :   /* (past the top, the floor above: flat, at the top's height; it dipped either side of the door, a hole in the Observation Deck's floor by its entrance) */ z.axis === "x" ? x : y; let t = Math.max(0, Math.min(1, (v - z.c0) / ((z.c1 - z.c0) || 1)));
         if (z.steps) t = Math.round(t * z.steps) / z.steps;   // a staircase: flat treads, not a slope
         return z.hA + (z.hB - z.hA) * t;
     }

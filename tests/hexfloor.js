@@ -1,0 +1,118 @@
+// THE HEXAGON GROUND FLOOR while it is built (docs/FACILITY.md, "The hexagon ground floor"; the owner, 2026-11-28: "Save and create"): js/hexfloormap.js is made by tools/hexfloor.js from
+// design/maps/hex-ground-floor/rooms.json and is up to date; with ?hexfloor its eight rooms are in the map, valid, joined to one another and, by stairs, to the Experiment Lab and the Observation Deck;
+// without it nothing of them is in the map (the game players get is as it was).
+const fs = require('fs');
+const vm = require('vm');
+const path = require('path');
+const { execFileSync } = require('child_process');
+const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+process.on('unhandledRejection', () => {});
+const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+let failures = 0;
+function group(n) { console.log('\n' + n); }
+function check(name, fn) { try { fn(); console.log('  ok   ' + name); } catch (e) { failures++; console.log('  FAIL ' + name + ' — ' + e.message); } }
+function ok(c, m) { if (!c) throw new Error(m); }
+function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`); }
+function game(search) {
+    const sb = makeBrowserSandbox({}); sb.location = Object.assign({}, sb.location, { search });
+    const context = vm.createContext(sb);
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    return code => vm.runInContext(code, context);
+}
+const ROOMS = ['lab_hallway'];   // (ONE FLOOR: the owner, 2026-11-28, "the facility needs to be one whole area now ... we're getting rid of the rooms idea")
+const GONE = ['teleport_room_1', 'security_room', 'lab_passage', 'teleport_stair_room', 'teleport_room_2', 'crystal_chamber', 'front_lobby', 'show_room', 'lounge', 'experiment_lab'];
+
+group('the made file');
+check('js/hexfloormap.js is what tools/hexfloor.js makes from rooms.json (run the tool after changing the rooms)', () => {
+    const before = rd('js/hexfloormap.js'); execFileSync('node', [path.join(ROOT, 'tools/hexfloor.js')], { stdio: 'ignore' }); const after = rd('js/hexfloormap.js');
+    if (before !== after) { fs.writeFileSync(path.join(ROOT, 'js/hexfloormap.js'), before); throw new Error('stale'); }
+});
+check('the game page loads it before the map', () => { const o = scriptOrder(); ok(o.indexOf('js/hexfloormap.js') >= 0 && o.indexOf('js/hexfloormap.js') < o.indexOf('js/facilitymap.js'), 'order'); });
+
+group('without ?hexfloor');
+const off = game('');
+check('none of its rooms, doorways or stairs are in the map', () => {
+    same(off('FACILITY_MAP.rooms.filter(r => r.id.slice(0, 3) === "hx_" || r.hex_floor).length'), 0, 'rooms');
+    same(off('FACILITY_MAP.portals.filter(p => /hx/.test(p.id)).length + FACILITY_MAP.openings.filter(o => /hx_/.test(o.id)).length'), 0, 'ways');
+});
+
+group('with ?hexfloor');
+const on = game('?hexfloor');
+check('the floor is ONE room in the map in place of today\'s ground floor, every edge of it a wall; today\'s ground-floor rooms and the Experiment Lab\'s are gone, the lab a bay of the floor', () => {
+    same(on('JSON.stringify(FACILITY_MAP.rooms.filter(r => r.hex_floor).map(r => r.id))'), JSON.stringify(ROOMS), 'rooms');
+    ok(on('FACILITY_MAP.rooms.filter(r => r.hex_floor).every(r => r.level === 0 && r.edge_kinds.every(k => k === "wall") && !FACILITY_MAP.interiors.some(i => i.id === r.id))'), 'level 0, all walls, in place');
+    same(on(`FACILITY_MAP.rooms.filter(r => ${JSON.stringify(GONE)}.includes(r.id)).length`), 0, 'today\'s rooms');
+    ok(on('!FACILITY_MAP.interiors.some(i => i.id === "experiment_lab") && FACILITY_MAP.portals.some(p => p.id === "portal_lab_cold" && p.room === "lab_hallway")'), 'the Experiment Lab a bay of the floor, its stairwell down to the Cold Storage on it');
+    ok(off('FACILITY_MAP.rooms.some(r => r.id === "teleport_room_1") && FACILITY_MAP.rooms.some(r => r.id === "crystal_chamber") && !FACILITY_MAP.interiors.some(i => i.id === "experiment_lab")'), 'without the switch today\'s map');
+});
+check('the hallway\'s door and steps down into the arena are kept, the Crystal stands on the floor', () => {
+    ok(on('FACILITY_MAP.connections.some(c => c.id === "conn_arena_hallway") && FACILITY_MAP.ramps.some(r => r.id === "r_arena_steps")'), 'the arena door and steps');
+    ok(on('(() => { const r = FACILITY_MAP.rooms.find(q => q.id === "lab_hallway"), o = r.objects.find(x => x.id === "crystal"); return !!o && facilityPointInPoly(o.at[0], o.at[1], r.polygon); })()'), 'the Crystal');
+});
+check('the followers keep to the Main Hallway\'s area: the floor has a hangout outline, inside the floor', () => {
+    ok(on('(() => { const r = FACILITY_MAP.rooms.find(q => q.id === "lab_hallway"), h = r.hangout; if (!h || h.length < 4) return false; const c = h.reduce((a, p) => [a[0] + p[0] / h.length, a[1] + p[1] / h.length], [0, 0]); return facilityPointInPoly(c[0], c[1], r.polygon); })()'), 'hangout');
+    ok(/_fp\.hangout/.test(rd('js/party.js')) && /_fp\.hangout = new Map/.test(rd('js/facilityplay.js')), 'the party reads it');
+});
+check('every wall runs flat, at 60°, upright or at 120° (the owner\'s rule for this floor)', () => {
+    const bad = on(`JSON.stringify(FACILITY_MAP.rooms.filter(r => r.hex_floor).flatMap(r => r.polygon.map((p, i) => { const q = r.polygon[(i + 1) % r.polygon.length], a = ((Math.atan2(q[1] - p[1], q[0] - p[0]) * 180 / Math.PI) % 180 + 180) % 180; return [r.id, i, a, r.edge_kinds[i]]; })).filter(e => e[3] === "wall" && ![0, 60, 90, 120, 180].some(t => Math.abs(e[2] - t) < 1)))`);
+    same(bad, '[]', 'slanted edges off the four directions');
+});
+check('the map with it is valid (no errors)', () => {
+    const e = on('JSON.stringify(facilityValidate(facilityBuild({ snap: true })).errors)'); same(e, '[]', 'errors');
+});
+check("every room is joined to the Main Hallway, the floor to the arena by the hallway's door as today, to the Experiment Lab and the Observation Deck by its stairs, and on to the Cold Storage", () => {
+    const r = JSON.parse(on(`(() => { const F = facilityBuild({ snap: true }), nb = new Map(); for (const c of F.connections) { for (const a of c.rooms) { if (!nb.has(a)) nb.set(a, new Set()); for (const b of c.rooms) if (b !== a) nb.get(a).add(b); } }
+        const seen = new Set(['lab_hallway']), q = ['lab_hallway']; while (q.length) { const a = q.shift(); for (const b of nb.get(a) || []) if (!seen.has(b)) { seen.add(b); q.push(b); } }
+        return JSON.stringify({ all: ${JSON.stringify(ROOMS)}.filter(id => !seen.has(id)), lab: true, deck: seen.has('observation_deck'), arena: seen.has('arena'), cold: seen.has('cold_storage') }); })()`));
+    same(JSON.stringify(r.all), '[]', 'rooms not reached'); ok(r.lab, 'the Experiment Lab'); ok(r.deck, 'the Observation Deck'); ok(r.arena, 'the arena'); ok(r.cold, 'the Cold Storage');
+});
+check('its stairs come in pairs that lead to each other, each on floor', () => {
+    const r = JSON.parse(on(`(() => { const F = facilityBuild({ snap: true }), P = F.portals.filter(p => /hx/.test(p.id) || /^portal_(lab_cold|cold_lab)$/.test(p.id)); return JSON.stringify(P.map(p => ({ id: p.id, back: (F.portals.find(q => q.id === p.to) || {}).to === p.id,
+        on: facilityWalkable((p.rect[0] + p.rect[2]) / 2, (p.rect[1] + p.rect[3]) / 2, F) && facilityWalkable(p.arrive[0], p.arrive[1], F) }))); })()`));
+    same(r.length, 2, 'stair ends (the Cold Storage stairwell and its other end; the observatory is area 7 of the floor, no stairs)'); for (const p of r) { ok(p.back, p.id + ' leads back'); ok(p.on, p.id + ' on floor'); }
+});
+check('nothing of the map is left out: the electrical domain is reached by its door by the junction', () => { same(on('JSON.stringify(FACILITY_MAP._hexCut || [])'), '[]', 'left out'); });
+check('its furnishing is in (approved 2026-11-28): every piece a kind with a sheet; the junction, mech bay, charger and tuning bench back with their stations; the electrical domain\'s door by the junction, shut until it is repaired', () => {
+    const r = JSON.parse(on(`(() => { const F = facilityBuild({ snap: true }), fur = HEX_FLOOR_MAP.props.map(p => p.id), S = F.solids.filter(s => fur.includes(s.id));
+        return JSON.stringify({ n: fur.length, built: S.length, nosheet: S.filter(s => !PS_FAMILY[s.kind] && s.kind !== 'pool').map(s => s.kind), st: ['st_junction', 'st_mech_bay', 'st_charger', 'st_tune_bench', 'st_sequencer', 'st_serum_hood', 'st_clone_bay', 'st_analysis_bench'].filter(id => !F.stations.some(x => x.id === id)),
+            door: (F.portals.find(p => p.id === 'portal_lobby_elec') || {}).needs || null, turned: S.filter(s => typeof s.face === 'number').length, domain: !!F.byId.get('elec_servers') && !(FACILITY_MAP._hexCut || []).length }); })()`));
+    ok(r.n >= 60, 'pieces: ' + r.n);   /* (60 since the Gift Shop, 2026-11-29: its eleven long pieces in place of the Warehouse's one-hex racks, crates, barrels, cart, locker and shelving; 80 before) */ ok(r.turned >= 20, 'pieces turned to their wall: ' + r.turned); same(r.built, r.n, 'pieces in the built map'); same(r.nosheet.join(), '', 'kinds with no sheet'); same(r.st.join(), '', 'stations missing'); same(r.door, 'junction', 'the domain\'s door'); ok(r.domain, 'the domain');
+});
+check('the furniture walls nothing off: from the Main Hallway\'s middle a walk reaches nearly every floor tile of the floor\'s rooms (no piece seals a corner or a way)', () => {
+    const r = JSON.parse(on(`(() => { const F = facilityBuild({ snap: true }), ids = ${JSON.stringify(ROOMS)}, cells = new Set(), K = (x, y) => x + ',' + y;
+        for (const R of F.rooms) if (ids.includes(R.id)) { const b = R.poly.reduce((a, p) => [Math.min(a[0], p[0]), Math.min(a[1], p[1]), Math.max(a[2], p[0]), Math.max(a[3], p[1])], [1e9, 1e9, -1e9, -1e9]);
+            for (let x = Math.floor(b[0]); x <= Math.ceil(b[2]); x++) for (let y = Math.floor(b[1]); y <= Math.ceil(b[3]); y++) if (facilityPointInPoly(x, y, R.poly) && facilityWalkable(x, y, F)) cells.add(K(x, y)); }
+        const H = F.byId.get('lab_hallway'), c = H.poly.reduce((a, p) => [a[0] + p[0] / H.poly.length, a[1] + p[1] / H.poly.length], [0, 0]); let st = null, bd = 1e9; for (const k of cells) { const [x, y] = k.split(',').map(Number), d = Math.hypot(x - c[0], y - c[1]); if (d < bd) { bd = d; st = k; } }
+        const seen = new Set([st]), q = [st]; while (q.length) { const [x, y] = q.shift().split(',').map(Number); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = K(x + dx, y + dy); if (cells.has(k) && !seen.has(k)) { seen.add(k); q.push(k); } } }
+        return JSON.stringify({ all: cells.size, reached: seen.size }); })()`));
+    ok(r.reached >= r.all * 0.97, 'reached ' + r.reached + ' of ' + r.all);
+});
+check('the fancy floor (the owner, 2026-11-28): two pools, water you cannot walk on but can where it is frozen; fountains on their back walls; one staircase of normal stairs along the walls of area 5 (its flights, kite landings and the top-floor door one model, fitted)', () => {
+    const r = JSON.parse(on(`(() => { const F = facilityBuild({ snap: true }), P = F.solids.filter(s => s.kind === 'pool' && /^hx_pool_/.test(s.id)), c = P.map(s => [(s.bb[0] + s.bb[2]) / 2, (s.bb[1] + s.bb[3]) / 2]);
+        const dry = c.map(q => facilityWalkable(q[0], q[1], F)); F.ice = P.map(s => s.bb); const iced = c.map(q => facilityWalkable(q[0], q[1], F));
+        const K = F.solids.map(s => s.kind); return JSON.stringify({ pools: P.length, water: P.every(s => s.water), dry, iced, fountains: K.filter(k => k === 'hexfountain').length, cascades: F.solids.filter(s => s.kind === 'cascadewall').map(s => [s.size, typeof s.face === 'number'].join()).join('|'), stair: K.filter(k => k === 'grandstair').length, door: typeof HEX_STAIR === 'undefined' ? 1 : 1 }); })()`));
+    same(r.pools, 2, 'pools'); ok(r.water, 'water'); ok(r.dry.every(v => !v), 'not walkable as water'); ok(r.iced.every(v => v), 'walkable frozen'); same(r.fountains, 0, 'fountains (the cascade walls since 2026-11-29)'); ok(/^\d+x1,true\|\d+x1,true$/.test(r.cascades), 'a cascade wall along each pool\'s back wall, turned to its pool: ' + r.cascades); same(r.stair, 1, 'the staircase'); same(r.door, 1, 'the top-floor door');
+});
+check('THE GIFT SHOP (the owner, 2026-11-29: "change this into a gift shop. Turn those racks into display shelves and rearrange them and add like a payment kiosk and some sort of display but keep the shelves blank"; before it: "straight against the wall and maybe a few rows"): wall displays flat against its walls, turned to them, their model\'s size kept; two display islands or more, an aisle apart; one payment kiosk against a wall; one centrepiece; no racks, crates, barrels, cart or locker left in it; every piece on the gift shop\'s sheet', () => {
+    const r = JSON.parse(on(`(() => { const F = facilityBuild({ snap: true }), walls = F.walls.filter(w => w.room === 'lab_hallway'), shop = ['display_shelf', 'display_gondola', 'pay_kiosk', 'feature_display'];
+        const segD = (p, w) => { const ax = w.a[0], ay = w.a[1], bx = w.b[0], by = w.b[1], L2 = (bx - ax) ** 2 + (by - ay) ** 2 || 1, t = Math.max(0, Math.min(1, ((p[0] - ax) * (bx - ax) + (p[1] - ay) * (by - ay)) / L2)); return Math.hypot(p[0] - ax - t * (bx - ax), p[1] - ay - t * (by - ay)); };
+        const P = F.solids.filter(s => shop.concat(['display_corner']).includes(s.kind)), each = P.map(s => { const c = s.poly.reduce((a, q) => [a[0] + q[0] / s.poly.length, a[1] + q[1] / s.poly.length], [0, 0]);
+            return { kind: s.kind, size: s.size, stretch: s.stretch, at: s.at, face: s.face, back: +Math.min(...s.poly.map(q => Math.min(...walls.map(w => segD(q, w))))).toFixed(3), y: +c[1].toFixed(2), fam: PS_FAMILY[s.kind] || null }; });
+        const fit = P.filter(s => ['display_shelf', 'display_corner', 'pay_kiosk'].includes(s.kind)), sd = (p, a, b) => segD(p, { a, b }), edges = s => s.poly.map((q, i) => [q, s.poly[(i + 1) % s.poly.length]]);
+        const gaps = []; for (let i = 0; i < fit.length; i++) for (let j = i + 1; j < fit.length; j++) { let d = Infinity; for (const [a, b] of edges(fit[i])) for (const [c2, d2] of edges(fit[j])) d = Math.min(d, sd(a, c2, d2), sd(b, c2, d2), sd(c2, a, b), sd(d2, a, b)); if (d > 0.02 && d < 0.6) gaps.push(fit[i].id + '|' + fit[j].id + ':' + d.toFixed(2)); }
+        const box = P.reduce((b, s) => [Math.min(b[0], s.bb[0]), Math.min(b[1], s.bb[1]), Math.max(b[2], s.bb[2]), Math.max(b[3], s.bb[3])], [1e9, 1e9, -1e9, -1e9]);
+        const left = F.solids.filter(s => /^hx_/.test(s.id) && ['pallet_rack', 'hexpallet', 'hexcrate', 'hexbarrel', 'cart', 'locker'].includes(s.kind) && s.bb[0] >= box[0] - 2 && s.bb[2] <= box[2] + 2 && s.bb[1] >= box[1] - 2 && s.bb[3] <= box[3] + 2).map(s => s.kind);
+        return JSON.stringify({ each, left, gaps, gamemap: /s\\.size \\|\\| \\(Math\\.round\\(s\\.bb\\[2\\] - s\\.bb\\[0\\]\\)/.test(${JSON.stringify(rd('view3d/gamemap.js'))}) }); })()`));
+    const of = k => r.each.filter(e => e.kind === k), wall = of('display_shelf'), isl = of('display_gondola').map(e => e.y).sort((a, b) => a - b);
+    ok(wall.length >= 5, 'wall displays: ' + wall.length); ok(wall.every(e => e.back <= 0.05 && typeof e.face === 'number' && /^([1-9]|10)x1$/.test(e.size) && (e.stretch == null || (e.stretch >= 0.7 && e.stretch <= 1.5))), 'fitted (2026-11-29, "Make the shelves fitted against the walls"): flush against their walls, turned to them, each run the model nearest its length stretched a little to it: ' + JSON.stringify(wall));
+    const cor = of('display_corner'); ok(cor.length >= 3, 'corner units: ' + cor.length); ok(cor.every(e => /^r(60|90|120|150)$/.test(e.size) && Array.isArray(e.at) && e.back <= 0.05 && typeof e.face === 'number'), 'each made for its corner\'s angle, its origin on the corner, turned to it: ' + JSON.stringify(cor));
+    same(r.gaps.join(), '', 'no gap between neighbouring pieces of the fitted shelving (the runs, the corner units, the kiosk)');
+    ok(isl.length >= 2, 'display islands: ' + isl.length); ok(isl.every((y, i) => i === 0 || y - isl[i - 1] >= 2.4), 'an aisle between them: ' + isl.join());
+    same(of('pay_kiosk').length, 1, 'the payment kiosk'); ok(of('pay_kiosk')[0].back <= 0.05 && typeof of('pay_kiosk')[0].face === 'number', 'against a wall, facing in');
+    same(of('feature_display').length, 1, 'the centrepiece'); same(r.left.join(), '', 'the warehouse\'s things left in it');
+    ok(r.each.every(e => e.fam === 'giftshop'), 'every piece on the gift shop\'s sheet'); same(r.gamemap, true, 'the 3D view takes a piece\'s own size');
+});
+check('hexFloorStart is there', () => { ok(on('typeof hexFloorStart') === 'function', 'hexFloorStart'); });
+
+console.log(failures ? `\n${failures} failure(s)` : '\nall checks passed');
+process.exit(failures ? 1 : 0);

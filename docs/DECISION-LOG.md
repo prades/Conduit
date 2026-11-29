@@ -101,6 +101,26 @@ Decisions made before 2026-11-01's framework have not been migrated: their rules
 - **Supersedes:** FAITHFUL's timber boards on the walkways and boards on the bridges' girders, its wooden posts, and its darker ambient (the entry below, kept as history).
 - **Docs/code:** `VIEW-3D.md` stage 3; `SEWER-DUNGEON.md`; `CHANGELOG.md` 2026-11-23; `view3d/sewerdress.js`, `dist/view3d.js` (made), `tests/view3d.js`; the drafts and their tools `design/sewer-variety/`.
 
+## DECISION: The 3D ant's raised sickles are removed ("3"); they were the "weird horns"
+
+- **Date:** 2026-11-28 · **Branch/build:** `claude/ant-no-horns` (from main `7827d75c`, build `2026-11-17ef`); no build of its own, not pushed
+- **Status:** implemented in the 3D view (`?engine=3d`); checked by the suites in the handoff and pictures of the real game. Not seen on an iPad; not playtested.
+- **Context:** the owner: **"I kind of want to remove like the weird horns that the ants have."** D (below) was built from a description; shown it, the owner: **"They look the exact same, dude. I seriously can't tell the fucking difference."** A sheet of five pictures was made at the battle camera, every column plainly unlike today: 1 today, 2 no antennae, 3 no raised sickles, 4 no antennae and no raised sickles, 5 a plain ant (4 and no head horns, no thorns).
+- **Decision (the owner's words):** **"3"**, chosen from the picture (`sheet-bold.png`, column 3), 2026-11-28: today's ant with its raised front sickles removed.
+- **Built:** `ANT_LOOK.sickles` false (nothing of them is built, in any pose); the head horns and the sickles' size (`scythe` 1.05) back as they were, so the game matches the picture chosen. Antennae, thorns, the low sickle jaws, poses and timing unchanged; wild ants and clones alike; the 2D drawing unchanged. The bite loses only the sickles' swing; nothing in the view's attacks refers to them.
+- **Kept as switches, not chosen:** `sickles`, `scythe`, `sickleUp`, `horns`, `thorns`, `antennae`.
+- **Docs/code:** `VIEW-3D.md` §4.4, `STYLE-EVOLUTION.md` §3, `CHANGELOG.md` 2026-11-28; `design/style-evolution/round2/chamber.js`. Supersedes D (below); changes THE STALKER, variation D's look (2026-11-22) in this one part.
+
+## DECISION: The 3D ant loses its head horns and its sickles are smaller ("D") — **Superseded** 2026-11-28 by "3" (above)
+
+- **Date:** 2026-11-28 · **Branch/build:** `claude/ant-no-horns` (from main `7827d75c`, build `2026-11-17ef`); no build of its own, not pushed
+- **Status:** **Superseded** 2026-11-28 (built, then replaced the same day: shown the pictures, the owner could not tell D from today, and chose "3" above). Was implemented in the 3D view; chosen from a description.
+- **Context:** the owner: **"I kind of want to remove like the weird horns that the ants have."** Which parts were "the horns" was not known (the Stalker has two back-swept horns on its head, three thorns along its back, one on its waist, one on each knee, raised sickles and elbowed antennae), so four options were described: A today; B no head horns; C B and no back, waist and knee thorns; D B and the raised front sickles lowered or smaller (not removed: the bite uses them).
+- **Decision (the owner's words):** **"D"**.
+- **The agent's reading, provisional:** "lowered or smaller" built as smaller (`ANT_LOOK.scythe` 1.05 to 0.8: shorter, narrower blades whose elbows sit lower, near the head's height), since lowering alone (`sickleUp` 0.7) laid the blades over the eyes. For the owner to judge from the pictures. Wild ants and clones share the body, so both change. The 2D drawing (`js/bugs3d.js`) is unchanged.
+- **Kept as switches, not chosen:** `ANT_LOOK.thorns` (C), `sickleUp`, `antennae`.
+- **Docs/code:** `VIEW-3D.md` §4.4, `STYLE-EVOLUTION.md` §3, `CHANGELOG.md` 2026-11-28; `design/style-evolution/round2/chamber.js`. Changes the look decided 2026-11-22 (THE STALKER, variation D, below) in these two parts only.
+
 ## DECISION: Your clone in 3D wears mark C, teal-tinted armour ("C teal mint"); the ant's first
 
 - **Date:** 2026-11-23 · **Branch/build:** `claude/clone-drafts` (main `edf4d978`, build `2026-11-17cq`, merged in); no build of its own, not pushed
@@ -3922,13 +3942,54 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Blocking: **the simple way** (a six-sided object blocks the square tile its middle lies in; passed over: walking on hexes).
 - Status: the six-sided cargo Implemented (build `2026-11-17ec`), verified by `tests/fluxmove.js`; FLUX MOVE's hex rules, the climbs and the floor tools Designed, not built; the breakable states drafted (draft 4), not approved. `FOLLOWER-UTILITIES.md`, `CHANGELOG.md`.
 
+## DECISION: The ants' limit in card battles: twice, then they leave you be (2026-11-27, build `2026-11-17ef`, branch `claude/friendly-thompson-w581x0`)
+- The owner: "The player can only be attacked by a group of ants in the card battles. And then it will reset if they go into another room, like the sewers or the ant nests, or 5 minutes passes." "Only attacked twice this is just to keep from the player, endlessly being attacked."
+- Decided by the owner: ants may start a battle by attacking at most **twice**; it resets on going **into another room** or after **5 minutes**.
+- Agent's choices (provisional, not asked): a battle counts when an ant's blow on you **or your squad** starts it; after the limit ants do not go for you or your squad and a stray blow does not land; a battle you start yourself does not count and is always allowed; THE ANT QUEEN (any boss) is not limited; the Ant Nest's chambers one place, the sewer dungeon's rooms one place, the Sewers' Nest its own; the 5 minutes from the end of the last counted battle; not saved; nothing said on screen.
+- Status: Implemented (build `2026-11-17ef`); verified by `tests/cardbattle.js` THE ANTS' LIMIT; not playtested. `CARD-BATTLES.md` §2.84 and §11.36, `CHANGELOG.md`, `OPEN-QUESTIONS.md`.
 
-## DECISION: The launcher is a lift; its throw at enemies is removed (2026-11-28, build `2026-11-17ef`, branch `claude/zen-cerf-3m8mq5`)
+## DECISION: Out of a battle, everyone stands on a hex's middle (2026-11-28, build `2026-11-17ef`, branch `claude/friendly-thompson-w581x0`)
+- The owner: "Need to make it to where whenever the player clicks to a new location, it assumes the middle of one of the hex tiles. And so do the followers."
+- Decided by the owner: a tap's destination is the middle of a hex; the followers stand on hexes' middles too.
+- Agent's choices (provisional, not asked): the battles' own hexes (§2.82); in the 3D game only (either mode), the 2D game and the website's background unchanged; the nearest standable hex within 1.2 tiles of the tap, else the square as before; the cut step and a stopped run end on one; followers following you each their own hex near their formation place, never yours; MOVE TO holds on one; nothing drawn.
+- Asked (2026-11-28) whether followers fighting in real time and patrolling a room they hold should stand on hexes too: **"Yes"**. Built: a follower left standing steps onto the nearest free hex's middle within 1.2 tiles, no farther from its enemy (a Mage: within 2.5 to 4 tiles), so it stays in reach (agent's choices, provisional). A Technician fighting up close (0.8 tiles) mostly stays off a hex: open.
+- Status: Implemented (build `2026-11-17ef`); verified by `tests/cardbattle.js` THE HEXES OUT OF A BATTLE; not playtested. `CARD-BATTLES.md` §2.85 and §11.37, `FACILITY.md`, `COMBAT.md`, `CHANGELOG.md`, `OPEN-QUESTIONS.md`.
+
+## DECISION: Technicians strike from the hex next to their enemy (2026-11-28, build `2026-11-17eg`, branch `claude/friendly-thompson-w581x0`)
+- The owner, told Technicians fighting up close mostly stood off the hexes (they closed to 0.8 tiles, less than a hex): "Why do the technicians mostly stay off [hexes]? Let them operate."
+- Built: in the 3D game, out of your card battles, a Technician fighting in real time stops 1.4 tiles from its enemy (a Brawler's reach) and settles onto that hex; the 2D game keeps 0.8. With it, every fighter settles onto any free hex within its own reach (agent's reading of "let them operate", provisional), and one stepping onto its hex is not pushed by the squad's spacing.
+- Supersedes, in the 3D game only, the Technician's 0.8-tile approach as it was. Status: Implemented; verified by `tests/cardbattle.js`; not playtested. `CARD-BATTLES.md` §2.85, `COMBAT.md`, `CHANGELOG.md`, `OPEN-QUESTIONS.md`.
+
+## DECISION: The hexagon floor's Warehouse: straight racks against the walls, rows across (2026-11-29, build `2026-11-17el`, branch `claude/friendly-thompson-w581x0`)
+- The owner: "Working within the hexagon tile map, I don't like the warehouse racks. I'd like them to be straight against the wall and maybe a few rows of them."
+- Built: today's straight pallet racks (3 or 4 long) end to end along every Warehouse wall, flat against it; two rows across its north half. Supersedes, for the Warehouse, furnishing draft 1's six-sided pallet racks round its walls (approved 2026-11-28, "Good to go").
+- Agent's choices (provisional): aisles of at least 1.6 tiles; two rows (all that fit with the mech bay kept in the middle and the way through its south side clear); the corner shelving kept; the crates at the first row's west end.
+- Status: Implemented; verified by `tests/hexfloor.js` and pictures in a real browser; not playtested. `FACILITY.md`, `CHANGELOG.md`, `OPEN-QUESTIONS.md`.
+
+## DECISION: The hexagon floor's Warehouse becomes a Gift Shop (2026-11-29, build `2026-11-17eo`, branch `claude/friendly-thompson-w581x0`)
+- The owner: "I'm liking the aesthetic of the whole building and its elegance. I think I might want to change this into a gift shop. Turn those racks into display shelves and rearrange them and add like a payment kiosk and some sort of display but keep the shelves blank."
+- Built: a new sheet of shop pieces (wall displays, display islands, a payment kiosk, a glass showcase with a crystal), blank shelves, its corners bare (no corner planters: the owner's "the worst looking plants", of the planters elsewhere); the racks, crates, barrels, cart, locker and corner shelving gone. Supersedes the same day's straight racks (build `2026-11-17el`).
+- Agent's choices (provisional, for the owner's eye): every look (white, brass, soft cyan); the islands in two rows as the racks were; the kiosk by the way in from the stairs; the showcase west of the mech bay, its crystal; the mech bay left in the middle; nothing for sale yet.
+- Status: Implemented; verified by `tests/hexfloor.js` and pictures in a real browser; not playtested. `FACILITY.md`, `CHANGELOG.md`, `OPEN-QUESTIONS.md`.
+
+## DECISION: The Gift Shop's shelves fitted against its walls (2026-11-29, build `2026-11-17er`, branch `claude/friendly-thompson-w581x0`)
+- The owner: "Make the shelves fitted against the walls."
+- Built: one continuous run of display shelving along each shop wall, flush against it, corner to corner; shaped corner units where two walls meet; the runs stopping at the kiosk and at the way through. Supersedes the separate 3- and 4-long wall units with gaps (build `2026-11-17eo`).
+- Agent's choices (provisional): runs stretched from the nearest whole length (between 0.7 and 1.5 of it); corner units for 60, 90, 120 and 150 degree corners (the nearest made for a corner); none where the wall bends by less than 20 degrees (the runs just meet).
+- Status: Implemented; verified by `tests/hexfloor.js`, the full run (137 suites) and pictures in a real browser; the look approved by the owner, of the pictures: "Looks good"; not playtested. `FACILITY.md`, `CHANGELOG.md`.
+
+## DECISION: The pools' back walls, a cascade of six-sided metal plates (2026-11-29, build `2026-11-17es`, branch `claude/friendly-thompson-w581x0`)
+- The owner: "Need to make the wall behind the pools to have a cascading water feature that has hexagon shaped metal parts that have a sheen."
+- Drafts, in turn: a honeycomb with two ledges of trays ("not a pattern"); six-sided columns standing in the pool ("more flat features that are placed vertically onto the backdrop"); flat plates on a backdrop ("Bigger design"); bigger plates: **"So cool"** (approved).
+- Built: one piece along each pool's back wall, flat six-sided metal plates of mixed sizes on a dark backdrop, rising out of the pool, water pouring over them; in place of the wall fountains. Supersedes the fountains (2026-11-28) and, for the back wall, the earlier "a water feature with a reflective back and CONDUIT on it" (put off then).
+- Status: Implemented; verified by `tests/hexfloor.js` and pictures in a real browser; not playtested. `FACILITY.md`, `CHANGELOG.md`.
+
+## DECISION: The launcher is a lift; its throw at enemies is removed (2026-11-28, build `2026-11-17et`, branch `claude/zen-cerf-3m8mq5`)
 - The owner: "The launcher needs to be redesigned to only propel the player upwards like an elevator, but it will launch them still." (The Notion note of 2026-11-20 had it: vertical only, one cell over, the combat throw removed, to be built with the sewer rebuild.)
 - Chosen: **"You and followers"** ride (passed over: only you; you choose each time); the throw at an enemy **"Remove it"** (passed over: keep it for now); **"Arena only for now"** (passed over: the Sewers' removed; both made lifts).
 - Supersedes the Kinetic Launcher's combat use (2026-10-30) and the Arena Catwalk as a place followers were sent to hold.
 - Open: a new combat ability for the electric technician; the Sewers' launcher (with the sewer rebuild).
-- Status: Implemented (build `2026-11-17ef`); verified by `tests/techabilities.js`, `tests/rooms.js`, `tests/followercombat.js`; not playtested. `TECHNICIANS.md`, `CHANGELOG.md`.
+- Status: Implemented (build `2026-11-17et`); verified by `tests/techabilities.js`, `tests/rooms.js`, `tests/followercombat.js`; not playtested. `TECHNICIANS.md`, `CHANGELOG.md`.
 
 ## DECISION: Card battles are dealt (2026-11-28/29, no build, branch `claude/zen-cerf-3m8mq5`)
 - The owner: attack cards "that only show up by chance", equip effects that "boost certain types of gameplay" (a successful block hits back); "these cards should feel dealt"; "if you can make it to where the enemies block too, that'd be cool"; the Ultimate's meter "has a higher chance of being drawn in the cards".

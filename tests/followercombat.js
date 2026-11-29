@@ -426,7 +426,7 @@ function measure(w, h) {
 
     // ── HOVER SHELL ─────────────────────────────────────────
     group('HOVER SHELL (electric Technician) and its KINETIC LAUNCHER: unchanged');
-    check('the Kinetic Launcher keeps its id, name, chip and colour; since build 2026-11-17ef it has no aim (its throw at an enemy is removed, the owner, 2026-11-28) and one new number (how near a lift a squad member is launched after you)', () => {
+    check('the Kinetic Launcher keeps its id, name, chip and colour; since build 2026-11-17et it has no aim (its throw at an enemy is removed, the owner, 2026-11-28) and one new number (how near a lift a squad member is launched after you)', () => {
         const r = J(`(function(){ const a = TECH_ABILITIES.electric, o = {}; for (const k in a) o[k] = typeof a[k] === 'function' ? 'fn' : a[k]; return { ab: o, launch: TECH_AB.launch }; })()`);
         same(JSON.stringify(r.ab), JSON.stringify({ id: 'kinetic_launcher', name: 'KINETIC LAUNCHER', short: 'LAUNCH', icon: '⚡', col: '#ffe733', aim: [], use: 'fn', ask: 'fn' }), 'the ability');
         same(JSON.stringify(r.launch), JSON.stringify({ cooldown: 3600, selfDamage: 10, powerMult: 3, siteXp: 100, hitReach: 1.6, loadReach: 1.3, loadWait: 480, flight: 40, peak: 70, siteFlight: 64, sitePeak: 120, dropFlight: 28, near: 6, follow: 14, setupWalk: 1200, setup: 120 }), 'its numbers');

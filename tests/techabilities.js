@@ -43,7 +43,7 @@ const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(a
     function $$cards(){ return Array.prototype.slice.call(document.querySelectorAll('#squadBar .sb-slot.has-ab')).length; }
     t._abReadyAt = frame; step(7); partyTick();
     out.chip1 = chip ? chip.textContent : null;
-    // the chip away from any site: no aim, and it says why (the throw at an enemy is removed: build 2026-11-17ef)
+    // the chip away from any site: no aim, and it says why (the throw at an enemy is removed: build 2026-11-17et)
     floatingTexts.length = 0; chip.dispatchEvent(new MouseEvent('click', { bubbles: true })); step(2);
     out.aim = { on: document.body.classList.contains('tech-aiming'), said: floatingTexts.map(function(q){ return q.text; }).join(' | '), chip: chip.textContent };
     // THE SITE: near it, its label; a tap on the label and the technician sets a launcher up
@@ -104,7 +104,7 @@ function measure(w, h) {
     });
 
     group('THE KINETIC LAUNCHER: NO THROW AT ENEMIES');
-    check('THE THROW AT AN ENEMY IS REMOVED (build 2026-11-17ef; the owner, 2026-11-28: "Remove it"; the note of 2026-11-20: "Combat mode [...] is removed entirely"): the ability has no aim; asked to throw, it refuses, nobody flies, the enemy is not hurt and no wait is set; its chip with no site near says so and puts no aim up', () => {
+    check('THE THROW AT AN ENEMY IS REMOVED (build 2026-11-17et; the owner, 2026-11-28: "Remove it"; the note of 2026-11-20: "Combat mode [...] is removed entirely"): the ability has no aim; asked to throw, it refuses, nobody flies, the enemy is not hurt and no wait is set; its chip with no site near says so and puts no aim up', () => {
         const r = J(`(function(){ const fs = __fresh(['electric', 'core']), t = fs[0], g = fs[1]; t._abReadyAt = frame; const e = __foe(t.x + 3, t.y + 0.4), o = {}, h0 = e.health;
             o.aim = TECH_ABILITIES.electric.aim.length; o.old = techLaunchAt(t, g, e); o.use = techAbilityUse(t, { follower: g, enemy: e }); __step(40);
             o.fly = !!(g._launchLoad || g._flight); o.hurt = h0 - e.health; o.cool = techReadyIn(t); floatingTexts.length = 0; o.chip = techChipTap(t); o.aimUp = techAimActive(); o.said = floatingTexts.map(q => q.text).join(' | '); return o; })()`);
@@ -131,7 +131,7 @@ function measure(w, h) {
         same(r.installed, true, 'not set up'); same(r.xp, 100, 'its XP'); same(r.saved.join(), 'site_arena_catwalk', 'the save'); same(r.again, 'A LAUNCHER IS ALREADY HERE', 'a second one');
         same(r.cleared, false, 'a save without it'); same(r.applied.join(), 'site_arena_catwalk', 'a save with it (and an unknown site left out)');
     });
-    check('THE LIFT (build 2026-11-17ef; the owner, 2026-11-28: "only propel the player upwards like an elevator, but it will launch them still"; "You and followers"): the arena\'s launcher stands at the foot of the catwalks and lands one cell over, a floor up; you ride it in an arc; your squad follows you up one at a time and is your squad still (nobody posted); up there it will not take you again; you jump down by the LEDGE and they come after you', () => {
+    check('THE LIFT (build 2026-11-17et; the owner, 2026-11-28: "only propel the player upwards like an elevator, but it will launch them still"; "You and followers"): the arena\'s launcher stands at the foot of the catwalks and lands one cell over, a floor up; you ride it in an arc; your squad follows you up one at a time and is your squad still (nobody posted); up there it will not take you again; you jump down by the LEDGE and they come after you', () => {
         const r = J(`(function(){ const o = {}, s = _fp.F.launchSites.find(q => q.id === 'site_arena_catwalk'); techLaunchersApply(['site_arena_catwalk']); const fs = __fresh(['electric', 'core', 'fire']);
             o.geo = [s.lift, s.rider, s.pocket, Math.hypot(s.land[0] - s.at[0], s.land[1] - s.at[1]), partyRoomAt(s.at[0], s.at[1]), partyRoomAt(s.land[0], s.land[1]), facilityHeightAt(s.land[0], s.land[1], _fp.F) > facilityHeightAt(s.at[0], s.at[1], _fp.F)];
             player.x = player.targetX = player.visualX = s.at[0] - 2; player.y = player.targetY = player.visualY = s.at[1]; player.fpPath = null; fs.forEach((f, i) => { f.x = player.x - 0.5 * i; f.y = player.y + 1; f.health = f.maxHealth = 1e5; });
@@ -168,7 +168,7 @@ function measure(w, h) {
             o.said = floatingTexts.map(t => t.text).filter(t => /LAUNCHER|SITE|TAP/.test(t)).join(' | ');
             techDrawOverlay(); const L = _techLabels[s.id], p = _techScr(s.at[0], s.at[1]); o.tag = L ? [L.h, L.w < 200] : null;
             o.floor = techSiteTap(p.x, p.y - 10); o.floorAim = techAimActive();
-            o.onTag = techSiteTap(L.x + L.w / 2, L.y + L.h / 2); o.aim = techAim && techAim.mode; o.riding = !!(player._launchLoad && player._launchLoad.site === s.id);   /* (A LIFT, build 2026-11-17ef: its tag, one tap, and you ride it: no aim to hold you) */
+            o.onTag = techSiteTap(L.x + L.w / 2, L.y + L.h / 2); o.aim = techAim && techAim.mode; o.riding = !!(player._launchLoad && player._launchLoad.site === s.id);   /* (A LIFT, build 2026-11-17et: its tag, one tap, and you ride it: no aim to hold you) */
             o.walkOff = facilityWalkTo(s.at[0] - 4, s.at[1] + 2); o.off = !player._launchLoad; player._launchLoad = null; player.fpPath = null; return o; })()`);
         same(r.said, '', 'something was said coming near the site'); same(JSON.stringify(r.tag), '[20,true]', 'the tag is not small');
         same(r.floor, false, 'a tap on the floor at the site was taken'); same(r.floorAim, false, 'a tap on the floor aimed the launcher');
@@ -179,7 +179,7 @@ function measure(w, h) {
     });
 
     group('THE AIM AND THE CODE THAT CARRIES IT');
-    check('a launcher that sends followers (the Sewers\', not a lift) aims: its aim asks for a follower, a tap on a squad card picks one, the aim again or Escape calls it off; the launcher\'s own chip puts no aim up (build 2026-11-17ef)', () => {
+    check('a launcher that sends followers (the Sewers\', not a lift) aims: its aim asks for a follower, a tap on a squad card picks one, the aim again or Escape calls it off; the launcher\'s own chip puts no aim up (build 2026-11-17et)', () => {
         const r = J(`(function(){ const fs = __fresh(['electric', 'core']), t = fs[0], g = fs[1], o = {}; t._abReadyAt = frame; const s = _fp.F.launchSites.find(q => !q.lift);
             o.chip = techChipTap(t); o.chipAim = techAimActive(); o.text = techChipState(t).text;
             techAim = { mode: 'site', f: null, ab: TECH_ABILITIES.electric, site: s.id, step: 0, picks: {} }; o.need0 = techAimNeed(); o.prompt0 = techAimPrompt();
@@ -211,10 +211,10 @@ function measure(w, h) {
             check('the electric technician\'s card has the chip, waiting 60 s at first, then LAUNCH; the other cards have none', () => {
                 ok(r.chip0 && /⚡ 60 S/.test(r.chip0[0]) && /wait/.test(r.chip0[1]), 'the chip at first: ' + JSON.stringify(r.chip0)); same(r.chip0[2], 1, 'cards with a chip'); same(r.chip1, '⚡ LAUNCH', 'ready');
             });
-            check('a tap on the chip away from any launcher site puts no aim up and says there is none near (the throw at an enemy is removed, build 2026-11-17ef)', () => {
+            check('a tap on the chip away from any launcher site puts no aim up and says there is none near (the throw at an enemy is removed, build 2026-11-17et)', () => {
                 same(r.aim.on, false, 'aiming'); ok(/NO LAUNCHER SITE NEAR/.test(r.aim.said), 'what it says: ' + r.aim.said); same(r.aim.chip, '⚡ LAUNCH', 'the chip');
             });
-            check('near the launcher site its label shows; a tap on it sends the technician to set a launcher up, there for good and saved; a tap on it then is the ride: you are launched up onto the Arena Catwalk (a lift, build 2026-11-17ef)', () => {
+            check('near the launcher site its label shows; a tap on it sends the technician to set a launcher up, there for good and saved; a tap on it then is the ride: you are launched up onto the Arena Catwalk (a lift, build 2026-11-17et)', () => {
                 same(r.label, true, 'no label near the site'); same(r.setup0, true, 'the tap did not start the set-up'); same(r.installed, true, 'not set up'); same((r.saved || []).join(), 'site_arena_catwalk', 'the save');
                 same(r.preview.mode, null, 'an aim'); same(r.preview.riding, true, 'the ride'); same(r.up, 'catwalks', 'where you came down');
             });

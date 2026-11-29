@@ -354,11 +354,13 @@ function facilityConstrain(a, px, py) {
 }
 
 // ── the player ──
-function facilityWalkTo(gx, gy) {
+// `exact`: to that very point (a hex's middle: a tap's, js/input.js, §2.85 of docs/CARD-BATTLES.md), not the middle of the floor's square it is in
+function facilityWalkTo(gx, gy, exact) {
     if (!_fp || (typeof facilityPortalBusy === "function" && facilityPortalBusy()) || player._flight) return false;   // (nobody is told where to walk while the screen fades through a doorway, nor while a Kinetic Launcher has you in the air)
-    const c = _fpNearestCell(gx, gy); if (!c || Math.hypot(c[0] - gx, c[1] - gy) > 1.6) return false;
+    const c0 = _fpNearestCell(gx, gy); if (!c0 || Math.hypot(c0[0] - gx, c0[1] - gy) > 1.6) return false;
+    const c = exact && facilityWalkable(gx, gy, _fp.F) ? [gx, gy] : c0;
     const p = facilityPath(player.x, player.y, c[0], c[1]); if (!p) return false;
-    player.fpPath = p; player.targetX = c[0]; player.targetY = c[1]; player._launchLoad = null; player._dropSite = null; player._climbGo = null;   // (a new destination calls off a walk to a launcher's pad, to a ledge or to a REEF climb: js/techabilities.js techSiteRide, techLedgeJump, techClimbGo)
+    player.fpPath = p; player.targetX = c[0]; player.targetY = c[1]; player._hexWalk = c !== c0; player._launchLoad = null; player._dropSite = null; player._climbGo = null;   // (a new destination calls off a walk to a launcher's pad, to a ledge or to a REEF climb: js/techabilities.js techSiteRide, techLedgeJump, techClimbGo)
     player._tapRun = null;   // (a walk of the game's own is never stopped by an enemy near; a tap's makes itself a free run after this: facilityTapCap)
     return true;
 }
@@ -450,7 +452,9 @@ function facilityCapPath(max) {
     let x = player.x, y = player.y, left = max;
     for (let i = 0; i < p.length; i++) {
         const d = Math.hypot(p[i][0] - x, p[i][1] - y);
-        if (d > left) { const t = left / d, q = [x + (p[i][0] - x) * t, y + (p[i][1] - y) * t]; p.length = i; p.push(q); player.targetX = q[0]; player.targetY = q[1]; return true; }
+        if (d > left) { const t = left / d; let q = [x + (p[i][0] - x) * t, y + (p[i][1] - y) * t];
+            if (player._hexWalk && typeof cardHexStand === "function") { const h = cardHexStand(q[0], q[1], 1.2, (k, m) => !_fpLos(x, y, m[0], m[1])); if (h) q = [h[0], h[1]]; }   // (a tap's walk: the step ends on a hex's middle too, §2.85)
+            p.length = i; p.push(q); player.targetX = q[0]; player.targetY = q[1]; return true; }
         left -= d; x = p[i][0]; y = p[i][1];
     }
     return false;
@@ -469,6 +473,7 @@ function facilityRunCheck() {
     if (player.fpPath !== run || !run.length || !FP_MOVE.cap) { player._tapRun = null; return false; }
     if (!facilityUnderPressure()) return false;
     player.fpPath = null; player.targetX = player.x; player.targetY = player.y; player._tapRun = null;
+    if (player._hexWalk && typeof cardHexStand === "function") { const h = cardHexStand(player.x, player.y, 1.2, (k, m) => !_fpLos(player.x, player.y, m[0], m[1])); if (h) { player.fpPath = [[h[0], h[1]]]; player.targetX = h[0]; player.targetY = h[1]; } }   // (a tap's walk stopped: onto the nearest hex's middle, §2.85)
     if (typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas) floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 + (typeof TILE_H !== "undefined" ? TILE_H : 16) - 46, text: "!", color: "#ffb347", life: 45, vy: -0.25, size: 20 });
     return true;
 }
@@ -543,7 +548,8 @@ function facilityPlayStart() {
     _fp.cells = _fpBuildWorld(F);
     _fp.cellsP = new Map(); for (const [k, c] of _fp.cells) if (facilityWalkable(c[0], c[1], P)) _fp.cellsP.set(k, c);
     // the crystal in its chamber, the player beside it, a small squad
-    const ob = F.byId.get("crystal_chamber").objects.find(o => o.id === "crystal");
+    const ob = (F.byId.get("crystal_chamber") || F.rooms.find(r => (r.objects || []).some(o => o.id === "crystal"))).objects.find(o => o.id === "crystal");   /* (THE HEXAGON GROUND FLOOR is one room, with no chamber of its own: the room that holds the Crystal) */
+    _fp.hangout = new Map(); for (const r of F.rooms) if (r.raw && r.raw.hangout) _fp.hangout.set(r.id, r.raw.hangout.map(q => [q[0] / facilityScale() + 0.5, q[1] / facilityScale() + 0.5]));   /* (where the followers keep to on a floor that is one room: js/party.js partyRoomCells) */
     const cx = Math.round(ob.at[0]), cy = Math.round(ob.at[1]);
     crystal.x = cx; crystal.y = cy;
     player.x = player.targetX = player.visualX = cx + 2; player.y = player.targetY = player.visualY = cy + 1; player.fpPath = null;
@@ -564,6 +570,7 @@ function facilityPlayStart() {
     if (saved && typeof facilitySaveApply === "function") { try { facilitySaveApply(saved); } catch (e) { console.error("the saved game could not be put back", e); } }   // (the pack, class, cases, relays, tutorial and place it was left in)
     if (chamber && typeof testChamberStart === "function") testChamberStart(F);   // the test chamber: the tutorial over, the player and the squad in the room, every energy card in stock (js/testchamber.js)
     if (lab && typeof fluxLabStart === "function") fluxLabStart(F);   // the test room: the tutorial over, the player and the squad in the room, its creatures (js/fluxlab.js)
+    if (typeof hexFloorStart === "function") hexFloorStart(F);   // the hexagon ground floor while it is built (?hexfloor): you start in its Main Hallway (hexFloorStart, below)
     if (typeof sewerDungeonStart === "function") sewerDungeonStart(F);   // the sewer dungeon while it is built (?sewerdungeon): you start at its West Entrance (sewerDungeonStart, below)
     if (away) attractStart(F);                       // the background: the camera, and the searchers that come now and again (js/attract.js)
     else facilitySpawnInitial();                     // the arena's creatures (js/facilityspawn.js)
@@ -900,6 +907,21 @@ function initFacilityPlay() {
     facilityPlayChip();
 }
 try { initFacilityPlay(); } catch (e) { /* no page (the test sandbox) */ }
+
+// THE HEXAGON GROUND FLOOR, WHILE IT IS BUILT (docs/FACILITY.md, "The hexagon ground floor"): with ?hexfloor in the address its rooms are in the map (js/facilitymap.js HEX_FLOOR_ON) and the game starts you
+//   in the middle of its Main Hallway, with the tutorial passed, as the sewer dungeon's start does. Stage 1: walls and floor only; its stairs go down to the Experiment Lab and up to the Observation Deck.
+function hexFloorStart(F) {
+    if (typeof HEX_FLOOR_ON === "undefined" || !HEX_FLOOR_ON || !_fp || !F || !F.byId || !(F.byId.get("lab_hallway") && F.byId.get("lab_hallway").raw && F.byId.get("lab_hallway").raw.hex_floor) || typeof partyRoomCells !== "function") return false;
+    if (typeof facilityBlackoutSet === "function") facilityBlackoutSet(false);
+    const S = _fp.tut && _fp.tut.script; if (S && typeof TUT_STEPS !== "undefined") { S.step = TUT_STEPS.length; S.doneAt = Math.max(1, typeof frame !== "undefined" ? frame : 1); }
+    const cs = partyRoomCells("lab_hallway"); if (!cs.length) return false;
+    let mx = 0, my = 0; for (const c of cs) { mx += c[0]; my += c[1]; } mx /= cs.length; my /= cs.length;
+    let s = cs[0]; for (const c of cs) if (Math.hypot(c[0] - mx, c[1] - my) < Math.hypot(s[0] - mx, s[1] - my)) s = c;   // (the cell nearest its middle)
+    player.x = player.targetX = player.visualX = s[0]; player.y = player.targetY = player.visualY = s[1]; player.fpPath = null;
+    followers.forEach((f, i) => { const c = cs.find(q => Math.hypot(q[0] - s[0] - 1 - i, q[1] - s[1]) < 0.6) || s; f.x = c[0]; f.y = c[1]; f.returningToCrystal = false; f._fpPath = null; f._fpGoalAt = null; f._fpStuck = 0; });
+    _fp.zoneRoom = "lab_hallway";
+    return true;
+}
 
 // THE SEWER DUNGEON, WHILE IT IS BUILT (docs/SEWER-DUNGEON.md): with ?sewerdungeon in the address its rooms are in the map (js/facilitymap.js SEWER_DUNGEON_ON) and the game starts you at its West
 // Entrance, the tutorial over, your squad beside you: a builder's look, with no way in or out yet and nothing to do in it. Gone when the dungeon takes the old Sewers' place. False when not in the mode.

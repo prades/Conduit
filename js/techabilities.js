@@ -131,7 +131,7 @@ const TECH_AB = {
 
 // The ability of each element's technician: its name, the word and the mark on its chip, what the player picks for it (in order), what the prompt asks for each pick, and what it does with them.
 const TECH_ABILITIES = {
-    // (the Kinetic Launcher has no aim since build 2026-11-17ef: its throw at an enemy is removed, the owner, 2026-11-28, "Remove it"; its chip works the launcher site near you: techChipTap, techLauncherChip)
+    // (the Kinetic Launcher has no aim since build 2026-11-17et: its throw at an enemy is removed, the owner, 2026-11-28, "Remove it"; its chip works the launcher site near you: techChipTap, techLauncherChip)
     electric: { id: "kinetic_launcher", name: "KINETIC LAUNCHER", short: "LAUNCH", icon: "⚡", col: "#ffe733", aim: [], use: (f) => techLauncherChip(f),
                 ask: () => "THE LAUNCHER WORKS AT ITS SITES" },
     core:     { id: "photonic_shield", name: "PHOTONIC SHIELD", short: "SHIELD", icon: "◈", col: "#5ff7e0", aim: ["enemy"], use: (f, p) => techShieldAt(f, p.enemy),
@@ -223,7 +223,7 @@ function _techSettingUp(s) { return typeof followers !== "undefined" && follower
 // ── COMBAT: throw a follower at an enemy ──
 function _techThrowable(g, by) { return !!g && !g.dead && g.isFollower === true && !g.isClone && g.team === "green" && g !== by && !g._flight && !g._launchLoad && !g._siteWork && !g.returningToCrystal; }
 function _techFoeOk(foe) { return !!foe && !foe.dead && foe.team !== "green" && !foe.isClone && !(typeof isHostileTarget === "function" && !isHostileTarget(foe)); }
-// REMOVED (build 2026-11-17ef; the owner, 2026-11-28, of throwing a follower at an enemy for damage: "Remove it"; the Notion note of 2026-11-20: "Combat mode [...] is removed entirely"): the launcher
+// REMOVED (build 2026-11-17et; the owner, 2026-11-28, of throwing a follower at an enemy for damage: "Remove it"; the Notion note of 2026-11-20: "Combat mode [...] is removed entirely"): the launcher
 // is a way up only. The call is kept so nothing that asks it breaks: it refuses, and says so. (A new combat ability for the electric technician is open: docs/TECHNICIANS.md.)
 function techLaunchAt(tech, who, foe) {
     return { ok: false, why: "THE LAUNCHER NO LONGER THROWS AT ENEMIES · IT LIFTS YOU AT ITS SITES" };
@@ -291,7 +291,7 @@ function techLedgeJump(L) {
     _techSay("▼ TO THE LEDGE · YOU JUMP DOWN FROM IT", "#ffe733");
     return { ok: true };
 }
-// YOUR SQUAD FOLLOWS YOU UP A LIFT (build 2026-11-17ef; the owner, 2026-11-28: "You and followers"): while you stand on the floor a lift launches to, each member of your squad still down on the
+// YOUR SQUAD FOLLOWS YOU UP A LIFT (build 2026-11-17et; the owner, 2026-11-28: "You and followers"): while you stand on the floor a lift launches to, each member of your squad still down on the
 // launcher's floor (within TECH_AB.launch.follow tiles of it) goes to the pad and is launched after you, one at a time (the launcher takes one). Posted followers stay where they hold. They come down
 // after you by the floor's ledge, as ever (the squad's own way: below).
 function _techLiftFollow() {
@@ -1412,7 +1412,7 @@ function _techAimShow() {
 function techChipTap(f) {
     if (techAim && techAim.f === f && techAim.ab === techAbilityOf(f)) { techAimCancel(); return false; }   // (its own aim again calls it off; FAULTLINE's aim is its other chip's, and this one takes its place)
     const c = techAbilityCan(f); if (!c.ok) { _techSay(c.why, "#ff8a6a"); return false; }
-    if (c.ab.id === "kinetic_launcher") { const r = techLauncherChip(f); if (!r.ok) _techSay(r.why, "#ff8a6a"); return !!r.ok; }   // (no aim: its site near you, build 2026-11-17ef)
+    if (c.ab.id === "kinetic_launcher") { const r = techLauncherChip(f); if (!r.ok) _techSay(r.why, "#ff8a6a"); return !!r.ok; }   // (no aim: its site near you, build 2026-11-17et)
     techAim = { mode: "combat", f, ab: c.ab, site: null, step: 0, picks: {} };
     if (c.ab.id === "flux_move") techAim.flux = { s: null, turn: false, at: null, grid: [null, null] };   // (FLUX MOVE: the object and its place are kept here, in the aim, until ✓ PLACE)
     _techAimShow();
