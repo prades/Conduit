@@ -21114,7 +21114,7 @@ const STY = (function () {
     KINDS.hexstairwall = stairwall;
     KINDS.hexfountain = fountain;
     const variants = Object.keys(KINDS).concat(['hexsofa.2x1', 'hexbench.2x1', 'hexstairs', 'hexsofaart.s0', 'hexsofaart.s1', 'hexsofaart.s2']).filter(v => v !== 'hexsofa' && v !== 'hexbench').concat(USED);
-    PROPS.hexequip = { variants, canvas: [1900, 1700], exposure: 0.95, build(name) {
+    PROPS.hexequip = { variants, canvas: [2600, 2200], exposure: 0.95, build(name) {
             const [kind, v] = name.split('.');
             if (kind === 'hexsofaart')
                 return sofaart(+(v || 's0').slice(1));
