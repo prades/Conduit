@@ -230,6 +230,9 @@ The experience: fights slow down into deliberate choices. Every turn you read th
 - A follower that is down: its cards greyed out.
 - No enemy left mid-turn; the squad wiped out; the player leaving the battle area.
 
+### 2.86 The deal (the owner, 2026-11-29; built in `2026-11-17eq`)
+"Whenever it's the next creature's turn and the cards show up, make them pop to the screen one by one and like stop and nestle into place like a NFL roster card." When the band switches to a new one's turn, its cards come in one after another, 90 ms apart, each 460 ms: big and tilted from below, a little past its place, then settling into it (`CARD_DEAL`, js/cardbattle.js; `cbDeal`, game.html). The look only: a card can be dragged as before; a card redrawn later in the turn does not deal again; still for reduced motion. The timings and the motion are the agent's, provisional.
+
 ## 8. Acceptance criteria (for when it is built)
 - Starting a battle (either way) zooms and blurs; others walk past and never act in it.
 - Each turn exactly one card is played, then every enemy in the battle acts once.

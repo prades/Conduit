@@ -3972,7 +3972,7 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Agent's choices (provisional, for the owner's eye): every look (white, brass, soft cyan); the islands in two rows as the racks were; the kiosk by the way in from the stairs; the showcase west of the mech bay, its crystal; the mech bay left in the middle; nothing for sale yet.
 - Status: Implemented; verified by `tests/hexfloor.js` and pictures in a real browser; not playtested. `FACILITY.md`, `CHANGELOG.md`, `OPEN-QUESTIONS.md`.
 
-## DECISION: The Gift Shop's shelves fitted against its walls (2026-11-29, build `2026-11-17eq`, branch `claude/friendly-thompson-w581x0`)
+## DECISION: The Gift Shop's shelves fitted against its walls (2026-11-29, build `2026-11-17er`, branch `claude/friendly-thompson-w581x0`)
 - The owner: "Make the shelves fitted against the walls."
 - Built: one continuous run of display shelving along each shop wall, flush against it, corner to corner; shaped corner units where two walls meet; the runs stopping at the kiosk and at the way through. Supersedes the separate 3- and 4-long wall units with gaps (build `2026-11-17eo`).
 - Agent's choices (provisional): runs stretched from the nearest whole length (between 0.7 and 1.5 of it); corner units for 60, 90, 120 and 150 degree corners (the nearest made for a corner); none where the wall bends by less than 20 degrees (the runs just meet).

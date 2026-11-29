@@ -4,11 +4,17 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-11-29
 
-### Build `2026-11-17eq` · branch `claude/friendly-thompson-w581x0` · the Gift Shop's shelves fitted against its walls
+### Build `2026-11-17er` · branch `claude/friendly-thompson-w581x0` · the Gift Shop's shelves fitted against its walls
 - **The ask** (the owner, 2026-11-29): "Make the shelves fitted against the walls." (`FACILITY.md`, the Gift Shop)
 - **What it does (with `?hexfloor`):** each wall of the shop is one continuous run of display shelving, flush against the wall, corner to corner, in place of separate 3- and 4-tile units with gaps between them and 0.2 tiles off the wall. Where two of its walls meet, a corner unit shaped to the corner (60°, 90°, 120° or 150°) joins the two runs; the runs stop on either side of the payment kiosk and where the wall ends at the way through. A run is the model nearest its length (1 to 10 tiles), stretched a little to fit.
 - `design/props/models/giftshop.js` (runs 1 to 10 long, `display_corner`; the sheet re-baked), `design/maps/hex-ground-floor/furnishing.py` (`fitted_walls`), `js/facility.js` and `view3d/gamemap.js` (a piece's `stretch` and `at`), `design/style-evolution/round2/chamber.js` (the stretch applied), `js/hexfloormap.js`, `js/propatlas.js`, `bible.html` (its prop counts), `tests/hexfloor.js`.
 - **Verified:** `tests/hexfloor.js` (THE GIFT SHOP: flush, the corner units, no gap between neighbouring pieces, every stretch between 0.7 and 1.5) and the suites in the handoff; seen in a real browser at iPad size (three pictures). **Not playtested; not seen on an iPad.**
+
+### Build `2026-11-17eq` · branch `claude/start-game-project-HSh7Z` · card battles: a new turn's cards are dealt in one by one
+- **The ask** (the owner, 2026-11-29): "Whenever you're in card battles, I want to make it look a little more dynamic. So whenever it's the next creature's turn and the cards show up, make them pop to the screen one by one and like stop and nestle into place like a NFL roster card."
+- **What it does:** when the cards switch to the next one's turn, each card pops in after the one before it (90 ms apart): big and tilted from below, a little past its place, then settling into it (`CARD-BATTLES.md` §2.86). The look only; nothing of the rules. The timings and the motion are the agent's, provisional.
+- `js/cardbattle.js` (`CARD_DEAL`), `game.html` (`cbDeal`), `tests/cardbattle.js`.
+- **Verified:** `tests/cardbattle.js`; in a real browser a battle begun in the test chamber: on the first turn the band carried `deal`, its four cards numbered 0 to 3 and animating, and let go of it after. **Not seen moving** (the headless browser's frames are too slow to catch it mid-way); **not seen on an iPad.**
 
 ### Build `2026-11-17ep` · branch `claude/start-game-project-HSh7Z` · the arena's rubble a heap of rock in the 3D view
 - **The ask** (the owner, 2026-11-29, with a screenshot of the arena under the low camera, a flat honeycomb patch leaning on the south rock): "Fix that rubble patch".
