@@ -74,7 +74,7 @@ for q in POOLS:
     bw = q['backw']; a, b = bw[0], bw[-1]; L = math.dist(a, b); u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L); m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
     nn = (-u[1], u[0]); c_ = q['poly'].centroid
     if (c_.x - m[0]) * nn[0] + (c_.y - m[1]) * nn[1] < 0: nn = (-nn[0], -nn[1])   # (its front to the pool)
-    D = 1.0; c = (m[0] + nn[0] * D / 2, m[1] + nn[1] * D / 2)   # (a tile deep: its forms stand out up to a tile from the wall)
+    D = 0.4; c = (m[0] + nn[0] * D / 2, m[1] + nn[1] * D / 2)   # (shallow: flat plates on a backdrop, the water just in front)
     rect = Polygon([(c[0] + u[0] * sx * L / 2 + nn[0] * sy * D / 2, c[1] + u[1] * sx * L / 2 + nn[1] * sy * D / 2) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
     n_ = max(1, round(L)); CASCADES.append((rect, math.atan2(nn[0], nn[1]), '%dx1' % n_, round(L / n_, 4)))
 # THE STAIRS (the owner, 2026-11-28, of the hexagon steps: "Can we just make them normal looking stairs but run along the wall?"): three straight flights along area 5's south, south-east

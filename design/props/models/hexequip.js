@@ -269,7 +269,7 @@
   // gold; each a little off true, so they catch the light differently) rising out of the pool and standing out of the wall, water over them (below). Long along x, its front (+z) to the pool, its
   // back on the wall, a tile deep. cascadewall.<n>x1: n tiles long (the game stretches it to the wall's own length).
   function cascade(L) {
-    const g = G(), H = 1.5, d = 1.0, zb = -d / 2, face0 = zb + 0.08;   // (a tile deep: the forms stand out up to its front)
+    const g = G(), H = 1.5, d = 0.4, zb = -d / 2, face0 = zb + 0.12;   // (shallow: flat plates on a backdrop, the water just in front)
     const chrome = S.std('#cfd9e1', 1.0, 0.05), brushed = S.std('#8e9cab', 0.95, 0.24), goldS = S.std('#e4bd5e', 0.95, 0.14), navy = S.std('#18232e', 0.35, 0.55);
     if (typeof window !== 'undefined' && window.__bake && !window.__render) {   // (the 2D game's sprite, baked: a plain stand-in, its backing, a water-blue face, its cap: the hexagon floor is drawn in 3D, and the detail made the sheet four times the size)
       g.add(at(cbox(L, H, 0.16, 0.012, navy), 0, H / 2, zb)); const f = cbox(L - 0.1, H - 0.12, 0.02, 0.004, S.std('#7fd8ec', 0.6, 0.25)); g.add(at(f, 0, H / 2, face0 + 0.04));
@@ -280,27 +280,28 @@
       for (let i = 0; i < 26; i++) { q.fillStyle = 'rgba(255,255,255,' + (0.15 + hsh(i, 3) * 0.35).toFixed(2) + ')'; q.fillRect(hsh(i, 1) * 64, 0, 1 + hsh(i, 2) * 2, 256); }
       const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.wrapS = T.RepeatWrapping; t.repeat.set(Math.max(1, Math.round(w * 2)), 1);
       const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: t, transparent: true, opacity: 0.5, depthWrite: false, toneMapped: false, side: T.DoubleSide })); m.userData.noInk = true; return m; };
-    // A SCULPTURE, NOT A PATTERN (the owner, 2026-11-29, of the honeycomb: "not a pattern ... a full asset that spans multiple segments long ... random hexagon geometry in different sizes that
-    // emerges from the pool. It's all takes place on the wall. Some of it maybe comes out of the wall a little bit"): six-sided columns of every size rising out of the pool against the wall, the
-    // back ones tall and thin, the front ones lower, wider and standing out; six-sided blocks of every size standing out of the wall at every height; water down the wall behind them, over some
-    // of them, and lying on their tops. Laid out at random, the same every time (its own seed: its length).
+    // FLAT, ON THE BACKDROP (the owner, 2026-11-29, of the honeycomb: "not a pattern ... random hexagon geometry in different sizes that emerges from the pool"; then, of six-sided columns
+    // standing in the pool: "I was thinking more flat features that are placed vertically onto the backdrop"): six-sided metal plates of every size set flat and upright on a dark backdrop, laid
+    // at random, overlapping, more and bigger low down so they rise out of the pool (the lowest dipping into it), most flush, a few standing a little out; each a little off true for the sheen.
+    // Water pours from a lip along the top, down over them, into the pool. The same every time (its own seed: its length).
     let seed = (L * 7919 + 17) % 2147483647; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    const pick = () => { const k = rnd(); return k < 0.12 ? goldS : k < 0.62 ? chrome : brushed; }, sheen = m => { m.rotation.x = (rnd() - 0.5) * 0.1; m.rotation.z = (rnd() - 0.5) * 0.1; return m; };
-    g.add(at(cbox(L, H, 0.16, 0.012, navy), 0, H / 2, zb));                                                                  // the backing on the wall
-    const fall = water(L - 0.06, H - 0.08); g.add(at(fall, 0, (H - 0.08) / 2 + 0.02, face0 + 0.012));                       // water down the whole wall, behind the forms
-    // the columns out of the pool: three ranks [smallest, largest radius, lowest, tallest, how far out]
-    for (const [r0, r1, h0, h1, out] of [[0.1, 0.24, 0.75, H - 0.05, 0.0], [0.15, 0.34, 0.4, 1.1, 0.16], [0.2, 0.4, 0.12, 0.6, 0.3]]) {
-      let x = -L / 2 + 0.05 + rnd() * 0.3;
-      while (true) { const r = r0 + rnd() * (r1 - r0), h = h0 + rnd() * (h1 - h0); if (x + 2 * r > L / 2 - 0.02) break;
-        if (rnd() < 0.85) { const cx = x + r, cz = face0 + r * 0.55 + out + (rnd() - 0.5) * 0.06, m = sheen(new T.Mesh(new T.CylinderGeometry(r, r * (0.96 + rnd() * 0.06), h, 6), pick()));
-          m.rotation.y = rnd() * PI / 3; m.userData.noInk = r < 0.18; g.add(at(m, cx, h / 2 - 0.04, cz));
-          if (rnd() < 0.5) { const cap = new T.Mesh(new T.CylinderGeometry(r * 0.8, r * 0.8, 0.012, 6), S.glow('#8ff0ff', 0.85)); cap.rotation.y = m.rotation.y; cap.userData.noInk = true; g.add(at(cap, cx, h - 0.03, cz)); }   // water lying on its top
-          if (rnd() < 0.3) { const sh = water(r * 1.1, h - 0.04); g.add(at(sh, cx, (h - 0.04) / 2, cz + r * 0.88)); } }   // water running down its front
-        x += r * (1.2 + rnd() * 1.3); } }
-    // the blocks out of the wall: of every size, at every height, some barely standing out, some further
-    for (let i = 0, n = Math.round(L * 4.5); i < n; i++) { const r = 0.07 + Math.pow(rnd(), 1.6) * 0.32, dep = 0.03 + rnd() * rnd() * 0.32, x = -L / 2 + r + rnd() * (L - 2 * r), y = 0.3 + rnd() * (H - 0.3 - r);
-      const geo = new T.CylinderGeometry(r, r, dep, 6); geo.rotateX(PI / 2); const m = sheen(new T.Mesh(geo, pick())); m.rotation.z += rnd() * PI / 3; m.userData.noInk = r < 0.16; g.add(at(m, x, y, face0 + dep / 2 - 0.01)); }
-    const foam = cbox(L - 0.1, 0.025, 0.08, 0.01, S.glow('#dffaff', 0.9)); foam.userData.noInk = true; g.add(at(foam, 0, 0.02, face0 + 0.84));   // where it meets the pool
+    const pick = () => { const k = rnd(); return k < 0.14 ? goldS : k < 0.6 ? chrome : k < 0.9 ? brushed : gun; }, gun = S.std('#3a4552', 0.9, 0.18);
+    g.add(at(cbox(L, H, 0.12, 0.012, navy), 0, H / 2, zb + 0.06));                                                          // the backdrop on the wall
+    const plates = []; for (let i = 0, n = Math.round(L * 9); i < n; i++) {
+      const low = Math.pow(rnd(), 1.7), y = low * (H - 0.1) - 0.05, big = 1 - low * 0.65, r = (0.07 + Math.pow(rnd(), 2.2) * 0.42) * big + 0.02;   // (low down: more of them, and bigger)
+      const x = -L / 2 + r * 0.6 + rnd() * (L - r * 1.2), out = rnd() < 0.18 ? 0.05 + rnd() * 0.09 : rnd() * 0.02, th = 0.018 + rnd() * 0.03;
+      plates.push([r, x, y, out, th]); }
+    plates.sort((a, b) => b[0] - a[0]);   // (the big ones behind, the small over them)
+    plates.forEach(([r, x, y, out, th], k) => { const geo = new T.CylinderGeometry(r, r, th, 6); geo.rotateX(PI / 2); const m = new T.Mesh(geo, pick());
+      m.rotation.z = rnd() * PI / 3; m.rotation.x = (rnd() - 0.5) * 0.12; m.rotation.y = (rnd() - 0.5) * 0.12; m.userData.noInk = r < 0.2;
+      g.add(at(m, x, Math.max(-0.02, y), face0 - 0.02 + out + th / 2 + k * 0.0004)); });
+    // the water: a lip along the top it pours from, a sheet over the plates, brighter runs down it, the foam where it meets the pool
+    g.add(at(cbox(L, 0.05, 0.22, 0.01, chrome), 0, H - 0.025, face0 + 0.05)); g.add(at(cbox(L + 0.04, 0.025, 0.24, 0.006, goldS), 0, H + 0.01, face0 + 0.05));
+    const lip = cbox(L - 0.06, 0.018, 0.02, 0.003, S.glow('#c8fbff', 1)); lip.userData.noInk = true; g.add(at(lip, 0, H - 0.06, face0 + 0.16));
+    const sheet = water(L - 0.06, H - 0.07); sheet.material.opacity = 0.42; g.add(at(sheet, 0, (H - 0.07) / 2, face0 + 0.17));
+    for (let i = 0, n = Math.round(L * 1.6); i < n; i++) { const w = 0.03 + rnd() * 0.07, x = -L / 2 + 0.1 + rnd() * (L - 0.2), run = new T.Mesh(new T.PlaneGeometry(w, H - 0.08), new T.MeshBasicMaterial({ color: new T.Color('#dffcff').convertSRGBToLinear(), transparent: true, opacity: 0.22 + rnd() * 0.25, depthWrite: false, toneMapped: false, side: T.DoubleSide }));
+      run.userData.noInk = true; g.add(at(run, x, (H - 0.08) / 2, face0 + 0.18)); }
+    const foam = cbox(L - 0.06, 0.03, 0.1, 0.01, S.glow('#e6fcff', 0.95)); foam.userData.noInk = true; g.add(at(foam, 0, 0.02, face0 + 0.2));
     return { g };
   }
   const CASCADE_USED = [10, 19];   // (the lengths the pools' back walls want, rounded: design/maps/hex-ground-floor/furnishing.json, kept by hand as the corner kinds are)
