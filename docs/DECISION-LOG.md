@@ -4020,3 +4020,9 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Decision: nine more from the liked lists are built: FLANKER, FRONTLINER, HIT AND RUN, FOLLOW-UP, SHATTER, BERSERK, GLASS CANNON, GAMBLER, LAST STAND.
 - For the owner to confirm: SHATTER, FRONTLINER and LAST STAND are built with wordings changed from the liked lists (`DEALT-CARDS.md` §4.5). The agent's, provisional: every number, rarity and word.
 - Status: Implemented (build `2026-11-17ex`); verified by `tests/cardbattle.js` and the card suites; not playtested. `DEALT-CARDS.md` §4.5; `CHANGELOG.md`.
+
+## DECISION: More cards of every type; a deck holds 2 of its class's chance cards (2026-11-29, build `2026-11-17ey`, branch `claude/zen-cerf-3m8mq5`)
+- Context: the owner, 2026-11-29: "Push and make more cards of every type." Builds `2026-11-17eu` to `ex` went to main at that word.
+- Decision: four more chance cards (TAG TEAM, OVERCHARGE, REDRAW, COVER) and nine more tactic cards (LUCKY DRAW, SLEIGHT, STACKED DECK, SECOND WIND, FINISHER, ENCORE, SHOWSTOPPER, SAPPER, SHIELD BASH), all from the liked lists.
+- For the owner to confirm (the agent's): with four chance cards to a class, a deck holds 2 of them, picked at random as it is made, where it held one of each. Every number, rarity and word is provisional.
+- Status: Implemented (build `2026-11-17ey`); verified by `tests/cardbattle.js` and the card suites; not playtested. `DEALT-CARDS.md` §4.6; `CHANGELOG.md`.

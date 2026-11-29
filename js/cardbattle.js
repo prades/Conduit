@@ -604,7 +604,7 @@ const CARD_BATTLE_BLOCK = { col: "#8fe3ff" };
 CARD_BATTLE.foeBlock = { on: true, chance: { tank: 0.35, striker: 0.15, scout: 0.1, worker: 0.1 }, other: 0.12 };
 function _cbFoeBlocks(a) { const B = CARD_BATTLE.foeBlock; if (!B.on || !a || a.isBoss || a.bodyR > 0) return false; const p = B.chance[a.className] !== undefined ? B.chance[a.className] : B.other; return p > 0 && _cbRnd() < p; }
 function _cbFoeBlockClear() { for (const a of _cb.foes || []) if (a) a._cbBlock = false; }
-function _cbBlockClear() { if (typeof followers === "undefined" || !followers) return; for (const f of followers) if (f) { if (f._cbBlock) f._cbBlock = false; f._cbPerfect = false; f._cbCounter = false; f._cbMod = null; } const c = typeof partyClone === "function" ? partyClone() : null; if (c) c._cbBlock = false; }
+function _cbBlockClear() { if (typeof followers === "undefined" || !followers) return; for (const f of followers) if (f) { if (f._cbBlock) f._cbBlock = false; f._cbPerfect = false; f._cbCounter = false; f._cbCover = false; f._cbMod = null; } const c = typeof partyClone === "function" ? partyClone() : null; if (c) c._cbBlock = false; }
 // is `a` one of yours in the card battle that is on (the battle plays its turns: the real-time tactics, js/npc.js followerTactic, leave it alone)?
 function cardBattleSquadHeld(a) { return cardBattleActive() && _cbMine(a); }
 // DRAWN (§2.48: the owner kept SWEET SCENT's, SHELL GUARD's and ROTTEN DECOY's draws as their cards' own): a creature a card of yours drew (`_scentBy`, for the draw's time in turns, §2.52) goes
@@ -1028,7 +1028,7 @@ function _cbSmashTick(T, f0) {
     if (f0 - T.last >= C.beat || !live) _cbAfterAct(f0);
 }
 function _cbYourTurn() {
-    _cb.acted.clear(); _cb.youActed = false; _cbBlockClear();   // (BLOCK lasts until that follower's next turn: §2.83)
+    _cb.acted.clear(); _cb.youActed = false; _cb.tag = null; _cbBlockClear();   // (BLOCK lasts until that follower's next turn: §2.83)
     for (const [f, c] of _cb.charge) { if (!_cbAlive(f)) { _cb.charge.delete(f); continue; } c.left--; if (c.left > 0) _cb.acted.add(f); }   // (still charging: its turn passes; charged: it fires at its turn)
     _cb.round++;
     if (_cb.round > 1) for (const m of _cb.cd.values()) for (const id in m) if (m[id] > 0) m[id]--;
@@ -1071,6 +1071,9 @@ function cardBattlePlay(f, kind, id, target, fire) {
             if (chance.guard) { f._cbBlock = true; f._blockUntil = 0; f._cbPerfect = !!chance.perfect; f._cbCounter = !!chance.counter; }
             if (chance.focus) { f._cbFocus = chance.focus; if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: f.x, y: f.y, text: "FOCUS", color: "#ffe733", size: 13, life: 50, vy: -0.04 }); }
             if (chance.rally) _cbRally(f, chance);
+            if (chance.redraw) { _cbDeal(f); _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 REDRAW \u00b7 A NEW HAND", until: _cbF() + 120 }; _cbRefresh(); return true; }   // (REDRAW: a new hand, its turn still its own)
+            if (chance.cover) f._cbCover = true;
+            if (chance.guard) _cbShieldBash(f);
             _cb.acted.add(f);
             _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 " + chance.name, until: _cbF() + 120 };
             if (typeof elementEffects !== "undefined") elementEffects.push({ type: "ring", x: f.x, y: f.y, radius: 0.9, color: chance.guard && !chance.counter ? CARD_BATTLE_BLOCK.col : chance.rally ? "#7dff9a" : "#ffe733", life: 34 });
@@ -1092,7 +1095,7 @@ function cardBattlePlay(f, kind, id, target, fire) {
     const say = w => { _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " · " + w, until: _cbF() + 120 }; _cbRefresh(); return false; };   // (said in the banner for 2 s: words over the world wait while the battle's camera is up, js/drops.js)
     // BLOCK (§2.83): let go anywhere over the fight, it braces where it stands: its turn is over, and until its next turn it takes half damage and is not moved
     if (kind === "block") {
-        f._cbBlock = true; f._blockUntil = 0; _cb.acted.add(f);
+        f._cbBlock = true; f._blockUntil = 0; _cb.acted.add(f); _cbShieldBash(f);
         _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " · BLOCKING · HALF DAMAGE TILL ITS NEXT TURN", until: _cbF() + 120 };
         if (typeof elementEffects !== "undefined") elementEffects.push({ type: "ring", x: f.x, y: f.y, radius: 0.8, color: CARD_BATTLE_BLOCK.col, life: 30 });
         _cbAfterAct(_cbF()); _cbRefresh(); return true;
@@ -1130,6 +1133,9 @@ function cardBattlePlay(f, kind, id, target, fire) {
     } else { f.alt = null; f.altBoth = false; f._altWind = 0; }
     f._nearestEnemy = S && S.main ? S.main : target; f._enemyCacheFrame = 0;
     _cb.turn = T; _cb.acted.add(f);
+    if (_cb.tag && _cb.tag.by !== f) { f._cbFocus = Math.max(f._cbFocus || 0, _cb.tag.mult); _cb.tag = null; }   // (TAG TEAM: the next follower to attack after it)
+    if (chance && chance.tag) _cb.tag = { by: f, mult: chance.tag };
+    if (chance && chance.short) f._cbShort = chance.short;
     if (kind === "ult") {
         const meter0 = f.ultimateCharge; if (card.dealt) f.ultimateCharge = Math.max(100, f.ultimateCharge || 0);   // (dealt by its meter's chance: it goes off whatever the meter, and empties it: THE DEAL)
         const FT = typeof floatingTexts !== "undefined" ? floatingTexts : null, n0 = FT ? FT.length : 0;
@@ -1151,6 +1157,7 @@ function _cbActEnd() {
     const T = _cb.turn; if (!T || T.who !== "act") return;
     const f = T.f; if (f && T.saved) { f.alt = T.saved.alt; f.altBoth = T.saved.both; f._altWind = 0; f._altTurn = false; }
     if (f) { f._cbMod = null; if (!T.walk && T.kind !== "serum") f._cbFocus = 0; }
+    if (f && T.kind === "ult" && T.fired) { const en = _cbTactic(f, "encore"); if (en) f.ultimateCharge = Math.max(f.ultimateCharge || 0, en.start); }   // (ENCORE, a tactic card: its meter after its Ultimate)
     // HIT AND RUN (a TACTIC card, js/cards.js): its attack done, it steps a hex back from its target
     if (f && !T.walk && !T.ran && T.target && (T.kind === "basic" || T.kind === "move") && f.cards && typeof equipTactic === "function") { const hr = equipTactic(f, "hit_and_run"); if (hr && !f.dead && f.health > 0) { T.ran = true; cardBattlePush(f, f.x - T.target.x, f.y - T.target.y, hr.hexes); } }   // (a chance card's twist ends with its turn, landed or not; FOCUS is spent by the attack it doubled)
 }
@@ -1401,9 +1408,26 @@ const CARD_CHANCE = {
     quick_step:    { name: "QUICK STEP", role: "brawler", attack: true, mult: 1, step: true, fx: "Out of reach? It moves in and still lands its basic hit, the same turn." },
     focus:         { name: "FOCUS", role: "sniper", self: true, focus: 2, fx: "It gathers itself: no attack this turn, and its next attack does twice the damage." },
     rally:         { name: "RALLY", role: "camper", self: true, rally: 0.15, allies: 2, fx: "Its two nearest allies are healed a little (15% of their health)." },
+    // FOUR MORE (build 2026-11-17ey; the owner, 2026-11-29: "make more cards of every type"; from the second round he liked, docs/DEALT-CARDS.md §4.6). With four to a class, A DECK HOLDS ONLY SOME OF THEM:
+    // CARD_BATTLE.deal.chance (2) of its class's, picked as the deck is made, so a chance card stays a chance (the agent's, provisional).
+    //   TAG TEAM (Brawlers)     its basic hit; the next follower to attack this round does half as much again
+    //   OVERCHARGE (Mages)      its basic hit, twice as hard, at once; its next hand is a card short
+    //   REDRAW (Mages)          its hand thrown away and dealt again; it still plays a card this turn
+    //   COVER (Technicians)     until its next turn, the next hit on a follower on a hex beside it lands on it
+    tag_team:      { name: "TAG TEAM", role: "brawler", attack: true, mult: 1, tag: 1.5, fx: "Its basic hit. The next follower to attack this round does half as much again." },
+    overcharge:    { name: "OVERCHARGE", role: "sniper", attack: true, mult: 2, short: 1, fx: "Its basic hit, twice as hard, at once. Its next hand is one card short." },
+    redraw:        { name: "REDRAW", role: "sniper", self: true, redraw: true, fx: "Its hand is thrown away and dealt again. It still plays a card this turn." },
+    cover:         { name: "COVER", role: "camper", self: true, cover: true, fx: "Until its next turn, the next hit on an ally beside it lands on it instead." },
 };
 CARD_BATTLE.chance = true;
-function _cbFocusClear() { if (typeof followers !== "undefined" && followers) for (const f of followers) if (f) f._cbFocus = 0; }
+function _cbTactic(f, kind) { return f && f.cards && typeof equipTactic === "function" ? equipTactic(f, kind) : null; }   // (a TACTIC card it wears: js/cards.js EQUIP_TACTICS)
+function cardBattleCover(target, source) {   // COVER: the follower that takes this hit for `target`, or null (js/helpers.js applyDamage)
+    if (_cb.phase !== "on" || !target || !source || _cb.foes.indexOf(source) < 0 || typeof followerNextTo !== "function") return null;
+    for (const g of _cbSquad()) if (g && g !== target && g._cbCover && !g.dead && g.health > 0 && followerNextTo(g, target, Math.hypot(g.x - target.x, g.y - target.y))) { g._cbCover = false; if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: g.x, y: g.y, text: "COVER", color: "#8fe3ff", size: 13, life: 50, vy: -0.04 }); return g; }
+    return null;
+}
+function _cbShieldBash(f) { const sb = _cbTactic(f, "shield_bash"); if (!sb || typeof followerNextTo !== "function") return; for (const e of _cb.foes) if (_cbFoeOk(e) && followerNextTo(f, e, Math.hypot(e.x - f.x, e.y - f.y))) cardBattlePush(e, e.x - f.x, e.y - f.y, sb.hexes); }   // (SHIELD BASH, a tactic card: its block pushes the enemies beside it)
+function _cbFocusClear() { if (typeof followers !== "undefined" && followers) for (const f of followers) if (f) { f._cbFocus = 0; f._cbShort = 0; f._cbSecond = false; f._cbFinisher = false; } _cb.tag = null; }
 function cardBattleFocus(source, target) { return source && source._cbFocus > 1 && _cb.phase === "on" && _cb.foes.indexOf(target) >= 0 ? source._cbFocus : 1; }   // (js/helpers.js applyDamage: FOCUS on its next attack)
 function _cbRally(f, C) {   // RALLY: its nearest allies of the squad mended (alone, itself)
     let near = _cbSquad().filter(g => g && g !== f && !g.dead && g.health > 0).sort((a, b) => Math.hypot(a.x - f.x, a.y - f.y) - Math.hypot(b.x - f.x, b.y - f.y)).slice(0, C.allies); if (!near.length) near = [f];
@@ -1433,7 +1457,7 @@ function cardBattleGuard(target, source, amount) {   // a blow on one of yours h
         if (typeof applyDamage === "function") applyDamage(source, Math.max(1, target.power || 1), target, null, false, false, typeof DMG_HIT_MAIN !== "undefined" ? DMG_HIT_MAIN : null); }
     return amount;
 }
-CARD_BATTLE.deal = { hand: 3, basic: 3, move: 2, moveEach: 1, block: 2, ultPow: 2, rnd: null };   // copies in a deck: its basic attack; its one second attack (each of two); BLOCK. ultPow: the Ultimate's chance is (meter)^ultPow. rnd: a test's own dice
+CARD_BATTLE.deal = { hand: 3, basic: 3, move: 2, moveEach: 1, block: 2, chance: 2, ultPow: 2, rnd: null };   // copies in a deck: its basic attack; its one second attack (each of two); BLOCK. ultPow: the Ultimate's chance is (meter)^ultPow. rnd: a test's own dice
 _cb.decks = new Map();   // follower -> { deck: [{ kind, id }], discard: [], hand: [] }
 function cardBattleDealt() { return !!CARD_BATTLE.dealt && _cb.phase !== "off" && _cb.phase !== "end"; }
 function _cbRnd() { return typeof CARD_BATTLE.deal.rnd === "function" ? CARD_BATTLE.deal.rnd() : Math.random(); }
@@ -1444,13 +1468,15 @@ function _cbDeckOf(f) {
     for (let i = 0; i < C.basic; i++) deck.push({ kind: "basic", id: null });
     for (const m of moves) for (let i = 0; i < (moves.length > 1 ? C.moveEach : C.move); i++) deck.push({ kind: "move", id: m.id });
     if (all.some(c => c.kind === "block")) for (let i = 0; i < C.block; i++) deck.push({ kind: "block", id: null });
-    for (const id of _cbChanceIds(f)) deck.push({ kind: "chance", id });   // (its class's chance cards, one of each)
+    { const ld = _cbTactic(f, "lucky_draw"), n = C.chance + (ld ? ld.extra : 0); for (const id of _cbShuffle(_cbChanceIds(f)).slice(0, n)) deck.push({ kind: "chance", id }); }   // (`chance` of its class's chance cards, picked now; LUCKY DRAW, a tactic card: one more)
     D = { deck: _cbShuffle(deck), discard: [], hand: [] }; _cb.decks.set(f, D); return D;
 }
 function cardBattleUltChance(f) { const u = typeof followerUltimate === "function" ? followerUltimate(f) : null; if (!u) return 0; const k = Math.max(0, Math.min(1, (f.ultimateCharge || 0) / 100)); return Math.pow(k, CARD_BATTLE.deal.ultPow); }
 function _cbDeal(f) {
     if (!f || (typeof player !== "undefined" && f === player)) return null;
-    const D = _cbDeckOf(f), N = CARD_BATTLE.deal.hand; for (const c of D.hand) if (c.kind !== "ult") D.discard.push(c); D.hand = [];
+    const fresh = !_cb.decks.get(f), D = _cbDeckOf(f), sl = _cbTactic(f, "sleight"), N = Math.max(1, CARD_BATTLE.deal.hand + (sl ? sl.extra : 0) - (f._cbShort || 0)); f._cbShort = 0;   // (SLEIGHT, a tactic card: a bigger hand; OVERCHARGE: a card short, once)
+    for (const c of D.hand) if (c.kind !== "ult" && !c.extra) D.discard.push(c); D.hand = [];
+    if (fresh && _cbTactic(f, "stacked_deck")) { const i = D.deck.findIndex(c => c.kind === "chance"); if (i >= 0) D.hand.push(D.deck.splice(i, 1)[0]); }   // (STACKED DECK: its first hand holds a chance card)
     const pu = cardBattleUltChance(f); if (pu > 0 && _cbRnd() < pu) D.hand.push({ kind: "ult", id: null });   // (its Ultimate, by its meter)
     for (let guard = 0; D.hand.length < N && guard < 60; guard++) {
         if (!D.deck.length) { if (!D.discard.length) break; D.deck = _cbShuffle(D.discard); D.discard = []; }
@@ -1459,6 +1485,9 @@ function _cbDeal(f) {
         D.hand.push(c);
     }
     while (D.hand.length < N) D.hand.push({ kind: "basic", id: null });   // (nothing else it can be dealt: its basic attack)
+    // (tactic cards that add a card to the hand, over its size; an added card is not the deck's and is gone after its hand)
+    { const sw = _cbTactic(f, "second_wind"); if (sw && !f._cbSecond && f.maxHealth > 0 && f.health < f.maxHealth * sw.under) { f._cbSecond = true; D.hand.push({ kind: "chance", id: "perfect_block", extra: true }); } }
+    if (f._cbFinisher) { f._cbFinisher = false; const ids = _cbChanceIds(f).filter(id => !D.hand.some(h => h.kind === "chance" && h.id === id)); if (ids.length && _cbTactic(f, "finisher")) D.hand.push({ kind: "chance", id: ids[Math.floor(_cbRnd() * ids.length) % ids.length], extra: true }); }
     return D.hand;
 }
 function cardBattleHand(f) { const D = _cb.decks.get(f); return D ? D.hand.slice() : []; }

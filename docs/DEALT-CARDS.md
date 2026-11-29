@@ -1,6 +1,6 @@
 # Dealt cards: card battles with a hand, and equip cards that pay off
 
-- **Status:** **Step 1 implemented in build `2026-11-17et`** (§4.1: the decks, the deal, the Ultimate by its meter, enemies that block); **the first five chance cards implemented in build `2026-11-17eu`** (§4.2) **and the next three in `2026-11-17ev`** (§4.3): the first list's eight are all in; **the tactic cards, a new family of equip cards, begun in `2026-11-17ew`** with the three that pay off blocking (§4.4), **and nine more in `2026-11-17ex`** (§4.5: position, combos, risk, momentum); the second round's chance cards (§3.1) and the other equip effects (§3, §3.2) designed, not built. The owner's decisions of 2026-11-28/29 are §2. Everything in §3 and §4 is the agent's proposal, for the owner to approve, change or drop. No number here is approved.
+- **Status:** **Step 1 implemented in build `2026-11-17et`** (§4.1: the decks, the deal, the Ultimate by its meter, enemies that block); **the first five chance cards implemented in build `2026-11-17eu`** (§4.2) **and the next three in `2026-11-17ev`** (§4.3): the first list's eight are all in; **the tactic cards, a new family of equip cards, begun in `2026-11-17ew`** with the three that pay off blocking (§4.4), **and nine more in `2026-11-17ex`** (§4.5: position, combos, risk, momentum); **four more chance cards and nine more tactic cards in `2026-11-17ey`** (§4.6), with a deck now holding 2 of its class's chance cards; the second round's chance cards (§3.1) and the other equip effects (§3, §3.2) designed, not built. The owner's decisions of 2026-11-28/29 are §2. Everything in §3 and §4 is the agent's proposal, for the owner to approve, change or drop. No number here is approved.
 - **Owner:** User (creative direction); agent (implementation support)
 - **Last updated:** 2026-11-29, branch `claude/zen-cerf-3m8mq5`, over main's build `2026-11-17es`
 - **Related docs:** `CARD-BATTLES.md` (the battles as built: every card always shown, §2.18; recharge and charge, §2.19, §2.55; BLOCK, §2.83; the hexes, §2.82), `UNIVERSAL-AND-PLAYER-CARDS.md` and `SERIES-2.md` (the equip cards as built), `ENERGY-CARDS.md`, `COMBAT.md` §7 (the damage types: each hit part physical, part elemental).
@@ -134,6 +134,36 @@ From the lists the owner liked (§3, §3.2), on §4.4's pattern: any follower we
 - **The agent's, provisional:** every number, every rarity, the words.
 - **Not built, of the liked lists:** CONDUCTOR, FINISHER, PATIENCE (§3); LUCKY DRAW, STACKED DECK, MULLIGAN, SLEIGHT, SHOWSTOPPER, ENCORE, SPOTLIGHT, BODYGUARD, RELAY, CHORUS, SAPPER, PATIENT HUNTER (§3.2); OPENING HAND, DEEP POCKETS, SECOND WIND, SHIELD BASH, OPPORTUNIST, ELEMENT TUNER (§3.1). Pictures for any tactic card.
 - **Tests:** `tests/cardbattle.js`, "NINE MORE TACTIC CARDS"; the tallies in the card suites. **Not playtested; not seen on the Cards screen in a browser; not seen on an iPad.**
+
+### 4.6 More of every type as built (build `2026-11-17ey`; the owner, 2026-11-29: "Push and make more cards of every type")
+**Four more chance cards** (from §3.1), twelve in all, four to a class:
+
+| Card | Class | What it does |
+|---|---|---|
+| TAG TEAM | Brawlers | Its basic hit; the next follower to attack this round does 50% more. |
+| OVERCHARGE | Mages | Its basic hit ×2, at once; its next hand is one card short. |
+| REDRAW | Mages | Its hand is thrown away and dealt again; it still plays a card this turn. |
+| COVER | Technicians | Until its next turn, the next hit on a follower on a hex beside it lands on it instead. |
+
+- **A rule changed with them (the agent's, provisional, for the owner to confirm):** a deck no longer holds every chance card of its class. **It holds 2 of the four, picked at random as the battle's deck is made** (`CARD_BATTLE.deal.chance`), so a chance card stays a chance (with all four, more than a third of a deck would be chance cards) and battles differ. §4.2 and §4.3's "one copy of each" is superseded by this.
+
+**Nine more tactic cards** (from §3, §3.1, §3.2), twenty-one in all; Series 2's pool is 88 cards (94 with BLOOM's):
+
+| Card | Rarity | Rewards | What it does |
+|---|---|---|---|
+| LUCKY DRAW | Refined | The hand | One more of its class's chance cards in its deck (3, not 2). |
+| SLEIGHT | Prototype | The hand | It is dealt a hand of 4, not 3. |
+| STACKED DECK | Precision | The hand | Its first hand of a battle always holds a chance card. |
+| SECOND WIND | Precision | The hand | The first time it is under a third of its health in a battle, a PERFECT BLOCK is added to its hand (any class). |
+| FINISHER | Refined | Momentum | After its hit defeats an enemy, its next hand holds an extra chance card. |
+| ENCORE | Precision | The Ultimate | After its Ultimate in a card battle, its meter starts at 25%, not empty. |
+| SHOWSTOPPER | Refined | The Ultimate | Each hit it blocks adds 10% to its Ultimate's meter. |
+| SAPPER | Unrefined | Against blockers | Its hit on a blocking enemy ends that block (the hit itself is still halved). |
+| SHIELD BASH | Refined | Blocking | When it blocks in a card battle, the enemies on the hexes beside it are pushed a hex away. |
+
+- **The agent's, provisional:** every number, every rarity, the words, which class has which chance card.
+- **Not built, of the liked lists:** the chance cards HOLD, SCOUT, SWAP, ALL IN; the tactic cards CONDUCTOR, PATIENCE, MULLIGAN, SPOTLIGHT, BODYGUARD, RELAY, CHORUS, PATIENT HUNTER, OPENING HAND, DEEP POCKETS, OPPORTUNIST, ELEMENT TUNER. Pictures for any of these cards.
+- **Tests:** `tests/cardbattle.js`, "MORE OF EVERY TYPE"; the tallies in the card suites. **Not playtested; not seen in a browser; not seen on an iPad.**
 
 ## 5. Open questions
 1. ~~**A recharging card and the deal**~~ *(answered 2026-11-29: "1 yes": not dealt, another in its place; §4.1)*.

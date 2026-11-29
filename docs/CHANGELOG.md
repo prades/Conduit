@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-11-29
 
+### Build `2026-11-17ey` · branch `claude/zen-cerf-3m8mq5` · four more chance cards, nine more tactic cards; a deck holds 2 chance cards
+- **The ask** (the owner, 2026-11-29): "Push and make more cards of every type." (Builds `eu` to `ex` went to main at that word.)
+- **What it does:** chance cards TAG TEAM (Brawlers), OVERCHARGE and REDRAW (Mages), COVER (Technicians): twelve in all. Tactic cards LUCKY DRAW, SLEIGHT, STACKED DECK, SECOND WIND, FINISHER, ENCORE, SHOWSTOPPER, SAPPER, SHIELD BASH: twenty-one in all; Series 2's pool 79 → 88. **A deck now holds 2 of its class's four chance cards, picked as it is made** (the agent's, provisional). `docs/DEALT-CARDS.md` §4.6.
+- `js/cardbattle.js`, `js/cards.js`, `js/helpers.js`, the card suites' tallies, `bible.html`'s numbers.
+- **Verified:** `tests/cardbattle.js`, the card suites and the full run in the handoff. **Not playtested; not seen in a browser or on an iPad; no pictures. Every number is provisional.**
+
 ### Build `2026-11-17ex` · branch `claude/zen-cerf-3m8mq5` · nine more tactic cards
 - **The ask** (the owner, 2026-11-29): "Make more."
 - **What it does:** FLANKER, FRONTLINER, HIT AND RUN (position); FOLLOW-UP, SHATTER (combos); BERSERK, GLASS CANNON, GAMBLER (risk); LAST STAND (momentum). Twelve tactic cards in all; Series 2's pool 70 → 79. `docs/DEALT-CARDS.md` §4.5, with three wordings changed from the liked lists for the owner to confirm.
