@@ -102,7 +102,7 @@ function view3dRoomRecord(F, R, lab, live) {
   const strip = o => JSON.parse(JSON.stringify(o, (k, v) => k === 'raw' || k === 'note' ? undefined : v));
   const solid = s => {   // a prop, with the family and the variant of its model the game draws it from (js/propsprites.js)
     const circle = s.shape === 'circle', c = circle ? [s.at[0], s.at[1]] : [(s.bb[0] + s.bb[2]) / 2, (s.bb[1] + s.bb[3]) / 2];
-    const dk = G.psKind(s), fam = G.psFamily[dk] || null, seed = G.psHash(String(s.id)), dims = circle ? 'r' + Math.round(s.r * 100) : Math.round(s.bb[2] - s.bb[0]) + 'x' + Math.round(s.bb[3] - s.bb[1]);
+    const dk = G.psKind(s), fam = G.psFamily[dk] || null, seed = G.psHash(String(s.id)), dims = circle ? 'r' + Math.round(s.r * 100) : s.size || (Math.round(s.bb[2] - s.bb[0]) + 'x' + Math.round(s.bb[3] - s.bb[1]));   // (size: a turned piece's own, js/facility.js)
     let variant = null;
     if (s.kind === 'plant') variant = seed % 3 === 0 ? 'd' + (seed % 2) : 'p' + (seed % 4);
     else if (s.kind === 'sentry') variant = 'a00';

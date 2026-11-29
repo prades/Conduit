@@ -966,3 +966,10 @@ Designed by the owner the same day (§2.1 to §2.25: each follower's own basic a
 1. **Lamps in the sewer dungeon.** Its map has no `light` or `wall_light` entries, so the look puts no lamps there and the rooms are drawn at its dark ambient. Should the dungeon get lights, and where? (Not invented: the owner's.)
 2. **The falls and the arch's stream** keep the 2D's toxic green beside the olive water. Should they follow the look?
 3. **The clean water** is the agent's: the game's clean `#2a8aa8` a quarter of the way to the olive (`#327e85`). To judge on an iPad.
+
+## The Gift Shop (build `2026-11-17eo`, 2026-11-29; `FACILITY.md`, the hexagon ground floor; it replaced the Warehouse's straight racks of `2026-11-17el` the same day)
+1. **The mech bay** still stands in the middle of the shop (a station): move it out of the shop?
+2. **The islands** are in two rows across the north half, as the racks were: another arrangement (round the showcase, angled)?
+3. **The showcase's crystal:** keep it, or a different thing on show?
+4. **Selling:** the shop is scenery. Should the kiosk ever do something (the SHOP of the cards, buying packs)?
+5. **The name** on the plan is GIFT SHOP; should the game say it anywhere (a sign over the way in)?

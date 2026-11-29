@@ -4,10 +4,22 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-11-29
 
-### Build `2026-11-17eo` · branch `claude/start-game-project-HSh7Z` · the arena's rubble a heap of rock in the 3D view
+### Build `2026-11-17ep` · branch `claude/start-game-project-HSh7Z` · the arena's rubble a heap of rock in the 3D view
 - **The ask** (the owner, 2026-11-29, with a screenshot of the arena under the low camera, a flat honeycomb patch leaning on the south rock): "Fix that rubble patch".
 - **What it does:** the arena's rubble (the way down to the Ant Nest) is a heap of stones in 3D, as the Sewers' rubble has been since `2026-11-17dy`, in the arena rock's browns (`RUBBLE_COLS`, the agent's, provisional); whole till it is drilled, then a few low stones. The flat 2D patch is no longer drawn over the 3D view there.
 - `view3d/gameview.js`; `dist/view3d.js`. **Verified:** seen in a real browser under the low camera, the camera turned to it; the suites in the handoff. **Not seen on an iPad.**
+### Build `2026-11-17eo` · branch `claude/friendly-thompson-w581x0` · the hexagon floor's Warehouse is a Gift Shop
+- **The ask** (the owner, 2026-11-29, shown the straight racks): "I'm liking the aesthetic of the whole building and its elegance. I think I might want to change this into a gift shop. Turn those racks into display shelves and rearrange them and add like a payment kiosk and some sort of display but keep the shelves blank." (`FACILITY.md`, the hexagon ground floor)
+- **What it does (with `?hexfloor`):** area 4 is a shop, in a new sheet of pieces in the building's white, brass and soft-cyan look: blank white display shelves end to end along its walls; two lower display islands across its north half, an aisle apart; a payment kiosk (a wood-topped counter, a card terminal reading PAY, a card reader, a receipt printer, a PAY HERE sign) against the wall by the way in from the stairs; a six-sided glass showcase with a glowing crystal as its centrepiece; its corners bare (no corner planters: the owner's "the worst looking plants", merged from main). The racks, the warehouse's crates, barrels, cart and locker and its corner shelving are gone; the mech bay stays. Scenery only: nothing is sold yet.
+- `design/props/models/giftshop.js` (new; `img/props/giftshop.png`, baked), `design/props/models/hexequip.js` (its corner list: two planter turns, re-baked), `js/propsprites.js` (the sheet's kinds), `design/maps/hex-ground-floor/furnishing.py` (and its outputs), `js/hexfloormap.js`, `js/propatlas.js`, `bible.html` (its prop counts), `tests/hexfloor.js`.
+- **Verified:** `tests/hexfloor.js` (THE GIFT SHOP, in place of the racks' check) and the suites in the handoff; seen in a real browser at iPad size (three pictures). **Not playtested; not seen on an iPad.** The racks' build (`2026-11-17el`, below) passed the full run (137 suites) before this.
+
+### Branch `claude/friendly-thompson-w581x0` only (stamped `2026-11-17el` there before main took that letter; superseded by the Gift Shop, `2026-11-17eo`) · the hexagon floor's Warehouse: straight racks against the walls, two rows
+- **The ask** (the owner, 2026-11-29): "Working within the hexagon tile map, I don't like the warehouse racks. I'd like them to be straight against the wall and maybe a few rows of them." (`FACILITY.md`, the hexagon ground floor)
+- **What it does (with `?hexfloor`):** the Warehouse's six-sided pallet racks (one a hex, zigzagging along its slanted walls) are replaced by today's straight pallet racks, 3 or 4 tiles long: end to end along every wall, flat against it and turned to it, and two rows across the room's north half with aisles between. The mech bay and the way through the south side stay clear; the crates stand at the first row's end. A corner that had two identical shelving pieces in it has one.
+- **The 3D view:** a piece turned to a slanted wall keeps its model's own size (`size`), where its outline's box would have picked the wrong rack.
+- `design/maps/hex-ground-floor/furnishing.py` (and its `furnishing.json`, `furnishing.svg`, `furnishing.png`), `js/hexfloormap.js` (made by `tools/hexfloor.js`), `js/facility.js`, `view3d/gamemap.js`, `tests/hexfloor.js`.
+- **Verified:** `tests/hexfloor.js` (new: THE WAREHOUSE'S RACKS) and the suites in the handoff; seen in a real browser at iPad size (both cameras). **Not playtested; not seen on an iPad.**
 
 ### Build `2026-11-17en` · branch `claude/start-game-project-HSh7Z` · no hole in the Observation Deck's floor by its entrance (`?hexfloor`)
 - **The report** (the owner, 2026-11-29, of `2026-11-17em`): "inside the observatory room, there is a weird hole in the floor near the entrance".
