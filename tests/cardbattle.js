@@ -1624,6 +1624,28 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.played, true, 'FOCUS played'); same(r.acted, true, 'its turn is over'); same(r.none, 0, 'no attack with it'); same(r.kept, 2, 'focused'); same(r.overRound, 2, 'still focused at its next turn'); ok(/FOCUSED: TWICE/.test(r.said || ''), 'over the dragged card: ' + r.said);
         ok(r.base > 0 && Math.abs(r.twice - r.base * 2) < r.base * 0.25, 'twice: ' + r.twice + ' of ' + r.base); same(r.spent, 0, 'spent by that attack'); same(r.rPlayed, true, 'RALLY played'); same(r.hp, '40,55,55', 'the squad\'s health after (itself, then its two allies)');
     });
+    group('THE TACTIC CARDS (docs/DEALT-CARDS.md §4.4; the owner, 2026-11-28: "if it successfully blocks, it can do damage back to the enemy"; 2026-11-29: "let\'s go with number one", a new family)');
+    run(`globalThis.__wear = (f, ids) => { equipFound = ids.slice(); f.cards = ids.slice(); };
+        globalThis.__blockNow = (f) => { _cb.decks.get(f).hand = [{ kind: 'block', id: null }, { kind: 'basic', id: null }, { kind: 'basic', id: null }]; return cardBattlePlay(f, 'block', null, null); };`);
+    check('a tactic card is a new kind any follower wears (a Brawler, a Mage, a Technician; not the player\'s slots), named TACTIC · ANY FOLLOWER, with words and short words made from its numbers; Series 2 deals the three', () => {
+        const r = J(`(function(){ const o = {}; const { f } = __deal(1); o.kinds = ['thorns', 'braced', 'bulwark'].map(id => { const c = equipCard(id); return c.kind + '/' + c.rarity + '/' + c.pack; }).join(' '); o.label = equipKindLabel(equipCard('thorns')); o.text = equipCard('thorns').text; o.short = ['thorns', 'braced', 'bulwark'].map(id => equipShortText(equipCard(id))).join(' | ');
+            o.fits = ['brawler', 'sniper', 'camper'].map(r => { f.role = r; return equipFit(f, equipCard('bulwark')); }).join(); equipFound = ['thorns']; o.wear = equipWhyNot(f, 'thorns', 0); o.you = equipPlayerWhyNot('thorns', 0); o.pool = equipPackPool(EQUIP_PACK2).filter(c => c.kind === 'tactic').length; return o; })()`);
+        same(r.kinds, 'tactic/refined/series2 tactic/refined/series2 tactic/precision/series2', 'the three'); same(r.label, 'TACTIC · ANY FOLLOWER', 'its kind'); same(r.text, 'TACTIC: WHEN IT BLOCKS A HIT, THE ATTACKER TAKES 50% OF ITS ATTACK BACK', 'THORNS, its words');
+        same(r.short, 'BLOCK: HITS BACK 50% | AFTER A BLOCK: +50% ATTACK | BLOCK: ALLIES BESIDE −50%', 'the short words'); same(r.fits, ',,', 'fits every class'); same(r.wear, null, 'a follower wears it'); ok(!!r.you, 'not the player: ' + r.you); same(r.pool, 3, 'in Series 2\'s pool');
+    });
+    check('THORNS: a hit it blocks hurts the attacker (half its attack), a hit it does not block does not; without the card, nothing; BRACED: after a blocked hit its next attack does half as much again, once', () => {
+        const r = J(`(function(){ const o = {}; const { f, a } = __deal(2); f.health = f.maxHealth = 1e6; f.power = 20; const hitF = () => { const h = a.health; applyDamage(f, 40, a, null, false, true); return +(h - a.health).toFixed(2); };
+            o.noBlock = (__wear(f, ['thorns']), hitF()); __blockNow(f); o.thorns = hitF(); f.cards = undefined; o.noCard = hitF();
+            __round(); __wear(f, ['braced']); const base = __base(f, a); __blockNow(f); applyDamage(f, 40, a, null, false, true); o.set = !!f._braced; __round(); __nextTo(f, a); _cb.decks.get(f).hand = [{ kind: 'basic', id: null }, { kind: 'basic', id: null }, { kind: 'basic', id: null }];
+            let h = a.health; cardBattlePlay(f, 'basic', null, a, true); __land(); o.braced = h - a.health; o.base = base; o.spent = !!f._braced; return o; })()`);
+        same(r.noBlock, 0, 'not blocking'); same(r.thorns, 10, 'the attacker, hit back'); same(r.noCard, 0, 'without the card'); same(r.set, true, 'braced by the blocked hit'); ok(r.base > 0 && Math.abs(r.braced - r.base * 1.5) < r.base * 0.2, 'its next attack: ' + r.braced + ' of ' + r.base); same(r.spent, false, 'once');
+    });
+    check('BULWARK: while its wearer blocks, a follower on a hex beside it takes half; one farther off takes it all; the wearer not blocking, all; its own block is not halved twice', () => {
+        const r = J(`(function(){ const o = {}; const { f, a } = __deal(3); const g = followers[1], far = followers[2]; for (const u of followers) u.health = u.maxHealth = 1e6; __wear(f, ['bulwark']);
+            const nb = cardHexNb(f.x, f.y)[0]; g.x = nb[0]; g.y = nb[1]; far.x = f.x + 5; far.y = f.y; const hit = (u) => { const h = u.health; applyDamage(u, 40, a, null, false, true); return +(h - u.health).toFixed(2); };
+            o.before = hit(g); __blockNow(f); o.beside = hit(g); o.far = hit(far); o.self = hit(f); return o; })()`);
+        ok(r.before > 0, 'a plain hit: ' + r.before); same(r.beside, r.before / 2, 'beside the blocker'); same(r.far, r.before, 'farther off'); same(r.self, r.before / 2, 'the blocker itself: half, once');
+    });
 
     console.log(failures ? `\n${failures} FAILING\n` : '\nall passing\n');
     process.exit(failures ? 1 : 0);

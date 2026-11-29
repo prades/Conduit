@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-11-29
 
+### Build `2026-11-17ew` · branch `claude/zen-cerf-3m8mq5` · the tactic cards, a new family of equip cards: THORNS, BRACED, BULWARK
+- **The ask** (the owner, 2026-11-28: "card effects from equipment cards that will boost certain types of gameplay [...] if it successfully blocks, it can do damage back to the enemy"; 2026-11-29: "let's go with number one", a new family found in packs alongside the others).
+- **What it does:** a new kind of equip card any follower wears. THORNS (a blocked hit hurts the attacker, 50% of its attack), BRACED (after a blocked hit, its next attack +50%), BULWARK (while it blocks, a follower on a hex beside it takes 50% less). In card battles and wherever a follower blocks in real time. Series 2's pack deals them: 67 → 70 cards. `docs/DEALT-CARDS.md` §4.4; the third round of ideas, §3.2.
+- `js/cards.js` (`EQUIP_TACTICS`), `js/helpers.js`, `js/cardsui.js`, the card suites' tallies, `bible.html`'s numbers.
+- **Verified:** `tests/cardbattle.js`, the card suites and the full run in the handoff. **Not playtested; not seen on the Cards screen or an iPad; no pictures. Every number is provisional.**
+
 ### Build `2026-11-17ev` · branch `claude/zen-cerf-3m8mq5` · three more chance cards: QUICK STEP, FOCUS, RALLY
 - **The ask** (the owner, 2026-11-29, of the first five: "I like it, good direction"): the last three of the first list he liked.
 - **What it does:** QUICK STEP (Brawlers: walk into reach and still hit, the same turn), FOCUS (Mages: no attack now, the next does twice the damage), RALLY (Technicians: its two nearest allies healed 15%). `docs/DEALT-CARDS.md` §4.3.

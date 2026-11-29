@@ -4008,3 +4008,9 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Decision: the last three of the first list are built on the same pattern: QUICK STEP (Brawlers), FOCUS (Mages), RALLY (Technicians).
 - The agent's, provisional: every number, which class has which, the words.
 - Status: Implemented (build `2026-11-17ev`); verified by `tests/cardbattle.js`; not playtested. `DEALT-CARDS.md` §4.3; `CHANGELOG.md`.
+
+## DECISION: The equip effects are a new family of cards, the tactic cards (2026-11-29, build `2026-11-17ew`, branch `claude/zen-cerf-3m8mq5`)
+- Context: the owner, 2026-11-28: "card effects from equipment cards that will boost certain types of gameplay." Asked where they live, of three: a new family; added to the existing class cards; replacing the old class families.
+- Decision: "let's go with number one": a new family found in packs alongside the others; the existing families stay. Of a third round of effects: "I like all of your options" (liked, not rules).
+- Built first: THORNS, BRACED, BULWARK (blocking). The agent's, provisional: the numbers, rarities, words, any follower wearing them, Series 2 dealing them.
+- Status: Implemented (build `2026-11-17ew`); verified by `tests/cardbattle.js` and the card suites; not playtested. `DEALT-CARDS.md` §2.11, §2.12, §3.2, §4.4; `CHANGELOG.md`.

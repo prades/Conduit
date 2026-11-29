@@ -116,6 +116,9 @@ function equipEffectText(fx) {
         const a = fx.aura, st = _equipAuraExtraWord(a.el);
         return "AURA: +" + _equipPct(a.attack) + " ATTACK TO EVERY FOLLOWER WITHIN " + EQUIP_AURA.reach + " TILES IN ITS ROOM, AND THE CLONE" + (a.status > 0 && st ? " · EACH OF THEIR HITS: " + _equipPct(a.status) + " TO " + st : "");
     }
+    if (fx && fx.tactic) { const t = fx.tactic;
+        return t.kind === "thorns" ? "TACTIC: WHEN IT BLOCKS A HIT, THE ATTACKER TAKES " + _equipPct(t.share) + " OF ITS ATTACK BACK" : t.kind === "braced" ? "TACTIC: AFTER IT BLOCKS A HIT, ITS NEXT ATTACK DOES +" + _equipPct(t.bonus)
+            : t.kind === "bulwark" ? "TACTIC: WHILE IT BLOCKS, ALLIES ON THE HEXES BESIDE IT TAKE " + _equipPct(t.cut) + " LESS DAMAGE" : ""; }
     if (fx && fx.opportunity) return "OPPORTUNITY: +" + _equipPct(fx.opportunity) + " ON A HIT FOR EACH WEAKNESS IT EXPLOITS: AN ELEMENT MATCH-UP, A RACE WEAK TO ITS TYPE, A RACE WEAK TO ELEMENTAL, A STUNNED OR SLEEPING TARGET";
     const p = fx && fx.proc; if (!p) return "";
     if (p.kind === "attuned") return _equipPct(p.chance) + " PER HIT: ITS OWN ELEMENT'S STATUS (BURN, POISON, GLITCH, SLOW, SIPHON OR KNOCKBACK)";
@@ -233,6 +236,20 @@ const EQUIP_OPPORTUNITY = [
     ["rupture_fang",     "RUPTURE FANG",     "prototype", { opportunity: 0.40 }],
 ];
 EQUIP_AURAS.forEach(([id, name, el, rarity, fx]) => { fx.aura.el = el; EQUIP_CARDS[id] = Object.assign({ id, name, kind: "class", match: "sniper", rarity, text: equipEffectText(fx), pack: "series2" }, fx); });
+// THE TACTIC CARDS (build 2026-11-17ew; the owner, 2026-11-28: "card effects from equipment cards that will boost certain types of gameplay. Like [...] if it successfully blocks, it can do damage back to
+// the enemy"; 2026-11-29, of three homes offered for them: "let's go with number one", a new family of cards found in packs alongside the others; docs/DEALT-CARDS.md §4.4). A new kind, "tactic": ANY
+// follower wears one, whatever its element, class or form. Each pays off a way of playing; the first three pay off BLOCKING (a block in a card battle, and a TANK's block in real time: js/npc.js):
+//   thorns   { share }: a hit it blocks hurts the attacker, `share` of its attack
+//   braced   { bonus }: a hit blocked, its next attack does `bonus` more
+//   bulwark  { cut }: while it blocks, a follower on a hex beside it takes `cut` less from a hit (not on top of that follower's own block)
+// They work where they are called (js/helpers.js applyDamage: equipTacticBlocked, equipTacticBraced, equipTacticBulwark, below). THE AGENT'S, PROVISIONAL: every number, the rarities, the words, and
+// that Series 2 deals them.
+const EQUIP_TACTICS = [
+    ["thorns",  "THORNS",  "refined",   { tactic: { kind: "thorns", share: 0.5 } }],
+    ["braced",  "BRACED",  "refined",   { tactic: { kind: "braced", bonus: 0.5 } }],
+    ["bulwark", "BULWARK", "precision", { tactic: { kind: "bulwark", cut: 0.5 } }],
+];
+EQUIP_TACTICS.forEach(([id, name, rarity, fx]) => { EQUIP_CARDS[id] = Object.assign({ id, name, kind: "tactic", match: null, rarity, text: equipEffectText(fx), pack: "series2" }, fx); });
 EQUIP_OPPORTUNITY.forEach(([id, name, rarity, fx]) => { EQUIP_CARDS[id] = Object.assign({ id, name, kind: "class", match: "brawler", rarity, text: equipEffectText(fx), pack: "series2" }, fx); });
 // THE PLAYER CARDS (the following update's Part 1; docs/UNIVERSAL-AND-PLAYER-CARDS.md section 2, "The 18 kits": drafted, then approved by the owner 2026-11-02, "Approve as drafted"). Each is a ROLE: while it is worn and AWAKE (the player is
 // its class: equipPlayerRole, below) it turns that class into an elemental role. A row: [id, name, class (js/classes.js CLASSES: the class it is for, its `match`), element (the role's), kit]. Every one is PROTOTYPE and is
@@ -358,6 +375,7 @@ function _equipShort(c) {
     }
     if (c.aura) { const st = _equipAuraExtraWord(c.aura.el); return "AURA: +" + _equipPct(c.aura.attack) + " ATTACK" + (c.aura.status > 0 && st ? ", " + _equipPct(c.aura.status) + " TO " + st : ""); }
     if (c.opportunity) return "+" + _equipPct(c.opportunity) + " PER WEAKNESS EXPLOITED";
+    if (c.tactic) { const t = c.tactic; return t.kind === "thorns" ? "BLOCK: HITS BACK " + _equipPct(t.share) : t.kind === "braced" ? "AFTER A BLOCK: +" + _equipPct(t.bonus) + " ATTACK" : t.kind === "bulwark" ? "BLOCK: ALLIES BESIDE \u2212" + _equipPct(t.cut) : ""; }
     const p = c.proc;
     if (p) { if (p.kind === "attuned") return _equipPct(p.chance) + " PER HIT: ITS ELEMENT'S STATUS"; const w = _EQUIP_STATUS_WORDS[p.kind]; return w ? _equipPct(p.chance) + " PER HIT TO " + w : ""; }
     return "";
@@ -435,6 +453,7 @@ function equipKindLabel(c) {
     if (c.kind === "class") return "CLASS · " + (c.aura ? _equipElementLabel(c.aura.el) + " " : "") + _equipRoleLabel(c.match);
     if (c.kind === "subclass") return "SUBCLASS · " + equipSubclassLabel(c.match);
     if (c.kind === "player") return "PLAYER" + (c.match ? " · " + _equipClassLabel(c.match) : "") + (c.kit && c.kit.el ? " · " + _equipElementLabel(c.kit.el) : "");
+    if (c.kind === "tactic") return "TACTIC · ANY FOLLOWER";
     if (c.kind === "form") return "SPECIAL ATTACK · " + _equipFormName(c.match);
     if (c.kind === "energy") return "ENERGY · " + _equipElementLabel(c.el);   // (an ENERGY CARD's face, js/energy.js energyCardOf)
     return "";
@@ -536,6 +555,7 @@ function equipFit(f, c) {
     if (c.kind === "class") return equipRoleOf(f) === c.match && (!c.aura || equipElementOf(f) === c.aura.el) ? null : "FOR " + (c.aura ? _equipElementLabel(c.aura.el) + " " : "") + _equipPlural(_equipRoleLabel(c.match));   // (a Mage's aura: a Mage of its element)
     if (c.kind === "subclass") { const s = equipSubclassOf(f); return s === c.match ? null : "FOR " + _equipPlural(equipSubclassLabel(c.match)) + (s ? "" : " · EVOLVE FIRST"); }
     if (c.kind === "player") return "FOR THE PLAYER";
+    if (c.kind === "tactic") return null;   // (any follower: equipWhyNot keeps it to followers)
     if (c.kind === "form") return f && f.evolved === c.match ? null : "FOR A " + _equipFormName(c.match) + " ONLY";   // (a card attack: its own form)
     return "NOT A CARD";
 }
@@ -747,6 +767,29 @@ function equipOpportunity(f) {
     let sum = 0;
     for (let i = 0; i < EQUIP.followerSlots; i++) { const id = c[i]; if (!id || c.indexOf(id) !== i) continue; const card = equipCard(id); if (card && card.opportunity > 0 && !equipFit(f, card)) sum += card.opportunity; }
     return sum;
+}
+
+// ── THE TACTIC CARDS AT WORK (EQUIP_TACTICS, above) ──
+function equipTactic(f, kind) {   // the tactic of that kind a follower wears, or null
+    const c = f && f.cards; if (!Array.isArray(c)) return null;
+    for (let i = 0; i < EQUIP.followerSlots; i++) { const card = c[i] ? equipCard(c[i]) : null; if (card && card.tactic && card.tactic.kind === kind && !equipFit(f, card)) return card.tactic; }
+    return null;
+}
+function equipTacticBlocked(target, source) {   // a hit its block has just cut
+    if (!target || !Array.isArray(target.cards)) return;
+    if (equipTactic(target, "braced")) target._braced = true;
+    const th = equipTactic(target, "thorns");
+    if (th && source && source !== target && !source.dead && source.team !== target.team && typeof applyDamage === "function") { _equipSay(target, "THORNS", "#7dff9a"); applyDamage(source, Math.max(1, (target.power || 1) * th.share), target, null, true, true); }
+}
+function equipTacticBraced(source, target) {   // what its blow is multiplied by: BRACED, after a block, once
+    if (!source || !source._braced || !target || source.team === target.team) return 1;
+    source._braced = false; const b = equipTactic(source, "braced"); if (!b) return 1;
+    _equipSay(source, "BRACED", "#ffe733"); return 1 + b.bonus;
+}
+function equipTacticBulwark(target, amount) {   // a hit on a follower beside a blocking BULWARK
+    if (!target || target.isFollower !== true || typeof followers === "undefined" || typeof followerBlocking !== "function" || typeof followerNextTo !== "function") return amount;
+    for (const g of followers) { if (!g || g === target || g.dead || !Array.isArray(g.cards) || !followerBlocking(g)) continue; const b = equipTactic(g, "bulwark"); if (b && followerNextTo(g, target, Math.hypot(g.x - target.x, g.y - target.y))) { _equipSay(target, "BULWARK", "#8fe3ff"); return amount * (1 - b.cut); } }
+    return amount;
 }
 
 // ── THE SERIES 2 ABILITIES (the PROTOTYPE cards; docs/SERIES-2.md; the owner, 2026-11-01: "Prototype unlocks") ──
@@ -1031,7 +1074,7 @@ const EQUIP_PACK = {
 const EQUIP_PACK2 = {
     id: "series2", name: "SERIES 2", price: 75, size: 2, energy: 2,   // PICKED by us at the owner's word ("Pick a price and set the odds", 2026-11-01): half again Pack 1's price, for stronger cards that come later. Halved with Pack 1 (the owner,
                                                                // 2026-11-09: "Make the pack 50% less, but make 2 of the cards guaranteed energy cards, and 1 card guaranteed 3 rarity"): ◆150 → ◆75; 2 ENERGY CARDS and 2 of its own, one the Precision-or-better
-    kinds: ["subclass", "class", "player", "form"],            // species cards (the subclass kind), class cards (the class families), Player cards and, since build 2026-11-06q, the card attacks (the form kind: "Series 2, Prototype") (the player's roles, all Prototype; since Part 1d, once all eighteen were
+    kinds: ["subclass", "class", "player", "form", "tactic"],            // species cards (the subclass kind), class cards (the class families), Player cards and, since build 2026-11-06q, the card attacks (the form kind: "Series 2, Prototype") (the player's roles, all Prototype; since Part 1d, once all eighteen were
                                                                // built); never an element card
     eligible: ["unrefined", "refined", "precision", "prototype"],   // THE OWNER (2026-11-01): "Prototype unlocks": Series 2 deals up to PROTOTYPE, the rarity it unlocks beyond Pack 1's Precision; Lustrous joins in a
                                                                // later update (the archive's rule was all six rarities: it is where this is going)
