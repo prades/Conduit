@@ -4014,3 +4014,9 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Decision: "let's go with number one": a new family found in packs alongside the others; the existing families stay. Of a third round of effects: "I like all of your options" (liked, not rules).
 - Built first: THORNS, BRACED, BULWARK (blocking). The agent's, provisional: the numbers, rarities, words, any follower wearing them, Series 2 dealing them.
 - Status: Implemented (build `2026-11-17ew`); verified by `tests/cardbattle.js` and the card suites; not playtested. `DEALT-CARDS.md` §2.11, §2.12, §3.2, §4.4; `CHANGELOG.md`.
+
+## DECISION: Nine more tactic cards (2026-11-29, build `2026-11-17ex`, branch `claude/zen-cerf-3m8mq5`)
+- Context: the owner, 2026-11-29, of the first three tactic cards: "Make more."
+- Decision: nine more from the liked lists are built: FLANKER, FRONTLINER, HIT AND RUN, FOLLOW-UP, SHATTER, BERSERK, GLASS CANNON, GAMBLER, LAST STAND.
+- For the owner to confirm: SHATTER, FRONTLINER and LAST STAND are built with wordings changed from the liked lists (`DEALT-CARDS.md` §4.5). The agent's, provisional: every number, rarity and word.
+- Status: Implemented (build `2026-11-17ex`); verified by `tests/cardbattle.js` and the card suites; not playtested. `DEALT-CARDS.md` §4.5; `CHANGELOG.md`.

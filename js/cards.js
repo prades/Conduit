@@ -118,7 +118,16 @@ function equipEffectText(fx) {
     }
     if (fx && fx.tactic) { const t = fx.tactic;
         return t.kind === "thorns" ? "TACTIC: WHEN IT BLOCKS A HIT, THE ATTACKER TAKES " + _equipPct(t.share) + " OF ITS ATTACK BACK" : t.kind === "braced" ? "TACTIC: AFTER IT BLOCKS A HIT, ITS NEXT ATTACK DOES +" + _equipPct(t.bonus)
-            : t.kind === "bulwark" ? "TACTIC: WHILE IT BLOCKS, ALLIES ON THE HEXES BESIDE IT TAKE " + _equipPct(t.cut) + " LESS DAMAGE" : ""; }
+            : t.kind === "bulwark" ? "TACTIC: WHILE IT BLOCKS, ALLIES ON THE HEXES BESIDE IT TAKE " + _equipPct(t.cut) + " LESS DAMAGE"
+            : t.kind === "flanker" ? "TACTIC: +" + _equipPct(t.bonus) + " DAMAGE TO AN ENEMY WITH ANOTHER FOLLOWER BESIDE IT ON ITS FAR SIDE"
+            : t.kind === "frontliner" ? "TACTIC: " + _equipPct(t.cut) + " LESS DAMAGE FROM AN ENEMY WHILE NO OTHER FOLLOWER IS NEARER TO IT"
+            : t.kind === "hit_and_run" ? "TACTIC: AFTER ITS ATTACK IN A CARD BATTLE, IT STEPS A HEX BACK FROM ITS TARGET"
+            : t.kind === "follow_up" ? "TACTIC: +" + _equipPct(t.bonus) + " DAMAGE TO AN ENEMY ANOTHER FOLLOWER HAS ALREADY HIT THIS ROUND"
+            : t.kind === "shatter" ? "TACTIC: +" + _equipPct(t.bonus) + " DAMAGE TO A SLOWED OR STUNNED ENEMY"
+            : t.kind === "berserk" ? "TACTIC: THE LOWER ITS HEALTH, THE HARDER IT HITS: UP TO +" + _equipPct(t.max)
+            : t.kind === "glass_cannon" ? "TACTIC: +" + _equipPct(t.bonus) + " DAMAGE, BUT ITS BLOCK CUTS ONLY " + _equipPct(t.block)
+            : t.kind === "gambler" ? "TACTIC: EACH HIT DOES " + _equipPct(t.low) + " OR " + _equipPct(t.high) + " OF ITS DAMAGE, BY CHANCE"
+            : t.kind === "last_stand" ? "TACTIC: UNDER A THIRD OF ITS HEALTH, A HIT IT BLOCKS DOES NOTHING" : ""; }
     if (fx && fx.opportunity) return "OPPORTUNITY: +" + _equipPct(fx.opportunity) + " ON A HIT FOR EACH WEAKNESS IT EXPLOITS: AN ELEMENT MATCH-UP, A RACE WEAK TO ITS TYPE, A RACE WEAK TO ELEMENTAL, A STUNNED OR SLEEPING TARGET";
     const p = fx && fx.proc; if (!p) return "";
     if (p.kind === "attuned") return _equipPct(p.chance) + " PER HIT: ITS OWN ELEMENT'S STATUS (BURN, POISON, GLITCH, SLOW, SIPHON OR KNOCKBACK)";
@@ -248,6 +257,25 @@ const EQUIP_TACTICS = [
     ["thorns",  "THORNS",  "refined",   { tactic: { kind: "thorns", share: 0.5 } }],
     ["braced",  "BRACED",  "refined",   { tactic: { kind: "braced", bonus: 0.5 } }],
     ["bulwark", "BULWARK", "precision", { tactic: { kind: "bulwark", cut: 0.5 } }],
+    // NINE MORE (build 2026-11-17ex; the owner, 2026-11-29: "Make more"; from the lists he liked, docs/DEALT-CARDS.md §4.5). POSITION, COMBOS, RISK, MOMENTUM:
+    //   flanker       { bonus }: more to an enemy that has another follower beside it on its far side from the wearer
+    //   frontliner    { cut }: less from an enemy while no other follower is nearer to that enemy
+    //   hit_and_run   { hexes }: a card battle: its attack done, it steps back from its target (js/cardbattle.js _cbActEnd)
+    //   follow_up     { bonus }: more to an enemy another follower has hit this round (in real time: in the last 2 seconds)
+    //   shatter       { bonus }: more to a slowed or stunned enemy (a freeze in a fight is a stun)
+    //   berserk       { max }: more the lower its health: `max` at none left
+    //   glass_cannon  { bonus, block }: more damage; its block cuts `block`, not half
+    //   gambler       { low, high, chance }: each hit is `low` or (by `chance`) `high` of its damage
+    //   last_stand    { under }: under that share of its health, a hit it blocks does nothing
+    ["flanker",      "FLANKER",      "refined",   { tactic: { kind: "flanker", bonus: 0.3 } }],
+    ["frontliner",   "FRONTLINER",   "unrefined", { tactic: { kind: "frontliner", cut: 0.2 } }],
+    ["hit_and_run",  "HIT AND RUN",  "precision", { tactic: { kind: "hit_and_run", hexes: 1 } }],
+    ["follow_up",    "FOLLOW-UP",    "refined",   { tactic: { kind: "follow_up", bonus: 0.25 } }],
+    ["shatter",      "SHATTER",      "refined",   { tactic: { kind: "shatter", bonus: 0.4 } }],
+    ["berserk",      "BERSERK",      "precision", { tactic: { kind: "berserk", max: 0.5 } }],
+    ["glass_cannon", "GLASS CANNON", "precision", { tactic: { kind: "glass_cannon", bonus: 0.25, block: 0.25 } }],
+    ["gambler",      "GAMBLER",      "refined",   { tactic: { kind: "gambler", low: 0.6, high: 1.6, chance: 0.5 } }],
+    ["last_stand",   "LAST STAND",   "prototype", { tactic: { kind: "last_stand", under: 1 / 3 } }],
 ];
 EQUIP_TACTICS.forEach(([id, name, rarity, fx]) => { EQUIP_CARDS[id] = Object.assign({ id, name, kind: "tactic", match: null, rarity, text: equipEffectText(fx), pack: "series2" }, fx); });
 EQUIP_OPPORTUNITY.forEach(([id, name, rarity, fx]) => { EQUIP_CARDS[id] = Object.assign({ id, name, kind: "class", match: "brawler", rarity, text: equipEffectText(fx), pack: "series2" }, fx); });
@@ -375,7 +403,10 @@ function _equipShort(c) {
     }
     if (c.aura) { const st = _equipAuraExtraWord(c.aura.el); return "AURA: +" + _equipPct(c.aura.attack) + " ATTACK" + (c.aura.status > 0 && st ? ", " + _equipPct(c.aura.status) + " TO " + st : ""); }
     if (c.opportunity) return "+" + _equipPct(c.opportunity) + " PER WEAKNESS EXPLOITED";
-    if (c.tactic) { const t = c.tactic; return t.kind === "thorns" ? "BLOCK: HITS BACK " + _equipPct(t.share) : t.kind === "braced" ? "AFTER A BLOCK: +" + _equipPct(t.bonus) + " ATTACK" : t.kind === "bulwark" ? "BLOCK: ALLIES BESIDE \u2212" + _equipPct(t.cut) : ""; }
+    if (c.tactic) { const t = c.tactic; return t.kind === "thorns" ? "BLOCK: HITS BACK " + _equipPct(t.share) : t.kind === "braced" ? "AFTER A BLOCK: +" + _equipPct(t.bonus) + " ATTACK" : t.kind === "bulwark" ? "BLOCK: ALLIES BESIDE \u2212" + _equipPct(t.cut)
+        : t.kind === "flanker" ? "FLANKING: +" + _equipPct(t.bonus) + " DAMAGE" : t.kind === "frontliner" ? "IN FRONT: \u2212" + _equipPct(t.cut) + " DAMAGE TAKEN" : t.kind === "hit_and_run" ? "ATTACKS, THEN STEPS BACK"
+        : t.kind === "follow_up" ? "AFTER AN ALLY'S HIT: +" + _equipPct(t.bonus) : t.kind === "shatter" ? "+" + _equipPct(t.bonus) + " TO SLOWED OR STUNNED" : t.kind === "berserk" ? "HURT: UP TO +" + _equipPct(t.max) + " DAMAGE"
+        : t.kind === "glass_cannon" ? "+" + _equipPct(t.bonus) + " DAMAGE, WEAKER BLOCK" : t.kind === "gambler" ? "HITS " + _equipPct(t.low) + " OR " + _equipPct(t.high) : t.kind === "last_stand" ? "LOW HEALTH: PERFECT BLOCKS" : ""; }
     const p = c.proc;
     if (p) { if (p.kind === "attuned") return _equipPct(p.chance) + " PER HIT: ITS ELEMENT'S STATUS"; const w = _EQUIP_STATUS_WORDS[p.kind]; return w ? _equipPct(p.chance) + " PER HIT TO " + w : ""; }
     return "";
@@ -775,8 +806,36 @@ function equipTactic(f, kind) {   // the tactic of that kind a follower wears, o
     for (let i = 0; i < EQUIP.followerSlots; i++) { const card = c[i] ? equipCard(c[i]) : null; if (card && card.tactic && card.tactic.kind === kind && !equipFit(f, card)) return card.tactic; }
     return null;
 }
-function equipTacticBlocked(target, source) {   // a hit its block has just cut
-    if (!target || !Array.isArray(target.cards)) return;
+const EQUIP_TACTIC_WINDOW = 120;   // real time: "this round" is these frames (2 seconds)
+function _equipTacticKey() { return typeof cardBattleActive === "function" && cardBattleActive() && typeof _cb !== "undefined" ? "r" + _cb.round : "f" + Math.floor(_equipNow() / EQUIP_TACTIC_WINDOW); }
+function equipTacticNote(source, target) {   // a follower's hit landed: who has hit this enemy this round (FOLLOW-UP)
+    const k = _equipTacticKey(); let h = target._tacHits; if (!h || h.k !== k) h = target._tacHits = { k, by: [] }; if (h.by.indexOf(source) < 0) h.by.push(source);
+}
+function equipTacticOut(source, target, amount) {   // a wearer's blow on an enemy: what its tactic cards make of it
+    if (!source || !Array.isArray(source.cards) || !target || source.team === target.team || !(amount > 0)) return amount;
+    let m = 1, t;
+    if ((t = equipTactic(source, "flanker")) && typeof followers !== "undefined" && typeof followerNextTo === "function") { const sx = source.x - target.x, sy = source.y - target.y;
+        for (const g of followers) if (g && g !== source && !g.dead && g.health > 0 && (g.x - target.x) * sx + (g.y - target.y) * sy < 0 && followerNextTo(g, target, Math.hypot(g.x - target.x, g.y - target.y))) { m += t.bonus; break; } }
+    if ((t = equipTactic(source, "follow_up"))) { const h = target._tacHits; if (h && h.k === _equipTacticKey() && h.by.some(g => g !== source)) m += t.bonus; }
+    if ((t = equipTactic(source, "shatter")) && (target.slowed > 0 || target.stunned > 0)) m += t.bonus;
+    if ((t = equipTactic(source, "berserk")) && source.maxHealth > 0) m += t.max * Math.max(0, Math.min(1, 1 - source.health / source.maxHealth));
+    if ((t = equipTactic(source, "glass_cannon"))) m += t.bonus;
+    if ((t = equipTactic(source, "gambler"))) m *= Math.random() < t.chance ? t.high : t.low;
+    return amount * m;
+}
+function equipTacticIn(target, source, amount) {   // a hit on a follower that no block cut: BULWARK beside it, or its own FRONTLINER
+    const a = equipTacticBulwark(target, amount); if (a !== amount || !source || !Array.isArray(target.cards)) return a;
+    const t = equipTactic(target, "frontliner"); if (!t || source.team === target.team || typeof followers === "undefined") return a;
+    const d = Math.hypot(target.x - source.x, target.y - source.y); for (const g of followers) if (g && g !== target && !g.dead && g.health > 0 && Math.hypot(g.x - source.x, g.y - source.y) < d - 0.05) return a;
+    return a * (1 - t.cut);
+}
+function equipTacticBlocked(target, source, full, amount) {   // a hit its block has just cut (from `full` to `amount`): what is left of it
+    if (!target || !Array.isArray(target.cards)) return amount;
+    { const gc = equipTactic(target, "glass_cannon"); if (gc) amount = full * (1 - gc.block); }
+    { const ls = equipTactic(target, "last_stand"); if (ls && target.maxHealth > 0 && target.health < target.maxHealth * ls.under) { amount = 0; _equipSay(target, "LAST STAND", "#8fe3ff"); } }
+    _equipTacticBlockedFx(target, source); return amount;
+}
+function _equipTacticBlockedFx(target, source) {
     if (equipTactic(target, "braced")) target._braced = true;
     const th = equipTactic(target, "thorns");
     if (th && source && source !== target && !source.dead && source.team !== target.team && typeof applyDamage === "function") { _equipSay(target, "THORNS", "#7dff9a"); applyDamage(source, Math.max(1, (target.power || 1) * th.share), target, null, true, true); }

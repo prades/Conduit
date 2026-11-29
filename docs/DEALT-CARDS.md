@@ -1,6 +1,6 @@
 # Dealt cards: card battles with a hand, and equip cards that pay off
 
-- **Status:** **Step 1 implemented in build `2026-11-17et`** (§4.1: the decks, the deal, the Ultimate by its meter, enemies that block); **the first five chance cards implemented in build `2026-11-17eu`** (§4.2) **and the next three in `2026-11-17ev`** (§4.3): the first list's eight are all in; **the tactic cards, a new family of equip cards, begun in `2026-11-17ew`** with the three that pay off blocking (§4.4); the second round's chance cards (§3.1) and the other equip effects (§3, §3.2) designed, not built. The owner's decisions of 2026-11-28/29 are §2. Everything in §3 and §4 is the agent's proposal, for the owner to approve, change or drop. No number here is approved.
+- **Status:** **Step 1 implemented in build `2026-11-17et`** (§4.1: the decks, the deal, the Ultimate by its meter, enemies that block); **the first five chance cards implemented in build `2026-11-17eu`** (§4.2) **and the next three in `2026-11-17ev`** (§4.3): the first list's eight are all in; **the tactic cards, a new family of equip cards, begun in `2026-11-17ew`** with the three that pay off blocking (§4.4), **and nine more in `2026-11-17ex`** (§4.5: position, combos, risk, momentum); the second round's chance cards (§3.1) and the other equip effects (§3, §3.2) designed, not built. The owner's decisions of 2026-11-28/29 are §2. Everything in §3 and §4 is the agent's proposal, for the owner to approve, change or drop. No number here is approved.
 - **Owner:** User (creative direction); agent (implementation support)
 - **Last updated:** 2026-11-29, branch `claude/zen-cerf-3m8mq5`, over main's build `2026-11-17es`
 - **Related docs:** `CARD-BATTLES.md` (the battles as built: every card always shown, §2.18; recharge and charge, §2.19, §2.55; BLOCK, §2.83; the hexes, §2.82), `UNIVERSAL-AND-PLAYER-CARDS.md` and `SERIES-2.md` (the equip cards as built), `ENERGY-CARDS.md`, `COMBAT.md` §7 (the damage types: each hit part physical, part elemental).
@@ -113,6 +113,27 @@ A new kind of equip card, **TACTIC** (`js/cards.js` `EQUIP_TACTICS`): **any foll
 - **The agent's, provisional, for the owner to tune or change:** every number, the rarities, the words on the cards, that any follower wears them, and that Series 2 is their pack (a pack of their own was not asked for).
 - **Not built:** a picture or a face texture for them (they are plain cards, as the Player cards are); the other nine effects of §3 and the fifteen of §3.2.
 - **Tests:** `tests/cardbattle.js`, "THE TACTIC CARDS"; the tallies in `tests/cards.js`, `tests/series2.js`, `tests/classcards.js`, `tests/playercards.js`, `tests/packs.js`. **Not playtested; not seen on the Cards screen in a browser; not seen on an iPad.**
+
+### 4.5 Nine more tactic cards as built (build `2026-11-17ex`; the owner, 2026-11-29: "Make more")
+From the lists the owner liked (§3, §3.2), on §4.4's pattern: any follower wears one; Series 2 deals them (its pool is 79 cards, 85 with BLOOM's). Twelve tactic cards in all.
+
+| Card | Rarity | Rewards | What it does |
+|---|---|---|---|
+| FLANKER | Refined | Position | +30% damage to an enemy that has another follower beside it on its far side from the wearer. |
+| FRONTLINER | Unrefined | Position | 20% less damage from an enemy while no other follower is nearer to that enemy. |
+| HIT AND RUN | Precision | Position | In a card battle, its attack done, it steps a hex back from its target. |
+| FOLLOW-UP | Refined | Combos | +25% damage to an enemy another follower has already hit this round (in real time: in the last 2 seconds). |
+| SHATTER | Refined | Combos | +40% damage to a slowed or stunned enemy. |
+| BERSERK | Precision | Risk | The lower its health, the harder it hits: up to +50% (+25% at half health). |
+| GLASS CANNON | Precision | Risk | +25% damage, but its block cuts only 25%, not half. |
+| GAMBLER | Refined | Risk | Each hit does 60% or 160% of its damage, an even chance. |
+| LAST STAND | Prototype | Momentum | Under a third of its health, a hit it blocks does nothing. |
+
+- **Changed from the liked wording, for the owner to confirm:** SHATTER was "physical hits on the frozen"; in this game a creature marked frozen is a preserved specimen that takes no damage, and a freeze in a fight is a stun, so the card counts slowed or stunned enemies and any hit. FRONTLINER was "no ally in front"; built as "no other follower nearer to the attacker". LAST STAND was "its blocks are perfect"; built as every blocked hit doing nothing while it is under a third.
+- **Stacking:** the damage bonuses of one follower's two cards add together (FLANKER and FOLLOW-UP: +55%); GAMBLER multiplies the result. They sit on top of a chance card's twist and FOCUS.
+- **The agent's, provisional:** every number, every rarity, the words.
+- **Not built, of the liked lists:** CONDUCTOR, FINISHER, PATIENCE (§3); LUCKY DRAW, STACKED DECK, MULLIGAN, SLEIGHT, SHOWSTOPPER, ENCORE, SPOTLIGHT, BODYGUARD, RELAY, CHORUS, SAPPER, PATIENT HUNTER (§3.2); OPENING HAND, DEEP POCKETS, SECOND WIND, SHIELD BASH, OPPORTUNIST, ELEMENT TUNER (§3.1). Pictures for any tactic card.
+- **Tests:** `tests/cardbattle.js`, "NINE MORE TACTIC CARDS"; the tallies in the card suites. **Not playtested; not seen on the Cards screen in a browser; not seen on an iPad.**
 
 ## 5. Open questions
 1. ~~**A recharging card and the deal**~~ *(answered 2026-11-29: "1 yes": not dealt, another in its place; §4.1)*.

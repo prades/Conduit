@@ -1631,7 +1631,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         const r = J(`(function(){ const o = {}; const { f } = __deal(1); o.kinds = ['thorns', 'braced', 'bulwark'].map(id => { const c = equipCard(id); return c.kind + '/' + c.rarity + '/' + c.pack; }).join(' '); o.label = equipKindLabel(equipCard('thorns')); o.text = equipCard('thorns').text; o.short = ['thorns', 'braced', 'bulwark'].map(id => equipShortText(equipCard(id))).join(' | ');
             o.fits = ['brawler', 'sniper', 'camper'].map(r => { f.role = r; return equipFit(f, equipCard('bulwark')); }).join(); equipFound = ['thorns']; o.wear = equipWhyNot(f, 'thorns', 0); o.you = equipPlayerWhyNot('thorns', 0); o.pool = equipPackPool(EQUIP_PACK2).filter(c => c.kind === 'tactic').length; return o; })()`);
         same(r.kinds, 'tactic/refined/series2 tactic/refined/series2 tactic/precision/series2', 'the three'); same(r.label, 'TACTIC · ANY FOLLOWER', 'its kind'); same(r.text, 'TACTIC: WHEN IT BLOCKS A HIT, THE ATTACKER TAKES 50% OF ITS ATTACK BACK', 'THORNS, its words');
-        same(r.short, 'BLOCK: HITS BACK 50% | AFTER A BLOCK: +50% ATTACK | BLOCK: ALLIES BESIDE −50%', 'the short words'); same(r.fits, ',,', 'fits every class'); same(r.wear, null, 'a follower wears it'); ok(!!r.you, 'not the player: ' + r.you); same(r.pool, 3, 'in Series 2\'s pool');
+        same(r.short, 'BLOCK: HITS BACK 50% | AFTER A BLOCK: +50% ATTACK | BLOCK: ALLIES BESIDE −50%', 'the short words'); same(r.fits, ',,', 'fits every class'); same(r.wear, null, 'a follower wears it'); ok(!!r.you, 'not the player: ' + r.you); same(r.pool, 12, 'in Series 2\'s pool (twelve since build 2026-11-17ex)');
     });
     check('THORNS: a hit it blocks hurts the attacker (half its attack), a hit it does not block does not; without the card, nothing; BRACED: after a blocked hit its next attack does half as much again, once', () => {
         const r = J(`(function(){ const o = {}; const { f, a } = __deal(2); f.health = f.maxHealth = 1e6; f.power = 20; const hitF = () => { const h = a.health; applyDamage(f, 40, a, null, false, true); return +(h - a.health).toFixed(2); };
@@ -1645,6 +1645,32 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             const nb = cardHexNb(f.x, f.y)[0]; g.x = nb[0]; g.y = nb[1]; far.x = f.x + 5; far.y = f.y; const hit = (u) => { const h = u.health; applyDamage(u, 40, a, null, false, true); return +(h - u.health).toFixed(2); };
             o.before = hit(g); __blockNow(f); o.beside = hit(g); o.far = hit(far); o.self = hit(f); return o; })()`);
         ok(r.before > 0, 'a plain hit: ' + r.before); same(r.beside, r.before / 2, 'beside the blocker'); same(r.far, r.before, 'farther off'); same(r.self, r.before / 2, 'the blocker itself: half, once');
+    });
+    group('NINE MORE TACTIC CARDS (docs/DEALT-CARDS.md §4.5; the owner, 2026-11-29: "Make more")');
+    run(`globalThis.__tac = (n) => { const r = __deal(n || 2); for (const u of followers) { u.health = u.maxHealth = 1e6; u.cards = undefined; } r.a._tacHits = null; r.a.frozen = false; r.a.slowed = 0; r.a.stunned = 0; r.out = (src) => { const h = r.a.health; applyDamage(r.a, 40, src, null, false, true); return +(h - r.a.health).toFixed(3); }; r.inn = (u) => { const h = u.health; applyDamage(u, 40, r.a, null, false, true); return +(h - u.health).toFixed(3); }; return r; };`);
+    check('every tactic card has its words and short words (42 letters at most); FLANKER: more with another follower beside the enemy on its far side, not with one on the wearer\'s side; FRONTLINER: less while it is the nearest to its attacker, not behind another', () => {
+        const r = J(`(function(){ const o = {}; o.words = EQUIP_TACTICS.every(t => { const c = equipCard(t[0]); return c && c.text.length > 20 && equipShortText(c).length > 5 && equipShortText(c).length <= 42; }); o.n = EQUIP_TACTICS.length;
+            { const { f, a, out } = __tac(2), g = followers[1]; o.base = out(f); __wear(f, ['flanker']); g.x = a.x + 30; g.y = a.y; o.alone = out(f); const dx = a.x - f.x, dy = a.y - f.y; const nb = cardHexNb(a.x, a.y).slice().sort((p, q) => ((q[0] - a.x) * dx + (q[1] - a.y) * dy) - ((p[0] - a.x) * dx + (p[1] - a.y) * dy))[0]; g.x = nb[0]; g.y = nb[1]; o.flank = out(f); g.x = f.x; g.y = f.y; o.sameSide = out(f); }
+            { const { f, a, inn } = __tac(2), g = followers[1]; g.x = a.x + 30; o.in0 = inn(f); __wear(f, ['frontliner']); o.front = inn(f); g.x = (f.x + a.x) / 2; g.y = (f.y + a.y) / 2; o.behind = inn(f); }
+            return o; })()`);
+        same(r.words, true, 'words and short words'); same(r.n, 12, 'the tactic cards'); same(r.alone, r.base, 'no ally by the enemy'); same(r.flank, +(r.base * 1.3).toFixed(3), 'flanking'); same(r.sameSide, r.base, 'an ally on its own side'); same(r.front, +(r.in0 * 0.8).toFixed(3), 'in front'); same(r.behind, r.in0, 'behind another');
+    });
+    check('FOLLOW-UP: more to an enemy another follower has hit this round, not its own earlier hit, not last round\'s; SHATTER: more to a slowed or stunned enemy; BERSERK: more the lower its health; GAMBLER: low or high by its roll', () => {
+        const r = J(`(function(){ const o = {}; { const { f, a, out } = __tac(2), g = followers[1]; o.base = out(f); __wear(f, ['follow_up']); a._tacHits = null; o.first = out(f); o.own = out(f); out(g); o.after = out(f); _cb.round++; o.next = out(f); _cb.round--; }
+            { const { f, a, out } = __tac(1); __wear(f, ['shatter']); o.plain = out(f); a.slowed = 60; o.slowed = out(f); a.slowed = 0; a.stunned = 60; o.frozen = out(f); a.stunned = 0; }
+            { const { f, a, out } = __tac(1); __wear(f, ['berserk']); o.full = out(f); f.health = f.maxHealth * 0.5; o.half = out(f); }
+            { const { f, a, out } = __tac(1); __wear(f, ['gambler']); const R = Math.random; Math.random = () => 0.9; o.low = out(f); Math.random = () => 0.1; o.high = out(f); Math.random = R; }
+            return o; })()`);
+        const b = r.base, n = (x) => +x.toFixed(3);
+        same(r.first, b, 'nobody has hit it'); same(r.own, b, 'its own earlier hit'); same(r.after, n(b * 1.25), 'after an ally\'s hit'); same(r.next, b, 'the next round'); same(r.plain, b, 'SHATTER on a plain enemy'); same(r.slowed, n(b * 1.4), 'slowed'); same(r.frozen, n(b * 1.4), 'stunned');
+        same(r.full, b, 'BERSERK at full health'); same(r.half, n(b * 1.25), 'at half'); same(r.low, n(b * 0.6), 'GAMBLER, low'); same(r.high, n(b * 1.6), 'high');
+    });
+    check('GLASS CANNON: more damage, and its block cuts a quarter, not half; LAST STAND: under a third of its health a blocked hit does nothing, over it half; HIT AND RUN: after its attack it is a hex farther from its target', () => {
+        const r = J(`(function(){ const o = {}; { const { f, a, out, inn } = __tac(1); o.base = out(f); o.in0 = inn(f); __wear(f, ['glass_cannon']); o.out = out(f); __blockNow(f); o.block = inn(f); }
+            { const { f, a, inn } = __tac(1); __wear(f, ['last_stand']); __blockNow(f); o.over = inn(f); f.health = f.maxHealth * 0.2; o.under = inn(f); }
+            { const { f, a } = __tac(1); __wear(f, ['hit_and_run']); _cb.decks.get(f).hand = [{ kind: 'basic', id: null }, { kind: 'basic', id: null }, { kind: 'basic', id: null }]; __nextTo(f, a); const d0 = Math.hypot(f.x - a.x, f.y - a.y), h = a.health; cardBattlePlay(f, 'basic', null, a, true); __land(); for (let i = 0; i < 200; i++) __live(1); o.hit = h - a.health > 0; o.d0 = +d0.toFixed(2); o.d1 = +Math.hypot(f.x - a.x, f.y - a.y).toFixed(2); }
+            return o; })()`);
+        same(r.out, +(r.base * 1.25).toFixed(3), 'GLASS CANNON\'s blow'); same(r.block, +(r.in0 * 0.75).toFixed(3), 'its block'); same(r.over, +(r.in0 * 0.5).toFixed(3), 'LAST STAND over a third: a block'); same(r.under, 0, 'under a third'); same(r.hit, true, 'HIT AND RUN: its attack landed'); ok(r.d1 > r.d0 + 0.5, 'and it stepped back: ' + r.d0 + ' then ' + r.d1);
     });
 
     console.log(failures ? `\n${failures} FAILING\n` : '\nall passing\n');
