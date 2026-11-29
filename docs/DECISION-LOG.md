@@ -3976,4 +3976,4 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - The owner: "Make the shelves fitted against the walls."
 - Built: one continuous run of display shelving along each shop wall, flush against it, corner to corner; shaped corner units where two walls meet; the runs stopping at the kiosk and at the way through. Supersedes the separate 3- and 4-long wall units with gaps (build `2026-11-17eo`).
 - Agent's choices (provisional): runs stretched from the nearest whole length (between 0.7 and 1.5 of it); corner units for 60, 90, 120 and 150 degree corners (the nearest made for a corner); none where the wall bends by less than 20 degrees (the runs just meet).
-- Status: Implemented; verified by `tests/hexfloor.js` and pictures in a real browser; not playtested. `FACILITY.md`, `CHANGELOG.md`.
+- Status: Implemented; verified by `tests/hexfloor.js`, the full run (137 suites) and pictures in a real browser; the look approved by the owner, of the pictures: "Looks good"; not playtested. `FACILITY.md`, `CHANGELOG.md`.
