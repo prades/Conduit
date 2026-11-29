@@ -180,7 +180,7 @@ function hexFloorApply(M, H) {
     // RAMPS: the two flights of steps cross the new tunnels; the curved stair moves with the stair room
     for (const r of M.ramps) {
         if (r.id === "r_arena_steps") r.zone = { rect: [360, 715, 450, 855], axis: "y", c0: 725, c1: 825, steps: 5 };
-        else if (r.id === "r_deck_door_steps") r.zone = HEXR.size ? { rect: [195, 650, 275, 855], axis: "y", c0: 660, c1: 800, steps: 7 }   /* (THE HEXAGON GROUND FLOOR: the stairs fill the triangle between area 7 and the Main Hallway's tip, from its point down to the deck's door: the owner, 2026-11-29, "that triangle cutout ... that was supposed to be where the stairs are") */ : { rect: [215, 715, 285, 855], axis: "y", c0: 725, c1: 825, steps: 5 };
+        else if (r.id === "r_deck_door_steps") r.zone = HEXR.size ? { rect: [140, 650, 275, 855], axis: "y", c0: 660, c1: 800, steps: 7, poly: [[192, 652], [255, 761], [260, 761], [260, 860], [200, 860], [200, 761], [144, 761]] }   /* (its pool side three quarters of a tile short of the pool's edge: no square tread reaches over it; the stairs' wall stands on that strip) */   /* (THE HEXAGON GROUND FLOOR: the stairs fill the triangle between area 7 and the Main Hallway's tip, from its point down to the deck's door: the owner, 2026-11-29, "that triangle cutout ... that was supposed to be where the stairs are"; then "there's gonna be a triangular looking staircase": the whole triangle, by its outline) */ : { rect: [215, 715, 285, 855], axis: "y", c0: 725, c1: 825, steps: 5 };
         else if (r.id === "r_teleport_stairs") { r.centre = mv(r.centre, [0, 1]); r.zone = Object.assign({}, r.zone, { rect: [870, 620, 945, 760] }); }
     }
 })();

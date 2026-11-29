@@ -626,6 +626,31 @@
    "kind": "grandstair"
   },
   {
+   "id": "hx_hexstairwall_1",
+   "room": "lab_hallway",
+   "shape": "poly",
+   "poly": [
+    [
+     207.16,
+     655.32
+    ],
+    [
+     267.6,
+     760.0
+    ],
+    [
+     250.28,
+     770.0
+    ],
+    [
+     189.84,
+     665.32
+    ]
+   ],
+   "status": "placed",
+   "kind": "hexstairwall"
+  },
+  {
    "id": "hx_hexwedge_1",
    "room": "lab_hallway",
    "shape": "poly",

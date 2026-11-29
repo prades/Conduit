@@ -18028,6 +18028,7 @@ const px = h => h / 73.48469228349533, PROPS = {};
 /* design/props/models/_hexstairdata.js */
 const HEX_WEDGE = [[-11.0, 5.0], [-9.0, 8.0], [-9.0, 9.0], [-4.0, 1.0], [11.0, 1.0], [11.0, 0.0], [-3.0, 0.0], [-5.0, -4.0], [-8.0, -9.0], [-9.0, -9.0], [-6.0, -4.0]];
 const HEX_STAIR = { "w": 2.4, "flights": [{ "a": [-4.9, 5.896], "b": [0.4167, 5.896], "n": [0.0, -1.0], "h0": 0, "h1": 1.295 }, { "a": [2.5633, 4.5693], "b": [4.2771, 1.1417], "n": [-0.89443, -0.44721], "h0": 1.295, "h1": 2.2283 }, { "a": [4.1274, -1.2629], "b": [2.37, -3.8991], "n": [-0.83205, 0.5547], "h0": 2.2283, "h1": 3.0 }], "lands": [{ "poly": [[1.9, 5.896], [0.4167, 5.896], [0.4167, 3.496], [2.5633, 4.5693]], "h": 1.295, "top": false }, { "poly": [[4.9, -0.104], [4.2771, 1.1417], [2.1305, 0.0684], [4.1274, -1.2629]], "h": 2.2283, "top": false }, { "poly": [[2.37, -3.8991], [1.0387, -5.896], [-0.9582, -4.5647], [0.373, -2.5678]], "h": 3.0, "top": true }], "door": { "at": [1.5878, -4.8199], "n": [-0.83205, 0.5547] } };
+const HEX_STAIRWALL = { "poly": [[-1.0779, -2.867], [1.9439, 2.367], [1.0779, 2.867], [-1.9439, -2.367]], "h0": 0.0, "h1": 2.286 };
 ;
 /* design/props/models/_items.js */
 const ITEM_3D_IDS = ["ammo_pack", "repair_kit", "flare", "power_cell", "mutagen_sample", "power_module", "mech_leg", "mech_core", "scrap_metal", "fuel_cell",
@@ -21063,6 +21064,25 @@ const STY = (function () {
         g.add(prism(inset(0.88), 0.48, S.std('#1c2530', 0.6, 0.25), 0));
         return { g };
     }
+    function stairwall() {
+        const g = G(), D = HEX_STAIRWALL, P = D.poly, geo = new T.BufferGeometry(), v = [], top = [D.h0 + 0.9, D.h1 + 0.9, D.h1 + 0.9, D.h0 + 0.9];
+        const quad = (a, b, c, d) => v.push(...a, ...b, ...c, ...a, ...c, ...d), lo = i => [P[i][0], 0, P[i][1]], hi = i => [P[i][0], top[i], P[i][1]];
+        for (let i = 0; i < 4; i++) {
+            const j = (i + 1) % 4;
+            quad(lo(i), lo(j), hi(j), hi(i));
+            quad(lo(j), lo(i), hi(i), hi(j));
+        }
+        quad(hi(0), hi(1), hi(2), hi(3));
+        quad(hi(3), hi(2), hi(1), hi(0));
+        geo.setAttribute('position', new T.Float32BufferAttribute(v, 3));
+        geo.computeVertexNormals();
+        g.add(new T.Mesh(geo, stone));
+        const a = new T.Vector3((P[0][0] + P[3][0]) / 2, top[0] + 0.03, (P[0][1] + P[3][1]) / 2), b = new T.Vector3((P[1][0] + P[2][0]) / 2, top[1] + 0.03, (P[1][1] + P[2][1]) / 2), d = b.clone().sub(a), r = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, d.length(), 8), gold);
+        r.position.copy(a.clone().add(b).multiplyScalar(0.5));
+        r.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.clone().normalize());
+        g.add(r);
+        return { g };
+    }
     function fountain() {
         const g = G(), water = S.glow('#7fe6ff', 0.75), R2 = 0.5;
         g.add(at(hexB(R2, 0.3, stone, 0.02), 0, 0, 0));
@@ -21091,6 +21111,7 @@ const STY = (function () {
     }
     KINDS.grandstair = grandstair;
     KINDS.hexwedge = wedgebed;
+    KINDS.hexstairwall = stairwall;
     KINDS.hexfountain = fountain;
     const variants = Object.keys(KINDS).concat(['hexsofa.2x1', 'hexbench.2x1', 'hexstairs', 'hexsofaart.s0', 'hexsofaart.s1', 'hexsofaart.s2']).filter(v => v !== 'hexsofa' && v !== 'hexbench').concat(USED);
     PROPS.hexequip = { variants, canvas: [1900, 1700], exposure: 0.95, build(name) {

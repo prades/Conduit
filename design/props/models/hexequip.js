@@ -243,6 +243,17 @@
     g.add(prism(P, 0.42, stone, 0)); g.add(prism(P, 0.46, gold, 0)); g.add(prism(inset(0.95), 0.47, stone, 0)); g.add(prism(inset(0.9), 0.475, S.glow('#7fe6ff', 0.6), 0)); g.add(prism(inset(0.88), 0.48, S.std('#1c2530', 0.6, 0.25), 0));
     return { g };
   }
+  // THE DECK STAIRS' WALL (HEX_STAIRWALL, _hexstairdata.js): a stone wall along the pool side of the triangle of stairs up to the Observation Deck, its top rising with the treads from
+  // a rail's height at the triangle's point to that much over the door, a gold rail on it: the stairs are cut off from the pool
+  function stairwall() {
+    const g = G(), D = HEX_STAIRWALL, P = D.poly, geo = new T.BufferGeometry(), v = [], top = [D.h0 + 0.9, D.h1 + 0.9, D.h1 + 0.9, D.h0 + 0.9];
+    const quad = (a, b, c, d) => v.push(...a, ...b, ...c, ...a, ...c, ...d), lo = i => [P[i][0], 0, P[i][1]], hi = i => [P[i][0], top[i], P[i][1]];
+    for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; quad(lo(i), lo(j), hi(j), hi(i)); quad(lo(j), lo(i), hi(i), hi(j)); } quad(hi(0), hi(1), hi(2), hi(3)); quad(hi(3), hi(2), hi(1), hi(0));
+    geo.setAttribute('position', new T.Float32BufferAttribute(v, 3)); geo.computeVertexNormals(); g.add(new T.Mesh(geo, stone));
+    const a = new T.Vector3((P[0][0] + P[3][0]) / 2, top[0] + 0.03, (P[0][1] + P[3][1]) / 2), b = new T.Vector3((P[1][0] + P[2][0]) / 2, top[1] + 0.03, (P[1][1] + P[2][1]) / 2), d = b.clone().sub(a), r = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, d.length(), 8), gold);
+    r.position.copy(a.clone().add(b).multiplyScalar(0.5)); r.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.clone().normalize()); g.add(r);
+    return { g };
+  }
   // A WALL FOUNTAIN ("a pool there with a fountain feature on the back wall"): a tall stone back, a gold spout, a sheet of water falling into a hexagon basin standing in the pool
   function fountain() {
     const g = G(), water = S.glow('#7fe6ff', 0.75), R2 = 0.5;
@@ -263,7 +274,7 @@
     const xs = F.map(p => p[0]), zs = F.map(p => p[1]), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2;
     const t = G(); t.rotation.y = -phi; t.add(inner); const g = G(); t.position.set(-cx, 0, -cz); g.add(t); return { g };
   }
-  KINDS.grandstair = grandstair; KINDS.hexwedge = wedgebed; KINDS.hexfountain = fountain;
+  KINDS.grandstair = grandstair; KINDS.hexwedge = wedgebed; KINDS.hexstairwall = stairwall; KINDS.hexfountain = fountain;
   const variants = Object.keys(KINDS).concat(['hexsofa.2x1', 'hexbench.2x1', 'hexstairs', 'hexsofaart.s0', 'hexsofaart.s1', 'hexsofaart.s2']).filter(v => v !== 'hexsofa' && v !== 'hexbench').concat(USED);
   PROPS.hexequip = { variants, canvas: [1900, 1700], exposure: 0.95, build(name) {
     const [kind, v] = name.split('.');
