@@ -4,6 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-11-29
 
+### Build `2026-11-17en` · branch `claude/start-game-project-HSh7Z` · no hole in the Observation Deck's floor by its entrance (`?hexfloor`)
+- **The report** (the owner, 2026-11-29, of `2026-11-17em`): "inside the observatory room, there is a weird hole in the floor near the entrance".
+- **The cause and fix:** the wrapping stairs' height rule (`zone.square`, js/facility.js) went on past the top, so the deck's floor either side of its door stood a tread or two low. Past the top the floor is flat at the top's height.
+- **Verified:** the deck's floor read in a real browser (every tile by the entrance at the deck's height) and seen under the low camera; the suites the change touches. **Not seen on an iPad.**
+
 ### Build `2026-11-17em` · branch `claude/start-game-project-HSh7Z` · the Observation Deck's stairs and the walls round them (`?hexfloor`)
 - The work recorded under `2026-11-17el` below from "The wedge is wall again" on, stamped anew so browsers fetch it: the wedge a wall again; the deck's stairs a quarter pyramid, each tread wrapping round the one above; the wall between the stairs and the pool a thick mass at the floor's one wall height; no recess under the stairs; walls lowered only for followers within 9 tiles of you.
 - **Verified:** the suites the change touches (`hexfloor`, `facility`, `facilityplay`, `bundle`, `view3ddry`), pushed on the owner's "Go" under the quick-pushes rule; the full run follows. **Not playtested; not seen on an iPad.**

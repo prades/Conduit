@@ -299,7 +299,7 @@ function facilityHeightAt(x, y, F) {
         // (SQUARE: treads that wrap round the top: the height goes by how far a point is from the top's middle, sideways or along, whichever is more, so each tread is a band round the one
         //  above and the top a small piece: the hexagon ground floor's stairs up to the Observation Deck. The owner, 2026-11-29: "It should wrap around the entire staircase and then the next one
         //  should maybe as well until it ends up being just a square at the top")
-        const v = z.square ? z.c1 - Math.max(Math.abs(x - z.square.cx) - z.square.hw, z.c1 - y) : z.axis === "x" ? x : y; let t = Math.max(0, Math.min(1, (v - z.c0) / ((z.c1 - z.c0) || 1)));
+        const v = z.square ? (y >= z.c1 ? z.c1 : z.c1 - Math.max(Math.abs(x - z.square.cx) - z.square.hw, z.c1 - y)) :   /* (past the top, the floor above: flat, at the top's height; it dipped either side of the door, a hole in the Observation Deck's floor by its entrance) */ z.axis === "x" ? x : y; let t = Math.max(0, Math.min(1, (v - z.c0) / ((z.c1 - z.c0) || 1)));
         if (z.steps) t = Math.round(t * z.steps) / z.steps;   // a staircase: flat treads, not a slope
         return z.hA + (z.hB - z.hA) * t;
     }
