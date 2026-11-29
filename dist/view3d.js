@@ -18026,7 +18026,9 @@ if (!T.Pass) T.Pass = class {};
 const px = h => h / 73.48469228349533, PROPS = {};
 (function () {
 /* design/props/models/_hexstairdata.js */
+const HEX_WEDGE = [[-11.0, 5.0], [-9.0, 8.0], [-9.0, 9.0], [-4.0, 1.0], [11.0, 1.0], [11.0, 0.0], [-3.0, 0.0], [-5.0, -4.0], [-8.0, -9.0], [-9.0, -9.0], [-6.0, -4.0]];
 const HEX_STAIR = { "w": 2.4, "flights": [{ "a": [-4.9, 5.896], "b": [0.4167, 5.896], "n": [0.0, -1.0], "h0": 0, "h1": 1.295 }, { "a": [2.5633, 4.5693], "b": [4.2771, 1.1417], "n": [-0.89443, -0.44721], "h0": 1.295, "h1": 2.2283 }, { "a": [4.1274, -1.2629], "b": [2.37, -3.8991], "n": [-0.83205, 0.5547], "h0": 2.2283, "h1": 3.0 }], "lands": [{ "poly": [[1.9, 5.896], [0.4167, 5.896], [0.4167, 3.496], [2.5633, 4.5693]], "h": 1.295, "top": false }, { "poly": [[4.9, -0.104], [4.2771, 1.1417], [2.1305, 0.0684], [4.1274, -1.2629]], "h": 2.2283, "top": false }, { "poly": [[2.37, -3.8991], [1.0387, -5.896], [-0.9582, -4.5647], [0.373, -2.5678]], "h": 3.0, "top": true }], "door": { "at": [1.5878, -4.8199], "n": [-0.83205, 0.5547] } };
+const HEX_STAIRWALL = { "poly": [[-1.0779, -2.867], [1.9439, 2.367], [1.0779, 2.867], [-1.9439, -2.367]], "h0": 0.0, "h1": 2.286 };
 ;
 /* design/props/models/_items.js */
 const ITEM_3D_IDS = ["ammo_pack", "repair_kit", "flare", "power_cell", "mutagen_sample", "power_module", "mech_leg", "mech_core", "scrap_metal", "fuel_cell",
@@ -20978,6 +20980,50 @@ const STY = (function () {
             g.add(at(cbox(0.4, px(10), 0.08, 0.04, fabDk), x, seatH + px(9), -0.12));
         return { g };
     }
+    const ART = [['#0f2f3a', '#2ec7b0', '#dff8ff'], ['#1a1236', '#9a5cff', '#e9dcff'], ['#33200c', '#f2b13a', '#fff3d6']];
+    function sofaart(i) {
+        const B = sofa(), g = B.g, c = ART[i % 3], gold2 = S.std('#d9b45a', 0.85, 0.3);
+        g.add(at(cbox(1.5, 0.74, 0.05, 0.012, gold2), 0, 1.22, -0.33));
+        const cv = decal(1.36, 0.6, (x, w, h) => {
+            x.fillStyle = c[0];
+            x.fillRect(0, 0, w, h);
+            x.fillStyle = c[1];
+            if (i % 3 === 0) {
+                x.fillRect(0, h * 0.55, w, h * 0.45);
+                x.fillStyle = c[2];
+                x.fillRect(0, h * 0.53, w, h * 0.03);
+                x.beginPath();
+                x.arc(w * 0.7, h * 0.3, h * 0.12, 0, 7);
+                x.fill();
+            }
+            else if (i % 3 === 1) {
+                x.beginPath();
+                x.moveTo(w * 0.5, h * 0.1);
+                x.lineTo(w * 0.62, h * 0.5);
+                x.lineTo(w * 0.5, h * 0.9);
+                x.lineTo(w * 0.38, h * 0.5);
+                x.fill();
+                x.fillStyle = c[2];
+                x.beginPath();
+                x.moveTo(w * 0.5, h * 0.1);
+                x.lineTo(w * 0.56, h * 0.5);
+                x.lineTo(w * 0.5, h * 0.9);
+                x.fill();
+            }
+            else {
+                x.beginPath();
+                x.arc(w * 0.5, h * 0.62, h * 0.34, 0, 7);
+                x.fill();
+                x.fillStyle = c[0];
+                x.fillRect(0, h * 0.62, w, h);
+                x.fillStyle = c[2];
+                for (let k = 0; k < 4; k++)
+                    x.fillRect(w * 0.2, h * (0.68 + k * 0.07), w * 0.6, h * 0.02);
+            }
+        });
+        g.add(at(cv, 0, 1.22, -0.3));
+        return { g };
+    }
     function table() {
         const g = G();
         g.add(at(hexB(R * 0.32, px(9), steelDk, 0.01), 0, 0, 0));
@@ -21194,6 +21240,37 @@ const STY = (function () {
         }
         return { g };
     }
+    function wedgebed() {
+        const g = G(), P = HEX_WEDGE, leaf = S.std('#3f9a52', 0, 0.7), leafDk = S.std('#2b6e3a', 0, 0.75), cx = P.reduce((a, q) => a + q[0], 0) / P.length, cz = P.reduce((a, q) => a + q[1], 0) / P.length, inset = k => P.map(q => [cx + (q[0] - cx) * k, cz + (q[1] - cz) * k]);
+        const inside = (x, z, Q) => { let c = false; for (let i = 0, j = Q.length - 1; i < Q.length; j = i++)
+            if ((Q[i][1] > z) !== (Q[j][1] > z) && x < (Q[j][0] - Q[i][0]) * (z - Q[i][1]) / (Q[j][1] - Q[i][1]) + Q[i][0])
+                c = !c; return c; };
+        g.add(prism(P, 0.42, stone, 0));
+        g.add(prism(P, 0.46, gold, 0));
+        g.add(prism(inset(0.95), 0.47, stone, 0));
+        g.add(prism(inset(0.9), 0.475, S.glow('#7fe6ff', 0.6), 0));
+        g.add(prism(inset(0.88), 0.48, S.std('#1c2530', 0.6, 0.25), 0));
+        return { g };
+    }
+    function stairwall() {
+        const g = G(), D = HEX_STAIRWALL, P = D.poly, geo = new T.BufferGeometry(), v = [], top = [D.h0 + 0.9, D.h1 + 0.9, D.h1 + 0.9, D.h0 + 0.9];
+        const quad = (a, b, c, d) => v.push(...a, ...b, ...c, ...a, ...c, ...d), lo = i => [P[i][0], 0, P[i][1]], hi = i => [P[i][0], top[i], P[i][1]];
+        for (let i = 0; i < 4; i++) {
+            const j = (i + 1) % 4;
+            quad(lo(i), lo(j), hi(j), hi(i));
+            quad(lo(j), lo(i), hi(i), hi(j));
+        }
+        quad(hi(0), hi(1), hi(2), hi(3));
+        quad(hi(3), hi(2), hi(1), hi(0));
+        geo.setAttribute('position', new T.Float32BufferAttribute(v, 3));
+        geo.computeVertexNormals();
+        g.add(new T.Mesh(geo, stone));
+        const a = new T.Vector3((P[0][0] + P[3][0]) / 2, top[0] + 0.03, (P[0][1] + P[3][1]) / 2), b = new T.Vector3((P[1][0] + P[2][0]) / 2, top[1] + 0.03, (P[1][1] + P[2][1]) / 2), d = b.clone().sub(a), r = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, d.length(), 8), gold);
+        r.position.copy(a.clone().add(b).multiplyScalar(0.5));
+        r.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.clone().normalize());
+        g.add(r);
+        return { g };
+    }
     function fountain() {
         const g = G(), water = S.glow('#7fe6ff', 0.75), R2 = 0.5;
         g.add(at(hexB(R2, 0.3, stone, 0.02), 0, 0, 0));
@@ -21208,7 +21285,7 @@ const STY = (function () {
     }
     const KINDS = { hexrack: rack, hexpallet: pallet, hexsofa: sofa, hextable: table, hexcoffee: coffee, hexbench: bench, hexrail: rail, hexhatch: hatch };
     const CORNERS = { hexcool: cool, hexshelf: shelf, hexplanter: planter, hexrelay: relay, hexflood: flood };
-    const USED = ['hexcool120r3', 'hexcool120r7', 'hexplanter120r1', 'hexplanter120r3', 'hexplanter120r5'];
+    const USED = ['hexcool120r3', 'hexcool120r7'];
     function turnedCorner(kind, foot, r12) {
         const inner = CORNERS[kind](foot).g, phi = r12 * PI / 6, F = FOOT[foot].map(([x, z]) => [x * Math.cos(phi) - z * Math.sin(phi), x * Math.sin(phi) + z * Math.cos(phi)]);
         const xs = F.map(p => p[0]), zs = F.map(p => p[1]), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2;
@@ -21221,10 +21298,14 @@ const STY = (function () {
         return { g };
     }
     KINDS.grandstair = grandstair;
+    KINDS.hexwedge = wedgebed;
+    KINDS.hexstairwall = stairwall;
     KINDS.hexfountain = fountain;
-    const variants = Object.keys(KINDS).concat(['hexsofa.2x1', 'hexbench.2x1', 'hexstairs']).filter(v => v !== 'hexsofa' && v !== 'hexbench').concat(USED);
-    PROPS.hexequip = { variants, canvas: [1900, 1700], exposure: 0.95, build(name) {
+    const variants = Object.keys(KINDS).concat(['hexsofa.2x1', 'hexbench.2x1', 'hexstairs', 'hexsofaart.s0', 'hexsofaart.s1', 'hexsofaart.s2']).filter(v => v !== 'hexsofa' && v !== 'hexbench').concat(USED);
+    PROPS.hexequip = { variants, canvas: [2600, 2200], exposure: 0.95, build(name) {
             const [kind, v] = name.split('.');
+            if (kind === 'hexsofaart')
+                return sofaart(+(v || 's0').slice(1));
             if (KINDS[kind])
                 return KINDS[kind]();
             if (kind === 'hexstairs')
