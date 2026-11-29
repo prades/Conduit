@@ -3966,7 +3966,7 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Agent's choices (provisional): aisles of at least 1.6 tiles; two rows (all that fit with the mech bay kept in the middle and the way through its south side clear); the corner shelving kept; the crates at the first row's west end.
 - Status: Implemented; verified by `tests/hexfloor.js` and pictures in a real browser; not playtested. `FACILITY.md`, `CHANGELOG.md`, `OPEN-QUESTIONS.md`.
 
-## DECISION: The hexagon floor's Warehouse becomes a Gift Shop (2026-11-29, build `2026-11-17em`, branch `claude/friendly-thompson-w581x0`)
+## DECISION: The hexagon floor's Warehouse becomes a Gift Shop (2026-11-29, build `2026-11-17eo`, branch `claude/friendly-thompson-w581x0`)
 - The owner: "I'm liking the aesthetic of the whole building and its elegance. I think I might want to change this into a gift shop. Turn those racks into display shelves and rearrange them and add like a payment kiosk and some sort of display but keep the shelves blank."
 - Built: a new sheet of shop pieces (wall displays, display islands, a payment kiosk, a glass showcase with a crystal), blank shelves, its corners bare (no corner planters: the owner's "the worst looking plants", of the planters elsewhere); the racks, crates, barrels, cart, locker and corner shelving gone. Supersedes the same day's straight racks (build `2026-11-17el`).
 - Agent's choices (provisional, for the owner's eye): every look (white, brass, soft cyan); the islands in two rows as the racks were; the kiosk by the way in from the stairs; the showcase west of the mech bay, its crystal; the mech bay left in the middle; nothing for sale yet.

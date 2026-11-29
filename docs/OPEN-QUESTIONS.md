@@ -967,7 +967,7 @@ Designed by the owner the same day (§2.1 to §2.25: each follower's own basic a
 2. **The falls and the arch's stream** keep the 2D's toxic green beside the olive water. Should they follow the look?
 3. **The clean water** is the agent's: the game's clean `#2a8aa8` a quarter of the way to the olive (`#327e85`). To judge on an iPad.
 
-## The Gift Shop (build `2026-11-17em`, 2026-11-29; `FACILITY.md`, the hexagon ground floor; it replaced the Warehouse's straight racks of `2026-11-17el` the same day)
+## The Gift Shop (build `2026-11-17eo`, 2026-11-29; `FACILITY.md`, the hexagon ground floor; it replaced the Warehouse's straight racks of `2026-11-17el` the same day)
 1. **The mech bay** still stands in the middle of the shop (a station): move it out of the shop?
 2. **The islands** are in two rows across the north half, as the racks were: another arrangement (round the showcase, angled)?
 3. **The showcase's crystal:** keep it, or a different thing on show?

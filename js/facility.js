@@ -138,6 +138,7 @@ function _facilityBuild(ex) {
         if (r.zone) { const a = _facP([r.zone.rect[0], r.zone.rect[1]]), b = _facP([r.zone.rect[2], r.zone.rect[3]]); const bl = r.between_levels || [0, 0];
             o.zone = { x0: Math.min(a[0], b[0]), y0: Math.min(a[1], b[1]), x1: Math.max(a[0], b[0]), y1: Math.max(a[1], b[1]), axis: r.zone.axis, c0: one(r.zone.c0), c1: one(r.zone.c1), steps: r.zone.steps | 0, hA: levelH.get(bl[0]) || 0, hB: levelH.get(bl[1]) || 0 };
             if (r.zone.poly) o.zone.poly = r.zone.poly.map(q => [q[0] / s + 0.5, q[1] / s + 0.5]);   /* (poly: the slope only inside this outline, sketch px: a staircase that is not a rectangle, the hexagon ground floor's triangle of stairs) */
+            if (r.zone.square) o.zone.square = { cx: r.zone.square.cx / s + 0.5, hw: r.zone.square.hw };   /* (square: the treads wrap round the top, see facilityHeightAt) */
             if (r.zone.round) { const c = _facP(r.zone.round.c); o.zone.round = { cx: c[0], cy: c[1], r0: r.zone.round.r0, r1: r.zone.round.r1 }; } }   // (a BOWL: the height goes by how far from a centre, not along an axis: the sewer dungeon's round pool, docs/SEWER-DUNGEON.md)
         return o; });
     const candRamps = ((M.candidates && M.candidates.ramps) || []).map(r => Object.assign({}, r, { at: _facP(r.at) }));
@@ -295,7 +296,10 @@ function facilityHeightAt(x, y, F) {
     for (const r of F.ramps) {
         const z = r.zone; if (!z || x < z.x0 || x > z.x1 || y < z.y0 || y > z.y1 || (z.poly && !facilityPointInPoly(x, y, z.poly))) continue;
         if (z.round) { const d = Math.hypot(x - z.round.cx, y - z.round.cy), r0 = z.round.r0; if (d >= r0) continue; const D = Math.max(1e-6, z.hA - z.hB), R = (r0 * r0 + D * D) / (2 * D); return z.hB + R - Math.sqrt(R * R - d * d); }   // (a bowl: a cap of a sphere, as deep in its middle as the two levels are apart, up to the higher level at its rim)
-        const v = z.axis === "x" ? x : y; let t = Math.max(0, Math.min(1, (v - z.c0) / ((z.c1 - z.c0) || 1)));
+        // (SQUARE: treads that wrap round the top: the height goes by how far a point is from the top's middle, sideways or along, whichever is more, so each tread is a band round the one
+        //  above and the top a small piece: the hexagon ground floor's stairs up to the Observation Deck. The owner, 2026-11-29: "It should wrap around the entire staircase and then the next one
+        //  should maybe as well until it ends up being just a square at the top")
+        const v = z.square ? (y >= z.c1 ? z.c1 : z.c1 - Math.max(Math.abs(x - z.square.cx) - z.square.hw, z.c1 - y)) :   /* (past the top, the floor above: flat, at the top's height; it dipped either side of the door, a hole in the Observation Deck's floor by its entrance) */ z.axis === "x" ? x : y; let t = Math.max(0, Math.min(1, (v - z.c0) / ((z.c1 - z.c0) || 1)));
         if (z.steps) t = Math.round(t * z.steps) / z.steps;   // a staircase: flat treads, not a slope
         return z.hA + (z.hB - z.hA) * t;
     }
