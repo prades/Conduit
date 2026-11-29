@@ -4002,3 +4002,9 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Decision: the class sets begin with five cards, one copy each in a deck: HEAVY BLOW and GUARD BREAK (Brawlers), ELEMENTAL SURGE (Mages), PERFECT BLOCK and COUNTER (Technicians). The second round of ideas is recorded as liked, not as rules.
 - The agent's, provisional: every number, which class has which, the words. THORNS (the owner's example) waits for an equip card to live on.
 - Status: Implemented (build `2026-11-17eu`); verified by `tests/cardbattle.js`; not playtested. `DEALT-CARDS.md` §2.10, §3.1, §4.2; `CHANGELOG.md`.
+
+## DECISION: Three more chance cards: QUICK STEP, FOCUS, RALLY (2026-11-29, build `2026-11-17ev`, branch `claude/zen-cerf-3m8mq5`)
+- Context: the owner, 2026-11-29, of the first five chance cards: "I like it, good direction."
+- Decision: the last three of the first list are built on the same pattern: QUICK STEP (Brawlers), FOCUS (Mages), RALLY (Technicians).
+- The agent's, provisional: every number, which class has which, the words.
+- Status: Implemented (build `2026-11-17ev`); verified by `tests/cardbattle.js`; not playtested. `DEALT-CARDS.md` §4.3; `CHANGELOG.md`.

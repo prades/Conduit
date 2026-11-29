@@ -154,7 +154,7 @@ function _cbSettle() {
     for (const f of _cbSquad()) { f._nearestEnemy = null; f._enemyCacheFrame = 0; }
 }
 function _cbBegin(foe, far) {
-    _cbBlockClear(); _cbFoeBlockClear(); if (_cb.decks) _cb.decks.clear(); _cb.squad = _cbSquadNow(); _cb.out = new Set(); _cb.slots = new Map(); _cb.lay = null; _cb.snap = false; _cb.grudge = new Map(); _cb.pushQ = [];
+    _cbBlockClear(); _cbFocusClear(); _cbFoeBlockClear(); if (_cb.decks) _cb.decks.clear(); _cb.squad = _cbSquadNow(); _cb.out = new Set(); _cb.slots = new Map(); _cb.lay = null; _cb.snap = false; _cb.grudge = new Map(); _cb.pushQ = [];
     _cb.foes = _cbGroup(foe); _cb.target = foe; _cb.t = _cbF(); _cb.startHit = false; _cb.antStart = false; _cbCentre(); _cbSettle();
     if (typeof battleViewDrop === "function") battleViewDrop();
     if (far) { _cb.phase = "walk"; if (typeof facilityWalkTo === "function") facilityWalkTo(foe.x, foe.y); }
@@ -299,7 +299,7 @@ function _cbKillText() {
     for (const a of _cb.foes) { if (!a || !a.dead || a._cbXpSaid) continue; a._cbXpSaid = true; if (a.noReward) continue;
         const n = killXp(a); if (n > 0) floatingTexts.push({ world: true, x: a.x, y: a.y, text: "+" + n + " XP", color: "#ffe733", size: CARD_BATTLE.killText.size, life: CARD_BATTLE.killText.life, vy: -0.02, _cbBig: true }); }
 }
-function cardBattleEnd() { if (_cb.phase === "off" || _cb.phase === "end") return false; _cb.intro = null; _cbBlockClear(); _cbFoeBlockClear();
+function cardBattleEnd() { if (_cb.phase === "off" || _cb.phase === "end") return false; _cb.intro = null; _cbBlockClear(); _cbFocusClear(); _cbFoeBlockClear();
     if (_cb.antStart) { _cb.antStart = false; _cbAnts.at = _cbF(); _cbAnts.place = _cbAntPlace(); }   // (THE ANTS' LIMIT, §2.84: its 5 minutes from here, and the place it left you in)
     _cbKillText();   // (the last kill's experience, as the battle ends)
     if (typeof cardShapeStays === "function") cardShapeStays("end");   // (the areas that stay close, and the draws and bracing end: §2.48)
@@ -1067,10 +1067,13 @@ function cardBattlePlay(f, kind, id, target, fire) {
     let chance = null;
     if (kind === "chance") {
         chance = CARD_CHANCE[id]; if (!chance || !cardBattleCards(f).some(c => c.kind === "chance" && c.id === id && c.ready)) return false;
-        if (chance.guard) {
-            f._cbBlock = true; f._blockUntil = 0; f._cbPerfect = !!chance.perfect; f._cbCounter = !!chance.counter; _cb.acted.add(f);
+        if (chance.self) {
+            if (chance.guard) { f._cbBlock = true; f._blockUntil = 0; f._cbPerfect = !!chance.perfect; f._cbCounter = !!chance.counter; }
+            if (chance.focus) { f._cbFocus = chance.focus; if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: f.x, y: f.y, text: "FOCUS", color: "#ffe733", size: 13, life: 50, vy: -0.04 }); }
+            if (chance.rally) _cbRally(f, chance);
+            _cb.acted.add(f);
             _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 " + chance.name, until: _cbF() + 120 };
-            if (typeof elementEffects !== "undefined") elementEffects.push({ type: "ring", x: f.x, y: f.y, radius: 0.9, color: chance.counter ? "#ffe733" : CARD_BATTLE_BLOCK.col, life: 34 });
+            if (typeof elementEffects !== "undefined") elementEffects.push({ type: "ring", x: f.x, y: f.y, radius: 0.9, color: chance.guard && !chance.counter ? CARD_BATTLE_BLOCK.col : chance.rally ? "#7dff9a" : "#ffe733", life: 34 });
             _cbAfterAct(_cbF()); _cbRefresh(); return true;
         }
         kind = "basic"; id = null; fire = true;   // (its basic attack from here, with no charge)
@@ -1108,6 +1111,7 @@ function cardBattlePlay(f, kind, id, target, fire) {
         const walk = _cbWalkPath(f, reachT, kind, id);
         if (!walk) return say("NO WAY THROUGH");
         _cb.turn = { who: "act", f, kind, id: kind === "move" ? id : null, target, t0: _cbF(), hit: 0, fired: false, saved: null, walk, wi: 0, arrived: 0 }; _cb.acted.add(f);
+        if (chance && chance.step) { _cb.turn.quick = true; _cb.turn.chance = chance.name; }   // (QUICK STEP: its hit follows its walk, _cbQuickHit)
         _cbRefresh(); return true;
     }
     const S = def && _cb.lay && typeof cardShapeFor === "function" ? cardShapeFor(f, kind, id, aimK === "any" ? null : aim) : null;
@@ -1146,7 +1150,7 @@ function cardBattlePlay(f, kind, id, target, fire) {
 function _cbActEnd() {
     const T = _cb.turn; if (!T || T.who !== "act") return;
     const f = T.f; if (f && T.saved) { f.alt = T.saved.alt; f.altBoth = T.saved.both; f._altWind = 0; f._altTurn = false; }
-    if (f) f._cbMod = null;   // (a chance card's twist ends with its turn, landed or not)
+    if (f) { f._cbMod = null; if (!T.walk && T.kind !== "serum") f._cbFocus = 0; }   // (a chance card's twist ends with its turn, landed or not; FOCUS is spent by the attack it doubled)
 }
 function _cbFoesTurn(run) {
     const queue = _cb.foes.filter(_cbFoeOk).sort((p, q) => (q.baseMoveSpeed || q.moveSpeed || 0) - (p.baseMoveSpeed || p.moveSpeed || 0));   // fastest first (§2.20)
@@ -1215,7 +1219,7 @@ function _cbTurnTick() {
     if (T.who === "act" && T.kind === "serum") { if (f0 - T.last >= CARD_BATTLE.beat * 2 || !_cb.foes.some(_cbFoeIn)) _cbAfterAct(f0); return; }   // (the Mutator's serum, §2.70: its healing seen a moment, then the next turn)
     if (T.who === "act") {
         const f = T.f, el = f0 - T.t0, live = _cb.foes.some(_cbFoeIn);   // (held inside one of yours, they are still in it: an Ultimate that swallows them all has its turn out, §2.64)
-        if (T.walk) { if (_cbWalkTick(T, f) || !live) _cbAfterAct(f0); return; }   // (its walk, §2.39: then the enemies, as after a card)
+        if (T.walk) { if (_cbWalkTick(T, f) || !live) { if (T.quick && live && _cbQuickHit(T)) return; _cbAfterAct(f0); } return; }   // (QUICK STEP: its hit after its walk; its walk, §2.39: then the enemies, as after a card)
         if (_cb.lay && !(T.kind === "ult" && T.shape && T.shape.def.kind === "cone")) _cbTether(T, f);   // (WAVE MAKER moves up behind its waves at a walk: not held to its square, its new one after, §2.64)
         if (T.kind === "move" && f._altLive) T.fired = true;
         const landed = T.hit && f0 - T.hit >= C.beat;
@@ -1386,10 +1390,31 @@ const CARD_CHANCE = {
     heavy_blow:    { name: "HEAVY BLOW", role: "brawler", attack: true, mult: 1.5, w: 0, push: 1, fx: "Its basic hit, half as hard again, all physical. The enemy is pushed a hex away." },
     guard_break:   { name: "GUARD BREAK", role: "brawler", attack: true, mult: 1, breaks: true, fx: "Its basic hit. A block does not halve it, and the enemy's block is broken." },
     elem_surge:    { name: "ELEMENTAL SURGE", role: "sniper", attack: true, mult: 1.5, w: 1, fx: "Its basic hit, half as hard again, all elemental. No charge: it goes off at once." },
-    perfect_block: { name: "PERFECT BLOCK", role: "camper", guard: true, perfect: true, fx: "A block: the first blow on it does nothing, the rest half, until its next turn." },
-    counter:       { name: "COUNTER", role: "camper", guard: true, counter: true, fx: "A block: the first enemy to hit it takes its own basic hit back." },
+    perfect_block: { name: "PERFECT BLOCK", role: "camper", self: true, guard: true, perfect: true, fx: "A block: the first blow on it does nothing, the rest half, until its next turn." },
+    counter:       { name: "COUNTER", role: "camper", self: true, guard: true, counter: true, fx: "A block: the first enemy to hit it takes its own basic hit back." },
+    // THE NEXT THREE (build 2026-11-17ev; the last of the first list the owner liked, docs/DEALT-CARDS.md §4.3). The agent's, provisional: every number, who has which, their words.
+    //   QUICK STEP (Brawlers)  out of reach, it walks into reach and still hits, the same turn (any other card's walk is its whole turn, §2.39)
+    //   FOCUS (Mages)          no attack this turn; its next attack does twice the damage
+    //   RALLY (Technicians)    its two nearest allies are healed 15% of their health (alone, itself)
+    quick_step:    { name: "QUICK STEP", role: "brawler", attack: true, mult: 1, step: true, fx: "Out of reach? It moves in and still lands its basic hit, the same turn." },
+    focus:         { name: "FOCUS", role: "sniper", self: true, focus: 2, fx: "It gathers itself: no attack this turn, and its next attack does twice the damage." },
+    rally:         { name: "RALLY", role: "camper", self: true, rally: 0.15, allies: 2, fx: "Its two nearest allies are healed a little (15% of their health)." },
 };
 CARD_BATTLE.chance = true;
+function _cbFocusClear() { if (typeof followers !== "undefined" && followers) for (const f of followers) if (f) f._cbFocus = 0; }
+function cardBattleFocus(source, target) { return source && source._cbFocus > 1 && _cb.phase === "on" && _cb.foes.indexOf(target) >= 0 ? source._cbFocus : 1; }   // (js/helpers.js applyDamage: FOCUS on its next attack)
+function _cbRally(f, C) {   // RALLY: its nearest allies of the squad mended (alone, itself)
+    let near = _cbSquad().filter(g => g && g !== f && !g.dead && g.health > 0).sort((a, b) => Math.hypot(a.x - f.x, a.y - f.y) - Math.hypot(b.x - f.x, b.y - f.y)).slice(0, C.allies); if (!near.length) near = [f];
+    for (const g of near) { if (typeof healUnit === "function") healUnit(g, g.maxHealth * C.rally, f); if (typeof elementEffects !== "undefined") elementEffects.push({ type: "ring", x: g.x, y: g.y, radius: 0.7, color: "#7dff9a", life: 30 }); }
+    return near.length;
+}
+function _cbQuickHit(T) {   // QUICK STEP, its walk over: its basic hit now, if it can land it from here
+    const f = T.f, t = T.target; if (!f || !t || !_cbFoeOk(t) || !_cbCanHit(f, t, "basic", null)) return false;
+    const def = typeof cardShapeDef === "function" ? cardShapeDef(f, "basic", null) : null, aimK = def ? cardShapeAim(def) : "foe", q = _cbSq(t), h = cardHex(q[0], q[1]);
+    const S = def && _cb.lay && typeof cardShapeFor === "function" ? cardShapeFor(f, "basic", null, aimK === "any" ? null : aimK === "tile" ? { x: h[0], y: h[1], tile: true } : t) : null; if (S && !S.ok) return false;
+    _cb.turn = { who: "act", f, kind: "basic", id: null, target: t, t0: _cbF(), hit: 0, fired: false, saved: { alt: f.alt || null, both: !!f.altBoth }, shape: S, chance: T.chance };
+    f.alt = null; f.altBoth = false; f._altWind = 0; f._nearestEnemy = S && S.main ? S.main : t; f._enemyCacheFrame = 0; _cbRefresh(); return true;
+}
 function _cbChanceIds(f) { if (!CARD_BATTLE.chance || !f || f.isClone) return []; const r = _cbRole(f); return Object.keys(CARD_CHANCE).filter(id => CARD_CHANCE[id].role === r); }
 function _cbChanceCard(f, id, acted) { const C = CARD_CHANCE[id]; return C ? { kind: "chance", id, tag: "CHANCE", name: C.name, fx: C.fx, ready: !acted, done: !!acted, turns: 0, col: _cbCol(f), chargeT: 0, recharge: 0 } : null; }
 // (js/helpers.js applyDamage asks these: a chance card's twist on its follower's blow, and a guard card's on the blow it takes)
@@ -1590,7 +1615,7 @@ function _cbFoeTileDraw(V) {
 function _cbDragAim(D, ev) {
     if (_cbOverBand(ev)) { D.foe = null; return null; }   // (back over the cards: nothing aimed, no square lit)
     const foe = _cbDragFoe(ev) || _cbFoeOnTileAt(ev), def = D.kind !== "walk" && typeof cardShapeDef === "function" ? cardShapeDef(D.f, D.kind === "chance" ? "basic" : D.kind, D.kind === "chance" ? null : D.id) : null, k = D.kind === "walk" ? "tile" : def ? cardShapeAim(def) : "foe";
-    const guardCard = D.kind === "block" || (D.kind === "chance" && !!CARD_CHANCE[D.id] && !!CARD_CHANCE[D.id].guard);
+    const guardCard = D.kind === "block" || (D.kind === "chance" && !!CARD_CHANCE[D.id] && !!CARD_CHANCE[D.id].self);
     D.foe = D.kind === "walk" || D.kind === "pass" || D.kind === "serum" || guardCard ? null : foe;   // (a MOVE card aims at no enemy: its square is taken, shown red, not lit gold: §2.56; HOLD FIRE at none, §2.66, nor the Mutator's serum, §2.70)
     if (D.kind === "pass" || D.kind === "serum" || guardCard) return true;   // (BLOCK at none: §2.83)
     if (k === "foe") return foe;
@@ -1609,7 +1634,7 @@ function cardBattlePreview(f, kind, id, target) {
     if (typeof player !== "undefined" && f === player) return null;
     if (kind === "block") return { text: "BLOCKS \u00b7 HALF DAMAGE", ok: "now" };   // (§2.83)
     const chanceP = kind === "chance" ? CARD_CHANCE[id] : null; if (kind === "chance" && !chanceP) return null;
-    if (chanceP && chanceP.guard) return { text: chanceP.name, ok: "now" };
+    if (chanceP && chanceP.self) return { text: chanceP.name, ok: "now" };
     if (chanceP) { kind = "basic"; id = null; }   // (an attack chance card reaches as its basic attack does, and never charges)
     const live = _cb.foes.filter(_cbFoeOk); if (!live.length) return null;
     const def = typeof cardShapeDef === "function" ? cardShapeDef(f, kind, id) : null, aimK = kind === "walk" ? "tile" : def ? cardShapeAim(def) : "foe";
@@ -1621,12 +1646,13 @@ function cardBattlePreview(f, kind, id, target) {
     if (aimK === "tile" && !aim) { if (!foe) return null; const q = _cbSq(foe), h = cardHex(q[0], q[1]); aim = { x: h[0], y: h[1], tile: true }; }
     if (aimK === "foe") aim = foe;
     const reachT = aimK === "tile" ? aim : foe;
-    if (kind !== "ult" && _cb.lay && aimK !== "any" && !_cbCanHit(f, reachT, kind, id)) return _cbWalkPath(f, reachT, kind, id) ? { text: "MOVES IN FIRST", ok: "walk" } : { text: "NO WAY THROUGH", ok: "no" };
+    if (kind !== "ult" && _cb.lay && aimK !== "any" && !_cbCanHit(f, reachT, kind, id)) return _cbWalkPath(f, reachT, kind, id) ? { text: chanceP && chanceP.step ? "MOVES IN, THEN HITS" : "MOVES IN FIRST", ok: "walk" } : { text: "NO WAY THROUGH", ok: "no" };
     const S = def && _cb.lay && typeof cardShapeFor === "function" ? cardShapeFor(f, kind, id, aimK === "any" ? null : aim) : null;
     if (S && !S.ok) return { text: S.why || "NOTHING TO HIT", ok: "no" };
     const ct = chanceP ? 0 : _cbChargeTurns(f, kind, id);
     if (ct > 0) return { text: "CHARGES \u00b7 LANDS IN " + ct + (ct === 1 ? " TURN" : " TURNS"), ok: "later" };
-    if (foe && foe._cbBlock) return { text: chanceP && chanceP.breaks ? "HITS NOW \u00b7 BREAKS ITS BLOCK" : "HITS NOW \u00b7 IT BLOCKS: HALF", ok: "now" };   // (ENEMIES BLOCK TOO)
+    if (foe && foe._cbBlock) return { text: chanceP && chanceP.breaks ? "HITS NOW \u00b7 BREAKS ITS BLOCK" : "HITS NOW \u00b7 IT BLOCKS: HALF", ok: "now" };
+    if (f._cbFocus > 1) return { text: "HITS NOW \u00b7 FOCUSED: TWICE", ok: "now" };   // (ENEMIES BLOCK TOO)
     return { text: "HITS NOW", ok: "now" };
 }
 const CARD_BATTLE_TELL = { now: "#3dffb0", later: "#ffe733", walk: "#7fd4ff", no: "#ff5a5a" };   // the word's colour for each (agent's choice, provisional)
@@ -1659,4 +1685,4 @@ function _cbYouThumb(cv, col) {
     g.fillStyle = "#3dffb0"; g.fillRect(w * 0.28, h * 0.42, w * 0.16, h * 0.07); g.fillRect(w * 0.56, h * 0.42, w * 0.16, h * 0.07);   // (its two eyes)
     g.fillStyle = col || "#ffb347"; g.fillRect(w * 0.4, h * 0.78, w * 0.2, h * 0.08);   // (its neck)
 }
-function cardBattleReset() { _cbBlockClear(); _cbFoeBlockClear(); if (_cb.decks) _cb.decks.clear(); _cb.intro = null; _cb.antStart = false; _cbAnts.n = 0; _cbAnts.at = -1e9; _cbAnts.place = null; _cb.youActed = false; _cb.shooting = false; _cb.serums = []; _cb.snap = false; if (typeof cardShapeStays === "function") cardShapeStays("end"); if (typeof cardUltEnd === "function") cardUltEnd(); _cbActEnd(); _cb.turn = null; _cb.pushQ = []; _cb.grudge = new Map(); _cb.cd.clear(); _cb.round = 0; if (_cb.acted) _cb.acted.clear(); if (_cb.charge) _cb.charge.clear(); _cb.slots = new Map(); _cb.lay = null; _cb.squad = null; _cb.out = new Set(); _cb.phase = "off"; _cb.foes = []; _cb.k = 0; _cb.black = 0; _cb.target = null; _cbDom(); }
+function cardBattleReset() { _cbBlockClear(); _cbFocusClear(); _cbFoeBlockClear(); if (_cb.decks) _cb.decks.clear(); _cb.intro = null; _cb.antStart = false; _cbAnts.n = 0; _cbAnts.at = -1e9; _cbAnts.place = null; _cb.youActed = false; _cb.shooting = false; _cb.serums = []; _cb.snap = false; if (typeof cardShapeStays === "function") cardShapeStays("end"); if (typeof cardUltEnd === "function") cardUltEnd(); _cbActEnd(); _cb.turn = null; _cb.pushQ = []; _cb.grudge = new Map(); _cb.cd.clear(); _cb.round = 0; if (_cb.acted) _cb.acted.clear(); if (_cb.charge) _cb.charge.clear(); _cb.slots = new Map(); _cb.lay = null; _cb.squad = null; _cb.out = new Set(); _cb.phase = "off"; _cb.foes = []; _cb.k = 0; _cb.black = 0; _cb.target = null; _cbDom(); }

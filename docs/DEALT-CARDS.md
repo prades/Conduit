@@ -1,6 +1,6 @@
 # Dealt cards: card battles with a hand, and equip cards that pay off
 
-- **Status:** **Step 1 implemented in build `2026-11-17et`** (§4.1: the decks, the deal, the Ultimate by its meter, enemies that block); **the first five chance cards implemented in build `2026-11-17eu`** (§4.2); the other chance cards and the equip effects designed, not built. The owner's decisions of 2026-11-28/29 are §2. Everything in §3 and §4 is the agent's proposal, for the owner to approve, change or drop. No number here is approved.
+- **Status:** **Step 1 implemented in build `2026-11-17et`** (§4.1: the decks, the deal, the Ultimate by its meter, enemies that block); **the first five chance cards implemented in build `2026-11-17eu`** (§4.2) **and the next three in `2026-11-17ev`** (§4.3): the first list's eight are all in; the second round's cards (§3.1) and every equip effect designed, not built. The owner's decisions of 2026-11-28/29 are §2. Everything in §3 and §4 is the agent's proposal, for the owner to approve, change or drop. No number here is approved.
 - **Owner:** User (creative direction); agent (implementation support)
 - **Last updated:** 2026-11-29, branch `claude/zen-cerf-3m8mq5`, over main's build `2026-11-17es`
 - **Related docs:** `CARD-BATTLES.md` (the battles as built: every card always shown, §2.18; recharge and charge, §2.19, §2.55; BLOCK, §2.83; the hexes, §2.82), `UNIVERSAL-AND-PLAYER-CARDS.md` and `SERIES-2.md` (the equip cards as built), `ENERGY-CARDS.md`, `COMBAT.md` §7 (the damage types: each hit part physical, part elemental).
@@ -73,8 +73,22 @@ The class sets' beginning (§2.5): each follower's deck has its **class's** chan
 | COUNTER | Technicians | A block (half damage); the first enemy to hit it takes the follower's basic hit back, once. |
 
 - **The agent's, provisional, for the owner to tune or change:** every number (×1.5, one hex, one copy), which class has which card, the cards' words, and that the twist is on one blow (a basic attack that strikes several: the first struck).
-- **Not built:** pictures for these cards (they are plain cards with their name and words); a look of their own in the 3D view beyond the words over the creature (PERFECT BLOCK, COUNTER, GUARD BROKEN) and a ring as a guard card is played; the Gunslinger's and the Mutator's turns and the lab clone have none; the three other chance cards of §3 (QUICK STEP, FOCUS, RALLY); every equip effect (THORNS, the owner's example, needs an equip card to live on: §5.5).
+- **Not built:** pictures for these cards (they are plain cards with their name and words); a look of their own in the 3D view beyond the words over the creature (PERFECT BLOCK, COUNTER, GUARD BROKEN) and a ring as a guard card is played; the Gunslinger's and the Mutator's turns and the lab clone have none; ~~the three other chance cards of §3~~ (built: §4.3); every equip effect (THORNS, the owner's example, needs an equip card to live on: §5.5).
 - **Tests:** `tests/cardbattle.js`, "THE CHANCE CARDS, THE FIRST FIVE"; the older checks run with the chance cards off. **Not playtested; not seen on an iPad.**
+
+### 4.3 The next three chance cards as built (build `2026-11-17ev`; the owner, 2026-11-29, of §4.2: "I like it, good direction")
+The last three of the first list (§2.9), on the same pattern as §4.2: one copy each in a deck, by class.
+
+| Card | Class | What it does |
+|---|---|---|
+| QUICK STEP | Brawlers | Dropped on an enemy out of reach, it walks into reach **and still lands its basic hit the same turn** (any other card's walk is its whole turn: `CARD-BATTLES.md` §2.39). Dragged, it says `MOVES IN, THEN HITS`. In reach already, it is a plain basic hit. If one walk does not bring it into reach, it only walks. |
+| FOCUS | Mages | Let go anywhere: no attack this turn, and its **next attack does twice the damage** (any card of its own, its Ultimate too; kept until it attacks; a later attack card dragged says `FOCUSED: TWICE`). |
+| RALLY | Technicians | Let go anywhere: its **two nearest allies** of the squad are healed **15%** of their health (alone, itself). |
+
+- So a deck now has 3 chance cards for a Brawler and a Technician, 2 for a Mage.
+- **The agent's, provisional:** every number (twice, 15%, two allies), which class has which, the words; that FOCUS doubles an Ultimate's own strike as well (not what an Ultimate leaves on the field in later turns).
+- **Not built:** pictures for the cards; a mark on a focused follower beyond the word FOCUS as it is played.
+- **Tests:** `tests/cardbattle.js`, "THE NEXT THREE CHANCE CARDS". **Not playtested; not seen on an iPad.**
 
 ## 5. Open questions
 1. ~~**A recharging card and the deal**~~ *(answered 2026-11-29: "1 yes": not dealt, another in its place; §4.1)*.

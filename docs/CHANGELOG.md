@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-11-29
 
+### Build `2026-11-17ev` · branch `claude/zen-cerf-3m8mq5` · three more chance cards: QUICK STEP, FOCUS, RALLY
+- **The ask** (the owner, 2026-11-29, of the first five: "I like it, good direction"): the last three of the first list he liked.
+- **What it does:** QUICK STEP (Brawlers: walk into reach and still hit, the same turn), FOCUS (Mages: no attack now, the next does twice the damage), RALLY (Technicians: its two nearest allies healed 15%). `docs/DEALT-CARDS.md` §4.3.
+- `js/cardbattle.js`, `js/helpers.js`, `tests/cardbattle.js`.
+- **Verified:** `tests/cardbattle.js` and the full run in the handoff. **Not playtested; not seen on an iPad; no pictures. Every number is provisional.**
+
 ### Build `2026-11-17eu` · branch `claude/zen-cerf-3m8mq5` · the first five chance cards
 - **The ask** (the owner, 2026-11-28: "certain types of cards for attacks that only show up by chance"; 2026-11-29, of the lists and a first batch: "Those are all pretty cool").
 - **What it does:** each follower's deck has its class's chance cards, one of each: HEAVY BLOW and GUARD BREAK (Brawlers), ELEMENTAL SURGE (Mages), PERFECT BLOCK and COUNTER (Technicians). An attack one is its basic attack with a twist and no charge; a guard one a BLOCK with a twist. `docs/DEALT-CARDS.md` §4.2; the second round of ideas, §3.1.

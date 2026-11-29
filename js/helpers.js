@@ -220,6 +220,7 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     if (target._consume && typeof consumeGuard === "function") amount = consumeGuard(target, amount);   // (SUNDEW holding a catch: 75% less, js/elements.js)
     if (target.curled > 0 && typeof rolyTaken === "function") amount = rolyTaken(target, amount);   // (a roly-poly curled into its wheel: x0.3, js/rolypoly.js; build 2026-11-13aa)
     const _cm = typeof cardBattleMod === "function" ? cardBattleMod(source, target) : null;   // (a CHANCE CARD's twist on this blow: js/cardbattle.js CARD_CHANCE)
+    if (source && source._cbFocus > 1 && typeof cardBattleFocus === "function") amount *= cardBattleFocus(source, target);   // (FOCUS: its next attack, twice)
     if (_cm) { if (_cm.mult > 0) amount *= _cm.mult; if (_cm.breaks && target._cbBlock) { target._cbBlock = false; if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: target.x, y: target.y, text: "GUARD BROKEN", color: "#ffb347", size: 13, life: 50, vy: -0.04 }); } }
     if (target._cbBlock && (target._cbPerfect || target._cbCounter) && typeof cardBattleGuard === "function") { amount = cardBattleGuard(target, source, amount); if (!(amount > 0)) return; }   // (PERFECT BLOCK: the blow does nothing; COUNTER: its striker is hit back)
     { const _a0 = amount;
