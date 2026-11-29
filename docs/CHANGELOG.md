@@ -2,6 +2,12 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
+## 2026-11-29
+
+### No build · branch `claude/zen-cerf-3m8mq5` · dealt cards: the direction written down
+- **The ask** (the owner, 2026-11-28/29): a big update to the card battles and the equip cards: attack cards that show up by chance, enemies that block, the Ultimate drawn by its meter, equip effects that reward a way of playing.
+- **What it is:** `docs/DEALT-CARDS.md`: the owner's eight decisions, the agent's proposed rules and a first build, the open questions. **Nothing in the game changes.**
+
 ## 2026-11-28
 
 ### Build `2026-11-17ef` · branch `claude/zen-cerf-3m8mq5` · the launcher is a lift; its throw at enemies removed

@@ -3929,3 +3929,10 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Supersedes the Kinetic Launcher's combat use (2026-10-30) and the Arena Catwalk as a place followers were sent to hold.
 - Open: a new combat ability for the electric technician; the Sewers' launcher (with the sewer rebuild).
 - Status: Implemented (build `2026-11-17ef`); verified by `tests/techabilities.js`, `tests/rooms.js`, `tests/followercombat.js`; not playtested. `TECHNICIANS.md`, `CHANGELOG.md`.
+
+## DECISION: Card battles are dealt (2026-11-28/29, no build, branch `claude/zen-cerf-3m8mq5`)
+- The owner: attack cards "that only show up by chance", equip effects that "boost certain types of gameplay" (a successful block hits back); "these cards should feel dealt"; "if you can make it to where the enemies block too, that'd be cool"; the Ultimate's meter "has a higher chance of being drawn in the cards".
+- Chosen: a dealt hand (passed over: a bonus slot; earned cards); **3 cards per follower** (passed over: one squad hand); **decks and recharge both** (passed over: the deck alone); **MOVE always, BLOCK dealt** (passed over: both always; both dealt); **class and element sets first** (passed over: unique per creature from the start).
+- Supersedes, once built: `CARD-BATTLES.md` §2.18 (every attack shows), §2.11 (the Ultimate only at a full meter), §2.83 (BLOCK always ready).
+- Status: Designed in part; nothing built. `DEALT-CARDS.md`.
+
