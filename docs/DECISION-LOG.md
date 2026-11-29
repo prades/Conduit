@@ -3977,7 +3977,8 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Alternatives shown and not chosen: two egg-shaped halves with eyes and a propeller, nozzle or fish tail (round 1); a boxier body (round 2); a crystal standing proud in a deeper socket (round 3); a dark navy hull underneath (rounds 4 and 5). Sheets in `design/evolutions/water/rounds/`.
 - Agent's choices (provisional, not asked): the exact white, the sizes, the windows' look and the bubbles' timing (`WATER-LINE.md` §2b).
 - Answered 2026-11-29 (a question box): its everyday hit is a **water jet** from its bubble hole; its 25% status is **SOAKED**; its utility: "Decide later".
-- Open: its name, the jet's damage type and numbers, its second attack, ability, Ultimate and utility.
+- Answered 2026-11-29 (question boxes; the option text picked): its name **DIVEPOD** (the agent suggested it, the owner picked it); its second attack **"Pressure jet"** (a strong jet that pushes one enemy back); its ability **"Sonar ping"** (now and then it pings and marks the nearest enemy, so allies hit it harder); its Ultimate **"Bubble flood"** (it floods the area with bubbles that soak and slow every enemy); its utility **"Dive through"** (it swims through flooded pipes or water to reach places others can't; related: `TECHNICIANS.md`, its rules unchanged).
+- Open: the numbers and damage types, the push's distance, how often Sonar ping fires and how much "harder", and how Dive through works on the map.
 - Status: **Designed**; nothing built. `WATER-LINE.md` §2b, `design/evolutions/water/submarine-technician.js`, `approved-technician.jpg`, `OPEN-QUESTIONS.md` ("The water line"), `CHANGELOG.md`.
 
 ## DECISION: The water Mage's look: the Rimestar walking on its six fins like a water strider (2026-11-29, no build, branch `claude/water-brawler-look`)
@@ -3985,5 +3986,6 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Three drafts shown (`WATER-LINE.md` §2c): 1 wide and low, 2 tall tripod, 3 strider. Decided by the owner: **"1"**: built from the Rimestar's model; its six fins long, thin blade legs splayed far out; the body low near the floor, a round faceted core with a low peak; ripples at the leg tips; the Hydra Stone's blue diamond at the front; no eye or face.
 - Its moves, the owner's answers, 2026-11-29 (a question box; the option text picked): its everyday shot **"Water bolt"** (it flings a ball of water at the enemy); its 25% status **SOAKED**; its Ultimate **"Rain storm"** (rain falls over the whole fight and soaks every enemy).
 - Agent's choices (provisional, not asked): the colours, sizes and ripples.
-- Open: its name, its second attack and ability, the bolt's damage type and numbers.
+- Answered 2026-11-29 (question boxes; the option text picked): its name **TIDESTRIDER** (the agent suggested it, the owner picked it); its second attack **"Bolt barrage"** (three water bolts in a quick burst at one enemy); its ability **"Rain dancer"** (stronger against enemies that are already soaked).
+- Open: the bolt's and the barrage's damage types and numbers, the Rain storm's numbers, and how much "stronger".
 - Status: **Designed**; nothing built. `WATER-LINE.md` §2c, `design/evolutions/water/strider-mage.js`, `approved-mage.jpg`, `OPEN-QUESTIONS.md` ("The water line"), `CHANGELOG.md`.

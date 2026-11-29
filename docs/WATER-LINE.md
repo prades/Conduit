@@ -40,8 +40,8 @@ So a new line of followers, water, beside the others (fire, ice, electric, toxic
 - **The size:** about the Rift Mimic's footprint (about 1.1 world units across in the 3D view), at the Mimic's scale.
 - **The idle motion:** the swirl and its foam streaks turn slowly, the arms sway sideways, and the body breathes as the Mimic's does. The action pose in the file (it flattens, as the Mimic's does) is a placeholder, not a move.
 
-## 2b. Approved look: the water Technician
-**Status: Designed** (its look approved by the owner, 2026-11-29: **"That's fine"**). **Nothing is built.** Its name, what it does (its utility, attacks, ability and Ultimate) and its 25% status are open (`OPEN-QUESTIONS.md`, "The water line").
+## 2b. Approved look: the water Technician, DIVEPOD
+**Status: Designed** (its look approved by the owner, 2026-11-29: **"That's fine"**). **Nothing is built.** Its name (**DIVEPOD**) and its kit are recorded below (Designed, not built); their numbers are open (`OPEN-QUESTIONS.md`, "The water line").
 
 **The ask** (the owner, 2026-11-29, with a pencil sketch, a side view, `design/evolutions/water/technician-sketch.jpg`): **"This is the water technician. It's a lil submarine drone that poops bubbles this is the side view"**. *Note:* the sketch's page is labelled "WATER MAGE", but the owner's words say Technician; it is recorded as the Technician.
 
@@ -55,7 +55,16 @@ So a new line of followers, water, beside the others (fire, ice, electric, toxic
 - **The legs:** **three short white legs**, pointed, the body's white: **two under the body pointing back** towards the rear, and **one tail-like leg under the bubble hole**.
 - **It floats a little** above the floor, bobbing gently.
 
-**Its attacks so far** (the owner, 2026-11-29, a question box): **its everyday hit is a water jet** (it squirts a jet from its bubble hole, as the option the owner picked said); **its 25% status is SOAKED** (§2: slowed, and extra damage from electric attacks); **its utility: "Decide later"**. Open: its name, the jet's damage type, reach and numbers, its second attack, ability, Ultimate and utility.
+**Its attacks so far** (the owner, 2026-11-29, a question box): **its everyday hit is a water jet** (it squirts a jet from its bubble hole, as the option the owner picked said); **its 25% status is SOAKED** (§2: slowed, and extra damage from electric attacks); **its utility: "Decide later"**. (The utility was later answered: "Dive through", below.)
+
+**Its name: DIVEPOD** (the owner, 2026-11-29, a question box: the agent suggested the name and the owner picked it).
+
+**Its kit** (the owner's answers, 2026-11-29, question boxes; each description is the option text the owner picked). Designed, not built:
+- **Its second attack: "Pressure jet"**: a strong jet that pushes one enemy back.
+- **Its ability: "Sonar ping"**: now and then it pings and marks the nearest enemy, so allies hit it harder.
+- **Its Ultimate: "Bubble flood"**: it floods the area with bubbles that soak and slow every enemy.
+- **Its utility: "Dive through"**: it swims through flooded pipes or water to reach places others can't (related: the Technicians' ways through, `TECHNICIANS.md`; its rules unchanged). This replaces the earlier "Decide later".
+- Open: the numbers and damage types (the jet's, the Pressure jet's, the Bubble flood's), how far the push is, how often Sonar ping fires and how much "harder" the mark makes hits, and how Dive through works on the map (which places, how it is shown).
 
 **The agent's suggestions, still to be confirmed** (not asked of the owner): the exact white (`#e4ecf4` in the model's terms), the sizes (the body's proportions, the crystal's, the windows' and the legs'), the windows' look (the dark blue inside, the glass, the two reflection streaks, the rims), the bubbles' timing and size, and the float height and bob.
 
@@ -67,7 +76,7 @@ So a new line of followers, water, beside the others (fire, ice, electric, toxic
 5. **Round 5:** four clear portholes and a rounder shell, on both. The owner: **"all white, and shorter legs that are also white."** *Superseded.*
 6. **The final check:** white all over, shorter white legs. The owner: **"That's fine"**. *Approved.*
 
-## 2c. Approved look: the water Mage
+## 2c. Approved look: the water Mage, TIDESTRIDER
 **Status: Designed** (its look approved by the owner, 2026-11-29: **"1"**, of three drafts). **Nothing is built.**
 
 **The ask** (the owner, 2026-11-29, with a pencil sketch, `design/evolutions/water/mage-sketch.jpg`): **"This is the water mage. It looks like a surskit from Pokémon. But it's also the ice mage walking with its wings on its side. Like a tripod with 6 legs"**. The ice Mage is the RIMESTAR, and its fins are the "wings". *Note:* the Pokémon was **only a reference for the water-strider stance**; nothing of its look is used (no pink, no round head, no antenna, no face).
@@ -83,7 +92,10 @@ So a new line of followers, water, beside the others (fire, ice, electric, toxic
 **Its moves** (the owner's answers, 2026-11-29, from a question box; the descriptions are the option text the owner picked). Designed, not built:
 - **Its everyday shot: "Water bolt"**: it flings a ball of water at the enemy. Its **25% status: SOAKED** (§2).
 - **Its Ultimate: "Rain storm"**: rain falls over the whole fight and soaks every enemy.
-- Open: its name, its second attack and ability, and the bolt's damage type and numbers.
+- **Its name: TIDESTRIDER** (the owner, 2026-11-29, a question box: the agent suggested the name and the owner picked it).
+- **Its second attack: "Bolt barrage"**: it fires three water bolts in a quick burst at one enemy.
+- **Its ability: "Rain dancer"**: it is stronger against enemies that are already soaked.
+- Open: the bolt's and the barrage's damage types and numbers, the Rain storm's numbers, and how much "stronger" Rain dancer makes it.
 
 **The agent's suggestions, still to be confirmed** (not asked of the owner): the colours (the body pale water blue, the legs paler), the sizes (the body, the legs' length, width and spread) and the ripples (their look and timing); its idle motion; the action pose is a placeholder.
 
