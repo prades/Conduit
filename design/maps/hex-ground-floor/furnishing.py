@@ -66,17 +66,17 @@ W2 = lambda p: (p[0] + OFF[0], p[1] + OFF[1])
 POOLS = [dict(q, poly=Polygon([W2(p) for p in q['polygon']]).intersection(FLOORP.buffer(-0.02)), backw=[W2(p) for p in q['back']]) for q in R['pools']]
 DOORL = LineString([W2(p) for p in R['top_door']])
 FANCY = []   # (kind, x, y, face)
-for q in POOLS:   # fountains: on the pool's hexes nearest its back wall, three hexes apart
-    bw = LineString(q['backw']); hs = []
-    x0_, y0_, x1_, y1_ = q['poly'].bounds
-    for rr in range(int(y0_ / H) - 1, int(y1_ / H) + 2):
-        for qq in range(int(x0_) - 1, int(x1_) + 2):
-            x = qq + (rr % 2) * 0.5; y = rr * H
-            if q['poly'].contains(Point(x, y)) and 0.45 < bw.distance(Point(x, y)) < 1.25 and q['poly'].exterior.distance(Point(x, y)) > 0.4: hs.append((bw.project(Point(x, y)), x, y))
-    hs.sort(); last = -9
-    for t_, x, y in hs:
-        if t_ - last < 3.0 or t_ < 1.5 or t_ > bw.length - 1.5: continue
-        last = t_; pb = bw.interpolate(t_); FANCY.append(('hexfountain', x, y, math.atan2(x - pb.x, y - pb.y))); TAKEN.add((round(x, 2), round(y, 2)))
+# THE CASCADE WALLS (the owner, 2026-11-29: "Need to make the wall behind the pools to have a cascading water feature that has hexagon shaped metal parts that have a sheen"): each pool's back
+# wall faced, its whole length, with a cascade (hexequip.js cascadewall: a honeycomb of six-sided metal plates, two stepped ledges of six-sided trays, water falling tier to tier into the pool),
+# its back on the wall, its front to the pool, standing in the pool's water along its back edge: the model nearest its length stretched to it. In place of the fountains three hexes apart.
+CASCADES = []   # (outline, face, size, stretch)
+for q in POOLS:
+    bw = q['backw']; a, b = bw[0], bw[-1]; L = math.dist(a, b); u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L); m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+    nn = (-u[1], u[0]); c_ = q['poly'].centroid
+    if (c_.x - m[0]) * nn[0] + (c_.y - m[1]) * nn[1] < 0: nn = (-nn[0], -nn[1])   # (its front to the pool)
+    D = 1.0; c = (m[0] + nn[0] * D / 2, m[1] + nn[1] * D / 2)   # (a tile deep: its forms stand out up to a tile from the wall)
+    rect = Polygon([(c[0] + u[0] * sx * L / 2 + nn[0] * sy * D / 2, c[1] + u[1] * sx * L / 2 + nn[1] * sy * D / 2) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+    n_ = max(1, round(L)); CASCADES.append((rect, math.atan2(nn[0], nn[1]), '%dx1' % n_, round(L / n_, 4)))
 # THE STAIRS (the owner, 2026-11-28, of the hexagon steps: "Can we just make them normal looking stairs but run along the wall?"): three straight flights along area 5's south, south-east
 # and north-east walls, a landing in each corner between them, the last landing the top-floor door's (near where the owner drew its line)
 STAIRZ = ROOMS['hx_stairs_up']; STAIRS = []   # (kind, outline, face)
@@ -425,6 +425,10 @@ for kind, poly, f in STAIRS:
 for kind, x, y, f in FANCY:
     pr = {'id': pid(kind), 'room': 'lab_hallway', 'shape': 'poly', 'poly': [topx(q) for q in HEXP(x, y)], 'status': 'placed', 'kind': kind}
     if f is not None: pr['face'] = round(f, 4)
+    props.append(pr)
+for rect, f, size, st in CASCADES:   # (the pools' cascade walls)
+    pr = {'id': pid('cascadewall'), 'room': 'lab_hallway', 'shape': 'poly', 'poly': [topx(q) for q in list(rect.exterior.coords)[:-1]], 'status': 'placed', 'kind': 'cascadewall', 'size': size, 'face': round(f, 4)}
+    if abs(st - 1) > 1e-4: pr['stretch'] = st
     props.append(pr)
 FL = Polygon(ROOMS['crystal_chamber'])
 from shapely.ops import unary_union

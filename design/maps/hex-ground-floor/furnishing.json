@@ -1058,242 +1058,60 @@
    "kind": "grandstair"
   },
   {
-   "id": "hx_hexfountain_1",
+   "id": "hx_cascadewall_1",
    "room": "lab_hallway",
    "shape": "poly",
    "poly": [
     [
-     400.0,
-     293.85
+     352.0,
+     266.48
     ],
     [
-     408.14,
-     289.15
+     732.6,
+     266.48
     ],
     [
-     408.14,
-     279.75
+     732.6,
+     286.48
     ],
     [
-     400.0,
-     275.05
-    ],
-    [
-     391.86,
-     279.75
-    ],
-    [
-     391.86,
-     289.15
+     352.0,
+     286.48
     ]
    ],
    "status": "placed",
-   "kind": "hexfountain",
-   "face": 0.0
+   "kind": "cascadewall",
+   "size": "19x1",
+   "face": -0.0,
+   "stretch": 1.0016
   },
   {
-   "id": "hx_hexfountain_2",
+   "id": "hx_cascadewall_2",
    "room": "lab_hallway",
    "shape": "poly",
    "poly": [
     [
-     460.0,
-     293.85
+     330.4,
+     501.48
     ],
     [
-     468.14,
-     289.15
+     218.4,
+     674.88
     ],
     [
-     468.14,
-     279.75
+     235.2,
+     685.73
     ],
     [
-     460.0,
-     275.05
-    ],
-    [
-     451.86,
-     279.75
-    ],
-    [
-     451.86,
-     289.15
+     347.2,
+     512.33
     ]
    ],
    "status": "placed",
-   "kind": "hexfountain",
-   "face": 0.0
-  },
-  {
-   "id": "hx_hexfountain_3",
-   "room": "lab_hallway",
-   "shape": "poly",
-   "poly": [
-    [
-     520.0,
-     293.85
-    ],
-    [
-     528.14,
-     289.15
-    ],
-    [
-     528.14,
-     279.75
-    ],
-    [
-     520.0,
-     275.05
-    ],
-    [
-     511.86,
-     279.75
-    ],
-    [
-     511.86,
-     289.15
-    ]
-   ],
-   "status": "placed",
-   "kind": "hexfountain",
-   "face": 0.0
-  },
-  {
-   "id": "hx_hexfountain_4",
-   "room": "lab_hallway",
-   "shape": "poly",
-   "poly": [
-    [
-     580.0,
-     293.85
-    ],
-    [
-     588.14,
-     289.15
-    ],
-    [
-     588.14,
-     279.75
-    ],
-    [
-     580.0,
-     275.05
-    ],
-    [
-     571.86,
-     279.75
-    ],
-    [
-     571.86,
-     289.15
-    ]
-   ],
-   "status": "placed",
-   "kind": "hexfountain",
-   "face": 0.0
-  },
-  {
-   "id": "hx_hexfountain_5",
-   "room": "lab_hallway",
-   "shape": "poly",
-   "poly": [
-    [
-     660.0,
-     293.85
-    ],
-    [
-     668.14,
-     289.15
-    ],
-    [
-     668.14,
-     279.75
-    ],
-    [
-     660.0,
-     275.05
-    ],
-    [
-     651.86,
-     279.75
-    ],
-    [
-     651.86,
-     289.15
-    ]
-   ],
-   "status": "placed",
-   "kind": "hexfountain",
-   "face": 0.0
-  },
-  {
-   "id": "hx_hexfountain_6",
-   "room": "lab_hallway",
-   "shape": "poly",
-   "poly": [
-    [
-     330.0,
-     553.66
-    ],
-    [
-     338.14,
-     548.96
-    ],
-    [
-     338.14,
-     539.56
-    ],
-    [
-     330.0,
-     534.86
-    ],
-    [
-     321.86,
-     539.56
-    ],
-    [
-     321.86,
-     548.96
-    ]
-   ],
-   "status": "placed",
-   "kind": "hexfountain",
-   "face": 0.9973
-  },
-  {
-   "id": "hx_hexfountain_7",
-   "room": "lab_hallway",
-   "shape": "poly",
-   "poly": [
-    [
-     280.0,
-     605.62
-    ],
-    [
-     288.14,
-     600.92
-    ],
-    [
-     288.14,
-     591.52
-    ],
-    [
-     280.0,
-     586.82
-    ],
-    [
-     271.86,
-     591.52
-    ],
-    [
-     271.86,
-     600.92
-    ]
-   ],
-   "status": "placed",
-   "kind": "hexfountain",
-   "face": 0.9973
+   "kind": "cascadewall",
+   "size": "10x1",
+   "face": 0.9973,
+   "stretch": 1.0321
   },
   {
    "id": "junction",

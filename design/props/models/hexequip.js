@@ -264,6 +264,46 @@
     g.add(at(hexB(0.1, 0.5, gold, 0.01), 0, 0.3, 0.12));
     return { g };
   }
+  // ═════════ THE CASCADE WALL (the owner, 2026-11-29: "Need to make the wall behind the pools to have a cascading water feature that has hexagon shaped metal parts that have a sheen"; of the
+  // first draft, a honeycomb with two ledges: "not a pattern"): along a pool's back wall, its whole length, a sculpture of six-sided metal forms of every size (polished chrome, brushed steel,
+  // gold; each a little off true, so they catch the light differently) rising out of the pool and standing out of the wall, water over them (below). Long along x, its front (+z) to the pool, its
+  // back on the wall, a tile deep. cascadewall.<n>x1: n tiles long (the game stretches it to the wall's own length).
+  function cascade(L) {
+    const g = G(), H = 1.5, d = 1.0, zb = -d / 2, face0 = zb + 0.08;   // (a tile deep: the forms stand out up to its front)
+    const chrome = S.std('#cfd9e1', 1.0, 0.05), brushed = S.std('#8e9cab', 0.95, 0.24), goldS = S.std('#e4bd5e', 0.95, 0.14), navy = S.std('#18232e', 0.35, 0.55);
+    if (typeof window !== 'undefined' && window.__bake && !window.__render) {   // (the 2D game's sprite, baked: a plain stand-in, its backing, a water-blue face, its cap: the hexagon floor is drawn in 3D, and the detail made the sheet four times the size)
+      g.add(at(cbox(L, H, 0.16, 0.012, navy), 0, H / 2, zb)); const f = cbox(L - 0.1, H - 0.12, 0.02, 0.004, S.std('#7fd8ec', 0.6, 0.25)); g.add(at(f, 0, H / 2, face0 + 0.04));
+      g.add(at(cbox(L + 0.04, 0.07, d * 0.62, 0.012, goldS), 0, H + 0.035, zb + d * 0.31)); return { g }; }
+    const hsh = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+    const water = (w, h) => { const c = document.createElement('canvas'); c.width = 64; c.height = 256; const q = c.getContext('2d'), gr = q.createLinearGradient(0, 0, 0, 256);
+      gr.addColorStop(0, 'rgba(170,245,255,0.7)'); gr.addColorStop(0.5, 'rgba(90,210,245,0.25)'); gr.addColorStop(1, 'rgba(190,248,255,0.6)'); q.fillStyle = gr; q.fillRect(0, 0, 64, 256);
+      for (let i = 0; i < 26; i++) { q.fillStyle = 'rgba(255,255,255,' + (0.15 + hsh(i, 3) * 0.35).toFixed(2) + ')'; q.fillRect(hsh(i, 1) * 64, 0, 1 + hsh(i, 2) * 2, 256); }
+      const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.wrapS = T.RepeatWrapping; t.repeat.set(Math.max(1, Math.round(w * 2)), 1);
+      const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: t, transparent: true, opacity: 0.5, depthWrite: false, toneMapped: false, side: T.DoubleSide })); m.userData.noInk = true; return m; };
+    // A SCULPTURE, NOT A PATTERN (the owner, 2026-11-29, of the honeycomb: "not a pattern ... a full asset that spans multiple segments long ... random hexagon geometry in different sizes that
+    // emerges from the pool. It's all takes place on the wall. Some of it maybe comes out of the wall a little bit"): six-sided columns of every size rising out of the pool against the wall, the
+    // back ones tall and thin, the front ones lower, wider and standing out; six-sided blocks of every size standing out of the wall at every height; water down the wall behind them, over some
+    // of them, and lying on their tops. Laid out at random, the same every time (its own seed: its length).
+    let seed = (L * 7919 + 17) % 2147483647; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const pick = () => { const k = rnd(); return k < 0.12 ? goldS : k < 0.62 ? chrome : brushed; }, sheen = m => { m.rotation.x = (rnd() - 0.5) * 0.1; m.rotation.z = (rnd() - 0.5) * 0.1; return m; };
+    g.add(at(cbox(L, H, 0.16, 0.012, navy), 0, H / 2, zb));                                                                  // the backing on the wall
+    const fall = water(L - 0.06, H - 0.08); g.add(at(fall, 0, (H - 0.08) / 2 + 0.02, face0 + 0.012));                       // water down the whole wall, behind the forms
+    // the columns out of the pool: three ranks [smallest, largest radius, lowest, tallest, how far out]
+    for (const [r0, r1, h0, h1, out] of [[0.1, 0.24, 0.75, H - 0.05, 0.0], [0.15, 0.34, 0.4, 1.1, 0.16], [0.2, 0.4, 0.12, 0.6, 0.3]]) {
+      let x = -L / 2 + 0.05 + rnd() * 0.3;
+      while (true) { const r = r0 + rnd() * (r1 - r0), h = h0 + rnd() * (h1 - h0); if (x + 2 * r > L / 2 - 0.02) break;
+        if (rnd() < 0.85) { const cx = x + r, cz = face0 + r * 0.55 + out + (rnd() - 0.5) * 0.06, m = sheen(new T.Mesh(new T.CylinderGeometry(r, r * (0.96 + rnd() * 0.06), h, 6), pick()));
+          m.rotation.y = rnd() * PI / 3; m.userData.noInk = r < 0.18; g.add(at(m, cx, h / 2 - 0.04, cz));
+          if (rnd() < 0.5) { const cap = new T.Mesh(new T.CylinderGeometry(r * 0.8, r * 0.8, 0.012, 6), S.glow('#8ff0ff', 0.85)); cap.rotation.y = m.rotation.y; cap.userData.noInk = true; g.add(at(cap, cx, h - 0.03, cz)); }   // water lying on its top
+          if (rnd() < 0.3) { const sh = water(r * 1.1, h - 0.04); g.add(at(sh, cx, (h - 0.04) / 2, cz + r * 0.88)); } }   // water running down its front
+        x += r * (1.2 + rnd() * 1.3); } }
+    // the blocks out of the wall: of every size, at every height, some barely standing out, some further
+    for (let i = 0, n = Math.round(L * 4.5); i < n; i++) { const r = 0.07 + Math.pow(rnd(), 1.6) * 0.32, dep = 0.03 + rnd() * rnd() * 0.32, x = -L / 2 + r + rnd() * (L - 2 * r), y = 0.3 + rnd() * (H - 0.3 - r);
+      const geo = new T.CylinderGeometry(r, r, dep, 6); geo.rotateX(PI / 2); const m = sheen(new T.Mesh(geo, pick())); m.rotation.z += rnd() * PI / 3; m.userData.noInk = r < 0.16; g.add(at(m, x, y, face0 + dep / 2 - 0.01)); }
+    const foam = cbox(L - 0.1, 0.025, 0.08, 0.01, S.glow('#dffaff', 0.9)); foam.userData.noInk = true; g.add(at(foam, 0, 0.02, face0 + 0.84));   // where it meets the pool
+    return { g };
+  }
+  const CASCADE_USED = [10, 19];   // (the lengths the pools' back walls want, rounded: design/maps/hex-ground-floor/furnishing.json, kept by hand as the corner kinds are)
   const KINDS = { hexrack: rack, hexpallet: pallet, hexsofa: sofa, hextable: table, hexcoffee: coffee, hexbench: bench, hexrail: rail, hexhatch: hatch };
   const CORNERS = { hexcool: cool, hexshelf: shelf, hexplanter: planter, hexrelay: relay, hexflood: flood };
   // THE GAME'S CORNER PIECES (design/maps/hex-ground-floor/furnishing.json cornerKinds): kind + its corner's angle (60 or 120) + 'r' + its turn in twelfths of a round, so the floor's 2D sprite is
@@ -275,11 +315,12 @@
     const t = G(); t.rotation.y = -phi; t.add(inner); const g = G(); t.position.set(-cx, 0, -cz); g.add(t); return { g };
   }
   KINDS.hexfountain = fountain; KINDS.grandstair = grandstair;   // (hexwedge and hexstairwall are not built: the wedge and the deck stairs' pool side are real walls again) KINDS.hexfountain = fountain;
-  const variants = Object.keys(KINDS).concat(['hexsofa.2x1', 'hexbench.2x1', 'hexstairs', 'hexsofaart.s0', 'hexsofaart.s1', 'hexsofaart.s2']).filter(v => v !== 'hexsofa' && v !== 'hexbench').concat(USED);
+  const variants = Object.keys(KINDS).concat(['hexsofa.2x1', 'hexbench.2x1', 'hexstairs', 'hexsofaart.s0', 'hexsofaart.s1', 'hexsofaart.s2'], CASCADE_USED.map(n => 'cascadewall.' + n + 'x1')).filter(v => v !== 'hexsofa' && v !== 'hexbench').concat(USED);
   PROPS.hexequip = { variants, canvas: [2600, 2200], exposure: 0.95, build(name) {
     const [kind, v] = name.split('.');
     if (kind === 'hexsofaart') return sofaart(+(v || 's0').slice(1));
     if (KINDS[kind]) return KINDS[kind]();
+    if (kind === 'cascadewall') return cascade(+String(v).split('x')[0]);
     if (kind === 'hexstairs') return stairs(v !== 'open');   // (the game's: barred, the floor above is not built)
     if (CORNERS[kind]) return CORNERS[kind](v || 'c60');      // (the drafts' sheets: unturned)
     const m = /^(hex[a-z]+)(60|120)r(\d+)$/.exec(kind); if (m && CORNERS[m[1]]) return turnedCorner(m[1], 'c' + m[2], +m[3]);
