@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-11-29
 
+### Build `2026-11-17fa` · branch `claude/zen-cerf-3m8mq5` · the cards' symbols
+- **The ask** (the owner, 2026-11-29, of the draft sheet): "Those look epic, man. So we'll use those and then have our specialty attacks use the artwork that we had already created [...] let's just add a little icon to them to show what kind of attack it is."
+- **What it does:** a flat symbol on a six-sided plate for every chance card, tactic card, BLOCK and MOVE; attack cards keep their own pictures and gain a small badge of their damage type; a tactic card's picture on the CARDS screen is its symbol, in the colour of what it rewards. **The symbols are game-icons.net's, CC BY 3.0, credited on the CARDS screen.** `docs/DEALT-CARDS.md` §4.8.
+- `js/cardicons.js` (new), `js/cardbattle.js`, `js/cardart.js`, `js/cardsui.js`, `game.html`, `tests/cardbattle.js`, `design/battle/`.
+- **Verified:** `tests/cardbattle.js`, a real browser (three pictures), and the full run in the handoff. **Not seen on an iPad.**
+
 ### Build `2026-11-17ez` · branch `claude/zen-cerf-3m8mq5` · the dealt cards checked in a real browser and by a soak; three seams closed
 - **The ask** (the owner, 2026-11-29): "We do need to make sure that these can be implemented and can work. Seamlessly."
 - **What it does:** a chance attack whose turn was only a walk is kept for the next hand; QUICK STEP's hint promises its hit only when it can land it; the battle pop-up names the tactic cards a follower wears and what a card has left on it. A soak test plays 24 random battles. `docs/DEALT-CARDS.md` §4.7.
