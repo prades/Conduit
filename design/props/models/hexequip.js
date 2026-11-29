@@ -287,10 +287,11 @@
     let seed = (L * 7919 + 17) % 2147483647; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     const pick = () => { const k = rnd(); return k < 0.14 ? goldS : k < 0.6 ? chrome : k < 0.9 ? brushed : gun; }, gun = S.std('#3a4552', 0.9, 0.18);
     g.add(at(cbox(L, H, 0.12, 0.012, navy), 0, H / 2, zb + 0.06));                                                          // the backdrop on the wall
-    const plates = []; for (let i = 0, n = Math.round(L * 9); i < n; i++) {
-      const low = Math.pow(rnd(), 1.7), y = low * (H - 0.1) - 0.05, big = 1 - low * 0.65, r = (0.07 + Math.pow(rnd(), 2.2) * 0.42) * big + 0.02;   // (low down: more of them, and bigger)
-      const x = -L / 2 + r * 0.6 + rnd() * (L - r * 1.2), out = rnd() < 0.18 ? 0.05 + rnd() * 0.09 : rnd() * 0.02, th = 0.018 + rnd() * 0.03;
-      plates.push([r, x, y, out, th]); }
+    // (the owner, of the first flat draft: "Bigger design": the plates two to three times the size, fewer small ones, spread higher up the backdrop)
+    const plates = []; for (let i = 0, n = Math.round(L * 4.2); i < n; i++) {
+      const low = Math.pow(rnd(), 1.25), y = low * (H - 0.05) - 0.08, big = 1 - low * 0.4, r = (0.16 + Math.pow(rnd(), 1.4) * 0.6) * big + 0.04;   // (low down: more of them, and bigger)
+      const x = -L / 2 + r * 0.9 + rnd() * (L - r * 1.8), out = rnd() < 0.18 ? 0.05 + rnd() * 0.09 : rnd() * 0.02, th = 0.018 + rnd() * 0.03;
+      plates.push([r, x, Math.min(y, H - 0.08 - r), out, th]); }   // (inside the backdrop: none over its top or past its ends)
     plates.sort((a, b) => b[0] - a[0]);   // (the big ones behind, the small over them)
     plates.forEach(([r, x, y, out, th], k) => { const geo = new T.CylinderGeometry(r, r, th, 6); geo.rotateX(PI / 2); const m = new T.Mesh(geo, pick());
       m.rotation.z = rnd() * PI / 3; m.rotation.x = (rnd() - 0.5) * 0.12; m.rotation.y = (rnd() - 0.5) * 0.12; m.userData.noInk = r < 0.2;
