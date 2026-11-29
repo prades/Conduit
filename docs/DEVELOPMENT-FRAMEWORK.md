@@ -205,6 +205,7 @@ When a Notion discussion results in an approved requirement, copy the actionable
 - Check latest changelog and build identifier before describing current state.
 - Do not infer a working-branch feature exists on `main` or deployed game.
 - Do not merge, deploy, or rewrite branch history unless explicitly requested.
+- **Quick pushes** (the owner, 2026-11-29: "Quick pushes", of a 26-minute full run before each push of a small look change): on the owner's "Push", main may be pushed after the suites the change touches pass (about a minute, without `view3d`); the full run follows, and a failure it finds is fixed at once and reported. A change to rules, saves or shared systems still gets the full run first.
 - Include branch/build context in handoffs when relevant.
 - Re-check branch head if it may have moved during work.
 
