@@ -238,9 +238,9 @@
   function wedgebed() {
     const g = G(), P = HEX_WEDGE, leaf = S.std('#3f9a52', 0, 0.7), leafDk = S.std('#2b6e3a', 0, 0.75), cx = P.reduce((a, q) => a + q[0], 0) / P.length, cz = P.reduce((a, q) => a + q[1], 0) / P.length, inset = k => P.map(q => [cx + (q[0] - cx) * k, cz + (q[1] - cz) * k]);
     const inside = (x, z, Q) => { let c = false; for (let i = 0, j = Q.length - 1; i < Q.length; j = i++) if ((Q[i][1] > z) !== (Q[j][1] > z) && x < (Q[j][0] - Q[i][0]) * (z - Q[i][1]) / (Q[j][1] - Q[i][1]) + Q[i][0]) c = !c; return c; };
-    g.add(prism(P, 0.42, stone, 0)); g.add(prism(P, 0.46, gold, 0)); g.add(prism(inset(0.94), 0.47, stone, 0)); g.add(prism(inset(0.9), 0.48, S.std('#3a2a1c', 0, 0.95), 0));
-    const Q = inset(0.82); let n = 0; for (let x = -8; x <= 8; x += 0.62) for (let z = -8; z <= 8; z += 0.62) { const px0 = x + ((n * 37) % 10) * 0.02, pz0 = z + ((n * 53) % 10) * 0.02; n++; if (!inside(px0, pz0, Q)) continue;
-      const l = new T.Mesh(new T.ConeGeometry(0.11, 0.5 + (n % 3) * 0.16, 5), n % 2 ? leaf : leafDk); l.position.set(px0, 0.48 + 0.25 + (n % 3) * 0.08, pz0); l.rotation.set(((n % 5) - 2) * 0.12, n, ((n % 7) - 3) * 0.1); g.add(l); }
+    // (no planting: the owner, 2026-11-29, of the cone leaves first put on it: "those are the worst looking plants I've ever seen in my life". A plain plinth: pale stone, a gold rim,
+    //  a dark polished top with one thin line of light round it)
+    g.add(prism(P, 0.42, stone, 0)); g.add(prism(P, 0.46, gold, 0)); g.add(prism(inset(0.95), 0.47, stone, 0)); g.add(prism(inset(0.9), 0.475, S.glow('#7fe6ff', 0.6), 0)); g.add(prism(inset(0.88), 0.48, S.std('#1c2530', 0.6, 0.25), 0));
     return { g };
   }
   // A WALL FOUNTAIN ("a pool there with a fountain feature on the back wall"): a tall stone back, a gold spout, a sheet of water falling into a hexagon basin standing in the pool
@@ -257,7 +257,7 @@
   const CORNERS = { hexcool: cool, hexshelf: shelf, hexplanter: planter, hexrelay: relay, hexflood: flood };
   // THE GAME'S CORNER PIECES (design/maps/hex-ground-floor/furnishing.json cornerKinds): kind + its corner's angle (60 or 120) + 'r' + its turn in twelfths of a round, so the floor's 2D sprite is
   // baked already turned to the corner it fills. Built with its corner at the origin opening along +x, turned, then moved so the middle of its outline's box is the origin (where the game draws it).
-  const USED = ['hexcool120r3', 'hexcool120r7', 'hexplanter120r5', 'hexshelf120r1', 'hexshelf120r3', 'hexshelf120r5'];
+  const USED = ['hexcool120r3', 'hexcool120r7', 'hexshelf120r1', 'hexshelf120r3', 'hexshelf120r5'];
   function turnedCorner(kind, foot, r12) {
     const inner = CORNERS[kind](foot).g, phi = r12 * PI / 6, F = FOOT[foot].map(([x, z]) => [x * Math.cos(phi) - z * Math.sin(phi), x * Math.sin(phi) + z * Math.cos(phi)]);
     const xs = F.map(p => p[0]), zs = F.map(p => p[1]), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2;

@@ -21058,21 +21058,9 @@ const STY = (function () {
                 c = !c; return c; };
         g.add(prism(P, 0.42, stone, 0));
         g.add(prism(P, 0.46, gold, 0));
-        g.add(prism(inset(0.94), 0.47, stone, 0));
-        g.add(prism(inset(0.9), 0.48, S.std('#3a2a1c', 0, 0.95), 0));
-        const Q = inset(0.82);
-        let n = 0;
-        for (let x = -8; x <= 8; x += 0.62)
-            for (let z = -8; z <= 8; z += 0.62) {
-                const px0 = x + ((n * 37) % 10) * 0.02, pz0 = z + ((n * 53) % 10) * 0.02;
-                n++;
-                if (!inside(px0, pz0, Q))
-                    continue;
-                const l = new T.Mesh(new T.ConeGeometry(0.11, 0.5 + (n % 3) * 0.16, 5), n % 2 ? leaf : leafDk);
-                l.position.set(px0, 0.48 + 0.25 + (n % 3) * 0.08, pz0);
-                l.rotation.set(((n % 5) - 2) * 0.12, n, ((n % 7) - 3) * 0.1);
-                g.add(l);
-            }
+        g.add(prism(inset(0.95), 0.47, stone, 0));
+        g.add(prism(inset(0.9), 0.475, S.glow('#7fe6ff', 0.6), 0));
+        g.add(prism(inset(0.88), 0.48, S.std('#1c2530', 0.6, 0.25), 0));
         return { g };
     }
     function fountain() {
@@ -21089,7 +21077,7 @@ const STY = (function () {
     }
     const KINDS = { hexrack: rack, hexpallet: pallet, hexsofa: sofa, hextable: table, hexcoffee: coffee, hexbench: bench, hexrail: rail, hexhatch: hatch };
     const CORNERS = { hexcool: cool, hexshelf: shelf, hexplanter: planter, hexrelay: relay, hexflood: flood };
-    const USED = ['hexcool120r3', 'hexcool120r7', 'hexplanter120r5', 'hexshelf120r1', 'hexshelf120r3', 'hexshelf120r5'];
+    const USED = ['hexcool120r3', 'hexcool120r7', 'hexshelf120r1', 'hexshelf120r3', 'hexshelf120r5'];
     function turnedCorner(kind, foot, r12) {
         const inner = CORNERS[kind](foot).g, phi = r12 * PI / 6, F = FOOT[foot].map(([x, z]) => [x * Math.cos(phi) - z * Math.sin(phi), x * Math.sin(phi) + z * Math.cos(phi)]);
         const xs = F.map(p => p[0]), zs = F.map(p => p[1]), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2;

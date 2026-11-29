@@ -214,9 +214,9 @@ for x0 in (16.2, 19.6, 23.0):   # (three rows since the owner's "remove some of 
     add('front_lobby', 'N', 'server racks (a row in the middle)', pts)
 run('front_lobby', 'N', [None], 'corner cooling unit')   # (its walls bare but for the corners' cooling units)
 run('show_room', 'N', ['pallet racks'], 'corner shelving')
-run('lab_hallway', 'R', ['vending machine', 'cooler', 'bin', 'plant', 'floodlight', 'plant'], 'corner planter')
-run('hx_stairs_hallway', 'R', ['plant', None, 'floodlight', None], 'corner planter')
-run('hx_observation_way', 'R', ['plant', None, 'floodlight', None], 'corner planter')   # (the way to the Observation Deck: the old deck is the observatory, joined on by its door; area 7 is not it)
+run('lab_hallway', 'R', ['vending machine', 'cooler', 'bin', 'plant', 'floodlight', 'plant'], None)   # (no corner planters: the owner, 2026-11-29, of the agent's planters' leaves, "the worst looking plants")
+run('hx_stairs_hallway', 'R', ['plant', None, 'floodlight', None], None)   # (no corner planters: the owner, 2026-11-29, of the agent's planters' leaves, "the worst looking plants")
+run('hx_observation_way', 'R', ['plant', None, 'floodlight', None], None)   # (no corner planters: the owner, 2026-11-29, of the agent's planters' leaves, "the worst looking plants")   # (the way to the Observation Deck: the old deck is the observatory, joined on by its door; area 7 is not it)
 # the Warehouse's floor: crates and barrels stacked against its racks, a cart and a locker by the way in
 add('show_room', 'X', 'six-sided crates', [(39.0, 3.0), (40.0, 3.0), (39.5, 3.9)])
 add('show_room', 'X', 'six-sided barrels', [(45.5, 4.6), (46.0, 5.5)])
