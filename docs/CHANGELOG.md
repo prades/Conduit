@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-11-29
 
+### Build `2026-11-17eg` · branch `claude/zen-cerf-3m8mq5` · card battles are dealt (step 1); enemies block
+- **The ask** (the owner, 2026-11-28/29): "these cards should feel dealt"; "3 cards per follower", "Keep both", "MOVE always, BLOCK dealt"; a recharging card is passed over ("1 yes"); "if you can make it to where the enemies block too"; the Ultimate's meter "has a higher chance of being drawn".
+- **What it does:** each follower has a deck (its basic attack ×3, its second attacks, BLOCK ×2) and is dealt 3 a round; MOVE is always there; the Ultimate is dealt by its meter's chance and played whatever the meter; an enemy may block on its turn (half damage till its next), marked by its name. `DEALT-CARDS.md` §4.1.
+- `js/cardbattle.js`, `tests/cardbattle.js`, `tests/view3d.js` (its scripted battles keep the old cards).
+- **Verified:** `tests/cardbattle.js` and the full run in the handoff; the hand seen in a real browser. **Not playtested; not seen on an iPad. Every number is provisional.**
+
 ### No build · branch `claude/zen-cerf-3m8mq5` · dealt cards: the direction written down
 - **The ask** (the owner, 2026-11-28/29): a big update to the card battles and the equip cards: attack cards that show up by chance, enemies that block, the Ultimate drawn by its meter, equip effects that reward a way of playing.
 - **What it is:** `docs/DEALT-CARDS.md`: the owner's eight decisions, the agent's proposed rules and a first build, the open questions. **Nothing in the game changes.**

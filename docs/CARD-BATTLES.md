@@ -183,6 +183,9 @@ The experience: fights slow down into deliberate choices. Every turn you read th
 - **Not built:** a body pose or a 3D shield for blocking (a ring flashes once, the words say it); enemies do not block.
 - **Tests:** `tests/cardbattle.js`, "BLOCK" and "BLOCK AND STEP BACK IN REAL TIME". **Not playtested; not seen on an iPad.**
 
+### 2.84 The cards are dealt (the owner, 2026-11-28/29; build `2026-11-17eg`)
+Each follower is dealt 3 cards a round from its own deck, MOVE always there; BLOCK is a dealt card; the Ultimate is dealt by its meter's chance; enemies block too. **The rules, what is built and what is open are in `DEALT-CARDS.md`.** *Superseded by it:* §2.18 (every attack shows), §2.11's "playable when its meter is full", §2.83's "BLOCK always ready".
+
 ## 3. Must-have requirements
 - Choosing a card is the player's only required decision each turn; it must be quick to read on an iPad (big cards, one tap).
 - Every card shows whose it is, what it does, and whether it is ready (and if not, in how many turns).

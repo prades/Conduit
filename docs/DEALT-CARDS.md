@@ -1,6 +1,6 @@
 # Dealt cards: card battles with a hand, and equip cards that pay off
 
-- **Status:** **Designed in part; nothing built.** The owner's decisions of 2026-11-28/29 are §2. Everything in §3 and §4 is the agent's proposal, for the owner to approve, change or drop. No number here is approved.
+- **Status:** **Step 1 implemented in build `2026-11-17eg`** (§4.1: the decks, the deal, the Ultimate by its meter, enemies that block); the chance cards and the equip effects designed, not built. The owner's decisions of 2026-11-28/29 are §2. Everything in §3 and §4 is the agent's proposal, for the owner to approve, change or drop. No number here is approved.
 - **Owner:** User (creative direction); agent (implementation support)
 - **Last updated:** 2026-11-29, branch `claude/zen-cerf-3m8mq5`, over build `2026-11-17ef`
 - **Related docs:** `CARD-BATTLES.md` (the battles as built: every card always shown, §2.18; recharge and charge, §2.19, §2.55; BLOCK, §2.83; the hexes, §2.82), `UNIVERSAL-AND-PLAYER-CARDS.md` and `SERIES-2.md` (the equip cards as built), `ENERGY-CARDS.md`, `COMBAT.md` §7 (the damage types: each hit part physical, part elemental).
@@ -40,8 +40,20 @@ The experience: a turn is a hand you were dealt, not a menu you always have. Wha
 3. The first equip effects (the blocking three), on the equip cards' existing slots.
 4. Unique attacks per creature, creature by creature.
 
+### 4.1 Step 1 as built (build `2026-11-17eg`; the owner, 2026-11-29: "1 yes, and yes")
+- **The deck** (`js/cardbattle.js` THE DEAL, `CARD_BATTLE.deal`): a follower's basic attack ×3, its second attack ×2 (each of two ×1), BLOCK ×2. Made as its first hand is dealt; a new battle, a new deck.
+- **The deal:** as each of your rounds begins every follower is dealt **3**; its cards are those three and **MOVE**, always there and last. Only a dealt card (or MOVE) can be played. The hand goes to its discards as the next is dealt; the deck spent, the discards are shuffled back in.
+- **A recharging card is not dealt** (the owner: "1 yes"): a second attack still on its recharge is passed over and another dealt in its place. The recharge and the classes' charge (`CARD-BATTLES.md` §2.19, §2.55) are as they were.
+- **The Ultimate by its meter:** it is not in the deck; each deal it takes one of the three places by chance, the chance the meter squared (none at an empty meter, 25% at half, certain at full). **Dealt, it can be played whatever the meter, and playing it empties the meter.** *This makes Ultimates come sooner than before (they needed a full meter): the curve is the agent's, to tune.*
+- **No two of the same special in one hand** (two BLOCKs, the same second attack twice): the agent's, provisional.
+- **On the screen:** the pop-up shows the hand and MOVE; the follower's line says what is left in its deck (`DECK 5`).
+- **Enemies block:** on its turn a creature may block instead of attacking (its turn reads BLOCKS): half damage from every blow until its own next turn; `· BLOCKING` by its name in the battle's list; a card dragged onto it says `HITS NOW · IT BLOCKS: HALF`. How often, by its class: an ant tank 35%, a striker 15%, a scout or a worker 10%, others 12%; never a boss; not on RUN's last hits. The numbers are the agent's, provisional.
+- **Not changed:** the Gunslinger's and the Mutator's own turns; the battles with CARD BATTLES · OFF; every card's own effect.
+- **Not built:** a picture of the deal (the cards simply appear); the deck or the discards shown as piles; a mark on a blocking enemy's body in the 3D view (its name in the list and the dragged card say it).
+- **Tests:** `tests/cardbattle.js`, "THE DEAL" and "ENEMIES BLOCK TOO"; the older checks run with the deal and the enemies' block off (as they run with the classes' charge off). Seen in a real browser at 1024 × 768: `design/battle/dealt-hand.png`. **Not playtested; not seen on an iPad.**
+
 ## 5. Open questions
-1. **A recharging card and the deal** (§2.3): is it not dealt until it is ready (skipped, another dealt in its place), or dealt and shown as unplayable?
+1. ~~**A recharging card and the deal**~~ *(answered 2026-11-29: "1 yes": not dealt, another in its place; §4.1)*.
 2. **A Mage's charge** (`CARD-BATTLES.md` §2.55: its attacks charge a turn): unchanged under the deal?
 3. **The numbers:** deck sizes and copies, the Ultimate's odds by meter, how often each enemy blocks, every card's and equip effect's strength.
 4. ~~**Which chance cards and equip effects** of §3 to keep~~ *(answered 2026-11-29: the lists are liked, §2.9)*; their names and numbers.
