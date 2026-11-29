@@ -234,7 +234,7 @@
   const CORNERS = { hexcool: cool, hexshelf: shelf, hexplanter: planter, hexrelay: relay, hexflood: flood };
   // THE GAME'S CORNER PIECES (design/maps/hex-ground-floor/furnishing.json cornerKinds): kind + its corner's angle (60 or 120) + 'r' + its turn in twelfths of a round, so the floor's 2D sprite is
   // baked already turned to the corner it fills. Built with its corner at the origin opening along +x, turned, then moved so the middle of its outline's box is the origin (where the game draws it).
-  const USED = ['hexcool120r3', 'hexcool120r7', 'hexplanter120r5', 'hexshelf120r1', 'hexshelf120r3', 'hexshelf120r5'];
+  const USED = ['hexcool120r3', 'hexcool120r7', 'hexplanter120r1', 'hexplanter120r3', 'hexplanter120r5'];   // (the Gift Shop's corners planters since 2026-11-29: its shelving's went)
   function turnedCorner(kind, foot, r12) {
     const inner = CORNERS[kind](foot).g, phi = r12 * PI / 6, F = FOOT[foot].map(([x, z]) => [x * Math.cos(phi) - z * Math.sin(phi), x * Math.sin(phi) + z * Math.cos(phi)]);
     const xs = F.map(p => p[0]), zs = F.map(p => p[1]), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2;

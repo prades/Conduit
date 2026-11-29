@@ -93,18 +93,20 @@ check('the fancy floor (the owner, 2026-11-28): two pools, water you cannot walk
         const K = F.solids.map(s => s.kind); return JSON.stringify({ pools: P.length, water: P.every(s => s.water), dry, iced, fountains: K.filter(k => k === 'hexfountain').length, stair: K.filter(k => k === 'grandstair').length, door: typeof HEX_STAIR === 'undefined' ? 1 : 1 }); })()`));
     same(r.pools, 2, 'pools'); ok(r.water, 'water'); ok(r.dry.every(v => !v), 'not walkable as water'); ok(r.iced.every(v => v), 'walkable frozen'); ok(r.fountains >= 4, 'fountains: ' + r.fountains); same(r.stair, 1, 'the staircase'); same(r.door, 1, 'the top-floor door');
 });
-check('THE WAREHOUSE\'S RACKS (the owner, 2026-11-29: "I\'d like them to be straight against the wall and maybe a few rows of them"): today\'s straight pallet racks, 3 or 4 long, none six-sided; those against a wall flat against it, turned to it, its model\'s own size kept for the 3D view; two rows or more across the room, each an aisle from the next', () => {
-    const r = JSON.parse(on(`(() => { const F = facilityBuild({ snap: true }), R = F.solids.filter(s => /^hx_pallet_rack_/.test(s.id)), walls = F.walls.filter(w => w.room === 'lab_hallway');
+check('THE GIFT SHOP (the owner, 2026-11-29: "change this into a gift shop. Turn those racks into display shelves and rearrange them and add like a payment kiosk and some sort of display but keep the shelves blank"; before it: "straight against the wall and maybe a few rows"): wall displays flat against its walls, turned to them, their model\'s size kept; two display islands or more, an aisle apart; one payment kiosk against a wall; one centrepiece; no racks, crates, barrels, cart or locker left in it; every piece on the gift shop\'s sheet', () => {
+    const r = JSON.parse(on(`(() => { const F = facilityBuild({ snap: true }), walls = F.walls.filter(w => w.room === 'lab_hallway'), shop = ['display_shelf', 'display_gondola', 'pay_kiosk', 'feature_display'];
         const segD = (p, w) => { const ax = w.a[0], ay = w.a[1], bx = w.b[0], by = w.b[1], L2 = (bx - ax) ** 2 + (by - ay) ** 2 || 1, t = Math.max(0, Math.min(1, ((p[0] - ax) * (bx - ax) + (p[1] - ay) * (by - ay)) / L2)); return Math.hypot(p[0] - ax - t * (bx - ax), p[1] - ay - t * (by - ay)); };
-        const each = R.map(s => { const c = s.poly.reduce((a, q) => [a[0] + q[0] / s.poly.length, a[1] + q[1] / s.poly.length], [0, 0]), back = Math.min(...s.poly.map(q => Math.min(...walls.map(w => segD(q, w))))), mid = Math.min(...walls.map(w => segD(c, w)));
-            return { id: s.id, size: s.size, face: s.face, wall: mid < 1.2, back: +back.toFixed(2), y: +c[1].toFixed(2) }; });
-        const rows = each.filter(e => !e.wall).map(e => e.y).sort((a, b) => a - b);
-        return JSON.stringify({ n: R.length, hexpallet: F.solids.filter(s => s.kind === 'hexpallet').length, kinds: [...new Set(R.map(s => s.kind))], sizes: [...new Set(R.map(s => s.size))].sort(), wall: each.filter(e => e.wall), rows,
-            gamemap: /s\\.size \\|\\| \\(Math\\.round\\(s\\.bb\\[2\\] - s\\.bb\\[0\\]\\)/.test(${JSON.stringify(rd('view3d/gamemap.js'))}) }); })()`));
-    same(r.hexpallet, 0, 'six-sided pallet racks left'); same(r.kinds.join(), 'pallet_rack', 'the straight racks\' kind'); same(r.sizes.join(), '3x1,4x1', 'their sizes (the models\')');
-    ok(r.wall.length >= 5, 'against the walls: ' + r.wall.length); ok(r.wall.every(e => e.back <= 0.3), 'flat against them (back within 0.3 of the wall): ' + JSON.stringify(r.wall.map(e => e.back)));
-    ok(r.wall.every(e => typeof e.face === 'number'), 'each turned to its wall'); ok(r.rows.length >= 2, 'rows: ' + r.rows.length);
-    ok(r.rows.every((y, i) => i === 0 || y - r.rows[i - 1] >= 2.4), 'an aisle between rows (at least 1.5 tiles): ' + r.rows.join()); same(r.gamemap, true, 'the 3D view takes a piece\'s own size');
+        const P = F.solids.filter(s => shop.includes(s.kind)), each = P.map(s => { const c = s.poly.reduce((a, q) => [a[0] + q[0] / s.poly.length, a[1] + q[1] / s.poly.length], [0, 0]);
+            return { kind: s.kind, size: s.size, face: s.face, back: +Math.min(...s.poly.map(q => Math.min(...walls.map(w => segD(q, w))))).toFixed(2), y: +c[1].toFixed(2), fam: PS_FAMILY[s.kind] || null }; });
+        const box = P.reduce((b, s) => [Math.min(b[0], s.bb[0]), Math.min(b[1], s.bb[1]), Math.max(b[2], s.bb[2]), Math.max(b[3], s.bb[3])], [1e9, 1e9, -1e9, -1e9]);
+        const left = F.solids.filter(s => /^hx_/.test(s.id) && ['pallet_rack', 'hexpallet', 'hexcrate', 'hexbarrel', 'cart', 'locker'].includes(s.kind) && s.bb[0] >= box[0] - 2 && s.bb[2] <= box[2] + 2 && s.bb[1] >= box[1] - 2 && s.bb[3] <= box[3] + 2).map(s => s.kind);
+        return JSON.stringify({ each, left, gamemap: /s\\.size \\|\\| \\(Math\\.round\\(s\\.bb\\[2\\] - s\\.bb\\[0\\]\\)/.test(${JSON.stringify(rd('view3d/gamemap.js'))}) }); })()`));
+    const of = k => r.each.filter(e => e.kind === k), wall = of('display_shelf'), isl = of('display_gondola').map(e => e.y).sort((a, b) => a - b);
+    ok(wall.length >= 5, 'wall displays: ' + wall.length); ok(wall.every(e => e.back <= 0.3 && typeof e.face === 'number' && /^[34]x1$/.test(e.size)), 'flat against their walls, turned to them, 3 or 4 long: ' + JSON.stringify(wall));
+    ok(isl.length >= 2, 'display islands: ' + isl.length); ok(isl.every((y, i) => i === 0 || y - isl[i - 1] >= 2.4), 'an aisle between them: ' + isl.join());
+    same(of('pay_kiosk').length, 1, 'the payment kiosk'); ok(of('pay_kiosk')[0].back <= 0.3 && typeof of('pay_kiosk')[0].face === 'number', 'against a wall, facing in');
+    same(of('feature_display').length, 1, 'the centrepiece'); same(r.left.join(), '', 'the warehouse\'s things left in it');
+    ok(r.each.every(e => e.fam === 'giftshop'), 'every piece on the gift shop\'s sheet'); same(r.gamemap, true, 'the 3D view takes a piece\'s own size');
 });
 check('hexFloorStart is there', () => { ok(on('typeof hexFloorStart') === 'function', 'hexFloorStart'); });
 

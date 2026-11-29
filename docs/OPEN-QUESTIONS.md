@@ -967,7 +967,9 @@ Designed by the owner the same day (§2.1 to §2.25: each follower's own basic a
 2. **The falls and the arch's stream** keep the 2D's toxic green beside the olive water. Should they follow the look?
 3. **The clean water** is the agent's: the game's clean `#2a8aa8` a quarter of the way to the olive (`#327e85`). To judge on an iPad.
 
-## The hexagon floor's Warehouse racks (build `2026-11-17el`, 2026-11-29; `FACILITY.md`, the hexagon ground floor)
-1. **Rows:** two fit with the mech bay in the middle and the way through the south side clear. More rows would mean moving the mech bay or narrowing the way through: wanted?
-2. **The aisles** are at least 1.6 tiles (a body and a hex to fight on): wider, fewer racks?
-3. **The corner shelving** stays in the corners beside the straight racks: keep, or let the racks run into the corners?
+## The Gift Shop (build `2026-11-17em`, 2026-11-29; `FACILITY.md`, the hexagon ground floor; it replaced the Warehouse's straight racks of `2026-11-17el` the same day)
+1. **The mech bay** still stands in the middle of the shop (a station): move it out of the shop?
+2. **The islands** are in two rows across the north half, as the racks were: another arrangement (round the showcase, angled)?
+3. **The showcase's crystal:** keep it, or a different thing on show?
+4. **Selling:** the shop is scenery. Should the kiosk ever do something (the SHOP of the cards, buying packs)?
+5. **The name** on the plan is GIFT SHOP; should the game say it anywhere (a sign over the way in)?

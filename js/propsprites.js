@@ -169,6 +169,8 @@ const PS_FAMILY = {
 };
 // THE HEXAGON GROUND FLOOR'S NEW EQUIPMENT (design/props/models/hexequip.js; docs/FACILITY.md, "The hexagon ground floor"): every kind on its sheet, the corner pieces among them (each baked turned to its corner)
 if (typeof PROP_ATLAS !== "undefined" && PROP_ATLAS.hexequip) for (const n of Object.keys(PROP_ATLAS.hexequip.cells)) PS_FAMILY[n.split(".")[0]] = "hexequip";
+// THE GIFT SHOP (design/props/models/giftshop.js; docs/FACILITY.md, "The hexagon ground floor"; the owner, 2026-11-29): its wall displays, display islands, payment kiosk and centrepiece
+if (typeof PROP_ATLAS !== "undefined" && PROP_ATLAS.giftshop) for (const n of Object.keys(PROP_ATLAS.giftshop.cells)) PS_FAMILY[n.split(".")[0]] = "giftshop";
 const _psIndex = {};
 function _psNames(fam) {   // the variants of a sheet, parsed: { kind: [{ name, dims, state, style }] }
     if (_psIndex[fam]) return _psIndex[fam];

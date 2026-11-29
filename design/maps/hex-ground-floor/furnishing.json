@@ -133,88 +133,121 @@
    "face": -0.0
   },
   {
-   "id": "hx_pallet_rack_1",
+   "id": "hx_pay_kiosk_1",
    "room": "show_room",
    "shape": "poly",
    "poly": [
     [
-     897.67,
-     456.18
+     905.67,
+     443.38
     ],
     [
-     940.07,
-     388.34
+     926.87,
+     409.46
     ],
     [
-     924.8,
-     378.8
+     913.3,
+     400.98
     ],
     [
-     882.4,
-     446.64
+     892.1,
+     434.9
     ]
    ],
    "status": "placed",
-   "kind": "pallet_rack",
+   "kind": "pay_kiosk",
+   "size": "2x1",
+   "face": -2.1294
+  },
+  {
+   "id": "hx_feature_display_1",
+   "room": "show_room",
+   "shape": "poly",
+   "poly": [
+    [
+     767.2,
+     296.92
+    ],
+    [
+     774.4,
+     284.45
+    ],
+    [
+     767.2,
+     271.98
+    ],
+    [
+     752.8,
+     271.98
+    ],
+    [
+     745.6,
+     284.45
+    ],
+    [
+     752.8,
+     296.92
+    ]
+   ],
+   "status": "placed",
+   "kind": "feature_display"
+  },
+  {
+   "id": "hx_display_shelf_1",
+   "room": "show_room",
+   "shape": "poly",
+   "poly": [
+    [
+     934.77,
+     396.82
+    ],
+    [
+     977.17,
+     328.98
+    ],
+    [
+     961.9,
+     319.44
+    ],
+    [
+     919.5,
+     387.28
+    ]
+   ],
+   "status": "placed",
+   "kind": "display_shelf",
    "size": "4x1",
    "face": -2.1294
   },
   {
-   "id": "hx_pallet_rack_2",
+   "id": "hx_display_shelf_2",
    "room": "show_room",
    "shape": "poly",
    "poly": [
     [
-     946.96,
-     377.32
+     995.53,
+     300.25
     ],
     [
-     989.36,
-     309.48
+     955.84,
+     230.79
     ],
     [
-     974.09,
-     299.94
+     940.22,
+     239.72
     ],
     [
-     931.69,
-     367.78
+     979.91,
+     309.18
     ]
    ],
    "status": "placed",
-   "kind": "pallet_rack",
-   "size": "4x1",
-   "face": -2.1294
-  },
-  {
-   "id": "hx_pallet_rack_3",
-   "room": "show_room",
-   "shape": "poly",
-   "poly": [
-    [
-     985.61,
-     282.88
-    ],
-    [
-     945.92,
-     213.42
-    ],
-    [
-     930.29,
-     222.35
-    ],
-    [
-     969.98,
-     291.81
-    ]
-   ],
-   "status": "placed",
-   "kind": "pallet_rack",
+   "kind": "display_shelf",
    "size": "4x1",
    "face": -1.0517
   },
   {
-   "id": "hx_pallet_rack_4",
+   "id": "hx_display_shelf_3",
    "room": "show_room",
    "shape": "poly",
    "poly": [
@@ -236,12 +269,12 @@
     ]
    ],
    "status": "placed",
-   "kind": "pallet_rack",
+   "kind": "display_shelf",
    "size": "3x1",
    "face": -0.9273
   },
   {
-   "id": "hx_pallet_rack_5",
+   "id": "hx_display_shelf_4",
    "room": "show_room",
    "shape": "poly",
    "poly": [
@@ -263,12 +296,12 @@
     ]
    ],
    "status": "placed",
-   "kind": "pallet_rack",
+   "kind": "display_shelf",
    "size": "3x1",
    "face": -0.0
   },
   {
-   "id": "hx_pallet_rack_6",
+   "id": "hx_display_shelf_5",
    "room": "show_room",
    "shape": "poly",
    "poly": [
@@ -290,12 +323,12 @@
     ]
    ],
    "status": "placed",
-   "kind": "pallet_rack",
+   "kind": "display_shelf",
    "size": "4x1",
    "face": 1.0304
   },
   {
-   "id": "hx_pallet_rack_7",
+   "id": "hx_display_gondola_1",
    "room": "show_room",
    "shape": "poly",
    "poly": [
@@ -317,11 +350,11 @@
     ]
    ],
    "status": "placed",
-   "kind": "pallet_rack",
+   "kind": "display_gondola",
    "size": "3x1"
   },
   {
-   "id": "hx_pallet_rack_8",
+   "id": "hx_display_gondola_2",
    "room": "show_room",
    "shape": "poly",
    "poly": [
@@ -343,7 +376,7 @@
     ]
    ],
    "status": "placed",
-   "kind": "pallet_rack",
+   "kind": "display_gondola",
    "size": "4x1"
   },
   {
@@ -3221,7 +3254,7 @@
    "face": 1.5108
   },
   {
-   "id": "hx_shelf_1",
+   "id": "hx_planter_1",
    "room": "show_room",
    "shape": "poly",
    "poly": [
@@ -3243,14 +3276,14 @@
     ]
    ],
    "status": "placed",
-   "kind": "hexshelf120r1",
+   "kind": "hexplanter120r1",
    "corner": [
     120,
     1
    ]
   },
   {
-   "id": "hx_shelf_2",
+   "id": "hx_planter_2",
    "room": "show_room",
    "shape": "poly",
    "poly": [
@@ -3272,14 +3305,14 @@
     ]
    ],
    "status": "placed",
-   "kind": "hexshelf120r3",
+   "kind": "hexplanter120r3",
    "corner": [
     120,
     3
    ]
   },
   {
-   "id": "hx_shelf_3",
+   "id": "hx_planter_3",
    "room": "show_room",
    "shape": "poly",
    "poly": [
@@ -3301,14 +3334,14 @@
     ]
    ],
    "status": "placed",
-   "kind": "hexshelf120r3",
+   "kind": "hexplanter120r3",
    "corner": [
     120,
     3
    ]
   },
   {
-   "id": "hx_shelf_4",
+   "id": "hx_planter_4",
    "room": "show_room",
    "shape": "poly",
    "poly": [
@@ -3330,7 +3363,7 @@
     ]
    ],
    "status": "placed",
-   "kind": "hexshelf120r5",
+   "kind": "hexplanter120r5",
    "corner": [
     120,
     5
@@ -4170,7 +4203,7 @@
    "kind": "floodlight"
   },
   {
-   "id": "hx_planter_1",
+   "id": "hx_planter_5",
    "room": "hx_stairs_hallway",
    "shape": "poly",
    "poly": [
@@ -4296,204 +4329,6 @@
    ],
    "status": "placed",
    "kind": "plant"
-  },
-  {
-   "id": "hx_hexcrate_1",
-   "room": "show_room",
-   "shape": "poly",
-   "poly": [
-    [
-     760.0,
-     155.28
-    ],
-    [
-     768.14,
-     150.58
-    ],
-    [
-     768.14,
-     141.18
-    ],
-    [
-     760.0,
-     136.48
-    ],
-    [
-     751.86,
-     141.18
-    ],
-    [
-     751.86,
-     150.58
-    ]
-   ],
-   "status": "placed",
-   "kind": "hexcrate"
-  },
-  {
-   "id": "hx_hexcrate_2",
-   "room": "show_room",
-   "shape": "poly",
-   "poly": [
-    [
-     740.0,
-     155.28
-    ],
-    [
-     748.14,
-     150.58
-    ],
-    [
-     748.14,
-     141.18
-    ],
-    [
-     740.0,
-     136.48
-    ],
-    [
-     731.86,
-     141.18
-    ],
-    [
-     731.86,
-     150.58
-    ]
-   ],
-   "status": "placed",
-   "kind": "hexcrate"
-  },
-  {
-   "id": "hx_hexbarrel_1",
-   "room": "show_room",
-   "shape": "poly",
-   "poly": [
-    [
-     900.0,
-     189.93
-    ],
-    [
-     908.14,
-     185.23
-    ],
-    [
-     908.14,
-     175.83
-    ],
-    [
-     900.0,
-     171.13
-    ],
-    [
-     891.86,
-     175.83
-    ],
-    [
-     891.86,
-     185.23
-    ]
-   ],
-   "status": "placed",
-   "kind": "hexbarrel"
-  },
-  {
-   "id": "hx_hexbarrel_2",
-   "room": "show_room",
-   "shape": "poly",
-   "poly": [
-    [
-     910.0,
-     207.25
-    ],
-    [
-     918.14,
-     202.55
-    ],
-    [
-     918.14,
-     193.15
-    ],
-    [
-     910.0,
-     188.45
-    ],
-    [
-     901.86,
-     193.15
-    ],
-    [
-     901.86,
-     202.55
-    ]
-   ],
-   "status": "placed",
-   "kind": "hexbarrel"
-  },
-  {
-   "id": "hx_cart_1",
-   "room": "show_room",
-   "shape": "poly",
-   "poly": [
-    [
-     760.0,
-     432.41
-    ],
-    [
-     768.14,
-     427.71
-    ],
-    [
-     768.14,
-     418.31
-    ],
-    [
-     760.0,
-     413.61
-    ],
-    [
-     751.86,
-     418.31
-    ],
-    [
-     751.86,
-     427.71
-    ]
-   ],
-   "status": "placed",
-   "kind": "cart"
-  },
-  {
-   "id": "hx_locker_1",
-   "room": "show_room",
-   "shape": "poly",
-   "poly": [
-    [
-     880.0,
-     432.41
-    ],
-    [
-     888.14,
-     427.71
-    ],
-    [
-     888.14,
-     418.31
-    ],
-    [
-     880.0,
-     413.61
-    ],
-    [
-     871.86,
-     418.31
-    ],
-    [
-     871.86,
-     427.71
-    ]
-   ],
-   "status": "placed",
-   "kind": "locker"
   }
  ],
  "stations": [
@@ -4585,9 +4420,8 @@
  "cornerKinds": [
   "hexcool120r3",
   "hexcool120r7",
-  "hexplanter120r5",
-  "hexshelf120r1",
-  "hexshelf120r3",
-  "hexshelf120r5"
+  "hexplanter120r1",
+  "hexplanter120r3",
+  "hexplanter120r5"
  ]
 }
