@@ -45,7 +45,9 @@ const GAMEVIEW = (function () {
   // longer draws these patches over the picture (keeps). The Nest's rubble is as it was. The sizes and the colours' mix: the agent's, provisional.
   const RUBBLE_PILE = { h: 1.15, deep: 1.7, per: 16, cols: ['#5f5c4f', '#58564b', '#666252', '#545249', '#615e51', '#6a6553', '#4c4b43', '#6f6a58'] };   // (the walls' and the walkway's concrete as they are seen lit in the Sewers: darker and warmer than their pictures' own greys)
   const RUBBLE3D = new Map();
-  function rubblePile(it, cleared) {
+  // (THE ARENA's rubble too, in its rock's browns: the owner, 2026-11-29, of the flat patch leaning on the rock under the low camera: "Fix that rubble patch")
+  const RUBBLE_COLS = { arena: ['#6b5a48', '#5c4d3e', '#77654f', '#4f4336', '#665544', '#7d6a54', '#463b30', '#705e4a'] };
+  function rubblePile(it, cleared, cols) {
     const dx = it.b[0] - it.a[0], dy = it.b[1] - it.a[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, nx = -uy, ny = ux, P = RUBBLE_PILE;
     let sd = 0; for (const ch of String(it.id)) sd = (sd * 31 + ch.charCodeAt(0)) >>> 0; const rnd = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; };
     const base = new T.IcosahedronGeometry(1, 0), bp = base.attributes.position, pos = [], col = [], M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), V = new T.Vector3(), Sv = new T.Vector3(), C = new T.Color();
@@ -55,13 +57,13 @@ const GAMEVIEW = (function () {
       const hump = cleared ? 0 : Math.max(0, 1 - Math.pow(ac / (P.deep / 2), 2)) * P.h * Math.max(0.25, Math.min(1, edge)), y = cleared ? 0.02 : rnd() * hump;
       const r = cleared ? 0.07 + rnd() * 0.1 : (0.16 + rnd() * 0.22) * (1.25 - 0.5 * y / P.h), x = it.a[0] + ux * t * L + nx * ac, z = it.a[1] + uy * t * L + ny * ac;
       E.set(rnd() * 6.28, rnd() * 6.28, rnd() * 6.28); Q.setFromEuler(E); Sv.set(r * (0.8 + rnd() * 0.7), r * (0.55 + rnd() * 0.45), r * (0.8 + rnd() * 0.7)); V.set(x, GM.liftPx(x, z) / UPX + y + r * 0.25, z); M.compose(V, Q, Sv);
-      C.set(P.cols[Math.floor(rnd() * P.cols.length)]).convertSRGBToLinear(); const sh = 0.9 + rnd() * 0.2;
+      C.set((cols || P.cols)[Math.floor(rnd() * (cols || P.cols).length)]).convertSRGBToLinear(); const sh = 0.9 + rnd() * 0.2;
       for (let k = 0; k < bp.count; k++) { V.fromBufferAttribute(bp, k).applyMatrix4(M); pos.push(V.x, V.y, V.z); col.push(C.r * sh, C.g * sh, C.b * sh); } }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.computeVertexNormals();
     const m = new T.Mesh(g, new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0.02, flatShading: true })); m.castShadow = true; m.receiveShadow = true; return m;
   }
-  try { for (const it of ((GM.fp && GM.fp.items) || [])) { if (it.fp !== 'wdecor' || it.kind !== 'rubble' || !it.rubble || !it.a || !it.b) continue; const R = GM.rubble(it.rubble); if (!R || !/^sewers/.test(R.room || '')) continue;
-      const holder = new T.Group(), states = { whole: new T.Group(), cleared: new T.Group() }; states.whole.add(rubblePile(it, false)); states.cleared.add(rubblePile(it, true));
+  try { for (const it of ((GM.fp && GM.fp.items) || [])) { if (it.fp !== 'wdecor' || it.kind !== 'rubble' || !it.rubble || !it.a || !it.b) continue; const R = GM.rubble(it.rubble); if (!R || !/^(sewers|arena$)/.test(R.room || '')) continue; const rc = RUBBLE_COLS[R.room] || null;
+      const holder = new T.Group(), states = { whole: new T.Group(), cleared: new T.Group() }; states.whole.add(rubblePile(it, false, rc)); states.cleared.add(rubblePile(it, true, rc));
       for (const st of ['whole', 'cleared']) holder.add(states[st]); states.cleared.visible = false; world.g.add(holder); if (!world.props) world.props = {};
       world.props['rubble:' + it.id] = { g: holder, s: { kind: 'rubble', state: 'whole' }, states }; RUBBLE3D.set(it.id, { rubble: it.rubble, states, open: null }); } } catch (e) { RUBBLE3D.clear(); world.rubbleError = String((e && e.stack) || e); if (typeof console !== 'undefined') console.error('the sewer rubble: ' + world.rubbleError); }
   function rubbleTick() { for (const r of RUBBLE3D.values()) { const R = GM.rubble(r.rubble), open = !!(R && R.open); if (open === r.open) continue; r.open = open; r.states.whole.visible = !open; r.states.cleared.visible = open; } }

@@ -4,6 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-11-29
 
+### Build `2026-11-17eo` · branch `claude/start-game-project-HSh7Z` · the arena's rubble a heap of rock in the 3D view
+- **The ask** (the owner, 2026-11-29, with a screenshot of the arena under the low camera, a flat honeycomb patch leaning on the south rock): "Fix that rubble patch".
+- **What it does:** the arena's rubble (the way down to the Ant Nest) is a heap of stones in 3D, as the Sewers' rubble has been since `2026-11-17dy`, in the arena rock's browns (`RUBBLE_COLS`, the agent's, provisional); whole till it is drilled, then a few low stones. The flat 2D patch is no longer drawn over the 3D view there.
+- `view3d/gameview.js`; `dist/view3d.js`. **Verified:** seen in a real browser under the low camera, the camera turned to it; the suites in the handoff. **Not seen on an iPad.**
+
 ### Build `2026-11-17en` · branch `claude/start-game-project-HSh7Z` · no hole in the Observation Deck's floor by its entrance (`?hexfloor`)
 - **The report** (the owner, 2026-11-29, of `2026-11-17em`): "inside the observatory room, there is a weird hole in the floor near the entrance".
 - **The cause and fix:** the wrapping stairs' height rule (`zone.square`, js/facility.js) went on past the top, so the deck's floor either side of its door stood a tread or two low. Past the top the floor is flat at the top's height.
