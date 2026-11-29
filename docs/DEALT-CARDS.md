@@ -1,0 +1,146 @@
+# Dealt cards: card battles with a hand, and equip cards that pay off
+
+- **Status:** **Step 1 implemented in build `2026-11-17et`** (§4.1: the decks, the deal, the Ultimate by its meter, enemies that block); **the first five chance cards implemented in build `2026-11-17eu`** (§4.2) **and the next three in `2026-11-17ev`** (§4.3): the first list's eight are all in; **the tactic cards, a new family of equip cards, begun in `2026-11-17ew`** with the three that pay off blocking (§4.4), **and nine more in `2026-11-17ex`** (§4.5: position, combos, risk, momentum); the second round's chance cards (§3.1) and the other equip effects (§3, §3.2) designed, not built. The owner's decisions of 2026-11-28/29 are §2. Everything in §3 and §4 is the agent's proposal, for the owner to approve, change or drop. No number here is approved.
+- **Owner:** User (creative direction); agent (implementation support)
+- **Last updated:** 2026-11-29, branch `claude/zen-cerf-3m8mq5`, over main's build `2026-11-17es`
+- **Related docs:** `CARD-BATTLES.md` (the battles as built: every card always shown, §2.18; recharge and charge, §2.19, §2.55; BLOCK, §2.83; the hexes, §2.82), `UNIVERSAL-AND-PLAYER-CARDS.md` and `SERIES-2.md` (the equip cards as built), `ENERGY-CARDS.md`, `COMBAT.md` §7 (the damage types: each hit part physical, part elemental).
+
+## 1. Intent
+The owner, 2026-11-28: "I kind of want to do a kind of a big update to the card battles, and sort of update to the equip cards. The idea is to make them feel more rewarding with the right type of zest [...] I want to make certain types of cards for attacks that only show up by chance. You'll have cards like block, or you'll have cards like elemental attack, or physical attack, or maybe that's where we'll have the ultimate attacks. And we'll also have card effects from equipment cards that will boost certain types of gameplay. Like, for instance, if a creature [...] successfully blocks, it can do damage back to the enemy."
+
+The experience: a turn is a hand you were dealt, not a menu you always have. What you draw matters, how you built a follower changes what it draws, and equip cards reward a way of playing (blocking, positioning, combining).
+
+## 2. Decisions (the owner)
+1. **The cards are dealt** (2026-11-29: "these cards should feel dealt, and it might end up costing time and animation skills to fill in more attacks for the creatures, but I think it'd be worth it"; of three offered: a bonus slot, a dealt hand, earned cards). *Supersedes, once built,* `CARD-BATTLES.md` §2.18 ("Every attack shows [...] none is dealt or hidden").
+2. **3 cards per follower:** each follower is dealt 3 from its own deck on its turn and plays one; every follower still acts each round (passed over: one hand for the whole squad).
+3. **Decks and recharge, both** ("Keep both"; passed over: the deck alone limiting strong cards). *How a recharging card behaves when it would be dealt is open (§5.1).*
+4. **MOVE is always there; BLOCK is dealt** (passed over: both always; both dealt). *Changes* `CARD-BATTLES.md` §2.83, where BLOCK is always ready.
+5. **The new cards come first as class sets and element sets**, reusing the animations the creatures have; unique attacks per creature are added over time (passed over: unique per creature from the start).
+6. **Enemies block too** ("if you can make it to where the enemies block too, that'd be cool").
+7. **The Ultimate is drawn by its meter:** "the followers or whatever does damage or contributes to the fight, and then their ultimate meter fills up and then has a higher chance of being drawn in the cards." *Changes* `CARD-BATTLES.md` §2.11 (playable only when the meter is full).
+8. **Equip cards pay off a way of playing** (the owner's example: a successful block deals damage back).
+9. **The starting lists are §3's** (2026-11-29, of the agent's ideas: "Also really like your ideas for the chance cards and the equip cards that reward a playstyle"): the eight chance cards and the twelve equip effects of §3 are the ones to design from. Their names, numbers and exact wording are still to be set, each for the owner's approval as it is built.
+
+10. **The second round of ideas is liked too** (2026-11-29, of §3.1's lists and of a first batch to build: "Those are all pretty cool"). As §2.9: liked, to design from; none of §3.1 is a rule until it is built and approved. The first batch built is §4.2.
+
+## 3. Proposed rules (the agent's; not approved)
+- **A follower's deck:** 8 to 10 cards. For a Brawler, as an example: its basic attack ×3, its second attack ×1 or 2, BLOCK ×2, a physical special ×1, an elemental special ×1, its Ultimate ×1.
+- **A turn:** 3 dealt; one played; the other two discarded. The deck spent, its discards are shuffled back in. MOVE beside the hand, always.
+- **The Ultimate's draw:** in the deck from the start; its chance of being dealt rises with the meter (never at 0%, nearly always at 100%); played, the meter empties. The meter fills from hits landed and taken (as now), and also from a hit blocked, an ally healed, a combo set up.
+- **Enemies' block:** on its turn an enemy may block instead of attacking (half damage until its next turn, as a follower's); a shield mark on it and its health bar while it does; tougher creatures block more often (an ant tank often, a scout rarely, a boss at set moments).
+- **Chance cards (the starting list, §2.9):** GUARD BREAK (a physical hit that ignores a block or armour), ELEMENTAL SURGE (the whole hit elemental), HEAVY BLOW (all physical, a push of one hex), PERFECT BLOCK (all of the next hit), COUNTER (block; the first to hit it is hit back), QUICK STEP (a hex, then still attack), FOCUS (pass; the next attack twice), RALLY (a small heal or shield for the two nearest).
+- **Equip effects (the starting list, §2.9), by the play they reward:**
+  - *Blocking:* THORNS (a successful block hits back: the owner's example), BRACED (after a block the next attack is stronger), BULWARK (a block also halves damage for an ally on a hex beside it).
+  - *Position:* FLANKER (more from behind, or with an ally on the enemy's other side), FRONTLINER (less damage with no ally in front), HIT AND RUN (a free hex back after attacking).
+  - *Combos:* FOLLOW-UP (more on an enemy an ally already hit this round), SHATTER (physical hits on the frozen), CONDUCTOR (electric jumps to a poisoned or wet enemy beside the target).
+  - *Momentum:* FINISHER (a kill adds a chance card next turn), LAST STAND (under a third of its health, blocks are perfect), PATIENCE (each turn charging adds to the release).
+  - *The deck itself:* an equip card may add a card to the deck, add a copy, or change a draw ("after BLOCK, draw 4 next turn").
+
+11. **The equip effects are a new family of cards** (2026-11-29, of three homes offered: a new family found in packs alongside the others; added to the existing class cards; replacing the old class families: "let's go with number one"). The existing families stay as they are. *Answers §5.5.*
+12. **The third round of equip effects is liked** (2026-11-29, of §3.2: "I like all of your options"). As §2.9: liked, to design from.
+
+### 3.1 The second round of ideas (the agent's, 2026-11-29; liked by the owner, §2.10; nothing built)
+- **More chance cards, about the hand itself:** REDRAW (throw the hand away, be dealt three new, still play one), HOLD (keep one card for the next turn instead of playing), SCOUT (see the top of the deck, or what an enemy will do next).
+- **More chance cards, about the squad:** TAG TEAM (this follower's hit and the next follower's land together, stronger), SWAP (trade hexes with an ally), COVER (take the next blow meant for an ally beside it).
+- **More chance cards, a risk for a reward:** OVERCHARGE (a much harder hit; its next hand is 2 cards), ALL IN (plays every attack in the hand at once; no block possible next turn).
+- **More equip effects:** OPENING HAND (the first hand of a battle is 4), DEEP POCKETS (one more copy of its chance cards), SECOND WIND (the first time it falls under a third of its health, a PERFECT BLOCK is put in its hand), SHIELD BASH (its BLOCK also pushes the enemies beside it a hex), OPPORTUNIST (more to an enemy that attacked last turn and did not block), ELEMENT TUNER (its basic hit's elemental share is higher).
+- **The feel:** a rare card dealt with its own look (a gold edge, a sound); a block broken staggers the blocker (it loses its next turn); enemies with wind-ups you can read and answer with the right card; decks that grow as a follower levels or evolves.
+
+### 3.2 The third round of equip effects (the agent's, 2026-11-29; liked by the owner, §2.12; nothing built)
+- **The deal itself:** LUCKY DRAW (one more copy of its chance cards), STACKED DECK (its first hand of a battle holds a chance card), MULLIGAN (once a battle, a hand thrown away for a new one), SLEIGHT (a hand of 4).
+- **The Ultimate's meter:** SHOWSTOPPER (the meter fills faster from blocked hits), ENCORE (after its Ultimate the meter starts at a quarter), SPOTLIGHT (its Ultimate dealt, allies beside it hit harder that round).
+- **Teamwork:** BODYGUARD (once a battle it takes the hit that would knock out an ally beside it), RELAY (after its MOVE the next ally to act has a free hex), CHORUS (every follower on one enemy in a round: the last hit much stronger).
+- **Risk:** GLASS CANNON (hits harder, its blocks cut less), BERSERK (the lower its health the harder it hits), GAMBLER (each hit weaker or much stronger, by chance).
+- **Against blockers:** SAPPER (its hits on a blocking enemy shorten that block), PATIENT HUNTER (more to an enemy the turn after its block ends).
+
+## 4. A first build (proposed)
+1. The decks and the deal, with today's cards only (basic, second attacks, BLOCK, the Ultimate by its meter), MOVE always; enemies' block with its mark.
+2. The class sets and the element sets (existing animations, new effects).
+3. The first equip effects (the blocking three), on the equip cards' existing slots.
+4. Unique attacks per creature, creature by creature.
+
+### 4.1 Step 1 as built (build `2026-11-17et`; the owner, 2026-11-29: "1 yes, and yes")
+- **The deck** (`js/cardbattle.js` THE DEAL, `CARD_BATTLE.deal`): a follower's basic attack ×3, its second attack ×2 (each of two ×1), BLOCK ×2. Made as its first hand is dealt; a new battle, a new deck.
+- **The deal:** as each of your rounds begins every follower is dealt **3**; its cards are those three and **MOVE**, always there and last. Only a dealt card (or MOVE) can be played. The hand goes to its discards as the next is dealt; the deck spent, the discards are shuffled back in.
+- **A recharging card is not dealt** (the owner: "1 yes"): a second attack still on its recharge is passed over and another dealt in its place. The recharge and the classes' charge (`CARD-BATTLES.md` §2.19, §2.55) are as they were.
+- **The Ultimate by its meter:** it is not in the deck; each deal it takes one of the three places by chance, the chance the meter squared (none at an empty meter, 25% at half, certain at full). **Dealt, it can be played whatever the meter, and playing it empties the meter.** *This makes Ultimates come sooner than before (they needed a full meter): the curve is the agent's, to tune.*
+- **No two of the same special in one hand** (two BLOCKs, the same second attack twice): the agent's, provisional.
+- **On the screen:** the pop-up shows the hand and MOVE; the follower's line says what is left in its deck (`DECK 5`).
+- **Enemies block:** on its turn a creature may block instead of attacking (its turn reads BLOCKS): half damage from every blow until its own next turn; `· BLOCKING` by its name in the battle's list; a card dragged onto it says `HITS NOW · IT BLOCKS: HALF`. How often, by its class: an ant tank 35%, a striker 15%, a scout or a worker 10%, others 12%; never a boss; not on RUN's last hits. The numbers are the agent's, provisional.
+- **Not changed:** the Gunslinger's and the Mutator's own turns; the battles with CARD BATTLES · OFF; every card's own effect.
+- **Not built:** a picture of the deal (the cards simply appear); the deck or the discards shown as piles; a mark on a blocking enemy's body in the 3D view (its name in the list and the dragged card say it).
+- **Tests:** `tests/cardbattle.js`, "THE DEAL" and "ENEMIES BLOCK TOO"; the older checks run with the deal and the enemies' block off (as they run with the classes' charge off). Seen in a real browser at 1024 × 768: `design/battle/dealt-hand.png`. **Not playtested; not seen on an iPad.**
+
+### 4.2 The first five chance cards as built (build `2026-11-17eu`; the owner, 2026-11-29: "Those are all pretty cool")
+The class sets' beginning (§2.5): each follower's deck has its **class's** chance cards, **one copy of each**, dealt like any other card and shown with the tag CHANCE (`js/cardbattle.js` `CARD_CHANCE`; the switch `CARD_BATTLE.chance`). An attack one is the follower's **basic attack** (its animation, its reach, its shape) with a twist, and it never charges, whatever the class. A guard one is a BLOCK with a twist and, like BLOCK, is let go anywhere over the fight.
+
+| Card | Class | What it does |
+|---|---|---|
+| HEAVY BLOW | Brawlers | Its basic hit ×1.5, counted all physical (`COMBAT.md` §7); the enemy is pushed one hex away. |
+| GUARD BREAK | Brawlers | Its basic hit; a blocking enemy takes all of it, not half, and its block is broken (GUARD BROKEN). Dragged over a blocker it says `HITS NOW · BREAKS ITS BLOCK`. |
+| ELEMENTAL SURGE | Mages | Its basic hit ×1.5, counted all elemental, at once (a Mage's other cards charge a turn). |
+| PERFECT BLOCK | Technicians | A block; the first blow on it does nothing, the rest half, until its next turn. |
+| COUNTER | Technicians | A block (half damage); the first enemy to hit it takes the follower's basic hit back, once. |
+
+- **The agent's, provisional, for the owner to tune or change:** every number (×1.5, one hex, one copy), which class has which card, the cards' words, and that the twist is on one blow (a basic attack that strikes several: the first struck).
+- **Not built:** pictures for these cards (they are plain cards with their name and words); a look of their own in the 3D view beyond the words over the creature (PERFECT BLOCK, COUNTER, GUARD BROKEN) and a ring as a guard card is played; the Gunslinger's and the Mutator's turns and the lab clone have none; ~~the three other chance cards of §3~~ (built: §4.3); every equip effect (THORNS, the owner's example, needs an equip card to live on: §5.5).
+- **Tests:** `tests/cardbattle.js`, "THE CHANCE CARDS, THE FIRST FIVE"; the older checks run with the chance cards off. **Not playtested; not seen on an iPad.**
+
+### 4.3 The next three chance cards as built (build `2026-11-17ev`; the owner, 2026-11-29, of §4.2: "I like it, good direction")
+The last three of the first list (§2.9), on the same pattern as §4.2: one copy each in a deck, by class.
+
+| Card | Class | What it does |
+|---|---|---|
+| QUICK STEP | Brawlers | Dropped on an enemy out of reach, it walks into reach **and still lands its basic hit the same turn** (any other card's walk is its whole turn: `CARD-BATTLES.md` §2.39). Dragged, it says `MOVES IN, THEN HITS`. In reach already, it is a plain basic hit. If one walk does not bring it into reach, it only walks. |
+| FOCUS | Mages | Let go anywhere: no attack this turn, and its **next attack does twice the damage** (any card of its own, its Ultimate too; kept until it attacks; a later attack card dragged says `FOCUSED: TWICE`). |
+| RALLY | Technicians | Let go anywhere: its **two nearest allies** of the squad are healed **15%** of their health (alone, itself). |
+
+- So a deck now has 3 chance cards for a Brawler and a Technician, 2 for a Mage.
+- **The agent's, provisional:** every number (twice, 15%, two allies), which class has which, the words; that FOCUS doubles an Ultimate's own strike as well (not what an Ultimate leaves on the field in later turns).
+- **Not built:** pictures for the cards; a mark on a focused follower beyond the word FOCUS as it is played.
+- **Tests:** `tests/cardbattle.js`, "THE NEXT THREE CHANCE CARDS". **Not playtested; not seen on an iPad.**
+
+### 4.4 The tactic cards, the first three as built (build `2026-11-17ew`; the owner, 2026-11-29: "let's go with number one")
+A new kind of equip card, **TACTIC** (`js/cards.js` `EQUIP_TACTICS`): **any follower wears one**, whatever its element, class or form, in either of its two slots (not the player's slots; not a clone). Each pays off a way of playing. The first three pay off blocking, and work wherever a follower blocks: a BLOCK, PERFECT BLOCK or COUNTER in a card battle, and a TANK's block in the real-time fights (`COMBAT.md` §10's neighbour, `CARD-BATTLES.md` §2.83).
+
+| Card | Rarity | What it does |
+|---|---|---|
+| THORNS | Refined | A hit it blocks hurts the attacker: 50% of the wearer's attack (the owner's example). |
+| BRACED | Refined | After a hit it blocks, its next attack does 50% more (one blow). |
+| BULWARK | Precision | While it blocks, a follower on a hex beside it takes 50% less from a hit (not on top of that follower's own block). |
+
+- **Where they are found:** Series 2's pack deals them with its other cards (so after the purification), found then kept for ◆1,000 like any Series 2 card. Series 2's pool is 70 cards (76 with BLOOM's).
+- **The agent's, provisional, for the owner to tune or change:** every number, the rarities, the words on the cards, that any follower wears them, and that Series 2 is their pack (a pack of their own was not asked for).
+- **Not built:** a picture or a face texture for them (they are plain cards, as the Player cards are); the other nine effects of §3 and the fifteen of §3.2.
+- **Tests:** `tests/cardbattle.js`, "THE TACTIC CARDS"; the tallies in `tests/cards.js`, `tests/series2.js`, `tests/classcards.js`, `tests/playercards.js`, `tests/packs.js`. **Not playtested; not seen on the Cards screen in a browser; not seen on an iPad.**
+
+### 4.5 Nine more tactic cards as built (build `2026-11-17ex`; the owner, 2026-11-29: "Make more")
+From the lists the owner liked (§3, §3.2), on §4.4's pattern: any follower wears one; Series 2 deals them (its pool is 79 cards, 85 with BLOOM's). Twelve tactic cards in all.
+
+| Card | Rarity | Rewards | What it does |
+|---|---|---|---|
+| FLANKER | Refined | Position | +30% damage to an enemy that has another follower beside it on its far side from the wearer. |
+| FRONTLINER | Unrefined | Position | 20% less damage from an enemy while no other follower is nearer to that enemy. |
+| HIT AND RUN | Precision | Position | In a card battle, its attack done, it steps a hex back from its target. |
+| FOLLOW-UP | Refined | Combos | +25% damage to an enemy another follower has already hit this round (in real time: in the last 2 seconds). |
+| SHATTER | Refined | Combos | +40% damage to a slowed or stunned enemy. |
+| BERSERK | Precision | Risk | The lower its health, the harder it hits: up to +50% (+25% at half health). |
+| GLASS CANNON | Precision | Risk | +25% damage, but its block cuts only 25%, not half. |
+| GAMBLER | Refined | Risk | Each hit does 60% or 160% of its damage, an even chance. |
+| LAST STAND | Prototype | Momentum | Under a third of its health, a hit it blocks does nothing. |
+
+- **Changed from the liked wording, for the owner to confirm:** SHATTER was "physical hits on the frozen"; in this game a creature marked frozen is a preserved specimen that takes no damage, and a freeze in a fight is a stun, so the card counts slowed or stunned enemies and any hit. FRONTLINER was "no ally in front"; built as "no other follower nearer to the attacker". LAST STAND was "its blocks are perfect"; built as every blocked hit doing nothing while it is under a third.
+- **Stacking:** the damage bonuses of one follower's two cards add together (FLANKER and FOLLOW-UP: +55%); GAMBLER multiplies the result. They sit on top of a chance card's twist and FOCUS.
+- **The agent's, provisional:** every number, every rarity, the words.
+- **Not built, of the liked lists:** CONDUCTOR, FINISHER, PATIENCE (§3); LUCKY DRAW, STACKED DECK, MULLIGAN, SLEIGHT, SHOWSTOPPER, ENCORE, SPOTLIGHT, BODYGUARD, RELAY, CHORUS, SAPPER, PATIENT HUNTER (§3.2); OPENING HAND, DEEP POCKETS, SECOND WIND, SHIELD BASH, OPPORTUNIST, ELEMENT TUNER (§3.1). Pictures for any tactic card.
+- **Tests:** `tests/cardbattle.js`, "NINE MORE TACTIC CARDS"; the tallies in the card suites. **Not playtested; not seen on the Cards screen in a browser; not seen on an iPad.**
+
+## 5. Open questions
+1. ~~**A recharging card and the deal**~~ *(answered 2026-11-29: "1 yes": not dealt, another in its place; §4.1)*.
+2. **A Mage's charge** (`CARD-BATTLES.md` §2.55: its attacks charge a turn): unchanged under the deal?
+3. **The numbers:** deck sizes and copies, the Ultimate's odds by meter, how often each enemy blocks, every card's and equip effect's strength.
+4. ~~**Which chance cards and equip effects** of §3 to keep~~ *(answered 2026-11-29: the lists are liked, §2.9)*; their names and numbers.
+5. ~~**Where new equip effects live**~~ *(answered 2026-11-29: a new family, §2.11; built as the TACTIC kind, §4.4)*. Still open: a pack of their own, or Series 2's as built.
+6. **The hand in real-time mode** (CARD BATTLES · OFF, `CARD-BATTLES.md` §2.80): nothing changes there, or followers "draw" too.
+7. **The Gunslinger's and the Mutator's own turns** (§2.66, §2.70): dealt as well?
+8. **The tutorial** (it teaches neither card battles nor hands yet: `CARD-BATTLES.md` §11.34).

@@ -219,9 +219,18 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     if (target.untargetable) return;   // underground: nothing reaches it
     if (target._consume && typeof consumeGuard === "function") amount = consumeGuard(target, amount);   // (SUNDEW holding a catch: 75% less, js/elements.js)
     if (target.curled > 0 && typeof rolyTaken === "function") amount = rolyTaken(target, amount);   // (a roly-poly curled into its wheel: x0.3, js/rolypoly.js; build 2026-11-13aa)
+    const _cm = typeof cardBattleMod === "function" ? cardBattleMod(source, target) : null;   // (a CHANCE CARD's twist on this blow: js/cardbattle.js CARD_CHANCE)
+    if (source && source.cards && !isReflected && typeof equipTacticOut === "function") amount = equipTacticOut(source, target, amount);   // (the TACTIC cards on a wearer's blow: FLANKER, FOLLOW-UP, SHATTER, BERSERK, GLASS CANNON, GAMBLER)
+    if (source && source._braced && !isReflected && typeof equipTacticBraced === "function") amount *= equipTacticBraced(source, target);   // (BRACED: its next attack after a block)
+    if (source && source._cbFocus > 1 && typeof cardBattleFocus === "function") amount *= cardBattleFocus(source, target);   // (FOCUS: its next attack, twice)
+    if (_cm) { if (_cm.mult > 0) amount *= _cm.mult; if (_cm.breaks && target._cbBlock) { target._cbBlock = false; if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: target.x, y: target.y, text: "GUARD BROKEN", color: "#ffb347", size: 13, life: 50, vy: -0.04 }); } }
+    if (target._cbBlock && (target._cbPerfect || target._cbCounter) && typeof cardBattleGuard === "function") { amount = cardBattleGuard(target, source, amount); if (!(amount > 0)) return; }   // (PERFECT BLOCK: the blow does nothing; COUNTER: its striker is hit back)
     { const _a0 = amount;
       if (target._guardUntil > 0 && typeof shellGuardCut === "function") amount = shellGuardCut(target, amount);   // (the Hammer Slug's SHELL GUARD: less while it braces, js/evolution.js; build 2026-11-09c)
-      if (amount === _a0 && typeof followerBlockCut === "function") amount = followerBlockCut(target, amount); }   // (BLOCK: half while it blocks, js/npc.js; not on top of SHELL GUARD's half)
+      if (amount === _a0 && typeof followerBlockCut === "function") amount = followerBlockCut(target, amount);
+      if (!isReflected && source && typeof equipTacticBlocked === "function") {   // THE TACTIC CARDS (js/cards.js EQUIP_TACTICS): THORNS and BRACED on a blocked hit; BULWARK for the follower beside a blocker
+          if (amount < _a0 && typeof followerBlocking === "function" && followerBlocking(target)) amount = equipTacticBlocked(target, source, _a0, amount);
+          else if (amount === _a0 && target.isFollower === true) amount = equipTacticIn(target, source, amount); } }   // (BLOCK: half while it blocks, js/npc.js; not on top of SHELL GUARD's half)
     if (target.frozen) return;
     if (target.invulnerable && target.invulnerable > 0) return;
     if (target.smokeForm > 0 && Math.random() < (target.smokeEvasion||0.75)) return;
@@ -270,6 +279,8 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     if (source && !isReflected && dmg > 0 && source.element === "blossom" && typeof elementMend === "function") elementMend(source);   // BLOOM's MEND: the most hurt of yours nearby is healed a little (js/elements.js)
     if (source) target.lastAttacker = typeof predatorSource === "function" ? predatorSource(source) : source;   // (the player's hit: the player itself, js/predator.js, so a creature turns on the player)
     if (source && !isReflected && dmg > 0 && typeof cardBattleHurt === "function") cardBattleHurt(target, source, dmg);   // CARD BATTLES: each creature's tally of who has hurt it most (js/cardbattle.js §2.46)
+    if (source && source.isFollower === true && !isReflected && dmg > 0 && source.team !== target.team && typeof equipTacticNote === "function") equipTacticNote(source, target);   // (who has hit it this round: FOLLOW-UP)
+    if (_cm) cardBattleModHit(source, target, _cm);   // (HEAVY BLOW's push; the twist is spent)
     if (typeof target.hitFlash !== "undefined") target.hitFlash = 6;
     if (typeof target.hitStun  !== "undefined") target.hitStun  = 6;
     // ── DAMAGE TICKER ───────────────────────────────────────── an enemy's hit in its element's colour; one of yours, red with a minus (COMBAT.numbers.ally). Anchored to the unit (a world text, js/drops.js).

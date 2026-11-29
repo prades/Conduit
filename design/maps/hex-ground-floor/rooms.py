@@ -97,9 +97,30 @@ POOL_A = [(17.6, 9.0), (36.63, 9.0), (34.35, 12.94), (19.87, 12.94)]
 _n3 = Polygon([(26.0, 9.0), (36.63, 9.0), (34.35, 12.95), (28.39, 12.95)])
 _all = _all.union(_n3.buffer(0.01)).buffer(0)
 _bw = _box(17.6, 8.0, 26.8, 9.0)
+# THE WAY TO THE OBSERVATION DECK (the owner, 2026-11-29: "I wanted the observation deck to be a part of the facility, the old observation deck that looks out to the arena. I want that to
+# connect"): the notch between area 7 and the Main Hallway's west tip is floor, a foyer whose south wall lies on the floor's south line; the old deck stands just south of it, and its door
+# and steps up (today's, from Teleport Room 1) open from this foyer (tools/hexfloor.js)
+_ap = O[at(10.36, 28.45)]; _ys = max(p[1] for r in rooms for p in r['polygon'])
+_g = 0.0   # (no wall between the foyer and the hallway's tip: the owner, 2026-11-29, of the strip first kept there, "Remove that column in the middle of it". The blocked wedge is then an island in the floor: `wedge`, below, a raised bed standing on it)
+_c7 = O[at(7.73, 33.01)]; _ys = 33.72   # (area 7's south-east corner: the foyer's west wall runs on from it at 120 degrees exactly; its south wall a hair past the floor's south line, so both snap to one row)
+_ty = _ap[1] + _g / (2 * k)
+FOYER = [(_c7[0] + (_c7[1] - _ty) * k, _ty), (_c7[0] - (_ys - _c7[1]) * k, _ys), (_ap[0] - _g + (_ys - _ap[1]) * k, _ys)]
+_all = _all.union(Polygon(FOYER).buffer(0.01)).buffer(0)
 _lw = _box(J[0] - 1.6, J[1], LEND[0], J[1] + 1.0)                                  # the Lounge's wall
 _dg = Polygon([(A[0] + 0.001, A[1]), (A[0] - 1.0, A[1]), (P1[0] - 1.0 + 0.6 * k, P1[1] + 0.6), (P1[0] + 0.001 + 0.6 * k, P1[1] + 0.6)])   # the diagonal wall, run on a little into the wedge
-_fl = _all.difference(_lw).difference(_dg).difference(_bw)
+# THE WEDGE IS WALL AGAIN (the owner, 2026-11-29, of the low plinth the agent made of it: "you decided to lower the wall in the middle area that whole wall needs to be erected again"): a wall a
+# tile thick runs from the wedge's south corner down the pool side of the deck's stairs to the floor's south line, so the wedge joins the outside: full wall all round, and the stairs' own wall
+_u = (0.5, math.sqrt(3) / 2); _wn2 = (-math.sqrt(3) / 2, 0.5); _sa = (_ap[0] - _u[0] * 0.25, _ap[1] - _u[1] * 0.25); _sb = (_ap[0] + (33.9 - _ap[1]) * k, 33.9)
+_tp = (_ap[0] - _u[0] * 0.6, _ap[1] - _u[1] * 0.6)   # (its top a little up the wedge's west side, so the two join along an edge)
+# (its hallway face one straight line from the wedge's west point down: the owner, 2026-11-29, scribbling over the recess it left under the stairs: "Can't you make this the wall area, so
+#  hallway doesn't have jagged areas under the stairs". The stairs hallway's wall runs on a tile past the wedge's point, then turns down along the stairs.)
+_Q = O[at(8.31, 24.89)]; _QN = (_Q[0] - k, _Q[1] + 1.0)
+_sw = Polygon([_Q, _sb, (_sb[0] - 2 * k, _sb[1]), _QN])
+# (A THICK WALL, not a strip: a wall one tile thick on a slant came out ragged, its two faces and the blocks between poking past each other: the owner, 2026-11-29, "Still a big obtrusion on
+#  both sides of the wall". It is two tiles thicker on the pool's side, a solid mass like the wedge it joins: the pool and the hallway's tip give up their west two tiles to it.)
+_R = O[at(10.92, 29.42)]; _X = (_R[0] + 2 * k, _R[1] - 2.0); _SE = (_X[0] + (_sb[1] - _X[1]) * k, _sb[1])
+_sw = _sw.union(Polygon([_R, _X, _SE, _sb]).buffer(0.005)).buffer(0)
+_fl = _all.difference(_lw).difference(_dg).difference(_bw).difference(_sw)
 if _fl.geom_type != 'Polygon': _fl = max(_fl.geoms, key=lambda g: g.area)
 _V = list(_fl.exterior.coords)[:-1]
 if _fl.exterior.is_ccw: _V = _V[::-1]
@@ -109,12 +130,15 @@ while _m:   # corners on a straight run taken out
     for i in range(len(_V)):
         p0, p1, p2 = _V[i - 1], _V[i], _V[(i + 1) % len(_V)]
         if abs((p1[0] - p0[0]) * (p2[1] - p1[1]) - (p1[1] - p0[1]) * (p2[0] - p1[0])) < 1e-4 or math.hypot(p2[0] - p1[0], p2[1] - p1[1]) < 0.3: _V = _V[:i] + _V[i + 1:]; _m = True; break   # (and a corner with a stub of an edge after it)
+_exact = FOYER + [tuple(_c7), _X, _SE, _QN] + [tuple(p) for p in O]   # (the union leaves its corners a hair off: each put back exactly on its line)
+_V = [next((e for e in _exact if math.hypot(p[0] - e[0], p[1] - e[1]) < 0.06), p) for p in _V]
 _D = json.load(open(os.path.join(HERE, 'rooms.json')))
 _D['rooms'] = rooms
 _D['floor'] = [[round(x, 3), round(y, 3)] for x, y in _V]
 _D['pools'] = [{'id': 'hx_pool_a', 'polygon': POOL_A, 'back': [POOL_A[0], POOL_A[1]]},   # (each with its back wall, where its fountains stand)
                {'id': 'hx_pool_b', 'polygon': [(16.52, 20.75), (20.8, 20.75), (13.38, 33.55), (10.92, 29.42)], 'back': [(16.52, 20.75), (10.92, 29.42)]}]
 _D['top_door'] = [(45.65, 19.33), (42.2, 23.25)]   # (the owner: the thick line by the staircase "is actually where the top floor door should be")
+_D['wedge'] = [[round(x, 3), round(y, 3)] for x, y in list(max(_fl.interiors, key=lambda r: Polygon(r).area).coords)[:-1]] if len(_fl.interiors) else None
 _D['hangout'] = next(r['polygon'] for r in rooms if r['id'] == 'lab_hallway')
 json.dump(_D, open(os.path.join(HERE, 'rooms.json'), 'w'), indent=1)
 print('one floor:', len(_V), 'corners,', round(Polygon(_V).area), 'tiles; holes:', len(_fl.interiors))

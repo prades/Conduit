@@ -204,6 +204,9 @@ The experience: fights slow down into deliberate choices. Every turn you read th
 - **The agent's, provisional (not asked):** the 1.2 tiles to look for a hex near the tap, round a standing follower, and 1.8 round a follower's place; your hex kept free; the cut step may end up to about a hex past its 3 tiles; a fighting follower's hex no farther from its enemy (a Mage's 2.5 to 4); the website's background left out.
 - **Tests:** `tests/cardbattle.js`, "THE HEXES OUT OF A BATTLE" (5 checks). **Not seen in a real browser; not playtested; not seen on an iPad.**
 
+### 2.87 The cards are dealt: a hand of 3 from a deck (the owner, 2026-11-28/29; build `2026-11-17et`)
+Each follower is dealt 3 cards a round from its own deck, MOVE always there; BLOCK is a dealt card; the Ultimate is dealt by its meter's chance; enemies block too. **The rules, what is built and what is open are in `DEALT-CARDS.md`.** *Superseded by it:* §2.18 (every attack shows), §2.11's "playable when its meter is full", §2.83's "BLOCK always ready".
+
 ## 3. Must-have requirements
 - Choosing a card is the player's only required decision each turn; it must be quick to read on an iPad (big cards, one tap).
 - Every card shows whose it is, what it does, and whether it is ready (and if not, in how many turns).
@@ -229,6 +232,9 @@ The experience: fights slow down into deliberate choices. Every turn you read th
 - A creature that is not in the battle wanders into it; a creature that joins mid-battle (it should not: §2.6).
 - A follower that is down: its cards greyed out.
 - No enemy left mid-turn; the squad wiped out; the player leaving the battle area.
+
+### 2.86 The deal (the owner, 2026-11-29; built in `2026-11-17eq`)
+"Whenever it's the next creature's turn and the cards show up, make them pop to the screen one by one and like stop and nestle into place like a NFL roster card." When the band switches to a new one's turn, its cards come in one after another, 90 ms apart, each 460 ms: big and tilted from below, a little past its place, then settling into it (`CARD_DEAL`, js/cardbattle.js; `cbDeal`, game.html). The look only: a card can be dragged as before; a card redrawn later in the turn does not deal again; still for reduced motion. The timings and the motion are the agent's, provisional.
 
 ## 8. Acceptance criteria (for when it is built)
 - Starting a battle (either way) zooms and blurs; others walk past and never act in it.

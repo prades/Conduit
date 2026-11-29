@@ -981,3 +981,9 @@ The line is called Water and the water Brawler HYDRA STONE (the owner, 2026-11-2
 10. **Its place in the Bible and on the balance page.**
 11. **How players find new followers: a new dynamic, to be discussed later.** The owner's note, 2026-11-29: "There will be eventually be a conversion area. I wanna make a note that the way the player finds new followers now is it's a new dynamic and I will discuss it later." (Not designed; `FOLLOWER-PROGRESSION.md` points here.)
 
+## The Gift Shop (build `2026-11-17eo`, 2026-11-29; `FACILITY.md`, the hexagon ground floor; it replaced the Warehouse's straight racks of `2026-11-17el` the same day)
+1. **The mech bay** still stands in the middle of the shop (a station): move it out of the shop?
+2. **The islands** are in two rows across the north half, as the racks were: another arrangement (round the showcase, angled)?
+3. **The showcase's crystal:** keep it, or a different thing on show?
+4. **Selling:** the shop is scenery. Should the kiosk ever do something (the SHOP of the cards, buying packs)?
+5. **The name** on the plan is GIFT SHOP; should the game say it anywhere (a sign over the way in)?

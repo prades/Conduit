@@ -3989,3 +3989,64 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Answered 2026-11-29 (question boxes; the option text picked): its name **TIDESTRIDER** (the agent suggested it, the owner picked it); its second attack **"Bolt barrage"** (three water bolts in a quick burst at one enemy); its ability **"Rain dancer"** (stronger against enemies that are already soaked).
 - Open: the bolt's and the barrage's damage types and numbers, the Rain storm's numbers, and how much "stronger".
 - Status: **Designed**; nothing built. `WATER-LINE.md` §2c, `design/evolutions/water/strider-mage.js`, `approved-mage.jpg`, `OPEN-QUESTIONS.md` ("The water line"), `CHANGELOG.md`.
+
+## DECISION: The hexagon floor's Warehouse: straight racks against the walls, rows across (2026-11-29, build `2026-11-17el`, branch `claude/friendly-thompson-w581x0`)
+- The owner: "Working within the hexagon tile map, I don't like the warehouse racks. I'd like them to be straight against the wall and maybe a few rows of them."
+- Built: today's straight pallet racks (3 or 4 long) end to end along every Warehouse wall, flat against it; two rows across its north half. Supersedes, for the Warehouse, furnishing draft 1's six-sided pallet racks round its walls (approved 2026-11-28, "Good to go").
+- Agent's choices (provisional): aisles of at least 1.6 tiles; two rows (all that fit with the mech bay kept in the middle and the way through its south side clear); the corner shelving kept; the crates at the first row's west end.
+- Status: Implemented; verified by `tests/hexfloor.js` and pictures in a real browser; not playtested. `FACILITY.md`, `CHANGELOG.md`, `OPEN-QUESTIONS.md`.
+
+## DECISION: The hexagon floor's Warehouse becomes a Gift Shop (2026-11-29, build `2026-11-17eo`, branch `claude/friendly-thompson-w581x0`)
+- The owner: "I'm liking the aesthetic of the whole building and its elegance. I think I might want to change this into a gift shop. Turn those racks into display shelves and rearrange them and add like a payment kiosk and some sort of display but keep the shelves blank."
+- Built: a new sheet of shop pieces (wall displays, display islands, a payment kiosk, a glass showcase with a crystal), blank shelves, its corners bare (no corner planters: the owner's "the worst looking plants", of the planters elsewhere); the racks, crates, barrels, cart, locker and corner shelving gone. Supersedes the same day's straight racks (build `2026-11-17el`).
+- Agent's choices (provisional, for the owner's eye): every look (white, brass, soft cyan); the islands in two rows as the racks were; the kiosk by the way in from the stairs; the showcase west of the mech bay, its crystal; the mech bay left in the middle; nothing for sale yet.
+- Status: Implemented; verified by `tests/hexfloor.js` and pictures in a real browser; not playtested. `FACILITY.md`, `CHANGELOG.md`, `OPEN-QUESTIONS.md`.
+
+## DECISION: The Gift Shop's shelves fitted against its walls (2026-11-29, build `2026-11-17er`, branch `claude/friendly-thompson-w581x0`)
+- The owner: "Make the shelves fitted against the walls."
+- Built: one continuous run of display shelving along each shop wall, flush against it, corner to corner; shaped corner units where two walls meet; the runs stopping at the kiosk and at the way through. Supersedes the separate 3- and 4-long wall units with gaps (build `2026-11-17eo`).
+- Agent's choices (provisional): runs stretched from the nearest whole length (between 0.7 and 1.5 of it); corner units for 60, 90, 120 and 150 degree corners (the nearest made for a corner); none where the wall bends by less than 20 degrees (the runs just meet).
+- Status: Implemented; verified by `tests/hexfloor.js`, the full run (137 suites) and pictures in a real browser; the look approved by the owner, of the pictures: "Looks good"; not playtested. `FACILITY.md`, `CHANGELOG.md`.
+
+## DECISION: The pools' back walls, a cascade of six-sided metal plates (2026-11-29, build `2026-11-17es`, branch `claude/friendly-thompson-w581x0`)
+- The owner: "Need to make the wall behind the pools to have a cascading water feature that has hexagon shaped metal parts that have a sheen."
+- Drafts, in turn: a honeycomb with two ledges of trays ("not a pattern"); six-sided columns standing in the pool ("more flat features that are placed vertically onto the backdrop"); flat plates on a backdrop ("Bigger design"); bigger plates: **"So cool"** (approved).
+- Built: one piece along each pool's back wall, flat six-sided metal plates of mixed sizes on a dark backdrop, rising out of the pool, water pouring over them; in place of the wall fountains. Supersedes the fountains (2026-11-28) and, for the back wall, the earlier "a water feature with a reflective back and CONDUIT on it" (put off then).
+- Status: Implemented; verified by `tests/hexfloor.js` and pictures in a real browser; not playtested. `FACILITY.md`, `CHANGELOG.md`.
+
+## DECISION: The launcher is a lift; its throw at enemies is removed (2026-11-28, build `2026-11-17et`, branch `claude/zen-cerf-3m8mq5`)
+- The owner: "The launcher needs to be redesigned to only propel the player upwards like an elevator, but it will launch them still." (The Notion note of 2026-11-20 had it: vertical only, one cell over, the combat throw removed, to be built with the sewer rebuild.)
+- Chosen: **"You and followers"** ride (passed over: only you; you choose each time); the throw at an enemy **"Remove it"** (passed over: keep it for now); **"Arena only for now"** (passed over: the Sewers' removed; both made lifts).
+- Supersedes the Kinetic Launcher's combat use (2026-10-30) and the Arena Catwalk as a place followers were sent to hold.
+- Open: a new combat ability for the electric technician; the Sewers' launcher (with the sewer rebuild).
+- Status: Implemented (build `2026-11-17et`); verified by `tests/techabilities.js`, `tests/rooms.js`, `tests/followercombat.js`; not playtested. `TECHNICIANS.md`, `CHANGELOG.md`.
+
+## DECISION: Card battles are dealt (2026-11-28/29, no build, branch `claude/zen-cerf-3m8mq5`)
+- The owner: attack cards "that only show up by chance", equip effects that "boost certain types of gameplay" (a successful block hits back); "these cards should feel dealt"; "if you can make it to where the enemies block too, that'd be cool"; the Ultimate's meter "has a higher chance of being drawn in the cards".
+- Chosen: a dealt hand (passed over: a bonus slot; earned cards); **3 cards per follower** (passed over: one squad hand); **decks and recharge both** (passed over: the deck alone); **MOVE always, BLOCK dealt** (passed over: both always; both dealt); **class and element sets first** (passed over: unique per creature from the start).
+- Supersedes, once built: `CARD-BATTLES.md` §2.18 (every attack shows), §2.11 (the Ultimate only at a full meter), §2.83 (BLOCK always ready).
+- Status: Designed in part; nothing built. `DEALT-CARDS.md`.
+
+## DECISION: The first five chance cards (2026-11-29, build `2026-11-17eu`, branch `claude/zen-cerf-3m8mq5`)
+- Context: the owner, 2026-11-28: "certain types of cards for attacks that only show up by chance"; 2026-11-29, of a second round of ideas and a proposed first batch: "Those are all pretty cool."
+- Decision: the class sets begin with five cards, one copy each in a deck: HEAVY BLOW and GUARD BREAK (Brawlers), ELEMENTAL SURGE (Mages), PERFECT BLOCK and COUNTER (Technicians). The second round of ideas is recorded as liked, not as rules.
+- The agent's, provisional: every number, which class has which, the words. THORNS (the owner's example) waits for an equip card to live on.
+- Status: Implemented (build `2026-11-17eu`); verified by `tests/cardbattle.js`; not playtested. `DEALT-CARDS.md` §2.10, §3.1, §4.2; `CHANGELOG.md`.
+
+## DECISION: Three more chance cards: QUICK STEP, FOCUS, RALLY (2026-11-29, build `2026-11-17ev`, branch `claude/zen-cerf-3m8mq5`)
+- Context: the owner, 2026-11-29, of the first five chance cards: "I like it, good direction."
+- Decision: the last three of the first list are built on the same pattern: QUICK STEP (Brawlers), FOCUS (Mages), RALLY (Technicians).
+- The agent's, provisional: every number, which class has which, the words.
+- Status: Implemented (build `2026-11-17ev`); verified by `tests/cardbattle.js`; not playtested. `DEALT-CARDS.md` §4.3; `CHANGELOG.md`.
+
+## DECISION: The equip effects are a new family of cards, the tactic cards (2026-11-29, build `2026-11-17ew`, branch `claude/zen-cerf-3m8mq5`)
+- Context: the owner, 2026-11-28: "card effects from equipment cards that will boost certain types of gameplay." Asked where they live, of three: a new family; added to the existing class cards; replacing the old class families.
+- Decision: "let's go with number one": a new family found in packs alongside the others; the existing families stay. Of a third round of effects: "I like all of your options" (liked, not rules).
+- Built first: THORNS, BRACED, BULWARK (blocking). The agent's, provisional: the numbers, rarities, words, any follower wearing them, Series 2 dealing them.
+- Status: Implemented (build `2026-11-17ew`); verified by `tests/cardbattle.js` and the card suites; not playtested. `DEALT-CARDS.md` §2.11, §2.12, §3.2, §4.4; `CHANGELOG.md`.
+
+## DECISION: Nine more tactic cards (2026-11-29, build `2026-11-17ex`, branch `claude/zen-cerf-3m8mq5`)
+- Context: the owner, 2026-11-29, of the first three tactic cards: "Make more."
+- Decision: nine more from the liked lists are built: FLANKER, FRONTLINER, HIT AND RUN, FOLLOW-UP, SHATTER, BERSERK, GLASS CANNON, GAMBLER, LAST STAND.
+- For the owner to confirm: SHATTER, FRONTLINER and LAST STAND are built with wordings changed from the liked lists (`DEALT-CARDS.md` §4.5). The agent's, provisional: every number, rarity and word.
+- Status: Implemented (build `2026-11-17ex`); verified by `tests/cardbattle.js` and the card suites; not playtested. `DEALT-CARDS.md` §4.5; `CHANGELOG.md`.
