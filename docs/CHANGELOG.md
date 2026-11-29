@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-11-29
 
+### Build `2026-11-17es` · branch `claude/friendly-thompson-w581x0` · the pools' back walls: a cascade of six-sided metal plates
+- **The ask** (the owner, 2026-11-29): "Need to make the wall behind the pools to have a cascading water feature that has hexagon shaped metal parts that have a sheen." Of the drafts: a honeycomb with ledges, "not a pattern ... random hexagon geometry in different sizes that emerges from the pool"; columns standing in the pool, "more flat features that are placed vertically onto the backdrop"; then "Bigger design"; of that: **"So cool"**. (`FACILITY.md`, the hexagon ground floor's fancy floor)
+- **What it does (with `?hexfloor`):** each pool's back wall, its whole length, is one cascade: big six-sided metal plates of mixed sizes (chrome, brushed steel, gunmetal, gold, each a little off true so they shine differently) set flat and upright on a dark backdrop, overlapping, more and bigger low down so they rise out of the pool; water pours from a gold-edged lip along the top, down over them, into the pool. The fountains three hexes apart are gone.
+- `design/props/models/hexequip.js` (`cascadewall`; its 2D sprite a plain stand-in, so the sheet stays its size), `design/maps/hex-ground-floor/furnishing.py` (`CASCADES`), `js/hexfloormap.js`, the sheet and its pictures, `tests/hexfloor.js` (a cascade wall each, no fountains).
+- **Verified:** `tests/hexfloor.js` and the suites in the handoff; seen in a real browser at iPad size. **Not playtested; not seen on an iPad.**
+
 ### Build `2026-11-17er` · branch `claude/friendly-thompson-w581x0` · the Gift Shop's shelves fitted against its walls
 - **The ask** (the owner, 2026-11-29): "Make the shelves fitted against the walls." (`FACILITY.md`, the Gift Shop)
 - **What it does (with `?hexfloor`):** each wall of the shop is one continuous run of display shelving, flush against the wall, corner to corner, in place of separate 3- and 4-tile units with gaps between them and 0.2 tiles off the wall. Where two of its walls meet, a corner unit shaped to the corner (60°, 90°, 120° or 150°) joins the two runs; the runs stop on either side of the payment kiosk and where the wall ends at the way through. A run is the model nearest its length (1 to 10 tiles), stretched a little to fit.

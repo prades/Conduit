@@ -3977,3 +3977,9 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Built: one continuous run of display shelving along each shop wall, flush against it, corner to corner; shaped corner units where two walls meet; the runs stopping at the kiosk and at the way through. Supersedes the separate 3- and 4-long wall units with gaps (build `2026-11-17eo`).
 - Agent's choices (provisional): runs stretched from the nearest whole length (between 0.7 and 1.5 of it); corner units for 60, 90, 120 and 150 degree corners (the nearest made for a corner); none where the wall bends by less than 20 degrees (the runs just meet).
 - Status: Implemented; verified by `tests/hexfloor.js`, the full run (137 suites) and pictures in a real browser; the look approved by the owner, of the pictures: "Looks good"; not playtested. `FACILITY.md`, `CHANGELOG.md`.
+
+## DECISION: The pools' back walls, a cascade of six-sided metal plates (2026-11-29, build `2026-11-17es`, branch `claude/friendly-thompson-w581x0`)
+- The owner: "Need to make the wall behind the pools to have a cascading water feature that has hexagon shaped metal parts that have a sheen."
+- Drafts, in turn: a honeycomb with two ledges of trays ("not a pattern"); six-sided columns standing in the pool ("more flat features that are placed vertically onto the backdrop"); flat plates on a backdrop ("Bigger design"); bigger plates: **"So cool"** (approved).
+- Built: one piece along each pool's back wall, flat six-sided metal plates of mixed sizes on a dark backdrop, rising out of the pool, water pouring over them; in place of the wall fountains. Supersedes the fountains (2026-11-28) and, for the back wall, the earlier "a water feature with a reflective back and CONDUIT on it" (put off then).
+- Status: Implemented; verified by `tests/hexfloor.js` and pictures in a real browser; not playtested. `FACILITY.md`, `CHANGELOG.md`.
