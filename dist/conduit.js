@@ -35632,7 +35632,7 @@ function hexFloorApply(M, H) {
         if (r.id === "r_arena_steps")
             r.zone = { rect: [360, 715, 450, 855], axis: "y", c0: 725, c1: 825, steps: 5 };
         else if (r.id === "r_deck_door_steps")
-            r.zone = HEXR.size ? { rect: [185, 715, 275, 855], axis: "y", c0: 725, c1: 825, steps: 5 } : { rect: [215, 715, 285, 855], axis: "y", c0: 725, c1: 825, steps: 5 };
+            r.zone = HEXR.size ? { rect: [195, 650, 275, 855], axis: "y", c0: 660, c1: 800, steps: 7 } : { rect: [215, 715, 285, 855], axis: "y", c0: 725, c1: 825, steps: 5 };
         else if (r.id === "r_teleport_stairs") {
             r.centre = mv(r.centre, [0, 1]);
             r.zone = Object.assign({}, r.zone, { rect: [870, 620, 945, 760] });
