@@ -274,7 +274,7 @@
     const xs = F.map(p => p[0]), zs = F.map(p => p[1]), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2;
     const t = G(); t.rotation.y = -phi; t.add(inner); const g = G(); t.position.set(-cx, 0, -cz); g.add(t); return { g };
   }
-  KINDS.grandstair = grandstair; KINDS.hexwedge = wedgebed; KINDS.hexstairwall = stairwall; KINDS.hexfountain = fountain;
+  KINDS.hexfountain = fountain; KINDS.grandstair = grandstair;   // (hexwedge and hexstairwall are not built: the wedge and the deck stairs' pool side are real walls again) KINDS.hexfountain = fountain;
   const variants = Object.keys(KINDS).concat(['hexsofa.2x1', 'hexbench.2x1', 'hexstairs', 'hexsofaart.s0', 'hexsofaart.s1', 'hexsofaart.s2']).filter(v => v !== 'hexsofa' && v !== 'hexbench').concat(USED);
   PROPS.hexequip = { variants, canvas: [2600, 2200], exposure: 0.95, build(name) {
     const [kind, v] = name.split('.');

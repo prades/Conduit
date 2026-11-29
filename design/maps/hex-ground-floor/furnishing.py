@@ -111,16 +111,7 @@ open(os.path.join(HERE, '..', '..', 'props', 'models', '_hexstairdata.js'), 'w')
     'const HEX_WEDGE = ' + json.dumps([[round(q[0] - WEDGE.centroid.x * 0 - (WEDGE.bounds[0] + WEDGE.bounds[2]) / 2, 4), round(q[1] - (WEDGE.bounds[1] + WEDGE.bounds[3]) / 2, 4)] for q in list(WEDGE.exterior.coords)[:-1]] if WEDGE is not None else []) + ';\n'
     'const HEX_STAIR = ' + json.dumps({'w': STAIR_W, 'flights': [dict(a=rel(f['a']), b=rel(f['b']), n=[round(v, 5) for v in f['n']], h0=round(f['h0'], 4), h1=round(f['h1'], 4)) for f in flights],
                                       'lands': [dict(poly=[rel(q) for q in l['poly']], h=round(l['h'], 4), top=bool(l.get('top'))) for l in lands], 'door': dict(at=rel(door['at']), n=[round(v, 5) for v in door['n']])}) + ';\n')
-# THE DECK STAIRS' WALL (the owner, 2026-11-29, of the stairs open onto the pool: "why would I have ... stairs going into the ... fountain pool ... have the stairs cut off from that side that
-# has the fountain"): a wall along the triangle's pool side, from its point down to the deck's door, rising with the treads, a gold rail on it
-_wa = W2(R['wedge'][min(range(len(R['wedge'])), key=lambda i: math.hypot(R['wedge'][i][0] - 10.36, R['wedge'][i][1] - 28.45))]); _wb = (_wa[0] + (38.5 - _wa[1]) / math.sqrt(3), 38.5)
-_wn = (-(_wb[1] - _wa[1]), _wb[0] - _wa[0]); _wl = math.hypot(*_wn); _wn = (_wn[0] / _wl * 1.0, _wn[1] / _wl * 1.0)   # (a tile thick, on the stairs' side: west; it covers the strip the treads stop short of)
-if _wn[0] > 0: _wn = (-_wn[0], -_wn[1])
-SWALL = [_wa, _wb, (_wb[0] + _wn[0], _wb[1] + _wn[1]), (_wa[0] + _wn[0], _wa[1] + _wn[1])]
-_sc = ((min(q[0] for q in SWALL) + max(q[0] for q in SWALL)) / 2, (min(q[1] for q in SWALL) + max(q[1] for q in SWALL)) / 2)
-STAIRWALL_JS = 'const HEX_STAIRWALL = ' + json.dumps({'poly': [[round(q[0] - _sc[0], 4), round(q[1] - _sc[1], 4)] for q in SWALL], 'h0': 0.0, 'h1': round(3.2 * (38.5 - 33.5) / 7.0, 3)}) + ';\n'
-open(os.path.join(HERE, '..', '..', 'props', 'models', '_hexstairdata.js'), 'a').write(STAIRWALL_JS)
-STAIRS = [('grandstair', list(_foot_poly.exterior.coords)[:-1], None), ('hexstairwall', SWALL, None)] + ([('hexwedge', list(WEDGE.exterior.coords)[:-1], None)] if WEDGE is not None else [])
+STAIRS = [('grandstair', list(_foot_poly.exterior.coords)[:-1], None)]
 for kind, poly, f in STAIRS:   # nothing else stands on it or right beside it
     pg = Polygon(poly).buffer(0.6); x0_, y0_, x1_, y1_ = pg.bounds
     for rr in range(int(y0_ / H) - 1, int(y1_ / H) + 2):

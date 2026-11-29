@@ -108,7 +108,12 @@ FOYER = [(_c7[0] + (_c7[1] - _ty) * k, _ty), (_c7[0] - (_ys - _c7[1]) * k, _ys),
 _all = _all.union(Polygon(FOYER).buffer(0.01)).buffer(0)
 _lw = _box(J[0] - 1.6, J[1], LEND[0], J[1] + 1.0)                                  # the Lounge's wall
 _dg = Polygon([(A[0] + 0.001, A[1]), (A[0] - 1.0, A[1]), (P1[0] - 1.0 + 0.6 * k, P1[1] + 0.6), (P1[0] + 0.001 + 0.6 * k, P1[1] + 0.6)])   # the diagonal wall, run on a little into the wedge
-_fl = _all.difference(_lw).difference(_dg).difference(_bw)
+# THE WEDGE IS WALL AGAIN (the owner, 2026-11-29, of the low plinth the agent made of it: "you decided to lower the wall in the middle area that whole wall needs to be erected again"): a wall a
+# tile thick runs from the wedge's south corner down the pool side of the deck's stairs to the floor's south line, so the wedge joins the outside: full wall all round, and the stairs' own wall
+_u = (0.5, math.sqrt(3) / 2); _wn2 = (-math.sqrt(3) / 2, 0.5); _sa = (_ap[0] - _u[0] * 0.25, _ap[1] - _u[1] * 0.25); _sb = (_ap[0] + (33.9 - _ap[1]) * k, 33.9)
+_tp = (_ap[0] - _u[0] * 0.6, _ap[1] - _u[1] * 0.6)   # (its top a little up the wedge's west side, so the two join along an edge)
+_sw = Polygon([_tp, _sb, (_sb[0] - 2 * k, _sb[1]), (_tp[0] - 2 * k, _tp[1])])   # (flat across its top, at the wedge's corner: every edge on the floor's four directions)
+_fl = _all.difference(_lw).difference(_dg).difference(_bw).difference(_sw)
 if _fl.geom_type != 'Polygon': _fl = max(_fl.geoms, key=lambda g: g.area)
 _V = list(_fl.exterior.coords)[:-1]
 if _fl.exterior.is_ccw: _V = _V[::-1]
@@ -118,7 +123,7 @@ while _m:   # corners on a straight run taken out
     for i in range(len(_V)):
         p0, p1, p2 = _V[i - 1], _V[i], _V[(i + 1) % len(_V)]
         if abs((p1[0] - p0[0]) * (p2[1] - p1[1]) - (p1[1] - p0[1]) * (p2[0] - p1[0])) < 1e-4 or math.hypot(p2[0] - p1[0], p2[1] - p1[1]) < 0.3: _V = _V[:i] + _V[i + 1:]; _m = True; break   # (and a corner with a stub of an edge after it)
-_exact = FOYER + [tuple(_c7)]   # (the union leaves its corners a hair off: each put back exactly on its line)
+_exact = FOYER + [tuple(_c7)] + [tuple(p) for p in O]   # (the union leaves its corners a hair off: each put back exactly on its line)
 _V = [next((e for e in _exact if math.hypot(p[0] - e[0], p[1] - e[1]) < 0.06), p) for p in _V]
 _D = json.load(open(os.path.join(HERE, 'rooms.json')))
 _D['rooms'] = rooms

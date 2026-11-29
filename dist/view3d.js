@@ -18026,9 +18026,8 @@ if (!T.Pass) T.Pass = class {};
 const px = h => h / 73.48469228349533, PROPS = {};
 (function () {
 /* design/props/models/_hexstairdata.js */
-const HEX_WEDGE = [[-11.0, 5.0], [-9.0, 8.0], [-9.0, 9.0], [-4.0, 1.0], [11.0, 1.0], [11.0, 0.0], [-3.0, 0.0], [-5.0, -4.0], [-8.0, -9.0], [-9.0, -9.0], [-6.0, -4.0]];
+const HEX_WEDGE = [];
 const HEX_STAIR = { "w": 2.4, "flights": [{ "a": [-4.9, 5.896], "b": [0.4167, 5.896], "n": [0.0, -1.0], "h0": 0, "h1": 1.295 }, { "a": [2.5633, 4.5693], "b": [4.2771, 1.1417], "n": [-0.89443, -0.44721], "h0": 1.295, "h1": 2.2283 }, { "a": [4.1274, -1.2629], "b": [2.37, -3.8991], "n": [-0.83205, 0.5547], "h0": 2.2283, "h1": 3.0 }], "lands": [{ "poly": [[1.9, 5.896], [0.4167, 5.896], [0.4167, 3.496], [2.5633, 4.5693]], "h": 1.295, "top": false }, { "poly": [[4.9, -0.104], [4.2771, 1.1417], [2.1305, 0.0684], [4.1274, -1.2629]], "h": 2.2283, "top": false }, { "poly": [[2.37, -3.8991], [1.0387, -5.896], [-0.9582, -4.5647], [0.373, -2.5678]], "h": 3.0, "top": true }], "door": { "at": [1.5878, -4.8199], "n": [-0.83205, 0.5547] } };
-const HEX_STAIRWALL = { "poly": [[-1.0779, -2.867], [1.9439, 2.367], [1.0779, 2.867], [-1.9439, -2.367]], "h0": 0.0, "h1": 2.286 };
 ;
 /* design/props/models/_items.js */
 const ITEM_3D_IDS = ["ammo_pack", "repair_kit", "flare", "power_cell", "mutagen_sample", "power_module", "mech_leg", "mech_core", "scrap_metal", "fuel_cell",
@@ -21109,10 +21108,8 @@ const STY = (function () {
         g.add(t);
         return { g };
     }
-    KINDS.grandstair = grandstair;
-    KINDS.hexwedge = wedgebed;
-    KINDS.hexstairwall = stairwall;
     KINDS.hexfountain = fountain;
+    KINDS.grandstair = grandstair;
     const variants = Object.keys(KINDS).concat(['hexsofa.2x1', 'hexbench.2x1', 'hexstairs', 'hexsofaart.s0', 'hexsofaart.s1', 'hexsofaart.s2']).filter(v => v !== 'hexsofa' && v !== 'hexbench').concat(USED);
     PROPS.hexequip = { variants, canvas: [2600, 2200], exposure: 0.95, build(name) {
             const [kind, v] = name.split('.');
@@ -43395,7 +43392,7 @@ const GAMEVIEW = (function () {
         for (const a of GM.actors || [])
             if (a && !a.dead && a.isFollower && Number.isFinite(a.x)) {
                 const r = GM.roomAt(a.x, a.y, GM.fp.F);
-                if (r && r.id === room)
+                if (r && r.id === room && !(r.raw && r.raw.hex_floor && Math.hypot(a.x - GM.player.visualX, a.y - GM.player.visualY) > 9))
                     add(a.x, a.y);
             }
         return pts;
