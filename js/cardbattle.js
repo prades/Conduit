@@ -1371,6 +1371,10 @@ function _cbCol(f) { const e = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x
 const _cbEsc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 // A FOLLOWER'S CARDS IN A ROW: its BLOCK and MOVE cards share one slot, stacked, each half as tall, their words left out (§2.83: the agent's, so a follower's attack cards keep their size with
 // a sixth card; what each does is said as it is dragged, cardBattlePreview)
+// THE DEAL (the owner, 2026-11-29: "whenever it's the next creature's turn and the cards show up, make them pop to the screen one by one and like stop and nestle into place like a NFL roster card"):
+// when the band switches to a new one's turn its cards come in one after another, `gap` ms apart, each `ms` long: big and tilted from below, past its place, then settling into it (game.html
+// cbDeal; the band carries `deal` for the length of it, so a card redrawn later in the turn does not deal again). The look only; the numbers are the agent's, provisional.
+const CARD_DEAL = { gap: 90, ms: 460 };
 function _cbCardsHTML(cards) {
     const b = cards.findIndex(c => c.kind === "block"), w = cards.findIndex(c => c.kind === "walk");
     if (b < 0 || w !== b + 1) return cards.map(_cbCardHTML).join("");
@@ -1407,7 +1411,8 @@ function cardBattleScreen() {
     for (const c of cols) c.html = chips + c.html;
     { const away = !(T0 && T0.who === "you" && cur), key = shown ? (shown === you ? "you" : shown.uid || "") + "|" + (_cb.round || 0) + "|" + _cb.acted.size : "";
       if (E.band && E.band.classList) { E.band.classList.add("cb-pop"); E.band.classList.toggle("away", away);
-        if (!away && E.popKey !== key) { E.popKey = key; E.band.classList.remove("swap"); void E.band.offsetWidth; E.band.classList.add("swap"); } } }   // (a new follower's turn: it switches in)
+        if (!away && E.popKey !== key) { E.popKey = key; E.band.classList.remove("swap"); E.band.classList.remove("deal"); void E.band.offsetWidth; E.band.classList.add("swap"); E.band.classList.add("deal");   /* (deal: its cards pop in one by one and settle: CARD_DEAL, below) */
+          if (E.dealT) clearTimeout(E.dealT); E.dealT = setTimeout(() => { if (E.band && E.band.classList) E.band.classList.remove("deal"); }, CARD_DEAL.gap * 6 + CARD_DEAL.ms + 80); } } }   // (a new follower's turn: it switches in)
     const sig = cols.map(c => c.key + c.html).join("§");
     if (E.sig === sig) return; E.sig = sig;
     const old = Array.from(E.row.children || []);
@@ -1418,6 +1423,7 @@ function cardBattleScreen() {
         const cv = el.querySelector(".cb-pt"); if (keep && cv && keep.width) { cv.getContext && cv.getContext("2d") && cv.getContext("2d").drawImage(keep, 0, 0); } else if (cv && c.you) { try { _cbYouThumb(cv, c.col); } catch (e) {} } else if (cv && typeof _ccThumb === "function") { try { _ccThumb(cv, c.f); } catch (e) {} }
     });
     for (let i = cols.length; i < old.length; i++) old[i].remove();
+    if (E.row.querySelectorAll) { let i = 0; for (const c of E.row.querySelectorAll(".cb-card")) if (c.style && c.style.setProperty) c.style.setProperty("--i", i++); }   // (each card's place in the deal)
 }
 let _cbDrag = null;
 function _cbDragStart(ev) {

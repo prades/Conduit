@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-11-29
 
+### Build `2026-11-17eq` · branch `claude/start-game-project-HSh7Z` · card battles: a new turn's cards are dealt in one by one
+- **The ask** (the owner, 2026-11-29): "Whenever you're in card battles, I want to make it look a little more dynamic. So whenever it's the next creature's turn and the cards show up, make them pop to the screen one by one and like stop and nestle into place like a NFL roster card."
+- **What it does:** when the cards switch to the next one's turn, each card pops in after the one before it (90 ms apart): big and tilted from below, a little past its place, then settling into it (`CARD-BATTLES.md` §2.86). The look only; nothing of the rules. The timings and the motion are the agent's, provisional.
+- `js/cardbattle.js` (`CARD_DEAL`), `game.html` (`cbDeal`), `tests/cardbattle.js`.
+- **Verified:** `tests/cardbattle.js`; in a real browser a battle begun in the test chamber: on the first turn the band carried `deal`, its four cards numbered 0 to 3 and animating, and let go of it after. **Not seen moving** (the headless browser's frames are too slow to catch it mid-way); **not seen on an iPad.**
+
 ### Build `2026-11-17ep` · branch `claude/start-game-project-HSh7Z` · the arena's rubble a heap of rock in the 3D view
 - **The ask** (the owner, 2026-11-29, with a screenshot of the arena under the low camera, a flat honeycomb patch leaning on the south rock): "Fix that rubble patch".
 - **What it does:** the arena's rubble (the way down to the Ant Nest) is a heap of stones in 3D, as the Sewers' rubble has been since `2026-11-17dy`, in the arena rock's browns (`RUBBLE_COLS`, the agent's, provisional); whole till it is drilled, then a few low stones. The flat 2D patch is no longer drawn over the 3D view there.
