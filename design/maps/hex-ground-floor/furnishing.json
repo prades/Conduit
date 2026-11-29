@@ -3345,7 +3345,7 @@
    ]
   },
   {
-   "id": "hx_telescope_1",
+   "id": "hx_plant_9",
    "room": "hx_observation_way",
    "shape": "poly",
    "poly": [
@@ -3375,43 +3375,76 @@
     ]
    ],
    "status": "placed",
-   "kind": "telescope"
+   "kind": "plant"
   },
   {
-   "id": "hx_telescope_2",
+   "id": "hx_floodlight_6",
    "room": "hx_observation_way",
    "shape": "poly",
    "poly": [
     [
-     50.0,
-     726.86
+     180.0,
+     640.26
     ],
     [
-     58.14,
-     722.16
+     188.14,
+     635.56
     ],
     [
-     58.14,
-     712.76
+     188.14,
+     626.16
     ],
     [
-     50.0,
-     708.06
+     180.0,
+     621.46
     ],
     [
-     41.86,
-     712.76
+     171.86,
+     626.16
     ],
     [
-     41.86,
-     722.16
+     171.86,
+     635.56
     ]
    ],
    "status": "placed",
-   "kind": "telescope"
+   "kind": "floodlight"
   },
   {
-   "id": "hx_telescope_3",
+   "id": "hx_plant_10",
+   "room": "hx_observation_way",
+   "shape": "poly",
+   "poly": [
+    [
+     40.0,
+     709.54
+    ],
+    [
+     48.14,
+     704.84
+    ],
+    [
+     48.14,
+     695.44
+    ],
+    [
+     40.0,
+     690.74
+    ],
+    [
+     31.86,
+     695.44
+    ],
+    [
+     31.86,
+     704.84
+    ]
+   ],
+   "status": "placed",
+   "kind": "plant"
+  },
+  {
+   "id": "hx_floodlight_7",
    "room": "hx_observation_way",
    "shape": "poly",
    "poly": [
@@ -3441,58 +3474,7 @@
     ]
    ],
    "status": "placed",
-   "kind": "telescope"
-  },
-  {
-   "id": "hx_hexsofa_1",
-   "room": "hx_observation_way",
-   "shape": "poly",
-   "poly": [
-    [
-     90.6,
-     624.86
-    ],
-    [
-     129.4,
-     624.86
-    ],
-    [
-     129.4,
-     638.06
-    ],
-    [
-     90.6,
-     638.06
-    ]
-   ],
-   "status": "placed",
-   "kind": "hexsofa",
-   "face": 3.1416
-  },
-  {
-   "id": "hx_hexsofa_2",
-   "room": "hx_observation_way",
-   "shape": "poly",
-   "poly": [
-    [
-     90.6,
-     659.5
-    ],
-    [
-     129.4,
-     659.5
-    ],
-    [
-     129.4,
-     672.7
-    ],
-    [
-     90.6,
-     672.7
-    ]
-   ],
-   "status": "placed",
-   "kind": "hexsofa"
+   "kind": "floodlight"
   },
   {
    "id": "hx_hexcrate_1",

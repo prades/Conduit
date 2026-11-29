@@ -97,6 +97,15 @@ POOL_A = [(17.6, 9.0), (36.63, 9.0), (34.35, 12.94), (19.87, 12.94)]
 _n3 = Polygon([(26.0, 9.0), (36.63, 9.0), (34.35, 12.95), (28.39, 12.95)])
 _all = _all.union(_n3.buffer(0.01)).buffer(0)
 _bw = _box(17.6, 8.0, 26.8, 9.0)
+# THE WAY TO THE OBSERVATION DECK (the owner, 2026-11-29: "I wanted the observation deck to be a part of the facility, the old observation deck that looks out to the arena. I want that to
+# connect"): the notch between area 7 and the Main Hallway's west tip is floor, a foyer whose south wall lies on the floor's south line; the old deck stands just south of it, and its door
+# and steps up (today's, from Teleport Room 1) open from this foyer (tools/hexfloor.js)
+_ap = O[at(10.36, 28.45)]; _ys = max(p[1] for r in rooms for p in r['polygon'])
+_g = 1.2   # (a wall's width kept between the foyer and the hallway's tip, where the pool lies: the blocked wedge stays outside the floor's one outline)
+_c7 = O[at(7.73, 33.01)]; _ys = 33.72   # (area 7's south-east corner: the foyer's west wall runs on from it at 120 degrees exactly; its south wall a hair past the floor's south line, so both snap to one row)
+_ty = _ap[1] + _g / (2 * k)
+FOYER = [(_c7[0] + (_c7[1] - _ty) * k, _ty), (_c7[0] - (_ys - _c7[1]) * k, _ys), (_ap[0] - _g + (_ys - _ap[1]) * k, _ys)]
+_all = _all.union(Polygon(FOYER).buffer(0.01)).buffer(0)
 _lw = _box(J[0] - 1.6, J[1], LEND[0], J[1] + 1.0)                                  # the Lounge's wall
 _dg = Polygon([(A[0] + 0.001, A[1]), (A[0] - 1.0, A[1]), (P1[0] - 1.0 + 0.6 * k, P1[1] + 0.6), (P1[0] + 0.001 + 0.6 * k, P1[1] + 0.6)])   # the diagonal wall, run on a little into the wedge
 _fl = _all.difference(_lw).difference(_dg).difference(_bw)
@@ -109,6 +118,8 @@ while _m:   # corners on a straight run taken out
     for i in range(len(_V)):
         p0, p1, p2 = _V[i - 1], _V[i], _V[(i + 1) % len(_V)]
         if abs((p1[0] - p0[0]) * (p2[1] - p1[1]) - (p1[1] - p0[1]) * (p2[0] - p1[0])) < 1e-4 or math.hypot(p2[0] - p1[0], p2[1] - p1[1]) < 0.3: _V = _V[:i] + _V[i + 1:]; _m = True; break   # (and a corner with a stub of an edge after it)
+_exact = FOYER + [tuple(_c7)]   # (the union leaves its corners a hair off: each put back exactly on its line)
+_V = [next((e for e in _exact if math.hypot(p[0] - e[0], p[1] - e[1]) < 0.06), p) for p in _V]
 _D = json.load(open(os.path.join(HERE, 'rooms.json')))
 _D['rooms'] = rooms
 _D['floor'] = [[round(x, 3), round(y, 3)] for x, y in _V]

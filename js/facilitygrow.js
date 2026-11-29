@@ -17,6 +17,8 @@ function hexFloorApply(M, H) {
     const gone = new Set(H.removes), repl = new Set(H.replaces), keep = new Set(H.keep), byId = new Map(H.rooms.map(r => [r.id, r]));
     M.rooms = M.rooms.filter(r => !gone.has(r.id)).map(r => repl.has(r.id) ? Object.assign({}, r, { objects: [] }, byId.get(r.id)) : r);
     for (const r of H.rooms) if (!repl.has(r.id)) M.rooms.push(Object.assign({}, r));
+    const rn = H.rename || {}; for (const k of Object.keys(M)) if (Array.isArray(M[k])) for (const o of M[k]) if (o && keep.has(o.id) && Array.isArray(o.rooms)) o.rooms = o.rooms.map(r => rn[r] || r);   /* (what is kept names the floor where it named a room that goes) */
+    const drop = new Set(H.drop || []); for (const k of Object.keys(M)) if (Array.isArray(M[k])) M[k] = M[k].filter(o => !o || !drop.has(o.id));
     const hit = id => gone.has(id) || repl.has(id);
     const names = o => [o.room, o.toRoom, o.via].concat(o.rooms || []).filter(x => typeof x === "string");
     for (const k of Object.keys(M)) {
@@ -148,6 +150,7 @@ function hexFloorApply(M, H) {
         door_stair_teleport_2: { a: [965, 680], b: [965, 720], via: "teleport_stair_room", s: [-1, 0] },
         open_lab_stair: { a: [165, 630], b: [165, 690], via: "experiment_lab", s: [-1, 0] },   // THE EXPERIMENT LAB's staircase mouth in Teleport Room 1's west wall (build 2026-11-13a): the lab's floor runs through the band to it
     };
+    if (HEXR.size) DOORS.door_teleport_1_deck = { a: [200, 760], b: [240, 760], via: "observation_deck", s: [0, 1] };   // (THE HEXAGON GROUND FLOOR: the deck's door a tile and a half west, on its foyer's south wall)
     const eq = (p, q) => Math.abs(p[0] - q[0]) < 0.5 && Math.abs(p[1] - q[1]) < 0.5;
     const on = (p, q, r) => Math.abs((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])) < 0.5 && r[0] >= Math.min(p[0], q[0]) - 0.5 && r[0] <= Math.max(p[0], q[0]) + 0.5 && r[1] >= Math.min(p[1], q[1]) - 0.5 && r[1] <= Math.max(p[1], q[1]) + 0.5;
     function tunnel(room, a, b, s) {   // cut a one-tile tunnel into `room`'s outline: its edge is G away from the opening, in direction s
@@ -177,7 +180,7 @@ function hexFloorApply(M, H) {
     // RAMPS: the two flights of steps cross the new tunnels; the curved stair moves with the stair room
     for (const r of M.ramps) {
         if (r.id === "r_arena_steps") r.zone = { rect: [360, 715, 450, 855], axis: "y", c0: 725, c1: 825, steps: 5 };
-        else if (r.id === "r_deck_door_steps") r.zone = { rect: [215, 715, 285, 855], axis: "y", c0: 725, c1: 825, steps: 5 };
+        else if (r.id === "r_deck_door_steps") r.zone = HEXR.size ? { rect: [185, 715, 255, 855], axis: "y", c0: 725, c1: 825, steps: 5 } : { rect: [215, 715, 285, 855], axis: "y", c0: 725, c1: 825, steps: 5 };
         else if (r.id === "r_teleport_stairs") { r.centre = mv(r.centre, [0, 1]); r.zone = Object.assign({}, r.zone, { rect: [870, 620, 945, 760] }); }
     }
 })();
