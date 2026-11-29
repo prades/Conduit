@@ -34028,9 +34028,8 @@ const HEX_FLOOR_MAP = {
         { "id": "hx_plant_8", "room": "lab_hallway", "shape": "poly", "poly": [[210, 345.81], [218.14, 341.11], [218.14, 331.71], [210, 327.01], [201.86, 331.71], [201.86, 341.11]], "status": "placed", "kind": "plant" },
         { "id": "hx_floodlight_5", "room": "lab_hallway", "shape": "poly", "poly": [[230, 380.45], [238.14, 375.75], [238.14, 366.35], [230, 361.65], [221.86, 366.35], [221.86, 375.75]], "status": "placed", "kind": "floodlight" },
         { "id": "hx_plant_9", "room": "lab_hallway", "shape": "poly", "poly": [[20, 640.26], [28.14, 635.56], [28.14, 626.16], [20, 621.46], [11.86, 626.16], [11.86, 635.56]], "status": "placed", "kind": "plant" },
-        { "id": "hx_floodlight_6", "room": "lab_hallway", "shape": "poly", "poly": [[160, 640.26], [168.14, 635.56], [168.14, 626.16], [160, 621.46], [151.86, 626.16], [151.86, 635.56]], "status": "placed", "kind": "floodlight" },
-        { "id": "hx_plant_10", "room": "lab_hallway", "shape": "poly", "poly": [[50, 726.86], [58.14, 722.16], [58.14, 712.76], [50, 708.06], [41.86, 712.76], [41.86, 722.16]], "status": "placed", "kind": "plant" },
-        { "id": "hx_floodlight_7", "room": "lab_hallway", "shape": "poly", "poly": [[30, 692.22], [38.14, 687.52], [38.14, 678.12], [30, 673.42], [21.86, 678.12], [21.86, 687.52]], "status": "placed", "kind": "floodlight" },
+        { "id": "hx_floodlight_6", "room": "lab_hallway", "shape": "poly", "poly": [[50, 726.86], [58.14, 722.16], [58.14, 712.76], [50, 708.06], [41.86, 712.76], [41.86, 722.16]], "status": "placed", "kind": "floodlight" },
+        { "id": "hx_plant_10", "room": "lab_hallway", "shape": "poly", "poly": [[30, 692.22], [38.14, 687.52], [38.14, 678.12], [30, 673.42], [21.86, 678.12], [21.86, 687.52]], "status": "placed", "kind": "plant" },
         { "id": "hx_hexcrate_1", "room": "lab_hallway", "shape": "poly", "poly": [[780, 155.28], [788.14, 150.58], [788.14, 141.18], [780, 136.48], [771.86, 141.18], [771.86, 150.58]], "status": "placed", "kind": "hexcrate" },
         { "id": "hx_hexcrate_2", "room": "lab_hallway", "shape": "poly", "poly": [[800, 155.28], [808.14, 150.58], [808.14, 141.18], [800, 136.48], [791.86, 141.18], [791.86, 150.58]], "status": "placed", "kind": "hexcrate" },
         { "id": "hx_hexcrate_3", "room": "lab_hallway", "shape": "poly", "poly": [[790, 172.61], [798.14, 167.91], [798.14, 158.51], [790, 153.81], [781.86, 158.51], [781.86, 167.91]], "status": "placed", "kind": "hexcrate" },
@@ -35643,7 +35642,7 @@ function hexFloorApply(M, H) {
         if (r.id === "r_arena_steps")
             r.zone = { rect: [360, 715, 450, 855], axis: "y", c0: 725, c1: 825, steps: 5 };
         else if (r.id === "r_deck_door_steps")
-            r.zone = HEXR.size ? { rect: [140, 650, 275, 855], axis: "y", c0: 660, c1: 800, steps: 7, poly: [[184, 652], [244, 761], [240, 761], [240, 860], [180, 860], [180, 761], [144, 761]] } : { rect: [215, 715, 285, 855], axis: "y", c0: 725, c1: 825, steps: 5 };
+            r.zone = HEXR.size ? { rect: [80, 660, 270, 855], axis: "y", c0: 660, c1: 780, steps: 6, square: { cx: 210, hw: 0.5 }, poly: [[60, 640], [198, 640], [267, 761], [267, 860], [60, 860]] } : { rect: [215, 715, 285, 855], axis: "y", c0: 725, c1: 825, steps: 5 };
         else if (r.id === "r_teleport_stairs") {
             r.centre = mv(r.centre, [0, 1]);
             r.zone = Object.assign({}, r.zone, { rect: [870, 620, 945, 760] });
@@ -35818,6 +35817,8 @@ function _facilityBuild(ex) {
             o.zone = { x0: Math.min(a[0], b[0]), y0: Math.min(a[1], b[1]), x1: Math.max(a[0], b[0]), y1: Math.max(a[1], b[1]), axis: r.zone.axis, c0: one(r.zone.c0), c1: one(r.zone.c1), steps: r.zone.steps | 0, hA: levelH.get(bl[0]) || 0, hB: levelH.get(bl[1]) || 0 };
             if (r.zone.poly)
                 o.zone.poly = r.zone.poly.map(q => [q[0] / s + 0.5, q[1] / s + 0.5]);
+            if (r.zone.square)
+                o.zone.square = { cx: r.zone.square.cx / s + 0.5, hw: r.zone.square.hw };
             if (r.zone.round) {
                 const c = _facP(r.zone.round.c);
                 o.zone.round = { cx: c[0], cy: c[1], r0: r.zone.round.r0, r1: r.zone.round.r1 };
@@ -36055,7 +36056,7 @@ function facilityHeightAt(x, y, F) {
             const D = Math.max(1e-6, z.hA - z.hB), R = (r0 * r0 + D * D) / (2 * D);
             return z.hB + R - Math.sqrt(R * R - d * d);
         }
-        const v = z.axis === "x" ? x : y;
+        const v = z.square ? z.c1 - Math.max(Math.abs(x - z.square.cx) - z.square.hw, z.c1 - y) : z.axis === "x" ? x : y;
         let t = Math.max(0, Math.min(1, (v - z.c0) / ((z.c1 - z.c0) || 1)));
         if (z.steps)
             t = Math.round(t * z.steps) / z.steps;

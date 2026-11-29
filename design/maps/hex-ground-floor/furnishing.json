@@ -3354,39 +3354,6 @@
    "shape": "poly",
    "poly": [
     [
-     160.0,
-     640.26
-    ],
-    [
-     168.14,
-     635.56
-    ],
-    [
-     168.14,
-     626.16
-    ],
-    [
-     160.0,
-     621.46
-    ],
-    [
-     151.86,
-     626.16
-    ],
-    [
-     151.86,
-     635.56
-    ]
-   ],
-   "status": "placed",
-   "kind": "floodlight"
-  },
-  {
-   "id": "hx_plant_10",
-   "room": "hx_observation_way",
-   "shape": "poly",
-   "poly": [
-    [
      50.0,
      726.86
     ],
@@ -3412,10 +3379,10 @@
     ]
    ],
    "status": "placed",
-   "kind": "plant"
+   "kind": "floodlight"
   },
   {
-   "id": "hx_floodlight_7",
+   "id": "hx_plant_10",
    "room": "hx_observation_way",
    "shape": "poly",
    "poly": [
@@ -3445,7 +3412,7 @@
     ]
    ],
    "status": "placed",
-   "kind": "floodlight"
+   "kind": "plant"
   },
   {
    "id": "hx_hexcrate_1",

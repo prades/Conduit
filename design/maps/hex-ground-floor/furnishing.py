@@ -146,7 +146,7 @@ for wl in json.load(open(os.path.join(HERE, 'draft-5-chosen.json')))['walls']:  
         if poly.buffer(0.05).intersects(seg): WALLS.setdefault(rid, []).append(seg)
 KEEP = list(OPENS) + [LineString([(19.0, 38.5), (22.5, 38.5)])]   # (the ways between rooms, and the arena's door: kept clear)
 KEEP += [q['poly'] for q in POOLS] + [STAIRZ.intersection(FLOORP.buffer(0)).buffer(-0.0)] if False else [q['poly'] for q in POOLS]
-for (a, b) in (((-1.9, 16.1), (0.3, 17.7)), ((7.0, 28.6), (13.6, 33.8))):   # (and the foyer to the Observation Deck's door: kept clear)   # (the lab bay's stairwell down to the Cold Storage, and the deck's)   # the stairwells (tools/hexfloor.js portals), kept clear
+for (a, b) in (((-1.9, 16.1), (0.3, 17.7)), ((4.0, 28.4), (13.6, 33.9))):   # (and the foyer to the Observation Deck's door: kept clear)   # (the lab bay's stairwell down to the Cold Storage, and the deck's)   # the stairwells (tools/hexfloor.js portals), kept clear
     KEEP.append(Polygon([(a[0] + OFF[0], a[1] + OFF[1]), (b[0] + OFF[0], a[1] + OFF[1]), (b[0] + OFF[0], b[1] + OFF[1]), (a[0] + OFF[0], b[1] + OFF[1])]))
 def ring(room, clear=1.3):   # the free hexes against its walls, in order round the room
     poly = ROOMS[room]; W = WALLS.get(room, []); c = poly.centroid; out = []
