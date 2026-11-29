@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-11-29
 
+### Build `2026-11-17eu` · branch `claude/zen-cerf-3m8mq5` · the first five chance cards
+- **The ask** (the owner, 2026-11-28: "certain types of cards for attacks that only show up by chance"; 2026-11-29, of the lists and a first batch: "Those are all pretty cool").
+- **What it does:** each follower's deck has its class's chance cards, one of each: HEAVY BLOW and GUARD BREAK (Brawlers), ELEMENTAL SURGE (Mages), PERFECT BLOCK and COUNTER (Technicians). An attack one is its basic attack with a twist and no charge; a guard one a BLOCK with a twist. `docs/DEALT-CARDS.md` §4.2; the second round of ideas, §3.1.
+- `js/cardbattle.js` (`CARD_CHANCE`), `js/helpers.js` and `js/damage.js` (the twist on the blow), `js/cardshapes.js`, `tests/cardbattle.js`.
+- **Verified:** `tests/cardbattle.js` and the full run in the handoff. **Not playtested; not seen on an iPad; the cards have no pictures. Every number is provisional.**
+
 ### Build `2026-11-17et` · branch `claude/zen-cerf-3m8mq5` · card battles are dealt (step 1); enemies block
 - **The ask** (the owner, 2026-11-28/29): "these cards should feel dealt"; "3 cards per follower", "Keep both", "MOVE always, BLOCK dealt"; a recharging card is passed over ("1 yes"); "if you can make it to where the enemies block too"; the Ultimate's meter "has a higher chance of being drawn".
 - **What it does:** each follower has a deck (its basic attack ×3, its second attacks, BLOCK ×2) and is dealt 3 a round; MOVE is always there; the Ultimate is dealt by its meter's chance and played whatever the meter; an enemy may block on its turn (half damage till its next), marked by its name. `DEALT-CARDS.md` §4.1.

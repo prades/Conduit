@@ -3997,3 +3997,8 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Supersedes, once built: `CARD-BATTLES.md` §2.18 (every attack shows), §2.11 (the Ultimate only at a full meter), §2.83 (BLOCK always ready).
 - Status: Designed in part; nothing built. `DEALT-CARDS.md`.
 
+## DECISION: The first five chance cards (2026-11-29, build `2026-11-17eu`, branch `claude/zen-cerf-3m8mq5`)
+- Context: the owner, 2026-11-28: "certain types of cards for attacks that only show up by chance"; 2026-11-29, of a second round of ideas and a proposed first batch: "Those are all pretty cool."
+- Decision: the class sets begin with five cards, one copy each in a deck: HEAVY BLOW and GUARD BREAK (Brawlers), ELEMENTAL SURGE (Mages), PERFECT BLOCK and COUNTER (Technicians). The second round of ideas is recorded as liked, not as rules.
+- The agent's, provisional: every number, which class has which, the words. THORNS (the owner's example) waits for an equip card to live on.
+- Status: Implemented (build `2026-11-17eu`); verified by `tests/cardbattle.js`; not playtested. `DEALT-CARDS.md` §2.10, §3.1, §4.2; `CHANGELOG.md`.

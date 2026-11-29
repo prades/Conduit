@@ -22,7 +22,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     const J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run('gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); facilityBlackoutSet(false); canvas.width = 1280; canvas.height = 860;');
     run(`globalThis.__cell = (room, k) => { const cs = partyRoomCells(room); return cs[Math.floor(cs.length * (k === undefined ? 0.5 : k))]; };
-        globalThis.__fresh = (n) => { CARD_BATTLE.byClass = false; CARD_BATTLE.dealt = false; CARD_BATTLE.foeBlock.on = false; CARD_BATTLE.deal.rnd = null;   /* (THE DEAL and the enemies' block have checks of their own: docs/DEALT-CARDS.md) */ cardBattleReset();   /* (each check of something else, at once; the charge and the cooldown by class have checks of their own) */ actors = actors.filter(a => !(a instanceof Predator) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); frame = 1000;
+        globalThis.__fresh = (n) => { CARD_BATTLE.byClass = false; CARD_BATTLE.dealt = false; CARD_BATTLE.foeBlock.on = false; CARD_BATTLE.deal.rnd = null; CARD_BATTLE.chance = false;   /* (THE DEAL and the enemies' block have checks of their own: docs/DEALT-CARDS.md) */ cardBattleReset();   /* (each check of something else, at once; the charge and the cooldown by class have checks of their own) */ actors = actors.filter(a => !(a instanceof Predator) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); frame = 1000;
             const c = __cell('crystal_chamber'); player.x = player.targetX = player.visualX = c[0]; player.y = player.targetY = player.visualY = c[1]; player.fpPath = null;
             for (let i = 0; i < n; i++) { spawnFollowerAtCrystal(['electric', 'core', 'fire'][i % 3]); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 0; f.x = player.x + 0.5 + i * 0.2; f.y = player.y + 0.5; } partyTick(); return followers.slice(); };
         globalThis.__ant = (x, y) => { const e = spawnCreature({ species: 'ant', className: 'scout' }); const c = _fpNearestCellOpen(x, y); e.x = c[0]; e.y = c[1]; e.moveSpeed = 0; e.baseMoveSpeed = 0; e.provoked = false; e.state = 'wander'; return e; };
@@ -1311,7 +1311,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
     check('the pieces of it: the serum has no shape and is let go anywhere over the fight (not by a tap); the enemies\' turn begins with the serums\' next turn\'s worth; the banner names it', () => {
         const cb = rd('js/cardbattle.js'); same(J(`cardShapeDef(player, 'serum', null)`), null, 'its shape');
-        ok(/if \(D\.kind === "pass" \|\| D\.kind === "serum"( \|\| D\.kind === "block")?\) return true;/.test(cb), 'the drag'); ok(/if \(off \|\| D\.kind === "pass"\) cardBattlePlay/.test(cb), 'a tap plays a serum'); ok(/if \(!run\) _cbSerumDose\(\);/.test(cb), 'the enemies\' turn'); ok(/T\.kind === "serum" \? "HEALING SERUM"/.test(cb), 'the banner');
+        ok(/if \(D\.kind === "pass" \|\| D\.kind === "serum"( \|\| D\.kind === "block"| \|\| guardCard)?\) return true;/.test(cb), 'the drag'); ok(/if \(off \|\| D\.kind === "pass"\) cardBattlePlay/.test(cb), 'a tap plays a serum'); ok(/if \(!run\) _cbSerumDose\(\);/.test(cb), 'the enemies\' turn'); ok(/T\.kind === "serum" \? "HEALING SERUM"/.test(cb), 'the banner');
     });
 
     group('THE ANTS\' LIMIT (§2.84; the owner, 2026-11-27: "The player can only be attacked by a group of ants in the card battles. And then it will reset if they go into another room, like the sewers or the ant nests, or 5 minutes passes", "Only attacked twice")');
@@ -1573,6 +1573,39 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             __seq([0.99]); __round(); o.after = !!a._cbBlock; o.back = hit(); CARD_BATTLE.deal.rnd = null; CARD_BATTLE.foeBlock.on = false; return o; })()`);
         same(r.blocking, true, 'it blocks'); same(r.unhurt, true, 'its turn hurt someone'); ok(r.full > 0 && Math.abs(r.half - r.full / 2) < 0.01, 'half: ' + r.full + ' then ' + r.half); ok(/IT BLOCKS: HALF/.test(r.said || ''), 'over a dragged card: ' + r.said);
         same(r.boss, false, 'a boss'); same(r.after, false, 'over at its next turn'); same(r.back, r.full, 'full again');
+    });
+    group('THE CHANCE CARDS, THE FIRST FIVE (docs/DEALT-CARDS.md §4.2; the owner, 2026-11-29: "Those are all pretty cool")');
+    run(`globalThis.__chance = (role, id) => { const r = __deal(1); CARD_BATTLE.chance = true; r.f.role = role; r.f.evolved = null; _cb.decks.delete(r.f); _cbDeal(r.f); if (id) _cb.decks.get(r.f).hand = [{ kind: 'chance', id }, { kind: 'basic', id: null }, { kind: 'basic', id: null }]; return r; };
+        globalThis.__land = () => { for (let i = 0; i < 900 && cardBattleTurnInfo() && cardBattleTurnInfo().who === 'act'; i++) __live(1); };
+        globalThis.__basicHit = (role) => { const { f, a } = __chance(role, null); _cb.decks.get(f).hand = [{ kind: 'basic', id: null }, { kind: 'basic', id: null }, { kind: 'basic', id: null }]; const h = a.health; cardBattlePlay(f, 'basic', null, a, true); __land(); return h - a.health; };`);
+    check('a class\'s chance cards are in its deck, one of each: a Brawler HEAVY BLOW and GUARD BREAK, a Mage ELEMENTAL SURGE, a Technician PERFECT BLOCK and COUNTER; with the switch off, none; a dealt one shows as a CHANCE card with its name', () => {
+        const r = J(`(function(){ const o = {}; const ids = (role) => { const { f } = __chance(role, null), D = _cb.decks.get(f); return D.deck.concat(D.hand, D.discard).filter(c => c.kind === 'chance').map(c => c.id).sort().join(','); };
+            o.b = ids('brawler'); o.s = ids('sniper'); o.c = ids('camper'); const { f } = __chance('brawler', 'heavy_blow'); const c = cardBattleCards(f)[0]; o.card = c.kind + '|' + c.tag + '|' + c.name + '|' + c.ready; o.four = cardBattleCards(f).length;
+            CARD_BATTLE.chance = false; _cb.decks.delete(f); _cbDeal(f); const D = _cb.decks.get(f); o.off = D.deck.concat(D.hand, D.discard).filter(c => c.kind === 'chance').length; return o; })()`);
+        same(r.b, 'guard_break,heavy_blow', 'a Brawler\'s'); same(r.s, 'elem_surge', 'a Mage\'s'); same(r.c, 'counter,perfect_block', 'a Technician\'s'); same(r.card, 'chance|CHANCE|HEAVY BLOW|true', 'the dealt card'); same(r.four, 4, 'its cards with MOVE'); same(r.off, 0, 'with the switch off');
+    });
+    check('HEAVY BLOW: its basic hit, harder, and the enemy is pushed a hex away; not in the hand, it is not played; the twist is gone after its turn', () => {
+        const r = J(`(function(){ const o = {}; o.base = __basicHit('brawler'); const { f, a } = __chance('brawler', 'heavy_blow'); o.notDealt = cardBattlePlay(f, 'chance', 'guard_break', a); const h = a.health, k0 = cardHexKey(a.x, a.y), d0 = Math.hypot(a.x - f.x, a.y - f.y);
+            o.played = cardBattlePlay(f, 'chance', 'heavy_blow', a); o.banner = _cb.turn && _cb.turn.chance; __land(); o.dmg = h - a.health; o.moved = cardHexKey(a.x, a.y) !== k0; o.away = Math.hypot(a.x - f.x, a.y - f.y) > d0; o.mod = f._cbMod; return o; })()`);
+        same(r.notDealt, false, 'a chance card not in the hand'); same(r.played, true, 'played'); same(r.banner, 'HEAVY BLOW', 'its name on the turn'); ok(r.base > 0 && r.dmg > r.base * 1.2, 'harder than its basic hit: ' + r.base + ' then ' + r.dmg); same(r.moved, true, 'pushed off its hex'); same(r.away, true, 'pushed away'); same(r.mod, null, 'the twist after');
+    });
+    check('GUARD BREAK: a blocking enemy takes its whole hit, not half, and its block is broken; the dragged card says so', () => {
+        const r = J(`(function(){ const o = {}; o.base = __basicHit('brawler'); { const { f, a } = __chance('brawler', null); _cb.decks.get(f).hand = [{ kind: 'basic', id: null }, { kind: 'basic', id: null }, { kind: 'basic', id: null }]; a._cbBlock = true; const h = a.health; cardBattlePlay(f, 'basic', null, a, true); __land(); o.blocked = h - a.health; }
+            const { f, a } = __chance('brawler', 'guard_break'); a._cbBlock = true; o.said = (cardBattlePreview(f, 'chance', 'guard_break', a) || {}).text; const h = a.health; cardBattlePlay(f, 'chance', 'guard_break', a); __land(); o.dmg = h - a.health; o.block = !!a._cbBlock; return o; })()`);
+        ok(r.blocked > 0 && r.blocked < r.base * 0.75, 'a basic hit on a block: ' + r.base + ' then ' + r.blocked); ok(Math.abs(r.dmg - r.base) < r.base * 0.2, 'the whole hit: ' + r.dmg + ' of ' + r.base); same(r.block, false, 'its block after'); ok(/BREAKS ITS BLOCK/.test(r.said || ''), 'over the dragged card: ' + r.said);
+    });
+    check('ELEMENTAL SURGE: a Mage\'s basic hit at once (no charge), and all of it elemental', () => {
+        const r = J(`(function(){ const o = {}; const { f, a } = __chance('sniper', 'elem_surge'); CARD_BATTLE.byClass = true; o.said = (cardBattlePreview(f, 'chance', 'elem_surge', a) || {}).text; let w = null; const D0 = dmgApply; dmgApply = function (t, am, src) { if (src === f) w = cardBattleMod(src, t) ? src._cbMod.w : 'none'; return D0.apply(this, arguments); };
+            const h = a.health; o.played = cardBattlePlay(f, 'chance', 'elem_surge', a); o.charging = _cb.charge.has(f); __land(); dmgApply = D0; o.dmg = h - a.health; o.w = w; CARD_BATTLE.byClass = false; return o; })()`);
+        same(r.played, true, 'played'); same(r.charging, false, 'it charges'); ok(r.dmg > 0, 'it lands: ' + r.dmg); same(r.w, 1, 'the elemental share of the blow'); ok(/HITS NOW/.test(r.said || ''), 'over the dragged card: ' + r.said);
+    });
+    check('PERFECT BLOCK: played at no target, the first blow on it does nothing, the next half; COUNTER: a block, and the first enemy to hit it is hit back, once', () => {
+        const r = J(`(function(){ const o = {}; { const { f, a } = __chance('camper', 'perfect_block'); f.health = f.maxHealth = 1e5; o.played = cardBattlePlay(f, 'chance', 'perfect_block', null); o.acted = _cb.acted.has(f); const hit = () => { const h = f.health; applyDamage(f, 40, a, null, false, true); return +(h - f.health).toFixed(2); };
+                o.first = hit(); o.second = hit(); f._cbBlock = false; o.plain = hit(); }
+            { const { f, a } = __chance('camper', 'counter'); f.health = f.maxHealth = 1e5; o.cPlayed = cardBattlePlay(f, 'chance', 'counter', null); const h = a.health, fh = f.health; applyDamage(f, 40, a, null, false, true); o.back = h - a.health; o.took = +(fh - f.health).toFixed(2); const h2 = a.health; applyDamage(f, 40, a, null, false, true); o.again = h2 - a.health; }
+            return o; })()`);
+        same(r.played, true, 'PERFECT BLOCK played'); same(r.acted, true, 'its turn is over'); same(r.first, 0, 'the first blow'); ok(r.plain > 0 && Math.abs(r.second - r.plain / 2) < 0.01, 'then half: ' + r.second + ' of ' + r.plain);
+        same(r.cPlayed, true, 'COUNTER played'); ok(r.back > 0, 'the striker hit back: ' + r.back); ok(Math.abs(r.took - r.plain / 2) < 0.01, 'it still blocks: ' + r.took); same(r.again, 0, 'only the first');
     });
 
     console.log(failures ? `\n${failures} FAILING\n` : '\nall passing\n');

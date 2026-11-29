@@ -340,7 +340,7 @@ function cardShapeStays(at) {
 function cardShapeDraw(V) {
     const D = typeof _cbDrag !== "undefined" ? _cbDrag : null; if (!D || !D.aim || !V || typeof V.screenNow !== "function" || typeof ctx === "undefined") return;
     if (D.kind === "walk") return _csDrawWalk(V, D);
-    const S = cardShapeFor(D.f, D.kind, D.id, D.aim === true ? null : D.aim); if (!S) return;
+    const S = cardShapeFor(D.f, D.kind === "chance" ? "basic" : D.kind, D.kind === "chance" ? null : D.id, D.aim === true ? null : D.aim); if (!S) return;
     const col = D.col || "#19e6c1", quad = _csHexPath(V);
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.lineJoin = "round"; _csGrid(V, quad);
     ctx.globalAlpha = S.ok ? 0.42 : 0.18; ctx.fillStyle = col; for (const c of S.hit) { quad(c[0], c[1], 0.05); ctx.fill(); }
