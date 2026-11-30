@@ -797,10 +797,10 @@ function _cbStateDraw(V) {
             ctx.globalAlpha = 0.95; ctx.fillStyle = m.col; for (let i = 0; i < m.left; i++) { const x = q[0] + (i - (m.left - 1) / 2) * 12 * k, y = q[1] - 16 * k, s = 4.5 * k; ctx.beginPath(); ctx.moveTo(x, y - s); ctx.lineTo(x + s, y); ctx.lineTo(x, y + s); ctx.lineTo(x - s, y); ctx.closePath(); ctx.fill(); }
             continue; }
         if (m.kind === "aura") {   // rings rising from its feet, a soft column, pips for the turns left
-            const R = H * 0.7; ctx.lineWidth = 3 * k; ctx.strokeStyle = m.col; ctx.shadowColor = m.col; ctx.shadowBlur = 12 * k;
-            for (let i = 0; i < 4; i++) { const ph = ((t * 0.02 + i / 4) % 1), y = p[1] - ph * H * 1.15, rr = R * (1 - ph * 0.5); ctx.globalAlpha = Math.min(1, 1.25 * (1 - ph)); ctx.beginPath(); ctx.ellipse(p[0], y, rr, rr * 0.36, 0, 0, Math.PI * 2); ctx.stroke(); }
-            ctx.shadowBlur = 0;
-            const g = ctx.createLinearGradient(0, p[1], 0, p[1] - H * 1.1); g.addColorStop(0, m.col); g.addColorStop(1, "rgba(0,0,0,0)"); ctx.globalAlpha = 0.34 + 0.12 * Math.sin(t * 0.18); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(p[0], p[1] - H * 0.5, R * 0.8, H * 0.62, 0, 0, Math.PI * 2); ctx.fill();
+            const R = H * 0.55; ctx.strokeStyle = m.col; ctx.shadowColor = m.col; ctx.shadowBlur = 8 * k; ctx.lineCap = "round";   // (streaks coming up out of the floor round it, nearly upright, leaning out as they climb: the 3D view's, flat)
+            for (let i = 0; i < 12; i++) { const ph = ((t * (0.016 + (i % 5) * 0.0025) + i * 0.618) % 1), sx = Math.cos(i * 2.4), x0 = p[0] + sx * R * (0.55 + 0.25 * ph), y0 = p[1] + Math.sin(i * 2.4) * R * 0.3 - ph * H * 0.95, L = H * (0.25 + (i % 4) * 0.08);
+                ctx.globalAlpha = Math.sin(Math.PI * ph) * 0.9; ctx.lineWidth = (2.6 - 1.4 * ph) * k; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + sx * L * 0.14, y0 - L); ctx.stroke(); }
+            ctx.shadowBlur = 0; ctx.globalAlpha = 0.3 + 0.1 * Math.sin(t * 0.2); ctx.fillStyle = m.col; ctx.beginPath(); ctx.ellipse(p[0], p[1], R * 0.9, R * 0.34, 0, 0, Math.PI * 2); ctx.fill();
             ctx.globalAlpha = 0.95; ctx.fillStyle = m.col; for (let i = 0; i < m.left; i++) { const x = q[0] + (i - (m.left - 1) / 2) * 12 * k, y = q[1] - 16 * k, s = 4.5 * k; ctx.beginPath(); ctx.moveTo(x, y - s); ctx.lineTo(x + s, y); ctx.lineTo(x, y + s); ctx.lineTo(x - s, y); ctx.closePath(); ctx.fill(); }
             continue; }
         // the shield: towards its nearest opponent on the screen

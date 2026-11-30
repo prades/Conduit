@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-11-30
 
+### Build `2026-11-17fc` · branch `claude/zen-cerf-3m8mq5` · the blocker's shield is a flat kite shield; the aura rises out of the ground
+- **The ask** (the owner, 2026-11-30, of build `fb`'s curved wall of light): "you've got the right idea with the positioning, but I want just some basic, medieval shields, kite shields [...] no brackets or anything. Just a flat icon."
+- **What it does:** the shield in front of a blocking creature is one flat kite-shield shape in its colour with a pale edge, standing in the 3D picture where the wall stood, turned to the camera. The charging aura is streaks of light coming up out of the floor, nearly upright ("aura emerging from the ground outward, but mostly vertical"), where it was rings. `docs/CARD-BATTLES.md` §2.88.
+- `view3d/fields.js`, `view3d/gameview.js`, `design/battle/state-marks-3d.png`.
+- **Verified:** a real browser (the picture) and the full run in the handoff. **Not seen on an iPad.**
+
 ### Build `2026-11-17fb` · branch `claude/zen-cerf-3m8mq5` · a 3D shield on a blocker, an aura on a charger, no turn unseen
 - **The ask** (the owner, 2026-11-30): "it's kind of confusing to know the state that everyone's in [...] a charging up aura [...] I don't want it to like skip any actions [...] a little holographic shield in front of it [...] turn after turn"; then "The shields need to be 3d resting in front of them."
 - **What it does:** a blocking creature has a curved wall of hologram light standing in front of it in the 3D picture, for as long as it blocks (blue yours, white PERFECT BLOCK, gold COUNTER, red an enemy's); a charging follower has rising rings and a pip for each turn left; a follower still charging has a turn of its own that says so, where it was passed over. `docs/CARD-BATTLES.md` §2.88.
