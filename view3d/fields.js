@@ -153,3 +153,50 @@ function battleFieldsMake(scene, liftAt, left) {
   }
   return { step, kinds: Object.keys(MAKE), get size() { return live.size; } };
 }
+// WHO BLOCKS AND WHO CHARGES, ON THEIR BODIES, IN 3D (build 2026-11-17fb; docs/CARD-BATTLES.md §2.88). The owner, 2026-11-30: "whenever a creature is blocking during a turn, it should have
+// a little holographic shield in front of it [...] those should permanently stay there for every single clip", then, of a first one painted flat over the picture: "The shields need to be 3d
+// resting in front of them"; and "if there's like a two-turn attack, the turn in which it's would be charging up, it has like an aura around it".
+// Each mark of the battle's list (js/cardbattle.js cardBattleStateMarks) is a thing of the 3D picture for as long as it is in the list:
+//   a SHIELD  a curved wall of hologram light standing on the floor in front of its creature, round the side its nearest opponent is on (a little over a quarter of a circle, half a tile
+//             out): a pale face, bright rims top and bottom, a post at each end, lines of light drifting down it, a six-sided mark on its face (PERFECT BLOCK: a second rim round the
+//             mark); as tall as its creature (0.78 of a tile at least)
+//   an AURA   rings of light rising round its creature and closing as they rise, and a faint column
+// In its mark's colour. The shapes and sizes are the agent's. In scope: T. liftAt(x, y): the floor's height there, in the view's units. topOf(u): its creature's height, in the view's units.
+function battleMarksMake(scene, liftAt) {
+  const liveS = new Map(), liveA = new Map();
+  const mat = (hex, op, add) => { const m = new T.MeshBasicMaterial({ color: hex, transparent: true, opacity: op, depthWrite: false, side: T.DoubleSide, blending: add ? T.AdditiveBlending : T.NormalBlending }); m.userData.op = op; m.userData.noInk = true; return m; };
+  const G = { face: new T.CircleGeometry(0.5, 6), rim: new T.TorusGeometry(0.5, 0.028, 4, 6), in1: new T.TorusGeometry(0.29, 0.016, 4, 6), in2: new T.TorusGeometry(0.37, 0.016, 4, 6), bar: new T.PlaneGeometry(1, 0.022), foot: new T.CircleGeometry(0.34, 20), ring: new T.TorusGeometry(1, 0.035, 5, 30), col: new T.CylinderGeometry(0.42, 0.5, 1, 18, 1, true) };
+  // (a curved wall of light round its front, so it has a shape from every side: a flat plate seen from its edge was a sliver, the first try)
+  const ARC = 1.9, R0 = 0.52, arcG = (h, seg) => new T.CylinderGeometry(R0, R0, h, seg || 18, 1, true, -ARC / 2, ARC);
+  const GS = { wall: arcG(1), band: arcG(0.035), line: arcG(0.014), post: new T.BoxGeometry(0.03, 1, 0.03), hex: new T.TorusGeometry(0.15, 0.018, 4, 6), hexIn: new T.CircleGeometry(0.15, 6), hex2: new T.TorusGeometry(0.21, 0.012, 4, 6) };
+  const shield = m => { const g = new T.Group(), body = new T.Group(), lines = [], sx = Math.sin(ARC / 2) * R0, cz = Math.cos(ARC / 2) * R0;
+    const wall = new T.Mesh(GS.wall, mat(m.col, 0.26)); body.add(wall);
+    const top = new T.Mesh(GS.band, mat(m.col, 1)), bot = new T.Mesh(GS.band, mat(m.col, 1)); body.add(top); body.add(bot);
+    const pl = new T.Mesh(GS.post, mat(m.col, 0.95)), pr = new T.Mesh(GS.post, mat(m.col, 0.95)); pl.position.set(-sx, 0, cz); pr.position.set(sx, 0, cz); body.add(pl); body.add(pr);
+    for (let i = 0; i < 3; i++) { const l = new T.Mesh(GS.line, mat(m.col, 0.75, true)); body.add(l); lines.push(l); }
+    const badge = new T.Group(); const hx = new T.Mesh(GS.hex, mat(m.col, 1)), hi = new T.Mesh(GS.hexIn, mat(m.col, 0.35)); badge.add(hx); badge.add(hi); if (m.perfect) badge.add(new T.Mesh(GS.hex2, mat(m.col, 0.9))); badge.rotation.z = Math.PI / 2; badge.position.z = R0 + 0.012; body.add(badge);   // (its six-sided mark on its face; PERFECT BLOCK a second rim)
+    g.add(body);
+    return { g, col: m.col, perfect: !!m.perfect, step(m, f0, H) { const h = Math.max(0.78, H * 1.1);
+      wall.scale.y = h; wall.position.y = h / 2 + 0.03; top.position.y = h + 0.03; bot.position.y = 0.045; pl.scale.y = h; pr.scale.y = h; pl.position.y = pr.position.y = h / 2 + 0.03; badge.position.y = h * 0.55;
+      lines.forEach((l, i) => { const t = ((f0 * 0.012 + i / 3) % 1); l.position.y = 0.03 + h * (1 - t); l.userData.k = Math.sin(t * Math.PI); });
+      const fl = 0.88 + 0.12 * Math.sin(f0 * 0.21 + g.position.x * 3); g.traverse(o => { if (o.isMesh) o.material.opacity = o.material.userData.op * fl * (o.userData.k === undefined ? 1 : o.userData.k); }); } }; };
+  const aura = m => { const g = new T.Group(), rings = []; for (let i = 0; i < 4; i++) { const r = new T.Mesh(G.ring, mat(m.col, 0.9, true)); r.rotation.x = Math.PI / 2; g.add(r); rings.push(r); }
+    const col = new T.Mesh(G.col, mat(m.col, 0.16, true)); g.add(col);
+    return { g, col: m.col, step(m, f0, H) { const h = Math.max(0.8, H * 1.15), R = 0.52;
+      rings.forEach((r, i) => { const t = ((f0 * 0.018 + i / 4) % 1), s = R * (1 - t * 0.5); r.position.y = 0.04 + t * h; r.scale.set(s, s, 1); r.material.opacity = r.material.userData.op * (1 - t); });
+      col.scale.set(1, h, 1); col.position.y = h * 0.5; col.material.opacity = col.material.userData.op * (0.8 + 0.2 * Math.sin(f0 * 0.18)); } }; };
+  const drop = (live, u, o) => { scene.remove(o.g); o.g.traverse(x => { if (x.isMesh) x.material.dispose(); }); live.delete(u); };
+  // ONE FRAME: `list` the battle's marks (or null: none are shown), f0 the game's frame
+  function step(list, f0, topOf) {
+    for (const o of liveS.values()) o.seen = false; for (const o of liveA.values()) o.seen = false;
+    if (list) for (const m of list) { const live = m.kind === 'shield' ? liveS : m.kind === 'aura' ? liveA : null, u = m.u; if (!live || !u || !Number.isFinite(u.x) || !Number.isFinite(u.y)) continue;
+      let o = live.get(u); if (o && (o.col !== m.col || (m.kind === 'shield' && o.perfect !== !!m.perfect))) { drop(live, u, o); o = null; }
+      if (!o) { o = (m.kind === 'shield' ? shield : aura)(m); o.g.traverse(x => { if (x.isMesh) x.layers.set(2); }); scene.add(o.g); live.set(u, o); }   /* (light: off the ink line's pass, as the fields are) */
+      o.seen = true; const H = topOf ? topOf(u) : 0.6, lift = liftAt(u.x, u.y);
+      o.g.position.set(u.x, lift, u.y); if (m.kind === 'shield') { const dx = m.dx || 0, dy = m.dy || 0, d = Math.hypot(dx, dy) || 1; o.g.rotation.y = Math.atan2(dx / d, dy / d); }   // (its wall round the side its nearest opponent is on)
+      o.step(m, f0, H); }
+    for (const [u, o] of liveS) if (!o.seen) drop(liveS, u, o); for (const [u, o] of liveA) if (!o.seen) drop(liveA, u, o);
+    return liveS.size + liveA.size;
+  }
+  return { step, get shields() { return liveS.size; }, get auras() { return liveA.size; } };
+}

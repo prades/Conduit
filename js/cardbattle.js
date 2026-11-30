@@ -764,6 +764,54 @@ function cardBattleOverLow(ox, oy) {
 // middle's (a square is flat); a scale is measured at one height. Build 2026-11-17cy.
 function cardBattleLift(x, y) { return typeof facilityLiftPx === "function" && Number.isFinite(x) && Number.isFinite(y) ? facilityLiftPx(x, y) || 0 : 0; }
 const _CB_CORNERS = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+// WHAT STATE EVERYONE IS IN, ON THEIR BODIES (build 2026-11-17fb; the owner, 2026-11-30: "it's kind of confusing to know the state that everyone's in [...] if there's like a two-turn attack, the
+// turn in which it's would be charging up, it has like an aura around it [...] whenever a creature is blocking during a turn, it should have a little holographic shield in front of it [...] those
+// should permanently stay there for every single clip [...] turn after turn, it should always show that blocking symbol if the creature's blocking"; docs/CARD-BATTLES.md §2.88).
+// Drawn every frame of a battle over the picture (with the reticles: the 3D view's and the 2D game's), for as long as the state lasts, whoever's turn it is:
+//   a SHIELD   a hologram plate in front of a creature that blocks, on the side its nearest opponent is: yours blue (PERFECT BLOCK white, two rims; COUNTER gold), an enemy's red
+//   an AURA    rings rising round a follower that is charging an attack, in its colour, a pip over it for each turn left; and round a FOCUSED one, gold, no pips
+// cardBattleStateMarks is the list (the tests read it); _cbStateDraw paints it. The look and its sizes are the agent's.
+const CARD_STATE_MARKS = { shield: "#4fd8ff", perfect: "#eaffff", counter: "#ffe733", foe: "#ff6a4a", focus: "#ffe733" };
+function cardBattleStateMarks() {
+    const out = []; if (_cb.phase !== "on") return out;
+    for (const f of _cbSquad()) { if (!f || f.dead || !(f.health > 0) || _cb.out.has(f)) continue;
+        if (f._cbBlock) out.push({ u: f, kind: "shield", col: f._cbPerfect ? CARD_STATE_MARKS.perfect : f._cbCounter ? CARD_STATE_MARKS.counter : CARD_STATE_MARKS.shield, perfect: !!f._cbPerfect, mine: true });
+        const c = _cb.charge.get(f); if (c) out.push({ u: f, kind: "aura", col: _cbCol(f), left: Math.max(0, c.left), mine: true });
+        else if (f._cbFocus > 1) out.push({ u: f, kind: "aura", col: CARD_STATE_MARKS.focus, left: 0, mine: true }); }
+    for (const a of _cb.foes) if (_cbFoeOk(a) && a._cbBlock) out.push({ u: a, kind: "shield", col: CARD_STATE_MARKS.foe, perfect: false, mine: false });
+    // a shield faces its nearest opponent (in the world: the 3D view stands it on that side, view3d/fields.js)
+    for (const m of out) { if (m.kind !== "shield") continue; const opp = m.mine ? _cb.foes.filter(_cbFoeOk) : _cbSquad().filter(_cbAlive); let bd = Infinity; m.dx = m.mine ? 1 : -1; m.dy = 0;
+        for (const o of opp) { const d = Math.hypot(o.x - m.u.x, o.y - m.u.y); if (d < bd && d > 0.01) { bd = d; m.dx = (o.x - m.u.x) / d; m.dy = (o.y - m.u.y) / d; } } }
+    return out;
+}
+function _cbStateDraw(V) {
+    const M = cardBattleStateMarks(); if (!M.length || typeof ctx === "undefined" || typeof canvas === "undefined") return;
+    const r = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null, k = r && r.width ? canvas.width / r.width : 1, t = _cbF();
+    const at = (u, up) => { if (V) { const L = cardBattleLift(u.x, u.y), top = typeof V.top === "function" ? V.top(u) : 22; return V.screenNow(u.x, u.y, L + top * up); } if (typeof _gunScreen === "function") { const p = _gunScreen(u); return [p.x, p.y + (0.5 - up) * 40 * k]; } return [NaN, NaN]; };
+    const hex = (cx, cy, w, h) => { ctx.beginPath(); ctx.moveTo(cx - w * 0.5, cy - h * 0.28); ctx.lineTo(cx, cy - h * 0.5); ctx.lineTo(cx + w * 0.5, cy - h * 0.28); ctx.lineTo(cx + w * 0.5, cy + h * 0.2); ctx.lineTo(cx, cy + h * 0.5); ctx.lineTo(cx - w * 0.5, cy + h * 0.2); ctx.closePath(); };
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.lineJoin = "round";
+    for (const m of M) { const u = m.u; if (V && typeof V.has === "function" && !V.has(u) && !(typeof view3dDrawn2D === "function" && view3dDrawn2D(u))) continue;
+        const p = at(u, 0), q = at(u, 1), c = at(u, 0.5); if (!Number.isFinite(p[0]) || !Number.isFinite(c[1])) continue; const H = Math.max(58 * k, Math.min(170 * k, Math.hypot(q[0] - p[0], q[1] - p[1]) * 1.5));
+        if (V && m.kind === "shield") continue;   // (the 3D view stands a real shield in front of it: view3d/fields.js battleMarksMake; this flat one is the 2D game's)
+        if (m.kind === "aura" && V) {   // (the 3D view's own rings: here only the pips for the turns left)
+            ctx.globalAlpha = 0.95; ctx.fillStyle = m.col; for (let i = 0; i < m.left; i++) { const x = q[0] + (i - (m.left - 1) / 2) * 12 * k, y = q[1] - 16 * k, s = 4.5 * k; ctx.beginPath(); ctx.moveTo(x, y - s); ctx.lineTo(x + s, y); ctx.lineTo(x, y + s); ctx.lineTo(x - s, y); ctx.closePath(); ctx.fill(); }
+            continue; }
+        if (m.kind === "aura") {   // rings rising from its feet, a soft column, pips for the turns left
+            const R = H * 0.7; ctx.lineWidth = 3 * k; ctx.strokeStyle = m.col; ctx.shadowColor = m.col; ctx.shadowBlur = 12 * k;
+            for (let i = 0; i < 4; i++) { const ph = ((t * 0.02 + i / 4) % 1), y = p[1] - ph * H * 1.15, rr = R * (1 - ph * 0.5); ctx.globalAlpha = Math.min(1, 1.25 * (1 - ph)); ctx.beginPath(); ctx.ellipse(p[0], y, rr, rr * 0.36, 0, 0, Math.PI * 2); ctx.stroke(); }
+            ctx.shadowBlur = 0;
+            const g = ctx.createLinearGradient(0, p[1], 0, p[1] - H * 1.1); g.addColorStop(0, m.col); g.addColorStop(1, "rgba(0,0,0,0)"); ctx.globalAlpha = 0.34 + 0.12 * Math.sin(t * 0.18); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(p[0], p[1] - H * 0.5, R * 0.8, H * 0.62, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.globalAlpha = 0.95; ctx.fillStyle = m.col; for (let i = 0; i < m.left; i++) { const x = q[0] + (i - (m.left - 1) / 2) * 12 * k, y = q[1] - 16 * k, s = 4.5 * k; ctx.beginPath(); ctx.moveTo(x, y - s); ctx.lineTo(x + s, y); ctx.lineTo(x, y + s); ctx.lineTo(x - s, y); ctx.closePath(); ctx.fill(); }
+            continue; }
+        // the shield: towards its nearest opponent on the screen
+        let dx = m.mine ? 1 : -1, dy = 0, bd = Infinity; for (const o of (m.mine ? _cb.foes.filter(_cbFoeOk) : _cbSquad().filter(_cbAlive))) { const oc = at(o, 0.5); if (!Number.isFinite(oc[0])) continue; const d = Math.hypot(oc[0] - c[0], oc[1] - c[1]); if (d < bd && d > 1) { bd = d; dx = (oc[0] - c[0]) / d; dy = (oc[1] - c[1]) / d; } }
+        const w = H * (0.42 + 0.26 * Math.abs(dy)), h = H * 0.92, cx = c[0] + dx * H * 0.5, cy = c[1] + dy * H * 0.32, fl = 0.85 + 0.15 * Math.sin(t * 0.21 + cx * 0.05);
+        hex(cx, cy, w, h); const g = ctx.createLinearGradient(cx, cy - h / 2, cx, cy + h / 2); g.addColorStop(0, m.col); g.addColorStop(1, "rgba(0,0,0,0)"); ctx.globalAlpha = 0.3 * fl; ctx.fillStyle = g; ctx.fill();
+        ctx.save(); ctx.clip(); ctx.globalAlpha = 0.28 * fl; ctx.strokeStyle = m.col; ctx.lineWidth = 1 * k; const step = 5 * k, off = (t * 0.4 * k) % step; for (let y = cy - h / 2 + off; y < cy + h / 2; y += step) { ctx.beginPath(); ctx.moveTo(cx - w, y); ctx.lineTo(cx + w, y); ctx.stroke(); } ctx.restore();   // (the hologram's lines, drifting down)
+        ctx.globalAlpha = 0.95 * fl; ctx.strokeStyle = m.col; ctx.lineWidth = 2.5 * k; ctx.shadowColor = m.col; ctx.shadowBlur = 10 * k; hex(cx, cy, w, h); ctx.stroke(); ctx.shadowBlur = 0;
+        ctx.globalAlpha = 0.6 * fl; ctx.lineWidth = 1.2 * k; hex(cx, cy, w * (m.perfect ? 0.72 : 0.55), h * (m.perfect ? 0.72 : 0.55)); ctx.stroke(); }
+    ctx.restore();
+}
 function cardBattleAiming() { return cardBattleActive() || _cb.k > 0.0001; }
 function cardBattleReticles() {
     if (!cardBattleAiming()) return false;
@@ -771,6 +819,7 @@ function cardBattleReticles() {
     const V = typeof VIEW3D !== "undefined" && VIEW3D.showing && VIEW3D.view && typeof VIEW3D.view.screenNow === "function" ? VIEW3D.view : null, pulse = 3 * Math.sin(_cbF() * 0.15);
     if (V && typeof cardUltDraw === "function") cardUltDraw(V);   // (the squares of an Ultimate's field while it lasts, faint: §2.65)
     if (V && typeof cardShapeDraw === "function") cardShapeDraw(V);
+    _cbStateDraw(V);   // (who blocks, who charges: on their bodies, every frame of the battle)
     if (V) _cbFoeTileDraw(V);   // (the enemy a dragged card is over: its square lit)   // (a card being dragged: its squares lit on the floor, under the reticles, §2.48)
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.strokeStyle = "#ff4a3a"; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.globalAlpha = 0.9;
     for (const a of _cb.foes) {
@@ -1029,12 +1078,12 @@ function _cbSmashTick(T, f0) {
 }
 function _cbYourTurn() {
     _cb.acted.clear(); _cb.youActed = false; _cb.tag = null; _cbBlockClear();   // (BLOCK lasts until that follower's next turn: §2.83)
-    for (const [f, c] of _cb.charge) { if (!_cbAlive(f)) { _cb.charge.delete(f); continue; } c.left--; if (c.left > 0) _cb.acted.add(f); }   // (still charging: its turn passes; charged: it fires at its turn)
+    for (const [f, c] of _cb.charge) { if (!_cbAlive(f)) { _cb.charge.delete(f); continue; } c.left--; if (c.left > 0 && !CARD_BATTLE.showAll) _cb.acted.add(f); }   // (still charging: its turn is a moment of CHARGING, _cbWaitBeat; charged: it fires at its turn. It passed unseen before build 2026-11-17fb)
     _cb.round++;
     if (_cb.round > 1) for (const m of _cb.cd.values()) for (const id in m) if (m[id] > 0) m[id]--;
     if (_cb.round > 1) _cbStatusTurn("foes");   // (the enemies' turn over: a turn on the statuses, §2.52)
     if (_cb.round > 1 && typeof cardUltTurnEnd === "function") cardUltTurnEnd();   // (and on what an Ultimate holds, shields or walls: §2.64)
-    for (const f of _cbSquad()) if (f && f._consume) _cb.acted.add(f);   // (the Sundew holds still while it digests, §2.64: it plays no card)
+    for (const f of _cbSquad()) if (f && f._consume && !CARD_BATTLE.showAll) _cb.acted.add(f);   // (the Sundew holds still while it digests, §2.64: it plays no card; its turn is a moment of DIGESTING, _cbWaitBeat)
     if (typeof cardShapeStays === "function") cardShapeStays("you");   // (an area whose turns are over closes; last round's draws and bracing end: §2.48)
     if (CARD_BATTLE.dealt) for (const f of _cbSquad()) _cbDeal(f);   // (THE DEAL: each of yours its three, docs/DEALT-CARDS.md)
     _cb.turn = { who: "you", t0: _cbF() };
@@ -1200,6 +1249,15 @@ function _cbNextFoe() {
     if (T.run) { cardBattleEnd(); return; }
     _cbYourTurn(); _cbRefresh();
 }
+// NO TURN PASSES UNSEEN (build 2026-11-17fb; the owner, 2026-11-30: "I don't want it to like skip any actions. I want it to like display every single thing that happens"; docs/CARD-BATTLES.md §2.88):
+// a follower with nothing to play this round (still charging; a Sundew digesting) used to be passed over without a word. Its turn now comes in its place in the order and is a moment of its own: the
+// banner says CHARGING · n TURNS LEFT (or DIGESTING), the camera's and the pop-up's turn is its, and then the next one's. CARD_BATTLE.showAll switches it (the older checks run with it off).
+CARD_BATTLE.showAll = true;
+function _cbWaitBeat() {
+    const T = _cb.turn; if (!CARD_BATTLE.showAll || !T || T.who !== "you") return false; const f = _cbCurrent(); if (!f || (typeof player !== "undefined" && f === player)) return false;
+    const c = _cb.charge.get(f), word = c && c.left > 0 ? "CHARGING \u00b7 " + c.left + (c.left === 1 ? " TURN LEFT" : " TURNS LEFT") : f._consume ? "DIGESTING" : null; if (!word) return false;
+    _cb.acted.add(f); const f0 = _cbF(); _cb.turn = { who: "act", f, kind: "wait", id: null, target: null, t0: f0, hit: 0, fired: true, saved: null, lost: f0, lostWord: word }; _cbRefresh(); return true;
+}
 function _cbChargeFire() {   // the follower whose turn it is has its charge done: its attack fires on its own
     const T = _cb.turn; if (!T || T.who !== "you") return false; const f = _cbCurrent(), c = f && _cb.charge.get(f); if (!c || c.left > 0) return false;
     _cb.charge.delete(f); const live = _cb.foes.filter(_cbFoeOk), aim = c.aim && c.aim.tile ? c.aim : (live.indexOf(c.target) >= 0 ? c.target : null);
@@ -1218,6 +1276,7 @@ function _cbTurnTick() {
     _cbPushes();   // (the pushes and pulls of this frame, on the squares: §2.63)
     _cbSlide();
     _cbHoldUntil();   // (the statuses kept as an end time do not run out in real time: §2.52)
+    if (T.who === "you" && _cbWaitBeat()) return;   // (a follower with nothing to play: its turn is seen, a moment)
     if (T.who === "you" && _cbChargeFire()) return;   // (a charged attack fires at its follower's turn)
     if (T.who === "you" && !_cb.foes.some(_cbFoeOk) && _cb.foes.some(_cbFoeIn)) {   // (every enemy left is held inside one of yours, ABSOLUTE ZERO, CONSUME: nothing to strike; your squad waits a moment, said in the banner, and the round passes)
         if (!T.heldAt) { T.heldAt = f0; _cb.say = { text: "THEY ARE HELD · YOUR SQUAD WAITS", until: f0 + C.heldWait }; _cbRefresh(); } else if (f0 - T.heldAt >= C.heldWait) _cbFoesTurn(false);
@@ -1229,6 +1288,7 @@ function _cbTurnTick() {
     if (T.who === "act" && T.kind === "serum") { if (f0 - T.last >= CARD_BATTLE.beat * 2 || !_cb.foes.some(_cbFoeIn)) _cbAfterAct(f0); return; }   // (the Mutator's serum, §2.70: its healing seen a moment, then the next turn)
     if (T.who === "act") {
         const f = T.f, el = f0 - T.t0, live = _cb.foes.some(_cbFoeIn);   // (held inside one of yours, they are still in it: an Ultimate that swallows them all has its turn out, §2.64)
+        if (T.kind === "wait") { if (f0 - T.lost >= C.beat * 2 || !live) _cbAfterAct(f0); return; }   // (its moment of CHARGING or DIGESTING, _cbWaitBeat)
         if (T.walk) { if (_cbWalkTick(T, f) || !live) { if (T.quick && live && _cbQuickHit(T)) return; _cbAfterAct(f0); } return; }   // (QUICK STEP: its hit after its walk; its walk, §2.39: then the enemies, as after a card)
         if (_cb.lay && !(T.kind === "ult" && T.shape && T.shape.def.kind === "cone")) _cbTether(T, f);   // (WAVE MAKER moves up behind its waves at a walk: not held to its square, its new one after, §2.64)
         if (T.kind === "move" && f._altLive) T.fired = true;

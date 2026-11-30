@@ -2,6 +2,14 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
+## 2026-11-30
+
+### Build `2026-11-17fb` · branch `claude/zen-cerf-3m8mq5` · a 3D shield on a blocker, an aura on a charger, no turn unseen
+- **The ask** (the owner, 2026-11-30): "it's kind of confusing to know the state that everyone's in [...] a charging up aura [...] I don't want it to like skip any actions [...] a little holographic shield in front of it [...] turn after turn"; then "The shields need to be 3d resting in front of them."
+- **What it does:** a blocking creature has a curved wall of hologram light standing in front of it in the 3D picture, for as long as it blocks (blue yours, white PERFECT BLOCK, gold COUNTER, red an enemy's); a charging follower has rising rings and a pip for each turn left; a follower still charging has a turn of its own that says so, where it was passed over. `docs/CARD-BATTLES.md` §2.88.
+- `view3d/fields.js` (`battleMarksMake`), `view3d/gameview.js`, `view3d/gamemap.js`, `js/cardbattle.js`, `tests/cardbattle.js`, `tests/view3d.js` (its scripted battles keep the old turns).
+- **Verified:** `tests/cardbattle.js`, a real browser (`design/battle/state-marks-3d.png`), and the full run in the handoff. **Not seen on an iPad; not playtested.**
+
 ## 2026-11-29
 
 ### Build `2026-11-17fa` · branch `claude/zen-cerf-3m8mq5` · the cards' symbols

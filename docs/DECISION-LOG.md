@@ -4033,3 +4033,9 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - The style is the game's own (a flat symbol on a six-sided plate, coloured by what the card is about); no artwork of that game is used. The symbols are game-icons.net's under CC BY 3.0: the authors must stay credited (the CARDS screen; `js/cardicons.js`).
 - The agent's, to confirm: the "kind of attack" is the damage type.
 - Status: Implemented (build `2026-11-17fa`); verified by `tests/cardbattle.js` and in a real browser; not seen on an iPad. `DEALT-CARDS.md` §2.13, §4.8; `CHANGELOG.md`.
+
+## DECISION: A battle shows what state everyone is in (2026-11-30, build `2026-11-17fb`, branch `claude/zen-cerf-3m8mq5`)
+- Context: the owner, 2026-11-30: "it's kind of confusing to know the state that everyone's in."
+- Decision: a charging follower has an aura; a blocking creature a holographic shield in front of it, there turn after turn while it blocks; no action is skipped ("I want it to like display every single thing that happens"). Of a first flat shield: "The shields need to be 3d resting in front of them": they are things of the 3D picture.
+- The agent's, provisional: the shapes, sizes and colours; the waiting turn's length.
+- Status: Implemented (build `2026-11-17fb`); verified by `tests/cardbattle.js` and seen in a real browser; not seen on an iPad. `CARD-BATTLES.md` §2.88; `CHANGELOG.md`.
