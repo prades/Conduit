@@ -2,6 +2,22 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
+## 2026-11-30
+
+### Build `2026-11-17ey` · branch `claude/friendly-thompson-w581x0` · the catalog: every follower and creature, on a live 3D stage with a practice dummy
+- **The ask** (the owner, 2026-11-30): "a page off my homepage that would be a catalog of all the creatures in the game, all the followers, and it would have all of their attacks and their stats, their types, their class, and obviously a picture. And you should be able to move or rotate the creature around and tap it to for it to use the attack that is selected." Asked, the owner chose "What you can meet", "Turn and zoom", and "an attack dummy, like a dummy on a stick".
+- **What it does:**
+  - `catalog.html`, linked from the home page as **02 CATALOG** (the Bible, ROM Lab and GitHub are now 03 to 05), lists 35 entries: the 21 evolved forms, the 3 unevolved followers, the ant and roly-poly classes you meet, and the 3 bosses.
+  - Each entry has a picture, its stats, its types, its class and every attack in the game's own words. All of it is read from the code (`tools/catalog.js`; the stamp makes it).
+  - At the top of the page the game itself runs as a stage (`?testchamber&showcase`, `js/showcase.js`), showing the chosen one and a new **practice dummy on a stick** (`view3d/dummy.js`) in 3D.
+  - Drag to turn the camera all the way round; pinch to zoom. Tap the creature to use the attack chosen on the page: it is played as the game plays a card. The dummy never falls and takes every type plainly.
+  - The bosses' encounter moves are listed, not played (they are real-time fights). The pictures come from the stage (`tools/catalogshots.js`).
+- **Changed:**
+  - new: `js/showcase.js`, `view3d/dummy.js`, `tools/catalog.js`, `tools/catalogshots.js`, `catalog.html`, `img/catalog/` (35 pictures), `tests/catalog.js`, `docs/CATALOG.md`;
+  - small guarded hooks in `js/cardbattle.js`, `js/helpers.js`, `js/damage.js`, `js/abilities.js`, `js/facilitytutorial.js`, `js/facilityplay.js`, `js/game.js`, `js/draw.js`, `js/view3d.js`, `js/facilitynet.js`, `js/input.js`, `view3d/gameview.js` and `view3d/gamemap.js`;
+  - also `game.html`, `index.html`, `tools/view3d.js`, `tools/stamp.js` and `tests/run.js`.
+- **Verified:** `tests/catalog.js` (15 checks: the page is the code's, lists what the game has with a picture each, the home page links it; the game unchanged without the flag; in a real browser a form's, an ant's, a roly-poly's and an unevolved Mage's attacks played on the dummy, a tap plays, a drag turns, a boss stands; the page lists, shows and chooses), the touched suites and the full run in the handoff. Seen at iPad size in Chromium. **Not seen on a real iPad; the page's look, the dummy and the levels shown are the agent's, provisional.**
+
 ## 2026-11-29
 
 ### Build `2026-11-17ex` · branch `claude/zen-cerf-3m8mq5` · nine more tactic cards

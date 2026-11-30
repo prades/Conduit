@@ -5,7 +5,7 @@
 //   bible.html    the BUILD_VERSION number and the footer's "written against build <build> (<day> <Month> <year>)"
 // and then brings the pictures up to date (tools/images.js: a changed picture's WebP copy and fingerprint, js/imgmap.js, game.html's image preloads) and makes the players' page again
 // (tools/bundle.js: dist/conduit.js and play.html, from game.html and js/*.js), the game's 3D view (tools/view3d.js: dist/view3d.js, which names the build) and the balance page
-// (tools/balance.js: balance.html, read from the code).
+// (tools/balance.js: balance.html, read from the code; tools/catalog.js: catalog.html, read from the code).
 // It refuses a name that is not a date and letters, and the build already stamped. Anything else that still names the old build (a comment, say) is listed, not changed:
 // a find-and-replace over the whole page used to rewrite such comments too, so they named the wrong build.
 const fs = require('fs'), path = require('path');
@@ -60,5 +60,6 @@ require('./images.js').write({ log: m => console.log('  ' + m) }).then(im => {
     for (const f of ['game.html', 'js/config.js']) rd(f).split('\n').forEach((line, i) => { if (line.indexOf(old) >= 0) left.push('  ' + f + ':' + (i + 1) + '  ' + line.trim().slice(0, 140)); });
     if (left.length) console.log('still naming ' + old + ' (not changed):\n' + left.join('\n'));
     // the balance page (tools/balance.js; build 2026-11-13q): it names the build and reads the code, so it is made again too
-    return require('./balance.js').make().then(html => { wr('balance.html', html); console.log('balance.html written'); });
+    return require('./balance.js').make().then(html => { wr('balance.html', html); console.log('balance.html written'); })
+        .then(() => require('./catalog.js').make()).then(c => { wr('catalog.html', c.html); console.log('catalog.html written (' + c.D.entries.length + ' entries; docs/CATALOG.md)'); });   // the catalog (tools/catalog.js; build 2026-11-17ey): it names the build and reads the code
 }).catch(e => fail(e.message));

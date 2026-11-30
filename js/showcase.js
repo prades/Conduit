@@ -19,7 +19,7 @@
 //   THE CAMERA     the battle's (cardBattleCam), turned all the way round by a finger dragged sideways and zoomed by a pinch or the wheel; on the middle of the two
 //   A TAP          on the subject plays the attack chosen; the page chooses it (postMessage). Nothing the game's own input does reaches the game here.
 // THE BOSSES (THE TOXIC ANT QUEEN, THE ANT QUEEN, VOLTWYRM) fight in their own encounters in real time (js/bosses.js), not in card battles: here a boss stands on the stage, its numbers its
-// encounter's, and its attacks are listed on the page, not played (docs/CATALOG.md §6).
+// encounter's; its encounter's moves are listed on the page, not played (docs/CATALOG.md §6). A plain bite and special of its own (THE TOXIC ANT QUEEN's) play as any creature's.
 // NOTHING HERE IS A RULE OF THE GAME. Its own numbers (where the two stand, the camera's) are the agent's, provisional.
 
 const SHOWCASE = {
@@ -96,6 +96,7 @@ function _scFollower(spec, at) {
     const f = typeof testChamberMember === "function" ? testChamberMember(spec, at) : null; if (!f) return null;
     f.base = Object.assign({}, SHOWCASE.base); if (Number.isFinite(spec.level)) f.level = spec.level; if (typeof xpForLevel === "function") f.xp = xpForLevel(f.level);
     if (typeof _applyFollowerLevel === "function") _applyFollowerLevel(f, true); f.health = f.maxHealth; f.ultimateCharge = 100;
+    const def = typeof NPC_TYPES !== "undefined" && NPC_TYPES.virus ? NPC_TYPES.virus : null; if (def && Number.isFinite(def.moveSpeed)) f.moveSpeed = def.moveSpeed + (SHOWCASE.base.speed - 10) * 0.001;   // (its pace from the base too, as js/helpers.js spawnFollowerAtCrystal sets it from its stats: not its personality's, which is drawn at random)
     f.showcase = true; return f;
 }
 // A CREATURE of the stage: the facility's own spawner, as the test chamber's maker has it (a boss: its encounter's measures, as js/bosses.js _bossSpawn gives them, and not the encounter)
@@ -181,13 +182,14 @@ function showcasePlays() {
         return cards.filter(c => c.kind === "basic" || c.kind === "move" || c.kind === "ult").map(c => ({ id: c.kind + (c.kind === "move" ? ":" + c.id : ""), name: c.name, tag: c.tag, fx: c.fx || "" }));
     }
     const out = [];
-    if (_sc.entry && _sc.entry.kind === "boss") return showcaseBossMoves(_sc.entry.boss).map(m => Object.assign({ list: true }, m));
+    const boss = _sc.entry && _sc.entry.kind === "boss" ? showcaseBossMoves(_sc.entry.boss).map(m => Object.assign({ list: true }, m)) : [];
+    if (boss.length && u.noBite) return boss;   // (THE ANT QUEEN, VOLTWYRM: their moves are all they have)
     if (!u.noBite) out.push({ id: "bite", name: "BITE", tag: "ATTACK", fx: "Its bite on the one in front of it." });
     const k = u.abilityKey, D = k && typeof ABILITY_DEFS !== "undefined" ? ABILITY_DEFS[k] : null;
     if (D && k !== "LEAP") out.push({ id: "special", name: D.name, tag: "SPECIAL", fx: "" });
     if (D && k === "LEAP") out.push({ id: "special", name: D.name, tag: "ESCAPE", fx: "" });
     if (typeof isRolyPoly === "function" && isRolyPoly(u)) out.push({ id: "curl", name: "CURL", tag: "DEFENCE", fx: "" });
-    return out;
+    return out.concat(boss);   // (THE TOXIC ANT QUEEN: her bite and her special play; her bombs, spit and nymphs are her encounter's)
 }
 // a boss's moves, from its encounter's own row (js/bosses.js BOSS_ENCOUNTERS): its name, and a line of what it does
 function showcaseBossMoves(id) {
@@ -257,9 +259,12 @@ function showcaseTick() {
 // THE CAMERA, for the battle's (js/cardbattle.js cardBattleCam): on the middle of the two, turned and zoomed as the finger has it; null when the stage has nothing
 function showcaseCam() {
     if (!showcaseOn() || !_sc.subj || typeof _cb === "undefined" || !_cb.lay) return null;
-    const L = _cb.lay, base = Math.atan2(L.ux, -L.uy);
-    return { x: (L.sx + L.ex) / 2, y: (L.sy + L.ey) / 2, dir: base + _sc.yaw, zoom: _sc.zoom, pitch: (typeof CARD_BATTLE !== "undefined" ? CARD_BATTLE.pitch : 50) * Math.PI / 180 };
+    const L = _cb.lay, base = Math.atan2(L.ux, -L.uy), s = _sc.portrait && _cb.slots ? _cb.slots.get(_sc.subj) : null;
+    return { x: s ? s.x : (L.sx + L.ex) / 2, y: s ? s.y : (L.sy + L.ey) / 2, dir: base + _sc.yaw, zoom: _sc.zoom, pitch: (typeof CARD_BATTLE !== "undefined" ? CARD_BATTLE.pitch : 50) * Math.PI / 180 };
 }
+// A PICTURE (tools/catalogshots.js takes the catalog's): the subject alone (the dummy not drawn), the camera close on it, turned and zoomed as asked; off, the stage as it was
+function showcasePortrait(on, zoom, yaw) { _sc.portrait = !!on; if (on) { if (Number.isFinite(zoom)) _sc.zoom = zoom; if (Number.isFinite(yaw)) _sc.yaw = yaw; } else { _sc.zoom = SHOWCASE.cam.zoom; _sc.yaw = SHOWCASE.cam.yaw; } return true; }
+function showcaseDummyHidden() { return showcaseOn() && !!_sc.portrait; }
 function showcaseTurn(rad) { if (!Number.isFinite(rad)) return false; _sc.yaw = ((_sc.yaw + rad) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI); return true; }
 function showcaseZoom(k) { if (!Number.isFinite(k) || !(k > 0)) return false; _sc.zoom = Math.max(SHOWCASE.cam.min, Math.min(SHOWCASE.cam.max, _sc.zoom * k)); return true; }
 function showcaseState() { return { ready: _sc.ready, id: _sc.entry ? _sc.entry.id : null, element: _sc.entry ? _sc.entry.element : null, sel: _sc.sel, busy: _sc.busy, playing: _sc.playing, yaw: _sc.yaw, zoom: _sc.zoom, idle: showcaseIdle() }; }
@@ -307,6 +312,7 @@ function _scWire() {
         else if (m.op === "turn") showcaseTurn(Number(m.by));
         else if (m.op === "zoom") showcaseZoom(Number(m.by));
         else if (m.op === "view") { _sc.yaw = SHOWCASE.cam.yaw; _sc.zoom = SHOWCASE.cam.zoom; }
+        else if (m.op === "portrait") showcasePortrait(!!m.on, Number(m.zoom), Number(m.yaw));
         else if (m.op === "state") _scPost({ ev: "state", state: showcaseState() });
     });
 }

@@ -4020,3 +4020,18 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Decision: nine more from the liked lists are built: FLANKER, FRONTLINER, HIT AND RUN, FOLLOW-UP, SHATTER, BERSERK, GLASS CANNON, GAMBLER, LAST STAND.
 - For the owner to confirm: SHATTER, FRONTLINER and LAST STAND are built with wordings changed from the liked lists (`DEALT-CARDS.md` §4.5). The agent's, provisional: every number, rarity and word.
 - Status: Implemented (build `2026-11-17ex`); verified by `tests/cardbattle.js` and the card suites; not playtested. `DEALT-CARDS.md` §4.5; `CHANGELOG.md`.
+
+## DECISION: The catalog, its stage and the practice dummy (2026-11-30, build `2026-11-17ey`, branch `claude/friendly-thompson-w581x0`)
+- Context: the owner, 2026-11-30: "a page off my homepage that would be a catalog of all the creatures in the game, all the followers [...] all of their attacks and their stats, their types, their class, and obviously a picture [...] move or rotate the creature around and tap it to for it to use the attack that is selected."
+- Decision (the owner's answers):
+  - **"What you can meet":** every follower form, the unevolved followers, every creature a spawn table makes and the three bosses; the flat-bodied ones shown flat. Not the species no place spawns.
+  - **"Turn and zoom":** a drag turns the camera all the way round; a pinch zooms.
+  - **"Have like in an attack dummy, like a dummy on a stick":** the target.
+- Built as: the game itself as the page's stage (`?testchamber&showcase`), an attack played as a card battle plays its card, the numbers read from the code.
+- The agent's, provisional, for the owner to judge (`CATALOG.md` §11):
+  - the page's layout;
+  - the dummy's look and wobble;
+  - the levels shown;
+  - USE ATTACK beside the tap;
+  - the bosses' encounter moves listed, not played.
+- Status: Implemented (build `2026-11-17ey`); verified by `tests/catalog.js`; not seen on an iPad. `CATALOG.md`; `CHANGELOG.md`.
