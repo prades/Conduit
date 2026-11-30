@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-11-30
 
+### No build yet · branch `claude/water-brawler-look` · the water line, stage 5: the "WATER" code gives a water egg
+- **The ask** (the owner, 2026-11-29: a code card that gives a water egg, "Water is good"; 2026-11-30: "Next merge"; `docs/WATER-LINE.md` §13.6, `docs/CODES.md`).
+- **What it does:** typing WATER on the Cards sheet's REDEEM A CODE box makes a water follower egg at the Crystal (`spawnFollowerAtCrystal`, a WATER energy card in its slot); it evolves by the normal rule into HYDRA STONE, TIDESTRIDER or DIVEPOD by its role. Water stays `unfound` otherwise.
+- **The agent's, provisional:** who may redeem it and how often (as the existing codes: any class, every time, once a run has started; `OPEN-QUESTIONS.md` water line 16), and the egg's look (the grey-crystal egg tinted `#2f8cff`, a blue glow; the 3D view's is the plain grey one).
+- `js/redeem.js`, `js/helpers.js` (`spawnFollowerAtCrystal` returns the follower), `js/hdsprites.js`; `tests/redeem.js` (3 checks), `tests/run.js`.
+
 ### No build yet · branch `claude/water-brawler-look` · the water line, stage 4 (in part): the WATER energy card
 - **The ask** (the owner, 2026-11-30): "make quick cards" (`docs/WATER-LINE.md` §13.5, stage 4).
 - **What it does:** a WATER energy card exists: it can be held, slotted and saved as any element's (`energyElementOk` no longer refuses `unfound`), with its glyph, 3D gem (`img/cards/energy_water.png`), world, card texture and emblem in `#2f8cff`. **None is dealt** (packs draw from `elementsFound`, which leaves water out): players still cannot get water (stage 5).

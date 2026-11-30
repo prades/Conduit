@@ -21,6 +21,18 @@ function _hdBlit(g, img, box, col, row, ax, ay, s) {
 }
 const HD_PLAYER_SCALE = 0.82, HD_EGG_SCALE = 1.0;
 const HD_ELEMENTS = ["fire", "electric", "ice", "flux", "core", "toxic", "blossom"];   // (blossom: BLOOM, js/config.js; its egg baked in build 2026-11-08i)
+// AN EGG WITH NO SHEET OF ITS OWN, TINTED (THE AGENT'S, PROVISIONAL; docs/WATER-LINE.md stage 5): the grey-crystal egg (egg_neutral) washed with the element's colour, and its glow in that colour,
+// until the element's own egg is baked. WATER only (#2f8cff, js/config.js); a tinted copy of the sheet is made once.
+const HD_EGG_TINT = { water: "#2f8cff" };
+const _hdTints = {};
+function _hdTinted(el, img) {
+    if (_hdTints[el] !== undefined) return _hdTints[el] || img;
+    const c = typeof document !== "undefined" && document.createElement ? document.createElement("canvas") : null, g = c && c.getContext ? c.getContext("2d") : null;
+    if (!g || typeof g.drawImage !== "function") { _hdTints[el] = false; return img; }
+    c.width = img.naturalWidth || img.width; c.height = img.naturalHeight || img.height;
+    g.drawImage(img, 0, 0); g.globalCompositeOperation = "source-atop"; g.globalAlpha = 0.45; g.fillStyle = HD_EGG_TINT[el]; g.fillRect(0, 0, c.width, c.height);
+    _hdTints[el] = c; return c;
+}
 const HD_EGG_CORE_Y = 73;          // where the crystal sits in an egg cell (the glow goes there)
 const _hdImgs = {};
 
@@ -101,13 +113,15 @@ function _hdGlowStamp(el, col) {
 function hdEggSheet(f) {
     if (!f || f.isClone || f.evolved) return null;
     if (f.isFollower && HD_ELEMENTS.indexOf(f.element) >= 0) return "egg_" + f.element;
+    if (f.isFollower && HD_EGG_TINT[f.element]) return "egg_neutral";   // (tinted when drawn: above)
     if (f.isNeutralRecruit && !f.isFollower) return "egg_neutral";
     if (f.isFollower && f.element === "none") return "egg_neutral";   // NO ELEMENT (no energy card: docs/ENERGY-CARDS.md rule 14, "Clear crystal"): the colourless crystal, unlit (no glow, below)
     return null;
 }
 function drawHdEgg(f, px, py, g, flash) {
     const key = hdEggSheet(f); if (!key) return false;
-    const img = _hdImg(key); if (!img) return false;
+    let img = _hdImg(key); if (!img) return false;
+    if (f.isFollower && HD_EGG_TINT[f.element]) img = _hdTinted(f.element, img);
     const f0 = typeof frame !== "undefined" ? frame : 0, wc = f.walkCycle || 0;
     if (f._hdWc !== undefined && Math.abs(wc - f._hdWc) > 1e-4) f._hdMoveAt = f0;
     f._hdWc = wc;

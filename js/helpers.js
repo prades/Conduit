@@ -575,6 +575,7 @@ function spawnFollowerAtCrystal(element, type) {
     followerByElement[npc.element] = followerByElement[npc.element]||[];
     followerByElement[npc.element].push(npc);
     if (typeof partyAdmit === "function") partyAdmit(npc);   // the facility: the squad takes it if it has room, else it is posted where it is (js/party.js)
+    return npc;   // (the WATER code's egg is told it: js/redeem.js)
 }
 
 // RE-ROLL: send a follower back to the Crystal to be made again (the roster's RE-ROLL, js/commandcenter.js; the long-press ring). It keeps what it IS, its type and its element ("they have their class already"); what is made
