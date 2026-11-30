@@ -1,8 +1,8 @@
 # Dealt cards: card battles with a hand, and equip cards that pay off
 
-- **Status:** **Step 1 implemented in build `2026-11-17et`** (§4.1: the decks, the deal, the Ultimate by its meter, enemies that block); **the first five chance cards implemented in build `2026-11-17eu`** (§4.2) **and the next three in `2026-11-17ev`** (§4.3): the first list's eight are all in; **the tactic cards, a new family of equip cards, begun in `2026-11-17ew`** with the three that pay off blocking (§4.4), **and nine more in `2026-11-17ex`** (§4.5: position, combos, risk, momentum); the second round's chance cards (§3.1) and the other equip effects (§3, §3.2) designed, not built. The owner's decisions of 2026-11-28/29 are §2. Everything in §3 and §4 is the agent's proposal, for the owner to approve, change or drop. No number here is approved.
+- **Status:** **Step 1 implemented in build `2026-11-17et`** (§4.1: the decks, the deal, the Ultimate by its meter, enemies that block); **the first five chance cards implemented in build `2026-11-17eu`** (§4.2) **and the next three in `2026-11-17ev`** (§4.3): the first list's eight are all in; **the tactic cards, a new family of equip cards, begun in `2026-11-17ew`** with the three that pay off blocking (§4.4), **and nine more in `2026-11-17ex`** (§4.5: position, combos, risk, momentum); the second round's chance cards (§3.1) and the other equip effects (§3, §3.2) designed, not built; **the Conduit cards, a hand for the cube, proposed and liked 2026-11-30** (§2.13, §3.3), nothing built. The owner's decisions of 2026-11-28/29 are §2. Everything in §3 and §4 is the agent's proposal, for the owner to approve, change or drop. No number here is approved.
 - **Owner:** User (creative direction); agent (implementation support)
-- **Last updated:** 2026-11-29, branch `claude/zen-cerf-3m8mq5`, over main's build `2026-11-17es`
+- **Last updated:** 2026-11-30, branch `claude/start-game-project-HSh7Z`, at main's build `2026-11-17ex` (§2.13, §3.3, §5.9: words only)
 - **Related docs:** `CARD-BATTLES.md` (the battles as built: every card always shown, §2.18; recharge and charge, §2.19, §2.55; BLOCK, §2.83; the hexes, §2.82), `UNIVERSAL-AND-PLAYER-CARDS.md` and `SERIES-2.md` (the equip cards as built), `ENERGY-CARDS.md`, `COMBAT.md` §7 (the damage types: each hit part physical, part elemental).
 
 ## 1. Intent
@@ -38,6 +38,7 @@ The experience: a turn is a hand you were dealt, not a menu you always have. Wha
 
 11. **The equip effects are a new family of cards** (2026-11-29, of three homes offered: a new family found in packs alongside the others; added to the existing class cards; replacing the old class families: "let's go with number one"). The existing families stay as they are. *Answers §5.5.*
 12. **The third round of equip effects is liked** (2026-11-29, of §3.2: "I like all of your options"). As §2.9: liked, to design from.
+13. **The Conduit cards are liked** (2026-11-30, of six directions offered for new kinds of card: "I like the conduit cards"). A hand for the player's cube, whose cards work through the squad: §3.3. As §2.9: liked, to design from; nothing in §3.3 is a rule until it is built and approved. *Would supersede, once built,* `CARD-BATTLES.md` §2.10 (the cube commands only).
 
 ### 3.1 The second round of ideas (the agent's, 2026-11-29; liked by the owner, §2.10; nothing built)
 - **More chance cards, about the hand itself:** REDRAW (throw the hand away, be dealt three new, still play one), HOLD (keep one card for the next turn instead of playing), SCOUT (see the top of the deck, or what an enemy will do next).
@@ -52,6 +53,21 @@ The experience: a turn is a hand you were dealt, not a menu you always have. Wha
 - **Teamwork:** BODYGUARD (once a battle it takes the hit that would knock out an ally beside it), RELAY (after its MOVE the next ally to act has a free hex), CHORUS (every follower on one enemy in a round: the last hit much stronger).
 - **Risk:** GLASS CANNON (hits harder, its blocks cut less), BERSERK (the lower its health the harder it hits), GAMBLER (each hit weaker or much stronger, by chance).
 - **Against blockers:** SAPPER (its hits on a blocking enemy shorten that block), PATIENT HUNTER (more to an enemy the turn after its block ends).
+
+### 3.3 Conduit cards: a hand for the cube (the agent's, 2026-11-30; liked by the owner, §2.13; nothing built)
+The idea: the cube is the conduit, so its cards do nothing to an enemy by themselves. They work *through* the squad: along the line between two followers, or by moving something from one follower to another. Where followers stand next to each other starts to matter. Every name and effect below is the agent's; no number is set.
+- **The cube's turn:** each round the cube is dealt Conduit cards and plays one (how many, and when in the round: §5.9).
+- **Along a line:**
+  - LINK: pick two followers. Every enemy on the hexes between them is hit, with both followers' elements.
+  - CIRCUIT: every follower standing in an unbroken chain (each beside the next) gets a small shield; the longer the chain the more.
+- **From one to another:**
+  - TRANSFER: move Ultimate meter from one follower to another.
+  - REROUTE: move a block, a shield or a helpful effect from one follower to another.
+  - GROUND: a harmful status on a follower leaves it and goes to the cube.
+- **Through the cube:**
+  - SURGE: the chosen follower is dealt one more card on its turn this round.
+  - OVERLOAD: the chosen follower's next hit is much stronger; the cube has no card next round.
+  - RECALL: pull a follower to a free hex beside the cube.
 
 ## 4. A first build (proposed)
 1. The decks and the deal, with today's cards only (basic, second attacks, BLOCK, the Ultimate by its meter), MOVE always; enemies' block with its mark.
@@ -144,3 +160,10 @@ From the lists the owner liked (§3, §3.2), on §4.4's pattern: any follower we
 6. **The hand in real-time mode** (CARD BATTLES · OFF, `CARD-BATTLES.md` §2.80): nothing changes there, or followers "draw" too.
 7. **The Gunslinger's and the Mutator's own turns** (§2.66, §2.70): dealt as well?
 8. **The tutorial** (it teaches neither card battles nor hands yet: `CARD-BATTLES.md` §11.34).
+9. **The Conduit cards (§3.3):**
+   - **How many are dealt:** one card a round (take it or pass), or a hand of 2 or 3 to choose from.
+   - **When the cube acts:** first in the round (it sets the squad up; the agent's suggestion), last, or whenever you choose.
+   - **The Gunslinger and the Mutator:** their SHOOT, SMASH and HEALING SERUM beside the Conduit card, in the same hand, or instead of it.
+   - **Where the cards come from:** every player has the same set, each class has some of its own, or they are found in packs like the others.
+   - **GROUND's cost:** what a status does to the cube (its bars are the game's, not a fighter's health).
+   - **Which of the eight** to build first, and their numbers.
