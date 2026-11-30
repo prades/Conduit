@@ -197,7 +197,7 @@ function battleMarksMake(scene, liftAt) {
       let o = live.get(u); if (o && (o.col !== m.col || (m.kind === 'shield' && o.perfect !== !!m.perfect))) { drop(live, u, o); o = null; }
       if (!o) { o = (m.kind === 'shield' ? shield : aura)(m); if (m.kind === 'aura') o.g.traverse(x => { if (x.isMesh) x.layers.set(2); }); scene.add(o.g); live.set(u, o); }   /* (light: off the ink line's pass, as the fields are) */
       o.seen = true; const H = topOf ? topOf(u) : 0.6, lift = liftAt(u.x, u.y);
-      if (m.kind === 'shield') { const dx = m.dx || 0, dy = m.dy || 0, d = Math.hypot(dx, dy) || 1, off = 0.55; o.g.position.set(u.x + dx / d * off, lift, u.y + dy / d * off); o.g.rotation.y = Math.atan2(dx / d, dy / d); }   // (in front of it, on the side its nearest opponent is, AND FACING THAT WAY: the owner, 2026-11-30, of one turned to the camera, "It needs to face towards the enemy or the direction that it's looking")
+      if (m.kind === 'shield') { const dx = m.dx || 0, dy = m.dy || 0, d = Math.hypot(dx, dy) || 1, off = m.off > 0 ? m.off : 0.55; o.g.position.set(u.x + dx / d * off, lift, u.y + dy / d * off); o.g.rotation.y = Math.atan2(dx / d, dy / d); }   // (in front of it, on the side its nearest opponent is, AND FACING THAT WAY: the owner, 2026-11-30, of one turned to the camera, "It needs to face towards the enemy or the direction that it's looking")
       else o.g.position.set(u.x, lift, u.y);
       o.step(m, f0, H, cam); }
     for (const [u, o] of liveS) if (!o.seen) drop(liveS, u, o); for (const [u, o] of liveA) if (!o.seen) drop(liveA, u, o);

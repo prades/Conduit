@@ -781,7 +781,9 @@ function cardBattleStateMarks() {
     for (const a of _cb.foes) if (_cbFoeOk(a) && a._cbBlock) out.push({ u: a, kind: "shield", col: CARD_STATE_MARKS.foe, perfect: false, mine: false });
     // a shield faces its nearest opponent (in the world: the 3D view stands it on that side, view3d/fields.js)
     for (const m of out) { if (m.kind !== "shield") continue; const opp = m.mine ? _cb.foes.filter(_cbFoeOk) : _cbSquad().filter(_cbAlive); let bd = Infinity; m.dx = m.mine ? 1 : -1; m.dy = 0;
-        for (const o of opp) { const d = Math.hypot(o.x - m.u.x, o.y - m.u.y); if (d < bd && d > 0.01) { bd = d; m.dx = (o.x - m.u.x) / d; m.dy = (o.y - m.u.y) / d; } } }
+        m.off = m.mine ? 0.55 : m.u.bodyR > 0 ? m.u.bodyR + 0.55 : 1.05;   // (how far in front of it, in tiles: a creature's body is long, an ant's head half a tile ahead of its middle, so its shield stands clear of its face; the agent's)
+        for (const o of opp) { const d = Math.hypot(o.x - m.u.x, o.y - m.u.y); if (d < bd && d > 0.01) { bd = d; m.dx = (o.x - m.u.x) / d; m.dy = (o.y - m.u.y) / d; } }
+        if (bd < Infinity) m.off = Math.min(m.off, Math.max(0.5, bd - 0.5)); }   // (never as far as the one it faces: beside each other, it stands between them)
     return out;
 }
 function _cbStateDraw(V) {

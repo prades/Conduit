@@ -215,7 +215,7 @@ Each follower is dealt 3 cards a round from its own deck, MOVE always there; BLO
 - **Where the 3D view does not draw the room** (the 2D game's frame): the shield and the aura are drawn flat over the creature instead (`_cbStateDraw`), the same colours.
 - **The agent's, provisional:** every shape, size and colour; the length of the waiting moment; that FOCUS has an aura.
 - **Not done, of "display every single thing":** this closes the turns that were skipped; it does not add new pictures for what a tactic card does when it goes off (a word over the creature still), nor marks for COVERING or BRACED (the pop-up's line says them: `DEALT-CARDS.md` §4.7). Enemies' wind-ups are as they were.
-- **Open (2026-11-30):** facing its enemy, a shield whose enemy is to the side of the camera is a thin sliver on the screen. Offered to the owner: turned part of the way to the camera (its face seen, still pointing at the enemy), or as it is.
+- **Facing its enemy, as built, is approved** (the owner, 2026-11-30, shown it edge-on from the side and offered a part turn to the camera: "Those are good, yeah"). **An enemy's shield stands a tile out** (a follower's 0.55): "it looks like the ant there has the shield in his face"; a creature's body is long.
 - **Tests:** `tests/cardbattle.js`, "WHAT STATE EVERYONE IS IN" (the list of marks through the turns; the waiting turn). The 3D shapes are seen, not tested: `design/battle/state-marks-3d.png` (a real browser, 1024 × 768, the players' game). **Not seen on an iPad; not playtested.**
 
 ## 3. Must-have requirements
