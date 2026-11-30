@@ -51,7 +51,7 @@ const CARD_ART = {
     speciesHalf: { spinelegged: "cuAll" },    // laid at half its size: this drawing (its id) twice across the band
     speciesInElement: { elemental: true },   // laid in the follower's element's colour, not the species' own
 };
-const CARD_ART_ELEMENTS = ["fire", "electric", "ice", "flux", "core", "toxic", "blossom"];   // (blossom: BLOOM, js/config.js; its texture and emblem since build 2026-11-08i, approved 2026-11-08)
+const CARD_ART_ELEMENTS = ["fire", "electric", "ice", "flux", "core", "toxic", "blossom", "water"];   // (water: docs/WATER-LINE.md stage 4, its texture and emblem the agent's, PROVISIONAL)   // (blossom: BLOOM, js/config.js; its texture and emblem since build 2026-11-08i, approved 2026-11-08)
 const CARD_ART_CLASSES = ["brawler", "mage", "technician"];
 const CARD_ART_SPECIES = ["spinelegged", "mollusk", "elemental", "drone", "jelly"];   // js/cards.js EQUIP_SUBCLASSES
 const CARD_ART_RACES = ["ant", "beetle", "scorpion", "spider", "mantis", "moth", "rolypoly"];      // the enemy races (js/damage.js DMG_RACE; the roly-poly's emblem since build 2026-11-14h)
@@ -122,6 +122,13 @@ const _CA_TEX = {
             out.push('<g transform="translate(' + x + ' ' + y + ') rotate(' + a + ')"><polygon points="' + pts + '"/><line x1="0" y1="0" x2="0" y2="' + _caR(-h - t) + '"/></g>');
         }
         return '<g fill="#ff7ab8" fill-opacity=".07" stroke="#ff7ab8" stroke-opacity=".3" stroke-width="1.2" stroke-linejoin="round">' + out.join("") + "</g>";
+    },
+    // WATER (docs/WATER-LINE.md stage 4; the agent's, PROVISIONAL): rows of faint waves, a few drops
+    water() {
+        _caSeed = 59; const rows = [];
+        for (let y = 24; y < 420; y += 34) { const o = _caRnd() * 40, op = _caR(0.14 + _caRnd() * 0.18); let d = "M" + _caR(-40 + o) + " " + y; for (let x = -40 + o; x < 330; x += 40) d += " q10 -9 20 0 t20 0"; rows.push('<path d="' + d + '" stroke-opacity="' + op + '"/>'); }
+        const drops = []; for (let i = 0; i < 9; i++) { const x = _caR(20 + _caRnd() * 260), y = _caR(30 + _caRnd() * 360), s = _caR(5 + _caRnd() * 7); drops.push('<path d="M' + x + " " + _caR(y - s * 1.6) + "Q" + _caR(x + s) + " " + y + " " + x + " " + _caR(y + s * .8) + "Q" + _caR(x - s) + " " + y + " " + x + " " + _caR(y - s * 1.6) + 'Z"/>'); }
+        return '<g fill="none" stroke="#2f8cff" stroke-width="1.6" stroke-linecap="round">' + rows.join("") + '</g><g fill="#2f8cff" fill-opacity=".08" stroke="#2f8cff" stroke-opacity=".3" stroke-width="1">' + drops.join("") + "</g>";
     },
     // CORE: hexagons, a few of them filled
     core() {
@@ -491,6 +498,8 @@ const CARD_ART_EMBLEMS = {
     electric: { col: "#ffee33", d() { return _caPoly([[13.5, 1.5], [22.5, 1.5], [17, 12.5], [24.5, 12.5], [10.5, 30.5], [14.5, 17.5], [7.5, 17.5]], true); } },   // a bolt
     // BLOOM (build 2026-11-08i; approved 2026-11-08): three square crystals, the middle one the tallest, as on the coral crab's back
     blossom: { col: "#ff7ab8", d() { return _caPoly([[12.5, 30], [12.5, 10], [16, 3], [19.5, 10], [19.5, 30]], true) + _caPoly([[5, 30], [5, 17], [8, 12], [11, 17], [11, 30]], true) + _caPoly([[21, 30], [21, 19], [24, 14], [27, 19], [27, 30]], true); } },
+    // WATER (docs/WATER-LINE.md stage 4; the agent's, PROVISIONAL): a drop, a glint cut into it, over a wave
+    water: { col: "#2f8cff", d() { return "M16 2C16 2 7 13 7 19.5A9 9 0 0 0 25 19.5C25 13 16 2 16 2Z" + "M11.4 19.2A4.8 4.8 0 0 0 14.6 24.4L14 25.8A6.3 6.3 0 0 1 9.9 19.4Z"; } },
     ice: { col: "#99ddff", d() {   // a snowflake: six arms, each with a pair of twigs, round a small hexagon
         let d = _caPoly([0, 1, 2, 3, 4, 5].map(i => [16 + 3.4 * Math.cos((i * 60 - 90) * Math.PI / 180), 16 + 3.4 * Math.sin((i * 60 - 90) * Math.PI / 180)]), true);
         for (let i = 0; i < 6; i++) { const a = (i * 60 - 90) * Math.PI / 180, b0 = [16 + 8 * Math.cos(a), 16 + 8 * Math.sin(a)];

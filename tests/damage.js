@@ -234,7 +234,7 @@ function sameJSON(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw 
     check('WATER is in the list, blue, and nothing makes it yet: not found, never a recruit\'s draw (even with every element online), no energy card', () => {
         const r = J(`(function(){ const e = ELEMENTS.find(x => x.id === 'water'), keep = unlockedElements; unlockedElements = new Set(ELEMENTS.map(x => x.id)); const pool = recruitElementPool(); unlockedElements = keep;
             return { label: e && e.label, col: e && e.color, unfound: e && e.unfound, found: elementsFound().includes('water'), owned: elementsOwned().includes('water'), pool: pool.includes('water'), energy: energyElementOk('water'), word: elementWord('water') }; })()`);
-        sameJSON(r, { label: 'WATER', col: '#2f8cff', unfound: true, found: false, owned: false, pool: false, energy: false, word: 'WATER' }, 'WATER');
+        sameJSON(r, { label: 'WATER', col: '#2f8cff', unfound: true, found: false, owned: false, pool: false, energy: true, word: 'WATER' }, 'WATER');
     });
     check('SOAKED: slowed (×0.6, the primary slow\'s) for its 3 s, its own timer; refreshed, never stacked (the longer time wins); a stronger slow is kept', () => {
         const r = J(`(function(){ const t = __tgt({ team: 'red', health: 100, maxHealth: 100 }); const a = applySoak(t, SOAKED.frames), s1 = [t.soaked, t.slowed, t.slowFactor];
@@ -277,7 +277,7 @@ function sameJSON(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw 
     check('HYDRA STONE, TIDESTRIDER and DIVEPOD: water, a Brawler, a Mage and a Technician, the forms the game gives water\'s three roles; their everyday attacks named; a second attack and an Ultimate each since stage 3', () => {
         const r = J(`['hydrastone', 'tidestrider', 'divepod'].map(id => { const d = EVOLUTIONS[id]; return [d.name, d.element, d.role, d.hit || d.shot, (evolutionFor({ isFollower: true, element: 'water', role: d.role }) || {}).id, evoMoveIds(d).length, !!FORM_ULTIMATES[id], formUltPending(id)]; })`);
         sameJSON(r, [['HYDRA STONE', 'water', 'brawler', 'WAVE SPLASH', 'hydrastone', 1, true, false], ['TIDESTRIDER', 'water', 'sniper', 'WATER BOLT', 'tidestrider', 1, true, false], ['DIVEPOD', 'water', 'camper', 'WATER JET', 'divepod', 1, true, false]], 'the forms');
-        ok(J(`elementsFound().indexOf('water') < 0 && !energyElementOk('water')`), 'water is still not found: no player can get one');
+        ok(J(`elementsFound().indexOf('water') < 0 && energyPackRoll(Math.random, 40).indexOf('water') < 0`), 'water is still not found: no player can get one (its energy card exists since stage 4, but none is dealt)');
     });
     check('their damage types, subclasses, rows and leans: the wave splash and the jet Crushing, the bolt Projectile; their second attacks Slashing, Elemental, Piercing (stage 3); Elemental, Spine-legged, Drone', () => {
         const r = J(`['hydrastone', 'tidestrider', 'divepod'].map(id => [dmgFormType({ evolved: id, role: EVOLUTIONS[id].role }, 'main'), dmgFormType({ evolved: id, role: EVOLUTIONS[id].role }, 'alt'), dmgSubclass({ evolved: id }), dmgLean({ evolved: id })])`);

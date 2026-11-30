@@ -235,7 +235,15 @@ Each stage is one coherent change with its tests; each is reported to the owner 
 
 **Tests:** `tests/followercombat.js` THE WATER LINE, STAGE 3 (8 checks), `tests/cardbattle.js` THE WATER LINE IN A BATTLE (5 checks), `tests/view3d.js` THE WATER LINE IN 3D (3 checks); the stage 2 exemptions removed where now covered (the four types per element, every Ultimate's shape and run in a battle, the INFO's moves, the balance page's "not designed yet"). Still left out until stage 4: the attack card art (`tests/cardbattle.js`, 22 pictures).
 
-### 13.5 Stage 4: card-battle cards and energy cards
+### 13.5 Stage 4: card-battle cards and energy cards (IMPLEMENTED in part, no build yet; the owner, 2026-11-30: "make quick cards")
+**As built (everything drawn is THE AGENT'S, PROVISIONAL, made quickly by the other elements' own tools for the owner to see):**
+- **The WATER energy card exists** (`js/energy.js`): `energyElementOk` no longer turns `unfound` away, so a water card can be held, put in a slot, taken out and saved as any element's. **None is dealt**: a pack's energy comes from `elementsFound`, which still leaves water out, so players cannot get one until stage 5.
+- **Its look:** the glyph (`ENERGY_GLYPHS.water`: the element icon's crest and two waves); the 3D gem (`design/cards/energy/gems3d.js` `GEMS.water`: a clear blue drop, point up, three small drops and a ripple ring; baked by `design/cards/energy/bake.js` to `img/cards/energy_water.png`); its world (`js/energygem.js`: the deep, light shafts from the surface, its ripples, bubbles rising); the card texture (`js/cardart.js` `water()`: rows of faint waves and a few drops) and emblem (`CARD_ART_EMBLEMS.water`: a drop with a glint), in `#2f8cff`; `CARD_ART_ELEMENTS` and `_CD_EL_ORDER` (`js/cardsui.js`) take water last.
+- **The card-battle cards:** nothing was missing after stage 3 (every move, Ultimate and basic card of the three forms has its shape and words: `tests/cardbattle.js` THE WATER LINE IN A BATTLE). **Still missing: the attack card art** (the bespoke picture on the card of each form's shown attack, `ATTACK-CARD-ART.md`, `CARD_BATTLE_ART`): not made (a long art pass); `tests/cardbattle.js` keeps its exemption (22 forms).
+- **Not in it:** the sewer kit's energy cards (`design/props/models/_sewer.js`, a baked prop: `tests/sewerkit.js` keeps its exemption); water's equip cards (below); the egg (stage 5).
+- Tests: `tests/energycards.js` WATER (1 check); `tests/cardart.js` and `tests/speciesart.js` with water's texture and emblem (twenty emblems; water's, like BLOOM's and the roly-poly's, has no approved mock to match); `tests/damage.js` (water's energy card exists, none dealt).
+
+**The plan, as it was written:**
 - The forms' moves as card-battle cards (`js/cardbattle.js` lists, `js/cardshapes.js` shapes), as every form's are.
 - WATER energy cards (`js/energy.js` glyph, `js/energygem.js`, `js/cardart.js` texture and emblem, `_CD_EL_ORDER`, the sewer kit's energy card), dealt in packs only once players can get water (stage 5).
 - Water's equip cards (each line has three element cards and three auras in `js/cards.js`) are **new content the owner has not given**: not built without the owner's words.

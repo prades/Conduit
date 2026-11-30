@@ -55,6 +55,7 @@ const IMG_MAP = {
     "img/cards/energy_flux.png": "img/cards/energy_flux.webp?v=f5e13a09",
     "img/cards/energy_ice.png": "img/cards/energy_ice.webp?v=ead7066f",
     "img/cards/energy_toxic.png": "img/cards/energy_toxic.webp?v=a57c7836",
+    "img/cards/energy_water.png": "img/cards/energy_water.webp?v=c466641d",
     "img/cards/field_multitool.png": "img/cards/field_multitool.webp?v=0d66e284",
     "img/cards/flux_cell.png": "img/cards/flux_cell.webp?v=4fc03c38",
     "img/cards/focusing_prism.png": "img/cards/focusing_prism.webp?v=9d9e8689",

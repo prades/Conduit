@@ -355,6 +355,7 @@ const IMG_MAP = {
     "img/cards/energy_flux.png": "img/cards/energy_flux.webp?v=f5e13a09",
     "img/cards/energy_ice.png": "img/cards/energy_ice.webp?v=ead7066f",
     "img/cards/energy_toxic.png": "img/cards/energy_toxic.webp?v=a57c7836",
+    "img/cards/energy_water.png": "img/cards/energy_water.webp?v=c466641d",
     "img/cards/field_multitool.png": "img/cards/field_multitool.webp?v=0d66e284",
     "img/cards/flux_cell.png": "img/cards/flux_cell.webp?v=4fc03c38",
     "img/cards/focusing_prism.png": "img/cards/focusing_prism.webp?v=9d9e8689",
@@ -17617,7 +17618,7 @@ const ENERGY_NONE = "none";
 const ENERGY = { unevolvedSlots: 1, evolvedSlots: 3, evolveLevel: 8, altNeeds: 1, alt2Needs: 2, ultNeeds: 3, power: [0.25, 1, 1.25, 1.5] };
 let energyStock = {};
 function energySig(f) { return energyFor(f) ? energySlots(f).join() + "/" + energyHeld().map(el => el + energyCount(el)).join() : ""; }
-function energyElementOk(el) { return typeof el === "string" && el !== ENERGY_NONE && typeof ELEMENTS !== "undefined" && ELEMENTS.some(e => e.id === el && !e.none && !e.unfound); }
+function energyElementOk(el) { return typeof el === "string" && el !== ENERGY_NONE && typeof ELEMENTS !== "undefined" && ELEMENTS.some(e => e.id === el && !e.none); }
 function energyLabel(el) { const e = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === el) : null; return e ? e.label : "NO"; }
 function energyColor(el) { const e = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === el) : null; return e ? e.color : "#cfd8e3"; }
 function energyCount(el) { return energyElementOk(el) ? Math.max(0, energyStock[el] | 0) : 0; }
@@ -17777,6 +17778,7 @@ const ENERGY_GLYPHS = {
     core: '<path d="M12 2.6 20.1 7.3v9.4L12 21.4l-8.1-4.7V7.3z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.6"/>',
     flux: '<path d="M12.2 11.4a1.3 1.3 0 1 1-1.6 1.5M10.6 12.9a3.6 3.6 0 1 1 5.1 1.9M15.7 14.8a6.2 6.2 0 1 1-1.9-9.6M13.8 5.2a8.8 8.8 0 0 1 6.3 9.9" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>',
     blossom: '<circle cx="12" cy="6.3" r="3.6"/><circle cx="17.4" cy="10.2" r="3.6"/><circle cx="15.3" cy="16.6" r="3.6"/><circle cx="8.7" cy="16.6" r="3.6"/><circle cx="6.6" cy="10.2" r="3.6"/><circle cx="12" cy="12" r="2.7" fill="rgba(0,0,0,0.35)"/>',
+    water: '<path d="M2.4 12.6Q5.4 4.4 12.4 4.2Q17.6 4.2 19.4 8.2Q15.8 6.8 13.6 9Q11.6 11.4 14.4 13.4Q8.6 14.6 2.4 12.6z"/><path d="M2 17.2q2.5-2.2 5 0t5 0 5 0 5 0M2 21.4q2.5-2.2 5 0t5 0 5 0 5 0" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>',
     energy: '<path d="M12 1.8 18.8 9 12 22.2 5.2 9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13 6.6 9.6 12.4h2.6l-1 4.6 3.4-6h-2.6z"/>',
     lock: '<path d="M7.5 11V8.2a4.5 4.5 0 0 1 9 0V11" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="5.5" y="11" width="13" height="10" rx="2"/>',
     open: '<path d="M7.5 11V8.2a4.5 4.5 0 0 1 8.7-1.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect x="5.5" y="11" width="13" height="10" rx="2"/>',
@@ -17798,7 +17800,7 @@ const CARD_ART = {
     speciesHalf: { spinelegged: "cuAll" },
     speciesInElement: { elemental: true },
 };
-const CARD_ART_ELEMENTS = ["fire", "electric", "ice", "flux", "core", "toxic", "blossom"];
+const CARD_ART_ELEMENTS = ["fire", "electric", "ice", "flux", "core", "toxic", "blossom", "water"];
 const CARD_ART_CLASSES = ["brawler", "mage", "technician"];
 const CARD_ART_SPECIES = ["spinelegged", "mollusk", "elemental", "drone", "jelly"];
 const CARD_ART_RACES = ["ant", "beetle", "scorpion", "spider", "mantis", "moth", "rolypoly"];
@@ -17878,6 +17880,23 @@ const _CA_TEX = {
             out.push('<g transform="translate(' + x + ' ' + y + ') rotate(' + a + ')"><polygon points="' + pts + '"/><line x1="0" y1="0" x2="0" y2="' + _caR(-h - t) + '"/></g>');
         }
         return '<g fill="#ff7ab8" fill-opacity=".07" stroke="#ff7ab8" stroke-opacity=".3" stroke-width="1.2" stroke-linejoin="round">' + out.join("") + "</g>";
+    },
+    water() {
+        _caSeed = 59;
+        const rows = [];
+        for (let y = 24; y < 420; y += 34) {
+            const o = _caRnd() * 40, op = _caR(0.14 + _caRnd() * 0.18);
+            let d = "M" + _caR(-40 + o) + " " + y;
+            for (let x = -40 + o; x < 330; x += 40)
+                d += " q10 -9 20 0 t20 0";
+            rows.push('<path d="' + d + '" stroke-opacity="' + op + '"/>');
+        }
+        const drops = [];
+        for (let i = 0; i < 9; i++) {
+            const x = _caR(20 + _caRnd() * 260), y = _caR(30 + _caRnd() * 360), s = _caR(5 + _caRnd() * 7);
+            drops.push('<path d="M' + x + " " + _caR(y - s * 1.6) + "Q" + _caR(x + s) + " " + y + " " + x + " " + _caR(y + s * .8) + "Q" + _caR(x - s) + " " + y + " " + x + " " + _caR(y - s * 1.6) + 'Z"/>');
+        }
+        return '<g fill="none" stroke="#2f8cff" stroke-width="1.6" stroke-linecap="round">' + rows.join("") + '</g><g fill="#2f8cff" fill-opacity=".08" stroke="#2f8cff" stroke-opacity=".3" stroke-width="1">' + drops.join("") + "</g>";
     },
     core() {
         const hx = "28,12.1 21,24.2 7,24.2 0,12.1 7,0 21,0";
@@ -18333,6 +18352,7 @@ const CARD_ART_EMBLEMS = {
         } },
     electric: { col: "#ffee33", d() { return _caPoly([[13.5, 1.5], [22.5, 1.5], [17, 12.5], [24.5, 12.5], [10.5, 30.5], [14.5, 17.5], [7.5, 17.5]], true); } },
     blossom: { col: "#ff7ab8", d() { return _caPoly([[12.5, 30], [12.5, 10], [16, 3], [19.5, 10], [19.5, 30]], true) + _caPoly([[5, 30], [5, 17], [8, 12], [11, 17], [11, 30]], true) + _caPoly([[21, 30], [21, 19], [24, 14], [27, 19], [27, 30]], true); } },
+    water: { col: "#2f8cff", d() { return "M16 2C16 2 7 13 7 19.5A9 9 0 0 0 25 19.5C25 13 16 2 16 2Z" + "M11.4 19.2A4.8 4.8 0 0 0 14.6 24.4L14 25.8A6.3 6.3 0 0 1 9.9 19.4Z"; } },
     ice: { col: "#99ddff", d() {
             let d = _caPoly([0, 1, 2, 3, 4, 5].map(i => [16 + 3.4 * Math.cos((i * 60 - 90) * Math.PI / 180), 16 + 3.4 * Math.sin((i * 60 - 90) * Math.PI / 180)]), true);
             for (let i = 0; i < 6; i++) {
@@ -20989,6 +21009,7 @@ catch (e) { }
 const ENERGY_WORLD = {
     fire: { dir: "up", secs: 16 }, ice: { dir: "down", secs: 22 }, electric: { dir: "down", secs: 30, bolts: true }, flux: { dir: "down", secs: 40 },
     core: { dir: "up", secs: 18 }, toxic: { dir: "up", secs: 14 }, blossom: { dir: "down", secs: 20 },
+    water: { dir: "up", secs: 18 },
 };
 const _EW_W = 450, _EW_H = 630, _ewCache = {};
 const _EW_TAU = Math.PI * 2;
@@ -21280,6 +21301,35 @@ const _EW_PAINT = {
         for (let k = 0; k < 34; k++) {
             const x = R() * W, y = R() * H, r = 2 + R() * 9;
             _ewWrap(H, y, r + 4, yy => { M.save(); M.strokeStyle = _ewA("#9dff6a", 0.55); M.lineWidth = 1.2; M.beginPath(); M.arc(x, yy, r, 0, _EW_TAU); M.stroke(); _ewDot(M, x - r * 0.35, yy - r * 0.35, r * 0.25, "rgba(230,255,220,0.8)"); M.restore(); });
+        }
+    },
+    water(S, M, B, W, H, R) {
+        S.fillStyle = _ewLin(S, 0, 0, 0, H, [[0, "#0a3a7a"], [0.5, "#06204a"], [1, "#020a1c"]]);
+        S.fillRect(0, 0, W, H);
+        for (let k = 0; k < 5; k++) {
+            S.save();
+            S.globalCompositeOperation = "lighter";
+            S.fillStyle = _ewLin(S, 0, 0, 0, H, [[0, "rgba(140,200,255,0.16)"], [1, "rgba(140,200,255,0)"]]);
+            S.translate(W * (0.08 + k * 0.21), -20);
+            S.rotate(0.18);
+            S.fillRect(0, 0, 22 + R() * 34, H * 1.1);
+            S.restore();
+        }
+        for (const [y, a] of [[0.12, 0.22], [0.2, 0.14]]) {
+            S.save();
+            S.strokeStyle = _ewA("#8fd0ff", a);
+            S.lineWidth = 2;
+            S.beginPath();
+            for (let x = 0; x <= W; x += 6)
+                S.lineTo(x, H * y + Math.sin(x / 22 + y * 9) * 5);
+            S.stroke();
+            S.restore();
+        }
+        S.fillStyle = _ewRad(S, W * 0.5, H * 0.3, 0, W * 0.5, [[0, "rgba(47,140,255,0.3)"], [1, "rgba(47,140,255,0)"]]);
+        S.fillRect(0, 0, W, H);
+        for (let k = 0; k < 30; k++) {
+            const x = R() * W, y = R() * H, r = 2 + R() * 8;
+            _ewWrap(H, y, r + 4, yy => { M.save(); M.strokeStyle = _ewA("#9fd8ff", 0.55); M.lineWidth = 1.2; M.beginPath(); M.arc(x, yy, r, 0, _EW_TAU); M.stroke(); _ewDot(M, x - r * 0.35, yy - r * 0.35, r * 0.25, "rgba(230,245,255,0.8)", 2); M.restore(); });
         }
     },
     blossom(S, M, B, W, H, R) {
@@ -21649,7 +21699,7 @@ function _cdMarketBox() {
 }
 let _cdSort = "rarity", _cdSel = null;
 const CD_RAIL = { settle: 110, wheel: 60 };
-const _CD_EL_ORDER = ["fire", "toxic", "electric", "ice", "flux", "core", "blossom"], _CD_ROLE_ORDER = ["brawler", "sniper", "camper"];
+const _CD_EL_ORDER = ["fire", "toxic", "electric", "ice", "flux", "core", "blossom", "water"], _CD_ROLE_ORDER = ["brawler", "sniper", "camper"];
 const _CD_INFO_STATE = { hand: "IN YOUR HAND", found: "FOUND THIS RUN", locked: "LOCKED", "": "YOURS FOR GOOD" };
 function _cdRarityIdx(c) { return EQUIP_RARITIES.findIndex(r => r.id === c.rarity); }
 function _cdGroupIdx(c) { return c.kind === "element" ? _CD_EL_ORDER.indexOf(c.match) : c.kind === "class" ? 10 + _CD_ROLE_ORDER.indexOf(c.match) + (c.aura ? (1 + _CD_EL_ORDER.indexOf(c.aura.el)) / 10 : 0) : c.kind === "subclass" ? 20 + EQUIP_SUBCLASSES.findIndex(s => s.id === c.match) : c.kind === "form" ? 30 : c.kind === "tactic" ? 35 : 40; }
