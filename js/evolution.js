@@ -315,7 +315,20 @@ const EVOLUTIONS = {
     // stake legs. Its everyday hit is its head driving down (Crushing); its alternate STAKE RING (build 2026-11-08n; BASH before it); its ability REEF (js/techabilities.js); its Ultimate REEF
     // PILLAR (js/elements.js FORM_ULTIMATES.coralcrab). A BLOOM Technician evolves into it; an evolved toxic Technician (the Blight Spider) converts into it (js/conversion.js).
     coralcrab: { id: "coralcrab", name: "STONEPETAL", element: "blossom", role: "camper", move: "STAKE RING", moves: ["stake_ring"], sheet: "img/evo/coralcrab.png",
-              cell: 192, anchor: [96, 138.2], core: [96, 103], noGlow: true, color: "#ff7ab8" },   // (a 192 px cell: room for its stake legs)
+              cell: 192, anchor: [96, 138.2], core: [96, 103], noGlow: true, color: "#ff7ab8" },   // (a 192 px cell: room for its stake legs)    // THE WATER LINE (docs/WATER-LINE.md; the owner, 2026-11-29: "Build it"; stage 2, no build yet). WATER is `unfound` (js/config.js): no follower is water in play yet, so no one evolves into these but
+    // the test chamber's (js/testchamber.js). Their models are the approved designs (design/evolutions/forms43.js, Nos. 949-951). Their everyday attacks: the Hydra Stone's WAVE SPLASH (Crushing) and the
+    // Divepod's WATER JET from its bubble hole (Crushing), both js/elements.js ELEMENT_ATTACKS.water; the Tidestrider's WATER BOLT (Projectile), the Mages' shot. Each soaks a quarter of the time
+    // (js/combat.js PRIMARY_STATUS). Their second attacks (the pool that pulls in, Bolt barrage, Pressure jet), abilities (Soaks attackers, Rain dancer, Sonar ping) and Ultimates (Tidal wave, Rain
+    // storm, Bubble flood) are DESIGNED, NOT BUILT (stage 3): until then they have no `move` (their INFO says so) and no Ultimate (flagged: NOT DESIGNED YET, js/elements.js followerUltPending).
+    // HYDRA STONE, the water BRAWLER (No. 949: a whirlpool on the floor, three swept arms flat on it, foam in its eye, three blue crystals). The swirl turns, so its sheet carries its own light.
+    hydrastone: { id: "hydrastone", name: "HYDRA STONE", element: "water", role: "brawler", hit: "WAVE SPLASH", sheet: "img/evo/hydrastone.png",
+              cell: 192, anchor: [96, 138.2], core: [96, 127.2], noGlow: true, color: "#2f8cff" },   // (a 192 px cell: room for its arms)
+    // TIDESTRIDER, the water MAGE ("sniper" in the code; No. 950: the Rimestar's fins as six long blade legs splayed far out, the body low, ripples at the tips). It glows, so the sheet carries its own light.
+    tidestrider: { id: "tidestrider", name: "TIDESTRIDER", element: "water", role: "sniper", shot: "WATER BOLT", sheet: "img/evo/tidestrider.png",
+              cell: 192, anchor: [96, 138.2], core: [96, 123.3], noGlow: true, color: "#2f8cff" },   // (a 192 px cell: room for its legs)
+    // DIVEPOD, the water TECHNICIAN ("camper" in the code; No. 951: a little white submarine drone with an inlaid blue crystal, four portholes, a bubble hole at its rear, three short legs; it floats).
+    divepod: { id: "divepod", name: "DIVEPOD", element: "water", role: "camper", hit: "WATER JET", sheet: "img/evo/divepod.png",
+              cell: 192, anchor: [96, 138.2], core: [96, 123.5], noGlow: true, color: "#2f8cff" },   // (a 192 px cell: room for its rising bubbles)
 };
 // Which egg grows into which machine.
 function evolutionFor(f) {

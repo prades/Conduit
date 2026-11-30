@@ -356,6 +356,14 @@ function _drawFollowerProjectile(ctx, p, sx, sy) {
         ctx.fill();
         }
 
+    } else if (el === 'water') {
+        // WATER BOLT (the Tidestrider's everyday shot, docs/WATER-LINE.md stage 2; its look the agent's, provisional): a wobbling ball of water, a pale highlight, a few drops trailing it
+        const dx = isoDX(p.vx, p.vy), dy = isoDY(p.vx, p.vy), L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, wob = 1 + Math.sin(f * 0.45) * 0.1;
+        ctx.fillStyle = '#8fd0ff'; for (let i = 1; i <= 3; i++) { ctx.globalAlpha = 0.6 - i * 0.15; ctx.beginPath(); ctx.arc(sx - ux * r * (1.6 + i * 1.3) + Math.sin(f * 0.4 + i) * 1.5, sy - uy * r * (1.6 + i * 1.3), r * (0.55 - i * 0.1), 0, Math.PI * 2); ctx.fill(); }
+        ctx.globalAlpha = 0.35; ctx.fillStyle = '#2f8cff'; ctx.beginPath(); ctx.arc(sx, sy, r * 2.0, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1; ctx.fillStyle = '#2f8cff'; ctx.beginPath(); ctx.ellipse(sx, sy, r * 1.35 * wob, r * 1.35 / wob, Math.atan2(uy, ux), 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#eaf6ff'; ctx.beginPath(); ctx.arc(sx - r * 0.45, sy - r * 0.45, r * 0.45, 0, Math.PI * 2); ctx.fill();
+
     } else if (el === 'blossom') {
         // SEED SHOT (build 2026-11-08j): a glowing pink seed pointed along its flight, a soft glow round it and a short trail (every BLOOM follower's shot: the THORNWHIP's, and a BLOOM Mage's
         // before it evolves)

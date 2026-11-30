@@ -79,6 +79,11 @@ const DMG_FORM = {
     blightspider:{ main: "piercing",  alt: "elemental" },
     hovershell: { main: "crushing",   alt: "earthquake" },
     igloo:      { main: "crushing",   alt: "elemental" },   // (main Crushing since 2026-11-13j: the Ice's Crushing)
+    // THE WATER LINE (docs/WATER-LINE.md, stage 2; the owner, 2026-11-29): the Hydra Stone's WAVE SPLASH Crushing, the Tidestrider's WATER BOLT Projectile, the Divepod's WATER JET Crushing. No `alt`
+    // yet: their second attacks are stage 3 (their types open), so an alt reads as the main (dmgFormType).
+    hydrastone: { main: "crushing" },
+    tidestrider:{ main: "projectile" },
+    divepod:    { main: "crushing" },
 };
 // The ten retired forms copy the form that replaced each (docs/COMBAT.md §7.8): attack types, lean and row. PETAL BLAZE, BUNKER BLOOM's own move, is Elemental.
 const DMG_RETIRED = { bloom: "quillstone", reaver: "thunderhead", serpent: "voidstar", warden: "jellyram", manta: "staticorb", prism: "staticorb", voltring: "staticorb", halo: "embercowl", caldera: "seeper", petal: "hornshell" };

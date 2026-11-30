@@ -45,7 +45,9 @@ function energyHeld() { return (typeof ELEMENTS !== "undefined" ? ELEMENTS : [])
 // ── A FOLLOWER'S SLOTS ──
 function energyFor(f) { return !!f && f.isFollower === true && !f.isClone; }
 function energySlotCount(f) { return f && f.evolved ? ENERGY.evolvedSlots : ENERGY.unevolvedSlots; }
-function energySlots(f) { const n = energySlotCount(f), e = f && Array.isArray(f.energy) ? f.energy : [], out = []; for (let i = 0; i < n; i++) out.push(energyElementOk(e[i]) ? e[i] : null); return out; }   // (a copy)
+function energySlots(f) { const n = energySlotCount(f), e = f && Array.isArray(f.energy) ? f.energy : [], out = []; for (let i = 0; i < n; i++) out.push(energyElementOk(e[i]) || _energyTestOwn(f, e[i]) ? e[i] : null); return out; }   // (a copy)
+// a TEST CHAMBER follower of an element not found yet (WATER, `unfound`; js/testchamber.js) holds cards of its own element in its slots (none exist anywhere else), so its moves and power are as a real one's
+function _energyTestOwn(f, el) { return !!f && f.testChamber === true && !!f.evolved && el === f.element && typeof ELEMENTS !== "undefined" && ELEMENTS.some(e => e.id === el && e.unfound); }
 function energyOwn(f) { return f && f.evolved ? energySlots(f).filter(x => x === f.element).length : 0; }   // its cards of its own element (evolved)
 function energyFilled(f) { return f && f.evolved ? energySlots(f).filter(x => x).length : 0; }   // the cards in its slots, of any element (evolved): what unlocks its attacks
 function energyPower(f) { if (!f || !f.evolved || f.isFollower !== true || f.isClone) return 1; const p = ENERGY.power; return p[Math.min(energyOwn(f), p.length - 1)]; }   // the share of its hits' elemental part it deals (its cards of its own element)

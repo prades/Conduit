@@ -34,7 +34,7 @@ const OLD = { bloom: 'petalBlaze', quillstone: 'quillBurst', reaver: 'arcVolley'
         for (const id of J('Object.keys(EVOLUTIONS).filter(k => EVOLUTIONS[k].move)')) { const n = J(`EVOLUTIONS[${JSON.stringify(id)}].move`); ok(J(`!!MOVE_BY_NAME[${JSON.stringify(n)}]`), id + ': no row for ' + n); }
     });
     check('the eight forms the design notes gave no second attack had BASH (build 2026-11-07ss) until each got its own (build 2026-11-09c, the owner\'s picks: tests/ninemoves.js); the retired Petal and Warden still have none and fire none; a follower that has not evolved has BASH', () => {
-        same(J('Object.keys(EVOLUTIONS).filter(k => !EVOLUTIONS[k].move).sort()').join(), 'petal,warden', 'forms without a move');
+        same(J('Object.keys(EVOLUTIONS).filter(k => !EVOLUTIONS[k].move).sort()').join(), 'divepod,hydrastone,petal,tidestrider,warden', 'forms without a move (the water forms\' second attacks are stage 3: docs/WATER-LINE.md)');
         for (const [id, mid] of [['blightspider', 'venom_bite'], ['gooproxy', 'phase_swap'], ['hammerslug', 'shell_guard'], ['hornshell', 'echo_pulse'], ['hovershell', 'shock_zap'], ['igloo', 'skate_charge'], ['jellyram', 'wobble_slam'], ['rimestar', 'icicle_volley']]) same(J(`evoMoveIds(EVOLUTIONS.${id})`)[0], mid, id + ' first move');
         for (const id of ['petal', 'warden']) { same(J(`evoMoveIds(EVOLUTIONS.${id})`).length, 0, id + ' moves'); same(run(`evoMoveOf({ evolved: '${id}', move: 'chomp' })`), null, id + ' given another form\'s move'); }
         same(J(`evoMoveIds(followerMoveDef({ isFollower: true }))`).join(), 'bash', 'before it evolves'); same(run(`followerMoveDef({ isFollower: true, isClone: true })`), null, 'a clone');

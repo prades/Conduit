@@ -3997,6 +3997,13 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Supersedes: BLOOM ×1 against every element (`CONVERSION.md`), for WATER only; the burn as a tick alone (`COMBAT.md` §6).
 - Status: Implemented; verified by `tests/damage.js` and the suites in the handoff; not playtested. `WATER-LINE.md` §13.2, `COMBAT.md` §6, `CHANGELOG.md`, `OPEN-QUESTIONS.md`.
 
+## DECISION: The water line, stage 2: the three forms built; the owner's types, tags and the water egg's code (2026-11-29, no build yet, branch `claude/water-brawler-look`)
+- The owner, 2026-11-29 (question boxes): the match-ups both ways as built: **"Yes, both ways"** (stage 1's flag approved); the TIDESTRIDER's water bolt **Projectile**, the DIVEPOD's water jet **Crushing**; the species tags: the Hydra Stone **Elemental**, the Tidestrider **Spine-legged**, the Divepod **Drone**; the first water followers come from **a code card that gives a water egg** (`CODES.md`), its word **"WATER"** ("Water is good").
+- Built (stage 2, `WATER-LINE.md` §13.3): HYDRA STONE, TIDESTRIDER and DIVEPOD in the game's forms with their approved models, 2D sheets and everyday attacks, each soaking a quarter of the time; their second attacks, abilities and Ultimates left out (stage 3); water still `unfound`, the test chamber the only way to make one.
+- **The agent's, provisional:** the wave splash 0.55 × attack and the jet 0.45 × attack; the attacks' looks (the Divepod turns its rear to squirt from its bubble hole).
+- Not built: the "WATER" code (stage 5).
+- Status: Implemented; verified by the suites in the handoff and pictures of a card battle in 3D; not playtested. `WATER-LINE.md`, `CODES.md`, `OPEN-QUESTIONS.md`, `CHANGELOG.md`.
+
 ## DECISION: The hexagon floor's Warehouse: straight racks against the walls, rows across (2026-11-29, build `2026-11-17el`, branch `claude/friendly-thompson-w581x0`)
 - The owner: "Working within the hexagon tile map, I don't like the warehouse racks. I'd like them to be straight against the wall and maybe a few rows of them."
 - Built: today's straight pallet racks (3 or 4 long) end to end along every Warehouse wall, flat against it; two rows across its north half. Supersedes, for the Warehouse, furnishing draft 1's six-sided pallet racks round its walls (approved 2026-11-28, "Good to go").

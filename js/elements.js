@@ -335,6 +335,24 @@ const ELEMENT_ATTACKS = {
             return { hit: true };
         }
         // (no special: an element's special is no longer fired by a follower, js/combat.js)
+    },
+
+    // ── WATER (docs/WATER-LINE.md, stage 2; the owner, 2026-11-29) ─────
+    // The evolved Brawler's and Technician's everyday hit: the HYDRA STONE's WAVE SPLASH (`splash` x its attack on the one it hits, Crushing) and the DIVEPOD's WATER JET, squirted from its bubble
+    // hole (`jet` x its attack, Crushing: js/damage.js DMG_FORM). One enemy each; each SOAKS a quarter of the time (js/combat.js PRIMARY_STATUS). Their looks: a "wavesplash" and a "waterjet" effect
+    // (drawn below in 2D, view3d/attacks_water.js in 3D), and an "impact" of water where it lands. THE NUMBERS ARE THE AGENT'S, PROVISIONAL: the splash the ice Brawler's frost lance (0.55), the jet the
+    // Stonepetal's head (0.45).
+    water: {
+        splash: 0.55, jet: 0.45,
+        physical(actor, target) {
+            if (!target) return { hit: false };
+            const jet = actor.evolved === "divepod";
+            applyElementalDamage(target, (actor.stats?.attack||10) * (jet ? ELEMENT_ATTACKS.water.jet : ELEMENT_ATTACKS.water.splash), actor, "water", DMG_HIT_MAIN);
+            spawnElementEffect(jet ? { type:"waterjet", x:actor.x, y:actor.y, tx:target.x, ty:target.y, by:actor, color:"#2f8cff", radius:0.5, life:20, maxLife:20, element:"water" }
+                                   : { type:"wavesplash", x:target.x, y:target.y, fx:actor.x, fy:actor.y, by:actor, color:"#2f8cff", radius:0.9, life:24, maxLife:24, element:"water" });
+            spawnElementEffect({ type:"impact", x:target.x, y:target.y, color:"#2f8cff", radius:0.65, life:18, element:"water" });
+            return { hit: true };
+        }
     }
 };
 
@@ -1391,6 +1409,29 @@ function drawElementEffects() {
                 ctx.globalAlpha = fa * 0.45; ctx.strokeStyle = "#8fe0ff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(px, cy, rx * 0.72, ry * 0.72, 0, 0, Math.PI * 2); ctx.stroke();   // (a ripple behind it)
                 ctx.globalAlpha = fa; ctx.fillStyle = "#ffffff";
                 for (let i = 0; i < 16; i++) { const an = i * Math.PI / 8 + ep * 0.7, fx = px + Math.cos(an) * rx, fy = cy - hh - (2 + 5 * Math.abs(Math.sin(i * 2.3 + ep * 6))) * (1 - ep) + Math.sin(an) * ry; ctx.beginPath(); ctx.arc(fx, fy, 1.6 + 0.8 * ((i * 7) % 3), 0, Math.PI * 2); ctx.fill(); }   // (foam and spray along the crest)
+                ctx.restore(); break;
+            }
+            // THE WATER LINE's everyday hits (ELEMENT_ATTACKS.water; the looks the agent's, provisional, for the owner to see). WAVE SPLASH (the Hydra Stone's): a curl of water thrown over the enemy
+            // from its side, its pale crest breaking on it, drops flung up and falling, a ripple on the floor. WATER JET (the Divepod's): a stream of water from its bubble hole to the enemy, a little
+            // arched, thinning as it ends, drops along it and a burst of spray where it lands. Flat shapes only (the effects plan, docs/EFFECTS.md).
+            case "wavesplash": {
+                const ep = Math.min(1, 1 - e.life / (e.maxLife || 24)), cy = py + TILE_H * 0.6, dxw = isoDX((e.x - (e.fx === undefined ? e.x - 1 : e.fx)), (e.y - (e.fy === undefined ? e.y : e.fy))), dyw = isoDY((e.x - (e.fx === undefined ? e.x - 1 : e.fx)), (e.y - (e.fy === undefined ? e.y : e.fy))), L = Math.hypot(dxw, dyw) || 1, ux = dxw / L, uy = dyw / L;
+                const R = e.radius * TILE_W * 0.5, fa = alpha * (1 - ep * ep), sweep = Math.min(1, ep * 2.2), hx = px - ux * R * (1 - sweep), hy = cy - 18 * Math.sin(Math.PI * Math.min(1, ep * 1.6)) - uy * R * (1 - sweep) * 0.5;
+                ctx.save(); ctx.lineCap = "round";
+                ctx.globalAlpha = fa * 0.55; ctx.fillStyle = "#2f8cff"; ctx.beginPath(); ctx.ellipse(hx, hy, R * 0.8, R * 0.45, Math.atan2(uy, ux), Math.PI, 0); ctx.fill();   // (the wave's body)
+                ctx.globalAlpha = fa; ctx.strokeStyle = "#eaf6ff"; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(hx, hy, R * 0.8, R * 0.45, Math.atan2(uy, ux), Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();   // (its crest)
+                ctx.globalAlpha = fa * 0.6; ctx.strokeStyle = "#8fd0ff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(px, cy, R * (0.4 + 0.8 * ep), R * (0.2 + 0.4 * ep), 0, 0, Math.PI * 2); ctx.stroke();   // (the ripple)
+                ctx.fillStyle = "#cfeaff";
+                for (let i = 0; i < 9; i++) { const an = -Math.PI * (0.1 + 0.8 * i / 8), d = R * (0.3 + 1.1 * ep), h = 22 * Math.sin(Math.PI * ep) * (0.6 + 0.4 * Math.sin(i * 2.1)); ctx.globalAlpha = fa; ctx.beginPath(); ctx.arc(px + Math.cos(an) * d, cy + Math.sin(an) * d * 0.5 - h, 2.2, 0, Math.PI * 2); ctx.fill(); }
+                ctx.restore(); break;
+            }
+            case "waterjet": {
+                const ep = Math.min(1, 1 - e.life / (e.maxLife || 20)), tx = isoSX(e.tx, e.ty) + canvas.width / 2, ty = isoSY(e.tx, e.ty) + canvas.height / 2, sy0 = py - 14, ty0 = ty - 10, reach = Math.min(1, ep * 3), tail = Math.max(0, (ep - 0.45) / 0.55);
+                const at = k => { const x = px + (tx - px) * k, y = sy0 + (ty0 - sy0) * k - Math.sin(Math.PI * k) * 14; return [x, y]; };
+                ctx.save(); ctx.lineCap = "round";
+                for (const [w, col, ga] of [[6, "#2f8cff", 0.7], [2.5, "#eaf6ff", 0.9]]) { ctx.globalAlpha = alpha * ga; ctx.strokeStyle = col; ctx.lineWidth = w * (1 - 0.6 * tail); ctx.beginPath(); for (let i = 0; i <= 10; i++) { const k = tail + (reach - tail) * i / 10, q = at(k); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); } ctx.stroke(); }
+                ctx.fillStyle = "#cfeaff"; for (let i = 0; i < 6; i++) { const k = tail + (reach - tail) * ((i * 0.37 + ep * 2) % 1), q = at(k); ctx.globalAlpha = alpha * 0.8; ctx.beginPath(); ctx.arc(q[0] + Math.sin(i * 3.3) * 3, q[1] + Math.cos(i * 2.1) * 3, 1.8, 0, Math.PI * 2); ctx.fill(); }
+                if (reach >= 1) { ctx.globalAlpha = alpha; for (let i = 0; i < 7; i++) { const an = -Math.PI * (0.1 + 0.8 * i / 6), d = 4 + 14 * (ep - 0.33); ctx.beginPath(); ctx.arc(tx + Math.cos(an) * d, ty0 + Math.sin(an) * d * 0.7, 2, 0, Math.PI * 2); ctx.fill(); } }
                 ctx.restore(); break;
             }
             // The Voidstar's MAELSTROM (js/evolution.js maelstrom): a small swirl of purple crystals where it opened (no ring or disc on the floor: the owner, 2026-11-12, "I don't like the purple ring on the ground"): three spiral arms of crystals turning, and crystals

@@ -26,6 +26,7 @@
 - **No screen renames a creature yet**: only a code names one. A rename box (on the unit card or the roster) is the next step if wanted, and the names of followers are not saved yet (only a clone's are).
 - A named clone kept in a **specimen capsule** loses its name (the capsule record, `js/specimen.js`, does not carry it).
 - More codes and gifts (packs, cards, items) are not designed; the table is ready for them.
+- **Planned (Designed, not built): "WATER" gives a water egg** (the owner, 2026-11-29: the first water followers come from a code card that gives a water egg; of the word: "Water is good"). It is the water line's stage 5 (`WATER-LINE.md` §13.6); it waits for the water egg's sprite and water energy cards. Who may redeem it, and whether every time, are open (`OPEN-QUESTIONS.md`, "The water line").
 
 ## Files and tests
 `js/redeem.js` (new), `js/cardsui.js`, `js/levels.js`, `js/mutator.js`, `js/facilitysave.js`, `js/facilityplay.js`, `js/game.js`, `game.html` (the script, the box's style). `tests/redeem.js` (9 checks: the gift and its level, kind and name; the Mutator's primary clone; case and spaces and every time; unknown and empty codes; a clone out or before a run; the name's cleaning; a clone's name through the save; the shop tab's box and that it does not speak of saving or of once).

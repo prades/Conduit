@@ -92,10 +92,11 @@ const PRIMARY_STATUS_CHANCE = 0.25;
 // (it slowed); SUNDEW's sting POISONS on EVERY hit (it slowed, a quarter of the time); the FROST MAW's bite slows HALF the time (a quarter). PRIMARY_STATUS_ODDS: a form's own chance, where it is not the usual one.
 const PRIMARY_STATUS_ODDS = { sundew: 1, maw: 0.5 };
 const PRIMARY_STATUS = { thunderhead: "stun", electroskink: "stun", staticorb: "stun", jellyram: "stun", maw: "slow", rimestar: "slow", hornshell: "glitch", sundew: "poison",
-    seeper: "poison", rotshard: "poison", shrub: "poison", voidstar: "blind", mimic: "blind", embercowl: "burn", quillstone: "burn" };
+    seeper: "poison", rotshard: "poison", shrub: "poison", voidstar: "blind", mimic: "blind", embercowl: "burn", quillstone: "burn",
+    hydrastone: "soak", tidestrider: "soak", divepod: "soak" };   // (THE WATER LINE, the owner, 2026-11-29: each one's everyday hit SOAKS; the Divepod, a Technician, carries one though Technicians had none)
 const PRIMARY_STATUS_FX = { stun: { frames: 45, text: "STUN", col: "#ffee55" }, slow: { frames: 120, factor: 0.6, text: "SLOW", col: "#aeeaff" }, poison: { frames: 180, factor: 0.6, text: "POISON", col: "#8cff5a" },
     blind: { frames: 60, text: "BLIND", col: "#cfd8e3" }, glitch: { frames: 30, text: "GLITCH", col: "#fff27a" }, burn: { frames: 180, tick: 0.05, text: "BURN", col: "#ff8844" },
-    soak: { frames: 180, text: "SOAKED", col: "#5fb4ff" } };   // (SOAKED, below: its slow and its electric extra are SOAKED's own; no form carries it yet, docs/WATER-LINE.md stage 2)
+    soak: { frames: 180, text: "SOAKED", col: "#5fb4ff" } };   // (SOAKED, below: its slow and its electric extra are SOAKED's own; the three water forms carry it, docs/WATER-LINE.md stage 2)
 // SOAKED (docs/WATER-LINE.md, docs/COMBAT.md §6; the owner, 2026-11-29: "Let's make soaked mean that you're slowed and you take extra damage from electric attacks"): a soaked unit is SLOWED (the game's
 // slow, applySlow, at `slow`, as the primary attacks' slow; a stronger slow it has is kept) and the ELECTRIC part of a hit on it does ×`electric` (js/damage.js dmgApply; a plain electric hit, all of it:
 // js/helpers.js applyDamage). Refreshed, never stacked: the longer time wins. Its own timer, `soaked` frames (statusTimersStep, with what changes what is done to it). THE NUMBERS ARE THE AGENT'S,
