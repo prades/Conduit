@@ -42413,6 +42413,66 @@ function view3dLowCam() {
     return { U, K, wrap, wrapMat, place, far, tessellate, room(id) { inRoom.room = id || null; }, pose, drop, toScreen, toFloor, below, aim, pivot: () => U.lowPivot.value, fwd: () => U.lowFwd.value, k: () => U.lowK.value, horizon: () => H, culled: () => { const n = culled; culled = 0; return n; }, missed: () => missed.slice() };
 }
 ;
+/* view3d/dummy.js */
+function view3dDummy(T) {
+    const std = (c, rough, metal) => new T.MeshStandardMaterial({ color: new T.Color(c), roughness: rough, metalness: metal || 0 });
+    const steel = std('#9aa7b4', 0.4, 0.75), dark = std('#2c3540', 0.6, 0.5), teal = std('#19e6c1', 0.45, 0.1), canvas = std('#d8c29a', 0.92), canvasDk = std('#b89f74', 0.95), strap = std('#3b2f27', 0.85), white = std('#f2efe6', 0.8), red = std('#d8463a', 0.7);
+    const at = (m, x, y, z) => { m.position.set(x, y, z); return m; };
+    const holder = new T.Group(), sway = new T.Group();
+    holder.add(sway);
+    holder.add(at(new T.Mesh(new T.CylinderGeometry(0.3, 0.33, 0.07, 24), dark), 0, 0.035, 0));
+    holder.add(at(new T.Mesh(new T.CylinderGeometry(0.31, 0.31, 0.018, 24), teal), 0, 0.075, 0));
+    holder.add(at(new T.Mesh(new T.CylinderGeometry(0.1, 0.13, 0.08, 16), steel), 0, 0.12, 0));
+    sway.add(at(new T.Mesh(new T.CylinderGeometry(0.035, 0.04, 0.62, 12), steel), 0, 0.42, 0));
+    sway.add(at(new T.Mesh(new T.CylinderGeometry(0.06, 0.06, 0.05, 12), dark), 0, 0.5, 0));
+    const prof = [];
+    for (let i = 0; i <= 12; i++) {
+        const t = i / 12, y = 0.52 + t * 0.56, r = 0.16 + 0.07 * Math.sin(Math.PI * Math.pow(t, 0.8)) - (t > 0.92 ? (t - 0.92) * 1.2 : 0);
+        prof.push(new T.Vector2(Math.max(0.02, r), y));
+    }
+    const body = new T.Mesh(new T.LatheGeometry(prof, 18), canvas);
+    sway.add(body);
+    for (const [y, r] of [[0.6, 0.185], [0.78, 0.232], [0.96, 0.214]])
+        sway.add(at(new T.Mesh(new T.CylinderGeometry(r, r, 0.035, 18), strap), 0, y, 0));
+    const ring = (r0, r1, m, dx) => { const g = new T.RingGeometry(r0, r1, 24); g.rotateY(Math.PI / 2); return at(new T.Mesh(g, m), 0.232 + dx, 0.87, 0); };
+    sway.add(ring(0.1, 0.13, red, 0.001));
+    sway.add(ring(0.06, 0.1, white, 0.002));
+    sway.add(ring(0.03, 0.06, red, 0.003));
+    {
+        const g = new T.CircleGeometry(0.03, 16);
+        g.rotateY(Math.PI / 2);
+        sway.add(at(new T.Mesh(g, teal), 0.236, 0.87, 0));
+    }
+    {
+        const bar = new T.Mesh(new T.CylinderGeometry(0.028, 0.028, 0.78, 10), steel);
+        bar.rotation.x = Math.PI / 2;
+        sway.add(at(bar, 0, 0.94, 0));
+    }
+    for (const s of [-1, 1]) {
+        const pad = new T.Mesh(new T.CylinderGeometry(0.06, 0.06, 0.2, 12), canvasDk);
+        pad.add(at(new T.Mesh(new T.SphereGeometry(0.06, 12, 8), canvasDk), 0, 0.1, 0));
+        pad.add(at(new T.Mesh(new T.SphereGeometry(0.06, 12, 8), canvasDk), 0, -0.1, 0));
+        pad.rotation.x = Math.PI / 2;
+        sway.add(at(pad, 0, 0.94, s * 0.32));
+        sway.add(at(new T.Mesh(new T.CylinderGeometry(0.066, 0.066, 0.03, 12), strap), 0, 0.94, s * 0.3).rotateX(Math.PI / 2));
+    }
+    sway.add(at(new T.Mesh(new T.CylinderGeometry(0.05, 0.06, 0.06, 12), canvasDk), 0, 1.1, 0));
+    const head = new T.Mesh(new T.SphereGeometry(0.125, 18, 14), canvas);
+    head.scale.set(1, 1.08, 1);
+    sway.add(at(head, 0, 1.24, 0));
+    {
+        const seam = new T.Mesh(new T.TorusGeometry(0.126, 0.007, 6, 28), strap);
+        seam.rotation.x = Math.PI / 2;
+        sway.add(at(seam, 0, 1.24, 0));
+    }
+    sway.add(at(new T.Mesh(new T.ConeGeometry(0.035, 0.07, 10), canvasDk), 0, 1.38, 0));
+    holder.traverse(o => { if (o.isMesh) {
+        o.castShadow = true;
+        o.receiveShadow = true;
+    } });
+    return { holder, sway };
+}
+;
 /* view3d/fields.js */
 function battleFieldsMake(scene, liftAt, left) {
     const W0 = { x: 0, y: 0 };
@@ -42796,66 +42856,6 @@ function battleFieldsMake(scene, liftAt, left) {
         return live.size;
     }
     return { step, kinds: Object.keys(MAKE), get size() { return live.size; } };
-}
-;
-/* view3d/dummy.js */
-function view3dDummy(T) {
-    const std = (c, rough, metal) => new T.MeshStandardMaterial({ color: new T.Color(c), roughness: rough, metalness: metal || 0 });
-    const steel = std('#9aa7b4', 0.4, 0.75), dark = std('#2c3540', 0.6, 0.5), teal = std('#19e6c1', 0.45, 0.1), canvas = std('#d8c29a', 0.92), canvasDk = std('#b89f74', 0.95), strap = std('#3b2f27', 0.85), white = std('#f2efe6', 0.8), red = std('#d8463a', 0.7);
-    const at = (m, x, y, z) => { m.position.set(x, y, z); return m; };
-    const holder = new T.Group(), sway = new T.Group();
-    holder.add(sway);
-    holder.add(at(new T.Mesh(new T.CylinderGeometry(0.3, 0.33, 0.07, 24), dark), 0, 0.035, 0));
-    holder.add(at(new T.Mesh(new T.CylinderGeometry(0.31, 0.31, 0.018, 24), teal), 0, 0.075, 0));
-    holder.add(at(new T.Mesh(new T.CylinderGeometry(0.1, 0.13, 0.08, 16), steel), 0, 0.12, 0));
-    sway.add(at(new T.Mesh(new T.CylinderGeometry(0.035, 0.04, 0.62, 12), steel), 0, 0.42, 0));
-    sway.add(at(new T.Mesh(new T.CylinderGeometry(0.06, 0.06, 0.05, 12), dark), 0, 0.5, 0));
-    const prof = [];
-    for (let i = 0; i <= 12; i++) {
-        const t = i / 12, y = 0.52 + t * 0.56, r = 0.16 + 0.07 * Math.sin(Math.PI * Math.pow(t, 0.8)) - (t > 0.92 ? (t - 0.92) * 1.2 : 0);
-        prof.push(new T.Vector2(Math.max(0.02, r), y));
-    }
-    const body = new T.Mesh(new T.LatheGeometry(prof, 18), canvas);
-    sway.add(body);
-    for (const [y, r] of [[0.6, 0.185], [0.78, 0.232], [0.96, 0.214]])
-        sway.add(at(new T.Mesh(new T.CylinderGeometry(r, r, 0.035, 18), strap), 0, y, 0));
-    const ring = (r0, r1, m, dx) => { const g = new T.RingGeometry(r0, r1, 24); g.rotateY(Math.PI / 2); return at(new T.Mesh(g, m), 0.232 + dx, 0.87, 0); };
-    sway.add(ring(0.1, 0.13, red, 0.001));
-    sway.add(ring(0.06, 0.1, white, 0.002));
-    sway.add(ring(0.03, 0.06, red, 0.003));
-    {
-        const g = new T.CircleGeometry(0.03, 16);
-        g.rotateY(Math.PI / 2);
-        sway.add(at(new T.Mesh(g, teal), 0.236, 0.87, 0));
-    }
-    {
-        const bar = new T.Mesh(new T.CylinderGeometry(0.028, 0.028, 0.78, 10), steel);
-        bar.rotation.x = Math.PI / 2;
-        sway.add(at(bar, 0, 0.94, 0));
-    }
-    for (const s of [-1, 1]) {
-        const pad = new T.Mesh(new T.CylinderGeometry(0.06, 0.06, 0.2, 12), canvasDk);
-        pad.add(at(new T.Mesh(new T.SphereGeometry(0.06, 12, 8), canvasDk), 0, 0.1, 0));
-        pad.add(at(new T.Mesh(new T.SphereGeometry(0.06, 12, 8), canvasDk), 0, -0.1, 0));
-        pad.rotation.x = Math.PI / 2;
-        sway.add(at(pad, 0, 0.94, s * 0.32));
-        sway.add(at(new T.Mesh(new T.CylinderGeometry(0.066, 0.066, 0.03, 12), strap), 0, 0.94, s * 0.3).rotateX(Math.PI / 2));
-    }
-    sway.add(at(new T.Mesh(new T.CylinderGeometry(0.05, 0.06, 0.06, 12), canvasDk), 0, 1.1, 0));
-    const head = new T.Mesh(new T.SphereGeometry(0.125, 18, 14), canvas);
-    head.scale.set(1, 1.08, 1);
-    sway.add(at(head, 0, 1.24, 0));
-    {
-        const seam = new T.Mesh(new T.TorusGeometry(0.126, 0.007, 6, 28), strap);
-        seam.rotation.x = Math.PI / 2;
-        sway.add(at(seam, 0, 1.24, 0));
-    }
-    sway.add(at(new T.Mesh(new T.ConeGeometry(0.035, 0.07, 10), canvasDk), 0, 1.38, 0));
-    holder.traverse(o => { if (o.isMesh) {
-        o.castShadow = true;
-        o.receiveShadow = true;
-    } });
-    return { holder, sway };
 }
 ;
 /* view3d/gameview.js */

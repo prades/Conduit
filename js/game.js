@@ -1076,7 +1076,7 @@ function render() {
 
         if (obj.type==='player') {
             if (player._flight && typeof techFlightLift === "function") py -= techFlightLift(player);   // (carried by a Kinetic Launcher you are drawn up in the air: js/techabilities.js)
-            if (!(typeof attractOn === "function" && attractOn()) && !(typeof showcaseOn === "function" && showcaseOn())) drawPlayer({x:px,y:py});   // (the website's background has no one standing in it: the player is only its camera, js/attract.js)
+            if (!(typeof showcaseOn === "function" && showcaseOn())) if (!(typeof attractOn === "function" && attractOn())) drawPlayer({x:px,y:py});   // (the website's background has no one standing in it: the player is only its camera, js/attract.js)
         }
         else if (obj.type==='fp') {
             drawFacilityItem(obj);

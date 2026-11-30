@@ -9988,11 +9988,11 @@ function _drawVirus(actor, px, py, drawCtx) {
         _virusCountFrame = frame;
     }
     _virusesCounting++;
-    const _bare = (typeof attractOn === "function" && attractOn()) || !!actor.showcase || !!actor.showcaseDummy;
-    const _bvHud = typeof battleHidesUnitHud === "function" && battleHidesUnitHud(actor);
+    const _bare = typeof attractOn === "function" && attractOn();
+    const _bvHud = (typeof battleHidesUnitHud === "function" && battleHidesUnitHud(actor)) || !!actor.showcase || !!actor.showcaseDummy;
     if (!_bare && !_bvHud)
         drawHealthBar(px - 14, py - 76, 28, 6, actor.health, actor.maxHealth, drawCtx, actor.team === "green", typeof unitLagPct === "function" ? unitLagPct(actor) : 0);
-    if (!_bare && actor.isFollower && actor.team === "green")
+    if (!_bare && !actor.showcase && !actor.showcaseDummy && actor.isFollower && actor.team === "green")
         drawXpBar(px - 14, py - 69, 28, 3, actor, drawCtx);
     if (!_bare && !_bvHud && typeof drawUnitTag === "function")
         drawUnitTag(actor, px, py - 87, drawCtx);
@@ -62398,8 +62398,9 @@ function render() {
             if (obj.type === 'player') {
                 if (player._flight && typeof techFlightLift === "function")
                     py -= techFlightLift(player);
-                if (!(typeof attractOn === "function" && attractOn()) && !(typeof showcaseOn === "function" && showcaseOn()))
-                    drawPlayer({ x: px, y: py });
+                if (!(typeof showcaseOn === "function" && showcaseOn()))
+                    if (!(typeof attractOn === "function" && attractOn()))
+                        drawPlayer({ x: px, y: py });
             }
             else if (obj.type === 'fp') {
                 drawFacilityItem(obj);
