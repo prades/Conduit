@@ -1551,6 +1551,22 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             const old = D.hand.slice(); __round(); const H2 = cardBattleHand(f); o.newHand = H2.length; o.discarded = old.every(c => D.hand.indexOf(c) < 0 && (D.discard.indexOf(c) >= 0 || D.deck.indexOf(c) >= 0));   /* (out of the hand, in the discards, or back in the deck when the discards were shuffled in during that deal: it was discard.length >= 3, which a reshuffle in the same deal made false now and then) */ let ok = true; for (let i = 0; i < 12; i++) { _cbDeal(f); if (D.deck.length + D.hand.length + D.discard.length !== total || D.hand.length !== 3) ok = false; } o.kept = ok; return o; })()`);
         same(r.block, false, 'a card not in the hand'); same(r.walk, true, 'MOVE is there'); same(r.basic, true, 'a dealt card'); same(r.newHand, 3, 'the next round\'s hand'); same(r.discarded, true, 'the old hand discarded'); same(r.kept, true, 'cards lost or a short hand over 12 deals');
     });
+    check('A MAGE\'S CHARGE UNDER THE DEAL (the owner, 2026-11-30: "whenever they\'re charging up an attack. It doesn\'t let them use the attack the next turn"): its basic attack and its second attack, charged, go off on their own at its next turn though the new hand it was dealt does not hold that card', () => {
+        const r = J(`(function(){ const out = {};
+            for (const [kind, id] of [['basic', null], ['move', 'static_vortex']]) {
+                const { f, a } = __deal(1); CARD_BATTLE.byClass = true; CARD_BATTLE.showAll = true; f.evolved = 'thunderhead'; f.element = 'electric'; f.role = 'sniper'; energyFill(f); _cb.decks.delete(f); _cbDeal(f);
+                const D = _cb.decks.get(f); D.hand = [{ kind, id }, { kind: 'block', id: null }, { kind: 'block', id: null }];
+                const h0 = a.health, played = cardBattlePlay(f, kind, id, a), charging = !!_cb.charge.get(f), turns = charging ? _cb.charge.get(f).left : 0;
+                const r0 = _cb.round; let dealt = false, fired = false;
+                for (let i = 0; i < 6000 && !fired; i++) { __live(1); const T = _cb.turn;
+                    if (!dealt && T && T.who === 'you' && _cb.round > r0 && _cb.charge.has(f) && _cb.charge.get(f).left <= 0) { D.hand = [{ kind: 'block', id: null }, { kind: 'block', id: null }, { kind: 'block', id: null }]; dealt = true; }   /* (its new hand without the charged card) */
+                    if (dealt && T && T.who === 'act' && T.f === f && T.kind === kind) fired = true; }
+                for (let i = 0; i < 900 && cardBattleTurnInfo() && cardBattleTurnInfo().who === 'act'; i++) __live(1);
+                out[kind] = [played, charging, turns > 0, dealt, fired, !_cb.charge.has(f), a.health < h0].join(); cardBattleReset(); }
+            return out; })()`);
+        same(r.basic, 'true,true,true,true,true,true,true', 'the basic attack: played, charging, for a turn or more, its new hand without it, fired at its turn, its charge spent, it hit');
+        same(r.move, 'true,true,true,true,true,true,true', 'STATIC VORTEX: the same');
+    });
     check('a second attack still recharging is not dealt, another in its place (the owner: "1 yes"); ready again, it is dealt once more', () => {
         const r = J(`(function(){ const { f } = __deal(2), o = {}, mv = _cbAllCards(f).find(c => c.kind === 'move'); if (!mv) return { none: true }; let m = _cb.cd.get(f); if (!m) { m = {}; _cb.cd.set(f, m); } m[mv.id] = 3;
             let seen = 0, short = 0; for (let i = 0; i < 20; i++) { const H = _cbDeal(f); if (H.some(c => c.kind === 'move' && c.id === mv.id)) seen++; if (H.length !== 3) short++; } o.whileCooling = seen; o.short = short;

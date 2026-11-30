@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-11-30
 
+### Build `2026-11-17fi` · branch `claude/friendly-thompson-w581x0` · a Mage's charged attack goes off again
+- **The report** (the owner, 2026-11-30): "Something's messed up with the mages whenever they're charging up an attack. It doesn't let them use the attack the next turn."
+- **What was wrong:** with the dealt hands (`DEALT-CARDS.md`), a charged attack was looked for in the new hand its follower was dealt at the next round. That hand seldom held the same card again, so the charge was spent and the turn passed with nothing fired. This hit every Mage's basic and second attack, and every Technician's second attack.
+- **Now:** a charged attack goes off at its follower's next turn from its own cards, whatever the new hand holds, as `CARD-BATTLES.md` §2.55 has it. `js/cardbattle.js` (`_cbChargeFire`, `cardBattlePlay`).
+- **Verified:** a new check in `tests/cardbattle.js` ("A MAGE'S CHARGE UNDER THE DEAL": a Thunderhead's CHAIN LIGHTNING and STATIC VORTEX each charged, its next hand dealt without that card, each fires at its turn and hits). It failed before the fix and passes after; the whole battle suite passes. **Not playtested on an iPad.**
+
 ### Build `2026-11-17fh` · branch `claude/start-game-project-HSh7Z` · Conduit cards: the cube plays first, with a card of its class
 - **The ask** (the owner, 2026-11-30): "I like the conduit cards"; "I think we should have class cards. And the mutator always has the serum, and the gunslinger always has shoot or smash"; the cube first; with no serum, no serum card.
 - **What it does:** in a card battle the cube's turn opens your round, for every class. Beside its own cards (SHOOT and SMASH; HEALING SERUM while it carries one) it has its class's Conduit card, dropped on your followers: LINK (Gunslinger: every enemy on the hexes between two followers is hit by both), TRANSFER (Technomancer: one follower's Ultimate charge to another), GROUND (Mutator: a follower's harmful statuses gone). `docs/DEALT-CARDS.md` §2.14-§2.18, §3.3, §4.9.

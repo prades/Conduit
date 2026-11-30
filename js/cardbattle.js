@@ -1141,7 +1141,9 @@ function cardBattlePlay(f, kind, id, target, fire) {
     if (live.indexOf(target) < 0) target = _cbNearest(f, live);
     if (aimK === "tile" && !aim) { const q = _cbSq(target), h = cardHex(q[0], q[1]); aim = { x: h[0], y: h[1], tile: true }; }
     if (aimK === "foe") aim = target;
-    const card = chance ? { ready: true } : cardBattleCards(f).find(c => c.kind === kind && (kind !== "move" || c.id === id));
+    // A CHARGED ATTACK GOES OFF (the owner, 2026-11-30, of a Mage: "whenever they're charging up an attack. It doesn't let them use the attack the next turn"): it was its card when it was played; the hand
+    // dealt since (THE DEAL, docs/DEALT-CARDS.md) seldom holds it again, and it was looked for there, so the charge was spent and nothing went off. A charge's card is any of its own (_cbAllCards)
+    const card = chance ? { ready: true } : (fire === "charged" ? _cbAllCards(f) : cardBattleCards(f)).find(c => c.kind === kind && (kind !== "move" || c.id === id));
     if (!card || (!card.ready && !fire)) return false;
     const aimSq = t => t && t.tile && Number.isFinite(t.x) && Number.isFinite(t.y) ? cardHex(t.x, t.y) : null;
     const say = w => { _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " · " + w, until: _cbF() + 120 }; _cbRefresh(); return false; };   // (said in the banner for 2 s: words over the world wait while the battle's camera is up, js/drops.js)
@@ -1265,7 +1267,7 @@ function _cbWaitBeat() {
 function _cbChargeFire() {   // the follower whose turn it is has its charge done: its attack fires on its own
     const T = _cb.turn; if (!T || T.who !== "you") return false; const f = _cbCurrent(), c = f && _cb.charge.get(f); if (!c || c.left > 0) return false;
     _cb.charge.delete(f); const live = _cb.foes.filter(_cbFoeOk), aim = c.aim && c.aim.tile ? c.aim : (live.indexOf(c.target) >= 0 ? c.target : null);
-    if (cardBattlePlay(f, c.kind, c.id, aim, true)) return true;
+    if (cardBattlePlay(f, c.kind, c.id, aim, "charged")) return true;   // ("charged": the card it charged, whether or not the hand dealt since holds it: below)
     _cb.acted.add(f); _cbAfterAct(_cbF()); return true;   // (it could not fire after all: its turn passes)
 }
 function _cbTurnTick() {
