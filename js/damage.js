@@ -133,7 +133,7 @@ function dmgFormType(f, which) {
 function dmgSubclass(f) { const id = dmgFormId(f); return id && typeof EQUIP_FORM_SUBCLASS !== "undefined" ? (EQUIP_FORM_SUBCLASS[id] || null) : null; }
 // The row a target is hit by: a creature's or a clone's race, a follower's subclass; none for the player, an egg, a turret or the Crystal
 function dmgRow(t) {
-    if (!t) return null;
+    if (!t || t.showcaseDummy) return null;   // (THE CATALOG'S DUMMY takes every type plainly: js/showcase.js)
     if (t.isFollower && !t.isClone) { const s = dmgSubclass(t); return s ? DMG_SUBCLASS[s] || null : null; }
     if (t.speciesName && DMG_RACE[t.speciesName]) return DMG_RACE[t.speciesName];
     return null;

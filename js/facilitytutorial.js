@@ -93,6 +93,7 @@ function _fpExtraLight(x, y, keys) {
 
 // each frame (from facilityDrawItems): say what is going on, once
 function facilityTutorialTick() {
+    if (typeof showcaseOn === "function" && showcaseOn()) { showcaseTick(); return; }   // the catalog's stage: no pickups, stations, portals, relays, director, bosses, raids, save or spawns (js/showcase.js)
     if (typeof attractOn === "function" && attractOn()) { attractTick(); return; }   // the website's background: no pickups, stations, portals, relays, director, save or creatures (js/attract.js)
     facilityPickupTick();
     if (typeof playerCombatTick === "function") playerCombatTick();   // the bars come back out of danger (js/playercombat.js)

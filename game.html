@@ -2029,6 +2029,11 @@
     html.attract, html.attract body { background: #000; overflow: hidden; cursor: none; }
     html.attract body { visibility: hidden; }
     html.attract #cavernCanvas { visibility: visible; }
+    /* THE CATALOG'S STAGE (?testchamber&showcase, js/showcase.js; catalog.html holds it in a frame): the picture and nothing else, every touch the stage's */
+    html.showcase, html.showcase body { background: #0b1220; overflow: hidden; }
+    html.showcase body { visibility: hidden; }
+    html.showcase #cavernCanvas, html.showcase #view3dCanvas { visibility: visible; touch-action: none; }
+    html.showcase #startupOverlay { display: none; }
 
     /* ── THE START SCREEN (js/init.js, docs/STARTUP.md) ──
        Plain DOM, in the page from its first byte: it shows while the scripts load, covers everything (the game's own panels reach z-index 10000, the crash panels are 99999), takes every touch, and goes when the game
@@ -2809,6 +2814,7 @@ if (!CanvasRenderingContext2D.prototype.roundRect) {
 <script src="js/fluxmove.js?v=2026-11-17ex"></script>
 <script src="js/fluxlab.js?v=2026-11-17ex"></script>
 <script src="js/testchamber.js?v=2026-11-17ex"></script>
+<script src="js/showcase.js?v=2026-11-17ex"></script>
 <script src="js/puzzles.js?v=2026-11-17ex"></script>
 <script src="js/quests.js?v=2026-11-17ex"></script>
 <script src="js/bosses.js?v=2026-11-17ex"></script>
@@ -2834,7 +2840,7 @@ if (!CanvasRenderingContext2D.prototype.roundRect) {
                  "js/predator.js": "Predator", "js/commands.js": "openInfoPanel", "js/draw.js": "drawNPC", "js/view3d.js": "VIEW3D", "js/bugs3d.js": "drawBug3D", "js/levels.js": "levelFactor", "js/evopack.js": "EVO_PACK", "js/evolution.js": "evolutionTick",
                  "js/battleview.js": "BATTLE_VIEW", "js/cardbattle.js": "CARD_BATTLE", "js/cardshapes.js": "CARD_SHAPES", "js/cardults.js": "CARD_ULTS", "js/sewerdungeonmap.js": "SEWER_DUNGEON_MAP", "js/hexfloormap.js": "HEX_FLOOR_MAP", "js/clone.js": "openCloneMenu", "js/redeem.js": "redeemTry", "js/commandcenter.js": "ccOpen", "js/cards.js": "EQUIP", "js/energy.js": "ENERGY", "js/energygem.js": "ENERGY_WORLD", "js/cardart.js": "CARD_ART", "js/fx3d.js": "FX3D", "js/caveatlas.js": "CAVE_ATLAS", "js/caverubble.js": "CAVE_RUBBLE", "js/cavewalls.js": "caveWallDraw", "js/cardsui.js": "cardsOpen", "js/infodex.js": "infoEntries", "js/classes.js": "CLASSES", "js/inventory.js": "invToggle", "js/weapons.js": "WEAPONS", "js/mutator.js": "MUTATOR", "js/specimen.js": "SPECIMEN", "js/serum.js": "SERUM", "js/playercombat.js": "PLAYER_COMBAT", "js/technomancer.js": "TECHNO", "js/playercards.js": "playerRoundHit",
                  "js/nestways.js": "nestWaysBlast", "js/chests.js": "CHESTS", "js/conversion.js": "convertOpen", "js/stations.js": "facilityStationsStart", "js/tutorial.js": "TUT", "js/dialogue.js": "DIALOGUE", "js/questbox.js": "QUESTBOX", "js/facilitymap.js": "FACILITY_MAP", "js/facility.js": "facilityValidate", "js/facilityplay.js": "facilityPlayStart",
-                 "js/facilitynet.js": "facilityNetState", "js/population.js": "SPAWN_TABLES", "js/facilityspawn.js": "facilitySpawnTick", "js/crystalpower.js": "CRYSTAL_POWER", "js/antraids.js": "RAID", "js/party.js": "PARTY", "js/techabilities.js": "TECH_AB", "js/fluxmove.js": "FLUX", "js/fluxlab.js": "FLUX_LAB", "js/testchamber.js": "TEST_CHAMBER", "js/puzzles.js": "PUZZLES", "js/quests.js": "QUEST_PURIFY", "js/bosses.js": "BOSS_ENCOUNTERS", "js/potion.js": "POTION", "js/sidequest.js": "SIDEQUEST", "js/breeding.js": "BREED", "js/mixtool.js": "mixToolRender", "js/targeting.js": "TARGET", "js/game.js": "render" };
+                 "js/facilitynet.js": "facilityNetState", "js/population.js": "SPAWN_TABLES", "js/facilityspawn.js": "facilitySpawnTick", "js/crystalpower.js": "CRYSTAL_POWER", "js/antraids.js": "RAID", "js/party.js": "PARTY", "js/techabilities.js": "TECH_AB", "js/fluxmove.js": "FLUX", "js/fluxlab.js": "FLUX_LAB", "js/testchamber.js": "TEST_CHAMBER", "js/showcase.js": "SHOWCASE", "js/puzzles.js": "PUZZLES", "js/quests.js": "QUEST_PURIFY", "js/bosses.js": "BOSS_ENCOUNTERS", "js/potion.js": "POTION", "js/sidequest.js": "SIDEQUEST", "js/breeding.js": "BREED", "js/mixtool.js": "mixToolRender", "js/targeting.js": "TARGET", "js/game.js": "render" };
     var missing = (window.__bootFailed || []).slice();
     // A stale cached copy of config.js (from another build) is as good as missing.
     try { if ((0, eval)("BUILD_VERSION") !== window.__PAGE_BUILD) missing.push("js/config.js (an old copy from another build)"); }

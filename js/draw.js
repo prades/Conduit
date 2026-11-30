@@ -995,6 +995,7 @@ function _drawPredatorBody(actor, px, py, drawCtx) {
 // Its health bar, level tag, ability charge, ally bracket and shield bar —
 // shared by every body (the beetle's is js/beetle3d.js).
 function _drawPredatorBars(actor, px, py, drawCtx) {
+    if (actor.showcase || actor.showcaseDummy) return;   // (the catalog's stage: nothing over its two, js/showcase.js)
     const _isAllyPred = actor.team === "green" || actor.isClone;
     if (!_isAllyPred && typeof spiderLurking === "function" && spiderLurking(actor)) return;   // (lurking at cover: nothing over it gives it away)
     const _bvHud = typeof battleHidesUnitHud === "function" && battleHidesUnitHud(actor);   // the battle view: its health on the floor, no name over it (js/battleview.js)
@@ -1387,7 +1388,7 @@ function _drawVirus(actor, px, py, drawCtx) {
     // How many were drawn last frame — the crowd test for the bubbles.
     if (_virusCountFrame !== frame) { _virusesOnScreen = _virusesCounting; _virusesCounting = 0; _virusCountFrame = frame; }
     _virusesCounting++;
-    const _bare = typeof attractOn === "function" && attractOn();   // (the website's background: a searcher wears no bar and no name, js/attract.js)
+    const _bare = (typeof attractOn === "function" && attractOn()) || !!actor.showcase || !!actor.showcaseDummy;   // (the catalog's stage too, js/showcase.js) (the website's background: a searcher wears no bar and no name, js/attract.js)
     const _bvHud = typeof battleHidesUnitHud === "function" && battleHidesUnitHud(actor);   // the battle view: its health on the roster, no name over it (js/battleview.js)
     if (!_bare && !_bvHud) drawHealthBar(px-14, py-76, 28, 6, actor.health, actor.maxHealth, drawCtx, actor.team === "green", typeof unitLagPct === "function" ? unitLagPct(actor) : 0);
     if (!_bare && actor.isFollower && actor.team === "green") drawXpBar(px-14, py-69, 28, 3, actor, drawCtx);   // its XP, thin, under the health bar (js/levels.js xpProgress)

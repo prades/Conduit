@@ -774,7 +774,7 @@ function cardBattleReticles() {
     if (V) _cbFoeTileDraw(V);   // (the enemy a dragged card is over: its square lit)   // (a card being dragged: its squares lit on the floor, under the reticles, §2.48)
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.strokeStyle = "#ff4a3a"; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.globalAlpha = 0.9;
     for (const a of _cb.foes) {
-        if (!_cbFoeOk(a)) continue;
+        if (!_cbFoeOk(a) || a.showcase || a.showcaseDummy) continue;   // (THE CATALOG'S STAGE: no marks and no bar on its two, js/showcase.js)
         let x, y, r = 26;
         if (V) { if (typeof V.has === "function" && !V.has(a) && !(typeof view3dDrawn2D === "function" && view3dDrawn2D(a))) continue;   // (a body the view draws, or one drawn in 2D over the picture: js/view3d.js _view3dBattle2D)
             const top = typeof V.top === "function" ? V.top(a) : 22, L = cardBattleLift(a.x, a.y), p = V.screenNow(a.x, a.y, L), q = V.screenNow(a.x, a.y, L + top), e = V.screenNow(a.x + 1, a.y, L); x = (p[0] + q[0]) / 2; y = (p[1] + q[1]) / 2;   // (L: its floor's height, cardBattleLift)
@@ -1169,6 +1169,7 @@ function _cbNextFoe() {
     const ok = t => t && !t.dead && !(t.health <= 0) && (typeof predatorPreyOk !== "function" || predatorPreyOk(T.a, t));
     while (T.queue.length) {
         const a = T.queue.shift(); if (!_cbFoeOk(a)) continue;
+        if (a.showcaseDummy) continue;   // (THE CATALOG'S DUMMY takes no turn: js/showcase.js)
         a._cbBlock = false;   // (its block ends as its own turn comes: ENEMIES BLOCK TOO, below)
         T.a = a; const live = ours.filter(ok), lure = !T.run ? _cbLure(a, live) : null, gr = !T.run && !lure ? _cbGrudge(a, live) : null;   // (DRAWN, §2.48: to the card that drew it; else THE FOCUS, §2.46: whoever has hurt it most)
         const prey = lure || gr || (!T.run && _cb.lay ? _cbFront(a, live) : ok(a.currentTarget) && ours.indexOf(a.currentTarget) >= 0 ? a.currentTarget : _cbNearest(a, live));   // (none: THE FRONT LINE, §2.40, the one in front of it; RUN's last hits as before, §2.16)
@@ -1249,6 +1250,7 @@ function cardBattleFighters() { if (_cb.phase === "off") return []; const out = 
 // THE CAMERA, for the 3D view (view3d/gameview.js): null out of a battle; else how far in (k, eased), where it looks, how low, how turned, how near
 function cardBattleCam() {
     if (_cb.k <= 0.0001) return null;
+    { const SC = typeof showcaseCam === "function" ? showcaseCam() : null; if (SC) return { k: _cbSmooth(_cb.k), x: SC.x, y: SC.y, pitch: SC.pitch, yaw: CARD_BATTLE.yaw, zoom: SC.zoom, dir: SC.dir, side: true }; }   // (THE CATALOG'S STAGE: on the two, turned and zoomed by the finger, js/showcase.js)
     if (_cb.intro && _cb.intro.foe && !_cb.lay) { const a = _cb.intro.foe; const P = typeof player !== "undefined" && player ? player : a; return { k: _cbSmooth(_cb.k), x: a.x, y: a.y, pitch: CARD_BATTLE.intro.pitch * Math.PI / 180, yaw: CARD_BATTLE.yaw, zoom: CARD_BATTLE.intro.zoom, dir: Math.atan2(P.y - a.y, P.x - a.x) + 0.35, side: true }; }   /* (the attack's moment: a camera down on the ground, near, on the side the attacker came at you from, looking up at it) */
     const L = _cb.lay;   // (lined up: it looks across the line, from one side or the other, whichever is the nearer turn: view3d/gameview.js)
     let x = _cb.cx, y = _cb.cy;

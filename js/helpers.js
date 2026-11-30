@@ -307,6 +307,7 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     }
     // EQUIP CARDS (js/cards.js): an effect on the hit, from a follower of yours that landed it, or the Mutator's clone in a Mage's aura (not a reflected hit, not a set amount: a burn's or a cloud's own tick has no attacker, so no card answers it)
     if (source && source.team === "green" && ((source.isFollower && (source.cards || source._aura)) || (source.isClone && source._aura)) && !isReflected && !fixed && dmg > 0 && typeof equipOnHit === "function") equipOnHit(source, target, Math.min(dmg, _before));
+    if (target.showcaseDummy) { target._scHitAt = typeof frame !== "undefined" ? frame : 0; target._scHitFrom = source && Number.isFinite(source.x) ? [source.x, source.y] : null; if (target.health < target.maxHealth) target.health = target.maxHealth; }   // THE CATALOG'S DUMMY never falls; its wobble (js/showcase.js, view3d/gameview.js)
     if (target.health <= 0) {
         target.health = 0; target.dead = true;
         // DEFEATED, over it (docs/COMBAT.md): in its side's colour
