@@ -1519,7 +1519,7 @@ const _CB_GROUND = ["burning", "poisoned", "stunned", "glitched", "asleep", "slo
 function _cbConduitIds() { if (!CARD_BATTLE.conduit.on || typeof player === "undefined" || !player || player.dead || typeof playerClassKey === "undefined" || !playerClassKey) return []; return Object.keys(CARD_CONDUIT).filter(id => CARD_CONDUIT[id].cls === playerClassKey); }
 function _cbConduitOk(g) { return !!g && (typeof player === "undefined" || g !== player) && _cbSquad().indexOf(g) >= 0 && !g.dead && g.health > 0; }
 function _cbConduitNm(g) { return typeof unitTypeLabel === "function" ? unitTypeLabel(g) : "IT"; }
-function _cbConduitCard(id, col) { const C = CARD_CONDUIT[id], P = _cb.conduitPick, on = !!P && P.id === id && _cbConduitOk(P.a); return { kind: "conduit", id, tag: "CONDUIT", name: C.name, fx: C.fx, ready: true, col, st: on ? "NOW THE SECOND" : "" }; }
+function _cbConduitCard(id, col) { const C = CARD_CONDUIT[id], P = _cb.conduitPick, on = !!P && P.id === id && _cbConduitOk(P.a); return { kind: "conduit", id, tag: "CONDUIT", name: C.name, fx: C.fx, ready: true, col, st: on ? "PICK SECOND" : "" }; }
 // the enemies on the hexes between two of yours (neither's own hex)
 function _cbLinkFoes(a, b) {
     const p = _cbSq(a), q = _cbSq(b), A = cardHex(p[0], p[1]), B = cardHex(q[0], q[1]), n = Math.max(1, Math.ceil(Math.hypot(B[0] - A[0], B[1] - A[1]) * 4)), on = new Set(), ka = cardHexKey(A[0], A[1]), kb = cardHexKey(B[0], B[1]);
@@ -1548,7 +1548,7 @@ function _cbConduitPlay(id, g, say) {
         if (!a0) {   // (the first of the two: kept; nothing is played yet)
             if (id === "transfer" && !((g.ultimateCharge || 0) > 0 && typeof followerUltimate === "function" && followerUltimate(g))) return say(_cbConduitNm(g) + " HAS NO CHARGE TO GIVE");
             _cb.conduitPick = { id, a: g }; if (FX) FX.push({ type: "ring", x: g.x, y: g.y, radius: 0.8, color: col, life: 30 });
-            return say(C.name + " · " + _cbConduitNm(g) + " · NOW THE SECOND FOLLOWER");
+            return say(C.name + " \u00b7 NOW THE SECOND FOLLOWER");
         }
         if (a0 === g) return say("PICK ANOTHER FOLLOWER");
         a = a0; b = g;

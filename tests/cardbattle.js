@@ -1695,7 +1695,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             for (let i = 0; i < 200 && cardBattleTurnInfo() && cardBattleTurnInfo().who === 'act'; i++) __ticks(1); o.next = _cbCurrent() === f; __conOff();
             { const { fs, a } = __con('gunslinger'), f = fs[0], g = fs[1], k = cardHexQR(_cbSq(a)[0], _cbSq(a)[1]); __put(f, k[0] - 1, k[1]); __put(g, k[0] - 2, k[1]); cardBattlePlay(player, 'conduit', 'link', f); const h = a.health; o.miss = cardBattlePlay(player, 'conduit', 'link', g); o.missLost = h - a.health; o.missPick = _cb.conduitPick; o.missTurn = _cbCurrent() === player; __conOff(); }
             return o; })()`);
-        same(r.nowhere, false, 'dropped on no follower'); same(r.first, false, 'the first: not played yet'); same(r.kept, true, 'kept'); same(r.st, 'NOW THE SECOND', 'its card says so'); same(r.still, true, 'still the cube\'s turn'); same(r.same, false, 'the same one again');
+        same(r.nowhere, false, 'dropped on no follower'); same(r.first, false, 'the first: not played yet'); same(r.kept, true, 'kept'); same(r.st, 'PICK SECOND', 'its card says so'); same(r.still, true, 'still the cube\'s turn'); same(r.same, false, 'the same one again');
         same(r.tell, 'HITS 1 ENEMY BETWEEN THEM', 'said before it is let go'); same(r.second, true, 'the second: played'); ok(r.lost > 0, 'the enemy between them is hit: ' + r.lost); same(r.acted, true, 'the cube has had its turn'); same(r.kind, 'conduit', 'its turn'); same(r.next, true, 'then its first follower');
         same(r.miss, false, 'no enemy between them: not played'); same(r.missLost, 0, 'nothing hit'); same(r.missPick, null, 'the pick dropped'); same(r.missTurn, true, 'the turn still the cube\'s');
     });
