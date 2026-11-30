@@ -58,7 +58,7 @@ function onePage(page, query, post) {
     check('catalog.html is what tools/catalog.js makes from the code now (run node tools/catalog.js, or the stamp)', () => { same(rd(CAT.OUT) === made.html, true, 'catalog.html is stale'); });
     const PLAIN = await boot('?testchamber', {}), ON = await boot('?testchamber&showcase', {});
     check('it lists exactly what the game has: the 21 evolved forms (each element\'s form of each class), the 3 unevolved followers, every class of every species a spawn table makes, and the 3 bosses; no id twice', () => {
-        const want = ON.J(`(function(){ const forms = [], met = new Set(); for (const e of ELEMENTS.filter(x => energyElementOk(x.id))) for (const r of ['brawler', 'sniper', 'camper']) { const d = testChamberForm(e.id, r); if (d) forms.push('form:' + d.id); }
+        const want = ON.J(`(function(){ const forms = [], met = new Set(); for (const e of ELEMENTS.filter(x => !x.unfound && energyElementOk(x.id))) for (const r of ['brawler', 'sniper', 'camper']) { const d = testChamberForm(e.id, r); if (d) forms.push('form:' + d.id); }
             for (const k of Object.keys(SPAWN_TABLES)) for (const st of SPAWN_TABLES[k]) for (const sp of st.races) for (const c of Object.keys(st.classes)) met.add('creature:' + sp + ':' + c);
             return { forms, young: ['young:brawler', 'young:sniper', 'young:camper'], met: [...met].sort(), bosses: Object.keys(BOSS_ENCOUNTERS).map(k => 'boss:' + k) }; })()`);
         const ids = D.entries.map(e => e.id);
