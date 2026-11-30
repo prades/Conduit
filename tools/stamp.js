@@ -61,5 +61,5 @@ require('./images.js').write({ log: m => console.log('  ' + m) }).then(im => {
     if (left.length) console.log('still naming ' + old + ' (not changed):\n' + left.join('\n'));
     // the balance page (tools/balance.js; build 2026-11-13q): it names the build and reads the code, so it is made again too
     return require('./balance.js').make().then(html => { wr('balance.html', html); console.log('balance.html written'); })
-        .then(() => require('./catalog.js').make()).then(c => { wr('catalog.html', c.html); console.log('catalog.html written (' + c.D.entries.length + ' entries; docs/CATALOG.md)'); });   // the catalog (tools/catalog.js; build 2026-11-17ey): it names the build and reads the code
+        .then(() => require('./catalog.js').make()).then(c => { wr('catalog.html', c.html); console.log('catalog.html written (' + c.D.entries.length + ' entries; docs/CATALOG.md)'); });   // the catalog (tools/catalog.js; build 2026-11-17fg): it names the build and reads the code
 }).catch(e => fail(e.message));

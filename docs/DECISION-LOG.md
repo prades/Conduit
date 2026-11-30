@@ -4021,7 +4021,25 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - For the owner to confirm: SHATTER, FRONTLINER and LAST STAND are built with wordings changed from the liked lists (`DEALT-CARDS.md` §4.5). The agent's, provisional: every number, rarity and word.
 - Status: Implemented (build `2026-11-17ex`); verified by `tests/cardbattle.js` and the card suites; not playtested. `DEALT-CARDS.md` §4.5; `CHANGELOG.md`.
 
-## DECISION: The catalog, its stage and the practice dummy (2026-11-30, build `2026-11-17ey`, branch `claude/friendly-thompson-w581x0`)
+## DECISION: More cards of every type; a deck holds 2 of its class's chance cards (2026-11-29, build `2026-11-17ey`, branch `claude/zen-cerf-3m8mq5`)
+- Context: the owner, 2026-11-29: "Push and make more cards of every type." Builds `2026-11-17eu` to `ex` went to main at that word.
+- Decision: four more chance cards (TAG TEAM, OVERCHARGE, REDRAW, COVER) and nine more tactic cards (LUCKY DRAW, SLEIGHT, STACKED DECK, SECOND WIND, FINISHER, ENCORE, SHOWSTOPPER, SAPPER, SHIELD BASH), all from the liked lists.
+- For the owner to confirm (the agent's): with four chance cards to a class, a deck holds 2 of them, picked at random as it is made, where it held one of each. Every number, rarity and word is provisional.
+- Status: Implemented (build `2026-11-17ey`); verified by `tests/cardbattle.js` and the card suites; not playtested. `DEALT-CARDS.md` §4.6; `CHANGELOG.md`.
+
+## DECISION: The cards carry symbols, from game-icons.net (2026-11-29, build `2026-11-17fa`, branch `claude/zen-cerf-3m8mq5`)
+- Context: the owner, 2026-11-29: "I like the iconography and symbology in Overwatch [...] If you have an idea where to look for free artwork, then I'm okay with that too [...] What would be the fastest would be preferred."
+- Decision (of the draft sheet): "Those look epic, man. So we'll use those"; the basic and second attacks keep the artwork made for them and gain "a little icon [...] to show what kind of attack it is".
+- The style is the game's own (a flat symbol on a six-sided plate, coloured by what the card is about); no artwork of that game is used. The symbols are game-icons.net's under CC BY 3.0: the authors must stay credited (the CARDS screen; `js/cardicons.js`).
+- The agent's, to confirm: the "kind of attack" is the damage type.
+- Status: Implemented (build `2026-11-17fa`); verified by `tests/cardbattle.js` and in a real browser; not seen on an iPad. `DEALT-CARDS.md` §2.13, §4.8; `CHANGELOG.md`.
+
+## DECISION: A battle shows what state everyone is in (2026-11-30, build `2026-11-17fb`, branch `claude/zen-cerf-3m8mq5`)
+- Context: the owner, 2026-11-30: "it's kind of confusing to know the state that everyone's in."
+- Decision: a charging follower has an aura; a blocking creature a holographic shield in front of it, there turn after turn while it blocks; no action is skipped ("I want it to like display every single thing that happens"). Of a first flat shield: "The shields need to be 3d resting in front of them": they are things of the 3D picture.
+- The agent's, provisional: the shapes, sizes and colours; the waiting turn's length.
+- Status: Implemented (build `2026-11-17fb`); verified by `tests/cardbattle.js` and seen in a real browser; not seen on an iPad. `CARD-BATTLES.md` §2.88; `CHANGELOG.md`.
+## DECISION: The catalog, its stage and the practice dummy (2026-11-30, build `2026-11-17fg`, branch `claude/friendly-thompson-w581x0`)
 - Context: the owner, 2026-11-30: "a page off my homepage that would be a catalog of all the creatures in the game, all the followers [...] all of their attacks and their stats, their types, their class, and obviously a picture [...] move or rotate the creature around and tap it to for it to use the attack that is selected."
 - Decision (the owner's answers):
   - **"What you can meet":** every follower form, the unevolved followers, every creature a spawn table makes and the three bosses; the flat-bodied ones shown flat. Not the species no place spawns.
@@ -4034,4 +4052,4 @@ When built, it supersedes evolution at level 10 with the element a follower was 
   - the levels shown;
   - USE ATTACK beside the tap;
   - the bosses' encounter moves listed, not played.
-- Status: Implemented (build `2026-11-17ey`); verified by `tests/catalog.js`; not seen on an iPad. `CATALOG.md`; `CHANGELOG.md`.
+- Status: Implemented (build `2026-11-17fg`); verified by `tests/catalog.js`; not seen on an iPad. `CATALOG.md`; `CHANGELOG.md`.

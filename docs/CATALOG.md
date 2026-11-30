@@ -1,6 +1,6 @@
 # The catalog (`catalog.html`) and its stage (`?testchamber&showcase`)
 
-- **Status:** **Implemented** in build `2026-11-17ey` on `claude/friendly-thompson-w581x0`. **Verified** by `tests/catalog.js`, which checks the page and the game's code and drives the stage and the page in a real browser, and by screenshots at iPad size (1180 × 820). **Not seen on a real iPad.**
+- **Status:** **Implemented** in build `2026-11-17fg` on `claude/friendly-thompson-w581x0`. **Verified** by `tests/catalog.js`, which checks the page and the game's code and drives the stage and the page in a real browser, and by screenshots at iPad size (1180 × 820). **Not seen on a real iPad.**
 - **Owner:** User (creative direction); agent (implementation)
 - **Last updated:** 2026-11-30
 - **Branch/build context:** `claude/friendly-thompson-w581x0`, from main at `2026-11-17ex`
@@ -136,4 +136,4 @@ Asked three questions, the owner chose:
 5. **USE ATTACK**, the agent's addition beside the tap: keep it?
 
 ## 12. History
-- 2026-11-30: asked and built (build `2026-11-17ey`).
+- 2026-11-30: asked and built (build `2026-11-17fg`).

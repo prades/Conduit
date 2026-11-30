@@ -75,6 +75,7 @@ function _cdKindCol(c) {   // a card's colour: its element's (an element card, a
     const el = c.kind === "element" ? c.match : c.aura ? c.aura.el : c.el || null;   // (a card attack: its form's element)
     if (el) return ((typeof ELEMENTS !== "undefined" && ELEMENTS.find(e => e.id === el)) || {}).color || "#8fe3ff";
     if (c.kind === "player") return "#ffe733";
+    if (c.kind === "tactic" && typeof CARD_ICON_COL !== "undefined" && CARD_ICON_COL[c.id]) return CARD_ICON_COL[c.id];   // (a TACTIC card: the colour of what it rewards, js/cardicons.js)
     return (c.kind === "subclass" && typeof cardArtSpeciesColour === "function" && cardArtSpeciesColour(c.match)) || "#8fe3ff";
 }
 // THE 3D CARD (ASKED 2026-11-01: "actual cards that look 3D ... a 3D looking object inside the card, and the card itself is kind of like tilted a little bit on an axis ... the text might be a raised hologram"; the
@@ -444,6 +445,7 @@ function cardsRender(force) {
         sec("THE COLLECTION", view === "owned" ? "YOUR CARDS: KEPT FOR GOOD, AND FOUND THIS RUN (★) · LIT GOLD: TAKEN INTO THE RUN · SLIDE THROUGH THEM: THE ONE IN THE MIDDLE IS SHOWN · ALL SHOWS EVERY CARD IN THE GAME"
                                                : "EVERY CARD IN THE GAME · UNLOCK ONE FOR GOOD FROM HERE · LIT GOLD: TAKEN INTO THE RUN · SLIDE THROUGH THEM: THE ONE IN THE MIDDLE IS SHOWN");
         if (all.length) body.appendChild(_cdDeckBox(view === "owned" ? mine : all, view, mine.length, all.length));
+        if (all.length && typeof CARD_ICON_CREDIT !== "undefined") body.appendChild(_cdEl("i", "cd-credit", CARD_ICON_CREDIT));   // (the symbols' authors, as their licence asks: js/cardicons.js)
         else body.appendChild(_cdEl("div", "cd-note", "NO CARDS YET · THE FIRST ONES ARE STILL BEING DESIGNED"));
     }
     root.appendChild(body); body.scrollTop = keep; root._tab = _cdTab;

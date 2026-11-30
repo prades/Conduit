@@ -1,4 +1,4 @@
-// THE CATALOG (build 2026-11-17ey; docs/CATALOG.md; the owner, 2026-11-30: "I would like to have a page off my homepage that would be a catalog of all the creatures in the game, all the
+// THE CATALOG (build 2026-11-17fg; docs/CATALOG.md; the owner, 2026-11-30: "I would like to have a page off my homepage that would be a catalog of all the creatures in the game, all the
 // followers, and it would have all of their attacks and their stats, their types, their class, and obviously a picture. And you should be able to move or rotate the creature around and tap
 // it to for it to use the attack that is selected"): `node tools/catalog.js` writes catalog.html, the home page's catalog of every follower and every creature you can meet.
 //   THE ENTRIES   the game's own list (js/showcase.js showcaseSubjects): the 21 evolved forms, the 3 unevolved followers, every class of every species a spawn table makes, the 3 bosses
