@@ -219,6 +219,7 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     if (target.untargetable) return;   // underground: nothing reaches it
     if (target._consume && typeof consumeGuard === "function") amount = consumeGuard(target, amount);   // (SUNDEW holding a catch: 75% less, js/elements.js)
     if (target.curled > 0 && typeof rolyTaken === "function") amount = rolyTaken(target, amount);   // (a roly-poly curled into its wheel: x0.3, js/rolypoly.js; build 2026-11-13aa)
+    if (!isReflected && source && target.isFollower === true && typeof cardBattleCover === "function") { const _cv = cardBattleCover(target, source); if (_cv) return applyDamage(_cv, amount, source, element, isReflected, fixed, hit); }   // (COVER, a chance card: the follower beside it takes this hit)
     const _cm = typeof cardBattleMod === "function" ? cardBattleMod(source, target) : null;   // (a CHANCE CARD's twist on this blow: js/cardbattle.js CARD_CHANCE)
     if (source && source.cards && !isReflected && typeof equipTacticOut === "function") amount = equipTacticOut(source, target, amount);   // (the TACTIC cards on a wearer's blow: FLANKER, FOLLOW-UP, SHATTER, BERSERK, GLASS CANNON, GAMBLER)
     if (source && source._braced && !isReflected && typeof equipTacticBraced === "function") amount *= equipTacticBraced(source, target);   // (BRACED: its next attack after a block)
@@ -307,6 +308,7 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     }
     // EQUIP CARDS (js/cards.js): an effect on the hit, from a follower of yours that landed it, or the Mutator's clone in a Mage's aura (not a reflected hit, not a set amount: a burn's or a cloud's own tick has no attacker, so no card answers it)
     if (source && source.team === "green" && ((source.isFollower && (source.cards || source._aura)) || (source.isClone && source._aura)) && !isReflected && !fixed && dmg > 0 && typeof equipOnHit === "function") equipOnHit(source, target, Math.min(dmg, _before));
+    if (target.showcaseDummy) { target._scHitAt = typeof frame !== "undefined" ? frame : 0; target._scHitFrom = source && Number.isFinite(source.x) ? [source.x, source.y] : null; if (target.health < target.maxHealth) target.health = target.maxHealth; }   // THE CATALOG'S DUMMY never falls; its wobble (js/showcase.js, view3d/gameview.js)
     if (target.health <= 0) {
         target.health = 0; target.dead = true;
         // DEFEATED, over it (docs/COMBAT.md): in its side's colour

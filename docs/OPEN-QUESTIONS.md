@@ -973,3 +973,16 @@ Designed by the owner the same day (§2.1 to §2.25: each follower's own basic a
 3. **The showcase's crystal:** keep it, or a different thing on show?
 4. **Selling:** the shop is scenery. Should the kiosk ever do something (the SHOP of the cards, buying packs)?
 5. **The name** on the plan is GIFT SHOP; should the game say it anywhere (a sign over the way in)?
+
+## The catalog (build `2026-11-17fg`, 2026-11-30; `CATALOG.md` §11)
+1. **The page's look:** the home page's CONSOLE look, laid out by the agent (the list on the left, the stage on top, the facts below). Is it right?
+2. **The practice dummy:** its look (a padded canvas body on a steel post, a target on its chest) and its wobble when hit are the agent's.
+3. **The levels shown:**
+   - forms at 20 (the balance page's);
+   - the unevolved at the tutorial's follower level;
+   - a creature at the highest level it is met at;
+   - a boss at its encounter's.
+
+   Another choice, or a level chooser?
+4. **The bosses' moves** are listed, not played on the stage (their fights are real time). Should the stage play them?
+5. **USE ATTACK**, a button beside the tap: keep it?

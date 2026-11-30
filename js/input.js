@@ -192,6 +192,7 @@ function noteRingUsed() {
 }
 function ringHintTick() {
     if (_ringUsed || frame <= 0 || frame % RING_HINT_FRAMES !== 0) return;
+    if (typeof showcaseOn === "function" && showcaseOn()) return;   // (not on the catalog's stage: there is no ring there, js/showcase.js)
     floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 60,
         text: "TIP: PRESS AND HOLD A FOLLOWER OR A CREATURE FOR ITS CARD", color: "#0df", life: 220, vy: -0.05, size: 12 });
 }

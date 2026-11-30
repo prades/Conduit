@@ -4,13 +4,60 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-11-30
 
-### Build `2026-11-17ey` · branch `claude/start-game-project-HSh7Z` · Conduit cards: the cube plays first, with a card of its class
+### Build `2026-11-17fh` · branch `claude/start-game-project-HSh7Z` · Conduit cards: the cube plays first, with a card of its class
 - **The ask** (the owner, 2026-11-30): "I like the conduit cards"; "I think we should have class cards. And the mutator always has the serum, and the gunslinger always has shoot or smash"; the cube first; with no serum, no serum card.
-- **What it does:** in a card battle the cube's turn opens your round, for every class. Beside its own cards (SHOOT and SMASH; HEALING SERUM while it carries one) it has its class's Conduit card, dropped on your followers: LINK (Gunslinger: every enemy on the hexes between two followers is hit by both), TRANSFER (Technomancer: one follower's Ultimate charge to another), GROUND (Mutator: a follower's harmful statuses gone). `docs/DEALT-CARDS.md` §2.13-§2.17, §3.3, §4.6.
+- **What it does:** in a card battle the cube's turn opens your round, for every class. Beside its own cards (SHOOT and SMASH; HEALING SERUM while it carries one) it has its class's Conduit card, dropped on your followers: LINK (Gunslinger: every enemy on the hexes between two followers is hit by both), TRANSFER (Technomancer: one follower's Ultimate charge to another), GROUND (Mutator: a follower's harmful statuses gone). `docs/DEALT-CARDS.md` §2.14-§2.18, §3.3, §4.9.
 - `js/cardbattle.js`, `js/cardshapes.js`, `tests/cardbattle.js`.
 - **Verified:** `tests/cardbattle.js` and the suites named in the handoff. **Not playtested; the drag onto a follower not tried in a browser; not seen on an iPad. Every number and word is provisional; five more Conduit cards are designed, not built.**
+### Build `2026-11-17fg` · branch `claude/friendly-thompson-w581x0` · the catalog: every follower and creature, on a live 3D stage with a practice dummy
+- **The ask** (the owner, 2026-11-30): "a page off my homepage that would be a catalog of all the creatures in the game, all the followers, and it would have all of their attacks and their stats, their types, their class, and obviously a picture. And you should be able to move or rotate the creature around and tap it to for it to use the attack that is selected." Asked, the owner chose "What you can meet", "Turn and zoom", and "an attack dummy, like a dummy on a stick".
+- **What it does:**
+  - `catalog.html`, linked from the home page as **02 CATALOG** (the Bible, ROM Lab and GitHub are now 03 to 05), lists 35 entries: the 21 evolved forms, the 3 unevolved followers, the ant and roly-poly classes you meet, and the 3 bosses.
+  - Each entry has a picture, its stats, its types, its class and every attack in the game's own words. All of it is read from the code (`tools/catalog.js`; the stamp makes it).
+  - At the top of the page the game itself runs as a stage (`?testchamber&showcase`, `js/showcase.js`), showing the chosen one and a new **practice dummy on a stick** (`view3d/dummy.js`) in 3D.
+  - Drag to turn the camera all the way round; pinch to zoom. Tap the creature to use the attack chosen on the page: it is played as the game plays a card. The dummy never falls and takes every type plainly.
+  - The bosses' encounter moves are listed, not played (they are real-time fights). The pictures come from the stage (`tools/catalogshots.js`).
+- **Changed:**
+  - new: `js/showcase.js`, `view3d/dummy.js`, `tools/catalog.js`, `tools/catalogshots.js`, `catalog.html`, `img/catalog/` (35 pictures), `tests/catalog.js`, `docs/CATALOG.md`;
+  - small guarded hooks in `js/cardbattle.js`, `js/helpers.js`, `js/damage.js`, `js/abilities.js`, `js/facilitytutorial.js`, `js/facilityplay.js`, `js/game.js`, `js/draw.js`, `js/view3d.js`, `js/facilitynet.js`, `js/input.js`, `view3d/gameview.js` and `view3d/gamemap.js`;
+  - also `game.html`, `index.html`, `tools/view3d.js`, `tools/stamp.js` and `tests/run.js`.
+- **Verified:** `tests/catalog.js` (15 checks: the page is the code's, lists what the game has with a picture each, the home page links it; the game unchanged without the flag; in a real browser a form's, an ant's, a roly-poly's and an unevolved Mage's attacks played on the dummy, a tap plays, a drag turns, a boss stands; the page lists, shows and chooses), the touched suites and the full run in the handoff. Seen at iPad size in Chromium. **Not seen on a real iPad; the page's look, the dummy and the levels shown are the agent's, provisional.**
+### Builds `2026-11-17fd` to `ff` · branch `claude/zen-cerf-3m8mq5` · the shield faces its enemy and stands clear of it
+- **The ask** (the owner, 2026-11-30): "It needs to face towards the enemy or the direction that it's looking"; shown it, "Those are good, yeah. But it looks like the ant there has the shield in his face."
+- **What it does:** the kite shield faces its creature's nearest opponent (`fd`); an enemy's stands a tile out, and none stands farther than half a tile short of the one it faces (`fe`). `ff`: the 2D game's flat marks lose their glow (the game draws no `shadowBlur`: `tests/effects.js`), and a check of the deal that a reshuffle could fail by luck is made exact. `docs/CARD-BATTLES.md` §2.88.
+- **Verified:** `tests/cardbattle.js` (three runs), `tests/effects.js`, a real browser, and the full run in the handoff. **Not seen on an iPad.**
+
+### Build `2026-11-17fc` · branch `claude/zen-cerf-3m8mq5` · the blocker's shield is a flat kite shield; the aura rises out of the ground
+- **The ask** (the owner, 2026-11-30, of build `fb`'s curved wall of light): "you've got the right idea with the positioning, but I want just some basic, medieval shields, kite shields [...] no brackets or anything. Just a flat icon."
+- **What it does:** the shield in front of a blocking creature is one flat kite-shield shape in its colour with a pale edge, standing in the 3D picture where the wall stood, turned to the camera. The charging aura is streaks of light coming up out of the floor, nearly upright ("aura emerging from the ground outward, but mostly vertical"), where it was rings. `docs/CARD-BATTLES.md` §2.88.
+- `view3d/fields.js`, `view3d/gameview.js`, `design/battle/state-marks-3d.png`.
+- **Verified:** a real browser (the picture) and the full run in the handoff. **Not seen on an iPad.**
+
+### Build `2026-11-17fb` · branch `claude/zen-cerf-3m8mq5` · a 3D shield on a blocker, an aura on a charger, no turn unseen
+- **The ask** (the owner, 2026-11-30): "it's kind of confusing to know the state that everyone's in [...] a charging up aura [...] I don't want it to like skip any actions [...] a little holographic shield in front of it [...] turn after turn"; then "The shields need to be 3d resting in front of them."
+- **What it does:** a blocking creature has a curved wall of hologram light standing in front of it in the 3D picture, for as long as it blocks (blue yours, white PERFECT BLOCK, gold COUNTER, red an enemy's); a charging follower has rising rings and a pip for each turn left; a follower still charging has a turn of its own that says so, where it was passed over. `docs/CARD-BATTLES.md` §2.88.
+- `view3d/fields.js` (`battleMarksMake`), `view3d/gameview.js`, `view3d/gamemap.js`, `js/cardbattle.js`, `tests/cardbattle.js`, `tests/view3d.js` (its scripted battles keep the old turns).
+- **Verified:** `tests/cardbattle.js`, a real browser (`design/battle/state-marks-3d.png`), and the full run in the handoff. **Not seen on an iPad; not playtested.**
 
 ## 2026-11-29
+
+### Build `2026-11-17fa` · branch `claude/zen-cerf-3m8mq5` · the cards' symbols
+- **The ask** (the owner, 2026-11-29, of the draft sheet): "Those look epic, man. So we'll use those and then have our specialty attacks use the artwork that we had already created [...] let's just add a little icon to them to show what kind of attack it is."
+- **What it does:** a flat symbol on a six-sided plate for every chance card, tactic card, BLOCK and MOVE; attack cards keep their own pictures and gain a small badge of their damage type; a tactic card's picture on the CARDS screen is its symbol, in the colour of what it rewards. **The symbols are game-icons.net's, CC BY 3.0, credited on the CARDS screen.** `docs/DEALT-CARDS.md` §4.8.
+- `js/cardicons.js` (new), `js/cardbattle.js`, `js/cardart.js`, `js/cardsui.js`, `game.html`, `tests/cardbattle.js`, `design/battle/`.
+- **Verified:** `tests/cardbattle.js`, a real browser (three pictures), and the full run in the handoff. **Not seen on an iPad.**
+
+### Build `2026-11-17ez` · branch `claude/zen-cerf-3m8mq5` · the dealt cards checked in a real browser and by a soak; three seams closed
+- **The ask** (the owner, 2026-11-29): "We do need to make sure that these can be implemented and can work. Seamlessly."
+- **What it does:** a chance attack whose turn was only a walk is kept for the next hand; QUICK STEP's hint promises its hit only when it can land it; the battle pop-up names the tactic cards a follower wears and what a card has left on it. A soak test plays 24 random battles. `docs/DEALT-CARDS.md` §4.7.
+- `js/cardbattle.js`, `tests/cardbattle.js`, `design/battle/` (four pictures from the real browser).
+- **Verified:** `tests/cardbattle.js` (the soak among it), the real-browser passes of §4.7, and the full run in the handoff. **Not playtested by a person; not seen on an iPad.**
+
+### Build `2026-11-17ey` · branch `claude/zen-cerf-3m8mq5` · four more chance cards, nine more tactic cards; a deck holds 2 chance cards
+- **The ask** (the owner, 2026-11-29): "Push and make more cards of every type." (Builds `eu` to `ex` went to main at that word.)
+- **What it does:** chance cards TAG TEAM (Brawlers), OVERCHARGE and REDRAW (Mages), COVER (Technicians): twelve in all. Tactic cards LUCKY DRAW, SLEIGHT, STACKED DECK, SECOND WIND, FINISHER, ENCORE, SHOWSTOPPER, SAPPER, SHIELD BASH: twenty-one in all; Series 2's pool 79 → 88. **A deck now holds 2 of its class's four chance cards, picked as it is made** (the agent's, provisional). `docs/DEALT-CARDS.md` §4.6.
+- `js/cardbattle.js`, `js/cards.js`, `js/helpers.js`, the card suites' tallies, `bible.html`'s numbers.
+- **Verified:** `tests/cardbattle.js`, the card suites and the full run in the handoff. **Not playtested; not seen in a browser or on an iPad; no pictures. Every number is provisional.**
 
 ### Build `2026-11-17ex` · branch `claude/zen-cerf-3m8mq5` · nine more tactic cards
 - **The ask** (the owner, 2026-11-29): "Make more."

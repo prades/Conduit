@@ -70,6 +70,10 @@ A place to try a fight on purpose: pick who is on your side, pick what you are u
 - **Energy cards and class:** filled back to nine; a card goes in a slot by the game's rule; the class chosen, its tutorial lines not said.
 - **In a real browser:** the chamber in the 3D view with card battles; its panel worked as a finger would (its controls set and pressed) makes a Frost Maw 20, a Rotshard 15 and an unevolved technician 5, a class, two toxic ant tanks of level 9; the view draws them; choosing one starts a card battle with both; CLEAR ends it; nothing written to storage.
 
+## 8b. The catalog's stage
+
+`?testchamber&showcase` (`js/showcase.js`, `CATALOG.md`) is the catalog's stage in this room. With `showcase` too there is no panel, no squad of three and no HUD: it shows one subject and the practice dummy, and a page drives it. Without that word the chamber is as above (`tests/catalog.js`).
+
 ## 9. Open questions
 
 1. **The panel's look and place:** plain controls in the game's colours, the chip at the top centre. The owner's to restyle.
