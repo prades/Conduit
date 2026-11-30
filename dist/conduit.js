@@ -9994,10 +9994,10 @@ function _drawVirus(actor, px, py, drawCtx) {
     }
     _virusesCounting++;
     const _bare = typeof attractOn === "function" && attractOn();
-    const _bvHud = (typeof battleHidesUnitHud === "function" && battleHidesUnitHud(actor)) || !!actor.showcase || !!actor.showcaseDummy;
+    const _bvHud = typeof battleHidesUnitHud === "function" && battleHidesUnitHud(actor);
     if (!_bare && !_bvHud)
         drawHealthBar(px - 14, py - 76, 28, 6, actor.health, actor.maxHealth, drawCtx, actor.team === "green", typeof unitLagPct === "function" ? unitLagPct(actor) : 0);
-    if (!_bare && !actor.showcase && !actor.showcaseDummy && actor.isFollower && actor.team === "green")
+    if (!_bare && actor.isFollower && actor.team === "green")
         drawXpBar(px - 14, py - 69, 28, 3, actor, drawCtx);
     if (!_bare && !_bvHud && typeof drawUnitTag === "function")
         drawUnitTag(actor, px, py - 87, drawCtx);
@@ -26310,7 +26310,7 @@ function _bvAge(t) { let l0 = _bvDraw.life0.get(t); if (l0 === undefined) {
     l0 = t.life;
     _bvDraw.life0.set(t, l0);
 } return l0 - t.life; }
-function battleHidesUnitHud(a) { return battleViewOn() && _bv.k > 0.5; }
+function battleHidesUnitHud(a) { return (battleViewOn() && _bv.k > 0.5) || (!!a && (!!a.showcase || !!a.showcaseDummy)); }
 function battleWordRole(t) {
     if (!battleViewOn() || !t || !t.world)
         return null;

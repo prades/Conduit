@@ -1389,9 +1389,9 @@ function _drawVirus(actor, px, py, drawCtx) {
     if (_virusCountFrame !== frame) { _virusesOnScreen = _virusesCounting; _virusesCounting = 0; _virusCountFrame = frame; }
     _virusesCounting++;
     const _bare = typeof attractOn === "function" && attractOn();   // (the website's background: a searcher wears no bar and no name, js/attract.js)
-    const _bvHud = (typeof battleHidesUnitHud === "function" && battleHidesUnitHud(actor)) || !!actor.showcase || !!actor.showcaseDummy;   // (and the catalog's stage: nothing over its two, js/showcase.js)   // the battle view: its health on the roster, no name over it (js/battleview.js)
+    const _bvHud = typeof battleHidesUnitHud === "function" && battleHidesUnitHud(actor);   // the battle view: its health on the roster, no name over it (js/battleview.js)
     if (!_bare && !_bvHud) drawHealthBar(px-14, py-76, 28, 6, actor.health, actor.maxHealth, drawCtx, actor.team === "green", typeof unitLagPct === "function" ? unitLagPct(actor) : 0);
-    if (!_bare && !actor.showcase && !actor.showcaseDummy && actor.isFollower && actor.team === "green") drawXpBar(px-14, py-69, 28, 3, actor, drawCtx);   // its XP, thin, under the health bar (js/levels.js xpProgress)
+    if (!_bare && actor.isFollower && actor.team === "green") drawXpBar(px-14, py-69, 28, 3, actor, drawCtx);   // its XP, thin, under the health bar (js/levels.js xpProgress)
     // Its level, kind and what it is doing, over the bar and the ultimate bar (js/levels.js).
     if (!_bare && !_bvHud && typeof drawUnitTag === "function") drawUnitTag(actor, px, py - 87, drawCtx);
 

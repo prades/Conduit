@@ -322,7 +322,7 @@ function _bvFloorKey(x, y) {
 // how long a floating word has been up (its life when first seen here, kept beside it)
 function _bvAge(t) { let l0 = _bvDraw.life0.get(t); if (l0 === undefined) { l0 = t.life; _bvDraw.life0.set(t, l0); } return l0 - t.life; }
 // js/draw.js: no names and no small bars over the units while the view is on (their health is on the floor and on the roster)
-function battleHidesUnitHud(a) { return battleViewOn() && _bv.k > 0.5; }
+function battleHidesUnitHud(a) { return (battleViewOn() && _bv.k > 0.5) || (!!a && (!!a.showcase || !!a.showcaseDummy)); }   // (and the catalog's stage: nothing over its two, js/showcase.js)
 // js/drops.js drawFloatingTexts: a word the view handles itself. "floor" (WEAK, STUNNED: on the floor instead), "resist" (small and pale, off like nothing), "number" (a hit's: its flight,
 // battleDrawNumber), "word" (any other on the world: in the status face, kept apart: battleWordQueue), or null (as it always was)
 function battleWordRole(t) {
