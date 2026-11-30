@@ -243,6 +243,7 @@ const GAMEVIEW = (function () {
   // a moment, then sinks into the floor and shrinks away; then the body goes back to the pool. It runs on the game's frames, on its own: the last one's goes on as the battle's camera eases back.
   const casterOf = e => e._cbBy || e.by || e.source || (e._cbUlt ? null : GM.battleActor);   // (whose Ultimate a field or burst is: a burst names none, it is the one whose turn plays out)
   const FIELDS = battleFieldsMake(scene, (x, y) => GM.liftPx(x, y) / UPX, e => { if (ATT.owns(e)) return true; const f = casterOf(e); return !!(f && ATT.covers(f.evolved)); });   // (APPROVED LOOKS WIN, the owner, 2026-11-21: a field or burst the attacks' registry drew this frame, or of a form it draws, view3d/attacks.js, is not drawn again by the drafts)
+  const MARKS = battleMarksMake(scene, (x, y) => GM.liftPx(x, y) / UPX);   // (the battle's marks on its creatures, in 3D: a blocker's shield, a charger's aura)
   const FAINT = 62, faints = [];
   function faintStart(u, b, f0) { if (!u || !u.dead || !battling() || !b.holder.visible || faints.length >= 12) return false;
     const h = b.holder; faints.push({ b, t0: f0, y: h.position.y, sc: h.scale.x }); return true; }
@@ -292,6 +293,16 @@ const GAMEVIEW = (function () {
     if (hp) { b.ang = -Math.atan2(fy, fx) + hp.spin; stand(b, hp.x, hp.y, hp.up, hp.k); return true; }   // (pulled in: not shown as a unit, nothing is drawn over it)
     b.ang = -Math.atan2(fy, fx); stand(b, a.x + fx * lunge, a.y + fy * lunge, (a.leapLift || 0) + GM.flightLift(a), 1); b.top = w; shown.add(a);   // (top: how high its bars go, as the game's drawing has it: 22 px at its scale)
     const id = ATT.kid(a); if (id) ATT.body(a, id, b, GM.frame); return true; }   // (an enemy ant's attacks' own motion: view3d/attacks.js, view3d/attacks_enemy.js)
+  // THE CATALOG'S PRACTICE DUMMY (js/showcase.js; its model view3d/dummy.js): drawn in place of the unit the stage made it of (a worker ant, a plain follower), facing whom it faces, and
+  // rocking back on its foot when it is hit (a spring's swing, dying away: the agent's, provisional). hp: where it is drawn while it is pulled in (ABSOLUTE ZERO), as an ant's
+  const DUMMY_SWAY = { amp: 0.3, ease: 16, rate: 0.42, frames: 70 };
+  function dummy(a, f0, hp) { try { return dummyIn(a, f0, hp); } catch (e) { bad.add('dummy'); const b = live.get(a); if (b) { b.holder.visible = false; live.delete(a); } if (typeof console !== 'undefined' && console.warn) console.warn('the 3D view draws no practice dummy: ' + ((e && e.message) || e)); return false; } }   // (its fault never stops the view)
+  function dummyIn(a, f0, hp) { if (GM.dummyHidden) { shown.add(a); return true; }   // (the stage's picture: the subject alone, js/showcase.js showcasePortrait)
+    if (bad.has('dummy')) return false; const b = bodyFor(a, 'dummy', () => { const D = view3dDummy(T); D.holder.userData.inkGroup = true; toonify(D.holder, look.grad, { sat: 1.0 }); tagInk(D.holder); D.holder.visible = false; scene.add(D.holder); if (LOW) LOW.wrap(D.holder); return { key: 'dummy', holder: D.holder, sway: D.sway, ang: null }; }); if (!b) return false;
+    let fx = Number.isFinite(a.dirX) ? a.dirX : 1, fy = Number.isFinite(a.dirY) ? a.dirY : 0; if (Math.hypot(fx, fy) < 1e-6) { fx = 1; fy = 0; }
+    const t = f0 - (Number.isFinite(a._scHitAt) ? a._scHitAt : -1e9); b.sway.rotation.z = t >= 0 && t < DUMMY_SWAY.frames ? DUMMY_SWAY.amp * Math.exp(-t / DUMMY_SWAY.ease) * Math.sin(t * DUMMY_SWAY.rate) : 0;
+    if (hp) { b.ang = -Math.atan2(fy, fx) + hp.spin; stand(b, hp.x, hp.y, hp.up, hp.k); return true; }
+    b.ang = -Math.atan2(fy, fx); stand(b, a.x, a.y, 0, 1); b.top = 64; shown.add(a); return true; }
   // where a unit stands on the world this view has built (a room's floor, a way out's dark apron, a door's tunnel): elsewhere it is the game's own drawing
   const onWorld = (x, y) => { const k = K(Math.round(x), Math.round(y)), b = world.band.get(k); return !!world.roomAt(x, y) || world.aprons.has(k) || !!(b && b.header); };
   // made now, behind the start screen: the cube, the squad as it is (a clone of yours too), an ant of each class (the next of a kind is built when it is first seen)
@@ -321,13 +332,14 @@ const GAMEVIEW = (function () {
   function draw(floorMarks) { const t0 = performance.now(), f0 = GM.frame, dt = snap || lastF === null ? 0 : Math.min(0.1, Math.max(0, (f0 - lastF) / 60)); lastF = f0; stamp++; rubbleTick();   // (dt: of the game's own clock, its steps of a sixtieth, as its animations go)
     try { fluxSync(); } catch (e) {} fit(f0); place(dt); seeThrough(f0); lights(); doors(); crystal(f0); if (world.sewer && world.sewer.tick) world.sewer.tick(f0, SEWER_GM);   // (the sewers' water and falls: their colours and their current)
     const pr = GM.roomAt(GM.player.visualX, GM.player.visualY, GM.fp.F), room = pr && world.rooms[pr.id] ? pr.id : roomWas; if (LOW) LOW.room(room); if (room) { CORE.openRoom(world, room, dt, (((GM.viewTurn || 0) + Math.round(twist() / (Math.PI / 2))) % 4 + 4) % 4, LOW ? lowSinks(f0, room) : undefined); roomWas = room; }   // (twisted: the walls in front from the quarter turn it is nearest)
-    ATT.begin(f0); shown.clear(); cube(f0, dt);
-    for (const a of GM.actors) { if (a._swallowedBy) { const hp = GM.isCreature(a) ? ATT.held(a) : null; if (hp) ant(a, hp); continue; }   // (swallowed: drawn only while it is pulled in)
-      if (!GM.visible(a.x, a.y) || !onWorld(a.x, a.y) || !GM.shows(a)) continue; if (GM.isCreature(a)) ant(a); else follower(a, f0, dt); }
+    ATT.begin(f0); shown.clear(); if (!GM.hidePlayer) cube(f0, dt);   // (the catalog's stage hides the cube: js/showcase.js)
+    for (const a of GM.actors) { if (a._swallowedBy) { const hp = GM.isCreature(a) ? ATT.held(a) : null; if (hp) { if (GM.dummy(a)) dummy(a, f0, hp); else ant(a, hp); } continue; }   // (swallowed: drawn only while it is pulled in)
+      if (!GM.visible(a.x, a.y) || !onWorld(a.x, a.y) || !GM.shows(a)) continue; if (GM.dummy(a)) dummy(a, f0); else if (GM.isCreature(a)) ant(a); else follower(a, f0, dt); }
     ATT.draw(f0, shown);   // (the attacks' effects of the forms drawn here: before the bodies not used this frame are put away, so their places are still known)
     for (const [u, b] of live) if (b.used !== stamp) { if (!faintStart(u, b, f0)) give(b); live.delete(u); }
     faintStep(f0);
     stats.fields = FIELDS.step(battling() ? GM.battleFields : null, f0, GM.meteor);   // (the Ultimates' fields in a battle, in 3D: view3d/fields.js; after ATT.draw, so a field the registry drew this frame is left to it)
+    stats.marks = MARKS.step(battling() ? GM.battleMarks : null, f0, u => { const b = live.get(u); return ((b && b.top) || 22) / UPX; }, cam);   // (who blocks, who charges, on their bodies: a hologram shield, an aura; view3d/fields.js battleMarksMake)
     if (noPic) { stale = true; snap = false; stats.frames++; stats.dry = (stats.dry || 0) + 1; stats.bodies = shown.size; stats.fx3d = ATT.stats; stats.ms = performance.now() - t0; return; }   // (a frame with no picture: above)
     if (LOW && stats.frames % 30 === 0) LOW.wrap(scene);   // (THE LOW CAMERA: whatever was made since, an attack's effect, bent too)
     const fx = turning() || battling() || (LOW && !CORE.depthOK) ? null : marks(floorMarks); if (LOW) { lowLight(); if (fx) lowMarks(); } else CORE.aimLight(at.x, at.z, Math.max(game.width, game.height) / UNIT / (GM.viewZoom || 1)); CORE.draw(cam, null, { fx, fresh: stale }); stale = false;   // (the floor's marks are laid out for a quarter turn: none while it swings)

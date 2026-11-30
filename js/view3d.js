@@ -256,7 +256,7 @@ const _V3BTN = { r: 17, y0: 80, y: 80, xs: [28, 70, 122, 164], acts: [() => view
 function _v3panelUp() { return (typeof _lastPanelOpen !== "undefined" && _lastPanelOpen) || (typeof infoPanelOpen !== "undefined" && infoPanelOpen) || (typeof settingsPanelOpen !== "undefined" && settingsPanelOpen); }
 function view3dDrawButtons() {
     _V3BTN.shown = false;
-    if (!VIEW3D.showing || _v3panelUp()) return;
+    if (!VIEW3D.showing || _v3panelUp() || (typeof showcaseOn === "function" && showcaseOn())) return;   // (the catalog's stage turns and zooms by its own touch: js/showcase.js)
     // under QUESTS; while the dialogue's box hangs there (js/dialogue.js, drawn just before: _dlgBox), under the box
     const B = typeof _dlgBox !== "undefined" ? _dlgBox : null, R = _V3BTN.r, Y = _V3BTN.y0;
     _V3BTN.y = B && B.w > 0 && B.x < _V3BTN.xs[_V3BTN.xs.length - 1] + R && B.y < Y + R && B.y + B.h > Y - R ? Math.round(B.y + B.h) + 8 + R : Y;

@@ -1,8 +1,8 @@
 # Dealt cards: card battles with a hand, and equip cards that pay off
 
-- **Status:** **Step 1 implemented in build `2026-11-17et`** (§4.1: the decks, the deal, the Ultimate by its meter, enemies that block); **the first five chance cards implemented in build `2026-11-17eu`** (§4.2) **and the next three in `2026-11-17ev`** (§4.3): the first list's eight are all in; **the tactic cards, a new family of equip cards, begun in `2026-11-17ew`** with the three that pay off blocking (§4.4), **and nine more in `2026-11-17ex`** (§4.5: position, combos, risk, momentum); the second round's chance cards (§3.1) and the other equip effects (§3, §3.2) designed, not built. The owner's decisions of 2026-11-28/29 are §2. Everything in §3 and §4 is the agent's proposal, for the owner to approve, change or drop. No number here is approved.
+- **Status:** **Step 1 implemented in build `2026-11-17et`** (§4.1: the decks, the deal, the Ultimate by its meter, enemies that block); **the first five chance cards implemented in build `2026-11-17eu`** (§4.2) **and the next three in `2026-11-17ev`** (§4.3): the first list's eight are all in; **the tactic cards, a new family of equip cards, begun in `2026-11-17ew`** with the three that pay off blocking (§4.4), **and nine more in `2026-11-17ex`** (§4.5: position, combos, risk, momentum); **four more chance cards and nine more tactic cards in `2026-11-17ey`** (§4.6), with a deck now holding 2 of its class's chance cards; **checked in a real browser and by a soak of random battles in `2026-11-17ez`** (§4.7); **the cards' symbols in `2026-11-17fa`** (§4.8); the second round's chance cards (§3.1) and the other equip effects (§3, §3.2) designed, not built; **the Conduit cards, a hand for the cube played first in the round, begun in `2026-11-17ey`** with one per class, LINK, TRANSFER and GROUND (§2.14-§2.18, §3.3, §4.9); five more designed, not built. The owner's decisions of 2026-11-28/29 are §2. Everything in §3 and §4 is the agent's proposal, for the owner to approve, change or drop. No number here is approved.
 - **Owner:** User (creative direction); agent (implementation support)
-- **Last updated:** 2026-11-29, branch `claude/zen-cerf-3m8mq5`, over main's build `2026-11-17es`
+- **Last updated:** 2026-11-30, branch `claude/start-game-project-HSh7Z`, at main's build `2026-11-17ex` (build `2026-11-17ey`: §2.13-§2.17, §3.3, §4.6)
 - **Related docs:** `CARD-BATTLES.md` (the battles as built: every card always shown, §2.18; recharge and charge, §2.19, §2.55; BLOCK, §2.83; the hexes, §2.82), `UNIVERSAL-AND-PLAYER-CARDS.md` and `SERIES-2.md` (the equip cards as built), `ENERGY-CARDS.md`, `COMBAT.md` §7 (the damage types: each hit part physical, part elemental).
 
 ## 1. Intent
@@ -39,6 +39,13 @@ The experience: a turn is a hand you were dealt, not a menu you always have. Wha
 11. **The equip effects are a new family of cards** (2026-11-29, of three homes offered: a new family found in packs alongside the others; added to the existing class cards; replacing the old class families: "let's go with number one"). The existing families stay as they are. *Answers §5.5.*
 12. **The third round of equip effects is liked** (2026-11-29, of §3.2: "I like all of your options"). As §2.9: liked, to design from.
 
+13. **The cards carry symbols** (2026-11-29: "I like the iconography and symbology in Overwatch. So maybe we can inherit their style and find ways to insert artwork into the cards of all types. If you have an idea where to look for free artwork, then I'm okay with that too [...] What would be the fastest would be preferred"; of the draft sheet `design/battle/card-icons-draft1.png`: "Those look epic, man. So we'll use those and then have our specialty attacks use the artwork that we had already created for the card. You know, like the secondary attacks and stuff and the basic attacks, but let's just add a little icon to them to show what kind of attack it is"). The style is the game's own reading of that look (one flat symbol on a six-sided plate, coloured by what the card is about): none of that game's artwork is used. Built: §4.8.
+14. **The Conduit cards are liked** (2026-11-30, of six directions offered for new kinds of card: "I like the conduit cards"). A hand for the player's cube, whose cards work through the squad: §3.3. As §2.9: liked, to design from; nothing in §3.3 is a rule until it is built and approved. *Would supersede, once built,* `CARD-BATTLES.md` §2.10 (the cube commands only).
+15. **The Conduit cards are class cards** (2026-11-30: "I think we should have class cards"): each player class has Conduit cards of its own. Which class gets which is not decided: §3.3's split is the agent's.
+16. **The Gunslinger and the Mutator keep their own cards, always** (2026-11-30: "the mutator always has the serum, and the gunslinger always has shoot or smash. Or both at the same time"): HEALING SERUM, and SHOOT and SMASH together, are never dealt away; they sit beside the Conduit cards. *Answers §5.7.* With no serum there is no serum card (2026-11-30: "mutation has no serum. There's no card"); the Mutator still has its turn, with its Conduit cards.
+17. **The cube plays first** (2026-11-30, of when the cube acts: "first"): its turn opens your round, before the followers. *Supersedes* `CARD-BATTLES.md` §2.66 and §2.70 on the cube's place (after the followers), wherever it has Conduit cards.
+18. **The split by class is §3.3's** (2026-11-30: "the split seems right"): Gunslinger LINK, OVERLOAD, SURGE; Technomancer TRANSFER, REROUTE, CIRCUIT; Mutator GROUND, RECALL and one more to design.
+
 ### 3.1 The second round of ideas (the agent's, 2026-11-29; liked by the owner, §2.10; nothing built)
 - **More chance cards, about the hand itself:** REDRAW (throw the hand away, be dealt three new, still play one), HOLD (keep one card for the next turn instead of playing), SCOUT (see the top of the deck, or what an enemy will do next).
 - **More chance cards, about the squad:** TAG TEAM (this follower's hit and the next follower's land together, stronger), SWAP (trade hexes with an ally), COVER (take the next blow meant for an ally beside it).
@@ -52,6 +59,25 @@ The experience: a turn is a hand you were dealt, not a menu you always have. Wha
 - **Teamwork:** BODYGUARD (once a battle it takes the hit that would knock out an ally beside it), RELAY (after its MOVE the next ally to act has a free hex), CHORUS (every follower on one enemy in a round: the last hit much stronger).
 - **Risk:** GLASS CANNON (hits harder, its blocks cut less), BERSERK (the lower its health the harder it hits), GAMBLER (each hit weaker or much stronger, by chance).
 - **Against blockers:** SAPPER (its hits on a blocking enemy shorten that block), PATIENT HUNTER (more to an enemy the turn after its block ends).
+
+### 3.3 Conduit cards: a hand for the cube (the agent's, 2026-11-30; liked by the owner, §2.14; the first three built, §4.9)
+The idea: the cube is the conduit, so its cards do nothing to an enemy by themselves. They work *through* the squad: along the line between two followers, or by moving something from one follower to another. Where followers stand next to each other starts to matter. Every name and effect below is the agent's; no number is set.
+- **The cube's turn:** each round the cube is dealt Conduit cards and plays one (how many, and when in the round: §5.9).
+- **Along a line:**
+  - LINK: pick two followers. Every enemy on the hexes between them is hit, with both followers' elements.
+  - CIRCUIT: every follower standing in an unbroken chain (each beside the next) gets a small shield; the longer the chain the more.
+- **From one to another:**
+  - TRANSFER: move Ultimate meter from one follower to another.
+  - REROUTE: move a block, a shield or a helpful effect from one follower to another.
+  - GROUND: a harmful status on a follower leaves it and goes to the cube.
+- **Through the cube:**
+  - SURGE: the chosen follower is dealt one more card on its turn this round.
+  - OVERLOAD: the chosen follower's next hit is much stronger; the cube has no card next round.
+  - RECALL: pull a follower to a free hex beside the cube.
+- **By class (§2.15; approved, §2.18):**
+  - *Gunslinger*, the cards that make hits: LINK, OVERLOAD, SURGE. Always beside them: SHOOT and SMASH.
+  - *Technomancer*, the cards that route things: TRANSFER, REROUTE, CIRCUIT.
+  - *Mutator*, the cards about bodies: GROUND, RECALL, and one more to design. Always beside them: HEALING SERUM.
 
 ## 4. A first build (proposed)
 1. The decks and the deal, with today's cards only (basic, second attacks, BLOCK, the Ultimate by its meter), MOVE always; enemies' block with its mark.
@@ -135,6 +161,71 @@ From the lists the owner liked (§3, §3.2), on §4.4's pattern: any follower we
 - **Not built, of the liked lists:** CONDUCTOR, FINISHER, PATIENCE (§3); LUCKY DRAW, STACKED DECK, MULLIGAN, SLEIGHT, SHOWSTOPPER, ENCORE, SPOTLIGHT, BODYGUARD, RELAY, CHORUS, SAPPER, PATIENT HUNTER (§3.2); OPENING HAND, DEEP POCKETS, SECOND WIND, SHIELD BASH, OPPORTUNIST, ELEMENT TUNER (§3.1). Pictures for any tactic card.
 - **Tests:** `tests/cardbattle.js`, "NINE MORE TACTIC CARDS"; the tallies in the card suites. **Not playtested; not seen on the Cards screen in a browser; not seen on an iPad.**
 
+### 4.6 More of every type as built (build `2026-11-17ey`; the owner, 2026-11-29: "Push and make more cards of every type")
+**Four more chance cards** (from §3.1), twelve in all, four to a class:
+
+| Card | Class | What it does |
+|---|---|---|
+| TAG TEAM | Brawlers | Its basic hit; the next follower to attack this round does 50% more. |
+| OVERCHARGE | Mages | Its basic hit ×2, at once; its next hand is one card short. |
+| REDRAW | Mages | Its hand is thrown away and dealt again; it still plays a card this turn. |
+| COVER | Technicians | Until its next turn, the next hit on a follower on a hex beside it lands on it instead. |
+
+- **A rule changed with them (the agent's, provisional, for the owner to confirm):** a deck no longer holds every chance card of its class. **It holds 2 of the four, picked at random as the battle's deck is made** (`CARD_BATTLE.deal.chance`), so a chance card stays a chance (with all four, more than a third of a deck would be chance cards) and battles differ. §4.2 and §4.3's "one copy of each" is superseded by this.
+
+**Nine more tactic cards** (from §3, §3.1, §3.2), twenty-one in all; Series 2's pool is 88 cards (94 with BLOOM's):
+
+| Card | Rarity | Rewards | What it does |
+|---|---|---|---|
+| LUCKY DRAW | Refined | The hand | One more of its class's chance cards in its deck (3, not 2). |
+| SLEIGHT | Prototype | The hand | It is dealt a hand of 4, not 3. |
+| STACKED DECK | Precision | The hand | Its first hand of a battle always holds a chance card. |
+| SECOND WIND | Precision | The hand | The first time it is under a third of its health in a battle, a PERFECT BLOCK is added to its hand (any class). |
+| FINISHER | Refined | Momentum | After its hit defeats an enemy, its next hand holds an extra chance card. |
+| ENCORE | Precision | The Ultimate | After its Ultimate in a card battle, its meter starts at 25%, not empty. |
+| SHOWSTOPPER | Refined | The Ultimate | Each hit it blocks adds 10% to its Ultimate's meter. |
+| SAPPER | Unrefined | Against blockers | Its hit on a blocking enemy ends that block (the hit itself is still halved). |
+| SHIELD BASH | Refined | Blocking | When it blocks in a card battle, the enemies on the hexes beside it are pushed a hex away. |
+
+- **The agent's, provisional:** every number, every rarity, the words, which class has which chance card.
+- **Not built, of the liked lists:** the chance cards HOLD, SCOUT, SWAP, ALL IN; the tactic cards CONDUCTOR, PATIENCE, MULLIGAN, SPOTLIGHT, BODYGUARD, RELAY, CHORUS, PATIENT HUNTER, OPENING HAND, DEEP POCKETS, OPPORTUNIST, ELEMENT TUNER. Pictures for any of these cards.
+- **Tests:** `tests/cardbattle.js`, "MORE OF EVERY TYPE"; the tallies in the card suites. **Not playtested; not seen in a browser; not seen on an iPad.**
+
+### 4.7 Making them work seamlessly (build `2026-11-17ez`; the owner, 2026-11-29: "We do need to make sure that these can be implemented and can work. Seamlessly")
+- **Seen in a real browser** (Chromium, 1024 × 768, the scripts kept out of the repository; the pictures are `design/battle/chance-hand.png`, `tactic-card.png`, `tactic-equip.png`, `tactics-3d.png`):
+  - a battle of three rounds played to its end by real pointer drags of the cards (chance cards, BLOCK, second attacks, a short hand after OVERCHARGE), with the game's own loop: no error on the page;
+  - a hand of 4 (SLEIGHT) with MOVE fits the pop-up;
+  - the Cards screen shows the tactic cards (a plain crystal as their picture), names their kind TACTIC · ANY FOLLOWER, and EQUIP NOW offers every follower;
+  - the players' game (the 3D view with card battles, `?engine=3d&battles=cards`): HEAVY BLOW, FOCUS and COUNTER played, the enemy's turn, the next round: no error.
+- **The soak** (`tests/cardbattle.js`, "THE SOAK"): 24 whole battles of up to 14 rounds, every follower a random class wearing two random tactic cards, every card picked at random and dropped on a random enemy, enemies blocking, the classes' charge on in half of them. It fails if anything throws, a turn never ends, a deck gains or loses a card, or a health or a place is not a number.
+- **Three seams found and closed:**
+  - **A chance attack out of reach was lost.** Dropped on an enemy it cannot reach, any attack card's turn is a walk towards it (`CARD-BATTLES.md` §2.39); a rare card spent that way was discarded. Now **it is kept: it is in that follower's next hand**, in one of its places (QUICK STEP is not: it walks and hits).
+  - **QUICK STEP's hint promised a hit it could not land.** Dragged, it says `MOVES IN, THEN HITS` only when one walk brings it into reach; else `MOVES IN FIRST`.
+  - **Nothing said what was on a follower.** The pop-up's line under its name now names the tactic cards it wears (`THORNS + SLEIGHT`) and what a card has left on it (`PERFECT BLOCK`, `COUNTER`, `COVERING`, `FOCUSED`, `BRACED`).
+- **Still rough, not fixed:** the chance cards look like any other card but for the word CHANCE (a look of their own for a rare card is §3.1's, liked, not built); the tactic cards share one plain picture; a tactic card going off shows as a word over the creature (THORNS, BULWARK, LAST STAND) and nothing more; nothing in the game teaches the hand, the chance cards or the tactic cards.
+- **Not done:** a playtest by a person; an iPad.
+
+### 4.8 The cards' symbols as built (build `2026-11-17fa`; the owner, 2026-11-29: "Those look epic, man. So we'll use those")
+- **The artwork is not ours.** The symbols are from **game-icons.net** (by Lorc, Delapouite and its other contributors), free under the **Creative Commons Attribution 3.0** licence: they may be used in a game, a paid one too, **with the authors credited**. The credit is in the game (the CARDS screen, under the collection: `CARD SYMBOLS: GAME-ICONS.NET · CC BY 3.0`) and in `js/cardicons.js`, which names each card's symbol by its name on that site (`CARD_ICON_SOURCE`). **The credit must stay wherever the symbols are used.**
+- **Which cards have one** (`js/cardicons.js` `CARD_ICONS`, 42 symbols): the twelve chance cards, the twenty-one tactic cards, BLOCK, MOVE, the basic attack, and the six damage types.
+- **In a battle's hand** (`js/cardbattle.js` `_cbCardHTML`):
+  - a chance card, BLOCK and MOVE carry their symbol on a six-sided plate under their name (a chance card's plate gold, the others the follower's colour);
+  - **an attack card keeps its own picture** (the forms' basic and second attacks: `ATTACK-CARD-ART.md`) and gains **a small round badge, top right, of its damage type** (slashing, piercing, projectile, crushing, earthquake, elemental: `COMBAT.md` §7), the type the game already gives that attack;
+  - a basic attack with no picture of its own (an unevolved follower's) shows the fist on a plate, and the badge.
+- **On the CARDS screen:** a tactic card's picture is its symbol on its plate, on the big card and the small ones, and the card takes the colour of what it rewards (blocking blue, position green, combos purple, risk orange, momentum pink, the hand gold, the Ultimate rose, against blockers amber).
+- **The agent's, for the owner to confirm:** "what kind of attack it is" is read as the damage type; which symbol each card has (the sheet's, approved as a whole; the agent flagged HIT AND RUN, FOLLOW-UP, ENCORE, SHATTER and THORNS as the weakest).
+- **Not built:** symbols on the Ultimate's card, the Gunslinger's and the Mutator's cards; on the element, class, species and Player equip cards (they keep their crystals, cubes and items); a symbol where a tactic card goes off in a fight.
+- **Tests:** `tests/cardbattle.js`, "THE CARDS' SYMBOLS". Seen in a real browser at 1024 × 768: `design/battle/icons-hand-brawler.png`, `icons-hand-attacks.png`, `icons-cards-screen.png`. **Not seen on an iPad.**
+### 4.9 The Conduit cards, the first three as built (build `2026-11-17fh`; the owner, 2026-11-30: "I like the conduit cards", "I think we should have class cards", the cube first)
+One card of each class's three (`js/cardbattle.js`: `CARD_CONDUIT`, `CARD_BATTLE.conduit`, `_cbConduitPlay`, `_cbConduitTell`, `_cbLinkFoes`, `_cbDragAlly`). **Every number and word is the agent's, provisional.**
+- **The cube's turn is first in your round, for every class** (§2.18): its chip YOU leads the row. Its hand: its own cards (SHOOT and SMASH; HEALING SERUM while it carries one, §2.17), its class's Conduit card, and HOLD. One card a round.
+- **A Conduit card is dropped on one of your followers**, whose hex lights; a word over the card says what letting go does. A two-follower card is dropped on one, then on the other: after the first the card reads PICK SECOND and the banner NOW THE SECOND FOLLOWER (the first is not marked on the floor yet), and nothing is played until the second.
+- **LINK (Gunslinger):** every enemy on the hexes between the two takes one hit from each, in that follower's element, of that follower's own strength (its `power`). The hits are the cube's: no follower's meter, FOCUS or tactic card counts on them. No enemy between them: not played.
+- **TRANSFER (Technomancer):** the first follower's Ultimate charge moves to the second, as much as the second can hold; the rest stays. Both need an Ultimate; the first needs some charge.
+- **GROUND (Mutator):** every harmful status on the follower is gone (burn, poison, stun, glitch, sleep, freeze, slow, disorient, weakness, shred, blind, venom). Nothing on it: not played. **It costs the cube only its turn**: what a status should do to the cube is open (§5.9).
+- **Not built:** the other five cards (OVERLOAD, SURGE, REROUTE, CIRCUIT, RECALL) and the Mutator's third; a picture for any Conduit card; a line drawn between the two (small flashes mark it); the tutorial.
+- **Tests:** `tests/cardbattle.js`, "CONDUIT CARDS, THE FIRST THREE". **Not playtested; the drag onto a follower not tried in a browser; not seen on an iPad.**
+
 ## 5. Open questions
 1. ~~**A recharging card and the deal**~~ *(answered 2026-11-29: "1 yes": not dealt, another in its place; §4.1)*.
 2. **A Mage's charge** (`CARD-BATTLES.md` §2.55: its attacks charge a turn): unchanged under the deal?
@@ -142,5 +233,9 @@ From the lists the owner liked (§3, §3.2), on §4.4's pattern: any follower we
 4. ~~**Which chance cards and equip effects** of §3 to keep~~ *(answered 2026-11-29: the lists are liked, §2.9)*; their names and numbers.
 5. ~~**Where new equip effects live**~~ *(answered 2026-11-29: a new family, §2.11; built as the TACTIC kind, §4.4)*. Still open: a pack of their own, or Series 2's as built.
 6. **The hand in real-time mode** (CARD BATTLES · OFF, `CARD-BATTLES.md` §2.80): nothing changes there, or followers "draw" too.
-7. **The Gunslinger's and the Mutator's own turns** (§2.66, §2.70): dealt as well?
+7. ~~**The Gunslinger's and the Mutator's own turns** (§2.66, §2.70): dealt as well?~~ *(answered 2026-11-30: never dealt, always there; §2.16)*
 8. **The tutorial** (it teaches neither card battles nor hands yet: `CARD-BATTLES.md` §11.34).
+9. **The Conduit cards (§3.3, §4.9):**
+   - **How many are shown:** as built, all of the class's cards, one played (the agent's choice while each class has so few); or dealt from them.
+   - **GROUND's cost:** what a status does to the cube (its bars are the game's, not a fighter's health). As built: nothing.
+   - **Which of the other five** to build next, the Mutator's third card, and every number.

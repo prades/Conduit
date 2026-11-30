@@ -1006,6 +1006,7 @@ function _drawPredatorBody(actor, px, py, drawCtx) {
 // Its health bar, level tag, ability charge, ally bracket and shield bar —
 // shared by every body (the beetle's is js/beetle3d.js).
 function _drawPredatorBars(actor, px, py, drawCtx) {
+    if (actor.showcase || actor.showcaseDummy) return;   // (the catalog's stage: nothing over its two, js/showcase.js)
     const _isAllyPred = actor.team === "green" || actor.isClone;
     if (!_isAllyPred && typeof spiderLurking === "function" && spiderLurking(actor)) return;   // (lurking at cover: nothing over it gives it away)
     const _bvHud = typeof battleHidesUnitHud === "function" && battleHidesUnitHud(actor);   // the battle view: its health on the floor, no name over it (js/battleview.js)

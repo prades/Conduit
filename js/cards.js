@@ -128,7 +128,16 @@ function equipEffectText(fx) {
             : t.kind === "berserk" ? "TACTIC: THE LOWER ITS HEALTH, THE HARDER IT HITS: UP TO +" + _equipPct(t.max)
             : t.kind === "glass_cannon" ? "TACTIC: +" + _equipPct(t.bonus) + " DAMAGE, BUT ITS BLOCK CUTS ONLY " + _equipPct(t.block)
             : t.kind === "gambler" ? "TACTIC: EACH HIT DOES " + _equipPct(t.low) + " OR " + _equipPct(t.high) + " OF ITS DAMAGE, BY CHANCE"
-            : t.kind === "last_stand" ? "TACTIC: UNDER A THIRD OF ITS HEALTH, A HIT IT BLOCKS DOES NOTHING" : ""; }
+            : t.kind === "last_stand" ? "TACTIC: UNDER A THIRD OF ITS HEALTH, A HIT IT BLOCKS DOES NOTHING"
+            : t.kind === "lucky_draw" ? "TACTIC: ONE MORE OF ITS CLASS'S CHANCE CARDS IN ITS DECK"
+            : t.kind === "sleight" ? "TACTIC: IT IS DEALT A HAND OF " + (3 + t.extra) + " CARDS, NOT 3"
+            : t.kind === "stacked_deck" ? "TACTIC: ITS FIRST HAND OF A BATTLE ALWAYS HOLDS A CHANCE CARD"
+            : t.kind === "second_wind" ? "TACTIC: THE FIRST TIME IT IS UNDER A THIRD OF ITS HEALTH IN A BATTLE, IT IS DEALT A PERFECT BLOCK"
+            : t.kind === "finisher" ? "TACTIC: AFTER IT DEFEATS AN ENEMY, ITS NEXT HAND HOLDS AN EXTRA CHANCE CARD"
+            : t.kind === "encore" ? "TACTIC: AFTER ITS ULTIMATE, ITS METER STARTS AT " + t.start + "%, NOT EMPTY"
+            : t.kind === "showstopper" ? "TACTIC: EACH HIT IT BLOCKS ADDS " + t.gain + "% TO ITS ULTIMATE METER"
+            : t.kind === "sapper" ? "TACTIC: ITS HIT ON A BLOCKING ENEMY ENDS THAT BLOCK"
+            : t.kind === "shield_bash" ? "TACTIC: WHEN IT BLOCKS IN A CARD BATTLE, THE ENEMIES BESIDE IT ARE PUSHED A HEX AWAY" : ""; }
     if (fx && fx.opportunity) return "OPPORTUNITY: +" + _equipPct(fx.opportunity) + " ON A HIT FOR EACH WEAKNESS IT EXPLOITS: AN ELEMENT MATCH-UP, A RACE WEAK TO ITS TYPE, A RACE WEAK TO ELEMENTAL, A STUNNED OR SLEEPING TARGET";
     const p = fx && fx.proc; if (!p) return "";
     if (p.kind === "attuned") return _equipPct(p.chance) + " PER HIT: ITS OWN ELEMENT'S STATUS (BURN, POISON, GLITCH, SLOW, SIPHON OR KNOCKBACK)";
@@ -277,6 +286,25 @@ const EQUIP_TACTICS = [
     ["glass_cannon", "GLASS CANNON", "precision", { tactic: { kind: "glass_cannon", bonus: 0.25, block: 0.25 } }],
     ["gambler",      "GAMBLER",      "refined",   { tactic: { kind: "gambler", low: 0.6, high: 1.6, chance: 0.5 } }],
     ["last_stand",   "LAST STAND",   "prototype", { tactic: { kind: "last_stand", under: 1 / 3 } }],
+    // NINE MORE (build 2026-11-17ey; the owner, 2026-11-29: "make more cards of every type"; docs/DEALT-CARDS.md §4.6). THE HAND, THE ULTIMATE, BLOCKERS. The hand's five act in a card battle's deal (js/cardbattle.js _cbDeckOf, _cbDeal):
+    //   lucky_draw    { extra }: that many more of its class's chance cards in its deck
+    //   sleight       { extra }: its hand that many cards bigger
+    //   stacked_deck  {}: its first hand of a battle holds a chance card
+    //   second_wind   { under }: the first time it is under that share of its health in a battle, a PERFECT BLOCK is added to its hand
+    //   finisher      {}: an enemy defeated by its hit, an extra chance card in its next hand
+    //   encore        { start }: its Ultimate played in a card battle, its meter starts there
+    //   showstopper   { gain }: each hit it blocks adds that to its Ultimate's meter
+    //   sapper        {}: its hit on a blocking enemy ends that block (the hit itself is still halved)
+    //   shield_bash   { hexes }: a card battle: as it blocks, the enemies beside it are pushed
+    ["lucky_draw",   "LUCKY DRAW",   "refined",   { tactic: { kind: "lucky_draw", extra: 1 } }],
+    ["sleight",      "SLEIGHT",      "prototype", { tactic: { kind: "sleight", extra: 1 } }],
+    ["stacked_deck", "STACKED DECK", "precision", { tactic: { kind: "stacked_deck" } }],
+    ["second_wind",  "SECOND WIND",  "precision", { tactic: { kind: "second_wind", under: 1 / 3 } }],
+    ["finisher",     "FINISHER",     "refined",   { tactic: { kind: "finisher" } }],
+    ["encore",       "ENCORE",       "precision", { tactic: { kind: "encore", start: 25 } }],
+    ["showstopper",  "SHOWSTOPPER",  "refined",   { tactic: { kind: "showstopper", gain: 10 } }],
+    ["sapper",       "SAPPER",       "unrefined", { tactic: { kind: "sapper" } }],
+    ["shield_bash",  "SHIELD BASH",  "refined",   { tactic: { kind: "shield_bash", hexes: 1 } }],
 ];
 EQUIP_TACTICS.forEach(([id, name, rarity, fx]) => { EQUIP_CARDS[id] = Object.assign({ id, name, kind: "tactic", match: null, rarity, text: equipEffectText(fx), pack: "series2" }, fx); });
 EQUIP_OPPORTUNITY.forEach(([id, name, rarity, fx]) => { EQUIP_CARDS[id] = Object.assign({ id, name, kind: "class", match: "brawler", rarity, text: equipEffectText(fx), pack: "series2" }, fx); });
@@ -407,7 +435,10 @@ function _equipShort(c) {
     if (c.tactic) { const t = c.tactic; return t.kind === "thorns" ? "BLOCK: HITS BACK " + _equipPct(t.share) : t.kind === "braced" ? "AFTER A BLOCK: +" + _equipPct(t.bonus) + " ATTACK" : t.kind === "bulwark" ? "BLOCK: ALLIES BESIDE \u2212" + _equipPct(t.cut)
         : t.kind === "flanker" ? "FLANKING: +" + _equipPct(t.bonus) + " DAMAGE" : t.kind === "frontliner" ? "IN FRONT: \u2212" + _equipPct(t.cut) + " DAMAGE TAKEN" : t.kind === "hit_and_run" ? "ATTACKS, THEN STEPS BACK"
         : t.kind === "follow_up" ? "AFTER AN ALLY'S HIT: +" + _equipPct(t.bonus) : t.kind === "shatter" ? "+" + _equipPct(t.bonus) + " TO SLOWED OR STUNNED" : t.kind === "berserk" ? "HURT: UP TO +" + _equipPct(t.max) + " DAMAGE"
-        : t.kind === "glass_cannon" ? "+" + _equipPct(t.bonus) + " DAMAGE, WEAKER BLOCK" : t.kind === "gambler" ? "HITS " + _equipPct(t.low) + " OR " + _equipPct(t.high) : t.kind === "last_stand" ? "LOW HEALTH: PERFECT BLOCKS" : ""; }
+        : t.kind === "glass_cannon" ? "+" + _equipPct(t.bonus) + " DAMAGE, WEAKER BLOCK" : t.kind === "gambler" ? "HITS " + _equipPct(t.low) + " OR " + _equipPct(t.high) : t.kind === "last_stand" ? "LOW HEALTH: PERFECT BLOCKS"
+        : t.kind === "lucky_draw" ? "ONE MORE CHANCE CARD" : t.kind === "sleight" ? "A HAND OF " + (3 + t.extra) : t.kind === "stacked_deck" ? "FIRST HAND: A CHANCE CARD" : t.kind === "second_wind" ? "LOW HEALTH: A PERFECT BLOCK"
+        : t.kind === "finisher" ? "A KILL: AN EXTRA CHANCE CARD" : t.kind === "encore" ? "AFTER ITS ULTIMATE: METER " + t.start + "%" : t.kind === "showstopper" ? "BLOCKED HIT: +" + t.gain + "% METER"
+        : t.kind === "sapper" ? "ITS HIT ENDS AN ENEMY'S BLOCK" : t.kind === "shield_bash" ? "BLOCK: PUSHES ENEMIES BESIDE IT" : ""; }
     const p = c.proc;
     if (p) { if (p.kind === "attuned") return _equipPct(p.chance) + " PER HIT: ITS ELEMENT'S STATUS"; const w = _EQUIP_STATUS_WORDS[p.kind]; return w ? _equipPct(p.chance) + " PER HIT TO " + w : ""; }
     return "";
@@ -810,6 +841,10 @@ function equipTactic(f, kind) {   // the tactic of that kind a follower wears, o
 const EQUIP_TACTIC_WINDOW = 120;   // real time: "this round" is these frames (2 seconds)
 function _equipTacticKey() { return typeof cardBattleActive === "function" && cardBattleActive() && typeof _cb !== "undefined" ? "r" + _cb.round : "f" + Math.floor(_equipNow() / EQUIP_TACTIC_WINDOW); }
 function equipTacticNote(source, target) {   // a follower's hit landed: who has hit this enemy this round (FOLLOW-UP)
+    if (Array.isArray(source.cards)) {
+        if (target._cbBlock && equipTactic(source, "sapper")) { target._cbBlock = false; _equipSay(target, "BLOCK BROKEN", "#ffb347"); }
+        if (!(target.health > 0) && equipTactic(source, "finisher")) source._cbFinisher = true;
+    }
     const k = _equipTacticKey(); let h = target._tacHits; if (!h || h.k !== k) h = target._tacHits = { k, by: [] }; if (h.by.indexOf(source) < 0) h.by.push(source);
 }
 function equipTacticOut(source, target, amount) {   // a wearer's blow on an enemy: what its tactic cards make of it
@@ -838,6 +873,7 @@ function equipTacticBlocked(target, source, full, amount) {   // a hit its block
 }
 function _equipTacticBlockedFx(target, source) {
     if (equipTactic(target, "braced")) target._braced = true;
+    { const ss = equipTactic(target, "showstopper"); if (ss) target.ultimateCharge = Math.min(100, (target.ultimateCharge || 0) + ss.gain); }
     const th = equipTactic(target, "thorns");
     if (th && source && source !== target && !source.dead && source.team !== target.team && typeof applyDamage === "function") { _equipSay(target, "THORNS", "#7dff9a"); applyDamage(source, Math.max(1, (target.power || 1) * th.share), target, null, true, true); }
 }

@@ -644,6 +644,7 @@ function cardArtRaceEmblemClass(a) { const r = a && a.speciesName; return r && C
 function cardArtOrderClass(key) { const E = CARD_ART_ORDERS[key]; return E ? _caRule("cao-" + key, "--emb", cardArtUrl("o:" + key, () => cardArtOrderSvg(key)), "--emc:" + E.col) : ""; }
 // the class of an equip card's floating object: the cube on a CLASS card, else the crystal, in the card's colour
 function cardArtObjectClass(c, col) {
+    if (c && c.kind === "tactic" && typeof cardIconHas === "function" && cardIconHas(c.id)) return _caRule("cai-" + c.id, "--gem", cardIconPlateUrl(c.id, typeof CARD_ICON_COL !== "undefined" ? CARD_ICON_COL[c.id] : col, 96));   // (a TACTIC card: its symbol, js/cardicons.js)
     const cube = !!(c && c.kind === "class"), h = _caHex(col).map(v => v.toString(16).padStart(2, "0")).join(""), hex = "#" + h;
     return cube ? _caRule("cac-" + h, "--gem", cardArtUrl("cube:" + h, () => cardArtCubeSvg(hex))) : _caRule("cag-" + h, "--gem", cardArtUrl("gem:" + h, () => cardArtGemSvg(hex)));
 }

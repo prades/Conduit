@@ -164,3 +164,55 @@ function battleFieldsMake(scene, liftAt, left) {
   }
   return { step, kinds: Object.keys(MAKE), get size() { return live.size; } };
 }
+// WHO BLOCKS AND WHO CHARGES, ON THEIR BODIES, IN 3D (build 2026-11-17fb; docs/CARD-BATTLES.md §2.88). The owner, 2026-11-30: "whenever a creature is blocking during a turn, it should have
+// a little holographic shield in front of it [...] those should permanently stay there for every single clip", then, of a first one painted flat over the picture: "The shields need to be 3d
+// resting in front of them"; and "if there's like a two-turn attack, the turn in which it's would be charging up, it has like an aura around it".
+// Each mark of the battle's list (js/cardbattle.js cardBattleStateMarks) is a thing of the 3D picture for as long as it is in the list:
+//   a SHIELD  a flat kite shield (wide at its top, down to a point), standing on the floor in front of its creature on the side its nearest opponent is on and facing it: its
+//             colour its face, a pale edge; nothing else on it (PERFECT BLOCK: a white face, a blue edge); nearly as tall as its creature (0.62 of a tile at least)
+//   an AURA   streaks of light coming up out of the floor round its creature, nearly upright, leaning out a little as they climb; a glow on the floor they come from
+// In its mark's colour. The shapes and sizes are the agent's. In scope: T. liftAt(x, y): the floor's height there, in the view's units. topOf(u): its creature's height, in the view's units.
+function battleMarksMake(scene, liftAt) {
+  const liveS = new Map(), liveA = new Map();
+  const mat = (hex, op, add) => { const m = new T.MeshBasicMaterial({ color: hex, transparent: true, opacity: op, depthWrite: false, side: T.DoubleSide, blending: add ? T.AdditiveBlending : T.NormalBlending }); m.userData.op = op; m.userData.noInk = true; return m; };
+  const G = { face: new T.CircleGeometry(0.5, 6), rim: new T.TorusGeometry(0.5, 0.028, 4, 6), in1: new T.TorusGeometry(0.29, 0.016, 4, 6), in2: new T.TorusGeometry(0.37, 0.016, 4, 6), bar: new T.PlaneGeometry(1, 0.022), foot: new T.CircleGeometry(0.34, 20), ring: new T.TorusGeometry(1, 0.035, 5, 30), col: new T.CylinderGeometry(0.42, 0.5, 1, 18, 1, true) };
+  // THE SHIELD IS A FLAT KITE SHIELD (the owner, 2026-11-30, of the curved wall of light: "you've got the right idea with the positioning, but I want just some basic, medieval shields, kite
+  // shields [...] no brackets or anything. Just a flat icon"): one flat shape, wide at its top and down to a point, in its mark's colour with a pale edge, standing on the floor in front of
+  // its creature and FACING ITS ENEMY (the way its creature looks), a slab a little thick. No rims, posts, lines or mark on it.
+  const kite = () => { const sh = new T.Shape(); sh.moveTo(-0.5, 1); sh.quadraticCurveTo(0, 1.07, 0.5, 1); sh.bezierCurveTo(0.5, 0.45, 0.27, 0.16, 0, 0); sh.bezierCurveTo(-0.27, 0.16, -0.5, 0.45, -0.5, 1); const g = new T.ExtrudeGeometry(sh, { depth: 0.06, bevelEnabled: false, curveSegments: 14 }); g.translate(0, 0, -0.03); return g; };   // (a slab a little thick, so it is a shield from its side too)
+  const GS = { kite: kite() };
+  const shield = m => { const g = new T.Group(), icon = new T.Group(), pale = m.perfect ? '#4fd8ff' : '#ffffff';
+    const flat = hex => { const x = new T.MeshBasicMaterial({ color: new T.Color(hex).convertSRGBToLinear(), side: T.DoubleSide }); x.userData.op = 1; return x; };   // (a solid thing of the picture, not light: its colour as it is)
+    const edge = new T.Mesh(GS.kite, flat(pale)); edge.scale.set(1.16, 1.1, 0.6); edge.position.set(0, -0.05, 0); icon.add(edge);   // (its edge: the same shape a little bigger, behind)
+    icon.add(new T.Mesh(GS.kite, flat(m.col)));
+    g.add(icon);
+    return { g, col: m.col, perfect: !!m.perfect, step(m, f0, H, cam) { const h = Math.max(0.62, H * 0.9); icon.scale.set(h * 0.72, h, 1); icon.position.y = 0.06; icon.rotation.x = -0.2; } }; };   // (leaning back a little, as a shield held up is)
+  // THE AURA RISES OUT OF THE GROUND (the owner, 2026-11-30, of the rings that climbed round its creature: "we need to redesign the aura for the charging effect. It should just be aura
+  // emerging from the ground outward, but mostly vertical"): streaks of light coming up out of the floor round its creature, nearly upright, leaning out a little as they climb and
+  // thinning to nothing; a glow on the floor they come from. No rings.
+  const GA = { streak: new T.CylinderGeometry(0.004, 0.03, 1, 5, 1, true), glow: new T.RingGeometry(0.2, 0.62, 28), core: new T.CircleGeometry(0.3, 20) };
+  const aura = m => { const g = new T.Group(), N = 18, S = [];
+    for (let i = 0; i < N; i++) { const piv = new T.Group(), st = new T.Mesh(GA.streak, mat(m.col, 0.95, true)); st.position.y = 0.5; piv.add(st); g.add(piv); S.push({ piv, st, an: i * 2.39996 + (i % 3) * 0.4, sp: 0.016 + ((i * 7) % 5) * 0.0025, ph: (i * 0.618) % 1, len: 0.45 + ((i * 5) % 7) / 7 * 0.45, r: 0.3 + ((i * 3) % 4) * 0.045 }); }
+    const glow = new T.Mesh(GA.glow, mat(m.col, 0.5, true)); glow.rotation.x = -Math.PI / 2; glow.position.y = 0.03; g.add(glow);
+    const core = new T.Mesh(GA.core, mat(m.col, 0.22, true)); core.rotation.x = -Math.PI / 2; core.position.y = 0.028; g.add(core);
+    return { g, col: m.col, step(m, f0, H) { const h = Math.max(0.8, H * 1.2);
+      for (const s of S) { const t = (f0 * s.sp + s.ph) % 1, rad = s.r + t * 0.16, L = h * s.len * (0.35 + 0.65 * Math.sin(Math.min(1, t * 1.6) * Math.PI / 2));   // (it comes up out of the floor: short at first, then its length)
+        s.piv.position.set(Math.cos(s.an) * rad, t * h * 0.95, Math.sin(s.an) * rad); s.piv.rotation.set(0, -s.an, 0); s.piv.rotateZ(-0.16 - 0.1 * t);   // (leaning out from the middle a little, more as it climbs)
+        s.piv.scale.set(1, L, 1); s.st.material.opacity = s.st.material.userData.op * Math.sin(Math.PI * Math.min(1, t * 1.15)) * (1 - t * 0.35); }
+      const p = 0.8 + 0.2 * Math.sin(f0 * 0.2); glow.material.opacity = glow.material.userData.op * p; core.material.opacity = core.material.userData.op * p; glow.scale.setScalar(1 + 0.06 * Math.sin(f0 * 0.13)); } }; };
+  const drop = (live, u, o) => { scene.remove(o.g); o.g.traverse(x => { if (x.isMesh) x.material.dispose(); }); live.delete(u); };
+  // ONE FRAME: `list` the battle's marks (or null: none are shown), f0 the game's frame
+  function step(list, f0, topOf, cam) {
+    for (const o of liveS.values()) o.seen = false; for (const o of liveA.values()) o.seen = false;
+    if (list) for (const m of list) { const live = m.kind === 'shield' ? liveS : m.kind === 'aura' ? liveA : null, u = m.u; if (!live || !u || !Number.isFinite(u.x) || !Number.isFinite(u.y)) continue;
+      let o = live.get(u); if (o && (o.col !== m.col || (m.kind === 'shield' && o.perfect !== !!m.perfect))) { drop(live, u, o); o = null; }
+      if (!o) { o = (m.kind === 'shield' ? shield : aura)(m); if (m.kind === 'aura') o.g.traverse(x => { if (x.isMesh) x.layers.set(2); }); scene.add(o.g); live.set(u, o); }   /* (light: off the ink line's pass, as the fields are) */
+      o.seen = true; const H = topOf ? topOf(u) : 0.6, lift = liftAt(u.x, u.y);
+      if (m.kind === 'shield') { const dx = m.dx || 0, dy = m.dy || 0, d = Math.hypot(dx, dy) || 1, off = m.off > 0 ? m.off : 0.55; o.g.position.set(u.x + dx / d * off, lift, u.y + dy / d * off); o.g.rotation.y = Math.atan2(dx / d, dy / d); }   // (in front of it, on the side its nearest opponent is, AND FACING THAT WAY: the owner, 2026-11-30, of one turned to the camera, "It needs to face towards the enemy or the direction that it's looking")
+      else o.g.position.set(u.x, lift, u.y);
+      o.step(m, f0, H, cam); }
+    for (const [u, o] of liveS) if (!o.seen) drop(liveS, u, o); for (const [u, o] of liveA) if (!o.seen) drop(liveA, u, o);
+    return liveS.size + liveA.size;
+  }
+  return { step, get shields() { return liveS.size; }, get auras() { return liveA.size; } };
+}
