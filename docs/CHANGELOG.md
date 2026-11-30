@@ -2,6 +2,14 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
+## 2026-11-30
+
+### Build `2026-11-17ey` · branch `claude/start-game-project-HSh7Z` · Conduit cards: the cube plays first, with a card of its class
+- **The ask** (the owner, 2026-11-30): "I like the conduit cards"; "I think we should have class cards. And the mutator always has the serum, and the gunslinger always has shoot or smash"; the cube first; with no serum, no serum card.
+- **What it does:** in a card battle the cube's turn opens your round, for every class. Beside its own cards (SHOOT and SMASH; HEALING SERUM while it carries one) it has its class's Conduit card, dropped on your followers: LINK (Gunslinger: every enemy on the hexes between two followers is hit by both), TRANSFER (Technomancer: one follower's Ultimate charge to another), GROUND (Mutator: a follower's harmful statuses gone). `docs/DEALT-CARDS.md` §2.13-§2.17, §3.3, §4.6.
+- `js/cardbattle.js`, `js/cardshapes.js`, `tests/cardbattle.js`.
+- **Verified:** `tests/cardbattle.js` and the suites named in the handoff. **Not playtested; the drag onto a follower not tried in a browser; not seen on an iPad. Every number and word is provisional; five more Conduit cards are designed, not built.**
+
 ## 2026-11-29
 
 ### Build `2026-11-17ex` · branch `claude/zen-cerf-3m8mq5` · nine more tactic cards

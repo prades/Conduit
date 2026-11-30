@@ -910,7 +910,7 @@ _cb.acted = new Set();
 // attacks as a pop-up [...] whenever you select the attack, it rotates or does some sort of like switch in to the next follower"; asked, "Play right away" and no going back, the card dragged onto an
 // enemy, the pop-up at the bottom centre): your round goes through your squad in its order, the first still up that has not had its card; the pop-up shows that one's cards; a card played, it plays
 // out at once, and the pop-up switches in the next.
-function _cbCurrent() { if (!_cb.turn) return null; for (const f of _cbSquad()) if (!_cb.acted.has(f)) return f; return _cbYouTurn() ? player : null; }   // (your followers in the squad's order, then the Gunslinger: §2.66)
+function _cbCurrent() { if (!_cb.turn) return null; if (_cbConduitIds().length && _cbYouTurn()) return player;   /* (THE CUBE FIRST, with its Conduit cards: docs/DEALT-CARDS.md §2.16) */ for (const f of _cbSquad()) if (!_cb.acted.has(f)) return f; return _cbYouTurn() ? player : null; }   // (your followers in the squad's order, then the Gunslinger: §2.66)
 function _cbAfterAct(f0) {
     if (!_cb.foes.some(_cbFoeIn)) { _cb.turn = { who: "you", t0: f0 }; return; }
     if (_cbSquad().some(f => !_cb.acted.has(f)) || _cbYouTurn()) { _cb.turn = { who: "you", t0: f0 }; _cbRefresh(); return; }   // (another of yours still to act, or the Gunslinger: §2.66)
@@ -936,9 +936,9 @@ function _cbAfterAct(f0) {
 // those effects on the enemies instead: "Yeah, just make them do moderate damage"): with either worn and awake, each turn's worth of a serum also hits EVERY ENEMY of the battle, in the role's
 // element (fire, toxic: Elemental, the triangle on it), for CARD_BATTLE.serum.bite a full turn's worth (10, 10, 5). No status is set. The number is the agent's, provisional.
 function _cbYouKind() { if (typeof player === "undefined" || !player || player.dead) return null; if (typeof weaponInHand === "function" && weaponInHand()) return "gun"; return typeof playerClassKey !== "undefined" && playerClassKey === "mutator" && typeof SERUM !== "undefined" ? "serum" : null; }
-function _cbYouIn() { return !!_cbYouKind(); }
+function _cbYouIn() { return !!_cbYouKind() || _cbConduitIds().length > 0; }
 function _cbSerums() { return typeof invCount === "function" && typeof SERUM !== "undefined" ? invCount(SERUM.item) : 0; }
-function _cbYouTurn() { const k = _cbYouKind(); return !!k && !_cb.youActed && _cb.foes.some(_cbFoeOk) && (k === "gun" || _cbSerums() > 0); }   // (the Gunslinger: with no round left it still has SMASH, §2.69; the Mutator: with no serum, no turn, §2.70)
+function _cbYouTurn() { const k = _cbYouKind(), c = _cbConduitIds().length > 0; return (!!k || c) && !_cb.youActed && _cb.foes.some(_cbFoeOk) && (c || k === "gun" || _cbSerums() > 0); }   // (the Gunslinger: with no round left it still has SMASH, §2.69; the Mutator: with no serum, no turn, §2.70)
 // a serum's turns' worth, from its pool's own numbers (js/serum.js SERUM.splash): the share of its health each ally is healed, turn by turn
 function _cbSerumDoses() {
     const S = typeof SERUM !== "undefined" ? SERUM.splash : null; if (!S) return [];
@@ -958,25 +958,26 @@ function _cbSerumDose(one) {
 }
 function cardBattleShooting() { return !!_cb.shooting; }   // (js/input.js firePlayerShot: the gun holds its fire in a battle but for its own burst)
 function _cbYouCards() {
-    if (_cbYouKind() === "serum") {   // (the Mutator's: HEALING SERUM and HOLD, §2.70)
-        const n = _cbSerums(), DS = _cbSerumDoses(), D = DS.map(v => Math.round(v * 100) + "%"), col = typeof classColour === "function" ? classColour(playerClassKey) : "#c06bff";
+    const k = _cbYouKind(), CI = _cbConduitIds(), col = typeof classColour === "function" && typeof playerClassKey !== "undefined" && playerClassKey ? classColour(playerClassKey) : k === "serum" ? "#c06bff" : "#ffb347", out = [];
+    if (k === "serum") {   // (the Mutator's: HEALING SERUM and HOLD, §2.70)
+        const n = _cbSerums(), DS = _cbSerumDoses(), D = DS.map(v => Math.round(v * 100) + "%");
         const R = typeof playerMutRole === "function" ? playerMutRole() : null, B = R && R.kit && R.kit.pool ? DS.map(v => Math.round(CARD_BATTLE.serum.bite * v / (DS[0] || 1) * 10) / 10) : null;   // (ASH SURGEON, PLAGUE DOCTOR: what every enemy takes, turn by turn)
-        const out = [{ kind: "serum", tag: "HEAL", name: "HEALING SERUM", fx: B ? "Heals your squad " + D.join(", ") + " and hits every enemy " + B.join(", ") + ", turn by turn." : "Heals your whole squad: " + D[0] + " now" + (D.length > 1 ? ", then " + D.slice(1).join(" and ") + " as the enemy turns begin." : "."), ready: n > 0, serums: n, col },
-            { kind: "pass", tag: "HOLD", name: "HOLD", fx: "Keep your serum: your turn passes.", ready: true, col }];
-        if (_cb.turn && (_cb.turn.who === "you" || _cb.turn.who === "act") && _cb.youActed) for (const c of out) { c.ready = false; c.done = true; }
-        return out;
+        if (n > 0 || !CI.length) out.push({ kind: "serum", tag: "HEAL", name: "HEALING SERUM", fx: B ? "Heals your squad " + D.join(", ") + " and hits every enemy " + B.join(", ") + ", turn by turn." : "Heals your whole squad: " + D[0] + " now" + (D.length > 1 ? ", then " + D.slice(1).join(" and ") + " as the enemy turns begin." : "."), ready: n > 0, serums: n, col });   // (with Conduit cards and no serum, no card: the owner, 2026-11-30, docs/DEALT-CARDS.md §2.17)
+    } else if (k === "gun") {
+        const S = CARD_BATTLE.shoot, ammo = typeof playerAmmo === "number" ? Math.max(0, playerAmmo) : 0, dmg = typeof weaponDamage === "function" ? weaponDamage() : 0;
+        out.push({ kind: "shoot", tag: "ATTACK", name: "SHOOT", fx: S.shots[0] + " to " + S.shots[1] + " rounds at one enemy, at once: " + dmg + " a round.", ready: ammo > 0, ammo, col },
+            { kind: "smash", tag: "ATTACK", name: "SMASH", fx: "A blow with the gun on an enemy next to you: " + CARD_BATTLE.smash.damage + ", no ammo. Too far, you walk up.", ready: true, col });
     }
-    const S = CARD_BATTLE.shoot, ammo = typeof playerAmmo === "number" ? Math.max(0, playerAmmo) : 0, dmg = typeof weaponDamage === "function" ? weaponDamage() : 0, col = typeof classColour === "function" && typeof playerClassKey !== "undefined" ? classColour(playerClassKey) : "#ffb347";
-    const out = [{ kind: "shoot", tag: "ATTACK", name: "SHOOT", fx: S.shots[0] + " to " + S.shots[1] + " rounds at one enemy, at once: " + dmg + " a round.", ready: ammo > 0, ammo, col },
-        { kind: "smash", tag: "ATTACK", name: "SMASH", fx: "A blow with the gun on an enemy next to you: " + CARD_BATTLE.smash.damage + ", no ammo. Too far, you walk up.", ready: true, col },
-        { kind: "pass", tag: "HOLD", name: "HOLD FIRE", fx: "Keep your rounds: your turn passes.", ready: true, col }];
-    if (_cb.turn && (_cb.turn.who === "you" || _cb.turn.who === "act") && _cb.youActed) for (const c of out) { c.ready = false; c.done = true; }   // (it has had its turn this round)
+    for (const id of CI) out.push(_cbConduitCard(id, col));   // (its class's Conduit cards, beside its own)
+    out.push(k === "gun" ? { kind: "pass", tag: "HOLD", name: "HOLD FIRE", fx: "Keep your rounds: your turn passes.", ready: true, col } : { kind: "pass", tag: "HOLD", name: "HOLD", fx: k === "serum" ? "Keep your serum: your turn passes." : "Your turn passes.", ready: true, col });
+    if (_cb.turn && (_cb.turn.who === "you" || _cb.turn.who === "act") && _cb.youActed) for (const c of out) { c.ready = false; c.done = true; c.st = ""; }   // (it has had its turn this round)
     return out;
 }
-function _cbYouPlay(kind, target) {
+function _cbYouPlay(kind, target, id) {
     if (!_cbYouTurn() || _cbCurrent() !== player) return false;
     const say = w => { _cb.say = { text: "YOU · " + w, until: _cbF() + 120 }; _cbRefresh(); return false; };
-    if (kind === "pass") { _cb.youActed = true; _cbAfterAct(_cbF()); _cbRefresh(); return true; }
+    if (kind === "pass") { _cb.youActed = true; _cb.conduitPick = null; _cbAfterAct(_cbF()); _cbRefresh(); return true; }
+    if (kind === "conduit") return _cbConduitPlay(id, target, say);
     if (kind === "serum") {   // (the Mutator's HEALING SERUM, §2.70: one serum spent, the first turn's worth at once, the rest as the enemy turns begin)
         if (_cbYouKind() !== "serum") return false;
         if (!(_cbSerums() > 0) || typeof invRemove !== "function" || !invRemove(SERUM.item, 1)) return say("NO SERUM");
@@ -1028,7 +1029,7 @@ function _cbSmashTick(T, f0) {
     if (f0 - T.last >= C.beat || !live) _cbAfterAct(f0);
 }
 function _cbYourTurn() {
-    _cb.acted.clear(); _cb.youActed = false; _cbBlockClear();   // (BLOCK lasts until that follower's next turn: §2.83)
+    _cb.acted.clear(); _cb.youActed = false; _cb.conduitPick = null; _cbBlockClear();   // (BLOCK lasts until that follower's next turn: §2.83)
     for (const [f, c] of _cb.charge) { if (!_cbAlive(f)) { _cb.charge.delete(f); continue; } c.left--; if (c.left > 0) _cb.acted.add(f); }   // (still charging: its turn passes; charged: it fires at its turn)
     _cb.round++;
     if (_cb.round > 1) for (const m of _cb.cd.values()) for (const id in m) if (m[id] > 0) m[id]--;
@@ -1060,7 +1061,7 @@ function _cbCools(f, kind) { return kind === "move" && !!f && (!CARD_BATTLE.byCl
 function _cbRole(f) { const d = f && f.evolved && typeof evolvedDef === "function" ? evolvedDef(f) : null; return (d && d.role) || (f && f.role); }   // (its form's class: an evolved one's is fixed by its form)   // (a Brawler's and a Technician's second attack cool down; a Mage's does not)
 function cardBattlePlay(f, kind, id, target, fire) {
     const T0 = _cb.turn, dropped = target; if (!cardBattleActive() || !T0 || T0.who !== "you") return false;
-    if (typeof player !== "undefined" && f === player) return _cbYouPlay(kind, target);   // (THE GUNSLINGER'S TURN, §2.66: SHOOT or HOLD FIRE)
+    if (typeof player !== "undefined" && f === player) return _cbYouPlay(kind, target, id);   // (THE GUNSLINGER'S TURN, §2.66: SHOOT or HOLD FIRE)
     if (!f || f.dead || !(f.health > 0) || _cbSquad().indexOf(f) < 0 || _cb.acted.has(f) || f !== _cbCurrent()) return false;   // (one card each a round, each in its turn: the squad's order)
     const live = _cb.foes.filter(_cbFoeOk); if (!live.length) return false;
     // A CHANCE CARD (CARD_CHANCE): a guard one is a block with its twist; an attack one is its basic attack with its twist, at once
@@ -1218,7 +1219,7 @@ function _cbTurnTick() {
     if (T.who === "you" && !_cbCurrent() && _cb.foes.some(_cbFoeOk)) { _cbFoesTurn(false); return; }   // (none of yours left to play this round, all charging: the enemies' turn; it waited for ever, §2.55)
     if (T.who === "act" && T.kind === "shoot") { _cbShootTick(T, f0); return; }   // (the Gunslinger's burst, §2.66: the cube is on no walk and under no tether)
     if (T.who === "act" && T.kind === "smash") { _cbSmashTick(T, f0); return; }   // (its SMASH, §2.69: the blow, or the walk towards it)
-    if (T.who === "act" && T.kind === "serum") { if (f0 - T.last >= CARD_BATTLE.beat * 2 || !_cb.foes.some(_cbFoeIn)) _cbAfterAct(f0); return; }   // (the Mutator's serum, §2.70: its healing seen a moment, then the next turn)
+    if (T.who === "act" && (T.kind === "serum" || T.kind === "conduit")) { if (f0 - T.last >= CARD_BATTLE.beat * 2 || !_cb.foes.some(_cbFoeIn)) _cbAfterAct(f0); return; }   // (the Mutator's serum, §2.70: its healing seen a moment, then the next turn)
     if (T.who === "act") {
         const f = T.f, el = f0 - T.t0, live = _cb.foes.some(_cbFoeIn);   // (held inside one of yours, they are still in it: an Ultimate that swallows them all has its turn out, §2.64)
         if (T.walk) { if (_cbWalkTick(T, f) || !live) { if (T.quick && live && _cbQuickHit(T)) return; _cbAfterAct(f0); } return; }   // (QUICK STEP: its hit after its walk; its walk, §2.39: then the enemies, as after a card)
@@ -1499,6 +1500,96 @@ function _cbAllCards(f) {
     if (_cb.turn && (_cb.turn.who === "you" || _cb.turn.who === "act") && _cb.acted && _cb.acted.has(f)) for (const c of out) { c.ready = false; c.done = true; }   // (it has had its card this round)
     return out;
 }
+// CONDUIT CARDS: A HAND FOR THE CUBE (docs/DEALT-CARDS.md §2.13-§2.17, §3.3, §4.6; the owner, 2026-11-30: "I like the conduit cards"; "I think we should have class cards. And the mutator always
+// has the serum, and the gunslinger always has shoot or smash. Or both at the same time"; the cube first; with no serum, no serum card). The cube's own turn comes FIRST in your round, for every
+// class: its class's Conduit cards beside its own (SHOOT and SMASH, HEALING SERUM), one card played. A Conduit card does nothing to an enemy by itself: it works through the squad, dropped on one of
+// yours (a two-follower card: on one, then on the other; the first is kept till your turn is played or passed).
+//   LINK (Gunslinger)        two followers: every enemy on the hexes between them takes a hit from each, in that follower's element, of its own strength (`link`: the share of it)
+//   TRANSFER (Technomancer)  two followers: the first's Ultimate charge moves to the second (what the second cannot hold stays)
+//   GROUND (Mutator)         one follower: every harmful status on it is gone (burn, poison, stun, glitch, sleep, freeze, slow, disorient, weakness, shred, blind, venom)
+// THE AGENT'S, PROVISIONAL: every number and word; LINK's hits are the cube's (no follower's meter, FOCUS or tactic card on them); GROUND costs the cube nothing but its turn (what a status
+// should do to the cube is the owner's to say, §5.9); the other five cards of §3.3 are not built.
+CARD_BATTLE.conduit = { on: true, link: 1 };
+const CARD_CONDUIT = {
+    link:     { name: "LINK", cls: "gunslinger", pick: 2, fx: "Drop it on two followers, one then the other: every enemy on the hexes between them is hit by both, each in its element." },
+    transfer: { name: "TRANSFER", cls: "technomancer", pick: 2, fx: "Drop it on one follower, then another: the first's Ultimate charge moves to the second." },
+    ground:   { name: "GROUND", cls: "mutator", pick: 1, fx: "Drop it on a follower: every harmful status on it is drawn out through you." },
+};
+const _CB_GROUND = ["burning", "poisoned", "stunned", "glitched", "asleep", "slowed", "disoriented", "toxicWeakened", "defenseShredded", "blinded"];
+function _cbConduitIds() { if (!CARD_BATTLE.conduit.on || typeof player === "undefined" || !player || player.dead || typeof playerClassKey === "undefined" || !playerClassKey) return []; return Object.keys(CARD_CONDUIT).filter(id => CARD_CONDUIT[id].cls === playerClassKey); }
+function _cbConduitOk(g) { return !!g && (typeof player === "undefined" || g !== player) && _cbSquad().indexOf(g) >= 0 && !g.dead && g.health > 0; }
+function _cbConduitNm(g) { return typeof unitTypeLabel === "function" ? unitTypeLabel(g) : "IT"; }
+function _cbConduitCard(id, col) { const C = CARD_CONDUIT[id], P = _cb.conduitPick, on = !!P && P.id === id && _cbConduitOk(P.a); return { kind: "conduit", id, tag: "CONDUIT", name: C.name, fx: C.fx, ready: true, col, st: on ? "NOW THE SECOND" : "" }; }
+// the enemies on the hexes between two of yours (neither's own hex)
+function _cbLinkFoes(a, b) {
+    const p = _cbSq(a), q = _cbSq(b), A = cardHex(p[0], p[1]), B = cardHex(q[0], q[1]), n = Math.max(1, Math.ceil(Math.hypot(B[0] - A[0], B[1] - A[1]) * 4)), on = new Set(), ka = cardHexKey(A[0], A[1]), kb = cardHexKey(B[0], B[1]);
+    for (let i = 1; i < n; i++) { const k = cardHexKey(A[0] + (B[0] - A[0]) * i / n, A[1] + (B[1] - A[1]) * i / n); if (k !== ka && k !== kb) on.add(k); }
+    return _cb.foes.filter(e => { if (!_cbFoeOk(e)) return false; const s = _cbSq(e); return on.has(cardHexKey(s[0], s[1])); });
+}
+function _cbGroundList(g) { const out = _CB_GROUND.filter(k => g[k] > 0); if (g.frozen) out.push("frozen"); if (g._venomUntil > _cbF()) out.push("_venomUntil"); return out; }
+function _cbTransferN(a, b) { if (typeof followerUltimate !== "function" || !followerUltimate(a) || !followerUltimate(b)) return 0; return Math.max(0, Math.min(a.ultimateCharge || 0, 100 - (b.ultimateCharge || 0))); }
+// what letting a Conduit card go on this one of yours would do (cardBattlePreview's words)
+function _cbConduitTell(id, g) {
+    const C = CARD_CONDUIT[id]; if (!C || !_cbConduitOk(g)) return null; const P = _cb.conduitPick, a = P && P.id === id && _cbConduitOk(P.a) ? P.a : null;
+    if (id === "ground") { const n = _cbGroundList(g).length; return n ? { text: "GROUNDS " + n + (n === 1 ? " STATUS" : " STATUSES"), ok: "now" } : { text: "NOTHING ON IT", ok: "no" }; }
+    if (!a) return id === "transfer" && !((g.ultimateCharge || 0) > 0 && typeof followerUltimate === "function" && followerUltimate(g)) ? { text: "NO CHARGE TO GIVE", ok: "no" } : { text: C.name + " · THE FIRST", ok: "walk" };
+    if (a === g) return { text: "PICK ANOTHER", ok: "no" };
+    if (id === "link") { const n = _cbLinkFoes(a, g).length; return n ? { text: "HITS " + n + (n === 1 ? " ENEMY" : " ENEMIES") + " BETWEEN THEM", ok: "now" } : { text: "NO ENEMY BETWEEN THEM", ok: "no" }; }
+    const n = Math.round(_cbTransferN(a, g)); return n > 0 ? { text: "GETS " + n + "% CHARGE", ok: "now" } : { text: "IT CANNOT TAKE ANY", ok: "no" };
+}
+function _cbConduitPlay(id, g, say) {
+    const C = CARD_CONDUIT[id]; if (!C || _cbConduitIds().indexOf(id) < 0) return false;
+    if (!_cbConduitOk(g)) return say("DROP " + C.name + " ON A FOLLOWER");
+    const FX = typeof elementEffects !== "undefined" ? elementEffects : null, col = typeof classColour === "function" ? classColour(playerClassKey) : "#ffe733";
+    const word = (t, w) => { if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: t.x, y: t.y, text: w, color: col, size: 13, life: 50, vy: -0.04 }); };
+    let a = g, b = null;
+    if (C.pick === 2) {
+        const P = _cb.conduitPick, a0 = P && P.id === id && _cbConduitOk(P.a) ? P.a : null;
+        if (!a0) {   // (the first of the two: kept; nothing is played yet)
+            if (id === "transfer" && !((g.ultimateCharge || 0) > 0 && typeof followerUltimate === "function" && followerUltimate(g))) return say(_cbConduitNm(g) + " HAS NO CHARGE TO GIVE");
+            _cb.conduitPick = { id, a: g }; if (FX) FX.push({ type: "ring", x: g.x, y: g.y, radius: 0.8, color: col, life: 30 });
+            return say(C.name + " · " + _cbConduitNm(g) + " · NOW THE SECOND FOLLOWER");
+        }
+        if (a0 === g) return say("PICK ANOTHER FOLLOWER");
+        a = a0; b = g;
+    }
+    if (id === "link") {
+        const hit = _cbLinkFoes(a, b); if (!hit.length) { _cb.conduitPick = null; return say("NO ENEMY BETWEEN THEM"); }
+        for (const e of hit) { for (const s of [a, b]) { if (e.dead || !(e.health > 0)) break; const n = Math.max(1, s.power || 1) * CARD_BATTLE.conduit.link, src = { x: s.x, y: s.y, team: "green", element: s.element || null, isPlayer: true };
+                if (s.element && typeof applyElementalDamage === "function") applyElementalDamage(e, n, src, s.element, typeof dmgArcHit === "function" ? dmgArcHit(s.element) : null); else if (typeof applyDamage === "function") applyDamage(e, n, src, null, false, false, typeof DMG_HIT_MAIN !== "undefined" ? DMG_HIT_MAIN : null); }
+            if (FX) FX.push({ type: "impact", x: e.x, y: e.y, color: col, radius: 0.8, life: 18 }); }
+        if (FX) for (let i = 0; i <= 8; i++) FX.push({ type: "impact", x: a.x + (b.x - a.x) * i / 8, y: a.y + (b.y - a.y) * i / 8, color: col, radius: 0.3, life: 14 + i });   // (the line between them, seen a moment)
+        if (typeof shake !== "undefined") shake = Math.max(shake, 3);
+    } else if (id === "transfer") {
+        const n = _cbTransferN(a, b); if (!(n > 0)) { _cb.conduitPick = null; return say(_cbConduitNm(b) + " CANNOT TAKE ANY"); }
+        a.ultimateCharge = (a.ultimateCharge || 0) - n; b.ultimateCharge = (b.ultimateCharge || 0) + n; word(b, "+" + Math.round(n) + "% CHARGE");
+        if (FX) { FX.push({ type: "ring", x: a.x, y: a.y, radius: 0.6, color: col, life: 24 }); FX.push({ type: "ring", x: b.x, y: b.y, radius: 1, color: "#ffcc44", life: 34 }); }
+    } else if (id === "ground") {
+        const L = _cbGroundList(a); if (!L.length) return say("NOTHING ON " + _cbConduitNm(a) + " TO GROUND");
+        for (const k of L) a[k] = k === "frozen" ? false : 0; a.frozenEscapeChance = 0; a.toxicWeakenFactor = undefined; word(a, "GROUNDED");
+        if (FX) { FX.push({ type: "ring", x: a.x, y: a.y, radius: 0.9, color: col, life: 30 }); FX.push({ type: "ring", x: player.x, y: player.y, radius: 0.6, color: col, life: 30 }); }
+    } else return false;
+    _cb.conduitPick = null;
+    _cb.say = { text: "YOU · " + C.name, until: _cbF() + 120 };
+    _cb.turn = { who: "act", f: player, kind: "conduit", id, target: null, t0: _cbF(), hit: 0, fired: true, saved: null, last: _cbF() };
+    _cb.youActed = true; _cbRefresh(); return true;
+}
+// one of yours in the battle under a point of the screen (as _cbDragFoe finds an enemy): its body as the 3D view draws it, else the hex it stands on
+function _cbDragAlly(ev) {
+    if (typeof toCanvas !== "function") return null;
+    const p = toCanvas(ev.clientX, ev.clientY), V = typeof VIEW3D !== "undefined" && VIEW3D.showing && VIEW3D.view && typeof VIEW3D.view.screenOf === "function" ? VIEW3D.view : null, mine = _cbSquad().filter(_cbConduitOk);
+    if (V) {
+        const r = typeof canvas !== "undefined" && canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null, k = r && r.width ? canvas.width / r.width : 1, R = CARD_BATTLE.pick * k;
+        let best = null, bd = Infinity;
+        for (const a of mine) { let q; try { q = V.screenOf(a.x, a.y, cardBattleLift(a.x, a.y) + CARD_BATTLE.pickH); } catch (e) { continue; } const d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d < R && d < bd) { bd = d; best = a; } }
+        if (best) return best;
+        const t = typeof cardShapeTileAt === "function" ? cardShapeTileAt(p[0], p[1], V) : null;
+        if (t) for (const a of mine) { const s = _cbSq(a); if (cardHexKey(s[0], s[1]) === cardHexKey(t.x, t.y)) return a; }
+        return null;
+    }
+    let best = null, bd = 1.2; if (typeof screenToWorld === "function") { const w = screenToWorld(p[0], p[1]); if (w) for (const a of mine) { const d = Math.hypot(a.x - (w.x !== undefined ? w.x : w[0]), a.y - (w.y !== undefined ? w.y : w[1])); if (d < bd) { bd = d; best = a; } } }
+    return best;
+}
 function _cbCol(f) { const e = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === f.element) : null; return f.isClone && typeof PARTY_CLONE_COL !== "undefined" ? PARTY_CLONE_COL : e ? e.color : "#19e6c1"; }
 const _cbEsc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 // A FOLLOWER'S CARDS IN A ROW: its BLOCK and MOVE cards share one slot, stacked, each half as tall, their words left out (§2.83: the agent's, so a follower's attack cards keep their size with
@@ -1513,7 +1604,7 @@ function _cbCardsHTML(cards) {
     return cards.slice(0, b).map(_cbCardHTML).join("") + '<div class="cb-pair">' + _cbCardHTML(cards[b]) + _cbCardHTML(cards[w]) + '</div>' + cards.slice(w + 1).map(_cbCardHTML).join("");
 }
 function _cbCardHTML(c) {
-    const st = c.done ? "DONE" : c.kind === "serum" ? (c.ready ? "SERUM " + c.serums : "NO SERUM") : c.kind === "shoot" ? (c.ready ? "AMMO " + c.ammo : "NO AMMO") : c.kind === "ult" ? (c.ready ? "READY" : c.charge + "%") : c.ready ? "READY" : c.kind === "walk" ? "NO PACE" : c.turns + (c.turns === 1 ? " TURN" : " TURNS");   // (SHOOT shows the ammunition on its foot: §2.66, the owner: "shows the ammo [...] the bottom")
+    const st = c.done ? "DONE" : c.st ? c.st : c.kind === "serum" ? (c.ready ? "SERUM " + c.serums : "NO SERUM") : c.kind === "shoot" ? (c.ready ? "AMMO " + c.ammo : "NO AMMO") : c.kind === "ult" ? (c.ready ? "READY" : c.charge + "%") : c.ready ? "READY" : c.kind === "walk" ? "NO PACE" : c.turns + (c.turns === 1 ? " TURN" : " TURNS");   // (SHOOT shows the ammunition on its foot: §2.66, the owner: "shows the ammo [...] the bottom")
     const tn = n => n + (n === 1 ? " TURN" : " TURNS"), rc = [c.chargeT > 0 ? "CHARGE " + tn(c.chargeT) : "", c.kind === "move" && c.recharge > 0 ? "RECHARGE " + tn(c.recharge) : ""].filter(Boolean).join(" · ");
     const meta = c.kind === "ult" ? '<i class="cb-meter"><u style="width:' + c.charge + '%"></u></i>' : c.kind === "walk" ? '<i class="cb-rc">UP TO ' + c.tiles + (c.tiles === 1 ? " HEX" : " HEXES") + '</i>' : rc ? '<i class="cb-rc">' + rc + '</i>' : "";
     return '<div class="cb-card cb-' + c.kind + (c.ready ? " ready" : " wait") + (c.done ? " done" : "") + (c.art ? " art" : "") + '" data-kind="' + c.kind + '" data-id="' + _cbEsc(c.id || "") + '" style="--k:' + (c.kind === "ult" ? "#ffcc44" : c.col) + '">' + (c.art ? '<i class="cb-art" style="background-image:url(\'' + _cbEsc(c.art) + '\')"></i>' : "") + '<i class="cb-tag">' + _cbEsc(c.tag) + '</i><b class="cb-nm">' + _cbEsc(c.name) + '</b><span class="cb-fx">' + _cbEsc(c.fx) + '</span>' + meta + '<span class="cb-st">' + _cbEsc(st) + '</span></div>';
@@ -1522,10 +1613,10 @@ function _cbCardHTML(c) {
 function cardBattleScreen() {
     const E = _cbEls; if (!E || !E.scr) return;
     const foes = _cb.foes.filter(a => a && !a.dead && a.health > 0), all = _cb.squad ? _cb.squad.slice() : _cbSquadNow(), cur = _cbCurrent(), T0 = _cb.turn, you = _cbYouIn() ? player : null;
-    if (you) all.push(you);   // (the Gunslinger has its turn after them, §2.66: its chip last, its cards in the pop-up at its turn)
+    if (you && _cbConduitIds().length) all.unshift(you); else if (you) all.push(you);   // (the Gunslinger has its turn after them, §2.66: its chip last, its cards in the pop-up at its turn)
     // (one at a time: the pop-up holds the follower whose turn it is; out of your turn it is away, still holding the last one, so it does not flicker)
     if (cur) E.popF = cur; const shown = E.popF && all.indexOf(E.popF) >= 0 ? E.popF : (all.find(_cbAlive) || null), squad = shown ? [shown] : [];
-    const chips = '<div class="cb-chips">' + all.map(f => f === you ? '<i class="cb-chip ' + (_cbYouKind() === "serum" && !(_cbSerums() > 0) ? "down" : _cb.youActed && T0 ? "done" : f === shown ? "now" : "next") + '">YOU</i>' : '<i class="cb-chip ' + (!_cbAlive(f) ? "down" : _cb.charge.has(f) ? "charge" : _cb.acted.has(f) && T0 ? "done" : f === shown ? "now" : "next") + '">' + _cbEsc(typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "") + '</i>').join("") + '</div>';
+    const chips = '<div class="cb-chips">' + all.map(f => f === you ? '<i class="cb-chip ' + (_cbYouKind() === "serum" && !(_cbSerums() > 0) && !_cbConduitIds().length ? "down" : _cb.youActed && T0 ? "done" : f === shown ? "now" : "next") + '">YOU</i>' : '<i class="cb-chip ' + (!_cbAlive(f) ? "down" : _cb.charge.has(f) ? "charge" : _cb.acted.has(f) && T0 ? "done" : f === shown ? "now" : "next") + '">' + _cbEsc(typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "") + '</i>').join("") + '</div>';
     const fh = foes.map(a => { const k = Math.max(0, Math.min(1, a.health / (a.maxHealth || 1))); return '<div class="cb-foe"><b>' + _cbEsc((typeof targetName === "function" ? targetName(a) : "ENEMY") + (a._cbBlock ? " \u00b7 BLOCKING" : "")) + '</b><span class="cb-hp">' + Math.max(0, Math.round(a.health)) + "/" + Math.round(a.maxHealth || 0) + '</span><i class="cb-bar"><u style="width:' + Math.round(k * 100) + '%"></u></i></div>'; }).join("");
     if (E.foes._h !== fh) { E.foes._h = fh; E.foes.innerHTML = fh; }
     const cols = squad.map(f => { if (f === you) {   // (the cube's own column: its bars as its health, its gun and its level, its two cards)
@@ -1536,7 +1627,7 @@ function cardBattleScreen() {
         return { f, key: (f.uid || nm) + "|" + f.evolved + "|" + f.element, html: '<div class="cb-head"><canvas class="cb-pt" width="52" height="52"></canvas><div class="cb-hw"><b class="cb-name">' + _cbEsc(nm) + '</b><i class="cb-sub">LV ' + (f.level || 1) + (_cbTank(f) ? " · TANK" : "") + (f._cbBlock && !down ? " · BLOCKING" : "") + (down ? " · DOWN" : "") + (!down && cardBattleDealt() && _cb.decks.has(f) ? " · DECK " + _cb.decks.get(f).deck.length : "") + '</i><i class="cb-hbar"><u style="width:' + Math.round(k * 100) + '%"></u></i></div><span class="cb-hpn">' + hp + "/" + mx + '</span></div><div class="cb-cards">' + _cbCardsHTML(cards) + '</div>', col: _cbCol(f), down }; });
     { const T = _cb.turn, nm = a => a ? (a === player ? "YOU" : typeof unitTypeLabel === "function" && _cbMine(a) ? unitTypeLabel(a) : typeof targetName === "function" ? targetName(a) : "") : "";
       const mv = T && T.lost ? " · " + T.lostWord : T && T.walk ? " · MOVES " + T.walk.length + (T.walk.length === 1 ? " TILE" : " TILES") : "";   // (a walk instead of its card or its bite: §2.39; a turn lost to a status: §2.52)
-      const txt = !T ? "" : T.who === "you" ? (_cb.say && _cbF() < _cb.say.until ? _cb.say.text : "YOUR TURN · " + (() => { const n = _cbSquad().filter(f => !_cb.acted.has(f)).length + (_cbYouTurn() ? 1 : 0); return n > 1 ? n + " TO PLAY" : "DRAG A CARD ONTO THE FIGHT"; })()) : T.who === "act" ? nm(T.f) + (mv || " · " + (T.kind === "shoot" ? "SHOOT" : T.kind === "smash" ? "SMASH" : T.kind === "serum" ? "HEALING SERUM" : T.chance ? T.chance : T.kind === "ult" ? "ULTIMATE" : T.kind === "move" && typeof MOVES !== "undefined" && MOVES[T.id] ? MOVES[T.id].name : "BASIC ATTACK")) : T.run ? "RUNNING · " + nm(T.a) + "'S LAST HIT" : T.field && typeof cardUltBanner === "function" ? cardUltBanner() : "ENEMY TURN · " + nm(T.a) + mv;
+      const txt = !T ? "" : T.who === "you" ? (_cb.say && _cbF() < _cb.say.until ? _cb.say.text : "YOUR TURN · " + (() => { const n = _cbSquad().filter(f => !_cb.acted.has(f)).length + (_cbYouTurn() ? 1 : 0); return n > 1 ? n + " TO PLAY" : "DRAG A CARD ONTO THE FIGHT"; })()) : T.who === "act" ? nm(T.f) + (mv || " · " + (T.kind === "shoot" ? "SHOOT" : T.kind === "smash" ? "SMASH" : T.kind === "serum" ? "HEALING SERUM" : T.kind === "conduit" && CARD_CONDUIT[T.id] ? CARD_CONDUIT[T.id].name : T.chance ? T.chance : T.kind === "ult" ? "ULTIMATE" : T.kind === "move" && typeof MOVES !== "undefined" && MOVES[T.id] ? MOVES[T.id].name : "BASIC ATTACK")) : T.run ? "RUNNING · " + nm(T.a) + "'S LAST HIT" : T.field && typeof cardUltBanner === "function" ? cardUltBanner() : "ENEMY TURN · " + nm(T.a) + mv;
       if (E.turn && E.turn._t !== txt) { E.turn._t = txt; E.turn.textContent = txt; if (E.turn.classList) E.turn.classList.toggle("yours", !!T && T.who === "you"); }
       if (E.scr.classList) E.scr.classList.toggle("yours", !!T && T.who === "you");
       if (E.run) E.run.disabled = !!T && T.who !== "you"; }
@@ -1605,7 +1696,7 @@ function _cbFoeOnTileAt(ev) {
     return null;
 }
 function _cbFoeTileDraw(V) {
-    const D = typeof _cbDrag !== "undefined" ? _cbDrag : null, a = D && D.foe; if (!a || !_cbFoeOk(a) || typeof V.screenNow !== "function" || typeof ctx === "undefined") return;
+    const D = typeof _cbDrag !== "undefined" ? _cbDrag : null, a = D && (D.foe || D.ally); if (!a || !(D.ally ? _cbAlive(a) : _cbFoeOk(a)) || typeof V.screenNow !== "function" || typeof ctx === "undefined") return;
     const q = _cbSq(a), hc = cardHex(q[0], q[1]), x = hc[0], y = hc[1], L = cardBattleLift(x, y), P = cardHexCorners(x, y, 0.02).map(c => V.screenNow(c[0], c[1], L));
     if (!P.every(c => Number.isFinite(c[0]) && Number.isFinite(c[1]))) return;
     const path = () => { ctx.beginPath(); ctx.moveTo(P[0][0], P[0][1]); for (let i = 1; i < P.length; i++) ctx.lineTo(P[i][0], P[i][1]); ctx.closePath(); }, pulse = 0.5 + 0.5 * Math.sin(_cbF() * 0.2);
@@ -1615,7 +1706,8 @@ function _cbFoeTileDraw(V) {
     ctx.restore();
 }
 function _cbDragAim(D, ev) {
-    if (_cbOverBand(ev)) { D.foe = null; return null; }   // (back over the cards: nothing aimed, no square lit)
+    D.ally = null; if (_cbOverBand(ev)) { D.foe = null; return null; }
+    if (D.kind === "conduit") { D.foe = null; D.ally = _cbDragAlly(ev); return D.ally; }   /* (a Conduit card is let go on one of yours: its hex lit) */   // (back over the cards: nothing aimed, no square lit)
     const foe = _cbDragFoe(ev) || _cbFoeOnTileAt(ev), def = D.kind !== "walk" && typeof cardShapeDef === "function" ? cardShapeDef(D.f, D.kind === "chance" ? "basic" : D.kind, D.kind === "chance" ? null : D.id) : null, k = D.kind === "walk" ? "tile" : def ? cardShapeAim(def) : "foe";
     const guardCard = D.kind === "block" || (D.kind === "chance" && !!CARD_CHANCE[D.id] && !!CARD_CHANCE[D.id].self);
     D.foe = D.kind === "walk" || D.kind === "pass" || D.kind === "serum" || guardCard ? null : foe;   // (a MOVE card aims at no enemy: its square is taken, shown red, not lit gold: §2.56; HOLD FIRE at none, §2.66, nor the Mutator's serum, §2.70)
@@ -1633,6 +1725,7 @@ function _cbDragAim(D, ev) {
 // shape's own reason). It is still played the same as before. { text, ok: "now" | "later" | "walk" | "no" }, or null where nothing is said.
 function cardBattlePreview(f, kind, id, target) {
     if (!cardBattleActive() || !f || kind === "pass" || kind === "serum") return null;
+    if (kind === "conduit") return _cbConduitTell(id, target);
     if (typeof player !== "undefined" && f === player) return null;
     if (kind === "block") return { text: "BLOCKS \u00b7 HALF DAMAGE", ok: "now" };   // (§2.83)
     const chanceP = kind === "chance" ? CARD_CHANCE[id] : null; if (kind === "chance" && !chanceP) return null;
@@ -1687,4 +1780,4 @@ function _cbYouThumb(cv, col) {
     g.fillStyle = "#3dffb0"; g.fillRect(w * 0.28, h * 0.42, w * 0.16, h * 0.07); g.fillRect(w * 0.56, h * 0.42, w * 0.16, h * 0.07);   // (its two eyes)
     g.fillStyle = col || "#ffb347"; g.fillRect(w * 0.4, h * 0.78, w * 0.2, h * 0.08);   // (its neck)
 }
-function cardBattleReset() { _cbBlockClear(); _cbFocusClear(); _cbFoeBlockClear(); if (_cb.decks) _cb.decks.clear(); _cb.intro = null; _cb.antStart = false; _cbAnts.n = 0; _cbAnts.at = -1e9; _cbAnts.place = null; _cb.youActed = false; _cb.shooting = false; _cb.serums = []; _cb.snap = false; if (typeof cardShapeStays === "function") cardShapeStays("end"); if (typeof cardUltEnd === "function") cardUltEnd(); _cbActEnd(); _cb.turn = null; _cb.pushQ = []; _cb.grudge = new Map(); _cb.cd.clear(); _cb.round = 0; if (_cb.acted) _cb.acted.clear(); if (_cb.charge) _cb.charge.clear(); _cb.slots = new Map(); _cb.lay = null; _cb.squad = null; _cb.out = new Set(); _cb.phase = "off"; _cb.foes = []; _cb.k = 0; _cb.black = 0; _cb.target = null; _cbDom(); }
+function cardBattleReset() { _cb.conduitPick = null; _cbBlockClear(); _cbFocusClear(); _cbFoeBlockClear(); if (_cb.decks) _cb.decks.clear(); _cb.intro = null; _cb.antStart = false; _cbAnts.n = 0; _cbAnts.at = -1e9; _cbAnts.place = null; _cb.youActed = false; _cb.shooting = false; _cb.serums = []; _cb.snap = false; if (typeof cardShapeStays === "function") cardShapeStays("end"); if (typeof cardUltEnd === "function") cardUltEnd(); _cbActEnd(); _cb.turn = null; _cb.pushQ = []; _cb.grudge = new Map(); _cb.cd.clear(); _cb.round = 0; if (_cb.acted) _cb.acted.clear(); if (_cb.charge) _cb.charge.clear(); _cb.slots = new Map(); _cb.lay = null; _cb.squad = null; _cb.out = new Set(); _cb.phase = "off"; _cb.foes = []; _cb.k = 0; _cb.black = 0; _cb.target = null; _cbDom(); }
