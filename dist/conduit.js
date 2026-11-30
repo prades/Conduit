@@ -29430,7 +29430,7 @@ function cardBattlePlay(f, kind, id, target, fire) {
     }
     if (aimK === "foe")
         aim = target;
-    const card = chance ? { ready: true } : cardBattleCards(f).find(c => c.kind === kind && (kind !== "move" || c.id === id));
+    const card = chance ? { ready: true } : (fire === "charged" ? _cbAllCards(f) : cardBattleCards(f)).find(c => c.kind === kind && (kind !== "move" || c.id === id));
     if (!card || (!card.ready && !fire))
         return false;
     const aimSq = t => t && t.tile && Number.isFinite(t.x) && Number.isFinite(t.y) ? cardHex(t.x, t.y) : null;
@@ -29709,7 +29709,7 @@ function _cbChargeFire() {
         return false;
     _cb.charge.delete(f);
     const live = _cb.foes.filter(_cbFoeOk), aim = c.aim && c.aim.tile ? c.aim : (live.indexOf(c.target) >= 0 ? c.target : null);
-    if (cardBattlePlay(f, c.kind, c.id, aim, true))
+    if (cardBattlePlay(f, c.kind, c.id, aim, "charged"))
         return true;
     _cb.acted.add(f);
     _cbAfterAct(_cbF());

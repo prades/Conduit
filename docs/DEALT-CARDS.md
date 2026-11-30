@@ -228,7 +228,7 @@ One card of each class's three (`js/cardbattle.js`: `CARD_CONDUIT`, `CARD_BATTLE
 
 ## 5. Open questions
 1. ~~**A recharging card and the deal**~~ *(answered 2026-11-29: "1 yes": not dealt, another in its place; §4.1)*.
-2. **A Mage's charge** (`CARD-BATTLES.md` §2.55: its attacks charge a turn): unchanged under the deal?
+2. **A Mage's charge** (`CARD-BATTLES.md` §2.55: its attacks charge a turn): unchanged under the deal? *As built: unchanged. A charged attack goes off at its turn whatever the new hand holds; that it did not was a fault, fixed in build `2026-11-17fi` after the owner's report (2026-11-30: "It doesn't let them use the attack the next turn").* Still open: should a charging card also take a place in the hand?
 3. **The numbers:** deck sizes and copies, the Ultimate's odds by meter, how often each enemy blocks, every card's and equip effect's strength.
 4. ~~**Which chance cards and equip effects** of §3 to keep~~ *(answered 2026-11-29: the lists are liked, §2.9)*; their names and numbers.
 5. ~~**Where new equip effects live**~~ *(answered 2026-11-29: a new family, §2.11; built as the TACTIC kind, §4.4)*. Still open: a pack of their own, or Series 2's as built.
