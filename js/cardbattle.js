@@ -799,10 +799,10 @@ function _cbStateDraw(V) {
             ctx.globalAlpha = 0.95; ctx.fillStyle = m.col; for (let i = 0; i < m.left; i++) { const x = q[0] + (i - (m.left - 1) / 2) * 12 * k, y = q[1] - 16 * k, s = 4.5 * k; ctx.beginPath(); ctx.moveTo(x, y - s); ctx.lineTo(x + s, y); ctx.lineTo(x, y + s); ctx.lineTo(x - s, y); ctx.closePath(); ctx.fill(); }
             continue; }
         if (m.kind === "aura") {   // rings rising from its feet, a soft column, pips for the turns left
-            const R = H * 0.55; ctx.strokeStyle = m.col; ctx.shadowColor = m.col; ctx.shadowBlur = 8 * k; ctx.lineCap = "round";   // (streaks coming up out of the floor round it, nearly upright, leaning out as they climb: the 3D view's, flat)
+            const R = H * 0.55; ctx.strokeStyle = m.col; ctx.lineCap = "round";   // (streaks coming up out of the floor round it, nearly upright, leaning out as they climb: the 3D view's, flat)
             for (let i = 0; i < 12; i++) { const ph = ((t * (0.016 + (i % 5) * 0.0025) + i * 0.618) % 1), sx = Math.cos(i * 2.4), x0 = p[0] + sx * R * (0.55 + 0.25 * ph), y0 = p[1] + Math.sin(i * 2.4) * R * 0.3 - ph * H * 0.95, L = H * (0.25 + (i % 4) * 0.08);
                 ctx.globalAlpha = Math.sin(Math.PI * ph) * 0.9; ctx.lineWidth = (2.6 - 1.4 * ph) * k; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + sx * L * 0.14, y0 - L); ctx.stroke(); }
-            ctx.shadowBlur = 0; ctx.globalAlpha = 0.3 + 0.1 * Math.sin(t * 0.2); ctx.fillStyle = m.col; ctx.beginPath(); ctx.ellipse(p[0], p[1], R * 0.9, R * 0.34, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.globalAlpha = 0.3 + 0.1 * Math.sin(t * 0.2); ctx.fillStyle = m.col; ctx.beginPath(); ctx.ellipse(p[0], p[1], R * 0.9, R * 0.34, 0, 0, Math.PI * 2); ctx.fill();
             ctx.globalAlpha = 0.95; ctx.fillStyle = m.col; for (let i = 0; i < m.left; i++) { const x = q[0] + (i - (m.left - 1) / 2) * 12 * k, y = q[1] - 16 * k, s = 4.5 * k; ctx.beginPath(); ctx.moveTo(x, y - s); ctx.lineTo(x + s, y); ctx.lineTo(x, y + s); ctx.lineTo(x - s, y); ctx.closePath(); ctx.fill(); }
             continue; }
         // the shield: towards its nearest opponent on the screen
@@ -810,7 +810,7 @@ function _cbStateDraw(V) {
         const w = H * (0.42 + 0.26 * Math.abs(dy)), h = H * 0.92, cx = c[0] + dx * H * 0.5, cy = c[1] + dy * H * 0.32, fl = 0.85 + 0.15 * Math.sin(t * 0.21 + cx * 0.05);
         hex(cx, cy, w, h); const g = ctx.createLinearGradient(cx, cy - h / 2, cx, cy + h / 2); g.addColorStop(0, m.col); g.addColorStop(1, "rgba(0,0,0,0)"); ctx.globalAlpha = 0.3 * fl; ctx.fillStyle = g; ctx.fill();
         ctx.save(); ctx.clip(); ctx.globalAlpha = 0.28 * fl; ctx.strokeStyle = m.col; ctx.lineWidth = 1 * k; const step = 5 * k, off = (t * 0.4 * k) % step; for (let y = cy - h / 2 + off; y < cy + h / 2; y += step) { ctx.beginPath(); ctx.moveTo(cx - w, y); ctx.lineTo(cx + w, y); ctx.stroke(); } ctx.restore();   // (the hologram's lines, drifting down)
-        ctx.globalAlpha = 0.95 * fl; ctx.strokeStyle = m.col; ctx.lineWidth = 2.5 * k; ctx.shadowColor = m.col; ctx.shadowBlur = 10 * k; hex(cx, cy, w, h); ctx.stroke(); ctx.shadowBlur = 0;
+        ctx.globalAlpha = 0.95 * fl; ctx.strokeStyle = m.col; ctx.lineWidth = 2.5 * k; hex(cx, cy, w, h); ctx.stroke();
         ctx.globalAlpha = 0.6 * fl; ctx.lineWidth = 1.2 * k; hex(cx, cy, w * (m.perfect ? 0.72 : 0.55), h * (m.perfect ? 0.72 : 0.55)); ctx.stroke(); }
     ctx.restore();
 }

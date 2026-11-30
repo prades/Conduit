@@ -4,6 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-11-30
 
+### Builds `2026-11-17fd` to `ff` · branch `claude/zen-cerf-3m8mq5` · the shield faces its enemy and stands clear of it
+- **The ask** (the owner, 2026-11-30): "It needs to face towards the enemy or the direction that it's looking"; shown it, "Those are good, yeah. But it looks like the ant there has the shield in his face."
+- **What it does:** the kite shield faces its creature's nearest opponent (`fd`); an enemy's stands a tile out, and none stands farther than half a tile short of the one it faces (`fe`). `ff`: the 2D game's flat marks lose their glow (the game draws no `shadowBlur`: `tests/effects.js`), and a check of the deal that a reshuffle could fail by luck is made exact. `docs/CARD-BATTLES.md` §2.88.
+- **Verified:** `tests/cardbattle.js` (three runs), `tests/effects.js`, a real browser, and the full run in the handoff. **Not seen on an iPad.**
+
 ### Build `2026-11-17fc` · branch `claude/zen-cerf-3m8mq5` · the blocker's shield is a flat kite shield; the aura rises out of the ground
 - **The ask** (the owner, 2026-11-30, of build `fb`'s curved wall of light): "you've got the right idea with the positioning, but I want just some basic, medieval shields, kite shields [...] no brackets or anything. Just a flat icon."
 - **What it does:** the shield in front of a blocking creature is one flat kite-shield shape in its colour with a pale edge, standing in the 3D picture where the wall stood, turned to the camera. The charging aura is streaks of light coming up out of the floor, nearly upright ("aura emerging from the ground outward, but mostly vertical"), where it was rings. `docs/CARD-BATTLES.md` §2.88.
