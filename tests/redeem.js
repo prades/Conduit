@@ -79,6 +79,25 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.nm, 'Emotional Support \uD83D\uDC9A', 'its record'); same(r.back, 'EMOTIONAL SUPPORT \uD83D\uDC9A', 'back named'); same(r.lv, 20, 'back at its level');
     });
 
+    group('THE WATER CODE (docs/WATER-LINE.md stage 5)');
+    check('"WATER" gives a water egg at the Crystal, every time, in any case, for any class: an unevolved follower with a water energy card in its slot, its egg the tinted grey-crystal one', () => {
+        const r = J(`(function(){ __clear(); __class('mutator'); const n0 = followers.length, a = redeemTry(' Water '), e = a.unit; __class('technomancer'); const b = redeemTry('WATER');
+            return { ok: a.ok && b.ok, say: a.say, n: followers.length - n0, el: e && e.element, fol: !!(e && e.isFollower && followers.includes(e)), evo: !!(e && e.evolved), clone: !!(e && e.isClone), slot: e && energySlots(e).join(),
+                near: e && Math.hypot(e.x - crystal.x, e.y - crystal.y) < 1, sheet: e && hdEggSheet(e), tint: HD_EGG_TINT.water, clones: actors.filter(x => x.isClone && !x.dead).length }; })()`);
+        ok(r.ok, 'it did not work'); ok(/WATER EGG/.test(r.say), r.say); same(r.n, 2, 'eggs made by two tries'); same(r.el, 'water', 'its element'); ok(r.fol && !r.evo && !r.clone, 'not an unevolved follower: ' + JSON.stringify(r));
+        same(r.slot, 'water', 'its energy slot'); ok(r.near, 'at the Crystal'); same(r.sheet, 'egg_neutral', 'its egg sheet'); same(r.tint, '#2f8cff', 'its tint'); same(r.clones, 0, 'clones made');
+    });
+    check('the egg grows by the normal rules: at the evolve level it becomes its role\'s water form (HYDRA STONE, TIDESTRIDER or DIVEPOD); before a run the code makes none', () => {
+        const r = J(`(function(){ __clear(); __class('mutator'); const out = {}; for (const role of ['brawler', 'sniper', 'camper']) { const e = redeemTry('water').unit; e.role = role; const early = evoCheck(e); e.level = EVOLVE_LEVEL; out[role] = [early, evoCheck(e), e.evolved]; }
+            gameState.running = false; const n = followers.length, t = redeemTry('water'); out.before = [t.ok, t.why, followers.length - n]; gameState.running = true; return out; })()`);
+        same(r.brawler.join('|'), 'false|true|hydrastone', 'the Brawler'); same(r.sniper.join('|'), 'false|true|tidestrider', 'the Mage'); same(r.camper.join('|'), 'false|true|divepod', 'the Technician');
+        ok(!r.before[0] && /START A RUN/.test(r.before[1]) && r.before[2] === 0, 'before a run: ' + JSON.stringify(r.before));
+    });
+    check('water stays unfound otherwise: not in elementsFound, the recruits\' pool or the packs\' energy', () => {
+        const r = J(`({ found: elementsFound().includes('water'), pool: recruitElementPool().includes('water'), pack: energyPackPool().includes('water'), unfound: !!ELEMENTS.find(e => e.id === 'water').unfound })`);
+        ok(!r.found && !r.pool && !r.pack && r.unfound, JSON.stringify(r));
+    });
+
     group('THE CARDS SHEET');
     check('the shop tab has a REDEEM A CODE box with an input and a button, wired to the code module', () => {
         const src = rd('js/cardsui.js');

@@ -96,13 +96,13 @@ function onePage(query, post) {
     });
 
     group('ANY SQUAD');
-    check('every element and role, evolved: the form the game gives that element and role, at the level asked, its energy slots holding as many of its own cards as asked (none: its second attack shut; three: its Ultimate open); 21 forms', () => {
+    check('every element and role, evolved: the form the game gives that element and role, at the level asked, its energy slots holding as many of its own cards as asked (none: its second attack shut; three: its Ultimate open); 24 forms (the water line\'s three since stage 4: its cards are in the stock)', () => {
         const r = ON.J(`(function(){ const out = [], els = ELEMENTS.filter(e => energyElementOk(e.id)).map(e => e.id); let n = 0;
             for (const el of els) for (const role of TEST_CHAMBER.roles) { const k = n % 4, lv = 3 + (n * 7) % 60; n++; const made = testChamberSquadSet([{ element: el, role, evolved: true, level: lv, cards: k }]), f = made[0], d = evolutionFor({ isFollower: true, element: el, role });
                 out.push([!!f && made.length === 1 && partyMembers().length === 1 && partyMembers()[0] === f, f && d && f.evolved === d.id && EVOLUTIONS[f.evolved] === d && d.element === el && d.role === role, f && f.level === lv && f.xp === xpForLevel(lv), f && energyFilled(f) === k && energyOwn(f) === k && energySlots(f).length === ENERGY.evolvedSlots,
                     f && energyAltOpen(f) === (k >= ENERGY.altNeeds) && energyUltOpen(f) === (k >= ENERGY.ultNeeds), f && f.health === f.maxHealth && f.maxHealth > 0 && f.element === el && f.role === role].map(Boolean).join()); }
             return { n, bad: out.filter(x => x !== 'true,true,true,true,true,true'), forms: Object.keys(EVOLUTIONS).filter(k => !EVOLUTIONS[k].legacy && !EVOLUTIONS[k].aside).length }; })()`);
-        same(r.n, 21, 'the elements times the roles'); same(r.bad.join(' ; '), '', 'a follower not as asked (made alone, its form, its level, its cards, what they open, its health and kind)'); ok(r.forms >= 21, 'the game\'s forms: ' + r.forms);
+        same(r.n, 24, 'the elements times the roles'); same(r.bad.join(' ; '), '', 'a follower not as asked (made alone, its form, its level, its cards, what they open, its health and kind)'); ok(r.forms >= 21, 'the game\'s forms: ' + r.forms);
     });
     check('its numbers are the game\'s own: a Frost Maw made at level 20 has the health, attack and special attack the game\'s levelling gives that form at that level (js/levels.js), not the chamber\'s', () => {
         const r = ON.J(`(function(){ const f = testChamberSquadSet([{ element: 'ice', role: 'brawler', evolved: true, level: 20, cards: 3 }])[0], was = [f.maxHealth, f.stats.attack, f.stats.specialAttack, f.stats.defense].join();

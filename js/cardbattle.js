@@ -1089,6 +1089,7 @@ function _cbYourTurn() {
     for (const f of _cbSquad()) if (f && f._consume && !CARD_BATTLE.showAll) _cb.acted.add(f);   // (the Sundew holds still while it digests, §2.64: it plays no card; its turn is a moment of DIGESTING, _cbWaitBeat)
     if (typeof cardShapeStays === "function") cardShapeStays("you");   // (an area whose turns are over closes; last round's draws and bracing end: §2.48)
     if (CARD_BATTLE.dealt) for (const f of _cbSquad()) _cbDeal(f);   // (THE DEAL: each of yours its three, docs/DEALT-CARDS.md)
+    if (typeof sonarPingRound === "function") sonarPingRound(_cbSquad(), _cb.round);   // (the Divepod's SONAR PING as your round begins, now and then: js/evolution.js; docs/WATER-LINE.md stage 3)
     _cb.turn = { who: "you", t0: _cbF() };
 }
 // PLAY A CARD (the drag, §2.17; the tests call it too): `f` a member of the squad still up, `kind` "basic", "move" (with its `id`) or "ult", `target` the enemy it was dropped on (another

@@ -44,6 +44,7 @@ const EQUIP_SUBCLASSES = [
 const EQUIP_FORM_SUBCLASS = {
     quillstone: "spinelegged", staticorb: "drone", mimic: "jelly", jellyram: "jelly", seeper: "spinelegged", maw: "elemental", electroskink: "spinelegged", sundew: "mollusk",   // the brawlers (SUNDEW, BLOOM's: a mollusk, docs/CONVERSION.md §2)
     embercowl: "elemental", thunderhead: "elemental", voidstar: "mollusk", hornshell: "mollusk", rotshard: "elemental", rimestar: "drone", shrub: "elemental",   // the mages (the THORNWHIP, BLOOM's: the lotus lantern's Elemental, kept)
+    hydrastone: "elemental", tidestrider: "spinelegged", divepod: "drone",   // THE WATER LINE (the owner, 2026-11-29, a question box: the Hydra Stone Elemental, the Tidestrider Spine-legged, the Divepod Drone; docs/WATER-LINE.md)
     thermite: "drone", hovershell: "mollusk", gooproxy: "jelly", hammerslug: "mollusk", blightspider: "spinelegged", igloo: "elemental", coralcrab: "spinelegged",   // the technicians (the CORAL CRAB, BLOOM's: Spine-legged, it was Crustacean, docs/CONVERSION.md §2; the MANTA RAY, id hovershell, a Mollusk: the owner, 2026-11-23, "This creature is mollusk type"; the Hover Shell before it was a Drone)
 };
 // A card's rarity, lowest first: the names are the older doc's, shown as bars lit one for each step (js/cardsui.js).

@@ -44,6 +44,17 @@ function battleFieldsMake(scene, liftAt, left) {
       add(g, flat(new T.Mesh(new T.CircleGeometry(R, 40), mat('#e6f6ff', 0.24))), 0, 0.02, 0); const haze = add(g, flat(new T.Mesh(new T.RingGeometry(R * 0.35, R * 0.95, 40, 1, 0, 4.4), mat('#ffffff', 0.16))), 0, 0.9, 0);
       for (let i = 0; i < 40; i++) fl.push(add(g, new T.Mesh(fg, fm)));
       return { g, step(e, f0) { haze.rotation.z = f0 * 0.02; fl.forEach((m, i) => { const u = ((f0 * 0.012 + i * 0.137) % 1) * 2 - 1, w = ((i * 0.381) % 1) * 2 - 1, inb = u * u + w * w <= 1; m.visible = inb; if (inb) m.position.set(u * R, 0.25 + (i % 5) * 0.28 + Math.sin(f0 * 0.05 + i) * 0.05, w * R); }); } }; },
+    // THE WATER LINE'S (docs/WATER-LINE.md stage 3; drafts, the agent's: the attacks' registry, view3d/attacks_water.js, draws them while their forms' bodies are the view's)
+    // RAIN STORM: a dark cloud over its ground, streaks of rain falling under it
+    rainstorm(e) { const g = new T.Group(), R = Math.min(e.radius || 12, 4), dark = solid('#1f2e4a'), sg = new T.SphereGeometry(1, 10, 8), drops = [], dm = mat('#8fd0ff', 0.8), dg = new T.BoxGeometry(0.03, 0.4, 0.03);
+      for (let i = 0; i < 7; i++) { const an = i * 2.4, d = i ? R * 0.35 : 0, m = add(g, new T.Mesh(sg, dark), Math.cos(an) * d, 3.2, Math.sin(an) * d); m.scale.set(1.1, 0.35, 0.9); }
+      for (let i = 0; i < 40; i++) drops.push(add(g, new T.Mesh(dg, dm)));
+      return { g, step(e, f0) { drops.forEach((m, i) => { const u = ((i * 0.618) % 1) * 2 - 1, w = ((i * 0.381) % 1) * 2 - 1, t = (f0 * 0.04 + i * 0.13) % 1; m.position.set(u * R, 3 * (1 - t), w * R); }); } }; },
+    // BUBBLE FLOOD: a pale flooded disc, its rim of foam, bubbles rising off it
+    bubbleflood(e) { const g = new T.Group(), R = e.radius || 3.5, bub = [], bm = mat('#eaf6ff', 0.7), bg = new T.SphereGeometry(0.1, 8, 6);
+      add(g, flat(new T.Mesh(new T.CircleGeometry(R, 40), mat('#8fd0ff', 0.4))), 0, 0.02, 0); add(g, flat(new T.Mesh(new T.RingGeometry(R - 0.08, R, 40), mat('#ffffff', 0.85))), 0, 0.03, 0);
+      for (let i = 0; i < 24; i++) bub.push(add(g, new T.Mesh(bg, bm)));
+      return { g, step(e, f0) { bub.forEach((m, i) => { const an = i * 2.4, d = R * Math.sqrt((i * 0.618) % 1), t = (f0 * 0.012 + i * 0.17) % 1; m.position.set(Math.cos(an) * d, 0.1 + 1.3 * t, Math.sin(an) * d); m.scale.setScalar(0.7 + 1.3 * t); m.userData.k = 1 - t; }); } }; },
     // ICE RINK: a sheet of pale blue ice with a white rim, skate scratches on it, a streak of light crossing it
     icerink(e) { const g = new T.Group(), R = e.radius || 4;
       add(g, flat(new T.Mesh(new T.CircleGeometry(R, 44), mat('#a9dcff', 0.45))), 0, 0.02, 0); add(g, flat(new T.Mesh(new T.RingGeometry(R - 0.07, R, 44), mat('#ffffff', 0.85))), 0, 0.03, 0);

@@ -800,6 +800,73 @@ function measure(w, h) {
         for (const id of ['sundew', 'coralcrab']) { const x = r[id]; ok(x.full.a > 0 && x.full.b === 0 && x.full.will === 19, id + ' with WILL: ' + JSON.stringify(x.full)); same(x.ratio, id === 'sundew' ? 2.52 : 1.8, id + '\'s hit against its plain hit (SUNDEW\'s sting 0.63 x its attack since build 2026-11-14t, "buff the sting"; STONEPETAL\'s 0.45)'); same(x.mended, true, id + '\'s hit MENDed'); }
     });
 
+    group('THE WATER LINE, STAGE 3 (docs/WATER-LINE.md §13.4; the owner, 2026-11-30: "Next"; the moves the owner\'s, picked as option texts; the names WHIRLPOOL, the types and every number the agent\'s)');
+    run(`globalThis.__wat = (id) => { const E = EVOLUTIONS[id], f = __fol('water', E.role, id); f.testChamber = true; f.energy = ['water', 'water', 'water']; f.element = 'water'; f.currentWill = 999; return f; };   /* (water is not found: its cards as the test chamber gives them) */
+        globalThis.__step = (n) => { for (let i = 0; i < n; i++) { for (const f of followers) f.attackCooldown = 1e9; render(); } };`);   /* (whole frames of the game; no everyday hits of theirs in the way) */
+    check('the three second attacks, abilities and Ultimates are their forms\' own: WHIRLPOOL (Slashing), BOLT BARRAGE (Elemental), PRESSURE JET (Piercing); SOAKS ATTACKERS, RAIN DANCER, SONAR PING on the INFO card; TIDAL WAVE, RAIN STORM, BUBBLE FLOOD; one energy card opens the second attack, three the Ultimate (the rule every form has)', () => {
+        const r = J(`(function(){ __clear(); const o = {}; for (const id of ['hydrastone', 'tidestrider', 'divepod']) { const f = __wat(id), d = evolvedDef(f), I = followerInfo(f), H = I.attacks.map(a => a.h);
+            o[id] = { moves: evoMoveIds(d), alt: dmgFormType(f, 'alt'), open: evoMoveAllowed(f, d, evoMoveIds(d)[0]), ult: followerUltimate(f) && followerUltimate(f).name, ab: H.filter(h => /^ABILITY/.test(h)), alternate: H.filter(h => /^ALTERNATE/.test(h)), ultH: H.filter(h => /^ULTIMATE/.test(h)) };
+            f.energy = ['water', null, null]; o[id].one = [evoMoveAllowed(f, d, evoMoveIds(d)[0]), !!followerUltimate(f)]; f.energy = []; o[id].none = evoMoveAllowed(f, d, evoMoveIds(d)[0]); } return o; })()`);
+        same(JSON.stringify(r.hydrastone), JSON.stringify({ moves: ['whirlpool'], alt: 'slashing', open: true, ult: 'Tidal Wave', ab: ['ABILITY · SOAKS ATTACKERS'], alternate: ['ALTERNATE · WHIRLPOOL'], ultH: ['ULTIMATE · TIDAL WAVE'], one: [true, false], none: false }), 'the Hydra Stone');
+        same(JSON.stringify(r.tidestrider), JSON.stringify({ moves: ['bolt_barrage'], alt: 'elemental', open: true, ult: 'Rain Storm', ab: ['ABILITY · RAIN DANCER'], alternate: ['ALTERNATE · BOLT BARRAGE'], ultH: ['ULTIMATE · RAIN STORM'], one: [true, false], none: false }), 'the Tidestrider');
+        same(JSON.stringify(r.divepod), JSON.stringify({ moves: ['pressure_jet'], alt: 'piercing', open: true, ult: 'Bubble Flood', ab: ['ABILITY · SONAR PING'], alternate: ['ALTERNATE · PRESSURE JET'], ultH: ['ULTIMATE · BUBBLE FLOOD'], one: [true, false], none: false }), 'the Divepod');
+        same(JSON.stringify(J('[WHIRL, BARRAGE, PJET, RAIN_DANCER, SONAR, ULT_TIDAL.len, ULT_TIDAL.mult, ULT_RAIN.frames, ULT_BUBBLE.radius, moveWindupFrames("whirlpool"), moveWindupFrames("bolt_barrage"), moveWindupFrames("pressure_jet")]')),
+            JSON.stringify([{ radius: 2.2, life: 150, pull: 0.05, hold: 0.9, tick: 30, mult: 0.35 }, { range: 7, count: 3, gap: 8 }, { range: 4, mult: 1, push: 2 }, { mult: 1.25 }, { every: 480, reach: 6, hits: 3, frames: 600 }, 5, 2, 480, 3.5, 165, 150, 150]), 'the agent\'s numbers (provisional)');
+    });
+    check('WHIRLPOOL: a pool round the Hydra Stone, moving with it; the enemies in it are pulled in towards it (up to its hold; a boss not at all) and bitten while they are pulled, Slashing; one outside it untouched', () => {
+        const r = J(`(function(){ __clear(); const f = __wat('hydrastone'), a = __foe(f.x + 2, f.y), boss = __foe(f.x, f.y - 2), far = __foe(f.x + 5, f.y); boss.isBoss = true; const hits = [], ad = applyDamage;
+            applyDamage = function (t, amt, src, el, rf, fx, hit) { if (src === f && hit) hits.push(hit.type); return ad.apply(this, arguments); };
+            try { __fire(f); const e = elementEffects.find(e => e.type === 'whirlpool'), d0 = Math.hypot(a.x - f.x, a.y - f.y), b0 = [boss.x, boss.y]; const o = { made: !!e, on: e && e.on === f, alt: f._altLive ? 1 : 0 };
+                __step(40); o.d40 = +Math.hypot(a.x - f.x, a.y - f.y).toFixed(2); o.bit40 = __dmg(a) > 0; o.first = d0; f.x -= 0.5; __step(1); o.follows = Math.abs(e.x - f.x) < 1e-9;
+                __step(140); o.dEnd = +Math.hypot(a.x - f.x, a.y - f.y).toFixed(2); o.bites = hits.length; o.types = [...new Set(hits)].join(); o.boss = Math.hypot(boss.x - b0[0], boss.y - b0[1]) < 1e-6; o.far = __dmg(far); o.gone = !elementEffects.some(e => e.type === 'whirlpool');
+                return o; } finally { applyDamage = ad; } })()`);
+        same(JSON.stringify([r.made, r.on, r.alt]), '[true,true,1]', 'the pool, on it, the move\'s live effect'); ok(r.d40 < r.first - 0.5 && r.d40 >= 0.7, 'pulled in: ' + r.first + ' to ' + r.d40); same(r.bit40, true, 'bitten while pulled');
+        same(r.follows, true, 'it moves with it'); ok(r.dEnd >= 0.7 && r.dEnd <= 1.2, 'held by it, at about its hold (a pull\'s last step carries a little): ' + r.dEnd); ok(r.bites >= 6 && r.bites <= 10, 'a bite every half second: ' + r.bites); same(r.types, 'slashing', 'Slashing');
+        same(r.boss, true, 'a boss is not pulled'); same(r.far, 0, 'one outside it'); same(r.gone, true, 'it runs out');
+    });
+    check('BOLT BARRAGE: three water bolts, 8 frames apart, at the nearest enemy it sees; each its shot (SP.ATK x the Mages\' share), Elemental; all three land on it; the next waits its wind-up', () => {
+        const r = J(`(function(){ __clear(); const f = __wat('tidestrider'), a = __foe(f.x + 3, f.y), b = __foe(f.x + 5, f.y + 2), hits = [], ad = applyDamage, out = [];
+            applyDamage = function (t, amt, src, el, rf, fx, hit) { if (src === f && hit) hits.push([t === a ? 'a' : 'b', hit.type]); return ad.apply(this, arguments); };
+            const seen = new Set(); try { __fire(f); for (let i = 0; i < 20; i++) { for (const p of followerProjectiles) if (p.kind === 'barragebolt') seen.add(p); out.push(seen.size); __step(1); } __step(60); return { at: [out[0], out[8], out[16]], hits, dmg: followerProjectiles.length, cd: f._sigCd, each: +(f.stats.specialAttack * MAGE_SHOT_MULT).toFixed(3), b: __dmg(b) }; } finally { applyDamage = ad; } })()`);
+        same(JSON.stringify(r.at), '[1,2,3]', 'one, then two, then three fired (8 frames apart)'); same(JSON.stringify(r.hits), JSON.stringify([['a', 'elemental'], ['a', 'elemental'], ['a', 'elemental']]), 'three on its enemy, Elemental'); same(r.b, 0, 'the other enemy');
+        same(r.cd, 150, 'its wind-up');
+    });
+    check('PRESSURE JET: a strong jet at the nearest enemy it sees within 4 tiles: 1x its attack, Piercing; pushed back 2 tiles', () => {
+        const r = J(`(function(){ __clear(); const f = __wat('divepod'), a = __foe(f.x + 2, f.y), hits = [], ad = applyDamage;
+            applyDamage = function (t, amt, src, el, rf, fx, hit) { if (src === f && hit) hits.push(hit.type); return ad.apply(this, arguments); };
+            try { const x0 = a.x; __fire(f); const fx = !!elementEffects.find(e => e.type === 'pressurejet'); __step(40); return { hits, push: +(a.x - x0).toFixed(2), fx, hurt: __dmg(a) > 0 }; } finally { applyDamage = ad; } })()`);
+        same(JSON.stringify(r.hits), '["piercing"]', 'one hit, Piercing'); ok(r.push >= 1.8 && r.push <= 2.2, 'pushed back about 2 tiles: ' + r.push); same(r.fx && r.hurt, true, 'its look and its hurt');
+    });
+    check('SOAKS ATTACKERS: an enemy whose hit on the Hydra Stone lands, up close or a shot, is SOAKED; on another form nothing; a hit that does nothing soaks nothing', () => {
+        const r = J(`(function(){ __clear(); const f = __wat('hydrastone'), g = __wat('tidestrider'), a = __foe(f.x + 1, f.y), b = __foe(f.x + 1, f.y + 1), c = __foe(f.x - 1, f.y); f.health = f.maxHealth = g.health = g.maxHealth = 1e6;
+            applyDamage(f, 5, a, null, false, false, DMG_HIT_ENEMY.slashing); applyDamage(g, 5, b, null, false, false, DMG_HIT_ENEMY.slashing); f.invulnerable = 10; applyDamage(f, 5, c, null, false, false, DMG_HIT_ENEMY.slashing); f.invulnerable = 0;
+            return { a: a.soaked, b: b.soaked || 0, c: c.soaked || 0, slow: a.slowed > 0, look: elementEffects.filter(e => e.type === 'soakback' && e.on === a).length }; })()`);
+        same(JSON.stringify(r), JSON.stringify({ a: J('SOAKED.frames'), b: 0, c: 0, slow: true, look: 1 }), 'soaked: the one that hit it');
+    });
+    check('RAIN DANCER: the Tidestrider\'s hit on a soaked enemy does x1.25; on a dry one, and another form\'s on a soaked one, as ever', () => {
+        const r = J(`(function(){ __clear(); const keep = Math.random; Math.random = () => 0.99; try { const f = __wat('tidestrider'), h = __wat('hydrastone'), wet = __foe(f.x + 2, f.y), dry = __foe(f.x + 2, f.y + 1), wet2 = __foe(f.x + 2, f.y - 1), wet3 = __foe(f.x + 2, f.y + 2);
+            wet.soaked = wet2.soaked = wet3.soaked = 999; applyDamage(wet, 10, f, 'water', false, false, DMG_HIT_SHOT); applyDamage(dry, 10, f, 'water', false, false, DMG_HIT_SHOT); applyDamage(wet2, 10, h, 'water', false, false, DMG_HIT_MAIN); wet3.soaked = 0; applyDamage(wet3, 10, h, 'water', false, false, DMG_HIT_MAIN);
+            return { ratio: +(__dmg(wet) / __dmg(dry)).toFixed(4), other: +(__dmg(wet2) / __dmg(wet3)).toFixed(4), look: elementEffects.filter(e => e.type === 'raindance').length }; } finally { Math.random = keep; } })()`);
+        same(JSON.stringify(r), JSON.stringify({ ratio: 1.25, other: 1, look: 1 }), 'the share');
+    });
+    check('SONAR PING: now and then (every 8 s) it pings the nearest enemy it sees within 6 tiles and marks it: your side\'s next 3 hits on it deal 20% more (VENOM BITE\'s mark); none while no enemy is near; not out of a battle with card battles on', () => {
+        const r = J(`(function(){ __clear(); const f = __wat('divepod'), near = __foe(f.x + 3, f.y), farther = __foe(f.x + 5, f.y); const o = {}; __step(16); o.marked = [near._venomHits || 0, farther._venomHits || 0]; o.look = elementEffects.some(e => e.type === 'sonarping');
+            near._venomHits = 0; __step(400); o.before = near._venomHits || 0; __step(100); o.again = near._venomHits || 0; return o; })()`);
+        same(JSON.stringify(r), JSON.stringify({ marked: [3, 0], look: true, before: 0, again: 3 }), 'the pings');
+        const m = J(`(function(){ __clear(); const keep = Math.random; Math.random = () => 0.99; try { const g = __wat('hydrastone'), a = __foe(g.x + 1, g.y), b = __foe(g.x + 1, g.y + 1); a._venomHits = 3; a._venomUntil = frame + 600; applyDamage(a, 10, g, 'water', false, false, DMG_HIT_MAIN); applyDamage(b, 10, g, 'water', false, false, DMG_HIT_MAIN); return +(__dmg(a) / __dmg(b)).toFixed(4); } finally { Math.random = keep; } })()`);
+        same(m, J('1 + VENOM_BONUS'), 'a marked enemy takes 20% more');
+    });
+    check('THE ULTIMATES in real time: TIDAL WAVE hurts and soaks every enemy ahead of it (5 tiles, ±60°), none behind; RAIN STORM soaks every enemy of the fight (12 tiles), hurting none, for 8 s; BUBBLE FLOOD soaks and slows the enemies on its floor (3.5 tiles), hurting none', () => {
+        const r = J(`(function(){ const o = {};
+            __clear(); { const f = __wat('hydrastone'), a = __foe(f.x + 2, f.y), b = __foe(f.x + 4, f.y + 1.5), back = __foe(f.x - 3, f.y), far = __foe(f.x + 7, f.y); f.ultimateCharge = 100; const fired = followerUltFire(f); o.tidal = { fired, a: [__dmg(a) > 0, a.soaked > 0], b: [__dmg(b) > 0, b.soaked > 0], back: __dmg(back), far: __dmg(far), fx: elementEffects.some(e => e.type === 'tidalwave') }; }
+            __clear(); { const f = __wat('tidestrider'), a = __foe(f.x + 3, f.y), b = __foe(f.x - 9, f.y), out = __foe(f.x + 14, f.y); f.ultimateCharge = 100; const fired = followerUltFire(f); __step(31); o.rain = { fired, a: a.soaked > 0, b: b.soaked > 0, out: out.soaked > 0, hurt: __dmg(a) + __dmg(b) }; __step(470); a.soaked = 0; __step(30); o.rain.after = a.soaked > 0 || elementEffects.some(e => e.type === 'rainstorm'); }
+            __clear(); { const f = __wat('divepod'), a = __foe(f.x + 2, f.y), out = __foe(f.x + 5, f.y); f.ultimateCharge = 100; const fired = followerUltFire(f); __step(31); o.bubble = { fired, a: [a.soaked > 0, +a.slowFactor.toFixed(2)], out: out.soaked > 0, hurt: __dmg(a) }; }
+            return o; })()`);
+        same(JSON.stringify(r.tidal), JSON.stringify({ fired: true, a: [true, true], b: [true, true], back: 0, far: 0, fx: true }), 'TIDAL WAVE');
+        same(JSON.stringify(r.rain), JSON.stringify({ fired: true, a: true, b: true, out: false, hurt: 0, after: false }), 'RAIN STORM');
+        same(JSON.stringify(r.bubble), JSON.stringify({ fired: true, a: [true, 0.5], out: false, hurt: 0 }), 'BUBBLE FLOOD');
+    });
+
     console.log(failures ? `\n${failures} FAILED` : '\nall passed');
     process.exit(failures ? 1 : 0);
 })();

@@ -5,7 +5,7 @@
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 require('./gems3d.js');
-const THREE_DIR = process.argv[2], ALL = ['fire', 'ice', 'electric', 'flux', 'core', 'toxic', 'blossom'];
+const THREE_DIR = process.argv[2], ALL = ['fire', 'ice', 'electric', 'flux', 'core', 'toxic', 'blossom', 'water'];
 const WANT = (process.argv[3] || ALL.join(',')).split(',').filter(e => ALL.includes(e));
 const ROOT = path.join(__dirname, '..', '..', '..'), OUT = path.join(ROOT, 'img', 'cards');
 const SIZE = 640;   // (the card shows a gem at about 180 px; a high-density screen at twice that)

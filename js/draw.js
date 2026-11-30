@@ -194,6 +194,17 @@ function drawNPC(actor, px, py, drawCtx=ctx) {
             }
             drawCtx.restore();
         }
+        // SOAKED (js/combat.js applySoak; docs/WATER-LINE.md): three blue drops falling off it, one after another. Made from the frame alone, as the glitch is. (The look is the agent's, provisional.)
+        if (actor.soaked > 0) {
+            const gf = frame || 0;
+            drawCtx.save(); drawCtx.fillStyle = "#5fb4ff";
+            for (let i = 0; i < 3; i++) {
+                const u = ((gf * 0.025) + i / 3) % 1, dx = px - 9 + i * 9, dy = py - 44 + u * 26;
+                drawCtx.globalAlpha = 0.85 * (1 - u);
+                drawCtx.beginPath(); drawCtx.moveTo(dx, dy - 4); drawCtx.quadraticCurveTo(dx + 3, dy, dx, dy + 2.5); drawCtx.quadraticCurveTo(dx - 3, dy, dx, dy - 4); drawCtx.fill();
+            }
+            drawCtx.restore();
+        }
     } else if (actor.isFollower && actor._altWind > 0 && actor._altWindMax > 0 && (actor.role === "sniper" || actor.role === "brawler" || actor.role === "camper")) {
         // WINDING UP ITS CHOSEN ALTERNATE (js/evolution.js altTick). The owner, 2026-11-07: "It's an aura for a mage and a rumble for a brawler and something else for
         // a technician", then "Circuit sparks works": a MAGE has a faint glow of its element on the floor round it; a BRAWLER's body rumbles where it stands; a

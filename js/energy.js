@@ -33,7 +33,7 @@ let energyStock = {};   // the run's: element id -> the cards of it you hold (no
 // what its energy row shows (the roster draws it again when this changes: js/commandcenter.js _ccSideSigNow)
 function energySig(f) { return energyFor(f) ? energySlots(f).join() + "/" + energyHeld().map(el => el + energyCount(el)).join() : ""; }
 // an element an energy card can be of: a real one (not "none")
-function energyElementOk(el) { return typeof el === "string" && el !== ENERGY_NONE && typeof ELEMENTS !== "undefined" && ELEMENTS.some(e => e.id === el && !e.none); }
+function energyElementOk(el) { return typeof el === "string" && el !== ENERGY_NONE && typeof ELEMENTS !== "undefined" && ELEMENTS.some(e => e.id === el && !e.none); }   // (WATER, `unfound`, has its card since stage 4, docs/WATER-LINE.md: it can be held, slotted and saved, but none is dealt: energyPackRoll's pool is elementsFound, which leaves it out, till stage 5 gives a way to get it)
 function energyLabel(el) { const e = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === el) : null; return e ? e.label : "NO"; }
 function energyColor(el) { const e = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === el) : null; return e ? e.color : "#cfd8e3"; }
 function energyCount(el) { return energyElementOk(el) ? Math.max(0, energyStock[el] | 0) : 0; }
@@ -45,7 +45,9 @@ function energyHeld() { return (typeof ELEMENTS !== "undefined" ? ELEMENTS : [])
 // ── A FOLLOWER'S SLOTS ──
 function energyFor(f) { return !!f && f.isFollower === true && !f.isClone; }
 function energySlotCount(f) { return f && f.evolved ? ENERGY.evolvedSlots : ENERGY.unevolvedSlots; }
-function energySlots(f) { const n = energySlotCount(f), e = f && Array.isArray(f.energy) ? f.energy : [], out = []; for (let i = 0; i < n; i++) out.push(energyElementOk(e[i]) ? e[i] : null); return out; }   // (a copy)
+function energySlots(f) { const n = energySlotCount(f), e = f && Array.isArray(f.energy) ? f.energy : [], out = []; for (let i = 0; i < n; i++) out.push(energyElementOk(e[i]) || _energyTestOwn(f, e[i]) ? e[i] : null); return out; }   // (a copy)
+// a TEST CHAMBER follower of an element not found yet (WATER, `unfound`; js/testchamber.js) holds cards of its own element in its slots (none exist anywhere else), so its moves and power are as a real one's
+function _energyTestOwn(f, el) { return !!f && f.testChamber === true && !!f.evolved && el === f.element && typeof ELEMENTS !== "undefined" && ELEMENTS.some(e => e.id === el && e.unfound); }
 function energyOwn(f) { return f && f.evolved ? energySlots(f).filter(x => x === f.element).length : 0; }   // its cards of its own element (evolved)
 function energyFilled(f) { return f && f.evolved ? energySlots(f).filter(x => x).length : 0; }   // the cards in its slots, of any element (evolved): what unlocks its attacks
 function energyPower(f) { if (!f || !f.evolved || f.isFollower !== true || f.isClone) return 1; const p = ENERGY.power; return p[Math.min(energyOwn(f), p.length - 1)]; }   // the share of its hits' elemental part it deals (its cards of its own element)
@@ -154,6 +156,7 @@ const ENERGY_GLYPHS = {
     core: '<path d="M12 2.6 20.1 7.3v9.4L12 21.4l-8.1-4.7V7.3z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.6"/>',
     flux: '<path d="M12.2 11.4a1.3 1.3 0 1 1-1.6 1.5M10.6 12.9a3.6 3.6 0 1 1 5.1 1.9M15.7 14.8a6.2 6.2 0 1 1-1.9-9.6M13.8 5.2a8.8 8.8 0 0 1 6.3 9.9" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>',
     blossom: '<circle cx="12" cy="6.3" r="3.6"/><circle cx="17.4" cy="10.2" r="3.6"/><circle cx="15.3" cy="16.6" r="3.6"/><circle cx="8.7" cy="16.6" r="3.6"/><circle cx="6.6" cy="10.2" r="3.6"/><circle cx="12" cy="12" r="2.7" fill="rgba(0,0,0,0.35)"/>',
+    water: '<path d="M2.4 12.6Q5.4 4.4 12.4 4.2Q17.6 4.2 19.4 8.2Q15.8 6.8 13.6 9Q11.6 11.4 14.4 13.4Q8.6 14.6 2.4 12.6z"/><path d="M2 17.2q2.5-2.2 5 0t5 0 5 0 5 0M2 21.4q2.5-2.2 5 0t5 0 5 0 5 0" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>',   // (WATER, stage 4: its element icon's crest and waves, js/icons.js; the agent's, PROVISIONAL)
     energy: '<path d="M12 1.8 18.8 9 12 22.2 5.2 9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13 6.6 9.6 12.4h2.6l-1 4.6 3.4-6h-2.6z"/>',
     lock: '<path d="M7.5 11V8.2a4.5 4.5 0 0 1 9 0V11" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="5.5" y="11" width="13" height="10" rx="2"/>',
     open: '<path d="M7.5 11V8.2a4.5 4.5 0 0 1 8.7-1.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect x="5.5" y="11" width="13" height="10" rx="2"/>',

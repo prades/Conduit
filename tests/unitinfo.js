@@ -33,7 +33,7 @@ function findChromium() {
     const run = s => vm.runInContext(s, context);
     ok(run('facilityPlay === true'), 'fixture: the page did not boot the facility');
     run(`gameState.running = true; facilityBlackoutSet(false); followers.length = 0; actors = actors.filter(a => !a.isFollower); for (const k in followerByElement) followerByElement[k].length = 0;
-         globalThis.__mk = (el, role, lv, evo) => { spawnFollowerAtCrystal(el); const f = followers[followers.length - 1]; f.role = role; f.level = lv; f.evolved = evo || null; if (evo) energyFill(f); return f; };   // (an evolved one with its energy slots full of its element: its second attack and Ultimate open, js/energy.js)`);
+         globalThis.__mk = (el, role, lv, evo) => { spawnFollowerAtCrystal(el); const f = followers[followers.length - 1]; f.role = role; f.level = lv; f.evolved = evo || null; if (evo) energyFill(f); if (evo && !energyElementOk(el)) { f.element = el; f.testChamber = true; f.energy = [el, el, el]; } return f; };   /* (WATER, not found yet: its cards as the test chamber gives them, js/energy.js) */   // (an evolved one with its energy slots full of its element: its second attack and Ultimate open, js/energy.js)`);
     const sec = (info, tab, h) => info[tab].find(s => s.h.indexOf(h) === 0);
     const rowOf = (s, k) => (s.rows.find(r => r[0] === k) || [])[1];
 
