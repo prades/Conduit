@@ -381,7 +381,11 @@ const ULT_ICONS = {
     gooproxy:     '<circle cx="8" cy="8" r="3.4" fill="currentColor"/><circle cx="16.5" cy="7" r="2.6" fill="currentColor"/><circle cx="6.5" cy="16.5" r="2.6" fill="currentColor"/><circle cx="15" cy="15.5" r="4" fill="currentColor"/><circle cx="21" cy="12" r="1.4" fill="currentColor"/>',   // PROXY SWARM: a swarm of blobs
     hornshell:    '<path d="M2 18c3 0 4-2 6-2s3 2 6 2 4-2 6-2M3 12.5C5 6 11 3 16 5c3 1.3 4 4.5 2 6.5-1.8 1.8-4.5.7-4.5-1.5 0-1.5 1.3-2 2-1.5"/>',   // WAVE MAKER: a wave curling
     hovershell:   '<path d="M3 20C8 14 14 8 21 3"/><path d="M3 12c5 0 11-3 14-9M8 21c5-2 9-7 13-9" stroke-opacity="0.6"/>',   // DRIFT SLASH: slashes in a sweep
-    electroskink: '<path d="M4 4h6v6H4zM14 14h6v6h-6z"/><path d="M10 7h7v7M14 17H7v-7"/><path d="M13.5 8.5 11 12h3l-2.5 3.5" stroke-width="1.8"/>'   // LIGHTNING CIRCUIT: a circuit with a spark
+    electroskink: '<path d="M4 4h6v6H4zM14 14h6v6h-6z"/><path d="M10 7h7v7M14 17H7v-7"/><path d="M13.5 8.5 11 12h3l-2.5 3.5" stroke-width="1.8"/>',   // LIGHTNING CIRCUIT: a circuit with a spark
+    // THE WATER LINE'S (docs/WATER-LINE.md stage 3; the symbols the agent's, provisional)
+    hydrastone:   '<path d="M2 21h20" /><path d="M3 18c1-7 5-13 12-13 4 0 6 3 4.5 5.5-1.4 2.2-4.5 1.5-4.5-1" fill="none"/><path d="M3 18c4 0 6-2 9-5" />',   // TIDAL WAVE: a big wave curling over
+    tidestrider:  '<path d="M6.5 11a4 4 0 0 1-.3-8A5.5 5.5 0 0 1 16.8 4 3.6 3.6 0 0 1 17.5 11z" fill="currentColor"/><path d="M7 14l-1.5 3M12 14l-1.5 3M17 14l-1.5 3M9.5 19l-1 2.5M14.5 19l-1 2.5"/>',   // RAIN STORM: a cloud and its rain
+    divepod:      '<circle cx="7" cy="16" r="3.5"/><circle cx="15.5" cy="12" r="2.6"/><circle cx="11" cy="6" r="2"/><circle cx="18.5" cy="4.5" r="1.3" fill="currentColor"/><path d="M2 21h20"/>'   // BUBBLE FLOOD: bubbles rising off the floor
 };
 function ultIconSvg(formId) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ULT_ICONS[formId] || ULT_ICON_ANY) + '</svg>'; }
 function _partyUltBall(el, f) {

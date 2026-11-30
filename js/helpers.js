@@ -193,6 +193,8 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     if (typeof noteCombat === "function") { noteCombat(source); noteCombat(target); }
     // VENOM BITE's mark (js/evolution.js venomMark; build 2026-11-09c): a marked enemy takes more from your side's next few hits; a set amount is left as it is
     if (!fixed && target && target._venomHits > 0 && typeof venomMark === "function") amount = venomMark(target, source, amount);
+    // RAIN DANCER (the Tidestrider's ability, js/evolution.js; docs/WATER-LINE.md stage 3): its hits on a soaked enemy land harder; a set amount is left as it is
+    if (!fixed && !isReflected && source && source.evolved === "tidestrider" && target && target.soaked > 0 && typeof rainDancerMult === "function") amount *= rainDancerMult(source, target);
     // EQUIP CARDS (js/cards.js): the share of every hit a follower deals that its cards add (the Core cards' DAMAGE DEALT); a set amount is left as it is
     if (!fixed && source && source.isFollower && source.team === "green" && source.cards && typeof equipMult === "function") amount *= equipMult(source, "damage");
     // THE MAGE AURAS (js/cards.js): the Mutator's clone in reach of one hits harder by their ATK share (its every hit is made from its power, its one attack stat; a follower's ATK is raised in its stats instead)
@@ -299,6 +301,7 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
         if (typeof cardBattleNumberTag === "function") cardBattleNumberTag(floatingTexts[floatingTexts.length - 1], target, dmg);   // CARD BATTLES: its number pops, flies into its health bar and cuts it (js/cardbattle.js)   // the battle view: whom it hit, its face, the blow's way, the bonus in it (js/battleview.js)
     }
     if (typeof target.onHit    === "function")  target.onHit(source);
+    if (source && !isReflected && dmg > 0 && target.evolved === "hydrastone" && typeof soakAttackers === "function") soakAttackers(target, source);   // SOAKS ATTACKERS (the Hydra Stone's ability, js/evolution.js; docs/WATER-LINE.md stage 3): the enemy that hit it is SOAKED
     if (source && !isReflected && !fixed && dmg > 0 && hit && hit.which === "main" && source.isFollower && typeof primaryStatusOnHit === "function") primaryStatusOnHit(source, target);   // (a primary attack's status, js/combat.js)
     // ── BEETLE REFLECT — returns the same damage to attacker, no amplification ──
     if (target.reflectDamage && source && !source.dead && !isReflected) {

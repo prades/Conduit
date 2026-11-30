@@ -318,16 +318,17 @@ const EVOLUTIONS = {
               cell: 192, anchor: [96, 138.2], core: [96, 103], noGlow: true, color: "#ff7ab8" },   // (a 192 px cell: room for its stake legs)    // THE WATER LINE (docs/WATER-LINE.md; the owner, 2026-11-29: "Build it"; stage 2, no build yet). WATER is `unfound` (js/config.js): no follower is water in play yet, so no one evolves into these but
     // the test chamber's (js/testchamber.js). Their models are the approved designs (design/evolutions/forms43.js, Nos. 949-951). Their everyday attacks: the Hydra Stone's WAVE SPLASH (Crushing) and the
     // Divepod's WATER JET from its bubble hole (Crushing), both js/elements.js ELEMENT_ATTACKS.water; the Tidestrider's WATER BOLT (Projectile), the Mages' shot. Each soaks a quarter of the time
-    // (js/combat.js PRIMARY_STATUS). Their second attacks (the pool that pulls in, Bolt barrage, Pressure jet), abilities (Soaks attackers, Rain dancer, Sonar ping) and Ultimates (Tidal wave, Rain
-    // storm, Bubble flood) are DESIGNED, NOT BUILT (stage 3): until then they have no `move` (their INFO says so) and no Ultimate (flagged: NOT DESIGNED YET, js/elements.js followerUltPending).
+    // (js/combat.js PRIMARY_STATUS). Since stage 3 (the owner, 2026-11-30: "Next") their second attacks WHIRLPOOL, BOLT BARRAGE and PRESSURE JET and their abilities SOAKS ATTACKERS, RAIN DANCER
+    // and SONAR PING (below: "THE WATER LINE'S SECOND ATTACKS AND ABILITIES"), and their Ultimates TIDAL WAVE, RAIN STORM and BUBBLE FLOOD (js/elements.js FORM_ULTIMATES). The Divepod's utility,
+    // DIVE THROUGH, waits for places on the map (docs/WATER-LINE.md §13.4).
     // HYDRA STONE, the water BRAWLER (No. 949: a whirlpool on the floor, three swept arms flat on it, foam in its eye, three blue crystals). The swirl turns, so its sheet carries its own light.
-    hydrastone: { id: "hydrastone", name: "HYDRA STONE", element: "water", role: "brawler", hit: "WAVE SPLASH", sheet: "img/evo/hydrastone.png",
+    hydrastone: { id: "hydrastone", name: "HYDRA STONE", element: "water", role: "brawler", hit: "WAVE SPLASH", move: "WHIRLPOOL", moves: ["whirlpool"], sheet: "img/evo/hydrastone.png",
               cell: 192, anchor: [96, 138.2], core: [96, 127.2], noGlow: true, color: "#2f8cff" },   // (a 192 px cell: room for its arms)
     // TIDESTRIDER, the water MAGE ("sniper" in the code; No. 950: the Rimestar's fins as six long blade legs splayed far out, the body low, ripples at the tips). It glows, so the sheet carries its own light.
-    tidestrider: { id: "tidestrider", name: "TIDESTRIDER", element: "water", role: "sniper", shot: "WATER BOLT", sheet: "img/evo/tidestrider.png",
+    tidestrider: { id: "tidestrider", name: "TIDESTRIDER", element: "water", role: "sniper", shot: "WATER BOLT", move: "BOLT BARRAGE", moves: ["bolt_barrage"], sheet: "img/evo/tidestrider.png",
               cell: 192, anchor: [96, 138.2], core: [96, 123.3], noGlow: true, color: "#2f8cff" },   // (a 192 px cell: room for its legs)
     // DIVEPOD, the water TECHNICIAN ("camper" in the code; No. 951: a little white submarine drone with an inlaid blue crystal, four portholes, a bubble hole at its rear, three short legs; it floats).
-    divepod: { id: "divepod", name: "DIVEPOD", element: "water", role: "camper", hit: "WATER JET", sheet: "img/evo/divepod.png",
+    divepod: { id: "divepod", name: "DIVEPOD", element: "water", role: "camper", hit: "WATER JET", move: "PRESSURE JET", moves: ["pressure_jet"], sheet: "img/evo/divepod.png",
               cell: 192, anchor: [96, 138.2], core: [96, 123.5], noGlow: true, color: "#2f8cff" },   // (a 192 px cell: room for its rising bubbles)
 };
 // Which egg grows into which machine.
@@ -426,6 +427,7 @@ function evolutionTick() {
         if (!f || f.dead || f._flight) continue;   // (thrown by a Kinetic Launcher: nothing until it is down, js/techabilities.js)
         if (typeof cardBattleHolds === "function" && cardBattleHolds(f)) continue;   // (CARD BATTLES' turns: one holding still winds up nothing, js/cardbattle.js)
         if (f._quillFire) quillFireTick(f, f0);   // (a QUILL BURST turning round: its quills leave a moment after it begins to turn)
+        if (f._barrage) barrageTick(f, f0);   // (a BOLT BARRAGE's bolts still to go: THE WATER LINE, below)
         const _noFight = typeof cardBattleNoFight === "function" && cardBattleNoFight(f);   // (CARD BATTLES, §2.35: out of a battle your squad fires no second attack; it still evolves)
         if (!f.evolved) { if (f0 % 30 === 0 && !f._evoOnLevelUp) evoCheck(f); if (!f.evolved && typeof UNEVOLVED_MOVES !== "undefined" && !_noFight) altTick(f, UNEVOLVED_MOVES, f0); continue; }   // (one re-rolled to another element waits for its next level-up; before it evolves, its second attack is BASH: js/moves.js)
         const d = evolvedDef(f); if (!d) continue;
@@ -433,6 +435,7 @@ function evolutionTick() {
         if (f0 - (f._moltAt || -1e9) < EVO_MOLT) continue;   // still coming out of the egg
         if (f._pinball) continue;   // a PINBALL rolling: nothing else fires, and its wait starts when it stops (pinballStep)
         if (!_noFight) altTick(f, d, f0);   // its chosen alternate's cycle (js/moves.js: on its normal attack it has none)
+        if (!_noFight && f.evolved === "divepod") sonarTick(f, f0);   // (the Divepod's SONAR PING: THE WATER LINE, below)
     }
 }
 // THE ALTERNATE'S CYCLE (js/moves.js, "THE ALTERNATE ATTACK IS A CHOSEN MODE"): READY → WIND-UP (f._altWind frames, standing still: js/npc.js) → the move → its EFFECT (f._altLive: the effects, shots, bombs
@@ -481,6 +484,7 @@ function _altFire(f, mv, f0) {
     if (typeof fireBombs !== "undefined") for (const o of fireBombs) if (!seen.bm.has(o)) live.push(["bm", o]);
     if (typeof rotDecoys !== "undefined") for (const o of rotDecoys) if (!seen.dc.has(o)) live.push(["dc", o]);
     if (f._quillFire) live.push(["qf", f]);   // (a QUILL BURST's quills not yet launched: the move is still going, so its cooldown does not start at the cast: build 2026-11-11n)
+    if (f._barrage) live.push(["bb", f]);   // (a BOLT BARRAGE's bolts not yet all away)
     f._altLive = { t0: f0, list: live, by: f };
 }
 function _altLiveAny(L) {
@@ -491,6 +495,7 @@ function _altLiveAny(L) {
         if (k === "bm" && typeof fireBombs !== "undefined" && fireBombs.indexOf(o) >= 0 && !o.dead) return true;
         if (k === "dc" && typeof rotDecoys !== "undefined" && rotDecoys.indexOf(o) >= 0 && !o.dead) return true;
         if (k === "qf" && o._quillFire) return true;
+        if (k === "bb" && o._barrage) return true;
     }
     return false;
 }
@@ -1430,6 +1435,131 @@ function staticVortexTick(e) {
         }
     }
     if (age > 0 && age % VORTEX_TICK === 0 && e.life > 0) fieldBite(e, "electric");
+}
+// ── THE WATER LINE'S SECOND ATTACKS AND ABILITIES (docs/WATER-LINE.md §13.4, stage 3; the owner, 2026-11-30: "Next") ──
+// The moves and abilities are the owner's (the option texts picked, 2026-11-29). THE NAME WHIRLPOOL, THE DAMAGE TYPES (chosen so the line covers the four types, the owner's rule of 2026-11-13) AND
+// EVERY NUMBER HERE ARE THE AGENT'S, PROVISIONAL, each taken from the nearest existing move's:
+//   WHIRLPOOL (HYDRA STONE, Brawler): "a pool that pulls enemies in to it and hits them while they are pulled". A pool of water opens round it and moves with it for WHIRL.life frames: every enemy in it
+//     that it can see is pulled in towards it, WHIRL.pull tiles a frame (STATIC VORTEX's pull, a knock's own step; not a beetle or a boss: vortexPullImmune), never nearer than WHIRL.hold tiles, and is
+//     bitten every WHIRL.tick frames for WHIRL.mult x its attack, SLASHING (the churning water). It is STATIC VORTEX's pull and bite on itself instead of on the enemy.
+//   BOLT BARRAGE (TIDESTRIDER, Mage): "three water bolts in a quick burst at one enemy". BARRAGE.count bolts, BARRAGE.gap frames apart, at the nearest enemy it can see within BARRAGE.range; each is its
+//     shot (SP.ATK x the Mages' share, ICICLE VOLLEY's three), ELEMENTAL. A bolt whose enemy is down goes at the nearest one left.
+//   PRESSURE JET (DIVEPOD, Technician): "a strong jet that pushes one enemy back". From its bubble hole at the nearest enemy it can see within PJET.range: PJET.mult x its attack, PIERCING, the
+//     enemy pushed PJET.push tiles (BASH's push, doubled: "strong"; js/combat.js applyKnockback, so a card battle moves it on its squares, §2.63).
+//   SOAKS ATTACKERS (HYDRA STONE): "enemies that hit it get SOAKED": every enemy whose hit on it lands, melee or a shot, is SOAKED (js/combat.js applySoak, SOAKED.frames). js/helpers.js applyDamage asks.
+//   RAIN DANCER (TIDESTRIDER): "stronger against enemies that are already soaked": its hits on a soaked enemy do x RAIN_DANCER.mult (js/helpers.js applyDamage asks).
+//   SONAR PING (DIVEPOD): "now and then it pings and marks the nearest enemy, so allies hit it harder": every SONAR.every frames it pings the nearest enemy it can see within SONAR.reach and MARKS it,
+//     VENOM BITE's own mark (your side's next SONAR.hits hits on it, within SONAR.frames, deal VENOM_BONUS more: venomMark). In a card battle it pings as your round begins, every SONAR.every frames'
+//     worth of rounds at 2 s a round (sonarPingRound, js/cardbattle.js), the mark counting by the turns as VENOM BITE's does.
+const WHIRL = { radius: 2.2, life: 150, pull: 0.05, hold: 0.9, tick: 30, mult: 0.35 };   // tiles round it, frames, tiles a frame, the nearest the pull draws them, frames between bites, x its attack a bite
+const BARRAGE = { range: 7, count: 3, gap: 8 };   // tiles, bolts, frames between bolts
+const PJET = { range: 4, mult: 1, push: 2 };      // tiles, x its attack, tiles pushed
+const RAIN_DANCER = { mult: 1.25 };
+const SONAR = { every: 480, reach: 6, hits: 3, frames: 600 };   // frames between pings, tiles, hits marked, frames the mark lasts
+const DMG_HIT_WHIRL = Object.freeze({ which: "alt", stat: "atk", type: "slashing" });
+const DMG_HIT_BARRAGE = Object.freeze({ which: "alt", stat: "sp", type: "elemental" });   // (the Mage's shot, three times: it reads SP.ATK)
+const DMG_HIT_PJET = Object.freeze({ which: "alt", stat: "atk", type: "piercing" });
+function whirlpool(f) {
+    if (!_evoFoesSeen(f.x, f.y, WHIRL.radius).length || typeof elementEffects === "undefined") return false;
+    const f0 = typeof frame !== "undefined" ? frame : 0;
+    elementEffects.push({ type: "whirlpool", x: f.x, y: f.y, on: f, by: f, radius: WHIRL.radius, life: WHIRL.life, maxLife: WHIRL.life, bite: (f.power || 10) * WHIRL.mult, element: "water" });
+    f._sigAt = f0; f._sigCd = moveWindupFrames("whirlpool"); f.state = "attack"; f.attackAnim = 0;
+    _evoSay(f, "WHIRLPOOL", "#8fd0ff");
+    return true;
+}
+// its pull on the enemies in it (a frame's, or in a card battle a turn's on the squares: js/cardshapes.js) and its bite every WHIRL.tick frames
+function whirlpoolPull(e, tiles) {
+    if (typeof actors === "undefined" || typeof isHostileTarget !== "function") return;
+    for (const a of actors) {
+        if (!a || !isHostileTarget(a) || !(typeof cardBattleTouches !== "function" || cardBattleTouches(e.by, a))) continue;
+        const dx = e.x - a.x, dy = e.y - a.y, d = Math.hypot(dx, dy);
+        if (d > e.radius || !_evoSees(e.x, e.y, a) || d <= WHIRL.hold || (typeof vortexPullImmune === "function" && vortexPullImmune(a))) continue;
+        if (tiles !== undefined) { if (typeof cardBattlePull === "function") cardBattlePull(a, e.x, e.y, tiles); continue; }
+        const v = Math.min(WHIRL.pull, d - WHIRL.hold); if (Math.hypot(a.kbVX || 0, a.kbVY || 0) < v) { a.kbVX = dx / d * v; a.kbVY = dy / d * v; }   // (a stronger knock is left as it is)
+    }
+}
+function whirlpoolBite(e) {
+    if (typeof actors === "undefined" || typeof isHostileTarget !== "function") return;
+    e.biteAt = e.maxLife - e.life;
+    for (const a of actors) { if (!a || !isHostileTarget(a) || !(typeof cardBattleTouches !== "function" || cardBattleTouches(e.by, a))) continue; if (Math.hypot(a.x - e.x, a.y - e.y) <= e.radius && _evoSees(e.x, e.y, a)) applyDamage(a, e.bite, e.by || null, "water", false, false, DMG_HIT_WHIRL); }
+}
+function whirlpoolTick(e) {
+    const o = e.on; if (!o || o.dead) { e.life = Math.min(e.life, 12); return; }
+    e.x = o.x; e.y = o.y;
+    if (e._cbHeld) return;   // (held in a card battle: it pulls and bites as it opens and as its enemy turns begin instead, js/cardshapes.js)
+    whirlpoolPull(e);
+    const age = e.maxLife - e.life; if (age > 0 && e.life > 0 && age % WHIRL.tick === 0) whirlpoolBite(e);
+}
+function boltBarrage(f) {
+    const t = _evoNearest(f.x, f.y, _evoFoesSeen(f.x, f.y, BARRAGE.range));
+    if (!t || typeof spawnFollowerProjectile !== "function") return false;
+    const f0 = typeof frame !== "undefined" ? frame : 0, dmg = (f.stats && f.stats.specialAttack || 10) * (typeof MAGE_SHOT_MULT !== "undefined" ? MAGE_SHOT_MULT : 0.5);
+    f._barrage = { t, left: BARRAGE.count, next: f0, dmg };
+    f.dirX = t.x - f.x; f.dirY = t.y - f.y; f._sigAt = f0; f._sigCd = moveWindupFrames("bolt_barrage"); f.state = "attack"; f.attackAnim = 0;
+    barrageTick(f, f0);
+    _evoSay(f, "BOLT BARRAGE", "#8fd0ff");
+    return true;
+}
+// a bolt of a BOLT BARRAGE as its time comes (js/evolution.js evolutionTick, and at once as it fires)
+function barrageTick(f, f0) {
+    const B = f._barrage; if (!B || f0 < B.next) return;
+    if (!B.t || B.t.dead) B.t = _evoNearest(f.x, f.y, _evoFoesSeen(f.x, f.y, BARRAGE.range + 1));   // (its enemy down: the nearest one left)
+    if (!B.t || f.dead) { f._barrage = null; return; }
+    const q = spawnFollowerProjectile(f, B.t, "#2f8cff", B.dmg, 5, null, DMG_HIT_BARRAGE, { range: BARRAGE.range + 1, kind: "barragebolt" });
+    if (q && f._altLive && f._altLive.list) f._altLive.list.push(["pr", q]);   // (the bolts in the air are the move's live effect, as QUILL BURST's quills are)
+    f._shotFiredAt = f0; f.dirX = B.t.x - f.x; f.dirY = B.t.y - f.y; B.fired = (B.fired || 0) + 1;
+    if (--B.left <= 0) f._barrage = null; else B.next = f0 + BARRAGE.gap;
+}
+function pressureJet(f) {
+    const t = _evoNearest(f.x, f.y, _evoFoesSeen(f.x, f.y, PJET.range));
+    if (!t) return false;
+    const f0 = typeof frame !== "undefined" ? frame : 0;
+    applyDamage(t, (f.power || 10) * PJET.mult, f, "water", false, false, DMG_HIT_PJET);
+    if (!t.dead && typeof applyKnockback === "function") applyKnockback(t, f, PJET.push * (typeof KNOCK_PER_TILE !== "undefined" ? KNOCK_PER_TILE : 0.28));
+    { const dx = t.x - f.x, dy = t.y - f.y, L = Math.hypot(dx, dy) || 1; f.dirX = dx / L; f.dirY = dy / L; }
+    f._sigAt = f0; f._sigCd = moveWindupFrames("pressure_jet"); f.state = "attack"; f.attackAnim = 0;
+    _evoFx({ type: "pressurejet", x: f.x, y: f.y, tx: t.x, ty: t.y, on: t, by: f, life: 30, maxLife: 30, element: "water" });
+    _evoSay(f, "PRESSURE JET", "#8fd0ff");
+    return true;
+}
+// SOAKS ATTACKERS (js/helpers.js applyDamage, a hit on a Hydra Stone that landed): the enemy whose hit it was is SOAKED, a splash on it
+function soakAttackers(target, source) {
+    const a = typeof predatorSource === "function" ? predatorSource(source) : source;
+    if (!target || target.dead || target.evolved !== "hydrastone" || !a || a.dead || a === target || a.team === "green" || a.isPlayer || a.isClone || typeof applySoak !== "function") return false;
+    if (typeof isHostileTarget === "function" && !isHostileTarget(a)) return false;
+    applySoak(a, SOAKED.frames);
+    const f0 = typeof frame !== "undefined" ? frame : 0;
+    if (!(a._soakBackAt > f0 - 20)) { a._soakBackAt = f0; _evoFx({ type: "soakback", x: a.x, y: a.y, on: a, by: target, life: 26, maxLife: 26, element: "water" }); }   // (its look: no more than one splash on it a third of a second)
+    return true;
+}
+// RAIN DANCER (js/helpers.js applyDamage): the share of a Tidestrider's hit on a soaked enemy
+function rainDancerMult(source, target) {
+    if (!source || source.evolved !== "tidestrider" || source.team !== "green" || !target || !(target.soaked > 0)) return 1;
+    const f0 = typeof frame !== "undefined" ? frame : 0;
+    if (!(target._rainDanceAt > f0 - 20)) { target._rainDanceAt = f0; _evoFx({ type: "raindance", x: target.x, y: target.y, on: target, by: source, life: 28, maxLife: 28, element: "water" }); }
+    return RAIN_DANCER.mult;
+}
+// SONAR PING: mark the nearest enemy it can see within SONAR.reach (null: none)
+function sonarPing(f) {
+    const t = _evoNearest(f.x, f.y, _evoFoesSeen(f.x, f.y, SONAR.reach).filter(a => typeof cardBattleActive !== "function" || !cardBattleActive() || cardBattleIn(a))); if (!t) return null;   // (in a card battle, one of its enemies)
+    const f0 = typeof frame !== "undefined" ? frame : 0;
+    t._venomHits = Math.max(t._venomHits || 0, SONAR.hits); t._venomUntil = Math.max(t._venomUntil || 0, f0 + SONAR.frames); t._sonarBy = f;
+    f._sonarAt = f0;
+    _evoFx({ type: "sonarping", x: f.x, y: f.y, tx: t.x, ty: t.y, on: t, by: f, life: 40, maxLife: 40, element: "water" });
+    if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: t.x, y: t.y, text: "MARKED", color: "#8fd0ff", life: 50, vy: -0.05, size: 11 });
+    return t;
+}
+// SONAR PING in real time (js/evolution.js evolutionTick): every SONAR.every frames, with an enemy in reach (it looks again every 15 frames till one is)
+function sonarTick(f, f0) {
+    if (f.evolved !== "divepod" || (typeof cardBattleActive === "function" && cardBattleActive())) return;
+    if (f._sonarAt !== undefined && f0 - f._sonarAt < SONAR.every) return;
+    if (f0 % 15 === 0) sonarPing(f);
+}
+// SONAR PING in a card battle (js/cardbattle.js _cbYourTurn, your round begins): each Divepod of `squad` pings on round 1 and every SONAR.every frames' worth of rounds after it (8 s: every 4th)
+function sonarPingRound(squad, round) {
+    const n = Math.max(1, Math.round(SONAR.every / (60 * (typeof CARD_BATTLE !== "undefined" ? CARD_BATTLE.turnSec : 2))));
+    if ((round - 1) % n !== 0) return;
+    for (const f of squad || []) if (f && !f.dead && f.evolved === "divepod") sonarPing(f);
 }
 // ── THE LOOK ───────────────────────────────────────────────
 function _evoImg(d) {

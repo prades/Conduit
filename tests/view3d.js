@@ -914,18 +914,37 @@ const WTR = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.at
   dp.state = 'attack'; dp.attackAnim = 0; ELEMENT_ATTACKS.water.physical(dp, ant); var j = of('waterjet'); step(8); R.jet = { owned: !!j && view3dOwnsFx(j), st: st(), same: same() }; step(30); elementEffects.length = 0; ants(); step(2);
   var b = spawnFollowerProjectile(ts, ant, '#2f8cff', 1, 5, null, DMG_HIT_SHOT, { kind: 'waterbolt' }); step(3); R.bolt = { owned: !!b && view3dOwnsFx(b), st: st(), same: same() };
   for (var i = 0; i < 80 && followerProjectiles.indexOf(b) >= 0; i++) step(1); step(3); R.bolt.burst = A.memos().some(function (m) { return /^waterbolt:/.test(m); }); step(30);
+  // STAGE 3 (docs/WATER-LINE.md §13.4): each second attack, ability and Ultimate fired by the game's own code, then drawn; nothing of the game's written
+  var S3 = out.s3 = {}, fx3 = function (key, made) { elementEffects.length = 0; followerProjectiles.length = 0; ants(); step(2); made(); step(10); var e = elementEffects.filter(function (x) { return x.by === hs || x.by === ts || x.by === dp || x.on === hs; })[0] || followerProjectiles[0];
+      S3[key] = { owned: !!e && view3dOwnsFx(e), st: st(), same: same() }; for (var i = 0; i < 30; i++) step(1); elementEffects.length = 0; followerProjectiles.length = 0; };
+  [hs, ts, dp].forEach(function (f) { f.ultimateCharge = 0; });
+  fx3('whirlpool', function () { ant.x = hs.x + 1.6; whirlpool(hs); });
+  fx3('tidalwave', function () { hs.ultimateCharge = 100; FORM_ULTIMATES.hydrastone.execute(hs); });
+  fx3('soakback', function () { soakAttackers(hs, ant); });
+  fx3('barragebolt', function () { boltBarrage(ts); });
+  fx3('rainstorm', function () { ts.ultimateCharge = 100; FORM_ULTIMATES.tidestrider.execute(ts); });
+  fx3('raindance', function () { ant.soaked = 999; rainDancerMult(ts, ant); });
+  fx3('pressurejet', function () { ant.x = dp.x + 1.8; ant.y = dp.y; pressureJet(dp); });
+  fx3('sonarping', function () { sonarPing(dp); });
+  fx3('bubbleflood', function () { ant.x = dp.x + 1.5; ant.y = dp.y; dp.ultimateCharge = 100; FORM_ULTIMATES.divepod.execute(dp); });
   out.bad = A.bad(); out.err = A.error();`));
 if (WTR !== null) {
     check('their models build in the view (the approved designs, Nos. 949-951) and the registry has their entries: the splash, the jet, the bolt', () => {
         ok(!WTR.none, 'the page left no result'); ok(!WTR.threw, WTR.threw); same(WTR.errs.join(' | '), '', 'errors'); same(WTR.state, 'ready', 'the view');
         same(JSON.stringify(WTR.bodies), '[true,true,true]', 'their bodies the view\'s');
-        same(JSON.stringify([WTR.types.hydrastone, WTR.types.tidestrider, WTR.types.divepod]), JSON.stringify([['wavesplash', 'impact'], ['impact', 'shot:waterbolt'], ['waterjet', 'impact']]), 'what each draws');
+        same(JSON.stringify([WTR.types.hydrastone, WTR.types.tidestrider, WTR.types.divepod]), JSON.stringify([['wavesplash', 'impact', 'whirlpool', 'tidalwave', 'soakback'], ['impact', 'rainstorm', 'raindance', 'shot:waterbolt', 'shot:barragebolt'], ['waterjet', 'impact', 'pressurejet', 'sonarping', 'bubbleflood']]), 'what each draws (stage 3\'s since stage 3)');
         same(JSON.stringify(WTR.bad), '[]', 'an entry failed: ' + WTR.err);
     });
     check('WAVE SPLASH, WATER JET and WATER BOLT: each the view\'s, drawn in 3D (points and strips of light), and drawing writes nothing of the game\'s', () => {
         const R = WTR.r; same(JSON.stringify([R.splash.owned, R.jet.owned, R.bolt.owned, R.bolt.burst]), '[true,true,true,true]', 'claimed: ' + JSON.stringify(R));
         ok(R.splash.st.puff > 6 && R.jet.st.beams > 0 && R.bolt.st.puff > 0, 'drawn: ' + JSON.stringify([R.splash.st, R.jet.st, R.bolt.st]));
         same(JSON.stringify([R.splash.same, R.jet.same, R.bolt.same]), '[true,true,true]', 'unchanged');
+    });
+    check('STAGE 3 in 3D (docs/WATER-LINE.md §13.4): WHIRLPOOL, TIDAL WAVE, SOAKS ATTACKERS; BOLT BARRAGE, RAIN STORM, RAIN DANCER; PRESSURE JET, SONAR PING, BUBBLE FLOOD: each the view\'s, drawn in 3D, and drawing writes nothing of the game\'s', () => {
+        const S = WTR.s3 || {}, keys = ['whirlpool', 'tidalwave', 'soakback', 'barragebolt', 'rainstorm', 'raindance', 'pressurejet', 'sonarping', 'bubbleflood'];
+        same(keys.filter(k => !(S[k] && S[k].owned)).join(), '', 'not claimed: ' + JSON.stringify(S));
+        same(keys.filter(k => !(S[k] && (S[k].st.puff + S[k].st.beams + S[k].st.flats + S[k].st.glint) > 0)).join(), '', 'drawn nothing: ' + JSON.stringify(keys.map(k => S[k] && S[k].st)));
+        same(keys.filter(k => !(S[k] && S[k].same)).join(), '', 'changed the game');
     });
 }
 

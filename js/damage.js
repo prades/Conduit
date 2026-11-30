@@ -79,11 +79,12 @@ const DMG_FORM = {
     blightspider:{ main: "piercing",  alt: "elemental" },
     hovershell: { main: "crushing",   alt: "earthquake" },
     igloo:      { main: "crushing",   alt: "elemental" },   // (main Crushing since 2026-11-13j: the Ice's Crushing)
-    // THE WATER LINE (docs/WATER-LINE.md, stage 2; the owner, 2026-11-29): the Hydra Stone's WAVE SPLASH Crushing, the Tidestrider's WATER BOLT Projectile, the Divepod's WATER JET Crushing. No `alt`
-    // yet: their second attacks are stage 3 (their types open), so an alt reads as the main (dmgFormType).
-    hydrastone: { main: "crushing" },
-    tidestrider:{ main: "projectile" },
-    divepod:    { main: "crushing" },
+    // THE WATER LINE (docs/WATER-LINE.md, stage 2; the owner, 2026-11-29): the Hydra Stone's WAVE SPLASH Crushing, the Tidestrider's WATER BOLT Projectile, the Divepod's WATER JET Crushing. Their
+    // second attacks (stage 3): WHIRLPOOL Slashing, BOLT BARRAGE Elemental, PRESSURE JET Piercing: THE AGENT'S, PROVISIONAL, chosen so that water has the four types as every element has (the
+    // owner, 2026-11-13: "each damage type, represented like piercing, slashing, crushing and magic or elemental"). Each hit says its own type (js/evolution.js DMG_HIT_WHIRL, _BARRAGE, _PJET).
+    hydrastone: { main: "crushing",   alt: "slashing" },
+    tidestrider:{ main: "projectile", alt: "elemental" },
+    divepod:    { main: "crushing",   alt: "piercing" },
 };
 // The ten retired forms copy the form that replaced each (docs/COMBAT.md §7.8): attack types, lean and row. PETAL BLAZE, BUNKER BLOOM's own move, is Elemental.
 const DMG_RETIRED = { bloom: "quillstone", reaver: "thunderhead", serpent: "voidstar", warden: "jellyram", manta: "staticorb", prism: "staticorb", voltring: "staticorb", halo: "embercowl", caldera: "seeper", petal: "hornshell" };

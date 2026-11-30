@@ -78,8 +78,8 @@ function sameJSON(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw 
         for (const k in want) sameJSON(T[k], want[k], k);
         sameJSON([T.jellyram[0], T.hammerslug[0], T.gooproxy[0]], ['crushing', 'piercing', 'crushing'], 'the Core\'s and the Flux\'s mains');
     });
-    check('THE FOUR TYPES PER ELEMENT (the owner, 2026-11-13: "each damage type, represented like piercing, slashing, crushing and magic or elemental"; builds 2026-11-13j and k): each element\'s forms cover the four among their main and alternate attacks, EXCEPT these gaps, left until the owner says where each goes (Jelly Ram\'s ram, Thermite\'s spikes, Goo Proxy\'s slam and Seeper\'s eruption were put back to what they were: "you can change"): core Slashing, fire Slashing, flux Piercing, toxic Crushing, blossom Slashing; WATER left out until its second attacks\' types are given (docs/WATER-LINE.md stage 3)', () => {
-        const r = J(`(function(){ const m = {}; for (const k of Object.keys(EVOLUTIONS)) { const d = EVOLUTIONS[k]; if (d.legacy || !d.role || d.element === 'water') continue; const t = DMG_FORM[k]; (m[d.element] = m[d.element] || new Set()).add(t.main).add(t.alt); if (t.extra) m[d.element].add(t.extra); } const o = []; for (const e of Object.keys(m).sort()) for (const x of ['slashing', 'piercing', 'crushing', 'elemental']) if (!m[e].has(x)) o.push(e + ' ' + x); return o; })()`);
+    check('THE FOUR TYPES PER ELEMENT (the owner, 2026-11-13: "each damage type, represented like piercing, slashing, crushing and magic or elemental"; builds 2026-11-13j and k): each element\'s forms cover the four among their main and alternate attacks, EXCEPT these gaps, left until the owner says where each goes (Jelly Ram\'s ram, Thermite\'s spikes, Goo Proxy\'s slam and Seeper\'s eruption were put back to what they were: "you can change"): core Slashing, fire Slashing, flux Piercing, toxic Crushing, blossom Slashing; WATER since stage 3 (its second attacks Slashing, Elemental, Piercing: docs/WATER-LINE.md)', () => {
+        const r = J(`(function(){ const m = {}; for (const k of Object.keys(EVOLUTIONS)) { const d = EVOLUTIONS[k]; if (d.legacy || !d.role) continue; const t = DMG_FORM[k]; (m[d.element] = m[d.element] || new Set()).add(t.main).add(t.alt); if (t.extra) m[d.element].add(t.extra); } const o = []; for (const e of Object.keys(m).sort()) for (const x of ['slashing', 'piercing', 'crushing', 'elemental']) if (!m[e].has(x)) o.push(e + ' ' + x); return o; })()`);
         ok(r.join() === '', 'an element lacks a type (the five gaps were filled by the extra attacks, builds 2026-11-13v and w): ' + r.join());
     });
     check('an element special is Elemental for everyone; an egg hits with its scythe legs (Slashing), an egg Mage\'s shot is a shot', () => {
@@ -274,14 +274,14 @@ function sameJSON(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw 
     });
 
     group('THE WATER FORMS (docs/WATER-LINE.md, stage 2; the owner, 2026-11-29: the bolt Projectile, the jet Crushing; Elemental, Spine-legged, Drone; each soaks)');
-    check('HYDRA STONE, TIDESTRIDER and DIVEPOD: water, a Brawler, a Mage and a Technician, the forms the game gives water\'s three roles; their everyday attacks named; no second attack or Ultimate yet (stage 3)', () => {
+    check('HYDRA STONE, TIDESTRIDER and DIVEPOD: water, a Brawler, a Mage and a Technician, the forms the game gives water\'s three roles; their everyday attacks named; a second attack and an Ultimate each since stage 3', () => {
         const r = J(`['hydrastone', 'tidestrider', 'divepod'].map(id => { const d = EVOLUTIONS[id]; return [d.name, d.element, d.role, d.hit || d.shot, (evolutionFor({ isFollower: true, element: 'water', role: d.role }) || {}).id, evoMoveIds(d).length, !!FORM_ULTIMATES[id], formUltPending(id)]; })`);
-        sameJSON(r, [['HYDRA STONE', 'water', 'brawler', 'WAVE SPLASH', 'hydrastone', 0, false, true], ['TIDESTRIDER', 'water', 'sniper', 'WATER BOLT', 'tidestrider', 0, false, true], ['DIVEPOD', 'water', 'camper', 'WATER JET', 'divepod', 0, false, true]], 'the forms');
+        sameJSON(r, [['HYDRA STONE', 'water', 'brawler', 'WAVE SPLASH', 'hydrastone', 1, true, false], ['TIDESTRIDER', 'water', 'sniper', 'WATER BOLT', 'tidestrider', 1, true, false], ['DIVEPOD', 'water', 'camper', 'WATER JET', 'divepod', 1, true, false]], 'the forms');
         ok(J(`elementsFound().indexOf('water') < 0 && !energyElementOk('water')`), 'water is still not found: no player can get one');
     });
-    check('their damage types, subclasses, rows and leans: the wave splash and the jet Crushing, the bolt Projectile; Elemental, Spine-legged, Drone', () => {
+    check('their damage types, subclasses, rows and leans: the wave splash and the jet Crushing, the bolt Projectile; their second attacks Slashing, Elemental, Piercing (stage 3); Elemental, Spine-legged, Drone', () => {
         const r = J(`['hydrastone', 'tidestrider', 'divepod'].map(id => [dmgFormType({ evolved: id, role: EVOLUTIONS[id].role }, 'main'), dmgFormType({ evolved: id, role: EVOLUTIONS[id].role }, 'alt'), dmgSubclass({ evolved: id }), dmgLean({ evolved: id })])`);
-        sameJSON(r, [['crushing', 'crushing', 'elemental', 1], ['projectile', 'projectile', 'spinelegged', -1], ['crushing', 'crushing', 'drone', 0]], 'types, subclass, lean');
+        sameJSON(r, [['crushing', 'slashing', 'elemental', 1], ['projectile', 'elemental', 'spinelegged', -1], ['crushing', 'piercing', 'drone', 0]], 'types, subclass, lean');
         const w = J(`(function(){ const s = __src({ element: 'water', evolved: 'hydrastone' }), t = __tgt(), kk = 10 / 20 * dmgNorm(s, 'atk', 0.5); return { got: dmgApply(t, 10, s, 'water', DMG_HIT_MAIN), want: kk * 0.5 * 20 + kk * 0.5 * 10 }; })()`);
         near(w.got, w.want, 'the Hydra Stone\'s splash splits as every follower\'s hit', 1e-9);
     });

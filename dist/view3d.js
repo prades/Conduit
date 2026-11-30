@@ -40898,6 +40898,382 @@ function view3dWaterForms(K) {
             impact: IMPACT,
         },
     };
+    const isFoe = a => !!a && !a.dead && GM.isCreature && GM.isCreature(a) && a.team !== 'green' && !(a.health <= 0);
+    const NEAR = [];
+    function foesNear(x, z, r, n) { NEAR.length = 0; const L = GM.actors || []; for (let i = 0; i < L.length && NEAR.length < n; i++) {
+        const a = L[i];
+        if (isFoe(a) && Math.hypot(a.x - x, a.y - z) <= r)
+            NEAR.push(a);
+    } return NEAR; }
+    function burst(X, Y0, Z, g, s, n, v0, a0, big) {
+        for (let i = 0; i < n; i++) {
+            const an = H(i, s, 21) * TAU, v = v0 * (0.5 + 0.7 * H(i, s, 22)), t = Math.min(g, 26), y = Y0 + (0.04 + 0.03 * H(i, s, 23)) * t - 0.0036 * t * t;
+            const x = X + Math.cos(an) * v * t, z = Z + Math.sin(an) * v * t;
+            if (y > floorY(x, z) - 0.02)
+                drop(x, y, z, (big || 0.1) * (0.8 + 0.5 * H(i, s, 24)), i % 3 ? PALE : FOAM, a0 * (1 - g / 30));
+        }
+    }
+    HYDRA.fx.whirlpool = { pre(e) { return e.type === 'whirlpool'; }, claim(e, f) { return e.by === f; }, span(m) { return m.age + 14; },
+        draw(m, age, f0, b) {
+            const o = m.o, s = m.seed, X = b.holder.position.x, Z = b.holder.position.z, Y = floorY(X, Z), R = o.radius || 2.2, k = Math.min(1, age / 10, Math.max(0, o.life || 0) / 14), g = outC(clamp(age / 16, 0, 1)), r = Math.max(0.1, R * (0.3 + 0.7 * g));
+            if (k <= 0)
+                return;
+            flat(DISCF, X, Y, Z, r, DEEP[0], DEEP[1], DEEP[2], 0.6 * k);
+            flat(DISCF, X, Y + 0.005, Z, r * 0.55, WATER[0], WATER[1], WATER[2], 0.45 * k);
+            flat(RINGF, X, Y + 0.01, Z, r, FOAM[0], FOAM[1], FOAM[2], 0.8 * k);
+            for (let j = 0; j < 3; j++) {
+                BEAM.path();
+                for (let i = 0; i <= 16; i++) {
+                    const u = i / 16, an = -age * 0.1 + j * TAU / 3 + u * 3.4, rr = r * (1 - 0.82 * u);
+                    padd(X + Math.cos(an) * rr, Y + 0.04 + 0.04 * u, Z + Math.sin(an) * rr);
+                }
+                stroke(0.09, 0.03, FOAM, 0.9 * k, 0.5 * k);
+            }
+            const n = low() ? 10 : 20;
+            for (let i = 0; i < n; i++) {
+                const u = ((age * 0.012 + H(i, s, 1)) % 1), an = H(i, s, 2) * TAU - age * 0.09 - u * 3, rr = r * (1 - 0.85 * u);
+                drop(X + Math.cos(an) * rr, Y + 0.08 + 0.25 * Math.sin(u * PI), Z + Math.sin(an) * rr, 0.13 + 0.06 * (1 - u), i % 2 ? PALE : FOAM, 0.9 * k);
+            }
+            mist(X, Y + 0.3, Z, 0.9, PALE, 0.25 * k);
+            const bt = o.biteAt !== undefined ? (o.maxLife - o.life) - o.biteAt : age % 30;
+            if (bt >= 0 && bt < 20) {
+                const F = foesNear(X, Z, R + 0.2, 5);
+                for (let j = 0; j < F.length; j++) {
+                    const a = F[j], ay = floorY(a.x, a.y);
+                    burst(a.x, ay + 0.35, a.y, bt, s + j * 7, low() ? 5 : 9, 0.03, 0.9, 0.12);
+                    ripple(a.x, a.y, bt, 0.6, 0.8);
+                    if (bt < 6)
+                        glint(a.x, ay + 0.5, a.y, 0.6, 1 - bt / 6);
+                }
+            }
+        } };
+    HYDRA.fx.tidalwave = { pre(e) { return e.type === 'tidalwave'; }, claim(e, f) { return e.by === f || e.on === f; }, span: 56,
+        begin(m) { if (m.data)
+            return; const o = m.o; m.data = { x: o.x, z: o.y, dx: o.dx || 1, dz: o.dy || 0, len: (o.W && o.W.len) || 5, half: Math.acos((o.W && o.W.cos) || 0.5) }; },
+        draw(m, age, f0, b) {
+            const D = m.data, s = m.seed;
+            if (!D)
+                return;
+            const t = clamp(age / 34, 0, 1), an0 = Math.atan2(D.dz, D.dx), rad = 0.5 + (D.len - 0.5) * outC(t), hh = 1.9 * Math.sin(PI * Math.min(1, t * 1.15)), curl = clamp((t - 0.45) / 0.4, 0, 1), fade = clamp((56 - age) / 18, 0, 1), N = 14;
+            for (let L = 0; L < 4; L++) {
+                const hy = hh * (L + 1) / 4, fw = curl * 0.7 * ((L + 1) / 4) * ((L + 1) / 4);
+                BEAM.path();
+                for (let i = 0; i <= N; i++) {
+                    const th = an0 - D.half + i * D.half * 2 / N, rr = rad + fw, x = D.x + Math.cos(th) * rr, z = D.z + Math.sin(th) * rr;
+                    padd(x, floorY(x, z) + 0.05 + hy * 0.92, z);
+                }
+                stroke(0.34, 0.34, L === 3 ? WATER : L % 2 ? DEEP : WATER, 0.82 * fade, 0.82 * fade);
+            }
+            BEAM.path();
+            for (let i = 0; i <= N; i++) {
+                const th = an0 - D.half + i * D.half * 2 / N, rr = rad + curl * 0.75, x = D.x + Math.cos(th) * rr, z = D.z + Math.sin(th) * rr;
+                padd(x, floorY(x, z) + 0.12 + hh, z);
+            }
+            stroke(0.16, 0.16, FOAM, 0.95 * fade, 0.95 * fade);
+            const n = low() ? 12 : 24;
+            for (let i = 0; i < n; i++) {
+                const th = an0 - D.half + H(i, s, 1) * D.half * 2, rr = rad + curl * 0.8 + (H(i, s, 2) - 0.3) * 0.3, x = D.x + Math.cos(th) * rr, z = D.z + Math.sin(th) * rr;
+                drop(x, floorY(x, z) + hh + 0.1 + 0.25 * H(i, s, 3) - curl * curl * hh * 0.6, z, 0.16 + 0.1 * H(i, s, 4), FOAM, 0.95 * fade);
+            }
+            if (age >= 18) {
+                const c = age - 18;
+                const F = foesNear(D.x, D.z, D.len + 0.5, 6);
+                for (let j = 0; j < F.length; j++) {
+                    const a = F[j];
+                    burst(a.x, floorY(a.x, a.y) + 0.4, a.y, c, s + j * 5, low() ? 6 : 10, 0.035, 0.95, 0.15);
+                    ripple(a.x, a.y, c, 0.9, 0.85);
+                }
+                if (c < 20) {
+                    const x = D.x + D.dx * rad * 0.8, z = D.z + D.dz * rad * 0.8;
+                    mist(x, floorY(x, z) + 0.4, z, 1.6, PALE, 0.35 * (1 - c / 20));
+                }
+            }
+        } };
+    HYDRA.fx.soakback = { pre(e) { return e.type === 'soakback'; }, claim(e, f) { return e.by === f; }, span: 30,
+        draw(m, age, f0, b) {
+            const o = m.o, a = o.on && !o.on.dead ? o.on : o, X = a.x, Z = a.y, Yf = floorY(X, Z), s = m.seed;
+            if (age > 28)
+                return;
+            const n = low() ? 8 : 16;
+            for (let i = 0; i < n; i++) {
+                const an = H(i, s, 1) * TAU, rr = 0.15 + 0.3 * H(i, s, 2), fall = clamp((age - H(i, s, 3) * 6) / 18, 0, 1), y = Yf + 1.1 - 1.05 * fall * fall;
+                if (fall <= 0 || fall >= 1)
+                    continue;
+                drop(X + Math.cos(an) * rr, y, Z + Math.sin(an) * rr, 0.12 + 0.05 * H(i, s, 4), i % 2 ? WATER : PALE, 0.95);
+            }
+            if (age < 8)
+                glow(X, Yf + 1.0, Z, 0.5, WATER, 0.6 * (1 - age / 8));
+            else
+                ripple(X, Z, age - 8, 0.7, 0.8);
+        } };
+    {
+        const body0 = HYDRA.body;
+        HYDRA.body = function (f, b, f0) {
+            const tw = curOf(f, 'tidalwave'), wp = curOf(f, 'whirlpool');
+            if (tw && tw.now < 40) {
+                bmReset();
+                const a = tw.now;
+                if (a < 10) {
+                    const k = ease(a / 10);
+                    BM.pitch = -0.2 * k;
+                    BM.sq = -0.5 * k;
+                    BM.up = 0.08 * k;
+                }
+                else {
+                    const k = clamp((a - 10) / 30, 0, 1);
+                    BM.pitch = lerp(-0.2, 0.18, outC(Math.min(1, k * 3))) * (1 - k);
+                    BM.push = 0.22 * Math.sin(PI * k);
+                    BM.sq = 0.5 * Math.sin(PI * k);
+                    BM.sx = BM.sz = 1 + 0.12 * Math.sin(PI * k);
+                }
+                bmApply(b);
+                return;
+            }
+            if (wp && !curOf(f, 'wavesplash')) {
+                bmReset();
+                BM.spin = -wp.now * 0.06;
+                BM.sx = BM.sz = 1 + 0.05 * Math.sin(wp.now * 0.2);
+                bmApply(b);
+                return;
+            }
+            body0(f, b, f0);
+        };
+    }
+    STRIDER.shots.barragebolt = { span(m) { return m.age + 26; },
+        draw(m, age, f0, b) {
+            const s = m.seed, Yf = floorY(m.x, m.y), Y = Yf + SHOT_UP;
+            if (!m.gone) {
+                const p = m.o, vx = p.vx || 0, vz = p.vy || 0, sp = Math.hypot(vx, vz) || 1, ux = vx / sp, uz = vz / sp, wob = 1 + 0.14 * Math.sin(age * 0.5);
+                drop(m.x, Y, m.y, 0.46 * wob, WATER, 0.97);
+                drop(m.x - ux * 0.04, Y + 0.03, m.y - uz * 0.04, 0.3 / wob, PALE, 0.75);
+                glint(m.x - 0.05, Y + 0.1, m.y, 0.3, 0.95);
+                glow(m.x, Y, m.y, 0.6, WATER, 0.45);
+                BEAM.path();
+                padd(m.x - ux * 0.9, Y, m.y - uz * 0.9);
+                padd(m.x - ux * 0.15, Y, m.y - uz * 0.15);
+                stroke(0.02, 0.14, PALE, 0.1, 0.8);
+                for (let i = 1; i <= (low() ? 3 : 5); i++) {
+                    const d = 0.16 * i, w = Math.sin(age * 0.5 + i * 2) * 0.05;
+                    drop(m.x - ux * d - uz * w, Y - 0.012 * i, m.y - uz * d + ux * w, 0.14 - i * 0.017, PALE, 0.85 - i * 0.12);
+                }
+                return;
+            }
+            const g = age - m.age;
+            if (g < 0 || g > 26)
+                return;
+            const Y2 = Yf + SHOT_UP * 0.8;
+            if (g < 7) {
+                glow(m.x, Y2, m.y, 0.6 * (1 - g / 7) + 0.15, PALE, 1 - g / 7);
+                glint(m.x, Y2, m.y, 0.6, 1 - g / 7);
+            }
+            burst(m.x, Y2, m.y, g, s, low() ? 8 : 14, 0.032, 0.95, 0.12);
+            ripple(m.x, m.y, g, 0.7, 0.8);
+        } };
+    STRIDER.fx.rainstorm = { pre(e) { return e.type === 'rainstorm'; }, claim(e, f) { return e.by === f; }, span(m) { return m.age + 20; },
+        begin(m) { if (m.data)
+            return; const o = m.o, F = foesNear(o.x, o.y, o.radius || 12, 8); let cx = o.x, cz = o.y, n = 1; for (let i = 0; i < F.length; i++) {
+            cx += F[i].x;
+            cz += F[i].y;
+            n++;
+        } m.data = { x: cx / n, z: cz / n }; },
+        draw(m, age, f0, b) {
+            const o = m.o, D = m.data, s = m.seed;
+            if (!D)
+                return;
+            const k = Math.min(1, age / 16, Math.max(0, o.life || 0) / 20);
+            if (k <= 0)
+                return;
+            const X = D.x, Z = D.z, Yf = floorY(X, Z), RW = 3.4, TOP = 3.4;
+            const nc = low() ? 8 : 16;
+            for (let i = 0; i < nc; i++) {
+                const an = H(i, s, 1) * TAU + age * 0.002, rr = RW * Math.sqrt(H(i, s, 2));
+                mist(X + Math.cos(an) * rr, Yf + TOP + 0.3 * H(i, s, 3), Z + Math.sin(an) * rr, 1.2 + 0.6 * H(i, s, 4), DEEP, 0.32 * k);
+            }
+            const nr = low() ? 40 : 80;
+            for (let i = 0; i < nr; i++) {
+                const an = H(i, s, 5) * TAU, rr = RW * Math.sqrt(H(i, s, 6)), x = X + Math.cos(an) * rr, z = Z + Math.sin(an) * rr, fy = floorY(x, z), u = ((age * 0.045 + H(i, s, 7)) % 1), y = fy + TOP * (1 - u);
+                BEAM.seg(x + 0.05, y + 0.5, z, x, y, z, 0.018, 0.024, PALE, 0.05 * k, 0.75 * k);
+            }
+            for (let i = 0; i < (low() ? 4 : 8); i++) {
+                const an = H(i, s, 8) * TAU + Math.floor(age / 18) * 1.7, rr = RW * Math.sqrt(H(i + Math.floor(age / 18), s, 9)), x = X + Math.cos(an) * rr, z = Z + Math.sin(an) * rr, u = (age % 18) / 18;
+                flat(RINGF, x, floorY(x, z), z, 0.1 + 0.4 * u, PALE[0], PALE[1], PALE[2], 0.7 * k * (1 - u));
+            }
+            const F = foesNear(o.x, o.y, o.radius || 12, 6);
+            for (let j = 0; j < F.length; j++) {
+                const a = F[j], ay = floorY(a.x, a.y);
+                for (let i = 0; i < 3; i++) {
+                    const u = ((age * 0.05 + i / 3 + j * 0.2) % 1);
+                    drop(a.x + (i - 1) * 0.18, ay + 0.75 - 0.6 * u, a.y + 0.1 * (i - 1), 0.09, PALE, 0.9 * k * (1 - u));
+                }
+                flat(DISCF, a.x, ay, a.y, 0.45, WATER[0], WATER[1], WATER[2], 0.35 * k);
+            }
+        } };
+    STRIDER.fx.raindance = { pre(e) { return e.type === 'raindance'; }, claim(e, f) { return e.by === f; }, span: 30,
+        draw(m, age, f0, b) {
+            const o = m.o, a = o.on && !o.on.dead ? o.on : o, X = a.x, Z = a.y, Yf = floorY(X, Z);
+            if (age > 28)
+                return;
+            const u = age / 28;
+            for (let i = 0; i < (low() ? 6 : 10); i++) {
+                const an = i / 10 * TAU + age * 0.2, rr = 0.55 - 0.15 * u;
+                drop(X + Math.cos(an) * rr, Yf + 1.1 - 0.9 * u, Z + Math.sin(an) * rr, 0.11, i % 2 ? WATER : PALE, 0.95 * (1 - u * 0.6));
+                glint(X + Math.cos(an) * rr, Yf + 1.15 - 0.9 * u, Z + Math.sin(an) * rr, 0.18, 0.7 * (1 - u));
+            }
+            if (age < 10)
+                glow(X, Yf + 0.5, Z, 0.7, WATER, 0.7 * (1 - age / 10));
+            flat(RINGF, X, Yf, Z, 0.3 + 0.5 * u, WATER[0], WATER[1], WATER[2], 0.8 * (1 - u));
+        } };
+    {
+        const body0 = STRIDER.body;
+        STRIDER.body = function (f, b, f0) {
+            const rs = curOf(f, 'rainstorm');
+            if (rs && !(f._shotWind > 0) && !(f._shotFiredAt !== undefined && f0 - f._shotFiredAt < 14)) {
+                const a = rs.now, k = ease(clamp(a / 16, 0, 1));
+                bmReset();
+                BM.up = 0.14 * k;
+                BM.roll = 0.05 * Math.sin(a * 0.1) * k;
+                BM.pitch = -0.05 * k;
+                bmApply(b);
+                return;
+            }
+            body0(f, b, f0);
+        };
+    }
+    POD.fx.pressurejet = { pre(e) { return e.type === 'pressurejet'; }, claim(e, f) { return e.by === f; }, span: 36,
+        begin(m) { if (m.data)
+            return; const o = m.o, tx = o.tx === undefined ? o.x + 1 : o.tx, ty = o.ty === undefined ? o.y : o.ty, dx = tx - o.x, dz = ty - o.y, L = Math.hypot(dx, dz) || 1; m.data = { tx, tz: ty, dx: dx / L, dz: dz / L }; },
+        draw(m, age, f0, b) {
+            const D = m.data, s = m.seed;
+            if (!D || age < 4)
+                return;
+            const a = age - 4, P = holeOf(b, D, HO), on = m.o.on && !m.o.on.dead ? m.o.on : null, TX = on ? on.x : D.tx, TZ = on ? on.y : D.tz, TY = floorY(TX, TZ) + 0.4;
+            const reach = clamp(a / 3, 0, 1), tail = clamp((a - 14) / 8, 0, 1);
+            if (tail >= 1 && a > 30)
+                return;
+            JA.px = P.x;
+            JA.py = P.y;
+            JA.pz = P.z;
+            JA.tx = TX;
+            JA.ty = TY;
+            JA.tz = TZ;
+            if (tail < 1) {
+                BEAM.path();
+                for (let i = 0; i <= 12; i++) {
+                    jetAt(tail + (reach - tail) * i / 12, Q);
+                    padd(Q.x, Q.y - Math.sin(PI * (tail + (reach - tail) * i / 12)) * 0.25, Q.z);
+                }
+                stroke(0.2 * (1 - 0.6 * tail), 0.26, WATER, 0.9, 0.9);
+                BEAM.path();
+                for (let i = 0; i <= 12; i++) {
+                    jetAt(tail + (reach - tail) * i / 12, Q);
+                    padd(Q.x, Q.y - Math.sin(PI * (tail + (reach - tail) * i / 12)) * 0.25 + 0.02, Q.z);
+                }
+                stroke(0.07, 0.09, FOAM, 0.95, 0.9);
+                for (let i = 0; i < (low() ? 6 : 12); i++) {
+                    const kk = tail + (reach - tail) * ((i * 0.37 + a * 0.11) % 1);
+                    jetAt(kk, Q);
+                    drop(Q.x + (H(i, s, 1) - 0.5) * 0.2, Q.y - Math.sin(PI * kk) * 0.25 + (H(i, s, 2) - 0.5) * 0.2, Q.z + (H(i, s, 3) - 0.5) * 0.2, 0.1, PALE, 0.9);
+                }
+                if (a < 10) {
+                    drop(P.x, P.y, P.z, 0.22, FOAM, 0.85 * (1 - a / 10));
+                    glow(P.x, P.y, P.z, 0.4, PALE, 0.5 * (1 - a / 10));
+                }
+            }
+            if (reach >= 1) {
+                const c = a - 3;
+                burst(TX, TY, TZ, c, s, low() ? 10 : 18, 0.04, 0.95, 0.14);
+                ripple(TX, TZ, c, 1.0, 0.85);
+                if (c < 8)
+                    glint(TX, TY + 0.1, TZ, 0.8, 1 - c / 8);
+                if (c < 14)
+                    mist(TX, TY, TZ, 0.9, PALE, 0.3 * (1 - c / 14));
+            }
+        } };
+    POD.fx.sonarping = { pre(e) { return e.type === 'sonarping'; }, claim(e, f) { return e.by === f; }, span: 44,
+        draw(m, age, f0, b) {
+            const o = m.o, X = b.holder.position.x, Z = b.holder.position.z, Y = floorY(X, Z), t = o.on && !o.on.dead ? o.on : { x: o.tx, y: o.ty }, R = 6;
+            for (let j = 0; j < 3; j++) {
+                const u = (age - j * 7) / 26;
+                if (u < 0 || u > 1)
+                    continue;
+                flat(RINGF, X, Y, Z, 0.3 + R * outC(u), PALE[0], PALE[1], PALE[2], 0.85 * (1 - u));
+            }
+            if (age >= 8 && age < 40) {
+                const u = clamp((age - 8) / 8, 0, 1), k = Math.min(1, (40 - age) / 10), TY = floorY(t.x, t.y);
+                BEAM.path();
+                padd(X, Y + 0.6, Z);
+                padd(lerp(X, t.x, u), lerp(Y + 0.6, TY + 0.6, u), lerp(Z, t.y, u));
+                stroke(0.03, 0.03, PALE, 0.8 * k, 0.8 * k);
+                if (u >= 1) {
+                    flat(RINGF, t.x, TY, t.y, 0.55 + 0.08 * Math.sin(age * 0.5), WATER[0], WATER[1], WATER[2], 0.95 * k);
+                    flat(GLOWF, t.x, TY, t.y, 0.9, WATER[0], WATER[1], WATER[2], 0.6 * k);
+                    glint(t.x, TY + 1.0, t.y, 0.5, k * (0.6 + 0.4 * Math.sin(age * 0.6)));
+                }
+            }
+        } };
+    POD.fx.bubbleflood = { pre(e) { return e.type === 'bubbleflood'; }, claim(e, f) { return e.by === f; }, span(m) { return m.age + 20; },
+        begin(m) { if (!m.data)
+            m.data = { x: m.o.x, z: m.o.y }; },
+        draw(m, age, f0, b) {
+            const o = m.o, D = m.data, s = m.seed, X = D.x, Z = D.z, Y = floorY(X, Z), R = o.radius || 3.5, k = Math.min(1, age / 12, Math.max(0, o.life || 0) / 20), r = R * outC(clamp(age / 20, 0, 1));
+            if (k <= 0 || r < 0.05)
+                return;
+            flat(DISCF, X, Y, Z, r, PALE[0], PALE[1], PALE[2], 0.45 * k);
+            flat(RINGF, X, Y + 0.01, Z, r, FOAM[0], FOAM[1], FOAM[2], 0.85 * k);
+            const n = low() ? 22 : 44;
+            for (let i = 0; i < n; i++) {
+                const an = H(i, s, 1) * TAU, rr = r * Math.sqrt(H(i, s, 2)), u = ((age * (0.008 + 0.006 * H(i, s, 3)) + H(i, s, 4)) % 1), x = X + Math.cos(an) * rr + Math.sin(age * 0.05 + i) * 0.05, z = Z + Math.sin(an) * rr;
+                drop(x, floorY(x, z) + 0.1 + 1.4 * u, z, (0.1 + 0.16 * H(i, s, 5)) * (0.6 + 0.6 * u), i % 4 ? PALE : FOAM, 0.85 * k * (1 - u * u));
+            }
+            for (let i = 0; i < (low() ? 4 : 8); i++) {
+                const an = H(i, s, 6) * TAU + age * 0.01, rr = r * Math.sqrt(H(i, s, 7)), tw = Math.pow(Math.max(0, Math.sin(age * 0.13 + i * 2.1)), 4);
+                if (tw > 0.02)
+                    glint(X + Math.cos(an) * rr, Y + 0.3 + 0.9 * H(i, s, 8), Z + Math.sin(an) * rr, 0.25, tw * k);
+            }
+            const F = foesNear(X, Z, R, 6);
+            for (let j = 0; j < F.length; j++) {
+                const a = F[j], ay = floorY(a.x, a.y);
+                for (let i = 0; i < 3; i++) {
+                    const u = ((age * 0.03 + i / 3 + j * 0.17) % 1), an = i * 2.1 + j;
+                    drop(a.x + Math.cos(an) * 0.3, ay + 0.2 + 0.9 * u, a.y + Math.sin(an) * 0.3, 0.13 + 0.08 * u, FOAM, 0.9 * k * (1 - u));
+                }
+            }
+        } };
+    {
+        const body0 = POD.body;
+        POD.body = function (f, b, f0) {
+            const pj = curOf(f, 'pressurejet'), bf = curOf(f, 'bubbleflood'), sp = curOf(f, 'sonarping');
+            if (pj && pj.now < 34) {
+                bmReset();
+                const a = pj.now;
+                BM.spin = a < 5 ? PI * ease(a / 5) : a < 24 ? PI : a < 32 ? PI * (1 - ease((a - 24) / 8)) : 0;
+                if (a >= 4 && a < 22) {
+                    const k = Math.sin((a - 4) / 18 * PI);
+                    BM.pitch = 0.14 * k;
+                    BM.push = 0.1 * k;
+                }
+                bmApply(b);
+                return;
+            }
+            if (sp && sp.now < 14) {
+                bmReset();
+                const k = Math.sin(sp.now / 14 * PI);
+                BM.pitch = -0.1 * k;
+                BM.sx = BM.sz = 1 + 0.06 * k;
+                bmApply(b);
+                return;
+            }
+            if (bf && !curOf(f, 'waterjet')) {
+                bmReset();
+                const k = ease(clamp(bf.now / 16, 0, 1));
+                BM.up = 0.18 * k + 0.04 * Math.sin(bf.now * 0.08) * k;
+                BM.roll = 0.04 * Math.sin(bf.now * 0.06) * k;
+                bmApply(b);
+                return;
+            }
+            body0(f, b, f0);
+        };
+    }
     return { hydrastone: HYDRA, tidestrider: STRIDER, divepod: POD };
 }
 ;
@@ -43182,6 +43558,24 @@ function battleFieldsMake(scene, liftAt, left) {
                 fl.push(add(g, new T.Mesh(fg, fm)));
             return { g, step(e, f0) { haze.rotation.z = f0 * 0.02; fl.forEach((m, i) => { const u = ((f0 * 0.012 + i * 0.137) % 1) * 2 - 1, w = ((i * 0.381) % 1) * 2 - 1, inb = u * u + w * w <= 1; m.visible = inb; if (inb)
                     m.position.set(u * R, 0.25 + (i % 5) * 0.28 + Math.sin(f0 * 0.05 + i) * 0.05, w * R); }); } };
+        },
+        rainstorm(e) {
+            const g = new T.Group(), R = Math.min(e.radius || 12, 4), dark = solid('#1f2e4a'), sg = new T.SphereGeometry(1, 10, 8), drops = [], dm = mat('#8fd0ff', 0.8), dg = new T.BoxGeometry(0.03, 0.4, 0.03);
+            for (let i = 0; i < 7; i++) {
+                const an = i * 2.4, d = i ? R * 0.35 : 0, m = add(g, new T.Mesh(sg, dark), Math.cos(an) * d, 3.2, Math.sin(an) * d);
+                m.scale.set(1.1, 0.35, 0.9);
+            }
+            for (let i = 0; i < 40; i++)
+                drops.push(add(g, new T.Mesh(dg, dm)));
+            return { g, step(e, f0) { drops.forEach((m, i) => { const u = ((i * 0.618) % 1) * 2 - 1, w = ((i * 0.381) % 1) * 2 - 1, t = (f0 * 0.04 + i * 0.13) % 1; m.position.set(u * R, 3 * (1 - t), w * R); }); } };
+        },
+        bubbleflood(e) {
+            const g = new T.Group(), R = e.radius || 3.5, bub = [], bm = mat('#eaf6ff', 0.7), bg = new T.SphereGeometry(0.1, 8, 6);
+            add(g, flat(new T.Mesh(new T.CircleGeometry(R, 40), mat('#8fd0ff', 0.4))), 0, 0.02, 0);
+            add(g, flat(new T.Mesh(new T.RingGeometry(R - 0.08, R, 40), mat('#ffffff', 0.85))), 0, 0.03, 0);
+            for (let i = 0; i < 24; i++)
+                bub.push(add(g, new T.Mesh(bg, bm)));
+            return { g, step(e, f0) { bub.forEach((m, i) => { const an = i * 2.4, d = R * Math.sqrt((i * 0.618) % 1), t = (f0 * 0.012 + i * 0.17) % 1; m.position.set(Math.cos(an) * d, 0.1 + 1.3 * t, Math.sin(an) * d); m.scale.setScalar(0.7 + 1.3 * t); m.userData.k = 1 - t; }); } };
         },
         icerink(e) {
             const g = new T.Group(), R = e.radius || 4;

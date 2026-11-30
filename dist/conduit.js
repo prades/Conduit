@@ -1274,6 +1274,9 @@ const ULT_RINK = { radius: 4, frames: 360, tick: 30, mult: 0.25, slow: 0.4, fast
 const ULT_PROXY = { count: 3, frames: 360, reach: 6, burst: 1.5, mult: 1.5, hp: 0.5 };
 const ULT_PUDDLE = { from: 0.5, radius: 2, grow: 120, frames: 300, tick: 30, mult: 0.5, poison: 120 };
 const ULT_WAVE = { reach: 6, waves: 3, every: 45, len: 4, cos: 0.64, mult: 0.8, knock: 1.5, step: 1.5 };
+const ULT_TIDAL = { reach: 6, waves: 1, every: 45, len: 5, cos: 0.5, mult: 2, knock: 0, step: 0, soak: true, element: "water" };
+const ULT_RAIN = { radius: 12, frames: 480, tick: 30 };
+const ULT_BUBBLE = { radius: 3.5, frames: 360, tick: 30, slow: 0.5 };
 const ULT_CONSUME = { reach: 2, frames: 300, tick: 60, mult: 0.5, guard: 0.75 };
 const ULT_THICKET = { reach: 7, radius: 2, frames: 300, tick: 30, mult: 0.3 };
 const ULT_CIRCUIT = { reach: 6, radius: 2.5, loop: 30, frames: 300, tick: 30, mult: 0.4, stun: 30 };
@@ -1355,16 +1358,18 @@ function rotSpikeDrawItem(o, px, py) {
     ctx.restore();
 }
 function _ultWave(e) {
-    const W = ULT_WAVE, o = e.on;
+    const W = e.W || ULT_WAVE, o = e.on;
     e.fired++;
     e.rings.push({ x: o.x, y: o.y, at: e.maxLife - e.life });
     for (const a of _evoFoesSeen(o.x, o.y, W.len)) {
         const ax = a.x - o.x, ay = a.y - o.y, d = Math.hypot(ax, ay) || 1;
         if ((ax * e.dx + ay * e.dy) / d < W.cos || (typeof facilityLosFrom === "function" && !facilityLosFrom(o.x, o.y, a.x, a.y)))
             continue;
-        applyDamage(a, (o.power || 10) * W.mult, o, "core", false, false, DMG_HIT_SPECIAL);
-        if (typeof applyKnockback === "function")
+        applyDamage(a, (o.power || 10) * W.mult, o, W.element || "core", false, false, DMG_HIT_SPECIAL);
+        if (W.knock > 0 && typeof applyKnockback === "function")
             applyKnockback(a, o, W.knock * KNOCK_PER_TILE);
+        if (W.soak && !a.dead && typeof applySoak === "function")
+            applySoak(a, SOAKED.frames);
     }
 }
 function _ultDriftPath(o, cx, cy) {
@@ -1721,6 +1726,43 @@ const FORM_ULTIMATES = {
             spawnElementEffect({ type: "skinkloop", x: actor.x, y: actor.y, on: actor, path, i: 0, cx, cy, life: path.length + 2, maxLife: path.length + 2, element: "electric" });
             _ultSay(actor, "LIGHTNING CIRCUIT", "#fff27a");
         } },
+    hydrastone: { name: "Tidal Wave", desc: "A huge wave crashes over every enemy in front of it: it hurts and soaks them", execute(actor) {
+            const W = ULT_TIDAL, foes = (typeof _evoFoesSeen === "function" ? _evoFoesSeen(actor.x, actor.y, W.reach) : []).filter(a => typeof facilityLosFrom !== "function" || facilityLosFrom(actor.x, actor.y, a.x, a.y));
+            if (!foes.length)
+                return;
+            let t = foes[0], d0 = Infinity;
+            for (const a of foes) {
+                const d = Math.hypot(a.x - actor.x, a.y - actor.y);
+                if (d < d0) {
+                    d0 = d;
+                    t = a;
+                }
+            }
+            actor.ultimateCharge = 0;
+            const L = d0 || 1, e = { type: "tidalwave", x: actor.x, y: actor.y, on: actor, by: actor, W, dx: (t.x - actor.x) / L, dy: (t.y - actor.y) / L, fired: 0, rings: [], life: 48, maxLife: 48, element: "water" };
+            actor.dirX = e.dx;
+            actor.dirY = e.dy;
+            actor._fpPath = null;
+            _ultWave(e);
+            spawnElementEffect(e);
+            _ultSay(actor, "TIDAL WAVE", "#8fd0ff");
+        } },
+    tidestrider: { name: "Rain Storm", desc: "Rain falls over the whole fight and soaks every enemy", execute(actor) {
+            const R = ULT_RAIN, foes = typeof _evoFoes === "function" ? _evoFoes(actor.x, actor.y, R.radius) : [];
+            if (!foes.length)
+                return;
+            actor.ultimateCharge = 0;
+            spawnElementEffect({ type: "rainstorm", x: actor.x, y: actor.y, by: actor, radius: R.radius, life: R.frames, maxLife: R.frames, element: "water" });
+            _ultSay(actor, "RAIN STORM", "#8fd0ff");
+        } },
+    divepod: { name: "Bubble Flood", desc: "Floods the floor round it with bubbles that soak and slow every enemy on it", execute(actor) {
+            const B = ULT_BUBBLE, foes = typeof _evoFoesSeen === "function" ? _evoFoesSeen(actor.x, actor.y, B.radius) : [];
+            if (!foes.length)
+                return;
+            actor.ultimateCharge = 0;
+            spawnElementEffect({ type: "bubbleflood", x: actor.x, y: actor.y, by: actor, radius: B.radius, life: B.frames, maxLife: B.frames, element: "water" });
+            _ultSay(actor, "BUBBLE FLOOD", "#8fd0ff");
+        } },
 };
 const ELEMENT_MEND = { radius: 4, share: 0.02 };
 function elementMend(src, opts) {
@@ -1792,7 +1834,7 @@ let _fxLater = [];
 function fxLater(effect) { _fxLater.push({ ...effect, currentRadius: 0 }); }
 const FX_MAX = 80;
 const FX_CLOUD_MAX = 12;
-const FX_LONG = { circuit: 1, meteorrain: 1, flameCrater: 1, hexfire: 1, maelstrom: 1, buds: 1, staticVortex: 1, faultTrace: 1, seedfall: 1, thicket: 1 };
+const FX_LONG = { circuit: 1, meteorrain: 1, flameCrater: 1, hexfire: 1, maelstrom: 1, buds: 1, staticVortex: 1, faultTrace: 1, seedfall: 1, thicket: 1, whirlpool: 1, rainstorm: 1, bubbleflood: 1 };
 function fxTidy() {
     if (!elementEffects.length)
         return;
@@ -1934,6 +1976,8 @@ function elementEffectStep(e) {
     }
     if (e.type === "staticVortex" && !e._cbHeld && typeof staticVortexTick === "function")
         staticVortexTick(e);
+    if (e.type === "whirlpool" && typeof whirlpoolTick === "function")
+        whirlpoolTick(e);
     if (e.type === "buds" && !e._cbHeld) {
         const age = e.maxLife - e.life;
         if (age > 0 && e.life > 0 && age % BUD_TICK === 0 && typeof budsBeat === "function")
@@ -2061,6 +2105,17 @@ function elementEffectStep(e) {
             }
         }
     }
+    if (e.type === "rainstorm" || e.type === "bubbleflood") {
+        const B = e.type === "rainstorm" ? ULT_RAIN : ULT_BUBBLE, age = e.maxLife - e.life, beat = e.life > 0 && age % B.tick === 0;
+        for (const a of actors) {
+            if (!a || a.dead || !isHostileTarget(a) || !(typeof cardBattleTouches !== "function" || cardBattleTouches(e.by, a)) || Math.hypot(a.x - e.x, a.y - e.y) > e.radius)
+                continue;
+            if (e.type === "bubbleflood" && typeof applySlow === "function")
+                applySlow(a, 20, B.slow);
+            if (beat && typeof applySoak === "function")
+                applySoak(a, SOAKED.frames);
+        }
+    }
     if (e.type === "whiteout") {
         const o = e.on;
         if (!o || o.dead)
@@ -2099,8 +2154,8 @@ function elementEffectStep(e) {
             }
         }
     }
-    if (e.type === "wavemaker") {
-        const W = ULT_WAVE, o = e.on;
+    if (e.type === "wavemaker" || e.type === "tidalwave") {
+        const W = e.W || ULT_WAVE, o = e.on;
         if (!o || o.dead)
             e.life = 0;
         else {
@@ -2622,6 +2677,156 @@ function drawElementEffects() {
                     }
                 }
                 ctx.restore();
+                break;
+            }
+            case "whirlpool": {
+                const age = e.maxLife - e.life, grow = Math.min(1, age / 12), fade = Math.min(1, e.life / 16), R = e.radius * TILE_W * 0.5 * (0.35 + 0.65 * grow), cy = py + TILE_H * 0.6;
+                ctx.globalAlpha = 0.28 * fade;
+                ctx.fillStyle = "#2f8cff";
+                ctx.beginPath();
+                ctx.ellipse(px, cy, R, R * 0.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.globalAlpha = 0.7 * fade;
+                ctx.strokeStyle = "#8fd0ff";
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.ellipse(px, cy, R, R * 0.5, 0, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.strokeStyle = "#eaf6ff";
+                ctx.lineWidth = 2;
+                ctx.lineCap = "round";
+                for (let k = 0; k < 3; k++) {
+                    ctx.beginPath();
+                    for (let i = 0; i <= 14; i++) {
+                        const u = i / 14, an = age * 0.09 + k * Math.PI * 2 / 3 + u * 3.2, rr = R * (1 - u * 0.85);
+                        const x = px + Math.cos(an) * rr, y = cy + Math.sin(an) * rr * 0.5;
+                        if (i)
+                            ctx.lineTo(x, y);
+                        else
+                            ctx.moveTo(x, y);
+                    }
+                    ctx.globalAlpha = 0.85 * fade;
+                    ctx.stroke();
+                }
+                break;
+            }
+            case "pressurejet": {
+                const ep = Math.min(1, 1 - e.life / (e.maxLife || 30)), tx = isoSX(e.tx, e.ty) + canvas.width / 2, ty = isoSY(e.tx, e.ty) + canvas.height / 2 - 10, sy0 = py - 14, reach = Math.min(1, ep * 4), tail = Math.max(0, (ep - 0.5) / 0.5);
+                ctx.lineCap = "round";
+                for (const [w, col, ga] of [[11, "#2f8cff", 0.75], [4, "#eaf6ff", 0.95]]) {
+                    ctx.globalAlpha = alpha * ga;
+                    ctx.strokeStyle = col;
+                    ctx.lineWidth = w * (1 - 0.6 * tail);
+                    ctx.beginPath();
+                    ctx.moveTo(px + (tx - px) * tail, sy0 + (ty - sy0) * tail);
+                    ctx.lineTo(px + (tx - px) * reach, sy0 + (ty - sy0) * reach);
+                    ctx.stroke();
+                }
+                if (reach >= 1) {
+                    ctx.fillStyle = "#cfeaff";
+                    for (let i = 0; i < 10; i++) {
+                        const an = i * Math.PI / 5 + ep, d = 4 + 22 * ep;
+                        ctx.globalAlpha = alpha * (1 - ep);
+                        ctx.beginPath();
+                        ctx.arc(tx + Math.cos(an) * d, ty + Math.sin(an) * d * 0.6, 2.4, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+                break;
+            }
+            case "soakback":
+            case "raindance": {
+                const ep = Math.min(1, 1 - e.life / (e.maxLife || 26)), o = e.on && !e.on.dead ? e.on : e, ox = isoSX(o.x, o.y) + canvas.width / 2, oy = isoSY(o.x, o.y) + canvas.height / 2, cy = oy + TILE_H * 0.6;
+                ctx.globalAlpha = alpha * (1 - ep);
+                ctx.strokeStyle = e.type === "raindance" ? "#5fb4ff" : "#8fd0ff";
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.ellipse(ox, cy, 10 + 22 * ep, 5 + 11 * ep, 0, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.fillStyle = "#cfeaff";
+                for (let i = 0; i < 8; i++) {
+                    const an = i * Math.PI / 4, d = 6 + 16 * ep, h = e.type === "raindance" ? -30 + 30 * ep : 18 * Math.sin(Math.PI * ep);
+                    ctx.beginPath();
+                    ctx.arc(ox + Math.cos(an) * d, cy - 14 + Math.sin(an) * d * 0.5 - h, 2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                break;
+            }
+            case "sonarping": {
+                const age = e.maxLife - e.life, o = e.on && !e.on.dead ? e.on : { x: e.tx, y: e.ty }, ox = isoSX(o.x, o.y) + canvas.width / 2, oy = isoSY(o.x, o.y) + canvas.height / 2 + TILE_H * 0.6;
+                ctx.strokeStyle = "#8fd0ff";
+                ctx.lineWidth = 2;
+                for (let k = 0; k < 3; k++) {
+                    const u = (age - k * 6) / 24;
+                    if (u < 0 || u > 1)
+                        continue;
+                    ctx.globalAlpha = alpha * (1 - u);
+                    ctx.beginPath();
+                    ctx.ellipse(px, py + TILE_H * 0.6, 8 + 70 * u, 4 + 35 * u, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+                if (age >= 12) {
+                    ctx.globalAlpha = alpha;
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.ellipse(ox, oy, 16, 8, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+                break;
+            }
+            case "tidalwave": {
+                const W = e.W || ULT_TIDAL, age = e.maxLife - e.life, t = Math.min(1, age / 30), an = Math.atan2(e.dy, e.dx), rad = 0.6 + t * (W.len - 0.6), half = Math.acos(W.cos), pts = [];
+                for (let i = 0; i <= 16; i++) {
+                    const th = an - half + i * half * 2 / 16, wx = Math.cos(th) * rad, wy = Math.sin(th) * rad;
+                    pts.push([px + isoDX(wx, wy), py + TILE_H + isoDY(wx, wy)]);
+                }
+                const hh = 34 * Math.sin(Math.PI * Math.min(1, t * 1.1));
+                ctx.globalAlpha = alpha * 0.45 * (1 - t * 0.5);
+                ctx.fillStyle = "#2f8cff";
+                ctx.beginPath();
+                pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+                for (let i = pts.length - 1; i >= 0; i--)
+                    ctx.lineTo(pts[i][0], pts[i][1] - hh);
+                ctx.closePath();
+                ctx.fill();
+                ctx.globalAlpha = alpha * 0.95 * (1 - t * 0.4);
+                ctx.strokeStyle = "#eaf6ff";
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y - hh) : ctx.moveTo(x, y - hh));
+                ctx.stroke();
+                break;
+            }
+            case "rainstorm": {
+                const age = e.maxLife - e.life, k = Math.min(1, age / 20, e.life / 20), Rw = Math.min(e.radius, 7);
+                ctx.strokeStyle = "#8fd0ff";
+                ctx.lineWidth = 1.5;
+                ctx.globalAlpha = 0.6 * k;
+                for (let i = 0; i < 60; i++) {
+                    const h1 = (i * 0.618) % 1, h2 = (i * 0.37 + 0.13) % 1, wx = (h1 * 2 - 1) * Rw, wy = (h2 * 2 - 1) * Rw, sx = px + isoDX(wx, wy), sy = py + TILE_H * 0.6 + isoDY(wx, wy), f = ((age * 0.06 + i * 0.29) % 1);
+                    ctx.beginPath();
+                    ctx.moveTo(sx + 4, sy - 90 + f * 90 - 14);
+                    ctx.lineTo(sx, sy - 90 + f * 90);
+                    ctx.stroke();
+                }
+                break;
+            }
+            case "bubbleflood": {
+                const age = e.maxLife - e.life, k = Math.min(1, age / 16, e.life / 20), R = e.radius * TILE_W * 0.5 * Math.min(1, 0.3 + age / 20), cy = py + TILE_H * 0.6;
+                ctx.globalAlpha = 0.25 * k;
+                ctx.fillStyle = "#8fd0ff";
+                ctx.beginPath();
+                ctx.ellipse(px, cy, R, R * 0.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = "#eaf6ff";
+                ctx.lineWidth = 1.5;
+                for (let i = 0; i < 34; i++) {
+                    const an = i * 2.39, rr = R * Math.sqrt(((i * 0.618) % 1)), u = (age * 0.015 + i * 0.13) % 1, x = px + Math.cos(an) * rr, y = cy + Math.sin(an) * rr * 0.5 - u * 40;
+                    ctx.globalAlpha = 0.85 * k * (1 - u);
+                    ctx.beginPath();
+                    ctx.arc(x, y, 2 + 3 * u, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
                 break;
             }
             case "maelstrom": {
@@ -4488,9 +4693,9 @@ const DMG_FORM = {
     blightspider: { main: "piercing", alt: "elemental" },
     hovershell: { main: "crushing", alt: "earthquake" },
     igloo: { main: "crushing", alt: "elemental" },
-    hydrastone: { main: "crushing" },
-    tidestrider: { main: "projectile" },
-    divepod: { main: "crushing" },
+    hydrastone: { main: "crushing", alt: "slashing" },
+    tidestrider: { main: "projectile", alt: "elemental" },
+    divepod: { main: "crushing", alt: "piercing" },
 };
 const DMG_RETIRED = { bloom: "quillstone", reaver: "thunderhead", serpent: "voidstar", warden: "jellyram", manta: "staticorb", prism: "staticorb", voltring: "staticorb", halo: "embercowl", caldera: "seeper", petal: "hornshell" };
 const DMG_RETIRED_ALT = { bloom: "elemental" };
@@ -5883,6 +6088,8 @@ function applyDamage(target, amount, source = null, element = null, isReflected 
     }
     if (!fixed && target && target._venomHits > 0 && typeof venomMark === "function")
         amount = venomMark(target, source, amount);
+    if (!fixed && !isReflected && source && source.evolved === "tidestrider" && target && target.soaked > 0 && typeof rainDancerMult === "function")
+        amount *= rainDancerMult(source, target);
     if (!fixed && source && source.isFollower && source.team === "green" && source.cards && typeof equipMult === "function")
         amount *= equipMult(source, "damage");
     if (!fixed && source && source.isClone && source.team === "green" && source._aura && source._aura.attack > 0)
@@ -6043,6 +6250,8 @@ function applyDamage(target, amount, source = null, element = null, isReflected 
     }
     if (typeof target.onHit === "function")
         target.onHit(source);
+    if (source && !isReflected && dmg > 0 && target.evolved === "hydrastone" && typeof soakAttackers === "function")
+        soakAttackers(target, source);
     if (source && !isReflected && !fixed && dmg > 0 && hit && hit.which === "main" && source.isFollower && typeof primaryStatusOnHit === "function")
         primaryStatusOnHit(source, target);
     if (target.reflectDamage && source && !source.dead && !isReflected) {
@@ -13084,11 +13293,11 @@ const EVOLUTIONS = {
         cell: 192, anchor: [96, 138.2], core: [96, 114], noGlow: true, color: "#ff7ab8", consume: 16 },
     coralcrab: { id: "coralcrab", name: "STONEPETAL", element: "blossom", role: "camper", move: "STAKE RING", moves: ["stake_ring"], sheet: "img/evo/coralcrab.png",
         cell: 192, anchor: [96, 138.2], core: [96, 103], noGlow: true, color: "#ff7ab8" },
-    hydrastone: { id: "hydrastone", name: "HYDRA STONE", element: "water", role: "brawler", hit: "WAVE SPLASH", sheet: "img/evo/hydrastone.png",
+    hydrastone: { id: "hydrastone", name: "HYDRA STONE", element: "water", role: "brawler", hit: "WAVE SPLASH", move: "WHIRLPOOL", moves: ["whirlpool"], sheet: "img/evo/hydrastone.png",
         cell: 192, anchor: [96, 138.2], core: [96, 127.2], noGlow: true, color: "#2f8cff" },
-    tidestrider: { id: "tidestrider", name: "TIDESTRIDER", element: "water", role: "sniper", shot: "WATER BOLT", sheet: "img/evo/tidestrider.png",
+    tidestrider: { id: "tidestrider", name: "TIDESTRIDER", element: "water", role: "sniper", shot: "WATER BOLT", move: "BOLT BARRAGE", moves: ["bolt_barrage"], sheet: "img/evo/tidestrider.png",
         cell: 192, anchor: [96, 138.2], core: [96, 123.3], noGlow: true, color: "#2f8cff" },
-    divepod: { id: "divepod", name: "DIVEPOD", element: "water", role: "camper", hit: "WATER JET", sheet: "img/evo/divepod.png",
+    divepod: { id: "divepod", name: "DIVEPOD", element: "water", role: "camper", hit: "WATER JET", move: "PRESSURE JET", moves: ["pressure_jet"], sheet: "img/evo/divepod.png",
         cell: 192, anchor: [96, 138.2], core: [96, 123.5], noGlow: true, color: "#2f8cff" },
 };
 function evolutionFor(f) {
@@ -13259,6 +13468,8 @@ function evolutionTick() {
             continue;
         if (f._quillFire)
             quillFireTick(f, f0);
+        if (f._barrage)
+            barrageTick(f, f0);
         const _noFight = typeof cardBattleNoFight === "function" && cardBattleNoFight(f);
         if (!f.evolved) {
             if (f0 % 30 === 0 && !f._evoOnLevelUp)
@@ -13278,6 +13489,8 @@ function evolutionTick() {
             continue;
         if (!_noFight)
             altTick(f, d, f0);
+        if (!_noFight && f.evolved === "divepod")
+            sonarTick(f, f0);
     }
 }
 const ALT_EFFECT_CAP = 1200;
@@ -13395,6 +13608,8 @@ function _altFire(f, mv, f0) {
                 live.push(["dc", o]);
     if (f._quillFire)
         live.push(["qf", f]);
+    if (f._barrage)
+        live.push(["bb", f]);
     f._altLive = { t0: f0, list: live, by: f };
 }
 function _altLiveAny(L) {
@@ -13410,6 +13625,8 @@ function _altLiveAny(L) {
         if (k === "dc" && typeof rotDecoys !== "undefined" && rotDecoys.indexOf(o) >= 0 && !o.dead)
             return true;
         if (k === "qf" && o._quillFire)
+            return true;
+        if (k === "bb" && o._barrage)
             return true;
     }
     return false;
@@ -14738,6 +14955,186 @@ function staticVortexTick(e) {
     }
     if (age > 0 && age % VORTEX_TICK === 0 && e.life > 0)
         fieldBite(e, "electric");
+}
+const WHIRL = { radius: 2.2, life: 150, pull: 0.05, hold: 0.9, tick: 30, mult: 0.35 };
+const BARRAGE = { range: 7, count: 3, gap: 8 };
+const PJET = { range: 4, mult: 1, push: 2 };
+const RAIN_DANCER = { mult: 1.25 };
+const SONAR = { every: 480, reach: 6, hits: 3, frames: 600 };
+const DMG_HIT_WHIRL = Object.freeze({ which: "alt", stat: "atk", type: "slashing" });
+const DMG_HIT_BARRAGE = Object.freeze({ which: "alt", stat: "sp", type: "elemental" });
+const DMG_HIT_PJET = Object.freeze({ which: "alt", stat: "atk", type: "piercing" });
+function whirlpool(f) {
+    if (!_evoFoesSeen(f.x, f.y, WHIRL.radius).length || typeof elementEffects === "undefined")
+        return false;
+    const f0 = typeof frame !== "undefined" ? frame : 0;
+    elementEffects.push({ type: "whirlpool", x: f.x, y: f.y, on: f, by: f, radius: WHIRL.radius, life: WHIRL.life, maxLife: WHIRL.life, bite: (f.power || 10) * WHIRL.mult, element: "water" });
+    f._sigAt = f0;
+    f._sigCd = moveWindupFrames("whirlpool");
+    f.state = "attack";
+    f.attackAnim = 0;
+    _evoSay(f, "WHIRLPOOL", "#8fd0ff");
+    return true;
+}
+function whirlpoolPull(e, tiles) {
+    if (typeof actors === "undefined" || typeof isHostileTarget !== "function")
+        return;
+    for (const a of actors) {
+        if (!a || !isHostileTarget(a) || !(typeof cardBattleTouches !== "function" || cardBattleTouches(e.by, a)))
+            continue;
+        const dx = e.x - a.x, dy = e.y - a.y, d = Math.hypot(dx, dy);
+        if (d > e.radius || !_evoSees(e.x, e.y, a) || d <= WHIRL.hold || (typeof vortexPullImmune === "function" && vortexPullImmune(a)))
+            continue;
+        if (tiles !== undefined) {
+            if (typeof cardBattlePull === "function")
+                cardBattlePull(a, e.x, e.y, tiles);
+            continue;
+        }
+        const v = Math.min(WHIRL.pull, d - WHIRL.hold);
+        if (Math.hypot(a.kbVX || 0, a.kbVY || 0) < v) {
+            a.kbVX = dx / d * v;
+            a.kbVY = dy / d * v;
+        }
+    }
+}
+function whirlpoolBite(e) {
+    if (typeof actors === "undefined" || typeof isHostileTarget !== "function")
+        return;
+    e.biteAt = e.maxLife - e.life;
+    for (const a of actors) {
+        if (!a || !isHostileTarget(a) || !(typeof cardBattleTouches !== "function" || cardBattleTouches(e.by, a)))
+            continue;
+        if (Math.hypot(a.x - e.x, a.y - e.y) <= e.radius && _evoSees(e.x, e.y, a))
+            applyDamage(a, e.bite, e.by || null, "water", false, false, DMG_HIT_WHIRL);
+    }
+}
+function whirlpoolTick(e) {
+    const o = e.on;
+    if (!o || o.dead) {
+        e.life = Math.min(e.life, 12);
+        return;
+    }
+    e.x = o.x;
+    e.y = o.y;
+    if (e._cbHeld)
+        return;
+    whirlpoolPull(e);
+    const age = e.maxLife - e.life;
+    if (age > 0 && e.life > 0 && age % WHIRL.tick === 0)
+        whirlpoolBite(e);
+}
+function boltBarrage(f) {
+    const t = _evoNearest(f.x, f.y, _evoFoesSeen(f.x, f.y, BARRAGE.range));
+    if (!t || typeof spawnFollowerProjectile !== "function")
+        return false;
+    const f0 = typeof frame !== "undefined" ? frame : 0, dmg = (f.stats && f.stats.specialAttack || 10) * (typeof MAGE_SHOT_MULT !== "undefined" ? MAGE_SHOT_MULT : 0.5);
+    f._barrage = { t, left: BARRAGE.count, next: f0, dmg };
+    f.dirX = t.x - f.x;
+    f.dirY = t.y - f.y;
+    f._sigAt = f0;
+    f._sigCd = moveWindupFrames("bolt_barrage");
+    f.state = "attack";
+    f.attackAnim = 0;
+    barrageTick(f, f0);
+    _evoSay(f, "BOLT BARRAGE", "#8fd0ff");
+    return true;
+}
+function barrageTick(f, f0) {
+    const B = f._barrage;
+    if (!B || f0 < B.next)
+        return;
+    if (!B.t || B.t.dead)
+        B.t = _evoNearest(f.x, f.y, _evoFoesSeen(f.x, f.y, BARRAGE.range + 1));
+    if (!B.t || f.dead) {
+        f._barrage = null;
+        return;
+    }
+    const q = spawnFollowerProjectile(f, B.t, "#2f8cff", B.dmg, 5, null, DMG_HIT_BARRAGE, { range: BARRAGE.range + 1, kind: "barragebolt" });
+    if (q && f._altLive && f._altLive.list)
+        f._altLive.list.push(["pr", q]);
+    f._shotFiredAt = f0;
+    f.dirX = B.t.x - f.x;
+    f.dirY = B.t.y - f.y;
+    B.fired = (B.fired || 0) + 1;
+    if (--B.left <= 0)
+        f._barrage = null;
+    else
+        B.next = f0 + BARRAGE.gap;
+}
+function pressureJet(f) {
+    const t = _evoNearest(f.x, f.y, _evoFoesSeen(f.x, f.y, PJET.range));
+    if (!t)
+        return false;
+    const f0 = typeof frame !== "undefined" ? frame : 0;
+    applyDamage(t, (f.power || 10) * PJET.mult, f, "water", false, false, DMG_HIT_PJET);
+    if (!t.dead && typeof applyKnockback === "function")
+        applyKnockback(t, f, PJET.push * (typeof KNOCK_PER_TILE !== "undefined" ? KNOCK_PER_TILE : 0.28));
+    {
+        const dx = t.x - f.x, dy = t.y - f.y, L = Math.hypot(dx, dy) || 1;
+        f.dirX = dx / L;
+        f.dirY = dy / L;
+    }
+    f._sigAt = f0;
+    f._sigCd = moveWindupFrames("pressure_jet");
+    f.state = "attack";
+    f.attackAnim = 0;
+    _evoFx({ type: "pressurejet", x: f.x, y: f.y, tx: t.x, ty: t.y, on: t, by: f, life: 30, maxLife: 30, element: "water" });
+    _evoSay(f, "PRESSURE JET", "#8fd0ff");
+    return true;
+}
+function soakAttackers(target, source) {
+    const a = typeof predatorSource === "function" ? predatorSource(source) : source;
+    if (!target || target.dead || target.evolved !== "hydrastone" || !a || a.dead || a === target || a.team === "green" || a.isPlayer || a.isClone || typeof applySoak !== "function")
+        return false;
+    if (typeof isHostileTarget === "function" && !isHostileTarget(a))
+        return false;
+    applySoak(a, SOAKED.frames);
+    const f0 = typeof frame !== "undefined" ? frame : 0;
+    if (!(a._soakBackAt > f0 - 20)) {
+        a._soakBackAt = f0;
+        _evoFx({ type: "soakback", x: a.x, y: a.y, on: a, by: target, life: 26, maxLife: 26, element: "water" });
+    }
+    return true;
+}
+function rainDancerMult(source, target) {
+    if (!source || source.evolved !== "tidestrider" || source.team !== "green" || !target || !(target.soaked > 0))
+        return 1;
+    const f0 = typeof frame !== "undefined" ? frame : 0;
+    if (!(target._rainDanceAt > f0 - 20)) {
+        target._rainDanceAt = f0;
+        _evoFx({ type: "raindance", x: target.x, y: target.y, on: target, by: source, life: 28, maxLife: 28, element: "water" });
+    }
+    return RAIN_DANCER.mult;
+}
+function sonarPing(f) {
+    const t = _evoNearest(f.x, f.y, _evoFoesSeen(f.x, f.y, SONAR.reach).filter(a => typeof cardBattleActive !== "function" || !cardBattleActive() || cardBattleIn(a)));
+    if (!t)
+        return null;
+    const f0 = typeof frame !== "undefined" ? frame : 0;
+    t._venomHits = Math.max(t._venomHits || 0, SONAR.hits);
+    t._venomUntil = Math.max(t._venomUntil || 0, f0 + SONAR.frames);
+    t._sonarBy = f;
+    f._sonarAt = f0;
+    _evoFx({ type: "sonarping", x: f.x, y: f.y, tx: t.x, ty: t.y, on: t, by: f, life: 40, maxLife: 40, element: "water" });
+    if (typeof floatingTexts !== "undefined")
+        floatingTexts.push({ world: true, x: t.x, y: t.y, text: "MARKED", color: "#8fd0ff", life: 50, vy: -0.05, size: 11 });
+    return t;
+}
+function sonarTick(f, f0) {
+    if (f.evolved !== "divepod" || (typeof cardBattleActive === "function" && cardBattleActive()))
+        return;
+    if (f._sonarAt !== undefined && f0 - f._sonarAt < SONAR.every)
+        return;
+    if (f0 % 15 === 0)
+        sonarPing(f);
+}
+function sonarPingRound(squad, round) {
+    const n = Math.max(1, Math.round(SONAR.every / (60 * (typeof CARD_BATTLE !== "undefined" ? CARD_BATTLE.turnSec : 2))));
+    if ((round - 1) % n !== 0)
+        return;
+    for (const f of squad || [])
+        if (f && !f.dead && f.evolved === "divepod")
+            sonarPing(f);
 }
 function _evoImg(d) {
     if (d._img !== undefined) {
@@ -19049,6 +19446,9 @@ const MOVES = {
     blade_roll: { id: "blade_roll", name: "BLADE ROLL", windup: 2.5, fn: f => bladeRoll(f) },
     briar_sweep: { id: "briar_sweep", name: "BRIAR SWEEP", windup: 2.5, close: true, fn: f => briarSweep(f) },
     toxic_stomp: { id: "toxic_stomp", name: "TOXIC STOMP", windup: 2, close: true, fn: f => toxicStomp(f) },
+    whirlpool: { id: "whirlpool", name: "WHIRLPOOL", windup: 2.75, fn: f => whirlpool(f) },
+    bolt_barrage: { id: "bolt_barrage", name: "BOLT BARRAGE", windup: 2.5, fn: f => boltBarrage(f) },
+    pressure_jet: { id: "pressure_jet", name: "PRESSURE JET", windup: 2.5, fn: f => pressureJet(f) },
     capacitor_discharge: { id: "capacitor_discharge", name: "CAPACITOR DISCHARGE", windup: 0.75, manual: true, fn: f => capacitorRelease(f) },
 };
 function moveWindupFrames(id) { const m = MOVES[id]; return Math.round((m && m.windup > 0 ? m.windup : 2.5) * 60); }
@@ -19137,7 +19537,8 @@ const MOVE_REACH = { petal_blaze: () => BLOOM_RADIUS, quill_burst: () => QUILL_R
     corrode_shot: () => ROT_RANGE, gravity_slam: () => MIMIC_RADIUS, eruption: () => CALDERA_RADIUS, chomp: () => MAW_RANGE, pinball: () => PIN_RANGE,
     static_vortex: () => VORTEX_RANGE, magma_vent: () => MAGMA_RANGE, rotten_decoy: () => ROT_RANGE, seedfall: () => SEEDFALL_RANGE, bash: () => BASH_RANGE, stake_ring: () => STAKE_RADIUS, zigzag_dash: () => ZIG_RANGE, wobble_slam: () => WOBBLE_RADIUS, icicle_volley: () => ICICLE_RANGE, echo_pulse: () => ECHO_RADIUS,
     shell_guard: () => GUARD_LURE, phase_swap: () => SWAP_RANGE, venom_bite: () => VENOM_RANGE, shock_zap: () => ZAP_RANGE, skate_charge: () => SKATE_RANGE, sweet_scent: () => SCENT_RADIUS, capacitor_discharge: () => CAP_REACH,
-    ember_slash: () => EMBER_RANGE, rift_impale: () => RIFT_RANGE, blade_roll: () => ROLL_RANGE, briar_sweep: () => BRIAR_RADIUS, toxic_stomp: () => STOMP_RADIUS };
+    ember_slash: () => EMBER_RANGE, rift_impale: () => RIFT_RANGE, blade_roll: () => ROLL_RANGE, briar_sweep: () => BRIAR_RADIUS, toxic_stomp: () => STOMP_RADIUS,
+    whirlpool: () => WHIRL.radius, bolt_barrage: () => BARRAGE.range, pressure_jet: () => PJET.range };
 function moveReach(id) { try {
     const r = MOVE_REACH[id] ? MOVE_REACH[id]() : 0;
     return r > 0 ? r : 5;
@@ -22169,6 +22570,9 @@ const MOVE_INFO = {
     "BLADE ROLL": () => [["REACH", ROLL_RANGE + " tiles, in a straight line"], ["WIND-UP", _uiSec(moveWindupFrames("blade_roll"))], ["DAMAGE", _uiX(ROLL_MULT) + " power, slashing, core, to every enemy on its line"], ["EFFECT", "It rolls up into a ball and rolls through them at a slow pace, slicing each as it reaches it"]],
     "BRIAR SWEEP": () => [["REACH", BRIAR_RADIUS + " tiles, all round it (it walks in to use it)"], ["WIND-UP", _uiSec(moveWindupFrames("briar_sweep"))], ["DAMAGE", _uiX(BRIAR_MULT) + " power, slashing, bloom, to every enemy in reach it can see"], ["EFFECT", "Leaves and thorns shake off it and fly out all round: each enemy is pushed " + BRIAR_PUSH + " tile out"]],
     "TOXIC STOMP": () => [["REACH", STOMP_RADIUS + " tiles, all round it"], ["WIND-UP", _uiSec(moveWindupFrames("toxic_stomp"))], ["DAMAGE", _uiX(STOMP_MULT) + " power, crushing, toxic, to every enemy in reach it can see"], ["EFFECT", "It stomps, splashing goo out of its caldera: everything right round it is crushed"]],
+    "WHIRLPOOL": () => [["REACH", WHIRL.radius + " tiles, all round it"], ["WIND-UP", _uiSec(moveWindupFrames("whirlpool"))], ["POOL", "round it, moving with it, " + _uiSec(WHIRL.life)], ["DAMAGE", _uiX(WHIRL.mult) + " power, slashing, water, every " + _uiSec(WHIRL.tick)], ["EFFECT", "A pool of water opens round it: every enemy in it that it can see is pulled in towards it (not a beetle or a boss) and bitten while it is pulled"]],
+    "BOLT BARRAGE": () => [["REACH", BARRAGE.range + " tiles, an enemy it can see"], ["WIND-UP", _uiSec(moveWindupFrames("bolt_barrage"))], ["DAMAGE", BARRAGE.count + " bolts, each its shot (" + _uiX(typeof MAGE_SHOT_MULT !== "undefined" ? MAGE_SHOT_MULT : 0.5) + " special attack), elemental, water"], ["EFFECT", "Three water bolts in a quick burst at the nearest enemy, " + _uiSec(BARRAGE.gap) + " apart"]],
+    "PRESSURE JET": () => [["REACH", PJET.range + " tiles, an enemy it can see"], ["WIND-UP", _uiSec(moveWindupFrames("pressure_jet"))], ["DAMAGE", _uiX(PJET.mult) + " power, piercing, water"], ["EFFECT", "A strong jet from its bubble hole at the nearest enemy: it is pushed back " + PJET.push + " tiles"]],
     "BASH": () => [["REACH", BASH_RANGE + " tiles (it steps in to ram)"], ["WIND-UP", _uiSec(moveWindupFrames("bash"))], ["DAMAGE", _uiX(BASH_MULT) + " power, crushing"], ["EFFECT", "Rams the nearest enemy: pushed " + BASH_PUSH + " tile, stunned " + _uiSec(BASH_STUN)]],
     "CAPACITOR DISCHARGE": () => [["WIND-UP", "none: you release it (its squad card's ⚡ chip, or here)"], ["CHARGES", "1 every " + _uiSec(moveWindupFrames("capacitor_discharge")) + ", up to " + CAP_MAX + ", standing still"], ["REACH", CAP_REACH + " tiles, then it chains " + CAP_HOP + " tiles at a time"], ["DAMAGE", _uiX(CAP_MULT) + " power a charge, to each of 1 + the charges enemies"]],
     "CHOMP": () => [["REACH", MAW_RANGE + " tiles"], ["WIND-UP", _uiSec(moveWindupFrames("chomp"))], ["DAMAGE", _uiX(MAW_MULT) + " power"], ["EFFECT", "The fangs slam down: the target is frozen stiff for " + _uiSec(MAW_STUN) + " and everything within " + MAW_SLOW_R + " tiles of it is slowed"]],
@@ -22184,6 +22588,16 @@ const SHOT_INFO = {
     "WATER JET": () => [["DAMAGE", _uiX(typeof ELEMENT_ATTACKS !== "undefined" && ELEMENT_ATTACKS.water ? ELEMENT_ATTACKS.water.jet : 0.45) + " its attack, crushing (1 WILL; without WILL a quarter)"], ["SOAKED", Math.round(PRIMARY_STATUS_CHANCE * 100) + "% of hits: slowed, and electric hits on it ×" + SOAKED.electric + ", for " + _uiSec(SOAKED.frames)], ["EFFECT", "It squirts a jet of water from its bubble hole at the enemy"]],
     "CHAIN LIGHTNING": () => [["DAMAGE", _uiX(MAGE_SHOT_MULT) + " special attack on the first enemy"], ["WIND-UP", _uiSec(MAGE_SHOT_WINDUP) + ", standing still"], ["EVERY", _uiSec(MAGE_SHOT_REST) + " after it (less with attack-speed cards)"], ["JUMPS", "On to the nearest enemy not yet struck within " + CHAIN_HOP + " tiles, each " + Math.round(CHAIN_SHARE * 100) + "% of the one before, while one is that near"], ["EFFECT", "A close cluster carries it far; a gap breaks it"]],
 };
+function formAbilityInfo(a) {
+    const id = a && a.evolved;
+    if (id === "hydrastone" && typeof SOAKED !== "undefined")
+        return { h: "ABILITY · SOAKS ATTACKERS", note: "Always on: every enemy whose hit on it lands, up close or a shot, is SOAKED.", rows: [["SOAKED", _uiSec(SOAKED.frames) + ": slowed, and electric hits on it ×" + SOAKED.electric]] };
+    if (id === "tidestrider" && typeof RAIN_DANCER !== "undefined")
+        return { h: "ABILITY · RAIN DANCER", note: "Always on: it is stronger against enemies that are already soaked.", rows: [["DAMAGE", "×" + RAIN_DANCER.mult + " on a soaked enemy"]] };
+    if (id === "divepod" && typeof SONAR !== "undefined")
+        return { h: "ABILITY · SONAR PING", note: "Now and then it pings and marks the nearest enemy it can see, so your side hits it harder.", rows: [["EVERY", _uiSec(SONAR.every) + " (in a card battle, every " + Math.max(1, Math.round(SONAR.every / 120)) + " rounds)"], ["REACH", SONAR.reach + " tiles"], ["MARK", "your side's next " + SONAR.hits + " hits on it deal " + Math.round((typeof VENOM_BONUS !== "undefined" ? VENOM_BONUS : 0.2) * 100) + "% more, within " + _uiSec(SONAR.frames)]] };
+    return null;
+}
 const _uiLabel = id => { const e = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === id) : null; return e ? e.label.toUpperCase() : String(id || "").toUpperCase(); };
 const _uiColour = id => { const e = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === id) : null; return e ? e.color : "#8aa0c8"; };
 function followerInfo(a) {
@@ -22244,6 +22658,11 @@ function followerInfo(a) {
         const ab2 = typeof techAbility2Info === "function" ? techAbility2Info(a) : null;
         if (ab2)
             out.attacks.push(ab2);
+    }
+    {
+        const wa = formAbilityInfo(a);
+        if (wa)
+            out.attacks.push(wa);
     }
     const u = typeof followerUltimate === "function" ? followerUltimate(a) : null;
     if (u)
@@ -28559,6 +28978,8 @@ function _cbYourTurn() {
     if (CARD_BATTLE.dealt)
         for (const f of _cbSquad())
             _cbDeal(f);
+    if (typeof sonarPingRound === "function")
+        sonarPingRound(_cbSquad(), _cb.round);
     _cb.turn = { who: "you", t0: _cbF() };
 }
 _cb.charge = new Map();
@@ -29908,12 +30329,15 @@ const CARD_SHAPES = {
     seedfall: { kind: "ring", r: () => BUD_RADIUS, heal: true },
     sweet_scent: { kind: "ring", r: () => SCENT_RADIUS, eff: true, alt: f => (f._nectar || 0) >= 100 ? { r: SCENT_HEAL_R, heal: true } : null },
     shell_guard: { kind: "ring", r: () => GUARD_LURE, eff: true },
+    whirlpool: { kind: "ring", r: () => WHIRL.radius, stays: true },
+    bolt_barrage: { kind: "one" },
+    pressure_jet: { kind: "one" },
     petal_blaze: { kind: "ring", r: () => BLOOM_RADIUS },
     arc_volley: { kind: "chain", hop: () => REAVER_HOP, n: () => REAVER_CHAIN },
     singularity_shot: { kind: "blast", r: () => SERPENT_PULL_R },
     pinball: { kind: "chain", hop: () => PIN_HOP, n: Infinity },
 };
-const _CS_STAYS = { maelstrom: e => maelstromBeat(e), hexfire: e => fieldBite(e, "fire"), magmavent: e => fieldBite(e, "fire"), staticVortex: e => { _csVortexPull(e); fieldBite(e, "electric"); }, rotdecoy: e => { if (e.on && !e.on.dead)
+const _CS_STAYS = { maelstrom: e => maelstromBeat(e), hexfire: e => fieldBite(e, "fire"), magmavent: e => fieldBite(e, "fire"), staticVortex: e => { _csVortexPull(e); fieldBite(e, "electric"); }, whirlpool: e => { _csWhirlPull(e); whirlpoolBite(e); }, rotdecoy: e => { if (e.on && !e.on.dead)
         rotDecoyMist(e.on); }, gooproxy: () => { } };
 const _cs = { of: null, keys: null, cells: [] };
 const _csK = (x, y) => cardHexKey(x, y);
@@ -30166,6 +30590,9 @@ const CARD_SAYS = {
     hexfire: () => "burns as it opens and as " + CARD_SHAPE_STAY + " enemy turns begin",
     magma_vent: () => "bursts as it opens and as " + CARD_SHAPE_STAY + " enemy turns begin",
     static_vortex: () => "pulls them in; shocks as " + CARD_SHAPE_STAY + " enemy turns begin",
+    whirlpool: () => "pulls them in and bites as it opens and as " + CARD_SHAPE_STAY + " enemy turns begin",
+    bolt_barrage: () => BARRAGE.count + " water bolts at it, one after another",
+    pressure_jet: () => "pushed back " + _csPushed(PJET.push),
     rotten_decoy: () => "enemies within " + DECOY_DRAW + " hexes go for it; its mist weakens the " + _csSquares(DECOY_MIST, true) + " round it",
     stake_ring: () => "each pushed " + _csPushed(STAKE_PUSH) + " out",
     toxic_stomp: () => "each crushed",
@@ -30351,6 +30778,8 @@ function cardShapeFire(f, id, S) {
             e.maxLife += 1e5;
             if (e.type === "staticVortex")
                 _csVortexPull(e);
+            if (e.type === "whirlpool")
+                _CS_STAYS.whirlpool(e);
         }
         for (const d of newDc) {
             d._cbHeld = true;
@@ -30404,6 +30833,16 @@ function _csVortexPull(e) {
             continue;
         cardBattlePull(a, G.x, G.y, tiles);
     }
+}
+function _csWhirlPull(e) {
+    if (typeof _cb === "undefined" || _cb.phase !== "on" || typeof whirlpoolPull !== "function")
+        return;
+    if (e.on && !e.on.dead) {
+        const s = _cbSq(e.on);
+        e.x = s[0];
+        e.y = s[1];
+    }
+    whirlpoolPull(e, WHIRL.pull * 60 * CARD_BATTLE.turnSec);
 }
 function cardShapeBuds(n) {
     if (typeof elementEffects === "undefined")
@@ -30601,6 +31040,9 @@ const CARD_ULTS = {
     jellyram: { kind: "self", lasts: "sta" },
     gooproxy: { kind: "copies", reach: () => ULT_PROXY.reach, lasts: "sta" },
     coralcrab: { kind: "wall", reach: () => TECH_AB.pillar.reach, lasts: "sta" },
+    hydrastone: { kind: "cone", reach: () => ULT_TIDAL.reach, wave: () => ULT_TIDAL },
+    tidestrider: { kind: "all", lasts: "win" },
+    divepod: { kind: "ring", r: () => ULT_BUBBLE.radius, lasts: "win" },
 };
 for (const k in CARD_ULTS)
     CARD_ULTS[k].ult = true;
@@ -30608,12 +31050,12 @@ const CARD_ULT = {
     netReach: 6,
     netPods: [[0, -2], [-2, 1], [2, 1]],
 };
-const _CU_LAST = { thunderstorm: "win", whiteout: "win", icerink: "win", shardvortex: "win", eventhorizon: "win", meteorrain: "win", toxicpuddle: "win", thicket: "win", circuit: "win", toxicnet: "win", abszero: "sta", consume: "sta", jellyshield: "sta" };
-const _CU_BUSY = { wavemaker: 1, hoverdrift: 1, skinkloop: 1 };
-const _CU_NAME = { thunderstorm: "THUNDERSTORM", whiteout: "WHITEOUT", icerink: "ICE RINK", shardvortex: "SHARD VORTEX", eventhorizon: "EVENT HORIZON", meteorrain: "METEOR RAIN", toxicpuddle: "TOXIC PUDDLE", thicket: "PINK THICKET", circuit: "LIGHTNING CIRCUIT", toxicnet: "CONTAMINATION NETWORK" };
+const _CU_LAST = { rainstorm: "win", bubbleflood: "win", thunderstorm: "win", whiteout: "win", icerink: "win", shardvortex: "win", eventhorizon: "win", meteorrain: "win", toxicpuddle: "win", thicket: "win", circuit: "win", toxicnet: "win", abszero: "sta", consume: "sta", jellyshield: "sta" };
+const _CU_BUSY = { tidalwave: 1, wavemaker: 1, hoverdrift: 1, skinkloop: 1 };
+const _CU_NAME = { rainstorm: "RAIN STORM", bubbleflood: "BUBBLE FLOOD", thunderstorm: "THUNDERSTORM", whiteout: "WHITEOUT", icerink: "ICE RINK", shardvortex: "SHARD VORTEX", eventhorizon: "EVENT HORIZON", meteorrain: "METEOR RAIN", toxicpuddle: "TOXIC PUDDLE", thicket: "PINK THICKET", circuit: "LIGHTNING CIRCUIT", toxicnet: "CONTAMINATION NETWORK" };
 function _cuTurn() { return Math.round(60 * CARD_BATTLE.turnSec); }
 function cardUltDef(f) { return f && f.evolved && CARD_ULTS[f.evolved] ? CARD_ULTS[f.evolved] : null; }
-function cardUltAim(def) { const k = def.kind; return k === "rain" || k === "net" ? "tile" : k === "swallow" || k === "self" || k === "copies" ? "any" : "foe"; }
+function cardUltAim(def) { const k = def.kind; return k === "rain" || k === "net" ? "tile" : k === "swallow" || k === "self" || k === "copies" || k === "all" ? "any" : "foe"; }
 function cardUltShape(def, S, C) {
     const { f, A, foes, E, T, q, V, bad } = C, floorSees = (o, c) => _csFloor(c[0], c[1]) && _csSees(o[0], o[1], c[0], c[1]);
     switch (def.kind) {
@@ -30631,7 +31073,7 @@ function cardUltShape(def, S, C) {
             break;
         }
         case "cone": {
-            const W = ULT_WAVE, L = Math.hypot(q[0] - A[0], q[1] - A[1]) || 1, ux = (q[0] - A[0]) / L, uy = (q[1] - A[1]) / L, seen = new Set();
+            const W = def.wave ? def.wave() : ULT_WAVE, L = Math.hypot(q[0] - A[0], q[1] - A[1]) || 1, ux = (q[0] - A[0]) / L, uy = (q[1] - A[1]) / L, seen = new Set();
             for (let k = 0; k < W.waves; k++) {
                 const px = A[0] + ux * W.step * k, py = A[1] + uy * W.step * k;
                 for (const c of _csDisc(px, py, W.len + 1, false)) {
@@ -30721,6 +31163,14 @@ function cardUltShape(def, S, C) {
         }
         case "self": {
             S.mask = [];
+            S.aim = foes.slice();
+            break;
+        }
+        case "all": {
+            if (!foes.length)
+                return bad("NO ENEMY");
+            S.hit = foes.map(_csSq);
+            S.mask = foes.slice();
             S.aim = foes.slice();
             break;
         }
@@ -31076,7 +31526,7 @@ function cardUltEnd() {
                 O.until = typeof _techFrame === "function" ? _techFrame() : 0;
             }
 }
-const _cuFields = [], _CU_BURST = { ring: 1, impact: 1, wavemaker: 1, hoverdrift: 1, faultSpike: 1 };
+const _cuFields = [], _CU_BURST = { ring: 1, impact: 1, tidalwave: 1, wavemaker: 1, hoverdrift: 1, faultSpike: 1 };
 function cardUltFields() {
     _cuFields.length = 0;
     if (typeof _cb === "undefined" || _cb.phase !== "on" || typeof elementEffects === "undefined")
@@ -31104,7 +31554,7 @@ function cardUltFields() {
     return _cuFields;
 }
 let _cuNums = null;
-function cardUltNumbers() { return _cuNums || (_cuNums = { fall: ULT_METEOR.fall, warn: ULT_METEOR.warn, consume: ULT_CONSUME, jelly: ULT_JELLY, wave: ULT_WAVE }); }
+function cardUltNumbers() { return _cuNums || (_cuNums = { fall: ULT_METEOR.fall, warn: ULT_METEOR.warn, consume: ULT_CONSUME, jelly: ULT_JELLY, wave: ULT_WAVE, tidal: ULT_TIDAL }); }
 function cardUltShown(e) {
     const T = typeof _cb !== "undefined" && _cb.phase === "on" ? _cb.turn : null;
     if (!T || !e)
@@ -31231,6 +31681,9 @@ const CARD_ULT_SAYS = {
     jellyram: () => "Shields on it and 2 of the squad · each soaks " + Math.round(ULT_JELLY.soak * 100) + "% health, " + _cuTurns(ULT_JELLY.frames) + "; attackers thrown back",
     gooproxy: () => ULT_PROXY.count + " copies next to it · enemies within " + ULT_PROXY.reach + " go for them, " + _cuTurns(ULT_PROXY.frames) + "; then each bursts",
     coralcrab: () => "A wall of 3 hexes before an enemy · none pass, " + _cuTurns(TECH_AB.pillar.life) + "; mends yours near it",
+    hydrastone: () => "A wave at an enemy within " + ULT_TIDAL.reach + ", " + ULT_TIDAL.len + " hexes deep · each hurt and soaked " + _cuTurns(SOAKED.frames),
+    tidestrider: () => "Every enemy of the fight · soaked every turn, " + _cuTurns(ULT_RAIN.frames),
+    divepod: () => "The " + _csSquares(ULT_BUBBLE.radius, true) + " hexes round it · enemies on them soaked and slowed, " + _cuTurns(ULT_BUBBLE.frames),
 };
 function cardUltSays(f) { const fn = f && f.evolved ? CARD_ULT_SAYS[f.evolved] : null; try {
     return fn ? fn(f) : null;
@@ -49666,7 +50119,10 @@ const ULT_ICONS = {
     gooproxy: '<circle cx="8" cy="8" r="3.4" fill="currentColor"/><circle cx="16.5" cy="7" r="2.6" fill="currentColor"/><circle cx="6.5" cy="16.5" r="2.6" fill="currentColor"/><circle cx="15" cy="15.5" r="4" fill="currentColor"/><circle cx="21" cy="12" r="1.4" fill="currentColor"/>',
     hornshell: '<path d="M2 18c3 0 4-2 6-2s3 2 6 2 4-2 6-2M3 12.5C5 6 11 3 16 5c3 1.3 4 4.5 2 6.5-1.8 1.8-4.5.7-4.5-1.5 0-1.5 1.3-2 2-1.5"/>',
     hovershell: '<path d="M3 20C8 14 14 8 21 3"/><path d="M3 12c5 0 11-3 14-9M8 21c5-2 9-7 13-9" stroke-opacity="0.6"/>',
-    electroskink: '<path d="M4 4h6v6H4zM14 14h6v6h-6z"/><path d="M10 7h7v7M14 17H7v-7"/><path d="M13.5 8.5 11 12h3l-2.5 3.5" stroke-width="1.8"/>'
+    electroskink: '<path d="M4 4h6v6H4zM14 14h6v6h-6z"/><path d="M10 7h7v7M14 17H7v-7"/><path d="M13.5 8.5 11 12h3l-2.5 3.5" stroke-width="1.8"/>',
+    hydrastone: '<path d="M2 21h20" /><path d="M3 18c1-7 5-13 12-13 4 0 6 3 4.5 5.5-1.4 2.2-4.5 1.5-4.5-1" fill="none"/><path d="M3 18c4 0 6-2 9-5" />',
+    tidestrider: '<path d="M6.5 11a4 4 0 0 1-.3-8A5.5 5.5 0 0 1 16.8 4 3.6 3.6 0 0 1 17.5 11z" fill="currentColor"/><path d="M7 14l-1.5 3M12 14l-1.5 3M17 14l-1.5 3M9.5 19l-1 2.5M14.5 19l-1 2.5"/>',
+    divepod: '<circle cx="7" cy="16" r="3.5"/><circle cx="15.5" cy="12" r="2.6"/><circle cx="11" cy="6" r="2"/><circle cx="18.5" cy="4.5" r="1.3" fill="currentColor"/><path d="M2 21h20"/>'
 };
 function ultIconSvg(formId) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ULT_ICONS[formId] || ULT_ICON_ANY) + '</svg>'; }
 function _partyUltBall(el, f) {
