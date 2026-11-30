@@ -39,6 +39,8 @@ The experience: a turn is a hand you were dealt, not a menu you always have. Wha
 11. **The equip effects are a new family of cards** (2026-11-29, of three homes offered: a new family found in packs alongside the others; added to the existing class cards; replacing the old class families: "let's go with number one"). The existing families stay as they are. *Answers §5.5.*
 12. **The third round of equip effects is liked** (2026-11-29, of §3.2: "I like all of your options"). As §2.9: liked, to design from.
 13. **The Conduit cards are liked** (2026-11-30, of six directions offered for new kinds of card: "I like the conduit cards"). A hand for the player's cube, whose cards work through the squad: §3.3. As §2.9: liked, to design from; nothing in §3.3 is a rule until it is built and approved. *Would supersede, once built,* `CARD-BATTLES.md` §2.10 (the cube commands only).
+14. **The Conduit cards are class cards** (2026-11-30: "I think we should have class cards"): each player class has Conduit cards of its own. Which class gets which is not decided: §3.3's split is the agent's.
+15. **The Gunslinger and the Mutator keep their own cards, always** (2026-11-30: "the mutator always has the serum, and the gunslinger always has shoot or smash. Or both at the same time"): HEALING SERUM, and SHOOT and SMASH together, are never dealt away; they sit beside the Conduit cards. *Answers §5.7.* *Open:* whether "always has the serum" also means with none carried (today a Mutator with no serum has no turn, `CARD-BATTLES.md` §2.70).
 
 ### 3.1 The second round of ideas (the agent's, 2026-11-29; liked by the owner, §2.10; nothing built)
 - **More chance cards, about the hand itself:** REDRAW (throw the hand away, be dealt three new, still play one), HOLD (keep one card for the next turn instead of playing), SCOUT (see the top of the deck, or what an enemy will do next).
@@ -68,6 +70,10 @@ The idea: the cube is the conduit, so its cards do nothing to an enemy by themse
   - SURGE: the chosen follower is dealt one more card on its turn this round.
   - OVERLOAD: the chosen follower's next hit is much stronger; the cube has no card next round.
   - RECALL: pull a follower to a free hex beside the cube.
+- **By class (§2.14; the split is the agent's suggestion):**
+  - *Gunslinger*, the cards that make hits: LINK, OVERLOAD, SURGE. Always beside them: SHOOT and SMASH.
+  - *Technomancer*, the cards that route things: TRANSFER, REROUTE, CIRCUIT.
+  - *Mutator*, the cards about bodies: GROUND, RECALL, and one more to design. Always beside them: HEALING SERUM.
 
 ## 4. A first build (proposed)
 1. The decks and the deal, with today's cards only (basic, second attacks, BLOCK, the Ultimate by its meter), MOVE always; enemies' block with its mark.
@@ -158,12 +164,12 @@ From the lists the owner liked (§3, §3.2), on §4.4's pattern: any follower we
 4. ~~**Which chance cards and equip effects** of §3 to keep~~ *(answered 2026-11-29: the lists are liked, §2.9)*; their names and numbers.
 5. ~~**Where new equip effects live**~~ *(answered 2026-11-29: a new family, §2.11; built as the TACTIC kind, §4.4)*. Still open: a pack of their own, or Series 2's as built.
 6. **The hand in real-time mode** (CARD BATTLES · OFF, `CARD-BATTLES.md` §2.80): nothing changes there, or followers "draw" too.
-7. **The Gunslinger's and the Mutator's own turns** (§2.66, §2.70): dealt as well?
+7. ~~**The Gunslinger's and the Mutator's own turns** (§2.66, §2.70): dealt as well?~~ *(answered 2026-11-30: never dealt, always there; §2.15)*
 8. **The tutorial** (it teaches neither card battles nor hands yet: `CARD-BATTLES.md` §11.34).
 9. **The Conduit cards (§3.3):**
    - **How many are dealt:** one card a round (take it or pass), or a hand of 2 or 3 to choose from.
    - **When the cube acts:** first in the round (it sets the squad up; the agent's suggestion), last, or whenever you choose.
-   - **The Gunslinger and the Mutator:** their SHOOT, SMASH and HEALING SERUM beside the Conduit card, in the same hand, or instead of it.
-   - **Where the cards come from:** every player has the same set, each class has some of its own, or they are found in packs like the others.
+   - **Which class gets which** (§2.14: class cards; §3.3's split is a suggestion), and whether a class has only its own three or is dealt from them.
+   - **A Mutator with no serum** (§2.15): is the HEALING SERUM card still there?
    - **GROUND's cost:** what a status does to the cube (its bars are the game's, not a fighter's health).
    - **Which of the eight** to build first, and their numbers.
