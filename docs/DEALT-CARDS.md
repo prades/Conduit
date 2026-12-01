@@ -218,4 +218,7 @@ The owner, 2026-12-01: "I want to go through a planning phase with you. I want t
 
 ### 6.1 Answers (the owner)
 1. **Evolving costs an energy card** (2026-12-01, asked where elements and evolution come from once energy cards are not equipped: "You would need to sacrifice an energy card to [evolve] a follower"). *The agent's reading, to confirm:* the card is given up for good and its element is the form's, as `ENERGY-CARDS.md` rule 4 has it today; what an unevolved follower's element is before that, and whether level 8 is still needed, are open.
+2. **The player can have several decks** (2026-12-01: "The player can have several decks").
+3. **Energy is placed on a creature during the fight** (asked whose the reserve is: "you have to equip each. I mean, you not actually equip, but during the fight, you place the energy onto the creature"). So a creature's energy is its own. *This reads as the player placing it; the first description said the energy cards "automatically get used up towards the creature": which it is, is open.*
+4. **One hand, and the player chooses which creature each card is used on: liked, not settled** ("I was thinking more turn-based, like it goes to each one of your creatures, and gives them a turn. But you're saying that it should be one system where you get the hand and then you choose which cards to use your hand on. And I kind of like that. It makes kind of sense. Maybe have like a certain amount of moves per turn. That's why we're planning though"). Open: how many moves a turn, and what counts as one.
 
