@@ -216,3 +216,6 @@ The owner, 2026-12-01: "I want to go through a planning phase with you. I want t
 
 **What it would change, if built** (the agent's reading of today's game, for the planning): `ENERGY-CARDS.md` (energy cards today give an unevolved follower its element, evolve it at level 8, and open an evolved one's second attack and Ultimate from its three slots); §2.2 and §4.1 here (each follower its own deck and a hand of 3); §2.7 and `CARD-BATTLES.md` §2.11 (the Ultimate by its meter); the packs (`SERIES-2.md`: 2 of their own and 2 energy cards). Open questions for the owner are in the conversation of 2026-12-01; their answers are to be written here.
 
+### 6.1 Answers (the owner)
+1. **Evolving costs an energy card** (2026-12-01, asked where elements and evolution come from once energy cards are not equipped: "You would need to sacrifice an energy card to [evolve] a follower"). *The agent's reading, to confirm:* the card is given up for good and its element is the form's, as `ENERGY-CARDS.md` rule 4 has it today; what an unevolved follower's element is before that, and whether level 8 is still needed, are open.
+
