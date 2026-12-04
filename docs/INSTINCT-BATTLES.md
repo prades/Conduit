@@ -191,7 +191,7 @@ Every lever the new battle has, as the rules of §2 leave it. A card, a STYLE ca
 **Cards, drafted:**
 - STYLE: **FOUR-LEAF** (+10 LUCK to the squad while worn, Refined), **RABBIT'S FOOT** (+20, Prototype), **LOADED DICE** (GAMBLER's high roll is 75%, not 50%), **CHARMED** (an enemy's rolls against its wearer −15; only if LUCK is let touch the enemies), **JINX** (its hits lower the enemy's rolls by 10 a turn, stacking; the same condition).
 - Tactic: **LUCKY STRIKE** (cost 1, electric CHANNELER: its next primary's status is certain), **FORTUNE'S FAVOUR** (cost 2, light BEACON when LIGHT exists; until then any: the squad has +20 FORTUNE this turn), **SNAKE EYES** (cost 1, toxic BLIGHT: one enemy's next roll fails), **HOT STREAK** (cost 2, fire VANGUARD: each status it lands this turn adds +10 LUCK to it for the battle, to +30).
-- An energy card with a rider: **LUCKY PENNY** (= 1 of its element; placed: +5 LUCK for the battle).
+- An energy card with a rider: **LUCKY PENNY** (= 1 of its element; placed: the squad +5 LUCK for the battle).
 *Open: the numbers; whether the enemies have luck of their own; whether LUCK lowers their rolls.*
 
 ## 5b. Subclass identities for the new battle (drafted 2026-12-04 at the owner's ask, "draft sort of archetypes for the mollusks and all the different subclasses, and give them all unique characteristics that have to deal with the new card battle dynamics"; **approved, all five: "Those are good, keep all five"**, §6.4.44; the numbers provisional)
