@@ -1,6 +1,6 @@
 # The Circuit: challengers across the facility (a proposal)
 
-- **Status:** **Proposed, in part approved** (2026-12-04). **Approved:** the challengers are robots that send out creatures (§2.1). The rest is the agent's draft for the owner's choices. Nothing built. Every name, number and placement not quoted from the owner is the agent's.
+- **Status:** **Proposed, in part approved** (2026-12-04). **Approved:** the challengers are robots that send out follower forms and stand back while they fight (§2.1); the first challenge comes at the very start of the tutorial (§2.6); a loss costs nothing (§2.4). The rest is the agent's draft for the owner's choices. Nothing built. Every name, number and placement not quoted from the owner is the agent's.
 - **Owner:** User (creative direction); agent (proposal)
 - **Last updated:** 2026-12-04
 - **Branch/build context:** branch `claude/friendly-thompson-w581x0`, over main's build `2026-11-17fj`. The new card system it is written for, Instinct (`INSTINCT-BATTLES.md`), is designed and not built; it lives on branch `claude/zen-cerf-3m8mq5`.
@@ -26,7 +26,9 @@ The owner: **"I'm guessing there's going to be different types of robots, and th
 - **You battle that robot as a player:** your squad against its creatures. It plays them as you play yours.
 - *The agent's suggestion: each type of robot fights in one style, its archetype (`INSTINCT-BATTLES.md` §2.3a: VANGUARD fire, HUNTER ice, BLIGHT toxic, CHANNELER electric, BULWARK core, TRICKSTER flux, TIDE water), so a robot's look tells you what it plays. Its look is to be designed with the owner.*
 - *Superseded by the owner's direction: the agent's three options of the same day (A creature champions, B rival squads, C both).*
-- **Open (§5):** what its creatures are (follower forms like yours, the wild creatures, or both); whether the robot takes a turn of its own as your cube does; how it walks up to you or waits.
+- **Its creatures are follower forms** (the owner, 2026-12-04, of three offered: "Follower forms"; passed over: the wild creatures, both). Forms like yours (FROST MAW, THUNDERHEAD and so on), on the other side; *the agent's: matching the robot's style*. Every form in the game can be someone's creature. The enemy side needs follower forms that fight there: new work.
+- **Only its creatures fight** (the owner, 2026-12-04, of two offered: "Only its creatures"; passed over: the robot acting too, with cards of its own). The robot stands back and commands; it takes no turn.
+- **Open (§5):** how a robot waits for you (still, or pacing its room); what happens to it when beaten (it stays for rematches, §2.2).
 
 ### 2.2 What a win earns
 - **The first win over a challenger:**
@@ -43,29 +45,30 @@ The owner: **"I'm guessing there's going to be different types of robots, and th
 - **The reward:** a one-of-a-kind card.
 
 ### 2.4 Losing
-- **The agent's suggestion:** nothing is lost. You can try again at once; the challenger stays.
-- **The other way, closer to the idea:** the winner takes a card. In a game where your deck is all you have, that is harsh.
-- **The owner's choice** (§5, question 3).
+- **Nothing is lost** (the owner, 2026-12-04, of three offered: "Nothing lost"; passed over: the robot takes a card, something small). You can try again at once; the robot stays and waits.
 
 ### 2.5 The Circuit board
 - A console shows every challenger: where it is, its style, what it gives, and whether you have beaten it. For example, beside the Security Room's camera sweep, or a new one in the Crystal Chamber.
 - Challengers you have not found yet show as "?".
 - The network panel's map could mark them too.
 
-### 2.6 In the tutorial (§5, question 2)
-Today's tutorial: find supplies → the junction → the module → repair → recruit → post two followers → defend the Crystal → evolve a follower → the class's gear and stages (camera sweep, flare, hunt in the arena, clone, upgrade, serum). The agent's suggestion, after the first evolution:
-1. **The Crystal explains the Circuit** and gives you a **starter deck** (Instinct's battles are played from a deck: `INSTINCT-BATTLES.md` §2.1).
-2. **YOUR FIRST CHALLENGE:** the Arena's robot, the easiest of all, sending out 1 creature. As it plays, the tutorial's lines explain the hand, energy and Instinct.
+### 2.6 In the tutorial: at the very start (the owner's, 2026-12-04)
+The owner, of three offered: **"At the very start"**: fighting a robot is how the game first teaches battles, before the Crystal's defence (passed over: after the first evolution, in place of HUNT IN THE ARENA; after the tutorial).
+
+Today's tutorial: find supplies → the junction → the module → repair → recruit → post two followers → defend the Crystal → evolve a follower → the class's gear and stages (camera sweep, flare, hunt in the arena, clone, upgrade, serum). A new game starts with a squad of three beside the Crystal.
+
+*The agent's reading, for the owner to confirm (§5): the first robot waits on the lab floor near the start, and its challenge comes **once the power is back** (after REPAIR THE JUNCTION, when the lights are on), before RECRUIT and the Crystal's defence. Or it comes first of all, in the dark.* The steps:
+1. **The Crystal explains the robots** and gives you a **starter deck** (Instinct's battles are played from a deck: `INSTINCT-BATTLES.md` §2.1).
+2. **YOUR FIRST CHALLENGE:** the first robot, the easiest of all, sending out 1 follower form. As it plays, the tutorial's lines explain the battle: the hand, energy and Instinct once Instinct is built, today's cards until then.
 3. **OPEN YOUR PACK:** the first win's pack, with the reveal.
 4. **BUILD YOUR DECK:** the new card put into the deck on the CARDS screen.
-5. **THE CIRCUIT BOARD:** look at the board. The tutorial ends pointing at the next challenger.
-
-**HUNT IN THE ARENA** (defeat 3 creatures) could become the first challenge, so the tutorial grows by little.
+5. The tutorial goes on to RECRUIT and the Crystal's defence, the board pointing at the next robot. *Whether the Crystal's defence stays a fight against creatures, as now, is open.*
 
 ### 2.7 A draft map of challengers (all the agent's; a sketch to react to)
 | Where | Robot's style | Creatures it sends out | Order |
 |---|---|---|---|
-| Arena | VANGUARD (fire) | 1 | 1, the tutorial's |
+| Lab floor, near the start | VANGUARD (fire) | 1 | 1, the tutorial's |
+| Arena | (a second fire robot, or another style) | 2 | after the tutorial's |
 | Cold Storage | HUNTER (ice) | 2 | 2 |
 | Observation Deck or Armory | BULWARK (core) | 2 | 3 |
 | Sewers | BLIGHT (toxic) | 2 | 4 |
@@ -93,12 +96,13 @@ The bosses (THE ANT QUEEN, THE TOXIC ANT QUEEN, VOLTWYRM) stay their own encount
 - **Or wait for Instinct:** build nothing until it is built (the owner said of Instinct, 2026-12-04: "Keep planning, build nothing yet").
 
 ## 5. Open questions (for the owner)
-1. ~~**Who are the challengers?**~~ *Answered 2026-12-04: robots of different types that send out 1 to 3 creatures (§2.1).* Still open: **what those creatures are** (follower forms like yours, the wild creatures, or both), and **whether the robot takes a turn of its own**, as your cube does.
-2. **Where in the tutorial?** After the first evolution, in place of HUNT IN THE ARENA (the agent's suggestion); at the very start, as the way you learn to fight; or after the tutorial, as the game that follows it.
-3. **What does a loss cost?** Nothing (the agent's suggestion), a card to the winner, or something smaller (shards, an energy card).
+1. ~~**Who are the challengers?**~~ *Answered 2026-12-04: robots of different types that send out 1 to 3 follower forms and stand back while they fight (§2.1).*
+2. ~~**Where in the tutorial?**~~ *Answered: at the very start (§2.6).* Still open: exactly when (once the power is back, the agent's reading, or first of all in the dark), and whether the Crystal's defence stays a fight against creatures.
+3. ~~**What does a loss cost?**~~ *Answered: nothing (§2.4).*
+7. **The robots' looks:** each type to be designed with the owner (drafts to choose from, as the props and forms were).
 4. **The name:** "the Circuit" is the agent's, for the power network the facility already has.
 5. **The final:** where, and against whom.
 6. **When to build:** now, on today's battles, or after Instinct.
 
 ## 6. History
-- 2026-12-04: the owner's idea; this proposal written; the owner's direction: robots that send out 1 to 3 creatures (§2.1).
+- 2026-12-04: the owner's idea; this proposal written; the owner's direction: robots that send out 1 to 3 creatures (§2.1); then four answers: follower forms, only its creatures fight, at the very start of the tutorial, nothing lost on a loss.

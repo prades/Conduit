@@ -988,7 +988,7 @@ Designed by the owner the same day (§2.1 to §2.25: each follower's own basic a
 5. **USE ATTACK**, a button beside the tap: keep it?
 
 ## The Circuit: challengers across the facility (proposed 2026-12-04; `FACILITY-CIRCUIT.md` §5)
-1. ~~**Who the challengers are**~~ *(answered 2026-12-04: robots of different types that send out 1 to 3 creatures).* Still open: what those creatures are, and whether the robot takes a turn of its own.
-2. **Where in the tutorial:** after the first evolution (in place of HUNT IN THE ARENA), at the start, or after the tutorial.
-3. **What a loss costs:** nothing, a card to the winner, or something small.
+1. ~~**Who the challengers are**~~ *(answered 2026-12-04: robots of different types that send out 1 to 3 follower forms; only the creatures fight).*
+2. ~~**Where in the tutorial**~~ *(answered: at the very start).* Still open: once the power is back (the agent's reading) or first of all in the dark; whether the Crystal's defence stays a fight against creatures.
+3. ~~**What a loss costs**~~ *(answered: nothing).* New: **the robots' looks**, each type to be designed with the owner.
 4. **The name** ("the Circuit", the agent's), **the final** (where, against whom), **when to build** (now on today's battles, or after Instinct).

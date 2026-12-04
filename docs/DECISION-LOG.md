@@ -4053,3 +4053,13 @@ When built, it supersedes evolution at level 10 with the element a follower was 
   - USE ATTACK beside the tap;
   - the bosses' encounter moves listed, not played.
 - Status: Implemented (build `2026-11-17fg`); verified by `tests/catalog.js`; not seen on an iPad. `CATALOG.md`; `CHANGELOG.md`.
+
+## DECISION: The Circuit's challengers are robots that send out follower forms (2026-12-04, branch `claude/friendly-thompson-w581x0`; a proposal, nothing built)
+- Context: the owner, 2026-12-04: "I kind of want to make my game kind of like Yu-Gi-Oh! Battle City, where inside the facility you can go and battle different things to power up and earn packs and powerful cards. And I want to just make this part of the tutorial."
+- Decision (the owner's): "different types of robots [...] stand alone without any creatures. And whenever you challenge them, either 2 or 3 creatures will pop out, or maybe just 1 creature, and the player battles that player." Then, of the agent's options:
+  - its creatures are **follower forms** (passed over: the wild creatures, both);
+  - **only its creatures fight**, the robot takes no turn (passed over: the robot acting too);
+  - the first robot challenge comes **at the very start** of the tutorial (passed over: after the first evolution, after the tutorial);
+  - a loss costs **nothing** (passed over: a card to the winner, something small).
+- The agent's, provisional (`FACILITY-CIRCUIT.md`): the rewards (a pack, a signature card and a mark on a first win; smaller on a rematch), the final, the board, a style per robot, the draft map, the name.
+- Status: Proposed in part, approved in part; nothing built. `FACILITY-CIRCUIT.md`; `OPEN-QUESTIONS.md`.
