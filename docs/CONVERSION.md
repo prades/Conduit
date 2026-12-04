@@ -409,3 +409,7 @@ The STATIC ORB is the electric Brawler's form in the code, and the docs, tests a
 5. A follower that is a Static Orb in a save when the change comes: does it stay electric (taking the new form), or become MAGNETIC?
 6. Whether the Static Orb keeps its name as a MAGNETIC creature.
 7. The three retired electric Brawler forms kept for old saves (Storm Manta, Prism Hood, Volt Ring), which the owner's words do not cover.
+
+## 14. Three more conversions (the owner's direction, 2026-12-04; nothing designed or built)
+The owner, 2026-12-04, planning the card system (`INSTINCT-BATTLES.md` §2.3a, `DEALT-CARDS.md` §6.4.30): "electricity is going to turn into magnetic, core is going to turn into metal, and then fire is going to turn into rock, and then flux will turn into light." So beside toxic → BLOOM (§2) and electric → MAGNETIC (§13): **core → METAL, fire → ROCK, flux → LIGHT.** Direction only: what each conversion needs (a machine, a module, a card), each element's forms, colours, statuses and energy cards, are not designed. Their card archetypes are proposed in `INSTINCT-BATTLES.md` §2.3a (FORGE, BREAKER, BEACON; LODESTONE for MAGNETIC).
+
