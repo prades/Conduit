@@ -224,6 +224,35 @@ Every lever the new battle has, as the rules of §2 leave it. A card, a STYLE ca
 - Instinct: a status that lands because an enemy's roll was lowered earns its half tick as any does (the roll was the enemy's, not luck's; the agent's reading).
 **Luck's cards do not stack either** (the owner, §6.4.58): the squad's LUCK is **the strongest single source**, not a sum: FOUR-LEAF (+10) and RABBIT'S FOOT (+20) worn together give +20; FORTUNE'S FAVOUR (+20 this turn) over a worn +10 gives +20, not +30; LUCKY PENNY's +5 counts only when nothing stronger is on.
 
+## 5d. The cube's class options (the agent's drafts, 2026-12-04, at the owner's ask: "draft the ideas for the player classes cards, and we'll go through them"; none approved)
+**The frame is the owner's** (`DEALT-CARDS.md` §6.4.65, §6.4.66): a tap on the cube's head opens its four cards; playing one is the cube's action for the turn; each is usable from its Instinct level and paid with the cube's own energy, its three power levels; the four are chosen on the class screen.
+**The drafts are the agent's:** six per class to choose four from, each with an Instinct level (0 = from the start) and a cost in the cube's energy (1 to 3). Every name, level, cost and number is provisional. The built cube cards (SHOOT, SMASH, HEALING SERUM; LINK, TRANSFER, GROUND) are drafted in as options.
+
+| Class | Option | Instinct | Cost | What it does |
+|---|---|---|---|---|
+| **Gunslinger** (it makes hits) | SHOOT | 0 | 1 | A burst of 4 or 5 rounds at one enemy (as built). |
+| | SMASH | 0 | 1 | A close blow with the gun on an enemy beside the cube (as built). |
+| | LINK | 1 | 1 | Every enemy on the hexes between two followers takes a hit from each, in its element (as built). |
+| | PIN DOWN | 2 | 1 | One enemy cannot block or move on its next turn. |
+| | OVERLOAD | 3 | 2 | The chosen follower's next attack does double. |
+| | SUPPRESSING FIRE | 4 | 3 | Every enemy takes a small hit and is slowed (one action less next turn). |
+| **Technomancer** (it routes power) | TRANSFER | 0 | 1 | Move the energy on one follower to another. |
+| | REROUTE | 1 | 1 | Move a block, a shield or a helpful effect from one follower to another. |
+| | CIRCUIT | 1 | 1 | Followers standing in an unbroken chain each get a small shield, more the longer the chain. |
+| | POWER CELL | 2 | 2 | The chosen follower gains 2 energy of its own element. |
+| | LAMP FLARE | 3 | 2 | The cube's lamp blinds every enemy for their next turn. |
+| | OVERCLOCK | 4 | 3 | The chosen follower has one more action point this turn. |
+| **Mutator** (it works on bodies) | HEALING SERUM | 0 | 1 | Heals the whole squad over three turns (as built). |
+| | GROUND | 1 | 1 | Every harmful status on a follower is gone (as built). |
+| | RECALL | 1 | 1 | Pull a follower to a free hex beside the cube. |
+| | MUTAGEN | 2 | 2 | The chosen follower's attacks do 25% more for the rest of the battle (once per follower). |
+| | SPLICE | 3 | 2 | The chosen follower's primary attack carries another follower's element for 2 turns. |
+| | OUTBREAK | 4 | 3 | A harmful status on one enemy spreads to every enemy on the hexes beside it. |
+
+- **Changed from what is built, to fit the new system:** TRANSFER moved Ultimate charge; energy on a follower is what pays its attacks now, so the draft moves energy.
+- **Names to watch:** SURGE (once drafted for the Gunslinger) is CHANNELER's card kind now and is left out; CONDUIT is a CHANNELER card on the first sheet.
+- **Open, for the owner** (§11.10): whether a class has more than four to choose from; the levels and costs; how the three power levels refill; whether SHOOT's ammunition and the serum's item still count; what can still hurt the cube.
+
 ## 5b. Subclass identities for the new battle (drafted 2026-12-04 at the owner's ask, "draft sort of archetypes for the mollusks and all the different subclasses, and give them all unique characteristics that have to deal with the new card battle dynamics"; **approved, all five: "Those are good, keep all five"**, §6.4.44; the numbers provisional)
 Each subclass keeps its damage row (`COMBAT.md` §7) and gets **a trait of its own in the card battle**: a passive, an Instinct hook, an energy hook. One idea each per lever, so a subclass reads at a glance.
 
