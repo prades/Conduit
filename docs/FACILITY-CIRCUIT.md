@@ -194,7 +194,7 @@ What the Crystal hands over before the first challenge (§2.6, 1). The squad the
    - **Step 2, the planned turn and action points:** each of its forms has the action points yours have; in the enemies' turn the robot gives its orders, choosing which forms act and with which attack, for damage; they play out one after another as yours do.
    - **Step 3, energy in the hand:** it draws energy and attaches it to its forms; a second attack or an Ultimate by its cost, the Ultimate at 7 (replacing R4's "today's rules").
    - **Step 4, the deck:** each robot a deck of its style (its signature card in it, §2.2); its hand drawn from it as yours is.
-   - **The draw first** (the owner, 2026-12-04, `INSTINCT-BATTLES.md` §2.4 rule 13a: your character goes first and its turn is the draw): on a robot's side, its draw and its hand open the enemies' round, played onto its forms; then its forms take their orders. It still has no health and no cards of its own (§2.1).
+   - **The draw first, then any order** (the owner, 2026-12-04, `INSTINCT-BATTLES.md` §2.4 rule 13a: your round opens on you and your drawn hand, then cards and orders in any order, mixed): on a robot's side, its draw opens the enemies' round, and its style decides the order of its cards onto its forms and its forms' orders. It still has no health and no cards of its own (§2.1).
    - **Step 5, tactic cards:** it plays the tactic cards in its deck.
    - **Step 1, Instinct:** whether a robot earns Instinct as you do is open (§5, 10); today the enemies' side earns nothing (`INSTINCT-BATTLES.md` §9.1).
    - **In each step, each robot in its style** (§2.8): its orders, its energy and its deck chosen its way.

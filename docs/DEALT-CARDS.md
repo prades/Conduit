@@ -236,7 +236,7 @@ One card of each class's three (`js/cardbattle.js`: `CARD_CONDUIT`, `CARD_BATTLE
 7. ~~**The Gunslinger's and the Mutator's own turns** (§2.66, §2.70): dealt as well?~~ *(answered 2026-11-30: never dealt, always there; §2.16)*
 8. **The tutorial** (it teaches neither card battles nor hands yet: `CARD-BATTLES.md` §11.34).
 9. **The Conduit cards (§3.3, §4.9):**
-   - **How many are shown:** as built, all of the class's cards, one played (the agent's choice while each class has so few); or dealt from them. *(2026-12-04, the owner: the player character "should go first, and they draw cards, and they have the specific cards that they can play"; asked what it draws from: "Your built deck". So the cube's own class cards stay always shown, and what it draws is the deck you build, energy and tactic cards: `INSTINCT-BATTLES.md` §2.4 rule 13a.)*
+   - **How many are shown:** as built, all of the class's cards, one played (the agent's choice while each class has so few); or dealt from them. *(2026-12-04, the owner: the player character "should go first, and they draw cards, and they have the specific cards that they can play"; asked what it draws from: "Your built deck"; then: the round "starts with you", your cards first, and after that cards and orders in any order. So the cube's own class cards stay always shown, and what is drawn is the deck you build, energy and tactic cards: `INSTINCT-BATTLES.md` §2.4 rule 13a.)*
    - **GROUND's cost:** what a status does to the cube (its bars are the game's, not a fighter's health). As built: nothing.
    - **Which of the other five** to build next, the Mutator's third card, and every number.
 
