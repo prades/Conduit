@@ -351,4 +351,5 @@ The owner gave the page's link on 2026-12-04. It is marked there "APPROVED DESIG
 37. **ATTUNEMENT, one STYLE card, gives its wearer's primary the wearer's own element** ("A: one card, ATTUNEMENT"): no card per element; a follower never strikes with an element not its own on its primary.
 38. **The costs table: drafted now** ("Draft it now"): each form's Secondary (1 to 3) and Ultimate (5 to 9) cost, the agent's, for the owner's review: `INSTINCT-BATTLES.md` §2.7a.
 39. **The costs table is approved as drafted** (2026-12-04, of `INSTINCT-BATTLES.md` §2.7a: "Looks good"). Each form's Secondary and Ultimate cost stands until a playtest says otherwise.
+40. **Worn cards for the new system** (2026-12-04, shown the list of 121 equip cards to cut from: "I want cards that were like generate 1 energy per turn, and you can move 1 extra space, or like blocking. Using a block card does damage to the enemy"). Wanted: a worn card that makes 1 energy a turn; one that adds a hex to MOVE; one whose block damages the enemy (THORNS, built, is that one). *The agent's drafts are in `INSTINCT-BATTLES.md` §5; which of the old cards go is not yet said.*
 
