@@ -112,14 +112,14 @@ function infoEntries() {
         const a = _IP_ATTACKS[el.id] || {}, proc = typeof ELEMENT_PROC_CHANCE !== "undefined" ? ELEMENT_PROC_CHANCE[el.id] : undefined;
         const more = typeof ELEMENT_MATCHUPS_EXTRA !== "undefined" ? ELEMENT_MATCHUPS_EXTRA[el.id] : null;
         if (more) {   // WATER (docs/WATER-LINE.md, stage 1): outside the two triangles, with match-ups of its own (js/elements.js); its status SOAKED; nothing makes it yet
-            const S = typeof SOAKED !== "undefined" ? SOAKED : { frames: 180, slow: 0.6, electric: 1.25 }, names = l => l.map(_ipElName).join(" and "), L = el.label.toUpperCase();
+            const S = typeof SOAKED !== "undefined" ? SOAKED : { frames: 180, extra: 1.25, elements: ["electric", "toxic", "ice"], turnChance: 0.25 }, names = l => l.map(_ipElName).join(" and "), L = el.label.toUpperCase();
             add("el_" + el.id, "elements", L, el.color, "Beats " + names(more.beats).toLowerCase() + ", weak to " + names(more.beatenBy).toLowerCase(),
                 ["A " + L + " follower stands outside the two triangles: it hits " + names(more.beats) + " for ×" + mult(el.id, more.beats[0]) + " and " + names(more.beatenBy) + " for ×" + mult(el.id, more.beatenBy[0]) +
                  "; " + names(more.beats) + " hits it for ×" + mult(more.beats[0], el.id) + ", and " + names(more.beatenBy) + " for ×" + mult(more.beatenBy[0], el.id) + ".",
-                 "Its status is SOAKED: a soaked unit is slowed to ×" + S.slow + " of its pace, and the electric part of a hit on it does ×" + S.electric + ", for " + sec(S.frames) + ".",
+                 "Its status is SOAKED: for " + sec(S.frames) + " the electric, toxic and ice parts of a hit on a soaked unit, and its poison, do ×" + S.extra + "; in a card battle it has a " + Math.round(S.turnChance * 100) + "% chance each turn to lose that turn.",
                  "No follower, egg, creature or energy card is " + L + " yet: its forms are not in the game."],
                 [["BEATS", _ipElName(more.beats[0]), (ELEMENTS.find(x => x.id === more.beats[0]) || {}).color]].concat(more.beatenBy.map(w => ["WEAK TO", _ipElName(w), (ELEMENTS.find(x => x.id === w) || {}).color]))
-                    .concat([["SOAKED", "slowed ×" + S.slow + " · electric ×" + S.electric + " · " + sec(S.frames), el.color], ["FOUND", "not yet", UI_GOLD]]));
+                    .concat([["SOAKED", "electric · toxic · ice ×" + S.extra + " · " + Math.round(S.turnChance * 100) + "% lose a turn · " + sec(S.frames), el.color], ["FOUND", "not yet", UI_GOLD]]));
             return;
         }
         if (!strong[el.id]) {   // BLOOM (build 2026-11-08i; docs/CONVERSION.md): outside the two triangles, made only by conversion, its hits MEND

@@ -191,7 +191,7 @@ function dmgApply(target, amount, source, element, hit) {
         const k = amount / (hit.stat === "sp" ? S : A) * dmgNorm(source, hit.stat, w);
         phys = k * (1 - w) * A; elem = k * w * S;
         if (hit.which !== "special" && typeof energyPower === "function") elem *= energyPower(source);
-        if (typeof cardBattleEnergyBoost === "function") { const b = cardBattleEnergyBoost(source, hit); if (b !== 1) { phys *= b; elem *= b; } }   // ENERGY IN THE HAND (js/cardbattle.js, build 2026-11-17fr): each matching energy on it, +10% to its Secondary and, in its turn, its Ultimate   // ENERGY (js/energy.js, build 2026-11-13y): an evolved follower's cards of its own element scale the elemental part of its everyday hits and moves (not an Ultimate's or a special's)
+        if (typeof cardBattleEnergyBoost === "function") { const b = cardBattleEnergyBoost(source, hit); if (b !== 1) { phys *= b; elem *= b; } }   // ENERGY IN THE HAND (js/cardbattle.js, build 2026-11-17fs): each matching energy on it, +10% to its Secondary and, in its turn, its Ultimate   // ENERGY (js/energy.js, build 2026-11-13y): an evolved follower's cards of its own element scale the elemental part of its everyday hits and moves (not an Ultimate's or a special's)
         if (ptype === "elemental") ptype = null;   // an Elemental attack's physical quarter has no type
         el = element || source.element || null;
         if (el === "none") el = null;
@@ -230,9 +230,9 @@ function dmgApply(target, amount, source, element, hit) {
     }
     _dmgWords(target, ptype, pm, elem > 0 ? el : null, em);
     // THE STATUSES ON WHAT A HIT DOES (js/combat.js; docs/COMBAT.md §6), after the words (a weakness's words, not a status's): BURNED, the physical part of a Slashing, Piercing or Crushing hit
-    // ×BURN_PHYSICAL.mult; SOAKED, the electric part ×SOAKED.electric (a player's electric weapon: the whole hit, as the triangle is). Inside the cap; a bonus to the battle view (dmgBaseShare).
+    // ×BURN_PHYSICAL.mult; SOAKED, the electric, toxic or ice part ×SOAKED.extra (js/combat.js soakedMult; a player's weapon of one of them: the whole hit, as the triangle is). Inside the cap; a bonus to the battle view (dmgBaseShare).
     if (phys > 0 && target.burning > 0 && typeof BURN_PHYSICAL !== "undefined" && BURN_PHYSICAL.types.indexOf(ptype) >= 0) pm *= BURN_PHYSICAL.mult;
-    if (el === "electric" && target.soaked > 0 && typeof SOAKED !== "undefined") { if (elem > 0 && !bare) em *= SOAKED.electric; if (player && phys > 0) whole *= SOAKED.electric; }
+    { const sk = typeof soakedMult === "function" ? soakedMult(target, el) : 1; if (sk !== 1) { if (elem > 0 && !bare) em *= sk; if (player && phys > 0) whole *= sk; } }
     const total = Math.min((phys * pm + elem * em) * whole, (phys + elem) * DMG_ADV_CAP) * opp, base = (phys * Math.min(pm, 1) + elem * emBase) * wholeBase;
     dmgBaseShare = total > 1e-9 && base < total - 1e-9 ? Math.max(0, base / total) : 1;
     return total;

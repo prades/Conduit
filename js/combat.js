@@ -97,18 +97,20 @@ const PRIMARY_STATUS = { thunderhead: "stun", electroskink: "stun", staticorb: "
     hydrastone: "soak", tidestrider: "soak", divepod: "soak" };   // (THE WATER LINE, the owner, 2026-11-29: each one's everyday hit SOAKS; the Divepod, a Technician, carries one though Technicians had none)
 const PRIMARY_STATUS_FX = { stun: { frames: 45, text: "STUN", col: "#ffee55" }, slow: { frames: 120, factor: 0.6, text: "SLOW", col: "#aeeaff" }, poison: { frames: 180, factor: 0.6, text: "POISON", col: "#8cff5a" },
     blind: { frames: 60, text: "BLIND", col: "#cfd8e3" }, glitch: { frames: 30, text: "GLITCH", col: "#fff27a" }, burn: { frames: 180, tick: 0.05, text: "BURN", col: "#ff8844" },
-    soak: { frames: 180, text: "SOAKED", col: "#5fb4ff" } };   // (SOAKED, below: its slow and its electric extra are SOAKED's own; the three water forms carry it, docs/WATER-LINE.md stage 2)
-// SOAKED (docs/WATER-LINE.md, docs/COMBAT.md §6; the owner, 2026-11-29: "Let's make soaked mean that you're slowed and you take extra damage from electric attacks"): a soaked unit is SLOWED (the game's
-// slow, applySlow, at `slow`, as the primary attacks' slow; a stronger slow it has is kept) and the ELECTRIC part of a hit on it does ×`electric` (js/damage.js dmgApply; a plain electric hit, all of it:
-// js/helpers.js applyDamage). Refreshed, never stacked: the longer time wins. Its own timer, `soaked` frames (statusTimersStep, with what changes what is done to it). THE NUMBERS ARE THE AGENT'S,
-// PROVISIONAL: the slow the primary slow's ×0.6, the electric extra ×1.25, three seconds (the poison's and the burn's 180 frames).
-const SOAKED = { frames: 180, slow: 0.6, electric: 1.25 };
+    soak: { frames: 180, text: "SOAKED", col: "#5fb4ff" } };   // (SOAKED, below: what it does is SOAKED's own; the three water forms carry it, docs/WATER-LINE.md stage 2)
+// SOAKED (docs/WATER-LINE.md, docs/COMBAT.md §6). The owner, 2026-12-04: "Soaked is really just makes it to where you take extra damage from electric and poison and ice", "and a chance to lose an
+// action point" (asked: 25%, "Each turn while soaked"). So, since build 2026-11-17fr, a soaked unit is NOT slowed (the owner's first word, 2026-11-29, "you're slowed and you take extra damage from
+// electric attacks", is superseded): the ELECTRIC, TOXIC and ICE part of a hit on it does ×`extra` (js/damage.js dmgApply; a plain hit of one of them, all of it: js/helpers.js applyDamage; soakedMult),
+// and a follower's poison ticks on it ×`extra` (statusTimersStep); and in a card battle, in each of its turns while soaked, it loses its turn `turnChance` of the time (an action point: a turn is one
+// today; js/cardbattle.js _cbSoakLoses), either side. Refreshed, never stacked: the longer time wins. Its own timer, `soaked` frames (statusTimersStep, with what changes what is done to it).
+// THE NUMBERS: the chance the owner's (25%); the rest the agent's, provisional: ×1.25 for all three (the electric extra it had), three seconds (the poison's and the burn's 180 frames).
+const SOAKED = { frames: 180, extra: 1.25, elements: ["electric", "toxic", "ice"], turnChance: 0.25 };
+function soakedMult(t, el) { return t && t.soaked > 0 && el && SOAKED.elements.indexOf(el) >= 0 ? SOAKED.extra : 1; }
 function applySoak(t, frames) {
     if (!t || t.dead || !(frames > 0)) return false;
     if (typeof cardBattleStatusOk === "function" && !cardBattleStatusOk(t)) return false;   // (a card's turn in a battle: none on an enemy of it off the card's shape, js/cardbattle.js)
     const fresh = !(t.soaked > 0);
     t.soaked = Math.max(t.soaked || 0, frames);
-    if (!(t.slowed > 0 && t.slowFactor < SOAKED.slow) && typeof applySlow === "function") applySlow(t, frames, SOAKED.slow);   // (a stronger slow it has, a web, is kept: js/cards.js does the same)
     if (fresh && typeof instinctStatus === "function") instinctStatus(t, "soak");   // (INSTINCT)
     return fresh;
 }
@@ -257,7 +259,7 @@ function statusTimersStep(actor, part) {
             }
         }
         // ── POISON (a follower's: applyFollowerPoison) ──
-        if (actor.poisoned > 0) { actor.poisoned--; if (actor.poisoned % DOT_TICK === 0) applyDamage(actor, actor.poisonDamage || 0.5, null); }
+        if (actor.poisoned > 0) { actor.poisoned--; if (actor.poisoned % DOT_TICK === 0) applyDamage(actor, (actor.poisonDamage || 0.5) * (actor.soaked > 0 ? SOAKED.extra : 1), null); }   // (SOAKED: a poison tick on it ×SOAKED.extra)
 
         // ── STUN and GLITCH (js/predator.js reads them), and SLEEP (applySleep: a creature's runs with its stun; a follower's is its own): the timers run here ──
         if (actor.stunned > 0) actor.stunned--;
@@ -290,7 +292,7 @@ function statusTimersStep(actor, part) {
         if (!(actor.toxicWeakened > 0) && actor.toxicWeakenFactor !== undefined) actor.toxicWeakenFactor = undefined;   // (a card's weakness has its own strength: gone with the time)
     }
     if (part !== "act") {
-        // ── SOAKED (applySoak: what an electric hit does to it; its slow runs with the slow, above) ──
+        // ── SOAKED (applySoak: what an electric, toxic or ice hit and a poison tick do to it) ──
         if (actor.soaked > 0) actor.soaked--;
 
         // ── DEFENSE SHRED ──

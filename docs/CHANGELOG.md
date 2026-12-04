@@ -4,11 +4,18 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-04
 
-### Build `2026-11-17fr` · branch `claude/zen-cerf-3m8mq5` · energy in the hand, step 3 (behind `?instinct`)
+### Build `2026-11-17fs` · branch `claude/zen-cerf-3m8mq5` · energy in the hand, step 3 (behind `?instinct`)
 - **The ask** (the owner, 2026-12-04): "Step 3" of `INSTINCT-BATTLES.md`'s build plan: energy cards drawn, attached, kept or lapsing by element; Basic free, Secondary and Ultimate by cost; no charging.
 - **What it does:** with `?instinct`, a hand of energy cards is drawn one a round (the pool: the run's stock and the squad's worn cards, as copies, until the deck of step 4) and placed on a follower by a drag, no action point; its own element's energy is kept, another's lapses at the round's end; nothing placed, END TURN gives one to the highest level. The Secondary (1 to 3) and the Ultimate (5 to 9) cost energy by the approved table and are always the follower's own cards; the Basic is free; no attack charges; each matching energy left strengthens the Secondary and the Ultimate by 10%. Instinct's ENERGY upgrade draws one more a round. Off by default: nothing changes. `docs/INSTINCT-BATTLES.md` §9.3.
 - `js/cardbattle.js`, `js/energy.js` (the slots' gates open in such a battle), `js/damage.js`, `game.html`, `tests/cardbattle.js`, `tests/view3d.js`, `design/battle/`.
 - **Verified:** `tests/cardbattle.js` and a real browser; the suites in the handoff. **Not playtested; not seen on an iPad.** The robots' side is not built (`FACILITY-CIRCUIT.md` §4, RI).
+
+### Build `2026-11-17fr` · branch `claude/friendly-thompson-w581x0` · SOAKED redefined: extra damage from electric, poison and ice, and a chance to lose a turn; no slow
+- **The ask** (the owner, 2026-12-04): "Soaked is really just makes it to where you take extra damage from electric and poison and ice", "and a chance to lose an action point"; asked how much and when: "25%", "Each turn while soaked".
+- **What it does:** a soaked unit is **no longer slowed**. The electric, toxic and ice part of a hit on it does ×1.25 (it was the electric part only), and a follower's poison ticking on it does ×1.25. In a card battle, in each of its turns while it is soaked, it loses that turn 25% of the time, with the word SOAKED; yours and the enemies' alike, a Circuit robot's forms too. The soak is not used up by a lost turn (a stun or a slow is). Outside a card battle the chance does nothing. The info cards (INFO, the info book) and the Bible say so.
+- **How:** `js/combat.js` `SOAKED` (`extra`, `elements`, `turnChance`), `soakedMult`, `applySoak` (no slow), the poison tick in `statusTimersStep`; `js/damage.js` `dmgApply` and `js/helpers.js` `applyDamage` through `soakedMult`; `js/cardbattle.js` `_cbSoakLoses` (rolled once a turn, from `_cbHeldWord` for yours and `_cbNextFoe` for enemies); `js/unitinfo.js`, `js/infodex.js`; `bible.html`.
+- **The agent's, provisional:** ×1.25 for all three (the electric extra it had) and its 3 s. **Superseded:** SOAKED's slow ×0.6 (2026-11-29).
+- **Verified:** `tests/damage.js` (no slow; electric, toxic and ice ×1.25, other elements ×1; a plain hit; a poison tick), `tests/cardbattle.js` (a soaked creature loses its turn by the chance and stays soaked; one roll a turn; one of yours; never you), `tests/followercombat.js`; the suites in the handoff. **Not playtested; not seen on an iPad.** Not in the planned turn (step 2, `?instinct`) yet: there a stunned, slowed or soaked follower can still be given an order.
 
 ### Build `2026-11-17fq` · branch `claude/zen-cerf-3m8mq5` · the planned turn, step 2 (behind `?instinct`)
 - **The ask** (the owner, 2026-12-04): "Step 2" of `INSTINCT-BATTLES.md`'s build plan: orders held, END TURN plays them out in the order given with the camera; one gesture per order; targets picked for you.
