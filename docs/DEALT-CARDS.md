@@ -322,4 +322,10 @@ The owner gave the page's link on 2026-12-04. It is marked there "APPROVED DESIG
 13. **The worn equip family is called STYLE cards** (THORNS, FLANKER, LUCKY DRAW and the rest; "tactic card" is the deck's card alone from here).
 14. **The cube acts once a turn, like a follower, its own cards free:** SHOOT, SMASH, HEALING SERUM and the Conduit cards cost no energy; played out first, as now.
 15. **Archetype combos** (2026-12-04: "the idea you had about the style cards, and you mentioned like flanker and gambler, and those sort of things should stack up. Like if you use 2 in a row, it's a combo, and any more after that it'll be more of a combo. And we need more of those classes for cards"). *The agent's reading, to confirm:* cards of one archetype (the page's Trickster, Stalwart Bulwark; the STYLE cards' rewards, flanking, gambling) played in a row in one turn combo as same-element actions do: two make a combo, each more makes it bigger. **More archetypes are wanted.** Open: what a combo pays (an Instinct tick as the element combos do, a bonus effect of the archetype, or both).
+16. **Cards the owner wants** (2026-12-04, of the brainstorm sheet `design/battle/cards-brainstorm-1.png`):
+    - **SURGE cards:** "some surge cards that will increase the amount of energy on followers or give you an extra energy next turn."
+    - **REPOSITION cards:** "some that reposition all followers, or switch them around, and those will be like a flux energy, a flux card too": Flux's element cards.
+    - **Cards that are both an energy card and a tactic card:** "I have an idea for cards that are both energy cards and tactic cards."
+    - **No heal cards for now:** "I have an idea for some healing cards, but maybe not right now. No heal cards right now." *The sheet's WARDEN archetype (MEND, CLEANSE, RESTORE, STAND FIRM) and RALLY's place are set aside until then.*
+    - **Search cards, for Mages:** "some cards maybe that mages can use that'll allow you to search the deck for a tactic card. Or an energy card."
 
