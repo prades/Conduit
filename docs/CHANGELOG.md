@@ -4,6 +4,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-04
 
+### Build `2026-11-17fu` · branch `claude/zen-cerf-3m8mq5` · Instinct's battles are the game's battles: no switch
+- **The ask** (the owner, 2026-12-04): "Instinct in main no switch."
+- **What it does:** the plain address over the web now plays the card battles with Instinct's three built steps (the Instinct meter and its upgrades, the planned turn with END TURN, energy cards in the hand with the costs, no charging). `?instinct=off` is the card battles as they were, the way back; off the web the players' game is `?engine=3d&battles=cards&instinct`. The rule is `js/config.js` `enginePlan`, the one place that reads the address; `docs/INSTINCT-BATTLES.md` §9.4.
+- `js/config.js`, `js/cardbattle.js` (a comment), `tests/engineplan.js`, docs.
+- **Verified:** `tests/engineplan.js`; the suites in the handoff. **Not playtested.** The Circuit's robots do not yet play by these rules (`FACILITY-CIRCUIT.md` §4, RI).
+
+
 ### Build `2026-11-17ft` · branch `claude/start-game-project-HSh7Z` · the Conduit cards switched off
 - **The ask** (the owner, 2026-12-04): "Switch them off now", of LINK, TRANSFER and GROUND, while the cube's part is redesigned as four class options opened from its head and paid with its own energy.
 - **What it does:** the cube no longer plays first with a Conduit card. A Gunslinger's SHOOT and SMASH and a Mutator's HEALING SERUM come after the followers, as before build `2026-11-17fh`; a Technomancer has no turn. The cards' code and checks stay (`CARD_BATTLE.conduit.on`).

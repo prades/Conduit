@@ -60,6 +60,13 @@ check('THE LOW CAMERA (the owner, 2026-11-23: "B"; docs/VIEW-3D.md §8) is the g
     same(plan('https:', '?cam=low').cam, 'low', 'https ?cam=low'); same(plan('https:', '').cam, 'low', 'the plain address'); same(plan('https:', '?cam=iso').cam, null, 'https ?cam=iso, the way back'); same(plan('https:', '?engine=3d&cam=iso').cam, null, '?engine=3d&cam=iso'); same(plan('file:', '?cam=low').cam, null, 'a file with no view'); same(plan('file:', '?engine=3d&cam=lowest').cam, null, 'a word that is not the switch'); same(plan('https:', '?attract').cam, null, 'the website\'s background');
     ok(/cam: typeof ENGINE_PLAN !== "undefined" && ENGINE_PLAN && ENGINE_PLAN\.cam === "low"/.test(rd('js/view3d.js')), 'js/view3d.js does not read the rule');
 });
+check('INSTINCT (docs/INSTINCT-BATTLES.md §9) is the game\'s battles since 2026-11-17fu (the owner, 2026-12-04: "Instinct in main no switch"): the plain address over the web has it, ?instinct names it anywhere, ?instinct=off is the card battles as they were', () => {
+    same(plan('https:', '').instinct, true, 'the plain address'); same(plan('https:', '?dev').instinct, true, 'https ?dev'); same(plan('https:', '?instinct').instinct, true, 'https ?instinct');
+    same(plan('https:', '?instinct=off').instinct, false, 'https ?instinct=off, the way back'); same(plan('https:', '?dev&instinct=off&cards').instinct, false, '?instinct=off among other words');
+    for (const p of ['file:', 'http:', '']) { same(plan(p, '').instinct, false, p + ' plain, off the web'); same(plan(p, '?engine=3d&battles=cards').instinct, false, p + ' the old players\' game off the web'); same(plan(p, '?engine=3d&battles=cards&instinct').instinct, true, p + ' named off the web'); same(plan(p, '?instinct').instinct, true, p + ' ?instinct'); }
+    same(plan('https:', '?attract').instinct, false, 'the website\'s background'); same(plan('file:', '?instinctive').instinct, false, 'a word that is not the switch');
+    for (const k of ['instinct', 'plan', 'energy']) ok(new RegExp('CARD_BATTLE\\.' + k + ' = typeof ENGINE_PLAN !== "undefined" && !!ENGINE_PLAN && ENGINE_PLAN\\.instinct === true;').test(rd('js/cardbattle.js')), 'CARD_BATTLE.' + k + ' does not read the rule');
+});
 check('one place decides: the view\'s switch and the card battles\' are the rule\'s two answers, read from the page\'s own address; "the web" is https, as the page\'s send-on to play.html has it', () => {
     ok(/const ENGINE_PLAN = enginePlan\(typeof location !== "undefined" && location \? location\.protocol : "", typeof location !== "undefined" && location \? location\.search : ""\);/.test(cfg), 'ENGINE_PLAN is not made from the address');
     ok(/const VIEW3D_ON = ENGINE_PLAN\.view3d;/.test(cfg), 'VIEW3D_ON is not the rule\'s');

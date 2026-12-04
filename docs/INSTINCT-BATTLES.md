@@ -1,6 +1,6 @@
 # Instinct battles: a deck the player builds, energy that powers attacks, Instinct
 
-- **Status:** **Step 1 implemented in build `2026-11-17fn`** (§9.1: Instinct on today's battles, behind `?instinct`); the rest designed, not built (the owner, 2026-12-04: "Start step 1"). Every rule in §2 is the owner's; the costs table (§2.7a) and the free cards are approved; what is still the agent's is marked so. §2 holds only what the owner approved (in the conversation of 2026-12-01 and 2026-12-04 and on the Notion page of 2 to 4 December, both recorded word for word in `DEALT-CARDS.md` §6). §3's requirements and §9's build plan are the agent's reading of §2. Every number not quoted from the owner is provisional.
+- **Status:** **Steps 1 to 3 implemented** (§9.1 to §9.3: Instinct, the planned turn, energy in the hand; builds `2026-11-17fn`, `fq`, `fs`), **the game's battles since build `2026-11-17fu`** (the owner, 2026-12-04: "Instinct in main no switch": the plain address over the web has them; `?instinct=off` is the card battles as they were, the way back; §9.4); steps 4 to 6 designed, not built. Every rule in §2 is the owner's; the costs table (§2.7a) and the free cards are approved; what is still the agent's is marked so. §2 holds only what the owner approved (in the conversation of 2026-12-01 and 2026-12-04 and on the Notion page of 2 to 4 December, both recorded word for word in `DEALT-CARDS.md` §6). §3's requirements and §9's build plan are the agent's reading of §2. Every number not quoted from the owner is provisional.
 - **Owner:** User (creative direction); agent (implementation support)
 - **Last updated:** 2026-12-04 (the owner's fourteen answers, `DEALT-CARDS.md` §6.4)
 - **Branch/build context:** branch `claude/zen-cerf-3m8mq5`, over main's build `2026-11-17fj`
@@ -383,6 +383,10 @@ Each subclass keeps its damage row (`COMBAT.md` §7) and gets **a trait of its o
 - **Not in step 3:** rule 11's primary with no element (`COMBAT.md` §7); the chance cards' costs (§2.6: with the deck, step 4); energy cards with a rider (§2.4a); the 3D view's marks of energy on a body; the evolution by sacrifice (step 6); **the robots' side** (`FACILITY-CIRCUIT.md` §4, RI: a robot's forms pay nothing and charge as before).
 - **Pictures:** `design/battle/energy-hand.png` (the strip, the costs), `design/battle/energy-placed.png` (fire kept, ice for the round, the pips).
 
+### 9.4 The switch thrown (build `2026-11-17fu`; the owner, 2026-12-04: "Instinct in main no switch")
+- **Superseded:** §9.1 to §9.3's "off unless the address has `?instinct`". Since `2026-11-17fu` the rule in `js/config.js` `enginePlan` gives the plain address over the web Instinct's three steps, as it gives the 3D view and the card battles; `?instinct` names them anywhere (off the web, the players' game is `?engine=3d&battles=cards&instinct`); `?instinct=off` is the card battles as they were (the meter, charging, the slots' gates). The website's background (`?attract`) and the tests' plain address are unchanged. `CARD_BATTLE.instinct`, `.plan` and `.energy` still read the one rule; the tests still turn them on themselves.
+- **Not changed:** what steps 1 to 3 leave unbuilt (§9.3's list; the robots' side, `FACILITY-CIRCUIT.md` §4 RI: a robot's forms still charge and pay nothing, now in every player's battle against one).
+
 ## 10. Verification record
 | Check | Result | Evidence / notes |
 |---|---|---|
@@ -392,6 +396,7 @@ Each subclass keeps its damage row (`COMBAT.md` §7) and gets **a trait of its o
 | A real browser, `?instinct`: two orders held (chips yellow, the card `ORDER 2 · TAKE BACK`, END TURN shown), the third order ends the turn on its own, the play-out with the camera drawn in, the block held, Instinct's tick | Pass | `design/battle/plan-held.png`, `plan-playout.png`; no page error |
 | `tests/cardbattle.js`, "ENERGY IN THE HAND, STEP 3" (three checks: off, nothing of it; the pool, the draw, placing, kept and lapsing, the auto-place; the costs, paid, refunded taken back and lost, the Ultimate at its cost, no charging; the +10% as a factor and as a measured hit, the ENERGY upgrade, a follower down, a new battle) | Pass | build `2026-11-17fs` |
 | A real browser, `?instinct`: the strip of three energy cards, the costs on the cards, a drag onto a chip (fire, kept) and onto the column (ice, this round only), the pips, no action point spent | Pass | `design/battle/energy-hand.png`, `energy-placed.png`; no page error |
+| `tests/engineplan.js`, INSTINCT: the plain address over the web on, `?instinct=off` off, off the web only when named, `?attract` off, the three `CARD_BATTLE` switches read the rule | Pass | build `2026-11-17fu` |
 | `node tests/run.js` | see `CHANGELOG.md` | |
 | On an iPad | Not run | |
 
@@ -406,6 +411,7 @@ Each subclass keeps its damage row (`COMBAT.md` §7) and gets **a trait of its o
 *Also answered 2026-12-04:* SHUFFLE costs an action point (§6.4.64).
 
 ## 12. History
+- 2026-12-04, later: steps 1 to 3 built behind `?instinct` (`2026-11-17fn`, `fq`, `fs`); then the switch thrown, the game's battles (`2026-11-17fu`, §9.4).
 - 2026-12-01: the owner's direction and first answers (`DEALT-CARDS.md` §6, §6.1).
 - 2026-12-02 to 04: the Notion page, Instinct's rules in full (§6.2).
 - 2026-12-04: the owner's answers to the differences (§6.3); this document written; the fourteen questions answered one by one (§6.4): §2 and §3 rewritten to them; then six more (§6.4.23 to 28): archetypes are elements, eight of them.
