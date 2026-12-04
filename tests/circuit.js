@@ -1,0 +1,138 @@
+// THE CIRCUIT, stages R1 and R2 (js/circuit.js, view3d/robot.js; docs/FACILITY-CIRCUIT.md). ASKED (the owner, 2026-12-04): "kind of like Yu-Gi-Oh! Battle City, where inside the facility you can
+// go and battle different things to power up and earn packs and powerful cards"; robots that stand alone and send out 1 to 3 creatures, follower forms, only the creatures fighting, nothing lost;
+// "Start now, but inside the new hexagon tile map"; "All Carriers, each in its style's colour"; "I don't think the robots should have health"; "move the robot back behind the fire brawler".
+// Checked: without ?hexfloor nothing of it is in the game; with it two Carriers on the floor, each in its style's colour, with no health; a robot's form is a follower of the red side, in none of
+// your lists, an enemy to yours (and, while its side acts, yours its enemies); a challenge from too far is refused; without card battles its forms go back in, nothing lost. In a real browser (no
+// Chromium: it says so and passes), with the 3D view and card battles: the challenge pops its forms out, a card battle with them, the robot behind them, a win pays a free pack once and the robot
+// walks home; RUN sends the other's forms back in, nothing paid.
+const fs = require('fs');
+const vm = require('vm');
+const path = require('path');
+const os = require('os');
+const { execFileSync } = require('child_process');
+const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+process.on('unhandledRejection', () => {});
+const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+
+let failures = 0;
+function group(n) { console.log('\n' + n); }
+function check(name, fn) { try { fn(); console.log('  ok   ' + name); } catch (e) { failures++; console.log('  FAIL ' + name + ' — ' + e.message); } }
+function ok(c, m) { if (!c) throw new Error(m); }
+function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`); }
+
+async function boot(search) {
+    const sb = makeBrowserSandbox({}); sb.location.search = search || '';
+    const context = vm.createContext(sb);
+    const run = s => vm.runInContext(s, context);
+    const J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
+    run('gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); canvas.width = 1280; canvas.height = 860; innerWidth = 1100;');
+    return { run, J };
+}
+function findChromium() {
+    const fromEnv = process.env.CHROMIUM_PATH; if (fromEnv && fs.existsSync(fromEnv)) return fromEnv;
+    const base = process.env.PLAYWRIGHT_BROWSERS_PATH || '/opt/pw-browsers'; let dirs = [];
+    try { dirs = fs.readdirSync(base); } catch (e) { return null; }
+    for (const d of dirs.filter(d => d.startsWith('chromium')).sort().reverse()) for (const rel of ['chrome-headless-shell-linux64/chrome-headless-shell', 'chrome-linux/headless_shell', 'chrome-linux/chrome', 'chrome-linux64/chrome']) { const p = path.join(base, d, rel); if (fs.existsSync(p)) return p; }
+    for (const p of ['/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome']) if (fs.existsSync(p)) return p;
+    return null;
+}
+// the game's page in a real browser (software WebGL), as tests/testchamber.js runs it; its result is a hidden block (a page that leaves none is run once more)
+function realPage(query, post) { const r = onePage(query, post); return r && r.none ? onePage(query, post) : r; }
+function onePage(query, post) {
+    const bin = findChromium(); if (!bin) return null;
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ci-')), file = path.join(dir, 'game.html'), prof = path.join(dir, 'profile');
+    fs.writeFileSync(file, rd('game.html').replace(/<head>/i, '<head><base href="file://' + ROOT + '/">').replace(/<\/body>/i, () => '<script>' + post + '</script></body>')); let dom = '';
+    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--allow-file-access-from-files', '--user-data-dir=' + prof, '--window-size=1180,820', '--virtual-time-budget=60000', '--dump-dom', 'file://' + file + '?' + query], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 480000, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = String(e.stdout || ''); }
+    try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}
+    const m = dom.match(/<pre id="__ci"[^>]*>([\s\S]*?)<\/pre>/); return m ? JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')) : { none: true };
+}
+
+(async () => {
+    const OFF = await boot(''), HEX = await boot('?hexfloor');
+    group('WITHOUT ?hexfloor: THE GAME AS IT WAS');
+    check('the Circuit is off: no robot placed after frames of the game, nothing to challenge, its form-maker\'s forms never in your lists', () => {
+        const r = OFF.J(`(function(){ for (let i = 0; i < 5; i++) circuitTick(); return { on: circuitOn(), n: circuitRobots().length, ch: circuitChallenge('carrier_fire'), tap: circuitTap(100, 100) }; })()`);
+        same(JSON.stringify(r), '{"on":false,"n":0,"ch":false,"tap":false}', 'the Circuit without its map');
+    });
+
+    group('WITH ?hexfloor: THE ROBOTS AND THEIR FORMS');
+    check('two Carriers stand on the floor\'s walkable ground, each in its style\'s colour (fire orange, ice blue), its three capsules\' count its forms\', and no health (the owner: "they are just comrades")', () => {
+        const r = HEX.J(`(function(){ circuitTick(); return circuitRobots().map(q => ({ id: q.id, col: q.col === circuitColour(q.def.style), style: q.def.style, full: q.full === q.def.forms.length, walk: facilityWalkable(Math.round(q.x), Math.round(q.y), _fp.F), hp: 'health' in q || 'maxHealth' in q, unit: actors.indexOf(q) >= 0 })); })()`);
+        same(r.map(q => q.id).join(), 'carrier_fire,carrier_ice', 'the robots'); same(r.map(q => q.style).join(), 'fire,ice', 'their styles');
+        ok(r.every(q => q.col && q.full && q.walk), 'a colour, its capsules, its ground: ' + JSON.stringify(r)); ok(r.every(q => !q.hp && !q.unit), 'a robot has health or is a unit of the world');
+    });
+    check('a robot\'s form is a real follower form on the red side: the form and level asked, in the world\'s units, never in your followers or your squad; an enemy to yours, and while its side acts your followers are its enemies, its own side not, you yourself never', () => {
+        const r = HEX.J(`(function(){ const R = circuitRobots()[0], n0 = followers.length, f = circuitRival('quillstone', 4, [R.x + 1.5, R.y]); if (!f) return null;
+            const mine = partyMembers()[0], out = { team: f.team, rival: f.isRival === true, isR: isRivalFollower(f), form: f.evolved, level: f.level, hp: f.health > 0 && f.health === f.maxHealth, inActors: actors.indexOf(f) >= 0, inFollowers: followers.indexOf(f) >= 0, inSquad: partyMembers().indexOf(f) >= 0, n: followers.length - n0,
+                enemy: isEnemyUnit(f), hostile: isHostileTarget(f), redMine: sideAct('red', () => isHostileTarget(mine)), redOwn: sideAct('red', () => isHostileTarget(f)), redYou: sideAct('red', () => isHostileTarget(player)), after: sideActing() };
+            f.dead = true; actors = actors.filter(a => a !== f); return out; })()`);
+        ok(r, 'no form made'); same(JSON.stringify([r.team, r.rival, r.isR, r.form, r.level, r.hp]), '["red",true,true,"quillstone",4,true]', 'the form');
+        same(JSON.stringify([r.inActors, r.inFollowers, r.inSquad, r.n]), '[true,false,false,0]', 'where it lives'); same(JSON.stringify([r.enemy, r.hostile, r.redMine, r.redOwn, r.redYou, r.after]), '[true,true,true,false,false,null]', 'whose enemy it is');
+    });
+    check('a challenge from too far is refused; near, its forms pop out one by one in front of it, its capsules going dark; without card battles they go back in at once, nothing lost, nothing paid', () => {
+        const r = HEX.J(`(function(){ const R = circuitRobots()[0]; player.x = R.x - 9; player.y = R.y; const far = circuitChallenge(R.id); player.x = R.x - 2.5; const near = circuitChallenge(R.id), shards = shardCount;
+            let most = 0, dark = R.def.forms.length; for (let i = 0; i < 80 && circuitActive(); i++) { frame++; circuitTick(); most = Math.max(most, R.forms.length); dark = Math.min(dark, R.full); }
+            return { far, near, most, dark, active: !!circuitActive(), left: actors.filter(a => a.isRival).length, full: R.full === R.def.forms.length, beaten: R.beaten, shards: shardCount === shards, battle: cardBattleActive() }; })()`);
+        same(JSON.stringify([r.far, r.near]), '[false,true]', 'too far, then near'); same(JSON.stringify([r.most, r.dark]), '[1,0]', 'its forms out, its capsules dark');
+        same(JSON.stringify([r.active, r.left, r.full, r.beaten, r.shards, r.battle]), '[false,0,true,false,true,false]', 'after: the challenge, forms left in the world, its capsules, beaten, the shards, a battle');
+    });
+    check('js/circuit.js keeps nothing in storage and rolls no dice of its own (nothing of it is saved)', () => {
+        const src = rd('js/circuit.js').split('\n').filter(l => !/^\s*\/\//.test(l)).join('\n');
+        ok(!/localStorage|sessionStorage|Math\.random/.test(src), 'js/circuit.js touches storage or rolls its own dice');
+    });
+
+    // THE REAL PAGE: the hexagon floor in the 3D view with card battles. The frames no check looks at are not drawn.
+    const R = realPage('dev&hexfloor&engine=3d&battles=cards', `window.__errs = []; window.addEventListener('error', function (e) { window.__errs.push(String(e.message)); });
+(function wait(n) {
+  var ready = typeof STARTUP !== 'undefined' && (STARTUP.state === 'done' || STARTUP.state === 'failed') && typeof VIEW3D !== 'undefined' && (VIEW3D.state === 'ready' || VIEW3D.state === 'failed');
+  if (!ready && n < 1200) return setTimeout(function () { wait(n + 1); }, 100);
+  var out = { start: typeof STARTUP !== 'undefined' ? STARTUP.state : 'none', view: VIEW3D.state, error: VIEW3D.error };
+  try { gameState.running = true; if (typeof dialogueClear === 'function') dialogueClear();
+    var V = VIEW3D.view, dry = function (k, until) { V.dry(true); for (var i = 0; i < k && !(until && until()); i++) render(); V.dry(false); render(); return i; };
+    dry(3); var rs = circuitRobots(); out.robots = rs.map(function (q) { return q.id; }).join(); var R = rs[0], R2 = rs[1];
+    var paid = []; var cr = circuitReward; circuitReward = function (q) { var x = cr(q); paid.push(q.id + ':' + x); if (typeof cardsRevealOpen === 'function' && cardsRevealOpen() && typeof cardsClose === 'function') cardsClose(); return x; };
+    var near = function (q) { player.x = player.targetX = player.visualX = q.x - 2.5; player.y = player.targetY = player.visualY = q.y; player.fpPath = null; partyMembers().forEach(function (f, i) { f.x = player.x - 1; f.y = player.y + 0.6 * (i - 1); }); };
+    near(R); dry(2); out.chose = circuitChallenge(R.id);
+    out.waited = dry(1500, function () { return cardBattleActive() && R.forms.length && document.body.classList.contains('cb-on') && !!R.goal && Math.hypot(R.x - R.goal.x, R.y - R.goal.y) < 0.01; });
+    var L = _cb.lay, along = function (q) { return (q.x - L.mx) * L.ux + (q.y - L.my) * L.uy; }, f = R.forms[0], fs = _cb.slots.get(f) || f, ps = _cb.slots.get(player) || player;
+    out.battle = [cardBattleActive(), cardBattleFoes().length, cardBattleFoes().indexOf(f) >= 0, f.team, f.isRival === true, f.evolved, followers.indexOf(f) < 0, R.full].join();
+    out.behind = [along(R) > along(fs), along(fs) > along(ps), along(R) - along(fs) >= 1].join(); out.away = Math.hypot(R.x - R.homeX, R.y - R.homeY) > 0.5; out.drawn = V.has ? V.has(f) : null;
+    out.waits = circuitFoeTurn(f); out.hp = 'health' in R;
+    R.forms.slice().forEach(function (q) { applyDamage(q, q.health + 100, null, null, false, true); }); out.won = dry(1500, function () { return !circuitActive() && Math.hypot(R.x - R.homeX, R.y - R.homeY) < 0.01; });
+    out.after = [R.beaten, R.wins, Math.hypot(R.x - R.homeX, R.y - R.homeY) < 0.01, cardBattleActive()].join(); out.paid = paid.join();
+    dry(30, function () { return !cardBattleActive(); }); near(R2); dry(2); out.chose2 = circuitChallenge(R2.id); var shards = shardCount;
+    out.waited2 = dry(1500, function () { return cardBattleActive() && document.body.classList.contains('cb-on') && _cb.turn && _cb.turn.who === 'you'; });
+    out.n2 = R2.forms.length; out.ran = cardBattleRun(); out.back = dry(1500, function () { return !circuitActive() && !cardBattleActive() && Math.hypot(R2.x - R2.homeX, R2.y - R2.homeY) < 0.01; });
+    out.left2 = actors.filter(function (a) { return a.isRival; }).map(function (a) { return [a.evolved, a.health, !!a.dead, a.circuitRobot].join(':'); }).join(' ');
+    out.after2 = [R2.beaten, R2.full === R2.def.forms.length, actors.filter(function (a) { return a.isRival; }).length, shardCount === shards, paid.length].join();
+  } catch (e) { out.threw = String(e && e.stack || e).slice(0, 600); }
+  out.errs = window.__errs.slice(0, 6); var pre = document.createElement('pre'); pre.id = '__ci'; pre.style.display = 'none'; pre.textContent = JSON.stringify(out); document.body.appendChild(pre);
+})(0);`);
+    group('IN A REAL BROWSER: THE HEXAGON FLOOR IN THE 3D VIEW WITH CARD BATTLES');
+    check('it starts with no error, the view ready, the two Carriers placed', () => {
+        if (R === null) { console.log('       (no Chromium here: not run)'); return; }
+        ok(!R.none, 'the page left no result'); same(R.threw || '', '', 'it threw'); same((R.errs || []).join(), '', 'page errors'); same(R.start + ',' + R.view, 'done,ready', 'the start and the view (' + R.error + ')');
+        same(R.robots, 'carrier_fire,carrier_ice', 'the robots');
+    });
+    check('the fire Carrier challenged: its QUILLSTONE pops out, a card battle with it (red, the robot\'s, in none of your lists, its capsules dark), the 3D view draws it; the robot steps back behind it, facing the fight (the owner: "move the robot back behind the fire brawler"), no health; the form\'s turn waits (R3 gives it its attacks)', () => {
+        if (!R || R.none || R.threw) { console.log('       (not run)'); return; }
+        same(R.chose, true, 'the challenge'); ok(R.waited < 1500, 'the battle and the robot\'s step back never came');
+        same(R.battle, 'true,1,true,red,true,quillstone,true,0', 'the battle: on, its foes, the form in it, its side, the robot\'s, its form, not yours, the capsules');
+        same(R.behind, 'true,true,true', 'along the fight\'s line: the robot past its form, its form past you, a hex or more behind'); same(R.away, true, 'the robot never left its spot'); same(R.drawn, true, 'the 3D view does not draw the form');
+        same(JSON.stringify([R.waits, R.hp]), '[true,false]', 'its form\'s turn, the robot\'s health');
+    });
+    check('a win (its forms down) ends the battle, marks it beaten, pays one free booster pack, and the robot walks home', () => {
+        if (!R || R.none || R.threw) { console.log('       (not run)'); return; }
+        ok(R.won < 1500, 'the win and the walk home never came'); same(R.after, 'true,1,true,false', 'beaten, wins, home, a battle still on'); same(R.paid, 'carrier_fire:true', 'the pack');
+    });
+    check('the ice Carrier challenged sends out both its forms; RUN on your turn sends them back in: nothing lost, nothing paid, it is not beaten and walks home', () => {
+        if (!R || R.none || R.threw) { console.log('       (not run)'); return; }
+        same(JSON.stringify([R.chose2, R.n2, R.ran]), '[true,2,true]', 'the challenge, its forms, RUN'); ok(R.waited2 < 1500 && R.back < 1500, 'the battle or the way back never came');
+        same(R.after2, 'false,true,0,true,1', 'beaten, its capsules lit again, its forms left in the world (' + R.left2 + '), the shards, the packs paid');
+    });
+
+    console.log(failures ? `\n${failures} FAILING` : '\nall passing');
+    process.exit(failures ? 1 : 0);
+})();

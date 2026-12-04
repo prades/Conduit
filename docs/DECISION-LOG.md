@@ -4139,5 +4139,8 @@ When built, it supersedes evolution at level 10 with the element a follower was 
   - the first robot challenge comes **at the very start** of the tutorial (passed over: after the first evolution, after the tutorial);
   - a loss costs **nothing** (passed over: a card to the winner, something small).
 - The agent's, provisional (`FACILITY-CIRCUIT.md`): the rewards (a pack, a signature card and a mark on a first win; smaller on a rematch), the final, the board, a style per robot, the draft map, the name.
-- Status: Proposed in part, approved in part; nothing built. `FACILITY-CIRCUIT.md`; `OPEN-QUESTIONS.md`.
-- 2026-12-04, later: **the robots' look is the CARRIER** (the owner, of draft 1's four: "I like the carrier"; `design/robots/robots-draft1.png`).- 2026-12-04: **every robot is a Carrier, each in its style's colour** (the owner: "All Carriers, each in its style's colour").
+- Status: Proposed in part, approved in part; R1 and R2 built behind `?hexfloor` (below). `FACILITY-CIRCUIT.md`; `OPEN-QUESTIONS.md`.
+- 2026-12-04, later: **the robots' look is the CARRIER** (the owner, of draft 1's four: "I like the carrier"; `design/robots/robots-draft1.png`).
+- 2026-12-04: **every robot is a Carrier, each in its style's colour** (the owner: "All Carriers, each in its style's colour").
+- 2026-12-04: **a robot has no health** (the owner: "I don't think the robots should have health. I mean, they are just comrades"); **in a battle it steps back behind its creatures** and walks home after (the owner: "move the robot back behind the fire brawler").
+- 2026-12-04: **stages R1 and R2 built** in build `2026-11-17fm`, only with `?hexfloor` (the owner: "Start now, but inside the new hexagon tile map"; "Push"): two Carriers, the challenge, the card battle with their forms, a first win's free pack; the forms' turns wait (R3 next). `CHANGELOG.md`; `tests/circuit.js`.

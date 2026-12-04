@@ -33,6 +33,7 @@ const CIRCUIT = {
 const _ci = { robots: [], placed: false, active: null, prompt: null, el: null };
 function circuitOn() { return typeof HEX_FLOOR_ON !== "undefined" && !!HEX_FLOOR_ON && typeof facilityPlay !== "undefined" && !!facilityPlay; }
 function circuitRobots() { return _ci.robots; }
+function circuitActive() { return !!_ci.active; }   // (a challenge under way: its forms popping out or its battle on)
 function circuitColour(style) { return CIRCUIT.colours[style] || "#19e6c1"; }
 function _ciF() { return typeof frame !== "undefined" ? frame : 0; }
 
