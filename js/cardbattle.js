@@ -1087,7 +1087,7 @@ function _cbYourTurn() {
     if (_cb.round > 1) for (const m of _cb.cd.values()) for (const id in m) if (m[id] > 0) m[id]--;
     if (_cb.round > 1) _cbStatusTurn("foes");   // (the enemies' turn over: a turn on the statuses, §2.52)
     if (_cb.round > 1 && typeof cardUltTurnEnd === "function") cardUltTurnEnd();   // (and on what an Ultimate holds, shields or walls: §2.64)
-    for (const f of _cbSquad()) if (f && f._consume && !CARD_BATTLE.showAll) _cb.acted.add(f);   // (the Sundew holds still while it digests, §2.64: it plays no card; its turn is a moment of DIGESTING, _cbWaitBeat)
+    for (const f of _cbSquad()) if (f && !CARD_BATTLE.showAll && (_cbHeldSpend(f) || f._consume)) _cb.acted.add(f);   // (the Sundew holds still while it digests, §2.64: it plays no card; its turn is a moment of DIGESTING, _cbWaitBeat; and one stunned or slowed loses its turn, _cbHeldWord)
     if (typeof cardShapeStays === "function") cardShapeStays("you");   // (an area whose turns are over closes; last round's draws and bracing end: §2.48)
     if (CARD_BATTLE.dealt) for (const f of _cbSquad()) _cbDeal(f);   // (THE DEAL: each of yours its three, docs/DEALT-CARDS.md)
     if (typeof sonarPingRound === "function") sonarPingRound(_cbSquad(), _cb.round);   // (the Divepod's SONAR PING as your round begins, now and then: js/evolution.js; docs/WATER-LINE.md stage 3)
@@ -1262,9 +1262,16 @@ function _cbNextFoe() {
 // a follower with nothing to play this round (still charging; a Sundew digesting) used to be passed over without a word. Its turn now comes in its place in the order and is a moment of its own: the
 // banner says CHARGING · n TURNS LEFT (or DIGESTING), the camera's and the pop-up's turn is its, and then the next one's. CARD_BATTLE.showAll switches it (the older checks run with it off).
 CARD_BATTLE.showAll = true;
+// STUNNED OR SLOWED, ONE OF YOURS LOSES ITS TURN (the owner, 2026-12-04, of a robot's form's statuses, docs/FACILITY-CIRCUIT.md R3: "you should lose a turn whenever you get stunned"; "freezing is now
+// called slowed, and it makes you have one less action point for one turn"): a follower has one action a turn, its card, so either costs it that turn. Its turn comes in its place and is a moment of
+// STUNNED or SLOWED, as an enemy's is (_cbNextFoe); a charge it has waits for its next turn. The status is spent on that turn (_cbHeldSpend), so it costs one turn however long its timer was. A slow is
+// one that holds it back (a factor under 1: a Technician's floor that speeds yours up is not one). Not you (no robot aims at you: docs/FACILITY-CIRCUIT.md §5). (A glitch does nothing to yours until
+// energy is placed in the fight: the owner, "Nothing until step 3", docs/INSTINCT-BATTLES.md step 3.)
+function _cbHeldWord(f) { return !f || (typeof player !== "undefined" && f === player) ? null : f.stunned > 0 ? "STUNNED" : f.slowed > 0 && f.slowFactor < 1 ? "SLOWED" : null; }
+function _cbHeldSpend(f) { const w = _cbHeldWord(f); if (w) { f.stunned = 0; if (f.slowed > 0 && f.slowFactor < 1) f.slowed = 0; } return w; }
 function _cbWaitBeat() {
     const T = _cb.turn; if (!CARD_BATTLE.showAll || !T || T.who !== "you") return false; const f = _cbCurrent(); if (!f || (typeof player !== "undefined" && f === player)) return false;
-    const c = _cb.charge.get(f), word = c && c.left > 0 ? "CHARGING \u00b7 " + c.left + (c.left === 1 ? " TURN LEFT" : " TURNS LEFT") : f._consume ? "DIGESTING" : null; if (!word) return false;
+    const c = _cb.charge.get(f), held = _cbHeldSpend(f), word = held || (c && c.left > 0 ? "CHARGING \u00b7 " + c.left + (c.left === 1 ? " TURN LEFT" : " TURNS LEFT") : f._consume ? "DIGESTING" : null); if (!word) return false;
     _cb.acted.add(f); const f0 = _cbF(); _cb.turn = { who: "act", f, kind: "wait", id: null, target: null, t0: f0, hit: 0, fired: true, saved: null, lost: f0, lostWord: word }; _cbRefresh(); return true;
 }
 function _cbChargeFire() {   // the follower whose turn it is has its charge done: its attack fires on its own
