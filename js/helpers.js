@@ -225,7 +225,7 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     // (a burn's or a pool's tick, a reflected hit, a card's echo).
     let _share = 1;   // (the hit's part with no bonus in it, js/damage.js dmgBaseShare: the battle view lands the rest second, js/battleview.js)
     if (hit && !fixed && !isReflected && typeof dmgApply === "function") { amount = dmgApply(target, amount, source, element, hit); if (typeof dmgBaseShare === "number") _share = dmgBaseShare; }
-    else { const _el = element || (source && source.element); if (_el && target.element) amount *= getElementMultiplier(_el, target.element); if (_el === "electric" && !fixed && !isReflected && target.soaked > 0 && typeof SOAKED !== "undefined") amount *= SOAKED.electric; }   // (SOAKED: a plain electric hit, all of it, js/combat.js)
+    else { const _el = element || (source && source.element); if (_el && target.element) amount *= getElementMultiplier(_el, target.element); if (!fixed && !isReflected && typeof soakedMult === "function") amount *= soakedMult(target, _el); }   // (SOAKED: a plain electric, toxic or ice hit, all of it, js/combat.js)
     if (target.untargetable) return;   // underground: nothing reaches it
     if (target._consume && typeof consumeGuard === "function") amount = consumeGuard(target, amount);   // (SUNDEW holding a catch: 75% less, js/elements.js)
     if (target.curled > 0 && typeof rolyTaken === "function") amount = rolyTaken(target, amount);   // (a roly-poly curled into its wheel: x0.3, js/rolypoly.js; build 2026-11-13aa)

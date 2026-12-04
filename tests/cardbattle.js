@@ -798,6 +798,20 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         const r = J(`(function(){ const A = __shaped(null, [[1, 0]]); if (!A) return null; const a = A.foes[0]; applyStun(a, 150); return [0, 1, 2].map(() => __pass(A.f).lost.join() || 'acted'); })()`);
         ok(r, 'no room'); same(r.join(' / '), 'STUNNED / STUNNED / acted', 'its three turns');
     });
+    check('SOAKED (the owner, 2026-12-04: "a chance to lose an action point"; 25%, "Each turn while soaked"): a soaked creature loses its turn by the chance (at 1, SOAKED; at 0 it acts); the soak is not spent', () => {
+        const r = J(`(function(){ const keep = SOAKED.turnChance; try { const A = __shaped(null, [[1, 0]]); if (!A) return null; const a = A.foes[0]; a.soaked = 999; SOAKED.turnChance = 1; const lose = __pass(A.f).lost.join() || 'acted';
+            SOAKED.turnChance = 0; const act = __pass(A.f).lost.join() || 'acted'; return { lose, act, soaked: a.soaked > 0, chance: keep }; } finally { SOAKED.turnChance = keep; } })()`);
+        ok(r, 'no room'); same(r.lose, 'SOAKED', 'at a chance of 1'); same(r.act, 'acted', 'at a chance of 0'); same(r.soaked, true, 'still soaked'); same(r.chance, 0.25, 'the owner\'s chance');
+    });
+    check('SOAKED\'s roll is once a turn: asked again in the same turn, the same answer (the banner asks each frame); the next round rolls again; dry, never; the player, never; one of yours soaked loses its turn the same way, the soak kept', () => {
+        const r = J(`(function(){ const keep = Math.random; let k = 0; const seq = [0.1, 0.9, 0.9, 0.1]; try { __fresh(2); const f = partyMembers()[0], u = { soaked: 60 }, round = _cb.round, turn = _cb.turn; Math.random = () => seq[k++ % seq.length];
+            _cb.turn = { who: 'you' }; const a = [_cbSoakLoses(u), _cbSoakLoses(u), _cbSoakLoses(u)]; _cb.round = round + 1; const b = [_cbSoakLoses(u), _cbSoakLoses(u)];
+            const dry = _cbSoakLoses({ soaked: 0 }); player.soaked = 60; const me = _cbHeldWord(player); player.soaked = 0;
+            _cb.round = round + 2; k = 0; f.soaked = 60; f.stunned = 0; f.slowed = 0; const w = _cbHeldSpend(f); const kept = f.soaked; f.soaked = 0; _cb.round = round; _cb.turn = turn;
+            return { a, b, rolls: k, dry, me, w, kept }; } finally { Math.random = keep; } })()`);
+        same(JSON.stringify(r.a), '[true,true,true]', 'one roll for the turn'); same(JSON.stringify(r.b), '[false,false]', 'the next round, a new roll');
+        same(r.dry, false, 'not soaked'); same(r.me, null, 'the player'); same(r.w, 'SOAKED', 'one of yours'); same(r.kept, 60, 'its soak kept');
+    });
     check('a glitched creature next to one of yours loses its turn; one that has to walk still walks', () => {
         const r = J(`(function(){ const A = __shaped(null, [[1, 0]]); if (!A) return null; applyGlitch(A.foes[0], 30); const near = __pass(A.f);
             const B = __shaped(null, [[4, 0]]); const b = B.foes[0]; b.moveSpeed = b.baseMoveSpeed = 0.04; applyGlitch(b, 30); const far = __pass(B.f); return { near: near.lost.join(), far: [far.lost.join(), far.walked] }; })()`);

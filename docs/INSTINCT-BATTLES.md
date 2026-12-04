@@ -135,7 +135,7 @@ Asked for: "You think you can design some toxic and water cards?" The two archet
 | BACKWASH | TIDE | any | 2 | Until its next turn, an enemy that hits it is pushed 2 hexes back. |
 | TIDAL SURGE | TIDE | any | 1 Water + 2 | A line of 4 hexes: every enemy in it is pushed 2 hexes and SOAKED. |
 
-- **Still open:** whether SOAKED, a slow, costs one of yours its next turn as a slow does since build `2026-11-17fp` (`FACILITY-CIRCUIT.md` §4 R3). If it does, the soaking cards are strong against you: SPLASH could cost two followers their turns for 1 energy. CRUSHING TIDE stays water's element card. WASH AWAY is close to WARDEN's CLEANSE (set aside with the heal cards); washing off is TIDE's own (§2.3a).
+- **Answered 2026-12-04:** ~~whether SOAKED, a slow, costs one of yours its next turn as a slow does~~. The owner redefined SOAKED: "Soaked is really just makes it to where you take extra damage from electric and poison and ice", "and a chance to lose an action point" (asked: 25%, "Each turn while soaked"). So it is no longer a slow; a soaked unit loses a turn only by the 25% roll in each of its turns (build `2026-11-17fr`, `COMBAT.md` §6), and SPLASH no longer takes two turns for 1 energy for certain. It also makes TIDE and the electric, toxic and ice cards work together (soak first, then hit). **Still open:** CRUSHING TIDE stays water's element card. WASH AWAY is close to WARDEN's CLEANSE (set aside with the heal cards); washing off is TIDE's own (§2.3a).
 
 ## 3. Must-have requirements (the agent's reading of §2; observable)
 - [ ] A battle starts with a hand of exactly 2 cards: 1 energy, 1 tactic; the Instinct display reads 0 ticks, level 0.

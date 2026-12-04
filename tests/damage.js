@@ -236,30 +236,37 @@ function sameJSON(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw 
             return { label: e && e.label, col: e && e.color, unfound: e && e.unfound, found: elementsFound().includes('water'), owned: elementsOwned().includes('water'), pool: pool.includes('water'), energy: energyElementOk('water'), word: elementWord('water') }; })()`);
         sameJSON(r, { label: 'WATER', col: '#2f8cff', unfound: true, found: false, owned: false, pool: false, energy: true, word: 'WATER' }, 'WATER');
     });
-    check('SOAKED: slowed (×0.6, the primary slow\'s) for its 3 s, its own timer; refreshed, never stacked (the longer time wins); a stronger slow is kept', () => {
-        const r = J(`(function(){ const t = __tgt({ team: 'red', health: 100, maxHealth: 100 }); const a = applySoak(t, SOAKED.frames), s1 = [t.soaked, t.slowed, t.slowFactor];
-            const b = applySoak(t, 30), s2 = [t.soaked, t.slowed]; const u = __tgt({ team: 'red', health: 100, maxHealth: 100 }); applySlow(u, 60, 0.3); applySoak(u, SOAKED.frames);
-            return { a, b, s1, s2, u: [u.soaked, u.slowFactor], n: [SOAKED.frames, SOAKED.slow, SOAKED.electric] }; })()`);
-        sameJSON(r.n, [180, 0.6, 1.25], 'the provisional numbers'); ok(r.a === true && r.b === false, 'fresh, then refreshed: ' + r.a + ' ' + r.b);
-        sameJSON(r.s1, [180, 180, 0.6], 'soaked, slowed, its slow'); sameJSON(r.s2, [180, 180], 'a shorter soak does not cut it'); sameJSON(r.u, [180, 0.3], 'the web\'s stronger slow kept');
+    check('SOAKED: its own timer, 3 s; refreshed, never stacked (the longer time wins); it slows nothing (the owner, 2026-12-04: "Soaked is really just [...] extra damage"), and a slow it had is left as it was', () => {
+        const r = J(`(function(){ const t = __tgt({ team: 'red', health: 100, maxHealth: 100 }); const a = applySoak(t, SOAKED.frames), s1 = [t.soaked, t.slowed || 0];
+            const b = applySoak(t, 30), s2 = t.soaked; const u = __tgt({ team: 'red', health: 100, maxHealth: 100 }); applySlow(u, 60, 0.3); applySoak(u, SOAKED.frames);
+            return { a, b, s1, s2, u: [u.soaked, u.slowed, u.slowFactor], n: [SOAKED.frames, SOAKED.extra, SOAKED.elements.join(), SOAKED.turnChance, 'slow' in SOAKED, 'electric' in SOAKED] }; })()`);
+        sameJSON(r.n, [180, 1.25, 'electric,toxic,ice', 0.25, false, false], 'the numbers (the chance the owner\'s; the rest provisional)'); ok(r.a === true && r.b === false, 'fresh, then refreshed: ' + r.a + ' ' + r.b);
+        sameJSON(r.s1, [180, 0], 'soaked, not slowed'); ok(r.s2 === 180, 'a shorter soak does not cut it: ' + r.s2); sameJSON(r.u, [180, 60, 0.3], 'the slow it had, as it was');
     });
     check('SOAKED runs out by itself, counted with what changes what is done to a unit (a card battle\'s "take"), not with its own turn ("act")', () => {
         const r = J(`(function(){ const t = __tgt({ team: 'red', health: 100, maxHealth: 100 }); applySoak(t, 10); for (let i = 0; i < 10; i++) statusTimersStep(t, 'act'); const act = t.soaked;
             for (let i = 0; i < 10; i++) statusTimersStep(t, 'take'); return { act, take: t.soaked }; })()`);
         sameJSON(r, { act: 10, take: 0 }, 'its timer');
     });
-    check('SOAKED: the electric part of a hit on it ×1.25 (the physical part as it was); another element\'s hit unchanged; a plain electric hit (no kind) ×1.25 whole', () => {
-        const r = J(`(function(){ const s = __src({ element: 'electric', evolved: 'staticorb' }), f = __src(), dry = __tgt(), wet = __tgt({ soaked: 60 }), kk = 10 / 20 * dmgNorm(s, 'atk', 0.5);
-            const e0 = dmgApply(dry, 10, s, 'electric', DMG_HIT_MAIN), e1 = dmgApply(wet, 10, s, 'electric', DMG_HIT_MAIN), f0 = dmgApply(dry, 10, f, 'fire', DMG_HIT_MAIN), f1 = dmgApply(wet, 10, f, 'fire', DMG_HIT_MAIN);
-            const p = (soaked) => { const t = __tgt({ health: 1000, maxHealth: 1000, team: 'red', soaked }); applyDamage(t, 10, null, 'electric'); return 1000 - t.health; };
-            return { e0, e1, want: kk * 0.5 * 20 + kk * 0.5 * 10 * 1.25, f0, f1, p0: p(0), p1: p(60) }; })()`);
-        near(r.e1, r.want, 'a Static Orb\'s hit on a soaked target', 1e-9); ok(r.e1 > r.e0, 'more than on a dry one'); near(r.f1, r.f0, 'fire on a soaked target', 1e-9);
-        near(r.p1, r.p0 * 1.25, 'a plain electric hit', 1e-6);
+    check('SOAKED: the electric, toxic or ice part of a hit on it ×1.25 (the physical part as it was); fire, flux, core and water unchanged; a plain hit of the three (no kind) ×1.25 whole, of another not', () => {
+        const r = J(`(function(){ const o = {}; for (const [el, form] of [['electric', 'staticorb'], ['toxic', null], ['ice', null]]) { const s = __src(form ? { element: el, evolved: form } : { element: el }), dry = __tgt(), wet = __tgt({ soaked: 60 }), kk = 10 / 20 * dmgNorm(s, 'atk', 0.5);
+                const e0 = dmgApply(dry, 10, s, el, DMG_HIT_MAIN), e1 = dmgApply(wet, 10, s, el, DMG_HIT_MAIN); o[el] = { e0, e1, want: kk * 0.5 * 20 + kk * 0.5 * 10 * 1.25 }; }
+            for (const el of ['fire', 'flux', 'core', 'water']) { const f = __src({ element: el }); o[el] = dmgApply(__tgt({ soaked: 60 }), 10, f, el, DMG_HIT_MAIN) / dmgApply(__tgt(), 10, f, el, DMG_HIT_MAIN); }
+            const p = (soaked, el) => { const t = __tgt({ health: 1000, maxHealth: 1000, team: 'red', soaked }); applyDamage(t, 10, null, el); return 1000 - t.health; };
+            o.plain = ['electric', 'toxic', 'ice', 'fire'].map(el => +(p(60, el) / p(0, el)).toFixed(4)); return o; })()`);
+        for (const el of ['electric', 'toxic', 'ice']) { near(r[el].e1, r[el].want, el + ' on a soaked target', 1e-9); ok(r[el].e1 > r[el].e0, el + ': more than on a dry one'); }
+        for (const el of ['fire', 'flux', 'core', 'water']) near(r[el], 1, el + ' on a soaked target', 1e-9);
+        sameJSON(r.plain, [1.25, 1.25, 1.25, 1], 'a plain hit: electric, toxic, ice, fire');
     });
-    check('a primary attack can carry SOAKED: the status\'s word and colour, its timer and its slow (the three water forms carry it since stage 2, and no other form)', () => {
+    check('SOAKED: a follower\'s poison ticks on a soaked enemy ×1.25 (the owner: "extra damage from [...] poison"), on a dry one as ever', () => {
+        const r = J(`(function(){ const tick = (soaked) => { const t = __tgt({ team: 'red', health: 1000, maxHealth: 1000, soaked }); t.poisoned = DOT_TICK * 4; t.poisonDamage = 2; for (let i = 0; i < DOT_TICK * 4; i++) { statusTimersStep(t, 'act'); if (soaked) t.soaked = soaked; } return 1000 - t.health; };
+            return { dry: tick(0), wet: tick(999) }; })()`);
+        ok(r.dry > 0, 'the poison ticked: ' + r.dry); near(r.wet, r.dry * 1.25, 'soaked', 1e-6);
+    });
+    check('a primary attack can carry SOAKED: the status\'s word and colour and its timer, no slow (the three water forms carry it since stage 2, and no other form)', () => {
         const r = J(`(function(){ const keep = PRIMARY_STATUS.quillstone; PRIMARY_STATUS.quillstone = 'soak'; __noWords(); const src = __src({ team: 'green', power: 10 }), t = __tgt({ team: 'red', health: 100, maxHealth: 100 });
-            const k = primaryStatusOnHit(src, t, () => 0); PRIMARY_STATUS.quillstone = keep; return { k, soaked: t.soaked, slowed: t.slowed, words: floatingTexts.map(x => x.text + x.color) }; })()`);
-        sameJSON(r, { k: 'soak', soaked: 180, slowed: 180, words: ['SOAKED#5fb4ff'] }, 'the status');
+            const k = primaryStatusOnHit(src, t, () => 0); PRIMARY_STATUS.quillstone = keep; return { k, soaked: t.soaked, slowed: t.slowed || 0, words: floatingTexts.map(x => x.text + x.color) }; })()`);
+        sameJSON(r, { k: 'soak', soaked: 180, slowed: 0, words: ['SOAKED#5fb4ff'] }, 'the status');
         sameJSON(J('Object.keys(PRIMARY_STATUS).filter(k => PRIMARY_STATUS[k] === "soak").sort()'), ['divepod', 'hydrastone', 'tidestrider'], 'the forms that soak');
     });
     check('BURNED, changed: while it burns, the physical part of a Slashing, Piercing or Crushing hit on it ×1.25 (the elemental part as it was); Earthquake and Projectile unchanged; the tick kept', () => {
