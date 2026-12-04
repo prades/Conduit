@@ -154,7 +154,7 @@ Paid by the follower the card is played on, from the energy on it (§2.9, §2.10
 ## 11. Open questions
 1. How much a matching energy adds to the Secondary and the Ultimate (§2.11).
 2. Each form's Ultimate cost, 5 to 9 (§2.7), and each form's Secondary cost.
-3. Which cheap tactic cards cost no energy (§2.6: the agent proposes FOCUS and REDRAW), and which rare cards cost no action point (§2.15: the agent proposes the two free SEARCH cards, FORESIGHT and SCRY, and SURGE).
+3. Which cheap tactic cards cost no energy (§2.6: the agent proposes FOCUS and REDRAW) (the three free of an action point are settled: FORESIGHT, SCRY, SURGE).
 4. Which STYLE cards and which tactic cards give a primary elemental damage (§2.11), and how much.
 5. The pack's price at 8 cards, and whether the old equip cards (STYLE, element, class, species, Player) are still dealt or move to a pack of their own.
 6. Where the Notion page's "battle prototype" lives (not in this repository).
