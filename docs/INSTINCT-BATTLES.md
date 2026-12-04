@@ -249,6 +249,34 @@ Every lever the new battle has, as the rules of §2 leave it. A card, a STYLE ca
 | | SPLICE | 3 | 2 | The chosen follower's primary attack carries another follower's element for 2 turns. |
 | | OUTBREAK | 4 | 3 | A harmful status on one enemy spreads to every enemy on the hexes beside it. |
 
+**The owner's answers, 2026-12-04 (asked one by one):**
+- **Six to a class, four chosen** ("Six, pick four").
+- **Three power levels for the whole battle** ("Three for the battle"): they do not refill in a fight. So the four options share three points a battle; a cost of 3 is the whole battle's.
+- **SHOOT, SMASH and HEALING SERUM are among the four** ("Among the four"): options like any other, not kept beside them. *Supersedes* `DEALT-CARDS.md` §2.16 for the new system.
+- **Kept of round 1:** Gunslinger **SHOOT**, **PIN DOWN**; Technomancer **TRANSFER**; Mutator **GROUND**. **Passed over:** SMASH, LINK, OVERLOAD, SUPPRESSING FIRE; REROUTE, CIRCUIT, POWER CELL, LAMP FLARE, OVERCLOCK; HEALING SERUM, RECALL, MUTAGEN, SPLICE, OUTBREAK.
+- **What was missing:** "Interpret more dynamics within the card battles card draw.. instinct": the options should play with the battle's own systems (the draw, the hand, the deck, energy, Instinct, luck, statuses).
+- *Not answered (skipped):* "or Malay" (§6.4.66).
+
+**Round 2 (the agent's drafts on that direction; none approved).** Each plays with one of the battle's systems. Levels and costs provisional.
+
+| Class | Option | Instinct | Cost | System | What it does |
+|---|---|---|---|---|---|
+| **Gunslinger** | RELOAD | 0 | 1 | the draw | Draw 2 cards now. |
+| | QUICK DRAW | 1 | 1 | energy | The next tactic card you play this turn costs no energy. |
+| | CALL THE SHOT | 1 | 1 | Instinct | Mark an enemy: the first follower to hit it this turn earns a full Instinct tick. |
+| | DEAD EYE | 2 | 1 | luck | The squad's LUCK is +25 this turn. |
+| | SHOWDOWN | 4 | 2 | Instinct | Every Instinct tick earned this turn counts double. |
+| **Technomancer** | SCAN | 0 | 1 | the deck | Look at the top 3 cards of your deck; take one into your hand, the rest go back. |
+| | REBOOT | 1 | 1 | the hand | Discard your hand and draw that many, plus one. |
+| | BACKUP | 1 | 1 | the deck | Take a tactic card you have already played back into your hand. |
+| | GRID LINK | 2 | 1 | energy | This turn, energy on any follower can pay for any follower's attack. |
+| | OVERRIDE | 3 | 2 | the deck | Every used card goes back into your deck now, and you draw 2 (a SHUFFLE at once). |
+| **Mutator** | SAMPLE | 0 | 1 | the draw | Draw a card for each harmful status on the enemies (3 at most). |
+| | CULTURE | 1 | 1 | statuses | Copy a harmful status from one enemy onto another (it earns its half tick). |
+| | INCUBATE | 1 | 1 | Instinct | The next harmful status the chosen follower lands earns a full tick, not half. |
+| | SYMBIOSIS | 2 | 1 | energy | Pick two followers: this turn, energy on one counts for both. |
+| | EVOLVE | 4 | 2 | Instinct | Claim one extra Instinct upgrade (Energy or Tactic) now. |
+
 - **Changed from what is built, to fit the new system:** TRANSFER moved Ultimate charge; energy on a follower is what pays its attacks now, so the draft moves energy.
 - **Names to watch:** SURGE (once drafted for the Gunslinger) is CHANNELER's card kind now and is left out; CONDUIT is a CHANNELER card on the first sheet.
 - **Open, for the owner** (§11.10): whether a class has more than four to choose from; the levels and costs; how the three power levels refill; whether SHOOT's ammunition and the serum's item still count; what can still hurt the cube.
