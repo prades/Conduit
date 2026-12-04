@@ -77,7 +77,7 @@ Paid by the follower the card is played on, from the energy on it (§2.9, §2.10
 | RALLY | Technicians | 2 | two allies healed |
 | CRUSHING TIDE | (Water) | 1 Water + 1 any | the page's own (§2.3) |
 
-- A class card's cost is generic energy (§6.4.11); only an element card names an element (the page's mixed costs). **FOCUS and REDRAW cost no energy** (§6.4.22); they still spend an action point. No other card is free of energy yet.
+- **The stronger a card, the more of its cost is its own element** (the owner, §6.4.32). The ladder, the agent's, provisional: **cost 1: any energy; cost 2: 1 of its element + 1 of any; cost 3: 2 of its element + 1 of any; cost 4 and up: all of its element.** A card's element is its archetype's. So on the table above, HEAVY BLOW and TAG TEAM (fire, VANGUARD) ask 1 fire + 1; ELEMENTAL SURGE (electric, CHANNELER) 1 electric + 1; OVERCHARGE 2 electric + 1; PERFECT BLOCK, COUNTER and RALLY (core, BULWARK) 1 core + 1; GUARD BREAK, QUICK STEP, COVER stay any. *That gives the built twelve an element by their archetype (§11.1 answered this way, to confirm): a card for "any Brawler" is still a fire card, and a water Brawler pays its fire part with... nothing it holds, unless it is given fire energy that turn. Open: whether a class card may instead take its follower's element.* **FOCUS and REDRAW cost no energy** (§6.4.22); they still spend an action point. No other card is free of energy yet.
 
 ## 3. Must-have requirements (the agent's reading of §2; observable)
 - [ ] A battle starts with a hand of exactly 2 cards: 1 energy, 1 tactic; the Instinct display reads 0 ticks, level 0.
