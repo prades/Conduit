@@ -134,6 +134,7 @@ Paid by the follower the card is played on, from the energy on it (§2.9, §2.10
 - [ ] A tactic card counts for its element's combo (its archetype is its element): two cards or attacks of one element in a turn earn 1 tick, a third 1 more.
 - [ ] At the top Instinct level the squad has one extra action point a turn; a rare tactic card can give a follower one for a turn.
 - [ ] A pack costs double and deals 8: 4 energy, 4 others mixing tactic and older equip cards.
+- [ ] The 29 cut cards (§2.8) are in no pack, no collection and no slot; a save that held one is refunded ◆1,000 per card on its next run.
 - [ ] A harmful status on an enemy earns half a tick; a heal or shield on your own earns none; an attack that both counts for a combo and inflicts a status earns both.
 - [ ] 3 ticks become 1 level; 6 become 2; a seventh is 1/3 toward the next.
 - [ ] After the enemies' phase, one Energy-or-Tactic choice is shown per unclaimed level, never earlier, all resolved before the next turn; from then on one more card of that kind is drawn each turn.
@@ -141,6 +142,9 @@ Paid by the follower the card is played on, from the energy on it (§2.9, §2.10
 - [ ] A pack deals 8 cards: 4 energy and 4 tactic.
 - [ ] Evolving a follower (level 8 or above) consumes one energy card of the chosen element from the player's stock; before that it shows no element.
 - [ ] The 2D game and its tests keep working; a battle with the system off plays as today (a switch, as every step of the card battles has had).
+
+### 2.8 The equip cards cut (the owner, 2026-12-04, `DEALT-CARDS.md` §6.4.41; decided, not built)
+25. **The attack-speed cards, the cooldown cards and the Mage auras are cut:** 29 cards (CHARGED WIRING, ARC CAPACITOR, SPEED TRIAL, PROTOTYPE X, SERVO OIL, GYRO STABILIZER, OVERCLOCK CHIP; SPARE PARTS KIT, CAPACITOR BANK, FIELD MULTITOOL, DOUBLE CELL; the 18 BANDs, SIGILs and CROWNs), HUNTER OPTICS to confirm. They meant nothing in a turn-based battle. When built: off every collection and slot, ◆1,000 back for each owned (the game's existing `EQUIP_CUT`); the packs' and the CARDS screen's tallies, `bible.html`, the tests' counts, and `SERIES-2.md`, `UNIVERSAL-AND-PLAYER-CARDS.md` and `CARD-GUIDE.md` to follow.
 
 ## 4. Non-goals
 - Deck-building between battles across runs (meta-progression): not established (§2.21).

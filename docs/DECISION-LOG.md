@@ -4121,3 +4121,8 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Decisions: +10% to the Secondary and Ultimate per matching energy; each form's attack costs set in a balance pass for review; a primary gets an element from an energy card's rider (a turn) or a STYLE card (for good); packs at 8 cards cost double, the older equip cards dealt among the 4 non-energy slots; **every archetype is an element** (fire VANGUARD, core BULWARK, flux TRICKSTER, electric CHANNELER, ice HUNTER, toxic BLIGHT, water TIDE, blossom WARDEN set aside), one combo count for both; a second action point from a rare card and at the top Instinct level.
 - Status: Designed; nothing built. `INSTINCT-BATTLES.md`; `DEALT-CARDS.md` §6.4.
 
+## DECISION: The attack-speed cards, the cooldown cards and the Mage auras are cut (2026-12-04, no build, branch `claude/zen-cerf-3m8mq5`)
+- Context: planning the Instinct battles (turn-based), the owner went through the 121 equip cards: "Cut the attack speed cards, the cooldown cards, and the auras."
+- Decision: 29 cards cut (HUNTER OPTICS to confirm): the Mage aura family (18), the Technician cooldown family (4), and every attack-speed card (7). The cut mechanism is the game's (`EQUIP_CUT`: gone from collections and slots, ◆1,000 refunded each).
+- Status: Decided; not built. `INSTINCT-BATTLES.md` §2.8; `DEALT-CARDS.md` §6.4.41. Supersedes, for these cards, `UNIVERSAL-AND-PLAYER-CARDS.md` (the three class families, Build B) and `SERIES-2.md` where they list them.
+
