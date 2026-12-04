@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-04
 
+### Build `2026-11-17ft` · branch `claude/zen-cerf-3m8mq5` · Instinct's battles are the game's battles: no switch
+- **The ask** (the owner, 2026-12-04): "Instinct in main no switch."
+- **What it does:** the plain address over the web now plays the card battles with Instinct's three built steps (the Instinct meter and its upgrades, the planned turn with END TURN, energy cards in the hand with the costs, no charging). `?instinct=off` is the card battles as they were, the way back; off the web the players' game is `?engine=3d&battles=cards&instinct`. The rule is `js/config.js` `enginePlan`, the one place that reads the address; `docs/INSTINCT-BATTLES.md` §9.4.
+- `js/config.js`, `js/cardbattle.js` (a comment), `tests/engineplan.js`, docs.
+- **Verified:** `tests/engineplan.js`; the suites in the handoff. **Not playtested.** The Circuit's robots do not yet play by these rules (`FACILITY-CIRCUIT.md` §4, RI).
+
 ### Build `2026-11-17fs` · branch `claude/zen-cerf-3m8mq5` · energy in the hand, step 3 (behind `?instinct`)
 - **The ask** (the owner, 2026-12-04): "Step 3" of `INSTINCT-BATTLES.md`'s build plan: energy cards drawn, attached, kept or lapsing by element; Basic free, Secondary and Ultimate by cost; no charging.
 - **What it does:** with `?instinct`, a hand of energy cards is drawn one a round (the pool: the run's stock and the squad's worn cards, as copies, until the deck of step 4) and placed on a follower by a drag, no action point; its own element's energy is kept, another's lapses at the round's end; nothing placed, END TURN gives one to the highest level. The Secondary (1 to 3) and the Ultimate (5 to 9) cost energy by the approved table and are always the follower's own cards; the Basic is free; no attack charges; each matching energy left strengthens the Secondary and the Ultimate by 10%. Instinct's ENERGY upgrade draws one more a round. Off by default: nothing changes. `docs/INSTINCT-BATTLES.md` §9.3.

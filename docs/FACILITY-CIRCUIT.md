@@ -190,7 +190,7 @@ What the Crystal hands over before the first challenge (§2.6, 1). The squad the
 5. **R5 · The 3D view both ways:** the attacks' effects aimed by side, and a mark that shows a form is the robot's.
 6. **R6 · The tutorial on the hexagon floor:** the first robot once the power is back; the Crystal's defence by robots.
 7. **R7 · More robots and styles, the board, signature cards, rematch rewards, the marks saved; the final** (later).
-8. **RI · The robots play by Instinct's rules, step by step with it** (the owner, 2026-12-04, §2.1; not built: Instinct's steps are behind `?instinct`, built by another branch, `INSTINCT-BATTLES.md` §9). For each of Instinct's steps, the same for a robot's side:
+8. **RI · The robots play by Instinct's rules, step by step with it** (the owner, 2026-12-04, §2.1; not built: Instinct's steps 1 to 3 are **the game's battles since `2026-11-17ft`**, built by another branch, `INSTINCT-BATTLES.md` §9; so a player's battle against a robot runs by Instinct's rules on the player's side only, the robot's forms charging and paying nothing until this stage). For each of Instinct's steps, the same for a robot's side:
    - **Step 2, the planned turn and action points:** each of its forms has the action points yours have; in the enemies' turn the robot gives its orders, choosing which forms act and with which attack, for damage; they play out one after another as yours do.
    - **Step 3, energy in the hand:** it draws energy and attaches it to its forms; a second attack or an Ultimate by its cost, the Ultimate at 7 (replacing R4's "today's rules").
    - **Step 4, the deck:** each robot a deck of its style (its signature card in it, §2.2); its hand drawn from it as yours is.
