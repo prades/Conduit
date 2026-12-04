@@ -72,7 +72,7 @@ function circuitPlace(F) {
         for (const c of cs) { const d = Math.hypot(c[0] - wx, c[1] - wy); if (d >= bd || taken.some(t => Math.hypot(t[0] - c[0], t[1] - c[1]) < 4)) continue; if (!_ciOpen(c[0], c[1])) continue; bd = d; best = c; }
         if (!best) continue;
         const h = typeof cardHex === "function" ? cardHex(best[0], best[1]) : best; taken.push(h);
-        _ci.robots.push({ id: R.id, def: R, x: h[0], y: h[1], dir: Math.atan2(s[1] - h[1], s[0] - h[0]), full: R.forms.length, beaten: false, wins: 0, forms: [], col: circuitColour(R.style) });
+        _ci.robots.push({ id: R.id, def: R, x: h[0], y: h[1], homeX: h[0], homeY: h[1], dir: Math.atan2(s[1] - h[1], s[0] - h[0]), homeDir: Math.atan2(s[1] - h[1], s[0] - h[0]), goal: null, full: R.forms.length, beaten: false, wins: 0, forms: [], col: circuitColour(R.style) });
     }
     _ci.placed = true; return _ci.robots.length;
 }
@@ -122,6 +122,7 @@ function _ciRecall(r) {
 function circuitTick() {
     if (!circuitOn()) return;
     if (!_ci.placed && _fp && _fp.F) circuitPlace(_fp.F);
+    for (const q of _ci.robots) _ciGlide(q);
     const A = _ci.active; if (!A) return;
     const r = A.r, f0 = _ciF();
     if (!A.battle) {   // the forms popping out, then the battle
@@ -133,14 +134,35 @@ function circuitTick() {
         }
         return;
     }
+    if (!A.behind && typeof _cb !== "undefined" && _cb.lay && _cb.slots) { A.behind = true; r.goal = _ciBehind(r); }   // (the battle laid out: it steps back behind its forms)
     const up = r.forms.filter(f => !f.dead && f.health > 0), on = typeof cardBattleActive === "function" && cardBattleActive();
     if (!up.length) {   // WON: every form of it down
-        const first = !r.beaten; r.beaten = true; r.wins++; r.forms = []; r.full = 0; _ci.active = null;
+        const first = !r.beaten; r.beaten = true; r.wins++; r.forms = []; r.full = 0; _ci.active = null; r.goal = null;
         _ciSay(r, first ? r.def.name + " BEATEN" : "BEATEN AGAIN");
         if (first) circuitReward(r);
         return;
     }
-    if (!on && f0 - A.started > 30) { _ciRecall(r); _ci.active = null; _ciSay(r, "ITS FORMS GO BACK IN"); }   // LOST or RUN: nothing lost
+    if (!on && f0 - A.started > 30) { _ciRecall(r); _ci.active = null; r.goal = null; _ciSay(r, "ITS FORMS GO BACK IN"); }   // LOST or RUN: nothing lost
+}
+// IN THE BATTLE IT STANDS BACK (the owner, 2026-12-04: "move the robot back behind the fire brawler"): once the battle has laid its fighters out on the squares, the robot walks to a free
+// square behind its own forms, on the line's far side from yours, facing the fight; when the battle is over it walks home and turns back. (The robot has no health and takes no part: it commands.)
+function _ciBehind(r) {
+    const L = _cb.lay, ux = L.ux, uy = L.uy, mine = r.forms.filter(f => !f.dead).map(f => _cb.slots.get(f) || { x: f.x, y: f.y });
+    let far = 0; for (const q of mine) far = Math.max(far, (q.x - L.mx) * ux + (q.y - L.my) * uy);
+    const taken = new Set([..._cb.slots.values()].map(q => typeof cardHexKey === "function" ? cardHexKey(q.x, q.y) : q.x + "," + q.y)), px = -uy, py = ux;
+    for (const back of [1.6, 2.4, 1.1, 3.2]) for (const side of [0, 0.9, -0.9, 1.8, -1.8]) {
+        const x = L.mx + ux * (far + back) + px * side, y = L.my + uy * (far + back) + py * side, h = typeof cardHex === "function" ? cardHex(x, y) : [x, y];
+        if (taken.has(typeof cardHexKey === "function" ? cardHexKey(h[0], h[1]) : h[0] + "," + h[1])) continue;
+        if (typeof facilityWalkable === "function" && _fp && _fp.F && !facilityWalkable(Math.round(h[0]), Math.round(h[1]), _fp.F)) continue;
+        return { x: h[0], y: h[1], dir: Math.atan2(-uy, -ux) };
+    }
+    return null;
+}
+function _ciGlide(r) {
+    const g = r.goal || (r.x !== r.homeX || r.y !== r.homeY ? { x: r.homeX, y: r.homeY, dir: r.homeDir } : null); if (!g) return;
+    const dx = g.x - r.x, dy = g.y - r.y, d = Math.hypot(dx, dy), step = 0.05;
+    if (d <= step) { r.x = g.x; r.y = g.y; r.dir = g.dir; if (!r.goal || !_ci.active || _ci.active.r !== r) r.goal = null; return; }
+    r.x += dx / d * step; r.y += dy / d * step; r.dir = Math.atan2(dy, dx);
 }
 // A FIRST WIN's reward: a booster pack, opened free, with the reveal you know (as a chest's: js/chests.js)
 function circuitReward(r) {
