@@ -277,6 +277,34 @@ Every lever the new battle has, as the rules of §2 leave it. A card, a STYLE ca
 | | SYMBIOSIS | 2 | 1 | energy | Pick two followers: this turn, energy on one counts for both. |
 | | EVOLVE | 4 | 2 | Instinct | Claim one extra Instinct upgrade (Energy or Tactic) now. |
 
+**The owner's picks, 2026-12-04 (rounds 2 and 3, asked one by one).** Of round 2 kept: QUICK DRAW, SHOWDOWN; BACKUP, GRID LINK; SAMPLE, EVOLVE. Passed over: RELOAD, CALL THE SHOT, DEAD EYE; SCAN, REBOOT, OVERRIDE; CULTURE, INCUBATE, SYMBIOSIS. Of a third round (the agent's drafts) kept: COVERING FIRE, BOUNTY; CAPACITOR, SALVAGE, UPLINK; REGROW, ADAPT, CATALYST. Passed over: RICOCHET, LAST BULLET; DOWNLOAD; STRAIN.
+
+### The six of each class (chosen by the owner, 2026-12-04; the effects as drafted; every level, cost and number provisional; nothing built)
+
+| Class | Option | Instinct | Cost | What it does |
+|---|---|---|---|---|
+| **Gunslinger** | SHOOT | 0 | 1 | A burst of 4 or 5 rounds at one enemy (as built). |
+| | QUICK DRAW | 1 | 1 | The next tactic card you play this turn costs no energy. |
+| | COVERING FIRE | 1 | 1 | The chosen follower's MOVE this turn costs no action point: it moves and still acts. |
+| | PIN DOWN | 2 | 1 | One enemy cannot block or move on its next turn. |
+| | BOUNTY | 2 | 1 | Mark an enemy: when it is defeated, draw 2 cards. |
+| | SHOWDOWN | 4 | 2 | Every Instinct tick earned this turn counts double. |
+| **Technomancer** | TRANSFER | 0 | 1 | Move the energy on one follower to another. |
+| | BACKUP | 1 | 1 | Take a tactic card you have already played back into your hand. |
+| | CAPACITOR | 1 | 1 | Energy on your followers does not lapse at the end of this turn. |
+| | SALVAGE | 1 | 1 | Discard a card from your hand: the chosen follower gains 2 energy of its own element. |
+| | GRID LINK | 2 | 1 | This turn, energy on any follower can pay for any follower's attack. |
+| | UPLINK | 3 | 2 | For the rest of the battle you draw one more card each turn. |
+| **Mutator** | GROUND | 1 | 1 | Every harmful status on a follower is gone (as built). |
+| | SAMPLE | 0 | 1 | Draw a card for each harmful status on the enemies (3 at most). |
+| | REGROW | 1 | 1 | The chosen follower heals a quarter of its health. |
+| | ADAPT | 1 | 1 | The chosen follower cannot be given any status it has already had this battle. |
+| | CATALYST | 2 | 1 | Every harmful status on the enemies lasts one turn longer. |
+| | EVOLVE | 4 | 2 | Claim one extra Instinct upgrade (Energy or Tactic) now. |
+
+- **To settle before a build:** each option's Instinct level and cost (the agent's); the numbers (2 cards, a quarter, one turn, double); SHOOT's ammunition; what the three power levels are outside a battle and what can hurt the cube (`DEALT-CARDS.md` §6.4.66); the robots' side (`FACILITY-CIRCUIT.md` §4: does a robot have options of its own?); the class screen where four are chosen.
+- **Out of the game with this:** SMASH, HEALING SERUM, LINK (not among the six). They stay in the code until the new system is built.
+
 - **Changed from what is built, to fit the new system:** TRANSFER moved Ultimate charge; energy on a follower is what pays its attacks now, so the draft moves energy.
 - **Names to watch:** SURGE (once drafted for the Gunslinger) is CHANNELER's card kind now and is left out; CONDUIT is a CHANNELER card on the first sheet.
 - **Open, for the owner** (§11.10): whether a class has more than four to choose from; the levels and costs; how the three power levels refill; whether SHOOT's ammunition and the serum's item still count; what can still hurt the cube.
