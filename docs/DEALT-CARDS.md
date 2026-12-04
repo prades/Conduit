@@ -402,4 +402,10 @@ The owner gave the page's link on 2026-12-04. It is marked there "APPROVED DESIG
     - **A card takes effect at once** ("At once"; passed over: at END TURN, in order): only the creatures' attacks and moves are held for the play-out.
     - **The hand is discarded when your round ends** ("Discarded"; passed over: kept; energy kept and tactics go). *Open:* an energy card left unplaced: discarded too, or is this where the game attaches one to the highest-level creature (rule 9)?
     - **The cube's own option: any time in your round, once a round** ("Any time, once a round"; passed over: no limit; only at the start).
+70. **More answers** (2026-12-04, asked in a question box):
+    - **SHUFFLE costs the cube's option for the round** ("Costs the cube's option"; passed over: free like the rest, a creature's action). It costs no energy and no power level. *Answers §6.4.69's open note; replaces §6.4.64's "an action point".*
+    - **An energy card left unplaced is attached by the game** ("Auto-attached"; passed over: discarded too, kept in hand): to the highest-level creature, as rule 9 has it; the rest of the hand is discarded.
+    - **SHOOT costs a power level only** ("Power level only"): no ammunition in card battles.
+    - **No melee for the cube** ("No melee ignore it", of "or Malay", first answered "Or melee"): the cube plays one option a round, nothing more. *Closes §6.4.66's note.*
+    - **Rare cards can change the combo rules** ("Yes, rare cards can"; passed over: fixed rules; subclasses and options only). SHOWDOWN (§5d) is one such.
 

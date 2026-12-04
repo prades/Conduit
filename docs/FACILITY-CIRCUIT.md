@@ -221,6 +221,10 @@ What the Crystal hands over before the first challenge (§2.6, 1). The squad the
     - **A robot has head options of its own, a set by its style,** with three power levels, as the cube has (`DEALT-CARDS.md` §6.4.68; `INSTINCT-BATTLES.md` §5d). **Not drafted, not built.**
     - **Slowed is the same for enemies** (item 8): a creature is slowed, not frozen, and a slowed enemy loses an action for a turn. **Decided, not built.**
 
+12. **Answered 2026-12-04 (a question box):**
+    - **The name:** "I like the name circuit for the facility and the name of the game, maybe but not for the creatures or the robots name." So **Circuit is liked for the facility, and perhaps for the game itself; it is not the robots' name.** *Open:* what the robots and their challenge are called; whether the game is renamed (the owner's "maybe": nothing changes until they say).
+    - **The Crystal's defence in the tutorial becomes a robot battle** ("Becomes a robot battle"; passed over: stays creatures, decide later). **Decided, not built; it changes the tutorial** (`TUTORIAL.md`): to be designed (which robot, which forms, what a loss does there).
+
 ## 6. History
 - 2026-12-04: the owner's idea; this proposal written; the owner's direction: robots that send out 1 to 3 creatures (§2.1); then four answers: follower forms, only its creatures fight, at the very start of the tutorial, nothing lost on a loss; then: once the power is back, the Crystal's defence made robots, built now in the hexagon tile map, the final later.
 - 2026-12-04, later: **a robot plays by your rules** (the owner: "make sure that whenever we begin the development or complete development of the card battles, that the robots end up having the same sort of dynamics where they have a deck and they have creatures with certain amounts of action points. And they play out the battles by selecting creatures that would do damage."): a deck, creatures with action points, choosing the plays that do damage; kept in step with every change to the card battles (§2.1; §4, the rule and stage RI); its open details §5, 10.
