@@ -986,3 +986,9 @@ Designed by the owner the same day (§2.1 to §2.25: each follower's own basic a
    Another choice, or a level chooser?
 4. **The bosses' moves** are listed, not played on the stage (their fights are real time). Should the stage play them?
 5. **USE ATTACK**, a button beside the tap: keep it?
+
+## The Circuit: challengers across the facility (proposed 2026-12-04; `FACILITY-CIRCUIT.md` §5)
+1. **Who the challengers are:** creature champions, rival squads of followers, or both.
+2. **Where in the tutorial:** after the first evolution (in place of HUNT IN THE ARENA), at the start, or after the tutorial.
+3. **What a loss costs:** nothing, a card to the winner, or something small.
+4. **The name** ("the Circuit", the agent's), **the final** (where, against whom), **when to build** (now on today's battles, or after Instinct).
