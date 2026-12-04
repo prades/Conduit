@@ -24,7 +24,7 @@ The owner: **"I'm guessing there's going to be different types of robots, and th
 - **Robots of different types**, each standing **alone** in its room, with no creatures round it.
 - **Challenged, a robot sends out its creatures: 1, 2 or 3.**
 - **You battle that robot as a player:** your squad against its creatures. It plays them as you play yours.
-- *The agent's suggestion: each type of robot fights in one style, its archetype (`INSTINCT-BATTLES.md` §2.3a: VANGUARD fire, HUNTER ice, BLIGHT toxic, CHANNELER electric, BULWARK core, TRICKSTER flux, TIDE water), so a robot's look tells you what it plays. Its look is to be designed with the owner.*
+- **Each robot fights in a style of its own, at least one for each element** (the owner, 2026-12-04: "Yeah, there should be a whole array of different play styles and tactics for the different robots. At least one for each element."). The agent's first suggestion, one style per robot, its element's archetype (`INSTINCT-BATTLES.md` §2.3a), is the starting point; the styles are drafted in §2.8.
 - *Superseded by the owner's direction: the agent's three options of the same day (A creature champions, B rival squads, C both).*
 - **Its creatures are follower forms** (the owner, 2026-12-04, of three offered: "Follower forms"; passed over: the wild creatures, both). Forms like yours (FROST MAW, THUNDERHEAD and so on), on the other side; *the agent's: matching the robot's style*. Every form in the game can be someone's creature. The enemy side needs follower forms that fight there: new work.
 - **Only its creatures fight** (the owner, 2026-12-04, of two offered: "Only its creatures"; passed over: the robot acting too, with cards of its own). The robot stands back and commands; it takes no turn. **It has no health** (the owner, 2026-12-04: "I don't think the robots should have health. I mean, they are just comrades"): no bar, nothing hits it. **In a battle it steps back behind its creatures** (the owner, 2026-12-04: "move the robot back behind the fire brawler"): when the battle is laid out it glides to a free hex behind them, facing your squad, and walks back to its own spot when the battle ends (win, loss or run). *The agent's: the hex chosen (first free one 1.1 to 3.2 hexes behind, then to the sides) and its walking pace.*
@@ -89,6 +89,26 @@ Today's tutorial: find supplies → the junction → the module → repair → r
 
 The bosses (THE ANT QUEEN, THE TOXIC ANT QUEEN, VOLTWYRM) stay their own encounters; whether one also counts toward the Circuit is open.
 
+### 2.8 The robots' play styles (the owner, 2026-12-04: "Yeah, there should be a whole array of different play styles and tactics for the different robots. At least one for each element.")
+**Approved:** a whole array of play styles and tactics; **at least one robot for each element**. Every style still plays to do damage (§2.1: "selecting creatures that would do damage"); the style is how it gets there: whom it goes for, when it moves, blocks or heals, and when it spends what it has.
+
+**The styles (the agent's draft, not approved; to react to).** Each starts from its element's archetype (approved, `INSTINCT-BATTLES.md` §2.3a), so a robot plays the way its element's cards are meant to be played:
+
+| Element | Archetype (approved) | How its robot plays (draft) |
+|---|---|---|
+| Fire | VANGUARD: aggression, pressing forward | Always attacks; walks its creatures straight at yours, all on the nearest; never blocks. The simplest: the tutorial's first robot (§2.6). |
+| Ice | HUNTER: control, the weak point | Slows first, then all its creatures on the slowed one or the one of yours with least health, to finish it. |
+| Core | BULWARK: defence, holding the line | Holds its ground; a hurt creature blocks while the others strike; keeps its creatures side by side; strikes back at the one that hit it. |
+| Toxic | BLIGHT: statuses, wearing down | Spreads its poison over as many of yours as it can (the one without a status first), then wears them down. |
+| Electric | CHANNELER: energy, surges | Saves up for a turn or two, then a surge: second attacks and its Ultimate in one turn; stuns the strongest of yours first. |
+| Flux | TRICKSTER: position, disruption | Moves before it strikes: pulls one of yours away from the others and strikes the one out of position; slips away when hurt. |
+| Water | TIDE: pushes, the flow of the fight | Pushes yours apart and back, soaks them, washes off its own statuses; strikes after the push. |
+| Blossom | WARDEN: healing | Heals its hurt creatures first and outlasts you; strikes when they are well. |
+| Rock, metal, magnetic, light (to come) | BREAKER, FORGE, LODESTONE, BEACON (approved) | Their robots come with their forms. |
+
+- **More than one per element** (a "whole array"): a second robot of an element can play a variant of its style (for example a fire robot that burns everything rather than rushing). The variants are to be drafted when the robots are many (§4, R7).
+- **What can be built before Instinct:** whom it goes for, and when it blocks (today's enemies already block, `js/cardbattle.js` `_cbFoeBlocks`). Saving energy, a surge, its deck's cards and its action points come with Instinct's steps (§4, RI).
+
 ## 3. How it fits the new card system
 - **It is the source of a growing deck:** packs and signature cards are what Instinct's "a deck the player builds over time" (`INSTINCT-BATTLES.md` §2.1) needs.
 - **Signature cards are tactic cards of the challenger's style:** an archetype's best cards are earned, not bought.
@@ -141,6 +161,7 @@ The bosses (THE ANT QUEEN, THE TOXIC ANT QUEEN, VOLTWYRM) stay their own encount
    - **Step 4, the deck:** each robot a deck of its style (its signature card in it, §2.2); its hand drawn from it as yours is.
    - **Step 5, tactic cards:** it plays the tactic cards in its deck.
    - **Step 1, Instinct:** whether a robot earns Instinct as you do is open (§5, 10); today the enemies' side earns nothing (`INSTINCT-BATTLES.md` §9.1).
+   - **In each step, each robot in its style** (§2.8): its orders, its energy and its deck chosen its way.
 
 ## 5. Open questions (for the owner)
 1. ~~**Who are the challengers?**~~ *Answered 2026-12-04: robots of different types that send out 1 to 3 follower forms and stand back while they fight (§2.1).*
@@ -151,9 +172,10 @@ The bosses (THE ANT QUEEN, THE TOXIC ANT QUEEN, VOLTWYRM) stay their own encount
 5. **The final:** *decide later* (the owner, 2026-12-04).
 8. ~~**Should a robot's form stun, glitch or poison your followers?**~~ *Answered 2026-12-04 (built in `2026-11-17fp`, §4 R3):* stunned, it loses its next turn ("you should lose a turn whenever you get stunned"); poisoned, damage each turn; glitched, nothing until energy is placed in the fight (Instinct's step 3; then it costs one energy: "Glitching is like losing an energy"); and the freeze: "Actually, freezing is now called slowed, and it makes you have one less action point for one turn" (with one action a turn today, a lost turn). Still open: **whether the freeze is renamed slowed for creatures too** (a creature frozen by your ice hit still loses its turns until it thaws, and the 2D game's freeze is unchanged), and **whether a slowed enemy should also lose an action** (today a slow only shortens its walk).
 9. **Should a robot's form go for you (the cube) too?** The agent's choice for now: no, only your squad, as a creature's shot never hits you.
-10. **How a robot plays its deck** (§2.1, §4 RI; the owner, 2026-12-04: "selecting creatures that would do damage"): does it always take the play that does the most damage it can see, or does each style play its own way (a BULWARK blocking more, a TRICKSTER moving more)? Does it have exactly your action points (and the top Instinct level's extra one)? Does it earn Instinct? Who makes each robot's deck (the agent drafts, the owner approves)? Does it ever play a card that does no damage (a block, a heal, energy saved up)?
+10. **How a robot plays its deck** (§2.1, §4 RI; the owner, 2026-12-04: "selecting creatures that would do damage"): ~~always the most damage, or each style its own way?~~ *Answered: each robot a style of its own, at least one for each element ("a whole array of different play styles and tactics"; §2.8; the styles drafted, not approved).* Still open: does it have exactly your action points (and the top Instinct level's extra one)? Does it earn Instinct? Who makes each robot's deck (the agent drafts, the owner approves)? Does it ever play a card that does no damage (a block, a heal, energy saved up)?
 6. ~~**When to build**~~ *Answered: now, in the hexagon tile map (§2.6, §4).* Open: **how to get follower forms onto the other side** (§4): look-alikes first (enemy creatures wearing a form's body and stats, with simple attacks), the real forms done properly (every form's own attacks against you: the broad change), or wild creatures first with forms later.
 
 ## 6. History
 - 2026-12-04: the owner's idea; this proposal written; the owner's direction: robots that send out 1 to 3 creatures (§2.1); then four answers: follower forms, only its creatures fight, at the very start of the tutorial, nothing lost on a loss; then: once the power is back, the Crystal's defence made robots, built now in the hexagon tile map, the final later.
 - 2026-12-04, later: **a robot plays by your rules** (the owner: "make sure that whenever we begin the development or complete development of the card battles, that the robots end up having the same sort of dynamics where they have a deck and they have creatures with certain amounts of action points. And they play out the battles by selecting creatures that would do damage."): a deck, creatures with action points, choosing the plays that do damage; kept in step with every change to the card battles (§2.1; §4, the rule and stage RI); its open details §5, 10.
+- 2026-12-04, later: **a play style for each robot, at least one for each element** (the owner: "Yeah, there should be a whole array of different play styles and tactics for the different robots. At least one for each element."); the agent's draft of the styles, one per element from its archetype (§2.8), for the owner to react to.
