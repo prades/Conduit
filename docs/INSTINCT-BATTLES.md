@@ -21,7 +21,7 @@ The owner's rules. Each cites where it was said (`DEALT-CARDS.md` §6.1 is the c
 4. **Booster packs hold 8 cards: 4 energy cards and 4 others** (§6.4.12; today 4: 2 and 2), **at double today's price** (Pack 1 ◆100, Series 2 ◆150); **the 4 others mix tactic cards and the older equip cards** (STYLE, element, class, species, Player) by the pack's odds (§6.4.26).
 
 ### 2.2 A follower's own attacks
-5. Every follower always has its **Basic, Secondary and Ultimate** as its own cards; they are never in the deck (§6.1.11, §6.2.1). **Basic is free.** Secondary and Ultimate **cost energy**: a turn always has an attack.
+5. Every follower always has its **Basic, Secondary and Ultimate** as its own cards; they are never in the deck (§6.1.11, §6.2.1). **Basic is free.** Secondary and Ultimate **cost energy**: a turn always has an attack. **BLOCK is not among a follower's own cards: it comes only from the deck** (a BLOCK card, or a guard tactic card such as PERFECT BLOCK, COUNTER, COVER; the owner, §6.4.54). **MOVE is always there** (§2.4).
 6. **No charging** (§6.1.13, §6.3.1): "The idea of charging will just be based on if you have the energy and if you have to wait a turn to gather the energy." No attack waits a turn by itself.
 7. **The Ultimate costs energy kept on the follower: 5 to 9 by its form** (§6.4.4; the first word was 7, §6); **the Secondary 1 to 3 by its form. Each form's two costs are drafted by the agent in a balance pass and reviewed by the owner before they go in** (§6.4.24). *Replaces the Ultimate meter of `CARD-BATTLES.md` §2.11 and the deal by its chance (`DEALT-CARDS.md` §4.1).*
 
@@ -120,6 +120,7 @@ Paid by the follower the card is played on, from the energy on it (§2.9, §2.10
 - [ ] Energy of the follower's element stays on it across turns; energy of another element is gone at the turn's end whether or not it was spent.
 - [ ] A follower's Secondary is playable only when its energy covers the cost; its Ultimate only at its form's cost (5 to 9); its Basic always.
 - [ ] Each follower, and the cube, has one action point a turn, shown on the screen; an order spends it and a second is refused; a card marked free of an action point spends none; placing energy spends none.
+- [ ] A follower can BLOCK only with a BLOCK card or a guard tactic card from the hand; with none in the hand it cannot block.
 - [ ] A Brawler's or Technician's primary does only physical damage; a Mage's keeps its element; a STYLE or tactic card can give a primary elemental damage.
 - [ ] Matching energy on a follower raises its Secondary's and Ultimate's damage and nothing else.
 - [ ] In the play-out, an attack whose target is gone takes the nearest enemy in reach; with none, it is lost and its energy comes back.
@@ -186,12 +187,12 @@ Every lever the new battle has, as the rules of §2 leave it. A card, a STYLE ca
 ## 5c. Luck (the owner's direction, 2026-12-04, `DEALT-CARDS.md` §6.4.51; the agent's drafts, none approved)
 **The ask:** a primary attack's status is a one-in-four chance (as built: 25% a hit, each hit its own roll), and **cards that influence chance**: a luck system.
 **The rolls there are to bend** (the game's, today): a primary's status (25%; SUNDEW 100%, FROST MAW 50%); an equip card's "15% per hit to burn" and its kin (Pack 1's Precision cards, the species' Precision cards); GAMBLER's 60% or 160%; the enemies' block (a tank 35%, a striker 15%); BLIND's miss; a crit, if one is ever made. In the new battle also: the Ultimate's old draw by its meter is gone, so luck does not touch the deal unless a card says so.
-**The system, proposed:** every follower has **LUCK**, 0 by default, a number of percentage points added to each of its chance rolls (+10 LUCK: a primary's status 35%, CINDERBRAND 25%, GAMBLER's high roll 60%); the squad's **FORTUNE** adds to everyone's. Shown as a small die on the follower's card. Luck also lowers an enemy's rolls against it by the same points (its block, its own statuses).
+**The system (the owner, 2026-12-04, §6.4.52, §6.4.53):** **one LUCK for the squad**, like Instinct, 0 by default: percentage points added to every chance roll a follower makes (+10 LUCK: a primary's status 35%, CINDERBRAND 25%, GAMBLER's high roll 60%). **A status that only luck carried over earns no Instinct tick**: the roll is read against the base chance first. *The agent's, open: whether LUCK also lowers the enemies' rolls; whether it resets each battle (as Instinct does: the agent assumes yes); the enemies' own luck (asked, not yet answered).*
 **Cards, drafted:**
-- STYLE: **FOUR-LEAF** (+10 LUCK, Refined), **RABBIT'S FOOT** (+20 LUCK, Prototype), **LOADED DICE** (GAMBLER's high roll is 75%, not 50%), **CHARMED** (an enemy's rolls against it −15), **JINX** (its hits lower the enemy's LUCK by 10 a turn, stacking).
+- STYLE: **FOUR-LEAF** (+10 LUCK to the squad while worn, Refined), **RABBIT'S FOOT** (+20, Prototype), **LOADED DICE** (GAMBLER's high roll is 75%, not 50%), **CHARMED** (an enemy's rolls against its wearer −15; only if LUCK is let touch the enemies), **JINX** (its hits lower the enemy's rolls by 10 a turn, stacking; the same condition).
 - Tactic: **LUCKY STRIKE** (cost 1, electric CHANNELER: its next primary's status is certain), **FORTUNE'S FAVOUR** (cost 2, light BEACON when LIGHT exists; until then any: the squad has +20 FORTUNE this turn), **SNAKE EYES** (cost 1, toxic BLIGHT: one enemy's next roll fails), **HOT STREAK** (cost 2, fire VANGUARD: each status it lands this turn adds +10 LUCK to it for the battle, to +30).
 - An energy card with a rider: **LUCKY PENNY** (= 1 of its element; placed: +5 LUCK for the battle).
-*Open: the numbers; whether LUCK touches Instinct (a status landed by luck still earns its half tick: yes, the agent reads); whether the enemies have luck of their own.*
+*Open: the numbers; whether the enemies have luck of their own; whether LUCK lowers their rolls.*
 
 ## 5b. Subclass identities for the new battle (drafted 2026-12-04 at the owner's ask, "draft sort of archetypes for the mollusks and all the different subclasses, and give them all unique characteristics that have to deal with the new card battle dynamics"; **approved, all five: "Those are good, keep all five"**, §6.4.44; the numbers provisional)
 Each subclass keeps its damage row (`COMBAT.md` §7) and gets **a trait of its own in the card battle**: a passive, an Instinct hook, an energy hook. One idea each per lever, so a subclass reads at a glance.
