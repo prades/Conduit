@@ -1542,7 +1542,7 @@ function cardBattleCover(target, source) {   // COVER: the follower that takes t
 //              Step 1's stand-ins, with today's cards (the energy hand is step 3): ENERGY fills every follower's Ultimate meter by INSTINCT.energy; TACTIC deals every follower one more card a round for
 //              the rest of the battle. The top level's extra action point (§2.5, level 5) comes with the action points of step 2.
 //   THE STRIP  under the turn's banner: INSTINCT · LV n · the ticks toward the next as pips. A tick earned says +1 (or +½) over the squad.
-// THE SWITCH: CARD_BATTLE.instinct, off unless the address has ?instinct (js/config.js enginePlan; the owner: off until he says otherwise); the tests turn it on. Every number is the agent's, provisional, but the owner's 3 ticks a level and the half tick.
+// THE SWITCH: CARD_BATTLE.instinct (js/config.js enginePlan reads the address). Off unless the address had ?instinct from build 2026-11-17fn to fs; THE GAME'S BATTLES since 2026-11-17fu (the owner, 2026-12-04: "Instinct in main no switch"): the plain address over the web has it, ?instinct=off is the way back; the tests turn it on themselves. Every number is the agent's, provisional, but the owner's 3 ticks a level and the half tick.
 CARD_BATTLE.instinct = typeof ENGINE_PLAN !== "undefined" && !!ENGINE_PLAN && ENGINE_PLAN.instinct === true;   // (js/config.js enginePlan reads the address; nothing else does)
 const INSTINCT = { perLevel: 3, status: 0.5, energy: 25, hands: 3, archetype: { brawler: "fire", sniper: "electric", camper: "core" } };
 function _cbInstFresh() { return { ticks: 0, level: 0, pending: 0, el: {}, hand: 0, picks: [] }; }
@@ -1835,7 +1835,7 @@ function _cbAllCards(f) {
 //   GROUND (Mutator)         one follower: every harmful status on it is gone (burn, poison, stun, glitch, sleep, freeze, slow, disorient, weakness, shred, blind, venom)
 // THE AGENT'S, PROVISIONAL: every number and word; LINK's hits are the cube's (no follower's meter, FOCUS or tactic card on them); GROUND costs the cube nothing but its turn (what a status
 // should do to the cube is the owner's to say, §5.9); the other five cards of §3.3 are not built.
-CARD_BATTLE.conduit = { on: true, link: 1 };
+CARD_BATTLE.conduit = { on: false, link: 1 };   // SWITCHED OFF (the owner, 2026-12-04, build 2026-11-17ft: "Switch them off now"): the cube's part is to be a new system, four class options opened from its head, paid with its own energy, by Instinct level (docs/DEALT-CARDS.md §6.4.65, §6.4.66). The code and its checks stay; the tests turn it on.
 const CARD_CONDUIT = {
     link:     { name: "LINK", cls: "gunslinger", pick: 2, fx: "Drop it on two followers, one then the other: every enemy on the hexes between them is hit by both, each in its element." },
     transfer: { name: "TRANSFER", cls: "technomancer", pick: 2, fx: "Drop it on one follower, then another: the first's Ultimate charge moves to the second." },

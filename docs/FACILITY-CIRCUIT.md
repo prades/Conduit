@@ -190,7 +190,7 @@ What the Crystal hands over before the first challenge (§2.6, 1). The squad the
 5. **R5 · The 3D view both ways:** the attacks' effects aimed by side, and a mark that shows a form is the robot's.
 6. **R6 · The tutorial on the hexagon floor:** the first robot once the power is back; the Crystal's defence by robots.
 7. **R7 · More robots and styles, the board, signature cards, rematch rewards, the marks saved; the final** (later).
-8. **RI · The robots play by Instinct's rules, step by step with it** (the owner, 2026-12-04, §2.1; not built: Instinct's steps are behind `?instinct`, built by another branch, `INSTINCT-BATTLES.md` §9). For each of Instinct's steps, the same for a robot's side:
+8. **RI · The robots play by Instinct's rules, step by step with it** (the owner, 2026-12-04, §2.1; not built: Instinct's steps 1 to 3 are **the game's battles since `2026-11-17fu`**, built by another branch, `INSTINCT-BATTLES.md` §9; so a player's battle against a robot runs by Instinct's rules on the player's side only, the robot's forms charging and paying nothing until this stage). For each of Instinct's steps, the same for a robot's side:
    - **Step 2, the planned turn and action points:** each of its forms has the action points yours have; in the enemies' turn the robot gives its orders, choosing which forms act and with which attack, for damage; they play out one after another as yours do.
    - **Step 3, energy in the hand:** it draws energy and attaches it to its forms; a second attack or an Ultimate by its cost, the Ultimate at 7 (replacing R4's "today's rules").
    - **Step 4, the deck:** each robot a deck of its style (its signature card in it, §2.2); its hand drawn from it as yours is.
@@ -211,6 +211,16 @@ What the Crystal hands over before the first challenge (§2.6, 1). The squad the
 10. **How a robot plays its deck** (§2.1, §4 RI; the owner, 2026-12-04: "selecting creatures that would do damage"): ~~always the most damage, or each style its own way?~~ *Answered: each robot a style of its own, at least one for each element ("a whole array of different play styles and tactics"; §2.8; the styles approved: "Perfect!").* Still open: does it have exactly your action points (and the top Instinct level's extra one)? Does it earn Instinct? Who makes each robot's deck (the agent drafts, the owner approves)? Does it ever play a card that does no damage (a block, a heal, energy saved up)?
 11. **The decks** (§2.9, §2.10; the agent's drafts): 20 cards (10 energy, 10 tactic) and at most 3 of a card? Each robot's signature its element's card? BLOCK's energy cost? (The BLIGHT and TIDE cards and NOXIOUS CLOUD: approved, `INSTINCT-BATTLES.md` §2.6b.) ~~Should SOAKED cost one of yours its turn, as a slow does?~~ (answered 2026-12-04: no slow; a 25% chance each turn while soaked, either side.) A new name for core's LODESTONE rider? FROST LOCK's two turns? The starter's five-element energy mix?
 6. ~~**When to build**~~ *Answered: now, in the hexagon tile map (§2.6, §4).* Open: **how to get follower forms onto the other side** (§4): look-alikes first (enemy creatures wearing a form's body and stats, with simple attacks), the real forms done properly (every form's own attacks against you: the broad change), or wild creatures first with forms later.
+
+11. **Answered 2026-12-04 (asked one by one; `DEALT-CARDS.md` §6.4 holds the card system's):**
+    - **When in the tutorial:** once the power is back (item 2's reading confirmed). *Still open:* whether the Crystal's defence stays a fight against creatures.
+    - **A robot's forms go only for your followers,** never the cube (item 9: as built).
+    - **A robot earns Instinct too,** by the player's rules (item 10).
+    - **A robot has its own count of action points,** not exactly the player's (item 10; passed over: "Exactly mine"). *Open:* the count for each robot.
+    - **A robot plays cards that do no damage by its style** (a defensive one blocks and heals, an aggressive one only attacks; item 10).
+    - **Each robot's deck: the agent drafts, the owner approves** (item 10).
+    - **A robot has head options of its own, a set by its style,** with three power levels, as the cube has (`DEALT-CARDS.md` §6.4.68; `INSTINCT-BATTLES.md` §5d). **Not drafted, not built.**
+    - **Slowed is the same for enemies** (item 8): a creature is slowed, not frozen, and a slowed enemy loses an action for a turn. **Decided, not built.**
 
 ## 6. History
 - 2026-12-04: the owner's idea; this proposal written; the owner's direction: robots that send out 1 to 3 creatures (§2.1); then four answers: follower forms, only its creatures fight, at the very start of the tutorial, nothing lost on a loss; then: once the power is back, the Crystal's defence made robots, built now in the hexagon tile map, the final later.
