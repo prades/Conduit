@@ -4,6 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-04
 
+### Build `2026-11-17fl` · branch `claude/zen-cerf-3m8mq5` · a primary attack's status is worded as the chance it is
+- **The ask** (the owner, 2026-12-04): a primary attack's status "says like every fourth shot inflicts the status; let's make that one in four shots like a chance system." It already was (`js/combat.js` PRIMARY_STATUS_CHANCE, 25% a hit, each hit its own roll): only the card's words said "1 hit in 4". Asked: "Yes: '25% chance: stunned'."
+- **What it does:** the attack card says `25% chance: stunned 1 turn` (the Frost Maw `50% chance`, the Sundew `always`). No rule changed. `js/cardshapes.js` `_csEveryday`, `tests/cardbattle.js`.
+- **Verified:** `tests/cardbattle.js`, `tests/bundle.js`. **Not seen on an iPad.**
+
 ### Build `2026-11-17fk` · branch `claude/zen-cerf-3m8mq5` · every equip card has a symbol
 - **The ask** (the owner, 2026-12-04): "I want to update all the artwork"; of the sheet of proposed symbols: "Just integrate it in to the game."
 - **What it does:** the 121 equip cards show a symbol on a six-sided plate on the CARDS screen (the big card and the small ones), in place of the crystal, the cube or the baked item: element cards in their element's colour, species cards in their species', class cards in their class's, Player cards their class's symbol in the role's element colour. The symbols are game-icons.net's (CC BY 3.0, credited on the screen already). `docs/DEALT-CARDS.md` §4.8.
