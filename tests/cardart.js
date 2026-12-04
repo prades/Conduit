@@ -36,7 +36,7 @@ function findChromium() {
 const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(async function(){
   var out = {}, wait = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
   var $ = function(s){ return document.querySelector(s); }, $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
-  var art = function(el){ return el ? (Array.prototype.slice.call(el.classList).filter(function(c){ return /^ca[tgc]-/.test(c); }).join(' ')) : null; };
+  var art = function(el){ return el ? (Array.prototype.slice.call(el.classList).filter(function(c){ return /^ca[tgci]-/.test(c); }).join(' ')) : null; };
   var tex = function(el){ return el ? getComputedStyle(el).getPropertyValue('--tex').trim().slice(0, 30) : ''; };
   var want = function(f){ var sp = f.evolved && EQUIP_FORM_SUBCLASS[f.evolved]; return 'cat-f-' + f.element + '-' + ({ brawler: 'brawler', sniper: 'mage', camper: 'technician', hybrid: 'brawler' })[f.role] + (sp ? '-' + sp : ''); };   // (an evolved form of a species has its species' layer too: Part 2)
   var hit = function(el){ var r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, h = document.elementFromPoint(x, y); return !!h && (h === el || el.contains(h)); };
@@ -74,7 +74,7 @@ const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(a
     var measureCard = function(el){
       var nm = el.querySelector('.cd-name'), c = Object.values(equipCards()).filter(function(x){ return nm && x.name === nm.textContent; })[0], face = el.querySelector('.cd-art > .cd-slab > .cd-face'), t = el.querySelector('.cd-tex'), g = el.querySelector('.cd-gem'), chip = el.querySelector('.cd-face > .cd-chip'), ar = el.querySelector('.cd-art').getBoundingClientRect(), cr = chip ? chip.getBoundingClientRect() : null;
       var enGem = el.querySelector('.cd-face > .cd-en > img.ew-gem'), enMo = el.querySelector('.cd-face > .cd-en > .ew-w > .ew-mo'), elMatch = (el.className.match(/\\bel-([a-z]+)\\b/) || [, null])[1];   // (its world and its 3D gem: js/energygem.js)
-      var enName = (el.querySelector('.cd-name') || {}).textContent || '', elFromName = (enName.match(/^(FIRE|ELECTRIC|ICE|FLUX|CORE|TOXIC|BLOOM)\\s+ENERGY$/) || [,''])[1].toLowerCase().replace('bloom', 'blossom');   // (\\b and \\s: this is in a template string)
+      var enName = (el.querySelector('.cd-name') || {}).textContent || '', elFromName = (enName.match(/^(FIRE|ELECTRIC|ICE|FLUX|CORE|TOXIC|BLOOM|WATER)\\s+ENERGY$/) || [,''])[1].toLowerCase().replace('bloom', 'blossom');   // (\\b and \\s: this is in a template string)
       return { energy: /^ENERGY/.test((el.querySelector('.cd-kind') || {}).textContent || ''), enLayer: !!el.querySelector('.cd-face > .cd-en'), enWorld: Array.prototype.map.call(el.querySelectorAll('.cd-face > .cd-en > .ew-w > *'), function(x){ return x.className; }).join('|'), enGemSrc: enGem ? enGem.getAttribute('src') : '', enAnim: [enGem, enMo].map(function(x){ return x ? getComputedStyle(x).animationName : ''; }).join(' '), enState: [enGem, enMo].map(function(x){ return x ? getComputedStyle(x).animationPlayState : ''; }).join(' '), crystal: g ? getComputedStyle(g).display : '', enCls: el.classList.contains('en'), enEl: elMatch, cardEl: (c && c.el) ? c.el : (elFromName || null),
         name: nm && nm.textContent, kind: c ? c.kind : null, match: c ? c.match : null, aura: c && c.aura ? c.aura.el : null, face: !!face, parts: ['.cd-tex', '.cd-frame', '.cd-top .cd-rar', '.cd-glow', '.cd-shadow', '.cd-gem', '.cd-holo.ghost', '.cd-holo:not(.ghost)', '.cd-emit.l', '.cd-emit.r', '.cd-back'].filter(function(s){ return !el.querySelector(s); }),
         names: el.querySelectorAll('.cd-name').length, kinds: el.querySelectorAll('.cd-kind').length, texts: el.querySelectorAll('.cd-text').length, chips: el.querySelectorAll('.cd-chip').length, ghost: (el.querySelector('.cd-holo.ghost .cd-gn') || {}).textContent, ghostHidden: (el.querySelector('.cd-holo.ghost') || { getAttribute: function(){ return null; } }).getAttribute('aria-hidden'),
@@ -122,7 +122,7 @@ function measure(w, h) {
 
     group('THE TEXTURES: one for each element and each class, drawn the same on every load');
     await check('every element of the game has a texture, and every class (a follower\'s role) has one: brawler impact cracks, mage facets, technician circuit traces', () => {
-        same(J('CARD_ART_ELEMENTS.slice().sort().join()'), J('ELEMENTS.filter(e => !e.none).map(e => e.id).sort().join()'), 'the elements (NO ELEMENT has no texture: no element, no colour, build 2026-11-09s)');
+        same(J('CARD_ART_ELEMENTS.slice().sort().join()'), J('ELEMENTS.filter(e => !e.none).map(e => e.id).sort().join()'), 'the elements (NO ELEMENT has no texture: no element, no colour, build 2026-11-09s; WATER\'s since stage 4, docs/WATER-LINE.md)');
         same(J('CARD_ART_CLASSES.join()'), 'brawler,mage,technician', 'the classes');
         for (const k of J('CARD_ART_ELEMENTS.concat(CARD_ART_CLASSES)')) ok(J(`cardArtTexture(${JSON.stringify(k)}).length`) > 300, k + ' has no drawing');
         same(J('[cardArtClassOfRole("brawler"), cardArtClassOfRole("sniper"), cardArtClassOfRole("camper"), cardArtClassOfRole("hybrid"), cardArtClassOfRole("boss")].join()'), 'brawler,mage,technician,brawler,', 'a role\'s class (sniper is the MAGE, camper the TECHNICIAN, a hybrid a brawler)');
@@ -178,7 +178,7 @@ function measure(w, h) {
         same(J('cardArtFaceClass({ kind: "element", match: "fire" })'), 'cat-c-fire', 'an element card');
         same(J('cardArtFaceClass({ kind: "class", match: "sniper" })'), 'cat-c-mage', 'a mage card'); same(J('cardArtFaceClass({ kind: "class", match: "camper" })'), 'cat-c-technician', 'a technician card'); same(J('cardArtFaceClass({ kind: "class", match: "brawler" })'), 'cat-c-brawler', 'a brawler card');
         same(J('cardArtFaceClass({ kind: "player" })'), '', 'a Player card'); same(J('cardArtFaceClass({ kind: "subclass", match: "drone" })'), 'cat-c-drone', 'a species card'); same(J('cardArtFaceClass({ kind: "subclass", match: "plasma" })'), '', 'a species with no look'); same(J('cardArtFaceClass(null)'), '', 'no card');
-        same(J('cardArtObjectClass({ kind: "class" }, "#8fe3ff")'), 'cac-8fe3ff', 'a class card\'s cube'); same(J('cardArtFaceClass(EQUIP_CARDS.winter_crown) + "|" + cardArtObjectClass(EQUIP_CARDS.winter_crown, _cdKindCol(EQUIP_CARDS.winter_crown)) + "|" + _cdKindCol(EQUIP_CARDS.pressure_spur) + "|" + _cdKindCol({ kind: "player" })'), 'cat-c-mage|cac-99ddff|#8fe3ff|#ffe733', 'an ice aura (the Mage\'s texture, the cube in ice), an opportunity card (cyan), a Player card (gold)'); same(J('cardArtObjectClass({ kind: "element" }, "#ff3300")'), 'cag-ff3300', 'an element card\'s crystal');
+        same(J('cardArtObjectClass({ kind: "class" }, "#8fe3ff")'), 'cac-8fe3ff', 'a class card\'s cube'); same(J('cardArtFaceClass(EQUIP_CARDS.winter_crown) + "|" + cardArtObjectClass(EQUIP_CARDS.winter_crown, _cdKindCol(EQUIP_CARDS.winter_crown)) + "|" + _cdKindCol(EQUIP_CARDS.pressure_spur) + "|" + _cdKindCol({ kind: "player" })'), 'cat-c-mage|cai-winter_crown|#8fe3ff|#ffe733', 'an ice aura (the Mage\'s texture, its symbol since build 2026-11-17fk), an opportunity card (cyan), a Player card (gold)'); same(J('cardArtObjectClass({ kind: "element" }, "#ff3300")'), 'cag-ff3300', 'an element card\'s crystal');
         for (const c of J('Object.values(EQUIP_CARDS).map(c => [c.id, c.kind, c.match])')) if (c[1] === 'element' || c[1] === 'class' || c[1] === 'subclass') ok(J(`cardArtFaceClass(EQUIP_CARDS[${JSON.stringify(c[0])}])`), c[0] + ' has no texture');
     });
     await check('a follower wears its element\'s texture under its class\'s (a hybrid a brawler\'s); a clone, something that is not a follower, or one with no element or role, none', () => {
@@ -265,7 +265,7 @@ function measure(w, h) {
             ok(en.length >= 2, 'no energy cards measured: ' + en.length);
             for (const c of en) {
                 ok(c.enLayer && c.enCls, c.name + ' has no energy layer: ' + JSON.stringify([c.enLayer, c.enCls]));
-                ok(['fire', 'ice', 'electric', 'flux', 'core', 'toxic', 'blossom'].includes(c.cardEl), c.name + '\'s element is not read from its name: ' + c.cardEl);
+                ok(['fire', 'ice', 'electric', 'flux', 'core', 'toxic', 'blossom', 'water'].includes(c.cardEl), c.name + '\'s element is not read from its name: ' + c.cardEl);
                 same(c.enEl, c.cardEl, c.name + ' has no el-' + c.cardEl + ' class (reads "' + c.enEl + '")');
                 same(c.enWorld, 'ew-bg|' + (c.cardEl === 'electric' ? 'ew-bo|' : '') + 'ew-mo ' + (UP.includes(c.cardEl) ? 'up' : 'down'), c.name + '\'s world');
                 ok(new RegExp('^img/cards/energy_' + c.cardEl + '\\.(png|webp)(\\?v=[0-9a-f]+)?$').test(c.enGemSrc), c.name + '\'s gem is not its element\'s picture: ' + c.enGemSrc);
@@ -280,10 +280,12 @@ function measure(w, h) {
         await check('an element card wears its element\'s texture and the crystal, a class card its class\'s and the cube (an aura\'s in its element\'s colour), a species card its species\' texture and the crystal in its colour (Part 2), a Player card no texture and the crystal', () => {
             const role = { brawler: 'brawler', sniper: 'mage', camper: 'technician' }, spCol = J('CARD_ART.species');
             for (const c of T.cards) {
-                if (c.kind === 'element') { same(c.tex, 'cat-c-' + c.match, c.name); ok(/^cag-/.test(c.gem), c.name + ' has no crystal: ' + c.gem); }
-                else if (c.kind === 'class') { same(c.tex, 'cat-c-' + role[c.match], c.name); same(c.gem, 'cac-' + (c.aura ? { fire: 'ff3300', electric: 'ffee33', ice: '99ddff', flux: '9933ff', core: '00ccaa', toxic: '66ff66' }[c.aura] : '8fe3ff'), c.name + '\'s cube'); }
-                else if (c.kind === 'subclass') { same(c.tex, 'cat-c-' + c.match, c.name); same(c.gem, 'cag-' + spCol[c.match].slice(1), c.name + '\'s crystal'); }
-                else { same(c.tex, '', c.name + ' (' + c.kind + ') has a texture'); ok(/^cag-/.test(c.gem), c.name + ' has no crystal'); }
+                // (since build 2026-11-17fk every equip card shows its symbol on a plate, cai-<id>, in place of the crystal or the cube: js/cardicons.js; the owner, 2026-12-04, "update all the artwork"; a test card, with no symbol, keeps the crystal)
+                const sym = /^cai-/.test(c.gem) || /^cag-/.test(c.gem);
+                if (c.kind === 'element') { same(c.tex, 'cat-c-' + c.match, c.name); ok(sym, c.name + ' has no picture: ' + c.gem); }
+                else if (c.kind === 'class') { same(c.tex, 'cat-c-' + role[c.match], c.name); ok(/^cai-/.test(c.gem) || /^cac-/.test(c.gem), c.name + '\'s picture: ' + c.gem); }
+                else if (c.kind === 'subclass') { same(c.tex, 'cat-c-' + c.match, c.name); ok(sym, c.name + '\'s picture: ' + c.gem); }
+                else { same(c.tex, '', c.name + ' (' + c.kind + ') has a texture'); ok(sym, c.name + ' has no picture: ' + c.gem); }
             }
             ok(T.cards.some(c => c.kind === 'element') && T.cards.some(c => c.kind === 'class' && !c.aura) && T.cards.some(c => c.aura) && T.cards.some(c => c.kind === 'player') && T.cards.some(c => c.kind === 'subclass'), 'not every kind was shown');
         });

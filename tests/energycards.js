@@ -166,6 +166,16 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.before, 0, 'your stock before'); same(r.ok.join(), 'true,true', 'exiled'); same(JSON.stringify(r.after), '{"fire":2,"ice":1}', 'your stock after'); same(r.slots.join('|'), '|,,', 'their slots');
     });
 
+    group('WATER (docs/WATER-LINE.md stage 4)');
+    check('a WATER card exists: held, slotted, saved and drawn with its glyph, gem and world; never dealt in a pack (water stays unfound till stage 5)', () => {
+        const r = J(`(function(){ __clear(); const e = __mk('brawler', 'water'); e.evolved = 'hydrastone'; energyEvolved(e); const add = energyAdd('water', 2), put = energyPut(e, 0, 'water');
+            const card = energyCardOf('water'); let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, dealt = {}; for (let i = 0; i < 3000; i++) for (const x of energyPackRoll(rnd, 2)) dealt[x] = 1;
+            return { add, put, slot: energySlots(e)[0], saved: energySaveCollect(), name: card && card.name, glyph: !!ENERGY_GLYPHS.water, world: !!ENERGY_WORLD.water, dealt: !!dealt.water, found: elementsFound().includes('water') }; })()`);
+        same(JSON.stringify([r.add, r.put, r.slot, r.saved, r.name]), '[true,true,"water",{"water":1},"WATER ENERGY"]', 'held, slotted, saved, named');
+        same(JSON.stringify([r.glyph, r.world, r.dealt, r.found]), '[true,true,false,false]', 'its glyph and world; not dealt, not found');
+        ok(fs.existsSync(path.join(ROOT, 'img/cards/energy_water.png')), 'its gem (design/cards/energy/bake.js)');
+    });
+
     console.log(failures ? `\n${failures} FAILING\n` : '\nall passing\n');
     process.exit(failures ? 1 : 0);
 })();

@@ -33,19 +33,24 @@ const CARD_ULTS = {   // kind: its shape; reach: how far its card may be dropped
     jellyram:     { kind: "self", lasts: "sta" },                                                                                     // JELLY SHIELDS: no squares
     gooproxy:     { kind: "copies", reach: () => ULT_PROXY.reach, lasts: "sta" },                                                     // PROXY SWARM: its copies' squares
     coralcrab:    { kind: "wall", reach: () => TECH_AB.pillar.reach, lasts: "sta" },                                                  // REEF PILLAR: its wall's squares
+    // THE WATER LINE'S (docs/WATER-LINE.md stage 3; the agent's readings, from the nearest Ultimates': TIDAL WAVE as WAVE MAKER's cone, one wave from where it stands; RAIN STORM over every enemy of the
+    // battle, "the whole fight", a field a turn's worth at a time; BUBBLE FLOOD as ICE RINK's ring round it)
+    hydrastone:   { kind: "cone", reach: () => ULT_TIDAL.reach, wave: () => ULT_TIDAL },                                            // TIDAL WAVE
+    tidestrider:  { kind: "all", lasts: "win" },                                                                                      // RAIN STORM: every enemy of the battle
+    divepod:      { kind: "ring", r: () => ULT_BUBBLE.radius, lasts: "win" },                                                         // BUBBLE FLOOD
 };
 for (const k in CARD_ULTS) CARD_ULTS[k].ult = true;
 const CARD_ULT = {
     netReach: 6,                              // squares from the Spider its network's tile may be (the agent's, approved with the page)
     netPods: [[0, -2], [-2, 1], [2, 1]],      // its three pods round that tile, each 2 squares from it (the same)
 };
-const _CU_LAST = { thunderstorm: "win", whiteout: "win", icerink: "win", shardvortex: "win", eventhorizon: "win", meteorrain: "win", toxicpuddle: "win", thicket: "win", circuit: "win", toxicnet: "win", abszero: "sta", consume: "sta", jellyshield: "sta" };   // what an Ultimate leaves, and its clock
-const _CU_BUSY = { wavemaker: 1, hoverdrift: 1, skinkloop: 1 };   // what an Ultimate is still doing: its turn waits for it
-const _CU_NAME = { thunderstorm: "THUNDERSTORM", whiteout: "WHITEOUT", icerink: "ICE RINK", shardvortex: "SHARD VORTEX", eventhorizon: "EVENT HORIZON", meteorrain: "METEOR RAIN", toxicpuddle: "TOXIC PUDDLE", thicket: "PINK THICKET", circuit: "LIGHTNING CIRCUIT", toxicnet: "CONTAMINATION NETWORK" };
+const _CU_LAST = { rainstorm: "win", bubbleflood: "win", thunderstorm: "win", whiteout: "win", icerink: "win", shardvortex: "win", eventhorizon: "win", meteorrain: "win", toxicpuddle: "win", thicket: "win", circuit: "win", toxicnet: "win", abszero: "sta", consume: "sta", jellyshield: "sta" };   // what an Ultimate leaves, and its clock
+const _CU_BUSY = { tidalwave: 1, wavemaker: 1, hoverdrift: 1, skinkloop: 1 };   // what an Ultimate is still doing: its turn waits for it
+const _CU_NAME = { rainstorm: "RAIN STORM", bubbleflood: "BUBBLE FLOOD", thunderstorm: "THUNDERSTORM", whiteout: "WHITEOUT", icerink: "ICE RINK", shardvortex: "SHARD VORTEX", eventhorizon: "EVENT HORIZON", meteorrain: "METEOR RAIN", toxicpuddle: "TOXIC PUDDLE", thicket: "PINK THICKET", circuit: "LIGHTNING CIRCUIT", toxicnet: "CONTAMINATION NETWORK" };
 function _cuTurn() { return Math.round(60 * CARD_BATTLE.turnSec); }   // a turn of an Ultimate's own time, frames (§2.21)
 function cardUltDef(f) { return f && f.evolved && CARD_ULTS[f.evolved] ? CARD_ULTS[f.evolved] : null; }
 // where an Ultimate's card is dropped (js/cardshapes.js cardShapeAim asks for the kinds that are only here)
-function cardUltAim(def) { const k = def.kind; return k === "rain" || k === "net" ? "tile" : k === "swallow" || k === "self" || k === "copies" ? "any" : "foe"; }
+function cardUltAim(def) { const k = def.kind; return k === "rain" || k === "net" ? "tile" : k === "swallow" || k === "self" || k === "copies" || k === "all" ? "any" : "foe"; }
 
 // ── THE SHAPES that only the Ultimates have (js/cardshapes.js cardShapeFor: its own cases first, then these). C: { f, A, foes, E, T, q, V, bad } as there. ──
 function cardUltShape(def, S, C) {
@@ -57,8 +62,8 @@ function cardUltShape(def, S, C) {
         S.land = land; S.hit = _csDisc(land[0], land[1], V(def.r), true).filter(c => floorSees(land, c) && !(c[0] === A[0] && c[1] === A[1]));
         S.main = E; S.mask = _csOn(foes, S.hit); if (S.mask.indexOf(E) < 0) S.mask.push(E); S.aim = [E];
         break; }
-    case "cone": {   // (WAVE MAKER: a wave from where it stands, then one from each place it moves up to: every square a wave can reach)
-        const W = ULT_WAVE, L = Math.hypot(q[0] - A[0], q[1] - A[1]) || 1, ux = (q[0] - A[0]) / L, uy = (q[1] - A[1]) / L, seen = new Set();
+    case "cone": {   // (WAVE MAKER: a wave from where it stands, then one from each place it moves up to: every square a wave can reach. TIDAL WAVE: its one wave, def.wave)
+        const W = def.wave ? def.wave() : ULT_WAVE, L = Math.hypot(q[0] - A[0], q[1] - A[1]) || 1, ux = (q[0] - A[0]) / L, uy = (q[1] - A[1]) / L, seen = new Set();
         for (let k = 0; k < W.waves; k++) {
             const px = A[0] + ux * W.step * k, py = A[1] + uy * W.step * k;
             for (const c of _csDisc(px, py, W.len + 1, false)) {
@@ -99,6 +104,7 @@ function cardUltShape(def, S, C) {
         S.hit = can.map(_csSq); S.mask = can; S.aim = can.slice();
         break; }
     case "self": { S.mask = []; S.aim = foes.slice(); break; }   // (JELLY SHIELDS: on itself and the squad; no squares)
+    case "all": { if (!foes.length) return bad("NO ENEMY"); S.hit = foes.map(_csSq); S.mask = foes.slice(); S.aim = foes.slice(); break; }   // (RAIN STORM: every enemy of the battle, its squares)
     case "copies": {   // (PROXY SWARM: three copies on free squares next to it, where its own would stand; each one's burst dashed; the enemies in its reach go for them)
         const X = ULT_PROXY, near = foes.filter(a => { const s = _csSq(a); return Math.hypot(s[0] - A[0], s[1] - A[1]) <= V(def.reach) + 0.05; }); if (!near.length) return bad("NO ENEMY IN ITS REACH");
         const taken = _cuTaken(null), spots = [], seen = new Set();
@@ -258,7 +264,7 @@ function cardUltEnd() {
 // THE FIELD'S SQUARES, FAINT (the owner, 2026-11-20: "you can have the tiles faint right now", till the fields' own animation is in the battle's view; §2.65): the squares of each
 // field an Ultimate left stay lit, faintly, in its follower's colour, while it lasts; a wall's too. One that moves with its follower is laid again when it has moved. The look the agent's.
 // the fields a battle's Ultimates left, for the 3D view to draw (view3d/gamemap.js battleFields, view3d/fields.js): the same list each frame, refilled
-const _cuFields = [], _CU_BURST = { ring: 1, impact: 1, wavemaker: 1, hoverdrift: 1, faultSpike: 1 };
+const _cuFields = [], _CU_BURST = { ring: 1, impact: 1, tidalwave: 1, wavemaker: 1, hoverdrift: 1, faultSpike: 1 };
 function cardUltFields() { _cuFields.length = 0; if (typeof _cb === "undefined" || _cb.phase !== "on" || typeof elementEffects === "undefined") return _cuFields; for (const e of elementEffects) { if (!(e.life > 0)) continue; if (e._cbUlt ? cardUltShown(e) : e.type === "gooproxy" && e._cbHeld) _cuFields.push(e); }   // (a copy is a body on its square, enemies go for it: always there, the agent's reading of §2.68)
     const T = _cb.turn; if (T && T.who === "act" && T.kind === "ult") {   // (the Ultimates that are over in their own turn: their shockwaves, blows, waves, slashes, spikes and quills, as they are cast)
         for (const e of elementEffects) if (_CU_BURST[e.type] && e.life > 0 && !(T.fx0 && T.fx0.has(e))) _cuFields.push(e);
@@ -268,7 +274,7 @@ function cardUltFields() { _cuFields.length = 0; if (typeof _cb === "undefined" 
     return _cuFields; }
 // the Ultimates' own numbers the 3D drawings ask for (view3d/gamemap.js): METEOR RAIN's fall and warning, CONSUME's bite, JELLY SHIELDS' soak
 let _cuNums = null;
-function cardUltNumbers() { return _cuNums || (_cuNums = { fall: ULT_METEOR.fall, warn: ULT_METEOR.warn, consume: ULT_CONSUME, jelly: ULT_JELLY, wave: ULT_WAVE }); }
+function cardUltNumbers() { return _cuNums || (_cuNums = { fall: ULT_METEOR.fall, warn: ULT_METEOR.warn, consume: ULT_CONSUME, jelly: ULT_JELLY, wave: ULT_WAVE, tidal: ULT_TIDAL }); }
 // WHEN A FIELD IS SEEN (the owner, 2026-11-20: "The ultimate animations should only appear when they're cast, and then they should go away for the next creature's turn [...] The battlefield
 // should be clear, unless it's the creature who casts the ultimate's turn"): in its caster's turn (as it is cast; your round come to that follower again); and, the agent's reading, while its
 // own turn's worth strikes as the enemies' turn begins (its numbers would rise from nothing). At every other time the floor is clear of it, its faint squares too.
@@ -347,5 +353,8 @@ const CARD_ULT_SAYS = {
     jellyram:     () => "Shields on it and 2 of the squad · each soaks " + Math.round(ULT_JELLY.soak * 100) + "% health, " + _cuTurns(ULT_JELLY.frames) + "; attackers thrown back",
     gooproxy:     () => ULT_PROXY.count + " copies next to it · enemies within " + ULT_PROXY.reach + " go for them, " + _cuTurns(ULT_PROXY.frames) + "; then each bursts",
     coralcrab:    () => "A wall of 3 hexes before an enemy · none pass, " + _cuTurns(TECH_AB.pillar.life) + "; mends yours near it",
+    hydrastone:   () => "A wave at an enemy within " + ULT_TIDAL.reach + ", " + ULT_TIDAL.len + " hexes deep · each hurt and soaked " + _cuTurns(SOAKED.frames),
+    tidestrider:  () => "Every enemy of the fight · soaked every turn, " + _cuTurns(ULT_RAIN.frames),
+    divepod:      () => "The " + _csSquares(ULT_BUBBLE.radius, true) + " hexes round it · enemies on them soaked and slowed, " + _cuTurns(ULT_BUBBLE.frames),
 };
 function cardUltSays(f) { const fn = f && f.evolved ? CARD_ULT_SAYS[f.evolved] : null; try { return fn ? fn(f) : null; } catch (e) { return null; } }

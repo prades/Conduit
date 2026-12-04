@@ -179,7 +179,7 @@ function measure(w, h) {
         for (const [id, sp, cl] of cards) same(cl, 'cat-c-' + sp, id);
     });
     await check('its colour is its species\' for its frame, its chip, its crystal and its kind line (the class cyan before); the class cards keep the cyan, a Player card its gold, an element card its element\'s', () => {
-        for (const [id, sp, col, gem] of J('Object.values(EQUIP_CARDS).filter(c => c.kind === "subclass").map(c => [c.id, c.match, _cdKindCol(c), cardArtObjectClass(c, _cdKindCol(c))])')) { same(col, COLOURS[sp], id + '\'s colour'); same(gem, 'cag-' + COLOURS[sp].slice(1), id + '\'s crystal'); }
+        for (const [id, sp, col, gem] of J('Object.values(EQUIP_CARDS).filter(c => c.kind === "subclass").map(c => [c.id, c.match, _cdKindCol(c), cardArtObjectClass(c, _cdKindCol(c))])')) { same(col, COLOURS[sp], id + '\'s colour'); same(gem, 'cai-' + id, id + '\'s symbol (its crystal, before build 2026-11-17fk)'); }
         same(J('_cdKindCol(Object.values(EQUIP_CARDS).find(c => c.kind === "class" && !c.aura))'), '#8fe3ff', 'a class card'); same(J('_cdKindCol({ kind: "player" })'), '#ffe733', 'a Player card'); same(J('_cdKindCol({ kind: "element", match: "fire" })'), J('ELEMENTS.find(e => e.id === "fire").color'), 'an element card');
     });
     await check('its emblem goes before its kind, in the kind line\'s colour: on its face, on its hologram\'s shadow (so the shadow stays under it) and in its details; an element, a class or a Player card has none (where the element emblems go is not chosen yet)', () => {
@@ -214,10 +214,10 @@ function measure(w, h) {
     });
 
     group('THE EMBLEMS (js/cardart.js CARD_ART_EMBLEMS)');
-    await check('nineteen: the five species\', the seven elements\' and the seven enemy races\' (js/damage.js DMG_RACE), each the approved drawing in its approved colour; BLOOM\'s (build 2026-11-08i, approved 2026-11-08) in its pink; the roly-poly\'s (build 2026-11-14h) the drafts\' C, the owner\'s pick', () => {
-        same(J('Object.keys(CARD_ART_EMBLEMS).sort().join()'), J('CARD_ART_SPECIES.concat(CARD_ART_ELEMENTS, CARD_ART_RACES).sort().join()'), 'the emblems'); same(J('Object.keys(CARD_ART_EMBLEMS)').length, 19, 'how many'); same(J('CARD_ART_EMBLEMS.blossom.col'), '#ff7ab8', 'BLOOM\'s colour');
+    await check('twenty: the five species\', the eight elements\' (WATER\'s since stage 4) and the seven enemy races\' (js/damage.js DMG_RACE), each the approved drawing in its approved colour; BLOOM\'s (build 2026-11-08i, approved 2026-11-08) in its pink; the roly-poly\'s (build 2026-11-14h) the drafts\' C, the owner\'s pick', () => {
+        same(J('Object.keys(CARD_ART_EMBLEMS).sort().join()'), J('CARD_ART_SPECIES.concat(CARD_ART_ELEMENTS, CARD_ART_RACES).sort().join()'), 'the emblems'); same(J('Object.keys(CARD_ART_EMBLEMS)').length, 20, 'how many (WATER\'s since stage 4, docs/WATER-LINE.md: the agent\'s, provisional)'); same(J('CARD_ART_EMBLEMS.blossom.col'), '#ff7ab8', 'BLOOM\'s colour'); same(J('CARD_ART_EMBLEMS.water.col'), '#2f8cff', 'WATER\'s colour');
         same(J('CARD_ART_RACES.slice().sort().join()'), EMBLEM_RACES.slice().sort().join(), 'the races'); same(J('Object.keys(DMG_RACE).sort().join()'), RACES.slice().sort().join(), 'the races of the damage table'); same(J('CARD_ART_ELEMENTS.slice().sort().join()'), J('ELEMENTS.filter(e => !e.none).map(e => e.id).sort().join()'), 'the elements (NO ELEMENT has none: build 2026-11-09s)');
-        for (const k of J('Object.keys(CARD_ART_EMBLEMS)').filter(k => k !== 'blossom' && k !== 'rolypoly')) { same(J(`cardArtEmblemPath(${JSON.stringify(k)}) === __P2.ICONS[${JSON.stringify(k)}].d`), true, k + ' is not the approved drawing'); same(J(`CARD_ART_EMBLEMS[${JSON.stringify(k)}].col`), J(`__P2.ICONS[${JSON.stringify(k)}].col`), k + '\'s colour'); }
+        for (const k of J('Object.keys(CARD_ART_EMBLEMS)').filter(k => k !== 'blossom' && k !== 'rolypoly' && k !== 'water')) { same(J(`cardArtEmblemPath(${JSON.stringify(k)}) === __P2.ICONS[${JSON.stringify(k)}].d`), true, k + ' is not the approved drawing'); same(J(`CARD_ART_EMBLEMS[${JSON.stringify(k)}].col`), J(`__P2.ICONS[${JSON.stringify(k)}].col`), k + '\'s colour'); }
         const drafts = (rd('design/cards/rolypoly-emblem-drafts.js').match(/const DRAFT_SRC = String\.raw`([\s\S]*?)`;/) || [])[1]; ok(drafts, 'the roly-poly\'s drafts are not found'); run(drafts);
         same(J('cardArtEmblemPath("rolypoly") === window.__rpEmblems().C'), true, 'the roly-poly\'s is not the drafts\' C (the owner\'s pick, 2026-11-14)');
         for (const sp of SPECIES) same(J(`CARD_ART_EMBLEMS[${JSON.stringify(sp)}].col`), COLOURS[sp], sp + ' is not in its species\' colour'); for (const r of EMBLEM_RACES) same(J(`CARD_ART_EMBLEMS[${JSON.stringify(r)}].col`), '#ff8a6a', r + ' is not in the enemy colour');
@@ -246,7 +246,7 @@ function measure(w, h) {
         }
         same(J('(s => (s.match(/M/g) || []).length)(cardArtOrderSvg("all"))'), 3, 'ALL: three cards'); same(J('(s => (s.match(/M/g) || []).length)(cardArtOrderSvg("run"))'), 2, 'RUN: two chevrons'); same(J('(s => (s.match(/M/g) || []).length)(cardArtOrderSvg("attack"))'), 3, 'ATTACK: three slashes'); same(J('(s => (s.match(/M/g) || []).length)(cardArtOrderSvg("come"))'), 13, 'COME: four chevrons (two bars and a knee each) round a dot'); same(J('(s => (s.match(/M/g) || []).length)(cardArtOrderSvg("hold"))'), 3, 'HOLD: a flag, its pole and its base'); same(J('(s => (s.match(/M/g) || []).length)(cardArtOrderSvg("roster"))'), 4, 'ROSTER: four cards');
         same(J('[cardArtOrderClass("all"), cardArtOrderClass("run"), cardArtOrderClass("attack"), cardArtOrderClass("come"), cardArtOrderClass("hold"), cardArtOrderClass("roster"), cardArtOrderClass("nothing"), cardArtOrderSvg("nothing")].join()'), 'cao-all,cao-run,cao-attack,cao-come,cao-hold,cao-roster,,', 'the classes');
-        same(J('Object.keys(CARD_ART_EMBLEMS).length'), 19, 'the nineteen are as they were (the roly-poly\'s since build 2026-11-14h)');
+        same(J('Object.keys(CARD_ART_EMBLEMS).length'), 20, 'the twenty are as they were (the roly-poly\'s since build 2026-11-14h)');
         const mt = rd('js/mixtool.js'); ok(/ord\("all"\)/.test(mt) && /ord\("run"\)/.test(mt) && /ord\("attack"\)/.test(mt) && /ord\("come"\)/.test(mt) && /ord\("hold"\)/.test(mt) && /ord\("roster"\)/.test(mt), 'js/mixtool.js: the card at the left and the command card');
     });
 
@@ -280,14 +280,14 @@ function measure(w, h) {
         await check('it ran', () => { ok(T, 'no result'); ok(!T.err, T.err); same((T.errs || []).length, 0, 'page errors: ' + JSON.stringify(T.errs)); });
         if (!T || T.err) continue;
         await check('every new picture is one the browser can draw: the five species card faces (300 x 420), a backdrop of each species (300 x 175), the seventeen emblems (32 x 32); the emblems\' rules set their picture and their colour', () => {
-            same(T.images.length, 5 + 5 + 19, 'pictures');
+            same(T.images.length, 5 + 5 + 20, 'pictures (the twenty emblems: WATER\'s since stage 4)');
             for (const [k, s] of T.images) { ok(s && s[0] > 0, k + ' did not load'); same(s.join('x'), /^c:/.test(k) ? '300x420' : /^f:/.test(k) ? '300x175' : '32x32', k); }
             for (const sp of SPECIES) ok(new RegExp('\\.cae-' + sp + '\\{--emb:url\\("data:image/svg\\+xml,[^"]+"\\);--emc:' + COLOURS[sp] + '\\}').test(T.css), 'the rule for ' + sp + '\'s emblem');
         });
         await check('each species card on the CARDS stage wears its texture, its colour on its frame, its chip and its crystal, and its emblem before its kind on its face, its shadow and its details, in the kind line\'s colour; its mini card on the rail wears its texture; an element, a class and a Player card show no emblem', () => {
             same(T.cards.map(c => c.sp).join(), SPECIES.join(), 'the species cards shown');
             for (const c of T.cards) {
-                same(c.tex, 'cd-tex cat-c-' + c.sp, c.id + '\'s texture'); ok(c.texBg, c.id + '\'s texture is not drawn'); same(c.col, COLOURS[c.sp], c.id + '\'s colour'); same(c.chip, COLOURS[c.sp], c.id + '\'s chip'); same(c.gem, 'cd-gem cag-' + COLOURS[c.sp].slice(1), c.id + '\'s crystal');
+                same(c.tex, 'cd-tex cat-c-' + c.sp, c.id + '\'s texture'); ok(c.texBg, c.id + '\'s texture is not drawn'); same(c.col, COLOURS[c.sp], c.id + '\'s colour'); same(c.chip, COLOURS[c.sp], c.id + '\'s chip'); same(c.gem, 'cd-gem cai-' + c.id, c.id + '\'s symbol (its crystal, before build 2026-11-17fk)');
                 same(c.kind, 'cd-kind cae-' + c.sp, c.id + '\'s kind line'); same(c.gk, 'cd-gk cae-' + c.sp, c.id + '\'s shadow'); same(c.iv, 'cd-iv cae-' + c.sp, c.id + '\'s details'); same(c.kindText, 'SUBCLASS · ' + (c.sp === 'spinelegged' ? 'SPINE-LEGGED' : c.sp.toUpperCase()), c.id + '\'s kind (the emblem adds no words)');
                 for (const [where, e] of [['face', c.embKind], ['shadow', c.embGk], ['details', c.embIv]]) { ok(e && e.mask && e.w > 6 && e.h > 6, c.id + ': no emblem on its ' + where + ' ' + JSON.stringify(e)); same(e.bg, e.col, c.id + ': the emblem on its ' + where + ' is not in its text\'s colour'); }
                 same(c.embKind.col, rgb(COLOURS[c.sp]), c.id + '\'s kind line is not in its colour'); same(c.mini, 'cd-mtex cat-c-' + c.sp, c.id + '\'s mini card');

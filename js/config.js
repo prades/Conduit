@@ -6,7 +6,7 @@
 
 // The build this file belongs to — the same as window.__PAGE_BUILD and the
 // ?v= on every script tag in game.html (the boot check compares them).
-const BUILD_VERSION = "2026-11-17fi";
+const BUILD_VERSION = "2026-11-17fl";
 // The address a picture is loaded from, by its .png path (build 2026-11-11c; tools/images.js): the one js/imgmap.js names (the picture's lossless WebP copy where that is smaller) with a
 // fingerprint of the picture, so a new build does not make a player download every picture again; a picture the map does not have yet: its path and the build.
 function imgSrc(p) { const m = typeof IMG_MAP !== "undefined" ? IMG_MAP[p] : undefined; return m || p + "?v=" + BUILD_VERSION; }
@@ -27,16 +27,20 @@ const ELEMENTS = [
     // BLOOM, the seventh (docs/CONVERSION.md; build 2026-11-08i): life-giving, the toxin filtered out. Its id is "blossom" ("bloom" is the retired BUNKER BLOOM form's, js/evolution.js).
     // `converted`: it only ever comes from the purification module's conversion (js/conversion.js): never a recruit, an egg, a post or a creature (elementsFound, below).
     { id:"blossom",  label:"BLOOM",    color:"#ff7ab8", converted: true },
+    // WATER, the eighth (docs/WATER-LINE.md; the owner, 2026-11-28/29: "Waterline is called water"; built in part, stage 1: its match-ups, js/elements.js, and its status SOAKED, js/combat.js).
+    // `unfound`: nothing makes it yet: no recruit, egg, creature, energy card or form is WATER (elementsFound, below; js/energy.js energyElementOk) until the line's later stages are built. Its colour,
+    // the water's light of its approved models (design/evolutions/water/), is the agent's, PROVISIONAL.
+    { id:"water",    label:"WATER",    color:"#2f8cff", unfound: true },
     // NO ELEMENT (docs/ENERGY-CARDS.md; build 2026-11-09s): an unevolved follower without an energy card in its slot (js/energy.js ENERGY_NONE). `none`: it is no element at all: never found, never dealt as a card,
     // never a creature's; its egg is the clear, unlit crystal (js/hdsprites.js); its hits are plain, ×1 against everything (js/damage.js); its name is its role alone (js/levels.js unitTypeLabel).
     { id:"none",     label:"NO ELEMENT", color:"#b4bcc8", none: true }
 ];
-// the elements a follower or a creature can be found or made with (every one but BLOOM and NO ELEMENT): the pool of every random pick (js/helpers.js, js/npc.js, js/clone.js modulationPick)
-function elementsFound() { return ELEMENTS.filter(e => !e.converted && !e.none).map(e => e.id); }
+// the elements a follower or a creature can be found or made with (every one but BLOOM, WATER and NO ELEMENT): the pool of every random pick (js/helpers.js, js/npc.js, js/clone.js modulationPick)
+function elementsFound() { return ELEMENTS.filter(e => !e.converted && !e.unfound && !e.none).map(e => e.id); }
 // an element's word in a follower's name ("FIRE" of "FIRE BRAWLER"; BLOOM's id is "blossom"); NO ELEMENT's is none: such a follower is named by its role alone
 function elementWord(id) { const e = ELEMENTS.find(x => x.id === id); return e ? (e.none ? "" : e.label) : String(id || "").toUpperCase(); }
 // the elements to filter your followers by (the roster's ELEMENT drop-down): every element found, and BLOOM or NO ELEMENT once one of yours is
-function elementsOwned() { return ELEMENTS.filter(e => (!e.converted && !e.none) || (typeof followers !== "undefined" && followers.some(f => f && !f.dead && f.isFollower && f.element === e.id))).map(e => e.id); }
+function elementsOwned() { return ELEMENTS.filter(e => (!e.converted && !e.unfound && !e.none) || (typeof followers !== "undefined" && followers.some(f => f && !f.dead && f.isFollower && f.element === e.id))).map(e => e.id); }
 // Every element is online from the start (ASKED: "make the crystal have access to all the colors from the beginning"): a follower is made of any of the six
 // (js/clone.js modulationPick), and a creature carries one too (the type chart runs on every fight: js/elements.js getElementMultiplier, js/helpers.js applyDamage).
 let unlockedElements = new Set(elementsFound());

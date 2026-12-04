@@ -79,6 +79,12 @@ const DMG_FORM = {
     blightspider:{ main: "piercing",  alt: "elemental" },
     hovershell: { main: "crushing",   alt: "earthquake" },
     igloo:      { main: "crushing",   alt: "elemental" },   // (main Crushing since 2026-11-13j: the Ice's Crushing)
+    // THE WATER LINE (docs/WATER-LINE.md, stage 2; the owner, 2026-11-29): the Hydra Stone's WAVE SPLASH Crushing, the Tidestrider's WATER BOLT Projectile, the Divepod's WATER JET Crushing. Their
+    // second attacks (stage 3): WHIRLPOOL Slashing, BOLT BARRAGE Elemental, PRESSURE JET Piercing: THE AGENT'S, PROVISIONAL, chosen so that water has the four types as every element has (the
+    // owner, 2026-11-13: "each damage type, represented like piercing, slashing, crushing and magic or elemental"). Each hit says its own type (js/evolution.js DMG_HIT_WHIRL, _BARRAGE, _PJET).
+    hydrastone: { main: "crushing",   alt: "slashing" },
+    tidestrider:{ main: "projectile", alt: "elemental" },
+    divepod:    { main: "crushing",   alt: "piercing" },
 };
 // The ten retired forms copy the form that replaced each (docs/COMBAT.md §7.8): attack types, lean and row. PETAL BLAZE, BUNKER BLOOM's own move, is Elemental.
 const DMG_RETIRED = { bloom: "quillstone", reaver: "thunderhead", serpent: "voidstar", warden: "jellyram", manta: "staticorb", prism: "staticorb", voltring: "staticorb", halo: "embercowl", caldera: "seeper", petal: "hornshell" };
@@ -198,7 +204,7 @@ function dmgApply(target, amount, source, element, hit) {
         phys = amount * (1 - w); elem = amount * w;
     }
     const row = dmgRow(target);
-    const pm = dmgRowMult(row, ptype);
+    let pm = dmgRowMult(row, ptype);
     // a hit of NO ELEMENT: its elemental part meets nothing (no race's Elemental row, no triangle, no word): plain, ×1 against everything (docs/ENERGY-CARDS.md §11, the agent's reading)
     const bare = !el && !!source && source.element === "none";
     let em = 1, emBase = 1;   // (emBase: the same with no weakness or advantage in it, only what resists: dmgBaseShare)
@@ -222,6 +228,10 @@ function dmgApply(target, amount, source, element, hit) {
         }
     }
     _dmgWords(target, ptype, pm, elem > 0 ? el : null, em);
+    // THE STATUSES ON WHAT A HIT DOES (js/combat.js; docs/COMBAT.md §6), after the words (a weakness's words, not a status's): BURNED, the physical part of a Slashing, Piercing or Crushing hit
+    // ×BURN_PHYSICAL.mult; SOAKED, the electric part ×SOAKED.electric (a player's electric weapon: the whole hit, as the triangle is). Inside the cap; a bonus to the battle view (dmgBaseShare).
+    if (phys > 0 && target.burning > 0 && typeof BURN_PHYSICAL !== "undefined" && BURN_PHYSICAL.types.indexOf(ptype) >= 0) pm *= BURN_PHYSICAL.mult;
+    if (el === "electric" && target.soaked > 0 && typeof SOAKED !== "undefined") { if (elem > 0 && !bare) em *= SOAKED.electric; if (player && phys > 0) whole *= SOAKED.electric; }
     const total = Math.min((phys * pm + elem * em) * whole, (phys + elem) * DMG_ADV_CAP) * opp, base = (phys * Math.min(pm, 1) + elem * emBase) * wholeBase;
     dmgBaseShare = total > 1e-9 && base < total - 1e-9 ? Math.max(0, base / total) : 1;
     return total;

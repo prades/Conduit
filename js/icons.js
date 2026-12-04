@@ -54,6 +54,12 @@ const ICONS = {
         <path d="M3.6 22 L3.6 12.4 L5.9 8.6 L8.2 12.4 L8.2 22 Z" fill="${c}" opacity="0.85"/>
         <path d="M15.8 22 L15.8 13.8 L18.1 10 L20.4 13.8 L20.4 22 Z" fill="${c}" opacity="0.85"/>
         <path d="M12 2 L12 22" stroke="#fff" stroke-width="1" opacity="0.6"/>`,
+    // WATER (docs/WATER-LINE.md, stage 1): two waves under a curling crest (the agent's, PROVISIONAL: its element chips and cards are not designed, stage 4)
+    water: c => `
+        <path d="M2.4 12.6 Q5.4 4.4 12.4 4.2 Q17.6 4.2 19.4 8.2 Q15.8 6.8 13.6 9 Q11.6 11.4 14.4 13.4 Q8.6 14.6 2.4 12.6 Z" fill="${c}"/>
+        <path d="M2 17.2 Q4.5 15 7 17.2 T12 17.2 T17 17.2 T22 17.2" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M2 21.4 Q4.5 19.2 7 21.4 T12 21.4 T17 21.4 T22 21.4" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+        <path d="M6 9.6 Q8.4 6.4 12 6" fill="none" stroke="#fff" stroke-width="1.2" opacity="0.8"/>`,
     crystal: c => `
         <path d="M12 1.6 L18.4 8.4 L12 22.4 L5.6 8.4 Z" fill="${c}"/>
         <path d="M12 1.6 L12 22.4 L5.6 8.4 Z" fill="#fff" opacity="0.25"/>
@@ -95,7 +101,7 @@ const ICONS = {
 };
 const ICON_IDS = Object.keys(ICONS);
 // The game's ids onto the icon set.
-const ELEMENT_ICON = { fire: "fire", electric: "electric", ice: "ice", flux: "flux", core: "core", toxic: "toxic", blossom: "bloom" };   // (blossom: BLOOM's id, js/config.js)
+const ELEMENT_ICON = { fire: "fire", electric: "electric", ice: "ice", flux: "flux", core: "core", toxic: "toxic", blossom: "bloom", water: "water" };   // (blossom: BLOOM's id, js/config.js)
 
 // The SVG markup for an icon, `size` css px square. Unknown ids draw nothing.
 function iconSVG(id, colour, size, title) {

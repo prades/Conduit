@@ -895,6 +895,60 @@ if (BLM !== null) {
     });
 }
 
+group('THE WATER LINE IN 3D (docs/WATER-LINE.md stage 2; the owner, 2026-11-29: "Build it"): the Hydra Stone, the Tidestrider and the Divepod, their approved models and their everyday attacks');
+// The three water forms beside an ant in the Crystal Chamber (their own updates stopped); each everyday attack fired by the game's own code (ELEMENT_ATTACKS.water, the Mages' shot).
+const WTR = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.attacks; gfxLow = false; _fp.gfxSaved = 'high'; put(13, 19); step(3);
+  var mk = function (ev, role, x, y) { spawnFollowerAtCrystal('water'); var f = followers[followers.length - 1]; f.element = 'water'; f.role = role; f.evolved = ev; f._moltAt = -9999; f.level = 20; f.testChamber = true; f.energy = ['water', 'water', 'water']; _applyFollowerLevel(f, true);
+    f.x = x; f.y = y; f.returningToCrystal = false; f.update = function () {}; f.currentWill = 999; f.attackCooldown = 1e6; return f; };
+  var hs = mk('hydrastone', 'brawler', 13.4, 19.5), ts = mk('tidestrider', 'sniper', 12.0, 18.6), dp = mk('divepod', 'camper', 12.6, 19.4);
+  var ant = spawnCreature({ species: 'ant', className: 'scout' }); ant.health = ant.maxHealth = 1e6; ant.spawnProtection = 0;
+  actors.forEach(function (u) { if (u !== player) u.update = function () {}; });
+  var ants = function () { ant.x = 14.5; ant.y = 19.5; ant.kbVX = ant.kbVY = 0; ant.health = ant.maxHealth; ant.soaked = 0; [hs, ts, dp].forEach(function (f) { f.attackCooldown = 1e6; f.state = 'idle'; f.attackAnim = 0; }); };
+  ants(); step(3); out.types = A.types(); out.bodies = [V.has(hs), V.has(ts), V.has(dp)];
+  var snap = function () { var keep = function (q) { var r = {}; Object.keys(q).forEach(function (k) { var v = q[k]; if (/^_(evo|hd)/.test(k)) return; if (v === null || typeof v !== 'object' && typeof v !== 'function') r[k] = v; }); return r; };
+    return JSON.stringify({ a: actors.map(keep), e: elementEffects.map(keep), p: followerProjectiles.map(keep) }); };
+  var same = function () { var s1 = snap(); for (var i = 0; i < 4; i++) V.draw(null); return snap() === s1; };
+  var st = function () { return JSON.parse(JSON.stringify(A.stats)); }, of = function (type) { return elementEffects.filter(function (e) { return e.type === type; })[0]; }, R = out.r = {};
+  // WAVE SPLASH, WATER JET (their element's hit), WATER BOLT (the Mages' shot, kind waterbolt)
+  hs.state = 'attack'; hs.attackAnim = 0; ELEMENT_ATTACKS.water.physical(hs, ant); var w = of('wavesplash'); step(8); R.splash = { owned: !!w && view3dOwnsFx(w), st: st(), same: same() }; step(30); elementEffects.length = 0; ants(); step(2);
+  dp.state = 'attack'; dp.attackAnim = 0; ELEMENT_ATTACKS.water.physical(dp, ant); var j = of('waterjet'); step(8); R.jet = { owned: !!j && view3dOwnsFx(j), st: st(), same: same() }; step(30); elementEffects.length = 0; ants(); step(2);
+  var b = spawnFollowerProjectile(ts, ant, '#2f8cff', 1, 5, null, DMG_HIT_SHOT, { kind: 'waterbolt' }); step(3); R.bolt = { owned: !!b && view3dOwnsFx(b), st: st(), same: same() };
+  for (var i = 0; i < 80 && followerProjectiles.indexOf(b) >= 0; i++) step(1); step(3); R.bolt.burst = A.memos().some(function (m) { return /^waterbolt:/.test(m); }); step(30);
+  // STAGE 3 (docs/WATER-LINE.md §13.4): each second attack, ability and Ultimate fired by the game's own code, then drawn; nothing of the game's written
+  var S3 = out.s3 = {}, fx3 = function (key, made) { elementEffects.length = 0; followerProjectiles.length = 0; ants(); step(2); made(); step(10); var e = elementEffects.filter(function (x) { return x.by === hs || x.by === ts || x.by === dp || x.on === hs; })[0] || followerProjectiles[0];
+      S3[key] = { owned: !!e && view3dOwnsFx(e), st: st(), same: same() }; for (var i = 0; i < 30; i++) step(1); elementEffects.length = 0; followerProjectiles.length = 0; };
+  [hs, ts, dp].forEach(function (f) { f.ultimateCharge = 0; });
+  fx3('whirlpool', function () { ant.x = hs.x + 1.6; whirlpool(hs); });
+  fx3('tidalwave', function () { hs.ultimateCharge = 100; FORM_ULTIMATES.hydrastone.execute(hs); });
+  fx3('soakback', function () { soakAttackers(hs, ant); });
+  fx3('barragebolt', function () { boltBarrage(ts); });
+  fx3('rainstorm', function () { ts.ultimateCharge = 100; FORM_ULTIMATES.tidestrider.execute(ts); });
+  fx3('raindance', function () { ant.soaked = 999; rainDancerMult(ts, ant); });
+  fx3('pressurejet', function () { ant.x = dp.x + 1.8; ant.y = dp.y; pressureJet(dp); });
+  fx3('sonarping', function () { sonarPing(dp); });
+  fx3('bubbleflood', function () { ant.x = dp.x + 1.5; ant.y = dp.y; dp.ultimateCharge = 100; FORM_ULTIMATES.divepod.execute(dp); });
+  out.bad = A.bad(); out.err = A.error();`));
+if (WTR !== null) {
+    check('their models build in the view (the approved designs, Nos. 949-951) and the registry has their entries: the splash, the jet, the bolt', () => {
+        ok(!WTR.none, 'the page left no result'); ok(!WTR.threw, WTR.threw); same(WTR.errs.join(' | '), '', 'errors'); same(WTR.state, 'ready', 'the view');
+        same(JSON.stringify(WTR.bodies), '[true,true,true]', 'their bodies the view\'s');
+        same(JSON.stringify([WTR.types.hydrastone, WTR.types.tidestrider, WTR.types.divepod]), JSON.stringify([['wavesplash', 'impact', 'whirlpool', 'tidalwave', 'soakback'], ['impact', 'rainstorm', 'raindance', 'shot:waterbolt', 'shot:barragebolt'], ['waterjet', 'impact', 'pressurejet', 'sonarping', 'bubbleflood']]), 'what each draws (stage 3\'s since stage 3)');
+        same(JSON.stringify(WTR.bad), '[]', 'an entry failed: ' + WTR.err);
+    });
+    check('WAVE SPLASH, WATER JET and WATER BOLT: each the view\'s, drawn in 3D (points and strips of light), and drawing writes nothing of the game\'s', () => {
+        const R = WTR.r; same(JSON.stringify([R.splash.owned, R.jet.owned, R.bolt.owned, R.bolt.burst]), '[true,true,true,true]', 'claimed: ' + JSON.stringify(R));
+        ok(R.splash.st.puff > 6 && R.jet.st.beams > 0 && R.bolt.st.puff > 0, 'drawn: ' + JSON.stringify([R.splash.st, R.jet.st, R.bolt.st]));
+        same(JSON.stringify([R.splash.same, R.jet.same, R.bolt.same]), '[true,true,true]', 'unchanged');
+    });
+    check('STAGE 3 in 3D (docs/WATER-LINE.md §13.4): WHIRLPOOL, TIDAL WAVE, SOAKS ATTACKERS; BOLT BARRAGE, RAIN STORM, RAIN DANCER; PRESSURE JET, SONAR PING, BUBBLE FLOOD: each the view\'s, drawn in 3D, and drawing writes nothing of the game\'s', () => {
+        const S = WTR.s3 || {}, keys = ['whirlpool', 'tidalwave', 'soakback', 'barragebolt', 'rainstorm', 'raindance', 'pressurejet', 'sonarping', 'bubbleflood'];
+        same(keys.filter(k => !(S[k] && S[k].owned)).join(), '', 'not claimed: ' + JSON.stringify(S));
+        same(keys.filter(k => !(S[k] && (S[k].st.puff + S[k].st.beams + S[k].st.flats + S[k].st.glint) > 0)).join(), '', 'drawn nothing: ' + JSON.stringify(keys.map(k => S[k] && S[k].st)));
+        same(keys.filter(k => !(S[k] && S[k].same)).join(), '', 'changed the game');
+    });
+}
+
+
 group('STAGE 5, THE ENEMIES IN 3D (the owner, 2026-11-27: "Start enemy attacks"): the wild ants, worker, scout, striker and tank (the enemies the view has bodies for)');
 // Four enemy ants beside two followers in the Crystal Chamber (their own updates stopped, so each attack is only what the game's own function makes: js/predator.js _biteTick, js/abilities.js abilityTick).
 const ENM = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.attacks; gfxLow = false; _fp.gfxSaved = 'high'; put(13, 19); step(3);

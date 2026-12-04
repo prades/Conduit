@@ -680,9 +680,9 @@ function recruitDo() {
     return !!f;
 }
 
-// What new followers draw their element from: every element that is online, which is all six from the start (js/facilityplay.js). There is no mix to narrow.
+// What new followers draw their element from: every element that is online, which is all six from the start (js/facilityplay.js). There is no mix to narrow. (WATER, `unfound`: never drawn till its stages are built, js/config.js)
 function recruitElementPool() {
-    return ELEMENTS.filter(e => unlockedElements.has(e.id) && !e.none).map(e => e.id);
+    return ELEMENTS.filter(e => unlockedElements.has(e.id) && !e.none && !e.unfound).map(e => e.id);
 }
 // One element, evenly from those brought online; null when nothing is.
 function modulationPick(rnd) {

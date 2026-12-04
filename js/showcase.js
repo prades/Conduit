@@ -43,7 +43,7 @@ try { if (showcaseOn() && typeof TEST_CHAMBER !== "undefined") TEST_CHAMBER.squa
 
 // ── THE CATALOG'S ENTRIES (tools/catalog.js lists the page from these, so the page and the stage name the same things) ──
 // { id, kind: "form" | "young" | "creature" | "boss", name, element (null: none), elements (the variants a creature is met in), role, form, species, cls, level, levels: [lo, hi] }
-function _scElements() { return typeof ELEMENTS === "undefined" ? [] : ELEMENTS.filter(e => typeof energyElementOk !== "function" || energyElementOk(e.id)).map(e => e.id); }
+function _scElements() { return typeof ELEMENTS === "undefined" ? [] : ELEMENTS.filter(e => !e.unfound && (typeof energyElementOk !== "function" || energyElementOk(e.id))).map(e => e.id); }   // (not an element not found yet: the water line's, docs/WATER-LINE.md, as the title screen's crowd)
 function _scRoleName(r) { return typeof roleLabel === "function" ? roleLabel(r) : String(r).toUpperCase(); }
 function _scMet() {   // every species and class a spawn table makes, its elements and its levels (js/population.js SPAWN_TABLES), and the boss encounters' (js/bosses.js)
     const out = new Map(), T = typeof SPAWN_TABLES !== "undefined" ? SPAWN_TABLES : {};

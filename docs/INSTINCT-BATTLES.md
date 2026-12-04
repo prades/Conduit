@@ -1,0 +1,255 @@
+# Instinct battles: a deck the player builds, energy that powers attacks, Instinct
+
+- **Status:** **Designed; nothing built** (the owner, 2026-12-04: "Keep planning, build nothing yet"). Every rule in §2 is the owner's; the costs table (§2.7a) and the free cards are approved; what is still the agent's is marked so. §2 holds only what the owner approved (in the conversation of 2026-12-01 and 2026-12-04 and on the Notion page of 2 to 4 December, both recorded word for word in `DEALT-CARDS.md` §6). §3's requirements and §9's build plan are the agent's reading of §2. Every number not quoted from the owner is provisional.
+- **Owner:** User (creative direction); agent (implementation support)
+- **Last updated:** 2026-12-04 (the owner's fourteen answers, `DEALT-CARDS.md` §6.4)
+- **Branch/build context:** branch `claude/zen-cerf-3m8mq5`, over main's build `2026-11-17fj`
+- **Related docs:** `DEALT-CARDS.md` §6 (the owner's words, every answer, the Notion page translated), `CARD-BATTLES.md` (the battles as built), `ENERGY-CARDS.md` (energy cards as built: equipped, evolving a follower, opening its attacks), `CARD-GUIDE.md` (the cards for a newcomer, as built), `COMBAT.md` §7 (physical and special damage)
+
+## 1. Intent
+The owner, 2026-12-01: "convert the card battles into a rich, new, engaging system [...] a deck that the player builds over time, and the cards in the deck obviously are the cards that show up in the card battles [...] the main focus of the planning is this new dynamic called momentum [Instinct], and also the energy cards are no longer equipable. They are used in battles to power your attacks [...] it's a shared system, so it's basically for the player to command his army more effectively."
+
+The feel wanted: you plan a turn and watch it play out; your army picks up speed as it presses forward; what you built into your deck is what you get to play; a follower's big attacks are rationed by the energy you choose to put on it.
+
+## 2. Approved design
+The owner's rules. Each cites where it was said (`DEALT-CARDS.md` §6.1 is the conversation, §6.2 the Notion page, §6.3 the owner's answers of 2026-12-04).
+
+### 2.1 Decks
+1. The player **builds decks over time** and **can have several** (§6, §6.1.2). The deck brought to a battle is where the hand is drawn from.
+2. A deck holds **energy cards** and **tactic cards** (§6.2.1). *"Tactic card" means the deck's cards. The worn equip family of `DEALT-CARDS.md` §4.4 to §4.6 is **STYLE cards** (§6.4.13); the game still calls them tactic cards until a build renames them.*
+3. Tactic cards are of kinds (§6): some for Brawlers, some for Mages, some for Technicians; enhanced basic attacks; attacks any Brawler can use, sharing an attack type. Each has an **element** and a **class or archetype** (examples on the page: Trickster, Stalwart Bulwark), an effect, and **an energy cost** (every tactic card has one: the owner, 2026-12-04, `DEALT-CARDS.md` §6.3.8; the page had called it optional) that can mix a required element with generic energy (CRUSHING TIDE, Water: 1 Water + 1 of any; crushing damage to every enemy, a chance of knockback) (§6.2.1, §6.2.4). *(The page's "a card with no cost still has its element" is moot if every card costs; kept in case a free card is ever made.)*
+4. **Booster packs hold 8 cards: 4 energy cards and 4 others** (§6.4.12; today 4: 2 and 2), **at double today's price** (Pack 1 ◆100, Series 2 ◆150); **the 4 others mix tactic cards and the older equip cards** (STYLE, element, class, species, Player) by the pack's odds (§6.4.26).
+
+### 2.2 A follower's own attacks
+5. Every follower always has its **Basic, Secondary and Ultimate** as its own cards; they are never in the deck (§6.1.11, §6.2.1). **Basic is free.** Secondary and Ultimate **cost energy**: a turn always has an attack. **BLOCK is not among a follower's own cards: it comes only from the deck** (a BLOCK card, or a guard tactic card such as PERFECT BLOCK, COUNTER, COVER; the owner, §6.4.54). **MOVE is always there** (§2.4).
+6. **No charging** (§6.1.13, §6.3.1): "The idea of charging will just be based on if you have the energy and if you have to wait a turn to gather the energy." No attack waits a turn by itself.
+7. **The Ultimate costs energy kept on the follower: 5 to 9 by its form** (§6.4.4; the first word was 7, §6); **the Secondary 1 to 3 by its form. Each form's two costs are drafted by the agent in a balance pass and reviewed by the owner before they go in** (§6.4.24). *Replaces the Ultimate meter of `CARD-BATTLES.md` §2.11 and the deal by its chance (`DEALT-CARDS.md` §4.1).*
+
+### 2.3 Energy
+8. **Energy cards are not equipped** (§6). They are drawn into the hand as cards and take a place in it until attached (§6.2.1).
+9. **Energy is each follower's own** (§6.1.3, §6.2.2). The player **attaches an energy card to a follower of choice** during the fight; placing it costs no move (§6.1.5, proposed with the liked turn). **If none was attached that turn, the game attaches one to the highest-level creature** (§6.2.2).
+10. **Only energy of the follower's own element is kept on it.** Energy of another element can pay for an attack **only in the turn it was given** and is then gone; matching energy stays and pays that follower's Secondary, Ultimate and tactic costs (§6.2.3, §6.3.5).
+11. **A primary attack has no elemental damage unless the follower is a Mage, or a STYLE card or a tactic card gives it some** (§6.4.3; *changes* `COMBAT.md` §7, where every hit is part physical, part elemental). **Matching energy strengthens the Secondary and the Ultimate only: +10% for each matching energy on the follower** (§6.4.3, §6.4.23). **What gives a primary attack an element: an energy card with a rider, for a turn (§2.4a), and one worn STYLE card, ATTUNEMENT, for good: its wearer's primary carries the wearer's own element** (§6.4.25, §6.4.37).
+12. **Evolving a follower costs an energy card**, given up for good (§6.1.1), **at level 8 or above; before that it has no element and no colour** (§6.4.6).
+
+### 2.4 A turn
+13. **Draw**, then **give every order**, then **the whole turn plays out on its own** in the order given, the camera on each creature as it acts (§6.1.5, §6.1.6, §6.1.7 with §6.1.9: "it will automatically play out the turn"). An attack given to a follower is **held** on it until the play-out.
+14. **One gesture per order** (§6.1.9, §6.1.10): the player always chooses **a card**, never an attack from a follower's list. An attack **picks its own target**; only when more than one is in reach does the player choose. A MOVE may take its second choice, the hex.
+15. **Action points** (§6.4.2, §6.4.20): each follower has **one action point a turn**, spent on an attack, a MOVE, a BLOCK or a tactic card, in any order; the points are shown as a system of the game. **Placing energy costs none. A few cards, rare, cost no action point** (their energy cost is separate). **The three free of one: FORESIGHT, SCRY and SURGE** (§6.4.21); every other card spends one. **A second action point in a turn comes two ways** (§6.4.28): a rare tactic card gives one follower one this turn; **the top Instinct level, level 5, gives the squad one extra action point a turn for the rest of the battle** (§6.4.35). **The rare cards: ADRENALINE** (fire, VANGUARD, cost 3: 1 fire + 2 any) **and DOUBLE TIME** (electric, CHANNELER, cost 3: 1 electric + 2 any): one follower acts twice this turn (§6.4.36). **The cube acts once a turn too, first, its own cards free** (SHOOT, SMASH, HEALING SERUM, the Conduit cards: §6.4.14). **A held attack whose target is gone or out of reach when its turn comes goes to the nearest enemy in reach; none, it is lost and its energy refunded** (§6.4.5).
+16. **The opening hand is 2 cards: one energy card and one tactic card**, at 0 Instinct (§6.2.9, §6.3.6).
+
+### 2.5 Instinct
+17. **Instinct is shared by the squad** and is "for the player to command his army more effectively" (§6). Its name is **Instinct** (§6.3.2).
+18. **Ticks and levels:** qualifying events earn **ticks**, shown as progress at the top of the battle (1/3, 2/3); **3 ticks make 1 Instinct level**; ticks over carry on; two sets of three make two levels (§6.2.5 to §6.2.7).
+19. **What earns a tick:**
+    - **a follower moving closer to an enemy**: 1 tick, each follower on its own, as the move lands (§6.2.6);
+    - **same-element combos**: the first two actions of one element in a turn (a follower's attack or a tactic card, from any followers) earn 1 tick; every further action of that element in the same turn earns 1 more; each element on its own; reset each turn; a card with no cost still counts for its element (§6.2.5);
+    - **a harmful status put on an enemy**: **half a tick**, every harmful status (a knockback, a burn, a slow, a poison, a glitch, a stun, and every other); **a good status on your own side earns nothing**; **an attack that counts for a combo and inflicts a status earns both** (§6.3.4, §6.3.7).
+    - One action never earns twice **for the same thing** (§6.2.7, narrowed by §6.3.7).
+20. **A level-up is a permanent upgrade for the battle, claimed after the enemies' phase** (§6.2.8): for each level earned and not yet claimed, the player chooses an **Energy upgrade** (an energy card added for good to the squad's card pool for the battle) or a **Tactic upgrade** (a tactic card added the same way); the choice is free each time; never during the player's phase; every pending choice resolved before the next turn. **Each upgrade adds one card drawn a turn, of the kind chosen** (§6.4.7): two level-ups, a 4-card hand from then on. **Instinct never goes down** (§6.4.8).
+21. **Between battles everything resets** (§6.4.9): Instinct 0, the hand 2, no energy on any follower.
+
+### 2.7a The costs table (the agent's draft, 2026-12-04; **approved as drafted** by the owner, §6.4.39: "Looks good"; to revisit after a playtest)
+Secondary 1 to 3 by how much it does (the measured trial of `balance.html` where it has one; a guard, a lure or a swap at 1); Ultimate 5 to 9 by how much of a fight it ends (9 the battle-enders, 5 a single pillar). A follower's Basic is free; the Ultimate is paid from energy kept on it (§2.7).
+
+| Form | Element · class | Secondary | Cost | Ultimate | Cost |
+|---|---|---|---|---|---|
+| QUILLSTONE | fire Brawler | QUILL BURST | 2 | QUILLSTORM | 8 |
+| EMBER HOOD | fire Mage | HEXFIRE | 1 | METEOR RAIN | 9 |
+| THERMITE BURROWER | fire Technician | MAGMA VENT | 1 | FAULTLINE | 7 |
+| ELECTRO SKINK | electric Brawler | ZIGZAG DASH | 2 | LIGHTNING CIRCUIT | 8 |
+| STATIC ORB | electric Brawler | SONIC ROLL | 3 | OVERDRIVE | 7 |
+| THUNDERHEAD | electric Mage | STATIC VORTEX | 2 | THUNDERSTORM | 8 |
+| MANTA RAY | electric Technician | SHOCK ZAP | 1 | DRIFT SLASH | 6 |
+| FROST MAW | ice Brawler | CHOMP | 2 | ABSOLUTE ZERO | 9 |
+| RIMESTAR | ice Mage | ICICLE VOLLEY | 2 | WHITEOUT | 8 |
+| IGLOO SKATER | ice Technician | SKATE CHARGE | 2 | ICE RINK | 7 |
+| RIFT MIMIC | flux Brawler | GRAVITY SLAM | 3 | SHARD VORTEX | 8 |
+| VOIDSTAR | flux Mage | MAELSTROM | 2 | EVENT HORIZON | 9 |
+| GOO PROXY | flux Technician | PHASE SWAP | 1 | PROXY SWARM | 6 |
+| JELLY RAM | core Brawler | WOBBLE SLAM | 2 | JELLY SHIELDS | 6 |
+| HORNSHELL | core Mage | ECHO PULSE | 2 | WAVE MAKER | 7 |
+| HAMMER SLUG | core Technician | SHELL GUARD | 1 | SHOCKWAVE SLAM | 7 |
+| SEEPER | toxic Brawler | ERUPTION | 3 | TOXIC UNDERTOW | 8 |
+| ROTSHARD | toxic Mage | ROTTEN DECOY | 1 | TOXIC PUDDLE | 7 |
+| BLIGHT SPIDER | toxic Technician | VENOM BITE | 1 | CONTAMINATION NETWORK | 7 |
+| SUNDEW | blossom Brawler | SWEET SCENT | 1 | CONSUME | 7 |
+| THORNWHIP | blossom Mage | SEEDFALL | 2 | PINK THICKET | 6 |
+| STONEPETAL | blossom Technician | STAKE RING | 2 | REEF PILLAR | 5 |
+| HYDRA STONE | water Brawler | WHIRLPOOL | 2 | TIDAL WAVE | 9 |
+| TIDESTRIDER | water Mage | BOLT BARRAGE | 2 | RAIN STORM | 7 |
+| DIVEPOD | water Technician | PRESSURE JET | 2 | BUBBLE FLOOD | 7 |
+
+- The reasoning: a 3 is a Secondary that measured near a full Brawler's band in the trial (STATIC ORB's rush, SEEPER's ERUPTION, RIFT MIMIC's slam); a 1 is a guard, a lure, a swap or a small bite. A 9 Ultimate takes enemies out of the fight or hits them all hard (ABSOLUTE ZERO, EVENT HORIZON, METEOR RAIN, TIDAL WAVE); an 8 is a big field or burst; a 7 a field or a blow of a turn's worth; a 6 a shield, copies or a slash; REEF PILLAR's one pillar 5.
+- Forms with two Secondaries (SEEPER's TOXIC STOMP, the ELECTRO SKINK's second) take the same cost for each.
+- Not yet costed: the unevolved followers (no Secondary or Ultimate), the lab clone, the enemies.
+
+### 2.3a Archetypes (the owner, 2026-12-04, `DEALT-CARDS.md` §6.4.15, §6.4.18)
+24. **Every tactic card has an archetype, and an archetype is an element** (§6.4.15, §6.4.27): **FIRE = VANGUARD** (aggression, pressing forward), **CORE = BULWARK** (defence, holding the line), **FLUX = TRICKSTER** (position, disruption: the REPOSITION cards), **ELECTRIC = CHANNELER** (energy, surges, searching: the SURGE and SEARCH cards), **ICE = HUNTER** (control, the weak point: slows, marks, finishes), **TOXIC = BLIGHT** (statuses, wearing down), **WATER = TIDE** (pushes, washing off, the flow of the fight), **BLOSSOM = WARDEN** (healing; set aside with the heal cards). **Four more elements to come, each with an archetype** (§6.4.29): **ROCK, METAL, MAGNETIC** (electric's conversion, `CONVERSION.md` §13) and, after them, **LIGHT**. **Their archetypes (approved, §6.4.31):** **ROCK = BREAKER** (weight and breaking: crushing blows, blocks and armour broken, rubble and walls), **METAL = FORGE** (armour and edges: lasting buffs, armour plates, sharpened hits), **MAGNETIC = LODESTONE** (pull and repel: enemies drawn together, held in place, pushed apart, a thrown weapon returned), **LIGHT = BEACON** (revealing and blinding: enemies blinded, hidden things shown, hits that cannot miss, shields of light). **Each is a conversion of an element the game has** (the owner, 2026-12-04, §6.4.30): **ELECTRIC → MAGNETIC, CORE → METAL, FIRE → ROCK, FLUX → LIGHT** (as TOXIC → BLOSSOM is today, `CONVERSION.md`). So a line reads force then control (CHANNELER to LODESTONE), defence then armour (BULWARK to FORGE), aggression then weight (VANGUARD to BREAKER), position then revelation (TRICKSTER to BEACON). *None of the four exists in the game yet; their cards wait for the elements.* A card's element and archetype are one thing, so **one combo count covers both**: two cards of one element in a turn earn 1 tick, every further one 1 more (§6.4.19). *So the built twelve, class cards with no element, need an element each (or stay element-less and combo with nothing): open, §11. A follower's own attacks count for its element's combo as before (§2.19).*
+
+### 2.4a Energy cards with a rider (the owner, 2026-12-04, `DEALT-CARDS.md` §6.4.17)
+23. **Some energy cards carry a rider:** a real energy card of its element (counted as energy in a pack and a deck, placed for free, kept or lapsing by element as any energy), whose placing **sets off a small effect on the follower it lands on** (a burn on its next hit, a glitch on a neighbour, a free hex, a status washed off). *The seven drafted are in `design/battle/cards-brainstorm-2.png`; which exist, their riders and names: open.*
+
+### 2.5a The SHUFFLE card (the owner, 2026-12-04, `DEALT-CARDS.md` §6.3.9)
+22. **A SHUFFLE card** comes once all the tactic cards have been used, **or once the energy cards have run out** (the owner, 2026-12-04: "If you run out of energy cards too, you can play the shuffle as well"); **it costs 0 energy.** Played, **the used cards of both kinds come back and are dealt from next turn** ("your cards will be replaced next turn"); nothing comes to the hand in the turn it is played. **Playing it costs a follower's action, and it is the only way the used cards come back** (§6.4.10): an empty deck stays empty until it is played.
+
+### 2.6 Tactic card costs (the owner: they cost energy, "give them arbitrary energy costs"; the numbers the agent's, provisional)
+Paid by the follower the card is played on, from the energy on it (§2.9, §2.10). The first tactic cards are the twelve chance cards as built (`DEALT-CARDS.md` §4.2, §4.3, §4.6), folded into the deck at step 4 of §9, and the page's CRUSHING TIDE. The cost follows the card's weight: 1 for a small turn of play, 2 for a stronger blow or a guard with a twist, 3 for the biggest. The chance cards are class cards with no element yet (the page gives every tactic card an element: open, §11).
+
+| Card | Class | Cost | Why that cost |
+|---|---|---|---|
+| GUARD BREAK | Brawlers | 1 | a basic hit with one twist |
+| QUICK STEP | Brawlers | 1 | a basic hit after a walk |
+| HEAVY BLOW | Brawlers | 2 | ×1.5 and a push |
+| TAG TEAM | Brawlers | 2 | its hit and an ally's made stronger |
+| FOCUS | Mages | 0 | no hit this turn (free of energy: the owner, §6.4.22) |
+| REDRAW | Mages | 0 | a new hand (free of energy: the owner, §6.4.22) |
+| ELEMENTAL SURGE | Mages | 2 | ×1.5, all elemental, at once |
+| OVERCHARGE | Mages | 3 | ×2 |
+| COVER | Technicians | 1 | a guard for an ally |
+| PERFECT BLOCK | Technicians | 2 | a block whose first blow does nothing |
+| COUNTER | Technicians | 2 | a block that hits back |
+| RALLY | Technicians | 2 | two allies healed |
+| CRUSHING TIDE | (Water) | 1 Water + 1 any | the page's own (§2.3) |
+
+- **Only a really powerful card asks for its own element, and then only 1** (the owner, §6.4.32, §6.4.34). The rest of any cost is any energy. The agent's reading of "really powerful": **cost 3 and up: 1 of its element + the rest of any; cost 1 and 2: any energy.** On the table above only OVERCHARGE (3) asks 1 electric + 2 of any; every other built card takes any energy. A card's element is its archetype's. **A class card carries its archetype's element** (§6.4.33): a card for "any Brawler" is still a fire card, and a follower of another element plays it by being given fire energy from the hand that turn ("the idea is to have the energy cards played from your hand"); that energy lapses at the turn's end as any off-element energy does. **FOCUS and REDRAW cost no energy** (§6.4.22); they still spend an action point. No other card is free of energy yet.
+
+## 3. Must-have requirements (the agent's reading of §2; observable)
+- [ ] A battle starts with a hand of exactly 2 cards: 1 energy, 1 tactic; the Instinct display reads 0 ticks, level 0.
+- [ ] Dropping an energy card on a follower attaches it at once and spends no move; the card leaves the hand.
+- [ ] Energy of the follower's element stays on it across turns; energy of another element is gone at the turn's end whether or not it was spent.
+- [ ] A follower's Secondary is playable only when its energy covers the cost; its Ultimate only at its form's cost (5 to 9); its Basic always.
+- [ ] Each follower, and the cube, has one action point a turn, shown on the screen; an order spends it and a second is refused; a card marked free of an action point spends none; placing energy spends none.
+- [ ] A follower can BLOCK only with a BLOCK card or a guard tactic card from the hand; with none in the hand it cannot block.
+- [ ] A Brawler's or Technician's primary does only physical damage; a Mage's keeps its element; a STYLE or tactic card can give a primary elemental damage.
+- [ ] Matching energy on a follower raises its Secondary's and Ultimate's damage and nothing else.
+- [ ] In the play-out, an attack whose target is gone takes the nearest enemy in reach; with none, it is lost and its energy comes back.
+- [ ] An energy card with a rider counts as energy everywhere an energy card does, and its rider goes off once, on the follower it is placed on, as it is placed.
+- [ ] Once every tactic card has been used, or every energy card, a SHUFFLE card is in the hand; it costs no energy but one follower's action; played, the used cards of both kinds are back in the deck and the next turn's hand is dealt from them; not played, the deck stays empty.
+- [ ] Every tactic card has a cost (§2.6); it is playable only on a follower whose energy covers it, element included.
+- [ ] No attack ever waits a turn after being given (no charge).
+- [ ] Giving an order never takes more than: one drag (a card onto a follower or a hex) plus, when several enemies are in reach, one tap.
+- [ ] Orders are held; END TURN plays them out in the order given, the camera on each actor; then the enemies act.
+- [ ] A follower that moved closer to an enemy earns 1 tick as the move lands; the display shows it.
+- [ ] Two actions of one element in a turn earn 1 tick; a third earns 1 more; a different element counts on its own.
+- [ ] A tactic card counts for its element's combo (its archetype is its element): two cards or attacks of one element in a turn earn 1 tick, a third 1 more.
+- [ ] At the top Instinct level the squad has one extra action point a turn; a rare tactic card can give a follower one for a turn.
+- [ ] A pack costs double and deals 8: 4 energy, 4 others mixing tactic and older equip cards.
+- [ ] The 29 cut cards (§2.8) are in no pack, no collection and no slot; a save that held one is refunded ◆1,000 per card on its next run.
+- [ ] A harmful status on an enemy earns half a tick; a heal or shield on your own earns none; an attack that both counts for a combo and inflicts a status earns both.
+- [ ] 3 ticks become 1 level; 6 become 2; a seventh is 1/3 toward the next.
+- [ ] After the enemies' phase, one Energy-or-Tactic choice is shown per unclaimed level, never earlier, all resolved before the next turn; from then on one more card of that kind is drawn each turn.
+- [ ] A new battle starts at Instinct 0 with a 2-card hand and no energy on any follower.
+- [ ] A pack deals 8 cards: 4 energy and 4 tactic.
+- [ ] Evolving a follower (level 8 or above) consumes one energy card of the chosen element from the player's stock; before that it shows no element.
+- [ ] The 2D game and its tests keep working; a battle with the system off plays as today (a switch, as every step of the card battles has had).
+
+### 2.7b Subclass traits (approved 2026-12-04, §6.4.44)
+27. **Each subclass has a trait in the card battle** (a passive, an Instinct hook and an energy hook), as §5b's table has them: SPINE-LEGGED (the carapace: a stronger block, half a tick per blocked hit, off-element energy kept while blocking), MOLLUSK (anchored at 2 energy, pushes and pulls toward an enemy count as moving closer, 1 off-element energy kept), ELEMENTAL (its primary carries its element and counts for the combo; matching energy +15%), DRONE (1 energy at the start; a CHANNELER card earns a tick alone; one off-element energy converted a turn), JELLY (statuses a turn shorter; a push or pull earns half a tick; energy passed to a neighbour free). The numbers are provisional.
+
+### 2.8 The equip cards cut (the owner, 2026-12-04, `DEALT-CARDS.md` §6.4.41; decided, not built)
+25. **The attack-speed cards, the cooldown cards, the Mage auras are cut** (the 21 Player cards were to be phased out, §6.4.46, then **kept for now with new artwork**, §6.4.50: to be tied into the new system later) **and the Crystalline four** (IMPACT TEST, STRESS TESTED, POWER SURGE, CORE REINFORCEMENT: "Phase them out too", §6.4.47; the Crystalline tier empty until something new is made for it): **33 cards. 88 stay** (Pack 1's 19, the species 17, the opportunity 3, the card attacks 4, the STYLE 21, the Player 21; HUNTER OPTICS among the species). The 29 of the first three: (CHARGED WIRING, ARC CAPACITOR, SPEED TRIAL, PROTOTYPE X, SERVO OIL, GYRO STABILIZER, OVERCLOCK CHIP; SPARE PARTS KIT, CAPACITOR BANK, FIELD MULTITOOL, DOUBLE CELL; the 18 BANDs, SIGILs and CROWNs), **HUNTER OPTICS stays** for the drones, its attack-speed half dropped (+10% damage only), §6.4.43. They meant nothing in a turn-based battle. When built: off every collection and slot, ◆1,000 back for each owned (the game's existing `EQUIP_CUT`); the packs' and the CARDS screen's tallies, `bible.html`, the tests' counts, and `SERIES-2.md`, `UNIVERSAL-AND-PLAYER-CARDS.md` and `CARD-GUIDE.md` to follow.
+
+26. **Every equip card is to get new artwork** (§6.4.43: "I want to update all the artwork"). *Direction not given. The agent's suggestion, for the owner: the symbol style already approved for the chance, STYLE and everyday cards (`DEALT-CARDS.md` §4.8: a flat symbol on a six-sided plate, coloured by kind), applied to every equip card, so the whole collection reads as one set; the few baked item pictures (`cardart.js` CARD_ITEMS) kept or replaced as the owner says.* **The owner, 2026-12-04: "Yes, make the sheet with the symbol style."** The draft: `design/battle/equip-symbols-draft1.png`, every kept equip card (68: the Crystalline four, Pack 1's nineteen, the species seventeen, the three opportunity cards, the four card attacks, the twenty-one Player cards) with a proposed symbol; the Player cards take their class's symbol in the role's element colour. For review.
+
+## 4. Non-goals
+- Deck-building between battles across runs (meta-progression): not established (§2.21).
+- New art for tactic cards beyond the symbols already in the game (`DEALT-CARDS.md` §4.8).
+- The real-time fights (`?engine=2d`, CARD BATTLES · OFF): unchanged.
+- The cube's cards are not reworked: they stay free and the cube acts first (§2.15); only the one-action rule applies to it.
+
+## 5. Optional / future ideas (not approved)
+- **A brainstorm sheet, 2026-12-04** (`design/battle/cards-brainstorm-1.png`; the owner: "take a look at all of the cards right now and help suggest more and brainstorm more"): the twelve built tactic cards sorted into three archetypes (VANGUARD, CHANNELER, BULWARK), and the agent's proposals: three more archetypes (TRICKSTER, HUNTER, WARDEN), four cards for each of the six (CHARGE, BREAKTHROUGH, WAR CRY, PILE ON; BAIT, SMOKE STEP, SWAP, DECOY; SHIELD WALL, HOLD THE LINE, INTERCEPT; CONDUIT, KINDLE, OVERFLOW, ATTUNE; MARK, FINISH, PIERCE, STALK; MEND, CLEANSE, RESTORE, STAND FIRM), and one element card per element beside CRUSHING TIDE (INFERNO LASH, STATIC FIELD, FROST LOCK, VOID PULL, QUAKE, BLOOM BURST), each with a provisional cost. **Archetype combos** (`DEALT-CARDS.md` §6.4.15): proposed that every combo earns an Instinct tick as same-element combos do, and each archetype's combo adds its own flavour (VANGUARD pushes a hex farther, TRICKSTER's next enemy loses its block, BULWARK's blocks become perfect, CHANNELER refunds 1 energy, HUNTER's hits +25%, WARDEN's heals reach everyone). None approved.
+- **Worn STYLE cards for the new system** (the owner, 2026-12-04, §6.4.40: "generate 1 energy per turn [...] move 1 extra space [...] Using a block card does damage to the enemy"); the agent's drafts, **liked by the owner** (§6.4.42: "Your suggestions are good"; names and numbers still provisional): **DYNAMO** (at the start of each of your turns its wearer gains 1 energy of its own element), **LONG STRIDE** (its MOVE goes 1 hex farther), **THORNS** (built: a hit it blocks hurts the attacker, 50% of its attack); and in the same spirit: **BATTERY** (it starts every battle holding 2 energy of its element), **SCAVENGER** (an enemy it defeats gives it 1 energy), **RESONANCE** (matching energy on it adds 15%, not 10%), **REACH** (its primary attack reaches 1 hex farther), **SURE FOOTING** (it cannot be pushed), **RIPOSTE** (a hit it blocks lets it strike back with its primary, once a turn: THORNS's bigger brother, Prototype), **EARLY BIRD** (it acts before the cube: its orders play out first).
+- **A second sheet, 2026-12-04** (`design/battle/cards-brainstorm-2.png`), drafting the four kinds the owner asked for (`DEALT-CARDS.md` §6.4.16): **SURGE** cards (SURGE, CASCADE, CAPACITOR, STORED CHARGE, SIPHON, FULL CHARGE: more energy now or next turn); **REPOSITION** cards as Flux's element cards (REPOSITION, PHASE SWAP, RIFT STEP, WARP, REGROUP, SCATTER); **energy-and-tactic cards** (EMBER, LIVE WIRE, HAILSTONE, LODESTONE, RIFT SHARD, DEWDROP, SPORE: each a true energy card of its element whose placing sets off a rider); **SEARCH** cards for Mages (SEEK, DRAW POWER, FORESIGHT, SCRY). No heal cards (the owner: "No heal cards right now"): WARDEN is set aside. None approved.
+- A ghost preview of a queued MOVE, and reach shown from the ghost, so a later attack can be judged (the agent's, with the play-out turn).
+- A skip for the play-out's camera beats.
+- Decks saved and named on the CARDS screen; a "bring this deck" choice before a run.
+
+## 5a. The systems a card can touch (a survey, 2026-12-04; the owner: "search through all relevant systems in which to interact with in the cards")
+Every lever the new battle has, as the rules of §2 leave it. A card, a STYLE card or a subclass trait can pull any of these; the list is what there is to design with.
+1. **Action points:** one per follower and the cube a turn; spent by an attack, a MOVE, a BLOCK, a tactic card; free: placing energy, FORESIGHT, SCRY, SURGE; gained: ADRENALINE, DOUBLE TIME, Instinct level 5. Levers: cost one, cost none, give one, take one away (an enemy's).
+2. **Energy:** drawn as cards; placed on a follower (free); kept only when it matches; off-element energy lapses at the turn's end; spent on the Secondary, the Ultimate, tactic costs; +10% to those per matching energy; made by SURGE, CASCADE, DYNAMO, SCAVENGER; moved by CONDUIT, SIPHON; a rider when placed; the fallback attach to the highest-level creature. Levers: make, move, keep what would lapse, convert an element, spend all, steal, refund.
+3. **The hand and the deck:** 2 cards to start; one more drawn a turn per Instinct level; extra draws (CAPACITOR, STORED CHARGE); SEARCH; discards; SHUFFLE when either kind runs out (an action; next turn); several decks; OVERCHARGE's short hand. Levers: draw, search, keep a card, discard, peek, reorder, draw of one kind.
+4. **Instinct:** ticks from a follower moving closer (1), same-element actions (2 make 1, each more 1), a harmful status on an enemy (half); 3 ticks a level; a level: one more card a turn, chosen energy or tactic; level 5: an action point a turn; never drops; reset each battle. Levers: earn a tick, earn half, double a source, a level's reward changed.
+5. **Attacks:** the primary free and physical (a Mage's elemental; ATTUNEMENT or a rider gives one); the Secondary and the Ultimate by their costs, no charge; held, played out in order, the camera on each; a lost target retargets or is lost with a refund. Levers: reach, a second target, +% damage, a type changed, physical to elemental, an attack that goes first or last.
+6. **Hexes and movement:** MOVE up to 2 (LONG STRIDE +1); pushes and pulls (a hex, two); swaps; the squad's places; reach measured in hexes; moving closer is an Instinct source. Levers: move farther, move free, push, pull, swap, hold in place, a hex that does something.
+7. **Blocking:** BLOCK (half), PERFECT BLOCK (the first blow nothing), COUNTER (hits back), a block broken (GUARD BREAK, SAPPER), THORNS and RIPOSTE, BULWARK (allies beside), SHIELD BASH, enemies that block. Levers: a better cut, a block that does something, a block that costs no action, an enemy's block broken.
+8. **Statuses:** burn, poison, glitch, slow, stun, siphon, knockback, soak, blind; a status on an enemy is half a tick; CLEANSE and DEWDROP take them off; SHATTER punishes the slowed. Levers: inflict, lengthen, spread to a neighbour, remove, turn a status into something.
+9. **Damage types and subclasses:** slashing, piercing, projectile, crushing, earthquake, elemental; each subclass weak to two and resisting two (`COMBAT.md` §7); physical and special halves. Levers: ignore a resistance, add a weakness, a hit that counts as another type.
+10. **The cube and its cards:** acts first, one action, free cards (SHOOT, SMASH, HEALING SERUM, LINK, TRANSFER, GROUND). Levers: a card that works through the squad; a follower that acts before the cube (EARLY BIRD).
+11. **The enemies:** their turn after the play-out; they block; their wind-ups; their statuses; their pushes. Levers: a card that reads their next move, forces a target, skips one's turn.
+12. **The fields the Ultimates leave** (`CARD-BATTLES.md` §2.64): shields, walls, storms on the battle's clock. Levers: a card that extends, moves or ends a field.
+13. **Health:** damage, the Ultimate's refund, LAST STAND's threshold, a follower down (energy lost). Heal cards set aside (§6.4.16). Levers, later: heal, shield, revive.
+15. **Chance** (§5c): the rolls of statuses, procs, GAMBLER, the enemies' block; LUCK as a stat cards raise or bend.
+14. **Outside the battle:** evolution by an energy card at level 8; decks built on the CARDS screen; packs of 8 (4 energy); STYLE cards worn in two slots; the collection. Levers: a card that is also a STYLE card, a deck that rewards a squad of one element.
+
+## 5c. Luck (the owner's direction, 2026-12-04, `DEALT-CARDS.md` §6.4.51; the agent's drafts, none approved)
+**The ask:** a primary attack's status is a one-in-four chance (as built: 25% a hit, each hit its own roll), and **cards that influence chance**: a luck system.
+**The rolls there are to bend** (the game's, today): a primary's status (25%; SUNDEW 100%, FROST MAW 50%); an equip card's "15% per hit to burn" and its kin (Pack 1's Precision cards, the species' Precision cards); GAMBLER's 60% or 160%; the enemies' block (a tank 35%, a striker 15%); BLIND's miss; a crit, if one is ever made. In the new battle also: the Ultimate's old draw by its meter is gone, so luck does not touch the deal unless a card says so.
+**The system (the owner, 2026-12-04, §6.4.52, §6.4.53):** **one LUCK for the squad**, like Instinct, 0 by default: percentage points added to every chance roll a follower makes (+10 LUCK: a primary's status 35%, CINDERBRAND 25%, GAMBLER's high roll 60%). **A status that only luck carried over earns no Instinct tick**: the roll is read against the base chance first. **The enemies have no luck of their own** (§6.4.55): they roll their plain odds. **The squad's LUCK never lowers them; a card may, as its own effect** (§6.4.56). *Open: whether LUCK resets each battle (as Instinct does: the agent assumes yes).*
+**Misfortune: the cards that lower an enemy's rolls** (the owner: "if you want to tie it into the dynamic, that's fine. That's cool. Let's draft it"; then "you can't stack these cards, so redesign them with that in mind"; the agent's drafts, none approved). An enemy's rolls are its block (a tank 35%, a striker 15%) and the statuses its own attacks carry; a roll lowered to 0 or under fails. **One misfortune at a time:** an enemy carries one mark, MISFORTUNE, with a strength and a length; a new one **replaces** the old (the stronger stays if both are the same length: the agent's reading). Nothing adds to it, and LUCK never touches it.
+- Tactic: **SNAKE EYES** (cost 1, toxic BLIGHT: one enemy's next roll fails: a mark of −100 for one roll), **HEX** (cost 2, toxic BLIGHT: one enemy is marked −25 for 2 turns), **MISFORTUNE** (cost 2, flux TRICKSTER: every enemy is marked −10 for this enemy phase; an enemy with a stronger mark keeps it), **CALLED SHOT** (cost 1, ice HUNTER: the enemy it hits is marked "no block" for its next turn).
+- STYLE: **JINX** (its wearer's hit marks that enemy −15 until the enemy's next turn ends; a hit renews it, never adds), **CHARMED** (an enemy's rolls against its wearer are at −15: the wearer's own property, not a mark on the enemy, so it is not replaced), **EVIL EYE** (the enemy its wearer last hit is marked −20 until the wearer hits another).
+- An energy card with a rider: **BAD OMEN** (= 1 Toxic; placed: the nearest enemy is marked "no block" for its next turn).
+- On the screen: the mark is one word over the enemy, MISFORTUNE, with its number; the enemies' list shows it beside the name.
+- Instinct: a status that lands because an enemy's roll was lowered earns its half tick as any does (the roll was the enemy's, not luck's; the agent's reading).
+**Luck's cards do not stack either** (the owner, §6.4.58): the squad's LUCK is **the strongest single source**, not a sum: FOUR-LEAF (+10) and RABBIT'S FOOT (+20) worn together give +20; FORTUNE'S FAVOUR (+20 this turn) over a worn +10 gives +20, not +30; LUCKY PENNY's +5 counts only when nothing stronger is on.
+
+## 5b. Subclass identities for the new battle (drafted 2026-12-04 at the owner's ask, "draft sort of archetypes for the mollusks and all the different subclasses, and give them all unique characteristics that have to deal with the new card battle dynamics"; **approved, all five: "Those are good, keep all five"**, §6.4.44; the numbers provisional)
+Each subclass keeps its damage row (`COMBAT.md` §7) and gets **a trait of its own in the card battle**: a passive, an Instinct hook, an energy hook. One idea each per lever, so a subclass reads at a glance.
+
+| Subclass (forms) | The idea | Passive | Instinct hook | Energy hook |
+|---|---|---|---|---|
+| **SPINE-LEGGED** (Quillstone, Seeper, Electro Skink, Blight Spider, Stonepetal) | the carapace and the claw: it holds and strikes back | its BLOCK cuts 60%, not 50% | a hit it blocks earns half a tick, as a status does | energy of another element on it does not lapse while it blocks |
+| **MOLLUSK** (Voidstar, Hornshell, Hammer Slug, Manta Ray, Sundew) | the shell that holds a little of anything, anchored | it cannot be pushed while it holds 2 energy or more | a hex gained toward an enemy by a push, a pull or a swap counts as moving closer (a tick) | it keeps 1 energy of another element across turns |
+| **ELEMENTAL** (Frost Maw, Ember Hood, Thunderhead, Rotshard, Igloo Skater, Thornwhip) | the element itself | its primary carries its element (ATTUNEMENT built in) | its primary counts for its element's combo (other primaries, physical, do not) | matching energy adds 15%, not 10% |
+| **DRONE** (Thermite Burrower, Rimestar) | the machine: nothing is wasted | it starts every battle holding 1 energy of its element | a CHANNELER (electric) card it plays earns a tick on its own, no pair needed | once a turn, one energy of another element on it is converted to its own instead of lapsing |
+| **JELLY** (Rift Mimic, Jelly Ram, Goo Proxy) | it flows: nothing sticks, everything passes through | a harmful status on it lasts one turn less | being pushed or pulled earns it half a tick | once a turn, energy placed on it may be passed to a follower beside it, free |
+
+- The four conversion elements' forms (magnetic, metal, rock, light) have no subclass yet; theirs come with the forms.
+- The traits are approved; the numbers are placeholders. The traits are meant to be felt through the cards: a MOLLUSK with REPOSITION cards, a DRONE with SURGE cards, a SPINE-LEGGED with BULWARK cards, an ELEMENTAL with its element's combo, a JELLY with TRICKSTER cards.
+
+## 6. Dependencies and affected systems
+- **Systems:** card battles (`js/cardbattle.js`: the turn, the deal, `_cb.charge`, the Ultimate's meter and its chance; `js/cardults.js`), the chance and equip tactic cards (`js/cardbattle.js` `CARD_CHANCE`, `js/cards.js` `EQUIP_TACTICS`), energy (`js/energy.js`: `ENERGY`, `energyStock`, slots, `energyUltOpen`, `energyAltOpen`, `energyPower`), evolution (`js/evolution.js`, `ENERGY.evolveLevel`), the packs (`js/cards.js` `EQUIP_PACK`, `EQUIP_PACK2`), the CARDS screen (`js/cardsui.js`), the battle screen and its pop-up (`js/cardbattle.js` `cardBattleScreen`, `game.html` `#cbScreen`), the 3D view's battle marks and fields (`view3d/fields.js`), the status marks of `CARD-BATTLES.md` §2.88.
+- **Data/saves:** the run's energy stock and each follower's energy slots (`js/facilitysave.js`); decks are new saved data; the collection (`EQUIP.key`).
+- **UI/input:** a hand that mixes energy and tactic cards; dropping energy on a follower; the Instinct display; the end-of-phase upgrade choice; a deck builder.
+- **Docs to change when built:** `CARD-BATTLES.md` §2.11 (the Ultimate's meter), §2.19 and §2.55 (recharge and charge), §2.87; `DEALT-CARDS.md` §4.1; `ENERGY-CARDS.md` rules 1 to 8; `CARD-GUIDE.md`; `SERIES-2.md` (the packs).
+
+## 7. Edge cases and failure behavior
+- A hand with energy of no follower's element: it can still pay a cost this turn (§2.10), or be left to lapse.
+- The fallback attach (§2.9) when the highest-level creature's element does not match: the energy lapses at the turn's end; the rule still attaches it (the page's words).
+- A held attack whose target is gone or pushed out of reach when its turn comes: the nearest enemy in reach, else lost and its energy refunded (§2.15).
+- A follower knocked out with energy on it: its energy is lost (the owner, §6.4.45).
+- Two level-ups in one enemy phase: two choices in a row (§2.20).
+- A battle ended by RUN or by the room: Instinct, the hand's growth and every follower's energy reset (§2.21).
+- Saves from before (the owner, §6.4.49): energy cards in followers' slots go back to the stock, an evolved follower keeps its element, a first deck is built from the cards owned, the cut cards are refunded; Ultimate meters are dropped.
+
+## 8. Acceptance criteria
+- [ ] Every line of §3 reproducible in a scripted battle (`tests/cardbattle.js`) and seen once in a real browser.
+- [ ] The soak of random battles (`tests/cardbattle.js` "THE SOAK") passes with the system on.
+- [ ] Every suite passes (`node tests/run.js`).
+
+## 9. Implementation notes: the build plan (the agent's; each step a build behind a switch)
+1. **Instinct** on today's battles: ticks for moving closer, same-element combos and harmful statuses; 3 ticks a level; the display; the end-of-phase choice (with today's cards as the Energy-or-Tactic options). Felt at once; touches no deck or energy rule.
+2. **The planned turn:** orders held, END TURN plays them out in the order given with the camera; one gesture per order; targets picked for you. Still with today's cards.
+3. **Energy in the hand:** energy cards drawn, attached, kept or lapsing by element; Basic free, Secondary and Ultimate by cost; no charging; the Ultimate at 7. The old meter and charge removed behind the switch.
+4. **The deck:** several decks, a deck builder on the CARDS screen, the battle's hand drawn from the chosen deck; the 2-card opening hand; the chance cards folded in as tactic cards.
+5. **Tactic cards and packs:** the new kinds, CRUSHING TIDE first; bigger packs.
+6. **Evolving by sacrifice** and the energy screens.
+
+## 10. Verification record
+| Check | Result | Evidence / notes |
+|---|---|---|
+| (nothing built) | Not run | |
+
+## 11. Open questions
+1. ~~The built twelve's element~~ (settled: each carries its archetype's element, §2.6; the sorting into VANGUARD, CHANNELER and BULWARK still the agent's).
+5. The Notion page's "battle prototype": a separate page or app, not in the repository (§6.4.48); where, to be given.
+7. The Player cards (kept for now, §2.8): how they tie into the new system.
+*Answered 2026-12-04, the second round (`DEALT-CARDS.md` §6.4.23 to 28): +10% per matching energy; costs by a balance pass; riders and a few STYLE cards give a primary its element; packs double in price, the equip cards among the 4 non-energy slots; archetypes are elements, eight of them; a second action point from a rare card and at the top Instinct level.*
+
+## 12. History
+- 2026-12-01: the owner's direction and first answers (`DEALT-CARDS.md` §6, §6.1).
+- 2026-12-02 to 04: the Notion page, Instinct's rules in full (§6.2).
+- 2026-12-04: the owner's answers to the differences (§6.3); this document written; the fourteen questions answered one by one (§6.4): §2 and §3 rewritten to them; then six more (§6.4.23 to 28): archetypes are elements, eight of them.

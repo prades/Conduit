@@ -12,12 +12,20 @@ const ELEMENT_WEAK_TO = {
     electric:"ice", core:"electric", ice:"core"
 };
 
+// WATER (docs/WATER-LINE.md; the owner, 2026-11-29: Water is "strong against Fire" and "weak against Electric and Bloom"): outside the two triangles, with match-ups of its own. Read as the wheel
+// reads "beats" and "weak to" (each pair both ways): WATER hits FIRE for ×1.75 and FIRE hits WATER for ×0.7; ELECTRIC and BLOOM hit WATER for ×1.75 and WATER hits them for ×0.7. (So BLOOM, ×1
+// against every element till now, beats WATER: the agent's reading of "weak against Bloom", for the owner to confirm.) `beats`: what it is strong against; `beatenBy`: what it is weak against.
+const ELEMENT_MATCHUPS_EXTRA = { water: { beats: ["fire"], beatenBy: ["electric", "blossom"] } };
+
 function getElementMultiplier(attackerElement, defenderElement) {
     if (!attackerElement || !defenderElement) return 1;
     // Ice is weak against core: half (it was nothing)
     if (attackerElement === "ice" && defenderElement === "core") return 0.5;   /* (0 till build 2026-11-17dd: nothing does nothing now, js/damage.js DMG_IMMUNE) */
     if (ELEMENT_STRONG_AGAINST[attackerElement] === defenderElement) return 1.75;   /* (1.3 till build 2026-11-17dd: an advantage counts for more, js/damage.js DMG_WEAK) */
     if (ELEMENT_WEAK_TO[attackerElement]         === defenderElement) return 0.7;
+    const A = ELEMENT_MATCHUPS_EXTRA[attackerElement], D = ELEMENT_MATCHUPS_EXTRA[defenderElement];   // (WATER's, above: the same ×1.75 and ×0.7)
+    if ((A && A.beats.indexOf(defenderElement) >= 0) || (D && D.beatenBy.indexOf(attackerElement) >= 0)) return 1.75;
+    if ((A && A.beatenBy.indexOf(defenderElement) >= 0) || (D && D.beats.indexOf(attackerElement) >= 0)) return 0.7;
     return 1;
 }
 
@@ -327,6 +335,24 @@ const ELEMENT_ATTACKS = {
             return { hit: true };
         }
         // (no special: an element's special is no longer fired by a follower, js/combat.js)
+    },
+
+    // ── WATER (docs/WATER-LINE.md, stage 2; the owner, 2026-11-29) ─────
+    // The evolved Brawler's and Technician's everyday hit: the HYDRA STONE's WAVE SPLASH (`splash` x its attack on the one it hits, Crushing) and the DIVEPOD's WATER JET, squirted from its bubble
+    // hole (`jet` x its attack, Crushing: js/damage.js DMG_FORM). One enemy each; each SOAKS a quarter of the time (js/combat.js PRIMARY_STATUS). Their looks: a "wavesplash" and a "waterjet" effect
+    // (drawn below in 2D, view3d/attacks_water.js in 3D), and an "impact" of water where it lands. THE NUMBERS ARE THE AGENT'S, PROVISIONAL: the splash the ice Brawler's frost lance (0.55), the jet the
+    // Stonepetal's head (0.45).
+    water: {
+        splash: 0.55, jet: 0.45,
+        physical(actor, target) {
+            if (!target) return { hit: false };
+            const jet = actor.evolved === "divepod";
+            applyElementalDamage(target, (actor.stats?.attack||10) * (jet ? ELEMENT_ATTACKS.water.jet : ELEMENT_ATTACKS.water.splash), actor, "water", DMG_HIT_MAIN);
+            spawnElementEffect(jet ? { type:"waterjet", x:actor.x, y:actor.y, tx:target.x, ty:target.y, by:actor, color:"#2f8cff", radius:0.5, life:20, maxLife:20, element:"water" }
+                                   : { type:"wavesplash", x:target.x, y:target.y, fx:actor.x, fy:actor.y, by:actor, color:"#2f8cff", radius:0.9, life:24, maxLife:24, element:"water" });
+            spawnElementEffect({ type:"impact", x:target.x, y:target.y, color:"#2f8cff", radius:0.65, life:18, element:"water" });
+            return { hit: true };
+        }
     }
 };
 
@@ -446,6 +472,17 @@ const ULT_RINK = { radius: 4, frames: 360, tick: 30, mult: 0.25, slow: 0.4, fast
 const ULT_PROXY = { count: 3, frames: 360, reach: 6, burst: 1.5, mult: 1.5, hp: 0.5 };       // the Goo Proxy's PROXY SWARM: copies, 6 s, the lure's reach (tiles), the burst's reach, × power (flux), each copy's HP (× its maximum)
 const ULT_PUDDLE = { from: 0.5, radius: 2, grow: 120, frames: 300, tick: 30, mult: 0.5, poison: 120 };   // the Rotshard's: "Short and tight" (tiles at first and at full size, frames to grow, frames, frames between shards, × power a shard, frames of poison)
 const ULT_WAVE = { reach: 6, waves: 3, every: 45, len: 4, cos: 0.64, mult: 0.8, knock: 1.5, step: 1.5 };   // the Hornshell's WAVE MAKER (the owner's design, 2026-11-07; these numbers are the agent's, provisional): aim reach (tiles), waves, frames between, a wave's reach (tiles), its width (cos of its half angle, ±50°), × power (core), tiles thrown, tiles it moves up between waves
+// THE WATER LINE'S ULTIMATES (docs/WATER-LINE.md stage 3; the owner's, 2026-11-29, picked as option texts). EVERY NUMBER, AND WHETHER EACH HURTS OR SOAKS BEYOND THE OWNER'S WORDS, IS THE AGENT'S,
+// PROVISIONAL, from the nearest Ultimate's:
+//   TIDAL WAVE (the Hydra Stone): "a huge wave crashes over every enemy in front of it": WAVE MAKER's wave, one and bigger (ULT_TIDAL.len tiles ahead of it, ±60°, aimed at the nearest enemy it can see
+//     within ULT_TIDAL.reach): ULT_TIDAL.mult x its power (water: a special hit, Elemental, as every Ultimate's), and SOAKED (the agent's: the line's own status; it throws no one back).
+//   RAIN STORM (the Tidestrider): "rain falls over the whole fight and soaks every enemy": for ULT_RAIN.frames, every enemy within ULT_RAIN.radius of where it is cast (the whole fight; in a card battle
+//     every enemy of the battle) is SOAKED every ULT_RAIN.tick frames. It hurts no one (the owner's words give it no damage).
+//   BUBBLE FLOOD (the Divepod): "floods the area with bubbles that soak and slow every enemy": for ULT_BUBBLE.frames, the floor ULT_BUBBLE.radius round where it is cast is flooded with bubbles: every
+//     enemy on it is slowed to ULT_BUBBLE.slow of its speed while it is (WHITEOUT's slow) and SOAKED every ULT_BUBBLE.tick frames. It hurts no one (as the owner's words).
+const ULT_TIDAL = { reach: 6, waves: 1, every: 45, len: 5, cos: 0.5, mult: 2, knock: 0, step: 0, soak: true, element: "water" };   // (WAVE MAKER's own fields: its wave reads them)
+const ULT_RAIN = { radius: 12, frames: 480, tick: 30 };
+const ULT_BUBBLE = { radius: 3.5, frames: 360, tick: 30, slow: 0.5 };
 // SUNDEW's CONSUME (build 2026-11-08k; docs/CONVERSION.md §2, the owner's rules): it swallows one enemy, anything but a boss, holds it 5 s out of the fight (`frames`), digesting it every second
 // (`tick`), and spits it out if it lives; while it holds one it takes 75% less damage (`guard`). The agent's numbers, PROVISIONAL (the owner's are open): its reach (tiles: its mouth
 // lunging), the digestion's bite (× its power a second) and its type (Elemental, BLOOM's: each bite MENDs, as every BLOOM hit).
@@ -501,13 +538,14 @@ function rotSpikeDrawItem(o, px, py) {
 }
 // One of WAVE MAKER's waves (FORM_ULTIMATES.hornshell), from where the Hornshell stands now: every enemy ahead of it (±50°) within ULT_WAVE.len that it can see is hurt (core) and thrown back
 function _ultWave(e) {
-    const W = ULT_WAVE, o = e.on;
+    const W = e.W || ULT_WAVE, o = e.on;   // (W: the wave's numbers, WAVE MAKER's or TIDAL WAVE's, ULT_TIDAL)
     e.fired++; e.rings.push({ x: o.x, y: o.y, at: e.maxLife - e.life });
     for (const a of _evoFoesSeen(o.x, o.y, W.len)) {
         const ax = a.x - o.x, ay = a.y - o.y, d = Math.hypot(ax, ay) || 1;
         if ((ax * e.dx + ay * e.dy) / d < W.cos || (typeof facilityLosFrom === "function" && !facilityLosFrom(o.x, o.y, a.x, a.y))) continue;
-        applyDamage(a, (o.power || 10) * W.mult, o, "core", false, false, DMG_HIT_SPECIAL);
-        if (typeof applyKnockback === "function") applyKnockback(a, o, W.knock * KNOCK_PER_TILE);
+        applyDamage(a, (o.power || 10) * W.mult, o, W.element || "core", false, false, DMG_HIT_SPECIAL);
+        if (W.knock > 0 && typeof applyKnockback === "function") applyKnockback(a, o, W.knock * KNOCK_PER_TILE);
+        if (W.soak && !a.dead && typeof applySoak === "function") applySoak(a, SOAKED.frames);   // (TIDAL WAVE soaks)
     }
 }
 // DRIFT SLASH's next leg (FORM_ULTIMATES.hovershell): to the next enemy of its route still standing and in sight (stopping short of it), else home to its post
@@ -784,6 +822,31 @@ const FORM_ULTIMATES = {
         spawnElementEffect({ type: "skinkloop", x: actor.x, y: actor.y, on: actor, path, i: 0, cx, cy, life: path.length + 2, maxLife: path.length + 2, element: "electric" });
         _ultSay(actor, "LIGHTNING CIRCUIT", "#fff27a");
     } },
+    // THE WATER LINE'S (above: ULT_TIDAL, ULT_RAIN, ULT_BUBBLE)
+    hydrastone: { name: "Tidal Wave", desc: "A huge wave crashes over every enemy in front of it: it hurts and soaks them", execute(actor) {
+        const W = ULT_TIDAL, foes = (typeof _evoFoesSeen === "function" ? _evoFoesSeen(actor.x, actor.y, W.reach) : []).filter(a => typeof facilityLosFrom !== "function" || facilityLosFrom(actor.x, actor.y, a.x, a.y));
+        if (!foes.length) return;
+        let t = foes[0], d0 = Infinity; for (const a of foes) { const d = Math.hypot(a.x - actor.x, a.y - actor.y); if (d < d0) { d0 = d; t = a; } }
+        actor.ultimateCharge = 0;
+        const L = d0 || 1, e = { type: "tidalwave", x: actor.x, y: actor.y, on: actor, by: actor, W, dx: (t.x - actor.x) / L, dy: (t.y - actor.y) / L, fired: 0, rings: [], life: 48, maxLife: 48, element: "water" };
+        actor.dirX = e.dx; actor.dirY = e.dy; actor._fpPath = null;
+        _ultWave(e); spawnElementEffect(e);
+        _ultSay(actor, "TIDAL WAVE", "#8fd0ff");
+    } },
+    tidestrider: { name: "Rain Storm", desc: "Rain falls over the whole fight and soaks every enemy", execute(actor) {
+        const R = ULT_RAIN, foes = typeof _evoFoes === "function" ? _evoFoes(actor.x, actor.y, R.radius) : [];
+        if (!foes.length) return;
+        actor.ultimateCharge = 0;
+        spawnElementEffect({ type: "rainstorm", x: actor.x, y: actor.y, by: actor, radius: R.radius, life: R.frames, maxLife: R.frames, element: "water" });
+        _ultSay(actor, "RAIN STORM", "#8fd0ff");
+    } },
+    divepod: { name: "Bubble Flood", desc: "Floods the floor round it with bubbles that soak and slow every enemy on it", execute(actor) {
+        const B = ULT_BUBBLE, foes = typeof _evoFoesSeen === "function" ? _evoFoesSeen(actor.x, actor.y, B.radius) : [];
+        if (!foes.length) return;
+        actor.ultimateCharge = 0;
+        spawnElementEffect({ type: "bubbleflood", x: actor.x, y: actor.y, by: actor, radius: B.radius, life: B.frames, maxLife: B.frames, element: "water" });
+        _ultSay(actor, "BUBBLE FLOOD", "#8fd0ff");
+    } },
 };
 // The Ultimate a follower fires: its form's own (null: an unevolved follower, a form without its own)
 // BLOOM's MEND (docs/CONVERSION.md §2, "Its status, MEND"; build 2026-11-08i): every hit a BLOOM follower lands heals the most hurt of your followers within 4 tiles by 2% of that one's maximum
@@ -859,7 +922,7 @@ function fxLater(effect) { _fxLater.push({ ...effect, currentRadius: 0 }); }
 // long area effects are kept.
 const FX_MAX = 80;
 const FX_CLOUD_MAX = 12;
-const FX_LONG = { circuit: 1, meteorrain: 1, flameCrater: 1, hexfire: 1, maelstrom: 1, buds: 1, staticVortex: 1, faultTrace: 1, seedfall: 1, thicket: 1 };   // (HEXFIRE's circle and STATIC VORTEX are play, not show; FAULTLINE's path is its telegraph: never dropped for the budget)
+const FX_LONG = { circuit: 1, meteorrain: 1, flameCrater: 1, hexfire: 1, maelstrom: 1, buds: 1, staticVortex: 1, faultTrace: 1, seedfall: 1, thicket: 1, whirlpool: 1, rainstorm: 1, bubbleflood: 1 };   // (HEXFIRE's circle and STATIC VORTEX are play, not show; FAULTLINE's path is its telegraph: never dropped for the budget)
 function fxTidy() {
     if (!elementEffects.length) return;
     const keep = [], clouds = [];
@@ -969,7 +1032,8 @@ function elementEffectStep(e) {
         if (e.type === "skinkswirl" && typeof skinkSwirlTick === "function") skinkSwirlTick(e);   // (the Electro Skink's everyday hit: js/evolution.js)
         if (e.type === "seedfall") { const age = e.maxLife - e.life; if (age > 0 && e.life > 0 && age % SEEDFALL_TICK === 0 && typeof seedfallBeat === "function") seedfallBeat(e); }   // (SEEDFALL: js/evolution.js)
         if (e.type === "magmavent" && !e._cbHeld) { const age = e.maxLife - e.life; if (age > 0 && e.life > 0 && age % MAGMA_TICK === 0 && typeof fieldBite === "function") { fieldBite(e, "fire"); e.burstAt = age; } }   // (a burst a second: js/evolution.js magmaVent)
-        if (e.type === "staticVortex" && !e._cbHeld && typeof staticVortexTick === "function") staticVortexTick(e);   // (_cbHeld: held in a battle of turns, it bites at the start of the enemies' turns instead)
+        if (e.type === "staticVortex" && !e._cbHeld && typeof staticVortexTick === "function") staticVortexTick(e);
+        if (e.type === "whirlpool" && typeof whirlpoolTick === "function") whirlpoolTick(e);   // (the Hydra Stone's WHIRLPOOL: js/evolution.js; held in a battle, it only follows it)   // (_cbHeld: held in a battle of turns, it bites at the start of the enemies' turns instead)
         if (e.type === "buds" && !e._cbHeld) { const age = e.maxLife - e.life; if (age > 0 && e.life > 0 && age % BUD_TICK === 0 && typeof budsBeat === "function") budsBeat(e); }   // (the Thornwhip's SEEDFALL buds: js/evolution.js)
         if (e.type === "maelstrom" && !e._cbHeld) { const age = e.maxLife - e.life; if (age > 0 && e.life > 0 && age % MAEL_TICK === 0 && typeof maelstromBeat === "function") maelstromBeat(e); }   // (the Voidstar's MAELSTROM: js/evolution.js)
         // the own Ultimates' fields (FORM_ULTIMATES above): ABSOLUTE ZERO holds what it swallowed inside the Frost Maw, then lets it go round it; CONTAMINATION NETWORK bites what touches a strand
@@ -1024,6 +1088,12 @@ function elementEffectStep(e) {
                 }
             }
         }
+        if (e.type === "rainstorm" || e.type === "bubbleflood") {   // (THE WATER LINE'S: RAIN STORM soaks every enemy under it; BUBBLE FLOOD soaks and slows the enemies on it; each stays where it was cast)
+            const B = e.type === "rainstorm" ? ULT_RAIN : ULT_BUBBLE, age = e.maxLife - e.life, beat = e.life > 0 && age % B.tick === 0;
+            for (const a of actors) { if (!a || a.dead || !isHostileTarget(a) || !(typeof cardBattleTouches !== "function" || cardBattleTouches(e.by, a)) || Math.hypot(a.x - e.x, a.y - e.y) > e.radius) continue;
+                if (e.type === "bubbleflood" && typeof applySlow === "function") applySlow(a, 20, B.slow);
+                if (beat && typeof applySoak === "function") applySoak(a, SOAKED.frames); }
+        }
         if (e.type === "whiteout") {   // (the Rime Star's Ultimate: moves with it; slows and bites the enemies in it)
             const o = e.on; if (!o || o.dead) e.life = 0;
             else { e.x = o.x; e.y = o.y; const W = ULT_WHITEOUT, age = e.maxLife - e.life, bite = age > 0 && e.life > 0 && age % W.tick === 0;
@@ -1037,8 +1107,8 @@ function elementEffectStep(e) {
                 else if (isHostileTarget(a) && (typeof cardBattleTouches !== "function" || cardBattleTouches((e.by || e.on), a))) { if (typeof applySlow === "function") applySlow(a, 20, R.slow); if (bite) applyDamage(a, e.bite, e.by, "ice", false, false, DMG_HIT_SPECIAL); }
             }
         }
-        if (e.type === "wavemaker") {   // (the Hornshell's Ultimate: a wave every ULT_WAVE.every frames; between them it moves up after the enemies it threw, onto floor only)
-            const W = ULT_WAVE, o = e.on; if (!o || o.dead) e.life = 0;
+        if (e.type === "wavemaker" || e.type === "tidalwave") {   // (the Hornshell's Ultimate: a wave every ULT_WAVE.every frames; between them it moves up after the enemies it threw, onto floor only. TIDAL WAVE, the Hydra Stone's: one wave, e.W)
+            const W = e.W || ULT_WAVE, o = e.on; if (!o || o.dead) e.life = 0;
             else { const age = e.maxLife - e.life;
                 if (e.fired < W.waves) {
                     if (age >= e.fired * W.every) _ultWave(e);
@@ -1384,6 +1454,83 @@ function drawElementEffects() {
                 ctx.globalAlpha = fa; ctx.fillStyle = "#ffffff";
                 for (let i = 0; i < 16; i++) { const an = i * Math.PI / 8 + ep * 0.7, fx = px + Math.cos(an) * rx, fy = cy - hh - (2 + 5 * Math.abs(Math.sin(i * 2.3 + ep * 6))) * (1 - ep) + Math.sin(an) * ry; ctx.beginPath(); ctx.arc(fx, fy, 1.6 + 0.8 * ((i * 7) % 3), 0, Math.PI * 2); ctx.fill(); }   // (foam and spray along the crest)
                 ctx.restore(); break;
+            }
+            // THE WATER LINE's everyday hits (ELEMENT_ATTACKS.water; the looks the agent's, provisional, for the owner to see). WAVE SPLASH (the Hydra Stone's): a curl of water thrown over the enemy
+            // from its side, its pale crest breaking on it, drops flung up and falling, a ripple on the floor. WATER JET (the Divepod's): a stream of water from its bubble hole to the enemy, a little
+            // arched, thinning as it ends, drops along it and a burst of spray where it lands. Flat shapes only (the effects plan, docs/EFFECTS.md).
+            case "wavesplash": {
+                const ep = Math.min(1, 1 - e.life / (e.maxLife || 24)), cy = py + TILE_H * 0.6, dxw = isoDX((e.x - (e.fx === undefined ? e.x - 1 : e.fx)), (e.y - (e.fy === undefined ? e.y : e.fy))), dyw = isoDY((e.x - (e.fx === undefined ? e.x - 1 : e.fx)), (e.y - (e.fy === undefined ? e.y : e.fy))), L = Math.hypot(dxw, dyw) || 1, ux = dxw / L, uy = dyw / L;
+                const R = e.radius * TILE_W * 0.5, fa = alpha * (1 - ep * ep), sweep = Math.min(1, ep * 2.2), hx = px - ux * R * (1 - sweep), hy = cy - 18 * Math.sin(Math.PI * Math.min(1, ep * 1.6)) - uy * R * (1 - sweep) * 0.5;
+                ctx.save(); ctx.lineCap = "round";
+                ctx.globalAlpha = fa * 0.55; ctx.fillStyle = "#2f8cff"; ctx.beginPath(); ctx.ellipse(hx, hy, R * 0.8, R * 0.45, Math.atan2(uy, ux), Math.PI, 0); ctx.fill();   // (the wave's body)
+                ctx.globalAlpha = fa; ctx.strokeStyle = "#eaf6ff"; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(hx, hy, R * 0.8, R * 0.45, Math.atan2(uy, ux), Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();   // (its crest)
+                ctx.globalAlpha = fa * 0.6; ctx.strokeStyle = "#8fd0ff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(px, cy, R * (0.4 + 0.8 * ep), R * (0.2 + 0.4 * ep), 0, 0, Math.PI * 2); ctx.stroke();   // (the ripple)
+                ctx.fillStyle = "#cfeaff";
+                for (let i = 0; i < 9; i++) { const an = -Math.PI * (0.1 + 0.8 * i / 8), d = R * (0.3 + 1.1 * ep), h = 22 * Math.sin(Math.PI * ep) * (0.6 + 0.4 * Math.sin(i * 2.1)); ctx.globalAlpha = fa; ctx.beginPath(); ctx.arc(px + Math.cos(an) * d, cy + Math.sin(an) * d * 0.5 - h, 2.2, 0, Math.PI * 2); ctx.fill(); }
+                ctx.restore(); break;
+            }
+            case "waterjet": {
+                const ep = Math.min(1, 1 - e.life / (e.maxLife || 20)), tx = isoSX(e.tx, e.ty) + canvas.width / 2, ty = isoSY(e.tx, e.ty) + canvas.height / 2, sy0 = py - 14, ty0 = ty - 10, reach = Math.min(1, ep * 3), tail = Math.max(0, (ep - 0.45) / 0.55);
+                const at = k => { const x = px + (tx - px) * k, y = sy0 + (ty0 - sy0) * k - Math.sin(Math.PI * k) * 14; return [x, y]; };
+                ctx.save(); ctx.lineCap = "round";
+                for (const [w, col, ga] of [[6, "#2f8cff", 0.7], [2.5, "#eaf6ff", 0.9]]) { ctx.globalAlpha = alpha * ga; ctx.strokeStyle = col; ctx.lineWidth = w * (1 - 0.6 * tail); ctx.beginPath(); for (let i = 0; i <= 10; i++) { const k = tail + (reach - tail) * i / 10, q = at(k); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); } ctx.stroke(); }
+                ctx.fillStyle = "#cfeaff"; for (let i = 0; i < 6; i++) { const k = tail + (reach - tail) * ((i * 0.37 + ep * 2) % 1), q = at(k); ctx.globalAlpha = alpha * 0.8; ctx.beginPath(); ctx.arc(q[0] + Math.sin(i * 3.3) * 3, q[1] + Math.cos(i * 2.1) * 3, 1.8, 0, Math.PI * 2); ctx.fill(); }
+                if (reach >= 1) { ctx.globalAlpha = alpha; for (let i = 0; i < 7; i++) { const an = -Math.PI * (0.1 + 0.8 * i / 6), d = 4 + 14 * (ep - 0.33); ctx.beginPath(); ctx.arc(tx + Math.cos(an) * d, ty0 + Math.sin(an) * d * 0.7, 2, 0, Math.PI * 2); ctx.fill(); } }
+                ctx.restore(); break;
+            }
+            // THE WATER LINE'S STAGE 3 IN 2D (docs/WATER-LINE.md §13.4; the looks THE AGENT'S, PROVISIONAL; flat shapes only, the effects plan): WHIRLPOOL a turning disc of water round the Hydra Stone,
+            // three spiral arms of foam drawn in to it; PRESSURE JET a thick stream to the enemy and a burst of spray; SOAKS ATTACKERS a splash on the attacker; RAIN DANCER a ring of blue drops on the
+            // soaked enemy; SONAR PING rings out of the Divepod and a ring round the enemy it marks; TIDAL WAVE a tall wave front rolling out ahead of it; RAIN STORM streaks of rain over its reach;
+            // BUBBLE FLOOD a pale disc of rising bubbles.
+            case "whirlpool": {
+                const age = e.maxLife - e.life, grow = Math.min(1, age / 12), fade = Math.min(1, e.life / 16), R = e.radius * TILE_W * 0.5 * (0.35 + 0.65 * grow), cy = py + TILE_H * 0.6;
+                ctx.globalAlpha = 0.28 * fade; ctx.fillStyle = "#2f8cff"; ctx.beginPath(); ctx.ellipse(px, cy, R, R * 0.5, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.globalAlpha = 0.7 * fade; ctx.strokeStyle = "#8fd0ff"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(px, cy, R, R * 0.5, 0, 0, Math.PI * 2); ctx.stroke();
+                ctx.strokeStyle = "#eaf6ff"; ctx.lineWidth = 2; ctx.lineCap = "round";
+                for (let k = 0; k < 3; k++) { ctx.beginPath(); for (let i = 0; i <= 14; i++) { const u = i / 14, an = age * 0.09 + k * Math.PI * 2 / 3 + u * 3.2, rr = R * (1 - u * 0.85); const x = px + Math.cos(an) * rr, y = cy + Math.sin(an) * rr * 0.5; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); } ctx.globalAlpha = 0.85 * fade; ctx.stroke(); }
+                break;
+            }
+            case "pressurejet": {
+                const ep = Math.min(1, 1 - e.life / (e.maxLife || 30)), tx = isoSX(e.tx, e.ty) + canvas.width / 2, ty = isoSY(e.tx, e.ty) + canvas.height / 2 - 10, sy0 = py - 14, reach = Math.min(1, ep * 4), tail = Math.max(0, (ep - 0.5) / 0.5);
+                ctx.lineCap = "round";
+                for (const [w, col, ga] of [[11, "#2f8cff", 0.75], [4, "#eaf6ff", 0.95]]) { ctx.globalAlpha = alpha * ga; ctx.strokeStyle = col; ctx.lineWidth = w * (1 - 0.6 * tail); ctx.beginPath(); ctx.moveTo(px + (tx - px) * tail, sy0 + (ty - sy0) * tail); ctx.lineTo(px + (tx - px) * reach, sy0 + (ty - sy0) * reach); ctx.stroke(); }
+                if (reach >= 1) { ctx.fillStyle = "#cfeaff"; for (let i = 0; i < 10; i++) { const an = i * Math.PI / 5 + ep, d = 4 + 22 * ep; ctx.globalAlpha = alpha * (1 - ep); ctx.beginPath(); ctx.arc(tx + Math.cos(an) * d, ty + Math.sin(an) * d * 0.6, 2.4, 0, Math.PI * 2); ctx.fill(); } }
+                break;
+            }
+            case "soakback": case "raindance": {
+                const ep = Math.min(1, 1 - e.life / (e.maxLife || 26)), o = e.on && !e.on.dead ? e.on : e, ox = isoSX(o.x, o.y) + canvas.width / 2, oy = isoSY(o.x, o.y) + canvas.height / 2, cy = oy + TILE_H * 0.6;
+                ctx.globalAlpha = alpha * (1 - ep); ctx.strokeStyle = e.type === "raindance" ? "#5fb4ff" : "#8fd0ff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(ox, cy, 10 + 22 * ep, 5 + 11 * ep, 0, 0, Math.PI * 2); ctx.stroke();
+                ctx.fillStyle = "#cfeaff"; for (let i = 0; i < 8; i++) { const an = i * Math.PI / 4, d = 6 + 16 * ep, h = e.type === "raindance" ? -30 + 30 * ep : 18 * Math.sin(Math.PI * ep); ctx.beginPath(); ctx.arc(ox + Math.cos(an) * d, cy - 14 + Math.sin(an) * d * 0.5 - h, 2, 0, Math.PI * 2); ctx.fill(); }
+                break;
+            }
+            case "sonarping": {
+                const age = e.maxLife - e.life, o = e.on && !e.on.dead ? e.on : { x: e.tx, y: e.ty }, ox = isoSX(o.x, o.y) + canvas.width / 2, oy = isoSY(o.x, o.y) + canvas.height / 2 + TILE_H * 0.6;
+                ctx.strokeStyle = "#8fd0ff"; ctx.lineWidth = 2;
+                for (let k = 0; k < 3; k++) { const u = (age - k * 6) / 24; if (u < 0 || u > 1) continue; ctx.globalAlpha = alpha * (1 - u); ctx.beginPath(); ctx.ellipse(px, py + TILE_H * 0.6, 8 + 70 * u, 4 + 35 * u, 0, 0, Math.PI * 2); ctx.stroke(); }
+                if (age >= 12) { ctx.globalAlpha = alpha; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(ox, oy, 16, 8, 0, 0, Math.PI * 2); ctx.stroke(); }
+                break;
+            }
+            case "tidalwave": {
+                const W = e.W || ULT_TIDAL, age = e.maxLife - e.life, t = Math.min(1, age / 30), an = Math.atan2(e.dy, e.dx), rad = 0.6 + t * (W.len - 0.6), half = Math.acos(W.cos), pts = [];
+                for (let i = 0; i <= 16; i++) { const th = an - half + i * half * 2 / 16, wx = Math.cos(th) * rad, wy = Math.sin(th) * rad; pts.push([px + isoDX(wx, wy), py + TILE_H + isoDY(wx, wy)]); }
+                const hh = 34 * Math.sin(Math.PI * Math.min(1, t * 1.1));
+                ctx.globalAlpha = alpha * 0.45 * (1 - t * 0.5); ctx.fillStyle = "#2f8cff"; ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); for (let i = pts.length - 1; i >= 0; i--) ctx.lineTo(pts[i][0], pts[i][1] - hh); ctx.closePath(); ctx.fill();
+                ctx.globalAlpha = alpha * 0.95 * (1 - t * 0.4); ctx.strokeStyle = "#eaf6ff"; ctx.lineWidth = 4; ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y - hh) : ctx.moveTo(x, y - hh)); ctx.stroke();
+                break;
+            }
+            case "rainstorm": {
+                const age = e.maxLife - e.life, k = Math.min(1, age / 20, e.life / 20), Rw = Math.min(e.radius, 7);
+                ctx.strokeStyle = "#8fd0ff"; ctx.lineWidth = 1.5; ctx.globalAlpha = 0.6 * k;
+                for (let i = 0; i < 60; i++) { const h1 = (i * 0.618) % 1, h2 = (i * 0.37 + 0.13) % 1, wx = (h1 * 2 - 1) * Rw, wy = (h2 * 2 - 1) * Rw, sx = px + isoDX(wx, wy), sy = py + TILE_H * 0.6 + isoDY(wx, wy), f = ((age * 0.06 + i * 0.29) % 1);
+                    ctx.beginPath(); ctx.moveTo(sx + 4, sy - 90 + f * 90 - 14); ctx.lineTo(sx, sy - 90 + f * 90); ctx.stroke(); }
+                break;
+            }
+            case "bubbleflood": {
+                const age = e.maxLife - e.life, k = Math.min(1, age / 16, e.life / 20), R = e.radius * TILE_W * 0.5 * Math.min(1, 0.3 + age / 20), cy = py + TILE_H * 0.6;
+                ctx.globalAlpha = 0.25 * k; ctx.fillStyle = "#8fd0ff"; ctx.beginPath(); ctx.ellipse(px, cy, R, R * 0.5, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = "#eaf6ff"; ctx.lineWidth = 1.5;
+                for (let i = 0; i < 34; i++) { const an = i * 2.39, rr = R * Math.sqrt(((i * 0.618) % 1)), u = (age * 0.015 + i * 0.13) % 1, x = px + Math.cos(an) * rr, y = cy + Math.sin(an) * rr * 0.5 - u * 40; ctx.globalAlpha = 0.85 * k * (1 - u); ctx.beginPath(); ctx.arc(x, y, 2 + 3 * u, 0, Math.PI * 2); ctx.stroke(); }
+                break;
             }
             // The Voidstar's MAELSTROM (js/evolution.js maelstrom): a small swirl of purple crystals where it opened (no ring or disc on the floor: the owner, 2026-11-12, "I don't like the purple ring on the ground"): three spiral arms of crystals turning, and crystals
             // thrown out all round on arcs, a new one in a new direction every throw; it grows as it opens and fades as it ends. Flat shapes only (the effects plan, docs/EFFECTS.md).

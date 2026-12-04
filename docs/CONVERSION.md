@@ -28,7 +28,7 @@ Then, asked what "Greenshire" meant: "what I meant to say there was kind of be i
 ### BLOOM
 - **A seventh element**, beside fire, toxic, electric, ice, flux and core: life-giving, a medical substance made from toxin with the poison filtered out.
 - **Where it comes from:** only the conversion apparatus, by breeding and by converting a toxic follower. Never from recruits, the posts' eggs or enemies.
-- **Its match-ups:** outside the two triangles. No element beats it and it beats none: ×1 both ways (`COMBAT.md` §7).
+- **Its match-ups:** outside the two triangles. No element beats it and it beats none: ×1 both ways (`COMBAT.md` §7). *Since the water line's stage 1 (no build yet; `WATER-LINE.md` §13.2): BLOOM beats WATER (×1.75 on it, ×0.7 from it; the owner, 2026-11-29, water "weak against ... Bloom"); ×1 against every other element still.*
 - **Its status, MEND:** every BLOOM hit heals the most hurt ally within 4 tiles by 2% of that ally's max health. BLOOM creatures have no other trait: the owner passed over Regrowth, Seed on fall, Purify and Thorns.
 - **Its colour:** blossom pink, `#ff7ab8`.
 - **Its forms:** a BLOOM Brawler, Mage and Technician, designed one at a time for the owner's approval. Until a class has its BLOOM form, the class draw skips that class (below).
@@ -409,3 +409,7 @@ The STATIC ORB is the electric Brawler's form in the code, and the docs, tests a
 5. A follower that is a Static Orb in a save when the change comes: does it stay electric (taking the new form), or become MAGNETIC?
 6. Whether the Static Orb keeps its name as a MAGNETIC creature.
 7. The three retired electric Brawler forms kept for old saves (Storm Manta, Prism Hood, Volt Ring), which the owner's words do not cover.
+
+## 14. Three more conversions (the owner's direction, 2026-12-04; nothing designed or built)
+The owner, 2026-12-04, planning the card system (`INSTINCT-BATTLES.md` §2.3a, `DEALT-CARDS.md` §6.4.30): "electricity is going to turn into magnetic, core is going to turn into metal, and then fire is going to turn into rock, and then flux will turn into light." So beside toxic → BLOOM (§2) and electric → MAGNETIC (§13): **core → METAL, fire → ROCK, flux → LIGHT.** Direction only: what each conversion needs (a machine, a module, a card), each element's forms, colours, statuses and energy cards, are not designed. Their card archetypes are proposed in `INSTINCT-BATTLES.md` §2.3a (FORGE, BREAKER, BEACON; LODESTONE for MAGNETIC).
+

@@ -14,9 +14,15 @@
 // THE NAME (the naming system): any unit may carry `nick`, a short name (unitSetNick: trimmed, 24 characters at most, no control characters); unitTypeLabel (js/levels.js) gives it everywhere a unit's name is
 // shown instead of its kind ("MANTIS CLONE"); a clone's save record, its body and its place in the respawn queue keep it. No screen lets a player rename a creature yet: only a code names one.
 
-const REDEEM_CODES = { kylie: "emotional_support", frommatt: "emotional_support" };   // (typed codes, lower case, to the gift each gives)
+// THE WATER EGG (the owner, 2026-11-29: the first water followers come from a code card that gives a water egg, its word "WATER": "Water is good"; 2026-11-30: "Next merge"; docs/WATER-LINE.md §13.6, stage 5).
+// The egg is a follower made at the Crystal as any bred egg or starting follower is (js/helpers.js spawnFollowerAtCrystal: its role, stats and level as theirs, a WATER energy card in its slot, free), so it
+// grows by the game's own rules: at EVOLVE_LEVEL with its water card it becomes the HYDRA STONE, TIDESTRIDER or DIVEPOD of its role (js/evolution.js evolutionFor). WATER stays `unfound` (js/config.js):
+// no recruit, pack or creature is water; this code is the only way. WHO AND HOW OFTEN are open (docs/OPEN-QUESTIONS.md, the water line, 16): the agent's reading, PROVISIONAL, is the existing codes' rule:
+// any class, every time it is typed (once a run has started), nothing kept of it. There is no clone cap on it (it is a follower, not a clone).
+const REDEEM_CODES = { kylie: "emotional_support", frommatt: "emotional_support", water: "water_egg" };   // (typed codes, lower case, to the gift each gives)
 const REDEEM_GIFTS = {
     emotional_support: { species: "mantis", cls: "tank", level: 20, nick: "Emotional Support 💚", say: "EMOTIONAL SUPPORT 💚 JOINS YOUR SQUAD" },
+    water_egg: { egg: "water", say: "A WATER EGG JOINS YOUR SQUAD" },
 };
 const REDEEM_NAME_MAX = 24;
 function redeemNorm(code) { return String(code == null ? "" : code).trim().toLowerCase(); }
@@ -37,6 +43,13 @@ function redeemTry(code) {
     if (!id) return { ok: false, why: "THAT IS NOT A CODE" };
     const g = REDEEM_GIFTS[id];
     if (typeof gameState === "undefined" || !gameState.running || typeof crystal === "undefined" || typeof makeClone !== "function") return { ok: false, why: "START A RUN FIRST: THE GIFT COMES TO THE CRYSTAL" };
+    if (g.egg) {   // an egg of an element: a new follower at the Crystal (above)
+        const e = typeof spawnFollowerAtCrystal === "function" ? spawnFollowerAtCrystal(g.egg) : null;
+        if (!e) return { ok: false, why: "THE GIFT COULD NOT BE MADE" };
+        const def = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === g.egg) : null;
+        if (typeof floatingTexts !== "undefined" && typeof canvas !== "undefined") floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2, text: g.say, color: def ? def.color : "#44dd55", life: 150, vy: -0.4, size: 15 });
+        return { ok: true, say: g.say, unit: e };
+    }
     if (typeof cloneLiveCount === "function" && typeof cloneCap === "function" && cloneLiveCount() >= cloneCap()) return { ok: false, why: "ONE CLONE AT A TIME: DISMISS YOURS FIRST, THEN TYPE THE CODE AGAIN" };
     const k = makeClone(g.species, g.cls, crystal.x, crystal.y, "wander", { level: g.level, xp: 0 });
     if (!k) return { ok: false, why: "THE GIFT COULD NOT BE MADE" };
