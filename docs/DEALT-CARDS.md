@@ -333,4 +333,5 @@ The owner gave the page's link on 2026-12-04. It is marked there "APPROVED DESIG
 19. **An archetype combo pays an Instinct tick, nothing more for now** (2026-12-04, of a tick plus a flavour per archetype: "Just the tick for now"). The flavours stay a proposal.
 20. **Action points, and a few cards free of them** (2026-12-04: "some things should be free and not cost an action, and that should be a system in the game, is action points. And some things should, I mean, not many things, be a rare thing, but it should not cost anything to play"). The one-action-per-follower rule (§6.4.2) is to be a visible system of **action points**; playing most cards costs one; **a few, rare, cost no action point** (apart from their energy cost, which is a separate thing).
 21. **FORESIGHT, SCRY and SURGE cost no action point** (2026-12-04: "Yes, those three are free of action points"). Every other card spends one.
+22. **FOCUS and REDRAW cost no energy** (2026-12-04: "FOCUS and REDRAW are free of energy, yes"). They still spend an action point.
 

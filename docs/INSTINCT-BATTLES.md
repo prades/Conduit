@@ -67,8 +67,8 @@ Paid by the follower the card is played on, from the energy on it (§2.9, §2.10
 | QUICK STEP | Brawlers | 1 | a basic hit after a walk |
 | HEAVY BLOW | Brawlers | 2 | ×1.5 and a push |
 | TAG TEAM | Brawlers | 2 | its hit and an ally's made stronger |
-| FOCUS | Mages | 1 | no hit this turn |
-| REDRAW | Mages | 1 | a new hand |
+| FOCUS | Mages | 0 | no hit this turn (free of energy: the owner, §6.4.22) |
+| REDRAW | Mages | 0 | a new hand (free of energy: the owner, §6.4.22) |
 | ELEMENTAL SURGE | Mages | 2 | ×1.5, all elemental, at once |
 | OVERCHARGE | Mages | 3 | ×2 |
 | COVER | Technicians | 1 | a guard for an ally |
@@ -77,7 +77,7 @@ Paid by the follower the card is played on, from the energy on it (§2.9, §2.10
 | RALLY | Technicians | 2 | two allies healed |
 | CRUSHING TIDE | (Water) | 1 Water + 1 any | the page's own (§2.3) |
 
-- A class card's cost is generic energy (§6.4.11); only an element card names an element (the page's mixed costs). **A few cheap cards may be free** (§6.4.11): the agent proposes FOCUS and REDRAW at 0, the table's 1 for them superseded.
+- A class card's cost is generic energy (§6.4.11); only an element card names an element (the page's mixed costs). **FOCUS and REDRAW cost no energy** (§6.4.22); they still spend an action point. No other card is free of energy yet.
 
 ## 3. Must-have requirements (the agent's reading of §2; observable)
 - [ ] A battle starts with a hand of exactly 2 cards: 1 energy, 1 tactic; the Instinct display reads 0 ticks, level 0.
@@ -154,7 +154,7 @@ Paid by the follower the card is played on, from the energy on it (§2.9, §2.10
 ## 11. Open questions
 1. How much a matching energy adds to the Secondary and the Ultimate (§2.11).
 2. Each form's Ultimate cost, 5 to 9 (§2.7), and each form's Secondary cost.
-3. Which cheap tactic cards cost no energy (§2.6: the agent proposes FOCUS and REDRAW) (the three free of an action point are settled: FORESIGHT, SCRY, SURGE).
+3. ~~Which cheap tactic cards cost no energy~~ (settled: FOCUS and REDRAW; the three free of an action point: FORESIGHT, SCRY, SURGE).
 4. Which STYLE cards and which tactic cards give a primary elemental damage (§2.11), and how much.
 5. The pack's price at 8 cards, and whether the old equip cards (STYLE, element, class, species, Player) are still dealt or move to a pack of their own.
 6. Where the Notion page's "battle prototype" lives (not in this repository).
