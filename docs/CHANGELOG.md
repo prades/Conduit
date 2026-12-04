@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-04
 
+### Build `2026-11-17fo` · branch `claude/zen-cerf-3m8mq5` · the planned turn, step 2 (behind `?instinct`)
+- **The ask** (the owner, 2026-12-04): "Step 2" of `INSTINCT-BATTLES.md`'s build plan: orders held, END TURN plays them out in the order given with the camera; one gesture per order; targets picked for you.
+- **What it does:** with `?instinct`, a card dropped in your round is held on its follower as its order (one action point each; any follower, in any order; a tap on the held card takes it back); END TURN, or every follower ordered, plays the orders out one after another in the order given, the camera drawn toward the one acting, then the enemies' turn. A held attack whose target is gone goes to the nearest enemy in reach, else it is lost. Instinct counts as the orders play. Off by default: a card plays at once as before. `docs/INSTINCT-BATTLES.md` §9.2.
+- `js/cardbattle.js`, `game.html`, `tests/cardbattle.js`, `tests/view3d.js`, `design/battle/`.
+- **Verified:** `tests/cardbattle.js` and a real browser; the suites in the handoff. **Not playtested; not seen on an iPad.**
+
 ### Build `2026-11-17fn` · branch `claude/zen-cerf-3m8mq5` · Instinct, step 1 (behind `?instinct`)
 - **The ask** (the owner, 2026-12-04): "Start step 1" of `INSTINCT-BATTLES.md`'s build plan.
 - **What it does:** with `?instinct` in the address, today's card battles have Instinct: ticks for a follower moving closer, for same-element actions in a round, and half for a harmful status on an enemy; 3 ticks a level; after the enemies' phase, a choice per level, ENERGY (every Ultimate meter +25%) or TACTIC (one more card a round): step 1's stand-ins until energy is in the hand. A strip under the banner shows the level and the pips. Off by default: nothing changes without the switch. `docs/INSTINCT-BATTLES.md` §9.1.

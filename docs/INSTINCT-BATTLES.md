@@ -247,11 +247,22 @@ Each subclass keeps its damage row (`COMBAT.md` §7) and gets **a trait of its o
 - **Not in step 1:** the top level's extra action point (with the action points of step 2); luck (§5c); archetype combos beyond the chance cards' three elements; the enemies' side earns nothing.
 - **Pictures:** `design/battle/instinct-strip.png` (the strip at 1½ ticks), `design/battle/instinct-pick.png` (the choice).
 
+### 9.2 Step 2 as built (build `2026-11-17fo`; `js/cardbattle.js` THE PLANNED TURN, `game.html` the END TURN button and the held card)
+- **The switch:** `CARD_BATTLE.plan`, on with the same `?instinct` (off by default: a card plays at once as before); the tests turn it on.
+- **Orders:** in your round a card dropped on the fight is **held** on its follower as its order (an attack, MOVE, BLOCK, a chance card), in any order of followers: one action point each (a second order to the same follower is refused: IT HAS ITS ORDER). The held card reads `ORDER n · TAKE BACK`; a tap on it takes the order back and the action point with it. A follower with an order shows a yellow chip; a chip tapped shows that follower's cards. The cube's own cards still play at once, first, as before.
+- **END TURN:** the button under RUN, or the moment every follower has its order: the orders play out **one after another in the order given**, each as the turn it would have been (its walk, its hit, its block, its camera), the camera drawn halfway toward the one acting and a little nearer; then the enemies' turn. A follower left without an order has lost its turn. END TURN with nothing ordered does nothing (a turn is not skipped).
+- **Targets:** an order is one drag: dropped on an enemy, that one; anywhere else, the nearest. When its turn comes, a held attack whose target is gone (or, for one in reach, out of reach) goes to the **nearest enemy in reach; none, it is lost** (ITS TARGET IS GONE; §6.4.5). An attack ordered on an enemy out of reach was a walk toward it (§2.39): its target gone, it walks toward the nearest enemy left (the agent's, provisional).
+- **Instinct** counts as each order plays, not as it is given: a pair of fire attacks ordered then played is the tick at the play-out.
+- **Not in step 2:** the action-point cards (ADRENALINE, DOUBLE TIME, the top level's extra point: with the energy hand, step 3); the pop-up still shows one follower at a time (a chip picks whose).
+- **Pictures:** `design/battle/plan-held.png` (two orders held, END TURN), `design/battle/plan-playout.png` (the play-out).
+
 ## 10. Verification record
 | Check | Result | Evidence / notes |
 |---|---|---|
 | `tests/cardbattle.js`, "INSTINCT, STEP 1" (five checks: off by default and the walk's tick; same-element actions; every harmful status, half each, and a level; the choice after the enemies' phase, TACTIC and ENERGY; two levels, two choices) | Pass | build `2026-11-17fn` |
 | A real browser, `?instinct`: two fire attacks and a slow (1½ ticks on the strip), a level, the panel after the enemies' phase, TACTIC chosen (a 4-card hand next round) | Pass | the pictures above; no page error |
+| `tests/cardbattle.js`, "THE PLANNED TURN, STEP 2" (four checks: off, a card plays at once; on, held, refused twice, any order, taken back; END TURN plays in the order given, then the enemies, the auto end, Instinct at the play-out; a lost target, a held MOVE and BLOCK, the camera; a lost target retargeted in reach) | Pass | build `2026-11-17fo` |
+| A real browser, `?instinct`: two orders held (chips yellow, the card `ORDER 2 · TAKE BACK`, END TURN shown), the third order ends the turn on its own, the play-out with the camera drawn in, the block held, Instinct's tick | Pass | `design/battle/plan-held.png`, `plan-playout.png`; no page error |
 | `node tests/run.js` | see `CHANGELOG.md` | |
 | On an iPad | Not run | |
 
