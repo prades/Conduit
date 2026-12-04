@@ -35,7 +35,7 @@ The owner's rules. Each cites where it was said (`DEALT-CARDS.md` §6.1 is the c
 ### 2.4 A turn
 13. **Draw**, then **give every order**, then **the whole turn plays out on its own** in the order given, the camera on each creature as it acts (§6.1.5, §6.1.6, §6.1.7 with §6.1.9: "it will automatically play out the turn"). An attack given to a follower is **held** on it until the play-out.
 14. **One gesture per order** (§6.1.9, §6.1.10): the player always chooses **a card**, never an attack from a follower's list. An attack **picks its own target**; only when more than one is in reach does the player choose. A MOVE may take its second choice, the hex.
-15. **One action per follower a turn** (§6.4.2): an attack, a MOVE or a BLOCK, in any order; placing energy is free. **The cube acts once a turn too, first, its own cards free** (SHOOT, SMASH, HEALING SERUM, the Conduit cards: §6.4.14). **A held attack whose target is gone or out of reach when its turn comes goes to the nearest enemy in reach; none, it is lost and its energy refunded** (§6.4.5).
+15. **Action points** (§6.4.2, §6.4.20): each follower has **one action point a turn**, spent on an attack, a MOVE, a BLOCK or a tactic card, in any order; the points are shown as a system of the game. **Placing energy costs none. A few cards, rare, cost no action point** (their energy cost is separate). *Open: which cards; whether an action point can ever be gained (an Instinct level, a card).* **The cube acts once a turn too, first, its own cards free** (SHOOT, SMASH, HEALING SERUM, the Conduit cards: §6.4.14). **A held attack whose target is gone or out of reach when its turn comes goes to the nearest enemy in reach; none, it is lost and its energy refunded** (§6.4.5).
 16. **The opening hand is 2 cards: one energy card and one tactic card**, at 0 Instinct (§6.2.9, §6.3.6).
 
 ### 2.5 Instinct
@@ -84,7 +84,7 @@ Paid by the follower the card is played on, from the energy on it (§2.9, §2.10
 - [ ] Dropping an energy card on a follower attaches it at once and spends no move; the card leaves the hand.
 - [ ] Energy of the follower's element stays on it across turns; energy of another element is gone at the turn's end whether or not it was spent.
 - [ ] A follower's Secondary is playable only when its energy covers the cost; its Ultimate only at its form's cost (5 to 9); its Basic always.
-- [ ] Each follower, and the cube, can be given one order a turn; a second is refused.
+- [ ] Each follower, and the cube, has one action point a turn, shown on the screen; an order spends it and a second is refused; a card marked free of an action point spends none; placing energy spends none.
 - [ ] A Brawler's or Technician's primary does only physical damage; a Mage's keeps its element; a STYLE or tactic card can give a primary elemental damage.
 - [ ] Matching energy on a follower raises its Secondary's and Ultimate's damage and nothing else.
 - [ ] In the play-out, an attack whose target is gone takes the nearest enemy in reach; with none, it is lost and its energy comes back.
@@ -154,7 +154,7 @@ Paid by the follower the card is played on, from the energy on it (§2.9, §2.10
 ## 11. Open questions
 1. How much a matching energy adds to the Secondary and the Ultimate (§2.11).
 2. Each form's Ultimate cost, 5 to 9 (§2.7), and each form's Secondary cost.
-3. Which cheap tactic cards are free (§2.6: the agent proposes FOCUS and REDRAW).
+3. Which cheap tactic cards cost no energy (§2.6: the agent proposes FOCUS and REDRAW), and which rare cards cost no action point (§2.15: the agent proposes the two free SEARCH cards, FORESIGHT and SCRY, and SURGE).
 4. Which STYLE cards and which tactic cards give a primary elemental damage (§2.11), and how much.
 5. The pack's price at 8 cards, and whether the old equip cards (STYLE, element, class, species, Player) are still dealt or move to a pack of their own.
 6. Where the Notion page's "battle prototype" lives (not in this repository).
