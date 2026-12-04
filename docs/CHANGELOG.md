@@ -2,8 +2,6 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
-## 2026-11-30
-
 ## 2026-12-04
 
 ### Build `2026-11-17fk` · branch `claude/zen-cerf-3m8mq5` · every equip card has a symbol
