@@ -50,7 +50,7 @@ The owner's rules. Each cites where it was said (`DEALT-CARDS.md` §6.1 is the c
 21. **Between battles:** the upgrades last the battle; whether anything carries over is not established (§6.2.10).
 
 ### 2.5a The SHUFFLE card (the owner, 2026-12-04, `DEALT-CARDS.md` §6.3.9)
-22. **A SHUFFLE card** comes once all the tactic cards have been used; **it costs 0 energy.** Played, **the used cards come back and are dealt from next turn** (the owner, 2026-12-04: "your cards will be replaced next turn"); nothing comes to the hand in the turn it is played (the agent's reading). *The agent's reading: it puts the used cards back into the deck when played. Open (§11.13): whether it takes a move; whether it is the only way the used cards come back; whether energy cards come back with them.*
+22. **A SHUFFLE card** comes once all the tactic cards have been used, **or once the energy cards have run out** (the owner, 2026-12-04: "If you run out of energy cards too, you can play the shuffle as well"); **it costs 0 energy.** Played, **the used cards come back and are dealt from next turn** (the owner, 2026-12-04: "your cards will be replaced next turn"); nothing comes to the hand in the turn it is played (the agent's reading). *The agent's reading: it puts the used cards back into the deck when played. Open (§11.13): whether it takes a move; whether it is the only way the used cards come back; energy cards come back with them (the owner's rule above, as the agent reads it).*
 
 ### 2.6 Tactic card costs (the owner: they cost energy, "give them arbitrary energy costs"; the numbers the agent's, provisional)
 Paid by the follower the card is played on, from the energy on it (§2.9, §2.10). The first tactic cards are the twelve chance cards as built (`DEALT-CARDS.md` §4.2, §4.3, §4.6), folded into the deck at step 4 of §9, and the page's CRUSHING TIDE. The cost follows the card's weight: 1 for a small turn of play, 2 for a stronger blow or a guard with a twist, 3 for the biggest. The chance cards are class cards with no element yet (the page gives every tactic card an element: open, §11).
@@ -79,7 +79,7 @@ Paid by the follower the card is played on, from the energy on it (§2.9, §2.10
 - [ ] Dropping an energy card on a follower attaches it at once and spends no move; the card leaves the hand.
 - [ ] Energy of the follower's element stays on it across turns; energy of another element is gone at the turn's end whether or not it was spent.
 - [ ] A follower's Secondary is playable only when its energy covers the cost; its Ultimate only at 7; its Basic always.
-- [ ] Once every tactic card has been used, a SHUFFLE card is in the hand; it costs nothing and brings the used cards back.
+- [ ] Once every tactic card has been used, or every energy card, a SHUFFLE card is in the hand; it costs nothing; played, the used cards of both kinds are back in the deck and the next turn's hand is dealt from them.
 - [ ] Every tactic card has a cost (§2.6); it is playable only on a follower whose energy covers it, element included.
 - [ ] No attack ever waits a turn after being given (no charge).
 - [ ] Giving an order never takes more than: one drag (a card onto a follower or a hex) plus, when several enemies are in reach, one tap.
@@ -150,7 +150,7 @@ Paid by the follower the card is played on, from the energy on it (§2.9, §2.10
 9. How many cards a pack holds, and in which packs the tactic cards are dealt.
 10. Where the Notion page's "battle prototype" lives (not in this repository).
 11. The cube's own cards and the Conduit cards in the new turn.
-13. The SHUFFLE card (§2.5a): a move or free of one; the only way the used cards come back, or not; energy cards with them.
+13. The SHUFFLE card (§2.5a): a move or free of one; the only way the used cards come back, or not.
 12. The costs of §2.6 (the agent's); whether a class card also asks for its follower's element; whether any tactic card may be free.
 
 ## 12. History
