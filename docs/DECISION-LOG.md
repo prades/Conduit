@@ -4171,3 +4171,11 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - The agent's, provisional: ×1.25 for all three; "poison" read as toxic hits and a follower's poison ticks; the soak not spent by a lost turn.
 - Supersedes: the owner's SOAKED of 2026-11-29 ("you're slowed and you take extra damage from electric attacks"), its slow ×0.6 and its electric-only extra (`DECISION` "The water line, stage 1", above).
 - Status: Implemented; verified by `tests/damage.js`, `tests/cardbattle.js`, `tests/followercombat.js`; not playtested. `COMBAT.md` §6, `WATER-LINE.md`, `CARD-BATTLES.md`, `CHANGELOG.md`.
+
+## DECISION: The player character goes first, and the draw is its turn (2026-12-04, no build, branch `claude/friendly-thompson-w581x0`)
+- Context: the owner, 2026-12-04, after asking how to playtest the Instinct battles (steps 1 to 3, the planned turn and the energy hand): "Okay, the way it should work is the player character should go first, and they draw cards, and they have the specific cards that they can play."
+- Asked (a question box) what the character draws from, of three: its own class deck; both decks; **"Your built deck"** (chosen).
+- Decision: each of your rounds opens with the player character's turn: it draws from the deck you build (energy and tactic cards) into your hand and plays from that hand onto your followers, its own class cards always beside the hand; then the followers take their orders. `INSTINCT-BATTLES.md` §2.4 rule 13a.
+- Confirms: the cube plays first (`DEALT-CARDS.md` §2.17); its own cards never dealt away (§2.16). Answers in part `DEALT-CARDS.md` §5 q9 (its class cards stay shown; the draw is your deck's).
+- Open (the agent's reading, to confirm): whether energy and tactic cards may still be placed after the character's turn, while orders are given; what ends the character's turn.
+- Status: Designed; not built. As built to `2026-11-17ft`, a follower can be ordered before the character has played, and step 3's hand can be played any time in the round. The robots' side to match (`FACILITY-CIRCUIT.md` §4, RI).
