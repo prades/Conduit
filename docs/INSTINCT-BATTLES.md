@@ -49,6 +49,9 @@ The owner's rules. Each cites where it was said (`DEALT-CARDS.md` §6.1 is the c
 20. **A level-up is a permanent upgrade for the battle, claimed after the enemies' phase** (§6.2.8): for each level earned and not yet claimed, the player chooses an **Energy upgrade** (an energy card added for good to the squad's card pool for the battle) or a **Tactic upgrade** (a tactic card added the same way); the choice is free each time; never during the player's phase; every pending choice resolved before the next turn. **Each upgrade adds one card drawn a turn, of the kind chosen** (§6.4.7): two level-ups, a 4-card hand from then on. **Instinct never goes down** (§6.4.8).
 21. **Between battles everything resets** (§6.4.9): Instinct 0, the hand 2, no energy on any follower.
 
+### 2.4a Energy cards with a rider (the owner, 2026-12-04, `DEALT-CARDS.md` §6.4.17)
+23. **Some energy cards carry a rider:** a real energy card of its element (counted as energy in a pack and a deck, placed for free, kept or lapsing by element as any energy), whose placing **sets off a small effect on the follower it lands on** (a burn on its next hit, a glitch on a neighbour, a free hex, a status washed off). *The seven drafted are in `design/battle/cards-brainstorm-2.png`; which exist, their riders and names: open.*
+
 ### 2.5a The SHUFFLE card (the owner, 2026-12-04, `DEALT-CARDS.md` §6.3.9)
 22. **A SHUFFLE card** comes once all the tactic cards have been used, **or once the energy cards have run out** (the owner, 2026-12-04: "If you run out of energy cards too, you can play the shuffle as well"); **it costs 0 energy.** Played, **the used cards of both kinds come back and are dealt from next turn** ("your cards will be replaced next turn"); nothing comes to the hand in the turn it is played. **Playing it costs a follower's action, and it is the only way the used cards come back** (§6.4.10): an empty deck stays empty until it is played.
 
@@ -82,6 +85,7 @@ Paid by the follower the card is played on, from the energy on it (§2.9, §2.10
 - [ ] A Brawler's or Technician's primary does only physical damage; a Mage's keeps its element; a STYLE or tactic card can give a primary elemental damage.
 - [ ] Matching energy on a follower raises its Secondary's and Ultimate's damage and nothing else.
 - [ ] In the play-out, an attack whose target is gone takes the nearest enemy in reach; with none, it is lost and its energy comes back.
+- [ ] An energy card with a rider counts as energy everywhere an energy card does, and its rider goes off once, on the follower it is placed on, as it is placed.
 - [ ] Once every tactic card has been used, or every energy card, a SHUFFLE card is in the hand; it costs no energy but one follower's action; played, the used cards of both kinds are back in the deck and the next turn's hand is dealt from them; not played, the deck stays empty.
 - [ ] Every tactic card has a cost (§2.6); it is playable only on a follower whose energy covers it, element included.
 - [ ] No attack ever waits a turn after being given (no charge).

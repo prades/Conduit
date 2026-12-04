@@ -328,4 +328,5 @@ The owner gave the page's link on 2026-12-04. It is marked there "APPROVED DESIG
     - **Cards that are both an energy card and a tactic card:** "I have an idea for cards that are both energy cards and tactic cards."
     - **No heal cards for now:** "I have an idea for some healing cards, but maybe not right now. No heal cards right now." *The sheet's WARDEN archetype (MEND, CLEANSE, RESTORE, STAND FIRM) and RALLY's place are set aside until then.*
     - **Search cards, for Mages:** "some cards maybe that mages can use that'll allow you to search the deck for a tactic card. Or an energy card."
+17. **An energy-and-tactic card is a real energy card with a rider** (2026-12-04, of the second sheet's reading: "Yes, a real energy card with a rider"): one energy of its element, counted as energy in packs and decks, placed for free as any energy is, and its placing sets off a small effect on the follower it lands on. The seven drafted (EMBER, LIVE WIRE, HAILSTONE, LODESTONE, RIFT SHARD, DEWDROP, SPORE) are the agent's; their riders and names provisional.
 
