@@ -143,7 +143,7 @@ What the Crystal hands over before the first challenge (§2.6, 1). The squad the
 - **Against the first robot** (fire, 1 form, no blocks): BLOCK and COVER answer its rush; HEAVY BLOW and QUICK STEP finish it.
 - **Growing it:** the first win's pack (8 cards) and INFERNO LASH go into it on the CARDS screen (§2.6, 3 and 4).
 
-### 2.11 The Challengers' own options (the agent's drafts, 2026-12-04, at the owner's "Draft them now"; none approved)
+### 2.11 The Challengers' own options (the agent's drafts, 2026-12-04; **approved as drafted by the owner the same day**: "Good as drafted", `DEALT-CARDS.md` §6.4.73; the numbers and the Instinct levels provisional; nothing built)
 **The frame is the owner's** (`DEALT-CARDS.md` §6.4.68): each Challenger has options of its own, a set by its style, paid with three power levels a battle, as the cube's are (`INSTINCT-BATTLES.md` §5d). **The agent's:** three per style, one played a round at most; each usable from an Instinct level the robot has earned (the levels to be set with the build). Several mirror the cube's, so what you learn against a robot you can do yourself.
 
 | Style | Option | What it does |
@@ -177,7 +177,7 @@ What the Crystal hands over before the first challenge (§2.6, 1). The squad the
 - **The tutorial's battle** is the fire Challenger's (the owner: "The first real Challenger"): it replaces the Crystal's defence there; a loss costs nothing (§5.13).
 
 ## 3. How it fits the new card system
-### 2.11 The Challengers' own options (the agent's drafts, 2026-12-04, at the owner's "Draft them now"; none approved)
+### 2.11 The Challengers' own options (the agent's drafts, 2026-12-04; **approved as drafted by the owner the same day**: "Good as drafted", `DEALT-CARDS.md` §6.4.73; the numbers and the Instinct levels provisional; nothing built)
 **The frame is the owner's** (`DEALT-CARDS.md` §6.4.68): each Challenger has options of its own, a set by its style, paid with three power levels a battle, as the cube's are (`INSTINCT-BATTLES.md` §5d). **The agent's:** three per style, one played a round at most; each usable from an Instinct level the robot has earned (the levels to be set with the build). Several mirror the cube's, so what you learn against a robot you can do yourself.
 
 | Style | Option | What it does |

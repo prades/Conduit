@@ -310,7 +310,7 @@ Every lever the new battle has, as the rules of §2 leave it. A card, a STYLE ca
 - **Names to watch:** SURGE (once drafted for the Gunslinger) is CHANNELER's card kind now and is left out; CONDUIT is a CHANNELER card on the first sheet.
 - **Open, for the owner** (§11.10): whether a class has more than four to choose from; the levels and costs; how the three power levels refill; whether SHOOT's ammunition and the serum's item still count; what can still hurt the cube.
 
-## 5e. What each Player card does to the cube's options (the agent's drafts, 2026-12-04, at the owner's "Draft them now"; none approved)
+## 5e. What each Player card does to the cube's options (the agent's drafts, 2026-12-04; **approved as drafted by the owner the same day**: the element rule "Yes, keep it", the Gunslinger's "Good as drafted", the Technomancer's and Mutator's "Good as drafted"; `DEALT-CARDS.md` §6.4.73; the numbers provisional; nothing built)
 **The frame is the owner's:** the Player cards "change the options" (`DEALT-CARDS.md` §6.4.71). One is worn at a time and needs its class, as approved (`UNIVERSAL-AND-PLAYER-CARDS.md`).
 **One rule for all 21 (the agent's):** the role worn gives the cube its element: **each option the cube plays counts as an action of that element** for the same-element combo (§2.5). And each role changes one or two of its class's options, keeping the theme the owner approved for it. Every number is provisional; a role's change does nothing if that option is not among the four brought.
 
