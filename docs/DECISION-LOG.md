@@ -4135,7 +4135,8 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Context: the owner, 2026-12-04: "Step 4" of `INSTINCT-BATTLES.md` §9; asked whether the chance cards are replaced by the tactic cards, "All good" to their folding in as the first tactic cards with costs.
 - Decision: a run builds up to five decks of energy and tactic cards on the CARDS screen's DECKS menu; a battle is dealt from the deck in use, one energy card and one tactic card to open and one of each a round; the twelve chance cards and BLOCK are the first tactic cards, owned by the run (BLOCK ×3 and one of each to start); nothing comes back until SHUFFLE is played. The game's battles, by the same rule as steps 1 to 3 (`?instinct=off` the way back).
 - The agent's, provisional: the sizes (5 decks, 30 cards, 8 the fewest), the starting cards, the first deck's recipe, a hand of 6 at most, the costs table of §2.6, the readings of REDRAW and OVERCHARGE with the deck.
-- Not built: the robots' decks (`FACILITY-CIRCUIT.md` §4 RI); packs with tactic cards (step 5).
+- Also: the round opens on you (rule 13a: the owner's direction of 2026-12-04, relayed by the Circuit session, which recorded it first on its branch): YOU first in the band with the hand in your column, the followers then in any order.
+- Not built: the robots' decks (`FACILITY-CIRCUIT.md` §4 RI); packs with tactic cards (step 5); the cube's four class options (§5d).
 - Status: Implemented; verified by `tests/cardbattle.js` and a real browser, not playtested. `INSTINCT-BATTLES.md` §9.5; `DEALT-CARDS.md` §4.1 superseded; `CHANGELOG.md`.
 
 ## DECISION: Instinct's battles are the game's battles, no switch (2026-12-04, build `2026-11-17fu`, branch `claude/zen-cerf-3m8mq5`)

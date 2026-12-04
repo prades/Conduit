@@ -29497,7 +29497,7 @@ function _cbAfterAct(f0) {
 function _cbYouKind() { if (typeof player === "undefined" || !player || player.dead)
     return null; if (typeof weaponInHand === "function" && weaponInHand())
     return "gun"; return typeof playerClassKey !== "undefined" && playerClassKey === "mutator" && typeof SERUM !== "undefined" ? "serum" : null; }
-function _cbYouIn() { return !!_cbYouKind() || _cbConduitIds().length > 0; }
+function _cbYouIn() { return !!_cbYouKind() || _cbConduitIds().length > 0 || cardBattleDeckOn(); }
 function _cbSerums() { return typeof invCount === "function" && typeof SERUM !== "undefined" ? invCount(SERUM.item) : 0; }
 function _cbYouTurn() { const k = _cbYouKind(), c = _cbConduitIds().length > 0; return (!!k || c) && !_cb.youActed && _cb.foes.some(_cbFoeOk) && (c || k === "gun" || _cbSerums() > 0); }
 function _cbSerumDoses() {
@@ -29562,7 +29562,8 @@ function _cbYouCards() {
     }
     for (const id of CI)
         out.push(_cbConduitCard(id, col));
-    out.push(k === "gun" ? { kind: "pass", tag: "HOLD", name: "HOLD FIRE", fx: "Keep your rounds: your turn passes.", ready: true, col } : { kind: "pass", tag: "HOLD", name: "HOLD", fx: k === "serum" ? "Keep your serum: your turn passes." : "Your turn passes.", ready: true, col });
+    if (!(cardBattleDeckOn() && !k && !CI.length))
+        out.push(k === "gun" ? { kind: "pass", tag: "HOLD", name: "HOLD FIRE", fx: "Keep your rounds: your turn passes.", ready: true, col } : { kind: "pass", tag: "HOLD", name: "HOLD", fx: k === "serum" ? "Keep your serum: your turn passes." : "Your turn passes.", ready: true, col });
     if (_cb.turn && (_cb.turn.who === "you" || _cb.turn.who === "act") && _cb.youActed)
         for (const c of out) {
             c.ready = false;
@@ -29710,6 +29711,8 @@ function _cbYourTurn() {
         _cbTcDraw(DECK_HAND.draw + _cb.tc.draw - (_cb.tc.short || 0));
         _cb.tc.short = 0;
         _cbShuffleCheck();
+        if (typeof player !== "undefined" && player)
+            _cb.popPick = player;
     }
     if (_cb.round > 1)
         for (const m of _cb.cd.values())
@@ -30418,7 +30421,11 @@ function _cbMake() {
     if (row && row.addEventListener)
         row.addEventListener("pointerdown", _cbDragStart);
     if (row && row.addEventListener)
-        row.addEventListener("click", ev => { const ch = ev.target && ev.target.closest ? ev.target.closest(".cb-chip[data-i]") : null; if (!ch || !planOn() || _cb.playing)
+        row.addEventListener("click", ev => { const chY = ev.target && ev.target.closest ? ev.target.closest(".cb-chip[data-you]") : null; if (chY && planOn() && !_cb.playing && cardBattleDeckOn() && typeof player !== "undefined" && player) {
+            _cb.popPick = player;
+            _cbRefresh();
+            return;
+        } const ch = ev.target && ev.target.closest ? ev.target.closest(".cb-chip[data-i]") : null; if (!ch || !planOn() || _cb.playing)
             return; const all = _cb.squad ? _cb.squad.slice() : []; const f = all[+ch.getAttribute("data-i")]; if (f && _cbAlive(f) && !_cb.acted.has(f)) {
             _cb.popPick = f;
             _cbRefresh();
@@ -30973,7 +30980,14 @@ function _cbEnHandHTML(f) {
     const en = '<div class="cb-enh"><i class="cb-enl">ENERGY</i>' + (E.hand.length ? E.hand.map(el => '<div class="cb-card cb-en' + (yours ? " ready" : " wait") + '" data-kind="energy" data-id="' + _cbEsc(el) + '" style="--k:' + col(el) + '" title="' + _cbEsc(lab(el)) + ' ENERGY: drop it on one of yours">' + (typeof energyGlyph === "function" ? energyGlyph("energy") : "") + '<b>' + _cbEsc(lab(el)) + '</b></div>').join("") : '<i class="cb-enn">NONE IN HAND</i>') + (cardBattleDeckOn() ? '<i class="cb-enn cb-left">' + E.pool.length + ' IN THE DECK</i>' : "") + '</div>';
     if (!cardBattleDeckOn())
         return en;
-    const T = _cb.tc, cards = f && _cbAlive(f) ? cardBattleCards(f).filter(c => c.hand) : [], kcol = c => c.el ? col(c.el) : c.kind === "block" ? CARD_BATTLE_BLOCK.col : "#ffe733";
+    const T = _cb.tc, isYou = typeof player !== "undefined" && !!player && f === player, kcol = c => c.el ? col(c.el) : c.kind === "block" ? CARD_BATTLE_BLOCK.col : "#ffe733";
+    let cards;
+    if (isYou) {
+        const per = _cbSquad().filter(_cbAlive).map(g => cardBattleCards(g).filter(c => c.hand));
+        cards = per.length ? per[0].map((c, i) => per.map(h => h[i]).find(x => x && x.ready) || per.map(h => h[i]).find(x => x && x.why && !/'S CARD$/.test(x.why)) || c) : [];
+    }
+    else
+        cards = f && _cbAlive(f) ? cardBattleCards(f).filter(c => c.hand) : [];
     const others = c => !c.ready && !c.queued && _cbSquad().some(g => g !== f && _cbAlive(g) && cardBattleCards(g).some(x => x.hand && x.kind === c.kind && x.id === c.id && x.ready));
     const tc = '<div class="cb-enh cb-tch"><i class="cb-enl">TACTICS</i>' + (cards.length ? cards.map(c => '<div class="cb-card cb-tc' + (yours && (c.ready || others(c)) ? " ready" : " wait") + (c.queued ? " queued" : "") + '" data-kind="' + c.kind + '" data-id="' + _cbEsc(c.id || "") + '" style="--k:' + kcol(c) + '" title="' + _cbEsc(c.name + ": " + (c.fx || "")) + '"><b>' + _cbEsc(c.name) + '</b><small>' + _cbEsc(c.queued ? "ORDER " + c.queued + " \u00b7 TAKE BACK" : c.st ? c.st : c.cost ? c.cost + " ENERGY" : "FREE") + '</small></div>').join("") : '<i class="cb-enn">NONE IN HAND</i>') + '<i class="cb-enn cb-left">' + T.pool.length + ' IN THE DECK' + (T.name ? ' \u00b7 ' + _cbEsc(T.name) : "") + '</i></div>';
     return en + tc;
@@ -31578,16 +31592,16 @@ function cardBattleScreen() {
     if (!E || !E.scr)
         return;
     const foes = _cb.foes.filter(a => a && !a.dead && a.health > 0), all = _cb.squad ? _cb.squad.slice() : _cbSquadNow(), cur = _cbCurrent(), T0 = _cb.turn, you = _cbYouIn() ? player : null;
-    if (you && _cbConduitIds().length)
+    if (you && (_cbConduitIds().length || cardBattleDeckOn()))
         all.unshift(you);
     else if (you)
         all.push(you);
-    if (planOn() && !_cb.playing && _cb.popPick && all.indexOf(_cb.popPick) >= 0 && _cbAlive(_cb.popPick))
+    if (planOn() && !_cb.playing && _cb.popPick && all.indexOf(_cb.popPick) >= 0 && (_cb.popPick === you || _cbAlive(_cb.popPick)))
         E.popF = _cb.popPick;
     else if (cur)
         E.popF = cur;
     const shown = E.popF && all.indexOf(E.popF) >= 0 ? E.popF : (all.find(_cbAlive) || null), squad = shown ? [shown] : [];
-    const chips = '<div class="cb-chips">' + all.map(f => f === you ? '<i class="cb-chip ' + (_cbYouKind() === "serum" && !(_cbSerums() > 0) && !_cbConduitIds().length ? "down" : _cb.youActed && T0 ? "done" : f === shown ? "now" : "next") + '">YOU</i>' : '<i data-i="' + (_cb.squad ? _cb.squad.indexOf(f) : all.indexOf(f)) + '" class="cb-chip ' + (!_cbAlive(f) ? "down" : _cb.charge.has(f) ? "charge" : planOn() && !_cb.playing && _cb.orders.some(o => o.f === f) ? "held" : _cb.acted.has(f) && T0 ? "done" : f === shown ? "now" : "next") + '">' + _cbEsc(typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "") + '</i>').join("") + '</div>';
+    const chips = '<div class="cb-chips">' + all.map(f => f === you ? '<i data-you="1" class="cb-chip ' + (_cbYouKind() === "serum" && !(_cbSerums() > 0) && !_cbConduitIds().length && !cardBattleDeckOn() ? "down" : _cb.youActed && T0 ? "done" : f === shown ? "now" : "next") + '">YOU</i>' : '<i data-i="' + (_cb.squad ? _cb.squad.indexOf(f) : all.indexOf(f)) + '" class="cb-chip ' + (!_cbAlive(f) ? "down" : _cb.charge.has(f) ? "charge" : planOn() && !_cb.playing && _cb.orders.some(o => o.f === f) ? "held" : _cb.acted.has(f) && T0 ? "done" : f === shown ? "now" : "next") + '">' + _cbEsc(typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "") + '</i>').join("") + '</div>';
     const fh = foes.map(a => { const k = Math.max(0, Math.min(1, a.health / (a.maxHealth || 1))); return '<div class="cb-foe"><b>' + _cbEsc((typeof targetName === "function" ? targetName(a) : "ENEMY") + (a._cbBlock ? " \u00b7 BLOCKING" : "")) + '</b><span class="cb-hp">' + Math.max(0, Math.round(a.health)) + "/" + Math.round(a.maxHealth || 0) + '</span><i class="cb-bar"><u style="width:' + Math.round(k * 100) + '%"></u></i></div>'; }).join("");
     if (E.foes._h !== fh) {
         E.foes._h = fh;
@@ -31596,7 +31610,7 @@ function cardBattleScreen() {
     const cols = squad.map(f => {
         if (f === you) {
             const mx = typeof PLAYER_HITS === "number" ? PLAYER_HITS : 3, hp = Math.max(0, Math.min(mx, typeof health === "number" ? health : mx)), W = typeof weaponDef === "function" ? weaponDef() : null, col = typeof classColour === "function" ? classColour(playerClassKey) : "#ffb347";
-            return { f, you: true, key: "you|" + (W ? W.id : ""), html: '<div class="cb-head"><canvas class="cb-pt" width="52" height="52"></canvas><div class="cb-hw"><b class="cb-name">YOU</b><i class="cb-sub">' + _cbEsc((typeof className === "function" ? className(playerClassKey) : "GUNSLINGER") + (W ? " · " + W.name + " LV " + (typeof weaponLevelOf === "function" ? weaponLevelOf(W.id) : 1) : _cbYouKind() === "serum" ? " · " + _cbSerums() + (_cbSerums() === 1 ? " SERUM" : " SERUMS") : "")) + '</i><i class="cb-hbar"><u style="width:' + Math.round(hp / mx * 100) + '%"></u></i></div><span class="cb-hpn">' + hp + "/" + mx + '</span></div><div class="cb-cards">' + cardBattleCards(f).map(_cbCardHTML).join("") + '</div>', col, down: false };
+            return { f, you: true, key: "you|" + (W ? W.id : ""), html: '<div class="cb-head"><canvas class="cb-pt" width="52" height="52"></canvas><div class="cb-hw"><b class="cb-name">YOU</b><i class="cb-sub">' + _cbEsc((typeof className === "function" ? className(playerClassKey) : "GUNSLINGER") + (W ? " · " + W.name + " LV " + (typeof weaponLevelOf === "function" ? weaponLevelOf(W.id) : 1) : _cbYouKind() === "serum" ? " · " + _cbSerums() + (_cbSerums() === 1 ? " SERUM" : " SERUMS") : "")) + '</i><i class="cb-hbar"><u style="width:' + Math.round(hp / mx * 100) + '%"></u></i></div><span class="cb-hpn">' + hp + "/" + mx + '</span></div>' + (cardBattleDeckOn() ? _cbEnHandHTML(f) : "") + '<div class="cb-cards">' + cardBattleCards(f).map(_cbCardHTML).join("") + '</div>', col, down: false };
         }
         const down = !_cbAlive(f), hp = Math.max(0, Math.round(f.health || 0)), mx = Math.round(f.maxHealth || 0), k = mx ? Math.max(0, Math.min(1, hp / mx)) : 0;
         const nm = typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "FOLLOWER", cards = down ? [] : cardBattleCards(f).filter(c => !c.hand);
@@ -31839,6 +31853,10 @@ function _cbDragAim(D, ev) {
             D.ally = ally;
             return ally;
         }
+        if (typeof player !== "undefined" && D.f === player) {
+            D.foe = null;
+            return null;
+        }
     }
     if (_cbOverBand(ev)) {
         D.foe = null;
@@ -31948,6 +31966,8 @@ function _cbTellShow(D, ev) {
     catch (e) {
         P = null;
     }
+    if (!P && D.kind !== "energy" && typeof player !== "undefined" && D.f === player && cardBattleDeckOn() && !_cbOverBand(ev))
+        P = { text: "DROP IT ON ONE OF YOURS", ok: "no" };
     let el = D.tell;
     if (!P) {
         if (el)
@@ -32001,6 +32021,8 @@ function _cbDragEnd(ev) {
         cardBattlePlay(D.ally, D.kind, D.id, null);
         return;
     }
+    if (typeof player !== "undefined" && D.f === player && cardBattleDeckOn())
+        return;
     if (off || D.kind === "pass")
         cardBattlePlay(D.f, D.kind, D.id, aim === true ? null : aim);
 }

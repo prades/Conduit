@@ -2014,7 +2014,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             energyReset(); energyAdd('fire', 4); energyAdd('electric', 3); energyAdd('ice', 2); deckReset(); const a = __walker(player.x + 2, player.y); a.health = a.maxHealth = 1e6; a.canAct = false; cardBattleChoose(a); __ticks(1); const f = followers[0]; __nextTo(f, a); return { f, a }; };
         globalThis.__hand = (f) => cardBattleCards(f).filter(c => c.hand).map(c => (c.kind === 'chance' ? c.id : c.kind) + (c.ready ? '+' : '-') + (c.st ? ':' + c.st : '') + (c.why ? '!' + c.why : '')).join('|');`);
     check('off: no deck, BLOCK its own, the deal as before; on: the run\'s first deck is built from what it owns (the starting tactic cards, the stock\'s energy), the battle is dealt from it, the opening hand is one energy card and one tactic card, a follower\'s own cards are its attacks and MOVE (no BLOCK of its own), the hand\'s cards show with their cost, a class\'s card is not another\'s, a cost of 3 asks a card of its own element', () => {
-        const r = J(`(function(){ const o = {}; { const { f } = __en(3); o.off = cardBattleDeckState().on + ':' + cardBattleCards(f).some(c => c.kind === 'block' && !c.hand) + ':' + _cb.decks.has(f); }
+        const r = J(`(function(){ const o = {}; { const { f } = __en(3); o.off = cardBattleDeckState().on + ':' + _cbAllCards(f).some(c => c.kind === 'block') + ':' + _cb.decks.has(f); }
             const { f, a } = __deck(3), g = followers[1], S = cardBattleDeckState(), E = cardBattleEnergyInfo(), d = deckActive();
             o.on = S.on; o.name = S.name; o.decks = deckList().length; o.count = deckCount(d) + ':' + deckCount(d, 'energy') + ':' + deckCount(d, 'tactic'); o.open = E.hand.length + ':' + S.hand.length; o.pools = E.pool + ':' + S.pool; o.dealt = _cb.decks.has(f);
             o.own = Array.from(new Set(cardBattleCards(f).filter(c => !c.hand).map(c => c.kind))).join(); o.last = cardBattleCards(f).filter(c => !c.hand).pop().kind;
@@ -2074,6 +2074,21 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.stays, '2:shuffle:0:0', 'not played: the deck stays empty, the one SHUFFLE card stays');
     });
     run(`globalThis.__SRC = ${JSON.stringify({ save: rd('js/facilitysave.js'), cards: rd('js/cards.js') })};`);
+    check('the round opens on you (INSTINCT-BATTLES.md §2.4 rule 13a): with the deck, YOU is in the band and the pop-up opens on your column with the hand, each tactic card read by the follower who can play it; a card from there goes onto one of yours; off, as before', () => {
+        const r = J(`(function(){ const o = {}; { const { f } = __en(3); o.off = _cbYouIn() + ':' + (_cb.popPick === player); }
+            const { f, a } = __deck(3), g = followers[1]; for (const u of followers) __nextTo(u, a); o.on = _cbYouIn() + ':' + (_cb.popPick === player);
+            _cb.tc.hand = ['heavy_blow', 'focus', 'overcharge', 'block']; __enSet(f, ['fire', 'fire']); __enSet(g, []);
+            const h = _cbEnHandHTML(player), chip = id => ((h.match(new RegExp('class="cb-card cb-tc ([a-z ]+)"[^>]*' + (id === 'block' ? 'data-kind="block"' : 'data-id="' + id + '"') + '[^>]*>(?:(?!</div>).)*<small>([^<]*)</small>')) || []).slice(1, 3).join(':') || 'none');
+            o.you = chip('heavy_blow') + '/' + chip('focus') + '/' + chip('overcharge') + '/' + chip('block'); o.energy = /cb-enh/.test(h) && /IN THE DECK/.test(h);
+            o.tellMage = (cardBattlePreview(player, 'chance', 'focus', g) || {}).text; o.tellBrawler = (cardBattlePreview(player, 'chance', 'focus', f) || {}).text;
+            o.play = cardBattlePlay(g, 'chance', 'focus', null); o.hand = cardBattleDeckState().hand.join(); o.order = _cb.orders.map(x => (x.f === g) + ':' + x.id).join();
+            cardBattleEndTurn(); __playOut(); __toPick(); o.round2 = _cb.round + ':' + (_cb.popPick === player); return o; })()`);
+        same(r.off, 'false:false', 'off: no YOU in the band, the pop-up on the first follower'); same(r.on, 'true:true', 'on: YOU in the band, the round opens on you');
+        same(r.you, "ready:2 ENERGY/ready:FREE/wait:0/3 ENERGY/ready:FREE", "your column's chips: HEAVY BLOW as the Brawler reads it, FOCUS as the Mage does, OVERCHARGE as the Mage does (no energy), BLOCK free"); same(r.energy, true, 'the energy hand in your column');
+        same(r.tellMage, 'FOCUS → THUNDERHEAD', 'over the Mage'); same(r.tellBrawler, "A MAGE'S CARD", 'over the Brawler: why not');
+        same(r.play, true, 'the Mage plays it'); same(r.hand, 'heavy_blow,overcharge,block', 'out of the hand'); same(r.order, 'true:focus', 'its order');
+        same(r.round2, '2:true', 'round 2 opens on you again');
+    });
     check('js/decks.js: the run owns the starting tactic cards; a first deck is built from what it owns; a deck takes no more than is owned nor more than its size, keeps at least one deck, names its shortfall, and a battle takes only what is owned; the save keeps the decks and the tactic cards, an old or odd record is read past, NEW GAME begins again', () => {
         const r = J(`(function(){ const o = {}; deckReset(); energyReset(); energyAdd('fire', 2); o.start = tacticOwned('block') + ':' + tacticOwned('heavy_blow') + ':' + tacticOwned('nothing') + ':' + deckList().length;
             o.ensure = deckEnsure() + ':' + deckList().length + ':' + deckActive().name + ':' + deckCount(deckActive()) + ':' + deckBattleCards().energy.join() + ':' + deckBattleCards().tactics.length;
