@@ -147,7 +147,7 @@ Paid by the follower the card is played on, from the energy on it (§2.9, §2.10
 27. **Each subclass has a trait in the card battle** (a passive, an Instinct hook and an energy hook), as §5b's table has them: SPINE-LEGGED (the carapace: a stronger block, half a tick per blocked hit, off-element energy kept while blocking), MOLLUSK (anchored at 2 energy, pushes and pulls toward an enemy count as moving closer, 1 off-element energy kept), ELEMENTAL (its primary carries its element and counts for the combo; matching energy +15%), DRONE (1 energy at the start; a CHANNELER card earns a tick alone; one off-element energy converted a turn), JELLY (statuses a turn shorter; a push or pull earns half a tick; energy passed to a neighbour free). The numbers are provisional.
 
 ### 2.8 The equip cards cut (the owner, 2026-12-04, `DEALT-CARDS.md` §6.4.41; decided, not built)
-25. **The attack-speed cards, the cooldown cards and the Mage auras are cut:** 29 cards (CHARGED WIRING, ARC CAPACITOR, SPEED TRIAL, PROTOTYPE X, SERVO OIL, GYRO STABILIZER, OVERCLOCK CHIP; SPARE PARTS KIT, CAPACITOR BANK, FIELD MULTITOOL, DOUBLE CELL; the 18 BANDs, SIGILs and CROWNs), **HUNTER OPTICS stays** for the drones, its attack-speed half dropped (+10% damage only), §6.4.43. They meant nothing in a turn-based battle. When built: off every collection and slot, ◆1,000 back for each owned (the game's existing `EQUIP_CUT`); the packs' and the CARDS screen's tallies, `bible.html`, the tests' counts, and `SERIES-2.md`, `UNIVERSAL-AND-PLAYER-CARDS.md` and `CARD-GUIDE.md` to follow.
+25. **The attack-speed cards, the cooldown cards, the Mage auras and the 21 Player cards are cut** (the Player cards: "Phase them out", §6.4.46; what each player class keeps of its roles' kits without the cards is open): 50 cards. The 29 of the first three: (CHARGED WIRING, ARC CAPACITOR, SPEED TRIAL, PROTOTYPE X, SERVO OIL, GYRO STABILIZER, OVERCLOCK CHIP; SPARE PARTS KIT, CAPACITOR BANK, FIELD MULTITOOL, DOUBLE CELL; the 18 BANDs, SIGILs and CROWNs), **HUNTER OPTICS stays** for the drones, its attack-speed half dropped (+10% damage only), §6.4.43. They meant nothing in a turn-based battle. When built: off every collection and slot, ◆1,000 back for each owned (the game's existing `EQUIP_CUT`); the packs' and the CARDS screen's tallies, `bible.html`, the tests' counts, and `SERIES-2.md`, `UNIVERSAL-AND-PLAYER-CARDS.md` and `CARD-GUIDE.md` to follow.
 
 26. **Every equip card is to get new artwork** (§6.4.43: "I want to update all the artwork"). *Direction not given. The agent's suggestion, for the owner: the symbol style already approved for the chance, STYLE and everyday cards (`DEALT-CARDS.md` §4.8: a flat symbol on a six-sided plate, coloured by kind), applied to every equip card, so the whole collection reads as one set; the few baked item pictures (`cardart.js` CARD_ITEMS) kept or replaced as the owner says.* **The owner, 2026-12-04: "Yes, make the sheet with the symbol style."** The draft: `design/battle/equip-symbols-draft1.png`, every kept equip card (68: the Crystalline four, Pack 1's nineteen, the species seventeen, the three opportunity cards, the four card attacks, the twenty-one Player cards) with a proposed symbol; the Player cards take their class's symbol in the role's element colour. For review.
 
@@ -206,7 +206,7 @@ Each subclass keeps its damage row (`COMBAT.md` §7) and gets **a trait of its o
 - A hand with energy of no follower's element: it can still pay a cost this turn (§2.10), or be left to lapse.
 - The fallback attach (§2.9) when the highest-level creature's element does not match: the energy lapses at the turn's end; the rule still attaches it (the page's words).
 - A held attack whose target is gone or pushed out of reach when its turn comes: the nearest enemy in reach, else lost and its energy refunded (§2.15).
-- A follower knocked out with energy on it: its energy is lost (the agent's reading; open).
+- A follower knocked out with energy on it: its energy is lost (the owner, §6.4.45).
 - Two level-ups in one enemy phase: two choices in a row (§2.20).
 - A battle ended by RUN or by the room: Instinct, the hand's growth and every follower's energy reset (§2.21).
 - Saves from before: no decks: the player's first deck is made from the cards owned; energy slots on followers are emptied back to the stock (the agent's reading; open).
@@ -232,7 +232,8 @@ Each subclass keeps its damage row (`COMBAT.md` §7) and gets **a trait of its o
 ## 11. Open questions
 1. ~~The built twelve's element~~ (settled: each carries its archetype's element, §2.6; the sorting into VANGUARD, CHANNELER and BULWARK still the agent's).
 5. Where the Notion page's "battle prototype" lives (not in this repository).
-6. A follower knocked out with energy on it (§7: the agent reads it as lost); saves from before the system (§7).
+6. Saves from before the system (§7).
+7. The Player cards phased out (§2.8): which of their kits, if any, a player class keeps without the cards.
 *Answered 2026-12-04, the second round (`DEALT-CARDS.md` §6.4.23 to 28): +10% per matching energy; costs by a balance pass; riders and a few STYLE cards give a primary its element; packs double in price, the equip cards among the 4 non-energy slots; archetypes are elements, eight of them; a second action point from a rare card and at the top Instinct level.*
 
 ## 12. History
