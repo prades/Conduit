@@ -211,6 +211,7 @@ Each subclass keeps its damage row (`COMBAT.md` §7) and gets **a trait of its o
 - The traits are approved; the numbers are placeholders. The traits are meant to be felt through the cards: a MOLLUSK with REPOSITION cards, a DRONE with SURGE cards, a SPINE-LEGGED with BULWARK cards, an ELEMENTAL with its element's combo, a JELLY with TRICKSTER cards.
 
 ## 6. Dependencies and affected systems
+- **The Circuit's robots play by these rules too** (the owner, 2026-12-04: "make sure that whenever we begin the development or complete development of the card battles, that the robots end up having the same sort of dynamics where they have a deck and they have creatures with certain amounts of action points. And they play out the battles by selecting creatures that would do damage."). When a step of this plan is begun, and again when it is finished, the robots' side is part of it: a robot's forms get the action points, energy and tactic cards yours get, each robot a deck, and the robot chooses the plays that do damage. Built in the same step where it can be, or else written as the gap still open in `FACILITY-CIRCUIT.md` §4 (stage RI), where the robots' side of each step is listed. The Circuit is behind `?hexfloor` (`js/circuit.js`; the robot's forms are followers of the red side, `isRivalFollower`, acting through `sideAct("red")`).
 - **Systems:** card battles (`js/cardbattle.js`: the turn, the deal, `_cb.charge`, the Ultimate's meter and its chance; `js/cardults.js`), the chance and equip tactic cards (`js/cardbattle.js` `CARD_CHANCE`, `js/cards.js` `EQUIP_TACTICS`), energy (`js/energy.js`: `ENERGY`, `energyStock`, slots, `energyUltOpen`, `energyAltOpen`, `energyPower`), evolution (`js/evolution.js`, `ENERGY.evolveLevel`), the packs (`js/cards.js` `EQUIP_PACK`, `EQUIP_PACK2`), the CARDS screen (`js/cardsui.js`), the battle screen and its pop-up (`js/cardbattle.js` `cardBattleScreen`, `game.html` `#cbScreen`), the 3D view's battle marks and fields (`view3d/fields.js`), the status marks of `CARD-BATTLES.md` §2.88.
 - **Data/saves:** the run's energy stock and each follower's energy slots (`js/facilitysave.js`); decks are new saved data; the collection (`EQUIP.key`).
 - **UI/input:** a hand that mixes energy and tactic cards; dropping energy on a follower; the Instinct display; the end-of-phase upgrade choice; a deck builder.
@@ -237,6 +238,8 @@ Each subclass keeps its damage row (`COMBAT.md` §7) and gets **a trait of its o
 4. **The deck:** several decks, a deck builder on the CARDS screen, the battle's hand drawn from the chosen deck; the 2-card opening hand; the chance cards folded in as tactic cards.
 5. **Tactic cards and packs:** the new kinds, CRUSHING TIDE first; bigger packs.
 6. **Evolving by sacrifice** and the energy screens.
+
+**Each step for the Circuit's robots too** (the owner, 2026-12-04; §6): what a step gives your side, it gives a robot's side, or the gap is written in `FACILITY-CIRCUIT.md` §4, stage RI.
 
 ### 9.1 Step 1 as built (build `2026-11-17fn`; `js/cardbattle.js` INSTINCT, `js/combat.js` and `js/abilities.js` the status hooks, `game.html` the strip and the panel)
 - **The switch:** `CARD_BATTLE.instinct`, **off unless the address has `?instinct`** (the owner: off until he says otherwise); the tests turn it on.
