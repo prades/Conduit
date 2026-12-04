@@ -44579,13 +44579,13 @@ function circuitRival(formId, level, at) {
     return f;
 }
 function _ciOpen(x, y) {
-    if (typeof facilityWalkable !== "function" || !_fp || !_fp.F)
+    if (typeof facilityStandOk !== "function" || !_fp || !_fp.F)
         return false;
     for (let dx = -CIRCUIT.room; dx <= CIRCUIT.room; dx += 0.8)
         for (let dy = -CIRCUIT.room; dy <= CIRCUIT.room; dy += 0.8) {
             if (Math.hypot(dx, dy) > CIRCUIT.room)
                 continue;
-            if (!facilityWalkable(Math.round(x + dx), Math.round(y + dy), _fp.F))
+            if (!facilityStandOk(x + dx, y + dy))
                 return false;
             if (typeof facilitySolidAt === "function" && facilitySolidAt(x + dx, y + dy, _fp.F))
                 return false;
@@ -44766,7 +44766,7 @@ function _ciBehind(r) {
             const x = L.mx + ux * (far + back) + px * side, y = L.my + uy * (far + back) + py * side, h = typeof cardHex === "function" ? cardHex(x, y) : [x, y];
             if (taken.has(typeof cardHexKey === "function" ? cardHexKey(h[0], h[1]) : h[0] + "," + h[1]))
                 continue;
-            if (typeof facilityWalkable === "function" && _fp && _fp.F && !facilityWalkable(Math.round(h[0]), Math.round(h[1]), _fp.F))
+            if (typeof facilityStandOk === "function" && !facilityStandOk(h[0], h[1]))
                 continue;
             return { x: h[0], y: h[1], dir: Math.atan2(-uy, -ux) };
         }

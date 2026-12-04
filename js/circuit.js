@@ -55,10 +55,10 @@ function circuitRival(formId, level, at) {
 // ── R2 · THE ROBOTS ON THE HEXAGON FLOOR ──
 // each robot on the open tile nearest its draft spot with room round it (no prop within CIRCUIT.room), on a hex's middle; facing back towards your start
 function _ciOpen(x, y) {
-    if (typeof facilityWalkable !== "function" || !_fp || !_fp.F) return false;
+    if (typeof facilityStandOk !== "function" || !_fp || !_fp.F) return false;
     for (let dx = -CIRCUIT.room; dx <= CIRCUIT.room; dx += 0.8) for (let dy = -CIRCUIT.room; dy <= CIRCUIT.room; dy += 0.8) {
         if (Math.hypot(dx, dy) > CIRCUIT.room) continue;
-        if (!facilityWalkable(Math.round(x + dx), Math.round(y + dy), _fp.F)) return false;
+        if (!facilityStandOk(x + dx, y + dy)) return false;
         if (typeof facilitySolidAt === "function" && facilitySolidAt(x + dx, y + dy, _fp.F)) return false;
     }
     return true;
@@ -154,7 +154,7 @@ function _ciBehind(r) {
     for (const back of [1.6, 2.4, 1.1, 3.2]) for (const side of [0, 0.9, -0.9, 1.8, -1.8]) {
         const x = L.mx + ux * (far + back) + px * side, y = L.my + uy * (far + back) + py * side, h = typeof cardHex === "function" ? cardHex(x, y) : [x, y];
         if (taken.has(typeof cardHexKey === "function" ? cardHexKey(h[0], h[1]) : h[0] + "," + h[1])) continue;
-        if (typeof facilityWalkable === "function" && _fp && _fp.F && !facilityWalkable(Math.round(h[0]), Math.round(h[1]), _fp.F)) continue;
+        if (typeof facilityStandOk === "function" && !facilityStandOk(h[0], h[1])) continue;
         return { x: h[0], y: h[1], dir: Math.atan2(-uy, -ux) };
     }
     return null;
