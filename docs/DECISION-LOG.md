@@ -4063,3 +4063,4 @@ When built, it supersedes evolution at level 10 with the element a follower was 
   - a loss costs **nothing** (passed over: a card to the winner, something small).
 - The agent's, provisional (`FACILITY-CIRCUIT.md`): the rewards (a pack, a signature card and a mark on a first win; smaller on a rematch), the final, the board, a style per robot, the draft map, the name.
 - Status: Proposed in part, approved in part; nothing built. `FACILITY-CIRCUIT.md`; `OPEN-QUESTIONS.md`.
+- 2026-12-04, later: **the robots' look is the CARRIER** (the owner, of draft 1's four: "I like the carrier"; `design/robots/robots-draft1.png`).
