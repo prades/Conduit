@@ -179,7 +179,7 @@ function measure(w, h) {
         for (const [id, sp, cl] of cards) same(cl, 'cat-c-' + sp, id);
     });
     await check('its colour is its species\' for its frame, its chip, its crystal and its kind line (the class cyan before); the class cards keep the cyan, a Player card its gold, an element card its element\'s', () => {
-        for (const [id, sp, col, gem] of J('Object.values(EQUIP_CARDS).filter(c => c.kind === "subclass").map(c => [c.id, c.match, _cdKindCol(c), cardArtObjectClass(c, _cdKindCol(c))])')) { same(col, COLOURS[sp], id + '\'s colour'); same(gem, 'cag-' + COLOURS[sp].slice(1), id + '\'s crystal'); }
+        for (const [id, sp, col, gem] of J('Object.values(EQUIP_CARDS).filter(c => c.kind === "subclass").map(c => [c.id, c.match, _cdKindCol(c), cardArtObjectClass(c, _cdKindCol(c))])')) { same(col, COLOURS[sp], id + '\'s colour'); same(gem, 'cai-' + id, id + '\'s symbol (its crystal, before build 2026-11-17fk)'); }
         same(J('_cdKindCol(Object.values(EQUIP_CARDS).find(c => c.kind === "class" && !c.aura))'), '#8fe3ff', 'a class card'); same(J('_cdKindCol({ kind: "player" })'), '#ffe733', 'a Player card'); same(J('_cdKindCol({ kind: "element", match: "fire" })'), J('ELEMENTS.find(e => e.id === "fire").color'), 'an element card');
     });
     await check('its emblem goes before its kind, in the kind line\'s colour: on its face, on its hologram\'s shadow (so the shadow stays under it) and in its details; an element, a class or a Player card has none (where the element emblems go is not chosen yet)', () => {
@@ -287,7 +287,7 @@ function measure(w, h) {
         await check('each species card on the CARDS stage wears its texture, its colour on its frame, its chip and its crystal, and its emblem before its kind on its face, its shadow and its details, in the kind line\'s colour; its mini card on the rail wears its texture; an element, a class and a Player card show no emblem', () => {
             same(T.cards.map(c => c.sp).join(), SPECIES.join(), 'the species cards shown');
             for (const c of T.cards) {
-                same(c.tex, 'cd-tex cat-c-' + c.sp, c.id + '\'s texture'); ok(c.texBg, c.id + '\'s texture is not drawn'); same(c.col, COLOURS[c.sp], c.id + '\'s colour'); same(c.chip, COLOURS[c.sp], c.id + '\'s chip'); same(c.gem, 'cd-gem cag-' + COLOURS[c.sp].slice(1), c.id + '\'s crystal');
+                same(c.tex, 'cd-tex cat-c-' + c.sp, c.id + '\'s texture'); ok(c.texBg, c.id + '\'s texture is not drawn'); same(c.col, COLOURS[c.sp], c.id + '\'s colour'); same(c.chip, COLOURS[c.sp], c.id + '\'s chip'); same(c.gem, 'cd-gem cai-' + c.id, c.id + '\'s symbol (its crystal, before build 2026-11-17fk)');
                 same(c.kind, 'cd-kind cae-' + c.sp, c.id + '\'s kind line'); same(c.gk, 'cd-gk cae-' + c.sp, c.id + '\'s shadow'); same(c.iv, 'cd-iv cae-' + c.sp, c.id + '\'s details'); same(c.kindText, 'SUBCLASS · ' + (c.sp === 'spinelegged' ? 'SPINE-LEGGED' : c.sp.toUpperCase()), c.id + '\'s kind (the emblem adds no words)');
                 for (const [where, e] of [['face', c.embKind], ['shadow', c.embGk], ['details', c.embIv]]) { ok(e && e.mask && e.w > 6 && e.h > 6, c.id + ': no emblem on its ' + where + ' ' + JSON.stringify(e)); same(e.bg, e.col, c.id + ': the emblem on its ' + where + ' is not in its text\'s colour'); }
                 same(c.embKind.col, rgb(COLOURS[c.sp]), c.id + '\'s kind line is not in its colour'); same(c.mini, 'cd-mtex cat-c-' + c.sp, c.id + '\'s mini card');

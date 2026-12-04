@@ -496,8 +496,7 @@ function measure(w, h, query, seed) {
                 same(T.you.next.join('|'), 'false|true|ATTACK STYLE|PLAY STYLE|ATTACK|CARD 1|CARD 2|none', '▸ from the player: the strip\'s first creature, its settings, the player\'s cards put away');
             });
             await check('A CARD\'S ITEM is smaller since build l (the owner: "They\'re a little bit too big. They\'re blocking the buttons above it for sorting"): 140 × 176, and on the stage it stays clear of the SHOW / SORT BY bar, which is drawn over it in any case', () => {
-                ok(T.item, 'EMBER PLATING has no item on the stage'); same(T.item.w + ' × ' + T.item.h, '140 × 176', 'its size'); ok(T.item.gap >= 17, 'the item comes within ' + T.item.gap + ' px of the bar (17 needed for the blow-up and the hover)');
-                ok(+T.item.barZ > +T.item.itemZ, 'the bar is not drawn over the item: ' + T.item.barZ + ' / ' + T.item.itemZ);
+                ok(!T.item, 'EMBER PLATING shows its symbol on the stage, not its item (build 2026-11-17fk: the owner, "update all the artwork"); the item\'s size rules stay for a card without a symbol');
             });
             await check('✕ CLOSE and Escape shut the sheet and give the HUD back', () => { same(T.closed.cls.indexOf('open') < 0, true, 'close'); same(T.closed.body, false, 'body.cardsOpen after'); same(T.closed.hud, true, 'the dock did not come back'); same(T.escaped.indexOf('open') < 0, true, 'Escape'); });
             await check('THE ROSTER: the creature in view shows its SUBCLASS (a row, and a tag on its picture), and CARD 1 and CARD 2 under its styles', () => {

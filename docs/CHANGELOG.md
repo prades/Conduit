@@ -4,6 +4,16 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-11-30
 
+## 2026-12-04
+
+### Build `2026-11-17fk` · branch `claude/zen-cerf-3m8mq5` · every equip card has a symbol
+- **The ask** (the owner, 2026-12-04): "I want to update all the artwork"; of the sheet of proposed symbols: "Just integrate it in to the game."
+- **What it does:** the 121 equip cards show a symbol on a six-sided plate on the CARDS screen (the big card and the small ones), in place of the crystal, the cube or the baked item: element cards in their element's colour, species cards in their species', class cards in their class's, Player cards their class's symbol in the role's element colour. The symbols are game-icons.net's (CC BY 3.0, credited on the screen already). `docs/DEALT-CARDS.md` §4.8.
+- `js/cardicons.js` (100 more symbols), `js/cardart.js`, `js/cardsui.js`, `tests/cardart.js`, `tests/cards.js`, `tests/speciesart.js`, `tests/cardbattle.js`.
+- **Verified:** `tests/cardart.js`, `tests/cards.js`, `tests/speciesart.js`, `tests/cardbattle.js`, the real page (`design/battle/`), and the suites in the handoff. **Not seen on an iPad.**
+
+## 2026-11-30
+
 ### Build `2026-11-17fj` · branch `claude/water-brawler-look` · the water line, stage 5: the "WATER" code gives a water egg
 - **The ask** (the owner, 2026-11-29: a code card that gives a water egg, "Water is good"; 2026-11-30: "Next merge"; `docs/WATER-LINE.md` §13.6, `docs/CODES.md`).
 - **What it does:** typing WATER on the Cards sheet's REDEEM A CODE box makes a water follower egg at the Crystal (`spawnFollowerAtCrystal`, a WATER energy card in its slot); it evolves by the normal rule into HYDRA STONE, TIDESTRIDER or DIVEPOD by its role. Water stays `unfound` otherwise.

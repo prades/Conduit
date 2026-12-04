@@ -100,7 +100,7 @@ function _cdSlab(c, extra, short) {   // (short: its text is its short text, js/
     const gem = _cdEl("i", "cd-gem"); if (typeof cardArtObjectClass === "function") cardArtMark(gem, cardArtObjectClass(c, col), "gem"); face.appendChild(gem);
     // THE CARD'S ITEM (js/cardart.js CARD_ITEMS: EMBER PLATING's is live since build 2026-11-01j; a new piece is on a preview until approved): the card's own 3D object, in place of the crystal (still made, hidden under it),
     // standing in front of the tilted card and rising past its top edge, hovering
-    const item = typeof cardArtItemUrl === "function" ? cardArtItemUrl(c) : "";
+    const item = typeof cardIconHas === "function" && cardIconHas(c.id) ? "" : typeof cardArtItemUrl === "function" ? cardArtItemUrl(c) : "";   // (a card with a symbol shows it, not its item: the owner, 2026-12-04, "update all the artwork")
     const long = /\S{12,}/.test(c.name) ? " long" : "";   // (a name with a long word, CORE REINFORCEMENT, is set smaller so that it breaks between words, not inside one)
     const ghost = _cdEl("div", "cd-holo ghost"); ghost.setAttribute("aria-hidden", "true");   // the hologram's shadow: its own class names, so a card has one .cd-name, .cd-kind and .cd-text
     // a species card's emblem before its kind (Part 2: js/cardart.js cardArtKindEmblemClass), on the hologram and its shadow alike, so the shadow stays under it
@@ -235,7 +235,7 @@ function equipCollectionOrder(cards, by) {
 function _cdMini(c, tag) {
     const st = _cdStateOf(c), col = _cdKindCol(c), m = _cdEl(tag || "button", "cd-mini" + (st ? " " + st : "")); if (!tag) m.type = "button"; m._id = c.id; m.setAttribute("data-id", c.id); m.style.setProperty("--c", col);
     const tex = _cdEl("i", "cd-mtex"); if (typeof cardArtFaceClass === "function") cardArtMark(tex, cardArtFaceClass(c)); m.appendChild(tex);
-    const gem = _cdEl("i", "cd-mgem"), item = typeof cardArtItemUrl === "function" ? cardArtItemUrl(c) : "";
+    const gem = _cdEl("i", "cd-mgem"), item = typeof cardIconHas === "function" && cardIconHas(c.id) ? "" : typeof cardArtItemUrl === "function" ? cardArtItemUrl(c) : "";
     if (item) { gem.classList.add("item"); gem.style.backgroundImage = 'url("' + item + '")'; } else if (typeof cardArtObjectClass === "function") cardArtMark(gem, cardArtObjectClass(c, col), "gem");
     m.appendChild(gem); m.appendChild(_cdEl("span", "cd-mn", c.name)); m.appendChild(_cdChip(c, true));
     m.setAttribute("aria-label", c.name + " · " + equipKindLabel(c) + " · " + equipRarityLabel(c) + " · " + _CD_INFO_STATE[st]);

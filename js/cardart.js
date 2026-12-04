@@ -644,7 +644,8 @@ function cardArtRaceEmblemClass(a) { const r = a && a.speciesName; return r && C
 function cardArtOrderClass(key) { const E = CARD_ART_ORDERS[key]; return E ? _caRule("cao-" + key, "--emb", cardArtUrl("o:" + key, () => cardArtOrderSvg(key)), "--emc:" + E.col) : ""; }
 // the class of an equip card's floating object: the cube on a CLASS card, else the crystal, in the card's colour
 function cardArtObjectClass(c, col) {
-    if (c && c.kind === "tactic" && typeof cardIconHas === "function" && cardIconHas(c.id)) return _caRule("cai-" + c.id, "--gem", cardIconPlateUrl(c.id, typeof CARD_ICON_COL !== "undefined" ? CARD_ICON_COL[c.id] : col, 96));   // (a TACTIC card: its symbol, js/cardicons.js)
+    // ITS SYMBOL (js/cardicons.js; the owner, 2026-11-29 and 2026-12-04): a card with one shows it on a six-sided plate in place of the crystal or the cube: a STYLE card in the colour of what it rewards, a Player card in its role's element colour, any other in the card's own colour
+    if (c && typeof cardIconHas === "function" && cardIconHas(c.id)) { const pc = c.kind === "tactic" && typeof CARD_ICON_COL !== "undefined" && CARD_ICON_COL[c.id] ? CARD_ICON_COL[c.id] : c.kind === "player" && c.kit && c.kit.el ? cardArtElementColour(c.kit.el) : col; return _caRule("cai-" + c.id, "--gem", cardIconPlateUrl(c.id, pc, 96)); }
     const cube = !!(c && c.kind === "class"), h = _caHex(col).map(v => v.toString(16).padStart(2, "0")).join(""), hex = "#" + h;
     return cube ? _caRule("cac-" + h, "--gem", cardArtUrl("cube:" + h, () => cardArtCubeSvg(hex))) : _caRule("cag-" + h, "--gem", cardArtUrl("gem:" + h, () => cardArtGemSvg(hex)));
 }

@@ -36,7 +36,7 @@ function findChromium() {
 const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(async function(){
   var out = {}, wait = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
   var $ = function(s){ return document.querySelector(s); }, $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
-  var art = function(el){ return el ? (Array.prototype.slice.call(el.classList).filter(function(c){ return /^ca[tgc]-/.test(c); }).join(' ')) : null; };
+  var art = function(el){ return el ? (Array.prototype.slice.call(el.classList).filter(function(c){ return /^ca[tgci]-/.test(c); }).join(' ')) : null; };
   var tex = function(el){ return el ? getComputedStyle(el).getPropertyValue('--tex').trim().slice(0, 30) : ''; };
   var want = function(f){ var sp = f.evolved && EQUIP_FORM_SUBCLASS[f.evolved]; return 'cat-f-' + f.element + '-' + ({ brawler: 'brawler', sniper: 'mage', camper: 'technician', hybrid: 'brawler' })[f.role] + (sp ? '-' + sp : ''); };   // (an evolved form of a species has its species' layer too: Part 2)
   var hit = function(el){ var r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, h = document.elementFromPoint(x, y); return !!h && (h === el || el.contains(h)); };
@@ -178,7 +178,7 @@ function measure(w, h) {
         same(J('cardArtFaceClass({ kind: "element", match: "fire" })'), 'cat-c-fire', 'an element card');
         same(J('cardArtFaceClass({ kind: "class", match: "sniper" })'), 'cat-c-mage', 'a mage card'); same(J('cardArtFaceClass({ kind: "class", match: "camper" })'), 'cat-c-technician', 'a technician card'); same(J('cardArtFaceClass({ kind: "class", match: "brawler" })'), 'cat-c-brawler', 'a brawler card');
         same(J('cardArtFaceClass({ kind: "player" })'), '', 'a Player card'); same(J('cardArtFaceClass({ kind: "subclass", match: "drone" })'), 'cat-c-drone', 'a species card'); same(J('cardArtFaceClass({ kind: "subclass", match: "plasma" })'), '', 'a species with no look'); same(J('cardArtFaceClass(null)'), '', 'no card');
-        same(J('cardArtObjectClass({ kind: "class" }, "#8fe3ff")'), 'cac-8fe3ff', 'a class card\'s cube'); same(J('cardArtFaceClass(EQUIP_CARDS.winter_crown) + "|" + cardArtObjectClass(EQUIP_CARDS.winter_crown, _cdKindCol(EQUIP_CARDS.winter_crown)) + "|" + _cdKindCol(EQUIP_CARDS.pressure_spur) + "|" + _cdKindCol({ kind: "player" })'), 'cat-c-mage|cac-99ddff|#8fe3ff|#ffe733', 'an ice aura (the Mage\'s texture, the cube in ice), an opportunity card (cyan), a Player card (gold)'); same(J('cardArtObjectClass({ kind: "element" }, "#ff3300")'), 'cag-ff3300', 'an element card\'s crystal');
+        same(J('cardArtObjectClass({ kind: "class" }, "#8fe3ff")'), 'cac-8fe3ff', 'a class card\'s cube'); same(J('cardArtFaceClass(EQUIP_CARDS.winter_crown) + "|" + cardArtObjectClass(EQUIP_CARDS.winter_crown, _cdKindCol(EQUIP_CARDS.winter_crown)) + "|" + _cdKindCol(EQUIP_CARDS.pressure_spur) + "|" + _cdKindCol({ kind: "player" })'), 'cat-c-mage|cai-winter_crown|#8fe3ff|#ffe733', 'an ice aura (the Mage\'s texture, its symbol since build 2026-11-17fk), an opportunity card (cyan), a Player card (gold)'); same(J('cardArtObjectClass({ kind: "element" }, "#ff3300")'), 'cag-ff3300', 'an element card\'s crystal');
         for (const c of J('Object.values(EQUIP_CARDS).map(c => [c.id, c.kind, c.match])')) if (c[1] === 'element' || c[1] === 'class' || c[1] === 'subclass') ok(J(`cardArtFaceClass(EQUIP_CARDS[${JSON.stringify(c[0])}])`), c[0] + ' has no texture');
     });
     await check('a follower wears its element\'s texture under its class\'s (a hybrid a brawler\'s); a clone, something that is not a follower, or one with no element or role, none', () => {
@@ -280,10 +280,12 @@ function measure(w, h) {
         await check('an element card wears its element\'s texture and the crystal, a class card its class\'s and the cube (an aura\'s in its element\'s colour), a species card its species\' texture and the crystal in its colour (Part 2), a Player card no texture and the crystal', () => {
             const role = { brawler: 'brawler', sniper: 'mage', camper: 'technician' }, spCol = J('CARD_ART.species');
             for (const c of T.cards) {
-                if (c.kind === 'element') { same(c.tex, 'cat-c-' + c.match, c.name); ok(/^cag-/.test(c.gem), c.name + ' has no crystal: ' + c.gem); }
-                else if (c.kind === 'class') { same(c.tex, 'cat-c-' + role[c.match], c.name); same(c.gem, 'cac-' + (c.aura ? { fire: 'ff3300', electric: 'ffee33', ice: '99ddff', flux: '9933ff', core: '00ccaa', toxic: '66ff66' }[c.aura] : '8fe3ff'), c.name + '\'s cube'); }
-                else if (c.kind === 'subclass') { same(c.tex, 'cat-c-' + c.match, c.name); same(c.gem, 'cag-' + spCol[c.match].slice(1), c.name + '\'s crystal'); }
-                else { same(c.tex, '', c.name + ' (' + c.kind + ') has a texture'); ok(/^cag-/.test(c.gem), c.name + ' has no crystal'); }
+                // (since build 2026-11-17fk every equip card shows its symbol on a plate, cai-<id>, in place of the crystal or the cube: js/cardicons.js; the owner, 2026-12-04, "update all the artwork"; a test card, with no symbol, keeps the crystal)
+                const sym = /^cai-/.test(c.gem) || /^cag-/.test(c.gem);
+                if (c.kind === 'element') { same(c.tex, 'cat-c-' + c.match, c.name); ok(sym, c.name + ' has no picture: ' + c.gem); }
+                else if (c.kind === 'class') { same(c.tex, 'cat-c-' + role[c.match], c.name); ok(/^cai-/.test(c.gem) || /^cac-/.test(c.gem), c.name + '\'s picture: ' + c.gem); }
+                else if (c.kind === 'subclass') { same(c.tex, 'cat-c-' + c.match, c.name); ok(sym, c.name + '\'s picture: ' + c.gem); }
+                else { same(c.tex, '', c.name + ' (' + c.kind + ') has a texture'); ok(sym, c.name + ' has no picture: ' + c.gem); }
             }
             ok(T.cards.some(c => c.kind === 'element') && T.cards.some(c => c.kind === 'class' && !c.aura) && T.cards.some(c => c.aura) && T.cards.some(c => c.kind === 'player') && T.cards.some(c => c.kind === 'subclass'), 'not every kind was shown');
         });
