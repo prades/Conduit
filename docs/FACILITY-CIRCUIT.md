@@ -90,17 +90,31 @@ The bosses (THE ANT QUEEN, THE TOXIC ANT QUEEN, VOLTWYRM) stay their own encount
 - **Packs in the shop and chests stay** as they are. The Circuit is a third way to get cards, and the only way to get the signature ones.
 
 ## 4. Build order
-**Start now, in the hexagon tile map** (§2.6). **What it takes** (the agent's survey, 2026-12-04): the game is built on the rule that every enemy is a creature (`Predator`) and every follower is yours. About 240 places say so: `instanceof Predator` 29 times in 13 files, `isHostileTarget` and `isEnemyUnit` 66, a `team` of green 130, and the 3D view's attacks 12 (`GM.isCreature`). Behind them are every form's attack code (`js/evolution.js`, `js/elements.js`, `js/moves.js`, `js/cardshapes.js`, `js/cardults.js`: about 5,000 lines), the card battle's enemy turn (`_cbFoeOk`, `_cbNextFoe`), the damage and the statuses. A follower form fighting **against** you with its own attacks means teaching all of that that a follower can be on the other side: a broad change, to be done in stages with the tests. The owner's choice of a way through (§5).
+**Start now, in the hexagon tile map** (§2.6); **real forms, properly** (the owner, 2026-12-04, of three offered: "Real forms, properly"; passed over: look-alikes first, wild creatures first): every follower form a robot sends out fights with its own attacks.
 
-*The order first drafted, kept for reference:*
-- **Order of steps:**
-  1. The robots and their creatures on today's battles: a robot challenged, its creatures sent out, the battle, the first-win pack and the mark, the board.
-  2. The tutorial steps.
-  3. Signature cards.
-  4. The final.
-  5. The robots' own looks and their own turn (if they take one).
-- **Instinct:** each step works with today's battles. When Instinct is built, the starter deck and the tactic cards come in.
-- **Or wait for Instinct:** build nothing until it is built (the owner said of Instinct, 2026-12-04: "Keep planning, build nothing yet").
+**What it takes** (a survey of the code, 2026-12-04):
+- The game is built on the rule that every enemy is a creature (`Predator`) and every follower is yours. About 240 places say so: `instanceof Predator` 29 times in 13 files, `isHostileTarget` and `isEnemyUnit` 66, a `team` of green 130, and the 3D view's attacks 12. Behind them are every form's attack code (about 5,000 lines), the card battle's enemy turn, the damage and the statuses.
+- **Your squad's attacks already reach anything on the enemy side:** `isEnemyUnit` (`js/helpers.js`) says yes to any unit of `team` red. Only the places that ask for a `Predator` leave a red follower out: the follower's own search for an enemy (`js/npc.js`), the card battle's gate (`_cbFoeOk`), a tap on an enemy (`js/input.js`), the 3D view's attacks.
+- **The other way is the work.** A red follower's attacks ask the same question with no notion of who attacks (`isHostileTarget(a)`, `_evoFoes(x, y, r)` about 80 times), so they would strike its own side.
+- **The plan's answer: the side that acts.** While a unit of the robots' side acts, the one question answers for that side: the player's units are its enemies. This is one change at the heart (`js/helpers.js`), the shots and the lasting effects carrying their side with them, and a few rules that name the player's side outright (statuses that refuse a green target, heals and shields for green followers).
+- **The robots' forms never join your followers:** they live in the world's units only (`actors`), never in `followers`, which the game already keeps to your side every frame. So the saves, the roster, the party, breeding and the equip cards never see them.
+
+**The stages** (the agent's; each a build in the hexagon map, behind `?hexfloor`, with its tests):
+1. **R1 · The robots' side:** the side that acts; a robot's form made as a follower of the red side (never in `followers`, never saved, its energy cards in its slots); your squad's search for an enemy, and the card battle's gate, take it in. Nothing in the game changes until a robot sends one out.
+2. **R2 · The Carrier and the challenge:**
+   - Carriers stand on the hexagon floor, each in its style's colour (`view3d/robot.js`).
+   - A tap asks CHALLENGE?; challenged, its capsules go dark one by one as its forms pop out in front of it, and a card battle begins.
+   - Your squad's cards strike them.
+   - **Win:** a booster pack opened free, and the robot marked beaten. **Lose or run:** the forms go back into it, nothing lost.
+   - Its forms do not act yet: their turn passes.
+3. **R3 · Its forms' basic attacks on your squad:** a Brawler's and a Technician's hit, a Mage's shot, each under the side that acts; the shots tagged with their side; the statuses a form's hit sets allowed on your followers.
+4. **R4 · Their second attacks and Ultimates:**
+   - which one it plays, by today's rules (charge, recharge, the meter);
+   - splashes and fields by their side;
+   - heals and shields to their own side.
+5. **R5 · The 3D view both ways:** the attacks' effects aimed by side, and a mark that shows a form is the robot's.
+6. **R6 · The tutorial on the hexagon floor:** the first robot once the power is back; the Crystal's defence by robots.
+7. **R7 · More robots and styles, the board, signature cards, rematch rewards, the marks saved; the final** (later).
 
 ## 5. Open questions (for the owner)
 1. ~~**Who are the challengers?**~~ *Answered 2026-12-04: robots of different types that send out 1 to 3 follower forms and stand back while they fight (§2.1).*
