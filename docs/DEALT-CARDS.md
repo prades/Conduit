@@ -350,4 +350,5 @@ The owner gave the page's link on 2026-12-04. It is marked there "APPROVED DESIG
 36. **Two rare cards give a second action point: ADRENALINE and DOUBLE TIME** ("I like both a and b"): ADRENALINE, fire (VANGUARD), cost 3 (1 fire + 2 any); DOUBLE TIME, electric (CHANNELER), cost 3 (1 electric + 2 any); each: one follower acts twice this turn.
 37. **ATTUNEMENT, one STYLE card, gives its wearer's primary the wearer's own element** ("A: one card, ATTUNEMENT"): no card per element; a follower never strikes with an element not its own on its primary.
 38. **The costs table: drafted now** ("Draft it now"): each form's Secondary (1 to 3) and Ultimate (5 to 9) cost, the agent's, for the owner's review: `INSTINCT-BATTLES.md` §2.7a.
+39. **The costs table is approved as drafted** (2026-12-04, of `INSTINCT-BATTLES.md` §2.7a: "Looks good"). Each form's Secondary and Ultimate cost stands until a playtest says otherwise.
 

@@ -1,6 +1,6 @@
 # Instinct battles: a deck the player builds, energy that powers attacks, Instinct
 
-- **Status:** **Designed; nothing built** (the owner, 2026-12-04: "Keep planning, build nothing yet"). §2 holds only what the owner approved (in the conversation of 2026-12-01 and 2026-12-04 and on the Notion page of 2 to 4 December, both recorded word for word in `DEALT-CARDS.md` §6). §3's requirements and §9's build plan are the agent's reading of §2. Every number not quoted from the owner is provisional.
+- **Status:** **Designed; nothing built** (the owner, 2026-12-04: "Keep planning, build nothing yet"). Every rule in §2 is the owner's; the costs table (§2.7a) and the free cards are approved; what is still the agent's is marked so. §2 holds only what the owner approved (in the conversation of 2026-12-01 and 2026-12-04 and on the Notion page of 2 to 4 December, both recorded word for word in `DEALT-CARDS.md` §6). §3's requirements and §9's build plan are the agent's reading of §2. Every number not quoted from the owner is provisional.
 - **Owner:** User (creative direction); agent (implementation support)
 - **Last updated:** 2026-12-04 (the owner's fourteen answers, `DEALT-CARDS.md` §6.4)
 - **Branch/build context:** branch `claude/zen-cerf-3m8mq5`, over main's build `2026-11-17fj`
@@ -49,7 +49,7 @@ The owner's rules. Each cites where it was said (`DEALT-CARDS.md` §6.1 is the c
 20. **A level-up is a permanent upgrade for the battle, claimed after the enemies' phase** (§6.2.8): for each level earned and not yet claimed, the player chooses an **Energy upgrade** (an energy card added for good to the squad's card pool for the battle) or a **Tactic upgrade** (a tactic card added the same way); the choice is free each time; never during the player's phase; every pending choice resolved before the next turn. **Each upgrade adds one card drawn a turn, of the kind chosen** (§6.4.7): two level-ups, a 4-card hand from then on. **Instinct never goes down** (§6.4.8).
 21. **Between battles everything resets** (§6.4.9): Instinct 0, the hand 2, no energy on any follower.
 
-### 2.7a The costs table (the agent's draft, 2026-12-04, for the owner's review: §6.4.24, §6.4.38; not approved)
+### 2.7a The costs table (the agent's draft, 2026-12-04; **approved as drafted** by the owner, §6.4.39: "Looks good"; to revisit after a playtest)
 Secondary 1 to 3 by how much it does (the measured trial of `balance.html` where it has one; a guard, a lure or a swap at 1); Ultimate 5 to 9 by how much of a fight it ends (9 the battle-enders, 5 a single pillar). A follower's Basic is free; the Ultimate is paid from energy kept on it (§2.7).
 
 | Form | Element · class | Secondary | Cost | Ultimate | Cost |
