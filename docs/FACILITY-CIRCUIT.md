@@ -29,7 +29,7 @@ The owner: **"I'm guessing there's going to be different types of robots, and th
 - **Its creatures are follower forms** (the owner, 2026-12-04, of three offered: "Follower forms"; passed over: the wild creatures, both). Forms like yours (FROST MAW, THUNDERHEAD and so on), on the other side; *the agent's: matching the robot's style*. Every form in the game can be someone's creature. The enemy side needs follower forms that fight there: new work.
 - **Only its creatures fight** (the owner, 2026-12-04, of two offered: "Only its creatures"; passed over: the robot acting too, with cards of its own). The robot stands back and commands; it takes no turn.
 - **Open (§5):** how a robot waits for you (still, or pacing its room); what happens to it when beaten (it stays for rematches, §2.2).
-- **Its look: the CARRIER** (the owner, 2026-12-04, of draft 1's four, `design/robots/robots-draft1.png` from `design/robots/robots-draft1.js`: "I like the carrier"; passed over: A WARDEN, B HANDLER, D ORBITER). A squat six-sided drum on four short legs, pale laminate with a band and an eye bar in its style's colour, its three hex capsules standing in a ring under a glass dome on its top, an antenna. *Open: whether every robot is a Carrier in its own style's colour, or the Carrier is one type among others still to draw; how a capsule opens as a creature pops out.*
+- **Its look: the CARRIER** (the owner, 2026-12-04, of draft 1's four, `design/robots/robots-draft1.png` from `design/robots/robots-draft1.js`: "I like the carrier"; passed over: A WARDEN, B HANDLER, D ORBITER). A squat six-sided drum on four short legs, pale laminate with a band and an eye bar in its style's colour, its three hex capsules standing in a ring under a glass dome on its top, an antenna. **Every robot is a Carrier, each in its style's colour** (the owner, 2026-12-04: "All Carriers, each in its style's colour"): the band, the eye bar, the antenna's tip and the capsules' cores in its archetype's element colour (for example fire orange, ice blue, toxic green, electric yellow). *Open: how a capsule opens as a creature pops out.*
 
 ### 2.2 What a win earns
 - **The first win over a challenger:**
@@ -106,7 +106,7 @@ The bosses (THE ANT QUEEN, THE TOXIC ANT QUEEN, VOLTWYRM) stay their own encount
 1. ~~**Who are the challengers?**~~ *Answered 2026-12-04: robots of different types that send out 1 to 3 follower forms and stand back while they fight (§2.1).*
 2. ~~**Where in the tutorial?**~~ *Answered: at the very start (§2.6).* Still open: exactly when (once the power is back, the agent's reading, or first of all in the dark), and whether the Crystal's defence stays a fight against creatures.
 3. ~~**What does a loss cost?**~~ *Answered: nothing (§2.4).*
-7. ~~**The robots' looks**~~ *The CARRIER chosen (§2.1).* Open: every robot a Carrier in its style's colour, or other types beside it; the capsule's opening.
+7. ~~**The robots' looks**~~ *All Carriers, each in its style's colour (§2.1).* Open: the capsule's opening.
 4. **The name:** "the Circuit" is the agent's, for the power network the facility already has.
 5. **The final:** *decide later* (the owner, 2026-12-04).
 6. ~~**When to build**~~ *Answered: now, in the hexagon tile map (§2.6, §4).* Open: **how to get follower forms onto the other side** (§4): look-alikes first (enemy creatures wearing a form's body and stats, with simple attacks), the real forms done properly (every form's own attacks against you: the broad change), or wild creatures first with forms later.
