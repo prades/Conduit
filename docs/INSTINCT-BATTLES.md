@@ -50,7 +50,7 @@ The owner's rules. Each cites where it was said (`DEALT-CARDS.md` §6.1 is the c
 21. **Between battles everything resets** (§6.4.9): Instinct 0, the hand 2, no energy on any follower.
 
 ### 2.3a Archetypes (the owner, 2026-12-04, `DEALT-CARDS.md` §6.4.15, §6.4.18)
-24. **Every tactic card has an archetype**, and **two cards of one archetype played in a turn are a combo; each more makes it bigger** (§6.4.15). The archetypes so far: **VANGUARD** (pressing forward), **CHANNELER** (energy and elements: the SURGE and SEARCH cards are its), **BULWARK** (holding the line), **TRICKSTER** (disruption and position: the REPOSITION cards are its); HUNTER proposed; WARDEN set aside with the heal cards. *Open: what a combo pays (a tick as element combos do, and the agent's proposed flavour per archetype); the sorting of the built twelve; whether a card can carry two archetypes.*
+24. **Every tactic card has an archetype**, and **two cards of one archetype played in a turn are a combo; each more makes it bigger** (§6.4.15). The archetypes so far: **VANGUARD** (pressing forward), **CHANNELER** (energy and elements: the SURGE and SEARCH cards are its), **BULWARK** (holding the line), **TRICKSTER** (disruption and position: the REPOSITION cards are its); HUNTER proposed; WARDEN set aside with the heal cards. **A combo pays an Instinct tick, as a same-element combo does, and nothing more for now** (§6.4.19): the first two cards of one archetype in a turn earn 1 tick, every further one 1 more. *Open: the sorting of the built twelve; whether a card can carry two archetypes.*
 
 ### 2.4a Energy cards with a rider (the owner, 2026-12-04, `DEALT-CARDS.md` §6.4.17)
 23. **Some energy cards carry a rider:** a real energy card of its element (counted as energy in a pack and a deck, placed for free, kept or lapsing by element as any energy), whose placing **sets off a small effect on the follower it lands on** (a burn on its next hit, a glitch on a neighbour, a free hex, a status washed off). *The seven drafted are in `design/battle/cards-brainstorm-2.png`; which exist, their riders and names: open.*
@@ -96,6 +96,7 @@ Paid by the follower the card is played on, from the energy on it (§2.9, §2.10
 - [ ] Orders are held; END TURN plays them out in the order given, the camera on each actor; then the enemies act.
 - [ ] A follower that moved closer to an enemy earns 1 tick as the move lands; the display shows it.
 - [ ] Two actions of one element in a turn earn 1 tick; a third earns 1 more; a different element counts on its own.
+- [ ] Two tactic cards of one archetype in a turn earn 1 tick; a third earns 1 more; a different archetype counts on its own; a card that counts for an element and for an archetype earns both.
 - [ ] A harmful status on an enemy earns half a tick; a heal or shield on your own earns none; an attack that both counts for a combo and inflicts a status earns both.
 - [ ] 3 ticks become 1 level; 6 become 2; a seventh is 1/3 toward the next.
 - [ ] After the enemies' phase, one Energy-or-Tactic choice is shown per unclaimed level, never earlier, all resolved before the next turn; from then on one more card of that kind is drawn each turn.
