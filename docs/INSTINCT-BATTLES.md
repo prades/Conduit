@@ -209,7 +209,7 @@ Each subclass keeps its damage row (`COMBAT.md` §7) and gets **a trait of its o
 - A follower knocked out with energy on it: its energy is lost (the owner, §6.4.45).
 - Two level-ups in one enemy phase: two choices in a row (§2.20).
 - A battle ended by RUN or by the room: Instinct, the hand's growth and every follower's energy reset (§2.21).
-- Saves from before: no decks: the player's first deck is made from the cards owned; energy slots on followers are emptied back to the stock (the agent's reading; open).
+- Saves from before (the owner, §6.4.49): energy cards in followers' slots go back to the stock, an evolved follower keeps its element, a first deck is built from the cards owned, the cut cards are refunded; Ultimate meters are dropped.
 
 ## 8. Acceptance criteria
 - [ ] Every line of §3 reproducible in a scripted battle (`tests/cardbattle.js`) and seen once in a real browser.
@@ -231,8 +231,7 @@ Each subclass keeps its damage row (`COMBAT.md` §7) and gets **a trait of its o
 
 ## 11. Open questions
 1. ~~The built twelve's element~~ (settled: each carries its archetype's element, §2.6; the sorting into VANGUARD, CHANNELER and BULWARK still the agent's).
-5. Where the Notion page's "battle prototype" lives (not in this repository).
-6. Saves from before the system (§7).
+5. The Notion page's "battle prototype": a separate page or app, not in the repository (§6.4.48); where, to be given.
 7. The Player cards phased out (§2.8): which of their kits, if any, a player class keeps without the cards.
 *Answered 2026-12-04, the second round (`DEALT-CARDS.md` §6.4.23 to 28): +10% per matching energy; costs by a balance pass; riders and a few STYLE cards give a primary its element; packs double in price, the equip cards among the 4 non-energy slots; archetypes are elements, eight of them; a second action point from a rare card and at the top Instinct level.*
 
