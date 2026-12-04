@@ -49,6 +49,41 @@ The owner's rules. Each cites where it was said (`DEALT-CARDS.md` §6.1 is the c
 20. **A level-up is a permanent upgrade for the battle, claimed after the enemies' phase** (§6.2.8): for each level earned and not yet claimed, the player chooses an **Energy upgrade** (an energy card added for good to the squad's card pool for the battle) or a **Tactic upgrade** (a tactic card added the same way); the choice is free each time; never during the player's phase; every pending choice resolved before the next turn. **Each upgrade adds one card drawn a turn, of the kind chosen** (§6.4.7): two level-ups, a 4-card hand from then on. **Instinct never goes down** (§6.4.8).
 21. **Between battles everything resets** (§6.4.9): Instinct 0, the hand 2, no energy on any follower.
 
+### 2.7a The costs table (the agent's draft, 2026-12-04, for the owner's review: §6.4.24, §6.4.38; not approved)
+Secondary 1 to 3 by how much it does (the measured trial of `balance.html` where it has one; a guard, a lure or a swap at 1); Ultimate 5 to 9 by how much of a fight it ends (9 the battle-enders, 5 a single pillar). A follower's Basic is free; the Ultimate is paid from energy kept on it (§2.7).
+
+| Form | Element · class | Secondary | Cost | Ultimate | Cost |
+|---|---|---|---|---|---|
+| QUILLSTONE | fire Brawler | QUILL BURST | 2 | QUILLSTORM | 8 |
+| EMBER HOOD | fire Mage | HEXFIRE | 1 | METEOR RAIN | 9 |
+| THERMITE BURROWER | fire Technician | MAGMA VENT | 1 | FAULTLINE | 7 |
+| ELECTRO SKINK | electric Brawler | ZIGZAG DASH | 2 | LIGHTNING CIRCUIT | 8 |
+| STATIC ORB | electric Brawler | SONIC ROLL | 3 | OVERDRIVE | 7 |
+| THUNDERHEAD | electric Mage | STATIC VORTEX | 2 | THUNDERSTORM | 8 |
+| MANTA RAY | electric Technician | SHOCK ZAP | 1 | DRIFT SLASH | 6 |
+| FROST MAW | ice Brawler | CHOMP | 2 | ABSOLUTE ZERO | 9 |
+| RIMESTAR | ice Mage | ICICLE VOLLEY | 2 | WHITEOUT | 8 |
+| IGLOO SKATER | ice Technician | SKATE CHARGE | 2 | ICE RINK | 7 |
+| RIFT MIMIC | flux Brawler | GRAVITY SLAM | 3 | SHARD VORTEX | 8 |
+| VOIDSTAR | flux Mage | MAELSTROM | 2 | EVENT HORIZON | 9 |
+| GOO PROXY | flux Technician | PHASE SWAP | 1 | PROXY SWARM | 6 |
+| JELLY RAM | core Brawler | WOBBLE SLAM | 2 | JELLY SHIELDS | 6 |
+| HORNSHELL | core Mage | ECHO PULSE | 2 | WAVE MAKER | 7 |
+| HAMMER SLUG | core Technician | SHELL GUARD | 1 | SHOCKWAVE SLAM | 7 |
+| SEEPER | toxic Brawler | ERUPTION | 3 | TOXIC UNDERTOW | 8 |
+| ROTSHARD | toxic Mage | ROTTEN DECOY | 1 | TOXIC PUDDLE | 7 |
+| BLIGHT SPIDER | toxic Technician | VENOM BITE | 1 | CONTAMINATION NETWORK | 7 |
+| SUNDEW | blossom Brawler | SWEET SCENT | 1 | CONSUME | 7 |
+| THORNWHIP | blossom Mage | SEEDFALL | 2 | PINK THICKET | 6 |
+| STONEPETAL | blossom Technician | STAKE RING | 2 | REEF PILLAR | 5 |
+| HYDRA STONE | water Brawler | WHIRLPOOL | 2 | TIDAL WAVE | 9 |
+| TIDESTRIDER | water Mage | BOLT BARRAGE | 2 | RAIN STORM | 7 |
+| DIVEPOD | water Technician | PRESSURE JET | 2 | BUBBLE FLOOD | 7 |
+
+- The reasoning: a 3 is a Secondary that measured near a full Brawler's band in the trial (STATIC ORB's rush, SEEPER's ERUPTION, RIFT MIMIC's slam); a 1 is a guard, a lure, a swap or a small bite. A 9 Ultimate takes enemies out of the fight or hits them all hard (ABSOLUTE ZERO, EVENT HORIZON, METEOR RAIN, TIDAL WAVE); an 8 is a big field or burst; a 7 a field or a blow of a turn's worth; a 6 a shield, copies or a slash; REEF PILLAR's one pillar 5.
+- Forms with two Secondaries (SEEPER's TOXIC STOMP, the ELECTRO SKINK's second) take the same cost for each.
+- Not yet costed: the unevolved followers (no Secondary or Ultimate), the lab clone, the enemies.
+
 ### 2.3a Archetypes (the owner, 2026-12-04, `DEALT-CARDS.md` §6.4.15, §6.4.18)
 24. **Every tactic card has an archetype, and an archetype is an element** (§6.4.15, §6.4.27): **FIRE = VANGUARD** (aggression, pressing forward), **CORE = BULWARK** (defence, holding the line), **FLUX = TRICKSTER** (position, disruption: the REPOSITION cards), **ELECTRIC = CHANNELER** (energy, surges, searching: the SURGE and SEARCH cards), **ICE = HUNTER** (control, the weak point: slows, marks, finishes), **TOXIC = BLIGHT** (statuses, wearing down), **WATER = TIDE** (pushes, washing off, the flow of the fight), **BLOSSOM = WARDEN** (healing; set aside with the heal cards). **Four more elements to come, each with an archetype** (§6.4.29): **ROCK, METAL, MAGNETIC** (electric's conversion, `CONVERSION.md` §13) and, after them, **LIGHT**. **Their archetypes (approved, §6.4.31):** **ROCK = BREAKER** (weight and breaking: crushing blows, blocks and armour broken, rubble and walls), **METAL = FORGE** (armour and edges: lasting buffs, armour plates, sharpened hits), **MAGNETIC = LODESTONE** (pull and repel: enemies drawn together, held in place, pushed apart, a thrown weapon returned), **LIGHT = BEACON** (revealing and blinding: enemies blinded, hidden things shown, hits that cannot miss, shields of light). **Each is a conversion of an element the game has** (the owner, 2026-12-04, §6.4.30): **ELECTRIC → MAGNETIC, CORE → METAL, FIRE → ROCK, FLUX → LIGHT** (as TOXIC → BLOSSOM is today, `CONVERSION.md`). So a line reads force then control (CHANNELER to LODESTONE), defence then armour (BULWARK to FORGE), aggression then weight (VANGUARD to BREAKER), position then revelation (TRICKSTER to BEACON). *None of the four exists in the game yet; their cards wait for the elements.* A card's element and archetype are one thing, so **one combo count covers both**: two cards of one element in a turn earn 1 tick, every further one 1 more (§6.4.19). *So the built twelve, class cards with no element, need an element each (or stay element-less and combo with nothing): open, §11. A follower's own attacks count for its element's combo as before (§2.19).*
 
