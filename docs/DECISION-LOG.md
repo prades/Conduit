@@ -4131,6 +4131,11 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Decision: all five drafts approved: SPINE-LEGGED, MOLLUSK, ELEMENTAL, DRONE, JELLY, each a passive, an Instinct hook and an energy hook (`INSTINCT-BATTLES.md` §2.7b, §5b). Numbers provisional.
 - Status: Designed; nothing built.
 
+## DECISION: The planned turn, step 2, built behind the same switch (2026-12-04, build `2026-11-17fq`, branch `claude/zen-cerf-3m8mq5`)
+- Context: the owner, 2026-12-04: "Step 2."
+- Decision: with `?instinct`, orders held one per follower in any order, END TURN (or every follower ordered) playing them out in the order given with the camera on each, a lost target to the nearest in reach else lost (the owner's rules, §2.4, §2.15, §6.4.5). The agent's, provisional: the camera's draw (halfway, 1.15× nearer), a walk-toward order whose target is gone walking toward the nearest left, END TURN with nothing ordered doing nothing, the held card's and chip's look.
+- Status: Implemented; verified by `tests/cardbattle.js` and a real browser; not playtested. `INSTINCT-BATTLES.md` §9.2; `CHANGELOG.md`.
+
 ## DECISION: Instinct, step 1, built behind a switch (2026-12-04, build `2026-11-17fn`, branch `claude/zen-cerf-3m8mq5`)
 - Context: the owner, 2026-12-04: "Start step 1."
 - Decision: Instinct on today's battles, off unless `?instinct`: the three sources, 3 ticks a level, the choice after the enemies' phase with step 1's stand-ins (ENERGY: every Ultimate meter +25%; TACTIC: one more card a round). The agent's: the stand-ins, the strip and the panel's look, the 0.3-hex margin for "closer", the +25 and the +3 cap.
