@@ -68,8 +68,16 @@ function isEnemyUnit(a) {
 function isHostileTarget(a) {
     if (!a || a.dead) return false;
     if (a.untargetable) return false;   // underground (the Brood Tyrant's burrow)
+    if (_sideActing === "red") return a.team === "green" && !(typeof player !== "undefined" && a === player);   // (THE SIDE THAT ACTS, below: for the robots' side the enemy is yours)
     return isEnemyUnit(a);
 }
+// THE CIRCUIT'S RIVAL FORMS (js/circuit.js; docs/FACILITY-CIRCUIT.md §4): a follower of the red side, sent out by a robot; never in `followers`, never yours.
+function isRivalFollower(a) { return !!a && a.isFollower === true && a.team === "red"; }
+// THE SIDE THAT ACTS: while a rival form's attack runs (sideAct("red", fn)), "may I shoot this" (isHostileTarget, and through it the attacks' own searches) answers for the robots' side: the player's
+// units are its enemies. Null the rest of the time: the game as it was.
+let _sideActing = null;
+function sideAct(side, fn) { const was = _sideActing; _sideActing = side === "red" ? "red" : null; try { return fn(); } finally { _sideActing = was; } }
+function sideActing() { return _sideActing; }
 
 // ── UNITS BY COLUMN ───────────────────────────────────────
 // REPORTED: "the game runs pretty slow still." Everything with a reach looped over
@@ -543,7 +551,7 @@ function tickArmySurge() {
 
 
 // `type`: the role it is made as (FOLLOWER_TYPES, js/species.js); none is a draw, as a follower found in the world is.
-function spawnFollowerAtCrystal(element, type) {
+function spawnFollowerAtCrystal(element, type, rival) {   // (rival: a robot's form, js/circuit.js: made on the red side, in none of your lists, and returned)
     if (!element) { const pool = [...unlockedElements].filter(e => e !== "none" && !(ELEMENTS.find(x => x.id === e) || {}).unfound); element = pool[Math.floor(Math.random()*pool.length)] || "fire"; }   // (NO ELEMENT is asked for by name, never drawn; nor is WATER yet, `unfound`: js/config.js)
     const def         = NPC_TYPES["virus"];
     const personality = personalityForType(type);
@@ -570,6 +578,7 @@ function spawnFollowerAtCrystal(element, type) {
     // Its level: a little behind the arena's creatures (js/levels.js recruitLevel).
     if (typeof initFollowerLevel === "function") initFollowerLevel(npc, { level: recruitLevel() });
     actors.push(npc);
+    if (rival) { npc.team = "red"; npc.isRival = true; if (typeof energyStart === "function") energyStart(npc, element); return npc; }   // (THE CIRCUIT: never yours, js/circuit.js)
     followers.push(npc);
     // ITS ENERGY SLOT (docs/ENERGY-CARDS.md; js/energy.js): made of an element, it comes with that element's energy card in its slot, free (not from your stock): a bred egg, the starting squad, a test squad;
     // made as "none" (a recruit: js/clone.js), its slot is empty and it has no element until you give it a card

@@ -6,7 +6,7 @@
 
 // The build this file belongs to — the same as window.__PAGE_BUILD and the
 // ?v= on every script tag in game.html (the boot check compares them).
-const BUILD_VERSION = "2026-11-17fm";
+const BUILD_VERSION = "2026-11-17fn";
 // The address a picture is loaded from, by its .png path (build 2026-11-11c; tools/images.js): the one js/imgmap.js names (the picture's lossless WebP copy where that is smaller) with a
 // fingerprint of the picture, so a new build does not make a player download every picture again; a picture the map does not have yet: its path and the build.
 function imgSrc(p) { const m = typeof IMG_MAP !== "undefined" ? IMG_MAP[p] : undefined; return m || p + "?v=" + BUILD_VERSION; }
@@ -67,7 +67,7 @@ function enginePlan(protocol, search) {
     // owner, 2026-11-27: "I'm ready to make the low cam version of the game the full game"): the plain address over the web gets it, and ?cam=low names it anywhere; ?cam=iso is the camera as
     // it was (the game's own, from above), the way back.
     const cam = view3d && !/[?&]cam=iso(?:&|$)/.test(s) && (plain || /[?&]cam=low(?:&|$)/.test(s)) ? "low" : null;
-    // INSTINCT (build 2026-11-17fm; docs/INSTINCT-BATTLES.md §9.1): ?instinct turns step 1 on in the card battles (js/cardbattle.js CARD_BATTLE.instinct reads it from here: the address is read in this one place)
+    // INSTINCT (build 2026-11-17fn; docs/INSTINCT-BATTLES.md §9.1): ?instinct turns step 1 on in the card battles (js/cardbattle.js CARD_BATTLE.instinct reads it from here: the address is read in this one place)
     return { view3d, cards: view3d && (bat ? bat === "cards" : plain || /[?&]cards\b/.test(s)), plain, cam, instinct: /[?&]instinct\b/.test(s) };
 }
 const ENGINE_PLAN = enginePlan(typeof location !== "undefined" && location ? location.protocol : "", typeof location !== "undefined" && location ? location.search : "");

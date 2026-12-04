@@ -112,6 +112,7 @@ function facilityTutorialTick() {
     if (typeof facilityGearTick === "function") facilityGearTick();
     if (typeof facilitySaveTick === "function") facilitySaveTick();
     if (typeof facilitySpawnTick === "function") facilitySpawnTick();
+    if (typeof circuitTick === "function") circuitTick();   // THE CIRCUIT: a robot's challenge, its forms, a win's pack (js/circuit.js; only on the hexagon floor)
     if (typeof facilityPerfTick === "function") facilityPerfTick();
     const T = _fp && _fp.tut; if (!T || T.said || !T.blackout || (typeof frame !== "undefined" ? frame : 0) < 60) return;
     T.said = true;   // the Crystal's first words, in the dialogue box (js/dialogue.js): the blackout, then the lamp; the first objective follows them (js/tutorial.js facilityDirectorTick)

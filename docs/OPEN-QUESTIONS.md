@@ -1009,3 +1009,9 @@ The line is called Water and the water Brawler HYDRA STONE (the owner, 2026-11-2
    Another choice, or a level chooser?
 4. **The bosses' moves** are listed, not played on the stage (their fights are real time). Should the stage play them?
 5. **USE ATTACK**, a button beside the tap: keep it?
+
+## The Circuit: challengers across the facility (proposed 2026-12-04; `FACILITY-CIRCUIT.md` §5)
+1. ~~**Who the challengers are**~~ *(answered 2026-12-04: robots of different types that send out 1 to 3 follower forms; only the creatures fight).*
+2. ~~**Where in the tutorial**~~ *(answered: at the very start).* Still open: once the power is back (the agent's reading) or first of all in the dark; whether the Crystal's defence stays a fight against creatures.
+3. ~~**What a loss costs**~~ *(answered: nothing).* New: **the robots' looks**, each type to be designed with the owner.
+4. **The name** ("the Circuit", the agent's), **the final** (where, against whom), **when to build** (now on today's battles, or after Instinct).

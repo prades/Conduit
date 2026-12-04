@@ -4131,8 +4131,21 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Decision: all five drafts approved: SPINE-LEGGED, MOLLUSK, ELEMENTAL, DRONE, JELLY, each a passive, an Instinct hook and an energy hook (`INSTINCT-BATTLES.md` §2.7b, §5b). Numbers provisional.
 - Status: Designed; nothing built.
 
-## DECISION: Instinct, step 1, built behind a switch (2026-12-04, build `2026-11-17fm`, branch `claude/zen-cerf-3m8mq5`)
+## DECISION: Instinct, step 1, built behind a switch (2026-12-04, build `2026-11-17fn`, branch `claude/zen-cerf-3m8mq5`)
 - Context: the owner, 2026-12-04: "Start step 1."
 - Decision: Instinct on today's battles, off unless `?instinct`: the three sources, 3 ticks a level, the choice after the enemies' phase with step 1's stand-ins (ENERGY: every Ultimate meter +25%; TACTIC: one more card a round). The agent's: the stand-ins, the strip and the panel's look, the 0.3-hex margin for "closer", the +25 and the +3 cap.
 - Status: Implemented; verified by `tests/cardbattle.js` and a real browser; not playtested. `INSTINCT-BATTLES.md` §9.1; `CHANGELOG.md`.
 
+## DECISION: The Circuit's challengers are robots that send out follower forms (2026-12-04, branch `claude/friendly-thompson-w581x0`; a proposal, nothing built)
+- Context: the owner, 2026-12-04: "I kind of want to make my game kind of like Yu-Gi-Oh! Battle City, where inside the facility you can go and battle different things to power up and earn packs and powerful cards. And I want to just make this part of the tutorial."
+- Decision (the owner's): "different types of robots [...] stand alone without any creatures. And whenever you challenge them, either 2 or 3 creatures will pop out, or maybe just 1 creature, and the player battles that player." Then, of the agent's options:
+  - its creatures are **follower forms** (passed over: the wild creatures, both);
+  - **only its creatures fight**, the robot takes no turn (passed over: the robot acting too);
+  - the first robot challenge comes **at the very start** of the tutorial (passed over: after the first evolution, after the tutorial);
+  - a loss costs **nothing** (passed over: a card to the winner, something small).
+- The agent's, provisional (`FACILITY-CIRCUIT.md`): the rewards (a pack, a signature card and a mark on a first win; smaller on a rematch), the final, the board, a style per robot, the draft map, the name.
+- Status: Proposed in part, approved in part; R1 and R2 built behind `?hexfloor` (below). `FACILITY-CIRCUIT.md`; `OPEN-QUESTIONS.md`.
+- 2026-12-04, later: **the robots' look is the CARRIER** (the owner, of draft 1's four: "I like the carrier"; `design/robots/robots-draft1.png`).
+- 2026-12-04: **every robot is a Carrier, each in its style's colour** (the owner: "All Carriers, each in its style's colour").
+- 2026-12-04: **a robot has no health** (the owner: "I don't think the robots should have health. I mean, they are just comrades"); **in a battle it steps back behind its creatures** and walks home after (the owner: "move the robot back behind the fire brawler").
+- 2026-12-04: **stages R1 and R2 built** in build `2026-11-17fm`, only with `?hexfloor` (the owner: "Start now, but inside the new hexagon tile map"; "Push"): two Carriers, the challenge, the card battle with their forms, a first win's free pack; the forms' turns wait (R3 next). `CHANGELOG.md`; `tests/circuit.js`.

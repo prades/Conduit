@@ -1,0 +1,129 @@
+# The Circuit: challengers across the facility (a proposal)
+
+- **Status:** **Proposed, in part approved** (2026-12-04). **Approved:** the challengers are robots that send out follower forms and stand back while they fight (§2.1); the first challenge comes at the very start of the tutorial (§2.6); a loss costs nothing (§2.4). The rest is the agent's draft for the owner's choices. Nothing built. Every name, number and placement not quoted from the owner is the agent's.
+- **Owner:** User (creative direction); agent (proposal)
+- **Last updated:** 2026-12-04
+- **Branch/build context:** branch `claude/friendly-thompson-w581x0`, over main's build `2026-11-17fj`. The new card system it is written for, Instinct (`INSTINCT-BATTLES.md`), is designed and not built; it lives on branch `claude/zen-cerf-3m8mq5`.
+- **Related docs:** `INSTINCT-BATTLES.md` (decks, energy, Instinct, packs of 8), `CARD-BATTLES.md` (the battles as built), `DEALT-CARDS.md`, `TUTORIAL.md` (the tutorial's steps), `CHESTS.md` (packs found in the world), `FACILITY.md`, `NEST.md`, `SEWER-QUEST.md`, `ELECTRIC-BREED.md` (the bosses), `TEST-CHAMBER.md`
+
+## 1. Intent
+The owner, 2026-12-04: **"I kind of want to make my game kind of like Yu-Gi-Oh! Battle City, where inside the facility you can go and battle different things to power up and earn packs and powerful cards. And I want to just make this part of the tutorial. So see if you can figure out a way to integrate this new understanding of the cards and fighting dynamics within the facility."**
+
+**What it borrows is the feel, not the game:**
+- the place itself is full of opponents to seek out;
+- each one has a style of its own;
+- every win grows your deck with packs and cards you cannot get any other way;
+- the wins add up to a final.
+
+Nothing of that show's names, characters or rules is used. Every name here is new and provisional.
+
+## 2. The proposal (the agent's)
+
+### 2.1 The challengers are robots (the owner's, 2026-12-04)
+The owner: **"I'm guessing there's going to be different types of robots, and that will stand alone without any creatures. And whenever you challenge them, either 2 or 3 creatures will pop out, or maybe just 1 creature, and the player battles that player."**
+- **Robots of different types**, each standing **alone** in its room, with no creatures round it.
+- **Challenged, a robot sends out its creatures: 1, 2 or 3.**
+- **You battle that robot as a player:** your squad against its creatures. It plays them as you play yours.
+- *The agent's suggestion: each type of robot fights in one style, its archetype (`INSTINCT-BATTLES.md` §2.3a: VANGUARD fire, HUNTER ice, BLIGHT toxic, CHANNELER electric, BULWARK core, TRICKSTER flux, TIDE water), so a robot's look tells you what it plays. Its look is to be designed with the owner.*
+- *Superseded by the owner's direction: the agent's three options of the same day (A creature champions, B rival squads, C both).*
+- **Its creatures are follower forms** (the owner, 2026-12-04, of three offered: "Follower forms"; passed over: the wild creatures, both). Forms like yours (FROST MAW, THUNDERHEAD and so on), on the other side; *the agent's: matching the robot's style*. Every form in the game can be someone's creature. The enemy side needs follower forms that fight there: new work.
+- **Only its creatures fight** (the owner, 2026-12-04, of two offered: "Only its creatures"; passed over: the robot acting too, with cards of its own). The robot stands back and commands; it takes no turn. **It has no health** (the owner, 2026-12-04: "I don't think the robots should have health. I mean, they are just comrades"): no bar, nothing hits it. **In a battle it steps back behind its creatures** (the owner, 2026-12-04: "move the robot back behind the fire brawler"): when the battle is laid out it glides to a free hex behind them, facing your squad, and walks back to its own spot when the battle ends (win, loss or run). *The agent's: the hex chosen (first free one 1.1 to 3.2 hexes behind, then to the sides) and its walking pace.*
+- **Open (§5):** how a robot waits for you (still, or pacing its room); what happens to it when beaten (it stays for rematches, §2.2).
+- **Its look: the CARRIER** (the owner, 2026-12-04, of draft 1's four, `design/robots/robots-draft1.png` from `design/robots/robots-draft1.js`: "I like the carrier"; passed over: A WARDEN, B HANDLER, D ORBITER). A squat six-sided drum on four short legs, pale laminate with a band and an eye bar in its style's colour, its three hex capsules standing in a ring under a glass dome on its top, an antenna. **Every robot is a Carrier, each in its style's colour** (the owner, 2026-12-04: "All Carriers, each in its style's colour"): the band, the eye bar, the antenna's tip and the capsules' cores in its archetype's element colour (for example fire orange, ice blue, toxic green, electric yellow). *Open: how a capsule opens as a creature pops out.*
+
+### 2.2 What a win earns
+- **The first win over a challenger:**
+  - **a booster pack**, opened on the spot with the CARDS screen's reveal;
+  - **its signature card**, a card of its style that no pack sells: the "powerful cards" of the owner's idea;
+  - **a mark** on the Circuit, which counts toward the final.
+- **A rematch:** a smaller reward, for example an energy card or shards, with a small chance of a pack. So the challengers are also where you go to power up.
+- **Stronger challengers further out give more:** a SERIES 2 pack, and a rarer signature card.
+- **Followers level up from the battle as they do now.** Instinct and energy reset after every battle (`INSTINCT-BATTLES.md` §2.21).
+
+### 2.3 The final
+- **The marks unlock it:** for example, with every wing's mark, a final opens in the **Test Chamber**, or at **the Crystal**.
+- **The opponent:** the strongest challenger, or each of them again in a row.
+- **The reward:** a one-of-a-kind card.
+
+### 2.4 Losing
+- **Nothing is lost** (the owner, 2026-12-04, of three offered: "Nothing lost"; passed over: the robot takes a card, something small). You can try again at once; the robot stays and waits.
+
+### 2.5 The Circuit board
+- A console shows every challenger: where it is, its style, what it gives, and whether you have beaten it. For example, beside the Security Room's camera sweep, or a new one in the Crystal Chamber.
+- Challengers you have not found yet show as "?".
+- The network panel's map could mark them too.
+
+### 2.6 In the tutorial: at the very start (the owner's, 2026-12-04)
+The owner, of three offered: **"At the very start"**: fighting a robot is how the game first teaches battles, before the Crystal's defence (passed over: after the first evolution, in place of HUNT IN THE ARENA; after the tutorial).
+
+Today's tutorial: find supplies → the junction → the module → repair → recruit → post two followers → defend the Crystal → evolve a follower → the class's gear and stages (camera sweep, flare, hunt in the arena, clone, upgrade, serum). A new game starts with a squad of three beside the Crystal.
+
+**Once the power is back** (the owner, 2026-12-04, of three offered: "Once power is back"; passed over: first of all in the dark, after recruiting): after REPAIR THE JUNCTION, when the lights are on, before RECRUIT and the Crystal's defence. The steps:
+1. **The Crystal explains the robots** and gives you a **starter deck** (Instinct's battles are played from a deck: `INSTINCT-BATTLES.md` §2.1).
+2. **YOUR FIRST CHALLENGE:** the first robot, the easiest of all, sending out 1 follower form. As it plays, the tutorial's lines explain the battle: the hand, energy and Instinct once Instinct is built, today's cards until then.
+3. **OPEN YOUR PACK:** the first win's pack, with the reveal.
+4. **BUILD YOUR DECK:** the new card put into the deck on the CARDS screen.
+5. The tutorial goes on to RECRUIT and the Crystal's defence, the board pointing at the next robot.
+6. **DEFEND THE CRYSTAL becomes robots** (the owner, 2026-12-04, of three offered: "Make it robots"; passed over: keep it as is, drop it): robots attacking the Crystal with their follower forms, in place of the creatures of today's step. *How many robots, and whether you meet them one battle at a time: the agent's to propose.*
+
+**Where it is built: in the hexagon tile map** (the owner, 2026-12-04: "Start now, but inside the new hexagon tile map"): behind `?hexfloor` (`FACILITY.md`, the hexagon ground floor). That map today starts you in its Main Hallway with the tutorial passed (`hexFloorStart`), so the robots come first there and the tutorial's steps after, once the tutorial runs on the hexagon floor.
+
+### 2.7 A draft map of challengers (all the agent's; a sketch to react to)
+| Where | Robot's style | Creatures it sends out | Order |
+|---|---|---|---|
+| Lab floor, near the start | VANGUARD (fire) | 1 | 1, the tutorial's |
+| Arena | (a second fire robot, or another style) | 2 | after the tutorial's |
+| Cold Storage | HUNTER (ice) | 2 | 2 |
+| Observation Deck or Armory | BULWARK (core) | 2 | 3 |
+| Sewers | BLIGHT (toxic) | 2 | 4 |
+| The Circuitry | CHANNELER (electric) | 3 | 5 |
+| Subway | TRICKSTER (flux) | 3 | 6 |
+| Lab ground floor or Lounge | TIDE (water) | 3 | 7 |
+| Test Chamber or the Crystal | the final | 3 | last |
+
+The bosses (THE ANT QUEEN, THE TOXIC ANT QUEEN, VOLTWYRM) stay their own encounters; whether one also counts toward the Circuit is open.
+
+## 3. How it fits the new card system
+- **It is the source of a growing deck:** packs and signature cards are what Instinct's "a deck the player builds over time" (`INSTINCT-BATTLES.md` §2.1) needs.
+- **Signature cards are tactic cards of the challenger's style:** an archetype's best cards are earned, not bought.
+- **The starter deck** is what the tutorial hands over before the first challenge.
+- **Packs in the shop and chests stay** as they are. The Circuit is a third way to get cards, and the only way to get the signature ones.
+
+## 4. Build order
+**Start now, in the hexagon tile map** (§2.6); **real forms, properly** (the owner, 2026-12-04, of three offered: "Real forms, properly"; passed over: look-alikes first, wild creatures first): every follower form a robot sends out fights with its own attacks.
+
+**What it takes** (a survey of the code, 2026-12-04):
+- The game is built on the rule that every enemy is a creature (`Predator`) and every follower is yours. About 240 places say so: `instanceof Predator` 29 times in 13 files, `isHostileTarget` and `isEnemyUnit` 66, a `team` of green 130, and the 3D view's attacks 12. Behind them are every form's attack code (about 5,000 lines), the card battle's enemy turn, the damage and the statuses.
+- **Your squad's attacks already reach anything on the enemy side:** `isEnemyUnit` (`js/helpers.js`) says yes to any unit of `team` red. Only the places that ask for a `Predator` leave a red follower out: the follower's own search for an enemy (`js/npc.js`), the card battle's gate (`_cbFoeOk`), a tap on an enemy (`js/input.js`), the 3D view's attacks.
+- **The other way is the work.** A red follower's attacks ask the same question with no notion of who attacks (`isHostileTarget(a)`, `_evoFoes(x, y, r)` about 80 times), so they would strike its own side.
+- **The plan's answer: the side that acts.** While a unit of the robots' side acts, the one question answers for that side: the player's units are its enemies. This is one change at the heart (`js/helpers.js`), the shots and the lasting effects carrying their side with them, and a few rules that name the player's side outright (statuses that refuse a green target, heals and shields for green followers).
+- **The robots' forms never join your followers:** they live in the world's units only (`actors`), never in `followers`, which the game already keeps to your side every frame. So the saves, the roster, the party, breeding and the equip cards never see them.
+
+**The stages** (the agent's; each a build in the hexagon map, behind `?hexfloor`, with its tests):
+1. **R1 · The robots' side:** the side that acts; a robot's form made as a follower of the red side (never in `followers`, never saved, its energy cards in its slots); your squad's search for an enemy, and the card battle's gate, take it in. Nothing in the game changes until a robot sends one out.
+2. **R2 · The Carrier and the challenge:**
+   - Carriers stand on the hexagon floor, each in its style's colour (`view3d/robot.js`).
+   - A tap asks CHALLENGE?; challenged, its capsules go dark one by one as its forms pop out in front of it, and a card battle begins.
+   - Your squad's cards strike them.
+   - **Win:** a booster pack opened free, and the robot marked beaten. **Lose or run:** the forms go back into it, nothing lost.
+   - Its forms do not act yet: their turn passes.
+3. **R3 · Its forms' basic attacks on your squad:** a Brawler's and a Technician's hit, a Mage's shot, each under the side that acts; the shots tagged with their side; the statuses a form's hit sets allowed on your followers.
+4. **R4 · Their second attacks and Ultimates:**
+   - which one it plays, by today's rules (charge, recharge, the meter);
+   - splashes and fields by their side;
+   - heals and shields to their own side.
+5. **R5 · The 3D view both ways:** the attacks' effects aimed by side, and a mark that shows a form is the robot's.
+6. **R6 · The tutorial on the hexagon floor:** the first robot once the power is back; the Crystal's defence by robots.
+7. **R7 · More robots and styles, the board, signature cards, rematch rewards, the marks saved; the final** (later).
+
+## 5. Open questions (for the owner)
+1. ~~**Who are the challengers?**~~ *Answered 2026-12-04: robots of different types that send out 1 to 3 follower forms and stand back while they fight (§2.1).*
+2. ~~**Where in the tutorial?**~~ *Answered: at the very start (§2.6).* Still open: exactly when (once the power is back, the agent's reading, or first of all in the dark), and whether the Crystal's defence stays a fight against creatures.
+3. ~~**What does a loss cost?**~~ *Answered: nothing (§2.4).*
+7. ~~**The robots' looks**~~ *All Carriers, each in its style's colour (§2.1).* Open: the capsule's opening.
+4. **The name:** "the Circuit" is the agent's, for the power network the facility already has.
+5. **The final:** *decide later* (the owner, 2026-12-04).
+6. ~~**When to build**~~ *Answered: now, in the hexagon tile map (§2.6, §4).* Open: **how to get follower forms onto the other side** (§4): look-alikes first (enemy creatures wearing a form's body and stats, with simple attacks), the real forms done properly (every form's own attacks against you: the broad change), or wild creatures first with forms later.
+
+## 6. History
+- 2026-12-04: the owner's idea; this proposal written; the owner's direction: robots that send out 1 to 3 creatures (§2.1); then four answers: follower forms, only its creatures fight, at the very start of the tutorial, nothing lost on a loss; then: once the power is back, the Crystal's defence made robots, built now in the hexagon tile map, the final later.

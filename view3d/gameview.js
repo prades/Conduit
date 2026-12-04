@@ -303,6 +303,11 @@ const GAMEVIEW = (function () {
     const t = f0 - (Number.isFinite(a._scHitAt) ? a._scHitAt : -1e9); b.sway.rotation.z = t >= 0 && t < DUMMY_SWAY.frames ? DUMMY_SWAY.amp * Math.exp(-t / DUMMY_SWAY.ease) * Math.sin(t * DUMMY_SWAY.rate) : 0;
     if (hp) { b.ang = -Math.atan2(fy, fx) + hp.spin; stand(b, hp.x, hp.y, hp.up, hp.k); return true; }
     b.ang = -Math.atan2(fy, fx); stand(b, a.x, a.y, 0, 1); b.top = 64; shown.add(a); return true; }
+  // THE CIRCUIT'S ROBOTS (js/circuit.js; the owner's pick, the Carrier, "each in its style's colour": view3d/robot.js): each where the game stands it, turned to its facing, its capsules lit while
+  // they hold a form and dark once it has popped out. A body per robot, kept as a unit's is; its fault never stops the view (it is then not drawn)
+  function robot(r) { try { if (bad.has('carrier')) return false; const key = 'carrier:' + r.col, b = bodyFor(r, key, () => { const C = view3dCarrier(T, r.col); C.holder.userData.inkGroup = true; toonify(C.holder, look.grad, { sat: 1.0 }); tagInk(C.holder); C.holder.visible = false; scene.add(C.holder); if (LOW) LOW.wrap(C.holder); return { key, holder: C.holder, C, ang: null }; }); if (!b) return false;
+      b.C.setFull(r.full); b.ang = Math.atan2(Math.cos(r.dir), Math.sin(r.dir)); stand(b, r.x, r.y, 0, 1); return true; }
+    catch (e) { bad.add('carrier'); const b = live.get(r); if (b) { b.holder.visible = false; live.delete(r); } if (typeof console !== 'undefined' && console.warn) console.warn('the 3D view draws no robot: ' + ((e && e.message) || e)); return false; } }
   // where a unit stands on the world this view has built (a room's floor, a way out's dark apron, a door's tunnel): elsewhere it is the game's own drawing
   const onWorld = (x, y) => { const k = K(Math.round(x), Math.round(y)), b = world.band.get(k); return !!world.roomAt(x, y) || world.aprons.has(k) || !!(b && b.header); };
   // made now, behind the start screen: the cube, the squad as it is (a clone of yours too), an ant of each class (the next of a kind is built when it is first seen)
@@ -335,6 +340,7 @@ const GAMEVIEW = (function () {
     ATT.begin(f0); shown.clear(); if (!GM.hidePlayer) cube(f0, dt);   // (the catalog's stage hides the cube: js/showcase.js)
     for (const a of GM.actors) { if (a._swallowedBy) { const hp = GM.isCreature(a) ? ATT.held(a) : null; if (hp) { if (GM.dummy(a)) dummy(a, f0, hp); else ant(a, hp); } continue; }   // (swallowed: drawn only while it is pulled in)
       if (!GM.visible(a.x, a.y) || !onWorld(a.x, a.y) || !GM.shows(a)) continue; if (GM.dummy(a)) dummy(a, f0); else if (GM.isCreature(a)) ant(a); else follower(a, f0, dt); }
+    { const RB = GM.robots; if (RB) for (const r of RB) if (onWorld(r.x, r.y)) robot(r); }   // THE CIRCUIT's robots (js/circuit.js)
     ATT.draw(f0, shown);   // (the attacks' effects of the forms drawn here: before the bodies not used this frame are put away, so their places are still known)
     for (const [u, b] of live) if (b.used !== stamp) { if (!faintStart(u, b, f0)) give(b); live.delete(u); }
     faintStep(f0);
