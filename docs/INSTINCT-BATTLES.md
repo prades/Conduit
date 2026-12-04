@@ -50,7 +50,7 @@ The owner's rules. Each cites where it was said (`DEALT-CARDS.md` §6.1 is the c
 21. **Between battles:** the upgrades last the battle; whether anything carries over is not established (§6.2.10).
 
 ### 2.5a The SHUFFLE card (the owner, 2026-12-04, `DEALT-CARDS.md` §6.3.9)
-22. **A SHUFFLE card** comes once all the tactic cards have been used; **it costs 0 energy.** *The agent's reading: it puts the used cards back into the deck when played. Open (§11.13): whether it takes a move; whether it is the only way the used cards come back; whether energy cards come back with them.*
+22. **A SHUFFLE card** comes once all the tactic cards have been used; **it costs 0 energy.** Played, **the used cards come back and are dealt from next turn** (the owner, 2026-12-04: "your cards will be replaced next turn"); nothing comes to the hand in the turn it is played (the agent's reading). *The agent's reading: it puts the used cards back into the deck when played. Open (§11.13): whether it takes a move; whether it is the only way the used cards come back; whether energy cards come back with them.*
 
 ### 2.6 Tactic card costs (the owner: they cost energy, "give them arbitrary energy costs"; the numbers the agent's, provisional)
 Paid by the follower the card is played on, from the energy on it (§2.9, §2.10). The first tactic cards are the twelve chance cards as built (`DEALT-CARDS.md` §4.2, §4.3, §4.6), folded into the deck at step 4 of §9, and the page's CRUSHING TIDE. The cost follows the card's weight: 1 for a small turn of play, 2 for a stronger blow or a guard with a twist, 3 for the biggest. The chance cards are class cards with no element yet (the page gives every tactic card an element: open, §11).
