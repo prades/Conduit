@@ -81,6 +81,7 @@ function applyBurn(t, perTick, frames) {   // `perTick`: the damage of one tick
     const fresh = !(t.burning > 0);
     t.burnDamage = fresh ? perTick : Math.max(t.burnDamage || 0, perTick);   // (one that had run out starts clean: its old tick is not carried over)
     t.burning = Math.max(t.burning || 0, frames);
+    if (fresh && typeof instinctStatus === "function") instinctStatus(t, "burn");   // (INSTINCT: a harmful status on an enemy of a battle, js/cardbattle.js)
     return fresh;
 }
 // THE STATUS A PRIMARY ATTACK CARRIES (the owner, 2026-11-13: "the primary attacks should add stuff like stun, slow, poisoned, and blinded, and perhaps burning ... They're not exclusive to those types"; asked, "Mix across
@@ -108,6 +109,7 @@ function applySoak(t, frames) {
     const fresh = !(t.soaked > 0);
     t.soaked = Math.max(t.soaked || 0, frames);
     if (!(t.slowed > 0 && t.slowFactor < SOAKED.slow) && typeof applySlow === "function") applySlow(t, frames, SOAKED.slow);   // (a stronger slow it has, a web, is kept: js/cards.js does the same)
+    if (fresh && typeof instinctStatus === "function") instinctStatus(t, "soak");   // (INSTINCT)
     return fresh;
 }
 // BURNED, CHANGED (the owner, 2026-11-29: "let's make burned in effect where you take extra damage from physical attacks"; asked, "Keep both": the tick stays; "physical" is Slashing, Piercing and
@@ -120,7 +122,7 @@ function primaryStatusOnHit(src, t, rnd) {   // called by applyDamage for a hit 
     { const id = typeof dmgFormId === "function" ? dmgFormId(src) : src.evolved, odds = PRIMARY_STATUS_ODDS[id] !== undefined ? PRIMARY_STATUS_ODDS[id] : PRIMARY_STATUS_CHANCE; if (((rnd || Math.random)()) >= odds) return null; }
     const fx = PRIMARY_STATUS_FX[kind], boss = !!(t.bossId || t.bossName || t.isBoss); let fresh = false;
     if (kind === "stun") { if (boss) return null; fresh = applyStun(t, fx.frames); }
-    else if (kind === "blind") { if (boss) return null; fresh = !(t.blinded > 0); t.blinded = Math.max(t.blinded || 0, fx.frames); }
+    else if (kind === "blind") { if (boss) return null; fresh = !(t.blinded > 0); t.blinded = Math.max(t.blinded || 0, fx.frames); if (fresh && typeof instinctStatus === "function") instinctStatus(t, "blind"); }
     else if (kind === "slow") { fresh = !(t.slowed > 0); applySlow(t, fx.frames, fx.factor); }
     else if (kind === "poison") fresh = applyWeaken(t, fx.frames, fx.factor);
     else if (kind === "glitch") fresh = applyGlitch(t, fx.frames);
@@ -161,6 +163,7 @@ function applyWeaken(t, frames, factor) {
     const fresh = !(t.toxicWeakened > 0), f = factor > 0 && factor < 1 ? factor : 0.6;
     t.toxicWeakenFactor = fresh ? f : Math.min(t.toxicWeakenFactor || 1, f);
     t.toxicWeakened = Math.max(t.toxicWeakened || 0, frames);
+    if (fresh && typeof instinctStatus === "function") instinctStatus(t, "poison");   // (INSTINCT)
     return fresh;
 }
 // STUN (the Frost Maw's and the Manta's moves): it cannot move, bite or use an ability until the timer is out (js/predator.js update), and a bite it was winding up is cut short, as the Technomancer's arc cuts one (js/technomancer.js).
@@ -171,6 +174,7 @@ function applyStun(t, frames) {
     const fresh = !(t.stunned > 0);
     t.stunned = Math.max(t.stunned || 0, frames);
     if (t.attackWindup > 0) { t.attackWindup = 0; t.biteTarget = null; t.attackAnim = 0; t.attackCooldown = Math.max(t.attackCooldown || 0, frames); }
+    if (fresh && typeof instinctStatus === "function") instinctStatus(t, "stun");   // (INSTINCT)
     return fresh;
 }
 // GLITCH (the electric cards' Static Lock): every wind-up it tries fails (the rear-back before a bite, an ability's charge-up: js/predator.js _biteTick, js/abilities.js abilityTick) until the timer is out; it can still walk. Creatures only.
@@ -181,6 +185,7 @@ function applyGlitch(t, frames) {
     t.glitched = Math.max(t.glitched || 0, frames);
     if (t.attackWindup > 0) { t.attackWindup = 0; t.biteTarget = null; t.attackAnim = 0; }
     if (t.abilityPhase === "winding") { t.abilityPhase = "ready"; t.abilityTimer = 0; }
+    if (fresh && typeof instinctStatus === "function") instinctStatus(t, "glitch");   // (INSTINCT)
     return fresh;
 }
 // SLEEP (the Sleeping Potion, js/potion.js; the archive, 2026-10-31: "puts a valid creature/boss to sleep and interrupts its current action", "cancels its pending attack damage"): for `frames` the unit does nothing. A creature

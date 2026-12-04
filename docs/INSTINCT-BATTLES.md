@@ -1,6 +1,6 @@
 # Instinct battles: a deck the player builds, energy that powers attacks, Instinct
 
-- **Status:** **Designed; nothing built** (the owner, 2026-12-04: "Keep planning, build nothing yet"). Every rule in §2 is the owner's; the costs table (§2.7a) and the free cards are approved; what is still the agent's is marked so. §2 holds only what the owner approved (in the conversation of 2026-12-01 and 2026-12-04 and on the Notion page of 2 to 4 December, both recorded word for word in `DEALT-CARDS.md` §6). §3's requirements and §9's build plan are the agent's reading of §2. Every number not quoted from the owner is provisional.
+- **Status:** **Step 1 implemented in build `2026-11-17fm`** (§9.1: Instinct on today's battles, behind `?instinct`); the rest designed, not built (the owner, 2026-12-04: "Start step 1"). Every rule in §2 is the owner's; the costs table (§2.7a) and the free cards are approved; what is still the agent's is marked so. §2 holds only what the owner approved (in the conversation of 2026-12-01 and 2026-12-04 and on the Notion page of 2 to 4 December, both recorded word for word in `DEALT-CARDS.md` §6). §3's requirements and §9's build plan are the agent's reading of §2. Every number not quoted from the owner is provisional.
 - **Owner:** User (creative direction); agent (implementation support)
 - **Last updated:** 2026-12-04 (the owner's fourteen answers, `DEALT-CARDS.md` §6.4)
 - **Branch/build context:** branch `claude/zen-cerf-3m8mq5`, over main's build `2026-11-17fj`
@@ -238,10 +238,22 @@ Each subclass keeps its damage row (`COMBAT.md` §7) and gets **a trait of its o
 5. **Tactic cards and packs:** the new kinds, CRUSHING TIDE first; bigger packs.
 6. **Evolving by sacrifice** and the energy screens.
 
+### 9.1 Step 1 as built (build `2026-11-17fm`; `js/cardbattle.js` INSTINCT, `js/combat.js` and `js/abilities.js` the status hooks, `game.html` the strip and the panel)
+- **The switch:** `CARD_BATTLE.instinct`, **off unless the address has `?instinct`** (the owner: off until he says otherwise); the tests turn it on.
+- **Ticks:** a follower whose walk (a MOVE card's, or the walk before an attack) ends nearer where its nearest enemy stood when the walk began: 1 (the enemy's own moves never count against it); same-element actions in one of your rounds: a follower's attack card (basic, second, Ultimate) counts its element, a chance card its archetype's (a Brawler's fire, a Mage's electric, a Technician's core), the first two of one element 1 tick, every further one 1 more, the counts starting over each round; a harmful status landed fresh on an enemy of the battle (a burn, a poison, a glitch, a slow, a stun, a blind, a soak, a knockback by a card or a push): half; the same status already on it, or any on your own side: nothing. Never down; every battle from nothing.
+- **Levels:** 3 ticks a level, the rest carried; two sets at once, two levels.
+- **The choice:** after the enemies' phase, before your round, the turn is `pick` and nothing moves: a panel, INSTINCT LEVEL n · CHOOSE AN UPGRADE, with ENERGY and TACTIC; one choice per level owed, in a row. **Step 1's stand-ins** (the energy hand is step 3): **ENERGY** fills every follower's Ultimate meter +25% (to 100); **TACTIC** deals every follower one more card a round for the rest of the battle (to +3).
+- **On the screen:** a strip under the turn's banner, `INSTINCT · LV n · ●◐○` (the ticks toward the next level as pips, a half as a half pip); a tick earned says `+1 INSTINCT` (or `+½`) over the creature; the banner reads `INSTINCT · LEVEL n · CHOOSE` while the choice is up.
+- **Not in step 1:** the top level's extra action point (with the action points of step 2); luck (§5c); archetype combos beyond the chance cards' three elements; the enemies' side earns nothing.
+- **Pictures:** `design/battle/instinct-strip.png` (the strip at 1½ ticks), `design/battle/instinct-pick.png` (the choice).
+
 ## 10. Verification record
 | Check | Result | Evidence / notes |
 |---|---|---|
-| (nothing built) | Not run | |
+| `tests/cardbattle.js`, "INSTINCT, STEP 1" (five checks: off by default and the walk's tick; same-element actions; every harmful status, half each, and a level; the choice after the enemies' phase, TACTIC and ENERGY; two levels, two choices) | Pass | build `2026-11-17fm` |
+| A real browser, `?instinct`: two fire attacks and a slow (1½ ticks on the strip), a level, the panel after the enemies' phase, TACTIC chosen (a 4-card hand next round) | Pass | the pictures above; no page error |
+| `node tests/run.js` | see `CHANGELOG.md` | |
+| On an iPad | Not run | |
 
 ## 11. Open questions
 1. ~~The built twelve's element~~ (settled: each carries its archetype's element, §2.6; the sorting into VANGUARD, CHANNELER and BULWARK still the agent's).

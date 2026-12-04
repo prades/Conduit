@@ -120,8 +120,10 @@ function resolveAbilityKey(speciesName, className, clone) {
 function applySlow(actor, frames, factor) {
     if (!actor || actor.dead) return;
     if (typeof cardBattleStatusOk === "function" && !cardBattleStatusOk(actor)) return;   // (a card's turn in a battle: none on an enemy of it off the card's shape, js/cardbattle.js)
+    const fresh = !(actor.slowed > 0);
     actor.slowFactor = Math.max(0, factor);
     actor.slowed     = Math.max(actor.slowed || 0, frames);
+    if (fresh && typeof instinctStatus === "function") instinctStatus(actor, "slow");   // (INSTINCT: a harmful status on an enemy of a battle, js/cardbattle.js)
 }
 
 // Called for every actor from updateStatusEffects.

@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-04
 
+### Build `2026-11-17fm` · branch `claude/zen-cerf-3m8mq5` · Instinct, step 1 (behind `?instinct`)
+- **The ask** (the owner, 2026-12-04): "Start step 1" of `INSTINCT-BATTLES.md`'s build plan.
+- **What it does:** with `?instinct` in the address, today's card battles have Instinct: ticks for a follower moving closer, for same-element actions in a round, and half for a harmful status on an enemy; 3 ticks a level; after the enemies' phase, a choice per level, ENERGY (every Ultimate meter +25%) or TACTIC (one more card a round): step 1's stand-ins until energy is in the hand. A strip under the banner shows the level and the pips. Off by default: nothing changes without the switch. `docs/INSTINCT-BATTLES.md` §9.1.
+- `js/cardbattle.js`, `js/combat.js`, `js/abilities.js` (the status hooks), `game.html`, `tests/cardbattle.js`, `tests/view3d.js`, `design/battle/`.
+- **Verified:** `tests/cardbattle.js` and a real browser; the suites in the handoff. **Not playtested; not seen on an iPad.**
+
 ### Build `2026-11-17fl` · branch `claude/zen-cerf-3m8mq5` · a primary attack's status is worded as the chance it is
 - **The ask** (the owner, 2026-12-04): a primary attack's status "says like every fourth shot inflicts the status; let's make that one in four shots like a chance system." It already was (`js/combat.js` PRIMARY_STATUS_CHANCE, 25% a hit, each hit its own roll): only the card's words said "1 hit in 4". Asked: "Yes: '25% chance: stunned'."
 - **What it does:** the attack card says `25% chance: stunned 1 turn` (the Frost Maw `50% chance`, the Sundew `always`). No rule changed. `js/cardshapes.js` `_csEveryday`, `tests/cardbattle.js`.
