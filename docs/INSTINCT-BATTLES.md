@@ -194,7 +194,7 @@ Every lever the new battle has, as the rules of §2 leave it. A card, a STYLE ca
 - An energy card with a rider: **BAD OMEN** (= 1 Toxic; placed: the nearest enemy is marked "no block" for its next turn).
 - On the screen: the mark is one word over the enemy, MISFORTUNE, with its number; the enemies' list shows it beside the name.
 - Instinct: a status that lands because an enemy's roll was lowered earns its half tick as any does (the roll was the enemy's, not luck's; the agent's reading).
-**Luck's cards do not stack either** (the agent's reading of the same rule, to confirm): the squad's LUCK is **the strongest single source**, not a sum: FOUR-LEAF (+10) and RABBIT'S FOOT (+20) worn together give +20; FORTUNE'S FAVOUR (+20 this turn) over a worn +10 gives +20, not +30; LUCKY PENNY's +5 counts only when nothing stronger is on.
+**Luck's cards do not stack either** (the owner, §6.4.58): the squad's LUCK is **the strongest single source**, not a sum: FOUR-LEAF (+10) and RABBIT'S FOOT (+20) worn together give +20; FORTUNE'S FAVOUR (+20 this turn) over a worn +10 gives +20, not +30; LUCKY PENNY's +5 counts only when nothing stronger is on.
 
 ## 5b. Subclass identities for the new battle (drafted 2026-12-04 at the owner's ask, "draft sort of archetypes for the mollusks and all the different subclasses, and give them all unique characteristics that have to deal with the new card battle dynamics"; **approved, all five: "Those are good, keep all five"**, §6.4.44; the numbers provisional)
 Each subclass keeps its damage row (`COMBAT.md` §7) and gets **a trait of its own in the card battle**: a passive, an Instinct hook, an energy hook. One idea each per lever, so a subclass reads at a glance.

@@ -373,4 +373,5 @@ The owner gave the page's link on 2026-12-04. It is marked there "APPROVED DESIG
 55. **Luck is the squad's alone** (2026-12-04: "The squad's alone"): the enemies have none; they roll their plain odds.
 56. **The squad's LUCK never lowers the enemies' rolls; cards may** (2026-12-04: "No, your squad slot cannot lower enemies' rolls. I mean, if you want to make cards that do that, that's fine. I mean, if you want to tie it into the dynamic, that's fine. That's cool. Let's draft it"). LUCK is the squad's own rolls only. A card can lower an enemy's rolls as its own effect. Drafts: `INSTINCT-BATTLES.md` §5c, "Misfortune".
 57. **The misfortune cards do not stack** (2026-12-04, of the drafts: "you can't stack these cards, so redesign them with that in mind"). An enemy carries one misfortune at a time: a new one replaces the old. Redrafted in `INSTINCT-BATTLES.md` §5c. *The agent reads the same for luck: the squad's LUCK is the one strongest source, not a sum: to confirm.*
+58. **Luck's cards do not stack either** (2026-12-04, of the agent's reading: "Sure"): the squad's LUCK is the strongest single source, not a sum.
 
