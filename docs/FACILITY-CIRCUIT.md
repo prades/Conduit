@@ -57,12 +57,15 @@ The owner, of three offered: **"At the very start"**: fighting a robot is how th
 
 Today's tutorial: find supplies → the junction → the module → repair → recruit → post two followers → defend the Crystal → evolve a follower → the class's gear and stages (camera sweep, flare, hunt in the arena, clone, upgrade, serum). A new game starts with a squad of three beside the Crystal.
 
-*The agent's reading, for the owner to confirm (§5): the first robot waits on the lab floor near the start, and its challenge comes **once the power is back** (after REPAIR THE JUNCTION, when the lights are on), before RECRUIT and the Crystal's defence. Or it comes first of all, in the dark.* The steps:
+**Once the power is back** (the owner, 2026-12-04, of three offered: "Once power is back"; passed over: first of all in the dark, after recruiting): after REPAIR THE JUNCTION, when the lights are on, before RECRUIT and the Crystal's defence. The steps:
 1. **The Crystal explains the robots** and gives you a **starter deck** (Instinct's battles are played from a deck: `INSTINCT-BATTLES.md` §2.1).
 2. **YOUR FIRST CHALLENGE:** the first robot, the easiest of all, sending out 1 follower form. As it plays, the tutorial's lines explain the battle: the hand, energy and Instinct once Instinct is built, today's cards until then.
 3. **OPEN YOUR PACK:** the first win's pack, with the reveal.
 4. **BUILD YOUR DECK:** the new card put into the deck on the CARDS screen.
-5. The tutorial goes on to RECRUIT and the Crystal's defence, the board pointing at the next robot. *Whether the Crystal's defence stays a fight against creatures, as now, is open.*
+5. The tutorial goes on to RECRUIT and the Crystal's defence, the board pointing at the next robot.
+6. **DEFEND THE CRYSTAL becomes robots** (the owner, 2026-12-04, of three offered: "Make it robots"; passed over: keep it as is, drop it): robots attacking the Crystal with their follower forms, in place of the creatures of today's step. *How many robots, and whether you meet them one battle at a time: the agent's to propose.*
+
+**Where it is built: in the hexagon tile map** (the owner, 2026-12-04: "Start now, but inside the new hexagon tile map"): behind `?hexfloor` (`FACILITY.md`, the hexagon ground floor). That map today starts you in its Main Hallway with the tutorial passed (`hexFloorStart`), so the robots come first there and the tutorial's steps after, once the tutorial runs on the hexagon floor.
 
 ### 2.7 A draft map of challengers (all the agent's; a sketch to react to)
 | Where | Robot's style | Creatures it sends out | Order |
@@ -85,7 +88,10 @@ The bosses (THE ANT QUEEN, THE TOXIC ANT QUEEN, VOLTWYRM) stay their own encount
 - **The starter deck** is what the tutorial hands over before the first challenge.
 - **Packs in the shop and chests stay** as they are. The Circuit is a third way to get cards, and the only way to get the signature ones.
 
-## 4. Build order (when approved)
+## 4. Build order
+**Start now, in the hexagon tile map** (§2.6). **What it takes** (the agent's survey, 2026-12-04): the game is built on the rule that every enemy is a creature (`Predator`) and every follower is yours. About 240 places say so: `instanceof Predator` 29 times in 13 files, `isHostileTarget` and `isEnemyUnit` 66, a `team` of green 130, and the 3D view's attacks 12 (`GM.isCreature`). Behind them are every form's attack code (`js/evolution.js`, `js/elements.js`, `js/moves.js`, `js/cardshapes.js`, `js/cardults.js`: about 5,000 lines), the card battle's enemy turn (`_cbFoeOk`, `_cbNextFoe`), the damage and the statuses. A follower form fighting **against** you with its own attacks means teaching all of that that a follower can be on the other side: a broad change, to be done in stages with the tests. The owner's choice of a way through (§5).
+
+*The order first drafted, kept for reference:*
 - **Order of steps:**
   1. The robots and their creatures on today's battles: a robot challenged, its creatures sent out, the battle, the first-win pack and the mark, the board.
   2. The tutorial steps.
@@ -101,8 +107,8 @@ The bosses (THE ANT QUEEN, THE TOXIC ANT QUEEN, VOLTWYRM) stay their own encount
 3. ~~**What does a loss cost?**~~ *Answered: nothing (§2.4).*
 7. **The robots' looks:** each type to be designed with the owner (drafts to choose from, as the props and forms were).
 4. **The name:** "the Circuit" is the agent's, for the power network the facility already has.
-5. **The final:** where, and against whom.
-6. **When to build:** now, on today's battles, or after Instinct.
+5. **The final:** *decide later* (the owner, 2026-12-04).
+6. ~~**When to build**~~ *Answered: now, in the hexagon tile map (§2.6, §4).* Open: **how to get follower forms onto the other side** (§4): look-alikes first (enemy creatures wearing a form's body and stats, with simple attacks), the real forms done properly (every form's own attacks against you: the broad change), or wild creatures first with forms later.
 
 ## 6. History
-- 2026-12-04: the owner's idea; this proposal written; the owner's direction: robots that send out 1 to 3 creatures (§2.1); then four answers: follower forms, only its creatures fight, at the very start of the tutorial, nothing lost on a loss.
+- 2026-12-04: the owner's idea; this proposal written; the owner's direction: robots that send out 1 to 3 creatures (§2.1); then four answers: follower forms, only its creatures fight, at the very start of the tutorial, nothing lost on a loss; then: once the power is back, the Crystal's defence made robots, built now in the hexagon tile map, the final later.
