@@ -77,7 +77,7 @@ Paid by the follower the card is played on, from the energy on it (§2.9, §2.10
 | RALLY | Technicians | 2 | two allies healed |
 | CRUSHING TIDE | (Water) | 1 Water + 1 any | the page's own (§2.3) |
 
-- **The stronger a card, the more of its cost is its own element** (the owner, §6.4.32). The ladder, the agent's, provisional: **cost 1: any energy; cost 2: 1 of its element + 1 of any; cost 3: 2 of its element + 1 of any; cost 4 and up: all of its element.** A card's element is its archetype's. So on the table above, HEAVY BLOW and TAG TEAM (fire, VANGUARD) ask 1 fire + 1; ELEMENTAL SURGE (electric, CHANNELER) 1 electric + 1; OVERCHARGE 2 electric + 1; PERFECT BLOCK, COUNTER and RALLY (core, BULWARK) 1 core + 1; GUARD BREAK, QUICK STEP, COVER stay any. *That gives the built twelve an element by their archetype (§11.1 answered this way, to confirm): a card for "any Brawler" is still a fire card, and a water Brawler pays its fire part with... nothing it holds, unless it is given fire energy that turn. Open: whether a class card may instead take its follower's element.* **FOCUS and REDRAW cost no energy** (§6.4.22); they still spend an action point. No other card is free of energy yet.
+- **The stronger a card, the more of its cost is its own element** (the owner, §6.4.32). The ladder, the agent's, provisional: **cost 1: any energy; cost 2: 1 of its element + 1 of any; cost 3: 2 of its element + 1 of any; cost 4 and up: all of its element.** A card's element is its archetype's. So on the table above, HEAVY BLOW and TAG TEAM (fire, VANGUARD) ask 1 fire + 1; ELEMENTAL SURGE (electric, CHANNELER) 1 electric + 1; OVERCHARGE 2 electric + 1; PERFECT BLOCK, COUNTER and RALLY (core, BULWARK) 1 core + 1; GUARD BREAK, QUICK STEP, COVER stay any. **A class card carries its archetype's element** (§6.4.33): a card for "any Brawler" is still a fire card, and a follower of another element plays it by being given fire energy from the hand that turn ("the idea is to have the energy cards played from your hand"); that energy lapses at the turn's end as any off-element energy does. **FOCUS and REDRAW cost no energy** (§6.4.22); they still spend an action point. No other card is free of energy yet.
 
 ## 3. Must-have requirements (the agent's reading of §2; observable)
 - [ ] A battle starts with a hand of exactly 2 cards: 1 energy, 1 tactic; the Instinct display reads 0 ticks, level 0.
@@ -154,7 +154,7 @@ Paid by the follower the card is played on, from the energy on it (§2.9, §2.10
 | (nothing built) | Not run | |
 
 ## 11. Open questions
-1. The built twelve tactic cards are class cards with no element: give each an element (so it has an archetype and combos), or let them stay element-less? The agent's suggestion: each takes the element of the follower it is played on.
+1. ~~The built twelve's element~~ (settled: each carries its archetype's element, §2.6; the sorting into VANGUARD, CHANNELER and BULWARK still the agent's).
 2. The balance pass: each form's Secondary (1 to 3) and Ultimate (5 to 9) costs, drafted for review (§2.7).
 3. Which STYLE card per element gives a primary its element for good (§2.11; ELEMENT TUNER of `DEALT-CARDS.md` §3.1 is the seed).
 4. The rare tactic card that gives an action point (§2.15): its name, cost and archetype.
