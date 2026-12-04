@@ -116,8 +116,9 @@ function applySoak(t, frames) {
 // Crushing, not Earthquake): while a unit burns (`burning`, applyBurn), the physical part of a hit of one of `types` on it does ×`mult` (js/damage.js dmgApply). ×1.25 is THE AGENT'S, PROVISIONAL.
 const BURN_PHYSICAL = { mult: 1.25, types: ["slashing", "piercing", "crushing"] };
 function primaryStatusOf(f) { const id = typeof dmgFormId === "function" ? dmgFormId(f) : (f && f.evolved); return id ? (PRIMARY_STATUS[id] || null) : null; }
-function primaryStatusOnHit(src, t, rnd) {   // called by applyDamage for a hit of `which` "main" from a follower of yours that landed (rnd: a draw, for tests)
-    if (!src || !src.isFollower || src.team !== "green" || !t || t.dead || !(t.health > 0) || t.team === "green" || t.isClone) return null;
+function primaryStatusOnHit(src, t, rnd) {   // called by applyDamage for a hit of `which` "main" from a follower of yours that landed (rnd: a draw, for tests); or of a robot's form on one of yours
+    const rival = typeof isRivalFollower === "function" && isRivalFollower(src);   // (A ROBOT'S FORM, js/circuit.js: its status on one of yours, where the status's own function lets it take on a follower)
+    if (!src || !src.isFollower || !(src.team === "green" || rival) || !t || t.dead || !(t.health > 0) || (rival ? t.team !== "green" : t.team === "green") || t.isClone) return null;
     const kind = primaryStatusOf(src); if (!kind) return null;
     { const id = typeof dmgFormId === "function" ? dmgFormId(src) : src.evolved, odds = PRIMARY_STATUS_ODDS[id] !== undefined ? PRIMARY_STATUS_ODDS[id] : PRIMARY_STATUS_CHANCE; if (((rnd || Math.random)()) >= odds) return null; }
     const fx = PRIMARY_STATUS_FX[kind], boss = !!(t.bossId || t.bossName || t.isBoss); let fresh = false;

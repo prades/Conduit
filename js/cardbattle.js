@@ -443,9 +443,9 @@ function _cbReach(u, t, kind, id) {
     const edge = Math.max(1.5, ((t && t.bodyR) || 0) + 0.3);   // (next to it: the 8 squares round its own, 1 or 1.41 tiles off; a huge body, from its edge)
     if (kind === "smash") return edge;   // (the Gunslinger's SMASH, §2.69: close up, the squares next to it)
     if (kind === "move" && id && typeof moveReach === "function") return moveReach(id);
-    if (u.isClone || _cb.foes.indexOf(u) >= 0) return Math.max(edge, u.biteReach || (typeof COMBAT !== "undefined" ? COMBAT.bite.reach : 1.5));   // (a bite: a boss's reaches from her body)
+    if (u.isClone || (_cb.foes.indexOf(u) >= 0 && !u.isRival)) return Math.max(edge, u.biteReach || (typeof COMBAT !== "undefined" ? COMBAT.bite.reach : 1.5));   // (a bite: a boss's reaches from her body)
     const sp = typeof equipSpecial === "function" ? equipSpecial(u) : null; if (sp && sp.attack && sp.attack.reach > 0) return sp.attack.reach;   // (a card attack set: js/cards.js cardAttackTry)
-    return u.role === "sniper" ? Infinity : edge;
+    return u.role === "sniper" ? Infinity : edge;   // (a robot's form too: a follower's reach, js/circuit.js)
 }
 function _cbHitsFrom(x, y, u, t, kind, id) {
     const q = _cbSq(t); if (Math.hypot(q[0] - x, q[1] - y) > _cbReach(u, t, kind, id) + 0.05) return false;
@@ -1230,11 +1230,10 @@ function _cbFoesTurn(run) {
 function _cbNextFoe() {
     const T = _cb.turn; if (!T || T.who !== "foe") return;
     const ours = _cbSquad(); if (typeof player !== "undefined" && player && !player.dead) ours.push(player);
-    const ok = t => t && !t.dead && !(t.health <= 0) && (typeof predatorPreyOk !== "function" || predatorPreyOk(T.a, t));
+    const ok = t => t && !t.dead && !(t.health <= 0) && (typeof predatorPreyOk !== "function" || predatorPreyOk(T.a, t)) && (typeof circuitFoePrey !== "function" || circuitFoePrey(T.a, t));   // (a robot's form: your squad, never you: js/circuit.js)
     while (T.queue.length) {
         const a = T.queue.shift(); if (!_cbFoeOk(a)) continue;
         if (a.showcaseDummy) continue;   // (THE CATALOG'S DUMMY takes no turn: js/showcase.js)
-        if (typeof circuitFoeTurn === "function" && circuitFoeTurn(a)) { T.a = a; _cbLose(T, "WAITS"); return; }   // (A ROBOT'S FORM, js/circuit.js: R2, its turn passes; R3 gives it its attacks)
         a._cbBlock = false;   // (its block ends as its own turn comes: ENEMIES BLOCK TOO, below)
         T.a = a; const live = ours.filter(ok), lure = !T.run ? _cbLure(a, live) : null, gr = !T.run && !lure ? _cbGrudge(a, live) : null;   // (DRAWN, §2.48: to the card that drew it; else THE FOCUS, §2.46: whoever has hurt it most)
         const prey = lure || gr || (!T.run && _cb.lay ? _cbFront(a, live) : ok(a.currentTarget) && ours.indexOf(a.currentTarget) >= 0 ? a.currentTarget : _cbNearest(a, live));   // (none: THE FRONT LINE, §2.40, the one in front of it; RUN's last hits as before, §2.16)

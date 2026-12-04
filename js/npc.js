@@ -464,6 +464,8 @@ function updateRTSNPC(actor) {
         return;
     }
 
+    if (actor.isRival && typeof circuitRivalAct === "function" && circuitRivalAct(actor)) return;   // A ROBOT'S FORM (js/circuit.js): its everyday attack in its turn of a card battle, else it stands
+
     // idle wander
     if (actor.moveCooldown>0) { actor.moveCooldown--; return; }
     const dirs=[{x:1,y:0},{x:-1,y:0},{x:0,y:1},{x:0,y:-1}];
@@ -540,7 +542,8 @@ function _updateNPCStep(actor) {
         actor.update();
     } else {
         const _prevX = actor.x, _prevY = actor.y;
-        updateRTSNPC(actor);
+        if (actor.isRival && typeof sideAct === "function") sideAct("red", () => updateRTSNPC(actor));   // (A ROBOT'S FORM, js/circuit.js: everything it does, its shot's wind-up included, as the robots' side)
+        else updateRTSNPC(actor);
         // THE NET. Every follower movement above divides by a distance, and
         // the guards are per-branch: a new one that forgets is a NaN that
         // sticks. Put the unit back where it was rather than let it keep a

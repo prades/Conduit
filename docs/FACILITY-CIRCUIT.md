@@ -107,7 +107,13 @@ The bosses (THE ANT QUEEN, THE TOXIC ANT QUEEN, VOLTWYRM) stay their own encount
    - Your squad's cards strike them.
    - **Win:** a booster pack opened free, and the robot marked beaten. **Lose or run:** the forms go back into it, nothing lost.
    - Its forms do not act yet: their turn passes.
-3. **R3 · Its forms' basic attacks on your squad:** a Brawler's and a Technician's hit, a Mage's shot, each under the side that acts; the shots tagged with their side; the statuses a form's hit sets allowed on your followers.
+3. **R3 · Its forms' basic attacks on your squad** (**built** in `2026-11-17fo`; the owner, 2026-12-04: "Next step"): a Brawler's and a Technician's hit, a Mage's shot, each under the side that acts; the shots by their side; the statuses a form's hit sets allowed on your followers. How it plays:
+   - **Its turn is an enemy's turn** (`js/cardbattle.js` `_cbNextFoe`): fastest first among the enemies; the battle picks whom it goes for (the one in front of it, as for any creature), walks it up if it is out of reach (move now, attack later: its next turn is the blow), and takes the turn away when a status holds it. Like every enemy it sometimes blocks instead (ENEMIES BLOCK TOO, 12% for one with no class).
+   - **In its turn it does what that form does every day**, its own code as the robots' side (`js/circuit.js` `circuitRivalAct`, called by `js/npc.js` inside `sideAct("red")`): a Brawler's or a Technician's hit is its element's move (`js/combat.js` `followerAttack`), from the hex next to its prey; a Mage winds up and sends its shot from its own hex at one it can see, with a follower's reach, not a creature's bite (`_cbReach`).
+   - **Its shot is the robots' side's** (`js/game.js`): it hits your followers only, lands and splashes as that side, and stops at a Photonic Shield as an enemy's shot does.
+   - **Its everyday hit's status** (`js/combat.js` `primaryStatusOnHit`) lands on your follower where that status's own rule lets it take on a follower: a QUILLSTONE's or an EMBER COWL's burn, a FROST MAW's or a RIMESTAR's slow, a VOIDSTAR's or a RIFT MIMIC's blind, the water line's soak. Stun, glitch and the toxic weakness are for creatures only in the game's rules, so a THUNDERHEAD's or a SUNDEW's does not take on yours (§5, 8).
+   - *The agent's, provisional:* it goes for your squad, never for you (a creature's shot never hits you either; §5, 9).
+   - Tested: `tests/circuit.js` (the QUILLSTONE strikes your squad, walking up first; the FROST MAW's bite and the RIMESTAR's shot land on your followers only; never you, never its own side; the burn on yours, not on its own side).
 4. **R4 · Their second attacks and Ultimates:**
    - which one it plays, by today's rules (charge, recharge, the meter);
    - splashes and fields by their side;
@@ -123,6 +129,8 @@ The bosses (THE ANT QUEEN, THE TOXIC ANT QUEEN, VOLTWYRM) stay their own encount
 7. ~~**The robots' looks**~~ *All Carriers, each in its style's colour (§2.1).* Open: the capsule's opening.
 4. **The name:** "the Circuit" is the agent's, for the power network the facility already has.
 5. **The final:** *decide later* (the owner, 2026-12-04).
+8. **Should a robot's form stun, glitch or poison your followers?** Today those three statuses are for creatures only (a follower of yours has no rule for being stunned in a battle: would it lose its turn, as an enemy does?). A THUNDERHEAD's or SUNDEW's everyday hit carries one; against yours it does its damage and nothing more. Related: the FROST MAW's ice hit can freeze (8% of its hits, as on a creature); a frozen follower of yours takes no damage while it is frozen and still plays its cards, the game having no rule for one.
+9. **Should a robot's form go for you (the cube) too?** The agent's choice for now: no, only your squad, as a creature's shot never hits you.
 6. ~~**When to build**~~ *Answered: now, in the hexagon tile map (§2.6, §4).* Open: **how to get follower forms onto the other side** (§4): look-alikes first (enemy creatures wearing a form's body and stats, with simple attacks), the real forms done properly (every form's own attacks against you: the broad change), or wild creatures first with forms later.
 
 ## 6. History

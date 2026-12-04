@@ -1015,3 +1015,5 @@ The line is called Water and the water Brawler HYDRA STONE (the owner, 2026-11-2
 2. ~~**Where in the tutorial**~~ *(answered: at the very start).* Still open: once the power is back (the agent's reading) or first of all in the dark; whether the Crystal's defence stays a fight against creatures.
 3. ~~**What a loss costs**~~ *(answered: nothing).* New: **the robots' looks**, each type to be designed with the owner.
 4. **The name** ("the Circuit", the agent's), **the final** (where, against whom), **when to build** (now on today's battles, or after Instinct).
+5. **Stun, glitch and poison on your followers** (R3, build `2026-11-17fo`): a robot's THUNDERHEAD or SUNDEW carries one on its everyday hit, but those are for creatures only in the game's rules; should they take on yours (and would a stunned follower lose its turn)? `FACILITY-CIRCUIT.md` §5, 8.
+6. **Should a robot's form go for you (the cube)?** The agent's choice for now: no, only your squad. `FACILITY-CIRCUIT.md` §5, 9.
