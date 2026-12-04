@@ -1744,7 +1744,7 @@ function _cbAllCards(f) {
 //   GROUND (Mutator)         one follower: every harmful status on it is gone (burn, poison, stun, glitch, sleep, freeze, slow, disorient, weakness, shred, blind, venom)
 // THE AGENT'S, PROVISIONAL: every number and word; LINK's hits are the cube's (no follower's meter, FOCUS or tactic card on them); GROUND costs the cube nothing but its turn (what a status
 // should do to the cube is the owner's to say, §5.9); the other five cards of §3.3 are not built.
-CARD_BATTLE.conduit = { on: true, link: 1 };
+CARD_BATTLE.conduit = { on: false, link: 1 };   // SWITCHED OFF (the owner, 2026-12-04, build 2026-11-17fs: "Switch them off now"): the cube's part is to be a new system, four class options opened from its head, paid with its own energy, by Instinct level (docs/DEALT-CARDS.md §6.4.65, §6.4.66). The code and its checks stay; the tests turn it on.
 const CARD_CONDUIT = {
     link:     { name: "LINK", cls: "gunslinger", pick: 2, fx: "Drop it on two followers, one then the other: every enemy on the hexes between them is hit by both, each in its element." },
     transfer: { name: "TRANSFER", cls: "technomancer", pick: 2, fx: "Drop it on one follower, then another: the first's Ultimate charge moves to the second." },

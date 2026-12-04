@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-04
 
+### Build `2026-11-17fs` · branch `claude/start-game-project-HSh7Z` · the Conduit cards switched off
+- **The ask** (the owner, 2026-12-04): "Switch them off now", of LINK, TRANSFER and GROUND, while the cube's part is redesigned as four class options opened from its head and paid with its own energy.
+- **What it does:** the cube no longer plays first with a Conduit card. A Gunslinger's SHOOT and SMASH and a Mutator's HEALING SERUM come after the followers, as before build `2026-11-17fh`; a Technomancer has no turn. The cards' code and checks stay (`CARD_BATTLE.conduit.on`).
+- **Docs:** the newcomer's guide, `CARD-GUIDE.md`, removed at the owner's word (out of date); the owner's answers of the day in `DEALT-CARDS.md` §6.4.59 to 66 and `FACILITY-CIRCUIT.md` §5.11.
+- **Verified:** the suites named in the handoff. **Not playtested. The new options are not designed; the change to the cube's three bars is decided, not built.**
+
 ### Build `2026-11-17fr` · branch `claude/friendly-thompson-w581x0` · SOAKED redefined: extra damage from electric, poison and ice, and a chance to lose a turn; no slow
 - **The ask** (the owner, 2026-12-04): "Soaked is really just makes it to where you take extra damage from electric and poison and ice", "and a chance to lose an action point"; asked how much and when: "25%", "Each turn while soaked".
 - **What it does:** a soaked unit is **no longer slowed**. The electric, toxic and ice part of a hit on it does ×1.25 (it was the electric part only), and a follower's poison ticking on it does ×1.25. In a card battle, in each of its turns while it is soaked, it loses that turn 25% of the time, with the word SOAKED; yours and the enemies' alike, a Circuit robot's forms too. The soak is not used up by a lost turn (a stun or a slow is). Outside a card battle the chance does nothing. The info cards (INFO, the info book) and the Bible say so.

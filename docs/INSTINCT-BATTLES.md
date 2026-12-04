@@ -304,7 +304,7 @@ Each subclass keeps its damage row (`COMBAT.md` §7) and gets **a trait of its o
 *Answered 2026-12-04, the second round (`DEALT-CARDS.md` §6.4.23 to 28): +10% per matching energy; costs by a balance pass; riders and a few STYLE cards give a primary its element; packs double in price, the equip cards among the 4 non-energy slots; archetypes are elements, eight of them; a second action point from a rare card and at the top Instinct level.*
 8. ~~WARDEN and heal cards~~ *(answered 2026-12-04: heal cards are back, WARDEN returns as drafted; `DEALT-CARDS.md` §6.4.61)*.
 9. ~~"The warden style cards"~~ *(answered: the worn STYLE cards; §6.4.62)*.
-10. **The cube's class options by Instinct level** (the owner, 2026-12-04, `DEALT-CARDS.md` §6.4.65): each class has options unlocked at Instinct level 1, 2 and up, chosen beforehand, always available. Not designed: how many per level, how many brought, where chosen, a passive or a played card, whether one takes the cube's action, and where SHOOT, SMASH and the serum sit. The Conduit cards as built stay until then.
+10. **The cube's class options** (the owner, 2026-12-04, `DEALT-CARDS.md` §6.4.65, §6.4.66): four options chosen on the class screen, opened by a tap on the cube's head, each usable from its Instinct level and paid with the cube's own three power levels, which creatures outside a battle no longer take. Playing one is the cube's action. The Conduit cards are switched off (build `2026-11-17fs`). **Not designed:** the options themselves, their levels and costs, how the three bars refill, what can still hurt the cube, and SHOOT, SMASH and the serum's place.
 *Also answered 2026-12-04:* SHUFFLE costs an action point (§6.4.64).
 
 ## 12. History
