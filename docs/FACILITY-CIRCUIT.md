@@ -218,6 +218,7 @@ What the Crystal hands over before the first challenge (§2.6, 1). The squad the
     - **A robot has its own count of action points,** not exactly the player's (item 10; passed over: "Exactly mine"). *Open:* the count for each robot.
     - **A robot plays cards that do no damage by its style** (a defensive one blocks and heals, an aggressive one only attacks; item 10).
     - **Each robot's deck: the agent drafts, the owner approves** (item 10).
+    - **A robot has head options of its own, a set by its style,** with three power levels, as the cube has (`DEALT-CARDS.md` §6.4.68; `INSTINCT-BATTLES.md` §5d). **Not drafted, not built.**
     - **Slowed is the same for enemies** (item 8): a creature is slowed, not frozen, and a slowed enemy loses an action for a turn. **Decided, not built.**
 
 ## 6. History

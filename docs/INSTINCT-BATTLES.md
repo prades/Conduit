@@ -303,7 +303,8 @@ Every lever the new battle has, as the rules of §2 leave it. A card, a STYLE ca
 | | EVOLVE | 4 | 2 | Claim one extra Instinct upgrade (Energy or Tactic) now. |
 
 - **To settle before a build:** each option's Instinct level and cost (the agent's); the numbers (2 cards, a quarter, one turn, double); SHOOT's ammunition; what the three power levels are outside a battle and what can hurt the cube (`DEALT-CARDS.md` §6.4.66); the robots' side (`FACILITY-CIRCUIT.md` §4: does a robot have options of its own?); the class screen where four are chosen.
-- **Out of the game with this:** SMASH, HEALING SERUM, LINK (not among the six). They stay in the code until the new system is built.
+- **Out of card battles with this** (the owner, `DEALT-CARDS.md` §6.4.68: "Yes, out"): SMASH, HEALING SERUM, LINK. They stay in the code until the new system is built.
+- **Also answered (§6.4.68):** nothing hurts the cube, in a battle or out of one (decided, not built; it changes the player's health across the game); the three power levels are full at the start of every battle; each of the Circuit's robots has options of its own by its style (not drafted).
 
 - **Changed from what is built, to fit the new system:** TRANSFER moved Ultimate charge; energy on a follower is what pays its attacks now, so the draft moves energy.
 - **Names to watch:** SURGE (once drafted for the Gunslinger) is CHANNELER's card kind now and is left out; CONDUIT is a CHANNELER card on the first sheet.
