@@ -4105,3 +4105,10 @@ When built, it supersedes evolution at level 10 with the element a follower was 
   - USE ATTACK beside the tap;
   - the bosses' encounter moves listed, not played.
 - Status: Implemented (build `2026-11-17fg`); verified by `tests/catalog.js`; not seen on an iPad. `CATALOG.md`; `CHANGELOG.md`.
+
+## DECISION: Instinct battles, the direction and its rules so far (2026-12-01 to 04, no build, branch `claude/zen-cerf-3m8mq5`)
+- Context: the owner, 2026-12-01: "convert the card battles into a rich, new, engaging system"; a Notion page of 2 to 4 December; the owner's answers of 2026-12-04.
+- Decision: the player builds decks; energy cards are drawn and attached in the fight, kept only when they match the follower's element; a follower's Basic is free, its Secondary and Ultimate cost energy (7 for the Ultimate), nothing charges; a turn is planned, then played out on its own, one gesture per order; Instinct is the squad's: ticks for moving closer, same-element combos and harmful statuses (half each), 3 a level, each level a permanent-for-the-battle Energy-or-Tactic upgrade claimed after the enemies' phase; the opening hand is 2 cards; evolving costs an energy card.
+- Open: `INSTINCT-BATTLES.md` §11 (among them the equip tactic cards' new name, moves a turn, matching energy's bonus).
+- Status: Designed in part; nothing built. `INSTINCT-BATTLES.md`; `DEALT-CARDS.md` §6.
+
