@@ -357,4 +357,5 @@ The owner gave the page's link on 2026-12-04. It is marked there "APPROVED DESIG
     - **cooldown (4, the Technician family):** SPARE PARTS KIT, CAPACITOR BANK, FIELD MULTITOOL, DOUBLE CELL.
     - **auras (18, the Mage family):** the BAND, SIGIL and CROWN of every element.
     So 29 cards go (30 with HUNTER OPTICS): the Mage and Technician class families are empty, the drone subclass keeps one card, Crystalline four, Pack 1's electric line one (STATIC LOCK). Series 2's pool falls from 88 to 66 (its 4 non-energy slots mix tactic cards and the cards left: §6.4.26).
+42. **The drafted worn cards are liked** (2026-12-04, of DYNAMO, LONG STRIDE, RIPOSTE, BATTERY, SCAVENGER, RESONANCE, REACH, SURE FOOTING, EARLY BIRD beside THORNS: "Your suggestions are good"). To design from; names and numbers still the agent's.
 
