@@ -310,6 +310,34 @@ Every lever the new battle has, as the rules of §2 leave it. A card, a STYLE ca
 - **Names to watch:** SURGE (once drafted for the Gunslinger) is CHANNELER's card kind now and is left out; CONDUIT is a CHANNELER card on the first sheet.
 - **Open, for the owner** (§11.10): whether a class has more than four to choose from; the levels and costs; how the three power levels refill; whether SHOOT's ammunition and the serum's item still count; what can still hurt the cube.
 
+## 5e. What each Player card does to the cube's options (the agent's drafts, 2026-12-04, at the owner's "Draft them now"; none approved)
+**The frame is the owner's:** the Player cards "change the options" (`DEALT-CARDS.md` §6.4.71). One is worn at a time and needs its class, as approved (`UNIVERSAL-AND-PLAYER-CARDS.md`).
+**One rule for all 21 (the agent's):** the role worn gives the cube its element: **each option the cube plays counts as an action of that element** for the same-element combo (§2.5). And each role changes one or two of its class's options, keeping the theme the owner approved for it. Every number is provisional; a role's change does nothing if that option is not among the four brought.
+
+| Class | Role (element) | What it changes |
+|---|---|---|
+| **Gunslinger** | INCENDIARY GUNNER (fire) | SHOOT sets BURN. |
+| | BLIGHT SHOOTER (toxic) | SHOOT sets WEAKNESS. |
+| | ARC SLINGER (electric) | SHOOT jumps to one more enemy, for 60%. |
+| | CRYO MARKSMAN (ice) | SHOOT slows; PIN DOWN on a slowed enemy lasts a second turn. |
+| | RIFT RUNNER (flux) | SHOOT pulls the enemy a hex toward your squad. |
+| | BREACH GUNNER (core) | SHOOT knocks the enemy back a hex. |
+| | SEED GUNNER (bloom) | SHOOT plants a seedfall on the enemy's hex for 2 turns. |
+| **Technomancer** | FORGEMASTER (fire) | SALVAGE gives 3 energy, not 2. |
+| | SMOG ENGINEER (toxic) | While GRID LINK lasts, enemies beside your followers are weakened. |
+| | ARC WARDEN (electric) | CAPACITOR also glitches every enemy beside a follower holding 3 energy or more. |
+| | CRYO TECH (ice) | TRANSFER also slows the enemies beside the follower that receives. |
+| | GRAVITY ENGINEER (flux) | TRANSFER also swaps the two followers' hexes. |
+| | BULWARK ENGINEER (core) | CAPACITOR also shields each follower holding energy: half damage from the next hit. |
+| | GROVE ENGINEER (bloom) | After UPLINK, the squad mends 5% each turn. |
+| **Mutator** | ASH SURGEON (fire) | REGROW also burns the enemies beside the follower healed. |
+| | PLAGUE DOCTOR (toxic) | CATALYST also weakens every enemy that has a status. |
+| | SPARK GENETICIST (electric) | GROUND throws what it takes off at the nearest enemy, as a GLITCH. |
+| | CRYO GENETICIST (ice) | Once a battle, the first follower that would fall is kept standing at 1 health. |
+| | SPLICER (flux) | SAMPLE also gives 1 energy of the element of the last enemy defeated. |
+| | CORE SHAPER (core) | REGROW also gives the follower a block until its next turn. |
+| | HERBALIST (bloom) | REGROW heals 35%, not 25%. |
+
 ## 5b. Subclass identities for the new battle (drafted 2026-12-04 at the owner's ask, "draft sort of archetypes for the mollusks and all the different subclasses, and give them all unique characteristics that have to deal with the new card battle dynamics"; **approved, all five: "Those are good, keep all five"**, §6.4.44; the numbers provisional)
 Each subclass keeps its damage row (`COMBAT.md` §7) and gets **a trait of its own in the card battle**: a passive, an Instinct hook, an energy hook. One idea each per lever, so a subclass reads at a glance.
 

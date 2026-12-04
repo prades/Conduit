@@ -143,7 +143,73 @@ What the Crystal hands over before the first challenge (§2.6, 1). The squad the
 - **Against the first robot** (fire, 1 form, no blocks): BLOCK and COVER answer its rush; HEAVY BLOW and QUICK STEP finish it.
 - **Growing it:** the first win's pack (8 cards) and INFERNO LASH go into it on the CARDS screen (§2.6, 3 and 4).
 
+### 2.11 The Challengers' own options (the agent's drafts, 2026-12-04, at the owner's "Draft them now"; none approved)
+**The frame is the owner's** (`DEALT-CARDS.md` §6.4.68): each Challenger has options of its own, a set by its style, paid with three power levels a battle, as the cube's are (`INSTINCT-BATTLES.md` §5d). **The agent's:** three per style, one played a round at most; each usable from an Instinct level the robot has earned (the levels to be set with the build). Several mirror the cube's, so what you learn against a robot you can do yourself.
+
+| Style | Option | What it does |
+|---|---|---|
+| **Fire · VANGUARD** | WAR DRUM | Its forms' attacks do 25% more this turn. |
+| | FORCED MARCH | One of its forms moves without spending its action. |
+| | STOKE | One of its forms gains 2 fire energy. |
+| **Ice · HUNTER** | LOCK ON | Marks the one of yours with least health: its forms hit it for 25% more this turn. |
+| | COLD SNAP | One of yours is slowed. |
+| | TRACK | Its next tactic card this turn costs no energy. |
+| **Core · BULWARK** | BRACE | All its forms block until its next turn. |
+| | MEND PLATE | One of its forms heals a quarter of its health. |
+| | RETORT | The one of yours that last hit one of its forms cannot block or move next turn. |
+| **Toxic · BLIGHT** | SPREAD | A harmful status on one of yours is copied onto another. |
+| | LINGER | Every harmful status on yours lasts one turn longer. |
+| | LEECH | It draws a card for each harmful status on yours (3 at most). |
+| **Electric · CHANNELER** | STORE | Energy on its forms does not lapse this turn. |
+| | TAP | One of its forms gains 2 electric energy. |
+| | DISCHARGE | A form holding 3 energy or more acts twice this turn. |
+| **Flux · TRICKSTER** | SHIFT | Two fighters trade hexes (its own, or one of its and one of yours). |
+| | LURE | One of yours is pulled 2 hexes toward its forms. |
+| | VANISH | A hurt form cannot be aimed at until its next turn. |
+| **Water · TIDE** | FLOOD TIDE | Every one of yours is pushed a hex back. |
+| | RINSE | Every harmful status on its forms is washed off. |
+| | UNDERCURRENT | Each of its forms may move without spending its action. |
+| **Blossom · WARDEN** | BLOOM | All its forms heal 15%. |
+| | ROOT | One of its forms blocks and cannot be pushed until its next turn. |
+| | POLLEN | It draws 2 cards. |
+
+- **The final, the Crystal** (the owner: "The Crystal itself", `DEALT-CARDS.md` §6.4.72): its forms, deck and options are not drafted.
+- **The tutorial's battle** is the fire Challenger's (the owner: "The first real Challenger"): it replaces the Crystal's defence there; a loss costs nothing (§5.13).
+
 ## 3. How it fits the new card system
+### 2.11 The Challengers' own options (the agent's drafts, 2026-12-04, at the owner's "Draft them now"; none approved)
+**The frame is the owner's** (`DEALT-CARDS.md` §6.4.68): each Challenger has options of its own, a set by its style, paid with three power levels a battle, as the cube's are (`INSTINCT-BATTLES.md` §5d). **The agent's:** three per style, one played a round at most; each usable from an Instinct level the robot has earned (the levels to be set with the build). Several mirror the cube's, so what you learn against a robot you can do yourself.
+
+| Style | Option | What it does |
+|---|---|---|
+| **Fire · VANGUARD** | WAR DRUM | Its forms' attacks do 25% more this turn. |
+| | FORCED MARCH | One of its forms moves without spending its action. |
+| | STOKE | One of its forms gains 2 fire energy. |
+| **Ice · HUNTER** | LOCK ON | Marks the one of yours with least health: its forms hit it for 25% more this turn. |
+| | COLD SNAP | One of yours is slowed. |
+| | TRACK | Its next tactic card this turn costs no energy. |
+| **Core · BULWARK** | BRACE | All its forms block until its next turn. |
+| | MEND PLATE | One of its forms heals a quarter of its health. |
+| | RETORT | The one of yours that last hit one of its forms cannot block or move next turn. |
+| **Toxic · BLIGHT** | SPREAD | A harmful status on one of yours is copied onto another. |
+| | LINGER | Every harmful status on yours lasts one turn longer. |
+| | LEECH | It draws a card for each harmful status on yours (3 at most). |
+| **Electric · CHANNELER** | STORE | Energy on its forms does not lapse this turn. |
+| | TAP | One of its forms gains 2 electric energy. |
+| | DISCHARGE | A form holding 3 energy or more acts twice this turn. |
+| **Flux · TRICKSTER** | SHIFT | Two fighters trade hexes (its own, or one of its and one of yours). |
+| | LURE | One of yours is pulled 2 hexes toward its forms. |
+| | VANISH | A hurt form cannot be aimed at until its next turn. |
+| **Water · TIDE** | FLOOD TIDE | Every one of yours is pushed a hex back. |
+| | RINSE | Every harmful status on its forms is washed off. |
+| | UNDERCURRENT | Each of its forms may move without spending its action. |
+| **Blossom · WARDEN** | BLOOM | All its forms heal 15%. |
+| | ROOT | One of its forms blocks and cannot be pushed until its next turn. |
+| | POLLEN | It draws 2 cards. |
+
+- **The final, the Crystal** (the owner: "The Crystal itself", `DEALT-CARDS.md` §6.4.72): its forms, deck and options are not drafted.
+- **The tutorial's battle** is the fire Challenger's (the owner: "The first real Challenger"): it replaces the Crystal's defence there; a loss costs nothing (§5.13).
+
 ## 3. How it fits the new card system
 - **It is the source of a growing deck:** packs and signature cards are what Instinct's "a deck the player builds over time" (`INSTINCT-BATTLES.md` §2.1) needs.
 - **Signature cards are tactic cards of the challenger's style:** an archetype's best cards are earned, not bought.

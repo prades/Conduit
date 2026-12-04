@@ -409,4 +409,11 @@ The owner gave the page's link on 2026-12-04. It is marked there "APPROVED DESIG
     - **No melee for the cube** ("No melee ignore it", of "or Malay", first answered "Or melee"): the cube plays one option a round, nothing more. *Closes §6.4.66's note.*
     - **Rare cards can change the combo rules** ("Yes, rare cards can"; passed over: fixed rules; subclasses and options only). SHOWDOWN (§5d) is one such.
 71. **The Player cards change the cube's options** (2026-12-04, asked how the kept Player cards tie into the new battles: "They change the options"; passed over: outside battles only, decide later): a Player card worn by the cube changes or strengthens one of its four options. **Not designed:** which card does what to which option (18 kits, `UNIVERSAL-AND-PLAYER-CARDS.md`). *Answers `INSTINCT-BATTLES.md` §11.7 in direction.*
+72. **Eight more answers** (2026-12-04, two question boxes):
+    - **The cube's options keep the drafted Instinct levels and costs for the first build** ("Go with the draft"), to revisit after a playtest (`INSTINCT-BATTLES.md` §5d).
+    - **Outside a battle, a creature that reaches you starts a card battle** ("They start a card battle"; passed over: they ignore the cube; they knock it back): it never does damage outside one.
+    - **The repair kit and GUARD are removed** ("Remove both"), with the cube's health. **Decided, not built** (`PLAYER-COMBAT.md`).
+    - **The whole squad down: back to the Crystal with you** ("Back to the Crystal with you"; passed over: as today; a cost): the cube is sent back too. *Changes* `CARD-BATTLES.md` §2.23.
+    - **The Circuit's final Challenger is the Crystal itself** ("The Crystal itself"); **the tutorial's robot battle is the first real Challenger** ("The first real Challenger"), the fire robot of `FACILITY-CIRCUIT.md` §2.8.
+    - **The Challengers' options and the Player cards' changes are to be drafted now** ("Draft them now", both): `FACILITY-CIRCUIT.md` §2.11, `INSTINCT-BATTLES.md` §5e.
 
