@@ -300,7 +300,7 @@ function _cbKillText() {
     for (const a of _cb.foes) { if (!a || !a.dead || a._cbXpSaid) continue; a._cbXpSaid = true; if (a.noReward) continue;
         const n = killXp(a); if (n > 0) floatingTexts.push({ world: true, x: a.x, y: a.y, text: "+" + n + " XP", color: "#ffe733", size: CARD_BATTLE.killText.size, life: CARD_BATTLE.killText.life, vy: -0.02, _cbBig: true }); }
 }
-function cardBattleEnd() { if (_cb.phase === "off" || _cb.phase === "end") return false; _cb.intro = null; _cbBlockClear(); _cbFocusClear(); _cbFoeBlockClear();
+function cardBattleEnd() { if (_cb.phase === "off" || _cb.phase === "end") return false; _cb.fights = (_cb.fights || 0) + 1; _cb.intro = null; _cbBlockClear(); _cbFocusClear(); _cbFoeBlockClear();   // (_cb.fights: the battles over, for SOAKED's roll, _cbSoakLoses)
     if (_cb.antStart) { _cb.antStart = false; _cbAnts.at = _cbF(); _cbAnts.place = _cbAntPlace(); }   // (THE ANTS' LIMIT, §2.84: its 5 minutes from here, and the place it left you in)
     _cbKillText();   // (the last kill's experience, as the battle ends)
     if (typeof cardShapeStays === "function") cardShapeStays("end");   // (the areas that stay close, and the draws and bracing end: §2.48)
@@ -1242,7 +1242,7 @@ function _cbNextFoe() {
         if (!prey) continue;
         T.walk = null; T.wi = 0; T.arrived = 0; T.sp = false; T.spOn = false; T.spEnd = 0; T.anc = null; T.lost = 0;
         // HELD BY A STATUS (§2.52): stunned, asleep or frozen, it loses its turn (RUN's last hit too); glitched, it may walk but neither bite nor start its special
-        const held = a.frozen ? "FROZEN" : a.asleep > 0 ? "ASLEEP" : a.stunned > 0 ? "STUNNED" : null, glitch = a.glitched > 0;
+        const held = a.frozen ? "FROZEN" : a.asleep > 0 ? "ASLEEP" : a.stunned > 0 ? "STUNNED" : _cbSoakLoses(a) ? "SOAKED" : null, glitch = a.glitched > 0;   // (SOAKED: a chance, _cbSoakLoses)
         if (held) { _cbLose(T, held); return; }
         if (!T.run && !glitch && _cbFoeBlocks(a)) {   // ENEMIES BLOCK TOO: its turn is a block (half damage till its next turn), marked on it
             a._cbBlock = true; if (typeof elementEffects !== "undefined") elementEffects.push({ type: "ring", x: a.x, y: a.y, radius: 0.8, color: CARD_BATTLE_BLOCK.col, life: 30 });
@@ -1269,7 +1269,15 @@ CARD_BATTLE.showAll = true;
 // STUNNED or SLOWED, as an enemy's is (_cbNextFoe); a charge it has waits for its next turn. The status is spent on that turn (_cbHeldSpend), so it costs one turn however long its timer was. A slow is
 // one that holds it back (a factor under 1: a Technician's floor that speeds yours up is not one). Not you (no robot aims at you: docs/FACILITY-CIRCUIT.md §5). (A glitch does nothing to yours until
 // energy is placed in the fight: the owner, "Nothing until step 3", docs/INSTINCT-BATTLES.md step 3.)
-function _cbHeldWord(f) { return !f || (typeof player !== "undefined" && f === player) ? null : f.stunned > 0 ? "STUNNED" : f.slowed > 0 && f.slowFactor < 1 ? "SLOWED" : null; }
+// SOAKED, a chance to lose its turn (the owner, 2026-12-04: "and a chance to lose an action point"; asked: 25%, "Each turn while soaked"; js/combat.js SOAKED): rolled once in each of its turns while
+// it is soaked, kept for that turn (the banner asks again each frame), for one of yours here and for an enemy in _cbNextFoe. The soak stays: it is not spent, as a stun or a slow is.
+function _cbSoakLoses(u) {
+    if (!u || !(u.soaked > 0) || typeof SOAKED === "undefined") return false;
+    const k = (_cb.fights || 0) * 1e4 + _cb.round * 2 + (_cb.turn && _cb.turn.who === "foe" ? 1 : 0);   // (this battle, this round, this side's turn)
+    if (u._soakRollAt !== k) { u._soakRollAt = k; u._soakLost = Math.random() < SOAKED.turnChance; }
+    return u._soakLost;
+}
+function _cbHeldWord(f) { return !f || (typeof player !== "undefined" && f === player) ? null : f.stunned > 0 ? "STUNNED" : f.slowed > 0 && f.slowFactor < 1 ? "SLOWED" : _cbSoakLoses(f) ? "SOAKED" : null; }
 function _cbHeldSpend(f) { const w = _cbHeldWord(f); if (w) { f.stunned = 0; if (f.slowed > 0 && f.slowFactor < 1) f.slowed = 0; } return w; }
 function _cbWaitBeat() {
     const T = _cb.turn; if (!CARD_BATTLE.showAll || !T || T.who !== "you") return false; const f = _cbCurrent(); if (!f || (typeof player !== "undefined" && f === player)) return false;
@@ -2018,4 +2026,4 @@ function _cbYouThumb(cv, col) {
     g.fillStyle = "#3dffb0"; g.fillRect(w * 0.28, h * 0.42, w * 0.16, h * 0.07); g.fillRect(w * 0.56, h * 0.42, w * 0.16, h * 0.07);   // (its two eyes)
     g.fillStyle = col || "#ffb347"; g.fillRect(w * 0.4, h * 0.78, w * 0.2, h * 0.08);   // (its neck)
 }
-function cardBattleReset() { _cb.conduitPick = null; _cbBlockClear(); _cbFocusClear(); _cbFoeBlockClear(); if (_cb.decks) _cb.decks.clear(); _cb.intro = null; _cb.antStart = false; _cbAnts.n = 0; _cbAnts.at = -1e9; _cbAnts.place = null; _cb.youActed = false; _cb.shooting = false; _cb.serums = []; _cb.snap = false; if (typeof cardShapeStays === "function") cardShapeStays("end"); if (typeof cardUltEnd === "function") cardUltEnd(); _cbActEnd(); _cb.turn = null; _cb.pushQ = []; _cb.grudge = new Map(); _cb.cd.clear(); _cb.round = 0; if (_cb.acted) _cb.acted.clear(); if (_cb.charge) _cb.charge.clear(); _cb.slots = new Map(); _cb.lay = null; _cb.squad = null; _cb.out = new Set(); _cb.phase = "off"; _cb.foes = []; _cb.k = 0; _cb.black = 0; _cb.target = null; _cbDom(); }
+function cardBattleReset() { _cb.fights = (_cb.fights || 0) + 1; _cb.conduitPick = null; _cbBlockClear(); _cbFocusClear(); _cbFoeBlockClear(); if (_cb.decks) _cb.decks.clear(); _cb.intro = null; _cb.antStart = false; _cbAnts.n = 0; _cbAnts.at = -1e9; _cbAnts.place = null; _cb.youActed = false; _cb.shooting = false; _cb.serums = []; _cb.snap = false; if (typeof cardShapeStays === "function") cardShapeStays("end"); if (typeof cardUltEnd === "function") cardUltEnd(); _cbActEnd(); _cb.turn = null; _cb.pushQ = []; _cb.grudge = new Map(); _cb.cd.clear(); _cb.round = 0; if (_cb.acted) _cb.acted.clear(); if (_cb.charge) _cb.charge.clear(); _cb.slots = new Map(); _cb.lay = null; _cb.squad = null; _cb.out = new Set(); _cb.phase = "off"; _cb.foes = []; _cb.k = 0; _cb.black = 0; _cb.target = null; _cbDom(); }

@@ -841,7 +841,7 @@ function measure(w, h) {
         const r = J(`(function(){ __clear(); const f = __wat('hydrastone'), g = __wat('tidestrider'), a = __foe(f.x + 1, f.y), b = __foe(f.x + 1, f.y + 1), c = __foe(f.x - 1, f.y); f.health = f.maxHealth = g.health = g.maxHealth = 1e6;
             applyDamage(f, 5, a, null, false, false, DMG_HIT_ENEMY.slashing); applyDamage(g, 5, b, null, false, false, DMG_HIT_ENEMY.slashing); f.invulnerable = 10; applyDamage(f, 5, c, null, false, false, DMG_HIT_ENEMY.slashing); f.invulnerable = 0;
             return { a: a.soaked, b: b.soaked || 0, c: c.soaked || 0, slow: a.slowed > 0, look: elementEffects.filter(e => e.type === 'soakback' && e.on === a).length }; })()`);
-        same(JSON.stringify(r), JSON.stringify({ a: J('SOAKED.frames'), b: 0, c: 0, slow: true, look: 1 }), 'soaked: the one that hit it');
+        same(JSON.stringify(r), JSON.stringify({ a: J('SOAKED.frames'), b: 0, c: 0, slow: false, look: 1 }), 'soaked (not slowed: the owner, 2026-12-04): the one that hit it');
     });
     check('RAIN DANCER: the Tidestrider\'s hit on a soaked enemy does x1.25; on a dry one, and another form\'s on a soaked one, as ever', () => {
         const r = J(`(function(){ __clear(); const keep = Math.random; Math.random = () => 0.99; try { const f = __wat('tidestrider'), h = __wat('hydrastone'), wet = __foe(f.x + 2, f.y), dry = __foe(f.x + 2, f.y + 1), wet2 = __foe(f.x + 2, f.y - 1), wet3 = __foe(f.x + 2, f.y + 2);

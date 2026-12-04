@@ -17,7 +17,7 @@ So a new line of followers, water, beside the others (fire, ice, electric, toxic
 **The Brawler's name** (the owner, 2026-11-29): **HYDRA STONE** ("It's called Hydra Stone").
 
 **The Hydra Stone's attacks** (the owner, 2026-11-29: "Waterline is called water, and and a wave splash, which would do crushing damage, and a pool attack would be nice. Like a pooling, like where he pulls things to him."):
-- **Its everyday hit: a wave splash, doing Crushing damage.** Its 25% status is a new one, **SOAKED** (the owner, 2026-11-29: "Let's make soaked mean that you're slowed and you take extra damage from electric attacks"): **slowed**, and **extra damage taken from electric attacks**. Its look, reach and numbers, and SOAKED's amounts and duration, are open (`COMBAT.md`, "Two statuses").
+- **Its everyday hit: a wave splash, doing Crushing damage.** Its 25% status is a new one, **SOAKED** (the owner, 2026-11-29: "Let's make soaked mean that you're slowed and you take extra damage from electric attacks"): ~~**slowed**, and **extra damage taken from electric attacks**~~ (superseded). **SOAKED, redefined 2026-12-04** (the owner: "Soaked is really just makes it to where you take extra damage from electric and poison and ice", "and a chance to lose an action point"; asked: 25%, "Each turn while soaked"; build `2026-11-17fr`): **no slow**; the electric, toxic and ice part of a hit on a soaked unit, and a follower's poison ticking on it, ×1.25; in a card battle a **25%** chance each turn while soaked to lose that turn, either side. Its look, reach and numbers, and SOAKED's amounts and duration, are open (`COMBAT.md`, "Two statuses").
 - **Its second attack: a pool attack that pulls enemies to it** ("a pooling, like where he pulls things to him"); the slot and the rest answered by the owner, 2026-11-29: it is its **second attack**, and enemies are **hit while they are pulled in**. Its name, damage type, reach, pull strength, damage and energy cost are open.
 - **BURNED, changed with it** (the owner, 2026-11-29: "and then let's make burned in effect where you take extra damage from physical attacks."): a burned creature also takes **extra damage from physical attacks**. Designed, not built. Answered 2026-11-29: the burn **keeps its damage tick** as well ("Keep both"); **"physical" is Slashing, Piercing and Crushing** (not Earthquake). Open: how much extra (`COMBAT.md`, "Two statuses").
 - **Its stats** (the owner, 2026-11-29): **the same as the other Brawlers**.
@@ -55,7 +55,7 @@ So a new line of followers, water, beside the others (fire, ice, electric, toxic
 - **The legs:** **three short white legs**, pointed, the body's white: **two under the body pointing back** towards the rear, and **one tail-like leg under the bubble hole**.
 - **It floats a little** above the floor, bobbing gently.
 
-**Its attacks so far** (the owner, 2026-11-29, a question box): **its everyday hit is a water jet** (it squirts a jet from its bubble hole, as the option the owner picked said); **its 25% status is SOAKED** (§2: slowed, and extra damage from electric attacks); **its utility: "Decide later"**. (The utility was later answered: "Dive through", below.)
+**Its attacks so far** (the owner, 2026-11-29, a question box): **its everyday hit is a water jet** (it squirts a jet from its bubble hole, as the option the owner picked said); **its 25% status is SOAKED** (§2: since 2026-12-04, extra damage from electric, poison and ice, and a chance to lose a turn; no slow); **its utility: "Decide later"**. (The utility was later answered: "Dive through", below.)
 
 **Its name: DIVEPOD** (the owner, 2026-11-29, a question box: the agent suggested the name and the owner picked it).
 
@@ -103,7 +103,7 @@ So a new line of followers, water, beside the others (fire, ice, electric, toxic
 
 ## 3. Must-have requirements (for when it is built)
 - [ ] The water Brawler looks as in §2 in the 3D view, beside the other Brawlers at their scale.
-- [ ] Its everyday hit is a wave splash doing Crushing damage that soaks on 25% of hits (slowed, extra damage from electric); its second attack pulls enemies to it and hits them as they are pulled; its stats are the other Brawlers'.
+- [ ] Its everyday hit is a wave splash doing Crushing damage that soaks on 25% of hits (extra damage from electric, poison and ice, and a 25% chance a turn to lose it: since 2026-12-04; the slow superseded); its second attack pulls enemies to it and hits them as they are pulled; its stats are the other Brawlers'.
 - [ ] Its arms never leave the floor; its crystals rise from the foam; the crystals read bluer than the body, and not as core's colour.
 - [ ] The water Technician looks as in §2b in the 3D view: white all over, the groove, the inlaid Hydra Stone-blue crystal, four clear portholes, no eyes, the rear bubble hole puffing bubbles, three short white legs, floating a little.
 - [ ] The water Mage looks as in §2c in the 3D view: the Rimestar's fins as six long blade legs splayed far out, the body low with a round faceted core and a low peak, ripples at the tips, the Hydra Stone-blue diamond, no eye or face.
@@ -121,7 +121,7 @@ None approved.
 - When built: the forms' model kit (`design/evolutions/forms*.js`), the bakers' table (`design/evolutions/bake.js`), the 3D view (`tools/view3d.js`), the evolutions table (`js/evolution.js`), and whatever the water element's rules touch.
 
 ## 7. Edge cases and failure behavior
-Stage 1 (§13.2): SOAKED and a burn are refreshed, never stacked; a soaked unit that already has a stronger slow (a web) keeps it; SOAKED takes on a boss, as the slow does; in a card battle SOAKED's timer counts down with the turns, as what changes what is done to a unit ("take"), its slow as its own turn ("act"). The rest: not applicable until the forms are built.
+Stage 1 (§13.2): SOAKED and a burn are refreshed, never stacked; SOAKED takes on a boss, as the slow does; in a card battle SOAKED's timer counts down with the turns, as what changes what is done to a unit ("take"). (Since `2026-11-17fr` it slows nothing, so what a stronger slow did to it no longer applies; its chance to cost a turn is rolled once in each of the unit's turns while it is soaked, and the soak is not spent by it, as a stun is.) The rest: not applicable until the forms are built.
 
 ## 8. Acceptance criteria
 - [ ] The owner sees it in the game and confirms it matches the approved sheet.
@@ -176,7 +176,7 @@ Each stage is one coherent change with its tests; each is reported to the owner 
 ### 13.2 Stage 1: the element (implemented, build `2026-11-17fi`)
 - **WATER in `ELEMENTS`** (`js/config.js`), its colour `#2f8cff` (the water's light of the approved models; the agent's, provisional), marked **`unfound`**: nothing makes it yet. It is not in `elementsFound` (no recruit, creature or pack energy), not drawn by `recruitElementPool` or `spawnFollowerAtCrystal` even with every element online, has no energy card (`energyElementOk`), and the battle tool and the roster filter leave it out until one of yours is water.
 - **Its match-ups** (`js/elements.js` `ELEMENT_MATCHUPS_EXTRA`): water beats fire; electric and bloom beat water; each both ways at the wheel's ×1.75 and ×0.7 (§13.6, flag 1). The triangles are unchanged.
-- **SOAKED** (`js/combat.js` `SOAKED`, `applySoak`): slowed (the game's slow, ×0.6) and the electric part of a hit on it ×1.25 (a plain electric hit, all of it), for 180 frames; its own timer, refreshed, never stacked; a stronger slow is kept. A form's 25% status can be `soak` (`PRIMARY_STATUS_FX.soak`: the word SOAKED), but **no form carries it yet** (stage 2). In 2D, three blue drops fall off a soaked creature.
+- **SOAKED** (`js/combat.js` `SOAKED`, `soakedMult`, `applySoak`): since `2026-11-17fr` (the owner, 2026-12-04) the electric, toxic and ice part of a hit on it ×1.25 (a plain hit of one of them, all of it) and a follower's poison ticking on it ×1.25; in a card battle a 25% chance each turn while soaked to lose that turn (`js/cardbattle.js` `_cbSoakLoses`); for 180 frames; its own timer, refreshed, never stacked. (Until then: slowed ×0.6, and only electric ×1.25; superseded.) A form's 25% status can be `soak` (`PRIMARY_STATUS_FX.soak`: the word SOAKED), but **no form carries it yet** (stage 2). In 2D, three blue drops fall off a soaked creature.
 - **BURNED, changed** (`js/combat.js` `BURN_PHYSICAL`, `js/damage.js` `dmgApply`): the tick stays; while a unit burns, the physical part of a Slashing, Piercing or Crushing hit on it does ×1.25 (inside the ×3 cap of advantages).
 - Also: a water icon (`js/icons.js`, two waves under a crest; the agent's, provisional), the INFO panel's WATER entry and the wheel's words (`js/infodex.js`), the Bible's words and numbers. Tests: `tests/damage.js` "WATER, SOAKED AND THE BURN'S CHANGE" (7 checks); `tests/conversion.js`, `tests/infodex.js` and `tests/sewerkit.js` updated for the eighth element.
 
@@ -262,5 +262,5 @@ The agent suggests 1 now (for testing) and leaves the players' way (2, 3, or the
 ### 13.7 Flags: what changes existing rules beyond the approved design
 1. **The match-ups both ways.** The owner said water is "strong against Fire" and "weak against Electric and Bloom". The game's wheel reads each pair both ways (the one beaten hits back for ×0.7), so stage 1 makes **fire hit water for ×0.7, and electric and bloom hit water for ×1.75**. For BLOOM this is a change: it was ×1 against every element and now beats water. **Approved by the owner, 2026-11-29: "Yes, both ways".**
 2. **BURNED's change reaches every burn**, not only water's: every fire form that burns (the Ember Hood, the Quillstone, EMBER SLASH, fire bombs, Cinderbrand, burning ground) now also makes physical hits on the burned creature do more. Approved by the owner ("Keep both"); the amount is the agent's.
-3. **SOAKED's electric extra stacks with the match-up**: an electric hit on a soaked water creature is ×1.75 × 1.25, inside the ×3 cap.
+3. **SOAKED's extra stacks with the match-up**: an electric hit on a soaked water creature is ×1.75 × 1.25, inside the ×3 cap (and since `2026-11-17fr` a toxic or ice hit on a soaked unit ×1.25 with its own match-up).
 4. Nothing else changes for players: no recruit, creature or card is water until stage 5.
