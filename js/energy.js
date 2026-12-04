@@ -51,9 +51,10 @@ function _energyTestOwn(f, el) { return !!f && f.testChamber === true && !!f.evo
 function energyOwn(f) { return f && f.evolved ? energySlots(f).filter(x => x === f.element).length : 0; }   // its cards of its own element (evolved)
 function energyFilled(f) { return f && f.evolved ? energySlots(f).filter(x => x).length : 0; }   // the cards in its slots, of any element (evolved): what unlocks its attacks
 function energyPower(f) { if (!f || !f.evolved || f.isFollower !== true || f.isClone) return 1; const p = ENERGY.power; return p[Math.min(energyOwn(f), p.length - 1)]; }   // the share of its hits' elemental part it deals (its cards of its own element)
-function energyAltOpen(f) { return !f || !f.evolved || f.isFollower !== true || energyFilled(f) >= ENERGY.altNeeds; }   // its second attack (an unevolved follower's BASH is not an element's: open)
-function energyAlt2Open(f) { return !f || !f.evolved || f.isFollower !== true || energyFilled(f) >= ENERGY.alt2Needs; }   // its extra attack, where its form has one (a form's moves after its first)
-function energyUltOpen(f) { return !!f && !!f.evolved && (f.isFollower !== true || energyFilled(f) >= ENERGY.ultNeeds); }   // its Ultimate (a follower's: with ENERGY.ultNeeds cards of its element)
+function _energyHandOn() { return typeof cardBattleEnergyOn === "function" && cardBattleEnergyOn(); }   // (ENERGY IN THE HAND, js/cardbattle.js: in a battle with it, the attacks are paid in energy, not opened by the slots)
+function energyAltOpen(f) { return !f || !f.evolved || f.isFollower !== true || _energyHandOn() || energyFilled(f) >= ENERGY.altNeeds; }   // its second attack (an unevolved follower's BASH is not an element's: open)
+function energyAlt2Open(f) { return !f || !f.evolved || f.isFollower !== true || _energyHandOn() || energyFilled(f) >= ENERGY.alt2Needs; }   // its extra attack, where its form has one (a form's moves after its first)
+function energyUltOpen(f) { return !!f && !!f.evolved && (f.isFollower !== true || _energyHandOn() || energyFilled(f) >= ENERGY.ultNeeds); }   // its Ultimate (a follower's: with ENERGY.ultNeeds cards of its element)
 function energyHybrids(f) { return f && f.evolved ? energySlots(f).filter(x => x && x !== f.element) : []; }   // the other elements whose hybrid attack it would have (none is designed yet)
 // what an energy slot's card is for, in words: its element (unevolved), its next attack or a hybrid (evolved)
 function energySlotRole(f, slot) {

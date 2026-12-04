@@ -4131,6 +4131,11 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Decision: all five drafts approved: SPINE-LEGGED, MOLLUSK, ELEMENTAL, DRONE, JELLY, each a passive, an Instinct hook and an energy hook (`INSTINCT-BATTLES.md` §2.7b, §5b). Numbers provisional.
 - Status: Designed; nothing built.
 
+## DECISION: Energy in the hand, step 3, built behind the same switch (2026-12-04, build `2026-11-17fs`, branch `claude/zen-cerf-3m8mq5`)
+- Context: the owner, 2026-12-04: "Step 3."
+- Decision: with `?instinct`, the owner's energy rules (§2.3, §2.9 to §2.11, §2.15) and the approved costs (§2.7a): drawn into a hand, placed for free, kept or lapsing by element, the Secondary and the Ultimate paid, no charging, +10% a matching energy. The agent's, provisional: the pool (the stock and the worn cards as copies, recycled) until the deck of step 4; one card a round and a hand of 6 at most; paying the other elements' cards first; RECHARGE kept; the strip's and the pips' look.
+- Status: Implemented; verified by `tests/cardbattle.js` and a real browser; not playtested. `INSTINCT-BATTLES.md` §9.3; `CHANGELOG.md`. The robots' side open (`FACILITY-CIRCUIT.md` §4, RI).
+
 ## DECISION: The planned turn, step 2, built behind the same switch (2026-12-04, build `2026-11-17fq`, branch `claude/zen-cerf-3m8mq5`)
 - Context: the owner, 2026-12-04: "Step 2."
 - Decision: with `?instinct`, orders held one per follower in any order, END TURN (or every follower ordered) playing them out in the order given with the camera on each, a lost target to the nearest in reach else lost (the owner's rules, §2.4, §2.15, §6.4.5). The agent's, provisional: the camera's draw (halfway, 1.15× nearer), a walk-toward order whose target is gone walking toward the nearest left, END TURN with nothing ordered doing nothing, the held card's and chip's look.

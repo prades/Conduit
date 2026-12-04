@@ -4,11 +4,16 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-04
 
-### Build `2026-11-17fs` · branch `claude/start-game-project-HSh7Z` · the Conduit cards switched off
+### Build `2026-11-17ft` · branch `claude/start-game-project-HSh7Z` · the Conduit cards switched off
 - **The ask** (the owner, 2026-12-04): "Switch them off now", of LINK, TRANSFER and GROUND, while the cube's part is redesigned as four class options opened from its head and paid with its own energy.
 - **What it does:** the cube no longer plays first with a Conduit card. A Gunslinger's SHOOT and SMASH and a Mutator's HEALING SERUM come after the followers, as before build `2026-11-17fh`; a Technomancer has no turn. The cards' code and checks stay (`CARD_BATTLE.conduit.on`).
 - **Docs:** the newcomer's guide, `CARD-GUIDE.md`, removed at the owner's word (out of date); the owner's answers of the day in `DEALT-CARDS.md` §6.4.59 to 66 and `FACILITY-CIRCUIT.md` §5.11.
 - **Verified:** the suites named in the handoff. **Not playtested. The new options are not designed; the change to the cube's three bars is decided, not built.**
+### Build `2026-11-17fs` · branch `claude/zen-cerf-3m8mq5` · energy in the hand, step 3 (behind `?instinct`)
+- **The ask** (the owner, 2026-12-04): "Step 3" of `INSTINCT-BATTLES.md`'s build plan: energy cards drawn, attached, kept or lapsing by element; Basic free, Secondary and Ultimate by cost; no charging.
+- **What it does:** with `?instinct`, a hand of energy cards is drawn one a round (the pool: the run's stock and the squad's worn cards, as copies, until the deck of step 4) and placed on a follower by a drag, no action point; its own element's energy is kept, another's lapses at the round's end; nothing placed, END TURN gives one to the highest level. The Secondary (1 to 3) and the Ultimate (5 to 9) cost energy by the approved table and are always the follower's own cards; the Basic is free; no attack charges; each matching energy left strengthens the Secondary and the Ultimate by 10%. Instinct's ENERGY upgrade draws one more a round. Off by default: nothing changes. `docs/INSTINCT-BATTLES.md` §9.3.
+- `js/cardbattle.js`, `js/energy.js` (the slots' gates open in such a battle), `js/damage.js`, `game.html`, `tests/cardbattle.js`, `tests/view3d.js`, `design/battle/`.
+- **Verified:** `tests/cardbattle.js` and a real browser; the suites in the handoff. **Not playtested; not seen on an iPad.** The robots' side is not built (`FACILITY-CIRCUIT.md` §4, RI).
 
 ### Build `2026-11-17fr` · branch `claude/friendly-thompson-w581x0` · SOAKED redefined: extra damage from electric, poison and ice, and a chance to lose a turn; no slow
 - **The ask** (the owner, 2026-12-04): "Soaked is really just makes it to where you take extra damage from electric and poison and ice", "and a chance to lose an action point"; asked how much and when: "25%", "Each turn while soaked".
