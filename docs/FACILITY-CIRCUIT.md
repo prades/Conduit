@@ -175,6 +175,15 @@ The bosses (THE ANT QUEEN, THE TOXIC ANT QUEEN, VOLTWYRM) stay their own encount
 10. **How a robot plays its deck** (§2.1, §4 RI; the owner, 2026-12-04: "selecting creatures that would do damage"): ~~always the most damage, or each style its own way?~~ *Answered: each robot a style of its own, at least one for each element ("a whole array of different play styles and tactics"; §2.8; the styles approved: "Perfect!").* Still open: does it have exactly your action points (and the top Instinct level's extra one)? Does it earn Instinct? Who makes each robot's deck (the agent drafts, the owner approves)? Does it ever play a card that does no damage (a block, a heal, energy saved up)?
 6. ~~**When to build**~~ *Answered: now, in the hexagon tile map (§2.6, §4).* Open: **how to get follower forms onto the other side** (§4): look-alikes first (enemy creatures wearing a form's body and stats, with simple attacks), the real forms done properly (every form's own attacks against you: the broad change), or wild creatures first with forms later.
 
+11. **Answered 2026-12-04 (asked one by one; `DEALT-CARDS.md` §6.4 holds the card system's):**
+    - **When in the tutorial:** once the power is back (item 2's reading confirmed). *Still open:* whether the Crystal's defence stays a fight against creatures.
+    - **A robot's forms go only for your followers,** never the cube (item 9: as built).
+    - **A robot earns Instinct too,** by the player's rules (item 10).
+    - **A robot has its own count of action points,** not exactly the player's (item 10; passed over: "Exactly mine"). *Open:* the count for each robot.
+    - **A robot plays cards that do no damage by its style** (a defensive one blocks and heals, an aggressive one only attacks; item 10).
+    - **Each robot's deck: the agent drafts, the owner approves** (item 10).
+    - **Slowed is the same for enemies** (item 8): a creature is slowed, not frozen, and a slowed enemy loses an action for a turn. **Decided, not built.**
+
 ## 6. History
 - 2026-12-04: the owner's idea; this proposal written; the owner's direction: robots that send out 1 to 3 creatures (§2.1); then four answers: follower forms, only its creatures fight, at the very start of the tutorial, nothing lost on a loss; then: once the power is back, the Crystal's defence made robots, built now in the hexagon tile map, the final later.
 - 2026-12-04, later: **a robot plays by your rules** (the owner: "make sure that whenever we begin the development or complete development of the card battles, that the robots end up having the same sort of dynamics where they have a deck and they have creatures with certain amounts of action points. And they play out the battles by selecting creatures that would do damage."): a deck, creatures with action points, choosing the plays that do damage; kept in step with every change to the card battles (§2.1; §4, the rule and stage RI); its open details §5, 10.
