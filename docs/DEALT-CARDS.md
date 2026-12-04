@@ -321,4 +321,5 @@ The owner gave the page's link on 2026-12-04. It is marked there "APPROVED DESIG
 12. **Packs hold 8 cards: 4 energy + 4 tactic.**
 13. **The worn equip family is called STYLE cards** (THORNS, FLANKER, LUCKY DRAW and the rest; "tactic card" is the deck's card alone from here).
 14. **The cube acts once a turn, like a follower, its own cards free:** SHOOT, SMASH, HEALING SERUM and the Conduit cards cost no energy; played out first, as now.
+15. **Archetype combos** (2026-12-04: "the idea you had about the style cards, and you mentioned like flanker and gambler, and those sort of things should stack up. Like if you use 2 in a row, it's a combo, and any more after that it'll be more of a combo. And we need more of those classes for cards"). *The agent's reading, to confirm:* cards of one archetype (the page's Trickster, Stalwart Bulwark; the STYLE cards' rewards, flanking, gambling) played in a row in one turn combo as same-element actions do: two make a combo, each more makes it bigger. **More archetypes are wanted.** Open: what a combo pays (an Instinct tick as the element combos do, a bonus effect of the archetype, or both).
 
