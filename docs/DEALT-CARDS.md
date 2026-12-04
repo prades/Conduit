@@ -292,3 +292,11 @@ The owner gave the page's link on 2026-12-04. It is marked there "APPROVED DESIG
 - **Mismatched energy** (above, rule 3).
 - **§6.1.9 and §6.1.10** (the turn plays out on its own; one gesture per order; targets picked for you) and **§6.1.13** (no charging) are not on the page and still stand.
 
+### 6.3 The owner's answers to §6.2's differences (2026-12-04)
+1. **No charging, confirmed:** "No charging anymore. The idea of charging will just be based on if you have the energy and if you have to wait a turn to gather the energy." A bigger attack waits only for its energy.
+2. **The name is Instinct** ("The name is going to be Instinct"). *Momentum* in §6 and §6.1 is the same thing under its first name.
+3. **The equip family's name is not settled** ("We can name it trait cards for now if you need to, but I feel like that's a weird name [...] We'll talk about number 2"). Until then: in the docs, the deck's cards are **tactic cards** (the page's meaning) and the equip family of §4.4 to §4.6 is called **the equip tactic cards** where the two could be confused; in the game nothing is renamed yet. A better name for the equip family is wanted.
+4. **A status condition is half a tick** ("knockback is like a status condition almost [...] we can think of status conditions as a half point or a half tick towards instinct level. I don't want it to be a full level, but for statuses, but you know, a half a point's good"). Putting a status on an enemy (a knockback, a burn, a slow, a poison, a glitch, a stun) earns **half an Instinct tick**; two statuses make one tick. *Open (the agent's reading, to confirm): whether every status counts or only ones named; whether a status on one of your own (a heal, a shield) counts; whether one action that attacks AND inflicts a status earns both its combo count and the half tick (the page's "no duplicate ticks for one action" rule).*
+5. **Mismatched energy: the page's rule stands** ("Keep the new idea with Notion"): §6.2.3.
+6. **Hand growth: the page's rule stands** ("keep the new idea. Supersede the old idea"): §6.2.8 and §6.2.9; §6.1.12 is superseded.
+
