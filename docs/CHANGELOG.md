@@ -7,7 +7,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 ### Build `2026-11-17fm` · branch `claude/zen-cerf-3m8mq5` · Instinct, step 1 (behind `?instinct`)
 - **The ask** (the owner, 2026-12-04): "Start step 1" of `INSTINCT-BATTLES.md`'s build plan.
 - **What it does:** with `?instinct` in the address, today's card battles have Instinct: ticks for a follower moving closer, for same-element actions in a round, and half for a harmful status on an enemy; 3 ticks a level; after the enemies' phase, a choice per level, ENERGY (every Ultimate meter +25%) or TACTIC (one more card a round): step 1's stand-ins until energy is in the hand. A strip under the banner shows the level and the pips. Off by default: nothing changes without the switch. `docs/INSTINCT-BATTLES.md` §9.1.
-- `js/cardbattle.js`, `js/combat.js`, `js/abilities.js` (the status hooks), `game.html`, `tests/cardbattle.js`, `tests/view3d.js`, `design/battle/`.
+- `js/cardbattle.js`, `js/config.js` (`enginePlan` reads `?instinct`: the address is read in that one place, `tests/engineplan.js`), `js/combat.js`, `js/abilities.js` (the status hooks), `game.html`, `tests/cardbattle.js`, `tests/view3d.js`, `design/battle/`.
 - **Verified:** `tests/cardbattle.js` and a real browser; the suites in the handoff. **Not playtested; not seen on an iPad.**
 
 ### Build `2026-11-17fl` · branch `claude/zen-cerf-3m8mq5` · a primary attack's status is worded as the chance it is

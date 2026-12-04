@@ -1514,8 +1514,8 @@ function cardBattleCover(target, source) {   // COVER: the follower that takes t
 //              Step 1's stand-ins, with today's cards (the energy hand is step 3): ENERGY fills every follower's Ultimate meter by INSTINCT.energy; TACTIC deals every follower one more card a round for
 //              the rest of the battle. The top level's extra action point (§2.5, level 5) comes with the action points of step 2.
 //   THE STRIP  under the turn's banner: INSTINCT · LV n · the ticks toward the next as pips. A tick earned says +1 (or +½) over the squad.
-// THE SWITCH: CARD_BATTLE.instinct, off unless the address has ?instinct (the owner: off until he says otherwise); the tests turn it on. Every number is the agent's, provisional, but the owner's 3 ticks a level and the half tick.
-CARD_BATTLE.instinct = (() => { try { return /[?&]instinct\b/.test(typeof window !== "undefined" && window.location ? window.location.search || "" : ""); } catch (e) { return false; } })();
+// THE SWITCH: CARD_BATTLE.instinct, off unless the address has ?instinct (js/config.js enginePlan; the owner: off until he says otherwise); the tests turn it on. Every number is the agent's, provisional, but the owner's 3 ticks a level and the half tick.
+CARD_BATTLE.instinct = typeof ENGINE_PLAN !== "undefined" && !!ENGINE_PLAN && ENGINE_PLAN.instinct === true;   // (js/config.js enginePlan reads the address; nothing else does)
 const INSTINCT = { perLevel: 3, status: 0.5, energy: 25, hands: 3, archetype: { brawler: "fire", sniper: "electric", camper: "core" } };
 function _cbInstFresh() { return { ticks: 0, level: 0, pending: 0, el: {}, hand: 0, picks: [] }; }
 _cb.inst = _cbInstFresh();

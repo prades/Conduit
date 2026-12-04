@@ -67,7 +67,8 @@ function enginePlan(protocol, search) {
     // owner, 2026-11-27: "I'm ready to make the low cam version of the game the full game"): the plain address over the web gets it, and ?cam=low names it anywhere; ?cam=iso is the camera as
     // it was (the game's own, from above), the way back.
     const cam = view3d && !/[?&]cam=iso(?:&|$)/.test(s) && (plain || /[?&]cam=low(?:&|$)/.test(s)) ? "low" : null;
-    return { view3d, cards: view3d && (bat ? bat === "cards" : plain || /[?&]cards\b/.test(s)), plain, cam };
+    // INSTINCT (build 2026-11-17fm; docs/INSTINCT-BATTLES.md §9.1): ?instinct turns step 1 on in the card battles (js/cardbattle.js CARD_BATTLE.instinct reads it from here: the address is read in this one place)
+    return { view3d, cards: view3d && (bat ? bat === "cards" : plain || /[?&]cards\b/.test(s)), plain, cam, instinct: /[?&]instinct\b/.test(s) };
 }
 const ENGINE_PLAN = enginePlan(typeof location !== "undefined" && location ? location.protocol : "", typeof location !== "undefined" && location ? location.search : "");
 // THE MODE BUTTON's choice (js/cardbattle.js cardBattleModeSet; the owner, 2026-11-23: "HUD button"), kept on this device: it wins over the plain address, not over one that names the fights (?battles=, ?cards)
