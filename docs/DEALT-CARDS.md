@@ -408,4 +408,5 @@ The owner gave the page's link on 2026-12-04. It is marked there "APPROVED DESIG
     - **SHOOT costs a power level only** ("Power level only"): no ammunition in card battles.
     - **No melee for the cube** ("No melee ignore it", of "or Malay", first answered "Or melee"): the cube plays one option a round, nothing more. *Closes §6.4.66's note.*
     - **Rare cards can change the combo rules** ("Yes, rare cards can"; passed over: fixed rules; subclasses and options only). SHOWDOWN (§5d) is one such.
+71. **The Player cards change the cube's options** (2026-12-04, asked how the kept Player cards tie into the new battles: "They change the options"; passed over: outside battles only, decide later): a Player card worn by the cube changes or strengthens one of its four options. **Not designed:** which card does what to which option (18 kits, `UNIVERSAL-AND-PLAYER-CARDS.md`). *Answers `INSTINCT-BATTLES.md` §11.7 in direction.*
 

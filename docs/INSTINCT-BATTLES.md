@@ -403,7 +403,7 @@ Each subclass keeps its damage row (`COMBAT.md` §7) and gets **a trait of its o
 ## 11. Open questions
 1. ~~The built twelve's element~~ (settled: each carries its archetype's element, §2.6; the sorting into VANGUARD, CHANNELER and BULWARK still the agent's).
 5. The Notion page's "battle prototype": a separate page or app, not in the repository (§6.4.48); where, to be given.
-7. The Player cards (kept for now, §2.8): how they tie into the new system.
+7. The Player cards (kept for now, §2.8): **they change the cube's options** (the owner, 2026-12-04, `DEALT-CARDS.md` §6.4.71); which card does what is not designed.
 *Answered 2026-12-04, the second round (`DEALT-CARDS.md` §6.4.23 to 28): +10% per matching energy; costs by a balance pass; riders and a few STYLE cards give a primary its element; packs double in price, the equip cards among the 4 non-energy slots; archetypes are elements, eight of them; a second action point from a rare card and at the top Instinct level.*
 8. ~~WARDEN and heal cards~~ *(answered 2026-12-04: heal cards are back, WARDEN returns as drafted; `DEALT-CARDS.md` §6.4.61)*.
 9. ~~"The warden style cards"~~ *(answered: the worn STYLE cards; §6.4.62)*.
