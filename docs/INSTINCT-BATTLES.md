@@ -180,7 +180,18 @@ Every lever the new battle has, as the rules of §2 leave it. A card, a STYLE ca
 11. **The enemies:** their turn after the play-out; they block; their wind-ups; their statuses; their pushes. Levers: a card that reads their next move, forces a target, skips one's turn.
 12. **The fields the Ultimates leave** (`CARD-BATTLES.md` §2.64): shields, walls, storms on the battle's clock. Levers: a card that extends, moves or ends a field.
 13. **Health:** damage, the Ultimate's refund, LAST STAND's threshold, a follower down (energy lost). Heal cards set aside (§6.4.16). Levers, later: heal, shield, revive.
+15. **Chance** (§5c): the rolls of statuses, procs, GAMBLER, the enemies' block; LUCK as a stat cards raise or bend.
 14. **Outside the battle:** evolution by an energy card at level 8; decks built on the CARDS screen; packs of 8 (4 energy); STYLE cards worn in two slots; the collection. Levers: a card that is also a STYLE card, a deck that rewards a squad of one element.
+
+## 5c. Luck (the owner's direction, 2026-12-04, `DEALT-CARDS.md` §6.4.51; the agent's drafts, none approved)
+**The ask:** a primary attack's status is a one-in-four chance (as built: 25% a hit, each hit its own roll), and **cards that influence chance**: a luck system.
+**The rolls there are to bend** (the game's, today): a primary's status (25%; SUNDEW 100%, FROST MAW 50%); an equip card's "15% per hit to burn" and its kin (Pack 1's Precision cards, the species' Precision cards); GAMBLER's 60% or 160%; the enemies' block (a tank 35%, a striker 15%); BLIND's miss; a crit, if one is ever made. In the new battle also: the Ultimate's old draw by its meter is gone, so luck does not touch the deal unless a card says so.
+**The system, proposed:** every follower has **LUCK**, 0 by default, a number of percentage points added to each of its chance rolls (+10 LUCK: a primary's status 35%, CINDERBRAND 25%, GAMBLER's high roll 60%); the squad's **FORTUNE** adds to everyone's. Shown as a small die on the follower's card. Luck also lowers an enemy's rolls against it by the same points (its block, its own statuses).
+**Cards, drafted:**
+- STYLE: **FOUR-LEAF** (+10 LUCK, Refined), **RABBIT'S FOOT** (+20 LUCK, Prototype), **LOADED DICE** (GAMBLER's high roll is 75%, not 50%), **CHARMED** (an enemy's rolls against it −15), **JINX** (its hits lower the enemy's LUCK by 10 a turn, stacking).
+- Tactic: **LUCKY STRIKE** (cost 1, electric CHANNELER: its next primary's status is certain), **FORTUNE'S FAVOUR** (cost 2, light BEACON when LIGHT exists; until then any: the squad has +20 FORTUNE this turn), **SNAKE EYES** (cost 1, toxic BLIGHT: one enemy's next roll fails), **HOT STREAK** (cost 2, fire VANGUARD: each status it lands this turn adds +10 LUCK to it for the battle, to +30).
+- An energy card with a rider: **LUCKY PENNY** (= 1 of its element; placed: +5 LUCK for the battle).
+*Open: the numbers; whether LUCK touches Instinct (a status landed by luck still earns its half tick: yes, the agent reads); whether the enemies have luck of their own.*
 
 ## 5b. Subclass identities for the new battle (drafted 2026-12-04 at the owner's ask, "draft sort of archetypes for the mollusks and all the different subclasses, and give them all unique characteristics that have to deal with the new card battle dynamics"; **approved, all five: "Those are good, keep all five"**, §6.4.44; the numbers provisional)
 Each subclass keeps its damage row (`COMBAT.md` §7) and gets **a trait of its own in the card battle**: a passive, an Instinct hook, an energy hook. One idea each per lever, so a subclass reads at a glance.
