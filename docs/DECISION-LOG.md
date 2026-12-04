@@ -4131,7 +4131,7 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Decision: all five drafts approved: SPINE-LEGGED, MOLLUSK, ELEMENTAL, DRONE, JELLY, each a passive, an Instinct hook and an energy hook (`INSTINCT-BATTLES.md` §2.7b, §5b). Numbers provisional.
 - Status: Designed; nothing built.
 
-## DECISION: Instinct's battles are the game's battles, no switch (2026-12-04, build `2026-11-17ft`, branch `claude/zen-cerf-3m8mq5`)
+## DECISION: Instinct's battles are the game's battles, no switch (2026-12-04, build `2026-11-17fu`, branch `claude/zen-cerf-3m8mq5`)
 - Context: the owner, 2026-12-04, after steps 1 to 3 were on main behind `?instinct`: "Instinct in main no switch."
 - Decision: the plain address over the web gets Instinct's built steps, by the same rule that gives it the 3D view and the card battles (`js/config.js` `enginePlan`). `?instinct=off` is the way back (the agent's, on the pattern of `?engine=2d` and `?cam=iso`); off the web the plain address stays as it was, `?instinct` names it there.
 - Supersedes: "off until he says otherwise" (`2026-11-17fn`, `fq`, `fs`).

@@ -6,7 +6,7 @@
 
 // The build this file belongs to — the same as window.__PAGE_BUILD and the
 // ?v= on every script tag in game.html (the boot check compares them).
-const BUILD_VERSION = "2026-11-17ft";
+const BUILD_VERSION = "2026-11-17fu";
 // The address a picture is loaded from, by its .png path (build 2026-11-11c; tools/images.js): the one js/imgmap.js names (the picture's lossless WebP copy where that is smaller) with a
 // fingerprint of the picture, so a new build does not make a player download every picture again; a picture the map does not have yet: its path and the build.
 function imgSrc(p) { const m = typeof IMG_MAP !== "undefined" ? IMG_MAP[p] : undefined; return m || p + "?v=" + BUILD_VERSION; }
@@ -68,7 +68,7 @@ function enginePlan(protocol, search) {
     // it was (the game's own, from above), the way back.
     const cam = view3d && !/[?&]cam=iso(?:&|$)/.test(s) && (plain || /[?&]cam=low(?:&|$)/.test(s)) ? "low" : null;
     // INSTINCT (docs/INSTINCT-BATTLES.md §9; js/cardbattle.js CARD_BATTLE.instinct, .plan and .energy read it from here: the address is read in this one place). From build 2026-11-17fn to fs
-    // ?instinct turned its steps on. THE GAME'S BATTLES since build 2026-11-17ft (the owner, 2026-12-04: "Instinct in main no switch"): the plain address over the web has them, ?instinct names
+    // ?instinct turned its steps on. THE GAME'S BATTLES since build 2026-11-17fu (the owner, 2026-12-04: "Instinct in main no switch"): the plain address over the web has them, ?instinct names
     // them anywhere (?engine=3d&battles=cards&instinct is the players' game off the web), and ?instinct=off is the card battles as they were, the way back.
     const instinct = !/[?&]instinct=off(?:&|$)/.test(s) && (plain || /[?&]instinct\b/.test(s));
     return { view3d, cards: view3d && (bat ? bat === "cards" : plain || /[?&]cards\b/.test(s)), plain, cam, instinct };
