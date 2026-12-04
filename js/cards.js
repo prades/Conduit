@@ -584,7 +584,8 @@ let equipPlayer = [null, null];    // the player's slots
 function equipReset() {            // a fresh game (js/facilityplay.js facilityResetState): the collection stays, the rest begins empty
     equipHand = equipDev === "all" ? Object.keys(equipCards()) : []; equipFound = []; equipPackLast = null; equipPlayer = [null, null]; equipCredits = 0; equipShelf = { ids: [], until: 0 };
     _equipAuraHeld = []; _equipAuraRings = [];   // (the auras: the next tick finds them again)
-    if (typeof energyReset === "function") energyReset();   // the run's ENERGY CARDS (js/energy.js): NEW GAME clears them (the owner: "The run's")
+    if (typeof energyReset === "function") energyReset();
+    if (typeof deckReset === "function") deckReset();   // the run's decks and tactic cards (js/decks.js)   // the run's ENERGY CARDS (js/energy.js): NEW GAME clears them (the owner: "The run's")
 }
 function equipInHand(id) { return equipHand.indexOf(id) >= 0; }
 function equipIsFound(id) { return equipFound.indexOf(id) >= 0; }

@@ -86,6 +86,7 @@ The idea: the cube is the conduit, so its cards do nothing to an enemy by themse
 4. Unique attacks per creature, creature by creature.
 
 ### 4.1 Step 1 as built (build `2026-11-17et`; the owner, 2026-11-29: "1 yes, and yes")
+*Superseded in the game's battles since build `2026-11-17fv` (`INSTINCT-BATTLES.md` §9.5): with the deck on, no follower is dealt a hand of its own; its Basic, Secondary, Ultimate and MOVE are always its cards, BLOCK and the chance cards come from the run's deck as tactic cards, and the Ultimate is paid with energy (§9.3). This deal still runs with `?instinct=off`.*
 - **The deck** (`js/cardbattle.js` THE DEAL, `CARD_BATTLE.deal`): a follower's basic attack ×3, its second attack ×2 (each of two ×1), BLOCK ×2. Made as its first hand is dealt; a new battle, a new deck.
 - **The deal:** as each of your rounds begins every follower is dealt **3**; its cards are those three and **MOVE**, always there and last. Only a dealt card (or MOVE) can be played. The hand goes to its discards as the next is dealt; the deck spent, the discards are shuffled back in.
 - **A recharging card is not dealt** (the owner: "1 yes"): a second attack still on its recharge is passed over and another dealt in its place. The recharge and the classes' charge (`CARD-BATTLES.md` §2.19, §2.55) are as they were.

@@ -44,7 +44,8 @@ function facilitySaveCollect() {
             cv: 2, cstep: S.cstep, tally: S.tally, ck0: S.ck0, cr0: S.cr0, cstages: S.cstages || {} } : null,   // (cstep, tally, ck0, cr0: the class's stage, js/tutorial.js; cstages: the others', put away; cv: the stages' steps as they are since build 2026-11-17at, facilitySaveCStep)
         followers: followerRosterSnapshot(),
         cards: typeof equipSaveCollect === "function" ? equipSaveCollect() : null,   // the run's hand of equip cards and the player's two slots (js/cards.js; the collection is its own key, which NEW GAME leaves alone)
-        energy: typeof energySaveCollect === "function" ? energySaveCollect() : undefined,   // the run's ENERGY CARDS not in a slot (js/energy.js): NEW GAME clears them
+        energy: typeof energySaveCollect === "function" ? energySaveCollect() : undefined,
+        decks: typeof deckSaveCollect === "function" ? deckSaveCollect() : undefined,   // the run's decks and the tactic cards it owns (js/decks.js): NEW GAME begins them again   // the run's ENERGY CARDS not in a slot (js/energy.js): NEW GAME clears them
         dna: typeof getDNA === "function" ? getDNA() : {},   // the splices the Clone Bay spends (js/clone.js)
         clones: cloneRosterSnapshot(),   // the clones: alive, or waiting at the Crystal to come back
         bodies: typeof cloneBodiesSnapshot === "function" ? cloneBodiesSnapshot() : [],   // the Mutator's fallen clone, a follower fallen for good, a capsule on the floor (js/mutator.js, js/specimen.js)
@@ -134,7 +135,8 @@ function facilitySaveApply(d) {
     if (typeof potionApply === "function") potionApply(d.potion);   // the potion in hand (after the pack: one no longer in the pack is not in hand), the discount owed
     if (typeof sqApply === "function") sqApply(d.sidequest);        // Side Quest back in his passage, the gate open again, the talk where it was
     if (d.dna && typeof d.dna === "object" && typeof dnaApply === "function") dnaApply(d.dna);
-    if (typeof energySaveApply === "function") energySaveApply(d.energy);   // the run's ENERGY CARDS (js/energy.js; a game saved before them has none)
+    if (typeof energySaveApply === "function") energySaveApply(d.energy);
+    if (typeof deckSaveApply === "function") deckSaveApply(d.decks);   // the run's decks (js/decks.js; a game saved before them: the starting tactic cards, a first deck at the first battle)   // the run's ENERGY CARDS (js/energy.js; a game saved before them has none)
     if (typeof equipSaveApply === "function") equipSaveApply(d.cards);   // the hand and the player's slots (a game saved before the cards has none: the hand is empty; the followers' own cards came back with them)
     if (Array.isArray(d.clones)) cloneRosterApply(d.clones);
     if (Array.isArray(d.bodies) && typeof cloneBodiesApply === "function") cloneBodiesApply(d.bodies);
