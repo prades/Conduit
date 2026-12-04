@@ -24,7 +24,7 @@ function enginePlan(protocol, search) {
     const plain = eng === null && protocol === "https:" && !/[?&]attract\b/.test(s);
     const view3d = eng === "3d" || plain;
     const cam = view3d && !/[?&]cam=iso(?:&|$)/.test(s) && (plain || /[?&]cam=low(?:&|$)/.test(s)) ? "low" : null;
-    return { view3d, cards: view3d && (bat ? bat === "cards" : plain || /[?&]cards\b/.test(s)), plain, cam };
+    return { view3d, cards: view3d && (bat ? bat === "cards" : plain || /[?&]cards\b/.test(s)), plain, cam, instinct: /[?&]instinct\b/.test(s) };
 }
 const ENGINE_PLAN = enginePlan(typeof location !== "undefined" && location ? location.protocol : "", typeof location !== "undefined" && location ? location.search : "");
 try {
@@ -30247,12 +30247,7 @@ function cardBattleCover(target, source) {
         }
     return null;
 }
-CARD_BATTLE.instinct = (() => { try {
-    return /[?&]instinct\b/.test(typeof window !== "undefined" && window.location ? window.location.search || "" : "");
-}
-catch (e) {
-    return false;
-} })();
+CARD_BATTLE.instinct = typeof ENGINE_PLAN !== "undefined" && !!ENGINE_PLAN && ENGINE_PLAN.instinct === true;
 const INSTINCT = { perLevel: 3, status: 0.5, energy: 25, hands: 3, archetype: { brawler: "fire", sniper: "electric", camper: "core" } };
 function _cbInstFresh() { return { ticks: 0, level: 0, pending: 0, el: {}, hand: 0, picks: [] }; }
 _cb.inst = _cbInstFresh();
