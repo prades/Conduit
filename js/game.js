@@ -752,6 +752,8 @@ function clearFrame() {
 // ─────────────────────────────────────────────────────────
 // The order is the order things need: the page's controls first, then the logic (the player, the creatures, the dead, the effects), then the drawing (the floor and everything standing on it, depth-sorted,
 // then the overlays, then the panels). gameLoop runs it 60 times a second; a step with no picture (a slow device catching up) runs the logic into a null context (_simStep).
+// a follower's shot's landing and hit: as the robots' side when it is a robot's form's (js/circuit.js, js/helpers.js sideAct); else as ever
+function _shotSide(red, fn) { return red ? sideAct("red", fn) : fn(); }
 function render() {
     if (typeof toolboxTick === "function" && typeof frame !== "undefined" && frame % 30 === 0) toolboxTick();
     if (typeof mixToolRender === "function" && typeof frame !== "undefined" && frame % 6 === 0) mixToolRender(false);   // the battle tool follows its flag (js/mixtool.js)
@@ -1353,7 +1355,8 @@ function render() {
     followerProjectiles = followerProjectiles.filter(p => {
         if (p.ox === undefined) { p.ox = p.x; p.oy = p.y; }   // (where it was fired: a shot passes over the shooter's own cover, js/facility.js facilityShotStop)
         p.x += p.vx; p.y += p.vy; p.life--;
-        if (p.targetsGreen && typeof techShieldStopsShot === "function" && techShieldStopsShot(p)) return false;   // an enemy's shot stops at a Photonic Shield (js/techabilities.js); yours go through
+        const _red = typeof isRivalFollower === "function" && isRivalFollower(p.source);   // A ROBOT'S FORM'S SHOT (js/circuit.js): it lands and hits as the robots' side (js/helpers.js sideAct): on yours
+        if ((p.targetsGreen || _red) && typeof techShieldStopsShot === "function" && techShieldStopsShot(p)) return false;   // an enemy's shot stops at a Photonic Shield (js/techabilities.js); yours go through
         // A SHOT THAT TRAVELS STOPS AT A WALL OR AT COVER, either side's (Milestone Two; the owner, 2026-11-06: "Walls stop shots", cover "Stops shots", "Shoot over own cover"): a small spark where it
         // stops; one that lands where it ends (HEXFIRE) lands on its own side of what stopped it. A lob (an arc) flies over everything, as before.
         if (!p.arcData && !p.noHitDetect && typeof facilityShotStopAt === "function") {
@@ -1362,7 +1365,7 @@ function render() {
                 p.x -= p.vx; p.y -= p.vy;
                 if (st.solid && typeof hazardShot === "function") hazardShot(st.solid);   // a shot that stops on a hazard container sets it off, whoever fired it (js/hazards.js)
                 if (typeof elementEffects !== "undefined") elementEffects.push({ type: "impact", x: st.x, y: st.y, color: p.color || "#ffffff", radius: 0.35, life: 12 });
-                if (p.onLand) p.onLand();
+                if (p.onLand) _shotSide(_red, () => p.onLand());
                 return false;
             }
         }
@@ -1381,7 +1384,7 @@ function render() {
         if (!(typeof view3dOwnsFx === "function" && view3dOwnsFx(p))) _drawFollowerProjectile(ctx, p, _sx, _sy);   // (a shot the 3D view draws itself, view3d/attacks_fire.js: the fire line's quills and fireballs)
         } finally { if (_lo) view3dAtEnd(); }   // (a shot the 3D view draws itself, view3d/attacks_fire.js: the fire line's quills and fireballs)
         // Landing callback for arc bombs when they expire
-        if (p.life <= 0 && p.onLand) p.onLand();
+        if (p.life <= 0 && p.onLand) _shotSide(_red, () => p.onLand());
         // Hit detection (skipped for bombs that trigger onLand instead)
         let hit = false;
         if (!p.noHitDetect) {
@@ -1389,13 +1392,12 @@ function render() {
                 if (hit || a.dead) return;
                 const isTarget = p.targetsGreen
                     ? a.team === "green" && !(typeof techShieldBetween === "function" && techShieldBetween(p.x, p.y, a.x, a.y))   // (an enemy's shot hits nothing on the far side of a Photonic Shield: js/techabilities.js)
-                    : isHostileTarget(a) && !(p._cbOnly && !p._cbOnly.has(a)) && (typeof cardBattleTouches !== "function" || cardBattleTouches(p.source, a));   // (_cbOnly: a card's shot in a battle hits only its own target, js/cardshapes.js; a sentry's none of a battle's fighters, js/cardbattle.js)
+                    : (_red ? sideAct("red", () => isHostileTarget(a)) : isHostileTarget(a)) && !(p._cbOnly && !p._cbOnly.has(a)) && (typeof cardBattleTouches !== "function" || cardBattleTouches(p.source, a));   // (_cbOnly: a card's shot in a battle hits only its own target, js/cardshapes.js; a sentry's none of a battle's fighters, js/cardbattle.js)
                 if (isTarget) {
                     const dx=(p.x-a.x)*TILE_W, dy=(p.y-a.y)*TILE_H;
                     if (Math.hypot(dx,dy) < 30 + (a.bodyR || 0) * TILE_W) {   // (bodyR: a huge body, THE ANT QUEEN's, is hit anywhere on it: js/bosses.js)
                         if (p.targetsGreen && typeof playerGuardBlocks === "function" && playerGuardBlocks(p, a)) { hit = true; return; }   // YOUR GUARD: a creature's shot at your squad near you hits you instead (js/playercombat.js)
-                        if (p.damage > 0) applyDamage(a, p.damage, p.source, null, false, false, p.hit || null);   // (a shot with no damage of its own, a HEXFIRE's, only lands: js/evolution.js)
-                        if (p.onHit) p.onHit(a);
+                        _shotSide(_red, () => { if (p.damage > 0) applyDamage(a, p.damage, p.source, null, false, false, p.hit || null); if (p.onHit) p.onHit(a); });   // (a shot with no damage of its own, a HEXFIRE's, only lands: js/evolution.js)
                         hit = true;
                     }
                 }

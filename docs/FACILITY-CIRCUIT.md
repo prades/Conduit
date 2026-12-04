@@ -24,10 +24,16 @@ The owner: **"I'm guessing there's going to be different types of robots, and th
 - **Robots of different types**, each standing **alone** in its room, with no creatures round it.
 - **Challenged, a robot sends out its creatures: 1, 2 or 3.**
 - **You battle that robot as a player:** your squad against its creatures. It plays them as you play yours.
-- *The agent's suggestion: each type of robot fights in one style, its archetype (`INSTINCT-BATTLES.md` §2.3a: VANGUARD fire, HUNTER ice, BLIGHT toxic, CHANNELER electric, BULWARK core, TRICKSTER flux, TIDE water), so a robot's look tells you what it plays. Its look is to be designed with the owner.*
+- **Each robot fights in a style of its own, at least one for each element** (the owner, 2026-12-04: "Yeah, there should be a whole array of different play styles and tactics for the different robots. At least one for each element."). The agent's first suggestion, one style per robot, its element's archetype (`INSTINCT-BATTLES.md` §2.3a), is the starting point; the styles are drafted in §2.8.
 - *Superseded by the owner's direction: the agent's three options of the same day (A creature champions, B rival squads, C both).*
 - **Its creatures are follower forms** (the owner, 2026-12-04, of three offered: "Follower forms"; passed over: the wild creatures, both). Forms like yours (FROST MAW, THUNDERHEAD and so on), on the other side; *the agent's: matching the robot's style*. Every form in the game can be someone's creature. The enemy side needs follower forms that fight there: new work.
 - **Only its creatures fight** (the owner, 2026-12-04, of two offered: "Only its creatures"; passed over: the robot acting too, with cards of its own). The robot stands back and commands; it takes no turn. **It has no health** (the owner, 2026-12-04: "I don't think the robots should have health. I mean, they are just comrades"): no bar, nothing hits it. **In a battle it steps back behind its creatures** (the owner, 2026-12-04: "move the robot back behind the fire brawler"): when the battle is laid out it glides to a free hex behind them, facing your squad, and walks back to its own spot when the battle ends (win, loss or run). *The agent's: the hex chosen (first free one 1.1 to 3.2 hexes behind, then to the sides) and its walking pace.*
+- **A robot plays the battle by your rules** (the owner, 2026-12-04: "make sure that whenever we begin the development or complete development of the card battles, that the robots end up having the same sort of dynamics where they have a deck and they have creatures with certain amounts of action points. And they play out the battles by selecting creatures that would do damage."). Whatever the card battles become, a robot's side gets the same:
+  - **a deck** of its own, as you have yours (Instinct's decks, `INSTINCT-BATTLES.md` §2.1);
+  - **creatures with action points**, as your followers have theirs (Instinct's planned turn, step 2), and the energy and tactic cards when those come (steps 3 to 5);
+  - **it plays by choosing**: which of its creatures act, and with what, picking the plays that do damage.
+  - *The agent's reading, to confirm:* it plays its deck through its creatures, as you play yours through your followers, so it still takes no turn of its own and has no health (above). How it chooses beyond "would do damage" (always the most damage, or a way of its own per style) is open (§5, 10).
+  - **Today (build `2026-11-17fp`) it does not yet:** its forms fight as creatures do, each taking its turn with its everyday hit (§4, R3); no deck, no action points, no choice. Closing that gap is a stage of its own, kept in step with Instinct (§4, RI).
 - **Open (§5):** how a robot waits for you (still, or pacing its room); what happens to it when beaten (it stays for rematches, §2.2).
 - **Its look: the CARRIER** (the owner, 2026-12-04, of draft 1's four, `design/robots/robots-draft1.png` from `design/robots/robots-draft1.js`: "I like the carrier"; passed over: A WARDEN, B HANDLER, D ORBITER). A squat six-sided drum on four short legs, pale laminate with a band and an eye bar in its style's colour, its three hex capsules standing in a ring under a glass dome on its top, an antenna. **Every robot is a Carrier, each in its style's colour** (the owner, 2026-12-04: "All Carriers, each in its style's colour"): the band, the eye bar, the antenna's tip and the capsules' cores in its archetype's element colour (for example fire orange, ice blue, toxic green, electric yellow). *Open: how a capsule opens as a creature pops out.*
 
@@ -83,10 +89,31 @@ Today's tutorial: find supplies → the junction → the module → repair → r
 
 The bosses (THE ANT QUEEN, THE TOXIC ANT QUEEN, VOLTWYRM) stay their own encounters; whether one also counts toward the Circuit is open.
 
+### 2.8 The robots' play styles (the owner, 2026-12-04: "Yeah, there should be a whole array of different play styles and tactics for the different robots. At least one for each element.")
+**Approved:** a whole array of play styles and tactics; **at least one robot for each element**. Every style still plays to do damage (§2.1: "selecting creatures that would do damage"); the style is how it gets there: whom it goes for, when it moves, blocks or heals, and when it spends what it has.
+
+**The styles: approved as drafted** (the owner, 2026-12-04, of the agent's draft below: "Perfect!"; the details of how each chooses to be settled as it is built). Each starts from its element's archetype (approved, `INSTINCT-BATTLES.md` §2.3a), so a robot plays the way its element's cards are meant to be played:
+
+| Element | Archetype (approved) | How its robot plays (approved) |
+|---|---|---|
+| Fire | VANGUARD: aggression, pressing forward | Always attacks; walks its creatures straight at yours, all on the nearest; never blocks. The simplest: the tutorial's first robot (§2.6). |
+| Ice | HUNTER: control, the weak point | Slows first, then all its creatures on the slowed one or the one of yours with least health, to finish it. |
+| Core | BULWARK: defence, holding the line | Holds its ground; a hurt creature blocks while the others strike; keeps its creatures side by side; strikes back at the one that hit it. |
+| Toxic | BLIGHT: statuses, wearing down | Spreads its poison over as many of yours as it can (the one without a status first), then wears them down. |
+| Electric | CHANNELER: energy, surges | Saves up for a turn or two, then a surge: second attacks and its Ultimate in one turn; stuns the strongest of yours first. |
+| Flux | TRICKSTER: position, disruption | Moves before it strikes: pulls one of yours away from the others and strikes the one out of position; slips away when hurt. |
+| Water | TIDE: pushes, the flow of the fight | Pushes yours apart and back, soaks them, washes off its own statuses; strikes after the push. |
+| Blossom | WARDEN: healing | Heals its hurt creatures first and outlasts you; strikes when they are well. |
+| Rock, metal, magnetic, light (to come) | BREAKER, FORGE, LODESTONE, BEACON (approved) | Their robots come with their forms. |
+
+- **More than one per element** (a "whole array"): a second robot of an element can play a variant of its style (for example a fire robot that burns everything rather than rushing). The variants are to be drafted when the robots are many (§4, R7).
+- **What can be built before Instinct:** whom it goes for, and when it blocks (today's enemies already block, `js/cardbattle.js` `_cbFoeBlocks`). Saving energy, a surge, its deck's cards and its action points come with Instinct's steps (§4, RI).
+
 ## 3. How it fits the new card system
 - **It is the source of a growing deck:** packs and signature cards are what Instinct's "a deck the player builds over time" (`INSTINCT-BATTLES.md` §2.1) needs.
 - **Signature cards are tactic cards of the challenger's style:** an archetype's best cards are earned, not bought.
 - **The starter deck** is what the tutorial hands over before the first challenge.
+- **The robots play the same game you do** (§2.1, the owner): a deck, creatures with action points, energy and tactic cards as Instinct brings them; so a challenge is a real card duel, not a fight with creatures.
 - **Packs in the shop and chests stay** as they are. The Circuit is a third way to get cards, and the only way to get the signature ones.
 
 ## 4. Build order
@@ -99,6 +126,8 @@ The bosses (THE ANT QUEEN, THE TOXIC ANT QUEEN, VOLTWYRM) stay their own encount
 - **The plan's answer: the side that acts.** While a unit of the robots' side acts, the one question answers for that side: the player's units are its enemies. This is one change at the heart (`js/helpers.js`), the shots and the lasting effects carrying their side with them, and a few rules that name the player's side outright (statuses that refuse a green target, heals and shields for green followers).
 - **The robots' forms never join your followers:** they live in the world's units only (`actors`), never in `followers`, which the game already keeps to your side every frame. So the saves, the roster, the party, breeding and the equip cards never see them.
 
+**Kept in step with the card battles** (the owner, 2026-12-04, §2.1): **when a change to the card battles is begun, and again when it is finished, the robots' side is part of it.** Each step that changes what your side does in a battle (Instinct's action points and planned turn, energy in the hand, the deck, tactic cards; any later change) is built for a robot's side as well, in the same build where it can be, or else as the next stage of this list, with the gap written here until it is closed (stage RI, below). The tests of that step check the robots' side too.
+
 **The stages** (the agent's; each a build in the hexagon map, behind `?hexfloor`, with its tests):
 1. **R1 · The robots' side:** the side that acts; a robot's form made as a follower of the red side (never in `followers`, never saved, its energy cards in its slots); your squad's search for an enemy, and the card battle's gate, take it in. Nothing in the game changes until a robot sends one out.
 2. **R2 · The Carrier and the challenge:**
@@ -107,14 +136,32 @@ The bosses (THE ANT QUEEN, THE TOXIC ANT QUEEN, VOLTWYRM) stay their own encount
    - Your squad's cards strike them.
    - **Win:** a booster pack opened free, and the robot marked beaten. **Lose or run:** the forms go back into it, nothing lost.
    - Its forms do not act yet: their turn passes.
-3. **R3 · Its forms' basic attacks on your squad:** a Brawler's and a Technician's hit, a Mage's shot, each under the side that acts; the shots tagged with their side; the statuses a form's hit sets allowed on your followers.
+3. **R3 · Its forms' basic attacks on your squad** (**built** in `2026-11-17fo`; the owner, 2026-12-04: "Next step"): a Brawler's and a Technician's hit, a Mage's shot, each under the side that acts; the shots by their side; the statuses a form's hit sets allowed on your followers. How it plays:
+   - **Its turn is an enemy's turn** (`js/cardbattle.js` `_cbNextFoe`): fastest first among the enemies; the battle picks whom it goes for (the one in front of it, as for any creature), walks it up if it is out of reach (move now, attack later: its next turn is the blow), and takes the turn away when a status holds it. Like every enemy it sometimes blocks instead (ENEMIES BLOCK TOO, 12% for one with no class).
+   - **In its turn it does what that form does every day**, its own code as the robots' side (`js/circuit.js` `circuitRivalAct`, called by `js/npc.js` inside `sideAct("red")`): a Brawler's or a Technician's hit is its element's move (`js/combat.js` `followerAttack`), from the hex next to its prey; a Mage winds up and sends its shot from its own hex at one it can see, with a follower's reach, not a creature's bite (`_cbReach`).
+   - **Its shot is the robots' side's** (`js/game.js`): it hits your followers only, lands and splashes as that side, and stops at a Photonic Shield as an enemy's shot does.
+   - **Its everyday hit's status** (`js/combat.js` `primaryStatusOnHit`) lands on your follower: a QUILLSTONE's or an EMBER COWL's burn, a FROST MAW's or a RIMESTAR's slow, a VOIDSTAR's or a RIFT MIMIC's blind, the water line's soak, and since `2026-11-17fp` the rest by the owner's rules (2026-12-04, §5, 8):
+     - **Stunned, it loses its next turn** (the owner: "you should lose a turn whenever you get stunned"): a THUNDERHEAD's, an ELECTRO SKINK's, a STATIC ORB's or a JELLY RAM's stun. Its turn comes in its place and is a moment of STUNNED, as an enemy's is (`js/cardbattle.js` `_cbHeldWord`, `_cbWaitBeat`); a charge it has waits for its next turn.
+     - **Slowed, it has one less action point for one turn** (the owner: "Actually, freezing is now called slowed, and it makes you have one less action point for one turn"). A follower has one action a turn today, its card, so a slowed follower loses its next turn as a stunned one does, with a moment of SLOWED. When Instinct gives a follower more than one action point (`INSTINCT-BATTLES.md` step 2), a slow will take one of them and leave the rest. A FROST MAW's slow (half its hits) and a RIMESTAR's (a quarter) do it; so does the ice hit's freeze, which on a follower of yours is now a slow (`js/elements.js`), and any other slow that holds yours back (a factor under 1: a Technician's floor that speeds yours up is not one).
+     - The stun or the slow is **spent on that turn** (`_cbHeldSpend`), so it costs one turn however long its timer was.
+     - **Poisoned, it takes damage each turn** (the owner: "Damage each turn"): a SUNDEW's, a SEEPER's, a ROTSHARD's or a SHRUB's poison is the followers' own poison (`js/combat.js` `applyFollowerPoison`, the ambush ants' kind: 0.06 × the form's power every third of a second, three seconds, about a turn and a half) instead of the creatures' weakness.
+     - **Glitched, nothing yet** (the owner: "Nothing until step 3"; their idea: "Glitching is like losing an energy"): a HORNSHELL's glitch does nothing to yours until energy is placed in the fight (Instinct's step 3); then it is to cost one.
+   - *The agent's, provisional:* it goes for your squad, never for you (a creature's shot never hits you either; §5, 9).
+   - Tested: `tests/circuit.js` (the QUILLSTONE strikes your squad, walking up first; the FROST MAW's bite and the RIMESTAR's shot land on your followers only; never you, never its own side; the burn on yours, not on its own side; since `2026-11-17fp`: each form's stun, slow, freeze, poison and glitch on yours as the owner's rules say, and, in a real browser, a follower stunned and one slowed in the enemies' turn lose their next turns with STUNNED and SLOWED, the statuses spent).
 4. **R4 · Their second attacks and Ultimates:**
-   - which one it plays, by today's rules (charge, recharge, the meter);
+   - which one it plays, by today's rules (charge, recharge, the meter); or, if Instinct's energy comes first, by its rules (energy attached, the costs, the Ultimate at 7: stage RI);
    - splashes and fields by their side;
    - heals and shields to their own side.
 5. **R5 · The 3D view both ways:** the attacks' effects aimed by side, and a mark that shows a form is the robot's.
 6. **R6 · The tutorial on the hexagon floor:** the first robot once the power is back; the Crystal's defence by robots.
 7. **R7 · More robots and styles, the board, signature cards, rematch rewards, the marks saved; the final** (later).
+8. **RI · The robots play by Instinct's rules, step by step with it** (the owner, 2026-12-04, §2.1; not built: Instinct's steps are behind `?instinct`, built by another branch, `INSTINCT-BATTLES.md` §9). For each of Instinct's steps, the same for a robot's side:
+   - **Step 2, the planned turn and action points:** each of its forms has the action points yours have; in the enemies' turn the robot gives its orders, choosing which forms act and with which attack, for damage; they play out one after another as yours do.
+   - **Step 3, energy in the hand:** it draws energy and attaches it to its forms; a second attack or an Ultimate by its cost, the Ultimate at 7 (replacing R4's "today's rules").
+   - **Step 4, the deck:** each robot a deck of its style (its signature card in it, §2.2); its hand drawn from it as yours is.
+   - **Step 5, tactic cards:** it plays the tactic cards in its deck.
+   - **Step 1, Instinct:** whether a robot earns Instinct as you do is open (§5, 10); today the enemies' side earns nothing (`INSTINCT-BATTLES.md` §9.1).
+   - **In each step, each robot in its style** (§2.8): its orders, its energy and its deck chosen its way.
 
 ## 5. Open questions (for the owner)
 1. ~~**Who are the challengers?**~~ *Answered 2026-12-04: robots of different types that send out 1 to 3 follower forms and stand back while they fight (§2.1).*
@@ -123,7 +170,12 @@ The bosses (THE ANT QUEEN, THE TOXIC ANT QUEEN, VOLTWYRM) stay their own encount
 7. ~~**The robots' looks**~~ *All Carriers, each in its style's colour (§2.1).* Open: the capsule's opening.
 4. **The name:** "the Circuit" is the agent's, for the power network the facility already has.
 5. **The final:** *decide later* (the owner, 2026-12-04).
+8. ~~**Should a robot's form stun, glitch or poison your followers?**~~ *Answered 2026-12-04 (built in `2026-11-17fp`, §4 R3):* stunned, it loses its next turn ("you should lose a turn whenever you get stunned"); poisoned, damage each turn; glitched, nothing until energy is placed in the fight (Instinct's step 3; then it costs one energy: "Glitching is like losing an energy"); and the freeze: "Actually, freezing is now called slowed, and it makes you have one less action point for one turn" (with one action a turn today, a lost turn). Still open: **whether the freeze is renamed slowed for creatures too** (a creature frozen by your ice hit still loses its turns until it thaws, and the 2D game's freeze is unchanged), and **whether a slowed enemy should also lose an action** (today a slow only shortens its walk).
+9. **Should a robot's form go for you (the cube) too?** The agent's choice for now: no, only your squad, as a creature's shot never hits you.
+10. **How a robot plays its deck** (§2.1, §4 RI; the owner, 2026-12-04: "selecting creatures that would do damage"): ~~always the most damage, or each style its own way?~~ *Answered: each robot a style of its own, at least one for each element ("a whole array of different play styles and tactics"; §2.8; the styles approved: "Perfect!").* Still open: does it have exactly your action points (and the top Instinct level's extra one)? Does it earn Instinct? Who makes each robot's deck (the agent drafts, the owner approves)? Does it ever play a card that does no damage (a block, a heal, energy saved up)?
 6. ~~**When to build**~~ *Answered: now, in the hexagon tile map (§2.6, §4).* Open: **how to get follower forms onto the other side** (§4): look-alikes first (enemy creatures wearing a form's body and stats, with simple attacks), the real forms done properly (every form's own attacks against you: the broad change), or wild creatures first with forms later.
 
 ## 6. History
 - 2026-12-04: the owner's idea; this proposal written; the owner's direction: robots that send out 1 to 3 creatures (§2.1); then four answers: follower forms, only its creatures fight, at the very start of the tutorial, nothing lost on a loss; then: once the power is back, the Crystal's defence made robots, built now in the hexagon tile map, the final later.
+- 2026-12-04, later: **a robot plays by your rules** (the owner: "make sure that whenever we begin the development or complete development of the card battles, that the robots end up having the same sort of dynamics where they have a deck and they have creatures with certain amounts of action points. And they play out the battles by selecting creatures that would do damage."): a deck, creatures with action points, choosing the plays that do damage; kept in step with every change to the card battles (§2.1; §4, the rule and stage RI); its open details §5, 10.
+- 2026-12-04, later: **a play style for each robot, at least one for each element** (the owner: "Yeah, there should be a whole array of different play styles and tactics for the different robots. At least one for each element."); the agent's draft of the styles, one per element from its archetype (§2.8); **approved: "Perfect!"**.

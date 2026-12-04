@@ -443,9 +443,9 @@ function _cbReach(u, t, kind, id) {
     const edge = Math.max(1.5, ((t && t.bodyR) || 0) + 0.3);   // (next to it: the 8 squares round its own, 1 or 1.41 tiles off; a huge body, from its edge)
     if (kind === "smash") return edge;   // (the Gunslinger's SMASH, §2.69: close up, the squares next to it)
     if (kind === "move" && id && typeof moveReach === "function") return moveReach(id);
-    if (u.isClone || _cb.foes.indexOf(u) >= 0) return Math.max(edge, u.biteReach || (typeof COMBAT !== "undefined" ? COMBAT.bite.reach : 1.5));   // (a bite: a boss's reaches from her body)
+    if (u.isClone || (_cb.foes.indexOf(u) >= 0 && !u.isRival)) return Math.max(edge, u.biteReach || (typeof COMBAT !== "undefined" ? COMBAT.bite.reach : 1.5));   // (a bite: a boss's reaches from her body)
     const sp = typeof equipSpecial === "function" ? equipSpecial(u) : null; if (sp && sp.attack && sp.attack.reach > 0) return sp.attack.reach;   // (a card attack set: js/cards.js cardAttackTry)
-    return u.role === "sniper" ? Infinity : edge;
+    return u.role === "sniper" ? Infinity : edge;   // (a robot's form too: a follower's reach, js/circuit.js)
 }
 function _cbHitsFrom(x, y, u, t, kind, id) {
     const q = _cbSq(t); if (Math.hypot(q[0] - x, q[1] - y) > _cbReach(u, t, kind, id) + 0.05) return false;
@@ -1088,7 +1088,7 @@ function _cbYourTurn() {
     if (_cb.round > 1) for (const m of _cb.cd.values()) for (const id in m) if (m[id] > 0) m[id]--;
     if (_cb.round > 1) _cbStatusTurn("foes");   // (the enemies' turn over: a turn on the statuses, §2.52)
     if (_cb.round > 1 && typeof cardUltTurnEnd === "function") cardUltTurnEnd();   // (and on what an Ultimate holds, shields or walls: §2.64)
-    for (const f of _cbSquad()) if (f && f._consume && !CARD_BATTLE.showAll) _cb.acted.add(f);   // (the Sundew holds still while it digests, §2.64: it plays no card; its turn is a moment of DIGESTING, _cbWaitBeat)
+    for (const f of _cbSquad()) if (f && !CARD_BATTLE.showAll && (_cbHeldSpend(f) || f._consume)) _cb.acted.add(f);   // (the Sundew holds still while it digests, §2.64: it plays no card; its turn is a moment of DIGESTING, _cbWaitBeat; and one stunned or slowed loses its turn, _cbHeldWord)
     if (typeof cardShapeStays === "function") cardShapeStays("you");   // (an area whose turns are over closes; last round's draws and bracing end: §2.48)
     if (CARD_BATTLE.dealt) for (const f of _cbSquad()) _cbDeal(f);   // (THE DEAL: each of yours its three, docs/DEALT-CARDS.md)
     if (typeof sonarPingRound === "function") sonarPingRound(_cbSquad(), _cb.round);   // (the Divepod's SONAR PING as your round begins, now and then: js/evolution.js; docs/WATER-LINE.md stage 3)
@@ -1232,11 +1232,10 @@ function _cbFoesTurn(run) {
 function _cbNextFoe() {
     const T = _cb.turn; if (!T || T.who !== "foe") return;
     const ours = _cbSquad(); if (typeof player !== "undefined" && player && !player.dead) ours.push(player);
-    const ok = t => t && !t.dead && !(t.health <= 0) && (typeof predatorPreyOk !== "function" || predatorPreyOk(T.a, t));
+    const ok = t => t && !t.dead && !(t.health <= 0) && (typeof predatorPreyOk !== "function" || predatorPreyOk(T.a, t)) && (typeof circuitFoePrey !== "function" || circuitFoePrey(T.a, t));   // (a robot's form: your squad, never you: js/circuit.js)
     while (T.queue.length) {
         const a = T.queue.shift(); if (!_cbFoeOk(a)) continue;
         if (a.showcaseDummy) continue;   // (THE CATALOG'S DUMMY takes no turn: js/showcase.js)
-        if (typeof circuitFoeTurn === "function" && circuitFoeTurn(a)) { T.a = a; _cbLose(T, "WAITS"); return; }   // (A ROBOT'S FORM, js/circuit.js: R2, its turn passes; R3 gives it its attacks)
         a._cbBlock = false;   // (its block ends as its own turn comes: ENEMIES BLOCK TOO, below)
         T.a = a; const live = ours.filter(ok), lure = !T.run ? _cbLure(a, live) : null, gr = !T.run && !lure ? _cbGrudge(a, live) : null;   // (DRAWN, §2.48: to the card that drew it; else THE FOCUS, §2.46: whoever has hurt it most)
         const prey = lure || gr || (!T.run && _cb.lay ? _cbFront(a, live) : ok(a.currentTarget) && ours.indexOf(a.currentTarget) >= 0 ? a.currentTarget : _cbNearest(a, live));   // (none: THE FRONT LINE, §2.40, the one in front of it; RUN's last hits as before, §2.16)
@@ -1265,9 +1264,16 @@ function _cbNextFoe() {
 // a follower with nothing to play this round (still charging; a Sundew digesting) used to be passed over without a word. Its turn now comes in its place in the order and is a moment of its own: the
 // banner says CHARGING · n TURNS LEFT (or DIGESTING), the camera's and the pop-up's turn is its, and then the next one's. CARD_BATTLE.showAll switches it (the older checks run with it off).
 CARD_BATTLE.showAll = true;
+// STUNNED OR SLOWED, ONE OF YOURS LOSES ITS TURN (the owner, 2026-12-04, of a robot's form's statuses, docs/FACILITY-CIRCUIT.md R3: "you should lose a turn whenever you get stunned"; "freezing is now
+// called slowed, and it makes you have one less action point for one turn"): a follower has one action a turn, its card, so either costs it that turn. Its turn comes in its place and is a moment of
+// STUNNED or SLOWED, as an enemy's is (_cbNextFoe); a charge it has waits for its next turn. The status is spent on that turn (_cbHeldSpend), so it costs one turn however long its timer was. A slow is
+// one that holds it back (a factor under 1: a Technician's floor that speeds yours up is not one). Not you (no robot aims at you: docs/FACILITY-CIRCUIT.md §5). (A glitch does nothing to yours until
+// energy is placed in the fight: the owner, "Nothing until step 3", docs/INSTINCT-BATTLES.md step 3.)
+function _cbHeldWord(f) { return !f || (typeof player !== "undefined" && f === player) ? null : f.stunned > 0 ? "STUNNED" : f.slowed > 0 && f.slowFactor < 1 ? "SLOWED" : null; }
+function _cbHeldSpend(f) { const w = _cbHeldWord(f); if (w) { f.stunned = 0; if (f.slowed > 0 && f.slowFactor < 1) f.slowed = 0; } return w; }
 function _cbWaitBeat() {
     const T = _cb.turn; if (!CARD_BATTLE.showAll || !T || T.who !== "you") return false; const f = _cbCurrent(); if (!f || (typeof player !== "undefined" && f === player)) return false;
-    const c = _cb.charge.get(f), word = c && c.left > 0 ? "CHARGING \u00b7 " + c.left + (c.left === 1 ? " TURN LEFT" : " TURNS LEFT") : f._consume ? "DIGESTING" : null; if (!word) return false;
+    const c = _cb.charge.get(f), held = _cbHeldSpend(f), word = held || (c && c.left > 0 ? "CHARGING \u00b7 " + c.left + (c.left === 1 ? " TURN LEFT" : " TURNS LEFT") : f._consume ? "DIGESTING" : null); if (!word) return false;
     _cb.acted.add(f); const f0 = _cbF(); _cb.turn = { who: "act", f, kind: "wait", id: null, target: null, t0: f0, hit: 0, fired: true, saved: null, lost: f0, lostWord: word }; _cbRefresh(); return true;
 }
 function _cbChargeFire() {   // the follower whose turn it is has its charge done: its attack fires on its own
@@ -1559,7 +1565,7 @@ function instinctPick(kind) {
     if (I.pending > 0) { _cbRefresh(); return true; }
     _cbYourTurn(); _cbRefresh(); return true;
 }
-// THE PLANNED TURN, STEP 2 (build 2026-11-17fo; docs/INSTINCT-BATTLES.md §2.4, §2.15, §9 step 2; the owner, 2026-12-04: "Step 2"). With CARD_BATTLE.plan (the same ?instinct switch):
+// THE PLANNED TURN, STEP 2 (build 2026-11-17fq; docs/INSTINCT-BATTLES.md §2.4, §2.15, §9 step 2; the owner, 2026-12-04: "Step 2"). With CARD_BATTLE.plan (the same ?instinct switch):
 //   ORDERS      in your round a card dropped on a follower is not played: it is HELD on that follower as its order (an attack, a MOVE, a BLOCK, a chance card), in any order of followers (one
 //               action point each: a second order to the same follower is refused; a held order can be taken back by tapping its card). The cube's own cards play at once, first, as before.
 //   END TURN    the button, or the moment every follower has its order: the orders play out one after another IN THE ORDER GIVEN, each as the turn it would have been (its walk, its hit, its

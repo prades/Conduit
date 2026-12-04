@@ -71,6 +71,28 @@ function onePage(query, post) {
         ok(r, 'no form made'); same(JSON.stringify([r.team, r.rival, r.isR, r.form, r.level, r.hp]), '["red",true,true,"quillstone",4,true]', 'the form');
         same(JSON.stringify([r.inActors, r.inFollowers, r.inSquad, r.n]), '[true,false,false,0]', 'where it lives'); same(JSON.stringify([r.enemy, r.hostile, r.redMine, r.redOwn, r.redYou, r.after]), '[true,true,true,false,false,null]', 'whose enemy it is');
     });
+    check('R3: a robot\'s form goes for your squad, never for you (a creature still may); its everyday hit\'s status (the QUILLSTONE\'s burn) lands on your follower, never on its own side; your followers\' statuses on it as on any foe', () => {
+        const r = HEX.J(`(function(){ const R = circuitRobots()[0], f = circuitRival('quillstone', 4, [R.x + 1.5, R.y]), g = circuitRival('quillstone', 4, [R.x + 2.5, R.y]), mine = partyMembers()[0], beast = actors.find(a => a instanceof Predator) || { isRival: false };
+            const out = { you: circuitFoePrey(f, player), yours: circuitFoePrey(f, mine), beast: circuitFoePrey(beast, player), st: primaryStatusOnHit(f, mine, () => 0), burning: mine.burning > 0, own: primaryStatusOnHit(f, g, () => 0), ownBurn: !(g.burning > 0) };
+            mine.burning = 0; for (const q of [f, g]) { q.dead = true; } actors = actors.filter(a => a !== f && a !== g); return out; })()`);
+        same(JSON.stringify([r.you, r.yours, r.beast]), '[false,true,true]', 'whom it may go for: you, your follower; a creature, you');
+        same(JSON.stringify([r.st, r.burning, r.own, r.ownBurn]), '["burn",true,null,true]', 'its status on yours, on its own side');
+    });
+    check('R3, the owner\'s rules for a robot form\'s status on yours (2026-12-04): a stun holds it, a slow (and an ice hit\'s freeze, now a slow) slows it, a poison is damage each turn, a glitch does nothing yet; held, it loses its card (STUNNED, SLOWED), not a Technician\'s floor that speeds it, not you', () => {
+        const r = HEX.J(`(function(){ const R = circuitRobots()[0], at = [R.x + 1.5, R.y], mk = k => circuitRival(k, 4, at), mine = partyMembers()[0], made = [];
+            const go = (k, fn) => { const f = mk(k); made.push(f); mine.stunned = 0; mine.slowed = 0; mine.slowFactor = 1; mine.poisoned = 0; mine.toxicWeakened = 0; mine.glitched = 0; mine.frozen = false; return fn(f); };
+            const out = {};
+            out.stun = go('thunderhead', f => [primaryStatusOnHit(f, mine, () => 0), mine.stunned > 0, _cbHeldWord(mine)].join());
+            out.slow = go('maw', f => [primaryStatusOnHit(f, mine, () => 0), mine.slowed > 0 && mine.slowFactor < 1, _cbHeldWord(mine)].join());
+            out.ice = go('maw', f => { const r0 = Math.random; Math.random = () => 0; try { ELEMENT_ATTACKS.ice.physical(f, mine); } finally { Math.random = r0; } return [!!mine.frozen, mine.slowed > 0 && mine.slowFactor < 1, _cbHeldWord(mine)].join(); });
+            out.poison = go('sundew', f => [primaryStatusOnHit(f, mine, () => 0), mine.poisoned > 0, !(mine.toxicWeakened > 0), _cbHeldWord(mine)].join());
+            out.glitch = go('hornshell', f => [primaryStatusOnHit(f, mine, () => 0), !(mine.glitched > 0), _cbHeldWord(mine)].join());
+            mine.stunned = 0; mine.slowed = 3; mine.slowFactor = 1.5; out.floor = String(_cbHeldWord(mine)); mine.slowFactor = 0.6; out.spend = [_cbHeldSpend(mine), mine.slowed, _cbHeldWord(mine)].join();
+            player.stunned = 5; out.you = String(_cbHeldWord(player)); player.stunned = 0;
+            mine.slowed = 0; mine.slowFactor = 1; mine.poisoned = 0; mine.frozen = false; for (const q of made) if (q) q.dead = true; actors = actors.filter(a => made.indexOf(a) < 0); return out; })()`);
+        same(r.stun, 'stun,true,STUNNED', 'a THUNDERHEAD\'s stun on yours'); same(r.slow, 'slow,true,SLOWED', 'a FROST MAW\'s slow on yours'); same(r.ice, 'false,true,SLOWED', 'an ice hit\'s freeze on yours');
+        same(r.poison, 'poison,true,true,', 'a SUNDEW\'s poison on yours (damage each turn, not the weakness)'); same(r.glitch, 'glitch,true,', 'a HORNSHELL\'s glitch on yours'); same(r.floor, 'null', 'a floor that speeds it'); same(r.spend, 'SLOWED,0,', 'spent'); same(r.you, 'null', 'you');
+    });
     check('a challenge from too far is refused; near, its forms pop out one by one in front of it, its capsules going dark; without card battles they go back in at once, nothing lost, nothing paid', () => {
         const r = HEX.J(`(function(){ const R = circuitRobots()[0]; player.x = R.x - 9; player.y = R.y; const far = circuitChallenge(R.id); player.x = R.x - 2.5; const near = circuitChallenge(R.id), shards = shardCount;
             let most = 0, dark = R.def.forms.length; for (let i = 0; i < 80 && circuitActive(); i++) { frame++; circuitTick(); most = Math.max(most, R.forms.length); dark = Math.min(dark, R.full); }
@@ -93,18 +115,29 @@ function onePage(query, post) {
     var V = VIEW3D.view, dry = function (k, until) { V.dry(true); for (var i = 0; i < k && !(until && until()); i++) render(); V.dry(false); render(); return i; };
     dry(3); var rs = circuitRobots(); out.robots = rs.map(function (q) { return q.id; }).join(); var R = rs[0], R2 = rs[1];
     var paid = []; var cr = circuitReward; circuitReward = function (q) { var x = cr(q); paid.push(q.id + ':' + x); if (typeof cardsRevealOpen === 'function' && cardsRevealOpen() && typeof cardsClose === 'function') cardsClose(); return x; };
+    var hits = []; var ad = applyDamage; applyDamage = function (t, amt, src) { var h0 = t ? t.health : 0, r = ad.apply(this, arguments); if (src && src.isRival && t) hits.push([src.evolved, t.team, partyMembers().indexOf(t) >= 0, t === player, h0 - t.health > 0].join(':')); return r; };
+    CARD_BATTLE.foeBlock.on = false;   // (ENEMIES BLOCK TOO is a roll: off while the turns are watched)
+    var foesTurn = function (pre) { var seen = { acts: [], shot: false, lost: [] }; _cbFoesTurn(false); if (pre) pre(); dry(900, function () { var I = cardBattleTurnInfo(); if (I && I.who === 'foe' && I.actor && I.actor.isRival) { if (seen.acts.indexOf(I.actor.evolved) < 0) seen.acts.push(I.actor.evolved); if (_cb.turn.lost && seen.lost.indexOf(_cb.turn.lostWord) < 0) seen.lost.push(_cb.turn.lostWord); }
+        if (followerProjectiles.some(function (p) { return p.source && p.source.isRival; })) seen.shot = true; return !!I && I.who === 'you' && seen.acts.length > 0; }); return seen; };
     var near = function (q) { player.x = player.targetX = player.visualX = q.x - 2.5; player.y = player.targetY = player.visualY = q.y; player.fpPath = null; partyMembers().forEach(function (f, i) { f.x = player.x - 1; f.y = player.y + 0.6 * (i - 1); }); };
     near(R); dry(2); out.chose = circuitChallenge(R.id);
     out.waited = dry(1500, function () { return cardBattleActive() && R.forms.length && document.body.classList.contains('cb-on') && !!R.goal && Math.hypot(R.x - R.goal.x, R.y - R.goal.y) < 0.01; });
     var L = _cb.lay, along = function (q) { return (q.x - L.mx) * L.ux + (q.y - L.my) * L.uy; }, f = R.forms[0], fs = _cb.slots.get(f) || f, ps = _cb.slots.get(player) || player;
     out.battle = [cardBattleActive(), cardBattleFoes().length, cardBattleFoes().indexOf(f) >= 0, f.team, f.isRival === true, f.evolved, followers.indexOf(f) < 0, R.full].join();
     out.behind = [along(R) > along(fs), along(fs) > along(ps), along(R) - along(fs) >= 1].join(); out.away = Math.hypot(R.x - R.homeX, R.y - R.homeY) > 0.5; out.drawn = V.has ? V.has(f) : null;
-    out.waits = circuitFoeTurn(f); out.hp = 'health' in R;
+    out.hp = 'health' in R; var sq0 = partyMembers().reduce(function (n, q) { return n + q.health; }, 0);
+    var T1 = foesTurn(), rounds = 1; while (!hits.length && rounds < 3) { var Tn = foesTurn(); rounds++; Tn.acts.forEach(function (x) { if (T1.acts.indexOf(x) < 0) T1.acts.push(x); }); T1.lost = T1.lost.concat(Tn.lost); }   // (MOVE NOW, ATTACK LATER: far off, its first turn is the walk up)
+    out.rounds1 = rounds; out.t1 = T1.acts.join() + '|' + T1.lost.join(); out.hits1 = hits.slice(); out.hurt1 = partyMembers().reduce(function (n, q) { return n + q.health; }, 0) < sq0; out.you1 = cardBattleTurn(); hits.length = 0;
     R.forms.slice().forEach(function (q) { applyDamage(q, q.health + 100, null, null, false, true); }); out.won = dry(1500, function () { return !circuitActive() && Math.hypot(R.x - R.homeX, R.y - R.homeY) < 0.01; });
     out.after = [R.beaten, R.wins, Math.hypot(R.x - R.homeX, R.y - R.homeY) < 0.01, cardBattleActive()].join(); out.paid = paid.join();
     dry(30, function () { return !cardBattleActive(); }); near(R2); dry(2); out.chose2 = circuitChallenge(R2.id); var shards = shardCount;
     out.waited2 = dry(1500, function () { return cardBattleActive() && document.body.classList.contains('cb-on') && _cb.turn && _cb.turn.who === 'you'; });
-    out.n2 = R2.forms.length; out.ran = cardBattleRun(); out.back = dry(1500, function () { return !circuitActive() && !cardBattleActive() && Math.hypot(R2.x - R2.homeX, R2.y - R2.homeY) < 0.01; });
+    var sq = _cbSquad().slice(); out.sqN = sq.length;
+    out.n2 = R2.forms.length; var T2 = foesTurn(function () { sq[0].stunned = 45; sq[1].slowed = 120; sq[1].slowFactor = 0.6; });   // (in the enemies' turn, as a robot's stun and slow would leave them: the turns after it are watched)
+    out.t2 = T2.acts.slice().sort().join() + '|' + T2.lost.join(); out.shot2 = T2.shot; out.hits2 = hits.slice(); out.you2 = cardBattleTurn(); hits.length = 0;
+    out.cube = _cbCurrent() === player; var held = []; dry(400, function () { var T = _cb.turn; if (T && T.who === 'act' && T.lost && T.kind === 'wait') { var k = sq.indexOf(T.f) + ':' + T.lostWord; if (held.indexOf(k) < 0) held.push(k); }
+        return !!T && (T.who === 'foe' || (T.who === 'you' && _cbCurrent() !== sq[0] && _cbCurrent() !== sq[1])); }); out.held = held.join(); out.spent = [sq[0].stunned, sq[1].slowed].join(); out.you3 = cardBattleTurn();
+    out.ran = cardBattleRun(); out.back = dry(1500, function () { return !circuitActive() && !cardBattleActive() && Math.hypot(R2.x - R2.homeX, R2.y - R2.homeY) < 0.01; });
     out.left2 = actors.filter(function (a) { return a.isRival; }).map(function (a) { return [a.evolved, a.health, !!a.dead, a.circuitRobot].join(':'); }).join(' ');
     out.after2 = [R2.beaten, R2.full === R2.def.forms.length, actors.filter(function (a) { return a.isRival; }).length, shardCount === shards, paid.length].join();
   } catch (e) { out.threw = String(e && e.stack || e).slice(0, 600); }
@@ -116,16 +149,30 @@ function onePage(query, post) {
         ok(!R.none, 'the page left no result'); same(R.threw || '', '', 'it threw'); same((R.errs || []).join(), '', 'page errors'); same(R.start + ',' + R.view, 'done,ready', 'the start and the view (' + R.error + ')');
         same(R.robots, 'carrier_fire,carrier_ice', 'the robots');
     });
-    check('the fire Carrier challenged: its QUILLSTONE pops out, a card battle with it (red, the robot\'s, in none of your lists, its capsules dark), the 3D view draws it; the robot steps back behind it, facing the fight (the owner: "move the robot back behind the fire brawler"), no health; the form\'s turn waits (R3 gives it its attacks)', () => {
+    check('the fire Carrier challenged: its QUILLSTONE pops out, a card battle with it (red, the robot\'s, in none of your lists, its capsules dark), the 3D view draws it; the robot steps back behind it, facing the fight (the owner: "move the robot back behind the fire brawler"), no health', () => {
         if (!R || R.none || R.threw) { console.log('       (not run)'); return; }
         same(R.chose, true, 'the challenge'); ok(R.waited < 1500, 'the battle and the robot\'s step back never came');
         same(R.battle, 'true,1,true,red,true,quillstone,true,0', 'the battle: on, its foes, the form in it, its side, the robot\'s, its form, not yours, the capsules');
         same(R.behind, 'true,true,true', 'along the fight\'s line: the robot past its form, its form past you, a hex or more behind'); same(R.away, true, 'the robot never left its spot'); same(R.drawn, true, 'the 3D view does not draw the form');
-        same(JSON.stringify([R.waits, R.hp]), '[true,false]', 'its form\'s turn, the robot\'s health');
+        same(R.hp, false, 'the robot has health');
+    });
+    check('R3: in the enemies\' turn the QUILLSTONE takes its turn (it does not wait) and strikes your squad with its own hit (walking up first if it is far: move now, attack later): every blow of it lands on one of your followers, never on you or its own side; then it is your turn again', () => {
+        if (!R || R.none || R.threw) { console.log('       (not run)'); return; }
+        same(R.t1, 'quillstone|', 'whose turn, and any turn lost'); ok(R.hits1.length > 0, 'it struck nothing in ' + R.rounds1 + ' turns');
+        ok(R.hits1.every(h => /^quillstone:green:true:false:/.test(h)), 'a blow off your squad: ' + R.hits1.join(' ')); ok(R.hits1.some(h => /:true$/.test(h)) && R.hurt1, 'no blow hurt: ' + R.hits1.join(' ')); same(R.you1, 'you', 'the turn after');
     });
     check('a win (its forms down) ends the battle, marks it beaten, pays one free booster pack, and the robot walks home', () => {
         if (!R || R.none || R.threw) { console.log('       (not run)'); return; }
         ok(R.won < 1500, 'the win and the walk home never came'); same(R.after, 'true,1,true,false', 'beaten, wins, home, a battle still on'); same(R.paid, 'carrier_fire:true', 'the pack');
+    });
+    check('R3: the ice Carrier\'s two take their turns: the FROST MAW\'s bite and the RIMESTAR\'s shot (a Mage: its shot from its hex, a shot of the robots\' side) land on your followers only', () => {
+        if (!R || R.none || R.threw) { console.log('       (not run)'); return; }
+        same(R.t2, 'maw,rimestar|', 'whose turns, and any turn lost'); same(R.shot2, true, 'the RIMESTAR\'s shot was never seen');
+        ok(R.hits2.length > 0 && R.hits2.every(h => /^(maw|rimestar):green:true:false:/.test(h)), 'a blow off your squad: ' + R.hits2.join(' ')); ok(R.hits2.some(h => /^rimestar:/.test(h)), 'the shot never landed: ' + R.hits2.join(' ')); ok(/^(you|act)$/.test(R.you2), 'the turn after (yours, or a turn of yours lost): ' + R.you2);
+    });
+    check('a follower of yours STUNNED or SLOWED when the enemies\' turn ends loses its next turn, a moment of STUNNED or SLOWED in its place (the owner, 2026-12-04: "you should lose a turn whenever you get stunned"; "freezing is now called slowed, and it makes you have one less action point for one turn"), and the status is spent on it', () => {
+        if (!R || R.none || R.threw) { console.log('       (not run)'); return; }
+        ok(R.sqN >= 3, 'a squad of three was wanted: ' + R.sqN); same(R.cube, false, 'the Cube first (its cards)'); same(R.held, '0:STUNNED,1:SLOWED', 'the turns lost, and their words'); same(R.spent, '0,0', 'the stun, the slow after their turns'); same(R.you3, 'you', 'the next of yours plays');
     });
     check('the ice Carrier challenged sends out both its forms; RUN on your turn sends them back in: nothing lost, nothing paid, it is not beaten and walks home', () => {
         if (!R || R.none || R.threw) { console.log('       (not run)'); return; }

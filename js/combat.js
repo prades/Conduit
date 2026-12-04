@@ -116,15 +116,16 @@ function applySoak(t, frames) {
 // Crushing, not Earthquake): while a unit burns (`burning`, applyBurn), the physical part of a hit of one of `types` on it does ×`mult` (js/damage.js dmgApply). ×1.25 is THE AGENT'S, PROVISIONAL.
 const BURN_PHYSICAL = { mult: 1.25, types: ["slashing", "piercing", "crushing"] };
 function primaryStatusOf(f) { const id = typeof dmgFormId === "function" ? dmgFormId(f) : (f && f.evolved); return id ? (PRIMARY_STATUS[id] || null) : null; }
-function primaryStatusOnHit(src, t, rnd) {   // called by applyDamage for a hit of `which` "main" from a follower of yours that landed (rnd: a draw, for tests)
-    if (!src || !src.isFollower || src.team !== "green" || !t || t.dead || !(t.health > 0) || t.team === "green" || t.isClone) return null;
+function primaryStatusOnHit(src, t, rnd) {   // called by applyDamage for a hit of `which` "main" from a follower of yours that landed (rnd: a draw, for tests); or of a robot's form on one of yours
+    const rival = typeof isRivalFollower === "function" && isRivalFollower(src);   // (A ROBOT'S FORM, js/circuit.js: its status on one of yours, where the status's own function lets it take on a follower)
+    if (!src || !src.isFollower || !(src.team === "green" || rival) || !t || t.dead || !(t.health > 0) || (rival ? t.team !== "green" : t.team === "green") || t.isClone) return null;
     const kind = primaryStatusOf(src); if (!kind) return null;
     { const id = typeof dmgFormId === "function" ? dmgFormId(src) : src.evolved, odds = PRIMARY_STATUS_ODDS[id] !== undefined ? PRIMARY_STATUS_ODDS[id] : PRIMARY_STATUS_CHANCE; if (((rnd || Math.random)()) >= odds) return null; }
     const fx = PRIMARY_STATUS_FX[kind], boss = !!(t.bossId || t.bossName || t.isBoss); let fresh = false;
     if (kind === "stun") { if (boss) return null; fresh = applyStun(t, fx.frames); }
     else if (kind === "blind") { if (boss) return null; fresh = !(t.blinded > 0); t.blinded = Math.max(t.blinded || 0, fx.frames); if (fresh && typeof instinctStatus === "function") instinctStatus(t, "blind"); }
     else if (kind === "slow") { fresh = !(t.slowed > 0); applySlow(t, fx.frames, fx.factor); }
-    else if (kind === "poison") fresh = applyWeaken(t, fx.frames, fx.factor);
+    else if (kind === "poison") fresh = rival ? applyFollowerPoison(t, (src.power || 0) * FOLLOWER_POISON.perTick, FOLLOWER_POISON.frames) : applyWeaken(t, fx.frames, fx.factor);   // (on yours, a robot's form's poison is the followers' own, damage each turn: the owner, 2026-12-04, "Damage each turn"; a creature's is the weakness)
     else if (kind === "glitch") fresh = applyGlitch(t, fx.frames);
     else if (kind === "burn") fresh = applyBurn(t, (src.power || 10) * fx.tick, fx.frames);
     else if (kind === "soak") fresh = applySoak(t, fx.frames);
@@ -167,9 +168,10 @@ function applyWeaken(t, frames, factor) {
     return fresh;
 }
 // STUN (the Frost Maw's and the Manta's moves): it cannot move, bite or use an ability until the timer is out (js/predator.js update), and a bite it was winding up is cut short, as the Technomancer's arc cuts one (js/technomancer.js).
-// Creatures only: not a follower, not a clone.
+// Creatures, and a follower of yours (the owner, 2026-12-04, of a robot's form's stun, docs/FACILITY-CIRCUIT.md R3: "you should lose a turn whenever you get stunned"): in a card battle it loses its next turn
+// (js/cardbattle.js _cbWaitBeat); out of one a follower honours no stun, as before. Not a clone, not you.
 function applyStun(t, frames) {
-    if (!t || t.dead || t.isClone || t.team === "green" || !(frames > 0)) return false;
+    if (!t || t.dead || t.isClone || (t.team === "green" && t.isFollower !== true) || (typeof player !== "undefined" && t === player) || !(frames > 0)) return false;
     if (typeof cardBattleStatusOk === "function" && !cardBattleStatusOk(t)) return false;   // (a card's turn in a battle: none on an enemy of it off the card's shape, js/cardbattle.js)
     const fresh = !(t.stunned > 0);
     t.stunned = Math.max(t.stunned || 0, frames);

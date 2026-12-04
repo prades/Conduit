@@ -173,8 +173,30 @@ function circuitReward(r) {
     if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: r.x, y: r.y, text: shown ? "A BOOSTER PACK!" : "A BOOSTER PACK", color: "#d9b8ff", life: 110, vy: -0.03 });
     return !!ids;
 }
-// A ROBOT'S FORM'S TURN in a card battle (js/cardbattle.js _cbNextFoe): R2, it waits (R3 gives it its attacks). True when it was a robot's form.
-function circuitFoeTurn(a) { return !!a && !!a.isRival; }
+// ── R3 · A ROBOT'S FORM FIGHTS BACK (the owner, 2026-12-04: "Real forms, properly"; "Next step") ──
+// Its turn in a card battle is an enemy's turn (js/cardbattle.js _cbNextFoe): the battle picks whom it goes for (the one in front of it, as for any creature), walks it into reach if it must,
+// and takes its turn away when a status holds it. In its turn it does what that form does every day, its own code under the robots' side (js/npc.js updateRTSNPC calls this inside sideAct("red")):
+// a Brawler's or a Technician's hit (js/combat.js followerAttack: its element's move), a Mage's shot (wound up, then sent: js/npc.js _mageShotFire; the shot hits yours, js/game.js). Its hit's
+// status (js/combat.js primaryStatusOnHit) lands on yours where the status's own rule lets it take on a follower. Out of its turn it stands still. True: the step was a robot's form's.
+// THE AGENT'S, PROVISIONAL: it goes for your squad, never for you (a creature's shot never hits you either: js/game.js); its second attack and Ultimate are R4.
+function circuitFoePrey(a, t) { return !(a && a.isRival && typeof player !== "undefined" && t === player); }
+function circuitRivalAct(a) {
+    if (!a || !a.isRival || a.dead) return false;
+    const T = typeof cardBattleTurnInfo === "function" ? cardBattleTurnInfo() : null, t = a.currentTarget;
+    if (!T || T.who !== "foe" || T.actor !== a || !t || t.dead || !(t.health > 0)) return true;   // (not its turn: it stands)
+    a._nearestEnemy = t; a._enemyCacheFrame = _ciF();
+    const dx = t.x - a.x, dy = t.y - a.y, d = Math.hypot(dx, dy); if (d > 1e-6) { a.dirX = dx / d; a.dirY = dy / d; }   // (it faces what it fights)
+    const role = a.role === "hybrid" ? "brawler" : (a.role || "brawler");
+    if (role === "sniper") {   // a Mage: its shot from its square, wound up first (as yours: js/npc.js), at one it can see
+        if (a._shotWind > 0 || a._shotTarget) return true;
+        if (typeof facilitySeesFrom === "function" && !facilitySeesFrom(a.x, a.y, t.x, t.y)) return true;
+        if (a.attackCooldown > 0) { a.attackCooldown--; return true; }
+        a._shotTarget = t; a._shotWind = a._shotWind0 = Math.max(1, typeof followerRest === "function" ? followerRest(a, MAGE_SHOT_WINDUP) : MAGE_SHOT_WINDUP); return true;
+    }
+    if (d > Math.max(1.6, (t.bodyR || 0) + 0.4)) return true;   // (out of reach: RUN's last hits have no walk; the battle's turn walks it next to its prey)
+    if (typeof followerAttack === "function") followerAttack(a, t);   // a Brawler's or a Technician's hit, from the hex next to it
+    return true;
+}
 
 // ── THE CHALLENGE CARD: the robot's name, what it sends out, CHALLENGE and NOT NOW (plain controls in the game's colours; the agent's, provisional) ──
 const _CI_CSS = "#circuitPrompt{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:46;display:none;min-width:280px;max-width:92vw;padding:12px 16px 14px;background:rgba(7,13,31,.94);border:2px solid var(--ci,#19e6c1);color:#e8f4ff;font:700 13px var(--neo-font,monospace);text-transform:uppercase;letter-spacing:.06em;text-align:center}" +
