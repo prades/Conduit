@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-04
 
+### Build `2026-11-17fr` · branch `claude/zen-cerf-3m8mq5` · energy in the hand, step 3 (behind `?instinct`)
+- **The ask** (the owner, 2026-12-04): "Step 3" of `INSTINCT-BATTLES.md`'s build plan: energy cards drawn, attached, kept or lapsing by element; Basic free, Secondary and Ultimate by cost; no charging.
+- **What it does:** with `?instinct`, a hand of energy cards is drawn one a round (the pool: the run's stock and the squad's worn cards, as copies, until the deck of step 4) and placed on a follower by a drag, no action point; its own element's energy is kept, another's lapses at the round's end; nothing placed, END TURN gives one to the highest level. The Secondary (1 to 3) and the Ultimate (5 to 9) cost energy by the approved table and are always the follower's own cards; the Basic is free; no attack charges; each matching energy left strengthens the Secondary and the Ultimate by 10%. Instinct's ENERGY upgrade draws one more a round. Off by default: nothing changes. `docs/INSTINCT-BATTLES.md` §9.3.
+- `js/cardbattle.js`, `js/energy.js` (the slots' gates open in such a battle), `js/damage.js`, `game.html`, `tests/cardbattle.js`, `tests/view3d.js`, `design/battle/`.
+- **Verified:** `tests/cardbattle.js` and a real browser; the suites in the handoff. **Not playtested; not seen on an iPad.** The robots' side is not built (`FACILITY-CIRCUIT.md` §4, RI).
+
 ### Build `2026-11-17fq` · branch `claude/zen-cerf-3m8mq5` · the planned turn, step 2 (behind `?instinct`)
 - **The ask** (the owner, 2026-12-04): "Step 2" of `INSTINCT-BATTLES.md`'s build plan: orders held, END TURN plays them out in the order given with the camera; one gesture per order; targets picked for you.
 - **What it does:** with `?instinct`, a card dropped in your round is held on its follower as its order (one action point each; any follower, in any order; a tap on the held card takes it back); END TURN, or every follower ordered, plays the orders out one after another in the order given, the camera drawn toward the one acting, then the enemies' turn. A held attack whose target is gone goes to the nearest enemy in reach, else it is lost. Instinct counts as the orders play. Off by default: a card plays at once as before. `docs/INSTINCT-BATTLES.md` §9.2.

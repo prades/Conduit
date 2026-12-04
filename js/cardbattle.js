@@ -154,7 +154,7 @@ function _cbSettle() {
     for (const f of _cbSquad()) { f._nearestEnemy = null; f._enemyCacheFrame = 0; }
 }
 function _cbBegin(foe, far) {
-    _cb.inst = _cbInstFresh(); _cb.orders = []; _cb.playing = false; _cb.playLoop = false; _cb.popPick = null;   // (INSTINCT: every battle from nothing, §6.4.9; the planned turn's orders too)
+    _cb.inst = _cbInstFresh(); _cb.orders = []; _cb.playing = false; _cb.playLoop = false; _cb.popPick = null; _cbEnBegin();   // (INSTINCT: every battle from nothing, §6.4.9; the planned turn's orders too)
     _cbBlockClear(); _cbFocusClear(); _cbFoeBlockClear(); if (_cb.decks) _cb.decks.clear(); _cb.squad = _cbSquadNow(); _cb.out = new Set(); _cb.slots = new Map(); _cb.lay = null; _cb.snap = false; _cb.grudge = new Map(); _cb.pushQ = [];
     _cb.foes = _cbGroup(foe); _cb.target = foe; _cb.t = _cbF(); _cb.startHit = false; _cb.antStart = false; _cbCentre(); _cbSettle();
     if (typeof battleViewDrop === "function") battleViewDrop();
@@ -1085,6 +1085,7 @@ function _cbYourTurn() {
     _cb.acted.clear(); _cb.youActed = false; _cb.tag = null; _cb.conduitPick = null; if (_cb.inst) _cb.inst.el = {}; _cb.orders = []; _cb.playing = false; _cb.playLoop = false; _cb.popPick = null; _cbBlockClear();   // (BLOCK lasts until that follower's next turn: §2.83)
     for (const [f, c] of _cb.charge) { if (!_cbAlive(f)) { _cb.charge.delete(f); continue; } c.left--; if (c.left > 0 && !CARD_BATTLE.showAll) _cb.acted.add(f); }   // (still charging: its turn is a moment of CHARGING, _cbWaitBeat; charged: it fires at its turn. It passed unseen before build 2026-11-17fb)
     _cb.round++;
+    if (cardBattleEnergyOn()) _cbEnDraw(ENERGY_HAND.draw + _cb.en.draw);   // (ENERGY IN THE HAND: the round's draw)
     if (_cb.round > 1) for (const m of _cb.cd.values()) for (const id in m) if (m[id] > 0) m[id]--;
     if (_cb.round > 1) _cbStatusTurn("foes");   // (the enemies' turn over: a turn on the statuses, §2.52)
     if (_cb.round > 1 && typeof cardUltTurnEnd === "function") cardUltTurnEnd();   // (and on what an Ultimate holds, shields or walls: §2.64)
@@ -1104,7 +1105,7 @@ function _cbYourTurn() {
 _cb.charge = new Map();   // follower → { kind, id, target, aim, left: turns still to charge }
 _cb.serums = [];   // the Mutator's serums at work (§2.70): each { left: the turns' worth still to come }
 function _cbChargeTurns(f, kind, id) {
-    if (!f || kind === "ult" || !CARD_BATTLE.byClass) return 0;
+    if (!f || kind === "ult" || !CARD_BATTLE.byClass || cardBattleEnergyOn()) return 0;   // (ENERGY IN THE HAND: no charging, §2.2 rule 6)
     const m = kind === "move" && typeof MOVES !== "undefined" ? MOVES[id] : null, t = m ? _cbTurns(m.windup) : 1;
     const role = _cbRole(f);
     if (role === "sniper") return t;               // (a Mage: both its cards)
@@ -1191,18 +1192,19 @@ function cardBattlePlay(f, kind, id, target, fire) {
         if (_cbCools(f, kind)) { let m = _cb.cd.get(f); if (!m) { m = {}; _cb.cd.set(f, m); } m[id] = (card.recharge || 1) + 1; }   // (RECHARGE n TURNS: it sits out your next n turns; the count drops at the start of each of yours, so it shows n on the next)
     } else { f.alt = null; f.altBoth = false; f._altWind = 0; }
     f._nearestEnemy = S && S.main ? S.main : target; f._enemyCacheFrame = 0;
+    if (cardBattleEnergyOn() && !_cb.playing) { const p = _cbEnPay(f, kind, id); if (p === null) return say("NEEDS " + cardBattleCost(f, kind, id) + " ENERGY"); T.paid = p; }   // (ENERGY IN THE HAND: its cost, paid now when it was not held as an order)
     _cb.turn = T; _cb.acted.add(f); instinctAction(f, chance ? "chance" : kind, chance ? T.chanceId : id);
     if (_cb.tag && _cb.tag.by !== f) { f._cbFocus = Math.max(f._cbFocus || 0, _cb.tag.mult); _cb.tag = null; }   // (TAG TEAM: the next follower to attack after it)
     if (chance && chance.tag) _cb.tag = { by: f, mult: chance.tag };
     if (chance && chance.short) f._cbShort = chance.short;
     if (kind === "ult") {
-        const meter0 = f.ultimateCharge; if (card.dealt) f.ultimateCharge = Math.max(100, f.ultimateCharge || 0);   // (dealt by its meter's chance: it goes off whatever the meter, and empties it: THE DEAL)
+        const meter0 = f.ultimateCharge; if (card.dealt || cardBattleEnergyOn()) f.ultimateCharge = Math.max(100, f.ultimateCharge || 0);   // (ENERGY IN THE HAND: paid in energy, the meter only fires it)   // (dealt by its meter's chance: it goes off whatever the meter, and empties it: THE DEAL)
         const FT = typeof floatingTexts !== "undefined" ? floatingTexts : null, n0 = FT ? FT.length : 0;
         T.fired = S && typeof cardUltFire === "function" ? cardUltFire(f, S, T) : typeof followerUltFire === "function" ? followerUltFire(f) : false;   // (on its shape, its lasting part on the battle's clock: js/cardults.js)
         if (!T.fired) {   // (an Ultimate that does not go off is not played, §2.58: FAULTLINE's opens the drawing of its path, which a turn does not wait for; CONTAMINATION NETWORK needs 2 toxic pods. The drawing called off, its turn and its card still its own)
             const aimed = typeof techAim !== "undefined" && techAim && techAim.f === f; if (aimed && typeof techAimCancel === "function") techAimCancel(true);
             const why = FT ? FT.splice(n0).map(t => t && t.text).filter(Boolean).pop() : null;   // (its own words, NEEDS 2 TOXIC PODS, in the banner: over the world they would wait till the battle is over)
-            _cb.turn = T0; _cb.acted.delete(f); f.alt = T.saved.alt; f.altBoth = T.saved.both; if (card.dealt) f.ultimateCharge = meter0;
+            _cb.turn = T0; _cb.acted.delete(f); f.alt = T.saved.alt; f.altBoth = T.saved.both; if (card.dealt || cardBattleEnergyOn()) f.ultimateCharge = meter0; _cbEnRefund(f, T.paid || _cb.playPaid);
             return say(aimed ? "ITS PATH IS DRAWN: NOT IN A BATTLE YET" : (S && S.why) || why || "IT CANNOT GO OFF HERE");
         }
     }
@@ -1224,6 +1226,7 @@ function _cbFoesTurn(run) {
     const queue = _cb.foes.filter(_cbFoeOk).sort((p, q) => (q.baseMoveSpeed || q.moveSpeed || 0) - (p.baseMoveSpeed || p.moveSpeed || 0));   // fastest first (§2.20)
     _cb.turn = { who: "foe", a: null, t0: _cbF(), hit: 0, queue, run: !!run };
     if (!run) _cbStatusTurn("you");   // (your round over: a turn on the statuses, §2.52)
+    if (!run) _cbEnLapse();   // (and energy of another element lapses, §2.10)
     if (!run) _cbSerumDose();   // (a serum at work heals its next turn's worth as the enemies' turn begins: §2.70)
     if (!run && typeof cardShapeStays === "function") cardShapeStays("foes");   // (each area that stays bites what stands in it, the card's turn over: §2.48)
     if (!run && typeof cardUltWindow === "function" && cardUltWindow()) { _cb.turn.field = _cbF(); _cbRefresh(); return; }   // (an Ultimate's field runs its next turn's worth first, the enemies waiting: §2.64)
@@ -1559,9 +1562,9 @@ function _cbInstPickTurn() { _cb.turn = { who: "pick", t0: _cbF() }; _cbRefresh(
 function instinctPick(kind) {
     if (!instinctOn() || !_cb.turn || _cb.turn.who !== "pick" || _cb.inst.pending <= 0 || (kind !== "energy" && kind !== "tactic")) return false;
     const I = _cb.inst; I.pending--; I.picks.push(kind);
-    if (kind === "energy") { for (const f of _cbSquad()) if (f && !f.dead) f.ultimateCharge = Math.min(100, (f.ultimateCharge || 0) + INSTINCT.energy); }
+    if (kind === "energy") { if (cardBattleEnergyOn()) _cb.en.draw++; else for (const f of _cbSquad()) if (f && !f.dead) f.ultimateCharge = Math.min(100, (f.ultimateCharge || 0) + INSTINCT.energy); }   // (ENERGY IN THE HAND: one more energy card a round; without it, step 1's stand-in)
     else I.hand = Math.min(INSTINCT.hands, I.hand + 1);
-    _cb.say = { text: "INSTINCT \u00b7 " + (kind === "energy" ? "ENERGY: EVERY ULTIMATE METER +" + INSTINCT.energy + "%" : "TACTIC: ONE MORE CARD A ROUND"), until: _cbF() + 150 };
+    _cb.say = { text: "INSTINCT \u00b7 " + (kind === "energy" ? (cardBattleEnergyOn() ? "ENERGY: ONE MORE ENERGY CARD A ROUND" : "ENERGY: EVERY ULTIMATE METER +" + INSTINCT.energy + "%") : "TACTIC: ONE MORE CARD A ROUND"), until: _cbF() + 150 };
     if (I.pending > 0) { _cbRefresh(); return true; }
     _cbYourTurn(); _cbRefresh(); return true;
 }
@@ -1584,19 +1587,22 @@ function _cbOrder(f, kind, id, target) {   // a card dropped in your round: held
     const say = w => { _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 " + w, until: _cbF() + 120 }; _cbRefresh(); return false; };
     if (!f || f.dead || !(f.health > 0) || _cbSquad().indexOf(f) < 0) return false;
     if (_cb.acted.has(f)) return say("IT HAS ITS ORDER");   // (one action point a turn, §2.15)
+    if (cardBattleEnergyOn() && cardBattleCost(f, kind, id) > _cbEnCount(f)) return say("NEEDS " + cardBattleCost(f, kind, id) + " ENERGY · HAS " + _cbEnCount(f));   // (ENERGY IN THE HAND)
     const card = cardBattleCards(f).find(c => c.kind === kind && ((kind !== "move" && kind !== "chance") || c.id === id)); if (!card || !card.ready) return false;
     if (kind === "walk") { const t = target && target.tile && Number.isFinite(target.x) && Number.isFinite(target.y) ? cardHex(target.x, target.y) : null; if (!t) return say("DROP IT ON A HEX"); if (!(_cb.lay && _cbStepPath(f, t[0], t[1]))) return say("OUT OF ITS REACH"); target = { x: t[0], y: t[1], tile: true }; }
     const live = _cb.foes.filter(_cbFoeOk), aimK = kind === "walk" ? "tile" : (() => { const def = typeof cardShapeDef === "function" ? cardShapeDef(f, kind === "chance" ? "basic" : kind, kind === "chance" ? null : id) : null; return def ? cardShapeAim(def) : "foe"; })();
     const foe = target && live.indexOf(target) >= 0 ? target : null, inReach = foe ? _cbCanHit(f, foe, kind === "chance" ? "basic" : kind, kind === "chance" ? null : id) : false;
-    _cb.orders.push({ f, kind, id: kind === "move" || kind === "chance" ? id : null, target: kind === "walk" ? target : (foe || (aimK === "tile" && target && target.tile ? target : null)), aimK, inReach });
+    const paid = cardBattleEnergyOn() ? _cbEnPay(f, kind, id) : []; if (paid === null) return say("NEEDS " + cardBattleCost(f, kind, id) + " ENERGY");   // (paid as the order is given)
+    _cb.orders.push({ f, kind, id: kind === "move" || kind === "chance" ? id : null, target: kind === "walk" ? target : (foe || (aimK === "tile" && target && target.tile ? target : null)), aimK, inReach, paid });
     _cb.acted.add(f); _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 ORDER " + _cb.orders.length + " \u00b7 " + card.name, until: _cbF() + 90 }; _cbRefresh(); return true;
 }
 function cardBattleUnorder(f) {   // its order taken back (a tap on the held card)
     if (!planOn() || _cb.playing || !_cb.turn || _cb.turn.who !== "you") return false; const i = _cb.orders.findIndex(o => o.f === f); if (i < 0) return false;
-    _cb.orders.splice(i, 1); _cb.acted.delete(f); _cbRefresh(); return true;
+    const o = _cb.orders.splice(i, 1)[0]; _cbEnRefund(f, o.paid); _cb.acted.delete(f); _cbRefresh(); return true;
 }
 function cardBattleEndTurn() {   // END TURN: the orders play out, in the order given
     if (!planOn() || _cb.playing || !_cb.turn || _cb.turn.who !== "you" || !_cb.orders.length) return false;   // (nothing ordered: nothing to play out; a turn is not skipped)
+    _cbEnAuto();   // (ENERGY IN THE HAND: nothing placed, the first card to the highest level, §2.9)
     _cb.playing = true; for (const f of _cbSquad()) if (f) _cb.acted.add(f); _cb.popPick = null; _cbNextOrder(); return true;
 }
 function _cbNextOrder() {
@@ -1607,20 +1613,101 @@ function _cbNextOrder() {
         let target = o.target;
         if (o.kind !== "walk" && o.kind !== "block" && !(o.kind === "chance" && CARD_CHANCE[o.id] && CARD_CHANCE[o.id].self) && o.aimK !== "tile") {
             const live = _cb.foes.filter(_cbFoeOk), rk = o.kind === "chance" ? "basic" : o.kind, rid = o.kind === "chance" ? null : o.id;
-            if (!live.length) { _cb.acted.add(f); continue; }
+            if (!live.length) { _cb.acted.add(f); _cbEnRefund(f, o.paid); continue; }   // (no enemy left to strike: lost, its energy back)
             if (!target || live.indexOf(target) < 0 || (o.inReach && !_cbCanHit(f, target, rk, rid))) {   // (its target gone, or out of reach when it was in: the nearest in reach, else lost, §6.4.5)
                 const can = live.filter(e => _cbCanHit(f, e, rk, rid)); target = can.length ? _cbNearest(f, can) : o.inReach ? null : _cbNearest(f, live);   // (an attack ordered out of reach was a walk toward: it walks toward the nearest left. The agent's, provisional)
-                if (!target) { _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 ITS TARGET IS GONE", until: _cbF() + 90 }; _cb.acted.add(f); continue; }
+                if (!target) { _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 ITS TARGET IS GONE", until: _cbF() + 90 }; _cb.acted.add(f); _cbEnRefund(f, o.paid); continue; }   // (lost: its energy back, §2.15)
             }
         }
+        _cb.playPaid = o.paid || []; _cb.playFor = f;   // (its cost was paid as the order was given: the card reads as paid for)
         const ok = cardBattlePlay(f, o.kind, o.id, target);   // (_cb.playing: it plays now)
+        _cb.playPaid = null; _cb.playFor = null;
         _cb.acted.add(f); if (!_cb.playing) { _cb.playLoop = false; return; }   // (the battle ended under it)
-        if (!ok) continue;
+        if (!ok) { _cbEnRefund(f, o.paid); continue; }
         if (_cb.turn && _cb.turn.who === "act") { _cb.playLoop = false; return; }   // (its turn is on: when it ends, _cbAfterAct brings the next order)
     }
     _cb.playLoop = false; _cb.playing = false; _cb.turn = { who: "you", t0: _cbF() };
     if (!_cb.foes.some(_cbFoeIn)) { _cbRefresh(); return; }
     _cbFoesTurn(false);   // (END TURN ended yours: the enemies')
+}
+// ENERGY IN THE HAND, STEP 3 (build 2026-11-17fr; docs/INSTINCT-BATTLES.md §2.2, §2.3, §2.7a, §9 step 3; the owner, 2026-12-04: "Step 3"). With CARD_BATTLE.energy (the same ?instinct switch):
+//   THE HAND     a shared hand of energy cards, one drawn at the start of each of your rounds (one more for each ENERGY upgrade of Instinct), from THE POOL: the run's energy stock and the energy
+//                cards the squad wears, as copies (nothing is consumed; the deck the player builds is step 4; an empty pool takes the used cards back, in place of step 4's SHUFFLE card).
+//   PLACING      an energy card dragged onto one of yours (in the fight, or its chip or column in the pop-up) is placed on it: no action point. Energy of its own element is KEPT on it; energy
+//                of another element pays only this round and is gone at its end (§2.10). Nothing placed in a round: at END TURN the first card goes to the highest-level follower (§2.9).
+//   COSTS        Basic free; the Secondary 1 to 3 and the Ultimate 5 to 9 by its form (§2.7a's table, approved); paid from the follower's energy as the order is given (the other elements' cards
+//                first, they lapse anyway), refunded if the order is lost. The Ultimate is always its own card, no meter's roll: the meter is only the mechanism that fires it.
+//   NO CHARGING  a Mage's or a Technician's attack fires at once (§2.2 rule 6). RECHARGE (a Brawler's cooldown in turns) stays as it was.
+//   +10%         each matching energy left on the follower strengthens its Secondary and, in its turn, its Ultimate by 10% (§2.11; js/damage.js). Not built here: rule 11's primary with no element
+//                (COMBAT.md §7), the chance cards' costs (with the deck, step 4), the 3D view's marks of energy, the robots' side (FACILITY-CIRCUIT.md §4, RI).
+CARD_BATTLE.energy = typeof ENGINE_PLAN !== "undefined" && !!ENGINE_PLAN && ENGINE_PLAN.instinct === true;
+const ENERGY_HAND = { draw: 1, max: 6, boost: 0.1 };   // (a card a round; the hand's most, the agent's, provisional; the strengthening per matching energy, §2.11)
+// the costs, by form: [the Secondary's, the Ultimate's] (§2.7a, approved as drafted; a form with two Secondaries pays the same for each)
+const ENERGY_COSTS = { quillstone: [2, 8], embercowl: [1, 9], thermite: [1, 7], electroskink: [2, 8], staticorb: [3, 7], thunderhead: [2, 8], hovershell: [1, 6], maw: [2, 9], rimestar: [2, 8], igloo: [2, 7], mimic: [3, 8], voidstar: [2, 9], gooproxy: [1, 6], jellyram: [2, 6], hornshell: [2, 7], hammerslug: [1, 7], seeper: [3, 8], rotshard: [1, 7], blightspider: [1, 7], sundew: [1, 7], shrub: [2, 6], coralcrab: [2, 5], hydrastone: [2, 9], tidestrider: [2, 7], divepod: [2, 7] };
+function _cbEnFresh() { return { pool: [], used: [], hand: [], on: new Map(), placed: false, draw: 0 }; }
+_cb.en = _cbEnFresh();
+function cardBattleEnergyOn() { return CARD_BATTLE.energy === true && _cb.phase === "on"; }
+function _cbEnPool() {   // the battle's pool: the stock and the squad's worn cards, as copies, shuffled
+    const pool = [];
+    if (typeof energyHeld === "function") for (const el of energyHeld()) for (let i = 0; i < energyCount(el); i++) pool.push(el);
+    if (typeof energySlots === "function") for (const f of _cbSquad()) if (f && typeof energyFor === "function" && energyFor(f)) for (const el of energySlots(f)) if (el) pool.push(el);
+    return _cbShuffle(pool);
+}
+function _cbEnBegin() { _cb.en = _cbEnFresh(); if (CARD_BATTLE.energy !== true) return; _cb.en.pool = _cbEnPool(); }
+function _cbEnDraw(n) { const E = _cb.en; for (let i = 0; i < n && E.hand.length < ENERGY_HAND.max; i++) { if (!E.pool.length) { if (!E.used.length) break; E.pool = _cbShuffle(E.used); E.used = []; } E.hand.push(E.pool.pop()); } }
+function cardBattleEnergyOf(f) { const a = cardBattleEnergyOn() && f && _cb.en.on.get(f); return a && _cbAlive(f) ? a.slice() : []; }
+function cardBattleEnergyHand() { return cardBattleEnergyOn() ? _cb.en.hand.slice() : []; }
+function cardBattleEnergyInfo() { const E = _cb.en || _cbEnFresh(), on = cardBattleEnergyOn(); return { on, hand: on ? E.hand.slice() : [], pool: E.pool.length, used: E.used.length, placed: E.placed, draw: ENERGY_HAND.draw + E.draw }; }
+function _cbEnCount(f) { return cardBattleEnergyOf(f).length; }
+function _cbEnMatching(f) { return f ? cardBattleEnergyOf(f).filter(el => el === f.element).length : 0; }
+function cardBattleAttach(el, f) {   // an energy card of the hand placed on one of yours: no action point
+    if (!cardBattleEnergyOn() || !_cb.turn || _cb.turn.who !== "you" || _cb.playing || !f || !_cbConduitOk(f)) return false;
+    const E = _cb.en, i = E.hand.indexOf(el); if (i < 0) return false;
+    E.hand.splice(i, 1); let a = E.on.get(f); if (!a) { a = []; E.on.set(f, a); } a.push(el); E.placed = true;
+    const kept = el === f.element, lab = typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase();
+    _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " · +" + lab + " ENERGY · " + (kept ? "KEPT" : "THIS ROUND ONLY"), until: _cbF() + 120 };
+    if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: f.x, y: f.y, text: "+" + lab, color: typeof energyColor === "function" ? energyColor(el) : "#fff", size: 12, life: 50, vy: -0.03 });
+    _cbRefresh(); return true;
+}
+function _cbEnAuto() {   // nothing placed this round: the first card of the hand goes to the highest-level follower (§2.9; a tie: the squad's order)
+    const E = _cb.en; if (!cardBattleEnergyOn() || E.placed || !E.hand.length) return;
+    let best = null; for (const f of _cbSquad()) if (f && _cbConduitOk(f) && (!best || (f.level || 1) > (best.level || 1))) best = f;
+    if (best) cardBattleAttach(E.hand[0], best);
+}
+function _cbEnLapse() {   // your round over: energy of another element is gone from every follower (§2.10); a follower down loses all of it (§7)
+    const E = _cb.en; if (!E) return;
+    for (const [f, a] of E.on) { if (!_cbAlive(f)) { for (const el of a) E.used.push(el); E.on.delete(f); continue; } const keep = a.filter(el => el === f.element); for (const el of a) if (el !== f.element) E.used.push(el); if (keep.length) E.on.set(f, keep); else E.on.delete(f); }
+    E.placed = false;
+}
+function cardBattleCost(f, kind, id) {   // what a card costs its follower, in energy
+    if (!cardBattleEnergyOn() || !f) return 0; const c = f.evolved && ENERGY_COSTS[f.evolved];
+    return kind === "move" ? (c ? c[0] : 0) : kind === "ult" ? (c ? c[1] : 0) : 0;
+}
+function _cbEnPay(f, kind, id) {   // pays a card's cost from the follower's energy, the other elements' cards first (they lapse anyway): the cards paid, or null when it cannot
+    const n = cardBattleCost(f, kind, id); if (!n) return []; const E = _cb.en, a = E.on.get(f) || []; if (a.length < n) return null;
+    const paid = a.filter(el => el !== f.element).concat(a.filter(el => el === f.element)).slice(0, n); for (const el of paid) { a.splice(a.indexOf(el), 1); E.used.push(el); }
+    if (!a.length) E.on.delete(f); return paid;
+}
+function _cbEnRefund(f, paid) { if (!paid || !paid.length || !f) return; const E = _cb.en; let a = E.on.get(f); if (!a) { a = []; E.on.set(f, a); } for (const el of paid) { a.push(el); const i = E.used.lastIndexOf(el); if (i >= 0) E.used.splice(i, 1); } }
+function cardBattleEnergyBoost(f, hit) {   // js/damage.js: each matching energy left on it, +10% to its Secondary and, in its turn, its Ultimate (§2.11)
+    if (!cardBattleEnergyOn() || !f || !f.evolved || !hit) return 1; const n = _cbEnMatching(f); if (!n) return 1;
+    const T = _cb.turn, ult = !!T && T.who === "act" && T.f === f && T.kind === "ult";
+    return hit.which === "alt" || ult ? 1 + ENERGY_HAND.boost * n : 1;
+}
+function _cbEnHandHTML(f) {   // the hand of energy cards, in the column (dragged onto one of yours)
+    if (!cardBattleEnergyOn()) return ""; const E = _cb.en, lab = el => typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase(), col = el => typeof energyColor === "function" ? energyColor(el) : "#fff";
+    const yours = !!_cb.turn && _cb.turn.who === "you" && !_cb.playing;
+    return '<div class="cb-enh"><i class="cb-enl">ENERGY</i>' + (E.hand.length ? E.hand.map(el => '<div class="cb-card cb-en' + (yours ? " ready" : " wait") + '" data-kind="energy" data-id="' + _cbEsc(el) + '" style="--k:' + col(el) + '" title="' + _cbEsc(lab(el)) + ' ENERGY: drop it on one of yours">' + (typeof energyGlyph === "function" ? energyGlyph("energy") : "") + '<b>' + _cbEsc(lab(el)) + '</b></div>').join("") : '<i class="cb-enn">NONE IN HAND</i>') + '</div>';
+}
+function _cbEnWords(f) {   // its energy, as pips in their elements' colours (hollow: another element's, this round only)
+    const a = cardBattleEnergyOf(f); if (!a.length) return cardBattleEnergyOn() ? " · NO ENERGY" : "";
+    return " · " + a.map(el => '<em style="color:' + (typeof energyColor === "function" ? energyColor(el) : "#fff") + '">' + (el === f.element ? "●" : "○") + "</em>").join("");
+}
+function _cbBandAlly(ev) {   // one of yours under the finger over the pop-up: its chip, its column, else the one shown
+    const d = typeof document !== "undefined" && document.elementFromPoint ? document.elementFromPoint(ev.clientX, ev.clientY) : null, sq = _cb.squad || [];
+    const ch = d && d.closest ? d.closest(".cb-chip[data-i]") : null; if (ch) { const f = sq[+ch.getAttribute("data-i")]; return f && _cbConduitOk(f) ? f : null; }
+    const c = d && d.closest ? d.closest(".cb-col") : null; if (c && c._f && _cbConduitOk(c._f)) return c._f;
+    return _cbEls && _cbEls.popF && _cbConduitOk(_cbEls.popF) ? _cbEls.popF : null;
 }
 function _cbShieldBash(f) { const sb = _cbTactic(f, "shield_bash"); if (!sb || typeof followerNextTo !== "function") return; for (const e of _cb.foes) if (_cbFoeOk(e) && followerNextTo(f, e, Math.hypot(e.x - f.x, e.y - f.y))) cardBattlePush(e, e.x - f.x, e.y - f.y, sb.hexes); }   // (SHIELD BASH, a tactic card: its block pushes the enemies beside it)
 function _cbFocusClear() { if (typeof followers !== "undefined" && followers) for (const f of followers) if (f) { f._cbFocus = 0; f._cbShort = 0; f._cbSecond = false; f._cbFinisher = false; } _cb.tag = null; }
@@ -1691,8 +1778,10 @@ function cardBattleHand(f) { const D = _cb.decks.get(f); return D ? D.hand.slice
 function cardBattleDeckInfo(f) { const D = _cb.decks.get(f); return D ? { deck: D.deck.length, discard: D.discard.length, hand: D.hand.length } : null; }
 function cardBattleCards(f) {
     const all = _cbAllCards(f); if (!cardBattleDealt() || (typeof player !== "undefined" && f === player) || !_cb.decks.has(f)) return all;
-    const out = [], used = new Set(), acted = !!(_cb.turn && _cb.acted && _cb.acted.has(f));
+    const out = [], used = new Set(), acted = !!(_cb.turn && _cb.acted && _cb.acted.has(f)), own = cardBattleEnergyOn();
+    if (own) for (const c of all) if (c.kind === "basic" || c.kind === "move" || c.kind === "ult") out.push(Object.assign({}, c));   // (ENERGY IN THE HAND: its own attacks always, never dealt, §2.2 rule 5)
     for (const h of _cb.decks.get(f).hand) { if (h.kind === "chance") { const cc = _cbChanceCard(f, h.id, acted); if (cc) out.push(cc); continue; }
+        if (own && (h.kind === "basic" || h.kind === "move" || h.kind === "ult")) continue;
         const i = all.findIndex((c, k) => c.kind === h.kind && (h.kind !== "move" || c.id === h.id)); if (i < 0) continue; const c = Object.assign({}, all[i]);
         if (h.kind === "ult" && !acted) { c.ready = true; c.dealt = true; }   // (dealt: playable whatever its meter)
         out.push(c); }
@@ -1720,6 +1809,8 @@ function _cbAllCards(f) {
     for (const c of out) if (c.kind === "move") { const a = _cbArt(f, c.id); if (a) c.art = a; } else if (c.kind === "basic") { const a = _cbBasicArt(f); if (a) c.art = a; }
     if (typeof dmgFormType === "function") for (const c of out) if (c.kind === "move" || c.kind === "basic") c.dtype = dmgFormType(f, c.kind === "basic" ? "main" : "alt");   // (the kind of attack it is: its badge, _cbCardHTML)
     for (const c of out) { c.chargeT = _cbChargeTurns(f, c.kind, c.id); if (c.kind === "move" && !_cbCools(f, "move")) c.recharge = 0; }   // (by class: a Mage's charge, a Brawler's cooldown, a Technician's both)
+    if (cardBattleEnergyOn()) { const have = _cbEnCount(f) + (_cb.playing && _cb.playFor === f && _cb.playPaid ? _cb.playPaid.length : 0);   // (ENERGY IN THE HAND: the Secondary and the Ultimate by their cost; a held order's cost was paid as it was given)
+        for (const c of out) if (c.kind === "move" || c.kind === "ult") { const n = cardBattleCost(f, c.kind, c.id); c.cost = n; if (c.kind === "ult") { c.ready = have >= n; c.charge = undefined; } else if (n > have) c.ready = false; if (n > have) c.st = have + "/" + n + " ENERGY"; else if (n && c.ready) c.st = n + " ENERGY"; } }
     for (const c of out) { const say = typeof cardShapeSays === "function" ? cardShapeSays(f, c.kind, c.id) : null; if (say) c.fx = say; else if (c.kind === "ult") c.fx = String(c.fx || "").replace(/\s*When it is fully charged[^]*$/, ""); }   // (A CARD'S WORDS IN A BATTLE, §2.58: its squares and its effects in turns, js/cardshapes.js; an Ultimate's without the real time's tap)
     out.push({ kind: "block", tag: "BLOCK", name: "BLOCK", fx: "Drop it on the fight: it braces where it stands, taking half damage until its next turn.", ready: true, col });   // (BLOCK, §2.83: always ready)
     { const n = _cbTiles(f); out.push({ kind: "walk", tag: "MOVE", name: "MOVE", fx: "Drop it on a hex: it walks there, up to " + n + (n === 1 ? " hex" : " hexes") + ", round everyone.", ready: n > 0, tiles: n, col }); }   // (THE MOVE CARD, §2.56: always ready while it has a pace)
@@ -1833,7 +1924,7 @@ function _cbCardsHTML(cards) {
 function _cbCardHTML(c) {
     const st = c.queued ? "ORDER " + c.queued + " \u00b7 TAKE BACK" : c.done ? "DONE" : c.st ? c.st : c.kind === "serum" ? (c.ready ? "SERUM " + c.serums : "NO SERUM") : c.kind === "shoot" ? (c.ready ? "AMMO " + c.ammo : "NO AMMO") : c.kind === "ult" ? (c.ready ? "READY" : c.charge + "%") : c.ready ? "READY" : c.kind === "walk" ? "NO PACE" : c.turns + (c.turns === 1 ? " TURN" : " TURNS");   // (SHOOT shows the ammunition on its foot: §2.66, the owner: "shows the ammo [...] the bottom")
     const tn = n => n + (n === 1 ? " TURN" : " TURNS"), rc = [c.chargeT > 0 ? "CHARGE " + tn(c.chargeT) : "", c.kind === "move" && c.recharge > 0 ? "RECHARGE " + tn(c.recharge) : ""].filter(Boolean).join(" · ");
-    const meta = c.kind === "ult" ? '<i class="cb-meter"><u style="width:' + c.charge + '%"></u></i>' : c.kind === "walk" ? '<i class="cb-rc">UP TO ' + c.tiles + (c.tiles === 1 ? " HEX" : " HEXES") + '</i>' : rc ? '<i class="cb-rc">' + rc + '</i>' : "";
+    const meta = c.kind === "ult" ? (c.charge === undefined ? "" : '<i class="cb-meter"><u style="width:' + c.charge + '%"></u></i>') : c.kind === "walk" ? '<i class="cb-rc">UP TO ' + c.tiles + (c.tiles === 1 ? " HEX" : " HEXES") + '</i>' : rc ? '<i class="cb-rc">' + rc + '</i>' : "";
     // ITS SYMBOL (js/cardicons.js; the owner, 2026-11-29: "we'll use those [...] our specialty attacks use the artwork that we had already created [...] let's just add a little icon to them to show what kind of attack it is"):
     // a chance card, BLOCK and MOVE a symbol on a plate (a chance card's gold); an attack card (basic, second) a small badge of its damage type over its own picture, and a basic attack with no picture the fist
     const has = typeof cardIconSvg === "function", icoId = !has ? null : c.kind === "chance" ? c.id : c.kind === "block" ? "block" : c.kind === "walk" ? "walk" : c.kind === "basic" && !c.art ? "basic" : null;
@@ -1849,7 +1940,7 @@ function cardBattleScreen() {
     // (one at a time: the pop-up holds the follower whose turn it is; out of your turn it is away, still holding the last one, so it does not flicker)
     if (planOn() && !_cb.playing && _cb.popPick && all.indexOf(_cb.popPick) >= 0 && _cbAlive(_cb.popPick)) E.popF = _cb.popPick; else if (cur) E.popF = cur;   // (THE PLANNED TURN: a tapped chip picks whose cards; else the next to order)
     const shown = E.popF && all.indexOf(E.popF) >= 0 ? E.popF : (all.find(_cbAlive) || null), squad = shown ? [shown] : [];
-    const chips = '<div class="cb-chips">' + all.map(f => f === you ? '<i class="cb-chip ' + (_cbYouKind() === "serum" && !(_cbSerums() > 0) && !_cbConduitIds().length ? "down" : _cb.youActed && T0 ? "done" : f === shown ? "now" : "next") + '">YOU</i>' : '<i data-i="' + all.indexOf(f) + '" class="cb-chip ' + (!_cbAlive(f) ? "down" : _cb.charge.has(f) ? "charge" : planOn() && !_cb.playing && _cb.orders.some(o => o.f === f) ? "held" : _cb.acted.has(f) && T0 ? "done" : f === shown ? "now" : "next") + '">' + _cbEsc(typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "") + '</i>').join("") + '</div>';
+    const chips = '<div class="cb-chips">' + all.map(f => f === you ? '<i class="cb-chip ' + (_cbYouKind() === "serum" && !(_cbSerums() > 0) && !_cbConduitIds().length ? "down" : _cb.youActed && T0 ? "done" : f === shown ? "now" : "next") + '">YOU</i>' : '<i data-i="' + (_cb.squad ? _cb.squad.indexOf(f) : all.indexOf(f)) + '" class="cb-chip ' + (!_cbAlive(f) ? "down" : _cb.charge.has(f) ? "charge" : planOn() && !_cb.playing && _cb.orders.some(o => o.f === f) ? "held" : _cb.acted.has(f) && T0 ? "done" : f === shown ? "now" : "next") + '">' + _cbEsc(typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "") + '</i>').join("") + '</div>';
     const fh = foes.map(a => { const k = Math.max(0, Math.min(1, a.health / (a.maxHealth || 1))); return '<div class="cb-foe"><b>' + _cbEsc((typeof targetName === "function" ? targetName(a) : "ENEMY") + (a._cbBlock ? " \u00b7 BLOCKING" : "")) + '</b><span class="cb-hp">' + Math.max(0, Math.round(a.health)) + "/" + Math.round(a.maxHealth || 0) + '</span><i class="cb-bar"><u style="width:' + Math.round(k * 100) + '%"></u></i></div>'; }).join("");
     if (E.foes._h !== fh) { E.foes._h = fh; E.foes.innerHTML = fh; }
     const cols = squad.map(f => { if (f === you) {   // (the cube's own column: its bars as its health, its gun and its level, its two cards)
@@ -1857,7 +1948,7 @@ function cardBattleScreen() {
             return { f, you: true, key: "you|" + (W ? W.id : ""), html: '<div class="cb-head"><canvas class="cb-pt" width="52" height="52"></canvas><div class="cb-hw"><b class="cb-name">YOU</b><i class="cb-sub">' + _cbEsc((typeof className === "function" ? className(playerClassKey) : "GUNSLINGER") + (W ? " · " + W.name + " LV " + (typeof weaponLevelOf === "function" ? weaponLevelOf(W.id) : 1) : _cbYouKind() === "serum" ? " · " + _cbSerums() + (_cbSerums() === 1 ? " SERUM" : " SERUMS") : "")) + '</i><i class="cb-hbar"><u style="width:' + Math.round(hp / mx * 100) + '%"></u></i></div><span class="cb-hpn">' + hp + "/" + mx + '</span></div><div class="cb-cards">' + cardBattleCards(f).map(_cbCardHTML).join("") + '</div>', col, down: false }; }
         const down = !_cbAlive(f), hp = Math.max(0, Math.round(f.health || 0)), mx = Math.round(f.maxHealth || 0), k = mx ? Math.max(0, Math.min(1, hp / mx)) : 0;
         const nm = typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "FOLLOWER", cards = down ? [] : cardBattleCards(f);
-        return { f, key: (f.uid || nm) + "|" + f.evolved + "|" + f.element, html: '<div class="cb-head"><canvas class="cb-pt" width="52" height="52"></canvas><div class="cb-hw"><b class="cb-name">' + _cbEsc(nm) + '</b><i class="cb-sub">LV ' + (f.level || 1) + (_cbTank(f) ? " · TANK" : "") + (f._cbBlock && !down ? " · BLOCKING" : "") + (down ? " · DOWN" : "") + (!down && cardBattleDealt() && _cb.decks.has(f) ? " · DECK " + _cb.decks.get(f).deck.length : "") + (down ? "" : _cbStateWords(f)) + '</i><i class="cb-hbar"><u style="width:' + Math.round(k * 100) + '%"></u></i></div><span class="cb-hpn">' + hp + "/" + mx + '</span></div><div class="cb-cards">' + _cbCardsHTML(cards) + '</div>', col: _cbCol(f), down }; });
+        return { f, key: (f.uid || nm) + "|" + f.evolved + "|" + f.element, html: '<div class="cb-head"><canvas class="cb-pt" width="52" height="52"></canvas><div class="cb-hw"><b class="cb-name">' + _cbEsc(nm) + '</b><i class="cb-sub">LV ' + (f.level || 1) + (_cbTank(f) ? " · TANK" : "") + (f._cbBlock && !down ? " · BLOCKING" : "") + (down ? " · DOWN" : "") + (!down && cardBattleDealt() && _cb.decks.has(f) ? " · DECK " + _cb.decks.get(f).deck.length : "") + (down ? "" : _cbStateWords(f)) + (down ? "" : _cbEnWords(f)) + '</i><i class="cb-hbar"><u style="width:' + Math.round(k * 100) + '%"></u></i></div><span class="cb-hpn">' + hp + "/" + mx + '</span></div>' + (down ? "" : _cbEnHandHTML(f)) + '<div class="cb-cards">' + _cbCardsHTML(cards) + '</div>', col: _cbCol(f), down }; });
     { const T = _cb.turn, nm = a => a ? (a === player ? "YOU" : typeof unitTypeLabel === "function" && _cbMine(a) ? unitTypeLabel(a) : typeof targetName === "function" ? targetName(a) : "") : "";
       const mv = T && T.lost ? " · " + T.lostWord : T && T.walk ? " · MOVES " + T.walk.length + (T.walk.length === 1 ? " TILE" : " TILES") : "";   // (a walk instead of its card or its bite: §2.39; a turn lost to a status: §2.52)
       const txt = !T ? "" : T.who === "you" ? (_cb.say && _cbF() < _cb.say.until ? _cb.say.text : "YOUR TURN · " + (() => { const n = _cbSquad().filter(f => !_cb.acted.has(f)).length + (_cbYouTurn() ? 1 : 0); return n > 1 ? n + " TO PLAY" : "DRAG A CARD ONTO THE FIGHT"; })()) : T.who === "act" ? nm(T.f) + (mv || " · " + (T.kind === "shoot" ? "SHOOT" : T.kind === "smash" ? "SMASH" : T.kind === "serum" ? "HEALING SERUM" : T.kind === "conduit" && CARD_CONDUIT[T.id] ? CARD_CONDUIT[T.id].name : T.chance ? T.chance : T.kind === "ult" ? "ULTIMATE" : T.kind === "move" && typeof MOVES !== "undefined" && MOVES[T.id] ? MOVES[T.id].name : "BASIC ATTACK")) : T.run ? "RUNNING · " + nm(T.a) + "'S LAST HIT" : T.field && typeof cardUltBanner === "function" ? cardUltBanner() : T.who === "pick" ? "INSTINCT \u00b7 LEVEL " + _cb.inst.level + " \u00b7 CHOOSE" : "ENEMY TURN · " + nm(T.a) + mv;
@@ -1943,7 +2034,8 @@ function _cbFoeTileDraw(V) {
     ctx.restore();
 }
 function _cbDragAim(D, ev) {
-    D.ally = null; if (_cbOverBand(ev)) { D.foe = null; return null; }
+    D.ally = null; if (D.kind === "energy") { D.foe = null; D.ally = _cbOverBand(ev) ? _cbBandAlly(ev) : _cbDragAlly(ev); return D.ally; }   /* (ENERGY IN THE HAND: let go on one of yours, in the fight or in the pop-up) */
+    if (_cbOverBand(ev)) { D.foe = null; return null; }
     if (D.kind === "conduit") { D.foe = null; D.ally = _cbDragAlly(ev); return D.ally; }   /* (a Conduit card is let go on one of yours: its hex lit) */   // (back over the cards: nothing aimed, no square lit)
     const foe = _cbDragFoe(ev) || _cbFoeOnTileAt(ev), def = D.kind !== "walk" && typeof cardShapeDef === "function" ? cardShapeDef(D.f, D.kind === "chance" ? "basic" : D.kind, D.kind === "chance" ? null : D.id) : null, k = D.kind === "walk" ? "tile" : def ? cardShapeAim(def) : "foe";
     const guardCard = D.kind === "block" || (D.kind === "chance" && !!CARD_CHANCE[D.id] && !!CARD_CHANCE[D.id].self);
@@ -1962,6 +2054,7 @@ function _cbDragAim(D, ev) {
 // shape's own reason). It is still played the same as before. { text, ok: "now" | "later" | "walk" | "no" }, or null where nothing is said.
 function cardBattlePreview(f, kind, id, target) {
     if (!cardBattleActive() || !f || kind === "pass" || kind === "serum") return null;
+    if (kind === "energy") { const g = target && target !== true ? target : null, lab = typeof energyLabel === "function" ? energyLabel(id) : String(id).toUpperCase(); return g ? { text: lab + " \u2192 " + (typeof unitTypeLabel === "function" ? unitTypeLabel(g) : "IT") + (id === g.element ? " \u00b7 KEPT" : " \u00b7 THIS ROUND ONLY"), ok: "now" } : { text: "DROP IT ON ONE OF YOURS", ok: "no" }; }
     if (kind === "conduit") return _cbConduitTell(id, target);
     if (typeof player !== "undefined" && f === player) return null;
     if (kind === "block") return { text: "BLOCKS \u00b7 HALF DAMAGE", ok: "now" };   // (§2.83)
@@ -2007,6 +2100,7 @@ function _cbDragEnd(ev) {
     const D = _cbDrag; if (!D || (D.pid !== undefined && ev.pointerId !== D.pid)) return; ev.preventDefault(); ev.stopPropagation();
     const aim = _cbDragAim(D, ev), off = !_cbOverBand(ev);
     _cbDragCancel();
+    if (D.kind === "energy") { if (aim && aim !== true) cardBattleAttach(D.id, aim); return; }   // (ENERGY IN THE HAND: placed on the one it was let go on; elsewhere, nothing)
     if (off || D.kind === "pass") cardBattlePlay(D.f, D.kind, D.id, aim === true ? null : aim);   // (let go over the fight: on what is under it, else the nearest enemy to the follower: §11.4; HOLD FIRE, §2.66, is played by a tap too)
 }
 function _cbDragCancel() { const D = _cbDrag; if (!D) return; _cbDrag = null;
