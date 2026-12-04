@@ -4112,3 +4112,8 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Open: `INSTINCT-BATTLES.md` §11 (among them the equip tactic cards' new name, moves a turn, matching energy's bonus).
 - Status: Designed in part; nothing built. `INSTINCT-BATTLES.md`; `DEALT-CARDS.md` §6.
 
+## DECISION: Instinct battles, fourteen rules settled (2026-12-04, no build, branch `claude/zen-cerf-3m8mq5`)
+- Context: the owner asked to be prompted with the open questions one by one.
+- Decisions: build nothing yet; one action per follower a turn (the cube too, its cards free); a primary attack has no elemental damage unless a Mage's or given by a STYLE or tactic card, and matching energy strengthens the Secondary and Ultimate only; the Ultimate costs 5 to 9 by form; a lost target retargets to the nearest in reach, else the attack is lost and its energy refunded; evolving at level 8 by sacrificing an energy card, no element before; an Instinct upgrade is one more card drawn a turn; Instinct never drops; everything resets between battles; SHUFFLE costs an action and is the only way the used cards return; class cards cost generic energy and a few cheap ones may be free; packs deal 8 cards (4 energy, 4 tactic); the worn equip family is renamed STYLE cards.
+- Status: Designed; nothing built. `INSTINCT-BATTLES.md`; `DEALT-CARDS.md` §6.4.
+

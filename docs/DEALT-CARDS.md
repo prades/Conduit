@@ -306,3 +306,19 @@ The owner gave the page's link on 2026-12-04. It is marked there "APPROVED DESIG
 10. **SHUFFLE takes effect next turn** (2026-12-04, of the agent's reading of the SHUFFLE card: "Yeah, your cards will be replaced next turn"). *The agent's reading: playing SHUFFLE puts the used cards back into the deck, and the next turn's hand is dealt from them; nothing comes to the hand in the turn it is played.*
 11. **SHUFFLE comes when the energy cards run out too** (2026-12-04: "If you run out of energy cards too, you can play the shuffle as well"). *The agent's reading: the SHUFFLE card is offered when the deck has no tactic cards left to draw OR no energy cards left to draw; played, it brings back the used cards of both kinds (the energy cards drawn and lapsed or spent; §6.3.9's third open point is answered: yes, energy cards come back).*
 
+### 6.4 The owner's answers, asked one by one (2026-12-04; the questions of `INSTINCT-BATTLES.md` §11)
+1. **Build nothing yet:** "Keep planning, build nothing yet" (of the six-step order and starting step 1).
+2. **Moves a turn:** "One action per follower": each follower can be given one order a turn (an attack, a MOVE or a BLOCK), in any order; placing energy is free.
+3. **Primary attacks have no elemental damage unless a Mage's, or a card gives it:** "A new idea towards this primary attacks do not have elemental damage unless it's a mage or it has an equipped or a tactic card that allows it." Then, asked what matching energy strengthens: "Its Secondary and Ultimate only."
+4. **The Ultimate's cost varies by form, 5 to 9.**
+5. **A held attack whose target is gone:** "Retarget the nearest enemy in reach, else lose it" (its energy refunded).
+6. **Evolving:** "Level 8, and no element before": an unevolved follower has no element and no colour until a card is spent at level 8 or above.
+7. **An Instinct upgrade is a bigger hand:** "each upgrade adds one card drawn a turn", of the kind chosen.
+8. **Instinct never goes down:** "No, it only climbs."
+9. **Between battles everything resets:** "All reset; every battle starts fresh": Instinct 0, the hand 2, no energy on followers.
+10. **SHUFFLE costs an action and is the only way back:** "Costs an action, the only way back."
+11. **Card costs:** "Generic costs, and a few cheap cards may be free": a class card is paid with any energy; small cards (FOCUS, REDRAW) may cost 0.
+12. **Packs hold 8 cards: 4 energy + 4 tactic.**
+13. **The worn equip family is called STYLE cards** (THORNS, FLANKER, LUCKY DRAW and the rest; "tactic card" is the deck's card alone from here).
+14. **The cube acts once a turn, like a follower, its own cards free:** SHOOT, SMASH, HEALING SERUM and the Conduit cards cost no energy; played out first, as now.
+
