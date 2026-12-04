@@ -4126,3 +4126,8 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Decision: 29 cards cut (HUNTER OPTICS to confirm): the Mage aura family (18), the Technician cooldown family (4), and every attack-speed card (7). The cut mechanism is the game's (`EQUIP_CUT`: gone from collections and slots, ◆1,000 refunded each).
 - Status: Decided; not built. `INSTINCT-BATTLES.md` §2.8; `DEALT-CARDS.md` §6.4.41. Supersedes, for these cards, `UNIVERSAL-AND-PLAYER-CARDS.md` (the three class families, Build B) and `SERIES-2.md` where they list them.
 
+## DECISION: The five subclass traits for the Instinct battles (2026-12-04, no build, branch `claude/zen-cerf-3m8mq5`)
+- Context: the owner asked for a survey of the systems a card can touch and for archetypes per subclass "that have to deal with the new card battle dynamics."
+- Decision: all five drafts approved: SPINE-LEGGED, MOLLUSK, ELEMENTAL, DRONE, JELLY, each a passive, an Instinct hook and an energy hook (`INSTINCT-BATTLES.md` §2.7b, §5b). Numbers provisional.
+- Status: Designed; nothing built.
+

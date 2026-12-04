@@ -143,6 +143,9 @@ Paid by the follower the card is played on, from the energy on it (§2.9, §2.10
 - [ ] Evolving a follower (level 8 or above) consumes one energy card of the chosen element from the player's stock; before that it shows no element.
 - [ ] The 2D game and its tests keep working; a battle with the system off plays as today (a switch, as every step of the card battles has had).
 
+### 2.7b Subclass traits (approved 2026-12-04, §6.4.44)
+27. **Each subclass has a trait in the card battle** (a passive, an Instinct hook and an energy hook), as §5b's table has them: SPINE-LEGGED (the carapace: a stronger block, half a tick per blocked hit, off-element energy kept while blocking), MOLLUSK (anchored at 2 energy, pushes and pulls toward an enemy count as moving closer, 1 off-element energy kept), ELEMENTAL (its primary carries its element and counts for the combo; matching energy +15%), DRONE (1 energy at the start; a CHANNELER card earns a tick alone; one off-element energy converted a turn), JELLY (statuses a turn shorter; a push or pull earns half a tick; energy passed to a neighbour free). The numbers are provisional.
+
 ### 2.8 The equip cards cut (the owner, 2026-12-04, `DEALT-CARDS.md` §6.4.41; decided, not built)
 25. **The attack-speed cards, the cooldown cards and the Mage auras are cut:** 29 cards (CHARGED WIRING, ARC CAPACITOR, SPEED TRIAL, PROTOTYPE X, SERVO OIL, GYRO STABILIZER, OVERCLOCK CHIP; SPARE PARTS KIT, CAPACITOR BANK, FIELD MULTITOOL, DOUBLE CELL; the 18 BANDs, SIGILs and CROWNs), **HUNTER OPTICS stays** for the drones, its attack-speed half dropped (+10% damage only), §6.4.43. They meant nothing in a turn-based battle. When built: off every collection and slot, ◆1,000 back for each owned (the game's existing `EQUIP_CUT`); the packs' and the CARDS screen's tallies, `bible.html`, the tests' counts, and `SERIES-2.md`, `UNIVERSAL-AND-PLAYER-CARDS.md` and `CARD-GUIDE.md` to follow.
 
@@ -179,7 +182,7 @@ Every lever the new battle has, as the rules of §2 leave it. A card, a STYLE ca
 13. **Health:** damage, the Ultimate's refund, LAST STAND's threshold, a follower down (energy lost). Heal cards set aside (§6.4.16). Levers, later: heal, shield, revive.
 14. **Outside the battle:** evolution by an energy card at level 8; decks built on the CARDS screen; packs of 8 (4 energy); STYLE cards worn in two slots; the collection. Levers: a card that is also a STYLE card, a deck that rewards a squad of one element.
 
-## 5b. Subclass identities for the new battle (the agent's drafts, 2026-12-04; the owner: "draft sort of archetypes for the mollusks and all the different subclasses, and give them all unique characteristics that have to deal with the new card battle dynamics"; none approved)
+## 5b. Subclass identities for the new battle (drafted 2026-12-04 at the owner's ask, "draft sort of archetypes for the mollusks and all the different subclasses, and give them all unique characteristics that have to deal with the new card battle dynamics"; **approved, all five: "Those are good, keep all five"**, §6.4.44; the numbers provisional)
 Each subclass keeps its damage row (`COMBAT.md` §7) and gets **a trait of its own in the card battle**: a passive, an Instinct hook, an energy hook. One idea each per lever, so a subclass reads at a glance.
 
 | Subclass (forms) | The idea | Passive | Instinct hook | Energy hook |
@@ -191,7 +194,7 @@ Each subclass keeps its damage row (`COMBAT.md` §7) and gets **a trait of its o
 | **JELLY** (Rift Mimic, Jelly Ram, Goo Proxy) | it flows: nothing sticks, everything passes through | a harmful status on it lasts one turn less | being pushed or pulled earns it half a tick | once a turn, energy placed on it may be passed to a follower beside it, free |
 
 - The four conversion elements' forms (magnetic, metal, rock, light) have no subclass yet; theirs come with the forms.
-- Each trait is the agent's; the numbers are placeholders. The traits are meant to be felt through the cards: a MOLLUSK with REPOSITION cards, a DRONE with SURGE cards, a SPINE-LEGGED with BULWARK cards, an ELEMENTAL with its element's combo, a JELLY with TRICKSTER cards.
+- The traits are approved; the numbers are placeholders. The traits are meant to be felt through the cards: a MOLLUSK with REPOSITION cards, a DRONE with SURGE cards, a SPINE-LEGGED with BULWARK cards, an ELEMENTAL with its element's combo, a JELLY with TRICKSTER cards.
 
 ## 6. Dependencies and affected systems
 - **Systems:** card battles (`js/cardbattle.js`: the turn, the deal, `_cb.charge`, the Ultimate's meter and its chance; `js/cardults.js`), the chance and equip tactic cards (`js/cardbattle.js` `CARD_CHANCE`, `js/cards.js` `EQUIP_TACTICS`), energy (`js/energy.js`: `ENERGY`, `energyStock`, slots, `energyUltOpen`, `energyAltOpen`, `energyPower`), evolution (`js/evolution.js`, `ENERGY.evolveLevel`), the packs (`js/cards.js` `EQUIP_PACK`, `EQUIP_PACK2`), the CARDS screen (`js/cardsui.js`), the battle screen and its pop-up (`js/cardbattle.js` `cardBattleScreen`, `game.html` `#cbScreen`), the 3D view's battle marks and fields (`view3d/fields.js`), the status marks of `CARD-BATTLES.md` §2.88.
