@@ -32,6 +32,7 @@ A place to try a fight on purpose: pick who is on your side, pick what you are u
 **TEST CHAMBER**, a chip at the top of the screen (out of the way while a battle is on), opens it.
 
 - **THE SQUAD.** Three places. Each: an **element** (or NO ELEMENT, or NOBODY to leave the place empty), a **role** (Brawler, Mage, Technician), **EVOLVED** or not, a **level** (1 to 100), and for an evolved one **CARDS**: how many energy cards of its own element are in its slots (0 to 3: one opens its second attack, two its extra attack, three its Ultimate, `ENERGY-CARDS.md`). The place names the form it will be (FROST MAW, ROTSHARD). **MAKE THIS SQUAD** takes whoever is in your squad out of the game and makes these beside you; a battle under way is ended first.
+- **WATER (TEST ONLY, EVOLVED)** (the water line's stage 2, `WATER-LINE.md` §13.3): an element no player can get yet (`unfound`) is offered in THE SQUAD's list, made only as its form (there is no water egg yet), EVOLVED ticked and fixed, its CARDS slots holding its own element's cards (none are in the stock). The forms: HYDRA STONE, TIDESTRIDER, DIVEPOD.
 - **YOUR CLASS.** Gunslinger, Technomancer or Mutator, chosen as the game chooses it (its kit comes with it). The Crystal does not recite the class's tutorial lines here.
 - **ENEMIES.** A **species**, a **class** of it, an **element** or none, a **level**, **how many** (1 to 6). **ADD ENEMIES** puts them at the far end of the room, calm until you choose one (a tap on it starts a card battle, as anywhere). At most twelve alive. **CLEAR ENEMIES** takes them all out (not killed: nothing is paid, nothing dropped).
 - **ENERGY CARDS.** **FILL THE STOCK AGAIN** brings every element back up to nine. Put them in a follower's slots on the roster, as any card.
@@ -69,6 +70,10 @@ A place to try a fight on purpose: pick who is on your side, pick what you are u
 - **Any enemy:** species, class, level and element as asked, of the chamber, its health and bite the game's own; every species and class the game has; six at a press, twelve alive; CLEAR counts no kill and drops nothing.
 - **Energy cards and class:** filled back to nine; a card goes in a slot by the game's rule; the class chosen, its tutorial lines not said.
 - **In a real browser:** the chamber in the 3D view with card battles; its panel worked as a finger would (its controls set and pressed) makes a Frost Maw 20, a Rotshard 15 and an unevolved technician 5, a class, two toxic ant tanks of level 9; the view draws them; choosing one starts a card battle with both; CLEAR ends it; nothing written to storage.
+
+## 8b. The catalog's stage
+
+`?testchamber&showcase` (`js/showcase.js`, `CATALOG.md`) is the catalog's stage in this room. With `showcase` too there is no panel, no squad of three and no HUD: it shows one subject and the practice dummy, and a page drives it. Without that word the chamber is as above (`tests/catalog.js`).
 
 ## 9. Open questions
 

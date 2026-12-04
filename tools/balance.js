@@ -26,7 +26,7 @@ async function collect() {
         for (const id of ids) {
             const d = EVOLUTIONS[id];
             spawnFollowerAtCrystal(d.element); const f = followers[followers.length - 1];
-            f.role = d.role; f.evolved = id; f.base = ${STD}; f.level = 20; _applyFollowerLevel(f, true); f.currentWill = 100; f.ultimateCharge = 0; f.energy = [d.element, d.element, d.element];
+            f.role = d.role; f.evolved = id; f.base = ${STD}; f.level = 20; _applyFollowerLevel(f, true); f.currentWill = 100; f.ultimateCharge = 0; f.energy = [d.element, d.element, d.element]; if (typeof energyElementOk === 'function' && !energyElementOk(d.element)) { f.testChamber = true; f.element = d.element; }   /* (WATER, not found yet: its own cards as the test chamber holds them, js/energy.js) */
             const info = followerInfo(f), t = (typeof DMG_FORM !== 'undefined' && DMG_FORM[id]) || {};
             const rows = [], nm = d.shot || d.hit || null, si = nm && typeof SHOT_INFO !== 'undefined' && SHOT_INFO[nm] ? SHOT_INFO[nm]() : null;
             rows.push({ h: 'EVERYDAY · ' + (nm || (d.role === 'sniper' ? 'SHOT' : d.role === 'camper' ? 'PLAIN HIT (a technician fights only what comes to it)' : 'PLAIN HIT')), note: '', rows: (si || []).concat(d.role === 'sniper' && !si ? [['DAMAGE', MAGE_SHOT_MULT + '× special attack, a wind-up of ' + (MAGE_SHOT_WINDUP / 60).toFixed(2) + ' s, then every ' + (MAGE_SHOT_REST / 60).toFixed(2) + ' s']] : []) });

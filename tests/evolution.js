@@ -117,7 +117,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             same(r.evo, id, el + ' technician'); same(r.tag, name, el + ' tag'); same(r.role, 'camper', el + ' role'); ok(r.molt, el + ': no molt');
             same(run(`evolutionFor({ isFollower: true, element: '${el}', role: 'camper' }).id`), id, el + ' evolutionFor');
         }
-        same(run('Object.values(EVOLUTIONS).filter(d => !d.legacy && d.role === "camper").map(d => d.id).sort().join()'), 'blightspider,coralcrab,gooproxy,hammerslug,hovershell,igloo,thermite', 'the technicians\' forms (BLOOM\'s coral crab since build 2026-11-08m)');
+        same(run('Object.values(EVOLUTIONS).filter(d => !d.legacy && d.role === "camper").map(d => d.id).sort().join()'), 'blightspider,coralcrab,divepod,gooproxy,hammerslug,hovershell,igloo,thermite', 'the technicians\' forms (BLOOM\'s coral crab since build 2026-11-08m)');
     });
     check('THE ASK ("they help traverse the battlefield and provide exploration tools [...] I will put them in later"): the new technicians\' forms had no signature move of their own: BASH was their second attack (build 2026-11-07ss, "BASH for now") until each got its own (build 2026-11-09c, the owner\'s picks: tests/ninemoves.js), and on their normal attack they fire none', () => {
         for (const [id, nm, mid] of [['gooproxy', 'PHASE SWAP', 'phase_swap'], ['igloo', 'SKATE CHARGE', 'skate_charge'], ['blightspider', 'VENOM BITE', 'venom_bite'], ['hovershell', 'SHOCK ZAP', 'shock_zap'], ['rimestar', 'ICICLE VOLLEY', 'icicle_volley']]) {   // (the Thermite Burrower has MAGMA VENT since build 2026-11-06m: tests/followercombat.js)
@@ -346,15 +346,15 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         const r = run(`(function(){ actors = actors.filter(a => !(a instanceof Predator)); const out = { forms: {}, alt: 0, camper: 0, boss: 0, bossSlow: 0, k: PRIMARY_STATUS_CHANCE };
             const mkP = (x, y) => { const S = SPECIES.ant, p = new Predator('scout', Object.assign({}, S.scout, { color: S.color }), x, y); p.speciesName = 'ant'; p.team = 'red'; p.health = p.maxHealth = 1e9; p.update = () => {}; actors.push(p); return p; };
             const mk = (id, role, el) => { spawnFollowerAtCrystal(el); const f = followers[followers.length - 1]; f.role = role; f.evolved = id; f._moltAt = -1e9; f.level = 20; _applyFollowerLevel(f, true); return f; };
-            const flag = { stun: t => t.stunned > 0, slow: t => t.slowed > 0, poison: t => t.toxicWeakened > 0, blind: t => t.blinded > 0, burn: t => t.burning > 0, glitch: t => t.glitched > 0 }; out.odds = PRIMARY_STATUS_ODDS;
-            const clear = t => { t.stunned = t.slowed = t.toxicWeakened = t.blinded = t.burning = t.glitched = 0; t.health = t.maxHealth; };
+            const flag = { soak: t => t.soaked > 0, stun: t => t.stunned > 0, slow: t => t.slowed > 0, poison: t => t.toxicWeakened > 0, blind: t => t.blinded > 0, burn: t => t.burning > 0, glitch: t => t.glitched > 0 }; out.odds = PRIMARY_STATUS_ODDS;
+            const clear = t => { t.soaked = t.stunned = t.slowed = t.toxicWeakened = t.blinded = t.burning = t.glitched = 0; t.health = t.maxHealth; };
             const t = mkP(30, 30), boss = mkP(31, 30); boss.isBoss = true;
             for (const id of Object.keys(PRIMARY_STATUS)) { const d = EVOLUTIONS[id], f = mk(id, d.role, d.element); let n = 0; for (let i = 0; i < 400; i++) { clear(t); applyDamage(t, 5, f, null, false, false, DMG_HIT_MAIN); if (flag[PRIMARY_STATUS[id]](t)) n++; } out.forms[id] = [PRIMARY_STATUS[id], n];
                 let a = 0; for (let i = 0; i < 200; i++) { clear(t); applyDamage(t, 5, f, null, false, false, DMG_HIT_ALT); if (flag[PRIMARY_STATUS[id]](t)) a++; } out.alt += a; }
             const c = mk('hammerslug', 'camper', 'core'); for (let i = 0; i < 200; i++) { clear(t); applyDamage(t, 5, c, null, false, false, DMG_HIT_MAIN); if (Object.values(flag).some(g => g(t))) out.camper++; }
             const th = mk('thunderhead', 'sniper', 'electric'), mf = mk('maw', 'brawler', 'ice'); for (let i = 0; i < 200; i++) { clear(boss); applyDamage(boss, 5, th, null, false, false, DMG_HIT_SHOT); if (boss.stunned > 0 || boss.blinded > 0) out.boss++; clear(boss); applyDamage(boss, 5, mf, null, false, false, DMG_HIT_MAIN); if (boss.slowed > 0) out.bossSlow++; }
             actors.forEach(a => { if (a instanceof Predator) a.dead = true; }); return out; })()`);
-        same(Object.keys(r.forms).length, 15, 'fifteen forms'); same(r.k, 0.25, 'PRIMARY_STATUS_CHANCE');
+        same(Object.keys(r.forms).length, 18, 'eighteen forms (the three water forms soak: docs/WATER-LINE.md stage 2)'); same(r.k, 0.25, 'PRIMARY_STATUS_CHANCE');
         for (const id in r.forms) { const odds = r.odds[id] !== undefined ? r.odds[id] : 0.25, want = 400 * odds; ok(odds === 1 ? r.forms[id][1] === 400 : Math.abs(r.forms[id][1] - want) < 35 + want * 0.05, id + ' (' + r.forms[id][0] + ', ' + odds * 100 + '%) landed ' + r.forms[id][1] + ' of 400'); }
         same(JSON.stringify(r.odds), JSON.stringify({ sundew: 1, maw: 0.5 }), 'the forms with a chance of their own (build 2026-11-14o, the status buffs: SUNDEW\'s sting poisons every hit, the Frost Maw\'s bite slows half the time)'); same([r.forms.hornshell[0], r.forms.sundew[0], r.forms.maw[0]].join(), 'glitch,poison,slow', 'the Hornshell\'s shot glitches, SUNDEW\'s sting poisons, the Maw\'s bite slows');
         same(r.alt, 0, 'a move\'s hit added a status'); same(r.camper, 0, 'a technician added a status'); same(r.boss, 0, 'a boss was stunned or blinded'); ok(r.bossSlow > 20, 'a boss can be slowed: ' + r.bossSlow);
@@ -567,7 +567,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             if (pk) { same(pk.cols + 'x' + pk.rows + '@' + pk.cell, N + 'x8@' + C, id + ' grid as baked'); same(b.readUInt32BE(16) + 'x' + b.readUInt32BE(20), pk.w + 'x' + pk.h, id + ' size as cropped'); }
             else same(b.readUInt32BE(16) + 'x' + b.readUInt32BE(20), (N * C) + 'x' + (8 * C), id + ' size');
         }
-        same(run('Object.keys(EVOLUTIONS).filter(k => (EVOLUTIONS[k].cell || 144) !== 144).join()'), 'quillstone,maw,electroskink,hovershell,shrub,sundew,coralcrab', 'the forms in a bigger cell');   // (the MANTA RAY's, id hovershell: room for its tails, build 2026-11-17de); (the THORNWHIP's: room for its whip, build 2026-11-08j; SUNDEW's, build 2026-11-08k; the QUILLSTONE's: room for its dive and its turn, build 2026-11-11n)
+        same(run('Object.keys(EVOLUTIONS).filter(k => (EVOLUTIONS[k].cell || 144) !== 144).join()'), 'quillstone,maw,electroskink,hovershell,shrub,sundew,coralcrab,hydrastone,tidestrider,divepod', 'the forms in a bigger cell');   // (the MANTA RAY's, id hovershell: room for its tails, build 2026-11-17de); (the THORNWHIP's: room for its whip, build 2026-11-08j; SUNDEW's, build 2026-11-08k; the QUILLSTONE's: room for its dive and its turn, build 2026-11-11n)
         ok(/js\/evolution\.js/.test(fs.readFileSync(path.join(ROOT, 'game.html'), 'utf8')), 'not loaded by the game');
     });
     check('the pools of material are on a sheet of their own (rotshard, mimic), the same size as the body sheet', () => {

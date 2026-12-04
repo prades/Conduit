@@ -61,22 +61,28 @@ function testChamberTile(F, p) {
 }
 function _tcF() { return typeof _fp !== "undefined" && _fp && _fp.F ? _fp.F : null; }
 function _tcElementOk(el) { return typeof energyElementOk === "function" ? energyElementOk(el) : typeof el === "string" && !!el && el !== "none"; }
+// AN ELEMENT NOT FOUND YET (WATER: js/config.js `unfound`; docs/WATER-LINE.md stage 2): no player can have it, but the squad maker makes its forms here, so they can be seen and tried in a fight. Only
+// EVOLVED (it has no egg yet), its energy slots filled with its own element's cards (js/energy.js energySlots lets a test chamber follower hold them; there are none in your stock).
+function _tcUnfound(el) { return typeof ELEMENTS !== "undefined" && ELEMENTS.some(e => e.id === el && e.unfound && !e.none); }
+function _tcSquadElementOk(el) { return _tcElementOk(el) || _tcUnfound(el); }
 function _tcLevel(v, dflt) { const cap = typeof LEVEL_CAP !== "undefined" ? LEVEL_CAP : 100, n = Math.round(Number(v)); return Number.isFinite(n) && v !== null && v !== "" ? Math.max(1, Math.min(cap, n)) : dflt; }
 // the levels asked for when none is: the tutorial's follower level; the arena's lowest
 function testChamberFollowerLevel() { return typeof TUT !== "undefined" && Number.isFinite(TUT.followerLevel) ? TUT.followerLevel : typeof LEVEL_START !== "undefined" ? LEVEL_START : 5; }
 function testChamberEnemyLevel() { const st = typeof spawnStage === "function" ? spawnStage("arena") : null; return st && st.levels ? st.levels[0] : 1; }
 // the form the game gives an element and a role (js/evolution.js evolutionFor), or null
-function testChamberForm(element, role) { return _tcElementOk(element) && typeof evolutionFor === "function" ? evolutionFor({ isFollower: true, element, role }) : null; }
+function testChamberForm(element, role) { return _tcSquadElementOk(element) && typeof evolutionFor === "function" ? evolutionFor({ isFollower: true, element, role }) : null; }
 
 // ONE OF THE SQUAD, as asked, by the game's own maker, levelling, evolving and energy slots. Null for nobody (an empty place, or no maker).
 function testChamberMember(spec, at) {
     if (!spec || spec.element === "" || spec.element === null || spec.element === undefined || typeof spawnFollowerAtCrystal !== "function") return null;
-    const role = TEST_CHAMBER.roles.indexOf(spec.role) >= 0 ? spec.role : TEST_CHAMBER.roles[0], el = _tcElementOk(spec.element) ? spec.element : null;
+    const role = TEST_CHAMBER.roles.indexOf(spec.role) >= 0 ? spec.role : TEST_CHAMBER.roles[0], el = _tcSquadElementOk(spec.element) ? spec.element : null, unf = !!el && _tcUnfound(el);
+    if (unf && !testChamberForm(el, role)) return null;   // (an element not found yet: only as one of its forms)
     const n = followers.length; spawnFollowerAtCrystal(el || (typeof ENERGY_NONE !== "undefined" ? ENERGY_NONE : "none"), role);
     const f = followers.length > n ? followers[followers.length - 1] : null; if (!f) return null;
     f.role = role; f.level = _tcLevel(spec.level, testChamberFollowerLevel()); if (typeof xpForLevel === "function") f.xp = xpForLevel(f.level);
     if (typeof energyStart === "function") energyStart(f, el);   // (unevolved: its one card, which is its element; none, and it has no element)
-    const d = spec.evolved && el ? testChamberForm(el, role) : null;
+    if (unf) { f.element = el; f.testChamber = true; }   // (energyStart takes no card of an element not found yet: its element set here, its form below)
+    const d = (spec.evolved || unf) && el ? testChamberForm(el, role) : null;
     if (d) {
         f.evolved = d.id; f._moltAt = -1e9; delete f._evoOnLevelUp;   // (out of the egg already: no molt to wait through)
         const k = Math.max(0, Math.min(typeof ENERGY !== "undefined" ? ENERGY.evolvedSlots : 3, Number.isFinite(spec.cards) ? Math.round(spec.cards) : 3));
@@ -199,11 +205,12 @@ const _TC_CSS = "#testChamberChip{display:none;position:fixed;left:50%;top:10px;
     "#testChamberPanel .tc-x{position:absolute;right:10px;top:8px}";
 function _tcOpt(v, label, sel) { return '<option value="' + v + '"' + (sel ? " selected" : "") + ">" + label + "</option>"; }
 function _tcElements() { return typeof ELEMENTS === "undefined" ? [] : ELEMENTS.filter(e => _tcElementOk(e.id)); }
+function _tcSquadElements() { return typeof ELEMENTS === "undefined" ? [] : ELEMENTS.filter(e => _tcSquadElementOk(e.id)); }   // (the squad's list: with an element not found yet, marked)
 function _tcRoleLabel(r) { return typeof roleLabel === "function" ? roleLabel(r) : String(r).toUpperCase(); }
 function _tcSquadRow(i, s) {
     const lv = s.level === null || s.level === undefined ? testChamberFollowerLevel() : s.level;
     return '<div class="tc-row" data-squad="' + i + '"><span class="tc-n">' + (i + 1) + "</span>" +
-        '<select data-k="element">' + _tcOpt("", "NOBODY", s.element === "") + _tcOpt("none", "NO ELEMENT", s.element === "none") + _tcElements().map(e => _tcOpt(e.id, e.label || e.id, s.element === e.id)).join("") + "</select>" +
+        '<select data-k="element">' + _tcOpt("", "NOBODY", s.element === "") + _tcOpt("none", "NO ELEMENT", s.element === "none") + _tcSquadElements().map(e => _tcOpt(e.id, (e.label || e.id) + (_tcUnfound(e.id) ? " (TEST ONLY, EVOLVED)" : ""), s.element === e.id)).join("") + "</select>" +
         '<select data-k="role">' + TEST_CHAMBER.roles.map(r => _tcOpt(r, _tcRoleLabel(r), s.role === r)).join("") + "</select>" +
         '<label><input type="checkbox" data-k="evolved"' + (s.evolved ? " checked" : "") + "> EVOLVED</label>" +
         '<span class="tc-l">LV</span><button data-step="-1">−</button><input type="number" data-k="level" min="1" max="' + (typeof LEVEL_CAP !== "undefined" ? LEVEL_CAP : 100) + '" value="' + lv + '"><button data-step="1">+</button>' +
@@ -233,8 +240,9 @@ function _tcSay(k, text) { const el = _tcEls && _tcEls.panel.querySelector('[dat
 function _tcSync() {
     if (!_tcEls) return; const P = _tcEls.panel;
     P.querySelectorAll("[data-squad]").forEach(row => {
-        const s = _tcRead(row), real = _tcElementOk(s.element), form = s.evolved && real ? testChamberForm(s.element, s.role) : null, ev = row.querySelector('[data-k="evolved"]'), cards = row.querySelector('[data-k="cards"]');
-        ev.disabled = !real; if (!real) ev.checked = false; cards.disabled = !(ev.checked && real);
+        const s = _tcRead(row), unf = _tcUnfound(s.element), real = _tcElementOk(s.element) || unf, ev = row.querySelector('[data-k="evolved"]'), cards = row.querySelector('[data-k="cards"]');
+        if (unf) { ev.checked = true; s.evolved = true; } const form = s.evolved && real ? testChamberForm(s.element, s.role) : null;
+        ev.disabled = !real || unf; if (!real) ev.checked = false; cards.disabled = !(ev.checked && real);
         row.querySelector(".tc-form").textContent = s.element === "" ? "" : form ? form.name : real && s.evolved ? "NO FORM" : "UNEVOLVED";
     });
     const er = P.querySelector("[data-enemy]"); if (er) { const sp = er.querySelector('[data-k="species"]').value, c = er.querySelector('[data-k="cls"]'), was = c.value || TEST_CHAMBER.enemy.cls, list = testChamberClasses(sp); c.innerHTML = list.map(k => _tcOpt(k, k, k === was)).join(""); }

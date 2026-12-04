@@ -159,4 +159,14 @@ GEMS.blossom = { halo: '#ff7ac8', az: 0.0, el: 0.3, exposure: 0.92, build() {
         g.add(at(new T.Mesh(new T.SphereGeometry(0.018, 10, 8), glowMat('#ffe27a', 1.4)), Math.cos(a) * 0.1, 0.27, Math.sin(a) * 0.1)); }
     return g;
 } };
+// ── WATER (docs/WATER-LINE.md stage 4; the agent's, PROVISIONAL): a clear blue drop, its light inside, three small drops and a ripple ring under it ──
+GEMS.water = { halo: '#2f8cff', az: 0.3, el: 0.2, exposure: 0.95, build() {
+    const g = G(), mat = new T.MeshPhysicalMaterial({ color: col('#2f8cff'), metalness: 0, roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.04, transparent: true, opacity: 0.82, emissive: col('#0d4fb0'), emissiveIntensity: 0.6 }); mat.envMapIntensity = 1.2;
+    const pts = []; for (let i = 0; i <= 40; i++) { const t = i / 40, a = t * PI; pts.push(new T.Vector2(Math.sin(a) * 0.42 * Math.pow(Math.sin(a / 2), 1.6) * 1.18, -Math.cos(a) * 0.62 + 0.1)); }
+    const drop = new T.Mesh(new T.LatheGeometry(pts.reverse(), 48), mat); drop.rotation.x = PI; g.add(at(drop, 0, 0.1, 0));   // (its point up)
+    g.add(at(innerGlow('#9fd8ff', 0.9, 0.42), 0, -0.12, 0));
+    for (const [x, y, z, s] of [[0.52, -0.32, 0.12, 0.07], [-0.5, -0.2, 0.16, 0.055], [0.3, 0.32, 0.2, 0.04]]) g.add(at(new T.Mesh(new T.SphereGeometry(s, 20, 14), mat), x, y, z));
+    const ring = new T.Mesh(new T.TorusGeometry(0.5, 0.025, 10, 64), mat); ring.rotation.x = PI / 2; g.add(at(ring, 0, -0.56, 0));
+    return g;
+} };
 `;

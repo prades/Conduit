@@ -103,12 +103,25 @@ function infoEntries() {
     const strong = typeof ELEMENT_STRONG_AGAINST !== "undefined" ? ELEMENT_STRONG_AGAINST : { fire: "flux", flux: "toxic", toxic: "fire", electric: "core", core: "ice", ice: "electric" };
     const weak = typeof ELEMENT_WEAK_TO !== "undefined" ? ELEMENT_WEAK_TO : { fire: "toxic", flux: "fire", toxic: "flux", electric: "ice", core: "electric", ice: "core" };
     add("wheel", "elements", "THE WHEEL", UI_GOLD, "Two triangles, on every hit",
-        ["FIRE beats FLUX, FLUX beats TOXIC, TOXIC beats FIRE. ELECTRIC beats CORE, CORE beats ICE, ICE beats ELECTRIC. A hit of the element that beats its target's does ×" + mult("fire", "flux") + "; the one it is beaten by does ×" + mult("flux", "fire") + "; ice does " + (mult("ice", "core") === 0 ? "nothing" : "×" + mult("ice", "core")) + " to core.",
+        ["FIRE beats FLUX, FLUX beats TOXIC, TOXIC beats FIRE. ELECTRIC beats CORE, CORE beats ICE, ICE beats ELECTRIC. A hit of the element that beats its target's does ×" + mult("fire", "flux") + "; the one it is beaten by does ×" + mult("flux", "fire") + "; ice does " + (mult("ice", "core") === 0 ? "nothing" : "×" + mult("ice", "core")) + " to core." +
+            " Outside the triangles, WATER beats FIRE and is beaten by ELECTRIC and BLOOM.",
          "It runs on every hit, your followers' and the creatures' alike, against anything that has an element. A follower's element comes from the energy card it holds (ENERGY CARDS); one with none has NO ELEMENT, and its hits are plain."],
         [["BEATS", "×" + mult("fire", "flux"), "#7fffb0"], ["BEATEN BY", "×" + mult("flux", "fire"), "#ff8a7a"], ["ICE ON CORE", mult("ice", "core") === 0 ? "no damage" : "×" + mult("ice", "core"), "#99ddff"]]);
     ELEMENTS.forEach(el => {
         if (el.none) return;   // (NO ELEMENT is no element: the ENERGY CARDS entry, below, says what it is)
         const a = _IP_ATTACKS[el.id] || {}, proc = typeof ELEMENT_PROC_CHANCE !== "undefined" ? ELEMENT_PROC_CHANCE[el.id] : undefined;
+        const more = typeof ELEMENT_MATCHUPS_EXTRA !== "undefined" ? ELEMENT_MATCHUPS_EXTRA[el.id] : null;
+        if (more) {   // WATER (docs/WATER-LINE.md, stage 1): outside the two triangles, with match-ups of its own (js/elements.js); its status SOAKED; nothing makes it yet
+            const S = typeof SOAKED !== "undefined" ? SOAKED : { frames: 180, slow: 0.6, electric: 1.25 }, names = l => l.map(_ipElName).join(" and "), L = el.label.toUpperCase();
+            add("el_" + el.id, "elements", L, el.color, "Beats " + names(more.beats).toLowerCase() + ", weak to " + names(more.beatenBy).toLowerCase(),
+                ["A " + L + " follower stands outside the two triangles: it hits " + names(more.beats) + " for ×" + mult(el.id, more.beats[0]) + " and " + names(more.beatenBy) + " for ×" + mult(el.id, more.beatenBy[0]) +
+                 "; " + names(more.beats) + " hits it for ×" + mult(more.beats[0], el.id) + ", and " + names(more.beatenBy) + " for ×" + mult(more.beatenBy[0], el.id) + ".",
+                 "Its status is SOAKED: a soaked unit is slowed to ×" + S.slow + " of its pace, and the electric part of a hit on it does ×" + S.electric + ", for " + sec(S.frames) + ".",
+                 "No follower, egg, creature or energy card is " + L + " yet: its forms are not in the game."],
+                [["BEATS", _ipElName(more.beats[0]), (ELEMENTS.find(x => x.id === more.beats[0]) || {}).color]].concat(more.beatenBy.map(w => ["WEAK TO", _ipElName(w), (ELEMENTS.find(x => x.id === w) || {}).color]))
+                    .concat([["SOAKED", "slowed ×" + S.slow + " · electric ×" + S.electric + " · " + sec(S.frames), el.color], ["FOUND", "not yet", UI_GOLD]]));
+            return;
+        }
         if (!strong[el.id]) {   // BLOOM (build 2026-11-08i; docs/CONVERSION.md): outside the two triangles, made only by conversion, its hits MEND
             const M = typeof ELEMENT_MEND !== "undefined" ? ELEMENT_MEND : { radius: 4, share: 0.02 };
             add("el_" + el.id, "elements", el.label.toUpperCase(), el.color, "Outside the triangles; its hits mend",

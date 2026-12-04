@@ -1,8 +1,8 @@
 # Dealt cards: card battles with a hand, and equip cards that pay off
 
-- **Status:** **Step 1 implemented in build `2026-11-17et`** (§4.1: the decks, the deal, the Ultimate by its meter, enemies that block); **the first five chance cards implemented in build `2026-11-17eu`** (§4.2) **and the next three in `2026-11-17ev`** (§4.3): the first list's eight are all in; **the tactic cards, a new family of equip cards, begun in `2026-11-17ew`** with the three that pay off blocking (§4.4), **and nine more in `2026-11-17ex`** (§4.5: position, combos, risk, momentum); **four more chance cards and nine more tactic cards in `2026-11-17ey`** (§4.6), with a deck now holding 2 of its class's chance cards; **checked in a real browser and by a soak of random battles in `2026-11-17ez`** (§4.7); **the cards' symbols in `2026-11-17fa`** (§4.8); the second round's chance cards (§3.1) and the other equip effects (§3, §3.2) designed, not built. The owner's decisions of 2026-11-28/29 are §2. Everything in §3 and §4 is the agent's proposal, for the owner to approve, change or drop. No number here is approved.
+- **Status:** **Step 1 implemented in build `2026-11-17et`** (§4.1: the decks, the deal, the Ultimate by its meter, enemies that block); **the first five chance cards implemented in build `2026-11-17eu`** (§4.2) **and the next three in `2026-11-17ev`** (§4.3): the first list's eight are all in; **the tactic cards, a new family of equip cards, begun in `2026-11-17ew`** with the three that pay off blocking (§4.4), **and nine more in `2026-11-17ex`** (§4.5: position, combos, risk, momentum); **four more chance cards and nine more tactic cards in `2026-11-17ey`** (§4.6), with a deck now holding 2 of its class's chance cards; **checked in a real browser and by a soak of random battles in `2026-11-17ez`** (§4.7); **the cards' symbols in `2026-11-17fa`** (§4.8); the second round's chance cards (§3.1) and the other equip effects (§3, §3.2) designed, not built; **the Conduit cards, a hand for the cube played first in the round, begun in `2026-11-17ey`** with one per class, LINK, TRANSFER and GROUND (§2.14-§2.18, §3.3, §4.9); five more designed, not built. The owner's decisions of 2026-11-28/29 are §2. Everything in §3 and §4 is the agent's proposal, for the owner to approve, change or drop. No number here is approved.
 - **Owner:** User (creative direction); agent (implementation support)
-- **Last updated:** 2026-11-29, branch `claude/zen-cerf-3m8mq5`, over main's build `2026-11-17es`
+- **Last updated:** 2026-11-30, branch `claude/start-game-project-HSh7Z`, at main's build `2026-11-17ex` (build `2026-11-17ey`: §2.13-§2.17, §3.3, §4.6)
 - **Related docs:** `CARD-BATTLES.md` (the battles as built: every card always shown, §2.18; recharge and charge, §2.19, §2.55; BLOCK, §2.83; the hexes, §2.82), `UNIVERSAL-AND-PLAYER-CARDS.md` and `SERIES-2.md` (the equip cards as built), `ENERGY-CARDS.md`, `COMBAT.md` §7 (the damage types: each hit part physical, part elemental).
 
 ## 1. Intent
@@ -40,6 +40,11 @@ The experience: a turn is a hand you were dealt, not a menu you always have. Wha
 12. **The third round of equip effects is liked** (2026-11-29, of §3.2: "I like all of your options"). As §2.9: liked, to design from.
 
 13. **The cards carry symbols** (2026-11-29: "I like the iconography and symbology in Overwatch. So maybe we can inherit their style and find ways to insert artwork into the cards of all types. If you have an idea where to look for free artwork, then I'm okay with that too [...] What would be the fastest would be preferred"; of the draft sheet `design/battle/card-icons-draft1.png`: "Those look epic, man. So we'll use those and then have our specialty attacks use the artwork that we had already created for the card. You know, like the secondary attacks and stuff and the basic attacks, but let's just add a little icon to them to show what kind of attack it is"). The style is the game's own reading of that look (one flat symbol on a six-sided plate, coloured by what the card is about): none of that game's artwork is used. Built: §4.8.
+14. **The Conduit cards are liked** (2026-11-30, of six directions offered for new kinds of card: "I like the conduit cards"). A hand for the player's cube, whose cards work through the squad: §3.3. As §2.9: liked, to design from; nothing in §3.3 is a rule until it is built and approved. *Would supersede, once built,* `CARD-BATTLES.md` §2.10 (the cube commands only).
+15. **The Conduit cards are class cards** (2026-11-30: "I think we should have class cards"): each player class has Conduit cards of its own. Which class gets which is not decided: §3.3's split is the agent's.
+16. **The Gunslinger and the Mutator keep their own cards, always** (2026-11-30: "the mutator always has the serum, and the gunslinger always has shoot or smash. Or both at the same time"): HEALING SERUM, and SHOOT and SMASH together, are never dealt away; they sit beside the Conduit cards. *Answers §5.7.* With no serum there is no serum card (2026-11-30: "mutation has no serum. There's no card"); the Mutator still has its turn, with its Conduit cards.
+17. **The cube plays first** (2026-11-30, of when the cube acts: "first"): its turn opens your round, before the followers. *Supersedes* `CARD-BATTLES.md` §2.66 and §2.70 on the cube's place (after the followers), wherever it has Conduit cards.
+18. **The split by class is §3.3's** (2026-11-30: "the split seems right"): Gunslinger LINK, OVERLOAD, SURGE; Technomancer TRANSFER, REROUTE, CIRCUIT; Mutator GROUND, RECALL and one more to design.
 
 ### 3.1 The second round of ideas (the agent's, 2026-11-29; liked by the owner, §2.10; nothing built)
 - **More chance cards, about the hand itself:** REDRAW (throw the hand away, be dealt three new, still play one), HOLD (keep one card for the next turn instead of playing), SCOUT (see the top of the deck, or what an enemy will do next).
@@ -54,6 +59,25 @@ The experience: a turn is a hand you were dealt, not a menu you always have. Wha
 - **Teamwork:** BODYGUARD (once a battle it takes the hit that would knock out an ally beside it), RELAY (after its MOVE the next ally to act has a free hex), CHORUS (every follower on one enemy in a round: the last hit much stronger).
 - **Risk:** GLASS CANNON (hits harder, its blocks cut less), BERSERK (the lower its health the harder it hits), GAMBLER (each hit weaker or much stronger, by chance).
 - **Against blockers:** SAPPER (its hits on a blocking enemy shorten that block), PATIENT HUNTER (more to an enemy the turn after its block ends).
+
+### 3.3 Conduit cards: a hand for the cube (the agent's, 2026-11-30; liked by the owner, §2.14; the first three built, §4.9)
+The idea: the cube is the conduit, so its cards do nothing to an enemy by themselves. They work *through* the squad: along the line between two followers, or by moving something from one follower to another. Where followers stand next to each other starts to matter. Every name and effect below is the agent's; no number is set.
+- **The cube's turn:** each round the cube is dealt Conduit cards and plays one (how many, and when in the round: §5.9).
+- **Along a line:**
+  - LINK: pick two followers. Every enemy on the hexes between them is hit, with both followers' elements.
+  - CIRCUIT: every follower standing in an unbroken chain (each beside the next) gets a small shield; the longer the chain the more.
+- **From one to another:**
+  - TRANSFER: move Ultimate meter from one follower to another.
+  - REROUTE: move a block, a shield or a helpful effect from one follower to another.
+  - GROUND: a harmful status on a follower leaves it and goes to the cube.
+- **Through the cube:**
+  - SURGE: the chosen follower is dealt one more card on its turn this round.
+  - OVERLOAD: the chosen follower's next hit is much stronger; the cube has no card next round.
+  - RECALL: pull a follower to a free hex beside the cube.
+- **By class (§2.15; approved, §2.18):**
+  - *Gunslinger*, the cards that make hits: LINK, OVERLOAD, SURGE. Always beside them: SHOOT and SMASH.
+  - *Technomancer*, the cards that route things: TRANSFER, REROUTE, CIRCUIT.
+  - *Mutator*, the cards about bodies: GROUND, RECALL, and one more to design. Always beside them: HEALING SERUM.
 
 ## 4. A first build (proposed)
 1. The decks and the deal, with today's cards only (basic, second attacks, BLOCK, the Ultimate by its meter), MOVE always; enemies' block with its mark.
@@ -192,16 +216,29 @@ From the lists the owner liked (§3, §3.2), on §4.4's pattern: any follower we
 - **The agent's, for the owner to confirm:** "what kind of attack it is" is read as the damage type; which symbol each card has (the sheet's, approved as a whole; the agent flagged HIT AND RUN, FOLLOW-UP, ENCORE, SHATTER and THORNS as the weakest).
 - **Not built:** symbols on the Ultimate's card, the Gunslinger's and the Mutator's cards; on the element, class, species and Player equip cards (they keep their crystals, cubes and items); a symbol where a tactic card goes off in a fight.
 - **Tests:** `tests/cardbattle.js`, "THE CARDS' SYMBOLS". Seen in a real browser at 1024 × 768: `design/battle/icons-hand-brawler.png`, `icons-hand-attacks.png`, `icons-cards-screen.png`. **Not seen on an iPad.**
+### 4.9 The Conduit cards, the first three as built (build `2026-11-17fh`; the owner, 2026-11-30: "I like the conduit cards", "I think we should have class cards", the cube first)
+One card of each class's three (`js/cardbattle.js`: `CARD_CONDUIT`, `CARD_BATTLE.conduit`, `_cbConduitPlay`, `_cbConduitTell`, `_cbLinkFoes`, `_cbDragAlly`). **Every number and word is the agent's, provisional.**
+- **The cube's turn is first in your round, for every class** (§2.18): its chip YOU leads the row. Its hand: its own cards (SHOOT and SMASH; HEALING SERUM while it carries one, §2.17), its class's Conduit card, and HOLD. One card a round.
+- **A Conduit card is dropped on one of your followers**, whose hex lights; a word over the card says what letting go does. A two-follower card is dropped on one, then on the other: after the first the card reads PICK SECOND and the banner NOW THE SECOND FOLLOWER (the first is not marked on the floor yet), and nothing is played until the second.
+- **LINK (Gunslinger):** every enemy on the hexes between the two takes one hit from each, in that follower's element, of that follower's own strength (its `power`). The hits are the cube's: no follower's meter, FOCUS or tactic card counts on them. No enemy between them: not played.
+- **TRANSFER (Technomancer):** the first follower's Ultimate charge moves to the second, as much as the second can hold; the rest stays. Both need an Ultimate; the first needs some charge.
+- **GROUND (Mutator):** every harmful status on the follower is gone (burn, poison, stun, glitch, sleep, freeze, slow, disorient, weakness, shred, blind, venom). Nothing on it: not played. **It costs the cube only its turn**: what a status should do to the cube is open (§5.9).
+- **Not built:** the other five cards (OVERLOAD, SURGE, REROUTE, CIRCUIT, RECALL) and the Mutator's third; a picture for any Conduit card; a line drawn between the two (small flashes mark it); the tutorial.
+- **Tests:** `tests/cardbattle.js`, "CONDUIT CARDS, THE FIRST THREE". **Not playtested; the drag onto a follower not tried in a browser; not seen on an iPad.**
 
 ## 5. Open questions
 1. ~~**A recharging card and the deal**~~ *(answered 2026-11-29: "1 yes": not dealt, another in its place; §4.1)*.
-2. **A Mage's charge** (`CARD-BATTLES.md` §2.55: its attacks charge a turn): unchanged under the deal?
+2. **A Mage's charge** (`CARD-BATTLES.md` §2.55: its attacks charge a turn): unchanged under the deal? *As built: unchanged. A charged attack goes off at its turn whatever the new hand holds; that it did not was a fault, fixed in build `2026-11-17fi` after the owner's report (2026-11-30: "It doesn't let them use the attack the next turn").* Still open: should a charging card also take a place in the hand?
 3. **The numbers:** deck sizes and copies, the Ultimate's odds by meter, how often each enemy blocks, every card's and equip effect's strength.
 4. ~~**Which chance cards and equip effects** of §3 to keep~~ *(answered 2026-11-29: the lists are liked, §2.9)*; their names and numbers.
 5. ~~**Where new equip effects live**~~ *(answered 2026-11-29: a new family, §2.11; built as the TACTIC kind, §4.4)*. Still open: a pack of their own, or Series 2's as built.
 6. **The hand in real-time mode** (CARD BATTLES · OFF, `CARD-BATTLES.md` §2.80): nothing changes there, or followers "draw" too.
-7. **The Gunslinger's and the Mutator's own turns** (§2.66, §2.70): dealt as well?
+7. ~~**The Gunslinger's and the Mutator's own turns** (§2.66, §2.70): dealt as well?~~ *(answered 2026-11-30: never dealt, always there; §2.16)*
 8. **The tutorial** (it teaches neither card battles nor hands yet: `CARD-BATTLES.md` §11.34).
+9. **The Conduit cards (§3.3, §4.9):**
+   - **How many are shown:** as built, all of the class's cards, one played (the agent's choice while each class has so few); or dealt from them.
+   - **GROUND's cost:** what a status does to the cube (its bars are the game's, not a fighter's health). As built: nothing.
+   - **Which of the other five** to build next, the Mutator's third card, and every number.
 
 ## 6. The next system: a deck the player builds, energy that powers attacks, momentum (the owner's direction, 2026-12-01; planning, nothing designed or built)
 The owner, 2026-12-01: "I want to go through a planning phase with you. I want to convert the card battles into a rich, new, engaging system. It deals with the card battles, but it also deals with a deck that the player builds over time, and the cards in the deck obviously are the cards that show up in the card battles. We need to make it to where the player has access to more cards in each booster pack, and the cards are going to be some are going to be specific to brawlers, some are going to be specific to mages, some are going to be specific to technicians, and some will be just enhanced basic attacks, and some will be unique attacks that all brawlers can use, that are have a shared attack type. But the main focus of the planning is this new dynamic called momentum, and also the energy cards are no longer equipable. They are used in battles to power your attacks. For instance, the player draws a hand of cards, two of which are energy cards and two are attack cards. The energy cards automatically get used up towards the creature, and that creature can now use up to a level 2 attack with those two energies. And what's cool is there's going to be like a reserve system, so if you can't use an attack or you don't want to use an attack, you can just collect all the energy that you drew, and then you can use your ultimate attack once you have 7 energies collected. And the momentum will factor in. It will be almost solely representative of how big your hand is. How the player gains momentum by charging towards the enemy or using attacks, and that's how the player builds up momentum, and it's a shared system, so it's basically for the player to command his army more effectively. He builds up momentum by sending out his followers and doing attacks, and also knocking back the enemy grants momentum towards the players."

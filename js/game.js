@@ -356,6 +356,14 @@ function _drawFollowerProjectile(ctx, p, sx, sy) {
         ctx.fill();
         }
 
+    } else if (el === 'water') {
+        // WATER BOLT (the Tidestrider's everyday shot, docs/WATER-LINE.md stage 2; its look the agent's, provisional): a wobbling ball of water, a pale highlight, a few drops trailing it
+        const dx = isoDX(p.vx, p.vy), dy = isoDY(p.vx, p.vy), L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, wob = 1 + Math.sin(f * 0.45) * 0.1;
+        ctx.fillStyle = '#8fd0ff'; for (let i = 1; i <= 3; i++) { ctx.globalAlpha = 0.6 - i * 0.15; ctx.beginPath(); ctx.arc(sx - ux * r * (1.6 + i * 1.3) + Math.sin(f * 0.4 + i) * 1.5, sy - uy * r * (1.6 + i * 1.3), r * (0.55 - i * 0.1), 0, Math.PI * 2); ctx.fill(); }
+        ctx.globalAlpha = 0.35; ctx.fillStyle = '#2f8cff'; ctx.beginPath(); ctx.arc(sx, sy, r * 2.0, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1; ctx.fillStyle = '#2f8cff'; ctx.beginPath(); ctx.ellipse(sx, sy, r * 1.35 * wob, r * 1.35 / wob, Math.atan2(uy, ux), 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#eaf6ff'; ctx.beginPath(); ctx.arc(sx - r * 0.45, sy - r * 0.45, r * 0.45, 0, Math.PI * 2); ctx.fill();
+
     } else if (el === 'blossom') {
         // SEED SHOT (build 2026-11-08j): a glowing pink seed pointed along its flight, a soft glow round it and a short trail (every BLOOM follower's shot: the THORNWHIP's, and a BLOOM Mage's
         // before it evolves)
@@ -1076,7 +1084,7 @@ function render() {
 
         if (obj.type==='player') {
             if (player._flight && typeof techFlightLift === "function") py -= techFlightLift(player);   // (carried by a Kinetic Launcher you are drawn up in the air: js/techabilities.js)
-            if (!(typeof attractOn === "function" && attractOn())) drawPlayer({x:px,y:py});   // (the website's background has no one standing in it: the player is only its camera, js/attract.js)
+            if (!(typeof showcaseOn === "function" && showcaseOn())) if (!(typeof attractOn === "function" && attractOn())) drawPlayer({x:px,y:py});   // (the website's background has no one standing in it: the player is only its camera, js/attract.js)
         }
         else if (obj.type==='fp') {
             drawFacilityItem(obj);
@@ -1420,6 +1428,7 @@ function render() {
     if (typeof view3dWorldEnd === "function" && view3dWorldEnd()) drawFacilityNetworkHUD();   // THE 3D VIEW: the zoom off; while it swings round a turn the 2D over it is wiped (it lines up only at a quarter turn); the network panel, held back from the world pass, unzoomed (js/view3d.js)
     if (typeof battleViewPost === "function") battleViewPost();   if (typeof cardBattlePost === "function") cardBattlePost();   // CARD BATTLES: the 3D picture's edges blurred and darkened (js/cardbattle.js)
     drawFloatingTexts();
+    if (typeof showcaseOn === "function" && showcaseOn()) { perfFrameEnd(); return; }   // THE CATALOG'S STAGE: the picture and its numbers, no panel or button over it (js/showcase.js)
     if (typeof dialogueDraw === "function") dialogueDraw();   // the dialogue box: who is talking, their picture, what they said (js/dialogue.js); the panels below draw over it
     // The clone bay first, then its button over it, so the button that
     // opened the bay (and closes it) is never dimmed by the bay's backdrop.

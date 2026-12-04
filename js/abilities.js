@@ -293,6 +293,7 @@ function _abEngaged(pred) {
 
 // Is the ability worth firing right now?
 function _abShouldFire(pred, def) {
+    if (typeof showcaseAbility === 'function' && showcaseAbility(pred) === false) return false;   // (THE CATALOG'S STAGE: only when its special is the attack chosen, js/showcase.js)
     switch (pred.abilityKey) {
         case 'LEAP': {
             // Only to get away: low on health with something close enough to

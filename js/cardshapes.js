@@ -46,13 +46,18 @@ const CARD_SHAPES = {   // kind: one | chain | line | zigzag | fan | swap | blas
     seedfall:        { kind: "ring", r: () => BUD_RADIUS, heal: true },                       // heals your side round it; hurts no enemy
     sweet_scent:     { kind: "ring", r: () => SCENT_RADIUS, eff: true, alt: f => (f._nectar || 0) >= 100 ? { r: SCENT_HEAL_R, heal: true } : null },   // a draw; its stockpile full, a heal
     shell_guard:     { kind: "ring", r: () => GUARD_LURE, eff: true },                        // a draw (it braces: half damage)
+    // THE WATER LINE'S (docs/WATER-LINE.md stage 3; the agent's readings, from the nearest cards': WHIRLPOOL a ring round itself that stays, as STATIC VORTEX's area stays; BOLT BARRAGE its target,
+    // as VENOM BITE's; PRESSURE JET its target, pushed as BASH's)
+    whirlpool:       { kind: "ring", r: () => WHIRL.radius, stays: true },                    // pulls them in and bites as it opens and as each of its 2 enemy turns begins
+    bolt_barrage:    { kind: "one" },                                                       // its 3 bolts all at its target
+    pressure_jet:    { kind: "one" },
     // the retired forms' (no form has them now: drawn the same way in case one comes back)
     petal_blaze:     { kind: "ring", r: () => BLOOM_RADIUS },
     arc_volley:      { kind: "chain", hop: () => REAVER_HOP, n: () => REAVER_CHAIN },
     singularity_shot: { kind: "blast", r: () => SERPENT_PULL_R },
     pinball:         { kind: "chain", hop: () => PIN_HOP, n: Infinity },
 };
-const _CS_STAYS = { maelstrom: e => maelstromBeat(e), hexfire: e => fieldBite(e, "fire"), magmavent: e => fieldBite(e, "fire"), staticVortex: e => { _csVortexPull(e); fieldBite(e, "electric"); }, rotdecoy: e => { if (e.on && !e.on.dead) rotDecoyMist(e.on); }, gooproxy: () => {} };   // (each area's own bite)
+const _CS_STAYS = { maelstrom: e => maelstromBeat(e), hexfire: e => fieldBite(e, "fire"), magmavent: e => fieldBite(e, "fire"), staticVortex: e => { _csVortexPull(e); fieldBite(e, "electric"); }, whirlpool: e => { _csWhirlPull(e); whirlpoolBite(e); }, rotdecoy: e => { if (e.on && !e.on.dead) rotDecoyMist(e.on); }, gooproxy: () => {} };   // (each area's own bite)
 const _cs = { of: null, keys: null, cells: [] };
 const _csK = (x, y) => cardHexKey(x, y);   // (a hex's key: js/cardbattle.js THE HEXES)
 function _csV(v, f) { return typeof v === "function" ? v(f) : v; }
@@ -81,7 +86,7 @@ function _csOn(list, tiles) {
 function _csNearest(list, q) { let best = null, bd = Infinity; for (const a of list) { const s = _csSq(a), d = Math.hypot(s[0] - q[0], s[1] - q[1]); if (d < bd - 1e-9) { bd = d; best = a; } } return best; }
 // a card's shape (null: an Ultimate's, or nothing to lay it on)
 function cardShapeDef(f, kind, id) {
-    if (!f || kind === "walk" || kind === "shoot" || kind === "smash" || kind === "serum" || kind === "pass") return null;   // (MOVE has none: js/cardbattle.js §2.56; nor have the Gunslinger's SHOOT, SMASH and HOLD FIRE, §2.66, §2.69)
+    if (!f || kind === "walk" || kind === "shoot" || kind === "smash" || kind === "serum" || kind === "conduit" || kind === "pass") return null;   // (MOVE has none: js/cardbattle.js §2.56; nor have the Gunslinger's SHOOT, SMASH and HOLD FIRE, §2.66, §2.69)
     if (kind === "ult") return typeof cardUltDef === "function" ? cardUltDef(f) : null;   // (an Ultimate's: js/cardults.js §2.64)
     if (kind === "basic") { const d = f.evolved && typeof evolvedDef === "function" ? evolvedDef(f) : null, shot = d && d.shot; return shot === "CHAIN LIGHTNING" ? CARD_SHAPES._chainLightning : shot === "CORRODE SHOT" ? CARD_SHAPES._corrodeShot : CARD_SHAPES._basic; }
     return CARD_SHAPES[id] || CARD_SHAPES._basic;
@@ -187,6 +192,9 @@ const CARD_SAYS = {   // what it does to those its shape takes in, in turns (the
     hexfire:         () => "burns as it opens and as " + CARD_SHAPE_STAY + " enemy turns begin",
     magma_vent:      () => "bursts as it opens and as " + CARD_SHAPE_STAY + " enemy turns begin",
     static_vortex:   () => "pulls them in; shocks as " + CARD_SHAPE_STAY + " enemy turns begin",
+    whirlpool:       () => "pulls them in and bites as it opens and as " + CARD_SHAPE_STAY + " enemy turns begin",
+    bolt_barrage:    () => BARRAGE.count + " water bolts at it, one after another",
+    pressure_jet:    () => "pushed back " + _csPushed(PJET.push),
     rotten_decoy:    () => "enemies within " + DECOY_DRAW + " hexes go for it; its mist weakens the " + _csSquares(DECOY_MIST, true) + " round it",
     stake_ring:      () => "each pushed " + _csPushed(STAKE_PUSH) + " out",
     toxic_stomp:     () => "each crushed",
@@ -287,7 +295,7 @@ function cardShapeFire(f, id, S) {
     for (const e of newFx) if (e.type === "buds" && e.by === f) { e._cbHeld = true; e._cbMax = e.maxLife; e._cbLeft = e.life; e.life += 1e5; e.maxLife += 1e5; }   // (their healing counts by the turns, §2.52: cardShapeBuds)
     if (S.def.stays) {   // (held: no bites of its own while the battle is on; its life put out of reach, its age kept for its look)
         const held = newFx.filter(e => e.by === f && _CS_STAYS[e.type] || (e.type === "rotdecoy" && newDc.indexOf(e.on) >= 0));
-        for (const e of held) { e._cbHeld = true; e._cbTurns = CARD_SHAPE_STAY; e.life += 1e5; e.maxLife += 1e5; if (e.type === "staticVortex") _csVortexPull(e); }   // (STATIC VORTEX draws them in as it opens: §2.63)
+        for (const e of held) { e._cbHeld = true; e._cbTurns = CARD_SHAPE_STAY; e.life += 1e5; e.maxLife += 1e5; if (e.type === "staticVortex") _csVortexPull(e); if (e.type === "whirlpool") _CS_STAYS.whirlpool(e); }   // (STATIC VORTEX draws them in as it opens: §2.63; WHIRLPOOL draws them in and bites them as it opens: "hits them while they are pulled", the agent's reading)
         for (const d of newDc) { d._cbHeld = true; d.until += 1e5; }
         if (f._altLive && f._altLive.list) f._altLive.list = f._altLive.list.filter(([k, o]) => !(k === "fx" && held.indexOf(o) >= 0) && !(k === "dc" && newDc.indexOf(o) >= 0));   // (the card's turn does not wait for them)
     }
@@ -314,6 +322,13 @@ function _csVortexPull(e) {
         if (!_cbFoeOk(a) || Math.hypot(e.x - a.x, e.y - a.y) > e.radius || !_evoSees(e.x, e.y, a) || (typeof vortexPullImmune === "function" && vortexPullImmune(a))) continue;
         cardBattlePull(a, G.x, G.y, tiles);
     }
+}
+// WHIRLPOOL'S PULL in a battle (§2.63): as it opens and as each of its enemy turns begins, before its bite, the enemies in it that it sees are drawn towards the Hydra Stone's square, by a turn of its
+// pull (its tiles a frame), never onto its square (a pull stops at a taken square); not a beetle or a boss (js/evolution.js whirlpoolPull)
+function _csWhirlPull(e) {
+    if (typeof _cb === "undefined" || _cb.phase !== "on" || typeof whirlpoolPull !== "function") return;
+    if (e.on && !e.on.dead) { const s = _cbSq(e.on); e.x = s[0]; e.y = s[1]; }
+    whirlpoolPull(e, WHIRL.pull * 60 * CARD_BATTLE.turnSec);
 }
 // SEEDFALL's buds in a battle (js/cardbattle.js _cbStatusTurn, your round over): a turn of their healing beats (`n` frames of their time), as the statuses count; their time over, they wither
 function cardShapeBuds(n) {

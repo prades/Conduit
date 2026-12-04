@@ -74,7 +74,7 @@ const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(a
     var measureCard = function(el){
       var nm = el.querySelector('.cd-name'), c = Object.values(equipCards()).filter(function(x){ return nm && x.name === nm.textContent; })[0], face = el.querySelector('.cd-art > .cd-slab > .cd-face'), t = el.querySelector('.cd-tex'), g = el.querySelector('.cd-gem'), chip = el.querySelector('.cd-face > .cd-chip'), ar = el.querySelector('.cd-art').getBoundingClientRect(), cr = chip ? chip.getBoundingClientRect() : null;
       var enGem = el.querySelector('.cd-face > .cd-en > img.ew-gem'), enMo = el.querySelector('.cd-face > .cd-en > .ew-w > .ew-mo'), elMatch = (el.className.match(/\\bel-([a-z]+)\\b/) || [, null])[1];   // (its world and its 3D gem: js/energygem.js)
-      var enName = (el.querySelector('.cd-name') || {}).textContent || '', elFromName = (enName.match(/^(FIRE|ELECTRIC|ICE|FLUX|CORE|TOXIC|BLOOM)\\s+ENERGY$/) || [,''])[1].toLowerCase().replace('bloom', 'blossom');   // (\\b and \\s: this is in a template string)
+      var enName = (el.querySelector('.cd-name') || {}).textContent || '', elFromName = (enName.match(/^(FIRE|ELECTRIC|ICE|FLUX|CORE|TOXIC|BLOOM|WATER)\\s+ENERGY$/) || [,''])[1].toLowerCase().replace('bloom', 'blossom');   // (\\b and \\s: this is in a template string)
       return { energy: /^ENERGY/.test((el.querySelector('.cd-kind') || {}).textContent || ''), enLayer: !!el.querySelector('.cd-face > .cd-en'), enWorld: Array.prototype.map.call(el.querySelectorAll('.cd-face > .cd-en > .ew-w > *'), function(x){ return x.className; }).join('|'), enGemSrc: enGem ? enGem.getAttribute('src') : '', enAnim: [enGem, enMo].map(function(x){ return x ? getComputedStyle(x).animationName : ''; }).join(' '), enState: [enGem, enMo].map(function(x){ return x ? getComputedStyle(x).animationPlayState : ''; }).join(' '), crystal: g ? getComputedStyle(g).display : '', enCls: el.classList.contains('en'), enEl: elMatch, cardEl: (c && c.el) ? c.el : (elFromName || null),
         name: nm && nm.textContent, kind: c ? c.kind : null, match: c ? c.match : null, aura: c && c.aura ? c.aura.el : null, face: !!face, parts: ['.cd-tex', '.cd-frame', '.cd-top .cd-rar', '.cd-glow', '.cd-shadow', '.cd-gem', '.cd-holo.ghost', '.cd-holo:not(.ghost)', '.cd-emit.l', '.cd-emit.r', '.cd-back'].filter(function(s){ return !el.querySelector(s); }),
         names: el.querySelectorAll('.cd-name').length, kinds: el.querySelectorAll('.cd-kind').length, texts: el.querySelectorAll('.cd-text').length, chips: el.querySelectorAll('.cd-chip').length, ghost: (el.querySelector('.cd-holo.ghost .cd-gn') || {}).textContent, ghostHidden: (el.querySelector('.cd-holo.ghost') || { getAttribute: function(){ return null; } }).getAttribute('aria-hidden'),
@@ -122,7 +122,7 @@ function measure(w, h) {
 
     group('THE TEXTURES: one for each element and each class, drawn the same on every load');
     await check('every element of the game has a texture, and every class (a follower\'s role) has one: brawler impact cracks, mage facets, technician circuit traces', () => {
-        same(J('CARD_ART_ELEMENTS.slice().sort().join()'), J('ELEMENTS.filter(e => !e.none).map(e => e.id).sort().join()'), 'the elements (NO ELEMENT has no texture: no element, no colour, build 2026-11-09s)');
+        same(J('CARD_ART_ELEMENTS.slice().sort().join()'), J('ELEMENTS.filter(e => !e.none).map(e => e.id).sort().join()'), 'the elements (NO ELEMENT has no texture: no element, no colour, build 2026-11-09s; WATER\'s since stage 4, docs/WATER-LINE.md)');
         same(J('CARD_ART_CLASSES.join()'), 'brawler,mage,technician', 'the classes');
         for (const k of J('CARD_ART_ELEMENTS.concat(CARD_ART_CLASSES)')) ok(J(`cardArtTexture(${JSON.stringify(k)}).length`) > 300, k + ' has no drawing');
         same(J('[cardArtClassOfRole("brawler"), cardArtClassOfRole("sniper"), cardArtClassOfRole("camper"), cardArtClassOfRole("hybrid"), cardArtClassOfRole("boss")].join()'), 'brawler,mage,technician,brawler,', 'a role\'s class (sniper is the MAGE, camper the TECHNICIAN, a hybrid a brawler)');
@@ -265,7 +265,7 @@ function measure(w, h) {
             ok(en.length >= 2, 'no energy cards measured: ' + en.length);
             for (const c of en) {
                 ok(c.enLayer && c.enCls, c.name + ' has no energy layer: ' + JSON.stringify([c.enLayer, c.enCls]));
-                ok(['fire', 'ice', 'electric', 'flux', 'core', 'toxic', 'blossom'].includes(c.cardEl), c.name + '\'s element is not read from its name: ' + c.cardEl);
+                ok(['fire', 'ice', 'electric', 'flux', 'core', 'toxic', 'blossom', 'water'].includes(c.cardEl), c.name + '\'s element is not read from its name: ' + c.cardEl);
                 same(c.enEl, c.cardEl, c.name + ' has no el-' + c.cardEl + ' class (reads "' + c.enEl + '")');
                 same(c.enWorld, 'ew-bg|' + (c.cardEl === 'electric' ? 'ew-bo|' : '') + 'ew-mo ' + (UP.includes(c.cardEl) ? 'up' : 'down'), c.name + '\'s world');
                 ok(new RegExp('^img/cards/energy_' + c.cardEl + '\\.(png|webp)(\\?v=[0-9a-f]+)?$').test(c.enGemSrc), c.name + '\'s gem is not its element\'s picture: ' + c.enGemSrc);

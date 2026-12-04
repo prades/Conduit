@@ -49,7 +49,7 @@ function realPage(query, post, pre) {
         same(Object.keys(K.kit.props).join(), 'drain_valve,sluice_gate,sluice_switch,floor_drain,subway_door,shortcut_door,rubble_heap,secret_door,loose_slab', 'the props');
         same(Object.entries(K.kit.props).map(([k, d]) => d.foot.join('x') + ':' + (d.states || []).join('/')).join(), '1x1:shut/open,2x1:open/shut,1x1:up/thrown,1x1:,2x1:locked/open,2x1:far/near/open,2x1:whole/cleared,2x1:hidden/open,2x1:', 'their footprints and states');
         same(K.kit.finds.join(), 'subway_key,module_canister,module_membranes,module_pump,battery_pack,energy_card', 'the key items');
-        const r = J(`ELEMENTS.filter(e => !e.none).map(e => e.id + e.color).join()`); same(K.kit.elements.map(e => e + K.kit.colours[e]).join(), r, 'the elements and their colours are not the game\'s (js/config.js ELEMENTS)');
+        const r = J(`ELEMENTS.filter(e => !e.none && !e.unfound).map(e => e.id + e.color).join()`);   // (WATER, \`unfound\`: no energy card of it yet, docs/WATER-LINE.md stage 4) same(K.kit.elements.map(e => e + K.kit.colours[e]).join(), r, 'the elements and their colours are not the game\'s (js/config.js ELEMENTS)');
         ok(!/dead_ant|shed_chitin|egg_cluster|bridge_box/.test(rd('design/props/models/_sewer.js') + rd('design/sewer-props/models.js').replace(/\/\/[^\n]*/g, '')), 'a rejected piece is in the kit');
     });
     check('every variant the kit makes is on its sheet, and nothing else is: the sheets are baked from the kit as it stands (33 of the props, 13 of the key items), none touching its canvas\'s edge', () => {

@@ -193,6 +193,8 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     if (typeof noteCombat === "function") { noteCombat(source); noteCombat(target); }
     // VENOM BITE's mark (js/evolution.js venomMark; build 2026-11-09c): a marked enemy takes more from your side's next few hits; a set amount is left as it is
     if (!fixed && target && target._venomHits > 0 && typeof venomMark === "function") amount = venomMark(target, source, amount);
+    // RAIN DANCER (the Tidestrider's ability, js/evolution.js; docs/WATER-LINE.md stage 3): its hits on a soaked enemy land harder; a set amount is left as it is
+    if (!fixed && !isReflected && source && source.evolved === "tidestrider" && target && target.soaked > 0 && typeof rainDancerMult === "function") amount *= rainDancerMult(source, target);
     // EQUIP CARDS (js/cards.js): the share of every hit a follower deals that its cards add (the Core cards' DAMAGE DEALT); a set amount is left as it is
     if (!fixed && source && source.isFollower && source.team === "green" && source.cards && typeof equipMult === "function") amount *= equipMult(source, "damage");
     // THE MAGE AURAS (js/cards.js): the Mutator's clone in reach of one hits harder by their ATK share (its every hit is made from its power, its one attack stat; a follower's ATK is raised in its stats instead)
@@ -215,7 +217,7 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     // (a burn's or a pool's tick, a reflected hit, a card's echo).
     let _share = 1;   // (the hit's part with no bonus in it, js/damage.js dmgBaseShare: the battle view lands the rest second, js/battleview.js)
     if (hit && !fixed && !isReflected && typeof dmgApply === "function") { amount = dmgApply(target, amount, source, element, hit); if (typeof dmgBaseShare === "number") _share = dmgBaseShare; }
-    else { const _el = element || (source && source.element); if (_el && target.element) amount *= getElementMultiplier(_el, target.element); }
+    else { const _el = element || (source && source.element); if (_el && target.element) amount *= getElementMultiplier(_el, target.element); if (_el === "electric" && !fixed && !isReflected && target.soaked > 0 && typeof SOAKED !== "undefined") amount *= SOAKED.electric; }   // (SOAKED: a plain electric hit, all of it, js/combat.js)
     if (target.untargetable) return;   // underground: nothing reaches it
     if (target._consume && typeof consumeGuard === "function") amount = consumeGuard(target, amount);   // (SUNDEW holding a catch: 75% less, js/elements.js)
     if (target.curled > 0 && typeof rolyTaken === "function") amount = rolyTaken(target, amount);   // (a roly-poly curled into its wheel: x0.3, js/rolypoly.js; build 2026-11-13aa)
@@ -300,6 +302,7 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
         if (typeof cardBattleNumberTag === "function") cardBattleNumberTag(floatingTexts[floatingTexts.length - 1], target, dmg);   // CARD BATTLES: its number pops, flies into its health bar and cuts it (js/cardbattle.js)   // the battle view: whom it hit, its face, the blow's way, the bonus in it (js/battleview.js)
     }
     if (typeof target.onHit    === "function")  target.onHit(source);
+    if (source && !isReflected && dmg > 0 && target.evolved === "hydrastone" && typeof soakAttackers === "function") soakAttackers(target, source);   // SOAKS ATTACKERS (the Hydra Stone's ability, js/evolution.js; docs/WATER-LINE.md stage 3): the enemy that hit it is SOAKED
     if (source && !isReflected && !fixed && dmg > 0 && hit && hit.which === "main" && source.isFollower && typeof primaryStatusOnHit === "function") primaryStatusOnHit(source, target);   // (a primary attack's status, js/combat.js)
     // ── BEETLE REFLECT — returns the same damage to attacker, no amplification ──
     if (target.reflectDamage && source && !source.dead && !isReflected) {
@@ -308,6 +311,7 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     }
     // EQUIP CARDS (js/cards.js): an effect on the hit, from a follower of yours that landed it, or the Mutator's clone in a Mage's aura (not a reflected hit, not a set amount: a burn's or a cloud's own tick has no attacker, so no card answers it)
     if (source && source.team === "green" && ((source.isFollower && (source.cards || source._aura)) || (source.isClone && source._aura)) && !isReflected && !fixed && dmg > 0 && typeof equipOnHit === "function") equipOnHit(source, target, Math.min(dmg, _before));
+    if (target.showcaseDummy) { target._scHitAt = typeof frame !== "undefined" ? frame : 0; target._scHitFrom = source && Number.isFinite(source.x) ? [source.x, source.y] : null; if (target.health < target.maxHealth) target.health = target.maxHealth; }   // THE CATALOG'S DUMMY never falls; its wobble (js/showcase.js, view3d/gameview.js)
     if (target.health <= 0) {
         target.health = 0; target.dead = true;
         // DEFEATED, over it (docs/COMBAT.md): in its side's colour
@@ -540,7 +544,7 @@ function tickArmySurge() {
 
 // `type`: the role it is made as (FOLLOWER_TYPES, js/species.js); none is a draw, as a follower found in the world is.
 function spawnFollowerAtCrystal(element, type) {
-    if (!element) { const pool = [...unlockedElements].filter(e => e !== "none"); element = pool[Math.floor(Math.random()*pool.length)] || "fire"; }   // (NO ELEMENT is asked for by name, never drawn: js/config.js)
+    if (!element) { const pool = [...unlockedElements].filter(e => e !== "none" && !(ELEMENTS.find(x => x.id === e) || {}).unfound); element = pool[Math.floor(Math.random()*pool.length)] || "fire"; }   // (NO ELEMENT is asked for by name, never drawn; nor is WATER yet, `unfound`: js/config.js)
     const def         = NPC_TYPES["virus"];
     const personality = personalityForType(type);
     const stats       = applyPersonality(personality);
@@ -573,6 +577,7 @@ function spawnFollowerAtCrystal(element, type) {
     followerByElement[npc.element] = followerByElement[npc.element]||[];
     followerByElement[npc.element].push(npc);
     if (typeof partyAdmit === "function") partyAdmit(npc);   // the facility: the squad takes it if it has room, else it is posted where it is (js/party.js)
+    return npc;   // (the WATER code's egg is told it: js/redeem.js)
 }
 
 // RE-ROLL: send a follower back to the Crystal to be made again (the roster's RE-ROLL, js/commandcenter.js; the long-press ring). It keeps what it IS, its type and its element ("they have their class already"); what is made
