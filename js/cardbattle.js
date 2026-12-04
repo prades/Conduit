@@ -122,7 +122,7 @@ function cardBattleShown() { return cardBattleActive() && _cb.phase !== "walk" &
 function cardBattleHas(a) { return _cb.phase !== 'off' && _cb.foes.indexOf(a) >= 0; }   // (from the walk on: one you are walking to is shown, even in another room)
 function cardBattleIn(a) { return cardBattleActive() && _cb.foes.indexOf(a) >= 0; }
 function _cbFoeIn(a) { return _cbFoeOk(a) || (typeof cardUltHeldFoe === "function" && cardUltHeldFoe(a)); }   // (still in the battle: one that can be struck, or one held inside one of yours for now, js/cardults.js)
-function _cbFoeOk(a) { return !!a && !a.dead && !a.isClone && a.team !== "green" && !a.untargetable && !(a.health <= 0) && (typeof Predator === "undefined" || a instanceof Predator); }
+function _cbFoeOk(a) { return !!a && !a.dead && !a.isClone && a.team !== "green" && !a.untargetable && !(a.health <= 0) && (typeof Predator === "undefined" || a instanceof Predator || (typeof isRivalFollower === "function" && isRivalFollower(a))); }   // (a robot's form too: js/circuit.js)
 // THE BATTLE'S OWN SIDE: you, your squad's members and the Mutator's clone. Followers holding a room (HOLD) are not in it: the rest of the world goes on in real time while you battle, and they
 // hold the fort (§2.28, the owner: "Both at once")
 function _cbMine(a) { if (!a) return false; if (typeof player !== "undefined" && a === player) return true; if (typeof partyIsMember === "function" && partyIsMember(a)) return true; const c = typeof partyClone === "function" ? partyClone() : null; return !!c && a === c; }
@@ -147,7 +147,7 @@ function _cbCentre() {
 // those not in the battle stop going for you and yours; those in it are set on (a creature in a battle fights it)
 function _cbSettle() {
     for (const a of (typeof actors !== "undefined" ? actors : [])) {
-        if (!a || a.dead || !(typeof Predator === "undefined" || a instanceof Predator) || a.team === "green") continue;
+        if (!a || a.dead || !(typeof Predator === "undefined" || a instanceof Predator || (typeof isRivalFollower === "function" && isRivalFollower(a))) || a.team === "green") continue;
         if (_cb.foes.indexOf(a) >= 0) { a.provoked = true; if (a.state === "wander") a.state = "hunt"; continue; }
         const t = a.currentTarget; if (t && _cbMine(t)) { a.currentTarget = null; a.biteTarget = null; }   // (one going for a follower holding a room keeps at it: §2.28)
     }
@@ -1233,6 +1233,7 @@ function _cbNextFoe() {
     while (T.queue.length) {
         const a = T.queue.shift(); if (!_cbFoeOk(a)) continue;
         if (a.showcaseDummy) continue;   // (THE CATALOG'S DUMMY takes no turn: js/showcase.js)
+        if (typeof circuitFoeTurn === "function" && circuitFoeTurn(a)) { T.a = a; _cbLose(T, "WAITS"); return; }   // (A ROBOT'S FORM, js/circuit.js: R2, its turn passes; R3 gives it its attacks)
         a._cbBlock = false;   // (its block ends as its own turn comes: ENEMIES BLOCK TOO, below)
         T.a = a; const live = ours.filter(ok), lure = !T.run ? _cbLure(a, live) : null, gr = !T.run && !lure ? _cbGrudge(a, live) : null;   // (DRAWN, §2.48: to the card that drew it; else THE FOCUS, §2.46: whoever has hurt it most)
         const prey = lure || gr || (!T.run && _cb.lay ? _cbFront(a, live) : ok(a.currentTarget) && ours.indexOf(a.currentTarget) >= 0 ? a.currentTarget : _cbNearest(a, live));   // (none: THE FRONT LINE, §2.40, the one in front of it; RUN's last hits as before, §2.16)

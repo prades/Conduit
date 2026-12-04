@@ -329,7 +329,7 @@ function updateRTSNPC(actor) {
             let _focusBest = null, _focusD = Infinity;
             const _room = actor.post || null;   // a POSTED follower (js/party.js) fights what is in its room, and nothing outside it
             if (!_retreating) actors.forEach(a => {
-                if (a instanceof Predator && a.team !== "green" && !a.isClone && !a.dead && !a.untargetable) {
+                if (((a instanceof Predator && a.team !== "green" && !a.isClone) || (typeof isRivalFollower === "function" && isRivalFollower(a))) && !a.dead && !a.untargetable) {   // (and a robot's form: js/circuit.js)
                     // Skip predators that are wandering and haven't been provoked
                     if (a.state === "wander" && !a.provoked) return;
                     if (typeof cardBattleMayTarget === "function" && !cardBattleMayTarget(a, actor)) return;   // CARD BATTLES: in a battle, only the creatures in it (js/cardbattle.js)

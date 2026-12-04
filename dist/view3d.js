@@ -27146,7 +27146,7 @@ const VIEW3D_GAME = (0, eval)(`({
   roomLight(id) { return typeof _fpRoomLight === "function" ? _fpRoomLight(id) : 1; }, tileLight(x, y, id) { return typeof _fpTileLight === "function" ? _fpTileLight(x, y, id) : 1; },
   get lit() { return typeof _fpLit === "function" ? _fpLit() : 1; }, get viewTurn() { return typeof VIEW3D !== "undefined" && VIEW3D.showing ? VIEW3D.turn : 0; }, get camLow() { return typeof VIEW3D !== "undefined" && VIEW3D.cam === "low"; }, get viewZoom() { return typeof VIEW3D !== "undefined" && VIEW3D.showing ? VIEW3D.zoom : 1; }, get viewTwist() { return typeof VIEW3D !== "undefined" && VIEW3D.showing ? (VIEW3D.twist || 0) : 0; }, get blackout() { return typeof facilityBlackout === "function" ? facilityBlackout() : false; }, get darkAmt() { return typeof _fpDarkAmt === "function" ? _fpDarkAmt() : (typeof FP_DARK !== "undefined" ? FP_DARK : 0.82); },
   get battleFighters() { return typeof cardBattleFighters === "function" ? cardBattleFighters() : null; },
-  get hidePlayer() { return typeof showcaseOn === "function" && showcaseOn(); }, dummy(a) { return typeof showcaseDummy === "function" && showcaseDummy(a); }, get dummyHidden() { return typeof showcaseDummyHidden === "function" && showcaseDummyHidden(); },   // THE CATALOG'S STAGE (js/showcase.js): no cube; the practice dummy drawn in place of its unit
+  get hidePlayer() { return typeof showcaseOn === "function" && showcaseOn(); }, dummy(a) { return typeof showcaseDummy === "function" && showcaseDummy(a); }, get dummyHidden() { return typeof showcaseDummyHidden === "function" && showcaseDummyHidden(); }, get robots() { return typeof circuitView === "function" ? circuitView() : null; },   // (THE CIRCUIT's robots: js/circuit.js)   // THE CATALOG'S STAGE (js/showcase.js): no cube; the practice dummy drawn in place of its unit
   fluxPlace(id) { const s = typeof fluxObject === "function" ? fluxObject(id) : null; return s && typeof fluxPlace === "function" ? fluxPlace(s) : null; }, get fluxStamp() { return typeof _fp !== "undefined" && _fp ? _fp.fluxStamp || 0 : 0; }, get fluxMoves() { return typeof _fp !== "undefined" && _fp && _fp.moved ? _fp.moved.length : 0; },   // FLUX MOVE ON THE HEXES (js/fluxmove.js): where a movable prop stands now, for the view to place it (view3d/gameview.js fluxSync)
   get focusSeen() { const f = typeof view3dFocusCam === "function" && view3dFocusCam() && typeof view3dFocusUnit === "function" ? view3dFocusUnit() : null; return f ? [f] : null; },   // THE FOLLOWER'S CLOSE-UP: the member watched, for the view to keep in sight (view3d/gameview.js seeThrough; 2026-11-27)
   roomOf(x, y) { return typeof facilityRoomIdAt === "function" ? facilityRoomIdAt(x, y) : null; },   // CARD BATTLES: everyone in the battle, for the view to keep in sight (view3d/gameview.js seeThrough)
@@ -43470,6 +43470,62 @@ function view3dLowCam() {
     return { U, K, wrap, wrapMat, place, far, tessellate, room(id) { inRoom.room = id || null; }, pose, drop, toScreen, toFloor, below, aim, pivot: () => U.lowPivot.value, fwd: () => U.lowFwd.value, k: () => U.lowK.value, horizon: () => H, culled: () => { const n = culled; culled = 0; return n; }, missed: () => missed.slice() };
 }
 ;
+/* view3d/robot.js */
+function view3dCarrier(T, acc) {
+    const lin = hex => new T.Color(hex).convertSRGBToLinear();
+    const std = (hex, metal, rough) => { const m = new T.MeshStandardMaterial({ metalness: metal, roughness: rough }); m.color = lin(hex); return m; };
+    const glow = (hex, k) => { const m = new T.MeshBasicMaterial({ toneMapped: false }); m.color = lin(hex); if (k != null && k !== 1)
+        m.color.multiplyScalar(k); return m; };
+    const laminate = std('#dbeaee', 0.05, 0.45), graphite = std('#1c2027', 0.7, 0.45), rubber = std('#0c0e12', 0.1, 0.85), steel = std('#8a929e', 0.9, 0.35), band = std(acc, 0.3, 0.4);
+    const glass = new T.MeshStandardMaterial({ color: lin('#cfe6ff'), transparent: true, opacity: 0.28, metalness: 0, roughness: 0.04, depthWrite: false });
+    const glassTint = new T.MeshStandardMaterial({ color: lin('#8fe3f0'), transparent: true, opacity: 0.4, metalness: 0, roughness: 0.05, depthWrite: false });
+    const lit = glow(acc, 1), dark = std('#2a3038', 0.4, 0.6);
+    const at = (m, x, y, z) => { m.position.set(x, y, z); return m; };
+    const hexCyl = (r, h, m) => new T.Mesh(new T.CylinderGeometry(r, r, h, 6), m);
+    const holder = new T.Group(), cores = [];
+    for (let i = 0; i < 4; i++) {
+        const a = Math.PI / 4 + i * Math.PI / 2, x = Math.cos(a) * 0.3, z = Math.sin(a) * 0.3;
+        const leg = cbox(0.07, 0.3, 0.07, 0.012, graphite);
+        leg.rotation.z = -Math.cos(a) * 0.35;
+        leg.rotation.x = Math.sin(a) * 0.35;
+        holder.add(at(leg, x, 0.15, z));
+        holder.add(at(hexCyl(0.06, 0.04, rubber), x * 1.15, 0.02, z * 1.15));
+    }
+    holder.add(at(hexCyl(0.36, 0.28, laminate), 0, 0.42, 0));
+    holder.add(at(hexCyl(0.37, 0.05, band), 0, 0.3, 0));
+    holder.add(at(hexCyl(0.33, 0.04, graphite), 0, 0.58, 0));
+    for (let i = 0; i < 3; i++) {
+        const a = i * Math.PI * 2 / 3 + Math.PI / 6, k = 1.35, c = new T.Group();
+        c.add(at(hexCyl(0.075 * k, 0.03 * k, graphite), 0, 0.115 * k, 0));
+        c.add(at(hexCyl(0.075 * k, 0.03 * k, graphite), 0, -0.115 * k, 0));
+        const gl = hexCyl(0.068 * k, 0.2 * k, glassTint);
+        gl.userData.noInk = true;
+        c.add(gl);
+        const core = new T.Mesh(new T.OctahedronGeometry(0.04 * k, 0), lit);
+        core.scale.set(1, 1.5, 1);
+        core.userData.noInk = true;
+        c.add(core);
+        cores.push(core);
+        holder.add(at(c, Math.cos(a) * 0.17, 0.72, Math.sin(a) * 0.17));
+    }
+    const dome = new T.Mesh(new T.SphereGeometry(0.3, 6, 6, 0, Math.PI * 2, 0, Math.PI / 2), glass);
+    dome.userData.noInk = true;
+    holder.add(at(dome, 0, 0.6, 0));
+    const eye = cbox(0.26, 0.05, 0.02, 0.006, lit);
+    eye.userData.noInk = true;
+    holder.add(at(eye, 0, 0.44, 0.32));
+    holder.add(at(new T.Mesh(new T.CylinderGeometry(0.012, 0.012, 0.25, 6), steel), 0.18, 0.95, -0.12));
+    const tip = new T.Mesh(new T.SphereGeometry(0.025, 8, 6), lit);
+    tip.userData.noInk = true;
+    holder.add(at(tip, 0.18, 1.08, -0.12));
+    holder.traverse(o => { if (o.isMesh) {
+        o.castShadow = true;
+        o.receiveShadow = true;
+    } });
+    const setFull = n => { cores.forEach((c, i) => { c.material = i < n ? lit : dark; }); };
+    return { holder, cores, setFull };
+}
+;
 /* view3d/dummy.js */
 function view3dDummy(T) {
     const std = (c, rough, metal) => new T.MeshStandardMaterial({ color: new T.Color(c), roughness: rough, metalness: metal || 0 });
@@ -44773,6 +44829,31 @@ const GAMEVIEW = (function () {
         shown.add(a);
         return true;
     }
+    function robot(r) {
+        try {
+            if (bad.has('carrier'))
+                return false;
+            const key = 'carrier:' + r.col, b = bodyFor(r, key, () => { const C = view3dCarrier(T, r.col); C.holder.userData.inkGroup = true; toonify(C.holder, look.grad, { sat: 1.0 }); tagInk(C.holder); C.holder.visible = false; scene.add(C.holder); if (LOW)
+                LOW.wrap(C.holder); return { key, holder: C.holder, C, ang: null }; });
+            if (!b)
+                return false;
+            b.C.setFull(r.full);
+            b.ang = Math.atan2(Math.cos(r.dir), Math.sin(r.dir));
+            stand(b, r.x, r.y, 0, 1);
+            return true;
+        }
+        catch (e) {
+            bad.add('carrier');
+            const b = live.get(r);
+            if (b) {
+                b.holder.visible = false;
+                live.delete(r);
+            }
+            if (typeof console !== 'undefined' && console.warn)
+                console.warn('the 3D view draws no robot: ' + ((e && e.message) || e));
+            return false;
+        }
+    }
     const onWorld = (x, y) => { const k = K(Math.round(x), Math.round(y)), b = world.band.get(k); return !!world.roomAt(x, y) || world.aprons.has(k) || !!(b && b.header); };
     function warm() {
         stamp++;
@@ -44884,6 +44965,13 @@ const GAMEVIEW = (function () {
                 ant(a);
             else
                 follower(a, f0, dt);
+        }
+        {
+            const RB = GM.robots;
+            if (RB)
+                for (const r of RB)
+                    if (onWorld(r.x, r.y))
+                        robot(r);
         }
         ATT.draw(f0, shown);
         for (const [u, b] of live)

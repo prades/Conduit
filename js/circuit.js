@@ -1,0 +1,177 @@
+// ─────────────────────────────────────────────────────────
+//  THE CIRCUIT: robots across the facility that send out follower forms (docs/FACILITY-CIRCUIT.md)
+// ─────────────────────────────────────────────────────────
+// The owner, 2026-12-04: "I kind of want to make my game kind of like Yu-Gi-Oh! Battle City, where inside the facility you can go and battle different things to power up and earn packs and powerful
+// cards [...] there's going to be different types of robots, and that will stand alone without any creatures. And whenever you challenge them, either 2 or 3 creatures will pop out, or maybe just 1
+// creature, and the player battles that player." Then, of the agent's options: its creatures are FOLLOWER FORMS; only they fight, the robot stands back; a loss costs nothing; "Start now, but inside
+// the new hexagon tile map"; "Real forms, properly"; its look the CARRIER, "All Carriers, each in its style's colour" (view3d/robot.js).
+// THE STAGES (docs/FACILITY-CIRCUIT.md §4). Built here:
+//   R1 · THE ROBOTS' SIDE   a robot's form is a follower of the red side (circuitRival): made by the game's own maker and levelling, then taken out of every list of yours (it is never in
+//                           `followers`, which the game keeps to your side every frame, so no save, roster, party or card sees it), its energy cards of its element in its slots. Your squad's
+//                           search for an enemy (js/npc.js) and the card battle's gate (js/cardbattle.js _cbFoeOk) take it in; your attacks already reach the red side (js/helpers.js isEnemyUnit).
+//                           THE SIDE THAT ACTS (js/helpers.js sideAct): what the next stage's own attacks run under.
+//   R2 · THE CHALLENGE      Carriers stand on the hexagon floor (only with ?hexfloor); a tap on one asks CHALLENGE?; challenged, its forms pop out in front of it (its capsules going dark) and
+//                           a card battle begins. WON (every form down): a booster pack opened free, the robot beaten. LOST or RUN: its forms go back into it, nothing lost.
+//                           Its forms take no turn yet (R3: their attacks on your squad): their turn passes, said WAITS.
+// Every number, place, form and level here is the agent's, provisional.
+
+const CIRCUIT = {
+    // THE ROBOTS (the agent's draft: docs/FACILITY-CIRCUIT.md §2.7): its style (an element: its colour and its forms'), what it sends out, at what level, where (`toward`: which way from your
+    // start on the hexagon floor it stands, the open tile nearest `dist` tiles that way with room round it)
+    robots: [
+        { id: "carrier_fire", style: "fire", name: "FIRE CARRIER", forms: ["quillstone"], level: 4, toward: [1, 0.15], dist: 6 },
+        { id: "carrier_ice", style: "ice", name: "ICE CARRIER", forms: ["maw", "rimestar"], level: 6, toward: [-1, -0.2], dist: 7 },
+    ],
+    colours: { fire: "#ff8a3a", ice: "#7fd8ff", electric: "#ffe733", toxic: "#8cff5a", flux: "#c07bff", core: "#ffd27a", blossom: "#ff8fd0", water: "#4fb6ff" },   // the style's colour (its band, eye, capsules)
+    room: 2.4,              // tiles of open floor round a robot's spot
+    reach: 6,               // how near you are to it for a tap to challenge (tiles)
+    popOut: 1.6,            // how far in front of it its forms land (tiles), a hex apart
+    popEvery: 14,           // frames between one form and the next popping out
+    reward: { pack: "pack1" },   // a first win's booster pack (opened free)
+    base: null,             // its forms' base stats: the catalog's and the balance page's when present (js/showcase.js SHOWCASE.base)
+};
+const _ci = { robots: [], placed: false, active: null, prompt: null, el: null };
+function circuitOn() { return typeof HEX_FLOOR_ON !== "undefined" && !!HEX_FLOOR_ON && typeof facilityPlay !== "undefined" && !!facilityPlay; }
+function circuitRobots() { return _ci.robots; }
+function circuitColour(style) { return CIRCUIT.colours[style] || "#19e6c1"; }
+function _ciF() { return typeof frame !== "undefined" ? frame : 0; }
+
+// ── R1 · A FORM OF THE ROBOTS' SIDE ──
+// made by the game's own maker (js/helpers.js spawnFollowerAtCrystal, asked for a rival: on the red side and in none of your lists) of its form's element and class, evolved into the form,
+// levelled by the game's own levelling with its energy cards in its slots. Null when the form is not a form the game has. Your sentry turrets leave it alone: a challenge is yours (js/stations.js).
+function circuitRival(formId, level, at) {
+    const d = typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[formId] : null; if (!d || d.legacy || !d.role || typeof spawnFollowerAtCrystal !== "function") return null;
+    const f = spawnFollowerAtCrystal(d.element, d.role, true); if (!f) return null;   // (made on the red side, in none of your lists: js/helpers.js)
+    f.team = "red"; f.isRival = true; f.role = d.role; f.evolved = d.id; f._moltAt = -1e9; delete f._evoOnLevelUp; f.post = null; f.stance = "hold"; f.returningToCrystal = false;
+    const base = CIRCUIT.base || (typeof SHOWCASE !== "undefined" && SHOWCASE.base) || null; if (base) f.base = Object.assign({}, base);
+    f.level = Math.max(1, Math.round(level || 1)); if (typeof xpForLevel === "function") f.xp = xpForLevel(f.level);
+    if (typeof energyEvolved === "function") energyEvolved(f); if (typeof energyFill === "function") energyFill(f);
+    if (typeof _applyFollowerLevel === "function") _applyFollowerLevel(f, true); f.health = f.maxHealth; f.ultimateCharge = 0;
+    if (at) { f.x = f.targetX = at[0]; f.y = f.targetY = at[1]; } f._fpPath = null;
+    return f;
+}
+
+// ── R2 · THE ROBOTS ON THE HEXAGON FLOOR ──
+// each robot on the open tile nearest its draft spot with room round it (no prop within CIRCUIT.room), on a hex's middle; facing back towards your start
+function _ciOpen(x, y) {
+    if (typeof facilityWalkable !== "function" || !_fp || !_fp.F) return false;
+    for (let dx = -CIRCUIT.room; dx <= CIRCUIT.room; dx += 0.8) for (let dy = -CIRCUIT.room; dy <= CIRCUIT.room; dy += 0.8) {
+        if (Math.hypot(dx, dy) > CIRCUIT.room) continue;
+        if (!facilityWalkable(Math.round(x + dx), Math.round(y + dy), _fp.F)) return false;
+        if (typeof facilitySolidAt === "function" && facilitySolidAt(x + dx, y + dy, _fp.F)) return false;
+    }
+    return true;
+}
+function circuitPlace(F) {
+    _ci.robots = []; _ci.active = null; _ci.placed = false; if (!circuitOn() || !_fp || !_fp.cellsP || typeof partyRoomCells !== "function") return 0;
+    const cs = partyRoomCells("lab_hallway"); if (!cs.length) return 0;
+    const s = [player.x, player.y], taken = [];
+    for (const R of CIRCUIT.robots) {
+        const L = Math.hypot(R.toward[0], R.toward[1]) || 1, wx = s[0] + R.toward[0] / L * R.dist, wy = s[1] + R.toward[1] / L * R.dist;
+        let best = null, bd = Infinity;
+        for (const c of cs) { const d = Math.hypot(c[0] - wx, c[1] - wy); if (d >= bd || taken.some(t => Math.hypot(t[0] - c[0], t[1] - c[1]) < 4)) continue; if (!_ciOpen(c[0], c[1])) continue; bd = d; best = c; }
+        if (!best) continue;
+        const h = typeof cardHex === "function" ? cardHex(best[0], best[1]) : best; taken.push(h);
+        _ci.robots.push({ id: R.id, def: R, x: h[0], y: h[1], dir: Math.atan2(s[1] - h[1], s[0] - h[0]), full: R.forms.length, beaten: false, wins: 0, forms: [], col: circuitColour(R.style) });
+    }
+    _ci.placed = true; return _ci.robots.length;
+}
+function _ciScreen(r, up) {
+    const V = typeof VIEW3D !== "undefined" && VIEW3D.showing && VIEW3D.view && typeof VIEW3D.view.screenNow === "function" ? VIEW3D.view : null, L = typeof facilityLiftPx === "function" ? facilityLiftPx(r.x, r.y) : 0;
+    if (V) return V.screenNow(r.x, r.y, L + (up || 0));
+    return [isoSX(r.x, r.y) + canvas.width / 2, isoSY(r.x, r.y) + canvas.height / 2 + TILE_H - (typeof facilityLiftRel === "function" ? facilityLiftRel(r.x, r.y) : 0) - (up || 0)];
+}
+function circuitRobotAtScreen(ex, ey) {
+    let best = null, bd = 60;
+    for (const r of _ci.robots) { const p = _ciScreen(r, 40); if (!p) continue; const d = Math.hypot(ex - p[0], ey - p[1]); if (d < bd) { bd = d; best = r; } }
+    return best;
+}
+// A TAP (js/targeting.js targetPress, before a creature's): on a robot, its CHALLENGE? card. True when it was the robot's.
+function circuitTap(ex, ey) {
+    if (!circuitOn() || _ci.active || (typeof cardBattleActive === "function" && cardBattleActive())) return false;
+    const r = circuitRobotAtScreen(ex, ey); if (!r) return false;
+    circuitPrompt(r); return true;
+}
+
+// THE CHALLENGE: its forms pop out in front of it, one every CIRCUIT.popEvery frames, its capsules going dark; then the card battle with them
+function circuitChallenge(id) {
+    const r = _ci.robots.find(q => q.id === id); if (!r || _ci.active || !circuitOn()) return false;
+    if (Math.hypot(player.x - r.x, player.y - r.y) > CIRCUIT.reach) { _ciSay(r, "COME CLOSER TO CHALLENGE IT"); return false; }
+    circuitPrompt(null);
+    const ux = Math.cos(r.dir), uy = Math.sin(r.dir), px = -uy, py = ux, n = r.def.forms.length, spots = [];
+    for (let i = 0; i < n; i++) { const off = (i - (n - 1) / 2) * 1.1, x = r.x + ux * CIRCUIT.popOut + px * off, y = r.y + uy * CIRCUIT.popOut + py * off, h = typeof cardHexStand === "function" ? cardHexStand(x, y, 1.2) : null; spots.push(h || [x, y]); }
+    _ci.active = { r, t0: _ciF(), spots, made: 0, battle: false, n };
+    _ciSay(r, r.def.name + " · " + n + (n === 1 ? " FORM" : " FORMS"));
+    return true;
+}
+function _ciSay(r, text) { if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: r.x, y: r.y, text, color: r.col, size: 14, life: 90, vy: -0.03 }); }
+function _ciPop(A) {
+    const r = A.r, i = A.made, f = circuitRival(r.def.forms[i], r.def.level, A.spots[i]); A.made++;
+    if (!f) return null;
+    f.circuitRobot = r.id; f.provoked = true; f.dirX = Math.cos(r.dir); f.dirY = Math.sin(r.dir); r.forms.push(f); r.full = Math.max(0, r.def.forms.length - A.made);
+    if (typeof elementEffects !== "undefined") { elementEffects.push({ type: "ring", x: f.x, y: f.y, radius: 0.9, color: r.col, life: 26 }); elementEffects.push({ type: "impact", x: f.x, y: f.y, color: r.col, radius: 0.7, life: 18 }); }
+    return f;
+}
+// the robot's forms back into it (a loss, a run, a battle ended with them up): out of the world, not felled (nothing paid, nothing dropped), its capsules lit again
+function _ciRecall(r) {
+    for (const f of r.forms) { if (!f.dead) { f.dead = true; f.deathProcessed = true; f.progressCounted = true; f._xpGiven = true; } }
+    if (typeof actors !== "undefined") actors = actors.filter(a => r.forms.indexOf(a) < 0);
+    r.forms = []; r.full = r.def.forms.length;
+}
+// ── EACH FRAME (js/facilitytutorial.js facilityTutorialTick) ──
+function circuitTick() {
+    if (!circuitOn()) return;
+    if (!_ci.placed && _fp && _fp.F) circuitPlace(_fp.F);
+    const A = _ci.active; if (!A) return;
+    const r = A.r, f0 = _ciF();
+    if (!A.battle) {   // the forms popping out, then the battle
+        if (A.made < A.n && f0 - A.t0 >= A.made * CIRCUIT.popEvery) _ciPop(A);
+        if (A.made >= A.n && f0 - A.t0 >= A.n * CIRCUIT.popEvery + 12) {
+            const first = r.forms.find(f => !f.dead);
+            if (!first || typeof cardBattleChoose !== "function" || !cardBattleChoose(first)) { _ciRecall(r); _ci.active = null; _ciSay(r, "IT CANNOT BATTLE HERE"); return; }
+            A.battle = true; A.started = f0;
+        }
+        return;
+    }
+    const up = r.forms.filter(f => !f.dead && f.health > 0), on = typeof cardBattleActive === "function" && cardBattleActive();
+    if (!up.length) {   // WON: every form of it down
+        const first = !r.beaten; r.beaten = true; r.wins++; r.forms = []; r.full = 0; _ci.active = null;
+        _ciSay(r, first ? r.def.name + " BEATEN" : "BEATEN AGAIN");
+        if (first) circuitReward(r);
+        return;
+    }
+    if (!on && f0 - A.started > 30) { _ciRecall(r); _ci.active = null; _ciSay(r, "ITS FORMS GO BACK IN"); }   // LOST or RUN: nothing lost
+}
+// A FIRST WIN's reward: a booster pack, opened free, with the reveal you know (as a chest's: js/chests.js)
+function circuitReward(r) {
+    const pack = typeof EQUIP_PACKS !== "undefined" ? EQUIP_PACKS.find(p => p.id === CIRCUIT.reward.pack) : null; if (!pack || typeof equipPackOpen !== "function") return false;
+    const ids = equipPackOpen(undefined, pack, true); let shown = false;
+    if (ids && typeof cardsRevealFound === "function") try { shown = cardsRevealFound(); } catch (e) { shown = false; }
+    if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: r.x, y: r.y, text: shown ? "A BOOSTER PACK!" : "A BOOSTER PACK", color: "#d9b8ff", life: 110, vy: -0.03 });
+    return !!ids;
+}
+// A ROBOT'S FORM'S TURN in a card battle (js/cardbattle.js _cbNextFoe): R2, it waits (R3 gives it its attacks). True when it was a robot's form.
+function circuitFoeTurn(a) { return !!a && !!a.isRival; }
+
+// ── THE CHALLENGE CARD: the robot's name, what it sends out, CHALLENGE and NOT NOW (plain controls in the game's colours; the agent's, provisional) ──
+const _CI_CSS = "#circuitPrompt{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:46;display:none;min-width:280px;max-width:92vw;padding:12px 16px 14px;background:rgba(7,13,31,.94);border:2px solid var(--ci,#19e6c1);color:#e8f4ff;font:700 13px var(--neo-font,monospace);text-transform:uppercase;letter-spacing:.06em;text-align:center}" +
+    "#circuitPrompt.open{display:block}#circuitPrompt h3{margin:0 0 4px;font:italic 900 18px var(--neo-font,monospace);color:var(--ci,#19e6c1)}#circuitPrompt p{margin:0 0 10px;color:#9fb6c9;font-weight:500;font-size:11px}" +
+    "#circuitPrompt button{min-height:44px;min-width:120px;margin:0 4px;font:italic 900 14px var(--neo-font,monospace);text-transform:uppercase;color:#e8f4ff;background:#0f1b33;border:1px solid #3c5a7a;cursor:pointer}#circuitPrompt button.go{background:var(--ci,#19e6c1);color:#05070f;border-color:var(--ci,#19e6c1)}";
+function circuitPrompt(r) {
+    if (typeof document === "undefined" || !document.createElement || !document.body) return false;
+    if (!_ci.el) {
+        const st = document.createElement("style"); st.textContent = _CI_CSS; (document.head || document.body).appendChild(st);
+        const el = document.createElement("div"); el.id = "circuitPrompt"; el.setAttribute("role", "dialog"); document.body.appendChild(el); _ci.el = el;
+        el.addEventListener("click", ev => { const b = ev.target && ev.target.closest ? ev.target.closest("button") : null; if (!b) return; ev.stopPropagation(); if (b.dataset.act === "go") circuitChallenge(b.dataset.id); else circuitPrompt(null); });
+        el.addEventListener("pointerdown", ev => ev.stopPropagation());
+    }
+    _ci.prompt = r || null;
+    if (!r) { _ci.el.classList.remove("open"); return true; }
+    const n = r.def.forms.length, names = r.def.forms.map(id => (EVOLUTIONS[id] && EVOLUTIONS[id].name || id).toUpperCase());
+    _ci.el.style.setProperty("--ci", r.col);
+    _ci.el.innerHTML = "<h3>" + r.def.name + (r.beaten ? " · BEATEN" : "") + "</h3><p>SENDS OUT " + n + (n === 1 ? " FORM" : " FORMS") + " AT LEVEL " + r.def.level + ": " + names.join(", ") + (r.beaten ? "" : " · A WIN: A BOOSTER PACK") + "</p>" +
+        '<button class="go" data-act="go" data-id="' + r.id + '">CHALLENGE</button><button data-act="no">NOT NOW</button>';
+    _ci.el.classList.add("open"); return true;
+}
+// for the 3D view (view3d/gamemap.js): each robot's place, turn, colour and how many of its capsules are full
+function circuitView() { return circuitOn() ? _ci.robots : null; }

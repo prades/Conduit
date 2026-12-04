@@ -84,6 +84,7 @@ function _tgOnInfo(ex, ey) { const d = _tgDial; return !!d && Math.hypot(ex - d.
 // pointerdown: true when it is the targeting's
 function targetPress(ex, ey) {
     if (!targetOn()) return false;
+    if (typeof circuitTap === "function" && circuitTap(ex, ey)) { _tgBtnDown = null; _targetPressed = true; return true; }   // THE CIRCUIT: a tap on a robot asks CHALLENGE? (js/circuit.js)
     if (typeof cardBattleTap === "function" && cardBattleTap(ex, ey)) { _tgBtnDown = null; _targetPressed = true; return true; }   // CARD BATTLES (?cards with ?engine=3d): a tap on a creature starts a battle with it (js/cardbattle.js)
     if (_tgDial && (_tgOnInfo(ex, ey) || _tgOnDial(ex, ey))) {
         if (_tgOnInfo(ex, ey)) { _tgBtnDown = { kind: "info", x: ex, y: ey }; _targetPressed = true; return true; }
