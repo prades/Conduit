@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-05
 
+### Build `2026-11-17ha` · branch `claude/zen-cerf-3m8mq5` · SHUFFLE: nobody's card, dropped anywhere, only when you hold no other tactic card
+- **The ask** (the owner, 2026-12-05): "the card shuffle should not have to be equipped to a creature. It's like, I guess it's like a different type of card"; asked what it should cost: "It only appears whenever you have no other tactic cards".
+- **What it does:** SHUFFLE is in your hand only while you hold no other tactic card: it comes the moment you play your last one, and goes again if a tactic card comes back. You drop it anywhere over the fight; no follower plays it. It still uses your cube's option for the round and costs no energy. Running out of energy cards no longer brings it while you still hold tactic cards.
+- `js/cardbattle.js` (`cardBattleShuffle`, `_cbShuffleCheck`, the drag), `js/decks.js` (its card's words), `tests/cardbattle.js` (SHUFFLE and the checks it touched); `INSTINCT-BATTLES.md` rule 22 and §9's SHUFFLE, `FACILITY-CIRCUIT.md` §4 (the robots: no hand yet).
+- **Verified:** `tests/cardbattle.js`, `tests/cardfan.js`, `tests/circuit.js`; SHUFFLE dragged from the fan onto open floor in a real browser (played, the used cards back in the deck). **Not seen on an iPad; not playtested.**
+
 ### Build `2026-11-17gz` · branch `claude/zen-cerf-3m8mq5` (was gw, renamed: main's gw is the battle plan's Phase A) · FORMATIONS as a grid you drag on; the battle starts each follower on its hex
 - **The ask** (the owner, 2026-12-05): "in the formations, you should be able to move the tiles around in a grid, and that's the way they will spawn inside of a battle".
 - **What it does:** each formation on the Cards sheet is now a honeycomb of hexes, 5 deep (FRONT to BACK) and 3 across, instead of three set places. Drag a follower from the list onto a hex; drag it onto another's hex and they swap; drag it off the grid and it comes off (a tap, then a tap on a hex, still works). In a battle each placed follower starts on the matching hex: its column back from the front, its row to the side, the grid's top row away from the camera. Old saves keep their FRONT, MIDDLE and BACK picks, moved onto the grid. The grid's size and look are the agent's, provisional; the cube still always stands behind.
