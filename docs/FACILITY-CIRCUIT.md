@@ -33,6 +33,17 @@ The owner, 2026-12-05: "we're going to seriously need to do some character devel
 
 - **The tutorial's contestant cube (the owner, 2026-12-05: "Stick mostly to the tutorial [...] just one or two"; of four drafted, chosen):** **BLAZE**, a loud, hot-headed **fire** cube who wants to win everything right now. Blaze appears **when you get your first booster pack**: cuts in for the Crystal's attention and gets a rule twist dropped on them for being rude, a comic lesson in the Crystal's surprises. The name and the drafted lines are the agent's, to be approved with the tutorial script.
 
+**The tutorial, play by play (the owner's interview, 2026-12-05: "interview me more to figure out exact play-by-plays"; each answer picked in a question box; the words spoken are the agent's drafts, to be approved):**
+1. **Opening:** you start **already in the Crystal's great hall**, the Crystal mid-speech (no dark screen, no arrival scene).
+2. **Moving:** taught by **a small hint on screen** only, no talk about it.
+3. **Your first follower:** the Crystal shows **three creatures, random each game**; **one hops over and picks you**. You have **just that 1 follower** (plus your cube) before the first battle.
+4. **The first match, against a robot: fully scripted** (the Crystal says which card to play each turn), and **one long match** that covers every base, **simple to complex:** moving on the hexes, playing a card, energy, planning a whole turn, your cube's own part, a tactic card, Instinct. **You cannot lose it:** if you would, **the Crystal pauses the fight and coaches you**, showing the card that saves you.
+5. **The Ultimate** is not in the first match: the Crystal pops up to teach it **the first time any follower's Ultimate is ready**.
+6. **The first booster pack:** **scripted to hold one shiny special card**. **Blaze** barges in here, gets a rule twist from the Crystal for being rude, **sulks, then grudgingly gives you a tip**.
+7. **The end:** you are sent to **sign up for your first Beginner tournament**, your first goal.
+
+**Not decided:** which shiny card the first pack holds; Blaze's tip; where you sign up; the robot's deck and the exact turn-by-turn script of the first match (the agent to draft for approval).
+
 **Not decided (open, `OPEN-QUESTIONS.md`):** the tournament levels beyond beginner and expert, and what opens each; what a tournament's own rules can be (examples to be drafted for approval); the other cubes' and bosses' names and personalities; how the tutorial now runs, step by step (a script to be drafted for approval); what becomes of the facility's rooms, the power network, the creatures and the sewer in the new story; whether wild creatures are still fought, and why.
 
 ## 1. Intent
