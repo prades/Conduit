@@ -60,7 +60,9 @@ The owner, 2026-12-05: "we're going to seriously need to do some character devel
 4. **The scripted save:** the robot's creatures hit hard; the Crystal freezes the fight, lends a tactic card, shows where to play it.
 5. **Instinct:** pressing forward has filled Instinct; spend it on an upgrade and knock the last creature out.
 
-**Not decided:** which rare tactic card is in the pack; which tactic card the Crystal lends; the robot's 2 creatures; the words of every line.
+**The interview's fourth round (2026-12-05):** the owner approved the five turns above ("Yes keep it going"). **The Crystal lends COUNTER** at turn 4. **The first pack's shiny rare card is ELEMENTAL SURGE.** **The fire Carrier sends two Quillstones** (kept low level for the lesson; the level not decided). **The begging is one scene**: the Crystal gives in and hands over **both** followers at once.
+
+**Not decided:** the Quillstones' level; the words of every line (the agent drafts, the owner approves).
 
 **Not decided (open, `OPEN-QUESTIONS.md`):** the tournament levels beyond beginner and expert, and what opens each; what a tournament's own rules can be (examples to be drafted for approval); the other cubes' and bosses' names and personalities; how the tutorial now runs, step by step (a script to be drafted for approval); what becomes of the facility's rooms, the power network, the creatures and the sewer in the new story; whether wild creatures are still fought, and why.
 
