@@ -205,6 +205,12 @@ function cardBattleMayTarget(a, who) { if (who !== undefined && who !== null && 
 // Mutator's clone no special (js/abilities.js), your gun holds its fire (js/input.js, js/targeting.js); a creature's blow on you or them starts the battle and does not land (cardBattleHit), and
 // the enemy card's ATTACK starts one (js/mixtool.js). A follower holding a room is not your squad: it fights in real time (§2.28). `a`: one of yours (none: you, your gun)
 function cardBattleNoFight(a) { return cardBattleOn() && !cardBattleActive() && (a === undefined || a === null || _cbMine(a)); }
+// NO WIND-UP BUT IN ITS OWN TURN (build 2026-11-17gb; the owner, 2026-12-05: "my Thunderhead will be stuck in an animation [...] locked in place, not moving"): with the switch on, one of yours winds up its
+// second attack only while its own card plays out. A wind-up roots a follower (js/npc.js) and counts down only in its cycle (js/evolution.js altTick), which §2.35 stops out of a battle: so one caught
+// mid wind-up was rooted for good, until its next card. It happened two ways: a follower wound up in real time (a room the 3D view does not draw, or before the view had loaded) and the view came on;
+// or it wound up while a battle lined up (before the turns, when nothing holds it) and never had a turn before the battle ended. The Thunderhead first, STATIC VORTEX's 7-tile reach being the longest.
+// True: its cycle does not run, and a wind-up it has is dropped (evolutionTick), a Static Orb storing charges is not rooted (capacitorRooted). A follower holding a room fights in real time (§2.28).
+function cardBattleNoWind(a) { if (!cardBattleOn() || !a || !_cbMine(a) || (typeof player !== "undefined" && a === player)) return false; const T = _cb.turn; return !(T && T.who === "act" && T.f === a); }
 // THE CLOCK AT HALF (§2.30, on §2.28's world that goes on while you battle; the owner, 2026-11-17: "the game clock slows down so that you ... don't automatically lose if you're stalling in a fight, but it still is risky stalling in a fight
 // because things are still happening behind you, like the crystal being destroyed in half speed"; of three offered, "Clock only"): while a battle is on, every countdown of the world runs at
 // CARD_BATTLE.clock (the raids' clock, the spawns', the Crystal's idle refill, a turret's shots, a creature's rest between its bites), and everyone still walks and moves at full speed.

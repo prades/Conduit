@@ -266,6 +266,7 @@ What the Crystal hands over before the first challenge (§2.6, 1). The squad the
    - **Step 6, evolving by sacrifice:** nothing to build on the robots' side (build `2026-11-17fx`, `INSTINCT-BATTLES.md` §9.7): a robot's forms come evolved, with their elements, and the player's slots are gone; a robot holds no energy cards outside a battle.
    - **The fan** (build `2026-11-17fz`, `INSTINCT-BATTLES.md` §9.8): nothing to build on the robots' side: it changes how your hand is drawn, not what any card does, and a robot's hand is never shown.
    - **Build `2026-11-17ga`** (the tutorial's EVOLVE line, the tactic trial, SPLASH's fix): nothing on the robots' side; a robot's forms still play no tactic card (step 5's gap stands).
+   - **Build `2026-11-17gb`** (a follower caught mid wind-up no longer rooted for good, `CARD-BATTLES.md` §2.35): nothing on the robots' side; a robot's form is not one of yours, so the rule does not touch it, and its wind-ups run as before.
    - **Step 1, Instinct:** whether a robot earns Instinct as you do is open (§5, 10); today the enemies' side earns nothing (`INSTINCT-BATTLES.md` §9.1).
    - **In each step, each robot in its style** (§2.8): its orders, its energy and its deck chosen its way.
 
