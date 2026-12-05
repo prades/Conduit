@@ -4,6 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-05
 
+### Build `2026-11-17gw` · branch `claude/formation-adhere` · in your squad, the formation: no rushing to the front, no style in where it walks
+- **The ask** (the owner, 2026-12-05): "there's behavior for whenever they're not in your squad, and then there's behavior for when they're in the formation, which they adhere to"; of what play styles still did in a card battle: "Rushing to the front", "Where it walks to attack" (the line's order by style kept).
+- **What it does:** in a card battle nobody of yours starts up front (TANK and RECKLESS took two hexes ahead, §2.53); CAUTIOUS and RECKLESS walk the fewest steps to attack, as BALANCED does (§2.45). `js/cardbattle.js` (`_cbLayout`, `_cbPickSquare`); the three checks of `tests/cardbattle.js` rewritten for it; `CARD-BATTLES.md`, `FACILITY-CIRCUIT.md`.
+- **Verified:** `tests/cardbattle.js`. **Not seen on an iPad; not playtested.**
+
 ### Build `2026-11-17gv` · branch `claude/formations` · FORMATIONS: who stands where when a fight begins
 - **The ask** (the owner, 2026-12-05): "a new dynamic called formations which allows you to change how your creatures are aligned at the beginning of a fight"; "Saved presets", "Who stands where", 3; of the drafts: "Not as a fight starts. You must pick a formation before that", "Yes, build it", "The Cards sheet", "Offensive, defensive, balanced".
 - **What it does:** the Cards sheet has a FORMATIONS tab: three formations (OFFENSIVE, DEFENSIVE, BALANCED), each a FRONT, MIDDLE and BACK place on the battle's line with you behind. Tap a follower, then a place; USE THIS picks the one every fight starts with. Those it places stand first, front to back; the rest after, as before. A TANK or RECKLESS one it places stands where placed, not up front (the agent's reading, provisional). Saved with the decks; older saves read as empty.

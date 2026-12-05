@@ -28503,7 +28503,7 @@ function _cbLayout() {
             break;
         for (const [ux, uy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
             const vx = -uy, vy = ux, want = [], used = new Set(), cols = new Set(), out = [];
-            const up = f => _cbUpFront(f) && !(typeof formationPlaces === "function" && formationPlaces(f)), fwd = squad.filter(up), rest = squad.filter(f => !up(f)), side = i => i === 1 ? 1 : i === 2 ? -1 : i === 3 ? 2 : i === 4 ? -2 : 0;
+            const fwd = [], rest = squad, side = i => i === 1 ? 1 : i === 2 ? -1 : i === 3 ? 2 : i === 4 ? -2 : 0;
             fwd.forEach((f, i) => want.push([f, -1, Math.max(0, gap - CARD_BATTLE.upFront), side(i), true]));
             rest.forEach((f, i) => want.push([f, -1, gap + i, side(i)]));
             want.push([player, -1, gap + rest.length, 0]);
@@ -29082,7 +29082,7 @@ function _cbGrudge(a, live) {
 function _cbPickSquare(u, keys, at, t) {
     if (!keys.length)
         return null;
-    const ps = _cb.foes.indexOf(u) < 0 ? u.playStyle : null;
+    const ps = _cb.foes.indexOf(u) < 0 ? null : u.playStyle;
     if (ps !== "defensive" && ps !== "aggressive")
         return keys[0];
     const q = _cbSq(t);

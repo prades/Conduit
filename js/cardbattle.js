@@ -355,7 +355,7 @@ function _cbLayout() {
     if (best && best.cost < 99) break;
     for (const [ux, uy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         const vx = -uy, vy = ux, want = [], used = new Set(), cols = new Set(), out = [];
-        const up = f => _cbUpFront(f) && !(typeof formationPlaces === "function" && formationPlaces(f)), fwd = squad.filter(up), rest = squad.filter(f => !up(f)),   /* (one the formation in use places stands where it places it, not up front: js/battleformations.js) */ side = i => i === 1 ? 1 : i === 2 ? -1 : i === 3 ? 2 : i === 4 ? -2 : 0;
+        const fwd = [], rest = squad,   /* (IN YOUR SQUAD, THE FORMATION: the owner, 2026-12-05, "there's behavior for whenever they're not in your squad, and then there's behavior for when they're in the formation, which they adhere to"; of what play styles still did in a battle, "Rushing to the front" stopped: nobody of yours starts up front, §2.53 superseded; js/battleformations.js) */ side = i => i === 1 ? 1 : i === 2 ? -1 : i === 3 ? 2 : i === 4 ? -2 : 0;
         fwd.forEach((f, i) => want.push([f, -1, Math.max(0, gap - CARD_BATTLE.upFront), side(i), true]));   // (THE OPENING STANCE, §2.53: up front, side by side in their row)
         rest.forEach((f, i) => want.push([f, -1, gap + i, side(i)]));
         want.push([player, -1, gap + rest.length, 0]);
@@ -690,7 +690,7 @@ function _cbGrudge(a, live) {
 // enemies; a tie, or any other style (BALANCED, TANK), the fewest steps. Null when there are none.
 function _cbPickSquare(u, keys, at, t) {
     if (!keys.length) return null;
-    const ps = _cb.foes.indexOf(u) < 0 ? u.playStyle : null; if (ps !== "defensive" && ps !== "aggressive") return keys[0];
+    const ps = _cb.foes.indexOf(u) < 0 ? null : u.playStyle; if (ps !== "defensive" && ps !== "aggressive") return keys[0];   // IN YOUR SQUAD, THE FORMATION (the owner, 2026-12-05: of what play styles still did in a battle, "Where it walks to attack" stopped): one of yours takes the fewest steps, whatever its style; the CAUTIOUS and RECKLESS squares are kept for a side that is not your squad
     const q = _cbSq(t); let best = keys[0], bv = -Infinity;
     for (const k of keys) { const c = at.get(k), v = ps === "defensive" ? Math.hypot(c[0] - q[0], c[1] - q[1]) : _cbFoesNextTo(c); if (v > bv + _CB_TIE) { bv = v; best = k; } }
     return best;

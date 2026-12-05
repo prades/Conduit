@@ -584,13 +584,13 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             const L = _cb.lay, along = u => { const s = _cbSq(u); return (s[0] - L.mx) * L.ux + (s[1] - L.my) * L.uy; }, o = { tank: along(t), brawler: along(b), mage: along(m), you: along(player) }; t.playStyle = undefined; return o; })()`);
         ok(r.tank > r.brawler && r.brawler > r.mage && r.mage > r.you, 'from the middle of the line: the TANK technician ' + r.tank + ', the Brawler ' + r.brawler + ', the Mage ' + r.mage + ', you ' + r.you);
     });
-    check('THE OPENING STANCE (§2.53; the owner: "the tank and the aggressive play style should be upfront maybe two spaces"): a TANK and a RECKLESS start side by side two squares ahead of the line, a TANK first; BALANCED in its role\'s place; CAUTIOUS at the back of the squad, before you', () => {
+    check('IN YOUR SQUAD, THE FORMATION (the owner, 2026-12-05: "Rushing to the front" stopped; the opening stance, §2.53, superseded): a TANK and a RECKLESS start in the line like the rest, none up front; the line still in its order (TANK, RECKLESS, then BALANCED by role, CAUTIOUS at the back), you last', () => {
         const r = J(`(function(){ const { t, m, b } = __tanks(); t.playStyle = 'tank'; m.playStyle = 'aggressive'; b.playStyle = 'defensive'; const a = __ant(player.x + 2.4, player.y); cardBattleChoose(a); __ticks(1);
             const L = _cb.lay, along = u => { const s = _cbSq(u); return (s[0] - L.mx) * L.ux + (s[1] - L.my) * L.uy; }, o = { tank: along(t), reckless: along(m), cautious: along(b), you: along(player), gap: CARD_BATTLE.lineGap, up: CARD_BATTLE.upFront, order: _cbFrontFirst([b, m, t]).map(f => f === t ? 'tank' : f === m ? 'reckless' : 'cautious').join() };
             for (const f of [t, m, b]) f.playStyle = undefined; __fresh(3); const B = __tanks(); B.b.playStyle = 'defensive'; const a2 = __ant(player.x + 2.4, player.y); cardBattleChoose(a2); __ticks(1); const L2 = _cb.lay, al = u => { const s = _cbSq(u); return (s[0] - L2.mx) * L2.ux + (s[1] - L2.my) * L2.uy; };
             o.second = { cautiousBrawler: al(B.b), balancedTech: al(B.t), balancedMage: al(B.m), you: al(player) }; B.b.playStyle = undefined; return o; })()`);
-        ok([r.tank, r.reckless].every(x => Math.abs(x + (r.gap - r.up)) <= 0.5 + 1e-9), 'the TANK and the RECKLESS Mage, from the middle of the line (side by side, ' + r.up + ' ahead of its front at ' + (-r.gap) + '; on the hexes the one beside half a hex over): ' + JSON.stringify([r.tank, r.reckless]));
-        ok(r.cautious < r.tank && r.you < r.cautious, 'the CAUTIOUS Brawler behind them, you last: ' + JSON.stringify(r)); same(r.order, 'tank,reckless,cautious', 'the order');
+        ok([r.tank, r.reckless, r.cautious].every(x => x <= -r.gap + 0.5 + 1e-9), 'nobody of yours up front, ahead of the line\'s front at ' + (-r.gap) + ': ' + JSON.stringify([r.tank, r.reckless, r.cautious]));
+        ok(r.reckless < r.tank && r.cautious < r.reckless && r.you < r.cautious, 'the line in its order, you last: ' + JSON.stringify(r)); same(r.order, 'tank,reckless,cautious', 'the order');
         const q = r.second; ok(q.balancedTech > q.balancedMage && q.balancedMage > q.cautiousBrawler && q.cautiousBrawler > q.you, 'a CAUTIOUS Brawler behind the BALANCED technician and Mage, before you: ' + JSON.stringify(q));
     });
     check('one it cannot reach it passes over for the next most (your squad all round the one that hurt it most); the tally is the battle\'s, gone when it ends', () => {
@@ -607,15 +607,15 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.join('|'), 'defensive:CAUTIOUS:PREFERS TO KEEP ITS DISTANCE|balanced:BALANCED:THE USUAL REACH|aggressive:RECKLESS:MAXIMUM OUTPUT, WHATEVER TOUCHES IT|tank:TANK:DAMAGE ABSORPTION', 'the play styles');
         ok(/"defensive" \? "CAUT" : r\.playStyle === "aggressive" \? "RECK"/.test(rd('js/commandcenter.js')) && /"defensive" \? "CAUT" : f\.playStyle === "aggressive" \? "RECK"/.test(rd('js/squadfly.js')), 'the roster card\'s and the squad bar\'s tags');
     });
-    check('CAUTIOUS walks to the farthest square it can hit from (a Mage that cannot see from its own square); BALANCED, the fewest steps', () => {
+    check('IN YOUR SQUAD, THE FORMATION (the owner, 2026-12-05: "Where it walks to attack" stopped): a CAUTIOUS Mage that cannot see from its own square walks the fewest steps, as BALANCED does (it walked to the farthest square till then)', () => {
         const r = J(`(function(){ __fresh(1); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const f = followers[0]; f.role = 'sniper'; f.moveSpeed = f.baseMoveSpeed = 0.028; const a = __ant(player.x + 2, player.y); cardBattleChoose(a); __ticks(1);
             const s = _cbSq(f), q = _cbSq(a), keep = facilitySeesFrom; facilitySeesFrom = function (x0, y0, x1, y1) { return !(Math.abs(x0 - s[0]) < 0.01 && Math.abs(y0 - s[1]) < 0.01) && keep(x0, y0, x1, y1); };   /* (it cannot see the ant from its own square: it must walk) */
             const end = () => { const w = _cbWalkPath(f, a, 'basic'), e = w[w.length - 1]; return { steps: w.length, d: +Math.hypot(e[0] - q[0], e[1] - q[1]).toFixed(2), sees: _cbHitsFrom(e[0], e[1], f, a, 'basic') }; };
             let o; try { f.playStyle = undefined; const bal = end(); f.playStyle = 'defensive'; const cau = end(); o = { bal, cau }; } finally { facilitySeesFrom = keep; f.playStyle = undefined; } return o; })()`);
         same(JSON.stringify([r.bal.steps, r.bal.sees, r.cau.sees]), '[1,true,true]', 'BALANCED one step; both can hit from where they stop');
-        ok(r.cau.d >= r.bal.d + 1, 'CAUTIOUS no farther than BALANCED: ' + r.cau.d + ' (' + r.cau.steps + ' steps) and ' + r.bal.d);
+        same(JSON.stringify([r.cau.steps, r.cau.d]), JSON.stringify([r.bal.steps, r.bal.d]), 'CAUTIOUS in your squad walks as BALANCED does, the fewest steps');
     });
-    check('RECKLESS walks to the square next to the most enemies (a Brawler going for the front ant of three): never fewer than BALANCED, more where it can', () => {
+    check('IN YOUR SQUAD, THE FORMATION (the owner, 2026-12-05: "Where it walks to attack" stopped): a RECKLESS Brawler going for the front ant of three walks where BALANCED does, never into a bigger crowd (it did till then)', () => {
         const r = J(`(function(){ __fresh(1); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const f = followers[0]; f.role = 'brawler'; f.moveSpeed = f.baseMoveSpeed = 0.028;
             const a = __ant(player.x + 2.4, player.y - 0.6), b = __ant(player.x + 3, player.y + 0.7), c = __ant(player.x + 2.2, player.y + 1.4); cardBattleChoose(a); __ticks(1);
             const q = _cbSq(a), taken = new Set([..._cb.slots.entries()].filter(e => e[0] !== f).map(e => e[1].x + ',' + e[1].y)), tries = [];
@@ -625,7 +625,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
                 const e0 = w0[w0.length - 1], e1 = w1[w1.length - 1]; if (!_cbHitsFrom(e0[0], e0[1], f, a, 'basic') || !_cbHitsFrom(e1[0], e1[1], f, a, 'basic')) continue;
                 tries.push([_cbFoesNextTo(e0), _cbFoesNextTo(e1)]); }
             return { n: tries.length, never: tries.every(t => t[1] >= t[0]), better: tries.filter(t => t[1] > t[0]).length }; })()`);
-        ok(r.n > 0, 'no start square to try'); same(r.never, true, 'RECKLESS stood next to fewer enemies than BALANCED'); ok(r.better > 0, 'RECKLESS never went into a bigger crowd (' + r.n + ' starts)');
+        ok(r.n > 0, 'no start square to try'); same(r.better, 0, 'RECKLESS in your squad went into a bigger crowd than BALANCED (' + r.n + ' starts)'); same(r.never, true, 'RECKLESS stood next to fewer enemies than BALANCED');
     });
 
     check('each enemy\'s health, a callout (the owner, 2026-11-18): a raised bar floating up and to the side of it, a line from a dot on the creature to it, its health from the left, its numbers', () => {
