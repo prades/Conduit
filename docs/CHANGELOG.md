@@ -4,7 +4,8 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-05
 
-### Build `2026-11-17gw` · branch `claude/formation-adhere` · in your squad, the formation: no rushing to the front, no style in where it walks
+### Build `2026-11-17gx` · branch `claude/formation-adhere` · SPEED: action points and hexes by speed; in your squad, the formation
+- **SPEED** (the owner, 2026-12-05: "the player has action points [...] speed is attributed to how many action points you get in a turn, and how many tiles you can walk on each action point"; "Everyone", "3 tiers", "Anything but a 2nd attack", "Always normal", the lines "Yes, use those"): FAST (pace 0.026 or more) 2 action points and 2 hexes a MOVE, NORMAL 1 and 2, SLOW 1 and 1; the second point never a second attack; your cube always NORMAL; a FAST enemy (a robot's form too) a second go. `js/cardbattle.js`; `tests/cardbattle.js` SPEED (the older checks keep one point each: `__fresh`; `tests/cardfan.js` likewise); `INSTINCT-BATTLES.md` rule 15, `CARD-BATTLES.md` §2.39, `FACILITY-CIRCUIT.md` §4 (the robots: matched).
 - **The ask** (the owner, 2026-12-05): "there's behavior for whenever they're not in your squad, and then there's behavior for when they're in the formation, which they adhere to"; of what play styles still did in a card battle: "Rushing to the front", "Where it walks to attack" (the line's order by style kept).
 - **What it does:** in a card battle nobody of yours starts up front (TANK and RECKLESS took two hexes ahead, §2.53); CAUTIOUS and RECKLESS walk the fewest steps to attack, as BALANCED does (§2.45). `js/cardbattle.js` (`_cbLayout`, `_cbPickSquare`); the three checks of `tests/cardbattle.js` rewritten for it; `CARD-BATTLES.md`, `FACILITY-CIRCUIT.md`.
 - **Verified:** `tests/cardbattle.js`. **Not seen on an iPad; not playtested.**
