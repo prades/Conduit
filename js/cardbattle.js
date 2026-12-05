@@ -2184,6 +2184,7 @@ function cardBattleScreen() {
       if (E.scr.classList) E.scr.classList.toggle("yours", !!T && T.who === "you");
       if (E.run) E.run.disabled = !!T && T.who !== "you"; }
     for (const c of cols) c.html = chips + c.html;
+    if (typeof cardFanSync === "function") cardFanSync(E, cols.length ? cols[0].html : "", !(T0 && T0.who === "you" && cur));   // (THE FAN, js/cardfan.js: the hand as giant cards, made from this column)
     { const away = !(T0 && T0.who === "you" && cur), key = shown ? (shown === you ? "you" : shown.uid || "") + "|" + (_cb.round || 0) + "|" + _cb.acted.size : "";
       if (E.band && E.band.classList) { E.band.classList.add("cb-pop"); E.band.classList.toggle("away", away);
         if (!away && E.popKey !== key) { E.popKey = key; E.band.classList.remove("swap"); E.band.classList.remove("deal"); void E.band.offsetWidth; E.band.classList.add("swap"); E.band.classList.add("deal");   /* (deal: its cards pop in one by one and settle: CARD_DEAL, below) */
@@ -2202,7 +2203,7 @@ function cardBattleScreen() {
 }
 let _cbDrag = null;
 function _cbDragStart(ev) {
-    const card = ev.target && ev.target.closest ? ev.target.closest(".cb-card") : null, col = card && card.closest(".cb-col"), f = col && col._f, T = _cb.turn;
+    const card = ev.target && ev.target.closest ? ev.target.closest(".cb-card") : null, col = card && card.closest(".cb-col"), f = (col && col._f) || (typeof cardFanUnit === "function" ? cardFanUnit(card) : null), T = _cb.turn;   // (a card of THE FAN, js/cardfan.js, is the one shown's)
     if (card && f && T && T.who === "you" && card.classList.contains("queued")) { ev.preventDefault(); ev.stopPropagation(); cardBattleUnorder(f); return; }   // (THE PLANNED TURN: its order taken back)
     if (!card || !f || !T || T.who !== "you" || !card.classList.contains("ready")) return;
     ev.preventDefault(); ev.stopPropagation(); _cbDragCancel();
