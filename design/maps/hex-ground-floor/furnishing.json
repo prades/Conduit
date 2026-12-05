@@ -138,25 +138,51 @@
    "shape": "poly",
    "poly": [
     [
-     909.06,
-     445.5
-    ],
-    [
-     930.26,
-     411.58
+     895.49,
+     437.02
     ],
     [
      916.69,
      403.1
     ],
     [
-     895.49,
-     437.02
+     903.13,
+     394.62
+    ],
+    [
+     881.93,
+     428.54
     ]
    ],
    "status": "placed",
    "kind": "pay_kiosk",
    "size": "2x1",
+   "face": -2.1294
+  },
+  {
+   "id": "hx_stocker_1",
+   "room": "show_room",
+   "shape": "poly",
+   "poly": [
+    [
+     914.15,
+     431.7
+    ],
+    [
+     920.09,
+     422.2
+    ],
+    [
+     911.61,
+     416.9
+    ],
+    [
+     905.67,
+     426.4
+    ]
+   ],
+   "status": "placed",
+   "kind": "stocker",
    "face": -2.1294
   },
   {
@@ -563,6 +589,266 @@
    "status": "placed",
    "kind": "display_gondola",
    "size": "4x1"
+  },
+  {
+   "id": "hx_display_gondola_3",
+   "room": "show_room",
+   "shape": "poly",
+   "poly": [
+    [
+     797.0,
+     231.0
+    ],
+    [
+     877.0,
+     231.0
+    ],
+    [
+     877.0,
+     249.0
+    ],
+    [
+     797.0,
+     249.0
+    ]
+   ],
+   "status": "placed",
+   "kind": "display_gondola",
+   "size": "4x1"
+  },
+  {
+   "id": "hx_box_counter_1",
+   "room": "show_room",
+   "shape": "poly",
+   "poly": [
+    [
+     881.57,
+     371.04
+    ],
+    [
+     882.8,
+     384.18
+    ],
+    [
+     874.43,
+     384.96
+    ],
+    [
+     873.2,
+     371.82
+    ]
+   ],
+   "status": "placed",
+   "kind": "box_counter",
+   "face": -1.4773
+  },
+  {
+   "id": "hx_box_sealed_1",
+   "room": "show_room",
+   "shape": "poly",
+   "poly": [
+    [
+     870.75,
+     435.04
+    ],
+    [
+     862.32,
+     453.18
+    ],
+    [
+     853.25,
+     448.96
+    ],
+    [
+     861.68,
+     430.82
+    ]
+   ],
+   "status": "placed",
+   "kind": "box_sealed",
+   "face": -2.0055
+  },
+  {
+   "id": "hx_box_sealed_2",
+   "room": "show_room",
+   "shape": "poly",
+   "poly": [
+    [
+     854.89,
+     149.37
+    ],
+    [
+     873.17,
+     157.49
+    ],
+    [
+     869.11,
+     166.63
+    ],
+    [
+     850.83,
+     158.51
+    ]
+   ],
+   "status": "placed",
+   "kind": "box_sealed",
+   "face": -0.4182
+  },
+  {
+   "id": "hx_box_counter_2",
+   "room": "show_room",
+   "shape": "poly",
+   "poly": [
+    [
+     858.72,
+     200.9
+    ],
+    [
+     869.82,
+     208.04
+    ],
+    [
+     865.28,
+     215.1
+    ],
+    [
+     854.18,
+     207.96
+    ]
+   ],
+   "status": "placed",
+   "kind": "box_counter",
+   "face": -0.5713
+  },
+  {
+   "id": "hx_box_sealed_3",
+   "room": "show_room",
+   "shape": "poly",
+   "poly": [
+    [
+     902.49,
+     258.83
+    ],
+    [
+     910.64,
+     277.09
+    ],
+    [
+     901.51,
+     281.17
+    ],
+    [
+     893.36,
+     262.91
+    ]
+   ],
+   "status": "placed",
+   "kind": "box_sealed",
+   "face": -1.1509
+  },
+  {
+   "id": "hx_box_case_1",
+   "room": "show_room",
+   "shape": "poly",
+   "poly": [
+    [
+     835.08,
+     267.07
+    ],
+    [
+     848.93,
+     275.08
+    ],
+    [
+     840.92,
+     288.93
+    ],
+    [
+     827.07,
+     280.92
+    ]
+   ],
+   "status": "placed",
+   "kind": "box_case",
+   "face": -0.5248
+  },
+  {
+   "id": "hx_box_case_2",
+   "room": "show_room",
+   "shape": "poly",
+   "poly": [
+    [
+     873.82,
+     290.69
+    ],
+    [
+     885.31,
+     301.82
+    ],
+    [
+     874.18,
+     313.31
+    ],
+    [
+     862.69,
+     302.18
+    ]
+   ],
+   "status": "placed",
+   "kind": "box_case",
+   "face": -0.7695
+  },
+  {
+   "id": "hx_cutout_1",
+   "room": "show_room",
+   "shape": "poly",
+   "poly": [
+    [
+     733.83,
+     370.83
+    ],
+    [
+     747.83,
+     367.45
+    ],
+    [
+     750.17,
+     377.17
+    ],
+    [
+     736.17,
+     380.55
+    ]
+   ],
+   "status": "placed",
+   "kind": "cutout",
+   "face": 0.2368
+  },
+  {
+   "id": "hx_cutout_2",
+   "room": "show_room",
+   "shape": "poly",
+   "poly": [
+    [
+     810.1,
+     402.15
+    ],
+    [
+     822.72,
+     409.09
+    ],
+    [
+     817.9,
+     417.85
+    ],
+    [
+     805.28,
+     410.91
+    ]
+   ],
+   "status": "placed",
+   "kind": "cutout",
+   "face": -0.5028
   },
   {
    "id": "hx_grandstair_1",
@@ -1164,31 +1450,6 @@
    "kind": "hexhatch"
   },
   {
-   "id": "mech_bay",
-   "room": "show_room",
-   "shape": "poly",
-   "poly": [
-    [
-     810.6,
-     258.13
-    ],
-    [
-     869.4,
-     258.13
-    ],
-    [
-     869.4,
-     310.77
-    ],
-    [
-     810.6,
-     310.77
-    ]
-   ],
-   "status": "placed",
-   "kind": "mech_bay"
-  },
-  {
    "id": "charger_hall",
    "room": "lab_hallway",
    "shape": "poly",
@@ -1457,6 +1718,31 @@
    ],
    "status": "placed",
    "kind": "cabinet"
+  },
+  {
+   "id": "mech_bay",
+   "room": "hx_lab",
+   "shape": "poly",
+   "poly": [
+    [
+     10.6,
+     448.65
+    ],
+    [
+     69.4,
+     448.65
+    ],
+    [
+     69.4,
+     483.97
+    ],
+    [
+     10.6,
+     483.97
+    ]
+   ],
+   "status": "placed",
+   "kind": "mech_bay"
   },
   {
    "id": "hx_generator_1",
@@ -2928,12 +3214,6 @@
    "kind": "junction"
   },
   {
-   "id": "st_mech_bay",
-   "room": "show_room",
-   "prop": "mech_bay",
-   "kind": "mech_bay"
-  },
-  {
    "id": "st_charger",
    "room": "lab_hallway",
    "prop": "charger_hall",
@@ -2956,6 +3236,62 @@
    "room": "hx_lab",
    "prop": "cabinet_1",
    "kind": "analysis_bench"
+  },
+  {
+   "id": "st_mech_bay",
+   "room": "hx_lab",
+   "prop": "mech_bay",
+   "kind": "mech_bay"
+  }
+ ],
+ "pickups": [
+  {
+   "id": "pk_hx_lab_legs",
+   "room": "hx_lab",
+   "at": [
+    38.0,
+    372.0
+   ],
+   "items": [
+    [
+     "mech_leg",
+     2
+    ]
+   ],
+   "class": "technomancer",
+   "note": "Two spider-mech legs in the Experiment Lab's bay, by the mech bay (Technomancer)."
+  },
+  {
+   "id": "pk_hx_lab_legs_2",
+   "room": "hx_lab",
+   "at": [
+    58.0,
+    384.0
+   ],
+   "items": [
+    [
+     "mech_leg",
+     2
+    ]
+   ],
+   "class": "technomancer",
+   "note": "Two more legs by them (Technomancer)."
+  },
+  {
+   "id": "pk_hx_lab_core",
+   "room": "hx_lab",
+   "at": [
+    2.0,
+    482.0
+   ],
+   "items": [
+    [
+     "mech_core",
+     1
+    ]
+   ],
+   "class": "technomancer",
+   "note": "A mech core, left beside the mech bay (Technomancer)."
   }
  ],
  "crystal": [

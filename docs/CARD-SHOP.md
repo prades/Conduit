@@ -1,6 +1,6 @@
 # The card shop (the warehouse renamed)
 
-- **Status:** **Decided in part, nothing built** (the owner, 2026-12-05). The shop's look and its keeper are drafts (`design/shop/shop-draft1.png`, `design/shop/shop-draft1.js`); every name, price and line marked *the agent's* waits for the owner.
+- **Status:** **Decided in part; stage 1 (the map) built, not yet stamped** (the owner, 2026-12-05). The shop's look and its keeper are drafts (`design/shop/shop-draft1.png`, `design/shop/shop-draft1.js`); every name, price and line marked *the agent's* waits for the owner.
 - **The ask** (the owner, 2026-12-05): "the warehouse [...] the place where the mech suit Technomancer station is at. That needs to be moved to the cryo lab, or [...] the experiment lab. And now the warehouse [...] is now going to be called the card shop. And we filled the shelves with booster packs and booster boxes and displays, cutout displays for new packs and new sets. And then we have a frantic store shop owner who always seems like he's got too much going on."
 
 ## 1. Decided (question boxes, 2026-12-05)
@@ -35,5 +35,6 @@
 
 ## 4. Build plan (the agent's; each a build)
 1. **The map:** the mech bay, its case and core to the Experiment Lab; the warehouse renamed THE CARD SHOP, its racks and crates replaced by shelves, boxes, cut-outs and a counter (2D and the 3D view).
+   **Built, not yet stamped** (2026-12-05; `FACILITY.md`, "The Card Shop", has the whole of it): the mech bay and its station against the Experiment Lab's bay's south wall, the bay's four stations kept, the mech's two cases of legs and its core by it (on this floor they had gone with Teleport Room 1 and the Warehouse); the tutorial's Technomancer line names the Experiment Lab on this floor. The shop is labelled THE CARD SHOP; its wall displays, corner units and islands hold rows of Pack 1 and Series 2 packs (`design/props/models/giftshop.js`, the sheet `giftshop` kept); the kiosk is the counter, a counter display on it, out from its wall with the Stocker standing behind it (a prop); on the floor 3 sealed boxes, 2 counter displays on their boxes, 2 cases on plinths and 2 cut-outs (`furnishing.py` `floor_piece`); a third display island. The drafts' models ported as they are (the counter display set on two sealed boxes and the case on a low plinth to stand at a hand's height: the agent's); baked as 2D sprites (`node design/props/bake_props.js <three-dir> giftshop`) and drawn by the 3D view from the same models. Places, counts and sizes the agent's, provisional. Checked by `tests/hexfloor.js`.
 2. **The counter:** tap the keeper: BUY (packs, boxes, any single) and SELL (a card not in a deck, at its value); the Cards sheet's SHOP tab gone (REDEEM A CODE kept).
 3. **The keeper:** its model in the 3D view, its picture in the talking box, its lines.
