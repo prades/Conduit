@@ -34164,7 +34164,7 @@ const CUBE_OPTIONS = {
     evolve: { cls: "mutator", name: "EVOLVE", level: 4, cost: 2, aim: "none", fx: "One extra Instinct upgrade, Energy or Tactic, chosen after the enemies' turn." },
 };
 CARD_BATTLE.cubeOptions = true;
-const CUBE_LOADOUT = {};
+var CUBE_LOADOUT = {};
 const _CUBE_HARM = ["burning", "poisoned", "stunned", "glitched", "asleep", "slowed", "soaked", "toxicWeakened", "defenseShredded", "blinded", "disoriented"];
 function cubeOptionIds(cls) { return Object.keys(CUBE_OPTIONS).filter(id => CUBE_OPTIONS[id].cls === cls); }
 function cubeLoadout(cls) {
@@ -34191,7 +34191,8 @@ function cubeOptionToggle(cls, id) {
     CUBE_LOADOUT[cls] = L;
     return "";
 }
-function cubeLoadoutReset() { for (const k in CUBE_LOADOUT)
+function cubeLoadoutReset() { if (!CUBE_LOADOUT)
+    return; for (const k in CUBE_LOADOUT)
     delete CUBE_LOADOUT[k]; }
 function cubeLoadoutSave() { const o = {}; for (const k in CUBE_LOADOUT)
     o[k] = CUBE_LOADOUT[k].slice(); return o; }

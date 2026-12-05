@@ -39,7 +39,7 @@ const CUBE_OPTIONS = {
     evolve:        { cls: "mutator", name: "EVOLVE", level: 4, cost: 2, aim: "none", fx: "One extra Instinct upgrade, Energy or Tactic, chosen after the enemies' turn." },
 };
 CARD_BATTLE.cubeOptions = true;
-const CUBE_LOADOUT = {};   // class -> the four option ids brought (unset: the four of the lowest levels)
+var CUBE_LOADOUT = {};   // class -> the option ids chosen (unset: the four of the lowest levels). A `var`: in the players' one script (dist/conduit.js) js/decks.js's deckReset runs at its load, before this line, and reaches cubeLoadoutReset, which must find a name it can read
 const _CUBE_HARM = ["burning", "poisoned", "stunned", "glitched", "asleep", "slowed", "soaked", "toxicWeakened", "defenseShredded", "blinded", "disoriented"];
 function cubeOptionIds(cls) { return Object.keys(CUBE_OPTIONS).filter(id => CUBE_OPTIONS[id].cls === cls); }
 function cubeLoadout(cls) {   // the four brought: those chosen (four at most), the places left filled by the lowest levels of the rest
@@ -57,7 +57,7 @@ function cubeOptionToggle(cls, id) {
     if (i >= 0) L.splice(i, 1); else { if (L.length >= 4) return "TAKE ONE OUT FIRST"; L.push(id); }
     CUBE_LOADOUT[cls] = L; return "";
 }
-function cubeLoadoutReset() { for (const k in CUBE_LOADOUT) delete CUBE_LOADOUT[k]; }
+function cubeLoadoutReset() { if (!CUBE_LOADOUT) return; for (const k in CUBE_LOADOUT) delete CUBE_LOADOUT[k]; }
 function cubeLoadoutSave() { const o = {}; for (const k in CUBE_LOADOUT) o[k] = CUBE_LOADOUT[k].slice(); return o; }   // (saved with the run's decks: js/decks.js deckSaveCollect)
 function cubeLoadoutApply(o) { cubeLoadoutReset(); if (!o || typeof o !== "object") return; for (const cls in o) { const all = cubeOptionIds(cls); if (!all.length || !Array.isArray(o[cls])) continue; CUBE_LOADOUT[cls] = o[cls].filter((id, i, a) => typeof id === "string" && all.indexOf(id) >= 0 && a.indexOf(id) === i).slice(0, 4); } }   // (anything odd in a record is read past)
 function cubeOptionsInGame() { return CARD_BATTLE.cubeOptions === true && typeof decksInGame === "function" && decksInGame() && typeof playerClassKey !== "undefined" && !!playerClassKey && cubeOptionIds(playerClassKey).length > 0; }
