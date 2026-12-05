@@ -29897,7 +29897,7 @@ function cardBattlePlay(f, kind, id, target, fire) {
             _cb.turn.chance = chance.name;
         }
         else if (chance && cardBattleDeckOn()) {
-            if (_cb.playing)
+            if (_cb.playing && !_cb.armPlay)
                 _cbTcBack(Object.keys(CARD_CHANCE).find(k => CARD_CHANCE[k] === chance));
         }
         else if (chance && _cb.decks) {
@@ -30595,7 +30595,7 @@ const CARD_CHANCE = {
 };
 CARD_BATTLE.chance = true;
 function _cbStateWords(f) {
-    let s = (f._cbPerfect ? " · PERFECT BLOCK" : "") + (f._cbCounter ? " · COUNTER" : "") + (f._cbCover ? " · COVERING" : "") + (f._cbFocus > 1 ? " · FOCUSED" : "") + (f._braced ? " · BRACED" : "");
+    let s = (f._cbPerfect ? " · PERFECT BLOCK" : "") + (f._cbCounter ? " · COUNTER" : "") + (f._cbCover ? " · COVERING" : "") + (f._cbFocus > 1 ? " · FOCUSED" : "") + (f._braced ? " · BRACED" : "") + (f._cbArm && CARD_CHANCE[f._cbArm] ? " · " + CARD_CHANCE[f._cbArm].name : "");
     if (Array.isArray(f.cards) && typeof equipCard === "function") {
         const n = [];
         for (const id of f.cards) {
@@ -30809,7 +30809,20 @@ function _cbNextOrder() {
         }
         _cb.playPaid = o.paid || [];
         _cb.playFor = f;
-        const ok = cardBattlePlay(f, o.kind, o.id, target);
+        const arm = o.kind === "basic" && f._cbArm && CARD_CHANCE[f._cbArm] && handNowOn() ? f._cbArm : null;
+        if (arm) {
+            f._cbArm = null;
+            _cb.armPlay = true;
+        }
+        let ok = false;
+        try {
+            ok = cardBattlePlay(f, arm ? "chance" : o.kind, arm || o.id, target);
+        }
+        finally {
+            _cb.armPlay = false;
+        }
+        if (arm && (!ok || (_cb.turn && _cb.turn.who === "act" && _cb.turn.walk && !_cb.turn.quick)))
+            f._cbArm = arm;
         _cb.playPaid = null;
         _cb.playFor = null;
         _cb.acted.add(f);
@@ -30849,17 +30862,9 @@ function _cbHandPlay(f, kind, id, target) {
     if (!card.ready)
         return card.why ? say(card.why) : false;
     const C = kind === "chance" ? CARD_CHANCE[id] : null, live = _cb.foes.filter(_cbFoeOk);
-    let foe = null;
-    if (C && !C.self) {
-        if (!live.length)
-            return false;
-        foe = live.indexOf(target) >= 0 ? target : _cbNearest(f, live);
-        const P = cardBattlePreview(f, "chance", id, foe);
-        if (P && P.ok === "no")
-            return say(P.text);
-        if (P && P.ok === "walk" && !(C.step && P.text === "MOVES IN, THEN HITS"))
-            return say("OUT OF ITS REACH · MOVE IT FIRST");
-    }
+    const foe = null, arms = !!C && !C.self;
+    if (arms && f._cbArm)
+        return say("IT ALREADY CARRIES " + (CARD_CHANCE[f._cbArm] ? CARD_CHANCE[f._cbArm].name : "A CARD"));
     const paid = _cbEnPay(f, kind, id);
     if (paid === null)
         return say(_cbEnWhy(f, kind, id));
@@ -30867,6 +30872,14 @@ function _cbHandPlay(f, kind, id, target) {
     if (!_cbTcSpend(tc)) {
         _cbEnRefund(f, paid);
         return say("NOT IN THE HAND");
+    }
+    if (arms) {
+        f._cbArm = id;
+        _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 " + C.name + " \u00b7 ON ITS NEXT BASIC ATTACK", until: _cbF() + 120 };
+        if (typeof elementEffects !== "undefined")
+            elementEffects.push({ type: "ring", x: f.x, y: f.y, radius: 0.8, color: "#ffe733", life: 30 });
+        _cbRefresh();
+        return true;
     }
     _cb.now = { f, had: _cb.acted.has(f) };
     _cb.acted.delete(f);
@@ -31208,6 +31221,7 @@ function _cbShieldBash(f) { const sb = _cbTactic(f, "shield_bash"); if (!sb || t
 function _cbFocusClear() { if (typeof followers !== "undefined" && followers)
     for (const f of followers)
         if (f) {
+            f._cbArm = null;
             f._cbFocus = 0;
             f._cbShort = 0;
             f._cbSecond = false;
