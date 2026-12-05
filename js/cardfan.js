@@ -121,7 +121,7 @@ function _cfBuild(html) {
     // THE SQUAD, stacked at the left: the pop-up's chips (their state, their data-i), each with its words
     const sq = document.createElement("div"); sq.className = "cf-squad";
     const deck = [...C.querySelectorAll(".cb-enh .cb-left")].map(e => (String(e.textContent).match(/^\d+/) || ["0"])[0]);
-    if (deck.length) { const d = document.createElement("i"); d.className = "cf-deck"; d.textContent = "IN THE DECK · ENERGY " + deck[0] + (deck.length > 1 ? " · TACTICS " + deck[1] : ""); sq.appendChild(d); }
+    if (deck.length) { const d = document.createElement("i"); d.className = "cf-deck"; d.textContent = "IN THE DECK · ENERGY " + deck[0] + (deck.length > 1 ? " · TACTICS " + deck[1] : "") + (typeof cardBattleNextTactic === "function" && cardBattleNextTactic() ? " · NEXT: " + cardBattleNextTactic() : "");   /* (STACKED DECK: the next tactic card, js/cardbattle.js) */ sq.appendChild(d); }
     for (const ch of C.querySelectorAll(".cb-chip")) {
         const f = _cfChipUnit(ch), c = ch.cloneNode(true); c.classList.add("cf-chip"); c.style.setProperty("--k", _cfChipCol(ch, f));
         _cfPlate(c, ch, f); sq.appendChild(c);

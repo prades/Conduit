@@ -2393,6 +2393,38 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(/_cbDrag = \{ f, kind: "walk", id: null,[^}]*plate: true \}/.test(cb), 'the lifted plate is the MOVE drag (its tiles lit, js/cardshapes.js _csDrawWalk; let go, a MOVE order)'); ok(/ctx\.globalAlpha = 0\.38 \* br/.test(cs), 'the tiles lit plainly');
     });
 
+    check('PHASE A (build 2026-11-17gw; docs/BATTLE-PLAN.md): the five STYLE cards on the shared hand (SLEIGHT one more a round, LUCKY DRAW one more once, STACKED DECK the next named, SECOND WIND a PERFECT BLOCK once, FINISHER a card at a kill), their words for the hand; the repair kit retired in the Instinct game and sold for shards; a slowed enemy loses its turn and the slow is spent; Instinct stops at level 5, which gives the squad one more action point a round; the whole squad down sends the cube to the Crystal', () => {
+        const r = J(`(function(){ const o = {}; const n = () => _cb.tc.hand.filter(id => id !== 'shuffle').length; const pool = () => { _cb.tc.pool = ['focus', 'cover', 'rally', 'redraw', 'counter']; _cb.tc.hand = []; };
+            { const { f, g } = __tc([]); pool(); _cb.round = 3; _cbYourTurn(); o.plain = n(); __wear(f, ['sleight']); pool(); _cb.round = 3; _cbYourTurn(); o.sleight = n(); __wear(g, ['sleight']); pool(); _cb.round = 3; _cbYourTurn(); o.twice = n(); f.cards = []; g.cards = [];
+              __wear(f, ['lucky_draw']); pool(); _cb.round = 0; _cbYourTurn(); o.lucky1 = n(); pool(); _cb.round = 3; _cbYourTurn(); o.lucky4 = n(); f.cards = [];
+              pool(); o.noNext = cardBattleNextTactic(); __wear(f, ['stacked_deck']); o.next = cardBattleNextTactic(); f.cards = [];
+              __wear(f, ['second_wind']); _cb.tc.hand = []; f.health = f.maxHealth * 0.5; _cbStyleTick(); o.sw0 = _cb.tc.hand.join(); f.health = f.maxHealth * 0.3; _cbStyleTick(); _cbStyleTick(); o.sw = _cb.tc.hand.join(); f.health = f.maxHealth; f.cards = [];
+              __wear(f, ['finisher']); _cb.tc.hand = []; _cb.tc.pool = ['rally']; f._cbFinisher = true; _cbStyleTick(); o.fin = _cb.tc.hand.join() + ':' + f._cbFinisher; f.cards = [];
+              o.words = [equipEffectText({ tactic: { kind: 'sleight', extra: 1 } }), equipEffectText({ tactic: { kind: 'finisher' } })].join('|'); CARD_BATTLE.deck = false; o.oldWords = equipEffectText({ tactic: { kind: 'sleight', extra: 1 } }); CARD_BATTLE.deck = true; cardBattleReset(); }
+            { CARD_BATTLE.deck = true; o.retired = itemRetired('repair_kit') + ':' + itemRetired('ammo'); const s0 = shardCount; playerInv = { repair_kit: 2 }; o.sweep = itemRetiredSweep() + ':' + (shardCount - s0) + ':' + JSON.stringify(playerInv); o.add = invAdd('repair_kit', 1); CARD_BATTLE.deck = false; o.offRetired = itemRetired('repair_kit'); CARD_BATTLE.deck = true; }
+            { const { f, a } = __tc([]); a.slowed = 600; a.slowFactor = 0.5; let word = null; cardBattlePlay(f, 'basic', null, a); cardBattleEndTurn(); for (let i = 0; i < 4000 && cardBattleActive() && !word; i++) { const T = _cb.turn; if (T && T.who === 'foe' && T.a === a && T.lostWord) word = T.lostWord; __live(1); } o.slow = word + ':' + a.slowed; cardBattleReset(); }
+            { const { f, g, a } = __tc([]); instinctTick(40, null); o.cap = _cb.inst.level + ':' + _cb.inst.ticks + ':' + _cb.inst.pending; _cb.inst.pending = 0; _cb.turn = null; _cbYourTurn(); o.ap = _cb.instAp;
+              o.one = cardBattlePlay(f, 'basic', null, a) + ':' + cardBattlePlay(f, 'basic', null, a) + ':' + _cb.instAp + ':' + f._cbInstAp; o.gNo = cardBattlePlay(g, 'basic', null, a) + ':' + cardBattlePlay(g, 'basic', null, a) + ':' + (_cb.say ? _cb.say.text : '');
+              o.back = cardBattleUnorder(f) + ':' + _cb.instAp + ':' + f._cbInstAp; o.gTwo = cardBattlePlay(g, 'basic', null, a) + ':' + _cb.instAp; o.line = !!document.querySelector('#cbScreen') ; cardBattleReset(); }
+            { const { a } = __tc([]); a.health = a.maxHealth = 1e6; const far = Math.hypot(player.x - crystal.x - 2, player.y - crystal.y); for (const u of followers) { u.health = 0; } for (let i = 0; i < 30 && cardBattleActive(); i++) __live(1); o.home = far > 1 && Math.hypot(player.x - crystal.x - 2, player.y - crystal.y) < 0.01; o.ended = !cardBattleActive(); o.homeOff = (CARD_BATTLE.deck = false, cardBattleSquadDownHome()); CARD_BATTLE.deck = true; }
+            return o; })()`);
+        same(r.plain, 1, 'one tactic card a round'); same(r.sleight, 2, 'SLEIGHT: one more'); same(r.twice, 2, 'two wearing it: still one more');
+        same(r.lucky1, 2, 'LUCKY DRAW: one more in the opening hand'); same(r.lucky4, 1, 'and no more after');
+        same(r.noNext, null, 'no STACKED DECK, nothing named'); same(r.next, 'COUNTER', 'STACKED DECK names the next tactic card');
+        same(r.sw0, '', 'SECOND WIND: nothing above a third'); same(r.sw, 'perfect_block', 'under a third: one PERFECT BLOCK to the hand, once');
+        same(r.fin, 'rally:false', 'FINISHER: a kill draws a tactic card at once');
+        ok(/EACH ROUND/.test(r.words) && /DRAW A TACTIC CARD AT ONCE/.test(r.words), 'their words for the hand: ' + r.words); ok(/HAND OF 4/.test(r.oldWords), 'the old deal\'s words without the deck: ' + r.oldWords);
+        same(r.retired, 'true:false', 'the repair kit retired in the Instinct game, nothing else'); same(r.sweep, '2:50:{}', 'two in the bag sold for 25 shards each'); same(r.add, 0, 'none can be added'); same(r.offRetired, false, 'the deck off: the kit as before');
+        same(r.slow, 'SLOWED:0', 'a slowed enemy loses its turn and the slow is spent');
+        same(r.cap, '5:0:5', 'Instinct stops at level 5: nothing past it'); same(r.ap, 1, 'level 5: the squad\'s action point at the round\'s start');
+        same(r.one, 'true:true:0:1', 'one follower takes a second order from it'); ok(/^true:false:.*IT HAS ITS ORDER$/.test(r.gNo), 'used: another cannot: ' + r.gNo);
+        same(r.back, 'true:1:0', 'taken back: the point back to the squad'); same(r.gTwo, 'true:0', 'and another takes it');
+        same(r.home, true, 'the whole squad down: the cube by the Crystal'); same(r.ended, true, 'the battle over'); same(r.homeOff, false, 'the deck off: the game\'s own fall as before');
+        const fan = rd('js/cardfan.js'), el = rd('js/elements.js'), sv = rd('js/facilitysave.js'), ch = rd('js/chests.js');
+        ok(/NEXT: " \+ cardBattleNextTactic\(\)/.test(fan), 'the fan\'s deck line names the next card'); ok(/cardBattleIn\(target\)\)\) && typeof applySlow/.test(el), 'an ice hit slows an enemy of a battle, not freezes it');
+        ok(/lifetimeKills = Math\.max\(0, d\.kills \| 0\);\n\s*if \(typeof itemRetiredSweep === "function"\) itemRetiredSweep\(\);/.test(sv), 'a save is swept after its shards are back'); ok(/itemRetired\(e\[0\]\)/.test(ch), 'no chest holds a retired item');
+    });
+
     console.log(failures ? `\n${failures} FAILING\n` : '\nall passing\n');
     process.exit(failures ? 1 : 0);
 })();

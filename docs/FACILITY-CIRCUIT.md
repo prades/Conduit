@@ -302,6 +302,8 @@ What the Crystal hands over before the first challenge (§2.6, 1). The squad the
 - **The robots talk** (the owner, 2026-12-05: "I want different creatures to talk, and even the robots"; "When you walk up, On the challenge, When it loses, When it wins"; the lines "You draft, I approve"): each robot says a line in the talking box, with its picture, at those four moments (`js/circuit.js` `CIRCUIT.lines`, `_ciTalk`). **The lines are the agent's, approved** (the owner, 2026-12-05: "Push and approve").
 - **The planned square** (build `2026-11-17gs`, your side: a MOVE ordered frees its hex for the next order in the same turn, `INSTINCT-BATTLES.md` §9.2): **not on the robots' side**, which plans no turn yet (its forms take an enemy's turn, one at a time, §4 R3). When the robots plan their turns (stage RI) their MOVE orders free their hexes the same way.
 
+- **The battle plan's Phase A** (build `2026-11-17gw`, `BATTLE-PLAN.md`): **slowed is the same for enemies, a robot's forms included** (they are enemies of the battle: a slowed one loses its next turn, and an ice hit slows it rather than freezes it). **Not on the robots' side:** the five STYLE cards on the hand (a robot has no hand or worn cards yet: C1, C2), Instinct's top level and its extra action point (C4), the squad down sending the cube to the Crystal (a robot has no cube; what a robot's loss of all its forms does is §4 R2's, as built).
+
 **The stages** (the agent's; each a build in the hexagon map, behind `?hexfloor`, with its tests):
 1. **R1 · The robots' side:** the side that acts; a robot's form made as a follower of the red side (never in `followers`, never saved, its energy cards in its slots); your squad's search for an enemy, and the card battle's gate, take it in. Nothing in the game changes until a robot sends one out.
 2. **R2 · The Carrier and the challenge:**
@@ -368,7 +370,7 @@ What the Crystal hands over before the first challenge (§2.6, 1). The squad the
     - **A robot plays cards that do no damage by its style** (a defensive one blocks and heals, an aggressive one only attacks; item 10).
     - **Each robot's deck: the agent drafts, the owner approves** (item 10).
     - **A robot has head options of its own, a set by its style,** with three power levels, as the cube has (`DEALT-CARDS.md` §6.4.68; `INSTINCT-BATTLES.md` §5d). **Not drafted, not built.**
-    - **Slowed is the same for enemies** (item 8): a creature is slowed, not frozen, and a slowed enemy loses an action for a turn. **Decided, not built.**
+    - **Slowed is the same for enemies** (item 8): a creature is slowed, not frozen, and a slowed enemy loses an action for a turn. **Built in `2026-11-17gw`** (in a card battle: the slow spent on the turn it costs, as one of yours; an ice hit there slows, the real-time game's freeze unchanged).
 
 12. **Answered 2026-12-04 (a question box):**
     - **The name:** "I like the name circuit for the facility and the name of the game, maybe but not for the creatures or the robots name." So **Circuit is liked for the facility, and perhaps for the game itself; it is not the robots' name.** *Open:* what the robots and their challenge are called; whether the game is renamed (the owner's "maybe": nothing changes until they say).

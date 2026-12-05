@@ -172,7 +172,9 @@ const FP_PICK_R = 1.25;
 function facilityPickupsStart(F) {
     if (!_fp || !_fp.items) return;
     _fp.items = _fp.items.filter(i => i.fp !== "pickup");
-    for (const p of (F.pickups || [])) if (!p.class && !p.needs) _fp.items.push(_fpPickupItem(p));   // (the cases for a class are not here until that class is chosen: facilityClassItemsEnter; a case that `needs` a relay not until it is online: facilityNeedsEnter)
+    if (typeof itemRetiredSweep === "function") itemRetiredSweep();   // (a retired item carried, the repair kit in the Instinct game: sold off, js/inventory.js)
+    const live = p => !(typeof itemRetired === "function" && (p.items || []).length && p.items.every(i => itemRetired(i[0])));   // (a pickup holding only retired items is not set out)
+    for (const p of (F.pickups || [])) if (!p.class && !p.needs && live(p)) _fp.items.push(_fpPickupItem(p));   // (the cases for a class are not here until that class is chosen: facilityClassItemsEnter; a case that `needs` a relay not until it is online: facilityNeedsEnter)
 }
 function _fpPickupItem(p) { return { type: "fp", fp: "pickup", id: p.id, room: p.room, x: p.at[0], y: p.at[1], depth: p.at[0] + p.at[1], base: facilityRoomHeight(p.room, _fp.F) * FP_ELEV_PX, items: p.items.map(i => i.slice()), cls: p.class || null, fetch: p.fetch || null, respawn: p.respawn || 0, taken: false, seed: _fpHash(Math.round(p.at[0] * 3), Math.round(p.at[1] * 5)) }; }
 // a relay has come online: the cases that were waiting for it (a pickup with `needs`) arrive, each in a column of light (quiet: no message, no light: a saved game putting things back).

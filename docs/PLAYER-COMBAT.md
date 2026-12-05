@@ -1,6 +1,7 @@
 # The player's part in a fight
 
 - **Status:** Step 1 (the bars come back, the repair kit, build `2026-11-11e`) and step 2 (GUARD and STUN DIVE, build `2026-11-11f`) are **implemented and verified by tests**; not playtested.
+- **Superseded in the Instinct game** (the owner, 2026-12-04/05, `DEALT-CARDS.md` §6.4.72: nothing hurts the cube; "Remove it"): **the repair kit is retired there** since build `2026-11-17gw` (none found or added; one in a save sold for 25 shards, `js/inventory.js` RETIRED ITEMS). GUARD and STUN DIVE cannot come up there. `?engine=2d` keeps all of this page.
 - **Owner:** the user (creative direction); the agent (implementation support)
 - **Last updated:** 2026-11-11
 - **Branch/build context:** `claude/start-game-project-HSh7Z`, build `2026-11-11f`

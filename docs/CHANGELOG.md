@@ -4,6 +4,17 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-05
 
+### Build `2026-11-17gw` · branch `claude/start-game-project-HSh7Z` · the battle plan's Phase A: the five STYLE cards on the hand, the repair kit retired, slowed enemies, Instinct's top level, the squad down
+- **The ask** (the owner, 2026-12-05): "Make a framework to tackle all needed gameplay dynamics" (`docs/BATTLE-PLAN.md`); its answers: "Rewrite for the hand", "Remove it", "See the next one", "An extra draw, once", and SLEIGHT, SECOND WIND and FINISHER as drafted (`DEALT-CARDS.md` §6.4.91).
+- **What it does** (`INSTINCT-BATTLES.md` §9.16):
+  - SLEIGHT, LUCKY DRAW, STACKED DECK, SECOND WIND and FINISHER work on the shared hand: one more tactic card a round; one more once; the next named; a PERFECT BLOCK once under a third; a card at a kill.
+  - The repair kit is retired in the Instinct game: none found or added, one in a save sold for 25 shards (provisional).
+  - A slowed enemy loses its next turn in a card battle, and an ice hit slows it there rather than freezes it.
+  - Instinct stops at level 5, which gives the squad one extra action point each round.
+  - The whole squad down sends the cube back to the Crystal (*changes* `CARD-BATTLES.md` §2.23).
+- **The robots' side:** slowed reaches their forms; the rest written as the gap (`FACILITY-CIRCUIT.md` §4).
+- **Verified:** `tests/cardbattle.js` PHASE A. **Not verified:** an iPad; a whole battle reaching level 5 by play.
+
 ### Build `2026-11-17gu` · branch `claude/dialogue-portraits` · the talking box with big portraits; the Circuit's robots talk
 - **The ask** (the owner, 2026-12-05): "entering dialogue should be updated. I want that look to be expanded upon. I want different creatures to talk, and even the robots." Of the choices: the talking box, big portraits; the draft (`design/battle/dialogue-portraits.png` as built): "Love all these". The robots talk "When you walk up, On the challenge, When it loses, When it wins"; the lines "You draft, I approve".
 - **An excited line shakes its portrait** (the owner, 2026-12-05: "The little avatar can like jiggle and buzz"; "Excited lines", "Small shake"): a page with a "!" or a shouted word (3 capitals or more) shakes the speaker's portrait by up to 2 px while it types and a moment after (`js/dialogue.js` `_dlgExcited`, `DIALOGUE.shake`). Tested: `tests/dialogue.js`, AN EXCITED LINE. **Not seen** on an iPad.

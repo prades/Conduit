@@ -15,15 +15,15 @@
 ## 2. The phases
 Each phase can start once the one before it is on main. Inside a phase the items are independent. **The order: A, B, C, E, D, F** (the owner: new cards before the equip rework); G all along.
 
-### Phase A · Close the gaps in what is built (small; mostly decided)
+### Phase A · Close the gaps in what is built (small; mostly decided) · **built in `2026-11-17gw`**
 | Item | State | Source |
 |---|---|---|
-| The STYLE cards about the old deal (LUCKY DRAW, SLEIGHT, STACKED DECK, SECOND WIND, FINISHER) do nothing in the new battles though a player can own and wear them | **Decided 2026-12-05: rewritten for the shared hand**, each effect chosen; not built | `INSTINCT-BATTLES.md` §9.5 |
-| Nothing hurts the cube: the repair kit still found and carried; GUARD, STUN and ARMY SURGE still in the code | Decided (phase out); **the repair kit removed** (2026-12-05) | `DEALT-CARDS.md` §6.4.68, §6.4.72 |
-| The whole squad down sends the cube back to the Crystal too | Decided, not built | §6.4.72 |
-| Slowed is the same for enemies: a creature is slowed, not frozen, and a slowed enemy loses an action for a turn | Decided, not built | `FACILITY-CIRCUIT.md` §5.11 |
-| Instinct tops out at level 5; level 5 gives the squad one extra action point a turn | Decided, not built | `INSTINCT-BATTLES.md` rule 15 |
-| The robots' side of all five | Gap, `FACILITY-CIRCUIT.md` §4 RI | AGENTS.md |
+| The STYLE cards about the old deal (LUCKY DRAW, SLEIGHT, STACKED DECK, SECOND WIND, FINISHER) do nothing in the new battles though a player can own and wear them | **Built in `2026-11-17gw`** (rewritten for the shared hand) | `INSTINCT-BATTLES.md` §9.5 |
+| Nothing hurts the cube: the repair kit still found and carried; GUARD, STUN and ARMY SURGE still in the code | **The repair kit retired, built in `2026-11-17gw`**; GUARD, STUN and ARMY SURGE left for `?engine=2d` | `DEALT-CARDS.md` §6.4.68, §6.4.72 |
+| The whole squad down sends the cube back to the Crystal too | **Built in `2026-11-17gw`** | §6.4.72 |
+| Slowed is the same for enemies: a creature is slowed, not frozen, and a slowed enemy loses an action for a turn | **Built in `2026-11-17gw`** | `FACILITY-CIRCUIT.md` §5.11 |
+| Instinct tops out at level 5; level 5 gives the squad one extra action point a turn | **Built in `2026-11-17gw`** | `INSTINCT-BATTLES.md` rule 15 |
+| The robots' side of all five | Slowed reaches their forms; the rest written as the gap, `FACILITY-CIRCUIT.md` §4 (`2026-11-17gw`) | AGENTS.md |
 
 ### Phase B · The cube complete
 | Item | State | Source |

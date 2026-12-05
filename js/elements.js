@@ -172,7 +172,8 @@ const ELEMENT_ATTACKS = {
             if (Math.random() < ELEMENT_PROC_CHANCE.ice && !(target.shielded && target.shieldAmount > 0)) {
                 // one of your followers (a robot's ice form's hit, docs/FACILITY-CIRCUIT.md R3) is not frozen but SLOWED (the owner, 2026-12-04: "freezing is now called slowed, and it makes you have
                 // one less action point for one turn"; in a card battle it loses its next turn, js/cardbattle.js _cbHeldWord), the primary attacks' slow (js/combat.js PRIMARY_STATUS_FX.slow)
-                if (target.isFollower === true && target.team === "green" && typeof applySlow === "function" && typeof PRIMARY_STATUS_FX !== "undefined") applySlow(target, PRIMARY_STATUS_FX.slow.frames, PRIMARY_STATUS_FX.slow.factor);
+                // an enemy in a card battle is slowed too, not frozen (build 2026-11-17gw; FACILITY-CIRCUIT.md §5.11 item 8): it loses its next turn (js/cardbattle.js _cbNextFoe)
+                if (((target.isFollower === true && target.team === "green") || (typeof cardBattleIn === "function" && cardBattleIn(target))) && typeof applySlow === "function" && typeof PRIMARY_STATUS_FX !== "undefined") applySlow(target, PRIMARY_STATUS_FX.slow.frames, PRIMARY_STATUS_FX.slow.factor);
                 else { target.frozen = true; target.frozenEscapeChance = 0.01; }
             }
             // Icicle visual — giant icicles project toward target
