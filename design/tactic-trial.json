@@ -1,0 +1,1051 @@
+{
+ "build": "2026-11-17ga",
+ "squad": "Quillstone, Thunderhead, Jelly Ram at level 20 (the balance trial's base); three standing ants in a row",
+ "base": {
+  "brawler": 20.115606936393306,
+  "mage": 39.54222222219687,
+  "technician": 23.161764705902897
+ },
+ "cards": [
+  {
+   "id": "crushing_tide",
+   "name": "CRUSHING TIDE",
+   "el": "water",
+   "cost": 2,
+   "own": true,
+   "role": null,
+   "who": "QUILLSTONE",
+   "runs": [
+    {
+     "note": "the roll low",
+     "placed": true,
+     "say": "QUILLSTONE · CRUSHING TIDE · 3 ENEMIES",
+     "paid": 2,
+     "dmg": 78.6156069363933,
+     "base": 20.115606936393306,
+     "extra": 58.5,
+     "dmgRounds": [
+      78.6156069363933
+     ],
+     "baseRounds": 20.115606936393306,
+     "second": null,
+     "statuses": [],
+     "refreshed": 0,
+     "pushes": [
+      {
+       "foe": 0,
+       "how": "push",
+       "hexes": 1
+      },
+      {
+       "foe": 1,
+       "how": "push",
+       "hexes": 1
+      },
+      {
+       "foe": 2,
+       "how": "push",
+       "hexes": 1
+      }
+     ],
+     "moved": [
+      1,
+      1,
+      1
+     ],
+     "dist": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       2,
+       3,
+       4
+      ]
+     ],
+     "linger": 0,
+     "washed": 0,
+     "ticks": 1.5,
+     "rounds": 1,
+     "secondAction": 0
+    },
+    {
+     "note": "the roll high",
+     "placed": true,
+     "say": "QUILLSTONE · CRUSHING TIDE · 3 ENEMIES",
+     "paid": 2,
+     "dmg": 78.6156069363933,
+     "base": 20.115606936393306,
+     "extra": 58.5,
+     "dmgRounds": [
+      78.6156069363933
+     ],
+     "baseRounds": 20.115606936393306,
+     "second": null,
+     "statuses": [],
+     "refreshed": 0,
+     "pushes": [],
+     "moved": [
+      0,
+      0,
+      0
+     ],
+     "dist": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "linger": 0,
+     "washed": 0,
+     "ticks": 0,
+     "rounds": 1,
+     "secondAction": 0
+    }
+   ]
+  },
+  {
+   "id": "seep",
+   "name": "SEEP",
+   "el": "toxic",
+   "cost": 1,
+   "own": false,
+   "role": null,
+   "who": "QUILLSTONE",
+   "runs": [
+    {
+     "note": null,
+     "placed": true,
+     "say": "QUILLSTONE · SEEP · ITS BASIC HIT, ORDER 1",
+     "paid": 1,
+     "dmg": 20.115606936393306,
+     "base": 20.115606936393306,
+     "extra": 0,
+     "dmgRounds": [
+      20.115606936393306
+     ],
+     "baseRounds": 20.115606936393306,
+     "second": null,
+     "statuses": [
+      {
+       "foe": 0,
+       "kind": "poison",
+       "turns": 2
+      }
+     ],
+     "refreshed": 0,
+     "pushes": [],
+     "moved": [
+      0,
+      0,
+      0
+     ],
+     "dist": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "linger": 0,
+     "washed": 0,
+     "ticks": 1,
+     "rounds": 1,
+     "secondAction": 0
+    }
+   ]
+  },
+  {
+   "id": "fester",
+   "name": "FESTER",
+   "el": "toxic",
+   "cost": 1,
+   "own": false,
+   "role": null,
+   "who": "QUILLSTONE",
+   "runs": [
+    {
+     "note": "a status on it",
+     "placed": true,
+     "say": "QUILLSTONE · FESTER · ITS BASIC HIT, ORDER 1",
+     "paid": 1,
+     "dmg": 30.17341040458996,
+     "base": 20.115606936393306,
+     "extra": 10.057803468196653,
+     "dmgRounds": [
+      30.17341040458996
+     ],
+     "baseRounds": 20.115606936393306,
+     "second": null,
+     "statuses": [],
+     "refreshed": 0,
+     "pushes": [],
+     "moved": [
+      0,
+      0,
+      0
+     ],
+     "dist": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "linger": 0,
+     "washed": 0,
+     "ticks": 1,
+     "rounds": 1,
+     "secondAction": 0
+    },
+    {
+     "note": "no status on it",
+     "placed": true,
+     "say": "QUILLSTONE · FESTER · ITS BASIC HIT, ORDER 1",
+     "paid": 1,
+     "dmg": 20.115606936393306,
+     "base": 20.115606936393306,
+     "extra": 0,
+     "dmgRounds": [
+      20.115606936393306
+     ],
+     "baseRounds": 20.115606936393306,
+     "second": null,
+     "statuses": [],
+     "refreshed": 0,
+     "pushes": [],
+     "moved": [
+      0,
+      0,
+      0
+     ],
+     "dist": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "linger": 0,
+     "washed": 0,
+     "ticks": 0,
+     "rounds": 1,
+     "secondAction": 0
+    }
+   ]
+  },
+  {
+   "id": "linger",
+   "name": "LINGER",
+   "el": "toxic",
+   "cost": 1,
+   "own": false,
+   "role": null,
+   "who": "QUILLSTONE",
+   "runs": [
+    {
+     "note": null,
+     "placed": true,
+     "say": "QUILLSTONE · LINGER · 2 STATUSES A TURN LONGER",
+     "paid": 1,
+     "dmg": 20.115606936393306,
+     "base": 20.115606936393306,
+     "extra": 0,
+     "dmgRounds": [
+      20.115606936393306
+     ],
+     "baseRounds": 20.115606936393306,
+     "second": null,
+     "statuses": [],
+     "refreshed": 0,
+     "pushes": [],
+     "moved": [
+      0,
+      0,
+      0
+     ],
+     "dist": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "linger": 2,
+     "washed": 0,
+     "ticks": 1,
+     "rounds": 1,
+     "secondAction": 0
+    }
+   ]
+  },
+  {
+   "id": "contagion",
+   "name": "CONTAGION",
+   "el": "toxic",
+   "cost": 2,
+   "own": false,
+   "role": null,
+   "who": "QUILLSTONE",
+   "runs": [
+    {
+     "note": null,
+     "placed": true,
+     "say": "QUILLSTONE · CONTAGION · 1 ENEMY POISONED",
+     "paid": 2,
+     "dmg": 20.115606936393306,
+     "base": 20.115606936393306,
+     "extra": 0,
+     "dmgRounds": [
+      20.115606936393306
+     ],
+     "baseRounds": 20.115606936393306,
+     "second": null,
+     "statuses": [
+      {
+       "foe": 1,
+       "kind": "poison",
+       "turns": 2
+      }
+     ],
+     "refreshed": 0,
+     "pushes": [],
+     "moved": [
+      0,
+      0,
+      0
+     ],
+     "dist": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "linger": 0,
+     "washed": 0,
+     "ticks": 1,
+     "rounds": 1,
+     "secondAction": 0
+    }
+   ]
+  },
+  {
+   "id": "corrode",
+   "name": "CORRODE",
+   "el": "toxic",
+   "cost": 2,
+   "own": false,
+   "role": null,
+   "who": "QUILLSTONE",
+   "runs": [
+    {
+     "note": null,
+     "placed": true,
+     "say": "QUILLSTONE · CORRODE · ITS BASIC HIT, ORDER 1",
+     "paid": 2,
+     "dmg": 20.115606936393306,
+     "base": 20.115606936393306,
+     "extra": 0,
+     "dmgRounds": [
+      20.115606936393306
+     ],
+     "baseRounds": 20.115606936393306,
+     "second": null,
+     "statuses": [
+      {
+       "foe": 0,
+       "kind": "shred",
+       "turns": 2
+      }
+     ],
+     "refreshed": 0,
+     "pushes": [],
+     "moved": [
+      0,
+      0,
+      0
+     ],
+     "dist": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "linger": 0,
+     "washed": 0,
+     "ticks": 0.5,
+     "rounds": 1,
+     "secondAction": 0
+    }
+   ]
+  },
+  {
+   "id": "virulence",
+   "name": "VIRULENCE",
+   "el": "toxic",
+   "cost": 3,
+   "own": true,
+   "role": null,
+   "who": "QUILLSTONE",
+   "runs": [
+    {
+     "note": null,
+     "placed": true,
+     "say": "QUILLSTONE · VIRULENCE",
+     "paid": 3,
+     "dmg": 108.37109826528467,
+     "base": 20.115606936393306,
+     "extra": 27.90867051971145,
+     "dmgRounds": [
+      20.115606936393306,
+      40.23121387278661,
+      74.30115606903564,
+      108.37109826528467
+     ],
+     "baseRounds": 20.115606936393306,
+     "second": null,
+     "statuses": [
+      {
+       "foe": 0,
+       "kind": "poison",
+       "turns": 2
+      }
+     ],
+     "refreshed": 2,
+     "pushes": [],
+     "moved": [
+      0,
+      0,
+      0
+     ],
+     "dist": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "linger": 0,
+     "washed": 0,
+     "ticks": 1,
+     "rounds": 4,
+     "secondAction": 0
+    }
+   ]
+  },
+  {
+   "id": "noxious_cloud",
+   "name": "NOXIOUS CLOUD",
+   "el": "toxic",
+   "cost": 2,
+   "own": true,
+   "role": null,
+   "who": "JELLY RAM",
+   "runs": [
+    {
+     "note": null,
+     "placed": true,
+     "say": "JELLY RAM · NOXIOUS CLOUD · 2 ENEMIES POISONED",
+     "paid": 2,
+     "dmg": 10.29411764710676,
+     "base": 10.29411764710676,
+     "extra": 0,
+     "dmgRounds": [
+      10.29411764710676
+     ],
+     "baseRounds": 10.29411764710676,
+     "second": null,
+     "statuses": [
+      {
+       "foe": 0,
+       "kind": "poison",
+       "turns": 2
+      },
+      {
+       "foe": 1,
+       "kind": "poison",
+       "turns": 2
+      }
+     ],
+     "refreshed": 0,
+     "pushes": [],
+     "moved": [
+      0,
+      0,
+      0
+     ],
+     "dist": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "linger": 0,
+     "washed": 0,
+     "ticks": 2.5,
+     "rounds": 1,
+     "secondAction": 0
+    }
+   ]
+  },
+  {
+   "id": "splash",
+   "name": "SPLASH",
+   "el": "water",
+   "cost": 1,
+   "own": false,
+   "role": null,
+   "who": "QUILLSTONE",
+   "runs": [
+    {
+     "note": null,
+     "placed": true,
+     "say": "QUILLSTONE · SPLASH · ITS BASIC HIT, ORDER 1",
+     "paid": 1,
+     "dmg": 20.115606936393306,
+     "base": 20.115606936393306,
+     "extra": 0,
+     "dmgRounds": [
+      20.115606936393306
+     ],
+     "baseRounds": 20.115606936393306,
+     "second": null,
+     "statuses": [
+      {
+       "foe": 1,
+       "kind": "soak",
+       "turns": 2
+      }
+     ],
+     "refreshed": 0,
+     "pushes": [],
+     "moved": [
+      0,
+      0,
+      0
+     ],
+     "dist": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "linger": 0,
+     "washed": 0,
+     "ticks": 0.5,
+     "rounds": 1,
+     "secondAction": 0
+    }
+   ]
+  },
+  {
+   "id": "drench",
+   "name": "DRENCH",
+   "el": "water",
+   "cost": 1,
+   "own": false,
+   "role": null,
+   "who": "QUILLSTONE",
+   "runs": [
+    {
+     "note": null,
+     "placed": true,
+     "say": "QUILLSTONE · DRENCH",
+     "paid": 1,
+     "dmg": 20.115606936393306,
+     "base": 20.115606936393306,
+     "extra": 0,
+     "dmgRounds": [
+      20.115606936393306
+     ],
+     "baseRounds": 20.115606936393306,
+     "second": null,
+     "statuses": [
+      {
+       "foe": 0,
+       "kind": "soak",
+       "turns": 3
+      }
+     ],
+     "refreshed": 0,
+     "pushes": [],
+     "moved": [
+      0,
+      0,
+      0
+     ],
+     "dist": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "linger": 0,
+     "washed": 0,
+     "ticks": 0.5,
+     "rounds": 1,
+     "secondAction": 0
+    }
+   ]
+  },
+  {
+   "id": "undertow",
+   "name": "UNDERTOW",
+   "el": "water",
+   "cost": 1,
+   "own": false,
+   "role": null,
+   "who": "QUILLSTONE",
+   "runs": [
+    {
+     "note": null,
+     "placed": true,
+     "say": "QUILLSTONE · UNDERTOW",
+     "paid": 1,
+     "dmg": 20.115606936393306,
+     "base": 20.115606936393306,
+     "extra": 0,
+     "dmgRounds": [
+      20.115606936393306
+     ],
+     "baseRounds": 20.115606936393306,
+     "second": null,
+     "statuses": [],
+     "refreshed": 0,
+     "pushes": [
+      {
+       "foe": 2,
+       "how": "pull",
+       "hexes": 2
+      }
+     ],
+     "moved": [
+      0,
+      0,
+      1
+     ],
+     "dist": [
+      [
+       1,
+       22,
+       3
+      ],
+      [
+       1,
+       22,
+       2
+      ]
+     ],
+     "linger": 0,
+     "washed": 0,
+     "ticks": 0.5,
+     "rounds": 1,
+     "secondAction": 0
+    }
+   ]
+  },
+  {
+   "id": "wash_away",
+   "name": "WASH AWAY",
+   "el": "water",
+   "cost": 1,
+   "own": false,
+   "role": null,
+   "who": "QUILLSTONE",
+   "runs": [
+    {
+     "note": null,
+     "placed": true,
+     "say": "QUILLSTONE · WASH AWAY · 2 STATUSES WASHED OFF",
+     "paid": 1,
+     "dmg": 20.115606936393306,
+     "base": 20.115606936393306,
+     "extra": 0,
+     "dmgRounds": [
+      20.115606936393306
+     ],
+     "baseRounds": 20.115606936393306,
+     "second": null,
+     "statuses": [],
+     "refreshed": 0,
+     "pushes": [],
+     "moved": [
+      0,
+      0,
+      0
+     ],
+     "dist": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "linger": 0,
+     "washed": 2,
+     "ticks": 0,
+     "rounds": 1,
+     "secondAction": 0
+    }
+   ]
+  },
+  {
+   "id": "riptide",
+   "name": "RIPTIDE",
+   "el": "water",
+   "cost": 2,
+   "own": false,
+   "role": "brawler",
+   "who": "QUILLSTONE",
+   "runs": [
+    {
+     "note": null,
+     "placed": true,
+     "say": "QUILLSTONE · RIPTIDE · ITS BASIC HIT, ORDER 1",
+     "paid": 2,
+     "dmg": 20.115606936393306,
+     "base": 20.115606936393306,
+     "extra": 0,
+     "dmgRounds": [
+      20.115606936393306
+     ],
+     "baseRounds": 20.115606936393306,
+     "second": null,
+     "statuses": [
+      {
+       "foe": 0,
+       "kind": "soak",
+       "turns": 2
+      }
+     ],
+     "refreshed": 0,
+     "pushes": [
+      {
+       "foe": 0,
+       "how": "push",
+       "hexes": 2
+      }
+     ],
+     "moved": [
+      2,
+      0,
+      0
+     ],
+     "dist": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       3,
+       2,
+       3
+      ]
+     ],
+     "linger": 0,
+     "washed": 0,
+     "ticks": 1,
+     "rounds": 1,
+     "secondAction": 0
+    }
+   ]
+  },
+  {
+   "id": "backwash",
+   "name": "BACKWASH",
+   "el": "water",
+   "cost": 2,
+   "own": false,
+   "role": null,
+   "who": "QUILLSTONE",
+   "runs": [
+    {
+     "note": null,
+     "placed": true,
+     "say": "QUILLSTONE · BACKWASH",
+     "paid": 2,
+     "dmg": 20.115606936393306,
+     "base": 20.115606936393306,
+     "extra": 0,
+     "dmgRounds": [
+      20.115606936393306
+     ],
+     "baseRounds": 20.115606936393306,
+     "second": null,
+     "statuses": [],
+     "refreshed": 0,
+     "pushes": [
+      {
+       "foe": 0,
+       "how": "push",
+       "hexes": 2
+      },
+      {
+       "foe": 1,
+       "how": "push",
+       "hexes": 2
+      },
+      {
+       "foe": 2,
+       "how": "push",
+       "hexes": 2
+      }
+     ],
+     "moved": [
+      2,
+      1,
+      2
+     ],
+     "dist": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       3,
+       3,
+       5
+      ]
+     ],
+     "linger": 0,
+     "washed": 0,
+     "ticks": 1.5,
+     "rounds": 1,
+     "secondAction": 0
+    }
+   ]
+  },
+  {
+   "id": "tidal_surge",
+   "name": "TIDAL SURGE",
+   "el": "water",
+   "cost": 3,
+   "own": true,
+   "role": null,
+   "who": "QUILLSTONE",
+   "runs": [
+    {
+     "note": null,
+     "placed": true,
+     "say": "QUILLSTONE · TIDAL SURGE · 1 ENEMY",
+     "paid": 3,
+     "dmg": 20.115606936393306,
+     "base": 20.115606936393306,
+     "extra": 0,
+     "dmgRounds": [
+      20.115606936393306
+     ],
+     "baseRounds": 20.115606936393306,
+     "second": null,
+     "statuses": [
+      {
+       "foe": 0,
+       "kind": "soak",
+       "turns": 2
+      }
+     ],
+     "refreshed": 0,
+     "pushes": [
+      {
+       "foe": 0,
+       "how": "push",
+       "hexes": 2
+      }
+     ],
+     "moved": [
+      2,
+      0,
+      0
+     ],
+     "dist": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       3,
+       2,
+       3
+      ]
+     ],
+     "linger": 0,
+     "washed": 0,
+     "ticks": 1,
+     "rounds": 1,
+     "secondAction": 0
+    }
+   ]
+  },
+  {
+   "id": "adrenaline",
+   "name": "ADRENALINE",
+   "el": "fire",
+   "cost": 3,
+   "own": true,
+   "role": "brawler",
+   "who": "QUILLSTONE",
+   "runs": [
+    {
+     "note": null,
+     "placed": true,
+     "say": "QUILLSTONE · ADRENALINE · IT ACTS TWICE THIS ROUND",
+     "paid": 3,
+     "dmg": 170.9826589593431,
+     "base": 20.115606936393306,
+     "extra": 150.8670520229498,
+     "dmgRounds": [
+      170.9826589593431
+     ],
+     "baseRounds": 20.115606936393306,
+     "second": "quill_burst",
+     "statuses": [],
+     "refreshed": 0,
+     "pushes": [],
+     "moved": [
+      0,
+      0,
+      0
+     ],
+     "dist": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "linger": 0,
+     "washed": 0,
+     "ticks": 2,
+     "rounds": 1,
+     "secondAction": 0
+    }
+   ]
+  },
+  {
+   "id": "double_time",
+   "name": "DOUBLE TIME",
+   "el": "electric",
+   "cost": 3,
+   "own": true,
+   "role": "sniper",
+   "who": "THUNDERHEAD",
+   "runs": [
+    {
+     "note": null,
+     "placed": true,
+     "say": "THUNDERHEAD · DOUBLE TIME · IT ACTS TWICE THIS ROUND",
+     "paid": 3,
+     "dmg": 71.42793650797103,
+     "base": 39.54222222219687,
+     "extra": 31.885714285774156,
+     "dmgRounds": [
+      71.42793650797103
+     ],
+     "baseRounds": 39.54222222219687,
+     "second": "static_vortex",
+     "statuses": [],
+     "refreshed": 0,
+     "pushes": [],
+     "moved": [
+      1,
+      1,
+      1
+     ],
+     "dist": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       2,
+       2,
+       2
+      ]
+     ],
+     "linger": 0,
+     "washed": 0,
+     "ticks": 5,
+     "rounds": 1,
+     "secondAction": 0
+    }
+   ]
+  }
+ ]
+}
