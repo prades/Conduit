@@ -62,6 +62,7 @@ const BATTLE = body => `window.__errs = []; window.addEventListener('error', fun
         ok(/function cardFanOn\(\) \{ return typeof cardBattleDeckOn === "function" && cardBattleDeckOn\(\) && !\(typeof location !== "undefined" && \/\[\?&\]fan=off/.test(f), 'on with the deck, ?fan=off off');
         ok(/if \(V && typeof cardAuraDraw === "function"\) cardAuraDraw\(V\);[^\n]*\n    if \(V && typeof cardUltDraw === "function"\) cardUltDraw\(V\);[^\n]*\n    if \(V && typeof cardShapeDraw === "function"\) cardShapeDraw\(V\);/.test(c), 'the auras drawn first: under a field\'s squares and the dragged card\'s');
         ok(/function cardAuraOn\(\) \{ return typeof cardBattleDeckOn === "function" && cardBattleDeckOn\(\) && !\(typeof location !== "undefined" && \/\[\?&\]aura=off/.test(f), 'the auras with the deck, ?aura=off off');
+        ok(/card\.classList\.contains\("placed"\)\) \{ ev\.preventDefault\(\); ev\.stopPropagation\(\); cardBattleTcRefund\(f, card\.dataset\.id \|\| null\); return; \}/.test(c) && /typeof _cbHasBack === "function" && _cbHasBack\(f\)/.test(f), 'a placed card tapped is taken back; a chip opens one with something to take back');
         ok(/_cdSlab\(o\)/.test(f) && /energyCardOf\(id\)/.test(f) && /tacticCardOf\(t\)/.test(f), 'the hand drawn as the CARDS screen\'s cards');
     });
     check('its look: the pop-up hidden under it, its place kept; the cards\' faces are the CARDS screen\'s, flat; the rarity chip and the ENERGY tab on the left edge', () => {
@@ -111,9 +112,9 @@ const BATTLE = body => `window.__errs = []; window.addEventListener('error', fun
         check('the page started, the battle opened on your round, nothing threw', () => { same(R.threw, undefined, 'threw'); same(R.chose, true, 'the battle'); same((R.errs || []).length, 0, 'page errors: ' + (R.errs || []).join(' | ')); });
         check('the fan is on and the pop-up hidden; the hand is six big cards, each a CARDS-screen face, in order, fanned (the middle higher), in the bottom of the screen', () => {
             same(R.fan && R.on, true, 'the fan'); same(R.band, 'hidden', 'the pop-up');
-            same(R.cards, 'energy:fire+ energy:ice+ chance:heavy_blow- chance:focus+ chance:seep- block:+', 'the cards (+ ready, - not now)'); same(R.faces, 6, 'faces');
+            same(R.cards, 'energy:fire+ energy:ice+ chance:heavy_blow+ chance:focus+ chance:seep+ block:+', 'the cards (+ ready, - not now: the two energy cards of the hand pay HEAVY BLOW and SEEP, THE HAND PAYS TOO)'); same(R.faces, 6, 'faces');
             ok(R.big >= 200, 'giant: ' + R.big + ' points high'); same(R.inScreen, true, 'in the bottom of the screen'); same(R.order, true, 'left to right'); same(R.middleHigher, true, 'fanned');
-            ok(/0\/2 ENERGY/.test(R.st) && /FREE/.test(R.st), 'what each asks, over its top: ' + R.st);
+            ok(/2 ENERGY · 2 FROM YOUR HAND/.test(R.st) && /FREE/.test(R.st), 'what each asks, over its top: ' + R.st);
         });
         check('the rarity chip and the ENERGY tab are on each card\'s left edge (the owner: "moved to the left")', () => { same(R.rarity, 'left', 'the rarity chip'); same(R.tab, 'left', 'the ENERGY tab'); });
         check('the squad\'s chips stacked at the left with their words; YOU first and shown', () => {
@@ -132,6 +133,43 @@ const BATTLE = body => `window.__errs = []; window.addEventListener('error', fun
     }
     const OFF = realPage('dev&testchamber&engine=3d&battles=cards&instinct&fan=off', BATTLE(`out.aura = cardAuraUpdate(true).length; out.fan = !!Q('#cbFan'); out.on = Q('#cbScreen').classList.contains('cf-on'); out.band = getComputedStyle(Q('#cbScreen .cb-band')).visibility; out.strip = QA('#cbScreen .cb-band .cb-enh .cb-card').length;`));
     if (OFF) check('?fan=off: the pop-up as it was (its strip of small cards), no fan', () => { same(OFF.aura, 3, 'the auras without the fan'); same(OFF.threw, undefined, 'threw'); same(OFF.fan, false, 'a fan'); same(OFF.on, false, 'cf-on'); same(OFF.band, 'visible', 'the pop-up'); same(OFF.strip, 6, 'the strip\'s cards'); });
+
+    // THE HAND PAYS TOO and TAKING A TACTIC CARD BACK (the owner, 2026-12-05): one energy on a follower and one in the hand pay a card of 2; a card placed on a follower is among its cards, tapped to take back
+    const TB = realPage('dev&testchamber&engine=3d&battles=cards&instinct', BATTLE(`
+    var by = function (r) { return _cbSquad().filter(function (f) { return f.role === r; })[0]; }, br = by('brawler'), cp = by('camper'), bi = _cb.squad.indexOf(br);
+    var bq = _cbSq(br), tk = {}; _cb.slots.forEach(function (v) { tk[cardHexKey(v.x, v.y)] = 1; });
+    out.near = cardHexNb(bq[0], bq[1]).some(function (h) { if (tk[cardHexKey(h[0], h[1])]) return false; _cb.slots.set(a, { x: h[0], y: h[1] }); a.x = a.targetX = h[0]; a.y = a.targetY = h[1]; return _cbCanHit(br, a, 'basic', null); });
+    _cb.en.hand = ['fire', 'ice']; cardBattleAttach('fire', br); step(2); cardBattleScreen();
+    var hb = cardBattleCards(br).filter(function (c) { return c.id === 'heavy_blow' && c.hand; })[0]; out.hbReady = hb.ready; out.hbSt = hb.st;
+    out.placed = cardBattlePlay(br, 'chance', 'heavy_blow', a); out.paidHand = _cb.en.hand.join(); out.paidOn = cardBattleEnergyOf(br).join(); out.orders = _cb.orders.length; out.mod = br._cbMod && br._cbMod.name; out.acted = _cb.acted.has(br); out.inst = _cb.inst.el.fire;
+    var ch = QA('#cbFan .cf-chip').filter(function (c) { return c.getAttribute('data-i') === String(bi); })[0]; ch.click(); step(2); cardBattleScreen(); out.shown = _cbEls.popF === br;
+    out.own = QA('#cbFan .cf-own').map(function (c) { return (c.dataset.id || c.dataset.kind) + (c.classList.contains('placed') ? '[placed]' : '') + (c.classList.contains('queued') ? '[queued]' : ''); }).join();
+    var pc = Q('#cbFan .cf-own.placed'); out.placedSt = pc ? pc.querySelector('.cb-st').textContent : ''; if (pc) { ptr('pointerdown', mid(pc), pc); ptr('pointerup', mid(pc), pc); } step(2); cardBattleScreen();
+    out.backHand = _cb.en.hand.slice().sort().join(); out.backOn = cardBattleEnergyOf(br).length; out.backTc = _cb.tc.hand.indexOf('heavy_blow') >= 0; out.backOrders = _cb.orders.length; out.backMod = !!br._cbMod; out.backActed = _cb.acted.has(br); out.backInst = _cb.inst.el.fire; out.backOwn = QA('#cbFan .cf-own.placed').length;
+    _cb.en.hand = ['ice']; _cb.tc.hand.push('perfect_block'); out.guard = cardBattlePlay(cp, 'chance', 'perfect_block', null); out.guardOn = [_cb.acted.has(cp), !!cp._cbBlock, !!_cb.guarded].join();
+    out.guardBack = cardBattleTcRefund(cp, 'perfect_block'); out.guardOff = [_cb.acted.has(cp), !!cp._cbBlock, !!_cb.guarded, _cb.en.hand.join()].join();
+    _cb.en.hand = ['ice', 'ice']; _cb.tc.hand.push('rally'); out.rally = cardBattlePlay(cp, 'chance', 'rally', null); out.rallyList = cardBattleTcPlaced(cp).join(); out.rallyBack = cardBattleTcRefund(cp, 'rally');
+    _cb.en.hand = ['fire', 'fire', 'fire']; _cb.tc.hand.push('adrenaline'); out.adr = cardBattlePlay(br, 'chance', 'adrenaline', null); out.adrExtra = br._cbExtra;
+    cardBattlePlay(br, 'basic', null, a); cardBattlePlay(br, 'basic', null, a); out.adrOrders = _cb.orders.filter(function (o) { return o.f === br; }).length;
+    out.adrNo = cardBattleTcRefund(br, 'adrenaline'); out.adrSay = _cb.say && _cb.say.text; cardBattleUnorder(br); out.adrYes = cardBattleTcRefund(br, 'adrenaline'); out.adrAfter = [br._cbExtra, _cb.acted.has(br), _cb.orders.length, _cb.en.hand.length].join();
+    out.ended = cardBattleEndTurn(); out.afterEnd = cardBattleTcPlaced(br).length;`));
+    if (TB) {
+        check('THE HAND PAYS TOO (the owner, 2026-12-05: "one energy on a follower and one energy in your hand, the [...] tactic card, should light up and use your energy"): HEAVY BLOW (2) with one on the Brawler and one in the hand is ready, and paid from both', () => {
+            same(TB.threw, undefined, 'threw'); same((TB.errs || []).length, 0, 'page errors: ' + (TB.errs || []).join(' | ')); same(TB.near, true, 'an ant beside the Brawler');
+            same(TB.hbReady, true, 'ready'); ok(/^2 ENERGY · 1 FROM YOUR HAND/.test(TB.hbSt), 'what it says: ' + TB.hbSt);
+            same(TB.placed, true, 'placed'); same(TB.paidHand, '', 'the hand\'s card spent'); same(TB.paidOn, '', 'the Brawler\'s spent'); same(TB.mod, 'HEAVY BLOW', 'on its next basic hit'); same(TB.orders, 1, 'its basic order at the ant'); same(TB.inst, 1, 'counted for Instinct');
+        });
+        check('TAKING A TACTIC CARD BACK (the owner, 2026-12-05: "you then see it in the followers little action menu, and you can [...] refund it there, and the energy spent on it this turn will be returned to the hand"): the chip of one with its order opens its cards; the placed card is there; a tap takes it back', () => {
+            same(TB.shown, true, 'its chip opened it, though it has its order'); ok(/heavy_blow\[placed\]/.test(TB.own) && /basic\[queued\]/.test(TB.own), 'its cards: ' + TB.own); same(TB.placedSt, 'PLACED · TAP TO REFUND', 'what it says');
+            same(TB.backHand, 'fire,ice', 'both energy cards to the hand'); same(TB.backOn, 0, 'none left on it'); same(TB.backTc, true, 'the card back in the hand'); same(TB.backOrders, 0, 'its basic order gone with it'); same(TB.backMod, false, 'no twist on it'); same(TB.backActed, false, 'its action point its own'); same(TB.backInst, 0, 'Instinct\'s count back'); same(TB.backOwn, 0, 'no longer among its cards');
+        });
+        check('a guard taken back gives its action point back; a card that did its work at once (RALLY) cannot be; ADRENALINE whose second order is given: that order first; after END TURN nothing can be', () => {
+            same(TB.guard, true, 'PERFECT BLOCK placed'); same(TB.guardOn, 'true,true,true', 'its action, its block, a guard on'); same(TB.guardBack, true, 'taken back'); same(TB.guardOff, 'false,false,false,ice', 'its action point back, no block, the energy in the hand');
+            same(TB.rally, true, 'RALLY placed'); same(TB.rallyList, '', 'not among its cards'); same(TB.rallyBack, false, 'not taken back');
+            same(TB.adr, true, 'ADRENALINE placed'); same(TB.adrExtra, 1, 'a second action point'); same(TB.adrOrders, 2, 'two orders'); same(TB.adrNo, false, 'refused'); ok(/SECOND ORDER FIRST/.test(TB.adrSay || ''), 'why: ' + TB.adrSay);
+            same(TB.adrYes, true, 'one order taken back: then it can be'); same(TB.adrAfter, '0,true,1,3', 'one action point, its one order, the three energy cards in the hand'); same(TB.ended, true, 'END TURN'); same(TB.afterEnd, 0, 'nothing to take back');
+        });
+    }
 
     console.log('\n' + (failures ? failures + ' FAILED' : 'all passed'));
     process.exit(failures ? 1 : 0);
