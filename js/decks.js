@@ -81,9 +81,9 @@ function deckBattleCards(d) {
 }
 function deckSig() { return decks.map((d, i) => (i === deckInUseIndex() ? "*" : "") + d.name + ":" + Object.keys(d.cards).map(k => k + "=" + d.cards[k]).join(",")).join("|") + "|" + tacticIds().map(id => tacticOwned(id)).join(); }   // (what the screen must redraw for)
 // NEW GAME (js/cards.js equipReset): the starting tactic cards, no deck yet (the first is built at the first need)
-function deckReset(boot) { tacticStock = Object.assign({}, TACTIC_START); decks = []; deckInUse = 0; if (!boot && typeof cubeLoadoutReset === "function") cubeLoadoutReset(); }   // (and the cube's four options chosen, js/cubeoptions.js: the run's too)
+function deckReset(boot) { tacticStock = Object.assign({}, TACTIC_START); decks = []; deckInUse = 0; if (!boot && typeof cubeLoadoutReset === "function") cubeLoadoutReset(); if (!boot && typeof formationReset === "function") formationReset(); }   // (and the cube's four options chosen, js/cubeoptions.js: the run's too)
 deckReset(true);   // (at load: js/cubeoptions.js is not there yet, and its table starts empty)
-function deckSaveCollect() { return { v: 1, tactics: Object.assign({}, tacticStock), decks: decks.map(d => ({ name: String(d.name || ""), cards: Object.assign({}, d.cards) })), use: deckInUseIndex(), options: typeof cubeLoadoutSave === "function" ? cubeLoadoutSave() : undefined }; }   // (options: the cube's four chosen for each class, js/cubeoptions.js; a record without them: the four of the lowest levels)
+function deckSaveCollect() { return { v: 1, tactics: Object.assign({}, tacticStock), decks: decks.map(d => ({ name: String(d.name || ""), cards: Object.assign({}, d.cards) })), use: deckInUseIndex(), options: typeof cubeLoadoutSave === "function" ? cubeLoadoutSave() : undefined, formations: typeof formationSave === "function" ? formationSave() : undefined }; }   // (options: the cube's four chosen for each class, js/cubeoptions.js; a record without them: the four of the lowest levels)
 function deckSaveApply(o) {   // a run saved before the decks (the owner, §6.4.49): the starting tactic cards, and a first deck made at the first need; anything odd in a record is read past
     deckReset(); if (!o || typeof o !== "object" || o.v !== 1) return;
     if (o.tactics && typeof o.tactics === "object") for (const id in o.tactics) if (tacticIs(id) && Number.isFinite(o.tactics[id])) tacticStock[id] = Math.min(999, Math.max(0, Math.floor(o.tactics[id])));
@@ -92,4 +92,5 @@ function deckSaveApply(o) {   // a run saved before the decks (the owner, §6.4.
         decks.push(d); }
     deckInUse = Number.isInteger(o.use) ? Math.max(0, Math.min(Math.max(0, decks.length - 1), o.use)) : 0;
     if (typeof cubeLoadoutApply === "function") cubeLoadoutApply(o.options);
+    if (typeof formationApply === "function") formationApply(o.formations);   // (FORMATIONS, js/formations.js; a record without them: all three empty)
 }

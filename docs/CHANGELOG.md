@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-05
 
+### Build `2026-11-17gv` · branch `claude/formations` · FORMATIONS: who stands where when a fight begins
+- **The ask** (the owner, 2026-12-05): "a new dynamic called formations which allows you to change how your creatures are aligned at the beginning of a fight"; "Saved presets", "Who stands where", 3; of the drafts: "Not as a fight starts. You must pick a formation before that", "Yes, build it", "The Cards sheet", "Offensive, defensive, balanced".
+- **What it does:** the Cards sheet has a FORMATIONS tab: three formations (OFFENSIVE, DEFENSIVE, BALANCED), each a FRONT, MIDDLE and BACK place on the battle's line with you behind. Tap a follower, then a place; USE THIS picks the one every fight starts with. Those it places stand first, front to back; the rest after, as before. A TANK or RECKLESS one it places stands where placed, not up front (the agent's reading, provisional). Saved with the decks; older saves read as empty.
+- `js/formations.js` (new), `js/cardbattle.js` (`_cbLayout`), `js/cardsui.js` (the tab), `js/decks.js` (the save), `game.html` (its look), `tests/cardbattle.js` (FORMATIONS); `FACILITY-CIRCUIT.md` §0 and §4 RI (the robots: a gap), `CARD-BATTLES.md`.
+- **Verified:** `tests/cardbattle.js`, and the full run (below); the tab seen in a real browser (`design/battle/formation-built.png`). **Not seen on an iPad; not playtested.**
+
 ### Build `2026-11-17gu` · branch `claude/dialogue-portraits` · the talking box with big portraits; the Circuit's robots talk
 - **The ask** (the owner, 2026-12-05): "entering dialogue should be updated. I want that look to be expanded upon. I want different creatures to talk, and even the robots." Of the choices: the talking box, big portraits; the draft (`design/battle/dialogue-portraits.png` as built): "Love all these". The robots talk "When you walk up, On the challenge, When it loses, When it wins"; the lines "You draft, I approve".
 - **An excited line shakes its portrait** (the owner, 2026-12-05: "The little avatar can like jiggle and buzz"; "Excited lines", "Small shake"): a page with a "!" or a shouted word (3 capitals or more) shakes the speaker's portrait by up to 2 px while it types and a moment after (`js/dialogue.js` `_dlgExcited`, `DIALOGUE.shake`). Tested: `tests/dialogue.js`, AN EXCITED LINE. **Not seen** on an iPad.
