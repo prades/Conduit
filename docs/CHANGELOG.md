@@ -6,7 +6,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ### Build `2026-11-17fz` · branch `claude/start-game-project-HSh7Z` · BLOCK in tiers
 - **The ask** (the owner, 2026-12-05): "block from the hand should have a couple different tiers. It should be free if it just blocks some damage, and then in energy if it blocks all damage, and then maybe some extra effects like placing status on the enemy would be a double energy"; asked: "The first hit only", "The blocker's element", "All damage plus the effect", "Yes, blocking is its action".
-- **What it does:** BLOCK free (half damage); PERFECT BLOCK 1 energy, was 2 (the first blow nothing); a new card, ELEMENTAL BLOCK, 2 energy (the first blow nothing, and whoever struck it takes the blocker's own status). Every block card is its follower's action: PERFECT BLOCK and COUNTER no longer leave it free. `docs/INSTINCT-BATTLES.md` §9.6.
+- **What it does:** BLOCK free (half damage); PERFECT BLOCK 1 energy, was 2 (the first blow nothing); a new card, ELEMENTAL BLOCK, 2 energy (the first blow nothing, and whoever struck it takes the blocker's own status). Every block card is its follower's action: PERFECT BLOCK and COUNTER no longer leave it free. `docs/INSTINCT-BATTLES.md` §9.6. **Also:** an energy card left unplaced goes to the follower with the least energy, every card left, not one to the highest level (the owner, 2026-12-05: "The one with the least ener[gy]").
 - `js/cardbattle.js`, `js/decks.js`, `js/cardicons.js`, `tests/cardbattle.js`, docs. 31 tactic cards a run can own.
 - **Verified:** `tests/cardbattle.js` and the suites in the handoff. **Not playtested. ELEMENTAL BLOCK's name is the agent's; it borrows PERFECT BLOCK's symbol.**
 

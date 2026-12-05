@@ -1749,10 +1749,17 @@ function cardBattleAttach(el, f) {   // an energy card of the hand placed on one
     if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: f.x, y: f.y, text: "+" + lab, color: typeof energyColor === "function" ? energyColor(el) : "#fff", size: 12, life: 50, vy: -0.03 });
     _cbRefresh(); return true;
 }
-function _cbEnAuto() {   // nothing placed this round: the first card of the hand goes to the highest-level follower (§2.9; a tie: the squad's order)
+// THE ONE WITH THE LEAST ENERGY (the owner, 2026-12-05, asked whether every unplaced energy card or only one goes to the highest-level creature: "The one with the least ener[gy]"): an energy card
+// the player did not place goes to the follower holding the least energy; a tie, one whose own element the card is, then the squad's order. Replaces the highest-level follower of §2.9.
+function _cbEnLeast(el) { let best = null, bn = Infinity; for (const f of _cbSquad()) { if (!f || !_cbConduitOk(f)) continue; const n = (_cb.en.on.get(f) || []).length, better = n < bn || (n === bn && best && best.element !== el && f.element === el); if (better) { best = f; bn = n; } } return best; }
+function _cbEnAuto() {   // nothing placed this round: the first card of the hand goes to the follower with the least energy
     const E = _cb.en; if (!cardBattleEnergyOn() || E.placed || !E.hand.length) return;
-    let best = null; for (const f of _cbSquad()) if (f && _cbConduitOk(f) && (!best || (f.level || 1) > (best.level || 1))) best = f;
-    if (best) cardBattleAttach(E.hand[0], best);
+    const best = _cbEnLeast(E.hand[0]); if (best) cardBattleAttach(E.hand[0], best);
+}
+function _cbEnAutoRest() {   // your round over: every energy card still in the hand, one by one, to whoever holds the least then (THE AGENT'S READING of the answer: every card, so none is wasted; to confirm)
+    const E = _cb.en; if (!cardBattleEnergyOn()) return 0; let n = 0;
+    for (const el of E.hand.slice()) { const f = _cbEnLeast(el); if (!f) break; E.hand.splice(E.hand.indexOf(el), 1); let a = E.on.get(f); if (!a) { a = []; E.on.set(f, a); } a.push(el); n++; }
+    return n;
 }
 function _cbEnLapse() {   // your round over: energy of another element is gone from every follower (§2.10); a follower down loses all of it (§7)
     const E = _cb.en; if (!E) return;
@@ -1959,7 +1966,7 @@ function _cbTcPlace(f, id, target) {   // a tactic card of the hand placed on `f
 function _cbHandDiscard() {   // your round over: the hand is discarded (the owner, §6.4.69): its tactic cards (SHUFFLE stays) and its energy cards to the used pile, dealt again by SHUFFLE alone
     if (!cardBattleDeckOn()) return; const T = _cb.tc, E = _cb.en;
     T.hand = T.hand.filter(id => { if (id === "shuffle") return true; T.used.push(id); return false; });
-    _cbEnAuto(); for (const el of E.hand) E.used.push(el); E.hand = [];   // (rule 9's card to the highest level first, nothing placed; the rest is gone: open, §11)
+    _cbEnAutoRest(); for (const el of E.hand) E.used.push(el); E.hand = [];   // (every card left unplaced to the one with the least energy: the owner, 2026-12-05; none left unless nobody stands)
     for (const f of _cbSquad()) if (f && f._cbModHold) { f._cbMod = null; f._cbModHold = false; }   // (NOT SAVED: an attack card placed on a follower and not struck with is gone with the round: the owner, 2026-12-05, "it won't save it for the next round")
 }
 function cardBattleGuard(target, source, amount) {   // a blow on one of yours holding a guard card: what is left of it

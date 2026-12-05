@@ -31148,16 +31148,42 @@ function cardBattleAttach(el, f) {
     _cbRefresh();
     return true;
 }
+function _cbEnLeast(el) { let best = null, bn = Infinity; for (const f of _cbSquad()) {
+    if (!f || !_cbConduitOk(f))
+        continue;
+    const n = (_cb.en.on.get(f) || []).length, better = n < bn || (n === bn && best && best.element !== el && f.element === el);
+    if (better) {
+        best = f;
+        bn = n;
+    }
+} return best; }
 function _cbEnAuto() {
     const E = _cb.en;
     if (!cardBattleEnergyOn() || E.placed || !E.hand.length)
         return;
-    let best = null;
-    for (const f of _cbSquad())
-        if (f && _cbConduitOk(f) && (!best || (f.level || 1) > (best.level || 1)))
-            best = f;
+    const best = _cbEnLeast(E.hand[0]);
     if (best)
         cardBattleAttach(E.hand[0], best);
+}
+function _cbEnAutoRest() {
+    const E = _cb.en;
+    if (!cardBattleEnergyOn())
+        return 0;
+    let n = 0;
+    for (const el of E.hand.slice()) {
+        const f = _cbEnLeast(el);
+        if (!f)
+            break;
+        E.hand.splice(E.hand.indexOf(el), 1);
+        let a = E.on.get(f);
+        if (!a) {
+            a = [];
+            E.on.set(f, a);
+        }
+        a.push(el);
+        n++;
+    }
+    return n;
 }
 function _cbEnLapse() {
     const E = _cb.en;
@@ -31655,7 +31681,7 @@ function _cbHandDiscard() {
     const T = _cb.tc, E = _cb.en;
     T.hand = T.hand.filter(id => { if (id === "shuffle")
         return true; T.used.push(id); return false; });
-    _cbEnAuto();
+    _cbEnAutoRest();
     for (const el of E.hand)
         E.used.push(el);
     E.hand = [];
