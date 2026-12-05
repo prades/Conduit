@@ -2207,7 +2207,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(/NO POISONED ENEMY THERE/.test(r.contNo), 'CONTAGION on an enemy not poisoned: ' + r.contNo); same(r.cont, 'true:true:1', 'CONTAGION: the neighbour poisoned');
         ok(/^false:QUILLSTONE · A TOXIC FOLLOWER'S CARD/.test(r.cloudNo), "NOXIOUS CLOUD by a fire follower: " + r.cloudNo); same(r.cloud, 'true:true:true:0', 'by a toxic one: both within 2 hexes poisoned, 1 toxic + 1 paid');
         ok(/^true:0:0:0:40:QUILLSTONE · WASH AWAY · 3 STATUSES WASHED OFF$/.test(r.wash) || /^true:0:0:0:none:/.test(r.wash), 'WASH AWAY: ' + r.wash);
-        ok(/NEEDS 1 TOXIC ENERGY AMONG ITS 2/.test(r.virNo), 'VIRULENCE without toxic: ' + r.virNo); same(r.vir, 'true:3:{"virulent":true}:1', 'VIRULENCE: 3 turns, every hit poisons, 1 toxic + 1 paid (cost 2 since build 2026-11-17gk, the owner)');
+        ok(/NEEDS 1 TOXIC ENERGY AMONG ITS 2/.test(r.virNo), 'VIRULENCE without toxic: ' + r.virNo); same(r.vir, 'true:3:{"virulent":true}:1', 'VIRULENCE: 3 turns, every hit poisons, 1 toxic + 1 paid (cost 2 since build 2026-11-17gl, the owner)');
         same(r.backwash, 'true:2', 'BACKWASH on it'); same(r.pushed, true, 'the striker pushed 2 hexes'); same(r.notPushed, true, 'its own hit pushes nothing');
         same(r.tide, 'true:true:true:2:4', 'CRUSHING TIDE: both hit, both knocked (the roll low), 1 water + 1 paid'); ok(/A BRAWLER'S CARD/.test(r.ripNo), 'RIPTIDE by the Mage: ' + r.ripNo); same(r.rip, 'true:true:1', 'RIPTIDE held on the Brawler, its order given');
         ok(/^true:true:[12]:2:QUILLSTONE · TIDAL SURGE · [12] (ENEMY|ENEMIES)$/.test(r.surge), 'TIDAL SURGE: ' + r.surge);
@@ -2334,6 +2334,22 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.dry, false, 'SAMPLE with no status on the enemies'); ok(/NO STATUS/.test(r.drySay), 'said so: ' + r.drySay); same(r.sm, true, 'SAMPLE'); same(r.drew, 2, 'a card for each of the two statuses');
         same(r.clean, false, 'GROUND with nothing on it'); same(r.gr, true, 'GROUND'); same(r.left, 0, 'its statuses gone'); same(r.full, false, 'REGROW on one not hurt'); same(r.rg, true, 'REGROW'); same(r.hp, 0.75, 'a quarter healed');
         same(r.ad, true, 'ADAPT'); same(r.off, 0, 'a status it has had is kept off'); same(r.newOne, 90, 'a new one still lands'); same(r.cat, true, 'CATALYST'); same(r.longer, true, 'a turn longer'); same(r.ev, true, 'EVOLVE'); same(r.owed, 1, 'one more upgrade owed'); same(r.cost2, 1, 'it cost 2 power');
+    });
+
+    check('THE CLASS SCREEN (js/cubeoptions.js, js/cardsui.js; the owner: "On the class screen", "Six, pick four"): a tap takes an option out or puts one in; a fifth is refused; fewer than four chosen, the places left are the lowest levels of the rest; not in a battle; the choice is saved with the run and a record without it or with nonsense in it is read past', () => {
+        const r = J(`(function(){ const o = {}; __fresh(1); cubeLoadoutReset(); const c = 'gunslinger';
+            o.def = cubeOptionChosen(c).join('+'); o.fifth = cubeOptionToggle(c, 'showdown'); o.out = cubeOptionToggle(c, 'covering_fire'); o.three = cubeOptionChosen(c).join('+'); o.fill = cubeLoadout(c).join('+');
+            o.inn = cubeOptionToggle(c, 'showdown'); o.four = cubeLoadout(c).join('+'); o.other = cubeOptionToggle(c, 'transfer');
+            const S = deckSaveCollect(); o.saved = JSON.stringify(S.options); cubeLoadoutReset(); o.reset = cubeLoadout(c).join('+'); deckSaveApply(S); o.back = cubeLoadout(c).join('+');
+            deckSaveApply({ v: 1, options: { gunslinger: ['bounty', 'nonsense', 7, 'bounty', 'transfer'], wizard: ['x'], mutator: 'no' } }); o.odd = cubeLoadout(c).join('+') + '|' + cubeLoadout('mutator').join('+'); deckSaveApply({ v: 1 }); o.old = cubeLoadout(c).join('+');
+            deckReset(); o.newGame = Object.keys(CUBE_LOADOUT).length;
+            { const A = __deck(3); CARD_BATTLE.cubeOptions = true; o.inBattle = cubeOptionToggle(c, 'bounty'); cardBattleReset(); CARD_BATTLE.cubeOptions = false; }
+            const ui = require ? '' : ''; return o; })()`.replace("const ui = require ? '' : ''; ", ''));
+        same(r.def, 'shoot+quick_draw+covering_fire+pin_down', 'never chosen: the four of the lowest levels'); same(r.fifth, 'TAKE ONE OUT FIRST', 'a fifth refused'); same(r.out, '', 'one taken out'); same(r.three, 'shoot+quick_draw+pin_down', 'three chosen'); same(r.fill, 'shoot+quick_draw+pin_down+covering_fire', 'the place left filled by the lowest of the rest');
+        same(r.inn, '', 'another put in'); same(r.four, 'shoot+quick_draw+pin_down+showdown', 'the four brought'); same(r.other, "NOT THIS CLASS'S", 'another class\'s option');
+        same(r.saved, '{"gunslinger":["shoot","quick_draw","pin_down","showdown"]}', 'saved with the decks'); same(r.reset, 'shoot+quick_draw+covering_fire+pin_down', 'cleared'); same(r.back, 'shoot+quick_draw+pin_down+showdown', 'loaded back');
+        same(r.odd, 'bounty+shoot+quick_draw+covering_fire|sample+ground+regrow+adapt', 'nonsense read past: what is valid kept, the rest filled'); same(r.old, 'shoot+quick_draw+covering_fire+pin_down', 'a record from before: the lowest four'); same(r.newGame, 0, 'NEW GAME clears the choice'); same(r.inBattle, 'NOT IN A BATTLE', 'not in a battle');
+        const ui = rd('js/cardsui.js'); ok(/tabs\.push\(\["options"/.test(ui) && /function _cdOptionsBody/.test(ui) && /cubeOptionToggle\(cls, id\)/.test(ui), 'the CARDS screen has the class\'s tab, its rows and their taps');
     });
 
     console.log(failures ? `\n${failures} FAILING\n` : '\nall passing\n');

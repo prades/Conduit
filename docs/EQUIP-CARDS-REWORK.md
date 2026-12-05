@@ -1,6 +1,6 @@
 # The Equip Cards Reworked for the Card Battles
 
-- **Status:** **Proposed**, the shape **approved** (the agent's draft, 2026-12-05; the owner's answers of the same day, §5, `DEALT-CARDS.md` §6.4.88: the electric two kept, a full drone ladder, two water cards, battle only, the Technician's and the Mage's class cards). Each card's numbers stay the agent's, provisional. **Nothing here is built.** The 33-card cut it builds on is **Designed** (the owner, 2026-12-04: `INSTINCT-BATTLES.md` §2.8 item 25) and not built either.
+- **Status:** **Proposed**, the shape **approved** (the agent's draft, 2026-12-05; the owner's answers of the same day, §5, `DEALT-CARDS.md` §6.4.89: the electric two kept, a full drone ladder, two water cards, battle only, the Technician's and the Mage's class cards). Each card's numbers stay the agent's, provisional. **Nothing here is built.** The 33-card cut it builds on is **Designed** (the owner, 2026-12-04: `INSTINCT-BATTLES.md` §2.8 item 25) and not built either.
 - **Owner:** this document is the one place for the rework; when it is built, each family's rules move into the card's canonical document (`SERIES-2.md`, `UNIVERSAL-AND-PLAYER-CARDS.md`, `DEALT-CARDS.md` §4.4 to §4.6 for the tactic cards) and this one keeps the decisions and the table as history.
 - **Branch:** `claude/zen-cerf-3m8mq5`, written with build `2026-11-17gj` (the level cap of 10).
 
@@ -131,7 +131,7 @@ Ids kept: a save that holds a card goes on holding it, and its effect is the new
 ### 4.5 The robots
 The Circuit's robots play by the player's rules (`AGENTS.md`; `FACILITY-CIRCUIT.md` §4, stage RI). Their forms wear no equip cards today; when the rework is built, whether a robot's form wears one of its style's cards is written there (proposed: the final's and the strong challengers' do, one each).
 
-## 5. Open questions (answered 2026-12-05, `DEALT-CARDS.md` §6.4.88)
+## 5. Open questions (answered 2026-12-05, `DEALT-CARDS.md` §6.4.89)
 1. ~~§3.3: BATTERY and SCAVENGER, or the cut?~~ **Kept.**
 2. ~~§3.2: the drone ladder?~~ **A full ladder:** HOVER, TARGET LOCK, HUNTER OPTICS, OVERCLOCK CHIP.
 3. ~~§3.4: a water ladder?~~ **Two cards:** CURRENT RIDER and CRASHING WAVE.

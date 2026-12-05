@@ -15,12 +15,12 @@ This is the index for significant approved design and technical decisions. Detai
 Decisions made before 2026-11-01's framework have not been migrated: their rules remain in the current feature documents, `CHANGELOG.md` and `OPEN-QUESTIONS.md`. The entries below start with the framework itself and the card decisions made the same day; add new ones as the framework is used.
 
 ## DECISION: The equip rework's shape, and three tactic cards' numbers (2026-12-05)
-- **Date / branch / build:** 2026-12-05 · `claude/zen-cerf-3m8mq5` · `2026-11-17gk` (the tactic numbers built; the equip cards not).
+- **Date / branch / build:** 2026-12-05 · `claude/zen-cerf-3m8mq5` · `2026-11-17gl` (the tactic numbers built; the equip cards not).
 - **Context:** the owner: "Prompt open questions now". Asked in three question boxes: the equip rework's six questions (`EQUIP-CARDS-REWORK.md` §5) and the tactic trial's three proposals (`INSTINCT-BATTLES.md` §9.9, §11.12).
 - **Decision:** the electric two stay as BATTERY and SCAVENGER; a full drone ladder (HOVER, TARGET LOCK, HUNTER OPTICS, OVERCLOCK CHIP); water gets two cards, CURRENT RIDER (a free second MOVE once each battle) and CRASHING WAVE; the equip cards work in card battles only; the Technician gets RIPOSTE, the Mage DYNAMO, SPLIT BOLT and LEY LINE. CRUSHING TIDE hits for a quarter of power; VIRULENCE and TIDAL SURGE cost 2.
 - **Alternatives turned down:** the agent's first water three ("Those kind of suck"); its first class cards, built on wind-ups, cooldowns and charges, which the card battles no longer have (the owner: "there's no such thing as wind ups or cool downs anymore"); two drone cards that repeated flux's and core's.
 - **Status:** the tactic numbers **Implemented and Verified** (`tests/cardbattle.js`); the equip rework **Designed**, nothing built; each card's numbers the agent's. Still open: any row the owner wants changed.
-- **Docs:** `EQUIP-CARDS-REWORK.md` §3.2 to §3.6, §4.1, §5; `DEALT-CARDS.md` §6.4.88; `INSTINCT-BATTLES.md` §9.9, §11.11, §11.12; `OPEN-QUESTIONS.md` item 14.
+- **Docs:** `EQUIP-CARDS-REWORK.md` §3.2 to §3.6, §4.1, §5; `DEALT-CARDS.md` §6.4.89; `INSTINCT-BATTLES.md` §9.9, §11.11, §11.12; `OPEN-QUESTIONS.md` item 14.
 
 ## DECISION: The open questions of 2026-12-05: evolving's readings stand, the tutorial says when a follower is ready, the tactic cards get a measured trial, the cube's options are drafted for the owner's pick, the prototype is dropped
 
