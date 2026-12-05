@@ -28,7 +28,7 @@ const CIRCUIT = {
     popOut: 1.6,            // how far in front of it its forms land (tiles), a hex apart
     popEvery: 14,           // frames between one form and the next popping out
     // WHAT EACH ROBOT SAYS, in the talking box with its picture (js/dialogue.js; the owner, 2026-12-05: "I want different creatures to talk, and even the robots", at four moments: "When you walk up,
-    // On the challenge, When it loses, When it wins"). Each in its style's voice (§2.8: fire VANGUARD presses forward, ice HUNTER picks off the weak). The agent's drafts, for the owner's approval.
+    // On the challenge, When it loses, When it wins"). Each in its style's voice (§2.8: fire VANGUARD presses forward, ice HUNTER picks off the weak). The agent's lines, approved (the owner, 2026-12-05: "Push and approve").
     lines: {
         carrier_fire: { hello: "Fresh off the lab floor? Good. I don't wait and I don't block. Tap me when you want a fight.",
                         challenge: "Straight at you. No tricks, no waiting!",
