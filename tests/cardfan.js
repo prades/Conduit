@@ -157,7 +157,7 @@ const BATTLE = body => `window.__errs = []; window.addEventListener('error', fun
     out.placed = cardBattlePlay(br, 'chance', 'heavy_blow', a); out.paidHand = _cb.en.hand.join(); out.paidOn = cardBattleEnergyOf(br).join(); out.orders = _cb.orders.length; out.mod = br._cbMod && br._cbMod.name; out.acted = _cb.acted.has(br); out.inst = _cb.inst.el.fire;
     var ch = QA('#cbFan .cf-chip').filter(function (c) { return c.getAttribute('data-i') === String(bi); })[0]; ch.click(); step(2); cardBattleScreen(); out.shown = _cbEls.popF === br;
     out.own = QA('#cbFan .cf-own').map(function (c) { return (c.dataset.id || c.dataset.kind) + (c.classList.contains('placed') ? '[placed]' : '') + (c.classList.contains('queued') ? '[queued]' : ''); }).join();
-    var pc = Q('#cbFan .cf-own.placed'); out.placedSt = pc ? pc.querySelector('.cb-st').textContent : ''; if (pc) { ptr('pointerdown', mid(pc), pc); ptr('pointerup', mid(pc), pc); } step(2); cardBattleScreen();
+    var pc = Q('#cbFan .cf-own.placed'); out.placedSt = pc ? pc.querySelector('.cb-st').innerText.replace(/\\s+/g, ' ').trim() : ''; if (pc) { ptr('pointerdown', mid(pc), pc); ptr('pointerup', mid(pc), pc); } step(2); cardBattleScreen();
     out.backHand = _cb.en.hand.slice().sort().join(); out.backOn = cardBattleEnergyOf(br).length; out.backTc = _cb.tc.hand.indexOf('heavy_blow') >= 0; out.backOrders = _cb.orders.length; out.backMod = !!br._cbMod; out.backActed = _cb.acted.has(br); out.backInst = _cb.inst.el.fire; out.backOwn = QA('#cbFan .cf-own.placed').length;
     _cb.en.hand = ['ice']; _cb.tc.hand.push('perfect_block'); out.guard = cardBattlePlay(cp, 'chance', 'perfect_block', null); out.guardOn = [_cb.acted.has(cp), !!cp._cbBlock, !!_cb.guarded].join();
     out.guardBack = cardBattleTcRefund(cp, 'perfect_block'); out.guardOff = [_cb.acted.has(cp), !!cp._cbBlock, !!_cb.guarded, _cb.en.hand.join()].join();
@@ -183,6 +183,38 @@ const BATTLE = body => `window.__errs = []; window.addEventListener('error', fun
             same(TB.adrYes, true, 'one order taken back: then it can be'); same(TB.adrAfter, '0,true,1,3', 'one action point, its one order, the three energy cards in the hand'); same(TB.ended, true, 'END TURN'); same(TB.afterEnd, 0, 'nothing to take back');
         });
     }
+
+    // THE ATTACKS TOO (the owner, 2026-12-05: "The attacks also need to draw from the energy from the hand and be applicable or selectable [...] in the turn view"; the Ultimate as well: "Both attacks")
+    const AT = realPage('dev&testchamber&engine=3d&battles=cards&instinct', BATTLE(`
+    var by = function (r) { return _cbSquad().filter(function (f) { return f.role === r; })[0]; }, br = by('brawler'), sn = by('sniper'), bi = _cb.squad.indexOf(br), E = _cb.en;
+    var bq = _cbSq(br), tk = {}; _cb.slots.forEach(function (v) { tk[cardHexKey(v.x, v.y)] = 1; });
+    out.near = cardHexNb(bq[0], bq[1]).some(function (h) { if (tk[cardHexKey(h[0], h[1])]) return false; _cb.slots.set(a, { x: h[0], y: h[1] }); a.x = a.targetX = h[0]; a.y = a.targetY = h[1]; return _cbCanHit(br, a, 'basic', null); });
+    var evolve = function (f) { var k = Object.keys(EVOLUTIONS).filter(function (k) { var e = EVOLUTIONS[k]; return !e.legacy && e.role === f.role && e.element !== 'water'; })[0]; f.evolved = k; f.element = EVOLUTIONS[k].element; f._moltAt = -9999; energyFill(f); return k; };   /* (evolved: its attacks cost energy and it has an Ultimate) */
+    out.forms = evolve(br) + ',' + evolve(sn); step(1);
+    var mv = cardBattleCards(br).filter(function (c) { return c.kind === 'move'; })[0]; out.mvId = mv && mv.id; var n = cardBattleCost(br, 'move', mv.id); out.n = n;
+    var own = function (f, k) { var r = []; for (var i = 0; i < k; i++) r.push(f.element); return r; };
+    E.on.clear(); if (n > 1) E.on.set(br, own(br, n - 1)); E.hand = ['ice']; step(1);
+    var c = cardBattleCards(br).filter(function (x) { return x.kind === 'move'; })[0]; out.mvReady = c.ready; out.mvSt = c.st;
+    E.hand = []; c = cardBattleCards(br).filter(function (x) { return x.kind === 'move'; })[0]; out.mvNo = [c.ready, c.st].join('|'); out.mvWhy = cardBattlePlay(br, 'move', mv.id, a); out.mvWhySay = _cb.say && _cb.say.text;
+    E.hand = ['ice']; cardBattleScreen(); var ch = QA('#cbFan .cf-chip').filter(function (x) { return x.getAttribute('data-i') === String(bi); })[0]; if (ch) ch.click(); step(2); cardBattleScreen();
+    var fc = QA('#cbFan .cf-own').filter(function (x) { return x.dataset.kind === 'move'; })[0]; out.fanReady = !!fc && fc.classList.contains('ready'); var fs = fc && (fc.querySelector('.cf-st') || fc.querySelector('.cb-st')); out.fanSt = fs ? fs.innerText.replace(/\\s+/g, ' ').trim() : ''; out.fanCut = !!fs && (fs.scrollWidth > fs.clientWidth + 1 || fs.scrollHeight > fs.clientHeight + 1);
+    out.ordered = cardBattlePlay(br, 'move', mv.id, a); out.oHand = E.hand.join(); out.oOn = cardBattleEnergyOf(br).length; out.oOrders = _cb.orders.length;
+    cardBattleUnorder(br); out.uHand = E.hand.join(); out.uOn = cardBattleEnergyOf(br).length; out.uOrders = _cb.orders.length;
+    var u = cardBattleCost(sn, 'ult'); out.u = u; E.on.clear(); E.on.set(sn, own(sn, u - 2)); E.hand = ['fire', 'ice']; step(1);
+    var uc = cardBattleCards(sn).filter(function (x) { return x.kind === 'ult'; })[0]; out.ulReady = uc.ready; out.ulSt = uc.st;
+    E.hand = ['fire']; uc = cardBattleCards(sn).filter(function (x) { return x.kind === 'ult'; })[0]; out.ulNo = [uc.ready, uc.st].join('|');
+    E.hand = ['fire', 'ice']; out.ulOrdered = cardBattlePlay(sn, 'ult', null, a); out.ulHand = E.hand.join(); out.ulOn = cardBattleEnergyOf(sn).length;
+    cardBattleUnorder(sn); out.ulBack = [E.hand.slice().sort().join(), cardBattleEnergyOf(sn).length].join('|');`));
+    if (AT) check('THE ATTACKS TOO (the owner, 2026-12-05: "The attacks also need to draw from the energy from the hand and be applicable or selectable"; "Both attacks"): the Secondary and the Ultimate count the hand\'s energy, light up in the fan, pay from both and give the hand\'s back when taken back', () => {
+        same(AT.threw, undefined, 'threw'); same((AT.errs || []).length, 0, 'page errors: ' + (AT.errs || []).join(' | ')); same(AT.near, true, 'an ant beside the Brawler'); ok(!!AT.mvId && AT.n >= 1, 'the Brawler (' + AT.forms + ') Secondary ' + AT.mvId + ' costs ' + AT.n);
+        same(AT.mvReady, true, 'its Secondary ready with ' + (AT.n - 1) + ' on it and 1 in the hand'); same(AT.mvSt, AT.n + ' ENERGY · 1 FROM HAND', 'what it says');
+        same(AT.mvNo, 'false|' + (AT.n - 1) + '/' + AT.n + ' ENERGY', 'the hand empty: not ready'); same(AT.mvWhy, false, 'not ordered'); ok(/NEEDS \d+ ENERGY · HAS \d+/.test(AT.mvWhySay || ''), 'why: ' + AT.mvWhySay);
+        same(AT.fanReady, true, 'lit up in the fan (the turn view)'); same(AT.fanSt, AT.n + ' ENERGY · 1 FROM HAND', 'the fan\'s band'); same(AT.fanCut, false, 'the band not cut');
+        same(AT.ordered, true, 'ordered'); same(AT.oHand, '', 'the hand\'s card spent'); same(AT.oOn, 0, 'the Brawler\'s spent'); same(AT.oOrders, 1, 'its order');
+        same(AT.uHand, 'ice', 'taken back: the hand\'s card back in the hand'); same(AT.uOn, AT.n - 1, 'its own back on it'); same(AT.uOrders, 0, 'no order');
+        same(AT.ulReady, true, 'the Mage\'s Ultimate (' + AT.u + ') ready with ' + (AT.u - 2) + ' on it and 2 in the hand'); same(AT.ulSt, AT.u + ' ENERGY · 2 FROM HAND', 'what it says'); same(AT.ulNo, 'false|' + (AT.u - 1) + '/' + AT.u + ' ENERGY', 'one in the hand: not ready');
+        same(AT.ulOrdered, true, 'ordered'); same(AT.ulHand, '', 'both hand cards spent'); same(AT.ulOn, 0, 'its own spent'); same(AT.ulBack, 'fire,ice|' + (AT.u - 2), 'taken back: the hand\'s two to the hand, its own to it');
+    });
 
     console.log('\n' + (failures ? failures + ' FAILED' : 'all passed'));
     process.exit(failures ? 1 : 0);

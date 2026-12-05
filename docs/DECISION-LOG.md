@@ -14,6 +14,16 @@ This is the index for significant approved design and technical decisions. Detai
 
 Decisions made before 2026-11-01's framework have not been migrated: their rules remain in the current feature documents, `CHANGELOG.md` and `OPEN-QUESTIONS.md`. The entries below start with the framework itself and the card decisions made the same day; add new ones as the framework is used.
 
+## DECISION: A follower's Secondary and Ultimate are paid from its energy and the hand's together
+
+- **Date:** 2026-12-05 · **Branch/build:** `claude/friendly-thompson-w581x0`, build `2026-11-17gr`
+- **Status:** the owner's ask and answer approved; **implemented and verified** (`tests/cardfan.js`); the order of paying the agent's, **provisional** (`INSTINCT-BATTLES.md` §11.16).
+- **Context:** build `2026-11-17go` let the hand pay for tactic cards only; a Secondary or an Ultimate still needed all its energy on the follower (§2.7: the Ultimate "kept on the follower").
+- **Decisions** (the owner): "The attacks also need to draw from the energy from the hand and be applicable or selectable, that's the word, in the turn view"; asked whether the Ultimate as well: "Both attacks".
+- **Alternatives:** the Secondary only, the Ultimate still built up on the follower (offered, not chosen).
+- **Supersedes:** §2.7's "kept on the follower" for the Ultimate.
+- **Docs/code:** `INSTINCT-BATTLES.md` §2.7, §9.14, §11.16; `FACILITY-CIRCUIT.md` §4 RI; `CHANGELOG.md` build `2026-11-17gr`; `js/cardbattle.js`, `js/cardfan.js`, `game.html`; `tests/cardfan.js`.
+
 ## DECISION: A tactic card is paid from the follower's energy and the hand's together; a placed tactic card can be taken back until END TURN
 
 - **Date:** 2026-12-05 · **Branch/build:** `claude/friendly-thompson-w581x0`, build `2026-11-17go`

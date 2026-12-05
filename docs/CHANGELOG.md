@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-05
 
+### Build `2026-11-17gr` · branch `claude/friendly-thompson-w581x0` · a follower's Secondary and Ultimate pay from the hand too
+- **The ask** (the owner, 2026-12-05): "The attacks also need to draw from the energy from the hand and be applicable or selectable, that's the word, in the turn view"; the Ultimate as well: "Both attacks".
+- **What changed:** a Secondary or an Ultimate is ready (lit in the fan and the pop-up) when the follower's energy and the hand's energy cards together cover its cost, and is paid from both, the follower's first. Its band says `2 ENERGY · 1 FROM HAND`; short, `3/8 ENERGY`, counting the hand. An order taken back gives the hand's cards back to the hand. A long band on a follower's own card in the fan is set smaller on two lines. §2.7's "kept on the follower" for the Ultimate is superseded.
+- `js/cardbattle.js` (`_cbEnHandPays`, `_cbOrder`, `cardBattleCards`), `js/cardfan.js` (the long band), `game.html` (its face); `docs/INSTINCT-BATTLES.md` §2.7, §3, §9.14, §11.15 and 16; `docs/FACILITY-CIRCUIT.md` §4 RI (the robots' gap).
+- **Verified:** `tests/cardfan.js`, THE ATTACKS TOO (a real browser), and the suites it touches. Paying the follower's energy first is the agent's reading, provisional. Not playtested on an iPad.
+
 ### Build `2026-11-17go` · branch `claude/friendly-thompson-w581x0` · the hand pays for a tactic card too, and a placed tactic card can be taken back
 - **The asks** (the owner, 2026-12-05): "whenever you're in a card battle and you have one energy on a follower and one energy in your hand, the card, the tactic card, should light up and use your energy if it's equipped or if it's used on a follower"; then "make it to where you can refund your tactic cards if you decide you don't want to use them. So whenever you use them on a follower, you then see it in the followers little action menu, and you can refresh it or refund it there, and the energy spent on it this turn will be returned to the hand."
 - **The hand pays too:** a tactic card's cost is paid from the follower's energy and the hand's energy cards together; the card lights when the two cover it and says `2 ENERGY · 1 FROM HAND`. A cost of 3 finds its own element's card in either. A follower's own Secondary and Ultimate still pay from its own energy alone.
