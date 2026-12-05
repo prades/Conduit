@@ -60,7 +60,7 @@ The owner, 2026-12-05: "we're going to seriously need to do some character devel
 4. **The scripted save:** the robot's creatures hit hard; the Crystal freezes the fight, lends a tactic card, shows where to play it.
 5. **Instinct:** pressing forward has filled Instinct; spend it on an upgrade and knock the last creature out.
 
-**The interview's fourth round (2026-12-05):** the owner approved the five turns above ("Yes keep it going"). **The Crystal lends COUNTER** at turn 4. **The first pack's shiny rare card is ELEMENTAL SURGE.** **The fire Carrier sends two Quillstones** (kept low level for the lesson; the level not decided). **The begging is one scene**: the Crystal gives in and hands over **both** followers at once.
+**The interview's fourth round (2026-12-05):** the owner approved the five turns above ("Yes keep it going"). **The Crystal lends COUNTER** at turn 4. **The first pack's shiny rare card is ELEMENTAL SURGE.** **The fire Carrier sends two Quillstones** (kept low level for the lesson; the level not decided). **The begging is one scene, and the Crystal gives the followers one at a time** (the owner, correcting: "I meant to say that Crystal gives you cards one at a time"): it gives one, you beg again for the third.
 
 **Not decided:** the Quillstones' level; the words of every line (the agent drafts, the owner approves).
 
