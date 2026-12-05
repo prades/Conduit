@@ -1665,8 +1665,8 @@ function _cbNextOrder() {
 //   SHUFFLE   costs the cube's option for the round (its one action: _cb.youActed), not a follower's.
 //   MODIFIES  an attack card of the hand (HEAVY BLOW, GUARD BREAK, QUICK STEP, TAG TEAM, ELEMENTAL SURGE, OVERCHARGE) is no attack of its own (the owner, 2026-12-05: "The tactics should just
 //             modify the basic attacks. They aren't attacks in and of themselves"): it is put on the follower (f._cbArm) and its next Basic is played as that card. One at a time on a follower.
-// THE AGENT'S, PROVISIONAL: the card stays on its follower until its Basic strikes (a Basic that only walked keeps it; so does the next round). The switch CARD_BATTLE.handNow off, step 4 is as
-// it was built (its checks run so).
+//             It can be put on a follower only while an enemy stands in reach of its Basic (QUICK STEP: one it can walk to and strike), and it lasts the round: not struck with by the round's
+//             end, it is gone (the owner, 2026-12-05). The switch CARD_BATTLE.handNow off, step 4 is as it was built (its checks run so).
 CARD_BATTLE.handNow = true;
 function handNowOn() { return CARD_BATTLE.handNow === true && planOn() && cardBattleDeckOn(); }
 function _cbHandPlay(f, kind, id, target) {
@@ -1677,6 +1677,7 @@ function _cbHandPlay(f, kind, id, target) {
     const C = kind === "chance" ? CARD_CHANCE[id] : null, live = _cb.foes.filter(_cbFoeOk);
     const foe = null, arms = !!C && !C.self;   // (an attack card is no attack of its own: it is put on the follower and changes its next Basic)
     if (arms && f._cbArm) return say("IT ALREADY CARRIES " + (CARD_CHANCE[f._cbArm] ? CARD_CHANCE[f._cbArm].name : "A CARD"));
+    if (arms && !live.some(e => _cbCanHit(f, e, "basic", null) || (C.step && (() => { const P = cardBattlePreview(f, "chance", id, e); return !!P && P.text === "MOVES IN, THEN HITS"; })()))) return say("NO ENEMY IN ITS REACH");   // (only with a target its Basic can strike now: the owner, 2026-12-05; QUICK STEP: one it can walk to and strike)
     const paid = _cbEnPay(f, kind, id); if (paid === null) return say(_cbEnWhy(f, kind, id));
     const tc = kind === "chance" ? id : kind; if (!_cbTcSpend(tc)) { _cbEnRefund(f, paid); return say("NOT IN THE HAND"); }
     if (arms) { f._cbArm = id; _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 " + C.name + " \u00b7 ON ITS NEXT BASIC ATTACK", until: _cbF() + 120 }; if (typeof elementEffects !== "undefined") elementEffects.push({ type: "ring", x: f.x, y: f.y, radius: 0.8, color: "#ffe733", life: 30 }); _cbRefresh(); return true; }
@@ -1692,7 +1693,7 @@ function _cbEnAutoAll() {   // END TURN: every energy card still in the hand goe
     let best = null; for (const f of _cbSquad()) if (f && _cbConduitOk(f) && (!best || (f.level || 1) > (best.level || 1))) best = f;
     if (best) for (const el of E.hand.slice()) cardBattleAttach(el, best);
 }
-function _cbHandDiscard() { const T = _cb.tc; if (!T) return; for (const id of T.hand) if (id !== "shuffle") T.used.push(id); T.hand = []; }   // (the SHUFFLE card is nobody's: it comes again by itself when it is needed, _cbShuffleCheck)
+function _cbHandDiscard() { const T = _cb.tc; if (!T) return; for (const id of T.hand) if (id !== "shuffle") T.used.push(id); T.hand = []; for (const f of _cbSquad()) if (f) f._cbArm = null; }   // (and a card put on a follower and not struck with is gone with the round: the owner, 2026-12-05, "it won't save it for the next round")   // (the SHUFFLE card is nobody's: it comes again by itself when it is needed, _cbShuffleCheck)
 // ENERGY IN THE HAND, STEP 3 (build 2026-11-17fs; docs/INSTINCT-BATTLES.md §2.2, §2.3, §2.7a, §9 step 3; the owner, 2026-12-04: "Step 3"). With CARD_BATTLE.energy (the same ?instinct switch):
 //   THE HAND     a shared hand of energy cards, one drawn at the start of each of your rounds (one more for each ENERGY upgrade of Instinct), from THE POOL: the run's energy stock and the energy
 //                cards the squad wears, as copies (nothing is consumed; the deck the player builds is step 4; an empty pool takes the used cards back, in place of step 4's SHUFFLE card).

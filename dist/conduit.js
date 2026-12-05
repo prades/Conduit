@@ -30865,6 +30865,8 @@ function _cbHandPlay(f, kind, id, target) {
     const foe = null, arms = !!C && !C.self;
     if (arms && f._cbArm)
         return say("IT ALREADY CARRIES " + (CARD_CHANCE[f._cbArm] ? CARD_CHANCE[f._cbArm].name : "A CARD"));
+    if (arms && !live.some(e => _cbCanHit(f, e, "basic", null) || (C.step && (() => { const P = cardBattlePreview(f, "chance", id, e); return !!P && P.text === "MOVES IN, THEN HITS"; })())))
+        return say("NO ENEMY IN ITS REACH");
     const paid = _cbEnPay(f, kind, id);
     if (paid === null)
         return say(_cbEnWhy(f, kind, id));
@@ -30933,7 +30935,9 @@ function _cbEnAutoAll() {
 function _cbHandDiscard() { const T = _cb.tc; if (!T)
     return; for (const id of T.hand)
     if (id !== "shuffle")
-        T.used.push(id); T.hand = []; }
+        T.used.push(id); T.hand = []; for (const f of _cbSquad())
+    if (f)
+        f._cbArm = null; }
 CARD_BATTLE.energy = typeof ENGINE_PLAN !== "undefined" && !!ENGINE_PLAN && ENGINE_PLAN.instinct === true;
 const ENERGY_HAND = { draw: 1, max: 6, boost: 0.1 };
 const ENERGY_COSTS = { quillstone: [2, 8], embercowl: [1, 9], thermite: [1, 7], electroskink: [2, 8], staticorb: [3, 7], thunderhead: [2, 8], hovershell: [1, 6], maw: [2, 9], rimestar: [2, 8], igloo: [2, 7], mimic: [3, 8], voidstar: [2, 9], gooproxy: [1, 6], jellyram: [2, 6], hornshell: [2, 7], hammerslug: [1, 7], seeper: [3, 8], rotshard: [1, 7], blightspider: [1, 7], sundew: [1, 7], shrub: [2, 6], coralcrab: [2, 5], hydrastone: [2, 9], tidestrider: [2, 7], divepod: [2, 7] };
