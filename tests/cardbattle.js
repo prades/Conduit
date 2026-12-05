@@ -2363,7 +2363,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         const cb = rd('js/cardbattle.js'), core = rd('js/corehud.js'), fan = rd('js/cardfan.js'), html = rd('game.html');
         ok(/!\(typeof hudSlim === "function" && hudSlim\(\)\)\) ours\.push\(player\)/.test(cb), 'no enemy of a battle goes for the cube when slim');
         ok(/classList\.toggle\("core-slim", slim\)/.test(core) && /body\.core-slim #coreHud > :not\(\.core-slab\) \{ display: none !important; \}/.test(html), 'THE CORE keeps only its slab');
-        ok(/cubeOpenSet\(shown \? !cubeIsOpen\(\) : false\)/.test(fan) && /if \(!open\) for \(const s of C\.querySelectorAll\("\.cb-enh \.cb-card"\)\)/.test(fan), 'YOU\'s plate opens the four in place of the hand');
+        ok(/cubeOpenSet\(shown \? !cubeIsOpen\(\) : false\)/.test(fan) && /if \(you\) _cf\.view = open \? "own" : "hand";/.test(fan) && /if \(_cf\.view === "hand"\) for \(const s of C\.querySelectorAll\("\.cb-enh \.cb-card"\)\)/.test(fan), 'YOU\'s plate opens the four in place of the hand');
     });
 
     check('DRAG THE ROSTER PLATE TO MOVE (the owner, 2026-12-05: "drag the roster card to the tile [...] it will light up all the tiles that the creature can go to"; "Remove the card"): a plate is lifted only in your round, for one of yours still with its action and a pace, never the cube; the fan shows no MOVE card; a plate\'s drag lights the MOVE drag\'s tiles and is let go as a MOVE order', () => {
@@ -2371,7 +2371,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             const T0 = _cb.turn; _cb.turn = { who: 'foe' }; o.notYours = cardBattleDragUnit({ clientX: 0, clientY: 0 }, f, null); _cb.turn = T0; o.squares = cardBattleWalkSquares(f).length; cardBattleReset(); return o; })()`);
         same(r.cube, false, 'the cube\'s plate is not lifted'); same(r.spent, false, 'one with its order'); same(r.notYours, false, 'out of your round'); ok(r.squares > 0, 'tiles to light: ' + r.squares);
         const fan = rd('js/cardfan.js'), cb = rd('js/cardbattle.js'), cs = rd('js/cardshapes.js');
-        ok(/if \(s\.dataset\.kind === "walk"\) continue;/.test(fan), 'no MOVE card in the fan'); ok(/closest\("\.cf-chip\[data-i\]"\)/.test(fan) && /cardBattleDragUnit\(e, f, ch\)/.test(fan), 'a plate pressed and moved is lifted; a tap stays a tap');
+        ok(/s\.dataset\.kind !== "walk"\);/.test(fan), 'no MOVE card in the fan'); ok(/closest\("\.cf-chip\[data-i\]"\)/.test(fan) && /cardBattleDragUnit\(e, f, ch\)/.test(fan), 'a plate pressed and moved is lifted; a tap stays a tap');
         ok(/_cbDrag = \{ f, kind: "walk", id: null,[^}]*plate: true \}/.test(cb), 'the lifted plate is the MOVE drag (its tiles lit, js/cardshapes.js _csDrawWalk; let go, a MOVE order)'); ok(/ctx\.globalAlpha = 0\.38 \* br/.test(cs), 'the tiles lit plainly');
     });
 

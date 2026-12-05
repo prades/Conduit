@@ -2255,7 +2255,7 @@ function _cbDragStart(ev) {
     if (typeof window !== "undefined" && window.addEventListener) { window.addEventListener("pointermove", _cbDragMove, true); window.addEventListener("pointerup", _cbDragEnd, true); window.addEventListener("pointercancel", _cbDragCancel, true); }
 }
 // DRAG THE ROSTER PLATE TO MOVE (the owner, 2026-12-05: "whenever you want to move your creature, it's all you have to do is drag the roster card to the tile that you want it to go, and it will
-// light up all the tiles that the creature can go to whenever you start to drag"; then, of the MOVE card: "Remove the card"; build 2026-11-17gp): a follower's plate in the fan (js/cardfan.js), pressed
+// light up all the tiles that the creature can go to whenever you start to drag"; then, of the MOVE card: "Remove the card"; build 2026-11-17gq): a follower's plate in the fan (js/cardfan.js), pressed
 // and moved, is lifted as its MOVE card was: every hex it can walk to this round lit (js/cardshapes.js _csDrawWalk), the one under the finger gold; let go there, it is its MOVE order. Only in your
 // round, nothing being played out, the follower still with its action and a pace. The MOVE card itself is no longer shown in the fan (the order is the same).
 function cardBattleDragUnit(ev, f, el) {
