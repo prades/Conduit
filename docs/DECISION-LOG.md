@@ -4295,7 +4295,7 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Decision (the owner's), of three options: **"Also replace the 34 stat cards"** (passed over: cut the 33 and rewrite only the seventeen chance-and-seconds effects, keeping the stat cards; only build the cut now), the agent drafting the table first.
 - The draft: `EQUIP-CARDS-REWORK.md` (every element and species card's proposed battle effect, in turns, hexes, blocks, energy and statuses; six open questions). Every number provisional; nothing built until the owner answers.
 
-## DECISION: Formations are a grid you drag followers on, and the battle starts them on those hexes (2026-12-05, build `2026-11-17gw`, branch `claude/zen-cerf-3m8mq5`)
+## DECISION: Formations are a grid you drag followers on, and the battle starts them on those hexes (2026-12-05, build `2026-11-17gz`, branch `claude/zen-cerf-3m8mq5`)
 - Context: build `2026-11-17gv` gave each formation three places (FRONT, MIDDLE, BACK) that only set the line's order. The owner, 2026-12-05: "in the formations, you should be able to move the tiles around in a grid, and that's the way they will spawn inside of a battle".
 - Decision (the owner's): a grid on which the followers are moved; the battle starts them as placed. The three places are superseded.
 - The agent's choices, provisional: the grid 5 deep by 3 across; dragged (a tap then a tap kept); onto a taken hex the two swap; off the grid it comes off; the grid's top row the side away from the battle's camera; the cube not on the grid.

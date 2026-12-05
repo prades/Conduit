@@ -262,7 +262,7 @@ function cardBattleTick() {
         const live = _cb.foes.some(_cbFoeIn);   // (one held inside one of yours is still in it: §2.64)
         if (cardBattleActive()) {
             const squad = _cbSquad(), away = typeof player !== "undefined" && Math.hypot(player.x - _cb.cx, player.y - _cb.cy) > CARD_BATTLE.leave;
-            if (!live || !cardBattleOn() || (typeof player !== "undefined" && (player.dead || player.health <= 0)) || (_cb.phase === "on" && (!squad.length || away))) cardBattleEnd();
+            if (!live || !cardBattleOn() || (typeof player !== "undefined" && (player.dead || player.health <= 0)) || (_cb.phase === "on" && (!squad.length || away))) { const down = live && _cb.phase === "on" && !squad.length; cardBattleEnd(); if (down) cardBattleSquadDownHome(); }
         }
         if (_cb.phase === "walk" && el >= CARD_BATTLE.walk) { _cb.phase = "black"; _cb.t = f; }
         else if (_cb.phase === "black") {
@@ -311,6 +311,17 @@ function _cbKillText() {
     if (typeof floatingTexts === "undefined" || typeof killXp !== "function") return;
     for (const a of _cb.foes) { if (!a || !a.dead || a._cbXpSaid) continue; a._cbXpSaid = true; if (a.noReward || (typeof killXpShows === "function" && !killXpShows(a))) continue;
         const n = killXp(a); if (n > 0) floatingTexts.push({ world: true, x: a.x, y: a.y, text: "+" + n + " XP", color: "#ffe733", size: CARD_BATTLE.killText.size, life: CARD_BATTLE.killText.life, vy: -0.02, _cbBig: true }); }
+}
+// THE WHOLE SQUAD DOWN, BACK TO THE CRYSTAL WITH YOU (build 2026-11-17gw; the owner, 2026-12-04, docs/DEALT-CARDS.md §6.4.72: "Back to the Crystal with you"; passed over: as today, a cost;
+// *changes* CARD-BATTLES.md §2.23): in the Instinct game (nothing hurts the cube, hudSlim) the cube is set down by the Crystal as a knock-back puts it there (js/game.js), with nothing paid from the
+// Crystal; the fallen rejoin there at once (js/party.js partyFallenTick). Elsewhere the game's own fall as before.
+function cardBattleSquadDownHome() {
+    if (!(typeof hudSlim === "function" && hudSlim()) || typeof player === "undefined" || !player || typeof crystal === "undefined" || !crystal) return false;
+    player.x = player.targetX = player.visualX = crystal.x + 2; player.y = player.targetY = player.visualY = crystal.y; player.fpPath = null;
+    if (typeof PLAYER_RESPAWN_GRACE !== "undefined") player.invuln = PLAYER_RESPAWN_GRACE;
+    if (typeof battleViewDrop === "function") battleViewDrop();
+    if (typeof floatingTexts !== "undefined") floatingTexts.push({ x: typeof canvas !== "undefined" ? canvas.width / 2 : 0, y: typeof canvas !== "undefined" ? canvas.height / 2 - 60 : 0, text: "\u25c8 YOUR SQUAD IS DOWN \u00b7 BACK TO THE CRYSTAL", color: "#ffaa33", life: 110, vy: -0.25, size: 14 });
+    return true;
 }
 function cardBattleEnd() { if (_cb.phase === "off" || _cb.phase === "end") return false; _cb.fights = (_cb.fights || 0) + 1; _cb.intro = null; _cbBlockClear(); _cbFocusClear(); _cbFoeBlockClear();   // (_cb.fights: the battles over, for SOAKED's roll, _cbSoakLoses)
     if (_cb.antStart) { _cb.antStart = false; _cbAnts.at = _cbF(); _cbAnts.place = _cbAntPlace(); }   // (THE ANTS' LIMIT, §2.84: its 5 minutes from here, and the place it left you in)
@@ -988,7 +999,13 @@ _cb.acted = new Set();
 // attacks as a pop-up [...] whenever you select the attack, it rotates or does some sort of like switch in to the next follower"; asked, "Play right away" and no going back, the card dragged onto an
 // enemy, the pop-up at the bottom centre): your round goes through your squad in its order, the first still up that has not had its card; the pop-up shows that one's cards; a card played, it plays
 // out at once, and the pop-up switches in the next.
-function _cbSpent(f) { return !!f && _cb.acted.has(f) && !(f._cbExtra > 0); }   // its action point spent (a second one, ADRENALINE or DOUBLE TIME, step 5: not yet)
+// INSTINCT LEVEL 5, ONE MORE ACTION POINT FOR THE SQUAD (build 2026-11-17gw; the owner, 2026-12-04, docs/DEALT-CARDS.md §6.4.35: "at level 5 the squad has one extra action point a turn for the
+// rest of the battle"): _cb.instAp is 1 at the start of each of your rounds once Instinct is at level 5. Any follower that has its order may take one more from it; a follower's own second point
+// (ADRENALINE, DOUBLE TIME, COVERING FIRE's free MOVE: f._cbExtra) is spent first, and an order taken back gives the squad's point back to the squad (f._cbInstAp counts it on the follower).
+function _cbSecondOk(f) { return !!f && (f._cbExtra > 0 || _cb.instAp > 0); }
+function _cbSecondUse(f) { if (f._cbExtra > 0) f._cbExtra--; else if (_cb.instAp > 0) { _cb.instAp--; f._cbInstAp = (f._cbInstAp || 0) + 1; } }
+function _cbSecondBack(f) { if (f._cbInstAp > 0) { f._cbInstAp--; _cb.instAp = (_cb.instAp || 0) + 1; } else f._cbExtra = (f._cbExtra || 0) + 1; }
+function _cbSpent(f) { return !!f && _cb.acted.has(f) && !_cbSecondOk(f); }   // its action point spent (a second one, ADRENALINE or DOUBLE TIME, step 5: not yet)
 function _cbCurrent() { if (!_cb.turn) return null; if (_cbConduitIds().length && _cbYouTurn()) return player;   /* (THE CUBE FIRST, with its Conduit cards: docs/DEALT-CARDS.md §2.17) */ for (const f of _cbSquad()) if (!_cbSpent(f)) return f; return _cbYouTurn() ? player : null; }   // (your followers in the squad's order, then the Gunslinger: §2.66)
 function _cbAfterAct(f0) {
     if (_cb.playing) { if (!_cb.foes.some(_cbFoeIn)) { _cb.playing = false; _cb.playLoop = false; _cb.orders.length = 0; _cb.turn = { who: "you", t0: f0 }; return; } if (!_cb.playLoop) _cbNextOrder(); return; }   // (THE PLANNED TURN: the next order; an instant card ends inside the loop, which goes on by itself)
@@ -1110,11 +1127,11 @@ function _cbSmashTick(T, f0) {
     if (f0 - T.last >= C.beat || !live) _cbAfterAct(f0);
 }
 function _cbYourTurn() {
-    _cbTcPlacedClear(); _cb.acted.clear(); _cb.youActed = false; _cb.guarded = false; if (typeof cubeOptionsRound === "function") cubeOptionsRound(); _cb.tag = null; _cb.conduitPick = null; if (_cb.inst) _cb.inst.el = {}; _cb.orders = []; _cb.playing = false; _cb.playLoop = false; _cb.popPick = null; _cbBlockClear();   // (BLOCK lasts until that follower's next turn: §2.83)
+    _cbTcPlacedClear(); _cb.acted.clear(); _cb.youActed = false; _cb.guarded = false; if (typeof cubeOptionsRound === "function") cubeOptionsRound(); _cb.tag = null; _cb.conduitPick = null; if (_cb.inst) _cb.inst.el = {}; _cb.orders = []; _cb.playing = false; _cb.playLoop = false; _cb.popPick = null; _cbBlockClear(); _cb.instAp = instinctOn() && _cb.inst && _cb.inst.level >= INSTINCT.top ? 1 : 0; for (const f of _cbSquad()) if (f) f._cbInstAp = 0;   // (BLOCK lasts until that follower's next turn: §2.83; INSTINCT LEVEL 5: the squad's action point, _cbSecondOk)
     for (const [f, c] of _cb.charge) { if (!_cbAlive(f)) { _cb.charge.delete(f); continue; } c.left--; if (c.left > 0 && !CARD_BATTLE.showAll) _cb.acted.add(f); }   // (still charging: its turn is a moment of CHARGING, _cbWaitBeat; charged: it fires at its turn. It passed unseen before build 2026-11-17fb)
     _cb.round++;
     if (cardBattleEnergyOn()) _cbEnDraw(ENERGY_HAND.draw + _cb.en.draw);   // (ENERGY IN THE HAND: the round's draw)
-    if (cardBattleDeckOn()) { _cbTcDraw(DECK_HAND.draw + _cb.tc.draw - (_cb.tc.short || 0)); _cb.tc.short = 0; _cbShuffleCheck(); if (typeof player !== "undefined" && player) _cb.popPick = player; }   // (THE DECK: the round's tactic cards; the SHUFFLE card once a kind has run out; the round opens on you and your hand, the followers then in any order: INSTINCT-BATTLES.md §2.4 rule 13a, the owner, 2026-12-04)
+    if (cardBattleDeckOn()) { _cbTcDraw(DECK_HAND.draw + _cb.tc.draw - (_cb.tc.short || 0) + (_cbStyleWorn("sleight") ? 1 : 0) + (_cb.round === 1 && _cbStyleWorn("lucky_draw") ? 1 : 0));   /* (SLEIGHT: one more a round; LUCKY DRAW: one more, once a battle, in the opening hand: THE STYLE CARDS ON THE HAND) */ _cb.tc.short = 0; _cbShuffleCheck(); if (typeof player !== "undefined" && player) _cb.popPick = player; }   // (THE DECK: the round's tactic cards; the SHUFFLE card once a kind has run out; the round opens on you and your hand, the followers then in any order: INSTINCT-BATTLES.md §2.4 rule 13a, the owner, 2026-12-04)
     if (_cb.round > 1) for (const m of _cb.cd.values()) for (const id in m) if (m[id] > 0) m[id]--;
     if (_cb.round > 1) for (const f of _cbSquad()) if (f && f._cbVirulent > 0) f._cbVirulent--;   // (VIRULENCE, step 5: its turns, one a round)
     if (_cb.round > 1) _cbStatusTurn("foes");   // (the enemies' turn over: a turn on the statuses, §2.52)
@@ -1151,7 +1168,7 @@ function cardBattlePlay(f, kind, id, target, fire) {
     if (kind === "chance" && cardBattleDeckOn() && !_cb.playing) return _cbTcPlace(f, id, target);   // (A TACTIC CARD FROM THE HAND, step 5: placed at once, free of the action point; an attack card the twist on its next basic hit)
     if (planOn() && !_cb.playing) return _cbOrder(f, kind, id, target);   // (THE PLANNED TURN: held, played at END TURN)
     if (!f || f.dead || !(f.health > 0) || _cbSquad().indexOf(f) < 0 || (!_cb.playing && f !== _cbCurrent())) return false;   // (one card each a round, each in its turn: the squad's order; in a play-out the order's)
-    if (_cb.acted.has(f)) { if (!(f._cbExtra > 0) || _cb.playing) return false; f._cbExtra--; _cb.acted.delete(f); }   // (a second action point, step 5: spent now)
+    if (_cb.acted.has(f)) { if (!_cbSecondOk(f) || _cb.playing) return false; _cbSecondUse(f); _cb.acted.delete(f); }   // (a second action point, step 5: spent now)
     const live = _cb.foes.filter(_cbFoeOk); if (!live.length) return false;
     // A CHANCE CARD (CARD_CHANCE): a guard one is a block with its twist; an attack one is its basic attack with its twist, at once
     let chance = null, held = false;
@@ -1295,8 +1312,11 @@ function _cbNextFoe() {
         if (!prey) continue;
         T.walk = null; T.wi = 0; T.arrived = 0; T.sp = false; T.spOn = false; T.spEnd = 0; T.anc = null; T.lost = 0;
         // HELD BY A STATUS (§2.52): stunned, asleep or frozen, it loses its turn (RUN's last hit too); glitched, it may walk but neither bite nor start its special
-        const held = a.frozen ? "FROZEN" : a.asleep > 0 ? "ASLEEP" : a.stunned > 0 ? "STUNNED" : _cbSoakLoses(a) ? "SOAKED" : null, glitch = a.glitched > 0;   // (SOAKED: a chance, _cbSoakLoses)
-        if (held) { _cbLose(T, held); return; }
+        // SLOWED IS THE SAME FOR ENEMIES (build 2026-11-17gw; the owner, 2026-12-04, docs/FACILITY-CIRCUIT.md §5.11 item 8: "a creature is slowed, not frozen, and a slowed enemy loses an action for
+        // a turn"): a slow that holds it back costs it one turn and is spent on it, as one of yours (_cbHeldSpend); an ice hit slows it in a battle, not freezes it (js/elements.js)
+        const slowHeld = a.slowed > 0 && a.slowFactor < 1;
+        const held = a.frozen ? "FROZEN" : a.asleep > 0 ? "ASLEEP" : a.stunned > 0 ? "STUNNED" : slowHeld ? "SLOWED" : _cbSoakLoses(a) ? "SOAKED" : null, glitch = a.glitched > 0;   // (SOAKED: a chance, _cbSoakLoses)
+        if (held) { if (held === "SLOWED") a.slowed = 0; _cbLose(T, held); return; }
         if (!T.run && !glitch && !pinned && _cbFoeBlocks(a)) {   // ENEMIES BLOCK TOO: its turn is a block (half damage till its next turn), marked on it
             a._cbBlock = true; if (typeof elementEffects !== "undefined") elementEffects.push({ type: "ring", x: a.x, y: a.y, radius: 0.8, color: CARD_BATTLE_BLOCK.col, life: 30 });
             _cbLose(T, "BLOCKS"); return; }
@@ -1346,7 +1366,8 @@ function _cbChargeFire() {   // the follower whose turn it is has its charge don
 }
 function _cbTurnTick() {
     if (_cb.phase !== "on") return;
-    if (typeof cubeOptionsTick === "function") cubeOptionsTick();   // (THE CUBE'S OPTIONS: BOUNTY's pay-out, ADAPT)
+    if (typeof cubeOptionsTick === "function") cubeOptionsTick();
+    _cbStyleTick();   // (THE STYLE CARDS ON THE HAND: SECOND WIND, FINISHER)   // (THE CUBE'S OPTIONS: BOUNTY's pay-out, ADAPT)
     if (_cb.intro) { if (_cbF() - _cb.intro.t0 < CARD_BATTLE.intro.frames) return; _cb.intro = null; }   /* (the attack's moment first: no turn begins and nobody is lined up till it is over) */
     const T = _cb.turn, f0 = _cbF(), C = CARD_BATTLE;
     for (const f of (_cb.squad || [])) if (f && (f.dead || !(f.health > 0))) _cb.out.add(f);   // (down once: out of this battle)
@@ -1634,14 +1655,15 @@ function cardBattleCover(target, source) {   // COVER: the follower that takes t
 //   THE STRIP  under the turn's banner: INSTINCT · LV n · the ticks toward the next as pips. A tick earned says +1 (or +½) over the squad.
 // THE SWITCH: CARD_BATTLE.instinct (js/config.js enginePlan reads the address). Off unless the address had ?instinct from build 2026-11-17fn to fs; THE GAME'S BATTLES since 2026-11-17fu (the owner, 2026-12-04: "Instinct in main no switch"): the plain address over the web has it, ?instinct=off is the way back; the tests turn it on themselves. Every number is the agent's, provisional, but the owner's 3 ticks a level and the half tick.
 CARD_BATTLE.instinct = typeof ENGINE_PLAN !== "undefined" && !!ENGINE_PLAN && ENGINE_PLAN.instinct === true;   // (js/config.js enginePlan reads the address; nothing else does)
-const INSTINCT = { perLevel: 3, status: 0.5, energy: 25, hands: 3, archetype: { brawler: "fire", sniper: "electric", camper: "core" } };
+const INSTINCT = { perLevel: 3, top: 5, status: 0.5, energy: 25, hands: 3, archetype: { brawler: "fire", sniper: "electric", camper: "core" } };
 function _cbInstFresh() { return { ticks: 0, level: 0, pending: 0, el: {}, hand: 0, picks: [] }; }
 _cb.inst = _cbInstFresh();
 function instinctOn() { return CARD_BATTLE.instinct === true && _cb.phase === "on"; }
 function cardBattleInstinct() { const I = _cb.inst || _cbInstFresh(); return { on: instinctOn(), ticks: I.ticks, level: I.level, pending: I.pending, hand: I.hand, el: Object.assign({}, I.el), picks: I.picks.slice(), toNext: INSTINCT.perLevel }; }
 function instinctTick(n, at) {
     if (!instinctOn() || !(n > 0)) return; if (_cb.cube && _cb.cube.showdown === _cb.round) n *= 2;   /* (SHOWDOWN, js/cubeoptions.js) */ const I = _cb.inst; I.ticks += n;
-    while (I.ticks >= INSTINCT.perLevel - 1e-9) { I.ticks -= INSTINCT.perLevel; I.level++; I.pending++; }
+    while (I.level < INSTINCT.top && I.ticks >= INSTINCT.perLevel - 1e-9) { I.ticks -= INSTINCT.perLevel; I.level++; I.pending++; }
+    if (I.level >= INSTINCT.top) I.ticks = 0;   // (THE TOP LEVEL IS 5, build 2026-11-17gw, DEALT-CARDS.md §6.4.35: nothing earned past it)
     if (at && typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: at.x, y: at.y, text: (n >= 1 ? "+" + n : "+\u00bd") + " INSTINCT", color: "#ffe733", size: 11, life: 50, vy: -0.04 });
     _cbRefresh();
 }
@@ -1700,16 +1722,16 @@ function _cbOrder(f, kind, id, target) {   // a card dropped in your round: held
         if (typeof floatingTexts !== "undefined" && typeof player !== "undefined" && player) floatingTexts.push({ world: true, x: player.x, y: player.y, text: "SHUFFLE", color: "#ffe733", size: 13, life: 50, vy: -0.04 });
         _cbRefresh(); return true;
     }
-    if (_cb.acted.has(f)) { if (!(f._cbExtra > 0)) return say("IT HAS ITS ORDER"); }   // (one action point a turn, §2.15; a second one, ADRENALINE or DOUBLE TIME, step 5: spent as the order is given, below)
+    if (_cb.acted.has(f)) { if (!_cbSecondOk(f)) return say("IT HAS ITS ORDER"); }   // (one action point a turn, §2.15; a second one, ADRENALINE or DOUBLE TIME, step 5: spent as the order is given, below)
     if (cardBattleEnergyOn() && cardBattleCost(f, kind, id) > _cbEnCount(f) + _cbEnHandCount(kind)) return say("NEEDS " + cardBattleCost(f, kind, id) + " ENERGY · HAS " + (_cbEnCount(f) + _cbEnHandCount(kind)));   // (ENERGY IN THE HAND; THE HAND PAYS TOO: an attack counts the hand's)
-    const card = cardBattleCards(f).find(c => c.kind === kind && ((kind !== "move" && kind !== "chance") || c.id === id)); if (!card) return false; if (!card.ready && !(card.queued && f._cbExtra > 0 && _cb.acted.has(f))) return card.why ? say(card.why) : false;   // (a card already its order may be ordered again on a second action point, step 5)
+    const card = cardBattleCards(f).find(c => c.kind === kind && ((kind !== "move" && kind !== "chance") || c.id === id)); if (!card) return false; if (!card.ready && !(card.queued && _cbSecondOk(f) && _cb.acted.has(f))) return card.why ? say(card.why) : false;   // (a card already its order may be ordered again on a second action point, step 5)
     if (kind === "walk") { const t = target && target.tile && Number.isFinite(target.x) && Number.isFinite(target.y) ? cardHex(target.x, target.y) : null; if (!t) return say("DROP IT ON A HEX"); if (!(_cb.lay && _cbStepPath(f, t[0], t[1]))) return say("OUT OF ITS REACH"); target = { x: t[0], y: t[1], tile: true }; }
     const live = _cb.foes.filter(_cbFoeOk), aimK = kind === "walk" ? "tile" : (() => { const def = typeof cardShapeDef === "function" ? cardShapeDef(f, kind === "chance" ? "basic" : kind, kind === "chance" ? null : id) : null; return def ? cardShapeAim(def) : "foe"; })();
     const foe = target && live.indexOf(target) >= 0 ? target : null, inReach = foe ? _cbCanHit(f, foe, kind === "chance" ? "basic" : kind, kind === "chance" ? null : id) : false;
     const paid = cardBattleEnergyOn() ? _cbEnPay(f, kind, id) : []; if (paid === null) return say(_cbEnWhy(f, kind, id));   // (paid as the order is given)
     let tc = null; if (cardBattleDeckOn() && (kind === "chance" || kind === "block" || kind === "shuffle")) { tc = kind === "chance" ? id : kind; if (!_cbTcSpend(tc)) { _cbEnRefund(f, paid); return say("NOT IN THE HAND"); } }   // (THE DECK: the hand's card leaves the hand as it is held; taken back, it comes back)
     _cb.orders.push({ f, kind, id: kind === "move" || kind === "chance" ? id : null, target: kind === "walk" ? target : (foe || (aimK === "tile" && target && target.tile ? target : null)), aimK, inReach, paid, tc });
-    if (_cb.acted.has(f) && f._cbExtra > 0) f._cbExtra--; _cb.acted.add(f); if (kind === "walk" && f._cbFreeMove) { f._cbFreeMove = false; f._cbExtra = (f._cbExtra || 0) + 1; }   /* (COVERING FIRE, js/cubeoptions.js: its MOVE cost no action: one more order) */ _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 ORDER " + _cb.orders.length + " \u00b7 " + card.name, until: _cbF() + 90 }; _cbRefresh(); return true;
+    if (_cb.acted.has(f)) _cbSecondUse(f); _cb.acted.add(f); if (kind === "walk" && f._cbFreeMove) { f._cbFreeMove = false; f._cbExtra = (f._cbExtra || 0) + 1; }   /* (COVERING FIRE, js/cubeoptions.js: its MOVE cost no action: one more order) */ _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 ORDER " + _cb.orders.length + " \u00b7 " + card.name, until: _cbF() + 90 }; _cbRefresh(); return true;
 }
 function cardBattleUnorder(f) {   // its order taken back (a tap on the held card)
     if (!planOn() || _cb.playing || !_cb.turn || _cb.turn.who !== "you") return false; const i = _cb.orders.findIndex(o => o.f === f); if (i < 0) return false;
@@ -1719,7 +1741,7 @@ function cardBattleUnorder(f) {   // its order taken back (a tap on the held car
     _cbRefresh(); return true;
 }
 function _cbDropOrder(o) {   // an order taken out of the plan: its energy and its card back, its action point its own again
-    const i = _cb.orders.indexOf(o); if (i < 0) return; _cb.orders.splice(i, 1); const f = o.f; _cbEnRefund(f, o.paid); if (o.tc) _cbTcBack(o.tc); if (_cb.orders.some(x => x.f === f)) f._cbExtra = (f._cbExtra || 0) + 1; else _cb.acted.delete(f);   // (its second order taken back: the second action point is its own again, step 5)
+    const i = _cb.orders.indexOf(o); if (i < 0) return; _cb.orders.splice(i, 1); const f = o.f; _cbEnRefund(f, o.paid); if (o.tc) _cbTcBack(o.tc); if (_cb.orders.some(x => x.f === f)) _cbSecondBack(f); else _cb.acted.delete(f);   // (its second order taken back: the second action point is its own again, step 5)
 }
 // a MOVE ordered onto a hex someone stands on for the plan (another of yours, or one who was to leave it and now stays)
 function _cbPlanClash(w) { const k = cardHexKey(w.target.x, w.target.y); for (const [a] of _cb.slots) { if (!a || a === w.f || a.dead || _cb.out.has(a)) continue; const q = _cbSq(a); if (cardHexKey(q[0], q[1]) === k) return true; } return false; }
@@ -1887,6 +1909,21 @@ function _cbBandAlly(ev) {   // one of yours under the finger over the pop-up: i
 // The agent's, provisional: the hand's most (6 tactic cards), a card a round, that unplayed cards stay in the hand, REDRAW's and OVERCHARGE's reading with a shared hand.
 CARD_BATTLE.deck = typeof ENGINE_PLAN !== "undefined" && !!ENGINE_PLAN && ENGINE_PLAN.instinct === true;
 const DECK_HAND = { draw: 1, max: 6 };
+// THE STYLE CARDS ON THE HAND (build 2026-11-17gw; the owner, 2026-12-05, DEALT-CARDS.md §6.4.91): the worn cards about the old deal, rewritten for the shared hand (one energy and one tactic card a round):
+//   SLEIGHT       your hand draws one more tactic card each round
+//   STACKED DECK  you see which tactic card you will draw next round (the deck's line in the fan: NEXT: its name)
+//   SECOND WIND   the first time its wearer falls under a third of its health in a battle, a PERFECT BLOCK comes to your hand
+//   FINISHER      when its wearer defeats an enemy, you draw a tactic card at once
+//   LUCKY DRAW    once a battle, one extra tactic card (THE AGENT'S READING: in the opening hand)
+// Where two followers wear the same card, it counts once (the agent's, said in the question). THE AGENT'S, PROVISIONAL: SECOND WIND's PERFECT BLOCK, played, goes with the used cards as any card does.
+function _cbStyleWorn(kind) { return typeof _cbTactic === "function" && _cbSquad().some(f => f && _cbAlive(f) && !!_cbTactic(f, kind)); }
+function cardBattleNextTactic() { if (!cardBattleDeckOn() || !_cbStyleWorn("stacked_deck")) return null; const T = _cb.tc, id = T.pool.length ? T.pool[T.pool.length - 1] : null, d = id && typeof tacticDef === "function" ? tacticDef(id) : null; return d ? d.name : id ? String(id).toUpperCase() : "NONE"; }
+function _cbStyleTick() {   // SECOND WIND and FINISHER on the shared hand, as they come
+    if (!cardBattleDeckOn() || !_cb.tc) return;
+    for (const f of _cbSquad()) { if (!f || !_cbAlive(f)) continue; const lab = typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT";
+        const sw = _cbTactic(f, "second_wind"); if (sw && !f._cbSecond && f.maxHealth > 0 && f.health < f.maxHealth * sw.under) { f._cbSecond = true; _cb.tc.hand.push("perfect_block"); _cb.say = { text: lab + " \u00b7 SECOND WIND \u00b7 A PERFECT BLOCK TO YOUR HAND", until: _cbF() + 120 }; _cbRefresh(); }
+        if (f._cbFinisher) { f._cbFinisher = false; if (_cbTactic(f, "finisher")) { const n0 = _cb.tc.hand.length; _cbTcDraw(1); if (_cb.tc.hand.length > n0) { _cb.say = { text: lab + " \u00b7 FINISHER \u00b7 A TACTIC CARD DRAWN", until: _cbF() + 120 }; _cbRefresh(); } } } }
+}
 function _cbTcFresh() { return { pool: [], used: [], hand: [], draw: 0, short: 0, name: "" }; }
 _cb.tc = _cbTcFresh();
 function cardBattleDeckOn() { return CARD_BATTLE.deck === true && cardBattleEnergyOn(); }
@@ -2010,7 +2047,7 @@ function _cbTcPlace(f, id, target) {   // a tactic card of the hand placed on `f
     } else if (C.self) {
         _cbTcMarks(f, C);   // (a guard's marks, FOCUS, COVER, VIRULENCE, BACKWASH)
         if (C.guard) { if (keep && _cbShieldBashes(f)) keep.used = true; _cbShieldBash(f);   // (its SHIELD BASH pushed an enemy: it did its work, it cannot be taken back)
-            if (_cb.acted.has(f) && f._cbExtra > 0) f._cbExtra--; _cb.acted.add(f); _cb.guarded = true; }   // (BLOCKING IS ITS ACTION, every tier: the owner, 2026-12-05)
+            if (_cb.acted.has(f)) _cbSecondUse(f); _cb.acted.add(f); _cb.guarded = true; }   // (BLOCKING IS ITS ACTION, every tier: the owner, 2026-12-05)
         if (C.focus) word(f, "FOCUS");
         if (C.rally) _cbRally(f, C);
         if (C.redraw) { _cbTcRedraw(); what = "REDRAW \u00b7 A NEW HAND"; }
@@ -2064,8 +2101,8 @@ function cardBattleTcRefund(f, id) {   // a tactic card placed on f taken back (
     const r = L[i], C = r.C, lab = typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT";
     if (C.twice && !(f._cbExtra > 0)) { _cb.say = { text: lab + " \u00b7 TAKE BACK ITS SECOND ORDER FIRST", until: _cbF() + 120 }; _cbRefresh(); return false; }
     L.splice(i, 1);
-    if (r.ord) { const j = _cb.orders.indexOf(r.ord); if (j >= 0) { _cb.orders.splice(j, 1); _cbEnRefund(f, r.ord.paid); if (r.ord.tc) _cbTcBack(r.ord.tc); if (_cb.orders.some(x => x.f === f)) f._cbExtra = (f._cbExtra || 0) + 1; else _cb.acted.delete(f); } }   // (its basic order, as cardBattleUnorder takes one back)
-    if (C.guard) { if (r.acted || _cb.orders.some(x => x.f === f)) f._cbExtra = (f._cbExtra || 0) + 1; else _cb.acted.delete(f); }   // (its action point its own again)
+    if (r.ord) { const j = _cb.orders.indexOf(r.ord); if (j >= 0) { _cb.orders.splice(j, 1); _cbEnRefund(f, r.ord.paid); if (r.ord.tc) _cbTcBack(r.ord.tc); if (_cb.orders.some(x => x.f === f)) _cbSecondBack(f); else _cb.acted.delete(f); } }   // (its basic order, as cardBattleUnorder takes one back)
+    if (C.guard) { if (r.acted || _cb.orders.some(x => x.f === f)) _cbSecondBack(f); else _cb.acted.delete(f); }   // (its action point its own again)
     if (C.twice) f._cbExtra--;
     const base = _cb.tcBase.get(f); if (base) { Object.assign(f, base); for (const q of L) if (q.f === f) _cbTcMarks(f, q.C); }   // (its marks: as before its first card, the cards still on it put back on)
     _cb.guarded = _cbSquad().some(g => g && g._cbBlock);
@@ -2305,7 +2342,7 @@ function cardBattleScreen() {
       const txt = !T ? "" : T.who === "you" ? (_cb.say && _cbF() < _cb.say.until ? _cb.say.text : "YOUR TURN · " + (() => { const n = _cbSquad().filter(f => !_cbSpent(f)).length + (_cbYouTurn() ? 1 : 0); return n > 1 ? n + " TO PLAY" : "DRAG A CARD ONTO THE FIGHT"; })()) : T.who === "act" ? nm(T.f) + (mv || " · " + (T.kind === "shoot" ? "SHOOT" : T.kind === "smash" ? "SMASH" : T.kind === "serum" ? "HEALING SERUM" : T.kind === "conduit" && CARD_CONDUIT[T.id] ? CARD_CONDUIT[T.id].name : T.chance ? T.chance : T.kind === "ult" ? "ULTIMATE" : T.kind === "move" && typeof MOVES !== "undefined" && MOVES[T.id] ? MOVES[T.id].name : "BASIC ATTACK")) : T.run ? "RUNNING · " + nm(T.a) + "'S LAST HIT" : T.field && typeof cardUltBanner === "function" ? cardUltBanner() : T.who === "pick" ? "INSTINCT \u00b7 LEVEL " + _cb.inst.level + " \u00b7 CHOOSE" : "ENEMY TURN · " + nm(T.a) + mv;
       if (E.turn && E.turn._t !== txt) { E.turn._t = txt; E.turn.textContent = txt; if (E.turn.classList) E.turn.classList.toggle("yours", !!T && T.who === "you"); }
       if (E.end) { const on = planOn() && !_cb.playing && !!T && T.who === "you"; if (E.end._on !== on) { E.end._on = on; E.end.style.display = on ? "block" : "none"; } }
-      if (E.inst) { const I = _cb.inst, on = instinctOn(), it = on ? "INSTINCT \u00b7 LV " + I.level + " \u00b7 " + "\u25cf".repeat(Math.floor(I.ticks)) + (I.ticks % 1 ? "\u25d0" : "") + "\u25cb".repeat(Math.max(0, INSTINCT.perLevel - Math.ceil(I.ticks))) : ""; if (E.inst._t !== it) { E.inst._t = it; E.inst.textContent = it; } }
+      if (E.inst) { const I = _cb.inst, on = instinctOn(), it = on && I.level >= INSTINCT.top ? "INSTINCT \u00b7 LV " + I.level + " \u00b7 TOP \u00b7 " + (_cb.instAp > 0 ? "+1 ACTION THIS ROUND" : "+1 ACTION USED") : on ? "INSTINCT \u00b7 LV " + I.level + " \u00b7 " + "\u25cf".repeat(Math.floor(I.ticks)) + (I.ticks % 1 ? "\u25d0" : "") + "\u25cb".repeat(Math.max(0, INSTINCT.perLevel - Math.ceil(I.ticks))) : ""; if (E.inst._t !== it) { E.inst._t = it; E.inst.textContent = it; } }
       if (E.pick) { const up = !!T && T.who === "pick", pt = up ? "INSTINCT LEVEL " + _cb.inst.level + " \u00b7 CHOOSE AN UPGRADE" + (_cb.inst.pending > 1 ? " (" + _cb.inst.pending + " TO CHOOSE)" : "") : ""; if (E.pick._t !== pt) { E.pick._t = pt; E.pick.querySelector("b").textContent = pt; E.pick.classList.toggle("on", up); } }
       if (E.scr.classList) E.scr.classList.toggle("yours", !!T && T.who === "you");
       if (E.run) E.run.disabled = !!T && T.who !== "you"; }

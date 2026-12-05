@@ -29,7 +29,7 @@ function chestRoll(rnd) {
     rnd = rnd || Math.random;
     const open = typeof equipPacksOpen === "function" ? equipPacksOpen().filter(p => CHESTS.packs.indexOf(p.id) >= 0) : [];
     const pack = open.length ? open[Math.floor(rnd() * open.length) % open.length] : null;
-    const cls = typeof playerClassKey !== "undefined" ? playerClassKey : null, pool = CHESTS.items.map(e => e[0] === "class" ? (CHESTS.classItem[cls] ? [CHESTS.classItem[cls], e[1]] : null) : e.slice()).filter(Boolean);
+    const cls = typeof playerClassKey !== "undefined" ? playerClassKey : null, pool = CHESTS.items.map(e => e[0] === "class" ? (CHESTS.classItem[cls] ? [CHESTS.classItem[cls], e[1]] : null) : e.slice()).filter(Boolean).filter(e => !(typeof itemRetired === "function" && itemRetired(e[0])));   // (a retired item, the repair kit in the Instinct game: js/inventory.js)
     const items = []; for (let k = 0; k < 2 && pool.length; k++) items.push(pool.splice(Math.floor(rnd() * pool.length) % pool.length, 1)[0]);
     return { pack: pack ? pack.id : null, items };
 }

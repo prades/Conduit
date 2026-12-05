@@ -129,11 +129,11 @@ function equipEffectText(fx) {
             : t.kind === "glass_cannon" ? "TACTIC: +" + _equipPct(t.bonus) + " DAMAGE, BUT ITS BLOCK CUTS ONLY " + _equipPct(t.block)
             : t.kind === "gambler" ? "TACTIC: EACH HIT DOES " + _equipPct(t.low) + " OR " + _equipPct(t.high) + " OF ITS DAMAGE, BY CHANCE"
             : t.kind === "last_stand" ? "TACTIC: UNDER A THIRD OF ITS HEALTH, A HIT IT BLOCKS DOES NOTHING"
-            : t.kind === "lucky_draw" ? "TACTIC: ONE MORE OF ITS CLASS'S CHANCE CARDS IN ITS DECK"
-            : t.kind === "sleight" ? "TACTIC: IT IS DEALT A HAND OF " + (3 + t.extra) + " CARDS, NOT 3"
-            : t.kind === "stacked_deck" ? "TACTIC: ITS FIRST HAND OF A BATTLE ALWAYS HOLDS A CHANCE CARD"
-            : t.kind === "second_wind" ? "TACTIC: THE FIRST TIME IT IS UNDER A THIRD OF ITS HEALTH IN A BATTLE, IT IS DEALT A PERFECT BLOCK"
-            : t.kind === "finisher" ? "TACTIC: AFTER IT DEFEATS AN ENEMY, ITS NEXT HAND HOLDS AN EXTRA CHANCE CARD"
+            : t.kind === "lucky_draw" ? (_eqHand() ? "TACTIC: ONCE A BATTLE, YOU DRAW ONE EXTRA TACTIC CARD" : "TACTIC: ONE MORE OF ITS CLASS'S CHANCE CARDS IN ITS DECK")
+            : t.kind === "sleight" ? (_eqHand() ? "TACTIC: YOUR HAND DRAWS ONE MORE TACTIC CARD EACH ROUND" : "TACTIC: IT IS DEALT A HAND OF " + (3 + t.extra) + " CARDS, NOT 3")
+            : t.kind === "stacked_deck" ? (_eqHand() ? "TACTIC: YOU SEE WHICH TACTIC CARD YOU WILL DRAW NEXT ROUND" : "TACTIC: ITS FIRST HAND OF A BATTLE ALWAYS HOLDS A CHANCE CARD")
+            : t.kind === "second_wind" ? (_eqHand() ? "TACTIC: THE FIRST TIME IT FALLS UNDER A THIRD OF ITS HEALTH IN A BATTLE, A PERFECT BLOCK COMES TO YOUR HAND" : "TACTIC: THE FIRST TIME IT IS UNDER A THIRD OF ITS HEALTH IN A BATTLE, IT IS DEALT A PERFECT BLOCK")
+            : t.kind === "finisher" ? (_eqHand() ? "TACTIC: WHEN IT DEFEATS AN ENEMY, YOU DRAW A TACTIC CARD AT ONCE" : "TACTIC: AFTER IT DEFEATS AN ENEMY, ITS NEXT HAND HOLDS AN EXTRA CHANCE CARD")
             : t.kind === "encore" ? "TACTIC: AFTER ITS ULTIMATE, ITS METER STARTS AT " + t.start + "%, NOT EMPTY"
             : t.kind === "showstopper" ? "TACTIC: EACH HIT IT BLOCKS ADDS " + t.gain + "% TO ITS ULTIMATE METER"
             : t.kind === "sapper" ? "TACTIC: ITS HIT ON A BLOCKING ENEMY ENDS THAT BLOCK"
@@ -263,6 +263,10 @@ EQUIP_AURAS.forEach(([id, name, el, rarity, fx]) => { fx.aura.el = el; EQUIP_CAR
 //   bulwark  { cut }: while it blocks, a follower on a hex beside it takes `cut` less from a hit (not on top of that follower's own block)
 // They work where they are called (js/helpers.js applyDamage: equipTacticBlocked, equipTacticBraced, equipTacticBulwark, below). THE AGENT'S, PROVISIONAL: every number, the rarities, the words, and
 // that Series 2 deals them.
+// THE OLD-DEAL CARDS REWRITTEN FOR THE SHARED HAND (the owner, 2026-12-05: "Rewrite for the hand"; "The player only draws one time [...] you always get a tactic and energy card"; DEALT-CARDS.md §6.4.91;
+// build 2026-11-17gw): in the Instinct game (js/decks.js decksInGame) LUCKY DRAW, SLEIGHT, STACKED DECK, SECOND WIND and FINISHER say and do their new effects (js/cardbattle.js THE STYLE CARDS ON THE
+// HAND); the 2D game keeps the old.
+function _eqHand() { try { return typeof decksInGame === "function" && decksInGame(); } catch (e) { return false; } }   /* (read at load in the players' one-file page, before CARD_BATTLE is made: the old words then) */
 const EQUIP_TACTICS = [
     ["thorns",  "THORNS",  "refined",   { tactic: { kind: "thorns", share: 0.5 } }],
     ["braced",  "BRACED",  "refined",   { tactic: { kind: "braced", bonus: 0.5 } }],
@@ -306,7 +310,7 @@ const EQUIP_TACTICS = [
     ["sapper",       "SAPPER",       "unrefined", { tactic: { kind: "sapper" } }],
     ["shield_bash",  "SHIELD BASH",  "refined",   { tactic: { kind: "shield_bash", hexes: 1 } }],
 ];
-EQUIP_TACTICS.forEach(([id, name, rarity, fx]) => { EQUIP_CARDS[id] = Object.assign({ id, name, kind: "tactic", match: null, rarity, text: equipEffectText(fx), pack: "series2" }, fx); });
+EQUIP_TACTICS.forEach(([id, name, rarity, fx]) => { EQUIP_CARDS[id] = Object.assign({ id, name, kind: "tactic", match: null, rarity, pack: "series2" }, fx); Object.defineProperty(EQUIP_CARDS[id], "text", { get: () => equipEffectText(fx), enumerable: true, configurable: true }); });   // (its words read when shown: the Instinct game's for the STYLE cards on the hand, js/cardbattle.js)
 EQUIP_OPPORTUNITY.forEach(([id, name, rarity, fx]) => { EQUIP_CARDS[id] = Object.assign({ id, name, kind: "class", match: "brawler", rarity, text: equipEffectText(fx), pack: "series2" }, fx); });
 // THE PLAYER CARDS (the following update's Part 1; docs/UNIVERSAL-AND-PLAYER-CARDS.md section 2, "The 18 kits": drafted, then approved by the owner 2026-11-02, "Approve as drafted"). Each is a ROLE: while it is worn and AWAKE (the player is
 // its class: equipPlayerRole, below) it turns that class into an elemental role. A row: [id, name, class (js/classes.js CLASSES: the class it is for, its `match`), element (the role's), kit]. Every one is PROTOTYPE and is
@@ -436,8 +440,8 @@ function _equipShort(c) {
         : t.kind === "flanker" ? "FLANKING: +" + _equipPct(t.bonus) + " DAMAGE" : t.kind === "frontliner" ? "IN FRONT: \u2212" + _equipPct(t.cut) + " DAMAGE TAKEN" : t.kind === "hit_and_run" ? "ATTACKS, THEN STEPS BACK"
         : t.kind === "follow_up" ? "AFTER AN ALLY'S HIT: +" + _equipPct(t.bonus) : t.kind === "shatter" ? "+" + _equipPct(t.bonus) + " TO SLOWED OR STUNNED" : t.kind === "berserk" ? "HURT: UP TO +" + _equipPct(t.max) + " DAMAGE"
         : t.kind === "glass_cannon" ? "+" + _equipPct(t.bonus) + " DAMAGE, WEAKER BLOCK" : t.kind === "gambler" ? "HITS " + _equipPct(t.low) + " OR " + _equipPct(t.high) : t.kind === "last_stand" ? "LOW HEALTH: PERFECT BLOCKS"
-        : t.kind === "lucky_draw" ? "ONE MORE CHANCE CARD" : t.kind === "sleight" ? "A HAND OF " + (3 + t.extra) : t.kind === "stacked_deck" ? "FIRST HAND: A CHANCE CARD" : t.kind === "second_wind" ? "LOW HEALTH: A PERFECT BLOCK"
-        : t.kind === "finisher" ? "A KILL: AN EXTRA CHANCE CARD" : t.kind === "encore" ? "AFTER ITS ULTIMATE: METER " + t.start + "%" : t.kind === "showstopper" ? "BLOCKED HIT: +" + t.gain + "% METER"
+        : t.kind === "lucky_draw" ? (_eqHand() ? "ONCE: AN EXTRA TACTIC CARD" : "ONE MORE CHANCE CARD") : t.kind === "sleight" ? (_eqHand() ? "+1 TACTIC CARD A ROUND" : "A HAND OF " + (3 + t.extra)) : t.kind === "stacked_deck" ? (_eqHand() ? "SEE YOUR NEXT TACTIC CARD" : "FIRST HAND: A CHANCE CARD") : t.kind === "second_wind" ? "LOW HEALTH: A PERFECT BLOCK"
+        : t.kind === "finisher" ? (_eqHand() ? "A KILL: DRAW A TACTIC CARD" : "A KILL: AN EXTRA CHANCE CARD") : t.kind === "encore" ? "AFTER ITS ULTIMATE: METER " + t.start + "%" : t.kind === "showstopper" ? "BLOCKED HIT: +" + t.gain + "% METER"
         : t.kind === "sapper" ? "ITS HIT ENDS AN ENEMY'S BLOCK" : t.kind === "shield_bash" ? "BLOCK: PUSHES ENEMIES BESIDE IT" : ""; }
     const p = c.proc;
     if (p) { if (p.kind === "attuned") return _equipPct(p.chance) + " PER HIT: ITS ELEMENT'S STATUS"; const w = _EQUIP_STATUS_WORDS[p.kind]; return w ? _equipPct(p.chance) + " PER HIT TO " + w : ""; }
