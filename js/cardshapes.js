@@ -369,7 +369,8 @@ function _csDrawWalk(V, D) {
     const sq = typeof cardBattleWalkSquares === "function" ? cardBattleWalkSquares(D.f) : [], col = D.col || "#19e6c1", T = D.aim && D.aim.tile ? [D.aim.x, D.aim.y] : null;
     const quad = _csHexPath(V);
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.lineJoin = "round"; _csGrid(V, quad); ctx.fillStyle = col; ctx.strokeStyle = col; ctx.lineWidth = 1.5;
-    for (const c of sq) { quad(c[0], c[1], 0.08); ctx.globalAlpha = 0.18; ctx.fill(); ctx.globalAlpha = 0.6; ctx.stroke(); }
+    const br = 0.85 + 0.15 * Math.sin((typeof _cbF === "function" ? _cbF() : 0) * 0.12);   // (DRAG THE ROSTER PLATE TO MOVE, the owner: "it will light up all the tiles that the creature can go to": lit plainly, breathing a little)
+    for (const c of sq) { quad(c[0], c[1], 0.08); ctx.globalAlpha = 0.38 * br; ctx.fill(); ctx.globalAlpha = 0.25; ctx.lineWidth = 7; ctx.stroke(); ctx.globalAlpha = 0.95; ctx.lineWidth = 2.5; ctx.stroke(); }   // (a wide faint stroke under the line for its glow: no shadowBlur, too dear on an old iPad, tests/effectsplan.js)
     if (T) { const ok = sq.some(c => _csK(c[0], c[1]) === _csK(T[0], T[1])); ctx.globalAlpha = ok ? 1 : 0.55; ctx.strokeStyle = ok ? "#ffe733" : "#ff4a3a"; ctx.lineWidth = 3; quad(T[0], T[1], 0.02); ctx.stroke(); if (ok) { ctx.globalAlpha = 0.35; ctx.fillStyle = "#ffe733"; ctx.fill(); } }
     ctx.restore();
 }
