@@ -4,11 +4,18 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-05
 
-### Build `2026-11-17gr` · branch `claude/friendly-thompson-w581x0` · a follower's Secondary and Ultimate pay from the hand too
+### Build `2026-11-17gt` · branch `claude/friendly-thompson-w581x0` (stamped gr, restamped over main's gs) · a follower's Secondary and Ultimate pay from the hand too
 - **The ask** (the owner, 2026-12-05): "The attacks also need to draw from the energy from the hand and be applicable or selectable, that's the word, in the turn view"; the Ultimate as well: "Both attacks".
 - **What changed:** a Secondary or an Ultimate is ready (lit in the fan and the pop-up) when the follower's energy and the hand's energy cards together cover its cost, and is paid from both, the follower's first. Its band says `2 ENERGY · 1 FROM HAND`; short, `3/8 ENERGY`, counting the hand. An order taken back gives the hand's cards back to the hand. A long band on a follower's own card in the fan is set smaller on two lines. §2.7's "kept on the follower" for the Ultimate is superseded.
 - `js/cardbattle.js` (`_cbEnHandPays`, `_cbOrder`, `cardBattleCards`), `js/cardfan.js` (the long band), `game.html` (its face); `docs/INSTINCT-BATTLES.md` §2.7, §3, §9.15, §11.15 and 16; `docs/FACILITY-CIRCUIT.md` §4 RI (the robots' gap).
 - **Verified:** `tests/cardfan.js`, THE ATTACKS TOO (a real browser), and the suites it touches. Paying the follower's energy first is the agent's reading, provisional. Not playtested on an iPad.
+
+### Build `2026-11-17gs` · branch `claude/plan-vacate` (stamped gp, restamped over main's gq) · a hex left by one of yours is free for the next in the same turn
+- **The ask** (the owner, 2026-12-05): "if you move one of your creatures out of the way or to another tile, you can then move a creature or open the area for the next creature within the same turn."
+- **What it does:** while you plan your turn, a follower with a MOVE ordered counts as standing where it is going: the hex it leaves is free for the next order (another's MOVE onto it, or an attack from there) and the hex it goes to is taken. Played out in the order given, it leaves before the next walks on. Take its MOVE back and any later MOVE onto its hex goes back too (ITS HEX IS TAKEN AGAIN), energy and card returned.
+- `js/cardbattle.js` (`_cbPlanSq`, `_cbPlanClash`, `_cbDropOrder`), `tests/cardbattle.js` (THE PLANNED SQUARE), `INSTINCT-BATTLES.md` §9.2, `FACILITY-CIRCUIT.md` §4 (the robots plan no turn yet: the gap written).
+- **Verified:** `node tests/cardbattle.js`, all 232 passing (one other check failed once and passed on the run after). **Not verified:** a play in a real browser, an iPad, the full suite.
+
 
 ### Build `2026-11-17gq` · branch `claude/start-game-project-HSh7Z` · drag the roster plate to move
 - **The ask** (the owner, 2026-12-05): "drag the roster card to the tile that you want it to go, and it will light up all the tiles that the creature can go to"; then "Remove the card".
