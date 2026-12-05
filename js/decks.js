@@ -92,5 +92,5 @@ function deckSaveApply(o) {   // a run saved before the decks (the owner, §6.4.
         decks.push(d); }
     deckInUse = Number.isInteger(o.use) ? Math.max(0, Math.min(Math.max(0, decks.length - 1), o.use)) : 0;
     if (typeof cubeLoadoutApply === "function") cubeLoadoutApply(o.options);
-    if (typeof formationApply === "function") formationApply(o.formations);   // (FORMATIONS, js/formations.js; a record without them: all three empty)
+    if (typeof formationApply === "function") formationApply(o.formations);   // (FORMATIONS, js/battleformations.js; a record without them: all three empty)
 }

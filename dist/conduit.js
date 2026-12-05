@@ -34861,7 +34861,7 @@ function cubeGridCount(f) { const Q = _cb.cube; if (!Q || !Q.grid)
     if (g && _cbAlive(g))
         n += (_cb.en.on.get(g) || []).length; return n; }
 ;
-/* js/formations.js */
+/* js/battleformations.js */
 const FORMATIONS = { names: ["OFFENSIVE", "DEFENSIVE", "BALANCED"], places: ["FRONT", "MIDDLE", "BACK"] };
 let formationSets = [[null, null, null], [null, null, null], [null, null, null]], formationInUse = 0, _fmnPick = null;
 function formationsInGame() { return typeof decksInGame === "function" && decksInGame(); }

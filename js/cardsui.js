@@ -344,7 +344,7 @@ function _cdTabs(nOwned) {
     const bar = _cdEl("div", "cd-tabs"); bar.setAttribute("role", "tablist");
     const tabs = [["cards", "CARDS", "THE COLLECTION · " + nOwned + " OWNED"], ["shop", "SHOP", "PACKS · MARKET"]];
     if (typeof decksInGame === "function" && decksInGame()) { const d = deckActive(); tabs.push(["decks", "DECKS", deckList().length + (deckList().length === 1 ? " DECK" : " DECKS") + " · IN USE: " + (d ? d.name : "NONE")]); }   // (THE DECK, js/decks.js: the decks a battle is dealt from)
-    if (typeof formationsInGame === "function" && formationsInGame()) tabs.push(["formations", "FORMATIONS", "IN USE: " + FORMATIONS.names[formationInUse]]);   // (FORMATIONS, js/formations.js: who stands where when a fight begins)
+    if (typeof formationsInGame === "function" && formationsInGame()) tabs.push(["formations", "FORMATIONS", "IN USE: " + FORMATIONS.names[formationInUse]]);   // (FORMATIONS, js/battleformations.js: who stands where when a fight begins)
     if (typeof cubeOptionsInGame === "function" && cubeOptionsInGame()) tabs.push(["options", typeof className === "function" ? className(playerClassKey) : "YOUR CLASS", "YOUR CUBE'S OPTIONS \u00b7 4 OF " + cubeOptionIds(playerClassKey).length + " BROUGHT"]);   // (THE CLASS SCREEN, js/cubeoptions.js: the four options the cube brings to a battle)
     tabs.forEach(([k, t, sub]) => {
         const b = _cdEl("button", "cd-tab" + (_cdTab === k ? " on" : "")); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", _cdTab === k ? "true" : "false");
