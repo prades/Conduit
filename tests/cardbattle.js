@@ -1987,18 +1987,29 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.seq, '2 0', 'the third follower first, then the first: the order given'); same(r.hit, true, 'the blows landed'); same(r.ticks, 1, 'the pair of fire attacks: a tick, as they played'); same(r.gActed, true, 'the unordered one has lost its turn'); same(r.after, 'foe', 'then the enemies\' turn'); same(r.orders, 0, 'no order left'); same(r.endAgain, false, 'END TURN in theirs: nothing');
         same(r.round, 2, 'round 2'); same(r.who2, 'you', 'yours again'); same(r.acted2, 0, 'all three to order'); same(r.notYet, false, 'two of three ordered: waiting'); same(r.whoAll, 'you', 'the third given'); same(r.auto, true, 'every follower ordered: the play-out on its own'); same(r.seq2, '1 0 2', 'in the order given');
     });
-    check('FORMATIONS (the owner, 2026-12-05: "Saved presets", "Who stands where", 3, "Offensive, defensive, balanced"; "You must pick a formation before" a fight): the one in use orders the line front to back; one placing nobody leaves the order as it was; saved and read back; an odd record reads as empty', () => {
+    check('FORMATIONS, A GRID (the owner, 2026-12-05: "Saved presets", "Who stands where", 3, "Offensive, defensive, balanced"; then "you should be able to move the tiles around in a grid, and that\'s the way they will spawn inside of a battle"): each placed on a hex of the grid; onto a taken hex the two swap, onto its own it comes off; a drag on the panel places it; in a battle each starts on the hex its grid hex stands for; saved and read back; the three places of build gv read as hexes; an odd record reads as empty', () => {
         const r = J(`(function(){ const o = {}; __plan(3); for (const u of followers) u.playStyle = 'balanced'; const sq = _cbFrontFirst(_cbSquad()); o.n = sq.length; if (sq.length < 3) return o;
-            formationReset(); o.same = formationOrder(sq).every((f, i) => f === sq[i]);
-            formationPlace(1, 0, sq[2]); formationPlace(1, 1, sq[0]); formationUse(1); o.order = formationOrder(sq).map(f => sq.indexOf(f)).join();
-            formationPlace(1, 1, sq[2]); o.swap = formationSets[1][0] === followerUid(sq[0]) && formationSets[1][1] === followerUid(sq[2]);
-            formationPlace(1, 0, sq[2]);
-            _cbLayout(); const foes = _cb.foes.filter(_cbFoeOk); let fx = 0, fy = 0; for (const a of foes) { fx += a.x; fy += a.y; } fx /= foes.length; fy /= foes.length;
-            const P = _cb.slots.get(player) || { x: player.x, y: player.y }, ax = fx - P.x, ay = fy - P.y, AL = Math.hypot(ax, ay) || 1, d = f => { const s = _cb.slots.get(f); return s ? -((s.x - P.x) * ax + (s.y - P.y) * ay) / AL : NaN; }; o.dd = sq.map(f => d(f).toFixed(2)).join();   /* (along the line from you to the enemies: the less, the nearer them) */ o.front = d(sq[2]) < d(sq[0]) && d(sq[0]) < d(sq[1]);
-            const saved = JSON.parse(JSON.stringify(deckSaveCollect())); formationReset(); deckSaveApply(saved); o.back = formationInUse === 1 && formationSets[1][0] === followerUid(sq[2]);
-            const t = sq[1]; t.playStyle = 'tank'; formationPlace(1, 2, t); _cbLayout(); o.tankBack = d(t) > d(sq[0]); o.td = [d(sq[2]), d(sq[0]), d(t)].map(v => v.toFixed(2)).join(); formationApply({ use: 9, sets: 'x' }); o.odd = formationInUse === 0 && formationSets.every(s => s.every(u => u === null)); o.names = FORMATIONS.names.join(); return o; })()`);
-        same(r.n, 3, 'three in the line'); same(r.same, true, 'an empty formation leaves the order'); same(r.order, '2,0,1', 'the formation\'s order, the rest after'); same(r.swap, true, 'one moved onto another\'s place swaps with it');
-        same(r.front, true, 'laid out: front nearest the enemy, then middle, then back: ' + r.dd); same(r.back, true, 'saved with the decks and read back'); same(r.tankBack, true, 'a TANK the formation places at the back stands at the back, not up front: ' + r.td); same(r.odd, true, 'an odd record: empty, the first in use'); same(r.names, 'OFFENSIVE,DEFENSIVE,BALANCED', 'the names');
+            const U = f => followerUid(f), at = (i, f) => { const c = formationSets[i].find(c => c.u === U(f)); return c ? c.d + ':' + c.s : '-'; };
+            formationReset(); o.same = formationOrder(sq).every((f, i) => f === sq[i]); o.size = FORMATIONS.depth + 'x' + FORMATIONS.wide;
+            formationPlace(1, 0, 0, sq[2]); formationPlace(1, 2, 1, sq[0]); formationUse(1); o.order = formationOrder(sq).map(f => sq.indexOf(f)).join();
+            formationPlace(1, 0, 0, sq[0]); o.swap = at(1, sq[0]) + ',' + at(1, sq[2]);
+            formationPlace(1, 0, 0, sq[2]); formationPlace(1, 0, 0, sq[2]); o.off = at(1, sq[2]); formationPlace(1, 9, 0, sq[2]); o.bad = at(1, sq[2]); formationPlace(1, 0, 0, sq[2]);
+            formationPlace(1, 4, -1, sq[1]); o.cells = sq.map(f => at(1, f)).join();
+            _cbLayout(); const L = _cb.lay, front = Math.max(0, L && Number.isFinite(L.mx) ? CARD_BATTLE.lineGap - CARD_BATTLE.upFront : 0);
+            const uv = f => { const s = _cb.slots.get(f); return s ? [-((s.x - L.mx) * L.ux + (s.y - L.my) * L.uy), ((s.x - L.mx) * -L.uy + (s.y - L.my) * L.ux) / (L.uy ? 1 : CB_HEX_H)] : [NaN, NaN]; };
+            o.uv = sq.map(f => uv(f).map(v => v.toFixed(2)).join('/')).join(' ');
+            o.depth = sq.every(f => { const c = formationCell(f); return Math.abs(uv(f)[0] - (front + c.d)) <= 0.6; }); o.rows = Math.abs(uv(sq[2])[1]) < 0.6 && uv(sq[0])[1] * uv(sq[1])[1] < 0 && Math.abs(Math.abs(uv(sq[0])[1]) - 1) < 0.6;
+            o.youBehind = uv(player)[0] > Math.max(...sq.map(f => uv(f)[0]));
+            const saved = JSON.parse(JSON.stringify(deckSaveCollect())); formationReset(); deckSaveApply(saved); o.back = formationInUse === 1 && sq.map(f => at(1, f)).join() === o.cells;
+            formationApply({ use: 2, sets: [[null, null, null], [null, null, null], [U(sq[2]), U(sq[0]), null]] }); o.old = formationInUse === 2 && at(2, sq[2]) === '2:0' && at(2, sq[0]) === '3:1' && at(2, sq[1]) === '-';
+            formationApply(saved.formations); const t = sq[1]; t.playStyle = 'tank'; _cbLayout(); o.tankBack = uv(t)[0] > uv(sq[0])[0];
+            formationApply({ use: 1, sets: [[{ u: U(sq[0]), d: 0, s: 0 }, { u: U(sq[1]), d: 0, s: 0 }, { u: U(sq[2]), d: 7, s: 0 }, 'x']] }); o.dupe = formationSets[0].length === 1;
+            formationApply({ use: 9, sets: 'x' }); o.odd = formationInUse === 0 && formationSets.every(s => !s.length); o.names = FORMATIONS.names.join(); return o; })()`);
+        same(r.n, 3, 'three in the line'); same(r.size, '5x3', 'the grid: 5 deep, 3 across'); same(r.same, true, 'an empty formation leaves the order'); same(r.order, '2,0,1', 'the formation\'s order, front to back, the rest after');
+        same(r.swap, '0:0,2:1', 'one moved onto another\'s hex swaps with it'); same(r.off, '-', 'onto its own hex: taken off'); same(r.bad, '-', 'a hex off the grid: nothing'); same(r.cells, '2:1,4:-1,0:0', 'the three on their hexes');
+        same(r.depth, true, 'in the battle each stands its column back from the front of your side: ' + r.uv); same(r.rows, true, 'and its row to the side, top and bottom on opposite sides: ' + r.uv); same(r.youBehind, true, 'you behind them all');
+        same(r.back, true, 'saved with the decks and read back'); same(r.old, true, 'a run saved with the three places (build gv): FRONT, MIDDLE on their hexes'); same(r.tankBack, true, 'a TANK the formation places at the back stands at the back, not up front');
+        same(r.dupe, true, 'a record with two on one hex, or a hex off the grid: only the first kept'); same(r.odd, true, 'an odd record: empty, the first in use'); same(r.names, 'OFFENSIVE,DEFENSIVE,BALANCED', 'the names');
     });
     check('THE PLANNED SQUARE (the owner, 2026-12-05: "if you move one of your creatures out of the way [...] you can then move a creature [...] within the same turn"): a MOVE ordered frees its hex for the next order and takes the one it goes to; taken back, a MOVE onto that hex goes back too; played out, each ends where it was sent', () => {
         const r = J(`(function(){ const o = {}; const { f, a } = __plan(3); const g = followers[1]; for (const u of followers) { u.moveSpeed = u.baseMoveSpeed = 0.028; __nextTo(u, a); } a.canAct = false;
@@ -2404,6 +2415,38 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         const fan = rd('js/cardfan.js'), cb = rd('js/cardbattle.js'), cs = rd('js/cardshapes.js');
         ok(/s\.dataset\.kind !== "walk"\);/.test(fan), 'no MOVE card in the fan'); ok(/closest\("\.cf-chip\[data-i\]"\)/.test(fan) && /cardBattleDragUnit\(e, f, ch\)/.test(fan), 'a plate pressed and moved is lifted; a tap stays a tap');
         ok(/_cbDrag = \{ f, kind: "walk", id: null,[^}]*plate: true \}/.test(cb), 'the lifted plate is the MOVE drag (its tiles lit, js/cardshapes.js _csDrawWalk; let go, a MOVE order)'); ok(/ctx\.globalAlpha = 0\.38 \* br/.test(cs), 'the tiles lit plainly');
+    });
+
+    check('PHASE A (build 2026-11-17gw; docs/BATTLE-PLAN.md): the five STYLE cards on the shared hand (SLEIGHT one more a round, LUCKY DRAW one more once, STACKED DECK the next named, SECOND WIND a PERFECT BLOCK once, FINISHER a card at a kill), their words for the hand; the repair kit retired in the Instinct game and sold for shards; a slowed enemy loses its turn and the slow is spent; Instinct stops at level 5, which gives the squad one more action point a round; the whole squad down sends the cube to the Crystal', () => {
+        const r = J(`(function(){ const o = {}; const n = () => _cb.tc.hand.filter(id => id !== 'shuffle').length; const pool = () => { _cb.tc.pool = ['focus', 'cover', 'rally', 'redraw', 'counter']; _cb.tc.hand = []; };
+            { const { f, g } = __tc([]); pool(); _cb.round = 3; _cbYourTurn(); o.plain = n(); __wear(f, ['sleight']); pool(); _cb.round = 3; _cbYourTurn(); o.sleight = n(); __wear(g, ['sleight']); pool(); _cb.round = 3; _cbYourTurn(); o.twice = n(); f.cards = []; g.cards = [];
+              __wear(f, ['lucky_draw']); pool(); _cb.round = 0; _cbYourTurn(); o.lucky1 = n(); pool(); _cb.round = 3; _cbYourTurn(); o.lucky4 = n(); f.cards = [];
+              pool(); o.noNext = cardBattleNextTactic(); __wear(f, ['stacked_deck']); o.next = cardBattleNextTactic(); f.cards = [];
+              __wear(f, ['second_wind']); _cb.tc.hand = []; f.health = f.maxHealth * 0.5; _cbStyleTick(); o.sw0 = _cb.tc.hand.join(); f.health = f.maxHealth * 0.3; _cbStyleTick(); _cbStyleTick(); o.sw = _cb.tc.hand.join(); f.health = f.maxHealth; f.cards = [];
+              __wear(f, ['finisher']); _cb.tc.hand = []; _cb.tc.pool = ['rally']; f._cbFinisher = true; _cbStyleTick(); o.fin = _cb.tc.hand.join() + ':' + f._cbFinisher; f.cards = [];
+              o.words = [equipEffectText({ tactic: { kind: 'sleight', extra: 1 } }), equipEffectText({ tactic: { kind: 'finisher' } })].join('|'); CARD_BATTLE.deck = false; o.oldWords = equipEffectText({ tactic: { kind: 'sleight', extra: 1 } }) + '/' + EQUIP_CARDS.sleight.text; CARD_BATTLE.deck = true; o.cardWords = EQUIP_CARDS.sleight.text; cardBattleReset(); }
+            { CARD_BATTLE.deck = true; o.retired = itemRetired('repair_kit') + ':' + itemRetired('ammo'); const s0 = shardCount; playerInv = { repair_kit: 2 }; o.sweep = itemRetiredSweep() + ':' + (shardCount - s0) + ':' + JSON.stringify(playerInv); o.add = invAdd('repair_kit', 1); CARD_BATTLE.deck = false; o.offRetired = itemRetired('repair_kit'); CARD_BATTLE.deck = true; }
+            { const { f, a } = __tc([]); a.slowed = 600; a.slowFactor = 0.5; let word = null; cardBattlePlay(f, 'basic', null, a); cardBattleEndTurn(); for (let i = 0; i < 4000 && cardBattleActive() && !word; i++) { const T = _cb.turn; if (T && T.who === 'foe' && T.a === a && T.lostWord) word = T.lostWord; __live(1); } o.slow = word + ':' + a.slowed; cardBattleReset(); }
+            { const { f, g, a } = __tc([]); instinctTick(40, null); o.cap = _cb.inst.level + ':' + _cb.inst.ticks + ':' + _cb.inst.pending; _cb.inst.pending = 0; _cb.turn = null; _cbYourTurn(); o.ap = _cb.instAp;
+              o.one = cardBattlePlay(f, 'basic', null, a) + ':' + cardBattlePlay(f, 'basic', null, a) + ':' + _cb.instAp + ':' + f._cbInstAp; o.gNo = cardBattlePlay(g, 'basic', null, a) + ':' + cardBattlePlay(g, 'basic', null, a) + ':' + (_cb.say ? _cb.say.text : '');
+              o.back = cardBattleUnorder(f) + ':' + _cb.instAp + ':' + f._cbInstAp; o.gTwo = cardBattlePlay(g, 'basic', null, a) + ':' + _cb.instAp; o.line = !!document.querySelector('#cbScreen') ; cardBattleReset(); }
+            { const { a } = __tc([]); a.health = a.maxHealth = 1e6; const far = Math.hypot(player.x - crystal.x - 2, player.y - crystal.y); for (const u of followers) { u.health = 0; } for (let i = 0; i < 30 && cardBattleActive(); i++) __live(1); o.home = far > 1 && Math.hypot(player.x - crystal.x - 2, player.y - crystal.y) < 0.01; o.ended = !cardBattleActive(); o.homeOff = (CARD_BATTLE.deck = false, cardBattleSquadDownHome()); CARD_BATTLE.deck = true; }
+            return o; })()`);
+        same(r.plain, 1, 'one tactic card a round'); same(r.sleight, 2, 'SLEIGHT: one more'); same(r.twice, 2, 'two wearing it: still one more');
+        same(r.lucky1, 2, 'LUCKY DRAW: one more in the opening hand'); same(r.lucky4, 1, 'and no more after');
+        same(r.noNext, null, 'no STACKED DECK, nothing named'); same(r.next, 'COUNTER', 'STACKED DECK names the next tactic card');
+        same(r.sw0, '', 'SECOND WIND: nothing above a third'); same(r.sw, 'perfect_block', 'under a third: one PERFECT BLOCK to the hand, once');
+        same(r.fin, 'rally:false', 'FINISHER: a kill draws a tactic card at once');
+        ok(/EACH ROUND/.test(r.words) && /DRAW A TACTIC CARD AT ONCE/.test(r.words), 'their words for the hand: ' + r.words); ok(/HAND OF 4/.test(r.oldWords), 'the old deal\'s words without the deck: ' + r.oldWords); ok(/EACH ROUND/.test(r.cardWords), 'the card itself reads the hand\'s words when shown: ' + r.cardWords);
+        same(r.retired, 'true:false', 'the repair kit retired in the Instinct game, nothing else'); same(r.sweep, '2:50:{}', 'two in the bag sold for 25 shards each'); same(r.add, 0, 'none can be added'); same(r.offRetired, false, 'the deck off: the kit as before');
+        same(r.slow, 'SLOWED:0', 'a slowed enemy loses its turn and the slow is spent');
+        same(r.cap, '5:0:5', 'Instinct stops at level 5: nothing past it'); same(r.ap, 1, 'level 5: the squad\'s action point at the round\'s start');
+        same(r.one, 'true:true:0:1', 'one follower takes a second order from it'); ok(/^true:false:.*IT HAS ITS ORDER$/.test(r.gNo), 'used: another cannot: ' + r.gNo);
+        same(r.back, 'true:1:0', 'taken back: the point back to the squad'); same(r.gTwo, 'true:0', 'and another takes it');
+        same(r.home, true, 'the whole squad down: the cube by the Crystal'); same(r.ended, true, 'the battle over'); same(r.homeOff, false, 'the deck off: the game\'s own fall as before');
+        const fan = rd('js/cardfan.js'), el = rd('js/elements.js'), sv = rd('js/facilitysave.js'), ch = rd('js/chests.js');
+        ok(/NEXT: " \+ cardBattleNextTactic\(\)/.test(fan), 'the fan\'s deck line names the next card'); ok(/cardBattleIn\(target\)\)\) && typeof applySlow/.test(el), 'an ice hit slows an enemy of a battle, not freezes it');
+        ok(/lifetimeKills = Math\.max\(0, d\.kills \| 0\);\n\s*if \(typeof itemRetiredSweep === "function"\) itemRetiredSweep\(\);/.test(sv), 'a save is swept after its shards are back'); ok(/itemRetired\(e\[0\]\)/.test(ch), 'no chest holds a retired item');
     });
 
     console.log(failures ? `\n${failures} FAILING\n` : '\nall passing\n');

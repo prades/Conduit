@@ -4295,7 +4295,15 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Decision (the owner's), of three options: **"Also replace the 34 stat cards"** (passed over: cut the 33 and rewrite only the seventeen chance-and-seconds effects, keeping the stat cards; only build the cut now), the agent drafting the table first.
 - The draft: `EQUIP-CARDS-REWORK.md` (every element and species card's proposed battle effect, in turns, hexes, blocks, energy and statuses; six open questions). Every number provisional; nothing built until the owner answers.
 
-## DECISION: The Circuit's tutorial is built on the hexagon floor, beat by beat, and becomes the game's (2026-12-05, build `2026-11-17gx`, branch `claude/friendly-thompson-w581x0`)
+## DECISION: Formations are a grid you drag followers on, and the battle starts them on those hexes (2026-12-05, build `2026-11-17gz`, branch `claude/zen-cerf-3m8mq5`)
+- Context: build `2026-11-17gv` gave each formation three places (FRONT, MIDDLE, BACK) that only set the line's order. The owner, 2026-12-05: "in the formations, you should be able to move the tiles around in a grid, and that's the way they will spawn inside of a battle".
+- Decision (the owner's): a grid on which the followers are moved; the battle starts them as placed. The three places are superseded.
+- The agent's choices, provisional: the grid 5 deep by 3 across; dragged (a tap then a tap kept); onto a taken hex the two swap; off the grid it comes off; the grid's top row the side away from the battle's camera; the cube not on the grid.
+- Affected: `FACILITY-CIRCUIT.md` §0 (THE GRID), `CARD-BATTLES.md` §2.53's note, `js/battleformations.js`, `js/cardbattle.js` `_cbLayout`.
+- The grid as built, the owner, 2026-12-05: "Looks good".
+- Status: Implemented; verified by `tests/cardbattle.js` and `tests/formationgrid.js`; not seen on an iPad.
+
+## DECISION: The Circuit's tutorial is built on the hexagon floor, beat by beat, and becomes the game's (2026-12-05, build `2026-11-17ha`, branch `claude/friendly-thompson-w581x0`)
 - Context: the owner, 2026-12-05: "let's try to work on the new tutorial, and it's going to take place, it's going to be the way we implement the new hexagon tile map. It'll be hosted there, and it will bridge the gap between the two games, making it whole." The play-by-play was the owner's (`FACILITY-CIRCUIT.md` §0).
 - Decision: **"Old facility + Circuit"**: the hexagon floor with the Circuit's tutorial becomes the one game; the old map and its tutorial retire once it is ready (passed over: keeping the two games side by side). **"Beat by beat"**: the first beats built behind `?hexfloor` and shown, then the next.
 - As built: beats 1 and 2 (the opening in the Crystal's hall, the walk hint, three creatures and the pick at level 8, FEED IT and the evolve, on to the Fire Carrier), saved at each beat; `&tutorial=skip` the old start (`FACILITY-CIRCUIT.md` §0, "Built so far").

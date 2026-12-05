@@ -147,6 +147,7 @@ const SUITES = [
     ['the Command Center as a carousel', 'carousel.js'],
     ['the 3D cards and the followers\' backdrops: a texture for each element and class, the tilted slab with its crystal or cube and its hologram, a follower\'s element under its class on every card', 'cardart.js'],
     ['the fan (the owner, 2026-12-05, draft A): your round\'s hand as giant cards fanned at the bottom, the rarity chip and the energy tab on the left, a tap raises a card and plays nothing, dragging one onto a chip attaches it, a follower\'s chip adds its own cards, the squad\'s chips stacked at the left, the fan away out of your round; ?fan=off keeps the strip', 'cardfan.js'],
+    ['formations as a grid on the Cards sheet (the owner, 2026-12-05: "move the tiles around in a grid"): a follower dragged onto a hex is placed there, onto a taken one the two swap, off the grid it comes off; a tap then a tap still places', 'formationgrid.js'],
     ['the species\' looks (the following update\'s Part 2): each species\' texture as approved on its cards and as a third layer on its followers, the seventeen emblems where the mockups put them, the enemy card\'s race emblem and its WEAK / RESISTS row from COMBAT.md §7.3', 'speciesart.js'],
     ['facility play',            'facilityplay.js'],
     ['facility map',             'facility.js'],
