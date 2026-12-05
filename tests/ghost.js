@@ -37,8 +37,10 @@ const IGNORE = /^(_virusesOnScreen|_virusesCounting|_virusCountFrame|_perf|_simL
 // 2026-11-11i also what each hit's number is (whom it hit, its face, its bonus: set as the hit lands, js/helpers.js applyDamage) and the numbers' landings: still read only by the drawing.
 // _coreDrawn (THE CORE's drawing state, js/corehud.js: its canvas and pen, the pixel ratio, the face's picture and which face it shows, the emblems' and the dome's pictures, the crackle round STUN,
 // and the face being chosen): set and read only by its drawing (_coreDraw, _corePick, _coreFace, _coreEmblem, _coreDome), checked with Grep (build 2026-11-11t).
+// _fpGlowPics (a flickering light's diamond, painted once per colour, js/facilitydecor.js _fpGlowPic: build 2026-11-15b): set and read only by _fpGlowPic, called only by _fpPaintOps as it paints a light, checked
+// with Grep (build 2026-11-17ha; which lights a run paints depends on the frames drawn, and the run failed on it at builds gv to gz in the same container).
 // _psHeld (the props' pictures held and their pixels, js/propsprites.js: the budget that lets the least recently drawn go): set and read only by the drawing (_psHold, _psTrim, _psLetGo), checked with Grep (build 2026-11-15a).
-const IGNORE_PATH = /^(_colIndex\w*|_fpRoomCol|_fp\.spr|_fp\.sprPx|_fp\.doorMids\w*|_fp\.items\[\]\.(bb|_dd)|world|.*\._gimg|.*\._evoWc|.*\._evoMoveAt)([\W]|$)/;
+const IGNORE_PATH = /^(_colIndex\w*|_fpRoomCol|_fpGlowPics|_fp\.spr|_fp\.sprPx|_fp\.doorMids\w*|_fp\.items\[\]\.(bb|_dd)|world|.*\._gimg|.*\._evoWc|.*\._evoMoveAt)([\W]|$)/;
 // a root that looks like a cache of sprites/measurements: reported separately; it fails the run only with STRICT_CACHES=1 (verify with Grep that only drawing reads it, then add it to IGNORE)
 const CACHEY = /(sprite|cache|atlas|slice|sils|pattern|_img|dim|glyph|memo|tilemap|columns)/i;
 

@@ -4,15 +4,21 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-05
 
-### Build `2026-11-17ha` · branch `claude/start-game-project-HSh7Z` · THE CARD SHOP, stage 1: the hexagon floor's gift shop filled with packs; the mech bay to the Experiment Lab
+### Build `2026-11-17hb` · branch `claude/start-game-project-HSh7Z` · THE CARD SHOP, stage 1: the hexagon floor's gift shop filled with packs; the mech bay to the Experiment Lab
 - **The ask** (the owner, 2026-12-05): "the warehouse [...] is now going to be called the card shop. And we filled the shelves with booster packs and booster boxes and displays, cutout displays for new packs and new sets. And then we have a frantic store shop owner"; the mech bay "moved to [...] the experiment lab"; which warehouse: "The hexagon floor's" (`docs/CARD-SHOP.md`).
-- **What it does** (with `?hexfloor`; `CARD-SHOP.md` §4 step 1, `FACILITY.md` "The Card Shop"):
+- **What it does** (with `?hexfloor`; build `2026-11-17hb`; `CARD-SHOP.md` §4 step 1, `FACILITY.md` "The Card Shop"):
   - The gift shop's shelves, corner units and islands hold rows of packs (Pack 1 teal, Series 2 violet).
   - The approved drafts stand in it: three sealed boxes, two counter displays, two cases, two cut-outs. THE STOCKER stands behind the counter (the old kiosk), a prop for now.
   - The mech bay is in the Experiment Lab's bay, with four mech legs and a core beside it (Technomancer). On that floor the tutorial's line names the Experiment Lab.
   - Places, counts and sizes are the agent's, provisional.
 - **Not yet:** buying and selling at the counter (stage 2, waiting on the box deal, the money a sale pays and the rotating shelf); the Stocker's talk (stage 3).
 - **Verified:** `tests/hexfloor.js` (new checks); `hexfloor facility facilityplay bundle images view3d` passing; `circuit` passing alone (two checks wobbled under load); screenshots in 2D and 3D. **Not verified:** an iPad.
+### Build `2026-11-17ha` · branch `claude/friendly-thompson-w581x0` (over main's `gz`) · THE CIRCUIT'S TUTORIAL, beats 1 and 2, on the hexagon floor
+- **The ask** (the owner, 2026-12-05): "let's try to work on the new tutorial, and it's going to take place, it's going to be the way we implement the new hexagon tile map. It'll be hosted there, and it will bridge the gap between the two games, making it whole"; "Old facility + Circuit"; "Beat by beat".
+- **What it does (with `?hexfloor`):** a new game starts by the Crystal with no follower, no blackout, no class picker and no cards screen. The Crystal's opening plays; a hint at the top of the screen, TAP THE FLOOR TO WALK, and a lit ring in front of the Crystal. At the ring, three creatures hop out of the Crystal (one of each class); one hops over and picks you, yours at level 8; the other two go back in. The approved lines, "It picked you. Good instinct...", "Feed it this." with a FEED IT button naming the energy card; a tap evolves it (the card spent by EVOLVING BY SACRIFICE where Instinct is on; the form at once without it); "Better. Now you look like a contestant."; then the hint CHALLENGE THE FIRE CARRIER IN THE MAIN HALLWAY. Beating the Fire Carrier (the challenge as built) ends the part built. Saved at each beat (`ctut` in the save); an old save has it passed. `&tutorial=skip` is the hexagon floor's old start. Without `?hexfloor` nothing changes.
+- **The agent's, provisional:** the Crystal's drafted lines (all but the three approved), the three one of each class, the card's element at random, the spots, the hint's and quest box's words (`FACILITY-CIRCUIT.md` §0, "Built so far"; `OPEN-QUESTIONS.md`, the Circuit, 12).
+- `js/circuittutorial.js` (new), `js/facilityplay.js` (the start; `hexFloorHallSpot`), `js/circuit.js` (the robots measured from the Main Hallway's middle), `js/facilitysave.js`, `js/facilitytutorial.js`, `js/npc.js`, `js/tutorial.js`, `game.html`; `tests/circuittutorial.js` (new), `tests/circuit.js` (`&tutorial=skip`), `tests/run.js`; `FACILITY-CIRCUIT.md` §0, §4 R6 and RI (nothing on the robots' side), `TUTORIAL.md`, `FACILITY.md`, `OPEN-QUESTIONS.md`, `DECISION-LOG.md`.
+- **Verified:** `tests/circuittutorial.js` (sandbox and a real browser), `tests/circuit.js`; pictures in a real browser at iPad size. Checks of the code's text taught the new hooks: `tests/cards.js` (no cards screen in the tutorial), `tests/attract.js` (no starters in it), `tests/crystalline.js` (44 save fields), the Bible's count; `js/npc.js` keeps card battles' hold first (`tests/cardbattle.js`). `tests/ghost.js` allows `_fpGlowPics`, a drawing-only cache (checked with Grep) that failed it at builds gv to gz here. **The full run on the merged build: 142 of 142 suites passing.** **Not seen on an iPad; not playtested.**
 
 ### Build `2026-11-17gz` · branch `claude/zen-cerf-3m8mq5` (was gw, renamed: main's gw is the battle plan's Phase A) · FORMATIONS as a grid you drag on; the battle starts each follower on its hex
 - **The ask** (the owner, 2026-12-05): "in the formations, you should be able to move the tiles around in a grid, and that's the way they will spawn inside of a battle".
@@ -30,6 +36,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
   - The whole squad down sends the cube back to the Crystal (*changes* `CARD-BATTLES.md` §2.23).
 - **The robots' side:** slowed reaches their forms; the rest written as the gap (`FACILITY-CIRCUIT.md` §4).
 - **Verified:** `tests/cardbattle.js` PHASE A; the full run, 140 of 140 (before main's formations, `2026-11-17gv`, were merged in; after the merge the suites it touches). **Not verified:** an iPad; a whole battle reaching level 5 by play.
+
 
 ### Build `2026-11-17gv` · branch `claude/formations` · FORMATIONS: who stands where when a fight begins
 - **The ask** (the owner, 2026-12-05): "a new dynamic called formations which allows you to change how your creatures are aligned at the beginning of a fight"; "Saved presets", "Who stands where", 3; of the drafts: "Not as a fight starts. You must pick a formation before that", "Yes, build it", "The Cards sheet", "Offensive, defensive, balanced".

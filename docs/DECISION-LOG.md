@@ -4302,3 +4302,11 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Affected: `FACILITY-CIRCUIT.md` §0 (THE GRID), `CARD-BATTLES.md` §2.53's note, `js/battleformations.js`, `js/cardbattle.js` `_cbLayout`.
 - The grid as built, the owner, 2026-12-05: "Looks good".
 - Status: Implemented; verified by `tests/cardbattle.js` and `tests/formationgrid.js`; not seen on an iPad.
+
+## DECISION: The Circuit's tutorial is built on the hexagon floor, beat by beat, and becomes the game's (2026-12-05, build `2026-11-17ha`, branch `claude/friendly-thompson-w581x0`)
+- Context: the owner, 2026-12-05: "let's try to work on the new tutorial, and it's going to take place, it's going to be the way we implement the new hexagon tile map. It'll be hosted there, and it will bridge the gap between the two games, making it whole." The play-by-play was the owner's (`FACILITY-CIRCUIT.md` §0).
+- Decision: **"Old facility + Circuit"**: the hexagon floor with the Circuit's tutorial becomes the one game; the old map and its tutorial retire once it is ready (passed over: keeping the two games side by side). **"Beat by beat"**: the first beats built behind `?hexfloor` and shown, then the next.
+- As built: beats 1 and 2 (the opening in the Crystal's hall, the walk hint, three creatures and the pick at level 8, FEED IT and the evolve, on to the Fire Carrier), saved at each beat; `&tutorial=skip` the old start (`FACILITY-CIRCUIT.md` §0, "Built so far").
+- The agent's, provisional: the drafted lines, the three one of each class, the card's element at random, the spots and the hint's words (`OPEN-QUESTIONS.md`, the Circuit, 12).
+- Status: Implemented and verified by `tests/circuittutorial.js` (a sandbox and a real browser); not seen on an iPad, not playtested. The plain address still starts the old facility. The robots: nothing to build (`FACILITY-CIRCUIT.md` §4, RI).
+

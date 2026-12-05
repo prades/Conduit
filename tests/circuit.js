@@ -50,7 +50,7 @@ function onePage(query, post) {
 }
 
 (async () => {
-    const OFF = await boot(''), HEX = await boot('?hexfloor');
+    const OFF = await boot(''), HEX = await boot('?hexfloor&tutorial=skip');
     group('WITHOUT ?hexfloor: THE GAME AS IT WAS');
     check('the Circuit is off: no robot placed after frames of the game, nothing to challenge, its form-maker\'s forms never in your lists', () => {
         const r = OFF.J(`(function(){ for (let i = 0; i < 5; i++) circuitTick(); return { on: circuitOn(), n: circuitRobots().length, ch: circuitChallenge('carrier_fire'), tap: circuitTap(100, 100) }; })()`);
@@ -106,7 +106,7 @@ function onePage(query, post) {
     });
 
     // THE REAL PAGE: the hexagon floor in the 3D view with card battles. The frames no check looks at are not drawn.
-    const R = realPage('dev&hexfloor&engine=3d&battles=cards', `window.__errs = []; window.addEventListener('error', function (e) { window.__errs.push(String(e.message)); });
+    const R = realPage('dev&hexfloor&tutorial=skip&engine=3d&battles=cards', `window.__errs = []; window.addEventListener('error', function (e) { window.__errs.push(String(e.message)); });
 (function wait(n) {
   var ready = typeof STARTUP !== 'undefined' && (STARTUP.state === 'done' || STARTUP.state === 'failed') && typeof VIEW3D !== 'undefined' && (VIEW3D.state === 'ready' || VIEW3D.state === 'failed');
   if (!ready && n < 1200) return setTimeout(function () { wait(n + 1); }, 100);
