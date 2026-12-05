@@ -111,3 +111,96 @@ function _cfClick(ev) {
     if (ch.hasAttribute("data-you")) { if (typeof cardBattleDeckOn === "function" && cardBattleDeckOn() && typeof player !== "undefined" && player) { _cb.popPick = player; _cbRefresh(); } return; }
     const f = (_cb.squad || [])[+ch.getAttribute("data-i")]; if (f && _cbAlive(f) && !_cb.acted.has(f)) { _cb.popPick = f; _cbRefresh(); }
 }
+// THE AURAS (the owner, 2026-12-05: "Whenever a card is available to be used on a creature, that tile for the creature should light up with an aura, like a light aura"). In your round of the
+// Instinct game, the hex of each creature a card in sight can be used on right now glows with a soft light on the floor. The cards in sight are the hand and the shown one's own (the fan, or with
+// ?fan=off the pop-up's column). By the battle's own rules, so it cannot say other than letting go does:
+//   ONE OF YOURS   an energy card: every follower that can take one (js/cardbattle.js cardBattleAttach); a tactic card or BLOCK of the hand: every follower that can play it (cardBattleCards' ready,
+//                  and for a card on one enemy or an attack card, an enemy it can be used on from where it stands: _cbTcPlace's rules, A TARGET FIRST)
+//   AN ENEMY       the shown follower's own attacks that would land on it (cardBattlePreview: HITS NOW, or CHARGES; not where it would only walk in), and a tactic card of the hand it can use on that
+//                  enemy (not from your own column: rule 13a, a card from there goes onto one of yours)
+//   A CARD PICKED UP (risen in the fan, or dragged) narrows the light to that card's creatures, a little brighter. Drawn first, under an Ultimate's field (cardUltDraw), the dragged card's lit squares
+//   (js/cardshapes.js cardShapeDraw) and the gold square under the finger (_cbFoeTileDraw): called from cardBattleReticles. The look, the narrowing, leaving out the walk-in, and every number the agent's. ?aura=off: none.
+const CARD_AURA = {
+    col: "#5ff0ff", rim: "#c8fdff", dark: "rgba(4,36,56,0.45)",   // its light (a bright cyan, apart from the gold of the square under the finger), its rim, and a thin dark line under the rim (seen on the pale floor)
+    fill: [0.07, 0.45], held: 1.35, // the hex's light from its middle (faint: the creature stands there) to its rim; with a card picked up, this much stronger
+    glow: 0.3, glowW: 12,   // the soft light round the rim (a wide faint stroke, points)
+    breathe: 0.12           // how far the light rises and falls (a slow pulse)
+};
+function cardAuraOn() { return typeof cardBattleDeckOn === "function" && cardBattleDeckOn() && !(typeof location !== "undefined" && /[?&]aura=off(&|$)/.test(location.search || "")); }
+const _ca = { key: "", list: [], heldOn: false, turn: null, tn: 0 };
+// the card picked up: the one dragged (js/cardbattle.js _cbDrag), else the one risen in the fan; null for none
+function _caHeld() {
+    const D = typeof _cbDrag !== "undefined" ? _cbDrag : null; if (D && D.kind) return { kind: D.kind, id: D.id || null };
+    if (_cf && _cf.up && _cf.el && _cf.el.children) { for (const c of _cf.el.children) if (c._cfKey === _cf.up && c.dataset) return { kind: c.dataset.kind, id: c.dataset.id || null }; }
+    return null;
+}
+// the enemies a tactic card can be used on by f from where it stands (js/cardbattle.js _cbTcPlace's rules): one enemy (in its reach, within its range, poisoned for CONTAGION); an attack card's
+// enemy its basic hit can strike (QUICK STEP: one it can walk to). Other cards: none (they need no enemy)
+function _caTcFoes(f, C, live) {
+    if (!C) return [];
+    if (C.target) return live.filter(e => C.reach ? _cbCanHit(f, e, "basic", null) : C.range ? _cbHexDist(f, e) <= C.range : C.contagion ? e.toxicWeakened > 0 || e.poisoned > 0 : true);
+    if (C.attack) return live.filter(e => _cbCanHit(f, e, "basic", null) || (!!C.step && !!_cb.lay && !!_cbWalkPath(f, e, "basic", null)));
+    return [];
+}
+// the creatures to light: for the card picked up, else for every card in sight
+function _caList(H) {
+    const out = new Set(); if (typeof _cb === "undefined" || typeof _cbSquad !== "function") return [];
+    const you = typeof player !== "undefined" ? player : null, shown = typeof _cbEls !== "undefined" && _cbEls ? _cbEls.popF || null : null, fromYou = !shown || shown === you;
+    const mine = _cbSquad().filter(g => g && g !== you && _cbConduitOk(g)), live = (_cb.foes || []).filter(_cbFoeOk), cards = new Map(), cardsOf = g => { if (!cards.has(g)) cards.set(g, cardBattleCards(g)); return cards.get(g); };
+    const ok = P => !!P && (P.ok === "now" || P.ok === "later");
+    const one = (kind, id) => {
+        if (kind === "energy") { if (_cb.en && _cb.en.hand.indexOf(id) >= 0) for (const g of mine) out.add(g); return; }
+        if (kind === "chance" || kind === "block") {
+            const C = kind === "chance" && typeof CARD_CHANCE !== "undefined" ? CARD_CHANCE[id] : null, need = !!C && (!!C.target || !!C.attack);
+            for (const g of mine) { const c = cardsOf(g).find(x => x.hand && x.kind === kind && (kind !== "chance" || x.id === id)); if (c && c.ready && (!need || _caTcFoes(g, C, live).length)) out.add(g); }
+            if (need && !fromYou && _cbAlive(shown)) { const c = cardsOf(shown).find(x => x.hand && x.kind === kind && x.id === id); if (c && c.ready) for (const e of _caTcFoes(shown, C, live)) out.add(e); }
+            return; }
+        if ((kind === "basic" || kind === "move" || kind === "ult") && !fromYou && _cbAlive(shown)) {
+            const c = cardsOf(shown).find(x => !x.hand && x.kind === kind && (kind !== "move" || x.id === id)); if (!c || !c.ready) return;
+            for (const e of live) { let P = null; try { P = cardBattlePreview(shown, kind, kind === "basic" ? null : id, e); } catch (err) { P = null; } if (ok(P)) out.add(e); }
+        }
+    };
+    if (H) one(H.kind, H.id);
+    else {
+        if (_cb.en) for (const el of new Set(_cb.en.hand)) one("energy", el);
+        if (_cb.tc && cardBattleDeckOn()) for (const id of new Set(_cb.tc.hand)) if (id !== "shuffle") one(id === "block" ? "block" : "chance", id === "block" ? null : id);
+        if (!fromYou && _cbAlive(shown)) for (const c of cardsOf(shown)) if (!c.hand && (c.kind === "basic" || c.kind === "move" || c.kind === "ult")) one(c.kind, c.id || null);
+    }
+    return [...out];
+}
+// the creatures lit now (for the tests): in your round, with nothing being played out
+function cardAuraList() { return _ca.list.slice(); }
+function _caYourRound() { return typeof _cb !== "undefined" && typeof cardBattleActive === "function" && cardBattleActive() && !!_cb.turn && _cb.turn.who === "you" && !_cb.playing; }
+// what the rules read, as a few words: the rules are read again only when it changes (a reading costs a few milliseconds; this, a few microseconds a frame)
+function _caKey(H) {
+    if (_cb.turn !== _ca.turn) { _ca.turn = _cb.turn; _ca.tn++; }
+    const E = _cb.en, sq = _cbSquad(), shown = typeof _cbEls !== "undefined" && _cbEls ? _cbEls.popF : null, w = [H ? H.kind + "|" + (H.id || "") : "", _ca.tn, E ? E.hand.join() : "", _cb.tc ? _cb.tc.hand.join() : "",
+        _cb.acted ? _cb.acted.size : 0, _cb.orders ? _cb.orders.length : 0, _cb.youActed ? 1 : 0, typeof player !== "undefined" && shown === player ? "Y" : sq.indexOf(shown)];
+    for (const u of sq) { if (!u) continue; const q = _cbSq(u); w.push(cardHexKey(q[0], q[1]) + (u.health > 0 && !u.dead ? "" : "x") + (E && E.on && E.on.get(u) ? E.on.get(u).length : 0)); }
+    for (const a of (_cb.foes || [])) { if (!a) continue; const q = _cbSq(a); w.push(cardHexKey(q[0], q[1]) + (_cbFoeOk(a) ? "" : "x") + (a.poisoned > 0 || a.toxicWeakened > 0 ? "p" : "")); }
+    return w.join(";");
+}
+function cardAuraUpdate(force) {
+    if (!cardAuraOn() || !_caYourRound()) { _ca.list = []; _ca.key = ""; _ca.heldOn = false; return _ca.list; }
+    const H = _caHeld(), k = _caKey(H);
+    if (force || k !== _ca.key) { _ca.key = k; _ca.heldOn = !!H; try { _ca.list = _caList(H); } catch (e) { _ca.list = []; } }
+    return _ca.list;
+}
+function cardAuraDraw(V) {
+    const L0 = cardAuraUpdate(false); if (!L0.length || !V || typeof V.screenNow !== "function" || typeof ctx === "undefined") return;
+    const A = CARD_AURA, r = typeof canvas !== "undefined" && canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null, k = r && r.width ? canvas.width / r.width : 1;
+    const br = (1 + A.breathe * Math.sin((typeof _cbF === "function" ? _cbF() : 0) * 0.08)) * (_ca.heldOn ? A.held : 1);
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.lineJoin = "round";
+    for (const u of L0) {
+        if (!u || u.dead || !(u.health > 0) || (typeof V.has === "function" && !V.has(u) && !(typeof view3dDrawn2D === "function" && view3dDrawn2D(u)))) continue;
+        const q = _cbSq(u), h = cardHex(q[0], q[1]), lift = cardBattleLift(h[0], h[1]), P = cardHexCorners(h[0], h[1], 0.05).map(c => V.screenNow(c[0], c[1], lift)), C = V.screenNow(h[0], h[1], lift);
+        if (!P.every(c => Number.isFinite(c[0]) && Number.isFinite(c[1])) || !Number.isFinite(C[0])) continue;
+        let R = 0; for (const c of P) R = Math.max(R, Math.hypot(c[0] - C[0], c[1] - C[1]));
+        const path = () => { ctx.beginPath(); ctx.moveTo(P[0][0], P[0][1]); for (let i = 1; i < P.length; i++) ctx.lineTo(P[i][0], P[i][1]); ctx.closePath(); };
+        const g = ctx.createRadialGradient(C[0], C[1], 0, C[0], C[1], R || 1); g.addColorStop(0, "rgba(95,240,255," + Math.min(1, A.fill[0] * br).toFixed(3) + ")"); g.addColorStop(1, "rgba(95,240,255," + Math.min(1, A.fill[1] * br).toFixed(3) + ")");
+        path(); ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fill();   // (the light pooled in the hex, strongest at its rim)
+        ctx.globalAlpha = Math.min(1, A.glow * br); ctx.strokeStyle = A.col; ctx.lineWidth = A.glowW * k; ctx.stroke();   // (the soft light round it)
+        ctx.globalAlpha = 1; ctx.strokeStyle = A.dark; ctx.lineWidth = 4 * k; ctx.stroke(); ctx.strokeStyle = A.rim; ctx.lineWidth = 2 * k; ctx.stroke();   // (its rim)
+    }
+    ctx.restore();
+}

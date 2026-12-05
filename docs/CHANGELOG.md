@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-05
 
+### Build `2026-11-17gc` · branch `claude/friendly-thompson-w581x0` · the auras: a light on each creature a card can go on
+- **The ask** (the owner, 2026-12-05): "Whenever a card is available to be used on a creature, that tile for the creature should light up with an aura, like a light aura."
+- **What it does:** in your round, the hex of each creature a card in sight (your hand, and the shown follower's own cards) can be used on right now glows cyan: your followers that can take an energy card or play a tactic card, and the enemies the shown follower's attacks (or its tactic cards) would land on. A card tapped up or dragged lights only its own creatures. Read from the battle's own rules. `?aura=off` turns it off. `docs/INSTINCT-BATTLES.md` §9.8.
+- `js/cardfan.js` (THE AURAS), `js/cardbattle.js` (one one-line hook), `tests/cardfan.js`, docs, `design/battle/aura-*.png`.
+- **Verified:** `tests/cardfan.js` in a real browser and the suites in the handoff. **Not playtested on an iPad. The look and the narrowing are the agent's. The robots need nothing for it** (`FACILITY-CIRCUIT.md` §4, RI).
+
 ### Build `2026-11-17gb` · branch `claude/start-game-project-HSh7Z` · BLOCK in tiers
 - **The ask** (the owner, 2026-12-05): "block from the hand should have a couple different tiers. It should be free if it just blocks some damage, and then in energy if it blocks all damage, and then maybe some extra effects like placing status on the enemy would be a double energy"; asked: "The first hit only", "The blocker's element", "All damage plus the effect", "Yes, blocking is its action".
 - **What it does:** BLOCK free (half damage); PERFECT BLOCK 1 energy, was 2 (the first blow nothing); a new card, ELEMENTAL BLOCK, 2 energy (the first blow nothing, and whoever struck it takes the blocker's own status). Every block card is its follower's action: PERFECT BLOCK and COUNTER no longer leave it free. `docs/INSTINCT-BATTLES.md` §9.6. **Also:** an energy card left unplaced goes to the follower with the least energy, every card left, not one to the highest level (the owner, 2026-12-05: "The one with the least ener[gy]").
