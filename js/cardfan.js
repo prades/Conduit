@@ -44,7 +44,7 @@ function _cfChipCol(ch, f) {
     if (ch.hasAttribute("data-you")) return typeof classColour === "function" && typeof playerClassKey !== "undefined" ? classColour(playerClassKey) : "#ffe733";
     return f && f.element && typeof energyColor === "function" ? energyColor(f.element) : "#19e6c1";
 }
-// THE SQUAD'S PLATES (the owner, 2026-12-05: "make that a little cooler with actual pictures of the creatures and actual health bars. And when an energy shows up there, it should show up in
+// THE SQUAD'S PLATES (the owner, 2026-12-05, then "write the full creatures name there instead and then have an icon for brawler, mage, and technician and the spacing between [...] the roster cards should be smaller": "make that a little cooler with actual pictures of the creatures and actual health bars. And when an energy shows up there, it should show up in
 // the middle of the border, and it should like flicker around a circle"; of three drafts, "1 but energy icons too": the HEX PLATE, its energy on the top edge toward the right). Each chip: the
 // creature's picture in a hexagon standing out of the plate's left end (the Command Center's thumbnail, js/commandcenter.js _ccThumb; the cube's own, _cbYouThumb), its name and level, its health
 // as a segmented bar (green, yellow under 60%, red under 30%) with its numbers, and each energy on it an orb of its element's colour with the element's icon (js/icons.js), a ring spinning round it.
@@ -53,7 +53,10 @@ const CF_PLATE = { segs: 12, mid: 0.6, low: 0.3, thumb: 96 };
 const _cfThumbs = new Map();   // a unit's picture, drawn once (its key: the unit's id, form and element), the same canvas moved into each new plate
 function _cfThumb(f, you, col) {
     const key = you ? "you|" + col : (f.uid || f.id || "") + "|" + (f.evolved || "") + "|" + (f.element || ""); let cv = _cfThumbs.get(key);
-    if (!cv) { cv = document.createElement("canvas"); cv.width = cv.height = CF_PLATE.thumb; try { if (you) _cbYouThumb(cv, col); else if (typeof _ccThumb === "function") _ccThumb(cv, f); } catch (e) {} _cfThumbs.set(key, cv); if (_cfThumbs.size > 40) _cfThumbs.delete(_cfThumbs.keys().next().value); }
+    if (!cv) { cv = document.createElement("canvas"); cv.width = cv.height = CF_PLATE.thumb; const draw = () => { try { if (you) _cbYouThumb(cv, col); else if (typeof _ccThumb === "function") _ccThumb(cv, f); } catch (e) {} }; draw();
+        const d = !you && f.evolved && typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[f.evolved] : null;
+        if (d && typeof _evoImg === "function" && !_evoImg(d)) { let n = 0; const again = () => { if (_evoImg(d)) draw(); else if (++n < 40) setTimeout(again, 300); }; setTimeout(again, 300); }   // (its sheet still loading: drawn again when it has come)
+        _cfThumbs.set(key, cv); if (_cfThumbs.size > 40) _cfThumbs.delete(_cfThumbs.keys().next().value); }
     return cv;
 }
 function _cfPlate(c, ch, f) {
@@ -63,13 +66,21 @@ function _cfPlate(c, ch, f) {
     else if (f) { hp = typeof _cbHpShown === "function" ? _cbHpShown(f.health) : Math.max(0, Math.round(f.health || 0)); mx = Math.max(1, Math.round(f.maxHealth || 1)); lv = "LV " + (f.level || 1); }
     const k = Math.max(0, Math.min(1, hp / mx)), on = hp > 0 ? Math.max(1, Math.round(k * CF_PLATE.segs)) : 0, tone = k > CF_PLATE.mid ? "" : k > CF_PLATE.low ? " mid" : " low";
     const en = !you && f && typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(f) : [];
-    let h = '<i class="cf-pl"></i><i class="cf-hex"><i class="cf-pic"></i></i><span class="cf-w"><b class="cf-nm">' + _cfEsc(name) + '</b>' + (lv ? '<i class="cf-lv">' + lv + '</i>' : "") + '<i class="cf-bar' + tone + '">';
+    const role = !you && f && f.isFollower && !f.isClone ? (f.role === "sniper" || f.role === "camper" ? f.role : "brawler") : null;
+    let h = '<i class="cf-pl"></i><i class="cf-hex"><i class="cf-pic"></i></i><span class="cf-w">' + (role ? '<i class="cf-role" title="' + _cfEsc(typeof roleLabel === "function" ? roleLabel(role) : role) + '"></i>' : "") + '<b class="cf-nm">' + _cfEsc(name) + '</b>' + (lv ? '<i class="cf-lv">' + lv + '</i>' : "") + '<i class="cf-bar' + tone + '">';
     for (let i = 0; i < CF_PLATE.segs; i++) h += i < on ? '<b class="on"></b>' : '<b></b>';
     h += '</i><i class="cf-hp">' + hp + ' / ' + mx + '</i></span><small class="cf-words">' + _cfEsc(words) + '</small>';
     en.forEach((el, i) => { const ec = typeof energyColor === "function" ? energyColor(el) : "#cfd8e3", ic = typeof ELEMENT_ICON !== "undefined" && typeof iconSVG === "function" ? iconSVG(ELEMENT_ICON[el] || el, "#ffffff", 14) : "";
         h += '<i class="cf-orb" style="--e:' + ec + ';--n:' + i + '">' + ic + '</i>'; });
     c.innerHTML = h;
     const pic = c.querySelector(".cf-pic"); if (pic) pic.appendChild(_cfThumb(f || {}, you, col));
+    const ri = role ? c.querySelector(".cf-role") : null; if (ri) ri.appendChild(_cfRoleIcon(role));
+}
+// a role's emblem (js/draw.js _drawRoleEmblem: BRAWLER crossed blades, MAGE a spark, TECHNICIAN a gear), drawn once a role, copied into each plate
+const _cfRoles = new Map();
+function _cfRoleIcon(role) {
+    let src = _cfRoles.get(role); if (!src) { src = document.createElement("canvas"); src.width = src.height = 40; const g = src.getContext && src.getContext("2d"); if (g && typeof _drawRoleEmblem === "function") { g.scale(4, 4); try { _drawRoleEmblem(g, role, "#ffffff"); } catch (e) {} } _cfRoles.set(role, src); }
+    const cv = document.createElement("canvas"); cv.width = cv.height = 40; const g = cv.getContext && cv.getContext("2d"); if (g) g.drawImage(src, 0, 0); return cv;
 }
 function _cfEsc(t) { return String(t).replace(/[&<>"]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[m]); }
 // called by cardBattleScreen each frame with the pop-up's column as made (its chips and the one shown) and whether it is away (not your round): the fan follows it
