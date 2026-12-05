@@ -29,7 +29,7 @@ const NINE = [['electroskink', 'zigzag_dash', 'ZIGZAG DASH'], ['jellyram', 'wobb
             globalThis.__C = [best[0] + 0.5, best[1] + 0.5]; player.x = player.visualX = __C[0] - 8; player.y = player.visualY = __C[1]; })();
         globalThis.__clear = () => { actors = actors.filter(a => !(a instanceof Predator) && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k] = []; followerProjectiles.length = 0; elementEffects.length = 0; floatingTexts.length = 0; frame++; };
         globalThis.__foe = (dx, dy) => { const S = SPECIES.ant, p = new Predator('scout', Object.assign({}, S.scout, { color: S.color }), __C[0] + dx, __C[1] + dy); p.speciesName = 'ant'; p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; p.element = null; actors.push(p); return p; };
-        globalThis.__fol = (id) => { const E = EVOLUTIONS[id]; spawnFollowerAtCrystal(E.element); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.role = E.role; f.evolved = id; energyFill(f); f._moltAt = -1e9; f.level = 20; _applyFollowerLevel(f, true); f.stance = 'hold'; f.x = __C[0]; f.y = __C[1]; f.update = () => {}; return f; };
+        globalThis.__fol = (id) => { const E = EVOLUTIONS[id]; spawnFollowerAtCrystal(E.element); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.role = E.role; f.evolved = id; energyFill(f); f._moltAt = -1e9; f.level = LEVEL_CAP; _applyFollowerLevel(f, true); f.stance = 'hold'; f.x = __C[0]; f.y = __C[1]; f.update = () => {}; return f; };
         globalThis.__dmg = p => Math.round((1e6 - p.health) * 1000) / 1000;`);
 
     group('THE NINE: each form\'s own second attack in place of BASH (the owner, 2026-11-09, one form at a time)');
@@ -73,10 +73,10 @@ const NINE = [['electroskink', 'zigzag_dash', 'ZIGZAG DASH'], ['jellyram', 'wobb
     });
     check('SHELL GUARD: with an enemy within 3 tiles it braces for 4 s: half damage, and the enemies in reach (not a boss) go for it; none in reach, no fire', () => {
         const r = J(`(function(){ __clear(); const f = __fol('hammerslug'), a = __foe(2, 0), boss = __foe(-2, 0); boss.bossId = 'test'; const far = __foe(5, 0);
-            const before = (function(){ const h = f.health; applyDamage(f, 20, a, null, false, false); const d = h - f.health; f.health = f.maxHealth; return d; })();
-            const fired = shellGuard(f), after = (function(){ const h = f.health; applyDamage(f, 20, a, null, false, false); const d = h - f.health; f.health = f.maxHealth; return d; })();
+            const before = (function(){ const h = f.health; applyDamage(f, 6, a, null, false, false); const d = h - f.health; f.health = f.maxHealth; return d; })();
+            const fired = shellGuard(f), after = (function(){ const h = f.health; applyDamage(f, 6, a, null, false, false); const d = h - f.health; f.health = f.maxHealth; return d; })();
             const o = { fired, ratio: Math.round(after / before * 1000) / 1000, lure: [scentLure(a) === f, scentLure(boss) === f, scentLure(far) === f], until: f._guardUntil - frame };
-            frame += 241; o.overRatio = Math.round((function(){ const h = f.health; applyDamage(f, 20, a, null, false, false); const d = h - f.health; f.health = f.maxHealth; return d; })() / before * 1000) / 1000;
+            frame += 241; o.overRatio = Math.round((function(){ const h = f.health; applyDamage(f, 6, a, null, false, false); const d = h - f.health; f.health = f.maxHealth; return d; })() / before * 1000) / 1000;
             __clear(); const g = __fol('hammerslug'); __foe(4, 0); o.none = shellGuard(g); return o; })()`);
         same(r.fired, true, 'it fired'); same(r.ratio, 0.5, 'the hit it took while braced'); same(r.lure.join(), 'true,false,false', 'who went for it (the near one; not a boss nor one 5 tiles off)');
         same(r.until, 240, 'braced for'); same(r.overRatio, 1, 'after'); same(r.none, false, 'no enemy within 3 tiles');

@@ -452,22 +452,23 @@ async function ready() {
         ${how}
         const c = actors.find(a => a && a.isClone);
         const cd = SPECIES['ant'].scout;
+        const k = levelFactor(c ? c.level : LEVEL_BASE);   // (a clone is made at LEVEL_START: three quarters of its base since the cap of 10, build 2026-11-17gh)
         return c ? { hp: c.maxHealth, health: c.health, power: c.power,
-                     baseHp: cd.health, basePower: cd.power,
+                     baseHp: cd.health, basePower: cd.power, wantHp: Math.round(cd.health * k * CLONE_HEALTH_MULT), wantPower: Math.round(cd.power * k * CLONE_POWER_MULT),
                      team: c.team, isClone: !!c.isClone } : null;
     })()`);
 
     check('THE ASK: a summoned clone has the multiplied health', () => {
         const r = built(`executeClone(getCloneOptions().find(o => o.key === 'ant_scout'));`);
         ok(!!r, 'no clone was summoned');
-        same(r.hp, r.baseHp * MUL.CLONE_HEALTH_MULT,
+        same(r.hp, r.wantHp,
              `${r.hp} max health against a base of ${r.baseHp}`);
         same(r.health, r.hp, 'it should arrive at FULL health, not a third of the bar');
     });
 
     check('and the multiplied power, which it always had', () => {
         const r = built(`executeClone(getCloneOptions().find(o => o.key === 'ant_scout'));`);
-        same(r.power, r.basePower * MUL.CLONE_POWER_MULT,
+        same(r.power, r.wantPower,
              `${r.power} power against a base of ${r.basePower}`);
     });
 
@@ -483,8 +484,8 @@ async function ready() {
             for (let f = 0; f < 5; f++) render();
         `);
         ok(!!r, 'nothing respawned');
-        same(r.hp, r.baseHp * MUL.CLONE_HEALTH_MULT, 'a respawned clone lost its health bonus');
-        same(r.power, r.basePower * MUL.CLONE_POWER_MULT, 'a respawned clone lost its power bonus');
+        same(r.hp, r.wantHp, 'a respawned clone lost its health bonus');
+        same(r.power, r.wantPower, 'a respawned clone lost its power bonus');
     });
 
     check('ONE builder, so the summon and the respawn can never disagree again', () => {

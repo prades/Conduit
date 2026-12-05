@@ -88,7 +88,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 
     group('6. AT THE RESURRECTION ZONE (THE CRYSTAL) THE CAPSULE RESTORES THE SPECIMEN, AS IT WAS');
     check('with a capsule in the pack the zone shows round the Crystal; standing in it, the plate (a tap) restores a FOLLOWER with its record, and the capsule is spent', () => {
-        const r = J(`(function(){ __clear(); const f = __fol('toxic', 'sniper', 1, 0); f.level = 14; f.evolved = 'rotshard'; const rec = followerRecord(f); const b = __fall(f, true); b.frozen = true; player.x = player.visualX = b.x; player.y = player.visualY = b.y; render();
+        const r = J(`(function(){ __clear(); const f = __fol('toxic', 'sniper', 1, 0); f.level = 9; f.evolved = 'rotshard';   /* (under the cap of 10, build 2026-11-17gh) */ const rec = followerRecord(f); const b = __fall(f, true); b.frozen = true; player.x = player.visualX = b.x; player.y = player.visualY = b.y; render();
             player.x = player.visualX = crystal.x + 1; player.y = player.visualY = crystal.y + 1; render(); const said = []; const keep = uiButton; uiButton = function (r, label) { said.push(String(label)); return keep.apply(this, arguments); }; try { drawSpecimenOverlay(); } finally { uiButton = keep; }
             const p = _spPlate(); const n0 = followers.length; handleInput(p.x + p.w / 2, p.y + p.h / 2); const back = followers[followers.length - 1];
             return { inZone: specimenInZone(), plate: said.join('|'), came: followers.length - n0, back: back && [back.element, back.role, back.level, back.evolved], want: [rec.element, rec.role, rec.level, rec.evolved], pack: invCount('specimen_capsule'), left: specimenCarried.length }; })()`);

@@ -304,7 +304,7 @@ const restOf = (n, k) => Math.max(1, Math.round((n + 1) / k) - 1);   // the rest
     });
     await check('a follower wearing two cards is saved with the cards and its BASE (not the bonus), and loads with the bonus exactly once; saving and loading again changes nothing', async () => {
         const store = {}, A = await boot('', store);
-        const a = A.J(`(function(){ shardCount = 9000; ['impact_test', 'stress_tested'].forEach(id => { equipUnlock(id); equipHandAdd(id); }); const fs = __fresh(2); const f = fs[0]; f.role = 'brawler'; f.element = 'fire'; delete f.evolved; __lv(f, 15); const before = __snap(f); equipPut(f, 0, 'impact_test'); equipPut(f, 1, 'stress_tested'); facilitySaveWrite(); return { uid: followerUid(f), before, on: __snap(f) }; })()`);
+        const a = A.J(`(function(){ shardCount = 9000; ['impact_test', 'stress_tested'].forEach(id => { equipUnlock(id); equipHandAdd(id); }); const fs = __fresh(2); const f = fs[0]; f.role = 'brawler'; f.element = 'fire'; delete f.evolved; __lv(f, 9); const before = __snap(f); equipPut(f, 0, 'impact_test'); equipPut(f, 1, 'stress_tested'); facilitySaveWrite(); return { uid: followerUid(f), before, on: __snap(f) }; })()`);
         const saved = JSON.parse(store.conduit_fp_save), rec = saved.followers.find(e => e.uid === a.uid); ok(rec, 'the follower is not in the save'); sameJ(rec.cards, ['impact_test', 'stress_tested'], 'its cards in the save'); sameJ(rec.base, a.before.base, 'the saved base has the bonus in it'); sameJ(saved.cards.hand, ['impact_test', 'stress_tested'], 'the hand in the save');
         same(rec.stats.attack, a.on.stats.attack, 'the saved stats are the follower\'s as it stands (they are made again from the base on load)');
         let prev = store.conduit_fp_save, last = null;
@@ -317,7 +317,7 @@ const restOf = (n, k) => Math.max(1, Math.round((n + 1) / k) - 1);   // the rest
     });
     await check('a save whose hand lacks a card (or whose collection lost it) loses the card quietly, and the bonus with it', async () => {
         const store = {}, A = await boot('', store);
-        A.run(`shardCount = 9000; equipUnlock('impact_test'); equipHandAdd('impact_test'); const f = __fresh(1)[0]; f.role = 'brawler'; f.element = 'fire'; delete f.evolved; __lv(f, 15); equipPut(f, 0, 'impact_test'); facilitySaveWrite();`);
+        A.run(`shardCount = 9000; equipUnlock('impact_test'); equipHandAdd('impact_test'); const f = __fresh(1)[0]; f.role = 'brawler'; f.element = 'fire'; delete f.evolved; __lv(f, 9); equipPut(f, 0, 'impact_test'); facilitySaveWrite();`);
         const saved = JSON.parse(store.conduit_fp_save); saved.cards.hand = []; store.conduit_fp_save = JSON.stringify(saved);
         const B = await boot('', store), r = B.J(`(function(){ const f = followers[0]; const during = f.stats.attack; equipTick(true); const after = f.stats.attack; const base = levelledStats(f.base, f.level).attack; return { during, after, base, cards: f.cards === undefined }; })()`);
         same(r.cards, true, 'the card stayed'); same(r.after, r.base, 'the bonus stayed after the card went'); ok(r.during >= r.after, 'it never went down');
