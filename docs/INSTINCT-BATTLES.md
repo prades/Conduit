@@ -41,7 +41,7 @@ The owner's rules. Each cites where it was said (`DEALT-CARDS.md` §6.1 is the c
     - *Supersedes the first reading of the same day: "only then do the followers take their orders", a strict character-then-followers order.*
     - *As built (`2026-11-17fv`, §9.5):* the round opens on YOU, first in the band, with the hand in your column; a tactic card from there goes onto one of yours (the follower's chip or body), who plays it; any chip tapped goes to that one and YOU tapped comes back; the cube's own cards (SHOOT, SMASH, the serum) stay beside the hand, and with none it shows no HOLD. **Not yet:** the cube's four class options (§5d).
 14. **One gesture per order** (§6.1.9, §6.1.10): the player always chooses **a card**, never an attack from a follower's list. An attack **picks its own target**; only when more than one is in reach does the player choose. A MOVE may take its second choice, the hex.
-15. **Action points** (§6.4.2, §6.4.20): each follower has **one action point a turn**, spent on an attack, a MOVE, a BLOCK or a tactic card, in any order; the points are shown as a system of the game. **Placing energy costs none. A few cards, rare, cost no action point** (their energy cost is separate). **The three free of one: FORESIGHT, SCRY and SURGE** (§6.4.21); every other card spends one. **A second action point in a turn comes two ways** (§6.4.28): a rare tactic card gives one follower one this turn; **the top Instinct level, level 5, gives the squad one extra action point a turn for the rest of the battle** (§6.4.35). **The rare cards: ADRENALINE** (fire, VANGUARD, cost 3: 1 fire + 2 any) **and DOUBLE TIME** (electric, CHANNELER, cost 3: 1 electric + 2 any): one follower acts twice this turn (§6.4.36). ~~The cube acts once a turn too, first, its own cards free (SHOOT, SMASH, HEALING SERUM, the Conduit cards: §6.4.14).~~ **The cube plays one of its four class options a round, at any time in it, paid with its own three power levels** (the owner, 2026-12-04, `DEALT-CARDS.md` §6.4.65 to 69; §5d; *supersedes* the struck line). **A tactic card from the hand is free to place: it costs its energy, not the creature's action point, and takes effect at once; the hand is discarded when your round ends** (§6.4.69; *changes* "or a tactic card" above and makes the three free cards' rule every card's; SHUFFLE's action, §6.4.64, to be confirmed). **A held attack whose target is gone or out of reach when its turn comes goes to the nearest enemy in reach; none, it is lost and its energy refunded** (§6.4.5).
+15. **Action points** (§6.4.2, §6.4.20): each follower has **one action point a turn**, spent on an attack, a MOVE, a BLOCK or a tactic card, in any order; the points are shown as a system of the game. **Placing energy costs none. A few cards, rare, cost no action point** (their energy cost is separate). **The three free of one: FORESIGHT, SCRY and SURGE** (§6.4.21); every other card spends one. **A second action point in a turn comes two ways** (§6.4.28): a rare tactic card gives one follower one this turn; **the top Instinct level, level 5, gives the squad one extra action point a turn for the rest of the battle** (§6.4.35). **The rare cards: ADRENALINE** (fire, VANGUARD, cost 3: 1 fire + 2 any) **and DOUBLE TIME** (electric, CHANNELER, cost 3: 1 electric + 2 any): one follower acts twice this turn (§6.4.36). ~~The cube acts once a turn too, first, its own cards free (SHOOT, SMASH, HEALING SERUM, the Conduit cards: §6.4.14).~~ **The cube plays one of its four class options a round, at any time in it, paid with its own three power levels** (the owner, 2026-12-04, `DEALT-CARDS.md` §6.4.65 to 69; §5d; *supersedes* the struck line). **A tactic card from the hand is free to place: it costs its energy, not the creature's action point, and takes effect at once; the hand is discarded when your round ends** (§6.4.69; *changes* "or a tactic card" above and makes the three free cards' rule every card's; SHUFFLE costs the cube's option for the round, §6.4.70). **An energy card left unplaced is attached by the game to the highest-level creature; rare cards can change the combo rules; SHOOT costs a power level only; the cube has no melee** (§6.4.70). **A held attack whose target is gone or out of reach when its turn comes goes to the nearest enemy in reach; none, it is lost and its energy refunded** (§6.4.5).
 16. **The opening hand is 2 cards: one energy card and one tactic card**, at 0 Instinct (§6.2.9, §6.3.6).
 
 ### 2.5 Instinct
@@ -315,6 +315,34 @@ Every lever the new battle has, as the rules of §2 leave it. A card, a STYLE ca
 - **Names to watch:** SURGE (once drafted for the Gunslinger) is CHANNELER's card kind now and is left out; CONDUIT is a CHANNELER card on the first sheet.
 - **Open, for the owner** (§11.10): whether a class has more than four to choose from; the levels and costs; how the three power levels refill; whether SHOOT's ammunition and the serum's item still count; what can still hurt the cube.
 
+## 5e. What each Player card does to the cube's options (the agent's drafts, 2026-12-04; **approved as drafted by the owner the same day**: the element rule "Yes, keep it", the Gunslinger's "Good as drafted", the Technomancer's and Mutator's "Good as drafted"; `DEALT-CARDS.md` §6.4.73; the numbers provisional; nothing built)
+**The frame is the owner's:** the Player cards "change the options" (`DEALT-CARDS.md` §6.4.71). One is worn at a time and needs its class, as approved (`UNIVERSAL-AND-PLAYER-CARDS.md`).
+**One rule for all 21 (the agent's):** the role worn gives the cube its element: **each option the cube plays counts as an action of that element** for the same-element combo (§2.5). And each role changes one or two of its class's options, keeping the theme the owner approved for it. Every number is provisional; a role's change does nothing if that option is not among the four brought.
+
+| Class | Role (element) | What it changes |
+|---|---|---|
+| **Gunslinger** | INCENDIARY GUNNER (fire) | SHOOT sets BURN. |
+| | BLIGHT SHOOTER (toxic) | SHOOT sets WEAKNESS. |
+| | ARC SLINGER (electric) | SHOOT jumps to one more enemy, for 60%. |
+| | CRYO MARKSMAN (ice) | SHOOT slows; PIN DOWN on a slowed enemy lasts a second turn. |
+| | RIFT RUNNER (flux) | SHOOT pulls the enemy a hex toward your squad. |
+| | BREACH GUNNER (core) | SHOOT knocks the enemy back a hex. |
+| | SEED GUNNER (bloom) | SHOOT plants a seedfall on the enemy's hex for 2 turns. |
+| **Technomancer** | FORGEMASTER (fire) | SALVAGE gives 3 energy, not 2. |
+| | SMOG ENGINEER (toxic) | While GRID LINK lasts, enemies beside your followers are weakened. |
+| | ARC WARDEN (electric) | CAPACITOR also glitches every enemy beside a follower holding 3 energy or more. |
+| | CRYO TECH (ice) | TRANSFER also slows the enemies beside the follower that receives. |
+| | GRAVITY ENGINEER (flux) | TRANSFER also swaps the two followers' hexes. |
+| | BULWARK ENGINEER (core) | CAPACITOR also shields each follower holding energy: half damage from the next hit. |
+| | GROVE ENGINEER (bloom) | After UPLINK, the squad mends 5% each turn. |
+| **Mutator** | ASH SURGEON (fire) | REGROW also burns the enemies beside the follower healed. |
+| | PLAGUE DOCTOR (toxic) | CATALYST also weakens every enemy that has a status. |
+| | SPARK GENETICIST (electric) | GROUND throws what it takes off at the nearest enemy, as a GLITCH. |
+| | CRYO GENETICIST (ice) | Once a battle, the first follower that would fall is kept standing at 1 health. |
+| | SPLICER (flux) | SAMPLE also gives 1 energy of the element of the last enemy defeated. |
+| | CORE SHAPER (core) | REGROW also gives the follower a block until its next turn. |
+| | HERBALIST (bloom) | REGROW heals 35%, not 25%. |
+
 ## 5b. Subclass identities for the new battle (drafted 2026-12-04 at the owner's ask, "draft sort of archetypes for the mollusks and all the different subclasses, and give them all unique characteristics that have to deal with the new card battle dynamics"; **approved, all five: "Those are good, keep all five"**, §6.4.44; the numbers provisional)
 Each subclass keeps its damage row (`COMBAT.md` §7) and gets **a trait of its own in the card battle**: a passive, an Instinct hook, an energy hook. One idea each per lever, so a subclass reads at a glance.
 
@@ -403,6 +431,12 @@ Each subclass keeps its damage row (`COMBAT.md` §7) and gets **a trait of its o
 - **Not in step 4:** CRUSHING TIDE and the new kinds (step 5); packs with tactic cards (step 5: today a run cannot gain any); the STYLE cards about the old deal (LUCKY DRAW, SLEIGHT, STACKED DECK, SECOND WIND, FINISHER: inert with the deck, to be re-read at step 5); trading or buying energy cards for a deck beyond the stock; **the robots' side** (`FACILITY-CIRCUIT.md` §4, RI: a robot's forms have no deck and no tactic cards).
 - **The round opens on you** (§2.4 rule 13a; the owner's direction relayed by the Circuit session, 2026-12-04): with the deck, YOU is first in the band and the pop-up opens on your column: the energy hand and the tactic chips, each chip read as the follower who can play it reads it (none can: as one of its class does), and the cube's own cards beside them (SHOOT, SMASH, the serum; with none, no HOLD card). A chip from there dropped on one of yours is that one's; over the fight it says `DROP IT ON ONE OF YOURS`. A follower's chip tapped shows that one; YOU tapped comes back; the pop-up stays on your column after an order given from it. `?instinct=off`: as before, the first follower.
 - **Pictures:** `design/battle/deck-you.png` (the round opened on YOU: the hand in your column, FOCUS given to the Mage from it), `design/battle/deck-hand.png` (the Brawler's column: the strip, HEAVY BLOW held as ORDER 1), `design/battle/deck-builder.png` (the DECKS menu's builder).
+- **Where step 4 as built differs from the owner's later answers of 2026-12-04** (`DEALT-CARDS.md` §6.4.69, §6.4.70; recorded on branch `claude/start-game-project-HSh7Z` while step 4 was being built; **to be brought in line, not yet changed**):
+  - a tactic card is **free to place**: it costs its energy, not the follower's action point (as built: a tactic card held as an order is that follower's action);
+  - a card from the hand **takes effect at once**; only attacks and moves wait for END TURN (as built: a tactic card is held as an order and plays out with the rest);
+  - **the hand is discarded when your round ends**, an unplaced energy card attached by the game to the highest-level creature (as built: the hand is kept, up to 6 of each);
+  - **SHUFFLE costs the cube's option for the round** (as built: it is a follower's action);
+  - the cube's cards are its **four class options**, opened from its head and paid with its three power levels (§5d; as built: SHOOT, SMASH and the serum beside the hand).
 
 ## 10. Verification record
 | Check | Result | Evidence / notes |
@@ -425,7 +459,7 @@ Each subclass keeps its damage row (`COMBAT.md` §7) and gets **a trait of its o
 ## 11. Open questions
 1. ~~The built twelve's element~~ (settled: each carries its archetype's element, §2.6; the sorting into VANGUARD, CHANNELER and BULWARK still the agent's).
 5. The Notion page's "battle prototype": a separate page or app, not in the repository (§6.4.48); where, to be given.
-7. The Player cards (kept for now, §2.8): how they tie into the new system.
+7. The Player cards (kept for now, §2.8): **they change the cube's options** (the owner, 2026-12-04, `DEALT-CARDS.md` §6.4.71); which card does what is not designed.
 *Answered 2026-12-04, the second round (`DEALT-CARDS.md` §6.4.23 to 28): +10% per matching energy; costs by a balance pass; riders and a few STYLE cards give a primary its element; packs double in price, the equip cards among the 4 non-energy slots; archetypes are elements, eight of them; a second action point from a rare card and at the top Instinct level.*
 8. ~~WARDEN and heal cards~~ *(answered 2026-12-04: heal cards are back, WARDEN returns as drafted; `DEALT-CARDS.md` §6.4.61)*.
 9. ~~"The warden style cards"~~ *(answered: the worn STYLE cards; §6.4.62)*.
