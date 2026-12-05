@@ -60,6 +60,8 @@ const BATTLE = body => `window.__errs = []; window.addEventListener('error', fun
         ok(/if \(typeof cardFanSync === "function"\) cardFanSync\(E, cols\.length \? cols\[0\]\.html : "", !\(T0 && T0\.who === "you" && cur\)\);/.test(c), 'the fan made from the pop-up\'s column');
         ok(/f = \(col && col\._f\) \|\| \(typeof cardFanUnit === "function" \? cardFanUnit\(card\) : null\)/.test(c), 'a card of the fan lifted as the pop-up\'s');
         ok(/function cardFanOn\(\) \{ return typeof cardBattleDeckOn === "function" && cardBattleDeckOn\(\) && !\(typeof location !== "undefined" && \/\[\?&\]fan=off/.test(f), 'on with the deck, ?fan=off off');
+        ok(/if \(V && typeof cardAuraDraw === "function"\) cardAuraDraw\(V\);[^\n]*\n    if \(V && typeof cardUltDraw === "function"\) cardUltDraw\(V\);[^\n]*\n    if \(V && typeof cardShapeDraw === "function"\) cardShapeDraw\(V\);/.test(c), 'the auras drawn first: under a field\'s squares and the dragged card\'s');
+        ok(/function cardAuraOn\(\) \{ return typeof cardBattleDeckOn === "function" && cardBattleDeckOn\(\) && !\(typeof location !== "undefined" && \/\[\?&\]aura=off/.test(f), 'the auras with the deck, ?aura=off off');
         ok(/_cdSlab\(o\)/.test(f) && /energyCardOf\(id\)/.test(f) && /tacticCardOf\(t\)/.test(f), 'the hand drawn as the CARDS screen\'s cards');
     });
     check('its look: the pop-up hidden under it, its place kept; the cards\' faces are the CARDS screen\'s, flat; the rarity chip and the ENERGY tab on the left edge', () => {
@@ -82,22 +84,28 @@ const BATTLE = body => `window.__errs = []; window.addEventListener('error', fun
     out.big = Math.round(Math.min.apply(null, r.map(function (b) { return b.height; }))); out.inScreen = r.every(function (b) { return b.bottom > 700 && b.top > 400; });
     out.order = r.every(function (b, i) { return i === 0 || b.left > r[i - 1].left; }); out.middleHigher = r[2].top < r[0].top && r[3].top < r[5].top;
     out.st = QA('#cbFan .cf-st').map(function (e) { return e.textContent; }).join(' / ');
+    // THE AURAS: every follower lit (an energy card goes on any); drawn as a light on each one's hex
+    var anm = function (L) { return L.map(function (u) { return _cbSquad().indexOf(u) >= 0 ? u.role : _cb.foes.indexOf(u) >= 0 ? 'foe' : '?'; }).sort().join(); };
+    out.aura0 = anm(cardAuraUpdate(true)); var ng = 0, og = ctx.createRadialGradient; ctx.createRadialGradient = function () { ng++; return og.apply(ctx, arguments); }; try { cardBattleReticles(); } finally { ctx.createRadialGradient = og; } out.auraDrawn = ng;
     // a tap on FOCUS: it rises, straight, and nothing is played
     var fc = card('focus'), at = mid(fc), h0 = _cb.tc.hand.join(); ptr('pointerdown', at, fc); ptr('pointerup', at); step(1);
     out.tapUp = card('focus').classList.contains('cf-up'); out.tapStraight = /rotate\\(0(\\.0+)?deg\\)/.test(card('focus').style.transform); out.tapKept = _cb.tc.hand.join() === h0; out.tapNoDrag = _cbDrag === null;
     out.tapHigher = card('focus').getBoundingClientRect().top < card('seep').getBoundingClientRect().top - 60;
+    out.auraFocus = anm(cardAuraUpdate(true));   // (FOCUS risen: a Mage's card, the Mage alone)
     // ICE dragged onto the Mage's chip: the Mage has it, the hand has it no more
     var mage = (_cb.squad || []).findIndex(function (f) { return f.role === 'sniper'; }), ice = card('ice'), from = mid(ice), chip = QA('#cbFan .cf-chip').filter(function (c) { return c.getAttribute('data-i') === String(mage); })[0], to = mid(chip);
     ptr('pointerdown', from, ice); for (var k = 1; k <= 6; k++) ptr('pointermove', [from[0] + (to[0] - from[0]) * k / 6, from[1] + (to[1] - from[1]) * k / 6]); ptr('pointerup', to);
     out.mageEnergy = cardBattleEnergyOf(_cb.squad[mage]).join(); out.handAfter = _cb.en.hand.join(); step(2); cardBattleScreen();
     out.mageChip = (QA('#cbFan .cf-chip').filter(function (c) { return c.getAttribute('data-i') === String(mage); })[0] || {}).textContent || '';
     // the Brawler's chip tapped: it is shown, its own cards at the fan's right end
+    var bf = _cbSquad().filter(function (f) { return f.role === 'brawler'; })[0], bq = _cbSq(bf), tk = {}; _cb.slots.forEach(function (v) { tk[cardHexKey(v.x, v.y)] = 1; });
+    out.auraNear = cardHexNb(bq[0], bq[1]).some(function (h) { if (tk[cardHexKey(h[0], h[1])]) return false; _cb.slots.set(a, { x: h[0], y: h[1] }); a.x = a.targetX = h[0]; a.y = a.targetY = h[1]; return _cbCanHit(bf, a, 'basic', null); });
     var bi = (_cb.squad || []).findIndex(function (f) { return f.role === 'brawler'; }); var bch = QA('#cbFan .cf-chip').filter(function (c) { return c.getAttribute('data-i') === String(bi); })[0]; bch.click(); step(2); cardBattleScreen();
-    out.shown = _cbEls.popF === _cb.squad[bi]; out.own = QA('#cbFan .cf-own').map(function (c) { return c.dataset.kind; }).join(); out.ownLast = QA('#cbFan .cf-card').slice(-1)[0].classList.contains('cf-own');
+    out.auraBrawler = anm(cardAuraUpdate(true)); out.shown = _cbEls.popF === _cb.squad[bi]; out.own = QA('#cbFan .cf-own').map(function (c) { return c.dataset.kind; }).join(); out.ownLast = QA('#cbFan .cf-card').slice(-1)[0].classList.contains('cf-own');
     // YOU tapped: back to your hand, no own cards (the null class has none)
     Q('#cbFan .cf-chip[data-you]').click(); step(2); cardBattleScreen(); out.back = _cbEls.popF === player;
     // END TURN: the round plays out, the fan goes away
-    out.ordered = cardBattlePlay(_cb.squad[bi], 'basic', null, a); out.ended = cardBattleEndTurn(); out.endWho = []; for (var j = 0; j < 400 && !(_cb.turn && _cb.turn.who !== 'you'); j++) step(1); out.endWho = _cb.turn && _cb.turn.who; cardBattleScreen(); out.away = Q('#cbFan').classList.contains('away'); out.bandAway = Q('#cbScreen .cb-band').classList.contains('away');`));
+    out.ordered = cardBattlePlay(_cb.squad[bi], 'basic', null, a); out.ended = cardBattleEndTurn(); out.endWho = []; for (var j = 0; j < 400 && !(_cb.turn && _cb.turn.who !== 'you'); j++) step(1); out.endWho = _cb.turn && _cb.turn.who; cardBattleScreen(); out.away = Q('#cbFan').classList.contains('away'); out.auraAway = cardAuraUpdate(true).length; out.bandAway = Q('#cbScreen .cb-band').classList.contains('away');`));
     if (!R) console.log('  (no Chromium here: the real-browser checks are skipped)');
     else {
         check('the page started, the battle opened on your round, nothing threw', () => { same(R.threw, undefined, 'threw'); same(R.chose, true, 'the battle'); same((R.errs || []).length, 0, 'page errors: ' + (R.errs || []).join(' | ')); });
@@ -116,9 +124,14 @@ const BATTLE = body => `window.__errs = []; window.addEventListener('error', fun
         check('a follower\'s chip tapped shows it: its own cards join the fan at the right end; YOU tapped comes back; out of your round the fan goes away', () => {
             same(R.shown, true, 'shown'); same(R.own, 'basic,move,walk', 'its own cards'); same(R.ownLast, true, 'at the right end'); same(R.back, true, 'YOU'); same(R.away, true, 'away (ordered ' + R.ordered + ', ended ' + R.ended + ', ' + R.endWho + ', the pop-up ' + R.bandAway + ')'); same(R.bandAway, true, 'the pop-up away too');
         });
+        check('THE AURAS (the owner, 2026-12-05: "that tile for the creature should light up with an aura"): each one a card in sight can go on lit on its hex; a card picked up narrows it; an enemy the shown one\'s attack would land on; none out of your round', () => {
+            same(R.aura0, 'brawler,camper,sniper', 'your round opens: an energy card goes on any of yours'); ok(R.auraDrawn >= 3, 'drawn on their hexes (' + R.auraDrawn + ')');
+            same(R.auraFocus, 'sniper', 'FOCUS risen: the Mage alone'); same(R.auraNear, true, 'an ant moved next to the Brawler');
+            ok(/foe/.test(R.auraBrawler) && /brawler/.test(R.auraBrawler), 'the Brawler shown: the ant its basic hit lands on, and its own: ' + R.auraBrawler); same(R.auraAway, 0, 'out of your round');
+        });
     }
-    const OFF = realPage('dev&testchamber&engine=3d&battles=cards&instinct&fan=off', BATTLE(`out.fan = !!Q('#cbFan'); out.on = Q('#cbScreen').classList.contains('cf-on'); out.band = getComputedStyle(Q('#cbScreen .cb-band')).visibility; out.strip = QA('#cbScreen .cb-band .cb-enh .cb-card').length;`));
-    if (OFF) check('?fan=off: the pop-up as it was (its strip of small cards), no fan', () => { same(OFF.threw, undefined, 'threw'); same(OFF.fan, false, 'a fan'); same(OFF.on, false, 'cf-on'); same(OFF.band, 'visible', 'the pop-up'); same(OFF.strip, 6, 'the strip\'s cards'); });
+    const OFF = realPage('dev&testchamber&engine=3d&battles=cards&instinct&fan=off', BATTLE(`out.aura = cardAuraUpdate(true).length; out.fan = !!Q('#cbFan'); out.on = Q('#cbScreen').classList.contains('cf-on'); out.band = getComputedStyle(Q('#cbScreen .cb-band')).visibility; out.strip = QA('#cbScreen .cb-band .cb-enh .cb-card').length;`));
+    if (OFF) check('?fan=off: the pop-up as it was (its strip of small cards), no fan', () => { same(OFF.aura, 3, 'the auras without the fan'); same(OFF.threw, undefined, 'threw'); same(OFF.fan, false, 'a fan'); same(OFF.on, false, 'cf-on'); same(OFF.band, 'visible', 'the pop-up'); same(OFF.strip, 6, 'the strip\'s cards'); });
 
     console.log('\n' + (failures ? failures + ' FAILED' : 'all passed'));
     process.exit(failures ? 1 : 0);
