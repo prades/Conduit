@@ -2005,17 +2005,17 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         const r = J(`(function(){ const o = {}; const { f, a } = __plan(3); CARD_BATTLE.speedFast = __SPEED.fast; CARD_BATTLE.tiles = __SPEED.tiles.map(t => t.slice()); const g = followers[1];
             const at = s => { const u = { baseMoveSpeed: s }; return (cardBattleFast(u) ? 2 : 1) + '/' + _cbTiles(u); }; o.tiers = [0.03, 0.026, 0.02, 0.016, 0.01].map(at).join();
             o.slowed = cardBattleFast({ baseMoveSpeed: 0.03, slowed: 1, slowFactor: 0.5 }); o.cube = cardBattleFast(player) + '/' + _cbTiles(player);
-            f.baseMoveSpeed = f.moveSpeed = 0.03; g.baseMoveSpeed = g.moveSpeed = 0.02; _cbYourTurn(); o.pts = [f._cbSpeedPt, g._cbSpeedPt].join();
-            o.f1 = cardBattlePlay(f, 'basic', null, a, true); o.f2 = cardBattlePlay(f, 'basic', null, a, true); o.why = _cb.say ? _cb.say.text : '';
+            f.baseMoveSpeed = f.moveSpeed = 0.03; g.baseMoveSpeed = g.moveSpeed = 0.02; _cb.turn = { who: 'you', t0: _cbF() }; _cbYourTurn(); for (const u of followers) if (_cb.decks.get(u)) _cb.decks.get(u).hand = [{ kind: 'basic', id: null }, { kind: 'basic', id: null }, { kind: 'basic', id: null }];   /* (the round's own deal put back to basics, as __plan has it) */ o.turn = _cb.turn && _cb.turn.who; o.pts = [f._cbSpeedPt, g._cbSpeedPt].join();
+            o.f1 = cardBattlePlay(f, 'basic', null, a, true); o.why1 = _cb.say ? _cb.say.text : ''; o.f2 = cardBattlePlay(f, 'basic', null, a, true); o.why = _cb.say ? _cb.say.text : '';
             const to = cardBattleWalkSquares(f)[0]; o.f3 = !!to && cardBattlePlay(f, 'walk', null, { x: to[0], y: to[1], tile: true }, true);
             o.g1 = cardBattlePlay(g, 'basic', null, a, true); o.g2 = cardBattlePlay(g, 'basic', null, a, true);
             for (const o2 of cardBattleOrders().slice()) cardBattleUnorder(o2.f); _cb.orders = []; _cb.acted.clear();
             a.baseMoveSpeed = a.moveSpeed = 0.03; const b = __ant(a.x + 0.5, a.y + 1.2); b.baseMoveSpeed = b.moveSpeed = 0.01; if (_cb.foes.indexOf(b) < 0) _cb.foes.push(b);
-            _cbFoesTurn(false); const T = _cb.turn; o.foe = T && T.who === 'foe' && T.a === a && T.queue[0] === a && T.queue.filter(x => x === b).length === 1; return o; })()`);
+            const keep = _cbNextFoe; let q = null; _cbNextFoe = () => { q = _cb.turn.queue.slice(); }; try { _cbFoesTurn(false); } finally { _cbNextFoe = keep; } o.foe = !!q && q.filter(x => x === a).length === 2 && q.indexOf(a) + 1 === q.lastIndexOf(a) && q.filter(x => x === b).length === 1; o.q = q ? q.map(x => x === a ? 'a' : x === b ? 'b' : 'o').join('') : 'none'; return o; })()`);
         same(r.tiers, '2/2,2/2,1/2,1/2,1/1', 'FAST, FAST, NORMAL, NORMAL, SLOW: points/hexes'); same(r.slowed, false, 'a FAST one slowed to half is not FAST'); same(r.cube, 'false/2', 'your cube NORMAL');
         same(r.pts, 'true,false', 'the FAST one has its second point this round, the NORMAL one not');
-        same(JSON.stringify([r.f1, r.f2, r.f3]), '[true,false,true]', 'FAST: an attack, a second attack refused, a MOVE'); ok(/ONE ATTACK A TURN/.test(r.why), 'the banner says why: ' + r.why);
-        same(JSON.stringify([r.g1, r.g2]), '[true,false]', 'NORMAL: one order'); same(r.foe, true, 'a FAST enemy goes twice, straight after itself; a SLOW one once');
+        same(JSON.stringify([r.f1, r.f2, r.f3]), '[true,false,true]', 'FAST: an attack, a second attack refused, a MOVE (' + r.turn + ': ' + r.why1 + ' / ' + r.why + ')'); ok(/ONE ATTACK A TURN/.test(r.why), 'the banner says why: ' + r.why);
+        same(JSON.stringify([r.g1, r.g2]), '[true,false]', 'NORMAL: one order'); same(r.foe, true, 'a FAST enemy goes twice, straight after itself; a SLOW one once: ' + r.q);
     });
     check('THE PLANNED SQUARE (the owner, 2026-12-05: "if you move one of your creatures out of the way [...] you can then move a creature [...] within the same turn"): a MOVE ordered frees its hex for the next order and takes the one it goes to; taken back, a MOVE onto that hex goes back too; played out, each ends where it was sent', () => {
         const r = J(`(function(){ const o = {}; const { f, a } = __plan(3); const g = followers[1]; for (const u of followers) { u.moveSpeed = u.baseMoveSpeed = 0.028; __nextTo(u, a); } a.canAct = false;
