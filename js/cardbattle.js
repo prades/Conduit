@@ -368,7 +368,7 @@ function _cbLayout() {
     const cellOf = f => typeof formationCell === "function" ? formationCell(f) : null;
     const place = (ux, uy, gap, sg) => {
         const vx = -uy, vy = ux, want = [], used = new Set(), cols = new Set(), out = [];
-        const up = () => false, grid = squad.filter(cellOf), fwd = squad.filter(up), rest = squad.filter(f => !up(f) && !cellOf(f)),   /* (IN YOUR SQUAD, THE FORMATION, build 2026-11-17hc: the owner, 2026-12-05, "there's behavior for whenever they're not in your squad, and then there's behavior for when they're in the formation, which they adhere to"; "Rushing to the front" stopped: nobody of yours starts up front, §2.53 superseded for your squad; and one the formation places stands where it places it: js/battleformations.js) */ side = i => i === 1 ? 1 : i === 2 ? -1 : i === 3 ? 2 : i === 4 ? -2 : 0;
+        const up = () => false, grid = squad.filter(cellOf), fwd = squad.filter(up), rest = squad.filter(f => !up(f) && !cellOf(f)),   /* (IN YOUR SQUAD, THE FORMATION, build 2026-11-17hd: the owner, 2026-12-05, "there's behavior for whenever they're not in your squad, and then there's behavior for when they're in the formation, which they adhere to"; "Rushing to the front" stopped: nobody of yours starts up front, §2.53 superseded for your squad; and one the formation places stands where it places it: js/battleformations.js) */ side = i => i === 1 ? 1 : i === 2 ? -1 : i === 3 ? 2 : i === 4 ? -2 : 0;
         const front = Math.max(0, gap - CARD_BATTLE.upFront); let back = gap + rest.length;
         grid.forEach(f => { const c = cellOf(f); want.push([f, -1, front + c.d, c.s * sg, true]); back = Math.max(back, front + c.d + 1); });
         fwd.forEach((f, i) => want.push([f, -1, front, side(i), true]));   // (THE OPENING STANCE, §2.53: up front, side by side in their row)
@@ -1175,6 +1175,7 @@ function _cbCools(f, kind) { return kind === "move" && !!f && (!CARD_BATTLE.byCl
 function _cbRole(f) { const d = f && f.evolved && typeof evolvedDef === "function" ? evolvedDef(f) : null; return (d && d.role) || (f && f.role); }   // (its form's class: an evolved one's is fixed by its form)   // (a Brawler's and a Technician's second attack cool down; a Mage's does not)
 function cardBattlePlay(f, kind, id, target, fire) {
     const T0 = _cb.turn, dropped = target; if (!cardBattleActive() || !T0 || T0.who !== "you") return false;
+    if (kind === "shuffle" && cardBattleDeckOn() && !_cb.playing) return cardBattleShuffle();   // (SHUFFLE: nobody's card, whoever it was dropped on or dragged from)
     if (typeof player !== "undefined" && f === player && kind === "option") return typeof cubeOptionPlay === "function" ? cubeOptionPlay(id, target) : false;   // (THE CUBE'S OPTIONS: at any time in your round, once a round)
     if (typeof player !== "undefined" && f === player) return _cbYouPlay(kind, target, id);   // (THE GUNSLINGER'S TURN, §2.66: SHOOT or HOLD FIRE)
     if (kind === "chance" && cardBattleDeckOn() && !_cb.playing) return _cbTcPlace(f, id, target);   // (A TACTIC CARD FROM THE HAND, step 5: placed at once, free of the action point; an attack card the twist on its next basic hit)
@@ -1729,16 +1730,22 @@ function planOn() { return CARD_BATTLE.plan === true && _cb.phase === "on"; }
 function cardBattleOrders() { return _cb.orders.map((o, i) => ({ n: i + 1, f: o.f, kind: o.kind, id: o.id, target: o.target || null })); }
 function cardBattleOrderOf(f, kind, id) { const i = _cb.orders.findIndex(o => o.f === f && o.kind === kind && (kind !== "move" && kind !== "chance" || o.id === id)); return i < 0 ? 0 : i + 1; }
 function cardBattlePlaying() { return !!_cb.playing; }
+// SHUFFLE, NOBODY'S CARD (the owner, 2026-12-05: "the card shuffle should not have to be equipped to a creature. It's like [...] a different type of card"; "It only appears whenever you have no
+// other tactic cards"): let go anywhere over the fight, it is played at once, by no follower and on none. It is still the cube's option, once a round (the owner, 2026-12-04, DEALT-CARDS.md §6.4.70:
+// "Costs the cube's option"): every used card of both kinds back in the deck, shuffled, dealt from next round. True when played.
+function cardBattleShuffle() {
+    const T0 = _cb.turn, say = w => { _cb.say = { text: "SHUFFLE \u00b7 " + w, until: _cbF() + 120 }; _cbRefresh(); return false; };
+    if (!cardBattleDeckOn() || !cardBattleActive() || !T0 || T0.who !== "you" || _cb.playing) return false;
+    if (_cb.youActed) return say("YOUR OPTION IS SPENT THIS ROUND");
+    if (!_cbTcSpend("shuffle")) return say("NOT IN THE HAND");
+    _cbShuffleBack(); _cb.youActed = true; _cb.say = { text: "YOU \u00b7 SHUFFLE \u00b7 THE USED CARDS ARE BACK IN THE DECK", until: _cbF() + 120 };
+    if (typeof floatingTexts !== "undefined" && typeof player !== "undefined" && player) floatingTexts.push({ world: true, x: player.x, y: player.y, text: "SHUFFLE", color: "#ffe733", size: 13, life: 50, vy: -0.04 });
+    _cbRefresh(); return true;
+}
 function _cbOrder(f, kind, id, target) {   // a card dropped in your round: held on its follower
     const say = w => { _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 " + w, until: _cbF() + 120 }; _cbRefresh(); return false; };
     if (!f || f.dead || !(f.health > 0) || _cbSquad().indexOf(f) < 0) return false;
-    if (kind === "shuffle" && cardBattleDeckOn()) {   // (SHUFFLE IS THE CUBE'S OPTION, once a round, and nobody's action: the owner, 2026-12-04, DEALT-CARDS.md §6.4.70: "Costs the cube's option"; played at once)
-        if (_cb.youActed) return say("YOUR OPTION IS SPENT THIS ROUND");
-        if (!_cbTcSpend("shuffle")) return say("NOT IN THE HAND");
-        _cbShuffleBack(); _cb.youActed = true; _cb.say = { text: "YOU \u00b7 SHUFFLE \u00b7 THE USED CARDS ARE BACK IN THE DECK", until: _cbF() + 120 };
-        if (typeof floatingTexts !== "undefined" && typeof player !== "undefined" && player) floatingTexts.push({ world: true, x: player.x, y: player.y, text: "SHUFFLE", color: "#ffe733", size: 13, life: 50, vy: -0.04 });
-        _cbRefresh(); return true;
-    }
+    if (kind === "shuffle" && cardBattleDeckOn()) return cardBattleShuffle();   // (SHUFFLE: nobody's card, played at once)
     if (_cb.acted.has(f) && f._cbSpeedPt && _cbIsAttack(kind) && !(f._cbExtra > 1) && !(_cb.instAp > 0) && _cb.orders.some(o => o.f === f && _cbIsAttack(o.kind))) return say("ONE ATTACK A TURN \u00b7 ITS SECOND POINT MOVES, BLOCKS OR PLAYS A TACTIC CARD");   // (SPEED: a FAST one's second point is never a second attack)
     if (_cb.acted.has(f)) { if (!_cbSecondOk(f)) return say("IT HAS ITS ORDER"); }   // (one action point a turn, §2.15; a second one, ADRENALINE or DOUBLE TIME, step 5: spent as the order is given, below)
     if (cardBattleEnergyOn() && cardBattleCost(f, kind, id) > _cbEnCount(f) + _cbEnHandCount(kind)) return say("NEEDS " + cardBattleCost(f, kind, id) + " ENERGY · HAS " + (_cbEnCount(f) + _cbEnHandCount(kind)));   // (ENERGY IN THE HAND; THE HAND PAYS TOO: an attack counts the hand's)
@@ -1947,10 +1954,11 @@ _cb.tc = _cbTcFresh();
 function cardBattleDeckOn() { return CARD_BATTLE.deck === true && cardBattleEnergyOn(); }
 function cardBattleDeckState() { const T = _cb.tc || _cbTcFresh(), on = cardBattleDeckOn(); return { on, name: T.name, hand: on ? T.hand.slice() : [], pool: T.pool.length, used: T.used.length, draw: DECK_HAND.draw + T.draw, energyPool: _cb.en ? _cb.en.pool.length : 0, energyUsed: _cb.en ? _cb.en.used.length : 0 }; }
 function _cbTcDraw(n) { const T = _cb.tc; for (let i = 0; i < n && T.hand.filter(id => id !== "shuffle").length < DECK_HAND.max; i++) { if (!T.pool.length) break; T.hand.push(T.pool.pop()); } }
-function _cbShuffleCheck() { const E = _cb.en, T = _cb.tc; if ((!E.pool.length || !T.pool.length) && (E.used.length || T.used.length) && T.hand.indexOf("shuffle") < 0) T.hand.push("shuffle"); }   // (a kind has run out and there is something to bring back: the SHUFFLE card comes)
+function _cbShuffleCheck() { const E = _cb.en, T = _cb.tc; if (!E || !T) return; const want = !T.hand.some(id => id !== "shuffle") && (E.used.length > 0 || T.used.length > 0), has = T.hand.indexOf("shuffle") >= 0;   // (the SHUFFLE card is in the hand only while it holds no other tactic card and something is used to bring back: the owner, 2026-12-05, "It only appears whenever you have no other tactic cards"; it was: once either kind's pool ran out)
+    if (want && !has) T.hand.push("shuffle"); else if (!want && has) T.hand = T.hand.filter(id => id !== "shuffle"); }
 function _cbShuffleBack() { const E = _cb.en, T = _cb.tc; E.pool = _cbShuffle(E.pool.concat(E.used)); E.used = []; T.pool = _cbShuffle(T.pool.concat(T.used)); T.used = []; T.hand = T.hand.filter(id => id !== "shuffle"); }   // (what was left in the deck and what was used, together, shuffled)
-function _cbTcSpend(id) { const T = _cb.tc, i = T.hand.indexOf(id); if (i < 0) return false; T.hand.splice(i, 1); if (id !== "shuffle") T.used.push(id); return true; }
-function _cbTcBack(id) { if (!id) return; const T = _cb.tc, i = T.used.lastIndexOf(id); if (i >= 0) T.used.splice(i, 1); T.hand.push(id); }
+function _cbTcSpend(id) { const T = _cb.tc, i = T.hand.indexOf(id); if (i < 0) return false; T.hand.splice(i, 1); if (id !== "shuffle") { T.used.push(id); _cbShuffleCheck(); } return true; }   // (the last tactic card played: SHUFFLE comes at once)
+function _cbTcBack(id) { if (!id) return; const T = _cb.tc, i = T.used.lastIndexOf(id); if (i >= 0) T.used.splice(i, 1); T.hand.push(id); _cbShuffleCheck(); }   // (a card back in the hand: SHUFFLE goes)
 function _cbTcRedraw() { const T = _cb.tc, n = T.hand.filter(id => id !== "shuffle").length; T.hand = T.hand.filter(id => { if (id === "shuffle") return true; T.used.push(id); return false; }); _cbTcDraw(n); }   // (REDRAW: the tactic hand thrown away, as many drawn)
 function _cbDeckCards(f, all) {   // its cards with the deck: its own (no BLOCK of its own) and the hand's tactic cards, each with whether it can play it now and why not
     const acted = !!(_cb.turn && _cb.acted && _cbSpent(f)), yours = !!_cb.turn && (_cb.turn.who === "you" || _cb.turn.who === "act"), role = _cbRole(f), col = _cbCol(f), out = [], T = _cb.tc;
@@ -2461,6 +2469,7 @@ function _cbFoeTileDraw(V) {
 }
 function _cbDragAim(D, ev) {
     D.ally = null; if (D.kind === "energy") { D.foe = null; D.ally = _cbOverBand(ev) ? _cbBandAlly(ev) : _cbDragAlly(ev); return D.ally; }   /* (ENERGY IN THE HAND: let go on one of yours, in the fight or in the pop-up) */
+    if (D.kind === "shuffle" && cardBattleDeckOn()) { D.foe = null; return _cbOverBand(ev) ? null : true; }   // (SHUFFLE, nobody's card: anywhere over the fight)
     if (cardBattleDeckOn() && (D.kind === "chance" || D.kind === "block" || D.kind === "shuffle")) {   /* (THE DECK: a tactic card let go on one of yours is played by that one; on an enemy, by the one shown) */
         const ally = _cbOverBand(ev) ? _cbBandAlly(ev) : (_cbDragFoe(ev) || _cbFoeOnTileAt(ev)) ? null : _cbDragAlly(ev); if (ally && ally !== D.f) { D.foe = null; D.ally = ally; return ally; }
         if (typeof player !== "undefined" && D.f === player) { D.foe = null; return null; } }   /* (from your own column, rule 13a: a tactic card goes onto one of yours, nowhere else) */
@@ -2544,6 +2553,7 @@ function _cbDragEnd(ev) {
     _cbDragCancel();
     if (D.kind === "energy") { if (aim && aim !== true) cardBattleAttach(D.id, aim); return; }   // (ENERGY IN THE HAND: placed on the one it was let go on; elsewhere, nothing)
     if (D.kind === "option") { if (off && typeof player !== "undefined") cardBattlePlay(player, "option", D.id, aim === true ? null : aim); return; }   // (THE CUBE'S OPTIONS: the cube plays it, on the enemy or the one of yours it was let go on, or anywhere)
+    if (D.kind === "shuffle" && cardBattleDeckOn()) { if (off) cardBattleShuffle(); return; }   // (SHUFFLE, nobody's card: let go anywhere over the fight)
     if (D.ally && aim === D.ally && D.ally !== D.f) { cardBattlePlay(D.ally, D.kind, D.id, null); return; }   // (THE DECK: a tactic card let go on another of yours: that one plays it, on the nearest enemy)
     if (typeof player !== "undefined" && D.f === player && cardBattleDeckOn()) return;   // (from your own column: let go anywhere else, nothing; rule 13a)
     if (off || D.kind === "pass") cardBattlePlay(D.f, D.kind, D.id, aim === true ? null : aim);   // (let go over the fight: on what is under it, else the nearest enemy to the follower: §11.4; HOLD FIRE, §2.66, is played by a tap too)

@@ -124,7 +124,7 @@ add('crystal_chamber', 'R', 'Crystal in its tank', [(5.4, 6.6)])
 add('front_lobby', 'R', 'junction (the electrical domain\'s door beside it)', [(18.5, 0.9)])
 add('front_lobby', 'N', 'stair door down to the electrical domain', [(19.5, 0.9)])
 # (the four diagonal rows in the middle are gone: the owner, 2026-11-28, "All of the computers need to be aligning the walls, not just stacked in the middle of the room")
-add('show_room', 'R', 'mech bay', [(41.5, 9.2), (42.5, 9.2), (41.0, 10.1), (42.0, 10.1), (43.0, 10.1), (41.5, 11.0), (42.5, 11.0)])
+# (THE MECH BAY stood here, in the Warehouse, till 2026-12-05: moved to the Experiment Lab's bay, below, when the Warehouse became the card shop: docs/CARD-SHOP.md §1.1)
 add('lab_hallway', 'R', 'charger', [(35.4, 20.9)])
 add('lab_hallway', 'R', 'sentry', [(35.4, 25.5)])
 add('crystal_chamber', 'R', 'sentry', [(8.6, 9.6)])
@@ -204,6 +204,19 @@ def once(area, labels, step=2):   # each piece once, on the hexes against the ar
         if i >= len(hs): print('NO ROOM FOR', area, lab); break
         x, y = hs[i]; TAKEN.add((round(x, 2), round(y, 2))); P.append((area, 'R', lab, [(x, y)])); i += step
 once('hx_lab', ['sequencer chamber', 'clone bay chamber', 'analysis cabinet'])
+# THE MECH BAY, MOVED HERE (the owner, 2026-12-05: "the place where the mech suit Technomancer station is at. That needs to be moved to [...] the experiment lab"; docs/CARD-SHOP.md §1.1): the Technomancer's
+# build pad against the bay's south wall, east of the analysis cabinet, two rows of hexes (three and two: the bay is small; the Warehouse's had three rows), clear of the stairwell down to the Cold
+# Storage and of the way its stairs arrive (north of it). The legs' and the core's cases that went with today's Teleport Room 1 and Warehouse lie in the bay by it (PICKUPS, below). The agent's place.
+def place(room, kind, label, hs):   # a piece on exactly these hexes (world tiles), or nothing and a word why
+    if not ok_at(room, hs, 0.42): print('NO ROOM FOR', room, label); return
+    for (x, y) in hs: TAKEN.add((round(x, 2), round(y, 2)))
+    P.append((room, kind, label, hs))
+place('hx_lab', 'R', 'mech bay', [(1.5, 27 * H), (2.5, 27 * H), (3.5, 27 * H), (2.0, 28 * H), (3.0, 28 * H)])
+PICKUPS = [   # (world tiles; the items and the class as today's cases in js/facilitymap.js: pk_tele_legs, pk_tele_legs_2, pk_show_core, whose rooms the hexagon floor takes away)
+    ('pk_hx_lab_legs', (2.4, 19.1), [['mech_leg', 2]], 'Two spider-mech legs in the Experiment Lab\'s bay, by the mech bay (Technomancer).'),
+    ('pk_hx_lab_legs_2', (3.4, 19.7), [['mech_leg', 2]], 'Two more legs by them (Technomancer).'),
+    ('pk_hx_lab_core', (0.6, 24.6), [['mech_core', 1]], 'A mech core, left beside the mech bay (Technomancer).'),
+]
 run('crystal_chamber', 'R', [None, 'generator', None, None, None, 'floodlight', None, None], 'corner relay cabinet')
 # THE SERVER ROOM'S MIDDLE (the owner, 2026-11-28: "servers are going to stay in little rows in the middle. Just make sure that they're not taking up the hallway"): short rows of four down the floor's
 # 60 degree line in its north block, an aisle between rows and a hex's gap from the wall racks; nothing in the way through, the room's south strip from the west openings to the Warehouse and the Lounge
@@ -213,6 +226,9 @@ for x0 in (16.2, 19.6, 23.0):   # (three rows since the owner's "remove some of 
     if any(LANE.contains(Point(x + OFF[0], y + OFF[1])) for (x, y) in pts): continue
     add('front_lobby', 'N', 'server racks (a row in the middle)', pts)
 run('front_lobby', 'N', [None], 'corner cooling unit')   # (its walls bare but for the corners' cooling units)
+# THE CARD SHOP (the owner, 2026-12-05, docs/CARD-SHOP.md: "the warehouse [...] is now going to be called the card shop. And we filled the shelves with booster packs and booster boxes and displays,
+# cutout displays for new packs and new sets"; its keeper the Stocker): the gift shop below, its shelves full of packs (giftshop.js), the mech bay gone to the Experiment Lab, the kiosk the shop's counter
+# with the Stocker behind it, and the new pieces (sealed boxes, counter displays, cases, cut-outs) on its floor; THE COUNTER AND ITS PIECES below. Was:
 # THE GIFT SHOP (the owner, 2026-11-29: "I'm liking the aesthetic of the whole building and its elegance. I think I might want to change this into a gift shop. Turn those racks into display
 # shelves and rearrange them and add like a payment kiosk and some sort of display but keep the shelves blank"; before it, the same day, of the six-sided pallet racks: "I'd like them to be
 # straight against the wall and maybe a few rows of them"): the Warehouse is a shop. Its pieces (design/props/models/giftshop.js): wall displays (display_shelf, 3 or 4 tiles long, a tile deep),
@@ -261,7 +277,7 @@ def rack_rows(area, ys, y_max):   # rows across, along the floor's flat walls (w
                     it = ('display island', rect, None, '%dx1' % n_); RACKS.append(it); row.append(it); rack_take(rect); x += n_ + RACK_GAP; break
             else: x += 0.25
 # (its corners bare: the corner planters went everywhere, the owner, 2026-11-29, "the worst looking plants"; its corner shelving went with the Warehouse)
-def wall_piece(area, label, size, near, L, D=0.8):   # one piece against the wall nearest `near`, its middle there, flat against it with its back to it
+def wall_piece(area, label, size, near, L, D=0.8, off=0.0, behind=None):   # one piece against the wall nearest `near`, its middle there, flat against it with its back to it (off: so far out from it; behind: a piece of that label in the gap)
     E = list(FLOORP.exterior.coords); best = None
     for a, b in zip(E, E[1:]):
         Lw = math.hypot(b[0] - a[0], b[1] - a[1]); u = ((b[0] - a[0]) / Lw, (b[1] - a[1]) / Lw); t = max(L / 2 + 0.2, min(Lw - L / 2 - 0.2, (near[0] - a[0]) * u[0] + (near[1] - a[1]) * u[1]))
@@ -269,15 +285,21 @@ def wall_piece(area, label, size, near, L, D=0.8):   # one piece against the wal
         if Lw >= L + 0.4 and (best is None or d < best[0]): best = (d, a, u, t, m)
     _, a, u, t, m = best; nn, _ = inward(m[0] + (-u[1]) * 0.3, m[1] + u[0] * 0.3)
     if not FLOORP.contains(Point(m[0] + nn[0] * 0.5, m[1] + nn[1] * 0.5)): nn = (-nn[0], -nn[1])
-    c = (m[0] + nn[0] * (RACK_BACK + D / 2), m[1] + nn[1] * (RACK_BACK + D / 2)); rect = rack_rect(c, u, nn, L, D)
-    if rack_ok(area, rect): RACKS.append((label, rect, math.atan2(nn[0], nn[1]), size)); rack_take(rect); return True
+    c = (m[0] + nn[0] * (RACK_BACK + off + D / 2), m[1] + nn[1] * (RACK_BACK + off + D / 2)); rect = rack_rect(c, u, nn, L, D)
+    if rack_ok(area, rect):
+        RACKS.append((label, rect, math.atan2(nn[0], nn[1]), size)); rack_take(rect)
+        if behind:   # (the keeper in the gap between the counter and the wall, looking over it; on the floor, touching nothing)
+            b = behind; c2 = (m[0] + nn[0] * off / 2, m[1] + nn[1] * off / 2); r2 = rack_rect(c2, u, nn, b[1], b[2])
+            if FLOORP.buffer(0.02).contains(r2) and r2.distance(rect) > 0.05: RACKS.append((b[0], r2, math.atan2(nn[0], nn[1]), None)); rack_take(r2)
+            else: print('NO ROOM FOR', area, b[0])
+        return True
     print('NO ROOM FOR', area, label); return False
-wall_piece('show_room', 'payment kiosk', '2x1', (46.6, 22.0), 2.0)   # (by the way in from the stairs: the south end of its south-east wall)
+wall_piece('show_room', 'payment kiosk', '2x1', (46.6, 22.0), 2.0, off=0.8, behind=('stocker', 0.56, 0.5))   # (by the way in from the stairs: the south end of its south-east wall; since 2026-12-05 the counter, out from the wall, the Stocker behind it)
 def centre_piece(area, label, at, R=0.72):   # a six-sided piece on the open floor, on the hex nearest `at`
     x, y = hx(*at); poly = Polygon([(x + R * math.sin(k * math.pi / 3 + math.pi / 6), y + R * math.cos(k * math.pi / 3 + math.pi / 6)) for k in range(6)])
     if rack_ok(area, poly, 1.2): RACKS.append((label, poly, None, None)); rack_take(poly); return True
     print('NO ROOM FOR', area, label); return False
-centre_piece('show_room', 'feature display', (38.6, 14.7))   # (west of the mech bay, in sight from the way through)
+centre_piece('show_room', 'feature display', (38.6, 14.7))   # (west of where the mech bay was, in sight from the way through)
 # FITTED (the owner, 2026-11-29: "Make the shelves fitted against the walls"): each wall of the shop one run of shelving flush against it, from corner to corner, with no gap between pieces:
 # a corner unit (display_corner, a kite made for the corner's angle) in each corner where two of its walls meet inward, the runs between them and up to the kiosk, each run the model nearest its
 # length stretched to it (stretch). A run ends where the shop's wall does (an opening, the way through: kept clear as before). Supersedes the 3- and 4-long units with gaps.
@@ -309,7 +331,7 @@ def fitted_walls(area, label='display shelf'):
         spans = [(trims.get((k, 0), 0.0), L - trims.get((k, 1), 0.0))]
         for _l, kr, *_ in kio:   # the kiosk on this wall: the run stops on either side of it
             ts = [((q[0] - a[0]) * u[0] + (q[1] - a[1]) * u[1]) for q in list(kr.exterior.coords)[:-1]]; ds = [abs((q[0] - a[0]) * nn[0] + (q[1] - a[1]) * nn[1]) for q in list(kr.exterior.coords)[:-1]]
-            if max(ds) > RACK_D + 0.3 or max(ts) < 0 or min(ts) > L: continue
+            if min(ds) > RACK_D + 0.3 or max(ts) < 0 or min(ts) > L: continue   # (the counter stands out from its wall since 2026-12-05: its back within a shelf's depth of it)
             spans = [p for (t0, t1) in spans for p in ((t0, min(t1, min(ts))), (max(t0, max(ts)), t1)) if p[1] - p[0] > 0.05]
         for (t0, t1) in spans:
             def rect_of(t0, t1):
@@ -325,9 +347,24 @@ def fitted_walls(area, label='display shelf'):
             if t1 - t0 < 0.6 or not fits(rect_of(t0, t1)): continue
             Lr = t1 - t0; nr = max(1, min(10, round(Lr))); r = rect_of(t0, t1)
             RACKS.append((label, r, math.atan2(nn[0], nn[1]), '%dx1' % nr, round(Lr / nr, 4), None)); rack_take(r)
-STATION_HEXES = [h for (room, k, label, hs) in P if label == 'mech bay' for h in hs]
+STATION_HEXES = [h for (room, k, label, hs) in P if room == 'show_room' and label == 'mech bay' for h in hs]   # (none since the mech bay went to the Experiment Lab, 2026-12-05)
 fitted_walls('show_room')
-rack_rows('show_room', [7.5 + 0.25 * k for k in range(21)], 12.6)   # (from the north wall down, a row wherever one fits an aisle from the last: the mech bay's floor below)
+rack_rows('show_room', [7.5 + 0.25 * k for k in range(21)], 12.6)   # (from the north wall down, a row wherever one fits an aisle from the last; the open floor below kept for the shop's pieces and battles)
+# THE COUNTER AND ITS PIECES (docs/CARD-SHOP.md §4 step 1; the owner approved the pieces' drafts 2026-12-05, design/shop/): the kiosk is the counter, a counter display (E2) on it and the Stocker (C)
+# behind it (wall_piece above); on the floor, each a small piece on its own, an aisle round it: sealed boxes (E1) and counter displays on their boxes (E2) by the counter and by the islands' ends,
+# cases (E3) where the mech bay stood, a cut-out (F) on each side of the way in from the stairs. Places, counts and sizes the agent's, provisional (the owner: "Sizes and exact places are yours").
+def floor_piece(area, label, at, L, D, look, near=0.75):   # its middle at `at`, its front looking toward `look` (a point); keeps `near` from every other piece, off the ways kept clear
+    nn = (look[0] - at[0], look[1] - at[1]); d = math.hypot(*nn) or 1; nn = (nn[0] / d, nn[1] / d); u = (nn[1], -nn[0]); rect = rack_rect(at, u, nn, L, D)
+    if rack_ok(area, rect, near): RACKS.append((label, rect, math.atan2(nn[0], nn[1]), None)); rack_take(rect); return True
+    print('NO ROOM FOR', area, label, at); return False
+for at, lab, L_, D_ in (((44.4, 19.4), 'counter display', 0.66, 0.42), ((43.6, 22.6), 'sealed box', 1.0, 0.5)):   # (by the counter: either side of the way up to it, faced to the shop)
+    floor_piece('show_room', lab, at, L_, D_, (38.0, 20.0), 0.5)
+for at, lab, L_, D_ in (((43.6, 8.4), 'sealed box', 1.0, 0.5), ((43.6, 10.9), 'counter display', 0.66, 0.42), ((45.6, 14.0), 'sealed box', 1.0, 0.5)):   # (by the islands' east ends)
+    floor_piece('show_room', lab, at, L_, D_, (40.0, 16.5))
+for at in ((42.4, 14.4), (44.2, 15.6)):   # (the cases: where the mech bay stood, in sight from the way through)
+    floor_piece('show_room', 'case', at, 0.8, 0.8, (38.0, 22.0))
+for at in ((37.6, 19.2), (41.2, 21.0)):   # (the cut-outs: either side of the way in from the stairs and the Lounge, faced to it)
+    floor_piece('show_room', 'cut-out', at, 0.72, 0.5, (39.0, 25.0))
 run('lab_hallway', 'R', ['vending machine', 'cooler', 'bin', 'plant', 'floodlight', 'plant'], None)   # (no corner planters: the owner, 2026-11-29, of the agent's planters' leaves, "the worst looking plants")
 run('hx_stairs_hallway', 'R', ['plant', None, 'floodlight', None], None)   # (no corner planters: the owner, 2026-11-29, of the agent's planters' leaves, "the worst looking plants")
 run('hx_observation_way', 'R', ['plant', None, 'floodlight', None], None)   # (no corner planters: the owner, 2026-11-29, of the agent's planters' leaves, "the worst looking plants")   # (the way to the Observation Deck: the old deck is the observatory, joined on by its door; area 7 is not it)
@@ -345,7 +382,7 @@ for room, k, label, hs in P:
 for b in bad: print('BAD', b)
 print(len(P), 'pieces,', sum(len(h) for _, _, _, h in P), 'hexes;', {k: sum(1 for p in P if p[1] == k) for k in 'RXNC'})
 # THE PICTURE
-S = 22; W = 54 * S; Hh = 40 * S; T = lambda p: ((p[0] - OFF[0] + 2) * S, (p[1] - OFF[1] + 2) * S)   # (world tiles to the picture)
+S = 22; W = 57 * S; Hh = 40 * S; T = lambda p: ((p[0] - OFF[0] + 5) * S, (p[1] - OFF[1] + 2) * S)   # (5: the Experiment Lab's bay in the picture, 2026-12-05)   # (world tiles to the picture)
 COL = {'R': '#4fb3ff', 'X': '#ffb347', 'N': '#7ee08a', 'C': '#ff7ac8'}
 o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{Hh}"><rect width="100%" height="100%" fill="#0b1226"/>']
 # the floor as one (no border between rooms: they run into each other), its outline the outer walls, and the owner's two walls inside it
@@ -356,7 +393,7 @@ _W = json.load(open(os.path.join(HERE, 'draft-5-chosen.json')))['walls']
 for wl in _W: o.append('<polyline points="%s" fill="none" stroke="#e9f2f4" stroke-width="4" stroke-linecap="round"/>' % ' '.join('%.1f,%.1f' % T((p[0] + OFF[0], p[1] + OFF[1])) for p in wl))
 # the floor's hexes, faint
 for rr in range(int(OFF[1] / H) - 2, int((34 + OFF[1]) / H) + 2):
-    for q in range(-1, 52):
+    for q in range(-5, 52):
         cx = q + (rr % 2) * 0.5; cy = rr * H - DY
         if any(p.contains(Point(cx, cy)) for p in ROOMS.values()):
             pts = [T((cx + 0.5 * math.cos(math.pi / 6 + i * math.pi / 3) / math.cos(math.pi / 6) * 0.98, cy + 0.5 * math.sin(math.pi / 6 + i * math.pi / 3) / math.cos(math.pi / 6) * 0.98)) for i in range(6)]
@@ -367,8 +404,8 @@ for n, (room, k, label, hs) in enumerate(P):
         o.append('<polygon points="%s" fill="%s" stroke="#0b1226" stroke-width="1.5"/>' % (' '.join('%.1f,%.1f' % p for p in pts), COL[k]))
     cx = sum(h[0] for h in hs) / len(hs); cy = sum(h[1] for h in hs) / len(hs); p = T((cx, cy))
     o.append(f'<text x="{p[0]:.0f}" y="{p[1] + 4:.0f}" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">{n + 1}</text>')
-NAMES = {'crystal_chamber': '1 CRYSTAL CHAMBER', 'front_lobby': '2 SERVER ROOM', 'show_room': '4 GIFT SHOP', 'hx_stairs_up': '5 STAIRS UP', 'lab_hallway': '6 MAIN HALLWAY', 'hx_observation_way': '7 TO THE DECK', 'hx_stairs_hallway': '8 STAIRS DOWN', 'lounge': 'LOUNGE'}
-LBL = {'crystal_chamber': (5, 1.2), 'front_lobby': (19, 10.5), 'show_room': (42, 4), 'hx_stairs_up': (42, 22.5), 'lab_hallway': (22, 27.5), 'hx_observation_way': (5, 27.0), 'hx_stairs_hallway': (6, 14.2), 'lounge': (23.5, 15.4)}
+NAMES = {'crystal_chamber': '1 CRYSTAL CHAMBER', 'front_lobby': '2 SERVER ROOM', 'show_room': '4 CARD SHOP', 'hx_lab': 'EXPERIMENT LAB', 'hx_stairs_up': '5 STAIRS UP', 'lab_hallway': '6 MAIN HALLWAY', 'hx_observation_way': '7 TO THE DECK', 'hx_stairs_hallway': '8 STAIRS DOWN', 'lounge': 'LOUNGE'}
+LBL = {'crystal_chamber': (5, 1.2), 'front_lobby': (19, 10.5), 'show_room': (42, 4), 'hx_stairs_up': (42, 22.5), 'lab_hallway': (22, 27.5), 'hx_observation_way': (5, 27.0), 'hx_stairs_hallway': (6, 14.2), 'lounge': (23.5, 15.4), 'hx_lab': (0.5, 15.0)}
 for rid, (x, y) in LBL.items():
     p = T((x + OFF[0], y + OFF[1])); o.append(f'<text x="{p[0]:.0f}" y="{p[1]:.0f}" font-family="DejaVu Sans" font-size="12" font-weight="bold" text-anchor="middle" fill="#cfe0ff" opacity="0.85">{NAMES[rid]}</text>')
 # the key and the list
@@ -408,8 +445,9 @@ for area, label, rect, f in WIDE:
     props.append(pr)
     if len(kd) > 3: stations.append({'id': 'st_' + kd[3], 'room': area, 'prop': kd[2], 'kind': kd[3]})
 def pid(base): ids[base] = ids.get(base, 0) + 1; return 'hx_' + base + '_' + str(ids[base])
-SHOP = {'display shelf': 'display_shelf', 'display island': 'display_gondola', 'payment kiosk': 'pay_kiosk', 'feature display': 'feature_display', 'display corner': 'display_corner'}
-for label, rect, f, size, *more in RACKS:   # (the Gift Shop's pieces: the model's own size, turned to their wall when set against one; a run stretched to its length; a corner unit's origin on its corner)
+SHOP = {'display shelf': 'display_shelf', 'display island': 'display_gondola', 'payment kiosk': 'pay_kiosk', 'feature display': 'feature_display', 'display corner': 'display_corner',
+        'sealed box': 'box_sealed', 'counter display': 'box_counter', 'case': 'box_case', 'cut-out': 'cutout', 'stocker': 'stocker'}   # (the card shop's, 2026-12-05)
+for label, rect, f, size, *more in RACKS:   # (the card shop's (was the Gift Shop's) pieces: the model's own size, turned to their wall when set against one; a run stretched to its length; a corner unit's origin on its corner)
     pr = {'id': pid(SHOP[label]), 'room': 'show_room', 'shape': 'poly', 'poly': [topx(q) for q in list(rect.exterior.coords)[:-1]], 'status': 'placed', 'kind': SHOP[label]}
     if size: pr['size'] = size
     if more and more[0] and abs(more[0] - 1) > 1e-4: pr['stretch'] = more[0]
@@ -470,7 +508,8 @@ hatch = next(p for p in props if p['kind'] == 'hexhatch'); hx0 = sum(q[0] for q 
 door = {'id': 'portal_lobby_elec', 'room': 'front_lobby', 'rect': [topx((hx0 - 0.5, hy0 + 0.55))[0], topx((hx0 - 0.5, hy0 + 0.55))[1], topx((hx0 + 0.5, hy0 + 1.4))[0], topx((hx0 + 0.5, hy0 + 1.4))[1]],
         'arrive': topx((hx0, hy0 + 2.2)), 'to': 'portal_elec_lobby', 'label': 'ELECTRICAL DOMAIN', 'kind': 'stairs_down', 'needs': 'junction', 'well': True,
         'note': 'The stair door down to the electrical domain: the hooded hatch in the Server Room beside the junction. Shut until the junction is repaired.'}
-json.dump({'pools': POOL_PROPS, 'props': props, 'stations': stations, 'crystal': crystal, 'portals': [door], 'connections': [{'id': 'conn_lobby_elec', 'rooms': ['front_lobby', 'elec_servers'], 'portal': 'portal_lobby_elec'}], 'cornerKinds': sorted(used)},
+pickups = [{'id': i, 'room': 'hx_lab', 'at': topx(at), 'items': it, 'class': 'technomancer', 'note': n} for (i, at, it, n) in PICKUPS]   # (the mech's parts by the mech bay)
+json.dump({'pools': POOL_PROPS, 'props': props, 'stations': stations, 'pickups': pickups, 'crystal': crystal, 'portals': [door], 'connections': [{'id': 'conn_lobby_elec', 'rooms': ['front_lobby', 'elec_servers'], 'portal': 'portal_lobby_elec'}], 'cornerKinds': sorted(used)},
           open(os.path.join(HERE, 'furnishing.json'), 'w'), indent=1)
 print(len(props), 'props,', len(stations), 'stations; corner kinds:', ' '.join(sorted(used)))
 

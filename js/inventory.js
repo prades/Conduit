@@ -42,12 +42,12 @@ const ITEMS = {
         desc: "One articulated leg for a spider mech. You need four, and the core.",
         lore: "Titanium and braided cable, jointed twice, still smelling of machine oil. Somebody was building something with long legs.",
         stats: ["NEEDED  4 LEGS AND A CORE", "BUILT AT  THE MECH BAY, THE WAREHOUSE", "USED UP BY THE BUILD"],
-        use: () => ({ ok: false, why: "BUILD IT AT THE MECH BAY IN THE WAREHOUSE" }) },
+        use: () => ({ ok: false, why: typeof HEX_FLOOR_ON !== "undefined" && HEX_FLOOR_ON ? "BUILD IT AT THE MECH BAY IN THE EXPERIMENT LAB" : "BUILD IT AT THE MECH BAY IN THE WAREHOUSE" }) },   /* (the hexagon floor's mech bay: the Experiment Lab, 2026-12-05) */
     mech_core: { id: "mech_core", name: "MECH CORE", cat: "part", type: "component", stack: 1, col: "#31e8ff", icon: "core", classes: ["technomancer"],
         desc: "The brain and reactor of a spider mech. It goes in the middle of four legs.",
         lore: "A hexagonal housing humming faintly through its casing. A label reads: DO NOT DROP. Then, in marker: PLEASE.",
         stats: ["NEEDED  4 LEGS AND A CORE", "BUILT AT  THE MECH BAY, THE WAREHOUSE", "USED UP BY THE BUILD"],
-        use: () => ({ ok: false, why: "BUILD IT AT THE MECH BAY IN THE WAREHOUSE" }) },
+        use: () => ({ ok: false, why: typeof HEX_FLOOR_ON !== "undefined" && HEX_FLOOR_ON ? "BUILD IT AT THE MECH BAY IN THE EXPERIMENT LAB" : "BUILD IT AT THE MECH BAY IN THE WAREHOUSE" }) },   /* (the hexagon floor's mech bay: the Experiment Lab, 2026-12-05) */
     scrap_metal: { id: "scrap_metal", name: "SCRAP METAL", cat: "part", type: "component", stack: 30, col: "#9aa4b4", icon: "scrap", classes: null,
         desc: "Bent plate and torn casing off the things that live in the arena. The Armory's terminal turns it into ammunition, and into the machine gun's upgrades.",
         lore: "Whatever the arena's creatures are made of, it is mostly good steel. Somebody in the Armory will pay for it in rounds.",
