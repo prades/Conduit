@@ -1,5 +1,5 @@
 // THE BALANCE TRIAL (build 2026-11-13q; the owner, 2026-11-13: "make it to where they're battling 3 enemies, and also make it to where the amount of healing and other instances of blocking
-// or decoying or assisting in any sort of way, make that tallyable and give me a reading on how effective every follower is"): `node tools/balance-trial.js` fights every evolved form at level 10, the cap (20 until build 2026-11-17gg)
+// or decoying or assisting in any sort of way, make that tallyable and give me a reading on how effective every follower is"): `node tools/balance-trial.js` fights every evolved form at level 10, the cap (20 until build 2026-11-17gh)
 // with the same base stats for 20 seconds against three standing 1,000,000-HP ants, once on its everyday attack and once on each alternate, and writes design/balance-trial.json, which
 // tools/balance.js puts on balance.html. Tallied for the form under test: its damage, the HP it healed in a wounded ally (kept at 30%), the damage its guard or decoy took or cut, the extra
 // damage its mark added to an ally's hits, the enemy-seconds enemies were lured or held (stunned, slowed, weakened, blinded, glitched), and the damage it took. A second pass

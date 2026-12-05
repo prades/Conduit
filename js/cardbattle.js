@@ -305,7 +305,7 @@ function _cbKeepAtIt() {
 // THE TEAM'S EXPERIENCE (the owner, 2026-11-18: "pop up for team kill experience"; then, of a panel with a CONTINUE button: "No, passive text but large text emerges from the kill"): each creature of a
 // battle that goes down, a large gold +N XP rises from where it fell and fades: what the kill paid your team (the game's own sum, js/levels.js killXp). Nothing to tap, nothing held up. The last one's
 // rises as the battle's camera eases back (drawn by the battle while its camera is up, js/cardbattle.js cardBattleNumbers; by the game after, js/drops.js). NOT ONCE EVERYONE IS MAXED (the owner,
-// 2026-12-05: "experience doesn't pop up whenever every follower is max level"; build 2026-11-17gg): it rises only while someone who takes the XP can still level (js/levels.js killXpShows: the kill is
+// 2026-12-05: "experience doesn't pop up whenever every follower is max level"; build 2026-11-17gh): it rises only while someone who takes the XP can still level (js/levels.js killXpShows: the kill is
 // still paid, as it was; only the text is kept back).
 function _cbKillText() {
     if (typeof floatingTexts === "undefined" || typeof killXp !== "function") return;

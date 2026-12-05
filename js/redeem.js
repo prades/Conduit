@@ -10,7 +10,7 @@
 //   * Either code gives the gift, every time. Case and spaces do not matter.
 //   * Any class may redeem it (a gift is not growing a clone); it is the Mutator's PRIMARY clone when the class is the Mutator (the rule js/clone.js cloneAllowed gives), else a clone like any other.
 //   * With a clone already out (the cap, js/clone.js cloneCap: one for the Mutator's rule) it makes no second: it says to dismiss the clone first, and the next try works. Likewise before a run has started.
-//   * It appears at the Crystal, level 10 (the cap since build 2026-11-17gg; 20 before), at full health, as a clone made by makeClone (the same thing the Clone Bay builds), no splices or shards paid, no experience credited to the Mutator.
+//   * It appears at the Crystal, level 10 (the cap since build 2026-11-17gh; 20 before), at full health, as a clone made by makeClone (the same thing the Clone Bay builds), no splices or shards paid, no experience credited to the Mutator.
 // THE NAME (the naming system): any unit may carry `nick`, a short name (unitSetNick: trimmed, 24 characters at most, no control characters); unitTypeLabel (js/levels.js) gives it everywhere a unit's name is
 // shown instead of its kind ("MANTIS CLONE"); a clone's save record, its body and its place in the respawn queue keep it. No screen lets a player rename a creature yet: only a code names one.
 
