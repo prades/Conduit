@@ -605,7 +605,7 @@ const CARD_BATTLE_BLOCK = { col: "#8fe3ff" };
 CARD_BATTLE.foeBlock = { on: true, chance: { tank: 0.35, striker: 0.15, scout: 0.1, worker: 0.1 }, other: 0.12 };
 function _cbFoeBlocks(a) { const B = CARD_BATTLE.foeBlock; if (!B.on || !a || a.isBoss || a.bodyR > 0) return false; const p = B.chance[a.className] !== undefined ? B.chance[a.className] : B.other; return p > 0 && _cbRnd() < p; }
 function _cbFoeBlockClear() { for (const a of _cb.foes || []) if (a) a._cbBlock = false; }
-function _cbBlockClear() { if (typeof followers === "undefined" || !followers) return; for (const f of followers) if (f) { if (f._cbBlock) f._cbBlock = false; f._cbPerfect = false; f._cbCounter = false; f._cbCover = false; f._cbBackwash = 0; f._cbExtra = 0; if (!f._cbModHold) f._cbMod = null; } const c = typeof partyClone === "function" ? partyClone() : null; if (c) c._cbBlock = false; }   // (a tactic attack card placed and not yet struck with stays, step 5; BACKWASH and a second action point end with the round)
+function _cbBlockClear() { if (typeof followers === "undefined" || !followers) return; for (const f of followers) if (f) { if (f._cbBlock) f._cbBlock = false; f._cbPerfect = false; f._cbBrand = false; f._cbCounter = false; f._cbCover = false; f._cbBackwash = 0; f._cbExtra = 0; if (!f._cbModHold) f._cbMod = null; } const c = typeof partyClone === "function" ? partyClone() : null; if (c) c._cbBlock = false; }   // (a tactic attack card placed and not yet struck with stays, step 5; BACKWASH and a second action point end with the round)
 // is `a` one of yours in the card battle that is on (the battle plays its turns: the real-time tactics, js/npc.js followerTactic, leave it alone)?
 function cardBattleSquadHeld(a) { return cardBattleActive() && _cbMine(a); }
 // DRAWN (§2.48: the owner kept SWEET SCENT's, SHELL GUARD's and ROTTEN DECOY's draws as their cards' own): a creature a card of yours drew (`_scentBy`, for the draw's time in turns, §2.52) goes
@@ -1084,7 +1084,7 @@ function _cbSmashTick(T, f0) {
     if (f0 - T.last >= C.beat || !live) _cbAfterAct(f0);
 }
 function _cbYourTurn() {
-    _cb.acted.clear(); _cb.youActed = false; _cb.tag = null; _cb.conduitPick = null; if (_cb.inst) _cb.inst.el = {}; _cb.orders = []; _cb.playing = false; _cb.playLoop = false; _cb.popPick = null; _cbBlockClear();   // (BLOCK lasts until that follower's next turn: §2.83)
+    _cb.acted.clear(); _cb.youActed = false; _cb.guarded = false; _cb.tag = null; _cb.conduitPick = null; if (_cb.inst) _cb.inst.el = {}; _cb.orders = []; _cb.playing = false; _cb.playLoop = false; _cb.popPick = null; _cbBlockClear();   // (BLOCK lasts until that follower's next turn: §2.83)
     for (const [f, c] of _cb.charge) { if (!_cbAlive(f)) { _cb.charge.delete(f); continue; } c.left--; if (c.left > 0 && !CARD_BATTLE.showAll) _cb.acted.add(f); }   // (still charging: its turn is a moment of CHARGING, _cbWaitBeat; charged: it fires at its turn. It passed unseen before build 2026-11-17fb)
     _cb.round++;
     if (cardBattleEnergyOn()) _cbEnDraw(ENERGY_HAND.draw + _cb.en.draw);   // (ENERGY IN THE HAND: the round's draw)
@@ -1570,6 +1570,10 @@ const CARD_CHANCE = {
     wash_away:     { name: "WASH AWAY", tc: 5, el: "water", role: null, cost: 1, self: true, wash: true, fx: "Every harmful status is washed off it and the allies beside it." },
     riptide:       { name: "RIPTIDE", tc: 5, el: "water", role: "brawler", cost: 2, attack: true, mult: 1, push: 2, status: "soak", turns: 2, fx: "Its basic hit. The enemy is pushed 2 hexes and SOAKED." },
     backwash:      { name: "BACKWASH", tc: 5, el: "water", role: null, cost: 2, self: true, backwash: 2, fx: "Until its next turn, an enemy that hits it is pushed 2 hexes back." },
+    // BLOCK IN TIERS (the owner, 2026-12-05: "free if it just blocks some damage, and then in energy if it blocks all damage, and then [...] extra effects like placing status on the enemy would be
+    // a double energy"; asked: "The first hit only", "The blocker's element", "All damage plus the effect", "Yes, blocking is its action"): BLOCK free (half), PERFECT BLOCK 1 energy (the first blow
+    // nothing), ELEMENTAL BLOCK 2 energy (the first blow nothing, and the one who struck it takes the blocker's own status). Each is its follower's action. The name is the agent's, provisional.
+    elem_block:    { name: "ELEMENTAL BLOCK", tc: 5, el: "core", role: null, cost: 2, self: true, guard: true, perfect: true, brand: true, fx: "A block: the first blow on it does nothing, and whoever struck it takes its element's status. The rest half, until its next turn." },
     tidal_surge:   { name: "TIDAL SURGE", tc: 5, el: "water", role: null, cost: 3, own: true, target: true, line: 4, push: 2, status: "soak", turns: 2, fx: "A line of 4 hexes from it: every enemy in it is pushed 2 hexes and SOAKED." },
     adrenaline:    { name: "ADRENALINE", tc: 5, el: "fire", role: "brawler", cost: 3, own: true, self: true, twice: true, fx: "It acts twice this round: a second order, after its first." },
     double_time:   { name: "DOUBLE TIME", tc: 5, el: "electric", role: "sniper", cost: 3, own: true, self: true, twice: true, fx: "It acts twice this round: a second order, after its first." },
@@ -1673,7 +1677,7 @@ function cardBattleUnorder(f) {   // its order taken back (a tap on the held car
     const o = _cb.orders.splice(i, 1)[0]; _cbEnRefund(f, o.paid); if (o.tc) _cbTcBack(o.tc); if (_cb.orders.some(x => x.f === f)) f._cbExtra = (f._cbExtra || 0) + 1; else _cb.acted.delete(f); _cbRefresh(); return true;   // (its second order taken back: the second action point is its own again, step 5)
 }
 function cardBattleEndTurn() {   // END TURN: the orders play out, in the order given
-    if (!planOn() || _cb.playing || !_cb.turn || _cb.turn.who !== "you" || !_cb.orders.length) return false;   // (nothing ordered: nothing to play out; a turn is not skipped)
+    if (!planOn() || _cb.playing || !_cb.turn || _cb.turn.who !== "you" || (!_cb.orders.length && !_cb.guarded)) return false;   // (nothing ordered: nothing to play out; a turn is not skipped)
     _cbEnAuto();   // (ENERGY IN THE HAND: nothing placed, the first card to the highest level, §2.9)
     _cb.playing = true; for (const f of _cbSquad()) if (f) _cb.acted.add(f); _cb.popPick = null; _cbNextOrder(); return true;
 }
@@ -1916,6 +1920,7 @@ function _cbTcPlace(f, id, target) {   // a tactic card of the hand placed on `f
         pick = foe && can(foe) ? foe : !foe ? (_cbNearest(f, live.filter(can)) || null) : null;
         if (!pick) return say(C.contagion ? "NO POISONED ENEMY" + (foe ? " THERE" : "") : C.reach ? "OUT OF ITS REACH" : C.range ? "NOT WITHIN " + C.range + " HEXES" : "NO ENEMY");
     }
+    if (C.guard && _cbSpent(f)) return say("IT HAS ITS ORDER");   // (a block card is its follower's action)
     if (C.attack) {   // (A TARGET FIRST: the owner, 2026-12-05, "it won't let you unless there's a applicable target": an enemy its basic hit can strike from where it stands; QUICK STEP, one it can walk to)
         const can = e => _cbCanHit(f, e, "basic", null) || (!!C.step && !!_cb.lay && !!_cbWalkPath(f, e, "basic", null));
         if (foe ? !can(foe) : !live.some(can)) return say(foe ? "OUT OF ITS REACH" : "NO ENEMY IN ITS REACH");
@@ -1926,7 +1931,8 @@ function _cbTcPlace(f, id, target) {   // a tactic card of the hand placed on `f
         f._cbMod = C; f._cbModHold = true; what = C.name + " \u00b7 ON ITS NEXT BASIC HIT"; word(f, C.name, elCol);
         if (foe && !_cbSpent(f) && planOn()) { const n0 = _cb.orders.length; _cbOrder(f, "basic", null, foe); if (_cb.orders.length > n0) what = C.name + " \u00b7 ITS BASIC HIT, ORDER " + _cb.orders.length; }
     } else if (C.self) {
-        if (C.guard) { f._cbBlock = true; f._blockUntil = 0; f._cbPerfect = !!C.perfect; f._cbCounter = !!C.counter; _cbShieldBash(f); }
+        if (C.guard) { f._cbBlock = true; f._blockUntil = 0; f._cbPerfect = !!C.perfect; f._cbCounter = !!C.counter; f._cbBrand = !!C.brand; _cbShieldBash(f);
+            if (_cb.acted.has(f) && f._cbExtra > 0) f._cbExtra--; _cb.acted.add(f); _cb.guarded = true; }   // (BLOCKING IS ITS ACTION, every tier: the owner, 2026-12-05)
         if (C.focus) { f._cbFocus = C.focus; word(f, "FOCUS"); }
         if (C.rally) _cbRally(f, C);
         if (C.redraw) { _cbTcRedraw(); what = "REDRAW \u00b7 A NEW HAND"; }
@@ -1958,6 +1964,7 @@ function _cbHandDiscard() {   // your round over: the hand is discarded (the own
 }
 function cardBattleGuard(target, source, amount) {   // a blow on one of yours holding a guard card: what is left of it
     if (!target || !target._cbBlock || !(amount > 0)) return amount;
+    if (target._cbBrand && target._cbPerfect && source && source !== target && !source.dead && _cb.foes.indexOf(source) >= 0) { target._cbBrand = false; if (typeof primaryStatusOnHit === "function") { try { primaryStatusOnHit(target, source, () => 0); } catch (e) {} } }   // (ELEMENTAL BLOCK: its own status on the one who struck it, certain)
     if (target._cbPerfect) { target._cbPerfect = false; if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: target.x, y: target.y, text: "PERFECT BLOCK", color: CARD_BATTLE_BLOCK.col, size: 13, life: 50, vy: -0.04 }); return 0; }
     if (target._cbCounter && source && source !== target && !source.dead && _cb.foes.indexOf(source) >= 0) { target._cbCounter = false;
         if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: target.x, y: target.y, text: "COUNTER", color: "#ffe733", size: 13, life: 50, vy: -0.04 });
