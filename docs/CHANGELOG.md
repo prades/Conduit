@@ -13,7 +13,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
   - Instinct stops at level 5, which gives the squad one extra action point each round.
   - The whole squad down sends the cube back to the Crystal (*changes* `CARD-BATTLES.md` §2.23).
 - **The robots' side:** slowed reaches their forms; the rest written as the gap (`FACILITY-CIRCUIT.md` §4).
-- **Verified:** `tests/cardbattle.js` PHASE A. **Not verified:** an iPad; a whole battle reaching level 5 by play.
+- **Verified:** `tests/cardbattle.js` PHASE A; the full run, 140 of 140 (before main's formations, `2026-11-17gv`, were merged in; after the merge the suites it touches). **Not verified:** an iPad; a whole battle reaching level 5 by play.
+
+### Build `2026-11-17gv` · branch `claude/formations` · FORMATIONS: who stands where when a fight begins
+- **The ask** (the owner, 2026-12-05): "a new dynamic called formations which allows you to change how your creatures are aligned at the beginning of a fight"; "Saved presets", "Who stands where", 3; of the drafts: "Not as a fight starts. You must pick a formation before that", "Yes, build it", "The Cards sheet", "Offensive, defensive, balanced".
+- **What it does:** the Cards sheet has a FORMATIONS tab: three formations (OFFENSIVE, DEFENSIVE, BALANCED), each a FRONT, MIDDLE and BACK place on the battle's line with you behind. Tap a follower, then a place; USE THIS picks the one every fight starts with. Those it places stand first, front to back; the rest after, as before. A TANK or RECKLESS one it places stands where placed, not up front (the agent's reading, provisional). Saved with the decks; older saves read as empty.
+- `js/battleformations.js` (new), `js/cardbattle.js` (`_cbLayout`), `js/cardsui.js` (the tab), `js/decks.js` (the save), `game.html` (its look), `tests/cardbattle.js` (FORMATIONS); `FACILITY-CIRCUIT.md` §0 and §4 RI (the robots: a gap), `CARD-BATTLES.md`.
+- **Verified:** `tests/cardbattle.js`; the full run, 138 of 140 (`foundation`: the old strip game's file name `js/formations.js`, renamed `js/battleformations.js`, then passing; `view3d`: one check under load, passing alone); the tab seen in a real browser (`design/battle/formation-built.png`). **Not seen on an iPad; not playtested.**
 
 ### Build `2026-11-17gu` · branch `claude/dialogue-portraits` · the talking box with big portraits; the Circuit's robots talk
 - **The ask** (the owner, 2026-12-05): "entering dialogue should be updated. I want that look to be expanded upon. I want different creatures to talk, and even the robots." Of the choices: the talking box, big portraits; the draft (`design/battle/dialogue-portraits.png` as built): "Love all these". The robots talk "When you walk up, On the challenge, When it loses, When it wins"; the lines "You draft, I approve".

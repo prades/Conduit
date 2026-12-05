@@ -351,7 +351,7 @@ _cb.turn = null; _cb.cd = new Map(); _cb.round = 0; _cb.squad = null; _cb.out = 
 // (so no two stand in the same column of the picture), you behind your squad; everyone eases to its square and faces the other side, and goes back to it after its turn. The camera turns to look
 // across the line (cardBattleCam `dir`), so your side is on one half of the screen and theirs on the other. Numbers the agent's. ──
 function _cbLayout() {
-    const foes = _cb.foes.filter(_cbFoeOk), squad = _cbFrontFirst(_cbSquad()); _cb.slots = new Map(); _cb.lay = null;
+    const foes = _cb.foes.filter(_cbFoeOk), squad = typeof formationOrder === "function" ? formationOrder(_cbFrontFirst(_cbSquad())) : _cbFrontFirst(_cbSquad()); _cb.slots = new Map(); _cb.lay = null;   // (the formation in use puts its followers first, front to back: js/battleformations.js)
     if (!foes.length || typeof player === "undefined" || typeof _fpNearestCellOpen !== "function" || typeof _fp === "undefined" || !_fp || !_fp.cellsP) return;
     let fx = 0, fy = 0; for (const a of foes) { fx += a.x; fy += a.y; } fx /= foes.length; fy /= foes.length;
     const room = typeof facilityRoomIdAt === "function" ? facilityRoomIdAt(fx, fy) : null, wx = fx - player.x, wy = fy - player.y, L = Math.hypot(wx, wy) || 1;
@@ -366,7 +366,7 @@ function _cbLayout() {
     if (best && best.cost < 99) break;
     for (const [ux, uy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         const vx = -uy, vy = ux, want = [], used = new Set(), cols = new Set(), out = [];
-        const fwd = squad.filter(_cbUpFront), rest = squad.filter(f => !_cbUpFront(f)), side = i => i === 1 ? 1 : i === 2 ? -1 : i === 3 ? 2 : i === 4 ? -2 : 0;
+        const up = f => _cbUpFront(f) && !(typeof formationPlaces === "function" && formationPlaces(f)), fwd = squad.filter(up), rest = squad.filter(f => !up(f)),   /* (one the formation in use places stands where it places it, not up front: js/battleformations.js) */ side = i => i === 1 ? 1 : i === 2 ? -1 : i === 3 ? 2 : i === 4 ? -2 : 0;
         fwd.forEach((f, i) => want.push([f, -1, Math.max(0, gap - CARD_BATTLE.upFront), side(i), true]));   // (THE OPENING STANCE, §2.53: up front, side by side in their row)
         rest.forEach((f, i) => want.push([f, -1, gap + i, side(i)]));
         want.push([player, -1, gap + rest.length, 0]);

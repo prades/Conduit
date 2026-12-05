@@ -344,6 +344,7 @@ function _cdTabs(nOwned) {
     const bar = _cdEl("div", "cd-tabs"); bar.setAttribute("role", "tablist");
     const tabs = [["cards", "CARDS", "THE COLLECTION · " + nOwned + " OWNED"], ["shop", "SHOP", "PACKS · MARKET"]];
     if (typeof decksInGame === "function" && decksInGame()) { const d = deckActive(); tabs.push(["decks", "DECKS", deckList().length + (deckList().length === 1 ? " DECK" : " DECKS") + " · IN USE: " + (d ? d.name : "NONE")]); }   // (THE DECK, js/decks.js: the decks a battle is dealt from)
+    if (typeof formationsInGame === "function" && formationsInGame()) tabs.push(["formations", "FORMATIONS", "IN USE: " + FORMATIONS.names[formationInUse]]);   // (FORMATIONS, js/battleformations.js: who stands where when a fight begins)
     if (typeof cubeOptionsInGame === "function" && cubeOptionsInGame()) tabs.push(["options", typeof className === "function" ? className(playerClassKey) : "YOUR CLASS", "YOUR CUBE'S OPTIONS \u00b7 4 OF " + cubeOptionIds(playerClassKey).length + " BROUGHT"]);   // (THE CLASS SCREEN, js/cubeoptions.js: the four options the cube brings to a battle)
     tabs.forEach(([k, t, sub]) => {
         const b = _cdEl("button", "cd-tab" + (_cdTab === k ? " on" : "")); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", _cdTab === k ? "true" : "false");
@@ -422,7 +423,7 @@ function cardsRevealOpen() { return !!_cdReveal; }   // (is a pack's reveal up: 
 
 function _cdSigNow() {
     const all = Object.keys(equipCards()), have = typeof shardCount === "number" ? shardCount : 0;
-    return [cardsPanelOpen, !!_cdOpts.start, _cdTab, _cdView, !!_cdReveal, _cdDeckEdit, typeof deckSig === "function" ? deckSig() : "", typeof energyHeld === "function" ? energyHeld().map(el => el + energyCount(el)).join() : "", all.map(id => (equipOwns(id) ? "o" : have >= EQUIP.unlockCost ? "a" : "l") + (equipInHand(id) ? "h" : "") + (equipIsFound(id) ? "f" : "") + equipWearers(id)).join(), equipHand.join(), equipPlayer.join(),
+    return [cardsPanelOpen, !!_cdOpts.start, _cdTab, _cdView, !!_cdReveal, _cdDeckEdit, typeof deckSig === "function" ? deckSig() : "", typeof formationSig === "function" ? formationSig() : "", typeof energyHeld === "function" ? energyHeld().map(el => el + energyCount(el)).join() : "", all.map(id => (equipOwns(id) ? "o" : have >= EQUIP.unlockCost ? "a" : "l") + (equipInHand(id) ? "h" : "") + (equipIsFound(id) ? "f" : "") + equipWearers(id)).join(), equipHand.join(), equipPlayer.join(),
         _cdArm && _cdNow() < _cdArm.until ? _cdArm.id : "", equipPacksOnSale().map(p => p.id + ":" + (equipPackWhyNot(p) || "")).join(";"), (_cdCodeSay ? _cdCodeSay.text : ""), equipPackLast ? (equipPackLast.pack || "") + ":" + equipPackLast.ids.join() + "/" + equipPackLast.fresh.join() : "", equipShelfIds().map(id => id + (equipMarketWhyNot(id, "credits") ? 0 : 1) + (equipMarketWhyNot(id, "shards") ? 0 : 1)).join(), equipCredits].join("|");
 }
 function cardsRender(force) {
@@ -448,6 +449,8 @@ function cardsRender(force) {
         sec("MARKET", "◇ CREDITS (DUPLICATES PAY " + Math.round(EQUIP_MARKET.share * 100) + "% OF A CARD'S VALUE) OR THE SAME NUMBER OF ◆ SHARDS BUY A CARD: A NEW ONE IS KEPT FOR GOOD · THE SHELF CHANGES EVERY 5 MINUTES"); body.appendChild(_cdMarketBox());
     } else if (_cdTab === "decks" && typeof deckList === "function") {
         _cdDecksBody(body, sec);
+    } else if (_cdTab === "formations" && typeof formationsInGame === "function" && formationsInGame()) {
+        formationsBody(body, sec, _cdEl, _cdBtn, _cdClick);
     } else if (_cdTab === "options" && typeof cubeOptionsInGame === "function" && cubeOptionsInGame()) {
         _cdOptionsBody(body, sec);
     } else {
