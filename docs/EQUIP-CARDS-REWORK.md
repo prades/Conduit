@@ -1,6 +1,6 @@
 # The Equip Cards Reworked for the Card Battles
 
-- **Status:** **Proposed** (the agent's draft, 2026-12-05, for the owner to approve, change or drop card by card). **Nothing here is built.** The 33-card cut it builds on is **Designed** (the owner, 2026-12-04: `INSTINCT-BATTLES.md` §2.8 item 25) and not built either.
+- **Status:** **Proposed**, the shape **approved** (the agent's draft, 2026-12-05; the owner's answers of the same day, §5, `DEALT-CARDS.md` §6.4.89: the electric two kept, a full drone ladder, two water cards, battle only, the Technician's and the Mage's class cards). Each card's numbers stay the agent's, provisional. **Nothing here is built.** The 33-card cut it builds on is **Designed** (the owner, 2026-12-04: `INSTINCT-BATTLES.md` §2.8 item 25) and not built either.
 - **Owner:** this document is the one place for the rework; when it is built, each family's rules move into the card's canonical document (`SERIES-2.md`, `UNIVERSAL-AND-PLAYER-CARDS.md`, `DEALT-CARDS.md` §4.4 to §4.6 for the tactic cards) and this one keeps the decisions and the table as history.
 - **Branch:** `claude/zen-cerf-3m8mq5`, written with build `2026-11-17gj` (the level cap of 10).
 
@@ -57,6 +57,8 @@ The effects use these words:
 
 ### 3.2 Series 2: the five species ladders (17 cards; the drones' three are cut)
 
+*The drone ladder, 2026-12-05: the owner asked for the three cut drone cards to be made again. The agent's first two (its MOVE 1 hex farther; it cannot be pushed or pulled) repeated flux's FLUX CELL and core's BEDROCK MATRIX; of four new ones the owner picked HOVER and TARGET LOCK. The ladder keeps its ids, so a save that holds one keeps it.*
+
 | Species | Tier | Card | Today | Proposed battle effect | Real time |
 |---|---|---|---|---|---|
 | Spine-legged | Unrefined | CHITIN SCALE | +8% defense | Its BLOCK cuts 60%, not 50%. | A TANK's block, the same. |
@@ -71,31 +73,51 @@ The effects use these words:
 | Elemental | Refined | FOCUSING PRISM | +14% special attack | Its element's cards cost it 1 energy less (never under 1). | Nothing. |
 | Elemental | Precision | ATTUNED CORE | 12% a hit: its element's status | Its hit puts its own element's status on the enemy for 1 turn (fire BURN, toxic POISONED, ice SLOWED, water SOAKED, electric STUNNED once an enemy a battle; flux heals it 10% of the hit, core pushes 1 hex, blossom MENDS). | The 2 s reading of each. |
 | Elemental | Prototype | STORM HEART | NOVA every 6th hit, 1.5 tiles, 60% | Every 3rd hit also strikes every enemy beside the target for 50%. | Within 1 tile. |
-| Drone | Unrefined | SERVO OIL | +8% attack speed | **Cut** (§2 item 1). *If the owner wants the drone ladder whole: a new card, its MOVE goes 1 hex farther.* | — |
-| Drone | Refined | GYRO STABILIZER | +14% attack speed | **Cut.** *If wanted: a new card, it cannot be pushed or pulled.* | — |
+| Drone | Unrefined | SERVO OIL | +8% attack speed | **HOVER:** its MOVE can pass over other creatures (the owner's pick, 2026-12-05). | — |
+| Drone | Refined | GYRO STABILIZER | +14% attack speed | **TARGET LOCK:** +15% to an enemy it hit last round (the owner's pick, 2026-12-05). | — |
 | Drone | Precision | HUNTER OPTICS | +10% damage, +10% attack speed | +20% to an enemy with no other enemy beside it (the owner's "+10% damage only" of 2026-12-04 was the stat reading; this is its battle reading). | The same. |
-| Drone | Prototype | OVERCLOCK CHIP | +50% attack speed 3 s in 12 | **Cut.** *If wanted: a new card, once a battle, after its basic attack, it attacks again at once.* | — |
+| Drone | Prototype | OVERCLOCK CHIP | +50% attack speed 3 s in 12 | Once a battle, after its basic attack, it attacks again at once (the owner: "Three new drone cards"). | — |
 | Jelly | Unrefined | GEL MEMBRANE | +8% maximum HP | A harmful status on it lasts 1 turn less (never under 1). | 2 s less. |
 | Jelly | Refined | STINGER TENDRIL | +14% attack | An enemy that hits it is POISONED for 1 turn. | A 2 s poison. |
 | Jelly | Precision | NEMATOCYST | 18% a hit to poison 30%, 3 s | Its hit POISONS the enemy for 2 turns. | A 4 s poison. |
 | Jelly | Prototype | AMORPHOUS BODY | ABSORB after 5 s unhit, 40% less | A hit on it in a round after a round in which nothing hit it does 40% less. | After 4 s unhit. |
 
-### 3.3 Two of the cut re-made in place (for the owner's yes or no)
+### 3.3 Two of the cut re-made in place (**kept**, the owner, 2026-12-05: "Keep as BATTERY + SCAVENGER")
 
 CHARGED WIRING and ARC CAPACITOR were cut as attack-speed cards. Fire, toxic, ice, flux, core and blossom each keep a ladder of three; electric would keep one. The table above re-makes the two in place as **BATTERY** and **SCAVENGER**, the energy effects the owner liked, under their old names and ids (a save that holds one goes on holding it). If the owner keeps the cut, electric has STATIC LOCK alone and the two liked effects wait for another home.
 
-### 3.4 Water (optional: nothing exists today)
+### 3.4 Water (two cards, the owner's picks, 2026-12-05)
 
-Pack 1 has no water cards and the water line is in the game (`WATER-LINE.md`). If the owner wants the ladder: **TIDE POOL** (Unrefined: its hit SOAKS the enemy for 1 turn), **RIP CURRENT** (Refined: +25% to a SOAKED enemy), **UNDERTOW CORE** (Precision: its hit on a SOAKED enemy pulls it 1 hex and the soak spreads to the enemies beside it). New ids; dealt once the water element is found, as BLOOM's are after the module.
+The agent's first three (TIDE POOL, its hit SOAKS; RIP CURRENT, +25% to a SOAKED enemy; UNDERTOW CORE, a pull and the soak spread) were turned down: "Those kind of suck". Of four more (CRASHING WAVE, HIGH WATER, CURRENT RIDER, RISING TIDE) the owner took two, one in their own words:
 
-### 3.5 The cut, as decided (33)
+| Tier | Card | Battle effect |
+|---|---|---|
+| Unrefined | **CURRENT RIDER** | **Once each battle**, when it has used its MOVE, it gets another: its tile lights up again (the owner: "a free movement action [...] once you use that once it activates it automatically grants the follower another movement so their tile lights up again"; asked how often: "Once each battle"). |
+| Refined | **CRASHING WAVE** | An enemy it pushes into another creature or a wall takes Crushing damage, and so does what it hit (the agent's reading: half its basic hit to each). |
 
-Removed from the lists and added to `EQUIP_CUT` (a copy unlocked for good is refunded ◆1,000 by `equipRefundTick`; a worn one comes off on the next card tick): IMPACT TEST, STRESS TESTED, POWER SURGE, SPEED TRIAL, PROTOTYPE X, CORE REINFORCEMENT; SERVO OIL, GYRO STABILIZER, OVERCLOCK CHIP; SPARE PARTS KIT, CAPACITOR BANK, FIELD MULTITOOL, DOUBLE CELL; KINDLING BAND, HEARTH SIGIL, INFERNO CROWN, SPORE BAND, MIASMA SIGIL, PESTILENCE CROWN, IONIC BAND, VOLTAIC SIGIL, TEMPEST CROWN, CHILL BAND, GLACIAL SIGIL, WINTER CROWN, PHASE BAND, WARP SIGIL, ECLIPSE CROWN, LODESTONE BAND, KEYSTONE SIGIL, MONOLITH CROWN, THORN BAND, PETAL SIGIL, EVERBLOOM CROWN; and CHARGED WIRING and ARC CAPACITOR unless §3.3 is taken. The attack-speed and cooldown stats (`EQUIP_STATS`) and the aura plumbing stay in the code, unused, so a card can name them again.
+New ids; dealt once the water element is found, as BLOOM's are after the module. Water has two cards, not three: the owner picked two. The tiers are the agent's.
+
+### 3.5 The cut: 30 now (33 as decided 2026-12-04; the owner kept the three drone cards and the two electric ones, 2026-12-05, and HUNTER OPTICS was never cut)
+
+Removed from the lists and added to `EQUIP_CUT` (a copy unlocked for good is refunded ◆1,000 by `equipRefundTick`; a worn one comes off on the next card tick): IMPACT TEST, STRESS TESTED, POWER SURGE, SPEED TRIAL, PROTOTYPE X, CORE REINFORCEMENT; ~~SERVO OIL, GYRO STABILIZER, OVERCLOCK CHIP~~ (kept, §3.2); SPARE PARTS KIT, CAPACITOR BANK, FIELD MULTITOOL, DOUBLE CELL; KINDLING BAND, HEARTH SIGIL, INFERNO CROWN, SPORE BAND, MIASMA SIGIL, PESTILENCE CROWN, IONIC BAND, VOLTAIC SIGIL, TEMPEST CROWN, CHILL BAND, GLACIAL SIGIL, WINTER CROWN, PHASE BAND, WARP SIGIL, ECLIPSE CROWN, LODESTONE BAND, KEYSTONE SIGIL, MONOLITH CROWN, THORN BAND, PETAL SIGIL, EVERBLOOM CROWN; ~~and CHARGED WIRING and ARC CAPACITOR~~ (kept as BATTERY and SCAVENGER, §3.3). The attack-speed and cooldown stats (`EQUIP_STATS`) and the aura plumbing stay in the code, unused, so a card can name them again.
+
+### 3.6 The class cards: the Technician and the Mage (the owner's picks, 2026-12-05)
+
+With the cooldown four and the auras cut, the Technician and the Mage had no class card. **The card battles have no wind-ups, cooldowns or charges** (the owner: "there's no such thing as wind ups or cool downs anymore", "[Mages] also do not charge"; `INSTINCT-BATTLES.md` §3: no attack ever waits a turn): the agent's first drafts, built on those, were dropped and drafted again.
+
+| Class | Tier | Card | Battle effect |
+|---|---|---|---|
+| Technician | Precision | **RIPOSTE** | When it blocks a hit, it strikes back with its basic hit, once a turn (the STYLE draft the owner liked on 2026-12-04, `INSTINCT-BATTLES.md` §5; THORNS's bigger brother). |
+| Mage | Unrefined | **DYNAMO** | At the start of each of its turns it gains 1 energy of its own element (the STYLE draft liked on 2026-12-04). |
+| Mage | Refined | **SPLIT BOLT** | Its free hit also strikes one more enemy within 1 hex of the target, for half. |
+| Mage | Precision | **LEY LINE** | Its Ultimate needs 6 energy, not 7. |
+
+Turned down: INTERCEPT, FIELD REPAIR and EXPOSE for the Technician; REACH for the Mage. New ids; the tiers are the agent's. The Brawler keeps its three opportunity cards.
 
 ## 4. Rules of the rework
 
 ### 4.1 Real time
-The 2D game's fights stay (`AGENTS.md`). Each effect has the reading in its row where one is natural: a status in turns is 2 seconds a turn; a BLOCK is a TANK's block (`js/npc.js`); a push or pull on a hit is the game's knockback or the RIFT RUNNER's pull; "the first hit each round" is the first in 2 seconds. An effect of the hand, the energy or the MOVE does nothing in real time, and its card says BATTLE: before its words. *Open: whether the owner wants any real-time reading at all, or the cards to be battle-only.*
+The 2D game's fights stay (`AGENTS.md`). Each effect has the reading in its row where one is natural: a status in turns is 2 seconds a turn; a BLOCK is a TANK's block (`js/npc.js`); a push or pull on a hit is the game's knockback or the RIFT RUNNER's pull; "the first hit each round" is the first in 2 seconds. An effect of the hand, the energy or the MOVE does nothing in real time, and its card says BATTLE: before its words. **Answered 2026-12-05: battle only** (the owner: "Card battles only"). The equip cards do nothing in the real-time fights; the "Real time" column of §3.1 and §3.2 is kept as history, not built.
 
 ### 4.2 One effect, one table
 As today (`js/cards.js`: "EVERY NUMBER OF AN EFFECT IS IN THIS TABLE"), each card's numbers live in its row and its words are made from them (`equipEffectText`). The new effects are a new field, `battle: { kind, ... }`, beside `bonus`, `proc`, `ability` and `tactic`, with one hook per kind where the battle already calls the cards: the blow (`equipTacticOut`), the hit landed (`equipOnHit`, `equipTacticNote`), the hit taken (`equipOnHurt`, `equipTacticIn`), the block (`equipTacticBlocked`), the deal and the round's start (`_cbDeal`, the round hook), the energy (`js/energy.js`), the MOVE (`_cbMoveHexes`), the pushes (`_cb.pushQ`).
@@ -109,13 +131,13 @@ Ids kept: a save that holds a card goes on holding it, and its effect is the new
 ### 4.5 The robots
 The Circuit's robots play by the player's rules (`AGENTS.md`; `FACILITY-CIRCUIT.md` §4, stage RI). Their forms wear no equip cards today; when the rework is built, whether a robot's form wears one of its style's cards is written there (proposed: the final's and the strong challengers' do, one each).
 
-## 5. Open questions (for the owner)
-1. §3.3: keep CHARGED WIRING and ARC CAPACITOR as BATTERY and SCAVENGER, or hold the cut?
-2. §3.2: the drone ladder: HUNTER OPTICS alone, or three new cards in the cut ones' places?
-3. §3.4: a water ladder?
-4. §4.1: real-time readings, or battle-only cards?
-5. The Technician has no class card after the cooldown four go, and the Mage none after the auras (the Brawler keeps the opportunity three). Leave them, or draft a battle ladder for each (the Technician: its ability's charge in turns; the Mage: its shot's reach and energy)?
-6. Any row to change: a number, a status, a name.
+## 5. Open questions (answered 2026-12-05, `DEALT-CARDS.md` §6.4.89)
+1. ~~§3.3: BATTERY and SCAVENGER, or the cut?~~ **Kept.**
+2. ~~§3.2: the drone ladder?~~ **A full ladder:** HOVER, TARGET LOCK, HUNTER OPTICS, OVERCLOCK CHIP.
+3. ~~§3.4: a water ladder?~~ **Two cards:** CURRENT RIDER and CRASHING WAVE.
+4. ~~§4.1: real time?~~ **Battle only.**
+5. ~~The Technician's and the Mage's class cards?~~ **§3.6:** RIPOSTE; DYNAMO, SPLIT BOLT, LEY LINE.
+6. **Still open:** any row to change (a number, a status, a name). Not asked yet; the rows stand as drafted until the owner says otherwise.
 
 ## 6. What happens next
-Once the owner answers, the build: `js/cards.js` (the rows, the words, the hooks), `js/cardbattle.js` (the round and MOVE hooks), `js/energy.js` (BATTERY, SCAVENGER, FOCUSING PRISM), `js/helpers.js` (the real-time readings), the tests (`tests/packs.js`, `tests/series2.js`, `tests/series2abilities.js`, `tests/classcards.js`, `tests/crystalline.js`, `tests/market.js`, `tests/cardart.js`, `tests/bloomcards.js`, `tests/cardbattle.js`), a measured pass of every new effect in the tactic trial's scripted battle, the canonical docs (`SERIES-2.md`, `UNIVERSAL-AND-PLAYER-CARDS.md`, `DEALT-CARDS.md`, `INSTINCT-BATTLES.md` §2.8), the Bible, the symbol sheet redrawn (§2 item 2), `CHANGELOG.md` and `DECISION-LOG.md`.
+Once the owner answers, the build: `js/cards.js` (the rows, the words, the hooks), `js/cardbattle.js` (the round and MOVE hooks), `js/energy.js` (BATTERY, SCAVENGER, FOCUSING PRISM), the tests (`tests/packs.js`, `tests/series2.js`, `tests/series2abilities.js`, `tests/classcards.js`, `tests/crystalline.js`, `tests/market.js`, `tests/cardart.js`, `tests/bloomcards.js`, `tests/cardbattle.js`), a measured pass of every new effect in the tactic trial's scripted battle, the canonical docs (`SERIES-2.md`, `UNIVERSAL-AND-PLAYER-CARDS.md`, `DEALT-CARDS.md`, `INSTINCT-BATTLES.md` §2.8), the Bible, the symbol sheet redrawn (§2 item 2), `CHANGELOG.md` and `DECISION-LOG.md`.

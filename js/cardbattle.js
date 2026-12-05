@@ -1574,13 +1574,13 @@ const CARD_CHANCE = {
     //   RIPTIDE (water, 2; Brawlers)          its basic hit; the enemy pushed 2 hexes and SOAKED        BACKWASH (water, 2)     until its next turn, an enemy that hits it is pushed 2 hexes back
     //   TIDAL SURGE (water, 1 water + 2)      a line of 4 hexes from it: every enemy in it pushed 2 hexes and SOAKED
     //   ADRENALINE (fire, 1 fire + 2; Brawlers) and DOUBLE TIME (electric, 1 electric + 2; Mages): the follower acts twice this round (rule 15: a second action point; the two rare cards)
-    crushing_tide: { name: "CRUSHING TIDE", tc: 5, el: "water", role: null, cost: 2, own: true, all: true, tide: 0.5, knock: 0.5, fx: "Crushing damage, half its basic hit, to every enemy. Each has an even chance to be knocked a hex back." },
+    crushing_tide: { name: "CRUSHING TIDE", tc: 5, el: "water", role: null, cost: 2, own: true, all: true, tide: 0.25, knock: 0.5, fx: "Crushing damage, half its basic hit, to every enemy. Each has an even chance to be knocked a hex back." },
     seep:          { name: "SEEP", tc: 5, el: "toxic", role: null, cost: 1, attack: true, mult: 1, status: "poison", turns: 2, fx: "Its basic hit. The enemy is POISONED for 2 turns." },
     fester:        { name: "FESTER", tc: 5, el: "toxic", role: null, cost: 1, attack: true, mult: 1.5, cond: "status", fx: "Its basic hit, half as hard again on an enemy with any harmful status." },
     linger:        { name: "LINGER", tc: 5, el: "toxic", role: null, cost: 1, target: true, linger: 1, fx: "Every harmful status on one enemy lasts a turn longer." },
     contagion:     { name: "CONTAGION", tc: 5, el: "toxic", role: null, cost: 2, target: true, contagion: true, turns: 2, fx: "Every enemy beside a poisoned enemy is POISONED too." },
     corrode:       { name: "CORRODE", tc: 5, el: "toxic", role: null, cost: 2, attack: true, mult: 1, status: "shred", turns: 2, fx: "Its basic hit. The enemy is SHREDDED for 2 turns: every hit on it does a quarter more." },
-    virulence:     { name: "VIRULENCE", tc: 5, el: "toxic", role: null, cost: 3, own: true, self: true, virulent: 3, turns: 2, fx: "For 3 turns, every hit of the follower POISONS." },
+    virulence:     { name: "VIRULENCE", tc: 5, el: "toxic", role: null, cost: 2, own: true, self: true, virulent: 3, turns: 2, fx: "For 3 turns, every hit of the follower POISONS." },
     noxious_cloud: { name: "NOXIOUS CLOUD", tc: 5, el: "toxic", role: null, elOnly: "toxic", cost: 2, own: true, self: true, cloud: 2, turns: 2, fx: "Every enemy within 2 hexes of the follower is POISONED for 2 turns. A toxic follower's card." },
     splash:        { name: "SPLASH", tc: 5, el: "water", role: null, cost: 1, attack: true, mult: 1, splash: 1, turns: 2, fx: "Its basic hit. Every enemy beside the target is SOAKED." },
     drench:        { name: "DRENCH", tc: 5, el: "water", role: null, cost: 1, target: true, reach: true, status: "soak", turns: 3, fx: "One enemy in its reach is SOAKED for 3 turns." },
@@ -1592,7 +1592,7 @@ const CARD_CHANCE = {
     // a double energy"; asked: "The first hit only", "The blocker's element", "All damage plus the effect", "Yes, blocking is its action"): BLOCK free (half), PERFECT BLOCK 1 energy (the first blow
     // nothing), ELEMENTAL BLOCK 2 energy (the first blow nothing, and the one who struck it takes the blocker's own status). Each is its follower's action. The name is the agent's, provisional.
     elem_block:    { name: "ELEMENTAL BLOCK", tc: 5, el: "core", role: null, cost: 2, self: true, guard: true, perfect: true, brand: true, fx: "A block: the first blow on it does nothing, and whoever struck it takes its element's status. The rest half, until its next turn." },
-    tidal_surge:   { name: "TIDAL SURGE", tc: 5, el: "water", role: null, cost: 3, own: true, target: true, line: 4, push: 2, status: "soak", turns: 2, fx: "A line of 4 hexes from it: every enemy in it is pushed 2 hexes and SOAKED." },
+    tidal_surge:   { name: "TIDAL SURGE", tc: 5, el: "water", role: null, cost: 2, own: true, target: true, line: 4, push: 2, status: "soak", turns: 2, fx: "A line of 4 hexes from it: every enemy in it is pushed 2 hexes and SOAKED." },
     adrenaline:    { name: "ADRENALINE", tc: 5, el: "fire", role: "brawler", cost: 3, own: true, self: true, twice: true, fx: "It acts twice this round: a second order, after its first." },
     double_time:   { name: "DOUBLE TIME", tc: 5, el: "electric", role: "sniper", cost: 3, own: true, self: true, twice: true, fx: "It acts twice this round: a second order, after its first." },
 };

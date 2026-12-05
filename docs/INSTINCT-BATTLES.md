@@ -130,7 +130,7 @@ Asked for: "You think you can design some toxic and water cards?" The two archet
 | LINGER | BLIGHT | any | 1 | Every harmful status on one enemy lasts a turn longer. |
 | CONTAGION | BLIGHT | any | 2 | Every enemy beside a poisoned enemy is POISONED too. |
 | CORRODE | BLIGHT | any | 2 | Its basic hit; the enemy is SHREDDED for 2 turns: every hit on it does +25%. |
-| VIRULENCE | BLIGHT | any | 1 Toxic + 2 | For 3 turns, every hit of the follower POISONS. |
+| VIRULENCE | BLIGHT | any | 1 Toxic + 1 (cost 2 since build `2026-11-17gm`, the owner) | For 3 turns, every hit of the follower POISONS. |
 | **NOXIOUS CLOUD** | toxic's element card | Toxic | 1 Toxic + 1 | Every enemy within 2 hexes of the follower is POISONED for 2 turns. |
 | SPLASH | TIDE (water) | any | 1 | Its basic hit; every enemy beside the target is SOAKED. |
 | DRENCH | TIDE | any | 1 | One enemy in reach is SOAKED for 3 turns. |
@@ -138,7 +138,7 @@ Asked for: "You think you can design some toxic and water cards?" The two archet
 | WASH AWAY | TIDE | any | 1 | Every harmful status is washed off the follower and the allies beside it. |
 | RIPTIDE | TIDE | Brawlers | 2 | Its basic hit; the enemy is pushed 2 hexes and SOAKED. |
 | BACKWASH | TIDE | any | 2 | Until its next turn, an enemy that hits it is pushed 2 hexes back. |
-| TIDAL SURGE | TIDE | any | 1 Water + 2 | A line of 4 hexes: every enemy in it is pushed 2 hexes and SOAKED. |
+| TIDAL SURGE | TIDE | any | 1 Water + 1 (cost 2 since build `2026-11-17gm`, the owner) | A line of 4 hexes: every enemy in it is pushed 2 hexes and SOAKED. |
 
 - **Measured 2026-12-05** (the owner: "Run a measured trial now"): `node tools/tactic-trial.js` plays each card in a scripted battle and writes `design/tactic-trial.json`; the readings and the agent's proposed numbers are §9.9 (the proposals: CRUSHING TIDE at a quarter of the follower's power, which is half the measured basic hit; VIRULENCE and TIDAL SURGE at cost 2; the rest as they are). SPLASH soaked nobody until build `2026-11-17ga` (fixed).
 - **Answered 2026-12-04:** ~~whether SOAKED, a slow, costs one of yours its next turn as a slow does~~. The owner redefined SOAKED: "Soaked is really just makes it to where you take extra damage from electric and poison and ice", "and a chance to lose an action point" (asked: 25%, "Each turn while soaked"). So it is no longer a slow; a soaked unit loses a turn only by the 25% roll in each of its turns (build `2026-11-17fr`, `COMBAT.md` §6), and SPLASH no longer takes two turns for 1 energy for certain. It also makes TIDE and the electric, toxic and ice cards work together (soak first, then hit). **Still open:** CRUSHING TIDE stays water's element card. WASH AWAY is close to WARDEN's CLEANSE (set aside with the heal cards); washing off is TIDE's own (§2.3a).
@@ -500,13 +500,13 @@ Each subclass keeps its damage row (`COMBAT.md` §7) and gets **a trait of its o
 
 | Card | Cost | Paid | Damage, with the card vs without | Statuses (turns) | Pushed or pulled (asked → moved) | Ticks |
 |---|---|---|---|---|---|---|
-| CRUSHING TIDE | 2 (1 water) | 2 | 40 vs 10 (+30: a full basic hit to each of 3) | — | 1 each (the roll low) → 1/1/1; none (the roll high) | 1.5 / 0 |
+| CRUSHING TIDE | 2 (1 water) | 2 | 40 vs 10 (+30: a full basic hit to each of 3); **25 vs 10 (+15) at `tide` 0.25, build `2026-11-17gm`** | — | 1 each (the roll low) → 1/1/1; none (the roll high) | 1.5 / 0 |
 | SEEP | 1 | 1 | 10 vs 10 | poison 2t ×1 | — | 0.5 |
 | FESTER | 1 | 1 | 15 vs 10 (+5 on an enemy with a status; +0 without) | — | — | 1.5 / 0 |
 | LINGER | 1 | 1 | 10 vs 10 | 2 statuses each +1t | — | 1 |
 | CONTAGION | 2 | 2 | 10 vs 10 | poison 2t ×1 (one neighbour) | — | 1 |
 | CORRODE | 2 | 2 | 10 vs 10 | shred 2t ×1 | — | 0.5 |
-| VIRULENCE | 3 (1 toxic) | 3 | 56 vs 41 over 4 rounds | poison 2t ×1, refreshed twice | — | 1.5 |
+| VIRULENCE | 3 (1 toxic); **2 since `gl`** | 3; **2** | 56 vs 41 over 4 rounds; **52 vs 41 at `gl`** | poison 2t ×1, refreshed twice | — | 1.5 |
 | NOXIOUS CLOUD | 2 (1 toxic) | 2 | 5 vs 5 (the Jelly Ram's) | poison 2t ×2 | — | 2 |
 | SPLASH | 1 | 1 | 10 vs 10 | soak 2t ×1 (the neighbour) | — | 0.5 |
 | DRENCH | 1 | 1 | 10 vs 10 | soak 3t ×1 | — | 0.5 |
@@ -515,14 +515,14 @@ Each subclass keeps its damage row (`COMBAT.md` §7) and gets **a trait of its o
 | RIPTIDE | 2 | 2 | 10 vs 10 | soak 2t ×1 | push 2 → 2 | 1.5 |
 | BACKWASH | 2 | 2 | 10 vs 10 | — | push 2 on each of 3 strikers → 2/1/2 | 1.5 |
 | ELEMENTAL BLOCK | 2 | 2 | 0 vs 10 (a block, no blow; the Circuit session's card, build `2026-11-17fy`) | — | — | 0.5 |
-| TIDAL SURGE | 3 (1 water) | 3 | 10 vs 10 | soak 2t ×1 (one in the line) | push 2 → 2 | 1 |
+| TIDAL SURGE | 3 (1 water); **2 since `gl`** | 3; **2** | 10 vs 10 | soak 2t ×1 (one in the line) | push 2 → 2 | 1 |
 | ADRENALINE | 3 (1 fire) | 3 | 86 vs 10 (the second order QUILL BURST) | — | — | 2 |
 | DOUBLE TIME | 3 (1 electric) | 3 | 37 vs 21 (the second order STATIC VORTEX) | — | — | 5.5 |
 
 *Re-run with build `2026-11-17gj`, the squad at level 10, the cap (its base numbers exactly: `FOLLOWER-PROGRESSION.md` §0), so every damage is half the `ga` reading (level 20 was ×2 of the base); the shares and the proposals below stand. The `ga` table's numbers were 20 vs 20 and so on.*
 
 - **What the trial found:** (1) **SPLASH soaked nobody**: the rule that a status lands only on an enemy in the card's shape (`cardBattleStatusOk`) refused the neighbours during the basic hit; fixed in this build (`_cbTcStatus` lifts the rule for a tactic card's own status), `tests/cardbattle.js`. (2) **CRUSHING TIDE deals about a full basic hit to every enemy**, not half: it takes half the follower's power, and the basic hit itself lands at about half the power (`js/npc.js`, power × 0.3 through the hit's type). (3) A pull toward a follower whose neighbouring hexes are taken stops short (the game's one-hex-at-a-time rule); the trial clears the way for it. (4) A card placed counts toward its element's combo, so most cards earn a tick with the follower's own attack.
-- **The agent's proposals, for the owner** (§11.12; none changed in the code): **CRUSHING TIDE** `tide` 0.25 of power (half the measured basic hit, the card's words), or its words changed to "its basic hit to every enemy" at cost 3 (1 water + 2); **VIRULENCE** cost 2 (1 toxic + 1): for 3 energy it poisoned one enemy, refreshed, where NOXIOUS CLOUD poisons a crowd for 2; **TIDAL SURGE** cost 2 (1 water + 1): RIPTIDE does the same to one enemy for 2, and a line of 4 catches more only in a crowd; the rest as they are (SEEP, FESTER, LINGER, DRENCH, UNDERTOW, WASH AWAY, SPLASH at 1; CONTAGION, CORRODE, RIPTIDE, BACKWASH, NOXIOUS CLOUD at 2; ADRENALINE and DOUBLE TIME at 3, the second order being worth a whole attack).
+- **The agent's proposals, approved by the owner 2026-12-05 and built in `2026-11-17gm`** (§11.12; the owner ticked all three in a question box):  **CRUSHING TIDE** `tide` 0.25 of power (half the measured basic hit, the card's words), or its words changed to "its basic hit to every enemy" at cost 3 (1 water + 2); **VIRULENCE** cost 2 (1 toxic + 1): for 3 energy it poisoned one enemy, refreshed, where NOXIOUS CLOUD poisons a crowd for 2; **TIDAL SURGE** cost 2 (1 water + 1): RIPTIDE does the same to one enemy for 2, and a line of 4 catches more only in a crowd; the rest as they are (SEEP, FESTER, LINGER, DRENCH, UNDERTOW, WASH AWAY, SPLASH at 1; CONTAGION, CORRODE, RIPTIDE, BACKWASH, NOXIOUS CLOUD at 2; ADRENALINE and DOUBLE TIME at 3, the second order being worth a whole attack).
 - **Honest limits:** one squad, one layout, neutral standing enemies; POISONED, SOAKED and SHREDDED read as turns, not as the damage they keep off or add; a Mage's or a Technician's numbers would differ; not a playtest.
 - **Pictures:** `design/battle/cube-options-tap.png`, `cube-options-panel.png` (§5d's mock-ups, not a build).
 
@@ -545,7 +545,7 @@ The frame of §5d and all eighteen options, in the Instinct game (the deck and t
 - **Not built:** the roles' changes shown on the option they bend (§5e, not built either); pictures for the options.
 - **Tests:** `tests/cardbattle.js`, "THE CLASS SCREEN". Seen in a real browser at 1024 × 768 (the tab, a tap out and a tap in). **Not playtested; not seen on an iPad.**
 
-### 9.12 The cube's four by a tap, their look, and the slim HUD (build `2026-11-17gl`; `DEALT-CARDS.md` §6.4.88, §6.4.89; `UI-STYLE.md` THE SLIM HUD)
+### 9.12 The cube's four by a tap, their look, and the slim HUD (build `2026-11-17gm`; `DEALT-CARDS.md` §6.4.88, §6.4.90; `UI-STYLE.md` THE SLIM HUD)
 - **A tap on YOU's plate opens the four options in place of the hand** (the owner: "Tap the cube's head", "The four replace the hand"); tapped again, an option played, or a new round: the hand comes back. From a follower's cards, a tap on YOU shows your hand first. YOU's bar is the three power points and its line says POWER n/3 and what a tap does.
 - **Their look:** the class's colour, a double edge, a large symbol on a plate (borrowed from the game's symbols, `CUBE_OPTION_ICON`: the agent's picks; proper pictures later), the level and cost on a band.
 - **Nothing hurts the cube** in the Instinct game, and no enemy of a battle goes for it (§6.4.68, built here).
@@ -588,8 +588,8 @@ The frame of §5d and all eighteen options, in the Instinct game (the deck and t
 9. ~~"The warden style cards"~~ *(answered: the worn STYLE cards; §6.4.62)*.
 10. **The cube's class options** (the owner, 2026-12-04, `DEALT-CARDS.md` §6.4.65, §6.4.66): four options chosen on the class screen, opened by a tap on the cube's head, each usable from its Instinct level and paid with the cube's own three power levels, which creatures outside a battle no longer take. Playing one is the cube's action. The Conduit cards are switched off (build `2026-11-17ft`). **Designed since:** the six of each class (§5d, chosen 2026-12-04); nothing hurts the cube and the three points are full at every battle's start (§6.4.68). **For the owner's pick** (2026-12-05: "I draft, you pick", §6.4.79): the agent's proposal of the levels and costs, the tap, the panel and the class screen, with mock-ups (§5d).
 *Also answered 2026-12-04:* ~~SHUFFLE costs an action point (§6.4.64)~~ SHUFFLE costs the cube's option for the round (§6.4.70; as built it is a follower's action until the cube's options come).
-11. **The attack cards' reading** (step 5, §9.6): ~~the twist or a free hit~~ *(answered 2026-12-05: the twist on the next basic hit, `DEALT-CARDS.md` §6.4.74, §6.4.77)*. **Still open:** whether an unspent attack card lives past the round: the answer of §6.4.77 was worded "kept across rounds", the owner's words of §6.4.75 ("it won't save it for the next round") are what is built (`2026-11-17fy`); the build stands until the owner says which.
-12. **The numbers of the seventeen cards** (§2.6b, §9.6): measured 2026-12-05 ("Run a measured trial now", §9.9). **For the owner:** CRUSHING TIDE at a quarter of power (half the basic hit, as its words say) or its words at a full hit for cost 3; VIRULENCE at cost 2; TIDAL SURGE at cost 2; the rest kept. The 50% knockback, the 30° line, the turns and the pushes stay the agent's until a playtest.
+11. ~~**The attack cards' reading**~~ *(closed 2026-12-05: the twist on the next basic hit, `DEALT-CARDS.md` §6.4.74, §6.4.77; an unspent one does not stay to the next round, confirmed, §6.4.86, as built in `2026-11-17fy`. The owner, asked again by mistake: "What do you mean by attack cards because I think we're just getting we just have tactic cards": the "attack cards" are the tactic cards that change the next basic hit, HEAVY BLOW, PIERCE, SEEP and the like.)*
+12. **The numbers of the seventeen cards** (§2.6b, §9.6): measured 2026-12-05 ("Run a measured trial now", §9.9). ~~For the owner~~ **Answered 2026-12-05 and built in `2026-11-17gm`:** CRUSHING TIDE at a quarter of power (half the basic hit, as its words say); VIRULENCE at cost 2; TIDAL SURGE at cost 2 (each now Refined, rarity following cost); the rest kept. The 50% knockback, the 30° line, the turns and the pushes stay the agent's until a playtest.
 13. ~~**Evolving by sacrifice, the agent's readings**~~ *(answered 2026-12-05, `DEALT-CARDS.md` §6.4.76: you choose when; outside a battle only; the tutorial says when one is ready, built in `2026-11-17ga`, §9.9)*. Still the agent's, as built: the slots' unlocking job and elemental power end (every attack open, the hand pays); the egg's and the starters' cards to the stock, the eggs elementless.
 14. **The fan, the agent's readings** (§9.8): its sizes and angles, the tap that raises a card, the deck's line over the chips, the own cards at the right end; and how a follower's own cards should look big before it evolves. The auras (§9.8): their colour and look, the narrowing to a card picked up, whether an enemy a follower would only walk towards should light, and whether an energy card should light every follower.
 

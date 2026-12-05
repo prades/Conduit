@@ -42,7 +42,7 @@ const _coreDrawn = { cv: null, g: null, dpr: 1, faceCv: null, fg: null, faceKey:
     F: { eye: "dash", col: "#00ff88", lx: 0, ly: 0, flash: null, glitch: false, crack: false, static: false, text: null, phase: 0 } };
 const _coreS = { foe: null, shot: false, hp: 3, mx: 3, shards: 0, ult: 0, ready: false, surging: false, surgeS: 0, siphon: true, stalled: false, guard: false, armed: false, rest: 0, restS: 0, pack: false, packN: 0, look: "plain", cls: "none", fight: false };
 // THE SLIM HUD (the owner, 2026-12-05: "We've got to get rid of the main HUD [...] player head that's floating there"; asked: "Same area" for the shards, PACK and CARDS; "We're [phasing] out all
-// that stuff even the ultimate"; build 2026-11-17gl): in the Instinct game (js/decks.js decksInGame: the players' game over the web) THE CORE keeps only its slab, your shards with PACK and CARDS, in
+// that stuff even the ultimate"; build 2026-11-17gm): in the Instinct game (js/decks.js decksInGame: the players' game over the web) THE CORE keeps only its slab, your shards with PACK and CARDS, in
 // the same corner. The cube, its face, the ARMY SURGE arc and the siphon, GUARD and STUN, the three bars, the pill row and the creature's slab are gone from the screen, and NOTHING HURTS THE CUBE
 // there (js/helpers.js hurtPlayer; a creature that reaches you still starts a battle; in a battle no enemy goes for the cube: js/cardbattle.js). The 2D game (?engine=2d, and off the web) keeps
 // THE CORE whole. The cube's face goes to the battle's YOU plate and the class screen (docs/UI-STYLE.md, "The HUD").
