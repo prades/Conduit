@@ -123,8 +123,14 @@ function invCount(id) { return playerInv[id] || 0; }
 function invHas(id, n) { return invCount(id) >= (n || 1); }
 function invRoom(id) { const d = itemDef(id); return d ? Math.max(0, d.stack - invCount(id)) : 0; }
 // put n of an item in the pack: returns how many went in (a full stack leaves the rest where it was)
+// RETIRED ITEMS (the owner, 2026-12-05, of the repair kit once nothing hurts the cube: "Remove it"; DEALT-CARDS.md §6.4.91; build 2026-11-17gw): in the Instinct game (js/corehud.js hudSlim) the repair
+// kit is not found (its map pickups and the chests' draw leave it out), not given, and any carried is sold off as the game starts or loads: ITEM_RETIRED_REFUND shards each (the agent's, provisional).
+const ITEM_RETIRED_REFUND = 25;
+function itemRetired(id) { return id === "repair_kit" && typeof hudSlim === "function" && hudSlim(); }
+function itemRetiredSweep() { let n = 0; for (const id of Object.keys(playerInv)) if (itemRetired(id)) { n += playerInv[id] || 0; delete playerInv[id]; } if (n > 0 && typeof shardCount === "number") shardCount += n * ITEM_RETIRED_REFUND; return n; }
 function invAdd(id, n) {
     const d = itemDef(id); n = Math.floor(n === undefined ? 1 : n); if (!d || !(n > 0)) return 0;
+    if (itemRetired(id)) return 0;
     if (!classCanCarry(d.classes)) return 0;
     const put = Math.min(n, invRoom(id)); if (put > 0) { playerInv[id] = invCount(id) + put; invSeen.add(id); if (!_invSel) _invSel = id; }
     return put;

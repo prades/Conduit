@@ -12,7 +12,7 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
-## DECISION: Speed gives action points and hexes; in your squad the formation rules (2026-12-05, build `2026-11-17gx`, branch `claude/formation-adhere`)
+## DECISION: Speed gives action points and hexes; in your squad the formation rules (2026-12-05, build `2026-11-17hc`, branch `claude/formation-adhere`)
 - **Context:** the owner: "there's behavior for whenever they're not in your squad, and then there's behavior for when they're in the formation, which they adhere to"; then "the player has action points [...] speed is attributed to how many action points you get in a turn, and how many tiles you can walk on each action point".
 - **Decision:** in your squad, no rushing to the front and no style in where it walks (the line's order by style kept); SPEED: FAST 2 points / 2 hexes, NORMAL 1 / 2, SLOW 1 / 1, for everyone; the second point never a second attack; the cube always NORMAL.
 - **Alternatives turned down:** your side only, or the cube only; 2 tiers; the second point for anything, or for moving only; the cube's speed by class, or always fast.
@@ -4301,3 +4301,19 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Context: the owner, 2026-12-05: "we need to go through all of the equip cards and get rid of, or not get rid of them, but change them to where these effects more represent the card battle dynamic with all its intricacies." The cut of 33 (2026-12-04) stands.
 - Decision (the owner's), of three options: **"Also replace the 34 stat cards"** (passed over: cut the 33 and rewrite only the seventeen chance-and-seconds effects, keeping the stat cards; only build the cut now), the agent drafting the table first.
 - The draft: `EQUIP-CARDS-REWORK.md` (every element and species card's proposed battle effect, in turns, hexes, blocks, energy and statuses; six open questions). Every number provisional; nothing built until the owner answers.
+
+## DECISION: Formations are a grid you drag followers on, and the battle starts them on those hexes (2026-12-05, build `2026-11-17gz`, branch `claude/zen-cerf-3m8mq5`)
+- Context: build `2026-11-17gv` gave each formation three places (FRONT, MIDDLE, BACK) that only set the line's order. The owner, 2026-12-05: "in the formations, you should be able to move the tiles around in a grid, and that's the way they will spawn inside of a battle".
+- Decision (the owner's): a grid on which the followers are moved; the battle starts them as placed. The three places are superseded.
+- The agent's choices, provisional: the grid 5 deep by 3 across; dragged (a tap then a tap kept); onto a taken hex the two swap; off the grid it comes off; the grid's top row the side away from the battle's camera; the cube not on the grid.
+- Affected: `FACILITY-CIRCUIT.md` §0 (THE GRID), `CARD-BATTLES.md` §2.53's note, `js/battleformations.js`, `js/cardbattle.js` `_cbLayout`.
+- The grid as built, the owner, 2026-12-05: "Looks good".
+- Status: Implemented; verified by `tests/cardbattle.js` and `tests/formationgrid.js`; not seen on an iPad.
+
+## DECISION: The Circuit's tutorial is built on the hexagon floor, beat by beat, and becomes the game's (2026-12-05, build `2026-11-17ha`, branch `claude/friendly-thompson-w581x0`)
+- Context: the owner, 2026-12-05: "let's try to work on the new tutorial, and it's going to take place, it's going to be the way we implement the new hexagon tile map. It'll be hosted there, and it will bridge the gap between the two games, making it whole." The play-by-play was the owner's (`FACILITY-CIRCUIT.md` §0).
+- Decision: **"Old facility + Circuit"**: the hexagon floor with the Circuit's tutorial becomes the one game; the old map and its tutorial retire once it is ready (passed over: keeping the two games side by side). **"Beat by beat"**: the first beats built behind `?hexfloor` and shown, then the next.
+- As built: beats 1 and 2 (the opening in the Crystal's hall, the walk hint, three creatures and the pick at level 8, FEED IT and the evolve, on to the Fire Carrier), saved at each beat; `&tutorial=skip` the old start (`FACILITY-CIRCUIT.md` §0, "Built so far").
+- The agent's, provisional: the drafted lines, the three one of each class, the card's element at random, the spots and the hint's words (`OPEN-QUESTIONS.md`, the Circuit, 12).
+- Status: Implemented and verified by `tests/circuittutorial.js` (a sandbox and a real browser); not seen on an iPad, not playtested. The plain address still starts the old facility. The robots: nothing to build (`FACILITY-CIRCUIT.md` §4, RI).
+

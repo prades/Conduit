@@ -113,6 +113,7 @@ function facilityTutorialTick() {
     if (typeof facilitySaveTick === "function") facilitySaveTick();
     if (typeof facilitySpawnTick === "function") facilitySpawnTick();
     if (typeof circuitTick === "function") circuitTick();   // THE CIRCUIT: a robot's challenge, its forms, a win's pack (js/circuit.js; only on the hexagon floor)
+    if (typeof circuitTutorialTick === "function") circuitTutorialTick();   // THE CIRCUIT'S TUTORIAL: the Crystal's hall, the first follower, its evolving (js/circuittutorial.js; a new game on the hexagon floor)
     if (typeof facilityPerfTick === "function") facilityPerfTick();
     const T = _fp && _fp.tut; if (!T || T.said || !T.blackout || (typeof frame !== "undefined" ? frame : 0) < 60) return;
     T.said = true;   // the Crystal's first words, in the dialogue box (js/dialogue.js): the blackout, then the lamp; the first objective follows them (js/tutorial.js facilityDirectorTick)
@@ -172,7 +173,9 @@ const FP_PICK_R = 1.25;
 function facilityPickupsStart(F) {
     if (!_fp || !_fp.items) return;
     _fp.items = _fp.items.filter(i => i.fp !== "pickup");
-    for (const p of (F.pickups || [])) if (!p.class && !p.needs) _fp.items.push(_fpPickupItem(p));   // (the cases for a class are not here until that class is chosen: facilityClassItemsEnter; a case that `needs` a relay not until it is online: facilityNeedsEnter)
+    if (typeof itemRetiredSweep === "function") itemRetiredSweep();   // (a retired item carried, the repair kit in the Instinct game: sold off, js/inventory.js)
+    const live = p => !(typeof itemRetired === "function" && (p.items || []).length && p.items.every(i => itemRetired(i[0])));   // (a pickup holding only retired items is not set out)
+    for (const p of (F.pickups || [])) if (!p.class && !p.needs && live(p)) _fp.items.push(_fpPickupItem(p));   // (the cases for a class are not here until that class is chosen: facilityClassItemsEnter; a case that `needs` a relay not until it is online: facilityNeedsEnter)
 }
 function _fpPickupItem(p) { return { type: "fp", fp: "pickup", id: p.id, room: p.room, x: p.at[0], y: p.at[1], depth: p.at[0] + p.at[1], base: facilityRoomHeight(p.room, _fp.F) * FP_ELEV_PX, items: p.items.map(i => i.slice()), cls: p.class || null, fetch: p.fetch || null, respawn: p.respawn || 0, taken: false, seed: _fpHash(Math.round(p.at[0] * 3), Math.round(p.at[1] * 5)) }; }
 // a relay has come online: the cases that were waiting for it (a pickup with `needs`) arrive, each in a column of light (quiet: no message, no light: a saved game putting things back).
