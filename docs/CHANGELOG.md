@@ -2,6 +2,14 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
+## 2026-12-05
+
+### Build `2026-11-17fw` · branch `claude/start-game-project-HSh7Z` · the hand now: cards free and at once
+- **The ask** (the owner, 2026-12-04, asked one by one): "Cards are free to place", "At once", "Discarded", "Auto-attached", "Costs the cube's option"; then "Yes", to bringing the game in line.
+- **What it does:** in the Instinct battles a card of your hand (a tactic card, BLOCK, SHUFFLE) is played the moment you let it go and does not use its follower's action; the tactic cards left in your hand are discarded when your round ends and every unplaced energy card goes to your highest-level follower; SHUFFLE uses the cube's one action for the round. An attack card out of its follower's reach is refused (the agent's). `docs/INSTINCT-BATTLES.md` §9.6.
+- `js/cardbattle.js`, `tests/cardbattle.js`, docs.
+- **Verified:** `tests/cardbattle.js` and the suites in the handoff. **Not playtested. Not built: the cube's four class options; the robots' side.**
+
 ## 2026-12-04
 
 ### Build `2026-11-17fv` · branch `claude/zen-cerf-3m8mq5` · the deck, step 4: decks, the DECKS menu, the chance cards as tactic cards, SHUFFLE

@@ -431,12 +431,18 @@ Each subclass keeps its damage row (`COMBAT.md` §7) and gets **a trait of its o
 - **Not in step 4:** CRUSHING TIDE and the new kinds (step 5); packs with tactic cards (step 5: today a run cannot gain any); the STYLE cards about the old deal (LUCKY DRAW, SLEIGHT, STACKED DECK, SECOND WIND, FINISHER: inert with the deck, to be re-read at step 5); trading or buying energy cards for a deck beyond the stock; **the robots' side** (`FACILITY-CIRCUIT.md` §4, RI: a robot's forms have no deck and no tactic cards).
 - **The round opens on you** (§2.4 rule 13a; the owner's direction relayed by the Circuit session, 2026-12-04): with the deck, YOU is first in the band and the pop-up opens on your column: the energy hand and the tactic chips, each chip read as the follower who can play it reads it (none can: as one of its class does), and the cube's own cards beside them (SHOOT, SMASH, the serum; with none, no HOLD card). A chip from there dropped on one of yours is that one's; over the fight it says `DROP IT ON ONE OF YOURS`. A follower's chip tapped shows that one; YOU tapped comes back; the pop-up stays on your column after an order given from it. `?instinct=off`: as before, the first follower.
 - **Pictures:** `design/battle/deck-you.png` (the round opened on YOU: the hand in your column, FOCUS given to the Mage from it), `design/battle/deck-hand.png` (the Brawler's column: the strip, HEAVY BLOW held as ORDER 1), `design/battle/deck-builder.png` (the DECKS menu's builder).
-- **Where step 4 as built differs from the owner's later answers of 2026-12-04** (`DEALT-CARDS.md` §6.4.69, §6.4.70; recorded on branch `claude/start-game-project-HSh7Z` while step 4 was being built; **to be brought in line, not yet changed**):
-  - a tactic card is **free to place**: it costs its energy, not the follower's action point (as built: a tactic card held as an order is that follower's action);
-  - a card from the hand **takes effect at once**; only attacks and moves wait for END TURN (as built: a tactic card is held as an order and plays out with the rest);
-  - **the hand is discarded when your round ends**, an unplaced energy card attached by the game to the highest-level creature (as built: the hand is kept, up to 6 of each);
-  - **SHUFFLE costs the cube's option for the round** (as built: it is a follower's action);
-  - the cube's cards are its **four class options**, opened from its head and paid with its three power levels (§5d; as built: SHOOT, SMASH and the serum beside the hand).
+- *(Where step 4 differed from the owner's later answers of 2026-12-04, four of five were brought in line in `2026-11-17fw`: §9.6. The fifth, the cube's four class options, is not built.)*
+
+### 9.6 The hand now (build `2026-11-17fw`; the owner, 2026-12-04, asked one by one: "Cards are free to place", "At once", "Discarded", "Auto-attached", "Costs the cube's option"; `DEALT-CARDS.md` §6.4.69, §6.4.70)
+`js/cardbattle.js` THE HAND NOW (`CARD_BATTLE.handNow`, on; `_cbHandPlay`, `_cbEnAutoAll`, `_cbHandDiscard`). With the deck and the planned turn on:
+- **A card of the hand is free:** a tactic card, BLOCK or SHUFFLE costs its energy and never its follower's action point. The follower may still be given its order, before or after.
+- **It is played at once,** the moment it is let go: BLOCK braces now, an attack card lands now and your round goes on. Only a follower's own cards (Basic, Secondary, Ultimate, MOVE) are held for END TURN.
+- **The hand is discarded as your round ends:** the tactic cards left go to the used pile; **every energy card left unplaced is attached to the highest-level follower** at END TURN (it was: one, and only when none had been placed).
+- **SHUFFLE costs the cube's option for the round** (the cube's one action, with a Gunslinger's SHOOT or SMASH and a Mutator's serum until the four options are built): a second in a round is refused.
+- **The agent's, provisional:** an attack card of the hand out of its follower's reach is **refused** (OUT OF ITS REACH · MOVE IT FIRST), its energy and the card kept. Held as an order its walk was its turn and the card came back; free and at once that would be a free walk every time. QUICK STEP still walks in and hits when one walk brings it into reach.
+- **What this changes in play, for the owner to weigh:** a follower can now do two things in a round, a card of the hand and its own order (a HEAVY BLOW and then its Basic; a BLOCK and then an attack). What limits it is the energy and the one tactic card drawn a round.
+- **Not built:** the cube's four class options (§5d); the Player cards' changes to them (§5e); **the robots' side** (`FACILITY-CIRCUIT.md` §4, RI: a robot has no hand).
+- **Tests:** `tests/cardbattle.js`, "THE HAND NOW" (two checks); step 4's own checks run with the switch off. **Not playtested; not seen on an iPad.**
 
 ## 10. Verification record
 | Check | Result | Evidence / notes |
