@@ -13,7 +13,8 @@
 // between the squad's corner and the target's, before); on a phone above the squad bar's row and the battle tool's chip, centred in the room it has. At most DIALOGUE.w wide.
 const DIALOGUE = {
     w: 680, h: 118, port: 118, pad: 12, gap: 14,  // the box at its widest; its height; the room the portrait takes at its left; the padding; the gap between the portrait and the words
-    big: 1.4, rise: 22, tagH: 24,                 // THE BIG PORTRAIT (the owner, 2026-12-05: "Big portraits"; the draft, "Love all these"): its size, the box's height times this, standing out of the box's top by `rise`; the name tag's height
+    big: 1.4, rise: 22, tagH: 24,
+    shake: 2, shakeAfter: 18,                     // AN EXCITED LINE (the owner, 2026-12-05: the avatar can "jiggle and buzz"; "Excited lines", "Small shake"): a page with a "!" or a shouted word (3 capitals or more) shakes its portrait by up to `shake` px while it types and `shakeAfter` frames after                 // THE BIG PORTRAIT (the owner, 2026-12-05: "Big portraits"; the draft, "Love all these"): its size, the box's height times this, standing out of the box's top by `rise`; the name tag's height
     cps: 2,                                       // letters typed a frame
     dwell: 150, perChar: 2.4,                     // a typed page stays dwell + perChar × its letters frames (a short line about 3 s, a full page about 9) before the next comes
     lines: 3, lineH: 20, charW: 9.1, size: 15,    // lines of words a page, their pitch, a letter's width at `size` px mono (the wrap's budget), and that size
@@ -181,6 +182,8 @@ function _dlgImg(p) { let im = _dlgImgs[p]; if (!im) { im = _dlgImgs[p] = new Im
 function _dlgMix(col, a) { const m = /^#?([0-9a-f]{6})$/i.exec(String(col || "")); if (!m) return "rgba(25,230,193," + a + ")"; const v = parseInt(m[1], 16); return "rgba(" + (v >> 16) + "," + ((v >> 8) & 255) + "," + (v & 255) + "," + a + ")"; }
 function _dlgPath(x, y, w, h, c) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w - c, y); ctx.lineTo(x + w, y + c); ctx.lineTo(x + w, y + h); ctx.lineTo(x + c, y + h); ctx.lineTo(x, y + h - c); ctx.closePath(); }
 // the box (js/game.js render, over the picture and under the panels)
+// a page is excited when it has a "!" or a shouted word (3 capitals or more, not a name in the tag)
+function _dlgExcited(pg) { const t = (pg || []).join(" "); return /!/.test(t) || /\b[A-Z]{3,}\b/.test(t); }
 function dialogueDraw() {
     _dlgBox.w = 0; _dlgBtns = [];
     const L = _dlgCur; if (!L || dialoguePaused() || typeof ctx === "undefined" || typeof uiSlab !== "function") return;
@@ -194,7 +197,8 @@ function dialogueDraw() {
     // THE BIG PORTRAIT: out of the box's top at its left, in a glow of the speaker's colour
     const S = Math.round(h * DIALOGUE.big), pcx = x + 8 + ps / 2, pcy = y + h - S / 2 - 2;
     { const gl = ctx.createRadialGradient(pcx, pcy, 0, pcx, pcy, S * 0.48); gl.addColorStop(0, _dlgMix(L.col, 0.42)); gl.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(pcx, pcy, S * 0.48, 0, Math.PI * 2); ctx.fill(); }
-    ctx.save(); try { _dlgPortrait(L, pcx, pcy, S, f); } catch (e) {} ctx.restore();
+    const sh = _dlgExcited(pg) && (!typed || L.t < DIALOGUE.shakeAfter) ? DIALOGUE.shake : 0;   // an excited line: the portrait shakes
+    ctx.save(); try { _dlgPortrait(L, pcx + (sh ? Math.round(Math.sin(f * 2.1) * sh) : 0), pcy + (sh ? Math.round(Math.cos(f * 2.9) * sh * 0.6) : 0), S, f); } catch (e) {} ctx.restore();
     const tx = x + 8 + ps + DIALOGUE.gap, tw = x + w - 22 - tx;
     // THE NAME TAG: on the box's top edge, in the speaker's colour, the name dark on it and what it is beside it
     { const th = DIALOGUE.tagH, ty = y - th / 2 - 2; ctx.font = "italic 900 15px " + (typeof UI_FONT !== "undefined" ? UI_FONT : "sans-serif"); const nw = ctx.measureText(L.name).width; ctx.font = (typeof uiMono === "function" ? uiMono(10) : "10px monospace"); const sw = L.sub ? ctx.measureText(L.sub).width + 10 : 0, tgw = Math.min(tw + 10, nw + sw + 34);
