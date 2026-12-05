@@ -4303,10 +4303,17 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - The grid as built, the owner, 2026-12-05: "Looks good".
 - Status: Implemented; verified by `tests/cardbattle.js` and `tests/formationgrid.js`; not seen on an iPad.
 
-## DECISION: SHUFFLE is nobody's card, dropped anywhere, and comes only when no other tactic card is held (2026-12-05, build `2026-11-17ha`, branch `claude/zen-cerf-3m8mq5`)
+## DECISION: SHUFFLE is nobody's card, dropped anywhere, and comes only when no other tactic card is held (2026-12-05, build `2026-11-17hb`, branch `claude/zen-cerf-3m8mq5`)
 - Context: SHUFFLE came when either kind's pool ran out and was dropped on a follower (though, since step 5, it cost the cube's option, not that follower's action).
 - Decision (the owner's): "the card shuffle should not have to be equipped to a creature. It's like [...] a different type of card"; asked what it should cost (options: no more cards that round, only the cube's option, no more tactic cards): "It only appears whenever you have no other tactic cards".
 - The agent's reading: it is in the hand only while no other tactic card is (and something is used); dropped anywhere over the fight; the cost unchanged, the cube's option for the round (§6.4.70). Supersedes rule 22's "costs a follower's action" and the energy running out bringing it.
 - Affected: `INSTINCT-BATTLES.md` rule 22 and §9; `js/cardbattle.js`, `js/decks.js`.
 - Status: Implemented; verified by `tests/cardbattle.js` and a real-browser drag; not seen on an iPad.
+
+## DECISION: The Circuit's tutorial is built on the hexagon floor, beat by beat, and becomes the game's (2026-12-05, build `2026-11-17ha`, branch `claude/friendly-thompson-w581x0`)
+- Context: the owner, 2026-12-05: "let's try to work on the new tutorial, and it's going to take place, it's going to be the way we implement the new hexagon tile map. It'll be hosted there, and it will bridge the gap between the two games, making it whole." The play-by-play was the owner's (`FACILITY-CIRCUIT.md` §0).
+- Decision: **"Old facility + Circuit"**: the hexagon floor with the Circuit's tutorial becomes the one game; the old map and its tutorial retire once it is ready (passed over: keeping the two games side by side). **"Beat by beat"**: the first beats built behind `?hexfloor` and shown, then the next.
+- As built: beats 1 and 2 (the opening in the Crystal's hall, the walk hint, three creatures and the pick at level 8, FEED IT and the evolve, on to the Fire Carrier), saved at each beat; `&tutorial=skip` the old start (`FACILITY-CIRCUIT.md` §0, "Built so far").
+- The agent's, provisional: the drafted lines, the three one of each class, the card's element at random, the spots and the hint's words (`OPEN-QUESTIONS.md`, the Circuit, 12).
+- Status: Implemented and verified by `tests/circuittutorial.js` (a sandbox and a real browser); not seen on an iPad, not playtested. The plain address still starts the old facility. The robots: nothing to build (`FACILITY-CIRCUIT.md` §4, RI).
 

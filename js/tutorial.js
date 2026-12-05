@@ -230,6 +230,7 @@ function tutSpawnedBefore(A) { let n = 0; for (let i = 0; i < A.wave; i++) n += 
 // reads it; the "!" on the QUESTS button while it has not been). Nothing of this is saved: a loaded game's objective is new again.
 let _fpObjBottom = 0;   // where the objective plate ended on screen; 0 now that it is not drawn (the round button, js/targeting.js, keeps its old default under it)
 function objectiveCurrent() {
+    const ct = typeof circuitTutorialObjective === "function" ? circuitTutorialObjective() : null; if (ct) return ct;   // THE CIRCUIT'S TUTORIAL on the hexagon floor, while it runs (js/circuittutorial.js)
     const S = _fp && _fp.tut && _fp.tut.script; if (!S) return null;
     const tutDone = S.step >= TUT_STEPS.length, pc = playerClass(), col = pc ? pc.colour : UI_TEAL;
     const q = tutDone && typeof questObjective === "function" ? questObjective() : null;   // a quest under way (the Sewer purification, js/quests.js): after the tutorial, before the class's stage
