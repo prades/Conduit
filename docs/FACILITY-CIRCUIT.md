@@ -51,7 +51,16 @@ The owner, 2026-12-05: "we're going to seriously need to do some character devel
 
 **FORMATIONS (a new mechanic, the owner, 2026-12-05: "a new dynamic called formations which allows you to change how your creatures are aligned at the beginning of a fight"):** a formation sets **who stands where** on the starting hexes when a fight begins; you keep **3 saved presets** and pick one. No shapes with bonuses, nothing unlocked (not chosen). **Designed; nothing built.** Not decided: when in the fight start you pick the preset; how the starting hexes are laid out; whether the robots use formations (FACILITY-CIRCUIT §4 RI applies once built).
 
-**Not decided:** which rare tactic card; the robot's deck and the exact turn-by-turn script of the first match (the agent to draft for approval).
+**The first match (the interview's third round, 2026-12-05):** against **the fire Carrier** (`carrier_fire`), which **sends out 2 creatures**; the robot speaks **only in beeps and short readouts**, the Crystal does the talking; **about 5 turns**; a **scripted moment** where the robot lands a big hit and **the Crystal freezes the fight and lends you a tactic card**, taking it back after with a wink; **the finish is Instinct**, powering your squad up for the knockout.
+
+**The agent's draft of the turns (Proposed, for approval):**
+1. **Move and play a card:** step your follower onto a lit hex, then play its attack on a creature.
+2. **Energy:** draw an energy card and attach it; a stronger attack opens up.
+3. **Plan a whole turn, and your cube's part:** give orders to your follower and your cube, then END TURN and watch it play out.
+4. **The scripted save:** the robot's creatures hit hard; the Crystal freezes the fight, lends a tactic card, shows where to play it.
+5. **Instinct:** pressing forward has filled Instinct; spend it on an upgrade and knock the last creature out.
+
+**Not decided:** which rare tactic card is in the pack; which tactic card the Crystal lends; the robot's 2 creatures; the words of every line.
 
 **Not decided (open, `OPEN-QUESTIONS.md`):** the tournament levels beyond beginner and expert, and what opens each; what a tournament's own rules can be (examples to be drafted for approval); the other cubes' and bosses' names and personalities; how the tutorial now runs, step by step (a script to be drafted for approval); what becomes of the facility's rooms, the power network, the creatures and the sewer in the new story; whether wild creatures are still fought, and why.
 
