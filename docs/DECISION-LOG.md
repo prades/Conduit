@@ -24,6 +24,14 @@ Decisions made before 2026-11-01's framework have not been migrated: their rules
 - **Alternatives** (not taken): the hand paying every cost; taking back any card, with its effect on enemies undone; the energy returning to where it came from; a separate REFUND button.
 - **Docs/code:** `INSTINCT-BATTLES.md` §2.6, §9.13, §11.15; `FACILITY-CIRCUIT.md` §4 RI; `CHANGELOG.md` build `2026-11-17go`; `js/cardbattle.js`, `js/cardfan.js`, `game.html`; `tests/cardfan.js`, `tests/cardbattle.js`.
 
+## DECISION: Attack moves or tactic cards, one set at a time (2026-12-05)
+- **Date / branch / build:** 2026-12-05 · `claude/zen-cerf-3m8mq5` · `2026-11-17gn`.
+- **Context:** the owner wanted a creature's attacks and MOVE to stop reading as cards in the hand: shown when it is picked, rising in, with its picture. Four drafts were drawn (`design/battle/own-cards-drafts.png`, not kept in the repo); instead the owner asked for a switch: "grayed out with a little arrow saying tactic cards or attack moves [...] clicking the grayed out card at the very end".
+- **Decision:** **toggle only** (no fixed spot over the hand). YOU's plate: your hand. A follower's plate: its attack moves, and a shadowy switch card in a greyed-out corner ("that side of the screen would be grayed out and it would have a shadowy card there") for its tactic cards. A follower has no hand of energy ("they don't have energy cards in their hand"): its tactic side is the shared hand's tactic cards **it can play now** (asked; the alternative of cards given to it and kept, a new rule, turned down for now). Its energy is the orbs on its plate.
+- **Alternatives turned down:** the attacks beside the hand at the fan's right end (build `fz` to `gl`, **Superseded**); a fixed row over the hand's top right (the owner's first words, then "Toggle only").
+- **Status:** **Implemented and Verified** (`tests/cardfan.js`); not playtested. The look, the timing and opening a picked follower on its attacks are the agent's.
+- **Docs:** `INSTINCT-BATTLES.md` §9.8, THE SWITCH; `CHANGELOG.md` `2026-11-17gn`.
+
 ## DECISION: The equip rework's shape, and three tactic cards' numbers (2026-12-05)
 - **Date / branch / build:** 2026-12-05 · `claude/zen-cerf-3m8mq5` · `2026-11-17gl` (the tactic numbers built; the equip cards not).
 - **Context:** the owner: "Prompt open questions now". Asked in three question boxes: the equip rework's six questions (`EQUIP-CARDS-REWORK.md` §5) and the tactic trial's three proposals (`INSTINCT-BATTLES.md` §9.9, §11.12).
