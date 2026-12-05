@@ -1,5 +1,7 @@
 # The facility game — inspection, plan, and phase reports
 
+> **Superseded as the story (2026-12-05):** the owner made the Crystal's tournament the game's direction (`FACILITY-CIRCUIT.md` §0): the tutorial is to be rewritten with the Crystal as a grand showman teaching a new contestant. This document describes the tutorial still in the code until then.
+
 The facility is the game (`js/facilityplay.js`; the map is docs/FACILITY.md). The page opens the authored map in a blackout, with the Crystal, the player and three followers in the Crystal Chamber, and the tutorial director (js/tutorial.js) says what to do next. Everything in it is the one game's: the followers, the squad, the creatures, the Crystal and the alarm, the relays, the classes, the weapons and the one save. (It began as a play mode of an older game, whose systems it took over one at a time; that game is gone, and nothing here depends on it.)
 
 ## Where things live

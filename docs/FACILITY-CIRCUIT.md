@@ -1,10 +1,23 @@
 # The Circuit: challengers across the facility (a proposal)
 
-- **Status:** **Proposed, in part approved** (2026-12-04). **Approved:** the challengers are robots that send out follower forms and stand back while they fight (§2.1); the first challenge comes at the very start of the tutorial (§2.6); a loss costs nothing (§2.4). The rest is the agent's draft for the owner's choices. Nothing built. Every name, number and placement not quoted from the owner is the agent's.
+- **Status:** **The game's new direction (2026-12-05, §0): the Crystal's tournament, approved in outline; nothing of it built.** Before it: **Proposed, in part approved** (2026-12-04). **Approved:** the challengers are robots that send out follower forms and stand back while they fight (§2.1); the first challenge comes at the very start of the tutorial (§2.6); a loss costs nothing (§2.4). The rest is the agent's draft for the owner's choices. Nothing built. Every name, number and placement not quoted from the owner is the agent's.
 - **Owner:** User (creative direction); agent (proposal)
 - **Last updated:** 2026-12-04
 - **Branch/build context:** branch `claude/friendly-thompson-w581x0`, over main's build `2026-11-17fj`. The new card system it is written for, Instinct (`INSTINCT-BATTLES.md`), is designed and not built; it lives on branch `claude/zen-cerf-3m8mq5`.
 - **Related docs:** `INSTINCT-BATTLES.md` (decks, energy, Instinct, packs of 8), `CARD-BATTLES.md` (the battles as built), `DEALT-CARDS.md`, `TUTORIAL.md` (the tutorial's steps), `CHESTS.md` (packs found in the world), `FACILITY.md`, `NEST.md`, `SEWER-QUEST.md`, `ELECTRIC-BREED.md` (the bosses), `TEST-CHAMBER.md`
+
+## 0. THE NEW DIRECTION: the Crystal's tournament (the owner, 2026-12-05)
+The owner, 2026-12-05: "we're going to seriously need to do some character development, and we're going to mainly focus on the tutorial and what the circuit is." Then: "The circuit, this is the new direction for the game. The crystal is the game master, and he's created this facility that hosts a tournament or a battle royale where it's everybody against themselves and trying to find the best deck possible and the best 3 followers. And there's tournaments every now and again with specific rules, and you can play and get booster packs, and there's different levels to the tournaments, so you can play a beginner level tournament or an expert level tournament."
+
+**Approved (the owner's words and answers, 2026-12-05):**
+- **The Circuit is the game's direction.** The facility is the Crystal's: it built it to host a tournament, a battle royale, everybody against everybody, each contestant after **the best deck and the best 3 followers**.
+- **The Crystal is the game master**, a **grand showman**: a loud, theatrical host who loves a good fight and announces everything (of four offered: passed over a cold referee, a mysterious one, a playful trickster).
+- **Tournaments come now and again, each with its own rules**; playing earns **booster packs**; tournaments come in **levels**, at least **beginner** and **expert**.
+- **The contestants you battle:** **the robots** (the Carriers and others, each a contestant with its own deck and style), **other cubes** (contestants like you, each with a personality) and **named bosses** (champions at the top of each tournament level). Wild creatures were not chosen as contestants.
+- **You are a new contestant**: you have just arrived, and the Crystal teaches you the rules in the tutorial.
+- **It replaces the facility story** the game has now (the blackout, restoring power, defending the Crystal from creatures, the sewer purification): those are **superseded as the story** (of three offered: passed over keeping them alongside, or reframing them as parts of the Crystal's game). **They are still in the game's code** until the tutorial and the Circuit are rebuilt; nothing is removed yet.
+
+**Not decided (open, `OPEN-QUESTIONS.md`):** the tournament levels beyond beginner and expert, and what opens each; what a tournament's own rules can be (examples to be drafted for approval); the other cubes' and bosses' names and personalities; how the tutorial now runs, step by step (a script to be drafted for approval); what becomes of the facility's rooms, the power network, the creatures and the sewer in the new story; whether wild creatures are still fought, and why.
 
 ## 1. Intent
 The owner, 2026-12-04: **"I kind of want to make my game kind of like Yu-Gi-Oh! Battle City, where inside the facility you can go and battle different things to power up and earn packs and powerful cards. And I want to just make this part of the tutorial. So see if you can figure out a way to integrate this new understanding of the cards and fighting dynamics within the facility."**

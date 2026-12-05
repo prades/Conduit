@@ -12,6 +12,14 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: The Circuit is the game's direction: the Crystal, a grand showman, hosts a tournament in its facility (2026-12-05, no build, branch `claude/dialogue-portraits`)
+- **Date / branch / build:** 2026-12-05 · `claude/dialogue-portraits` · no build (direction only).
+- **Context:** the owner: "The circuit, this is the new direction for the game. The crystal is the game master, and he's created this facility that hosts a tournament or a battle royale where it's everybody against themselves and trying to find the best deck possible and the best 3 followers. And there's tournaments every now and again with specific rules, and you can play and get booster packs, and there's different levels to the tournaments, so you can play a beginner level tournament or an expert level tournament." Asked in one question box.
+- **Decision:** the tournament **replaces** the facility story (the blackout, power, defending the Crystal, the sewer purification); the Crystal is the game master, **a grand showman**; the contestants are **the robots, other cubes and named bosses**; **you are a new contestant**, taught by the Crystal in the tutorial; tournaments come now and again with their own rules and levels (beginner, expert), and pay booster packs.
+- **Alternatives turned down:** the old story alongside, or reframed as parts of the Crystal's game; a cold referee, a mysterious or a trickster Crystal; wild creatures as contestants; you made by the Crystal, or left open.
+- **Status:** **Designed** in outline; nothing built; the old story **Superseded** as the story but still in the code.
+- **Docs:** `FACILITY-CIRCUIT.md` §0; `TUTORIAL.md` (marked); `OPEN-QUESTIONS.md`.
+
 Decisions made before 2026-11-01's framework have not been migrated: their rules remain in the current feature documents, `CHANGELOG.md` and `OPEN-QUESTIONS.md`. The entries below start with the framework itself and the card decisions made the same day; add new ones as the framework is used.
 
 ## DECISION: The equip rework's shape, and three tactic cards' numbers (2026-12-05)
