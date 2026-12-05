@@ -16,13 +16,13 @@ Decisions made before 2026-11-01's framework have not been migrated: their rules
 
 ## DECISION: A tactic card is paid from the follower's energy and the hand's together; a placed tactic card can be taken back until END TURN
 
-- **Date:** 2026-12-05 · **Branch/build:** `claude/friendly-thompson-w581x0`, build `2026-11-17gi`
+- **Date:** 2026-12-05 · **Branch/build:** `claude/friendly-thompson-w581x0`, build `2026-11-17gk`
 - **Status:** the owner's two asks approved; **implemented and verified** (`tests/cardfan.js`, `tests/cardbattle.js`); the readings below the agent's, **provisional** (`INSTINCT-BATTLES.md` §11.15).
 - **Context:** a tactic card was paid only from the energy on the follower it went on, so one energy on a follower and one in the hand could not pay a card of 2; and a card once placed could not be undone.
 - **Decisions** (the owner): "whenever you're in a card battle and you have one energy on a follower and one energy in your hand, the card, the tactic card, should light up and use your energy"; "make it to where you can refund your tactic cards [...] you then see it in the followers little action menu [...] and the energy spent on it this turn will be returned to the hand."
 - **The agent's readings:** the hand pays tactic cards only (not a follower's own Secondary or Ultimate); the follower's energy is spent first; a card can be taken back only while its effect waits on the follower (an attack card's twist, a guard, FOCUS, COVER, VIRULENCE, BACKWASH, ADRENALINE, DOUBLE TIME), not one that did its work at once; an attack card's basic order goes with it; every energy card paid goes to the hand, a follower's own element's too; a follower's chip opens its cards though it has its order when it has something to take back.
 - **Alternatives** (not taken): the hand paying every cost; taking back any card, with its effect on enemies undone; the energy returning to where it came from; a separate REFUND button.
-- **Docs/code:** `INSTINCT-BATTLES.md` §2.6, §9.11, §11.15; `FACILITY-CIRCUIT.md` §4 RI; `CHANGELOG.md` build `2026-11-17gi`; `js/cardbattle.js`, `js/cardfan.js`, `game.html`; `tests/cardfan.js`, `tests/cardbattle.js`.
+- **Docs/code:** `INSTINCT-BATTLES.md` §2.6, §9.11, §11.15; `FACILITY-CIRCUIT.md` §4 RI; `CHANGELOG.md` build `2026-11-17gk`; `js/cardbattle.js`, `js/cardfan.js`, `game.html`; `tests/cardfan.js`, `tests/cardbattle.js`.
 
 ## DECISION: The open questions of 2026-12-05: evolving's readings stand, the tutorial says when a follower is ready, the tactic cards get a measured trial, the cube's options are drafted for the owner's pick, the prototype is dropped
 
@@ -4248,3 +4248,15 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - As built (`INSTINCT-BATTLES.md` §9.8): the cards in sight (the hand and the shown one's own); your followers and the enemies alike; read from the battle's own rules; a card picked up narrows the light to its creatures; `?aura=off`.
 - The agent's, provisional: the cyan light pooled at the rim, the pulse, the narrowing, leaving out an enemy the follower would only walk towards, an energy card lighting every follower.
 - Status: Implemented and verified by `tests/cardfan.js` (a real browser); not playtested on an iPad. The robots: nothing to build (`FACILITY-CIRCUIT.md` §4, RI).
+## DECISION: The level cap is 10, and a maxed follower is its base numbers (2026-12-05, build `2026-11-17gj`, branch `claude/zen-cerf-3m8mq5`)
+- Context: the owner, 2026-12-05: "I want to do something kind of crazy here. I want to make it to where the max level for a follower is level 10. And experience doesn't pop up whenever every follower is max level." The cap had been 100 since the level system came, with the base stats at level 5 and ×2 at level 20 (the balance page's level).
+- Decision (the owner's), from four questions: the cap is **10**; how strong a maxed follower is: **"Just make level 10 equal to the base stats of the creature"** (passed over: keep ×1.33 at 10; re-scale so 10 is today's 20; re-scale and raise the enemies too); the XP curve **kept** (level³; passed over: stretched); the +N XP of a battle is kept back when **everyone who would get it** is maxed (passed over: every follower owned).
+- The agent's reading, provisional: `levelFactor(L) = (L + 10) / 20`, the same slope per level as before, so levelled units stand to each other as they did and only the absolute numbers move (three quarters); a set damage weighs a third more. The alternative, `(L + 5) / 15` (×0.67 at 5), would have widened the gap between a recruit and a maxed follower; not taken.
+- Not changed: evolving at 8, the tutorial's levels, the arena's bands, the recruit level, the XP a kill pays (still paid at the cap).
+- Affected: `js/levels.js`, `js/cardbattle.js`, the catalog's stage, the balance page and the two trials (level 10 now), the code cards' gift (level 10), `FOLLOWER-PROGRESSION.md` §0, `CARD-BATTLES.md`, `CODES.md`, `CATALOG.md`, `TEST-CHAMBER.md`, the Bible.
+- Status: Implemented, verified (`tests/levels.js`, `tests/cardbattle.js`, `tests/testchamber.js`, `tests/catalog.js`, `tests/redeem.js`).
+
+## DECISION: The equip cards are to be reworked for the card battles, the stat cards too (2026-12-05, no build, branch `claude/zen-cerf-3m8mq5`; a proposal drafted, nothing built)
+- Context: the owner, 2026-12-05: "we need to go through all of the equip cards and get rid of, or not get rid of them, but change them to where these effects more represent the card battle dynamic with all its intricacies." The cut of 33 (2026-12-04) stands.
+- Decision (the owner's), of three options: **"Also replace the 34 stat cards"** (passed over: cut the 33 and rewrite only the seventeen chance-and-seconds effects, keeping the stat cards; only build the cut now), the agent drafting the table first.
+- The draft: `EQUIP-CARDS-REWORK.md` (every element and species card's proposed battle effect, in turns, hexes, blocks, energy and statuses; six open questions). Every number provisional; nothing built until the owner answers.

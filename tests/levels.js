@@ -7,7 +7,7 @@
 // bars." — "This will replace the current combat system."
 //
 // Asked: XP from kills; a creature's level is the arena's (js/levels.js creatureLevel: the top of the spawner's band, js/facilityspawn.js FP_SPAWN.levels);
-// cap 100; a death costs some XP. js/levels.js.
+// cap 100, since build 2026-11-17gj 10 with the base stats at the cap (the owner, 2026-12-05); a death costs some XP. js/levels.js.
 //
 // THE FIXTURE: the page boots the facility (js/init.js). Its tutorial director puts every follower at TUT.followerLevel on each tick (js/tutorial.js), which
 // would hide the level system under test, so the fixture switches that off (TUT.followerLevel = 0). Units that have to stand still stand on open arena floor (__O).
@@ -49,30 +49,30 @@ async function boot(store) {
         return f; })()`;
 
     console.log('\nTHE CURVE');
-    check('×1 at level 5, ×4 at 50; total XP to a level is its cube', () => {
-        ok(near(run('levelFactor(5)'), 1) && near(run('levelFactor(50)'), 4) && near(run('levelFactor(100)'), 110 / 15), 'levelFactor');
+    check('×0.75 at level 5, ×1 at level 10 (the cap, the base); total XP to a level is its cube', () => {
+        ok(near(run('levelFactor(5)'), 0.75) && near(run('levelFactor(10)'), 1) && near(run('levelFactor(2)'), 0.6), 'levelFactor');
         same(run('xpForLevel(10)'), 1000, 'xp for 10'); same(run('levelFromXp(1000)'), 10, 'level at 1000'); same(run('levelFromXp(999)'), 9, 'level at 999');
-        same(run('levelFromXp(1e12)'), 100, 'the cap');
+        same(run('levelFromXp(1e12)'), 10, 'the cap');
     });
 
     console.log('\nFOLLOWERS (base stats × personality, then the level)');
-    check('THE ASK: a new follower is level 5 with exactly its personality\'s stats — nothing changes for it but its max health, a quarter up', () => {
+    check('THE ASK: a new follower is level 5 with its personality\'s stats at three quarters (×0.75: the base is the level-10 numbers since build 2026-11-17gj; they were its stats exactly), its max health a quarter up on that', () => {
         const r = run(`(function(){ const f = ${FOL('aggressive', 2, 0)};
             return { lv: f.level, xp: f.xp, st: f.stats, base: applyPersonality('aggressive'), hp: f.maxHealth, pw: f.power }; })()`);
         same(r.lv, 5, 'level'); same(r.xp, 125, 'xp');
-        same(JSON.stringify(r.st), JSON.stringify(r.base), 'stats');
-        same(r.hp, Math.round(r.base.hp * run('FOLLOWER_HP_MULT')), 'max health (the hp stat, and a quarter more: FOLLOWER_HP_MULT)'); same(r.pw, r.base.attack, 'power');
+        same(JSON.stringify(r.st), JSON.stringify(run(`levelledStats(${JSON.stringify(r.base)}, 5)`)), 'stats (the base at level 5: ×0.75, rounded, never under 1)'); same(r.st.speed, r.base.speed, 'the speed stat is not levelled');
+        same(r.hp, Math.round(r.st.hp * run('FOLLOWER_HP_MULT')), 'max health (the hp stat, and a quarter more: FOLLOWER_HP_MULT)'); same(r.pw, r.st.attack, 'power');
     });
     check('THE ASK: gaining levels raises every levelled stat in proportion — but not its walking speed or its role', () => {
         const r = run(`(function(){ const evoFor = evolutionFor; evolutionFor = () => null; try { const f = ${FOL('cunning', 2, 0)}; /* evolving at its level multiplies its stats (x1.25, js/evolution.js), and every element and role has a form: switched off for the check */ const sp = f.moveSpeed, role = f.role, b = Object.assign({}, f.base);
             f.health = 5; const h0 = f.health, m0 = f.maxHealth;
-            gainXp(f, xpForLevel(20) - f.xp);
+            gainXp(f, xpForLevel(10) - f.xp);
             return { lv: f.level, atk: f.stats.attack, def: f.stats.defense, hp: f.maxHealth, health: f.health, h0, m0, b, sp, sp2: f.moveSpeed, role, role2: f.role, speed: f.stats.speed, evo: f.evolved || null }; } finally { evolutionFor = evoFor; } })()`);
         same(r.evo, null, 'it evolved');
-        same(r.lv, 20, 'level');
-        same(r.atk, Math.round(r.b.attack * 2), 'attack at 20 (×2)');
-        same(r.def, Math.round(r.b.defense * 2), 'defense at 20');
-        same(r.hp, Math.round(Math.round(r.b.hp * 2) * run('FOLLOWER_HP_MULT')), 'max hp at 20 (x2, and a quarter more: FOLLOWER_HP_MULT)');
+        same(r.lv, 10, 'level');
+        same(r.atk, Math.round(r.b.attack * 1), 'attack at 10, the cap (×1: the base, the owner 2026-12-05)');
+        same(r.def, Math.round(r.b.defense * 1), 'defense at 10');
+        same(r.hp, Math.round(Math.round(r.b.hp * 1) * run('FOLLOWER_HP_MULT')), 'max hp at 10 (x1, and a quarter more: FOLLOWER_HP_MULT)');
         same(r.health, r.h0 + (r.hp - r.m0), 'the new max health is added to its current health');
         same(r.sp2, r.sp, 'walking speed'); same(r.role2, r.role, 'role'); same(r.speed, r.b.speed, 'the speed stat');
     });
@@ -83,8 +83,12 @@ async function boot(store) {
         const lv = run(`(function(){ spawnFollowerAtCrystal('fire'); return followers[followers.length - 1].level; })()`);
         same(lv, run('recruitLevel()'), 'a recruit made at the Crystal');
     });
-    check('it stops at level 100', () => {
-        same(run(`(function(){ const f = ${FOL('', 2, 0)}; gainXp(f, 1e12); return f.level; })()`), 100, 'level');
+    check('it stops at level 10, the cap (the owner, 2026-12-05; 100 until build 2026-11-17gj), and a saved follower above it comes back at it', () => {
+        same(run(`(function(){ const f = ${FOL('', 2, 0)}; gainXp(f, 1e12); return f.level; })()`), 10, 'level');
+        same(run('LEVEL_CAP'), 10, 'LEVEL_CAP'); same(run('LEVEL_BASE'), 10, 'LEVEL_BASE: the base stats are the stats at the cap'); same(run('levelFactor(10)'), 1, 'levelFactor at the cap');
+        ok(Math.abs(run('levelFactor(5)') - 0.75) < 1e-9, 'a recruit at 5: ×0.75, got ' + run('levelFactor(5)'));
+        const r = run(`(function(){ const f = ${FOL('', 2, 0)}; initFollowerLevel(f, { level: 25, xp: 20000 }); return { lv: f.level, xp: f.xp, max: xpProgress(f).max, txt: xpText(xpProgress(f)) }; })()`);
+        same(r.lv, 10, 'a level-25 save'); same(r.xp, 20000, 'its XP kept'); same(r.max + ':' + r.txt, 'true:MAX LEVEL', 'read as maxed');
     });
 
     console.log('\nCREATURES (their level is the arena\'s)');
@@ -95,7 +99,7 @@ async function boot(store) {
         const want = run('creatureLevel()');
         ok(lvAt(20).every(L => L === want), 'levels ' + lvAt(20) + ' (creatureLevel ' + want + ')');
     });
-    check('its numbers are its level-5 numbers × its level', () => {
+    check('its numbers are its base numbers (its level-10 numbers) × its level\'s factor', () => {
         const r = run(`(function(){ const p = spawnCreature({ species: 'ant', className: 'scout', x: __O.x, y: __O.y, level: 17 }); p.dead = true;
             return { lv: p.level, hp: p.maxHealth, pw: p.power, base: p.base }; })()`);
         same(r.lv, 17, 'the level it was given');
@@ -107,14 +111,14 @@ async function boot(store) {
             return { scout: mk('ant', 'scout'), tank: mk('ant', 'tank'), beetle: mk('beetle', 'scout') }; })()`);
         same(r.scout, 0, 'ant scout'); ok(r.tank > 0, 'ant tank DEF ' + r.tank); ok(r.beetle > 0, 'beetle DEF ' + r.beetle);
     });
-    check('a creature can be set past the followers\' cap of 100 (the number shown is still its real level)', () => {
+    check('a creature can be set past the followers\' cap (the number shown is still its real level)', () => {
         const r = run(`(function(){ const p = spawnCreature({ species: 'ant', className: 'scout', x: __O.x, y: __O.y, level: 150 }); p.dead = true; return { lv: p.level, cap: LEVEL_CAP }; })()`);
         ok(r.lv === 150 && r.lv > r.cap, 'level ' + r.lv + ' against the followers\' cap of ' + r.cap);
     });
 
     console.log('\nDEFENSE (every unit now)');
-    check('a level-5 follower against a level-5 bite: the same ×0.625 it always took', () => {
-        const r = run(`(function(){ const f = ${FOL('', 2, 0)}; f.stats.defense = 10; const p = spawnCreature({ species: 'ant', className: 'scout', x: __O.x, y: __O.y }); p.level = 5; p.dead = true;
+    check('a level-5 follower against a level-5 bite: the same ×0.625 it always took (its defense 10 at the base is 7.5 at level 5, and the bite\'s reference scales with it)', () => {
+        const r = run(`(function(){ const f = ${FOL('', 2, 0)}; f.stats.defense = 10 * levelFactor(5); const p = spawnCreature({ species: 'ant', className: 'scout', x: __O.x, y: __O.y }); p.level = 5; p.dead = true;
             return defenseMult(f, p); })()`);
         ok(near(r, 10 / 16), 'mult ' + r);
     });
@@ -194,15 +198,15 @@ async function boot(store) {
         same(c.evo.levels, 1, 'one level to go: the last before it evolves'); same(c.evo.toGo, 512 - (343 + 100), '69');
     });
     check('…an evolved follower has no evolution to wait for; a follower re-rolled to another element evolves on its next level-up, whatever its level; the top level is a full bar; something with no level has nothing', () => {
-        const ev = XP(12, 50, "f.evolved = 'seeper';"), rr = XP(25, 100, 'f._evoOnLevelUp = true;'), top = run(`(function(){ const f = ${FOL('', 2, 0)}; f.level = 100; f.xp = xpForLevel(100); const p = xpProgress(f); f.dead = true; return p; })()`);
-        same(ev.evo, null, 'an evolved follower'); same(ev.into, 50, 'but it still levels'); same(rr.evo.next, true, 're-rolled: its next level'); same(rr.evo.level, 26, 'the next level'); same(rr.evo.levels, 1, 'one level'); same(rr.evo.toGo, rr.toNext, 'the XP it still needs for it'); ok(near(rr.evo.frac, rr.frac), 'the same bar as its level');
+        const ev = XP(9, 50, "f.evolved = 'seeper';"), rr = XP(6, 100, 'f._evoOnLevelUp = true;'), top = run(`(function(){ const f = ${FOL('', 2, 0)}; f.level = LEVEL_CAP; f.xp = xpForLevel(LEVEL_CAP); const p = xpProgress(f); f.dead = true; return p; })()`);
+        same(ev.evo, null, 'an evolved follower'); same(ev.into, 50, 'but it still levels'); same(rr.evo.next, true, 're-rolled: its next level'); same(rr.evo.level, 7, 'the next level'); same(rr.evo.levels, 1, 'one level'); same(rr.evo.toGo, rr.toNext, 'the XP it still needs for it'); ok(near(rr.evo.frac, rr.frac), 'the same bar as its level');
         same(top.max, true, 'the top level'); same(top.frac, 1, 'a full bar'); same(top.evo.toGo, 0, 'one that has not evolved by then is due now');
         same(run('xpProgress(null)'), null, 'nobody'); same(run('xpProgress({})'), null, 'no level'); same(run('xpProgress({ level: 5, xp: 125, isClone: true }).evo'), null, 'a clone does not evolve');
     });
     check('…the words the cards say: the XP in this level, and what evolving still takes', () => {
         const t = (lv, into, extra) => run(`(function(){ const f = ${FOL('', 2, 0)}; f.level = ${lv}; f.xp = xpForLevel(${lv}) + ${into}; ${extra || ''} const p = xpProgress(f); f.dead = true; return [xpText(p), xpEvoText(p)]; })()`);
         same(t(6, 100).join(' | '), '100 / 127 XP | EVOLVES AT LV 8 · 2 LEVELS · 196 XP TO GO', 'level 6'); same(t(7, 85).join(' | '), '85 / 169 XP | EVOLVES AT LV 8 · 1 LEVEL · 84 XP TO GO', 'level 7: one level');
-        same(t(25, 100, 'f._evoOnLevelUp = true;')[1], 'EVOLVES ON ITS NEXT LEVEL · ' + (run('xpForLevel(26)') - run('xpForLevel(25)') - 100) + ' XP TO GO', 're-rolled'); same(t(12, 0, "f.evolved = 'seeper';")[1], '', 'evolved: nothing to say'); same(run('xpText(null) + xpEvoText(null)'), '', 'nobody');
+        same(t(6, 100, 'f._evoOnLevelUp = true;')[1], 'EVOLVES ON ITS NEXT LEVEL · ' + (run('xpForLevel(7)') - run('xpForLevel(6)') - 100) + ' XP TO GO', 're-rolled'); same(t(9, 0, "f.evolved = 'seeper';")[1], '', 'evolved: nothing to say'); same(run('xpText(null) + xpEvoText(null)'), '', 'nobody');
     });
     check('the bar in the world: a slab under each follower\'s health bar (3 px), as long as its level is done, and a follower about to evolve breathes lighter; an empty one draws no fill', () => {
         const r = run(`(function(){ const ops = [], g = { fillStyle: '', beginPath() { ops.push(['b']); }, moveTo(x, y) { ops.push(['m', x, y]); }, lineTo(x, y) { ops.push(['l', x, y]); }, closePath() {}, fill() { ops.push(['f', this.fillStyle]); } };

@@ -39,7 +39,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     // A follower of this element and role, one XP short of `lv`.
     const mk = (el, role, lv) => run(`(function(){
         spawnFollowerAtCrystal('${el}'); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.role = '${role}';
-        f.level = ${lv} - 1; f.xp = xpForLevel(${lv}) - 1; _applyFollowerLevel(f, true); globalThis.__f = f; return followers.length - 1; })()`);
+        const L = Math.min(${lv}, LEVEL_CAP); f.level = L - 1; f.xp = xpForLevel(L) - 1; _applyFollowerLevel(f, true); globalThis.__f = f; return followers.length - 1; })()`);   /* (a level asked above the cap is the cap: 10 since build 2026-11-17gj; the checks' "level 20" is history) */
     const lvlUp = `gainXp(__f, 5);`;
 
     console.log('\nWHO EVOLVES, AND WHEN');
@@ -47,7 +47,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         mk('fire', 'brawler', 20);
         const r = run(`(function(){ const before = !!__f.evolved; ${lvlUp} return { before, evo: __f.evolved, lv: __f.level, molt: __f._moltAt === frame, tag: unitTypeLabel(__f) }; })()`);
         ok(!r.before, 'evolved before level 20');
-        same(r.evo, 'quillstone', 'its form'); same(r.lv, 20, 'level'); ok(r.molt, 'no molt started');
+        same(r.evo, 'quillstone', 'its form'); same(r.lv, Math.min(20, run('LEVEL_CAP')), 'level'); ok(r.molt, 'no molt started');
         same(r.tag, 'QUILLSTONE', 'its tag'); ok(run('EVOLUTIONS.bloom.legacy === true'), 'the Bunker Bloom is no longer handed out');
     });
     check('THE ASK: an ELECTRIC SNIPER reaching its level becomes the THUNDERHEAD (design No. 541, which replaced the Reaver)', () => {
@@ -146,14 +146,14 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     check('THE ASK: health and power × EVOLVE_MULT — and they survive the next level-up', () => {
         // The control is a plain follower of the same stats that cannot evolve (every element and role has a form now, so its form is switched off for the check); the twin is a fire brawler turned Bunker Bloom.
         const r = run(`(function(){ const evoFor = evolutionFor; evolutionFor = f => f.__control ? null : evoFor(f); try { mkTwin = (ev) => { spawnFollowerAtCrystal(ev ? 'fire' : 'toxic'); const f = followers[followers.length - 1]; f.role = ev ? 'brawler' : 'camper';
-                f.base = { hp: 40, attack: 12, defense: 10, specialAttack: 10, accuracy: 10, will: 20, speed: 10 }; f.level = 22; f.xp = xpForLevel(22); if (ev) f.evolved = 'bloom'; _applyFollowerLevel(f, true); return f; };
+                f.base = { hp: 40, attack: 12, defense: 10, specialAttack: 10, accuracy: 10, will: 20, speed: 10 }; f.level = LEVEL_CAP - 1; f.xp = xpForLevel(LEVEL_CAP - 1); if (ev) f.evolved = 'bloom'; _applyFollowerLevel(f, true); return f; };
             const a = mkTwin(false), b = mkTwin(true); a.__control = true; b._moltAt = -1e9;
             const r1 = { hp: b.maxHealth / a.maxHealth, pw: b.power / a.power, lean: dmgLean(b) };
-            a.xp = xpForLevel(23); b.xp = xpForLevel(23); gainXp(a, 1); gainXp(b, 1);
+            a.xp = xpForLevel(LEVEL_CAP); b.xp = xpForLevel(LEVEL_CAP); gainXp(a, 1); gainXp(b, 1);
             return { r1, r2: { hp: b.maxHealth / a.maxHealth, pw: b.power / a.power, lv: [a.level, b.level], ctl: a.evolved || null } }; } finally { evolutionFor = evoFor; } })()`);
         const M = run('EVOLVE_MULT'); same(r.r2.ctl, null, 'the control evolved');
         ok(Math.abs(r.r1.hp - M) < 0.05 && Math.abs(r.r1.pw - M * (1 - run('DMG_LEAN_STEP') * r.r1.lean)) < 0.1, 'at evolving (power: × EVOLVE_MULT, then its form\'s lean, docs/COMBAT.md §7.7): ' + JSON.stringify(r.r1));
-        ok(Math.abs(r.r2.hp - M) < 0.05 && Math.abs(r.r2.pw - M * (1 - run('DMG_LEAN_STEP') * r.r1.lean)) < 0.1 && r.r2.lv[1] === 23, 'after a level-up: ' + JSON.stringify(r.r2));
+        ok(Math.abs(r.r2.hp - M) < 0.05 && Math.abs(r.r2.pw - M * (1 - run('DMG_LEAN_STEP') * r.r1.lean)) < 0.1 && r.r2.lv[1] === run('LEVEL_CAP'), 'after a level-up: ' + JSON.stringify(r.r2));
     });
     check('THE ASK: PETAL BLAZE — a ring of fire that hits and burns everything close, then waits', () => {
         const r = run(`(function(){ actors = actors.filter(a => !(a instanceof Predator));
@@ -541,7 +541,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
     check('it is saved, and loads back evolved with its boosted stats (the facility\'s save, js/facilitysave.js)', () => {
         const r = run(`(function(){ followers.length = 0; actors = actors.filter(a => !a.isFollower); respawnQueue.length = 0;
-            spawnFollowerAtCrystal('fire'); const f = followers[0]; f.role = 'brawler'; f.level = 25; f.xp = xpForLevel(25); _applyFollowerLevel(f, true); evoCheck(f);
+            spawnFollowerAtCrystal('fire'); const f = followers[0]; f.role = 'brawler'; f.level = LEVEL_CAP; f.xp = xpForLevel(LEVEL_CAP); _applyFollowerLevel(f, true); evoCheck(f);
             const snap = followerRosterSnapshot(); const hp = f.maxHealth;
             followers.length = 0; actors = actors.filter(a => !a.isFollower);
             spawnFollowerFromSave(snap[0]); const g = followers[0];
@@ -550,7 +550,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
     check('it comes back from the dead as the same machine — its element and role too', () => {
         const r = run(`(function(){ followers.length = 0; actors = actors.filter(a => !a.isFollower); respawnQueue.length = 0;
-            spawnFollowerAtCrystal('electric'); const f = followers[0]; f.role = 'sniper'; f.level = 21; f.xp = xpForLevel(21); _applyFollowerLevel(f, true); evoCheck(f);
+            spawnFollowerAtCrystal('electric'); const f = followers[0]; f.role = 'sniper'; f.level = LEVEL_CAP; f.xp = xpForLevel(LEVEL_CAP); _applyFollowerLevel(f, true); evoCheck(f);
             f.health = 0; f.dead = true;
             for (let i = 0; i < 400 && !followers.some(x => !x.dead); i++) render();
             const g = followers.find(x => !x.dead);
