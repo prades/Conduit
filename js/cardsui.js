@@ -121,7 +121,7 @@ function _cdBtn(label, sub, col, fn, disabled) {
 // what can be done with a card of the collection: UNLOCK (two taps) while it is not yours, else TAKE INTO THE RUN or PUT IT BACK (gold, as the buttons that buy: a card taken into the run is lit gold, build 2026-11-01l);
 // and under it, for a card kept for good or found this run, EQUIP NOW (build 2026-11-07rr: equipNowOpen, below)
 function _cdCollectionActions(c) {
-    const now = equipOwns(c.id) || equipIsFound(c.id) ? [_cdEquipNowBtn(c)] : [];
+    const now = _cdEnergyNoSlots(c) ? [] : equipOwns(c.id) || equipIsFound(c.id) ? [_cdEquipNowBtn(c)] : [];
     if (!equipOwns(c.id)) {
         const why = equipUnlockWhyNot(c.id), armed = _cdArm && _cdArm.id === c.id && _cdNow() < _cdArm.until;
         return [_cdBtn(armed ? "TAP AGAIN TO UNLOCK" : "UNLOCK ◆" + EQUIP.unlockCost, why || (armed ? "◆" + EQUIP.unlockCost + " OF YOUR SHARDS, FOR GOOD" : "FOR GOOD, EVERY RUN"), "#ffe733", () => {
@@ -134,9 +134,10 @@ function _cdCollectionActions(c) {
 }
 // EQUIP NOW: on for a card you can wear now (in the hand or found), or one kept for good while the hand has room (it is taken into the run as it goes on)
 function _cdEquipNowWhy(c) {
-    if (c && c.kind === "energy") return energyCount(c.el) > 0 ? null : "NONE LEFT · ALL IN SLOTS";   // (an energy card: while you hold one of its element, js/energy.js)
+    if (c && c.kind === "energy") return typeof energySacrificeOn === "function" && energySacrificeOn() ? "IN YOUR STOCK" : energyCount(c.el) > 0 ? null : "NONE LEFT · ALL IN SLOTS";   // (an energy card: while you hold one of its element, js/energy.js; EVOLVING BY SACRIFICE: no slots, no EQUIP NOW, _cdEnergyNoSlots)
     return equipUsable(c.id) || equipNowTakes(c.id) ? null : equipOwns(c.id) ? "YOUR HAND IS FULL (" + EQUIP.startPick + ")" : "NOT YOURS YET";
 }
+function _cdEnergyNoSlots(c) { return !!c && c.kind === "energy" && typeof energySacrificeOn === "function" && energySacrificeOn(); }   // (EVOLVING BY SACRIFICE, js/energy.js: an energy card goes in no slot; it is your stock's, for the hand in a battle or to evolve a follower)
 function _cdEquipNowBtn(c) {
     const why = _cdEquipNowWhy(c), worn = equipWearers(c.id);
     const sub = why || (c.kind === "energy" ? "" : equipUsable(c.id) ? (worn ? "WORN BY " + worn + " · PUT IT ON ANOTHER" : "PICK WHO WEARS IT") : "PICK WHO WEARS IT · IT GOES INTO YOUR HAND");   // (an energy card: EQUIP NOW alone, as under it in a pack's reveal; it goes into no hand)
@@ -387,6 +388,7 @@ function _cdRevealBox(rv) {
         // equip now goes below the card"; it was ENERGY CARD · YOU HOLD n. What it does is on EQUIP NOW's pop-out)
         if (c.kind === "tactic") { slot.appendChild(_cdEl("div", "cd-worn cr-tag new", "TACTIC CARD · YOU OWN " + tacticOwned(c.tacticId))); slot.appendChild(_cdEl("div", "cd-worn cr-tag", "FOR YOUR DECKS · THE DECKS TAB")); row.appendChild(slot); return; }   // (a TACTIC CARD, step 5: owned for the run, built into a deck on the DECKS tab; nothing to wear)
         if (c.kind !== "energy") slot.appendChild(_cdEl("div", "cd-worn cr-tag" + (fresh ? " new" : ""), fresh ? "NEW · FOUND FOR THIS RUN" : "DUPLICATE · +◇" + equipCreditsText(equipMarketValue(c) * EQUIP_MARKET.share) + " CREDITS"));
+        if (_cdEnergyNoSlots(c)) { slot.appendChild(_cdEl("div", "cd-worn cr-tag new", "ENERGY CARD · YOU HOLD " + energyCount(c.el))); slot.appendChild(_cdEl("div", "cd-worn cr-tag", "IN YOUR HAND IN A BATTLE · OR GIVEN UP TO EVOLVE A FOLLOWER")); row.appendChild(slot); return; }   // (EVOLVING BY SACRIFICE: to your stock, no slot to put it in)
         {   // EQUIP NOW (build 2026-11-07rr), under each card: it opens over the reveal, which stays as it is (no redraw: the reveal never starts over). Under an ENERGY CARD too since build 2026-11-10d (the owner: "You also
             // need to be able to equip energy cards from the packs after you pull them"): the pop-out lists the followers with their energy slots (_ceEnergySlots)
             const why = _cdEquipNowWhy(c), eq = _cdEl("button", "cd-btn cr-eq"); eq.type = "button"; eq.style.setProperty("--c", "#19e6c1"); eq.appendChild(_cdEl("span", "cd-bl", "EQUIP NOW"));
@@ -532,6 +534,7 @@ function energyRosterDraw(side, f) {
     side.appendChild(energyRow(f, "cc-en"));
 }
 function energyRow(f, cls) {
+    if (typeof energySacrificeOn === "function" && energySacrificeOn()) return _energyEvolveRow(f, cls);   // (EVOLVING BY SACRIFICE: no slots; EVOLVE, js/energy.js)
     const s = energySlots(f), held = energyHeld().length > 0, row = _ccEl("div", cls);
     row.appendChild(_ccEl("span", "cc-en-k", "ENERGY"));
     s.forEach((el, slot) => {
@@ -543,8 +546,37 @@ function energyRow(f, cls) {
     row.appendChild(_ccEl("span", "cc-en-n", energyRowNote(f, held)));
     return row;
 }
+// EVOLVING BY SACRIFICE (INSTINCT's step 6, build 2026-11-17fx; js/energy.js energyEvolve): in place of the slots, EVOLVE: for an unevolved follower a chip for each element you hold cards of (FIRE ×2), each
+// opening the picker (energyEvolvePick) once it is level 8 or above, and a line saying where it stands; for an evolved one, ENERGY and a line: its attacks are paid in energy from your hand in a battle
+function _energyEvolveRow(f, cls) {
+    const row = _ccEl("div", cls), held = energyHeld(), ready = energyEvolveReady(f);
+    row.appendChild(_ccEl("span", "cc-en-k", f.evolved ? "ENERGY" : "EVOLVE"));
+    if (!f.evolved) {
+        const tint = (b, c) => { if (b.style && typeof b.style.setProperty === "function") b.style.setProperty("--c", c); };
+        if (!held.length) { const b = _ccEl("button", "cc-en-s", "NO ENERGY CARDS"); tint(b, "#cfd8e3"); b.disabled = true; b.setAttribute("aria-label", "EVOLVE: NO ENERGY CARDS"); row.appendChild(b); }
+        for (const el of held) {
+            const why = energyEvolveWhyNot(f, el), b = _ccEl("button", "cc-en-s on", energyLabel(el) + " ×" + energyCount(el));
+            tint(b, energyColor(el)); b.setAttribute("aria-label", "EVOLVE WITH " + energyLabel(el) + " ENERGY ×" + energyCount(el) + ": " + (why || "GIVE ONE UP · IT TAKES ITS " + energyLabel(el) + " FORM"));
+            if (why) b.disabled = true; else _ccClick(b, () => energyEvolvePick(f, el));
+            row.appendChild(b);
+        }
+    }
+    row.appendChild(_ccEl("span", "cc-en-n", energyRowNote(f, held.length > 0, ready)));
+    return row;
+}
+// the picker over the roster: one card for each element you hold, named with how many and the form it would take; a tap gives one up for good (js/energy.js energyEvolve)
+function energyEvolvePick(f, el) {
+    const cards = energyHeld().map(x => { const c = energyCardOf(x), d = typeof evolutionForElement === "function" ? evolutionForElement(f, x) : null; c.name = c.name + " ×" + energyCount(x); c.text = d ? "GIVE ONE UP FOR GOOD · " + _cpWho(f) + " EVOLVES INTO THE " + d.name : "NO " + energyLabel(x) + " FORM FOR ITS CLASS YET"; return c; });
+    return cardPickOpen({ key: "evolve", title: "EVOLVE · " + _cpWho(f), sub: "GIVE UP ONE ENERGY CARD FOR GOOD · IT TAKES THAT ELEMENT AND ITS FORM", col: el && energyElementOk(el) ? energyColor(el) : "#ffe733", cur: null, noEmpty: true,
+        note: "TAP A CARD TO GIVE IT UP · IT CANNOT BE UNDONE", cards, why: c => energyEvolveWhyNot(f, c.el), put: id => energyEvolve(f, energyCardEl(id)) });
+}
 // what its energy cards do now, in a line
-function energyRowNote(f, held) {
+function energyRowNote(f, held, ready) {
+    if (typeof energySacrificeOn === "function" && energySacrificeOn()) {   // (EVOLVING BY SACRIFICE)
+        if (f.evolved) return "ITS ATTACKS COST ENERGY FROM YOUR HAND · YOU HOLD " + energyTotal();
+        if (!held) return ready ? "NO ELEMENT · READY TO EVOLVE: IT NEEDS AN ENERGY CARD TO GIVE UP · THEY COME IN PACKS" : "NO ELEMENT · NO ENERGY CARDS: THEY COME IN PACKS · EVOLVES AT LV " + ENERGY.evolveLevel + " FOR ONE";
+        return ready ? "NO ELEMENT · READY: TAP A CARD TO GIVE IT UP · IT TAKES THAT ELEMENT'S FORM FOR GOOD" : "NO ELEMENT · " + (energyEvolveWhyNot(f, null) || "") + " · THEN GIVE UP A CARD TO EVOLVE IT";
+    }
     const s = energySlots(f);
     if (!s.some(Boolean) && !held) return f.evolved ? "NO ENERGY CARDS · THEY COME IN PACKS · " + energyLabel(f.element) + " ONES UNLOCK ITS ATTACKS" : "NO ELEMENT · NO ENERGY CARDS: THEY COME IN PACKS";
     if (!f.evolved) return s[0] ? "ITS ELEMENT · USED UP WHEN IT EVOLVES" : "NO ELEMENT · PUT AN ENERGY CARD IN";
@@ -602,10 +634,10 @@ function _cpRender(root) {
         if (off) t.disabled = true; else _cdClick(t, () => { o.put(id); cardPickClose(); });
         rail.appendChild(t);
     };
-    tile(null); for (const c of shown) tile(c);
+    if (!o.noEmpty) tile(null); for (const c of shown) tile(c);   // (noEmpty: nothing to take off, EVOLVE's picker)
     const arrow = (cls, dir, label) => { const a = _cdEl("button", "cp-arrow " + cls, label); a.type = "button"; a.setAttribute("aria-label", dir < 0 ? "BACK" : "ON"); _cdClick(a, () => { const w = ((rail.children[1] || rail.firstChild || {}).offsetWidth || 240) + 18; if (typeof rail.scrollBy === "function") rail.scrollBy({ left: dir * w, behavior: "smooth" }); else rail.scrollLeft += dir * w; }); return a; };
     wrap.appendChild(arrow("prev", -1, "‹")); wrap.appendChild(rail); wrap.appendChild(arrow("next", 1, "›")); box.appendChild(wrap);
-    box.appendChild(_cdEl("div", "cp-note", shown.some(c => c.id !== cur) ? "TAP A CARD TO PUT IT ON" : o.cards.length ? "NO OTHER CARD FITS" : "NO CARDS IN YOUR HAND"));
+    box.appendChild(_cdEl("div", "cp-note", shown.some(c => c.id !== cur) ? o.note || "TAP A CARD TO PUT IT ON" : o.cards.length ? "NO OTHER CARD FITS" : o.noEmpty ? "NO ENERGY CARDS · THEY COME IN PACKS" : "NO CARDS IN YOUR HAND"));
     root.appendChild(box);
     const sel = rail.querySelector ? (rail.querySelector(".cp-tile.worn") || rail.children[1] || rail.firstChild) : null;   // (the card worn in the middle, else the first card)
     const centre = () => { if (sel && Number.isFinite(sel.offsetLeft) && rail.clientWidth) rail.scrollLeft = sel.offsetLeft + sel.offsetWidth / 2 - rail.clientWidth / 2; };
@@ -638,7 +670,7 @@ let _ceId = null, _ceSaid = "";
 function equipNowIsOpen() { return !!_ceId; }
 function _ceCard(id) { return equipCard(id) || (typeof energyCardEl === "function" && energyCardEl(id) ? energyCardOf(energyCardEl(id)) : null); }
 function equipNowOpen(id) {
-    if (!_ceCard(id) || typeof document === "undefined" || !document.body) return false;
+    if (!_ceCard(id) || _cdEnergyNoSlots(_ceCard(id)) || typeof document === "undefined" || !document.body) return false;   // (an energy card under EVOLVING BY SACRIFICE: no slots to list)
     _ceId = id; _ceSaid = ""; let root = document.getElementById("cardEquip");
     if (!root) { root = _cdEl("div"); root.id = "cardEquip"; root.setAttribute("role", "dialog"); root.setAttribute("aria-modal", "true"); document.body.appendChild(root); root.addEventListener("click", ev => { if (ev.target === root) equipNowClose(); }); }
     _ceRender(root, true); if (root.classList) root.classList.add("open");
