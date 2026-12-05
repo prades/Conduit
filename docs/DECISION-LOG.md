@@ -4294,3 +4294,11 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Context: the owner, 2026-12-05: "we need to go through all of the equip cards and get rid of, or not get rid of them, but change them to where these effects more represent the card battle dynamic with all its intricacies." The cut of 33 (2026-12-04) stands.
 - Decision (the owner's), of three options: **"Also replace the 34 stat cards"** (passed over: cut the 33 and rewrite only the seventeen chance-and-seconds effects, keeping the stat cards; only build the cut now), the agent drafting the table first.
 - The draft: `EQUIP-CARDS-REWORK.md` (every element and species card's proposed battle effect, in turns, hexes, blocks, energy and statuses; six open questions). Every number provisional; nothing built until the owner answers.
+
+## DECISION: The Circuit's tutorial is built on the hexagon floor, beat by beat, and becomes the game's (2026-12-05, build `2026-11-17gx`, branch `claude/friendly-thompson-w581x0`)
+- Context: the owner, 2026-12-05: "let's try to work on the new tutorial, and it's going to take place, it's going to be the way we implement the new hexagon tile map. It'll be hosted there, and it will bridge the gap between the two games, making it whole." The play-by-play was the owner's (`FACILITY-CIRCUIT.md` §0).
+- Decision: **"Old facility + Circuit"**: the hexagon floor with the Circuit's tutorial becomes the one game; the old map and its tutorial retire once it is ready (passed over: keeping the two games side by side). **"Beat by beat"**: the first beats built behind `?hexfloor` and shown, then the next.
+- As built: beats 1 and 2 (the opening in the Crystal's hall, the walk hint, three creatures and the pick at level 8, FEED IT and the evolve, on to the Fire Carrier), saved at each beat; `&tutorial=skip` the old start (`FACILITY-CIRCUIT.md` §0, "Built so far").
+- The agent's, provisional: the drafted lines, the three one of each class, the card's element at random, the spots and the hint's words (`OPEN-QUESTIONS.md`, the Circuit, 12).
+- Status: Implemented and verified by `tests/circuittutorial.js` (a sandbox and a real browser); not seen on an iPad, not playtested. The plain address still starts the old facility. The robots: nothing to build (`FACILITY-CIRCUIT.md` §4, RI).
+

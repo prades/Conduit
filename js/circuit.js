@@ -78,7 +78,7 @@ function _ciOpen(x, y) {
 function circuitPlace(F) {
     _ci.robots = []; _ci.active = null; _ci.placed = false; if (!circuitOn() || !_fp || !_fp.cellsP || typeof partyRoomCells !== "function") return 0;
     const cs = partyRoomCells("lab_hallway"); if (!cs.length) return 0;
-    const s = [player.x, player.y], taken = [];
+    const s = (typeof hexFloorHallSpot === "function" && hexFloorHallSpot()) || [player.x, player.y], taken = [];   // (from the Main Hallway's middle, where the hexagon floor starts you: the Circuit's tutorial starts you by the Crystal)
     for (const R of CIRCUIT.robots) {
         const L = Math.hypot(R.toward[0], R.toward[1]) || 1, wx = s[0] + R.toward[0] / L * R.dist, wy = s[1] + R.toward[1] / L * R.dist;
         let best = null, bd = Infinity;

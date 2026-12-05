@@ -52,6 +52,7 @@ A **rundown facility that used to be a 2010s tech startup's headquarters**. The 
   - **the centrepiece** (`feature_display`): a six-sided plinth with a brass band, a glass case framed in brass, a glowing crystal over a lit pedestal inside; on the open floor west of the mech bay (`centre_piece`);
   - **its corners bare** (its corner shelving went, and the warehouse's crates, barrels, cart and locker; no corner planters: the owner, 2026-11-29, of the planters elsewhere, "the worst looking plants"); the mech bay stays where it was. Every shelf is blank. Scenery only: nothing is sold or paid for yet. The looks, places and sizes are the agent's, provisional.
 - **The corner pieces baked** (`hexequip.js` `USED`) are `furnishing.json`'s `cornerKinds`, kept by hand: with the Gift Shop the Warehouse's corner shelving's turns went.
+- **The Circuit's tutorial starts a new game here** (build `2026-11-17gx`; the owner, 2026-12-05: "it will bridge the gap between the two games, making it whole"; `FACILITY-CIRCUIT.md` §0, "Built so far"): with `?hexfloor`, a new game (no follower saved) starts by the Crystal with no follower, no blackout, no class picker and no cards screen, and plays the Circuit's tutorial (`js/circuittutorial.js`); a game saved without it has it passed. `&tutorial=skip` gives the start described above (three followers, the Main Hallway's middle, `hexFloorHallSpot`), where the robots are still measured from.
 - **Open:** the relays; the doorways' exact widths; the new floor up area 5's stairs; where the stairwells stand.
 
 ## Data (`FACILITY_MAP`)

@@ -557,10 +557,11 @@ function facilityPlayStart() {
     const lab = !away && typeof fluxLabOn === "function" && fluxLabOn();   // the Flux test room (?fluxlab, js/fluxlab.js): no saved game, no tutorial, the start in the room (the background keeps its own rules)
     const chamber = !away && !lab && typeof testChamberOn === "function" && testChamberOn();   // the test chamber (?testchamber, js/testchamber.js): no saved game, no tutorial, the start in the room, the squad its panel makes
     const saved = typeof facilitySaveLoad === "function" ? facilitySaveLoad() : null;   // a game left earlier (js/facilitysave.js): its followers come back, else the three to start
+    const ctut = !away && !lab && !chamber && typeof circuitTutorialWanted === "function" && circuitTutorialWanted(saved);   // THE CIRCUIT'S TUTORIAL (js/circuittutorial.js): a new game on the hexagon floor starts with no one; the first follower picks you
     if (saved && saved.followers && saved.followers.length && typeof spawnFollowerFromSave === "function") saved.followers.forEach(e => spawnFollowerFromSave(e));
     else if (lab && typeof fluxLabSquad === "function") fluxLabSquad();   // (the test room's squad: a flux technician)
     else if (chamber && typeof testChamberSquad === "function") testChamberSquad();   // (the test chamber's squad: what its panel last asked for, at first a new game's three)
-    else if (!away) for (const el of ["electric", "core", "fire"]) { if (typeof spawnFollowerAtCrystal === "function") spawnFollowerAtCrystal(el); }
+    else if (!away && !ctut) for (const el of ["electric", "core", "fire"]) { if (typeof spawnFollowerAtCrystal === "function") spawnFollowerAtCrystal(el); }
     for (const f of followers) { f.x = cx + 1 + Math.random(); f.y = cy + 2 + Math.random(); f.returningToCrystal = false; }
     _fpPlaceStatics(F);
     if (typeof facilityPortalsStart === "function") facilityPortalsStart(F);   // the doorways into the interiors (js/facilityportals.js)
@@ -572,6 +573,7 @@ function facilityPlayStart() {
     if (lab && typeof fluxLabStart === "function") fluxLabStart(F);   // the test room: the tutorial over, the player and the squad in the room, its creatures (js/fluxlab.js)
     if (typeof hexFloorStart === "function") hexFloorStart(F);
     if (typeof circuitPlace === "function") circuitPlace(F);   // THE CIRCUIT's robots on the hexagon floor (js/circuit.js; nothing without ?hexfloor)   // the hexagon ground floor while it is built (?hexfloor): you start in its Main Hallway (hexFloorStart, below)
+    if (ctut && typeof circuitTutorialStart === "function") circuitTutorialStart(F, saved);   // THE CIRCUIT'S TUTORIAL: you by the Crystal in its hall, its opening (or the beat a game was saved at)
     if (typeof sewerDungeonStart === "function") sewerDungeonStart(F);   // the sewer dungeon while it is built (?sewerdungeon): you start at its West Entrance (sewerDungeonStart, below)
     if (away) attractStart(F);                       // the background: the camera, and the searchers that come now and again (js/attract.js)
     else facilitySpawnInitial();                     // the arena's creatures (js/facilityspawn.js)
@@ -579,7 +581,7 @@ function facilityPlayStart() {
     document.body.classList && document.body.classList.add("facility-play");
     if (typeof facilityPropsPreload === "function") facilityPropsPreload();   // the 3D prop sheets start loading now (js/propsprites.js)
     _fp.saveReady = !away && !lab && !chamber;       // from here the game is saved as it goes (the background, the test room and the test chamber keep nothing)
-    if (!away && !lab && !chamber && !saved && typeof equipRunStart === "function") equipRunStart();   // a fresh run: the cards screen opens to choose the hand, when the collection has a card in it (js/cards.js)
+    if (!away && !lab && !chamber && !saved && !ctut && typeof equipRunStart === "function") equipRunStart();   // a fresh run: the cards screen opens to choose the hand, when the collection has a card in it (js/cards.js)
     return true;
 }
 // is this a spot a unit can stand on (js/facilitysave.js puts the player back where they were left)
@@ -916,13 +918,20 @@ function hexFloorStart(F) {
     if (typeof HEX_FLOOR_ON === "undefined" || !HEX_FLOOR_ON || !_fp || !F || !F.byId || !(F.byId.get("lab_hallway") && F.byId.get("lab_hallway").raw && F.byId.get("lab_hallway").raw.hex_floor) || typeof partyRoomCells !== "function") return false;
     if (typeof facilityBlackoutSet === "function") facilityBlackoutSet(false);
     const S = _fp.tut && _fp.tut.script; if (S && typeof TUT_STEPS !== "undefined") { S.step = TUT_STEPS.length; S.doneAt = Math.max(1, typeof frame !== "undefined" ? frame : 1); }
-    const cs = partyRoomCells("lab_hallway"); if (!cs.length) return false;
-    let mx = 0, my = 0; for (const c of cs) { mx += c[0]; my += c[1]; } mx /= cs.length; my /= cs.length;
-    let s = cs[0]; for (const c of cs) if (Math.hypot(c[0] - mx, c[1] - my) < Math.hypot(s[0] - mx, s[1] - my)) s = c;   // (the cell nearest its middle)
+    const cs = partyRoomCells("lab_hallway"), s = hexFloorHallSpot(); if (!cs.length || !s) return false;
     player.x = player.targetX = player.visualX = s[0]; player.y = player.targetY = player.visualY = s[1]; player.fpPath = null;
     followers.forEach((f, i) => { const c = cs.find(q => Math.hypot(q[0] - s[0] - 1 - i, q[1] - s[1]) < 0.6) || s; f.x = c[0]; f.y = c[1]; f.returningToCrystal = false; f._fpPath = null; f._fpGoalAt = null; f._fpStuck = 0; });
     _fp.zoneRoom = "lab_hallway";
     return true;
+}
+
+// the Main Hallway's middle on the hexagon floor: the cell of its area nearest its middle (null without the floor). Where it starts you, and where the Circuit's robots stand from (js/circuit.js).
+function hexFloorHallSpot() {
+    const H = typeof partyRoomCells === "function" && _fp && _fp.F && _fp.F.byId ? _fp.F.byId.get("lab_hallway") : null; if (!H || !H.raw || !H.raw.hex_floor) return null;
+    const cs = partyRoomCells("lab_hallway"); if (!cs.length) return null;
+    let mx = 0, my = 0; for (const c of cs) { mx += c[0]; my += c[1]; } mx /= cs.length; my /= cs.length;
+    let s = cs[0]; for (const c of cs) if (Math.hypot(c[0] - mx, c[1] - my) < Math.hypot(s[0] - mx, s[1] - my)) s = c;   // (the cell nearest its middle)
+    return [s[0], s[1]];
 }
 
 // THE SEWER DUNGEON, WHILE IT IS BUILT (docs/SEWER-DUNGEON.md): with ?sewerdungeon in the address its rooms are in the map (js/facilitymap.js SEWER_DUNGEON_ON) and the game starts you at its West
