@@ -86,6 +86,7 @@ The idea: the cube is the conduit, so its cards do nothing to an enemy by themse
 4. Unique attacks per creature, creature by creature.
 
 ### 4.1 Step 1 as built (build `2026-11-17et`; the owner, 2026-11-29: "1 yes, and yes")
+*Superseded in the game's battles since build `2026-11-17fv` (`INSTINCT-BATTLES.md` §9.5): with the deck on, no follower is dealt a hand of its own; its Basic, Secondary, Ultimate and MOVE are always its cards, BLOCK and the chance cards come from the run's deck as tactic cards, and the Ultimate is paid with energy (§9.3). This deal still runs with `?instinct=off`.*
 - **The deck** (`js/cardbattle.js` THE DEAL, `CARD_BATTLE.deal`): a follower's basic attack ×3, its second attack ×2 (each of two ×1), BLOCK ×2. Made as its first hand is dealt; a new battle, a new deck.
 - **The deal:** as each of your rounds begins every follower is dealt **3**; its cards are those three and **MOVE**, always there and last. Only a dealt card (or MOVE) can be played. The hand goes to its discards as the next is dealt; the deck spent, the discards are shuffled back in.
 - **A recharging card is not dealt** (the owner: "1 yes"): a second attack still on its recharge is passed over and another dealt in its place. The recharge and the classes' charge (`CARD-BATTLES.md` §2.19, §2.55) are as they were.
@@ -397,4 +398,9 @@ The owner gave the page's link on 2026-12-04. It is marked there "APPROVED DESIG
     - **Nothing hurts the cube** ("Nothing hurts it"; passed over: only in a battle, decide later): not in a battle, not outside one. Only followers fall. **Decided, not built: this changes the player's health across the game** (`PLAYER-COMBAT.md`: the bars, the repair kit, GUARD; what ends a run). To be designed before it is touched.
     - **The three power levels are full at the start of every battle** ("Full every battle").
     - **A robot of the Circuit has options of its own, a set by its style,** with three power levels as the cube has ("Yes, a set by its style"). Not drafted (`FACILITY-CIRCUIT.md` §4, stage RI).
+69. **The round's order, four answers** (2026-12-04, asked one by one after reading the owner's turn rule, `INSTINCT-BATTLES.md` §2.4 rule 13a: the round starts with you and your drawn hand, then cards and orders in any order; that rule is on branch `claude/friendly-thompson-w581x0`, not yet on main when this was written):
+    - **A card from your hand is free to place** ("Cards are free to place"; passed over: a card uses the creature's action; by the card): a tactic card costs its energy and never the creature's action point; the creature still attacks, moves or blocks. *Changes* rule 15, where a tactic card spent the action point; FORESIGHT, SCRY and SURGE's freedom of one (§6.4.21) is then every card's. *Open:* **SHUFFLE**, which the owner had costing an action the same day (§6.4.64): still so, and whose action?; ADRENALINE and DOUBLE TIME are unchanged (they give a second action).
+    - **A card takes effect at once** ("At once"; passed over: at END TURN, in order): only the creatures' attacks and moves are held for the play-out.
+    - **The hand is discarded when your round ends** ("Discarded"; passed over: kept; energy kept and tactics go). *Open:* an energy card left unplaced: discarded too, or is this where the game attaches one to the highest-level creature (rule 9)?
+    - **The cube's own option: any time in your round, once a round** ("Any time, once a round"; passed over: no limit; only at the start).
 

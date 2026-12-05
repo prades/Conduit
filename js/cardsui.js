@@ -26,7 +26,7 @@
 let cardsPanelOpen = false, _cdOpts = {}, _cdSig = "", _cdTimer = 0, _cdArm = null;   // _cdArm: { id, until }, a card whose UNLOCK (or a pack, or a market buy) is armed
 const CARDS_ARM_MS = 3000;
 // the menu shown ("cards" or "shop") and the collection's view ("owned" or "all"), kept between openings; _cdReveal: the pack whose cards are being revealed, or null
-let _cdTab = "cards", _cdView = "owned", _cdReveal = null, _cdCode = "", _cdCodeSay = null;   // (_cdCode: what is typed in the REDEEM CODE box, kept while the sheet redraws; _cdCodeSay: what the last try said, { ok, text })
+let _cdTab = "cards", _cdView = "owned", _cdReveal = null, _cdCode = "", _cdCodeSay = null, _cdDeckEdit = -1;   // (_cdDeckEdit: the deck open in the DECKS menu's builder, or none)   // (_cdCode: what is typed in the REDEEM CODE box, kept while the sheet redraws; _cdCodeSay: what the last try said, { ok, text })
 
 function _cdEl(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 function _cdClick(el, fn) { el.addEventListener("click", ev => { ev.stopPropagation(); fn(ev); }); }
@@ -339,7 +339,9 @@ function _cdDeckBox(list, view, nOwned, nAll) {
 // ── THE TWO MENUS: CARDS (the collection) and SHOP (the packs, the market) ──
 function _cdTabs(nOwned) {
     const bar = _cdEl("div", "cd-tabs"); bar.setAttribute("role", "tablist");
-    [["cards", "CARDS", "THE COLLECTION · " + nOwned + " OWNED"], ["shop", "SHOP", "PACKS · MARKET"]].forEach(([k, t, sub]) => {
+    const tabs = [["cards", "CARDS", "THE COLLECTION · " + nOwned + " OWNED"], ["shop", "SHOP", "PACKS · MARKET"]];
+    if (typeof decksInGame === "function" && decksInGame()) { const d = deckActive(); tabs.push(["decks", "DECKS", deckList().length + (deckList().length === 1 ? " DECK" : " DECKS") + " · IN USE: " + (d ? d.name : "NONE")]); }   // (THE DECK, js/decks.js: the decks a battle is dealt from)
+    tabs.forEach(([k, t, sub]) => {
         const b = _cdEl("button", "cd-tab" + (_cdTab === k ? " on" : "")); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", _cdTab === k ? "true" : "false");
         b.appendChild(_cdEl("span", "cd-tl", t)); b.appendChild(_cdEl("small", null, sub));
         const open = () => { if (_cdTab !== k) { _cdTab = k; _cdArm = null; cardsRender(true); } };
@@ -414,7 +416,7 @@ function cardsRevealOpen() { return !!_cdReveal; }   // (is a pack's reveal up: 
 
 function _cdSigNow() {
     const all = Object.keys(equipCards()), have = typeof shardCount === "number" ? shardCount : 0;
-    return [cardsPanelOpen, !!_cdOpts.start, _cdTab, _cdView, !!_cdReveal, all.map(id => (equipOwns(id) ? "o" : have >= EQUIP.unlockCost ? "a" : "l") + (equipInHand(id) ? "h" : "") + (equipIsFound(id) ? "f" : "") + equipWearers(id)).join(), equipHand.join(), equipPlayer.join(),
+    return [cardsPanelOpen, !!_cdOpts.start, _cdTab, _cdView, !!_cdReveal, _cdDeckEdit, typeof deckSig === "function" ? deckSig() : "", typeof energyHeld === "function" ? energyHeld().map(el => el + energyCount(el)).join() : "", all.map(id => (equipOwns(id) ? "o" : have >= EQUIP.unlockCost ? "a" : "l") + (equipInHand(id) ? "h" : "") + (equipIsFound(id) ? "f" : "") + equipWearers(id)).join(), equipHand.join(), equipPlayer.join(),
         _cdArm && _cdNow() < _cdArm.until ? _cdArm.id : "", equipPacksOnSale().map(p => p.id + ":" + (equipPackWhyNot(p) || "")).join(";"), (_cdCodeSay ? _cdCodeSay.text : ""), equipPackLast ? (equipPackLast.pack || "") + ":" + equipPackLast.ids.join() + "/" + equipPackLast.fresh.join() : "", equipShelfIds().map(id => id + (equipMarketWhyNot(id, "credits") ? 0 : 1) + (equipMarketWhyNot(id, "shards") ? 0 : 1)).join(), equipCredits].join("|");
 }
 function cardsRender(force) {
@@ -438,6 +440,8 @@ function cardsRender(force) {
         for (const pack of equipPacksOnSale()) { sec(pack === EQUIP_PACK ? "BOOSTER PACK" : "BOOSTER PACK · " + pack.name, _cdPackSub(pack)); body.appendChild(_cdPackBox(pack)); }
         sec("REDEEM A CODE", "TYPE A CODE AND TAP REDEEM"); body.appendChild(_cdRedeemBox());
         sec("MARKET", "◇ CREDITS (DUPLICATES PAY " + Math.round(EQUIP_MARKET.share * 100) + "% OF A CARD'S VALUE) OR THE SAME NUMBER OF ◆ SHARDS BUY A CARD: A NEW ONE IS KEPT FOR GOOD · THE SHELF CHANGES EVERY 5 MINUTES"); body.appendChild(_cdMarketBox());
+    } else if (_cdTab === "decks" && typeof deckList === "function") {
+        _cdDecksBody(body, sec);
     } else {
         // THE CARDS: the collection (OWNED or ALL) on its stage and rail; a card taken into the run is lit gold
         if (start) body.appendChild(_cdEl("div", "cd-banner", "A NEW RUN · CHOOSE UP TO " + EQUIP.startPick + " CARDS TO TAKE WITH YOU, THEN START"));
@@ -451,6 +455,46 @@ function cardsRender(force) {
     root.appendChild(body); body.scrollTop = keep; root._tab = _cdTab;
     const rl = root.querySelector && root.querySelector(".cd-rail"); if (rl && rl._minis) _cdRailCenter(rl, false);   // (now that it is on the page: the selected mini to the middle of the rail)
     if (_cdReveal) root.appendChild(_cdRevealBox(_cdReveal));   // (a pack just opened: its cards come out of it, over the sheet)
+}
+
+// ── THE DECKS MENU (THE DECK, step 4 of the Instinct battles, build 2026-11-17fv; js/decks.js; docs/INSTINCT-BATTLES.md §9.5): the run's decks, the one a battle is dealt from, and a builder ──
+// The list: each deck's name, its count of energy and tactic cards, USE THIS (the one in use says IN USE), EDIT, DELETE (never the last); NEW DECK while there is room. The builder: a row for each
+// card the run owns (its energy by element from the stock, the tactic cards by name with their class and cost), IN DECK n · OWNED m, and − and + buttons; a deck naming more than is owned (energy
+// spent since) says so, and a battle takes what is owned. The look: the sheet's own rows and buttons. The agent's, provisional.
+function _cdDecksBody(body, sec) {
+    deckEnsure(); const list = deckList(), use = deckInUseIndex(), ed = deckAt(_cdDeckEdit);
+    if (!ed) {
+        _cdDeckEdit = -1;
+        sec("YOUR DECKS", "A BATTLE DEALS YOUR HAND FROM THE DECK IN USE · " + DECKS.least + " TO " + DECKS.size + " CARDS · ENERGY FROM YOUR STOCK, TACTIC CARDS FROM THOSE YOU OWN");
+        list.forEach((d, i) => {
+            const row = _cdEl("div", "cd-dk" + (i === use ? " on" : "")), short = deckShort(d), n = deckCount(d);
+            const w = _cdEl("div", "cd-dkw"); w.appendChild(_cdEl("b", null, d.name)); w.appendChild(_cdEl("small", null, n + (n === 1 ? " CARD" : " CARDS") + " · " + deckCount(d, "energy") + " ENERGY · " + deckCount(d, "tactic") + " TACTIC" + (n < DECKS.least ? " · FEWER THAN " + DECKS.least : "") + (short.length ? " · " + short.length + " NOT OWNED NOW" : ""))); row.appendChild(w);
+            row.appendChild(_cdBtn(i === use ? "IN USE" : "USE THIS", null, "#ffe733", () => deckUse(i), i === use));
+            row.appendChild(_cdBtn("EDIT", null, "#19e6c1", () => { _cdDeckEdit = i; }));
+            row.appendChild(_cdBtn("DELETE", null, "#ff5a5a", () => deckDelete(i), list.length <= 1));
+            body.appendChild(row);
+        });
+        body.appendChild(_cdBtn("+ NEW DECK", list.length >= DECKS.most ? "AT MOST " + DECKS.most + " DECKS" : "AN EMPTY DECK TO BUILD", "#19e6c1", () => { const i = deckNew(); if (i >= 0) _cdDeckEdit = i; }, list.length >= DECKS.most));
+        return;
+    }
+    const i = _cdDeckEdit, n = deckCount(ed), bar = _cdEl("div", "cd-dkbar");
+    bar.appendChild(_cdBtn("\u25c2 YOUR DECKS", null, "#19e6c1", () => { _cdDeckEdit = -1; }));
+    const t = _cdEl("div", "cd-dkw"); t.appendChild(_cdEl("b", null, ed.name)); t.appendChild(_cdEl("small", null, n + " / " + DECKS.size + " CARDS · " + deckCount(ed, "energy") + " ENERGY · " + deckCount(ed, "tactic") + " TACTIC" + (i === deckInUseIndex() ? " · IN USE" : "") + (n < DECKS.least ? " · AT LEAST " + DECKS.least + " TO PLAY WELL" : ""))); bar.appendChild(t);
+    body.appendChild(bar);
+    const line = (key, name, sub, col) => {   // one card the run owns: its count in the deck and owned, − and +
+        const inD = deckHas(ed, key), own = deckKeyOwned(key), why = deckWhyNot(i, key), row = _cdEl("div", "cd-dkrow" + (inD ? " in" : "") + (inD > own ? " short" : "")); row.style.setProperty("--c", col || "#9fb0d0");
+        const w = _cdEl("div", "cd-dkw"); w.appendChild(_cdEl("b", null, name)); w.appendChild(_cdEl("small", null, sub)); row.appendChild(w);
+        row.appendChild(_cdEl("span", "cd-dkn", "IN DECK " + inD + " · OWNED " + own + (inD > own ? " · " + (inD - own) + " NOT OWNED NOW" : "")));
+        row.appendChild(_cdBtn("\u2212", null, "#ff5a5a", () => deckRemove(i, key), !inD)); row.appendChild(_cdBtn("+", why && own ? why : null, "#3dffb0", () => deckAdd(i, key), !!why));
+        body.appendChild(row);
+    };
+    sec("ENERGY CARDS", "FROM YOUR STOCK · PLACED ON A FOLLOWER FOR FREE IN A BATTLE; ITS OWN ELEMENT'S STAY");
+    const els = (typeof ELEMENTS !== "undefined" ? ELEMENTS : []).map(e => e.id).filter(el => typeof energyElementOk === "function" && energyElementOk(el) && (energyCount(el) > 0 || deckHas(ed, deckKeyEnergy(el))));
+    if (!els.length) body.appendChild(_cdEl("div", "cd-note", "NO ENERGY CARDS IN YOUR STOCK · PACKS AND THE WORLD BRING THEM"));
+    for (const el of els) line(deckKeyEnergy(el), energyLabel(el) + " ENERGY", "ELEMENT · " + energyLabel(el), energyColor(el));
+    sec("TACTIC CARDS", "PLAYED FROM THE HAND ON A FOLLOWER OF THE CARD'S CLASS · PAID FROM ITS ENERGY");
+    for (const id of tacticIds()) { const d = tacticDef(id); if (!d || (!tacticOwned(id) && !deckHas(ed, deckKeyTactic(id)))) continue; const c = tacticCost(id), own = tacticNeedsOwn(id), el = tacticElement(id);
+        line(deckKeyTactic(id), d.name, (d.role ? "FOR " + tacticRoleLabel(id) + "S" : "ANY FOLLOWER") + " · " + (c ? "COST " + c + (own ? " (1 " + energyLabel(own) + ")" : "") : "FREE") + " · " + String(d.fx || "").replace(/\s+/g, " ").trim(), el ? energyColor(el) : "#9fb0d0"); }
 }
 
 // ── the roster (js/commandcenter.js _ccDrawSettings): the creature in view's subclass, and its two slots ──
