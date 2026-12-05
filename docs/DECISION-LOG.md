@@ -16,13 +16,13 @@ Decisions made before 2026-11-01's framework have not been migrated: their rules
 
 ## DECISION: A tactic card is paid from the follower's energy and the hand's together; a placed tactic card can be taken back until END TURN
 
-- **Date:** 2026-12-05 · **Branch/build:** `claude/friendly-thompson-w581x0`, build `2026-11-17gk`
+- **Date:** 2026-12-05 · **Branch/build:** `claude/friendly-thompson-w581x0`, build `2026-11-17gm`
 - **Status:** the owner's two asks approved; **implemented and verified** (`tests/cardfan.js`, `tests/cardbattle.js`); the readings below the agent's, **provisional** (`INSTINCT-BATTLES.md` §11.15).
 - **Context:** a tactic card was paid only from the energy on the follower it went on, so one energy on a follower and one in the hand could not pay a card of 2; and a card once placed could not be undone.
 - **Decisions** (the owner): "whenever you're in a card battle and you have one energy on a follower and one energy in your hand, the card, the tactic card, should light up and use your energy"; "make it to where you can refund your tactic cards [...] you then see it in the followers little action menu [...] and the energy spent on it this turn will be returned to the hand."
 - **The agent's readings:** the hand pays tactic cards only (not a follower's own Secondary or Ultimate); the follower's energy is spent first; a card can be taken back only while its effect waits on the follower (an attack card's twist, a guard, FOCUS, COVER, VIRULENCE, BACKWASH, ADRENALINE, DOUBLE TIME), not one that did its work at once; an attack card's basic order goes with it; every energy card paid goes to the hand, a follower's own element's too; a follower's chip opens its cards though it has its order when it has something to take back.
 - **Alternatives** (not taken): the hand paying every cost; taking back any card, with its effect on enemies undone; the energy returning to where it came from; a separate REFUND button.
-- **Docs/code:** `INSTINCT-BATTLES.md` §2.6, §9.11, §11.15; `FACILITY-CIRCUIT.md` §4 RI; `CHANGELOG.md` build `2026-11-17gk`; `js/cardbattle.js`, `js/cardfan.js`, `game.html`; `tests/cardfan.js`, `tests/cardbattle.js`.
+- **Docs/code:** `INSTINCT-BATTLES.md` §2.6, §9.12, §11.15; `FACILITY-CIRCUIT.md` §4 RI; `CHANGELOG.md` build `2026-11-17gm`; `js/cardbattle.js`, `js/cardfan.js`, `game.html`; `tests/cardfan.js`, `tests/cardbattle.js`.
 
 ## DECISION: The open questions of 2026-12-05: evolving's readings stand, the tutorial says when a follower is ready, the tactic cards get a measured trial, the cube's options are drafted for the owner's pick, the prototype is dropped
 

@@ -2336,6 +2336,22 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.ad, true, 'ADAPT'); same(r.off, 0, 'a status it has had is kept off'); same(r.newOne, 90, 'a new one still lands'); same(r.cat, true, 'CATALYST'); same(r.longer, true, 'a turn longer'); same(r.ev, true, 'EVOLVE'); same(r.owed, 1, 'one more upgrade owed'); same(r.cost2, 1, 'it cost 2 power');
     });
 
+    check('THE CLASS SCREEN (js/cubeoptions.js, js/cardsui.js; the owner: "On the class screen", "Six, pick four"): a tap takes an option out or puts one in; a fifth is refused; fewer than four chosen, the places left are the lowest levels of the rest; not in a battle; the choice is saved with the run and a record without it or with nonsense in it is read past', () => {
+        const r = J(`(function(){ const o = {}; __fresh(1); cubeLoadoutReset(); const c = 'gunslinger';
+            o.def = cubeOptionChosen(c).join('+'); o.fifth = cubeOptionToggle(c, 'showdown'); o.out = cubeOptionToggle(c, 'covering_fire'); o.three = cubeOptionChosen(c).join('+'); o.fill = cubeLoadout(c).join('+');
+            o.inn = cubeOptionToggle(c, 'showdown'); o.four = cubeLoadout(c).join('+'); o.other = cubeOptionToggle(c, 'transfer');
+            const S = deckSaveCollect(); o.saved = JSON.stringify(S.options); cubeLoadoutReset(); o.reset = cubeLoadout(c).join('+'); deckSaveApply(S); o.back = cubeLoadout(c).join('+');
+            deckSaveApply({ v: 1, options: { gunslinger: ['bounty', 'nonsense', 7, 'bounty', 'transfer'], wizard: ['x'], mutator: 'no' } }); o.odd = cubeLoadout(c).join('+') + '|' + cubeLoadout('mutator').join('+'); deckSaveApply({ v: 1 }); o.old = cubeLoadout(c).join('+');
+            deckReset(); o.newGame = Object.keys(CUBE_LOADOUT).length;
+            { const A = __deck(3); CARD_BATTLE.cubeOptions = true; o.inBattle = cubeOptionToggle(c, 'bounty'); cardBattleReset(); CARD_BATTLE.cubeOptions = false; }
+            const ui = require ? '' : ''; return o; })()`.replace("const ui = require ? '' : ''; ", ''));
+        same(r.def, 'shoot+quick_draw+covering_fire+pin_down', 'never chosen: the four of the lowest levels'); same(r.fifth, 'TAKE ONE OUT FIRST', 'a fifth refused'); same(r.out, '', 'one taken out'); same(r.three, 'shoot+quick_draw+pin_down', 'three chosen'); same(r.fill, 'shoot+quick_draw+pin_down+covering_fire', 'the place left filled by the lowest of the rest');
+        same(r.inn, '', 'another put in'); same(r.four, 'shoot+quick_draw+pin_down+showdown', 'the four brought'); same(r.other, "NOT THIS CLASS'S", 'another class\'s option');
+        same(r.saved, '{"gunslinger":["shoot","quick_draw","pin_down","showdown"]}', 'saved with the decks'); same(r.reset, 'shoot+quick_draw+covering_fire+pin_down', 'cleared'); same(r.back, 'shoot+quick_draw+pin_down+showdown', 'loaded back');
+        same(r.odd, 'bounty+shoot+quick_draw+covering_fire|sample+ground+regrow+adapt', 'nonsense read past: what is valid kept, the rest filled'); same(r.old, 'shoot+quick_draw+covering_fire+pin_down', 'a record from before: the lowest four'); same(r.newGame, 0, 'NEW GAME clears the choice'); same(r.inBattle, 'NOT IN A BATTLE', 'not in a battle');
+        const ui = rd('js/cardsui.js'); ok(/tabs\.push\(\["options"/.test(ui) && /function _cdOptionsBody/.test(ui) && /cubeOptionToggle\(cls, id\)/.test(ui), 'the CARDS screen has the class\'s tab, its rows and their taps');
+    });
+
     console.log(failures ? `\n${failures} FAILING\n` : '\nall passing\n');
     process.exit(failures ? 1 : 0);
 })();

@@ -344,6 +344,7 @@ function _cdTabs(nOwned) {
     const bar = _cdEl("div", "cd-tabs"); bar.setAttribute("role", "tablist");
     const tabs = [["cards", "CARDS", "THE COLLECTION · " + nOwned + " OWNED"], ["shop", "SHOP", "PACKS · MARKET"]];
     if (typeof decksInGame === "function" && decksInGame()) { const d = deckActive(); tabs.push(["decks", "DECKS", deckList().length + (deckList().length === 1 ? " DECK" : " DECKS") + " · IN USE: " + (d ? d.name : "NONE")]); }   // (THE DECK, js/decks.js: the decks a battle is dealt from)
+    if (typeof cubeOptionsInGame === "function" && cubeOptionsInGame()) tabs.push(["options", typeof className === "function" ? className(playerClassKey) : "YOUR CLASS", "YOUR CUBE'S OPTIONS \u00b7 4 OF " + cubeOptionIds(playerClassKey).length + " BROUGHT"]);   // (THE CLASS SCREEN, js/cubeoptions.js: the four options the cube brings to a battle)
     tabs.forEach(([k, t, sub]) => {
         const b = _cdEl("button", "cd-tab" + (_cdTab === k ? " on" : "")); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", _cdTab === k ? "true" : "false");
         b.appendChild(_cdEl("span", "cd-tl", t)); b.appendChild(_cdEl("small", null, sub));
@@ -447,6 +448,8 @@ function cardsRender(force) {
         sec("MARKET", "◇ CREDITS (DUPLICATES PAY " + Math.round(EQUIP_MARKET.share * 100) + "% OF A CARD'S VALUE) OR THE SAME NUMBER OF ◆ SHARDS BUY A CARD: A NEW ONE IS KEPT FOR GOOD · THE SHELF CHANGES EVERY 5 MINUTES"); body.appendChild(_cdMarketBox());
     } else if (_cdTab === "decks" && typeof deckList === "function") {
         _cdDecksBody(body, sec);
+    } else if (_cdTab === "options" && typeof cubeOptionsInGame === "function" && cubeOptionsInGame()) {
+        _cdOptionsBody(body, sec);
     } else {
         // THE CARDS: the collection (OWNED or ALL) on its stage and rail; a card taken into the run is lit gold
         if (start) body.appendChild(_cdEl("div", "cd-banner", "A NEW RUN · CHOOSE UP TO " + EQUIP.startPick + " CARDS TO TAKE WITH YOU, THEN START"));
@@ -466,6 +469,22 @@ function cardsRender(force) {
 // The list: each deck's name, its count of energy and tactic cards, USE THIS (the one in use says IN USE), EDIT, DELETE (never the last); NEW DECK while there is room. The builder: a row for each
 // card the run owns (its energy by element from the stock, the tactic cards by name with their class and cost), IN DECK n · OWNED m, and − and + buttons; a deck naming more than is owned (energy
 // spent since) says so, and a battle takes what is owned. The look: the sheet's own rows and buttons. The agent's, provisional.
+// ── THE CLASS SCREEN (THE CUBE'S OPTIONS, js/cubeoptions.js; docs/INSTINCT-BATTLES.md §5d, §9.11; the owner, 2026-12-04: "the player gets to choose them [...] beforehand", "On the class screen",
+// "Six, pick four"; build 2026-11-17gh): your class's six options as rows, by Instinct level: its name, its level and power cost, its words, and BRING or BROUGHT. A tap takes one out or puts one
+// in; with four chosen a fifth is refused until one is taken out; with fewer, the places left are the lowest levels of the rest, shown as FILLS A PLACE. Not in a battle. The look is the DECKS
+// menu's rows; the agent's, provisional.
+let _cdOptSay = "";
+function _cdOptionsBody(body, sec) {
+    const cls = playerClassKey, all = cubeOptionIds(cls).slice().sort((a, b) => CUBE_OPTIONS[a].level - CUBE_OPTIONS[b].level), chosen = cubeOptionChosen(cls), brought = cubeLoadout(cls), busy = typeof cardBattleActive === "function" && cardBattleActive(), col = typeof classColour === "function" ? classColour(cls) : "#ffe733";
+    sec("YOUR CUBE'S OPTIONS", "FOUR OF YOUR CLASS'S " + all.length + " COME TO A BATTLE \u00b7 EACH FROM ITS INSTINCT LEVEL \u00b7 " + CUBE_POWER + " POWER POINTS A BATTLE, ONE OPTION A ROUND" + (busy ? " \u00b7 NOT IN A BATTLE" : ""));
+    all.forEach(id => {
+        const O = CUBE_OPTIONS[id], inL = chosen.indexOf(id) >= 0, fills = !inL && brought.indexOf(id) >= 0, row = _cdEl("div", "cd-dk" + (inL || fills ? " on" : "")); row.setAttribute("data-option", id);
+        const w = _cdEl("div", "cd-dkw"); w.appendChild(_cdEl("b", null, O.name)); w.appendChild(_cdEl("small", null, (O.level ? "INSTINCT " + O.level : "FROM THE START") + " \u00b7 POWER " + O.cost + " \u00b7 " + O.fx)); row.appendChild(w);
+        row.appendChild(_cdBtn(inL ? "BROUGHT" : fills ? "FILLS A PLACE" : "BRING", inL ? "TAP TO TAKE OUT" : null, inL || fills ? col : "#7f8db0", () => { _cdOptSay = cubeOptionToggle(cls, id); }, busy));
+        body.appendChild(row);
+    });
+    body.appendChild(_cdEl("div", "cd-worn", _cdOptSay ? _cdOptSay : chosen.length + " CHOSEN \u00b7 " + brought.map(id => CUBE_OPTIONS[id].name).join(", ") + " COME TO YOUR NEXT BATTLE")); _cdOptSay = "";
+}
 function _cdDecksBody(body, sec) {
     deckEnsure(); const list = deckList(), use = deckInUseIndex(), ed = deckAt(_cdDeckEdit);
     if (!ed) {

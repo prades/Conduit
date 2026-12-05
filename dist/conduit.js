@@ -18295,9 +18295,10 @@ function deckBattleCards(d) {
     return out;
 }
 function deckSig() { return decks.map((d, i) => (i === deckInUseIndex() ? "*" : "") + d.name + ":" + Object.keys(d.cards).map(k => k + "=" + d.cards[k]).join(",")).join("|") + "|" + tacticIds().map(id => tacticOwned(id)).join(); }
-function deckReset() { tacticStock = Object.assign({}, TACTIC_START); decks = []; deckInUse = 0; }
-deckReset();
-function deckSaveCollect() { return { v: 1, tactics: Object.assign({}, tacticStock), decks: decks.map(d => ({ name: String(d.name || ""), cards: Object.assign({}, d.cards) })), use: deckInUseIndex() }; }
+function deckReset(boot) { tacticStock = Object.assign({}, TACTIC_START); decks = []; deckInUse = 0; if (!boot && typeof cubeLoadoutReset === "function")
+    cubeLoadoutReset(); }
+deckReset(true);
+function deckSaveCollect() { return { v: 1, tactics: Object.assign({}, tacticStock), decks: decks.map(d => ({ name: String(d.name || ""), cards: Object.assign({}, d.cards) })), use: deckInUseIndex(), options: typeof cubeLoadoutSave === "function" ? cubeLoadoutSave() : undefined }; }
 function deckSaveApply(o) {
     deckReset();
     if (!o || typeof o !== "object" || o.v !== 1)
@@ -18318,6 +18319,8 @@ function deckSaveApply(o) {
             decks.push(d);
         }
     deckInUse = Number.isInteger(o.use) ? Math.max(0, Math.min(Math.max(0, decks.length - 1), o.use)) : 0;
+    if (typeof cubeLoadoutApply === "function")
+        cubeLoadoutApply(o.options);
 }
 ;
 /* js/cardart.js */
@@ -22497,6 +22500,8 @@ function _cdTabs(nOwned) {
         const d = deckActive();
         tabs.push(["decks", "DECKS", deckList().length + (deckList().length === 1 ? " DECK" : " DECKS") + " · IN USE: " + (d ? d.name : "NONE")]);
     }
+    if (typeof cubeOptionsInGame === "function" && cubeOptionsInGame())
+        tabs.push(["options", typeof className === "function" ? className(playerClassKey) : "YOUR CLASS", "YOUR CUBE'S OPTIONS \u00b7 4 OF " + cubeOptionIds(playerClassKey).length + " BROUGHT"]);
     tabs.forEach(([k, t, sub]) => {
         const b = _cdEl("button", "cd-tab" + (_cdTab === k ? " on" : ""));
         b.type = "button";
@@ -22682,6 +22687,9 @@ function cardsRender(force) {
     else if (_cdTab === "decks" && typeof deckList === "function") {
         _cdDecksBody(body, sec);
     }
+    else if (_cdTab === "options" && typeof cubeOptionsInGame === "function" && cubeOptionsInGame()) {
+        _cdOptionsBody(body, sec);
+    }
     else {
         if (start)
             body.appendChild(_cdEl("div", "cd-banner", "A NEW RUN · CHOOSE UP TO " + EQUIP.startPick + " CARDS TO TAKE WITH YOU, THEN START"));
@@ -22703,6 +22711,23 @@ function cardsRender(force) {
         _cdRailCenter(rl, false);
     if (_cdReveal)
         root.appendChild(_cdRevealBox(_cdReveal));
+}
+let _cdOptSay = "";
+function _cdOptionsBody(body, sec) {
+    const cls = playerClassKey, all = cubeOptionIds(cls).slice().sort((a, b) => CUBE_OPTIONS[a].level - CUBE_OPTIONS[b].level), chosen = cubeOptionChosen(cls), brought = cubeLoadout(cls), busy = typeof cardBattleActive === "function" && cardBattleActive(), col = typeof classColour === "function" ? classColour(cls) : "#ffe733";
+    sec("YOUR CUBE'S OPTIONS", "FOUR OF YOUR CLASS'S " + all.length + " COME TO A BATTLE \u00b7 EACH FROM ITS INSTINCT LEVEL \u00b7 " + CUBE_POWER + " POWER POINTS A BATTLE, ONE OPTION A ROUND" + (busy ? " \u00b7 NOT IN A BATTLE" : ""));
+    all.forEach(id => {
+        const O = CUBE_OPTIONS[id], inL = chosen.indexOf(id) >= 0, fills = !inL && brought.indexOf(id) >= 0, row = _cdEl("div", "cd-dk" + (inL || fills ? " on" : ""));
+        row.setAttribute("data-option", id);
+        const w = _cdEl("div", "cd-dkw");
+        w.appendChild(_cdEl("b", null, O.name));
+        w.appendChild(_cdEl("small", null, (O.level ? "INSTINCT " + O.level : "FROM THE START") + " \u00b7 POWER " + O.cost + " \u00b7 " + O.fx));
+        row.appendChild(w);
+        row.appendChild(_cdBtn(inL ? "BROUGHT" : fills ? "FILLS A PLACE" : "BRING", inL ? "TAP TO TAKE OUT" : null, inL || fills ? col : "#7f8db0", () => { _cdOptSay = cubeOptionToggle(cls, id); }, busy));
+        body.appendChild(row);
+    });
+    body.appendChild(_cdEl("div", "cd-worn", _cdOptSay ? _cdOptSay : chosen.length + " CHOSEN \u00b7 " + brought.map(id => CUBE_OPTIONS[id].name).join(", ") + " COME TO YOUR NEXT BATTLE"));
+    _cdOptSay = "";
 }
 function _cdDecksBody(body, sec) {
     deckEnsure();
@@ -34320,20 +34345,46 @@ const CUBE_OPTIONS = {
     evolve: { cls: "mutator", name: "EVOLVE", level: 4, cost: 2, aim: "none", fx: "One extra Instinct upgrade, Energy or Tactic, chosen after the enemies' turn." },
 };
 CARD_BATTLE.cubeOptions = true;
-const CUBE_LOADOUT = {};
+var CUBE_LOADOUT = {};
 const _CUBE_HARM = ["burning", "poisoned", "stunned", "glitched", "asleep", "slowed", "soaked", "toxicWeakened", "defenseShredded", "blinded", "disoriented"];
 function cubeOptionIds(cls) { return Object.keys(CUBE_OPTIONS).filter(id => CUBE_OPTIONS[id].cls === cls); }
 function cubeLoadout(cls) {
-    const all = cubeOptionIds(cls), L = CUBE_LOADOUT[cls];
-    if (L && L.length) {
-        const ok = L.filter((id, i) => all.indexOf(id) >= 0 && L.indexOf(id) === i).slice(0, 4);
-        if (ok.length === 4 || ok.length === all.length)
-            return ok;
-    }
-    return all.slice().sort((a, b) => CUBE_OPTIONS[a].level - CUBE_OPTIONS[b].level || all.indexOf(a) - all.indexOf(b)).slice(0, 4);
+    const all = cubeOptionIds(cls), L = (CUBE_LOADOUT[cls] || []).filter((id, i, a) => all.indexOf(id) >= 0 && a.indexOf(id) === i).slice(0, 4);
+    const rest = all.filter(id => L.indexOf(id) < 0).sort((a, b) => CUBE_OPTIONS[a].level - CUBE_OPTIONS[b].level || all.indexOf(a) - all.indexOf(b));
+    return L.concat(rest).slice(0, Math.min(4, all.length));
 }
 function cubeLoadoutSet(cls, ids) { const all = cubeOptionIds(cls), ok = (ids || []).filter((id, i) => all.indexOf(id) >= 0 && ids.indexOf(id) === i); if (ok.length !== Math.min(4, all.length))
     return false; CUBE_LOADOUT[cls] = ok.slice(); return true; }
+function cubeOptionChosen(cls) { const all = cubeOptionIds(cls); return (CUBE_LOADOUT[cls] || cubeLoadout(cls)).filter(id => all.indexOf(id) >= 0); }
+function cubeOptionToggle(cls, id) {
+    if (cubeOptionIds(cls).indexOf(id) < 0)
+        return "NOT THIS CLASS'S";
+    if (typeof cardBattleActive === "function" && cardBattleActive())
+        return "NOT IN A BATTLE";
+    const L = cubeOptionChosen(cls).slice(), i = L.indexOf(id);
+    if (i >= 0)
+        L.splice(i, 1);
+    else {
+        if (L.length >= 4)
+            return "TAKE ONE OUT FIRST";
+        L.push(id);
+    }
+    CUBE_LOADOUT[cls] = L;
+    return "";
+}
+function cubeLoadoutReset() { if (!CUBE_LOADOUT)
+    return; for (const k in CUBE_LOADOUT)
+    delete CUBE_LOADOUT[k]; }
+function cubeLoadoutSave() { const o = {}; for (const k in CUBE_LOADOUT)
+    o[k] = CUBE_LOADOUT[k].slice(); return o; }
+function cubeLoadoutApply(o) { cubeLoadoutReset(); if (!o || typeof o !== "object")
+    return; for (const cls in o) {
+    const all = cubeOptionIds(cls);
+    if (!all.length || !Array.isArray(o[cls]))
+        continue;
+    CUBE_LOADOUT[cls] = o[cls].filter((id, i, a) => typeof id === "string" && all.indexOf(id) >= 0 && a.indexOf(id) === i).slice(0, 4);
+} }
+function cubeOptionsInGame() { return CARD_BATTLE.cubeOptions === true && typeof decksInGame === "function" && decksInGame() && typeof playerClassKey !== "undefined" && !!playerClassKey && cubeOptionIds(playerClassKey).length > 0; }
 function _cubeCls() { return typeof playerClassKey !== "undefined" && playerClassKey && typeof player !== "undefined" && player && !player.dead ? playerClassKey : null; }
 function cubeOptionsOn() { return CARD_BATTLE.cubeOptions === true && typeof cardBattleDeckOn === "function" && cardBattleDeckOn() && planOn() && !!_cubeCls() && cubeOptionIds(_cubeCls()).length > 0; }
 function cubePower() { return _cb.cube ? _cb.cube.power : 0; }
