@@ -31,6 +31,8 @@ The owner, 2026-12-05: "we're going to seriously need to do some character devel
 - **Tone:** **fun and bright**: playful, colourful, comedy first, light stakes.
 - **The champion's prize:** **open**, decided later.
 
+- **The tutorial's contestant cube (the owner, 2026-12-05: "Stick mostly to the tutorial [...] just one or two"; of four drafted, chosen):** **BLAZE**, a loud, hot-headed **fire** cube who wants to win everything right now. Blaze appears **when you get your first booster pack**: cuts in for the Crystal's attention and gets a rule twist dropped on them for being rude, a comic lesson in the Crystal's surprises. The name and the drafted lines are the agent's, to be approved with the tutorial script.
+
 **Not decided (open, `OPEN-QUESTIONS.md`):** the tournament levels beyond beginner and expert, and what opens each; what a tournament's own rules can be (examples to be drafted for approval); the other cubes' and bosses' names and personalities; how the tutorial now runs, step by step (a script to be drafted for approval); what becomes of the facility's rooms, the power network, the creatures and the sewer in the new story; whether wild creatures are still fought, and why.
 
 ## 1. Intent
