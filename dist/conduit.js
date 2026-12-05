@@ -34545,7 +34545,7 @@ function _cfChipCol(ch, f) {
         return typeof classColour === "function" && typeof playerClassKey !== "undefined" ? classColour(playerClassKey) : "#ffe733";
     return f && f.element && typeof energyColor === "function" ? energyColor(f.element) : "#19e6c1";
 }
-const CF_PLATE = { segs: 12, mid: 0.6, low: 0.3, thumb: 96 };
+const CF_PLATE = { segs: 12, mid: 0.6, low: 0.3, thumb: 96, youRow: 0, youFit: 0.86 };
 const _cfThumbs = new Map();
 function _cfThumb(f, you, col) {
     const key = you ? "you|" + col : (f.uid || f.id || "") + "|" + (f.evolved || "") + "|" + (f.element || "");
@@ -34554,13 +34554,23 @@ function _cfThumb(f, you, col) {
         cv = document.createElement("canvas");
         cv.width = cv.height = CF_PLATE.thumb;
         const draw = () => { try {
-            if (you)
-                _cbYouThumb(cv, col);
+            if (you) {
+                if (!_cfYouModel(cv))
+                    _cbYouThumb(cv, col);
+            }
             else if (typeof _ccThumb === "function")
                 _ccThumb(cv, f);
         }
         catch (e) { } };
         draw();
+        if (you && !_cfYouModel(null)) {
+            let n = 0;
+            const again = () => { if (_cfYouModel(null))
+                draw();
+            else if (++n < 40)
+                setTimeout(again, 300); };
+            setTimeout(again, 300);
+        }
         const d = !you && f.evolved && typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[f.evolved] : null;
         if (d && typeof _evoImg === "function" && !_evoImg(d)) {
             let n = 0;
@@ -34575,6 +34585,27 @@ function _cfThumb(f, you, col) {
             _cfThumbs.delete(_cfThumbs.keys().next().value);
     }
     return cv;
+}
+function _cfYouModel(cv) {
+    if (typeof _hdImg !== "function" || typeof HD_BOX === "undefined")
+        return false;
+    const gear = typeof playerGearSheet === "function" ? playerGearSheet(false) : null;
+    let key = gear && HD_BOX[gear.key] ? gear.key : null, img = key ? _hdImg(key) : null;
+    if (!img) {
+        key = "player";
+        img = _hdImg(key);
+    }
+    if (!img)
+        return false;
+    if (!cv)
+        return true;
+    const g = cv.getContext && cv.getContext("2d");
+    if (!g)
+        return false;
+    const B = HD_BOX[key], W = cv.width, H = cv.height, k = Math.min(W / B.cw, H / B.ch) * CF_PLATE.youFit;
+    g.clearRect(0, 0, W, H);
+    g.drawImage(img, 0, CF_PLATE.youRow * B.ch, B.cw, B.ch, (W - B.cw * k) / 2, (H - B.ch * k) / 2 + H * 0.04, B.cw * k, B.ch * k);
+    return true;
 }
 function _cfPlate(c, ch, f) {
     const you = ch.hasAttribute("data-you"), name = c.textContent, words = _cfChipWords(ch, f), col = _cfChipCol(ch, f);

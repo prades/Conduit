@@ -49,15 +49,25 @@ function _cfChipCol(ch, f) {
 // creature's picture in a hexagon standing out of the plate's left end (the Command Center's thumbnail, js/commandcenter.js _ccThumb; the cube's own, _cbYouThumb), its name and level, its health
 // as a segmented bar (green, yellow under 60%, red under 30%) with its numbers, and each energy on it an orb of its element's colour with the element's icon (js/icons.js), a ring spinning round it.
 // The old words stay in the chip, out of sight, for a screen reader and the tests. The look, the segments and the colours' steps are the agent's.
-const CF_PLATE = { segs: 12, mid: 0.6, low: 0.3, thumb: 96 };
+const CF_PLATE = { segs: 12, mid: 0.6, low: 0.3, thumb: 96, youRow: 0, youFit: 0.86 };   // (youRow: the cube's facing in its sheet, js/hdsprites.js hdRow: 0 turned to the side)
 const _cfThumbs = new Map();   // a unit's picture, drawn once (its key: the unit's id, form and element), the same canvas moved into each new plate
 function _cfThumb(f, you, col) {
     const key = you ? "you|" + col : (f.uid || f.id || "") + "|" + (f.evolved || "") + "|" + (f.element || ""); let cv = _cfThumbs.get(key);
-    if (!cv) { cv = document.createElement("canvas"); cv.width = cv.height = CF_PLATE.thumb; const draw = () => { try { if (you) _cbYouThumb(cv, col); else if (typeof _ccThumb === "function") _ccThumb(cv, f); } catch (e) {} }; draw();
+    if (!cv) { cv = document.createElement("canvas"); cv.width = cv.height = CF_PLATE.thumb; const draw = () => { try { if (you) { if (!_cfYouModel(cv)) _cbYouThumb(cv, col); } else if (typeof _ccThumb === "function") _ccThumb(cv, f); } catch (e) {} }; draw();
+        if (you && !_cfYouModel(null)) { let n = 0; const again = () => { if (_cfYouModel(null)) draw(); else if (++n < 40) setTimeout(again, 300); }; setTimeout(again, 300); }   // (its sheet still loading)
         const d = !you && f.evolved && typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[f.evolved] : null;
         if (d && typeof _evoImg === "function" && !_evoImg(d)) { let n = 0; const again = () => { if (_evoImg(d)) draw(); else if (++n < 40) setTimeout(again, 300); }; setTimeout(again, 300); }   // (its sheet still loading: drawn again when it has come)
         _cfThumbs.set(key, cv); if (_cfThumbs.size > 40) _cfThumbs.delete(_cfThumbs.keys().next().value); }
     return cv;
+}
+// YOU's picture: the cube turned to the side (the owner, 2026-12-05: "a turn to the side, a 3D image of him"), a still frame of its sheet baked from its 3D model (js/hdsprites.js; its class
+// gear's sheet when it has one, as drawHdPlayer chooses). `cv` null: only whether the sheet is ready
+function _cfYouModel(cv) {
+    if (typeof _hdImg !== "function" || typeof HD_BOX === "undefined") return false;
+    const gear = typeof playerGearSheet === "function" ? playerGearSheet(false) : null; let key = gear && HD_BOX[gear.key] ? gear.key : null, img = key ? _hdImg(key) : null;
+    if (!img) { key = "player"; img = _hdImg(key); } if (!img) return false; if (!cv) return true;
+    const g = cv.getContext && cv.getContext("2d"); if (!g) return false; const B = HD_BOX[key], W = cv.width, H = cv.height, k = Math.min(W / B.cw, H / B.ch) * CF_PLATE.youFit;
+    g.clearRect(0, 0, W, H); g.drawImage(img, 0, CF_PLATE.youRow * B.ch, B.cw, B.ch, (W - B.cw * k) / 2, (H - B.ch * k) / 2 + H * 0.04, B.cw * k, B.ch * k); return true;
 }
 function _cfPlate(c, ch, f) {
     const you = ch.hasAttribute("data-you"), name = c.textContent, words = _cfChipWords(ch, f), col = _cfChipCol(ch, f); c.textContent = "";
