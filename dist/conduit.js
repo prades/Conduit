@@ -32657,6 +32657,11 @@ function _cbDragEnd(ev) {
             cardBattleAttach(D.id, aim);
         return;
     }
+    if (D.kind === "option") {
+        if (off && typeof player !== "undefined")
+            cardBattlePlay(player, "option", D.id, aim === true ? null : aim);
+        return;
+    }
     if (D.ally && aim === D.ally && D.ally !== D.f) {
         cardBattlePlay(D.ally, D.kind, D.id, null);
         return;
