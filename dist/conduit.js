@@ -33636,17 +33636,17 @@ function _csDrawWalk(V, D) {
     ctx.strokeStyle = col;
     ctx.lineWidth = 1.5;
     const br = 0.85 + 0.15 * Math.sin((typeof _cbF === "function" ? _cbF() : 0) * 0.12);
-    ctx.shadowColor = col;
-    ctx.shadowBlur = 10;
     for (const c of sq) {
         quad(c[0], c[1], 0.08);
         ctx.globalAlpha = 0.38 * br;
         ctx.fill();
+        ctx.globalAlpha = 0.25;
+        ctx.lineWidth = 7;
+        ctx.stroke();
         ctx.globalAlpha = 0.95;
         ctx.lineWidth = 2.5;
         ctx.stroke();
     }
-    ctx.shadowBlur = 0;
     if (T) {
         const ok = sq.some(c => _csK(c[0], c[1]) === _csK(T[0], T[1]));
         ctx.globalAlpha = ok ? 1 : 0.55;
