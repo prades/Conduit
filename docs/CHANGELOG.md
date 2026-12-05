@@ -4,11 +4,16 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-05
 
-### Build `2026-11-17gh` · branch `claude/start-game-project-HSh7Z` · the class screen: choose the cube's four options
+### Build `2026-11-17gi` · branch `claude/start-game-project-HSh7Z` · the class screen: choose the cube's four options
 - **The ask** (the owner, 2026-12-04: "the player gets to choose them [...] beforehand", "On the class screen", "Six, pick four"; 2026-12-05: "Next phase").
 - **What it does:** the CARDS screen has a tab named for your class: its six options, a tap to bring one or take one out, four at most; fewer than four chosen, the lowest levels fill the rest. Not in a battle. The choice is saved with the run's decks. `docs/INSTINCT-BATTLES.md` §9.11.
 - `js/cardsui.js`, `js/cubeoptions.js`, `js/decks.js`, `tests/cardbattle.js`, docs.
 - **Verified:** `tests/cardbattle.js`; the tab seen and tapped in a real browser at 1024 × 768; the suites in the handoff. **Not playtested.**
+### Build `2026-11-17gh` · branch `claude/battle-roster` · the squad's roster in the hand: pictures, health bars, energy orbs
+- **The ask** (the owner, 2026-12-05): "the roster on the left side, let's make that a little cooler with actual pictures of the creatures and actual health bars. And when an energy shows up there, it should show up in the middle of the border, and it should like flicker around a circle." The orbs: "across the top, and [...] more towards the right"; of three stylized drafts (`design/battle/roster-drafts.png`), "1 but energy icons too".
+- **What it does:** in the fan (your round of the Instinct game), each chip at the left is a HEX PLATE: the creature's picture in a hexagon out of the plate's left end (the Command Center's thumbnail; the cube's own face for YOU), its name and level, a segmented health bar (green, yellow under 60%, red under 30%) with its numbers (YOU: one yellow block a hit point, the owner: "it should only have 3 yellow bars for him"), the one picked bigger and poking out to the right, YOU's picture the cube turned to the side (a frame of its sheet baked from its 3D model), each follower its full name after its role's emblem, and each energy on it an orb on the top edge toward the right, in its element's colour with its element's icon, a ring spinning and flickering round it. The old words stay in the chip, out of sight (a screen reader, the tests). The fan leaves 262 points at the left (was 240).
+- `js/cardfan.js` (`_cfPlate`), `game.html` (the CSS), `design/battle/roster-hexplate.png` (in the real battle, the test chamber at 1024 × 768).
+- **Verified:** `node tests/cardfan.js`, all passing; the screenshot. **Not verified:** the full suite, an iPad. The look's sizes, the 12 segments and the colour steps are the agent's.
 
 ### Build `2026-11-17gg` · branch `claude/start-game-project-HSh7Z` · the cube's options
 - **The ask** (the owner, 2026-12-04: "a little Quartet of cards that the player can open up if they click the robots head"; "Six, pick four"; "Three for the battle"; "Any time, once a round"; 2026-12-05: "let's build the next part of the player cards").
