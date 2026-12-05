@@ -64,6 +64,10 @@ The owner, 2026-12-05: "we're going to seriously need to do some character devel
   - *Follower 2.* You: "!" Crystal: "Another follower? Every contestant in my Circuit wants more. Most of them never earn the one they have. Denied." You don't move: "…" Crystal: "Still here? Hm. The crowd loves a contestant who won't walk away." (a follower steps out) "One. Make it worth watching."
   - *Follower 3.* You: "!" Crystal: "Twice in one day? Bold. Bold isn't enough. Denied." You step closer: "…" Crystal: "...Ha! No flinching. THAT is what my stage is for." (the last follower steps out) "Three. Now go sign that board, and give them a show."
 
+**The match's lines** (the agent's draft of the Crystal's and the Carrier's lines for the five turns) were **approved** (the owner, 2026-12-05: "Looks good"), with an addition:
+
+**Evolving in the tutorial (the owner, 2026-12-05: "I suggest some sort of way to evolve your follower"):** **before the first fight**, the Crystal **gives you an energy card** and you evolve the follower that picked you, **quick and cool**, a short line and done (not a big show). Evolving is still by giving up an energy card outside a battle (decided earlier, `DECISION-LOG.md`). **Open:** evolving asks level 8 and the tutorial's followers are level 7 today; whether the first follower starts at 8, or the tutorial's evolve skips the level, is the owner's call.
+
 **Not decided:** the Quillstones' level; the words of every line (the agent drafts, the owner approves).
 
 **Not decided (open, `OPEN-QUESTIONS.md`):** the tournament levels beyond beginner and expert, and what opens each; what a tournament's own rules can be (examples to be drafted for approval); the other cubes' and bosses' names and personalities; how the tutorial now runs, step by step (a script to be drafted for approval); what becomes of the facility's rooms, the power network, the creatures and the sewer in the new story; whether wild creatures are still fought, and why.
