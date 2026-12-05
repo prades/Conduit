@@ -47,8 +47,20 @@ const TUT_STEPS = [
     { id: "position", title: "POST YOUR FOLLOWERS", text: () => "POST TWO FOLLOWERS NEAR THE CRYSTAL: SELECT THEM AND PRESS HOLD.",
         hint: () => "HOLD POSTS A FOLLOWER IN THE ROOM IT IS IN: IT PATROLS THE ROOM AND FIGHTS ANYTHING THAT COMES IN. COME CALLS IT BACK TO YOUR SQUAD (THREE AT A TIME).", done: () => tutHeld() >= TUT.holdNeeded },
     { id: "assault", title: "DEFEND THE CRYSTAL", text: () => tutAssaultText(), hint: () => "FOLLOWERS FIGHT AND GAIN LEVELS (LEVEL " + EVOLVE_LEVEL + ": EVOLUTION). THE SENTRIES HELP: THEY RUN ON THE CRYSTAL'S POWER.", done: () => !!_fp.tut.script.assault && _fp.tut.script.assault.over },
-    { id: "evolve", title: "EVOLVE A FOLLOWER", text: () => "A FOLLOWER EVOLVES AT LEVEL " + EVOLVE_LEVEL + ".", hint: () => "KEEP IT FIGHTING. THE BAR UNDER ITS HEALTH IS ITS XP.", done: () => followers.some(f => f && f.evolved) },
+    { id: "evolve", title: "EVOLVE A FOLLOWER", text: () => tutEvolveText(), hint: () => "KEEP IT FIGHTING. THE BAR UNDER ITS HEALTH IS ITS XP." + (tutSacrifice() ? " AT LEVEL " + EVOLVE_LEVEL + ", EVOLVE IT FROM THE ROSTER OR ITS SQUAD CARD." : ""), done: () => followers.some(f => f && f.evolved) },
 ];
+// EVOLVING BY SACRIFICE (build 2026-11-17ga; the owner, 2026-12-05: "Add a line when one is ready"): in the Instinct game nothing evolves on its own (js/energy.js energyEvolve: at level 8 or above you give up an
+// energy card from your stock for it), so the EVOLVE step would wait for ever on a follower that is ready. Its words point you to EVOLVE on the roster as soon as one is ready (the objective reads them live), and
+// the Crystal says so once (tutEvolveReadyTick). Without a card in the stock it says where they come from. The old game's words stay as they were.
+function tutSacrifice() { return typeof energySacrificeOn === "function" && energySacrificeOn(); }
+function tutEvolveReady() { return tutSacrifice() && typeof energyEvolveReady === "function" ? followers.find(f => f && !f.dead && !f.evolved && energyEvolveReady(f)) || null : null; }
+function tutEvolveText() {
+    if (!tutSacrifice()) return "A FOLLOWER EVOLVES AT LEVEL " + EVOLVE_LEVEL + ".";
+    const f = tutEvolveReady(); if (!f) return "A FOLLOWER EVOLVES AT LEVEL " + EVOLVE_LEVEL + " FOR AN ENERGY CARD YOU GIVE UP.";
+    const who = typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "A FOLLOWER", held = typeof energyHeld === "function" ? energyHeld().length : 1;
+    return held ? who + " IS READY: OPEN THE ROSTER (BOTTOM BAR) AND TAP EVOLVE ON ITS CARD, THEN AN ENERGY CARD TO GIVE UP FOR GOOD. IT TAKES THAT ELEMENT." : who + " IS READY, BUT YOU HOLD NO ENERGY CARD TO GIVE UP: THEY COME IN PACKS.";
+}
+function tutEvolveReadyTick() { if (tutEvolveReady()) _tutSay("evolve:ready", tutEvolveText(), "#9dffb6"); }
 
 // AFTER the tutorial, once a class is chosen: the class's own objective (earn its perk at its station). Classes are given only when the tutorial is finished. It is the first step of the class's stage (below).
 const TUT_CLASS_STEP = { id: "perk", title: "GET YOUR GEAR", text: () => ({ gunslinger: "FIND THE MACHINE GUN: THE WEAPON LOCKER IN THE ARMORY (THE ARENA'S WEST DOOR, OR THE STAIRS FROM THE OBSERVATION DECK).", technomancer: "BUILD THE SPIDER MECH AT THE MECH BAY IN THE WAREHOUSE.", mutator: "WALK THROUGH TELEPORT ROOM 1 AND DOWN THE PASSAGE INTO THE EXPERIMENT LAB." }[playerClassKey] || ""),
@@ -201,7 +213,7 @@ function facilityDirectorTick() {
             }
         }
         if (A.over) S.step++;
-    } else if (st && st.id === "evolve") { /* waits for an evolution */ }
+    } else if (st && st.id === "evolve") { tutEvolveReadyTick(); /* waits for an evolution: yours, in the Instinct game */ }
     if (S.step >= TUT_STEPS.length && !S.doneAt) {   // the tutorial is finished: now, and only now, the classes are given
         S.doneAt = frame; _tutSay("complete", "◈ TUTORIAL COMPLETE", "#9dffb6");
         if (!playerClassKey && typeof classPickerOpenNow === "function" && !classPickerOpen) classPickerOpenNow();   // (the first choice: it cannot be closed, and it asks before it is made)

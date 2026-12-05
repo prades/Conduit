@@ -2172,6 +2172,13 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(/^true:true:[12]:1:QUILLSTONE · TIDAL SURGE · [12] (ENEMY|ENEMIES)$/.test(r.surge), 'TIDAL SURGE: ' + r.surge);
         same(r.virHit, 'true:3', "VIRULENCE: the Mage's hit poisoned"); same(r.virRound, '2:0:2', 'a turn of VIRULENCE gone with the round; BACKWASH ended');
     });
+    check('SPLASH soaks the enemies beside the one struck (build 2026-11-17ga, found by the tactic trial: the shape rule on statuses, cardBattleStatusOk, refused them during the hit, so SPLASH soaked nobody); the rule still holds for a status that is not a tactic card\'s', () => {
+        const r = J(`(function(){ const o = {}; const { f, a } = __tc(['splash']); const b = __foe2(a); a.soaked = 0; b.soaked = 0; o.place = cardBattlePlay(f, 'chance', 'splash', a) + ':' + _cbHexDist(a, b); cardBattleEndTurn(); __playOut();
+            o.soak = [a.soaked > 0, b.soaked > 0, b.soaked]; o.free = _cb.tcFree === false;
+            _cb.turn = { who: 'act', f, kind: 'basic', shape: { maskSet: new Set([a]) } }; o.rule = [cardBattleStatusOk(a), cardBattleStatusOk(b), _cbTcStatus(b, 'poison', 1), b.toxicWeakened > 0]; _cb.turn = null; return o; })()`);
+        same(r.place, 'true:1', 'SPLASH placed, the second enemy beside the first'); same(JSON.stringify(r.soak), JSON.stringify([false, true, 120]), 'the neighbour soaked 2 turns, the one struck not'); same(r.free, true, 'the flag left up');
+        same(JSON.stringify(r.rule), JSON.stringify([true, false, true, true]), "the shape rule stands for anything else; a tactic card's status goes through");
+    });
     check('a second action point: ADRENALINE on the Brawler (1 fire + 2) and DOUBLE TIME on the Mage (1 electric + 2) let each be given two orders, both played out; a third is refused; one taken back gives the point back; the chip and the count read it; the hand is discarded when the round ends (energy too, rule 9\'s card placed first); the robots\' side unchanged', () => {
         const r = J(`(function(){ const o = {}; const { f, g, h, a } = __tc(['adrenaline', 'double_time', 'cover']); _cb.en.hand = ['fire', 'ice'];
             o.adrNo = cardBattlePlay(g, 'chance', 'adrenaline', null) + ':' + (_cb.say ? _cb.say.text : ''); o.adr = cardBattlePlay(f, 'chance', 'adrenaline', null) + ':' + f._cbExtra + ':' + _cb.acted.has(f) + ':' + cardBattleEnergyOf(f).length;

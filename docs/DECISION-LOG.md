@@ -14,6 +14,16 @@ This is the index for significant approved design and technical decisions. Detai
 
 Decisions made before 2026-11-01's framework have not been migrated: their rules remain in the current feature documents, `CHANGELOG.md` and `OPEN-QUESTIONS.md`. The entries below start with the framework itself and the card decisions made the same day; add new ones as the framework is used.
 
+## DECISION: The open questions of 2026-12-05: evolving's readings stand, the tutorial says when a follower is ready, the tactic cards get a measured trial, the cube's options are drafted for the owner's pick, the prototype is dropped
+
+- **Date:** 2026-12-05 (asked in two question boxes after step 6) · **Branch/build:** `claude/zen-cerf-3m8mq5`, build `2026-11-17ga`
+- **Status:** the owner's answers approved; **implemented** where they called for a build (the tutorial's line, `tests/facilityplay.js`; the trial, `tools/tactic-trial.js`); **proposed** where they called for a draft (`INSTINCT-BATTLES.md` §5d, §11.12). One conflict open (below).
+- **Context:** `INSTINCT-BATTLES.md` §11 held eight open questions after steps 5 and 6; the owner asked to be prompted with them ("Prompt me the latest open questions").
+- **Decisions** (`DEALT-CARDS.md` §6.4.76 to 81): evolving by sacrifice is **the player's choice of when, outside a battle only**, and **the tutorial adds a line when a follower is ready**; the attack cards are **the twist on the next basic hit** (confirming §6.4.74); the seventeen cards' numbers get **a measured trial now**, the agent then proposing numbers; the cube's options: **the agent drafts, the owner picks** (levels, costs, the tap, the panel, the class screen, with pictures); the Player cards' draft was **already approved** (§6.4.73); the Notion page's battle prototype is **dropped**.
+- **Alternatives** (not taken): evolving on its own at level 8, or asked once; evolving in a battle; the starters keeping their elements; an attack card as a free hit of its own; keeping the numbers until a playtest; building the cube's frame first with stand-in options.
+- **Open:** the option chosen for the attack cards was worded "kept across rounds", against §6.4.75's "it won't save it for the next round", which is built; the build stands until the owner says.
+- **Docs/code:** `INSTINCT-BATTLES.md` §5d, §9.8, §11; `DEALT-CARDS.md` §6.4.76 to 81; `TUTORIAL.md`; `DEVELOPMENT-FRAMEWORK.md` (the tool); `CHANGELOG.md` 2026-12-05; `js/tutorial.js`, `tools/tactic-trial.js`, `design/tactic-trial.json`, `js/cardbattle.js` (SPLASH), `design/battle/cube-options-tap.png`, `cube-options-panel.png`.
+
 ## DECISION: In the Instinct game a follower is evolved by giving up an energy card from the stock at level 8 or above; no energy slots
 
 - **Date:** 2026-12-01 (the owner's rule), 2026-12-05 (built) · **Branch/build:** `claude/zen-cerf-3m8mq5`, build `2026-11-17fx` (Instinct's step 6)
