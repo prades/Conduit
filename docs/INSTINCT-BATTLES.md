@@ -431,6 +431,12 @@ Each subclass keeps its damage row (`COMBAT.md` §7) and gets **a trait of its o
 - **Not in step 4:** CRUSHING TIDE and the new kinds (step 5); packs with tactic cards (step 5: today a run cannot gain any); the STYLE cards about the old deal (LUCKY DRAW, SLEIGHT, STACKED DECK, SECOND WIND, FINISHER: inert with the deck, to be re-read at step 5); trading or buying energy cards for a deck beyond the stock; **the robots' side** (`FACILITY-CIRCUIT.md` §4, RI: a robot's forms have no deck and no tactic cards).
 - **The round opens on you** (§2.4 rule 13a; the owner's direction relayed by the Circuit session, 2026-12-04): with the deck, YOU is first in the band and the pop-up opens on your column: the energy hand and the tactic chips, each chip read as the follower who can play it reads it (none can: as one of its class does), and the cube's own cards beside them (SHOOT, SMASH, the serum; with none, no HOLD card). A chip from there dropped on one of yours is that one's; over the fight it says `DROP IT ON ONE OF YOURS`. A follower's chip tapped shows that one; YOU tapped comes back; the pop-up stays on your column after an order given from it. `?instinct=off`: as before, the first follower.
 - **Pictures:** `design/battle/deck-you.png` (the round opened on YOU: the hand in your column, FOCUS given to the Mage from it), `design/battle/deck-hand.png` (the Brawler's column: the strip, HEAVY BLOW held as ORDER 1), `design/battle/deck-builder.png` (the DECKS menu's builder).
+- **Where step 4 as built differs from the owner's later answers of 2026-12-04** (`DEALT-CARDS.md` §6.4.69, §6.4.70; recorded on branch `claude/start-game-project-HSh7Z` while step 4 was being built; **to be brought in line, not yet changed**):
+  - a tactic card is **free to place**: it costs its energy, not the follower's action point (as built: a tactic card held as an order is that follower's action);
+  - a card from the hand **takes effect at once**; only attacks and moves wait for END TURN (as built: a tactic card is held as an order and plays out with the rest);
+  - **the hand is discarded when your round ends**, an unplaced energy card attached by the game to the highest-level creature (as built: the hand is kept, up to 6 of each);
+  - **SHUFFLE costs the cube's option for the round** (as built: it is a follower's action);
+  - the cube's cards are its **four class options**, opened from its head and paid with its three power levels (§5d; as built: SHOOT, SMASH and the serum beside the hand).
 
 ## 10. Verification record
 | Check | Result | Evidence / notes |
