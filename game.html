@@ -1763,6 +1763,7 @@
     #cbScreen #cbEnd { display: none; width: 100%; margin-top: 8px; height: 48px; border: 2px solid #ffe733; background: linear-gradient(180deg, #3a3310, #14110a); color: #fff; font: italic 900 20px/1 var(--neo-font); letter-spacing: 0.14em; cursor: pointer; }
     #cbScreen #cbEnd:active { background: #ffe733; color: #10151d; }
     #cbScreen .cb-card.queued { box-shadow: inset 0 0 0 2px #ffe733; opacity: 0.85; } #cbScreen .cb-card.queued .cb-st { background: #ffe733; color: #070b16; }
+    #cbScreen .cb-card.placed { box-shadow: inset 0 0 0 2px #ffe733; opacity: 0.92; cursor: pointer; } #cbScreen .cb-card.placed .cb-st { background: #ffe733; color: #070b16; }   /* a tactic card placed on it, tapped to take back (TAKING A TACTIC CARD BACK) */
     /* ENERGY IN THE HAND (build 2026-11-17fs; js/cardbattle.js): the hand of energy cards in the column, and a follower's energy as pips */
     #cbScreen .cb-enh { display: flex; align-items: center; gap: 5px; height: 30px; margin: 3px 0 4px; }
     #cbScreen .cb-enl { font: 700 9px/1 monospace; color: #9fb0d6; letter-spacing: 0.12em; margin-right: 2px; } #cbScreen .cb-enn { font: 700 9px/1 monospace; color: #5a6a8a; letter-spacing: 0.08em; }
@@ -1838,11 +1839,25 @@
     #cbScreen #cbFan .cd-face > .cd-chip.en.tab { left: -14px; right: auto; padding: 5px 12px 5px 14px; border: 2px solid var(--c); clip-path: none; }
     /* what the card asks now (its cost, FREE, whose card it is, its order), as a tab over its top edge */
     #cbScreen #cbFan .cf-st { position: absolute; left: 26px; right: 26px; top: -16px; height: 26px; display: flex; align-items: center; justify-content: center; font: italic 900 15px/1 var(--neo-font); font-style: italic; letter-spacing: 0.06em; color: #070b16; background: var(--k); clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); white-space: nowrap; overflow: hidden; }
+    #cbScreen #cbFan .cf-st.cf-long { font-size: 11px; letter-spacing: 0.02em; }   /* a long tab (2 ENERGY · 1 FROM HAND, a class's card) in a smaller face, not cut */
     #cbScreen #cbFan .cf-card.wait .cf-st { background: #1a2238; color: #c8d4ee; border: 1px solid var(--k); }
     #cbScreen #cbFan .cf-card.queued .cf-st { background: #ffe733; color: #070b16; }
     /* SHUFFLE (nobody's card) and the shown one's own cards: their battle look made big */
     #cbScreen #cbFan .cf-plain, #cbScreen #cbFan .cf-own { display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; padding: 18px 16px 60px 20px; background: linear-gradient(160deg, #16224a, #0b1124 55%, #05070f); border: 3px solid var(--k); clip-path: polygon(26px 0, 100% 0, 100% 100%, 0 100%, 0 26px); overflow: hidden; }
     #cbScreen #cbFan .cf-own .cb-art { position: absolute; inset: 0; background-size: cover; background-position: center 30%; }
+    #cbScreen #cbFan .cf-own.art::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 64%; background: linear-gradient(180deg, transparent, rgba(5,7,15,0.94) 50%); }   /* (the words read over the picture) */
+    #cbScreen #cbFan .cf-own.art > :not(.cb-art) { position: relative; z-index: 1; } #cbScreen #cbFan .cf-own.cf-lent .cb-ico { display: none; }
+    /* THE SWITCH (js/cardfan.js cardFanFlip): a grey card at the fan's end, its arrow and the set it shows */
+    /* THE SWITCH (js/cardfan.js): a shadowy card in the screen's greyed-out bottom-right corner (the owner, 2026-12-05: "that side of the screen would be grayed out and it would have a shadowy card there") */
+    #cbScreen #cbFan .cf-shade { position: fixed; right: 0; bottom: 0; width: 380px; height: 520px; pointer-events: none; z-index: 30; background: radial-gradient(ellipse 100% 100% at 100% 100%, rgba(2,4,10,0.9) 0%, rgba(2,4,10,0.7) 40%, rgba(2,4,10,0) 100%); }
+    #cbScreen #cbFan .cf-flip { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 0 18px; text-align: center; color: rgba(220,230,250,0.7); background: rgba(8,11,22,0.55); border: 2px solid rgba(190,205,235,0.16); clip-path: polygon(26px 0, 100% 0, 100% 100%, 0 100%, 0 26px); filter: drop-shadow(0 12px 22px rgba(0,0,0,0.8)); cursor: pointer; z-index: 31 !important; }
+    #cbScreen #cbFan .cf-flip .cf-ar { font: normal 900 70px/1 var(--neo-font); color: rgba(235,242,255,0.72); }
+    #cbScreen #cbFan .cf-flip b { font: italic 900 30px/1.05 var(--neo-font); letter-spacing: 0.04em; color: rgba(235,242,255,0.72); }
+    #cbScreen #cbFan .cf-flip small { font: 700 13px/1 monospace; letter-spacing: 0.14em; color: rgba(170,185,215,0.6); }
+    /* shown anew: the cards rise in one after another (js/cardfan.js CARD_FAN.pop) */
+    #cbScreen #cbFan .cf-card.cf-pop { animation: cfPop 0.34s cubic-bezier(0.2, 1.35, 0.4, 1) var(--d, 0ms) both; }
+    @keyframes cfPop { from { top: 110px; opacity: 0; } to { top: 0; opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { #cbScreen #cbFan .cf-card.cf-pop { animation: none; } }
     #cbScreen #cbFan :is(.cf-own, .cf-plain) .cb-tag { margin-top: auto; font-size: 14px; } #cbScreen #cbFan :is(.cf-own, .cf-plain) .cb-nm, #cbScreen #cbFan .cf-plain b { font-size: 26px; border-left-width: 5px; padding-left: 8px; }
     #cbScreen #cbFan :is(.cf-own, .cf-plain) .cb-fx { font-size: 15px; -webkit-line-clamp: 5; } #cbScreen #cbFan :is(.cf-own, .cf-plain) :is(.cb-rc, small) { font-size: 13px; }
     #cbScreen #cbFan .cf-own .cb-meter { height: 9px; } #cbScreen #cbFan .cf-own .cb-st { height: 44px; font-size: 22px; left: 4px; right: 4px; bottom: 4px; }
@@ -1873,6 +1888,8 @@
     @keyframes cfSpin { to { transform: rotate(360deg); } }
     @keyframes cfFlick { 50% { opacity: 0.2; } }
     @keyframes cfOrb { 50% { box-shadow: 0 0 16px var(--e), 0 0 4px #fff; } }
+    #cbScreen #cbFan .cf-chip[data-i] { touch-action: none; } #cbScreen #cbFan .cf-chip.lifted { opacity: 0.45; }   /* (DRAG THE ROSTER PLATE TO MOVE: a finger's drag is the game's, not the page's) */
+    #cbScreen .cb-plate-ghost { background: var(--k); clip-path: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0 50%); filter: drop-shadow(0 6px 10px rgba(0,0,0,0.5)); } #cbScreen .cb-plate-ghost canvas { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); background: #0b1326; clip-path: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0 50%); }
     #cbScreen #cbFan .cf-chip.now .cf-pl { background: linear-gradient(100deg, #4a4212, #15130a 75%); border-color: #ffe733; } #cbScreen #cbFan .cf-chip.now { filter: drop-shadow(0 0 10px rgba(255,231,51,0.6)); transform: translateX(16px) scale(1.08); margin: 12px 0 6px; z-index: 2; }   /* (the one picked pokes out, bigger: the owner, 2026-12-05) */ #cbScreen #cbFan .cf-chip { transform-origin: 0 50%; transition: transform 0.18s ease-out; }
     #cbScreen #cbFan .cf-chip:is(.done, .held) { opacity: 0.6; text-decoration: none; } #cbScreen #cbFan .cf-chip.down { opacity: 0.35; filter: grayscale(0.8); }
     /* a card of the fan picked up: the tile-sized card under the finger, its face shrunk into it */
@@ -2786,7 +2803,7 @@ function _showError(msg) {
 // an old cached js/config.js ("Attempted to assign to readonly property").
 // Change this, the ?v= on every script tag and BUILD_VERSION in js/config.js
 // together (tests/boot.js checks they agree): `node tools/stamp.js <build>`.
-window.__PAGE_BUILD = "2026-11-17gm";
+window.__PAGE_BUILD = "2026-11-17gs";
 window.__bootFailed = [];
 window.addEventListener("error", function (e) {
     var t = e && e.target;
@@ -2822,123 +2839,123 @@ if (!CanvasRenderingContext2D.prototype.roundRect) {
 </script>
 
 <!-- Game scripts — load order matters (globals first, logic last) -->
-<script src="js/config.js?v=2026-11-17gm"></script>
-<script src="js/imgmap.js?v=2026-11-17gm"></script>
-<script src="js/icons.js?v=2026-11-17gm"></script>
-<script src="js/uikit.js?v=2026-11-17gm"></script>
-<script src="js/traits.js?v=2026-11-17gm"></script>
-<script src="js/elements.js?v=2026-11-17gm"></script>
-<script src="js/damage.js?v=2026-11-17gm"></script>
-<script src="js/combat.js?v=2026-11-17gm"></script>
-<script src="js/species.js?v=2026-11-17gm"></script>
-<script src="js/levels.js?v=2026-11-17gm"></script>
-<script src="js/status.js?v=2026-11-17gm"></script>
-<script src="js/helpers.js?v=2026-11-17gm"></script>
-<script src="js/predator.js?v=2026-11-17gm"></script>
-<script src="js/abilities.js?v=2026-11-17gm"></script>
-<script src="js/commands.js?v=2026-11-17gm"></script>
-<script src="js/npc.js?v=2026-11-17gm"></script>
-<script src="js/formation.js?v=2026-11-17gm"></script>
-<script src="js/draw.js?v=2026-11-17gm"></script>
-<script src="js/beetle3d.js?v=2026-11-17gm"></script>
-<script src="js/bugs3d.js?v=2026-11-17gm"></script>
-<script src="js/rolypoly.js?v=2026-11-17gm"></script>
-<script src="js/larva.js?v=2026-11-17gm"></script>
-<script src="js/settings.js?v=2026-11-17gm"></script>
-<script src="js/alarm.js?v=2026-11-17gm"></script>
-<script src="js/drops.js?v=2026-11-17gm"></script>
-<script src="js/clone.js?v=2026-11-17gm"></script>
-<script src="js/bonds.js?v=2026-11-17gm"></script>
-<script src="js/evopack.js?v=2026-11-17gm"></script>
-<script src="js/evolution.js?v=2026-11-17gm"></script>
-<script src="js/cardicons.js?v=2026-11-17gm"></script>
-<script src="js/cards.js?v=2026-11-17gm"></script>
-<script src="js/energy.js?v=2026-11-17gm"></script>
-<script src="js/decks.js?v=2026-11-17gm"></script>
-<script src="js/cardart.js?v=2026-11-17gm"></script>
-<script src="js/hdsprites.js?v=2026-11-17gm"></script>
-<script src="js/fx3d.js?v=2026-11-17gm"></script>
-<script src="js/firebombs.js?v=2026-11-17gm"></script>
-<script src="js/hazards.js?v=2026-11-17gm"></script>
-<script src="js/moves.js?v=2026-11-17gm"></script>
-<script src="js/hudgems.js?v=2026-11-17gm"></script>
-<script src="js/commandcenter.js?v=2026-11-17gm"></script>
-<script src="js/energygem.js?v=2026-11-17gm"></script>
-<script src="js/cardsui.js?v=2026-11-17gm"></script>
-<script src="js/unitinfo.js?v=2026-11-17gm"></script>
-<script src="js/infodex.js?v=2026-11-17gm"></script>
-<script src="js/classes.js?v=2026-11-17gm"></script>
-<script src="js/playergear.js?v=2026-11-17gm"></script>
-<script src="js/inventory.js?v=2026-11-17gm"></script>
-<script src="js/weapons.js?v=2026-11-17gm"></script>
-<script src="js/mutator.js?v=2026-11-17gm"></script>
-<script src="js/redeem.js?v=2026-11-17gm"></script>
-<script src="js/specimen.js?v=2026-11-17gm"></script>
-<script src="js/serum.js?v=2026-11-17gm"></script>
-<script src="js/potion.js?v=2026-11-17gm"></script>
-<script src="js/playercombat.js?v=2026-11-17gm"></script>
-<script src="js/battleview.js?v=2026-11-17gm"></script>
-<script src="js/cardbattle.js?v=2026-11-17gm"></script>
-<script src="js/cardshapes.js?v=2026-11-17gm"></script>
-<script src="js/cardults.js?v=2026-11-17gm"></script>
-<script src="js/cubeoptions.js?v=2026-11-17gm"></script>
-<script src="js/cardfan.js?v=2026-11-17gm"></script>
-<script src="js/coreframes.js?v=2026-11-17gm"></script>
-<script src="js/corehud.js?v=2026-11-17gm"></script>
-<script src="js/technomancer.js?v=2026-11-17gm"></script>
-<script src="js/playercards.js?v=2026-11-17gm"></script>
-<script src="js/stations.js?v=2026-11-17gm"></script>
-<script src="js/facilityportals.js?v=2026-11-17gm"></script>
-<script src="js/tutorial.js?v=2026-11-17gm"></script>
-<script src="js/dialogue.js?v=2026-11-17gm"></script>
-<script src="js/questbox.js?v=2026-11-17gm"></script>
-<script src="js/sewerdungeonmap.js?v=2026-11-17gm"></script>
-<script src="js/hexfloormap.js?v=2026-11-17gm"></script>
-<script src="js/facilitymap.js?v=2026-11-17gm"></script>
-<script src="js/facilitygrow.js?v=2026-11-17gm"></script>
-<script src="js/facility.js?v=2026-11-17gm"></script>
-<script src="js/attract.js?v=2026-11-17gm"></script>
-<script src="js/facilitysave.js?v=2026-11-17gm"></script>
-<script src="js/facilityplay.js?v=2026-11-17gm"></script>
-<script src="js/facilitydecor.js?v=2026-11-17gm"></script>
-<script src="js/nestways.js?v=2026-11-17gm"></script>
-<script src="js/chests.js?v=2026-11-17gm"></script>
-<script src="js/circuit.js?v=2026-11-17gm"></script>
-<script src="js/propatlas.js?v=2026-11-17gm"></script>
-<script src="js/propsprites.js?v=2026-11-17gm"></script>
-<script src="js/caveatlas.js?v=2026-11-17gm"></script>
-<script src="js/caverubble.js?v=2026-11-17gm"></script>
-<script src="js/cavewalls.js?v=2026-11-17gm"></script>
-<script src="js/facilitystyle.js?v=2026-11-17gm"></script>
-<script src="js/facilitystyleall.js?v=2026-11-17gm"></script>
-<script src="js/facilitysewers.js?v=2026-11-17gm"></script>
-<script src="js/facilitynet.js?v=2026-11-17gm"></script>
-<script src="js/population.js?v=2026-11-17gm"></script>
-<script src="js/facilityspawn.js?v=2026-11-17gm"></script>
-<script src="js/crystalpower.js?v=2026-11-17gm"></script>
-<script src="js/antraids.js?v=2026-11-17gm"></script>
-<script src="js/breeding.js?v=2026-11-17gm"></script>
-<script src="js/party.js?v=2026-11-17gm"></script>
-<script src="js/squadfly.js?v=2026-11-17gm"></script>
-<script src="js/techabilities.js?v=2026-11-17gm"></script>
-<script src="js/fluxmove.js?v=2026-11-17gm"></script>
-<script src="js/fluxlab.js?v=2026-11-17gm"></script>
-<script src="js/testchamber.js?v=2026-11-17gm"></script>
-<script src="js/showcase.js?v=2026-11-17gm"></script>
-<script src="js/puzzles.js?v=2026-11-17gm"></script>
-<script src="js/quests.js?v=2026-11-17gm"></script>
-<script src="js/bosses.js?v=2026-11-17gm"></script>
-<script src="js/conversion.js?v=2026-11-17gm"></script>
-<script src="js/sidequest.js?v=2026-11-17gm"></script>
-<script src="js/facilitytutorial.js?v=2026-11-17gm"></script>
-<script src="js/gunfire.js?v=2026-11-17gm"></script>
-<script src="js/targeting.js?v=2026-11-17gm"></script>
-<script src="js/toolbox.js?v=2026-11-17gm"></script>
-<script src="js/mixtool.js?v=2026-11-17gm"></script>
-<script src="js/radialmenu.js?v=2026-11-17gm"></script>
-<script src="js/input.js?v=2026-11-17gm"></script>
-<script src="js/game.js?v=2026-11-17gm"></script>
-<script src="js/view3d.js?v=2026-11-17gm"></script>
+<script src="js/config.js?v=2026-11-17gs"></script>
+<script src="js/imgmap.js?v=2026-11-17gs"></script>
+<script src="js/icons.js?v=2026-11-17gs"></script>
+<script src="js/uikit.js?v=2026-11-17gs"></script>
+<script src="js/traits.js?v=2026-11-17gs"></script>
+<script src="js/elements.js?v=2026-11-17gs"></script>
+<script src="js/damage.js?v=2026-11-17gs"></script>
+<script src="js/combat.js?v=2026-11-17gs"></script>
+<script src="js/species.js?v=2026-11-17gs"></script>
+<script src="js/levels.js?v=2026-11-17gs"></script>
+<script src="js/status.js?v=2026-11-17gs"></script>
+<script src="js/helpers.js?v=2026-11-17gs"></script>
+<script src="js/predator.js?v=2026-11-17gs"></script>
+<script src="js/abilities.js?v=2026-11-17gs"></script>
+<script src="js/commands.js?v=2026-11-17gs"></script>
+<script src="js/npc.js?v=2026-11-17gs"></script>
+<script src="js/formation.js?v=2026-11-17gs"></script>
+<script src="js/draw.js?v=2026-11-17gs"></script>
+<script src="js/beetle3d.js?v=2026-11-17gs"></script>
+<script src="js/bugs3d.js?v=2026-11-17gs"></script>
+<script src="js/rolypoly.js?v=2026-11-17gs"></script>
+<script src="js/larva.js?v=2026-11-17gs"></script>
+<script src="js/settings.js?v=2026-11-17gs"></script>
+<script src="js/alarm.js?v=2026-11-17gs"></script>
+<script src="js/drops.js?v=2026-11-17gs"></script>
+<script src="js/clone.js?v=2026-11-17gs"></script>
+<script src="js/bonds.js?v=2026-11-17gs"></script>
+<script src="js/evopack.js?v=2026-11-17gs"></script>
+<script src="js/evolution.js?v=2026-11-17gs"></script>
+<script src="js/cardicons.js?v=2026-11-17gs"></script>
+<script src="js/cards.js?v=2026-11-17gs"></script>
+<script src="js/energy.js?v=2026-11-17gs"></script>
+<script src="js/decks.js?v=2026-11-17gs"></script>
+<script src="js/cardart.js?v=2026-11-17gs"></script>
+<script src="js/hdsprites.js?v=2026-11-17gs"></script>
+<script src="js/fx3d.js?v=2026-11-17gs"></script>
+<script src="js/firebombs.js?v=2026-11-17gs"></script>
+<script src="js/hazards.js?v=2026-11-17gs"></script>
+<script src="js/moves.js?v=2026-11-17gs"></script>
+<script src="js/hudgems.js?v=2026-11-17gs"></script>
+<script src="js/commandcenter.js?v=2026-11-17gs"></script>
+<script src="js/energygem.js?v=2026-11-17gs"></script>
+<script src="js/cardsui.js?v=2026-11-17gs"></script>
+<script src="js/unitinfo.js?v=2026-11-17gs"></script>
+<script src="js/infodex.js?v=2026-11-17gs"></script>
+<script src="js/classes.js?v=2026-11-17gs"></script>
+<script src="js/playergear.js?v=2026-11-17gs"></script>
+<script src="js/inventory.js?v=2026-11-17gs"></script>
+<script src="js/weapons.js?v=2026-11-17gs"></script>
+<script src="js/mutator.js?v=2026-11-17gs"></script>
+<script src="js/redeem.js?v=2026-11-17gs"></script>
+<script src="js/specimen.js?v=2026-11-17gs"></script>
+<script src="js/serum.js?v=2026-11-17gs"></script>
+<script src="js/potion.js?v=2026-11-17gs"></script>
+<script src="js/playercombat.js?v=2026-11-17gs"></script>
+<script src="js/battleview.js?v=2026-11-17gs"></script>
+<script src="js/cardbattle.js?v=2026-11-17gs"></script>
+<script src="js/cardshapes.js?v=2026-11-17gs"></script>
+<script src="js/cardults.js?v=2026-11-17gs"></script>
+<script src="js/cubeoptions.js?v=2026-11-17gs"></script>
+<script src="js/cardfan.js?v=2026-11-17gs"></script>
+<script src="js/coreframes.js?v=2026-11-17gs"></script>
+<script src="js/corehud.js?v=2026-11-17gs"></script>
+<script src="js/technomancer.js?v=2026-11-17gs"></script>
+<script src="js/playercards.js?v=2026-11-17gs"></script>
+<script src="js/stations.js?v=2026-11-17gs"></script>
+<script src="js/facilityportals.js?v=2026-11-17gs"></script>
+<script src="js/tutorial.js?v=2026-11-17gs"></script>
+<script src="js/dialogue.js?v=2026-11-17gs"></script>
+<script src="js/questbox.js?v=2026-11-17gs"></script>
+<script src="js/sewerdungeonmap.js?v=2026-11-17gs"></script>
+<script src="js/hexfloormap.js?v=2026-11-17gs"></script>
+<script src="js/facilitymap.js?v=2026-11-17gs"></script>
+<script src="js/facilitygrow.js?v=2026-11-17gs"></script>
+<script src="js/facility.js?v=2026-11-17gs"></script>
+<script src="js/attract.js?v=2026-11-17gs"></script>
+<script src="js/facilitysave.js?v=2026-11-17gs"></script>
+<script src="js/facilityplay.js?v=2026-11-17gs"></script>
+<script src="js/facilitydecor.js?v=2026-11-17gs"></script>
+<script src="js/nestways.js?v=2026-11-17gs"></script>
+<script src="js/chests.js?v=2026-11-17gs"></script>
+<script src="js/circuit.js?v=2026-11-17gs"></script>
+<script src="js/propatlas.js?v=2026-11-17gs"></script>
+<script src="js/propsprites.js?v=2026-11-17gs"></script>
+<script src="js/caveatlas.js?v=2026-11-17gs"></script>
+<script src="js/caverubble.js?v=2026-11-17gs"></script>
+<script src="js/cavewalls.js?v=2026-11-17gs"></script>
+<script src="js/facilitystyle.js?v=2026-11-17gs"></script>
+<script src="js/facilitystyleall.js?v=2026-11-17gs"></script>
+<script src="js/facilitysewers.js?v=2026-11-17gs"></script>
+<script src="js/facilitynet.js?v=2026-11-17gs"></script>
+<script src="js/population.js?v=2026-11-17gs"></script>
+<script src="js/facilityspawn.js?v=2026-11-17gs"></script>
+<script src="js/crystalpower.js?v=2026-11-17gs"></script>
+<script src="js/antraids.js?v=2026-11-17gs"></script>
+<script src="js/breeding.js?v=2026-11-17gs"></script>
+<script src="js/party.js?v=2026-11-17gs"></script>
+<script src="js/squadfly.js?v=2026-11-17gs"></script>
+<script src="js/techabilities.js?v=2026-11-17gs"></script>
+<script src="js/fluxmove.js?v=2026-11-17gs"></script>
+<script src="js/fluxlab.js?v=2026-11-17gs"></script>
+<script src="js/testchamber.js?v=2026-11-17gs"></script>
+<script src="js/showcase.js?v=2026-11-17gs"></script>
+<script src="js/puzzles.js?v=2026-11-17gs"></script>
+<script src="js/quests.js?v=2026-11-17gs"></script>
+<script src="js/bosses.js?v=2026-11-17gs"></script>
+<script src="js/conversion.js?v=2026-11-17gs"></script>
+<script src="js/sidequest.js?v=2026-11-17gs"></script>
+<script src="js/facilitytutorial.js?v=2026-11-17gs"></script>
+<script src="js/gunfire.js?v=2026-11-17gs"></script>
+<script src="js/targeting.js?v=2026-11-17gs"></script>
+<script src="js/toolbox.js?v=2026-11-17gs"></script>
+<script src="js/mixtool.js?v=2026-11-17gs"></script>
+<script src="js/radialmenu.js?v=2026-11-17gs"></script>
+<script src="js/input.js?v=2026-11-17gs"></script>
+<script src="js/game.js?v=2026-11-17gs"></script>
+<script src="js/view3d.js?v=2026-11-17gs"></script>
 <script>
 // ── BOOT CHECK ────────────────────────────────────────────
 // Every file above must have arrived and run before init.js starts the game.
@@ -2993,7 +3010,7 @@ if (!CanvasRenderingContext2D.prototype.roundRect) {
     document.body.appendChild(d);
 })();
 </script>
-<script src="js/init.js?v=2026-11-17gm"></script>
+<script src="js/init.js?v=2026-11-17gs"></script>
 
 </body>
 </html>

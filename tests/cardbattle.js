@@ -1987,6 +1987,24 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.seq, '2 0', 'the third follower first, then the first: the order given'); same(r.hit, true, 'the blows landed'); same(r.ticks, 1, 'the pair of fire attacks: a tick, as they played'); same(r.gActed, true, 'the unordered one has lost its turn'); same(r.after, 'foe', 'then the enemies\' turn'); same(r.orders, 0, 'no order left'); same(r.endAgain, false, 'END TURN in theirs: nothing');
         same(r.round, 2, 'round 2'); same(r.who2, 'you', 'yours again'); same(r.acted2, 0, 'all three to order'); same(r.notYet, false, 'two of three ordered: waiting'); same(r.whoAll, 'you', 'the third given'); same(r.auto, true, 'every follower ordered: the play-out on its own'); same(r.seq2, '1 0 2', 'in the order given');
     });
+    check('THE PLANNED SQUARE (the owner, 2026-12-05: "if you move one of your creatures out of the way [...] you can then move a creature [...] within the same turn"): a MOVE ordered frees its hex for the next order and takes the one it goes to; taken back, a MOVE onto that hex goes back too; played out, each ends where it was sent', () => {
+        const r = J(`(function(){ const o = {}; const { f, a } = __plan(3); const g = followers[1]; for (const u of followers) { u.moveSpeed = u.baseMoveSpeed = 0.028; __nextTo(u, a); } a.canAct = false;
+            const K = (q) => cardHexKey(q[0], q[1]), f0 = _cbSq(f).slice(), g0 = _cbSq(g).slice(); o.dist = Math.hypot(f0[0] - g0[0], f0[1] - g0[1]) < 3;
+            const has = (u, q) => cardBattleWalkSquares(u).some(c => K(c) === K(q));
+            o.before = has(g, f0);
+            const to = cardBattleWalkSquares(f).find(c => K(c) !== K(g0) && Math.hypot(c[0] - g0[0], c[1] - g0[1]) > 1.5); o.to = !!to; if (!to) return o;
+            o.fOrd = cardBattlePlay(f, 'walk', null, { x: to[0], y: to[1], tile: true }, true); o.planned = K(_cbSq(f)) === K(to) && K(_cb.slots.get(f) ? [_cb.slots.get(f).x, _cb.slots.get(f).y] : f0) === K(f0);
+            o.after = has(g, f0); o.toTaken = !has(g, to);
+            o.gOrd = cardBattlePlay(g, 'walk', null, { x: f0[0], y: f0[1], tile: true }, true); o.n = cardBattleOrders().length;
+            o.back = cardBattleUnorder(f); o.left = cardBattleOrders().length; o.gFree = !_cb.acted.has(g);
+            cardBattlePlay(f, 'walk', null, { x: to[0], y: to[1], tile: true }, true); cardBattlePlay(g, 'walk', null, { x: f0[0], y: f0[1], tile: true }, true);
+            o.end = cardBattleEndTurn(); __playOut(); const sf = _cb.slots.get(f), sg = _cb.slots.get(g); o.fAt = !!sf && K([sf.x, sf.y]) === K(to); o.gAt = !!sg && K([sg.x, sg.y]) === K(f0); return o; })()`);
+        same(r.dist, true, 'the two near each other'); same(r.before, false, 'before: the first one\'s hex is taken'); same(r.to, true, 'a hex to send it to');
+        same(r.fOrd, true, 'its MOVE ordered'); same(r.planned, true, 'for the plan it stands where it goes; its square is unchanged until it plays'); same(r.after, true, 'after: its old hex free for the next'); same(r.toTaken, true, 'the hex it goes to taken');
+        same(r.gOrd, true, 'the second one ordered onto the hex left'); same(r.n, 2, 'two orders');
+        same(r.back, true, 'the first taken back'); same(r.left, 0, 'the MOVE onto its hex taken back too'); same(r.gFree, true, 'its action point its own again');
+        same(r.end, true, 'END TURN'); same(r.fAt, true, 'the first ends where it was sent'); same(r.gAt, true, 'the second on the hex the first left');
+    });
     check('a held attack whose target is gone when its turn comes goes to the nearest enemy in reach; none in reach, it is lost; a held MOVE walks where it was dropped; a BLOCK order holds; the turn\'s camera is drawn toward the one acting', () => {
         const r = J(`(function(){ const o = {}; const { f, a } = __plan(3); const g = followers[1], h = followers[2]; const b = __walker(a.x + 5, a.y); b.health = b.maxHealth = 1e6; b.canAct = false; a.canAct = false; _cb.foes.push(b); _cb.slots.set(b, { x: b.x, y: b.y }); __nextTo(f, a); __nextTo(g, a); __stand(h, a, 3);
             const near = cardHexNb(_cbSq(h)[0], _cbSq(h)[1])[0]; cardBattlePlay(f, 'basic', null, a, true); cardBattlePlay(g, 'basic', null, a, true); o.walk = cardBattlePlay(h, 'walk', null, { x: near[0], y: near[1], tile: true });
@@ -2061,7 +2079,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             o.on = S.on; o.name = S.name; o.decks = deckList().length; o.count = deckCount(d) + ':' + deckCount(d, 'energy') + ':' + deckCount(d, 'tactic'); o.open = E.hand.length + ':' + S.hand.length; o.pools = E.pool + ':' + S.pool; o.dealt = _cb.decks.has(f);
             o.own = Array.from(new Set(cardBattleCards(f).filter(c => !c.hand).map(c => c.kind))).join(); o.last = cardBattleCards(f).filter(c => !c.hand).pop().kind;
             _cb.tc.hand = ['block', 'heavy_blow', 'focus', 'overcharge']; o.f0 = __hand(f); __enSet(f, ['fire', 'fire']); o.f2 = __hand(f);
-            o.g0 = __hand(g); __enSet(g, ['fire', 'fire', 'fire']); o.g3 = __hand(g); __enSet(g, ['fire', 'fire', 'electric']); o.gOk = __hand(g);
+            o.g0 = __hand(g); __enSet(g, ['fire', 'fire', 'fire']); var __eh = _cb.en.hand; _cb.en.hand = []; o.g3 = __hand(g); _cb.en.hand = __eh;   /* (the hand emptied: its card would count, THE HAND PAYS TOO) */ __enSet(g, ['fire', 'fire', 'electric']); o.gOk = __hand(g);
             const h = _cbEnHandHTML(f); o.strip = /cb-tch/.test(h) && /HEAVY BLOW/.test(h) && /IN THE DECK/.test(h) && /data-kind="block"/.test(h); o.ownBlock = cardBattleCards(f).some(c => c.kind === 'block' && !c.hand);
             const chip = id => ((h.match(new RegExp('class="cb-card cb-tc ([a-z ]+)"[^>]*data-id="' + id + '"')) || [])[1] || 'none'); o.lift = chip('focus') + '/' + chip('overcharge') + '/' + chip('heavy_blow'); __enSet(g, []); o.lift0 = ((_cbEnHandHTML(f).match(/class="cb-card cb-tc ([a-z ]+)"[^>]*data-id="overcharge"/) || [])[1] || 'none');
             o.costs = [tacticCost('focus'), tacticCost('heavy_blow'), tacticCost('overcharge'), tacticCost('block'), tacticNeedsOwn('overcharge'), tacticNeedsOwn('heavy_blow'), tacticElement('heavy_blow'), tacticElement('cover')].join();
@@ -2069,9 +2087,9 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.off, 'false:true:true', 'off'); same(r.on, true, 'on'); same(r.name, 'DECK 1', 'the first deck\'s name'); same(r.decks, 1, 'one deck built'); same(r.count, '24:9:15', 'its cards: the 9 energy cards owned, the 15 starting tactic cards');
         same(r.open, '1:1', 'the opening hand'); same(r.pools, '8:14', 'the rest in the deck'); same(r.dealt, false, 'no deal of its own');
         same(r.own, 'basic,move,ult,walk', 'its own cards: no BLOCK'); same(r.last, 'walk', 'MOVE last'); same(r.ownBlock, false, 'BLOCK only from the hand');
-        same(r.f0, "block+|heavy_blow-:0/2 ENERGY!NEEDS 2 ENERGY · HAS 0|focus-:A MAGE'S CARD!A MAGE'S CARD|overcharge-:A MAGE'S CARD!A MAGE'S CARD", 'the Brawler with no energy');
+        same(r.f0, "block+|heavy_blow-:1/2 ENERGY!NEEDS 2 ENERGY · HAS 1|focus-:A MAGE'S CARD!A MAGE'S CARD|overcharge-:A MAGE'S CARD!A MAGE'S CARD", 'the Brawler with no energy, the hand\'s one energy card counting (THE HAND PAYS TOO)');
         same(r.f2, "block+|heavy_blow+:2 ENERGY|focus-:A MAGE'S CARD!A MAGE'S CARD|overcharge-:A MAGE'S CARD!A MAGE'S CARD", 'with two');
-        same(r.g0, "block+|heavy_blow-:A BRAWLER'S CARD!A BRAWLER'S CARD|focus+|overcharge-:0/3 ENERGY!NEEDS 3 ENERGY · HAS 0", 'the Mage with none');
+        same(r.g0, "block+|heavy_blow-:A BRAWLER'S CARD!A BRAWLER'S CARD|focus+|overcharge-:1/3 ENERGY!NEEDS 3 ENERGY · HAS 1", 'the Mage with none, the hand\'s one energy card counting (THE HAND PAYS TOO)');
         same(r.g3, "block+|heavy_blow-:A BRAWLER'S CARD!A BRAWLER'S CARD|focus+|overcharge-:NEEDS 1 ELECTRIC ENERGY AMONG ITS 3!NEEDS 1 ELECTRIC ENERGY AMONG ITS 3", 'three of the wrong element');
         same(r.gOk, "block+|heavy_blow-:A BRAWLER'S CARD!A BRAWLER'S CARD|focus+|overcharge+:3 ENERGY · 1 ELECTRIC", 'one electric among three');
         same(r.strip, true, 'the strip'); same(r.costs, '0,2,3,0,electric,,fire,core', 'the costs and elements');
@@ -2126,7 +2144,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             o.play = cardBattlePlay(g, 'chance', 'focus', null); o.hand = cardBattleDeckState().hand.join(); o.order = _cb.orders.length + ':' + g._cbFocus + ':' + _cb.acted.has(g); cardBattlePlay(g, 'basic', null, a);
             cardBattleEndTurn(); __playOut(); __toPick(); o.round2 = _cb.round + ':' + (_cb.popPick === player); return o; })()`);
         same(r.off, 'false:false', 'off: no YOU in the band, the pop-up on the first follower'); same(r.on, 'true:true', 'on: YOU in the band, the round opens on you');
-        same(r.you, "ready:2 ENERGY/ready:FREE/wait:0/3 ENERGY/ready:FREE", "your column's chips: HEAVY BLOW as the Brawler reads it, FOCUS as the Mage does, OVERCHARGE as the Mage does (no energy), BLOCK free"); same(r.energy, true, 'the energy hand in your column');
+        same(r.you, "ready:2 ENERGY/ready:FREE/wait:1/3 ENERGY/ready:FREE", "(THE HAND PAYS TOO: the hand's one energy card counts) your column's chips: HEAVY BLOW as the Brawler reads it, FOCUS as the Mage does, OVERCHARGE as the Mage does (no energy), BLOCK free"); same(r.energy, true, 'the energy hand in your column');
         same(r.tellMage, 'FOCUS → THUNDERHEAD', 'over the Mage'); same(r.tellBrawler, "A MAGE'S CARD", 'over the Brawler: why not');
         same(r.play, true, 'the Mage plays it'); same(r.hand, 'heavy_blow,overcharge,block', 'out of the hand'); same(r.order, '0:2:false', 'placed at once: FOCUS on it, no order, its action point its own (step 5)');
         same(r.round2, '2:true', 'round 2 opens on you again');
@@ -2363,7 +2381,16 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         const cb = rd('js/cardbattle.js'), core = rd('js/corehud.js'), fan = rd('js/cardfan.js'), html = rd('game.html');
         ok(/!\(typeof hudSlim === "function" && hudSlim\(\)\)\) ours\.push\(player\)/.test(cb), 'no enemy of a battle goes for the cube when slim');
         ok(/classList\.toggle\("core-slim", slim\)/.test(core) && /body\.core-slim #coreHud > :not\(\.core-slab\) \{ display: none !important; \}/.test(html), 'THE CORE keeps only its slab');
-        ok(/cubeOpenSet\(shown \? !cubeIsOpen\(\) : false\)/.test(fan) && /if \(!open\) for \(const s of C\.querySelectorAll\("\.cb-enh \.cb-card"\)\)/.test(fan), 'YOU\'s plate opens the four in place of the hand');
+        ok(/cubeOpenSet\(shown \? !cubeIsOpen\(\) : false\)/.test(fan) && /if \(you\) _cf\.view = open \? "own" : "hand";/.test(fan) && /if \(_cf\.view === "hand"\) for \(const s of C\.querySelectorAll\("\.cb-enh \.cb-card"\)\)/.test(fan), 'YOU\'s plate opens the four in place of the hand');
+    });
+
+    check('DRAG THE ROSTER PLATE TO MOVE (the owner, 2026-12-05: "drag the roster card to the tile [...] it will light up all the tiles that the creature can go to"; "Remove the card"): a plate is lifted only in your round, for one of yours still with its action and a pace, never the cube; the fan shows no MOVE card; a plate\'s drag lights the MOVE drag\'s tiles and is let go as a MOVE order', () => {
+        const r = J(`(function(){ const o = {}; const { f, a } = __deck(3), g = followers[1]; o.cube = cardBattleDragUnit({ clientX: 0, clientY: 0 }, player, null); _cb.acted.add(g); o.spent = cardBattleDragUnit({ clientX: 0, clientY: 0 }, g, null); _cb.acted.delete(g);
+            const T0 = _cb.turn; _cb.turn = { who: 'foe' }; o.notYours = cardBattleDragUnit({ clientX: 0, clientY: 0 }, f, null); _cb.turn = T0; o.squares = cardBattleWalkSquares(f).length; cardBattleReset(); return o; })()`);
+        same(r.cube, false, 'the cube\'s plate is not lifted'); same(r.spent, false, 'one with its order'); same(r.notYours, false, 'out of your round'); ok(r.squares > 0, 'tiles to light: ' + r.squares);
+        const fan = rd('js/cardfan.js'), cb = rd('js/cardbattle.js'), cs = rd('js/cardshapes.js');
+        ok(/s\.dataset\.kind !== "walk"\);/.test(fan), 'no MOVE card in the fan'); ok(/closest\("\.cf-chip\[data-i\]"\)/.test(fan) && /cardBattleDragUnit\(e, f, ch\)/.test(fan), 'a plate pressed and moved is lifted; a tap stays a tap');
+        ok(/_cbDrag = \{ f, kind: "walk", id: null,[^}]*plate: true \}/.test(cb), 'the lifted plate is the MOVE drag (its tiles lit, js/cardshapes.js _csDrawWalk; let go, a MOVE order)'); ok(/ctx\.globalAlpha = 0\.38 \* br/.test(cs), 'the tiles lit plainly');
     });
 
     console.log(failures ? `\n${failures} FAILING\n` : '\nall passing\n');

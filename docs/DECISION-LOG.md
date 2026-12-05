@@ -22,6 +22,24 @@ This is the index for significant approved design and technical decisions. Detai
 
 Decisions made before 2026-11-01's framework have not been migrated: their rules remain in the current feature documents, `CHANGELOG.md` and `OPEN-QUESTIONS.md`. The entries below start with the framework itself and the card decisions made the same day; add new ones as the framework is used.
 
+## DECISION: A tactic card is paid from the follower's energy and the hand's together; a placed tactic card can be taken back until END TURN
+
+- **Date:** 2026-12-05 · **Branch/build:** `claude/friendly-thompson-w581x0`, build `2026-11-17go`
+- **Status:** the owner's two asks approved; **implemented and verified** (`tests/cardfan.js`, `tests/cardbattle.js`); the readings below the agent's, **provisional** (`INSTINCT-BATTLES.md` §11.15).
+- **Context:** a tactic card was paid only from the energy on the follower it went on, so one energy on a follower and one in the hand could not pay a card of 2; and a card once placed could not be undone.
+- **Decisions** (the owner): "whenever you're in a card battle and you have one energy on a follower and one energy in your hand, the card, the tactic card, should light up and use your energy"; "make it to where you can refund your tactic cards [...] you then see it in the followers little action menu [...] and the energy spent on it this turn will be returned to the hand."
+- **The agent's readings:** the hand pays tactic cards only (not a follower's own Secondary or Ultimate); the follower's energy is spent first; a card can be taken back only while its effect waits on the follower (an attack card's twist, a guard, FOCUS, COVER, VIRULENCE, BACKWASH, ADRENALINE, DOUBLE TIME), not one that did its work at once; an attack card's basic order goes with it; every energy card paid goes to the hand, a follower's own element's too; a follower's chip opens its cards though it has its order when it has something to take back.
+- **Alternatives** (not taken): the hand paying every cost; taking back any card, with its effect on enemies undone; the energy returning to where it came from; a separate REFUND button.
+- **Docs/code:** `INSTINCT-BATTLES.md` §2.6, §9.13, §11.15; `FACILITY-CIRCUIT.md` §4 RI; `CHANGELOG.md` build `2026-11-17go`; `js/cardbattle.js`, `js/cardfan.js`, `game.html`; `tests/cardfan.js`, `tests/cardbattle.js`.
+
+## DECISION: Attack moves or tactic cards, one set at a time (2026-12-05)
+- **Date / branch / build:** 2026-12-05 · `claude/zen-cerf-3m8mq5` · `2026-11-17gn`.
+- **Context:** the owner wanted a creature's attacks and MOVE to stop reading as cards in the hand: shown when it is picked, rising in, with its picture. Four drafts were drawn (`design/battle/own-cards-drafts.png`, not kept in the repo); instead the owner asked for a switch: "grayed out with a little arrow saying tactic cards or attack moves [...] clicking the grayed out card at the very end".
+- **Decision:** **toggle only** (no fixed spot over the hand). YOU's plate: your hand. A follower's plate: its attack moves, and a shadowy switch card in a greyed-out corner ("that side of the screen would be grayed out and it would have a shadowy card there") for its tactic cards. A follower has no hand of energy ("they don't have energy cards in their hand"): its tactic side is the shared hand's tactic cards **it can play now** (asked; the alternative of cards given to it and kept, a new rule, turned down for now). Its energy is the orbs on its plate.
+- **Alternatives turned down:** the attacks beside the hand at the fan's right end (build `fz` to `gl`, **Superseded**); a fixed row over the hand's top right (the owner's first words, then "Toggle only").
+- **Status:** **Implemented and Verified** (`tests/cardfan.js`); not playtested. The look, the timing and opening a picked follower on its attacks are the agent's.
+- **Docs:** `INSTINCT-BATTLES.md` §9.8, THE SWITCH; `CHANGELOG.md` `2026-11-17gn`.
+
 ## DECISION: The equip rework's shape, and three tactic cards' numbers (2026-12-05)
 - **Date / branch / build:** 2026-12-05 · `claude/zen-cerf-3m8mq5` · `2026-11-17gl` (the tactic numbers built; the equip cards not).
 - **Context:** the owner: "Prompt open questions now". Asked in three question boxes: the equip rework's six questions (`EQUIP-CARDS-REWORK.md` §5) and the tactic trial's three proposals (`INSTINCT-BATTLES.md` §9.9, §11.12).
