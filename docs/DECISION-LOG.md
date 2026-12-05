@@ -4232,7 +4232,7 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - The agent's, provisional: every size, angle and word; the tap that raises; the deck's line over the chips; the own cards at the right end.
 - Status: Implemented and verified by `tests/cardfan.js` (a real browser); not playtested on an iPad. The robots: nothing to build (`FACILITY-CIRCUIT.md` §4, RI).
 
-## DECISION: The auras: a light on the tile of each creature a card can go on (2026-12-05, build `2026-11-17gc`, branch `claude/friendly-thompson-w581x0`)
+## DECISION: The auras: a light on the tile of each creature a card can go on (2026-12-05, build `2026-11-17gd`, branch `claude/friendly-thompson-w581x0`)
 - Context: the owner, 2026-12-05, after the fan (build `2026-11-17fz`): "Whenever a card is available to be used on a creature, that tile for the creature should light up with an aura, like a light aura."
 - Decision (the owner's): in your round, the hex of each creature a card can be used on is lit with a soft light.
 - As built (`INSTINCT-BATTLES.md` §9.8): the cards in sight (the hand and the shown one's own); your followers and the enemies alike; read from the battle's own rules; a card picked up narrows the light to its creatures; `?aura=off`.

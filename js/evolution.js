@@ -436,12 +436,14 @@ function evolutionTick() {
         if (f._quillFire) quillFireTick(f, f0);   // (a QUILL BURST turning round: its quills leave a moment after it begins to turn)
         if (f._barrage) barrageTick(f, f0);   // (a BOLT BARRAGE's bolts still to go: THE WATER LINE, below)
         const _noFight = typeof cardBattleNoFight === "function" && cardBattleNoFight(f);   // (CARD BATTLES, §2.35: out of a battle your squad fires no second attack; it still evolves)
-        if (!f.evolved) { if (f0 % 30 === 0 && !f._evoOnLevelUp) evoCheck(f); if (!f.evolved && typeof UNEVOLVED_MOVES !== "undefined" && !_noFight) altTick(f, UNEVOLVED_MOVES, f0); continue; }   // (one re-rolled to another element waits for its next level-up; before it evolves, its second attack is BASH: js/moves.js)
+        const _noWind = _noFight || (typeof cardBattleNoWind === "function" && cardBattleNoWind(f));   // (and with the switch on, its second attack winds up only in its own card's turn: js/cardbattle.js cardBattleNoWind, build 2026-11-17gc)
+        if (_noWind && (f._altWind > 0 || f._altTurn)) { f._altWind = 0; f._altTurn = false; }   // (a wind-up caught by the rule is dropped, not frozen: it rooted the follower for good, the owner's stuck Thunderhead)
+        if (!f.evolved) { if (f0 % 30 === 0 && !f._evoOnLevelUp) evoCheck(f); if (!f.evolved && typeof UNEVOLVED_MOVES !== "undefined" && !_noWind) altTick(f, UNEVOLVED_MOVES, f0); continue; }   // (one re-rolled to another element waits for its next level-up; before it evolves, its second attack is BASH: js/moves.js)
         const d = evolvedDef(f); if (!d) continue;
         if (d.role && f.role !== d.role) f.role = d.role;   // its role is fixed
         if (f0 - (f._moltAt || -1e9) < EVO_MOLT) continue;   // still coming out of the egg
         if (f._pinball) continue;   // a PINBALL rolling: nothing else fires, and its wait starts when it stops (pinballStep)
-        if (!_noFight) altTick(f, d, f0);   // its chosen alternate's cycle (js/moves.js: on its normal attack it has none)
+        if (!_noWind) altTick(f, d, f0);   // its chosen alternate's cycle (js/moves.js: on its normal attack it has none)
         if (!_noFight && f.evolved === "divepod") sonarTick(f, f0);   // (the Divepod's SONAR PING: THE WATER LINE, below)
     }
 }
@@ -1210,7 +1212,7 @@ function capacitorTick(f) {
     f._capT = (f._capT || 0) + 1;
     if (f._capT >= moveWindupFrames("capacitor_discharge")) { f._capT = 0; f._cap = (f._cap || 0) + 1; }
 }
-function capacitorRooted(f) { const m = f && f.alt === "capacitor_discharge" ? evoMoveOf(f) : null, f0 = typeof frame !== "undefined" ? frame : 0; return !!m && (f._cap || 0) < CAP_MAX && !(f.retreatUntil > f0); }
+function capacitorRooted(f) { const m = f && f.alt === "capacitor_discharge" ? evoMoveOf(f) : null, f0 = typeof frame !== "undefined" ? frame : 0; return !!m && (f._cap || 0) < CAP_MAX && !(f.retreatUntil > f0) && !(typeof cardBattleNoWind === "function" && cardBattleNoWind(f)); }   // (not where its charges cannot fill, js/cardbattle.js cardBattleNoWind: it stood rooted for good)
 // why it cannot release now ("NO CHARGE", "NO ENEMY CLOSE"), or null
 function capacitorWhyNot(f) {
     if (!f || f.dead || f.alt !== "capacitor_discharge" || !evoMoveOf(f)) return "NOT CHARGING";

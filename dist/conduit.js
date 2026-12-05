@@ -13553,10 +13553,15 @@ function evolutionTick() {
         if (f._barrage)
             barrageTick(f, f0);
         const _noFight = typeof cardBattleNoFight === "function" && cardBattleNoFight(f);
+        const _noWind = _noFight || (typeof cardBattleNoWind === "function" && cardBattleNoWind(f));
+        if (_noWind && (f._altWind > 0 || f._altTurn)) {
+            f._altWind = 0;
+            f._altTurn = false;
+        }
         if (!f.evolved) {
             if (f0 % 30 === 0 && !f._evoOnLevelUp)
                 evoCheck(f);
-            if (!f.evolved && typeof UNEVOLVED_MOVES !== "undefined" && !_noFight)
+            if (!f.evolved && typeof UNEVOLVED_MOVES !== "undefined" && !_noWind)
                 altTick(f, UNEVOLVED_MOVES, f0);
             continue;
         }
@@ -13569,7 +13574,7 @@ function evolutionTick() {
             continue;
         if (f._pinball)
             continue;
-        if (!_noFight)
+        if (!_noWind)
             altTick(f, d, f0);
         if (!_noFight && f.evolved === "divepod")
             sonarTick(f, f0);
@@ -14711,7 +14716,7 @@ function capacitorTick(f) {
         f._cap = (f._cap || 0) + 1;
     }
 }
-function capacitorRooted(f) { const m = f && f.alt === "capacitor_discharge" ? evoMoveOf(f) : null, f0 = typeof frame !== "undefined" ? frame : 0; return !!m && (f._cap || 0) < CAP_MAX && !(f.retreatUntil > f0); }
+function capacitorRooted(f) { const m = f && f.alt === "capacitor_discharge" ? evoMoveOf(f) : null, f0 = typeof frame !== "undefined" ? frame : 0; return !!m && (f._cap || 0) < CAP_MAX && !(f.retreatUntil > f0) && !(typeof cardBattleNoWind === "function" && cardBattleNoWind(f)); }
 function capacitorWhyNot(f) {
     if (!f || f.dead || f.alt !== "capacitor_discharge" || !evoMoveOf(f))
         return "NOT CHARGING";
@@ -28136,6 +28141,8 @@ function cardBattleMayTarget(a, who) {
     return T.who === "act" && who === T.f && T.kind !== "ult" && (a === T.target || T.kind !== "basic");
 }
 function cardBattleNoFight(a) { return cardBattleOn() && !cardBattleActive() && (a === undefined || a === null || _cbMine(a)); }
+function cardBattleNoWind(a) { if (!cardBattleOn() || !a || !_cbMine(a) || (typeof player !== "undefined" && a === player))
+    return false; const T = _cb.turn; return !(T && T.who === "act" && T.f === a); }
 function cardBattleClock(a) {
     if (!cardBattleActive())
         return 1;

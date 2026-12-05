@@ -259,6 +259,24 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(JSON.stringify([r.holder, r.squad, r.holdNo]), JSON.stringify([true, false, false]), 'the holder may, the squad may not, the holder is not held back');
     });
 
+    check('a follower caught mid wind-up is not left rooted (build 2026-11-17gc; the owner: "my Thunderhead will be stuck in an animation [...] locked in place"): when the view comes on it drops the wind-up and follows you; it winds up nothing while a battle lines up, and still winds up and fires its move in its own turn', () => {
+        const r = J(`(function(){ __fresh(2); CARD_BATTLE.on = true; CARD_BATTLE.force3d = false; const o = {}, f = partyMembers()[0]; f.evolved = 'thunderhead'; f.element = 'electric'; f.role = 'sniper'; f._moltAt = -9999; energyFill(f); f.alt = 'static_vortex';
+            const a = __ant(f.x + 4, f.y); a.provoked = true; a.state = 'hunt'; a.noBite = true; a.health = a.maxHealth = 1e6;   /* (the switch on but the view not showing, a room it does not draw: the fight is in real time, and it winds up) */
+            let n = 0; while (!(f._altWind > 0) && n < 600) { __live(1); n++; } o.wound = f._altWind > 0;
+            CARD_BATTLE.force3d = true; a.dead = true; a.health = 0; actors = actors.filter(x => x !== a);   /* (the view comes on: the switch, no battle) */
+            const c = __cell('crystal_chamber', 0.2); player.x = player.targetX = player.visualX = c[0]; player.y = player.targetY = player.visualY = c[1]; player.fpPath = null; const d0 = Math.hypot(f.x - player.x, f.y - player.y);
+            __live(400); o.windAfter = f._altWind; o.nearer = +(d0 - Math.hypot(f.x - player.x, f.y - player.y)).toFixed(1);
+            /* a battle it never has a turn in: it winds up nothing while the fight lines up, and is free when the battle is over */
+            __fresh(2); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const g = partyMembers()[0]; g.evolved = 'thunderhead'; g.element = 'electric'; g.role = 'sniper'; g._moltAt = -9999; energyFill(g); g.alt = 'static_vortex';
+            const b = __ant(player.x + 2, player.y); b.health = b.maxHealth = 1e6; cardBattleHit(player, b); let m = 0, intro = 0; while (!cardBattleTurn() && m < 900) { __live(1); m++; if (g._altWind > 0) intro++; } o.turn = cardBattleTurn(); o.introWind = intro;
+            /* its own turn: its move winds up and fires */
+            o.played = cardBattlePlay(g, 'move', 'static_vortex', b); let k = 0, wind = 0, fired = false; while (cardBattleTurn() === 'act' && k < 400) { __live(1); k++; if (g._altWind > 0) wind++; if (elementEffects.some(e => e.type === 'staticVortex' && e.by === g)) fired = true; } o.wind = wind; o.fired = fired;
+            while (cardBattleTurn() !== 'you' && k < 900) { __live(1); k++; } cardBattleEnd(); let q = 0; while (cardBattleActive() && q < 900) { __live(1); q++; } o.windEnd = g._altWind; return o; })()`);   /* (the battle over without another turn of its own; not RUN: the enemies' last hits it gives leave marks on you that outlive __fresh and made the next check's tap a plain walk) */
+        same(JSON.stringify([r.wound, r.windAfter]), JSON.stringify([true, 0]), 'wound up in real time, then dropped when the view came on'); ok(r.nearer > 1, 'it followed you (' + r.nearer + ' tiles nearer)');
+        same(JSON.stringify([r.turn, r.introWind]), JSON.stringify(['you', 0]), 'the turns began; frames it wound up while the battle lined up');
+        same(JSON.stringify([r.played, r.wind > 0, r.fired, r.windEnd]), JSON.stringify([true, true, true, 0]), 'its own turn: played, wound up, STATIC VORTEX fired; nothing left after the battle');
+    });
+
     group('LINED UP, SIDE ON; THE BATTLE\'S SQUAD (the owner, 2026-11-17)');
     check('the turns begin lined up on squares: your squad on one side, the enemies on the other, each on its own tile, no two in one column across the line; everyone eases there and faces the other side', () => {
         const r = J(`(function(){ __fresh(3); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const a = __ant(player.x + 2.4, player.y - 0.6), b = __ant(player.x + 3, player.y + 0.7), c = __ant(player.x + 2.2, player.y + 1.4); cardBattleChoose(a); __ticks(1);
