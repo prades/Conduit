@@ -1865,7 +1865,7 @@
     @keyframes cfSpin { to { transform: rotate(360deg); } }
     @keyframes cfFlick { 50% { opacity: 0.2; } }
     @keyframes cfOrb { 50% { box-shadow: 0 0 16px var(--e), 0 0 4px #fff; } }
-    #cbScreen #cbFan .cf-chip.now .cf-pl { background: linear-gradient(100deg, #4a4212, #15130a 75%); border-color: #ffe733; } #cbScreen #cbFan .cf-chip.now { filter: drop-shadow(0 0 10px rgba(255,231,51,0.6)); }
+    #cbScreen #cbFan .cf-chip.now .cf-pl { background: linear-gradient(100deg, #4a4212, #15130a 75%); border-color: #ffe733; } #cbScreen #cbFan .cf-chip.now { filter: drop-shadow(0 0 10px rgba(255,231,51,0.6)); transform: translateX(16px) scale(1.08); margin: 12px 0 6px; z-index: 2; }   /* (the one picked pokes out, bigger: the owner, 2026-12-05) */ #cbScreen #cbFan .cf-chip { transform-origin: 0 50%; transition: transform 0.18s ease-out; }
     #cbScreen #cbFan .cf-chip:is(.done, .held) { opacity: 0.6; text-decoration: none; } #cbScreen #cbFan .cf-chip.down { opacity: 0.35; filter: grayscale(0.8); }
     /* a card of the fan picked up: the tile-sized card under the finger, its face shrunk into it */
     #cbScreen .cb-ghost.cf-hand { overflow: hidden; padding: 0; background: #0b1226; } #cbScreen .cb-ghost.cf-hand > .cd-card { transform-origin: 0 0; transform: scale(0.25); width: 225px; } #cbScreen .cb-ghost .cf-st { display: none; }
