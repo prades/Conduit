@@ -6071,6 +6071,8 @@ function hurtPlayer(amount, shakeAmt, source) {
         return false;
     if (typeof cardBattleHit === "function" && typeof player !== "undefined" && cardBattleHit(player, source))
         return false;
+    if (typeof hudSlim === "function" && hudSlim())
+        return false;
     if (player.invuln > 0)
         return false;
     health = Math.max(0, health - 1);
@@ -22715,6 +22717,30 @@ function cardsRender(force) {
 let _cdOptSay = "";
 function _cdOptionsBody(body, sec) {
     const cls = playerClassKey, all = cubeOptionIds(cls).slice().sort((a, b) => CUBE_OPTIONS[a].level - CUBE_OPTIONS[b].level), chosen = cubeOptionChosen(cls), brought = cubeLoadout(cls), busy = typeof cardBattleActive === "function" && cardBattleActive(), col = typeof classColour === "function" ? classColour(cls) : "#ffe733";
+    {
+        const hd = _cdEl("div", "cd-dk on cd-cubehd"), cv = document.createElement("canvas");
+        cv.width = cv.height = 192;
+        cv.className = "cd-cubepic";
+        hd.appendChild(cv);
+        const draw = () => { try {
+            return typeof _cfYouModel === "function" && _cfYouModel(cv);
+        }
+        catch (e) {
+            return false;
+        } };
+        if (!draw()) {
+            let n = 0;
+            const again = () => { if (cv.isConnected && !draw() && ++n < 40)
+                setTimeout(again, 300); };
+            setTimeout(again, 300);
+        }
+        const C = typeof CLASSES !== "undefined" ? CLASSES[cls] : null, w = _cdEl("div", "cd-dkw");
+        w.appendChild(_cdEl("b", null, C ? C.name : String(cls).toUpperCase()));
+        w.appendChild(_cdEl("small", null, C ? C.tagline : ""));
+        hd.appendChild(w);
+        hd.style.setProperty("--c", col);
+        body.appendChild(hd);
+    }
     sec("YOUR CUBE'S OPTIONS", "FOUR OF YOUR CLASS'S " + all.length + " COME TO A BATTLE \u00b7 EACH FROM ITS INSTINCT LEVEL \u00b7 " + CUBE_POWER + " POWER POINTS A BATTLE, ONE OPTION A ROUND" + (busy ? " \u00b7 NOT IN A BATTLE" : ""));
     all.forEach(id => {
         const O = CUBE_OPTIONS[id], inL = chosen.indexOf(id) >= 0, fills = !inL && brought.indexOf(id) >= 0, row = _cdEl("div", "cd-dk" + (inL || fills ? " on" : ""));
@@ -30327,7 +30353,7 @@ function _cbNextFoe() {
     if (!T || T.who !== "foe")
         return;
     const ours = _cbSquad();
-    if (typeof player !== "undefined" && player && !player.dead)
+    if (typeof player !== "undefined" && player && !player.dead && !(typeof hudSlim === "function" && hudSlim()))
         ours.push(player);
     const ok = t => t && !t.dead && !(t.health <= 0) && (typeof predatorPreyOk !== "function" || predatorPreyOk(T.a, t)) && (typeof circuitFoePrey !== "function" || circuitFoePrey(T.a, t));
     while (T.queue.length) {
@@ -32227,7 +32253,7 @@ function _cbCardHTML(c) {
     const st = c.queued ? "ORDER " + c.queued + " \u00b7 TAKE BACK" : c.done ? "DONE" : c.st ? c.st : c.kind === "serum" ? (c.ready ? "SERUM " + c.serums : "NO SERUM") : c.kind === "shoot" ? (c.ready ? "AMMO " + c.ammo : "NO AMMO") : c.kind === "ult" ? (c.ready ? "READY" : c.charge + "%") : c.ready ? "READY" : c.kind === "walk" ? "NO PACE" : c.turns + (c.turns === 1 ? " TURN" : " TURNS");
     const tn = n => n + (n === 1 ? " TURN" : " TURNS"), rc = [c.chargeT > 0 ? "CHARGE " + tn(c.chargeT) : "", c.kind === "move" && c.recharge > 0 ? "RECHARGE " + tn(c.recharge) : ""].filter(Boolean).join(" · ");
     const meta = c.kind === "ult" ? (c.charge === undefined ? "" : '<i class="cb-meter"><u style="width:' + c.charge + '%"></u></i>') : c.kind === "walk" ? '<i class="cb-rc">UP TO ' + c.tiles + (c.tiles === 1 ? " HEX" : " HEXES") + '</i>' : rc ? '<i class="cb-rc">' + rc + '</i>' : "";
-    const has = typeof cardIconSvg === "function", icoId = !has ? null : c.kind === "chance" ? c.id : c.kind === "block" ? "block" : c.kind === "walk" ? "walk" : c.kind === "basic" && !c.art ? "basic" : null;
+    const has = typeof cardIconSvg === "function", icoId = !has ? null : c.kind === "chance" ? c.id : c.kind === "block" ? "block" : c.kind === "walk" ? "walk" : c.kind === "basic" && !c.art ? "basic" : c.kind === "option" ? "option:" + c.id : null;
     const ico = icoId && cardIconHas(icoId) ? '<i class="cb-ico"' + (c.kind === "chance" ? ' style="--ic:' + CARD_ICON_CHANCE + '"' : "") + '>' + cardIconSvg(icoId) + '</i>' : "";
     const typ = has && c.dtype && cardIconHas("type:" + c.dtype) ? '<i class="cb-type" title="' + _cbEsc(String(c.dtype).toUpperCase()) + '">' + cardIconSvg("type:" + c.dtype) + '</i>' : "";
     return '<div class="cb-card cb-' + c.kind + (c.ready ? " ready" : " wait") + (c.done ? " done" : "") + (c.queued ? " queued" : "") + (c.art ? " art" : "") + (typ ? " typed" : "") + '" data-kind="' + c.kind + '" data-id="' + _cbEsc(c.id || "") + '" style="--k:' + (c.kind === "ult" ? "#ffcc44" : c.col) + '">' + (c.art ? '<i class="cb-art" style="background-image:url(\'' + _cbEsc(c.art) + '\')"></i>' : "") + typ + '<i class="cb-tag">' + _cbEsc(c.tag) + '</i><b class="cb-nm">' + _cbEsc(c.name) + '</b>' + ico + '<span class="cb-fx">' + _cbEsc(c.fx) + '</span>' + meta + '<span class="cb-st">' + _cbEsc(st) + '</span></div>';
@@ -34178,6 +34204,18 @@ const CUBE_OPTIONS = {
     evolve: { cls: "mutator", name: "EVOLVE", level: 4, cost: 2, aim: "none", fx: "One extra Instinct upgrade, Energy or Tactic, chosen after the enemies' turn." },
 };
 CARD_BATTLE.cubeOptions = true;
+const CUBE_OPTION_ICON = { shoot: "incendiary_gunner", quick_draw: "redraw", covering_fire: "walk", pin_down: "hunter_optics", bounty: "rupture_fang", showdown: "showstopper",
+    transfer: "charged_wiring", backup: "stacked_deck", capacitor: "capacitor_bank", salvage: "spare_parts_kit", grid_link: "prototype_x", uplink: "overclock_chip",
+    sample: "ash_surgeon", ground: "static_lock", regrow: "regrowth_sac", adapt: "chitin_scale", catalyst: "mireblight", evolve: "attuned_core" };
+if (typeof CARD_ICONS !== "undefined")
+    for (const id in CUBE_OPTION_ICON) {
+        const from = CUBE_OPTION_ICON[id];
+        if (CARD_ICONS[from]) {
+            CARD_ICONS["option:" + id] = CARD_ICONS[from];
+            if (typeof CARD_ICON_SOURCE !== "undefined")
+                CARD_ICON_SOURCE["option:" + id] = CARD_ICON_SOURCE[from];
+        }
+    }
 var CUBE_LOADOUT = {};
 const _CUBE_HARM = ["burning", "poisoned", "stunned", "glitched", "asleep", "slowed", "soaked", "toxicWeakened", "defenseShredded", "blinded", "disoriented"];
 function cubeOptionIds(cls) { return Object.keys(CUBE_OPTIONS).filter(id => CUBE_OPTIONS[id].cls === cls); }
@@ -34222,8 +34260,11 @@ function _cubeCls() { return typeof playerClassKey !== "undefined" && playerClas
 function cubeOptionsOn() { return CARD_BATTLE.cubeOptions === true && typeof cardBattleDeckOn === "function" && cardBattleDeckOn() && planOn() && !!_cubeCls() && cubeOptionIds(_cubeCls()).length > 0; }
 function cubePower() { return _cb.cube ? _cb.cube.power : 0; }
 function cubeOptionsBegin() { _cb.cube = { power: CUBE_POWER, pick: null, free: false, grid: false, noLapse: false, showdown: 0, had: new Map(), adapt: new Set(), bounty: new Set() }; }
+function cubeIsOpen() { return !!(_cb.cube && _cb.cube.open); }
+function cubeOpenSet(on) { if (_cb.cube)
+    _cb.cube.open = !!on; }
 function cubeOptionsRound() { const Q = _cb.cube; if (!Q)
-    return; Q.pick = null; Q.free = false; Q.grid = false; Q.showdown = 0; for (const f of _cbSquad())
+    return; Q.open = false; Q.pick = null; Q.free = false; Q.grid = false; Q.showdown = 0; for (const f of _cbSquad())
     if (f)
         f._cbFreeMove = false; }
 function cubeOptionsWords() { if (!cubeOptionsOn() || !_cb.cube)
@@ -34491,6 +34532,7 @@ function cubeOptionPlay(id, target) {
     Q.pick = null;
     Q.power -= O.cost;
     _cb.youActed = true;
+    Q.open = false;
     _cb.say = { text: "YOU · " + what, until: _cbF() + 120 };
     ring(player, 0.6);
     _cbRefresh();
@@ -34599,6 +34641,8 @@ function _cfChipUnit(ch) { if (ch.hasAttribute("data-you"))
 function _cfChipWords(ch, f) {
     if (!f)
         return "";
+    if (ch.hasAttribute("data-you") && typeof cubeOptionsOn === "function" && cubeOptionsOn())
+        return "POWER " + cubePower() + "/" + CUBE_POWER + " · " + (cubeIsOpen() ? "YOUR OPTIONS · TAP FOR THE HAND" : "TAP FOR YOUR OPTIONS");
     if (ch.hasAttribute("data-you")) {
         const mx = typeof PLAYER_HITS === "number" ? PLAYER_HITS : 3, hp = Math.max(0, Math.min(mx, typeof health === "number" ? health : mx));
         return hp + "/" + mx + " · YOUR HAND";
@@ -34677,7 +34721,11 @@ function _cfPlate(c, ch, f) {
     const you = ch.hasAttribute("data-you"), name = c.textContent, words = _cfChipWords(ch, f), col = _cfChipCol(ch, f);
     c.textContent = "";
     let hp = 0, mx = 1, lv = "";
-    if (you) {
+    if (you && typeof cubeOptionsOn === "function" && cubeOptionsOn()) {
+        mx = CUBE_POWER;
+        hp = cubePower();
+    }
+    else if (you) {
         mx = typeof PLAYER_HITS === "number" ? PLAYER_HITS : 3;
         hp = Math.max(0, Math.min(mx, typeof health === "number" ? health : mx));
     }
@@ -34755,7 +34803,7 @@ function cardFanSync(E, html, away) {
     if (_cf.el.classList)
         _cf.el.classList.toggle("away", !!away);
     const sq = (typeof _cb !== "undefined" && _cb.squad) || [], live = sq.map(f => f ? (typeof _cbHpShown === "function" ? _cbHpShown(f.health) : Math.round(f.health || 0)) + ":" + (typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(f).length : 0) : "").join(",");
-    const key = html + "|" + live + "|" + _cf.view + "|" + (typeof innerWidth === "number" ? innerWidth + "x" + innerHeight : "");
+    const key = html + "|" + live + "|" + _cf.view + "|" + (typeof innerWidth === "number" ? innerWidth + "x" + innerHeight : "") + "|" + (typeof cubeIsOpen === "function" && cubeIsOpen() ? "open" : "") + (typeof cubePower === "function" ? cubePower() : "");
     if (_cf.key === key)
         return;
     _cf.key = key;
@@ -34786,13 +34834,17 @@ function _cfBuild(html) {
         sq.appendChild(c);
     }
     el.appendChild(sq);
-    const own = [...C.querySelectorAll(".cb-card")].filter(s => !s.closest(".cb-enh")), who = typeof _cbEls !== "undefined" && _cbEls ? _cbEls.popF || null : null, you = typeof player !== "undefined" && who === player;
-    const now = typeof performance !== "undefined" ? performance.now() : 0;
-    if (who !== _cf.who) {
-        _cf.who = who;
-        _cf.view = who && !you && own.length ? "own" : "hand";
+    const who = typeof _cbEls !== "undefined" && _cbEls ? _cbEls.popF || null : null, you = typeof player !== "undefined" && !!who && who === player;
+    const youShown = you && typeof cubeOptionsOn === "function" && cubeOptionsOn(), open = youShown && typeof cubeIsOpen === "function" && cubeIsOpen();
+    const own = [...C.querySelectorAll(".cb-card")].filter(s => !s.closest(".cb-enh") && !(youShown && !open && s.dataset.kind === "option"));
+    const now = typeof performance !== "undefined" ? performance.now() : 0, whoKey = you ? (open ? "you-open" : "you") : who;
+    if (whoKey !== _cf.who) {
+        _cf.who = whoKey;
+        _cf.view = you ? (open ? "own" : "hand") : who && own.length ? "own" : "hand";
         _cf.popAt = now;
     }
+    if (you)
+        _cf.view = open ? "own" : "hand";
     if (!own.length)
         _cf.view = "hand";
     const since = now - _cf.popAt;
@@ -34830,7 +34882,7 @@ function _cfBuild(html) {
             const d = s.cloneNode(true);
             d.classList.add("cf-card", "cf-own");
             d._cfKey = "o|" + s.dataset.kind + "|" + (s.dataset.id || "") + "|" + i++;
-            if (pic && s.dataset.kind !== "walk" && !d.querySelector(".cb-art")) {
+            if (pic && /^(basic|move|ult)$/.test(s.dataset.kind || "") && !d.querySelector(".cb-art")) {
                 const a = document.createElement("i");
                 a.className = "cb-art";
                 a.style.backgroundImage = pic;
@@ -34841,12 +34893,12 @@ function _cfBuild(html) {
             el.appendChild(d);
         }
     }
-    if (own.length) {
+    if (its && own.length) {
         const f = document.createElement("div"), to = _cf.view === "hand" ? "ATTACK MOVES" : "TACTIC CARDS";
         f.className = "cf-card cf-flip";
         f.dataset.kind = "flip";
         f._cfKey = "flip";
-        none = its && _cf.view === "hand" && i === 0;
+        none = _cf.view === "hand" && i === 0;
         const sh = document.createElement("i");
         sh.className = "cf-shade";
         el.appendChild(sh);
@@ -34935,13 +34987,20 @@ function _cfClick(ev) {
         return;
     if (ch.hasAttribute("data-you")) {
         if (typeof cardBattleDeckOn === "function" && cardBattleDeckOn() && typeof player !== "undefined" && player) {
+            const shown = typeof _cbEls !== "undefined" && _cbEls && _cbEls.popF === player;
+            if (typeof cubeOpenSet === "function")
+                cubeOpenSet(shown ? !cubeIsOpen() : false);
             _cb.popPick = player;
+            if (_cf)
+                _cf.key = "";
             _cbRefresh();
         }
         return;
     }
     const f = (_cb.squad || [])[+ch.getAttribute("data-i")];
     if (f && _cbAlive(f) && !_cb.acted.has(f)) {
+        if (typeof cubeOpenSet === "function")
+            cubeOpenSet(false);
         _cb.popPick = f;
         _cbRefresh();
     }
@@ -35153,11 +35212,13 @@ let _core = null, _coreWas = null;
 const _coreDrawn = { cv: null, g: null, dpr: 1, faceCv: null, fg: null, faceKey: "", emb: {}, dome: null, crackleAt: -1, crackle: null,
     F: { eye: "dash", col: "#00ff88", lx: 0, ly: 0, flash: null, glitch: false, crack: false, static: false, text: null, phase: 0 } };
 const _coreS = { foe: null, shot: false, hp: 3, mx: 3, shards: 0, ult: 0, ready: false, surging: false, surgeS: 0, siphon: true, stalled: false, guard: false, armed: false, rest: 0, restS: 0, pack: false, packN: 0, look: "plain", cls: "none", fight: false };
+function hudSlim() { return typeof decksInGame === "function" && decksInGame(); }
 function coreOn() { return typeof hudCorners === "function" && hudCorners() && typeof CORE_FRAMES !== "undefined"; }
 function coreTop() { return _core && _coreWas && _core.topY > 0 ? _core.topY : null; }
 function coreKnocked() { if (_core)
     _coreReact("ko"); }
-function corePills() { if (!_core || !_coreWas || !(_core.pills.x > 0))
+function corePills() { if (_core && _coreWas && hudSlim())
+    return false; if (!_core || !_coreWas || !(_core.pills.x > 0))
     return null; return _core.topY > 0 ? _core.pills : false; }
 function coreFoe() { const Q = corePills(); return Q ? _core.foeAt : Q; }
 function _coreEl(tag, cls, text, parent) { const e = document.createElement(tag); if (cls)
@@ -35338,6 +35399,33 @@ function coreTick() {
     if (turned)
         _coreKit(true);
     const S = _coreRead(_coreS), f = typeof frame !== "undefined" ? frame : 0, E = _core.els;
+    const slim = hudSlim();
+    if (_core.slim !== slim) {
+        _core.slim = slim;
+        if (document.body && document.body.classList)
+            document.body.classList.toggle("core-slim", slim);
+    }
+    if (slim) {
+        const col = CORE_HUD.cols[S.cls];
+        if (_core.txt.col !== col) {
+            _core.txt.col = col;
+            if (_core.root.style.setProperty)
+                _core.root.style.setProperty("--c", col);
+        }
+        if (_core.shards >= 0 && S.shards > _core.shards && f >= (_core.quiet || 0)) {
+            _core.plusN = (f - _core.plusAt < CORE_HUD.shards ? _core.plusN : 0) + (S.shards - _core.shards);
+            _core.plusAt = f;
+        }
+        _core.shards = S.shards;
+        _coreSet(E.num, "textContent", String(S.shards).replace(/\B(?=(\d{3})+(?!\d))/g, ","));
+        _coreSet(E.plus, "textContent", f - _core.plusAt < CORE_HUD.shards ? "+" + _core.plusN : "");
+        if (_core.txt.state !== "slim") {
+            _core.txt.state = "slim";
+            _core.root.className = "slim";
+        }
+        _core.topY = 0;
+        return;
+    }
     if (turned)
         _core.quiet = f + 45;
     if (f < _core.quiet) {

@@ -4,11 +4,17 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-05
 
-### Build `2026-11-17gn` · branch `claude/zen-cerf-3m8mq5` · the fan shows attack moves or tactic cards, with a grey switch card
+### Build `2026-11-17gn` · branch `claude/zen-cerf-3m8mq5` · the fan shows a follower's attack moves or its tactic cards, with a shadowy switch card
 - **The ask** (the owner, 2026-12-05): the attacks and MOVE "pop up whenever a new creature is selected, and it redraws them to show the card art"; then a switch: "grayed out with a little arrow saying tactic cards or attack moves [...] clicking the grayed out card at the very end". Asked: "Toggle only"; "The followers don't have a hand of energy."
 - **What it does** (`js/cardfan.js`, `game.html`): in your round, YOU's plate shows your hand; a follower's plate shows its ATTACK MOVES (its attacks and MOVE), and a shadowy card in the screen's greyed-out bottom-right corner switches to its TACTIC CARDS and back. A follower's tactic side has no energy cards (the owner: "they don't have energy cards in their hand"), only the shared hand's tactic cards it can play now (asked: "Ones it can play now"). Each set rises in card by card when shown. An attack with no picture of its own shows the creature's. `docs/INSTINCT-BATTLES.md` §9.8, THE SWITCH.
 - `js/cardfan.js`, `game.html`, `tests/cardfan.js`, `design/battle/fan-toggle-*.png`, `docs/INSTINCT-BATTLES.md`, `docs/DECISION-LOG.md`.
 - **Verified:** `tests/cardfan.js` (the switch both ways, a follower's tactic side exactly the cards it can play, no energy, the shade, the rise, the plates), `tests/cardbattle.js`; seen in a real browser at 1024 × 768 (`design/battle/fan-toggle-*.png`). **Not playtested** on an iPad.
+
+### Build `2026-11-17gm` · branch `claude/start-game-project-HSh7Z` · the floating player head gone; the cube's four by a tap
+- **The ask** (the owner, 2026-12-05): "get rid of the main HUD [...] player head that's floating there, and maybe make another version of that is used for the card battles and the player class cards screen"; then "Same area", "We're [phasing] out all that stuff even the ultimate", "Keep the side view", "The cube in its class gear", and of the four options "Tap the cube's head", "The four replace the hand", "A look of their own", "Symbols now, art later".
+- **What it does:** in the Instinct game the bottom-right corner keeps only your shards, PACK and CARDS; the cube's head, ARMY SURGE, GUARD, STUN, the bars and the pills are gone, and nothing hurts the cube. In a battle a tap on YOU's plate opens your four options in place of your hand, each with its own look and a symbol; YOU's bar is the power points. The class tab shows the cube in its gear. The 2D game keeps its HUD. `docs/UI-STYLE.md`, `docs/INSTINCT-BATTLES.md` §9.12.
+- `js/corehud.js`, `js/helpers.js`, `js/cardbattle.js`, `js/cardfan.js`, `js/cubeoptions.js`, `js/cardsui.js`, `game.html`, `tests/cardbattle.js` (and the hex-middle check waits for the squad to settle), docs.
+- **Verified:** `tests/cardbattle.js` and the suites in the handoff; seen in a real browser. **Not playtested; the symbols are borrowed placeholders.**
 
 ### Build `2026-11-17gl` · branch `claude/zen-cerf-3m8mq5` · three tactic cards' numbers; the equip rework's questions answered
 - **The ask** (the owner, 2026-12-05): "Prompt open questions now". Answered in three question boxes (`DECISION-LOG.md`, `DEALT-CARDS.md` §6.4.89).

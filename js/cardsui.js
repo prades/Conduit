@@ -476,6 +476,10 @@ function cardsRender(force) {
 let _cdOptSay = "";
 function _cdOptionsBody(body, sec) {
     const cls = playerClassKey, all = cubeOptionIds(cls).slice().sort((a, b) => CUBE_OPTIONS[a].level - CUBE_OPTIONS[b].level), chosen = cubeOptionChosen(cls), brought = cubeLoadout(cls), busy = typeof cardBattleActive === "function" && cardBattleActive(), col = typeof classColour === "function" ? classColour(cls) : "#ffe733";
+    { // THE CUBE IN ITS CLASS GEAR (the owner, 2026-12-05, of the class screen: "The cube in its class gear"): its 3D picture (js/cardfan.js _cfYouModel: its gear's sheet, turned to the side), the class's name and line
+      const hd = _cdEl("div", "cd-dk on cd-cubehd"), cv = document.createElement("canvas"); cv.width = cv.height = 192; cv.className = "cd-cubepic"; hd.appendChild(cv);
+      const draw = () => { try { return typeof _cfYouModel === "function" && _cfYouModel(cv); } catch (e) { return false; } }; if (!draw()) { let n = 0; const again = () => { if (cv.isConnected && !draw() && ++n < 40) setTimeout(again, 300); }; setTimeout(again, 300); }
+      const C = typeof CLASSES !== "undefined" ? CLASSES[cls] : null, w = _cdEl("div", "cd-dkw"); w.appendChild(_cdEl("b", null, C ? C.name : String(cls).toUpperCase())); w.appendChild(_cdEl("small", null, C ? C.tagline : "")); hd.appendChild(w); hd.style.setProperty("--c", col); body.appendChild(hd); }
     sec("YOUR CUBE'S OPTIONS", "FOUR OF YOUR CLASS'S " + all.length + " COME TO A BATTLE \u00b7 EACH FROM ITS INSTINCT LEVEL \u00b7 " + CUBE_POWER + " POWER POINTS A BATTLE, ONE OPTION A ROUND" + (busy ? " \u00b7 NOT IN A BATTLE" : ""));
     all.forEach(id => {
         const O = CUBE_OPTIONS[id], inL = chosen.indexOf(id) >= 0, fills = !inL && brought.indexOf(id) >= 0, row = _cdEl("div", "cd-dk" + (inL || fills ? " on" : "")); row.setAttribute("data-option", id);
