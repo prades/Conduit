@@ -3,9 +3,10 @@
 - **Status:** **Decided in part, nothing built** (the owner, 2026-12-05). The shop's look and its keeper are drafts (`design/shop/shop-draft1.png`, `design/shop/shop-draft1.js`); every name, price and line marked *the agent's* waits for the owner.
 - **The ask** (the owner, 2026-12-05): "the warehouse [...] the place where the mech suit Technomancer station is at. That needs to be moved to the cryo lab, or [...] the experiment lab. And now the warehouse [...] is now going to be called the card shop. And we filled the shelves with booster packs and booster boxes and displays, cutout displays for new packs and new sets. And then we have a frantic store shop owner who always seems like he's got too much going on."
 
-## 1. Decided (two question boxes, 2026-12-05)
-1. **The mech bay moves to the Experiment Lab** ("Experiment Lab"; passed over: Cold Storage, the agent's pick). Its supply case and the mech core left near it go with it; the tutorial's Technomancer line points there (`TUTORIAL.md`).
-2. **The warehouse (`show_room`) becomes THE CARD SHOP**: shelves of booster packs, booster boxes, cut-out displays for new packs and sets.
+## 1. Decided (question boxes, 2026-12-05)
+0. **Which warehouse: the hexagon floor's** ("The hexagon floor's"; passed over: the current map's, both): the gift shop of `?hexfloor` (`FACILITY.md`, "The hexagon ground floor"; the owner, 2026-11-29: "change this into a gift shop [...] keep the shelves blank") becomes the card shop, its blank shelves filled. The current map's Warehouse (`show_room`) and its mech bay stay as they are.
+1. **The mech bay moves to the Experiment Lab** (the hexagon floor's, `js/hexfloormap.js` `mech_bay`, in the shop today) ("Experiment Lab"; passed over: Cold Storage, the agent's pick). Its supply case and the mech core left near it go with it; the tutorial's Technomancer line points there (`TUTORIAL.md`).
+2. **The warehouse (the hexagon floor's gift shop) becomes THE CARD SHOP**: shelves of booster packs, booster boxes, cut-out displays for new packs and sets.
 3. **Selling, with no cut** ("You can also sell your cards here and you don't have to take a cut basically I want the players to be able to pick the deck that they want without much consequence with testing things out"): **a card sells for its full value** ("Its full value"; passed over: what you paid; in shards). *Supersedes,* in the shop, the market's 25% for a duplicate (`js/cards.js` `EQUIP_MARKET.share`).
 4. **Any card at all can be bought as a single**, at its value ("Any card at all"; passed over: any card you have seen; the shelf only).
 5. **What sells:** equip cards, tactic cards and energy cards; **a card in one of your decks must be taken out first** (all four ticked).
