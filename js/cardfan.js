@@ -20,7 +20,7 @@ const CARD_FAN = {
     drop: 6,               // how much lower each card sits, by its place from the middle squared (points)
     sink: 2,               // the middle card's foot this far below the screen's bottom (points): its name and words in sight
     gap: 0.6,              // the room between the hand and the shown one's own cards, in steps
-    left: 240, right: 30,  // the room the fan leaves at the left (the squad's chips) and the right (points)
+    left: 262, right: 30,  // the room the fan leaves at the left (the squad's chips) and the right (points)
     tap: 8                 // a touch that moves less than this (points) is a tap: the card rises and stays up
 };
 function cardFanOn() { return typeof cardBattleDeckOn === "function" && cardBattleDeckOn() && !(typeof location !== "undefined" && /[?&]fan=off(&|$)/.test(location.search || "")); }
@@ -44,6 +44,34 @@ function _cfChipCol(ch, f) {
     if (ch.hasAttribute("data-you")) return typeof classColour === "function" && typeof playerClassKey !== "undefined" ? classColour(playerClassKey) : "#ffe733";
     return f && f.element && typeof energyColor === "function" ? energyColor(f.element) : "#19e6c1";
 }
+// THE SQUAD'S PLATES (the owner, 2026-12-05: "make that a little cooler with actual pictures of the creatures and actual health bars. And when an energy shows up there, it should show up in
+// the middle of the border, and it should like flicker around a circle"; of three drafts, "1 but energy icons too": the HEX PLATE, its energy on the top edge toward the right). Each chip: the
+// creature's picture in a hexagon standing out of the plate's left end (the Command Center's thumbnail, js/commandcenter.js _ccThumb; the cube's own, _cbYouThumb), its name and level, its health
+// as a segmented bar (green, yellow under 60%, red under 30%) with its numbers, and each energy on it an orb of its element's colour with the element's icon (js/icons.js), a ring spinning round it.
+// The old words stay in the chip, out of sight, for a screen reader and the tests. The look, the segments and the colours' steps are the agent's.
+const CF_PLATE = { segs: 12, mid: 0.6, low: 0.3, thumb: 96 };
+const _cfThumbs = new Map();   // a unit's picture, drawn once (its key: the unit's id, form and element), the same canvas moved into each new plate
+function _cfThumb(f, you, col) {
+    const key = you ? "you|" + col : (f.uid || f.id || "") + "|" + (f.evolved || "") + "|" + (f.element || ""); let cv = _cfThumbs.get(key);
+    if (!cv) { cv = document.createElement("canvas"); cv.width = cv.height = CF_PLATE.thumb; try { if (you) _cbYouThumb(cv, col); else if (typeof _ccThumb === "function") _ccThumb(cv, f); } catch (e) {} _cfThumbs.set(key, cv); if (_cfThumbs.size > 40) _cfThumbs.delete(_cfThumbs.keys().next().value); }
+    return cv;
+}
+function _cfPlate(c, ch, f) {
+    const you = ch.hasAttribute("data-you"), name = c.textContent, words = _cfChipWords(ch, f), col = _cfChipCol(ch, f); c.textContent = "";
+    let hp = 0, mx = 1, lv = "";
+    if (you) { mx = typeof PLAYER_HITS === "number" ? PLAYER_HITS : 3; hp = Math.max(0, Math.min(mx, typeof health === "number" ? health : mx)); }
+    else if (f) { hp = typeof _cbHpShown === "function" ? _cbHpShown(f.health) : Math.max(0, Math.round(f.health || 0)); mx = Math.max(1, Math.round(f.maxHealth || 1)); lv = "LV " + (f.level || 1); }
+    const k = Math.max(0, Math.min(1, hp / mx)), on = hp > 0 ? Math.max(1, Math.round(k * CF_PLATE.segs)) : 0, tone = k > CF_PLATE.mid ? "" : k > CF_PLATE.low ? " mid" : " low";
+    const en = !you && f && typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(f) : [];
+    let h = '<i class="cf-pl"></i><i class="cf-hex"><i class="cf-pic"></i></i><span class="cf-w"><b class="cf-nm">' + _cfEsc(name) + '</b>' + (lv ? '<i class="cf-lv">' + lv + '</i>' : "") + '<i class="cf-bar' + tone + '">';
+    for (let i = 0; i < CF_PLATE.segs; i++) h += i < on ? '<b class="on"></b>' : '<b></b>';
+    h += '</i><i class="cf-hp">' + hp + ' / ' + mx + '</i></span><small class="cf-words">' + _cfEsc(words) + '</small>';
+    en.forEach((el, i) => { const ec = typeof energyColor === "function" ? energyColor(el) : "#cfd8e3", ic = typeof ELEMENT_ICON !== "undefined" && typeof iconSVG === "function" ? iconSVG(ELEMENT_ICON[el] || el, "#ffffff", 14) : "";
+        h += '<i class="cf-orb" style="--e:' + ec + ';--n:' + i + '">' + ic + '</i>'; });
+    c.innerHTML = h;
+    const pic = c.querySelector(".cf-pic"); if (pic) pic.appendChild(_cfThumb(f || {}, you, col));
+}
+function _cfEsc(t) { return String(t).replace(/[&<>"]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[m]); }
 // called by cardBattleScreen each frame with the pop-up's column as made (its chips and the one shown) and whether it is away (not your round): the fan follows it
 function cardFanSync(E, html, away) {
     if (!E || !E.scr || typeof document === "undefined" || !document.createElement) return;
@@ -65,7 +93,7 @@ function _cfBuild(html) {
     if (deck.length) { const d = document.createElement("i"); d.className = "cf-deck"; d.textContent = "IN THE DECK · ENERGY " + deck[0] + (deck.length > 1 ? " · TACTICS " + deck[1] : ""); sq.appendChild(d); }
     for (const ch of C.querySelectorAll(".cb-chip")) {
         const f = _cfChipUnit(ch), c = ch.cloneNode(true); c.classList.add("cf-chip"); c.style.setProperty("--k", _cfChipCol(ch, f));
-        const w = document.createElement("small"); w.textContent = _cfChipWords(ch, f); c.appendChild(w); sq.appendChild(c);
+        _cfPlate(c, ch, f); sq.appendChild(c);
     }
     el.appendChild(sq);
     // THE CARDS: the hand's (its energy cards, then its tactic cards), then the shown one's own. Each keeps the pop-up card's class, data and colour, so it is lifted and played as that is

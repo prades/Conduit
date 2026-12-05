@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-05
 
+### Unstamped · branch `claude/battle-roster` · the squad's roster in the hand: pictures, health bars, energy orbs
+- **The ask** (the owner, 2026-12-05): "the roster on the left side, let's make that a little cooler with actual pictures of the creatures and actual health bars. And when an energy shows up there, it should show up in the middle of the border, and it should like flicker around a circle." The orbs: "across the top, and [...] more towards the right"; of three stylized drafts (`design/battle/roster-drafts.png`), "1 but energy icons too".
+- **What it does:** in the fan (your round of the Instinct game), each chip at the left is a HEX PLATE: the creature's picture in a hexagon out of the plate's left end (the Command Center's thumbnail; the cube's own face for YOU), its name and level, a segmented health bar (green, yellow under 60%, red under 30%) with its numbers, and each energy on it an orb on the top edge toward the right, in its element's colour with its element's icon, a ring spinning and flickering round it. The old words stay in the chip, out of sight (a screen reader, the tests). The fan leaves 262 points at the left (was 240).
+- `js/cardfan.js` (`_cfPlate`), `game.html` (the CSS), `design/battle/roster-hexplate.png` (in the real battle, the test chamber at 1024 × 768).
+- **Verified:** `node tests/cardfan.js`, all passing; the screenshot. **Not verified:** the full suite, an iPad. The look's sizes, the 12 segments and the colour steps are the agent's.
+
 ### Build `2026-11-17gf` · branch `claude/friendly-thompson-w581x0` · the auras: a light on each creature a card can go on
 - **The ask** (the owner, 2026-12-05): "Whenever a card is available to be used on a creature, that tile for the creature should light up with an aura, like a light aura."
 - **What it does:** in your round, the hex of each creature a card in sight (your hand, and the shown follower's own cards) can be used on right now glows cyan: your followers that can take an energy card or play a tactic card, and the enemies the shown follower's attacks (or its tactic cards) would land on. A card tapped up or dragged lights only its own creatures. Read from the battle's own rules. `?aura=off` turns it off. `docs/INSTINCT-BATTLES.md` §9.8.
