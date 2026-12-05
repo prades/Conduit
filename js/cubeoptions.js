@@ -42,11 +42,25 @@ CARD_BATTLE.cubeOptions = true;
 const CUBE_LOADOUT = {};   // class -> the four option ids brought (unset: the four of the lowest levels)
 const _CUBE_HARM = ["burning", "poisoned", "stunned", "glitched", "asleep", "slowed", "soaked", "toxicWeakened", "defenseShredded", "blinded", "disoriented"];
 function cubeOptionIds(cls) { return Object.keys(CUBE_OPTIONS).filter(id => CUBE_OPTIONS[id].cls === cls); }
-function cubeLoadout(cls) {
-    const all = cubeOptionIds(cls), L = CUBE_LOADOUT[cls]; if (L && L.length) { const ok = L.filter((id, i) => all.indexOf(id) >= 0 && L.indexOf(id) === i).slice(0, 4); if (ok.length === 4 || ok.length === all.length) return ok; }
-    return all.slice().sort((a, b) => CUBE_OPTIONS[a].level - CUBE_OPTIONS[b].level || all.indexOf(a) - all.indexOf(b)).slice(0, 4);
+function cubeLoadout(cls) {   // the four brought: those chosen (four at most), the places left filled by the lowest levels of the rest
+    const all = cubeOptionIds(cls), L = (CUBE_LOADOUT[cls] || []).filter((id, i, a) => all.indexOf(id) >= 0 && a.indexOf(id) === i).slice(0, 4);
+    const rest = all.filter(id => L.indexOf(id) < 0).sort((a, b) => CUBE_OPTIONS[a].level - CUBE_OPTIONS[b].level || all.indexOf(a) - all.indexOf(b));
+    return L.concat(rest).slice(0, Math.min(4, all.length));
 }
-function cubeLoadoutSet(cls, ids) { const all = cubeOptionIds(cls), ok = (ids || []).filter((id, i) => all.indexOf(id) >= 0 && ids.indexOf(id) === i); if (ok.length !== Math.min(4, all.length)) return false; CUBE_LOADOUT[cls] = ok.slice(); return true; }   // (the class screen's hook: exactly four of the class's own)
+function cubeLoadoutSet(cls, ids) { const all = cubeOptionIds(cls), ok = (ids || []).filter((id, i) => all.indexOf(id) >= 0 && ids.indexOf(id) === i); if (ok.length !== Math.min(4, all.length)) return false; CUBE_LOADOUT[cls] = ok.slice(); return true; }   // (exactly four of the class's own)
+// THE CLASS SCREEN's taps (js/cardsui.js, the CARDS screen's tab named for your class; the owner, 2026-12-04: "On the class screen"; build 2026-11-17gh): an option brought is taken out; one not
+// brought is put in while fewer than four are chosen. Only outside a battle. Fewer than four chosen: the places left are the lowest levels of the rest (cubeLoadout).
+function cubeOptionChosen(cls) { const all = cubeOptionIds(cls); return (CUBE_LOADOUT[cls] || cubeLoadout(cls)).filter(id => all.indexOf(id) >= 0); }
+function cubeOptionToggle(cls, id) {
+    if (cubeOptionIds(cls).indexOf(id) < 0) return "NOT THIS CLASS'S"; if (typeof cardBattleActive === "function" && cardBattleActive()) return "NOT IN A BATTLE";
+    const L = cubeOptionChosen(cls).slice(), i = L.indexOf(id);
+    if (i >= 0) L.splice(i, 1); else { if (L.length >= 4) return "TAKE ONE OUT FIRST"; L.push(id); }
+    CUBE_LOADOUT[cls] = L; return "";
+}
+function cubeLoadoutReset() { for (const k in CUBE_LOADOUT) delete CUBE_LOADOUT[k]; }
+function cubeLoadoutSave() { const o = {}; for (const k in CUBE_LOADOUT) o[k] = CUBE_LOADOUT[k].slice(); return o; }   // (saved with the run's decks: js/decks.js deckSaveCollect)
+function cubeLoadoutApply(o) { cubeLoadoutReset(); if (!o || typeof o !== "object") return; for (const cls in o) { const all = cubeOptionIds(cls); if (!all.length || !Array.isArray(o[cls])) continue; CUBE_LOADOUT[cls] = o[cls].filter((id, i, a) => typeof id === "string" && all.indexOf(id) >= 0 && a.indexOf(id) === i).slice(0, 4); } }   // (anything odd in a record is read past)
+function cubeOptionsInGame() { return CARD_BATTLE.cubeOptions === true && typeof decksInGame === "function" && decksInGame() && typeof playerClassKey !== "undefined" && !!playerClassKey && cubeOptionIds(playerClassKey).length > 0; }
 function _cubeCls() { return typeof playerClassKey !== "undefined" && playerClassKey && typeof player !== "undefined" && player && !player.dead ? playerClassKey : null; }
 function cubeOptionsOn() { return CARD_BATTLE.cubeOptions === true && typeof cardBattleDeckOn === "function" && cardBattleDeckOn() && planOn() && !!_cubeCls() && cubeOptionIds(_cubeCls()).length > 0; }
 function cubePower() { return _cb.cube ? _cb.cube.power : 0; }

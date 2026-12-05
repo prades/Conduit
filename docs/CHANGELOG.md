@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-05
 
+### Build `2026-11-17gh` · branch `claude/start-game-project-HSh7Z` · the class screen: choose the cube's four options
+- **The ask** (the owner, 2026-12-04: "the player gets to choose them [...] beforehand", "On the class screen", "Six, pick four"; 2026-12-05: "Next phase").
+- **What it does:** the CARDS screen has a tab named for your class: its six options, a tap to bring one or take one out, four at most; fewer than four chosen, the lowest levels fill the rest. Not in a battle. The choice is saved with the run's decks. `docs/INSTINCT-BATTLES.md` §9.11.
+- `js/cardsui.js`, `js/cubeoptions.js`, `js/decks.js`, `tests/cardbattle.js`, docs.
+- **Verified:** `tests/cardbattle.js`; the tab seen and tapped in a real browser at 1024 × 768; the suites in the handoff. **Not playtested.**
+
 ### Build `2026-11-17gg` · branch `claude/start-game-project-HSh7Z` · the cube's options
 - **The ask** (the owner, 2026-12-04: "a little Quartet of cards that the player can open up if they click the robots head"; "Six, pick four"; "Three for the battle"; "Any time, once a round"; 2026-12-05: "let's build the next part of the player cards").
 - **What it does:** in the Instinct battles the cube has four options of its class in place of SHOOT, SMASH, the serum and the Conduit cards: each ready from its Instinct level, paid with the cube's three power points a battle, one a round at any time. All eighteen are built (Gunslinger SHOOT, QUICK DRAW, COVERING FIRE, PIN DOWN, BOUNTY, SHOWDOWN; Technomancer TRANSFER, BACKUP, CAPACITOR, SALVAGE, GRID LINK, UPLINK; Mutator SAMPLE, GROUND, REGROW, ADAPT, CATALYST, EVOLVE). `docs/INSTINCT-BATTLES.md` §9.10.
