@@ -60,9 +60,9 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
 
     group('PACKS (the owner, 2026-11-09: "Make the pack 50% less, but make 2 of the cards guaranteed energy cards, and 1 card guaranteed 3 rarity")');
-    check('Pack 1 ◆50 and Series 2 ◆75 (half): 4 cards each, 2 of them energy cards and 2 their own, one of those the guaranteed Precision (the third rarity; Series 2\'s or better)', () => {
+    check('Pack 1 ◆100 and Series 2 ◆150 (step 5 of the Instinct battles, build 2026-11-17fw; ◆50 and ◆75 for 2 + 2 from build 2026-11-09s): 8 cards each, 4 of them energy cards and 4 their own, one of those the guaranteed Precision (the third rarity; Series 2\'s or better)', () => {
         const r = J(`EQUIP_PACKS.map(p => [p.id, p.price, p.size, p.energy, p.guaranteed.rarity, p.guaranteed.count, EQUIP_RARITIES.findIndex(x => x.id === p.guaranteed.rarity) + 1].join(':'))`);
-        same(r.join(' '), 'pack1:50:2:2:precision:1:3 series2:75:2:2:precision:1:3', 'the packs');
+        same(r.join(' '), 'pack1:100:4:4:precision:1:3 series2:150:4:4:precision:1:3', 'the packs');
     });
     check('opening a pack deals its 2 energy cards into your stock, of elements found, and its 2 own cards; over many rolls every element found comes up; BLOOM\'s only once the purification module is installed and has run (build 2026-11-09vv; the owner, 2026-11-10: "Need to add Bloom energy cards ASAP"), then as likely as any other, and a real pack deals them into your stock', () => {
         const r = J(`(function(){ __clear(); const Q = questState('purify'), q0 = [Q.installedAt, Q.purifiedAt]; Q.installedAt = 0; Q.purifiedAt = 0;
@@ -72,7 +72,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             const n = {}; let all = 0; for (let i = 0; i < 6000; i++) for (const e of energyPackRoll(rnd, 2)) { n[e] = (n[e] || 0) + 1; all++; } o.after = Object.keys(n).sort(); o.share = n.blossom / all; o.kinds = o.after.length;
             __clear(); let packs = 0; for (let k = 0; k < 60 && !energyCount('blossom'); k++) { shardCount = 1000; equipPackOpen(101 + k, EQUIP_PACK); packs++; } o.real = [energyCount('blossom') > 0, packs, (equipPackLast.energy || []).indexOf('blossom') >= 0];
             Q.installedAt = q0[0]; Q.purifiedAt = q0[1]; return o; })()`);
-        same(r.ids, 2, 'its own cards'); same(r.energy, 2, 'its energy cards'); same(r.stock, 2, 'your energy cards after'); same(r.paid, 50, 'what it cost');
+        same(r.ids, 4, 'its own cards'); same(r.energy, 4, 'its energy cards'); same(r.stock, 4, 'your energy cards after'); same(r.paid, 100, 'what it cost');
         same(r.el.join(), r.found.join(), 'the elements dealt before the purification'); ok(r.el.indexOf('blossom') < 0, 'BLOOM dealt before the purification'); same(r.installedOnly, false, 'BLOOM dealt with the module installed but its cycle not run');
         same(r.after.join(), r.found.concat(['blossom']).sort().join(), 'the elements dealt after it'); ok(Math.abs(r.share - 1 / r.kinds) < 0.02, 'BLOOM not as likely as the rest after it: ' + r.share.toFixed(3) + ' of the cards, against ' + (1 / r.kinds).toFixed(3));
         same(r.real[0] && r.real[2], true, 'no BLOOM energy card into your stock from a real pack after it (' + r.real[1] + ' packs)');

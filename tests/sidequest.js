@@ -215,7 +215,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             __near(st); __tick(2); o.call = [S.lcall > 0, __said(/OVER HERE, BY THE TABLE/)]; const c1 = S.lcall; __tick(5); o.once = S.lcall === c1;
             o.verb0 = STATION_KINDS.sidequest.verbFn(st); shardCount = 500; equipPackLast = null; const rf = cardsRevealFound; let asked = 0; cardsRevealFound = () => { asked++; return rf(); };
             const u1 = stationUse(st); cardsRevealFound = rf; o.first = [u1.ok, S.lt, sqSpeech() === SIDEQUEST.lines.lounge[0], S.gift > 0, shardCount, !!equipPackLast && ['pack1', 'series2'].indexOf(equipPackLast.pack) >= 0, !!equipPackLast && equipPackLast.ids.length > 0, asked];   // (its reveal asked for: the chest's own, js/cardsui.js cardsRevealFound; up on the real page, not in this stub)
-            o.dealt = !!equipPackLast && equipPackLast.ids.every(id => equipOwns(id) || equipIsFound(id) || equipPackLast.dupes.indexOf(id) >= 0);
+            o.dealt = !!equipPackLast && equipPackLast.ids.every(id => equipOwns(id) || equipIsFound(id) || equipPackIsTactic(id) || equipPackLast.dupes.indexOf(id) >= 0);
             if (typeof cardsClose === 'function') cardsClose();
             o.verb1 = STATION_KINDS.sidequest.verbFn(st);
             const u2 = stationUse(st); o.second = [u2.ok, S.lt, sqSpeech() === SIDEQUEST.lines.lounge[1], STATION_KINDS.sidequest.verbFn(st)];
