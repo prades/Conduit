@@ -4,6 +4,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-05
 
+### Build `2026-11-17gs` · branch `claude/plan-vacate` (stamped gp, restamped over main's gq) · a hex left by one of yours is free for the next in the same turn
+- **The ask** (the owner, 2026-12-05): "if you move one of your creatures out of the way or to another tile, you can then move a creature or open the area for the next creature within the same turn."
+- **What it does:** while you plan your turn, a follower with a MOVE ordered counts as standing where it is going: the hex it leaves is free for the next order (another's MOVE onto it, or an attack from there) and the hex it goes to is taken. Played out in the order given, it leaves before the next walks on. Take its MOVE back and any later MOVE onto its hex goes back too (ITS HEX IS TAKEN AGAIN), energy and card returned.
+- `js/cardbattle.js` (`_cbPlanSq`, `_cbPlanClash`, `_cbDropOrder`), `tests/cardbattle.js` (THE PLANNED SQUARE), `INSTINCT-BATTLES.md` §9.2, `FACILITY-CIRCUIT.md` §4 (the robots plan no turn yet: the gap written).
+- **Verified:** `node tests/cardbattle.js`, all 232 passing (one other check failed once and passed on the run after). **Not verified:** a play in a real browser, an iPad, the full suite.
+
+
 ### Build `2026-11-17gq` · branch `claude/start-game-project-HSh7Z` · drag the roster plate to move
 - **The ask** (the owner, 2026-12-05): "drag the roster card to the tile that you want it to go, and it will light up all the tiles that the creature can go to"; then "Remove the card".
 - **What it does:** in a battle, a follower's roster plate dragged out of the roster lights every tile it can reach this round; let go on one and that is its move. The MOVE card no longer shows in the hand. `docs/INSTINCT-BATTLES.md` §9.14.
