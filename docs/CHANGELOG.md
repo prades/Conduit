@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-05
 
+### Build `2026-11-17gn` · branch `claude/start-game-project-HSh7Z` · drag the roster plate to move
+- **The ask** (the owner, 2026-12-05): "drag the roster card to the tile that you want it to go, and it will light up all the tiles that the creature can go to"; then "Remove the card".
+- **What it does:** in a battle, a follower's roster plate dragged out of the roster lights every tile it can reach this round; let go on one and that is its move. The MOVE card no longer shows in the hand. `docs/INSTINCT-BATTLES.md` §9.13.
+- `js/cardbattle.js`, `js/cardfan.js`, `js/cardshapes.js`, `game.html`, `tests/cardbattle.js`, docs.
+- **Verified:** `tests/cardbattle.js`; seen in a real browser. **Not playtested.**
+
 ### Build `2026-11-17gm` · branch `claude/start-game-project-HSh7Z` · the floating player head gone; the cube's four by a tap
 - **The ask** (the owner, 2026-12-05): "get rid of the main HUD [...] player head that's floating there, and maybe make another version of that is used for the card battles and the player class cards screen"; then "Same area", "We're [phasing] out all that stuff even the ultimate", "Keep the side view", "The cube in its class gear", and of the four options "Tap the cube's head", "The four replace the hand", "A look of their own", "Symbols now, art later".
 - **What it does:** in the Instinct game the bottom-right corner keeps only your shards, PACK and CARDS; the cube's head, ARMY SURGE, GUARD, STUN, the bars and the pills are gone, and nothing hurts the cube. In a battle a tap on YOU's plate opens your four options in place of your hand, each with its own look and a symbol; YOU's bar is the power points. The class tab shows the cube in its gear. The 2D game keeps its HUD. `docs/UI-STYLE.md`, `docs/INSTINCT-BATTLES.md` §9.12.

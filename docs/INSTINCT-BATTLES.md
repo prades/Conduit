@@ -551,6 +551,11 @@ The frame of §5d and all eighteen options, in the Instinct game (the deck and t
 - **Nothing hurts the cube** in the Instinct game, and no enemy of a battle goes for it (§6.4.68, built here).
 - **Tests:** `tests/cardbattle.js`, "THE SLIM HUD". Seen in a real browser at 1024 × 768: the four opened by a tap, SAMPLE played from them, the hand back. **Not playtested.**
 
+### 9.13 Drag the roster plate to move (build `2026-11-17gn`; the owner, 2026-12-05: "whenever you want to move your creature, it's all you have to do is drag the roster card to the tile that you want it to go, and it will light up all the tiles that the creature can go to whenever you start to drag"; then, of the MOVE card: "Remove the card")
+- **A follower's plate in the fan, pressed and moved, is lifted:** what you drag is its picture in a hexagon; **every tile it can walk to this round lights up** on the floor, plainly and breathing a little, the one under the finger gold; let go on one, it is its MOVE order (as the MOVE card's was). A tap on a plate still shows its cards. Only in your round, nothing being played out, the follower still with its action and a pace; never the cube's plate (`js/cardbattle.js` `cardBattleDragUnit`, `js/cardfan.js` `_cfDown`, `js/cardshapes.js` `_csDrawWalk`).
+- **The MOVE card is gone from the fan.** The order underneath is the same (`kind: "walk"`); with `?fan=off` the old pop-up keeps its MOVE card.
+- **Tests:** `tests/cardbattle.js`, "DRAG THE ROSTER PLATE TO MOVE". Seen in a real browser at 1024 × 768: a Brawler's plate dragged to a lit tile, its MOVE order given. **Not playtested; not seen on an iPad.**
+
 ## 10. Verification record
 | Check | Result | Evidence / notes |
 |---|---|---|

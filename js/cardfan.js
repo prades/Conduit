@@ -129,7 +129,7 @@ function _cfBuild(html) {
         const st = s.querySelector("small"); if (st && o) { const r = document.createElement("i"); r.className = "cf-st"; r.textContent = st.textContent; d.appendChild(r); }
         el.appendChild(d);
     }
-    for (const s of C.querySelectorAll(".cb-card")) { if (s.closest(".cb-enh")) continue; if (youShown && !open && s.dataset.kind === "option") continue; const d = s.cloneNode(true); d.classList.add("cf-card", "cf-own"); d._cfKey = "o|" + s.dataset.kind + "|" + (s.dataset.id || "") + "|" + i++; el.appendChild(d); }
+    for (const s of C.querySelectorAll(".cb-card")) { if (s.closest(".cb-enh")) continue; if (youShown && !open && s.dataset.kind === "option") continue; if (s.dataset.kind === "walk") continue;   /* (no MOVE card: the plate is dragged, cardBattleDragUnit; the owner: "Remove the card") */ const d = s.cloneNode(true); d.classList.add("cf-card", "cf-own"); d._cfKey = "o|" + s.dataset.kind + "|" + (s.dataset.id || "") + "|" + i++; el.appendChild(d); }
     if (_cf.up && ![...el.children].some(c => c._cfKey === _cf.up)) _cf.up = null;
     _cfLayout();
 }
@@ -149,6 +149,12 @@ function _cfLayout() {
 }
 // a card touched: it rises (or, risen, comes down); then it is lifted as the pop-up's are. Let go within a few points of where it was touched, it was a tap: nothing is played
 function _cfDown(ev) {
+    { const ch = ev.target && ev.target.closest ? ev.target.closest(".cf-chip[data-i]") : null;   // (DRAG THE ROSTER PLATE TO MOVE, js/cardbattle.js cardBattleDragUnit: pressed and moved, it is lifted; a tap stays a tap, _cfClick)
+      if (ch && _cf && typeof cardBattleDragUnit === "function") { const f = _cfChipUnit(ch), x = ev.clientX, y = ev.clientY, pid = ev.pointerId;
+        const mv = e => { if (pid !== undefined && e.pointerId !== pid) return; if (Math.hypot(e.clientX - x, e.clientY - y) < CARD_FAN.tap) return; off(); if (cardBattleDragUnit(e, f, ch)) { _cf.dragged = true; } };
+        const off = () => { window.removeEventListener("pointermove", mv, true); window.removeEventListener("pointerup", off, true); window.removeEventListener("pointercancel", off, true); };
+        if (typeof window !== "undefined" && window.addEventListener) { window.addEventListener("pointermove", mv, true); window.addEventListener("pointerup", off, true); window.addEventListener("pointercancel", off, true); }
+        return; } }
     const card = ev.target && ev.target.closest ? ev.target.closest(".cf-card") : null; if (!card || !_cf) return;
     const was = _cf.up === card._cfKey; _cf.up = was ? null : card._cfKey; _cfLayout();
     const x = ev.clientX, y = ev.clientY, pid = ev.pointerId;
@@ -160,6 +166,7 @@ function _cfDown(ev) {
 }
 // a chip tapped: that one's cards are shown (YOU: back to your hand), as the pop-up's chips do
 function _cfClick(ev) {
+    if (_cf && _cf.dragged) { _cf.dragged = false; return; }   // (the end of a plate's drag is no tap)
     const ch = ev.target && ev.target.closest ? ev.target.closest(".cf-chip") : null; if (!ch || typeof planOn !== "function" || !planOn() || typeof _cb === "undefined" || _cb.playing) return;
     if (ch.hasAttribute("data-you")) { if (typeof cardBattleDeckOn === "function" && cardBattleDeckOn() && typeof player !== "undefined" && player) {
         const shown = typeof _cbEls !== "undefined" && _cbEls && _cbEls.popF === player;
