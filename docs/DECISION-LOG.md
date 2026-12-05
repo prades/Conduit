@@ -4317,3 +4317,9 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - The agent's, provisional: the drafted lines, the three one of each class, the card's element at random, the spots and the hint's words (`OPEN-QUESTIONS.md`, the Circuit, 12).
 - Status: Implemented and verified by `tests/circuittutorial.js` (a sandbox and a real browser); not seen on an iPad, not playtested. The plain address still starts the old facility. The robots: nothing to build (`FACILITY-CIRCUIT.md` §4, RI).
 
+## DECISION: The sewers become the underground circuit, Side Quest its game master, where the player's class is unlocked (2026-12-05, no build, branch `claude/friendly-thompson-w581x0`)
+- Context: the owner, 2026-12-05: "We've got a new idea for the sewers. It'd be an underground circuit. So it'd have a new game master, and it would have different rules down there, and that's where the player would have their subclass unlocked."
+- Decision (the owner's answers in a question box): "subclass" is **the player's class** (Gunslinger, Technomancer, Mutator); the game master is **Side Quest**; **"Down here, you can use your class cards [and] various other rules"**; **it replaces the sewer dungeon** design (`SEWER-DUNGEON.md`, superseded; nothing of it was built). Passed over: a new rival game master, the sewer's Queen as game master, keeping the dungeon and hosting the circuit in it, deciding later.
+- The agent's reading, to confirm: "class cards" are the class's own cube cards in a card battle; "mom" in the spoken answer read as "and".
+- Status: Approved direction; nothing designed or built (`FACILITY-CIRCUIT.md` §0, "The underground circuit"; `OPEN-QUESTIONS.md`, the Circuit, 13).
+
