@@ -12,10 +12,12 @@
 // WHERE: on a tablet or a desktop (THE CORNERS, js/party.js hudCorners) at the top left, under QUESTS, since build 2026-11-12g (the owner: "put the quest information stuff at the top left"; it stood at the foot,
 // between the squad's corner and the target's, before); on a phone above the squad bar's row and the battle tool's chip, centred in the room it has. At most DIALOGUE.w wide.
 const DIALOGUE = {
-    w: 640, h: 108, port: 76, pad: 12, gap: 12,   // the box at its widest; its height; the portrait square; the padding; the gap between the portrait and the words
+    w: 680, h: 118, port: 118, pad: 12, gap: 14,  // the box at its widest; its height; the room the portrait takes at its left; the padding; the gap between the portrait and the words
+    big: 1.4, rise: 22, tagH: 24,
+    shake: 2, shakeAfter: 18,                     // AN EXCITED LINE (the owner, 2026-12-05: the avatar can "jiggle and buzz"; "Excited lines", "Small shake"): a page with a "!" or a shouted word (3 capitals or more) shakes its portrait by up to `shake` px while it types and `shakeAfter` frames after                 // THE BIG PORTRAIT (the owner, 2026-12-05: "Big portraits"; the draft, "Love all these"): its size, the box's height times this, standing out of the box's top by `rise`; the name tag's height
     cps: 2,                                       // letters typed a frame
     dwell: 150, perChar: 2.4,                     // a typed page stays dwell + perChar × its letters frames (a short line about 3 s, a full page about 9) before the next comes
-    lines: 3, lineH: 17, charW: 7.9,              // lines of words a page, their pitch, and a letter's width at 13 px mono (the wrap's budget)
+    lines: 3, lineH: 20, charW: 9.1, size: 15,    // lines of words a page, their pitch, a letter's width at `size` px mono (the wrap's budget), and that size
     margin: 12, above: 10,                        // the gutter at the screen's edges; the gap over the dock or the squad row
     choiceH: 40, cursor: 28,                      // the choice buttons' height; the ▼'s blink (frames)
     perRow: 3,                                    // choices to a row; more go on another row under it (build 2026-11-09a: Side Quest's six roles)
@@ -32,7 +34,8 @@ const _dlgBox = { x: 0, y: 0, w: 0, h: 0 };   // where the box is drawn this fra
 function _dlgFrame() { return typeof frame !== "undefined" ? frame : 0; }
 // the speaker's name and colour now (a class picked, a follower's element)
 function dialogueSpeaker(who) {
-    if (who && typeof who === "object") { const e = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === who.element) : null; return { id: "unit", name: typeof unitTypeLabel === "function" ? unitTypeLabel(who) : "FOLLOWER", col: e ? e.color : "#8aa0c8" }; }
+    if (who && typeof who === "object" && who.isRobot) return { id: "robot", name: who.name || "ROBOT", col: who.col || "#ffe733", sub: (who.style ? String(who.style).toUpperCase() + " \u00b7 " : "") + "CHALLENGER" };   // a Circuit robot (js/circuit.js circuitSpeaker)
+    if (who && typeof who === "object") { const e = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === who.element) : null; return { id: "unit", name: typeof unitTypeLabel === "function" ? unitTypeLabel(who) : "FOLLOWER", col: e ? e.color : "#8aa0c8", sub: (e && !e.none ? e.label + " \u00b7 " : "") + (typeof roleLabel === "function" ? roleLabel(who.role === "sniper" || who.role === "camper" ? who.role : "brawler") : "") }; }
     const sp = DLG_SPEAKERS[who] || DLG_SPEAKERS.player; return { id: DLG_SPEAKERS[who] ? who : "player", name: sp.name(), col: sp.col() };
 }
 // SAY: who ("crystal", "player", "sidequest", or a follower), text (one string, or an array: its pages), opts { key, group, col, hold, now, choices: [{ label, col, fn, sub }], onTap }
@@ -46,7 +49,7 @@ function dialogueSay(who, text, opts) {
     const key = opts.key || null;
     if (key) { if (_dlgCur && _dlgCur.key === key) return _dlgCur; const q = _dlgQueue.find(l => l.key === key); if (q) return q; }
     const sp = dialogueSpeaker(who);
-    const L = { who, id: sp.id, name: sp.name, col: opts.col || sp.col, pages, flow: null, page: 0, shown: 0, t: 0, key, group: opts.group || null, hold: !!opts.hold, choices: opts.choices && opts.choices.length ? opts.choices : null, onTap: typeof opts.onTap === "function" ? opts.onTap : null, at: _dlgFrame() };
+    const L = { who, id: sp.id, name: sp.name, sub: sp.sub || null, col: opts.col || sp.col, pages, flow: null, page: 0, shown: 0, t: 0, key, group: opts.group || null, hold: !!opts.hold, choices: opts.choices && opts.choices.length ? opts.choices : null, onTap: typeof opts.onTap === "function" ? opts.onTap : null, at: _dlgFrame() };
     if (opts.now) { const was = _dlgCur; _dlgCur = L; if (was && !(L.group && was.group === L.group)) { was.flow = null; was.page = 0; was.shown = 0; was.t = 0; _dlgQueue.unshift(was); } }
     else _dlgQueue.push(L);
     return L;
@@ -88,7 +91,7 @@ function dialoguePlace(force) {
         // on the button's, as wide as it may be short of the room's name and the network's panel at the top right (js/facilitynet.js _fnRect). Until then it stood at the foot, between the squad's corner and THE CORE.
         const q = _dlgSel("#btnQuests"), at = q && q.top < H / 2 && q.left < W / 2 ? q : null;
         const qb = at ? (isFinite(at.bottom) ? at.bottom : at.top + (at.height || 0)) : 0;   // (a rectangle without its bottom: the test sandbox's)
-        left = at ? Math.round(at.left) : DIALOGUE.margin; top = at ? Math.round(qb) + DIALOGUE.above : DIALOGUE.margin;
+        left = at ? Math.round(at.left) : DIALOGUE.margin; top = (at ? Math.round(qb) + DIALOGUE.above : DIALOGUE.margin) + DIALOGUE.rise;   // (room over it for the portrait standing out of its top)
         const net = typeof _fnRect !== "undefined" && _fnRect && _fnRect.w > 0 ? { left: _fnRect.x, top: _fnRect.y, width: _fnRect.w } : null, low = top + DIALOGUE.h + 2 * (DIALOGUE.choiceH + 10);   // (as tall as it is with two rows of choices)
         for (const r of [_dlgRect("hudRight"), net]) if (r && r.width > 0 && r.left > W / 2 && r.top < low) right = Math.min(right, Math.round(r.left) - DIALOGUE.gap);
         bottom = top + DIALOGUE.h + DIALOGUE.above;
@@ -102,7 +105,7 @@ function dialoguePlace(force) {
 }
 
 // ── the words, typed ──
-function _dlgChars(w) { return Math.max(14, Math.floor((w - DIALOGUE.pad * 2 - 6 - DIALOGUE.port - DIALOGUE.gap - 14) / DIALOGUE.charW)); }   // letters a line in a box w wide
+function _dlgChars(w) { return Math.max(14, Math.floor((w - DIALOGUE.pad - DIALOGUE.port - DIALOGUE.gap - 22) / DIALOGUE.charW)); }   // letters a line in a box w wide
 // the line's pages for this width: each page of words wrapped, three lines to a page
 function _dlgFlow(L, chars) {
     if (L.flow && L.flow.chars === chars) return L.flow;
@@ -145,22 +148,42 @@ function dialogueTap(ex, ey) {
 // ── the picture ──
 // the speaker, in the portrait square (cx, cy, s wide): the Crystal's shard (js/facilitystyle.js), the player's own sheet facing you (js/hdsprites.js), Side Quest's void walker facing you (js/sidequest.js sqPortrait), a follower's roster picture (js/commandcenter.js)
 function _dlgPortrait(L, cx, cy, s, f) {
-    const who = L.id === "unit" ? L.who : L.id;
+    const who = L.id === "unit" || L.id === "robot" ? L.who : L.id;
     if (who === "crystal" && typeof _fpCrystal === "function") { _fpCrystal(cx, cy + s * 0.36, s * 0.72, s * 0.27, L.col, f, 3); return; }
     if (who === "player" && typeof _hdImg === "function" && typeof _hdBlit === "function" && typeof HD_BOX !== "undefined") {
         const img = _hdImg("player");
         if (img) { ctx.fillStyle = "rgba(0,0,0,0.3)"; ctx.beginPath(); ctx.ellipse(cx, cy + s * 0.37, s * 0.24, s * 0.09, 0, 0, Math.PI * 2); ctx.fill(); _hdBlit(ctx, img, HD_BOX.player, typeof hdCol === "function" ? hdCol(false, f) : 0, typeof hdRow === "function" ? hdRow(1, 1) : 0, cx, cy + s * 0.37, s * 0.0075); return; }
     }
     if (who === "sidequest" && typeof sqPortrait === "function") { sqPortrait(cx, cy, s, f); return; }
-    if (who && typeof who === "object" && typeof _ccThumb === "function" && typeof document !== "undefined" && document.createElement) {
-        if (!L.cv) { const cv = document.createElement("canvas"); if (cv) { cv.width = cv.height = 72; try { _ccThumb(cv, who); L.cv = cv; } catch (e) { L.cv = null; } } }
-        if (L.cv) { try { ctx.drawImage(L.cv, cx - s * 0.42, cy - s * 0.42, s * 0.84, s * 0.84); return; } catch (e) {} }
+    if (who && typeof who === "object" && who.isRobot) { const cv = _dlgRobotPic(L.col); if (cv) { ctx.drawImage(cv, cx - s * 0.46, cy - s * 0.5, s * 0.92, s * 0.92); return; } }
+    if (who && typeof who === "object" && !who.isRobot && typeof _ccThumb === "function" && typeof document !== "undefined" && document.createElement) {
+        const ready = !(who.evolved && typeof EVOLUTIONS !== "undefined" && EVOLUTIONS[who.evolved] && typeof _evoImg === "function" && !_evoImg(EVOLUTIONS[who.evolved]));   // (its sheet still loading: drawn again next frame, then kept)
+        if (!L.cv || !L.cvDone) { const cv = L.cv || document.createElement("canvas"); if (cv) { cv.width = cv.height = 160; try { _ccThumb(cv, who); _dlgSoft(cv); L.cv = cv; L.cvDone = ready; } catch (e) { L.cv = null; } } }
+        if (L.cv) { try { ctx.drawImage(L.cv, cx - s * 0.5, cy - s * 0.5, s, s); return; } catch (e) {} }
     }
     // no picture to hand (a sheet still arriving, the test sandbox): the speaker's initial in their colour
     ctx.fillStyle = L.col; ctx.globalAlpha = 0.85; ctx.beginPath(); ctx.arc(cx, cy, s * 0.3, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
     ctx.fillStyle = "#05070f"; ctx.font = "italic 900 " + Math.round(s * 0.36) + "px " + (typeof UI_FONT !== "undefined" ? UI_FONT : "sans-serif"); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(String(L.name).charAt(0), cx, cy + 1);
 }
+// a picture's edge faded out round it (the big portrait stands in its glow, no square behind it)
+function _dlgSoft(cv) { const g = cv.getContext && cv.getContext("2d"); if (!g || !g.createRadialGradient) return; const W = cv.width, gr = g.createRadialGradient(W / 2, W * 0.54, W * 0.3, W / 2, W * 0.54, W * 0.5); gr.addColorStop(0, "#000"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.save(); g.globalCompositeOperation = "destination-in"; g.fillStyle = gr; g.fillRect(0, 0, W, W); g.restore(); }
+// A CIRCUIT ROBOT's picture: the Carrier (img/hud/robot-carrier.png, from the robots' review sheet, design/robots/robots-draft1.png), its accents (robot-carrier-accent.png) washed in its style's colour; made once a colour
+const _dlgRobots = {};
+function _dlgRobotPic(col) {
+    if (_dlgRobots[col]) return _dlgRobots[col]; if (typeof document === "undefined" || !document.createElement) return null;
+    const im = _dlgImg("img/hud/robot-carrier.png"), ac = _dlgImg("img/hud/robot-carrier-accent.png"); if (!im || !ac) return null;
+    const cv = document.createElement("canvas"), t = document.createElement("canvas"); cv.width = cv.height = t.width = t.height = 160; const g = cv.getContext("2d"), h = t.getContext("2d"); if (!g || !h) return null;
+    g.drawImage(im, 0, 0, 160, 160); h.drawImage(ac, 0, 0, 160, 160); h.globalCompositeOperation = "source-in"; h.fillStyle = col; h.fillRect(0, 0, 160, 160); g.drawImage(t, 0, 0); _dlgSoft(cv);
+    return (_dlgRobots[col] = cv);
+}
+const _dlgImgs = {};
+function _dlgImg(p) { let im = _dlgImgs[p]; if (!im) { im = _dlgImgs[p] = new Image(); im.src = typeof imgSrc === "function" ? imgSrc(p) : p; } return im.complete && im.naturalWidth ? im : null; }
+// the box's outline: its corners cut, as the battle's plates (js/cardfan.js)
+function _dlgMix(col, a) { const m = /^#?([0-9a-f]{6})$/i.exec(String(col || "")); if (!m) return "rgba(25,230,193," + a + ")"; const v = parseInt(m[1], 16); return "rgba(" + (v >> 16) + "," + ((v >> 8) & 255) + "," + (v & 255) + "," + a + ")"; }
+function _dlgPath(x, y, w, h, c) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w - c, y); ctx.lineTo(x + w, y + c); ctx.lineTo(x + w, y + h); ctx.lineTo(x + c, y + h); ctx.lineTo(x, y + h - c); ctx.closePath(); }
 // the box (js/game.js render, over the picture and under the panels)
+// a page is excited when it has a "!" or a shouted word (3 capitals or more, not a name in the tag)
+function _dlgExcited(pg) { const t = (pg || []).join(" "); return /!/.test(t) || /\b[A-Z]{3,}\b/.test(t); }
 function dialogueDraw() {
     _dlgBox.w = 0; _dlgBtns = [];
     const L = _dlgCur; if (!L || dialoguePaused() || typeof ctx === "undefined" || typeof uiSlab !== "function") return;
@@ -169,13 +192,21 @@ function dialogueDraw() {
     const h = DIALOGUE.h + (choices ? rows * (DIALOGUE.choiceH + 10) : 0), x = P.x, y = P.top !== null && P.top !== undefined ? P.top : P.bottom - h;
     _dlgBox.x = x; _dlgBox.y = y; _dlgBox.w = w; _dlgBox.h = h;
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
-    uiSlab(x, y, w, h, L.col, false, "#0b1226");
-    const px = x + pad + 6, py = y + pad; uiSlab(px, py, ps, ps, L.col, false, "#070b18");   // the portrait's own slab
-    ctx.save(); ctx.beginPath(); ctx.rect(px + 2, py + 2, ps - 4, ps - 4); ctx.clip(); try { _dlgPortrait(L, px + ps / 2, py + ps / 2, ps, f); } catch (e) {} ctx.restore();
-    const tx = px + ps + DIALOGUE.gap, tw = x + w - 14 - tx;
-    uiTextFit(L.name, tx, y + pad + 9, 15, L.col, "left", tw);
-    let n = 0, yy = y + pad + 31;
-    for (const ln of pg) { if (n >= L.shown) break; const part = L.shown - n >= ln.length ? ln : ln.slice(0, L.shown - n); n += ln.length; uiCaption(part, tx, yy, "#e8f0ff", "left", 13); yy += DIALOGUE.lineH; }
+    // THE BOX: its corners cut, washed in the speaker's colour at the left, its rim in that colour
+    { const gr = ctx.createLinearGradient(x, 0, x + w * 0.6, 0); gr.addColorStop(0, _dlgMix(L.col, 0.24)); gr.addColorStop(1, "rgba(7,11,24,0.96)"); _dlgPath(x, y, w, h, 14); ctx.fillStyle = "rgba(7,11,24,0.96)"; ctx.fill(); ctx.fillStyle = gr; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = L.col; ctx.stroke(); }
+    // THE BIG PORTRAIT: out of the box's top at its left, in a glow of the speaker's colour
+    const S = Math.round(h * DIALOGUE.big), pcx = x + 8 + ps / 2, pcy = y + h - S / 2 - 2;
+    { const gl = ctx.createRadialGradient(pcx, pcy, 0, pcx, pcy, S * 0.48); gl.addColorStop(0, _dlgMix(L.col, 0.42)); gl.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(pcx, pcy, S * 0.48, 0, Math.PI * 2); ctx.fill(); }
+    const sh = _dlgExcited(pg) && (!typed || L.t < DIALOGUE.shakeAfter) ? DIALOGUE.shake : 0;   // an excited line: the portrait shakes
+    ctx.save(); try { _dlgPortrait(L, pcx + (sh ? Math.round(Math.sin(f * 2.1) * sh) : 0), pcy + (sh ? Math.round(Math.cos(f * 2.9) * sh * 0.6) : 0), S, f); } catch (e) {} ctx.restore();
+    const tx = x + 8 + ps + DIALOGUE.gap, tw = x + w - 22 - tx;
+    // THE NAME TAG: on the box's top edge, in the speaker's colour, the name dark on it and what it is beside it
+    { const th = DIALOGUE.tagH, ty = y - th / 2 - 2; ctx.font = "italic 900 15px " + (typeof UI_FONT !== "undefined" ? UI_FONT : "sans-serif"); const nw = ctx.measureText(L.name).width; ctx.font = (typeof uiMono === "function" ? uiMono(10) : "10px monospace"); const sw = L.sub ? ctx.measureText(L.sub).width + 10 : 0, tgw = Math.min(tw + 10, nw + sw + 34);
+      ctx.fillStyle = L.col; ctx.beginPath(); ctx.moveTo(tx - 12 + 9, ty); ctx.lineTo(tx - 12 + tgw, ty); ctx.lineTo(tx - 12 + tgw - 9, ty + th); ctx.lineTo(tx - 12, ty + th); ctx.closePath(); ctx.fill();
+      ctx.textBaseline = "middle"; ctx.textAlign = "left"; ctx.fillStyle = "#05070f"; ctx.font = "italic 900 15px " + (typeof UI_FONT !== "undefined" ? UI_FONT : "sans-serif"); ctx.fillText(L.name, tx + 2, ty + th / 2 + 1);
+      if (L.sub) { ctx.font = (typeof uiMono === "function" ? uiMono(10) : "10px monospace"); ctx.globalAlpha = 0.75; ctx.fillText(L.sub, tx + 2 + nw + 10, ty + th / 2 + 1); ctx.globalAlpha = 1; } }
+    let n = 0, yy = y + pad + 24;
+    for (const ln of pg) { if (n >= L.shown) break; const part = L.shown - n >= ln.length ? ln : ln.slice(0, L.shown - n); n += ln.length; uiCaption(part, tx, yy, "#e8f0ff", "left", DIALOGUE.size); yy += DIALOGUE.lineH; }
     if (typed && !choices && (!last || !L.hold || L.onTap) && Math.floor(f / DIALOGUE.cursor) % 2 === 0) {   // the ▼: a tap turns the page, lets the line go, or (a held line with a NEXT) asks its sayer
         ctx.fillStyle = L.col; const cx = x + w - 24, cy = y + h - 15; ctx.beginPath(); ctx.moveTo(cx - 6, cy - 4); ctx.lineTo(cx + 6, cy - 4); ctx.lineTo(cx, cy + 4); ctx.closePath(); ctx.fill();
     }

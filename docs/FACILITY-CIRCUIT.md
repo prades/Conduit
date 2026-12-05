@@ -1,10 +1,80 @@
 # The Circuit: challengers across the facility (a proposal)
 
-- **Status:** **Proposed, in part approved** (2026-12-04). **Approved:** the challengers are robots that send out follower forms and stand back while they fight (§2.1); the first challenge comes at the very start of the tutorial (§2.6); a loss costs nothing (§2.4). The rest is the agent's draft for the owner's choices. Nothing built. Every name, number and placement not quoted from the owner is the agent's.
+- **Status:** **The game's new direction (2026-12-05, §0): the Crystal's tournament, approved in outline; nothing of it built.** Before it: **Proposed, in part approved** (2026-12-04). **Approved:** the challengers are robots that send out follower forms and stand back while they fight (§2.1); the first challenge comes at the very start of the tutorial (§2.6); a loss costs nothing (§2.4). The rest is the agent's draft for the owner's choices. Nothing built. Every name, number and placement not quoted from the owner is the agent's.
 - **Owner:** User (creative direction); agent (proposal)
 - **Last updated:** 2026-12-04
 - **Branch/build context:** branch `claude/friendly-thompson-w581x0`, over main's build `2026-11-17fj`. The new card system it is written for, Instinct (`INSTINCT-BATTLES.md`), is designed and not built; it lives on branch `claude/zen-cerf-3m8mq5`.
 - **Related docs:** `INSTINCT-BATTLES.md` (decks, energy, Instinct, packs of 8), `CARD-BATTLES.md` (the battles as built), `DEALT-CARDS.md`, `TUTORIAL.md` (the tutorial's steps), `CHESTS.md` (packs found in the world), `FACILITY.md`, `NEST.md`, `SEWER-QUEST.md`, `ELECTRIC-BREED.md` (the bosses), `TEST-CHAMBER.md`
+
+## 0. THE NEW DIRECTION: the Crystal's tournament (the owner, 2026-12-05)
+The owner, 2026-12-05: "we're going to seriously need to do some character development, and we're going to mainly focus on the tutorial and what the circuit is." Then: "The circuit, this is the new direction for the game. The crystal is the game master, and he's created this facility that hosts a tournament or a battle royale where it's everybody against themselves and trying to find the best deck possible and the best 3 followers. And there's tournaments every now and again with specific rules, and you can play and get booster packs, and there's different levels to the tournaments, so you can play a beginner level tournament or an expert level tournament."
+
+**Approved (the owner's words and answers, 2026-12-05):**
+- **The Circuit is the game's direction.** The facility is the Crystal's: it built it to host a tournament, a battle royale, everybody against everybody, each contestant after **the best deck and the best 3 followers**.
+- **The Crystal is the game master**, a **grand showman**: a loud, theatrical host who loves a good fight and announces everything (of four offered: passed over a cold referee, a mysterious one, a playful trickster).
+- **Tournaments come now and again, each with its own rules**; playing earns **booster packs**; tournaments come in **levels**, at least **beginner** and **expert**.
+- **The contestants you battle:** **the robots** (the Carriers and others, each a contestant with its own deck and style), **other cubes** (contestants like you, each with a personality) and **named bosses** (champions at the top of each tournament level). Wild creatures were not chosen as contestants.
+- **You are a new contestant**: you have just arrived, and the Crystal teaches you the rules in the tutorial.
+- **It replaces the facility story** the game has now (the blackout, restoring power, defending the Crystal from creatures, the sewer purification): those are **superseded as the story** (of three offered: passed over keeping them alongside, or reframing them as parts of the Crystal's game). **They are still in the game's code** until the tutorial and the Circuit are rebuilt; nothing is removed yet.
+
+**The characters (the owner's interview, 2026-12-05; the owner: "Let's go deep with it and interview me"; each answer picked in a question box):**
+- **The Crystal, why:** it is **lonely or bored**; the Circuit is how it makes company and drama. **What happened before** (where everyone went, how long it has been alone) **stays a mystery** for now.
+- **The Crystal up close:** **warm, a fan of you**, and **unpredictable** (of four: passed over vain, and fair but strict).
+- **The Crystal's form:** **its great body sits in one hall**; it **pops up on screens and speakers** everywhere else.
+- **Its surprises (all four chosen):** rule twists mid-match; pop-up events around the facility; gifts on a whim; reshuffling the facility (rooms change, doors open or close, new areas appear).
+- **You:** **a blank slate** (no memory, no backstory). Your cube answers in **short replies, mostly symbols** (!, ?, ... and icons), not words.
+- **The robots:** **a mixed bag**: some built by the Crystal, some the facility's old workers, some come from outside.
+- **The other cubes:** **contestants like you**, arrived the same way; **a mix of big and quiet personalities**.
+- **No single main rival:** many opponents, none singled out.
+- **The followers:** **the Crystal's creations**, made for the game and bound to whoever wins them.
+- **The named bosses:** **champion cubes** who rose to the top and guard the tournament levels.
+- **Tone:** **fun and bright**: playful, colourful, comedy first, light stakes.
+- **The champion's prize:** **open**, decided later.
+
+- **The tutorial's contestant cube (the owner, 2026-12-05: "Stick mostly to the tutorial [...] just one or two"; of four drafted, chosen):** **BLAZE**, a loud, hot-headed **fire** cube who wants to win everything right now. Blaze appears **when you get your first booster pack**: cuts in for the Crystal's attention and gets a rule twist dropped on them for being rude, a comic lesson in the Crystal's surprises. The name and the drafted lines are the agent's, to be approved with the tutorial script.
+
+**The tutorial, play by play (the owner's interview, 2026-12-05: "interview me more to figure out exact play-by-plays"; each answer picked in a question box; the words spoken are the agent's drafts, to be approved):**
+1. **Opening:** you start **already in the Crystal's great hall**, the Crystal mid-speech (no dark screen, no arrival scene).
+2. **Moving:** taught by **a small hint on screen** only, no talk about it.
+3. **Your first follower:** the Crystal shows **three creatures, random each game**; **one hops over and picks you**. You have **just that 1 follower** (plus your cube) before the first battle.
+4. **The first match, against a robot: fully scripted** (the Crystal says which card to play each turn), and **one long match** that covers every base, **simple to complex:** moving on the hexes, playing a card, energy, planning a whole turn, your cube's own part, a tactic card, Instinct. **You cannot lose it:** if you would, **the Crystal pauses the fight and coaches you**, showing the card that saves you.
+5. **The Ultimate** is not in the first match: the Crystal pops up to teach it **the first time any follower's Ultimate is ready**.
+6. **The first booster pack:** **scripted to hold one shiny special card**. **Blaze** barges in here, gets a rule twist from the Crystal for being rude, **sulks, then grudgingly gives you a tip**.
+7. **The end:** you are sent to **sign up for your first Beginner tournament**, your first goal.
+
+**The interview's second round (2026-12-05):**
+- **The first pack's shiny card is a rare tactic card.**
+- **At the pack, Blaze's tip:** the Beginner tournament needs a full squad of three.
+- **Followers 2 and 3: you beg the Crystal**, an exaggerated comedy bit (the owner: "It would be like why do you need one? I thought I gave you one and you had to explain that you need three"). **The Crystal decides** which follower you get.
+- **To enter the Beginner tournament you need 3 followers**; you sign up on **a big tournament board** on the wall.
+- **Blaze returns once your squad is full and teaches formations.**
+
+**FORMATIONS (a new mechanic, the owner, 2026-12-05: "a new dynamic called formations which allows you to change how your creatures are aligned at the beginning of a fight"):** a formation sets **who stands where** on the starting hexes when a fight begins; you keep **3 saved presets** and pick one. No shapes with bonuses, nothing unlocked (not chosen). **Designed; nothing built.** Not decided: when in the fight start you pick the preset; how the starting hexes are laid out; whether the robots use formations (FACILITY-CIRCUIT §4 RI applies once built).
+
+**The first match (the interview's third round, 2026-12-05):** against **the fire Carrier** (`carrier_fire`), which **sends out 2 creatures**; the robot speaks **only in beeps and short readouts**, the Crystal does the talking; **about 5 turns**; a **scripted moment** where the robot lands a big hit and **the Crystal freezes the fight and lends you a tactic card**, taking it back after with a wink; **the finish is Instinct**, powering your squad up for the knockout.
+
+**The agent's draft of the turns (Proposed, for approval):**
+1. **Move and play a card:** step your follower onto a lit hex, then play its attack on a creature.
+2. **Energy:** draw an energy card and attach it; a stronger attack opens up.
+3. **Plan a whole turn, and your cube's part:** give orders to your follower and your cube, then END TURN and watch it play out.
+4. **The scripted save:** the robot's creatures hit hard; the Crystal freezes the fight, lends a tactic card, shows where to play it.
+5. **Instinct:** pressing forward has filled Instinct; spend it on an upgrade and knock the last creature out.
+
+**The interview's fourth round (2026-12-05):** the owner approved the five turns above ("Yes keep it going"). **The Crystal lends COUNTER** at turn 4. **The first pack's shiny rare card is ELEMENTAL SURGE.** **The fire Carrier sends two Quillstones** (kept low level for the lesson; the level not decided). **The begging is one scene, and the Crystal gives the followers one at a time** (the owner, correcting: "I meant to say that Crystal gives you cards one at a time"): it gives one, you beg again for the third. **Its tone (the owner: "he's not as comedic, and he just keeps saying no until you keep asking him. You have to be more persuasive each time"):** the Crystal **keeps saying no**, and **each ask must be more persuasive** than the last; not a comedy bit. **Then (the owner, 2026-12-05): "he shouldn't call you little cube either. Let's be cool about it"; the scene is a test of nerve**: the Crystal, in its showman's voice, sizes you up and says no; you stand your ground until it respects you; kept short. **The scene, approved word for word (the owner, 2026-12-05: "Approve"):**
+  - *Follower 2.* You: "!" Crystal: "Another follower? Every contestant in my Circuit wants more. Most of them never earn the one they have. Denied." You don't move: "…" Crystal: "Still here? Hm. The crowd loves a contestant who won't walk away." (a follower steps out) "One. Make it worth watching."
+  - *Follower 3.* You: "!" Crystal: "Twice in one day? Bold. Bold isn't enough. Denied." You step closer: "…" Crystal: "...Ha! No flinching. THAT is what my stage is for." (the last follower steps out) "Three. Now go sign that board, and give them a show."
+
+**The match's lines** (the agent's draft of the Crystal's and the Carrier's lines for the five turns) were **approved** (the owner, 2026-12-05: "Looks good"), with an addition:
+
+**Evolving in the tutorial (the owner, 2026-12-05: "I suggest some sort of way to evolve your follower"):** **before the first fight**, the Crystal **gives you an energy card** and you evolve the follower that picked you, **quick and cool**, a short line and done (not a big show). Evolving is still by giving up an energy card outside a battle (decided earlier, `DECISION-LOG.md`). **The lines, approved (the owner, 2026-12-05: "Yes lines good"):** Crystal: "It picked you. Good instinct. But nobody walks onto my stage in their first form." (an energy card drops) "Feed it this." (a quick flash; it evolves) "Better. Now you look like a contestant." **The first follower starts at level 8** (the owner, 2026-12-05, of two: passed over the Crystal making an exception at level 7), so evolving's rule holds.
+
+**Blaze's two scenes, approved word for word (the owner, 2026-12-05: "Yes, they look good"; the Crystal is always called "the Crystal", never he or him):**
+  - *The first pack.* Crystal: "A win. And winners get packs." (a pack lowers) Blaze, bursting in: "Hold up! Crystal! I've won FOUR matches today. Where's MY pack? Skip the rookie!" Crystal: "Interrupting my show? New rule, effective now: Blaze opens nothing today." Blaze: "You can't just... ugh." (to you) "Fine. Open your little pack." (ELEMENTAL SURGE flips out) Blaze: "...Lucky." (grudging) "Listen, you won't get anywhere with one follower. The Beginner bracket needs three. Don't say I never told you." (Blaze stalks off)
+  - *Formations, at the big board once your squad is full.* Blaze: "Three followers. So you actually begged the Crystal for them. Respect." "But a squad's no good if it's standing all wrong. Who's in front? Who's at the back? That's your formation." (the formation screen: you place your three on the starting hexes) "Save the good ones. You get three. Pick one before every fight." "Now sign the board. I'll see you in the bracket, and I won't go easy."
+
+**Not decided:** the Quillstones' level; the words of every line (the agent drafts, the owner approves).
+
+**Not decided (open, `OPEN-QUESTIONS.md`):** the tournament levels beyond beginner and expert, and what opens each; what a tournament's own rules can be (examples to be drafted for approval); the other cubes' and bosses' names and personalities; how the tutorial now runs, step by step (a script to be drafted for approval); what becomes of the facility's rooms, the power network, the creatures and the sewer in the new story; whether wild creatures are still fought, and why.
 
 ## 1. Intent
 The owner, 2026-12-04: **"I kind of want to make my game kind of like Yu-Gi-Oh! Battle City, where inside the facility you can go and battle different things to power up and earn packs and powerful cards. And I want to just make this part of the tutorial. So see if you can figure out a way to integrate this new understanding of the cards and fighting dynamics within the facility."**
@@ -229,6 +299,7 @@ What the Crystal hands over before the first challenge (§2.6, 1). The squad the
 
 **Kept in step with the card battles** (the owner, 2026-12-04, §2.1): **when a change to the card battles is begun, and again when it is finished, the robots' side is part of it.** Each step that changes what your side does in a battle (Instinct's action points and planned turn, energy in the hand, the deck, tactic cards; any later change) is built for a robot's side as well, in the same build where it can be, or else as the next stage of this list, with the gap written here until it is closed (stage RI, below). The tests of that step check the robots' side too.
 
+- **The robots talk** (the owner, 2026-12-05: "I want different creatures to talk, and even the robots"; "When you walk up, On the challenge, When it loses, When it wins"; the lines "You draft, I approve"): each robot says a line in the talking box, with its picture, at those four moments (`js/circuit.js` `CIRCUIT.lines`, `_ciTalk`). **The lines are the agent's, approved** (the owner, 2026-12-05: "Push and approve").
 - **The planned square** (build `2026-11-17gs`, your side: a MOVE ordered frees its hex for the next order in the same turn, `INSTINCT-BATTLES.md` §9.2): **not on the robots' side**, which plans no turn yet (its forms take an enemy's turn, one at a time, §4 R3). When the robots plan their turns (stage RI) their MOVE orders free their hexes the same way.
 
 **The stages** (the agent's; each a build in the hexagon map, behind `?hexfloor`, with its tests):
