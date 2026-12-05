@@ -229,6 +229,8 @@ What the Crystal hands over before the first challenge (§2.6, 1). The squad the
 
 **Kept in step with the card battles** (the owner, 2026-12-04, §2.1): **when a change to the card battles is begun, and again when it is finished, the robots' side is part of it.** Each step that changes what your side does in a battle (Instinct's action points and planned turn, energy in the hand, the deck, tactic cards; any later change) is built for a robot's side as well, in the same build where it can be, or else as the next stage of this list, with the gap written here until it is closed (stage RI, below). The tests of that step check the robots' side too.
 
+- **The robots talk** (the owner, 2026-12-05: "I want different creatures to talk, and even the robots"; "When you walk up, On the challenge, When it loses, When it wins"; the lines "You draft, I approve"): each robot says a line in the talking box, with its picture, at those four moments (`js/circuit.js` `CIRCUIT.lines`, `_ciTalk`). **The lines are the agent's drafts, awaiting approval.**
+
 **The stages** (the agent's; each a build in the hexagon map, behind `?hexfloor`, with its tests):
 1. **R1 · The robots' side:** the side that acts; a robot's form made as a follower of the red side (never in `followers`, never saved, its energy cards in its slots); your squad's search for an enemy, and the card battle's gate, take it in. Nothing in the game changes until a robot sends one out.
 2. **R2 · The Carrier and the challenge:**

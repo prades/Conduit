@@ -27,6 +27,18 @@ const CIRCUIT = {
     reach: 6,               // how near you are to it for a tap to challenge (tiles)
     popOut: 1.6,            // how far in front of it its forms land (tiles), a hex apart
     popEvery: 14,           // frames between one form and the next popping out
+    // WHAT EACH ROBOT SAYS, in the talking box with its picture (js/dialogue.js; the owner, 2026-12-05: "I want different creatures to talk, and even the robots", at four moments: "When you walk up,
+    // On the challenge, When it loses, When it wins"). Each in its style's voice (§2.8: fire VANGUARD presses forward, ice HUNTER picks off the weak). The agent's drafts, for the owner's approval.
+    lines: {
+        carrier_fire: { hello: "Fresh off the lab floor? Good. I don't wait and I don't block. Tap me when you want a fight.",
+                        challenge: "Straight at you. No tricks, no waiting!",
+                        lose: "Ha! You hit harder than you look. Take the pack. You earned it.",
+                        win: "Too slow! Patch your squad up and come back hotter." },
+        carrier_ice:  { hello: "Careful, challenger. I find the weakest one in your squad, and I finish it first.",
+                        challenge: "Let's see who cracks first in the cold.",
+                        lose: "...Well played. I didn't see that coming.",
+                        win: "Patience beats force. Rest your squad, then try me again." },
+    },
     reward: { pack: "pack1" },   // a first win's booster pack (opened free)
     base: null,             // its forms' base stats: the catalog's and the balance page's when present (js/showcase.js SHOWCASE.base)
 };
@@ -102,9 +114,12 @@ function circuitChallenge(id) {
     const ux = Math.cos(r.dir), uy = Math.sin(r.dir), px = -uy, py = ux, n = r.def.forms.length, spots = [];
     for (let i = 0; i < n; i++) { const off = (i - (n - 1) / 2) * 1.1, x = r.x + ux * CIRCUIT.popOut + px * off, y = r.y + uy * CIRCUIT.popOut + py * off, h = typeof cardHexStand === "function" ? cardHexStand(x, y, 1.2) : null; spots.push(h || [x, y]); }
     _ci.active = { r, t0: _ciF(), spots, made: 0, battle: false, n };
-    _ciSay(r, r.def.name + " · " + n + (n === 1 ? " FORM" : " FORMS"));
+    _ciSay(r, r.def.name + " · " + n + (n === 1 ? " FORM" : " FORMS")); _ciTalk(r, "challenge");
     return true;
 }
+// THE ROBOT TALKS (js/dialogue.js): its line for a moment (hello, challenge, lose, win), once a moment until something else happens; its picture and its style's colour in the box
+function circuitSpeaker(r) { return { isRobot: true, name: r.def.name, col: r.col, style: r.def.style, id: r.id }; }
+function _ciTalk(r, moment) { const L = CIRCUIT.lines && CIRCUIT.lines[r.id], t = L && L[moment]; if (!t || typeof dialogueSay !== "function") return false; dialogueSay(circuitSpeaker(r), t, { key: "circuit:" + r.id + ":" + moment + ":" + (r.wins || 0) + ":" + (r.losses || 0), group: "circuit:" + r.id, now: moment !== "hello" }); return true; }
 function _ciSay(r, text) { if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: r.x, y: r.y, text, color: r.col, size: 14, life: 90, vy: -0.03 }); }
 function _ciPop(A) {
     const r = A.r, i = A.made, f = circuitRival(r.def.forms[i], r.def.level, A.spots[i]); A.made++;
@@ -124,6 +139,7 @@ function circuitTick() {
     if (!circuitOn()) return;
     if (!_ci.placed && _fp && _fp.F) circuitPlace(_fp.F);
     for (const q of _ci.robots) _ciGlide(q);
+    if (!_ci.active) for (const q of _ci.robots) { const near = Math.hypot(player.x - q.x, player.y - q.y) <= CIRCUIT.reach; if (near && !q.greeted) { q.greeted = true; _ciTalk(q, "hello"); } }   // (walked up to: its hello, once a visit)
     const A = _ci.active; if (!A) return;
     const r = A.r, f0 = _ciF();
     if (!A.battle) {   // the forms popping out, then the battle
@@ -139,11 +155,12 @@ function circuitTick() {
     const up = r.forms.filter(f => !f.dead && f.health > 0), on = typeof cardBattleActive === "function" && cardBattleActive();
     if (!up.length) {   // WON: every form of it down
         const first = !r.beaten; r.beaten = true; r.wins++; r.forms = []; r.full = 0; _ci.active = null; r.goal = null;
-        _ciSay(r, first ? r.def.name + " BEATEN" : "BEATEN AGAIN");
+        _ciSay(r, first ? r.def.name + " BEATEN" : "BEATEN AGAIN"); _ciTalk(r, "lose");
         if (first) circuitReward(r);
         return;
     }
-    if (!on && f0 - A.started > 30) { _ciRecall(r); _ci.active = null; r.goal = null; _ciSay(r, "ITS FORMS GO BACK IN"); }   // LOST or RUN: nothing lost
+    if (!on && f0 - A.started > 30) { const beat = typeof partyMembers === "function" && !partyMembers().some(f => f && !f.dead && f.health > 0) || (typeof player !== "undefined" && player && player.dead);   // (your squad all down: it won; else you ran)
+        _ciRecall(r); _ci.active = null; r.goal = null; _ciSay(r, "ITS FORMS GO BACK IN"); if (beat) { r.losses = (r.losses || 0) + 1; _ciTalk(r, "win"); } }   // LOST or RUN: nothing lost
 }
 // IN THE BATTLE IT STANDS BACK (the owner, 2026-12-04: "move the robot back behind the fire brawler"): once the battle has laid its fighters out on the squares, the robot walks to a free
 // square behind its own forms, on the line's far side from yours, facing the fight; when the battle is over it walks home and turns back. (The robot has no health and takes no part: it commands.)
