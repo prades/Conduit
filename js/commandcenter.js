@@ -630,7 +630,7 @@ function _ccFocusDraw(box) {
     const you = f === CC_YOU; E.card.classList.toggle("you", you); if (E.pc) E.pc.style.display = you ? "" : "none";
     if (typeof cardArtUnitClass === "function") cardArtMark(E.card, f && !you ? cardArtUnitClass(f) : "");   // its backdrop, behind its picture and its numbers (js/cardart.js); the player's card has none (it is gold)
     if (you || !f || f.isClone || f.isFollower !== true || typeof energyRow !== "function") { if (E.enSig !== "") { E.en.textContent = ""; E.enSig = ""; } }
-    else { const sig = _ccUid(f) + "|" + f.evolved + "|" + f.element + "|" + energySlots(f).join() + "|" + energyHeld().join(); if (E.enSig !== sig) { E.enSig = sig; E.en.textContent = ""; E.en.appendChild(energyRow(f, "cf-en")); } }   // (made again only when what it shows changes)
+    else { const sig = _ccUid(f) + "|" + f.evolved + "|" + f.element + "|" + energySlots(f).join() + "|" + energyHeld().map(el => el + energyCount(el)).join() + "|" + f.level; if (E.enSig !== sig) { E.enSig = sig; E.en.textContent = ""; E.en.appendChild(energyRow(f, "cf-en")); } }   // (made again only when what it shows changes)
     if (you) { _ccFocusYou(E); return; }
     if (!f) return;
     const col = _ccColour(f.element), st = typeof unitStatus === "function" ? unitStatus(f) : null, set = (e, p, v) => { if (e[p] !== v) e[p] = v; };
