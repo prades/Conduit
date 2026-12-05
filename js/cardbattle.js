@@ -1271,7 +1271,7 @@ function _cbFoesTurn(run) {
 }
 function _cbNextFoe() {
     const T = _cb.turn; if (!T || T.who !== "foe") return;
-    const ours = _cbSquad(); if (typeof player !== "undefined" && player && !player.dead) ours.push(player);
+    const ours = _cbSquad(); if (typeof player !== "undefined" && player && !player.dead && !(typeof hudSlim === "function" && hudSlim())) ours.push(player);   // (nothing hurts the cube in the Instinct game: no enemy goes for it, js/corehud.js THE SLIM HUD)
     const ok = t => t && !t.dead && !(t.health <= 0) && (typeof predatorPreyOk !== "function" || predatorPreyOk(T.a, t)) && (typeof circuitFoePrey !== "function" || circuitFoePrey(T.a, t));   // (a robot's form: your squad, never you: js/circuit.js)
     while (T.queue.length) {
         const a = T.queue.shift(); if (!_cbFoeOk(a)) continue;
@@ -2255,7 +2255,7 @@ function _cbCardHTML(c) {
     const meta = c.kind === "ult" ? (c.charge === undefined ? "" : '<i class="cb-meter"><u style="width:' + c.charge + '%"></u></i>') : c.kind === "walk" ? '<i class="cb-rc">UP TO ' + c.tiles + (c.tiles === 1 ? " HEX" : " HEXES") + '</i>' : rc ? '<i class="cb-rc">' + rc + '</i>' : "";
     // ITS SYMBOL (js/cardicons.js; the owner, 2026-11-29: "we'll use those [...] our specialty attacks use the artwork that we had already created [...] let's just add a little icon to them to show what kind of attack it is"):
     // a chance card, BLOCK and MOVE a symbol on a plate (a chance card's gold); an attack card (basic, second) a small badge of its damage type over its own picture, and a basic attack with no picture the fist
-    const has = typeof cardIconSvg === "function", icoId = !has ? null : c.kind === "chance" ? c.id : c.kind === "block" ? "block" : c.kind === "walk" ? "walk" : c.kind === "basic" && !c.art ? "basic" : null;
+    const has = typeof cardIconSvg === "function", icoId = !has ? null : c.kind === "chance" ? c.id : c.kind === "block" ? "block" : c.kind === "walk" ? "walk" : c.kind === "basic" && !c.art ? "basic" : c.kind === "option" ? "option:" + c.id : null;   // (THE CUBE'S OPTIONS: their symbols, js/cubeoptions.js)
     const ico = icoId && cardIconHas(icoId) ? '<i class="cb-ico"' + (c.kind === "chance" ? ' style="--ic:' + CARD_ICON_CHANCE + '"' : "") + '>' + cardIconSvg(icoId) + '</i>' : "";
     const typ = has && c.dtype && cardIconHas("type:" + c.dtype) ? '<i class="cb-type" title="' + _cbEsc(String(c.dtype).toUpperCase()) + '">' + cardIconSvg("type:" + c.dtype) + '</i>' : "";
     return '<div class="cb-card cb-' + c.kind + (c.ready ? " ready" : " wait") + (c.done ? " done" : "") + (c.queued ? " queued" : "") + (c.placed ? " placed" : "") + (c.art ? " art" : "") + (typ ? " typed" : "") + '" data-kind="' + c.kind + '" data-id="' + _cbEsc(c.id || "") + '" style="--k:' + (c.kind === "ult" ? "#ffcc44" : c.col) + '">' + (c.art ? '<i class="cb-art" style="background-image:url(\'' + _cbEsc(c.art) + '\')"></i>' : "") + typ + '<i class="cb-tag">' + _cbEsc(c.tag) + '</i><b class="cb-nm">' + _cbEsc(c.name) + '</b>' + ico + '<span class="cb-fx">' + _cbEsc(c.fx) + '</span>' + meta + '<span class="cb-st">' + _cbEsc(st) + '</span></div>';

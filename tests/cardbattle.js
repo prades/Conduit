@@ -1472,6 +1472,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             __tapW(wx, wy); o.target = [player.targetX, player.targetY].map(v => +v.toFixed(4)).join(); o.hex = h.map(v => +v.toFixed(4)).join(); o.hexWalk = !!player._hexWalk;
             __arrive(900); o.arrived = !(player.fpPath && player.fpPath.length); o.at = __onHex(player.x, player.y);
             for (let i = 0; i < 480; i++) _simStep(false);
+            for (let i = 0; i < 1200 && !followers.filter(f => formationFollowing(f)).every(f => __onHex(f.x, f.y)); i++) _simStep(false);   /* (still settling at 480: up to 1200 more, 2026-12-05; it failed now and then with them 0.01 to 0.3 off their hexes, nothing on them, no enemy: not yet at rest) */
             const fs = followers.filter(f => formationFollowing(f)), keys = fs.map(f => cardHexKey(f.x, f.y));
             o.n = fs.length; o.squad = fs.map(f => __onHex(f.x, f.y)).join(); o.apart = new Set(keys).size === keys.length; o.notYours = keys.indexOf(cardHexKey(player.x, player.y)) < 0; o.still = __onHex(player.x, player.y);
             o.where = 'you ' + [player.x, player.y].map(v => +v.toFixed(2)).join() + ' hexes ' + hexWalkOn() + '; ' + fs.map(f => { const h = cardHex(f.x, f.y); return [+f.x.toFixed(2), +f.y.toFixed(2)].join() + ' off ' + Math.hypot(h[0] - f.x, h[1] - f.y).toFixed(3) + ' hp ' + Math.round(f.health) + '/' + Math.round(f.maxHealth) + (f.stunned > 0 ? ' stunned' : '') + (f.slowed > 0 ? ' slowed' : '') + (f.frozen ? ' frozen' : '') + (f._healSeek ? ' seeking' : '') + ' foe ' + (f._nearestEnemy && !f._nearestEnemy.dead ? 'yes' : 'no'); }).join(' | ');   /* (said when the check fails: it has failed now and then, 2026-12-04) */ o.near = fs.map(f => +Math.hypot(f.x - player.x, f.y - player.y).toFixed(2)).join(); o.about = [cardBattlePhase(), actors.filter(q => q instanceof Predator && !q.isClone && q.team !== 'green' && !q.dead).length].join(); return o; })()`);
@@ -2350,6 +2351,19 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.saved, '{"gunslinger":["shoot","quick_draw","pin_down","showdown"]}', 'saved with the decks'); same(r.reset, 'shoot+quick_draw+covering_fire+pin_down', 'cleared'); same(r.back, 'shoot+quick_draw+pin_down+showdown', 'loaded back');
         same(r.odd, 'bounty+shoot+quick_draw+covering_fire|sample+ground+regrow+adapt', 'nonsense read past: what is valid kept, the rest filled'); same(r.old, 'shoot+quick_draw+covering_fire+pin_down', 'a record from before: the lowest four'); same(r.newGame, 0, 'NEW GAME clears the choice'); same(r.inBattle, 'NOT IN A BATTLE', 'not in a battle');
         const ui = rd('js/cardsui.js'); ok(/tabs\.push\(\["options"/.test(ui) && /function _cdOptionsBody/.test(ui) && /cubeOptionToggle\(cls, id\)/.test(ui), 'the CARDS screen has the class\'s tab, its rows and their taps');
+    });
+
+    check('THE SLIM HUD (the owner, 2026-12-05: the floating player head gone, "We\'re [phasing] out all that stuff even the ultimate"): in the Instinct game (the deck on) nothing hurts the cube and no enemy of a battle goes for it; off, the cube is hurt as before; THE CORE keeps only its slab there; YOU\'s plate opens the four options in place of the hand, shut again by playing one or a new round', () => {
+        const r = J(`(function(){ const o = {}; __fresh(1); CARD_BATTLE.deck = false; o.offSlim = hudSlim(); health = PLAYER_HITS; player.invuln = 0; o.offHurt = hurtPlayer(1, 0, null) + ':' + health; health = PLAYER_HITS; player.invuln = 0;
+            CARD_BATTLE.deck = true; o.onSlim = hudSlim(); o.onHurt = hurtPlayer(1, 0, null) + ':' + health; CARD_BATTLE.deck = false;
+            { const { a, play } = __cube('mutator', 4); o.shut0 = cubeIsOpen(); cubeOpenSet(true); o.open = cubeIsOpen(); a.burning = 200; _cb.en.pool.push('fire'); _cb.tc.pool.push('focus'); play('sample'); o.afterPlay = cubeIsOpen(); cubeOpenSet(true); cubeOptionsRound(); o.afterRound = cubeIsOpen(); a.burning = 0; __cubeOff(); }
+            return o; })()`);
+        same(r.offSlim, false, 'the deck off: THE CORE whole'); same(r.offHurt, 'true:' + (J('PLAYER_HITS') - 1), 'the cube hurt as before'); same(r.onSlim, true, 'the deck on: slim'); same(r.onHurt, 'false:' + J('PLAYER_HITS'), 'nothing hurts the cube');
+        same(r.shut0, false, 'the four shut at first'); same(r.open, true, 'opened'); same(r.afterPlay, false, 'an option played: the hand back'); same(r.afterRound, false, 'a new round: the hand back');
+        const cb = rd('js/cardbattle.js'), core = rd('js/corehud.js'), fan = rd('js/cardfan.js'), html = rd('game.html');
+        ok(/!\(typeof hudSlim === "function" && hudSlim\(\)\)\) ours\.push\(player\)/.test(cb), 'no enemy of a battle goes for the cube when slim');
+        ok(/classList\.toggle\("core-slim", slim\)/.test(core) && /body\.core-slim #coreHud > :not\(\.core-slab\) \{ display: none !important; \}/.test(html), 'THE CORE keeps only its slab');
+        ok(/cubeOpenSet\(shown \? !cubeIsOpen\(\) : false\)/.test(fan) && /if \(!open\) for \(const s of C\.querySelectorAll\("\.cb-enh \.cb-card"\)\)/.test(fan), 'YOU\'s plate opens the four in place of the hand');
     });
 
     console.log(failures ? `\n${failures} FAILING\n` : '\nall passing\n');
