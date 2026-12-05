@@ -155,7 +155,7 @@ function page(w, h, query) {
             questDone = id => false; o.locked = [equipPackRoll(1, EQUIP_PACK2), equipShelfPool().filter(c => c.kind === 'player').length];   // (before the purification: no roll, none on the shelf)
             questDone = id => id === 'purify';
             o.pool = equipPackPool(EQUIP_PACK2).length; o.poolPlayer = equipPackPool(EQUIP_PACK2).filter(c => c.kind === 'player').length; const dealt = new Set(); let shelf = 0;
-            for (let s = 1; s <= 2000; s++) for (const id of (equipPackRoll(s, EQUIP_PACK2) || [])) if (EQUIP_CARDS[id].kind === 'player') dealt.add(id);
+            for (let s = 1; s <= 2000; s++) for (const id of (equipPackRoll(s, EQUIP_PACK2) || [])) if (EQUIP_CARDS[id] && EQUIP_CARDS[id].kind === 'player') dealt.add(id);   /* (a tactic card of the deck is dealt among them since step 5) */
             for (let s = 1; s <= 300; s++) for (const id of equipShelfDeal(s)) if (EQUIP_CARDS[id].kind === 'player') shelf++;
             o.dealt = dealt.size; o.shelf = shelf; o.why = equipUnlockWhyNot('incendiary_gunner'); equipFound.push('incendiary_gunner'); o.whyFound = equipUnlockWhyNot('incendiary_gunner'); o.unlock = equipUnlock('incendiary_gunner'); o.owned = equipOwns('incendiary_gunner'); o.shards = shardCount;
             questDone = keepQD; equipDevSet('all'); o.all = EQUIP_PLAYER_CARDS.filter(r => equipInHand(r[0])).length + '/' + EQUIP_PLAYER_CARDS.length; equipDevSet(''); return o; })()`);

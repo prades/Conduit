@@ -261,7 +261,7 @@ What the Crystal hands over before the first challenge (§2.6, 1). The squad the
    - **Step 2, the planned turn and action points:** each of its forms has the action points yours have; in the enemies' turn the robot gives its orders, choosing which forms act and with which attack, for damage; they play out one after another as yours do.
    - **Step 3, energy in the hand:** it draws energy and attaches it to its forms; a second attack or an Ultimate by its cost, the Ultimate at 7 (replacing R4's "today's rules").
    - **Step 4, the deck:** each robot a deck of its style (its signature card in it, §2.2); its hand drawn from it as yours is. **Not built with step 4** (build `2026-11-17fv`, `INSTINCT-BATTLES.md` §9.5): the player's decks, tactic cards and SHUFFLE are in; a robot's forms have no deck, no tactic cards and no BLOCK of the deck (they block as enemies do). The drafts of §2.9 are the decks to give them.
-   - **Step 5, tactic cards:** it plays the tactic cards in its deck.
+   - **Step 5, tactic cards:** it plays the tactic cards in its deck. **Not built with step 5** (build `2026-11-17fw`, `INSTINCT-BATTLES.md` §9.6): the player's cards are free of the action point and at once, with seventeen new ones and packs that deal them; a robot's forms play no tactic card, hold no second action point, and are hit by the player's new cards as any enemy is (poisoned, soaked, shredded, pushed, pulled).
    - **Step 1, Instinct:** whether a robot earns Instinct as you do is open (§5, 10); today the enemies' side earns nothing (`INSTINCT-BATTLES.md` §9.1).
    - **In each step, each robot in its style** (§2.8): its orders, its energy and its deck chosen its way.
 
