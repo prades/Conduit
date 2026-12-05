@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-05
 
-### Build `2026-11-17gn` · branch `claude/start-game-project-HSh7Z` · drag the roster plate to move
+### Build `2026-11-17gp` · branch `claude/start-game-project-HSh7Z` · drag the roster plate to move
 - **The ask** (the owner, 2026-12-05): "drag the roster card to the tile that you want it to go, and it will light up all the tiles that the creature can go to"; then "Remove the card".
 - **What it does:** in a battle, a follower's roster plate dragged out of the roster lights every tile it can reach this round; let go on one and that is its move. The MOVE card no longer shows in the hand. `docs/INSTINCT-BATTLES.md` §9.13.
 - `js/cardbattle.js`, `js/cardfan.js`, `js/cardshapes.js`, `game.html`, `tests/cardbattle.js`, docs.
