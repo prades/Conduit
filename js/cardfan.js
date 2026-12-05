@@ -57,7 +57,8 @@ function cardFanSync(E, html, away) {
     if (_cf.key === key) return; _cf.key = key; _cfBuild(html);
 }
 function _cfBuild(html) {
-    const el = _cf.el, t = document.createElement("template"); t.innerHTML = html || ""; const C = t.content; el.textContent = "";
+    const el = _cf.el, t = document.createElement("template"); t.innerHTML = html || ""; const C = t.content; if (!C || typeof C.querySelectorAll !== "function") return;   // (no page to draw on: a test's stand-in document)
+    el.textContent = "";
     // THE SQUAD, stacked at the left: the pop-up's chips (their state, their data-i), each with its words
     const sq = document.createElement("div"); sq.className = "cf-squad";
     const deck = [...C.querySelectorAll(".cb-enh .cb-left")].map(e => (String(e.textContent).match(/^\d+/) || ["0"])[0]);

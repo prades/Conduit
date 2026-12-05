@@ -1,4 +1,4 @@
-// THE FAN (js/cardfan.js; docs/INSTINCT-BATTLES.md §9a; the owner, 2026-12-05: "I like number one fan", the level indicator moved to the left): with the deck, in your round,
+// THE FAN (js/cardfan.js; docs/INSTINCT-BATTLES.md §9.8; the owner, 2026-12-05: "I like number one fan", the level indicator moved to the left): with the deck, in your round,
 // the hand as giant cards fanned along the bottom, the squad's chips stacked at the left; a tap raises a card, a drag plays it as the pop-up's cards are played; ?fan=off the pop-up as it was.
 const fs = require('fs');
 const os = require('os');
