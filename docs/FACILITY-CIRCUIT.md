@@ -17,6 +17,20 @@ The owner, 2026-12-05: "we're going to seriously need to do some character devel
 - **You are a new contestant**: you have just arrived, and the Crystal teaches you the rules in the tutorial.
 - **It replaces the facility story** the game has now (the blackout, restoring power, defending the Crystal from creatures, the sewer purification): those are **superseded as the story** (of three offered: passed over keeping them alongside, or reframing them as parts of the Crystal's game). **They are still in the game's code** until the tutorial and the Circuit are rebuilt; nothing is removed yet.
 
+**The characters (the owner's interview, 2026-12-05; the owner: "Let's go deep with it and interview me"; each answer picked in a question box):**
+- **The Crystal, why:** it is **lonely or bored**; the Circuit is how it makes company and drama. **What happened before** (where everyone went, how long it has been alone) **stays a mystery** for now.
+- **The Crystal up close:** **warm, a fan of you**, and **unpredictable** (of four: passed over vain, and fair but strict).
+- **The Crystal's form:** **its great body sits in one hall**; it **pops up on screens and speakers** everywhere else.
+- **Its surprises (all four chosen):** rule twists mid-match; pop-up events around the facility; gifts on a whim; reshuffling the facility (rooms change, doors open or close, new areas appear).
+- **You:** **a blank slate** (no memory, no backstory). Your cube answers in **short replies, mostly symbols** (!, ?, ... and icons), not words.
+- **The robots:** **a mixed bag**: some built by the Crystal, some the facility's old workers, some come from outside.
+- **The other cubes:** **contestants like you**, arrived the same way; **a mix of big and quiet personalities**.
+- **No single main rival:** many opponents, none singled out.
+- **The followers:** **the Crystal's creations**, made for the game and bound to whoever wins them.
+- **The named bosses:** **champion cubes** who rose to the top and guard the tournament levels.
+- **Tone:** **fun and bright**: playful, colourful, comedy first, light stakes.
+- **The champion's prize:** **open**, decided later.
+
 **Not decided (open, `OPEN-QUESTIONS.md`):** the tournament levels beyond beginner and expert, and what opens each; what a tournament's own rules can be (examples to be drafted for approval); the other cubes' and bosses' names and personalities; how the tutorial now runs, step by step (a script to be drafted for approval); what becomes of the facility's rooms, the power network, the creatures and the sewer in the new story; whether wild creatures are still fought, and why.
 
 ## 1. Intent

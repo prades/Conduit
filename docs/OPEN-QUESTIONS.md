@@ -118,7 +118,9 @@ The first version of this file listed fifteen choices I had made that the briefs
 ## 0. The Crystal's tournament (the new direction, 2026-12-05; `FACILITY-CIRCUIT.md` §0)
 - The tournament levels beyond beginner and expert, and what opens each.
 - What a tournament's own rules can be (the agent to draft examples for approval).
-- The other cubes' and the named bosses' names and personalities (the agent to draft for approval).
+- The other cubes' and the champion cubes' names and personalities (the agent to draft for approval; the interview's answers, `FACILITY-CIRCUIT.md` §0).
+- The champion's prize (left open, 2026-12-05).
+- The Crystal's past: where everyone went (a mystery by choice, 2026-12-05).
 - The tutorial, step by step, under the Crystal as host (the agent to draft a script for approval).
 - What becomes of the facility's rooms, the power network, the creatures and the sewer in the new story; whether wild creatures are still fought, and why.
 
