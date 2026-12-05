@@ -403,4 +403,20 @@ The owner gave the page's link on 2026-12-04. It is marked there "APPROVED DESIG
     - **A card takes effect at once** ("At once"; passed over: at END TURN, in order): only the creatures' attacks and moves are held for the play-out.
     - **The hand is discarded when your round ends** ("Discarded"; passed over: kept; energy kept and tactics go). *Open:* an energy card left unplaced: discarded too, or is this where the game attaches one to the highest-level creature (rule 9)?
     - **The cube's own option: any time in your round, once a round** ("Any time, once a round"; passed over: no limit; only at the start).
+    - *Built, the first three, in Instinct's step 5 (build `2026-11-17fw`, `INSTINCT-BATTLES.md` §9.6): a tactic card from the hand costs its energy and never the action point, takes effect at once (an attack card as the twist on the follower's next basic hit), and the hand is discarded at the round's end, rule 9's card attached first (§6.4.70). The cube's option waits on the options themselves (§5d).*
+70. **More answers** (2026-12-04, asked in a question box):
+    - **SHUFFLE costs the cube's option for the round** ("Costs the cube's option"; passed over: free like the rest, a creature's action). It costs no energy and no power level. *Answers §6.4.69's open note; replaces §6.4.64's "an action point".*
+    - **An energy card left unplaced is attached by the game** ("Auto-attached"; passed over: discarded too, kept in hand): to the highest-level creature, as rule 9 has it; the rest of the hand is discarded.
+    - **SHOOT costs a power level only** ("Power level only"): no ammunition in card battles.
+    - **No melee for the cube** ("No melee ignore it", of "or Malay", first answered "Or melee"): the cube plays one option a round, nothing more. *Closes §6.4.66's note.*
+    - **Rare cards can change the combo rules** ("Yes, rare cards can"; passed over: fixed rules; subclasses and options only). SHOWDOWN (§5d) is one such.
+71. **The Player cards change the cube's options** (2026-12-04, asked how the kept Player cards tie into the new battles: "They change the options"; passed over: outside battles only, decide later): a Player card worn by the cube changes or strengthens one of its four options. **Not designed:** which card does what to which option (18 kits, `UNIVERSAL-AND-PLAYER-CARDS.md`). *Answers `INSTINCT-BATTLES.md` §11.7 in direction.*
+72. **Eight more answers** (2026-12-04, two question boxes):
+    - **The cube's options keep the drafted Instinct levels and costs for the first build** ("Go with the draft"), to revisit after a playtest (`INSTINCT-BATTLES.md` §5d).
+    - **Outside a battle, a creature that reaches you starts a card battle** ("They start a card battle"; passed over: they ignore the cube; they knock it back): it never does damage outside one.
+    - **The repair kit and GUARD are removed** ("Remove both"), with the cube's health. **Decided, not built** (`PLAYER-COMBAT.md`).
+    - **The whole squad down: back to the Crystal with you** ("Back to the Crystal with you"; passed over: as today; a cost): the cube is sent back too. *Changes* `CARD-BATTLES.md` §2.23.
+    - **The Circuit's final Challenger is the Crystal itself** ("The Crystal itself"); **the tutorial's robot battle is the first real Challenger** ("The first real Challenger"), the fire robot of `FACILITY-CIRCUIT.md` §2.8.
+    - **The Challengers' options and the Player cards' changes are to be drafted now** ("Draft them now", both): `FACILITY-CIRCUIT.md` §2.11, `INSTINCT-BATTLES.md` §5e.
+73. **The two drafts approved as drafted** (2026-12-04, a question box): **the role worn gives the cube its element**, each option it plays counting toward that element's combo ("Yes, keep it"; passed over: no element for the cube); **the 21 Player cards' changes to the options** (the Gunslinger's seven on SHOOT: "Good as drafted"; the Technomancer's and the Mutator's: "Good as drafted"; `INSTINCT-BATTLES.md` §5e); **the Challengers' options, three per style** ("Good as drafted"; passed over: less mirroring; `FACILITY-CIRCUIT.md` §2.11). Numbers provisional; nothing built.
 

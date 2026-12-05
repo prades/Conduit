@@ -4,6 +4,9 @@
 // stock does (deck-building across runs is not established: §4). THE AGENT'S, PROVISIONAL, for the owner to tune: the sizes (8 to 30 cards, 5 decks), the tactic cards a run owns from the start
 // (TACTIC_START: BLOCK ×3 and one of each of the twelve chance cards, until the packs of step 5 bring more), the first deck built for a run that has none (every tactic card owned, then energy
 // from the stock up to half the deck, the elements most held first), and the costs (TACTIC_COSTS: §2.6's table; a cost of 3 asks one card of the card's own element, §2.6).
+// STEP 5 (build 2026-11-17fw; §2.6b, §2.1 rule 4): the seventeen new cards (js/cardbattle.js CARD_CHANCE, `tc: 5`) carry their own cost, element and own-element ask (`cost`, `el`, `own`); every tactic
+// card has a RARITY by its cost (tacticRarity: 0 and 1 UNREFINED, 2 REFINED, 3 PRECISION; the two second-action cards PROTOTYPE) and comes in THE PACKS with the equip cards (js/cards.js equipPackRoll:
+// Pack 1 up to Precision, Series 2 up to Prototype), one more owned each time one is dealt (tacticAdd). A dealt tactic card is a card to look at (tacticCardOf: the sheet's slab).
 //   A DECK          { name, cards: { "energy:fire": 2, "tactic:heavy_blow": 1, ... } }: counts of card keys. A deck may name more than the run owns (energy spent, a card gone): a battle takes only
 //                   what is owned (deckBattleCards), and the builder says so.
 //   TACTIC CARDS    the twelve chance cards (js/cardbattle.js CARD_CHANCE) and BLOCK, as cards a run OWNS (tacticStock, by id); SHUFFLE is nobody's: it comes by itself (js/cardbattle.js).
@@ -18,13 +21,20 @@ let tacticStock = {};   // the run's: tactic card id -> how many it owns
 let decks = [];         // the run's decks
 let deckInUse = 0;      // which of them a battle draws from
 function decksInGame() { return typeof CARD_BATTLE !== "undefined" && !!CARD_BATTLE && CARD_BATTLE.deck === true; }
-function tacticIds() { const ids = Object.keys(TACTIC_START); return typeof CARD_CHANCE !== "undefined" ? ["block"].concat(Object.keys(CARD_CHANCE).filter(id => id in TACTIC_START)) : ids; }   // (BLOCK first, then the chance cards in the game's order)
+function tacticIds() { const ids = Object.keys(TACTIC_START); return typeof CARD_CHANCE !== "undefined" ? ["block"].concat(Object.keys(CARD_CHANCE)) : ids; }   // (BLOCK first, then the chance cards in the game's order, step 5's among them)
 function tacticDef(id) { if (id === "block") return TACTIC_BLOCK; if (id === "shuffle") return TACTIC_SHUFFLE; return typeof CARD_CHANCE !== "undefined" && CARD_CHANCE[id] ? CARD_CHANCE[id] : null; }
-function tacticOwned(id) { return id in TACTIC_START ? Math.max(0, tacticStock[id] | 0) : 0; }
-function tacticAdd(id, n) { if (!(id in TACTIC_START)) return false; tacticStock[id] = Math.max(0, tacticOwned(id) + (n | 0)); return true; }
-function tacticCost(id) { return id in TACTIC_COSTS ? TACTIC_COSTS[id] : 0; }
-function tacticElement(id) { const d = tacticDef(id); return d && d.role && typeof INSTINCT !== "undefined" && INSTINCT.archetype ? INSTINCT.archetype[d.role] || null : null; }   // (its archetype's element: a Brawler's card fire, a Mage's electric, a Technician's core, §2.3a)
-function tacticNeedsOwn(id) { return tacticCost(id) >= TACTIC_OWN_AT ? tacticElement(id) : null; }   // (the element one card of the cost must be, or null: any energy)
+function tacticIs(id) { return id === "block" || (typeof CARD_CHANCE !== "undefined" && !!CARD_CHANCE[id]); }   // (a card a run can own: BLOCK or a chance card; never SHUFFLE)
+function tacticOwned(id) { return tacticIs(id) ? Math.max(0, tacticStock[id] | 0) : 0; }
+function tacticAdd(id, n) { if (!tacticIs(id)) return false; tacticStock[id] = Math.max(0, tacticOwned(id) + (n | 0)); return true; }
+function tacticCost(id) { if (id in TACTIC_COSTS) return TACTIC_COSTS[id]; const d = tacticDef(id); return d && d.cost > 0 ? d.cost : 0; }   // (the table's, else the card's own: step 5)
+function tacticElement(id) { const d = tacticDef(id); if (!d) return null; if (d.el) return d.el; return d.role && typeof INSTINCT !== "undefined" && INSTINCT.archetype ? INSTINCT.archetype[d.role] || null : null; }   // (its own element, step 5; else its archetype's: a Brawler's card fire, a Mage's electric, a Technician's core, §2.3a)
+function tacticNeedsOwn(id) { const d = tacticDef(id); return (d && d.own) || tacticCost(id) >= TACTIC_OWN_AT ? tacticElement(id) : null; }   // (the element one card of the cost must be, or null: any energy)
+const TACTIC_RARITY = ["unrefined", "unrefined", "refined", "precision"];   // (by cost: 0 and 1, 2, 3 and up; the agent's, provisional)
+function tacticRarity(id) { const d = tacticDef(id); if (!d) return null; if (d.twice) return "prototype"; return TACTIC_RARITY[Math.min(TACTIC_RARITY.length - 1, Math.max(0, tacticCost(id)))]; }   // (ADRENALINE and DOUBLE TIME, the rare ones: rule 15)
+function tacticCardOf(id) {   // a tactic card as a card to look at (js/cardsui.js _cdSlab, a pack's reveal): its key is its deck key, "tactic:<id>"
+    const d = tacticDef(id); if (!d || id === "shuffle") return null; const c = tacticCost(id), own = tacticNeedsOwn(id), el = tacticElement(id), lab = x => typeof energyLabel === "function" ? energyLabel(x) : String(x).toUpperCase();
+    return { id: deckKeyTactic(id), tacticId: id, kind: "tactic", deck: true, name: d.name, rarity: tacticRarity(id), el, role: d.role || null, elOnly: d.elOnly || null, text: (d.role ? "FOR " + tacticRoleLabel(id) + "S" : d.elOnly ? "FOR " + lab(d.elOnly) + " FOLLOWERS" : "ANY FOLLOWER") + " \u00b7 " + (c ? "COST " + c + (own ? " (1 " + lab(own) + ")" : "") : "FREE") + " \u00b7 " + String(d.fx || "").replace(/\s+/g, " ").trim() };
+}
 function tacticRoleLabel(id) { const d = tacticDef(id); return d && d.role ? (typeof roleLabel === "function" ? roleLabel(d.role) : String(d.role).toUpperCase()) : "ANY"; }
 // the keys a deck counts: "energy:<element>" (js/energy.js energyCardOf's ids) and "tactic:<id>"
 function deckKeyEnergy(el) { return "energy:" + el; }
@@ -32,7 +42,7 @@ function deckKeyTactic(id) { return "tactic:" + id; }
 function deckKeyKind(key) { return typeof key === "string" && key.indexOf("energy:") === 0 ? "energy" : typeof key === "string" && key.indexOf("tactic:") === 0 ? "tactic" : null; }
 function deckKeyId(key) { return deckKeyKind(key) ? key.slice(key.indexOf(":") + 1) : null; }
 function deckKeyOwned(key) { const k = deckKeyKind(key), id = deckKeyId(key); return k === "energy" ? (typeof energyCount === "function" ? energyCount(id) : 0) : k === "tactic" ? tacticOwned(id) : 0; }
-function deckKeyOk(key) { const k = deckKeyKind(key), id = deckKeyId(key); return k === "energy" ? typeof energyElementOk === "function" && energyElementOk(id) : k === "tactic" ? id in TACTIC_START : false; }
+function deckKeyOk(key) { const k = deckKeyKind(key), id = deckKeyId(key); return k === "energy" ? typeof energyElementOk === "function" && energyElementOk(id) : k === "tactic" ? tacticIs(id) : false; }
 function deckList() { return decks; }
 function deckAt(i) { return Number.isInteger(i) && i >= 0 && i < decks.length ? decks[i] : null; }
 function deckInUseIndex() { return decks.length ? Math.max(0, Math.min(decks.length - 1, deckInUse | 0)) : 0; }
@@ -76,7 +86,7 @@ deckReset();
 function deckSaveCollect() { return { v: 1, tactics: Object.assign({}, tacticStock), decks: decks.map(d => ({ name: String(d.name || ""), cards: Object.assign({}, d.cards) })), use: deckInUseIndex() }; }
 function deckSaveApply(o) {   // a run saved before the decks (the owner, §6.4.49): the starting tactic cards, and a first deck made at the first need; anything odd in a record is read past
     deckReset(); if (!o || typeof o !== "object" || o.v !== 1) return;
-    if (o.tactics && typeof o.tactics === "object") for (const id in o.tactics) if (id in TACTIC_START && Number.isFinite(o.tactics[id])) tacticStock[id] = Math.min(999, Math.max(0, Math.floor(o.tactics[id])));
+    if (o.tactics && typeof o.tactics === "object") for (const id in o.tactics) if (tacticIs(id) && Number.isFinite(o.tactics[id])) tacticStock[id] = Math.min(999, Math.max(0, Math.floor(o.tactics[id])));
     if (Array.isArray(o.decks)) for (const r of o.decks.slice(0, DECKS.most)) { if (!r || typeof r !== "object") continue; const d = { name: typeof r.name === "string" && r.name.trim() ? r.name.slice(0, 24) : "DECK " + (decks.length + 1), cards: {} };
         if (r.cards && typeof r.cards === "object") for (const key in r.cards) if (deckKeyOk(key) && Number.isFinite(r.cards[key]) && r.cards[key] > 0 && deckCount(d) < DECKS.size) d.cards[key] = Math.min(DECKS.size - deckCount(d), Math.floor(r.cards[key]));
         decks.push(d); }

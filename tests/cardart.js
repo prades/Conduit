@@ -256,7 +256,7 @@ function measure(w, h) {
             ok(T.css.sheet && T.css.rules >= 10, 'the page has no art classes: ' + JSON.stringify(T.css));
         });
         await check('THE CARDS (the stage\'s, for a card of each kind; the SHOP\'s; a pack\'s reveal): each a tilted slab (a 3D transform under a perspective, one flat layer, no 3D edge) with its back, its face (the texture, the frame, the rarity, the chip, the crystal and its glow and shadow, the hologram and its shadow, the emitters); one name, kind and text each; the shadow\'s copy hidden from a reader', () => {
-            same(T.picked.join('|'), 'TEST · PLAYER A|TEST · SPINE-LEGGED|EMBER PLATING|KINDLING BAND', 'the cards picked on the rail'); ok(T.shopCards >= 4, 'the SHOP\'s cards: ' + T.shopCards); same(T.revealCards, 4, 'the reveal\'s cards'); ok(T.cards.length >= 12, 'cards: ' + T.cards.length);
+            same(T.picked.join('|'), 'TEST · PLAYER A|TEST · SPINE-LEGGED|EMBER PLATING|KINDLING BAND', 'the cards picked on the rail'); ok(T.shopCards >= 4, 'the SHOP\'s cards: ' + T.shopCards); same(T.revealCards, 8, 'the reveal\'s cards (its four and its four energy cards since step 5 of the Instinct battles)'); ok(T.cards.length >= 12, 'cards: ' + T.cards.length);
             same(T.tilt.transform, 'matrix3d(', 'the tilt'); same(T.tilt.style, 'flat', 'one layer'); ok(T.tilt.perspective !== 'none', 'no perspective'); same(T.tilt.sides, 0, '3D edges');
             for (const c of T.cards) { ok(c.face, c.name + ' has no face'); same(c.parts.join(), '', c.name + ' lacks'); same([c.names, c.kinds, c.texts, c.chips].join(), '1,1,1,1', c.name + '\'s name, kind, text and chip'); same(c.ghost, c.name, c.name + '\'s shadow'); same(c.ghostHidden, 'true', c.name + '\'s shadow is read out'); }
         });

@@ -143,7 +143,73 @@ What the Crystal hands over before the first challenge (§2.6, 1). The squad the
 - **Against the first robot** (fire, 1 form, no blocks): BLOCK and COVER answer its rush; HEAVY BLOW and QUICK STEP finish it.
 - **Growing it:** the first win's pack (8 cards) and INFERNO LASH go into it on the CARDS screen (§2.6, 3 and 4).
 
+### 2.11 The Challengers' own options (the agent's drafts, 2026-12-04; **approved as drafted by the owner the same day**: "Good as drafted", `DEALT-CARDS.md` §6.4.73; the numbers and the Instinct levels provisional; nothing built)
+**The frame is the owner's** (`DEALT-CARDS.md` §6.4.68): each Challenger has options of its own, a set by its style, paid with three power levels a battle, as the cube's are (`INSTINCT-BATTLES.md` §5d). **The agent's:** three per style, one played a round at most; each usable from an Instinct level the robot has earned (the levels to be set with the build). Several mirror the cube's, so what you learn against a robot you can do yourself.
+
+| Style | Option | What it does |
+|---|---|---|
+| **Fire · VANGUARD** | WAR DRUM | Its forms' attacks do 25% more this turn. |
+| | FORCED MARCH | One of its forms moves without spending its action. |
+| | STOKE | One of its forms gains 2 fire energy. |
+| **Ice · HUNTER** | LOCK ON | Marks the one of yours with least health: its forms hit it for 25% more this turn. |
+| | COLD SNAP | One of yours is slowed. |
+| | TRACK | Its next tactic card this turn costs no energy. |
+| **Core · BULWARK** | BRACE | All its forms block until its next turn. |
+| | MEND PLATE | One of its forms heals a quarter of its health. |
+| | RETORT | The one of yours that last hit one of its forms cannot block or move next turn. |
+| **Toxic · BLIGHT** | SPREAD | A harmful status on one of yours is copied onto another. |
+| | LINGER | Every harmful status on yours lasts one turn longer. |
+| | LEECH | It draws a card for each harmful status on yours (3 at most). |
+| **Electric · CHANNELER** | STORE | Energy on its forms does not lapse this turn. |
+| | TAP | One of its forms gains 2 electric energy. |
+| | DISCHARGE | A form holding 3 energy or more acts twice this turn. |
+| **Flux · TRICKSTER** | SHIFT | Two fighters trade hexes (its own, or one of its and one of yours). |
+| | LURE | One of yours is pulled 2 hexes toward its forms. |
+| | VANISH | A hurt form cannot be aimed at until its next turn. |
+| **Water · TIDE** | FLOOD TIDE | Every one of yours is pushed a hex back. |
+| | RINSE | Every harmful status on its forms is washed off. |
+| | UNDERCURRENT | Each of its forms may move without spending its action. |
+| **Blossom · WARDEN** | BLOOM | All its forms heal 15%. |
+| | ROOT | One of its forms blocks and cannot be pushed until its next turn. |
+| | POLLEN | It draws 2 cards. |
+
+- **The final, the Crystal** (the owner: "The Crystal itself", `DEALT-CARDS.md` §6.4.72): its forms, deck and options are not drafted.
+- **The tutorial's battle** is the fire Challenger's (the owner: "The first real Challenger"): it replaces the Crystal's defence there; a loss costs nothing (§5.13).
+
 ## 3. How it fits the new card system
+### 2.11 The Challengers' own options (the agent's drafts, 2026-12-04; **approved as drafted by the owner the same day**: "Good as drafted", `DEALT-CARDS.md` §6.4.73; the numbers and the Instinct levels provisional; nothing built)
+**The frame is the owner's** (`DEALT-CARDS.md` §6.4.68): each Challenger has options of its own, a set by its style, paid with three power levels a battle, as the cube's are (`INSTINCT-BATTLES.md` §5d). **The agent's:** three per style, one played a round at most; each usable from an Instinct level the robot has earned (the levels to be set with the build). Several mirror the cube's, so what you learn against a robot you can do yourself.
+
+| Style | Option | What it does |
+|---|---|---|
+| **Fire · VANGUARD** | WAR DRUM | Its forms' attacks do 25% more this turn. |
+| | FORCED MARCH | One of its forms moves without spending its action. |
+| | STOKE | One of its forms gains 2 fire energy. |
+| **Ice · HUNTER** | LOCK ON | Marks the one of yours with least health: its forms hit it for 25% more this turn. |
+| | COLD SNAP | One of yours is slowed. |
+| | TRACK | Its next tactic card this turn costs no energy. |
+| **Core · BULWARK** | BRACE | All its forms block until its next turn. |
+| | MEND PLATE | One of its forms heals a quarter of its health. |
+| | RETORT | The one of yours that last hit one of its forms cannot block or move next turn. |
+| **Toxic · BLIGHT** | SPREAD | A harmful status on one of yours is copied onto another. |
+| | LINGER | Every harmful status on yours lasts one turn longer. |
+| | LEECH | It draws a card for each harmful status on yours (3 at most). |
+| **Electric · CHANNELER** | STORE | Energy on its forms does not lapse this turn. |
+| | TAP | One of its forms gains 2 electric energy. |
+| | DISCHARGE | A form holding 3 energy or more acts twice this turn. |
+| **Flux · TRICKSTER** | SHIFT | Two fighters trade hexes (its own, or one of its and one of yours). |
+| | LURE | One of yours is pulled 2 hexes toward its forms. |
+| | VANISH | A hurt form cannot be aimed at until its next turn. |
+| **Water · TIDE** | FLOOD TIDE | Every one of yours is pushed a hex back. |
+| | RINSE | Every harmful status on its forms is washed off. |
+| | UNDERCURRENT | Each of its forms may move without spending its action. |
+| **Blossom · WARDEN** | BLOOM | All its forms heal 15%. |
+| | ROOT | One of its forms blocks and cannot be pushed until its next turn. |
+| | POLLEN | It draws 2 cards. |
+
+- **The final, the Crystal** (the owner: "The Crystal itself", `DEALT-CARDS.md` §6.4.72): its forms, deck and options are not drafted.
+- **The tutorial's battle** is the fire Challenger's (the owner: "The first real Challenger"): it replaces the Crystal's defence there; a loss costs nothing (§5.13).
+
 ## 3. How it fits the new card system
 - **It is the source of a growing deck:** packs and signature cards are what Instinct's "a deck the player builds over time" (`INSTINCT-BATTLES.md` §2.1) needs.
 - **Signature cards are tactic cards of the challenger's style:** an archetype's best cards are earned, not bought.
@@ -195,7 +261,7 @@ What the Crystal hands over before the first challenge (§2.6, 1). The squad the
    - **Step 3, energy in the hand:** it draws energy and attaches it to its forms; a second attack or an Ultimate by its cost, the Ultimate at 7 (replacing R4's "today's rules").
    - **Step 4, the deck:** each robot a deck of its style (its signature card in it, §2.2); its hand drawn from it as yours is. **Not built with step 4** (build `2026-11-17fv`, `INSTINCT-BATTLES.md` §9.5): the player's decks, tactic cards and SHUFFLE are in; a robot's forms have no deck, no tactic cards and no BLOCK of the deck (they block as enemies do). The drafts of §2.9 are the decks to give them.
    - **The draw first, then any order** (the owner, 2026-12-04, `INSTINCT-BATTLES.md` §2.4 rule 13a: your round opens on you and your drawn hand, then cards and orders in any order, mixed): on a robot's side, its draw opens the enemies' round, and its style decides the order of its cards onto its forms, its own options and its forms' orders. It still has no health (§2.1); its own options, a set by its style with three power levels as the cube's, are the owner's of the same day (`DEALT-CARDS.md` §6.4.68), not drafted. **Not built** (build `2026-11-17fv`): your round opens on you (rule 13a, built); the enemies' round still goes form by form, with no robot draw.
-   - **Step 5, tactic cards:** it plays the tactic cards in its deck.
+   - **Step 5, tactic cards:** it plays the tactic cards in its deck. **Not built with step 5** (build `2026-11-17fw`, `INSTINCT-BATTLES.md` §9.6): the player's cards are free of the action point and at once, with seventeen new ones and packs that deal them; a robot's forms play no tactic card, hold no second action point, and are hit by the player's new cards as any enemy is (poisoned, soaked, shredded, pushed, pulled).
    - **Step 1, Instinct:** whether a robot earns Instinct as you do is open (§5, 10); today the enemies' side earns nothing (`INSTINCT-BATTLES.md` §9.1).
    - **In each step, each robot in its style** (§2.8): its orders, its energy and its deck chosen its way.
 
@@ -221,6 +287,15 @@ What the Crystal hands over before the first challenge (§2.6, 1). The squad the
     - **Each robot's deck: the agent drafts, the owner approves** (item 10).
     - **A robot has head options of its own, a set by its style,** with three power levels, as the cube has (`DEALT-CARDS.md` §6.4.68; `INSTINCT-BATTLES.md` §5d). **Not drafted, not built.**
     - **Slowed is the same for enemies** (item 8): a creature is slowed, not frozen, and a slowed enemy loses an action for a turn. **Decided, not built.**
+
+12. **Answered 2026-12-04 (a question box):**
+    - **The name:** "I like the name circuit for the facility and the name of the game, maybe but not for the creatures or the robots name." So **Circuit is liked for the facility, and perhaps for the game itself; it is not the robots' name.** *Open:* what the robots and their challenge are called; whether the game is renamed (the owner's "maybe": nothing changes until they say).
+    - **The Crystal's defence in the tutorial becomes a robot battle** ("Becomes a robot battle"; passed over: stays creatures, decide later). **Decided, not built; it changes the tutorial** (`TUTORIAL.md`): to be designed (which robot, which forms, what a loss does there).
+
+13. **Answered 2026-12-04 (a second question box):**
+    - **The robots are "Challengers" for now** ("Challengers"; passed over: Carriers, name them later): a working word. CARRIER stays the model's name (§2.1).
+    - **"Circuit" is the name of the game within the game** ("It would be the name of the game within my game"): the card-battle challenge played across the facility is called Circuit, as a game the facility's world plays. The game itself stays Conduit; nothing is renamed. *The agent's reading, to confirm:* it is the in-world name of the card battles' league or sport, and may also name the facility (§5.12).
+    - **Losing the Crystal's defence, the tutorial's robot battle: nothing, try again** ("Nothing, try again"; passed over: it must be won), as with every Challenger (§2.4).
 
 ## 6. History
 - 2026-12-04: the owner's idea; this proposal written; the owner's direction: robots that send out 1 to 3 creatures (§2.1); then four answers: follower forms, only its creatures fight, at the very start of the tutorial, nothing lost on a loss; then: once the power is back, the Crystal's defence made robots, built now in the hexagon tile map, the final later.

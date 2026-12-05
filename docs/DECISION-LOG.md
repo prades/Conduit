@@ -14,6 +14,16 @@ This is the index for significant approved design and technical decisions. Detai
 
 Decisions made before 2026-11-01's framework have not been migrated: their rules remain in the current feature documents, `CHANGELOG.md` and `OPEN-QUESTIONS.md`. The entries below start with the framework itself and the card decisions made the same day; add new ones as the framework is used.
 
+## DECISION: A tactic card is free to place and takes effect at once; the hand is discarded; packs hold 8 cards with tactic cards among them
+
+- **Date:** 2026-12-04 (the answers), 2026-12-05 (built) · **Branch/build:** `claude/zen-cerf-3m8mq5`, build `2026-11-17fw` (Instinct's step 5)
+- **Status:** approved; **implemented** (`INSTINCT-BATTLES.md` §9.6) and checked by `tests/cardbattle.js` and the pack suites. Not playtested; not seen on an iPad.
+- **Context:** Instinct's step 4 held a tactic card as the follower's order, spending its action point; the owner was asked how the round should run once it opens on the player's hand (rule 13a).
+- **Decision (the owner's words, 2026-12-04, `DEALT-CARDS.md` §6.4.69, §6.4.70):** "Cards are free to place"; "At once"; "Discarded"; an unplaced energy card "Auto-attached"; SHUFFLE "Costs the cube's option". And of the packs (§6.4.12, §6.4.26): 8 cards, 4 energy and 4 others, at double the price, the equip cards among the 4.
+- **Rules as built:** a tactic card from the hand costs its energy and never the action point and does what it says as it is placed; an attack card is the twist on that follower's next basic hit (the agent's reading, to be confirmed); the hand is discarded at the round's end, rule 9's energy card attached first; ADRENALINE and DOUBLE TIME give a second action point; Pack 1 ◆100 and Series 2 ◆150, 8 cards, the tactic cards rolled with the equip cards by rarity (cost 0–1 Unrefined, 2 Refined, 3 Precision, the two second-action cards Prototype: the agent's). SHUFFLE stays a follower's action until the cube's options are built.
+- **Alternatives** (offered, passed over): a card uses the creature's action, or by the card; at END TURN in order; the hand kept.
+- **Docs/code:** `INSTINCT-BATTLES.md` §2.1 rule 4, §2.4 rule 15, §2.6b, §9.6; `DEALT-CARDS.md` §6.4.69; `CHANGELOG.md` 2026-12-05; `js/cardbattle.js` (`_cbTcPlace`, `_cbHandDiscard`, `cardBattleMod`), `js/decks.js`, `js/cards.js` (`equipPackDeals`), `js/cardsui.js`, `js/cardicons.js`.
+
 ## DECISION: The tutorial's first recruit is free
 
 - **Date:** 2026-11-24 · **Branch/build:** `claude/remove-recruit-posts` (from main `e480e741`, build `2026-11-17dl`); no build of its own (not stamped), not pushed by the agent

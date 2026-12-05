@@ -516,7 +516,7 @@ function equipKindLabel(c) {
     if (c.kind === "class") return "CLASS · " + (c.aura ? _equipElementLabel(c.aura.el) + " " : "") + _equipRoleLabel(c.match);
     if (c.kind === "subclass") return "SUBCLASS · " + equipSubclassLabel(c.match);
     if (c.kind === "player") return "PLAYER" + (c.match ? " · " + _equipClassLabel(c.match) : "") + (c.kit && c.kit.el ? " · " + _equipElementLabel(c.kit.el) : "");
-    if (c.kind === "tactic") return "TACTIC · ANY FOLLOWER";
+    if (c.kind === "tactic") return "TACTIC · " + (c.deck && c.role ? (typeof roleLabel === "function" ? roleLabel(c.role) : String(c.role).toUpperCase()) + "S" : c.deck && c.elOnly ? _equipElementLabel(c.elOnly) + " FOLLOWERS" : "ANY FOLLOWER");   // (a deck's tactic card with a class, or of one element: step 5)
     if (c.kind === "form") return "SPECIAL ATTACK · " + _equipFormName(c.match);
     if (c.kind === "energy") return "ENERGY · " + _equipElementLabel(c.el);   // (an ENERGY CARD's face, js/energy.js energyCardOf)
     return "";
@@ -1152,8 +1152,11 @@ function equipSaveApply(d) {
 // All of it is in EQUIP_PACK, to tune. A pack takes its cards from the cards that name it (c.pack) and are of its kinds and rarities, so no other card can come out of it; a rarity that has run out of cards in this pack is left out of the roll
 // (the weights of the others are used as they are), and a pack that cannot be made (too few cards, none of the reserved rarity) is not sold. A card you already have (in the hand, or found this run) is a DUPLICATE: it pays credits (the market, below) and is not found again.
 const EQUIP_PACK = {
-    id: "pack1", name: "PACK 1", price: 50, size: 2, energy: 2,   // THE OWNER (2026-11-09, with the energy cards): "Make the pack 50% less, but make 2 of the cards guaranteed energy cards, and 1 card guaranteed 3 rarity": ◆100 → ◆50; its 4 cards are
+    id: "pack1", name: "PACK 1", price: 100, size: 4, energy: 4, tactics: true,   // THE OWNER (2026-11-09, with the energy cards): "Make the pack 50% less, but make 2 of the cards guaranteed energy cards, and 1 card guaranteed 3 rarity": ◆100 → ◆50; its 4 cards were
                                                                // 2 ENERGY CARDS (js/energy.js) and 2 of its own, one of them the guaranteed PRECISION (the third rarity, as before), the other rolled by weight. (It was 4 of its own.)
+                                                               // STEP 5 OF THE INSTINCT BATTLES (build 2026-11-17fw; the owner, 2026-12-04, docs/INSTINCT-BATTLES.md §2.1 rule 4: "Booster packs hold 8 cards: 4 energy cards and 4 others, at double today's
+                                                               // price; the 4 others mix tactic cards and the older equip cards by the pack's odds"): ◆100, 4 ENERGY CARDS and 4 others, one of them the guaranteed PRECISION, each rolled by weight over
+                                                               // its equip cards AND the TACTIC CARDS of the deck (js/decks.js tacticRarity: by cost, up to Precision here; `tactics`), as one pool
     kinds: ["element"],
     rarities: { unrefined: 60, refined: 30, precision: 10 },   // the weight of each eligible rarity for a slot that is rolled
     guaranteed: { rarity: "precision", count: 1 },             // the slots reserved for a rarity, filled first
@@ -1169,8 +1172,10 @@ const EQUIP_PACK = {
 // ("UNLOCKS AFTER THE PURIFICATION"), not rolled, and its cards are not on the market's shelf (equipPacksOpen). Its cards are worn, found, unlocked and saved like any card; once it is open the market's shelf can offer any of
 // them, a Player card too (a Prototype card's value). Every pack is in EQUIP_PACKS: the roll, the sale, the shelf and the sheet take a pack and ask nothing of which one it is.
 const EQUIP_PACK2 = {
-    id: "series2", name: "SERIES 2", price: 75, size: 2, energy: 2,   // PICKED by us at the owner's word ("Pick a price and set the odds", 2026-11-01): half again Pack 1's price, for stronger cards that come later. Halved with Pack 1 (the owner,
-                                                               // 2026-11-09: "Make the pack 50% less, but make 2 of the cards guaranteed energy cards, and 1 card guaranteed 3 rarity"): ◆150 → ◆75; 2 ENERGY CARDS and 2 of its own, one the Precision-or-better
+    id: "series2", name: "SERIES 2", price: 150, size: 4, energy: 4, tactics: true,   // PICKED by us at the owner's word ("Pick a price and set the odds", 2026-11-01): half again Pack 1's price, for stronger cards that come later. Halved with Pack 1 (the owner,
+                                                               // 2026-11-09: "Make the pack 50% less, but make 2 of the cards guaranteed energy cards, and 1 card guaranteed 3 rarity"): ◆150 → ◆75; 2 ENERGY CARDS and 2 of its own, one the Precision-or-better.
+                                                               // DOUBLED AGAIN with Pack 1 at step 5 of the Instinct battles (the owner, 2026-12-04, INSTINCT-BATTLES.md §2.1 rule 4): ◆150, 4 ENERGY CARDS and 4 others, tactic cards among them (up to Prototype:
+                                                               // ADRENALINE and DOUBLE TIME, the rare ones), one the Precision-or-better
     kinds: ["subclass", "class", "player", "form", "tactic"],            // species cards (the subclass kind), class cards (the class families), Player cards and, since build 2026-11-06q, the card attacks (the form kind: "Series 2, Prototype") (the player's roles, all Prototype; since Part 1d, once all eighteen were
                                                                // built); never an element card
     eligible: ["unrefined", "refined", "precision", "prototype"],   // THE OWNER (2026-11-01): "Prototype unlocks": Series 2 deals up to PROTOTYPE, the rarity it unlocks beyond Pack 1's Precision; Lustrous joins in a
@@ -1214,10 +1219,16 @@ function equipDewburst(f) {
 // BLOOM'S MEND MADE BIGGER (build 2026-11-09a; js/elements.js elementMend asks): its wearer's SAP VEIN or NECTAR HEART (+ their share) and, at its chance, DEWBURST (× its mult). { k: the multiple, dew: DEWBURST rolled }
 function bloomMendMult(src) { const dew = equipDewburst(src); return { k: (1 + Math.max(0, equipBonus(src, "mend") || 0)) * dew, dew: dew > 1 }; }
 function equipPackPool(pack) { pack = pack || EQUIP_PACK; return Object.values(equipCards()).filter(c => !c.test && equipBloomReady(c) && c.pack === pack.id && pack.kinds.indexOf(c.kind) >= 0 && (!pack.eligible || pack.eligible.indexOf(c.rarity) >= 0) && !!pack.rarities && pack.rarities[c.rarity] > 0); }
+// THE TACTIC CARDS A PACK DEALS (step 5 of the Instinct battles, build 2026-11-17fw; js/decks.js): every tactic card whose rarity (by its cost) the pack's odds allow, as cards of the deck's keys ("tactic:<id>"), rolled
+// with the equip cards as one pool (the owner: "the 4 others mix tactic cards and the older equip cards by the pack's odds"); never on the market's shelf (equipShelfPool reads equipPackPool alone)
+function equipPackTactics(pack) { pack = pack || EQUIP_PACK; if (!pack.tactics || typeof tacticIds !== "function" || typeof tacticCardOf !== "function") return []; return tacticIds().map(tacticCardOf).filter(c => c && (!pack.eligible || pack.eligible.indexOf(c.rarity) >= 0) && !!pack.rarities && pack.rarities[c.rarity] > 0); }
+function equipPackDeals(pack) { return equipPackPool(pack).concat(equipPackTactics(pack)); }   // (everything a pack can deal: its equip cards and its tactic cards)
+function equipPackCard(id) { return equipCard(id) || (typeof deckKeyKind === "function" && deckKeyKind(id) === "tactic" && typeof tacticCardOf === "function" ? tacticCardOf(deckKeyId(id)) : null); }   // (a dealt id as a card: an equip card, or a tactic card by its deck key)
+function equipPackIsTactic(id) { return typeof deckKeyKind === "function" && deckKeyKind(id) === "tactic"; }
 // the ids a pack deals (in no set order), or null when it cannot be made (nor from a pack that is not on sale)
 function equipPackRoll(seed, pack) {
     pack = pack || EQUIP_PACK; if (!equipPackOnSale(pack) || equipPackLocked(pack)) return null; const rnd = Number.isFinite(seed) ? equipRng(seed) : Math.random;
-    const pool = equipPackPool(pack); if (pool.length < pack.size) return null;
+    const pool = equipPackDeals(pack); if (pool.length < pack.size) return null;
     const left = {}; for (const c of pool) (left[c.rarity] = left[c.rarity] || []).push(c);
     const out = [], take = r => { const l = left[r]; if (!l || !l.length) return false; out.push(l.splice(Math.min(l.length - 1, Math.floor(rnd() * l.length)), 1)[0]); return true; };   // (a card leaves the pool once it is taken: never twice)
     const pickOf = rs => { const total = rs.reduce((n, r) => n + pack.rarities[r], 0); let x = rnd() * total, pick = rs[rs.length - 1]; for (const r of rs) { if (x < pack.rarities[r]) { pick = r; break; } x -= pack.rarities[r]; } return pick; };   // (a rarity by the pack's weights, among those given)
@@ -1234,7 +1245,7 @@ function equipPackWhyNot(pack, free) {
     pack = pack || EQUIP_PACK;
     if (!equipPackOnSale(pack)) return "NOT ON SALE YET";   // (a pack without its price, odds or reserved slot)
     if (equipPackLocked(pack)) return pack.unlock === "purified" ? "UNLOCKS AFTER THE PURIFICATION" : "UNLOCKS AFTER THE FIRST BOSS";   // (Series 2: once the Sewers are purified, the owner's rule)
-    const have = typeof shardCount === "number" ? shardCount : 0, pool = equipPackPool(pack), gr = equipGuaranteeRarities(pack);
+    const have = typeof shardCount === "number" ? shardCount : 0, pool = equipPackDeals(pack), gr = equipGuaranteeRarities(pack);
     if (!free && have < pack.price) return "NEED ◆" + (pack.price - have) + " MORE";   // (free: a chest's pack, js/chests.js)
     if (pool.length < pack.size || pool.filter(c => gr.indexOf(c.rarity) >= 0).length < pack.guaranteed.count) return "NO CARDS TO FIND";
     return null;
@@ -1244,8 +1255,9 @@ function equipPackOpen(seed, pack, free) {
     pack = pack || EQUIP_PACK; if (equipPackWhyNot(pack, free)) return null;
     const ids = equipPackRoll(seed, pack); if (!ids || ids.length !== pack.size) return null;
     if (!free) shardCount -= pack.price;   // (free: a pack found in a chest, js/chests.js, costs nothing)
-    const fresh = [], dupes = []; let credits = 0;
+    const fresh = [], dupes = [], tactics = []; let credits = 0;
     for (const id of ids) {
+        if (equipPackIsTactic(id)) { if (typeof tacticAdd === "function") tacticAdd(deckKeyId(id), 1); tactics.push(id); fresh.push(id); continue; }   // (a TACTIC CARD, step 5: one more owned for the run, never a duplicate: js/decks.js)
         if (equipDuplicate(id)) { dupes.push(id); credits += equipMarketValue(equipCard(id)) * EQUIP_MARKET.share; continue; }   // a card you already have pays credits instead of being found again
         if (pack.keep === "forever") equipOwnedSet().add(id); else equipFound.push(id);
         fresh.push(id);
@@ -1253,7 +1265,7 @@ function equipPackOpen(seed, pack, free) {
     if (pack.keep === "forever") equipWriteOwned();
     equipCredits += credits;
     const energy = typeof energyPackDeal === "function" ? energyPackDeal(Number.isFinite(seed) ? equipRng(seed + 7919) : null, pack.energy || 0) : [];   // its ENERGY CARDS (js/energy.js): 2, guaranteed (the owner: "make 2 of the cards guaranteed energy cards")
-    equipPackLast = { pack: pack.id, ids: ids.slice(), fresh, dupes, credits, energy };
+    equipPackLast = { pack: pack.id, ids: ids.slice(), fresh, dupes, credits, energy, tactics };
     if (typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas) floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80, text: "PACK OPENED · " + ids.length + " CARDS", color: "#ffe733", life: 140, vy: -0.25, size: 14 });
     return ids;
 }
