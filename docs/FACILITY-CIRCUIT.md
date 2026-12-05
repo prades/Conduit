@@ -42,7 +42,16 @@ The owner, 2026-12-05: "we're going to seriously need to do some character devel
 6. **The first booster pack:** **scripted to hold one shiny special card**. **Blaze** barges in here, gets a rule twist from the Crystal for being rude, **sulks, then grudgingly gives you a tip**.
 7. **The end:** you are sent to **sign up for your first Beginner tournament**, your first goal.
 
-**Not decided:** which shiny card the first pack holds; Blaze's tip; where you sign up; the robot's deck and the exact turn-by-turn script of the first match (the agent to draft for approval).
+**The interview's second round (2026-12-05):**
+- **The first pack's shiny card is a rare tactic card.**
+- **At the pack, Blaze's tip:** the Beginner tournament needs a full squad of three.
+- **Followers 2 and 3: you beg the Crystal**, an exaggerated comedy bit (the owner: "It would be like why do you need one? I thought I gave you one and you had to explain that you need three"). **The Crystal decides** which follower you get.
+- **To enter the Beginner tournament you need 3 followers**; you sign up on **a big tournament board** on the wall.
+- **Blaze returns once your squad is full and teaches formations.**
+
+**FORMATIONS (a new mechanic, the owner, 2026-12-05: "a new dynamic called formations which allows you to change how your creatures are aligned at the beginning of a fight"):** a formation sets **who stands where** on the starting hexes when a fight begins; you keep **3 saved presets** and pick one. No shapes with bonuses, nothing unlocked (not chosen). **Designed; nothing built.** Not decided: when in the fight start you pick the preset; how the starting hexes are laid out; whether the robots use formations (FACILITY-CIRCUIT §4 RI applies once built).
+
+**Not decided:** which rare tactic card; the robot's deck and the exact turn-by-turn script of the first match (the agent to draft for approval).
 
 **Not decided (open, `OPEN-QUESTIONS.md`):** the tournament levels beyond beginner and expert, and what opens each; what a tournament's own rules can be (examples to be drafted for approval); the other cubes' and bosses' names and personalities; how the tutorial now runs, step by step (a script to be drafted for approval); what becomes of the facility's rooms, the power network, the creatures and the sewer in the new story; whether wild creatures are still fought, and why.
 
