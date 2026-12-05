@@ -4300,4 +4300,5 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Decision (the owner's): a grid on which the followers are moved; the battle starts them as placed. The three places are superseded.
 - The agent's choices, provisional: the grid 5 deep by 3 across; dragged (a tap then a tap kept); onto a taken hex the two swap; off the grid it comes off; the grid's top row the side away from the battle's camera; the cube not on the grid.
 - Affected: `FACILITY-CIRCUIT.md` §0 (THE GRID), `CARD-BATTLES.md` §2.53's note, `js/battleformations.js`, `js/cardbattle.js` `_cbLayout`.
+- The grid as built, the owner, 2026-12-05: "Looks good".
 - Status: Implemented; verified by `tests/cardbattle.js` and `tests/formationgrid.js`; not seen on an iPad.
