@@ -266,7 +266,7 @@ EQUIP_AURAS.forEach(([id, name, el, rarity, fx]) => { fx.aura.el = el; EQUIP_CAR
 // THE OLD-DEAL CARDS REWRITTEN FOR THE SHARED HAND (the owner, 2026-12-05: "Rewrite for the hand"; "The player only draws one time [...] you always get a tactic and energy card"; DEALT-CARDS.md §6.4.91;
 // build 2026-11-17gw): in the Instinct game (js/decks.js decksInGame) LUCKY DRAW, SLEIGHT, STACKED DECK, SECOND WIND and FINISHER say and do their new effects (js/cardbattle.js THE STYLE CARDS ON THE
 // HAND); the 2D game keeps the old.
-function _eqHand() { return typeof decksInGame === "function" && decksInGame(); }
+function _eqHand() { try { return typeof decksInGame === "function" && decksInGame(); } catch (e) { return false; } }   /* (read at load in the players' one-file page, before CARD_BATTLE is made: the old words then) */
 const EQUIP_TACTICS = [
     ["thorns",  "THORNS",  "refined",   { tactic: { kind: "thorns", share: 0.5 } }],
     ["braced",  "BRACED",  "refined",   { tactic: { kind: "braced", bonus: 0.5 } }],
@@ -310,7 +310,7 @@ const EQUIP_TACTICS = [
     ["sapper",       "SAPPER",       "unrefined", { tactic: { kind: "sapper" } }],
     ["shield_bash",  "SHIELD BASH",  "refined",   { tactic: { kind: "shield_bash", hexes: 1 } }],
 ];
-EQUIP_TACTICS.forEach(([id, name, rarity, fx]) => { EQUIP_CARDS[id] = Object.assign({ id, name, kind: "tactic", match: null, rarity, text: equipEffectText(fx), pack: "series2" }, fx); });
+EQUIP_TACTICS.forEach(([id, name, rarity, fx]) => { EQUIP_CARDS[id] = Object.assign({ id, name, kind: "tactic", match: null, rarity, pack: "series2" }, fx); Object.defineProperty(EQUIP_CARDS[id], "text", { get: () => equipEffectText(fx), enumerable: true, configurable: true }); });   // (its words read when shown: the Instinct game's for the STYLE cards on the hand, js/cardbattle.js)
 EQUIP_OPPORTUNITY.forEach(([id, name, rarity, fx]) => { EQUIP_CARDS[id] = Object.assign({ id, name, kind: "class", match: "brawler", rarity, text: equipEffectText(fx), pack: "series2" }, fx); });
 // THE PLAYER CARDS (the following update's Part 1; docs/UNIVERSAL-AND-PLAYER-CARDS.md section 2, "The 18 kits": drafted, then approved by the owner 2026-11-02, "Approve as drafted"). Each is a ROLE: while it is worn and AWAKE (the player is
 // its class: equipPlayerRole, below) it turns that class into an elemental role. A row: [id, name, class (js/classes.js CLASSES: the class it is for, its `match`), element (the role's), kit]. Every one is PROTOTYPE and is

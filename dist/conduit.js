@@ -16390,7 +16390,12 @@ const EQUIP_OPPORTUNITY = [
     ["rupture_fang", "RUPTURE FANG", "prototype", { opportunity: 0.40 }],
 ];
 EQUIP_AURAS.forEach(([id, name, el, rarity, fx]) => { fx.aura.el = el; EQUIP_CARDS[id] = Object.assign({ id, name, kind: "class", match: "sniper", rarity, text: equipEffectText(fx), pack: "series2" }, fx); });
-function _eqHand() { return typeof decksInGame === "function" && decksInGame(); }
+function _eqHand() { try {
+    return typeof decksInGame === "function" && decksInGame();
+}
+catch (e) {
+    return false;
+} }
 const EQUIP_TACTICS = [
     ["thorns", "THORNS", "refined", { tactic: { kind: "thorns", share: 0.5 } }],
     ["braced", "BRACED", "refined", { tactic: { kind: "braced", bonus: 0.5 } }],
@@ -16414,7 +16419,7 @@ const EQUIP_TACTICS = [
     ["sapper", "SAPPER", "unrefined", { tactic: { kind: "sapper" } }],
     ["shield_bash", "SHIELD BASH", "refined", { tactic: { kind: "shield_bash", hexes: 1 } }],
 ];
-EQUIP_TACTICS.forEach(([id, name, rarity, fx]) => { EQUIP_CARDS[id] = Object.assign({ id, name, kind: "tactic", match: null, rarity, text: equipEffectText(fx), pack: "series2" }, fx); });
+EQUIP_TACTICS.forEach(([id, name, rarity, fx]) => { EQUIP_CARDS[id] = Object.assign({ id, name, kind: "tactic", match: null, rarity, pack: "series2" }, fx); Object.defineProperty(EQUIP_CARDS[id], "text", { get: () => equipEffectText(fx), enumerable: true, configurable: true }); });
 EQUIP_OPPORTUNITY.forEach(([id, name, rarity, fx]) => { EQUIP_CARDS[id] = Object.assign({ id, name, kind: "class", match: "brawler", rarity, text: equipEffectText(fx), pack: "series2" }, fx); });
 const EQUIP_PLAYER_CARDS = [
     ["incendiary_gunner", "INCENDIARY GUNNER", "gunslinger", "fire", { status: true }],
