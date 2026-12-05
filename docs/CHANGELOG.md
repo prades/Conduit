@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-05
 
+### Build `2026-11-17gi` · branch `claude/plan-vacate` · a hex left by one of yours is free for the next in the same turn
+- **The ask** (the owner, 2026-12-05): "if you move one of your creatures out of the way or to another tile, you can then move a creature or open the area for the next creature within the same turn."
+- **What it does:** while you plan your turn, a follower with a MOVE ordered counts as standing where it is going: the hex it leaves is free for the next order (another's MOVE onto it, or an attack from there) and the hex it goes to is taken. Played out in the order given, it leaves before the next walks on. Take its MOVE back and any later MOVE onto its hex goes back too (ITS HEX IS TAKEN AGAIN), energy and card returned.
+- `js/cardbattle.js` (`_cbPlanSq`, `_cbPlanClash`, `_cbDropOrder`), `tests/cardbattle.js` (THE PLANNED SQUARE), `INSTINCT-BATTLES.md` §9.2, `FACILITY-CIRCUIT.md` §4 (the robots plan no turn yet: the gap written).
+- **Verified:** `node tests/cardbattle.js`, all 232 passing (one other check failed once and passed on the run after). **Not verified:** a play in a real browser, an iPad, the full suite.
+
 ### Build `2026-11-17gg` · branch `claude/start-game-project-HSh7Z` · the cube's options
 - **The ask** (the owner, 2026-12-04: "a little Quartet of cards that the player can open up if they click the robots head"; "Six, pick four"; "Three for the battle"; "Any time, once a round"; 2026-12-05: "let's build the next part of the player cards").
 - **What it does:** in the Instinct battles the cube has four options of its class in place of SHOOT, SMASH, the serum and the Conduit cards: each ready from its Instinct level, paid with the cube's three power points a battle, one a round at any time. All eighteen are built (Gunslinger SHOOT, QUICK DRAW, COVERING FIRE, PIN DOWN, BOUNTY, SHOWDOWN; Technomancer TRANSFER, BACKUP, CAPACITOR, SALVAGE, GRID LINK, UPLINK; Mutator SAMPLE, GROUND, REGROW, ADAPT, CATALYST, EVOLVE). `docs/INSTINCT-BATTLES.md` §9.10.

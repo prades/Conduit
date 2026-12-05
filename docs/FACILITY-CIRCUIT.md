@@ -229,6 +229,8 @@ What the Crystal hands over before the first challenge (§2.6, 1). The squad the
 
 **Kept in step with the card battles** (the owner, 2026-12-04, §2.1): **when a change to the card battles is begun, and again when it is finished, the robots' side is part of it.** Each step that changes what your side does in a battle (Instinct's action points and planned turn, energy in the hand, the deck, tactic cards; any later change) is built for a robot's side as well, in the same build where it can be, or else as the next stage of this list, with the gap written here until it is closed (stage RI, below). The tests of that step check the robots' side too.
 
+- **The planned square** (build `2026-11-17gi`, your side: a MOVE ordered frees its hex for the next order in the same turn, `INSTINCT-BATTLES.md` §9.2): **not on the robots' side**, which plans no turn yet (its forms take an enemy's turn, one at a time, §4 R3). When the robots plan their turns (stage RI) their MOVE orders free their hexes the same way.
+
 **The stages** (the agent's; each a build in the hexagon map, behind `?hexfloor`, with its tests):
 1. **R1 · The robots' side:** the side that acts; a robot's form made as a follower of the red side (never in `followers`, never saved, its energy cards in its slots); your squad's search for an enemy, and the card battle's gate, take it in. Nothing in the game changes until a robot sends one out.
 2. **R2 · The Carrier and the challenge:**

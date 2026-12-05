@@ -1974,6 +1974,24 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.seq, '2 0', 'the third follower first, then the first: the order given'); same(r.hit, true, 'the blows landed'); same(r.ticks, 1, 'the pair of fire attacks: a tick, as they played'); same(r.gActed, true, 'the unordered one has lost its turn'); same(r.after, 'foe', 'then the enemies\' turn'); same(r.orders, 0, 'no order left'); same(r.endAgain, false, 'END TURN in theirs: nothing');
         same(r.round, 2, 'round 2'); same(r.who2, 'you', 'yours again'); same(r.acted2, 0, 'all three to order'); same(r.notYet, false, 'two of three ordered: waiting'); same(r.whoAll, 'you', 'the third given'); same(r.auto, true, 'every follower ordered: the play-out on its own'); same(r.seq2, '1 0 2', 'in the order given');
     });
+    check('THE PLANNED SQUARE (the owner, 2026-12-05: "if you move one of your creatures out of the way [...] you can then move a creature [...] within the same turn"): a MOVE ordered frees its hex for the next order and takes the one it goes to; taken back, a MOVE onto that hex goes back too; played out, each ends where it was sent', () => {
+        const r = J(`(function(){ const o = {}; const { f, a } = __plan(3); const g = followers[1]; for (const u of followers) { u.moveSpeed = u.baseMoveSpeed = 0.028; __nextTo(u, a); } a.canAct = false;
+            const K = (q) => cardHexKey(q[0], q[1]), f0 = _cbSq(f).slice(), g0 = _cbSq(g).slice(); o.dist = Math.hypot(f0[0] - g0[0], f0[1] - g0[1]) < 3;
+            const has = (u, q) => cardBattleWalkSquares(u).some(c => K(c) === K(q));
+            o.before = has(g, f0);
+            const to = cardBattleWalkSquares(f).find(c => K(c) !== K(g0) && Math.hypot(c[0] - g0[0], c[1] - g0[1]) > 1.5); o.to = !!to; if (!to) return o;
+            o.fOrd = cardBattlePlay(f, 'walk', null, { x: to[0], y: to[1], tile: true }, true); o.planned = K(_cbSq(f)) === K(to) && K(_cb.slots.get(f) ? [_cb.slots.get(f).x, _cb.slots.get(f).y] : f0) === K(f0);
+            o.after = has(g, f0); o.toTaken = !has(g, to);
+            o.gOrd = cardBattlePlay(g, 'walk', null, { x: f0[0], y: f0[1], tile: true }, true); o.n = cardBattleOrders().length;
+            o.back = cardBattleUnorder(f); o.left = cardBattleOrders().length; o.gFree = !_cb.acted.has(g);
+            cardBattlePlay(f, 'walk', null, { x: to[0], y: to[1], tile: true }, true); cardBattlePlay(g, 'walk', null, { x: f0[0], y: f0[1], tile: true }, true);
+            o.end = cardBattleEndTurn(); __playOut(); const sf = _cb.slots.get(f), sg = _cb.slots.get(g); o.fAt = !!sf && K([sf.x, sf.y]) === K(to); o.gAt = !!sg && K([sg.x, sg.y]) === K(f0); return o; })()`);
+        same(r.dist, true, 'the two near each other'); same(r.before, false, 'before: the first one\'s hex is taken'); same(r.to, true, 'a hex to send it to');
+        same(r.fOrd, true, 'its MOVE ordered'); same(r.planned, true, 'for the plan it stands where it goes; its square is unchanged until it plays'); same(r.after, true, 'after: its old hex free for the next'); same(r.toTaken, true, 'the hex it goes to taken');
+        same(r.gOrd, true, 'the second one ordered onto the hex left'); same(r.n, 2, 'two orders');
+        same(r.back, true, 'the first taken back'); same(r.left, 0, 'the MOVE onto its hex taken back too'); same(r.gFree, true, 'its action point its own again');
+        same(r.end, true, 'END TURN'); same(r.fAt, true, 'the first ends where it was sent'); same(r.gAt, true, 'the second on the hex the first left');
+    });
     check('a held attack whose target is gone when its turn comes goes to the nearest enemy in reach; none in reach, it is lost; a held MOVE walks where it was dropped; a BLOCK order holds; the turn\'s camera is drawn toward the one acting', () => {
         const r = J(`(function(){ const o = {}; const { f, a } = __plan(3); const g = followers[1], h = followers[2]; const b = __walker(a.x + 5, a.y); b.health = b.maxHealth = 1e6; b.canAct = false; a.canAct = false; _cb.foes.push(b); _cb.slots.set(b, { x: b.x, y: b.y }); __nextTo(f, a); __nextTo(g, a); __stand(h, a, 3);
             const near = cardHexNb(_cbSq(h)[0], _cbSq(h)[1])[0]; cardBattlePlay(f, 'basic', null, a, true); cardBattlePlay(g, 'basic', null, a, true); o.walk = cardBattlePlay(h, 'walk', null, { x: near[0], y: near[1], tile: true });
