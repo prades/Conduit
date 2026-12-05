@@ -26,6 +26,7 @@ const CARD_FAN = {
     drop: 6,               // how much lower each card sits, by its place from the middle squared (points)
     sink: 2,               // the middle card's foot this far below the screen's bottom (points): its name and words in sight
     pop: 70,               // shown anew: each card rises this many ms after the one before (game.html cfPop, 340 ms each)
+    flipOff: [34, 14],     // THE SWITCH sits this far right and down of its place in the fan, apart from the cards it is not (points), in the screen's shadowed corner (game.html .cf-shade)
     left: 262, right: 30,  // the room the fan leaves at the left (the squad's chips) and the right (points)
     tap: 8                 // a touch that moves less than this (points) is a tap: the card rises and stays up
 };
@@ -145,7 +146,8 @@ function _cfBuild(html) {
             if (pic && s.dataset.kind !== "walk" && !d.querySelector(".cb-art")) { const a = document.createElement("i"); a.className = "cb-art"; a.style.backgroundImage = pic; d.insertBefore(a, d.firstChild); d.classList.add("art", "cf-lent"); }
             rise(d); el.appendChild(d); } }
     if (own.length) { const f = document.createElement("div"), to = _cf.view === "hand" ? "ATTACK MOVES" : "TACTIC CARDS"; f.className = "cf-card cf-flip"; f.dataset.kind = "flip"; f._cfKey = "flip";   // THE SWITCH
-        none = its && _cf.view === "hand" && i === 0; f.innerHTML = '<i class="cf-ar">\u25B6</i><b>' + to + '</b><small>' + (none ? "NO TACTIC CARD IT CAN PLAY NOW \u00b7 " : "") + 'TAP TO SWITCH</small>'; f.setAttribute("aria-label", "Show " + to.toLowerCase()); el.appendChild(f); }
+        none = its && _cf.view === "hand" && i === 0; const sh = document.createElement("i"); sh.className = "cf-shade"; el.appendChild(sh);   // (the corner it stands in greyed out: the owner, 2026-12-05, "that side of the screen would be grayed out and it would have a shadowy card there")
+        f.innerHTML = '<i class="cf-ar">\u25B6</i><b>' + to + '</b><small>' + (none ? "NO TACTIC CARD IT CAN PLAY NOW \u00b7 " : "") + 'TAP TO SWITCH</small>'; f.setAttribute("aria-label", "Show " + to.toLowerCase()); el.appendChild(f); }
     if (_cf.up && ![...el.children].some(c => c._cfKey === _cf.up)) _cf.up = null;
     _cfLayout();
 }
@@ -158,8 +160,9 @@ function _cfLayout() {
     const span = last > 0 ? Math.min(F.span, (avail - cw) / last) : 0, k = span / F.span, cx = (x0 + x1) / 2;
     cs.forEach((c, i) => {
         const t = pos[i] - last / 2, up = !!_cf.up && c._cfKey === _cf.up, s = up ? sc * F.up : sc;
-        const foot = up ? H - F.raise : H + F.sink + t * t * F.drop * k * k, rot = up ? 0 : t * F.tilt * k;
-        c.style.transform = "translate(" + Math.round(cx + t * span - F.w / 2) + "px," + Math.round(foot - F.h) + "px) rotate(" + rot.toFixed(2) + "deg) scale(" + s.toFixed(3) + ")";
+        const fo = c._cfKey === "flip" ? F.flipOff : null, mx = fo ? Math.min(cx + t * span + fo[0], W - F.w * s / 2 - 12) : cx + t * span;   // (THE SWITCH a little apart, upright at the middle card's height, kept on the screen)
+        const foot = up ? H - F.raise : fo ? H + F.sink : H + F.sink + t * t * F.drop * k * k, rot = up || fo ? 0 : t * F.tilt * k;
+        c.style.transform = "translate(" + Math.round(mx - F.w / 2) + "px," + Math.round(foot - F.h + (fo ? fo[1] : 0)) + "px) rotate(" + rot.toFixed(2) + "deg) scale(" + s.toFixed(3) + ")";
         c.style.zIndex = String(up ? 60 : 10 + i); if (c.classList) c.classList.toggle("cf-up", up);
     });
 }
@@ -248,7 +251,8 @@ function _caList(H) {
         const fan = cardFanOn() && !!_cf, hand = !fan || _cf.view !== "own", ownIn = !fan || _cf.view === "own";   // (with the fan, the set it shows)
         const its = fan && !fromYou && _cbAlive(shown);   // (a follower's TACTIC CARDS: no energy, only what it can play now)
         if (hand && !its && _cb.en) for (const el of new Set(_cb.en.hand)) one("energy", el);
-        if (hand && _cb.tc && cardBattleDeckOn()) for (const id of new Set(_cb.tc.hand)) if (id !== "shuffle") { const k = id === "block" ? "block" : "chance", i = id === "block" ? null : id; if (!its || _cfMayPlay(shown, k, i, live, cardsOf(shown))) one(k, i); }
+        if (hand && _cb.tc && cardBattleDeckOn()) for (const id of new Set(_cb.tc.hand)) if (id !== "shuffle") { const k = id === "block" ? "block" : "chance", i = id === "block" ? null : id; if (!its) one(k, i); else if (_cfMayPlay(shown, k, i, live, cardsOf(shown))) {   // (its own card: the light on it, and on an enemy it can use the card on)
+            out.add(shown); const C = k === "chance" && typeof CARD_CHANCE !== "undefined" ? CARD_CHANCE[i] : null; if (C && (C.target || C.attack)) for (const e of _caTcFoes(shown, C, live)) out.add(e); } }
         if (ownIn && !fromYou && _cbAlive(shown)) for (const c of cardsOf(shown)) if (!c.hand && (c.kind === "basic" || c.kind === "move" || c.kind === "ult")) one(c.kind, c.id || null);
     }
     return [...out];

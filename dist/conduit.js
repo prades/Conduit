@@ -34581,6 +34581,7 @@ const CARD_FAN = {
     drop: 6,
     sink: 2,
     pop: 70,
+    flipOff: [34, 14],
     left: 262, right: 30,
     tap: 8
 };
@@ -34800,8 +34801,12 @@ function _cfBuild(html) {
         d.classList.add("cf-pop");
         d.style.setProperty("--d", Math.round(left - 340) + "ms");
     } };
+    const its = who && !you && typeof _cbAlive === "function" && _cbAlive(who) ? who : null, mine = its && typeof cardBattleCards === "function" ? cardBattleCards(its) : null, live = its ? (_cb.foes || []).filter(_cbFoeOk) : null;
+    let none = false;
     if (_cf.view === "hand")
         for (const s of C.querySelectorAll(".cb-enh .cb-card")) {
+            if (its && !_cfMayPlay(its, s.dataset.kind, s.dataset.id || null, live, mine))
+                continue;
             const o = _cfCardOf(s.dataset.kind, s.dataset.id), d = s.cloneNode(!o);
             d.classList.add("cf-card", "cf-hand");
             d._cfKey = "h|" + s.dataset.kind + "|" + (s.dataset.id || "") + "|" + i++;
@@ -34841,7 +34846,11 @@ function _cfBuild(html) {
         f.className = "cf-card cf-flip";
         f.dataset.kind = "flip";
         f._cfKey = "flip";
-        f.innerHTML = '<i class="cf-ar">\u25B6</i><b>' + to + '</b><small>TAP TO SWITCH</small>';
+        none = its && _cf.view === "hand" && i === 0;
+        const sh = document.createElement("i");
+        sh.className = "cf-shade";
+        el.appendChild(sh);
+        f.innerHTML = '<i class="cf-ar">\u25B6</i><b>' + to + '</b><small>' + (none ? "NO TACTIC CARD IT CAN PLAY NOW \u00b7 " : "") + 'TAP TO SWITCH</small>';
         f.setAttribute("aria-label", "Show " + to.toLowerCase());
         el.appendChild(f);
     }
@@ -34862,8 +34871,9 @@ function _cfLayout() {
     const span = last > 0 ? Math.min(F.span, (avail - cw) / last) : 0, k = span / F.span, cx = (x0 + x1) / 2;
     cs.forEach((c, i) => {
         const t = pos[i] - last / 2, up = !!_cf.up && c._cfKey === _cf.up, s = up ? sc * F.up : sc;
-        const foot = up ? H - F.raise : H + F.sink + t * t * F.drop * k * k, rot = up ? 0 : t * F.tilt * k;
-        c.style.transform = "translate(" + Math.round(cx + t * span - F.w / 2) + "px," + Math.round(foot - F.h) + "px) rotate(" + rot.toFixed(2) + "deg) scale(" + s.toFixed(3) + ")";
+        const fo = c._cfKey === "flip" ? F.flipOff : null, mx = fo ? Math.min(cx + t * span + fo[0], W - F.w * s / 2 - 12) : cx + t * span;
+        const foot = up ? H - F.raise : fo ? H + F.sink : H + F.sink + t * t * F.drop * k * k, rot = up || fo ? 0 : t * F.tilt * k;
+        c.style.transform = "translate(" + Math.round(mx - F.w / 2) + "px," + Math.round(foot - F.h + (fo ? fo[1] : 0)) + "px) rotate(" + rot.toFixed(2) + "deg) scale(" + s.toFixed(3) + ")";
         c.style.zIndex = String(up ? 60 : 10 + i);
         if (c.classList)
             c.classList.toggle("cf-up", up);
@@ -34955,6 +34965,13 @@ function _caHeld() {
     }
     return null;
 }
+function _cfMayPlay(f, kind, id, live, list) {
+    if (!f || (kind !== "chance" && kind !== "block") || typeof cardBattleCards !== "function")
+        return false;
+    const C = kind === "chance" && typeof CARD_CHANCE !== "undefined" ? CARD_CHANCE[id] : null, need = !!C && (!!C.target || !!C.attack);
+    const c = (list || cardBattleCards(f)).find(x => x.hand && x.kind === kind && (kind !== "chance" || x.id === id));
+    return !!c && !!c.ready && (!need || _caTcFoes(f, C, live || (_cb.foes || []).filter(_cbFoeOk)).length > 0);
+}
 function _caTcFoes(f, C, live) {
     if (!C)
         return [];
@@ -34981,11 +34998,9 @@ function _caList(H) {
         }
         if (kind === "chance" || kind === "block") {
             const C = kind === "chance" && typeof CARD_CHANCE !== "undefined" ? CARD_CHANCE[id] : null, need = !!C && (!!C.target || !!C.attack);
-            for (const g of mine) {
-                const c = cardsOf(g).find(x => x.hand && x.kind === kind && (kind !== "chance" || x.id === id));
-                if (c && c.ready && (!need || _caTcFoes(g, C, live).length))
+            for (const g of mine)
+                if (_cfMayPlay(g, kind, id, live, cardsOf(g)))
                     out.add(g);
-            }
             if (need && !fromYou && _cbAlive(shown)) {
                 const c = cardsOf(shown).find(x => x.hand && x.kind === kind && x.id === id);
                 if (c && c.ready)
@@ -35015,13 +35030,24 @@ function _caList(H) {
         one(H.kind, H.id);
     else {
         const fan = cardFanOn() && !!_cf, hand = !fan || _cf.view !== "own", ownIn = !fan || _cf.view === "own";
-        if (hand && _cb.en)
+        const its = fan && !fromYou && _cbAlive(shown);
+        if (hand && !its && _cb.en)
             for (const el of new Set(_cb.en.hand))
                 one("energy", el);
         if (hand && _cb.tc && cardBattleDeckOn())
             for (const id of new Set(_cb.tc.hand))
-                if (id !== "shuffle")
-                    one(id === "block" ? "block" : "chance", id === "block" ? null : id);
+                if (id !== "shuffle") {
+                    const k = id === "block" ? "block" : "chance", i = id === "block" ? null : id;
+                    if (!its)
+                        one(k, i);
+                    else if (_cfMayPlay(shown, k, i, live, cardsOf(shown))) {
+                        out.add(shown);
+                        const C = k === "chance" && typeof CARD_CHANCE !== "undefined" ? CARD_CHANCE[i] : null;
+                        if (C && (C.target || C.attack))
+                            for (const e of _caTcFoes(shown, C, live))
+                                out.add(e);
+                    }
+                }
         if (ownIn && !fromYou && _cbAlive(shown))
             for (const c of cardsOf(shown))
                 if (!c.hand && (c.kind === "basic" || c.kind === "move" || c.kind === "ult"))
