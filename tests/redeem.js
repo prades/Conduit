@@ -2,7 +2,7 @@
 // mantis clone that's integrated with the mutator clones", the Tank; the codes "Kylie" or "frommatt"; its name "Emotional Support 💚": "add a naming system"; then "It shouldn't mention anything upon save, and it
 // shouldn't be only once": a code can be typed as often as the player likes, and nothing on the screen speaks of saving).
 //   a code gives its gift every time, however it is typed; an unknown code gives nothing and says so
-//   the gift is a level 10 (the cap since build 2026-11-17gh; 20 before) mantis tank clone with the name, at the Crystal; the Mutator's PRIMARY clone for a Mutator; with a clone already out, or before a run, it makes none and says why
+//   the gift is a level 10 (the cap since build 2026-11-17gj; 20 before) mantis tank clone with the name, at the Crystal; the Mutator's PRIMARY clone for a Mutator; with a clone already out, or before a run, it makes none and says why
 //   the name is what a unit is called (unitTypeLabel); it is cleaned (24 characters at most, no control characters); a clone's save keeps it
 //   the Cards sheet's shop tab has the REDEEM A CODE box, and nothing in it speaks of saving or of once (not a look test: the page is the owner's to judge)
 // Every number read here is the code's own, PROVISIONAL (the agent's reading of the answers, said in js/redeem.js).

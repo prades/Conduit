@@ -20,7 +20,7 @@
 //
 // so ×0.6 at level 2, ×0.75 at 5 (a recruit), ×1 at 10 (a maxed follower is
 // exactly its base numbers: the catalog's and the balance page's). Until build
-// 2026-11-17gh it was (L + 10) / 15, ×1 at 5 and ×2 at 20: the same slope per
+// 2026-11-17gj it was (L + 10) / 15, ×1 at 5 and ×2 at 20: the same slope per
 // level, so two units of one level stand to each other as they did, every number
 // three quarters of what it was (a set damage, the gun's or a burn's, weighs a
 // third more). The bases are what the game had:
@@ -52,7 +52,7 @@
 // the owner, 2026-12-05: "experience doesn't pop up whenever every follower is
 // max level").
 
-const LEVEL_CAP        = 10;     // followers and clones (100 until build 2026-11-17gh)
+const LEVEL_CAP        = 10;     // followers and clones (100 until build 2026-11-17gj)
 const LEVEL_BASE       = 10;     // the level a unit's base stats are its stats at (the cap)
 const PRED_LEVEL_MAX   = 999;    // a creature can be set past the cap (the number shown is still its real level)
 const LEVEL_START      = 5;

@@ -1202,7 +1202,7 @@ function measure() {
             for (const it of _fp.items.filter(i => i.fp === 'pickup').slice(0, 3)) { player.x = player.visualX = it.x; player.y = player.visualY = it.y; facilityPickupTick(); } o.taken = _fp.items.filter(i => i.fp === 'pickup' && i.taken).map(i => i.id).sort().join();
             const R = _fp.relays.relay_chamber; R.online = true; for (const rm of _relayDef('relay_chamber').powers) facilityPower(rm, true);
             const S = _fp.tut.script; S.step = TUT_STEPS.length; S.doneAt = 9; S.said.complete = true; S.kills = 4; classChoose('mutator', true); classGrant('labcoat'); invAdd('mutagen_sample', 2); playerAmmo = 17; playerShotsFired = 5; crystal.health = Math.round(crystal.maxHealth * 0.5);
-            for (const f of followers) { f.level = 9; }   // (under the cap of 10, build 2026-11-17gh)
+            for (const f of followers) { f.level = 9; }   // (under the cap of 10, build 2026-11-17gj)
             const wp = facilitySpotNear(player.visualX, player.visualY, 3, 8) || [player.x, player.y]; player.x = player.visualX = wp[0]; player.y = player.visualY = wp[1];
             o.wrote = facilitySaveWrite(); const raw = localStorage.getItem('conduit_fp_save'); o.size = raw.length; const d = facilitySaveLoad(); o.d = [d.v, d.cls, d.perks.join(), d.taken.length, d.relays.join(), d.script.step, d.followers.length, d.ammo];
             const want = { inv: JSON.stringify(playerInv), at: [Math.round(player.x * 100), Math.round(player.y * 100)], hp: crystal.health };

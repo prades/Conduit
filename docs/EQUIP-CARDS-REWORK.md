@@ -2,7 +2,7 @@
 
 - **Status:** **Proposed** (the agent's draft, 2026-12-05, for the owner to approve, change or drop card by card). **Nothing here is built.** The 33-card cut it builds on is **Designed** (the owner, 2026-12-04: `INSTINCT-BATTLES.md` §2.8 item 25) and not built either.
 - **Owner:** this document is the one place for the rework; when it is built, each family's rules move into the card's canonical document (`SERIES-2.md`, `UNIVERSAL-AND-PLAYER-CARDS.md`, `DEALT-CARDS.md` §4.4 to §4.6 for the tactic cards) and this one keeps the decisions and the table as history.
-- **Branch:** `claude/zen-cerf-3m8mq5`, written with build `2026-11-17gh` (the level cap of 10).
+- **Branch:** `claude/zen-cerf-3m8mq5`, written with build `2026-11-17gj` (the level cap of 10).
 
 ## 1. Intent
 

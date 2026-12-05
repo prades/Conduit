@@ -953,7 +953,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(/if \(!faintStart\(u, b, f0\)\) give\(b\); live\.delete\(u\); \}\n    faintStep\(f0\);/.test(v) && /if \(!u \|\| !u\.dead \|\| !battling\(\)/.test(v), true, 'the faint: a body of the battle that goes down is kept and tipped over before it goes');
         same(/#cbWin/.test(h) || /cbWin/.test(c), false, 'the panel is gone');
     });
-    check('...not once everyone is maxed (the owner, 2026-12-05: "experience doesn\'t pop up whenever every follower is max level"; build 2026-11-17gh): with the squad at the cap no +N XP rises, the kill still paid; one of them under it, it rises again', () => {
+    check('...not once everyone is maxed (the owner, 2026-12-05: "experience doesn\'t pop up whenever every follower is max level"; build 2026-11-17gj): with the squad at the cap no +N XP rises, the kill still paid; one of them under it, it rises again', () => {
         const r = J(`(function(){ __fresh(2); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const sq = partyMembers(); for (const f of sq) { f.level = LEVEL_CAP; f.xp = xpForLevel(LEVEL_CAP); _applyFollowerLevel(f, true); }
             const a = __ant(player.x + 2, player.y), b = __ant(player.x + 2.6, player.y + 1), c = __ant(player.x + 2.6, player.y - 1); b.health = b.maxHealth = 9999; c.health = c.maxHealth = 9999; cardBattleChoose(a); __ticks(1);
             floatingTexts.length = 0; const xp0 = sq.map(f => f.xp); a.lastAttacker = followers[0]; applyDamage(a, 99999, followers[0]); __ticks(3);

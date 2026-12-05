@@ -7,7 +7,7 @@
 // bars." — "This will replace the current combat system."
 //
 // Asked: XP from kills; a creature's level is the arena's (js/levels.js creatureLevel: the top of the spawner's band, js/facilityspawn.js FP_SPAWN.levels);
-// cap 100, since build 2026-11-17gh 10 with the base stats at the cap (the owner, 2026-12-05); a death costs some XP. js/levels.js.
+// cap 100, since build 2026-11-17gj 10 with the base stats at the cap (the owner, 2026-12-05); a death costs some XP. js/levels.js.
 //
 // THE FIXTURE: the page boots the facility (js/init.js). Its tutorial director puts every follower at TUT.followerLevel on each tick (js/tutorial.js), which
 // would hide the level system under test, so the fixture switches that off (TUT.followerLevel = 0). Units that have to stand still stand on open arena floor (__O).
@@ -56,7 +56,7 @@ async function boot(store) {
     });
 
     console.log('\nFOLLOWERS (base stats × personality, then the level)');
-    check('THE ASK: a new follower is level 5 with its personality\'s stats at three quarters (×0.75: the base is the level-10 numbers since build 2026-11-17gh; they were its stats exactly), its max health a quarter up on that', () => {
+    check('THE ASK: a new follower is level 5 with its personality\'s stats at three quarters (×0.75: the base is the level-10 numbers since build 2026-11-17gj; they were its stats exactly), its max health a quarter up on that', () => {
         const r = run(`(function(){ const f = ${FOL('aggressive', 2, 0)};
             return { lv: f.level, xp: f.xp, st: f.stats, base: applyPersonality('aggressive'), hp: f.maxHealth, pw: f.power }; })()`);
         same(r.lv, 5, 'level'); same(r.xp, 125, 'xp');
@@ -83,7 +83,7 @@ async function boot(store) {
         const lv = run(`(function(){ spawnFollowerAtCrystal('fire'); return followers[followers.length - 1].level; })()`);
         same(lv, run('recruitLevel()'), 'a recruit made at the Crystal');
     });
-    check('it stops at level 10, the cap (the owner, 2026-12-05; 100 until build 2026-11-17gh), and a saved follower above it comes back at it', () => {
+    check('it stops at level 10, the cap (the owner, 2026-12-05; 100 until build 2026-11-17gj), and a saved follower above it comes back at it', () => {
         same(run(`(function(){ const f = ${FOL('', 2, 0)}; gainXp(f, 1e12); return f.level; })()`), 10, 'level');
         same(run('LEVEL_CAP'), 10, 'LEVEL_CAP'); same(run('LEVEL_BASE'), 10, 'LEVEL_BASE: the base stats are the stats at the cap'); same(run('levelFactor(10)'), 1, 'levelFactor at the cap');
         ok(Math.abs(run('levelFactor(5)') - 0.75) < 1e-9, 'a recruit at 5: ×0.75, got ' + run('levelFactor(5)'));

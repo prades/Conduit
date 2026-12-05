@@ -39,7 +39,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     // A follower of this element and role, one XP short of `lv`.
     const mk = (el, role, lv) => run(`(function(){
         spawnFollowerAtCrystal('${el}'); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.role = '${role}';
-        const L = Math.min(${lv}, LEVEL_CAP); f.level = L - 1; f.xp = xpForLevel(L) - 1; _applyFollowerLevel(f, true); globalThis.__f = f; return followers.length - 1; })()`);   /* (a level asked above the cap is the cap: 10 since build 2026-11-17gh; the checks' "level 20" is history) */
+        const L = Math.min(${lv}, LEVEL_CAP); f.level = L - 1; f.xp = xpForLevel(L) - 1; _applyFollowerLevel(f, true); globalThis.__f = f; return followers.length - 1; })()`);   /* (a level asked above the cap is the cap: 10 since build 2026-11-17gj; the checks' "level 20" is history) */
     const lvlUp = `gainXp(__f, 5);`;
 
     console.log('\nWHO EVOLVES, AND WHEN');

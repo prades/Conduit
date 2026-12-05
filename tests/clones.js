@@ -452,7 +452,7 @@ async function ready() {
         ${how}
         const c = actors.find(a => a && a.isClone);
         const cd = SPECIES['ant'].scout;
-        const k = levelFactor(c ? c.level : LEVEL_BASE);   // (a clone is made at LEVEL_START: three quarters of its base since the cap of 10, build 2026-11-17gh)
+        const k = levelFactor(c ? c.level : LEVEL_BASE);   // (a clone is made at LEVEL_START: three quarters of its base since the cap of 10, build 2026-11-17gj)
         return c ? { hp: c.maxHealth, health: c.health, power: c.power,
                      baseHp: cd.health, basePower: cd.power, wantHp: Math.round(cd.health * k * CLONE_HEALTH_MULT), wantPower: Math.round(cd.power * k * CLONE_POWER_MULT),
                      team: c.team, isClone: !!c.isClone } : null;

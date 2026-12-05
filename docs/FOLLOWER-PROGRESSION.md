@@ -16,7 +16,7 @@ The code: `js/followerspots.js` (the posts; removed 2026-11-24), `js/breeding.js
 - **Every death took 1 off the base hp** (until 2026-11-01: now it takes nothing, and the respawn queue carries the base as it was). At 0 the follower **fell for good**: its body lies where it fell, an Ice Mage preserves it in a capsule, and the capsule used at the Crystal (the Resurrection Zone) brings it back from its record (js/specimen.js, `spawnFollowerFromSave(rec)`).
 - Shards: `shardCount`; a new game starts with 100; kills pay on the spot.
 
-## 0. Levels: the cap is 10, and a maxed follower is its base numbers (build `2026-11-17gh`, 2026-12-05)
+## 0. Levels: the cap is 10, and a maxed follower is its base numbers (build `2026-11-17gj`, 2026-12-05)
 
 **Status: Implemented** (`js/levels.js`; verified: `tests/levels.js`, `tests/testchamber.js`, `tests/catalog.js`, `tests/redeem.js`, `tests/cardbattle.js`). The owner, 2026-12-05: *"I want to make it to where the max level for a follower is level 10"*, and, asked how strong a maxed follower should be: *"Just make level 10 equal to the base stats of the creature."*
 
