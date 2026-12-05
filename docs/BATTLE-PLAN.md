@@ -1,6 +1,6 @@
 # The battle plan: every gameplay dynamic still owed, in the order to build it
 
-- **Status:** **Proposed** (the agent's, 2026-12-05, at the owner's ask: "Make a framework to tackle all needed gameplay dynamics"). The order and the grouping are the agent's, for the owner to change. Every item names its source; nothing here decides a rule.
+- **Status:** **The order approved with one change** (the owner, 2026-12-05: "New cards sooner": E before D; `DEALT-CARDS.md` §6.4 the battle plan's first answers). **Proposed** (the agent's, 2026-12-05, at the owner's ask: "Make a framework to tackle all needed gameplay dynamics"). The order and the grouping are the agent's, for the owner to change. Every item names its source; nothing here decides a rule.
 - **Built from:** the audit of 2026-12-05 (the code on main at build `2026-11-17gt` checked against `INSTINCT-BATTLES.md`, `DEALT-CARDS.md` §6.4, `FACILITY-CIRCUIT.md`, `EQUIP-CARDS-REWORK.md`).
 - **What it is not:** a specification. Each item's rules stay in its own document; this page only says what is owed, what it waits on, and in what order.
 
@@ -13,13 +13,13 @@
 6. **Hand it over** with what was built, what was checked, and what was not.
 
 ## 2. The phases
-Each phase can start once the one before it is on main. Inside a phase the items are independent.
+Each phase can start once the one before it is on main. Inside a phase the items are independent. **The order: A, B, C, E, D, F** (the owner: new cards before the equip rework); G all along.
 
 ### Phase A · Close the gaps in what is built (small; mostly decided)
 | Item | State | Source |
 |---|---|---|
-| The STYLE cards about the old deal (LUCKY DRAW, SLEIGHT, STACKED DECK, SECOND WIND, FINISHER) do nothing in the new battles though a player can own and wear them | *Open:* rewrite each for the new hand, or keep them out of the new battles until the equip rework | `INSTINCT-BATTLES.md` §9.5 |
-| Nothing hurts the cube: the repair kit still found and carried; GUARD, STUN and ARMY SURGE still in the code | Decided (phase out); *Open:* the repair kit removed from loot, or turned into something else | `DEALT-CARDS.md` §6.4.68, §6.4.72 |
+| The STYLE cards about the old deal (LUCKY DRAW, SLEIGHT, STACKED DECK, SECOND WIND, FINISHER) do nothing in the new battles though a player can own and wear them | **Decided 2026-12-05: rewritten for the shared hand**, each effect chosen; not built | `INSTINCT-BATTLES.md` §9.5 |
+| Nothing hurts the cube: the repair kit still found and carried; GUARD, STUN and ARMY SURGE still in the code | Decided (phase out); **the repair kit removed** (2026-12-05) | `DEALT-CARDS.md` §6.4.68, §6.4.72 |
 | The whole squad down sends the cube back to the Crystal too | Decided, not built | §6.4.72 |
 | Slowed is the same for enemies: a creature is slowed, not frozen, and a slowed enemy loses an action for a turn | Decided, not built | `FACILITY-CIRCUIT.md` §5.11 |
 | Instinct tops out at level 5; level 5 gives the squad one extra action point a turn | Decided, not built | `INSTINCT-BATTLES.md` rule 15 |
@@ -36,7 +36,7 @@ Each phase can start once the one before it is on main. Inside a phase the items
 The biggest gap: every battle rule since build `2026-11-17fn` is on your side only. One build per step, each a robot doing what your side does.
 | Step | What a robot gets | State |
 |---|---|---|
-| C1 | A deck of its own (energy and tactic cards), drawn into a hand, energy placed on its forms, costs paid, no charging | Decks *Drafted* (`FACILITY-CIRCUIT.md` §2.9, not approved) |
+| C1 | A deck of its own (energy and tactic cards), drawn into a hand, energy placed on its forms, costs paid, no charging | Decks *Drafted* (`FACILITY-CIRCUIT.md` §2.9); **shown to the owner robot by robot first** (2026-12-05) |
 | C2 | Its tactic cards played by its style (whom it goes for, when it blocks, heals or saves energy) | Styles approved (§2.8); "no-damage cards by its style" approved |
 | C3 | Its action points: its own count | Decided; *Open:* each robot's count |
 | C4 | Instinct, by your rules | Decided |
