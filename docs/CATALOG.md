@@ -55,7 +55,7 @@ Asked three questions, the owner chose:
 - **USE ATTACK** (a button under the stage) does the same as a tap. This is the agent's addition: a way in for a keyboard or a mouse, provisional.
 
 ### The levels and numbers shown
-- **An evolved form:** level 20, with the balance page's base stats (the same for every form, so they compare) and three energy cards of its own element (every attack open). Its speed comes from that base too, not from a personality the game draws at random.
+- **An evolved form:** level 10, the cap (20 until build `2026-11-17gg`), with the balance page's base stats (the same for every form, so they compare) and three energy cards of its own element (every attack open). Its speed comes from that base too, not from a personality the game draws at random.
 - **An unevolved follower:** the tutorial's follower level (7). Holding a card, it evolves at level 8.
 - **A creature:** the highest level it is met at (for example an ant worker is met at levels 2 to 5, so it is shown at 5).
 - **A boss:** its encounter's level, size and health.

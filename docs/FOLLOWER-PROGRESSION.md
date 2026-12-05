@@ -16,6 +16,17 @@ The code: `js/followerspots.js` (the posts; removed 2026-11-24), `js/breeding.js
 - **Every death took 1 off the base hp** (until 2026-11-01: now it takes nothing, and the respawn queue carries the base as it was). At 0 the follower **fell for good**: its body lies where it fell, an Ice Mage preserves it in a capsule, and the capsule used at the Crystal (the Resurrection Zone) brings it back from its record (js/specimen.js, `spawnFollowerFromSave(rec)`).
 - Shards: `shardCount`; a new game starts with 100; kills pay on the spot.
 
+## 0. Levels: the cap is 10, and a maxed follower is its base numbers (build `2026-11-17gg`, 2026-12-05)
+
+**Status: Implemented** (`js/levels.js`; verified: `tests/levels.js`, `tests/testchamber.js`, `tests/catalog.js`, `tests/redeem.js`, `tests/cardbattle.js`). The owner, 2026-12-05: *"I want to make it to where the max level for a follower is level 10"*, and, asked how strong a maxed follower should be: *"Just make level 10 equal to the base stats of the creature."*
+
+- **The cap** (`LEVEL_CAP`) is **10** for followers and clones (100 since the level system came). A creature or a boss can still be set above it (`PRED_LEVEL_MAX`; the Ant Queen is 10, the larva 12). A saved follower above 10 comes back at 10 with its XP kept (`initFollowerLevel`); a level asked for above it (the test chamber, a code card's gift) is 10.
+- **The base stats are the level-10 stats** (`LEVEL_BASE`): `levelFactor(L) = (L + 10) / 20`, ×0.6 at level 2, ×0.75 at 5 (a recruit), ×1 at 10. So a follower at the cap is exactly its personality's numbers, and the catalog's and the balance page's forms (level 10, one base) are what a maxed follower is. **Until this build** it was `(L + 10) / 15`: ×1 at 5, ×2 at 20. The slope per level is the same, so two units of one level stand to each other as they did and the defense rule (whose reference scales with the attacker's level) gives the same shares; every levelled number is three quarters of what it was, which makes a set damage (the gun's, a burn's 3 a second, a hazard's) weigh a third more against a creature or a follower. *The agent's choice of slope (the owner chose "base at 10"); provisional.*
+- **XP** is unchanged: level³ in total, 125 at 5, 512 at 8 (evolving, with an energy card: `ENERGY-CARDS.md`), 1,000 at 10. A kill still pays every taker at the cap (its XP keeps counting); nothing is lost.
+- **The +N XP of a card battle** rises only while someone who takes it can still level (`CARD-BATTLES.md`, the team's experience; the owner: *"experience doesn't pop up whenever every follower is max level"*). The ▲ LEVEL text only ever came with a level-up; the XP bars and cards read MAX LEVEL at 10 as they did at 100.
+- **Moved with it:** the balance page and its trial, the tactic trial and the catalog's stage make every form at level 10, the cap (they made them at 20); the code cards' gift is a level-10 mantis (`CODES.md`); the Bible's level section.
+- **Not changed:** the tutorial's levels (followers 7, its ants 6), the arena's bands (2 to 6), the recruit level (the arena's top less 3, never under 5), evolving at 8, the Circuit's robots (level 4 and 6).
+
 ## 1. The recruitment posts (`js/followerspots.js`): **Removed** 2026-11-24
 
 **Status: Removed** (the owner, 2026-11-24: "The respawn pads, remove them", then "Remove posts entirely"). What is in the code now:

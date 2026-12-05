@@ -1,5 +1,5 @@
 // THE BALANCE TRIAL (build 2026-11-13q; the owner, 2026-11-13: "make it to where they're battling 3 enemies, and also make it to where the amount of healing and other instances of blocking
-// or decoying or assisting in any sort of way, make that tallyable and give me a reading on how effective every follower is"): `node tools/balance-trial.js` fights every evolved form at level 20
+// or decoying or assisting in any sort of way, make that tallyable and give me a reading on how effective every follower is"): `node tools/balance-trial.js` fights every evolved form at level 10, the cap (20 until build 2026-11-17gg)
 // with the same base stats for 20 seconds against three standing 1,000,000-HP ants, once on its everyday attack and once on each alternate, and writes design/balance-trial.json, which
 // tools/balance.js puts on balance.html. Tallied for the form under test: its damage, the HP it healed in a wounded ally (kept at 30%), the damage its guard or decoy took or cut, the extra
 // damage its mark added to an ally's hits, the enemy-seconds enemies were lured or held (stunned, slowed, weakened, blinded, glitched), and the damage it took. A second pass
@@ -43,14 +43,14 @@ const rd = rel => fs.readFileSync(path.join(ROOT, rel), 'utf8');
     vm.runInContext('globalThis.__arm = (f, id) => { const d = evolvedDef(f); f.alt = id || (f.move && evoMoveAllowed(f, d, f.move) ? f.move : evoMoveIds(d)[0]); f._altLive = null; f._altWind = 1; };', context);   // (the alternate as a chosen mode, js/moves.js: __arm locks a follower on its alternate and fires it on the next evolutionTick)
     const J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run(`gameState.running = true; facilityBlackoutSet(false); unlockedElements = new Set(ELEMENTS.map(e => e.id)); TUT.followerLevel = 0; for (const s of hazardSolids()) if (s.room === 'arena') facilitySolidSet(s.id, true);`);   // (the arena's hazard containers, build 2026-11-09yy, taken off the floor: the open patch below had one beside it, which stopped quills and went off)
-    // An open patch of the arena's floor (the cell with the most floor round it), the player off to one side; creatures that hold still and do not die; a follower of a form at level 20.
+    // An open patch of the arena's floor (the cell with the most floor round it), the player off to one side; creatures that hold still and do not die; a follower of a form at level 10, the cap.
     run(`(function(){ const cells = partyRoomCells('arena'), set = new Set(cells.map(c => c[0] + ',' + c[1])); let best = null, bn = -1;
         for (const [x, y] of cells) { let n = 0; for (let dx = -6; dx <= 6; dx++) for (let dy = -6; dy <= 6; dy++) if (set.has((x + dx) + ',' + (y + dy))) n++; if (n > bn) { bn = n; best = [x, y]; } }
         globalThis.__C = [best[0] + 0.5, best[1] + 0.5]; player.x = player.visualX = __C[0] - 8; player.y = player.visualY = __C[1]; })();
         globalThis.__pinOn = () => { if (!globalThis.__soMoves) globalThis.__soMoves = EVOLUTIONS.staticorb.moves.slice(); EVOLUTIONS.staticorb.moves = ['static_rush', 'pinball']; };   // (PINBALL is superseded by CAPACITOR DISCHARGE since build 2026-11-07ss: its checks turn it back on for themselves, as its code is kept)
         globalThis.__clear = () => { if (globalThis.__soMoves) { EVOLUTIONS.staticorb.moves = globalThis.__soMoves; globalThis.__soMoves = null; } actors = actors.filter(a => !(a instanceof Predator) && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k] = []; followerProjectiles.length = 0; elementEffects.length = 0; floatingTexts.length = 0; frame++; };
         globalThis.__foe = (x, y, sp) => { const S = SPECIES[sp || 'ant'], p = new Predator('scout', Object.assign({}, S.scout, { color: S.color }), x, y); p.speciesName = sp || 'ant'; p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; actors.push(p); return p; };
-        globalThis.__fol = (el, role, evo) => { spawnFollowerAtCrystal(el); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.role = role; f.evolved = evo || undefined; if (evo) energyFill(f); f._moltAt = -1e9; f.level = 20; _applyFollowerLevel(f, true); f.stance = 'hold'; f.x = __C[0]; f.y = __C[1]; return f; };
+        globalThis.__fol = (el, role, evo) => { spawnFollowerAtCrystal(el); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.role = role; f.evolved = evo || undefined; if (evo) energyFill(f); f._moltAt = -1e9; f.level = LEVEL_CAP; _applyFollowerLevel(f, true); f.stance = 'hold'; f.x = __C[0]; f.y = __C[1]; return f; };
         globalThis.__off = f => { actors = actors.filter(a => a !== f); followers = followers.filter(a => a !== f); };   // (out of the world: its own AI and melee add nothing; its shots and fields keep it as their source)
         globalThis.__dmg = p => 1e6 - p.health;
         globalThis.__fire = f => { frame++; __arm(f); evolutionTick(); };
@@ -130,7 +130,7 @@ const rd = rel => fs.readFileSync(path.join(ROOT, rel), 'utf8');
         }
         results.push(R); process.stderr.write(F.id + ' ');
     }
-    // WHAT ONE ENEMY DEALS (build 2026-11-14d): one bite of the trial's enemy on the trial's own follower (level 20, the same base stats, no guard), over the bite's cycle (its rear-back and its rest, js/combat.js
+    // WHAT ONE ENEMY DEALS (build 2026-11-14d): one bite of the trial's enemy on the trial's own follower (level 10, the cap, the same base stats, no guard), over the bite's cycle (its rear-back and its rest, js/combat.js
     // COMBAT.bite): the damage a second an enemy deals while nothing holds it off. Reckoned, not measured in a fight: the live run's figure moved between 5 and 12 from one run to the next, and every support
     // score with it.
     if (SH === 0 && NEUTRAL && results.length) results[0]._foeDps = J(`(function(){ __clear(); const f = __fol('core', 'brawler', 'jellyram'); f.base = { hp: 20, defense: 10, attack: 14, speed: 12, specialAttack: 14, accuracy: 10, will: 24, resonance: 0 }; _applyFollowerLevel(f, true); f.jellyShield = 0; f.spawnProtection = 0;

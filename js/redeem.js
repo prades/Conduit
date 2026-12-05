@@ -10,7 +10,7 @@
 //   * Either code gives the gift, every time. Case and spaces do not matter.
 //   * Any class may redeem it (a gift is not growing a clone); it is the Mutator's PRIMARY clone when the class is the Mutator (the rule js/clone.js cloneAllowed gives), else a clone like any other.
 //   * With a clone already out (the cap, js/clone.js cloneCap: one for the Mutator's rule) it makes no second: it says to dismiss the clone first, and the next try works. Likewise before a run has started.
-//   * It appears at the Crystal, level 20, at full health, as a clone made by makeClone (the same thing the Clone Bay builds), no splices or shards paid, no experience credited to the Mutator.
+//   * It appears at the Crystal, level 10 (the cap since build 2026-11-17gg; 20 before), at full health, as a clone made by makeClone (the same thing the Clone Bay builds), no splices or shards paid, no experience credited to the Mutator.
 // THE NAME (the naming system): any unit may carry `nick`, a short name (unitSetNick: trimmed, 24 characters at most, no control characters); unitTypeLabel (js/levels.js) gives it everywhere a unit's name is
 // shown instead of its kind ("MANTIS CLONE"); a clone's save record, its body and its place in the respawn queue keep it. No screen lets a player rename a creature yet: only a code names one.
 
@@ -21,7 +21,7 @@
 // any class, every time it is typed (once a run has started), nothing kept of it. There is no clone cap on it (it is a follower, not a clone).
 const REDEEM_CODES = { kylie: "emotional_support", frommatt: "emotional_support", water: "water_egg" };   // (typed codes, lower case, to the gift each gives)
 const REDEEM_GIFTS = {
-    emotional_support: { species: "mantis", cls: "tank", level: 20, nick: "Emotional Support 💚", say: "EMOTIONAL SUPPORT 💚 JOINS YOUR SQUAD" },
+    emotional_support: { species: "mantis", cls: "tank", level: 10, nick: "Emotional Support 💚", say: "EMOTIONAL SUPPORT 💚 JOINS YOUR SQUAD" },
     water_egg: { egg: "water", say: "A WATER EGG JOINS YOUR SQUAD" },
 };
 const REDEEM_NAME_MAX = 24;

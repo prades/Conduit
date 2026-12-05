@@ -2,7 +2,7 @@
 // mantis clone that's integrated with the mutator clones", the Tank; the codes "Kylie" or "frommatt"; its name "Emotional Support 💚": "add a naming system"; then "It shouldn't mention anything upon save, and it
 // shouldn't be only once": a code can be typed as often as the player likes, and nothing on the screen speaks of saving).
 //   a code gives its gift every time, however it is typed; an unknown code gives nothing and says so
-//   the gift is a level 20 mantis tank clone with the name, at the Crystal; the Mutator's PRIMARY clone for a Mutator; with a clone already out, or before a run, it makes none and says why
+//   the gift is a level 10 (the cap since build 2026-11-17gg; 20 before) mantis tank clone with the name, at the Crystal; the Mutator's PRIMARY clone for a Mutator; with a clone already out, or before a run, it makes none and says why
 //   the name is what a unit is called (unitTypeLabel); it is cleaned (24 characters at most, no control characters); a clone's save keeps it
 //   the Cards sheet's shop tab has the REDEEM A CODE box, and nothing in it speaks of saving or of once (not a look test: the page is the owner's to judge)
 // Every number read here is the code's own, PROVISIONAL (the agent's reading of the answers, said in js/redeem.js).
@@ -36,22 +36,22 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         globalThis.__frames = n => { for (let i = 0; i < n; i++) render(); };`);
 
     group('A CODE GIVES ITS GIFT, EVERY TIME');
-    check('"Kylie" gives a level 20 mantis tank clone named EMOTIONAL SUPPORT, at the Crystal; the message says it joins the squad', () => {
+    check('"Kylie" gives a level 10 (the cap) mantis tank clone named EMOTIONAL SUPPORT, at the Crystal; the message says it joins the squad', () => {
         const r = J(`(function(){ __clear(); __class('mutator'); const t = redeemTry('Kylie'), k = actors.find(a => a.isClone && !a.dead);
             return { ok: t.ok, say: t.say, sp: k && k.speciesName, cls: k && k.className, lv: k && k.level, name: k && unitTypeLabel(k), nick: k && k.nick, hp: k && k.health === k.maxHealth, near: k && Math.hypot(k.x - crystal.x, k.y - crystal.y) < 1 }; })()`);
-        ok(r.ok, 'it did not work'); same(r.sp, 'mantis', 'its species'); same(r.cls, 'tank', 'its kind'); same(r.lv, 20, 'its level'); same(r.nick, 'Emotional Support \uD83D\uDC9A', 'its name'); same(r.name, 'EMOTIONAL SUPPORT \uD83D\uDC9A', 'what it is called');
+        ok(r.ok, 'it did not work'); same(r.sp, 'mantis', 'its species'); same(r.cls, 'tank', 'its kind'); same(r.lv, 10, 'its level'); same(r.nick, 'Emotional Support \uD83D\uDC9A', 'its name'); same(r.name, 'EMOTIONAL SUPPORT \uD83D\uDC9A', 'what it is called');
         ok(/EMOTIONAL SUPPORT/.test(r.say) && /SQUAD/.test(r.say), 'the message: ' + r.say); ok(r.hp, 'full health'); ok(r.near, 'at the Crystal');
     });
     check('it is a Mutator\'s PRIMARY clone, with no upgrades and nothing invested; for another class it is a clone like any other', () => {
         const r = J(`(function(){ __clear(); __class('mutator'); redeemTry('kylie'); const a = mutatorClone(), o = { pa: !!a, up: a && Object.keys(a.upgrades || {}).length, inv: a && a.invested };
             __clear(); __class('technomancer'); const t = redeemTry('kylie'), b = actors.find(x => x.isClone && !x.dead); o.other = { ok: t.ok, primary: !!(b && b.primary), lv: b && b.level }; return o; })()`);
-        ok(r.pa, 'not the primary clone'); same(r.up, 0, 'upgrades'); same(r.inv, 0, 'invested'); ok(r.other.ok && !r.other.primary && r.other.lv === 20, 'another class: ' + JSON.stringify(r.other));
+        ok(r.pa, 'not the primary clone'); same(r.up, 0, 'upgrades'); same(r.inv, 0, 'invested'); ok(r.other.ok && !r.other.primary && r.other.lv === 10, 'another class: ' + JSON.stringify(r.other));
     });
     check('"frommatt" gives the same gift in any case and with spaces round it; the codes can be typed again and again: each time there is room for a clone, one is made', () => {
         const r = J(`(function(){ __clear(); __class('mutator'); const a = redeemTry('  FromMatt '), k1 = actors.find(x => x.isClone && !x.dead); k1.dead = true; k1.dismissed = true; actors = actors.filter(x => x !== k1);
             const b = redeemTry('kylie'), k2 = actors.find(x => x.isClone && !x.dead); k2.dead = true; k2.dismissed = true; actors = actors.filter(x => x !== k2); const c = redeemTry('KYLIE'), k3 = actors.find(x => x.isClone && !x.dead);
             return { a: a.ok, b: b.ok, c: c.ok, n: actors.filter(x => x.isClone && !x.dead).length, lab: k3 && unitTypeLabel(k3), lv: k3 && k3.level }; })()`);
-        ok(r.a && r.b && r.c, 'a try did not work: ' + JSON.stringify(r)); same(r.n, 1, 'clones out'); same(r.lab, 'EMOTIONAL SUPPORT \uD83D\uDC9A', 'its name each time'); same(r.lv, 20, 'its level each time');
+        ok(r.a && r.b && r.c, 'a try did not work: ' + JSON.stringify(r)); same(r.n, 1, 'clones out'); same(r.lab, 'EMOTIONAL SUPPORT \uD83D\uDC9A', 'its name each time'); same(r.lv, 10, 'its level each time (the cap)');
     });
     check('an unknown or empty code gives nothing and says so', () => {
         const r = J(`(function(){ __clear(); __class('mutator'); const a = redeemTry('hello'), b = redeemTry('   '), c = redeemTry(null); return { a: a.ok, aw: a.why, b: b.ok, c: c.ok, n: actors.filter(x => x.isClone && !x.dead).length }; })()`);
@@ -75,8 +75,8 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     check('the save keeps a clone\'s name: it comes back from the save, and from the respawn queue, named and at its level', () => {
         const r = J(`(function(){ __clear(); __class('mutator'); redeemTry('kylie'); const rec = cloneRosterSnapshot(), k = actors.find(a => a.isClone && !a.dead); k.dead = true; k.dismissed = true; actors = actors.filter(a => a !== k);
             cloneRosterApply(rec); const b = actors.find(a => a.isClone && !a.dead), o = { nm: rec[0] && rec[0].nm, back: b && unitTypeLabel(b), lv: b && b.level };
-            const q = { isClone: true, speciesName: 'mantis', className: 'tank', nick: 'Emotional Support', level: 20, xp: 0, timer: 1, totalTimer: 1 }; o.q = typeof q.nick; return o; })()`);
-        same(r.nm, 'Emotional Support \uD83D\uDC9A', 'its record'); same(r.back, 'EMOTIONAL SUPPORT \uD83D\uDC9A', 'back named'); same(r.lv, 20, 'back at its level');
+            const q = { isClone: true, speciesName: 'mantis', className: 'tank', nick: 'Emotional Support', level: 10, xp: 0, timer: 1, totalTimer: 1 }; o.q = typeof q.nick; return o; })()`);
+        same(r.nm, 'Emotional Support \uD83D\uDC9A', 'its record'); same(r.back, 'EMOTIONAL SUPPORT \uD83D\uDC9A', 'back named'); same(r.lv, 10, 'back at its level (the cap)');
     });
 
     group('THE WATER CODE (docs/WATER-LINE.md stage 5)');

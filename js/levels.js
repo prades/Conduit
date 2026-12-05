@@ -7,16 +7,23 @@
 // have the level and type of npc visible next to their health bars."
 //
 // Followers and clones gain XP from KILLS; a creature's level is the arena's
-// (creatureLevel below; the spawner and the tutorial set their own); the cap is
-// 100; a unit that dies LOSES SOME XP.
+// (creatureLevel below; the spawner and the tutorial set their own); THE CAP IS
+// 10 (the owner, 2026-12-05: "make it to where the max level for a follower is
+// level 10"; it was 100); a unit that dies keeps its XP.
 //
 // THE MODEL. Every unit has a LEVEL and a set of BASE stats — what it is at
-// level LEVEL_START. Its real stats are the base scaled by its level:
+// level LEVEL_BASE (10, the cap: the owner, 2026-12-05, "Just make level 10
+// equal to the base stats of the creature"). Its real stats are the base scaled
+// by its level:
 //
-//     stat(L) = base × levelFactor(L),   levelFactor(L) = (L + 10) / 15
+//     stat(L) = base × levelFactor(L),   levelFactor(L) = (L + 10) / 20
 //
-// so ×1 at level 5, ×2 at 20, ×4 at 50, ×7.3 at 100. The bases are what the
-// game already had, so nothing changes for a level-5 unit:
+// so ×0.6 at level 2, ×0.75 at 5 (a recruit), ×1 at 10 (a maxed follower is
+// exactly its base numbers: the catalog's and the balance page's). Until build
+// 2026-11-17gg it was (L + 10) / 15, ×1 at 5 and ×2 at 20: the same slope per
+// level, so two units of one level stand to each other as they did, every number
+// three quarters of what it was (a set damage, the gun's or a burn's, weighs a
+// third more). The bases are what the game had:
 //   FOLLOWERS  BASE_STATS × their PERSONALITY (species.js applyPersonality) —
 //              hp, attack, defense, specialAttack, accuracy, will are levelled;
 //              speed is not (it is how fast it walks: the map's pace).
@@ -26,11 +33,12 @@
 //
 // DEFENSE works for everyone: applyDamage takes a hit down by
 // ref / (ref + DEF × 0.6), where ref = 10 × levelFactor of the ATTACKER (or of
-// the target, for something with no level). So a level-5 follower's defense 10
-// against a level-5 bite is ×0.625, and a high-level attacker punches through.
+// the target, for something with no level). So a level-10 follower's defense 10
+// against a level-10 bite is ×0.625 (and a level-5's 7.5 against a level-5 bite
+// the same), and a high-level attacker punches through.
 //
 // XP. Total XP to reach level L is L³ (Pokémon's "medium" curve: 125 at 5,
-// 1000 at 10, 125 000 at 50, 1 000 000 at 100). A creature killed is worth
+// 512 at 8, 1000 at 10, the cap). A creature killed is worth
 // XP_YIELD[its class] × its level / 5. The unit that landed the kill gets
 // XP_KILLER_SHARE of it and your units within XP_SHARE_RANGE share the rest; a
 // kill by your gun or an effect goes to the units nearby (XP_ASSIST_ONLY of
@@ -39,9 +47,13 @@
 // a kill by you or by a member of your squad of three feeds the rest of the
 // squad wherever they stand, as if they were near it. A unit that dies keeps all
 // of its XP (the owner, 2026-11-01; it lost a quarter of its progress toward
-// its next level).
+// its next level). AT THE CAP a kill still pays the others; when nobody who
+// would take it can level, the card battle's +N XP does not rise (killXpShows;
+// the owner, 2026-12-05: "experience doesn't pop up whenever every follower is
+// max level").
 
-const LEVEL_CAP        = 100;    // followers and clones
+const LEVEL_CAP        = 10;     // followers and clones (100 until build 2026-11-17gg)
+const LEVEL_BASE       = 10;     // the level a unit's base stats are its stats at (the cap)
 const PRED_LEVEL_MAX   = 999;    // a creature can be set past the cap (the number shown is still its real level)
 const LEVEL_START      = 5;
 const XP_KILLER_SHARE  = 0.6;
@@ -56,7 +68,7 @@ const BEETLE_DEFENSE = 3;
 // Followers' stats that grow with level (speed is how fast it walks — not these).
 const LEVELLED_STATS = ["hp", "attack", "defense", "specialAttack", "accuracy", "will"];
 
-function levelFactor(L) { return ((L || LEVEL_START) + 10) / 15; }
+function levelFactor(L) { return ((L || LEVEL_START) + 10) / (LEVEL_BASE + 10); }
 function xpForLevel(L) { const n = Math.max(1, Math.min(LEVEL_CAP, L || 1)); return n * n * n; }
 function levelFromXp(xp) {
     let L = 1;
@@ -118,7 +130,7 @@ function _applyFollowerLevel(npc, fresh) {
 }
 
 // ── PREDATORS AND CLONES ──────────────────────────────────
-// What it is at level 5, kept so a level change (a clone's level-up) can be
+// Its base: its numbers as made, taken as its level-LEVEL_BASE numbers, kept so a level change (a clone's level-up) can be
 // worked out again from it.
 function _predBase(p) {
     if (!p.base) {
@@ -140,7 +152,7 @@ function _applyPredLevel(p, fresh) {
     else p.health = Math.min(p.maxHealth, (p.health || 0) + Math.max(0, p.maxHealth - was));
 }
 // Give a creature (or a clone) its level. Its current numbers are taken as its
-// level-5 base the first time.
+// base (its level-LEVEL_BASE numbers) the first time.
 function setPredatorLevel(p, L, fresh) {
     if (!p) return p;
     _predBase(p);
@@ -177,7 +189,7 @@ function gainXp(u, n) {
         if (typeof floatingTexts !== "undefined")
             floatingTexts.push({ world: true, x: u.x, y: u.y, text: "▲ LEVEL " + u.level, color: "#ffee66", life: 70, vy: -0.07, size: 12 });
         if (typeof elementEffects !== "undefined") elementEffects.push({ type: "impact", x: u.x, y: u.y, color: "#ffee66", radius: 0.6, life: 22 });
-        if (!u.isClone && typeof evoCheck === "function") evoCheck(u);   // reaching EVOLVE_LEVEL (10): it may evolve (js/evolution.js)
+        if (!u.isClone && typeof evoCheck === "function") evoCheck(u);   // reaching EVOLVE_LEVEL (8): it may evolve (js/evolution.js)
     }
     return ups;
 }
@@ -186,20 +198,27 @@ function killXp(p) {
     const y = XP_YIELD[p.className] !== undefined ? XP_YIELD[p.className] : XP_YIELD.scout;
     return Math.round(y * (p.level || LEVEL_START) / LEVEL_START);
 }
-// Once per dead creature (from the death sweep, game.js).
-function awardKillXp(p) {
-    if (!p || p._xpGiven || p.team === "green" || p.isClone || p.noReward) return 0;   // (noReward: a test boss and her brood, js/bosses.js)
-    p._xpGiven = true;
-    const total = killXp(p);
-    if (!(total > 0)) return 0;
+// Who a dead creature's XP goes to: the unit that landed the kill (`killer`, or null for your gun or an effect) and the `near` that share (the squad of three
+// on a squad kill, wherever they stand; anyone of yours within XP_SHARE_RANGE). Read by awardKillXp, and by killXpShows before or after it.
+function killXpTakers(p) {
     const killer = _xpUnit(p.lastAttacker) ? p.lastAttacker : null;
-    const squad = typeof partyOn === "function" && partyOn() && typeof partyMembers === "function" ? partyMembers().concat(typeof partyClone === "function" && partyClone() ? [partyClone()] : []) : [];   // the squad of three (js/party.js), and the Mutator's clone with it (2026-11-01: a squad member like them)
+    const squad = typeof partyOn === "function" && partyOn() && typeof partyMembers === "function" ? partyMembers().concat(typeof partyClone === "function" && partyClone() ? [partyClone()] : []) : [];   // the squad of three (js/party.js), and the Mutator's clone in it
     const squadKill = (typeof player !== "undefined" && p.lastAttacker === player) || (!!killer && squad.includes(killer));   // yours, or a squad member's: the squad shares it wherever they are
     const near = [];
     for (const a of (typeof actors !== "undefined" ? actors : [])) {
         if (a === killer || !_xpUnit(a)) continue;
         if ((squadKill && squad.includes(a)) || Math.hypot(a.x - p.x, a.y - p.y) <= XP_SHARE_RANGE) near.push(a);
     }
+    return { killer, near };
+}
+// Once per dead creature (from the death sweep, game.js).
+function awardKillXp(p) {
+    if (!p || p._xpGiven || p.team === "green" || p.isClone || p.noReward) return 0;   // (noReward: a test boss and her brood, js/bosses.js)
+    p._xpGiven = true;
+    const total = killXp(p);
+    if (!(total > 0)) return 0;
+    const { killer, near } = killXpTakers(p);
+    p._xpMattered = (killer ? [killer] : []).concat(near).some(a => a.level < LEVEL_CAP);   // (for killXpShows: whether anyone it went to could still level)
     if (killer) {
         gainXp(killer, near.length ? total * XP_KILLER_SHARE : total);
         if (near.length) for (const a of near) gainXp(a, total * (1 - XP_KILLER_SHARE) / near.length);
@@ -207,6 +226,15 @@ function awardKillXp(p) {
         for (const a of near) gainXp(a, total * XP_ASSIST_ONLY / near.length);
     }
     return total;
+}
+// Whether a dead creature's XP is worth saying (the card battle's +N XP, js/cardbattle.js _cbKillText): someone who takes it can still level. False once everyone
+// who would get it is at the cap (the owner, 2026-12-05: "experience doesn't pop up whenever every follower is max level"), or when it goes to nobody at all.
+// Asked before the death sweep has paid it, it looks at who would take it; after, at what the paying found.
+function killXpShows(p) {
+    if (!p || p.noReward || !(killXp(p) > 0)) return false;
+    if (p._xpGiven) return !!p._xpMattered;
+    const { killer, near } = killXpTakers(p);
+    return (killer ? [killer] : []).concat(near).some(a => a.level < LEVEL_CAP);
 }
 
 // ── XP PROGRESS: where a unit stands on the XP curve, for the bars and the cards ──

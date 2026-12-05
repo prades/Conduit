@@ -1475,11 +1475,11 @@
 <li>The INFO card and ATTACK STYLE describe the technician as “<span class="n" data-k="ROLE_INFO.camper.text">Holds a post.</span>” / “<span class="n" data-k="ATTACK_STYLES[2].blurb">HOLDS A POST</span>”, but it follows you like the others and engages at short range.</li>
 </ul></div>
 <h3 id="followers-levels">Levels and experience</h3>
-<p>Every follower has a level from 1 to <span class="n" data-k="LEVEL_CAP">100</span>, its XP, and its level-<span class="n" data-k="LEVEL_START">5</span> base stats (its personality's). The level shows on its plate and in its INFO card.</p>
+<p>Every follower has a level from 1 to <span class="n" data-k="LEVEL_CAP">100</span>, its XP, and its base stats (its personality's: what it is at level <span class="n" data-k="LEVEL_BASE">10</span>, the cap; a recruit comes at level <span class="n" data-k="LEVEL_START">5</span>). The level shows on its plate and in its INFO card.</p>
 <ul>
-<li><b>Stats</b> = base × (L + 10)/15: ×1 at level 5, ×<span class="n" data-k="levelFactor(20)">2</span> at 20, ×<span class="n" data-k="levelFactor(50)">4</span> at 50, ×<span class="n" data-k="levelFactor(100)">7.33</span> at 100. <span class="n" data-k="LEVELLED_STATS.length">6</span> stats scale: HP, attack, defense, special attack, accuracy and WILL. Walking speed does not. <b>Max health</b> = HP × <span class="n" data-k="FOLLOWER_HP_MULT">1.25</span> and <b>power</b> = attack; an evolved form multiplies HP and attack by <span class="n" data-k="EVOLVE_MULT">1.25</span> first.</li>
-<li><b>Defense.</b> A hit is × ref / (ref + DEF × 0.6), with ref = 10 × the attacker's level factor. A level-5 follower with defense 10, hit by a level-5 creature, takes ×<span class="n" data-k="defenseMult({ stats: { defense: 10 } }, { level: 5 })">0.625</span>.</li>
-<li><b>XP.</b> The total to reach level L is L³: <span class="n" data-k="xpForLevel(5)">125</span> at 5, <span class="n" data-k="xpForLevel(10)">1000</span> at 10. A level-up says ▲ LEVEL n, recomputes the stats and raises health by the gain in max health (it is not a full heal). At level 10 the follower evolves.</li>
+<li><b>Stats</b> = base × (L + 10)/20: ×<span class="n" data-k="levelFactor(5)">0.75</span> at level 5 (a recruit), ×<span class="n" data-k="levelFactor(10)">1</span> at level <span class="n" data-k="LEVEL_BASE">10</span>, the cap: a follower at the cap is exactly its base numbers (the owner, 2026-12-05; until build <code>2026-11-17gg</code> it was (L + 10)/15, ×1 at 5 and ×2 at 20, the cap 100). <span class="n" data-k="LEVELLED_STATS.length">6</span> stats scale: HP, attack, defense, special attack, accuracy and WILL. Walking speed does not. <b>Max health</b> = HP × <span class="n" data-k="FOLLOWER_HP_MULT">1.25</span> and <b>power</b> = attack; an evolved form multiplies HP and attack by <span class="n" data-k="EVOLVE_MULT">1.25</span> first.</li>
+<li><b>Defense.</b> A hit is × ref / (ref + DEF × 0.6), with ref = 10 × the attacker's level factor. A level-10 follower with defense 10, hit by a level-10 creature, takes ×<span class="n" data-k="defenseMult({ stats: { defense: 10 } }, { level: 10 })">0.625</span> (a level-5 follower's 7.5 against a level-5 bite: the same).</li>
+<li><b>XP.</b> The total to reach level L is L³: <span class="n" data-k="xpForLevel(5)">125</span> at 5, <span class="n" data-k="xpForLevel(10)">1000</span> at 10. A level-up says ▲ LEVEL n, recomputes the stats and raises health by the gain in max health (it is not a full heal). At level 8 with an energy card the follower evolves (<code>js/evolution.js</code> EVOLVE_LEVEL).</li>
 <li><b>A kill is worth</b> XP_YIELD[class] × level / 5; for example a level-8 striker is worth <span class="n" data-k="killXp({ className: 'striker', level: 8 })">448</span>.</li>
 <li><b>A death</b> costs nothing: the follower comes back with its level and all its XP (the owner, 2026-11-01: “Remove it”; it cost a quarter of the progress toward the next level).</li>
 </ul>
@@ -1509,9 +1509,9 @@
 </table></div>
 <div class="tw"><table>
 <tr><th>What</th><th class="num">Value</th><th>Code</th></tr>
-<tr><td>Level cap / the base stats' level</td><td class="num"><span class="n" data-k="LEVEL_CAP">100</span> / <span class="n" data-k="LEVEL_START">5</span></td><td><code>js/levels.js:43, 45</code></td></tr>
+<tr><td>Level cap / the base stats' level / a recruit's level</td><td class="num"><span class="n" data-k="LEVEL_CAP">100</span> / <span class="n" data-k="LEVEL_BASE">10</span> / <span class="n" data-k="LEVEL_START">5</span></td><td><code>js/levels.js:43, 45</code></td></tr>
 <tr><td>Max health bonus</td><td class="num">×<span class="n" data-k="FOLLOWER_HP_MULT">1.25</span></td><td><code>js/levels.js:85</code></td></tr>
-<tr><td>XP to reach level 100</td><td class="num"><span class="n" data-k="xpForLevel(100)">1,000,000</span></td><td><code>js/levels.js:59</code></td></tr>
+<tr><td>XP to reach level 10, the cap</td><td class="num"><span class="n" data-k="xpForLevel(10)">1,000</span></td><td><code>js/levels.js:59</code></td></tr>
 <tr><td>The killer's share</td><td class="num"><span class="n" data-k="XP_KILLER_SHARE" data-f="pct">60%</span></td><td><code>js/levels.js:46</code></td></tr>
 <tr><td>The near: within, of the creature</td><td class="num"><span class="n" data-k="XP_SHARE_RANGE">4 tiles</span></td><td><code>js/levels.js:47</code></td></tr>
 <tr><td>Paid when no unit landed the kill</td><td class="num"><span class="n" data-k="XP_ASSIST_ONLY" data-f="pct">50%</span></td><td><code>js/levels.js:48</code></td></tr>

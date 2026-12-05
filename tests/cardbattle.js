@@ -953,6 +953,17 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(/if \(!faintStart\(u, b, f0\)\) give\(b\); live\.delete\(u\); \}\n    faintStep\(f0\);/.test(v) && /if \(!u \|\| !u\.dead \|\| !battling\(\)/.test(v), true, 'the faint: a body of the battle that goes down is kept and tipped over before it goes');
         same(/#cbWin/.test(h) || /cbWin/.test(c), false, 'the panel is gone');
     });
+    check('...not once everyone is maxed (the owner, 2026-12-05: "experience doesn\'t pop up whenever every follower is max level"; build 2026-11-17gg): with the squad at the cap no +N XP rises, the kill still paid; one of them under it, it rises again', () => {
+        const r = J(`(function(){ __fresh(2); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const sq = partyMembers(); for (const f of sq) { f.level = LEVEL_CAP; f.xp = xpForLevel(LEVEL_CAP); _applyFollowerLevel(f, true); }
+            const a = __ant(player.x + 2, player.y), b = __ant(player.x + 2.6, player.y + 1), c = __ant(player.x + 2.6, player.y - 1); b.health = b.maxHealth = 9999; c.health = c.maxHealth = 9999; cardBattleChoose(a); __ticks(1);
+            floatingTexts.length = 0; const xp0 = sq.map(f => f.xp); a.lastAttacker = followers[0]; applyDamage(a, 99999, followers[0]); __ticks(3);
+            const o = { shows: killXpShows(a), big: floatingTexts.filter(t => t._cbBig).length, paid: a._xpGiven === true, lv: sq.map(f => f.level).join(), xpSame: sq.every((f, i) => f.xp === xp0[i]), cap: LEVEL_CAP, bothWays: null };
+            /* one of the squad a level under the cap: the next kill's text rises (asked before the death sweep pays it: who would take it; and after: what the paying found) */
+            sq[1].level = LEVEL_CAP - 1; sq[1].xp = xpForLevel(LEVEL_CAP - 1); _applyFollowerLevel(sq[1], true); b.lastAttacker = followers[0]; const before = killXpShows(b); b.health = 0; b.dead = true; __ticks(3);
+            o.bothWays = [before, killXpShows(b), b._xpGiven === true, floatingTexts.filter(t => t._cbBig).length]; cardBattleEnd(); return o; })()`);
+        same(r.lv, [r.cap, r.cap, r.cap].join(), 'the squad at the cap'); same(r.shows, false, 'nothing to say'); same(r.big, 0, 'no +N XP rose'); same(r.paid, true, 'the kill was still paid (the death sweep ran)'); same(r.xpSame, false, 'the XP still went to them (kept past the cap, as the level system has it)');
+        same(JSON.stringify(r.bothWays), '[true,true,true,1]', 'one under the cap: shows before and after the paying; one text rose');
+    });
 
     group('THE CARDS AUDITED (§2.58; the owner: "Do an audit of all the different cards and try to make them more attuned to the new card combat system")');
     check('none of yours left to play a round (all charging): the enemies\' turn comes at once, and the charge fires when it is done (the battle waited for ever)', () => {

@@ -11,7 +11,7 @@
 ## What it does
 - **Where:** the Cards sheet's **SHOP** tab (`js/cardsui.js` `_cdRedeemBox`): a REDEEM A CODE box (an input and a REDEEM button; Enter works), above the MARKET. What the last try said stays under it (green when it worked). **Nothing in it speaks of saving or of once.**
 - **The codes** (`js/redeem.js` `REDEEM_CODES`): `kylie` and `frommatt`, in any case and with spaces round them. Each is the gift `emotional_support`. To add a code or a gift, add a line to `REDEEM_CODES` and `REDEEM_GIFTS`.
-- **The gift:** a **level 20 mantis tank clone**, named **Emotional Support 💚**, made by `makeClone` at the Crystal at full health (the same thing the Clone Bay builds; no splices or shards paid). A message, **EMOTIONAL SUPPORT 💚 JOINS YOUR SQUAD**, floats up. For a Mutator it is **the Mutator's one (primary) clone**, with no upgrades and nothing invested, as the rule of `docs/MUTATOR.md` makes it; it takes the squad's orders like any clone.
+- **The gift:** a **level 10 mantis tank clone** (the cap since build `2026-11-17gg`; level 20 before, when the cap was 100), named **Emotional Support 💚**, made by `makeClone` at the Crystal at full health (the same thing the Clone Bay builds; no splices or shards paid). A message, **EMOTIONAL SUPPORT 💚 JOINS YOUR SQUAD**, floats up. For a Mutator it is **the Mutator's one (primary) clone**, with no upgrades and nothing invested, as the rule of `docs/MUTATOR.md` makes it; it takes the squad's orders like any clone.
 - **As often as it is typed:** nothing is kept of a code (it is not saved, and there is no "used"). With room for a clone, each try makes the gift.
 - **A clone already out refuses it** (one at a time, the Mutator's rule: *DISMISS YOURS FIRST, THEN TYPE THE CODE AGAIN*), and so does a try before a run has started. An unknown or empty code says so and gives nothing.
 - **The name** (the naming system): any unit may carry `nick`; `unitTypeLabel` (`js/levels.js`) shows it wherever the unit's name is shown, in capitals, instead of its kind ("MANTIS CLONE"). `unitSetNick` cleans it: trimmed, 24 characters at most, no control characters. A clone's **save record, its fallen body and its place in the respawn queue keep it**.
@@ -20,7 +20,7 @@
 1. **Any class may redeem it** (a gift is not growing a clone). It is the Mutator's primary clone only for a Mutator; for another class it is an ordinary clone (it comes back at the Crystal if it falls).
 2. **Either code gives the gift, every time.**
 3. **A clone already out refuses the code** instead of replacing it; the player dismisses their clone and types it again.
-4. The mantis is **level 20 with no experience credited** to the Mutator.
+4. The mantis is **level 10 (the cap) with no experience credited** to the Mutator.
 
 ## Out of scope / open
 - **No screen renames a creature yet**: only a code names one. A rename box (on the unit card or the roster) is the next step if wanted, and the names of followers are not saved yet (only a clone's are).
