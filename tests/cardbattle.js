@@ -2061,7 +2061,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             o.on = S.on; o.name = S.name; o.decks = deckList().length; o.count = deckCount(d) + ':' + deckCount(d, 'energy') + ':' + deckCount(d, 'tactic'); o.open = E.hand.length + ':' + S.hand.length; o.pools = E.pool + ':' + S.pool; o.dealt = _cb.decks.has(f);
             o.own = Array.from(new Set(cardBattleCards(f).filter(c => !c.hand).map(c => c.kind))).join(); o.last = cardBattleCards(f).filter(c => !c.hand).pop().kind;
             _cb.tc.hand = ['block', 'heavy_blow', 'focus', 'overcharge']; o.f0 = __hand(f); __enSet(f, ['fire', 'fire']); o.f2 = __hand(f);
-            o.g0 = __hand(g); __enSet(g, ['fire', 'fire', 'fire']); o.g3 = __hand(g); __enSet(g, ['fire', 'fire', 'electric']); o.gOk = __hand(g);
+            o.g0 = __hand(g); __enSet(g, ['fire', 'fire', 'fire']); var __eh = _cb.en.hand; _cb.en.hand = []; o.g3 = __hand(g); _cb.en.hand = __eh;   /* (the hand emptied: its card would count, THE HAND PAYS TOO) */ __enSet(g, ['fire', 'fire', 'electric']); o.gOk = __hand(g);
             const h = _cbEnHandHTML(f); o.strip = /cb-tch/.test(h) && /HEAVY BLOW/.test(h) && /IN THE DECK/.test(h) && /data-kind="block"/.test(h); o.ownBlock = cardBattleCards(f).some(c => c.kind === 'block' && !c.hand);
             const chip = id => ((h.match(new RegExp('class="cb-card cb-tc ([a-z ]+)"[^>]*data-id="' + id + '"')) || [])[1] || 'none'); o.lift = chip('focus') + '/' + chip('overcharge') + '/' + chip('heavy_blow'); __enSet(g, []); o.lift0 = ((_cbEnHandHTML(f).match(/class="cb-card cb-tc ([a-z ]+)"[^>]*data-id="overcharge"/) || [])[1] || 'none');
             o.costs = [tacticCost('focus'), tacticCost('heavy_blow'), tacticCost('overcharge'), tacticCost('block'), tacticNeedsOwn('overcharge'), tacticNeedsOwn('heavy_blow'), tacticElement('heavy_blow'), tacticElement('cover')].join();
@@ -2069,9 +2069,9 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.off, 'false:true:true', 'off'); same(r.on, true, 'on'); same(r.name, 'DECK 1', 'the first deck\'s name'); same(r.decks, 1, 'one deck built'); same(r.count, '24:9:15', 'its cards: the 9 energy cards owned, the 15 starting tactic cards');
         same(r.open, '1:1', 'the opening hand'); same(r.pools, '8:14', 'the rest in the deck'); same(r.dealt, false, 'no deal of its own');
         same(r.own, 'basic,move,ult,walk', 'its own cards: no BLOCK'); same(r.last, 'walk', 'MOVE last'); same(r.ownBlock, false, 'BLOCK only from the hand');
-        same(r.f0, "block+|heavy_blow-:0/2 ENERGY!NEEDS 2 ENERGY · HAS 0|focus-:A MAGE'S CARD!A MAGE'S CARD|overcharge-:A MAGE'S CARD!A MAGE'S CARD", 'the Brawler with no energy');
+        same(r.f0, "block+|heavy_blow-:1/2 ENERGY!NEEDS 2 ENERGY · HAS 1|focus-:A MAGE'S CARD!A MAGE'S CARD|overcharge-:A MAGE'S CARD!A MAGE'S CARD", 'the Brawler with no energy, the hand\'s one energy card counting (THE HAND PAYS TOO)');
         same(r.f2, "block+|heavy_blow+:2 ENERGY|focus-:A MAGE'S CARD!A MAGE'S CARD|overcharge-:A MAGE'S CARD!A MAGE'S CARD", 'with two');
-        same(r.g0, "block+|heavy_blow-:A BRAWLER'S CARD!A BRAWLER'S CARD|focus+|overcharge-:0/3 ENERGY!NEEDS 3 ENERGY · HAS 0", 'the Mage with none');
+        same(r.g0, "block+|heavy_blow-:A BRAWLER'S CARD!A BRAWLER'S CARD|focus+|overcharge-:1/3 ENERGY!NEEDS 3 ENERGY · HAS 1", 'the Mage with none, the hand\'s one energy card counting (THE HAND PAYS TOO)');
         same(r.g3, "block+|heavy_blow-:A BRAWLER'S CARD!A BRAWLER'S CARD|focus+|overcharge-:NEEDS 1 ELECTRIC ENERGY AMONG ITS 3!NEEDS 1 ELECTRIC ENERGY AMONG ITS 3", 'three of the wrong element');
         same(r.gOk, "block+|heavy_blow-:A BRAWLER'S CARD!A BRAWLER'S CARD|focus+|overcharge+:3 ENERGY · 1 ELECTRIC", 'one electric among three');
         same(r.strip, true, 'the strip'); same(r.costs, '0,2,3,0,electric,,fire,core', 'the costs and elements');
@@ -2126,7 +2126,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             o.play = cardBattlePlay(g, 'chance', 'focus', null); o.hand = cardBattleDeckState().hand.join(); o.order = _cb.orders.length + ':' + g._cbFocus + ':' + _cb.acted.has(g); cardBattlePlay(g, 'basic', null, a);
             cardBattleEndTurn(); __playOut(); __toPick(); o.round2 = _cb.round + ':' + (_cb.popPick === player); return o; })()`);
         same(r.off, 'false:false', 'off: no YOU in the band, the pop-up on the first follower'); same(r.on, 'true:true', 'on: YOU in the band, the round opens on you');
-        same(r.you, "ready:2 ENERGY/ready:FREE/wait:0/3 ENERGY/ready:FREE", "your column's chips: HEAVY BLOW as the Brawler reads it, FOCUS as the Mage does, OVERCHARGE as the Mage does (no energy), BLOCK free"); same(r.energy, true, 'the energy hand in your column');
+        same(r.you, "ready:2 ENERGY/ready:FREE/wait:1/3 ENERGY/ready:FREE", "(THE HAND PAYS TOO: the hand's one energy card counts) your column's chips: HEAVY BLOW as the Brawler reads it, FOCUS as the Mage does, OVERCHARGE as the Mage does (no energy), BLOCK free"); same(r.energy, true, 'the energy hand in your column');
         same(r.tellMage, 'FOCUS → THUNDERHEAD', 'over the Mage'); same(r.tellBrawler, "A MAGE'S CARD", 'over the Brawler: why not');
         same(r.play, true, 'the Mage plays it'); same(r.hand, 'heavy_blow,overcharge,block', 'out of the hand'); same(r.order, '0:2:false', 'placed at once: FOCUS on it, no order, its action point its own (step 5)');
         same(r.round2, '2:true', 'round 2 opens on you again');

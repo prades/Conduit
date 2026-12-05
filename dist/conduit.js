@@ -28115,6 +28115,7 @@ function _cbBegin(foe, far) {
     _cb.playLoop = false;
     _cb.popPick = null;
     _cbEnBegin();
+    _cbTcPlacedClear();
     _cbBlockClear();
     _cbFocusClear();
     _cbFoeBlockClear();
@@ -29962,6 +29963,7 @@ function _cbSmashTick(T, f0) {
         _cbAfterAct(f0);
 }
 function _cbYourTurn() {
+    _cbTcPlacedClear();
     _cb.acted.clear();
     _cb.youActed = false;
     _cb.guarded = false;
@@ -30742,7 +30744,7 @@ function _cbMake() {
             _cbRefresh();
             return;
         } const ch = ev.target && ev.target.closest ? ev.target.closest(".cb-chip[data-i]") : null; if (!ch || !planOn() || _cb.playing)
-            return; const all = _cb.squad ? _cb.squad.slice() : []; const f = all[+ch.getAttribute("data-i")]; if (f && _cbAlive(f) && !_cb.acted.has(f)) {
+            return; const all = _cb.squad ? _cb.squad.slice() : []; const f = all[+ch.getAttribute("data-i")]; if (f && _cbAlive(f) && (!_cb.acted.has(f) || _cbHasBack(f))) {
             _cb.popPick = f;
             _cbRefresh();
         } });
@@ -30989,6 +30991,30 @@ function instinctAction(f, kind, id) {
     if (n >= 2)
         instinctTick(1, f);
 }
+function instinctUnaction(f, kind, id) {
+    if (!instinctOn() || !f || (typeof player !== "undefined" && f === player))
+        return;
+    const el = kind === "chance" ? (CARD_CHANCE[id] ? CARD_CHANCE[id].el || INSTINCT.archetype[CARD_CHANCE[id].role] || null : null) : kind === "basic" || kind === "move" || kind === "ult" ? f.element : null;
+    if (!el)
+        return;
+    const I = _cb.inst, n = I.el[el] || 0;
+    if (n <= 0)
+        return;
+    if (n >= 2)
+        instinctUntick(1);
+    I.el[el] = n - 1;
+}
+function instinctUntick(n) {
+    if (!instinctOn() || !(n > 0))
+        return;
+    if (_cb.cube && _cb.cube.showdown === _cb.round)
+        n *= 2;
+    const I = _cb.inst, P = INSTINCT.perLevel, t = Math.max((I.level - I.pending) * P, I.level * P + I.ticks - n), L = Math.floor(t / P + 1e-9);
+    I.pending -= I.level - L;
+    I.level = L;
+    I.ticks = Math.max(0, t - L * P);
+    _cbRefresh();
+}
 function instinctStatus(t, kind) { if (!instinctOn() || !t || _cb.foes.indexOf(t) < 0 || t.dead)
     return; instinctTick(INSTINCT.status, t); }
 function instinctPickDue() { return instinctOn() && _cb.inst.pending > 0; }
@@ -31112,6 +31138,7 @@ function cardBattleEndTurn() {
     if (!planOn() || _cb.playing || !_cb.turn || _cb.turn.who !== "you" || (!_cb.orders.length && !_cb.guarded))
         return false;
     _cbEnAuto();
+    _cbTcPlacedClear();
     _cb.playing = true;
     for (const f of _cbSquad())
         if (f)
@@ -31316,6 +31343,8 @@ function cardBattleCost(f, kind, id) {
     const c = f.evolved && ENERGY_COSTS[f.evolved];
     return kind === "move" ? (c ? c[0] : 0) : kind === "ult" ? (c ? c[1] : 0) : kind === "chance" && cardBattleDeckOn() && typeof tacticCost === "function" ? (_cb.cube && _cb.cube.free ? 0 : tacticCost(id)) : 0;
 }
+function _cbEnHandPays(kind) { return kind === "chance" && cardBattleDeckOn() && !!_cb.en; }
+function _cbEnHandCount(kind) { return _cbEnHandPays(kind) ? _cb.en.hand.length : 0; }
 function _cbEnPay(f, kind, id) {
     const n = cardBattleCost(f, kind, id);
     if (!n)
@@ -31323,45 +31352,75 @@ function _cbEnPay(f, kind, id) {
     const E = _cb.en;
     if (typeof cubeGridBorrow === "function")
         cubeGridBorrow(f, n);
-    const a = E.on.get(f) || [];
-    if (a.length < n)
+    const a = E.on.get(f) || [], H = _cbEnHandPays(kind) ? E.hand : [];
+    if (a.length + H.length < n)
         return null;
     const own = kind === "chance" && cardBattleDeckOn() && typeof tacticNeedsOwn === "function" ? tacticNeedsOwn(id) : null;
-    if (own && a.indexOf(own) < 0)
+    if (own && a.indexOf(own) < 0 && H.indexOf(own) < 0)
         return null;
-    const rest = a.slice(), paid = [];
+    const rest = a.slice(), hr = H.slice(), fromF = [], fromH = [];
     if (own) {
-        rest.splice(rest.indexOf(own), 1);
-        paid.push(own);
+        if (rest.indexOf(own) >= 0) {
+            rest.splice(rest.indexOf(own), 1);
+            fromF.push(own);
+        }
+        else {
+            hr.splice(hr.indexOf(own), 1);
+            fromH.push(own);
+        }
     }
     for (const el of rest.filter(el => el !== f.element).concat(rest.filter(el => el === f.element)))
-        if (paid.length < n)
-            paid.push(el);
-    for (const el of paid) {
+        if (fromF.length + fromH.length < n)
+            fromF.push(el);
+    for (const el of hr.filter(el => el !== f.element).concat(hr.filter(el => el === f.element)))
+        if (fromF.length + fromH.length < n)
+            fromH.push(el);
+    for (const el of fromF) {
         a.splice(a.indexOf(el), 1);
+        E.used.push(el);
+    }
+    for (const el of fromH) {
+        E.hand.splice(E.hand.indexOf(el), 1);
         E.used.push(el);
     }
     if (!a.length)
         E.on.delete(f);
+    const paid = fromF.concat(fromH);
+    paid.hand = fromH;
     return paid;
 }
 function _cbEnWhy(f, kind, id) {
-    const n = cardBattleCost(f, kind, id), have = _cbEnCount(f);
+    const n = cardBattleCost(f, kind, id), have = _cbEnCount(f) + _cbEnHandCount(kind);
     if (n > have)
         return "NEEDS " + n + " ENERGY \u00b7 HAS " + have;
     const own = kind === "chance" && cardBattleDeckOn() && typeof tacticNeedsOwn === "function" ? tacticNeedsOwn(id) : null;
     return own ? "NEEDS 1 " + (typeof energyLabel === "function" ? energyLabel(own) : String(own).toUpperCase()) + " ENERGY AMONG ITS " + n : "NEEDS " + n + " ENERGY";
 }
-function _cbEnRefund(f, paid) { if (!paid || !paid.length || !f)
-    return; const E = _cb.en; let a = E.on.get(f); if (!a) {
-    a = [];
-    E.on.set(f, a);
-} for (const el of paid) {
-    a.push(el);
-    const i = E.used.lastIndexOf(el);
-    if (i >= 0)
-        E.used.splice(i, 1);
-} }
+function _cbEnRefund(f, paid) {
+    if (!paid || !paid.length || !f)
+        return;
+    const E = _cb.en;
+    let a = E.on.get(f);
+    if (!a) {
+        a = [];
+        E.on.set(f, a);
+    }
+    const toHand = paid.hand && paid.hand.length && _cb.turn && _cb.turn.who === "you" && !_cb.playing ? paid.hand.slice() : [];
+    for (const el of paid) {
+        const h = toHand.indexOf(el);
+        if (h >= 0) {
+            toHand.splice(h, 1);
+            E.hand.push(el);
+        }
+        else
+            a.push(el);
+        const i = E.used.lastIndexOf(el);
+        if (i >= 0)
+            E.used.splice(i, 1);
+    }
+    if (!a.length)
+        E.on.delete(f);
+}
 function cardBattleEnergyBoost(f, hit) {
     if (!cardBattleEnergyOn() || !f || !f.evolved || !hit)
         return 1;
@@ -31467,19 +31526,21 @@ function _cbDeckCards(f, all) {
                 c.st = c.why;
             }
             else {
-                const n = c.cost, own = typeof tacticNeedsOwn === "function" ? tacticNeedsOwn(id) : null, paying = _cb.playing && _cb.playFor === f;
-                if (n > have) {
+                const n = c.cost, own = typeof tacticNeedsOwn === "function" ? tacticNeedsOwn(id) : null, paying = _cb.playing && _cb.playFor === f, hand = _cbEnHandCount("chance"), haveT = have + hand;
+                if (n > haveT) {
                     c.ready = false;
-                    c.why = "NEEDS " + n + " ENERGY \u00b7 HAS " + have;
-                    c.st = have + "/" + n + " ENERGY";
+                    c.why = "NEEDS " + n + " ENERGY \u00b7 HAS " + haveT;
+                    c.st = haveT + "/" + n + " ENERGY";
                 }
-                else if (own && !paying && cardBattleEnergyOf(f).indexOf(own) < 0) {
+                else if (own && !paying && cardBattleEnergyOf(f).indexOf(own) < 0 && _cb.en.hand.indexOf(own) < 0) {
                     c.ready = false;
                     c.why = "NEEDS 1 " + lab(own) + " ENERGY AMONG ITS " + n;
                     c.st = c.why;
                 }
-                else if (n)
-                    c.st = n + " ENERGY" + (own ? " \u00b7 1 " + lab(own) : "");
+                else if (n) {
+                    const fromH = Math.max(0, n - have);
+                    c.st = n + " ENERGY" + (own ? " \u00b7 1 " + lab(own) : "") + (fromH && !paying ? " \u00b7 " + fromH + " FROM HAND" : "");
+                }
             }
         }
         out.push(c);
@@ -31491,6 +31552,11 @@ function _cbDeckCards(f, all) {
                 if (d)
                     out.push({ kind: o.kind, id: o.kind === "chance" ? o.id : null, hand: true, tag: d.tag || "CHANCE", name: d.name, fx: d.fx, ready: false, queued: _cb.orders.indexOf(o) + 1, col, el: o.kind === "chance" && typeof tacticElement === "function" ? tacticElement(o.id) : null });
             }
+    for (const pid of cardBattleTcPlaced(f)) {
+        const d = CARD_CHANCE[pid];
+        if (d)
+            out.push({ kind: "chance", id: pid, tag: "CHANCE", name: d.name, fx: d.fx, ready: false, placed: true, st: "PLACED \u00b7 TAP TO REFUND", col, el: typeof tacticElement === "function" ? tacticElement(pid) : null });
+    }
     const mv = out.findIndex(c => c.kind === "walk");
     if (mv >= 0 && mv !== out.length - 1)
         out.push(out.splice(mv, 1)[0]);
@@ -31655,43 +31721,42 @@ function _cbTcPlace(f, id, target) {
         _cbEnRefund(f, paid);
         return say("NOT IN THE HAND");
     }
+    const keep = _cbTcKeeps(C) ? { f, id, C, paid, free: cardBattleCost(f, "chance", id) === 0 && !!(_cb.cube && _cb.cube.free), acted: _cb.acted.has(f), ord: null, used: false } : null;
+    if (keep && !_cb.tcBase.has(f))
+        _cb.tcBase.set(f, _cbTcMarksOf(f));
     if (C.attack) {
-        f._cbMod = C;
-        f._cbModHold = true;
+        _cbTcMarks(f, C);
         what = C.name + " \u00b7 ON ITS NEXT BASIC HIT";
         word(f, C.name, elCol);
         if (foe && !_cbSpent(f) && planOn()) {
             const n0 = _cb.orders.length;
             _cbOrder(f, "basic", null, foe);
-            if (_cb.orders.length > n0)
+            if (_cb.orders.length > n0) {
                 what = C.name + " \u00b7 ITS BASIC HIT, ORDER " + _cb.orders.length;
+                if (keep)
+                    keep.ord = _cb.orders[_cb.orders.length - 1];
+            }
         }
     }
     else if (C.self) {
+        _cbTcMarks(f, C);
         if (C.guard) {
-            f._cbBlock = true;
-            f._blockUntil = 0;
-            f._cbPerfect = !!C.perfect;
-            f._cbCounter = !!C.counter;
-            f._cbBrand = !!C.brand;
+            if (keep && _cbShieldBashes(f))
+                keep.used = true;
             _cbShieldBash(f);
             if (_cb.acted.has(f) && f._cbExtra > 0)
                 f._cbExtra--;
             _cb.acted.add(f);
             _cb.guarded = true;
         }
-        if (C.focus) {
-            f._cbFocus = C.focus;
+        if (C.focus)
             word(f, "FOCUS");
-        }
         if (C.rally)
             _cbRally(f, C);
         if (C.redraw) {
             _cbTcRedraw();
             what = "REDRAW \u00b7 A NEW HAND";
         }
-        if (C.cover)
-            f._cbCover = true;
         if (C.wash) {
             let n = _cbTcWash(f);
             for (const g of _cbSquad())
@@ -31700,10 +31765,8 @@ function _cbTcPlace(f, id, target) {
             what = "WASH AWAY \u00b7 " + (n ? n + (n === 1 ? " STATUS" : " STATUSES") + " WASHED OFF" : "NOTHING TO WASH OFF");
             word(f, "WASHED", elCol);
         }
-        if (C.virulent) {
-            f._cbVirulent = Math.max(f._cbVirulent || 0, C.virulent);
+        if (C.virulent)
             word(f, "VIRULENT", elCol);
-        }
         if (C.cloud) {
             let n = 0;
             for (const e of live)
@@ -31713,10 +31776,8 @@ function _cbTcPlace(f, id, target) {
                 }
             what = "NOXIOUS CLOUD \u00b7 " + n + (n === 1 ? " ENEMY" : " ENEMIES") + " POISONED";
         }
-        if (C.backwash) {
-            f._cbBackwash = C.backwash;
+        if (C.backwash)
             word(f, "BACKWASH", elCol);
-        }
         if (C.twice) {
             f._cbExtra = (f._cbExtra || 0) + 1;
             what = C.name + " \u00b7 IT ACTS TWICE THIS ROUND";
@@ -31782,10 +31843,110 @@ function _cbTcPlace(f, id, target) {
             word(pick, C.name, elCol);
         }
     }
+    if (keep)
+        _cb.tcPlaced.push(keep);
     instinctAction(f, "chance", id);
     if (_cb.cube)
         _cb.cube.free = false;
     _cb.say = { text: lab + " \u00b7 " + what, until: _cbF() + 120 };
+    _cbRefresh();
+    return true;
+}
+const _CB_TC_MARKS = ["_cbMod", "_cbModHold", "_cbBlock", "_blockUntil", "_cbPerfect", "_cbCounter", "_cbBrand", "_cbFocus", "_cbCover", "_cbVirulent", "_cbBackwash"];
+_cb.tcPlaced = [];
+_cb.tcBase = new Map();
+function _cbTcPlacedClear() { _cb.tcPlaced = []; _cb.tcBase = new Map(); }
+function _cbTcKeeps(C) { return !!C && (!!C.attack || (!!C.self && !C.rally && !C.redraw && !C.wash && !C.cloud)); }
+function _cbTcMarksOf(f) { const o = {}; for (const k of _CB_TC_MARKS)
+    o[k] = f[k]; return o; }
+function _cbTcMarks(f, C) {
+    if (C.attack) {
+        f._cbMod = C;
+        f._cbModHold = true;
+    }
+    if (C.guard) {
+        f._cbBlock = true;
+        f._blockUntil = 0;
+        f._cbPerfect = !!C.perfect;
+        f._cbCounter = !!C.counter;
+        f._cbBrand = !!C.brand;
+    }
+    if (C.focus)
+        f._cbFocus = C.focus;
+    if (C.cover)
+        f._cbCover = true;
+    if (C.virulent)
+        f._cbVirulent = Math.max(f._cbVirulent || 0, C.virulent);
+    if (C.backwash)
+        f._cbBackwash = C.backwash;
+}
+function _cbShieldBashes(f) { const sb = _cbTactic(f, "shield_bash"); return !!sb && typeof followerNextTo === "function" && _cb.foes.some(e => _cbFoeOk(e) && followerNextTo(f, e, Math.hypot(e.x - f.x, e.y - f.y))); }
+function cardBattleTcPlaced(f) { const T = _cb.turn; return T && T.who === "you" && !_cb.playing && f ? _cb.tcPlaced.filter(r => r.f === f && !r.used).map(r => r.id) : []; }
+function _cbHasBack(f) { return !!f && ((planOn() && _cb.orders.some(o => o.f === f)) || cardBattleTcPlaced(f).length > 0); }
+function cardBattleTcRefund(f, id) {
+    const T = _cb.turn;
+    if (!cardBattleDeckOn() || !T || T.who !== "you" || _cb.playing || !f)
+        return false;
+    const L = _cb.tcPlaced;
+    let i = -1;
+    for (let k = L.length - 1; k >= 0; k--)
+        if (L[k].f === f && L[k].id === id && !L[k].used) {
+            i = k;
+            break;
+        }
+    if (i < 0)
+        return false;
+    const r = L[i], C = r.C, lab = typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT";
+    if (C.twice && !(f._cbExtra > 0)) {
+        _cb.say = { text: lab + " \u00b7 TAKE BACK ITS SECOND ORDER FIRST", until: _cbF() + 120 };
+        _cbRefresh();
+        return false;
+    }
+    L.splice(i, 1);
+    if (r.ord) {
+        const j = _cb.orders.indexOf(r.ord);
+        if (j >= 0) {
+            _cb.orders.splice(j, 1);
+            _cbEnRefund(f, r.ord.paid);
+            if (r.ord.tc)
+                _cbTcBack(r.ord.tc);
+            if (_cb.orders.some(x => x.f === f))
+                f._cbExtra = (f._cbExtra || 0) + 1;
+            else
+                _cb.acted.delete(f);
+        }
+    }
+    if (C.guard) {
+        if (r.acted || _cb.orders.some(x => x.f === f))
+            f._cbExtra = (f._cbExtra || 0) + 1;
+        else
+            _cb.acted.delete(f);
+    }
+    if (C.twice)
+        f._cbExtra--;
+    const base = _cb.tcBase.get(f);
+    if (base) {
+        Object.assign(f, base);
+        for (const q of L)
+            if (q.f === f)
+                _cbTcMarks(f, q.C);
+    }
+    _cb.guarded = _cbSquad().some(g => g && g._cbBlock);
+    const E = _cb.en;
+    if (E && r.paid)
+        for (const el of r.paid) {
+            const k = E.used.lastIndexOf(el);
+            if (k >= 0)
+                E.used.splice(k, 1);
+            E.hand.push(el);
+        }
+    _cbTcBack(id);
+    instinctUnaction(f, "chance", id);
+    if (r.free && _cb.cube)
+        _cb.cube.free = true;
+    if (typeof floatingTexts !== "undefined")
+        floatingTexts.push({ world: true, x: f.x, y: f.y, text: "REFUNDED", color: "#ffe733", size: 13, life: 50, vy: -0.04 });
+    _cb.say = { text: lab + " \u00b7 " + C.name + " TAKEN BACK" + (r.paid && r.paid.length ? " \u00b7 " + r.paid.length + " ENERGY TO YOUR HAND" : ""), until: _cbF() + 120 };
     _cbRefresh();
     return true;
 }
@@ -32256,7 +32417,7 @@ function _cbCardHTML(c) {
     const has = typeof cardIconSvg === "function", icoId = !has ? null : c.kind === "chance" ? c.id : c.kind === "block" ? "block" : c.kind === "walk" ? "walk" : c.kind === "basic" && !c.art ? "basic" : c.kind === "option" ? "option:" + c.id : null;
     const ico = icoId && cardIconHas(icoId) ? '<i class="cb-ico"' + (c.kind === "chance" ? ' style="--ic:' + CARD_ICON_CHANCE + '"' : "") + '>' + cardIconSvg(icoId) + '</i>' : "";
     const typ = has && c.dtype && cardIconHas("type:" + c.dtype) ? '<i class="cb-type" title="' + _cbEsc(String(c.dtype).toUpperCase()) + '">' + cardIconSvg("type:" + c.dtype) + '</i>' : "";
-    return '<div class="cb-card cb-' + c.kind + (c.ready ? " ready" : " wait") + (c.done ? " done" : "") + (c.queued ? " queued" : "") + (c.art ? " art" : "") + (typ ? " typed" : "") + '" data-kind="' + c.kind + '" data-id="' + _cbEsc(c.id || "") + '" style="--k:' + (c.kind === "ult" ? "#ffcc44" : c.col) + '">' + (c.art ? '<i class="cb-art" style="background-image:url(\'' + _cbEsc(c.art) + '\')"></i>' : "") + typ + '<i class="cb-tag">' + _cbEsc(c.tag) + '</i><b class="cb-nm">' + _cbEsc(c.name) + '</b>' + ico + '<span class="cb-fx">' + _cbEsc(c.fx) + '</span>' + meta + '<span class="cb-st">' + _cbEsc(st) + '</span></div>';
+    return '<div class="cb-card cb-' + c.kind + (c.ready ? " ready" : " wait") + (c.done ? " done" : "") + (c.queued ? " queued" : "") + (c.placed ? " placed" : "") + (c.art ? " art" : "") + (typ ? " typed" : "") + '" data-kind="' + c.kind + '" data-id="' + _cbEsc(c.id || "") + '" style="--k:' + (c.kind === "ult" ? "#ffcc44" : c.col) + '">' + (c.art ? '<i class="cb-art" style="background-image:url(\'' + _cbEsc(c.art) + '\')"></i>' : "") + typ + '<i class="cb-tag">' + _cbEsc(c.tag) + '</i><b class="cb-nm">' + _cbEsc(c.name) + '</b>' + ico + '<span class="cb-fx">' + _cbEsc(c.fx) + '</span>' + meta + '<span class="cb-st">' + _cbEsc(st) + '</span></div>';
 }
 function cardBattleScreen() {
     const E = _cbEls;
@@ -32400,6 +32561,12 @@ function _cbDragStart(ev) {
         ev.preventDefault();
         ev.stopPropagation();
         cardBattleUnorder(f);
+        return;
+    }
+    if (card && f && T && T.who === "you" && card.classList.contains("placed")) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        cardBattleTcRefund(f, card.dataset.id || null);
         return;
     }
     if (!card || !f || !T || T.who !== "you" || !card.classList.contains("ready"))
@@ -34911,6 +35078,8 @@ function _cfBuild(html) {
                 const r = document.createElement("i");
                 r.className = "cf-st";
                 r.textContent = st.textContent;
+                if (r.textContent.length > 16)
+                    r.classList.add("cf-long");
                 d.appendChild(r);
             }
             rise(d);
@@ -35060,7 +35229,7 @@ function _cfClick(ev) {
         return;
     }
     const f = (_cb.squad || [])[+ch.getAttribute("data-i")];
-    if (f && _cbAlive(f) && !_cb.acted.has(f)) {
+    if (f && _cbAlive(f) && (!_cb.acted.has(f) || (typeof _cbHasBack === "function" && _cbHasBack(f)))) {
         if (typeof cubeOpenSet === "function")
             cubeOpenSet(false);
         _cb.popPick = f;

@@ -143,7 +143,7 @@ function _cfBuild(html) {
         if (its && !_cfMayPlay(its, s.dataset.kind, s.dataset.id || null, live, mine)) continue;
         const o = _cfCardOf(s.dataset.kind, s.dataset.id), d = s.cloneNode(!o); d.classList.add("cf-card", "cf-hand"); d._cfKey = "h|" + s.dataset.kind + "|" + (s.dataset.id || "") + "|" + i++;
         if (o && typeof _cdSlab === "function") d.appendChild(_cdSlab(o)); else d.classList.add("cf-plain");
-        const st = s.querySelector("small"); if (st && o) { const r = document.createElement("i"); r.className = "cf-st"; r.textContent = st.textContent; d.appendChild(r); }
+        const st = s.querySelector("small"); if (st && o) { const r = document.createElement("i"); r.className = "cf-st"; r.textContent = st.textContent; if (r.textContent.length > 16) r.classList.add("cf-long"); d.appendChild(r); }   // (a long tab in a smaller face, so it is not cut)
         rise(d); el.appendChild(d);
     }
     else { const art = own.map(s => s.querySelector(".cb-art")).filter(Boolean)[0], pic = art && art.style ? art.style.backgroundImage : "";   // (the creature's picture: one of its attacks')
@@ -202,7 +202,7 @@ function _cfClick(ev) {
         const shown = typeof _cbEls !== "undefined" && _cbEls && _cbEls.popF === player;
         if (typeof cubeOpenSet === "function") cubeOpenSet(shown ? !cubeIsOpen() : false);   // (THE CUBE'S FOUR: YOU tapped while shown opens or shuts them; from a follower, back to your hand)
         _cb.popPick = player; if (_cf) _cf.key = ""; _cbRefresh(); } return; }
-    const f = (_cb.squad || [])[+ch.getAttribute("data-i")]; if (f && _cbAlive(f) && !_cb.acted.has(f)) { if (typeof cubeOpenSet === "function") cubeOpenSet(false); _cb.popPick = f; _cbRefresh(); }
+    const f = (_cb.squad || [])[+ch.getAttribute("data-i")]; if (f && _cbAlive(f) && (!_cb.acted.has(f) || (typeof _cbHasBack === "function" && _cbHasBack(f)))) { if (typeof cubeOpenSet === "function") cubeOpenSet(false); _cb.popPick = f; _cbRefresh(); }   // (one with its order too, when it has something to take back: its order, a placed tactic card)
 }
 // THE AURAS (the owner, 2026-12-05: "Whenever a card is available to be used on a creature, that tile for the creature should light up with an aura, like a light aura"). In your round of the
 // Instinct game, the hex of each creature a card in sight can be used on right now glows with a soft light on the floor. The cards in sight are the set the fan shows (its hand or the shown one's own), or with
