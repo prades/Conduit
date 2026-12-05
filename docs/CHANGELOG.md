@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-05
 
+### Build `2026-11-17gl` · branch `claude/start-game-project-HSh7Z` · the floating player head gone; the cube's four by a tap
+- **The ask** (the owner, 2026-12-05): "get rid of the main HUD [...] player head that's floating there, and maybe make another version of that is used for the card battles and the player class cards screen"; then "Same area", "We're [phasing] out all that stuff even the ultimate", "Keep the side view", "The cube in its class gear", and of the four options "Tap the cube's head", "The four replace the hand", "A look of their own", "Symbols now, art later".
+- **What it does:** in the Instinct game the bottom-right corner keeps only your shards, PACK and CARDS; the cube's head, ARMY SURGE, GUARD, STUN, the bars and the pills are gone, and nothing hurts the cube. In a battle a tap on YOU's plate opens your four options in place of your hand, each with its own look and a symbol; YOU's bar is the power points. The class tab shows the cube in its gear. The 2D game keeps its HUD. `docs/UI-STYLE.md`, `docs/INSTINCT-BATTLES.md` §9.12.
+- `js/corehud.js`, `js/helpers.js`, `js/cardbattle.js`, `js/cardfan.js`, `js/cubeoptions.js`, `js/cardsui.js`, `game.html`, `tests/cardbattle.js` (and the hex-middle check waits for the squad to settle), docs.
+- **Verified:** `tests/cardbattle.js` and the suites in the handoff; seen in a real browser. **Not playtested; the symbols are borrowed placeholders.**
+
 ### Build `2026-11-17gk` · branch `claude/start-game-project-HSh7Z` · the class screen: choose the cube's four options
 - **The ask** (the owner, 2026-12-04: "the player gets to choose them [...] beforehand", "On the class screen", "Six, pick four"; 2026-12-05: "Next phase").
 - **What it does:** the CARDS screen has a tab named for your class: its six options, a tap to bring one or take one out, four at most; fewer than four chosen, the lowest levels fill the rest. Not in a battle. The choice is saved with the run's decks. `docs/INSTINCT-BATTLES.md` §9.11.

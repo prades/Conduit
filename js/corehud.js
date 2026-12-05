@@ -41,6 +41,12 @@ let _core = null, _coreWas = null;
 const _coreDrawn = { cv: null, g: null, dpr: 1, faceCv: null, fg: null, faceKey: "", emb: {}, dome: null, crackleAt: -1, crackle: null,
     F: { eye: "dash", col: "#00ff88", lx: 0, ly: 0, flash: null, glitch: false, crack: false, static: false, text: null, phase: 0 } };
 const _coreS = { foe: null, shot: false, hp: 3, mx: 3, shards: 0, ult: 0, ready: false, surging: false, surgeS: 0, siphon: true, stalled: false, guard: false, armed: false, rest: 0, restS: 0, pack: false, packN: 0, look: "plain", cls: "none", fight: false };
+// THE SLIM HUD (the owner, 2026-12-05: "We've got to get rid of the main HUD [...] player head that's floating there"; asked: "Same area" for the shards, PACK and CARDS; "We're [phasing] out all
+// that stuff even the ultimate"; build 2026-11-17gl): in the Instinct game (js/decks.js decksInGame: the players' game over the web) THE CORE keeps only its slab, your shards with PACK and CARDS, in
+// the same corner. The cube, its face, the ARMY SURGE arc and the siphon, GUARD and STUN, the three bars, the pill row and the creature's slab are gone from the screen, and NOTHING HURTS THE CUBE
+// there (js/helpers.js hurtPlayer; a creature that reaches you still starts a battle; in a battle no enemy goes for the cube: js/cardbattle.js). The 2D game (?engine=2d, and off the web) keeps
+// THE CORE whole. The cube's face goes to the battle's YOU plate and the class screen (docs/UI-STYLE.md, "The HUD").
+function hudSlim() { return typeof decksInGame === "function" && decksInGame(); }
 function coreOn() { return typeof hudCorners === "function" && hudCorners() && typeof CORE_FRAMES !== "undefined"; }
 // the top of THE CORE on the screen (CSS pixels), or null when it is not shown (js/targeting.js: the dial stands above it)
 function coreTop() { return _core && _coreWas && _core.topY > 0 ? _core.topY : null; }
@@ -48,7 +54,7 @@ function coreTop() { return _core && _coreWas && _core.topY > 0 ? _core.topY : n
 function coreKnocked() { if (_core) _coreReact("ko"); }
 // THE PILL ROW's place in its box (js/targeting.js _tgAmmoIcon draws it there, on the game's canvas under it): its left end, its middle and how far right it may run (screen pixels); false while THE CORE is
 // hidden (a panel, the roster: the pills hide with it); null when it is not shown at all (a phone: the pills stay by the dial)
-function corePills() { if (!_core || !_coreWas || !(_core.pills.x > 0)) return null; return _core.topY > 0 ? _core.pills : false; }
+function corePills() { if (_core && _coreWas && hudSlim()) return false;   /* (THE SLIM HUD: no pill row, no creature's slab) */ if (!_core || !_coreWas || !(_core.pills.x > 0)) return null; return _core.topY > 0 ? _core.pills : false; }
 // THE CREATURE'S SLAB on the screen (js/targeting.js: no dial while THE CORE is on; the INFO card opens to its left): its left edge, its middle and half its height; false while THE CORE is hidden;
 // null when it is not shown at all (a phone: the dial)
 function coreFoe() { const Q = corePills(); return Q ? _core.foeAt : Q; }
@@ -154,6 +160,14 @@ function coreTick() {
     if (!_core) _coreBuild(); if (!_core) return;
     if (turned) _coreKit(true);
     const S = _coreRead(_coreS), f = typeof frame !== "undefined" ? frame : 0, E = _core.els;
+    const slim = hudSlim(); if (_core.slim !== slim) { _core.slim = slim; if (document.body && document.body.classList) document.body.classList.toggle("core-slim", slim); }
+    if (slim) {   // (THE SLIM HUD: the slab's words only)
+        const col = CORE_HUD.cols[S.cls]; if (_core.txt.col !== col) { _core.txt.col = col; if (_core.root.style.setProperty) _core.root.style.setProperty("--c", col); }
+        if (_core.shards >= 0 && S.shards > _core.shards && f >= (_core.quiet || 0)) { _core.plusN = (f - _core.plusAt < CORE_HUD.shards ? _core.plusN : 0) + (S.shards - _core.shards); _core.plusAt = f; }
+        _core.shards = S.shards; _coreSet(E.num, "textContent", String(S.shards).replace(/\B(?=(\d{3})+(?!\d))/g, ",")); _coreSet(E.plus, "textContent", f - _core.plusAt < CORE_HUD.shards ? "+" + _core.plusN : "");
+        if (_core.txt.state !== "slim") { _core.txt.state = "slim"; _core.root.className = "slim"; }
+        _core.topY = 0; return;
+    }
     if (turned) _core.quiet = f + 45;   // (it has just come on: a save's shards arriving, a new game; no reaction to them)
     if (f < _core.quiet) { _core.hp = S.hp; _core.shards = S.shards; }
     // what happened: a bar lost or back (a knockout is told by js/game.js: coreKnocked), shards in

@@ -39,6 +39,12 @@ const CUBE_OPTIONS = {
     evolve:        { cls: "mutator", name: "EVOLVE", level: 4, cost: 2, aim: "none", fx: "One extra Instinct upgrade, Energy or Tactic, chosen after the enemies' turn." },
 };
 CARD_BATTLE.cubeOptions = true;
+// THEIR SYMBOLS (the owner, 2026-12-05: "Symbols now, art later"; "A look of their own"): each borrows a symbol the game already has (js/cardicons.js, game-icons.net, CC BY 3.0: the credit is on the
+// CARDS screen), the nearest in meaning, as "option:<id>", on a plate in the class's colour. The choice of symbols is the agent's; proper pictures are a later pass.
+const CUBE_OPTION_ICON = { shoot: "incendiary_gunner", quick_draw: "redraw", covering_fire: "walk", pin_down: "hunter_optics", bounty: "rupture_fang", showdown: "showstopper",
+    transfer: "charged_wiring", backup: "stacked_deck", capacitor: "capacitor_bank", salvage: "spare_parts_kit", grid_link: "prototype_x", uplink: "overclock_chip",
+    sample: "ash_surgeon", ground: "static_lock", regrow: "regrowth_sac", adapt: "chitin_scale", catalyst: "mireblight", evolve: "attuned_core" };
+if (typeof CARD_ICONS !== "undefined") for (const id in CUBE_OPTION_ICON) { const from = CUBE_OPTION_ICON[id]; if (CARD_ICONS[from]) { CARD_ICONS["option:" + id] = CARD_ICONS[from]; if (typeof CARD_ICON_SOURCE !== "undefined") CARD_ICON_SOURCE["option:" + id] = CARD_ICON_SOURCE[from]; } }
 var CUBE_LOADOUT = {};   // class -> the option ids chosen (unset: the four of the lowest levels). A `var`: in the players' one script (dist/conduit.js) js/decks.js's deckReset runs at its load, before this line, and reaches cubeLoadoutReset, which must find a name it can read
 const _CUBE_HARM = ["burning", "poisoned", "stunned", "glitched", "asleep", "slowed", "soaked", "toxicWeakened", "defenseShredded", "blinded", "disoriented"];
 function cubeOptionIds(cls) { return Object.keys(CUBE_OPTIONS).filter(id => CUBE_OPTIONS[id].cls === cls); }
@@ -65,7 +71,9 @@ function _cubeCls() { return typeof playerClassKey !== "undefined" && playerClas
 function cubeOptionsOn() { return CARD_BATTLE.cubeOptions === true && typeof cardBattleDeckOn === "function" && cardBattleDeckOn() && planOn() && !!_cubeCls() && cubeOptionIds(_cubeCls()).length > 0; }
 function cubePower() { return _cb.cube ? _cb.cube.power : 0; }
 function cubeOptionsBegin() { _cb.cube = { power: CUBE_POWER, pick: null, free: false, grid: false, noLapse: false, showdown: 0, had: new Map(), adapt: new Set(), bounty: new Set() }; }
-function cubeOptionsRound() { const Q = _cb.cube; if (!Q) return; Q.pick = null; Q.free = false; Q.grid = false; Q.showdown = 0; for (const f of _cbSquad()) if (f) f._cbFreeMove = false; }
+function cubeIsOpen() { return !!(_cb.cube && _cb.cube.open); }
+function cubeOpenSet(on) { if (_cb.cube) _cb.cube.open = !!on; }   // (the four shown in place of the hand: js/cardfan.js, YOU's plate tapped)
+function cubeOptionsRound() { const Q = _cb.cube; if (!Q) return; Q.open = false; Q.pick = null; Q.free = false; Q.grid = false; Q.showdown = 0; for (const f of _cbSquad()) if (f) f._cbFreeMove = false; }
 function cubeOptionsWords() { if (!cubeOptionsOn() || !_cb.cube) return ""; const n = cubePower(); return " · POWER " + "●".repeat(n) + "○".repeat(Math.max(0, CUBE_POWER - n)); }
 function _cubeLevel() { return typeof instinctOn === "function" && instinctOn() && _cb.inst ? _cb.inst.level : 0; }
 function _cubeWhy(id) {   // why an option cannot be played now, in words; "" when it can
@@ -150,7 +158,7 @@ function cubeOptionPlay(id, target) {
     } else if (id === "evolve") {
         if (!(typeof instinctOn === "function" && instinctOn())) return say("NO INSTINCT HERE"); _cb.inst.pending++; what = "EVOLVE · ONE MORE UPGRADE AFTER THEIR TURN";
     } else return false;
-    Q.pick = null; Q.power -= O.cost; _cb.youActed = true;
+    Q.pick = null; Q.power -= O.cost; _cb.youActed = true; Q.open = false;   // (played: the hand comes back)
     _cb.say = { text: "YOU · " + what, until: _cbF() + 120 }; ring(player, 0.6); _cbRefresh(); return true;
 }
 // each frame of a battle: BOUNTY's enemy defeated pays out; what each of yours has had is noted, and ADAPT keeps it off

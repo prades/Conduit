@@ -133,6 +133,7 @@ function isNeutralBystander(a) {
 function hurtPlayer(amount, shakeAmt, source) {
     if (!(amount > 0)) return false;
     if (typeof cardBattleHit === "function" && typeof player !== "undefined" && cardBattleHit(player, source)) return false;   // CARD BATTLES: a creature's blow on you starts a battle and does not land (js/cardbattle.js §2.35)
+    if (typeof hudSlim === "function" && hudSlim()) return false;   // NOTHING HURTS THE CUBE in the Instinct game (the owner, 2026-12-04, DEALT-CARDS.md §6.4.68; built with the slim HUD, js/corehud.js)
     if (player.invuln > 0) return false;
     health = Math.max(0, health - 1);
     player.invuln = PLAYER_HIT_GRACE; player.lastHitAt = typeof frame !== "undefined" ? frame : 0;   // (lastHitAt: a build or repair you are at is not cancelled by the step a hit knocks you: js/stations.js facilityRelayTick)

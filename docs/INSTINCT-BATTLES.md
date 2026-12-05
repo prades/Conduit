@@ -545,6 +545,12 @@ The frame of §5d and all eighteen options, in the Instinct game (the deck and t
 - **Not built:** the roles' changes shown on the option they bend (§5e, not built either); pictures for the options.
 - **Tests:** `tests/cardbattle.js`, "THE CLASS SCREEN". Seen in a real browser at 1024 × 768 (the tab, a tap out and a tap in). **Not playtested; not seen on an iPad.**
 
+### 9.12 The cube's four by a tap, their look, and the slim HUD (build `2026-11-17gl`; `DEALT-CARDS.md` §6.4.88, §6.4.89; `UI-STYLE.md` THE SLIM HUD)
+- **A tap on YOU's plate opens the four options in place of the hand** (the owner: "Tap the cube's head", "The four replace the hand"); tapped again, an option played, or a new round: the hand comes back. From a follower's cards, a tap on YOU shows your hand first. YOU's bar is the three power points and its line says POWER n/3 and what a tap does.
+- **Their look:** the class's colour, a double edge, a large symbol on a plate (borrowed from the game's symbols, `CUBE_OPTION_ICON`: the agent's picks; proper pictures later), the level and cost on a band.
+- **Nothing hurts the cube** in the Instinct game, and no enemy of a battle goes for it (§6.4.68, built here).
+- **Tests:** `tests/cardbattle.js`, "THE SLIM HUD". Seen in a real browser at 1024 × 768: the four opened by a tap, SAMPLE played from them, the hand back. **Not playtested.**
+
 ## 10. Verification record
 | Check | Result | Evidence / notes |
 |---|---|---|

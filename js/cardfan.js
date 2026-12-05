@@ -36,6 +36,7 @@ function _cfCardOf(kind, id) {
 function _cfChipUnit(ch) { if (ch.hasAttribute("data-you")) return typeof player !== "undefined" ? player : null; const sq = typeof _cb !== "undefined" && _cb.squad ? _cb.squad : []; return sq[+ch.getAttribute("data-i")] || null; }
 function _cfChipWords(ch, f) {
     if (!f) return "";
+    if (ch.hasAttribute("data-you") && typeof cubeOptionsOn === "function" && cubeOptionsOn()) return "POWER " + cubePower() + "/" + CUBE_POWER + " · " + (cubeIsOpen() ? "YOUR OPTIONS · TAP FOR THE HAND" : "TAP FOR YOUR OPTIONS");   // (THE CUBE'S OPTIONS: its bar is its power, js/cubeoptions.js)
     if (ch.hasAttribute("data-you")) { const mx = typeof PLAYER_HITS === "number" ? PLAYER_HITS : 3, hp = Math.max(0, Math.min(mx, typeof health === "number" ? health : mx)); return hp + "/" + mx + " · YOUR HAND"; }
     const n = typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(f).length : 0;
     return "LV " + (f.level || 1) + " · " + (typeof _cbHpShown === "function" ? _cbHpShown(f.health) : Math.max(0, Math.round(f.health || 0))) + "/" + Math.round(f.maxHealth || 0) + " · " + (n ? n + " ENERGY" : "NO ENERGY");
@@ -72,7 +73,8 @@ function _cfYouModel(cv) {
 function _cfPlate(c, ch, f) {
     const you = ch.hasAttribute("data-you"), name = c.textContent, words = _cfChipWords(ch, f), col = _cfChipCol(ch, f); c.textContent = "";
     let hp = 0, mx = 1, lv = "";
-    if (you) { mx = typeof PLAYER_HITS === "number" ? PLAYER_HITS : 3; hp = Math.max(0, Math.min(mx, typeof health === "number" ? health : mx)); }
+    if (you && typeof cubeOptionsOn === "function" && cubeOptionsOn()) { mx = CUBE_POWER; hp = cubePower(); }   // (THE CUBE'S OPTIONS: nothing hurts the cube; its bar is its three power points)
+    else if (you) { mx = typeof PLAYER_HITS === "number" ? PLAYER_HITS : 3; hp = Math.max(0, Math.min(mx, typeof health === "number" ? health : mx)); }
     else if (f) { hp = typeof _cbHpShown === "function" ? _cbHpShown(f.health) : Math.max(0, Math.round(f.health || 0)); mx = Math.max(1, Math.round(f.maxHealth || 1)); lv = "LV " + (f.level || 1); }
     const segs = you ? mx : CF_PLATE.segs, k = Math.max(0, Math.min(1, hp / mx)), on = you ? hp : hp > 0 ? Math.max(1, Math.round(k * segs)) : 0, tone = you ? " you" : k > CF_PLATE.mid ? "" : k > CF_PLATE.low ? " mid" : " low";   // (YOU: one yellow block a point, the owner: "it should only have 3 yellow bars for him")
     const en = !you && f && typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(f) : [];
@@ -102,7 +104,7 @@ function cardFanSync(E, html, away) {
     if (!_cf.el || !_cf.el.isConnected) { const el = document.createElement("div"); el.id = "cbFan"; el.addEventListener("pointerdown", _cfDown); el.addEventListener("click", _cfClick); E.scr.appendChild(el); _cf.el = el; _cf.key = ""; }
     if (_cf.el.classList) _cf.el.classList.toggle("away", !!away);
     const sq = (typeof _cb !== "undefined" && _cb.squad) || [], live = sq.map(f => f ? (typeof _cbHpShown === "function" ? _cbHpShown(f.health) : Math.round(f.health || 0)) + ":" + (typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(f).length : 0) : "").join(",");
-    const key = html + "|" + live + "|" + (typeof innerWidth === "number" ? innerWidth + "x" + innerHeight : "");
+    const key = html + "|" + live + "|" + (typeof innerWidth === "number" ? innerWidth + "x" + innerHeight : "") + "|" + (typeof cubeIsOpen === "function" && cubeIsOpen() ? "open" : "") + (typeof cubePower === "function" ? cubePower() : "");
     if (_cf.key === key) return; _cf.key = key; _cfBuild(html);
 }
 function _cfBuild(html) {
@@ -119,13 +121,15 @@ function _cfBuild(html) {
     el.appendChild(sq);
     // THE CARDS: the hand's (its energy cards, then its tactic cards), then the shown one's own. Each keeps the pop-up card's class, data and colour, so it is lifted and played as that is
     let i = 0;
-    for (const s of C.querySelectorAll(".cb-enh .cb-card")) {
+    // THE CUBE'S FOUR (the owner, 2026-12-05: "Tap the cube's head", "The four replace the hand"): on your own column the four options show only once YOU's plate is tapped, and then in place of the hand
+    const youShown = typeof player !== "undefined" && typeof _cbEls !== "undefined" && _cbEls && _cbEls.popF === player && typeof cubeOptionsOn === "function" && cubeOptionsOn(), open = youShown && cubeIsOpen();
+    if (!open) for (const s of C.querySelectorAll(".cb-enh .cb-card")) {
         const o = _cfCardOf(s.dataset.kind, s.dataset.id), d = s.cloneNode(!o); d.classList.add("cf-card", "cf-hand"); d._cfKey = "h|" + s.dataset.kind + "|" + (s.dataset.id || "") + "|" + i++;
         if (o && typeof _cdSlab === "function") d.appendChild(_cdSlab(o)); else d.classList.add("cf-plain");
         const st = s.querySelector("small"); if (st && o) { const r = document.createElement("i"); r.className = "cf-st"; r.textContent = st.textContent; d.appendChild(r); }
         el.appendChild(d);
     }
-    for (const s of C.querySelectorAll(".cb-card")) { if (s.closest(".cb-enh")) continue; const d = s.cloneNode(true); d.classList.add("cf-card", "cf-own"); d._cfKey = "o|" + s.dataset.kind + "|" + (s.dataset.id || "") + "|" + i++; el.appendChild(d); }
+    for (const s of C.querySelectorAll(".cb-card")) { if (s.closest(".cb-enh")) continue; if (youShown && !open && s.dataset.kind === "option") continue; const d = s.cloneNode(true); d.classList.add("cf-card", "cf-own"); d._cfKey = "o|" + s.dataset.kind + "|" + (s.dataset.id || "") + "|" + i++; el.appendChild(d); }
     if (_cf.up && ![...el.children].some(c => c._cfKey === _cf.up)) _cf.up = null;
     _cfLayout();
 }
@@ -157,8 +161,11 @@ function _cfDown(ev) {
 // a chip tapped: that one's cards are shown (YOU: back to your hand), as the pop-up's chips do
 function _cfClick(ev) {
     const ch = ev.target && ev.target.closest ? ev.target.closest(".cf-chip") : null; if (!ch || typeof planOn !== "function" || !planOn() || typeof _cb === "undefined" || _cb.playing) return;
-    if (ch.hasAttribute("data-you")) { if (typeof cardBattleDeckOn === "function" && cardBattleDeckOn() && typeof player !== "undefined" && player) { _cb.popPick = player; _cbRefresh(); } return; }
-    const f = (_cb.squad || [])[+ch.getAttribute("data-i")]; if (f && _cbAlive(f) && !_cb.acted.has(f)) { _cb.popPick = f; _cbRefresh(); }
+    if (ch.hasAttribute("data-you")) { if (typeof cardBattleDeckOn === "function" && cardBattleDeckOn() && typeof player !== "undefined" && player) {
+        const shown = typeof _cbEls !== "undefined" && _cbEls && _cbEls.popF === player;
+        if (typeof cubeOpenSet === "function") cubeOpenSet(shown ? !cubeIsOpen() : false);   // (THE CUBE'S FOUR: YOU tapped while shown opens or shuts them; from a follower, back to your hand)
+        _cb.popPick = player; if (_cf) _cf.key = ""; _cbRefresh(); } return; }
+    const f = (_cb.squad || [])[+ch.getAttribute("data-i")]; if (f && _cbAlive(f) && !_cb.acted.has(f)) { if (typeof cubeOpenSet === "function") cubeOpenSet(false); _cb.popPick = f; _cbRefresh(); }
 }
 // THE AURAS (the owner, 2026-12-05: "Whenever a card is available to be used on a creature, that tile for the creature should light up with an aura, like a light aura"). In your round of the
 // Instinct game, the hex of each creature a card in sight can be used on right now glows with a soft light on the floor. The cards in sight are the hand and the shown one's own (the fan, or with
