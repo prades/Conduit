@@ -4,6 +4,16 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-05
 
+### Build `2026-11-17ha` · branch `claude/start-game-project-HSh7Z` · THE CARD SHOP, stage 1: the hexagon floor's gift shop filled with packs; the mech bay to the Experiment Lab
+- **The ask** (the owner, 2026-12-05): "the warehouse [...] is now going to be called the card shop. And we filled the shelves with booster packs and booster boxes and displays, cutout displays for new packs and new sets. And then we have a frantic store shop owner"; the mech bay "moved to [...] the experiment lab"; which warehouse: "The hexagon floor's" (`docs/CARD-SHOP.md`).
+- **What it does** (with `?hexfloor`; `CARD-SHOP.md` §4 step 1, `FACILITY.md` "The Card Shop"):
+  - The gift shop's shelves, corner units and islands hold rows of packs (Pack 1 teal, Series 2 violet).
+  - The approved drafts stand in it: three sealed boxes, two counter displays, two cases, two cut-outs. THE STOCKER stands behind the counter (the old kiosk), a prop for now.
+  - The mech bay is in the Experiment Lab's bay, with four mech legs and a core beside it (Technomancer). On that floor the tutorial's line names the Experiment Lab.
+  - Places, counts and sizes are the agent's, provisional.
+- **Not yet:** buying and selling at the counter (stage 2, waiting on the box deal, the money a sale pays and the rotating shelf); the Stocker's talk (stage 3).
+- **Verified:** `tests/hexfloor.js` (new checks); `hexfloor facility facilityplay bundle images view3d` passing; `circuit` passing alone (two checks wobbled under load); screenshots in 2D and 3D. **Not verified:** an iPad.
+
 ### Build `2026-11-17gz` · branch `claude/zen-cerf-3m8mq5` (was gw, renamed: main's gw is the battle plan's Phase A) · FORMATIONS as a grid you drag on; the battle starts each follower on its hex
 - **The ask** (the owner, 2026-12-05): "in the formations, you should be able to move the tiles around in a grid, and that's the way they will spawn inside of a battle".
 - **What it does:** each formation on the Cards sheet is now a honeycomb of hexes, 5 deep (FRONT to BACK) and 3 across, instead of three set places. Drag a follower from the list onto a hex; drag it onto another's hex and they swap; drag it off the grid and it comes off (a tap, then a tap on a hex, still works). In a battle each placed follower starts on the matching hex: its column back from the front, its row to the side, the grid's top row away from the camera. Old saves keep their FRONT, MIDDLE and BACK picks, moved onto the grid. The grid's size and look are the agent's, provisional; the cube still always stands behind.
