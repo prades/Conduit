@@ -84,7 +84,7 @@ const BATTLE = body => `window.__errs = []; window.addEventListener('error', fun
     var cs = QA('#cbFan .cf-card'), r = cs.map(function (c) { return c.getBoundingClientRect(); });
     out.big = Math.round(Math.min.apply(null, r.map(function (b) { return b.height; }))); out.inScreen = r.every(function (b) { return b.bottom > 700 && b.top > 400; });
     out.order = r.every(function (b, i) { return i === 0 || b.left > r[i - 1].left; }); out.middleHigher = r[2].top < r[0].top && r[3].top < r[5].top;
-    out.st = QA('#cbFan .cf-st').map(function (e) { return e.textContent; }).join(' / ');
+    out.st = QA('#cbFan .cf-st').map(function (e) { return e.textContent; }).join(' / '); out.stCut = QA('#cbFan .cf-st').filter(function (e) { return e.scrollWidth > e.clientWidth + 1; }).map(function (e) { return e.textContent; }).join(' / ');
     // THE AURAS: every follower lit (an energy card goes on any); drawn as a light on each one's hex
     var anm = function (L) { return L.map(function (u) { return _cbSquad().indexOf(u) >= 0 ? u.role : _cb.foes.indexOf(u) >= 0 ? 'foe' : '?'; }).sort().join(); };
     out.aura0 = anm(cardAuraUpdate(true)); var ng = 0, og = ctx.createRadialGradient; ctx.createRadialGradient = function () { ng++; return og.apply(ctx, arguments); }; try { cardBattleReticles(); } finally { ctx.createRadialGradient = og; } out.auraDrawn = ng;
@@ -114,7 +114,7 @@ const BATTLE = body => `window.__errs = []; window.addEventListener('error', fun
             same(R.fan && R.on, true, 'the fan'); same(R.band, 'hidden', 'the pop-up');
             same(R.cards, 'energy:fire+ energy:ice+ chance:heavy_blow+ chance:focus+ chance:seep+ block:+', 'the cards (+ ready, - not now: the two energy cards of the hand pay HEAVY BLOW and SEEP, THE HAND PAYS TOO)'); same(R.faces, 6, 'faces');
             ok(R.big >= 200, 'giant: ' + R.big + ' points high'); same(R.inScreen, true, 'in the bottom of the screen'); same(R.order, true, 'left to right'); same(R.middleHigher, true, 'fanned');
-            ok(/2 ENERGY · 2 FROM YOUR HAND/.test(R.st) && /FREE/.test(R.st), 'what each asks, over its top: ' + R.st);
+            ok(/2 ENERGY · 2 FROM HAND/.test(R.st) && /FREE/.test(R.st), 'what each asks, over its top: ' + R.st); same(R.stCut, '', 'no tab cut off');
         });
         check('the rarity chip and the ENERGY tab are on each card\'s left edge (the owner: "moved to the left")', () => { same(R.rarity, 'left', 'the rarity chip'); same(R.tab, 'left', 'the ENERGY tab'); });
         check('the squad\'s chips stacked at the left with their words; YOU first and shown', () => {
@@ -156,7 +156,7 @@ const BATTLE = body => `window.__errs = []; window.addEventListener('error', fun
     if (TB) {
         check('THE HAND PAYS TOO (the owner, 2026-12-05: "one energy on a follower and one energy in your hand, the [...] tactic card, should light up and use your energy"): HEAVY BLOW (2) with one on the Brawler and one in the hand is ready, and paid from both', () => {
             same(TB.threw, undefined, 'threw'); same((TB.errs || []).length, 0, 'page errors: ' + (TB.errs || []).join(' | ')); same(TB.near, true, 'an ant beside the Brawler');
-            same(TB.hbReady, true, 'ready'); ok(/^2 ENERGY · 1 FROM YOUR HAND/.test(TB.hbSt), 'what it says: ' + TB.hbSt);
+            same(TB.hbReady, true, 'ready'); ok(/^2 ENERGY · 1 FROM HAND/.test(TB.hbSt), 'what it says: ' + TB.hbSt);
             same(TB.placed, true, 'placed'); same(TB.paidHand, '', 'the hand\'s card spent'); same(TB.paidOn, '', 'the Brawler\'s spent'); same(TB.mod, 'HEAVY BLOW', 'on its next basic hit'); same(TB.orders, 1, 'its basic order at the ant'); same(TB.inst, 1, 'counted for Instinct');
         });
         check('TAKING A TACTIC CARD BACK (the owner, 2026-12-05: "you then see it in the followers little action menu, and you can [...] refund it there, and the energy spent on it this turn will be returned to the hand"): the chip of one with its order opens its cards; the placed card is there; a tap takes it back', () => {

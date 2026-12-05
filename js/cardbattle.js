@@ -1888,7 +1888,7 @@ function _cbDeckCards(f, all) {   // its cards with the deck: its own (no BLOCK 
             else { const n = c.cost, own = typeof tacticNeedsOwn === "function" ? tacticNeedsOwn(id) : null, paying = _cb.playing && _cb.playFor === f, hand = _cbEnHandCount("chance"), haveT = have + hand;   // (THE HAND PAYS TOO: its energy and the hand's)
                 if (n > haveT) { c.ready = false; c.why = "NEEDS " + n + " ENERGY \u00b7 HAS " + haveT; c.st = haveT + "/" + n + " ENERGY"; }
                 else if (own && !paying && cardBattleEnergyOf(f).indexOf(own) < 0 && _cb.en.hand.indexOf(own) < 0) { c.ready = false; c.why = "NEEDS 1 " + lab(own) + " ENERGY AMONG ITS " + n; c.st = c.why; }
-                else if (n) { const fromH = Math.max(0, n - have); c.st = n + " ENERGY" + (own ? " \u00b7 1 " + lab(own) : "") + (fromH && !paying ? " \u00b7 " + fromH + " FROM YOUR HAND" : ""); } } }
+                else if (n) { const fromH = Math.max(0, n - have); c.st = n + " ENERGY" + (own ? " \u00b7 1 " + lab(own) : "") + (fromH && !paying ? " \u00b7 " + fromH + " FROM HAND" : ""); } } }
         out.push(c);
     }
     if (planOn()) for (const o of _cb.orders) if (o.f === f && o.tc) { const d = o.kind === "chance" ? CARD_CHANCE[o.id] : o.kind === "block" ? TACTIC_BLOCK : TACTIC_SHUFFLE; if (d) out.push({ kind: o.kind, id: o.kind === "chance" ? o.id : null, hand: true, tag: d.tag || "CHANCE", name: d.name, fx: d.fx, ready: false, queued: _cb.orders.indexOf(o) + 1, col, el: o.kind === "chance" && typeof tacticElement === "function" ? tacticElement(o.id) : null }); }   // (its held order from the hand: ORDER n, tapped to take it back)
