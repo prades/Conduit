@@ -304,10 +304,12 @@ function _cbKeepAtIt() {
 }
 // THE TEAM'S EXPERIENCE (the owner, 2026-11-18: "pop up for team kill experience"; then, of a panel with a CONTINUE button: "No, passive text but large text emerges from the kill"): each creature of a
 // battle that goes down, a large gold +N XP rises from where it fell and fades: what the kill paid your team (the game's own sum, js/levels.js killXp). Nothing to tap, nothing held up. The last one's
-// rises as the battle's camera eases back (drawn by the battle while its camera is up, js/cardbattle.js cardBattleNumbers; by the game after, js/drops.js).
+// rises as the battle's camera eases back (drawn by the battle while its camera is up, js/cardbattle.js cardBattleNumbers; by the game after, js/drops.js). NOT ONCE EVERYONE IS MAXED (the owner,
+// 2026-12-05: "experience doesn't pop up whenever every follower is max level"; build 2026-11-17gj): it rises only while someone who takes the XP can still level (js/levels.js killXpShows: the kill is
+// still paid, as it was; only the text is kept back).
 function _cbKillText() {
     if (typeof floatingTexts === "undefined" || typeof killXp !== "function") return;
-    for (const a of _cb.foes) { if (!a || !a.dead || a._cbXpSaid) continue; a._cbXpSaid = true; if (a.noReward) continue;
+    for (const a of _cb.foes) { if (!a || !a.dead || a._cbXpSaid) continue; a._cbXpSaid = true; if (a.noReward || (typeof killXpShows === "function" && !killXpShows(a))) continue;
         const n = killXp(a); if (n > 0) floatingTexts.push({ world: true, x: a.x, y: a.y, text: "+" + n + " XP", color: "#ffe733", size: CARD_BATTLE.killText.size, life: CARD_BATTLE.killText.life, vy: -0.02, _cbBig: true }); }
 }
 function cardBattleEnd() { if (_cb.phase === "off" || _cb.phase === "end") return false; _cb.fights = (_cb.fights || 0) + 1; _cb.intro = null; _cbBlockClear(); _cbFocusClear(); _cbFoeBlockClear();   // (_cb.fights: the battles over, for SOAKED's roll, _cbSoakLoses)

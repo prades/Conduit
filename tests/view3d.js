@@ -1143,7 +1143,7 @@ const SEEN = realPage('dev&engine=3d&battles=cards', RUN(SETUP + `var V = VIEW3D
   view3dWorldEnd = keepEnd; drawNPC = keepNPC;`));
 if (SEEN !== null) check('your ant clone from the Clone Bay is in the battle as the view\'s body (mark C); the code\'s mantis clone (no 3D body) is drawn in 2D over the picture; a nymph (no 3D body) is drawn in 2D, a worker and a scout are the view\'s: no fighter unseen', () => {
     ok(!SEEN.none, 'the page left no result'); ok(!SEEN.threw, SEEN.threw); same(SEEN.errs.join(' | '), '', 'errors'); same(SEEN.state, 'ready', 'the view'); same(SEEN.bayReady, true, 'the Clone Bay could not grow the ant');
-    ok(SEEN.ant && SEEN.mantis, 'no clone in the squad: ' + JSON.stringify([SEEN.ant, SEEN.gift])); same(JSON.stringify(SEEN.mantisSp), '["mantis","tank",20]', 'the code\'s gift');
+    ok(SEEN.ant && SEEN.mantis, 'no clone in the squad: ' + JSON.stringify([SEEN.ant, SEEN.gift])); same(JSON.stringify(SEEN.mantisSp), '["mantis","tank",10]', 'the code\'s gift (level 10, the cap, since build 2026-11-17gj)');
     for (const [k, B] of [['the ant clone', SEEN.ant], ['the mantis clone', SEEN.mantis]]) {
         same(B.chose && B.phase, 'on', k + ': the battle'); same(B.cloneIn, true, k + ' is not in the battle'); same(B.tab, true, k + ': no tab of its own in the battle\'s band: ' + B.band);
         ok(!B.fighters.some(f => /unseen$/.test(f)), k + ': fighters drawn by no one: ' + B.fighters.join(', '));

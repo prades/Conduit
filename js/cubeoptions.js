@@ -48,7 +48,7 @@ function cubeLoadout(cls) {   // the four brought: those chosen (four at most), 
     return L.concat(rest).slice(0, Math.min(4, all.length));
 }
 function cubeLoadoutSet(cls, ids) { const all = cubeOptionIds(cls), ok = (ids || []).filter((id, i) => all.indexOf(id) >= 0 && ids.indexOf(id) === i); if (ok.length !== Math.min(4, all.length)) return false; CUBE_LOADOUT[cls] = ok.slice(); return true; }   // (exactly four of the class's own)
-// THE CLASS SCREEN's taps (js/cardsui.js, the CARDS screen's tab named for your class; the owner, 2026-12-04: "On the class screen"; build 2026-11-17gi): an option brought is taken out; one not
+// THE CLASS SCREEN's taps (js/cardsui.js, the CARDS screen's tab named for your class; the owner, 2026-12-04: "On the class screen"; build 2026-11-17gk): an option brought is taken out; one not
 // brought is put in while fewer than four are chosen. Only outside a battle. Fewer than four chosen: the places left are the lowest levels of the rest (cubeLoadout).
 function cubeOptionChosen(cls) { const all = cubeOptionIds(cls); return (CUBE_LOADOUT[cls] || cubeLoadout(cls)).filter(id => all.indexOf(id) >= 0); }
 function cubeOptionToggle(cls, id) {

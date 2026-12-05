@@ -60,7 +60,7 @@ function onePage(query, post) {
     check('no test chamber in the map, no stairwell to it, its room without a name or a look; a new game starts as ever (the tutorial at its first step, the game saved as it goes, no energy card in stock); the mode\'s makers make nothing', () => {
         const r = OFF.J(`(function(){ const F = _fp.F; return { on: testChamberOn(), room: F.byId.has('test_chamber'), well: F.decor.some(d => d.id === 'crystal_chamber_stairwell'), portal: (F.portals || []).some(p => /chamber_crystal|crystal_chamber$/.test(p.id) && p.id !== 'portal_crystal_lab'),
             tag: FP_ROOM_TAG.test_chamber || null, style: FP_STYLE_ROOMS.has('test_chamber'), start: __room(player.x, player.y), step: _fp.tut.script.step, save: _fp.saveReady, stock: energyTotal(), cham: !!_fp.testChamber,
-            made: [testChamberSquadSet([{ element: 'ice', role: 'brawler', evolved: true, level: 20 }]).length, testChamberEnemy({ species: 'ant', cls: 'tank', level: 9, n: 2 }).length, testChamberClear(), testChamberEnergy(), testChamberClass('mutator'), testChamberChip(), testChamberPanel(true)].join(),
+            made: [testChamberSquadSet([{ element: 'ice', role: 'brawler', evolved: true, level: 10 }]).length, testChamberEnemy({ species: 'ant', cls: 'tank', level: 9, n: 2 }).length, testChamberClear(), testChamberEnergy(), testChamberClass('mutator'), testChamberChip(), testChamberPanel(true)].join(),
             squad: partyMembers().length, cls: playerClassKey || null }; })()`);
         same(JSON.stringify([r.on, r.room, r.well, r.portal, r.tag, r.style]), '[false,false,false,false,null,false]', 'the mode, its room, its stairwell, its doorway, its name, its look');
         same(JSON.stringify([r.start, r.step, r.save, r.stock, r.cham]), '["crystal_chamber",0,true,0,false]', 'a new game: where it starts, the tutorial, the saving, the energy stock');
@@ -98,24 +98,24 @@ function onePage(query, post) {
     group('ANY SQUAD');
     check('every element and role, evolved: the form the game gives that element and role, at the level asked, its energy slots holding as many of its own cards as asked (none: its second attack shut; three: its Ultimate open); 24 forms (the water line\'s three since stage 4: its cards are in the stock)', () => {
         const r = ON.J(`(function(){ const out = [], els = ELEMENTS.filter(e => energyElementOk(e.id)).map(e => e.id); let n = 0;
-            for (const el of els) for (const role of TEST_CHAMBER.roles) { const k = n % 4, lv = 3 + (n * 7) % 60; n++; const made = testChamberSquadSet([{ element: el, role, evolved: true, level: lv, cards: k }]), f = made[0], d = evolutionFor({ isFollower: true, element: el, role });
+            for (const el of els) for (const role of TEST_CHAMBER.roles) { const k = n % 4, lv = 3 + (n * 7) % 8; n++; const made = testChamberSquadSet([{ element: el, role, evolved: true, level: lv, cards: k }]), f = made[0], d = evolutionFor({ isFollower: true, element: el, role });
                 out.push([!!f && made.length === 1 && partyMembers().length === 1 && partyMembers()[0] === f, f && d && f.evolved === d.id && EVOLUTIONS[f.evolved] === d && d.element === el && d.role === role, f && f.level === lv && f.xp === xpForLevel(lv), f && energyFilled(f) === k && energyOwn(f) === k && energySlots(f).length === ENERGY.evolvedSlots,
                     f && energyAltOpen(f) === (k >= ENERGY.altNeeds) && energyUltOpen(f) === (k >= ENERGY.ultNeeds), f && f.health === f.maxHealth && f.maxHealth > 0 && f.element === el && f.role === role].map(Boolean).join()); }
             return { n, bad: out.filter(x => x !== 'true,true,true,true,true,true'), forms: Object.keys(EVOLUTIONS).filter(k => !EVOLUTIONS[k].legacy && !EVOLUTIONS[k].aside).length }; })()`);
         same(r.n, 24, 'the elements times the roles'); same(r.bad.join(' ; '), '', 'a follower not as asked (made alone, its form, its level, its cards, what they open, its health and kind)'); ok(r.forms >= 21, 'the game\'s forms: ' + r.forms);
     });
-    check('its numbers are the game\'s own: a Frost Maw made at level 20 has the health, attack and special attack the game\'s levelling gives that form at that level (js/levels.js), not the chamber\'s', () => {
-        const r = ON.J(`(function(){ const f = testChamberSquadSet([{ element: 'ice', role: 'brawler', evolved: true, level: 20, cards: 3 }])[0], was = [f.maxHealth, f.stats.attack, f.stats.specialAttack, f.stats.defense].join();
-            _applyFollowerLevel(f, true); return { was, now: [f.maxHealth, f.stats.attack, f.stats.specialAttack, f.stats.defense].join(), name: EVOLUTIONS[f.evolved].name, base: levelledStats(f.base, 20).hp, hp: f.stats.hp }; })()`);
+    check('its numbers are the game\'s own: a Frost Maw made at level 10 has the health, attack and special attack the game\'s levelling gives that form at that level (js/levels.js), not the chamber\'s', () => {
+        const r = ON.J(`(function(){ const f = testChamberSquadSet([{ element: 'ice', role: 'brawler', evolved: true, level: 10, cards: 3 }])[0], was = [f.maxHealth, f.stats.attack, f.stats.specialAttack, f.stats.defense].join();
+            _applyFollowerLevel(f, true); return { was, now: [f.maxHealth, f.stats.attack, f.stats.specialAttack, f.stats.defense].join(), name: EVOLUTIONS[f.evolved].name, base: levelledStats(f.base, 10).hp, hp: f.stats.hp }; })()`);
         same(r.name, 'FROST MAW', 'the form'); same(r.was, r.now, 'the game\'s own levelling gives it other numbers'); ok(r.hp > r.base, 'an evolved form is not tougher than its base at that level: ' + r.hp + ' / ' + r.base);
     });
     check('three places, each as asked, in place of whoever was there (taken out of the game, not felled; no more than the squad holds): an evolved one, an unevolved one with its card (its element is the card\'s), one with no element; a place left at NOBODY is nobody; the tutorial\'s director lifts no level', () => {
-        const r = ON.J(`(function(){ const before = followers.slice(), made = testChamberSquadSet([{ element: 'ice', role: 'brawler', evolved: true, level: 20, cards: 3 }, { element: 'fire', role: 'camper', evolved: false, level: 3 }, { element: 'none', role: 'sniper', evolved: true, level: 4 }, { element: 'toxic', role: 'sniper', evolved: true, level: 9 }]);
+        const r = ON.J(`(function(){ const before = followers.slice(), made = testChamberSquadSet([{ element: 'ice', role: 'brawler', evolved: true, level: 10, cards: 3 }, { element: 'fire', role: 'camper', evolved: false, level: 3 }, { element: 'none', role: 'sniper', evolved: true, level: 4 }, { element: 'toxic', role: 'sniper', evolved: true, level: 9 }]);
             for (let i = 0; i < 5; i++) { frame++; facilityDirectorTick(); }
             const o = { sq: __sq(), n: made.length, gone: before.every(f => followers.indexOf(f) < 0 && actors.indexOf(f) < 0 && f.dead), noFell: followers.every(f => !f.fell), max: PARTY.max, asked: TEST_CHAMBER.squad.length };
             o.two = testChamberSquadSet([{ element: '', role: 'brawler' }, { element: 'core', role: 'brawler', evolved: true, level: 12, cards: 2 }, { element: '', role: 'brawler' }]).length + ':' + __sq(); return o; })()`);
-        same(r.sq, 'maw:ice:brawler:20:ice|ice|ice unevolved:fire:camper:3:fire unevolved:none:sniper:4:', 'the three (a fourth place is not the squad\'s; no element cannot be evolved; level 3 stays 3)'); same(JSON.stringify([r.n, r.gone, r.noFell, r.max, r.asked]), '[3,true,true,3,3]', 'how many, the old ones gone, nobody felled');
-        same(r.two, '1:jellyram:core:brawler:12:core|core|', 'two places at NOBODY');
+        same(r.sq, 'maw:ice:brawler:10:ice|ice|ice unevolved:fire:camper:3:fire unevolved:none:sniper:4:', 'the three (a fourth place is not the squad\'s; no element cannot be evolved; level 3 stays 3)'); same(JSON.stringify([r.n, r.gone, r.noFell, r.max, r.asked]), '[3,true,true,3,3]', 'how many, the old ones gone, nobody felled');
+        same(r.two, '1:jellyram:core:brawler:10:core|core|', 'two places at NOBODY (a level asked above the cap is the cap)');
     });
     check('an unevolved follower with a card at the evolving level evolves by the game\'s own rule (js/evolution.js evoCheck), as the panel says; one with no card does not', () => {
         const r = ON.J(`(function(){ const m = testChamberSquadSet([{ element: 'electric', role: 'sniper', evolved: false, level: EVOLVE_LEVEL }, { element: 'none', role: 'sniper', evolved: false, level: EVOLVE_LEVEL + 5 }]);
@@ -145,7 +145,7 @@ function onePage(query, post) {
     group('ENERGY CARDS, AND YOUR CLASS');
     check('every element\'s cards are filled back up to nine (spent ones come back; more than nine are left alone); a card goes in a follower\'s slot from the stock by the game\'s own rule', () => {
         const r = ON.J(`(function(){ const els = ELEMENTS.filter(e => energyElementOk(e.id)).map(e => e.id); energyAdd('fire', -5); energyAdd('ice', 4); const mid = [energyCount('fire'), energyCount('ice')].join(), n = testChamberEnergy();
-            const f = testChamberSquadSet([{ element: 'ice', role: 'brawler', evolved: true, level: 20, cards: 0 }])[0], put = energyPut(f, 0, 'toxic');
+            const f = testChamberSquadSet([{ element: 'ice', role: 'brawler', evolved: true, level: 10, cards: 0 }])[0], put = energyPut(f, 0, 'toxic');
             const o = { mid, n, els: els.length, now: [energyCount('fire'), energyCount('ice')].join(), put, slot: energySlots(f)[0], toxic: energyCount('toxic'), alt: energyAltOpen(f) }; testChamberSquadSet(TEST_CHAMBER.squad.slice()); return o; })()`);
         same(r.mid, '4,13', 'spent and added'); same(r.n, r.els, 'the elements filled'); same(r.now, '9,13', 'filled to nine; more left alone'); same(JSON.stringify([r.put, r.slot, r.toxic, r.alt]), '[true,"toxic",8,true]', 'a card of another element put in a slot: taken from the stock, its second attack open');
     });
@@ -178,7 +178,7 @@ function onePage(query, post) {
     step(3); out.room = room(player); out.covers = V.covers('test_chamber'); out.showing = view3dShowing(); out.cards = cardBattleOn(); out.chip = !!Q('#testChamberChip'); out.chipShown = Q('#testChamberChip') ? getComputedStyle(Q('#testChamberChip')).display : null;
     Q('#testChamberChip').click(); out.open = Q('#testChamberPanel').classList.contains('open'); var rows = QA('#testChamberPanel [data-squad]'); out.rows = rows.length;
     var fill = function (row, o) { Object.keys(o).forEach(function (k) { set(row.querySelector('[data-k="' + k + '"]'), o[k]); }); };
-    fill(rows[0], { element: 'ice', role: 'brawler', evolved: true, level: 20, cards: 3 }); fill(rows[1], { element: 'toxic', role: 'sniper', evolved: true, level: 15, cards: 1 }); fill(rows[2], { element: 'fire', role: 'camper', evolved: false, level: 5 });
+    fill(rows[0], { element: 'ice', role: 'brawler', evolved: true, level: 10, cards: 3 }); fill(rows[1], { element: 'toxic', role: 'sniper', evolved: true, level: 9, cards: 1 }); fill(rows[2], { element: 'fire', role: 'camper', evolved: false, level: 5 });
     out.names = rows.map(function (r) { return r.querySelector('.tc-form').textContent; }).join(); Q('#testChamberPanel [data-act="squad"]').click();
     out.squad = partyMembers().map(function (f) { return [f.evolved || 'unevolved', f.element, f.role, f.level, (f.energy || []).map(function (x) { return x || ''; }).join('|')].join(':'); }).join(' ');
     Q('#testChamberPanel [data-class="gunslinger"]').click(); out.cls = playerClassKey; out.lit = QA('#testChamberPanel [data-class].on').map(function (b) { return b.dataset.class; }).join();
@@ -200,10 +200,10 @@ function onePage(query, post) {
         ok(!R.none, 'the page left no result'); same(R.threw || '', '', 'it threw'); same((R.errs || []).join(), '', 'page errors'); same(R.start + ',' + R.view, 'done,ready', 'the start and the view (' + R.error + ')');
         same(JSON.stringify([R.room, R.covers, R.showing, R.cards, R.chip, R.chipShown]), '["test_chamber",true,true,true,true,"block"]', 'the room, built, showing, card battles, the chip');
     });
-    check('the panel: three places set to a Frost Maw 20, a Rotshard 15 with one card and an unevolved fire technician 5 name their forms, and MAKE THIS SQUAD makes them; a class is chosen and lit; an ant\'s classes are offered, and ADD ENEMIES makes two toxic tanks of level 9 in the room; the stock is nine of each; it closes', () => {
+    check('the panel: three places set to a Frost Maw 10, a Rotshard 9 with one card and an unevolved fire technician 5 name their forms, and MAKE THIS SQUAD makes them; a class is chosen and lit; an ant\'s classes are offered, and ADD ENEMIES makes two toxic tanks of level 9 in the room; the stock is nine of each; it closes', () => {
         if (!R || R.none || R.threw) { console.log('       (not run)'); return; }
         same(JSON.stringify([R.open, R.rows, R.names]), '[true,3,"FROST MAW,ROTSHARD,UNEVOLVED"]', 'open, its places, the forms named');
-        same(R.squad, 'maw:ice:brawler:20:ice|ice|ice rotshard:toxic:sniper:15:toxic|| unevolved:fire:camper:5:fire', 'the squad made'); same(R.cls + ',' + R.lit, 'gunslinger,gunslinger', 'the class');
+        same(R.squad, 'maw:ice:brawler:10:ice|ice|ice rotshard:toxic:sniper:9:toxic|| unevolved:fire:camper:5:fire', 'the squad made'); same(R.cls + ',' + R.lit, 'gunslinger,gunslinger', 'the class');
         same(R.classes, 'nymph,worker,scout,striker,tank,boss', 'an ant\'s classes'); same(R.foes, 'ant:tank:9:toxic:test_chamber ant:tank:9:toxic:test_chamber', 'the enemies made'); ok(/^2 ADDED · IN THE ROOM: 2 OF 12$/.test(R.say), 'what the panel says: ' + R.say);
         ok(/^9(,9){6,}$/.test(R.stock), 'the stock: ' + R.stock); same(R.closed, true, 'it did not close');
     });
