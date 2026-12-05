@@ -22,7 +22,7 @@ Decisions made before 2026-11-01's framework have not been migrated: their rules
 - **Decisions** (the owner): "The attacks also need to draw from the energy from the hand and be applicable or selectable, that's the word, in the turn view"; asked whether the Ultimate as well: "Both attacks".
 - **Alternatives:** the Secondary only, the Ultimate still built up on the follower (offered, not chosen).
 - **Supersedes:** §2.7's "kept on the follower" for the Ultimate.
-- **Docs/code:** `INSTINCT-BATTLES.md` §2.7, §9.14, §11.16; `FACILITY-CIRCUIT.md` §4 RI; `CHANGELOG.md` build `2026-11-17gr`; `js/cardbattle.js`, `js/cardfan.js`, `game.html`; `tests/cardfan.js`.
+- **Docs/code:** `INSTINCT-BATTLES.md` §2.7, §9.15, §11.16; `FACILITY-CIRCUIT.md` §4 RI; `CHANGELOG.md` build `2026-11-17gr`; `js/cardbattle.js`, `js/cardfan.js`, `game.html`; `tests/cardfan.js`.
 
 ## DECISION: A tactic card is paid from the follower's energy and the hand's together; a placed tactic card can be taken back until END TURN
 
