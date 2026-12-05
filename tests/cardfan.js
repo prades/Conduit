@@ -41,7 +41,7 @@ const BATTLE = body => `window.__errs = []; window.addEventListener('error', fun
     var V = VIEW3D.view, step = function (k) { for (var i = 0; i < k; i++) { if (V && V.dry) V.dry(true); _simStep(false); } };
     var es = testChamberEnemy({ species: 'ant', cls: 'worker', level: 1, n: 2 }), a = es[0]; player.x = player.targetX = a.x - 2.5; player.y = player.targetY = a.y;
     out.chose = cardBattleChoose(a); for (var i = 0; i < 900 && !(cardBattleActive() && _cb.turn && _cb.turn.who === 'you'); i++) step(1);
-    var calm = document.createElement('style'); calm.textContent = '#cbScreen #cbFan .cf-card { transition: none !important; }'; document.head.appendChild(calm);   /* (where a card stands, not where it is easing to) */
+    var calm = document.createElement('style'); calm.textContent = '#cbScreen #cbFan .cf-card { transition: none !important; animation: none !important; }'; document.head.appendChild(calm);   /* (where a card stands, not where it is easing to or rising from) */
     _cb.en.hand = ['fire', 'ice']; _cb.tc.hand = ['heavy_blow', 'focus', 'seep', 'block']; _cb.popPick = player; step(2); cardBattleScreen();
     var Q = function (s) { return document.querySelector(s); }, QA = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
     var mid = function (el) { var r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + Math.min(60, r.height / 2)]; };
@@ -97,13 +97,18 @@ const BATTLE = body => `window.__errs = []; window.addEventListener('error', fun
     ptr('pointerdown', from, ice); for (var k = 1; k <= 6; k++) ptr('pointermove', [from[0] + (to[0] - from[0]) * k / 6, from[1] + (to[1] - from[1]) * k / 6]); ptr('pointerup', to);
     out.mageEnergy = cardBattleEnergyOf(_cb.squad[mage]).join(); out.handAfter = _cb.en.hand.join(); step(2); cardBattleScreen();
     out.mageChip = (QA('#cbFan .cf-chip').filter(function (c) { return c.getAttribute('data-i') === String(mage); })[0] || {}).textContent || '';
-    // the Brawler's chip tapped: it is shown, its own cards at the fan's right end
+    // the Brawler's chip tapped: it is shown, its ATTACK MOVES in the hand's place, the switch (TACTIC CARDS) at the end, each rising in
     var bf = _cbSquad().filter(function (f) { return f.role === 'brawler'; })[0], bq = _cbSq(bf), tk = {}; _cb.slots.forEach(function (v) { tk[cardHexKey(v.x, v.y)] = 1; });
     out.auraNear = cardHexNb(bq[0], bq[1]).some(function (h) { if (tk[cardHexKey(h[0], h[1])]) return false; _cb.slots.set(a, { x: h[0], y: h[1] }); a.x = a.targetX = h[0]; a.y = a.targetY = h[1]; return _cbCanHit(bf, a, 'basic', null); });
     var bi = (_cb.squad || []).findIndex(function (f) { return f.role === 'brawler'; }); var bch = QA('#cbFan .cf-chip').filter(function (c) { return c.getAttribute('data-i') === String(bi); })[0]; bch.click(); step(2); cardBattleScreen();
-    out.auraBrawler = anm(cardAuraUpdate(true)); out.shown = _cbEls.popF === _cb.squad[bi]; out.own = QA('#cbFan .cf-own').map(function (c) { return c.dataset.kind; }).join(); out.ownLast = QA('#cbFan .cf-card').slice(-1)[0].classList.contains('cf-own');
+    out.auraBrawler = anm(cardAuraUpdate(true)); out.shown = _cbEls.popF === _cb.squad[bi]; out.own = QA('#cbFan .cf-own').map(function (c) { return c.dataset.kind; }).join();
+    var kinds = function () { return QA('#cbFan .cf-card').map(function (c) { return c.classList.contains('cf-flip') ? 'FLIP:' + c.textContent.replace('TAP TO SWITCH', '').replace(/[^A-Z ]/g, '').trim() : c.classList.contains('cf-own') ? 'own' : c.classList.contains('cf-hand') ? 'hand' : '?'; }).join(); };
+    out.ownView = kinds(); out.ownPop = QA('#cbFan .cf-own.cf-pop').length; out.ownArt = QA('#cbFan .cf-own').map(function (c) { var a = c.querySelector('.cb-art'); return c.dataset.kind + ':' + (a ? (/url[(]/.test(a.style.backgroundImage) ? 'pic' : 'cls:' + a.className + ':' + a.getAttribute('style')) : 'none') + (c.classList.contains('cf-lent') ? '+lent' : ''); }).join(); out.brawlerForm = (_cb.squad[bi].evolved || 'unevolved') + ' lv ' + _cb.squad[bi].level;
+    // THE SWITCH tapped: the hand comes back (ATTACK MOVES at its end), its energy lights the squad again; tapped again, the attacks
+    var fl = Q('#cbFan .cf-flip'), fat = mid(fl); ptr('pointerdown', fat, fl); ptr('pointerup', fat); step(1); out.handView = kinds(); out.auraFlip = anm(cardAuraUpdate(true)); out.flipShown = _cbEls.popF === _cb.squad[bi];
+    fl = Q('#cbFan .cf-flip'); fat = mid(fl); ptr('pointerdown', fat, fl); ptr('pointerup', fat); step(1); out.backOwn = kinds();
     // YOU tapped: back to your hand, no own cards (the null class has none)
-    Q('#cbFan .cf-chip[data-you]').click(); step(2); cardBattleScreen(); out.back = _cbEls.popF === player;
+    Q('#cbFan .cf-chip[data-you]').click(); step(2); cardBattleScreen(); out.back = _cbEls.popF === player; out.youView = kinds();
     // END TURN: the round plays out, the fan goes away
     out.ordered = cardBattlePlay(_cb.squad[bi], 'basic', null, a); out.ended = cardBattleEndTurn(); out.endWho = []; for (var j = 0; j < 400 && !(_cb.turn && _cb.turn.who !== 'you'); j++) step(1); out.endWho = _cb.turn && _cb.turn.who; cardBattleScreen(); out.away = Q('#cbFan').classList.contains('away'); out.auraAway = cardAuraUpdate(true).length; out.bandAway = Q('#cbScreen .cb-band').classList.contains('away');`));
     if (!R) console.log('  (no Chromium here: the real-browser checks are skipped)');
@@ -121,13 +126,18 @@ const BATTLE = body => `window.__errs = []; window.addEventListener('error', fun
         });
         check('a tap on a card raises it straight above the others, and nothing is played', () => { same(R.tapUp, true, 'risen'); same(R.tapStraight, true, 'straight'); same(R.tapHigher, true, 'above'); same(R.tapKept, true, 'the hand kept'); same(R.tapNoDrag, true, 'no drag left'); });
         check('an energy card dragged onto a follower\'s chip goes on that follower; its chip says so', () => { same(R.mageEnergy, 'ice', 'the Mage\'s energy'); same(R.handAfter, 'fire', 'the hand'); ok(/1 ENERGY/.test(R.mageChip), 'the chip: ' + R.mageChip); });
-        check('a follower\'s chip tapped shows it: its own cards join the fan at the right end; YOU tapped comes back; out of your round the fan goes away', () => {
-            same(R.shown, true, 'shown'); same(R.own, 'basic,move,walk', 'its own cards'); same(R.ownLast, true, 'at the right end'); same(R.back, true, 'YOU'); same(R.away, true, 'away (ordered ' + R.ordered + ', ended ' + R.ended + ', ' + R.endWho + ', the pop-up ' + R.bandAway + ')'); same(R.bandAway, true, 'the pop-up away too');
+        check('a follower\'s chip tapped shows its ATTACK MOVES in the hand\'s place, rising in, the switch at the end (the owner, 2026-12-05: "Toggle only"); YOU tapped comes back to your hand; out of your round the fan goes away', () => {
+            same(R.shown, true, 'shown'); same(R.own, 'basic,move,walk', 'its own cards'); same(R.ownView, 'own,own,own,FLIP:TACTIC CARDS', 'the fan: its attacks, then the switch'); same(R.ownPop, 3, 'rising in'); same(R.ownArt, 'basic:none,move:none,walk:none', 'an unevolved form (' + R.brawlerForm + ') has no attack pictures (the 22 evolved forms have: ATTACK-CARD-ART.md), so none is lent');
+            same(R.back, true, 'YOU'); same(R.youView, 'hand,hand,hand,hand,hand', 'YOU: your hand, ICE gone onto the Mage (the cube has no own cards, so no switch)'); same(R.away, true, 'away (ordered ' + R.ordered + ', ended ' + R.ended + ', ' + R.endWho + ', the pop-up ' + R.bandAway + ')'); same(R.bandAway, true, 'the pop-up away too');
+        });
+        check('THE SWITCH tapped shows the hand with ATTACK MOVES at its end, the same one still shown; tapped again, its attacks', () => {
+            ok(/^(hand,)+FLIP:ATTACK MOVES$/.test(R.handView), 'the hand: ' + R.handView); same(R.flipShown, true, 'the Brawler still shown'); same(R.backOwn, 'own,own,own,FLIP:TACTIC CARDS', 'its attacks again');
+            ok(/brawler/.test(R.auraFlip), 'the hand in sight: an energy card lights the Brawler again: ' + R.auraFlip);
         });
         check('THE AURAS (the owner, 2026-12-05: "that tile for the creature should light up with an aura"): each one a card in sight can go on lit on its hex; a card picked up narrows it; an enemy the shown one\'s attack would land on; none out of your round', () => {
             same(R.aura0, 'brawler,camper,sniper', 'your round opens: an energy card goes on any of yours'); ok(R.auraDrawn >= 3, 'drawn on their hexes (' + R.auraDrawn + ')');
             same(R.auraFocus, 'sniper', 'FOCUS risen: the Mage alone'); same(R.auraNear, true, 'an ant moved next to the Brawler');
-            ok(/foe/.test(R.auraBrawler) && /brawler/.test(R.auraBrawler), 'the Brawler shown: the ant its basic hit lands on, and its own: ' + R.auraBrawler); same(R.auraAway, 0, 'out of your round');
+            ok(/foe/.test(R.auraBrawler), 'the Brawler shown, its attacks in sight: the ant its basic hit lands on: ' + R.auraBrawler); same(R.auraAway, 0, 'out of your round');
         });
     }
     const OFF = realPage('dev&testchamber&engine=3d&battles=cards&instinct&fan=off', BATTLE(`out.aura = cardAuraUpdate(true).length; out.fan = !!Q('#cbFan'); out.on = Q('#cbScreen').classList.contains('cf-on'); out.band = getComputedStyle(Q('#cbScreen .cb-band')).visibility; out.strip = QA('#cbScreen .cb-band .cb-enh .cb-card').length;`));

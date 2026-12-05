@@ -4,13 +4,19 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-05
 
+### Build `2026-11-17gn` · branch `claude/zen-cerf-3m8mq5` · the fan shows attack moves or tactic cards, with a grey switch card
+- **The ask** (the owner, 2026-12-05): the attacks and MOVE "pop up whenever a new creature is selected, and it redraws them to show the card art"; then a switch: "grayed out with a little arrow saying tactic cards or attack moves [...] clicking the grayed out card at the very end". Asked: "Toggle only"; "The followers don't have a hand of energy."
+- **What it does** (`js/cardfan.js`, `game.html`): in your round the fan shows one set: your hand, or the picked follower's ATTACK MOVES (its attacks and MOVE). A grey card at the end, ATTACK MOVES or TACTIC CARDS, switches. Tapping a follower's plate opens its attacks; YOU's opens your hand. Each set rises in card by card when shown. An attack with no picture of its own shows the creature's. `docs/INSTINCT-BATTLES.md` §9.8, THE SWITCH.
+- `js/cardfan.js`, `game.html`, `tests/cardfan.js`, `design/battle/fan-toggle-*.png`, `docs/INSTINCT-BATTLES.md`, `docs/DECISION-LOG.md`.
+- **Verified:** `tests/cardfan.js` (the switch both ways, the rise, the plates), `tests/cardbattle.js`; seen in a real browser at 1024 × 768. **Not playtested** on an iPad.
+
 ### Build `2026-11-17gl` · branch `claude/zen-cerf-3m8mq5` · three tactic cards' numbers; the equip rework's questions answered
 - **The ask** (the owner, 2026-12-05): "Prompt open questions now". Answered in three question boxes (`DECISION-LOG.md`, `DEALT-CARDS.md` §6.4.89).
 - **Built** (`js/cardbattle.js` `CARD_CHANCE`): **CRUSHING TIDE** hits every enemy for a quarter of the follower's power (half its basic hit, as its words say; it was half its power, a full basic hit). **VIRULENCE** and **TIDAL SURGE** cost 2, not 3 (1 of their element + 1 of any), and so are Refined, not Precision (a tactic card's rarity follows its cost). The robots of the Circuit play from the same table.
 - **Measured again** (`node tools/tactic-trial.js`, `design/tactic-trial.json`): CRUSHING TIDE 25 against 10 for the plain hit (+15; it was +30); VIRULENCE 52 against 41 over 4 rounds, for 2 energy.
 - **The equip rework** (`EQUIP-CARDS-REWORK.md`; nothing built): the electric two kept as BATTERY and SCAVENGER; a full drone ladder (HOVER, TARGET LOCK, HUNTER OPTICS, OVERCLOCK CHIP); water's two cards, CURRENT RIDER (a free second MOVE once each battle) and CRASHING WAVE; the Technician's RIPOSTE; the Mage's DYNAMO, SPLIT BOLT and LEY LINE; the cards battle-only; the cut now 30. The old "attack cards" question was already answered (§6.4.86) and is closed.
 - `js/cardbattle.js`, `tests/cardbattle.js`, `design/tactic-trial.json`, `docs/EQUIP-CARDS-REWORK.md`, `docs/INSTINCT-BATTLES.md`, `docs/DEALT-CARDS.md`, `docs/OPEN-QUESTIONS.md`, `docs/DECISION-LOG.md`.
-- **Verified:** `node tests/run.js cardbattle bundle bible balance catalog images engineplan circuit`, all passing (the card table's costs and rarities, VIRULENCE's and TIDAL SURGE's pay and leftovers, CRUSHING TIDE on every enemy). The full run has not been done for `gl`. **Not playtested.**
+- **Verified:** `node tests/run.js cardbattle bundle bible balance catalog images engineplan circuit`, all passing (the card table's costs and rarities, VIRULENCE's and TIDAL SURGE's pay and leftovers, CRUSHING TIDE on every enemy). The full run passed for `gl` (140 suites) before it went to main. **Not playtested.**
 
 ### Build `2026-11-17gk` · branch `claude/start-game-project-HSh7Z` · the class screen: choose the cube's four options
 - **The ask** (the owner, 2026-12-04: "the player gets to choose them [...] beforehand", "On the class screen", "Six, pick four"; 2026-12-05: "Next phase").
