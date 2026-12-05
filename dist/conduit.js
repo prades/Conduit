@@ -32173,6 +32173,8 @@ function cardBattleScreen() {
     }
     for (const c of cols)
         c.html = chips + c.html;
+    if (typeof cardFanSync === "function")
+        cardFanSync(E, cols.length ? cols[0].html : "", !(T0 && T0.who === "you" && cur));
     {
         const away = !(T0 && T0.who === "you" && cur), key = shown ? (shown === you ? "you" : shown.uid || "") + "|" + (_cb.round || 0) + "|" + _cb.acted.size : "";
         if (E.band && E.band.classList) {
@@ -32240,7 +32242,7 @@ function cardBattleScreen() {
 }
 let _cbDrag = null;
 function _cbDragStart(ev) {
-    const card = ev.target && ev.target.closest ? ev.target.closest(".cb-card") : null, col = card && card.closest(".cb-col"), f = col && col._f, T = _cb.turn;
+    const card = ev.target && ev.target.closest ? ev.target.closest(".cb-card") : null, col = card && card.closest(".cb-col"), f = (col && col._f) || (typeof cardFanUnit === "function" ? cardFanUnit(card) : null), T = _cb.turn;
     if (card && f && T && T.who === "you" && card.classList.contains("queued")) {
         ev.preventDefault();
         ev.stopPropagation();
@@ -34008,6 +34010,203 @@ function cardUltSays(f) { const fn = f && f.evolved ? CARD_ULT_SAYS[f.evolved] :
 catch (e) {
     return null;
 } }
+;
+/* js/cardfan.js */
+const CARD_FAN = {
+    w: 225, h: 315,
+    scale: 0.30,
+    min: 0.6, max: 0.9,
+    up: 1.24,
+    raise: 70,
+    span: 106,
+    tilt: 5,
+    drop: 6,
+    sink: 2,
+    gap: 0.6,
+    left: 240, right: 30,
+    tap: 8
+};
+function cardFanOn() { return typeof cardBattleDeckOn === "function" && cardBattleDeckOn() && !(typeof location !== "undefined" && /[?&]fan=off(&|$)/.test(location.search || "")); }
+let _cf = null;
+function cardFanUnit(card) { return card && card.closest && card.closest("#cbFan") && typeof _cbEls !== "undefined" && _cbEls ? _cbEls.popF || null : null; }
+function _cfCardOf(kind, id) {
+    if (kind === "energy")
+        return typeof energyCardOf === "function" ? energyCardOf(id) : null;
+    const t = kind === "block" ? "block" : kind === "chance" ? id : null;
+    return t && typeof tacticCardOf === "function" ? tacticCardOf(t) : null;
+}
+function _cfChipUnit(ch) { if (ch.hasAttribute("data-you"))
+    return typeof player !== "undefined" ? player : null; const sq = typeof _cb !== "undefined" && _cb.squad ? _cb.squad : []; return sq[+ch.getAttribute("data-i")] || null; }
+function _cfChipWords(ch, f) {
+    if (!f)
+        return "";
+    if (ch.hasAttribute("data-you")) {
+        const mx = typeof PLAYER_HITS === "number" ? PLAYER_HITS : 3, hp = Math.max(0, Math.min(mx, typeof health === "number" ? health : mx));
+        return hp + "/" + mx + " · YOUR HAND";
+    }
+    const n = typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(f).length : 0;
+    return "LV " + (f.level || 1) + " · " + Math.max(0, Math.round(f.health || 0)) + "/" + Math.round(f.maxHealth || 0) + " · " + (n ? n + " ENERGY" : "NO ENERGY");
+}
+function _cfChipCol(ch, f) {
+    if (ch.hasAttribute("data-you"))
+        return typeof classColour === "function" && typeof playerClassKey !== "undefined" ? classColour(playerClassKey) : "#ffe733";
+    return f && f.element && typeof energyColor === "function" ? energyColor(f.element) : "#19e6c1";
+}
+function cardFanSync(E, html, away) {
+    if (!E || !E.scr || typeof document === "undefined" || !document.createElement)
+        return;
+    const on = cardFanOn();
+    if (E.scr.classList)
+        E.scr.classList.toggle("cf-on", on);
+    if (!on) {
+        if (_cf && _cf.el && _cf.el.remove)
+            _cf.el.remove();
+        _cf = null;
+        return;
+    }
+    if (!_cf)
+        _cf = { el: null, key: "", up: null };
+    if (!_cf.el || !_cf.el.isConnected) {
+        const el = document.createElement("div");
+        el.id = "cbFan";
+        el.addEventListener("pointerdown", _cfDown);
+        el.addEventListener("click", _cfClick);
+        E.scr.appendChild(el);
+        _cf.el = el;
+        _cf.key = "";
+    }
+    if (_cf.el.classList)
+        _cf.el.classList.toggle("away", !!away);
+    const sq = (typeof _cb !== "undefined" && _cb.squad) || [], live = sq.map(f => f ? Math.round(f.health || 0) + ":" + (typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(f).length : 0) : "").join(",");
+    const key = html + "|" + live + "|" + (typeof innerWidth === "number" ? innerWidth + "x" + innerHeight : "");
+    if (_cf.key === key)
+        return;
+    _cf.key = key;
+    _cfBuild(html);
+}
+function _cfBuild(html) {
+    const el = _cf.el, t = document.createElement("template");
+    t.innerHTML = html || "";
+    const C = t.content;
+    if (!C || typeof C.querySelectorAll !== "function")
+        return;
+    el.textContent = "";
+    const sq = document.createElement("div");
+    sq.className = "cf-squad";
+    const deck = [...C.querySelectorAll(".cb-enh .cb-left")].map(e => (String(e.textContent).match(/^\d+/) || ["0"])[0]);
+    if (deck.length) {
+        const d = document.createElement("i");
+        d.className = "cf-deck";
+        d.textContent = "IN THE DECK · ENERGY " + deck[0] + (deck.length > 1 ? " · TACTICS " + deck[1] : "");
+        sq.appendChild(d);
+    }
+    for (const ch of C.querySelectorAll(".cb-chip")) {
+        const f = _cfChipUnit(ch), c = ch.cloneNode(true);
+        c.classList.add("cf-chip");
+        c.style.setProperty("--k", _cfChipCol(ch, f));
+        const w = document.createElement("small");
+        w.textContent = _cfChipWords(ch, f);
+        c.appendChild(w);
+        sq.appendChild(c);
+    }
+    el.appendChild(sq);
+    let i = 0;
+    for (const s of C.querySelectorAll(".cb-enh .cb-card")) {
+        const o = _cfCardOf(s.dataset.kind, s.dataset.id), d = s.cloneNode(!o);
+        d.classList.add("cf-card", "cf-hand");
+        d._cfKey = "h|" + s.dataset.kind + "|" + (s.dataset.id || "") + "|" + i++;
+        if (o && typeof _cdSlab === "function")
+            d.appendChild(_cdSlab(o));
+        else
+            d.classList.add("cf-plain");
+        const st = s.querySelector("small");
+        if (st && o) {
+            const r = document.createElement("i");
+            r.className = "cf-st";
+            r.textContent = st.textContent;
+            d.appendChild(r);
+        }
+        el.appendChild(d);
+    }
+    for (const s of C.querySelectorAll(".cb-card")) {
+        if (s.closest(".cb-enh"))
+            continue;
+        const d = s.cloneNode(true);
+        d.classList.add("cf-card", "cf-own");
+        d._cfKey = "o|" + s.dataset.kind + "|" + (s.dataset.id || "") + "|" + i++;
+        el.appendChild(d);
+    }
+    if (_cf.up && ![...el.children].some(c => c._cfKey === _cf.up))
+        _cf.up = null;
+    _cfLayout();
+}
+function _cfLayout() {
+    const el = _cf && _cf.el;
+    if (!el)
+        return;
+    const cs = [...el.children].filter(c => c.classList && c.classList.contains("cf-card")), n = cs.length;
+    if (!n)
+        return;
+    const F = CARD_FAN, W = typeof innerWidth === "number" ? innerWidth : 1024, H = typeof innerHeight === "number" ? innerHeight : 768;
+    const sc = Math.max(F.min, Math.min(F.max, H * F.scale / F.h)), cw = F.w * sc, x0 = F.left, x1 = W - F.right, avail = Math.max(cw, x1 - x0);
+    const own = cs.findIndex(c => c.classList.contains("cf-own")), pos = cs.map((c, i) => i + (own > 0 && i >= own ? F.gap : 0)), last = pos[n - 1];
+    const span = last > 0 ? Math.min(F.span, (avail - cw) / last) : 0, k = span / F.span, cx = (x0 + x1) / 2;
+    cs.forEach((c, i) => {
+        const t = pos[i] - last / 2, up = !!_cf.up && c._cfKey === _cf.up, s = up ? sc * F.up : sc;
+        const foot = up ? H - F.raise : H + F.sink + t * t * F.drop * k * k, rot = up ? 0 : t * F.tilt * k;
+        c.style.transform = "translate(" + Math.round(cx + t * span - F.w / 2) + "px," + Math.round(foot - F.h) + "px) rotate(" + rot.toFixed(2) + "deg) scale(" + s.toFixed(3) + ")";
+        c.style.zIndex = String(up ? 60 : 10 + i);
+        if (c.classList)
+            c.classList.toggle("cf-up", up);
+    });
+}
+function _cfDown(ev) {
+    const card = ev.target && ev.target.closest ? ev.target.closest(".cf-card") : null;
+    if (!card || !_cf)
+        return;
+    const was = _cf.up === card._cfKey;
+    _cf.up = was ? null : card._cfKey;
+    _cfLayout();
+    const x = ev.clientX, y = ev.clientY, pid = ev.pointerId;
+    const up = e => {
+        if (pid !== undefined && e.pointerId !== pid)
+            return;
+        window.removeEventListener("pointerup", up, true);
+        window.removeEventListener("pointercancel", up, true);
+        if (Math.hypot(e.clientX - x, e.clientY - y) < CARD_FAN.tap) {
+            if (typeof _cbDragCancel === "function")
+                _cbDragCancel();
+            return;
+        }
+        if (_cf) {
+            _cf.up = null;
+            _cfLayout();
+        }
+    };
+    if (typeof window !== "undefined" && window.addEventListener) {
+        window.addEventListener("pointerup", up, true);
+        window.addEventListener("pointercancel", up, true);
+    }
+    if (typeof _cbDragStart === "function")
+        _cbDragStart(ev);
+}
+function _cfClick(ev) {
+    const ch = ev.target && ev.target.closest ? ev.target.closest(".cf-chip") : null;
+    if (!ch || typeof planOn !== "function" || !planOn() || typeof _cb === "undefined" || _cb.playing)
+        return;
+    if (ch.hasAttribute("data-you")) {
+        if (typeof cardBattleDeckOn === "function" && cardBattleDeckOn() && typeof player !== "undefined" && player) {
+            _cb.popPick = player;
+            _cbRefresh();
+        }
+        return;
+    }
+    const f = (_cb.squad || [])[+ch.getAttribute("data-i")];
+    if (f && _cbAlive(f) && !_cb.acted.has(f)) {
+        _cb.popPick = f;
+        _cbRefresh();
+    }
+}
 ;
 /* js/coreframes.js */
 const CORE_FRAMES = { "box": [340, 270], "dpr": 2, "frames": ["shut", "peek", "open"], "variants": { "plain": { "sheet": "img/hud/core_plain.png", "form": 814, "cw": 264, "ch": 398, "ox": 264, "oy": 7, "frames": [{ "face": [[141.1, 91], [223.7, 92.2], [141.4, 151.1]], "centre": [199.6, 117.5], "lid": [197.6, 69.9], "vent": [257.8, 105.4], "guardSock": [148, 97.3], "stunSock": [146.8, 138], "top": [183.9, 74.6], "bottom": [183.7, 167], "guard": [95.2, 91.3], "stun": [97, 150.9], "guardUp": [100.9, 95.4], "emblemR": 17.792, "arcC": [199.8, 117.6], "arcR": 78.363, "arcFrom": 2.765, "arcSpan": 2.513 }, { "face": [[141.1, 91], [223.7, 92.2], [141.4, 151.1]], "centre": [199.6, 117.5], "lid": [197.6, 69.9], "vent": [257.8, 105.4], "guardSock": [148, 97.3], "stunSock": [146.8, 138], "top": [183.9, 74.6], "bottom": [183.7, 167], "guard": [156.3, 77.5], "stun": [109, 142.9], "guardUp": [95, 89.6], "emblemR": 17.25, "arcC": [199.8, 117.6], "arcR": 78.363, "arcFrom": 2.765, "arcSpan": 2.513 }, { "face": [[141.1, 91], [223.7, 92.2], [141.4, 151.1]], "centre": [199.6, 117.5], "lid": [197.6, 69.9], "vent": [257.8, 105.4], "guardSock": [148, 97.3], "stunSock": [146.8, 138], "top": [183.9, 74.6], "bottom": [183.7, 167], "guard": [243.4, 66.2], "stun": [128.2, 136.1], "guardUp": [100, 84.2], "emblemR": 19.192, "arcC": [199.8, 117.6], "arcR": 78.363, "arcFrom": 2.765, "arcSpan": 2.513 }] }, "machinegun": { "sheet": "img/hud/core_machinegun.png", "form": 840, "cw": 357, "ch": 412, "ox": 171, "oy": 7, "frames": [{ "face": [[141.1, 91], [223.7, 92.2], [141.4, 151.1]], "centre": [199.6, 117.5], "lid": [197.6, 69.9], "vent": [257.8, 105.4], "guardSock": [148, 97.3], "stunSock": [146.8, 138], "top": [183.9, 74.6], "bottom": [183.7, 167], "guard": [95.2, 91.3], "stun": [97, 150.9], "guardUp": [100.9, 95.4], "emblemR": 17.792, "arcC": [199.8, 117.6], "arcR": 78.363, "arcFrom": 2.765, "arcSpan": 2.513 }, { "face": [[141.1, 91], [223.7, 92.2], [141.4, 151.1]], "centre": [199.6, 117.5], "lid": [197.6, 69.9], "vent": [257.8, 105.4], "guardSock": [148, 97.3], "stunSock": [146.8, 138], "top": [183.9, 74.6], "bottom": [183.7, 167], "guard": [156.3, 77.5], "stun": [109, 142.9], "guardUp": [95, 89.6], "emblemR": 17.25, "arcC": [199.8, 117.6], "arcR": 78.363, "arcFrom": 2.765, "arcSpan": 2.513 }, { "face": [[141.1, 91], [223.7, 92.2], [141.4, 151.1]], "centre": [199.6, 117.5], "lid": [197.6, 69.9], "vent": [257.8, 105.4], "guardSock": [148, 97.3], "stunSock": [146.8, 138], "top": [183.9, 74.6], "bottom": [183.7, 167], "guard": [243.4, 66.2], "stun": [128.2, 136.1], "guardUp": [100, 84.2], "emblemR": 19.192, "arcC": [199.8, 117.6], "arcR": 78.363, "arcFrom": 2.765, "arcSpan": 2.513 }] }, "laser": { "sheet": "img/hud/core_laser.png", "form": 844, "cw": 365, "ch": 409, "ox": 163, "oy": 7, "frames": [{ "face": [[141.1, 91], [223.7, 92.2], [141.4, 151.1]], "centre": [199.6, 117.5], "lid": [197.6, 69.9], "vent": [257.8, 105.4], "guardSock": [148, 97.3], "stunSock": [146.8, 138], "top": [183.9, 74.6], "bottom": [183.7, 167], "guard": [95.2, 91.3], "stun": [97, 150.9], "guardUp": [100.9, 95.4], "emblemR": 17.792, "arcC": [199.8, 117.6], "arcR": 78.363, "arcFrom": 2.765, "arcSpan": 2.513 }, { "face": [[141.1, 91], [223.7, 92.2], [141.4, 151.1]], "centre": [199.6, 117.5], "lid": [197.6, 69.9], "vent": [257.8, 105.4], "guardSock": [148, 97.3], "stunSock": [146.8, 138], "top": [183.9, 74.6], "bottom": [183.7, 167], "guard": [156.3, 77.5], "stun": [109, 142.9], "guardUp": [95, 89.6], "emblemR": 17.25, "arcC": [199.8, 117.6], "arcR": 78.363, "arcFrom": 2.765, "arcSpan": 2.513 }, { "face": [[141.1, 91], [223.7, 92.2], [141.4, 151.1]], "centre": [199.6, 117.5], "lid": [197.6, 69.9], "vent": [257.8, 105.4], "guardSock": [148, 97.3], "stunSock": [146.8, 138], "top": [183.9, 74.6], "bottom": [183.7, 167], "guard": [243.4, 66.2], "stun": [128.2, 136.1], "guardUp": [100, 84.2], "emblemR": 19.192, "arcC": [199.8, 117.6], "arcR": 78.363, "arcFrom": 2.765, "arcSpan": 2.513 }] }, "mech": { "sheet": "img/hud/core_mech.png", "form": 842, "cw": 469, "ch": 516, "ox": 149, "oy": 19, "frames": [{ "face": [[141.1, 97], [223.6, 98.6], [141.4, 157]], "centre": [199.6, 123.2], "lid": [197.6, 75.7], "vent": [257.7, 111.4], "guardSock": [148, 102.9], "stunSock": [146.8, 143.5], "top": [183.9, 80.8], "bottom": [183.7, 173], "guard": [95.3, 96.9], "stun": [97.1, 156.4], "guardUp": [100.9, 101.6], "emblemR": 17.762, "arcC": [199.8, 117.6], "arcR": 78.363, "arcFrom": 2.765, "arcSpan": 2.513 }, { "face": [[141.1, 97], [223.6, 98.6], [141.4, 157]], "centre": [199.6, 123.2], "lid": [197.6, 75.7], "vent": [257.7, 111.4], "guardSock": [148, 102.9], "stunSock": [146.8, 143.5], "top": [183.9, 80.8], "bottom": [183.7, 173], "guard": [156.4, 97.3], "stun": [109.1, 153.4], "guardUp": [95.1, 101.2], "emblemR": 17.177, "arcC": [199.8, 117.6], "arcR": 78.363, "arcFrom": 2.765, "arcSpan": 2.513 }, { "face": [[141.1, 97], [223.6, 98.6], [141.4, 157]], "centre": [199.6, 123.2], "lid": [197.6, 75.7], "vent": [257.7, 111.4], "guardSock": [148, 102.9], "stunSock": [146.8, 143.5], "top": [183.9, 80.8], "bottom": [183.7, 173], "guard": [243, 101], "stun": [128.3, 151.2], "guardUp": [100.2, 100.9], "emblemR": 19.047, "arcC": [199.8, 117.6], "arcR": 78.363, "arcFrom": 2.765, "arcSpan": 2.513 }] }, "labcoat": { "sheet": "img/hud/core_labcoat.png", "form": 843, "cw": 322, "ch": 485, "ox": 233, "oy": 7, "frames": [{ "face": [[141.1, 91], [223.7, 92.2], [141.4, 151.1]], "centre": [199.6, 117.5], "lid": [197.6, 69.9], "vent": [257.8, 105.4], "guardSock": [148, 97.3], "stunSock": [146.8, 138], "top": [183.9, 74.6], "bottom": [183.7, 167], "guard": [95.2, 91.3], "stun": [97, 150.9], "guardUp": [100.9, 95.4], "emblemR": 17.792, "arcC": [199.8, 117.6], "arcR": 78.363, "arcFrom": 2.765, "arcSpan": 2.513 }, { "face": [[141.1, 91], [223.7, 92.2], [141.4, 151.1]], "centre": [199.6, 117.5], "lid": [197.6, 69.9], "vent": [257.8, 105.4], "guardSock": [148, 97.3], "stunSock": [146.8, 138], "top": [183.9, 74.6], "bottom": [183.7, 167], "guard": [156.3, 77.5], "stun": [109, 142.9], "guardUp": [95, 89.6], "emblemR": 17.25, "arcC": [199.8, 117.6], "arcR": 78.363, "arcFrom": 2.765, "arcSpan": 2.513 }, { "face": [[141.1, 91], [223.7, 92.2], [141.4, 151.1]], "centre": [199.6, 117.5], "lid": [197.6, 69.9], "vent": [257.8, 105.4], "guardSock": [148, 97.3], "stunSock": [146.8, 138], "top": [183.9, 74.6], "bottom": [183.7, 167], "guard": [243.4, 66.2], "stun": [128.2, 136.1], "guardUp": [100, 84.2], "emblemR": 19.192, "arcC": [199.8, 117.6], "arcR": 78.363, "arcFrom": 2.765, "arcSpan": 2.513 }] } } };

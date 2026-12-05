@@ -1,0 +1,125 @@
+// THE FAN (js/cardfan.js; docs/INSTINCT-BATTLES.md §9.8; the owner, 2026-12-05: "I like number one fan", the level indicator moved to the left): with the deck, in your round,
+// the hand as giant cards fanned along the bottom, the squad's chips stacked at the left; a tap raises a card, a drag plays it as the pop-up's cards are played; ?fan=off the pop-up as it was.
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { execFileSync } = require('child_process');
+const ROOT = path.join(__dirname, '..');
+const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+
+let failures = 0;
+function group(n) { console.log('\n' + n); }
+function check(name, fn) { try { fn(); console.log('  ok   ' + name); } catch (e) { failures++; console.log('  FAIL ' + name + ' — ' + e.message); } }
+function ok(c, m) { if (!c) throw new Error(m); }
+function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`); }
+
+function findChromium() {
+    const fromEnv = process.env.CHROMIUM_PATH; if (fromEnv && fs.existsSync(fromEnv)) return fromEnv;
+    const base = process.env.PLAYWRIGHT_BROWSERS_PATH || '/opt/pw-browsers'; let dirs = [];
+    try { dirs = fs.readdirSync(base); } catch (e) { return null; }
+    for (const d of dirs.filter(d => d.startsWith('chromium')).sort().reverse()) for (const rel of ['chrome-headless-shell-linux64/chrome-headless-shell', 'chrome-linux/headless_shell', 'chrome-linux/chrome', 'chrome-linux64/chrome']) { const p = path.join(base, d, rel); if (fs.existsSync(p)) return p; }
+    for (const p of ['/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome']) if (fs.existsSync(p)) return p;
+    return null;
+}
+// the game's page in a real browser at an old iPad's size (software WebGL), as tests/testchamber.js runs it; its result is a hidden block (a page that leaves none is run once more)
+function realPage(query, post) { const r = onePage(query, post); return r && r.none ? onePage(query, post) : r; }
+function onePage(query, post) {
+    const bin = findChromium(); if (!bin) return null;
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cf-')), file = path.join(dir, 'game.html'), prof = path.join(dir, 'profile');
+    fs.writeFileSync(file, rd('game.html').replace(/<head>/i, '<head><base href="file://' + ROOT + '/">').replace(/<\/body>/i, () => '<script>' + post + '</script></body>')); let dom = '';
+    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--allow-file-access-from-files', '--user-data-dir=' + prof, '--window-size=1024,768', '--virtual-time-budget=60000', '--dump-dom', 'file://' + file + '?' + query], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 240000, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = String(e.stdout || ''); }
+    try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}
+    const m = dom.match(/<pre id="__tc"[^>]*>([\s\S]*?)<\/pre>/); return m ? JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')) : { none: true };
+}
+// a battle in the test chamber with the deck, opened on your round with a hand of FIRE and ICE, HEAVY BLOW, FOCUS, SEEP and BLOCK; then `body` (it fills `out`)
+const BATTLE = body => `window.__errs = []; window.addEventListener('error', function (e) { window.__errs.push(String(e.message)); });
+(function wait(n) {
+  var ready = typeof STARTUP !== 'undefined' && (STARTUP.state === 'done' || STARTUP.state === 'failed') && typeof VIEW3D !== 'undefined' && (VIEW3D.state === 'ready' || VIEW3D.state === 'failed');
+  if (!ready && n < 1200) return setTimeout(function () { wait(n + 1); }, 100);
+  var out = { start: typeof STARTUP !== 'undefined' ? STARTUP.state : 'none', view: VIEW3D.state };
+  try { gameState.running = true; if (typeof dialogueClear === 'function') dialogueClear(); CARD_BATTLE.deck = true;
+    var V = VIEW3D.view, step = function (k) { for (var i = 0; i < k; i++) { if (V && V.dry) V.dry(true); _simStep(false); } };
+    var es = testChamberEnemy({ species: 'ant', cls: 'worker', level: 1, n: 2 }), a = es[0]; player.x = player.targetX = a.x - 2.5; player.y = player.targetY = a.y;
+    out.chose = cardBattleChoose(a); for (var i = 0; i < 900 && !(cardBattleActive() && _cb.turn && _cb.turn.who === 'you'); i++) step(1);
+    var calm = document.createElement('style'); calm.textContent = '#cbScreen #cbFan .cf-card { transition: none !important; }'; document.head.appendChild(calm);   /* (where a card stands, not where it is easing to) */
+    _cb.en.hand = ['fire', 'ice']; _cb.tc.hand = ['heavy_blow', 'focus', 'seep', 'block']; _cb.popPick = player; step(2); cardBattleScreen();
+    var Q = function (s) { return document.querySelector(s); }, QA = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+    var mid = function (el) { var r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + Math.min(60, r.height / 2)]; };
+    var ptr = function (type, at, el) { (el || document.elementFromPoint(at[0], at[1]) || document.body).dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, isPrimary: true, clientX: at[0], clientY: at[1] })); };
+    var card = function (id) { return QA('#cbFan .cf-card').filter(function (c) { return c.dataset.id === id || (id === 'block' && c.dataset.kind === 'block'); })[0]; };
+    ${body}
+  } catch (e) { out.threw = String(e && e.stack || e).slice(0, 600); }
+  out.errs = window.__errs.slice(0, 6); var pre = document.createElement('pre'); pre.id = '__tc'; pre.style.display = 'none'; pre.textContent = JSON.stringify(out); document.body.appendChild(pre);
+})(0);`;
+
+(async () => {
+    group('THE CODE');
+    check('js/cardfan.js is loaded after the battle\'s code; cardBattleScreen hands it the column it made and whether it is away; a card of the fan is the one shown\'s when it is lifted', () => {
+        const h = rd('game.html'), c = rd('js/cardbattle.js'), f = rd('js/cardfan.js');
+        ok(h.indexOf('src="js/cardfan.js') > h.indexOf('src="js/cardbattle.js') && h.indexOf('src="js/cardfan.js') > h.indexOf('src="js/cardsui.js'), 'the load order');
+        ok(/if \(typeof cardFanSync === "function"\) cardFanSync\(E, cols\.length \? cols\[0\]\.html : "", !\(T0 && T0\.who === "you" && cur\)\);/.test(c), 'the fan made from the pop-up\'s column');
+        ok(/f = \(col && col\._f\) \|\| \(typeof cardFanUnit === "function" \? cardFanUnit\(card\) : null\)/.test(c), 'a card of the fan lifted as the pop-up\'s');
+        ok(/function cardFanOn\(\) \{ return typeof cardBattleDeckOn === "function" && cardBattleDeckOn\(\) && !\(typeof location !== "undefined" && \/\[\?&\]fan=off/.test(f), 'on with the deck, ?fan=off off');
+        ok(/_cdSlab\(o\)/.test(f) && /energyCardOf\(id\)/.test(f) && /tacticCardOf\(t\)/.test(f), 'the hand drawn as the CARDS screen\'s cards');
+    });
+    check('its look: the pop-up hidden under it, its place kept; the cards\' faces are the CARDS screen\'s, flat; the rarity chip and the ENERGY tab on the left edge', () => {
+        const h = rd('game.html');
+        ok(/#cbScreen\.cf-on \.cb-band \{ visibility: hidden; \}/.test(h), 'the pop-up hidden, its place kept');
+        ok(/:is\(#cardsRoot, #cardPick, #cbFan\) \.cd-art \{/.test(h) && /#cbScreen #cbFan \.cf-hand \.cd-slab \{ transform: none;/.test(h), 'the card\'s face, untilted');
+        ok(/#cbScreen #cbFan \.cd-face > \.cd-chip \{ left: -4px; right: auto;/.test(h) && /#cbScreen #cbFan \.cd-face > \.cd-chip\.en\.tab \{ left: -14px; right: auto;/.test(h), 'the chip and the tab on the left');
+    });
+
+    group('IN A REAL BROWSER (an old iPad\'s 1024 x 768)');
+    const R = realPage('dev&testchamber&engine=3d&battles=cards&instinct', BATTLE(`
+    var F = Q('#cbFan'); out.fan = !!F; out.on = Q('#cbScreen').classList.contains('cf-on'); out.band = getComputedStyle(Q('#cbScreen .cb-band')).visibility;
+    out.cards = QA('#cbFan .cf-card').map(function (c) { return c.dataset.kind + ':' + (c.dataset.id || '') + (c.classList.contains('ready') ? '+' : '-'); }).join(' ');
+    out.faces = QA('#cbFan .cf-hand').filter(function (c) { return c.querySelector('.cd-card .cd-face'); }).length;
+    out.chips = QA('#cbFan .cf-chip').map(function (c) { return c.textContent.replace(/\\s+/g, ' ').trim(); });
+    out.chipNow = (Q('#cbFan .cf-chip.now') || {}).textContent || '';
+    var side = function (sel) { var ch = Q(sel); if (!ch) return null; var a = ch.getBoundingClientRect(), fc = ch.closest('.cd-face').getBoundingClientRect(); return Math.abs(a.left - fc.left) < Math.abs(a.right - fc.right) ? 'left' : 'right'; };
+    out.rarity = side('#cbFan .cf-hand.cb-tc .cd-face > .cd-chip'); out.tab = side('#cbFan .cf-hand.cb-en .cd-face > .cd-chip.en.tab');
+    var cs = QA('#cbFan .cf-card'), r = cs.map(function (c) { return c.getBoundingClientRect(); });
+    out.big = Math.round(Math.min.apply(null, r.map(function (b) { return b.height; }))); out.inScreen = r.every(function (b) { return b.bottom > 700 && b.top > 400; });
+    out.order = r.every(function (b, i) { return i === 0 || b.left > r[i - 1].left; }); out.middleHigher = r[2].top < r[0].top && r[3].top < r[5].top;
+    out.st = QA('#cbFan .cf-st').map(function (e) { return e.textContent; }).join(' / ');
+    // a tap on FOCUS: it rises, straight, and nothing is played
+    var fc = card('focus'), at = mid(fc), h0 = _cb.tc.hand.join(); ptr('pointerdown', at, fc); ptr('pointerup', at); step(1);
+    out.tapUp = card('focus').classList.contains('cf-up'); out.tapStraight = /rotate\\(0(\\.0+)?deg\\)/.test(card('focus').style.transform); out.tapKept = _cb.tc.hand.join() === h0; out.tapNoDrag = _cbDrag === null;
+    out.tapHigher = card('focus').getBoundingClientRect().top < card('seep').getBoundingClientRect().top - 60;
+    // ICE dragged onto the Mage's chip: the Mage has it, the hand has it no more
+    var mage = (_cb.squad || []).findIndex(function (f) { return f.role === 'sniper'; }), ice = card('ice'), from = mid(ice), chip = QA('#cbFan .cf-chip').filter(function (c) { return c.getAttribute('data-i') === String(mage); })[0], to = mid(chip);
+    ptr('pointerdown', from, ice); for (var k = 1; k <= 6; k++) ptr('pointermove', [from[0] + (to[0] - from[0]) * k / 6, from[1] + (to[1] - from[1]) * k / 6]); ptr('pointerup', to);
+    out.mageEnergy = cardBattleEnergyOf(_cb.squad[mage]).join(); out.handAfter = _cb.en.hand.join(); step(2); cardBattleScreen();
+    out.mageChip = (QA('#cbFan .cf-chip').filter(function (c) { return c.getAttribute('data-i') === String(mage); })[0] || {}).textContent || '';
+    // the Brawler's chip tapped: it is shown, its own cards at the fan's right end
+    var bi = (_cb.squad || []).findIndex(function (f) { return f.role === 'brawler'; }); var bch = QA('#cbFan .cf-chip').filter(function (c) { return c.getAttribute('data-i') === String(bi); })[0]; bch.click(); step(2); cardBattleScreen();
+    out.shown = _cbEls.popF === _cb.squad[bi]; out.own = QA('#cbFan .cf-own').map(function (c) { return c.dataset.kind; }).join(); out.ownLast = QA('#cbFan .cf-card').slice(-1)[0].classList.contains('cf-own');
+    // YOU tapped: back to your hand, no own cards (the null class has none)
+    Q('#cbFan .cf-chip[data-you]').click(); step(2); cardBattleScreen(); out.back = _cbEls.popF === player;
+    // END TURN: the round plays out, the fan goes away
+    out.ordered = cardBattlePlay(_cb.squad[bi], 'basic', null, a); out.ended = cardBattleEndTurn(); out.endWho = []; for (var j = 0; j < 400 && !(_cb.turn && _cb.turn.who !== 'you'); j++) step(1); out.endWho = _cb.turn && _cb.turn.who; cardBattleScreen(); out.away = Q('#cbFan').classList.contains('away'); out.bandAway = Q('#cbScreen .cb-band').classList.contains('away');`));
+    if (!R) console.log('  (no Chromium here: the real-browser checks are skipped)');
+    else {
+        check('the page started, the battle opened on your round, nothing threw', () => { same(R.threw, undefined, 'threw'); same(R.chose, true, 'the battle'); same((R.errs || []).length, 0, 'page errors: ' + (R.errs || []).join(' | ')); });
+        check('the fan is on and the pop-up hidden; the hand is six big cards, each a CARDS-screen face, in order, fanned (the middle higher), in the bottom of the screen', () => {
+            same(R.fan && R.on, true, 'the fan'); same(R.band, 'hidden', 'the pop-up');
+            same(R.cards, 'energy:fire+ energy:ice+ chance:heavy_blow- chance:focus+ chance:seep- block:+', 'the cards (+ ready, - not now)'); same(R.faces, 6, 'faces');
+            ok(R.big >= 200, 'giant: ' + R.big + ' points high'); same(R.inScreen, true, 'in the bottom of the screen'); same(R.order, true, 'left to right'); same(R.middleHigher, true, 'fanned');
+            ok(/0\/2 ENERGY/.test(R.st) && /FREE/.test(R.st), 'what each asks, over its top: ' + R.st);
+        });
+        check('the rarity chip and the ENERGY tab are on each card\'s left edge (the owner: "moved to the left")', () => { same(R.rarity, 'left', 'the rarity chip'); same(R.tab, 'left', 'the ENERGY tab'); });
+        check('the squad\'s chips stacked at the left with their words; YOU first and shown', () => {
+            same(R.chips.length, 4, 'chips'); ok(/^YOU.*YOUR HAND/.test(R.chips[0]), 'YOU: ' + R.chips[0]); ok(R.chips.slice(1).every(c => /LV \d+ · \d+\/\d+ · NO ENERGY/.test(c)), 'the followers: ' + R.chips.join(' | ')); ok(/^YOU/.test(R.chipNow), 'shown: ' + R.chipNow);
+        });
+        check('a tap on a card raises it straight above the others, and nothing is played', () => { same(R.tapUp, true, 'risen'); same(R.tapStraight, true, 'straight'); same(R.tapHigher, true, 'above'); same(R.tapKept, true, 'the hand kept'); same(R.tapNoDrag, true, 'no drag left'); });
+        check('an energy card dragged onto a follower\'s chip goes on that follower; its chip says so', () => { same(R.mageEnergy, 'ice', 'the Mage\'s energy'); same(R.handAfter, 'fire', 'the hand'); ok(/1 ENERGY/.test(R.mageChip), 'the chip: ' + R.mageChip); });
+        check('a follower\'s chip tapped shows it: its own cards join the fan at the right end; YOU tapped comes back; out of your round the fan goes away', () => {
+            same(R.shown, true, 'shown'); same(R.own, 'basic,move,walk', 'its own cards'); same(R.ownLast, true, 'at the right end'); same(R.back, true, 'YOU'); same(R.away, true, 'away (ordered ' + R.ordered + ', ended ' + R.ended + ', ' + R.endWho + ', the pop-up ' + R.bandAway + ')'); same(R.bandAway, true, 'the pop-up away too');
+        });
+    }
+    const OFF = realPage('dev&testchamber&engine=3d&battles=cards&instinct&fan=off', BATTLE(`out.fan = !!Q('#cbFan'); out.on = Q('#cbScreen').classList.contains('cf-on'); out.band = getComputedStyle(Q('#cbScreen .cb-band')).visibility; out.strip = QA('#cbScreen .cb-band .cb-enh .cb-card').length;`));
+    if (OFF) check('?fan=off: the pop-up as it was (its strip of small cards), no fan', () => { same(OFF.threw, undefined, 'threw'); same(OFF.fan, false, 'a fan'); same(OFF.on, false, 'cf-on'); same(OFF.band, 'visible', 'the pop-up'); same(OFF.strip, 6, 'the strip\'s cards'); });
+
+    console.log('\n' + (failures ? failures + ' FAILED' : 'all passed'));
+    process.exit(failures ? 1 : 0);
+})();
