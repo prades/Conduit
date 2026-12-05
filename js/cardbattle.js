@@ -350,15 +350,18 @@ function _cbLayout() {
     if (room && !mc) { let bd = Infinity; for (const c of (_cbHexesOf(room, fx, fy) || { cells: [] }).cells) { const d = Math.hypot(c[0] - (fx + player.x) / 2, c[1] - (fy + player.y) / 2); if (d < bd) { bd = d; mc = c; } } }   // (a room's cells are its walkable tiles: js/party.js partyRoomCells)
     if (!mc) return;
     const cx = mc[0], cy = mc[1];   // (the middle on a hex)
-    let best = null;
-    for (const gap of [CARD_BATTLE.lineGap, 1]) {   // (a room too narrow for the line: the two sides closer to the middle)
-    if (best && best.cost < 99) break;
-    for (const [ux, uy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    // THE FORMATION'S GRID (js/battleformations.js; the owner, 2026-12-05: "that's the way they will spawn inside of a battle"): one it places wants the hex its grid hex stands for, its column
+    // that many back from the front of your side (the front, where a TANK's opening stance starts) and its row that many to the side, `sg` the side the camera looks from (the grid's top row away
+    // from it); the line's own fallbacks after (a hex the room has not got: the nearest free one)
+    const cellOf = f => typeof formationCell === "function" ? formationCell(f) : null;
+    const place = (ux, uy, gap, sg) => {
         const vx = -uy, vy = ux, want = [], used = new Set(), cols = new Set(), out = [];
-        const up = f => _cbUpFront(f) && !(typeof formationPlaces === "function" && formationPlaces(f)), fwd = squad.filter(up), rest = squad.filter(f => !up(f)),   /* (one the formation in use places stands where it places it, not up front: js/battleformations.js) */ side = i => i === 1 ? 1 : i === 2 ? -1 : i === 3 ? 2 : i === 4 ? -2 : 0;
-        fwd.forEach((f, i) => want.push([f, -1, Math.max(0, gap - CARD_BATTLE.upFront), side(i), true]));   // (THE OPENING STANCE, §2.53: up front, side by side in their row)
+        const up = f => _cbUpFront(f) && !cellOf(f), grid = squad.filter(cellOf), fwd = squad.filter(up), rest = squad.filter(f => !up(f) && !cellOf(f)),   /* (one the formation in use places stands where it places it, not up front: js/battleformations.js) */ side = i => i === 1 ? 1 : i === 2 ? -1 : i === 3 ? 2 : i === 4 ? -2 : 0;
+        const front = Math.max(0, gap - CARD_BATTLE.upFront); let back = gap + rest.length;
+        grid.forEach(f => { const c = cellOf(f); want.push([f, -1, front + c.d, c.s * sg, true]); back = Math.max(back, front + c.d + 1); });
+        fwd.forEach((f, i) => want.push([f, -1, front, side(i), true]));   // (THE OPENING STANCE, §2.53: up front, side by side in their row)
         rest.forEach((f, i) => want.push([f, -1, gap + i, side(i)]));
-        want.push([player, -1, gap + rest.length, 0]);
+        want.push([player, -1, back, 0]);
         foes.forEach((a, i) => want.push([a, 1, gap + i, i === 1 ? -1 : i === 2 ? 1 : 0]));
         let cost = 0;
         for (const [a, side, du0, dv0, row] of want) {
@@ -373,10 +376,19 @@ function _cbLayout() {
             used.add(cardHexKey(got[0][0], got[0][1])); cols.add(got[1]); cost += got[2]; out.push([a, got[0][0], got[0][1]]);
         }
         cost += (1 - (ux * wx + uy * wy) / L) * 2;   // (the way you face the enemies, other things equal)
-        if (!best || cost < best.cost) best = { cost, ux, uy, out, gap };
-    }
+        return { cost, ux, uy, out, gap };
+    };
+    let best = null;
+    for (const gap of [CARD_BATTLE.lineGap, 1]) {   // (a room too narrow for the line: the two sides closer to the middle)
+        if (best && best.cost < 99) break;
+        for (const [ux, uy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const b = place(ux, uy, gap, 1); if (!best || b.cost < best.cost) best = b; }
     }
     if (!best) return;
+    // the camera's side of the line: the one with less in the way (a server rack, a wall) between it and the fighters; even, the nearer turn (view3d/gameview.js)
+    let camSg = 0; const camF = typeof facilitySolidAt === "function" && typeof _fp !== "undefined" && _fp && _fp.F ? _fp.F : null;
+    if (camF) { const score = sgn => { const px = -best.uy * sgn, py = best.ux * sgn; let n = 0; for (const [, x, y] of best.out) for (let t = 1; t <= 4; t++) { const qx = x + px * t, qy = y + py * t; if (facilitySolidAt(qx, qy, camF) || (typeof facilityRoomAt === "function" && !facilityRoomAt(qx, qy, camF))) n += 5 - t; } return n; };
+        const a = score(1), b = score(-1); if (a !== b) camSg = a < b ? 1 : -1; }
+    if (camSg === -1 && squad.some(f => { const c = cellOf(f); return c && c.s; })) { const b = place(best.ux, best.uy, best.gap, -1); if (b.cost < 99 || best.cost >= 99) best = b; }   // (the camera on the other side: the grid's rows the other way round, so its top row is still the far one)
     for (const [a, x, y] of best.out) _cb.slots.set(a, { x, y });
     // the room too small for the whole line: the rest on the nearest free tiles of the room (one each)
     if (room) {
@@ -388,11 +400,7 @@ function _cbLayout() {
     { let lo = Infinity, hi = -Infinity; for (const [, x, y] of best.out) { const u = (x - cx) * best.ux + (y - cy) * best.uy; lo = Math.min(lo, u); hi = Math.max(hi, u); }
       const tpx = (typeof TILE_W !== "undefined" ? TILE_W : 64) * Math.SQRT2, W = typeof canvas !== "undefined" && canvas.width ? canvas.width : 1180;
       _cb.lay.zoom = Math.max(CARD_BATTLE.zoomMin, Math.min(CARD_BATTLE.zoom, CARD_BATTLE.fit * W / ((hi - lo + 2) * tpx))); }
-    // the camera's side of the line: the one with less in the way (a server rack, a wall) between it and the fighters; even, the nearer turn (view3d/gameview.js)
-    if (typeof facilitySolidAt === "function" && typeof _fp !== "undefined" && _fp && _fp.F) {
-        const F = _fp.F, score = sgn => { const px = -best.uy * sgn, py = best.ux * sgn; let n = 0; for (const [, x, y] of best.out) for (let t = 1; t <= 4; t++) { const qx = x + px * t, qy = y + py * t; if (facilitySolidAt(qx, qy, F) || (typeof facilityRoomAt === "function" && !facilityRoomAt(qx, qy, F))) n += 5 - t; } return n; };
-        const a = score(1), b = score(-1); if (a !== b) { const sg = a < b ? 1 : -1; _cb.lay.dir = Math.atan2(best.ux * sg, -best.uy * sg); }
-    }
+    if (camSg) _cb.lay.dir = Math.atan2(best.ux * camSg, -best.uy * camSg);   // (the camera's side, found above)
     _cbCentre();
 }
 // THE FRONT LINE (§2.40) lined up: your squad in the formation's order (js/formation.js, the owner, 2026-11-10: "put the brawlers in front of the player ... put the mage behind"): Brawlers
