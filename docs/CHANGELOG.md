@@ -10,6 +10,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - `js/cardbattle.js` (`_cbEnHandPays`, `_cbOrder`, `cardBattleCards`), `js/cardfan.js` (the long band), `game.html` (its face); `docs/INSTINCT-BATTLES.md` §2.7, §3, §9.14, §11.15 and 16; `docs/FACILITY-CIRCUIT.md` §4 RI (the robots' gap).
 - **Verified:** `tests/cardfan.js`, THE ATTACKS TOO (a real browser), and the suites it touches. Paying the follower's energy first is the agent's reading, provisional. Not playtested on an iPad.
 
+### Build `2026-11-17gq` · branch `claude/start-game-project-HSh7Z` · drag the roster plate to move
+- **The ask** (the owner, 2026-12-05): "drag the roster card to the tile that you want it to go, and it will light up all the tiles that the creature can go to"; then "Remove the card".
+- **What it does:** in a battle, a follower's roster plate dragged out of the roster lights every tile it can reach this round; let go on one and that is its move. The MOVE card no longer shows in the hand. `docs/INSTINCT-BATTLES.md` §9.14.
+- `js/cardbattle.js`, `js/cardfan.js`, `js/cardshapes.js`, `game.html`, `tests/cardbattle.js`, docs.
+- **Verified:** `tests/cardbattle.js`; seen in a real browser. **Not playtested.**
 ### Build `2026-11-17go` · branch `claude/friendly-thompson-w581x0` · the hand pays for a tactic card too, and a placed tactic card can be taken back
 - **The asks** (the owner, 2026-12-05): "whenever you're in a card battle and you have one energy on a follower and one energy in your hand, the card, the tactic card, should light up and use your energy if it's equipped or if it's used on a follower"; then "make it to where you can refund your tactic cards if you decide you don't want to use them. So whenever you use them on a follower, you then see it in the followers little action menu, and you can refresh it or refund it there, and the energy spent on it this turn will be returned to the hand."
 - **The hand pays too:** a tactic card's cost is paid from the follower's energy and the hand's energy cards together; the card lights when the two cover it and says `2 ENERGY · 1 FROM HAND`. A cost of 3 finds its own element's card in either. A follower's own Secondary and Ultimate still pay from its own energy alone.

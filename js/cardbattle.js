@@ -2324,6 +2324,24 @@ function _cbDragStart(ev) {
     _cbDrag.pid = ev.pointerId;
     if (typeof window !== "undefined" && window.addEventListener) { window.addEventListener("pointermove", _cbDragMove, true); window.addEventListener("pointerup", _cbDragEnd, true); window.addEventListener("pointercancel", _cbDragCancel, true); }
 }
+// DRAG THE ROSTER PLATE TO MOVE (the owner, 2026-12-05: "whenever you want to move your creature, it's all you have to do is drag the roster card to the tile that you want it to go, and it will
+// light up all the tiles that the creature can go to whenever you start to drag"; then, of the MOVE card: "Remove the card"; build 2026-11-17gq): a follower's plate in the fan (js/cardfan.js), pressed
+// and moved, is lifted as its MOVE card was: every hex it can walk to this round lit (js/cardshapes.js _csDrawWalk), the one under the finger gold; let go there, it is its MOVE order. Only in your
+// round, nothing being played out, the follower still with its action and a pace. The MOVE card itself is no longer shown in the fan (the order is the same).
+function cardBattleDragUnit(ev, f, el) {
+    const T = _cb.turn; if (!T || T.who !== "you" || _cb.playing || !f || !_cbAlive(f) || _cbSquad().indexOf(f) < 0 || (typeof player !== "undefined" && f === player)) return false;
+    const mv = cardBattleCards(f).find(c => c.kind === "walk"); if (!mv || !mv.ready) return false;
+    _cbDragCancel();
+    const t = _cbTilePx(), w = Math.round(t * 1.1), h = w, g = document.createElement("div"); g.className = "cb-plate-ghost";   // (what is lifted: the follower's picture in a hexagon, as on its plate)
+    { const src = el && el.querySelector ? el.querySelector(".cf-pic canvas, canvas") : null, cv = document.createElement("canvas"); cv.width = cv.height = 96; try { if (src) cv.getContext("2d").drawImage(src, 0, 0, 96, 96); } catch (e) {} g.appendChild(cv); }
+    const col = el && el.style && el.style.getPropertyValue ? el.style.getPropertyValue("--k") : "";
+    g.style.cssText = "position:fixed;left:" + (ev.clientX - w / 2) + "px;top:" + (ev.clientY - h - CARD_BATTLE.dragUp) + "px;width:" + w + "px;height:" + h + "px;z-index:70;pointer-events:none;--k:" + (col || mv.col || "#19e6c1");
+    (_cbEls && _cbEls.scr || document.body).appendChild(g); if (el && el.classList) el.classList.add("lifted");
+    _cbDrag = { f, kind: "walk", id: null, g, card: el, dx: w / 2, dy: h / 2, up: h / 2 + CARD_BATTLE.dragUp, foe: null, aim: null, col: col || mv.col || "#19e6c1", plate: true };
+    _cbDrag.pid = ev.pointerId;
+    if (typeof window !== "undefined" && window.addEventListener) { window.addEventListener("pointermove", _cbDragMove, true); window.addEventListener("pointerup", _cbDragEnd, true); window.addEventListener("pointercancel", _cbDragCancel, true); }
+    _cbDragMove(ev); return true;
+}
 // the enemy of the battle under a point of the screen: where the 3D view draws it (its battle camera is lower and turned, so the 2D's own reckoning would miss), else the 2D's (findEnemyAtScreen)
 // a floor tile's width on the page, as the 3D view draws one at the middle of the fight (screen points; 56 without the view)
 function _cbTilePx() {
