@@ -516,7 +516,7 @@ function equipKindLabel(c) {
     if (c.kind === "class") return "CLASS · " + (c.aura ? _equipElementLabel(c.aura.el) + " " : "") + _equipRoleLabel(c.match);
     if (c.kind === "subclass") return "SUBCLASS · " + equipSubclassLabel(c.match);
     if (c.kind === "player") return "PLAYER" + (c.match ? " · " + _equipClassLabel(c.match) : "") + (c.kit && c.kit.el ? " · " + _equipElementLabel(c.kit.el) : "");
-    if (c.kind === "tactic") return "TACTIC · ANY FOLLOWER";
+    if (c.kind === "tactic") return "TACTIC · " + (c.deck && c.role ? (typeof roleLabel === "function" ? roleLabel(c.role) : String(c.role).toUpperCase()) + "S" : c.deck && c.elOnly ? _equipElementLabel(c.elOnly) + " FOLLOWERS" : "ANY FOLLOWER");   // (a deck's tactic card with a class, or of one element: step 5)
     if (c.kind === "form") return "SPECIAL ATTACK · " + _equipFormName(c.match);
     if (c.kind === "energy") return "ENERGY · " + _equipElementLabel(c.el);   // (an ENERGY CARD's face, js/energy.js energyCardOf)
     return "";
