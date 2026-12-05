@@ -29,6 +29,17 @@ const ENERGY_NONE = "none";
 // So a card of another element opens attacks and adds no power: right for a form whose attacks are mostly physical, a poor trade for one whose attacks are Elemental. Hybrids are for later.
 const ENERGY = { unevolvedSlots: 1, evolvedSlots: 3, evolveLevel: 8, altNeeds: 1, alt2Needs: 2, ultNeeds: 3, power: [0.25, 1, 1.25, 1.5] };
 let energyStock = {};   // the run's: element id -> the cards of it you hold (not in a slot)
+// EVOLVING BY SACRIFICE (INSTINCT's step 6, build 2026-11-17fx; docs/INSTINCT-BATTLES.md §2.3 rule 12, the owner, 2026-12-01: "Evolving a follower costs an energy card, given up for good, at level 8 or above;
+// before that it has no element and no colour"; §9.7). In the Instinct game the energy cards are your STOCK alone, drawn into your hand in a battle (js/cardbattle.js): NO FOLLOWER HAS SLOTS (energySlotCount is 0,
+// and the slots' screens show EVOLVE instead: js/cardsui.js energyRow, js/squadfly.js). An unevolved follower has no element and no colour until, at level ENERGY.evolveLevel or above, YOU EVOLVE IT (energyEvolve,
+// from the roster or the squad fly-out): one card of the element you choose is given up for good from your stock, and it takes that element's form for its role. Nothing evolves on its own (js/evolution.js
+// evoCheck stands down). An evolved follower's attacks are open (its second attack, its extra attack and its Ultimate are paid in energy in the hand, not opened by slots) and its elemental power is 1, as before
+// the slots. A card a maker brings for an unevolved follower of yours (a bred egg's, the starting three's: js/helpers.js spawnFollowerAtCrystal) goes to your stock, free as it was; a rival's (THE CIRCUIT, the red
+// side) keeps its element. OLD SAVES (docs/DEALT-CARDS.md §6.4.49, the owner): the cards in a follower's slots come back to the stock as it loads (energyApplyRecord); an evolved follower keeps its element, an unevolved
+// one has none. The rule is read from the address once (js/config.js ENGINE_PLAN.instinct, as CARD_BATTLE's); ?instinct=off and ?engine=2d keep the slots as they were.
+// THE AGENT'S READING, PROVISIONAL (for the owner to confirm or change): you choose when to evolve (not on reaching level 8); outside a battle only; the slots' unlocking job ends in the Instinct game.
+ENERGY.sacrifice = typeof ENGINE_PLAN !== "undefined" && !!ENGINE_PLAN && ENGINE_PLAN.instinct === true;
+function energySacrificeOn() { return ENERGY.sacrifice === true; }
 
 // what its energy row shows (the roster draws it again when this changes: js/commandcenter.js _ccSideSigNow)
 function energySig(f) { return energyFor(f) ? energySlots(f).join() + "/" + energyHeld().map(el => el + energyCount(el)).join() : ""; }
@@ -44,17 +55,17 @@ function energyHeld() { return (typeof ELEMENTS !== "undefined" ? ELEMENTS : [])
 
 // ── A FOLLOWER'S SLOTS ──
 function energyFor(f) { return !!f && f.isFollower === true && !f.isClone; }
-function energySlotCount(f) { return f && f.evolved ? ENERGY.evolvedSlots : ENERGY.unevolvedSlots; }
+function energySlotCount(f) { return energySacrificeOn() ? 0 : f && f.evolved ? ENERGY.evolvedSlots : ENERGY.unevolvedSlots; }   // (none under EVOLVING BY SACRIFICE)
 function energySlots(f) { const n = energySlotCount(f), e = f && Array.isArray(f.energy) ? f.energy : [], out = []; for (let i = 0; i < n; i++) out.push(energyElementOk(e[i]) || _energyTestOwn(f, e[i]) ? e[i] : null); return out; }   // (a copy)
 // a TEST CHAMBER follower of an element not found yet (WATER, `unfound`; js/testchamber.js) holds cards of its own element in its slots (none exist anywhere else), so its moves and power are as a real one's
 function _energyTestOwn(f, el) { return !!f && f.testChamber === true && !!f.evolved && el === f.element && typeof ELEMENTS !== "undefined" && ELEMENTS.some(e => e.id === el && e.unfound); }
 function energyOwn(f) { return f && f.evolved ? energySlots(f).filter(x => x === f.element).length : 0; }   // its cards of its own element (evolved)
 function energyFilled(f) { return f && f.evolved ? energySlots(f).filter(x => x).length : 0; }   // the cards in its slots, of any element (evolved): what unlocks its attacks
-function energyPower(f) { if (!f || !f.evolved || f.isFollower !== true || f.isClone) return 1; const p = ENERGY.power; return p[Math.min(energyOwn(f), p.length - 1)]; }   // the share of its hits' elemental part it deals (its cards of its own element)
+function energyPower(f) { if (!f || !f.evolved || f.isFollower !== true || f.isClone || energySacrificeOn()) return 1; const p = ENERGY.power; return p[Math.min(energyOwn(f), p.length - 1)]; }   // the share of its hits' elemental part it deals (its cards of its own element)
 function _energyHandOn() { return typeof cardBattleEnergyOn === "function" && cardBattleEnergyOn(); }   // (ENERGY IN THE HAND, js/cardbattle.js: in a battle with it, the attacks are paid in energy, not opened by the slots)
-function energyAltOpen(f) { return !f || !f.evolved || f.isFollower !== true || _energyHandOn() || energyFilled(f) >= ENERGY.altNeeds; }   // its second attack (an unevolved follower's BASH is not an element's: open)
-function energyAlt2Open(f) { return !f || !f.evolved || f.isFollower !== true || _energyHandOn() || energyFilled(f) >= ENERGY.alt2Needs; }   // its extra attack, where its form has one (a form's moves after its first)
-function energyUltOpen(f) { return !!f && !!f.evolved && (f.isFollower !== true || _energyHandOn() || energyFilled(f) >= ENERGY.ultNeeds); }   // its Ultimate (a follower's: with ENERGY.ultNeeds cards of its element)
+function energyAltOpen(f) { return !f || !f.evolved || f.isFollower !== true || _energyHandOn() || energySacrificeOn() || energyFilled(f) >= ENERGY.altNeeds; }   // its second attack (an unevolved follower's BASH is not an element's: open)
+function energyAlt2Open(f) { return !f || !f.evolved || f.isFollower !== true || _energyHandOn() || energySacrificeOn() || energyFilled(f) >= ENERGY.alt2Needs; }   // its extra attack, where its form has one (a form's moves after its first)
+function energyUltOpen(f) { return !!f && !!f.evolved && (f.isFollower !== true || _energyHandOn() || energySacrificeOn() || energyFilled(f) >= ENERGY.ultNeeds); }   // its Ultimate (a follower's: with ENERGY.ultNeeds cards of its element)
 function energyHybrids(f) { return f && f.evolved ? energySlots(f).filter(x => x && x !== f.element) : []; }   // the other elements whose hybrid attack it would have (none is designed yet)
 // what an energy slot's card is for, in words: its element (unevolved), its next attack or a hybrid (evolved)
 function energySlotRole(f, slot) {
@@ -108,7 +119,35 @@ function energyFill(f) { if (!energyFor(f) || !energyElementOk(f.element)) retur
 function energyStart(f, el) {
     if (!energyFor(f)) return;
     if (f.evolved) { f.energy = energySlots(f); return; }
+    if (energySacrificeOn()) { f.energy = []; if (f.team === "green") { if (energyElementOk(el)) energyAdd(el, 1); f.element = ENERGY_NONE; } return; }   // (EVOLVING BY SACRIFICE: no slot; the card it came with is yours, in the stock, and it has no element until you evolve it; a rival keeps its)
     f.energy = [energyElementOk(el) ? el : null]; f.element = f.energy[0] || ENERGY_NONE;
+}
+
+// ── EVOLVING BY SACRIFICE (see the top): why this follower cannot be evolved into this element's form now, or null when it can; and the deed ──
+function energyEvolveWhyNot(f, el) {
+    if (!energySacrificeOn()) return "NOT THIS GAME";   // (with the slots, a follower evolves on its own at level ENERGY.evolveLevel with a card in its slot: js/evolution.js evoCheck)
+    if (!energyFor(f) || f.dead || f.team !== "green") return "FOLLOWERS ONLY";
+    if (f.evolved) return "EVOLVED ALREADY";
+    if (typeof cardBattleActive === "function" && cardBattleActive()) return "NOT IN A BATTLE";   // (a battle under way, js/cardbattle.js; cardBattleOn is the game's rule, not a battle)
+    if (!((f.level || 0) >= ENERGY.evolveLevel)) return "LV " + ENERGY.evolveLevel + " FIRST · LV " + (f.level || 1) + " NOW";
+    if (el == null) return null;   // (asked only whether it is ready)
+    if (!energyElementOk(el)) return "NO SUCH CARD";
+    if (energyCount(el) < 1) return "NO " + energyLabel(el) + " ENERGY CARD";
+    if (typeof evolutionForElement === "function" && !evolutionForElement(f, el)) return "NO " + energyLabel(el) + " FORM FOR ITS CLASS YET";
+    return null;
+}
+function energyEvolveReady(f) { return !energyEvolveWhyNot(f, null); }   // (at level ENERGY.evolveLevel or above, unevolved, yours, out of a battle: whether or not you hold a card)
+// one card of the element given up for good; it takes that element and its form (js/evolution.js evoApply: the molt, its stats, EVOLVED over its head). True when it did.
+function energyEvolve(f, el) {
+    if (energyEvolveWhyNot(f, el)) return false;
+    const d = typeof evolutionForElement === "function" ? evolutionForElement(f, el) : null; if (!d) return false;
+    energyStock[el] = energyCount(el) - 1;
+    energySetElement(f, el);
+    if (typeof evoApply === "function") evoApply(f, d); else f.evolved = d.id;
+    f.energy = [];
+    if (typeof partyBarRender === "function") partyBarRender(true);
+    if (typeof facilitySaveWrite === "function") facilitySaveWrite();   // (saved now: a card given up for good cannot be undone)
+    return true;
 }
 
 // ── PACKS: a pack's `energy` cards (2 in Pack 1 and Series 2: js/cards.js), each of an element found, each element as likely; BLOOM's too once the purification module is installed and has run
@@ -129,11 +168,13 @@ function energyPackDeal(rnd, n) { const got = energyPackRoll(rnd, n); for (const
 // ── SAVING: the run's stock (the run's save, js/facilitysave.js); a follower's slots (its record) ──
 function energyReset() { energyStock = {}; }   // NEW GAME (js/facilityplay.js facilityResetState, through equipReset)
 function energySaveCollect() { const o = {}; for (const el in energyStock) if (energyCount(el) > 0) o[el] = energyCount(el); return o; }
-function energySaveApply(o) { energyStock = {}; if (o && typeof o === "object") for (const el in o) if (energyElementOk(el) && Number.isFinite(o[el])) energyAdd(el, Math.min(999, Math.max(0, o[el] | 0))); }
+function energySaveApply(o) { energyStock = {}; if (o && typeof o === "object") for (const el in o) if (energyElementOk(el) && Number.isFinite(o[el])) energyAdd(el, Math.min(999, Math.max(0, o[el] | 0))); for (const el of _energyBack) energyAdd(el, 1); _energyBack.length = 0; }   // (and the cards that came back from the followers' slots as they were rebuilt before this: EVOLVING BY SACRIFICE, energyApplyRecord)
+let _energyBack = [];   // (the followers are rebuilt before the run's stock is put back, js/facilityplay.js: the cards their slots gave back wait here for energySaveApply)
 function energyRecord(f) { return energyFor(f) ? energySlots(f) : undefined; }
 // a follower's slots from its record; a record from before energy cards (no `energy`): an unevolved follower loses its element, an evolved one keeps it with empty slots (the owner: "Start elementless", "Lock them too")
 function energyApplyRecord(f, rec) {
     if (!energyFor(f)) return;
+    if (energySacrificeOn()) { if (rec && Array.isArray(rec.energy)) for (const el of rec.energy) if (energyElementOk(el)) { energyAdd(el, 1); _energyBack.push(el); } f.energy = []; if (!f.evolved) f.element = ENERGY_NONE; return; }   // (EVOLVING BY SACRIFICE: the cards in its slots come back to your stock; an unevolved one has no element)
     if (rec && Array.isArray(rec.energy)) { f.energy = rec.energy.slice(0, energySlotCount(f)).map(x => energyElementOk(x) ? x : null); if (!f.evolved) f.element = f.energy[0] || ENERGY_NONE; return; }
     f.energy = new Array(energySlotCount(f)).fill(null);
     if (!f.evolved) f.element = ENERGY_NONE;
@@ -143,7 +184,8 @@ function energyApplyRecord(f, rec) {
 function energyCardOf(el) {
     if (!energyElementOk(el)) return null;
     return { id: "energy:" + el, kind: "energy", el, name: energyLabel(el) + " ENERGY", rarity: null,
-        text: energyLabel(el) + " FOR AN EGG: IT EVOLVES WITH IT AT LV " + ENERGY.evolveLevel + " (USED UP) · " + energyLabel(el) + " FORMS: THEIR NEXT ATTACK" };
+        text: energySacrificeOn() ? "IN YOUR HAND IN A BATTLE: " + energyLabel(el) + " FOR AN ATTACK · GIVEN UP FOR GOOD: A FOLLOWER AT LV " + ENERGY.evolveLevel + " EVOLVES INTO ITS " + energyLabel(el) + " FORM"
+            : energyLabel(el) + " FOR AN EGG: IT EVOLVES WITH IT AT LV " + ENERGY.evolveLevel + " (USED UP) · " + energyLabel(el) + " FORMS: THEIR NEXT ATTACK" };
 }
 function energyCardEl(id) { return typeof id === "string" && id.indexOf("energy:") === 0 ? id.slice(7) : null; }
 

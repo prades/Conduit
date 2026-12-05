@@ -332,10 +332,12 @@ const EVOLUTIONS = {
               cell: 192, anchor: [96, 138.2], core: [96, 123.5], noGlow: true, color: "#2f8cff" },   // (a 192 px cell: room for its rising bubbles)
 };
 // Which egg grows into which machine.
-function evolutionFor(f) {
+function evolutionFor(f) { return f ? evolutionForElement(f, f.element) : null; }
+// the form a follower of this role would take in this element (EVOLVING BY SACRIFICE asks before a card is given up: js/energy.js energyEvolveWhyNot)
+function evolutionForElement(f, element) {
     if (!f || !f.isFollower) return null;
     const role = f.role === "hybrid" ? "brawler" : f.role;
-    for (const k in EVOLUTIONS) { const d = EVOLUTIONS[k]; if (d.legacy || d.aside || d.element !== f.element) continue; if (d.role === role) return d; }   // (aside: kept whole for whoever has it, but no longer handed out)
+    for (const k in EVOLUTIONS) { const d = EVOLUTIONS[k]; if (d.legacy || d.aside || d.element !== element) continue; if (d.role === role) return d; }   // (aside: kept whole for whoever has it, but no longer handed out)
     return null;
 }
 function evolvedDef(f) { return f && f.evolved ? EVOLUTIONS[f.evolved] || null : null; }
@@ -344,9 +346,15 @@ function evolvedDef(f) { return f && f.evolved ? EVOLUTIONS[f.evolved] || null :
 // Evolve it now if it is due. True when it did.
 function evoCheck(f) {
     if (!f || f.dead || !f.isFollower || f.evolved || f.noEvolve || f.team !== "green" || !((f.level || 0) >= EVOLVE_LEVEL)) return false;   // (noEvolve: one that must stay unevolved; the Ant Nest's test console set it, removed in build 2026-11-12d)
+    if (typeof energySacrificeOn === "function" && energySacrificeOn() && energyFor(f)) return false;   // EVOLVING BY SACRIFICE (js/energy.js energyEvolve): you evolve it, giving up a card of the element you choose; nothing evolves on its own
     if (typeof energySlots === "function" && energyFor(f) && !energySlots(f)[0]) return false;   // ENERGY CARDS (js/energy.js): it evolves only with an energy card in its slot; its element is the card's
     const d = evolutionFor(f);
     if (!d) return false;
+    evoApply(f, d);
+    return true;
+}
+// the evolution itself, into this form: the card used up, the molt, its stats, EVOLVED over its head (evoCheck's, and EVOLVING BY SACRIFICE's: js/energy.js energyEvolve)
+function evoApply(f, d) {
     f.evolved = d.id; delete f._evoOnLevelUp;
     if (typeof energyEvolved === "function" && energyFor(f)) energyEvolved(f);   // (the card is used up: its element is its own for good, and it has three empty energy slots)
     f._moltAt = typeof frame !== "undefined" ? frame : 0;
@@ -356,7 +364,6 @@ function evoCheck(f) {
     if (typeof floatingTexts !== "undefined")
         floatingTexts.push({ world: true, x: f.x, y: f.y, text: "◆ EVOLVED · " + d.name, color: d.element === "fire" ? "#ffb066" : d.element === "toxic" ? "#99ff88" : d.element === "blossom" ? "#ff9ccc" : "#fff27a", life: 150, vy: -0.05, size: 13 });
     if (typeof shake !== "undefined") shake = Math.max(shake || 0, 4);
-    return true;
 }
 // Once a step, from render(): evolve anyone due, and run the signature moves.
 // ROTTEN DECOY (the Rotshard's second move, picked on its INFO; the owner, 2026-11-07: "Short lure", "A second move to pick"; docs/NEXT-PHASE-ROADMAP.md §12.3 item 11): a black crystal copy in a constant green

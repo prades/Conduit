@@ -14,6 +14,17 @@ This is the index for significant approved design and technical decisions. Detai
 
 Decisions made before 2026-11-01's framework have not been migrated: their rules remain in the current feature documents, `CHANGELOG.md` and `OPEN-QUESTIONS.md`. The entries below start with the framework itself and the card decisions made the same day; add new ones as the framework is used.
 
+## DECISION: In the Instinct game a follower is evolved by giving up an energy card from the stock at level 8 or above; no energy slots
+
+- **Date:** 2026-12-01 (the owner's rule), 2026-12-05 (built) · **Branch/build:** `claude/zen-cerf-3m8mq5`, build `2026-11-17fx` (Instinct's step 6)
+- **Status:** the owner's rule approved; **implemented** (`INSTINCT-BATTLES.md` §9.7) and checked by `tests/energycards.js` and `tests/squadfly.js`; **the agent's readings provisional** (below). Not playtested; not seen on an iPad.
+- **Context:** energy cards sat in a follower's slots (`ENERGY-CARDS.md`): one made an egg's element and evolved it at level 8 on its own; three on an evolved form opened its attacks and set its elemental power. Instinct's step 3 moved energy into the hand in a battle, leaving the slots a second job the hand already did.
+- **Decision (the owner, 2026-12-01, `INSTINCT-BATTLES.md` §2.3 rule 12, `DEALT-CARDS.md` §6.4.6, §6.4.49):** "Evolving a follower costs an energy card, given up for good, at level 8 or above; before that it has no element and no colour"; old saves: "Energy back to stock". The owner's "Go for it" of 2026-12-05 on the agent's four readings.
+- **Rules as built:** no follower has slots in the Instinct game; EVOLVE on the roster and the squad card at level 8 or above, the element chosen among the cards you hold, one given up for good, the form its class's in that element; nothing evolves on its own; an evolved follower's attacks are open and its elemental power is 1; a maker's card for an egg of yours goes to the stock; a save's slotted cards return to the stock on load. `?instinct=off` and `?engine=2d` keep the slots.
+- **The agent's readings, provisional:** you choose when (not on reaching level 8); outside a battle only; the slots' unlocking job ends; the egg's and the starting three's cards to the stock, the eggs elementless; the chips, tokens and words of the screens.
+- **Alternatives** (not taken): evolving on its own at level 8 into the element of the first card held; a choice offered once at level 8 then closed; evolving in a battle as a card played.
+- **Docs/code:** `INSTINCT-BATTLES.md` §2.3 rule 12, §9.7, §11.13; `ENERGY-CARDS.md` status; `DEALT-CARDS.md` §6.4.6, §6.4.49; `FACILITY-CIRCUIT.md` §4 RI; `CHANGELOG.md` 2026-12-05; `js/energy.js` (`ENERGY.sacrifice`, `energyEvolve`, `energyEvolveWhyNot`, `energyApplyRecord`), `js/evolution.js` (`evoApply`, `evolutionForElement`), `js/levels.js`, `js/cardsui.js` (`_energyEvolveRow`, `energyEvolvePick`), `js/squadfly.js` (`_sfEvolveDraw`), `js/unitinfo.js`, `js/infodex.js`, `js/clone.js`.
+
 ## DECISION: A tactic card is free to place and takes effect at once; the hand is discarded; packs hold 8 cards with tactic cards among them
 
 - **Date:** 2026-12-04 (the answers), 2026-12-05 (built) · **Branch/build:** `claude/zen-cerf-3m8mq5`, build `2026-11-17fw` (Instinct's step 5)
