@@ -64,11 +64,11 @@ function _cfPlate(c, ch, f) {
     let hp = 0, mx = 1, lv = "";
     if (you) { mx = typeof PLAYER_HITS === "number" ? PLAYER_HITS : 3; hp = Math.max(0, Math.min(mx, typeof health === "number" ? health : mx)); }
     else if (f) { hp = typeof _cbHpShown === "function" ? _cbHpShown(f.health) : Math.max(0, Math.round(f.health || 0)); mx = Math.max(1, Math.round(f.maxHealth || 1)); lv = "LV " + (f.level || 1); }
-    const k = Math.max(0, Math.min(1, hp / mx)), on = hp > 0 ? Math.max(1, Math.round(k * CF_PLATE.segs)) : 0, tone = k > CF_PLATE.mid ? "" : k > CF_PLATE.low ? " mid" : " low";
+    const segs = you ? mx : CF_PLATE.segs, k = Math.max(0, Math.min(1, hp / mx)), on = you ? hp : hp > 0 ? Math.max(1, Math.round(k * segs)) : 0, tone = you ? " you" : k > CF_PLATE.mid ? "" : k > CF_PLATE.low ? " mid" : " low";   // (YOU: one yellow block a point, the owner: "it should only have 3 yellow bars for him")
     const en = !you && f && typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(f) : [];
     const role = !you && f && f.isFollower && !f.isClone ? (f.role === "sniper" || f.role === "camper" ? f.role : "brawler") : null;
     let h = '<i class="cf-pl"></i><i class="cf-hex"><i class="cf-pic"></i></i><span class="cf-w">' + (role ? '<i class="cf-role" title="' + _cfEsc(typeof roleLabel === "function" ? roleLabel(role) : role) + '"></i>' : "") + '<b class="cf-nm">' + _cfEsc(name) + '</b>' + (lv ? '<i class="cf-lv">' + lv + '</i>' : "") + '<i class="cf-bar' + tone + '">';
-    for (let i = 0; i < CF_PLATE.segs; i++) h += i < on ? '<b class="on"></b>' : '<b></b>';
+    for (let i = 0; i < segs; i++) h += i < on ? '<b class="on"></b>' : '<b></b>';
     h += '</i><i class="cf-hp">' + hp + ' / ' + mx + '</i></span><small class="cf-words">' + _cfEsc(words) + '</small>';
     en.forEach((el, i) => { const ec = typeof energyColor === "function" ? energyColor(el) : "#cfd8e3", ic = typeof ELEMENT_ICON !== "undefined" && typeof iconSVG === "function" ? iconSVG(ELEMENT_ICON[el] || el, "#ffffff", 14) : "";
         h += '<i class="cf-orb" style="--e:' + ec + ';--n:' + i + '">' + ic + '</i>'; });
