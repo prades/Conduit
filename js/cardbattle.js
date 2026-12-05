@@ -1650,6 +1650,13 @@ function cardBattlePlaying() { return !!_cb.playing; }
 function _cbOrder(f, kind, id, target) {   // a card dropped in your round: held on its follower
     const say = w => { _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 " + w, until: _cbF() + 120 }; _cbRefresh(); return false; };
     if (!f || f.dead || !(f.health > 0) || _cbSquad().indexOf(f) < 0) return false;
+    if (kind === "shuffle" && cardBattleDeckOn()) {   // (SHUFFLE IS THE CUBE'S OPTION, once a round, and nobody's action: the owner, 2026-12-04, DEALT-CARDS.md §6.4.70: "Costs the cube's option"; played at once)
+        if (_cb.youActed) return say("YOUR OPTION IS SPENT THIS ROUND");
+        if (!_cbTcSpend("shuffle")) return say("NOT IN THE HAND");
+        _cbShuffleBack(); _cb.youActed = true; _cb.say = { text: "YOU \u00b7 SHUFFLE \u00b7 THE USED CARDS ARE BACK IN THE DECK", until: _cbF() + 120 };
+        if (typeof floatingTexts !== "undefined" && typeof player !== "undefined" && player) floatingTexts.push({ world: true, x: player.x, y: player.y, text: "SHUFFLE", color: "#ffe733", size: 13, life: 50, vy: -0.04 });
+        _cbRefresh(); return true;
+    }
     if (_cb.acted.has(f)) { if (!(f._cbExtra > 0)) return say("IT HAS ITS ORDER"); }   // (one action point a turn, §2.15; a second one, ADRENALINE or DOUBLE TIME, step 5: spent as the order is given, below)
     if (cardBattleEnergyOn() && cardBattleCost(f, kind, id) > _cbEnCount(f)) return say("NEEDS " + cardBattleCost(f, kind, id) + " ENERGY · HAS " + _cbEnCount(f));   // (ENERGY IN THE HAND)
     const card = cardBattleCards(f).find(c => c.kind === kind && ((kind !== "move" && kind !== "chance") || c.id === id)); if (!card) return false; if (!card.ready && !(card.queued && f._cbExtra > 0 && _cb.acted.has(f))) return card.why ? say(card.why) : false;   // (a card already its order may be ordered again on a second action point, step 5)
@@ -1824,7 +1831,7 @@ function _cbDeckCards(f, all) {   // its cards with the deck: its own (no BLOCK 
     for (const id of T.hand) {
         let c;
         if (id === "block") { if (!blockCard) continue; c = Object.assign({}, blockCard, { hand: true, ready: !acted && yours, cost: 0 }); }
-        else if (id === "shuffle") c = { kind: "shuffle", id: null, hand: true, tag: TACTIC_SHUFFLE.tag, name: TACTIC_SHUFFLE.name, fx: TACTIC_SHUFFLE.fx, ready: !acted && yours, turns: 0, col, cost: 0 };
+        else if (id === "shuffle") c = { kind: "shuffle", id: null, hand: true, tag: TACTIC_SHUFFLE.tag, name: TACTIC_SHUFFLE.name, fx: TACTIC_SHUFFLE.fx, ready: !_cb.youActed && yours, turns: 0, col, cost: 0 };   // (the cube's option, once a round)
         else { c = _cbChanceCard(f, id, false); if (!c) continue; c.hand = true; c.ready = yours && !_cb.playing; const C = CARD_CHANCE[id]; c.el = typeof tacticElement === "function" ? tacticElement(id) : null; c.cost = cardBattleCost(f, "chance", id);   // (a tactic card spends no action point, step 5: ready whether or not it has its order)
             if (C.role && C.role !== role) { c.ready = false; c.why = "A " + (typeof roleLabel === "function" ? roleLabel(C.role) : String(C.role).toUpperCase()) + "'S CARD"; c.st = c.why; }
             else if (C.elOnly && f.element !== C.elOnly) { c.ready = false; c.why = "A " + (typeof energyLabel === "function" ? energyLabel(C.elOnly) : String(C.elOnly).toUpperCase()) + " FOLLOWER'S CARD"; c.st = c.why; }
@@ -1909,6 +1916,10 @@ function _cbTcPlace(f, id, target) {   // a tactic card of the hand placed on `f
         pick = foe && can(foe) ? foe : !foe ? (_cbNearest(f, live.filter(can)) || null) : null;
         if (!pick) return say(C.contagion ? "NO POISONED ENEMY" + (foe ? " THERE" : "") : C.reach ? "OUT OF ITS REACH" : C.range ? "NOT WITHIN " + C.range + " HEXES" : "NO ENEMY");
     }
+    if (C.attack) {   // (A TARGET FIRST: the owner, 2026-12-05, "it won't let you unless there's a applicable target": an enemy its basic hit can strike from where it stands; QUICK STEP, one it can walk to)
+        const can = e => _cbCanHit(f, e, "basic", null) || (!!C.step && !!_cb.lay && !!_cbWalkPath(f, e, "basic", null));
+        if (foe ? !can(foe) : !live.some(can)) return say(foe ? "OUT OF ITS REACH" : "NO ENEMY IN ITS REACH");
+    }
     const paid = _cbEnPay(f, "chance", id); if (paid === null) return say(_cbEnWhy(f, "chance", id));   // (its cost, from the follower's energy: §2.6)
     if (!_cbTcSpend(id)) { _cbEnRefund(f, paid); return say("NOT IN THE HAND"); }
     if (C.attack) {   // held: the twist on its next basic hit; on an enemy, its basic order too while it has its action point
@@ -1943,6 +1954,7 @@ function _cbHandDiscard() {   // your round over: the hand is discarded (the own
     if (!cardBattleDeckOn()) return; const T = _cb.tc, E = _cb.en;
     T.hand = T.hand.filter(id => { if (id === "shuffle") return true; T.used.push(id); return false; });
     _cbEnAuto(); for (const el of E.hand) E.used.push(el); E.hand = [];   // (rule 9's card to the highest level first, nothing placed; the rest is gone: open, §11)
+    for (const f of _cbSquad()) if (f && f._cbModHold) { f._cbMod = null; f._cbModHold = false; }   // (NOT SAVED: an attack card placed on a follower and not struck with is gone with the round: the owner, 2026-12-05, "it won't save it for the next round")
 }
 function cardBattleGuard(target, source, amount) {   // a blow on one of yours holding a guard card: what is left of it
     if (!target || !target._cbBlock || !(amount > 0)) return amount;

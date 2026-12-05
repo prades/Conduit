@@ -2056,12 +2056,12 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.pick, true, 'TACTIC chosen'); same(r.draw, 2, 'two a round'); same(r.hand3, 'cover,rally,shuffle/0', 'round 3: both drawn, the deck empty of tactic cards: the SHUFFLE card comes');
         same(r.redraw, 'shuffle,heavy_blow/cover,rally,redraw/block', 'REDRAW: itself and COVER used, one drawn from the top, SHUFFLE kept');
     });
-    check('SHUFFLE: an empty kind draws nothing until it is played; played, it is the follower\'s action, costs no energy, and the used cards of both kinds are back in the deck, dealt from next round; not played, the deck stays empty and the card stays, one of it; the tell over another of yours says whether that one can play a card', () => {
+    check('SHUFFLE: an empty kind draws nothing until it is played; played, it is the cube\'s option for the round and nobody\'s action (the owner, 2026-12-04), at once, costs no energy, and the used cards of both kinds are back in the deck, dealt from next round; not played, the deck stays empty and the card stays, one of it; the tell over another of yours says whether that one can play a card', () => {
         const r = J(`(function(){ const o = {}; const { f, a } = __deck(3), g = followers[1]; for (const u of followers) __nextTo(u, a);
             _cb.en.pool = []; _cb.en.used = ['fire', 'ice']; _cb.en.hand = []; _cb.tc.pool = ['cover']; _cb.tc.used = ['rally']; _cb.tc.hand = []; _cbShuffleCheck(); o.came = cardBattleDeckState().hand.join();
             _cbEnDraw(2); o.none = cardBattleEnergyInfo().hand.length; const c = cardBattleCards(f).find(x => x.kind === 'shuffle'); o.card = c ? c.ready + ':' + c.cost + ':' + (c.st || 'FREE') : 'none';
             o.tellS = (cardBattlePreview(f, 'shuffle', null, null) || {}).text; o.tellG = JSON.stringify(cardBattlePreview(f, 'chance', 'focus', g) || null); _cb.tc.hand.push('focus'); o.tellG2 = JSON.stringify(cardBattlePreview(f, 'chance', 'focus', g) || null); o.tellF = JSON.stringify(cardBattlePreview(g, 'chance', 'focus', f) || null); _cb.tc.hand.pop();
-            o.play = cardBattlePlay(f, 'shuffle', null, null); o.held = _cb.orders.length + ':' + (_cb.orders[0] || {}).kind + ':' + (_cb.orders[0] || {}).tc + ':' + cardBattleDeckState().hand.length; cardBattleEndTurn(); __playOut();
+            o.play = cardBattlePlay(f, 'shuffle', null, null); o.held = _cb.orders.length + ':' + (_cb.orders[0] || {}).kind + ':' + (_cb.orders[0] || {}).tc + ':' + cardBattleDeckState().hand.length; o.opt = _cb.youActed + ':' + _cb.acted.has(f); { const say0 = _cb.say; _cb.tc.hand.push('shuffle'); o.again = cardBattlePlay(f, 'shuffle', null, null) + ':' + (_cb.say ? _cb.say.text : ''); _cb.tc.hand.pop(); _cb.say = say0; } const say1 = _cb.say; cardBattlePlay(f, 'basic', null, a); _cb.say = say1; cardBattleEndTurn(); __playOut();   /* (an order, so the turn can end: SHUFFLE is no order now) */
             o.back = cardBattleEnergyInfo().pool + ':' + cardBattleEnergyInfo().used + ':' + cardBattleDeckState().pool + ':' + cardBattleDeckState().used + ':' + cardBattleDeckState().hand.join(); o.acted = _cb.acted.has(f); o.say = _cb.say ? _cb.say.text : '';
             __toPick(); o.next = cardBattleEnergyInfo().hand.length + ':' + cardBattleDeckState().hand.length + ':' + _cb.round;
             { const { f, a } = __deck(3); for (const u of followers) __nextTo(u, a); _cb.en.pool = []; _cb.en.used = ['fire']; _cb.en.hand = []; _cb.tc.pool = []; _cb.tc.used = ['rally']; _cb.tc.hand = []; _cbShuffleCheck();
@@ -2069,7 +2069,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             return o; })()`);
         same(r.came, 'shuffle', 'the SHUFFLE card came'); same(r.none, 0, 'an empty deck draws nothing'); same(r.card, 'true:0:FREE', 'ready, free');
         ok(/SHUFFLE/.test(r.tellS || ''), 'its tell: ' + r.tellS); same(r.tellG, '{"text":"THUNDERHEAD HAS ITS ORDER","ok":"no"}', 'FOCUS over the Mage with none in the hand: refused'); same(r.tellG2, '{"text":"FOCUS → THUNDERHEAD","ok":"now"}', 'FOCUS over the Mage'); ok(/A MAGE'S CARD/.test(r.tellF) && /"no"/.test(r.tellF), 'FOCUS over the Brawler: ' + r.tellF);
-        same(r.play, true, 'SHUFFLE held'); same(r.held, '1:shuffle:shuffle:0', 'as an order, out of the hand'); same(r.back, '2:0:2:0:', 'played out: both kinds back in the deck, nothing used, the hand empty'); same(r.acted, true, 'its action'); ok(/SHUFFLE/.test(r.say), 'said: ' + r.say);
+        same(r.play, true, 'SHUFFLE played'); same(r.held, '0:undefined:undefined:0', 'at once: nothing held, out of the hand'); same(r.opt, 'true:false', 'the cube\'s option spent, no follower\'s action'); ok(/^false:.*OPTION IS SPENT/.test(r.again), 'a second in the round refused: ' + r.again); same(r.back, '2:0:2:0:', 'both kinds back in the deck, nothing used, the hand empty');   /* (that it is no follower's action: r.opt, above) */ ok(/SHUFFLE/.test(r.say), 'said: ' + r.say);
         same(r.next, '1:1:2', 'next round: one of each dealt from them');
         same(r.stays, '2:shuffle:0:0', 'not played: the deck stays empty, the one SHUFFLE card stays');
     });
@@ -2122,7 +2122,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.all, '30:true:false:false', 'thirty cards a run can own; SHUFFLE is nobody\'s'); same(r.slab, "tactic:seep|tactic|SEEP|unrefined|toxic|ANY FOLLOWER · COST 1 · Its basic hit. The enemy is POISONED for 2 turns.", 'a slab'); same(r.slab2, 'prototype,fire,true,true', "ADRENALINE's slab"); same(r.shuffle, null, 'no slab for SHUFFLE');
         same(r.el, 'seep:toxic,adrenaline:fire,heavy_blow:fire,cover:core', 'elements: the new cards their own, the twelve their archetype\'s');
     });
-    check('free of the action point, at once: FOCUS placed on the Mage leaves its action point, which an attack then spends; an attack card is held as the twist on its next basic hit (the preview says so), on its basic hit alone, spent by it; dropped on an enemy with the action point free, the basic order comes with it; the twist lives past a round; SEEP poisons on the hit, FESTER\'s half again only on a status', () => {
+    check('free of the action point, at once: FOCUS placed on the Mage leaves its action point, which an attack then spends; an attack card is held as the twist on its next basic hit (the preview says so), on its basic hit alone, spent by it; dropped on an enemy with the action point free, the basic order comes with it; a twist not struck with is gone with the round; SEEP poisons on the hit, FESTER\'s half again only on a status', () => {
         const r = J(`(function(){ const o = {}; const { f, g, h, a } = __tc(['focus', 'seep', 'fester', 'heavy_blow', 'block']);
             o.focus = cardBattlePlay(g, 'chance', 'focus', null) + ':' + g._cbFocus + ':' + _cb.acted.has(g) + ':' + cardBattleCards(g).find(c => c.kind === 'basic').ready; o.then = cardBattlePlay(g, 'basic', null, a) + ':' + _cb.acted.has(g) + ':' + _cb.orders.length;
             o.tell0 = JSON.stringify(cardBattlePreview(f, 'chance', 'seep', a)); o.seep = cardBattlePlay(f, 'chance', 'seep', a) + ':' + (f._cbMod === CARD_CHANCE.seep) + ':' + f._cbModHold + ':' + _cb.orders.filter(x => x.f === f).map(x => x.kind).join() + ':' + cardBattleEnergyOf(f).length;
@@ -2143,7 +2143,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.festerNo, '{"name":"FESTER","tc":5,"el":"toxic","role":null,"cost":1,"attack":true,"mult":1,"cond":"status"}', 'FESTER on an enemy with no status: plain'); same(r.festerYes, true, 'with one: half again');
         same(r.spent, 'true:true:true:true:false', 'both twists spent by the hits; HEAVY BLOW landed; no poison (SEEP was replaced)');
         same(r.seep2, 'true:1:true', 'SEEP on a follower that has its order: held, no second order'); same(r.poison, 'true:120:true:2:true', 'the hit poisoned it (weakness ×0.6) for 2 turns of 60 frames... in frames after one status turn');
-        same(r.lives, 'true:1', 'a Secondary ordered, SEEP placed: no order added'); same(r.past, '2:true:true:false', 'the Secondary left the twist on it into round 2');
+        same(r.lives, 'true:1', 'a Secondary ordered, SEEP placed: no order added'); same(r.past, '2:false:false:false', 'not struck with: the twist is gone with the round (the owner, 2026-12-05)');
     });
     check('the cards of their own effect and on one enemy: DRENCH soaks for 3 turns, in reach only; UNDERTOW pulls within 3 hexes; LINGER lengthens each status a turn; CONTAGION spreads poison to the neighbours of a poisoned enemy; NOXIOUS CLOUD poisons within 2 hexes (a toxic follower\'s); WASH AWAY cleans it and the allies beside it; VIRULENCE poisons every hit for 3 turns; BACKWASH pushes a striker back; CRUSHING TIDE hits every enemy; TIDAL SURGE a line; RIPTIDE pushes and soaks', () => {
         const r = J(`(function(){ const o = {}; const N = CARD_BATTLE.turnSec * 60;
@@ -2205,6 +2205,14 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(r.again.split(':')[0].split(',').every(n => n === '2') && /:0$/.test(r.again), 'the same pack again: owned again, still no duplicate: ' + r.again); same(r.shelf, false, 'no tactic card on the shelf'); same(r.card, 'SEEP:EMBER PLATING:null', 'a dealt id as a card');
         same(r.proto, 'tactic:adrenaline,tactic:double_time', 'Series 2 deals the two rare ones');
     });
+    check('A TARGET FIRST (the owner, 2026-12-05: "it won\'t let you unless there\'s a applicable target"): an attack card is refused on a follower with no enemy in reach of its basic hit, the card and its energy kept; with one in reach it is taken', () => {
+        const r = J(`(function(){ const o = {}; const { a } = __deck(3), B = followers.find(u => _cbRole(u) === 'brawler'); o.hasB = !!B; if (!B) return o; _cb.tc.hand = ['heavy_blow']; _cb.en.on.set(B, [B.element, B.element, B.element, B.element]);
+            const k = cardHexQR(_cbSq(a)[0], _cbSq(a)[1]), h = cardHexAt(k[0] - 7, k[1]); _cb.slots.set(B, { x: h[0], y: h[1] }); B.x = h[0]; B.y = h[1];
+            o.far = cardBattlePlay(B, 'chance', 'heavy_blow', null) + ':' + !!B._cbModHold + ':' + _cb.tc.hand.join() + ':' + cardBattleEnergyOf(B).length; o.say = _cb.say ? _cb.say.text : '';
+            __nextTo(B, a); o.near = cardBattlePlay(B, 'chance', 'heavy_blow', null) + ':' + !!B._cbModHold + ':' + _cb.tc.hand.length; return o; })()`);
+        same(r.hasB, true, 'a Brawler in the squad (the fixture)'); same(r.far, 'false:false:heavy_blow:4', 'no enemy in its reach: refused, the card and its energy kept'); ok(/REACH/.test(r.say), 'said so: ' + r.say); same(r.near, 'true:true:0', 'an enemy in reach: taken');
+    });
+
     console.log(failures ? `\n${failures} FAILING\n` : '\nall passing\n');
     process.exit(failures ? 1 : 0);
 })();
