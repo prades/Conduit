@@ -521,7 +521,7 @@ function measure(w, h) {
     check('it bites its catch every second (Elemental: a BLOOM hit), takes 75% less damage while it holds it, and spits it out in front of it after 5 s, back in the fight; a catch that dies inside is gone; SUNDEW falling lets it out at once', () => {
         const r = J(`(function(){ __clear(); const f = __fol('blossom', 'brawler', 'sundew'), g = __fol('blossom', 'brawler', 'sundew'); g.x += 5; f.dirX = 1; f.dirY = 0;
             const t = __foe(f.x + 1.2, f.y), src = __foe(f.x - 6, f.y); f.ultimateCharge = 100; followerUltFire(f); __off(f); __off(g);
-            const fh = f.health; applyDamage(f, 20, src, null, false, false, null); const C = f._consume; f._consume = null; const fh2 = f.health; applyDamage(f, 20, src, null, false, false, null); f._consume = C; const guard = [fh - fh2, fh2 - f.health];   // (the same hit on the same SUNDEW, holding and not)
+            const fh = f.health; applyDamage(f, 6, src, null, false, false, null); const C = f._consume; f._consume = null; const fh2 = f.health; applyDamage(f, 6, src, null, false, false, null); f._consume = C; const guard = [fh - fh2, fh2 - f.health];   // (the same hit on the same SUNDEW, holding and not; small enough to stay under the cap on one hit, COMBAT.hitCap, at the level cap of 10, build 2026-11-17gj)
             const twin = __foe(f.x + 30, f.y + 30); applyDamage(twin, (f.power || 10) * ULT_CONSUME.mult, f, 'blossom', false, false, DMG_HIT_SPECIAL); const one = __dmg(twin);
             const bites = []; let last = __dmg(t), k = 0;
             while (t._swallowedBy && k < 400) { frame++; updateElementEffects(); k++; const d = __dmg(t); if (d !== last) { bites.push(k); last = d; } }

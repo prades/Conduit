@@ -14,6 +14,14 @@ This is the index for significant approved design and technical decisions. Detai
 
 Decisions made before 2026-11-01's framework have not been migrated: their rules remain in the current feature documents, `CHANGELOG.md` and `OPEN-QUESTIONS.md`. The entries below start with the framework itself and the card decisions made the same day; add new ones as the framework is used.
 
+## DECISION: The equip rework's shape, and three tactic cards' numbers (2026-12-05)
+- **Date / branch / build:** 2026-12-05 · `claude/zen-cerf-3m8mq5` · `2026-11-17gl` (the tactic numbers built; the equip cards not).
+- **Context:** the owner: "Prompt open questions now". Asked in three question boxes: the equip rework's six questions (`EQUIP-CARDS-REWORK.md` §5) and the tactic trial's three proposals (`INSTINCT-BATTLES.md` §9.9, §11.12).
+- **Decision:** the electric two stay as BATTERY and SCAVENGER; a full drone ladder (HOVER, TARGET LOCK, HUNTER OPTICS, OVERCLOCK CHIP); water gets two cards, CURRENT RIDER (a free second MOVE once each battle) and CRASHING WAVE; the equip cards work in card battles only; the Technician gets RIPOSTE, the Mage DYNAMO, SPLIT BOLT and LEY LINE. CRUSHING TIDE hits for a quarter of power; VIRULENCE and TIDAL SURGE cost 2.
+- **Alternatives turned down:** the agent's first water three ("Those kind of suck"); its first class cards, built on wind-ups, cooldowns and charges, which the card battles no longer have (the owner: "there's no such thing as wind ups or cool downs anymore"); two drone cards that repeated flux's and core's.
+- **Status:** the tactic numbers **Implemented and Verified** (`tests/cardbattle.js`); the equip rework **Designed**, nothing built; each card's numbers the agent's. Still open: any row the owner wants changed.
+- **Docs:** `EQUIP-CARDS-REWORK.md` §3.2 to §3.6, §4.1, §5; `DEALT-CARDS.md` §6.4.89; `INSTINCT-BATTLES.md` §9.9, §11.11, §11.12; `OPEN-QUESTIONS.md` item 14.
+
 ## DECISION: The open questions of 2026-12-05: evolving's readings stand, the tutorial says when a follower is ready, the tactic cards get a measured trial, the cube's options are drafted for the owner's pick, the prototype is dropped
 
 - **Date:** 2026-12-05 (asked in two question boxes after step 6) · **Branch/build:** `claude/zen-cerf-3m8mq5`, build `2026-11-17ga`
@@ -4238,3 +4246,15 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - As built (`INSTINCT-BATTLES.md` §9.8): the cards in sight (the hand and the shown one's own); your followers and the enemies alike; read from the battle's own rules; a card picked up narrows the light to its creatures; `?aura=off`.
 - The agent's, provisional: the cyan light pooled at the rim, the pulse, the narrowing, leaving out an enemy the follower would only walk towards, an energy card lighting every follower.
 - Status: Implemented and verified by `tests/cardfan.js` (a real browser); not playtested on an iPad. The robots: nothing to build (`FACILITY-CIRCUIT.md` §4, RI).
+## DECISION: The level cap is 10, and a maxed follower is its base numbers (2026-12-05, build `2026-11-17gj`, branch `claude/zen-cerf-3m8mq5`)
+- Context: the owner, 2026-12-05: "I want to do something kind of crazy here. I want to make it to where the max level for a follower is level 10. And experience doesn't pop up whenever every follower is max level." The cap had been 100 since the level system came, with the base stats at level 5 and ×2 at level 20 (the balance page's level).
+- Decision (the owner's), from four questions: the cap is **10**; how strong a maxed follower is: **"Just make level 10 equal to the base stats of the creature"** (passed over: keep ×1.33 at 10; re-scale so 10 is today's 20; re-scale and raise the enemies too); the XP curve **kept** (level³; passed over: stretched); the +N XP of a battle is kept back when **everyone who would get it** is maxed (passed over: every follower owned).
+- The agent's reading, provisional: `levelFactor(L) = (L + 10) / 20`, the same slope per level as before, so levelled units stand to each other as they did and only the absolute numbers move (three quarters); a set damage weighs a third more. The alternative, `(L + 5) / 15` (×0.67 at 5), would have widened the gap between a recruit and a maxed follower; not taken.
+- Not changed: evolving at 8, the tutorial's levels, the arena's bands, the recruit level, the XP a kill pays (still paid at the cap).
+- Affected: `js/levels.js`, `js/cardbattle.js`, the catalog's stage, the balance page and the two trials (level 10 now), the code cards' gift (level 10), `FOLLOWER-PROGRESSION.md` §0, `CARD-BATTLES.md`, `CODES.md`, `CATALOG.md`, `TEST-CHAMBER.md`, the Bible.
+- Status: Implemented, verified (`tests/levels.js`, `tests/cardbattle.js`, `tests/testchamber.js`, `tests/catalog.js`, `tests/redeem.js`).
+
+## DECISION: The equip cards are to be reworked for the card battles, the stat cards too (2026-12-05, no build, branch `claude/zen-cerf-3m8mq5`; a proposal drafted, nothing built)
+- Context: the owner, 2026-12-05: "we need to go through all of the equip cards and get rid of, or not get rid of them, but change them to where these effects more represent the card battle dynamic with all its intricacies." The cut of 33 (2026-12-04) stands.
+- Decision (the owner's), of three options: **"Also replace the 34 stat cards"** (passed over: cut the 33 and rewrite only the seventeen chance-and-seconds effects, keeping the stat cards; only build the cut now), the agent drafting the table first.
+- The draft: `EQUIP-CARDS-REWORK.md` (every element and species card's proposed battle effect, in turns, hexes, blocks, energy and statuses; six open questions). Every number provisional; nothing built until the owner answers.

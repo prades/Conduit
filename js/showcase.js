@@ -24,7 +24,7 @@
 
 const SHOWCASE = {
     flag: /[?&]showcase\b/,
-    level: 20,                                   // an evolved form's level: the balance page's (tools/balance.js), so the forms compare
+    level: 10,                                   // an evolved form's level: the cap (LEVEL_CAP: its base numbers exactly), the balance page's (tools/balance.js), so the forms compare (20 until build 2026-11-17gj)
     base: { hp: 20, defense: 10, attack: 14, speed: 12, specialAttack: 14, accuracy: 10, will: 24, resonance: 0 },   // every follower's base: tools/balance.js's, the same for every form
     spot: [8, 6],                                // the subject's tile, from the test chamber's top-left floor tile (js/testchamber.js testChamberTile)
     far: [3, 2, 1],                              // the dummy's distances tried, in hexes, the farthest first: where the attack reaches it from

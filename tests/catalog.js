@@ -100,14 +100,14 @@ function onePage(page, query, post) {
         same(JSON.stringify(r), JSON.stringify({ on: true, fol: 0, foes: 0, dealt: false, ants: null, block: false, stage: true, writes: 0 }), 'the stage at its start');
     });
     check('the practice dummy never falls (a blow past its health tops it up, and marks the hit for its wobble), takes every damage type plainly (no weakness, no resistance), and pays nothing; it is a worker ant of the level for a follower\'s attacks and a plain follower for a creature\'s', () => {
-        const r = ON.J(`(function(){ const at = testChamberTile(_fp.F, SHOWCASE.spot), a = _scDummyMake(true, at, 20), b = _scDummyMake(false, [at[0] + 2, at[1]], 5);
+        const r = ON.J(`(function(){ const at = testChamberTile(_fp.F, SHOWCASE.spot), a = _scDummyMake(true, at, 10), b = _scDummyMake(false, [at[0] + 2, at[1]], 5);
             const h0 = a.health; applyDamage(a, 5e7, player); const out = { kinds: [a.speciesName + ':' + a.className + ':' + a.level, b.isFollower && !b.evolved ? 'follower:' + b.level : '?'].join(), dead: a.dead, full: a.health === a.maxHealth && a.health === h0, hit: Number.isFinite(a._scHitAt), row: dmgRow(a), plainRow: !!dmgRow(Object.assign({}, a, { showcaseDummy: false })), pays: a.noReward && b.noReward, still: a.moveSpeed === 0 && b.moveSpeed === 0 };
             for (const u of [a, b]) { actors = actors.filter(x => x !== u); const i = followers.indexOf(u); if (i >= 0) followers.splice(i, 1); } return out; })()`);
-        same(JSON.stringify(r), JSON.stringify({ kinds: 'ant:worker:20,follower:5', dead: false, full: true, hit: true, row: null, plainRow: true, pays: true, still: true }), 'the dummy');
+        same(JSON.stringify(r), JSON.stringify({ kinds: 'ant:worker:10,follower:5', dead: false, full: true, hit: true, row: null, plainRow: true, pays: true, still: true }), 'the dummy');
     });
-    check('a stage follower is the game\'s own: made by the test chamber\'s maker into its element\'s form of its class, at level 20 with the balance page\'s base and three cards of its element; its pace from that base, not a personality drawn at random', () => {
-        const r = ON.J(`(function(){ const out = []; for (let i = 0; i < 4; i++) { const f = _scFollower({ element: 'ice', role: 'brawler', evolved: true, level: 20, cards: 3 }, null); out.push([f.evolved, f.level, f.energy.join('|'), JSON.stringify(f.base) === JSON.stringify(SHOWCASE.base), f.moveSpeed.toFixed(4)].join(':')); actors = actors.filter(x => x !== f); followers.splice(followers.indexOf(f), 1); } return out; })()`);
-        same(new Set(r).size, 1, 'four made alike: ' + r.join(' ')); ok(/^maw:20:ice\|ice\|ice:true:0\.0270$/.test(r[0]), 'the Frost Maw: ' + r[0]);
+    check('a stage follower is the game\'s own: made by the test chamber\'s maker into its element\'s form of its class, at level 10 (the cap) with the balance page\'s base and three cards of its element; its pace from that base, not a personality drawn at random', () => {
+        const r = ON.J(`(function(){ const out = []; for (let i = 0; i < 4; i++) { const f = _scFollower({ element: 'ice', role: 'brawler', evolved: true, level: 10, cards: 3 }, null); out.push([f.evolved, f.level, f.energy.join('|'), JSON.stringify(f.base) === JSON.stringify(SHOWCASE.base), f.moveSpeed.toFixed(4)].join(':')); actors = actors.filter(x => x !== f); followers.splice(followers.indexOf(f), 1); } return out; })()`);
+        same(new Set(r).size, 1, 'four made alike: ' + r.join(' ')); ok(/^maw:10:ice\|ice\|ice:true:0\.0270$/.test(r[0]), 'the Frost Maw: ' + r[0]);
     });
 
     const bin = findChromium();
@@ -154,9 +154,9 @@ function onePage(page, query, post) {
         ok(!R.none, 'the page left no result'); same(R.threw || '', '', 'it threw'); same((R.errs || []).join(), '', 'page errors'); same(R.start + ',' + R.view, 'done,ready', 'the start and the view (' + R.error + ')');
         same(R.ready + ',' + R.html, 'true,true', 'ready, the picture alone');
     });
-    check('the Frost Maw on the stage: the game\'s form at level 20, in a card battle with the dummy (its turn yours), the 3D view drawing the Maw and the dummy, the cube not drawn; its BASIC ATTACK, CHOMP and ABSOLUTE ZERO each played on the dummy (hit, or swallowed and let go), which never falls', () => {
+    check('the Frost Maw on the stage: the game\'s form at level 10 (the cap), in a card battle with the dummy (its turn yours), the 3D view drawing the Maw and the dummy, the cube not drawn; its BASIC ATTACK, CHOMP and ABSOLUTE ZERO each played on the dummy (hit, or swallowed and let go), which never falls', () => {
         if (!R || R.none || R.threw) { console.log('       (not run)'); return; }
-        same(R.maw, 'maw,20,on,you,1,1,maw,dummy,', 'the stage'); same(R.mawPlays, 'basic,move:chomp,ult', 'its attacks');
+        same(R.maw, 'maw,10,on,you,1,1,maw,dummy,', 'the stage'); same(R.mawPlays, 'basic,move:chomp,ult', 'its attacks');
         for (const k of ['maw basic', 'maw move:chomp', 'maw ult']) same(R.plays[k], 'true,true,true,true,true,true', k + ' (played, playing, the dummy hit, whole, the Maw up, idle again)');
     });
     check('a tap on the Frost Maw plays the attack chosen; a tap beside it plays nothing; a finger dragged sideways turns the camera round and plays nothing; it zooms', () => {
