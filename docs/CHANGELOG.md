@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-05
 
+### Build `2026-11-17gz` · branch `claude/zen-cerf-3m8mq5` (was gw, renamed: main's gw is the battle plan's Phase A) · FORMATIONS as a grid you drag on; the battle starts each follower on its hex
+- **The ask** (the owner, 2026-12-05): "in the formations, you should be able to move the tiles around in a grid, and that's the way they will spawn inside of a battle".
+- **What it does:** each formation on the Cards sheet is now a honeycomb of hexes, 5 deep (FRONT to BACK) and 3 across, instead of three set places. Drag a follower from the list onto a hex; drag it onto another's hex and they swap; drag it off the grid and it comes off (a tap, then a tap on a hex, still works). In a battle each placed follower starts on the matching hex: its column back from the front, its row to the side, the grid's top row away from the camera. Old saves keep their FRONT, MIDDLE and BACK picks, moved onto the grid. The grid's size and look are the agent's, provisional; the cube still always stands behind.
+- `js/battleformations.js` (the grid, the drag, the save), `js/cardbattle.js` (`_cbLayout`: each placed follower's hex; the camera's side found before the hexes are kept), `game.html` (the grid's look), `tests/cardbattle.js` (FORMATIONS, A GRID), `tests/formationgrid.js` (new: the drag in a real browser), `tests/run.js`; `FACILITY-CIRCUIT.md` §0 (THE GRID), `CARD-BATTLES.md`, `design/battle/formation-grid.png`.
+- **Verified:** `tests/cardbattle.js` (FORMATIONS, A GRID), `tests/formationgrid.js` (the drag in a real browser at an old iPad's size), with `cards`, `bundle`, `foundation`, `images`, `engineplan` passing; the battle's starting hexes measured in a real browser through the game's camera (front nearest the enemy, the grid's top row the far one). **Not seen on an iPad; not playtested.**
+
 ### Build `2026-11-17gw` · branch `claude/start-game-project-HSh7Z` · the battle plan's Phase A: the five STYLE cards on the hand, the repair kit retired, slowed enemies, Instinct's top level, the squad down
 - **The ask** (the owner, 2026-12-05): "Make a framework to tackle all needed gameplay dynamics" (`docs/BATTLE-PLAN.md`); its answers: "Rewrite for the hand", "Remove it", "See the next one", "An extra draw, once", and SLEIGHT, SECOND WIND and FINISHER as drafted (`DEALT-CARDS.md` §6.4.91).
 - **What it does** (`INSTINCT-BATTLES.md` §9.16):
