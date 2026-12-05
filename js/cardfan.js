@@ -149,6 +149,8 @@ function _cfBuild(html) {
     else { const art = own.map(s => s.querySelector(".cb-art")).filter(Boolean)[0], pic = art && art.style ? art.style.backgroundImage : "";   // (the creature's picture: one of its attacks')
         for (const s of own) { const d = s.cloneNode(true); d.classList.add("cf-card", "cf-own"); d._cfKey = "o|" + s.dataset.kind + "|" + (s.dataset.id || "") + "|" + i++;
             if (pic && /^(basic|move|ult)$/.test(s.dataset.kind || "") && !d.querySelector(".cb-art")) { const a = document.createElement("i"); a.className = "cb-art"; a.style.backgroundImage = pic; d.insertBefore(a, d.firstChild); d.classList.add("art", "cf-lent"); }
+            const st = d.querySelector(".cb-st"); if (st && st.textContent.length > 12) { st.classList.add("cf-long"); const parts = st.textContent.split(" \u00b7 "), sp = document.createElement("span");   // (a long band, 2 ENERGY · 1 FROM HAND, in a smaller face, a line for each part)
+                parts.forEach((t, k) => { if (k) sp.appendChild(document.createElement("br")); sp.appendChild(document.createTextNode(k < parts.length - 1 ? t + " \u00b7" : t)); }); st.textContent = ""; st.appendChild(sp); }
             rise(d); el.appendChild(d); } }
     if (its && own.length) { const f = document.createElement("div"), to = _cf.view === "hand" ? "ATTACK MOVES" : "TACTIC CARDS"; f.className = "cf-card cf-flip"; f.dataset.kind = "flip"; f._cfKey = "flip";   // THE SWITCH (a follower's; YOU's four open from its plate)
         none = _cf.view === "hand" && i === 0; const sh = document.createElement("i"); sh.className = "cf-shade"; el.appendChild(sh);   // (the corner it stands in greyed out: the owner, 2026-12-05, "that side of the screen would be grayed out and it would have a shadowy card there")

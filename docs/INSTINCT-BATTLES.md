@@ -24,7 +24,7 @@ The owner's rules. Each cites where it was said (`DEALT-CARDS.md` §6.1 is the c
 ### 2.2 A follower's own attacks
 5. Every follower always has its **Basic, Secondary and Ultimate** as its own cards; they are never in the deck (§6.1.11, §6.2.1). **Basic is free.** Secondary and Ultimate **cost energy**: a turn always has an attack. **BLOCK is not among a follower's own cards: it comes only from the deck** (a BLOCK card, or a guard tactic card such as PERFECT BLOCK, COUNTER, COVER; the owner, §6.4.54). **MOVE is always there** (§2.4).
 6. **No charging** (§6.1.13, §6.3.1): "The idea of charging will just be based on if you have the energy and if you have to wait a turn to gather the energy." No attack waits a turn by itself.
-7. **The Ultimate costs energy kept on the follower: 5 to 9 by its form** (§6.4.4; the first word was 7, §6); **the Secondary 1 to 3 by its form. Each form's two costs are drafted by the agent in a balance pass and reviewed by the owner before they go in** (§6.4.24). *Replaces the Ultimate meter of `CARD-BATTLES.md` §2.11 and the deal by its chance (`DEALT-CARDS.md` §4.1).*
+7. **The Ultimate costs energy kept on the follower: 5 to 9 by its form** (§6.4.4; the first word was 7, §6); **the Secondary 1 to 3 by its form. Each form's two costs are drafted by the agent in a balance pass and reviewed by the owner before they go in** (§6.4.24). *Replaces the Ultimate meter of `CARD-BATTLES.md` §2.11 and the deal by its chance (`DEALT-CARDS.md` §4.1).* **Since build `2026-11-17gt` both are paid from the follower's energy and the hand's together** (the owner, 2026-12-05: "The attacks also need to draw from the energy from the hand and be applicable or selectable, that's the word, in the turn view"; asked whether the Ultimate as well: "Both attacks"; §9.15). *"Kept on the follower" for the Ultimate is superseded.*
 
 ### 2.3 Energy
 8. **Energy cards are not equipped** (§6). They are drawn into the hand as cards and take a place in it until attached (§6.2.1).
@@ -147,7 +147,7 @@ Asked for: "You think you can design some toxic and water cards?" The two archet
 - [ ] A battle starts with a hand of exactly 2 cards: 1 energy, 1 tactic; the Instinct display reads 0 ticks, level 0.
 - [ ] Dropping an energy card on a follower attaches it at once and spends no move; the card leaves the hand.
 - [ ] Energy of the follower's element stays on it across turns; energy of another element is gone at the turn's end whether or not it was spent.
-- [ ] A follower's Secondary is playable only when its energy covers the cost; its Ultimate only at its form's cost (5 to 9); its Basic always.
+- [ ] A follower's Secondary is playable only when its energy and the hand's together cover the cost (§9.15, build `2026-11-17gt`); its Ultimate only at its form's cost (5 to 9), paid the same way; its Basic always.
 - [ ] Each follower, and the cube, has one action point a turn, shown on the screen; an order spends it and a second is refused; a card marked free of an action point spends none; placing energy spends none.
 - [ ] A follower can BLOCK only with a BLOCK card or a guard tactic card from the hand; with none in the hand it cannot block.
 - [ ] A Brawler's or Technician's primary does only physical damage; a Mage's keeps its element; a STYLE or tactic card can give a primary elemental damage.
@@ -587,6 +587,16 @@ The frame of §5d and all eighteen options, in the Instinct game (the deck and t
 - **The MOVE card is gone from the fan.** The order underneath is the same (`kind: "walk"`); with `?fan=off` the old pop-up keeps its MOVE card.
 - **Tests:** `tests/cardbattle.js`, "DRAG THE ROSTER PLATE TO MOVE". Seen in a real browser at 1024 × 768: a Brawler's plate dragged to a lit tile, its MOVE order given. **Not playtested; not seen on an iPad.**
 
+### 9.15 The attacks pay from the hand too (build `2026-11-17gt`; `js/cardbattle.js` `_cbEnHandPays`, `_cbOrder`, `cardBattleCards`; `js/cardfan.js` the long band)
+- **The ask** (the owner, 2026-12-05): "The attacks also need to draw from the energy from the hand and be applicable or selectable, that's the word, in the turn view". Asked whether the Ultimate as well, since §2.7 said it is paid from energy kept on the follower: **"Both attacks"**.
+- **What it does:** a follower's **Secondary and Ultimate** are paid like a tactic card (§9.13): from the follower's energy first (the other elements' cards first, as before), the rest from the hand's energy cards (the other elements' first, then the follower's own). The card is ready (lit, playable in the fan and the pop-up) when the two together cover its cost, and its band says how much comes from the hand: `2 ENERGY · 1 FROM HAND`, `8 ENERGY · 2 FROM HAND`; short of it, `3/8 ENERGY` and `NEEDS 8 ENERGY · HAS 3` counting the hand. Paid as the order is given (§9.2); an order taken back gives the hand's cards back to the hand in your round, the follower's to it (`_cbEnRefund`, as §9.13).
+- **The +10% for matching energy** (§2.11) is still read from the energy left on the follower when the attack lands, so paying from the follower first spends its own matching energy before the hand's.
+- **In the fan,** a long band (over 12 letters) on a follower's own card is set smaller, one line for each part (`2 ENERGY ·` / `1 FROM HAND`), like the tactic cards' long tab.
+- **Only with the deck** (`cardBattleDeckOn()`, the players' game); `?instinct=off` is unchanged.
+- **The agent's, provisional:** paying the follower's energy first and the hand's after (the +10% reading above follows from it); the band's words and two lines.
+- **The robots' side** (`FACILITY-CIRCUIT.md` §4, RI): a robot's forms pay no energy for their attacks and hold no hand, so this does not reach them; written there as a gap.
+- **Tests:** `tests/cardfan.js`, THE ATTACKS TOO (a real browser): an evolved Brawler's Secondary (2) with one on it and one in the hand ready, `2 ENERGY · 1 FROM HAND` on the card and in the fan's band, not cut; the hand emptied, not ready and refused with its reason; ordered, both spent; taken back, the hand's card to the hand and its own to it; an evolved Mage's Ultimate (8) with six on it and two in the hand ready, one in the hand not; ordered and taken back the same way. **Not playtested; not seen on an iPad.**
+
 ## 10. Verification record
 | Check | Result | Evidence / notes |
 |---|---|---|
@@ -613,6 +623,7 @@ The frame of §5d and all eighteen options, in the Instinct game (the deck and t
 | `tests/cardbattle.js`, SPLASH: the neighbour soaked during the hit, the shape rule kept for anything else | Pass | build `2026-11-17ga` |
 | `node tools/tactic-trial.js`: seventeen cards placed and played out, `design/tactic-trial.json` | Run | build `2026-11-17ga` (§9.9) |
 | `tests/cardfan.js`, THE HAND PAYS TOO and TAKING A TACTIC CARD BACK (a real browser): HEAVY BLOW (2) ready with one energy on the Brawler and one in the hand, `2 ENERGY · 1 FROM HAND`, paid from both; the Brawler's chip opens it though it has its order; the placed card `PLACED · TAP TO REFUND`, tapped: both energy cards in the hand, the card back, its basic order gone, no twist, its action point back, Instinct's count back; PERFECT BLOCK taken back (its action point, no block, the energy in the hand); RALLY not among them; ADRENALINE refused while its second order stands, taken back after; nothing after END TURN | Pass | build `2026-11-17go` |
+| `tests/cardfan.js`, THE ATTACKS TOO (a real browser): a Secondary (2) and an Ultimate (8) ready with the hand's energy, the bands, the fan's band not cut, refused without it, paid from both, taken back to where each came from | Pass | build `2026-11-17gt` |
 | `node tests/run.js` | see `CHANGELOG.md` | |
 | On an iPad | Not run | |
 
@@ -630,9 +641,11 @@ The frame of §5d and all eighteen options, in the Instinct game (the deck and t
 13. ~~**Evolving by sacrifice, the agent's readings**~~ *(answered 2026-12-05, `DEALT-CARDS.md` §6.4.76: you choose when; outside a battle only; the tutorial says when one is ready, built in `2026-11-17ga`, §9.9)*. Still the agent's, as built: the slots' unlocking job and elemental power end (every attack open, the hand pays); the egg's and the starters' cards to the stock, the eggs elementless.
 14. **The fan, the agent's readings** (§9.8): its sizes and angles, the tap that raises a card, the deck's line over the chips, the own cards at the right end; and how a follower's own cards should look big before it evolves. The auras (§9.8): their colour and look, the narrowing to a card picked up, whether an enemy a follower would only walk towards should light, and whether an energy card should light every follower.
 
-15. **Taking a tactic card back, the agent's readings** (§9.13): which cards can be (those whose effect waits on the follower; not one that did its work at once); the basic order going with its attack card; a follower's own-element energy going to the hand rather than staying on it; whether END TURN should wait when the last follower is given a guard; and whether the hand should also pay a follower's own Secondary and Ultimate (it pays tactic cards only).
+15. **Taking a tactic card back, the agent's readings** (§9.13): which cards can be (those whose effect waits on the follower; not one that did its work at once); the basic order going with its attack card; a follower's own-element energy going to the hand rather than staying on it; whether END TURN should wait when the last follower is given a guard; and whether the hand should also pay a follower's own Secondary and Ultimate (answered 2026-12-05: "Both attacks", §9.14).
+16. **The attacks from the hand, the agent's readings** (§9.15): the follower's energy paid first and the hand's after (so its matching energy, and with it the +10%, is spent before the hand's); a long band on two lines in a smaller face.
 
 ## 12. History
+- 2026-12-05, later: the attacks pay from the hand too (`2026-11-17gt`, §9.15): the owner's "The attacks also need to draw from the energy from the hand" and "Both attacks"; §2.7's "kept on the follower" for the Ultimate superseded.
 - 2026-12-04, later: steps 1 to 3 built behind `?instinct` (`2026-11-17fn`, `fq`, `fs`); then the switch thrown, the game's battles (`2026-11-17fu`, §9.4).
 - 2026-12-04, later still: step 4 built, the deck (`2026-11-17fv`, §9.5): decks and the DECKS menu, the chance cards folded in as the first tactic cards with their costs, BLOCK a card of the deck, SHUFFLE. In the same build, rule 13a (the round opens on you), the owner's direction of the day relayed by the Circuit session.
 - 2026-12-05, later still: the eight open questions asked and answered (`DEALT-CARDS.md` §6.4.76 to 81); the tutorial's EVOLVE line, the tactic trial and SPLASH's fix built (`2026-11-17ga`, §9.9); the cube's options' levels, costs and screens drafted for the owner's pick (§5d).
