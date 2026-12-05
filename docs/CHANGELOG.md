@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-05
 
+### Build `2026-11-17gg` · branch `claude/start-game-project-HSh7Z` · the cube's options
+- **The ask** (the owner, 2026-12-04: "a little Quartet of cards that the player can open up if they click the robots head"; "Six, pick four"; "Three for the battle"; "Any time, once a round"; 2026-12-05: "let's build the next part of the player cards").
+- **What it does:** in the Instinct battles the cube has four options of its class in place of SHOOT, SMASH, the serum and the Conduit cards: each ready from its Instinct level, paid with the cube's three power points a battle, one a round at any time. All eighteen are built (Gunslinger SHOOT, QUICK DRAW, COVERING FIRE, PIN DOWN, BOUNTY, SHOWDOWN; Technomancer TRANSFER, BACKUP, CAPACITOR, SALVAGE, GRID LINK, UPLINK; Mutator SAMPLE, GROUND, REGROW, ADAPT, CATALYST, EVOLVE). `docs/INSTINCT-BATTLES.md` §9.10.
+- `js/cubeoptions.js` (new), `js/cardbattle.js`, `game.html`, `tests/cardbattle.js`, docs.
+- **Verified:** `tests/cardbattle.js` and the suites in the handoff. **Not playtested. Not built: the class screen that chooses the four (the four of the lowest levels are brought); the Player cards' changes; the Challengers' options; the cube's health outside a battle.**
+
 ### Build `2026-11-17gf` · branch `claude/friendly-thompson-w581x0` · the auras: a light on each creature a card can go on
 - **The ask** (the owner, 2026-12-05): "Whenever a card is available to be used on a creature, that tile for the creature should light up with an aura, like a light aura."
 - **What it does:** in your round, the hex of each creature a card in sight (your hand, and the shown follower's own cards) can be used on right now glows cyan: your followers that can take an energy card or play a tactic card, and the enemies the shown follower's attacks (or its tactic cards) would land on. A card tapped up or dragged lights only its own creatures. Read from the battle's own rules. `?aura=off` turns it off. `docs/INSTINCT-BATTLES.md` §9.8.

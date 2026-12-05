@@ -521,6 +521,17 @@ Each subclass keeps its damage row (`COMBAT.md` §7) and gets **a trait of its o
 - **Honest limits:** one squad, one layout, neutral standing enemies; POISONED, SOAKED and SHREDDED read as turns, not as the damage they keep off or add; a Mage's or a Technician's numbers would differ; not a playtest.
 - **Pictures:** `design/battle/cube-options-tap.png`, `cube-options-panel.png` (§5d's mock-ups, not a build).
 
+### 9.10 The cube's options as built (build `2026-11-17gg`; `js/cubeoptions.js`, hooks in `js/cardbattle.js`; the owner, 2026-12-05: "let's build the next part of the player cards")
+The frame of §5d and all eighteen options, in the Instinct game (the deck and the planned turn on). The switch is `CARD_BATTLE.cubeOptions`; off, the cube's cards are as they were.
+- **The four:** your class's six, four brought: the four of the lowest Instinct levels until four are chosen (`cubeLoadoutSet`; **the class screen that chooses them is not built**). They are the cube's own cards, in YOUR column of the pop-up and at the fan's right end, **in place of SHOOT, SMASH, the serum and the Conduit cards** (the owner: "Yes, out").
+- **The level:** an option is ready once the squad's Instinct level has reached its own; before, its card reads AT INSTINCT n.
+- **The power:** three points a battle, full at its start, never refilled in it; shown by the cube's name (`POWER ●●○`). An option costs 1, or 2 for the class's highest (SHOWDOWN, UPLINK, EVOLVE).
+- **Once a round, at any time** in your round: the cube's one action, which SHUFFLE shares. A second reads THE CUBE HAS ACTED. The cube has no turn of its own in the order any more.
+- **How each is played:** on an enemy (SHOOT, PIN DOWN, BOUNTY: let go elsewhere, the nearest); on one of yours (COVERING FIRE, SALVAGE, GROUND, REGROW, ADAPT; TRANSFER on one, then another); anywhere over the fight (the rest). An option that would do nothing is refused with its reason and costs nothing.
+- **The agent's readings, provisional:** SHOOT's 4 or 5 rounds land at once, the gun's own damage with it in hand and the machine gun's first level's (8) without, no ammunition; PIN DOWN's enemy neither blocks nor walks on its next turn (in reach, it still bites); BOUNTY's 2 cards are a tactic card and an energy card; BACKUP takes back the tactic card played last; SALVAGE discards the hand's first tactic card, else its first energy card; GRID LINK moves what a follower lacks from the others as it pays (what it borrowed stays on it); UPLINK's card is a tactic card; SAMPLE draws tactic and energy cards in turn; ADAPT keeps off every harmful status that follower has had since the battle began; EVOLVE's upgrade is chosen after the enemies' turn, as every upgrade is.
+- **Not built:** the class screen; what a worn Player card does to an option (§5e) and the role's element on the cube; the tap on the cube's head in the 3D view (the cards are in the pop-up and the fan; the YOU chip shows them); the first-time ring and words; **the Challengers' own options** (`FACILITY-CIRCUIT.md` §2.11, §4 RI); nothing hurting the cube outside a battle, the repair kit and GUARD removed (`DEALT-CARDS.md` §6.4.68, §6.4.72); pictures for the eighteen.
+- **Tests:** `tests/cardbattle.js`, "THE CUBE'S OPTIONS" (four checks: the frame, and each class's six). **Not playtested; not seen on an iPad.**
+
 ## 10. Verification record
 | Check | Result | Evidence / notes |
 |---|---|---|
