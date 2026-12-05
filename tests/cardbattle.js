@@ -2363,7 +2363,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         const cb = rd('js/cardbattle.js'), core = rd('js/corehud.js'), fan = rd('js/cardfan.js'), html = rd('game.html');
         ok(/!\(typeof hudSlim === "function" && hudSlim\(\)\)\) ours\.push\(player\)/.test(cb), 'no enemy of a battle goes for the cube when slim');
         ok(/classList\.toggle\("core-slim", slim\)/.test(core) && /body\.core-slim #coreHud > :not\(\.core-slab\) \{ display: none !important; \}/.test(html), 'THE CORE keeps only its slab');
-        ok(/cubeOpenSet\(shown \? !cubeIsOpen\(\) : false\)/.test(fan) && /if \(!open\) for \(const s of C\.querySelectorAll\("\.cb-enh \.cb-card"\)\)/.test(fan), 'YOU\'s plate opens the four in place of the hand');
+        ok(/cubeOpenSet\(shown \? !cubeIsOpen\(\) : false\)/.test(fan) && /if \(you\) _cf\.view = open \? "own" : "hand";/.test(fan) && /if \(_cf\.view === "hand"\) for \(const s of C\.querySelectorAll\("\.cb-enh \.cb-card"\)\)/.test(fan), 'YOU\'s plate opens the four in place of the hand');
     });
 
     console.log(failures ? `\n${failures} FAILING\n` : '\nall passing\n');
