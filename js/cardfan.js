@@ -38,7 +38,7 @@ function _cfChipWords(ch, f) {
     if (!f) return "";
     if (ch.hasAttribute("data-you")) { const mx = typeof PLAYER_HITS === "number" ? PLAYER_HITS : 3, hp = Math.max(0, Math.min(mx, typeof health === "number" ? health : mx)); return hp + "/" + mx + " · YOUR HAND"; }
     const n = typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(f).length : 0;
-    return "LV " + (f.level || 1) + " · " + Math.max(0, Math.round(f.health || 0)) + "/" + Math.round(f.maxHealth || 0) + " · " + (n ? n + " ENERGY" : "NO ENERGY");
+    return "LV " + (f.level || 1) + " · " + (typeof _cbHpShown === "function" ? _cbHpShown(f.health) : Math.max(0, Math.round(f.health || 0))) + "/" + Math.round(f.maxHealth || 0) + " · " + (n ? n + " ENERGY" : "NO ENERGY");
 }
 function _cfChipCol(ch, f) {
     if (ch.hasAttribute("data-you")) return typeof classColour === "function" && typeof playerClassKey !== "undefined" ? classColour(playerClassKey) : "#ffe733";
@@ -52,7 +52,7 @@ function cardFanSync(E, html, away) {
     if (!_cf) _cf = { el: null, key: "", up: null };
     if (!_cf.el || !_cf.el.isConnected) { const el = document.createElement("div"); el.id = "cbFan"; el.addEventListener("pointerdown", _cfDown); el.addEventListener("click", _cfClick); E.scr.appendChild(el); _cf.el = el; _cf.key = ""; }
     if (_cf.el.classList) _cf.el.classList.toggle("away", !!away);
-    const sq = (typeof _cb !== "undefined" && _cb.squad) || [], live = sq.map(f => f ? Math.round(f.health || 0) + ":" + (typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(f).length : 0) : "").join(",");
+    const sq = (typeof _cb !== "undefined" && _cb.squad) || [], live = sq.map(f => f ? (typeof _cbHpShown === "function" ? _cbHpShown(f.health) : Math.round(f.health || 0)) + ":" + (typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(f).length : 0) : "").join(",");
     const key = html + "|" + live + "|" + (typeof innerWidth === "number" ? innerWidth + "x" + innerHeight : "");
     if (_cf.key === key) return; _cf.key = key; _cfBuild(html);
 }

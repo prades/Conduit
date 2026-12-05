@@ -475,7 +475,7 @@ function _partyCloneCard(E) {
     _sbSet(sb, "textContent", "LV " + (c.level || 1) + " · " + (st ? st.text : "FOLLOWING")); if (st && sb.style) sb.style.color = st.col;
     const frac = Math.max(0, Math.min(1, (c.health || 0) / (c.maxHealth || 1))), w = Math.round(frac * 100) + "%", cls = frac > 0.5 ? "" : frac > 0.25 ? "mid" : "low";
     if (hp && hp.style.width !== w) hp.style.width = w; if (hp && hp.className !== cls) hp.className = cls;
-    if (hpn) _sbSet(hpn, "textContent", Math.max(0, Math.round(c.health || 0)) + "/" + Math.max(1, Math.round(c.maxHealth || 1)));
+    if (hpn) _sbSet(hpn, "textContent", (typeof _cbHpShown === "function" ? _cbHpShown(c.health) : Math.max(0, Math.round(c.health || 0))) + "/" + Math.max(1, Math.round(c.maxHealth || 1)));   // (never 0 while alive: js/cardbattle.js _cbHpShown, build 2026-11-17ge)
     _partyXpBar(el, c);
     const key = c.speciesName + "|" + c.className + "|" + (typeof rolyArtReady === "function" ? +rolyArtReady(c) : 1);   // (a roly-poly drawn again once its sheet arrives: js/rolypoly.js)
     if (el._thumbKey !== key) { el._thumbKey = key; partyCloneThumb(el.querySelector(".sb-thumb"), c); }

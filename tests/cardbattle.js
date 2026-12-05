@@ -277,6 +277,17 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(JSON.stringify([r.played, r.wind > 0, r.fired, r.windEnd]), JSON.stringify([true, true, true, 0]), 'its own turn: played, wound up, STATIC VORTEX fired; nothing left after the battle');
     });
 
+    check('health as a number is never 0 on one still standing (build 2026-11-17ge; the owner: "an enemy right now who has 0 HP in a card battle"): a sliver under half a point shows 1 in the enemy list and on a follower\'s column, and the fan\'s chips and the squad bar read it the same way', () => {
+        const r = J(`(function(){ __fresh(2); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const o = { fn: [0.3, 0.6, 1, 39.5, 40, 0, -2].map(h => _cbHpShown(h)) };
+            const a = __ant(player.x + 2, player.y); a.maxHealth = 40; cardBattleHit(player, a); const f = partyMembers()[0]; f.maxHealth = 50;
+            let n = 0; while (!cardBattleTurn() && n < 900) { __live(1); n++; } a.health = 0.3; f.health = 0.2; cardBattleScreen(); o.turn = cardBattleTurn(); o.foeOk = _cbFoeOk(a); o.alive = _cbAlive(f);   /* (the slivers set once the turns begin: the chamber's turrets fire at a creature in the intro's frames, and a sliver would not survive a shot) */
+            const E = _cbEls || {}; o.foes = E.foes ? String(E.foes.innerHTML) : ''; o.foeHp = (o.foes.match(/class="cb-hp">([^<]*)</) || [])[1] || null; return o; })()`);   /* (the enemy list is one element the stub keeps; a follower's column is an element of its own, read in the source below) */
+        same(JSON.stringify(r.fn), JSON.stringify([1, 1, 1, 40, 40, 0, 0]), '_cbHpShown: a sliver is 1, a half rounds up, whole stays, nothing is 0');
+        same(JSON.stringify([r.turn, r.foeOk, r.alive]), JSON.stringify(['you', true, true]), 'the battle on, the enemy still in it, the follower still up');
+        same(r.foeHp, '1/40', 'the enemy list\'s number for 0.3 health');
+        ok(/hp = _cbHpShown\(f\.health\), mx = /.test(rd('js/cardbattle.js')) && /_cbHpShown\(f\.health\)/.test(rd('js/cardfan.js')) && /_cbHpShown\(c\.health\)/.test(rd('js/party.js')), 'a follower\'s column, the fan\'s chips and the squad bar read health the same way');
+    });
+
     group('LINED UP, SIDE ON; THE BATTLE\'S SQUAD (the owner, 2026-11-17)');
     check('the turns begin lined up on squares: your squad on one side, the enemies on the other, each on its own tile, no two in one column across the line; everyone eases there and faces the other side', () => {
         const r = J(`(function(){ __fresh(3); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const a = __ant(player.x + 2.4, player.y - 0.6), b = __ant(player.x + 3, player.y + 0.7), c = __ant(player.x + 2.2, player.y + 1.4); cardBattleChoose(a); __ticks(1);
