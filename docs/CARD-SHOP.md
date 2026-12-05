@@ -17,6 +17,8 @@
 - **The keeper: C · THE STOCKER** ("I like the stalker the most", read as the Stocker); **the shelf and the cut-out liked** ("and the other stuff"); **the booster box's look not liked** ("I don't like the booster box"): redrawn (draft 2).
 - Skipped, so still open: the box's contents and price, the money a sale pays, the market's rotating shelf.
 
+- **Draft 2's boxes, all three approved** (2026-12-05: "Don't go crazy on designs right now, but yeah, those look good all of them"): the sealed box, the counter display and the case all stand in the shop. The box's deal, the money a sale pays and the rotating shelf were skipped again: still open, needed before stage 2 (the counter).
+
 ## 2. Drafts for the owner (the agent's)
 - **The keeper, three looks** (`design/shop/shop-draft1.png`, A to C): **A · THE JUGGLER**, a can on one wheel with six arms each busy (packs, a price gun, a mug, a clipboard, a box), its eyes looking two ways, boxes stacked on its head; **B · THE TILL**, a cash register on legs, its drawer stuck open, a receipt trailing, a screen head on a bent spring neck with a sticky note, sparks from a loose panel; **C · THE STOCKER**, a boxy robot on treads bent under a tower of booster boxes, three camera eyes looking three ways, a headset, arms full of packs.
 - **The shop's pieces** (D to F): a shelf of packs in rows (Pack 1 teal, Series 2 violet); a booster box, its lid up as a sign; a cardboard cut-out for a new set ("SERIES 2 · NOW IN STOCK").
@@ -27,7 +29,6 @@
 
 ## 3. Open
 - The keeper's name and its lines (its look: C, the Stocker).
-- The booster box's look (draft 2).
 - The box's contents and price; the energy card's value; whether selling pays credits or shards.
 - What happens to the Cards sheet's rotating shelf (the market's six cards every 5 minutes) once any single can be bought.
 
