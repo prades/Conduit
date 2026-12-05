@@ -436,7 +436,7 @@ function evolutionTick() {
         if (f._quillFire) quillFireTick(f, f0);   // (a QUILL BURST turning round: its quills leave a moment after it begins to turn)
         if (f._barrage) barrageTick(f, f0);   // (a BOLT BARRAGE's bolts still to go: THE WATER LINE, below)
         const _noFight = typeof cardBattleNoFight === "function" && cardBattleNoFight(f);   // (CARD BATTLES, §2.35: out of a battle your squad fires no second attack; it still evolves)
-        const _noWind = _noFight || (typeof cardBattleNoWind === "function" && cardBattleNoWind(f));   // (and with the switch on, its second attack winds up only in its own card's turn: js/cardbattle.js cardBattleNoWind, build 2026-11-17gb)
+        const _noWind = _noFight || (typeof cardBattleNoWind === "function" && cardBattleNoWind(f));   // (and with the switch on, its second attack winds up only in its own card's turn: js/cardbattle.js cardBattleNoWind, build 2026-11-17gc)
         if (_noWind && (f._altWind > 0 || f._altTurn)) { f._altWind = 0; f._altTurn = false; }   // (a wind-up caught by the rule is dropped, not frozen: it rooted the follower for good, the owner's stuck Thunderhead)
         if (!f.evolved) { if (f0 % 30 === 0 && !f._evoOnLevelUp) evoCheck(f); if (!f.evolved && typeof UNEVOLVED_MOVES !== "undefined" && !_noWind) altTick(f, UNEVOLVED_MOVES, f0); continue; }   // (one re-rolled to another element waits for its next level-up; before it evolves, its second attack is BASH: js/moves.js)
         const d = evolvedDef(f); if (!d) continue;

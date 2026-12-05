@@ -158,7 +158,7 @@ const CARD_ICON_CHANCE = "#ffe733";   // (a chance card's plate: gold)
 // THE TACTIC CARDS OF STEP 5 (build 2026-11-17fw; js/cardbattle.js CARD_CHANCE, `tc: 5`; docs/INSTINCT-BATTLES.md §9.6) borrow a symbol the game already has, the nearest in meaning (no new art: §4 of that document; the owner may
 // pick others), and a dealt tactic card (its deck key, "tactic:<id>", js/decks.js tacticCardOf) shows the symbol of its card on the CARDS screen's slabs
 const CARD_ICON_BORROW = { crushing_tide: "type:crushing", seep: "venom_gland", fester: "mireblight", linger: "speed_trial", contagion: "siphon_slime", corrode: "corrosive_reservoir", virulence: "amorphous_body", noxious_cloud: "siphon_field",
-    splash: "dewburst", drench: "gel_membrane", undertow: "vortex_core", wash_away: "second_wind", riptide: "repulsor_pulse", backwash: "counter", tidal_surge: "siphon_field", adrenaline: "berserk", double_time: "encore" };
+    splash: "dewburst", drench: "gel_membrane", undertow: "vortex_core", wash_away: "second_wind", riptide: "repulsor_pulse", backwash: "counter", elem_block: "perfect_block", tidal_surge: "siphon_field", adrenaline: "berserk", double_time: "encore" };
 for (const id in CARD_ICON_BORROW) { const from = CARD_ICON_BORROW[id]; if (CARD_ICONS[from]) { CARD_ICONS[id] = CARD_ICONS[from]; CARD_ICON_SOURCE[id] = CARD_ICON_SOURCE[from]; } }
 function cardIconDeckKeys(ids) { for (const id of ids) if (CARD_ICONS[id] && !CARD_ICONS["tactic:" + id]) { CARD_ICONS["tactic:" + id] = CARD_ICONS[id]; CARD_ICON_SOURCE["tactic:" + id] = CARD_ICON_SOURCE[id]; } }   // (js/decks.js, once its cards are known)
 function cardIconHas(id) { return typeof id === "string" && Object.prototype.hasOwnProperty.call(CARD_ICONS, id); }
