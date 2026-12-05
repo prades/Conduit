@@ -1186,7 +1186,7 @@ function cardBattlePlay(f, kind, id, target, fire) {
         if (!walk) return say("NO WAY THROUGH");
         _cb.turn = { who: "act", f, kind, id: kind === "move" ? id : null, target, t0: _cbF(), hit: 0, fired: false, saved: null, walk, wi: 0, arrived: 0 }; _cb.acted.add(f); instinctWalkStart(_cb.turn, f);
         if (chance && chance.step) { _cb.turn.quick = true; _cb.turn.chance = chance.name; }   // (QUICK STEP: its hit follows its walk, _cbQuickHit)
-        else if (chance && cardBattleDeckOn()) { if (_cb.playing) _cbTcBack(Object.keys(CARD_CHANCE).find(k => CARD_CHANCE[k] === chance)); }   // (THE DECK: a chance attack that only walked goes back to the hand; given now, it was never spent)
+        else if (chance && cardBattleDeckOn()) { if (_cb.playing && !_cb.armPlay) _cbTcBack(Object.keys(CARD_CHANCE).find(k => CARD_CHANCE[k] === chance)); }   // (THE DECK: a chance attack that only walked goes back to the hand; given now, it was never spent)
         else if (chance && _cb.decks) { const D = _cb.decks.get(f), h = D && D.hand.find(c => c.kind === "chance" && CARD_CHANCE[c.id] === chance); if (h) h.kept = true; }   // (a chance attack that only walked is not lost: it is in its next hand, _cbDeal)
         _cbRefresh(); return true;
     }
@@ -1538,7 +1538,7 @@ const CARD_CHANCE = {
 CARD_BATTLE.chance = true;
 // what the pop-up says of a follower beside its level (docs/DEALT-CARDS.md §4.7): what a card has left on it (a guard card's twist, COVER, FOCUS, BRACED) and the TACTIC cards it wears, by name
 function _cbStateWords(f) {
-    let s = (f._cbPerfect ? " · PERFECT BLOCK" : "") + (f._cbCounter ? " · COUNTER" : "") + (f._cbCover ? " · COVERING" : "") + (f._cbFocus > 1 ? " · FOCUSED" : "") + (f._braced ? " · BRACED" : "");
+    let s = (f._cbPerfect ? " · PERFECT BLOCK" : "") + (f._cbCounter ? " · COUNTER" : "") + (f._cbCover ? " · COVERING" : "") + (f._cbFocus > 1 ? " · FOCUSED" : "") + (f._braced ? " · BRACED" : "") + (f._cbArm && CARD_CHANCE[f._cbArm] ? " · " + CARD_CHANCE[f._cbArm].name : "");
     if (Array.isArray(f.cards) && typeof equipCard === "function") { const n = []; for (const id of f.cards) { const c = id ? equipCard(id) : null; if (c && c.tactic && n.indexOf(c.name) < 0) n.push(c.name); } if (n.length) s += " · " + n.join(" + "); }
     return _cbEsc(s);
 }
@@ -1645,7 +1645,9 @@ function _cbNextOrder() {
             }
         }
         _cb.playPaid = o.paid || []; _cb.playFor = f;   // (its cost was paid as the order was given: the card reads as paid for)
-        const ok = cardBattlePlay(f, o.kind, o.id, target);   // (_cb.playing: it plays now)
+        const arm = o.kind === "basic" && f._cbArm && CARD_CHANCE[f._cbArm] && handNowOn() ? f._cbArm : null; if (arm) { f._cbArm = null; _cb.armPlay = true; }   // (THE HAND NOW: its Basic carries the tactic card put on it)
+        let ok = false; try { ok = cardBattlePlay(f, arm ? "chance" : o.kind, arm || o.id, target); } finally { _cb.armPlay = false; }   // (_cb.playing: it plays now)
+        if (arm && (!ok || (_cb.turn && _cb.turn.who === "act" && _cb.turn.walk && !_cb.turn.quick))) f._cbArm = arm;   // (it did not strike, or only walked: the card stays on it)
         _cb.playPaid = null; _cb.playFor = null;
         _cb.acted.add(f); if (!_cb.playing) { _cb.playLoop = false; return; }   // (the battle ended under it)
         if (!ok) { _cbEnRefund(f, o.paid); continue; }
@@ -1661,8 +1663,10 @@ function _cbNextOrder() {
 //   AT ONCE   is played the moment it is let go, not held as an order; only the followers' own cards (Basic, Secondary, Ultimate, MOVE) wait for END TURN.
 //   DISCARDED the tactic cards still in the hand when your round ends go to the used pile; every energy card left unplaced is attached to the highest-level follower (§2.9).
 //   SHUFFLE   costs the cube's option for the round (its one action: _cb.youActed), not a follower's.
-// THE AGENT'S, PROVISIONAL: an attack card of the hand out of its follower's reach is refused (held, its walk was its turn and the card came back: free and at once that would be a free walk each
-// time); QUICK STEP still walks in and hits, when one walk brings it into reach. The switch CARD_BATTLE.handNow off, step 4 is as it was built (its checks run so).
+//   MODIFIES  an attack card of the hand (HEAVY BLOW, GUARD BREAK, QUICK STEP, TAG TEAM, ELEMENTAL SURGE, OVERCHARGE) is no attack of its own (the owner, 2026-12-05: "The tactics should just
+//             modify the basic attacks. They aren't attacks in and of themselves"): it is put on the follower (f._cbArm) and its next Basic is played as that card. One at a time on a follower.
+// THE AGENT'S, PROVISIONAL: the card stays on its follower until its Basic strikes (a Basic that only walked keeps it; so does the next round). The switch CARD_BATTLE.handNow off, step 4 is as
+// it was built (its checks run so).
 CARD_BATTLE.handNow = true;
 function handNowOn() { return CARD_BATTLE.handNow === true && planOn() && cardBattleDeckOn(); }
 function _cbHandPlay(f, kind, id, target) {
@@ -1671,14 +1675,11 @@ function _cbHandPlay(f, kind, id, target) {
     if (kind === "shuffle" && _cb.youActed) return say("YOUR OPTION IS SPENT THIS ROUND");   // (SHUFFLE: the cube's option, once a round)
     const card = cardBattleCards(f).find(c => c.hand && c.kind === kind && (kind !== "chance" || c.id === id)); if (!card) return false; if (!card.ready) return card.why ? say(card.why) : false;
     const C = kind === "chance" ? CARD_CHANCE[id] : null, live = _cb.foes.filter(_cbFoeOk);
-    let foe = null;
-    if (C && !C.self) {   // (an attack card: on an enemy in its reach, from where it stands)
-        if (!live.length) return false; foe = live.indexOf(target) >= 0 ? target : _cbNearest(f, live);
-        const P = cardBattlePreview(f, "chance", id, foe); if (P && P.ok === "no") return say(P.text);
-        if (P && P.ok === "walk" && !(C.step && P.text === "MOVES IN, THEN HITS")) return say("OUT OF ITS REACH · MOVE IT FIRST");
-    }
+    const foe = null, arms = !!C && !C.self;   // (an attack card is no attack of its own: it is put on the follower and changes its next Basic)
+    if (arms && f._cbArm) return say("IT ALREADY CARRIES " + (CARD_CHANCE[f._cbArm] ? CARD_CHANCE[f._cbArm].name : "A CARD"));
     const paid = _cbEnPay(f, kind, id); if (paid === null) return say(_cbEnWhy(f, kind, id));
     const tc = kind === "chance" ? id : kind; if (!_cbTcSpend(tc)) { _cbEnRefund(f, paid); return say("NOT IN THE HAND"); }
+    if (arms) { f._cbArm = id; _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 " + C.name + " \u00b7 ON ITS NEXT BASIC ATTACK", until: _cbF() + 120 }; if (typeof elementEffects !== "undefined") elementEffects.push({ type: "ring", x: f.x, y: f.y, radius: 0.8, color: "#ffe733", life: 30 }); _cbRefresh(); return true; }
     _cb.now = { f, had: _cb.acted.has(f) }; _cb.acted.delete(f); _cb.playing = true; _cb.playLoop = true; _cb.playPaid = paid; _cb.playFor = f;
     let ok = false; try { ok = cardBattlePlay(f, kind, id, foe); } finally { _cb.playPaid = null; _cb.playFor = null; _cb.playLoop = false; }
     if (!ok) { const N = _cb.now; if (N) { _cb.now = null; _cb.playing = false; if (N.had) _cb.acted.add(f); else _cb.acted.delete(f); } _cbEnRefund(f, paid); _cbTcBack(tc); _cbRefresh(); return false; }   // (it could not be played after all: its energy and the card back)
@@ -1835,7 +1836,7 @@ function _cbDeckCards(f, all) {   // its cards with the deck: its own (no BLOCK 
     return out;
 }
 function _cbShieldBash(f) { const sb = _cbTactic(f, "shield_bash"); if (!sb || typeof followerNextTo !== "function") return; for (const e of _cb.foes) if (_cbFoeOk(e) && followerNextTo(f, e, Math.hypot(e.x - f.x, e.y - f.y))) cardBattlePush(e, e.x - f.x, e.y - f.y, sb.hexes); }   // (SHIELD BASH, a tactic card: its block pushes the enemies beside it)
-function _cbFocusClear() { if (typeof followers !== "undefined" && followers) for (const f of followers) if (f) { f._cbFocus = 0; f._cbShort = 0; f._cbSecond = false; f._cbFinisher = false; } _cb.tag = null; }
+function _cbFocusClear() { if (typeof followers !== "undefined" && followers) for (const f of followers) if (f) { f._cbArm = null; f._cbFocus = 0; f._cbShort = 0; f._cbSecond = false; f._cbFinisher = false; } _cb.tag = null; }
 function cardBattleFocus(source, target) { return source && source._cbFocus > 1 && _cb.phase === "on" && _cb.foes.indexOf(target) >= 0 ? source._cbFocus : 1; }   // (js/helpers.js applyDamage: FOCUS on its next attack)
 function _cbRally(f, C) {   // RALLY: its nearest allies of the squad mended (alone, itself)
     let near = _cbSquad().filter(g => g && g !== f && !g.dead && g.health > 0).sort((a, b) => Math.hypot(a.x - f.x, a.y - f.y) - Math.hypot(b.x - f.x, b.y - f.y)).slice(0, C.allies); if (!near.length) near = [f];
