@@ -24,6 +24,14 @@ Decisions made before 2026-11-01's framework have not been migrated: their rules
 - **Alternatives** (not taken): the hand paying every cost; taking back any card, with its effect on enemies undone; the energy returning to where it came from; a separate REFUND button.
 - **Docs/code:** `INSTINCT-BATTLES.md` §2.6, §9.12, §11.15; `FACILITY-CIRCUIT.md` §4 RI; `CHANGELOG.md` build `2026-11-17gm`; `js/cardbattle.js`, `js/cardfan.js`, `game.html`; `tests/cardfan.js`, `tests/cardbattle.js`.
 
+## DECISION: The equip rework's shape, and three tactic cards' numbers (2026-12-05)
+- **Date / branch / build:** 2026-12-05 · `claude/zen-cerf-3m8mq5` · `2026-11-17gl` (the tactic numbers built; the equip cards not).
+- **Context:** the owner: "Prompt open questions now". Asked in three question boxes: the equip rework's six questions (`EQUIP-CARDS-REWORK.md` §5) and the tactic trial's three proposals (`INSTINCT-BATTLES.md` §9.9, §11.12).
+- **Decision:** the electric two stay as BATTERY and SCAVENGER; a full drone ladder (HOVER, TARGET LOCK, HUNTER OPTICS, OVERCLOCK CHIP); water gets two cards, CURRENT RIDER (a free second MOVE once each battle) and CRASHING WAVE; the equip cards work in card battles only; the Technician gets RIPOSTE, the Mage DYNAMO, SPLIT BOLT and LEY LINE. CRUSHING TIDE hits for a quarter of power; VIRULENCE and TIDAL SURGE cost 2.
+- **Alternatives turned down:** the agent's first water three ("Those kind of suck"); its first class cards, built on wind-ups, cooldowns and charges, which the card battles no longer have (the owner: "there's no such thing as wind ups or cool downs anymore"); two drone cards that repeated flux's and core's.
+- **Status:** the tactic numbers **Implemented and Verified** (`tests/cardbattle.js`); the equip rework **Designed**, nothing built; each card's numbers the agent's. Still open: any row the owner wants changed.
+- **Docs:** `EQUIP-CARDS-REWORK.md` §3.2 to §3.6, §4.1, §5; `DEALT-CARDS.md` §6.4.89; `INSTINCT-BATTLES.md` §9.9, §11.11, §11.12; `OPEN-QUESTIONS.md` item 14.
+
 ## DECISION: The open questions of 2026-12-05: evolving's readings stand, the tutorial says when a follower is ready, the tactic cards get a measured trial, the cube's options are drafted for the owner's pick, the prototype is dropped
 
 - **Date:** 2026-12-05 (asked in two question boxes after step 6) · **Branch/build:** `claude/zen-cerf-3m8mq5`, build `2026-11-17ga`

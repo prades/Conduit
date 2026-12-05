@@ -1,5 +1,5 @@
 {
- "build": "2026-11-17ge",
+ "build": "2026-11-17gj",
  "squad": "Quillstone, Thunderhead, Jelly Ram at level 10, the cap (the balance trial's base); three standing ants in a row",
  "base": {
   "brawler": 10.173410404589958,
@@ -21,11 +21,11 @@
      "placed": true,
      "say": "QUILLSTONE · CRUSHING TIDE · 3 ENEMIES",
      "paid": 2,
-     "dmg": 40.17341040458996,
+     "dmg": 25.17341040458996,
      "base": 10.173410404589958,
-     "extra": 30,
+     "extra": 15,
      "dmgRounds": [
-      40.17341040458996
+      25.17341040458996
      ],
      "baseRounds": 10.173410404589958,
      "second": null,
@@ -76,11 +76,11 @@
      "placed": true,
      "say": "QUILLSTONE · CRUSHING TIDE · 3 ENEMIES",
      "paid": 2,
-     "dmg": 40.17341040458996,
+     "dmg": 25.17341040458996,
      "base": 10.173410404589958,
-     "extra": 30,
+     "extra": 15,
      "dmgRounds": [
-      40.17341040458996
+      25.17341040458996
      ],
      "baseRounds": 10.173410404589958,
      "second": null,
@@ -212,7 +212,7 @@
      ],
      "linger": 0,
      "washed": 0,
-     "ticks": 1.5,
+     "ticks": 1,
      "rounds": 1,
      "secondAction": 0
     },
@@ -413,7 +413,7 @@
      ],
      "linger": 0,
      "washed": 0,
-     "ticks": 0.5,
+     "ticks": 1,
      "rounds": 1,
      "secondAction": 0
     }
@@ -423,7 +423,7 @@
    "id": "virulence",
    "name": "VIRULENCE",
    "el": "toxic",
-   "cost": 3,
+   "cost": 2,
    "own": true,
    "role": null,
    "who": "QUILLSTONE",
@@ -432,15 +432,15 @@
      "note": null,
      "placed": true,
      "say": "QUILLSTONE · VIRULENCE",
-     "paid": 3,
-     "dmg": 55.52971098269336,
+     "paid": 2,
+     "dmg": 51.68971098260954,
      "base": 10.173410404589958,
-     "extra": 14.836069364333525,
+     "extra": 10.996069364249706,
      "dmgRounds": [
       10.173410404589958,
-      24.186820809263736,
+      27.502890173345804,
       41.51630057801958,
-      55.52971098269336
+      51.68971098260954
      ],
      "baseRounds": 10.173410404589958,
      "second": null,
@@ -472,7 +472,7 @@
      ],
      "linger": 0,
      "washed": 0,
-     "ticks": 1.5,
+     "ticks": 1,
      "rounds": 4,
      "secondAction": 0
     }
@@ -751,7 +751,7 @@
      ],
      "linger": 0,
      "washed": 2,
-     "ticks": 0,
+     "ticks": 0.5,
      "rounds": 1,
      "secondAction": 0
     }
@@ -813,7 +813,7 @@
      ],
      "linger": 0,
      "washed": 0,
-     "ticks": 1.5,
+     "ticks": 1,
      "rounds": 1,
      "secondAction": 0
     }
@@ -939,7 +939,7 @@
    "id": "tidal_surge",
    "name": "TIDAL SURGE",
    "el": "water",
-   "cost": 3,
+   "cost": 2,
    "own": true,
    "role": null,
    "who": "QUILLSTONE",
@@ -948,7 +948,7 @@
      "note": null,
      "placed": true,
      "say": "QUILLSTONE · TIDAL SURGE · 1 ENEMY",
-     "paid": 3,
+     "paid": 2,
      "dmg": 10.173410404589958,
      "base": 10.173410404589958,
      "extra": 0,
@@ -1091,7 +1091,7 @@
      ],
      "linger": 0,
      "washed": 0,
-     "ticks": 5.5,
+     "ticks": 6,
      "rounds": 1,
      "secondAction": 0
     }
