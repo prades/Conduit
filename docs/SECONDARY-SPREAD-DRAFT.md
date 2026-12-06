@@ -80,6 +80,11 @@
 - **(B) The areas: "One hit when cast"**: STATIC VORTEX, MAELSTROM, HEXFIRE, MAGMA VENT and WHIRLPOOL hit and move once, when cast; nothing stays to bite at the enemies' turns.
 - **(C) ROTTEN DECOY** (the owner): "Let's make rotten decoy deal poison damage to everybody who is near it and it has like a pretty low HP so the enemy players can take it out really fast if they need to that way it's definitely something that needs to be taken out". So the decoy stays as it is today (a decoy the enemies go for), **with low health, so the enemies can break it quickly**, and **it poisons every enemy near it**: a reason they must take it out. This replaces the draft's "bursts at once". *Its poison is the owner's own exception to rule 4 (no status unless a MODIFY card). The agent's readings, to confirm:* "near it" is within 2 hexes, as drafted; the poison lands on those near it at each enemy turn while the decoy stands; "low health" is a number to set (today half its maximum breaks it).
 - **(C) Still open:** SEEDFALL (a heal), SHELL GUARD (a guard and a lure), SWEET SCENT's heal when its stockpile is full, CAPACITOR DISCHARGE (stored charges): the owner, asked, "Each one separately, I'll explain" (2026-12-06); as they are until then.
+- **(C) Answered one by one** (the owner, 2026-12-06, question boxes):
+  - **SEEDFALL: "Keep it a heal"**: as it is.
+  - **SWEET SCENT's full-stockpile heal: "Keep the heal"**: as it is (its puff, not full, is a spread attack, as built).
+  - **SHELL GUARD: "Pulls enemies, moderate damage"**: it pulls the enemies round it in and hurts them. *The agent's reading, to confirm:* each enemy in its ring takes the spread hit (60% of the basic hit) and is pulled 1 hex towards the Slug; whether it still braces (half damage) and still lures them: asked.
+  - **CAPACITOR DISCHARGE: "needs to be more support oriented [...] Remember, this is going to be the magnetic tech[nician]."** It becomes a support move, not a spread attack; what it does: asked. *A conflict to note:* the records (2026-11-08, `CONVERSION.md` §13, `DECISION-LOG.md`) have the STATIC ORB becoming the **MAGNETIC Brawler**; the owner now calls it the magnetic **Technician**: asked.
 - **ROTTEN DECOY as built confirmed** (the owner, 2026-12-06: "Yes, as built"): 20% of the Rotshard's health, standing until broken.
 
 ## As built (build `2026-11-17ie`)
