@@ -1977,6 +1977,17 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.held, true, 'on: taken'); same(r.who, 'you', 'still your turn'); same(r.hit, false, 'nothing landed'); same(r.orders, '2:basic:1', 'the third follower\'s order, first'); same(r.acted, true, 'its action point spent'); same(r.card, 1, 'its card reads ORDER 1'); same(r.ready, false, 'not to be dragged again');
         same(r.again, false, 'a second order to it: refused'); same(r.stillOne, 1, 'one order'); same(r.first, true, 'the first follower after it: taken'); same(r.two, '2 0', 'in the order given'); same(r.back, true, 'taken back'); same(r.afterBack, '0|false|0', 'its order gone, its action point back, its card plain'); same(r.backAgain, false, 'nothing to take back'); same(r.whoStill, 'you', 'still yours'); same(r.hitStill, false, 'still nothing landed');
     });
+    check('THE BATTLE LOG (the owner, 2026-12-06): a round\'s start, each card as it plays out, each hit (one line a blow on a target, its damage summed), then the enemies\' turn; HIDE and FULL LOG; a new battle starts it again', () => {
+        const r = J(`(function(){ const o = {}; const { f, a } = __plan(3); const h = followers[2]; for (const u of followers) __nextTo(u, a); a.canAct = false; a.health = a.maxHealth = 500;
+            o.start = cardBattleLog().slice(); cardBattlePlay(h, 'basic', null, a, true); cardBattlePlay(f, 'basic', null, a, true); cardBattleEndTurn(); __playOut(); o.log = cardBattleLog().slice();
+            o.hidden0 = cardBattleLogHidden(); cardBattleLogShow('hide'); o.hidden1 = cardBattleLogHidden(); cardBattleLogShow('show'); o.hidden2 = cardBattleLogHidden(); cardBattleLogShow('full'); o.full = cardBattleLogFull(); cardBattleLogShow('close'); o.full2 = cardBattleLogFull();
+            o.lab = [unitTypeLabel(h), unitTypeLabel(f), unitTypeLabel(a)]; o.dmg = a.maxHealth - a.health; return o; })()`);
+        same(r.start.join('|'), 'ROUND 1', 'a new battle: its first line'); const L = r.log, lab = r.lab;
+        same(L[0], 'ROUND 1', 'the round'); same(L[1], lab[0] + ' \u00b7 BASIC ATTACK', 'the third follower\'s card, first as ordered: ' + L.join(' / '));
+        ok(new RegExp('^' + lab[0] + ' \u2192 ' + lab[2] + ' \u2212\\d+$').test(L[2]), 'its hit: ' + L[2]); same(L[3], lab[1] + ' \u00b7 BASIC ATTACK', 'then the first\'s');
+        const sum = L.filter(x => x.indexOf(' \u2192 ') > 0).reduce((n, x) => n + Number(x.split('\u2212')[1]), 0); ok(Math.abs(sum - r.dmg) <= 2, 'the hits\' damage summed: ' + sum + ' of ' + r.dmg);
+        same([r.hidden1, r.hidden2, r.full, r.full2].join(), 'true,false,true,false', 'HIDE, the tab, FULL LOG, CLOSE');
+    });
     check('END TURN plays the orders out one after another in the order given, each as the turn it would have been, then the enemies\' turn; the moment every follower has its order the turn ends on its own; Instinct counts as the orders play, not as they are given', () => {
         const r = J(`(function(){ const o = {}; const { f, a } = __plan(3); const g = followers[1], h = followers[2]; for (const u of followers) __nextTo(u, a); a.canAct = false;
             o.noEnd = cardBattleEndTurn(); cardBattlePlay(h, 'basic', null, a, true); cardBattlePlay(f, 'basic', null, a, true); o.ticksBefore = cardBattleInstinct().ticks; o.who = cardBattleTurnInfo().who;

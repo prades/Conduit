@@ -12,6 +12,10 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: A battle log under END TURN; a tactic card's symbol shakes up over its user (2026-12-06, build `2026-11-17hl`, branch `claude/battle-log`)
+- **The owner:** an animation for a tactic card (the symbol and the name, shaking, not too formal) and a battle log (placement A of four, then smaller with HIDE and FULL LOG at its foot). Water forms: no redesign now. Opponents: the animation only, for now.
+- **Rule:** `CARD-BATTLES.md` §2 item 72. **Status:** implemented; verified by `tests/cardbattle.js` and a browser screenshot. The numbers the agent's, provisional.
+
 ## DECISION: The roster names a follower's speed (2026-12-06, build `2026-11-17he`, branch `claude/speed-roster`)
 - **The owner:** "Speed should be identified in the roster as normal, slow, or fast."
 - **Rule:** the roster card's SPEED shows FAST, NORMAL or SLOW instead of a figure. The tier follows SPEED's lines (next entry) on the creature's lasting pace. A clone is never FAST. The bar stays.
