@@ -26,3 +26,7 @@
 | 14 | CRUSHING TIDE | **Keep as is** |
 | 15 | SEEP | **Keep as is** |
 | 16 | FESTER | **Keep as is** |
+| 17 | LINGER | **Keep as is** |
+| 18 | CONTAGION | **Keep as is** |
+| 19 | CORRODE | **Keep; use SHREDDED more in the next sets** ("Use this effect more in the next sets") |
+| 20 | VIRULENCE | **Keep as is** |
