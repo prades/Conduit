@@ -644,6 +644,7 @@ Nothing market-related is open: the eight questions above were all answered. (Wh
 4. **What NEW GAME keeps:** every card (equip, tactic, energy) and your decks with the deck in use; **not** the cube's class options or the formations (the agent counted them as the class's and the squad's).
 5. **A gap:** a follower that falls in a **real-time** fight (a room the 3D view has not built yet) still waits at the Crystal and is paid for, as before. Only card battles bring it back at the end.
 6. **NEW GAME's question** still says "Your saved progress will be lost." In the new game your cards and decks are kept: whether to say so.
+7. **Leftover words:** a follower's card menu still says NO CARDS IN YOUR HAND when you own no equip card at all (`js/cardsui.js` `equipRosterDraw`); in the new game there is no hand. To reword with item 6.
 
 ## 3. Not decided, nothing built
 
