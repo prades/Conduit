@@ -53,6 +53,12 @@ Built after stage 1 (§1 to §2a). The owner's answers, with what each means:
 - **Buy low, sell high** ("Yes, buy low sell high"): **the sale share rises with the rating** ("Sell = price × share by rating"; "As drafted"): **10% at a rating of 1000 or below, rising evenly to 50% at 1400.** A card fresh from a pack (about 1000) still sells for 10%, so packs cannot be farmed; a hot card sells for much more. *Changes* `CARD-SHOP.md`'s flat 10%.
 - **Follower ratings give breeding value** ("Breeding value"): a higher-rated form's eggs or clones are worth more, if they can be sold (not decided).
 
+### Two interviews reconciled (2026-12-06, a question box)
+The Underground's interview (`FACILITY-CIRCUIT.md` §0, the session on `claude/friendly-thompson-w581x0`, its notes in this document's §2c when merged) asked about a market too. Its two conflicts, answered:
+- **Two counters** ("Both, two counters"): THE STOCKER runs the card shop above ground (`CARD-SHOP.md`); **a cheerful salesbot runs the market's counter** (the prices, the ticker, trading). Where it stands and its look: to draft.
+- **A card's price is its kind's plus a bonus for the copy** ("Kind + copy bonus"; passed over: kind only, as built in stage 1; copy only): every copy of a card shares its kind's rating and price (as built), **and a copy you have won with carries a bonus** of its own record, so a veteran HEAVY BLOW sells for more than a fresh one. *Changes* stage 1 (tactic cards are counted in the deck, not as separate copies today): each copy needs its own record. The bonus's size: to draft.
+- **The bans' underground is The Underground** (§2b's "hidden Circuit in the sewers"): its holders and its running are `FACILITY-CIRCUIT.md` §0's.
+
 ## 3. Open
 - The numbers (K 10, the bounds, 0.2% decay, 1.5× decisive) after play.
 - When the robots play by your rules (`FACILITY-CIRCUIT.md` §4, stage C), their cards count too.
