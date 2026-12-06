@@ -4354,3 +4354,10 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Decision (the owner's): "Move it after battle 2"; "Split across both"; "Beat a Carrier, get its egg"; "It spends an energy card". The full reading is `FACILITY-CIRCUIT.md` §0, "The Carriers give you followers".
 - Supersedes: the Crystal's "Feed it this." before the first fight (built in `2026-11-17ha`, beat 2); the first match as one five-turn lesson against two Quillstones; the begging scene's gift of a follower each time (the Crystal now refuses).
 - Status: Decided; not built. The Circuit tutorial's session was told.
+
+## DECISION: Stunned costs a FAST follower its whole turn; slowed only one action point (2026-12-06, build `2026-11-17hk`, branch `claude/zen-cerf-3m8mq5`)
+- Context: the full run after `2026-11-17hi` showed a FAST follower stunned kept its second point while a FAST enemy stunned lost both; the agent asked.
+- Decision (the owner's): "Stunned yes slowed no": stunned loses every action point of the round; slowed loses one (so a FAST one slowed keeps its second).
+- The agent's, provisional: a soak that takes a turn costs one point, like a slow; the enemies (and a robot's forms) the same; a slow no longer drops a FAST one to NORMAL for its points (its hexes stay slowed).
+- Affected: `js/cardbattle.js`, `tests/cardbattle.js`; `INSTINCT-BATTLES.md` rule 15, `FACILITY-CIRCUIT.md` §4.
+- Status: Implemented; verified by `tests/cardbattle.js`. Not playtested.

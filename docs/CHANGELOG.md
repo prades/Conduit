@@ -4,6 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-06
 
+### Build `2026-11-17hk` · branch `claude/zen-cerf-3m8mq5` · STUNNED LOSES THE WHOLE TURN, SLOWED ONE POINT
+- **The ask** (the owner, 2026-12-06), of the agent's question whether a FAST follower stunned should lose both its action points as a FAST enemy does: "Stunned yes slowed no".
+- **What it does** (`INSTINCT-BATTLES.md` rule 15; `js/cardbattle.js`): a follower stunned at its turn loses every action point that round (a FAST one's second, a card's, Instinct's). Slowed costs one point: a FAST one slowed keeps its second (before, the slow also dropped it to NORMAL, so it lost both); a soak that takes its turn costs one point too, and the turn's moment is no longer shown again for a second point. The enemies the same (a robot's forms among them: `FACILITY-CIRCUIT.md` §4): a FAST one slowed keeps its second go.
+- **Tests:** `tests/cardbattle.js` STUNNED LOSES THE WHOLE TURN (fails on the code before it).
+
 ### Build `2026-11-17hi` · branch `claude/zen-cerf-3m8mq5` · EVOLVE NOW: the squad card's picture, then CHOOSE ITS EVOLUTION
 - **The ask** (the owner, 2026-12-06): "make it to where the evolution is more clean. I don't want to have all the energies piled up there next to it in the roster picture. Let's make it to where there's like a highlighted creature picture, and it says evolution or evolve now"; and "you get to choose what the evolution is".
 - **What it does** (`INSTINCT-BATTLES.md` §9.7; `js/squadfly.js`, `game.html`): under EVOLVING BY SACRIFICE the squad member's card has no band of energy tokens over its picture; the picture fills the left. Once it can evolve, **the picture glows gold and says EVOLVE NOW**; a tap opens **CHOOSE ITS EVOLUTION**, one card per form it can take (its picture, its name, `1 FIRE CARD`, `YOU HOLD n`); a tap on one gives the card up and it evolves, the picture flashing. Ready with no card: `READY TO EVOLVE · NEEDS AN ENERGY CARD`. The rule is unchanged.
