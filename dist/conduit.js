@@ -32093,6 +32093,7 @@ _cb.orders = [];
 _cb.playing = false;
 _cb.playLoop = false;
 _cb.popPick = null;
+let _cbSeq = 0;
 function planOn() { return CARD_BATTLE.plan === true && _cb.phase === "on"; }
 function cardBattleOrders() { return _cb.orders.map((o, i) => ({ n: i + 1, f: o.f, kind: o.kind, id: o.id, target: o.target || null })); }
 function cardBattleOrderOf(f, kind, id) { const i = _cb.orders.findIndex(o => o.f === f && o.kind === kind && (kind !== "move" && kind !== "chance" || o.id === id)); return i < 0 ? 0 : i + 1; }
@@ -32156,7 +32157,7 @@ function _cbOrder(f, kind, id, target) {
             return say("NOT IN THE HAND");
         }
     }
-    _cb.orders.push({ f, kind, id: kind === "move" || kind === "chance" ? id : null, target: kind === "walk" ? target : (fl || foe || (aimK === "tile" && target && target.tile ? target : null)), aimK, inReach, paid, tc, free2 });
+    _cb.orders.push({ f, kind, id: kind === "move" || kind === "chance" ? id : null, target: kind === "walk" ? target : (fl || foe || (aimK === "tile" && target && target.tile ? target : null)), aimK, inReach, paid, tc, free2, at: ++_cbSeq });
     if (free2)
         f._cbFree2--;
     if (_cb.acted.has(f))
@@ -32167,8 +32168,36 @@ function _cbOrder(f, kind, id, target) {
         f._cbExtra = (f._cbExtra || 0) + 1;
     }
     _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 ORDER " + _cb.orders.length + " \u00b7 " + card.name, until: _cbF() + 90 };
+    _cbAdvance(f);
     _cbRefresh();
     return true;
+}
+function _cbAdvance(f) {
+    const E = _cbEls, shown = E && E.popF ? E.popF : _cb.popPick;
+    if (!planOn() || _cb.playing || !f || (shown && shown !== f))
+        return;
+    const sq = _cbSquad(), n = sq.length, i0 = sq.indexOf(f);
+    if (i0 < 0)
+        return;
+    const ok = g => !!g && g !== f && _cbAlive(g) && !_cb.charge.has(g) && !g._cbStunLost;
+    let to = null;
+    for (let k = 1; k < n && !to; k++) {
+        const g = sq[(i0 + k) % n];
+        if (ok(g) && !_cb.acted.has(g))
+            to = g;
+    }
+    if (!to && !_cbSpent(f))
+        return;
+    for (let k = 1; k < n && !to; k++) {
+        const g = sq[(i0 + k) % n];
+        if (ok(g) && !_cbSpent(g))
+            to = g;
+    }
+    if (!to)
+        return;
+    _cb.popPick = to;
+    if (typeof cubeOpenSet === "function")
+        cubeOpenSet(false);
 }
 function cardBattleUnorder(f) {
     if (!planOn() || _cb.playing || !_cb.turn || _cb.turn.who !== "you")
@@ -32179,17 +32208,54 @@ function cardBattleUnorder(f) {
     const o = _cb.orders[i];
     _cbDropOrder(o);
     if (o.kind === "walk")
-        for (let again = true; again;) {
-            again = false;
-            for (const w of _cb.orders) {
-                if (w.kind !== "walk" || !w.target || !_cbPlanClash(w))
-                    continue;
-                _cbDropOrder(w);
-                again = true;
-                _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(w.f) : "IT") + " \u00b7 ITS HEX IS TAKEN AGAIN \u00b7 ORDER TAKEN BACK", until: _cbF() + 120 };
-                break;
-            }
+        _cbClashBack();
+    _cbRefresh();
+    return true;
+}
+function _cbClashBack() {
+    for (let again = true; again;) {
+        again = false;
+        for (const w of _cb.orders) {
+            if (w.kind !== "walk" || !w.target || !_cbPlanClash(w))
+                continue;
+            _cbDropOrder(w);
+            again = true;
+            _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(w.f) : "IT") + " \u00b7 ITS HEX IS TAKEN AGAIN \u00b7 ORDER TAKEN BACK", until: _cbF() + 120 };
+            break;
         }
+    }
+}
+function cardBattleResetUnit(f) {
+    if (!planOn() || _cb.playing || !_cb.turn || _cb.turn.who !== "you" || !f || !_cbHasBack(f))
+        return false;
+    let walked = false, n = 0;
+    for (let guard = 64; guard > 0; guard--) {
+        const r = cardBattleTcPlaced(f).length ? _cb.tcPlaced.filter(q => q.f === f && !q.used).pop() : null, mine = _cb.orders.filter(o => o.f === f), o = mine.length ? mine[mine.length - 1] : null;
+        if (r && (!o || r.ord === o || (r.at || 0) > (o.at || 0)) && cardBattleTcRefund(f, r.id)) {
+            n++;
+            continue;
+        }
+        if (o) {
+            if (o.kind === "walk")
+                walked = true;
+            _cbDropOrder(o);
+            n++;
+            continue;
+        }
+        if (r && cardBattleTcRefund(f, r.id)) {
+            n++;
+            continue;
+        }
+        break;
+    }
+    if (walked)
+        _cbClashBack();
+    if (!n)
+        return false;
+    _cb.popPick = f;
+    if (typeof cubeOpenSet === "function")
+        cubeOpenSet(false);
+    _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 RESET \u00b7 ITS NEXT ORDER GOES LAST", until: _cbF() + 120 };
     _cbRefresh();
     return true;
 }
@@ -32957,8 +33023,10 @@ function _cbTcPlace(f, id, target) {
             word(pick, C.name, elCol);
         }
     }
-    if (keep)
+    if (keep) {
+        keep.at = ++_cbSeq;
         _cb.tcPlaced.push(keep);
+    }
     instinctAction(f, "chance", id);
     if (_cb.cube)
         _cb.cube.free = false;
@@ -36256,7 +36324,7 @@ const CARD_FAN = {
     sink: 2,
     pop: 70,
     flipOff: [34, 14],
-    left: 262, right: 30,
+    left: 300, right: 30,
     tap: 8
 };
 function cardFanOn() { return typeof cardBattleDeckOn === "function" && cardBattleDeckOn() && !(typeof location !== "undefined" && /[?&]fan=off(&|$)/.test(location.search || "")); }
@@ -36409,6 +36477,8 @@ function _cfRoleIcon(role) {
     return cv;
 }
 function _cfEsc(t) { return String(t).replace(/[&<>"]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[m]); }
+const CF_RESET_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M19.2 12a7.2 7.2 0 1 1-2.1-5.1" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M20.6 3.4v5.4h-5.4z" fill="#fff" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+function _cfMayReset(f) { return typeof planOn === "function" && planOn() && typeof _cb !== "undefined" && !_cb.playing && !!_cb.turn && _cb.turn.who === "you" && typeof _cbHasBack === "function" && _cbHasBack(f); }
 function cardFanSync(E, html, away) {
     if (!E || !E.scr || typeof document === "undefined" || !document.createElement)
         return;
@@ -36435,7 +36505,7 @@ function cardFanSync(E, html, away) {
     if (_cf.el.classList)
         _cf.el.classList.toggle("away", !!away);
     const sq = (typeof _cb !== "undefined" && _cb.squad) || [], live = sq.map(f => f ? (typeof _cbHpShown === "function" ? _cbHpShown(f.health) : Math.round(f.health || 0)) + ":" + (typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(f).length : 0) : "").join(",");
-    const key = html + "|" + live + "|" + _cf.view + "|" + (typeof innerWidth === "number" ? innerWidth + "x" + innerHeight : "") + "|" + (typeof cubeIsOpen === "function" && cubeIsOpen() ? "open" : "") + (typeof cubePower === "function" ? cubePower() : "");
+    const key = html + "|" + live + "|" + sq.map(f => f && _cfMayReset(f) ? 1 : 0).join("") + "|" + _cf.view + "|" + (typeof innerWidth === "number" ? innerWidth + "x" + innerHeight : "") + "|" + (typeof cubeIsOpen === "function" && cubeIsOpen() ? "open" : "") + (typeof cubePower === "function" ? cubePower() : "");
     if (_cf.key === key)
         return;
     _cf.key = key;
@@ -36463,6 +36533,17 @@ function _cfBuild(html) {
         c.classList.add("cf-chip");
         c.style.setProperty("--k", _cfChipCol(ch, f));
         _cfPlate(c, ch, f);
+        if (f && !ch.hasAttribute("data-you") && _cfMayReset(f)) {
+            const r = document.createElement("button");
+            r.type = "button";
+            r.className = "cf-reset";
+            r.setAttribute("data-i", ch.getAttribute("data-i"));
+            r.innerHTML = CF_RESET_ICON;
+            r.setAttribute("aria-label", "Reset " + String(ch.textContent || "its").trim() + "'s orders");
+            r.title = "RESET";
+            c.appendChild(r);
+            c.classList.add("cf-resettable");
+        }
         sq.appendChild(c);
     }
     el.appendChild(sq);
@@ -36575,6 +36656,8 @@ function _cfLayout() {
     });
 }
 function _cfDown(ev) {
+    if (ev.target && ev.target.closest && ev.target.closest(".cf-reset"))
+        return;
     {
         const ch = ev.target && ev.target.closest ? ev.target.closest(".cf-chip[data-i]") : null;
         if (ch && _cf && typeof cardBattleDragUnit === "function") {
@@ -36645,6 +36728,15 @@ function cardFanFlip(to) {
 function _cfClick(ev) {
     if (_cf && _cf.dragged) {
         _cf.dragged = false;
+        return;
+    }
+    const rs = ev.target && ev.target.closest ? ev.target.closest(".cf-reset") : null;
+    if (rs) {
+        const f = typeof _cb !== "undefined" && _cb.squad ? _cb.squad[+rs.getAttribute("data-i")] : null;
+        if (f && typeof cardBattleResetUnit === "function")
+            cardBattleResetUnit(f);
+        if (_cf)
+            _cf.key = "";
         return;
     }
     const ch = ev.target && ev.target.closest ? ev.target.closest(".cf-chip") : null;
