@@ -1,8 +1,13 @@
-# Field spells: the first set, drafted (the owner, 2026-12-06)
+# RESONANCE cards: field spells, the first set, drafted (the owner, 2026-12-06)
 
 - **Status:** **Vetted in part** (2026-12-06, question boxes; §"Vetted" below): six decided, core open. Nothing built. The rules above the table are the owner's; every name, number and pairing in the table is the agent's, provisional.
 - **The ask** (the owner, 2026-12-06): "I want to have it to where there are another type of card that sets up like a permanent effect on the battlefield that typically costs 2 of the same type of energy to activate, and it increases the power of attacks, or it lowers the amount of energy required for some attacks, but it's for both players, and it'll be very specific, like a certain type of creature is powered up, or a certain type of card is lowered."
 - **Who makes what** (the owner, asked for the type's name): "the [Mages] will create field spells, the brawler's can set up a buff for themselves, and the technicians can do buffs for their team or set up utility on the map, which I haven't thought about yet." *(The speech-to-text wrote "majors"; read as Mages.)* So a **field spell is a Mage's card**; the Brawlers' self-buffs and the Technicians' team buffs and map utilities are the same idea for the other classes, **not drafted yet** (open).
+
+## The card type's name: RESONANCE
+- **A RESONANCE card** is the lasting kind of card, the third type beside MODIFY and ACTION (`INSTINCT-BATTLES.md` §9.19) (the owner, 2026-12-06, asked for "a new name for these permanent cards that create a field spell or a permanent buff for the follower", of AURA, RESONANCE, PROTOCOL and FIXTURE: **"RESONANCE"**). Its name goes in the band across the top of the card, as MODIFY's and ACTION's do (`CARD-READABILITY.md`).
+- It covers all three classes' lasting cards: **a Mage's RESONANCE is a field spell** (the whole battlefield, both sides: the set below); **a Brawler's is a buff on itself**; **a Technician's is a buff for its team, or a utility on the map** (both still to draft).
+- *The agent's, provisional:* the band's colour (MODIFY orange, ACTION gold, ACT TWICE violet; RESONANCE perhaps the crystal cyan of the lab) waits for the card faces (build C). "Field spell" stays as the plain word for a Mage's RESONANCE.
 
 ## The rules (the owner's answers, 2026-12-06)
 1. **A field spell sets up a lasting effect on the battlefield, for both sides**: your followers and the enemies (a robot's forms too) alike.

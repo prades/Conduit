@@ -660,6 +660,7 @@ The frame of §5d and all eighteen options, in the Instinct game (the deck and t
 - **The ask** (the owner, 2026-12-06): "another type of card that sets up like a permanent effect on the battlefield that typically costs 2 of the same type of energy to activate, and it increases the power of attacks, or it lowers the amount of energy required for some attacks, but it's for both players, and it'll be very specific, like a certain type of creature is powered up, or a certain type of card is lowered."
 - **Decided:** a Mage's **field spell** ("the [Mages] will create field spells"); **one at a time, a new one replaces it**; **playing one is the Mage's turn**; for both sides; typically 2 of one element; it powers one kind of creature or lowers what one kind of card costs. **Brawlers set up a buff for themselves; Technicians buff their team or set up utility on the map** (the owner: "which I haven't thought about yet": open, not drafted).
 - **Drafted:** a first set, one per element (`FIELD-SPELLS-DRAFT.md`), to be vetted card by card.
+- **Named: RESONANCE** (the owner, 2026-12-06, asked for "a new name for these permanent cards that create a field spell or a permanent buff for the follower", of AURA, RESONANCE, PROTOCOL and FIXTURE: **"RESONANCE"**): the card type of every lasting card, a Mage's field spell, a Brawler's buff on itself, a Technician's for its team; the third type beside MODIFY and ACTION, its name in the card's top band.
 
 ## 10. Verification record
 | Check | Result | Evidence / notes |

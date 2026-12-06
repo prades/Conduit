@@ -4470,3 +4470,17 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Affected (to build): `js/cardbattle.js`, `js/decks.js`, the card faces; `INSTINCT-BATTLES.md` §9.20, `FIELD-SPELLS-DRAFT.md`.
 - Status: Designed in part; the set Proposed.
 
+## DECISION: The card readability mock-up approved in direction (2026-12-06, recorded on branch `claude/zen-cerf-3m8mq5`; nothing built)
+- Context: the card readability proposal (`CARD-READABILITY.md`, boards in `design/cards/readability/`) shown to the owner.
+- Decision (the owner's): "I like that mock-up version of the cards that involve the easy-to-read language."
+- The agent's reading: the boards as drawn are the look to build (flat, the type band across the top, words with small icons, an upright sans body, the plain rewrites); its open choices taken as shown unless the owner says otherwise.
+- Affected (to build, after MODIFY/ACTION): a shared card face for every card (`CARD-READABILITY.md` §build plan), `INSTINCT-BATTLES.md` §9.19 build C.
+- Status: Designed (approved direction); not built.
+
+## DECISION: RESONANCE, the name of the lasting cards (2026-12-06, recorded on branch `claude/zen-cerf-3m8mq5`; nothing built)
+- Context: field spells (a Mage's), a Brawler's self-buff and a Technician's team buff are one kind of lasting card; the owner asked for its name.
+- Decision (the owner's, of four the agent offered: AURA, RESONANCE, PROTOCOL, FIXTURE): **RESONANCE**. The third card type beside MODIFY and ACTION, its name in the card's top band.
+- The agent's, provisional: "field spell" kept as the plain word for a Mage's RESONANCE; the band's colour decided with the card faces.
+- Affected: `FIELD-SPELLS-DRAFT.md`, `INSTINCT-BATTLES.md` §9.20; later `js/decks.js` (`tacticType`, `TACTIC_TYPE_WORDS`), the card faces.
+- Status: Decided (the name); the cards Designed in part, not built.
+
