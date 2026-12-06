@@ -66,6 +66,16 @@
 | B5 | **BLOOM BURST** | 2 | Its basic hit; every ally beside the target is healed a tenth of its health. |
 | B6 | **SANCTUARY** | 3 (1 blossom) | A ring of 1 hex round the follower: allies in it are healed a tenth of their health at the start of each of your rounds, for 3 rounds. |
 
+## Added by the owner (2026-12-06)
+- **The owner:** "I like the idea of a creature hitting with all of their energy that they've stored up on their character. But it not being an ultimate, like it's a card that you use and then it hits for elemental damage based on how many energies attached." Asked (a question box): "Half spent", "Half a hit each", "Each its own element", "Electric, cost 1".
+
+| # | Card | Cost | Effect |
+|---|---|---|---|
+| E7 | **DISCHARGE** *(the agent's name, provisional)* | 1 | Its basic hit, plus **half a basic hit of elemental damage for each energy on the follower, each in that energy's own element** (one fire and two ice: one fire part, two ice parts). **Half its energy is spent** (rounded up). Not an Ultimate. CHANNELER's surge card. |
+
+- *Not the cut OVERFLOW* (a quarter more per energy, nothing spent, all of its own kind): this one is elemental, mixed by the energy's elements, and spends half.
+- *Open:* its name; whether each element's part brings its status (fire's burn, ice's slow...).
+
 ## What to decide (asked card by card, as the vetting was)
 - Each card: keep, skip, cut, overrule or add.
 - **Where they come from:** a new pack (Series 3), the existing packs, or the card shop only.
@@ -113,7 +123,7 @@
 | B6 | SANCTUARY | **Cut** |
 
 ### The tally
-- **Kept:** 29: fire CHARGE, BREAKTHROUGH, INFERNO LASH, FLASHPOINT; electric KINDLE (edited), CONDUIT, ATTUNE, STATIC FIELD, CAPACITOR; ice MARK, FINISH, PIERCE, STALK, SHATTER; flux SWAP, SMOKE STEP, BAIT, VOID PULL, PHASE SWAP; core SHIELD WALL, INTERCEPT, QUAKE, BRACE, BASTION; BLOSSOM MEND, CLEANSE, RESTORE, STAND FIRM, BLOOM BURST.
+- **Kept:** 29 (and DISCHARGE, added by the owner: 30): fire CHARGE, BREAKTHROUGH, INFERNO LASH, FLASHPOINT; electric KINDLE (edited), CONDUIT, ATTUNE, STATIC FIELD, CAPACITOR; ice MARK, FINISH, PIERCE, STALK, SHATTER; flux SWAP, SMOKE STEP, BAIT, VOID PULL, PHASE SWAP; core SHIELD WALL, INTERCEPT, QUAKE, BRACE, BASTION; BLOSSOM MEND, CLEANSE, RESTORE, STAND FIRM, BLOOM BURST.
 - **Cut:** 6: PILE ON, OVERFLOW, FROST LOCK, DECOY, HOLD THE LINE, SANCTUARY.
 - **WAR CRY:** skipped, then "Too basic": out as drafted.
 - **Edited:** KINDLE: the energy of the follower's own element, for its action point.
