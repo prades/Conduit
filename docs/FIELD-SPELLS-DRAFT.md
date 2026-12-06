@@ -10,6 +10,7 @@
   - **a Mage's:** a spell on the whole battlefield, **for both sides** ("Both sides, as drafted"): the set below;
   - **a Brawler's:** a buff on itself alone (PROVING GROUND's +20% basic hit kept for it);
   - **a Technician's:** equipment put on the battlefield (not yet thought through, the owner);
+  - **Only the Mages' replace each other** (the owner, 2026-12-06: "I guess there will be only [the Mages'] ones replace each other cause they're like actually on the field"): one Mage RESONANCE on the field at a time, a new one (either side's) taking its place; a Brawler's and a Technician's do not replace anything, so several can last at once (*the agent's reading:* with each other and with the Mage's on the field).
 - *Earlier wording, kept as history:* it covers all three classes' lasting cards; **a Brawler's is a buff on itself**; **a Technician's is a buff for its team, or a utility on the map** (both still to draft).
 - *The agent's, provisional:* the band's colour (MODIFY orange, ACTION gold, ACT TWICE violet; RESONANCE perhaps the crystal cyan of the lab) waits for the card faces (build C). "Field spell" stays as the plain word for a Mage's RESONANCE.
 
