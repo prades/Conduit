@@ -1,12 +1,16 @@
-# RESONANCE cards (field spells removed, 2026-12-06)
+# RESONANCE cards: lasting the whole battle (the owner, 2026-12-06)
 
-- **Status:** **Field spells Removed** (the owner, 2026-12-06: "I don't want field spells, resonance cards are okay"): no card puts a lasting effect on the whole battlefield for both sides; the eight below (and their vetting) are **history, not requirements**. **RESONANCE cards stay** as the lasting card type: a Brawler's buff on itself, a Technician's buff for its team or a utility on the map (both still to draft); **what a Mage's RESONANCE is, if it has one, is open**. Nothing built. *Was:* Vetted in part (2026-12-06): six decided, core open. The rules above the table are the owner's; every name, number and pairing in the table is the agent's, provisional.
+- **Status:** **Vetted in part** (2026-12-06): the Mages' first set, six decided, core open. Nothing built. **"Field spell" is no longer the name:** the owner, "I don't want field spells, resonance cards are okay", then, of what that meant: "Resonance cards are like the greenhouse in Emberforge. They're an effect that lasts longer. It lasts the entire battle." So the cards stay; **RESONANCE** is their name. *(For a moment this page read the cards as removed; the owner corrected it the same day.)*
 - **The ask** (the owner, 2026-12-06): "I want to have it to where there are another type of card that sets up like a permanent effect on the battlefield that typically costs 2 of the same type of energy to activate, and it increases the power of attacks, or it lowers the amount of energy required for some attacks, but it's for both players, and it'll be very specific, like a certain type of creature is powered up, or a certain type of card is lowered."
 - **Who makes what** (the owner, asked for the type's name): "the [Mages] will create field spells, the brawler's can set up a buff for themselves, and the technicians can do buffs for their team or set up utility on the map, which I haven't thought about yet." *(The speech-to-text wrote "majors"; read as Mages.)* So a **field spell is a Mage's card**; the Brawlers' self-buffs and the Technicians' team buffs and map utilities are the same idea for the other classes, **not drafted yet** (open).
 
 ## The card type's name: RESONANCE
 - **A RESONANCE card** is the lasting kind of card, the third type beside MODIFY and ACTION (`INSTINCT-BATTLES.md` §9.23) (the owner, 2026-12-06, asked for "a new name for these permanent cards that create a field spell or a permanent buff for the follower", of AURA, RESONANCE, PROTOCOL and FIXTURE: **"RESONANCE"**). Its name goes in the band across the top of the card, as MODIFY's and ACTION's do (`CARD-READABILITY.md`).
-- It covers the classes' lasting cards: ~~a Mage's RESONANCE is a field spell (the whole battlefield, both sides: the set below)~~ *(field spells removed, (the owner, 2026-12-06: "I don't want field spells, resonance cards are okay"); a Mage's RESONANCE open)*; **a Brawler's is a buff on itself**; **a Technician's is a buff for its team, or a utility on the map** (both still to draft).
+- **What a RESONANCE card is** (the owner, 2026-12-06): "Resonance cards are like the greenhouse in Emberforge. They're an effect that lasts longer. It lasts the entire battle." **Any class can play one, each class its own kind** ("Any class can play [a RESONANCE] card but the way I want to balance it is brawlers to independent buffs to themselves while [Mages] put spells on the entire field and technicians [...] put equipment on the battlefield"):
+  - **a Mage's:** a spell on the whole battlefield, **for both sides** ("Both sides, as drafted"): the set below;
+  - **a Brawler's:** a buff on itself alone (PROVING GROUND's +20% basic hit kept for it);
+  - **a Technician's:** equipment put on the battlefield (not yet thought through, the owner);
+- *Earlier wording, kept as history:* it covers all three classes' lasting cards; **a Brawler's is a buff on itself**; **a Technician's is a buff for its team, or a utility on the map** (both still to draft).
 - *The agent's, provisional:* the band's colour (MODIFY orange, ACTION gold, ACT TWICE violet; RESONANCE perhaps the crystal cyan of the lab) waits for the card faces (build C). "Field spell" stays as the plain word for a Mage's RESONANCE.
 
 ## The rules (the owner's answers, 2026-12-06)
@@ -49,7 +53,7 @@
 - The names WARP FIELD and RIPTIDE CURRENT are the agent's (the options' own); every number the owner's where quoted, else as drafted.
 
 ## Open
-- ~~**A name taken twice:** STATIC FIELD (FS2 here) and the tactic card of `2026-11-17hz`.~~ *Settled: the field spells are removed, so STATIC FIELD is the tactic card's alone.*
+- **A name taken twice (open again):** STATIC FIELD (FS2 here, electric's Mage RESONANCE) is also the name of one of the thirty tactic cards of `2026-11-17hz` (`TACTIC-SET-2-DRAFT.md`). One needs another name (the owner's call).
 - Core's field spell (skipped: the options were core creatures +35%, every basic hit +15%, every creature 1 more hex).
 - The Brawlers' self-buffs and the Technicians' team buffs and map utilities (the owner: "which I haven't thought about yet").
 - Whether a field spell can be taken back in your round (as a tactic card can, `INSTINCT-BATTLES.md` §9.18's refund).

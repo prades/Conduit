@@ -4493,11 +4493,19 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Affected: `FIELD-SPELLS-DRAFT.md`, `INSTINCT-BATTLES.md` §9.24; later `js/decks.js` (`tacticType`, `TACTIC_TYPE_WORDS`), the card faces.
 - Status: Decided (the name); the cards Designed in part, not built.
 
-## DECISION: Field spells removed; RESONANCE cards kept (2026-12-06, recorded on branch `claude/zen-cerf-3m8mq5`; nothing built)
+## ~~DECISION: Field spells removed; RESONANCE cards kept~~ (2026-12-06; **Superseded the same day**: the agent's misreading, corrected below)
 - Decision (the owner's): "I don't want field spells, resonance cards are okay."
 - **Supersedes** the field spells decision above (a Mage's lasting card on the whole battlefield, for both sides; its first set of eight and their vetting stay in `FIELD-SPELLS-DRAFT.md` as history).
 - Kept: RESONANCE, the lasting card type beside MODIFY and ACTION: a Brawler's buff on itself, a Technician's for its team or a utility on the map (not drafted). Open: whether a Mage has a RESONANCE card, and what.
 - Settled by it: the name clash of STATIC FIELD (the field spell and the tactic card of `2026-11-17hz`): the tactic card's alone.
 - Affected: `FIELD-SPELLS-DRAFT.md`, `INSTINCT-BATTLES.md` §9.24, `DEVELOPMENT-FRAMEWORK.md` (the map).
 - Status: field spells Removed; RESONANCE cards Designed in part, not built.
+
+## DECISION: RESONANCE cards last the whole battle; any class, each its own kind; a Mage's for both sides (2026-12-06, recorded on branch `claude/zen-cerf-3m8mq5`; nothing built)
+- Context: the owner's "I don't want field spells, resonance cards are okay" was read by the agent as removing the cards; the owner corrected it: "Resonance cards are like the greenhouse in Emberforge. They're an effect that lasts longer. It lasts the entire battle."
+- Decision (the owner's, question boxes): "Any class can play [a RESONANCE] card but the way I want to balance it is brawlers to independent buffs to themselves while [Mages] put spells on the entire field and technicians [...] put equipment on the battlefield"; a Mage's affects both sides ("Both sides, as drafted").
+- So: the name "field spell" is dropped; the Mages' drafted set (EMBER FORGE, GREENHOUSE...) are Mage RESONANCE cards; a Brawler's RESONANCE is a buff on itself; a Technician's puts equipment on the battlefield (not drafted).
+- **Supersedes** the "removed" entry above. Still open: one at a time or several (the Mages' was one at a time, a new one replacing it), core's Mage card, the Brawlers' and Technicians' cards, STATIC FIELD's name clash with the tactic card of `2026-11-17hz`.
+- Affected: `FIELD-SPELLS-DRAFT.md`, `INSTINCT-BATTLES.md` §9.24, `DEVELOPMENT-FRAMEWORK.md`.
+- Status: Designed in part; not built.
 
