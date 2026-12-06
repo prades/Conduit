@@ -2,6 +2,14 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
+## 2026-12-06
+
+### Build `2026-11-17he` · branch `claude/speed-roster` · SPEED by name on the roster card
+- **The ask** (the owner, 2026-12-06): "Speed should be identified in the roster as normal, slow, or fast."
+- **What it does:** on the roster's card (the command center carousel), the SPEED bar's figure is now FAST, NORMAL or SLOW. The tier comes from SPEED's lines (build `2026-11-17hd`): 0.026 and up is FAST, 0.016 and up is NORMAL, below that SLOW. It reads the creature's lasting pace (its base and its form's), not a slow or a haste of the moment. A clone is never FAST, since it gets no second point. The bar still measures against the fastest in your roster.
+- `js/cardbattle.js` (`cardBattleSpeedTier`), `js/commandcenter.js` (`_ccFocusStats`), `tests/carousel.js`.
+- **Verified:** `tests/carousel.js`. **Not seen on an iPad.**
+
 ## 2026-12-05
 
 ### Build `2026-11-17hd` · branch `claude/formation-adhere` · SPEED: action points and hexes by speed; in your squad, the formation
