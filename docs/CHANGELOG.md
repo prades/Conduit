@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-06
 
+### Build `2026-11-17hs` · branch `claude/friendly-thompson-w581x0` · A MAGE WALKS TOWARD A FLASK IT CANNOT SEE
+- **The ask** (the owner, 2026-12-06, answering build `hq`'s open questions): "Walk toward it" (a Mage's basic attack card on a flask out of its sight); the other five kept as built ("Keep BATTLE · 3", "No battle from the blast", "Leave it out" for the acid flask, "Keep: never charges", the timings "Keep as is").
+- **What it does** (`CARD-BATTLES.md` §2.89): in a card battle, a Mage's basic card dragged over an explosive flask it cannot shoot from its square says MOVES IN FIRST; let go, it is its order, and at END TURN its turn is the walk toward a square it can shoot it from, its card ready again next round. As for an enemy out of reach (MOVE NOW, ATTACK LATER, §2.39). Before, it was not played (OUT OF ITS SIGHT).
+- `js/cardbattle.js` (`_cbFlaskPlay`, `_cbOrder`, `_cbNextOrder`, `cardBattlePreview`). `OPEN-QUESTIONS.md` §2-hq all answered.
+- **Tests:** `tests/mageflask.js` (17 checks, one new: the walk). Not seen on an iPad.
+
 ### Build `2026-11-17hr` · branch `claude/friendly-thompson-w581x0` · BUILDS hp AND hq JOINED WITH THE BATTLE LOG (hn)
 - **What it is:** builds `hp` and `hq` merged with main's `hn` (the battle log, from `claude/battle-log`) and stamped as one build. The one change of its own: a Mage's shot at a flask in a battle, and its blast, now have lines in the battle log (`MAGE · SHOOTS THE FLASK`; `BLAST → ANT −20` for each one in the battle it hurts, a chained flask's too). Before, a blast hurt with no one behind it and the log passed it by (`CARD-BATTLES.md` §2.89).
 - `js/cardbattle.js` (`cardBattleLogBlast`, the shot's line in `_cbFlaskPlay`), `js/hazards.js` (`_hzBlast` tells the log).

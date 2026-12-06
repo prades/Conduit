@@ -646,13 +646,13 @@ Nothing market-related is open: the eight questions above were all answered. (Wh
 6. **NEW GAME's question:** *answered:* "Say what's kept": "Start a new facility game? The facility and your squad restart. Your cards and decks are kept."
 7. **The empty card menu:** *answered:* NO CARDS YET.
 
-### 2-hq. The enemy card's battle and the Mages' flasks (build `2026-11-17hq`; `CARD-BATTLES.md` §2.89): the agent's choices, waiting for a look
-1. **The button's word:** BATTLE with the number the battle takes in (BATTLE · 3). Another word, or no number?
-2. **A blast out of a battle:** the creatures it hurts do not start a battle of themselves (one that then bites you or yours does, as ever). Should a flask set off near creatures start a battle with them?
-3. **The acid flask in a battle:** not a target (its pool hurts every half second, and a battle runs in turns). Leave it out, or count its pool in turns?
-4. **A flask out of the Mage's sight:** the card is not played (OUT OF ITS SIGHT); a card on an enemy out of reach walks toward it instead (§2.39). Should it walk toward the flask too?
-5. **The shot never charges,** even in the old card battles where a Mage's cards charge (in the new game nothing charges). Keep it so?
-6. **The timings:** the bolt's speed (0.3 tiles a frame) and the pause after the blast before the next turn (50 frames).
+### 2-hq. The enemy card's battle and the Mages' flasks (build `2026-11-17hq`; `CARD-BATTLES.md` §2.89): **all answered, 2026-12-06** (the walk built in `2026-11-17hs`)
+1. **The button's word:** *answered:* "Keep BATTLE · 3", the word and the number the battle takes in.
+2. **A blast out of a battle:** *answered:* "No battle from the blast": the creatures it hurts start none of themselves (one that then bites you or yours does, as ever).
+3. **The acid flask in a battle:** *answered:* "Leave it out": only the explosive flask is a target in a battle.
+4. **A flask out of the Mage's sight:** *answered:* "Walk toward it", like an enemy out of reach (§2.39): its turn is the walk to a square it can shoot it from, its card still ready for a later turn. Built in `2026-11-17hs`.
+5. **The shot never charges:** *answered:* "Keep: never charges" (it matters only in the old card battles; in the new game nothing charges).
+6. **The timings:** *answered:* "Keep as is": the bolt at 0.3 tiles a frame, 50 frames after the blast.
 
 ### 2-trick. Trick cards (the owner's idea, 2026-12-06; `FACILITY-CIRCUIT.md` §0, The Underground, TRICK CARDS): noted, not designed
 1. **Where:** which junctions take a follower (the water valve is the owner's example); only in The Underground's sewer map, or upstairs too?
