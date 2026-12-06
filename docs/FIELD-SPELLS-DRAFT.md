@@ -1,6 +1,6 @@
 # Field spells: the first set, drafted (the owner, 2026-12-06)
 
-- **Status:** **Proposed** (the agent's draft, to be vetted card by card, as the tactic cards were: `TACTIC-VETTING.md`). Nothing built. The rules above the table are the owner's; every name, number and pairing in the table is the agent's, provisional.
+- **Status:** **Vetted in part** (2026-12-06, question boxes; §"Vetted" below): six decided, core open. Nothing built. The rules above the table are the owner's; every name, number and pairing in the table is the agent's, provisional.
 - **The ask** (the owner, 2026-12-06): "I want to have it to where there are another type of card that sets up like a permanent effect on the battlefield that typically costs 2 of the same type of energy to activate, and it increases the power of attacks, or it lowers the amount of energy required for some attacks, but it's for both players, and it'll be very specific, like a certain type of creature is powered up, or a certain type of card is lowered."
 - **Who makes what** (the owner, asked for the type's name): "the [Mages] will create field spells, the brawler's can set up a buff for themselves, and the technicians can do buffs for their team or set up utility on the map, which I haven't thought about yet." *(The speech-to-text wrote "majors"; read as Mages.)* So a **field spell is a Mage's card**; the Brawlers' self-buffs and the Technicians' team buffs and map utilities are the same idea for the other classes, **not drafted yet** (open).
 
@@ -28,8 +28,23 @@
 
 *Why these (the agent's):* half power one kind of creature (by element or by class), half make one kind of card cheaper (by attack, by card type, by element), so each element's spell favours a way of playing and the other side can use it too: EMBER FORGE helps a fire enemy as much as your fire followers, so you play it when your squad has more fire than theirs, or knock out theirs with your own.
 
+## Vetted (the owner, 2026-12-06, card by card)
+| # | Element | Field spell | Cost | The owner's call | As decided |
+|---|---|---|---|---|---|
+| FS1 | fire | **EMBER FORGE** | 2 fire | **"35%"** | Every fire creature's attacks do 35% more. |
+| FS2 | electric | **STATIC FIELD** | 2 electric | **Keep** | Every SECONDARY costs 1 less energy. |
+| FS3 | ice | **FROSTED GROUND** | 2 ice | **Keep** | PERFECT BLOCK, COUNTER and ELEMENTAL BLOCK cost 1 less energy. |
+| FS4 | flux | **WARP FIELD** (was CRYSTAL LENS) | 2 flux | **"Different one"**, then of three: **"ACTION cards 1 cheaper"** | Every ACTION card costs 1 less energy. |
+| FS5 | core | *(PROVING GROUND cut as a field spell)* | 2 core | **"Personal buffs only for brawlers"**; its replacement **skipped** (open) | **Open.** PROVING GROUND's idea (a Brawler's basic hit +20%) is kept for the Brawlers' own buffs ("Yes, keep the idea"). |
+| FS6 | toxic | **MIASMA** | 2 toxic | **Keep** | Every toxic tactic card costs 1 less energy. |
+| FS7 | blossom | **GREENHOUSE** | 2 blossom | **"Boring, focus heals"**, then **"Heals +35%"** | Every heal (RALLY, healing attacks, serums) heals 35% more. |
+| FS8 | water | **RIPTIDE CURRENT** (was HIGH TIDE) | 2 water | **"Try again"**, then **"Push/pull cards 1 cheaper"** | Every card that pushes or pulls (UNDERTOW, RIPTIDE, TIDAL SURGE, HEAVY BLOW, CRUSHING TIDE…) costs 1 less energy. |
+
+- **A rule from it:** field spells do not buff Brawlers ("Personal buffs only for brawlers"): a Brawler's power-ups are its own buff cards.
+- The names WARP FIELD and RIPTIDE CURRENT are the agent's (the options' own); every number the owner's where quoted, else as drafted.
+
 ## Open
-- Each card's keep, cut or change (to vet one by one).
+- Core's field spell (skipped: the options were core creatures +35%, every basic hit +15%, every creature 1 more hex).
 - The Brawlers' self-buffs and the Technicians' team buffs and map utilities (the owner: "which I haven't thought about yet").
 - Whether a field spell can be taken back in your round (as a tactic card can, `INSTINCT-BATTLES.md` §9.18's refund).
 - The robots: they play no tactic cards yet; when they do, their Mages play field spells by the same rules (`FACILITY-CIRCUIT.md` §4, stage RI).
