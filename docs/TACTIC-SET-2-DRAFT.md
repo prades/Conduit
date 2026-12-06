@@ -91,3 +91,7 @@
 | I2 | FINISH | **Keep** |
 | I3 | PIERCE | **Keep** |
 | I4 | STALK | **Keep** |
+| I5 | FROST LOCK | **Cut** |
+| I6 | SHATTER | **Keep** |
+| X1 | SWAP | **Keep** |
+| X2 | SMOKE STEP | **Keep** |
