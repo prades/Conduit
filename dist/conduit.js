@@ -30313,7 +30313,7 @@ function cardBattleStateMarks() {
         const c = _cb.charge.get(f);
         if (c)
             out.push({ u: f, kind: "aura", col: _cbCol(f), left: Math.max(0, c.left), mine: true });
-        else if (f._cbFocus > 1)
+        else if (f._cbFocus > 1 || _cbStalkOn(f))
             out.push({ u: f, kind: "aura", col: CARD_STATE_MARKS.focus, left: 0, mine: true });
     }
     for (const a of _cb.foes)
@@ -31022,6 +31022,9 @@ function _cbYourTurn() {
     for (const a of _cb.foes || [])
         if (a)
             a._cbBait = null;
+    for (const f of _cbSquad())
+        if (f)
+            f._cbActWord = null;
     _cbBlockClear(true);
     _cb.instAp = !CARD_BATTLE.noPoints && instinctOn() && _cb.inst && _cb.inst.level >= INSTINCT.top ? 1 : 0;
     for (const f of _cbSquad())
@@ -31063,7 +31066,7 @@ function _cbYourTurn() {
                     m[id]--;
     if (_cb.round > 1)
         for (const f of _cbSquad())
-            if (f && f._cbVirulent > 0)
+            if (f && f._cbVirulent > 0 && !(CARD_BATTLE.typed && f._cbVirAt === _cb.round - 1))
                 f._cbVirulent--;
     if (_cb.round > 1)
         _cbStatusTurn("foes");
@@ -31362,9 +31365,11 @@ function cardBattlePlay(f, kind, id, target, fire) {
                 cardBattleTacticPop(f, T.chanceId);
         }
     }
+    if (f._cbFocus > 1 && cardBattleDeckOn())
+        T.focused = f._cbFocus;
     {
         const fx = chance ? chance.fx : card && card.fx && kind !== "basic" ? card.fx : null;
-        _cbLogAdd(_cbLogName(f) + " \u00b7 " + (chance ? chance.name : card && card.name ? String(card.name).toUpperCase() : kind === "basic" ? "BASIC ATTACK" : String(kind).toUpperCase()), "you", fx ? { fx: String(fx) } : null);
+        _cbLogAdd(_cbLogName(f) + " \u00b7 " + (chance ? chance.name : card && card.name ? String(card.name).toUpperCase() : kind === "basic" ? "BASIC ATTACK" : String(kind).toUpperCase()) + (T.focused ? " \u00b7 FOCUSED \u00d7" + T.focused : ""), "you", fx ? { fx: String(fx) } : null);
     }
     const payK = chance && !held ? "chance" : kind, payId = chance && !held ? T.chanceId : id;
     if (kind === "move") {
@@ -31403,7 +31408,7 @@ function cardBattlePlay(f, kind, id, target, fire) {
     _cb.acted.add(f);
     instinctAction(f, payK, payId);
     if (_cb.tag && _cb.tag.by !== f) {
-        f._cbFocus = Math.max(f._cbFocus || 0, _cb.tag.mult);
+        f._cbFocus = (f._cbFocus > 1 ? f._cbFocus : 1) * _cb.tag.mult;
         _cb.tag = null;
     }
     if (chance && chance.tag)
@@ -32111,7 +32116,7 @@ const CARD_CHANCE = {
     tidal_surge: { name: "TIDAL SURGE", tc: 5, el: "water", role: null, cost: 2, own: true, target: true, line: 4, push: 2, status: "soak", turns: 2, fx: "A line of 4 hexes from it: every enemy in it is pushed 2 hexes and SOAKED." },
     adrenaline: { name: "ADRENALINE", tc: 5, el: "fire", role: "brawler", cost: 3, own: true, self: true, twice: true, fx: "It acts twice this round: a second order, after its first." },
     double_time: { name: "DOUBLE TIME", tc: 5, el: "electric", role: "sniper", cost: 3, own: true, self: true, twice: true, free2: true, fx: "It acts twice this round: a second order, after its first, that costs no energy." },
-    charge: { name: "CHARGE", tc: 5, el: "fire", role: null, cost: 1, attack: true, mult: 1.5, cond: "moved", fx: "Its basic hit. If it moved this turn, the hit does half as much again." },
+    charge: { name: "CHARGE", tc: 5, el: "fire", role: null, cost: 1, attack: true, mult: 1.5, cond: "moved", fx: "Its basic hit. If it moved this round or the round before, the hit does half as much again." },
     breakthrough: { name: "BREAKTHROUGH", tc: 5, el: "fire", role: null, cost: 2, attack: true, mult: 1, push: 1, through: true, fx: "Its basic hit. The enemy is pushed a hex back and the follower steps into the hex it left." },
     inferno_lash: { name: "INFERNO LASH", tc: 5, el: "fire", role: null, cost: 2, attack: true, mult: 1, w: 1, elem: "fire", status: "burn", turns: 2, fx: "Its basic hit, all fire. The enemy is BURNED for 2 turns." },
     flashpoint: { name: "FLASHPOINT", tc: 5, el: "fire", role: null, cost: 3, own: true, attack: true, mult: 1, cond: "burned", flash: 1, status: "shred", turns: 2, fx: "Its basic hit on a BURNED enemy: every enemy beside it is BURNED too, and the enemy is SHREDDED for 2 turns." },
@@ -32124,7 +32129,7 @@ const CARD_CHANCE = {
     mark: { name: "MARK", tc: 5, el: "ice", role: null, cost: 1, target: true, reach: true, status: "shred", turns: 2, fx: "One enemy in reach is SHREDDED for 2 turns." },
     finish: { name: "FINISH", tc: 5, el: "ice", role: null, cost: 2, attack: true, mult: 2, cond: "low", fx: "Its basic hit, twice as hard on an enemy under a third of its health." },
     pierce: { name: "PIERCE", tc: 5, el: "ice", role: null, cost: 1, attack: true, mult: 1, pierce: true, status: "slow", turns: 1, fx: "Its basic hit ignores a block (the block stays), and the enemy is SLOWED." },
-    stalk: { name: "STALK", tc: 5, el: "ice", role: null, cost: 1, target: true, stalk: 2, bonus: 1.25, fx: "The follower moves up to 2 hexes toward one enemy and its next basic hit on that enemy this round does a quarter more." },
+    stalk: { name: "STALK", tc: 5, el: "ice", role: null, cost: 1, target: true, stalk: 2, bonus: 1.25, fx: "The follower moves up to 2 hexes toward one enemy; its next basic hit on that enemy, this round or next, does a quarter more." },
     shatter_tc: { name: "SHATTER", tc: 5, el: "ice", role: null, cost: 3, own: true, attack: true, mult: 2, cond: "slowed", shatter: true, status: "shred", turns: 2, fx: "Its basic hit on a SLOWED enemy: twice as hard, the slow is spent, and the enemy is SHREDDED for 2 turns." },
     swap: { name: "SWAP", tc: 5, el: "flux", role: null, cost: 1, self: true, now: true, swap: 3, fx: "This follower and an ally within 3 hexes trade places." },
     smoke_step: { name: "SMOKE STEP", tc: 5, el: "flux", role: null, cost: 1, self: true, now: true, smoke: 2, fx: "The follower moves 2 hexes; until its next turn enemies more than 1 hex away cannot target it." },
@@ -32148,7 +32153,7 @@ if (typeof cardIconDeckKeys === "function")
 function _cbStateWords(f) {
     let s = (f._cbPerfect ? " · PERFECT BLOCK" : "") + (f._cbCounter ? " · COUNTER" : "") + (f._cbCover ? " · COVERING" : "") + (f._cbFocus > 1 ? " · FOCUSED" : "") + (f._braced ? " · BRACED" : "")
         + (f._cbModHold && f._cbMod ? " · " + f._cbMod.name + " ON ITS NEXT BASIC HIT" : "") + (f._cbMods && f._cbMods.length ? f._cbMods.map(m => " · " + m.C.name + " ON ITS " + (m.on === "basic" ? "NEXT BASIC HIT" : _CB_ON_WORDS[m.on])).join("") : "") + (f._cbVirulent > 0 ? " · VIRULENT " + f._cbVirulent + (f._cbVirulent === 1 ? " TURN" : " TURNS") : "") + (f._cbExtra > 0 ? " · A SECOND ACTION" : "") + (f._cbFree2 > 0 ? " · ITS SECOND ORDER FREE" : "")
-        + (f._cbIntercept > 0 ? " · INTERCEPTING" : "") + (f._cbBraceUntil > _cb.round ? " · BRACED TILL NEXT ROUND'S END" : "") + (f._cbBastN > 0 ? " · BASTION" : "") + (f._cbHalf > 0 ? " · SHIELD WALL" : "") + (f._cbSmoke ? " · IN SMOKE" : "") + (f._cbFirm ? " · STANDS FIRM" : "") + (f._cbCap > 0 ? " · NEXT SECONDARY 1 LESS" : "") + (f._cbStalk && f._cbStalk.r === _cb.round ? " · STALKING" : "");
+        + (f._cbIntercept > 0 ? " · INTERCEPTING" : "") + (f._cbBraceUntil > _cb.round ? " · BRACED TILL NEXT ROUND'S END" : "") + (f._cbBastN > 0 ? " · BASTION" : "") + (f._cbHalf > 0 ? " · SHIELD WALL" : "") + (f._cbSmoke ? " · IN SMOKE" : "") + (f._cbFirm ? " · STANDS FIRM" : "") + (f._cbCap > 0 ? " · NEXT SECONDARY 1 LESS" : "") + (_cbStalkOn(f) ? " · STALKING" : "");
     if (Array.isArray(f.cards) && typeof equipCard === "function") {
         const n = [];
         for (const id of f.cards) {
@@ -32330,7 +32335,12 @@ function _cbOrder(f, kind, id, target) {
         return say("ONE ATTACK A TURN \u00b7 ITS SECOND POINT MOVES, BLOCKS OR PLAYS A TACTIC CARD");
     if (_cb.acted.has(f)) {
         if (!_cbSecondOk(f))
-            return say("IT HAS ITS ORDER");
+            return say(_cbTurnSay(f));
+    }
+    if (CARD_BATTLE.typed && kind !== "shuffle") {
+        const W = _cbModsWaiting(f), k = Object.keys(W).find(q => q !== kind);
+        if (k && !W[kind] && _cbLastThing(f))
+            return say(_cbModsSay(W, k));
     }
     if (cardBattleEnergyOn() && cardBattleCost(f, kind, id) > _cbEnCount(f) + _cbEnHandCount(kind))
         return say("NEEDS " + cardBattleCost(f, kind, id) + " ENERGY · HAS " + (_cbEnCount(f) + _cbEnHandCount(kind)));
@@ -32984,9 +32994,20 @@ function _cbDeckCards(f, all) {
                     c.ttype = t;
                     c.tag = TACTIC_TYPE_WORDS[t];
                 }
-                if (t === "action" && c.kind === "chance" && c.hand && c.ready && !c.queued && !c.placed && _cbSpent(f)) {
+                if (t === "action" && (c.kind === "chance" || c.kind === "block") && c.hand && c.ready && !c.queued && !c.placed && _cbSpent(f)) {
                     c.ready = false;
-                    c.why = c.st = "IT HAS ITS ORDER";
+                    c.why = c.st = _cbTurnSay(f, all);
+                }
+                else if (t === "action" && c.hand && c.ready && !c.queued && !c.placed && _cbLastThing(f)) {
+                    const W = _cbModsWaiting(f), k = Object.keys(W)[0];
+                    if (k) {
+                        c.ready = false;
+                        c.why = c.st = _cbModsSay(W, k);
+                    }
+                }
+                else if (t === "modify" && c.hand && c.ready && !c.placed && _cbSpent(f) && !_cb.orders.some(o => o.f === f && (o.kind === "basic" || o.kind === "move" || o.kind === "ult"))) {
+                    c.ready = false;
+                    c.why = c.st = _cbTurnSay(f, all);
                 }
             }
             else if ((c.kind === "basic" || c.kind === "move" || c.kind === "ult") && f._cbMods && f._cbMods.length) {
@@ -33022,6 +33043,8 @@ function _cbFocusClear() { if (typeof followers !== "undefined" && followers)
             f._cbStalk = null;
             f._cbMovedRound = 0;
             f._cbBraceUntil = 0;
+            f._cbActWord = null;
+            f._cbVirAt = 0;
         } _cb.tag = null; }
 function cardBattleFocus(source, target) { return source && source._cbFocus > 1 && !_cb.dis && _cb.phase === "on" && _cb.foes.indexOf(target) >= 0 ? source._cbFocus : 1; }
 function _cbRally(f, C) {
@@ -33098,7 +33121,7 @@ function _cbModHitOne(source, target, m, raw) {
         _cbDischarge(source, target, m, raw);
 }
 const _CB_COND = {
-    moved: s => s._cbMovedRound === _cb.round,
+    moved: s => s._cbMovedRound === _cb.round || (!!CARD_BATTLE.noPoints && s._cbMovedRound > 0 && s._cbMovedRound === _cb.round - 1),
     burned: (s, t) => t.burning > 0,
     slowed: (s, t) => t.slowed > 0 && !(t.slowFactor >= 1),
     low: (s, t) => t.maxHealth > 0 && t.health < t.maxHealth / 3,
@@ -33157,8 +33180,66 @@ function _cbEnUnmade() { const E = _cb.en; if (!E || !E.made)
     E.made[el] = n;
 } }
 function cardBattleStalk(s, t) { const k = s && s._cbStalk, T = _cb.turn; if (!k || _cb.dis || _cb.phase !== "on")
-    return 1; if (k.r !== _cb.round || k.foe !== t || !(T && T.who === "act" && T.f === s && T.kind === "basic"))
+    return 1; if (!(k.r === _cb.round || (!!CARD_BATTLE.typed && k.r === _cb.round - 1)) || k.foe !== t || !(T && T.who === "act" && T.f === s && T.kind === "basic"))
     return 1; s._cbStalk = null; return k.bonus; }
+function _cbStalkOn(f) { const k = f && f._cbStalk; return !!k && (k.r === _cb.round || (!!CARD_BATTLE.typed && k.r === _cb.round - 1)) && _cbFoeOk(k.foe); }
+function _cbTurnName(f, all) {
+    const os = _cb.orders ? _cb.orders.filter(o => o.f === f) : [], o = os[os.length - 1];
+    if (o) {
+        if (o.kind === "walk")
+            return "MOVE";
+        if (o.kind === "block")
+            return "BLOCK";
+        if (o.kind === "chance")
+            return CARD_CHANCE[o.id] ? CARD_CHANCE[o.id].name : null;
+        const c = (all || _cbAllCards(f)).find(x => x.kind === o.kind && (o.kind !== "move" || x.id === o.id));
+        return c && c.name ? String(c.name).toUpperCase() : null;
+    }
+    return (f && f._cbActWord) || null;
+}
+function _cbTurnSay(f, all) { const n = _cbTurnName(f, all); return n ? n + " IS ITS TURN" : "IT HAS ITS ORDER"; }
+function _cbModsWaiting(f) { const out = {}; if (!f || !f._cbMods)
+    return out; for (const m of f._cbMods) {
+    if (_cb.orders.some(o => o.f === f && o.kind === m.on))
+        continue;
+    (out[m.on] = out[m.on] || []).push(m.C.name);
+} return out; }
+function _cbLastThing(f) { return _cb.acted.has(f) ? !(f._cbExtra > 1) : !(f._cbExtra > 0); }
+function _cbModsSay(W, k) { return W[k].join(" + ") + " IS ON ITS " + _CB_ON_WORDS[k]; }
+function cardBattleCharged(f) {
+    const out = [];
+    if (!f || _cb.phase !== "on" || !_cbAlive(f) || (typeof player !== "undefined" && f === player))
+        return out;
+    const x = n => "\u00d7" + (Math.round(n * 100) / 100);
+    if (f._cbFocus > 1)
+        out.push({ tag: "FOCUSED " + x(f._cbFocus), line: "FOCUSED: NEXT ATTACK " + x(f._cbFocus) });
+    if (_cbStalkOn(f))
+        out.push({ tag: "STALKING " + x(f._cbStalk.bonus), line: "STALKING: NEXT HIT ON IT +25%" });
+    if (f._cbCap > 0)
+        out.push({ tag: "SECONDARY \u22121", line: "CHARGED: NEXT SECONDARY \u22121 ENERGY" });
+    if (f._cbVirulent > 0)
+        out.push({ tag: "VIRULENT " + f._cbVirulent, line: "VIRULENT: HITS POISON \u00b7 " + f._cbVirulent + (f._cbVirulent === 1 ? " TURN" : " TURNS") });
+    if (f._cbBlock && f._cbBraceUntil > 0 && f._cbBraceUntil >= _cb.round)
+        out.push({ tag: "BRACED", line: f._cbBraceUntil === _cb.round ? "BRACED: BLOCKS TILL ROUND'S END" : null });
+    else if (f._cbBlock)
+        out.push({ tag: f._cbBastN > 0 ? "BASTION" : f._cbPerfect ? "PERFECT BLOCK" : f._cbCounter ? "COUNTER" : "BLOCKING", line: null });
+    if (f._cbCover)
+        out.push({ tag: "COVERING", line: null });
+    if (f._cbIntercept > 0)
+        out.push({ tag: "INTERCEPTING", line: null });
+    if (f._cbHalf > 0)
+        out.push({ tag: "HALF DAMAGE", line: null });
+    if (f._cbSmoke)
+        out.push({ tag: "IN SMOKE", line: null });
+    if (f._cbFirm)
+        out.push({ tag: "STANDS FIRM", line: null });
+    if (f._cbExtra > 0)
+        out.push({ tag: "+1 ORDER", line: null });
+    if (f._cbMods && f._cbMods.length)
+        out.push({ tag: "+" + f._cbMods.map(m => m.C.name).join(" +"), line: null });
+    return out;
+}
+function cardBattleChargedLine(f) { const c = cardBattleCharged(f).find(t => t.line); return c ? c.line : null; }
 function cardBattleFirm(t, dmg) { return _cb.phase === "on" && t && t._cbFirm && t.health > 1 && dmg > t.health - 1 ? Math.max(0, t.health - 1) : dmg; }
 function cardBattleWall(t) { return _cb.phase === "on" && t && t._cbHalf > 0 ? t._cbHalf : 1; }
 function _cbMovable(e) { return !!e && !e.isBoss && !(e.bodyR > 0); }
@@ -33314,7 +33395,7 @@ function _cbTcPlace(f, id, target, on) {
             return say(C.contagion ? "NO POISONED ENEMY" + (foe ? " THERE" : "") : C.reach ? "OUT OF ITS REACH" : C.phase ? "NEEDS TWO ENEMIES WITHIN " + C.range + " HEXES" : C.range ? "NOT WITHIN " + C.range + " HEXES" : "NO ENEMY");
     }
     if ((C.guard || C.kindle || _cbActionCard(C)) && _cbSpent(f))
-        return say("IT HAS ITS ORDER");
+        return say(_cbTurnSay(f));
     if (C.kindle && !(typeof energyElementOk === "function" && energyElementOk(f.element)))
         return say("IT HAS NO ELEMENT OF ITS OWN");
     const mates = C.swap || C.conduit ? _cbSquad().filter(g => g && g !== f && _cbAlive(g) && (!C.swap || _cbHexDist(f, g) <= C.swap)) : null;
@@ -33327,6 +33408,13 @@ function _cbTcPlace(f, id, target, on) {
     const onK = C.attack && CARD_BATTLE.typed && (on === "move" || on === "ult") ? on : "basic";
     if (onK !== "basic" && !cardBattleCards(f).some(c => c.kind === onK))
         return say("NO " + _CB_ON_WORDS[onK]);
+    if (CARD_BATTLE.typed && C.attack && _cbSpent(f) && !_cb.orders.some(o => o.f === f && o.kind === onK))
+        return say(_cbTurnSay(f));
+    if (CARD_BATTLE.typed && (C.guard || C.kindle || _cbActionCard(C))) {
+        const W = _cbModsWaiting(f), k = Object.keys(W)[0];
+        if (k && _cbLastThing(f))
+            return say(_cbModsSay(W, k));
+    }
     if (C.attack && onK === "basic") {
         const can = e => _cbCanHit(f, e, "basic", null);
         if (foe ? !can(foe) : !live.some(can))
@@ -33496,6 +33584,8 @@ function _cbTcPlace(f, id, target, on) {
             _cbSecondUse(f);
         _cb.acted.add(f);
     }
+    if (C.guard || C.kindle || _cbActionCard(C))
+        f._cbActWord = C.name;
     if (keep) {
         keep.at = ++_cbSeq;
         _cb.tcPlaced.push(keep);
@@ -33670,8 +33760,10 @@ function _cbTcMarks(f, C, on) {
         f._cbFocus = C.focus;
     if (C.cover)
         f._cbCover = true;
-    if (C.virulent)
+    if (C.virulent) {
         f._cbVirulent = Math.max(f._cbVirulent || 0, C.virulent);
+        f._cbVirAt = _cb.round;
+    }
 }
 function _cbShieldBashes(f) { const sb = _cbTactic(f, "shield_bash"); return !!sb && typeof followerNextTo === "function" && _cb.foes.some(e => _cbFoeOk(e) && followerNextTo(f, e, Math.hypot(e.x - f.x, e.y - f.y))); }
 function cardBattleTcPlaced(f) { const T = _cb.turn; return T && T.who === "you" && !_cb.playing && f ? _cb.tcPlaced.filter(r => r.f === f && !r.used).map(r => r.id) : []; }
@@ -33714,6 +33806,8 @@ function cardBattleTcRefund(f, id) {
             _cbSecondBack(f);
         else
             _cb.acted.delete(f);
+        const q = L.filter(e => e.f === f && (e.C.guard || _cbActionCard(e.C))).pop();
+        f._cbActWord = q ? q.C.name : null;
     }
     if (C.twice || C.ap)
         f._cbExtra--;
@@ -34257,7 +34351,7 @@ function cardBattleScreen() {
     {
         const T = _cb.turn, nm = a => a ? (a === player ? "YOU" : typeof unitTypeLabel === "function" && _cbMine(a) ? unitTypeLabel(a) : typeof targetName === "function" ? targetName(a) : "") : "";
         const mv = T && T.lost ? " · " + T.lostWord : T && T.walk ? " · MOVES " + T.walk.length + (T.walk.length === 1 ? " TILE" : " TILES") : "";
-        const txt = !T ? "" : T.who === "you" ? (_cb.say && _cbF() < _cb.say.until ? _cb.say.text : "YOUR TURN · " + (() => { const n = _cbSquad().filter(f => !_cbSpent(f)).length + (_cbYouTurn() ? 1 : 0); return n > 1 ? n + " TO PLAY" : "DRAG A CARD ONTO THE FIGHT"; })()) : T.who === "act" ? nm(T.f) + (mv || " · " + (T.kind === "shoot" ? "SHOOT" : T.kind === "smash" ? "SMASH" : T.kind === "serum" ? "HEALING SERUM" : T.kind === "conduit" && CARD_CONDUIT[T.id] ? CARD_CONDUIT[T.id].name : T.chance ? T.chance : T.kind === "ult" ? "ULTIMATE" : T.kind === "move" && typeof MOVES !== "undefined" && MOVES[T.id] ? MOVES[T.id].name : "BASIC ATTACK")) : T.run ? "RUNNING · " + nm(T.a) + "'S LAST HIT" : T.field && typeof cardUltBanner === "function" ? cardUltBanner() : T.who === "pick" ? "INSTINCT \u00b7 LEVEL " + _cb.inst.level + " \u00b7 CHOOSE" : "ENEMY TURN · " + nm(T.a) + mv;
+        const txt = !T ? "" : T.who === "you" ? (_cb.say && _cbF() < _cb.say.until ? _cb.say.text : planOn() && !_cb.playing && E.popF && E.popF !== you && !_cbSpent(E.popF) && cardBattleChargedLine(E.popF) ? (typeof unitTypeLabel === "function" ? unitTypeLabel(E.popF) + " \u00b7 " : "") + cardBattleChargedLine(E.popF) : "YOUR TURN · " + (() => { const n = _cbSquad().filter(f => !_cbSpent(f)).length + (_cbYouTurn() ? 1 : 0); return n > 1 ? n + " TO PLAY" : "DRAG A CARD ONTO THE FIGHT"; })()) : T.who === "act" ? nm(T.f) + (mv || " · " + (T.kind === "shoot" ? "SHOOT" : T.kind === "smash" ? "SMASH" : T.kind === "serum" ? "HEALING SERUM" : T.kind === "conduit" && CARD_CONDUIT[T.id] ? CARD_CONDUIT[T.id].name : (T.chance ? T.chance : T.kind === "ult" ? "ULTIMATE" : T.kind === "move" && typeof MOVES !== "undefined" && MOVES[T.id] ? MOVES[T.id].name : "BASIC ATTACK") + (T.focused ? " \u00b7 FOCUSED \u00d7" + T.focused : ""))) : T.run ? "RUNNING · " + nm(T.a) + "'S LAST HIT" : T.field && typeof cardUltBanner === "function" ? cardUltBanner() : T.who === "pick" ? "INSTINCT \u00b7 LEVEL " + _cb.inst.level + " \u00b7 CHOOSE" : "ENEMY TURN · " + nm(T.a) + mv;
         if (E.turn && E.turn._t !== txt) {
             E.turn._t = txt;
             E.turn.textContent = txt;
@@ -37075,6 +37169,9 @@ function _cfPlate(c, ch, f) {
     for (let i = 0; i < segs; i++)
         h += i < on ? '<b class="on"></b>' : '<b></b>';
     h += '</i><i class="cf-hp">' + hp + ' / ' + mx + '</i></span><small class="cf-words">' + _cfEsc(words) + '</small>';
+    const tags = !you && f && typeof cardBattleCharged === "function" ? cardBattleCharged(f) : [];
+    if (tags.length)
+        h += '<i class="cf-tag' + (tags[0].line ? " cf-charged" : "") + '">' + _cfEsc(tags.slice(0, 2).map(t => t.tag).join(" \u00b7 ")) + '</i>';
     en.forEach((el, i) => {
         const ec = typeof energyColor === "function" ? energyColor(el) : "#cfd8e3", ic = typeof ELEMENT_ICON !== "undefined" && typeof iconSVG === "function" ? iconSVG(ELEMENT_ICON[el] || el, "#ffffff", 14) : "";
         h += '<i class="cf-orb" style="--e:' + ec + ';--n:' + i + '">' + ic + '</i>';
@@ -37138,7 +37235,7 @@ function cardFanSync(E, html, away) {
     }
     if (_cf.el.classList)
         _cf.el.classList.toggle("away", !!away);
-    const sq = (typeof _cb !== "undefined" && _cb.squad) || [], live = sq.map(f => f ? (typeof _cbHpShown === "function" ? _cbHpShown(f.health) : Math.round(f.health || 0)) + ":" + (typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(f).length : 0) : "").join(",");
+    const sq = (typeof _cb !== "undefined" && _cb.squad) || [], live = sq.map(f => f ? (typeof _cbHpShown === "function" ? _cbHpShown(f.health) : Math.round(f.health || 0)) + ":" + (typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(f).length : 0) + ":" + (typeof cardBattleCharged === "function" ? cardBattleCharged(f).map(t => t.tag).join("+") : "") : "").join(",");
     const key = html + "|" + live + "|" + sq.map(f => f && _cfMayReset(f) ? 1 : 0).join("") + "|" + _cf.view + "|" + (typeof innerWidth === "number" ? innerWidth + "x" + innerHeight : "") + "|" + (typeof cubeIsOpen === "function" && cubeIsOpen() ? "open" : "") + (typeof cubePower === "function" ? cubePower() : "");
     if (_cf.key === key)
         return;
