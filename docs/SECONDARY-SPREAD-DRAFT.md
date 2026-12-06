@@ -84,7 +84,9 @@
   - **SEEDFALL: "Keep it a heal"**: as it is.
   - **SWEET SCENT's full-stockpile heal: "Keep the heal"**: as it is (its puff, not full, is a spread attack, as built).
   - **SHELL GUARD: "Pulls enemies, moderate damage"**: it pulls the enemies round it in and hurts them. *The agent's reading, to confirm:* each enemy in its ring takes the spread hit (60% of the basic hit) and is pulled 1 hex towards the Slug; whether it still braces (half damage) and still lures them: asked.
-  - **CAPACITOR DISCHARGE: "needs to be more support oriented [...] Remember, this is going to be the magnetic tech[nician]."** It becomes a support move, not a spread attack; what it does: asked. *A conflict to note:* the records (2026-11-08, `CONVERSION.md` §13, `DECISION-LOG.md`) have the STATIC ORB becoming the **MAGNETIC Brawler**; the owner now calls it the magnetic **Technician**: asked.
+  - **CAPACITOR DISCHARGE:** first "needs to be more support oriented [...] the magnetic tech[nician]"; asked which, the STATIC ORB stays **the magnetic Brawler, as decided** ("Ohh brawler I forgot"); then **"Remove charge rule"**: in a card battle it stores no charges and is a spread Secondary on its chain (the nearest within 2 hexes, then up to 4 more), each hit once for 60%, knocked on 1 hex along it (*the agent's reading, as SONIC ROLL*); its recharge its own wind-up (1 turn), not a full charge's (2). Out of a battle its charges stay as they are.
+  - **SHELL GUARD, asked again: "Pull + hurt + brace"**: each enemy in its ring (3 hexes) takes the spread hit and is pulled 1 hex towards the Slug; it braces (half damage, as before); **no lure**.
+  - **Built in `2026-11-17if`.**
 - **ROTTEN DECOY as built confirmed** (the owner, 2026-12-06: "Yes, as built"): 20% of the Rotshard's health, standing until broken.
 
 ## As built (build `2026-11-17ie`)
@@ -94,7 +96,7 @@
 - **No status:** none of the attack's own lands on its enemies (stun, slow, freeze, burn, poison, glitch, blind, armour eaten, VENOM BITE's mark, SWEET SCENT's lure); a MODIFY card's on it still does; its pushes still land.
 - **The areas:** STATIC VORTEX, MAELSTROM, HEXFIRE, MAGMA VENT and WHIRLPOOL hit once, as cast, and close as your next turn begins.
 - **ROTTEN DECOY:** set where it is let go; **20% of the Rotshard's health** (the agent's, provisional); the enemies go for it as before; at each enemy turn while it stands, every enemy within its mist (1.5 hexes) takes 60% of the Rotshard's basic hit (toxic) and the mist's poison; it **stands until it is broken** or the battle ends (*the agent's reading of "needs to be taken out"*: before, it lasted 2 enemy turns).
-- **Left as they were (open):** SEEDFALL, SHELL GUARD, SWEET SCENT when its stockpile is full (its heal), CAPACITOR DISCHARGE.
+- **Left as they were:** SEEDFALL and SWEET SCENT when its stockpile is full (its heal) (the owner's answers). *(SHELL GUARD and CAPACITOR DISCHARGE spread since `2026-11-17if`: §"Decided".)*
 - **The cards' words** say it: e.g. CHOMP "Its target and every enemy beside it · 60% hit to each; pulled in" (a long shape leaves out the follower's own move, then how it moves them, to fit the card).
 - **The robots:** their forms use only their everyday hit today (`FACILITY-CIRCUIT.md` §4, R3); when they get their Secondaries (R4), this rule is theirs.
 - **Switch:** `CARD_BATTLE.spread` (on); off, the old rule (statuses, areas that stay 2 enemy turns).

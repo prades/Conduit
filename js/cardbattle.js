@@ -818,9 +818,10 @@ function cardBattleStatusOk(t, push) { const T = _cb.turn; if (_cb.tcFree || _cb
 // the follower's basic hit (as it last struck: its number and its stat, the Secondary's own kind of damage; never struck yet, the agent's estimate below), moves each its follower's way
 // (js/cardshapes.js CARD_SPREAD_MOVES) and puts no status of its own on any (cardBattleStatusOk; a MODIFY card's still lands). The areas that stayed hit once, as cast. ROTTEN DECOY (the owner: "deal
 // poison damage to everybody who is near it and it has like a pretty low HP"): a decoy of `decoyHp` of the Rotshard's health, biting with poison every enemy turn it stands (js/cardshapes.js).
-// Left as they are, open (the owner's answer named only ROTTEN DECOY): SEEDFALL, SHELL GUARD, SWEET SCENT's heal, CAPACITOR DISCHARGE (`keep`).
+// Left as they are (the owner, 2026-12-06: "Keep it a heal", "Keep the heal"): SEEDFALL, SWEET SCENT's heal (`keep`). SHELL GUARD ("Pulls enemies, moderate damage"; "Pull + hurt + brace"): a spread
+// that pulls them in, and it braces, with no lure. CAPACITOR DISCHARGE ("Remove charge rule"): a spread on its chain, no charges stored, its recharge its own wind-up (cardBattleCards).
 // decoyHp and the estimate are the agent's, PROVISIONAL.
-const CARD_SPREAD = { share: 0.6, decoyHp: 0.2, keep: { seedfall: 1, shell_guard: 1, capacitor_discharge: 1 } };
+const CARD_SPREAD = { share: 0.6, decoyHp: 0.2, keep: { seedfall: 1 } };
 function cardBattleSpreadOn(f, id) { return !!CARD_BATTLE.spread && !!id && !CARD_SPREAD.keep[id] && !(id === "sweet_scent" && f && (f._nectar || 0) >= 100); }   // (SWEET SCENT's stockpile full: its heal, as it is)
 function _cbSpreadT() { const T = _cb.turn; return _cb.phase === "on" && T && T.who === "act" && T.spread ? T : null; }
 const _CB_SPREAD_SKIP = Object.freeze({ skip: true });
@@ -2647,7 +2648,7 @@ function _cbAllCards(f) {
     const f0 = _cbF(), cools = typeof altCools === "function" && altCools(f);
     for (const id of ids) {
         const m = typeof MOVES !== "undefined" ? MOVES[id] : null; if (!m) continue;
-        const rows = typeof MOVE_INFO !== "undefined" ? _cbInfoRows(MOVE_INFO, m.name) : null, rech = _cbTurns(m.manual && typeof CAP_MAX !== "undefined" ? m.windup * CAP_MAX : m.windup);   // (CAPACITOR DISCHARGE: a full release in a battle, js/cardshapes.js; its wait, a full charge's time)
+        const rows = typeof MOVE_INFO !== "undefined" ? _cbInfoRows(MOVE_INFO, m.name) : null, rech = _cbTurns(m.manual && typeof CAP_MAX !== "undefined" && !(CARD_BATTLE.spread && cardBattleSpreadOn(f, m.id)) ? m.windup * CAP_MAX : m.windup);   // (CAPACITOR DISCHARGE: a full release in a battle, js/cardshapes.js; its wait, a full charge's time; a spread Secondary's, its own wind-up: "Remove charge rule")
         if (_cb.turn) { const t = _cbCdLeft(f, id); out.push({ kind: "move", id, tag: "ATTACK", name: m.name, fx: _cbRow(rows, "EFFECT"), ready: t <= 0, turns: t, recharge: rech, col }); continue; }   // (the turns: its RECHARGE counted in turns)
         const left = cools ? Math.max(0, ((f._altReadyAt || 0) - f0) / 60) : 0;
         out.push({ kind: "move", id, tag: "ATTACK", name: m.name, fx: _cbRow(rows, "EFFECT"), ready: left <= 0, turns: left > 0 ? _cbTurns(left) : 0, recharge: rech, col });

@@ -996,7 +996,7 @@ function shellGuard(f) {
     if (!foes.length) return false;
     const f0 = typeof frame !== "undefined" ? frame : 0;
     f._guardUntil = f0 + GUARD_FRAMES;
-    for (const a of foes) { a._scentBy = f; a._scentUntil = f0 + GUARD_FRAMES; a.provoked = true; }
+    for (const a of foes) { if (typeof cardBattleStatusOk === "function" && !cardBattleStatusOk(a)) continue;   /* (no lure from a spread Secondary in a card battle: it pulls them in, js/cardshapes.js) */ a._scentBy = f; a._scentUntil = f0 + GUARD_FRAMES; a.provoked = true; }
     f._sigAt = f0; f._sigCd = moveWindupFrames("shell_guard");
     _evoFx({ type: "ring", x: f.x, y: f.y, radius: GUARD_LURE, color: "#00ccaa", life: 30 });
     _evoSay(f, "SHELL GUARD", "#7fffe0");

@@ -792,17 +792,25 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(r && !r.none, 'no room or no decoy: ' + JSON.stringify(r)); same(r.hp, r.want, 'its health, 20% of the Rotshard\'s');
         same(JSON.stringify([r.near, r.far]), '[1,0]', 'by the enemy turn: the one by it hurt (none as it is set: its mist alone), the one far off not'); same(r.weak[0], '1', 'the one by it poisoned');
     });
+    check('THE SECONDARY AS A SPREAD ATTACK: SHELL GUARD (the owner, 2026-12-06: "Pulls enemies, moderate damage"; "Pull + hurt + brace"): the enemies in its ring hurt and pulled towards the Slug, none lured; it braces. CAPACITOR DISCHARGE ("Remove charge rule"): its chain hurt, each the same, and its recharge its own wind-up (1 turn), not a full charge\'s', () => {
+        const r = J(`(function(){ const A = __shaped('hammerslug', [[2, 0], [6, 0]]); if (!A) return null; const d = a => { const q = _cbSq(a); return Math.hypot(q[0] - A.P[0], q[1] - A.P[1]); }, d0 = d(A.foes[0]);
+            const g = __card(A.f, 'move', 'shell_guard', null, A.foes); __live(40); const o = { g: [g.played, g.hurt, A.f._guardUntil > frame, A.foes.map(a => a._scentBy === A.f ? 1 : 0).join(''), d(A.foes[0]) < d0 - 0.5] };
+            const B = __shaped('staticorb', [[1, 0], [3, 0], [5, 0]]); if (!B) return null; const c = __card(B.f, 'move', 'capacitor_discharge', null, B.foes), k = cardBattleCards(B.f).find(c => c.id === 'capacitor_discharge');
+            const lost = B.foes.map(a => +(9999 - a.health).toFixed(3)); o.c = [c.played, c.hurt, lost[0] === lost[1] && lost[1] === lost[2], k.recharge]; return o; })()`);
+        ok(r, 'no room'); same(JSON.stringify(r.g), '[true,"10",true,"00",true]', 'SHELL GUARD: played, who was hurt, braced, lured, the near one pulled in');
+        same(JSON.stringify(r.c), '[true,"111",true,1]', 'CAPACITOR DISCHARGE: played, its chain hurt, each the same, its recharge');
+    });
     check('THE SECONDARY AS A SPREAD ATTACK: a status of its own does not land on its enemies, a MODIFY card\'s on it does (modOn), and its push still lands (a movement, not a status)', () => {
         const r = J(`(function(){ const A = __shaped('maw', [[2, 0]]); if (!A) return null; const a = A.foes[0], S = cardShapeFor(A.f, 'move', 'chomp', a), T0 = _cb.turn;
             _cb.turn = { who: 'act', f: A.f, kind: 'move', id: 'chomp', shape: S, spread: new Set(), moved: new Set() }; const o = [cardBattleStatusOk(a), cardBattleStatusOk(a, true)];
             _cb.modOn = 1; o.push(cardBattleStatusOk(a)); _cb.modOn = 0; _cb.turn = T0; return o.join(); })()`);
         same(r, 'false,true,true', 'its own status; its push; a MODIFY card\'s');
     });
-    check('the draws kept (the owner): SHELL GUARD draws the enemies on its squares, and one it drew comes for it on the enemies\' next turn although another hurt it more; ROTTEN DECOY is set on the square it is let go on, and the enemies near it go for it', () => {
-        const r = J(`(function(){ const A = __shaped('hammerslug', [[1, 0], [2, 2], [0, 4]]); if (!A) return null; A.foes[0].moveSpeed = A.foes[0].baseMoveSpeed = 0.04;
+    check('(THE OLD RULE, CARD_BATTLE.spread off) the draws kept (the owner): SHELL GUARD draws the enemies on its squares, and one it drew comes for it on the enemies\' next turn although another hurt it more; ROTTEN DECOY is set on the square it is let go on, and the enemies near it go for it', () => {
+        const r = J(`(function(){ const A = __shapedOld('hammerslug', [[1, 0], [2, 2], [0, 4]]); if (!A) return null; A.foes[0].moveSpeed = A.foes[0].baseMoveSpeed = 0.04;
             cardBattleHurt(A.foes[0], player, 500); const o = __card(A.f, 'move', 'shell_guard', null, A.foes), prey = []; o.drawn = A.foes.map(a => a._scentBy === A.f ? 1 : 0).join(''); o.braced = A.f._guardUntil > frame;
             for (let i = 0; i < 3000 && cardBattleTurnInfo() && cardBattleTurnInfo().who === 'foe'; i++) { const t = _cb.turn; if (t.a === A.foes[0] && !prey.length) prey.push(t.a.currentTarget === A.f ? 'it' : 'another'); __live(1); }
-            const B = __shaped('rotshard', [[4, 0], [5, 1]]); for (const a of B.foes) a.moveSpeed = a.baseMoveSpeed = 0.04; const dq = __off(B.P, [2, 1]); cardBattlePlay(B.f, 'move', 'rotten_decoy', { x: dq[0], y: dq[1], tile: true }); const d = rotDecoys[0], went = [];
+            const B = __shapedOld('rotshard', [[4, 0], [5, 1]]); for (const a of B.foes) a.moveSpeed = a.baseMoveSpeed = 0.04; const dq = __off(B.P, [2, 1]); cardBattlePlay(B.f, 'move', 'rotten_decoy', { x: dq[0], y: dq[1], tile: true }); const d = rotDecoys[0], went = [];
             for (let i = 0; i < 3000; i++) { const t = _cb.turn; if (t && t.who === 'foe' && t.a && went.indexOf(t.a) < 0 && t.a.currentTarget === d) went.push(t.a); if (t && t.who === 'you' && i > 30) break; __live(1); }
             return { o, prey: prey[0], decoy: d ? __rel(d, B.P) : null, went: went.length }; })()`);
         ok(r, 'no room'); same(JSON.stringify([r.o.played, r.o.hurt, r.o.drawn, r.o.braced]), '[true,"000","110",true]', 'played, nobody hurt, who was drawn (the third 4 squares off), braced');
@@ -813,8 +821,8 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             return { o, swapped: _cbSq(A.f).join() === b0 && _cbSq(A.foes[0]).join() === a0, at: +Math.hypot(A.f.x - _cbSq(A.f)[0], A.f.y - _cbSq(A.f)[1]).toFixed(2) }; })()`);
         ok(r, 'no room'); same(JSON.stringify([r.o.played, r.o.hurt, r.swapped]), '[true,"1",true]', 'played, the enemy hurt, the squares swapped'); ok(r.at < 0.3, 'it is not on its new square: ' + r.at);
     });
-    check('CAPACITOR DISCHARGE (played anywhere): a full release on its chain, from the nearest enemy within its reach; it recharges for a full charge\'s time (4 × 0.75 s: 2 turns)', () => {
-        const r = J(`(function(){ const A = __shaped('staticorb', [[1, 0], [3, 0], [5, 0]]); if (!A) return null; const o = __card(A.f, 'move', 'capacitor_discharge', null, A.foes), c = cardBattleCards(A.f).find(c => c.id === 'capacitor_discharge'); return { o, rech: c.recharge, ready: c.ready }; })()`);
+    check('(THE OLD RULE, CARD_BATTLE.spread off) CAPACITOR DISCHARGE (played anywhere): a full release on its chain, from the nearest enemy within its reach; it recharges for a full charge\'s time (4 × 0.75 s: 2 turns)', () => {
+        const r = J(`(function(){ const A = __shapedOld('staticorb', [[1, 0], [3, 0], [5, 0]]); if (!A) return null; const o = __card(A.f, 'move', 'capacitor_discharge', null, A.foes), c = cardBattleCards(A.f).find(c => c.id === 'capacitor_discharge'); return { o, rech: c.recharge, ready: c.ready }; })()`);
         ok(r, 'no room'); same(JSON.stringify([r.o.played, r.o.hurt, r.rech, r.ready]), '[true,"111",2,false]', 'played, who was hurt, its recharge, ready'); ok(r.o.frames < 120, 'its turn took ' + r.o.frames + ' frames');
     });
     check('(THE OLD RULE, CARD_BATTLE.spread off) no number changes (the owner: "Don\'t change the damage numbers"): a shaped hit is the move\'s own blow, the same as out of a battle', () => {
@@ -892,8 +900,8 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             applyBurn(a, 1, 180); const h0 = a.health; __live(200); const d0 = h0 - a.health; __pass(A.f); const d1 = h0 - a.health; __pass(A.f); const d2 = h0 - a.health; return { one, d0, d1, d2 }; })()`);
         ok(r, 'no room'); same(r.d0, 0, 'in your turn'); ok(r.one > 0 && Math.abs(r.d1 - 6 * r.one) < 1e-6 && Math.abs(r.d2 - 9 * r.one) < 1e-6, 'ticks: ' + (r.d1 / r.one) + ', then ' + (r.d2 / r.one) + ' in all (a tick ' + r.one + ')');
     });
-    check('SHELL GUARD\'s bracing and its draw last their time in turns (4 s: through 2 enemy turns), then end', () => {
-        const r = J(`(function(){ const A = __shaped('hammerslug', [[1, 0]]); if (!A) return null; const a = A.foes[0]; cardBattlePlay(A.f, 'move', 'shell_guard', null); for (let i = 0; i < 900 && cardBattleTurnInfo() && cardBattleTurnInfo().who === 'act'; i++) __live(1);
+    check('(THE OLD RULE, CARD_BATTLE.spread off) SHELL GUARD\'s bracing and its draw last their time in turns (4 s: through 2 enemy turns), then end', () => {
+        const r = J(`(function(){ const A = __shapedOld('hammerslug', [[1, 0]]); if (!A) return null; const a = A.foes[0]; cardBattlePlay(A.f, 'move', 'shell_guard', null); for (let i = 0; i < 900 && cardBattleTurnInfo() && cardBattleTurnInfo().who === 'act'; i++) __live(1);
             const at = () => [A.f._guardUntil > frame, a._scentBy === A.f && a._scentUntil > frame]; const o = [at()];
             for (let k = 0; k < 2; k++) { let seen = false; for (let i = 0; i < 4000; i++) { const T = _cb.turn; if (T && T.who === 'you') { if (seen) break; } else seen = true; __live(1); } o.push(at()); _cb.acted.add(A.f); _cbAfterAct(frame); o.push(at()); }
             return o.map(x => x.map(Number).join('')).join(' '); })()`);

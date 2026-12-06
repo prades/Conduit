@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-06
 
+### Build `2026-11-17if` · branch `claude/zen-cerf-3m8mq5` · SHELL GUARD AND CAPACITOR DISCHARGE SPREAD
+- **The ask** (the owner, 2026-12-06, the four non-attack Secondaries one by one): SEEDFALL "Keep it a heal"; SWEET SCENT "Keep the heal"; SHELL GUARD "Pulls enemies, moderate damage", "Pull + hurt + brace"; CAPACITOR DISCHARGE "Remove charge rule" (the STATIC ORB stays the magnetic Brawler).
+- **What it does** (`SECONDARY-SPREAD-DRAFT.md` §"Decided"): in a card battle SHELL GUARD hits every enemy within 3 hexes for 60% of the basic hit, pulls each 1 hex in and braces, luring none; CAPACITOR DISCHARGE stores no charges: its chain hits each once for 60%, knocks each 1 hex on, and it recharges in 1 turn instead of 2. SEEDFALL and SWEET SCENT's heal as before.
+- `js/cardbattle.js`, `js/cardshapes.js`, `js/evolution.js`; `tests/cardbattle.js` (a new check; the old checks of SHELL GUARD's draw and CAPACITOR DISCHARGE's full charge run under the old rule and say so).
+- **The agent's reading, provisional:** CAPACITOR DISCHARGE knocks each 1 hex on along its chain, as SONIC ROLL.
+
 ### Build `2026-11-17ie` · branch `claude/zen-cerf-3m8mq5` · THE SECONDARY AS A SPREAD ATTACK (build B)
 - **The ask** (the owner, 2026-12-06): "the secondary is a powerful attack that does damage to multiple creatures, but it's not as powerful as the primary attack [...] it also has the ability to move the creature"; "Each follower its own way"; no status unless a MODIFY card; the table "Approve as drafted"; "60% of the basic hit"; "One hit when cast"; ROTTEN DECOY "deal poison damage to everybody who is near it and it has like a pretty low HP".
 - **What it does** (`SECONDARY-SPREAD-DRAFT.md` §"As built"): in a card battle a Secondary hits every enemy in its shape once, each for 60% of the follower's basic hit, moves each its follower's way, and puts no status of its own on any (a MODIFY card's still lands). CHOMP, RIFT IMPALE and VENOM BITE take the enemies beside the target too; SHOCK ZAP a chain of 3; BOLT BARRAGE a fan of 3; PRESSURE JET a line of 3; BASH the enemy behind. The areas hit once when cast. ROTTEN DECOY is a decoy of 20% of the Rotshard's health that hurts and poisons the enemies by it at each enemy turn until broken. SEEDFALL, SHELL GUARD, SWEET SCENT's heal and CAPACITOR DISCHARGE are as they were (open). The cards say it.

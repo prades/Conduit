@@ -4524,3 +4524,9 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Affected (to build): `js/combat.js` (`PRIMARY_STATUS_CHANCE`, `PRIMARY_STATUS_ODDS`), each Ultimate's effects (`js/elements.js`, `js/cardults.js`), the cards' words; the robots' forms the same (`FACILITY-CIRCUIT.md` §4).
 - Status: Designed; not built.
 
+## DECISION: The four non-attack Secondaries (2026-12-06, recorded on branch `claude/zen-cerf-3m8mq5`; built in `2026-11-17if`)
+- Decision (the owner's, question boxes): SEEDFALL "Keep it a heal"; SWEET SCENT's full-stockpile heal "Keep the heal"; SHELL GUARD "Pulls enemies, moderate damage", then "Pull + hurt + brace" (a spread hit and a pull, its brace kept, no lure); CAPACITOR DISCHARGE "Remove charge rule" (a spread on its chain in a card battle, no charges stored, its recharge its own wind-up).
+- The STATIC ORB stays **the MAGNETIC Brawler** as decided 2026-11-08 (the owner, asked after calling it "the magnetic tech[nician]": "Magnetic Brawler, as decided", "Ohh brawler I forgot").
+- Affected: `js/cardbattle.js` (`CARD_SPREAD.keep`, the recharge), `js/cardshapes.js` (`CARD_SPREAD_SHAPES.shell_guard`, `CARD_SPREAD_MOVES`), `js/evolution.js` (SHELL GUARD's lure gated); `SECONDARY-SPREAD-DRAFT.md`.
+- Status: Implemented in `2026-11-17if`; verified by `tests/cardbattle.js` ("THE SECONDARY AS A SPREAD ATTACK: SHELL GUARD [...] CAPACITOR DISCHARGE").
+

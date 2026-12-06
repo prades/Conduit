@@ -241,10 +241,11 @@ function cardShapeSays(f, kind, id) {
     let what = sp ? _csSpreadSays(f, id) : key && CARD_SAYS[key] ? CARD_SAYS[key](f) : kind === "basic" ? _csEveryday(f) : "";
     if (sp && where.length + what.length + 3 > 80) what = _csSpreadSays(f, id, true);   // (the card's four lines: its own move left to the picture)
     if (sp && where.length + what.length + 3 > 80) what = _csSpreadSays(f, id, 2);
+    if (sp && where.length + what.length + 3 > 80 && where.indexOf(", each within") > 0) where = where.slice(0, where.indexOf(", each within"));   // (a chain's hop left to the lit hexes)
     return up(where) + (what ? " · " + what : "");
 }
 // a spread Secondary's words (js/cardbattle.js CARD_SPREAD): its share of the basic hit to each, how it moves them, and the decoy's own
-const _CS_SPREAD_WORDS = { back: "pushed back", out: "pushed out", pull: "pulled in", aside: "shoved aside", along: "knocked on" }, _CS_SPREAD_SELF = { end: "ends past them", beside: "pops up by it", toward: "glides closer" };
+const _CS_SPREAD_WORDS = { back: "pushed back", out: "pushed out", pull: "pulled in", aside: "shoved aside", along: "knocked on" }, _CS_SPREAD_SELF = { end: "ends past them", beside: "pops up by it", toward: "glides closer", brace: "braces, half damage" };
 function _csSpreadSays(f, id, short) {   // (short: without the follower's own move; 2, without how it moves them either: for a card whose shape takes many words)
     const pc = Math.round(CARD_SPREAD.share * 100) + "% hit";
     if (id === "rotten_decoy") return "weak; each enemy turn it hurts and poisons those by it";
@@ -335,6 +336,7 @@ const CARD_SPREAD_SHAPES = {
     bolt_barrage: { kind: "fan", angles: [-15, 0, 15], len: () => (typeof moveReach === "function" ? moveReach("bolt_barrage") : 5) },
     pressure_jet: { kind: "line", len: 3 },
     bash:         { kind: "one", behind: true },
+    shell_guard:  { kind: "ring", r: () => GUARD_LURE },   // (its ring hit, not a draw: "Pulls enemies, moderate damage")
 };
 const CARD_SPREAD_MOVES = {
     quill_burst: { how: "back" }, ember_slash: { how: "aside", self: "end" }, chomp: { how: "pull" }, zigzag_dash: {}, static_rush: { how: "along", self: "beside" },
@@ -342,9 +344,11 @@ const CARD_SPREAD_MOVES = {
     whirlpool: { how: "pull" }, static_vortex: { how: "pull" }, maelstrom: { how: "out" }, hexfire: { how: "out" }, icicle_volley: { how: "back" }, echo_pulse: { how: "out" },
     rotten_decoy: {}, briar_sweep: { how: "out" }, bolt_barrage: { how: "back" }, blade_roll: { how: "aside", self: "end" }, phase_swap: {}, magma_vent: { how: "out" },
     venom_bite: { how: "pull" }, shock_zap: { self: "toward" }, skate_charge: { how: "aside", self: "end" }, stake_ring: { how: "out" }, pressure_jet: { how: "back", n: 2 }, bash: { how: "back" },
+    shell_guard: { how: "pull", self: "brace" }, capacitor_discharge: { how: "along" },   // (SHELL GUARD braces as ever: its own code; CAPACITOR DISCHARGE knocked on along its chain, the agent's reading, as SONIC ROLL)
 };
 // the follower's own move (at once, as it goes off, as ZIGZAG DASH's end): onto a free hex of the room, never the one it stood on
 function _csSpreadSelf(f, S, how) {
+    if (how === "brace") return;   // (SHELL GUARD: its own code braces it)
     if (how === "end") { _csDashEnd(f, S); return; }
     const m = S.main && !S.main.dead ? _csSq(S.main) : null; if (!m) return;
     const taken = new Set(); for (const [a, q] of _cb.slots) if (a && a !== f && !a.dead && !_cb.out.has(a)) taken.add(_csK(q.x, q.y));
