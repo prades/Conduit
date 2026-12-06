@@ -654,6 +654,14 @@ Nothing market-related is open: the eight questions above were all answered. (Wh
 5. **The shot never charges:** *answered:* "Keep: never charges" (it matters only in the old card battles; in the new game nothing charges).
 6. **The timings:** *answered:* "Keep as is": the bolt at 0.3 tiles a frame, 50 frames after the blast.
 
+### 2-status. Status looks (the owner, 2026-12-06: "different animations for the different status effects on the creatures to make combos more readable"; `EFFECTS.md` §3b; drafts `design/battle/status-looks-draft.html`): drafted, waiting for a pick
+1. **Which layers:** a look on the body for each status; icons with the turns left under the health bar; a flash and a word when a combo lands; the card's word before you play it.
+2. **Each status's look and colour** as drafted, or changed (any of the nine).
+3. **The combo words:** CONDUCTS, CHILLS, SEEPS, SEARS (placeholders), or the plain multiplier only (×1.25).
+4. **FROZEN and DISORIENTED:** left undrawn (one never happens in a card battle, the other does nothing today), or drawn too.
+5. **Your own followers:** the same looks on them (the draft's reading), or only on enemies.
+6. **The 2D game** (`?engine=2d`): the same looks there too, or the 3D game only.
+
 ### 2-trick. Trick cards (the owner's idea, 2026-12-06; `FACILITY-CIRCUIT.md` §0, The Underground, TRICK CARDS): noted, not designed
 1. **Where:** which junctions take a follower (the water valve is the owner's example); only in The Underground's sewer map, or upstairs too?
 2. **Which tricks,** and what each costs in Instinct (0 to 3); is each junction's trick its own, or does it depend on the follower left there (its element, its class)?
