@@ -38,7 +38,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     const PLAYER_HITS_N = J('PLAYER_HITS'), SPIDER_LURK_REST = J('SPIDER_LURK.rest[0]'), SPIDER_ALPHA = J('SPIDER_LURK.alpha');
 
     group('THE PLAYER IS PREY (it bit only by touch, and a hit turned it on the spot the player stood on)');
-    check('a creature the player shoots (a Gunslinger, with the machine gun) turns on the PLAYER (not on a copy of where the player stood), chases from 8 tiles and bites: one hit, after its wind-up', () => {
+    check('a creature the player shoots (a Gambler, with the machine gun) turns on the PLAYER (not on a copy of where the player stood), chases from 8 tiles and bites: one hit, after its wind-up', () => {
         const r = J(`(function(){ __clear(); __gun(); const e = __ant(8, 0); __frames(2); playerAttackMode = true; const fired = firePlayerShot(e); let hitAt = null; for (let i = 0; i < 120 && hitAt === null; i++) { render(); if (e.lastAttacker) hitAt = i; }
             const o = { fired, isPlayer: e.lastAttacker === player, target: e.currentTarget === player, provoked: e.provoked }; let reared = false; const at = __bitAt(900, () => { if (e.attackWindup > 0 && e.biteTarget === player) reared = true; });
             o.bitAt = at; o.reared = reared; o.hp = health; e.dead = true; __frames(1); __nogun(); return o; })()`);

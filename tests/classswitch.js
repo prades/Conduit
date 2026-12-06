@@ -65,13 +65,13 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.current, null, 'the class you are asked to be switched to'); same(r.ask, 'mutator', 'another class did not ask'); same(r.draw, null, 'the switch picker threw');
         same(r.closed.join(), 'false,gunslinger', 'CLOSE'); same(r.outside.join(), 'false,gunslinger', 'a tap outside'); same(r.switched.join(), 'mutator,false,true', 'CONFIRM switched (the pack still open under it)');
     });
-    check('each class keeps its own perks: they count only for the class you are (the machine gun is not a Technomancer\'s, the mech\'s speed is not a Gunslinger\'s) but stay earned (the mech bay stays built); each class has its own rank, and switching back finds them as they were', () => {
+    check('each class keeps its own perks: they count only for the class you are (the machine gun is not a Technomancer\'s, the mech\'s speed is not a Gambler\'s) but stay earned (the mech bay stays built); each class has its own rank, and switching back finds them as they were', () => {
         const r = J(`(function(){ __fresh(); const o = {}; classChoose('gunslinger', true); classGrant('machinegun'); o.g = [classRank(), classHas('machinegun'), weaponHas('machinegun')];
             classChoose('technomancer', true); o.t = [classRank(), classHas('machinegun'), classOwns('machinegun'), weaponHas('machinegun'), classRankOf('gunslinger')]; classGrant('mech'); o.speed = [classStat('playerSpeed', 1), classHas('mech')];
             classChoose('gunslinger', true); o.back = [classRank(), classHas('machinegun'), weaponHas('machinegun'), classStat('playerSpeed', 1), classHas('mech'), classOwns('mech'), classRankOf('technomancer')];
             o.grantOther = classGrant('tuned'); o.list = classPerkList().map(p => p.id).join(); return o; })()`);
-        same(r.g.join(), '2,true,true', 'the Gunslinger with its machine gun'); same(r.t.join(), '1,false,true,false,2', 'as a Technomancer: not its own, still earned, the Gunslinger still rank 2');
-        same(r.speed.join(), '1.4,true', 'the mech for the Technomancer'); same(r.back.join(), '2,true,true,1,false,true,2', 'back to the Gunslinger: its own again, the mech not its');
+        same(r.g.join(), '2,true,true', 'the Gambler with its machine gun'); same(r.t.join(), '1,false,true,false,2', 'as a Technomancer: not its own, still earned, the Gambler still rank 2');
+        same(r.speed.join(), '1.4,true', 'the mech for the Technomancer'); same(r.back.join(), '2,true,true,1,false,true,2', 'back to the Gambler: its own again, the mech not its');
         same(r.grantOther, false, 'a perk of another class was granted'); same(r.list, 'machinegun', 'the pack lists the class\'s own perks');
         ok(/classOwns\("mech"\)/.test(rd('js/facilitystyleall.js')), 'the mech bay does not stay built for another class');
     });
@@ -79,24 +79,24 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         const r = J(`(function(){ __fresh(); const o = {}, cases = id => _fp.items.filter(i => i.fp === 'pickup' && i.cls === id).length;
             classChoose('gunslinger', true); o.g1 = [invCount('flare'), cases('gunslinger')]; classChoose('mutator', true); o.m1 = [invCount('mutagen_sample'), cases('mutator')];
             classChoose('gunslinger', true); classChoose('mutator', true); classChoose('gunslinger', true); o.again = [invCount('flare'), invCount('mutagen_sample'), cases('gunslinger'), cases('mutator')]; return o; })()`);
-        ok(r.g1[0] === 1 && r.g1[1] > 0, 'the Gunslinger\'s kit and cases: ' + r.g1); ok(r.m1[0] === 1 && r.m1[1] > 0, 'the Mutator\'s kit and cases: ' + r.m1);
+        ok(r.g1[0] === 1 && r.g1[1] > 0, 'the Gambler\'s kit and cases: ' + r.g1); ok(r.m1[0] === 1 && r.m1[1] > 0, 'the Mutator\'s kit and cases: ' + r.m1);
         same(r.again.join(), [1, 1, r.g1[1], r.m1[1]].join(), 'switching back and forth gave the kit or the cases again');
     });
-    check('the weapon in hand is the class\'s, and only the Gunslinger has one (build 2026-11-17at): none until the weapon locker\'s perk is its, then the machine gun, and the machine gun again when you come back to it; a Mutator and a Technomancer hold none, cannot take the Gunslinger\'s, and what was armed is put away with it; another class\'s weapon is never left in hand', () => {
+    check('the weapon in hand is the class\'s, and only the Gambler has one (build 2026-11-17at): none until the weapon locker\'s perk is its, then the machine gun, and the machine gun again when you come back to it; a Mutator and a Technomancer hold none, cannot take the Gambler\'s, and what was armed is put away with it; another class\'s weapon is never left in hand', () => {
         const r = J(`(function(){ __fresh(); const o = {}; classChoose('gunslinger', true); o.g1 = playerWeapon; o.before = [weaponInHand(), weaponEquip('machinegun').ok, playerWeapon]; classGrant('machinegun'); o.take = weaponEquip('machinegun').ok; o.g = playerWeapon; setPlayerAttackMode(true, true); o.armed = playerAttackMode;
             classChoose('mutator', true); o.m = playerWeapon; o.mut = [playerAttackMode, weaponInHand(), weaponEquip('machinegun').ok, playerWeapon, weaponRows().length]; classChoose('technomancer', true); o.t = playerWeapon; o.tech = [weaponInHand(), weaponEquip('machinegun').ok, playerWeapon, weaponRows().length];
             classChoose('gunslinger', true); o.g2 = playerWeapon; o.mine = weaponInHand(); classChoose('mutator', true); o.m2 = playerWeapon; setPlayerAttackMode(false, true); return o; })()`);
-        same([r.g1, r.g, r.m, r.t, r.g2, r.m2].map(w => w === null ? 'none' : w).join(), 'none,machinegun,none,none,machinegun,none', 'the weapons in hand (a new Gunslinger, with the locker\'s perk, the Mutator, the Technomancer, the Gunslinger again, the Mutator again)');
-        same(r.before.join(), 'false,false,', 'a Gunslinger before the locker took the machine gun'); same(r.take, true, 'the Gunslinger with the perk could not take it'); same(r.armed, true, 'the Gunslinger\'s gun did not arm');
-        same(r.mut.join(), 'false,false,false,,0', 'as a Mutator: still armed, or the Gunslinger\'s gun taken'); same(r.tech.join(), 'false,false,,0', 'as a Technomancer: the Gunslinger\'s gun taken'); same(r.mine, true, 'back to the Gunslinger: the machine gun is not in hand');
+        same([r.g1, r.g, r.m, r.t, r.g2, r.m2].map(w => w === null ? 'none' : w).join(), 'none,machinegun,none,none,machinegun,none', 'the weapons in hand (a new Gambler, with the locker\'s perk, the Mutator, the Technomancer, the Gambler again, the Mutator again)');
+        same(r.before.join(), 'false,false,', 'a Gambler before the locker took the machine gun'); same(r.take, true, 'the Gambler with the perk could not take it'); same(r.armed, true, 'the Gambler\'s gun did not arm');
+        same(r.mut.join(), 'false,false,false,,0', 'as a Mutator: still armed, or the Gambler\'s gun taken'); same(r.tech.join(), 'false,false,,0', 'as a Technomancer: the Gambler\'s gun taken'); same(r.mine, true, 'back to the Gambler: the machine gun is not in hand');
     });
     check('each class\'s stage is its own: the one you leave is put away as far as it got (its step, what it counted, and only the kills made while you were it), the one you come back to carries on; the picker shows each one\'s rank and objectives', () => {
         const r = J(`(function(){ const S = __fresh(), o = {}; classChoose('gunslinger', true); __frames(2); classGrant('machinegun'); tutTally('flare'); lifetimeKills += 2; __frames(2); o.g = [S.cstep, tutClassKills(), tutCount('flare')];
             classChoose('technomancer', true); __frames(2); o.t = [S.cstep, tutCount('flare')]; lifetimeKills += 5; __frames(2); o.tk = tutClassKills();
             classChoose('gunslinger', true); __frames(2); o.back = [tutClassKills(), tutCount('flare'), tutClassProgress('gunslinger').join('/'), tutClassProgress('technomancer').join('/'), tutClassProgress('mutator').join('/')];
             o.said = Object.keys(S.said).filter(k => /^c:/.test(k)).sort().join(); return o; })()`);
-        ok(r.g[0] >= 1 && r.g[1] === 2 && r.g[2] === 1, 'the Gunslinger\'s stage: ' + r.g); same(r.t.join(), '0,0', 'the Technomancer\'s stage began afresh'); same(r.tk, 5, 'the Technomancer\'s kills');
-        same(r.back[0], 2, 'the Gunslinger\'s kills counted the Technomancer\'s too'); same(r.back[1], 1, 'its tally'); same(r.back[2], '1/4', 'the Gunslinger\'s objectives (in order: its gear is done; the cameras are next, the flare already lit counts when they are)'); same(r.back[3], '0/1', 'the Technomancer\'s (one step, its gear: its relay step went with the relay repairs, build 2026-11-07qq, its punch and its arc with the gauntlet, build 2026-11-17at)'); same(r.back[4], '0/4', 'the Mutator\'s (never been: four steps, its lash went in build 2026-11-17at)');
+        ok(r.g[0] >= 1 && r.g[1] === 2 && r.g[2] === 1, 'the Gambler\'s stage: ' + r.g); same(r.t.join(), '0,0', 'the Technomancer\'s stage began afresh'); same(r.tk, 5, 'the Technomancer\'s kills');
+        same(r.back[0], 2, 'the Gambler\'s kills counted the Technomancer\'s too'); same(r.back[1], 1, 'its tally'); same(r.back[2], '1/4', 'the Gambler\'s objectives (in order: its gear is done; the cameras are next, the flare already lit counts when they are)'); same(r.back[3], '0/1', 'the Technomancer\'s (one step, its gear: its relay step went with the relay repairs, build 2026-11-07qq, its punch and its arc with the gauntlet, build 2026-11-17at)'); same(r.back[4], '0/4', 'the Mutator\'s (never been: four steps, its lash went in build 2026-11-17at)');
         ok(/c:gunslinger:perk/.test(r.said), 'each class says its own steps: ' + r.said);
     });
     check('the Mutator\'s clone waits for it: switching away takes it out of the fight with no body and nothing recovered; switching back puts it beside you with its kind, level, upgrades and hurt (not healed)', () => {
@@ -120,7 +120,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             o.newGame = /facilitySaveClear\\(\\)/.test(String(facilityNewGame)) && /facilityNewGame/.test(String(showGameOver)); return o; })()`);
         same(r.saved.join(), 'technomancer,gunslinger,mutator,technomancer,machinegun,true,gunslinger,mutator', 'saved');
         same(r.wiped.join(), '0,0,false,', 'a fresh run kept something'); same(r.back.join(), 'technomancer,gunslinger,mutator,technomancer,machinegun,true,2', 'restored');
-        same(r.again.join(), 'machinegun,1,1', 'back to the Gunslinger after the reload: its weapon, its count, no second kit'); same(r.clone, true, 'the clone came back after the reload');
+        same(r.again.join(), 'machinegun,1,1', 'back to the Gambler after the reload: its weapon, its count, no second kit'); same(r.clone, true, 'the clone came back after the reload');
         same(r.old.join(), 'technomancer,technomancer,false', 'an old save'); same(r.newGame, true, 'the Crystal destroyed is NEW GAME, which throws the save away');
     });
 

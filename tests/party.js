@@ -208,7 +208,7 @@ function measure(w, h) {
     });
 
     group('THE AMMUNITION: a small icon with the count (js/targeting.js)');
-    check('there is no chip at the bottom: the ammunition (a Gunslinger\'s, with the machine gun in hand; none with no weapon) is a faint pill with a cartridge and the round count at the round button\'s place (under its name with a creature locked, in its place with none), amber while armed, red when empty, and a tap on it stows the gun', () => {
+    check('there is no chip at the bottom: the ammunition (a Gambler\'s, with the machine gun in hand; none with no weapon) is a faint pill with a cartridge and the round count at the round button\'s place (under its name with a creature locked, in its place with none), amber while armed, red when empty, and a tap on it stows the gun', () => {
         const r = J(`(function(){ const o = {}; __fresh(1); o.chip = typeof drawAmmoChip;
             /* (the ammunition is a gun's: the only one is the Gunslinger's machine gun, from the locker, build 2026-11-17at; with no weapon in hand there is no pill) */
             o.bareHud = weaponHud(); _ATKCHIP.w = 99; playerAttackMode = false; let err0 = null; try { drawTargetUI(); } catch (e) { err0 = e.message; } o.bare = [err0, _ATKCHIP.w]; playerClassKey = null; classSet('gunslinger'); classGrant('machinegun'); weaponEquip('machinegun');

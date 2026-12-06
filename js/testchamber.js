@@ -224,7 +224,7 @@ function _tcHtml() {
         TEST_CHAMBER.squad.concat([{ element: "", role: "brawler", evolved: false, level: null, cards: 3 }, { element: "", role: "brawler", evolved: false, level: null, cards: 3 }, { element: "", role: "brawler", evolved: false, level: null, cards: 3 }]).slice(0, 3).map((s, i) => _tcSquadRow(i, s)).join("") +
         '<div class="tc-row"><button class="go" data-act="squad">MAKE THIS SQUAD</button><span class="tc-say" data-say="squad"></span></div>' +
         "<h3>YOUR CLASS</h3>" + '<div class="tc-row" data-classes>' + (typeof CLASSES !== "undefined" ? Object.keys(CLASSES).map(k => '<button data-class="' + k + '">' + (typeof className === "function" ? className(k) : k) + "</button>").join("") : "") + "</div>" +
-        "<p>Its own gear is still fetched where the game hands it out (the Gunslinger's gun at the Armory's locker, a serum at the hood): up the chamber's stairs.</p>" +
+        "<p>Its own gear is still fetched where the game hands it out (the Gambler's gun at the Armory's locker, a serum at the hood): up the chamber's stairs.</p>" +
         "<h3>ENEMIES</h3><p>They come in at the far end, calm until you choose one. Only ants have a 3D body yet: another species is drawn flat over the picture. BOSS is a species' plain boss class, not a boss fight (THE ANT QUEEN, the larva): those are their own encounters.</p>" +
         '<div class="tc-row" data-enemy><select data-k="species">' + sp.map(k => _tcOpt(k, k, E.species === k)).join("") + '</select><select data-k="cls"></select>' +
         '<select data-k="element">' + _tcOpt("", "NO ELEMENT", !E.element) + _tcElements().map(e => _tcOpt(e.id, e.label || e.id, E.element === e.id)).join("") + "</select>" +

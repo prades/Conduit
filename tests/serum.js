@@ -31,7 +31,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     group('THE SERUM: SPLASHED ON THE GROUND, A POOL THAT HEALS THE ALLIES IN IT');
     check('it is an item of the pack (the Mutator\'s to use; anyone may carry it); another class cannot use it', () => {
         const r = J(`(function(){ __clear('gunslinger'); const d = ITEMS.healing_serum; const put = invAdd('healing_serum', 2); const use = invUse('healing_serum'); return { item: !!d, classes: d.classes, put, used: use.ok, left: invCount('healing_serum'), zones: serumZones.length }; })()`);
-        same(r.item, true, 'no item'); same(JSON.stringify(r.classes), '["mutator"]', 'its class'); same(r.put, 2, 'another class cannot carry it'); same(r.used, false, 'a Gunslinger used it'); same(r.left, 2, 'it was used up anyway'); same(r.zones, 0, 'a pool was made');
+        same(r.item, true, 'no item'); same(JSON.stringify(r.classes), '["mutator"]', 'its class'); same(r.put, 2, 'another class cannot carry it'); same(r.used, false, 'a Gambler used it'); same(r.left, 2, 'it was used up anyway'); same(r.zones, 0, 'a pool was made');
     });
     check('SERUM HEALING IN AN AREA (the brief\'s test): used, it makes a pool where the Mutator stands; every ally in it (a follower, a clone) is healed SERUM.splash.pct of its health every SERUM.splash.every frames, with a green "+n"; one outside it and a creature in it are not; the pool goes after SERUM.splash.frames', () => {
         const r = J(`(function(){ __clear('mutator'); dnaApply({ ant_scout: 9 }); shardCount = 999; executeClone(getCloneOptions().find(o => o.key === 'ant_scout')); const c = mutatorClone(); c.x = player.x + 1; c.y = player.y; c.update = c.update;
@@ -97,7 +97,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     check('the SERUM pill beside the weapon\'s: the Mutator\'s, with how many it has; a tap splashes one; another class has none', () => {
         const r = J(`(function(){ __clear('mutator'); invAdd('healing_serum', 2); drawSerumChip(100, 100, 1); const c = Object.assign({}, _SERUMCHIP); const tap = serumChipTap(c.x + 5, c.y + 5); const o = { w: c.w > 30, tap, left: invCount('healing_serum'), zones: serumZones.length };
             __clear('gunslinger'); drawSerumChip(100, 100, 1); o.other = _SERUMCHIP.w; return o; })()`);
-        same(r.w, true, 'no pill'); same(r.tap, true, 'the tap was not the pill\'s'); same(r.left, 1, 'no serum was used'); same(r.zones, 1, 'no pool'); same(r.other, 0, 'a Gunslinger has the pill');
+        same(r.w, true, 'no pill'); same(r.tap, true, 'the tap was not the pill\'s'); same(r.left, 1, 'no serum was used'); same(r.zones, 1, 'no pool'); same(r.other, 0, 'a Gambler has the pill');
         ok(/serumChipTap\(upX, upY\)/.test(rd('js/input.js')) && /drawSerumChip\(/.test(rd('js/targeting.js')), 'the pill is not wired');
     });
     check('the save keeps the lab (what it holds, how far through its round), the Mutator\'s points, and the serums in the pack', () => {

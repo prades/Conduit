@@ -606,8 +606,8 @@ const FACILITY_MAP = {
         // THE POWER MODULE (the tutorial, build 2026-11-07qq; the owner: "you need to obtain a module to repair it somewhere on the map ... the item could be in the catwalks, and side quest's ability is to fly"): on the
         // catwalks over the arena, out of the player's reach (`fetch`: it is not taken by walking up to it). Side Quest, waiting under the catwalks, flies up and brings it down (js/sidequest.js).
         { id: "pk_power_module", room: "catwalks", at: [1030, 1060], items: [["power_module", 1]], fetch: "sidequest", note: "The power module the junction needs, glowing on the catwalks." },
-        { id: "pk_armory_flare", room: "armory", at: [240, 1100], items: [["flare", 2]], class: "gunslinger", note: "Flares in the Armory (Gunslinger)." },
-        { id: "pk_armory_flare_2", room: "armory", at: [320, 1080], items: [["flare", 2]], class: "gunslinger", note: "More flares in the Armory (Gunslinger)." },
+        { id: "pk_armory_flare", room: "armory", at: [240, 1100], items: [["flare", 2]], class: "gunslinger", note: "Flares in the Armory (Gambler)." },
+        { id: "pk_armory_flare_2", room: "armory", at: [320, 1080], items: [["flare", 2]], class: "gunslinger", note: "More flares in the Armory (Gambler)." },
         { id: "pk_tele_legs", room: "teleport_room_1", at: [260, 620], items: [["mech_leg", 2]], class: "technomancer", note: "Two spider-mech legs beside the teleporters (Technomancer)." },
         { id: "pk_tele_legs_2", room: "teleport_room_1", at: [260, 680], items: [["mech_leg", 2]], class: "technomancer", note: "Two more legs by the console (Technomancer)." },
         { id: "pk_show_core", room: "show_room", at: [1060, 520], items: [["mech_core", 1]], class: "technomancer", note: "A mech core, left in the warehouse (Technomancer)." },
