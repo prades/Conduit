@@ -95,3 +95,7 @@
 | I6 | SHATTER | **Keep** |
 | X1 | SWAP | **Keep** |
 | X2 | SMOKE STEP | **Keep** |
+| X3 | BAIT | **Keep** |
+| X4 | DECOY | **Cut** |
+| X5 | VOID PULL | **Keep** |
+| X6 | PHASE SWAP | **Keep** |
