@@ -108,6 +108,7 @@ function _cdSlab(c, extra, short) {   // (short: its text is its short text, js/
     face.appendChild(_cdEl("i", "cd-frame"));
     const top = _cdEl("div", "cd-top"); top.appendChild(_cdEl("span", "cd-rar", equipRarityLabel(c))); if (_CD_STATE[extra]) top.appendChild(_cdEl("span", "cd-state", _CD_STATE[extra])); face.appendChild(top);
     face.appendChild(_cdChip(c));   // (on the card's right edge)
+    if (c.ctype && typeof TACTIC_TYPE_WORDS !== "undefined" && TACTIC_TYPE_WORDS[c.ctype]) { s.classList.add("ct-" + c.ctype); face.appendChild(_cdEl("div", "cd-ctype", TACTIC_TYPE_WORDS[c.ctype])); }   // (CARD TYPES: MODIFY, ACTION, ACT TWICE, a band across its top: INSTINCT-BATTLES.md §9.19)
     face.appendChild(_cdEl("i", "cd-glow")); face.appendChild(_cdEl("i", "cd-shadow"));
     const gem = _cdEl("i", "cd-gem"); if (typeof cardArtObjectClass === "function") cardArtMark(gem, cardArtObjectClass(c, col), "gem"); face.appendChild(gem);
     // THE CARD'S ITEM (js/cardart.js CARD_ITEMS: EMBER PLATING's is live since build 2026-11-01j; a new piece is on a preview until approved): the card's own 3D object, in place of the crystal (still made, hidden under it),

@@ -185,7 +185,7 @@ function dmgApply(target, amount, source, element, hit) {
     let phys, elem, ptype, el, player = false;
     if (source && source.isFollower && !source.isClone && hit.which) {
         ptype = hit.type || dmgFormType(source, hit.which);
-        const _cw = source && source._cbMod && typeof cardBattleMod === "function" && cardBattleMod(source, target) ? source._cbMod.w : undefined;   // (a chance card: HEAVY BLOW all physical, ELEMENTAL SURGE all elemental, js/cardbattle.js)
+        const _cmw = source && (source._cbMod || source._cbModsOn) && typeof cardBattleMod === "function" ? cardBattleMod(source, target) : null, _cw = _cmw ? _cmw.w : undefined;   // (CARD TYPES: the MODIFY cards on the attack, js/cardbattle.js _cbModsMerge)   // (a chance card: HEAVY BLOW all physical, ELEMENTAL SURGE all elemental, js/cardbattle.js)
         const w = _cw !== undefined ? _cw : ptype === "elemental" ? DMG_ELEMENTAL_W : DMG_PHYSICAL_W;
         const st = source.stats || {}, A = st.attack > 0 ? st.attack : 1, S = st.specialAttack > 0 ? st.specialAttack : 1;
         const k = amount / (hit.stat === "sp" ? S : A) * dmgNorm(source, hit.stat, w);
