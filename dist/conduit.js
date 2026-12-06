@@ -16761,8 +16761,7 @@ function equipReset() {
     equipFound = [];
     equipPackLast = null;
     equipPlayer = [null, null];
-    equipCredits = 0;
-    equipShelf = { ids: [], until: 0 };
+    _equipCreditsOwed = 0;
     _equipAuraHeld = [];
     _equipAuraRings = [];
     if (typeof energyReset === "function")
@@ -17673,7 +17672,7 @@ function equipTick(force) {
     }
     _equipAuraTick();
     equipRefundTick();
-    equipShelfTick();
+    equipCreditsTick();
     if (typeof playerRolesTick === "function")
         playerRolesTick();
 }
@@ -17691,16 +17690,15 @@ function equipRestore(f, cards) {
         f.cards = c;
     return !!f.cards;
 }
-function equipSaveCollect() { equipShelfSync(); return { hand: equipHand.slice(), found: equipFound.slice(), player: equipPlayer.slice(), credits: equipCredits, shelf: { ids: equipShelf.ids.slice(), left: Math.max(0, equipShelf.until - _equipNow()) } }; }
+function equipSaveCollect() { const o = { hand: equipHand.slice(), found: equipFound.slice(), player: equipPlayer.slice() }; if (_equipCreditsOwed > 0)
+    o.credits = _equipCreditsOwed; return o; }
 function equipSaveApply(d) {
     if (!d || typeof d !== "object")
         return false;
     const ids = a => (Array.isArray(a) ? a : []).filter((x, i, all) => typeof x === "string" && equipOwns(x) && all.indexOf(x) === i);
     equipHand = equipDev === "all" ? Object.keys(equipCards()) : ids(d.hand).slice(0, equipHandCap());
     equipFound = (Array.isArray(d.found) ? d.found : []).filter((x, i, all) => typeof x === "string" && !!equipCard(x) && all.indexOf(x) === i);
-    equipCredits = Number.isFinite(d.credits) && d.credits > 0 ? d.credits : 0;
-    const sh = d.shelf && typeof d.shelf === "object" ? d.shelf : null;
-    equipShelf = sh && Array.isArray(sh.ids) && Number.isFinite(sh.left) ? { ids: sh.ids.filter((x, i, all) => typeof x === "string" && !!equipCard(x) && all.indexOf(x) === i).slice(0, EQUIP_MARKET.shelf), until: _equipNow() + Math.max(0, Math.min(EQUIP_MARKET.every, sh.left)) } : { ids: [], until: 0 };
+    _equipCreditsOwed = Number.isFinite(d.credits) && d.credits > 0 ? Math.min(EQUIP_CREDITS_CAP, Math.ceil(d.credits)) : 0;
     equipPlayer = [null, null];
     (Array.isArray(d.player) ? d.player : []).slice(0, EQUIP.playerSlots).forEach((id, i) => { if (typeof id === "string" && !_equipPlayerWhy(id, i, equipPlayer, true))
         equipPlayer[i] = id; });
@@ -17820,7 +17818,7 @@ function equipPackWhyNot(pack, free) {
         return "NO CARDS TO FIND";
     return null;
 }
-function equipPackOpen(seed, pack, free) {
+function equipPackOpen(seed, pack, free, quiet) {
     pack = pack || EQUIP_PACK;
     if (equipPackWhyNot(pack, free))
         return null;
@@ -17830,7 +17828,7 @@ function equipPackOpen(seed, pack, free) {
     if (!free)
         shardCount -= pack.price;
     const fresh = [], dupes = [], tactics = [];
-    let credits = 0;
+    let paid = 0;
     for (const id of ids) {
         if (equipPackIsTactic(id)) {
             if (typeof tacticAdd === "function")
@@ -17841,7 +17839,7 @@ function equipPackOpen(seed, pack, free) {
         }
         if (equipDuplicate(id)) {
             dupes.push(id);
-            credits += equipMarketValue(equipCard(id)) * EQUIP_MARKET.share;
+            paid += equipSellPrice(equipCard(id));
             continue;
         }
         if (pack.keep === "forever")
@@ -17852,89 +17850,179 @@ function equipPackOpen(seed, pack, free) {
     }
     if (pack.keep === "forever")
         equipWriteOwned();
-    equipCredits += credits;
+    if (typeof shardCount === "number")
+        shardCount += paid;
     const energy = typeof energyPackDeal === "function" ? energyPackDeal(Number.isFinite(seed) ? equipRng(seed + 7919) : null, pack.energy || 0) : [];
-    equipPackLast = { pack: pack.id, ids: ids.slice(), fresh, dupes, credits, energy, tactics };
-    if (typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas)
+    equipPackLast = { pack: pack.id, ids: ids.slice(), fresh, dupes, paid, energy, tactics };
+    if (!quiet && typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas)
         floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80, text: "PACK OPENED · " + ids.length + " CARDS", color: "#ffe733", life: 140, vy: -0.25, size: 14 });
     return ids;
 }
 const EQUIP_MARKET = {
     values: { unrefined: 90, refined: 150, precision: 250, prototype: 350, lustrous: 500, crystalline: 650 },
-    share: 0.25,
-    shelf: 6,
-    every: 18000,
+    energy: 90,
+    sell: 0.1,
+    box: { packs: 6, pays: 5 },
 };
-let equipCredits = 0;
-let equipShelf = { ids: [], until: 0 };
+const EQUIP_CREDITS_CAP = 999999;
+let _equipCreditsOwed = 0;
 function _equipNow() { return typeof frame === "number" ? frame : 0; }
-let _equipSyncAt = null;
-function equipShelfSync() {
-    const now = _equipNow(), open = typeof cardsPanelOpen !== "undefined" && cardsPanelOpen === true;
-    if (open && _equipSyncAt !== null)
-        equipShelf.until += Math.max(0, now - _equipSyncAt);
-    _equipSyncAt = open ? now : null;
-}
-function equipCreditsText(n) { return String(Math.round(n * 100) / 100); }
 function equipMarketValue(c) { return c && EQUIP_MARKET.values[c.rarity] || 0; }
 function equipDuplicate(id) { const pk = equipPackOf(equipCard(id)); return equipInHand(id) || equipIsFound(id) || (!!pk && pk.keep === "forever" && equipOwns(id)); }
-function equipShelfPool() { const seen = new Set(); return equipPacksOpen().flatMap(p => equipPackPool(p)).filter(c => !seen.has(c.id) && seen.add(c.id) && equipMarketValue(c) > 0 && !equipInHand(c.id) && !equipIsFound(c.id)); }
-function equipShelfIds() { const ok = new Set(equipShelfPool().map(c => c.id)); return equipShelf.ids.filter(id => ok.has(id)); }
-function equipShelfWeights() { const w = {}; for (const p of equipPacksOpen())
-    for (const r of Object.keys(p.rarities))
-        if (!(r in w) && p.rarities[r] > 0)
-            w[r] = p.rarities[r]; return w; }
-function equipShelfDeal(seed) {
-    const rnd = Number.isFinite(seed) ? equipRng(seed) : Math.random, left = {}, ids = [], W = equipShelfWeights();
-    for (const c of equipShelfPool())
-        (left[c.rarity] = left[c.rarity] || []).push(c);
-    while (ids.length < EQUIP_MARKET.shelf) {
-        const rs = Object.keys(left).filter(r => left[r].length && W[r] > 0), total = rs.reduce((n, r) => n + W[r], 0);
-        if (!rs.length)
-            break;
-        let x = rnd() * total, pick = rs[rs.length - 1];
-        for (const r of rs) {
-            if (x < W[r]) {
-                pick = r;
-                break;
-            }
-            x -= W[r];
-        }
-        const l = left[pick];
-        ids.push(l.splice(Math.min(l.length - 1, Math.floor(rnd() * l.length)), 1)[0].id);
-    }
-    equipShelf = { ids, until: _equipNow() + EQUIP_MARKET.every };
-    return ids.slice();
-}
-function equipShelfTick() { equipShelfSync(); if (_equipNow() >= equipShelf.until)
-    equipShelfDeal(); }
-function equipMarketWhyNot(id, pay) {
-    const c = equipCard(id);
-    if (!c)
-        return "NO SUCH CARD";
-    if (equipShelfIds().indexOf(id) < 0)
-        return "NOT ON THE SHELF";
-    const v = equipMarketValue(c);
-    if (pay === "credits")
-        return equipCredits < v ? "NEED ◇" + equipCreditsText(v - equipCredits) + " MORE" : null;
-    if (pay === "shards") {
-        const have = typeof shardCount === "number" ? shardCount : 0;
-        return have < v ? "NEED ◆" + (v - have) + " MORE" : null;
-    }
-    return "PAY WITH CREDITS OR SHARDS";
-}
-function equipMarketBuy(id, pay) {
-    if (equipMarketWhyNot(id, pay))
-        return false;
-    const c = equipCard(id), v = equipMarketValue(c);
-    if (pay === "credits")
-        equipCredits -= v;
-    else
-        shardCount -= v;
-    const fresh = equipGrant(id);
+function equipSellPrice(c) { return Math.round(equipMarketValue(c) * EQUIP_MARKET.sell); }
+function equipCreditsTick() {
+    if (equipDev === "all" || !(_equipCreditsOwed > 0) || typeof shardCount !== "number")
+        return 0;
+    if ((typeof attractOn === "function" && attractOn()) || typeof _fp === "undefined" || !_fp || !_fp.saveReady || (typeof gameState !== "undefined" && gameState && gameState.running === false))
+        return 0;
+    const n = _equipCreditsOwed;
+    shardCount += n;
+    _equipCreditsOwed = 0;
+    if (typeof facilitySaveWrite === "function")
+        facilitySaveWrite();
     if (typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas)
-        floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80, text: (fresh ? "BOUGHT, KEPT FOR GOOD · " : "BOUGHT · ") + c.name, color: "#ffe733", life: 140, vy: -0.25, size: 14 });
+        floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80, text: "+◆" + n + " · YOUR ◇ CREDITS ARE SHARDS NOW, ONE FOR ONE", color: "#ffe733", life: 220, vy: -0.2, size: 14 });
+    return n;
+}
+function equipCreditsOwed() { return _equipCreditsOwed; }
+function shopKind(key) { return typeof deckKeyKind === "function" && deckKeyKind(key) ? deckKeyKind(key) : equipCard(key) ? "equip" : null; }
+function shopCard(key) {
+    const k = shopKind(key), id = k && k !== "equip" ? deckKeyId(key) : key;
+    return k === "equip" ? equipCard(key) : k === "energy" ? (typeof energyCardOf === "function" ? energyCardOf(id) : null) : k === "tactic" ? (typeof tacticCardOf === "function" ? tacticCardOf(id) : null) : null;
+}
+function shopValue(key) {
+    const k = shopKind(key);
+    if (k === "equip")
+        return equipMarketValue(equipCard(key));
+    if (k === "energy")
+        return typeof energyElementOk === "function" && energyElementOk(deckKeyId(key)) ? EQUIP_MARKET.energy : 0;
+    if (k === "tactic")
+        return typeof tacticIs === "function" && tacticIs(deckKeyId(key)) ? EQUIP_MARKET.values[tacticRarity(deckKeyId(key))] || 0 : 0;
+    return 0;
+}
+function shopSellPrice(key) { return Math.round(shopValue(key) * EQUIP_MARKET.sell); }
+function shopOwned(key) {
+    const k = shopKind(key);
+    if (k === "equip")
+        return equipOwns(key) || equipUsable(key) ? 1 : 0;
+    if (k === "energy")
+        return typeof energyCount === "function" ? energyCount(deckKeyId(key)) : 0;
+    if (k === "tactic")
+        return typeof tacticOwned === "function" ? tacticOwned(deckKeyId(key)) : 0;
+    return 0;
+}
+function shopInDecks(key) { let n = 0; if (shopKind(key) !== "equip" && typeof deckList === "function")
+    for (const d of deckList())
+        n = Math.max(n, deckHas(d, key)); return n; }
+function shopSellable(key) { return Math.max(0, shopOwned(key) - shopInDecks(key)); }
+function _shopByRarity(cards) { const r = c => EQUIP_RARITIES.findIndex(x => x.id === c.rarity); return cards.slice().sort((a, b) => r(a) - r(b)); }
+function shopSinglesKeys() {
+    const eq = _shopByRarity(Object.values(equipCards()).filter(c => !c.test && equipBloomReady(c) && equipMarketValue(c) > 0)).map(c => c.id);
+    const tc = typeof tacticIds === "function" ? tacticIds().filter(id => tacticIs(id) && !!tacticCardOf(id)).map(deckKeyTactic) : [];
+    const en = typeof energyPackPool === "function" ? energyPackPool().map(deckKeyEnergy) : [];
+    return eq.concat(tc, en);
+}
+function shopSellKeys() {
+    const en = typeof ELEMENTS !== "undefined" && typeof energyCount === "function" ? ELEMENTS.map(e => e.id).filter(el => energyCount(el) > 0).map(deckKeyEnergy) : [];
+    return _shopByRarity(Object.values(equipCards()).filter(c => !c.test && shopOwned(c.id) > 0)).map(c => c.id).concat(typeof tacticIds === "function" ? tacticIds().map(deckKeyTactic).filter(k => shopOwned(k) > 0) : [], en);
+}
+function _shopHave() { return typeof shardCount === "number" ? shardCount : 0; }
+function shopBuyWhyNot(key) {
+    const k = shopKind(key), v = shopValue(key);
+    if (!k || !(v > 0) || !shopCard(key))
+        return "NO SUCH CARD";
+    if (k === "equip") {
+        const c = equipCard(key), pk = equipPackOf(c);
+        if (c.test)
+            return "NOT FOR SALE";
+        if (!equipBloomReady(c))
+            return "AFTER THE PURIFICATION MODULE RUNS";
+        if (pk && !equipPackOnSale(pk))
+            return "NOT ON SALE YET";
+        if (pk && equipPackLocked(pk))
+            return pk.unlock === "purified" ? "UNLOCKS AFTER THE PURIFICATION" : "UNLOCKS AFTER THE FIRST BOSS";
+        if (equipUsable(key))
+            return "YOU HAVE IT";
+    }
+    return _shopHave() < v ? "NEED ◆" + (v - _shopHave()) + " MORE" : null;
+}
+function _shopSay(text) { if (typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas)
+    floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80, text, color: "#ffe733", life: 140, vy: -0.25, size: 14 }); }
+function shopBuy(key) {
+    if (shopBuyWhyNot(key))
+        return false;
+    const k = shopKind(key), v = shopValue(key), c = shopCard(key);
+    shardCount -= v;
+    let fresh = false;
+    if (k === "equip")
+        fresh = equipGrant(key);
+    else if (k === "energy")
+        energyAdd(deckKeyId(key), 1);
+    else
+        tacticAdd(deckKeyId(key), 1);
+    _shopSay((fresh ? "BOUGHT, KEPT FOR GOOD · " : "BOUGHT · ") + c.name);
     return true;
+}
+function shopSellWhyNot(key) {
+    const k = shopKind(key);
+    if (!k || !shopCard(key) || !(shopSellPrice(key) > 0))
+        return "NO SUCH CARD";
+    if (equipDev === "all")
+        return "NOT WITH ?cards=all";
+    if (k === "equip" && equipCard(key).test)
+        return "NOT FOR SALE";
+    if (shopOwned(key) < 1)
+        return "YOU HAVE NONE";
+    if (shopSellable(key) < 1)
+        return "IN A DECK · TAKE IT OUT FIRST";
+    return null;
+}
+function shopSell(key) {
+    if (shopSellWhyNot(key))
+        return false;
+    const k = shopKind(key), p = shopSellPrice(key), c = shopCard(key);
+    if (k === "equip") {
+        if (equipOwnedSet().delete(key))
+            equipWriteOwned();
+        const h = equipHand.indexOf(key);
+        if (h >= 0)
+            equipHand.splice(h, 1);
+        const f = equipFound.indexOf(key);
+        if (f >= 0)
+            equipFound.splice(f, 1);
+        equipTick(true);
+    }
+    else if (k === "energy")
+        energyAdd(deckKeyId(key), -1);
+    else
+        tacticAdd(deckKeyId(key), -1);
+    shardCount += p;
+    _shopSay("SOLD · " + c.name + " · +◆" + p);
+    return true;
+}
+function shopBoxPrice(pack) { pack = pack || EQUIP_PACK; return pack.price * EQUIP_MARKET.box.pays; }
+function shopBoxWhyNot(pack) {
+    pack = pack || EQUIP_PACK;
+    const why = equipPackWhyNot(pack, true);
+    if (why)
+        return why;
+    return _shopHave() < shopBoxPrice(pack) ? "NEED ◆" + (shopBoxPrice(pack) - _shopHave()) + " MORE" : null;
+}
+function shopBoxOpen(pack, seed) {
+    pack = pack || EQUIP_PACK;
+    if (shopBoxWhyNot(pack))
+        return null;
+    const out = [];
+    for (let i = 0; i < EQUIP_MARKET.box.packs; i++) {
+        if (!equipPackOpen(Number.isFinite(seed) ? seed + i * 101 : undefined, pack, true, true) || !equipPackLast)
+            break;
+        out.push(equipPackLast);
+    }
+    if (!out.length)
+        return null;
+    shardCount -= out.length === EQUIP_MARKET.box.packs ? shopBoxPrice(pack) : out.length * pack.price;
+    _shopSay("BOOSTER BOX OPENED · " + out.length + " PACKS");
+    return out;
 }
 function equipGrant(id) {
     if (!equipCard(id))
@@ -21991,6 +22079,7 @@ function energyGemInit(container, el) {
 /* js/cardsui.js */
 let cardsPanelOpen = false, _cdOpts = {}, _cdSig = "", _cdTimer = 0, _cdArm = null;
 const CARDS_ARM_MS = 3000;
+let _cdShopTab = "packs", _cdShopKind = "equip", _cdShopRar = "all", _cdRevealQueue = [];
 let _cdTab = "cards", _cdView = "owned", _cdReveal = null, _cdCode = "", _cdCodeSay = null, _cdDeckEdit = -1;
 function _cdEl(tag, cls, text) { const e = document.createElement(tag); if (cls)
     e.className = cls; if (text != null)
@@ -22002,6 +22091,14 @@ function cardsToggle() { if (cardsPanelOpen)
 else
     cardsOpen(); }
 function cardsOpenShop() {
+    if (cardShopHere()) {
+        if (cardsPanelOpen && !_cdOpts.shop && !_cdReveal) {
+            cardsClose();
+            return true;
+        }
+        _cdTab = "cards";
+        return cardsOpen();
+    }
     if (cardsPanelOpen && _cdTab === "shop" && !_cdReveal) {
         cardsClose();
         return true;
@@ -22014,15 +22111,18 @@ function cardsOpenShop() {
     }
     return cardsOpen();
 }
+function cardShopHere() { return typeof HEX_FLOOR_ON !== "undefined" && !!HEX_FLOOR_ON; }
+function cardShopOpen() { return cardsOpen({ shop: true }); }
+function cardShopIsOpen() { return cardsPanelOpen && !!_cdOpts.shop; }
 function cardsOpen(opts) {
     const root = document.getElementById("cardsRoot");
     if (!root)
         return false;
-    equipShelfTick();
     _cdOpts = opts || {};
     _cdArm = null;
     _cdSig = "";
     _cdReveal = null;
+    _cdRevealQueue = [];
     cardsPanelOpen = true;
     if (_cdOpts.start)
         _cdTab = "cards";
@@ -22037,12 +22137,12 @@ function cardsOpen(opts) {
 function cardsClose() {
     if (_ceId)
         equipNowClose();
-    equipShelfSync();
     cardsPanelOpen = false;
     _cdOpts = {};
     _cdArm = null;
     _cdSig = "";
     _cdReveal = null;
+    _cdRevealQueue = [];
     clearInterval(_cdTimer);
     _cdTimer = 0;
     const root = document.getElementById("cardsRoot");
@@ -22191,19 +22291,34 @@ function _cdOwnedCards() { return Object.values(equipCards()).filter(c => equipO
 function _cdPackKinds(pack) { return pack.kinds.map(k => k === "subclass" ? "SPECIES" : k === "class" ? "CLASS" : k.toUpperCase()).join(" AND ") + " CARDS" + (pack.tactics ? " OR TACTIC CARDS FOR YOUR DECKS" : ""); }
 function _cdPackGuarantee(pack) { return "ONE " + equipRarityLabel({ rarity: pack.guaranteed.rarity }) + (pack.guaranteed.orHigher ? " OR BETTER" : ""); }
 function _cdPackCards(pack) { return pack.size + (pack.energy || 0); }
-function _cdPackSub(pack) { return "◆" + pack.price + " · " + (pack.energy ? pack.energy + " ENERGY CARDS AND " : "") + pack.size + " " + _cdPackKinds(pack) + ", ALWAYS " + _cdPackGuarantee(pack) + " · THEY ARE FOUND FOR THIS RUN · ◆" + EQUIP.unlockCost + " KEEPS ONE FOR GOOD"; }
+function _cdPackSub(pack) { return "◆" + pack.price + " · " + (pack.energy ? pack.energy + " ENERGY CARDS AND " : "") + pack.size + " " + _cdPackKinds(pack) + ", ALWAYS " + _cdPackGuarantee(pack) + " · THEY ARE FOUND FOR THIS RUN · ◆" + EQUIP.unlockCost + " KEEPS ONE FOR GOOD · A BOX: " + EQUIP_MARKET.box.packs + " PACKS FOR ◆" + shopBoxPrice(pack); }
+function _cdArmed(key) { return !!_cdArm && _cdArm.id === key && _cdNow() < _cdArm.until; }
+function _cdTwoTaps(key, fn) { return () => { if (_cdArmed(key)) {
+    _cdArm = null;
+    fn();
+}
+else
+    _cdArm = { id: key, until: _cdNow() + CARDS_ARM_MS }; }; }
+function _cdRv(L, box) { return { pack: L.pack, ids: L.ids.slice(), fresh: L.fresh.slice(), energy: (L.energy || []).slice(), dupes: (L.dupes || []).slice(), box: box || null }; }
+function _cdDupTag(c) { return "DUPLICATE · +◆" + equipSellPrice(c) + " SHARDS (YOU HAVE IT)"; }
 function _cdPackBox(pack) {
     pack = pack || EQUIP_PACK;
-    const box = _cdEl("div", "cd-pack"), why = equipPackWhyNot(pack), key = pack === EQUIP_PACK ? "pack" : "pack:" + pack.id, armed = _cdArm && _cdArm.id === key && _cdNow() < _cdArm.until;
-    box.appendChild(_cdBtn(armed ? "TAP AGAIN TO OPEN" : "OPEN A PACK ◆" + pack.price, why || (armed ? "◆" + pack.price + " OF YOUR SHARDS · " + _cdPackCards(pack) + " CARDS" : _cdPackCards(pack) + " CARDS · " + (pack.energy ? pack.energy + " ENERGY · " : "") + _cdPackGuarantee(pack) + " AT LEAST"), "#ffe733", () => {
-        if (_cdArm && _cdArm.id === key && _cdNow() < _cdArm.until) {
-            _cdArm = null;
-            if (equipPackOpen(undefined, pack) && equipPackLast)
-                _cdReveal = { pack: equipPackLast.pack || pack.id, ids: equipPackLast.ids.slice(), fresh: equipPackLast.fresh.slice(), energy: (equipPackLast.energy || []).slice() };
-        }
-        else
-            _cdArm = { id: key, until: _cdNow() + CARDS_ARM_MS };
-    }, !!why));
+    const box = _cdEl("div", "cd-pack"), why = equipPackWhyNot(pack), key = pack === EQUIP_PACK ? "pack" : "pack:" + pack.id, armed = _cdArmed(key);
+    box.appendChild(_cdBtn(armed ? "TAP AGAIN TO OPEN" : "OPEN A PACK ◆" + pack.price, why || (armed ? "◆" + pack.price + " OF YOUR SHARDS · " + _cdPackCards(pack) + " CARDS" : _cdPackCards(pack) + " CARDS · " + (pack.energy ? pack.energy + " ENERGY · " : "") + _cdPackGuarantee(pack) + " AT LEAST"), "#ffe733", _cdTwoTaps(key, () => {
+        if (equipPackOpen(undefined, pack) && equipPackLast)
+            _cdReveal = _cdRv(equipPackLast);
+    }), !!why));
+    const bkey = "box:" + pack.id, bwhy = shopBoxWhyNot(pack), bp = shopBoxPrice(pack), barmed = _cdArmed(bkey), n = EQUIP_MARKET.box.packs;
+    const bb = _cdBtn(barmed ? "TAP AGAIN TO OPEN THE BOX" : "OPEN A BOX ◆" + bp, bwhy || (barmed ? "◆" + bp + " OF YOUR SHARDS · " + n + " PACKS, ONE AFTER ANOTHER" : n + " PACKS FOR THE PRICE OF " + EQUIP_MARKET.box.pays + " · ONE AFTER ANOTHER"), "#ffb347", _cdTwoTaps(bkey, () => {
+        const got = shopBoxOpen(pack);
+        if (!got)
+            return;
+        const rv = got.map((L, i) => _cdRv(L, { i: i + 1, n: got.length }));
+        _cdReveal = rv.shift();
+        _cdRevealQueue = rv;
+    }), !!bwhy);
+    bb.classList.add("cd-boxbtn");
+    box.appendChild(bb);
     if (equipPackLast && (equipPackLast.pack || EQUIP_PACK.id) === pack.id) {
         box.appendChild(_cdEl("div", "cd-note", "THE LAST PACK"));
         const row = _cdEl("div", "cd-row");
@@ -22214,7 +22329,7 @@ function _cdPackBox(pack) {
                 row.appendChild(s);
                 return;
             }
-            s.appendChild(_cdEl("div", "cd-worn", equipPackLast.fresh.indexOf(c.id) >= 0 ? "NEW · FOUND FOR THIS RUN" : "DUPLICATE · +◇" + equipCreditsText(equipMarketValue(c) * EQUIP_MARKET.share) + " CREDITS"));
+            s.appendChild(_cdEl("div", "cd-worn", equipPackLast.fresh.indexOf(c.id) >= 0 ? "NEW · FOUND FOR THIS RUN" : _cdDupTag(c)));
             s.appendChild(_cdEquipNowBtn(c));
             row.appendChild(s);
         });
@@ -22231,8 +22346,6 @@ function _cdPackBox(pack) {
     }
     return box;
 }
-function _cdClock(frames) { const t = Math.max(0, Math.ceil(frames / 60)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); }
-function _cdShelfNote() { return "NEXT SHELF IN " + _cdClock(equipShelf.until - _equipNow()) + " · THE CLOCK WAITS WHILE THIS SHEET IS OPEN · YOUR CREDITS COME FROM THE DUPLICATES IN YOUR PACKS"; }
 function _cdRedeemBox() {
     const box = _cdEl("div", "cd-redeem"), row = _cdEl("div", "cd-redeem-row"), inp = _cdEl("input", "cd-redeem-in");
     inp.type = "text";
@@ -22263,32 +22376,120 @@ function _cdRedeemBox() {
         box.appendChild(_cdEl("div", "cd-note cd-redeem-say " + (_cdCodeSay.ok ? "ok" : "no"), _cdCodeSay.text));
     return box;
 }
-function _cdMarketBox() {
-    const box = _cdEl("div", "cd-market"), ids = equipShelfIds();
-    box.appendChild(_cdEl("div", "cd-note cd-shelf-t", _cdShelfNote()));
-    if (!ids.length) {
-        box.appendChild(_cdEl("div", "cd-note", "NOTHING ON THE SHELF: YOU HAVE EVERY CARD THAT IS SOLD, OR THEY ARE ALL BOUGHT"));
-        return box;
+const _CD_SHOP_TABS = [["packs", "PACKS"], ["singles", "SINGLES"], ["sell", "SELL"]], _CD_SHOP_KINDS = [["equip", "EQUIP"], ["tactic", "TACTIC"], ["energy", "ENERGY"]];
+function _cdShopSub(k) {
+    if (k === "packs")
+        return equipPacksOnSale().map(p => p.name).join(" · ") + " · BOXES";
+    if (k === "singles")
+        return "EVERY CARD · " + shopSinglesKeys().length + " ON SALE";
+    return "YOUR CARDS · " + Math.round(EQUIP_MARKET.sell * 100) + "% OF A CARD'S VALUE";
+}
+function _cdShopFilter(body, keys) {
+    const by = { equip: [], tactic: [], energy: [] };
+    for (const k of keys) {
+        const kd = shopKind(k);
+        if (by[kd])
+            by[kd].push(k);
     }
-    const grid = _cdEl("div", "cd-grid");
-    ids.map(equipCard).filter(Boolean).forEach(c => {
-        const s = _cdSlab(c, ""), v = equipMarketValue(c);
-        s.appendChild(_cdEl("div", "cd-worn", equipOwns(c.id) ? "YOURS FOR GOOD · FOUND FOR THIS RUN" : "NEW · KEPT FOR GOOD"));
-        ["credits", "shards"].forEach(pay => {
-            const why = equipMarketWhyNot(c.id, pay), key = "buy:" + c.id + ":" + pay, armed = _cdArm && _cdArm.id === key && _cdNow() < _cdArm.until, sym = pay === "credits" ? "◇" : "◆";
-            s.appendChild(_cdBtn(armed ? "TAP AGAIN TO BUY" : "BUY " + sym + v + " " + pay.toUpperCase(), why || (armed ? sym + v + " OF YOUR " + pay.toUpperCase() : pay === "credits" ? "WITH CREDITS" : "WITH SHARDS"), pay === "credits" ? "#7be3ff" : "#ffe733", () => {
-                if (_cdArm && _cdArm.id === key && _cdNow() < _cdArm.until) {
-                    _cdArm = null;
-                    equipMarketBuy(c.id, pay);
-                }
-                else
-                    _cdArm = { id: key, until: _cdNow() + CARDS_ARM_MS };
-            }, !!why));
-        });
-        grid.appendChild(s);
+    if (!by[_cdShopKind].length) {
+        const f = _CD_SHOP_KINDS.find(([k]) => by[k].length);
+        if (f)
+            _cdShopKind = f[0];
+    }
+    const bar = _cdEl("div", "cd-deckbar cd-shopbar");
+    bar.appendChild(_cdEl("span", "cd-dlab", "KIND"));
+    _CD_SHOP_KINDS.forEach(([k, t]) => {
+        const b = _cdEl("button", "cd-view" + (_cdShopKind === k ? " on" : ""), t + " " + by[k].length);
+        b.type = "button";
+        b.setAttribute("aria-pressed", _cdShopKind === k ? "true" : "false");
+        b.setAttribute("data-kind", k);
+        if (!by[k].length)
+            b.disabled = true;
+        else
+            _cdClick(b, () => { if (_cdShopKind !== k) {
+                _cdShopKind = k;
+                _cdShopRar = "all";
+                _cdArm = null;
+                cardsRender(true);
+            } });
+        bar.appendChild(b);
     });
-    box.appendChild(grid);
-    return box;
+    const list = by[_cdShopKind], rs = _cdShopKind === "energy" ? [] : EQUIP_RARITIES.map(r => r.id).filter(r => list.some(k => (shopCard(k) || {}).rarity === r));
+    if (_cdShopRar !== "all" && rs.indexOf(_cdShopRar) < 0)
+        _cdShopRar = "all";
+    if (rs.length > 1) {
+        bar.appendChild(_cdEl("span", "cd-dlab sep", "RARITY"));
+        [["all", "ALL"]].concat(rs.map(r => [r, equipRarityLabel({ rarity: r })])).forEach(([r, t]) => {
+            const b = _cdEl("button", "cd-sort" + (_cdShopRar === r ? " on" : ""), t);
+            b.type = "button";
+            b.setAttribute("aria-pressed", _cdShopRar === r ? "true" : "false");
+            b.setAttribute("data-rarity", r);
+            _cdClick(b, () => { if (_cdShopRar !== r) {
+                _cdShopRar = r;
+                _cdArm = null;
+                cardsRender(true);
+            } });
+            bar.appendChild(b);
+        });
+    }
+    body.appendChild(bar);
+    return list.filter(k => _cdShopRar === "all" || (shopCard(k) || {}).rarity === _cdShopRar);
+}
+function _cdShopSlab(key, sell) {
+    const c = shopCard(key), kd = shopKind(key), eq = kd === "equip", s = _cdSlab(c, eq && shopOwned(key) ? _cdStateOf(c) : ""), own = shopOwned(key), deck = shopInDecks(key), worn = eq && own ? equipWearers(key) : 0;
+    s.setAttribute("data-key", key);
+    const line = eq ? (equipOwns(key) ? "YOURS FOR GOOD" + (equipUsable(key) ? "" : " · NOT IN THIS RUN") : equipIsFound(key) ? "FOUND THIS RUN" : "NOT YOURS YET") + (worn ? " · WORN BY " + worn : "")
+        : (kd === "energy" ? "YOU HOLD " : "YOU OWN ") + own + (deck ? " · " + deck + " IN A DECK" : "");
+    s.appendChild(_cdEl("div", "cd-worn cd-shopline", line));
+    if (sell) {
+        const p = shopSellPrice(key), why = shopSellWhyNot(key), k = "sell:" + key, armed = _cdArmed(k);
+        s.appendChild(_cdBtn(armed ? "TAP AGAIN TO SELL" : "SELL +◆" + p, why || (armed ? "+◆" + p + " TO YOUR SHARDS" : eq ? "IT LEAVES YOUR COLLECTION" + (worn ? " · COMES OFF " + worn : "") : (shopSellable(key) < own ? shopSellable(key) + " NOT IN A DECK" : "ONE OF " + own)), "#ff8a5a", _cdTwoTaps(k, () => shopSell(key)), !!why));
+    }
+    else {
+        const v = shopValue(key), why = shopBuyWhyNot(key), k = "buy:" + key, armed = _cdArmed(k);
+        s.appendChild(_cdBtn(armed ? "TAP AGAIN TO BUY" : "BUY ◆" + v, why || (armed ? "◆" + v + " OF YOUR SHARDS" : eq ? (equipOwns(key) ? "FOUND FOR THIS RUN" : "KEPT FOR GOOD, EVERY RUN") : kd === "energy" ? "ONE MORE FOR YOUR STOCK" : "ONE MORE FOR YOUR DECKS"), "#ffe733", _cdTwoTaps(k, () => shopBuy(key)), !!why));
+    }
+    return s;
+}
+function _cdShopBody(body, sec, inSheet) {
+    if (inSheet) {
+        const bar = _cdEl("div", "cd-deckbar cd-shoptabs");
+        bar.appendChild(_cdEl("span", "cd-dlab", "SHOP"));
+        _CD_SHOP_TABS.forEach(([k, t]) => { const b = _cdEl("button", "cd-view" + (_cdShopTab === k ? " on" : ""), t); b.type = "button"; b.setAttribute("aria-pressed", _cdShopTab === k ? "true" : "false"); b.setAttribute("data-shop", k); _cdClick(b, () => { if (_cdShopTab !== k) {
+            _cdShopTab = k;
+            _cdArm = null;
+            cardsRender(true);
+        } }); bar.appendChild(b); });
+        body.appendChild(bar);
+    }
+    if (_cdShopTab === "singles") {
+        const keys = shopSinglesKeys();
+        sec("SINGLES", "EVERY CARD IN THE GAME, ITS PRICE ON IT · BUY, THEN TAP AGAIN · AN EQUIP CARD IS KEPT FOR GOOD; AN ENERGY OR TACTIC CARD IS ONE MORE FOR THE RUN");
+        const list = _cdShopFilter(body, keys), grid = _cdEl("div", "cd-grid cd-shop");
+        list.forEach(k => grid.appendChild(_cdShopSlab(k, false)));
+        body.appendChild(list.length ? grid : _cdEl("div", "cd-note", "NO CARDS ON SALE HERE"));
+    }
+    else if (_cdShopTab === "sell") {
+        const keys = shopSellKeys();
+        sec("SELL", "YOUR CARDS · EACH SELLS FOR " + Math.round(EQUIP_MARKET.sell * 100) + "% OF ITS VALUE · SELL, THEN TAP AGAIN · A CARD IN ONE OF YOUR DECKS MUST BE TAKEN OUT FIRST");
+        if (!keys.length) {
+            body.appendChild(_cdEl("div", "cd-note", "NOTHING TO SELL · YOUR CARDS COME FROM PACKS AND SINGLES"));
+            return;
+        }
+        const list = _cdShopFilter(body, keys), grid = _cdEl("div", "cd-grid cd-shop");
+        list.forEach(k => grid.appendChild(_cdShopSlab(k, true)));
+        body.appendChild(list.length ? grid : _cdEl("div", "cd-note", "NOTHING OF THIS KIND TO SELL"));
+    }
+    else {
+        for (const pack of equipPacksOnSale()) {
+            sec(pack === EQUIP_PACK ? "BOOSTER PACK" : "BOOSTER PACK · " + pack.name, _cdPackSub(pack));
+            body.appendChild(_cdPackBox(pack));
+        }
+        if (inSheet) {
+            sec("REDEEM A CODE", "TYPE A CODE AND TAP REDEEM");
+            body.appendChild(_cdRedeemBox());
+        }
+    }
 }
 let _cdSort = "rarity", _cdSel = null;
 const CD_RAIL = { settle: 110, wheel: 60 };
@@ -22510,7 +22711,27 @@ function _cdDeckBox(list, view, nOwned, nAll) {
 function _cdTabs(nOwned) {
     const bar = _cdEl("div", "cd-tabs");
     bar.setAttribute("role", "tablist");
-    const tabs = [["cards", "CARDS", "THE COLLECTION · " + nOwned + " OWNED"], ["shop", "SHOP", "PACKS · MARKET"]];
+    if (_cdOpts.shop) {
+        _CD_SHOP_TABS.forEach(([k, t]) => {
+            const b = _cdEl("button", "cd-tab" + (_cdShopTab === k ? " on" : ""));
+            b.type = "button";
+            b.setAttribute("role", "tab");
+            b.setAttribute("aria-selected", _cdShopTab === k ? "true" : "false");
+            b.setAttribute("data-shop", k);
+            b.appendChild(_cdEl("span", "cd-tl", t));
+            b.appendChild(_cdEl("small", null, _cdShopSub(k)));
+            _cdClick(b, () => { if (_cdShopTab !== k) {
+                _cdShopTab = k;
+                _cdArm = null;
+                cardsRender(true);
+            } });
+            bar.appendChild(b);
+        });
+        return bar;
+    }
+    const tabs = [["cards", "CARDS", "THE COLLECTION · " + nOwned + " OWNED"]];
+    if (!cardShopHere())
+        tabs.push(["shop", "SHOP", "PACKS · SINGLES · SELL"]);
     if (typeof decksInGame === "function" && decksInGame()) {
         const d = deckActive();
         tabs.push(["decks", "DECKS", deckList().length + (deckList().length === 1 ? " DECK" : " DECKS") + " · IN USE: " + (d ? d.name : "NONE")]);
@@ -22566,7 +22787,7 @@ function _cdRevealBox(rv) {
     ov.style.setProperty("--n", String(n));
     ov.style.setProperty("--end", end + "s");
     ov.style.setProperty("--pc", pack === EQUIP_PACK ? "#ffe733" : "#b57bff");
-    ov.appendChild(_cdEl("div", "cr-title", (pack === EQUIP_PACK ? "BOOSTER PACK" : "BOOSTER PACK · " + pack.name) + " · " + n + " CARDS"));
+    ov.appendChild(_cdEl("div", "cr-title", (rv.box ? "BOOSTER BOX · " + pack.name + " · PACK " + rv.box.i + " OF " + rv.box.n : pack === EQUIP_PACK ? "BOOSTER PACK" : "BOOSTER PACK · " + pack.name) + " · " + n + " CARDS"));
     const stage = _cdEl("div", "cr-stage"), row = _cdEl("div", "cr-row");
     cards.forEach((c, k) => {
         const rare = equipRarityBars(c) === top, at = (k - (n - 1) / 2) * step, fresh = rv.fresh.indexOf(c.id) >= 0;
@@ -22588,7 +22809,7 @@ function _cdRevealBox(rv) {
             return;
         }
         if (c.kind !== "energy")
-            slot.appendChild(_cdEl("div", "cd-worn cr-tag" + (fresh ? " new" : ""), fresh ? "NEW · FOUND FOR THIS RUN" : "DUPLICATE · +◇" + equipCreditsText(equipMarketValue(c) * EQUIP_MARKET.share) + " CREDITS"));
+            slot.appendChild(_cdEl("div", "cd-worn cr-tag" + (fresh ? " new" : ""), fresh ? "NEW · FOUND FOR THIS RUN" : _cdDupTag(c)));
         if (_cdEnergyNoSlots(c)) {
             slot.appendChild(_cdEl("div", "cd-worn cr-tag new", "ENERGY CARD · YOU HOLD " + energyCount(c.el)));
             slot.appendChild(_cdEl("div", "cd-worn cr-tag", "IN YOUR HAND IN A BATTLE · OR GIVEN UP TO EVOLVE A FOLLOWER"));
@@ -22620,7 +22841,7 @@ function _cdRevealBox(rv) {
     pk.appendChild(_cdEl("span", "cr-psub", n + " CARDS"));
     stage.appendChild(pk);
     ov.appendChild(stage);
-    const go = _cdEl("button", "cr-go", "CONTINUE ▸");
+    const go = _cdEl("button", "cr-go", _cdRevealQueue.length ? "NEXT PACK ▸ " + (_cdRevealQueue.length) + " MORE" : "CONTINUE ▸");
     go.type = "button";
     _cdClick(go, _cdRevealClose);
     ov.appendChild(go);
@@ -22635,7 +22856,11 @@ function _cdRevealBox(rv) {
     return ov;
 }
 function _cdRevealClose() { if (!_cdReveal)
-    return; _cdReveal = null; if (_cdOpts && _cdOpts.found) {
+    return; _cdReveal = null; if (_cdRevealQueue.length) {
+    _cdReveal = _cdRevealQueue.shift();
+    cardsRender(true);
+    return;
+} if (_cdOpts && _cdOpts.found) {
     cardsClose();
     return;
 } cardsRender(true); }
@@ -22651,14 +22876,14 @@ function cardsRevealFound() {
 function cardsRevealOpen() { return !!_cdReveal; }
 function _cdSigNow() {
     const all = Object.keys(equipCards()), have = typeof shardCount === "number" ? shardCount : 0;
-    return [cardsPanelOpen, !!_cdOpts.start, _cdTab, _cdView, !!_cdReveal, _cdDeckEdit, typeof deckSig === "function" ? deckSig() : "", typeof formationSig === "function" ? formationSig() : "", typeof energyHeld === "function" ? energyHeld().map(el => el + energyCount(el)).join() : "", all.map(id => (equipOwns(id) ? "o" : have >= EQUIP.unlockCost ? "a" : "l") + (equipInHand(id) ? "h" : "") + (equipIsFound(id) ? "f" : "") + equipWearers(id)).join(), equipHand.join(), equipPlayer.join(),
-        _cdArm && _cdNow() < _cdArm.until ? _cdArm.id : "", equipPacksOnSale().map(p => p.id + ":" + (equipPackWhyNot(p) || "")).join(";"), (_cdCodeSay ? _cdCodeSay.text : ""), equipPackLast ? (equipPackLast.pack || "") + ":" + equipPackLast.ids.join() + "/" + equipPackLast.fresh.join() : "", equipShelfIds().map(id => id + (equipMarketWhyNot(id, "credits") ? 0 : 1) + (equipMarketWhyNot(id, "shards") ? 0 : 1)).join(), equipCredits].join("|");
+    const shopOn = !!_cdOpts.shop || (_cdTab === "shop" && !cardShopHere()), shopKeys = !shopOn || _cdShopTab === "packs" ? [] : _cdShopTab === "sell" ? shopSellKeys() : shopSinglesKeys();
+    return [cardsPanelOpen, !!_cdOpts.start, !!_cdOpts.shop, _cdShopTab, _cdShopKind, _cdShopRar, _cdRevealQueue.length, shopKeys.map(k => k + (_cdShopTab === "sell" ? shopSellable(k) + "/" + shopOwned(k) : (shopBuyWhyNot(k) ? 0 : 1) + "/" + shopOwned(k))).join(), shopOn ? equipPacksOnSale().map(p => shopBoxWhyNot(p) ? 0 : 1).join() : "", _cdTab, _cdView, !!_cdReveal, _cdDeckEdit, typeof deckSig === "function" ? deckSig() : "", typeof formationSig === "function" ? formationSig() : "", typeof energyHeld === "function" ? energyHeld().map(el => el + energyCount(el)).join() : "", all.map(id => (equipOwns(id) ? "o" : have >= EQUIP.unlockCost ? "a" : "l") + (equipInHand(id) ? "h" : "") + (equipIsFound(id) ? "f" : "") + equipWearers(id)).join(), equipHand.join(), equipPlayer.join(),
+        _cdArm && _cdNow() < _cdArm.until ? _cdArm.id : "", equipPacksOnSale().map(p => p.id + ":" + (equipPackWhyNot(p) || "")).join(";"), (_cdCodeSay ? _cdCodeSay.text : ""), equipPackLast ? (equipPackLast.pack || "") + ":" + equipPackLast.ids.join() + "/" + equipPackLast.fresh.join() : ""].join("|");
 }
 function cardsRender(force) {
     const root = document.getElementById("cardsRoot");
     if (!root || !cardsPanelOpen)
         return;
-    equipShelfSync();
     const sh = root.querySelector(".cd-sh-n");
     if (sh) {
         const t = "◆ " + (typeof shardCount === "number" ? shardCount : 0);
@@ -22671,35 +22896,34 @@ function cardsRender(force) {
     if (!force && sg === _cdSig && root.firstChild)
         return;
     _cdSig = sg;
-    const keep = root._tab === _cdTab && root.querySelector(".cd-body") ? root.querySelector(".cd-body").scrollTop : 0;
+    if (_cdTab === "shop" && cardShopHere())
+        _cdTab = "cards";
+    const pane = _cdOpts.shop ? "shop:" + _cdShopTab : _cdTab === "shop" ? "shop:" + _cdShopTab : _cdTab;
+    const keep = root._tab === pane && root.querySelector(".cd-body") ? root.querySelector(".cd-body").scrollTop : 0;
     root.textContent = "";
     const owned = equipOwnedList().length, all = Object.values(equipCards()), start = !!_cdOpts.start, mine = _cdOwnedCards();
     const head = _cdEl("div", "cd-head"), tb = _cdEl("div", "cd-titlebox");
-    tb.appendChild(_cdEl("div", "cd-title", "CARDS"));
-    tb.appendChild(_cdEl("div", "cd-summary", "HAND " + equipHand.length + (equipDev === "all" ? "" : " / " + EQUIP.startPick) + " · " + owned + " OF " + all.length + " UNLOCKED" + (equipFound.length ? " · " + equipFound.length + " FOUND" : "") + (equipDev ? " · TEST CARDS (?cards)" : "")));
+    tb.appendChild(_cdEl("div", "cd-title", _cdOpts.shop ? "THE CARD SHOP" : "CARDS"));
+    tb.appendChild(_cdEl("div", "cd-summary", _cdOpts.shop ? "THE STOCKER'S COUNTER · BUY AND SELL"
+        : "HAND " + equipHand.length + (equipDev === "all" ? "" : " / " + EQUIP.startPick) + " · " + owned + " OF " + all.length + " UNLOCKED" + (equipFound.length ? " · " + equipFound.length + " FOUND" : "") + (equipDev ? " · TEST CARDS (?cards)" : "")));
     head.appendChild(tb);
     const sb = _cdEl("div", "cd-shards");
     sb.appendChild(_cdEl("div", "cd-sh-n", "◆ " + (typeof shardCount === "number" ? shardCount : 0)));
-    sb.appendChild(_cdEl("div", "cd-cr", "◇ " + equipCreditsText(equipCredits) + " CREDITS"));
-    sb.appendChild(_cdEl("div", "cd-sh-c", "YOUR SHARDS · A CARD COSTS ◆" + EQUIP.unlockCost));
+    sb.appendChild(_cdEl("div", "cd-sh-c", _cdOpts.shop ? "YOUR SHARDS · EVERYTHING HERE IS PAID IN SHARDS" : "YOUR SHARDS · A CARD COSTS ◆" + EQUIP.unlockCost));
     head.appendChild(sb);
     const x = _cdEl("button", "cd-close", start ? "START THE RUN ▸" : "✕ CLOSE");
     _cdClick(x, cardsClose);
     head.appendChild(x);
     root.appendChild(head);
     root.appendChild(_cdTabs(mine.length));
-    const body = _cdEl("div", "cd-body " + _cdTab);
+    const body = _cdEl("div", "cd-body " + (_cdOpts.shop ? "shop" : _cdTab));
     const sec = (t, sub) => { const h = _cdEl("div", "cd-sec", t); if (sub)
         h.appendChild(_cdEl("i", null, sub)); body.appendChild(h); };
-    if (_cdTab === "shop") {
-        for (const pack of equipPacksOnSale()) {
-            sec(pack === EQUIP_PACK ? "BOOSTER PACK" : "BOOSTER PACK · " + pack.name, _cdPackSub(pack));
-            body.appendChild(_cdPackBox(pack));
-        }
-        sec("REDEEM A CODE", "TYPE A CODE AND TAP REDEEM");
-        body.appendChild(_cdRedeemBox());
-        sec("MARKET", "◇ CREDITS (DUPLICATES PAY " + Math.round(EQUIP_MARKET.share * 100) + "% OF A CARD'S VALUE) OR THE SAME NUMBER OF ◆ SHARDS BUY A CARD: A NEW ONE IS KEPT FOR GOOD · THE SHELF CHANGES EVERY 5 MINUTES");
-        body.appendChild(_cdMarketBox());
+    if (_cdOpts.shop) {
+        _cdShopBody(body, sec, false);
+    }
+    else if (_cdTab === "shop") {
+        _cdShopBody(body, sec, true);
     }
     else if (_cdTab === "decks" && typeof deckList === "function") {
         _cdDecksBody(body, sec);
@@ -22718,6 +22942,10 @@ function cardsRender(force) {
             : "EVERY CARD IN THE GAME · UNLOCK ONE FOR GOOD FROM HERE · LIT GOLD: TAKEN INTO THE RUN · SLIDE THROUGH THEM: THE ONE IN THE MIDDLE IS SHOWN");
         if (all.length)
             body.appendChild(_cdDeckBox(view === "owned" ? mine : all, view, mine.length, all.length));
+        if (cardShopHere() && !start) {
+            sec("REDEEM A CODE", "TYPE A CODE AND TAP REDEEM");
+            body.appendChild(_cdRedeemBox());
+        }
         if (all.length && typeof CARD_ICON_CREDIT !== "undefined")
             body.appendChild(_cdEl("i", "cd-credit", CARD_ICON_CREDIT));
         else
@@ -22725,7 +22953,7 @@ function cardsRender(force) {
     }
     root.appendChild(body);
     body.scrollTop = keep;
-    root._tab = _cdTab;
+    root._tab = pane;
     const rl = root.querySelector && root.querySelector(".cd-rail");
     if (rl && rl._minis)
         _cdRailCenter(rl, false);
@@ -37257,6 +37485,8 @@ const STATION_KINDS = {
         use: () => { if (typeof crystalMenuOpen !== "undefined")
             crystalMenuOpen = false; if (typeof cloneMenuOpen !== "undefined")
             cloneMenuOpen = true; return { ok: true, msg: "", quiet: true }; } },
+    card_shop: { name: "THE CARD SHOP", verb: "SHOP AT THE COUNTER", classes: null,
+        use: () => typeof cardShopOpen === "function" && cardShopOpen() ? { ok: true, msg: "", quiet: true } : { ok: false, why: "THE SHOP IS SHUT" } },
     charger: { name: "CHARGING STATION", classes: null, cooldown: 5400, powered: true,
         use: () => {
             const gun = typeof weaponInHand !== "function" || weaponInHand(), was = playerAmmo;
@@ -40814,6 +41044,8 @@ function hexFloorApply(M, H) {
     for (const k of ["interiors", "openings", "connections", "portals", "props", "stations", "pickups"])
         for (const e of H[k] || [])
             M[k].push(Object.assign({}, e, e.poly ? { poly: e.poly.map(q => q.slice()) } : {}));
+    if (M.props.some(p => p.id === "hx_pay_kiosk_1") && !M.stations.some(s => s.id === "st_card_shop"))
+        M.stations.push({ id: "st_card_shop", room: "lab_hallway", prop: "hx_pay_kiosk_1", kind: "card_shop" });
     const props = new Set(M.props.map(p => p.id)), ports = new Set(M.portals.map(p => p.id));
     M.stations = M.stations.filter(s => !s.prop || props.has(s.prop));
     M.portals = M.portals.filter(p => ports.has(p.to));

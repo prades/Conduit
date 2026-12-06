@@ -93,10 +93,10 @@ async function openGame(b, w, h) {
     const { p, errs } = await openGame(b, 1180, 820);
     await p.evaluate(async () => {
       const wait = ms => new Promise(r => setTimeout(r, ms));
-      shardCount = 5000; equipFound = []; equipHand = []; equipCredits = 0; equipPackLast = null;
+      shardCount = 5000; equipFound = []; equipHand = []; equipPackLast = null;
       for (let seed = 1; seed < 30 && !(equipPackLast && equipPackLast.dupes.length); seed++) equipPackOpen(seed);   // packs until one has a duplicate: the same cards each time
       equipFound.slice(0, 2).forEach(id => { equipUnlock(id); equipHandAdd(id); });                                  // two cards kept for good, and taken into the run (lit gold)
-      equipShelfDeal(3); _cdTab = 'cards'; _cdView = 'owned'; _cdSort = 'rarity'; _cdSel = equipHand[0] || null; cardsOpen(); await wait(400);
+      _cdTab = 'cards'; _cdView = 'owned'; _cdSort = 'rarity'; _cdSel = equipHand[0] || null; cardsOpen(); await wait(400);
     });
     const snap = async (name) => { const f = path.join(TMP, name + '.png'); await p.screenshot({ path: f }); webp(f, path.join(OUT, 'ui', name + '.webp'), 80); console.log('ui/' + name); };
     await p.waitForTimeout(1600); await snap('cards_sheet');

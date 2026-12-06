@@ -66,8 +66,8 @@ const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(a
     unitInfoOpen(followers[1]); await wait(60); var ua = $('#unitInfo .ui-art'); out.info = { art: art(ua), want: want(followers[1]), framed: getComputedStyle(ua).borderTopWidth, bg: getComputedStyle(ua).backgroundImage.indexOf('data:image/svg+xml') >= 0 }; unitInfoClose();
     // A PHONE's roster (its radial menu's cards)
     if (!hudCorners() && typeof radialToggle === 'function') { radialToggle(true); radialPick('roster'); await wait(80); out.radial = $$('#radialPanel .rp-card:not(.rp-open)').slice(0, 6).map(function(el){ return art(el); }); radialToggle(false); }
-    // THE CARDS SCREEN (?cards=all: every card, the test cards with them, all in the hand); a pack's cards (found) and the market's shelf are on it too
-    equipFound = []; equipCredits = 0; equipPackLast = null; for (var s = 1; s < 30 && !(equipPackLast && equipPackLast.dupes.length); s++) equipPackOpen(s); equipShelfDeal(3); cardsOpen(); await wait(300);
+    // THE CARDS SCREEN (?cards=all: every card, the test cards with them, all in the hand); a pack's cards (found) are on it too (and the market's shelf until the card shop's stage 2)
+    equipFound = []; equipPackLast = null; for (var s = 1; s < 30 && !(equipPackLast && equipPackLast.dupes.length); s++) equipPackOpen(s); cardsOpen(); await wait(300);
     // the cards on the sheet (build l): the CARDS menu's stage, shown for one card of each kind picked on the rail; the SHOP's (the last pack under its box, the shelf); a pack's reveal
     var click = function(el){ if (el) el.dispatchEvent(new MouseEvent('click', { bubbles: true })); };
     var measureCards = function(sel){ return $$(sel || '#cardsRoot .cd-card:not(.cd-empty)').map(measureCard); }, pickMini = async function(n){ var m = $$('#cardsRoot .cd-rail .cd-mini').filter(function(x){ return x.querySelector('.cd-mn').textContent === n; })[0]; if (m) { click(m); await wait(60); } return !!m; };

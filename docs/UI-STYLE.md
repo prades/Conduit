@@ -280,7 +280,7 @@ The owner: "make it to where the items in the shop are in a new menu on the card
 
 **Two menus** (js/cardsui.js `_cdTabs`), two skewed tabs under the header, the lit one gold:
 - **CARDS**: THE COLLECTION (below), with the start of a run's banner when the hand is chosen.
-- **SHOP**: the booster packs (Pack 1, then SERIES 2) and the MARKET's shelf, as they were.
+- **SHOP**: the booster packs (Pack 1, then SERIES 2) and the MARKET's shelf, as they were. *Superseded by the card shop's stage 2* (`CARD-SHOP.md` §4 step 2): no market; PACKS (each pack and its box), SINGLES and SELL; on `?hexfloor` no SHOP tab, THE CARD SHOP sheet at the counter instead.
 - The menu shown is kept between openings; the start of a run always opens CARDS.
 - **Side Quest's face beside SHOP** (build `2026-11-15f`; the owner, 2026-11-15: "there's a little icon next to the shop button in the card screen that shows side quest"): once he has given you his pack in the Lounge (docs/SEWER-QUEST.md, "Side Quest in the Lounge"), a round button straight after the SHOP tab, 46 px, ringed in his colour, with his picture cut from his sheet (the void walker facing you, as in the dialogue box). A tap on it opens the SHOP. Not there before his pack.
 
@@ -313,7 +313,7 @@ The owner: "make it to where the items in the shop are in a new menu on the card
 - The pack drops in and shakes, and its tear line lights, all in its first second; it falls away once the last card has left it.
 - Its cards rise out of it one by one (from 0.85 s, half a second apart, 0.75 s each) into a straight row, each card starting over the pack (`--fx`) and overshooting a little.
 - The row is scaled to fill the screen: four cards at 1180 × 820, never past 1.25×.
-- Each is tagged NEW · FOUND FOR THIS RUN (gold) or DUPLICATE · +◇n CREDITS.
+- Each is tagged NEW · FOUND FOR THIS RUN (gold) or DUPLICATE · +◇n CREDITS (since the card shop's stage 2: DUPLICATE · +◆n SHARDS (YOU HAVE IT)).
 - Once every card is out, **the rarest** (each card of the pack's highest rarity) is **lit from behind**: a glow in its colour and slow-turning rays, its frame lit white.
 - CONTINUE, a tap anywhere once all are out, or Escape closes it.
 - While it is up the sheet under it is not drawn again, so it never starts over.

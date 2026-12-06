@@ -62,6 +62,10 @@ const STATION_KINDS = {
     // its upgrades, are the bay's to say (cloneAllowed): anyone may open it.
     clone_bay: { name: "CLONE BAY", verb: "OPEN THE CLONE BAY", classes: null,
         use: () => { if (typeof crystalMenuOpen !== "undefined") crystalMenuOpen = false; if (typeof cloneMenuOpen !== "undefined") cloneMenuOpen = true; return { ok: true, msg: "", quiet: true }; } },
+    // THE CARD SHOP'S COUNTER (docs/CARD-SHOP.md, stage 2; ?hexfloor only: the station is the hexagon floor's, js/facilitygrow.js hexFloorApply): the kiosk with the Stocker behind it; walk up and press E, or tap it, and
+    // THE CARD SHOP's sheet opens (js/cardsui.js cardShopOpen: PACKS, SINGLES, SELL). Anyone, any time; nothing is spent at the counter itself.
+    card_shop: { name: "THE CARD SHOP", verb: "SHOP AT THE COUNTER", classes: null,
+        use: () => typeof cardShopOpen === "function" && cardShopOpen() ? { ok: true, msg: "", quiet: true } : { ok: false, why: "THE SHOP IS SHUT" } },
     charger: { name: "CHARGING STATION", classes: null, cooldown: 5400, powered: true,
         use: () => {   // (the rounds go into a gun in hand: with none, js/weapons.js, there is nothing to fill; a Technomancer still gets its cell)
             const gun = typeof weaponInHand !== "function" || weaponInHand(), was = playerAmmo; let cell = 0; if (playerClassKey === "technomancer") cell = invAdd("power_cell", 1);

@@ -1,6 +1,6 @@
 # The card market: prices moved by how well cards do in battle
 
-- **Status:** **Decided in direction, the numbers drafted, nothing built** (the owner, 2026-12-06). Every number marked *the agent's* waits for the owner.
+- **Status:** **Approved as drafted (2026-12-06), nothing built** (the owner, 2026-12-06). Every number marked *the agent's* waits for the owner.
 - **The ask** (the owner, 2026-12-06): "cards and players should [...] be logged for effectiveness. So every time a battle takes place, if a certain card is used and the battle is won, then that card gets a bump. And the same way, other way around." Asked whom it is for: "I want [it] to be an open stock market in the game, where the cards trade for more if they are effective."
 
 ## 1. Decided (two question boxes, 2026-12-06)
@@ -21,6 +21,11 @@
 - **Shown:** each card in the shop with its price and an arrow (up, down) since the last visit; a card's INFO, its rating and record (W-L).
 - **Kept:** in the save (`conduit_fp_` storage), with a log of each battle (who, what was used, the result) for a shared market later.
 
+## 2a. Answered (2026-12-06, a question box)
+- **The draft approved** ("Build as drafted"), to be built after the card shop's counter (`CARD-SHOP.md` stage 2).
+- **RUN moves no ratings** ("Doesn't count"; *changes* the draft's "RUN counts as a loss").
+- **Shown:** the shop's prices with an up or down arrow since your last visit; a card's rating and record (W-L) on its INFO page; each follower form's rating on its INFO page; each Challenger's rating on the Circuit board (all four ticked).
+
 ## 3. Open
-- The draft's formula, K, the bounds; RUN as a loss; whether a follower's or a robot's rating shows anywhere.
+- The numbers (K 10, the bounds half and double) after play.
 - When the robots play by your rules (`FACILITY-CIRCUIT.md` §4, stage C), their cards count too.

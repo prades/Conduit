@@ -103,7 +103,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         const src = rd('js/cardsui.js');
         ok(/function _cdRedeemBox\(/.test(src) && /sec\("REDEEM A CODE"/.test(src), 'the box is not on the shop tab'); ok(/redeemTry\(_cdCode\)/.test(src), 'it does not call the module'); ok(/ev\.key === "Escape"\) return; ev\.stopPropagation\(\)/.test(src), 'the game\'s keys are not kept out of the box');
         ok(/js\/redeem\.js/.test(rd('game.html')), 'the page does not load js/redeem.js');
-        const box = src.slice(src.indexOf('function _cdRedeemBox('), src.indexOf('function _cdMarketBox(')), line = src.slice(src.indexOf('sec("REDEEM A CODE"'), src.indexOf('sec("REDEEM A CODE"') + 140);
+        const box = src.slice(src.indexOf('function _cdRedeemBox('), src.indexOf('// ── THE CARD SHOP\'S PANELS')), line = src.slice(src.indexOf('sec("REDEEM A CODE"'), src.indexOf('sec("REDEEM A CODE"') + 140);
         ok(!/save|once/i.test(box + line), 'the box speaks of saving or of once: ' + (box + line).match(/.{0,30}(save|once).{0,30}/i));
     });
 
