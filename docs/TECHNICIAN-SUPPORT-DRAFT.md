@@ -39,7 +39,7 @@
 - **Energy: BATTERY and RECYCLE** (passed over: support grows with energy, the amplify aura): a Technician can give its energy to an ally in reach as its action; when an ally spends energy, one card in three returns to the Technician.
 - **Card battles only** ("Card battles only"): the 2D real-time game keeps the damaging primaries.
 - **Each Technician vetted one by one** ("Yes, one by one"):
-  - **THERMITE BURROWER: the owner's own idea** ("How about it creates a little burrow [...] a little spot like an event that grants one energy per turn in that one spot"; asked who gets it: "Who stands on it"): **BURROW:** it digs a burrow on a hex; a follower of yours standing on it at the start of your round gains 1 energy of its own element. *To draft:* how long it lasts, how many burrows at once.
+  - **THERMITE BURROWER: the owner's own idea** ("How about it creates a little burrow [...] a little spot like an event that grants one energy per turn in that one spot"; asked who gets it: "Who stands on it"): **BURROW:** it digs a burrow on a hex; a follower of yours standing on it at the start of your round gains **1 fire energy** (corrected by the owner: "it's one fire energy has to be"; was: of its own element). *To draft:* how long it lasts, how many burrows at once.
   - **MANTA RAY: A · CHARGE UP** (one ally gains 1 energy of its own element).
   - **IGLOO SKATER: A · FROST SNARE** (one enemy SLOWED), with SLOWED redefined below.
   - **BLIGHT SPIDER: A · VENOM DRIP** (one enemy POISONED 3 turns).
