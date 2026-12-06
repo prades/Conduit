@@ -47,3 +47,23 @@
 - **Cut:** 3 (12 REDRAW, 23 DRENCH, 27 BACKWASH).
 - **Changed:** QUICK STEP (7) now gives one action point; DOUBLE TIME (31)'s second order costs no energy; CORRODE (19) kept, its SHREDDED to be used more in the next sets; the class cards (2 to 13) free for their class and +1 energy for any other.
 - **Skipped:** none.
+
+## As built (2026-12-06; the working tree after build `2026-11-17hl`, not yet stamped)
+- **Implemented and verified** (`tests/cardbattle.js`: THE THREE CARDS CUT, THE VETTING, QUICK STEP, and the deck's and step 5's checks brought up to date; `tests/cardfan.js`). Its rules: `INSTINCT-BATTLES.md` §9.17.
+- **The cut (12, 23, 27):** REDRAW, DRENCH and BACKWASH are gone from the cards (`js/cardbattle.js` `CARD_CHANCE`), the starting cards (`js/decks.js` `TACTIC_START`, `TACTIC_COSTS`), the packs, the shop, the DECKS builder and their symbols (`js/cardicons.js`), with the code only they used. A run can own **28** tactic cards now (31 before).
+- **Old saves:** the copies a save holds are taken out of the run's stock and its decks as it loads, and paid back once in shards at their sale value, the SELL tab's price (`js/cards.js` `shopSellPrice`, by the rarity each had: `js/decks.js` `TACTIC_CUT`), after the save's own shards are back (`js/facilitysave.js` → `deckCutRefund`), with a line saying `CARDS RETIRED · REDRAW ×2, … · PAID BACK +◆n`. The next save holds none, so it is paid once.
+- **The class cards (2 to 13, REDRAW cut: eleven):** free on their class; any other class plays one at its listed cost + 1, paid with any energy (`js/decks.js` `tacticClassCard`, `tacticCostFor`; `js/cardbattle.js` `cardBattleCost`). Their rarity stays by the listed cost. OVERCHARGE no longer asks an electric card (a class card asks no element).
+- **QUICK STEP (7):** gives one action point, a second order this round (`ap: 1`); "It gains one action point: a second order this round." Its walk-and-hit is gone.
+- **OVERCHARGE (11):** "Its basic hit, twice as hard, at once. Your next draw is one card short."
+- **DOUBLE TIME (31):** its follower's second order this round is paid nothing (`free2`). ADRENALINE unchanged.
+- **CORRODE (19):** kept; "use SHREDDED more in the next sets" is for the next sets, nothing built.
+- **The agent's own decisions** (the owner may overrule any):
+  - *Which cards are "class cards":* the eleven of the start with a class (`TACTIC_START` and a `role`, not step 5's `tc` cards). RIPTIDE, ADRENALINE and DOUBLE TIME (step 5's, with a class) and NOXIOUS CLOUD (a toxic follower's) keep their class or element rule and their cost.
+  - *A cut card's copies in a saved deck* are not paid twice: a deck names copies the run's stock holds, so the stock's count is what is paid; the deck's entries are dropped.
+  - *The card market's ratings* for the cut cards stay in the save, unused (harmless; they price the refund).
+  - *Your own column's hand* shows a card's cost as the follower who can play it cheapest reads it (a class card: FREE when one of its class can play it).
+  - *QUICK STEP in the old deal* (`?instinct=off`, a follower's own hand): the card is its play and gives one back, so it plays a second card that turn.
+  - *DOUBLE TIME's free order* is its follower's next order after its first this round (an order, or a block card's action), whatever it is; taken back, it is free again.
+  - *QUICK DRAW* (the Gunslinger's option) is still spent by the next tactic card even when that card was free on its class, as with FOCUS before.
+- **The robots:** they play no tactic card yet; `FACILITY-CIRCUIT.md` §4 says these rules apply to them when they do.
+- **Not done here:** the CHANGELOG, the stamp, a play on an iPad.

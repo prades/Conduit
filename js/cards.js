@@ -520,7 +520,7 @@ function equipKindLabel(c) {
     if (c.kind === "class") return "CLASS · " + (c.aura ? _equipElementLabel(c.aura.el) + " " : "") + _equipRoleLabel(c.match);
     if (c.kind === "subclass") return "SUBCLASS · " + equipSubclassLabel(c.match);
     if (c.kind === "player") return "PLAYER" + (c.match ? " · " + _equipClassLabel(c.match) : "") + (c.kit && c.kit.el ? " · " + _equipElementLabel(c.kit.el) : "");
-    if (c.kind === "tactic") return "TACTIC · " + (c.deck && c.role ? (typeof roleLabel === "function" ? roleLabel(c.role) : String(c.role).toUpperCase()) + "S" : c.deck && c.elOnly ? _equipElementLabel(c.elOnly) + " FOLLOWERS" : "ANY FOLLOWER");   // (a deck's tactic card with a class, or of one element: step 5)
+    if (c.kind === "tactic") return "TACTIC · " + (c.deck && c.role && c.classCard ? (typeof roleLabel === "function" ? roleLabel(c.role) : String(c.role).toUpperCase()) + " CLASS · ANY FOLLOWER" : c.deck && c.role ? (typeof roleLabel === "function" ? roleLabel(c.role) : String(c.role).toUpperCase()) + "S" : c.deck && c.elOnly ? _equipElementLabel(c.elOnly) + " FOLLOWERS" : "ANY FOLLOWER");   // (a deck's tactic card with a class, or of one element: step 5)
     if (c.kind === "form") return "SPECIAL ATTACK · " + _equipFormName(c.match);
     if (c.kind === "energy") return "ENERGY · " + _equipElementLabel(c.el);   // (an ENERGY CARD's face, js/energy.js energyCardOf)
     return "";
@@ -1326,7 +1326,7 @@ function shopBaseValue(key) {   // a card's value before the market: EQUIP_MARKE
     const k = shopKind(key);
     if (k === "equip") return equipMarketValue(equipCard(key));
     if (k === "energy") return typeof energyElementOk === "function" && energyElementOk(deckKeyId(key)) ? EQUIP_MARKET.energy : 0;
-    if (k === "tactic") return typeof tacticIs === "function" && tacticIs(deckKeyId(key)) ? EQUIP_MARKET.values[tacticRarity(deckKeyId(key))] || 0 : 0;
+    if (k === "tactic") { const id = deckKeyId(key); return typeof tacticIs === "function" && tacticIs(id) ? EQUIP_MARKET.values[tacticRarity(id)] || 0 : typeof TACTIC_CUT !== "undefined" && Object.prototype.hasOwnProperty.call(TACTIC_CUT, id) ? EQUIP_MARKET.values[TACTIC_CUT[id]] || 0 : 0; }   // (a CUT card, js/decks.js TACTIC_CUT: its value by the rarity it had, for paying back an old save's copies alone; it is neither sold nor bought: shopCard has none)
     return 0;
 }
 function shopSellPrice(key) { return Math.round(shopValue(key) * EQUIP_MARKET.sell); }

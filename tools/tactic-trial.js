@@ -5,7 +5,7 @@
 // one), then the follower's basic hit on that enemy is ordered (a card that lets it act twice: two hits), END TURN plays the round out, and the enemies' phase follows; a card that lasts (VIRULENCE) is followed for
 // its turns, a basic hit a round. Tallied: the energy paid; the damage over the follower's plain basic hit (the same round with no card); every status the card put on an enemy, in turns (the game's own
 // _cbTcStatus, applyWeaken, applySoak); the hexes it asked an enemy pushed or pulled (cardBattlePush) and the hexes the enemy was moved (its slot before and after); the Instinct ticks it earned. CRUSHING TIDE
-// is run twice, the knockback's roll low and high; UNDERTOW is dropped on the far enemy (two hexes off), the second enemy moved out of its way. BACKWASH is struck by each enemy once (cardBattleHurt) to see what it pushes.
+// is run twice, the knockback's roll low and high; UNDERTOW is dropped on the far enemy (two hexes off), the second enemy moved out of its way. (DRENCH and BACKWASH were cut, 2026-12-06: docs/TACTIC-VETTING.md.)
 // HONEST LIMITS: one squad, one layout (the enemies in a row beside the follower: a status's spread and a push's room depend on where enemies stand); standing enemies with no weakness or resistance (an ant is
 // weak to Crushing, which the trial's basic hit may be: the damage is a comparison, not a figure); POISONED is measured as turns, not as the damage it keeps off (the enemy deals 60% while poisoned, js/predator.js);
 // SOAKED as turns, not the extra electric, toxic or ice damage it draws; SHREDDED as turns (+25% on every hit). The numbers it proposes are the agent's reading of the table, provisional until a playtest.
@@ -74,8 +74,7 @@ const rd = rel => fs.readFileSync(path.join(ROOT, rel), 'utf8');
         if (C) { if (o.rnd !== undefined) CARD_BATTLE.deal.rnd = () => o.rnd; const before = _CB_HARM.map(k => a[k] || 0);
             placed = cardBattlePlay(f, 'chance', id, C.pull ? c : C.target || C.attack ? a : null);   /* (a pull on the far enemy: the near one has nowhere to come) */ say = _cb.say ? _cb.say.text : ''; CARD_BATTLE.deal.rnd = null; paid = en0 - cardBattleEnergyOf(f).length;
             if (C.linger) linger = _CB_HARM.reduce((s, k, i) => s + Math.max(0, (a[k] || 0) - before[i]) / N, 0);
-            if (C.wash) washed = /(\\d+) STATUS/.exec(say) ? parseInt(/(\\d+) STATUS/.exec(say)[1]) : 0;
-            if (C.backwash) for (const e of foes) cardBattleHurt(f, e, 5); }
+            if (C.wash) washed = /(\\d+) STATUS/.exec(say) ? parseInt(/(\\d+) STATUS/.exec(say)[1]) : 0; }
         const rounds = o.rounds || 1, dmgR = []; let second = null, h1 = null;
         for (let r = 0; r < rounds; r++) { if (r > 0) { __enSet(f, en.slice(0, 7)); }
             if (!_cbSpent(f)) cardBattlePlay(f, 'basic', null, a); if (C && C.twice && r === 0) { const mv = evoMoveIds(followerMoveDef(f))[0]; second = cardBattlePlay(f, 'move', mv, a) ? mv : (cardBattlePlay(f, 'basic', null, a) ? 'basic' : null); }
