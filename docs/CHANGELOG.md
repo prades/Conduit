@@ -10,6 +10,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The story, recorded** (`FACILITY-CIRCUIT.md` §0, nothing built): the Carriers give you followers, their followers are eggs; the first battle eggs 1 against 1, the second 2 against 2 with one of the Carrier's eggs evolving mid-fight, and after it yours evolves, your choice. Its open questions are listed there.
 - **Tests:** `tests/squadfly.js`'s EVOLVING BY SACRIFICE check rewritten for the picture and the choice (both widths).
 - **Not verified:** on an iPad.
+- **After the push, the full run (143 suites)** passed but for `tests/circuit.js`'s stunned-and-slowed check, which failed about one run in two, on `hg` as well: since SPEED (`hd`) a follower whose speed is rolled FAST keeps a second action point, so the stunned one stayed up and the turns after it went unseen. The check now gives each one action point, as the older card-battle checks do (8 runs of 8 pass). The rule is unchanged: a stunned FAST follower of yours loses one action point and keeps its second (an enemy loses both); that is a question for the owner.
 
 ### Build `2026-11-17hg` · branch `claude/start-game-project-HSh7Z` · THE CARD MARKET, stage 1: cards and players rated by their battles, prices following
 - **The ask** (the owner, 2026-12-06): "cards and players should [...] be logged for effectiveness"; "an open stock market in the game, where the cards trade for more if they are effective"; the draft "Build as drafted" (`docs/CARD-MARKET.md`).
