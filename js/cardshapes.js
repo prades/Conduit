@@ -57,7 +57,7 @@ const CARD_SHAPES = {   // kind: one | chain | line | zigzag | fan | swap | blas
     singularity_shot: { kind: "blast", r: () => SERPENT_PULL_R },
     pinball:         { kind: "chain", hop: () => PIN_HOP, n: Infinity },
 };
-const _CS_STAYS = { maelstrom: e => maelstromBeat(e), hexfire: e => fieldBite(e, "fire"), magmavent: e => fieldBite(e, "fire"), staticVortex: e => { _csVortexPull(e); fieldBite(e, "electric"); }, whirlpool: e => { _csWhirlPull(e); whirlpoolBite(e); }, rotdecoy: e => { if (e.on && !e.on.dead) rotDecoyMist(e.on); }, gooproxy: () => {} };   // (each area's own bite)
+const _CS_STAYS = { maelstrom: e => maelstromBeat(e), hexfire: e => fieldBite(e, "fire"), magmavent: e => fieldBite(e, "fire"), staticVortex: e => { _csVortexPull(e); fieldBite(e, "electric"); }, whirlpool: e => { _csWhirlPull(e); whirlpoolBite(e); }, rotdecoy: e => { if (e.on && !e.on.dead) { if (e._cbSpread) cardShapeDecoyBite(e.on); else rotDecoyMist(e.on); } }, gooproxy: () => {} };   // (each area's own bite)
 const _cs = { of: null, keys: null, cells: [] };
 const _csK = (x, y) => cardHexKey(x, y);   // (a hex's key: js/cardbattle.js THE HEXES)
 function _csV(v, f) { return typeof v === "function" ? v(f) : v; }
@@ -89,7 +89,7 @@ function cardShapeDef(f, kind, id) {
     if (!f || kind === "walk" || kind === "shoot" || kind === "smash" || kind === "serum" || kind === "conduit" || kind === "pass") return null;   // (MOVE has none: js/cardbattle.js §2.56; nor have the Gunslinger's SHOOT, SMASH and HOLD FIRE, §2.66, §2.69)
     if (kind === "ult") return typeof cardUltDef === "function" ? cardUltDef(f) : null;   // (an Ultimate's: js/cardults.js §2.64)
     if (kind === "basic") { const d = f.evolved && typeof evolvedDef === "function" ? evolvedDef(f) : null, shot = d && d.shot; return shot === "CHAIN LIGHTNING" ? CARD_SHAPES._chainLightning : shot === "CORRODE SHOT" ? CARD_SHAPES._corrodeShot : CARD_SHAPES._basic; }
-    return CARD_SHAPES[id] || CARD_SHAPES._basic;
+    return (typeof CARD_BATTLE !== "undefined" && CARD_BATTLE.spread && CARD_SPREAD_SHAPES[id] && typeof cardBattleSpreadOn === "function" && cardBattleSpreadOn(f, id) ? CARD_SPREAD_SHAPES[id] : null) || CARD_SHAPES[id] || CARD_SHAPES._basic;
 }
 // where it is let go: "foe" (on an enemy), "tile" (on a floor square), "any" (anywhere)
 function cardShapeAim(def) { return !def ? "foe" : def.kind === "blast" || def.kind === "decoy" ? "tile" : def.kind === "ring" || def.self || def.all ? "any" : def.ult && !_CS_KINDS[def.kind] && typeof cardUltAim === "function" ? cardUltAim(def) : "foe"; }
@@ -113,6 +113,15 @@ function cardShapeFor(f, kind, id, aim) {
     case "one": {
         S.hit = [q]; S.main = E; S.mask = [E]; S.aim = [E];
         if (def.r) { S.eff = _csDisc(q[0], q[1], V(def.r), true).filter(c => !(c[0] === A[0] && c[1] === A[1]) && _csFloor(c[0], c[1]) && _csSees(q[0], q[1], c[0], c[1])); S.mask = [E].concat(_csOn(foes.filter(a => a !== E), S.eff)); }
+        if (def.round) {   // (a spread Secondary's: the target and the enemies beside it, the nearest `most`)
+            const ring = _csDisc(q[0], q[1], def.round + 0.05, true).filter(c => !(c[0] === A[0] && c[1] === A[1]) && _csFloor(c[0], c[1]) && _csSees(q[0], q[1], c[0], c[1]));
+            let near = _csOn(foes.filter(a => a !== E), ring); if (def.most) near = near.sort((a, b) => { const sa = _csSq(a), sb = _csSq(b); return Math.hypot(sa[0] - q[0], sa[1] - q[1]) - Math.hypot(sb[0] - q[0], sb[1] - q[1]); }).slice(0, def.most);
+            S.hit = [q].concat(ring); S.mask = [E].concat(near);
+        }
+        if (def.behind) {   // (BASH's: the target and the hex behind it, away from the follower)
+            const L = Math.hypot(q[0] - A[0], q[1] - A[1]) || 1, b = cardHex(q[0] + (q[0] - A[0]) / L, q[1] + (q[1] - A[1]) / L);
+            if (_csFloor(b[0], b[1]) && _csK(b[0], b[1]) !== _csK(q[0], q[1])) { S.hit.push(b); S.mask = S.mask.concat(_csOn(foes.filter(a => a !== E), [b])); }
+        }
         break; }
     case "chain": {
         let first = E;
@@ -217,7 +226,7 @@ function cardShapeSays(f, kind, id) {
     const V = v => _csV(v, f), up = t => t.charAt(0).toUpperCase() + t.slice(1);
     let where;
     switch (def.kind) {
-    case "one": where = def.r ? "its target; the " + _csSquares(V(def.r), true) + " hexes round it" : "its target"; break;
+    case "one": where = def.round ? (def.most ? "its target and up to " + def.most + " enemies beside it" : "its target and every enemy beside it") : def.behind ? "its target and the enemy behind it" : def.r ? "its target; the " + _csSquares(V(def.r), true) + " hexes round it" : "its target"; break;
     case "chain": where = def.self ? "the nearest within " + V(def.reach) + " hexes, then up to " + V(def.n) + " more, each within " + V(def.hop) + " of the last" : V(def.n) === Infinity ? "its target, then on through every enemy within " + V(def.hop) + " hexes of the last" : V(def.n) === 1 ? "its target, then 1 more within " + V(def.hop) + " hexes of it" : "its target, then " + V(def.n) + " more each within " + V(def.hop) + " hexes of the last"; break;
     case "line": where = "a line of " + Math.round(V(def.len)) + " hexes through its target"; break;
     case "zigzag": where = "a zigzag of " + def.len + " hexes to its target"; break;
@@ -228,8 +237,17 @@ function cardShapeSays(f, kind, id) {
     case "ring": { const o = def.alt ? def.alt(f) : null, r = o ? _csV(o.r, f) : V(def.r), n = _csSquares(r, true); where = n > 24 ? "every hex within " + r + " of it" : "the " + n + " hexes round it"; break; }
     default: return null;
     }
-    const key = kind === "basic" ? (def === CARD_SHAPES._corrodeShot ? "_corrodeShot" : null) : id, what = key && CARD_SAYS[key] ? CARD_SAYS[key](f) : kind === "basic" ? _csEveryday(f) : "";
+    const key = kind === "basic" ? (def === CARD_SHAPES._corrodeShot ? "_corrodeShot" : null) : id, sp = kind === "move" && CARD_BATTLE.spread && typeof cardBattleSpreadOn === "function" && cardBattleSpreadOn(f, id);
+    const what = sp ? _csSpreadSays(f, id) : key && CARD_SAYS[key] ? CARD_SAYS[key](f) : kind === "basic" ? _csEveryday(f) : "";
     return up(where) + (what ? " · " + what : "");
+}
+// a spread Secondary's words (js/cardbattle.js CARD_SPREAD): its share of the basic hit to each, how it moves them, and the decoy's own
+const _CS_SPREAD_WORDS = { back: "pushed back", out: "pushed out", pull: "pulled in", aside: "shoved aside", along: "knocked on" }, _CS_SPREAD_SELF = { end: "it ends past them", beside: "it pops up beside it", toward: "it glides 1 hex closer" };
+function _csSpreadSays(f, id) {
+    const pc = Math.round(CARD_SPREAD.share * 100) + "% of its basic hit";
+    if (id === "rotten_decoy") return "a weak decoy (" + Math.round(CARD_SPREAD.decoyHp * 100) + "% of its health) enemies go for; each enemy turn, " + pc + " and poison to those by it";
+    const M = CARD_SPREAD_MOVES[id] || {}, mv = [M.how ? _CS_SPREAD_WORDS[M.how] + " " + (M.n || 1) + (M.n > 1 ? " hexes" : " hex") : "", M.self ? _CS_SPREAD_SELF[M.self] : ""].filter(Boolean).join("; ");
+    return pc + " to each" + (mv ? "; " + mv : "");
 }
 // an everyday hit's own status (js/combat.js PRIMARY_STATUS: by form, its chance a hit), in turns
 function _csEveryday(f) {
@@ -291,15 +309,74 @@ function cardShapeFire(f, id, S) {
     if (S.def.kind === "decoy" && S.tile) for (const d of newDc) { d.x = S.tile[0]; d.y = S.tile[1]; for (const e of newFx) if (e.on === d || e.type === "decoylob") { e.x = d.x; e.y = d.y; } }   // (on the square it was dropped on)
     if (S.def.kind === "swap" && S.main) { const a = _cb.slots.get(f), b = _cb.slots.get(S.main); if (a && b) { _cb.slots.set(f, b); _cb.slots.set(S.main, a); } }   // (where each now stands is its square)
     if (S.def.kind === "zigzag") _csDashEnd(f, S);   // (ZIGZAG DASH ends on a new square: js/cardbattle.js §2.57)
+    const spread = typeof cardBattleSpreadOn === "function" && cardBattleSpreadOn(f, id) && !!CARD_BATTLE.spread, M = spread ? CARD_SPREAD_MOVES[id] : null;
+    if (M && M.self) _csSpreadSelf(f, S, M.self);   // (a spread Secondary that moves its follower: the table's "moves")
     if (f._altLive && f._altLive.list) f._altLive.list = f._altLive.list.filter(([k, o]) => !(k === "fx" && o && o.type === "buds"));   // (SEEDFALL's buds heal on round it; the card's turn does not wait for them to wither)
     for (const e of newFx) if (e.type === "buds" && e.by === f) { e._cbHeld = true; e._cbMax = e.maxLife; e._cbLeft = e.life; e.life += 1e5; e.maxLife += 1e5; }   // (their healing counts by the turns, §2.52: cardShapeBuds)
     if (S.def.stays) {   // (held: no bites of its own while the battle is on; its life put out of reach, its age kept for its look)
         const held = newFx.filter(e => e.by === f && _CS_STAYS[e.type] || (e.type === "rotdecoy" && newDc.indexOf(e.on) >= 0));
-        for (const e of held) { e._cbHeld = true; e._cbTurns = CARD_SHAPE_STAY; e.life += 1e5; e.maxLife += 1e5; if (e.type === "staticVortex") _csVortexPull(e); if (e.type === "whirlpool") _CS_STAYS.whirlpool(e); }   // (STATIC VORTEX draws them in as it opens: §2.63; WHIRLPOOL draws them in and bites them as it opens: "hits them while they are pulled", the agent's reading)
-        for (const d of newDc) { d._cbHeld = true; d.until += 1e5; }
+        for (const e of held) { e._cbHeld = true; e._cbTurns = !spread ? CARD_SHAPE_STAY : e.type === "rotdecoy" ? Infinity : 0; e._cbSpread = spread; e.life += 1e5; e.maxLife += 1e5;   /* (a spread Secondary: "One hit when cast", nothing left to bite; its decoy stands till it is broken) */ if (e.type === "staticVortex") _csVortexPull(e); if (e.type === "whirlpool") _CS_STAYS.whirlpool(e); }   // (STATIC VORTEX draws them in as it opens: §2.63; WHIRLPOOL draws them in and bites them as it opens: "hits them while they are pulled", the agent's reading)
+        for (const d of newDc) { d._cbHeld = true; d.until += 1e5; if (spread) { const hp = Math.max(1, Math.round((f.maxHealth || 20) * CARD_SPREAD.decoyHp)); d.health = d.maxHealth = hp; } }   // (the owner: "a pretty low HP so the enemy players can take it out really fast")
         if (f._altLive && f._altLive.list) f._altLive.list = f._altLive.list.filter(([k, o]) => !(k === "fx" && held.indexOf(o) >= 0) && !(k === "dc" && newDc.indexOf(o) >= 0));   // (the card's turn does not wait for them)
     }
     return true;
+}
+// THE SECONDARY AS A SPREAD ATTACK (js/cardbattle.js CARD_SPREAD; docs/SECONDARY-SPREAD-DRAFT.md, the owner's "Approve as drafted"): the shapes widened where a Secondary hit one enemy,
+// and how each moves the enemies it hits, "Each follower its own way". back: 1 hex away from where the follower stood; out: 1 hex out from its middle (the follower; a blast's hex); pull: 1 hex towards
+// the follower; aside: 1 hex to the side of its line; along: 1 hex on along its roll. n: hexes (2: PRESSURE JET's). self: the follower moves too (end: the far end of its line; beside: next to its target;
+// toward: 1 hex towards its target). An enemy its own code already moved (BASH's push, GRAVITY SLAM's shove, STATIC VORTEX's and WHIRLPOOL's pull...) keeps that move instead. A huge body is not moved.
+const CARD_SPREAD_SHAPES = {
+    chomp:        { kind: "one", round: 1 },
+    rift_impale:  { kind: "one", round: 1 },
+    venom_bite:   { kind: "one", round: 1, most: 2 },
+    shock_zap:    { kind: "chain", hop: () => ZAP_ARC, n: 2 },
+    bolt_barrage: { kind: "fan", angles: [-15, 0, 15], len: () => (typeof moveReach === "function" ? moveReach("bolt_barrage") : 5) },
+    pressure_jet: { kind: "line", len: 3 },
+    bash:         { kind: "one", behind: true },
+};
+const CARD_SPREAD_MOVES = {
+    quill_burst: { how: "back" }, ember_slash: { how: "aside", self: "end" }, chomp: { how: "pull" }, zigzag_dash: {}, static_rush: { how: "along", self: "beside" },
+    wobble_slam: { how: "out" }, eruption: { how: "out" }, toxic_stomp: { how: "out" }, gravity_slam: { how: "back" }, rift_impale: { self: "beside" }, sweet_scent: { how: "pull" },
+    whirlpool: { how: "pull" }, static_vortex: { how: "pull" }, maelstrom: { how: "out" }, hexfire: { how: "out" }, icicle_volley: { how: "back" }, echo_pulse: { how: "out" },
+    rotten_decoy: {}, briar_sweep: { how: "out" }, bolt_barrage: { how: "back" }, blade_roll: { how: "aside", self: "end" }, phase_swap: {}, magma_vent: { how: "out" },
+    venom_bite: { how: "pull" }, shock_zap: { self: "toward" }, skate_charge: { how: "aside", self: "end" }, stake_ring: { how: "out" }, pressure_jet: { how: "back", n: 2 }, bash: { how: "back" },
+};
+// the follower's own move (at once, as it goes off, as ZIGZAG DASH's end): onto a free hex of the room, never the one it stood on
+function _csSpreadSelf(f, S, how) {
+    if (how === "end") { _csDashEnd(f, S); return; }
+    const m = S.main && !S.main.dead ? _csSq(S.main) : null; if (!m) return;
+    const taken = new Set(); for (const [a, q] of _cb.slots) if (a && a !== f && !a.dead && !_cb.out.has(a)) taken.add(_csK(q.x, q.y));
+    const d0 = Math.hypot(m[0] - S.A[0], m[1] - S.A[1]), near = (p, c) => Math.hypot(c[0] - p[0], c[1] - p[1]);
+    let cells = how === "beside" ? _csDisc(m[0], m[1], 1.05, true).sort((a, b) => near(S.A, a) - near(S.A, b)) : _csDisc(S.A[0], S.A[1], 1.05, true).filter(c => near(m, c) < d0 - 0.05).sort((a, b) => near(m, a) - near(m, b));
+    const end = cells.find(c => _csFloor(c[0], c[1]) && !taken.has(_csK(c[0], c[1])) && _csK(c[0], c[1]) !== _csK(S.A[0], S.A[1]) && _csWalks(S.A[0], S.A[1], c[0], c[1]));
+    if (!end) return;
+    f.x = end[0]; f.y = end[1]; f._fpPath = null; if (Number.isFinite(f.visualX)) { f.visualX = f.x; f.visualY = f.y; }
+    _cb.slots.set(f, { x: end[0], y: end[1] });
+}
+// its turn over (js/cardbattle.js _cbActEnd): each enemy of its shape its own code did not reach is struck now ("It hits every enemy in its shape"), then each struck is moved its follower's way
+function cardShapeSpreadEnd(T) {
+    const f = T.f, S = T.shape, M = CARD_SPREAD_MOVES[T.id] || {}; if (!f || !S) return;
+    for (const a of S.mask) if (_cbFoeOk(a) && !T.spread.has(a)) cardBattleSpreadBlow(a, f, null);
+    if (!M.how) return;
+    const n = M.n || 1, P = S.def.kind === "blast" && S.tile ? S.tile : S.A, F = _csSq(f), m = S.main ? _csSq(S.main) : null;
+    const lx = m ? m[0] - S.A[0] : 0, ly = m ? m[1] - S.A[1] : 0;
+    for (const a of T.spread) {
+        if (!_cbFoeOk(a) || T.moved.has(a) || typeof cardBattlePush !== "function") continue;
+        const s = _csSq(a);
+        if (M.how === "pull") { if (Math.hypot(s[0] - F[0], s[1] - F[1]) > 1.05) cardBattlePull(a, F[0], F[1], n); continue; }   // (towards it, never onto it)
+        if (M.how === "aside") { const c = lx * (s[1] - S.A[1]) - ly * (s[0] - S.A[0]), k = c < 0 ? -1 : 1; if (lx || ly) cardBattlePush(a, -ly * k, lx * k, n); continue; }
+        if (M.how === "along") { if (lx || ly) cardBattlePush(a, lx, ly, n); continue; }
+        const o = M.how === "out" ? P : S.A, dx = s[0] - o[0], dy = s[1] - o[1];
+        if (dx || dy) cardBattlePush(a, dx, dy, n); else if (lx || ly) cardBattlePush(a, lx, ly, n);   // (on its very middle: on along the follower's line)
+    }
+}
+// ROTTEN DECOY's bite, a spread Secondary's (the owner: "deal poison damage to everybody who is near it"): at each enemy turn while it stands, every enemy within its mist takes a spread blow of
+// the Rotshard's (toxic) and its poison (the mist's own, js/evolution.js rotDecoyMist)
+function cardShapeDecoyBite(d) {
+    if (!d || d.dead || typeof _cb === "undefined" || _cb.phase !== "on") return;
+    const R = (typeof DECOY_MIST !== "undefined" ? DECOY_MIST : 1.5) + 0.05;
+    for (const a of _cb.foes.slice()) if (_cbFoeOk(a) && Math.hypot(a.x - d.x, a.y - d.y) <= R) cardBattleSpreadBlow(a, d.by, "toxic");
+    if (typeof rotDecoyMist === "function") rotDecoyMist(d);
 }
 // ZIGZAG DASH'S END (§2.57; the owner, 2026-11-18: "When the electroskink uses zigzag dash, they should end up in a different location than when they started it"): it ends on the farthest free square
 // of its zigzag (its own, the floor's, none of the battle's taken), else on the free square of the room nearest the last enemy it struck; never on the square it started from. That square is its own.
@@ -346,6 +423,7 @@ function cardShapeStays(at) {
     const f0 = _cbF();
     if (typeof elementEffects !== "undefined") for (const e of elementEffects) {
         if (!e._cbHeld) continue;
+        if (e.type === "rotdecoy" && e.on && e.on.dead) e._cbTurns = 0;   // (its decoy broken: it closes)
         if (at === "foes" && e._cbTurns > 0) { try { _CS_STAYS[e.type](e); } catch (err) {} e._cbTurns--; }
         else if (e.type === "buds") { if (at === "end" && e._cbLeft > 0) { e._cbHeld = false; e.life = e._cbLeft; e.maxLife = e._cbMax; } }   // (the battle over, the buds left heal on in real time)
         else if (at === "end" || (at === "you" && !(e._cbTurns > 0))) { e._cbTurns = 0; e.life = Math.min(e.life, 24); if (e.on && e.on.until > f0) e.on.until = f0; }   // (it fades out still held: no bite of its own on the way)

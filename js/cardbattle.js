@@ -70,6 +70,8 @@ const CARD_BATTLE = {
     noPoints: true,
     // CARD TYPES (§9.23): MODIFY cards go on the attack you drop them on (the primary, the secondary or the Ultimate; "Any attack, you pick") and stack ("They stack"); ACTION cards are the follower's turn
     typed: true,
+    // THE SECONDARY AS A SPREAD ATTACK (the owner, 2026-12-06, docs/SECONDARY-SPREAD-DRAFT.md: "Approve as drafted"; "60% of the basic hit"; "One hit when cast"): CARD_SPREAD below
+    spread: true,
     tilesNoPoints: [[0.026, 3], [0.016, 2], [0, 1]],
     speedFast: 0.026,          // SPEED: a lasting pace this high or more is FAST: a second action point each turn, never a second attack (the owner: "Anything but a 2nd attack"); your cube is always NORMAL (the owner: "Always normal")   // (your followers 0.023 to 0.028: 2 or 3; an ant scout 0.022 and a striker 0.018: 2; a tank 0.012 and the Ant Queen 0.008: 1; a nymph 0.030: 3)
     stepPace: 0.06,             // tiles a frame along the walk (3.6 a second)
@@ -809,7 +811,41 @@ function cardBattleOutside(t, src) {
     const s = src.by && !src.isFollower ? src.by : src; return _cbMine(typeof predatorSource === "function" ? predatorSource(s) : s);
 }
 // js/combat.js and js/abilities.js, the statuses' own functions: on a card's turn, none on a creature of the battle off its shape (whatever puts it there: only that follower is acting)
-function cardBattleStatusOk(t) { const T = _cb.turn; return !!_cb.tcFree || !(t && T && _cb.phase === "on" && T.who === "act" && T.shape && _cb.foes.indexOf(t) >= 0 && !T.shape.maskSet.has(t)); }   // (tcFree: a tactic card's own status, meant for an enemy off the shape: SPLASH's neighbours, _cbTcStatus)
+function cardBattleStatusOk(t, push) { const T = _cb.turn; if (_cb.tcFree || _cb.modOn > 0 || !(t && T && _cb.phase === "on" && T.who === "act" && T.shape && _cb.foes.indexOf(t) >= 0)) return true; return T.shape.maskSet.has(t) && (!T.spread || !!push); }   // (a spread Secondary: no status of its own on any enemy, its pushes kept; a MODIFY card's, modOn, lands)   // (tcFree: a tactic card's own status, meant for an enemy off the shape: SPLASH's neighbours, _cbTcStatus)
+// THE SECONDARY AS A SPREAD ATTACK (the owner, 2026-12-06, docs/INSTINCT-BATTLES.md §9.23 item 7: "the secondary is a powerful attack that does damage to multiple creatures, but it's not as
+// powerful as the primary attack [...] it also has the ability to move the creature"; "Each follower its own way"; no status unless a MODIFY card; the table, docs/SECONDARY-SPREAD-DRAFT.md, "Approve as
+// drafted"; "60% of the basic hit"; "One hit when cast"). In a card battle a follower's Secondary hits every enemy in its shape (js/cardshapes.js, widened where it hit one) ONCE, each for `share` of
+// the follower's basic hit (as it last struck: its number and its stat, the Secondary's own kind of damage; never struck yet, the agent's estimate below), moves each its follower's way
+// (js/cardshapes.js CARD_SPREAD_MOVES) and puts no status of its own on any (cardBattleStatusOk; a MODIFY card's still lands). The areas that stayed hit once, as cast. ROTTEN DECOY (the owner: "deal
+// poison damage to everybody who is near it and it has like a pretty low HP"): a decoy of `decoyHp` of the Rotshard's health, biting with poison every enemy turn it stands (js/cardshapes.js).
+// Left as they are, open (the owner's answer named only ROTTEN DECOY): SEEDFALL, SHELL GUARD, SWEET SCENT's heal, CAPACITOR DISCHARGE (`keep`).
+// decoyHp and the estimate are the agent's, PROVISIONAL.
+const CARD_SPREAD = { share: 0.6, decoyHp: 0.2, keep: { seedfall: 1, shell_guard: 1, capacitor_discharge: 1 } };
+function cardBattleSpreadOn(f, id) { return !!CARD_BATTLE.spread && !!id && !CARD_SPREAD.keep[id] && !(id === "sweet_scent" && f && (f._nectar || 0) >= 100); }   // (SWEET SCENT's stockpile full: its heal, as it is)
+function _cbSpreadT() { const T = _cb.turn; return _cb.phase === "on" && T && T.who === "act" && T.spread ? T : null; }
+const _CB_SPREAD_SKIP = Object.freeze({ skip: true });
+// what a spread blow of `f` is: { amount, hit }, the basic hit's number and stat (which "alt": a Secondary's, no primary's status roll; its kind of damage the Secondary's)
+function cardBattleSpreadAmt(f) {
+    let raw = f && f._cbBasicRaw, h = f && f._cbBasicHit;
+    if (!(raw > 0) || !h) { const st = (f && f.stats) || {}; if (f && f.role === "sniper") { raw = (st.specialAttack || 10) * (typeof MAGE_SHOT_MULT !== "undefined" ? MAGE_SHOT_MULT : 0.5); h = { stat: "sp" }; } else { raw = (st.attack || 10) * (f && f.evolved ? 0.45 : 0.25); h = { stat: "atk" }; } }   // (never struck yet: a Mage's shot; an evolved one's element move, about; else the plain hit)
+    return { amount: raw * CARD_SPREAD.share, hit: { which: "alt", stat: h.stat || "atk", type: typeof dmgFormType === "function" ? dmgFormType(f, "alt") : null } };
+}
+// js/helpers.js applyDamage: a follower's basic hit is noted (its number and stat); in a spread Secondary's turn its first blow on each enemy of the battle is the spread's, any other on it none
+function cardBattleSpread(target, amount, source, hit) {
+    if (_cb.spreadBlow) return null;
+    if (hit && hit.which === "main" && source && source.isFollower === true && !source.isClone) { source._cbBasicRaw = amount; source._cbBasicHit = hit; }
+    const T = _cbSpreadT(); if (!T || !target || !source || _cb.foes.indexOf(target) < 0) return null;
+    const who = typeof predatorSource === "function" ? predatorSource(source.by || source) : (source.by || source); if (who !== T.f) return null;
+    if (T.spread.has(target)) return _CB_SPREAD_SKIP;
+    T.spread.add(target); return cardBattleSpreadAmt(T.f);
+}
+// a spread blow of `f` on `a`, struck here (an enemy of its shape its own code did not reach; the decoy's bite)
+function cardBattleSpreadBlow(a, f, el) {
+    if (!a || a.dead || !f || typeof applyDamage !== "function") return;
+    const T = _cbSpreadT(); if (T) T.spread.add(a);
+    const s = cardBattleSpreadAmt(f); _cb.spreadBlow = true;
+    try { applyDamage(a, s.amount, f, el || f.element || null, false, false, s.hit); } finally { _cb.spreadBlow = false; }
+}
 // its turn lost to a status (the banner says so; it holds still a moment, then the next)
 function _cbLose(T, word) { if (T && T.a) _cbLogAdd(_cbLogName(T.a) + " \u00b7 " + word, "foe"); T.lost = _cbF(); T.lostWord = word; T.t0 = T.lost; T.hit = 0; _cbRefresh(); }
 function _cbLure(a, live) {
@@ -880,6 +916,7 @@ function _cbResquare(u) {
 // one in front of another is not stopped by the square the other is leaving.
 function cardBattlePush(t, dx, dy, tiles, to) {
     if (_cb.phase !== "on" || !t || t.dead || !_cb.slots || !_cb.slots.has(t) || _cb.out.has(t) || !(tiles > 0)) return false;
+    { const T = _cbSpreadT(); if (T) T.moved.add(t); }   // (moved by the Secondary's own code: its own way stands, CARD_SPREAD_MOVES is not added)
     if (t._cbBlock) return false;   // (BLOCKING, it holds its hex: §2.83)
     if (!t.isBoss && !(t.bodyR > 0) && (to || dx || dy)) { (_cb.pushQ || (_cb.pushQ = [])).push({ t, dx, dy, n: Math.max(1, Math.ceil(tiles - 1e-6)), to: to ? cardHex(to[0], to[1]) : null, k: 0 }); instinctStatus(t, "knockback"); }
     t.kbVX = 0; t.kbVY = 0; return true;
@@ -1432,6 +1469,7 @@ function cardBattlePlay(f, kind, id, target, fire) {
         _cbAfterAct(_cbF()); _cbRefresh(); return true;
     }
     const T = { who: "act", f, kind, id: kind === "move" ? id : null, target, t0: _cbF(), hit: 0, fired: false, saved: { alt: f.alt || null, both: !!f.altBoth }, shape: S };
+    if (kind === "move" && S && cardBattleSpreadOn(f, id)) { T.spread = new Set(); T.moved = new Set(); }   // (THE SECONDARY AS A SPREAD ATTACK)
     if (chance) { T.chance = chance.name; T.chanceId = Object.keys(CARD_CHANCE).find(k => CARD_CHANCE[k] === chance) || null; f._cbMod = chance; if (held) T.held = true; if (T.chanceId) cardBattleTacticPop(f, T.chanceId); }
     if (CARD_BATTLE.typed && cardBattleDeckOn() && !chance && f._cbMods && (kind === "basic" || kind === "move" || kind === "ult")) { const L = f._cbMods.filter(m => m.on === kind).map(m => m.C);   // (CARD TYPES: the MODIFY cards on this attack, on its every blow this turn)
         if (L.length) { f._cbMods = f._cbMods.filter(m => m.on !== kind); f._cbModsOn = L; T.mods = L; T.held = true; T.chance = L.map(C => C.name).join(" + "); T.chanceId = Object.keys(CARD_CHANCE).find(k => CARD_CHANCE[k] === L[0]) || null; if (T.chanceId) cardBattleTacticPop(f, T.chanceId);
@@ -1471,6 +1509,7 @@ function cardBattlePlay(f, kind, id, target, fire) {
 }
 function _cbActEnd() {
     const T = _cb.turn; if (!T || T.who !== "act") return;
+    if (T.spread && T.fired && !T.spreadDone && typeof cardShapeSpreadEnd === "function") { T.spreadDone = true; try { cardShapeSpreadEnd(T); } catch (e) {} }   // (a spread Secondary: each enemy of its shape not yet struck, struck; each moved its follower's way)
     const f = T.f; if (f && T.saved) { f.alt = T.saved.alt; f.altBoth = T.saved.both; f._altWind = 0; f._altTurn = false; }
     if (f) { if (!T.walk) f._cbModsOn = null; if (!f._cbModHold || (T.kind === "basic" && !T.walk)) { f._cbMod = null; f._cbModHold = false; } if (!T.walk && T.kind !== "serum") f._cbFocus = 0; }   // (a chance card's twist ends with its turn; a tactic card placed on it, step 5, waits for its basic hit, landed or not: a walk, a Secondary or a block leave it)
     if (f && T.kind === "ult" && T.fired) { const en = _cbTactic(f, "encore"); if (en) f.ultimateCharge = Math.max(f.ultimateCharge || 0, en.start); }   // (ENCORE, a tactic card: its meter after its Ultimate)
@@ -2277,7 +2316,8 @@ function cardBattleMod(source, target) {
     if (m && m.cond && _CB_COND[m.cond] && !_CB_COND[m.cond](source, target)) return Object.assign({}, m, { mult: 1, off: true });   // (THE NEXT SET: CHARGE, FLASHPOINT, FINISH, SHATTER: a plain hit when the enemy is not so; the card spent either way)
     return m || (source._cbVirulent > 0 ? { virulent: true } : null);   // (VIRULENCE: every hit of the follower poisons, step 5)
 }
-function cardBattleModHit(source, target, m, raw) {   // after its blow has landed: the push, the status, the splash; the twist is spent (one blow: the card's). raw: the blow as it was struck (DISCHARGE's half a basic hit)
+function cardBattleModHit(source, target, m, raw) { _cb.modOn = (_cb.modOn || 0) + 1; try { _cbModHit(source, target, m, raw); } finally { _cb.modOn--; } }   // (modOn: a MODIFY card's status lands on a spread Secondary's enemies)
+function _cbModHit(source, target, m, raw) {   // after its blow has landed: the push, the status, the splash; the twist is spent (one blow: the card's). raw: the blow as it was struck (DISCHARGE's half a basic hit)
     if (m && m.typed) { for (const C of m.list) _cbModHitOne(source, target, C, raw); if (source._cbVirulent > 0 && target && !target.dead && target.health > 0) _cbTcStatus(target, "poison", CARD_CHANCE.virulence.turns); return; }   // (CARD TYPES: every blow of the attack carries each card's own effect; they end with its turn, not with the blow)
     if (!m.virulent) { source._cbMod = null; source._cbModHold = false; }
     _cbModHitOne(source, target, m, raw);
