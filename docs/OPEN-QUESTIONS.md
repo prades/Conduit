@@ -654,6 +654,17 @@ Nothing market-related is open: the eight questions above were all answered. (Wh
 5. **The shot never charges,** even in the old card battles where a Mage's cards charge (in the new game nothing charges). Keep it so?
 6. **The timings:** the bolt's speed (0.3 tiles a frame) and the pause after the blast before the next turn (50 frames).
 
+### 2-trick. Trick cards (the owner's idea, 2026-12-06; `FACILITY-CIRCUIT.md` §0, The Underground, TRICK CARDS): noted, not designed
+1. **Where:** which junctions take a follower (the water valve is the owner's example); only in The Underground's sewer map, or upstairs too?
+2. **Which tricks,** and what each costs in Instinct (0 to 3); is each junction's trick its own, or does it depend on the follower left there (its element, its class)?
+3. **How often:** is a trick card used once, or back each battle while the follower stays at its junction?
+4. **Reach:** must the battle be near the junction for its follower to act, or does the trick reach any battle?
+5. **"In place of a player card":** played in the cube's turn instead of its Player card or option? Does it use the cube's one option a round?
+6. **The follower:** out of your squad while it stays; how you get it back (FLOOD's guards its spot "till you come back for it").
+7. **The poison barrel:** a new kind of object (today's are the explosive and acid flasks); what it does when set off, and what sets it off on the battlefield (a Mage's basic attack card, as with the flasks, or the trick card again).
+8. **FLOOD:** is it the first trick card of this kind?
+9. **The robots:** do they ever play trick cards (`FACILITY-CIRCUIT.md` §4, stage RI)?
+
 ## 3. Not decided, nothing built
 
 - **The future update registered 2026-11-06** (`NEXT-PHASE-ROADMAP.md`; `DECISION-LOG.md`). Its open points, for the owner:

@@ -167,6 +167,7 @@ Three robots banned from the Crystal's Circuit for the trick they still fight wi
 - All of it: the club, the holders, betting, the crowd's favour, class cards and tricks that work only down there, the levee and FLOOD (**Approved direction**, nothing built).
 - **Open:** what Side Quest offers in place of the potion (*"part of the class tactics cards I guess"*); everyone's lines (*"more character interview before any lines"*); the holders' drawn looks and trick numbers; FLOOD's numbers; how many top cards a stake is drawn from; whether holders' cards can be won; how the sewer dungeon's design fits round the club.
 - SHOOT, SMASH and HEALING SERUM stop working upstairs (**Confirmed**, not yet changed in the game).
+- **Trick cards** (the owner's idea, 2026-12-06, noted after this gathering was made): leave a follower at a junction (*"like for instance the water valve"*); it stays there and you get a trick card, played *"in place of a player card"* for 0 energy and 0 to 3 Instinct, setting off a trick the follower performs at that spot, such as moving *"a poison barrel"* into the arena for you to target and set off (**Idea**, nothing designed; `FACILITY-CIRCUIT.md` §0 TRICK CARDS, `OPEN-QUESTIONS.md` §2-trick).
 
 ## D. Places and the world
 - A **new floor** up the stairs (*"A new floor"*), replacing Teleport Room 2 (direction only); the teleport feature (never built).
