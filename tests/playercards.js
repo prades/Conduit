@@ -123,11 +123,11 @@ function page(w, h, query) {
     const A = await boot('');
     const { run, J } = A;
 
-    group('THE GUNSLINGER\'S SIX (their names, themes and kits approved: "Approve as drafted")');
-    await check('six PLAYER cards for the Gunslinger, one per element, each PROTOTYPE and Series 2\'s: INCENDIARY GUNNER, BLIGHT SHOOTER, ARC SLINGER, CRYO MARKSMAN, RIFT RUNNER, BREACH GUNNER', () => {
+    group('THE GAMBLER\'S SIX (their names, themes and kits approved: "Approve as drafted")');
+    await check('six PLAYER cards for the Gambler, one per element, each PROTOTYPE and Series 2\'s: INCENDIARY GUNNER, BLIGHT SHOOTER, ARC SLINGER, CRYO MARKSMAN, RIFT RUNNER, BREACH GUNNER', () => {
         const r = J(`EQUIP_PLAYER_CARDS.filter(row => row[2] === 'gunslinger' && row[3] !== 'blossom').map(row => { const c = EQUIP_CARDS[row[0]]; return [c.id, c.name, c.kind, c.match, c.kit.el, c.rarity, c.pack].join(); })`);
-        same(r.length, 6, 'the Gunslinger\'s roles'); SIX.forEach(([id, name, el], i) => same(r[i], [id, name, 'player', 'gunslinger', el, 'prototype', 'series2'].join(), name));
-        same(J(`Object.values(EQUIP_CARDS).filter(c => c.kind === 'player').length`), 21, 'Player cards in the game (the Gunslinger\'s, the Technomancer\'s and the Mutator\'s six, and BLOOM\'s three since build 2026-11-09a: tests/bloomcards.js; the two test cards are behind ?cards)');
+        same(r.length, 6, 'the Gambler\'s roles'); SIX.forEach(([id, name, el], i) => same(r[i], [id, name, 'player', 'gunslinger', el, 'prototype', 'series2'].join(), name));
+        same(J(`Object.values(EQUIP_CARDS).filter(c => c.kind === 'player').length`), 21, 'Player cards in the game (the Gambler\'s, the Technomancer\'s and the Mutator\'s six, and BLOOM\'s three since build 2026-11-09a: tests/bloomcards.js; the two test cards are behind ?cards)');
     });
     await check('every number is one the game already has, or the approved new ones: the jump 2.6 tiles for 60% (the numbers of the Technomancer arc\'s jump, the card\'s own since the arc went in build 2026-11-17at), the freeze the Frost Maw\'s stun (75 frames = 1.25 s), not again for 5 s (new), the gun 20% slower (new), the pull Pack 1\'s knockback (0.22) reversed; the statuses Pack 1\'s Precision cards\'', () => {
         const r = J(`({ jump: EQUIP_CARDS.arc_slinger.kit.jump, freeze: EQUIP_CARDS.cryo_marksman.kit.freeze, maw: MAW_STUN, slower: EQUIP_CARDS.cryo_marksman.kit.slower,
@@ -137,7 +137,7 @@ function page(w, h, query) {
         same(r.status.filter(s => s[1]).map(s => s[0]).join(), 'incendiary_gunner,blight_shooter,cryo_marksman,breach_gunner', 'the roles that set their element\'s status (ARC SLINGER and RIFT RUNNER set none: their kits say so)');
         same([r.att.fire, r.att.toxic, r.att.ice, r.att.core].join(), 'cinderbrand,mireblight,rime_snare,repulsor_pulse', 'whose numbers');
     });
-    await check('their words are made from their numbers; the kind line reads PLAYER · GUNSLINGER · FIRE (a test card still PLAYER); Pack 1\'s words are as they were', () => {
+    await check('their words are made from their numbers; the kind line reads PLAYER · GAMBLER · FIRE (a test card still PLAYER); Pack 1\'s words are as they were', () => {
         const r = J(`({ t: EQUIP_PLAYER_CARDS.slice(0, 6).map(r => EQUIP_CARDS[r[0]].text), k: EQUIP_PLAYER_CARDS.slice(0, 6).map(r => equipKindLabel(EQUIP_CARDS[r[0]])), test: equipKindLabel({ kind: 'player', match: null }),
             p1: ['cinderbrand', 'mireblight', 'static_lock', 'rime_snare', 'siphon_field', 'repulsor_pulse'].map(id => EQUIP_CARDS[id].text) })`);
         same(r.t[0], 'YOUR ROUNDS ARE FIRE · EVERY HIT TO BURN: 3 DAMAGE A SECOND FOR 3 SECONDS', 'INCENDIARY GUNNER');
@@ -146,7 +146,7 @@ function page(w, h, query) {
         same(r.t[3], 'YOUR ROUNDS ARE ICE · EVERY HIT TO SLOW BY 25% FOR 2 SECONDS · A HIT ON AN ENEMY ALREADY SLOWED FREEZES IT FOR 1.25 SECONDS, ONCE IN 5 SECONDS · YOUR GUN FIRES 20% SLOWER', 'CRYO MARKSMAN');
         same(r.t[4], 'YOUR ROUNDS ARE FLUX · EVERY HIT PULLS THE TARGET TOWARD YOU (NOT A BEETLE OR A BOSS)', 'RIFT RUNNER');
         same(r.t[5], 'YOUR ROUNDS ARE CORE · EVERY HIT TO KNOCK THE TARGET BACK', 'BREACH GUNNER');
-        same(r.k.join('|'), 'PLAYER · GUNSLINGER · FIRE|PLAYER · GUNSLINGER · TOXIC|PLAYER · GUNSLINGER · ELECTRIC|PLAYER · GUNSLINGER · ICE|PLAYER · GUNSLINGER · FLUX|PLAYER · GUNSLINGER · CORE', 'the kind lines'); same(r.test, 'PLAYER', 'a test card');
+        same(r.k.join('|'), 'PLAYER · GAMBLER · FIRE|PLAYER · GAMBLER · TOXIC|PLAYER · GAMBLER · ELECTRIC|PLAYER · GAMBLER · ICE|PLAYER · GAMBLER · FLUX|PLAYER · GAMBLER · CORE', 'the kind lines'); same(r.test, 'PLAYER', 'a test card');
         same(r.p1.join('|'), ['15% PER HIT TO BURN: 3 DAMAGE A SECOND FOR 3 SECONDS', '15% PER HIT TO POISON: IT HITS 40% WEAKER FOR 4 SECONDS', '10% PER HIT TO GLITCH: ITS WIND-UPS FAIL FOR 0.5 SECONDS', '20% PER HIT TO SLOW BY 25% FOR 2 SECONDS',
             '15% PER HIT TO HEAL 10% OF THE DAMAGE DEALT', '15% PER HIT TO KNOCK THE TARGET BACK'].join('|'), 'Pack 1\'s Precision words');
     });
@@ -166,17 +166,17 @@ function page(w, h, query) {
     });
 
     group('THE RULES: it needs its class; one role of a class at a time; it sleeps after a switch of class');
-    await check('a role goes in only while you are its class: before a class, as a Technomancer or a Mutator it says FOR THE GUNSLINGER and will not go in; as a Gunslinger it does; a follower is told FOR THE PLAYER', () => {
+    await check('a role goes in only while you are its class: before a class, as a Technomancer or a Mutator it says FOR THE GAMBLER and will not go in; as a Gambler it does; a follower is told FOR THE PLAYER', () => {
         const r = J(`(function(){ __gs(); equipFound.push('incendiary_gunner'); const o = {}; const why = () => equipPlayerWhyNot('incendiary_gunner', 0);
             playerClassKey = null; o.none = [why(), equipPlayerPut(0, 'incendiary_gunner')]; __class('technomancer'); o.tech = [why(), equipPlayerPut(0, 'incendiary_gunner')]; __class('mutator'); o.mut = [why(), equipPlayerPut(0, 'incendiary_gunner')];
             __class('gunslinger'); o.gs = [why(), equipPlayerPut(0, 'incendiary_gunner'), equipPlayer[0]]; o.follower = equipFit({ isFollower: true, element: 'fire', role: 'brawler' }, EQUIP_CARDS.incendiary_gunner); return o; })()`);
-        same(r.none.join('|'), 'FOR THE GUNSLINGER|false', 'with no class'); same(r.tech.join('|'), 'FOR THE GUNSLINGER|false', 'a Technomancer'); same(r.mut.join('|'), 'FOR THE GUNSLINGER|false', 'a Mutator');
-        same(r.gs.join('|'), '|true|incendiary_gunner', 'a Gunslinger'); same(r.follower, 'FOR THE PLAYER', 'a follower');
+        same(r.none.join('|'), 'FOR THE GAMBLER|false', 'with no class'); same(r.tech.join('|'), 'FOR THE GAMBLER|false', 'a Technomancer'); same(r.mut.join('|'), 'FOR THE GAMBLER|false', 'a Mutator');
+        same(r.gs.join('|'), '|true|incendiary_gunner', 'a Gambler'); same(r.follower, 'FOR THE PLAYER', 'a follower');
     });
-    await check('one at a time: a second Gunslinger role is refused in the other slot (ONE GUNSLINGER ROLE AT A TIME), the same card twice too; another role takes the first one\'s own slot; only one role is ever awake', () => {
+    await check('one at a time: a second Gambler role is refused in the other slot (ONE GAMBLER ROLE AT A TIME), the same card twice too; another role takes the first one\'s own slot; only one role is ever awake', () => {
         const r = J(`(function(){ __gs('incendiary_gunner', 'blight_shooter'); const o = {}; o.second = [equipPlayerWhyNot('blight_shooter', 1), equipPlayerPut(1, 'blight_shooter')]; o.twice = equipPlayerWhyNot('incendiary_gunner', 1);
             o.swap = [equipPlayerWhyNot('blight_shooter', 0), equipPlayerPut(0, 'blight_shooter'), equipPlayer.join(), equipPlayerRole().id]; return o; })()`);
-        same(r.second.join('|'), 'ONE GUNSLINGER ROLE AT A TIME|false', 'a second role'); same(r.twice, 'ALREADY IN THE OTHER SLOT', 'the same card twice');
+        same(r.second.join('|'), 'ONE GAMBLER ROLE AT A TIME|false', 'a second role'); same(r.twice, 'ALREADY IN THE OTHER SLOT', 'the same card twice');
         same(r.swap.join('|'), '|true|blight_shooter,|blight_shooter', 'a role in place of another');
     });
     await check('the test cards (no class) still go anywhere, with a role or each other, and are no role', () => {
@@ -184,7 +184,7 @@ function page(w, h, query) {
             equipPlayer = [null, null]; __class('mutator'); o.both = [equipPlayerPut(0, 'test_player_a'), equipPlayerPut(1, 'test_player_b'), equipPlayer.join(), equipPlayerRole()]; equipDevSet(''); return o; })()`);
         same(r.withRole.join('|'), 'true|incendiary_gunner,test_player_a|incendiary_gunner|true', 'beside a role'); same(r.both.slice(0, 3).join('|'), 'true|true|test_player_a,test_player_b', 'two test cards, any class'); same(r.both[3], null, 'a test card is a role');
     });
-    await check('a switch of class puts the role to sleep: it stays in its slot through the card tick, is not awake, there is no gun role, and (the machine gun is the Gunslinger\'s: the Technomancer has no weapon in hand) nothing is fired, no round spent, nothing on the creature; switching back wakes it, the machine gun in hand again, its rounds the role\'s', () => {
+    await check('a switch of class puts the role to sleep: it stays in its slot through the card tick, is not awake, there is no gun role, and (the machine gun is the Gambler\'s: the Technomancer has no weapon in hand) nothing is fired, no round spent, nothing on the creature; switching back wakes it, the machine gun in hand again, its rounds the role\'s', () => {
         const r = J(`(function(){ __gs('blight_shooter'); const o = {}; o.on = [equipPlayerRole().id, equipPlayerAwake('blight_shooter'), playerWeapon];
             classSet('technomancer'); equipTick(true); o.asleep = [equipPlayer.join(), equipPlayerAwake('blight_shooter'), equipPlayerRole(), playerGunRole()];
             const e = __dummy(3, 0), a0 = playerAmmo, s = __shoot(e); o.shot = [playerWeapon, weaponInHand(), s.fired, s.el, s.lost, a0 - playerAmmo, e.toxicWeakened || 0];
@@ -198,8 +198,8 @@ function page(w, h, query) {
             __gs('incendiary_gunner', '__tech_role'); const o = {}; classSet('technomancer'); o.put = [equipPlayerWhyNot('__tech_role', 1), equipPlayerPut(1, '__tech_role')]; equipTick(true);
             o.tech = [equipPlayer.join(), equipPlayerRole().id, equipPlayerAwake('incendiary_gunner'), equipPlayerAwake('__tech_role')]; classSet('gunslinger'); equipTick(true); o.gs = [equipPlayerRole().id, equipPlayerAwake('__tech_role')];
             classSet('mutator'); equipTick(true); o.mut = [equipPlayer.join(), equipPlayerRole()]; delete EQUIP_CARDS.__tech_role; equipPlayer = [null, null]; return o; })()`);
-        same(r.put.join('|'), '|true', 'the Technomancer\'s role beside the sleeping Gunslinger\'s'); same(r.tech.join('|'), 'incendiary_gunner,__tech_role|__tech_role|false|true', 'as a Technomancer');
-        same(r.gs.join('|'), 'incendiary_gunner|false', 'as a Gunslinger'); same(r.mut.join('|'), 'incendiary_gunner,__tech_role|', 'as a Mutator');
+        same(r.put.join('|'), '|true', 'the Technomancer\'s role beside the sleeping Gambler\'s'); same(r.tech.join('|'), 'incendiary_gunner,__tech_role|__tech_role|false|true', 'as a Technomancer');
+        same(r.gs.join('|'), 'incendiary_gunner|false', 'as a Gambler'); same(r.mut.join('|'), 'incendiary_gunner,__tech_role|', 'as a Mutator');
     });
     await check('the slots keep what they may whatever the class, and drop the rest: a role out of the hand and not found goes on the tick; a load keeps a role asleep, keeps the first of two roles of one class, drops what is not a Player card or not a card', () => {
         const r = J(`(function(){ __gs('incendiary_gunner'); const o = {}; equipFound = []; equipTick(true); o.gone = equipPlayer.join();
@@ -213,7 +213,7 @@ function page(w, h, query) {
         S.run(`__gs('incendiary_gunner'); classSet('mutator'); facilitySaveWrite();`);
         const saved = JSON.parse(store.conduit_fp_save || 'null'); ok(saved && saved.cards, 'no save was written'); same(saved.cards.player.join(), 'incendiary_gunner,', 'the slots in the save'); same(saved.cls, 'mutator', 'the class in the save');
         const B = await boot('', store), r = B.J(`(function(){ const o = { cls: playerClassKey, slots: equipPlayer.join(), awake: equipPlayerAwake('incendiary_gunner'), role: equipPlayerRole() }; classSet('gunslinger'); o.after = [equipPlayerAwake('incendiary_gunner'), equipPlayerRole() && equipPlayerRole().id]; return o; })()`);
-        same(r.cls, 'mutator', 'the class'); same(r.slots, 'incendiary_gunner,', 'the slots'); same(r.awake, false, 'awake as a Mutator'); same(r.role, null, 'a role as a Mutator'); same(r.after.join('|'), 'true|incendiary_gunner', 'a Gunslinger again');
+        same(r.cls, 'mutator', 'the class'); same(r.slots, 'incendiary_gunner,', 'the slots'); same(r.awake, false, 'awake as a Mutator'); same(r.role, null, 'a role as a Mutator'); same(r.after.join('|'), 'true|incendiary_gunner', 'a Gambler again');
     });
 
     group('THE KITS: on every round that hits (the real game loop: the round flies and lands)');
@@ -259,7 +259,7 @@ function page(w, h, query) {
             equipPlayerPut(0, null); o.off = waits(); weaponLevel.machinegun = 1;
             __gs0('cryo_marksman'); o.none = [playerWeapon, equipPlayerRole().id, playerGunSlower(), weaponCooldown()]; return o; })()`);
         same(r.before.join(), '11,10,8', 'the waits before'); same(r.after.join(), '14,12,10', 'the waits with CRYO MARKSMAN'); same(r.slower, 0.2, 'the share taken off the gun in hand'); same(r.named, 14, 'the machine gun, named'); same(r.rest, 14, 'the rest after a shot');
-        same(r.off.join(), '11,10,8', 'the card off'); same(r.none.join('|'), '|cryo_marksman|0|0', 'a Gunslinger before the locker (no weapon in hand; the role awake; nothing taken off; no wait)');
+        same(r.off.join(), '11,10,8', 'the card off'); same(r.none.join('|'), '|cryo_marksman|0|0', 'a Gambler before the locker (no weapon in hand; the role awake; nothing taken off; no wait)');
     });
     await check('ARC SLINGER: each shot jumps on to the nearest other creature within 2.6 tiles of the first, for 60% of the round\'s damage (Projectile, electric); one jump a shot (no chain); none out of reach; a bolt is drawn from creature to creature', () => {
         const r = J(`(function(){ __gs('arc_slinger'); const e1 = __dummy(3, 0), e2 = __dummy(3, 2), e3 = __dummy(3, -2.7), e4 = __dummy(3, 4.2);
@@ -274,7 +274,7 @@ function page(w, h, query) {
         const r = J(`(function(){ __gs('arc_slinger'); const e1 = __dummy(3, 0), g = __dummy(3, 1); g.team = 'green'; const hg = g.health; __shoot(e1); return [hg - g.health, _tc.fx.filter(z => z.low).length]; })()`);
         same(r.join('|'), '0|0', 'what your unit took, and the bolts drawn');
     });
-    await check('a role works on the one gun there is (rule 1; the laser rifle and the service gun went in build 2026-11-17at): the machine gun\'s round is the role\'s, at the gun\'s damage, one round spent, the gun\'s rest after; a Gunslinger who has not been to the weapon locker has the role awake and nothing to fire: no round flies, none is spent, nothing is set', () => {
+    await check('a role works on the one gun there is (rule 1; the laser rifle and the service gun went in build 2026-11-17at): the machine gun\'s round is the role\'s, at the gun\'s damage, one round spent, the gun\'s rest after; a Gambler who has not been to the weapon locker has the role awake and nothing to fire: no round flies, none is spent, nothing is set', () => {
         const r = J(`(function(){ __gs('incendiary_gunner'); const m = __dummy(3, 0), a0 = playerAmmo, sm = __shoot(m); const o = { mg: [playerWeapon, sm.fired, sm.el, sm.dmg === weaponDamage(), sm.dmg > 0, a0 - playerAmmo, sm.cd === weaponCooldown(), m.burning] };
             __gs0('incendiary_gunner'); const n = __dummy(3, 0), a1 = playerAmmo, p1 = followerProjectiles.length; setPlayerAttackMode(true, true); const sn = __shoot(n);
             o.none = [playerWeapon, equipPlayerRole().id, playerGunRole().id, playerAttackMode, sn.fired, followerProjectiles.length - p1, a1 - playerAmmo, sn.lost, n.burning || 0]; return o; })()`);
@@ -309,7 +309,7 @@ function page(w, h, query) {
             o.kinds = Object.keys(_PC_HIT_CLASS).sort().join(); o.m = [getElementMultiplier('fire', 'flux'), getElementMultiplier('electric', 'flux')];
             __tm('forgemaster'); const e = __dummy(1, 0), a0 = playerAmmo = 99, p0 = followerProjectiles.length; setPlayerAttackMode(true, true); const s = __shoot(e); o.own = [playerWeapon, playerAttackMode, s.fired, followerProjectiles.length - p0, a0 - playerAmmo, s.lost]; return o; })()`);
         same(r.el.join(), 'fire,ice,elemental', 'the elements under FORGEMASTER (the zap the role\'s, still Elemental; a gun\'s round is not the Technomancer\'s hit)'); same(r.warden + ',' + r.none, 'electric,electric', 'the zap with ARC WARDEN, and with no role');
-        same(r.kinds, 'arc,gun', 'the hits a role\'s element goes on (the Technomancer\'s zap, the Gunslinger\'s round: no punch, no lash)'); same(r.m.join(), '1.75,1', 'the triangle');
+        same(r.kinds, 'arc,gun', 'the hits a role\'s element goes on (the Technomancer\'s zap, the Gambler\'s round: no punch, no lash)'); same(r.m.join(), '1.75,1', 'the triangle');
         ok(r.zap[0] > 0 && r.zap[2] > 0, 'a zap took nothing: ' + JSON.stringify(r)); near(r.zap[1] / r.zap[0], 1.75, 1e-6, 'the zap on a flux creature, under a fire role'); near(r.zap[3], r.zap[2], 1e-6, 'the zap on a creature with no element');
         near(r.zap[4], r.zap[0], 1e-6, 'ARC WARDEN\'s zap on a flux creature (electric, as with no role)'); near(r.zap[5], r.zap[2], 1e-6, 'ARC WARDEN\'s zap on a creature with no element');
         same(r.own.join('|'), '|false|false|0|0|0', 'the Technomancer\'s own shot at a creature a tile away (no weapon in hand; nothing armed, fired, flown, spent or lost)');
@@ -457,15 +457,15 @@ function page(w, h, query) {
 
     group('THE ROSTER, IN THE REAL PAGE: a role asleep is greyed, marked ASLEEP, and says when it wakes');
     const PAGE = page(1180, 820, '?cards=all');
-    await check('as a Gunslinger INCENDIARY GUNNER is lit on YOUR SLOT 1; as a Technomancer it is greyed (grayscale), ASLEEP on the card and in the slot, the note says it wakes when you are a Gunslinger, and the other slot\'s picker shows no Gunslinger role (since build 2026-11-07pp a card that does not fit is not shown: the Technomancer\'s six are there); back as a Gunslinger it is lit', () => {
+    await check('as a Gambler INCENDIARY GUNNER is lit on YOUR SLOT 1; as a Technomancer it is greyed (grayscale), ASLEEP on the card and in the slot, the note says it wakes when you are a Gambler, and the other slot\'s picker shows no Gambler role (since build 2026-11-07pp a card that does not fit is not shown: the Technomancer\'s six are there); back as a Gambler it is lit', () => {
         const P = PAGE;
         if (P === null) { console.log('       (no Chromium here: skipped)'); return; }
         ok(P, 'the page did not report'); ok(!P.err, P.err); same(P.put, true, 'put in');
         same([P.awake.asleep, P.awake.zz, P.awake.k, P.awake.v].join('|'), 'false||YOUR SLOT 1|INCENDIARY GUNNER', 'awake');
         same([P.asleep.asleep, P.asleep.zz, P.asleep.k, P.asleep.v].join('|'), 'true|ASLEEP|YOUR SLOT 1 · ASLEEP|INCENDIARY GUNNER', 'asleep'); ok(/grayscale\(1\)/.test(P.asleep.filter), 'greyed: ' + P.asleep.filter);
         ok(P.asleep.level <= 1, 'the two slots\' cards are not level while one sleeps: ' + P.asleep.level); same(P.asleep.under, true, 'ASLEEP is not under the card'); same(P.asleep.fits, true, 'the slot\'s drop-down overflows while its card sleeps');
-        ok(/INCENDIARY GUNNER IS ASLEEP: IT WAKES WHEN YOU ARE A GUNSLINGER AGAIN/.test(P.asleep.note), 'the note: ' + P.asleep.note); ok(/ASLEEP$/.test(P.asleep.label), 'its label: ' + P.asleep.label);
-        same(P.list2.length, 0, 'a Gunslinger role is shown in the other slot\'s picker: ' + JSON.stringify(P.list2));
+        ok(/INCENDIARY GUNNER IS ASLEEP: IT WAKES WHEN YOU ARE A GAMBLER AGAIN/.test(P.asleep.note), 'the note: ' + P.asleep.note); ok(/ASLEEP$/.test(P.asleep.label), 'its label: ' + P.asleep.label);
+        same(P.list2.length, 0, 'a Gambler role is shown in the other slot\'s picker: ' + JSON.stringify(P.list2));
         for (const n of ['FORGEMASTER', 'SMOG ENGINEER', 'ARC WARDEN', 'CRYO TECH', 'GRAVITY ENGINEER', 'BULWARK ENGINEER']) ok(P.list2all.includes(n), n + ' is not in the other slot\'s picker: ' + P.list2all.join('|'));
         ok(P.list2all.every(n => n === 'EMPTY:off' || !/:off$/.test(n)), 'a card in the picker is off: ' + P.list2all.join('|'));
         same([P.back.asleep, P.back.zz, P.back.k, P.back.v].join('|'), 'false||YOUR SLOT 1|INCENDIARY GUNNER', 'awake again');

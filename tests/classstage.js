@@ -36,10 +36,10 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         globalThis.__saidLine = (re) => dialogueLines().some(l => re.test(l.text));   // (the Crystal's lines in the dialogue box, js/dialogue.js)`);
 
     group('THE STAGES: after the tutorial, once a class is chosen, the class\'s own objectives (its gear first, then its loop)');
-    check('every class has a stage; its first step is its gear (TUT_CLASS_STEP, as before); every step says what to do and how; the Gunslinger\'s has 4 steps, the Technomancer\'s 1, its gear (its relay step went in build 2026-11-07qq: the junction turns every relay on; its punch and its arc with the gauntlet, build 2026-11-17at), the Mutator\'s 4 (its lash went in 2026-11-17at); no step asks for a training creature', () => {
+    check('every class has a stage; its first step is its gear (TUT_CLASS_STEP, as before); every step says what to do and how; the Gambler\'s has 4 steps, the Technomancer\'s 1, its gear (its relay step went in build 2026-11-07qq: the junction turns every relay on; its punch and its arc with the gauntlet, build 2026-11-17at), the Mutator\'s 4 (its lash went in 2026-11-17at); no step asks for a training creature', () => {
         const r = J(`(function(){ const o = {}; for (const c of CLASS_ORDER) { const st = TUT_CLASS_STAGES[c]; playerClassKey = c; o[c] = { n: st.length, first: st[0] === TUT_CLASS_STEP, ids: st.map(s => s.id).join(), stray: st.filter(s => s.stray).map(s => s.id).join(), words: st.every(s => s.title && s.text().length > 20 && s.hint().length > 20 && typeof s.done === 'function') }; } playerClassKey = null; return o; })()`);
         same(Object.keys(r).join(), 'gunslinger,technomancer,mutator', 'the stages'); for (const c of Object.keys(r)) { same(r[c].first, true, c + ': the gear first'); same(r[c].words, true, c + ': a step without its words'); same(r[c].stray, '', c + ': a step that asks for a training creature'); }
-        same(r.gunslinger.ids, 'perk,cctv,flare,hunt', 'the Gunslinger\'s'); same(r.technomancer.ids, 'perk', 'the Technomancer\'s'); same(r.mutator.ids, 'perk,clone,upgrade,serum', 'the Mutator\'s');
+        same(r.gunslinger.ids, 'perk,cctv,flare,hunt', 'the Gambler\'s'); same(r.technomancer.ids, 'perk', 'the Technomancer\'s'); same(r.mutator.ids, 'perk,clone,upgrade,serum', 'the Mutator\'s');
     });
     check('every step after the gear fits a page: its words and its hint wrap to three lines or fewer at 34 characters a line (the dialogue box on an iPad held upright, js/dialogue.js; the quest box is wider)', () => {
         const r = J(`(function(){ const out = []; for (const c of CLASS_ORDER) { playerClassKey = c; for (const st of TUT_CLASS_STAGES[c].slice(1)) { const t = uiWrap(st.text(), 34).length, h = uiWrap(st.hint(), 34).length; if (t > 3 || h > 3) out.push(c + ':' + st.id + ' ' + t + '/' + h); } } playerClassKey = null; return out; })()`);
@@ -51,19 +51,19 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             const S2 = __stage('gunslinger'); o.begun = [S2.ck0 === lifetimeKills, S2.cr0, S2.cstep]; tutTally('flare'); o.counted = tutCount('flare'); return o; })()`);
         same(r.during, 0, 'counted during the tutorial'); same(r.noClass, 0, 'counted with no class'); same(r.noStage, true, 'the stage began with no class'); same(r.begun.join(), 'true,0,0', 'the stage\'s start'); same(r.counted, 1, 'counted in the stage');
     });
-    check('the objective counts the steps in the class\'s name: "GUNSLINGER · 1/4 · GET YOUR GEAR", then the next; the Crystal says a step done; the closing line once they are done', () => {
+    check('the objective counts the steps in the class\'s name: "GAMBLER · 1/4 · GET YOUR GEAR", then the next; the Crystal says a step done; the closing line once they are done', () => {
         const r = J(`(function(){ __stage('gunslinger'); const o = { first: __plate() }; classGrant('machinegun'); __frames(2); o.second = __plate(); o.step = _fp.tut.script.cstep; o.said = __saidLine(/GET YOUR GEAR — DONE/); return o; })()`);
-        same(r.first, 'GUNSLINGER  ·  1/4  ·  GET YOUR GEAR', 'the first'); same(r.second, 'GUNSLINGER  ·  2/4  ·  SWEEP THE CAMERAS', 'the second'); same(r.step, 1, 'the step'); same(r.said, true, 'the step done is not said');
+        same(r.first, 'GAMBLER  ·  1/4  ·  GET YOUR GEAR', 'the first'); same(r.second, 'GAMBLER  ·  2/4  ·  SWEEP THE CAMERAS', 'the second'); same(r.step, 1, 'the step'); same(r.said, true, 'the step done is not said');
     });
 
     group('THE FULL LOOPS: each class\'s stage played through with the game\'s own functions');
-    check('THE GUNSLINGER: the machine gun from the Armory\'s locker; a CCTV sweep at the Security Room\'s console; a flare from the pack; three creatures defeated; then the closing line', () => {
+    check('THE GAMBLER: the machine gun from the Armory\'s locker; a CCTV sweep at the Security Room\'s console; a flare from the pack; three creatures defeated; then the closing line', () => {
         const r = J(`(function(){ const S = __stage('gunslinger'), o = { steps: [] }; const step = () => o.steps.push(S.cstep);
             __at(__st('weapon_locker')); const L = stationUse(__st('weapon_locker')); __frames(2); o.gun = [L.ok, playerWeapon]; step();
             __at(__st('cctv')); const C = stationUse(__st('cctv')); __frames(2); o.cctv = [C.ok, _fp.cctvUntil > frame]; step();
             const F = invUse('flare'); __frames(2); o.flare = [!!(F && F.ok !== false), _fp.tut.sources.some(s => s.what === 'flare')]; step();
             for (let i = 0; i < 3; i++) { const e = spawnCreature({ species: 'ant', className: 'scout', level: 3, x: player.x + 2 + i, y: player.y, state: 'wander' }); applyDamage(e, 1e6, { x: player.x, y: player.y, team: 'green' }); __frames(2); step(); }
-            o.plate = __plate(); o.key = S.objKey; o.closing = __saidLine(/GUNSLINGER STAGE COMPLETE/); return o; })()`);
+            o.plate = __plate(); o.key = S.objKey; o.closing = __saidLine(/GAMBLER STAGE COMPLETE/); return o; })()`);
         same(r.gun.join(), 'true,machinegun', 'the locker'); same(r.cctv.join(), 'true,true', 'the console'); same(r.flare.join(), 'true,true', 'the flare');
         same(r.steps.join(), '1,2,3,3,3,4', 'the steps after each'); ok(/RANK/.test(r.plate), 'the closing plate: ' + r.plate); same(r.closing, true, 'no closing line');
     });
@@ -121,7 +121,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             facilitySaveApply(d); o.back = [_fp.tut.script.cstep, tutCount('potion'), _fp.tut.script.cr0, playerClassKey]; __frames(2); o.plate = __plate(); return o; })()`);
         same(r.saved.join(), '1,2,true,-1,2', 'saved (cv 2: the steps as they are now)'); same(r.back.join(), '1,2,-1,mutator', 'restored'); same(r.plate, 'MUTATOR  ·  2/4  ·  GROW YOUR CLONE', 'the plate after the reload');
     });
-    check('a game saved before the steps went (no cv) is read through the old lists (facilitySaveCStep): a Technomancer past its gear has finished its stage (old 0,1,2,3 are 0,1,1,1); a Mutator at its lash or its serum is at the serum, one past it has finished (old 2,3,4,5 are 2,3,3,4); the Gunslinger\'s is as it was; the stages put away are read the same way; a save of now (cv 2) is read as it is', () => {
+    check('a game saved before the steps went (no cv) is read through the old lists (facilitySaveCStep): a Technomancer past its gear has finished its stage (old 0,1,2,3 are 0,1,1,1); a Mutator at its lash or its serum is at the serum, one past it has finished (old 2,3,4,5 are 2,3,3,4); the Gambler\'s is as it was; the stages put away are read the same way; a save of now (cv 2) is read as it is', () => {
         const r = J(`(function(){ const o = {}, map = (c, ns, old) => ns.map(n => facilitySaveCStep(c, n, old)).join();
             o.t = map('technomancer', [0, 1, 2, 3], true); o.m = map('mutator', [0, 1, 2, 3, 4, 5], true); o.g = map('gunslinger', [0, 1, 2, 3, 4], true);
             o.now = [map('technomancer', [0, 1], false), map('mutator', [0, 1, 2, 3, 4], false), map('gunslinger', [0, 1, 2, 3, 4], false)].join(' ');
@@ -131,9 +131,9 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             const old = JSON.parse(JSON.stringify(d)); delete old.script.cv; old.script.cstep = 4; facilitySaveApply(old); const A = _fp.tut.script; o.old = [A.cstep, A.cstages.technomancer.cstep, A.cstages.gunslinger.cstep]; o.oldPlate = __plate(); o.oldT = tutClassProgress('technomancer').join('/');
             const lash = JSON.parse(JSON.stringify(old)); lash.script.cstep = 3; facilitySaveApply(lash); o.lash = _fp.tut.script.cstep;
             const now = JSON.parse(JSON.stringify(d)); now.script.cstep = 3; now.script.cstages.technomancer.cstep = 1; facilitySaveApply(now); const B = _fp.tut.script; o.cv = [now.script.cv, B.cstep, B.cstages.technomancer.cstep, B.cstages.gunslinger.cstep]; o.nowPlate = __plate(); return o; })()`);
-        same(r.t, '0,1,1,1', 'the Technomancer\'s old steps'); same(r.m, '0,1,2,3,3,4', 'the Mutator\'s old steps'); same(r.g, '0,1,2,3,4', 'the Gunslinger\'s (its stage did not change)');
+        same(r.t, '0,1,1,1', 'the Technomancer\'s old steps'); same(r.m, '0,1,2,3,3,4', 'the Mutator\'s old steps'); same(r.g, '0,1,2,3,4', 'the Gambler\'s (its stage did not change)');
         same(r.now, '0,1 0,1,2,3,4 0,1,2,3,4', 'a save of now was read through the old lists'); same(r.odd, '0,0,4,1', 'a step that is no number, or past the end');
-        same(r.old.join(), '3,1,2', 'the old save: the Mutator at its serum, the Technomancer finished, the Gunslinger where it was'); same(r.oldPlate, 'MUTATOR  ·  4/4  ·  SPLASH A SERUM', 'the plate from the old save'); same(r.oldT, '1/1', 'the Technomancer\'s objectives from the old save');
+        same(r.old.join(), '3,1,2', 'the old save: the Mutator at its serum, the Technomancer finished, the Gambler where it was'); same(r.oldPlate, 'MUTATOR  ·  4/4  ·  SPLASH A SERUM', 'the plate from the old save'); same(r.oldT, '1/1', 'the Technomancer\'s objectives from the old save');
         same(r.lash, 3, 'an old save at the lash'); same(r.cv.join(), '2,3,1,2', 'a save of now'); same(r.nowPlate, 'MUTATOR  ·  4/4  ·  SPLASH A SERUM', 'the plate from the save of now');
     });
     check('the director runs the stage (js/tutorial.js), and the class code reports to it; the game index says the stage follows the tutorial', () => {

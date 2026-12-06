@@ -18,7 +18,7 @@ const INV_TYPES = { consumable: "CONSUMABLE", tool: "TOOL", component: "COMPONEN
 
 const ITEMS = {
     ammo_pack: { id: "ammo_pack", name: "AMMO PACK", cat: "gear", type: "consumable", stack: 9, col: "#ffb070", icon: "ammo", classes: null,
-        desc: "Rounds in a paper sleeve. Reloads a machine gun: the Gunslinger's, the only gun there is.",
+        desc: "Rounds in a paper sleeve. Reloads a machine gun: the Gambler's, the only gun there is.",
         lore: "Armoury stock, a few years past its date and still good. The sleeve is stamped with a rota nobody kept.",
         stats: ["EFFECT  +10 ROUNDS", "THE GUN HOLDS  60 ROUNDS"],
         use: () => { if (typeof weaponInHand === "function" && !weaponInHand()) return { ok: false, why: "YOU CARRY NO GUN" };   // (the only gun is the Gunslinger's machine gun: js/weapons.js)

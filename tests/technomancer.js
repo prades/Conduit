@@ -42,7 +42,7 @@ function near(a, b, tol, m) { if (!(Math.abs(a - b) <= tol)) throw new Error(`${
             __class('gunslinger'); o.gs = [playerWeapon, weaponHas('gauntlet')]; __class('mutator'); o.mu = [playerWeapon, weaponHas('gauntlet')]; return o; })()`);
         same(r.w, null, 'in hand'); same(r.inHand, false, 'a weapon in hand'); same(r.own, null, 'a weapon of its own'); same(r.hud, null, 'the HUD'); same(r.dry, true, 'nothing to fire'); same(r.row, false, 'WEAPONS still has the gauntlet');
         same(r.eq.ok, false, 'the gauntlet was equipped'); same(r.eq.why, 'NO SUCH WEAPON', 'why'); same(r.cls, true, 'the class row still names a weapon'); same(r.rows, 0, 'weapons on its Armory terminal');
-        same(r.gs.join(), ',false', 'the Gunslinger'); same(r.mu.join(), ',false', 'the Mutator');
+        same(r.gs.join(), ',false', 'the Gambler'); same(r.mu.join(), ',false', 'the Mutator');
     });
     check('a creature beside a Technomancer is LOCKED (the slab, the squad\'s orders go by it) but nothing is armed: a shot, the dial held for two seconds, do nothing to it, and the Technomancer does not walk in', () => {
         const r = J(`(function(){ __tc(); const e = __dummy(1.0, 0), far = __dummy(0.5, -4); const x0 = player.x, y0 = player.y, h0 = [e.health, far.health];

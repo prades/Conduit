@@ -4,6 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-06
 
+### Build `2026-11-17ia` · branch `claude/gambler` · THE GUNSLINGER IS THE GAMBLER
+- **The ask** (the owner, 2026-12-06): "the Gunslinger is a little bit too dark for the new direction of the game. Let's change him to the gambler [...] sunglasses and he's smoking a cigar", "a Hawaiian shirt"; of the draft (`design/evolutions/forms30.js`), "Lose the gun", the collar flaps "get rid of that"; "Just name and look".
+- **What it does:** the class is named GAMBLER in every string the game shows (`js/classes.js`, `js/weapons.js`, `js/infodex.js`, `js/inventory.js`, `js/facilitymap.js`, `js/testchamber.js`, `js/cardbattle.js`, game.html's help, bible.html); its id stays `gunslinger`, so saves and rules are untouched. Its look: No. 840 (and 841, 844, 845) is now the cube in a teal Hawaiian shirt, gold aviator sunglasses and a lit cigar, no gun; re-baked into `img/hd/player_gun.png` and `player_gun_aim.png` (their boxes in `js/hdsprites.js`), and the 3D view's body from the same model. Code comments and older docs keep the old name as history (`PLAYER-CLASSES.md` notes the rename).
+- **The agent's, for the owner:** the look still shows only with the machine gun in hand, as the Gunslinger's did; the laser rifle's old sheets (drawn by nothing) are left as they were.
+- **Verified:** pictures of the game in 3D and 2D with the class and the gun; the suites that name the class (20, their expected words updated) and bundle, images, bible, catalog, facilityplay, classstage, classswitch, playercards, corehud pass.
 ### Build `2026-11-17hz` · branch `claude/start-game-project-HSh7Z` · thirty new tactic cards: fire, electric, ice, flux, core and BLOSSOM
 - **The ask** (the owner, 2026-12-06): "draft the next set of cards that would be for tactics with the other elements"; each card vetted one by one; DISCHARGE the owner's own; "Put them in" (`docs/TACTIC-SET-2-DRAFT.md`).
 - **What it does** (`INSTINCT-BATTLES.md` §9.22): 30 cards any follower can play, dealt by Pack 1 and Series 2 by rarity (15 Unrefined, 10 Refined, 5 Precision), sold as singles, rated by the market:

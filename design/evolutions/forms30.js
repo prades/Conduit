@@ -126,10 +126,72 @@ function _gunslinger(aim, kind) {
     tF.set(_curve(rootF, V(rootF.x - 0.7, rootF.y - 0.1, rootF.z + 0.3), gF, 6, t, 0.03, 2));
   } };
 }
-f2(840, "THE GUNSLINGER · the cube still floats, two of its cables long tentacles that carry a big belt-fed machine gun low at its left side.", () => _gunslinger(false));
-f2(844, "THE GUNSLINGER, laser rifle · the cube still floats, two tentacles carry a sleek laser rifle low at its left side: cyan coils round a core rod, a scope, a glass fuel cell slotted into the receiver.", () => _gunslinger(false, 'laser'));
-f2(845, "THE GUNSLINGER, laser rifle, aiming · the tentacles have raised the laser rifle level beside the screen; the action frames fire it (a bright cyan beam at the emitter, a light kick).", () => _gunslinger(true, 'laser'));
-f2(841, "THE GUNSLINGER, aiming · the tentacles have pulled the machine gun up level beside the screen, looking down the sights; the action frames fire it (recoil, muzzle flash).", () => _gunslinger(true));
+function _shirtTex() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d');
+  x.fillStyle = '#1aa7a0'; x.fillRect(0, 0, 512, 256);
+  const leaf = (px, py, r, a) => { x.save(); x.translate(px, py); x.rotate(a); x.fillStyle = '#0e6d55'; x.beginPath(); x.ellipse(0, 0, r * 1.6, r * 0.55, 0, 0, Math.PI * 2); x.fill(); x.strokeStyle = '#0a4e3d'; x.lineWidth = 2; x.beginPath(); x.moveTo(-r * 1.5, 0); x.lineTo(r * 1.5, 0); x.stroke(); x.restore(); };
+  const hib = (px, py, r, col) => { x.save(); x.translate(px, py); for (let i = 0; i < 5; i++) { x.rotate(Math.PI * 2 / 5); x.fillStyle = col; x.beginPath(); x.ellipse(r * 0.55, 0, r * 0.6, r * 0.42, 0, 0, Math.PI * 2); x.fill(); }
+    x.fillStyle = '#ffe14d'; x.beginPath(); x.arc(0, 0, r * 0.18, 0, Math.PI * 2); x.fill(); x.strokeStyle = '#ffe14d'; x.lineWidth = 3; x.beginPath(); x.moveTo(0, 0); x.lineTo(r * 0.7, -r * 0.5); x.stroke(); x.restore(); };
+  let s = 7; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < 26; i++) leaf(rnd() * 512, rnd() * 256, 14 + rnd() * 10, rnd() * 6.3);
+  const cols = ['#ff5a36', '#ff9f1c', '#ff4f8b', '#fff3e0'];
+  for (let i = 0; i < 16; i++) { const px = rnd() * 512, py = rnd() * 256, r = 22 + rnd() * 12, col = cols[i % 4]; for (const dx of [-512, 0, 512]) hib(px + dx, py, r, col); }
+  const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 4; return t;
+}
+const _hwShirt = new T.MeshStandardMaterial({ map: _shirtTex(), metalness: 0, roughness: 0.75, side: T.DoubleSide }); _hwShirt.envMapIntensity = 0.3;
+const _hwFrame = new T.MeshStandardMaterial({ color: 0xd9a93a, metalness: 1, roughness: 0.25 }); _hwFrame.envMapIntensity = 1.2;
+const _hwLens = new T.MeshStandardMaterial({ color: 0x3a1a4a, metalness: 0.6, roughness: 0.1, emissive: 0x6a2a7a, emissiveIntensity: 0.45 }); _hwLens.envMapIntensity = 1.4;
+const _hwCigar = new T.MeshStandardMaterial({ color: 0x140904, metalness: 0, roughness: 1 });
+const _hwBand = new T.MeshStandardMaterial({ color: 0xc8962e, metalness: 0.9, roughness: 0.3 });
+const _hwAsh = new T.MeshStandardMaterial({ color: 0x8c8a86, metalness: 0, roughness: 1 });
+const _hwEmber = new T.MeshBasicMaterial({ color: 0xff5a1a, toneMapped: false });
+const _hwSmoke = new T.MeshStandardMaterial({ color: 0xd8dde4, transparent: true, opacity: 0.35, roughness: 1, metalness: 0, depthWrite: false });
+// a band of cloth (as the Mutator's coat) with u along the band and v down it, for the print
+function _shirtBand(parent, o) {
+  const NU = 40, NV = 6, pos = new Float32Array((NU + 1) * (NV + 1) * 3), uv = new Float32Array((NU + 1) * (NV + 1) * 2), idx = [], geo = new T.BufferGeometry();
+  for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const a = j * (NU + 1) + i, c = a + NU + 1; idx.push(a, c, a + 1, a + 1, c, c + 1); }
+  for (let j = 0; j <= NV; j++) for (let i = 0; i <= NU; i++) { const k = (j * (NU + 1) + i) * 2; uv[k] = i / NU * o.ru; uv[k + 1] = 1 - j / NV * o.rv; }
+  geo.setIndex(idx); geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('uv', new T.BufferAttribute(uv, 2));
+  const mesh = new T.Mesh(geo, o.mat); mesh.frustumCulled = false; parent.add(mesh);
+  const rr = (phi, a, b2) => { const s = Math.abs(Math.sin(phi)) / a, c = Math.abs(Math.cos(phi)) / b2; return 1 / Math.pow(Math.pow(s, 4) + Math.pow(c, 4), 0.25); };
+  return { update(t, walk, ph) {
+    for (let j = 0; j <= NV; j++) { const v = j / NV;
+      for (let i = 0; i <= NU; i++) { const phi = o.phi0 + (o.phi1 - o.phi0) * i / NU, k = (j * (NU + 1) + i) * 3, flare = 1 + o.flare * Math.pow(v, 1.4);
+        const r = rr(phi, o.a, o.b) * flare + Math.sin(phi * 7) * 0.012 * v + (walk ? Math.sin(ph + phi) * 0.03 * v * v : Math.sin(t * 1.2 + phi) * 0.008 * v);
+        pos[k] = r * Math.sin(phi); pos[k + 2] = r * Math.cos(phi); pos[k + 1] = o.top - (o.top - o.hem) * v; } }
+    geo.attributes.position.needsUpdate = true; geo.computeVertexNormals(); } };
+}
+// ── THE GAMBLER (the Gunslinger renamed; the owner, 2026-12-06: "too dark for the new direction of the game. Let's change him to the gambler. And his new look is he's wearing sunglasses and he's
+// smoking a cigar", "he's wearing a Hawaiian shirt"; of the draft, "Lose the gun", the collar's printed flaps over the screen "get rid of that and we're good"): No. 814's cube with its four cables,
+// a teal Hawaiian shirt round its flanks and back (open down the front, the screen showing), gold aviator sunglasses with mirrored lenses over the eyes, and a lit cigar with a gold band, smoke rising.
+// No gun in any frame: the class's gear and its shots are as before (js/weapons.js); Nos. 840, 841, 844 and 845 are all this body (the aiming ones' action frames its walk, as No. 840's).
+function _gambler() {
+  const p = _playerHD(false), g = p.g, b = p.b, cy = 1.75, W = 1.5, H = 1.22, D = 1.3, a = W / 2 + 0.05, bb = D / 2 + 0.05;
+  const shirt = _shirtBand(b, { phi0: 0.62, phi1: 2 * PI - 0.62, top: cy + H / 2 - 0.04, hem: cy - H / 2 - 0.16, flare: 0.07, a, b: bb, mat: _hwShirt, ru: 3, rv: 0.6 });
+  const ez = D / 2 + 0.16, ey = cy - 0.02;
+  for (const s of [-1, 1]) {
+    const lens = plate([[-0.3, 0.14], [0.3, 0.14], [0.27, -0.1], [0.12, -0.2], [-0.22, -0.18], [-0.31, -0.04]], 0.04, 0.012, _hwLens); lens.position.set(s * 0.33, ey, ez); if (s < 0) lens.scale.x = -1; b.add(lens);
+    const fr = plate([[-0.33, 0.17], [0.33, 0.17], [0.3, -0.13], [0.13, -0.24], [-0.25, -0.22], [-0.35, -0.05]], 0.03, 0.01, _hwFrame); fr.position.set(s * 0.33, ey, ez - 0.012); if (s < 0) fr.scale.x = -1; b.add(fr);
+    const rim = plate([[-0.33, 0.2], [0.33, 0.2], [0.33, 0.1], [-0.33, 0.1]], 0.06, 0.01, _hwFrame); rim.position.set(s * 0.33, ey, ez + 0.005); b.add(rim);
+    const arm = cbox(0.03, 0.04, D * 0.55, 0.01, _hwFrame); arm.position.set(s * (W / 2 + 0.02), ey + 0.1, D / 2 - 0.2); b.add(arm);
+    const tie = cbox(0.14, 0.04, 0.04, 0.01, _hwFrame); tie.position.set(s * (W / 2 - 0.04), ey + 0.1, ez - 0.02); b.add(tie);
+  }
+  _put(b, cbox(0.14, 0.07, 0.05, 0.01, _hwFrame), V(0, ey + 0.1, ez + 0.02));
+  const glint = new T.Mesh(new T.PlaneGeometry(0.06, 0.16), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8, toneMapped: false })); glint.position.set(-0.43, ey + 0.02, ez + 0.03); glint.rotation.z = -0.6; b.add(glint);
+  const cig = G(); cig.position.set(0.28, cy - 0.33, D / 2 + 0.12); cig.rotation.set(0.18, 0.45, 0); b.add(cig);
+  const body = cyl(0.055, 0.06, 0.6, _hwCigar, 12); body.rotation.x = PI / 2; body.position.z = 0.3; cig.add(body);
+  const band = cyl(0.064, 0.064, 0.07, _hwBand, 12); band.rotation.x = PI / 2; band.position.z = 0.12; cig.add(band);
+  const ash = cyl(0.056, 0.056, 0.06, _hwAsh, 12); ash.rotation.x = PI / 2; ash.position.z = 0.62; cig.add(ash);
+  const ember = cyl(0.05, 0.056, 0.02, _hwEmber, 12); ember.rotation.x = PI / 2; ember.position.z = 0.66; cig.add(ember);
+  const puffs = []; for (let i = 0; i < 4; i++) { const q = new T.Mesh(new T.SphereGeometry(0.07 + i * 0.03, 10, 8), _hwSmoke); cig.add(q); puffs.push(q); }
+  return { g, core: cy, update(t, act) { p.update(t, act); const walk = _isWalk(act), ph = _walkPh(act); shirt.update(t, walk, ph);
+    _hwEmber.color.setHSL(0.04, 1, 0.5 + Math.sin(t * 3) * 0.08);
+    puffs.forEach((q, i) => { const k = ((t * 0.35 + i / puffs.length) % 1); q.position.set(Math.sin(t + i) * 0.06 * k, 0.05 + k * 0.7, 0.68 - k * 0.1); q.scale.setScalar(0.7 + k * 1.2); }); } };
+}
+f2(840, "THE GAMBLER · the cube still floats on its four cables, in a teal Hawaiian shirt, gold aviator sunglasses and a lit cigar. Was THE GUNSLINGER with its machine gun (until 2026-12-06).", () => _gambler());
+f2(844, "THE GAMBLER · as No. 840 (was THE GUNSLINGER's laser rifle, carried).", () => _gambler());
+f2(845, "THE GAMBLER · as No. 840 (was THE GUNSLINGER's laser rifle, aiming).", () => _gambler());
+f2(841, "THE GAMBLER · as No. 840 (was THE GUNSLINGER's machine gun, aiming).", () => _gambler());
 
 // ── 842: THE SPIDER MECH ──
 function _mech() {

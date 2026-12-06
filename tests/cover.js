@@ -139,7 +139,7 @@ async function boot(search) {
     });
 
     group('SHOTS THAT TRAVEL (js/game.js; js/facility.js facilityShotStop)');
-    check('THE PLAYER\'S ROUND (a Gunslinger\'s, from the machine gun) at an ant behind the desk, from three tiles off, stops at the desk: a small spark there, the ant unhurt, the round spent; from right behind the desk (half a tile: the player\'s own cover) it passes over and hits', () => {
+    check('THE PLAYER\'S ROUND (a Gambler\'s, from the machine gun) at an ant behind the desk, from three tiles off, stops at the desk: a small spark there, the ant unhurt, the round spent; from right behind the desk (half a tile: the player\'s own cover) it passes over and hits', () => {
         const r = J(`(function(){ __wild(); const o = {}, T = __T, a = __ant(...T([11, 8])), edge = T([11, 5.5])[1]; __gun(); playerAmmo = 20; player.attackCooldown = 0; __put(...T([11, 3]));
             o.fired = firePlayerShot(a); o.ammo = playerAmmo; o.left = __fly(); o.hp = a.health; o.spark = __sparks().map(e => +Math.abs(e.y - edge).toFixed(2));
             elementEffects.length = 0; __put(...T([11, 5])); player.attackCooldown = 0; firePlayerShot(a); __fly(); o.near = a.health < 5000; o.nearSpark = __sparks().length; __wild(); return o; })()`);

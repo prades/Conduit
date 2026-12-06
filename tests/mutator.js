@@ -72,7 +72,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
 
     group('CLONING IS THE MUTATOR\'S (CLASS_RULES.clone: the class with the skill, one at a time)');
-    check('with no class yet, or as a Gunslinger or a Technomancer, the bay grows nothing and says who can; a Mutator grows one', () => {
+    check('with no class yet, or as a Gambler or a Technomancer, the bay grows nothing and says who can; a Mutator grows one', () => {
         const r = J(`(function(){ const o = {}; for (const id of [null, 'gunslinger', 'technomancer', 'mutator']) { __clear(); __class(id); dnaApply({ ant_scout: 99 }); shardCount = 999; const opt = getCloneOptions().find(x => x.key === 'ant_scout');
                 floatingTexts.length = 0; executeClone(opt); o[id || 'none'] = { ready: opt.ready, made: actors.filter(a => a.isClone && !a.dead).length, why: cloneBlockedReason(opt), label: cloneBlockedLabel(opt), said: floatingTexts.map(t => t.text).join('|') }; }
             return o; })()`);
@@ -146,12 +146,12 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(/obj\.type==='body'/.test(rd('js/game.js')) && /cloneBodiesDrawItems\(drawList\)/.test(rd('js/game.js')), 'game.js does not draw bodies');
     });
 
-    group('NO LASH (build 2026-11-17at; the owner, 2026-11-20: "No melee unless it\'s the gunslinger", "Remove the lash too"): the Mutator has no weapon; only the Gunslinger\'s machine gun fires');
+    group('NO LASH (build 2026-11-17at; the owner, 2026-11-20: "No melee unless it\'s the gunslinger", "Remove the lash too"): the Mutator has no weapon; only the Gambler\'s machine gun fires');
     check('choosing the Mutator puts no weapon in hand: none to arm, no ammunition pill, nothing to fire; the TENTACLE LASH is no weapon any more, for any class', () => {
         const r = J(`(function(){ __class('mutator'); const o = { w: playerWeapon, inHand: weaponInHand(), own: weaponOwn(), hud: weaponHud(), dry: weaponDry(), row: !!WEAPONS.lash, eq: weaponEquip('lash'), cls: CLASSES.mutator.weapon === undefined, cfg: MUTATOR.lash === undefined };
             __class('gunslinger'); o.gs = [playerWeapon, weaponHas('lash')]; return o; })()`);
         same(r.w, null, 'in hand'); same(r.inHand, false, 'a weapon in hand'); same(r.own, null, 'a weapon of its own'); same(r.hud, null, 'the HUD'); same(r.dry, true, 'nothing to fire'); same(r.row, false, 'WEAPONS still has the lash');
-        same(r.eq.why, 'NO SUCH WEAPON', 'equipping the lash'); same(r.cls, true, 'the class row still names a weapon'); same(r.cfg, true, 'MUTATOR.lash'); same(r.gs.join(), ',false', 'the Gunslinger');
+        same(r.eq.why, 'NO SUCH WEAPON', 'equipping the lash'); same(r.cls, true, 'the class row still names a weapon'); same(r.cfg, true, 'MUTATOR.lash'); same(r.gs.join(), ',false', 'the Gambler');
     });
     check('a creature in what was the lash\'s reach is LOCKED but not struck: a click, the dial held for two seconds, deal nothing; one out of reach is not walked to', () => {
         const r = J(`(function(){ __clear(); __class('mutator'); const e = __creature('ant', 'scout', 4, 1.0, 0, true), far = __creature('ant', 'scout', 4, 5, 0, true); e.health = e.maxHealth = far.health = far.maxHealth = 1e6; const x0 = player.x, y0 = player.y;
@@ -160,15 +160,15 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.set, true, 'the lock was refused'); same(r.locked, true, 'not locked'); same(r.armed, false, 'armed'); same(r.shot, false, 'a strike began'); same(r.hold, false, 'the dial\'s hold began');
         ok(r.dealt[0] < 1 && r.dealt[1] < 1, 'the creatures took ' + r.dealt); ok(r.moved < 0.01, 'the Mutator walked ' + r.moved); same(r.held, null, 'a hold kept going'); same(r.rounds, 0, 'rounds in the air');
     });
-    check('ONLY THE GUNSLINGER SHOOTS, AND ONLY WITH THE LOCKER\'S MACHINE GUN: before the locker a Gunslinger fires nothing and cannot arm; with it a click fires a round as before', () => {
+    check('ONLY THE GAMBLER SHOOTS, AND ONLY WITH THE LOCKER\'S MACHINE GUN: before the locker a Gambler fires nothing and cannot arm; with it a click fires a round as before', () => {
         const r = J(`(function(){ __clear(); __class('gunslinger'); const e = __creature('ant', 'scout', 4, 3, 0, true); const a0 = playerAmmo, p0 = followerProjectiles.length; setPlayerAttackMode(true, true);
             const o = { before: [playerWeapon, playerAttackMode, firePlayerShot(e), a0 - playerAmmo, followerProjectiles.length - p0] };
             classGrant('machinegun'); weaponEquip('machinegun'); setPlayerAttackMode(true, true); o.armed = playerAttackMode; const fired = firePlayerShot(e); o.after = [playerWeapon, fired, a0 - playerAmmo, followerProjectiles.length - p0, player.attackCooldown === weaponCooldown()]; setPlayerAttackMode(false, true); return o; })()`);
         same(r.before.join(), ',false,false,0,0', 'before the locker'); same(r.armed, true, 'with the gun it does not arm'); same(r.after.join(), 'machinegun,true,1,1,true', 'with the gun');
     });
-    check('the Armory terminal lists the machine gun to the Gunslinger and to no class, and no weapon to the Technomancer or the Mutator', () => {
+    check('the Armory terminal lists the machine gun to the Gambler and to no class, and no weapon to the Technomancer or the Mutator', () => {
         const r = J(`(function(){ const o = {}; for (const id of [null, 'gunslinger', 'technomancer', 'mutator']) { __class(id); o[id || 'none'] = weaponRows().join(); } return o; })()`);
-        same(r.none, 'machinegun', 'no class'); same(r.gunslinger, 'machinegun', 'the Gunslinger'); same(r.technomancer, '', 'the Technomancer'); same(r.mutator, '', 'the Mutator');
+        same(r.none, 'machinegun', 'no class'); same(r.gunslinger, 'machinegun', 'the Gambler'); same(r.technomancer, '', 'the Technomancer'); same(r.mutator, '', 'the Mutator');
     });
     check('a Mutator\'s game saved with the lash, or with the service gun, in hand comes back with no weapon', () => {
         const r = J(`(function(){ __class('mutator'); weaponRestore({ w: 'lash', owned: {}, lv: { lash: 1 }, charge: 0, cw: 1 }); const lash = playerWeapon; weaponRestore({ w: 'service', owned: {}, lv: {}, charge: 0 }); return { lash, service: playerWeapon, inHand: weaponInHand() }; })()`);
