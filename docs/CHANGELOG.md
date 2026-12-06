@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-06
 
+### Build `2026-11-17ij` · branch `claude/zen-cerf-3m8mq5` · THE EFFECT CHANCES: primary 15%, Ultimate 25%
+- **The ask** (the owner, 2026-12-06, `INSTINCT-BATTLES.md` §9.23 item 10): "It should be that basic 15 or 25% chance"; "Primary 15%, Ultimate 25%"; "Same basic chance as all".
+- **What it does, in a card battle:** a primary attack's own status (stun, slow, poison, blind, glitch, burn, soak) lands on 15% of its hits, for every form (before: 25%; the SUNDEW's poison every hit and the FROST MAW's slow half the time are gone in a battle); the basic card says "15% chance". An Ultimate's own effects on each enemy land 25% of the time, rolled once for each enemy for the cast (what it leaves on the field shares the roll); its damage, pushes and pulls always land, and a MODIFY card's status on it is not rolled. The robots' forms' everyday hit on yours: 15% too (HOUSE EDGE still takes its 25 points off).
+- **Not changed:** the real-time fights (`?engine=2d`, and the rooms the 3D view has not built) keep their odds.
+- `js/cardbattle.js` (`CARD_BATTLE.chances`), `js/combat.js` (`primaryStatusOdds`), `js/cardults.js`, `js/cardshapes.js`, `tools/catalog.js` (the catalog's "STATUS ON A HIT" says the card battles' 15%); `tests/cardbattle.js` ("THE EFFECT CHANCES").
+
 ### Build `2026-11-17ih` · branch `claude/zen-cerf-3m8mq5` · `if` and `ig` together
 - The Secondaries as spread attacks (`2026-11-17ie`, `if`, below) merged with the Gambler's class options (`2026-11-17ig`, below); nothing else changed.
 

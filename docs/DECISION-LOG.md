@@ -4521,8 +4521,8 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Context: `INSTINCT-BATTLES.md` §9.23 item 10 (the owner: "It should be that basic 15 or 25% chance"); which is which was open, and the SUNDEW's (100%) and FROST MAW's (50%) higher chances.
 - Decision (the owner's, question boxes): "Primary 15%, Ultimate 25%"; "Same basic chance as all" (the SUNDEW's and the FROST MAW's go). ROTTEN DECOY: "Yes, as built" (20% of the Rotshard's health, standing until broken; build `2026-11-17ie`).
 - Open: the four non-attack Secondaries, "Each one separately, I'll explain".
-- Affected (to build): `js/combat.js` (`PRIMARY_STATUS_CHANCE`, `PRIMARY_STATUS_ODDS`), each Ultimate's effects (`js/elements.js`, `js/cardults.js`), the cards' words; the robots' forms the same (`FACILITY-CIRCUIT.md` §4).
-- Status: Designed; not built.
+- Affected: `js/cardbattle.js` (`CARD_BATTLE.chances`, `cardBattleStatusOk`, `_cbUltOdds`), `js/combat.js` (`primaryStatusOdds`), `js/cardults.js` (`_cuMark`: a field shares its cast's rolls), `js/cardshapes.js` (the basic card's words), `tools/catalog.js`; the robots' forms (`FACILITY-CIRCUIT.md` §4).
+- Status: **Implemented** in build `2026-11-17ij`, in the card battles only (`INSTINCT-BATTLES.md` §9.23 item 10); the real-time fights keep their odds. The agent's readings: an Ultimate rolls once for each enemy for the cast; its pushes are not rolled.
 
 ## DECISION: The four non-attack Secondaries (2026-12-06, recorded on branch `claude/zen-cerf-3m8mq5`; built in `2026-11-17if`)
 - Decision (the owner's, question boxes): SEEDFALL "Keep it a heal"; SWEET SCENT's full-stockpile heal "Keep the heal"; SHELL GUARD "Pulls enemies, moderate damage", then "Pull + hurt + brace" (a spread hit and a pull, its brace kept, no lure); CAPACITOR DISCHARGE "Remove charge rule" (a spread on its chain in a card battle, no charges stored, its recharge its own wind-up).
