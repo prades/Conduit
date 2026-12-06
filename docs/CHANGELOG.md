@@ -4,6 +4,19 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-06
 
+### Build `2026-11-17hz` · branch `claude/start-game-project-HSh7Z` · thirty new tactic cards: fire, electric, ice, flux, core and BLOSSOM
+- **The ask** (the owner, 2026-12-06): "draft the next set of cards that would be for tactics with the other elements"; each card vetted one by one; DISCHARGE the owner's own; "Put them in" (`docs/TACTIC-SET-2-DRAFT.md`).
+- **What it does** (`INSTINCT-BATTLES.md` §9.20): 30 cards any follower can play, dealt by Pack 1 and Series 2 by rarity (15 Unrefined, 10 Refined, 5 Precision), sold as singles, rated by the market:
+  - **Fire:** CHARGE, BREAKTHROUGH, INFERNO LASH, FLASHPOINT.
+  - **Electric:** KINDLE (its own element's energy for its action point), CONDUIT, ATTUNE, STATIC FIELD, CAPACITOR, DISCHARGE (half a basic hit of elemental damage per energy on it, each in its own element; half the energy spent).
+  - **Ice:** MARK, FINISH, PIERCE, STALK, SHATTER.
+  - **Flux:** SWAP, SMOKE STEP, BAIT, VOID PULL, PHASE SWAP.
+  - **Core:** SHIELD WALL, INTERCEPT, QUAKE, BRACE, BASTION.
+  - **BLOSSOM:** MEND, CLEANSE, RESTORE, STAND FIRM, BLOOM BURST.
+- **The agent's readings** (each in the draft's "As built"): conditional cards checked as the hit lands; who a "one ally" card picks; SWAP with the nearest ally; PHASE SWAP's second enemy the nearest; symbols borrowed (art later).
+- **The robots' side:** they play no tactic cards yet (`FACILITY-CIRCUIT.md` §4).
+- **Verified:** `tests/cardbattle.js` THE NEXT SET OF TACTIC CARDS (seven checks); the full run, 146 of 146, before main's `hw` was merged. **Not verified:** an iPad; the numbers in play.
+
 ### Build `2026-11-17hw` · branch `claude/hex-cleanup` · THE HEX FLOOR CLEARED OF ITS FLOODLIGHTS, SENTRIES AND CORNER COOLING UNITS
 - **The ask** (the owner, 2026-12-06): "clean up the facility in the main hallway. There's like freaking crap everywhere"; the hex floor (`?hexfloor`), and of the question box, "Floodlight towers, Sentry turrets".
 - **What it does:** the six floodlight towers and the two sentry turrets are gone from the hex floor (`design/maps/hex-ground-floor/furnishing.py` → `furnishing.json` → `node tools/hexfloor.js` → `js/hexfloormap.js`); then the Server Room's three corner cooling units, their shapes broken ("weird boxes in the server room ... on the corners"; "Remove them"); every other piece where it was (`FACILITY.md`, "The hexagon ground floor"). The old map (without `?hexfloor`) is untouched.
