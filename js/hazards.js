@@ -117,7 +117,8 @@ function _hzBlast(cx, cy, from) {
     for (const a of (typeof actors !== "undefined" ? actors.slice() : [])) {
         if (!a || a.dead || a.untargetable || a._swallowedBy) continue;
         const d = Math.hypot(a.x - cx, a.y - cy); if (d > R) continue;
-        applyDamage(a, Math.round(HAZARD.blastDmg * (1 - 0.5 * d / R)), null, null);
+        const h = a.health; applyDamage(a, Math.round(HAZARD.blastDmg * (1 - 0.5 * d / R)), null, null);
+        if (typeof cardBattleLogBlast === "function") cardBattleLogBlast(a, h - a.health);   // (in a card battle, a line in THE BATTLE LOG: js/cardbattle.js)
     }
     if (typeof player !== "undefined" && player && Math.hypot(player.x - cx, player.y - cy) <= R && typeof hurtPlayer === "function") hurtPlayer(HAZARD.blastDmg, 10);
     for (const o of hazardSolids()) { if (o === from || o.open) continue; const [ox, oy] = hazardCentre(o); if (Math.hypot(ox - cx, oy - cy) <= R + 0.5) hazardTrigger(o, HAZARD.chainDelay); }

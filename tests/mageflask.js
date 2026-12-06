@@ -96,7 +96,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         const h0 = ant.health, m0 = mage.health; ant.x = c[0] - 1.2; ant.y = c[1]; _cb.slots.set(ant, { x: ant.x, y: ant.y });   /* (kept beside it: the line-up moves the creatures to their squares) */
         const mx = mage.x, my = mage.y; mage.x = c[0] + 1.5; mage.y = c[1]; _cb.slots.set(mage, { x: mage.x, y: mage.y });   /* (and the Mage within its blast, to see yours hurt too) */
         o.end = cardBattleEndTurn(); o.kind = _cb.turn && _cb.turn.kind; o.mayFoe = cardBattleMayTarget(ant2, mage);
-        o.steps = __steps(600, () => s.open); o.open = !!s.open; o.antHurt = h0 - ant.health; o.mageHurt = m0 - mage.health;
+        o.steps = __steps(600, () => s.open); o.open = !!s.open; o.antHurt = h0 - ant.health; o.mageHurt = m0 - mage.health; o.log = (_cb.log || []).map(e => e.text + (e.kind === 'hit' && e.bad ? ' [bad]' : ''));
         o.after = __steps(600, () => !_cb.turn || _cb.turn.kind !== 'flask'); o.turnAfter = _cb.turn ? _cb.turn.who : null; o.active = cardBattleActive();
         o.used = typeof marketUses === 'function' ? marketUses(marketAttackKey(mage, 'basic', null)) : null;
         return o; })()`);
@@ -115,6 +115,13 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(inb.end, true, 'END TURN'); same(inb.kind, 'flask', 'its turn'); same(inb.mayFoe, false, 'it went for a creature too');
         same(inb.open, true, 'it did not go off in ' + inb.steps + ' steps'); ok(inb.antHurt > 0, 'the ant beside it unhurt'); ok(inb.mageHurt > 0, 'your Mage within its blast unhurt');
         ok(inb.after < 600, 'its turn never ended'); same(inb.active, true, 'the battle ended');
+    });
+    check('THE BATTLE LOG (build hn) has the shot and the blast: "SHOOTS THE FLASK", then a BLAST line for each one it hurt, the creature\'s and your Mage\'s (the Mage\'s marked as yours hurt)', () => {
+        const L = inb.log || [], i = L.findIndex(x => / \u00b7 SHOOTS THE FLASK$/.test(x));
+        ok(i >= 0, 'no line for the shot: ' + JSON.stringify(L.slice(-6)));
+        const after = L.slice(i + 1), blast = after.filter(x => /^BLAST \u2192 /.test(x));
+        ok(blast.some(x => !/\[bad\]$/.test(x)), 'no BLAST line for the creature: ' + JSON.stringify(after));
+        ok(blast.some(x => /\[bad\]$/.test(x)), 'no BLAST line for your Mage: ' + JSON.stringify(after));
     });
 
     group('4. A FLASK GONE BEFORE ITS ORDER, AND THE ONES OUT OF REACH');

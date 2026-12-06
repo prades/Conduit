@@ -25,6 +25,10 @@ This is the index for significant approved design and technical decisions. Detai
 - **Supersedes:** the 1% sliver as a rule (kept only as a safety net) and the free return with no power as a reading (moot).
 - **Canonical:** `INSTINCT-BATTLES.md` §2.9 rules 30 to 32, §9.17. **Code:** `js/crystalpower.js`, `js/predator.js`, `js/antraids.js`, `js/game.js`, `js/facilityplay.js`, `js/cardsui.js`. **Status:** implemented; verified by `tests/forgood.js`.
 
+## DECISION: A battle log under END TURN; a tactic card's symbol shakes up over its user (2026-12-06, build `2026-11-17hn`, branch `claude/battle-log`)
+- **The owner:** an animation for a tactic card (the symbol and the name, shaking, not too formal) and a battle log (placement A of four, then smaller with HIDE and FULL LOG at its foot). Water forms: no redesign now. Opponents: the animation only, for now.
+- **Rule:** `CARD-BATTLES.md` §2 item 72. **Status:** implemented; verified by `tests/cardbattle.js` and a browser screenshot. The numbers the agent's, provisional.
+
 ## DECISION: Every card yours for good, NEW GAME keeps your cards and decks, and no game over (2026-12-06, build `2026-11-17hm`, branch `claude/friendly-thompson-w581x0`)
 - **The owner:** "There's no need for the selection of cards to bring with you on your campaign anymore. The game pretty much has no room for you to die anymore, so I kind of want to keep it that way. It's just about building the best deck you can." Asked, the owner chose "Every card yours for good", "Remove game over too", "New game only", "All cards and decks", "Can't be destroyed", and "when the followers are knocked out during a fight, they just come back full health at the end of the fight".
 - **Rule (the new game only; `?engine=2d` as it was):** no hand and no pick screen; every card you get is yours for good at once; NEW GAME keeps your equip, tactic and energy cards and your decks; the Crystal cannot be destroyed (it keeps a sliver); you always come back; a follower that falls in a card battle comes back beside you at full health when it ends, free.
