@@ -83,3 +83,7 @@
 | F6 | FLASHPOINT | **Keep** |
 | E1 | KINDLE | **Edited:** the energy gained is of the follower's own (matching) element, and it costs the follower its action point ("Matching element for an action point") |
 | E2 | CONDUIT | **Keep** |
+| E3 | OVERFLOW | **Cut** |
+| E4 | ATTUNE | **Keep** |
+| E5 | STATIC FIELD | **Keep** |
+| E6 | CAPACITOR | **Keep** |
