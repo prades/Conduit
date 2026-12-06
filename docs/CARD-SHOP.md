@@ -28,10 +28,23 @@
 - **An energy card's value:** energy cards have no rarity; the agent's: 90, an unrefined card's.
 - **The money:** a single costs its value in ◇ credits or the same in ◆ shards, as the market today; a card sold pays ◇ credits.
 
+## 2a. Stage 2, the counter: the draft (the agent's, at the owner's word, 2026-12-06: "Draft it, no credits just shards")
+- **Decided: no credits, shards only** (the owner, 2026-12-06). Everything in the shop is paid in ◆ shards and every sale pays ◆ shards; ◇ credits go from the game.
+- **The counter:** tap the Stocker; the card shop's sheet opens with three tabs: **PACKS** (each pack and its booster box), **SINGLES** (every card in the game, by kind and rarity, its price on it), **SELL** (your cards not in a deck, its value on each, SELL and a second tap to confirm). The Cards sheet's SHOP tab goes; REDEEM A CODE moves to the Cards sheet's collection tab.
+- **The values must change** (the agent's finding): at today's values (90 to 650 by rarity) a Pack 1 at ◆100 holds about ◆982 of cards (4 energy cards at 90, the sure Precision at 250, three rolled at about 124), so selling at full value would turn every pack into ten times its price. **Draft values, in shards** (a card sells and is bought for the same): energy card 5, Unrefined 10, Refined 15, Precision 30, Prototype 60, Lustrous 100, Crystalline 150. A Pack 1's contents are then worth about ◆90 (its price ◆100), a Series 2's about ◆106 (◆150): opening packs is for the luck, and never beats its price on average. Tactic cards by their rarity (`js/decks.js` `tacticRarity`).
+- **The trade-off to know:** with singles this cheap, a player who wants one card buys it rather than a pack. That is the owner's "pick the deck that they want without much consequence"; packs stay for the surprise and the set's new cards.
+- **A booster box:** six packs of one set for the price of five (Pack 1 ◆500, Series 2 ◆750), opened one after another.
+- **A duplicate from a pack:** kept as a card (sell it if you like), not turned into credits.
+- **The rotating shelf (six cards every 5 minutes):** removed; every card is on sale.
+- **Old saves:** credits held are paid out as shards at the new values' rate (a tenth: 225 credits → ◆23, rounded up), once, with a line saying so.
+
+### Stage 2 answered (2026-12-06, a question box)
+- **Sell for less** (passed over: the draft's lower values for both; double them): **buying keeps today's values, now in ◆ shards** (`EQUIP_MARKET.values`: Unrefined 90, Refined 150, Precision 250, Prototype 350, Lustrous 500, Crystalline 650; an energy card 90, the agent's), **and a sale pays a share.** *Supersedes* §1.3's "no cut" and §2a's lower values. **The share: 10%** (*the agent's, provisional*: a Pack 1's cards are worth about ◆982 to buy, so any share over about 10% would make opening and selling a pack pay more than its ◆100; at 10% they sell for about ◆98).
+- **The rest built as drafted** ("Build it"): the box six for five, duplicates kept as cards, the rotating shelf gone, the counter's PACKS, SINGLES and SELL. **Old credits:** paid out as shards one for one (the values unchanged).
+- **Where:** the card shop is on the hexagon floor only; there buying and selling are the shop's alone. **Without `?hexfloor` the Cards sheet keeps its SHOP tab** (the agent's reading: else the game has no way to buy a pack), in shards.
+
 ## 3. Open
 - The keeper's name and its lines (its look: C, the Stocker).
-- The box's contents and price; the energy card's value; whether selling pays credits or shards.
-- What happens to the Cards sheet's rotating shelf (the market's six cards every 5 minutes) once any single can be bought.
 
 ## 4. Build plan (the agent's; each a build)
 1. **The map:** the mech bay, its case and core to the Experiment Lab; the warehouse renamed THE CARD SHOP, its racks and crates replaced by shelves, boxes, cut-outs and a counter (2D and the 3D view).
