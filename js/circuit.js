@@ -20,8 +20,10 @@ const CIRCUIT = {
     // THE ROBOTS (the agent's draft: docs/FACILITY-CIRCUIT.md §2.7): its style (an element: its colour and its forms'), what it sends out, at what level, where (`toward`: which way from your
     // start on the hexagon floor it stands, the open tile nearest `dist` tiles that way with room round it)
     robots: [
-        { id: "carrier_fire", style: "fire", name: "FIRE CARRIER", forms: ["quillstone"], level: 4, toward: [1, 0.15], dist: 6 },
-        { id: "carrier_ice", style: "ice", name: "ICE CARRIER", forms: ["maw", "rimestar"], level: 6, toward: [-1, -0.2], dist: 7 },
+        // `area`: the part of the hexagon floor it hangs out in (the owner, 2026-12-06: "the carriers are movable. They move around and hang out around the server room and the experiment lab";
+        // "Fire: Server Room"; of the tutorial's Main Hallway: "it starts in the server room and hang out there forever"), tools/hexfloor.js `zones`; `toward`/`dist` only where the area is missing
+        { id: "carrier_fire", style: "fire", name: "FIRE CARRIER", forms: ["quillstone"], level: 4, toward: [1, 0.15], dist: 6, area: "front_lobby" },
+        { id: "carrier_ice", style: "ice", name: "ICE CARRIER", forms: ["maw", "rimestar"], level: 6, toward: [-1, -0.2], dist: 7, area: "hx_lab" },
     ],
     colours: { fire: "#ff8a3a", ice: "#7fd8ff", electric: "#ffe733", toxic: "#8cff5a", flux: "#c07bff", core: "#ffd27a", blossom: "#ff8fd0", water: "#4fb6ff" },   // the style's colour (its band, eye, capsules)
     room: 2.4,              // tiles of open floor round a robot's spot
@@ -40,6 +42,12 @@ const CIRCUIT = {
                         lose: "...Well played. I didn't see that coming.",
                         win: "Patience beats force. Rest your squad, then try me again." },
     },
+    // STROLL AND PAUSE (the owner, 2026-12-06: "Stroll and pause"): a robot walks to a spot in its area, lingers, then wanders on; it stops while you are near it, and its spot is where it
+    // goes back to after a battle. The agent's numbers, provisional: its pace (tiles a frame), how long it lingers (frames, at 60 a second), how far a stroll goes (tiles)
+    stroll: { pace: 0.022, waitMin: 240, waitMax: 600, near: 2, far: 7, stopNear: 4 },
+    // NOT IN HERE (the owner, 2026-12-06, of the Experiment Lab's bay, too small for a battle to be laid out: "Hangs out, fights outside"): challenged where there is not `fightRoom` tiles of
+    // open floor round it, a robot says so and leads the way to the nearest spot that has, and the battle starts there; after it, it walks back. The agent's numbers, provisional
+    fightRoom: 3.5, leadPace: 0.05,
     reward: { pack: "pack1" },   // a first win's booster pack (opened free)
     base: null,             // its forms' base stats: the catalog's and the balance page's when present (js/showcase.js SHOWCASE.base)
 };
@@ -67,26 +75,41 @@ function circuitRival(formId, level, at) {
 
 // ── R2 · THE ROBOTS ON THE HEXAGON FLOOR ──
 // each robot on the open tile nearest its draft spot with room round it (no prop within CIRCUIT.room), on a hex's middle; facing back towards your start
-function _ciOpen(x, y) {
-    if (typeof facilityStandOk !== "function" || !_fp || !_fp.F) return false;
-    for (let dx = -CIRCUIT.room; dx <= CIRCUIT.room; dx += 0.8) for (let dy = -CIRCUIT.room; dy <= CIRCUIT.room; dy += 0.8) {
-        if (Math.hypot(dx, dy) > CIRCUIT.room) continue;
+function _ciOpen(x, y, rad) {
+    rad = rad || CIRCUIT.room; if (typeof facilityStandOk !== "function" || !_fp || !_fp.F) return false;
+    for (let dx = -rad; dx <= rad; dx += 0.8) for (let dy = -rad; dy <= rad; dy += 0.8) {
+        if (Math.hypot(dx, dy) > rad) continue;
         if (!facilityStandOk(x + dx, y + dy)) return false;
         if (typeof facilitySolidAt === "function" && facilitySolidAt(x + dx, y + dy, _fp.F)) return false;
     }
     return true;
 }
+// THE AREAS (tools/hexfloor.js `zones`, sketch px → tiles as the floor's `hangout`, js/facilityplay.js)
+function _ciZone(id) {
+    if (!id || typeof _fp === "undefined" || !_fp || !_fp.F || typeof facilityScale !== "function") return null;
+    for (const r of _fp.F.rooms) { const z = r.raw && r.raw.zones && r.raw.zones[id]; if (z) return z.map(q => [q[0] / facilityScale() + 0.5, q[1] / facilityScale() + 0.5]); }
+    return null;
+}
+function _ciIn(Z, x, y) { let inside = false; for (let i = 0, j = Z.length - 1; i < Z.length; j = i++) { const a = Z[i], b = Z[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside; } return inside; }
+function _ciCells(Z) { const out = []; if (typeof _fp !== "undefined" && _fp && _fp.cellsP) for (const c of _fp.cellsP.values()) if (_ciIn(Z, c[0], c[1])) out.push(c); return out; }   // (every walkable cell of the area: the floor's own, not the followers' hangout)
+function _ciPick(r, n) { let h = 0; for (let i = 0; i < r.id.length; i++) h = (h * 31 + r.id.charCodeAt(i)) | 0; r.picks = (r.picks || 0) + 1; return Math.abs((h ^ (r.picks * 2654435761)) | 0) % n; }   // (no dice of its own: a robot's next pick from its id and how many it has made)
+function _ciClear(x, y) { return !(typeof _fp !== "undefined" && _fp && _fp.portals && _fp.portals.some(p => Math.hypot(p.x - x, p.y - y) < 4.5)); }   // (not by a stairwell: a battle there would put you on the stairs, and down you go)
+function _ciSettle(Z) { if (!Z) return CIRCUIT.room; if (Z._settle) return Z._settle; Z._settle = _ciCells(Z).some(c => _ciClear(c[0], c[1]) && _ciOpen(c[0], c[1], CIRCUIT.fightRoom)) ? CIRCUIT.fightRoom : CIRCUIT.room; return Z._settle; }   // (the room it keeps round the spots it settles on: a battle's where its area has such spots (the Server Room), else a little (the Experiment Lab's bay: NOT IN HERE))
+function _ciMid(Z) { let x = 0, y = 0; for (const q of Z) { x += q[0]; y += q[1]; } return [x / Z.length, y / Z.length]; }
 function circuitPlace(F) {
     _ci.robots = []; _ci.active = null; _ci.placed = false; if (!circuitOn() || !_fp || !_fp.cellsP || typeof partyRoomCells !== "function") return 0;
     const cs = partyRoomCells("lab_hallway"); if (!cs.length) return 0;
     const s = (typeof hexFloorHallSpot === "function" && hexFloorHallSpot()) || [player.x, player.y], taken = [];   // (from the Main Hallway's middle, where the hexagon floor starts you: the Circuit's tutorial starts you by the Crystal)
     for (const R of CIRCUIT.robots) {
-        const L = Math.hypot(R.toward[0], R.toward[1]) || 1, wx = s[0] + R.toward[0] / L * R.dist, wy = s[1] + R.toward[1] / L * R.dist;
+        const Z = _ciZone(R.area), zc = Z ? _ciMid(Z) : null;
+        const L = Math.hypot(R.toward[0], R.toward[1]) || 1, ox = s[0] + R.toward[0] / L * R.dist, oy = s[1] + R.toward[1] / L * R.dist, wx = zc ? zc[0] : ox, wy = zc ? zc[1] : oy;
+        let fight = null, fd = Infinity; for (const c of cs) { const d = Math.hypot(c[0] - ox, c[1] - oy); if (d < fd && _ciOpen(c[0], c[1])) { fd = d; fight = c; } }   // (its FIGHT SPOT: its old place in the Main Hallway, where its battles are laid out well: NOT IN HERE leads there)
+        if (fight && typeof cardHex === "function") fight = cardHex(fight[0], fight[1]);
         let best = null, bd = Infinity;
-        for (const c of cs) { const d = Math.hypot(c[0] - wx, c[1] - wy); if (d >= bd || taken.some(t => Math.hypot(t[0] - c[0], t[1] - c[1]) < 4)) continue; if (!_ciOpen(c[0], c[1])) continue; bd = d; best = c; }
+        for (const c of (Z ? _ciCells(Z).filter(c => _ciClear(c[0], c[1]) && _ciOpen(c[0], c[1], _ciSettle(Z))) : cs)) { const d = Math.hypot(c[0] - wx, c[1] - wy); if (d >= bd || taken.some(t => Math.hypot(t[0] - c[0], t[1] - c[1]) < 4)) continue; if (!_ciOpen(c[0], c[1])) continue; bd = d; best = c; }
         if (!best) continue;
         const h = typeof cardHex === "function" ? cardHex(best[0], best[1]) : best; taken.push(h);
-        _ci.robots.push({ id: R.id, def: R, x: h[0], y: h[1], homeX: h[0], homeY: h[1], dir: Math.atan2(s[1] - h[1], s[0] - h[0]), homeDir: Math.atan2(s[1] - h[1], s[0] - h[0]), goal: null, full: R.forms.length, beaten: false, wins: 0, forms: [], col: circuitColour(R.style) });
+        _ci.robots.push({ id: R.id, def: R, x: h[0], y: h[1], homeX: h[0], homeY: h[1], dir: Math.atan2(s[1] - h[1], s[0] - h[0]), homeDir: Math.atan2(s[1] - h[1], s[0] - h[0]), goal: null, zone: Z, fight, walk: null, rest: _ciF() + 120 + _ci.robots.length * 90, full: R.forms.length, beaten: false, wins: 0, forms: [], col: circuitColour(R.style) });
     }
     _ci.placed = true; return _ci.robots.length;
 }
@@ -108,10 +131,15 @@ function circuitTap(ex, ey) {
 }
 
 // THE CHALLENGE: its forms pop out in front of it, one every CIRCUIT.popEvery frames, its capsules going dark; then the card battle with them
-function circuitChallenge(id) {
-    const r = _ci.robots.find(q => q.id === id); if (!r || _ci.active || !circuitOn()) return false;
-    if (Math.hypot(player.x - r.x, player.y - r.y) > CIRCUIT.reach) { _ciSay(r, "COME CLOSER TO CHALLENGE IT"); return false; }
-    circuitPrompt(null);
+function _ciFightSpot(r) {   // the way to its fight spot (its old place in the Main Hallway, set when it was placed), or null
+    if (!r.fight) return null; const way = typeof facilityPath === "function" ? facilityPath(r.x, r.y, r.fight[0], r.fight[1]) : [[r.fight[0], r.fight[1]]];
+    return way && way.length ? way : null;
+}
+function circuitChallenge(id, led) {
+    const r = _ci.robots.find(q => q.id === id); if (!r || _ci.active || !circuitOn() || r.lead) return false;
+    if (!led && Math.hypot(player.x - r.x, player.y - r.y) > CIRCUIT.reach) { _ciSay(r, "COME CLOSER TO CHALLENGE IT"); return false; }
+    if (!led && r.zone && _ciSettle(r.zone) < CIRCUIT.fightRoom) { const way = _ciFightSpot(r); if (way) { circuitPrompt(null); r.walk = { pts: way, i: 0 }; r.lead = true; _ciSay(r, "NOT IN HERE! FOLLOW ME"); return true; } }   // (NOT IN HERE: it leads the way out, the battle at the end of it: circuitTick)
+    circuitPrompt(null); r.walk = null;   /* (it stops strolling for the challenge) */
     const ux = Math.cos(r.dir), uy = Math.sin(r.dir), px = -uy, py = ux, n = r.def.forms.length, spots = [];
     for (let i = 0; i < n; i++) { const off = (i - (n - 1) / 2) * 1.1, x = r.x + ux * CIRCUIT.popOut + px * off, y = r.y + uy * CIRCUIT.popOut + py * off, h = typeof cardHexStand === "function" ? cardHexStand(x, y, 1.2) : null; spots.push(h || [x, y]); }
     _ci.active = { r, t0: _ciF(), spots, made: 0, battle: false, n };
@@ -139,7 +167,7 @@ function _ciRecall(r) {
 function circuitTick() {
     if (!circuitOn()) return;
     if (!_ci.placed && _fp && _fp.F) circuitPlace(_fp.F);
-    for (const q of _ci.robots) _ciGlide(q);
+    for (const q of _ci.robots) { _ciStroll(q); _ciGlide(q); }
     if (!_ci.active) for (const q of _ci.robots) { const near = Math.hypot(player.x - q.x, player.y - q.y) <= CIRCUIT.reach; if (near && !q.greeted) { q.greeted = true; _ciTalk(q, "hello"); } }   // (walked up to: its hello, once a visit)
     const A = _ci.active; if (!A) return;
     const r = A.r, f0 = _ciF();
@@ -177,7 +205,30 @@ function _ciBehind(r) {
     }
     return null;
 }
+// STROLL AND PAUSE: when its rest is over, a spot in its area a short walk away (a free hex, on the floor's own paths: js/facilityplay.js facilityPath), the way there as waypoints
+function _ciStroll(r) {
+    const S = CIRCUIT.stroll, f0 = _ciF();
+    if (!r.zone || r.goal || _ci.active || r.walk || r.lead || f0 < r.rest) return;
+    if (typeof player !== "undefined" && player && Math.hypot(player.x - r.x, player.y - r.y) <= S.stopNear) return;   // (you are near: it stays for you)
+    const cs = _ciCells(r.zone);
+    const ok = cs.filter(c => { const d = Math.hypot(c[0] - r.x, c[1] - r.y); return d >= S.near && d <= S.far && _ciClear(c[0], c[1]) && _ciOpen(c[0], c[1], _ciSettle(r.zone)) && (typeof facilitySolidAt !== "function" || !facilitySolidAt(c[0], c[1], _fp.F)) && !_ci.robots.some(q => q !== r && Math.hypot(q.homeX - c[0], q.homeY - c[1]) < 3); });
+    r.rest = f0 + S.waitMin + _ciPick(r, S.waitMax - S.waitMin);
+    if (!ok.length) return;
+    const c = ok[_ciPick(r, ok.length)], h = typeof cardHex === "function" ? cardHex(c[0], c[1]) : c;
+    const way = typeof facilityPath === "function" ? facilityPath(r.x, r.y, h[0], h[1]) : [[h[0], h[1]]];
+    if (!way || !way.length) return;
+    r.walk = { pts: way, i: 0 };
+}
 function _ciGlide(r) {
+    if (r.walk && !r.goal) {   // STROLLING: along its waypoints; it stops while you are near; at the end the spot is its own (its home, where a battle sends it back). LEADING the way out: on, faster, and the challenge at the end
+        if (r.lead) { const p = r.walk.pts[r.walk.i], dx = p[0] - r.x, dy = p[1] - r.y, d = Math.hypot(dx, dy), step = CIRCUIT.leadPace;
+            if (d <= step) { r.x = p[0]; r.y = p[1]; if (++r.walk.i >= r.walk.pts.length) { r.walk = null; r.lead = false; if (typeof player !== "undefined" && player) r.dir = Math.atan2(player.y - r.y, player.x - r.x); circuitChallenge(r.id, true); } return; }
+            r.x += dx / d * step; r.y += dy / d * step; r.dir = Math.atan2(dy, dx); return; }
+        if (_ci.active || (typeof player !== "undefined" && player && Math.hypot(player.x - r.x, player.y - r.y) <= CIRCUIT.stroll.stopNear)) { if (typeof player !== "undefined" && player) r.dir = Math.atan2(player.y - r.y, player.x - r.x); if (_ci.active) r.walk = null; return; }
+        const p = r.walk.pts[r.walk.i], dx = p[0] - r.x, dy = p[1] - r.y, d = Math.hypot(dx, dy), step = CIRCUIT.stroll.pace;
+        if (d <= step) { r.x = p[0]; r.y = p[1]; if (++r.walk.i >= r.walk.pts.length) { r.walk = null; r.homeX = r.x; r.homeY = r.y; r.homeDir = r.dir; r.rest = _ciF() + CIRCUIT.stroll.waitMin + _ciPick(r, CIRCUIT.stroll.waitMax - CIRCUIT.stroll.waitMin); } return; }
+        r.x += dx / d * step; r.y += dy / d * step; r.dir = Math.atan2(dy, dx); return;
+    }
     const g = r.goal || (r.x !== r.homeX || r.y !== r.homeY ? { x: r.homeX, y: r.homeY, dir: r.homeDir } : null); if (!g) return;
     const dx = g.x - r.x, dy = g.y - r.y, d = Math.hypot(dx, dy), step = 0.05;
     if (d <= step) { r.x = g.x; r.y = g.y; r.dir = g.dir; if (!r.goal || !_ci.active || _ci.active.r !== r) r.goal = null; return; }

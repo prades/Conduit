@@ -39815,7 +39815,7 @@ const SEWER_DUNGEON_MAP = {
 const HEX_FLOOR_MAP = {
     place: [0, 86.48000000000002],
     rooms: [
-        { "id": "lab_hallway", "label": "Facility", "level": 0, "status": "placed", "wall_material": "solid", "hex_floor": true, "polygon": [[79.36, 510.94], [37.06, 584.22], [0.56, 647.42], [57.92, 746.78], [154.56, 746.78], [146.4, 760.88], [245.12, 761.08], [154.56, 604.22], [166.1, 584.22], [271.26, 402.08], [265.12, 402.08], [212, 310.08], [232.02, 310.08], [285.1, 402.08], [330.5, 480.68], [608.6, 480.68], [608.6, 500.68], [318.96, 500.68], [241.5, 634.82], [313.88, 760], [466.26, 760], [518.04, 670.3], [727.86, 670.3], [767.76, 739.42], [925.74, 739.42], [996.2, 617.4], [917.26, 480.68], [912.92, 473.16], [1005.62, 312.58], [927.68, 177.6], [875.92, 86.48], [741.74, 86.48], [685.62, 183.68], [733, 265.74], [536, 266.48], [352, 266.48], [352, 246.48], [532.94, 246.48], [569.2, 183.68], [513.08, 86.48], [238.64, 86.48], [175.8, 195.32], [135.88, 126.18], [42.7, 126.18], [0, 200.14], [63.48, 310.08], [79.34, 337.66], [-20.6, 337.66], [-70.6, 424.26], [-20.6, 510.88]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall"], "hangout": [[330.5, 480.68], [218.4, 674.82], [267.6, 760], [466.26, 760], [518.04, 670.3], [727.86, 670.3], [727.86, 480.68], [608.6, 480.68]], "objects": [{ "id": "crystal", "type": "objective", "at": [100, 215], "radius": 40, "status": "placed" }] }
+        { "id": "lab_hallway", "label": "Facility", "level": 0, "status": "placed", "wall_material": "solid", "hex_floor": true, "polygon": [[79.36, 510.94], [37.06, 584.22], [0.56, 647.42], [57.92, 746.78], [154.56, 746.78], [146.4, 760.88], [245.12, 761.08], [154.56, 604.22], [166.1, 584.22], [271.26, 402.08], [265.12, 402.08], [212, 310.08], [232.02, 310.08], [285.1, 402.08], [330.5, 480.68], [608.6, 480.68], [608.6, 500.68], [318.96, 500.68], [241.5, 634.82], [313.88, 760], [466.26, 760], [518.04, 670.3], [727.86, 670.3], [767.76, 739.42], [925.74, 739.42], [996.2, 617.4], [917.26, 480.68], [912.92, 473.16], [1005.62, 312.58], [927.68, 177.6], [875.92, 86.48], [741.74, 86.48], [685.62, 183.68], [733, 265.74], [536, 266.48], [352, 266.48], [352, 246.48], [532.94, 246.48], [569.2, 183.68], [513.08, 86.48], [238.64, 86.48], [175.8, 195.32], [135.88, 126.18], [42.7, 126.18], [0, 200.14], [63.48, 310.08], [79.34, 337.66], [-20.6, 337.66], [-70.6, 424.26], [-20.6, 510.88]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall"], "hangout": [[330.5, 480.68], [218.4, 674.82], [267.6, 760], [466.26, 760], [518.04, 670.3], [727.86, 670.3], [727.86, 480.68], [608.6, 480.68]], "zones": { "front_lobby": [[687.06, 345.3], [567.76, 345.3], [521.82, 265.74], [569.2, 183.68], [513.08, 86.48], [238.64, 86.48], [175.8, 195.32], [232, 310.08], [278.18, 390.08], [330.5, 480.68], [342.18, 480.68], [342.18, 406.48], [600.6, 406.48], [600.6, 480.68], [608.6, 480.68], [687.06, 480.68]], "hx_lab": [[129.4, 424.26], [79.4, 337.66], [-20.6, 337.66], [-70.6, 424.26], [-20.6, 510.88], [79.4, 510.88]] }, "objects": [{ "id": "crystal", "type": "objective", "at": [100, 215], "radius": 40, "status": "placed" }] }
     ],
     interiors: [],
     openings: [],
@@ -48550,8 +48550,8 @@ function chestsApply(list) {
 /* js/circuit.js */
 const CIRCUIT = {
     robots: [
-        { id: "carrier_fire", style: "fire", name: "FIRE CARRIER", forms: ["quillstone"], level: 4, toward: [1, 0.15], dist: 6 },
-        { id: "carrier_ice", style: "ice", name: "ICE CARRIER", forms: ["maw", "rimestar"], level: 6, toward: [-1, -0.2], dist: 7 },
+        { id: "carrier_fire", style: "fire", name: "FIRE CARRIER", forms: ["quillstone"], level: 4, toward: [1, 0.15], dist: 6, area: "front_lobby" },
+        { id: "carrier_ice", style: "ice", name: "ICE CARRIER", forms: ["maw", "rimestar"], level: 6, toward: [-1, -0.2], dist: 7, area: "hx_lab" },
     ],
     colours: { fire: "#ff8a3a", ice: "#7fd8ff", electric: "#ffe733", toxic: "#8cff5a", flux: "#c07bff", core: "#ffd27a", blossom: "#ff8fd0", water: "#4fb6ff" },
     room: 2.4,
@@ -48568,6 +48568,8 @@ const CIRCUIT = {
             lose: "...Well played. I didn't see that coming.",
             win: "Patience beats force. Rest your squad, then try me again." },
     },
+    stroll: { pace: 0.022, waitMin: 240, waitMax: 600, near: 2, far: 7, stopNear: 4 },
+    fightRoom: 3.5, leadPace: 0.05,
     reward: { pack: "pack1" },
     base: null,
 };
@@ -48614,12 +48616,13 @@ function circuitRival(formId, level, at) {
     f._fpPath = null;
     return f;
 }
-function _ciOpen(x, y) {
+function _ciOpen(x, y, rad) {
+    rad = rad || CIRCUIT.room;
     if (typeof facilityStandOk !== "function" || !_fp || !_fp.F)
         return false;
-    for (let dx = -CIRCUIT.room; dx <= CIRCUIT.room; dx += 0.8)
-        for (let dy = -CIRCUIT.room; dy <= CIRCUIT.room; dy += 0.8) {
-            if (Math.hypot(dx, dy) > CIRCUIT.room)
+    for (let dx = -rad; dx <= rad; dx += 0.8)
+        for (let dy = -rad; dy <= rad; dy += 0.8) {
+            if (Math.hypot(dx, dy) > rad)
                 continue;
             if (!facilityStandOk(x + dx, y + dy))
                 return false;
@@ -48628,6 +48631,35 @@ function _ciOpen(x, y) {
         }
     return true;
 }
+function _ciZone(id) {
+    if (!id || typeof _fp === "undefined" || !_fp || !_fp.F || typeof facilityScale !== "function")
+        return null;
+    for (const r of _fp.F.rooms) {
+        const z = r.raw && r.raw.zones && r.raw.zones[id];
+        if (z)
+            return z.map(q => [q[0] / facilityScale() + 0.5, q[1] / facilityScale() + 0.5]);
+    }
+    return null;
+}
+function _ciIn(Z, x, y) { let inside = false; for (let i = 0, j = Z.length - 1; i < Z.length; j = i++) {
+    const a = Z[i], b = Z[j];
+    if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0])
+        inside = !inside;
+} return inside; }
+function _ciCells(Z) { const out = []; if (typeof _fp !== "undefined" && _fp && _fp.cellsP)
+    for (const c of _fp.cellsP.values())
+        if (_ciIn(Z, c[0], c[1]))
+            out.push(c); return out; }
+function _ciPick(r, n) { let h = 0; for (let i = 0; i < r.id.length; i++)
+    h = (h * 31 + r.id.charCodeAt(i)) | 0; r.picks = (r.picks || 0) + 1; return Math.abs((h ^ (r.picks * 2654435761)) | 0) % n; }
+function _ciClear(x, y) { return !(typeof _fp !== "undefined" && _fp && _fp.portals && _fp.portals.some(p => Math.hypot(p.x - x, p.y - y) < 4.5)); }
+function _ciSettle(Z) { if (!Z)
+    return CIRCUIT.room; if (Z._settle)
+    return Z._settle; Z._settle = _ciCells(Z).some(c => _ciClear(c[0], c[1]) && _ciOpen(c[0], c[1], CIRCUIT.fightRoom)) ? CIRCUIT.fightRoom : CIRCUIT.room; return Z._settle; }
+function _ciMid(Z) { let x = 0, y = 0; for (const q of Z) {
+    x += q[0];
+    y += q[1];
+} return [x / Z.length, y / Z.length]; }
 function circuitPlace(F) {
     _ci.robots = [];
     _ci.active = null;
@@ -48639,9 +48671,20 @@ function circuitPlace(F) {
         return 0;
     const s = (typeof hexFloorHallSpot === "function" && hexFloorHallSpot()) || [player.x, player.y], taken = [];
     for (const R of CIRCUIT.robots) {
-        const L = Math.hypot(R.toward[0], R.toward[1]) || 1, wx = s[0] + R.toward[0] / L * R.dist, wy = s[1] + R.toward[1] / L * R.dist;
-        let best = null, bd = Infinity;
+        const Z = _ciZone(R.area), zc = Z ? _ciMid(Z) : null;
+        const L = Math.hypot(R.toward[0], R.toward[1]) || 1, ox = s[0] + R.toward[0] / L * R.dist, oy = s[1] + R.toward[1] / L * R.dist, wx = zc ? zc[0] : ox, wy = zc ? zc[1] : oy;
+        let fight = null, fd = Infinity;
         for (const c of cs) {
+            const d = Math.hypot(c[0] - ox, c[1] - oy);
+            if (d < fd && _ciOpen(c[0], c[1])) {
+                fd = d;
+                fight = c;
+            }
+        }
+        if (fight && typeof cardHex === "function")
+            fight = cardHex(fight[0], fight[1]);
+        let best = null, bd = Infinity;
+        for (const c of (Z ? _ciCells(Z).filter(c => _ciClear(c[0], c[1]) && _ciOpen(c[0], c[1], _ciSettle(Z))) : cs)) {
             const d = Math.hypot(c[0] - wx, c[1] - wy);
             if (d >= bd || taken.some(t => Math.hypot(t[0] - c[0], t[1] - c[1]) < 4))
                 continue;
@@ -48654,7 +48697,7 @@ function circuitPlace(F) {
             continue;
         const h = typeof cardHex === "function" ? cardHex(best[0], best[1]) : best;
         taken.push(h);
-        _ci.robots.push({ id: R.id, def: R, x: h[0], y: h[1], homeX: h[0], homeY: h[1], dir: Math.atan2(s[1] - h[1], s[0] - h[0]), homeDir: Math.atan2(s[1] - h[1], s[0] - h[0]), goal: null, full: R.forms.length, beaten: false, wins: 0, forms: [], col: circuitColour(R.style) });
+        _ci.robots.push({ id: R.id, def: R, x: h[0], y: h[1], homeX: h[0], homeY: h[1], dir: Math.atan2(s[1] - h[1], s[0] - h[0]), homeDir: Math.atan2(s[1] - h[1], s[0] - h[0]), goal: null, zone: Z, fight, walk: null, rest: _ciF() + 120 + _ci.robots.length * 90, full: R.forms.length, beaten: false, wins: 0, forms: [], col: circuitColour(R.style) });
     }
     _ci.placed = true;
     return _ci.robots.length;
@@ -48688,15 +48731,32 @@ function circuitTap(ex, ey) {
     circuitPrompt(r);
     return true;
 }
-function circuitChallenge(id) {
+function _ciFightSpot(r) {
+    if (!r.fight)
+        return null;
+    const way = typeof facilityPath === "function" ? facilityPath(r.x, r.y, r.fight[0], r.fight[1]) : [[r.fight[0], r.fight[1]]];
+    return way && way.length ? way : null;
+}
+function circuitChallenge(id, led) {
     const r = _ci.robots.find(q => q.id === id);
-    if (!r || _ci.active || !circuitOn())
+    if (!r || _ci.active || !circuitOn() || r.lead)
         return false;
-    if (Math.hypot(player.x - r.x, player.y - r.y) > CIRCUIT.reach) {
+    if (!led && Math.hypot(player.x - r.x, player.y - r.y) > CIRCUIT.reach) {
         _ciSay(r, "COME CLOSER TO CHALLENGE IT");
         return false;
     }
+    if (!led && r.zone && _ciSettle(r.zone) < CIRCUIT.fightRoom) {
+        const way = _ciFightSpot(r);
+        if (way) {
+            circuitPrompt(null);
+            r.walk = { pts: way, i: 0 };
+            r.lead = true;
+            _ciSay(r, "NOT IN HERE! FOLLOW ME");
+            return true;
+        }
+    }
     circuitPrompt(null);
+    r.walk = null;
     const ux = Math.cos(r.dir), uy = Math.sin(r.dir), px = -uy, py = ux, n = r.def.forms.length, spots = [];
     for (let i = 0; i < n; i++) {
         const off = (i - (n - 1) / 2) * 1.1, x = r.x + ux * CIRCUIT.popOut + px * off, y = r.y + uy * CIRCUIT.popOut + py * off, h = typeof cardHexStand === "function" ? cardHexStand(x, y, 1.2) : null;
@@ -48748,8 +48808,10 @@ function circuitTick() {
         return;
     if (!_ci.placed && _fp && _fp.F)
         circuitPlace(_fp.F);
-    for (const q of _ci.robots)
+    for (const q of _ci.robots) {
+        _ciStroll(q);
         _ciGlide(q);
+    }
     if (!_ci.active)
         for (const q of _ci.robots) {
             const near = Math.hypot(player.x - q.x, player.y - q.y) <= CIRCUIT.reach;
@@ -48826,7 +48888,69 @@ function _ciBehind(r) {
         }
     return null;
 }
+function _ciStroll(r) {
+    const S = CIRCUIT.stroll, f0 = _ciF();
+    if (!r.zone || r.goal || _ci.active || r.walk || r.lead || f0 < r.rest)
+        return;
+    if (typeof player !== "undefined" && player && Math.hypot(player.x - r.x, player.y - r.y) <= S.stopNear)
+        return;
+    const cs = _ciCells(r.zone);
+    const ok = cs.filter(c => { const d = Math.hypot(c[0] - r.x, c[1] - r.y); return d >= S.near && d <= S.far && _ciClear(c[0], c[1]) && _ciOpen(c[0], c[1], _ciSettle(r.zone)) && (typeof facilitySolidAt !== "function" || !facilitySolidAt(c[0], c[1], _fp.F)) && !_ci.robots.some(q => q !== r && Math.hypot(q.homeX - c[0], q.homeY - c[1]) < 3); });
+    r.rest = f0 + S.waitMin + _ciPick(r, S.waitMax - S.waitMin);
+    if (!ok.length)
+        return;
+    const c = ok[_ciPick(r, ok.length)], h = typeof cardHex === "function" ? cardHex(c[0], c[1]) : c;
+    const way = typeof facilityPath === "function" ? facilityPath(r.x, r.y, h[0], h[1]) : [[h[0], h[1]]];
+    if (!way || !way.length)
+        return;
+    r.walk = { pts: way, i: 0 };
+}
 function _ciGlide(r) {
+    if (r.walk && !r.goal) {
+        if (r.lead) {
+            const p = r.walk.pts[r.walk.i], dx = p[0] - r.x, dy = p[1] - r.y, d = Math.hypot(dx, dy), step = CIRCUIT.leadPace;
+            if (d <= step) {
+                r.x = p[0];
+                r.y = p[1];
+                if (++r.walk.i >= r.walk.pts.length) {
+                    r.walk = null;
+                    r.lead = false;
+                    if (typeof player !== "undefined" && player)
+                        r.dir = Math.atan2(player.y - r.y, player.x - r.x);
+                    circuitChallenge(r.id, true);
+                }
+                return;
+            }
+            r.x += dx / d * step;
+            r.y += dy / d * step;
+            r.dir = Math.atan2(dy, dx);
+            return;
+        }
+        if (_ci.active || (typeof player !== "undefined" && player && Math.hypot(player.x - r.x, player.y - r.y) <= CIRCUIT.stroll.stopNear)) {
+            if (typeof player !== "undefined" && player)
+                r.dir = Math.atan2(player.y - r.y, player.x - r.x);
+            if (_ci.active)
+                r.walk = null;
+            return;
+        }
+        const p = r.walk.pts[r.walk.i], dx = p[0] - r.x, dy = p[1] - r.y, d = Math.hypot(dx, dy), step = CIRCUIT.stroll.pace;
+        if (d <= step) {
+            r.x = p[0];
+            r.y = p[1];
+            if (++r.walk.i >= r.walk.pts.length) {
+                r.walk = null;
+                r.homeX = r.x;
+                r.homeY = r.y;
+                r.homeDir = r.dir;
+                r.rest = _ciF() + CIRCUIT.stroll.waitMin + _ciPick(r, CIRCUIT.stroll.waitMax - CIRCUIT.stroll.waitMin);
+            }
+            return;
+        }
+        r.x += dx / d * step;
+        r.y += dy / d * step;
+        r.dir = Math.atan2(dy, dx);
+        return;
+    }
     const g = r.goal || (r.x !== r.homeX || r.y !== r.homeY ? { x: r.homeX, y: r.homeY, dir: r.homeDir } : null);
     if (!g)
         return;
@@ -48946,12 +49070,12 @@ const CIRCUIT_TUTORIAL = {
             "Everyone here battles everyone, chasing the best deck and the best three followers. And you have... nothing. Come, step into the light."],
         you: "?",
         three: "Three of my creations, fresh out of the Crystal. Hold still. You don't choose them. They choose you.",
-        go: "Your first match is waiting in the Main Hallway: the Fire Carrier. Walk up and challenge it. Give my crowd a show!",
+        go: "Your first match is waiting in the Server Room: the Fire Carrier. Walk up and challenge it. Give my crowd a show!",
         picked: "It picked you. Good instinct. But nobody walks onto my stage in their first form.",
         feed: "Feed it this.",
         better: "Better. Now you look like a contestant.",
     },
-    hints: { walk: "TAP THE FLOOR TO WALK", carrier: "CHALLENGE THE FIRE CARRIER IN THE MAIN HALLWAY" },
+    hints: { walk: "TAP THE FLOOR TO WALK", carrier: "CHALLENGE THE FIRE CARRIER IN THE SERVER ROOM" },
     types: ["brawler", "sniper", "camper"],
     beats: ["open", "three", "evolve", "carrier", "won"],
     rnd: null,
@@ -49373,7 +49497,7 @@ function circuitTutorialObjective() {
     if (b === "evolve")
         return { key: "ct:evolve", title: T + "EVOLVE IT", body: "FEED YOUR FOLLOWER THE CRYSTAL'S ENERGY CARD.", hint: "TAP FEED IT IN THE CRYSTAL'S BOX.", col };
     if (b === "carrier")
-        return { key: "ct:carrier", title: T + "YOUR FIRST MATCH", body: "CHALLENGE THE FIRE CARRIER IN THE MAIN HALLWAY.", hint: "WALK UP TO IT AND TAP IT.", col };
+        return { key: "ct:carrier", title: T + "YOUR FIRST MATCH", body: "CHALLENGE THE FIRE CARRIER IN THE SERVER ROOM.", hint: "WALK UP TO IT AND TAP IT.", col };
     return null;
 }
 function circuitTutorialSave() { return _ct.beat ? { beat: _ct.beat, el: _ct.el || null, uid: (_ct.picked && _ct.picked.uid) || _ct.uid || null } : undefined; }
