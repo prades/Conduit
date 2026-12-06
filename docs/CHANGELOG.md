@@ -4,11 +4,15 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-06
 
-### Build `2026-11-17hl` · branch `claude/battle-log` · THE BATTLE LOG and A TACTIC CARD'S SYMBOL
+### Build `2026-11-17hn` · branch `claude/battle-log` · THE BATTLE LOG and A TACTIC CARD'S SYMBOL
 - **The ask** (the owner, 2026-12-06): an animation when a tactic card is used ("the icon or the symbol for it show up and the name of the card"; "shake or rumble"; the text not "too formal"), and a battle log "somewhere that is viewable" (placement A, under END TURN, then smaller, with a bottom bar to hide it).
 - **What it does:** in a card battle, the last 3 things that happened show under END TURN (each card with what it does, each status as it lands: the owner's addition), with HIDE (a BATTLE LOG tab) and FULL LOG (the whole fight, CLOSE at its foot). A tactic card's symbol pops up over the follower that used it, shaking, with its name in loose tilted letters, and floats away; an enemy's would be red, ready for when enemies play tactic cards (none does yet). `CARD-BATTLES.md` §2 item 72.
 - `js/cardbattle.js`, `js/helpers.js` (one line: each hit to the log), `game.html` (the styles), `tests/cardbattle.js` (THE BATTLE LOG); drafts in `design/battle/`.
 - **Verified:** `tests/cardbattle.js` and the suites below; a real-browser screenshot of the 3D game (the log shown, hidden, full; HEAVY BLOW's symbol over the Brawler). **Not seen on an iPad; the timing not felt in play.** Water forms: the owner said no redesign now.
+### Build `2026-11-17hl` · branch `claude/start-game-project-HSh7Z` · the Carriers stroll the Server Room and the Experiment Lab
+- **The ask** (the owner, 2026-12-06): "I want to make it to where the carriers are movable. They move around and hang out around the server room and the experiment lab"; "Fire: Server Room"; "it starts in the server room and hang out there forever"; "Stroll and pause"; "Hangs out, fights outside" (`FACILITY-CIRCUIT.md` §4).
+- **What it does** (with `?hexfloor`): the Fire Carrier roams the Server Room, the Ice Carrier the Experiment Lab: a walk to a spot, a linger, on again; it stops for you when you come near; it settles only where a battle fits and never by a stairwell. Challenged in the lab's cramped bay, the Ice Carrier says NOT IN HERE! FOLLOW ME and leads you out to fight. The Crystal's line and the hint now say the Server Room.
+- **Verified:** `tests/circuit.js` (a new check: each in its area, strolling with you away, never out of it, its spot its home, stopping for you; every spot with room for a battle; the Ice Carrier leading out before its battle; the old battle checks, with you standing on a side of it you can stand on); `circuittutorial hexfloor bundle images bible cardbattle` passing. **Not verified:** an iPad; how the stroll looks in the 3D view (its legs do not step).
 
 ### No build · branch `claude/friendly-thompson-w581x0` · THE UNDERGROUND: the sewers' story written down
 - **The ask** (the owner, 2026-12-05 and 06): "We've got a new idea for the sewers. It'd be an underground circuit [...] that's where the player would have their subclass unlocked"; then "interview me about like how this place would play out like through the actual story"; then "It'll be renamed The Underground [...] a part of the main map, and it will be the new sewer system."

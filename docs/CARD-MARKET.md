@@ -53,6 +53,12 @@ Built after stage 1 (§1 to §2a). The owner's answers, with what each means:
 - **Buy low, sell high** ("Yes, buy low sell high"): **the sale share rises with the rating** ("Sell = price × share by rating"; "As drafted"): **10% at a rating of 1000 or below, rising evenly to 50% at 1400.** A card fresh from a pack (about 1000) still sells for 10%, so packs cannot be farmed; a hot card sells for much more. *Changes* `CARD-SHOP.md`'s flat 10%.
 - **Follower ratings give breeding value** ("Breeding value"): a higher-rated form's eggs or clones are worth more, if they can be sold (not decided).
 
+### Two interviews reconciled (2026-12-06, a question box)
+The Underground's interview (`FACILITY-CIRCUIT.md` §0, the session on `claude/friendly-thompson-w581x0`, its notes in this document's §2c when merged) asked about a market too. Its two conflicts, answered:
+- **Two counters** ("Both, two counters"): THE STOCKER runs the card shop above ground (`CARD-SHOP.md`); **a cheerful salesbot runs the market's counter** (the prices, the ticker, trading). Where it stands and its look: to draft.
+- ~~**A card's price is its kind's plus a bonus for the copy** ("Kind + copy bonus")~~ *Superseded minutes later* (the owner, 2026-12-06, asked which of two answers stands: **"Level up, no bonus"**): **one price per kind, as built**; a copy carries no price bonus. **Levelling cards up** (the owner, to the Underground session: "I might allow the player to level up cards and make them more powerful with time") is a separate idea, **proposed** for later.
+- **The bans' underground is The Underground** (§2b's "hidden Circuit in the sewers"): its holders and its running are `FACILITY-CIRCUIT.md` §0's.
+
 ### 2c. The same market asked about in The Underground's interview (another session, 2026-12-06)
 The Underground's interview (`FACILITY-CIRCUIT.md` §0) asked the owner about a card's value before this document was known to that session (the owner there: "we're going to have a new value system that is based on the card's performance over time in a market. Ticker type situation."). The owner's answers, in question boxes, and how each meets the rules above:
 - **What moves a card's value: battle performance** ("Battle performance"; passed over: trading, both); **a card does well by being on the winning side** ("Being on the winning side"). *Agrees with* §1 and §2b's broad score.
