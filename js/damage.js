@@ -193,7 +193,8 @@ function dmgApply(target, amount, source, element, hit) {
         if (hit.which !== "special" && typeof energyPower === "function") elem *= energyPower(source);
         if (typeof cardBattleEnergyBoost === "function") { const b = cardBattleEnergyBoost(source, hit); if (b !== 1) { phys *= b; elem *= b; } }   // ENERGY IN THE HAND (js/cardbattle.js, build 2026-11-17fs): each matching energy on it, +10% to its Secondary and, in its turn, its Ultimate   // ENERGY (js/energy.js, build 2026-11-13y): an evolved follower's cards of its own element scale the elemental part of its everyday hits and moves (not an Ultimate's or a special's)
         if (ptype === "elemental") ptype = null;   // an Elemental attack's physical quarter has no type
-        el = element || source.element || null;
+        const _ce = _cw !== undefined && source._cbMod && source._cbMod.elem ? source._cbMod.elem : null;   // (INFERNO LASH: all fire, js/cardbattle.js)
+        el = _ce || element || source.element || null;
         if (el === "none") el = null;
     } else {
         ptype = hit.type || null; player = !!hit.player;

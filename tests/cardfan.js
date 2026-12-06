@@ -216,6 +216,30 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
         same(AT.ulOrdered, true, 'ordered'); same(AT.ulHand, '', 'both hand cards spent'); same(AT.ulOn, 0, 'its own spent'); same(AT.ulBack, 'fire,ice|' + (AT.u - 2), 'taken back: the hand\'s two to the hand, its own to it');
     });
 
+    // THE NEXT ONE AND RESET (the owner, 2026-12-06: "it should automatically go to the next creature who's waiting for an order"; "a reset button [...] allowing you to redo what they do";
+    // then "they need to be on the side. And it just needs to be a little refresh icon")
+    const RS = realPage('dev&testchamber&engine=3d&battles=cards&instinct', BATTLE(`
+    var sq = _cb.squad, n = sq.length, i1 = 1 % n, f1 = sq[i1], ic = function () { return QA('#cbFan .cf-reset').map(function (b) { return b.getAttribute('data-i'); }).join(); };
+    out.n = n; step(1); cardBattleScreen(); out.none = ic();
+    var ch = QA('#cbFan .cf-chip').filter(function (x) { return x.getAttribute('data-i') === String(i1); })[0]; if (ch) ch.click(); step(1); cardBattleScreen(); out.picked = _cb.popPick === f1;
+    out.ordered = cardBattlePlay(f1, 'basic', null, a); step(1); cardBattleScreen(); out.next = sq.indexOf(_cb.popPick); out.icons = ic();
+    var b = Q('#cbFan .cf-reset'), pl = b && b.closest('.cf-chip');
+    if (b && pl) { var br = b.getBoundingClientRect(), pr = pl.getBoundingClientRect(), mid = (br.top + br.bottom) / 2; out.side = br.left >= pr.right - 2 && mid > pr.top && mid < pr.bottom; out.size = Math.round(br.width) + 'x' + Math.round(br.height);
+      out.icon = !!b.querySelector('svg') && b.textContent.trim() === ''; out.bright = getComputedStyle(b).opacity === '1' && (!pl.matches('.held, .done') || getComputedStyle(pl.querySelector('.cf-w')).opacity === '0.6');
+      _cb.en.hand = ['fire', 'ice', 'fire', 'ice', 'fire']; _cb.tc.hand = ['heavy_blow', 'focus', 'seep', 'block', 'rally', 'cover']; _cb.popPick = player; if (typeof _cf !== 'undefined' && _cf) _cf.key = ''; step(1); cardBattleScreen();
+      var c0 = QA('#cbFan .cf-card')[0], b2 = Q('#cbFan .cf-reset'); out.clear = !!c0 && !!b2 && c0.getBoundingClientRect().left >= b2.getBoundingClientRect().left - 8;
+      ptr('pointerdown', [0, 0], b2); b2.click(); step(1); cardBattleScreen(); out.after = [_cb.orders.length, sq.indexOf(_cb.popPick), ic(), (typeof _cbDrag !== 'undefined' && !!_cbDrag)].join('|'); }
+    cardBattlePlay(f1, 'basic', null, a); out.end = cardBattleEndTurn(); step(1); cardBattleScreen(); out.playing = ic();`));
+    if (RS) check('THE NEXT ONE AND RESET in the fan (the owner, 2026-12-06): a plate tapped, its follower ordered, the fan shows the next; a round refresh icon, no word, at the right side of the plate of each follower with something to take back, bright on a dimmed plate, clear of the hand\'s first card; tapped (not lifted to move), all of its is taken back and it is shown; none while the orders play out', () => {
+        same(RS.threw, undefined, 'threw'); same((RS.errs || []).length, 0, 'page errors: ' + (RS.errs || []).join(' | ')); ok(RS.n >= 2, 'a squad of ' + RS.n);
+        same(RS.none, '', 'no icon before an order'); same(RS.picked, true, 'the plate tapped: it is shown'); same(RS.ordered, true, 'ordered');
+        same(RS.next, 2 % RS.n, 'the next one shown'); same(RS.icons, String(1 % RS.n), 'an icon on the ordered one\'s plate only');
+        same(RS.side, true, 'at the plate\'s right side, within its height'); same(RS.icon, true, 'a drawn icon, no word'); same(RS.bright, true, 'not dimmed with its plate'); same(RS.size, '34x34', 'its size');
+        same(RS.clear, true, 'the hand\'s first card starts right of the icon');
+        same(RS.after, '0|' + (1 % RS.n) + '||false', 'tapped: its order taken back, it shown, no icon left, nothing lifted');
+        same(RS.end, true, 'END TURN'); same(RS.playing, '', 'no icon while the orders play out');
+    });
+
     console.log('\n' + (failures ? failures + ' FAILED' : 'all passed'));
     process.exit(failures ? 1 : 0);
 })();

@@ -27,7 +27,7 @@ const CARD_FAN = {
     sink: 2,               // the middle card's foot this far below the screen's bottom (points): its name and words in sight
     pop: 70,               // shown anew: each card rises this many ms after the one before (game.html cfPop, 340 ms each)
     flipOff: [34, 14],     // THE SWITCH sits this far right and down of its place in the fan, apart from the cards it is not (points), in the screen's shadowed corner (game.html .cf-shade)
-    left: 262, right: 30,  // the room the fan leaves at the left (the squad's chips) and the right (points)
+    left: 300, right: 30,  // the room the fan leaves at the left (the squad's chips, and RESET's icon at their right side: 262 before it) and the right (points)
     tap: 8                 // a touch that moves less than this (points) is a tap: the card rises and stays up
 };
 function cardFanOn() { return typeof cardBattleDeckOn === "function" && cardBattleDeckOn() && !(typeof location !== "undefined" && /[?&]fan=off(&|$)/.test(location.search || "")); }
@@ -103,6 +103,12 @@ function _cfRoleIcon(role) {
     const cv = document.createElement("canvas"); cv.width = cv.height = 40; const g = cv.getContext && cv.getContext("2d"); if (g) g.drawImage(src, 0, 0); return cv;
 }
 function _cfEsc(t) { return String(t).replace(/[&<>"]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[m]); }
+// RESET's button (the owner, 2026-12-06: "a reset button above each follower's roster card, allowing you to redo what they do"; then, of the first look, a tab with the word over the plate:
+// "they don't need to be on top, they need to be on the side. And it just needs to be a little refresh icon", marked at the plate's right end): a round refresh icon at the right side of the
+// plate of each follower with something to take back in your planning (an order, a tactic card placed on it). Its drawing, size and showing it only then are the agent's, provisional
+// (docs/OPEN-QUESTIONS.md §2-next)
+const CF_RESET_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M19.2 12a7.2 7.2 0 1 1-2.1-5.1" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M20.6 3.4v5.4h-5.4z" fill="#fff" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+function _cfMayReset(f) { return typeof planOn === "function" && planOn() && typeof _cb !== "undefined" && !_cb.playing && !!_cb.turn && _cb.turn.who === "you" && typeof _cbHasBack === "function" && _cbHasBack(f); }
 // called by cardBattleScreen each frame with the pop-up's column as made (its chips and the one shown) and whether it is away (not your round): the fan follows it
 function cardFanSync(E, html, away) {
     if (!E || !E.scr || typeof document === "undefined" || !document.createElement) return;
@@ -112,7 +118,7 @@ function cardFanSync(E, html, away) {
     if (!_cf.el || !_cf.el.isConnected) { const el = document.createElement("div"); el.id = "cbFan"; el.addEventListener("pointerdown", _cfDown); el.addEventListener("click", _cfClick); E.scr.appendChild(el); _cf.el = el; _cf.key = ""; }
     if (_cf.el.classList) _cf.el.classList.toggle("away", !!away);
     const sq = (typeof _cb !== "undefined" && _cb.squad) || [], live = sq.map(f => f ? (typeof _cbHpShown === "function" ? _cbHpShown(f.health) : Math.round(f.health || 0)) + ":" + (typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(f).length : 0) : "").join(",");
-    const key = html + "|" + live + "|" + _cf.view + "|" + (typeof innerWidth === "number" ? innerWidth + "x" + innerHeight : "") + "|" + (typeof cubeIsOpen === "function" && cubeIsOpen() ? "open" : "") + (typeof cubePower === "function" ? cubePower() : "");
+    const key = html + "|" + live + "|" + sq.map(f => f && _cfMayReset(f) ? 1 : 0).join("") + "|" + _cf.view + "|" + (typeof innerWidth === "number" ? innerWidth + "x" + innerHeight : "") + "|" + (typeof cubeIsOpen === "function" && cubeIsOpen() ? "open" : "") + (typeof cubePower === "function" ? cubePower() : "");
     if (_cf.key === key) return; _cf.key = key; _cf.html = html; _cfBuild(html);
 }
 function _cfBuild(html) {
@@ -124,7 +130,10 @@ function _cfBuild(html) {
     if (deck.length) { const d = document.createElement("i"); d.className = "cf-deck"; d.textContent = "IN THE DECK · ENERGY " + deck[0] + (deck.length > 1 ? " · TACTICS " + deck[1] : "") + (typeof cardBattleNextTactic === "function" && cardBattleNextTactic() ? " · NEXT: " + cardBattleNextTactic() : "");   /* (STACKED DECK: the next tactic card, js/cardbattle.js) */ sq.appendChild(d); }
     for (const ch of C.querySelectorAll(".cb-chip")) {
         const f = _cfChipUnit(ch), c = ch.cloneNode(true); c.classList.add("cf-chip"); c.style.setProperty("--k", _cfChipCol(ch, f));
-        _cfPlate(c, ch, f); sq.appendChild(c);
+        _cfPlate(c, ch, f);
+        if (f && !ch.hasAttribute("data-you") && _cfMayReset(f)) { const r = document.createElement("button"); r.type = "button"; r.className = "cf-reset"; r.setAttribute("data-i", ch.getAttribute("data-i"));   // RESET, a refresh icon at its plate's right side (js/cardbattle.js cardBattleResetUnit)
+            r.innerHTML = CF_RESET_ICON; r.setAttribute("aria-label", "Reset " + String(ch.textContent || "its").trim() + "'s orders"); r.title = "RESET"; c.appendChild(r); c.classList.add("cf-resettable"); }
+        sq.appendChild(c);
     }
     el.appendChild(sq);
     // THE CARDS: the hand's (its energy cards, then its tactic cards) or the shown one's own, then the switch. Each keeps the pop-up card's class, data and colour, so it is lifted and played as that is
@@ -175,6 +184,7 @@ function _cfLayout() {
 }
 // a card touched: it rises (or, risen, comes down); then it is lifted as the pop-up's are. Let go within a few points of where it was touched, it was a tap: nothing is played
 function _cfDown(ev) {
+    if (ev.target && ev.target.closest && ev.target.closest(".cf-reset")) return;   // (RESET is a tap: its plate is not lifted to move)
     { const ch = ev.target && ev.target.closest ? ev.target.closest(".cf-chip[data-i]") : null;   // (DRAG THE ROSTER PLATE TO MOVE, js/cardbattle.js cardBattleDragUnit: pressed and moved, it is lifted; a tap stays a tap, _cfClick)
       if (ch && _cf && typeof cardBattleDragUnit === "function") { const f = _cfChipUnit(ch), x = ev.clientX, y = ev.clientY, pid = ev.pointerId;
         const mv = e => { if (pid !== undefined && e.pointerId !== pid) return; if (Math.hypot(e.clientX - x, e.clientY - y) < CARD_FAN.tap) return; off(); if (cardBattleDragUnit(e, f, ch)) { _cf.dragged = true; } };
@@ -199,6 +209,8 @@ function cardFanFlip(to) {
 // a chip tapped: that one's cards are shown (YOU: back to your hand), as the pop-up's chips do
 function _cfClick(ev) {
     if (_cf && _cf.dragged) { _cf.dragged = false; return; }   // (the end of a plate's drag is no tap)
+    const rs = ev.target && ev.target.closest ? ev.target.closest(".cf-reset") : null;   // RESET: all of the follower's taken back, it shown to be ordered anew
+    if (rs) { const f = typeof _cb !== "undefined" && _cb.squad ? _cb.squad[+rs.getAttribute("data-i")] : null; if (f && typeof cardBattleResetUnit === "function") cardBattleResetUnit(f); if (_cf) _cf.key = ""; return; }
     const ch = ev.target && ev.target.closest ? ev.target.closest(".cf-chip") : null; if (!ch || typeof planOn !== "function" || !planOn() || typeof _cb === "undefined" || _cb.playing) return;
     if (ch.hasAttribute("data-you")) { if (typeof cardBattleDeckOn === "function" && cardBattleDeckOn() && typeof player !== "undefined" && player) {
         const shown = typeof _cbEls !== "undefined" && _cbEls && _cbEls.popF === player;
@@ -241,7 +253,7 @@ function _cfMayPlay(f, kind, id, live, list) {
 // enemy its basic hit can strike. Other cards: none (they need no enemy)
 function _caTcFoes(f, C, live) {
     if (!C) return [];
-    if (C.target) return live.filter(e => C.reach ? _cbCanHit(f, e, "basic", null) : C.range ? _cbHexDist(f, e) <= C.range : C.contagion ? e.toxicWeakened > 0 || e.poisoned > 0 : true);
+    if (C.target) return live.filter(e => (C.reach ? _cbCanHit(f, e, "basic", null) : C.range ? _cbHexDist(f, e) <= C.range : C.contagion ? e.toxicWeakened > 0 || e.poisoned > 0 : true) && (!C.phase || (typeof _cbPhaseMate === "function" && !!_cbPhaseMate(f, e, live))));   // (PHASE SWAP: a second enemy to trade with)
     if (C.attack) return live.filter(e => _cbCanHit(f, e, "basic", null));
     return [];
 }

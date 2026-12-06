@@ -12,6 +12,12 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: After an order the next follower is shown; RESET takes a follower's plan back (2026-12-06, build `2026-11-17hx`, branch `claude/friendly-thompson-w581x0`)
+- **The owner:** "when you've selected a move for a creature, it should automatically go to the next creature who's waiting for an order"; "a reset button above each follower's roster card, allowing you to redo what they do, and their move gets put last in the queue of all the moves of the turn, in which it should always be whichever gets ordered first gets performed first"; then "they need to be on the side. And it just needs to be a little refresh icon".
+- **Rule:** in the planned turn an order given to the follower shown moves the fan to the next with no order (then to one with a point left; else it stays). A refresh icon at the right side of a follower's plate, while it has something to take back, takes back all of its orders and the tactic cards placed on it, the newest first; it is shown again, and its next order is the queue's last. The queue plays in the order given (as before).
+- **The agent's, provisional:** the second pass, RESET taking the tactic cards too, the icon's look, the fan's left edge (300, was 262); the fan only.
+- **Canonical:** `INSTINCT-BATTLES.md` §9.19; `OPEN-QUESTIONS.md` §2-next. **Code:** `js/cardbattle.js` (`_cbAdvance`, `cardBattleResetUnit`, `_cbClashBack`, `_cbSeq`), `js/cardfan.js`, `game.html`. **Status:** implemented; verified by `tests/cardbattle.js` and `tests/cardfan.js`.
+
 ## DECISION: The hex floor's floodlight towers, sentry turrets and corner cooling units taken out (2026-12-06, build `2026-11-17hw`, branch `claude/hex-cleanup`)
 - **The owner:** "clean up the facility in the main hallway. There's like freaking crap everywhere"; the hex floor; of floodlights, vending/coolers/bins, plants and sentries: "Floodlight towers, Sentry turrets".
 - **Then:** the Server Room's corner cooling units, "weird boxes ... totally messed up with their geometry": "Remove them".
@@ -4460,27 +4466,27 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Supersedes: `INSTINCT-BATTLES.md` rule 15's action points and its "a tactic card [...] takes effect at once" for the eleven ACTION cards that are not blocks; FAST's second action point.
 - Answered next: the secondary costs energy as today; an attack's own effect at a basic chance ("It should be that basic 15 or 25% chance"); Instinct level 5 gives nothing; SLOWED moves fewer hexes and keeps its turn.
 - Open: which attack is 15% and which 25%; the forms' table; how far FAST moves.
-- Affected (to build): `js/cardbattle.js`, `js/cardfan.js`, `js/decks.js`, `js/circuit.js`, the cards' faces; `INSTINCT-BATTLES.md` §9.19, `FACILITY-CIRCUIT.md` §4.
+- Affected (to build): `js/cardbattle.js`, `js/cardfan.js`, `js/decks.js`, `js/circuit.js`, the cards' faces; `INSTINCT-BATTLES.md` §9.23, `FACILITY-CIRCUIT.md` §4.
 - Status: Designed in part.
 
 ## DECISION: Field spells, a Mage's lasting card for the whole battlefield; Brawlers' self-buffs and Technicians' team buffs to come (2026-12-06, recorded on branch `claude/zen-cerf-3m8mq5`; nothing built)
 - Context: the owner asked for "another type of card that sets up like a permanent effect on the battlefield [...] for both players [...] very specific".
 - Decision (the owner's, question boxes): Mages create field spells; one at a time, a new one replaces it; playing one is the follower's turn; a first set drafted one per element. Brawlers' self-buffs and Technicians' team buffs or map utilities are the same idea for the other classes, not yet thought through.
 - The agent's, provisional: the draft's eight cards, their names and numbers; a discount never below 0; a field spell shown as a banner over the battle.
-- Affected (to build): `js/cardbattle.js`, `js/decks.js`, the card faces; `INSTINCT-BATTLES.md` §9.20, `FIELD-SPELLS-DRAFT.md`.
+- Affected (to build): `js/cardbattle.js`, `js/decks.js`, the card faces; `INSTINCT-BATTLES.md` §9.24, `FIELD-SPELLS-DRAFT.md`.
 - Status: Designed in part; the set Proposed.
 
 ## DECISION: The card readability mock-up approved in direction (2026-12-06, recorded on branch `claude/zen-cerf-3m8mq5`; nothing built)
 - Context: the card readability proposal (`CARD-READABILITY.md`, boards in `design/cards/readability/`) shown to the owner.
 - Decision (the owner's): "I like that mock-up version of the cards that involve the easy-to-read language."
 - The agent's reading: the boards as drawn are the look to build (flat, the type band across the top, words with small icons, an upright sans body, the plain rewrites); its open choices taken as shown unless the owner says otherwise.
-- Affected (to build, after MODIFY/ACTION): a shared card face for every card (`CARD-READABILITY.md` §build plan), `INSTINCT-BATTLES.md` §9.19 build C.
+- Affected (to build, after MODIFY/ACTION): a shared card face for every card (`CARD-READABILITY.md` §build plan), `INSTINCT-BATTLES.md` §9.23 build C.
 - Status: Designed (approved direction); not built.
 
 ## DECISION: RESONANCE, the name of the lasting cards (2026-12-06, recorded on branch `claude/zen-cerf-3m8mq5`; nothing built)
 - Context: field spells (a Mage's), a Brawler's self-buff and a Technician's team buff are one kind of lasting card; the owner asked for its name.
 - Decision (the owner's, of four the agent offered: AURA, RESONANCE, PROTOCOL, FIXTURE): **RESONANCE**. The third card type beside MODIFY and ACTION, its name in the card's top band.
 - The agent's, provisional: "field spell" kept as the plain word for a Mage's RESONANCE; the band's colour decided with the card faces.
-- Affected: `FIELD-SPELLS-DRAFT.md`, `INSTINCT-BATTLES.md` §9.20; later `js/decks.js` (`tacticType`, `TACTIC_TYPE_WORDS`), the card faces.
+- Affected: `FIELD-SPELLS-DRAFT.md`, `INSTINCT-BATTLES.md` §9.24; later `js/decks.js` (`tacticType`, `TACTIC_TYPE_WORDS`), the card faces.
 - Status: Decided (the name); the cards Designed in part, not built.
 

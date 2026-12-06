@@ -26,7 +26,7 @@ let decks = [];         // the run's decks
 let deckInUse = 0;      // which of them a battle draws from
 function decksInGame() { return typeof CARD_BATTLE !== "undefined" && !!CARD_BATTLE && CARD_BATTLE.deck === true; }
 function tacticIds() { const ids = Object.keys(TACTIC_START); return typeof CARD_CHANCE !== "undefined" ? ["block"].concat(Object.keys(CARD_CHANCE)) : ids; }   // (BLOCK first, then the chance cards in the game's order, step 5's among them)
-// CARD TYPES (the owner, 2026-12-06, docs/INSTINCT-BATTLES.md §9.19: "modify cards will modify one of the attacks, while action will take a whole action point"; the sort approved, "Yes, use this sort"):
+// CARD TYPES (the owner, 2026-12-06, docs/INSTINCT-BATTLES.md §9.23: "modify cards will modify one of the attacks, while action will take a whole action point"; the sort approved, "Yes, use this sort"):
 // MODIFY, an attack card's twist, goes on one of a follower's attacks (any, you pick; they stack); ACTION is the follower's one thing that turn (BLOCK and the blocks too); ACT TWICE (QUICK STEP,
 // ADRENALINE, DOUBLE TIME) gives it a second turn ("Keep them as rare 'act twice'"). The words and colours the agent's, provisional.
 const TACTIC_TYPE_WORDS = { modify: "MODIFY", action: "ACTION", twice: "ACT TWICE" };

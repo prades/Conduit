@@ -663,6 +663,13 @@ Nothing market-related is open: the eight questions above were all answered. (Wh
 6. **The 2D game** (`?engine=2d`): the 3D game only (the agent's reading, provisional: the 2D game as it was, no combo word there either).
 7. **New, the agent's numbers** (provisional): the combo word's size and life, one word a combo a target every 20 frames, the flash's 40 frames, the looks' sizes and speeds.
 
+### 2-next. The next one, and RESET (the owner, 2026-12-06: "it should automatically go to the next creature who's waiting for an order"; "a reset button [...] allowing you to redo what they do"; "a little refresh icon" at the plate's side; `INSTINCT-BATTLES.md` §9.19): built in `2026-11-17hx`, these the agent's, provisional
+1. **A follower with a second action point** (FAST, ADRENALINE, DOUBLE TIME, QUICK STEP): after its first order the fan moves on to one with no order yet, and comes back to it when every one has its order. Or should it stay on it until both are given?
+2. **The order of looking:** the next after the one ordered, round to the top (not always from the top of the squad).
+3. **RESET takes back the tactic cards placed on it too**, not only its orders (energy attached to it stays). Or orders only?
+4. **The icon:** a circular arrow in a dark round button, ringed in the follower's colour, 34 points, shown only while there is something to take back. **The fan** now starts a little further right (300 points from the left, was 262) to leave the icons clear of the hand's first card.
+5. **Only in the fan:** `?fan=off` (the old pop-up) has no icon.
+
 ### 2-trick. Trick cards (the owner's idea, 2026-12-06; `FACILITY-CIRCUIT.md` §0, The Underground, TRICK CARDS): noted, not designed
 1. **Where:** which junctions take a follower (the water valve is the owner's example); only in The Underground's sewer map, or upstairs too?
 2. **Which tricks,** and what each costs in Instinct (0 to 3); is each junction's trick its own, or does it depend on the follower left there (its element, its class)?

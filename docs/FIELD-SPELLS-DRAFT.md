@@ -5,7 +5,7 @@
 - **Who makes what** (the owner, asked for the type's name): "the [Mages] will create field spells, the brawler's can set up a buff for themselves, and the technicians can do buffs for their team or set up utility on the map, which I haven't thought about yet." *(The speech-to-text wrote "majors"; read as Mages.)* So a **field spell is a Mage's card**; the Brawlers' self-buffs and the Technicians' team buffs and map utilities are the same idea for the other classes, **not drafted yet** (open).
 
 ## The card type's name: RESONANCE
-- **A RESONANCE card** is the lasting kind of card, the third type beside MODIFY and ACTION (`INSTINCT-BATTLES.md` §9.19) (the owner, 2026-12-06, asked for "a new name for these permanent cards that create a field spell or a permanent buff for the follower", of AURA, RESONANCE, PROTOCOL and FIXTURE: **"RESONANCE"**). Its name goes in the band across the top of the card, as MODIFY's and ACTION's do (`CARD-READABILITY.md`).
+- **A RESONANCE card** is the lasting kind of card, the third type beside MODIFY and ACTION (`INSTINCT-BATTLES.md` §9.23) (the owner, 2026-12-06, asked for "a new name for these permanent cards that create a field spell or a permanent buff for the follower", of AURA, RESONANCE, PROTOCOL and FIXTURE: **"RESONANCE"**). Its name goes in the band across the top of the card, as MODIFY's and ACTION's do (`CARD-READABILITY.md`).
 - It covers all three classes' lasting cards: **a Mage's RESONANCE is a field spell** (the whole battlefield, both sides: the set below); **a Brawler's is a buff on itself**; **a Technician's is a buff for its team, or a utility on the map** (both still to draft).
 - *The agent's, provisional:* the band's colour (MODIFY orange, ACTION gold, ACT TWICE violet; RESONANCE perhaps the crystal cyan of the lab) waits for the card faces (build C). "Field spell" stays as the plain word for a Mage's RESONANCE.
 
@@ -14,7 +14,7 @@
 2. **It typically costs 2 energy of one element** (its own).
 3. **It powers up one kind of creature, or lowers the energy one kind of card costs**, and is very specific.
 4. **One field spell at a time** ("One; a new one replaces it"): another, played by either side, takes its place.
-5. **Playing one is the Mage's turn** ("Yes, it's the follower's turn"), as an ACTION card is (`INSTINCT-BATTLES.md` §9.19).
+5. **Playing one is the Mage's turn** ("Yes, it's the follower's turn"), as an ACTION card is (`INSTINCT-BATTLES.md` §9.23).
 6. It lasts the battle, unless replaced (the owner's "permanent").
 
 *The agent's readings, provisional:* a discount never takes a cost below 0; "attacks do more" is every attack (primary, secondary, Ultimate) of the creatures it names, both sides'; any Mage may play any element's field spell if it can pay 2 of that element (the class rule of the vetting, "+1 for others", would make it 3 for a Brawler or a Technician); a field spell is shown over the battle as a banner with its name and what it does.
@@ -49,6 +49,7 @@
 - The names WARP FIELD and RIPTIDE CURRENT are the agent's (the options' own); every number the owner's where quoted, else as drafted.
 
 ## Open
+- **A name taken twice:** STATIC FIELD (FS2 here, electric's field spell) is also the name of one of the thirty new tactic cards built in `2026-11-17hz` (`TACTIC-SET-2-DRAFT.md`, electric). One of them needs another name (the owner's call).
 - Core's field spell (skipped: the options were core creatures +35%, every basic hit +15%, every creature 1 more hex).
 - The Brawlers' self-buffs and the Technicians' team buffs and map utilities (the owner: "which I haven't thought about yet").
 - Whether a field spell can be taken back in your round (as a tactic card can, `INSTINCT-BATTLES.md` §9.18's refund).

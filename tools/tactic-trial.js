@@ -86,7 +86,7 @@ const rd = rel => fs.readFileSync(path.join(ROOT, rel), 'utf8');
     const out = [], defs = J('CARD_CHANCE');
     for (const id of CARDS) {
         const C = defs[id], w = C.elOnly === 'toxic' ? 2 : who(C), o = { who: w };
-        if (C.elOnly === 'toxic') o.toxic = true; if (C.cond === 'status' || C.linger) o.pre = [[0, 'soak', 2], [0, 'poison', 2]]; if (C.contagion) o.pre = [[0, 'poison', 2]]; if (C.wash) o.preSelf = true; if (C.virulent) o.rounds = C.virulent + 1;
+        if (C.elOnly === 'toxic') o.toxic = true; if (C.cond === 'status' || C.linger) o.pre = [[0, 'soak', 2], [0, 'poison', 2]]; if (C.contagion) o.pre = [[0, 'poison', 2]]; if (C.cond === 'burned') o.pre = [[0, 'burning', 2]]; if (C.cond === 'slowed') o.pre = [[0, 'slowed', 2]];   /* (THE NEXT SET, 2026-12-06: FLASHPOINT on a burned enemy, SHATTER on a slowed one) */ if (C.wash) o.preSelf = true; if (C.virulent) o.rounds = C.virulent + 1;
         const runs = C.knock ? [Object.assign({ rnd: 0.1 }, o), Object.assign({ rnd: 0.9 }, o)] : [o];
         const R = runs.map(x => trial(id, x)), b = (C.elOnly === 'toxic' ? base.t : base[w]);
         if (C.cond === 'status') R.push(trial(id, { who: w }));   // (FESTER on an enemy with no status too)
