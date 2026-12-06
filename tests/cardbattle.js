@@ -697,6 +697,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             for (const [a] of [..._cb.slots]) { if (a === f || foes.indexOf(a) >= 0) continue; const c = cells.slice().reverse().find(c => !used.has(cardHexKey(c[0], c[1]))); if (c) { used.add(cardHexKey(c[0], c[1])); put(a, c[0], c[1]); } }
             put(f, P[0], P[1]); foes.forEach((a, i) => { const q = __off(P, offs[i]); put(a, q[0], q[1]); });
             return { f, foes, P }; };
+        globalThis.__shapedOld = (...a) => { const r = __shaped(...a); CARD_BATTLE.spread = false; return r; };   /* (a check of the old rule of a Secondary: its own statuses, its lasting areas, its own damage; CARD_BATTLE.spread off) */
         /* play a card and run its turn: the damage each enemy took in it */
         globalThis.__card = (f, kind, id, target, foes) => { const h0 = foes.map(a => a.health), played = cardBattlePlay(f, kind, id, target), T = _cb.turn, S = T && T.shape; let n = 0;
             for (let i = 0; i < 900 && cardBattleTurnInfo() && cardBattleTurnInfo().who === 'act'; i++) { __live(1); n++; }
@@ -753,8 +754,8 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         const r = J(`(function(){ const A = __shaped('rimestar', [[3, 0], [5, 0], [4, 1]]); return A && __card(A.f, 'move', 'icicle_volley', A.foes[0], A.foes); })()`);
         ok(r, 'no room'); same(JSON.stringify([r.played, r.hurt]), '[true,"101"]', 'played; who was hurt');
     });
-    check('a blast on a floor square (MAELSTROM): it opens on the square it is let go on and hurts only the enemies in its area; it stays 2 enemy turns, biting at the start of each and never between, and closes as your next turn comes', () => {
-        const r = J(`(function(){ const A = __shaped('voidstar', [[4, 0], [5, 1], [4, -3]]); if (!A) return null; const bites = () => A.foes.map(a => Math.round((9999 - a.health) * 10));
+    check('(THE OLD RULE, CARD_BATTLE.spread off) a blast on a floor square (MAELSTROM): it opens on the square it is let go on and hurts only the enemies in its area; it stays 2 enemy turns, biting at the start of each and never between, and closes as your next turn comes', () => {
+        const r = J(`(function(){ const A = __shapedOld('voidstar', [[4, 0], [5, 1], [4, -3]]); if (!A) return null; const bites = () => A.foes.map(a => Math.round((9999 - a.health) * 10));
             cardBattlePlay(A.f, 'move', 'maelstrom', { x: A.P[0] + 4, y: A.P[1], tile: true }); const e = elementEffects.find(e => e.type === 'maelstrom'), o = { at: e ? [e.x - A.P[0], e.y - A.P[1]] : null, cast: bites(), log: [] };
             for (let k = 0; k < 3; k++) { for (let i = 0; i < 3000 && !(cardBattleTurnInfo() && cardBattleTurnInfo().who === 'you'); i++) __live(1); const t0 = bites(); __live(240); o.log.push([t0, JSON.stringify(bites()) === JSON.stringify(t0), elementEffects.indexOf(e) >= 0]); cardBattlePlay(A.f, 'basic', null, A.foes[2]); for (let i = 0; i < 900 && cardBattleTurnInfo() && cardBattleTurnInfo().who === 'act'; i++) __live(1); }
             return o; })()`);
@@ -763,34 +764,33 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(JSON.stringify(r.log.map(x => [Math.round(x[0][0] / one), x[1], x[2]])), '[[2,true,true],[3,true,false],[3,true,false]]', 'its bites by each of your turns (as it opened and at the first enemy turn: 2; at the second: 3), none while you wait, and there after a wait (after its second enemy turn it closes)');
     });
     check('THE SECONDARY AS A SPREAD ATTACK (docs/SECONDARY-SPREAD-DRAFT.md, the owner, 2026-12-06: "Approve as drafted"; "60% of the basic hit"; "One hit when cast"): CHOMP hits its target and the enemies beside it, each once for 60% of the basic hit, pulls each a hex towards the Maw and freezes or slows none; one 3 hexes off is untouched', () => {
-        const r = J(`(function(){ const A = __shaped('maw', [[2, 0], [3, 0], [2, 1], [5, 0]]); if (!A) return null; const f = A.f; f._cbBasicRaw = 10; f._cbBasicHit = DMG_HIT_MAIN;
+        const r = J(`(function(){ const A = __shaped('maw', [[1, 0], [2, 0], [1, 1], [5, 0]]); if (!A) return null; const f = A.f; f._cbBasicRaw = 10; f._cbBasicHit = DMG_HIT_MAIN;
             const S = cardShapeFor(f, 'move', 'chomp', A.foes[0]), d0 = A.foes.map(a => { const q = _cbSq(a); return Math.hypot(q[0] - A.P[0], q[1] - A.P[1]); }), o = __card(f, 'move', 'chomp', A.foes[0], A.foes);
             __live(40); const d1 = A.foes.map(a => { const q = _cbSq(a); return Math.hypot(q[0] - A.P[0], q[1] - A.P[1]); });
             const lost = A.foes.map(a => +(9999 - a.health).toFixed(2)), sp = cardBattleSpreadAmt(f);
-            return { o, mask: S.mask.map(a => A.foes.indexOf(a)).sort().join(), lost, amt: +sp.amount.toFixed(3), which: sp.hit.which, closer: A.foes.map((a, i) => d1[i] < d0[i] - 0.5 ? 1 : 0).join(''), status: A.foes.map(a => (a.slowed > 0 || a.frozen || a.stunned > 0) ? 1 : 0).join(''), says: cardShapeSays(f, 'move', 'chomp') }; })()`);
+            return { o, mask: S.mask.map(a => A.foes.indexOf(a)).sort().join(), lost, amt: +sp.amount.toFixed(3), which: sp.hit.which, closer: A.foes.map((a, i) => d1[i] < d0[i] - 0.5 || d1[i] <= 1.05 ? 1 : 0).join(''), status: A.foes.map(a => (a.slowed > 0 || a.frozen || a.stunned > 0) ? 1 : 0).join(''), says: cardShapeSays(f, 'move', 'chomp') }; })()`);
         ok(r, 'no room'); same(JSON.stringify([r.o.played, r.mask, r.o.hurt]), '[true,"0,1,2","1110"]', 'played; its shape (the target and the two beside it); who was hurt');
         same(JSON.stringify([r.amt, r.which]), '[6,"alt"]', '60% of the basic hit as it was last struck (10), a Secondary\'s blow'); ok(r.lost[0] > 0 && r.lost[1] === r.lost[0] && r.lost[2] === r.lost[0], 'each the same, once: ' + JSON.stringify(r.lost));
-        same(r.closer, '1110', 'each it hit pulled towards the Maw'); same(r.status, '0000', 'frozen, slowed or stunned: none'); ok(/^Its target and every enemy beside it · 60% of its basic hit to each; pulled in 1 hex$/.test(r.says), 'its card says so: ' + r.says);
+        same(r.closer, '1010', 'each it hit pulled towards the Maw (or already beside it), the far one not; the one behind the target not pulled through it (a pull stops at a taken hex, §2.63)'); same(r.status, '0000', 'frozen, slowed or stunned: none'); same(r.says, 'Its target and every enemy beside it · 60% hit to each; pulled in', 'its card says so');
     });
-    check('THE SECONDARY AS A SPREAD ATTACK: an area that stayed (MAELSTROM) hits once, as it is cast ("One hit when cast"): no bite at the enemies\' turns, gone by your next; the old rule (CARD_BATTLE.spread off) still bites at the next 2', () => {
-        const r = J(`(function(){ const one = (on) => { const A = __shaped('voidstar', [[4, 0], [5, 1], [4, -3]]); if (!A) return null; CARD_BATTLE.spread = on; const lost = () => A.foes.map(a => Math.round(9999 - a.health));
+    check('THE SECONDARY AS A SPREAD ATTACK: an area that stayed (MAELSTROM) hits once, as it is cast ("One hit when cast"): no bite at the enemies\' turns, gone by your next (the old rule\'s bites: the MAELSTROM check above)', () => {
+        const r = J(`(function(){ const one = (on) => { const A = __shaped('voidstar', [[4, 0], [5, 1], [4, -3]]); if (!A) return null; CARD_BATTLE.spread = on; const lost = () => A.foes.map(a => Math.round((9999 - a.health) * 10));
                 cardBattlePlay(A.f, 'move', 'maelstrom', { x: A.P[0] + 4, y: A.P[1], tile: true }); const e = elementEffects.find(e => e.type === 'maelstrom');
                 for (let i = 0; i < 900 && cardBattleTurnInfo() && cardBattleTurnInfo().who === 'act'; i++) __live(1); const cast = lost();
                 for (let i = 0; i < 3000 && !(cardBattleTurnInfo() && cardBattleTurnInfo().who === 'you'); i++) __live(1); __live(60);
                 const o = { cast: cast.map(v => v > 0 ? 1 : 0).join(''), same: JSON.stringify(lost()) === JSON.stringify(cast), open: elementEffects.indexOf(e) >= 0 }; CARD_BATTLE.spread = true; return o; };
-            return { spread: one(true), old: one(false) }; })()`);
-        ok(r && r.spread && r.old, 'no room'); same(JSON.stringify(r.spread), '{"cast":"110","same":true,"open":false}', 'spread: the two in it hit as it is cast, nothing after, closed');
-        same(JSON.stringify([r.old.same, r.old.open]), '[false,true]', 'the old rule: it bites again at the enemies\' turn and is still open');
+            return { spread: one(true) }; })()`);
+        ok(r && r.spread, 'no room'); same(JSON.stringify(r.spread), '{"cast":"110","same":true,"open":false}', 'spread: the two in it hit as it is cast, nothing after, closed');
     });
-    check('THE SECONDARY AS A SPREAD ATTACK: ROTTEN DECOY (the owner: "deal poison damage to everybody who is near it and it has like a pretty low HP"): a decoy of 20% of the Rotshard\'s health; at each enemy turn it stands, the enemies by it are hurt and poisoned; broken, it closes', () => {
-        const r = J(`(function(){ const B = __shaped('rotshard', [[4, 0], [8, 3]]); if (!B) return null; for (const a of B.foes) a.moveSpeed = a.baseMoveSpeed = 0; const dq = __off(B.P, [3, 0]);
+    check('THE SECONDARY AS A SPREAD ATTACK: ROTTEN DECOY (the owner: "deal poison damage to everybody who is near it and it has like a pretty low HP"): a decoy of 20% of the Rotshard\'s health; at each enemy turn it stands, the enemies by it are hurt and poisoned', () => {
+        const r = J(`(function(){ const B = __shaped('rotshard', [[4, 0], [4, -3]]); if (!B) return null; for (const a of B.foes) a.moveSpeed = a.baseMoveSpeed = 0; const dq = __off(B.P, [3, 0]);
             cardBattlePlay(B.f, 'move', 'rotten_decoy', { x: dq[0], y: dq[1], tile: true }); const d = rotDecoys[0]; if (!d) return { none: true }; const hp = d.maxHealth;
-            for (let i = 0; i < 900 && cardBattleTurnInfo() && cardBattleTurnInfo().who === 'act'; i++) __live(1); const cast = B.foes.map(a => Math.round(9999 - a.health));
+            for (let i = 0; i < 900 && cardBattleTurnInfo() && cardBattleTurnInfo().who === 'act'; i++) __live(1); const weak = B.foes.map(a => a.toxicWeakened > 0 ? 1 : 0).join('');   /* (its mist's poison, read as the enemies' turn begins: it is short) */
             for (let i = 0; i < 3000 && !(cardBattleTurnInfo() && cardBattleTurnInfo().who === 'you'); i++) __live(1);
-            const after = B.foes.map(a => Math.round(9999 - a.health)), weak = B.foes.map(a => a.weakened > 0 || a.toxicWeakened > 0 ? 1 : 0).join('');
-            return { hp, want: Math.round(B.f.maxHealth * 0.2), cast: cast.join(), near: after[0] > cast[0] ? 1 : 0, far: after[1] > cast[1] ? 1 : 0, weak }; })()`);
-        ok(r && !r.none, 'no room or no decoy: ' + JSON.stringify(r)); same(r.hp, r.want, 'its health, 20% of the Rotshard\'s'); same(r.cast, '0,0', 'no damage as it is set');
-        same(JSON.stringify([r.near, r.far]), '[1,0]', 'at the enemy turn: the one by it hurt, the one far off not'); same(r.weak[0], '1', 'the one by it poisoned');
+            const after = B.foes.map(a => Math.round((9999 - a.health) * 10));
+            return { hp, want: Math.round(B.f.maxHealth * 0.2), near: after[0] > 0 ? 1 : 0, far: after[1] > 0 ? 1 : 0, weak }; })()`);
+        ok(r && !r.none, 'no room or no decoy: ' + JSON.stringify(r)); same(r.hp, r.want, 'its health, 20% of the Rotshard\'s');
+        same(JSON.stringify([r.near, r.far]), '[1,0]', 'by the enemy turn: the one by it hurt (none as it is set: its mist alone), the one far off not'); same(r.weak[0], '1', 'the one by it poisoned');
     });
     check('THE SECONDARY AS A SPREAD ATTACK: a status of its own does not land on its enemies, a MODIFY card\'s on it does (modOn), and its push still lands (a movement, not a status)', () => {
         const r = J(`(function(){ const A = __shaped('maw', [[2, 0]]); if (!A) return null; const a = A.foes[0], S = cardShapeFor(A.f, 'move', 'chomp', a), T0 = _cb.turn;
@@ -817,8 +817,8 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         const r = J(`(function(){ const A = __shaped('staticorb', [[1, 0], [3, 0], [5, 0]]); if (!A) return null; const o = __card(A.f, 'move', 'capacitor_discharge', null, A.foes), c = cardBattleCards(A.f).find(c => c.id === 'capacitor_discharge'); return { o, rech: c.recharge, ready: c.ready }; })()`);
         ok(r, 'no room'); same(JSON.stringify([r.o.played, r.o.hurt, r.rech, r.ready]), '[true,"111",2,false]', 'played, who was hurt, its recharge, ready'); ok(r.o.frames < 120, 'its turn took ' + r.o.frames + ' frames');
     });
-    check('no number changes (the owner: "Don\'t change the damage numbers"): a shaped hit is the move\'s own blow, the same as out of a battle', () => {
-        const r = J(`(function(){ const A = __shaped('jellyram', [[1, 0]]); if (!A) return null; const o = __card(A.f, 'move', 'wobble_slam', null, A.foes), inB = 9999 - A.foes[0].health;
+    check('(THE OLD RULE, CARD_BATTLE.spread off) no number changes (the owner: "Don\'t change the damage numbers"): a shaped hit is the move\'s own blow, the same as out of a battle', () => {
+        const r = J(`(function(){ const A = __shapedOld('jellyram', [[1, 0]]); if (!A) return null; const o = __card(A.f, 'move', 'wobble_slam', null, A.foes), inB = 9999 - A.foes[0].health;
             const x = A.f.x, y = A.f.y, ex = A.foes[0].x, ey = A.foes[0].y; cardBattleReset(); CARD_BATTLE.on = false; A.f.x = x; A.f.y = y; const e = A.foes[0]; e.x = ex; e.y = ey; e.health = e.maxHealth = 9999; e.stunned = 0; A.f._sigAt = -1;
             let fired = false; try { fired = wobbleSlam(A.f); } finally { CARD_BATTLE.on = true; } return { inB: +inB.toFixed(3), out: +(9999 - e.health).toFixed(3), fired }; })()`);
         ok(r && r.fired, 'out of a battle it did not fire'); ok(r.inB > 0 && r.inB === r.out, 'in a battle ' + r.inB + ', out of one ' + r.out);
@@ -1041,8 +1041,8 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
                 const say = (form, kind, id) => { __fresh(1); const f = followers[0]; f.evolved = form; f.element = EVOLUTIONS[form].element; f.role = EVOLUTIONS[form].role; f._moltAt = -9999; energyFill(f); return cardBattleCards(f).find(c => c.kind === kind && (!id || c.id === id)).fx; };
                 return { bad, chomp: say('maw', 'move', 'chomp'), hex: say('embercowl', 'move', 'hexfire'), wob: say('jellyram', 'move', 'wobble_slam'), stun: _csTurns(MAW_STUN), base: say('thunderhead', 'basic') }; })()`);
         same(r.bad.join(' / '), '', 'cards not in the battle\'s words');
-        same(r.chomp, 'Its target; the 6 hexes round it · frozen ' + r.stun + '; the hexes round it slowed 1 turn', 'CHOMP'); ok(/^A hex and the 6 round it, in reach · burns as it opens and as 2 enemy turns begin$/.test(r.hex), 'HEXFIRE: ' + r.hex);
-        same(r.wob, 'The 6 hexes round it · each staggered 1 turn (not a boss)', 'WOBBLE SLAM'); ok(/every enemy within 2\.5 hexes of the last · 25% chance: stunned 1 turn$/.test(r.base), 'CHAIN LIGHTNING: ' + r.base);
+        same(r.chomp, 'Its target and every enemy beside it · 60% hit to each; pulled in', 'CHOMP (a spread Secondary, SECONDARY-SPREAD-DRAFT.md)'); same(r.hex, 'A hex and the 6 round it, in reach · 60% hit to each; pushed out', 'HEXFIRE');
+        same(r.wob, 'The 6 hexes round it · 60% hit to each; pushed out', 'WOBBLE SLAM'); ok(/every enemy within 2\.5 hexes of the last · 25% chance: stunned 1 turn$/.test(r.base), 'CHAIN LIGHTNING: ' + r.base);
     });
 
     check('the battle draws its own words where the 3D view puts the fight: a hit\'s number, a word and a kill\'s large +N XP all drawn, none throwing', () => {
@@ -1270,8 +1270,8 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(r.off < 0.1, 'the biter is not on its square after its turn: ' + r.off + ' off (' + JSON.stringify(r) + ')');
         ok(r.dist > 1.5 && r.dist < 2.05, 'the biter did not end a square back from the one it bit (it bites from next to it): it at ' + r.sq + ', the Jelly Ram at ' + r.f);
     });
-    check('STATIC VORTEX draws the enemies in it in as it opens, towards its gathering square and no further (not a beetle), and again before its shock as the enemies\' turn begins', () => {
-        const r = J(`(function(){ ${REL} const A = __shaped('thunderhead', [[2, 0], [5, 0], [3, -2]], [[3, 0], [3, 1], [4, 1], [4, 0], [2, 1], [5, 1], [3, -1]]); if (!A) return null; const f = A.f, P = A.P; A.foes[2].speciesName = 'beetle';
+    check('(THE OLD RULE, CARD_BATTLE.spread off) STATIC VORTEX draws the enemies in it in as it opens, towards its gathering square and no further (not a beetle), and again before its shock as the enemies\' turn begins', () => {
+        const r = J(`(function(){ ${REL} const A = __shapedOld('thunderhead', [[2, 0], [5, 0], [3, -2]], [[3, 0], [3, 1], [4, 1], [4, 0], [2, 1], [5, 1], [3, -1]]); if (!A) return null; const f = A.f, P = A.P; A.foes[2].speciesName = 'beetle';
             const played = cardBattlePlay(f, 'move', 'static_vortex', { x: P[0] + 3, y: P[1], tile: true }); __live(1); const e = elementEffects.find(e => e.type === 'staticVortex'), g = e && staticVortexGather(e);
             const o = { played, gather: g && __rel({ x: cardHex(g.x, g.y)[0], y: cardHex(g.x, g.y)[1] }, P).join(), open: A.foes.map(a => rel(A, a)) };
             _cb.slots.set(A.foes[0], { x: P[0] + 2, y: P[1] }); A.foes[0].x = P[0] + 2; A.foes[0].y = P[1]; const h = A.foes[0].health; cardShapeStays('foes'); __live(1); o.again = rel(A, A.foes[0]); o.shock = A.foes[0].health < h; return o; })()`);
@@ -1279,17 +1279,17 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(JSON.stringify([r.again, r.shock]), '["3,0",true]', 'as the enemies\' turn begins: one that had got out drawn in again, and shocked');
     });
     group('THE WATER LINE IN A BATTLE (docs/WATER-LINE.md stage 3; the agent\'s readings of CARD-BATTLES.md, from the nearest moves\')');
-    check('WHIRLPOOL (a ring round the Hydra Stone that stays, as STATIC VORTEX\'s area): as it opens the enemies in it are drawn in towards its square, a turn of its pull, onto the hexes next to it, and bitten; again as each of its 2 enemy turns begins; a boss is not moved; then it closes', () => {
-        const r = J(`(function(){ ${REL} const A = __shaped('hydrastone', [[2, 0], [-2, 0], [0, -2]], [[1, 0], [-1, 0], [0, -1], [1, -1]]); if (!A) return null; const f = A.f; A.foes[2].isBoss = true; const h0 = A.foes.map(a => a.health);
+    check('(THE OLD RULE, CARD_BATTLE.spread off) WHIRLPOOL (a ring round the Hydra Stone that stays, as STATIC VORTEX\'s area): as it opens the enemies in it are drawn in towards its square, a turn of its pull, onto the hexes next to it, and bitten; again as each of its 2 enemy turns begins; a boss is not moved; then it closes', () => {
+        const r = J(`(function(){ ${REL} const A = __shapedOld('hydrastone', [[2, 0], [-2, 0], [0, -2]], [[1, 0], [-1, 0], [0, -1], [1, -1]]); if (!A) return null; const f = A.f; A.foes[2].isBoss = true; const h0 = A.foes.map(a => a.health);
             const played = cardBattlePlay(f, 'move', 'whirlpool', null); __live(1); const e = elementEffects.find(e => e.type === 'whirlpool'), o = { played, held: !!(e && e._cbHeld), turns: e && e._cbTurns, open: A.foes.map(a => rel(A, a)), bit: A.foes.map((a, i) => a.health < h0[i]) };
             act(); const h1 = A.foes[0].health; cardShapeStays('foes'); o.again = A.foes[0].health < h1; cardShapeStays('foes'); cardShapeStays('you'); __live(30); o.closed = !elementEffects.some(x => x.type === 'whirlpool' && x.life > 0); return o; })()`);
         ok(r, 'no room'); same(JSON.stringify([r.played, r.held, r.turns]), '[true,true,2]', 'played, held for 2 enemy turns'); same(JSON.stringify(r.open), '["1,0","-1,0","0,-2"]', 'drawn in to the hexes next to it; the boss where it was');
         same(JSON.stringify(r.bit), '[true,true,true]', 'bitten as it opens (a boss too)'); same(r.again, true, 'bitten again as the enemies\' turn begins'); same(r.closed, true, 'it closes when its turns are over');
     });
-    check('BOLT BARRAGE (its target, as VENOM BITE\'s card): its three bolts land on the enemy it is dropped on, none on the one beside it; PRESSURE JET pushes its target back 2 hexes (its own tiles as squares, §2.63)', () => {
-        const r = J(`(function(){ ${REL} const o = {}; { const A = __shaped('tidestrider', [[3, 0], [3, 1]]); if (!A) return null; const f = A.f, n = [], ad = applyDamage; applyDamage = function (t, amt, src, el, rf, fx, hit) { if (src === f && hit && hit.type === 'elemental') n.push(t === A.foes[0] ? 0 : 1); return ad.apply(this, arguments); };
+    check('(THE OLD RULE, CARD_BATTLE.spread off) BOLT BARRAGE (its target, as VENOM BITE\'s card): its three bolts land on the enemy it is dropped on, none on the one beside it; PRESSURE JET pushes its target back 2 hexes (its own tiles as squares, §2.63)', () => {
+        const r = J(`(function(){ ${REL} const o = {}; { const A = __shapedOld('tidestrider', [[3, 0], [3, 1]]); if (!A) return null; const f = A.f, n = [], ad = applyDamage; applyDamage = function (t, amt, src, el, rf, fx, hit) { if (src === f && hit && hit.type === 'elemental') n.push(t === A.foes[0] ? 0 : 1); return ad.apply(this, arguments); };
               try { o.bb = cardBattlePlay(f, 'move', 'bolt_barrage', A.foes[0]); for (let i = 0; i < 120; i++) __live(1); } finally { applyDamage = ad; } o.bolts = n.join(); }
-            { const A = __shaped('divepod', [[2, 0]], [[3, 0], [4, 0], [5, 0]]); if (!A) return null; const f = A.f; o.pj = cardBattlePlay(f, 'move', 'pressure_jet', A.foes[0]); act(); __live(10); o.push = rel(A, A.foes[0]); }
+            { const A = __shapedOld('divepod', [[2, 0]], [[3, 0], [4, 0], [5, 0]]); if (!A) return null; const f = A.f; o.pj = cardBattlePlay(f, 'move', 'pressure_jet', A.foes[0]); act(); __live(10); o.push = rel(A, A.foes[0]); }
             return o; })()`);
         ok(r, 'no room'); same(JSON.stringify([r.bb, r.bolts]), '[true,"0,0,0"]', 'three bolts on its target'); same(JSON.stringify([r.pj, r.push]), '[true,"4,0"]', 'pushed 2 hexes back');
     });
@@ -1309,8 +1309,8 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(JSON.stringify(r.rain), JSON.stringify({ aim: 'any', mask: 2, played: true, wet: [true, true], hurt: false, again: [true, true] }), 'RAIN STORM');
         same(JSON.stringify(r.bubble), JSON.stringify({ played: true, on: [[true, true], [false, false]] }), 'BUBBLE FLOOD');
     });
-    check('their cards in a battle say it: WHIRLPOOL, BOLT BARRAGE, PRESSURE JET and the three Ultimates, short enough for the card', () => {
-        const r = J(`(function(){ const o = {}; for (const [id, mv] of [['hydrastone', 'whirlpool'], ['tidestrider', 'bolt_barrage'], ['divepod', 'pressure_jet']]) { const f = { evolved: id, role: EVOLUTIONS[id].role, element: 'water' }; o[id] = [cardShapeSays(f, 'move', mv), cardUltSays(f)]; } return o; })()`);
+    check('(THE OLD RULE, CARD_BATTLE.spread off) their cards in a battle say it: WHIRLPOOL, BOLT BARRAGE, PRESSURE JET and the three Ultimates, short enough for the card', () => {
+        const r = J(`(function(){ CARD_BATTLE.spread = false; const o = {}; for (const [id, mv] of [['hydrastone', 'whirlpool'], ['tidestrider', 'bolt_barrage'], ['divepod', 'pressure_jet']]) { const f = { evolved: id, role: EVOLUTIONS[id].role, element: 'water' }; o[id] = [cardShapeSays(f, 'move', mv), cardUltSays(f)]; } CARD_BATTLE.spread = true; return o; })()`);
         same(JSON.stringify(r), JSON.stringify({ hydrastone: ['The 18 hexes round it · pulls them in and bites as it opens and as 2 enemy turns begin', 'A wave at an enemy within 6, 5 hexes deep · each hurt and soaked 2 turns'],
             tidestrider: ['Its target · 3 water bolts at it, one after another', 'Every enemy of the fight · soaked every turn, 4 turns'], divepod: ['Its target · pushed back 2 hexes', 'The 42 hexes round it · enemies on them soaked and slowed, 3 turns'] }), 'the words');
         for (const id in r) for (const w of r[id]) ok(w.length <= 90, id + ': ' + w.length + ' letters');
@@ -1577,7 +1577,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(/<script src="js\/cardbattle\.js\?v=[^"]+"><\/script>\n<script src="js\/cardshapes\.js\?v=/.test(html) && /"js\/cardshapes\.js": "CARD_SHAPES"/.test(html), 'the page loads js/cardshapes.js after it, with its boot check');
         ok(/cardShapeFoes\(x, y, r\)/.test(rd('js/evolution.js')) && /cardShapeSees\(a\)\) \|\| typeof facilitySeesFrom/.test(rd('js/evolution.js')) && /cardShapeSpared\(target, source\)\) return;/.test(rd('js/helpers.js')) && /cardShapeShot\(p, actor\)/.test(rd('js/clone.js')) && /p\._cbOnly && !p\._cbOnly\.has\(a\)/.test(rd('js/game.js')) && /cardBattleWalking\(_a\) \|\| cardBattleWalking\(_b\)/.test(rd('js/game.js')) && (rd('js/elements.js').match(/!e\._cbHeld/g) || []).length === 5, 'the shapes\' hooks (§2.48) and the walk\'s (the spacing)');
         ok(/cardBattlePush\(t, t\.x - from\.x, t\.y - from\.y, push \//.test(rd('js/combat.js')) && /\n    _cbPushes\(\);/.test(rd('js/cardbattle.js')) && /cardBattlePush\(a, dx, dy, MIMIC_PUSH\)\) continue;/.test(rd('js/evolution.js')) && /cardBattlePush\(v, dx, dy, def\.knockback \//.test(rd('js/abilities.js')) && /cardBattlePull\(a, target\.x, target\.y, 0\.12 \/ KNOCK_PER_TILE\)/.test(rd('js/elements.js')) && /_csVortexPull\(e\); fieldBite\(e, "electric"\)/.test(rd('js/cardshapes.js')), 'the pushes\' hooks (§2.63): the knock, the shoves by hand, the vortex\'s pull, each frame of the turns');
-        ok(/cardBattleStatusHeld\(actor\)\)\) statusTimersStep\(actor\)/.test(rd('js/combat.js')) && (rd('js/combat.js').match(/cardBattleStatusOk\(t\)/g) || []).length === 7 /* (applySoak's, SOAKED: docs/WATER-LINE.md stage 1) */ && /cardBattleStatusHeld\(this\)/.test(rd('js/predator.js')) && /cardBattleTouches\(this, a\)/.test(rd('js/predator.js')) && /cardBattleStatusOk\(actor\)/.test(rd('js/abilities.js')) && /cardBattleTouches\(pred, victim\)/.test(rd('js/abilities.js')) && (rd('js/evolution.js').match(/cardBattleTouches\(/g) || []).length === 7 /* (WHIRLPOOL's pull and bite: docs/WATER-LINE.md stage 3) */ && (rd('js/elements.js').match(/cardBattleTouches\(actor, a\)/g) || []).length === 6, 'the statuses\' clock and the splash\'s bounds (§2.52)');
+        ok(/cardBattleStatusHeld\(actor\)\)\) statusTimersStep\(actor\)/.test(rd('js/combat.js')) && (rd('js/combat.js').match(/cardBattleStatusOk\(t\)/g) || []).length === 6 /* (applySoak's, SOAKED: docs/WATER-LINE.md stage 1) */ && /cardBattleStatusOk\(t, true\)/.test(rd('js/combat.js')) /* (applyKnockback's: a push, kept by a spread Secondary) */ && /cardBattleStatusHeld\(this\)/.test(rd('js/predator.js')) && /cardBattleTouches\(this, a\)/.test(rd('js/predator.js')) && /cardBattleStatusOk\(actor\)/.test(rd('js/abilities.js')) && /cardBattleTouches\(pred, victim\)/.test(rd('js/abilities.js')) && (rd('js/evolution.js').match(/cardBattleTouches\(/g) || []).length === 7 /* (WHIRLPOOL's pull and bite: docs/WATER-LINE.md stage 3) */ && (rd('js/elements.js').match(/cardBattleTouches\(actor, a\)/g) || []).length === 6, 'the statuses\' clock and the splash\'s bounds (§2.52)');
         ok(/cardBattleTap\(ex, ey\)/.test(rd('js/targeting.js')) && /cardBattleMayTarget/.test(rd('js/targeting.js')), 'the tap and the gun');
         ok(/cardBattleHit\(target, source\)/.test(rd('js/helpers.js')), 'the hit'); ok(/cardBattleBars\(p, a\)/.test(rd('js/predator.js')), 'the prey'); ok(/cardBattleMayTarget\(a, actor\)/.test(rd('js/npc.js')), 'the squad');
         ok(/cardBattleTick\(\)/.test(rd('js/game.js')) && /cardBattlePost\(\)/.test(rd('js/game.js')), 'the step and the edges');

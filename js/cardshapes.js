@@ -238,15 +238,17 @@ function cardShapeSays(f, kind, id) {
     default: return null;
     }
     const key = kind === "basic" ? (def === CARD_SHAPES._corrodeShot ? "_corrodeShot" : null) : id, sp = kind === "move" && CARD_BATTLE.spread && typeof cardBattleSpreadOn === "function" && cardBattleSpreadOn(f, id);
-    const what = sp ? _csSpreadSays(f, id) : key && CARD_SAYS[key] ? CARD_SAYS[key](f) : kind === "basic" ? _csEveryday(f) : "";
+    let what = sp ? _csSpreadSays(f, id) : key && CARD_SAYS[key] ? CARD_SAYS[key](f) : kind === "basic" ? _csEveryday(f) : "";
+    if (sp && where.length + what.length + 3 > 80) what = _csSpreadSays(f, id, true);   // (the card's four lines: its own move left to the picture)
+    if (sp && where.length + what.length + 3 > 80) what = _csSpreadSays(f, id, 2);
     return up(where) + (what ? " · " + what : "");
 }
 // a spread Secondary's words (js/cardbattle.js CARD_SPREAD): its share of the basic hit to each, how it moves them, and the decoy's own
-const _CS_SPREAD_WORDS = { back: "pushed back", out: "pushed out", pull: "pulled in", aside: "shoved aside", along: "knocked on" }, _CS_SPREAD_SELF = { end: "it ends past them", beside: "it pops up beside it", toward: "it glides 1 hex closer" };
-function _csSpreadSays(f, id) {
-    const pc = Math.round(CARD_SPREAD.share * 100) + "% of its basic hit";
-    if (id === "rotten_decoy") return "a weak decoy (" + Math.round(CARD_SPREAD.decoyHp * 100) + "% of its health) enemies go for; each enemy turn, " + pc + " and poison to those by it";
-    const M = CARD_SPREAD_MOVES[id] || {}, mv = [M.how ? _CS_SPREAD_WORDS[M.how] + " " + (M.n || 1) + (M.n > 1 ? " hexes" : " hex") : "", M.self ? _CS_SPREAD_SELF[M.self] : ""].filter(Boolean).join("; ");
+const _CS_SPREAD_WORDS = { back: "pushed back", out: "pushed out", pull: "pulled in", aside: "shoved aside", along: "knocked on" }, _CS_SPREAD_SELF = { end: "ends past them", beside: "pops up by it", toward: "glides closer" };
+function _csSpreadSays(f, id, short) {   // (short: without the follower's own move; 2, without how it moves them either: for a card whose shape takes many words)
+    const pc = Math.round(CARD_SPREAD.share * 100) + "% hit";
+    if (id === "rotten_decoy") return "weak; each enemy turn it hurts and poisons those by it";
+    const M = CARD_SPREAD_MOVES[id] || {}, mv = [M.how && short !== 2 ? _CS_SPREAD_WORDS[M.how] + (M.n > 1 ? " " + M.n + " hexes" : "") : "", M.self && !short ? _CS_SPREAD_SELF[M.self] : ""].filter(Boolean).join("; ");
     return pc + " to each" + (mv ? "; " + mv : "");
 }
 // an everyday hit's own status (js/combat.js PRIMARY_STATUS: by form, its chance a hit), in turns
