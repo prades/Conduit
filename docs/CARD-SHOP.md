@@ -12,7 +12,7 @@
 5. **What sells:** equip cards, tactic cards and energy cards; **a card in one of your decks must be taken out first** (all four ticked).
 6. **The shop only** ("Shop only"): buying and selling move off the Cards sheet into the shop. The sheet keeps the collection, the decks, the formations and the options. *The agent's reading:* REDEEM A CODE stays on the sheet (it is not buying).
 7. **Booster boxes are for sale** ("Boxes for sale"): the agent drafts what a box holds and its price.
-8. **The keeper is a robot** ("A robot"), frantic, always with too much going on.
+8. **The keeper is a robot** ("A robot"), frantic, always with too much going on. *(2026-12-06: a second robot joins it, a cheerful salesbot at the market's counter, the Stocker keeping the shelves: `CARD-MARKET.md` §2c.)*
 
 ## 1a. Draft 1 answered (2026-12-05, a question box)
 - **The keeper: C · THE STOCKER** ("I like the stalker the most", read as the Stocker); **the shelf and the cut-out liked** ("and the other stuff"); **the booster box's look not liked** ("I don't like the booster box"): redrawn (draft 2).
