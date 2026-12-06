@@ -22,3 +22,7 @@
 | 10 | TAG TEAM | **Keep as is** |
 | 11 | OVERCHARGE | **Keep as is** (its words to be brought up to date: your next draw one short) |
 | 12 | REDRAW | **Cut** |
+| 13 | COVER | **Keep as is** |
+| 14 | CRUSHING TIDE | **Keep as is** |
+| 15 | SEEP | **Keep as is** |
+| 16 | FESTER | **Keep as is** |
