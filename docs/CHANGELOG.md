@@ -4,6 +4,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-06
 
+### Not yet stamped · branch `claude/zen-cerf-3m8mq5` · THE CARD SHOP MADE EASY TO READ: FLAT CARDS, A PRICE TAG, BROWSE AND THE BIG VIEW
+- **The ask** (the owner, 2026-12-06): "it's really hard to read the cards in the shop [...] consolidate the little buy icon and then also have like a browse feature separate to where you can just look at them, and then maybe have a big view where you can look at the cards one by one, and in a large view."
+- **What it does** (`CARD-SHOP.md` §4, 2b): the shop's cards lie flat; under each, what you hold in a few words and one small price tag (the same two taps); a new **BROWSE** tab, every card with no price to tap; a tap on any card opens **THE BIG VIEW**, the card about 1.6 times its size with its name and words in large type, BUY or SELL there too, ◀ ▶ or a swipe to the next, ✕ BACK.
+- `js/cardsui.js` (`_cdBig`, `_cdShopHold`, `_cdShopAct`, `_cdShopSlab`, `_cdBigBox`, BROWSE in `_cdShopBody`); `game.html` (`#cardsRoot` shop and big view styles).
+- **The agent's, provisional:** the size, the wordings, the tag's look, BROWSE's place, the wrap round.
+- **Tests:** `tests/market.js` (a check new), `tests/cards.js` (the four panels). Pictures `design/shop/easy-*.png` at 1180 × 820 and 820 × 1180. Not seen on an iPad.
+
 ### Build `2026-11-17hv` · branch `claude/friendly-thompson-w581x0` · STATUS LOOKS AND COMBO WORDS
 - **The ask** (the owner, 2026-12-06): "should create different animations for the different status effects on the creatures to make combos more readable"; of the drafts (`design/battle/status-looks-draft.html`), "Looks on the body, Combo flash + word", the word "Names + multiplier", "Followers too (Recommended)".
 - **What it does** (`EFFECTS.md` §3b): in the 3D game every body the view draws (a creature, one of your followers, the cube), in a battle or out of one, shows each status it carries: BURNING flames along its back, POISONED green bubbles, SOAKED drips and a puddle, STUNNED stars over its head, SLOWED frost round its feet, ASLEEP Z's, GLITCHED jumping bars, SHREDDED a split shield and falling shards, BLINDED grey fog round its head; each with its body tinted. When a hit gets a status's bonus and lands, the creature flashes in the combo's colour and a word says which with its bonus: CONDUCTS ×1.25, CHILLS ×1.25, SEEPS ×1.25, SEARS ×1.25, SHATTER +40%, FESTERS ×1.5, CONTAGION. No rule or number changed.

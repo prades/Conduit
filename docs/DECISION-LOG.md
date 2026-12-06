@@ -4441,3 +4441,11 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - The agent's, provisional: a soak that takes a turn costs one point, like a slow; the enemies (and a robot's forms) the same; a slow no longer drops a FAST one to NORMAL for its points (its hexes stay slowed).
 - Affected: `js/cardbattle.js`, `tests/cardbattle.js`; `INSTINCT-BATTLES.md` rule 15, `FACILITY-CIRCUIT.md` §4.
 - Status: Implemented; verified by `tests/cardbattle.js`. Not playtested.
+
+## DECISION: The card shop made easy to read: flat cards, a price tag, BROWSE, THE BIG VIEW (2026-12-06, branch `claude/zen-cerf-3m8mq5`; not yet stamped)
+- Context: the owner found the shop's cards hard to read (tilted, four to a row, a big BUY box under each).
+- Decision (the owner's): "consolidate the little buy icon", "a browse feature separate to where you can just look at them", "a big view where you can look at the cards one by one, and in a large view".
+- The agent's, provisional: the cards flat in the shop, a slim row of what you hold and one price tag; BROWSE between PACKS and SINGLES; the big view about 1.6 times the card, its words in large type, BUY or SELL in it, ◀ ▶ and a swipe that wrap round, ✕ BACK; on an upright iPad its words under the card.
+- Affected: `js/cardsui.js`, `game.html`, `tests/market.js`, `tests/cards.js`; `CARD-SHOP.md` §4 (2b).
+- Status: Implemented; verified by `tests/market.js` and `tests/cards.js`. Waiting for the owner's look.
+
