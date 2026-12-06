@@ -5,8 +5,8 @@
 //   THE ENEMY CARD    with card battles on and none going, the creature nearest you in sight is on the enemy card; its button reads BATTLE · n (it and those near it, the battle's group) and starts that battle
 //   A FLASK, OUTSIDE  a flask locked is on the card; its button sends the squad's Mages, who shoot it from afar (no battle begins); it goes off as ever, the creatures near it hurt
 //   A FLASK, INSIDE   in your round a Mage's basic attack card let go on an explosive flask in the battle's room is its order: at END TURN its turn is the shot, the flask goes off, everyone within its
-//                     blast hurt (yours too), the card paid and counted; nobody else's card, nor the acid flask, nor one out of its sight or out of the room; a flask gone before its order is lost, its
-//                     energy back; the auras light it; the 3D view hides a flask that went off and draws its blast where the battle's camera has it (source: no 3D in the sandbox)
+//                     blast hurt (yours too), the card paid and counted; nobody else's card, nor the acid flask, nor one out of the room; a flask gone before its order is lost, its energy
+//                     back; out of its sight, its turn is a walk toward it (the owner, 2026-12-06: "Walk toward it"; build 2026-11-17hs); the auras light it; the 3D view hides a flask that went off and draws its blast where the battle's camera has it (source: no 3D in the sandbox)
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
@@ -124,7 +124,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(blast.some(x => /\[bad\]$/.test(x)), 'no BLAST line for your Mage: ' + JSON.stringify(after));
     });
 
-    group('4. A FLASK GONE BEFORE ITS ORDER, AND THE ONES OUT OF REACH');
+    group('4. A FLASK GONE BEFORE ITS ORDER, ONE OUT OF SIGHT, AND THE ONES OUT OF REACH');
     const gone = J(`(function(){ __fresh(); const s = __flask('hazard_x1'), c = hazardCentre(s); __put(c[0] + 4, c[1]); const fs = __squad([['electric', 'sniper']]); const mage = fs[0];
         const ant = __ant(c[0] - 1.2, c[1]); cardBattleChoose(ant); __yourRound(); const t = hazardTarget(s), o = {};
         o.order = cardBattlePlay(mage, 'basic', null, t); facilitySolidSet(s.id, true); o.dead = t.dead; o.ok = cardBattleFlask(mage, t); o.preview = cardBattlePreview(mage, 'basic', null, t);
@@ -134,6 +134,24 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     check('a flask that went off before its order plays is no target: the order is lost (ITS FLASK IS GONE), its energy back, and no shot', () => {
         same(gone.order, true, 'not ordered'); same(gone.dead, true, 'still there'); same(gone.ok, false, 'still a target'); same(gone.preview, null, 'a word over a gone flask');
         same(gone.end, true, 'END TURN'); ok(/ITS FLASK IS GONE/.test(gone.say || ''), 'said: ' + gone.say); same(gone.notFlask, true, 'a shot at nothing');
+    });
+    const far = J(`(function(){ __fresh(); const s = __flask('hazard_x1'), c = hazardCentre(s); __put(c[0] + 4, c[1]); const fs = __squad([['electric', 'sniper']]); const mage = fs[0];
+        const ant = __ant(c[0] - 1.2, c[1]); cardBattleChoose(ant); __yourRound(); const t = hazardTarget(s), o = {};
+        const G = _cbGrid(mage); let best = null, bd = -1; for (const q of (G && G.cells) || []) { const k = G.K(q[0], q[1]); if (G.taken.has(k) && k !== G.k0) continue; if (_cbHitsFrom(q[0], q[1], mage, t, 'basic', null)) continue; const d = Math.hypot(q[0] - c[0], q[1] - c[1]); if (d > bd) { bd = d; best = q; } }
+        o.square = !!best; if (!best) return o; mage.x = best[0]; mage.y = best[1]; _cb.slots.set(mage, { x: mage.x, y: mage.y });   /* (moved to the battle's square farthest from the flask that has no shot at it) */
+        o.can = _cbCanHit(mage, t, 'basic', null); o.preview = cardBattlePreview(mage, 'basic', null, t); o.aura = _caList ? (_cbEls && (_cbEls.popF = mage), _caList({ kind: 'basic', id: null }).some(u => u === t)) : null;
+        o.order = cardBattlePlay(mage, 'basic', null, t); o.orders = _cb.orders.map(x => x.kind + ':' + (x.target && x.target.isHazardTarget ? x.target.solid.id : 'other') + ':' + x.inReach);
+        const d0 = Math.hypot(mage.x - c[0], mage.y - c[1]); o.end = cardBattleEndTurn(); o.kind = _cb.turn && _cb.turn.kind; o.walk = !!(_cb.turn && _cb.turn.walk); o.mine = !!(_cb.turn && _cb.turn.f === mage);
+        o.steps = __steps(900, () => !_cb.turn || _cb.turn.f !== mage); o.open = !!s.open; o.nearer = d0 - Math.hypot(mage.x - c[0], mage.y - c[1]);
+        o.round = __yourRound(); const card = cardBattleCards(mage).find(x => x.kind === 'basic'); o.ready = !!(card && card.ready);
+        cardBattleReset(); return o; })()`);
+    check('a flask out of the Mage\'s sight: its card says MOVES IN FIRST and is its order; at END TURN its turn is the walk toward it, the flask untouched, and the card ready in the next round (the owner, 2026-12-06: "Walk toward it", as for an enemy out of reach, §2.39)', () => {
+        same(far.square, true, 'no square out of its sight in the arena'); same(far.can, false, 'it could shoot it from there');
+        ok(far.preview && far.preview.ok === 'walk' && /MOVES IN FIRST/.test(far.preview.text), 'the word: ' + JSON.stringify(far.preview)); same(far.aura, false, 'lit as a shot now');
+        same(far.order, true, 'not ordered'); same(JSON.stringify(far.orders), '["basic:hazard_x1:false"]', 'the orders');
+        same(far.end, true, 'END TURN'); same(far.mine, true, 'not its turn'); same(far.kind, 'basic', 'its turn'); same(far.walk, true, 'no walk');
+        ok(far.steps < 900, 'its walk never ended'); same(far.open, false, 'the flask went off'); ok(far.nearer > 0.5, 'not nearer it: ' + far.nearer);
+        ok(far.round < 900, 'never your round again'); same(far.ready, true, 'its card not ready');
     });
     check('a flask out of the battle\'s room is no target (the Nest\'s, in a battle in the arena)', () => {
         const o = J(`(function(){ __fresh(); const s = __flask('hazard_x1'), c = hazardCentre(s); __put(c[0] + 4, c[1]); const fs = __squad([['electric', 'sniper']]); const ant = __ant(c[0] - 1.2, c[1]); cardBattleChoose(ant); __yourRound();

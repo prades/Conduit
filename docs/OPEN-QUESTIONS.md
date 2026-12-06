@@ -646,13 +646,22 @@ Nothing market-related is open: the eight questions above were all answered. (Wh
 6. **NEW GAME's question:** *answered:* "Say what's kept": "Start a new facility game? The facility and your squad restart. Your cards and decks are kept."
 7. **The empty card menu:** *answered:* NO CARDS YET.
 
-### 2-hq. The enemy card's battle and the Mages' flasks (build `2026-11-17hq`; `CARD-BATTLES.md` §2.89): the agent's choices, waiting for a look
-1. **The button's word:** BATTLE with the number the battle takes in (BATTLE · 3). Another word, or no number?
-2. **A blast out of a battle:** the creatures it hurts do not start a battle of themselves (one that then bites you or yours does, as ever). Should a flask set off near creatures start a battle with them?
-3. **The acid flask in a battle:** not a target (its pool hurts every half second, and a battle runs in turns). Leave it out, or count its pool in turns?
-4. **A flask out of the Mage's sight:** the card is not played (OUT OF ITS SIGHT); a card on an enemy out of reach walks toward it instead (§2.39). Should it walk toward the flask too?
-5. **The shot never charges,** even in the old card battles where a Mage's cards charge (in the new game nothing charges). Keep it so?
-6. **The timings:** the bolt's speed (0.3 tiles a frame) and the pause after the blast before the next turn (50 frames).
+### 2-hq. The enemy card's battle and the Mages' flasks (build `2026-11-17hq`; `CARD-BATTLES.md` §2.89): **all answered, 2026-12-06** (the walk built in `2026-11-17hs`)
+1. **The button's word:** *answered:* "Keep BATTLE · 3", the word and the number the battle takes in.
+2. **A blast out of a battle:** *answered:* "No battle from the blast": the creatures it hurts start none of themselves (one that then bites you or yours does, as ever).
+3. **The acid flask in a battle:** *answered:* "Leave it out": only the explosive flask is a target in a battle.
+4. **A flask out of the Mage's sight:** *answered:* "Walk toward it", like an enemy out of reach (§2.39): its turn is the walk to a square it can shoot it from, its card still ready for a later turn. Built in `2026-11-17hs`.
+5. **The shot never charges:** *answered:* "Keep: never charges" (it matters only in the old card battles; in the new game nothing charges).
+6. **The timings:** *answered:* "Keep as is": the bolt at 0.3 tiles a frame, 50 frames after the blast.
+
+### 2-status. Status looks (the owner, 2026-12-06: "different animations for the different status effects on the creatures to make combos more readable"; `EFFECTS.md` §3b; drafts `design/battle/status-looks-draft.html`): answered in part 2026-12-06, built in `2026-11-17hv`
+1. ~~**Which layers**~~ *(answered: "Looks on the body, Combo flash + word"; built. The icons with the turns left and the card's word before you play it are not built)*.
+2. **Each status's look and colour:** built as drafted, brought into 3D (`EFFECTS.md` §3b lists where the 3D differs: no slices, cracks, icicles or clouded eye drawn on the body itself). Open for the owner's changes once seen in the game.
+3. ~~**The combo words**~~ *(answered: "Names + multiplier": CONDUCTS ×1.25, CHILLS ×1.25, SEEPS ×1.25, SEARS ×1.25, SHATTER +40%, FESTERS ×1.5, CONTAGION)*.
+4. **FROZEN and DISORIENTED:** left undrawn (the agent's reading, provisional).
+5. ~~**Your own followers**~~ *(answered: "Followers too (Recommended)"; the cube too)*.
+6. **The 2D game** (`?engine=2d`): the 3D game only (the agent's reading, provisional: the 2D game as it was, no combo word there either).
+7. **New, the agent's numbers** (provisional): the combo word's size and life, one word a combo a target every 20 frames, the flash's 40 frames, the looks' sizes and speeds.
 
 ### 2-trick. Trick cards (the owner's idea, 2026-12-06; `FACILITY-CIRCUIT.md` §0, The Underground, TRICK CARDS): noted, not designed
 1. **Where:** which junctions take a follower (the water valve is the owner's example); only in The Underground's sewer map, or upstairs too?

@@ -117,6 +117,52 @@ function applySoak(t, frames) {
 // BURNED, CHANGED (the owner, 2026-11-29: "let's make burned in effect where you take extra damage from physical attacks"; asked, "Keep both": the tick stays; "physical" is Slashing, Piercing and
 // Crushing, not Earthquake): while a unit burns (`burning`, applyBurn), the physical part of a hit of one of `types` on it does ×`mult` (js/damage.js dmgApply). ×1.25 is THE AGENT'S, PROVISIONAL.
 const BURN_PHYSICAL = { mult: 1.25, types: ["slashing", "piercing", "crushing"] };
+// STATUS LOOKS (docs/EFFECTS.md §3b; the owner, 2026-12-06: "create different animations for the different status effects on the creatures to make combos more readable"; of the drafts,
+// "Looks on the body" and "Followers too"): which of these a unit carries now, a bit each in this order, for the 3D view to draw on its body (view3d/statuses.js). A number, not a list: it
+// is asked for every body every frame. POISONED is a follower's poison, the smoke bomb's and a card's weakness, and the cube's own; SLOWED only while it slows. FROZEN and DISORIENTED have
+// no look (the agent's, provisional: no card battle puts them on). Reading only: nothing here changes a status.
+const STATUS_LOOKS = ["burning", "poisoned", "soaked", "stunned", "slowed", "asleep", "glitched", "shredded", "blinded"];
+function statusLookMask(u) {
+    if (!u || u.dead) return 0;
+    const f = typeof frame !== "undefined" ? frame : 0;
+    return (u.burning > 0 ? 1 : 0) | (u.poisoned > 0 || u.toxicWeakened > 0 || u.poisonUntil > f ? 2 : 0) | (u.soaked > 0 ? 4 : 0) | (u.stunned > 0 ? 8 : 0)
+        | (u.slowed > 0 && !(u.slowFactor >= 1) ? 16 : 0) | (u.asleep > 0 ? 32 : 0) | (u.glitched > 0 ? 64 : 0) | (u.defenseShredded > 0 ? 128 : 0) | (u.blinded > 0 ? 256 : 0);
+}
+// A COMBO LANDS (docs/EFFECTS.md §3b; the owner, 2026-12-06, of the drafts: "Combo flash + word", and its word "Names + multiplier"): when a hit gets a status's bonus, its target flashes and
+// a word says which, with the bonus as the game has it. The bonuses are the rules as they are (nothing here changes one): SOAKED's electric, ice and poison part (CONDUCTS, CHILLS, SEEPS),
+// BURNING's physical part (SEARS), the tactic card SHATTER on the slowed or stunned, the chance card FESTER on a harmful status, and CONTAGION spreading the poison. The rule's own place marks
+// the hit (statusComboNote: js/damage.js, js/helpers.js, js/cards.js); js/helpers.js applyDamage says it landed once the damage is dealt (statusComboLand), so a hit that a block, a shield or
+// a dodge stopped says nothing; CONTAGION says it when the card spreads it (js/cardbattle.js). Its word and its flash only where the 3D view draws the room (the looks are 3D: the 2D game is
+// as it was, the agent's, provisional); the flash is the view's (view3d/statuses.js). One word a combo a target every 20 frames (a flurry says it once). The words' colours and the second
+// line (which status met what) are the drafts'.
+const STATUS_COMBOS = {
+    conducts: { bit: 1, col: "#ffe733", sub: "SOAKED + ELECTRIC", word: () => "CONDUCTS ×" + SOAKED.extra },
+    chills: { bit: 2, col: "#9fe8ff", sub: "SOAKED + ICE", word: () => "CHILLS ×" + SOAKED.extra },
+    seeps: { bit: 4, col: "#9cff3a", sub: "SOAKED + POISON", word: () => "SEEPS ×" + SOAKED.extra },
+    sears: { bit: 8, col: "#ff8a2a", sub: "BURNING + A BLOW", word: () => "SEARS ×" + BURN_PHYSICAL.mult },
+    shatter: { bit: 16, col: "#9fe8ff", sub: "ON THE SLOWED OR STUNNED", word: v => "SHATTER +" + Math.round((v || 0) * 100) + "%" },
+    festers: { bit: 32, col: "#ff6a5a", sub: "A HIT ON A HARMFUL STATUS", word: v => "FESTERS ×" + (v || 1) },
+    contagion: { bit: 64, col: "#9cff3a", sub: "THE POISON SPREADS", word: () => "CONTAGION" } };
+const STATUS_COMBO_SOAK = { electric: "conducts", ice: "chills", toxic: "seeps" };
+const STATUS_COMBO = { every: 20, life: 80, size: 19, flash: 40 };   // (the agent's, provisional: frames between words, the word's life, its size, the flash's length)
+const statusComboFlashes = [];   // (each combo's flash while it lasts, { u, id, col, at }: the 3D view draws it, view3d/statuses.js)
+// a hit is getting a combo's bonus (v: its size, where the word gives it); said only if it lands
+function statusComboNote(t, id, v) { const C = STATUS_COMBOS[id]; if (!t || !C) return; t._comboPend = (t._comboPend || 0) | C.bit; if (v !== undefined) (t._comboVal || (t._comboVal = {}))[id] = v; }
+function statusComboShown() { return typeof VIEW3D !== "undefined" && !!VIEW3D && !!VIEW3D.showing; }
+// the hit landed on t: its combos said
+function statusComboLand(t, src) { const bits = t._comboPend || 0; t._comboPend = 0; if (!bits) return 0; let n = 0; for (const id in STATUS_COMBOS) if (bits & STATUS_COMBOS[id].bit) { statusComboSay(t, id, t._comboVal ? t._comboVal[id] : undefined); n++; } return n; }
+function statusComboSay(t, id, v) {
+    const C = STATUS_COMBOS[id], f = typeof frame !== "undefined" ? frame : 0; if (!t || !C) return false;
+    const at = t._comboAt || (t._comboAt = {}); if (at[id] !== undefined && f - at[id] < STATUS_COMBO.every && f >= at[id]) return false; at[id] = f;
+    for (let i = statusComboFlashes.length - 1; i >= 0; i--) if (f - statusComboFlashes[i].at > STATUS_COMBO.flash || statusComboFlashes[i].at > f) statusComboFlashes.splice(i, 1);
+    if (!statusComboShown()) return false;
+    statusComboFlashes.push({ u: t, id, col: C.col, at: f, len: STATUS_COMBO.flash }); if (statusComboFlashes.length > 24) statusComboFlashes.shift();
+    if (typeof floatingTexts !== "undefined") { const rows = statusComboFlashes.filter(q => q.u === t && q.at === f).length - 1;
+        floatingTexts.push({ world: true, x: t.x, y: t.y, text: C.word(v), sub: C.sub, color: C.col, size: STATUS_COMBO.size, life: STATUS_COMBO.life, vy: -0.03, _cbBig: true, _combo: id, _comboRow: rows }); }
+    return true;
+}
+// the flashes now (the 3D view's, view3d/gamemap.js): the ones of the last STATUS_COMBO.flash frames
+function statusComboNow() { const f = typeof frame !== "undefined" ? frame : 0; let i = 0; while (i < statusComboFlashes.length) { const q = statusComboFlashes[i]; if (f - q.at > STATUS_COMBO.flash || q.at > f || !q.u || q.u.dead) statusComboFlashes.splice(i, 1); else i++; } return statusComboFlashes; }
 function primaryStatusOf(f) { const id = typeof dmgFormId === "function" ? dmgFormId(f) : (f && f.evolved); return id ? (PRIMARY_STATUS[id] || null) : null; }
 function primaryStatusOnHit(src, t, rnd) {   // called by applyDamage for a hit of `which` "main" from a follower of yours that landed (rnd: a draw, for tests); or of a robot's form on one of yours
     const rival = typeof isRivalFollower === "function" && isRivalFollower(src);   // (A ROBOT'S FORM, js/circuit.js: its status on one of yours, where the status's own function lets it take on a follower)
