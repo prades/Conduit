@@ -4455,3 +4455,58 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - The agent's, provisional: a soak that takes a turn costs one point, like a slow; the enemies (and a robot's forms) the same; a slow no longer drops a FAST one to NORMAL for its points (its hexes stay slowed).
 - Affected: `js/cardbattle.js`, `tests/cardbattle.js`; `INSTINCT-BATTLES.md` rule 15, `FACILITY-CIRCUIT.md` §4.
 - Status: Implemented; verified by `tests/cardbattle.js`. Not playtested.
+
+## DECISION: The card shop made easy to read: flat cards, a price tag, BROWSE, THE BIG VIEW (2026-12-06, branch `claude/zen-cerf-3m8mq5`; not yet stamped)
+- Context: the owner found the shop's cards hard to read (tilted, four to a row, a big BUY box under each).
+- Decision (the owner's): "consolidate the little buy icon", "a browse feature separate to where you can just look at them", "a big view where you can look at the cards one by one, and in a large view".
+- The agent's, provisional: the cards flat in the shop, a slim row of what you hold and one price tag; BROWSE between PACKS and SINGLES; the big view about 1.6 times the card, its words in large type, BUY or SELL in it, ◀ ▶ and a swipe that wrap round, ✕ BACK; on an upright iPad its words under the card.
+- Affected: `js/cardsui.js`, `game.html`, `tests/market.js`, `tests/cards.js`; `CARD-SHOP.md` §4 (2b).
+- Status: Implemented; verified by `tests/market.js` and `tests/cards.js`. Waiting for the owner's look.
+
+## DECISION: Tactic cards typed MODIFY and ACTION; no action points; the secondary a spread attack that moves creatures (2026-12-06, recorded on branch `claude/zen-cerf-3m8mq5`; nothing built)
+- Context: the owner asked for card types ("modify cards will modify one of the attacks, while action will take a whole action point"), then, asked about the cards that give a point: "Let's get rid of the action points [...] the secondary is a powerful attack that does damage to multiple creatures, but it's not as powerful as the primary [...] it also has the ability to move the creature."
+- Decision (the owner's, question boxes): MODIFY on any attack, you pick; MODIFY cards stack; the agent's sort of the 28 kept (10 MODIFY, 15 ACTION); each follower does one thing a turn (move, attack, or an ACTION card); QUICK STEP, ADRENALINE and DOUBLE TIME stay as rare "act twice"; FAST moves farther; the secondary hits several, weaker, and moves creatures each follower its own way; no effect on its own unless a MODIFY card adds it.
+- Supersedes: `INSTINCT-BATTLES.md` rule 15's action points and its "a tactic card [...] takes effect at once" for the eleven ACTION cards that are not blocks; FAST's second action point.
+- Answered next: the secondary costs energy as today; an attack's own effect at a basic chance ("It should be that basic 15 or 25% chance"); Instinct level 5 gives nothing; SLOWED moves fewer hexes and keeps its turn.
+- Open: which attack is 15% and which 25%; the forms' table; how far FAST moves.
+- Affected (to build): `js/cardbattle.js`, `js/cardfan.js`, `js/decks.js`, `js/circuit.js`, the cards' faces; `INSTINCT-BATTLES.md` §9.23, `FACILITY-CIRCUIT.md` §4.
+- Status: Designed in part.
+
+## DECISION: Field spells, a Mage's lasting card for the whole battlefield; Brawlers' self-buffs and Technicians' team buffs to come (2026-12-06, recorded on branch `claude/zen-cerf-3m8mq5`; nothing built)
+- Context: the owner asked for "another type of card that sets up like a permanent effect on the battlefield [...] for both players [...] very specific".
+- Decision (the owner's, question boxes): Mages create field spells; one at a time, a new one replaces it; playing one is the follower's turn; a first set drafted one per element. Brawlers' self-buffs and Technicians' team buffs or map utilities are the same idea for the other classes, not yet thought through.
+- The agent's, provisional: the draft's eight cards, their names and numbers; a discount never below 0; a field spell shown as a banner over the battle.
+- Affected (to build): `js/cardbattle.js`, `js/decks.js`, the card faces; `INSTINCT-BATTLES.md` §9.24, `FIELD-SPELLS-DRAFT.md`.
+- Status: Designed in part; the set Proposed.
+
+## DECISION: The card readability mock-up approved in direction (2026-12-06, recorded on branch `claude/zen-cerf-3m8mq5`; nothing built)
+- Context: the card readability proposal (`CARD-READABILITY.md`, boards in `design/cards/readability/`) shown to the owner.
+- Decision (the owner's): "I like that mock-up version of the cards that involve the easy-to-read language."
+- The agent's reading: the boards as drawn are the look to build (flat, the type band across the top, words with small icons, an upright sans body, the plain rewrites); its open choices taken as shown unless the owner says otherwise.
+- Affected (to build, after MODIFY/ACTION): a shared card face for every card (`CARD-READABILITY.md` §build plan), `INSTINCT-BATTLES.md` §9.23 build C.
+- Status: Designed (approved direction); not built.
+
+## DECISION: RESONANCE, the name of the lasting cards (2026-12-06, recorded on branch `claude/zen-cerf-3m8mq5`; nothing built)
+- Context: field spells (a Mage's), a Brawler's self-buff and a Technician's team buff are one kind of lasting card; the owner asked for its name.
+- Decision (the owner's, of four the agent offered: AURA, RESONANCE, PROTOCOL, FIXTURE): **RESONANCE**. The third card type beside MODIFY and ACTION, its name in the card's top band.
+- The agent's, provisional: "field spell" kept as the plain word for a Mage's RESONANCE; the band's colour decided with the card faces.
+- Affected: `FIELD-SPELLS-DRAFT.md`, `INSTINCT-BATTLES.md` §9.24; later `js/decks.js` (`tacticType`, `TACTIC_TYPE_WORDS`), the card faces.
+- Status: Decided (the name); the cards Designed in part, not built.
+
+## ~~DECISION: Field spells removed; RESONANCE cards kept~~ (2026-12-06; **Superseded the same day**: the agent's misreading, corrected below)
+- Decision (the owner's): "I don't want field spells, resonance cards are okay."
+- **Supersedes** the field spells decision above (a Mage's lasting card on the whole battlefield, for both sides; its first set of eight and their vetting stay in `FIELD-SPELLS-DRAFT.md` as history).
+- Kept: RESONANCE, the lasting card type beside MODIFY and ACTION: a Brawler's buff on itself, a Technician's for its team or a utility on the map (not drafted). Open: whether a Mage has a RESONANCE card, and what.
+- Settled by it: the name clash of STATIC FIELD (the field spell and the tactic card of `2026-11-17hz`): the tactic card's alone.
+- Affected: `FIELD-SPELLS-DRAFT.md`, `INSTINCT-BATTLES.md` §9.24, `DEVELOPMENT-FRAMEWORK.md` (the map).
+- Status: field spells Removed; RESONANCE cards Designed in part, not built.
+
+## DECISION: RESONANCE cards last the whole battle; any class, each its own kind; a Mage's for both sides (2026-12-06, recorded on branch `claude/zen-cerf-3m8mq5`; nothing built)
+- Context: the owner's "I don't want field spells, resonance cards are okay" was read by the agent as removing the cards; the owner corrected it: "Resonance cards are like the greenhouse in Emberforge. They're an effect that lasts longer. It lasts the entire battle."
+- Decision (the owner's, question boxes): "Any class can play [a RESONANCE] card but the way I want to balance it is brawlers to independent buffs to themselves while [Mages] put spells on the entire field and technicians [...] put equipment on the battlefield"; a Mage's affects both sides ("Both sides, as drafted").
+- So: the name "field spell" is dropped; the Mages' drafted set (EMBER FORGE, GREENHOUSE...) are Mage RESONANCE cards; a Brawler's RESONANCE is a buff on itself; a Technician's puts equipment on the battlefield (not drafted).
+- **Answered next** (the owner, 2026-12-06: "I guess there will be only [the Mages'] ones replace each other cause they're like actually on the field"): only a Mage's RESONANCE replaces another (one on the field at a time); a Brawler's and a Technician's do not.
+- **Supersedes** the "removed" entry above. Still open: core's Mage card, the Brawlers' and Technicians' cards, STATIC FIELD's name clash with the tactic card of `2026-11-17hz`.
+- Affected: `FIELD-SPELLS-DRAFT.md`, `INSTINCT-BATTLES.md` §9.24, `DEVELOPMENT-FRAMEWORK.md`.
+- Status: Designed in part; not built.
+

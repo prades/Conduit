@@ -429,6 +429,8 @@ What the Crystal hands over before the first challenge (§2.6, 1). The squad the
    - **Step 1, Instinct:** whether a robot earns Instinct as you do is open (§5, 10); today the enemies' side earns nothing (`INSTINCT-BATTLES.md` §9.1).
    - **In each step, each robot in its style** (§2.8): its orders, its energy and its deck chosen its way.
 
+- **Card types and no action points** (the owner, 2026-12-06, `INSTINCT-BATTLES.md` §9.23; build A on branch `claude/zen-cerf-3m8mq5`, not stamped): **matched on the robots' side**: a robot's forms are the battle's enemies, so they do one thing a turn, FAST walks farther and SLOWED walks fewer hexes and keeps its turn, as yours (`tests/circuit.js`). **The gap, still open:** they play no tactic cards, so no MODIFY, ACTION or RESONANCE (`FIELD-SPELLS-DRAFT.md`) of theirs yet; their secondaries spread and move when build B comes, in the same work.
+
 ## 5. Open questions (for the owner)
 1. ~~**Who are the challengers?**~~ *Answered 2026-12-04: robots of different types that send out 1 to 3 follower forms and stand back while they fight (§2.1).*
 2. ~~**Where in the tutorial?**~~ *Answered: at the very start (§2.6).* Still open: exactly when (once the power is back, the agent's reading, or first of all in the dark), and whether the Crystal's defence stays a fight against creatures.

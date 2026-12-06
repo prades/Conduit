@@ -26,6 +26,11 @@ let decks = [];         // the run's decks
 let deckInUse = 0;      // which of them a battle draws from
 function decksInGame() { return typeof CARD_BATTLE !== "undefined" && !!CARD_BATTLE && CARD_BATTLE.deck === true; }
 function tacticIds() { const ids = Object.keys(TACTIC_START); return typeof CARD_CHANCE !== "undefined" ? ["block"].concat(Object.keys(CARD_CHANCE)) : ids; }   // (BLOCK first, then the chance cards in the game's order, step 5's among them)
+// CARD TYPES (the owner, 2026-12-06, docs/INSTINCT-BATTLES.md §9.23: "modify cards will modify one of the attacks, while action will take a whole action point"; the sort approved, "Yes, use this sort"):
+// MODIFY, an attack card's twist, goes on one of a follower's attacks (any, you pick; they stack); ACTION is the follower's one thing that turn (BLOCK and the blocks too); ACT TWICE (QUICK STEP,
+// ADRENALINE, DOUBLE TIME) gives it a second turn ("Keep them as rare 'act twice'"). The words and colours the agent's, provisional.
+const TACTIC_TYPE_WORDS = { modify: "MODIFY", action: "ACTION", twice: "ACT TWICE" };
+function tacticType(id) { const d = tacticDef(id); if (!d || id === "shuffle") return null; return d.attack ? "modify" : d.twice || d.ap ? "twice" : "action"; }
 function tacticDef(id) { if (id === "block") return TACTIC_BLOCK; if (id === "shuffle") return TACTIC_SHUFFLE; return typeof CARD_CHANCE !== "undefined" && CARD_CHANCE[id] ? CARD_CHANCE[id] : null; }
 function tacticIs(id) { return id === "block" || (typeof CARD_CHANCE !== "undefined" && !!CARD_CHANCE[id]); }   // (a card a run can own: BLOCK or a chance card; never SHUFFLE)
 function tacticOwned(id) { return tacticIs(id) ? Math.max(0, tacticStock[id] | 0) : 0; }
@@ -47,7 +52,7 @@ const TACTIC_RARITY = ["unrefined", "unrefined", "refined", "precision"];   // (
 function tacticRarity(id) { const d = tacticDef(id); if (!d) return null; if (d.twice) return "prototype"; return TACTIC_RARITY[Math.min(TACTIC_RARITY.length - 1, Math.max(0, tacticCost(id)))]; }   // (ADRENALINE and DOUBLE TIME, the rare ones: rule 15)
 function tacticCardOf(id) {   // a tactic card as a card to look at (js/cardsui.js _cdSlab, a pack's reveal): its key is its deck key, "tactic:<id>"
     const d = tacticDef(id); if (!d || id === "shuffle") return null; const el = tacticElement(id), lab = x => typeof energyLabel === "function" ? energyLabel(x) : String(x).toUpperCase();
-    return { id: deckKeyTactic(id), tacticId: id, kind: "tactic", deck: true, name: d.name, rarity: tacticRarity(id), el, role: d.role || null, classCard: tacticClassCard(id), elOnly: d.elOnly || null, text: (tacticClassCard(id) ? "" : (d.role ? "FOR " + tacticRoleLabel(id) + "S" : d.elOnly ? "FOR " + lab(d.elOnly) + " FOLLOWERS" : "ANY FOLLOWER") + " \u00b7 ") + tacticCostWords(id) + " \u00b7 " + String(d.fx || "").replace(/\s+/g, " ").trim() };
+    return { id: deckKeyTactic(id), tacticId: id, kind: "tactic", deck: true, ctype: tacticType(id), name: d.name, rarity: tacticRarity(id), el, role: d.role || null, classCard: tacticClassCard(id), elOnly: d.elOnly || null, text: (tacticClassCard(id) ? "" : (d.role ? "FOR " + tacticRoleLabel(id) + "S" : d.elOnly ? "FOR " + lab(d.elOnly) + " FOLLOWERS" : "ANY FOLLOWER") + " \u00b7 ") + tacticCostWords(id) + " \u00b7 " + String(d.fx || "").replace(/\s+/g, " ").trim() };
 }
 function tacticRoleLabel(id) { const d = tacticDef(id); return d && d.role ? (typeof roleLabel === "function" ? roleLabel(d.role) : String(d.role).toUpperCase()) : "ANY"; }
 // the keys a deck counts: "energy:<element>" (js/energy.js energyCardOf's ids) and "tactic:<id>"

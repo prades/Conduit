@@ -85,6 +85,17 @@ const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(a
       out.sellRead = read('ember_plating'); var s2 = shardCount; click(btn('ember_plating')); await wait(60); click(btn('ember_plating')); await wait(120);
       out.sold = { got: shardCount - s2, owns: equipOwns('ember_plating'), found: equipIsFound('ember_plating'), shown: !!slab('ember_plating') };
       click($('#cardsRoot .cd-shopbar [data-kind="tactic"]')); await wait(100); out.blockRead = read('tactic:block'); var b0 = tacticOwned('block'); click(btn('tactic:block')); await wait(60); click(btn('tactic:block')); await wait(60); out.blockKept = tacticOwned('block') === b0;
+      // BROWSE and THE BIG VIEW (CARD-SHOP.md §4, 2b; the owner, 2026-12-06: "a browse feature separate to where you can just look at them [...] a big view where you can look at the cards one by one"): no price
+      // to tap in BROWSE; a tap on a card opens it big, ◀ ▶ step (and wrap round), ✕ BACK shuts it; in SINGLES the big view's BUY takes the same two taps
+      var big = function(){ var v = $('#cardsRoot .cd-bigview'); if (!v) return null; var bb = v.querySelector('.cd-bigbtn'); return { n: v.querySelector('.cd-bign').textContent, mode: v.querySelector('.cd-bigmode').textContent, name: v.querySelector('.cd-bigname').textContent, kind: v.querySelector('.cd-bigkind').textContent, text: v.querySelector('.cd-bigtext').textContent,
+        hold: v.querySelector('.cd-bighold').textContent, btn: bb ? bb.querySelector('.cd-bl').textContent + (bb.disabled ? ' OFF' : '') : null, price: (v.querySelector('.cd-bigprice') || {}).textContent || null }; };
+      click($('#cardsRoot .cd-tab[data-shop="browse"]')); await wait(120); click($('#cardsRoot .cd-shopbar [data-kind="equip"]')); await wait(80);
+      var bk = shopSinglesKeys().filter(function(k){ return shopKind(k) === 'equip'; }); out.browse = { tabs: tabs(), secs: secs(), cards: $$('#cardsRoot .cd-browse .cd-card').length, keys: bk.length, prices: $$('#cardsRoot .cd-browse .cd-btn').length, first: bk[0], firstName: shopCard(bk[0]).name, firstText: shopCard(bk[0]).text, firstValue: shopValue(bk[0]), lastName: shopCard(bk[bk.length - 1]).name };
+      click($('#cardsRoot .cd-browse .cd-card .cd-art')); await wait(100); out.browse.open = big();
+      click($('#cardsRoot .cd-bigarrow.next')); await wait(80); out.browse.next = big().n; click($('#cardsRoot .cd-bigarrow.prev')); await wait(60); click($('#cardsRoot .cd-bigarrow.prev')); await wait(80); out.browse.wrap = [big().n, big().name];
+      click($('#cardsRoot .cd-bigx')); await wait(80); out.browse.shut = big();
+      click($('#cardsRoot .cd-tab[data-shop="singles"]')); await wait(120); click($('#cardsRoot .cd-shopbar [data-kind="equip"]')); await wait(80); click(slab('frost_lining').querySelector('.cd-art')); await wait(100); out.bigBuy = { open: big() };
+      var s3 = shardCount; click($('#cardsRoot .cd-bigbtn')); await wait(80); out.bigBuy.armed = big().btn; click($('#cardsRoot .cd-bigbtn')); await wait(120); out.bigBuy.after = big(); out.bigBuy.spent = s3 - shardCount; out.bigBuy.owns = equipOwns('frost_lining'); click($('#cardsRoot .cd-bigx')); await wait(60);
       // THE BOX: six reveals one after another, ◆500 in all (less what its duplicates paid back)
       click($('#cardsRoot .cd-tab[data-shop="packs"]')); await wait(100); shardCount = 2000; cardsRender(true); await wait(60);
       var _box0 = shopBoxOpen; shopBoxOpen = function(p, sd){ var r = _box0(p, sd); out.boxPaid = r ? r.reduce(function(n, d){ return n + (d.paid || 0); }, 0) : null; return r; };   /* (what the six packs' duplicates paid back, to check the spend exactly) */ var bb = function(){ return $('#cardsRoot .cd-boxbtn'); }; out.boxBtn = bb().querySelector('.cd-bl').textContent; click(bb()); await wait(60); click(bb()); await wait(150);
@@ -222,19 +233,26 @@ function measure(w, h, query) {
     else {
         await check('the instruments ran (an iPad\'s 1024 × 768, with and without ?hexfloor): no page error', () => { ok(H && P, 'a probe produced nothing'); same(H.err, undefined, 'the ?hexfloor probe threw'); same(P.err, undefined, 'the plain probe threw'); sameJ(H.errors, [], 'page errors (?hexfloor)'); sameJ(P.errors, [], 'page errors'); });
         if (H && !H.err && P && !P.err) {
-            await check('on ?hexfloor the counter (the kiosk the Stocker stands behind) is a station; walking up and pressing E opens THE CARD SHOP: PACKS (each pack and its box, ◆500 and ◆750), SINGLES and SELL', () => {
+            await check('on ?hexfloor the counter (the kiosk the Stocker stands behind) is a station; walking up and pressing E opens THE CARD SHOP: PACKS (each pack and its box, ◆500 and ◆750), BROWSE, SINGLES and SELL', () => {
                 same(H.hex, true, 'the hexagon floor'); sameJ(H.station, { kind: 'card_shop', prop: 'hx_pay_kiosk_1' }, 'the station'); same(H.near, 'st_card_shop', 'the station in reach'); same(H.can.ok, true, 'it can be used: ' + JSON.stringify(H.can));
-                same(H.opened.shop, true, 'the shop opened'); same(H.opened.title, 'THE CARD SHOP', 'its title'); same(H.opened.tabs, 'PACKS|SINGLES|SELL', 'its tabs'); sameJ(H.opened.secs, ['BOOSTER PACK', 'BOOSTER PACK · SERIES 2'], 'PACKS');
+                same(H.opened.shop, true, 'the shop opened'); same(H.opened.title, 'THE CARD SHOP', 'its title'); same(H.opened.tabs, 'PACKS|BROWSE|SINGLES|SELL', 'its tabs'); sameJ(H.opened.secs, ['BOOSTER PACK', 'BOOSTER PACK · SERIES 2'], 'PACKS');
                 sameJ(H.opened.packBtns, ['OPEN A PACK ◆100', 'OPEN A BOX ◆500', 'OPEN A PACK ◆150', 'OPEN A BOX ◆750'], 'the packs\' and boxes\' buttons'); same(H.opened.redeem, false, 'REDEEM A CODE in the shop');
             });
             await check('SINGLES: filtered by kind (EQUIP, TACTIC, ENERGY with their counts), every equip card shown with its price; BUY then a second tap pays its value and the card is yours; an energy card the same', () => {
                 same(H.singles.kinds.length, 3, 'the kinds: ' + H.singles.kinds); ok(/^EQUIP \d+$/.test(H.singles.kinds[0]), 'EQUIP: ' + H.singles.kinds[0]); same(H.singles.cards, H.singles.keys, 'the equip cards shown');
-                sameJ(H.singles.ember, { label: 'BUY ◆90', sub: 'KEPT FOR GOOD, EVERY RUN', off: false, line: 'NOT YOURS YET' }, 'EMBER PLATING on sale'); sameJ(H.armed, { spent: 0, label: 'TAP AGAIN TO BUY' }, 'the first tap');
+                sameJ(H.singles.ember, { label: 'BUY ◆90', sub: 'KEPT FOR GOOD, EVERY RUN', off: false, line: '' }, 'EMBER PLATING on sale (its price tag; nothing held)'); sameJ(H.armed, { spent: 0, label: 'TAP AGAIN TO BUY' }, 'the first tap');
                 sameJ([H.bought.spent, H.bought.owns, H.bought.found, H.bought.after.label, H.bought.after.sub, H.bought.after.off], [90, true, true, 'BUY ◆90', 'YOU HAVE IT', true], 'bought: ◆90, kept for good and found, then off'); sameJ([H.energyBought.spent, H.energyBought.more], [90, 1], 'an ICE ENERGY bought');
             });
             await check('SELL: a card\'s sale price on it, SELL then a second tap pays 10% and it is gone; a tactic card in a deck says to take it out first and cannot be sold', () => {
-                sameJ(H.sellRead, { label: 'SELL +◆9', sub: 'IT LEAVES YOUR COLLECTION', off: false, line: 'YOURS FOR GOOD' }, 'EMBER PLATING for sale'); sameJ(H.sold, { got: 9, owns: false, found: false, shown: false }, 'sold');
+                sameJ(H.sellRead, { label: 'SELL +◆9', sub: 'IT LEAVES YOUR COLLECTION', off: false, line: 'YOURS' }, 'EMBER PLATING for sale'); sameJ(H.sold, { got: 9, owns: false, found: false, shown: false }, 'sold');
                 same(H.blockRead.off, true, 'BLOCK (all three in the first deck) for sale'); same(H.blockRead.sub, 'IN A DECK · TAKE IT OUT FIRST', 'what it says'); ok(/IN A DECK$/.test(H.blockRead.line), 'its line: ' + H.blockRead.line); same(H.blockKept, true, 'BLOCK sold');
+            });
+            await check('BROWSE and THE BIG VIEW (CARD-SHOP.md §4, 2b): every card to look at with no price to tap; a tap on one opens it big (its kind, name, words, what you hold and its price in SINGLES); ◀ ▶ step through and wrap round; ✕ BACK shuts it; in SINGLES the big view\'s BUY takes two taps as the tag does', () => {
+                const B = H.browse; same(B.tabs, 'PACKS|BROWSE|SINGLES|SELL', 'the tabs'); same(B.secs[0], 'BROWSE', 'its section'); same(B.cards, B.keys, 'every equip card shown'); same(B.prices, 0, 'price tags in BROWSE');
+                sameJ(B.open, { n: '1 / ' + B.keys, mode: 'BROWSE', name: B.firstName, kind: B.open && B.open.kind, text: B.firstText, hold: B.open && B.open.hold, btn: null, price: '◆' + B.firstValue + ' IN SINGLES' }, 'the first card big'); ok(/^EQUIP CARD · /.test(B.open.kind), 'its kind: ' + B.open.kind);
+                same(B.next, '2 / ' + B.keys, '▶'); sameJ(B.wrap, [B.keys + ' / ' + B.keys, B.lastName], '◀ twice from the second wraps round to the last'); same(B.shut, null, '✕ BACK');
+                const S = H.bigBuy; ok(S.open && S.open.name === 'FROST LINING', 'FROST LINING big: ' + JSON.stringify(S.open)); same(S.open.mode, 'SINGLES', 'its mode'); same(S.open.btn, 'BUY ◆90', 'its button'); same(S.open.hold, 'NOT YOURS YET', 'its line');
+                same(S.armed, 'TAP AGAIN TO BUY', 'the first tap'); sameJ([S.spent, S.owns, S.after && S.after.btn, S.after && S.after.hold], [90, true, 'BUY ◆90 OFF', 'YOURS FOR GOOD'], 'the second: bought, the view still open on it');
             });
             await check('THE BOX: two taps open six packs, one reveal after another (PACK 1 OF 6 to 6 OF 6, NEXT PACK until the last, then CONTINUE back to the shop); ◆500 in all, less its duplicates\' shards', () => {
                 same(H.boxBtn, 'OPEN A BOX ◆500', 'the button'); same(H.box.titles.length, 6, 'the reveals: ' + JSON.stringify(H.box.titles));
@@ -246,9 +264,9 @@ function measure(w, h, query) {
                 ok(H.sheet.tabs.split('|').indexOf('SHOP') < 0 && H.sheet.tabs.split('|')[0] === 'CARDS', 'the tabs: ' + H.sheet.tabs); sameJ(H.sheet.secs, ['THE COLLECTION', 'REDEEM A CODE'], 'its parts'); same(H.sheet.redeem, true, 'the code box');
                 sameJ(H.shardTap, { open: true, shop: false, tab: 'cards' }, 'the shard count');
             });
-            await check('without ?hexfloor there is no counter, and the CARDS sheet keeps its SHOP tab, in shards: PACKS · SINGLES · SELL, the packs and their boxes, REDEEM A CODE; a pack bought in two taps for ◆100; every card as a single', () => {
+            await check('without ?hexfloor there is no counter, and the CARDS sheet keeps its SHOP tab, in shards: PACKS · BROWSE · SINGLES · SELL, the packs and their boxes, REDEEM A CODE; a pack bought in two taps for ◆100; every card as a single', () => {
                 same(P.station, false, 'a counter without the hexagon floor'); ok(P.sheet.tabs.split('|').indexOf('SHOP') > 0, 'the tabs: ' + P.sheet.tabs); sameJ(P.shopTab.secs, ['BOOSTER PACK', 'BOOSTER PACK · SERIES 2', 'REDEEM A CODE'], 'the SHOP\'s parts');
-                same(P.shopTab.sub, 'PACKS|SINGLES|SELL', 'its panels'); sameJ(P.shopTab.packBtns, ['OPEN A PACK ◆100', 'OPEN A BOX ◆500', 'OPEN A PACK ◆150', 'OPEN A BOX ◆750'], 'its buttons'); same(P.shopTab.header, 0, 'credits in the header');
+                same(P.shopTab.sub, 'PACKS|BROWSE|SINGLES|SELL', 'its panels'); sameJ(P.shopTab.packBtns, ['OPEN A PACK ◆100', 'OPEN A BOX ◆500', 'OPEN A PACK ◆150', 'OPEN A BOX ◆750'], 'its buttons'); same(P.shopTab.header, 0, 'credits in the header');
                 same(P.packSpent, 100, 'a pack bought'); same(P.reveal, true, 'its reveal'); ok(P.singlesHere > 50, 'SINGLES there: ' + P.singlesHere);
             });
         }
