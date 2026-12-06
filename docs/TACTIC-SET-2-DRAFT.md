@@ -79,3 +79,7 @@
 | F2 | BREAKTHROUGH | **Keep** |
 | F3 | WAR CRY | *Skipped* (to decide later) |
 | F4 | PILE ON | **Cut** |
+| F5 | INFERNO LASH | **Keep** |
+| F6 | FLASHPOINT | **Keep** |
+| E1 | KINDLE | **Edited:** the energy gained is of the follower's own (matching) element, and it costs the follower its action point ("Matching element for an action point") |
+| E2 | CONDUIT | **Keep** |
