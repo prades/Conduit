@@ -103,3 +103,7 @@
 | C2 | HOLD THE LINE | **Cut** |
 | C3 | INTERCEPT | **Keep** |
 | C4 | QUAKE | **Keep** |
+| C5 | BRACE | **Keep** |
+| C6 | BASTION | **Keep** |
+| B1 | MEND | **Keep** |
+| B2 | CLEANSE | **Keep** |
