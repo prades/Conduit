@@ -4349,4 +4349,5 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Supersedes in part: "It replaces the dungeon" (2026-12-05): The Underground keeps the dungeon's map and design rather than replacing them.
 - Passed over: the Purification Chamber as the ring, choosing on the hex map; keeping only some of the design, the club first; practice matches, both; drafting the lines, the owner saying them, later.
 - Status: Approved direction; FLOOD's details are being asked (`FACILITY-CIRCUIT.md` §0; `OPEN-QUESTIONS.md`, the Circuit, 13).
+- Round 15, the same day: **the sacrificed follower guards the levee until you come back for it** (the owner's own answer: "Its guards the spot till you come back for it"); **the flood badly hurts every creature that is not water**, both sides; **if both sides keep a water follower, the battle goes on**; **the flooded map drains away**. Passed over: gone for good, swept away, knocked out; knocked out, swept to the edges; FLOOD's player winning, a draw; high water as the planned rule, flooded until lowered at a valve.
 
