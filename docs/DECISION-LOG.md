@@ -4517,3 +4517,10 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Affected: `js/cardshapes.js`, `js/cardbattle.js`, `js/helpers.js`, `js/combat.js`, `js/evolution.js`, the cards' words; the robots' forms when they get their Secondaries (`FACILITY-CIRCUIT.md` §4).
 - Status: **Implemented** in build `2026-11-17ie` (`SECONDARY-SPREAD-DRAFT.md` §"As built"); the agent's readings there (the decoy's 20% health, it standing until broken, the estimate before a first basic hit) provisional.
 
+## DECISION: An attack's own effect: primary 15%, Ultimate 25%, no exceptions; ROTTEN DECOY as built (2026-12-06, recorded on branch `claude/zen-cerf-3m8mq5`)
+- Context: `INSTINCT-BATTLES.md` §9.23 item 10 (the owner: "It should be that basic 15 or 25% chance"); which is which was open, and the SUNDEW's (100%) and FROST MAW's (50%) higher chances.
+- Decision (the owner's, question boxes): "Primary 15%, Ultimate 25%"; "Same basic chance as all" (the SUNDEW's and the FROST MAW's go). ROTTEN DECOY: "Yes, as built" (20% of the Rotshard's health, standing until broken; build `2026-11-17ie`).
+- Open: the four non-attack Secondaries, "Each one separately, I'll explain".
+- Affected (to build): `js/combat.js` (`PRIMARY_STATUS_CHANCE`, `PRIMARY_STATUS_ODDS`), each Ultimate's effects (`js/elements.js`, `js/cardults.js`), the cards' words; the robots' forms the same (`FACILITY-CIRCUIT.md` §4).
+- Status: Designed; not built.
+
