@@ -489,9 +489,11 @@ function _cbTiles(u) {   // (its lasting pace: its base speed and its form's own
 // SPEED'S ACTION POINTS (the owner, 2026-12-05: "high speed might have 2 action points and move 2 tiles, while low speed might have may only be able to move 1 tile"; "Everyone", "3 tiers",
 // "Anything but a 2nd attack", "Always normal"): FAST (a lasting pace of CARD_BATTLE.speedFast or more: its base speed, its form's, a slow's share; not a haste lent for turns) has 2 action points a
 // turn, NORMAL and SLOW 1. The second is never a second attack. Your cube is always NORMAL. The enemies (a robot's forms among them) take a FAST one's second point as a second go in the turn.
-function cardBattleFast(u) {
+// `points`: for its action points this round (STUNNED LOSES THE WHOLE TURN, SLOWED ONE POINT: the owner, 2026-12-06, "Stunned yes slowed no"): a slow is spent as one point lost (_cbHeldSpend, the enemies'
+// held go), so it does not also take a FAST one's second point away; its pace for the hexes (_cbTiles) and the tier shown are still slowed
+function cardBattleFast(u, points) {
     if (!u || u.isClone || (typeof player !== "undefined" && u === player)) return false;
-    const fd = u.evolved && typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[u.evolved] : null, slow = u.slowed > 0 && u.slowFactor >= 0 && u.slowFactor < 1 ? u.slowFactor : 1;
+    const fd = u.evolved && typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[u.evolved] : null, slow = !points && u.slowed > 0 && u.slowFactor >= 0 && u.slowFactor < 1 ? u.slowFactor : 1;
     return (u.baseMoveSpeed || u.moveSpeed || 0) * (u.paceMult > 0 ? u.paceMult : 1) * (fd && fd.pace > 0 ? fd.pace : 1) * slow >= CARD_BATTLE.speedFast;
 }
 // ITS SPEED BY NAME (the owner, 2026-12-06: "Speed should be identified in the roster as normal, slow, or fast"): its lasting pace (its base and its form's, not a slow or a haste of the moment) on SPEED's lines (2026-12-05: FAST 2 points and 2 hexes, NORMAL 1 and 2, SLOW 1 and 1); a clone, never FAST (no second point); your cube, NORMAL
@@ -674,7 +676,7 @@ const CARD_BATTLE_BLOCK = { col: "#8fe3ff" };
 CARD_BATTLE.foeBlock = { on: true, chance: { tank: 0.35, striker: 0.15, scout: 0.1, worker: 0.1 }, other: 0.12 };
 function _cbFoeBlocks(a) { const B = CARD_BATTLE.foeBlock; if (!B.on || !a || a.isBoss || a.bodyR > 0) return false; const p = B.chance[a.className] !== undefined ? B.chance[a.className] : B.other; return p > 0 && _cbRnd() < p; }
 function _cbFoeBlockClear() { for (const a of _cb.foes || []) if (a) a._cbBlock = false; }
-function _cbBlockClear() { if (typeof followers === "undefined" || !followers) return; for (const f of followers) if (f) { if (f._cbBlock) f._cbBlock = false; f._cbPerfect = false; f._cbBrand = false; f._cbCounter = false; f._cbCover = false; f._cbBackwash = 0; f._cbExtra = 0; if (!f._cbModHold) f._cbMod = null; } const c = typeof partyClone === "function" ? partyClone() : null; if (c) c._cbBlock = false; }   // (a tactic attack card placed and not yet struck with stays, step 5; BACKWASH and a second action point end with the round)
+function _cbBlockClear() { if (typeof followers === "undefined" || !followers) return; for (const f of followers) if (f) { if (f._cbBlock) f._cbBlock = false; f._cbPerfect = false; f._cbBrand = false; f._cbCounter = false; f._cbCover = false; f._cbBackwash = 0; f._cbExtra = 0; f._cbStunLost = false; if (!f._cbModHold) f._cbMod = null; } const c = typeof partyClone === "function" ? partyClone() : null; if (c) c._cbBlock = false; }   // (a tactic attack card placed and not yet struck with stays, step 5; BACKWASH and a second action point end with the round)
 // is `a` one of yours in the card battle that is on (the battle plays its turns: the real-time tactics, js/npc.js followerTactic, leave it alone)?
 function cardBattleSquadHeld(a) { return cardBattleActive() && _cbMine(a); }
 // DRAWN (§2.48: the owner kept SWEET SCENT's, SHELL GUARD's and ROTTEN DECOY's draws as their cards' own): a creature a card of yours drew (`_scentBy`, for the draw's time in turns, §2.52) goes
@@ -1036,7 +1038,7 @@ _cb.acted = new Set();
 // INSTINCT LEVEL 5, ONE MORE ACTION POINT FOR THE SQUAD (build 2026-11-17gw; the owner, 2026-12-04, docs/DEALT-CARDS.md §6.4.35: "at level 5 the squad has one extra action point a turn for the
 // rest of the battle"): _cb.instAp is 1 at the start of each of your rounds once Instinct is at level 5. Any follower that has its order may take one more from it; a follower's own second point
 // (ADRENALINE, DOUBLE TIME, COVERING FIRE's free MOVE: f._cbExtra) is spent first, and an order taken back gives the squad's point back to the squad (f._cbInstAp counts it on the follower).
-function _cbSecondOk(f) { return !!f && (f._cbExtra > 0 || _cb.instAp > 0); }
+function _cbSecondOk(f) { return !!f && !f._cbStunLost && (f._cbExtra > 0 || _cb.instAp > 0); }   // (STUNNED costs the whole turn, a FAST one's second point and any other too: _cbHeldSpend)
 function _cbSecondUse(f) { if (f._cbExtra > 0) f._cbExtra--; else if (_cb.instAp > 0) { _cb.instAp--; f._cbInstAp = (f._cbInstAp || 0) + 1; } }
 function _cbSecondBack(f) { if (f._cbInstAp > 0) { f._cbInstAp--; _cb.instAp = (_cb.instAp || 0) + 1; } else f._cbExtra = (f._cbExtra || 0) + 1; }
 function _cbSpent(f) { return !!f && _cb.acted.has(f) && !_cbSecondOk(f); }   // its action point spent (a second one, ADRENALINE or DOUBLE TIME, step 5: not yet)
@@ -1164,7 +1166,7 @@ function _cbYourTurn() {
     _cbTcPlacedClear(); _cb.acted.clear(); _cb.youActed = false; _cb.guarded = false; if (typeof cubeOptionsRound === "function") cubeOptionsRound(); _cb.tag = null; _cb.conduitPick = null; if (_cb.inst) _cb.inst.el = {}; _cb.orders = []; _cb.playing = false; _cb.playLoop = false; _cb.popPick = null; _cbBlockClear(); _cb.instAp = instinctOn() && _cb.inst && _cb.inst.level >= INSTINCT.top ? 1 : 0; for (const f of _cbSquad()) if (f) f._cbInstAp = 0;   // (BLOCK lasts until that follower's next turn: §2.83; INSTINCT LEVEL 5: the squad's action point, _cbSecondOk)
     for (const [f, c] of _cb.charge) { if (!_cbAlive(f)) { _cb.charge.delete(f); continue; } c.left--; if (c.left > 0 && !CARD_BATTLE.showAll) _cb.acted.add(f); }   // (still charging: its turn is a moment of CHARGING, _cbWaitBeat; charged: it fires at its turn. It passed unseen before build 2026-11-17fb)
     _cb.round++;
-    for (const f of _cbSquad()) if (f) { f._cbSpeedPt = cardBattleFast(f); f._cbAtk = 0; if (f._cbSpeedPt) f._cbExtra = (f._cbExtra || 0) + 1; }   // (SPEED: a FAST one's second action point this round)
+    for (const f of _cbSquad()) if (f) { f._cbSpeedPt = cardBattleFast(f, true); f._cbAtk = 0; if (f._cbSpeedPt) f._cbExtra = (f._cbExtra || 0) + 1; }   // (SPEED: a FAST one's second action point this round)
     if (cardBattleEnergyOn()) _cbEnDraw(ENERGY_HAND.draw + _cb.en.draw);   // (ENERGY IN THE HAND: the round's draw)
     if (cardBattleDeckOn()) { _cbTcDraw(DECK_HAND.draw + _cb.tc.draw - (_cb.tc.short || 0) + (_cbStyleWorn("sleight") ? 1 : 0) + (_cb.round === 1 && _cbStyleWorn("lucky_draw") ? 1 : 0));   /* (SLEIGHT: one more a round; LUCKY DRAW: one more, once a battle, in the opening hand: THE STYLE CARDS ON THE HAND) */ _cb.tc.short = 0; _cbShuffleCheck(); if (typeof player !== "undefined" && player) _cb.popPick = player; }   // (THE DECK: the round's tactic cards; the SHUFFLE card once a kind has run out; the round opens on you and your hand, the followers then in any order: INSTINCT-BATTLES.md §2.4 rule 13a, the owner, 2026-12-04)
     if (_cb.round > 1) for (const m of _cb.cd.values()) for (const id in m) if (m[id] > 0) m[id]--;
@@ -1330,7 +1332,7 @@ function _cbActEnd() {
 }
 function _cbFoesTurn(run) {
     const queue = _cb.foes.filter(_cbFoeOk).sort((p, q) => (q.baseMoveSpeed || q.moveSpeed || 0) - (p.baseMoveSpeed || p.moveSpeed || 0));   // fastest first (§2.20)
-    if (!run) for (let i = queue.length - 1; i >= 0; i--) if (cardBattleFast(queue[i])) queue.splice(i + 1, 0, queue[i]);   // (SPEED: a FAST one's second action point, a second go straight after its first)
+    if (!run) for (let i = queue.length - 1; i >= 0; i--) if (cardBattleFast(queue[i], true)) queue.splice(i + 1, 0, queue[i]);   // (SPEED: a FAST one's second action point, a second go straight after its first)
     _cb.turn = { who: "foe", a: null, t0: _cbF(), hit: 0, queue, run: !!run };
     if (!run) _cbStatusTurn("you");   // (your round over: a turn on the statuses, §2.52)
     if (!run) _cbHandDiscard();   // (the hand is discarded, step 5: the owner, DEALT-CARDS.md §6.4.69)
@@ -1359,7 +1361,7 @@ function _cbNextFoe() {
         // a turn"): a slow that holds it back costs it one turn and is spent on it, as one of yours (_cbHeldSpend); an ice hit slows it in a battle, not freezes it (js/elements.js)
         const slowHeld = a.slowed > 0 && a.slowFactor < 1;
         const held = a.frozen ? "FROZEN" : a.asleep > 0 ? "ASLEEP" : a.stunned > 0 ? "STUNNED" : slowHeld ? "SLOWED" : _cbSoakLoses(a) ? "SOAKED" : null, glitch = a.glitched > 0;   // (SOAKED: a chance, _cbSoakLoses)
-        if (held || (second && pinned)) { if (second) continue; if (held === "SLOWED") a.slowed = 0; _cbLose(T, held); return; }   // (SPEED: held or pinned, a FAST one's second go is lost without a second word)
+        if (held || (second && pinned)) { if (second) continue; if (held === "SLOWED") a.slowed = 0; _cbLose(T, held); return; }   // (SPEED: held or pinned, a FAST one's second go is lost without a second word; a slow, spent on its first go, leaves its second: "slowed no")
         if (!T.run && !second && !glitch && !pinned && _cbFoeBlocks(a)) {   // ENEMIES BLOCK TOO: its turn is a block (half damage till its next turn), marked on it
             a._cbBlock = true; if (typeof elementEffects !== "undefined") elementEffects.push({ type: "ring", x: a.x, y: a.y, radius: 0.8, color: CARD_BATTLE_BLOCK.col, life: 30 });
             _cbLose(T, "BLOCKS"); return; }
@@ -1396,9 +1398,12 @@ function _cbSoakLoses(u) {
     return u._soakLost;
 }
 function _cbHeldWord(f) { return !f || (typeof player !== "undefined" && f === player) ? null : f.stunned > 0 ? "STUNNED" : f.slowed > 0 && f.slowFactor < 1 ? "SLOWED" : _cbSoakLoses(f) ? "SOAKED" : null; }
-function _cbHeldSpend(f) { const w = _cbHeldWord(f); if (w) { f.stunned = 0; if (f.slowed > 0 && f.slowFactor < 1) f.slowed = 0; } return w; }
+// STUNNED LOSES THE WHOLE TURN, SLOWED ONE POINT (the owner, 2026-12-06, asked whether a FAST follower stunned loses both its action points as a FAST enemy does: "Stunned yes slowed no"): a stun
+// marks it for the round (f._cbStunLost, cleared as your turn begins: _cbBlockClear), so no second point is left to it (_cbSecondOk), a FAST one's, a card's or Instinct's; a slow or a soak costs one point.
+function _cbHeldSpend(f) { const w = _cbHeldWord(f); if (w) { if (w === "STUNNED") f._cbStunLost = true; f.stunned = 0; if (f.slowed > 0 && f.slowFactor < 1) f.slowed = 0; } return w; }
 function _cbWaitBeat() {
     const T = _cb.turn; if (!CARD_BATTLE.showAll || !T || T.who !== "you") return false; const f = _cbCurrent(); if (!f || (typeof player !== "undefined" && f === player)) return false;
+    if (_cb.acted.has(f)) return false;   // (on its second point, a FAST one's or a card's: its first was the moment; a slow or a soak costs one point, not both: "Stunned yes slowed no", 2026-12-06)
     const c = _cb.charge.get(f), held = _cbHeldSpend(f), word = held || (c && c.left > 0 ? "CHARGING \u00b7 " + c.left + (c.left === 1 ? " TURN LEFT" : " TURNS LEFT") : f._consume ? "DIGESTING" : null); if (!word) return false;
     _cb.acted.add(f); const f0 = _cbF(); _cb.turn = { who: "act", f, kind: "wait", id: null, target: null, t0: f0, hit: 0, fired: true, saved: null, lost: f0, lostWord: word }; _cbRefresh(); return true;
 }

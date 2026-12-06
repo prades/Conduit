@@ -4393,3 +4393,16 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - The card market of the entries above ("A card market: cards valued by their performance over time") is the one `CARD-MARKET.md` specifies, written and built in part in another session the same day. Its answers from The Underground's interview are that document's §2c; most agree with it. Two do not and wait for the owner (its §3): the counter's keeper (THE STOCKER, frantic, `CARD-SHOP.md`, or the interview's cheerful salesbot clerk) and a copy's own record with a bonus (the market rates cards by kind). The market's banned cards, "underground only", are The Underground's (`FACILITY-CIRCUIT.md` §0).
 - Settled the same day (two question boxes): **both robots**, the Stocker at the card shop's shelves and a cheerful salesbot at the market counter; **no bonus for a copy's record**: the owner instead, "I might allow the player to level up cards and make them more powerful with time" (Proposed, `CARD-MARKET.md` §2c, §3). Passed over: the Stocker only, a cheerier Stocker; keeping the bonus, dropping it, later.
 
+
+## DECISION: The Carrier story's four answers: evolve after battle 2, the lessons split, a beaten Carrier's egg, the Carrier's own energy card (2026-12-06, recorded on branch `claude/zen-cerf-3m8mq5`; nothing built)
+- Context: the owner's story of the Carriers' eggs (the decision above); four questions asked as a question box.
+- Decision (the owner's): "Move it after battle 2"; "Split across both"; "Beat a Carrier, get its egg"; "It spends an energy card". The full reading is `FACILITY-CIRCUIT.md` §0, "The Carriers give you followers".
+- Supersedes: the Crystal's "Feed it this." before the first fight (built in `2026-11-17ha`, beat 2); the first match as one five-turn lesson against two Quillstones; the begging scene's gift of a follower each time (the Crystal now refuses).
+- Status: Decided; not built. The Circuit tutorial's session was told.
+
+## DECISION: Stunned costs a FAST follower its whole turn; slowed only one action point (2026-12-06, build `2026-11-17hk`, branch `claude/zen-cerf-3m8mq5`)
+- Context: the full run after `2026-11-17hi` showed a FAST follower stunned kept its second point while a FAST enemy stunned lost both; the agent asked.
+- Decision (the owner's): "Stunned yes slowed no": stunned loses every action point of the round; slowed loses one (so a FAST one slowed keeps its second).
+- The agent's, provisional: a soak that takes a turn costs one point, like a slow; the enemies (and a robot's forms) the same; a slow no longer drops a FAST one to NORMAL for its points (its hexes stay slowed).
+- Affected: `js/cardbattle.js`, `tests/cardbattle.js`; `INSTINCT-BATTLES.md` rule 15, `FACILITY-CIRCUIT.md` §4.
+- Status: Implemented; verified by `tests/cardbattle.js`. Not playtested.
