@@ -71,3 +71,11 @@
 - **Where they come from:** a new pack (Series 3), the existing packs, or the card shop only.
 - **Class limits:** all any-follower here (the class cards keep the class rule); whether any should be one class's.
 - **The robots** play no tactic cards yet (`FACILITY-CIRCUIT.md` §4): when they do, each style plays its own element's six first.
+
+## The owner's calls, card by card (2026-12-06: "prompt each one by one and give me an option to edit it and cut it")
+| # | Card | The owner's call |
+|---|---|---|
+| F1 | CHARGE | **Keep** |
+| F2 | BREAKTHROUGH | **Keep** |
+| F3 | WAR CRY | *Skipped* (to decide later) |
+| F4 | PILE ON | **Cut** |
