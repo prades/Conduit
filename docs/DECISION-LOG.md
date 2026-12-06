@@ -4493,3 +4493,11 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Affected: `FIELD-SPELLS-DRAFT.md`, `INSTINCT-BATTLES.md` §9.24; later `js/decks.js` (`tacticType`, `TACTIC_TYPE_WORDS`), the card faces.
 - Status: Decided (the name); the cards Designed in part, not built.
 
+## DECISION: Field spells removed; RESONANCE cards kept (2026-12-06, recorded on branch `claude/zen-cerf-3m8mq5`; nothing built)
+- Decision (the owner's): "I don't want field spells, resonance cards are okay."
+- **Supersedes** the field spells decision above (a Mage's lasting card on the whole battlefield, for both sides; its first set of eight and their vetting stay in `FIELD-SPELLS-DRAFT.md` as history).
+- Kept: RESONANCE, the lasting card type beside MODIFY and ACTION: a Brawler's buff on itself, a Technician's for its team or a utility on the map (not drafted). Open: whether a Mage has a RESONANCE card, and what.
+- Settled by it: the name clash of STATIC FIELD (the field spell and the tactic card of `2026-11-17hz`): the tactic card's alone.
+- Affected: `FIELD-SPELLS-DRAFT.md`, `INSTINCT-BATTLES.md` §9.24, `DEVELOPMENT-FRAMEWORK.md` (the map).
+- Status: field spells Removed; RESONANCE cards Designed in part, not built.
+
