@@ -1,6 +1,6 @@
 # The next set of tactic cards: the other elements (a draft)
 
-- **Status:** **Draft, the agent's, for the owner to vet** (2026-12-06; the owner: "Let's go ahead and draft the next set of cards that would be for tactics with the other elements"). Nothing here is a rule until the owner approves it; every name, cost and number is provisional.
+- **Status:** **Vetted by the owner card by card (2026-12-06; the tally at the end), not built.** Was: **Draft, the agent's, for the owner to vet** (2026-12-06; the owner: "Let's go ahead and draft the next set of cards that would be for tactics with the other elements"). Nothing here is a rule until the owner approves it; every name, cost and number is provisional.
 - **Why these elements:** after the vetting (`TACTIC-VETTING.md`) the game's own-element cards are water (6) and toxic (7); fire, electric, ice, flux, core and BLOSSOM have none beyond the class cards and the two second-action cards. This set gives each **six**, in its approved archetype (`INSTINCT-BATTLES.md` §2.3a): fire VANGUARD, electric CHANNELER, ice HUNTER, flux TRICKSTER, core BULWARK, BLOSSOM WARDEN.
 - **Built from** the liked drafts of 2026-12-04 (`INSTINCT-BATTLES.md` §5: "All those were good"; their names kept where they fit) and the owner's rules: a tactic card modifies the follower's basic hit, needs a target in reach, and is gone at the round's end if unused (`DEALT-CARDS.md` §6.4.74–75); only a cost of 3 asks one energy of its own element; **SHREDDED used more** (the owner, of CORRODE: "Use this effect more in the next sets").
 - **The statuses used** are the game's own (counted in turns): BURNED, POISONED, SOAKED, SLOWED (loses its next turn), STUNNED (loses its next turn), GLITCHED (may walk, cannot bite or start its special), SHREDDED (every hit on it +25%), BLINDED. Rarity follows cost (1 Unrefined, 2 Refined, 3 Precision).
@@ -107,3 +107,14 @@
 | C6 | BASTION | **Keep** |
 | B1 | MEND | **Keep** |
 | B2 | CLEANSE | **Keep** |
+| B3 | RESTORE | **Keep** |
+| B4 | STAND FIRM | **Keep** |
+| B5 | BLOOM BURST | **Keep** |
+| B6 | SANCTUARY | **Cut** |
+
+### The tally
+- **Kept:** 29: fire CHARGE, BREAKTHROUGH, INFERNO LASH, FLASHPOINT; electric KINDLE (edited), CONDUIT, ATTUNE, STATIC FIELD, CAPACITOR; ice MARK, FINISH, PIERCE, STALK, SHATTER; flux SWAP, SMOKE STEP, BAIT, VOID PULL, PHASE SWAP; core SHIELD WALL, INTERCEPT, QUAKE, BRACE, BASTION; BLOSSOM MEND, CLEANSE, RESTORE, STAND FIRM, BLOOM BURST.
+- **Cut:** 6: PILE ON, OVERFLOW, FROST LOCK, DECOY, HOLD THE LINE, SANCTUARY.
+- **Skipped:** 1: WAR CRY.
+- **Edited:** KINDLE: the energy of the follower's own element, for its action point.
+- **Still to decide before building:** where they come from (a new pack, the existing packs, or the shop only); WAR CRY.
