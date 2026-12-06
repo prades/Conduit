@@ -14,3 +14,7 @@
 | 2 | HEAVY BLOW | **Keep the effect; the class-card rule above** |
 | 3 | GUARD BREAK | **Keep as is** |
 | 4 | ELEMENTAL SURGE | **Keep the effect; the class-card rule above** |
+| 5 | PERFECT BLOCK | **Keep as is** |
+| 6 | COUNTER | **Keep as is** |
+| 7 | QUICK STEP | **Overruled: it gives one action point** ("Add one action point is the new card"; *the agent's reading:* the card's new effect, in place of moving in and hitting) |
+| 8 | FOCUS | **Keep as is** |
