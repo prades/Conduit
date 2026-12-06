@@ -78,6 +78,7 @@ function facilitySaveCollect() {
 }
 function facilitySaveWrite() {
     if (!_fp || !_fp.saveReady) return false;
+    if (typeof cardsKeepWrite === "function") cardsKeepWrite();   // (the new game: your cards and decks, kept apart from the run so a NEW GAME keeps them: js/decks.js)
     try { const s = JSON.stringify(facilitySaveCollect()); if (s !== _fp.saveLast) { localStorage.setItem(FS.key, s); _fp.saveLast = s; } return true; } catch (e) { return false; }
 }
 // each frame (from facilityTutorialTick): a few seconds apart
@@ -89,6 +90,7 @@ function facilitySaveTick() {
 function facilitySaveClear() { try { localStorage.removeItem(FS.key); } catch (e) {} if (_fp) { _fp.saveReady = false; _fp.saveLast = null; } }
 // NEW GAME: throw the save away and open a fresh facility (a reload: a game is a whole page's worth of state; a stale `?facilityplay` or `?classic` in the address is dropped on the way)
 function facilityNewGame() {
+    if (_fp && _fp.saveReady && typeof cardsKeepWrite === "function") cardsKeepWrite();   // (the new game: your cards and decks as they are now, for the next game: js/decks.js)
     facilitySaveClear(); if (_fp) _fp.saveReady = false;
     try { const u = new URL(window.location.href); u.searchParams.delete("classic"); u.searchParams.delete("facilityplay"); window.location.href = u.toString(); } catch (e) { try { location.reload(); } catch (e2) {} }
 }

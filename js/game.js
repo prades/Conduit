@@ -831,7 +831,8 @@ function render() {
     if (player.invuln > 0) player.invuln--;
     if (health <= 0) {
         // YOUR RETURN IS PAID FROM THE CRYSTAL (js/crystalpower.js: 5% of its charge); at or below its reserve it cannot bring you back, and the run is over (the owner, 2026-11-01: "Game over")
-        if (typeof crystalDraw === "function" && !crystalDraw("player")) { health = 0; if (typeof showGameOver === "function") showGameOver("THE CRYSTAL HAS NO POWER LEFT TO BRING YOU BACK"); return; }
+        if (typeof crystalDraw === "function" && !crystalDraw("player") && !(typeof crystalNoEnd === "function" && crystalNoEnd())) { health = 0;   // (the new game: never the end; back for free: js/crystalpower.js)
+            if (typeof showGameOver === "function") showGameOver("THE CRYSTAL HAS NO POWER LEFT TO BRING YOU BACK"); return; }
         health = PLAYER_HITS; // knocked back to the Crystal: all three hits again
         if (typeof playerCombatReset === "function") playerCombatReset();   // (the guard down, no dive: js/playercombat.js)
         if (typeof battleViewDrop === "function") battleViewDrop();   // (the battle view eases out: js/battleview.js)
@@ -869,7 +870,7 @@ function render() {
     if (_fpz !== null && _fpz !== _lastZoneName) { _lastZoneName = _fpz; if (!_zoneEl) _zoneEl = document.getElementById("zoneInfo"); if (_zoneEl) _zoneEl.textContent = _fpz; }
 
     // ── CRYSTAL DEATH CHECK ──
-    if (crystal.health<=0) { showGameOver(); return; }
+    if (crystal.health<=0) { if (typeof crystalNoEnd === "function" && crystalNoEnd()) crystal.health = Math.max(1, crystalFloor()); else { showGameOver(); return; } }   // (the new game: it cannot be destroyed, js/crystalpower.js)
     // THE IDLE REFILL: no alarm up and nothing drawn on it for a while, it refills whole in five minutes (js/crystalpower.js; it was CRYSTAL_REGEN while no alarm was up)
     if (typeof crystalRefillTick === "function") crystalRefillTick();
 
@@ -947,8 +948,9 @@ function render() {
             // A clone takes far longer to come back than a follower: it is
             // worth three times as much in a fight and cost crystals and DNA, so
             // losing one has to be felt. The Crystal shows the countdown.
-            const _respawnFrames = a.isClone ? CLONE_RESPAWN_FRAMES : 180;
-            respawnQueue.push({ element:a.element, role:a.role, combatTrait:a.combatTrait, naturalTrait:a.naturalTrait, perk:a.perk, personality:a.personality, timer:_respawnFrames, totalTimer:_respawnFrames, isClone:a.isClone||false, speciesName:a.speciesName, className:a.className, nick:a.nick||undefined, hpStat:Math.max(1,keptHp), uid:a.uid, partnerUid:a.partnerUid||null, cards: typeof equipRecord === "function" ? equipRecord(a) : undefined, special: typeof equipSpecialRecord === "function" ? equipSpecialRecord(a) : undefined,   // (its equip cards come back with it: js/cards.js)
+            const _respawnFrames = a.isClone ? CLONE_RESPAWN_FRAMES : 180, _cbHold = typeof cardBattleHoldsFallen === "function" && cardBattleHoldsFallen(a);   // (the new game: back at the fight's end, js/cardbattle.js)
+            const _rtHold = !_cbHold && typeof crystalNoEnd === "function" && crystalNoEnd() && a.isFollower === true && !a.isClone && !a.post && !a.returningToCrystal;   // (the new game, a squad member falling outside a card battle: back when no fight is near, js/crystalpower.js)
+            respawnQueue.push({ cbHold:_cbHold||undefined, rtHold:_rtHold||undefined, element:a.element, role:a.role, combatTrait:a.combatTrait, naturalTrait:a.naturalTrait, perk:a.perk, personality:a.personality, timer:_respawnFrames, totalTimer:_respawnFrames, isClone:a.isClone||false, speciesName:a.speciesName, className:a.className, nick:a.nick||undefined, hpStat:Math.max(1,keptHp), uid:a.uid, partnerUid:a.partnerUid||null, cards: typeof equipRecord === "function" ? equipRecord(a) : undefined, special: typeof equipSpecialRecord === "function" ? equipSpecialRecord(a) : undefined,   // (its equip cards come back with it: js/cards.js)
                 energy: typeof energyRecord === "function" ? energyRecord(a) : undefined,   // (and its energy cards: js/energy.js)
                 // Its level and its XP come back with it, all of them.
                 base: a.base ? Object.assign({}, a.base) : undefined,
@@ -1288,11 +1290,15 @@ function render() {
 
     // ── RESPAWN QUEUE ──
     for(let i=respawnQueue.length-1;i>=0;i--) {
-        const entry=respawnQueue[i]; entry.timer--;
+        const entry=respawnQueue[i];
+        // HELD FOR THE FIGHT'S END (the new game, js/cardbattle.js cardBattleHoldsFallen): it waits while the battle is on; then at once, free, beside you, at full health
+        if (entry.cbHold) { if (typeof cardBattleActive === "function" && cardBattleActive()) continue; entry.cbHold = false; entry.cbBack = true; entry.timer = 0; }
+        else if (entry.rtHold) { if ((typeof cardBattleActive === "function" && cardBattleActive()) || (typeof crystalFightNear === "function" && crystalFightNear())) continue; entry.rtHold = false; entry.cbBack = true; entry.timer = 0; }   // (outside a card battle: when no fight is near)
+        entry.timer--;
         // ITS RETURN IS PAID FROM THE CRYSTAL (js/crystalpower.js): a follower's 5% to 10% of its charge by the energy cards it had (build 2026-11-12o, crystalFallenCost), a clone's 3%; at or below the reserve it
         // WAITS until there is power for it (the owner, 2026-11-01; kept 2026-11-12: "Keep the 10% floor")
         // (CRYO GENETICIST, a Player card: a follower's return costs the Crystal nothing while it is awake, js/playercards.js playerReviveFree)
-        if (entry.timer <= 0 && typeof crystalDraw === "function") {
+        if (entry.timer <= 0 && typeof crystalDraw === "function" && !entry.cbBack) {
             const free = !entry.isClone && typeof playerReviveFree === "function" && playerReviveFree(), cost = !entry.isClone && typeof crystalFallenCost === "function" ? crystalFallenCost(entry) : undefined;
             if (!free && !crystalDraw("follower", cost)) { entry.timer = 0; entry.waitPower = true; continue; }
             entry.waitPower = false; entry.paid = !free && typeof crystalPowerOn === "function" && crystalPowerOn() ? (Number.isFinite(cost) ? cost : CRYSTAL_POWER.cost.follower) : 0;
@@ -1345,7 +1351,11 @@ function render() {
                 if(!followerByElement[npc.element]) followerByElement[npc.element]=[];
                 followerByElement[npc.element].push(npc);
                 // in the facility it waits at the Crystal (build 2026-11-12o, js/party.js partyFallenBack); else the squad takes it if it has room
-                if (!(typeof partyFallenBack === "function" && partyFallenBack(npc, entry)) && typeof partyAdmit === "function") partyAdmit(npc);
+                if (entry.cbBack) {   // (back at the fight's end: beside you, in the squad, full health)
+                    let at = null; try { at = typeof facilitySpotNear === "function" && typeof _fp !== "undefined" && _fp && _fp.F && typeof player !== "undefined" && player ? facilitySpotNear(player.x, player.y, 0.8, 2.5) : null; } catch (e) { at = null; }
+                    if (at) { npc.x = at[0]; npc.y = at[1]; } else if (typeof player !== "undefined" && player) { npc.x = player.x + 0.6; npc.y = player.y + 0.6; }
+                    npc.health = npc.maxHealth; npc.post = undefined; npc.stance = "follow"; if (typeof partyAdmit === "function") partyAdmit(npc);
+                } else if (!(typeof partyFallenBack === "function" && partyFallenBack(npc, entry)) && typeof partyAdmit === "function") partyAdmit(npc);
             }
             respawnQueue.splice(i,1);
         }

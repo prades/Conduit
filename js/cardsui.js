@@ -133,6 +133,7 @@ function _cdBtn(label, sub, col, fn, disabled) {
 // and under it, for a card kept for good or found this run, EQUIP NOW (build 2026-11-07rr: equipNowOpen, below)
 function _cdCollectionActions(c) {
     const now = _cdEnergyNoSlots(c) ? [] : equipOwns(c.id) || equipIsFound(c.id) ? [_cdEquipNowBtn(c)] : [];
+    if (typeof equipAllForGood === "function" && equipAllForGood()) return equipOwns(c.id) || equipIsFound(c.id) ? now : [_cdBtn("NOT YOURS YET", equipUnlockWhyNot(c.id), "#ffe733", () => {}, true)];   // (the new game: every card yours for good, no hand, nothing to unlock: js/cards.js equipAllForGood)
     if (!equipOwns(c.id)) {
         const why = equipUnlockWhyNot(c.id), armed = _cdArm && _cdArm.id === c.id && _cdNow() < _cdArm.until;
         return [_cdBtn(armed ? "TAP AGAIN TO UNLOCK" : "UNLOCK ◆" + EQUIP.unlockCost, why || (armed ? "◆" + EQUIP.unlockCost + " OF YOUR SHARDS, FOR GOOD" : "FOR GOOD, EVERY RUN"), "#ffe733", () => {
@@ -319,7 +320,7 @@ function _cdInfo(c) {
     for (let i = 0; i < EQUIP_RARITIES.length; i++) { const seg = _cdEl("i", i < n ? "on" : ""); seg.style.setProperty("--i", String(i)); meter.appendChild(seg); }
     meter.appendChild(_cdEl("b", null, equipRarityLabel(c) + " · " + n + " OF " + EQUIP_RARITIES.length)); row("RARITY", meter, "rr");
     row("EFFECT", c.text || "NONE YET", "fx");
-    const worn = st === "hand" || st === "found" ? equipWearers(c.id) : 0; row("STATE", _CD_INFO_STATE[st] + (worn ? " · WORN BY " + worn : ""), "sn");
+    const worn = st === "hand" || st === "found" || (st === "" && typeof equipAllForGood === "function" && equipAllForGood()) ? equipWearers(c.id) : 0; row("STATE", _CD_INFO_STATE[st] + (worn ? " · WORN BY " + worn : ""), "sn");
     const acts = _cdEl("div", "cd-iacts"); _cdCollectionActions(c).forEach(b => acts.appendChild(b)); box.appendChild(acts);
     return box;
 }
@@ -623,7 +624,7 @@ function equipRosterDraw(side, f) {   // (drawn under the styles)
     const hand = equipUsableCards().filter(c => !c.attack);   // (the hand and what the packs found; the card attacks have their own slot, below)
     for (let slot = 0; slot < EQUIP.followerSlots; slot++) {
         const card = equipCard(equipSlots(f)[slot]), fits = hand.some(c => !equipWhyNot(f, c.id, slot));
-        _ccDropdown(side, "card" + slot, "CARD " + (slot + 1), card ? card.name : "EMPTY", "#ffe733", () => equipFollowerPick(f, slot), _cpOff(card, fits, hand.length, "NO CARDS IN YOUR HAND"), card ? _cdChip(card, true) : null, card ? equipShortText(card) : null);
+        _ccDropdown(side, "card" + slot, "CARD " + (slot + 1), card ? card.name : "EMPTY", "#ffe733", () => equipFollowerPick(f, slot), _cpOff(card, fits, hand.length, typeof equipAllForGood === "function" && equipAllForGood() ? "NO CARDS YET" : "NO CARDS IN YOUR HAND"), card ? _cdChip(card, true) : null, card ? equipShortText(card) : null);
     }
     equipSpecialDraw(side, f);
 }

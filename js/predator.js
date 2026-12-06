@@ -188,7 +188,7 @@ class Predator {
         // A PHOTONIC SHIELD between it and what it bites (js/techabilities.js): the bite is stopped (walled: and the shield shows where); nothing on the far side is in reach (across)
         const walled = a => typeof techShieldBlocks === "function" && techShieldBlocks(this, a);
         const across = a => !this.isClone && typeof techShieldBetween === "function" && !!techShieldBetween(this.x, this.y, a.x, a.y);
-        if (target === crystal) { if (walled(crystal)) return null; crystal.health = Math.max(0, crystal.health - pwr); shake = Math.max(shake, 6); return crystal; }
+        if (target === crystal) { if (walled(crystal)) return null; if (typeof crystalSafe === "function" && crystalSafe()) return crystal;   /* (the new game: no creature drains the Crystal, js/crystalpower.js) */ crystal.health = Math.max(0, crystal.health - pwr); shake = Math.max(shake, 6); return crystal; }
         if (target && target.sentry) { if (walled(target)) return null; if (typeof sentryDamage === "function") sentryDamage(target, pwr, this); return target; }   // a TURRET a raider wrecks (js/antraids.js)
         const inReach = a => { const dx = a.x - this.x, dy = a.y - this.y; return dx * dx + dy * dy <= reach2 && !across(a); };
         // the bite lands on `a` (its race's type, or a clone's Piercing: js/damage.js); a clone's bite also carries the kit of a Mutator's role (a Player card: js/playercards.js playerCloneBit)

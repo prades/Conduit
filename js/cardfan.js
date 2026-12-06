@@ -261,6 +261,7 @@ function _caList(H) {
         if ((kind === "basic" || kind === "move" || kind === "ult") && !fromYou && _cbAlive(shown)) {
             const c = cardsOf(shown).find(x => !x.hand && x.kind === kind && (kind !== "move" || x.id === id)); if (!c || !c.ready) return;
             for (const e of live) { let P = null; try { P = cardBattlePreview(shown, kind, kind === "basic" ? null : id, e); } catch (err) { P = null; } if (ok(P)) out.add(e); }
+            if (kind === "basic" && typeof cardBattleFlasks === "function") for (const t of cardBattleFlasks()) { let P = null; try { P = cardBattlePreview(shown, "basic", null, t); } catch (err) { P = null; } if (ok(P)) out.add(t); }   // (A FLASK IN A BATTLE: a Mage's basic card, on an explosive flask it sees: js/cardbattle.js cardBattleFlask)
         }
     };
     if (H) one(H.kind, H.id);
@@ -298,7 +299,7 @@ function cardAuraDraw(V) {
     const br = (1 + A.breathe * Math.sin((typeof _cbF === "function" ? _cbF() : 0) * 0.08)) * (_ca.heldOn ? A.held : 1);
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.lineJoin = "round";
     for (const u of L0) {
-        if (!u || u.dead || !(u.health > 0) || (typeof V.has === "function" && !V.has(u) && !(typeof view3dDrawn2D === "function" && view3dDrawn2D(u)))) continue;
+        if (!u || u.dead || !(u.health > 0) || (!u.isHazardTarget && typeof V.has === "function" && !V.has(u) && !(typeof view3dDrawn2D === "function" && view3dDrawn2D(u)))) continue;   // (a flask's stand-in is no body the view has: its hex is lit where it stands)
         const q = _cbSq(u), h = cardHex(q[0], q[1]), lift = cardBattleLift(h[0], h[1]), P = cardHexCorners(h[0], h[1], 0.05).map(c => V.screenNow(c[0], c[1], lift)), C = V.screenNow(h[0], h[1], lift);
         if (!P.every(c => Number.isFinite(c[0]) && Number.isFinite(c[1])) || !Number.isFinite(C[0])) continue;
         let R = 0; for (const c of P) R = Math.max(R, Math.hypot(c[0] - C[0], c[1] - C[1]));

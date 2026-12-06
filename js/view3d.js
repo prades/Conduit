@@ -118,7 +118,7 @@ function view3dWorldEnd() {
     if (_view3dZoomed) { _view3dZoomOff(_view3dZoomed); _view3dZoomed = null; }
     if (!VIEW3D.showing) return false;
     _v3b2d.clear();
-    if (view3dSwinging()) { ctx.clearRect(0, 0, canvas.width, canvas.height); _view3dBattle2D(); }
+    if (view3dSwinging()) { ctx.clearRect(0, 0, canvas.width, canvas.height); _view3dBattle2D(); if (typeof drawHazardBlasts === "function") drawHazardBlasts(); }   // (and a flask's blast, where the battle's camera has it: js/hazards.js _hzAt; build 2026-11-17hq)
     return true;
 }
 // IN A CARD BATTLE the 2D over the picture is wiped (above: the battle's camera is not the game's), so a fighter whose body the view does not draw (one it has no model for: a nymph, THE ANT

@@ -109,7 +109,9 @@ function mixToolFoe() { return typeof targetIndexSubject === "function" ? target
 function mixToolOrdered(foe) { const f0 = typeof frame !== "undefined" ? frame : 0; return foe ? mixToolAttackPool(foe).filter(a => a.attackOrder && a.attackOrder.target === foe && f0 <= a.attackOrder.until).length : 0; }
 function mixToolAttack(foe) {
     foe = foe || mixToolFoe(); if (!foe || foe.dead) { mixToolSay("NOTHING TO ATTACK", "#8aa0c8"); return 0; }
-    if (typeof cardBattleNoFight === "function" && cardBattleNoFight() && typeof cardBattleChoose === "function") return cardBattleChoose(foe) ? 1 : 0;   // CARD BATTLES (§2.35): it starts a battle with it, not a fight outside one
+    if (!foe.isHazardTarget && typeof cardBattleNoFight === "function" && cardBattleNoFight() && typeof cardBattleChoose === "function") return cardBattleChoose(foe) ? 1 : 0;   // CARD BATTLES (§2.35): it starts a battle with it, not a fight outside one
+    // A FLASK OUT OF A BATTLE in the card-battle game (the owner, 2026-12-06: "you should be able to target explosive items on the map with mages to make them explode", "It can be done in and outside
+    // of a battle"; build 2026-11-17hq): no battle to start, the Mages are sent to shoot it as before the battles (a flask is no creature: either a battle or none, §2.35, is of fights); its blast as ever
     const pool = mixToolAttackPool(foe); if (!pool.length) { mixToolSay(foe.isHazardTarget ? "NO MAGE TO SHOOT IT FROM AFAR" + (typeof weaponInHand === "function" && !weaponInHand() ? "" : " · FIRE AT IT YOURSELF") : "NOBODY TO SEND", "#8aa0c8"); return 0; }
     const f0 = typeof frame !== "undefined" ? frame : 0;
     for (const a of pool) { a.attackOrder = { target: foe, until: f0 + BATTLE_ATTACK_FRAMES }; a.retreatUntil = 0; if (a.job && a.job.type === "move") a.job = null; if (!a.post) a.stance = "follow"; a._nearestEnemy = foe; a._enemyCacheFrame = f0; }   // (a follower holding a room goes, and goes back to its round afterwards)
@@ -129,10 +131,11 @@ function mixToolFoeRow(foe) {
 // strip (who goes); what it is in words is the dial's INFO. `fresh`: it has just popped up.
 function mixToolFoeHTML(foe, pool, fresh) {
     const c = targetCardInfo(foe), img = typeof targetPortraitURL === "function" ? targetPortraitURL(foe) : "", going = mixToolOrdered(foe), emb = typeof cardArtRaceEmblemClass === "function" ? cardArtRaceEmblemClass(foe) : "";
-    const sub = [c.level !== null ? "LV " + c.level : "", c.element].filter(Boolean).join(" \u00b7 "), go = !pool.length ? "NO ONE TO SEND" : going ? "ATTACKING \u00b7 " + going + " OF " + pool.length : "ATTACK \u00b7 " + mixToolTarget(pool);
+    const bat = typeof cardBattleGroupSize === "function" ? cardBattleGroupSize(foe) : 0;   // (the card-battle game: its button starts a battle with it and those near it, how many in all: js/cardbattle.js; the word the agent's)
+    const sub = [c.level !== null ? "LV " + c.level : "", c.element].filter(Boolean).join(" \u00b7 "), go = bat ? "BATTLE \u00b7 " + bat : !pool.length ? "NO ONE TO SEND" : going ? "ATTACKING \u00b7 " + going + " OF " + pool.length : "ATTACK \u00b7 " + mixToolTarget(pool);
     if (mixToolCorners()) {   // at the left, over the orders: the trading card (its level and element on its picture), and ALL, RUN and ATTACK flat under it
         const f0 = typeof frame !== "undefined" ? frame : 0, sel = typeof selectedUnits !== "undefined" && selectedUnits.size && typeof ccSelectionList === "function" && ccSelectionList().length, run = mixToolPool().some(a => a.retreatUntil > f0);
-        const aw = !pool.length ? "NO ONE" : going ? "ATTACKING" : "ATTACK", an = !pool.length ? "" : going ? going + "/" + pool.length : String(pool.length);   // (reads "ATTACK \u00b7 3": the count on its badge, build 2026-11-11o)
+        const aw = bat ? "BATTLE" : !pool.length ? "NO ONE" : going ? "ATTACKING" : "ATTACK", an = bat ? String(bat) : !pool.length ? "" : going ? going + "/" + pool.length : String(pool.length);   // (reads "ATTACK \u00b7 3": the count on its badge, build 2026-11-11o)
         const atk = aw + (an ? '<i class="mt-fa-n"><s> \u00b7 </s>' + an + '</i>' : '');
         const tex = typeof cardArtFaceClass === "function" ? cardArtFaceClass({ kind: "element", match: foe.element }) : "", ord = k => typeof cardArtOrderClass === "function" ? cardArtOrderClass(k) : "";
         const big = typeof targetBigPortraitURL === "function" ? targetBigPortraitURL(foe) : "";   // (the full art: the creature large and sharp; else the small portrait)
@@ -142,7 +145,7 @@ function mixToolFoeHTML(foe, pool, fresh) {
         // (the stage is the button: data-act="attack"), ATTACK a thick bar across its foot; INFO, RUN, COME and ALL tucked behind its right side, top to bottom ("Info goes at the top right of that tab, and then all goes at the bottom of it").
         // THE UPRIGHT CARD (build 2026-11-13f; the owner chose 3A TIDY of the drafts, design/ui-mocks/foe-panel/draft.js): a tall card, the art over the numbers, standing straight; the tabs one size, evenly
         // spaced and level, their ends showing behind its right side: ROSTER (risen over the card until now), INFO, RUN, COME, ALL.
-        return '<div class="mt-foe at-left' + (fresh ? ' pop' : '') + (going ? ' going' : '') + (!pool.length ? ' idle' : '') + '" style="--c:' + c.col + '"><span class="mt-foe-stage" data-act="attack" role="button" tabindex="0" aria-label="Attack ' + _mtEsc(c.name) + '"><span class="mt-foe-slab' + (tex ? ' ' + tex : '') + '">'
+        return '<div class="mt-foe at-left' + (fresh ? ' pop' : '') + (going ? ' going' : '') + (!pool.length && !bat ? ' idle' : '') + '" style="--c:' + c.col + '"><span class="mt-foe-stage" data-act="attack" role="button" tabindex="0" aria-label="' + (bat ? 'Battle ' : 'Attack ') + _mtEsc(c.name) + '"><span class="mt-foe-slab' + (tex ? ' ' + tex : '') + '">'
             + '<span class="mt-foe-pic' + (big ? ' full' : '') + '">' + (big || img ? '<img alt="" src="' + (big || img) + '">' : '') + '<i class="mt-foe-sub">' + tags + '</i></span>'
             + '<span class="mt-foe-txt"><b class="mt-foe-name' + (emb ? ' ' + emb : '') + '">' + _mtEsc(c.title) + '</b><em class="mt-foe-num"></em><span class="mt-foe-hp"><u></u></span><span class="mt-foe-bite"></span>' + mixToolFoeRow(foe) + '</span><span class="mt-foe-atk"><b class="' + ord("attack") + '">' + atk + '</b></span></span></span>'
             + '<span class="mt-foe-acts"><button class="mt-fa roster" data-act="roster" aria-label="Roster and command center"><b class="' + ord("roster") + '">ROSTER</b><i class="mt-fa-c">' + mixToolRosterN() + '</i></button>'   // (ROSTER a tab of the card, its first: build 2026-11-13f, the owner: "the roster button should be a part of the menu")
@@ -151,7 +154,7 @@ function mixToolFoeHTML(foe, pool, fresh) {
             + '<button class="mt-fa come' + (mixToolComeIdle() ? ' idle" aria-disabled="true' : '') + '" data-order="follow" aria-label="Come: the squad, and anyone holding a room, comes back to you"><b class="' + ord("come") + '">COME</b></button>'   // (the orders' COME, hidden under the card: the way back from HOLD, build 2026-11-11r)
             + '<button class="mt-fa all' + (!sel ? ' on' : '') + '" data-scope="all" aria-label="Orders to all of the squad"><b class="' + ord("all") + '">ALL</b></button></span></div>';
     }
-    return '<button class="mt-foe' + (fresh ? ' pop' : '') + (going ? ' going' : '') + (!pool.length ? ' idle' : '') + '" data-act="attack" style="--c:' + c.col + '" aria-label="Attack ' + _mtEsc(c.name) + '">'
+    return '<button class="mt-foe' + (fresh ? ' pop' : '') + (going ? ' going' : '') + (!pool.length && !bat ? ' idle' : '') + '" data-act="attack" style="--c:' + c.col + '" aria-label="' + (bat ? 'Battle ' : 'Attack ') + _mtEsc(c.name) + '">'
         + '<span class="mt-foe-pic">' + (img ? '<img alt="" src="' + img + '">' : '') + '</span>'
         + '<span class="mt-foe-txt"><b class="mt-foe-name' + (emb ? ' ' + emb : '') + '">' + _mtEsc(c.title) + '</b><i class="mt-foe-sub">' + _mtEsc(sub) + '</i><span class="mt-foe-hp"><u></u></span><em class="mt-foe-num"></em>' + mixToolFoeRow(foe) + '</span>'
         + '<span class="mt-foe-go">' + _mtEsc(go) + '</span></button>';
@@ -181,7 +184,7 @@ function mixToolFoeLive(slot, foe) {
 let _mtFoeSig = "", _mtFoeId = 0, _mtFoeShown = null;   // (the creature on the card: a tap sends them at THAT one, whoever the card is about by the next frame)
 function mixToolFoeRender(root, slot, force) {
     const foe = mixToolFoe(), id = foe ? targetIndexId(foe) : 0, pool = foe ? mixToolAttackPool(foe) : [], f0 = typeof frame !== "undefined" ? frame : 0, corners = mixToolCorners();
-    const sig = id ? [id, pool.length, mixToolTarget(pool), mixToolOrdered(foe), corners, corners ? mixToolRosterN() + "|" + mixToolComeIdle() : "", corners ? mixToolPool().some(a => a.retreatUntil > f0) : "", corners && typeof selectedUnits !== "undefined" ? selectedUnits.size : ""].join("|") : "";   // (at the left: RUN while they run, ALL while it is lit)
+    const sig = id ? [id, pool.length, mixToolTarget(pool), mixToolOrdered(foe), corners, typeof cardBattleGroupSize === "function" ? cardBattleGroupSize(foe) : 0, corners ? mixToolRosterN() + "|" + mixToolComeIdle() : "", corners ? mixToolPool().some(a => a.retreatUntil > f0) : "", corners && typeof selectedUnits !== "undefined" ? selectedUnits.size : ""].join("|") : "";   // (at the left: RUN while they run, ALL while it is lit)
     if (root.classList) root.classList.toggle("foe", !!foe);   // (at the left the card stands over the orders: game.html)
     if (typeof document !== "undefined" && document.body && document.body.classList && document.body.classList.contains("foe-up") !== !!foe) document.body.classList.toggle("foe-up", !!foe);   // (the squad strip makes room for it: game.html "THE BOTTOM ROW", build 2026-11-12g)
     if (!force && sig === _mtFoeSig) { mixToolFoeLive(slot, foe); return; }

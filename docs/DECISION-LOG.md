@@ -12,6 +12,30 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: The enemy card starts a battle, and Mages set off the flasks in and out of battles (2026-12-06, build `2026-11-17hq`, branch `claude/friendly-thompson-w581x0`)
+- **The owner:** "Should also be able to target a wild creatures that you see you can start a battle with them, and it will start a battle with it and every creature near it as a team. Also, you should be able to target explosive items on the map with mages to make them explode." Asked: the creature "pop[s] up on the little roster under it" (the enemy card, "the pop-up that happens when card battles are turned off"); the flasks "in and outside of a battle"; the blast "As today"; a Mage's "Basic attack".
+- **Rule:** with card battles on, the creature nearest you is on the enemy card and its button starts a battle with it and those near it (the battle's group); a flask on the card sends the Mages to shoot it; in a battle a Mage's basic attack card on an explosive flask in the battle's room is its turn's shot; the blast unchanged (your side too).
+- **The agent's, provisional:** the button's word and count; no battle from a blast out of a battle; the explosive flask only in a battle; no walk to a flask out of sight; no charge; the timings. `OPEN-QUESTIONS.md` §2-hq.
+- **Canonical:** `CARD-BATTLES.md` §2.89; `FACILITY.md` (the hazard containers); the robots' gap `FACILITY-CIRCUIT.md` §4. **Code:** `js/cardbattle.js`, `js/targeting.js`, `js/mixtool.js`, `js/cardfan.js`, `js/hazards.js`, `js/view3d.js`, `view3d/gameview.js`, `view3d/gamemap.js`. **Status:** implemented; verified by `tests/mageflask.js` and in a real browser; not playtested.
+
+## DECISION: The Crystal is safe, no ant raids, the real-time fallen come back as in card battles (2026-12-06, build `2026-11-17hp`, branch `claude/friendly-thompson-w581x0`)
+- **The owner** (answering the open questions of the entry below): "The cube shouldn't be knocked down anymore. It's a safe environment."; of the Crystal's sliver: "No, I don't. I think I might just get rid of [raids] too", then "No raids, Crystal safe"; "Like card battles" (the real-time fallen); "Reset them" (class options, formations); "Say what's kept"; "NOT YOURS YET"; "NO CARDS YET".
+- **Rule (the new game only):** no creature drains the Crystal; no ant raids; the cube is never hurt (already so); a squad member that falls in a real-time fight comes back free, at full health, beside you once no fight is near.
+- **The agent's, provisional:** a fight is "near" within 8 tiles or while an alarm is up; a follower holding a room comes back as before.
+- **Supersedes:** the 1% sliver as a rule (kept only as a safety net) and the free return with no power as a reading (moot).
+- **Canonical:** `INSTINCT-BATTLES.md` §2.9 rules 30 to 32, §9.17. **Code:** `js/crystalpower.js`, `js/predator.js`, `js/antraids.js`, `js/game.js`, `js/facilityplay.js`, `js/cardsui.js`. **Status:** implemented; verified by `tests/forgood.js`.
+
+## DECISION: A battle log under END TURN; a tactic card's symbol shakes up over its user (2026-12-06, build `2026-11-17hn`, branch `claude/battle-log`)
+- **The owner:** an animation for a tactic card (the symbol and the name, shaking, not too formal) and a battle log (placement A of four, then smaller with HIDE and FULL LOG at its foot). Water forms: no redesign now. Opponents: the animation only, for now.
+- **Rule:** `CARD-BATTLES.md` §2 item 72. **Status:** implemented; verified by `tests/cardbattle.js` and a browser screenshot. The numbers the agent's, provisional.
+
+## DECISION: Every card yours for good, NEW GAME keeps your cards and decks, and no game over (2026-12-06, build `2026-11-17hm`, branch `claude/friendly-thompson-w581x0`)
+- **The owner:** "There's no need for the selection of cards to bring with you on your campaign anymore. The game pretty much has no room for you to die anymore, so I kind of want to keep it that way. It's just about building the best deck you can." Asked, the owner chose "Every card yours for good", "Remove game over too", "New game only", "All cards and decks", "Can't be destroyed", and "when the followers are knocked out during a fight, they just come back full health at the end of the fight".
+- **Rule (the new game only; `?engine=2d` as it was):** no hand and no pick screen; every card you get is yours for good at once; NEW GAME keeps your equip, tactic and energy cards and your decks; the Crystal cannot be destroyed (it keeps a sliver); you always come back; a follower that falls in a card battle comes back beside you at full health when it ends, free.
+- **The agent's, provisional:** the sliver (1%); your return free when the Crystal has no power (the reading of "Remove game over too"); the words NOT YOURS YET · FROM A PACK OR THE CARD SHOP; the cube's options and formations not carried over. `OPEN-QUESTIONS.md` §2-hm.
+- **Supersedes:** in this game, the hand of three and the ◆1,000 unlock (`TUTORIAL.md`, the CARDS section), the game over (`FACILITY.md`, the Crystal's power), and the non-goal on meta-progression (`INSTINCT-BATTLES.md` §4).
+- **Canonical:** `INSTINCT-BATTLES.md` §2.9, §9.17. **Code:** `js/cards.js`, `js/cardsui.js`, `js/decks.js`, `js/facilitysave.js`, `js/facilityplay.js`, `js/crystalpower.js`, `js/predator.js`, `js/game.js`, `js/cardbattle.js`. **Status:** implemented; verified by `tests/forgood.js`.
+
 ## DECISION: The roster names a follower's speed (2026-12-06, build `2026-11-17he`, branch `claude/speed-roster`)
 - **The owner:** "Speed should be identified in the roster as normal, slow, or fast."
 - **Rule:** the roster card's SPEED shows FAST, NORMAL or SLOW instead of a figure. The tier follows SPEED's lines (next entry) on the creature's lasting pace. A clone is never FAST. The bar stays.

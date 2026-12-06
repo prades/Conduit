@@ -581,6 +581,7 @@ function facilityPlayStart() {
     document.body.classList && document.body.classList.add("facility-play");
     if (typeof facilityPropsPreload === "function") facilityPropsPreload();   // the 3D prop sheets start loading now (js/propsprites.js)
     _fp.saveReady = !away && !lab && !chamber;       // from here the game is saved as it goes (the background, the test room and the test chamber keep nothing)
+    if (!away && !lab && !chamber && !saved && typeof cardsKeepApply === "function") cardsKeepApply();   // a fresh game in the new game: the cards and decks you kept (js/decks.js; the 2D game, nothing)
     if (!away && !lab && !chamber && !saved && !ctut && typeof equipRunStart === "function") equipRunStart();   // a fresh run: the cards screen opens to choose the hand, when the collection has a card in it (js/cards.js)
     return true;
 }
@@ -902,7 +903,7 @@ function facilityPlayChip() {
     if (typeof document === "undefined" || !document.createElement || !document.body) return;
     if (document.getElementById("facilityNewChip") || (typeof attractOn === "function" && attractOn())) return;
     const c = document.createElement("button"); c.id = "facilityNewChip"; c.textContent = "NEW GAME";
-    c.addEventListener("click", () => { let ok = true; try { ok = typeof confirm !== "function" || ((typeof fluxLabOn === "function" && fluxLabOn()) || (typeof testChamberOn === "function" && testChamberOn()) ? confirm("Start the test room again? (Your own saved game is not touched.)") : confirm("Start a new facility game? Your saved progress will be lost.")); } catch (e) {} if (ok) facilityNewGame(); });   // (the Flux test room keeps nothing and removes nothing: js/fluxlab.js)
+    c.addEventListener("click", () => { let ok = true; try { ok = typeof confirm !== "function" || ((typeof fluxLabOn === "function" && fluxLabOn()) || (typeof testChamberOn === "function" && testChamberOn()) ? confirm("Start the test room again? (Your own saved game is not touched.)") : typeof cardsKeepOn === "function" && cardsKeepOn() ? confirm("Start a new facility game? The facility and your squad restart. Your cards and decks are kept.") : confirm("Start a new facility game? Your saved progress will be lost.")); } catch (e) {} if (ok) facilityNewGame(); });   // (the Flux test room keeps nothing and removes nothing: js/fluxlab.js)
     document.body.appendChild(c);
 }
 function initFacilityPlay() {

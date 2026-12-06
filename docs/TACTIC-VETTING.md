@@ -49,7 +49,7 @@
 - **Skipped:** none.
 
 ## As built (2026-12-06; the working tree after build `2026-11-17hl`, not yet stamped)
-- **Implemented and verified** (`tests/cardbattle.js`: THE THREE CARDS CUT, THE VETTING, QUICK STEP, and the deck's and step 5's checks brought up to date; `tests/cardfan.js`). Its rules: `INSTINCT-BATTLES.md` §9.17.
+- **Implemented and verified** (`tests/cardbattle.js`: THE THREE CARDS CUT, THE VETTING, QUICK STEP, and the deck's and step 5's checks brought up to date; `tests/cardfan.js`). Its rules: `INSTINCT-BATTLES.md` §9.18.
 - **The cut (12, 23, 27):** REDRAW, DRENCH and BACKWASH are gone from the cards (`js/cardbattle.js` `CARD_CHANCE`), the starting cards (`js/decks.js` `TACTIC_START`, `TACTIC_COSTS`), the packs, the shop, the DECKS builder and their symbols (`js/cardicons.js`), with the code only they used. A run can own **28** tactic cards now (31 before).
 - **Old saves:** the copies a save holds are taken out of the run's stock and its decks as it loads, and paid back once in shards at their sale value, the SELL tab's price (`js/cards.js` `shopSellPrice`, by the rarity each had: `js/decks.js` `TACTIC_CUT`), after the save's own shards are back (`js/facilitysave.js` → `deckCutRefund`), with a line saying `CARDS RETIRED · REDRAW ×2, … · PAID BACK +◆n`. The next save holds none, so it is paid once.
 - **The class cards (2 to 13, REDRAW cut: eleven):** free on their class; any other class plays one at its listed cost + 1, paid with any energy (`js/decks.js` `tacticClassCard`, `tacticCostFor`; `js/cardbattle.js` `cardBattleCost`). Their rarity stays by the listed cost. OVERCHARGE no longer asks an electric card (a class card asks no element).

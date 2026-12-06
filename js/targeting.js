@@ -36,9 +36,10 @@ function targetName(a) { if (a && a.isHazardTarget && typeof hazardTargetName ==
 function _tgColour(a) { if (a && a.isHazardTarget) return a.color; const el = a.element && typeof ELEMENTS !== "undefined" ? ELEMENTS.find(e => e.id === a.element) : null; return el ? el.color : "#ff8a6a"; }
 
 // the nearest creature in range that can be seen
-function targetNearest() {
+// show: for the enemy card (_tgIndexUpdate), which in the card-battle game also shows a creature a battle can be started with (js/cardbattle.js cardBattleCanChoose), though nobody may go for it out of a battle
+function targetNearest(show) {
     let best = null, bd = TARGET.range;
-    for (const a of actors) { if (!(a instanceof Predator) || !targetLive(a) || (typeof spiderLurking === "function" && spiderLurking(a)) || (typeof bossPassive === "function" && bossPassive(a)) || (typeof cardBattleMayTarget === "function" && !cardBattleMayTarget(a)) || (typeof facilityShowsActor === "function" && !facilityShowsActor(a))) continue; const d = _tgDist(a); if (d < bd && _tgSees(a)) { bd = d; best = a; } }   // (a spider lurking at cover is passed by: js/facilityspawn.js; so is a boss asleep or calm in its lair: a tap still locks it, js/bosses.js)
+    for (const a of actors) { if (!(a instanceof Predator) || !targetLive(a) || (typeof spiderLurking === "function" && spiderLurking(a)) || (typeof bossPassive === "function" && bossPassive(a)) || (typeof cardBattleMayTarget === "function" && !cardBattleMayTarget(a) && !(show && typeof cardBattleCanChoose === "function" && cardBattleCanChoose(a))) || (typeof facilityShowsActor === "function" && !facilityShowsActor(a))) continue; const d = _tgDist(a); if (d < bd && _tgSees(a)) { bd = d; best = a; } }   // (a spider lurking at cover is passed by: js/facilityspawn.js; so is a boss asleep or calm in its lair: a tap still locks it, js/bosses.js)
     return best;
 }
 function targetSet(foe, manual) {
@@ -61,7 +62,7 @@ function targetIndexId(a) { if (!a) return 0; let n = _tgIds.get(a); if (!n) _tg
 function _tgIndexUpdate() {
     let cur = _ixSubject;
     if (cur && (!targetLive(cur) || _tgDist(cur) > TARGET.keep || (!_tgSees(cur) && _tgDist(cur) > 3))) cur = null;
-    const next = targetCurrent() || cur || targetNearest();
+    const next = targetCurrent() || cur || targetNearest(true);
     if (next !== _ixSubject) { _ixSubject = next; _tgRefresh(); }
 }
 // each frame (game.js, after the gun)
