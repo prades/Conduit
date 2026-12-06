@@ -12,9 +12,9 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
-## DECISION: The Gunslinger becomes THE GAMBLER: sunglasses, a cigar, a Hawaiian shirt, no gun drawn (2026-12-06, build `2026-11-17hy`, branch `claude/gambler`)
+## DECISION: The Gunslinger becomes THE GAMBLER: sunglasses, a cigar, a Hawaiian shirt, no gun drawn (2026-12-06, build `2026-11-17ia`, branch `claude/gambler`)
 - **The owner:** "too dark for the new direction of the game. Let's change him to the gambler"; sunglasses, a cigar, a Hawaiian shirt; "Lose the gun"; "Just name and look".
-- **Rule:** the class is shown as GAMBLER; its id (`gunslinger`), gear, rules and numbers unchanged. **Canonical:** `PLAYER-CLASSES.md` (the note at its top). **Superseded:** the name GUNSLINGER and its look with the machine gun (No. 840 until build `2026-11-17hx`). **Status:** implemented; verified (the changelog).
+- **Rule:** the class is shown as GAMBLER; its id (`gunslinger`), gear, rules and numbers unchanged. **Canonical:** `PLAYER-CLASSES.md` (the note at its top). **Superseded:** the name GUNSLINGER and its look with the machine gun (No. 840 until build `2026-11-17hz`). **Status:** implemented; verified (the changelog).
 ## DECISION: After an order the next follower is shown; RESET takes a follower's plan back (2026-12-06, build `2026-11-17hx`, branch `claude/friendly-thompson-w581x0`)
 - **The owner:** "when you've selected a move for a creature, it should automatically go to the next creature who's waiting for an order"; "a reset button above each follower's roster card, allowing you to redo what they do, and their move gets put last in the queue of all the moves of the turn, in which it should always be whichever gets ordered first gets performed first"; then "they need to be on the side. And it just needs to be a little refresh icon".
 - **Rule:** in the planned turn an order given to the follower shown moves the fan to the next with no order (then to one with a point left; else it stays). A refresh icon at the right side of a follower's plate, while it has something to take back, takes back all of its orders and the tactic cards placed on it, the newest first; it is shown again, and its next order is the queue's last. The queue plays in the order given (as before).

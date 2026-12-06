@@ -4,11 +4,23 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-06
 
-### Build `2026-11-17hy` · branch `claude/gambler` · THE GUNSLINGER IS THE GAMBLER
+### Build `2026-11-17ia` · branch `claude/gambler` · THE GUNSLINGER IS THE GAMBLER
 - **The ask** (the owner, 2026-12-06): "the Gunslinger is a little bit too dark for the new direction of the game. Let's change him to the gambler [...] sunglasses and he's smoking a cigar", "a Hawaiian shirt"; of the draft (`design/evolutions/forms30.js`), "Lose the gun", the collar flaps "get rid of that"; "Just name and look".
 - **What it does:** the class is named GAMBLER in every string the game shows (`js/classes.js`, `js/weapons.js`, `js/infodex.js`, `js/inventory.js`, `js/facilitymap.js`, `js/testchamber.js`, `js/cardbattle.js`, game.html's help, bible.html); its id stays `gunslinger`, so saves and rules are untouched. Its look: No. 840 (and 841, 844, 845) is now the cube in a teal Hawaiian shirt, gold aviator sunglasses and a lit cigar, no gun; re-baked into `img/hd/player_gun.png` and `player_gun_aim.png` (their boxes in `js/hdsprites.js`), and the 3D view's body from the same model. Code comments and older docs keep the old name as history (`PLAYER-CLASSES.md` notes the rename).
 - **The agent's, for the owner:** the look still shows only with the machine gun in hand, as the Gunslinger's did; the laser rifle's old sheets (drawn by nothing) are left as they were.
 - **Verified:** pictures of the game in 3D and 2D with the class and the gun; the suites that name the class (20, their expected words updated) and bundle, images, bible, catalog, facilityplay, classstage, classswitch, playercards, corehud pass.
+### Build `2026-11-17hz` · branch `claude/start-game-project-HSh7Z` · thirty new tactic cards: fire, electric, ice, flux, core and BLOSSOM
+- **The ask** (the owner, 2026-12-06): "draft the next set of cards that would be for tactics with the other elements"; each card vetted one by one; DISCHARGE the owner's own; "Put them in" (`docs/TACTIC-SET-2-DRAFT.md`).
+- **What it does** (`INSTINCT-BATTLES.md` §9.22): 30 cards any follower can play, dealt by Pack 1 and Series 2 by rarity (15 Unrefined, 10 Refined, 5 Precision), sold as singles, rated by the market:
+  - **Fire:** CHARGE, BREAKTHROUGH, INFERNO LASH, FLASHPOINT.
+  - **Electric:** KINDLE (its own element's energy for its action point), CONDUIT, ATTUNE, STATIC FIELD, CAPACITOR, DISCHARGE (half a basic hit of elemental damage per energy on it, each in its own element; half the energy spent).
+  - **Ice:** MARK, FINISH, PIERCE, STALK, SHATTER.
+  - **Flux:** SWAP, SMOKE STEP, BAIT, VOID PULL, PHASE SWAP.
+  - **Core:** SHIELD WALL, INTERCEPT, QUAKE, BRACE, BASTION.
+  - **BLOSSOM:** MEND, CLEANSE, RESTORE, STAND FIRM, BLOOM BURST.
+- **The agent's readings** (each in the draft's "As built"): conditional cards checked as the hit lands; who a "one ally" card picks; SWAP with the nearest ally; PHASE SWAP's second enemy the nearest; symbols borrowed (art later).
+- **The robots' side:** they play no tactic cards yet (`FACILITY-CIRCUIT.md` §4).
+- **Verified:** `tests/cardbattle.js` THE NEXT SET OF TACTIC CARDS (seven checks); the full run, 146 of 146, before main's `hw` was merged. **Not verified:** an iPad; the numbers in play.
 ### Build `2026-11-17hx` · branch `claude/friendly-thompson-w581x0` · THE NEXT ONE, AND RESET
 - **The ask** (the owner, 2026-12-06): "when you've selected a move for a creature, it should automatically go to the next creature who's waiting for an order"; "a reset button above each follower's roster card, allowing you to redo what they do, and their move gets put last in the queue of all the moves of the turn, in which it should always be whichever gets ordered first gets performed first"; of the first look, "they need to be on the side. And it just needs to be a little refresh icon".
 - **What it does** (`INSTINCT-BATTLES.md` §9.19): in a card battle's planning, an order given to the follower shown moves the fan to the next follower with no order yet (round to the top; then to one with an action point left; else it stays); before, a plate tapped stayed shown. A round refresh icon at the right side of each plate with something to take back takes back all of that follower's orders and the tactic cards placed on it, the newest first, and shows it again; its next order goes last. The orders still play in the order given. The fan's cards start a little further right, clear of the icons.

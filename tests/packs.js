@@ -196,7 +196,7 @@ function measure(w, h, query, seed) {
         const o = J(`(function(){ const Q = questState('purify'), keep = [Q.installedAt, Q.purifiedAt], bloom = ['sap_vein', 'nectar_heart', 'dewburst'], deal = () => { const seen = {}; for (let s = 1; s <= 3000; s++) for (const id of equipPackRoll(s)) seen[id] = (seen[id] || 0) + 1; return seen; };
             Q.installedAt = 0; Q.purifiedAt = 0; const before = deal(), poolBefore = equipPackPool().length; Q.installedAt = 1; Q.purifiedAt = 2; const after = deal(), poolAfter = equipPackPool().length; Q.installedAt = keep[0]; Q.purifiedAt = keep[1];
             return { before: bloom.map(i => before[i] || 0), after: bloom.map(i => after[i] || 0), pools: [poolBefore, poolAfter] }; })()`);
-        same(o.before.join(), '0,0,0', 'before the module has run'); ok(o.after.every(n => n > 100), 'after: ' + o.after); same(o.pools.join(), '18,21', 'the pool before and after');
+        same(o.before.join(), '0,0,0', 'before the module has run'); ok(o.after.every(n => n > 50), 'after (over 50 each: the pool they share grew with the tactic cards, the next set\'s thirty among them since 2026-12-06; over 100 before): ' + o.after); same(o.pools.join(), '18,21', 'the pool before and after');
     });
     await check('the numbers are in the registry only: the words on a card are made from them (changing a number changes the card\'s words, and nothing else holds a copy)', () => {
         const o = J(`(function(){ const c = EQUIP_CARDS.cinderbrand, was = c.text; c.proc.chance = 0.25; c.proc.dps = 5; c.proc.seconds = 2; const now = equipEffectText({ proc: c.proc }); c.proc.chance = 0.15; c.proc.dps = 3; c.proc.seconds = 3; return { was, now, back: equipEffectText({ proc: c.proc }) }; })()`);
