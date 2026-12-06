@@ -599,9 +599,9 @@ function _cdDecksBody(body, sec) {
     const els = (typeof ELEMENTS !== "undefined" ? ELEMENTS : []).map(e => e.id).filter(el => typeof energyElementOk === "function" && energyElementOk(el) && (energyCount(el) > 0 || deckHas(ed, deckKeyEnergy(el))));
     if (!els.length) body.appendChild(_cdEl("div", "cd-note", "NO ENERGY CARDS IN YOUR STOCK · PACKS AND THE WORLD BRING THEM"));
     for (const el of els) line(deckKeyEnergy(el), energyLabel(el) + " ENERGY", "ELEMENT · " + energyLabel(el), energyColor(el));
-    sec("TACTIC CARDS", "PLAYED FROM THE HAND ON A FOLLOWER OF THE CARD'S CLASS · PAID FROM ITS ENERGY, NEVER ITS ACTION · MORE COME IN THE PACKS");
-    for (const id of tacticIds()) { const d = tacticDef(id); if (!d || (!tacticOwned(id) && !deckHas(ed, deckKeyTactic(id)))) continue; const c = tacticCost(id), own = tacticNeedsOwn(id), el = tacticElement(id);
-        line(deckKeyTactic(id), d.name, (typeof marketLine === "function" ? marketLine(deckKeyTactic(id)) + " · " : "") + (d.role ? "FOR " + tacticRoleLabel(id) + "S" : "ANY FOLLOWER") + " · " + (c ? "COST " + c + (own ? " (1 " + energyLabel(own) + ")" : "") : "FREE") + " · " + String(d.fx || "").replace(/\s+/g, " ").trim(), el ? energyColor(el) : "#9fb0d0"); }
+    sec("TACTIC CARDS", "PLAYED FROM THE HAND ON A FOLLOWER · A CLASS CARD FREE FOR ITS CLASS, ONE MORE ENERGY FOR ANY OTHER · PAID FROM ITS ENERGY, NEVER ITS ACTION · MORE COME IN THE PACKS");
+    for (const id of tacticIds()) { const d = tacticDef(id); if (!d || (!tacticOwned(id) && !deckHas(ed, deckKeyTactic(id)))) continue; const el = tacticElement(id);
+        line(deckKeyTactic(id), d.name, (typeof marketLine === "function" ? marketLine(deckKeyTactic(id)) + " · " : "") + (tacticClassCard(id) ? "" : (d.role ? "FOR " + tacticRoleLabel(id) + "S" : "ANY FOLLOWER") + " · ") + tacticCostWords(id) + " · " + String(d.fx || "").replace(/\s+/g, " ").trim(), el ? energyColor(el) : "#9fb0d0"); }
 }
 
 // ── the roster (js/commandcenter.js _ccDrawSettings): the creature in view's subclass, and its two slots ──

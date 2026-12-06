@@ -654,7 +654,7 @@ Nothing market-related is open: the eight questions above were all answered. (Wh
 5. **The shot never charges:** *answered:* "Keep: never charges" (it matters only in the old card battles; in the new game nothing charges).
 6. **The timings:** *answered:* "Keep as is": the bolt at 0.3 tiles a frame, 50 frames after the blast.
 
-### 2-status. Status looks (the owner, 2026-12-06: "different animations for the different status effects on the creatures to make combos more readable"; `EFFECTS.md` §3b; drafts `design/battle/status-looks-draft.html`): answered in part 2026-12-06, built in `2026-11-17ht`
+### 2-status. Status looks (the owner, 2026-12-06: "different animations for the different status effects on the creatures to make combos more readable"; `EFFECTS.md` §3b; drafts `design/battle/status-looks-draft.html`): answered in part 2026-12-06, built in `2026-11-17hv`
 1. ~~**Which layers**~~ *(answered: "Looks on the body, Combo flash + word"; built. The icons with the turns left and the card's word before you play it are not built)*.
 2. **Each status's look and colour:** built as drafted, brought into 3D (`EFFECTS.md` §3b lists where the 3D differs: no slices, cracks, icicles or clouded eye drawn on the body itself). Open for the owner's changes once seen in the game.
 3. ~~**The combo words**~~ *(answered: "Names + multiplier": CONDUCTS ×1.25, CHILLS ×1.25, SEEPS ×1.25, SEARS ×1.25, SHATTER +40%, FESTERS ×1.5, CONTAGION)*.

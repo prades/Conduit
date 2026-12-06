@@ -238,11 +238,11 @@ function _cfMayPlay(f, kind, id, live, list) {
     return !!c && !!c.ready && (!need || _caTcFoes(f, C, live || (_cb.foes || []).filter(_cbFoeOk)).length > 0);
 }
 // the enemies a tactic card can be used on by f from where it stands (js/cardbattle.js _cbTcPlace's rules): one enemy (in its reach, within its range, poisoned for CONTAGION); an attack card's
-// enemy its basic hit can strike (QUICK STEP: one it can walk to). Other cards: none (they need no enemy)
+// enemy its basic hit can strike. Other cards: none (they need no enemy)
 function _caTcFoes(f, C, live) {
     if (!C) return [];
     if (C.target) return live.filter(e => C.reach ? _cbCanHit(f, e, "basic", null) : C.range ? _cbHexDist(f, e) <= C.range : C.contagion ? e.toxicWeakened > 0 || e.poisoned > 0 : true);
-    if (C.attack) return live.filter(e => _cbCanHit(f, e, "basic", null) || (!!C.step && !!_cb.lay && !!_cbWalkPath(f, e, "basic", null)));
+    if (C.attack) return live.filter(e => _cbCanHit(f, e, "basic", null));
     return [];
 }
 // the creatures to light: for the card picked up, else for every card in sight

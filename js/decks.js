@@ -2,18 +2,22 @@
 // "builds decks over time", "can have several", a deck of ENERGY CARDS and TACTIC CARDS, the hand drawn from the deck brought to the battle, the opening hand one energy card and one tactic card,
 // the SHUFFLE card the only way the used cards come back). THE RUN'S: its decks and the tactic cards it owns are saved with the run (js/facilitysave.js) and begin again at NEW GAME, as the energy
 // stock does (deck-building across runs is not established: §4). THE AGENT'S, PROVISIONAL, for the owner to tune: the sizes (8 to 30 cards, 5 decks), the tactic cards a run owns from the start
-// (TACTIC_START: BLOCK ×3 and one of each of the twelve chance cards, until the packs of step 5 bring more), the first deck built for a run that has none (every tactic card owned, then energy
+// (TACTIC_START: BLOCK ×3 and one of each of the eleven chance cards (twelve until REDRAW was cut, 2026-12-06), until the packs of step 5 bring more), the first deck built for a run that has none (every tactic card owned, then energy
 // from the stock up to half the deck, the elements most held first), and the costs (TACTIC_COSTS: §2.6's table; a cost of 3 asks one card of the card's own element, §2.6).
 // STEP 5 (build 2026-11-17fw; §2.6b, §2.1 rule 4): the seventeen new cards (js/cardbattle.js CARD_CHANCE, `tc: 5`) carry their own cost, element and own-element ask (`cost`, `el`, `own`); every tactic
 // card has a RARITY by its cost (tacticRarity: 0 and 1 UNREFINED, 2 REFINED, 3 PRECISION; the two second-action cards PROTOTYPE) and comes in THE PACKS with the equip cards (js/cards.js equipPackRoll:
 // Pack 1 up to Precision, Series 2 up to Prototype), one more owned each time one is dealt (tacticAdd). A dealt tactic card is a card to look at (tacticCardOf: the sheet's slab).
 //   A DECK          { name, cards: { "energy:fire": 2, "tactic:heavy_blow": 1, ... } }: counts of card keys. A deck may name more than the run owns (energy spent, a card gone): a battle takes only
 //                   what is owned (deckBattleCards), and the builder says so.
-//   TACTIC CARDS    the twelve chance cards (js/cardbattle.js CARD_CHANCE) and BLOCK, as cards a run OWNS (tacticStock, by id); SHUFFLE is nobody's: it comes by itself (js/cardbattle.js).
+//   TACTIC CARDS    the chance cards (js/cardbattle.js CARD_CHANCE) and BLOCK, as cards a run OWNS (tacticStock, by id); SHUFFLE is nobody's: it comes by itself (js/cardbattle.js).
 //   THE SCREEN      the DECKS menu of the CARDS screen (js/cardsui.js _cdDecksBox): the decks, the one in use, a builder with + and − for each card owned.
 const DECKS = { most: 5, size: 30, least: 8 };   // decks a run may hold; the cards a deck may hold; the fewest a battle needs to be dealt from it (fewer: the builder says so; the battle still deals what there is)
-const TACTIC_START = { block: 3, heavy_blow: 1, guard_break: 1, quick_step: 1, tag_team: 1, elem_surge: 1, focus: 1, redraw: 1, overcharge: 1, perfect_block: 1, counter: 1, cover: 1, rally: 1 };
-const TACTIC_COSTS = { guard_break: 1, quick_step: 1, heavy_blow: 2, tag_team: 2, focus: 0, redraw: 0, elem_surge: 2, overcharge: 3, cover: 1, perfect_block: 1, counter: 2, rally: 2, block: 0, shuffle: 0 };
+const TACTIC_START = { block: 3, heavy_blow: 1, guard_break: 1, quick_step: 1, tag_team: 1, elem_surge: 1, focus: 1, overcharge: 1, perfect_block: 1, counter: 1, cover: 1, rally: 1 };
+const TACTIC_COSTS = { guard_break: 1, quick_step: 1, heavy_blow: 2, tag_team: 2, focus: 0, elem_surge: 2, overcharge: 3, cover: 1, perfect_block: 1, counter: 2, rally: 2, block: 0, shuffle: 0 };   // (the LISTED costs: a card's rarity is by these; a class card's cost on a follower is tacticCostFor)
+// THE CARDS CUT (the owner, 2026-12-06, docs/TACTIC-VETTING.md: REDRAW, DRENCH and BACKWASH "Cut"), each with the rarity it had: a save that still holds one has it taken out and paid back in shards at its
+// sale value, once (deckSaveApply reads them, deckCutRefund pays after the save's shards are back: js/facilitysave.js); the shop prices them by this rarity (js/cards.js shopBaseValue) for that alone
+const TACTIC_CUT = { redraw: "unrefined", drench: "unrefined", backwash: "refined" };
+let deckCutOwed = null;   // { id: how many } read from a save, until deckCutRefund pays them
 const TACTIC_OWN_AT = 3;   // a cost this high asks one card of the card's own element among it (§2.6: "only a really powerful card asks for its own element, and then only 1")
 const TACTIC_BLOCK = { name: "BLOCK", tag: "BLOCK", self: true, block: true, fx: "Drop it on one of yours: it braces where it stands, taking half damage until its next turn." };
 const TACTIC_SHUFFLE = { name: "SHUFFLE", tag: "DECK", self: true, shuffle: true, fx: "Comes when you hold no other tactic card. Drop it anywhere: every used card, energy and tactic, goes back into the deck, dealt from next round. Your cube's option for the round." };
@@ -28,12 +32,22 @@ function tacticOwned(id) { return tacticIs(id) ? Math.max(0, tacticStock[id] | 0
 function tacticAdd(id, n) { if (!tacticIs(id)) return false; tacticStock[id] = Math.max(0, tacticOwned(id) + (n | 0)); return true; }
 function tacticCost(id) { if (id in TACTIC_COSTS) return TACTIC_COSTS[id]; const d = tacticDef(id); return d && d.cost > 0 ? d.cost : 0; }   // (the table's, else the card's own: step 5)
 function tacticElement(id) { const d = tacticDef(id); if (!d) return null; if (d.el) return d.el; return d.role && typeof INSTINCT !== "undefined" && INSTINCT.archetype ? INSTINCT.archetype[d.role] || null : null; }   // (its own element, step 5; else its archetype's: a Brawler's card fire, a Mage's electric, a Technician's core, §2.3a)
-function tacticNeedsOwn(id) { const d = tacticDef(id); return (d && d.own) || tacticCost(id) >= TACTIC_OWN_AT ? tacticElement(id) : null; }   // (the element one card of the cost must be, or null: any energy)
+function tacticNeedsOwn(id) { const d = tacticDef(id); if (tacticClassCard(id)) return null; return (d && d.own) || tacticCost(id) >= TACTIC_OWN_AT ? tacticElement(id) : null; }   // (the element one card of the cost must be, or null: any energy; a CLASS CARD never asks one)
+// THE CLASS CARDS (the owner, 2026-12-06, docs/TACTIC-VETTING.md: "For the class cards it's free for the class or requires no suited energy but regular energy", "Free"; "Class card made it cost more
+// for other classes still usable", "+1 energy"): the cards of a class from the start (TACTIC_START's with a `role`, not step 5's `tc` cards: ADRENALINE, DOUBLE TIME and RIPTIDE keep their class and
+// element rules). FREE on a follower of its class; on any other, its listed cost + 1, in any energy. `role` the follower's class (js/cardbattle.js _cbRole); none: the listed cost
+function tacticClassCard(id) { const d = tacticDef(id); return !!d && !!d.role && !d.tc && id in TACTIC_START; }
+function tacticCostFor(id, role) { const c = tacticCost(id); if (!role || !tacticClassCard(id)) return c; return tacticDef(id).role === role ? 0 : c + 1; }
+function tacticCostWords(id) {   // the cost as a card says it (the CARDS screen's slab, the DECKS builder)
+    const c = tacticCost(id), own = tacticNeedsOwn(id), lab = x => typeof energyLabel === "function" ? energyLabel(x) : String(x).toUpperCase();
+    if (tacticClassCard(id)) return "FREE FOR " + tacticRoleLabel(id) + "S \u00b7 ANY OTHER CLASS " + (c + 1) + " ENERGY";
+    return c ? "COST " + c + (own ? " (1 " + lab(own) + ")" : "") : "FREE";
+}
 const TACTIC_RARITY = ["unrefined", "unrefined", "refined", "precision"];   // (by cost: 0 and 1, 2, 3 and up; the agent's, provisional)
 function tacticRarity(id) { const d = tacticDef(id); if (!d) return null; if (d.twice) return "prototype"; return TACTIC_RARITY[Math.min(TACTIC_RARITY.length - 1, Math.max(0, tacticCost(id)))]; }   // (ADRENALINE and DOUBLE TIME, the rare ones: rule 15)
 function tacticCardOf(id) {   // a tactic card as a card to look at (js/cardsui.js _cdSlab, a pack's reveal): its key is its deck key, "tactic:<id>"
-    const d = tacticDef(id); if (!d || id === "shuffle") return null; const c = tacticCost(id), own = tacticNeedsOwn(id), el = tacticElement(id), lab = x => typeof energyLabel === "function" ? energyLabel(x) : String(x).toUpperCase();
-    return { id: deckKeyTactic(id), tacticId: id, kind: "tactic", deck: true, name: d.name, rarity: tacticRarity(id), el, role: d.role || null, elOnly: d.elOnly || null, text: (d.role ? "FOR " + tacticRoleLabel(id) + "S" : d.elOnly ? "FOR " + lab(d.elOnly) + " FOLLOWERS" : "ANY FOLLOWER") + " \u00b7 " + (c ? "COST " + c + (own ? " (1 " + lab(own) + ")" : "") : "FREE") + " \u00b7 " + String(d.fx || "").replace(/\s+/g, " ").trim() };
+    const d = tacticDef(id); if (!d || id === "shuffle") return null; const el = tacticElement(id), lab = x => typeof energyLabel === "function" ? energyLabel(x) : String(x).toUpperCase();
+    return { id: deckKeyTactic(id), tacticId: id, kind: "tactic", deck: true, name: d.name, rarity: tacticRarity(id), el, role: d.role || null, classCard: tacticClassCard(id), elOnly: d.elOnly || null, text: (tacticClassCard(id) ? "" : (d.role ? "FOR " + tacticRoleLabel(id) + "S" : d.elOnly ? "FOR " + lab(d.elOnly) + " FOLLOWERS" : "ANY FOLLOWER") + " \u00b7 ") + tacticCostWords(id) + " \u00b7 " + String(d.fx || "").replace(/\s+/g, " ").trim() };
 }
 function tacticRoleLabel(id) { const d = tacticDef(id); return d && d.role ? (typeof roleLabel === "function" ? roleLabel(d.role) : String(d.role).toUpperCase()) : "ANY"; }
 // the keys a deck counts: "energy:<element>" (js/energy.js energyCardOf's ids) and "tactic:<id>"
@@ -81,18 +95,27 @@ function deckBattleCards(d) {
 }
 function deckSig() { return decks.map((d, i) => (i === deckInUseIndex() ? "*" : "") + d.name + ":" + Object.keys(d.cards).map(k => k + "=" + d.cards[k]).join(",")).join("|") + "|" + tacticIds().map(id => tacticOwned(id)).join(); }   // (what the screen must redraw for)
 // NEW GAME (js/cards.js equipReset): the starting tactic cards, no deck yet (the first is built at the first need)
-function deckReset(boot) { tacticStock = Object.assign({}, TACTIC_START); decks = []; deckInUse = 0; if (!boot && typeof cubeLoadoutReset === "function") cubeLoadoutReset(); if (!boot && typeof formationReset === "function") formationReset(); }   // (and the cube's four options chosen, js/cubeoptions.js: the run's too)
+function deckReset(boot) { tacticStock = Object.assign({}, TACTIC_START); deckCutOwed = null; decks = []; deckInUse = 0; if (!boot && typeof cubeLoadoutReset === "function") cubeLoadoutReset(); if (!boot && typeof formationReset === "function") formationReset(); }   // (and the cube's four options chosen, js/cubeoptions.js: the run's too)
 deckReset(true);   // (at load: js/cubeoptions.js is not there yet, and its table starts empty)
 function deckSaveCollect() { return { v: 1, tactics: Object.assign({}, tacticStock), decks: decks.map(d => ({ name: String(d.name || ""), cards: Object.assign({}, d.cards) })), use: deckInUseIndex(), options: typeof cubeLoadoutSave === "function" ? cubeLoadoutSave() : undefined, formations: typeof formationSave === "function" ? formationSave() : undefined }; }   // (options: the cube's four chosen for each class, js/cubeoptions.js; a record without them: the four of the lowest levels)
 function deckSaveApply(o) {   // a run saved before the decks (the owner, §6.4.49): the starting tactic cards, and a first deck made at the first need; anything odd in a record is read past
     deckReset(); if (!o || typeof o !== "object" || o.v !== 1) return;
-    if (o.tactics && typeof o.tactics === "object") for (const id in o.tactics) if (tacticIs(id) && Number.isFinite(o.tactics[id])) tacticStock[id] = Math.min(999, Math.max(0, Math.floor(o.tactics[id])));
+    if (o.tactics && typeof o.tactics === "object") for (const id in o.tactics) { const n = o.tactics[id]; if (!Number.isFinite(n)) continue;
+        if (tacticIs(id)) tacticStock[id] = Math.min(999, Math.max(0, Math.floor(n)));
+        else if (Object.prototype.hasOwnProperty.call(TACTIC_CUT, id) && n >= 1) { if (!deckCutOwed) deckCutOwed = {}; deckCutOwed[id] = Math.min(999, Math.floor(n)); } }   // (A CUT CARD owned: paid back by deckCutRefund; its places in a deck are read past below, as any card no longer in the game: they were these same copies)
     if (Array.isArray(o.decks)) for (const r of o.decks.slice(0, DECKS.most)) { if (!r || typeof r !== "object") continue; const d = { name: typeof r.name === "string" && r.name.trim() ? r.name.slice(0, 24) : "DECK " + (decks.length + 1), cards: {} };
         if (r.cards && typeof r.cards === "object") for (const key in r.cards) if (deckKeyOk(key) && Number.isFinite(r.cards[key]) && r.cards[key] > 0 && deckCount(d) < DECKS.size) d.cards[key] = Math.min(DECKS.size - deckCount(d), Math.floor(r.cards[key]));
         decks.push(d); }
     deckInUse = Number.isInteger(o.use) ? Math.max(0, Math.min(Math.max(0, decks.length - 1), o.use)) : 0;
     if (typeof cubeLoadoutApply === "function") cubeLoadoutApply(o.options);
     if (typeof formationApply === "function") formationApply(o.formations);   // (FORMATIONS, js/battleformations.js; a record without them: all three empty)
+}
+// THE CUT CARDS PAID BACK (js/facilitysave.js, after the save's shards are back): each copy at its sale value (js/cards.js shopSellPrice, the SELL tab's price), with a line saying so; the shards paid
+function deckCutRefund() {
+    const owed = deckCutOwed; deckCutOwed = null; if (!owed || typeof shopSellPrice !== "function" || typeof shardCount !== "number") return 0; let paid = 0; const said = [];
+    for (const id in owed) { const n = owed[id] | 0, each = shopSellPrice(deckKeyTactic(id)); if (!(n > 0)) continue; paid += n * each; said.push(id.toUpperCase() + (n > 1 ? " \u00d7" + n : "")); }
+    if (paid > 0) { shardCount += paid; if (typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas) floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80, text: "CARDS RETIRED · " + said.join(", ") + " · PAID BACK +\u25c6" + paid, color: "#ffe733", life: 300, vy: -0.12, size: 14 }); }
+    return paid;
 }
 // YOUR CARDS OUTLIVE A NEW GAME (the owner, 2026-12-06: "It's just about building the best deck you can"; asked what a NEW GAME keeps, "All cards and decks"): in the new game (decksInGame) the
 // tactic cards you own, your energy cards and your decks are kept at DECKS.keepKey, written as the run is saved (js/facilitysave.js facilitySaveWrite) and as NEW GAME begins (facilityNewGame), and a

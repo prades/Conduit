@@ -4,12 +4,23 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-06
 
-### Build `2026-11-17ht` · branch `claude/friendly-thompson-w581x0` · STATUS LOOKS AND COMBO WORDS
+### Build `2026-11-17hv` · branch `claude/friendly-thompson-w581x0` · STATUS LOOKS AND COMBO WORDS
 - **The ask** (the owner, 2026-12-06): "should create different animations for the different status effects on the creatures to make combos more readable"; of the drafts (`design/battle/status-looks-draft.html`), "Looks on the body, Combo flash + word", the word "Names + multiplier", "Followers too (Recommended)".
 - **What it does** (`EFFECTS.md` §3b): in the 3D game every body the view draws (a creature, one of your followers, the cube), in a battle or out of one, shows each status it carries: BURNING flames along its back, POISONED green bubbles, SOAKED drips and a puddle, STUNNED stars over its head, SLOWED frost round its feet, ASLEEP Z's, GLITCHED jumping bars, SHREDDED a split shield and falling shards, BLINDED grey fog round its head; each with its body tinted. When a hit gets a status's bonus and lands, the creature flashes in the combo's colour and a word says which with its bonus: CONDUCTS ×1.25, CHILLS ×1.25, SEEPS ×1.25, SEARS ×1.25, SHATTER +40%, FESTERS ×1.5, CONTAGION. No rule or number changed.
 - New `view3d/statuses.js` (bundled in `dist/view3d.js`); `js/combat.js` (`statusLookMask`, `STATUS_COMBOS`, `statusComboNote`, `statusComboLand`, `statusComboSay`); the combos marked in `js/damage.js`, `js/helpers.js`, `js/cards.js`, `js/cardbattle.js` (CONTAGION, and the word's second line in the battle's camera); `view3d/gamemap.js`, `view3d/gameview.js`. The 2D game (`?engine=2d`) as it was (provisional). Robots: matched (drawing only, `FACILITY-CIRCUIT.md` §4).
 - **The agent's, provisional:** every shape, size, speed and colour (the drafts' brought into 3D), the word's size and life, one word a combo a target every 20 frames, the flash's 40 frames, FROZEN and DISORIENTED undrawn, the 3D game only. `OPEN-QUESTIONS.md` §2-status.
 - **Tests:** `tests/statuslooks.js` (new, 14 checks: the game's side in its own scripts, the 3D view in a real browser). Seen in pictures from the 3D game in a headless browser; not seen on an iPad.
+- Joined with main's `hu` (the tactic cards vetted) and this branch's `hs` (a Mage walks toward a flask it cannot see), which comes to main with it.
+
+### Build `2026-11-17hu` · branch `claude/start-game-project-HSh7Z` · the tactic cards vetted, one by one
+- **The ask** (the owner, 2026-12-06): "Prompt cards one by one from what we've made add skip button and option overrule or addition effect of each card"; then "Build them" (`docs/TACTIC-VETTING.md`).
+- **What it does** (`INSTINCT-BATTLES.md` §9.18):
+  - **Cut:** REDRAW, DRENCH and BACKWASH. Copies already owned are paid back once in shards at their sale value.
+  - **The class cards** (HEAVY BLOW, GUARD BREAK, QUICK STEP, TAG TEAM, ELEMENTAL SURGE, FOCUS, OVERCHARGE, PERFECT BLOCK, COUNTER, RALLY, COVER) are free for their own class and playable by any other at their cost + 1, in any energy.
+  - **QUICK STEP** gives one action point; **DOUBLE TIME**'s second order costs no energy; **OVERCHARGE**'s words now speak of your next draw.
+- **The agent's readings:** the eleven starting cards with a class are the class cards (RIPTIDE, ADRENALINE, DOUBLE TIME and NOXIOUS CLOUD keep their rules); OVERCHARGE no longer asks an electric card; a cut card's market rating stays in the save.
+- **The robots' side:** they play no tactic cards yet; the rules apply when they do (`FACILITY-CIRCUIT.md` §4).
+- **Verified:** the full run before main's `hm` to `hr` were merged (143 of 143); after the merge, the full run again. **Not verified:** an iPad.
 
 ### Build `2026-11-17hs` · branch `claude/friendly-thompson-w581x0` · A MAGE WALKS TOWARD A FLASK IT CANNOT SEE
 - **The ask** (the owner, 2026-12-06, answering build `hq`'s open questions): "Walk toward it" (a Mage's basic attack card on a flask out of its sight); the other five kept as built ("Keep BATTLE · 3", "No battle from the blast", "Leave it out" for the acid flask, "Keep: never charges", the timings "Keep as is").

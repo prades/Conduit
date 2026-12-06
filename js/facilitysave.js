@@ -151,6 +151,7 @@ function facilitySaveApply(d) {
     if (Number.isFinite(d.pult) && typeof playerUltimate !== "undefined") { playerUltimate = Math.max(0, Math.min(typeof PLAYER_ULT_MAX === "number" ? PLAYER_ULT_MAX : 100, d.pult)); if (typeof _lastUltInt !== "undefined") _lastUltInt = -1; }   // your ULTIMATE bar as it was (a game saved before has none: empty, as before)
     if (Number.isFinite(d.shards)) shardCount = Math.max(0, d.shards | 0); if (Number.isFinite(d.kills)) lifetimeKills = Math.max(0, d.kills | 0);
     if (typeof itemRetiredSweep === "function") itemRetiredSweep();   // a retired item in the save sold off, after the shards are back (js/inventory.js)
+    if (typeof deckCutRefund === "function") deckCutRefund();   // the tactic cards cut (2026-12-06) that the save still held, paid back at their sale value, after the shards are back (js/decks.js)
     if (Number.isFinite(d.crystal) && crystal.maxHealth) crystal.health = Math.max(1, Math.min(crystal.maxHealth, d.crystal));
     if (typeof sentryApply === "function") sentryApply(d.sentries);   // the turrets' wear, a wrecked one with its repair station (js/antraids.js)
     if (typeof facilityPortalsApply === "function") facilityPortalsApply(d.pipes);   // (a game saved before has none open)

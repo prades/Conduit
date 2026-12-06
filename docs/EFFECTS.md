@@ -207,9 +207,9 @@ The agent's pick for the next piece (the owner, 2026-11-09: "You pick"). The des
 - Rules, pull, bites and healing are unchanged. Without `?fx=3d`, or before its sheet arrives, the pale diamonds are shown.
 - Tested: `tests/fx3d.js`. Checked in the real page with pictures and an animation.
 
-## 3b. Status looks (the owner, 2026-12-06: "should create different animations for the different status effects on the creatures to make combos more readable"): layers 1 and 3 built in `2026-11-17ht`
+## 3b. Status looks (the owner, 2026-12-06: "should create different animations for the different status effects on the creatures to make combos more readable"): layers 1 and 3 built in `2026-11-17hv`
 
-- **Status: Implemented** (build `2026-11-17ht`, branch `claude/friendly-thompson-w581x0`, not on main); verified by `tests/statuslooks.js` (14 checks, a real browser for the 3D ones) and by pictures taken in the 3D game. Not seen on an iPad.
+- **Status: Implemented** (build `2026-11-17hv`, branch `claude/friendly-thompson-w581x0`, not on main); verified by `tests/statuslooks.js` (14 checks, a real browser for the 3D ones) and by pictures taken in the 3D game. Not seen on an iPad.
 - **The owner's picks** (2026-12-06, of the four layers drafted below): **"Looks on the body, Combo flash + word"** (layers 1 and 3; the icons with turns left and the card's word before you play it are not built); the combo word **"Names + multiplier"**; **"Followers too (Recommended)"**.
 - **What is built:**
     - **A look on the body for each status** (`view3d/statuses.js`, stepped by `view3d/gameview.js` over every body it draws: a creature, one of your followers, the cube; in a battle or out of one). Which statuses a unit carries: `js/combat.js` `statusLookMask` (`STATUS_LOOKS`, a bit each; read through `view3d/gamemap.js` `statusMask`). Each look follows its body's length (measured once per body in its own frame, the legs left out), so an ant's flames run along its back and its stars circle its head (an ant's head ahead of its middle; another body's on top):

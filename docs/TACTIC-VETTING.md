@@ -1,0 +1,69 @@
+# The tactic cards vetted, one by one (the owner, 2026-12-06)
+
+- **What this is:** the owner's call on each of the 31 tactic cards in the game (build `2026-11-17hl`), asked card by card at their word: "Prompt cards one by one from what we've made add skip button and option overrule or addition effect of each card". Each answer is quoted. **Decided; to be built** ("Build them", 2026-12-06): a cut card a player already owns is paid back in shards at its sale value (the agent's, said in the question).
+- The cards' current text is the game's (`js/cardbattle.js` CARD_CHANCE, `js/decks.js`).
+
+## Rules that come out of it
+- **Class cards are free for their own class** (the owner, of HEAVY BLOW: "For the class cards it's free for the class or requires no suited energy but regular energy"; asked: "Free"). The class cards are 2 to 13, each a Brawler's, a Mage's or a Technician's.
+- **Any class can play a class card, at one more energy** (the owner, of ELEMENTAL SURGE: "Class card made it cost more for other classes still usable"; asked: "+1 energy"): its listed cost plus 1, in any energy. *Changes* today's rule, where a class card is its class's only.
+
+## The cards
+| # | Card | The owner's call |
+|---|---|---|
+| 1 | BLOCK | **Keep as is** |
+| 2 | HEAVY BLOW | **Keep the effect; the class-card rule above** |
+| 3 | GUARD BREAK | **Keep as is** |
+| 4 | ELEMENTAL SURGE | **Keep the effect; the class-card rule above** |
+| 5 | PERFECT BLOCK | **Keep as is** |
+| 6 | COUNTER | **Keep as is** |
+| 7 | QUICK STEP | **Overruled: it gives one action point** ("Add one action point is the new card"; *the agent's reading:* the card's new effect, in place of moving in and hitting) |
+| 8 | FOCUS | **Keep as is** |
+| 9 | RALLY | **Keep as is** |
+| 10 | TAG TEAM | **Keep as is** |
+| 11 | OVERCHARGE | **Keep as is** (its words to be brought up to date: your next draw one short) |
+| 12 | REDRAW | **Cut** |
+| 13 | COVER | **Keep as is** |
+| 14 | CRUSHING TIDE | **Keep as is** |
+| 15 | SEEP | **Keep as is** |
+| 16 | FESTER | **Keep as is** |
+| 17 | LINGER | **Keep as is** |
+| 18 | CONTAGION | **Keep as is** |
+| 19 | CORRODE | **Keep; use SHREDDED more in the next sets** ("Use this effect more in the next sets") |
+| 20 | VIRULENCE | **Keep as is** |
+| 21 | NOXIOUS CLOUD | **Keep as is** |
+| 22 | SPLASH | **Keep as is** |
+| 23 | DRENCH | **Cut** |
+| 24 | UNDERTOW | **Keep as is** |
+| 25 | WASH AWAY | **Keep as is** |
+| 26 | RIPTIDE | **Keep as is** |
+| 27 | BACKWASH | **Cut** |
+| 28 | ELEMENTAL BLOCK | **Keep as is** |
+| 29 | TIDAL SURGE | **Keep as is** |
+| 30 | ADRENALINE | **Keep as is** |
+| 31 | DOUBLE TIME | **Keep; added: its second order costs no energy** ("This counts for cards that charge up, it's automatic with this card"; asked what that means where nothing charges: "Second order free") |
+
+## The tally
+- **Kept as is:** 23 (1, 3, 5, 6, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18, 20, 21, 22, 24, 25, 26, 28, 29, 30), and 2 and 4 with the class-card rule.
+- **Cut:** 3 (12 REDRAW, 23 DRENCH, 27 BACKWASH).
+- **Changed:** QUICK STEP (7) now gives one action point; DOUBLE TIME (31)'s second order costs no energy; CORRODE (19) kept, its SHREDDED to be used more in the next sets; the class cards (2 to 13) free for their class and +1 energy for any other.
+- **Skipped:** none.
+
+## As built (2026-12-06; the working tree after build `2026-11-17hl`, not yet stamped)
+- **Implemented and verified** (`tests/cardbattle.js`: THE THREE CARDS CUT, THE VETTING, QUICK STEP, and the deck's and step 5's checks brought up to date; `tests/cardfan.js`). Its rules: `INSTINCT-BATTLES.md` §9.18.
+- **The cut (12, 23, 27):** REDRAW, DRENCH and BACKWASH are gone from the cards (`js/cardbattle.js` `CARD_CHANCE`), the starting cards (`js/decks.js` `TACTIC_START`, `TACTIC_COSTS`), the packs, the shop, the DECKS builder and their symbols (`js/cardicons.js`), with the code only they used. A run can own **28** tactic cards now (31 before).
+- **Old saves:** the copies a save holds are taken out of the run's stock and its decks as it loads, and paid back once in shards at their sale value, the SELL tab's price (`js/cards.js` `shopSellPrice`, by the rarity each had: `js/decks.js` `TACTIC_CUT`), after the save's own shards are back (`js/facilitysave.js` → `deckCutRefund`), with a line saying `CARDS RETIRED · REDRAW ×2, … · PAID BACK +◆n`. The next save holds none, so it is paid once.
+- **The class cards (2 to 13, REDRAW cut: eleven):** free on their class; any other class plays one at its listed cost + 1, paid with any energy (`js/decks.js` `tacticClassCard`, `tacticCostFor`; `js/cardbattle.js` `cardBattleCost`). Their rarity stays by the listed cost. OVERCHARGE no longer asks an electric card (a class card asks no element).
+- **QUICK STEP (7):** gives one action point, a second order this round (`ap: 1`); "It gains one action point: a second order this round." Its walk-and-hit is gone.
+- **OVERCHARGE (11):** "Its basic hit, twice as hard, at once. Your next draw is one card short."
+- **DOUBLE TIME (31):** its follower's second order this round is paid nothing (`free2`). ADRENALINE unchanged.
+- **CORRODE (19):** kept; "use SHREDDED more in the next sets" is for the next sets, nothing built.
+- **The agent's own decisions** (the owner may overrule any):
+  - *Which cards are "class cards":* the eleven of the start with a class (`TACTIC_START` and a `role`, not step 5's `tc` cards). RIPTIDE, ADRENALINE and DOUBLE TIME (step 5's, with a class) and NOXIOUS CLOUD (a toxic follower's) keep their class or element rule and their cost.
+  - *A cut card's copies in a saved deck* are not paid twice: a deck names copies the run's stock holds, so the stock's count is what is paid; the deck's entries are dropped.
+  - *The card market's ratings* for the cut cards stay in the save, unused (harmless; they price the refund).
+  - *Your own column's hand* shows a card's cost as the follower who can play it cheapest reads it (a class card: FREE when one of its class can play it).
+  - *QUICK STEP in the old deal* (`?instinct=off`, a follower's own hand): the card is its play and gives one back, so it plays a second card that turn.
+  - *DOUBLE TIME's free order* is its follower's next order after its first this round (an order, or a block card's action), whatever it is; taken back, it is free again.
+  - *QUICK DRAW* (the Gunslinger's option) is still spent by the next tactic card even when that card was free on its class, as with FOCUS before.
+- **The robots:** they play no tactic card yet; `FACILITY-CIRCUIT.md` §4 says these rules apply to them when they do.
+- **Not done here:** the CHANGELOG, the stamp, a play on an iPad.

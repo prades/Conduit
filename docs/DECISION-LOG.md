@@ -12,7 +12,7 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
-## DECISION: Status looks on every body, and a flash and a word when a combo lands (2026-12-06, build `2026-11-17ht`, branch `claude/friendly-thompson-w581x0`)
+## DECISION: Status looks on every body, and a flash and a word when a combo lands (2026-12-06, build `2026-11-17hv`, branch `claude/friendly-thompson-w581x0`)
 - **The owner:** "should create different animations for the different status effects on the creatures to make combos more readable"; of the drafts' four layers, "Looks on the body, Combo flash + word"; the word "Names + multiplier"; "Followers too (Recommended)".
 - **Rule:** in the 3D game each status a body carries is drawn on it while it lasts (nine looks; FROZEN and DISORIENTED none), on creatures, your followers and the cube, in and out of battles. A hit that gets a status's bonus says, once it lands, the combo's name and its bonus as the rule has it (CONDUCTS, CHILLS, SEEPS ×1.25; SEARS ×1.25; SHATTER +40%; FESTERS ×1.5; CONTAGION), and its creature flashes in the combo's colour. Drawing only: no rule or number changed.
 - **Not picked:** the icons with the turns left; the card's word before you play it. **The agent's, provisional:** the looks' shapes, sizes and colours, the word's size and timings, the 3D game only.
