@@ -468,3 +468,4 @@ What the Crystal hands over before the first challenge (§2.6, 1). The squad the
 - 2026-12-06, later: the characters' habits, round 19: Side Quest calls the odds; SNARE none; SURGE sparks when excited; GRAFT offers upgrades (§0).
 - 2026-12-06, later: the holders' pasts, round 20: recruited by Side Quest; SNARE forever the runner-up; SURGE the arena's electrician; GRAFT a breeder (§0).
 - 2026-12-06, later: the card market's answers from this interview moved to `CARD-MARKET.md` §2c (the market's own document, from another session); its banned cards are The Underground's (§0).
+- 2026-12-06, later: the market's two conflicts settled (`CARD-MARKET.md` §2c): both robots at the card shop; no copy bonus, the owner's idea of levelling cards up instead (Proposed).
