@@ -4,6 +4,14 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-06
 
+### Build `2026-11-17ig` · branch `claude/friendly-thompson-w581x0` · THE GAMBLER'S SIX CLASS CARDS
+- **The ask** (the owner, 2026-12-06): "Let's redesign the Gamblers class cards." Three rounds of question boxes over the agent's drafts (every card a bet), "Some risk is fine", a draft sheet in the game's own screens (`design/battle/gambler-options-draft.jpg`), then "Build it".
+- **What it does** (`INSTINCT-BATTLES.md` §5d-G, §9.25): the cube's six options for the Gambler are now **INSURANCE** (one of yours cannot fall this round: left at 1 health), **HOT STREAK** (each enemy yours fell this round, a card with your next hand), **ALL IN** (every hit of your squad's double this round; takes all 3 power), **WHEEL OF FORTUNE** (one of six prizes: a heal, energy, 3 cards, every enemy stunned, an Instinct level, 20 to every enemy), **HOUSE EDGE** (the enemies' block and status rolls 25 points less likely this round) and **JACKPOT** (three reels of your followers' elements pay energy; three alike, an Ultimate ready). SHOOT, QUICK DRAW, COVERING FIRE, PIN DOWN, BOUNTY and SHOWDOWN are gone, with their hooks; an old saved choice of them is read past.
+- `js/cubeoptions.js` (the six, `cubeInsured`, `cubeAllIn`, `cubeFoeRollCut`, HOT STREAK's pay-out), `js/helpers.js` (`applyDamage`: ALL IN, INSURANCE), `js/combat.js` (`primaryStatusOnHit`: HOUSE EDGE), `js/cardbattle.js` (`_cbFoeBlocks`: HOUSE EDGE; the old six's hooks out).
+- **The agent's, provisional** (`OPEN-QUESTIONS.md` §2-gambler): every level, cost and number; ALL IN only with all 3 power; HOT STREAK's cards with the next hand; a wheel prize that would do nothing passing on; JACKPOT's reels by follower; the borrowed symbols. **Not done:** the Gambler's line on the class screen (still the Gunslinger's); pictures.
+- **The robots** (`FACILITY-CIRCUIT.md` §4): a Challenger has no cube options yet, nothing to match.
+- **Tests:** `tests/cardbattle.js` (THE CUBE'S OPTIONS: the Gambler's six, the frame and the class screen on them; all 254 checks pass). In a real browser (1180 × 820): JACKPOT, WHEEL OF FORTUNE and ALL IN played in a battle. Not playtested; not seen on an iPad.
+
 ### Build `2026-11-17id` · branch `claude/start-game-project-HSh7Z` · the electric tactic card STATIC FIELD renamed JOLT
 - **The ask** (the owner, 2026-12-06, of the name shared with the electric Mage's RESONANCE card): "Resonance keeps it"; the new name "JOLT".
 - **What it does:** the tactic card's name is JOLT (its effect unchanged: every enemy within 2 hexes GLITCHED for 1 turn); its id stays `static_field`, so saves and the card market keep it.
