@@ -12,6 +12,13 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: The Crystal is safe, no ant raids, the real-time fallen come back as in card battles (2026-12-06, build `2026-11-17hp`, branch `claude/friendly-thompson-w581x0`)
+- **The owner** (answering the open questions of the entry below): "The cube shouldn't be knocked down anymore. It's a safe environment."; of the Crystal's sliver: "No, I don't. I think I might just get rid of [raids] too", then "No raids, Crystal safe"; "Like card battles" (the real-time fallen); "Reset them" (class options, formations); "Say what's kept"; "NOT YOURS YET"; "NO CARDS YET".
+- **Rule (the new game only):** no creature drains the Crystal; no ant raids; the cube is never hurt (already so); a squad member that falls in a real-time fight comes back free, at full health, beside you once no fight is near.
+- **The agent's, provisional:** a fight is "near" within 8 tiles or while an alarm is up; a follower holding a room comes back as before.
+- **Supersedes:** the 1% sliver as a rule (kept only as a safety net) and the free return with no power as a reading (moot).
+- **Canonical:** `INSTINCT-BATTLES.md` §2.9 rules 30 to 32, §9.17. **Code:** `js/crystalpower.js`, `js/predator.js`, `js/antraids.js`, `js/game.js`, `js/facilityplay.js`, `js/cardsui.js`. **Status:** implemented; verified by `tests/forgood.js`.
+
 ## DECISION: Every card yours for good, NEW GAME keeps your cards and decks, and no game over (2026-12-06, build `2026-11-17hm`, branch `claude/friendly-thompson-w581x0`)
 - **The owner:** "There's no need for the selection of cards to bring with you on your campaign anymore. The game pretty much has no room for you to die anymore, so I kind of want to keep it that way. It's just about building the best deck you can." Asked, the owner chose "Every card yours for good", "Remove game over too", "New game only", "All cards and decks", "Can't be destroyed", and "when the followers are knocked out during a fight, they just come back full health at the end of the fight".
 - **Rule (the new game only; `?engine=2d` as it was):** no hand and no pick screen; every card you get is yours for good at once; NEW GAME keeps your equip, tactic and energy cards and your decks; the Crystal cannot be destroyed (it keeps a sliver); you always come back; a follower that falls in a card battle comes back beside you at full health when it ends, free.

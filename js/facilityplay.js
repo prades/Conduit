@@ -903,7 +903,7 @@ function facilityPlayChip() {
     if (typeof document === "undefined" || !document.createElement || !document.body) return;
     if (document.getElementById("facilityNewChip") || (typeof attractOn === "function" && attractOn())) return;
     const c = document.createElement("button"); c.id = "facilityNewChip"; c.textContent = "NEW GAME";
-    c.addEventListener("click", () => { let ok = true; try { ok = typeof confirm !== "function" || ((typeof fluxLabOn === "function" && fluxLabOn()) || (typeof testChamberOn === "function" && testChamberOn()) ? confirm("Start the test room again? (Your own saved game is not touched.)") : confirm("Start a new facility game? Your saved progress will be lost.")); } catch (e) {} if (ok) facilityNewGame(); });   // (the Flux test room keeps nothing and removes nothing: js/fluxlab.js)
+    c.addEventListener("click", () => { let ok = true; try { ok = typeof confirm !== "function" || ((typeof fluxLabOn === "function" && fluxLabOn()) || (typeof testChamberOn === "function" && testChamberOn()) ? confirm("Start the test room again? (Your own saved game is not touched.)") : typeof cardsKeepOn === "function" && cardsKeepOn() ? confirm("Start a new facility game? The facility and your squad restart. Your cards and decks are kept.") : confirm("Start a new facility game? Your saved progress will be lost.")); } catch (e) {} if (ok) facilityNewGame(); });   // (the Flux test room keeps nothing and removes nothing: js/fluxlab.js)
     document.body.appendChild(c);
 }
 function initFacilityPlay() {

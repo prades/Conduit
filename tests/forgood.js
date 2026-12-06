@@ -4,8 +4,8 @@
 // the 2D game as it was. docs/INSTINCT-BATTLES.md §2.9 and §9.17, docs/FACILITY.md (the Crystal's power).
 //   THE CARDS        no screen to choose a hand; a pack's cards are yours for good at once and can be worn with no hand; nothing to unlock; a duplicate pays as before; an old save's cards found are kept
 //   NEW GAME         your tactic cards, energy cards and decks are kept apart from the run (conduit_fp_keep) and a fresh game takes them back; the facility and the squad restart; the 2D game keeps nothing
-//   THE CRYSTAL      a creature's bite stops at a sliver (1%); at none it is put back, never the end; your return is free when it has no power; the 2D game ends as it did
-//   THE FALLEN       a follower of the battle's squad that falls in a card battle waits for its end, then comes back beside you, at full health, in the squad, the Crystal paying nothing
+//   THE CRYSTAL      no creature's bite drains it, no raid comes, nothing hurts the cube; safety nets: at 0 it is put back, a knockdown is free; the 2D game ends as it did
+//   THE FALLEN       a squad member that falls in a card battle waits for its end (in a real-time fight, until no fight is near), then comes back beside you, at full health, in the squad, free
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
@@ -102,27 +102,28 @@ async function boot(search, store) {
         });
     }
 
-    group('3. THE CRYSTAL cannot be destroyed, and there is no game over');
-    check('a creature\'s bite stops at a sliver (CRYSTAL_POWER.sliver, 1% of the full charge) and never raises it; the 2D game\'s reaches 0', () => {
-        const r = NEW.J(`(function(){ __crystal(300); const p = spawnCreature({ species: 'ant', className: 'tank', x: crystal.x, y: crystal.y, level: 30 }); p.spawnProtection = 0; const o = { sliver: CRYSTAL_POWER.sliver };
-            for (let i = 0; i < 400 && crystal.health > 3.001; i++) p.bite(crystal); o.after = Math.round(crystal.health * 1000) / 1000; crystal.health = 1; p.bite(crystal); o.under = crystal.health; actors = actors.filter(a => a !== p); return o; })()`);
-        same(r.sliver, 0.01, 'the sliver'); same(r.after, 3, 'the bites stop at 3 of 300'); same(r.under, 1, 'a bite raised it');
+    group('3. THE CRYSTAL is safe, no raid comes, nothing hurts the cube, and there is no game over');
+    check('no creature\'s bite takes anything from the Crystal (crystalSafe); the 2D game\'s reaches 0', () => {
+        const r = NEW.J(`(function(){ __crystal(300); const p = spawnCreature({ species: 'ant', className: 'tank', x: crystal.x, y: crystal.y, level: 30 }); p.spawnProtection = 0; let hit = 0; for (let i = 0; i < 400; i++) if (p.bite(crystal) === crystal) hit++; const o = { hit, h: crystal.health }; actors = actors.filter(a => a !== p); return o; })()`);
+        ok(r.hit > 0, 'no bite landed on it'); same(r.h, 300, 'the Crystal drained');
         const o = OLD.J(`(function(){ __crystal(5); const p = spawnCreature({ species: 'ant', className: 'tank', x: crystal.x, y: crystal.y, level: 30 }); for (let i = 0; i < 50; i++) p.bite(crystal); actors = actors.filter(a => a !== p); return crystal.health; })()`);
         same(o, 0, 'the 2D game\'s Crystal');
     });
-    check('a Crystal at 0 by any way is put back to its sliver and the game goes on; the 2D game\'s is the end', () => {
-        const r = NEW.J(`(function(){ __crystal(0); gameState.running = true; _simStep(false); return { h: Math.round(crystal.health), running: gameState.running }; })()`);   /* (the idle refill adds a little in the frame) */
-        same(r.running, true, 'the game ended'); same(r.h, 3, 'put back to the sliver');
-        const o = OLD.J(`(function(){ __crystal(0); gameState.running = true; _simStep(false); const r = gameState.running; __crystal(300); gameState.running = true; return r; })()`);
-        same(o, false, 'the 2D game went on');
+    check('no raid comes, the Sewers found or not, and none is ever armed; the 2D game\'s raids come as before', () => {
+        const r = NEW.J(`(function(){ _fp.raid = null; const Q = questState('purify'); const was = Q.discoveredAt; Q.discoveredAt = 10; frame = 5000; const o = { on: raidsOn() }; for (let i = 0; i < 3; i++) { raidTick(); frame += RAID.every; } raidTick(); o.armed = !!(_fp.raid && _fp.raid.nextAt !== null); o.raiders = raidRaiders().length; Q.discoveredAt = was; _fp.raid = null; return o; })()`);
+        same(r.on, false, 'raids on'); same(r.armed, false, 'a raid armed'); same(r.raiders, 0, 'raiders');
+        same(OLD.J(`(function(){ const Q = questState('purify'); const was = Q.discoveredAt; Q.discoveredAt = 10; const on = raidsOn(); Q.discoveredAt = was; return on; })()`), true, 'the 2D game\'s raids');
     });
-    check('you knocked down with no power left: back at once with all your hits, free (the Crystal untouched); with power, paid as before; the 2D game\'s is the end', () => {
-        const r = NEW.J(`(function(){ __crystal(20); gameState.running = true; health = 0; _simStep(false); const o = { free: [health, gameState.running, Math.round(crystal.health)].join() };   /* (the idle refill adds a little in the frame) */
-            __crystal(300); health = 0; _simStep(false); o.paid = [health, Math.round(300 - crystal.health)].join(); return o; })()`);
-        same(r.free, NEW.J('PLAYER_HITS') + ',true,20', 'with no power');
-        same(r.paid, NEW.J('PLAYER_HITS') + ',15', 'with power: 5% of 300');
-        const o = OLD.J(`(function(){ __crystal(20); gameState.running = true; health = 0; _simStep(false); const r = gameState.running; __crystal(300); gameState.running = true; health = PLAYER_HITS; return r; })()`);
-        same(o, false, 'the 2D game went on');
+    check('nothing hurts the cube (hurtPlayer refused, since 2026-12-04); the 2D game\'s cube is hurt', () => {
+        same(NEW.J(`(function(){ health = PLAYER_HITS; player.invuln = 0; const r = hurtPlayer(5, 0, null); const h = health; health = PLAYER_HITS; return r + ':' + (h === PLAYER_HITS); })()`), 'false:true', 'the new game\'s cube');
+        same(OLD.J(`(function(){ health = PLAYER_HITS; player.invuln = 0; hurtPlayer(5, 0, null); const h = health; health = PLAYER_HITS; player.invuln = 0; return h < PLAYER_HITS; })()`), true, 'the 2D game\'s cube');
+    });
+    check('the safety nets: a Crystal at 0 by any way is put back to its sliver and the game goes on; a knockdown (nothing causes one) with no power is free; the 2D game\'s are the end', () => {
+        const r = NEW.J(`(function(){ __crystal(0); gameState.running = true; _simStep(false); const o = { h: Math.round(crystal.health), running: gameState.running };   /* (the idle refill adds a little in the frame) */
+            __crystal(20); health = 0; _simStep(false); o.free = [health, gameState.running, Math.round(crystal.health)].join(); __crystal(300); return o; })()`);
+        same(r.running, true, 'the game ended'); same(r.h, 3, 'put back to the sliver'); same(r.free, NEW.J('PLAYER_HITS') + ',true,20', 'a knockdown with no power');
+        const o = OLD.J(`(function(){ __crystal(0); gameState.running = true; _simStep(false); const a = gameState.running; __crystal(20); gameState.running = true; health = 0; _simStep(false); const b = gameState.running; __crystal(300); gameState.running = true; health = PLAYER_HITS; return [a, b].join(); })()`);
+        same(o, 'false,false', 'the 2D game went on');
     });
 
     group('4. THE FALLEN come back at the fight\'s end, at full health');
@@ -152,9 +153,33 @@ async function boot(search, store) {
             crystalDraw = _cd; CARD_BATTLE.on = false; CARD_BATTLE.force3d = false; return { back: back.join(), paid: draws.filter(k => k === 'follower').length, q: respawnQueue.length, home: Math.hypot(player.x - crystal.x, player.y - crystal.y) < 4 }; })()`);
         same(r.home, true, 'not sent to the Crystal'); same(r.back, 'true:true:false:true,true:true:false:true', 'each one: full health, in the squad, not waiting, beside you'); same(r.paid, 0, 'the Crystal paid'); same(r.q, 0, 'still queued');
     });
+    check('A REAL-TIME FALL (no card battle): a squad member that falls waits while a fight is near (a creature after someone within ' + NEW.J('CRYSTAL_POWER.clear') + ' tiles, or an alarm), then comes back free, at full health, beside you, in the squad', () => {
+        const r = NEW.J(`(function(){ __crystal(300); const fs = __squad(2); CARD_BATTLE.on = false; alertActive = true; alertTimer = 1e6;   /* (the fight near: an alarm up, which nothing in the step takes down; a creature's own rule is the next check) */
+            const draws = [], _cd = crystalDraw; crystalDraw = (k, c) => { draws.push(k); return _cd(k, c); }; const f = fs[0], uid = followerUid(f); f.health = 0; f.dead = true;
+            const o = {}; for (let i = 0; i < 300; i++) _simStep(false);
+            o.held = respawnQueue.filter(e => e.rtHold).length; o.backEarly = followers.some(x => followerUid(x) === uid && !x.dead);
+            alertActive = false; alertTimer = 0; let near = null; for (let i = 0; i < 60 && near === null; i++) { _simStep(false); const g = followers.find(x => followerUid(x) === uid && !x.dead); if (g) near = Math.hypot(g.x - player.x, g.y - player.y); }
+            const g = followers.find(x => followerUid(x) === uid && !x.dead); o.after = g ? [g.health === g.maxHealth, partyMembers().indexOf(g) >= 0, !!g.fell, near <= 2.6].join() : 'none'; o.paid = draws.filter(k => k === 'follower').length; o.q = respawnQueue.length; crystalDraw = _cd; return o; })()`);
+        same(r.held, 1, 'not held while the fight was near'); same(r.backEarly, false, 'back during the fight'); same(r.after, 'true,true,false,true', 'back: full health, in the squad, not waiting, beside you'); same(r.paid, 0, 'the Crystal paid'); same(r.q, 0, 'still queued');
+    });
+    check('a fight is near (crystalFightNear) while an alarm is up, or a creature after someone (provoked, attacking or hunting) stands within the distance; not a wandering one, nor one beyond it', () => {
+        const r = NEW.J(`(function(){ __squad(0); alertActive = false; const D = CRYSTAL_POWER.clear; const a = __ant(player.x + 3, player.y); const o = {}; o.wander = crystalFightNear(); a.provoked = true; a.state = 'attack'; o.attack = crystalFightNear(); a.provoked = false; a.state = 'hunt'; o.hunt = crystalFightNear();
+            a.state = 'attack'; a.provoked = true; a.x = player.x + D + 1; o.far = crystalFightNear(); a.x = player.x + 3; a.dead = true; o.dead = crystalFightNear(); a.dead = false; a.state = 'wander'; a.provoked = false; alertActive = true; o.alarm = crystalFightNear(); alertActive = false; actors = actors.filter(x => x !== a); return [o.wander, o.attack, o.hunt, o.far, o.dead, o.alarm].join(); })()`);
+        same(r, 'false,true,true,false,false,true', 'wandering, attacking, hunting, beyond, dead, the alarm');
+    });
+    check('a follower holding a room (posted) that falls is not held: its return as before', () => {
+        same(NEW.J(`(function(){ const fs = __squad(1); const f = fs[0]; f.post = 'arena'; const uid = followerUid(f); f.health = 0; f.dead = true; _simStep(false); const e = respawnQueue.find(q => q.uid === uid) || respawnQueue[0]; const r = e ? !!e.rtHold + ':' + !!e.cbHold : 'none'; respawnQueue.length = 0; return r; })()`), 'false:false', 'a posted follower held');
+    });
     check('the 2D game (and a fall outside a card battle) holds nothing: the return as before, at the Crystal', () => {
         same(OLD.J(`(function(){ const f = { isFollower: true }; return typeof cardBattleHoldsFallen === 'function' ? cardBattleHoldsFallen(f) : false; })()`), false, 'the 2D game held one');
         same(NEW.J(`(function(){ cardBattleReset(); return cardBattleHoldsFallen(followers[0]); })()`), false, 'held with no battle on');
+    });
+
+    group('5. THE WORDS');
+    check('NEW GAME\'s question in the new game says what is kept; the 2D game\'s as before; a follower\'s card menu with no cards says NO CARDS YET in the new game', () => {
+        const src = rd('js/facilityplay.js'), ui = rd('js/cardsui.js');
+        ok(/cardsKeepOn\(\) \? confirm\("Start a new facility game\? The facility and your squad restart\. Your cards and decks are kept\."\) : confirm\("Start a new facility game\? Your saved progress will be lost\."\)/.test(src), 'NEW GAME\'s question');
+        ok(/equipAllForGood\(\) \? "NO CARDS YET" : "NO CARDS IN YOUR HAND"/.test(ui), 'the empty card menu');
     });
 
     console.log(failures ? `\n${failures} FAILED` : '\nall passed');

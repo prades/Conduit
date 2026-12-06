@@ -25,11 +25,27 @@ const CRYSTAL_POWER = {
 };
 let _crystalDrawnAt = -1e9;   // the frame of the last draw (for the idle refill)
 // NO GAME OVER IN THE NEW GAME (the owner, 2026-12-06: "The game pretty much has no room for you to die anymore, so I kind of want to keep it that way"; asked, "Remove game over too", and of the
-// Crystal, "Can't be destroyed": creatures can drain it but never finish it, it keeps a sliver and refills). In the new game (js/decks.js decksInGame) an ant's bite stops at CRYSTAL_POWER.sliver of the
-// full charge (js/predator.js; the share the agent's, provisional), and your own return is paid when it can be and FREE when it cannot (js/game.js; the agent's reading of "Remove game over too",
-// to confirm). The 2D game keeps its game over, as it was.
+// Crystal, "Can't be destroyed"; then, asked how much it keeps: "No, I don't" (creatures should not drain it) and "No raids, Crystal safe"; and of the cube: "The cube shouldn't be knocked down anymore.
+// It's a safe environment", which it already was, js/helpers.js hurtPlayer, since 2026-12-04). In the new game (js/decks.js decksInGame) no creature's bite takes anything from the Crystal (crystalSafe,
+// js/predator.js), no raid comes (js/antraids.js raidsOn), and should it ever stand at 0 it is put back to CRYSTAL_POWER.sliver (a safety net, js/game.js) and the game goes on. A knockdown of yours, which
+// nothing in the new game can cause, would be free. The 2D game keeps its game over, as it was.
 CRYSTAL_POWER.sliver = 0.01;
 function crystalNoEnd() { return typeof decksInGame === "function" && decksInGame(); }
+function crystalSafe() { return crystalNoEnd(); }
+// THE FALLEN OUTSIDE A CARD BATTLE (the owner, 2026-12-06, of a follower knocked out in a real-time fight: "Like card battles"): in the new game a squad member that falls outside a card battle waits
+// (js/game.js, the respawn queue's `rtHold`) while a fight is near you, then comes back free, at full health, beside you. A fight is near while an alarm is up or a creature that is after someone
+// (provoked, attacking or hunting) is within CRYSTAL_POWER.clear tiles of you (the distance the agent's, provisional).
+CRYSTAL_POWER.clear = 8;
+function crystalFightNear() {
+    if (typeof alertActive !== "undefined" && alertActive) return true;
+    if (typeof player === "undefined" || !player || typeof actors === "undefined" || typeof Predator === "undefined") return false;
+    const r2 = CRYSTAL_POWER.clear * CRYSTAL_POWER.clear;
+    for (const a of actors) {
+        if (!(a instanceof Predator) || a.dead || a.team === "green" || !(a.provoked || a.state === "attack" || a.state === "hunt")) continue;
+        const dx = a.x - player.x, dy = a.y - player.y; if (dx * dx + dy * dy <= r2) return true;
+    }
+    return false;
+}
 function crystalFloor() { return crystalNoEnd() && typeof crystal !== "undefined" && crystal && crystal.maxHealth ? crystal.maxHealth * CRYSTAL_POWER.sliver : 0; }
 
 function _cpFrame() { return typeof frame !== "undefined" ? frame : 0; }
