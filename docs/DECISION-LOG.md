@@ -12,6 +12,13 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: Speed gives action points and hexes; in your squad the formation rules (2026-12-05, build `2026-11-17hd`, branch `claude/formation-adhere`)
+- **Context:** the owner: "there's behavior for whenever they're not in your squad, and then there's behavior for when they're in the formation, which they adhere to"; then "the player has action points [...] speed is attributed to how many action points you get in a turn, and how many tiles you can walk on each action point".
+- **Decision:** in your squad, no rushing to the front and no style in where it walks (the line's order by style kept); SPEED: FAST 2 points / 2 hexes, NORMAL 1 / 2, SLOW 1 / 1, for everyone; the second point never a second attack; the cube always NORMAL.
+- **Alternatives turned down:** your side only, or the cube only; 2 tiers; the second point for anything, or for moving only; the cube's speed by class, or always fast.
+- **Status:** Implemented; verified by `tests/cardbattle.js`; the lines (0.026, 0.016) the agent's, provisional. Not playtested.
+- **Docs:** `INSTINCT-BATTLES.md` rule 15; `CARD-BATTLES.md` §2.39, §2.53; `FACILITY-CIRCUIT.md` §0, §4.
+
 ## DECISION: The Circuit is the game's direction: the Crystal, a grand showman, hosts a tournament in its facility (2026-12-05, no build, branch `claude/dialogue-portraits`)
 - **Date / branch / build:** 2026-12-05 · `claude/dialogue-portraits` · no build (direction only).
 - **Context:** the owner: "The circuit, this is the new direction for the game. The crystal is the game master, and he's created this facility that hosts a tournament or a battle royale where it's everybody against themselves and trying to find the best deck possible and the best 3 followers. And there's tournaments every now and again with specific rules, and you can play and get booster packs, and there's different levels to the tournaments, so you can play a beginner level tournament or an expert level tournament." Asked in one question box.
