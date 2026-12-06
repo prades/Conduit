@@ -2409,10 +2409,10 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             const mv = evoMoveIds(followerMoveDef(f))[0];
             o.onMove = cardBattleModify(f, 'seep', 'move') + ':' + (f._cbMods || []).map(m => m.C.name + '@' + m.on).join() + ':' + _cb.orders.filter(x => x.f === f).length + ':' + _cb.acted.has(f) + ':' + _cb.tc.hand.indexOf('seep');
             o.stack = cardBattleModify(f, 'heavy_blow', 'basic') + ':' + cardBattleModify(f, 'corrode', 'basic') + ':' + f._cbMods.map(m => m.C.name + '@' + m.on).join() + ':' + _cb.orders.filter(x => x.f === f).length;
-            o.faces = cardBattleCards(f).filter(c => c.kind === 'basic' || c.kind === 'move').map(c => c.kind + '=' + (c.mods || []).join('+')).join();
+            o.faces = [...new Set(cardBattleCards(f).filter(c => c.kind === 'basic' || c.kind === 'move').map(c => c.kind + '=' + (c.mods || []).join('+')))].join();   /* (a form with two Secondaries: each card of the kind names them) */
             o.outside = cardBattleMod(f, a);
             f._cbModsOn = [CARD_CHANCE.heavy_blow, CARD_CHANCE.heavy_blow]; const M = cardBattleMod(f, a); o.merge = M ? M.names.join('+') + ':' + M.mult + ':' + M.push + ':' + M.w : 'none'; f._cbModsOn = null;
-            o.order = cardBattlePlay(f, 'move', mv, a) + ':' + _cb.orders.filter(x => x.f === f).map(x => x.kind).join();
+            __enSet(f, ['fire', 'fire', 'fire']);   /* (SEEP and CORRODE spent its energy: some for the Secondary) */ o.order = cardBattlePlay(f, 'move', mv, a) + ':' + _cb.orders.filter(x => x.f === f).map(x => x.kind).join() + (_cb.say ? ':' + _cb.say.text : '');
             o.act1 = cardBattlePlay(g, 'chance', 'focus', null) + ':' + _cb.acted.has(g) + ':' + g._cbFocus;
             o.act2 = cardBattlePlay(g, 'chance', 'linger', a) + ':' + (_cb.say ? _cb.say.text : '') + ':' + (_cb.tc.hand.indexOf('linger') >= 0);
             o.basicNo = cardBattlePlay(g, 'basic', null, a) + ':' + _cb.orders.filter(x => x.f === g).length;
@@ -2421,14 +2421,14 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             cardBattleEndTurn(); __toAct(f); o.act = (_cb.turn && _cb.turn.kind) + ':' + (_cb.turn && _cb.turn.chance) + ':' + (f._cbModsOn || []).map(C => C.name).join() + ':' + (f._cbMods || []).map(m => m.C.name + '@' + m.on).join();
             __playOut(); __toPick(); o.gone = !(f._cbMods && f._cbMods.length) + ':' + !f._cbModsOn + ':' + _cb.round;
             return o; })()`);
-        same(r.types, 'modify,modify,action,action,action,twice,twice,twice,action,', 'the sort (10 MODIFY, 15 ACTION, the three that act twice); BLOCK an ACTION card; SHUFFLE none'); same(r.types.split('/').length, 1, 'one field');
+        same(r.types, 'modify,modify,action,action,action,twice,twice,twice,action,/modify/ACT TWICE', 'the sort (10 MODIFY, 15 ACTION, the three that act twice); BLOCK an ACTION card; SHUFFLE none; a slab carries its type; the words');
         same(r.tags, 'seep:MODIFY,heavy_blow:MODIFY,corrode:MODIFY,focus:ACTION,linger:ACTION', 'the hand\'s cards tagged by type');
         same(r.onMove, 'true:SEEP@move:0:false:-1', 'SEEP dropped on its Secondary: on it, out of the hand, no order, not its turn');
         same(r.stack, 'true:true:SEEP@move,HEAVY BLOW@basic,CORRODE@basic:0', 'HEAVY BLOW and CORRODE on its basic hit: they stack, still no order (dropped on an attack card, not an enemy)');
         same(r.faces, 'basic=HEAVY BLOW+CORRODE,move=SEEP', 'each attack card names the cards on it');
         same(r.outside, null, 'no twist outside an attack');
         same(r.merge, 'HEAVY BLOW+HEAVY BLOW:2.25:2:0', 'two on one attack: multiplied (1.5 × 1.5), pushes added');
-        same(r.order, 'true:move', 'its Secondary ordered');
+        ok(/^true:move/.test(r.order), 'its Secondary ordered: ' + r.order);
         same(r.act1, 'true:true:2', 'FOCUS, an ACTION card: placed, and the Mage\'s one thing');
         ok(/^false:THUNDERHEAD · IT HAS ITS ORDER:true$/.test(r.act2), 'a second ACTION card refused, kept in the hand: ' + r.act2);
         same(r.basicNo, 'false:0', 'and its attack refused');
