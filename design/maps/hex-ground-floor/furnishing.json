@@ -1475,72 +1475,6 @@
    "kind": "charger"
   },
   {
-   "id": "hx_sentry_1",
-   "room": "lab_hallway",
-   "shape": "poly",
-   "poly": [
-    [
-     700.0,
-     605.62
-    ],
-    [
-     708.14,
-     600.92
-    ],
-    [
-     708.14,
-     591.52
-    ],
-    [
-     700.0,
-     586.82
-    ],
-    [
-     691.86,
-     591.52
-    ],
-    [
-     691.86,
-     600.92
-    ]
-   ],
-   "status": "placed",
-   "kind": "sentry"
-  },
-  {
-   "id": "hx_sentry_2",
-   "room": "crystal_chamber",
-   "shape": "poly",
-   "poly": [
-    [
-     180.0,
-     293.85
-    ],
-    [
-     188.14,
-     289.15
-    ],
-    [
-     188.14,
-     279.75
-    ],
-    [
-     180.0,
-     275.05
-    ],
-    [
-     171.86,
-     279.75
-    ],
-    [
-     171.86,
-     289.15
-    ]
-   ],
-   "status": "placed",
-   "kind": "sentry"
-  },
-  {
    "id": "hx_hexsofaart_1",
    "room": "lounge",
    "shape": "poly",
@@ -2396,39 +2330,6 @@
    "kind": "plant"
   },
   {
-   "id": "hx_floodlight_1",
-   "room": "lab_hallway",
-   "shape": "poly",
-   "poly": [
-    [
-     530.0,
-     519.02
-    ],
-    [
-     538.14,
-     514.32
-    ],
-    [
-     538.14,
-     504.92
-    ],
-    [
-     530.0,
-     500.22
-    ],
-    [
-     521.86,
-     504.92
-    ],
-    [
-     521.86,
-     514.32
-    ]
-   ],
-   "status": "placed",
-   "kind": "floodlight"
-  },
-  {
    "id": "hx_plant_2",
    "room": "lab_hallway",
    "shape": "poly",
@@ -2594,39 +2495,6 @@
    ],
    "status": "placed",
    "kind": "plant"
-  },
-  {
-   "id": "hx_floodlight_2",
-   "room": "lab_hallway",
-   "shape": "poly",
-   "poly": [
-    [
-     670.0,
-     657.58
-    ],
-    [
-     678.14,
-     652.88
-    ],
-    [
-     678.14,
-     643.48
-    ],
-    [
-     670.0,
-     638.78
-    ],
-    [
-     661.86,
-     643.48
-    ],
-    [
-     661.86,
-     652.88
-    ]
-   ],
-   "status": "placed",
-   "kind": "floodlight"
   },
   {
    "id": "hx_plant_4",
@@ -2796,39 +2664,6 @@
    "kind": "plant"
   },
   {
-   "id": "hx_floodlight_3",
-   "room": "lab_hallway",
-   "shape": "poly",
-   "poly": [
-    [
-     550.0,
-     657.58
-    ],
-    [
-     558.14,
-     652.88
-    ],
-    [
-     558.14,
-     643.48
-    ],
-    [
-     550.0,
-     638.78
-    ],
-    [
-     541.86,
-     643.48
-    ],
-    [
-     541.86,
-     652.88
-    ]
-   ],
-   "status": "placed",
-   "kind": "floodlight"
-  },
-  {
    "id": "hx_plant_6",
    "room": "lab_hallway",
    "shape": "poly",
@@ -2996,39 +2831,6 @@
    "kind": "plant"
   },
   {
-   "id": "hx_floodlight_4",
-   "room": "lab_hallway",
-   "shape": "poly",
-   "poly": [
-    [
-     460.0,
-     744.18
-    ],
-    [
-     468.14,
-     739.48
-    ],
-    [
-     468.14,
-     730.08
-    ],
-    [
-     460.0,
-     725.38
-    ],
-    [
-     451.86,
-     730.08
-    ],
-    [
-     451.86,
-     739.48
-    ]
-   ],
-   "status": "placed",
-   "kind": "floodlight"
-  },
-  {
    "id": "hx_plant_8",
    "room": "hx_stairs_hallway",
    "shape": "poly",
@@ -3062,39 +2864,6 @@
    "kind": "plant"
   },
   {
-   "id": "hx_floodlight_5",
-   "room": "hx_stairs_hallway",
-   "shape": "poly",
-   "poly": [
-    [
-     230.0,
-     380.45
-    ],
-    [
-     238.14,
-     375.75
-    ],
-    [
-     238.14,
-     366.35
-    ],
-    [
-     230.0,
-     361.65
-    ],
-    [
-     221.86,
-     366.35
-    ],
-    [
-     221.86,
-     375.75
-    ]
-   ],
-   "status": "placed",
-   "kind": "floodlight"
-  },
-  {
    "id": "hx_plant_9",
    "room": "hx_observation_way",
    "shape": "poly",
@@ -3126,39 +2895,6 @@
    ],
    "status": "placed",
    "kind": "plant"
-  },
-  {
-   "id": "hx_floodlight_6",
-   "room": "hx_observation_way",
-   "shape": "poly",
-   "poly": [
-    [
-     50.0,
-     726.86
-    ],
-    [
-     58.14,
-     722.16
-    ],
-    [
-     58.14,
-     712.76
-    ],
-    [
-     50.0,
-     708.06
-    ],
-    [
-     41.86,
-     712.76
-    ],
-    [
-     41.86,
-     722.16
-    ]
-   ],
-   "status": "placed",
-   "kind": "floodlight"
   },
   {
    "id": "hx_plant_10",
