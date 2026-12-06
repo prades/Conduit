@@ -33,3 +33,9 @@
 - **The robots** (AGENTS.md): a robot's Technician forms play the same support primary, by their style (`FACILITY-CIRCUIT.md` §4).
 - **The market:** a Technician's support card is rated as its attack was.
 - **Tests:** each support effect, no MODIFY on a Technician, its Secondary and Ultimate as decided.
+
+## 5. The owner's answers (2026-12-06, question boxes)
+- **Their Secondary and Ultimate: more support in nature** ("I'll want to make them more support in nature"; passed over: still damage, all support, Ultimate only). *The agent's reading:* each to be redrawn as support, damage kept only where it serves the support; drafted per Technician next.
+- **Energy: BATTERY and RECYCLE** (passed over: support grows with energy, the amplify aura): a Technician can give its energy to an ally in reach as its action; when an ally spends energy, one card in three returns to the Technician.
+- **Card battles only** ("Card battles only"): the 2D real-time game keeps the damaging primaries.
+- **Each Technician vetted one by one** ("Yes, one by one"):
