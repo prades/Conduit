@@ -290,7 +290,8 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     if (dmg > 0 && target.speciesName === "rolypoly" && typeof rolyAfterHit === "function") rolyAfterHit(target);   // a hit that leaves a roly-poly under half its health curls it up (js/rolypoly.js)
     if (source && !isReflected && dmg > 0 && source.element === "blossom" && typeof elementMend === "function") elementMend(source);   // BLOOM's MEND: the most hurt of yours nearby is healed a little (js/elements.js)
     if (source) target.lastAttacker = typeof predatorSource === "function" ? predatorSource(source) : source;   // (the player's hit: the player itself, js/predator.js, so a creature turns on the player)
-    if (source && !isReflected && dmg > 0 && typeof cardBattleHurt === "function") cardBattleHurt(target, source, dmg);   // CARD BATTLES: each creature's tally of who has hurt it most (js/cardbattle.js §2.46)
+    if (source && !isReflected && dmg > 0 && typeof cardBattleHurt === "function") cardBattleHurt(target, source, dmg);
+    if (source && !isReflected && dmg > 0 && typeof cardBattleLogHit === "function") cardBattleLogHit(target, source, dmg);   // CARD BATTLES: THE BATTLE LOG (js/cardbattle.js)   // CARD BATTLES: each creature's tally of who has hurt it most (js/cardbattle.js §2.46)
     if (source && source.isFollower === true && !isReflected && dmg > 0 && source.team !== target.team && typeof equipTacticNote === "function") equipTacticNote(source, target);   // (who has hit it this round: FOLLOW-UP)
     if (_cm) cardBattleModHit(source, target, _cm);   // (HEAVY BLOW's push; the twist is spent)
     if (typeof target.hitFlash !== "undefined") target.hitFlash = 6;
