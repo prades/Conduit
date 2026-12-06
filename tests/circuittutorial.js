@@ -122,7 +122,7 @@ function toPick(G, rnd) {
             return { sac: energySacrificeOn(), s0, s1: energyCount(el), fed, want, form: f.evolved, el: f.element === el, beat: circuitTutorialBeat(), lines: __ctLines(), hint: circuitTutorialHint(), obj: objectiveCurrent().key, again: circuitTutorialFeed() }; })()`);
         ok(!r.noFeed, 'FEED IT never came up: ' + JSON.stringify(r.noFeed)); same(JSON.stringify([r.sac, r.s0, r.fed, r.s1]), '[true,0,true,0]', 'sacrifice on, the stock before, fed, the stock after'); same(r.form, r.want, 'its form'); same(r.el, true, 'its element');
         same(r.lines.join(' | '), 'crystal:' + L.better + ' | crystal:' + L.go, 'the lines'); same(r.lines[0], 'crystal:Better. Now you look like a contestant.', 'the approved line');
-        same(JSON.stringify([r.beat, r.hint, r.obj, r.again]), '["carrier","CHALLENGE THE FIRE CARRIER IN THE MAIN HALLWAY","ct:carrier",false]', 'the beat, the hint, the quest box, a second feed');
+        same(JSON.stringify([r.beat, r.hint, r.obj, r.again]), '["carrier","CHALLENGE THE FIRE CARRIER IN THE SERVER ROOM","ct:carrier",false]', 'the beat, the hint, the quest box, a second feed');
     });
     check('the Fire Carrier beaten ends it: no beat running, no hint, the quest box no longer the Circuit\'s; the save says it is passed', () => {
         const r = G.J(`(function(){ dialogueClear(); circuitRobots().find(q => q.id === 'carrier_fire').beaten = true; __tick(1); return { beat: circuitTutorialBeat(), on: circuitTutorialOn(), hint: circuitTutorialHint(), obj: (objectiveCurrent() || {}).key || '', save: circuitTutorialSave() }; })()`);
@@ -160,7 +160,7 @@ function toPick(G, rnd) {
     check('a game saved on the way to the Fire Carrier comes back on it: its hint and quest box, the evolved follower, no line said again', () => {
         const r = LC.J(`({ beat: circuitTutorialBeat(), hint: circuitTutorialHint(), obj: objectiveCurrent().key, lines: __ctLines(), forms: followers.map(f => f.evolved || null) })`);
         same(atCarrier.beat, 'carrier', 'fed after the load'); ok(atCarrier.form, 'it did not evolve after the load');
-        same(JSON.stringify([r.beat, r.hint, r.obj, r.lines.length, r.forms.join()]), JSON.stringify(['carrier', 'CHALLENGE THE FIRE CARRIER IN THE MAIN HALLWAY', 'ct:carrier', 0, atCarrier.form]), 'the beat, the hint, the quest box, the lines, the follower');
+        same(JSON.stringify([r.beat, r.hint, r.obj, r.lines.length, r.forms.join()]), JSON.stringify(['carrier', 'CHALLENGE THE FIRE CARRIER IN THE SERVER ROOM', 'ct:carrier', 0, atCarrier.form]), 'the beat, the hint, the quest box, the lines, the follower');
     });
     const OLD = JSON.parse(SKIP.J(`(function(){ facilitySaveWrite(); return localStorage.getItem('${SAVE}'); })()`) || 'null');
     const LO = OLD ? await boot('?hexfloor', { [SAVE]: JSON.stringify(OLD) }) : null;
@@ -207,7 +207,7 @@ function toPick(G, rnd) {
         if (!R || R.none || R.threw) { console.log('       (not run)'); return; }
         same(R.three, 'three', 'the beat at the ring'); ok(R.shown < 200, 'the three never landed'); same(R.drawn, 'true,true,true', 'drawn');
         ok(R.picked < 600, 'none picked you'); same(R.f, '8,,true,true,true', 'its level, form, in your squad, by you (' + R.d + ' tiles), drawn'); same(R.feed, 'FEED IT', 'the button');
-        same(R.fed, true, 'fed'); same(R.after, 'carrier,true,0,CHALLENGE THE FIRE CARRIER IN THE MAIN HALLWAY', 'the beat, evolved, the card spent, the hint');
+        same(R.fed, true, 'fed'); same(R.after, 'carrier,true,0,CHALLENGE THE FIRE CARRIER IN THE SERVER ROOM', 'the beat, evolved, the card spent, the hint');
     });
 
     console.log(failures ? `\n${failures} FAILING` : '\nall passing');

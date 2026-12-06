@@ -63,6 +63,19 @@ function onePage(query, post) {
         same(r.map(q => q.id).join(), 'carrier_fire,carrier_ice', 'the robots'); same(r.map(q => q.style).join(), 'fire,ice', 'their styles');
         ok(r.every(q => q.col && q.full && q.walk), 'a colour, its capsules, its ground: ' + JSON.stringify(r)); ok(r.every(q => !q.hp && !q.unit), 'a robot has health or is a unit of the world');
     });
+    check('STROLL AND PAUSE (the owner, 2026-12-06: "the carriers are movable. They move around and hang out around the server room and the experiment lab"; "Fire: Server Room"; "Stroll and pause"): the Fire Carrier in the Server Room and the Ice Carrier in the Experiment Lab, from the start; with you far away each walks to another spot in its own area and makes it its home; with you near it stops and faces you', () => {
+        const r = HEX.J(`(function(){ circuitTick(); const o = {}; const R = circuitRobots(); o.zones = R.map(q => !!q.zone && _ciIn(q.zone, q.x, q.y)).join(); o.areas = R.map(q => q.def.area).join();
+            const p0 = [player.x, player.y]; player.x = -999; player.y = -999; const s0 = R.map(q => [q.x, q.y]); for (const q of R) q.rest = 0;
+            let moved = [false, false], inside = true; for (let i = 0; i < 4000 && !(moved[0] && moved[1] && !R.some(q => q.walk)); i++) { frame++; circuitTick(); R.forEach((q, k) => { if (Math.hypot(q.x - s0[k][0], q.y - s0[k][1]) > 1) moved[k] = true; if (!_ciIn(q.zone, q.x, q.y)) inside = false; }); }
+            o.moved = moved.join(); o.inside = inside; o.home = R.map(q => !q.walk && Math.hypot(q.homeX - q.x, q.homeY - q.y) < 0.01).join();
+            const F = R[0]; F.rest = 0; F.walk = null; frame++; circuitTick(); const w = !!F.walk; player.x = F.x + 2; player.y = F.y; const x0 = F.x, y0 = F.y; for (let i = 0; i < 60; i++) { frame++; circuitTick(); }
+            o.stops = w + ':' + (Math.hypot(F.x - x0, F.y - y0) < 0.001) + ':' + (Math.abs(F.dir - Math.atan2(player.y - F.y, player.x - F.x)) < 0.01);
+            player.x = p0[0]; player.y = p0[1]; return o; })()`);
+        same(r.areas, 'front_lobby,hx_lab', 'their areas'); same(r.zones, 'true,true', 'each starts in its own area');
+        same(r.moved, 'true,true', 'with you away, each strolls'); same(r.inside, true, 'never out of its area'); same(r.home, 'true,true', 'each new spot its home');
+        same(r.stops, 'true:true:true', 'you near: it stops and faces you');
+        ok(HEX.J('circuitRobots().every(q => _ciClear(q.homeX, q.homeY) && _ciOpen(q.homeX, q.homeY))'), 'every spot a Carrier settles on has room for a battle round it and no stairwell near');
+    });
     check('a robot\'s form is a real follower form on the red side: the form and level asked, in the world\'s units, never in your followers or your squad; an enemy to yours, and while its side acts your followers are its enemies, its own side not, you yourself never', () => {
         const r = HEX.J(`(function(){ const R = circuitRobots()[0], n0 = followers.length, f = circuitRival('quillstone', 4, [R.x + 1.5, R.y]); if (!f) return null;
             const mine = partyMembers()[0], out = { team: f.team, rival: f.isRival === true, isR: isRivalFollower(f), form: f.evolved, level: f.level, hp: f.health > 0 && f.health === f.maxHealth, inActors: actors.indexOf(f) >= 0, inFollowers: followers.indexOf(f) >= 0, inSquad: partyMembers().indexOf(f) >= 0, n: followers.length - n0,
@@ -119,9 +132,9 @@ function onePage(query, post) {
     CARD_BATTLE.foeBlock.on = false;   // (ENEMIES BLOCK TOO is a roll: off while the turns are watched)
     var foesTurn = function (pre) { var seen = { acts: [], shot: false, lost: [] }; _cbFoesTurn(false); if (pre) pre(); dry(900, function () { var I = cardBattleTurnInfo(); if (I && I.who === 'foe' && I.actor && I.actor.isRival) { if (seen.acts.indexOf(I.actor.evolved) < 0) seen.acts.push(I.actor.evolved); if (_cb.turn.lost && seen.lost.indexOf(_cb.turn.lostWord) < 0) seen.lost.push(_cb.turn.lostWord); }
         if (followerProjectiles.some(function (p) { return p.source && p.source.isRival; })) seen.shot = true; return !!I && I.who === 'you' && seen.acts.length > 0; }); return seen; };
-    var near = function (q) { player.x = player.targetX = player.visualX = q.x - 2.5; player.y = player.targetY = player.visualY = q.y; player.fpPath = null; partyMembers().forEach(function (f, i) { f.x = player.x - 1; f.y = player.y + 0.6 * (i - 1); }); };
+    var near = function (q) { var side = [[-2.5, 0], [2.5, 0], [0, 2.5], [0, -2.5], [-1.8, 1.8], [1.8, -1.8]].find(function (d) { return facilityStandOk(q.x + d[0], q.y + d[1]) && facilityStandOk(q.x + d[0] * 1.4, q.y + d[1] * 1.4) && _ciClear(q.x + d[0], q.y + d[1]); }) || [-2.5, 0];   /* (a side of it you can stand on: a Carrier strolls its area, the Experiment Lab's bay against a wall) */ player.x = player.targetX = player.visualX = q.x + side[0]; player.y = player.targetY = player.visualY = q.y + side[1]; player.fpPath = null; partyMembers().forEach(function (f, i) { f.x = player.x + side[0] * 0.4; f.y = player.y + side[1] * 0.4 + 0.6 * (i - 1); }); };
     near(R); dry(2); out.chose = circuitChallenge(R.id);
-    out.waited = dry(1500, function () { return cardBattleActive() && R.forms.length && document.body.classList.contains('cb-on') && !!R.goal && Math.hypot(R.x - R.goal.x, R.y - R.goal.y) < 0.01; });
+    out.led = !!R.lead; out.waited = dry(1500, function () { if (R.lead) near(R); /* (you follow it out, as a player does: NOT IN HERE) */ return cardBattleActive() && R.forms.length && document.body.classList.contains('cb-on') && !!R.goal && Math.hypot(R.x - R.goal.x, R.y - R.goal.y) < 0.01; });
     var L = _cb.lay, along = function (q) { return (q.x - L.mx) * L.ux + (q.y - L.my) * L.uy; }, f = R.forms[0], fs = _cb.slots.get(f) || f, ps = _cb.slots.get(player) || player;
     out.battle = [cardBattleActive(), cardBattleFoes().length, cardBattleFoes().indexOf(f) >= 0, f.team, f.isRival === true, f.evolved, followers.indexOf(f) < 0, R.full].join();
     out.behind = [along(R) > along(fs), along(fs) > along(ps), along(R) - along(fs) >= 1].join(); out.away = Math.hypot(R.x - R.homeX, R.y - R.homeY) > 0.5; out.drawn = V.has ? V.has(f) : null;
@@ -132,7 +145,7 @@ function onePage(query, post) {
     out.after = [R.beaten, R.wins, Math.hypot(R.x - R.homeX, R.y - R.homeY) < 0.01, cardBattleActive()].join(); out.paid = paid.join();
     dry(30, function () { return !cardBattleActive(); }); var fast0 = CARD_BATTLE.speedFast; CARD_BATTLE.speedFast = 1e9;   // (SPEED, build 2026-11-17hd: one action point each here, as the older checks keep: a FAST follower's second point, its speed rolled at random, left the stunned one still up and the turns after it unseen)
     near(R2); dry(2); out.chose2 = circuitChallenge(R2.id); var shards = shardCount;
-    out.waited2 = dry(1500, function () { return cardBattleActive() && document.body.classList.contains('cb-on') && _cb.turn && _cb.turn.who === 'you'; });
+    out.led2 = !!R2.lead; out.waited2 = dry(1500, function () { if (R2.lead) near(R2); return cardBattleActive() && document.body.classList.contains('cb-on') && _cb.turn && _cb.turn.who === 'you'; });
     var sq = _cbSquad().slice(); out.sqN = sq.length;
     out.n2 = R2.forms.length; var T2 = foesTurn(function () { sq[0].stunned = 45; sq[1].slowed = 120; sq[1].slowFactor = 0.6; });   // (in the enemies' turn, as a robot's stun and slow would leave them: the turns after it are watched)
     out.t2 = T2.acts.slice().sort().join() + '|' + T2.lost.join(); out.shot2 = T2.shot; out.hits2 = hits.slice(); out.you2 = cardBattleTurn(); hits.length = 0;
@@ -177,7 +190,7 @@ function onePage(query, post) {
     });
     check('the ice Carrier challenged sends out both its forms; RUN on your turn sends them back in: nothing lost, nothing paid, it is not beaten and walks home', () => {
         if (!R || R.none || R.threw) { console.log('       (not run)'); return; }
-        same(JSON.stringify([R.chose2, R.n2, R.ran]), '[true,2,true]', 'the challenge, its forms, RUN'); ok(R.waited2 < 1500 && R.back < 1500, 'the battle or the way back never came');
+        same(JSON.stringify([R.chose2, R.n2, R.ran]), '[true,2,true]', 'the challenge, its forms, RUN'); same(R.led2, true, 'NOT IN HERE: challenged in the Experiment Lab\'s bay, too small for a battle, the Ice Carrier leads the way out first'); ok(R.waited2 < 1500 && R.back < 1500, 'the battle or the way back never came');
         same(R.after2, 'false,true,0,true,1', 'beaten, its capsules lit again, its forms left in the world (' + R.left2 + '), the shards, the packs paid');
     });
 

@@ -29,13 +29,13 @@ const CIRCUIT_TUTORIAL = {
                "Everyone here battles everyone, chasing the best deck and the best three followers. And you have... nothing. Come, step into the light."],
         you: "?",
         three: "Three of my creations, fresh out of the Crystal. Hold still. You don't choose them. They choose you.",
-        go: "Your first match is waiting in the Main Hallway: the Fire Carrier. Walk up and challenge it. Give my crowd a show!",
+        go: "Your first match is waiting in the Server Room: the Fire Carrier. Walk up and challenge it. Give my crowd a show!",
         // APPROVED word for word (the owner, 2026-12-05: "Yes lines good"; FACILITY-CIRCUIT.md §0, "Evolving in the tutorial")
         picked: "It picked you. Good instinct. But nobody walks onto my stage in their first form.",
         feed: "Feed it this.",
         better: "Better. Now you look like a contestant.",
     },
-    hints: { walk: "TAP THE FLOOR TO WALK", carrier: "CHALLENGE THE FIRE CARRIER IN THE MAIN HALLWAY" },
+    hints: { walk: "TAP THE FLOOR TO WALK", carrier: "CHALLENGE THE FIRE CARRIER IN THE SERVER ROOM" },
     types: ["brawler", "sniper", "camper"],   // the three: one of each class, in a random order
     beats: ["open", "three", "evolve", "carrier", "won"],   // in order, saved by name (a later build adds its beats after "won")
     rnd: null,                      // the dice (Math.random unless a test sets them)
@@ -257,7 +257,7 @@ function circuitTutorialObjective() {
     if (b === "open") return { key: "ct:open", title: T + "STEP INTO THE LIGHT", body: "WALK TO THE LIT RING IN FRONT OF THE CRYSTAL.", hint: CIRCUIT_TUTORIAL.hints.walk, col };
     if (b === "three") return { key: "ct:three", title: T + "YOUR FIRST FOLLOWER", body: "HOLD STILL. ONE OF THE CRYSTAL'S CREATURES WILL PICK YOU.", hint: "", col };
     if (b === "evolve") return { key: "ct:evolve", title: T + "EVOLVE IT", body: "FEED YOUR FOLLOWER THE CRYSTAL'S ENERGY CARD.", hint: "TAP FEED IT IN THE CRYSTAL'S BOX.", col };
-    if (b === "carrier") return { key: "ct:carrier", title: T + "YOUR FIRST MATCH", body: "CHALLENGE THE FIRE CARRIER IN THE MAIN HALLWAY.", hint: "WALK UP TO IT AND TAP IT.", col };
+    if (b === "carrier") return { key: "ct:carrier", title: T + "YOUR FIRST MATCH", body: "CHALLENGE THE FIRE CARRIER IN THE SERVER ROOM.", hint: "WALK UP TO IT AND TAP IT.", col };
     return null;
 }
 // THE SAVE (js/facilitysave.js): the beat, the card's element and who picked you; nothing when it is not running (a game without it has it passed)

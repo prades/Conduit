@@ -14,6 +14,9 @@ const px = p => [Math.round((p[0] * PX + PLACE[0]) * 100) / 100, Math.round((p[1
 // arena hold), every edge a wall; `hangout`: the Main Hallway's area, where the followers keep to (js/party.js partyRoomCells), in sketch px
 const ONE = 'lab_hallway';
 const rooms = [{ id: ONE, label: 'Facility', level: 0, status: 'placed', wall_material: 'solid', hex_floor: true, polygon: R.floor.map(px), edge_kinds: R.floor.map(() => 'wall'), hangout: R.hangout.map(px) }];
+// THE CARRIERS' AREAS (the owner, 2026-12-06: "the carriers are movable. They move around and hang out around the server room and the experiment lab"): the outlines of the areas the
+// Circuit's robots keep to (js/circuit.js CIRCUIT.robots `area`), in sketch px, as `hangout`
+rooms[0].zones = {}; for (const id of ['front_lobby', 'hx_lab']) { const z = R.rooms.find(r => r.id === id); if (z) rooms[0].zones[id] = z.polygon.map(px); }
 const ch = rooms[0]; ch.objects = [{ id: 'crystal', type: 'objective', at: [108, 224], radius: 40, status: 'placed' }];   // (the Crystal: put on its hex by the furnishing, below)
 const openings = [], connections = [];
 // the stairs: down from the stairs hallway (8) to the Experiment Lab, a stairwell in each floor; up from the far end of the way to the Observation Deck (7) to the deck (provisional spots)
