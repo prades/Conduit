@@ -281,7 +281,7 @@ function cardBattleTick() {
     const want = _cb.phase === "on" ? 1 : 0;
     if (want > _cb.k) _cb.k = Math.min(1, _cb.k + 1 / CARD_BATTLE.easeIn); else if (want < _cb.k) _cb.k = Math.max(0, _cb.k - 1 / CARD_BATTLE.easeOut);
     if (_cb.phase === "end" && _cb.k <= 0) { _cb.phase = "off"; _cb.foes = []; _cb.target = null; }
-    _cbDom();
+    _cbDom(); _cbLogStatus();
 }
 // THE CREATURES IN A BATTLE KEEP AT IT (the owner, 2026-11-17: a battle on, "the creature was not attacking. It was drifting away [...] Might have been because [...] the follower had died. But in that
 // instance, the creature should keep attacking. But whatever happens, it shouldn't continue to keep the camera locked onto him."): the game's own rule calms a creature whose prey is gone (js/predator.js);
@@ -512,7 +512,19 @@ const CB_LOG = { show: 3, keep: 200, merge: 90 };
 _cb.log = []; let _cbLogHidden = false, _cbLogFull = false; try { _cbLogHidden = typeof localStorage !== "undefined" && localStorage.getItem("conduit_cblog_hidden") === "1"; } catch (e) { _cbLogHidden = false; }
 function _cbLogName(u) { if (!u) return "IT"; if (typeof player !== "undefined" && u === player) return "YOU"; return typeof unitTypeLabel === "function" ? String(unitTypeLabel(u)) : "IT"; }
 function _cbLogAdd(text, kind, m) { const L = _cb.log || (_cb.log = []); L.push(Object.assign({ text, kind: kind || "", round: _cb.round, at: _cbF() }, m || {})); if (L.length > CB_LOG.keep) L.splice(0, L.length - CB_LOG.keep); _cbRefresh(); return L[L.length - 1]; }
-function cardBattleLog() { return (_cb.log || []).map(e => e.text); }
+function cardBattleLog() { return (_cb.log || []).map(e => e.text + (e.fx ? " \u2014 " + e.fx : "")); }
+// A STATUS PUT ON (the owner, 2026-12-06: "also what poison and status conditions happened"): each tick, every fighter's statuses against the last tick's; one that comes on is a line, whatever put
+// it there (a card, a hit, an enemy's special, a tactic card): ANT WORKER · POISONED. THE AGENT'S, PROVISIONAL: the names (the battle's own words where it has them).
+const CB_LOG_STATUS = [["burning", "BURNING"], ["poisoned", "POISONED"], ["toxicWeakened", "POISONED"], ["stunned", "STUNNED"], ["frozen", "FROZEN"], ["slowed", "SLOWED"], ["asleep", "ASLEEP"], ["soaked", "SOAKED"], ["glitched", "GLITCHED"], ["defenseShredded", "SHREDDED"], ["blinded", "BLINDED"], ["disoriented", "DISORIENTED"]];
+const _cbLogSt = new Map();
+function _cbLogStatus() {
+    if (_cb.phase !== "on") { if (_cbLogSt.size) _cbLogSt.clear(); return; }
+    const all = _cb.foes.concat(_cbSquad());
+    for (const u of all) { if (!u) continue; const was = _cbLogSt.get(u) || "", on = [];
+        if (!u.dead && u.health > 0) for (const [k, w] of CB_LOG_STATUS) if ((k === "frozen" ? !!u[k] : u[k] > 0) && on.indexOf(w) < 0) on.push(w);
+        const now = on.join(","); if (now === was) continue; _cbLogSt.set(u, now);
+        const old = was ? was.split(",") : []; for (const w of on) if (old.indexOf(w) < 0) _cbLogAdd(_cbLogName(u) + " \u00b7 " + w, _cb.foes.indexOf(u) >= 0 ? "stfoe" : "stmine"); }
+}
 function cardBattleLogHidden() { return _cbLogHidden; }
 function cardBattleLogFull() { return _cbLogFull; }
 function cardBattleLogShow(how) {   // "hide", "show", "full", "close"
@@ -532,7 +544,7 @@ function _cbLogDom(E) {
     if (E.log.classList.contains("hid") !== _cbLogHidden) E.log.classList.toggle("hid", _cbLogHidden);
     if (E.logFull.classList.contains("on") !== full) E.logFull.classList.toggle("on", full);
     const sig = L.length + "|" + (L.length ? L[L.length - 1].text : "") + "|" + full; if (E.logSig === sig) return; E.logSig = sig;
-    const fill = (box, list) => { box.textContent = ""; for (const e of list) { const d = document.createElement("div"); d.className = "cb-ll " + (e.kind === "hit" ? (e.bad ? "bad" : "hit") : e.kind); d.textContent = e.text; box.appendChild(d); } };
+    const fill = (box, list) => { box.textContent = ""; for (const e of list) { const d = document.createElement("div"); d.className = "cb-ll " + (e.kind === "hit" ? (e.bad ? "bad" : "hit") : e.kind); d.textContent = e.text; if (e.fx) { const x = document.createElement("span"); x.className = "cb-lfx"; x.textContent = " \u2014 " + e.fx; d.appendChild(x); } box.appendChild(d); } };
     fill(E.logLines, L.slice(-CB_LOG.show)); if (!L.length) { const d = document.createElement("div"); d.className = "cb-ll none"; d.textContent = "NOTHING YET"; E.logLines.appendChild(d); }
     if (full) { fill(E.logScroll, L); E.logScroll.scrollTop = 1e9; }
 }
@@ -1283,7 +1295,7 @@ function cardBattlePlay(f, kind, id, target, fire) {
             if (cardBattleDeckOn() && !_cb.playing) _cbTcSpend(id);   // (THE DECK: the hand's card, spent)
             else if (!cardBattleDeckOn()) _cbMarketUse(marketTacticKey(id), 1);   // (THE CARD MARKET: the old deal's chance card, used; with THE DECK it was used as it was spent)
             _cb.acted.add(f); instinctAction(f, "chance", id);
-            _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 " + chance.name, until: _cbF() + 120 }; _cbLogAdd(_cbLogName(f) + " \u00b7 " + chance.name, "tactic"); cardBattleTacticPop(f, id);
+            _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 " + chance.name, until: _cbF() + 120 }; _cbLogAdd(_cbLogName(f) + " \u00b7 " + chance.name, "tactic", chance.fx ? { fx: chance.fx } : null); cardBattleTacticPop(f, id);
             if (typeof elementEffects !== "undefined") elementEffects.push({ type: "ring", x: f.x, y: f.y, radius: 0.9, color: chance.guard && !chance.counter ? CARD_BATTLE_BLOCK.col : chance.rally ? "#7dff9a" : "#ffe733", life: 34 });
             _cbAfterAct(_cbF()); _cbRefresh(); return true;
         }
@@ -1349,7 +1361,7 @@ function cardBattlePlay(f, kind, id, target, fire) {
     }
     const T = { who: "act", f, kind, id: kind === "move" ? id : null, target, t0: _cbF(), hit: 0, fired: false, saved: { alt: f.alt || null, both: !!f.altBoth }, shape: S };
     if (chance) { T.chance = chance.name; T.chanceId = Object.keys(CARD_CHANCE).find(k => CARD_CHANCE[k] === chance) || null; f._cbMod = chance; if (held) T.held = true; if (T.chanceId) cardBattleTacticPop(f, T.chanceId); }
-    _cbLogAdd(_cbLogName(f) + " \u00b7 " + (chance ? chance.name : card && card.name ? String(card.name).toUpperCase() : kind === "basic" ? "BASIC ATTACK" : String(kind).toUpperCase()), "you");   // (THE BATTLE LOG: what it plays, as it plays out)   // (its blow this turn carries the card's twist: js/helpers.js applyDamage)
+    { const fx = chance ? chance.fx : card && card.fx && kind !== "basic" ? card.fx : null; _cbLogAdd(_cbLogName(f) + " \u00b7 " + (chance ? chance.name : card && card.name ? String(card.name).toUpperCase() : kind === "basic" ? "BASIC ATTACK" : String(kind).toUpperCase()), "you", fx ? { fx: String(fx) } : null); }   // (THE BATTLE LOG: what it plays, as it plays out)   // (its blow this turn carries the card's twist: js/helpers.js applyDamage)   // (what it does, after its name; a plain basic hit's line, "Its target", says nothing)
     const payK = chance && !held ? "chance" : kind, payId = chance && !held ? T.chanceId : id;   // (a placed twist was paid as it was placed, step 5: this is its basic hit, free)
     if (kind === "move") {
         f.alt = id; f.altBoth = false; f._altWind = 0; f._altLive = null; f._altReadyAt = 0; f._altRest = false; f._altTurn = false;
@@ -2191,7 +2203,7 @@ function _cbTcPlace(f, id, target) {   // a tactic card of the hand placed on `f
     }
     if (keep) _cb.tcPlaced.push(keep);
     instinctAction(f, "chance", id); if (_cb.cube) _cb.cube.free = false;   // (QUICK DRAW: spent by this card)
-    _cb.say = { text: lab + " \u00b7 " + what, until: _cbF() + 120 }; if (!C.attack) { _cbLogAdd(_cbLogName(f) + " \u00b7 " + what, "tactic"); cardBattleTacticPop(f, id); } _cbRefresh(); return true;   // (an attack card: its line and its symbol as its hit plays out, cardBattlePlay)
+    _cb.say = { text: lab + " \u00b7 " + what, until: _cbF() + 120 }; if (!C.attack) { _cbLogAdd(_cbLogName(f) + " \u00b7 " + what, "tactic", C.fx ? { fx: C.fx } : null); cardBattleTacticPop(f, id); } _cbRefresh(); return true;   // (an attack card: its line and its symbol as its hit plays out, cardBattlePlay)
 }
 // TAKING A TACTIC CARD BACK (the owner, 2026-12-05: "make it to where you can refund your tactic cards if you decide you don't want to use them. So whenever you use them on a follower, you then
 // see it in the followers little action menu, and you can [...] refund it there, and the energy spent on it this turn will be returned to the hand"). In your round, till END TURN, a card placed

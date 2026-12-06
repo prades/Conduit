@@ -28770,6 +28770,7 @@ function cardBattleTick() {
         _cb.target = null;
     }
     _cbDom();
+    _cbLogStatus();
 }
 function _cbKeepAtIt() {
     if (typeof player === "undefined")
@@ -29180,7 +29181,34 @@ function _cbLogName(u) { if (!u)
     return "YOU"; return typeof unitTypeLabel === "function" ? String(unitTypeLabel(u)) : "IT"; }
 function _cbLogAdd(text, kind, m) { const L = _cb.log || (_cb.log = []); L.push(Object.assign({ text, kind: kind || "", round: _cb.round, at: _cbF() }, m || {})); if (L.length > CB_LOG.keep)
     L.splice(0, L.length - CB_LOG.keep); _cbRefresh(); return L[L.length - 1]; }
-function cardBattleLog() { return (_cb.log || []).map(e => e.text); }
+function cardBattleLog() { return (_cb.log || []).map(e => e.text + (e.fx ? " \u2014 " + e.fx : "")); }
+const CB_LOG_STATUS = [["burning", "BURNING"], ["poisoned", "POISONED"], ["toxicWeakened", "POISONED"], ["stunned", "STUNNED"], ["frozen", "FROZEN"], ["slowed", "SLOWED"], ["asleep", "ASLEEP"], ["soaked", "SOAKED"], ["glitched", "GLITCHED"], ["defenseShredded", "SHREDDED"], ["blinded", "BLINDED"], ["disoriented", "DISORIENTED"]];
+const _cbLogSt = new Map();
+function _cbLogStatus() {
+    if (_cb.phase !== "on") {
+        if (_cbLogSt.size)
+            _cbLogSt.clear();
+        return;
+    }
+    const all = _cb.foes.concat(_cbSquad());
+    for (const u of all) {
+        if (!u)
+            continue;
+        const was = _cbLogSt.get(u) || "", on = [];
+        if (!u.dead && u.health > 0)
+            for (const [k, w] of CB_LOG_STATUS)
+                if ((k === "frozen" ? !!u[k] : u[k] > 0) && on.indexOf(w) < 0)
+                    on.push(w);
+        const now = on.join(",");
+        if (now === was)
+            continue;
+        _cbLogSt.set(u, now);
+        const old = was ? was.split(",") : [];
+        for (const w of on)
+            if (old.indexOf(w) < 0)
+                _cbLogAdd(_cbLogName(u) + " \u00b7 " + w, _cb.foes.indexOf(u) >= 0 ? "stfoe" : "stmine");
+    }
+}
 function cardBattleLogHidden() { return _cbLogHidden; }
 function cardBattleLogFull() { return _cbLogFull; }
 function cardBattleLogShow(how) {
@@ -29225,6 +29253,12 @@ function _cbLogDom(E) {
         const d = document.createElement("div");
         d.className = "cb-ll " + (e.kind === "hit" ? (e.bad ? "bad" : "hit") : e.kind);
         d.textContent = e.text;
+        if (e.fx) {
+            const x = document.createElement("span");
+            x.className = "cb-lfx";
+            x.textContent = " \u2014 " + e.fx;
+            d.appendChild(x);
+        }
         box.appendChild(d);
     } };
     fill(E.logLines, L.slice(-CB_LOG.show));
@@ -30779,7 +30813,7 @@ function cardBattlePlay(f, kind, id, target, fire) {
             _cb.acted.add(f);
             instinctAction(f, "chance", id);
             _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 " + chance.name, until: _cbF() + 120 };
-            _cbLogAdd(_cbLogName(f) + " \u00b7 " + chance.name, "tactic");
+            _cbLogAdd(_cbLogName(f) + " \u00b7 " + chance.name, "tactic", chance.fx ? { fx: chance.fx } : null);
             cardBattleTacticPop(f, id);
             if (typeof elementEffects !== "undefined")
                 elementEffects.push({ type: "ring", x: f.x, y: f.y, radius: 0.9, color: chance.guard && !chance.counter ? CARD_BATTLE_BLOCK.col : chance.rally ? "#7dff9a" : "#ffe733", life: 34 });
@@ -30895,7 +30929,10 @@ function cardBattlePlay(f, kind, id, target, fire) {
         if (T.chanceId)
             cardBattleTacticPop(f, T.chanceId);
     }
-    _cbLogAdd(_cbLogName(f) + " \u00b7 " + (chance ? chance.name : card && card.name ? String(card.name).toUpperCase() : kind === "basic" ? "BASIC ATTACK" : String(kind).toUpperCase()), "you");
+    {
+        const fx = chance ? chance.fx : card && card.fx && kind !== "basic" ? card.fx : null;
+        _cbLogAdd(_cbLogName(f) + " \u00b7 " + (chance ? chance.name : card && card.name ? String(card.name).toUpperCase() : kind === "basic" ? "BASIC ATTACK" : String(kind).toUpperCase()), "you", fx ? { fx: String(fx) } : null);
+    }
     const payK = chance && !held ? "chance" : kind, payId = chance && !held ? T.chanceId : id;
     if (kind === "move") {
         f.alt = id;
@@ -32651,7 +32688,7 @@ function _cbTcPlace(f, id, target) {
         _cb.cube.free = false;
     _cb.say = { text: lab + " \u00b7 " + what, until: _cbF() + 120 };
     if (!C.attack) {
-        _cbLogAdd(_cbLogName(f) + " \u00b7 " + what, "tactic");
+        _cbLogAdd(_cbLogName(f) + " \u00b7 " + what, "tactic", C.fx ? { fx: C.fx } : null);
         cardBattleTacticPop(f, id);
     }
     _cbRefresh();
