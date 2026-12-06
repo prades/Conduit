@@ -4539,3 +4539,4 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - **Supersedes** the Gunslinger's six of 2026-12-04 (`INSTINCT-BATTLES.md` §5d, struck through) and their build in `2026-11-17gg`.
 - Affected: `js/cubeoptions.js`, `js/helpers.js`, `js/combat.js`, `js/cardbattle.js`; `INSTINCT-BATTLES.md` §5d-G, §9.25; `PLAYER-CLASSES.md`; `CHANGELOG.md`.
 - Status: Implemented and verified by `tests/cardbattle.js`; not playtested, not seen on an iPad.
+- Later the same day (build `2026-11-17ii`): the class screen's line, "Luck, nerve and a stacked deck." (the agent's offer; the owner: "Looks good"), in place of the Gunslinger's "Weapons, ammunition and tactical gear."

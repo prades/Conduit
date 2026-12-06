@@ -678,7 +678,7 @@ Nothing market-related is open: the eight questions above were all answered. (Wh
 5. **HOUSE EDGE's 25 points:** on the enemies' block and a robot's form's status roll. The ants' bites carry no status, so against ants it is the block alone.
 6. **JACKPOT's reels:** each lands on one of your evolved followers (so two of an element are likelier than one); three alike bring every follower of that element to its Ultimate's cost; unevolved followers are on no reel. So with one evolved follower every spin is three alike (its Ultimate ready each time); with three of different elements, three alike is 1 in 9. Or should the reels show every element of the game?
 7. **The symbols** borrowed from other cards (second wind, finisher, dice, encore, poker hand, clover) until pictures.
-8. **The class screen's line** for the Gambler is still the Gunslinger's ("Weapons, ammunition and tactical gear."); offered: "Luck, nerve and a stacked deck."
+8. ~~**The class screen's line** for the Gambler is still the Gunslinger's ("Weapons, ammunition and tactical gear."); offered: "Luck, nerve and a stacked deck."~~ **Answered** (the owner, 2026-12-06: "Looks good"): "Luck, nerve and a stacked deck.", in build `2026-11-17ii`. Still the Gunslinger's: the class's three-line blurb ("Finds weapons, ammunition and tactical equipment." ...), which the owner has not been asked about.
 
 ### 2-trick. Trick cards (the owner's idea, 2026-12-06; `FACILITY-CIRCUIT.md` §0, The Underground, TRICK CARDS): noted, not designed
 1. **Where:** which junctions take a follower (the water valve is the owner's example); only in The Underground's sewer map, or upstairs too?

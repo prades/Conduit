@@ -4,6 +4,10 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-06
 
+### Build `2026-11-17ii` · branch `claude/friendly-thompson-w581x0` · THE GAMBLER'S LINE
+- **The ask** (the owner, 2026-12-06: "Looks good", to the line offered with the Gambler's class options, `2026-11-17ig`): the Gambler's line on the class screen, the cards sheet's class header and the INFO panel is now **"Luck, nerve and a stacked deck."**, in place of the Gunslinger's "Weapons, ammunition and tactical gear." (`js/classes.js`); the help page's Gambler row (game.html) and the Bible's Gambler section open with it too.
+- **Not changed:** the class's three-line blurb ("Finds weapons, ammunition and tactical equipment." ...) and the help row's and Bible's account of the class's gear.
+
 ### Build `2026-11-17ih` · branch `claude/zen-cerf-3m8mq5` · `if` and `ig` together
 - The Secondaries as spread attacks (`2026-11-17ie`, `if`, below) merged with the Gambler's class options (`2026-11-17ig`, below); nothing else changed.
 
