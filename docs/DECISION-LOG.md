@@ -4335,3 +4335,29 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - The agent's, provisional: the share 10%; an energy card ◆90; an equip card held twice pays its sale value (the collection holds one of each); Series 2's singles wait for the purification; on the hexagon floor the shard counts open the CARDS sheet; the layout.
 - Affected: `js/cards.js`, `js/cardsui.js`, `js/stations.js`, `js/facilitygrow.js`, `game.html`; `CARD-SHOP.md` §4 step 2, `CODES.md`, `FACILITY.md`, the Bible.
 - Status: Implemented; verified by `tests/market.js` (rules, old saves, and both sheets in a real browser) and the card suites; not seen on an iPad. The robots of the Circuit do not shop: nothing to build for them.
+
+## DECISION: Evolving on the squad card is the picture itself: EVOLVE NOW, then CHOOSE ITS EVOLUTION (2026-12-06, build `2026-11-17hi`, branch `claude/zen-cerf-3m8mq5`)
+- Context: the owner, 2026-12-06: "make it to where the evolution is more clean. I don't want to have all the energies piled up there next to it in the roster picture. Let's make it to where there's like a highlighted creature picture, and it says evolution or evolve now"; with "after the battle yours evolves too, but you get to choose what the evolution is".
+- Decision (the owner's): no pile of energy tokens beside the picture; the creature's picture highlighted, saying EVOLVE NOW; you choose the evolution.
+- The agent's, provisional: the gold glow and label; a tap on the picture opens CHOOSE ITS EVOLUTION, a card per form it can take (picture, name, the card it costs, how many you hold), one tap on a form evolves it; ready with no card, `READY TO EVOLVE · NEEDS AN ENERGY CARD`; the band gone for an evolved follower too. The rule (`energyEvolve`) is unchanged.
+- Supersedes: the fly-out's EVOLVE band of build `2026-11-17fx` (`INSTINCT-BATTLES.md` §9.7).
+- Affected: `js/squadfly.js`, `game.html`, `tests/squadfly.js`; `INSTINCT-BATTLES.md` §9.7.
+- Status: Implemented; verified by `tests/squadfly.js` (a real browser at 1180 and 820 wide). Not seen on an iPad.
+
+## DECISION: The Carriers give you followers; their followers are eggs; two first battles, 1v1 then 2v2 with a mid-fight evolution (2026-12-06, recorded on branch `claude/zen-cerf-3m8mq5`; nothing built)
+- Context and decision: the owner's words and what is decided are in `FACILITY-CIRCUIT.md` §0, "The Carriers give you followers".
+- Open: how it fits the approved beats (the evolution before the first fight, the first match's two Quillstones) and the questions listed there.
+- Status: Decided in part; not built. The Circuit tutorial's session (branch `claude/friendly-thompson-w581x0`) was told.
+
+## DECISION: The Carrier story's four answers: evolve after battle 2, the lessons split, a beaten Carrier's egg, the Carrier's own energy card (2026-12-06, recorded on branch `claude/zen-cerf-3m8mq5`; nothing built)
+- Context: the owner's story of the Carriers' eggs (the decision above); four questions asked as a question box.
+- Decision (the owner's): "Move it after battle 2"; "Split across both"; "Beat a Carrier, get its egg"; "It spends an energy card". The full reading is `FACILITY-CIRCUIT.md` §0, "The Carriers give you followers".
+- Supersedes: the Crystal's "Feed it this." before the first fight (built in `2026-11-17ha`, beat 2); the first match as one five-turn lesson against two Quillstones; the begging scene's gift of a follower each time (the Crystal now refuses).
+- Status: Decided; not built. The Circuit tutorial's session was told.
+
+## DECISION: Stunned costs a FAST follower its whole turn; slowed only one action point (2026-12-06, build `2026-11-17hk`, branch `claude/zen-cerf-3m8mq5`)
+- Context: the full run after `2026-11-17hi` showed a FAST follower stunned kept its second point while a FAST enemy stunned lost both; the agent asked.
+- Decision (the owner's): "Stunned yes slowed no": stunned loses every action point of the round; slowed loses one (so a FAST one slowed keeps its second).
+- The agent's, provisional: a soak that takes a turn costs one point, like a slow; the enemies (and a robot's forms) the same; a slow no longer drops a FAST one to NORMAL for its points (its hexes stay slowed).
+- Affected: `js/cardbattle.js`, `tests/cardbattle.js`; `INSTINCT-BATTLES.md` rule 15, `FACILITY-CIRCUIT.md` §4.
+- Status: Implemented; verified by `tests/cardbattle.js`. Not playtested.

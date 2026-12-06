@@ -17,7 +17,7 @@
 // tactics menu without having to interact with the world or click a button they don't want to". While the card is open the stack and the tool's orders give way to it (game.html body.flyOpen; the
 // enemy card stayed until build 2026-11-12g, when it, CARDS and the PACK give way too: "Keep it down low at the bottom of the screen") and it stands where they stood; its tab, ◂ SQUAD & ORDERS, or a
 // press anywhere else puts it away and brings them back, the member still picked.
-let _sfEls = null, _sfSig = "", _sfDD = null;   // _sfDD: the slot whose list of cards is open on the card (0, 1 or "sp", its SPECIAL ATTACK; "en0" to "en2", an ENERGY slot's tray), or null (its ATTACK has no list since build 2026-11-12g)
+let _sfEls = null, _sfSig = "", _sfDD = null;   // _sfDD: the slot whose list of cards is open on the card (0, 1 or "sp", its SPECIAL ATTACK; "en0" to "en2", an ENERGY slot's tray; "evo", CHOOSE ITS EVOLUTION), or null (its ATTACK has no list since build 2026-11-12g)
 function partyFlyEl() { return typeof document !== "undefined" && document.getElementById ? document.getElementById("squadFly") : null; }
 // the member whose card is open: the last one tapped that is still picked, else the first that is picked; nobody when nothing is picked, when the card was put away (the member
 // is still picked: partyFlyPressAway), or when this is not the corners layout
@@ -33,7 +33,7 @@ function partyFlyBuild(root) {
     // line runs down into the picture, which glows in the colours of the energy in it and hops when one goes in: _sfEnergyDraw); its name over the middle and the right; in the middle how it is, what its
     // energy opens and DISMISS; at the right its ATTACK, every choice a button (_sfMovesDraw), and its card slots. An energy token's tray lies over the middle and the right while it is open.
     root.innerHTML = '<div class="sf-card"><button class="sf-back" type="button" data-act="back" aria-label="Back to the squad and its orders">◂ SQUAD &amp; ORDERS</button>'
-        + '<div class="sf-left"><div class="sf-energy"></div><div class="sf-pic"><canvas class="sf-thumb" width="280" height="280"></canvas><i class="sf-burst"></i></div></div>'   // (its ENERGY over its picture: _sfEnergyDraw)
+        + '<div class="sf-left"><div class="sf-energy"></div><div class="sf-pic"><canvas class="sf-thumb" width="280" height="280"></canvas><i class="sf-burst"></i><b class="sf-evnow"></b></div></div>'   // (its ENERGY over its picture: _sfEnergyDraw)
         + '<div class="sf-head"><span class="sf-ht"><b class="sf-name"></b><i class="sf-sub"></i></span><button class="sf-btn sf-index" data-act="index">INDEX ▸</button></div>'
         + '<div class="sf-mid"><div class="sf-tags"></div><div class="sf-hp"><span>HP</span><span class="sb-hp"><u></u></span><em class="sf-hpn"></em></div><div class="sf-xp"><span>XP</span><span class="sb-xp"><u></u></span><em class="sf-xpn"></em></div><div class="sf-evo"></div><div class="sf-kv"><span>POWER<b class="sf-pw"></b></span><span>SPEED<b class="sf-sp"></b></span></div><div class="sf-en-unl"></div>'   // (what its energy opens: _sfEnergyDraw)
         + '<div class="sf-btns sf-swaprow"><button class="sf-btn sf-swap" data-act="swap">SWAP PLACES ⇄<small class="sf-swapw"></small></button></div>'   // (GRAVITY ENGINEER's SWAP: shown only while that role is awake, js/playercards.js)
@@ -60,12 +60,19 @@ function partyFlyClick(ev) {
     if (et) { if (et.disabled) return; const ev = et.getAttribute("data-ev"), slot = +et.getAttribute("data-slot"), id = et.getAttribute("data-card") || null;
         if (ev) { if (typeof energyEvolve === "function") energyEvolve(f, ev); } else if (typeof energyPut === "function") energyPut(f, slot, id ? energyCardEl(id) : null);   // (EVOLVING BY SACRIFICE's token: the card given up, js/energy.js energyEvolve)
         _sfDD = null; partyFlyRender(true); if (typeof partyBarRender === "function") partyBarRender(true); return; }
+    // EVOLVE NOW (_sfEvolveDraw): the lit picture opens CHOOSE ITS EVOLUTION (again, or ✕, shuts it); a form's card gives its energy card up and it evolves, the picture flashing in its new colour
+    const eo = t.closest(".sf-evc-opt");
+    if (eo) { const el = eo.getAttribute("data-evo"); _sfDD = null; if (typeof energyEvolve === "function" && energyEvolve(f, el) && _sfEls && _sfEls.pic && _sfEls.pic.classList) { const pic = _sfEls.pic; if (pic.style && typeof pic.style.setProperty === "function") pic.style.setProperty("--pc", energyColor(el)); pic.classList.remove("pulse"); void pic.offsetWidth; pic.classList.add("pulse"); }
+        partyFlyRender(true); if (typeof partyBarRender === "function") partyBarRender(true); return; }
+    const ep = t.closest(".sf-pic.evo-now");
+    if (ep) { _sfDD = _sfDD === "evo" ? null : "evo"; partyFlyRender(true); return; }
     const hx = t.closest(".sf-hexw");
     if (hx) { if (hx.disabled) return; const ev = hx.getAttribute("data-ev"), k = ev ? "ev:" + ev : "en" + hx.getAttribute("data-en"); _sfDD = _sfDD === k ? null : k; partyFlyRender(true); return; }
     const s = t.closest(".sf-slot");
     if (s) { if (s.disabled) return; const raw = s.getAttribute("data-slot"), slot = raw === "sp" ? raw : +raw; _sfDD = _sfDD === slot ? null : slot; partyFlyRender(true); return; }
     const b = t.closest("[data-act]"); if (!b) return;
     const act = b.getAttribute("data-act");
+    if (act === "evoshut") { _sfDD = null; partyFlyRender(true); return; }
     if (act === "back") { _sfAway = true; _sfDD = null; partyFlyRender(true); return; }   // ◂ SQUAD & ORDERS: put away as a press elsewhere puts it, the member still picked; the stack and the tool are back
     if (act === "index") { if (typeof unitInfoOpen === "function") unitInfoOpen(f); return; }
     if (act === "stance") { if (typeof ccApplyPlayStyle === "function") ccApplyPlayStyle([f], b.getAttribute("data-style")); partyFlyRender(true); if (typeof partyBarRender === "function") partyBarRender(true); return; }   /* (its STANCE: the roster's PLAY STYLE, js/commandcenter.js) */
@@ -192,11 +199,14 @@ function _sfMovesDraw(E, f) {
 function _sfEnergyDraw(E, f) {
     const box = E.energy; if (!box) return;
     const on = typeof energyFor === "function" && energyFor(f), held = on ? energyHeld() : [], sac = on && typeof energySacrificeOn === "function" && energySacrificeOn();
-    const sig = on ? [energySig(f), f.element, !!f.evolved, _sfDD, f.uid || f.id || "", sac ? "S" + f.level + (energyEvolveReady(f) ? "r" : "") : ""].join("|") : "";
+    const sig = on ? [energySig(f), f.element, !!f.evolved, _sfDD, f.uid || f.id || "", sac ? "S" + f.level + (energyEvolveReady(f) ? "r" : "") + (_sfDD === "evo" ? _sfEvoImgs(f, held) : "") : ""].join("|") : "";
     if (sig === E.enSig) return;
     E.enSig = sig; box.textContent = ""; const under = E.unl || box, tw = E.trayw || box; if (E.unl) E.unl.textContent = ""; if (E.trayw) E.trayw.textContent = "";
     for (const el of [box, E.unl]) if (el && el.style) el.style.display = on ? "" : "none";
     _sfPicEnergy(E, on && !sac ? energySlots(f) : null);   // (the picture under it: its glow, and its hop when an energy goes in; no lines without slots)
+    if (box.style) box.style.display = on && !sac ? "" : "none";   // (EVOLVING BY SACRIFICE: no band, the picture alone: _sfEvolveDraw)
+    if (E.pic && E.pic.parentNode && E.pic.parentNode.classList) E.pic.parentNode.classList.toggle("solo", !!(on && sac));
+    if (!(on && sac)) _sfPicEvolve(E, null);
     if (!on) return;
     const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }, gl = energyGlyph;
     if (sac) { _sfEvolveDraw(E, f, held, mk, box, under, tw); return; }   // (EVOLVING BY SACRIFICE: EVOLVE in the band's place)
@@ -218,34 +228,42 @@ function _sfEnergyDraw(E, f) {
     if (!f.evolved) pill(!!s[0], s[0] || "energy", s[0] ? energyLabel(s[0]) + " · USED UP AS IT EVOLVES" : held.length ? "NO ELEMENT · PUT ONE IN" : "NO ELEMENT · ENERGY COMES IN PACKS");
     else { const a = energyAltOpen(f), u = energyUltOpen(f), hy = energyHybrids(f).length; pill(a, a ? "open" : "lock", "2ND ATTACK"); pill(u, u ? "open" : "lock", "ULTIMATE"); pill(energyPower(f) >= 1, "energy", energyLabel(f.element) + " POWER " + Math.round(energyPower(f) * 100) + "%"); if (hy) pill(false, "energy", hy + " OF ANOTHER ELEMENT · NO POWER"); }
 }
-// EVOLVING BY SACRIFICE (INSTINCT's step 6, build 2026-11-17fx; js/energy.js energyEvolve): the band is EVOLVE for an unevolved follower: a hex token for each element you hold energy cards of (its symbol in its
-// colour, how many, the element under it), lit once the follower is level 8 or above; a tap opens its tray, EVOLVE INTO THE <FORM> · GIVE UP 1 <ELEMENT> ENERGY CARD, with one token, EVOLVE, that does it (a second
-// tap on the hex shuts the tray). No cards: one dim token, NO CARDS. Under it, where it stands. An evolved follower's band is ENERGY: a line, its attacks paid in energy from your hand in a battle.
+// EVOLVING BY SACRIFICE (INSTINCT's step 6, build 2026-11-17fx; js/energy.js energyEvolve). Since build 2026-11-17hi (the owner, 2026-12-06: "make it to where the evolution is more clean. I don't want to have
+// all the energies piled up there next to it in the roster picture. Let's make it to where there's like a highlighted creature picture, and it says evolution or evolve now"; and "you get to choose what the
+// evolution is") there is no band of energy tokens over the picture: the picture fills the left of the card. Once the follower can evolve (level 8 or above, and an energy card held of an element with a form
+// for its class) the picture glows and says EVOLVE NOW; a tap on it opens CHOOSE ITS EVOLUTION over the middle and the right: one card for each form it can take, its picture, its name, its element and the card
+// it costs (YOU HOLD n). A tap on one gives that card up and it evolves (the picture flashes in its new colour); a second tap on the picture, or ✕, shuts it. Ready with no card to give: READY TO EVOLVE ·
+// NEEDS AN ENERGY CARD on the picture, dim. Under the numbers, where it stands; an evolved one's line, its attacks paid in energy from your hand in a battle.
+function _sfEvolveOpts(f, held) { return f.evolved ? [] : held.map(el => ({ el, d: typeof evolutionForElement === "function" ? evolutionForElement(f, el) : null })).filter(o => o.d && !energyEvolveWhyNot(f, o.el)); }
+function _sfEvoImgs(f, held) { return _sfEvolveOpts(f, held).map(o => typeof _evoImg === "function" && _evoImg(o.d) ? 1 : 0).join(""); }   // (a form's picture that has not arrived: drawn again when it has)
+function _sfPicEvolve(E, state) {   // the picture's EVOLVE NOW: "now" lit, "wait" dim (ready, no card), null nothing
+    const pic = E.pic; if (!pic || !pic.classList) return;
+    pic.classList.toggle("evo-now", state === "now"); pic.classList.toggle("evo-wait", state === "wait"); pic.classList.toggle("evo-open", state === "now" && _sfDD === "evo");
+    const lab = pic.querySelector ? pic.querySelector(".sf-evnow") : null; if (lab) _sfSet(lab, "textContent", state === "now" ? "EVOLVE NOW" : state === "wait" ? "READY TO EVOLVE \u00b7 NEEDS AN ENERGY CARD" : "");
+    if (typeof pic.setAttribute === "function" && typeof pic.removeAttribute === "function") { if (state === "now") { pic.setAttribute("role", "button"); pic.setAttribute("aria-label", "EVOLVE NOW: CHOOSE ITS EVOLUTION"); } else { pic.removeAttribute("role"); pic.removeAttribute("aria-label"); } }
+}
 function _sfEvolveDraw(E, f, held, mk, box, under, tw) {
-    const gl = energyGlyph, n = typeof energyTotal === "function" ? energyTotal() : 0, ready = energyEvolveReady(f), why = energyEvolveWhyNot(f, null);
+    const gl = energyGlyph, ready = energyEvolveReady(f), why = energyEvolveWhyNot(f, null), opts = _sfEvolveOpts(f, held), can = opts.length > 0;
     const pill = (lit, k, txt) => under.appendChild(mk("span", lit ? "on" : "", gl(k, "sf-en-pg") + txt));
-    if (box.style && typeof box.style.setProperty === "function") box.style.setProperty("--c", energyElementOk(f.element) ? energyColor(f.element) : "#ffe733");
-    if (f.evolved) { box.appendChild(mk("div", "sf-en-hd", gl("energy", "sf-en-em") + "ENERGY<small>YOU HOLD " + n + "</small>")); pill(true, "open", "ITS ATTACKS ARE PAID IN ENERGY FROM YOUR HAND IN A BATTLE"); return; }
-    box.appendChild(mk("div", "sf-en-hd", gl("energy", "sf-en-em") + "EVOLVE<small>" + (ready ? "READY · GIVE UP AN ENERGY CARD" : "AT LV " + ENERGY.evolveLevel + " · LV " + (f.level || 1) + " NOW") + "</small>"));
-    const toks = mk("div", "sf-en-toks"), open = typeof _sfDD === "string" && _sfDD.indexOf("ev:") === 0 ? _sfDD.slice(3) : null;
-    if (!held.length) { const b = mk("button", "sf-hexw"); b.type = "button"; b.disabled = true; b.appendChild(mk("span", "sf-hex empty", "<b>" + gl("energy", "sf-hex-gl") + "</b>")); b.appendChild(mk("span", "sf-hex-cap", "NO CARDS")); b.setAttribute("aria-label", "EVOLVE: NO ENERGY CARDS · THEY COME IN PACKS"); toks.appendChild(b); }
-    for (const el of held) {
-        const w = energyEvolveWhyNot(f, el), b = mk("button", "sf-hexw" + (open === el ? " open" : "")); b.type = "button"; b.setAttribute("data-ev", el);
-        const h = mk("span", "sf-hex full", "<b>" + gl(el, "sf-hex-gl") + "</b>"); if (h.style && typeof h.style.setProperty === "function") h.style.setProperty("--c", energyColor(el));
-        b.appendChild(h); b.appendChild(mk("span", "sf-hex-cap", energyLabel(el) + "<br>×" + energyCount(el)));   // (two lines: the element, how many)
-        b.setAttribute("aria-label", "EVOLVE WITH " + energyLabel(el) + " ENERGY ×" + energyCount(el) + ": " + (w || "GIVE ONE UP · IT TAKES ITS " + energyLabel(el) + " FORM"));
-        if (w) b.disabled = true;
-        toks.appendChild(b);
+    if (f.evolved) { _sfPicEvolve(E, null); pill(true, "open", "ITS ATTACKS ARE PAID IN ENERGY FROM YOUR HAND IN A BATTLE"); return; }
+    if (_sfDD === "evo" && !can) _sfDD = null;
+    _sfPicEvolve(E, can ? "now" : ready ? "wait" : null);
+    if (_sfDD === "evo") {   // CHOOSE ITS EVOLUTION: one card for each form it can take
+        const tray = mk("div", "sf-en-tray sf-evc"), hd = mk("div", "sf-evc-hd");
+        hd.appendChild(mk("span", "sf-evc-t", "CHOOSE ITS EVOLUTION<small>GIVE UP 1 ENERGY CARD OF ITS NEW ELEMENT \u00b7 FOR GOOD</small>"));
+        const x = mk("button", "sf-evc-x", "\u2715"); x.type = "button"; x.setAttribute("data-act", "evoshut"); x.setAttribute("aria-label", "CLOSE"); hd.appendChild(x); tray.appendChild(hd);
+        const row = mk("div", "sf-evc-row");
+        for (const o of opts) {
+            const b = mk("button", "sf-evc-opt"); b.type = "button"; b.setAttribute("data-evo", o.el); b.setAttribute("aria-label", "EVOLVE INTO THE " + o.d.name + " \u00b7 GIVE UP 1 " + energyLabel(o.el) + " ENERGY CARD");
+            if (b.style && typeof b.style.setProperty === "function") b.style.setProperty("--c", energyColor(o.el));
+            const cv = mk("canvas", "sf-evc-pic"); cv.width = 160; cv.height = 160; if (typeof _ccThumb === "function") _ccThumb(cv, { evolved: o.d.id, element: o.el, role: f.role });
+            b.appendChild(cv); b.appendChild(mk("span", "sf-evc-nm", o.d.name));
+            b.appendChild(mk("span", "sf-evc-el", gl(o.el, "sf-evc-gl") + "1 " + energyLabel(o.el) + " CARD<small>YOU HOLD " + energyCount(o.el) + "</small>"));
+            row.appendChild(b);
+        }
+        tray.appendChild(row); tw.appendChild(tray);
     }
-    box.appendChild(toks);
-    if (open && held.indexOf(open) >= 0 && !energyEvolveWhyNot(f, open)) {   // its tray: the form it would take, and the one token that does it
-        const d = typeof evolutionForElement === "function" ? evolutionForElement(f, open) : null, tray = mk("div", "sf-en-tray");
-        tray.appendChild(mk("div", "sf-en-tt", "EVOLVE INTO THE " + (d ? d.name : energyLabel(open) + " FORM") + " · GIVE UP 1 " + energyLabel(open) + " ENERGY CARD FOR GOOD (YOU HOLD " + energyCount(open) + ")"));
-        const row = mk("div", "sf-en-row"), b = mk("button", "sf-entok full", gl(open, "sf-entok-gl")); b.type = "button"; b.setAttribute("data-ev", open); b.setAttribute("data-card", "energy:" + open);
-        if (b.style && typeof b.style.setProperty === "function") b.style.setProperty("--c", energyColor(open));
-        b.appendChild(mk("span", "sf-entok-cap", "EVOLVE")); b.setAttribute("aria-label", "EVOLVE · GIVE UP 1 " + energyLabel(open) + " ENERGY CARD"); row.appendChild(b); tray.appendChild(row); tw.appendChild(tray);
-    }
-    pill(ready, ready ? "open" : "lock", ready ? (held.length ? "READY · TAP A CARD ABOVE" : "READY · NO ENERGY CARDS: THEY COME IN PACKS") : "NO ELEMENT · " + (why || ""));
+    pill(ready, ready ? "open" : "lock", ready ? (can ? "READY \u00b7 TAP ITS PICTURE TO EVOLVE" : "READY \u00b7 NO ENERGY CARDS: THEY COME IN PACKS") : "NO ELEMENT \u00b7 " + (why || ""));
 }
 // THE PICTURE REACTS (build 2026-11-12g; the owner: "the energy slots should be above the followers picture and they could react to the energy placements in the picture"): each slot's line runs down into the picture
 // (--l0 to --l2: the energy's colour, or dim while empty, darker while locked) and the picture glows under it in that colour (--e0 to --e2), brighter the more are in (n0 to n3); an energy that goes in makes the
