@@ -4,6 +4,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-06
 
+### Not yet stamped · branch `claude/zen-cerf-3m8mq5` · CARD TYPES: MODIFY AND ACTION, AND NO ACTION POINTS (build A)
+- **The ask** (the owner, 2026-12-06): "I want to make the cards have different types, like modify and action cards. Like modify cards will modify one of the attacks, while action will take a whole action point to execute"; then "Let's get rid of the action points", "One thing only", "Any attack, you pick", "They stack", "Keep them as rare 'act twice'", "Nothing actually" (Instinct 5), "Moves fewer hexes" (SLOWED).
+- **What it does** (`INSTINCT-BATTLES.md` §9.19, as built): each follower does one thing a turn: walk, attack, or an ACTION card; FAST walks farther instead of acting twice; SLOWED walks fewer hexes and keeps its turn; Instinct's level 5 gives nothing. Every tactic card shows MODIFY, ACTION or ACT TWICE in a band. A MODIFY card dragged onto an attack card goes on that attack (basic hit, Secondary or Ultimate), and more than one stack on it; the attack card names them. An ACTION card is the follower's turn; taken back, the turn comes back. The robots' forms follow the same turn rules; they play no tactic cards yet.
+- `js/cardbattle.js` (`CARD_BATTLE.noPoints`, `CARD_BATTLE.typed`, `_cbActionCard`, `_cbModsMerge`, `cardBattleModify`, `_cbModAt`, `_cbTcPlace`), `js/decks.js` (`tacticType`, `TACTIC_TYPE_WORDS`), `js/damage.js`, `js/cardsui.js` (the band), `game.html` (its styles).
+- **The agent's, provisional:** the band's place and colours (ACT TWICE violet), FAST's hexes (3/2/1), the "+ NAME" strip.
+- **Tests:** `tests/cardbattle.js` (CARD TYPES and NO ACTION POINTS checks new; the old-rule checks named so), `tests/cardfan.js`, `tests/circuit.js`; 15 suites pass. Pictures `design/cards/types/`. Not seen on an iPad; the full run not yet.
+
 ### Not yet stamped · branch `claude/zen-cerf-3m8mq5` · THE CARD SHOP MADE EASY TO READ: FLAT CARDS, A PRICE TAG, BROWSE AND THE BIG VIEW
 - **The ask** (the owner, 2026-12-06): "it's really hard to read the cards in the shop [...] consolidate the little buy icon and then also have like a browse feature separate to where you can just look at them, and then maybe have a big view where you can look at the cards one by one, and in a large view."
 - **What it does** (`CARD-SHOP.md` §4, 2b): the shop's cards lie flat; under each, what you hold in a few words and one small price tag (the same two taps); a new **BROWSE** tab, every card with no price to tap; a tap on any card opens **THE BIG VIEW**, the card about 1.6 times its size with its name and words in large type, BUY or SELL there too, ◀ ▶ or a swipe to the next, ✕ BACK.

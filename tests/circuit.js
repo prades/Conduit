@@ -91,7 +91,7 @@ function onePage(query, post) {
         same(JSON.stringify([r.you, r.yours, r.beast]), '[false,true,true]', 'whom it may go for: you, your follower; a creature, you');
         same(JSON.stringify([r.st, r.burning, r.own, r.ownBurn]), '["burn",true,null,true]', 'its status on yours, on its own side');
     });
-    check('R3, the owner\'s rules for a robot form\'s status on yours (2026-12-04): a stun holds it, a slow (and an ice hit\'s freeze, now a slow) slows it, a poison is damage each turn, a glitch does nothing yet; held, it loses its card (STUNNED, SLOWED), not a Technician\'s floor that speeds it, not you', () => {
+    check('R3, the owner\'s rules for a robot form\'s status on yours (2026-12-04): a stun holds it, a slow (and an ice hit\'s freeze, now a slow) slows it, a poison is damage each turn, a glitch does nothing yet; held, it loses its card (STUNNED; SLOWED only under the old rule, CARD_BATTLE.noPoints off: since A1 a slowed follower keeps its turn and moves fewer hexes, the owner 2026-12-06 "Moves fewer hexes"), not a Technician\'s floor that speeds it, not you', () => {
         const r = HEX.J(`(function(){ const R = circuitRobots()[0], at = [R.x + 1.5, R.y], mk = k => circuitRival(k, 4, at), mine = partyMembers()[0], made = [];
             const go = (k, fn) => { const f = mk(k); made.push(f); mine.stunned = 0; mine.slowed = 0; mine.slowFactor = 1; mine.poisoned = 0; mine.toxicWeakened = 0; mine.glitched = 0; mine.frozen = false; return fn(f); };
             const out = {};
@@ -100,10 +100,10 @@ function onePage(query, post) {
             out.ice = go('maw', f => { const r0 = Math.random; Math.random = () => 0; try { ELEMENT_ATTACKS.ice.physical(f, mine); } finally { Math.random = r0; } return [!!mine.frozen, mine.slowed > 0 && mine.slowFactor < 1, _cbHeldWord(mine)].join(); });
             out.poison = go('sundew', f => [primaryStatusOnHit(f, mine, () => 0), mine.poisoned > 0, !(mine.toxicWeakened > 0), _cbHeldWord(mine)].join());
             out.glitch = go('hornshell', f => [primaryStatusOnHit(f, mine, () => 0), !(mine.glitched > 0), _cbHeldWord(mine)].join());
-            mine.stunned = 0; mine.slowed = 3; mine.slowFactor = 1.5; out.floor = String(_cbHeldWord(mine)); mine.slowFactor = 0.6; out.spend = [_cbHeldSpend(mine), mine.slowed, _cbHeldWord(mine)].join();
+            const np = CARD_BATTLE.noPoints; CARD_BATTLE.noPoints = false;   /* (the old rule: a slow held it) */ mine.stunned = 0; mine.slowed = 3; mine.slowFactor = 1.5; out.floor = String(_cbHeldWord(mine)); mine.slowFactor = 0.6; out.spend = [_cbHeldSpend(mine), mine.slowed, _cbHeldWord(mine)].join(); CARD_BATTLE.noPoints = np;
             player.stunned = 5; out.you = String(_cbHeldWord(player)); player.stunned = 0;
             mine.slowed = 0; mine.slowFactor = 1; mine.poisoned = 0; mine.frozen = false; for (const q of made) if (q) q.dead = true; actors = actors.filter(a => made.indexOf(a) < 0); return out; })()`);
-        same(r.stun, 'stun,true,STUNNED', 'a THUNDERHEAD\'s stun on yours'); same(r.slow, 'slow,true,SLOWED', 'a FROST MAW\'s slow on yours'); same(r.ice, 'false,true,SLOWED', 'an ice hit\'s freeze on yours');
+        same(r.stun, 'stun,true,STUNNED', 'a THUNDERHEAD\'s stun on yours'); same(r.slow, 'slow,true,', 'a FROST MAW\'s slow on yours: slowed, not held (no action points, A1)'); same(r.ice, 'false,true,', 'an ice hit\'s freeze on yours: the same');
         same(r.poison, 'poison,true,true,', 'a SUNDEW\'s poison on yours (damage each turn, not the weakness)'); same(r.glitch, 'glitch,true,', 'a HORNSHELL\'s glitch on yours'); same(r.floor, 'null', 'a floor that speeds it'); same(r.spend, 'SLOWED,0,', 'spent'); same(r.you, 'null', 'you');
     });
     check('a challenge from too far is refused; near, its forms pop out one by one in front of it, its capsules going dark; without card battles they go back in at once, nothing lost, nothing paid', () => {
@@ -184,9 +184,9 @@ function onePage(query, post) {
         same(R.t2, 'maw,rimestar|', 'whose turns, and any turn lost'); same(R.shot2, true, 'the RIMESTAR\'s shot was never seen');
         ok(R.hits2.length > 0 && R.hits2.every(h => /^(maw|rimestar):green:true:false:/.test(h)), 'a blow off your squad: ' + R.hits2.join(' ')); ok(R.hits2.some(h => /^rimestar:/.test(h)), 'the shot never landed: ' + R.hits2.join(' ')); ok(/^(you|act)$/.test(R.you2), 'the turn after (yours, or a turn of yours lost): ' + R.you2);
     });
-    check('a follower of yours STUNNED or SLOWED when the enemies\' turn ends loses its next turn, a moment of STUNNED or SLOWED in its place (the owner, 2026-12-04: "you should lose a turn whenever you get stunned"; "freezing is now called slowed, and it makes you have one less action point for one turn"), and the status is spent on it', () => {
+    check('(SLOWED: since A1, CARD_BATTLE.noPoints, it keeps its turn and moves fewer hexes; the owner, 2026-12-06: "Moves fewer hexes") a follower of yours STUNNED or SLOWED when the enemies\' turn ends loses its next turn, a moment of STUNNED or SLOWED in its place (the owner, 2026-12-04: "you should lose a turn whenever you get stunned"; "freezing is now called slowed, and it makes you have one less action point for one turn"), and the status is spent on it', () => {
         if (!R || R.none || R.threw) { console.log('       (not run)'); return; }
-        ok(R.sqN >= 3, 'a squad of three was wanted: ' + R.sqN); same(R.cube, false, 'the Cube first (its cards)'); same(R.held, '0:STUNNED,1:SLOWED', 'the turns lost, and their words'); same(R.spent, '0,0', 'the stun, the slow after their turns'); same(R.you3, 'you', 'the next of yours plays');
+        ok(R.sqN >= 3, 'a squad of three was wanted: ' + R.sqN); same(R.cube, false, 'the Cube first (its cards)'); same(R.held, '0:STUNNED', 'the turn lost, and its word: the stunned one only (the slowed one plays)'); same(R.spent, '0,120', 'the stun spent by the turn it lost; the slow not (no turn lost to it): it lasts its turns, slowing the walk'); same(R.you3, 'you', 'the next of yours plays');
     });
     check('the ice Carrier challenged sends out both its forms; RUN on your turn sends them back in: nothing lost, nothing paid, it is not beaten and walks home', () => {
         if (!R || R.none || R.threw) { console.log('       (not run)'); return; }
