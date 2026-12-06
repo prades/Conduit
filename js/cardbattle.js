@@ -479,6 +479,14 @@ function cardBattleFast(u) {
     const fd = u.evolved && typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[u.evolved] : null, slow = u.slowed > 0 && u.slowFactor >= 0 && u.slowFactor < 1 ? u.slowFactor : 1;
     return (u.baseMoveSpeed || u.moveSpeed || 0) * (u.paceMult > 0 ? u.paceMult : 1) * (fd && fd.pace > 0 ? fd.pace : 1) * slow >= CARD_BATTLE.speedFast;
 }
+// ITS SPEED BY NAME (the owner, 2026-12-06: "Speed should be identified in the roster as normal, slow, or fast"): its lasting pace (its base and its form's, not a slow or a haste of the moment) on SPEED's lines (2026-12-05: FAST 2 points and 2 hexes, NORMAL 1 and 2, SLOW 1 and 1); a clone, never FAST (no second point); your cube, NORMAL
+function cardBattleSpeedTier(u) {
+    if (!u) return "";
+    if (typeof player !== "undefined" && u === player) return "NORMAL";
+    const fd = u.evolved && typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[u.evolved] : null;
+    const s = (u.baseMoveSpeed || u.moveSpeed || 0) * (u.paceMult > 0 ? u.paceMult : 1) * (fd && fd.pace > 0 ? fd.pace : 1);
+    return s >= CARD_BATTLE.speedFast && !u.isClone ? "FAST" : s >= CARD_BATTLE.tiles[1][0] ? "NORMAL" : "SLOW";
+}
 function _cbIsAttack(kind) { return kind !== "walk" && kind !== "block" && kind !== "chance" && kind !== "move"; }
 // THE PLANNED SQUARE (the owner, 2026-12-05: "if you move one of your creatures out of the way or to another tile, you can then move a creature or open the area for the next creature within the
 // same turn"): while you plan your turn, one of yours with a MOVE ordered stands, for the plan, where its last MOVE takes it. Its old hex is free for the next order (a MOVE onto it, an attack's
