@@ -4388,3 +4388,7 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Context and decision: the owner's words and what is decided are in `FACILITY-CIRCUIT.md` §0, "The Carriers give you followers".
 - Open: how it fits the approved beats (the evolution before the first fight, the first match's two Quillstones) and the questions listed there.
 - Status: Decided in part; not built. The Circuit tutorial's session (branch `claude/friendly-thompson-w581x0`) was told.
+
+## NOTE: The Underground interview's card market answers joined to `CARD-MARKET.md` (2026-12-06, no build, branch `claude/friendly-thompson-w581x0`)
+- The card market of the entries above ("A card market: cards valued by their performance over time") is the one `CARD-MARKET.md` specifies, written and built in part in another session the same day. Its answers from The Underground's interview are that document's §2c; most agree with it. Two do not and wait for the owner (its §3): the counter's keeper (THE STOCKER, frantic, `CARD-SHOP.md`, or the interview's cheerful salesbot clerk) and a copy's own record with a bonus (the market rates cards by kind). The market's banned cards, "underground only", are The Underground's (`FACILITY-CIRCUIT.md` §0).
+

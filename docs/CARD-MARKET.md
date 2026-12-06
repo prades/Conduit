@@ -53,7 +53,18 @@ Built after stage 1 (§1 to §2a). The owner's answers, with what each means:
 - **Buy low, sell high** ("Yes, buy low sell high"): **the sale share rises with the rating** ("Sell = price × share by rating"; "As drafted"): **10% at a rating of 1000 or below, rising evenly to 50% at 1400.** A card fresh from a pack (about 1000) still sells for 10%, so packs cannot be farmed; a hot card sells for much more. *Changes* `CARD-SHOP.md`'s flat 10%.
 - **Follower ratings give breeding value** ("Breeding value"): a higher-rated form's eggs or clones are worth more, if they can be sold (not decided).
 
+### 2c. The same market asked about in The Underground's interview (another session, 2026-12-06)
+The Underground's interview (`FACILITY-CIRCUIT.md` §0) asked the owner about a card's value before this document was known to that session (the owner there: "we're going to have a new value system that is based on the card's performance over time in a market. Ticker type situation."). The owner's answers, in question boxes, and how each meets the rules above:
+- **What moves a card's value: battle performance** ("Battle performance"; passed over: trading, both); **a card does well by being on the winning side** ("Being on the winning side"). *Agrees with* §1 and §2b's broad score.
+- **Who trades: the game's world** ("The game's world": the robots, the contestants and The Underground's outlaws, simulated; passed over: real players online, only you); **everyone's battles count** ("Everyone's"). *Agrees with* §1.5 (each save its own market now) and §2b.4 (yours, robots against robots, test battles).
+- **Prices move only while you play** (the owner: "I want more but it's only when your playing"), **a catch-up while you are away later** ("Away catch-up later"). *Agrees with* §2b.4 (every 3 minutes of play); the catch-up is new, for later.
+- **You can buy and sell, in shards, at the shop** ("Buy and sell", "Shards", "The Gift Shop", the hexagon floor's, now the card shop, `CARD-SHOP.md`). *Agrees.*
+- **One price per kind of card, plus a bonus for a copy with a good battle record** ("Kind price + bonus"; passed over: the same for every copy, each copy its own). *New:* §1 to §2b rate each card by kind only; a copy's own record is not kept. See §3.
+- **A robot clerk runs the counter, a cheerful salesbot** ("A robot clerk", then "Cheerful salesbot"). *Conflicts* with the card shop's keeper, already chosen: THE STOCKER, a frantic robot always with too much going on (`CARD-SHOP.md` §1.8, §1a). See §3.
+- **The Underground's bets draw on it:** each side's stake is drawn at random from its highest value cards, in its deck or not ("Highest non deck/deck cards at random", "Highest value cards"); the value is this market's price. And §2b's banned cards, playable "underground only", are The Underground's (`FACILITY-CIRCUIT.md` §0).
+
 ## 3. Open
+- **From §2c, to settle with the owner:** the counter's keeper, THE STOCKER (frantic, `CARD-SHOP.md`) or a cheerful salesbot clerk (the same robot with a new manner, or a second robot for the market); a copy's own record and its bonus (how it is kept, what it adds, how it fits a collection of one of each equip card, `CARD-SHOP.md` §4); the away catch-up, when.
 - The numbers (K 10, the bounds, 0.2% decay, 1.5× decisive) after play.
 - When the robots play by your rules (`FACILITY-CIRCUIT.md` §4, stage C), their cards count too.
 - Whether the cube's class's rating is shown anywhere (it is kept and moved, not shown: §4).
