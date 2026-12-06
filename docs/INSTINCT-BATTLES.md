@@ -646,6 +646,10 @@ The frame of §5d and all eighteen options, in the Instinct game (the deck and t
   - **ICE · HUNTER:** status **SLOWED**; controls first, then executes (slow the target, finish the weak); its cards hit much harder on slowed or wounded enemies; **weakness:** low raw damage until the setup lands.
   - **ELECTRIC · CHANNELER:** status **STUNNED**, a jolt (GLITCHED stays for robots and mechs); builds energy, then surges (its cards make and move energy for big Secondaries and Ultimates); the more energy on a follower, the bigger the surge; **weakness:** weak early turns while charging. *Changes* electric's status from GLITCHED to STUNNED for creatures (not built).
   - **TOXIC · BLIGHT:** status **POISONED**; wins slowly, spreading and stacking statuses; its cards grow with the harmful statuses on enemies; **weakness:** slow to kill, undone by cleanses and healing.
+  - **WATER · TIDE:** status **SOAKED**; shapes the board (pushes, pulls, waves); soaked enemies set up the other elements (electric, toxic, ice hit them harder); **weakness:** little damage of its own, a partner element finishes.
+  - **FLUX · TRICKSTER:** status **BLINDED** (its next attack may miss); repositions everyone (swaps, steps, pulls, bait); enemies out of place or blinded are open to your other cards; **weakness:** fragile and low damage, punished if the tricks miss.
+  - **CORE · BULWARK:** status **SHREDDED, given back when struck** (an attacker that hits a core defender takes more damage after, as BASTION); holds the line (blocks, shields, steps in for allies); its cards turn blocking into damage and protection; **weakness:** slow, little reach, wins only with a partner.
+  - **BLOSSOM · WARDEN:** **no harmful status: its signature is healing** (and taking statuses off); keeps the squad alive (heals, cleanses, "cannot fall"); its cards grow with the allies near it; **weakness:** almost no damage, outpaced by fast attackers.
 - **Action points: nothing to refine for now** ("Nothing for now"); **the cube keeps what is built** ("No, they get what's built": its three power levels for its options, no action points of its own).
 
 ## 10. Verification record
