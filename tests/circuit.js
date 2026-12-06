@@ -130,14 +130,15 @@ function onePage(query, post) {
     out.rounds1 = rounds; out.t1 = T1.acts.join() + '|' + T1.lost.join(); out.hits1 = hits.slice(); out.hurt1 = partyMembers().reduce(function (n, q) { return n + q.health; }, 0) < sq0; out.you1 = cardBattleTurn(); hits.length = 0;
     R.forms.slice().forEach(function (q) { applyDamage(q, q.health + 100, null, null, false, true); }); out.won = dry(1500, function () { return !circuitActive() && Math.hypot(R.x - R.homeX, R.y - R.homeY) < 0.01; });
     out.after = [R.beaten, R.wins, Math.hypot(R.x - R.homeX, R.y - R.homeY) < 0.01, cardBattleActive()].join(); out.paid = paid.join();
-    dry(30, function () { return !cardBattleActive(); }); near(R2); dry(2); out.chose2 = circuitChallenge(R2.id); var shards = shardCount;
+    dry(30, function () { return !cardBattleActive(); }); var fast0 = CARD_BATTLE.speedFast; CARD_BATTLE.speedFast = 1e9;   // (SPEED, build 2026-11-17hd: one action point each here, as the older checks keep: a FAST follower's second point, its speed rolled at random, left the stunned one still up and the turns after it unseen)
+    near(R2); dry(2); out.chose2 = circuitChallenge(R2.id); var shards = shardCount;
     out.waited2 = dry(1500, function () { return cardBattleActive() && document.body.classList.contains('cb-on') && _cb.turn && _cb.turn.who === 'you'; });
     var sq = _cbSquad().slice(); out.sqN = sq.length;
     out.n2 = R2.forms.length; var T2 = foesTurn(function () { sq[0].stunned = 45; sq[1].slowed = 120; sq[1].slowFactor = 0.6; });   // (in the enemies' turn, as a robot's stun and slow would leave them: the turns after it are watched)
     out.t2 = T2.acts.slice().sort().join() + '|' + T2.lost.join(); out.shot2 = T2.shot; out.hits2 = hits.slice(); out.you2 = cardBattleTurn(); hits.length = 0;
     out.cube = _cbCurrent() === player; var held = []; dry(400, function () { var T = _cb.turn; if (T && T.who === 'act' && T.lost && T.kind === 'wait') { var k = sq.indexOf(T.f) + ':' + T.lostWord; if (held.indexOf(k) < 0) held.push(k); }
         return !!T && (T.who === 'foe' || (T.who === 'you' && _cbCurrent() !== sq[0] && _cbCurrent() !== sq[1])); }); out.held = held.join(); out.spent = [sq[0].stunned, sq[1].slowed].join(); out.you3 = cardBattleTurn();
-    out.ran = cardBattleRun(); out.back = dry(1500, function () { return !circuitActive() && !cardBattleActive() && Math.hypot(R2.x - R2.homeX, R2.y - R2.homeY) < 0.01; });
+    CARD_BATTLE.speedFast = fast0; out.ran = cardBattleRun(); out.back = dry(1500, function () { return !circuitActive() && !cardBattleActive() && Math.hypot(R2.x - R2.homeX, R2.y - R2.homeY) < 0.01; });
     out.left2 = actors.filter(function (a) { return a.isRival; }).map(function (a) { return [a.evolved, a.health, !!a.dead, a.circuitRobot].join(':'); }).join(' ');
     out.after2 = [R2.beaten, R2.full === R2.def.forms.length, actors.filter(function (a) { return a.isRival; }).length, shardCount === shards, paid.length].join();
   } catch (e) { out.threw = String(e && e.stack || e).slice(0, 600); }
