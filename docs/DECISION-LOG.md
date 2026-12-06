@@ -4449,3 +4449,11 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Affected: `js/cardsui.js`, `game.html`, `tests/market.js`, `tests/cards.js`; `CARD-SHOP.md` §4 (2b).
 - Status: Implemented; verified by `tests/market.js` and `tests/cards.js`. Waiting for the owner's look.
 
+## DECISION: Tactic cards typed MODIFY and ACTION; no action points; the secondary a spread attack that moves creatures (2026-12-06, recorded on branch `claude/zen-cerf-3m8mq5`; nothing built)
+- Context: the owner asked for card types ("modify cards will modify one of the attacks, while action will take a whole action point"), then, asked about the cards that give a point: "Let's get rid of the action points [...] the secondary is a powerful attack that does damage to multiple creatures, but it's not as powerful as the primary [...] it also has the ability to move the creature."
+- Decision (the owner's, question boxes): MODIFY on any attack, you pick; MODIFY cards stack; the agent's sort of the 28 kept (10 MODIFY, 15 ACTION); each follower does one thing a turn (move, attack, or an ACTION card); QUICK STEP, ADRENALINE and DOUBLE TIME stay as rare "act twice"; FAST moves farther; the secondary hits several, weaker, and moves creatures each follower its own way; no effect on its own unless a MODIFY card adds it.
+- Supersedes: `INSTINCT-BATTLES.md` rule 15's action points and its "a tactic card [...] takes effect at once" for the eleven ACTION cards that are not blocks; FAST's second action point.
+- Open: the secondary's cost; the primary and Ultimate's own effects; Instinct level 5; SLOWED; the forms' table; how far FAST moves.
+- Affected (to build): `js/cardbattle.js`, `js/cardfan.js`, `js/decks.js`, `js/circuit.js`, the cards' faces; `INSTINCT-BATTLES.md` §9.19, `FACILITY-CIRCUIT.md` §4.
+- Status: Designed in part.
+

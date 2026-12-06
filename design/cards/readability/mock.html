@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card Readability Mock</title>
+<!-- A MOCK FOR docs/CARD-READABILITY.md (Proposed, 2026-12-06). Not the game: a page that draws the proposed card faces so the owner can see them.
+     The game's own symbols (js/cardicons.js, game-icons.net, CC BY 3.0) and element icons (js/icons.js) are loaded by relative path; the screenshots
+     are made by shoot.js (Playwright, Chromium) at an iPad's 1024 x 768 points, device scale 2. Open with ?board=<id> to see one board. -->
+<style>
+@font-face { font-family: "BV Barlow"; src: url("../../../fonts/battle/barlow-condensed-black-italic.woff2") format("woff2"); font-style: italic; font-weight: 900; }
+:root {
+  --ink: #070b16; --navy: #0b1124; --teal: #19e6c1; --gold: #ffe733; --text: #e8eeff; --dim: #9fb0d0;
+  --disp: "DejaVu Sans", "Segoe UI", system-ui, sans-serif;     /* the game's --neo-font, italic 900 */
+  --cond: "BV Barlow", "DejaVu Sans Condensed", "Arial Narrow", sans-serif;
+  --body: system-ui, "DejaVu Sans", "Segoe UI", sans-serif;
+  /* statuses: PRIMARY_STATUS_FX's colours (js/combat.js) where it has one; SHREDDED the agent's */
+  --burning: #ff8844; --poisoned: #8cff5a; --soaked: #5fb4ff; --shredded: #ff6a5a; --slowed: #aeeaff; --stunned: #ffee55; --glitched: #fff27a; --blinded: #cfd8e3; --asleep: #c9b6ff;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #060914; color: var(--text); font-family: var(--body); }
+.board { width: 1024px; padding: 26px 28px 30px; background: radial-gradient(ellipse at 30% 0%, #111a3a 0%, #070b16 55%, #04060d 100%); position: relative; overflow: hidden; }
+.board + .board { margin-top: 40px; }
+.bt { font: italic 900 28px/1 var(--disp); letter-spacing: 0.02em; color: #fff; margin: 0 0 4px; }
+.bs { font: 600 14px/1.35 var(--body); color: var(--dim); margin: 0 0 18px; max-width: 940px; }
+.lab { font: italic 900 15px/1 var(--disp); letter-spacing: 0.08em; margin: 18px 0 10px; display: flex; align-items: center; gap: 10px; }
+.lab.before { color: #ff7a5a; } .lab.after { color: var(--teal); }
+.lab small { font: 600 13px/1.3 var(--body); letter-spacing: 0; color: var(--dim); }
+.row { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+.shot { display: block; border: 2px solid #2a3a66; max-width: 100%; }
+.note { font: 600 13px/1.35 var(--body); color: var(--dim); }
+
+/* ── THE PROPOSED CARD FACE (225 x 315 points, as today's) ── */
+.card { --c: #8fe3ff; --s: 1; position: relative; width: calc(225px * var(--s)); height: calc(315px * var(--s)); flex: none; }
+.card > .in { position: absolute; left: 0; top: 0; width: 225px; height: 315px; transform: scale(var(--s)); transform-origin: 0 0; }
+.face { position: absolute; inset: 0; background: linear-gradient(170deg, color-mix(in srgb, var(--c) 16%, #121b3c) 0%, #0b1226 38%, #070b16 100%);
+  clip-path: polygon(22px 0, 100% 0, 100% 100%, 0 100%, 0 22px); }
+.frame { position: absolute; inset: 0; border: 3px solid var(--c); clip-path: polygon(22px 0, 100% 0, 100% 100%, 0 100%, 0 22px); box-shadow: inset 0 0 18px color-mix(in srgb, var(--c) 35%, transparent); pointer-events: none; }
+.frame::before { content: ""; position: absolute; left: -3px; top: 8px; width: 31px; height: 3px; background: var(--c); transform: rotate(-45deg); transform-origin: 0 0; }
+/* zone 1: the cost (top left) and the TYPE band across the top (the owner, 2026-12-06: "modify and action cards") */
+.cost { position: absolute; left: 9px; top: 8px; width: 46px; height: 50px; display: flex; align-items: center; justify-content: center; z-index: 3; }
+.cost svg.gem { position: absolute; inset: 0; }
+.cost b { position: relative; font: italic 900 27px/1 var(--cond); color: #070b16; margin-top: 1px; }
+.cost.free b { font-size: 14px; letter-spacing: 0.02em; }
+.cost .own { position: absolute; right: -5px; bottom: -3px; width: 22px; height: 22px; border-radius: 50%; background: #070b16; border: 2px solid var(--oc); display: flex; align-items: center; justify-content: center; }
+.cost .own svg { width: 14px; height: 14px; }
+.cost.none { display: none; }
+.when { position: absolute; left: 0; right: 0; top: 0; height: 31px; padding: 0 12px 0 62px; display: flex; align-items: center; gap: 7px; font: italic 900 19px/1 var(--cond); letter-spacing: 0.08em; z-index: 2;
+  clip-path: polygon(22px 0, 100% 0, 100% 100%, 0 100%, 0 22px); }
+.when svg { width: 17px; height: 17px; flex: none; }
+.when { white-space: nowrap; }
+.when small { margin-left: auto; font: 800 9.5px/1.05 var(--body); letter-spacing: 0.05em; opacity: 0.85; white-space: normal; text-align: right; max-width: 62px; }
+.when.action { background: var(--gold); color: #070b16; }
+.when.modify { background: #ff9a3c; color: #070b16; }
+.when.undecided { background: repeating-linear-gradient(135deg, #39415e 0 8px, #2a3150 8px 16px); color: #fff; }
+.when.worn { background: #1a2340; color: #c8d4ee; box-shadow: inset 0 -2px 0 #6d7fa6; font-size: 15px; }
+.when.attach { background: #1a2340; color: var(--c); box-shadow: inset 0 -2px 0 var(--c); font-size: 15px; }
+.when.tag { left: auto; right: 8px; top: 10px; height: 24px; padding: 0 9px 0 8px; font-size: 14px; letter-spacing: 0.05em; clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
+.when.tag svg { width: 13px; height: 13px; }
+.gl .when { height: 26px; padding: 0 10px 0 8px; font-size: 15px; clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); box-shadow: none; }
+.gl .when svg { width: 14px; height: 14px; }
+.tl { font: 600 13px/1.25 var(--body); color: #d6def5; }
+.tl h4 { margin: 0 0 6px; font: italic 900 17px/1.1 var(--disp); display: flex; align-items: center; gap: 8px; }
+.tl ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 3px; }
+.tl li { display: flex; gap: 6px; align-items: baseline; }
+.tl li b { font: italic 900 14.5px/1.1 var(--cond); letter-spacing: 0.03em; color: #fff; white-space: nowrap; }
+.tl li span { color: var(--dim); font-size: 11.5px; }
+.tl li.now span { color: var(--teal); }
+.tl li.chg span { color: #ffb067; }
+/* zone 2: the picture */
+.art { position: absolute; left: 12px; right: 12px; top: 36px; height: 108px; display: flex; align-items: center; justify-content: center; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 55%, color-mix(in srgb, var(--c) 30%, transparent) 0%, transparent 70%); }
+.art.pic { background-size: cover; background-position: center 35%; }
+.art.pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(7,11,22,0.85)); }
+.art .sym { width: 74px; height: 74px; color: #fff; filter: drop-shadow(0 0 10px var(--c)); }
+.art .sym svg { width: 100%; height: 100%; }
+.art .hexplate { position: absolute; width: 104px; height: 104px; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.art .typ { position: absolute; right: 6px; top: 6px; width: 30px; height: 30px; border-radius: 50%; background: #070b16; border: 2px solid var(--c); display: flex; align-items: center; justify-content: center; color: #fff; z-index: 2; }
+.art .typ svg { width: 18px; height: 18px; }
+.rar { position: absolute; right: 14px; top: 136px; display: flex; gap: 2px; z-index: 2; }
+.rar i { width: 9px; height: 5px; background: #2a3354; } .rar i.on { background: var(--teal); box-shadow: 0 0 5px var(--teal); }
+.kind { position: absolute; left: 14px; top: 132px; font: italic 900 12px/1 var(--cond); letter-spacing: 0.1em; color: var(--c); text-shadow: 0 0 6px #000, 0 1px 2px #000; z-index: 2; }
+/* zone 3: the name and who plays it */
+.name { position: absolute; left: 14px; right: 12px; top: 152px; font: italic 900 24px/1 var(--cond); letter-spacing: 0.01em; color: #fff; text-shadow: 0 0 10px color-mix(in srgb, var(--c) 70%, transparent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.name.long { font-size: 20px; top: 154px; }
+.who { position: absolute; left: 14px; right: 12px; top: 178px; display: flex; align-items: center; gap: 5px; font: 700 11.5px/1.15 var(--body); letter-spacing: 0.04em; color: color-mix(in srgb, var(--c) 70%, #fff); text-transform: uppercase; white-space: nowrap; overflow: hidden; }
+.who .ri { width: 13px; height: 13px; flex: none; }
+/* zone 4: the target, then the effect */
+.tgt { position: absolute; left: 12px; right: 12px; top: 197px; height: 24px; display: flex; align-items: center; gap: 6px; padding: 0 8px; background: color-mix(in srgb, var(--c) 14%, #0a0f20); border-left: 3px solid var(--c);
+  font: 700 12px/1 var(--body); letter-spacing: 0.03em; color: #fff; text-transform: uppercase; white-space: nowrap; overflow: hidden; }
+.tgt svg { width: 16px; height: 16px; flex: none; }
+.fx { position: absolute; left: 14px; right: 12px; top: 227px; bottom: 30px; font: 600 15px/1.22 var(--body); color: var(--text); overflow: hidden; }
+.fx k { font: italic 900 16.5px/1 var(--cond); letter-spacing: 0.02em; color: var(--kc, #fff); text-transform: uppercase; }
+.fx n { font-weight: 800; color: #fff; white-space: nowrap; }
+.fx .lead { color: #ffb067; font-weight: 800; }
+/* zone 5: the foot */
+.foot { position: absolute; left: 12px; right: 12px; bottom: 9px; height: 18px; display: flex; align-items: center; justify-content: space-between; gap: 6px; font: 700 10.5px/1 var(--body); letter-spacing: 0.06em; color: var(--dim); text-transform: uppercase; white-space: nowrap; }
+.foot b { color: #fff; font-weight: 800; }
+/* status keywords as chips (the glossary) */
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px 0 8px; background: #0b1124; border: 2px solid var(--kc); font: italic 900 15px/1 var(--cond); letter-spacing: 0.04em; color: var(--kc); clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
+.gl { display: grid; grid-template-columns: 150px 1fr; gap: 7px 14px; align-items: center; font: 600 13.5px/1.3 var(--body); color: #d6def5; }
+.gl .q { color: #ffb067; font-size: 12px; }
+/* callouts on the anatomy board */
+.call { position: absolute; font: 600 13px/1.3 var(--body); color: #dfe8ff; width: 250px; }
+.call em { font-style: normal; font-weight: 800; color: #fff; }
+.call b { display: block; font: italic 900 15px/1.1 var(--disp); color: var(--gold); margin-bottom: 2px; letter-spacing: 0.02em; }
+.call::before { content: attr(data-n); position: absolute; left: -32px; top: -2px; width: 24px; height: 24px; border-radius: 50%; background: var(--gold); color: #070b16; font: 900 14px/24px var(--body); text-align: center; }
+.pin { position: absolute; width: 24px; height: 24px; border-radius: 50%; background: var(--gold); color: #070b16; font: 900 14px/24px var(--body); text-align: center; box-shadow: 0 0 0 3px #070b16; z-index: 9; }
+/* the before-with-problems board */
+.mark { position: absolute; width: 26px; height: 26px; border-radius: 50%; background: #ff4a1c; color: #fff; font: 900 15px/26px var(--body); text-align: center; box-shadow: 0 0 0 3px #070b16, 0 0 12px #ff4a1c; }
+.plist { display: grid; grid-template-columns: 30px 1fr; gap: 6px 8px; font: 600 13.5px/1.3 var(--body); color: #dfe8ff; }
+.plist i { font-style: normal; width: 24px; height: 24px; border-radius: 50%; background: #ff4a1c; color: #fff; font-weight: 900; font-size: 13px; line-height: 24px; text-align: center; }
+/* the fan, at the game's own scale */
+.screen { position: relative; width: 1024px; height: 768px; background: #000 center / cover no-repeat; overflow: hidden; }
+.screen .veil { position: absolute; left: 0; right: 0; bottom: 0; height: 330px; background: linear-gradient(180deg, rgba(4,6,13,0) 0%, rgba(4,6,13,0.92) 30%, #04060d 60%); }
+.screen .fan { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.screen .fan .card { position: absolute; transform-origin: 50% 100%; filter: drop-shadow(0 10px 16px rgba(0,0,0,0.7)); }
+/* option variants */
+.tiltwrap { perspective: 825px; perspective-origin: 50% 38%; }
+.tiltwrap .card { transform: rotateX(6deg) rotateY(-16deg); }
+.opt { width: 300px; }
+.opt h4 { font: italic 900 17px/1.1 var(--disp); color: #fff; margin: 12px 0 4px; }
+.opt p { font: 600 13px/1.35 var(--body); color: var(--dim); margin: 0; }
+.rec { color: var(--teal) !important; }
+</style>
+</head>
+<body>
+<div id="boards"></div>
+<script src="../../../js/icons.js"></script>
+<script src="../../../js/cardicons.js"></script>
+<script>
+// ── the pieces ──
+const EL = { fire: "#ff3300", electric: "#ffee33", ice: "#99ddff", flux: "#9933ff", core: "#00ccaa", toxic: "#66ff66", water: "#2f8cff", none: "#b4bcc8" };
+const ROLE_COL = { brawler: "#ff7a4a", sniper: "#c58bff", camper: "#5ff0ff" };
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const sym = id => typeof cardIconSvg === "function" ? cardIconSvg(id) : "";
+const elIcon = (el, col, px) => typeof iconSVG === "function" ? iconSVG(el, col || "#fff", px || 14) : "";
+// small glyphs of the grammar (the agent's drawings)
+const G = {
+  gem: col => `<svg class="gem" viewBox="0 0 46 50"><polygon points="23,1 44,13 44,37 23,49 2,37 2,13" fill="${col}" stroke="#070b16" stroke-width="2"/><polygon points="23,6 39,15 39,35 23,44 7,35 7,15" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/></svg>`,
+  action: `<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#070b16"/><path d="M5 4 L12 8 L5 12 Z" fill="currentColor"/></svg>`,
+  modify: `<svg viewBox="0 0 16 16"><path d="M8 1 V5 M8 11 V15 M1 8 H5 M11 8 H15" stroke="currentColor" stroke-width="2.4"/><circle cx="8" cy="8" r="2.4" fill="currentColor"/></svg>`,
+  undecided: `<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.8 6.2 Q6 3.8 8.2 3.8 Q10.4 3.9 10.3 6 Q10.2 7.4 8.4 8.2 V9.6" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="8.4" cy="12" r="1.1" fill="currentColor"/></svg>`,
+  worn: `<svg viewBox="0 0 16 16"><rect x="3" y="2" width="10" height="12" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 6 H10 M6 9 H10" stroke="currentColor" stroke-width="1.6"/></svg>`,
+  attach: `<svg viewBox="0 0 16 16"><path d="M8 1 L14 8 L8 15 L2 8 Z" fill="currentColor"/></svg>`,
+  hex: c => `<svg viewBox="0 0 16 16"><polygon points="8,1 14,4.5 14,11.5 8,15 2,11.5 2,4.5" fill="none" stroke="${c}" stroke-width="2"/></svg>`,
+  one: c => `<svg viewBox="0 0 16 16"><polygon points="8,1 14,4.5 14,11.5 8,15 2,11.5 2,4.5" fill="${c}"/></svg>`,
+  self: c => `<svg viewBox="0 0 16 16"><polygon points="8,1 14,4.5 14,11.5 8,15 2,11.5 2,4.5" fill="none" stroke="${c}" stroke-width="2"/><circle cx="8" cy="8" r="2.6" fill="${c}"/></svg>`,
+  line: c => `<svg viewBox="0 0 16 16"><g fill="${c}"><circle cx="2.5" cy="8" r="2"/><circle cx="6.2" cy="8" r="2"/><circle cx="9.9" cy="8" r="2"/><circle cx="13.6" cy="8" r="2"/></g></svg>`,
+  all: c => `<svg viewBox="0 0 16 16"><g fill="${c}"><circle cx="4" cy="4" r="2.4"/><circle cx="12" cy="4" r="2.4"/><circle cx="4" cy="12" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="8" cy="8" r="2.4"/></g></svg>`,
+  fan: c => `<svg viewBox="0 0 16 16"><path d="M2 13 L14 3 M2 13 L15 8 M2 13 L14 14 M2 13 L9 2 M2 13 L5 1.5" stroke="${c}" stroke-width="1.7"/></svg>`,
+  chain: c => `<svg viewBox="0 0 16 16"><path d="M2 12 L6 6 L10 11 L14 4" stroke="${c}" stroke-width="2" fill="none"/><g fill="${c}"><circle cx="6" cy="6" r="2"/><circle cx="10" cy="11" r="2"/><circle cx="14" cy="4" r="2"/></g></svg>`,
+  ring: c => `<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="${c}" stroke-width="2"/><circle cx="8" cy="8" r="2" fill="${c}"/></svg>`,
+  area: c => `<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="${c}" opacity="0.45"/><circle cx="8" cy="8" r="2.5" fill="${c}"/></svg>`,
+  walk: c => `<svg viewBox="0 0 16 16"><path d="M2 12 Q8 2 14 9" stroke="${c}" stroke-width="2" fill="none" stroke-dasharray="2.5 2"/><polygon points="14,6 15.5,11 11,10" fill="${c}"/></svg>`,
+  turn: c => `<svg viewBox="0 0 16 16"><path d="M13 8 A5 5 0 1 1 8 3" stroke="${c}" stroke-width="2.2" fill="none"/><polygon points="8,0 12,3 8,6" fill="${c}"/></svg>`,
+};
+const TIMING = {   // the card's TYPE, first thing on the face: MODIFY and ACTION (the owner's two types, 2026-12-06), the undecided three, and the two that are not played from the hand
+  action: ["ACTION", G.action], modify: ["MODIFY", G.modify], undecided: ["TYPE ?", G.undecided], worn: ["WORN", G.worn], attach: ["ATTACH", G.attach],
+};
+const ST = { BURNING: "burning", POISONED: "poisoned", SOAKED: "soaked", SHREDDED: "shredded", SLOWED: "slowed", STUNNED: "stunned", GLITCHED: "glitched", BLINDED: "blinded", ASLEEP: "asleep" };
+// effect markup: [[WORD]] a keyword (a status in its colour), {{n}} a number, <<lead:>> a trigger
+function fx(t) {
+  return esc(t).replace(/\[\[([^\]]+)\]\]/g, (m, w) => { const s = ST[w], e = EL[w.toLowerCase()]; return '<k style="--kc:' + (s ? "var(--" + s + ")" : e || "#fff") + '">' + w + "</k>"; })
+    .replace(/\{\{([^}]+)\}\}/g, '<n>$1</n>').replace(/&lt;&lt;([^&]+)&gt;&gt;/g, '<span class="lead">$1</span>');
+}
+// one card
+function card(o, s) {
+  const c = o.col || EL[o.el] || "#8fe3ff", T = TIMING[o.when] || TIMING.action, tcol = o.tcol || c;
+  let cost = "";
+  if (o.cost === null || o.cost === undefined) cost = '<div class="cost none"></div>';
+  else { const free = o.cost === 0 || o.cost === "FREE"; cost = '<div class="cost' + (free ? " free" : "") + '">' + G.gem(free ? "#c8d4ee" : (o.gem || "#ffe733")) + "<b>" + (free ? "FREE" : o.cost) + "</b>"
+    + (o.own ? '<span class="own" style="--oc:' + EL[o.own] + '">' + elIcon(o.own, EL[o.own], 14) + "</span>" : "") + "</div>"; }
+  const rar = o.rarity ? '<div class="rar" title="rarity">' + [1,2,3,4,5,6].map(i => '<i class="' + (i <= o.rarity ? "on" : "") + '"></i>').join("") + "</div>" : "";
+  const art = o.pic ? '<div class="art pic" style="background-image:url(\'' + o.pic + '\')">' + (o.typ ? '<span class="typ">' + sym("type:" + o.typ) + "</span>" : "") + "</div>"
+    : '<div class="art"><svg class="hexplate" viewBox="0 0 100 100"><polygon points="50,3 93,27 93,73 50,97 7,73 7,27" fill="#070b16" stroke="' + c + '" stroke-width="4"/></svg><span class="sym">' + (o.sym ? sym(o.sym) : o.elsym ? elIcon(o.elsym, "#fff", 74) : "") + "</span>" + (o.typ ? '<span class="typ">' + sym("type:" + o.typ) + "</span>" : "") + "</div>";
+  const shape = G[o.shape] ? G[o.shape](tcol) : G.one(tcol);
+  return '<div class="card" style="--c:' + c + ";--s:" + (s || 1) + '"><div class="in"><div class="face"></div>' + art + rar
+    + '<div class="kind">' + esc(o.kind) + "</div>" + cost
+    + '<div class="when ' + o.when + (o.tag ? " tag" : "") + '">' + T[1] + T[0] + (o.whenNote && !o.tag ? "<small>" + esc(o.whenNote) + "</small>" : "") + "</div>"
+    + '<div class="name' + (o.name.length > 14 ? " long" : "") + '">' + esc(o.name) + "</div>"
+    + '<div class="who">' + (o.role ? '<svg class="ri" viewBox="0 0 16 16"><polygon points="8,1 14,4.5 14,11.5 8,15 2,11.5 2,4.5" fill="' + (ROLE_COL[o.role] || c) + '"/></svg>' : "") + esc(o.who || "") + "</div>"
+    + (o.target ? '<div class="tgt">' + shape + esc(o.target) + "</div>" : "")
+    + '<div class="fx" style="' + (o.target ? "" : "top:200px") + '">' + fx(o.fx) + "</div>"
+    + '<div class="foot"><span>' + (o.footL || "") + "</span><span>" + (o.footR || "") + "</span></div>"
+    + '<div class="frame"></div></div></div>';
+}
+
+// ── THE CARDS, REWRITTEN (each card's effect as the code has it: docs/CARD-READABILITY.md §5) ──
+const C = {
+  heavy_blow:  { name: "HEAVY BLOW", kind: "TACTIC · FIRE", el: "fire", sym: "heavy_blow", cost: 0, when: "modify", role: "brawler", who: "Brawler class card", target: "1 enemy in reach", shape: "one",
+                 fx: "<<Its next basic hit:>> {{×1.5}} damage, all physical. [[PUSH]] the enemy {{1 hex}}.", footL: "Other classes pay <b>3 energy</b>", footR: "", rarity: 2 },
+  seep:        { name: "SEEP", kind: "TACTIC · TOXIC", el: "toxic", sym: "seep", cost: 1, when: "modify", who: "Any follower", target: "1 enemy in reach", shape: "one",
+                 fx: "<<Its next basic hit:>> the enemy is [[POISONED]] {{2 turns}}.", footL: "", footR: "", rarity: 1 },
+  tidal_surge: { name: "TIDAL SURGE", kind: "TACTIC · WATER", el: "water", sym: "tidal_surge", cost: 2, own: "water", when: "action", whenNote: "DRAFT SORT", who: "Any follower", target: "Line of 4 hexes from it", shape: "line",
+                 fx: "Every enemy in the line: [[PUSH]] {{2 hexes}}, [[SOAKED]] {{2 turns}}.", footL: "1 of the 2 must be <b>water</b>", footR: "", rarity: 2 },
+  quick_step:  { name: "QUICK STEP", kind: "TACTIC · FIRE", el: "fire", sym: "quick_step", cost: 0, when: "undecided", whenNote: "OWNER TO SAY", role: "brawler", who: "Brawler class card", target: "Itself", shape: "self",
+                 fx: "It gains {{+1 action}} this round: a second order.", footL: "Other classes pay <b>2 energy</b>", footR: "", rarity: 1 },
+  perfect_block:{ name: "PERFECT BLOCK", kind: "TACTIC · CORE", el: "core", sym: "perfect_block", cost: 0, when: "action", role: "camper", who: "Technician class card", target: "Itself", shape: "self",
+                 fx: "[[BLOCK]] until its next turn. The first hit does {{nothing}}; the rest {{half}}.", footL: "Other classes pay <b>2 energy</b>", footR: "", rarity: 1 },
+  block:       { name: "BLOCK", kind: "TACTIC", col: "#8fe3ff", sym: "block", cost: 0, when: "action", who: "Any follower", target: "Itself", shape: "self",
+                 fx: "[[BLOCK]] until its next turn: every hit on it does {{half}} damage.", footL: "", footR: "", rarity: 1 },
+  move:        { name: "MOVE", kind: "ORDER", col: "#7fd4ff", sym: "walk", cost: null, when: "action", who: "Every follower, always", target: "A free hex in its pace", shape: "walk",
+                 fx: "Walk up to {{2 hexes}} ({{1}} if SLOW). A FAST one has a 2nd action.", footL: "Now: drag its plate", footR: "" },
+  fire_energy: { name: "FIRE ENERGY", kind: "ENERGY · FIRE", el: "fire", elsym: "fire", cost: null, when: "attach", who: "Any follower · no action", target: "",
+                 fx: "Pays {{1 energy}}. Stays on a [[FIRE]] follower: {{+10%}} to its Secondary and Ultimate. Others: this turn only.", footL: "Out of battle: evolves a LV 8+", footR: "" },
+  chain_lightning: { name: "CHAIN LIGHTNING", kind: "BASIC ATTACK · THUNDERHEAD", el: "electric", sym: "basic", cost: 0, when: "action", who: "Its own · always in hand", target: "Chain · 2.5 hexes a hop", shape: "chain", typ: "elemental",
+                 fx: "Hits each one in the chain. {{25%}} chance: [[STUNNED]] {{1 turn}}.", footL: "", footR: "" },
+  ember_slash: { name: "EMBER SLASH", kind: "SECONDARY · QUILLSTONE", el: "fire", pic: "../../../img/cards/attack/quillstone_ember_slash.png", typ: "projectile", cost: 2, when: "action", who: "Its own · always in hand", target: "Line of 4 hexes", shape: "line",
+                 fx: "Every enemy in it is [[BURNING]] {{2 turns}}. It ends past them.", footL: "Recharge <b>1 turn</b>", footR: "" },
+  static_vortex: { name: "STATIC VORTEX", kind: "SECONDARY · THUNDERHEAD", el: "electric", pic: "../../../img/cards/attack/thunderhead_static_vortex.png", typ: "elemental", cost: 2, when: "action", who: "Its own · always in hand", target: "19 hexes round a hex", shape: "area",
+                 fx: "Pulls them in. It shocks them as {{2}} enemy turns begin.", footL: "Stays <b>2 enemy turns</b>", footR: "" },
+  quillstorm:  { name: "QUILLSTORM", kind: "ULTIMATE · QUILLSTONE", el: "fire", col: "#ffcc44", sym: "type:projectile", cost: 8, gem: "#ffcc44", when: "action", who: "Its own · always in hand", target: "16 lines · 6 hexes long", shape: "fan",
+                 fx: "{{16}} quills, each hits the first enemy on its line.", footL: "", footR: "" },
+  // equip cards: what they do TODAY, in the battle's words (seconds read as turns at 2 s a turn, at least 1: CARD-BATTLES.md §2.52)
+  cinderbrand: { name: "CINDERBRAND", kind: "EQUIP · FIRE", el: "fire", sym: "cinderbrand", cost: null, when: "worn", who: "Any fire follower", target: "", rarity: 3,
+                 fx: "<<Each hit:>> {{15%}} chance the enemy is [[BURNING]] {{2 turns}} ({{9}} damage in all).", footL: "Precision", footR: "" },
+  static_lock: { name: "STATIC LOCK", kind: "EQUIP · ELECTRIC", el: "electric", sym: "static_lock", cost: null, when: "worn", who: "Any electric follower", target: "", rarity: 3,
+                 fx: "<<Each hit:>> {{10%}} chance the enemy is [[GLITCHED]] {{1 turn}}: it cannot attack.", footL: "Precision", footR: "" },
+  thorns:      { name: "THORNS", kind: "EQUIP · STYLE", col: "#4fd8ff", sym: "thorns", cost: null, when: "worn", who: "Any follower", target: "", rarity: 2,
+                 fx: "<<When it blocks a hit:>> the attacker takes {{50%}} of its attack back.", footL: "Refined", footR: "" },
+  ember_plating: { name: "EMBER PLATING", kind: "EQUIP · FIRE", el: "fire", sym: "ember_plating", cost: null, when: "worn", who: "Any fire follower", target: "", rarity: 1,
+                 fx: "{{+5%}} attack.", footL: "Unrefined", footR: "" },
+};
+// a few of the "before" texts, for the side-by-side (the code's words)
+const BEFORE = {
+  heavy_blow: { kind: "TACTIC · BRAWLER CLASS · ANY FOLLOWER", text: "FREE FOR BRAWLERS · ANY OTHER CLASS 3 ENERGY · Its basic hit, half as hard again, all physical. The enemy is pushed a hex away." },
+};
+
+// ── THE BOARDS ──
+const B = {};
+B.problems = () => `<div class="board" id="b-problems"><h1 class="bt">TODAY: WHAT MAKES THE CARDS HARD TO READ</h1>
+<p class="bs">Screenshots of the game as built (build 2026-11-17hv, the committed code), at an old iPad's 1024 × 768, in the card battle and in the shop. Red marks: the problems listed under each.</p>
+<div class="lab before">THE HAND IN A BATTLE (THE FAN) <small>the whole hand at rest, as it sits along the bottom</small></div>
+<div style="position:relative"><img class="shot" src="before-1-battle-hand.png" style="width:968px">
+ <span class="mark" style="left:540px;top:256px">1</span><span class="mark" style="left:700px;top:52px">2</span><span class="mark" style="left:350px;top:226px">3</span><span class="mark" style="left:640px;top:290px">4</span><span class="mark" style="left:250px;top:226px">5</span></div>
+<div class="plist" style="margin-top:10px">
+ <i>1</i><span>The words are about <b>7 points high</b> in the fan (9.5 px monospace on a card drawn at 0.74 of its size): under Apple's 11-point floor and under the game's own rule (UI-STYLE: never below 16 px on a 1080p screen).</span>
+ <i>2</i><span>The cost is said <b>twice, differently</b>: the tab reads <b>"…RGY · 1 WATER · 2 FROM H…"</b> (cut at both ends), the card reads <b>"COST 2 (1 WATER)"</b>.</span>
+ <i>3</i><span>Every card says who may play it three times (<b>"TACTIC · BRAWLER CLASS · ANY FOLLOWER"</b>, then <b>"FREE FOR BRAWLERS · ANY OTHER CLASS 3 ENERGY"</b>) before it says what it does.</span>
+ <i>4</i><span>The effect runs off the bottom of the card and is <b>cut mid-sentence</b>.</span>
+ <i>5</i><span>Energy cards and tactic cards share one look; an energy card's own words are hidden.</span>
+</div>
+<div class="row" style="margin-top:18px; align-items:flex-start">
+ <div><div class="lab before">THE FOLLOWER'S OWN ATTACK CARDS</div><div style="position:relative"><img class="shot" src="before-3-attack-cards.png" style="width:600px">
+   <span class="mark" style="left:330px;top:50px">6</span><span class="mark" style="left:430px;top:170px">7</span></div></div>
+ <div style="width:330px; padding-top:44px" class="plist">
+   <i>6</i><span>An attack card with a picture shows <b>no effect, no shape and no recharge</b>: only its name and "2 ENERGY · 2 FROM HAND" (the CSS hides them: <code>.cb-card.art .cb-fx</code>).</span>
+   <i>7</i><span>Two different card designs in one fan: the tactic cards (the CARDS screen's slab) and the attack cards (the battle's own), with the cost in a different place on each.</span>
+ </div>
+</div>
+<div class="row" style="margin-top:18px">
+ <div><div class="lab before">THE SHOP <small>the cards tilted 16°</small></div><div style="position:relative"><img class="shot" src="before-4-shop-tactic.png" style="width:600px">
+  <span class="mark" style="left:345px;top:222px">8</span><span class="mark" style="left:100px;top:22px">9</span></div></div>
+ <div style="width:330px; padding-top:44px" class="plist">
+   <i>8</i><span>HEAVY BLOW's text stops at "…all physical. The": <b>the push is never shown</b> in the shop.</span>
+   <i>9</i><span>The rarity is a word in 8.5 px grey monospace; the cost has no place of its own (it is buried in the text); and the tilt makes every line slope.</span>
+ </div>
+</div></div>`;
+
+B.grammar = () => {
+  const o = C.tidal_surge;
+  return `<div class="board" id="b-grammar"><h1 class="bt">THE PROPOSED CARD GRAMMAR: ONE FACE FOR EVERY CARD</h1>
+<p class="bs">Every card, tactic, energy, attack, equip, is read in the same order: <b>its type and cost → what it is → who plays it → what it hits → what it does</b>. Drawn here at 1.5 × the game's 225 × 315 card.</p>
+<div style="position:relative; height:520px">
+ <div style="position:absolute; left:330px; top:20px">${card(o, 1.5)}</div>
+ <span class="pin" style="left:296px;top:34px">1</span><span class="pin" style="left:640px;top:4px">2</span><span class="pin" style="left:296px;top:210px">3</span>
+ <span class="pin" style="left:296px;top:250px">4</span><span class="pin" style="left:296px;top:280px">5</span><span class="pin" style="left:296px;top:316px">6</span><span class="pin" style="left:296px;top:362px">7</span><span class="pin" style="left:296px;top:448px">8</span>
+ <div class="call" data-n="1" style="left:40px;top:24px"><b>COST</b>A gem with the energy it costs, nothing else. A coloured coin on the gem: one of them must be that element. No gem: it costs nothing (an equip card, an energy card).</div>
+ <div class="call" data-n="2" style="left:740px;top:24px"><b>TYPE</b>A band across the top, the first thing seen: <em>MODIFY</em> (changes one of its attacks), <em>ACTION</em> (takes its action point). Energy reads <em>ATTACH</em>, equip <em>WORN</em>.</div>
+ <div class="call" data-n="3" style="left:40px;top:178px"><b>KIND · ELEMENT</b>TACTIC, ENERGY, BASIC ATTACK, SECONDARY, ULTIMATE, EQUIP. Its rarity is the six bars beside it.</div>
+ <div class="call" data-n="4" style="left:40px;top:262px"><b>NAME</b>Big, one line, the game's condensed italic.</div>
+ <div class="call" data-n="5" style="left:40px;top:316px"><b>WHO</b>Who can play or wear it, once.</div>
+ <div class="call" data-n="6" style="left:740px;top:300px"><b>TARGET</b>A shape icon and a few words: one enemy, a line of 4, the 19 hexes round a hex, itself.</div>
+ <div class="call" data-n="7" style="left:740px;top:380px"><b>EFFECT</b>Three lines at most. Verb first, numbers in the battle's units (turns, hexes, ×damage), statuses as coloured KEYWORDS.</div>
+ <div class="call" data-n="8" style="left:40px;top:440px"><b>FOOT</b>The one rule that is an exception: another class's price, a recharge, how long a field stays.</div>
+</div></div>`; };
+
+B.keywords = () => {
+  const row = (w, def, q) => `<span>${ST[w] ? `<span class="chip" style="--kc:var(--${ST[w]})">${w}</span>` : `<span class="chip" style="--kc:#fff">${w}</span>`}</span><span>${def}${q ? ` <span class="q">${q}</span>` : ""}</span>`;
+  return `<div class="board" id="b-keywords"><h1 class="bt">THE KEYWORDS: ONE WORD, ONE MEANING</h1>
+<p class="bs">Each a capital word in its colour on every card, in the log and over the creature (the 3D view already draws each status on the body, build 2026-11-17hv). The one-line meanings are the code's; orange notes are what could not be confirmed.</p>
+<div class="row" style="gap:40px">
+<div class="gl" style="width:470px">
+ ${row("BURNING", "Takes damage at the end of its side's turns, and blows (slash, pierce, crush) on it do ×1.25.")}
+ ${row("POISONED", "On an enemy: its hits do 40% less. On your follower (a robot's poison): damage each turn.", "Two effects, one word: a question.")}
+ ${row("SOAKED", "Electric, ice and toxic hits on it do ×1.25; each of its turns, a 25% chance it loses an action.")}
+ ${row("SHREDDED", "Every hit on it does +25%.")}
+ ${row("SLOWED", "Loses 1 action on its turn and walks fewer hexes.")}
+ ${row("STUNNED", "Loses its whole turn.")}
+ ${row("GLITCHED", "May walk, but cannot attack or start a special.")}
+ ${row("ASLEEP", "Loses its turn.")}
+ ${row("BLINDED", "Hampers its turn.", "What it does in a battle is not written down.")}
+</div>
+<div class="gl" style="width:420px">
+ ${row("BLOCK", "Until its next turn, hits on it do half.")}
+ ${row("PUSH n", "Moved n hexes away from the one who did it.")}
+ ${row("PULL n", "Moved n hexes toward the one who did it.")}
+ <span><span class="when action" style="position:static;display:inline-flex">${G.action}ACTION</span></span><span>Takes the follower's action point (one a round; FAST: two, never two attacks).</span>
+ <span><span class="when modify" style="position:static;display:inline-flex">${G.modify}MODIFY</span></span><span>Changes one of the follower's attacks (today: its next basic hit). Costs no action.</span>
+ <span><span class="when attach" style="position:static;display:inline-flex;--c:#ff3300;font-size:14px">${G.attach}ATTACH</span></span><span>An energy card dropped on a follower; costs no action.</span>
+ <span><span class="when worn" style="position:static;display:inline-flex;font-size:14px">${G.worn}WORN</span></span><span>An equip card: on the follower for good, not played.</span>
+ <span style="display:flex;gap:6px;align-items:center"><span style="width:20px;height:20px">${G.turn("#fff")}</span><b>TURN</b></span><span>One of a side's turns (2 s of a status's old clock).</span>
+ <span style="display:flex;gap:6px;align-items:center"><span style="width:20px;height:20px">${G.hex("#fff")}</span><b>HEX</b></span><span>One tile of the battle floor.</span>
+</div></div></div>`; };
+
+B.tactic = () => `<div class="board" id="b-tactic"><h1 class="bt">TACTIC CARDS AND BLOCK: BEFORE AND AFTER</h1>
+<p class="bs">Same cards, same effects (the code's), rewritten in the grammar. HEAVY BLOW today never shows its push in the shop; after, every word fits.</p>
+<div class="lab before">TODAY <small>the shop, as built</small></div><img class="shot" src="before-4-shop-tactic.png" style="width:640px">
+<div class="lab after">PROPOSED <small>the shop's size (225 × 315), flat</small></div>
+<div class="row">${["heavy_blow", "seep", "tidal_surge", "quick_step"].map(k => card(C[k])).join("")}</div>
+<div class="row" style="margin-top:16px">${["perfect_block", "block", "move"].map(k => card(C[k])).join("")}
+<div class="note" style="width:220px">MOVE is no longer a card in the fan (the owner, 2026-12-05: "Remove the card": the plate is dragged). Its face is kept for the pop-up (<code>?fan=off</code>) and as the wording for the plate's hint.</div></div></div>`;
+
+B.attack = () => `<div class="board" id="b-attack"><h1 class="bt">A FOLLOWER'S OWN CARDS AND ENERGY: BEFORE AND AFTER</h1>
+<p class="bs">The attack cards keep their picture and gain what they hide today: the cost gem, the shape, the effect and the recharge. Texts are the game's own battle words (js/cardshapes.js), tidied.</p>
+<div class="lab before">TODAY <small>an evolved squad's attack cards in the fan</small></div><img class="shot" src="before-3-attack-cards.png" style="width:640px">
+<div class="lab after">PROPOSED</div>
+<div class="row">${["chain_lightning", "ember_slash", "static_vortex", "quillstorm"].map(k => card(C[k])).join("")}</div>
+<div class="row" style="margin-top:16px">${card(C.fire_energy)}<div class="note" style="width:300px">An energy card today shows only its name; its two uses (pay in a battle, evolve out of one) are hidden by the CSS. Proposed: both, in three lines.</div></div></div>`;
+
+B.equip = () => `<div class="board" id="b-equip"><h1 class="bt">EQUIP CARDS: BEFORE AND AFTER</h1>
+<p class="bs">What each does <b>today</b>, in the battle's units (seconds read as turns at 2 s a turn, at least one, as CARD-BATTLES.md §2.52 counts them). The proposed rework (EQUIP-CARDS-REWORK.md) would change the effects, not this layout. THORNS is one of the worn "tactic" cards the owner renamed STYLE (INSTINCT-BATTLES.md §2.1).</p>
+<div class="lab before">TODAY</div><img class="shot" src="before-5-shop-equip.png" style="width:640px">
+<div class="lab after">PROPOSED</div>
+<div class="row">${["ember_plating", "cinderbrand", "static_lock", "thorns"].map(k => card(C[k])).join("")}</div></div>`;
+
+B.fan = () => {
+  // the hand at the game's own fan scale: a card 0.30 of the screen's height (js/cardfan.js CARD_FAN: 0.73 at 768), fanned from x 262 to 994
+  const ids = ["fire_energy", "heavy_blow", "seep", "tidal_surge", "block"], n = ids.length, sc = 0.73, w = 225 * sc, h = 315 * sc, x0 = 262, x1 = 994, span = Math.min(106, (x1 - x0 - w) / (n - 1)), cx = (x0 + x1) / 2;
+  const cards = ids.map((k, i) => { const t = i - (n - 1) / 2, x = cx + t * span - w / 2, y = 768 + 2 + t * t * 6 - h, rot = t * 5;
+    return `<div style="position:absolute;left:${x}px;top:${y}px;transform:rotate(${rot}deg);transform-origin:50% 100%">${card(C[k], sc)}</div>`; }).join("");
+  return `<div class="board" id="b-fan" style="padding:0"><div class="screen" style="background-image:url('before-0-battle-screen.png')"><div class="veil" style="height:320px; left:282px; background:linear-gradient(180deg, rgba(4,6,13,0) 0%, rgba(4,6,13,0.9) 18%, #04060d 30%)"></div>${cards}
+  <div style="position:absolute;left:300px;top:250px;width:600px;padding:12px 16px;background:rgba(5,8,18,0.88);border-left:4px solid var(--teal)"><b style="font:italic 900 18px var(--disp);color:#fff">PROPOSED, AT THE FAN'S REAL SIZE</b><div class="note" style="margin-top:4px;color:#dfe8ff">An iPad at 1024 × 768 points, the card at 0.73 as the fan draws it. The effect text is ~11 points at rest (7 today), the name ~17. A tap still raises a card to 1.24 × for reading.</div></div>
+  </div></div>`; };
+
+B.types = () => {
+  const li = (n, note, cls) => `<li class="${cls || ""}"><b>${n}</b><span>${note}</span></li>`;
+  const MOD = ["HEAVY BLOW", "GUARD BREAK", "ELEMENTAL SURGE", "TAG TEAM", "OVERCHARGE", "SEEP", "FESTER", "CORRODE", "SPLASH", "RIPTIDE"];
+  const ACT_NOW = ["BLOCK", "PERFECT BLOCK", "COUNTER", "ELEMENTAL BLOCK"];
+  const ACT_NEW = ["FOCUS", "RALLY", "COVER", "CRUSHING TIDE", "LINGER", "CONTAGION", "VIRULENCE", "NOXIOUS CLOUD", "UNDERTOW", "WASH AWAY", "TIDAL SURGE"];
+  return `<div class="board" id="b-types"><h1 class="bt">TWO TYPES OF TACTIC CARD: MODIFY AND ACTION</h1>
+<p class="bs">The owner, 2026-12-06: <i>"modify cards will modify one of the attacks, while action will take a whole action point to execute."</i> The type is the card's band, read before anything else. <b>The sort below is the agents' draft, not decided</b>; teal: the card already works that way in the code (build 2026-11-17hv); orange: it would change.</p>
+<div class="row" style="gap:18px">${card(C.seep, 0.86)}${card(C.tidal_surge, 0.86)}${card(C.quick_step, 0.86)}
+ <div class="note" style="width:300px; padding-top:8px; display:grid; gap:10px">
+  <span><b style="color:#ff9a3c">MODIFY</b>: orange band. In the code today every one of these is held on the follower and changes its <b>next basic hit</b> (js/cardbattle.js _cbTcPlace); it never takes the action point. Which attack a MODIFY card may change is the owner's to say.</span>
+  <span><b style="color:var(--gold)">ACTION</b>: gold band, the same word as BLOCK, MOVE and the follower's own attacks, which all take the action point.</span>
+  <span><b style="color:#fff">TYPE ?</b>: QUICK STEP, ADRENALINE and DOUBLE TIME give an action point; as ACTION cards, QUICK STEP would pay the point it gives.</span>
+ </div></div>
+<div class="row" style="gap:28px; margin-top:20px; align-items:flex-start">
+ <div class="tl" style="width:280px"><h4 style="color:#ff9a3c"><span style="width:18px;height:18px;display:inline-flex">${G.modify}</span>MODIFY · 10</h4><ul>${MOD.map(n => li(n, "held for its next basic hit", "now")).join("")}</ul></div>
+ <div class="tl" style="width:330px"><h4 style="color:var(--gold)"><span style="width:18px;height:18px;display:inline-flex">${G.action}</span>ACTION · 15</h4><ul>${ACT_NOW.map(n => li(n, "its action today", "now")).join("")}${ACT_NEW.map(n => li(n, "today free, at once: would take the point", "chg")).join("")}</ul></div>
+ <div class="tl" style="width:270px"><h4 style="color:#fff"><span style="width:18px;height:18px;display:inline-flex">${G.undecided}</span>UNDECIDED · 3</h4><ul>${li("QUICK STEP", "+1 action point")}${li("ADRENALINE", "acts twice this round")}${li("DOUBLE TIME", "acts twice, 2nd order free")}</ul>
+  <p class="note" style="margin-top:14px">28 in all: the 27 of <code>CARD_CHANCE</code> and BLOCK. SHUFFLE (the deck's other card) is not in the sort.</p></div>
+</div>
+<div class="lab after" style="margin-top:22px">HOW THE TYPE SHOWS <small>the same card, two ways</small></div>
+<div class="row" style="gap:30px; align-items:flex-start">
+ <div class="opt" style="width:220px">${card(C.heavy_blow, 0.9)}<h4 class="rec">A · A BAND ACROSS THE TOP (recommended)</h4><p>Seen first, at any size, even with the card half hidden in the fan: the colour alone sorts the hand.</p></div>
+ <div class="opt" style="width:220px">${card(Object.assign({}, C.heavy_blow, { tag: true }), 0.9)}<h4>B · A CORNER TAG</h4><p>Quieter, more room for the picture; read only once the eye reaches the corner.</p></div>
+</div></div>`; };
+
+B.options = () => `<div class="board" id="b-options"><h1 class="bt">WHERE TASTE DECIDES</h1>
+<p class="bs">The same card three ways. The owner chose the tilted 3D slab with hologram text in 2026-11 (UI-STYLE.md, "The 3D cards"); the fan already lays it flat.</p>
+<div class="row" style="gap:30px; align-items:flex-start">
+ <div class="opt"><div style="height:330px;display:flex;align-items:center;justify-content:center">${card(C.heavy_blow)}</div><h4 class="rec">A · FLAT EVERYWHERE (recommended)</h4><p>Every line level and sharp; the 3D lives in the picture (the hovering item, the gem). The tilt only as a card is picked up or revealed from a pack.</p></div>
+ <div class="opt"><div class="tiltwrap" style="height:330px;display:flex;align-items:center;justify-content:center">${card(C.heavy_blow)}</div><h4>B · TILTED AS TODAY, NEW GRAMMAR</h4><p>Keeps the approved 3D look in the collection and the shop; the lines slope 3 to 5° and the far side is smaller. The fan stays flat.</p></div>
+ <div class="opt"><div class="tiltwrap" style="height:330px;display:flex;align-items:center;justify-content:center"><div style="transform:rotateY(14deg)">${card(C.heavy_blow)}</div></div><h4>C · TILTED, FLATTENS WHEN TAPPED</h4><p>The shop's rail keeps the tilt; the card you tap turns to face you to be read. One more animation to build and test.</p></div>
+</div>
+<div class="row" style="gap:30px; margin-top:24px; align-items:flex-start">
+ <div class="opt">${card(C.seep)}<h4 class="rec">1 · WORDS WITH SMALL ICONS (recommended)</h4><p>"POISONED 2 turns": the word does the teaching, the gem and the shape icon do the scanning.</p></div>
+ <div class="opt">${card(Object.assign({}, C.seep, { fx: "<<Its next basic hit:>> [[POISONED]] {{⟳2}}", target: "⬡1 · in reach" }))}<h4>2 · ICONS FIRST</h4><p>Shorter, and lovely once learned; a new player must learn ⟳ and ⬡ before a card reads at all.</p></div>
+ <div class="opt"><div class="note" style="height:315px;display:flex;flex-direction:column;justify-content:center;gap:10px;font-size:14px"><b style="color:#fff;font:italic 900 17px var(--disp)">AND THE BODY FONT</b><span><b class="rec">i · Upright sans (recommended):</b> the iPad's own San Francisco, 15 px, semibold. Easiest to read small.</span><span><b>ii · The game's bold monospace</b> (today): the most "terminal" look, but wide (fewer words a line) and Courier on an iPad.</span><span>Names and keywords stay in the game's italic 900 / Barlow Condensed in both.</span></div></div>
+</div></div>`;
+
+const want = (new URLSearchParams(location.search).get("board") || "").split(",").filter(Boolean);
+const order = ["problems", "grammar", "types", "keywords", "tactic", "attack", "equip", "fan", "options"];
+document.getElementById("boards").innerHTML = (want.length ? want : order).map(k => B[k] ? B[k]() : "").join("");
+</script>
+</body>
+</html>

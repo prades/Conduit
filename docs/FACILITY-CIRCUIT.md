@@ -427,6 +427,8 @@ What the Crystal hands over before the first challenge (§2.6, 1). The squad the
    - **Step 1, Instinct:** whether a robot earns Instinct as you do is open (§5, 10); today the enemies' side earns nothing (`INSTINCT-BATTLES.md` §9.1).
    - **In each step, each robot in its style** (§2.8): its orders, its energy and its deck chosen its way.
 
+- **Card types and no action points** (the owner, 2026-12-06, `INSTINCT-BATTLES.md` §9.19; designed, nothing built): when built, the robots' forms do one thing a turn, their secondaries spread and move as the players' do, and they play no tactic cards yet (so MODIFY and ACTION ask nothing of them until they do). To be built in the same work.
+
 ## 5. Open questions (for the owner)
 1. ~~**Who are the challengers?**~~ *Answered 2026-12-04: robots of different types that send out 1 to 3 follower forms and stand back while they fight (§2.1).*
 2. ~~**Where in the tutorial?**~~ *Answered: at the very start (§2.6).* Still open: exactly when (once the power is back, the agent's reading, or first of all in the dark), and whether the Crystal's defence stays a fight against creatures.
