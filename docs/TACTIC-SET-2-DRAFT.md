@@ -77,7 +77,7 @@
 |---|---|---|
 | F1 | CHARGE | **Keep** |
 | F2 | BREAKTHROUGH | **Keep** |
-| F3 | WAR CRY | *Skipped* (to decide later) |
+| F3 | WAR CRY | *Skipped*, then **"Too basic"**: not kept as drafted (out unless redrawn into something more) |
 | F4 | PILE ON | **Cut** |
 | F5 | INFERNO LASH | **Keep** |
 | F6 | FLASHPOINT | **Keep** |
@@ -115,6 +115,7 @@
 ### The tally
 - **Kept:** 29: fire CHARGE, BREAKTHROUGH, INFERNO LASH, FLASHPOINT; electric KINDLE (edited), CONDUIT, ATTUNE, STATIC FIELD, CAPACITOR; ice MARK, FINISH, PIERCE, STALK, SHATTER; flux SWAP, SMOKE STEP, BAIT, VOID PULL, PHASE SWAP; core SHIELD WALL, INTERCEPT, QUAKE, BRACE, BASTION; BLOSSOM MEND, CLEANSE, RESTORE, STAND FIRM, BLOOM BURST.
 - **Cut:** 6: PILE ON, OVERFLOW, FROST LOCK, DECOY, HOLD THE LINE, SANCTUARY.
-- **Skipped:** 1: WAR CRY.
+- **WAR CRY:** skipped, then "Too basic": out as drafted.
 - **Edited:** KINDLE: the energy of the follower's own element, for its action point.
-- **Still to decide before building:** where they come from (a new pack, the existing packs, or the shop only); WAR CRY.
+- **Where they come from: the existing packs** ("The existing packs": mixed into Pack 1 and Series 2 by rarity; passed over: a new pack, the shop only).
+- **Build: not yet** ("Not yet", 2026-12-06).
