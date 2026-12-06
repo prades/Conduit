@@ -8,14 +8,14 @@
 //   skills                         what the class can do that the others cannot (the tutorial's design rules read these, never the class's name)
 // Restrictions are configurable in CLASS_RULES: any class may CARRY another class's gear, but may not USE it (a flare in a Mutator's pack is a flare they cannot light). A rule, not an accident: change the rule, not the items.
 const CLASSES = {
-    gunslinger: { id: "gunslinger", name: "GUNSLINGER", colour: "#ffb347", tagline: "Weapons, ammunition and tactical gear.",
+    gunslinger: { id: "gunslinger", name: "GAMBLER", colour: "#ffb347", tagline: "Weapons, ammunition and tactical gear.",
         blurb: ["Finds weapons, ammunition and tactical equipment.", "Fights from the Security Room and the Armory.", "Cannot use the Technomancer's tech or the Mutator's samples."],
         rooms: ["armory", "security_room"], startKit: [["flare", 1]], skills: ["tactical"] },
     technomancer: { id: "technomancer", name: "TECHNOMANCER", colour: "#31e8ff", tagline: "Electrical infrastructure and technology.",
-        blurb: ["Works with the facility's power, its lamp and its machines.", "Builds a spider mech in the Warehouse and tunes its monitor lamp.", "Cannot use the Gunslinger's gear or the Mutator's samples."],
+        blurb: ["Works with the facility's power, its lamp and its machines.", "Builds a spider mech in the Warehouse and tunes its monitor lamp.", "Cannot use the Gambler's gear or the Mutator's samples."],
         rooms: ["experiment_lab", "teleport_room_1", "lab_passage"], startKit: [["power_cell", 1]], skills: ["repair", "tech"] },
     mutator: { id: "mutator", name: "MUTATOR", colour: "#c06bff", tagline: "Biological samples, DNA and creature evolution.",
-        blurb: ["Fights beside one clone it grows from DNA, and mends its side with serum.", "Works with samples, DNA and experimentation.", "Cannot use the Gunslinger's gear or the Technomancer's tech."],
+        blurb: ["Fights beside one clone it grows from DNA, and mends its side with serum.", "Works with samples, DNA and experimentation.", "Cannot use the Gambler's gear or the Technomancer's tech."],
         rooms: ["experiment_lab", "crystal_chamber"], startKit: [["mutagen_sample", 1]], skills: ["bio"] },
 };
 // NO CLASS STARTS WITH A WEAPON (build 2026-11-17at; the owner, 2026-11-20): the only personal weapon is the Gunslinger's MACHINE GUN, from the Armory's weapon locker (js/weapons.js, js/stations.js). The
@@ -32,7 +32,7 @@ const CLASS_RULES = { carryOthers: true, useOthers: false,   // (the relay rule,
 // PERKS: what a class earns at its stations (js/stations.js). The game asks classStat(name, base) for a number, as docs/PLAYER-CLASSES.md plans: each owned perk may multiply (mul) or add to it.
 //   cls        the class that can earn it    name / desc   what the pack shows     stat   { statName: { mul | add } }
 const CLASS_PERKS = {
-    machinegun: { id: "machinegun", cls: "gunslinger", name: "MACHINE GUN", desc: "A big machine gun in your tentacles: the only weapon there is, and the Gunslinger's alone. The Armory's terminal upgrades it (js/weapons.js).", stat: {} },
+    machinegun: { id: "machinegun", cls: "gunslinger", name: "MACHINE GUN", desc: "A big machine gun in your tentacles: the only weapon there is, and the Gambler's alone. The Armory's terminal upgrades it (js/weapons.js).", stat: {} },
     cctv:      { id: "cctv", cls: "gunslinger", name: "CCTV SWEEPS", desc: "The Security Room's cameras mark every enemy in the facility for 25 seconds.", stat: {} },
     mech:      { id: "mech", cls: "technomancer", name: "SPIDER MECH", desc: "A four-legged spider mech you built in the warehouse: you ride it, 40% faster, and its headlamps light 30% further.", stat: { playerSpeed: { mul: 1.4 }, lampReach: { mul: 1.3 } } },
     tuned:     { id: "tuned", cls: "technomancer", name: "TUNED LAMP", desc: "Your monitor lamp reaches 25% further and an overcharge lasts 50% longer.", stat: { lampReach: { mul: 1.25 }, boostFrames: { mul: 1.5 } } },

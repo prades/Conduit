@@ -13,7 +13,7 @@
 // you have. What is in hand is also what the player is seen holding (js/playergear.js).
 const WEAPONS = {
     machinegun: { id: "machinegun", name: "MACHINE GUN", kind: "ammo", damage: 8, cooldown: 11, maxLevel: 3, upgrade: [12, 24], col: "#ffb347", perk: "machinegun",
-        desc: "A belt-fed gun held in your tentacles: one round a shot. The Gunslinger's, from the Armory's weapon locker." },
+        desc: "A belt-fed gun held in your tentacles: one round a shot. The Gambler's, from the Armory's weapon locker." },
 };
 const WEAPON_ORDER = ["machinegun"];
 const WEAPON_RULES = { levelDamage: 0.3, levelCooldown: 0.12, scrapPerAmmoPack: 2, ammoPackRounds: 10 };
@@ -45,7 +45,7 @@ function weaponCooldown(id) {   // (a CRYO MARKSMAN awake fires the gun slower: 
 function weaponEquip(id) {
     if (!id) { playerWeapon = null; if (typeof playerAttackMode !== "undefined" && playerAttackMode && typeof setPlayerAttackMode === "function") setPlayerAttackMode(false, true); return { ok: true, msg: "NO WEAPON IN HAND" }; }
     if (!WEAPONS[id]) return { ok: false, why: "NO SUCH WEAPON" };
-    if (!weaponHas(id)) return { ok: false, why: "THE GUNSLINGER'S: FROM THE WEAPON LOCKER" };
+    if (!weaponHas(id)) return { ok: false, why: "THE GAMBLER'S: FROM THE WEAPON LOCKER" };
     playerWeapon = id;
     return { ok: true, msg: WEAPONS[id].name + " IN HAND" };
 }
@@ -122,7 +122,7 @@ function drawArmoryPanel() {
         uiSlab(L.px + gut, y, inner, wh, held ? w.col : "#2a3556", false, held ? "#10243a" : "#0b1226", !has);
         uiText(w.name, L.px + gut + 14, y + 26, 20, has ? w.col : "#7a86a6", "left");
         const rate = (60 / weaponCooldown(id)).toFixed(1);
-        uiCaption(has ? "LEVEL " + Lv + " / " + w.maxLevel + "   ·   DAMAGE " + weaponDamage(id) + "   ·   " + rate + " SHOTS/S   ·   AMMUNITION" : "THE GUNSLINGER'S  ·  FROM THE WEAPON LOCKER", L.px + gut + 14, y + 46, has ? "#c8d4f0" : "#8aa0c8", "left", 12);
+        uiCaption(has ? "LEVEL " + Lv + " / " + w.maxLevel + "   ·   DAMAGE " + weaponDamage(id) + "   ·   " + rate + " SHOTS/S   ·   AMMUNITION" : "THE GAMBLER'S  ·  FROM THE WEAPON LOCKER", L.px + gut + 14, y + 46, has ? "#c8d4f0" : "#8aa0c8", "left", 12);
         const chars = Math.max(20, Math.floor((inner - (L.wide ? 270 : 28)) / 7.4)), lines = uiWrap(w.desc, chars).slice(0, L.wide ? 2 : 3); lines.forEach((l, i) => uiCaptionFit(l, L.px + gut + 14, y + 64 + i * 15, "#9fb0d6", "left", 11, inner - (L.wide ? 270 : 28)));
         const bx = L.wide ? L.px + L.pw - gut - 236 : L.px + gut + 14, by = L.wide ? y + 14 : y + wh - 40, bw = 110, bh = L.wide ? 30 : 32;
         if (has) {
@@ -132,7 +132,7 @@ function drawArmoryPanel() {
         }
         y += wh + 8;
     }
-    if (!weaponRows().length) uiCaptionFit("YOUR CLASS CARRIES NO WEAPON. THE MACHINE GUN IS THE GUNSLINGER'S.", L.px + gut + 14, y + 22, "#8aa0c8", "left", 12, inner - 28);   // (a Technomancer's or a Mutator's terminal: scrap into ammunition only)
+    if (!weaponRows().length) uiCaptionFit("YOUR CLASS CARRIES NO WEAPON. THE MACHINE GUN IS THE GAMBLER'S.", L.px + gut + 14, y + 22, "#8aa0c8", "left", 12, inner - 28);   // (a Technomancer's or a Mutator's terminal: scrap into ammunition only)
     if (_arMsg && _arMsg.until > f) uiTextFit(_arMsg.text, L.px + gut, L.py + L.ph - 28, 17, _arMsg.good ? "#9dffb6" : "#ff9c8a", "left", L.pw - 150);
     ctx.restore(); _arButtons = btns;
 }

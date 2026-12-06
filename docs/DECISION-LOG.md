@@ -12,6 +12,10 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: The Gunslinger becomes THE GAMBLER: sunglasses, a cigar, a Hawaiian shirt, no gun drawn (2026-12-06, build `2026-11-17hy`, branch `claude/gambler`)
+- **The owner:** "too dark for the new direction of the game. Let's change him to the gambler"; sunglasses, a cigar, a Hawaiian shirt; "Lose the gun"; "Just name and look".
+- **Rule:** the class is shown as GAMBLER; its id (`gunslinger`), gear, rules and numbers unchanged. **Canonical:** `PLAYER-CLASSES.md` (the note at its top). **Superseded:** the name GUNSLINGER and its look with the machine gun (No. 840 until build `2026-11-17hx`). **Status:** implemented; verified (the changelog).
+
 ## DECISION: The hex floor's floodlight towers, sentry turrets and corner cooling units taken out (2026-12-06, build `2026-11-17hw`, branch `claude/hex-cleanup`)
 - **The owner:** "clean up the facility in the main hallway. There's like freaking crap everywhere"; the hex floor; of floodlights, vending/coolers/bins, plants and sentries: "Floodlight towers, Sentry turrets".
 - **Then:** the Server Room's corner cooling units, "weird boxes ... totally messed up with their geometry": "Remove them".

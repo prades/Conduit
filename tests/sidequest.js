@@ -145,7 +145,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(JSON.stringify(r.after.lines), JSON.stringify(['BLIGHT SHOOTER', 'SMOG ENGINEER', 'PLAGUE DOCTOR', 'SEED GUNNER', 'GROVE ENGINEER', 'HERBALIST']), 'the line\'s choices');
         same(r.after.verb, 'BUY A SLEEPING POTION ◆100', 'the potion on his station'); same(r.after.price + '|' + r.after.col, '1000|#ffe733', 'the price and the gold');
     });
-    check('buying: short of ◆1000 nothing is paid and it says why; with the shards a tap on BLIGHT SHOOTER pays ◆1000 and keeps it for good (in the collection\'s record) and found for this run, so a Gunslinger wears it at once; it leaves the row; SMOG ENGINEER and PLAGUE DOCTOR the same; then no buttons, "…" alone; bought twice, or a card he does not sell, is refused; the potion still sells', () => {
+    check('buying: short of ◆1000 nothing is paid and it says why; with the shards a tap on BLIGHT SHOOTER pays ◆1000 and keeps it for good (in the collection\'s record) and found for this run, so a Gambler wears it at once; it leaves the row; SMOG ENGINEER and PLAGUE DOCTOR the same; then no buttons, "…" alone; bought twice, or a card he does not sell, is refused; the potion still sells', () => {
         const r = J(`(function(){ const o = {}; const st = __st('st_sidequest'); __near(st); equipFound.length = 0; dialogueClear(); sqDrawOverlay(); __dlg();
             shardCount = 999; const B0 = _dlgBtns.find(b => b.card === 'blight_shooter'); o.tapPoor = sqTap(B0.x + 5, B0.y + 5); o.poor = [shardCount, equipOwns('blight_shooter'), equipIsFound('blight_shooter'), sqCardWhyNot('blight_shooter')];
             shardCount = 2500; const pot = invCount('sleeping_potion'); const B1 = _dlgBtns.find(b => b.card === 'blight_shooter'); o.tap = sqTap(B1.x + 5, B1.y + 5);
@@ -160,7 +160,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             equipPlayerPut(0, null); return o; })()`);
         same(r.tapPoor, true, 'the tap on the button'); same(JSON.stringify(r.poor), JSON.stringify([999, false, false, 'NEED ◆1 MORE FOR BLIGHT SHOOTER (◆1000)']), 'short of the price');
         same(r.tap, true, 'the tap'); same(r.bought.join(), '1500,true,true,true,true', 'bought: paid, kept for good (the record), found, nothing else taken');
-        same(JSON.stringify(r.wear), JSON.stringify([null, true, 'blight_shooter', true]), 'worn at once by a Gunslinger');
+        same(JSON.stringify(r.wear), JSON.stringify([null, true, 'blight_shooter', true]), 'worn at once by a Gambler');
         same(r.left, 'smog_engineer,plague_doctor,seed_gunner,grove_engineer,herbalist', 'the row after'); same(r.again, 'YOU KEEP BLIGHT SHOOTER FOR GOOD ALREADY', 'bought twice'); same(r.other, 'HE DOES NOT SELL THAT', 'a card he does not sell');
         same(r.smog.join(), 'true,500', 'SMOG ENGINEER'); same(r.poorPlague, 'NEED ◆500 MORE FOR PLAGUE DOCTOR (◆1000)', 'short again'); same(r.plague.join(), 'true,0', 'PLAGUE DOCTOR');
         same(JSON.stringify([r.none[0], r.none[1], r.none[2], (r.none[3] || []).map(c => c.label)]), JSON.stringify([3, 3, '…', ['SEED GUNNER', 'GROVE ENGINEER', 'HERBALIST']]), 'the toxic three kept: BLOOM\'s three still on sale'); same(r.potion.join(), 'true,1', 'the potion still sells');

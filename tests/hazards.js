@@ -46,7 +46,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
 
     group('A SHOT SETS ONE OFF; THE EXPLOSIVE ONE\'S BLAST');
-    check('the player\'s round (a Gunslinger\'s, from the machine gun) at an ant behind an explosive container stops on it and sets it off: it is taken off its tile (floor now), the blast hurts those within 2 tiles (more near the middle), your side and you included, and nothing further off', () => {
+    check('the player\'s round (a Gambler\'s, from the machine gun) at an ant behind an explosive container stops on it and sets it off: it is taken off its tile (floor now), the blast hurts those within 2 tiles (more near the middle), your side and you included, and nothing further off', () => {
         const r = J(`(function(){ __fresh(); const s = __S('hazard_x1'), o = {};
             const behind = __ant(35, 45.2), near = __ant(36.2, 47.2), far = __ant(32, 49.6);   // the ant shot at (1.8 tiles beyond it), one beside it, one 3.9 tiles off (off the shot's line)
             spawnFollowerAtCrystal('core'); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.x = 34; f.y = 48; const fh = f.health;
@@ -106,7 +106,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 
     group('A FLASK AS A TARGET (the owner, build 2026-11-13r: "Whenever the player clicks on a flask, it should show up at the bottom right as a target and for the mini command as a card")');
     run(`globalThis.__scr = s => { const [x, y] = hazardCentre(s); return [(x - player.visualX - (y - player.visualY)) * TILE_W + canvas.width / 2, (x - player.visualX + (y - player.visualY)) * TILE_H + canvas.height / 2 + TILE_H - facilityLiftRel(x, y) - 30]; };`);
-    check('a press on a container locks it as a press on a creature does: the gun\'s target and the enemy card\'s are its stand-in, named for it, its blast (or its acid) as its bite, its words on INFO; a press on it again fires (with a gun in hand: a Gunslinger\'s machine gun; with no weapon it is locked and nothing fires)', () => {
+    check('a press on a container locks it as a press on a creature does: the gun\'s target and the enemy card\'s are its stand-in, named for it, its blast (or its acid) as its bite, its words on INFO; a press on it again fires (with a gun in hand: a Gambler\'s machine gun; with no weapon it is locked and nothing fires)', () => {
         const r = J(`(function(){ __fresh(); __gun(); targetDrop(); const s = __S('hazard_x3'), [cx, cy] = hazardCentre(s); __put(cx - 3, cy - 1); const o = {}, p = __scr(s);
             o.found = !!hazardTargetAtScreen(p[0], p[1]); o.took = targetPress(p[0], p[1]); targetTick(); const t = targetCurrent();
             o.locked = t ? targetName(t) : null; o.same = !!t && t === targetIndexSubject() && t === hazardTarget(s); const c = t ? targetCardInfo(t) : null; o.card = c ? [c.title, c.hp + '/' + c.max, c.biteLabel, c.bite, c.level].join() : null;
