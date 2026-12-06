@@ -1937,6 +1937,7 @@ function instinctPick(kind) {
 CARD_BATTLE.planCam = { k: 0.5, zoom: 1.15, ease: 0.08 };   // (the camera's draw toward the one acting: halfway, a little nearer; eased. The agent's, provisional)
 CARD_BATTLE.plan = typeof ENGINE_PLAN !== "undefined" && !!ENGINE_PLAN && ENGINE_PLAN.instinct === true;
 _cb.orders = []; _cb.playing = false; _cb.playLoop = false; _cb.popPick = null;
+let _cbSeq = 0;   // each order and each tactic card placed in your planning numbered as given (cardBattleResetUnit takes the newest back first)
 function planOn() { return CARD_BATTLE.plan === true && _cb.phase === "on"; }
 function cardBattleOrders() { return _cb.orders.map((o, i) => ({ n: i + 1, f: o.f, kind: o.kind, id: o.id, target: o.target || null })); }
 function cardBattleOrderOf(f, kind, id) { const i = _cb.orders.findIndex(o => o.f === f && o.kind === kind && (kind !== "move" && kind !== "chance" || o.id === id)); return i < 0 ? 0 : i + 1; }
@@ -1968,16 +1969,53 @@ function _cbOrder(f, kind, id, target) {   // a card dropped in your round: held
     const foe = target && live.indexOf(target) >= 0 ? target : null, inReach = fl ? _cbCanHit(f, fl, "basic", null) : foe ? _cbCanHit(f, foe, kind === "chance" ? "basic" : kind, kind === "chance" ? null : id) : false;
     const free2 = _cbFree2Now(f), paid = cardBattleEnergyOn() ? _cbEnPay(f, kind, id) : []; if (paid === null) return say(_cbEnWhy(f, kind, id));   // (paid as the order is given; DOUBLE TIME's second order: nothing)
     let tc = null; if (cardBattleDeckOn() && (kind === "chance" || kind === "block" || kind === "shuffle")) { tc = kind === "chance" ? id : kind; if (!_cbTcSpend(tc)) { _cbEnRefund(f, paid); return say("NOT IN THE HAND"); } }   // (THE DECK: the hand's card leaves the hand as it is held; taken back, it comes back)
-    _cb.orders.push({ f, kind, id: kind === "move" || kind === "chance" ? id : null, target: kind === "walk" ? target : (fl || foe || (aimK === "tile" && target && target.tile ? target : null)), aimK, inReach, paid, tc, free2 });
+    _cb.orders.push({ f, kind, id: kind === "move" || kind === "chance" ? id : null, target: kind === "walk" ? target : (fl || foe || (aimK === "tile" && target && target.tile ? target : null)), aimK, inReach, paid, tc, free2, at: ++_cbSeq });
     if (free2) f._cbFree2--;   // (DOUBLE TIME's free order: spent by this one)
-    if (_cb.acted.has(f)) _cbSecondUse(f); _cb.acted.add(f); if (kind === "walk" && f._cbFreeMove) { f._cbFreeMove = false; f._cbExtra = (f._cbExtra || 0) + 1; }   /* (COVERING FIRE, js/cubeoptions.js: its MOVE cost no action: one more order) */ _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 ORDER " + _cb.orders.length + " \u00b7 " + card.name, until: _cbF() + 90 }; _cbRefresh(); return true;
+    if (_cb.acted.has(f)) _cbSecondUse(f); _cb.acted.add(f); if (kind === "walk" && f._cbFreeMove) { f._cbFreeMove = false; f._cbExtra = (f._cbExtra || 0) + 1; }   /* (COVERING FIRE, js/cubeoptions.js: its MOVE cost no action: one more order) */ _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 ORDER " + _cb.orders.length + " \u00b7 " + card.name, until: _cbF() + 90 }; _cbAdvance(f); _cbRefresh(); return true;
+}
+// THE NEXT ONE (the owner, 2026-12-06: "when you've selected a move for a creature, it should automatically go to the next creature who's waiting for an order"): an order given to the one
+// shown, the fan shows the next of the squad after it with no order yet (round to the top); when every one has its order, one with an action point still its own (a FAST one's second, DOUBLE
+// TIME's); with none, or while the one ordered still has a point and every other has its order, it stays. An order given to another (its plate dragged to move) leaves the one shown as it is.
+// The order of looking and the second pass are the agent's, provisional (docs/OPEN-QUESTIONS.md §2-next)
+function _cbAdvance(f) {
+    const E = _cbEls, shown = E && E.popF ? E.popF : _cb.popPick; if (!planOn() || _cb.playing || !f || (shown && shown !== f)) return;
+    const sq = _cbSquad(), n = sq.length, i0 = sq.indexOf(f); if (i0 < 0) return;
+    const ok = g => !!g && g !== f && _cbAlive(g) && !_cb.charge.has(g) && !g._cbStunLost;
+    let to = null;
+    for (let k = 1; k < n && !to; k++) { const g = sq[(i0 + k) % n]; if (ok(g) && !_cb.acted.has(g)) to = g; }   // (the next with no order yet)
+    if (!to && !_cbSpent(f)) return;   // (every other has its order: the one ordered keeps the fan while it has a point of its own)
+    for (let k = 1; k < n && !to; k++) { const g = sq[(i0 + k) % n]; if (ok(g) && !_cbSpent(g)) to = g; }   // (one with a point still its own)
+    if (!to) return; _cb.popPick = to; if (typeof cubeOpenSet === "function") cubeOpenSet(false);
 }
 function cardBattleUnorder(f) {   // its order taken back (a tap on the held card)
     if (!planOn() || _cb.playing || !_cb.turn || _cb.turn.who !== "you") return false; const i = _cb.orders.findIndex(o => o.f === f); if (i < 0) return false;
     const o = _cb.orders[i]; _cbDropOrder(o);
-    if (o.kind === "walk") for (let again = true; again;) { again = false; for (const w of _cb.orders) { if (w.kind !== "walk" || !w.target || !_cbPlanClash(w)) continue; _cbDropOrder(w); again = true;   // (a MOVE onto a hex someone now stays on, _cbPlanSq: taken back too, and so on down the line)
-        _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(w.f) : "IT") + " \u00b7 ITS HEX IS TAKEN AGAIN \u00b7 ORDER TAKEN BACK", until: _cbF() + 120 }; break; } }
+    if (o.kind === "walk") _cbClashBack();
     _cbRefresh(); return true;
+}
+function _cbClashBack() {   // a MOVE onto a hex someone now stays on (_cbPlanSq), after a MOVE was taken back: taken back too, and so on down the line
+    for (let again = true; again;) { again = false; for (const w of _cb.orders) { if (w.kind !== "walk" || !w.target || !_cbPlanClash(w)) continue; _cbDropOrder(w); again = true;
+        _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(w.f) : "IT") + " \u00b7 ITS HEX IS TAKEN AGAIN \u00b7 ORDER TAKEN BACK", until: _cbF() + 120 }; break; } }
+}
+// RESET (the owner, 2026-12-06: "there should also be a reset button above each follower's roster card, allowing you to redo what they do, and their move gets put last in the queue of all the
+// moves of the turn, in which it should always be whichever gets ordered first gets performed first"): in your planning, all of f's that can be taken back one by one is taken back at once,
+// the newest first (its orders, cardBattleUnorder's way, and the tactic cards placed on it, cardBattleTcRefund's: a card that gave it a second order after that order), the energy and the
+// cards to where they came from; f is shown, to be ordered anew, and an order given now is the queue's last, the queue playing in the order given (cardBattleEndTurn). Energy attached
+// to it stays (nothing takes that back one by one either). Its button: js/cardfan.js, above its plate. True when something was taken back
+function cardBattleResetUnit(f) {
+    if (!planOn() || _cb.playing || !_cb.turn || _cb.turn.who !== "you" || !f || !_cbHasBack(f)) return false;
+    let walked = false, n = 0;
+    for (let guard = 64; guard > 0; guard--) {   // (each step the newest of its: _cbSeq stamps each order and each tactic card placed)
+        const r = cardBattleTcPlaced(f).length ? _cb.tcPlaced.filter(q => q.f === f && !q.used).pop() : null, mine = _cb.orders.filter(o => o.f === f), o = mine.length ? mine[mine.length - 1] : null;
+        if (r && (!o || r.ord === o || (r.at || 0) > (o.at || 0)) && cardBattleTcRefund(f, r.id)) { n++; continue; }   // (a tactic card, with the order it gave if it gave one: back to the hand)
+        if (o) { if (o.kind === "walk") walked = true; _cbDropOrder(o); n++; continue; }   // (an order: its energy and card back)
+        if (r && cardBattleTcRefund(f, r.id)) { n++; continue; }
+        break;
+    }
+    if (walked) _cbClashBack();
+    if (!n) return false;
+    _cb.popPick = f; if (typeof cubeOpenSet === "function") cubeOpenSet(false);
+    _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 RESET \u00b7 ITS NEXT ORDER GOES LAST", until: _cbF() + 120 }; _cbRefresh(); return true;
 }
 function _cbDropOrder(o) {   // an order taken out of the plan: its energy and its card back, its action point its own again
     const i = _cb.orders.indexOf(o); if (i < 0) return; _cb.orders.splice(i, 1); const f = o.f; _cbEnRefund(f, o.paid); if (o.free2) f._cbFree2 = (f._cbFree2 || 0) + 1; if (o.tc) _cbTcBack(o.tc); if (_cb.orders.some(x => x.f === f)) _cbSecondBack(f); else _cb.acted.delete(f);   // (its second order taken back: the second action point is its own again, step 5)
@@ -2372,7 +2410,7 @@ function _cbTcPlace(f, id, target) {   // a tactic card of the hand placed on `f
             if (C.bait) { pick._cbBait = f; pick._cbBaitR = _cb.round; what = C.name + " · IT GOES FOR " + lab + " ON ITS NEXT TURN"; }   // (BAIT: _cbLure)
             ring(pick, elCol); word(pick, C.name, elCol); }
     }
-    if (keep) _cb.tcPlaced.push(keep);
+    if (keep) { keep.at = ++_cbSeq; _cb.tcPlaced.push(keep); }   // (its place among the orders and cards given this round: RESET takes the newest back first)
     instinctAction(f, "chance", id); if (_cb.cube) _cb.cube.free = false;   // (QUICK DRAW: spent by this card)
     _cb.say = { text: lab + " \u00b7 " + what, until: _cbF() + 120 }; if (!C.attack) { _cbLogAdd(_cbLogName(f) + " \u00b7 " + what, "tactic", C.fx ? { fx: C.fx } : null); cardBattleTacticPop(f, id); } _cbRefresh(); return true;   // (an attack card: its line and its symbol as its hit plays out, cardBattlePlay)
 }

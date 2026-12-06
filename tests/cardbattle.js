@@ -2224,6 +2224,38 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.play, true, 'the Mage plays it'); same(r.hand, 'heavy_blow,overcharge,block', 'out of the hand'); same(r.order, '0:2:false', 'placed at once: FOCUS on it, no order, its action point its own (step 5)');
         same(r.round2, '2:true', 'round 2 opens on you again');
     });
+    check('THE NEXT ONE AND RESET (the owner, 2026-12-06: "when you\'ve selected a move for a creature, it should automatically go to the next creature who\'s waiting for an order"; "a reset button above each follower\'s roster card, allowing you to redo what they do, and their move gets put last in the queue of all the moves of the turn, in which it should always be whichever gets ordered first gets performed first"): an order given to the one shown moves the pop-up to the next with no order (round to the top), then to one with a point still its own, else it stays; a tactic card\'s own order counts, a card without one does not, an order given to another leaves it; RESET takes back all of a follower\'s, the newest first, shows it, and its next order is the queue\'s last; the orders play in the order given', () => {
+        const r = J(`(function(){ const o = {}; const { f, a } = __deck(3), g = followers[1], h = followers[2], q = () => cardBattleOrders().map(x => followers.indexOf(x.f)).join(' ');
+            for (const u of followers) { __nextTo(u, a); u._cbExtra = 0; u._cbSpeedPt = false; __enSet(u, [u.element, u.element, u.element, u.element, u.element]); }
+            const sync = () => { if (typeof _cbEls !== 'undefined' && _cbEls) _cbEls.popF = _cb.popPick; }, sh = () => _cb.popPick === player ? 'Y' : followers.indexOf(_cb.popPick);
+            _cb.popPick = g; sync(); o.a = [sh()]; cardBattlePlay(g, 'basic', null, a); sync(); o.a.push(sh()); cardBattlePlay(h, 'basic', null, a); sync(); o.a.push(sh()); cardBattlePlay(f, 'basic', null, a); sync(); o.a.push(sh()); o.a = o.a.join(' '); o.q1 = q();
+            const eg = cardBattleEnergyOf(g).length, hand = _cb.en.hand.slice().sort().join();
+            o.reset = cardBattleResetUnit(g); sync(); o.r1 = [sh(), q(), _cb.acted.has(g), _cbHasBack(g), _cb.en.hand.slice().sort().join() === hand].join('|'); o.say = _cb.say && _cb.say.text;
+            cardBattlePlay(g, 'basic', null, a); o.q2 = q(); o.nobody = cardBattleResetUnit(null) + ':' + cardBattleResetUnit(player);
+            _cb.playing = true; o.whilePlaying = cardBattleResetUnit(h); _cb.playing = false;
+            cardBattleEndTurn(); o.seq = __playOut().join(' '); __toPick();
+            for (const u of followers) { __nextTo(u, a); u._cbExtra = 0; u._cbSpeedPt = false; __enSet(u, [u.element, u.element, u.element, u.element, u.element]); } _cb.tc.hand = ['heavy_blow', 'double_time', 'block']; const tc0 = _cb.tc.hand.slice().sort().join();
+            _cb.popPick = f; sync(); o.b = [];
+            o.hb = cardBattlePlay(f, 'chance', 'heavy_blow', a); sync(); o.b.push(sh());   /* (its own order: onward) */
+            o.dt = cardBattlePlay(g, 'chance', 'double_time', null); sync(); o.b.push(sh());   /* (no order: it stays) */
+            cardBattlePlay(g, 'basic', null, a); sync(); o.b.push(sh());   /* (a point still its own, but h has no order yet: h) */
+            cardBattlePlay(h, 'basic', null, a); sync(); o.b.push(sh());   /* (none without an order: the one with a point, g) */
+            _cb.popPick = h; sync(); cardBattlePlay(g, 'basic', null, a); sync(); o.b.push(sh());   /* (an order to another: the one shown stays) */
+            o.b = o.b.join(' '); o.q3 = q();
+            o.rf = cardBattleResetUnit(f); o.af = [q(), cardBattleTcPlaced(f).length, _cb.acted.has(f), _cb.tc.hand.indexOf('heavy_blow') >= 0].join('|');
+            o.rg = cardBattleResetUnit(g); o.ag = [q(), cardBattleTcPlaced(g).length, _cb.acted.has(g), g._cbExtra || 0, g._cbFree2 || 0, _cb.tc.hand.slice().sort().join() === tc0].join('|');
+            return o; })()`);
+        same(r.a, '1 2 0 0', 'the one shown after each order: the next with no order, round to the top; the last, none left, stays');
+        same(r.q1, '1 2 0', 'the queue as given');
+        same(r.reset, true, 'RESET'); same(r.r1, '1|2 0|false|false|true', 'the first one reset: shown, its order out of the queue, its action point its own, nothing left to take back, the hand as it was'); ok(/RESET/.test(r.say || ''), 'said: ' + r.say);
+        same(r.q2, '2 0 1', 'ordered again: the queue\'s last'); same(r.nobody, 'false:false', 'nobody, or the cube: nothing'); same(r.whilePlaying, false, 'not while the orders play out');
+        same(r.seq, '2 0 1', 'END TURN: played in the order given');
+        same(r.hb, true, 'HEAVY BLOW on an enemy (its basic order with it)'); same(r.dt, true, 'DOUBLE TIME on the Mage');
+        same(r.b, '1 1 2 1 2', 'a tactic card\'s order moves on, a card with none does not, a second point waits while another has no order, then is shown; an order to another leaves the one shown');
+        same(r.q3, '0 1 2 1', 'the queue');
+        same(r.rf, true, 'RESET the Brawler'); same(r.af, '1 2 1|0|false|true', 'HEAVY BLOW and its order taken back together, the card in the hand');
+        same(r.rg, true, 'RESET the Mage'); same(r.ag, '2|0|false|0|0|true', 'both its orders and DOUBLE TIME taken back (the newest first), its points as before, the hand whole');
+    });
     check('js/decks.js: the run owns the starting tactic cards; a first deck is built from what it owns; a deck takes no more than is owned nor more than its size, keeps at least one deck, names its shortfall, and a battle takes only what is owned; the save keeps the decks and the tactic cards, an old or odd record is read past, NEW GAME begins again', () => {
         const r = J(`(function(){ const o = {}; deckReset(); energyReset(); energyAdd('fire', 2); o.start = tacticOwned('block') + ':' + tacticOwned('heavy_blow') + ':' + tacticOwned('nothing') + ':' + deckList().length;
             o.ensure = deckEnsure() + ':' + deckList().length + ':' + deckActive().name + ':' + deckCount(deckActive()) + ':' + deckBattleCards().energy.join() + ':' + deckBattleCards().tactics.length;

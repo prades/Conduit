@@ -6,7 +6,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ### Build `2026-11-17hz` · branch `claude/start-game-project-HSh7Z` · thirty new tactic cards: fire, electric, ice, flux, core and BLOSSOM
 - **The ask** (the owner, 2026-12-06): "draft the next set of cards that would be for tactics with the other elements"; each card vetted one by one; DISCHARGE the owner's own; "Put them in" (`docs/TACTIC-SET-2-DRAFT.md`).
-- **What it does** (`INSTINCT-BATTLES.md` §9.20): 30 cards any follower can play, dealt by Pack 1 and Series 2 by rarity (15 Unrefined, 10 Refined, 5 Precision), sold as singles, rated by the market:
+- **What it does** (`INSTINCT-BATTLES.md` §9.22): 30 cards any follower can play, dealt by Pack 1 and Series 2 by rarity (15 Unrefined, 10 Refined, 5 Precision), sold as singles, rated by the market:
   - **Fire:** CHARGE, BREAKTHROUGH, INFERNO LASH, FLASHPOINT.
   - **Electric:** KINDLE (its own element's energy for its action point), CONDUIT, ATTUNE, STATIC FIELD, CAPACITOR, DISCHARGE (half a basic hit of elemental damage per energy on it, each in its own element; half the energy spent).
   - **Ice:** MARK, FINISH, PIERCE, STALK, SHATTER.
@@ -16,6 +16,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The agent's readings** (each in the draft's "As built"): conditional cards checked as the hit lands; who a "one ally" card picks; SWAP with the nearest ally; PHASE SWAP's second enemy the nearest; symbols borrowed (art later).
 - **The robots' side:** they play no tactic cards yet (`FACILITY-CIRCUIT.md` §4).
 - **Verified:** `tests/cardbattle.js` THE NEXT SET OF TACTIC CARDS (seven checks); the full run, 146 of 146, before main's `hw` was merged. **Not verified:** an iPad; the numbers in play.
+### Build `2026-11-17hx` · branch `claude/friendly-thompson-w581x0` · THE NEXT ONE, AND RESET
+- **The ask** (the owner, 2026-12-06): "when you've selected a move for a creature, it should automatically go to the next creature who's waiting for an order"; "a reset button above each follower's roster card, allowing you to redo what they do, and their move gets put last in the queue of all the moves of the turn, in which it should always be whichever gets ordered first gets performed first"; of the first look, "they need to be on the side. And it just needs to be a little refresh icon".
+- **What it does** (`INSTINCT-BATTLES.md` §9.19): in a card battle's planning, an order given to the follower shown moves the fan to the next follower with no order yet (round to the top; then to one with an action point left; else it stays); before, a plate tapped stayed shown. A round refresh icon at the right side of each plate with something to take back takes back all of that follower's orders and the tactic cards placed on it, the newest first, and shows it again; its next order goes last. The orders still play in the order given. The fan's cards start a little further right, clear of the icons.
+- `js/cardbattle.js` (`_cbAdvance`, `cardBattleResetUnit`, `_cbClashBack`, `_cbSeq`), `js/cardfan.js` (`_cfMayReset`, `CF_RESET_ICON`, `CARD_FAN.left`), `game.html` (the icon's look; a plate with its order dimmed part by part).
+- **The agent's, provisional** (`OPEN-QUESTIONS.md` §2-next): the second pass to a follower with a point left, RESET taking the tactic cards too, the icon's look and size, the fan's left edge, the fan only. **The robots' side:** nothing to match (the planning screen only).
+- **Tests:** `tests/cardbattle.js` (THE NEXT ONE AND RESET), `tests/cardfan.js` (the same in a real browser). Seen in pictures from a headless browser; not seen on an iPad.
+- Joined with main's `hw` (the hex floor cleared, from `claude/hex-cleanup`).
 
 ### Build `2026-11-17hw` · branch `claude/hex-cleanup` · THE HEX FLOOR CLEARED OF ITS FLOODLIGHTS, SENTRIES AND CORNER COOLING UNITS
 - **The ask** (the owner, 2026-12-06): "clean up the facility in the main hallway. There's like freaking crap everywhere"; the hex floor (`?hexfloor`), and of the question box, "Floodlight towers, Sentry turrets".
