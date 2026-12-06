@@ -30,3 +30,7 @@
 | 18 | CONTAGION | **Keep as is** |
 | 19 | CORRODE | **Keep; use SHREDDED more in the next sets** ("Use this effect more in the next sets") |
 | 20 | VIRULENCE | **Keep as is** |
+| 21 | NOXIOUS CLOUD | **Keep as is** |
+| 22 | SPLASH | **Keep as is** |
+| 23 | DRENCH | **Cut** |
+| 24 | UNDERTOW | **Keep as is** |
