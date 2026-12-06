@@ -12,6 +12,12 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: Status looks on every body, and a flash and a word when a combo lands (2026-12-06, build `2026-11-17ht`, branch `claude/friendly-thompson-w581x0`)
+- **The owner:** "should create different animations for the different status effects on the creatures to make combos more readable"; of the drafts' four layers, "Looks on the body, Combo flash + word"; the word "Names + multiplier"; "Followers too (Recommended)".
+- **Rule:** in the 3D game each status a body carries is drawn on it while it lasts (nine looks; FROZEN and DISORIENTED none), on creatures, your followers and the cube, in and out of battles. A hit that gets a status's bonus says, once it lands, the combo's name and its bonus as the rule has it (CONDUCTS, CHILLS, SEEPS ×1.25; SEARS ×1.25; SHATTER +40%; FESTERS ×1.5; CONTAGION), and its creature flashes in the combo's colour. Drawing only: no rule or number changed.
+- **Not picked:** the icons with the turns left; the card's word before you play it. **The agent's, provisional:** the looks' shapes, sizes and colours, the word's size and timings, the 3D game only.
+- **Canonical:** `EFFECTS.md` §3b; `OPEN-QUESTIONS.md` §2-status. **Code:** `view3d/statuses.js`, `js/combat.js`, `js/damage.js`, `js/helpers.js`, `js/cards.js`, `js/cardbattle.js`. **Status:** implemented; verified by `tests/statuslooks.js`.
+
 ## DECISION: Build hq's open questions answered; a Mage walks toward a flask it cannot see (2026-12-06, build `2026-11-17hs`, branch `claude/friendly-thompson-w581x0`)
 - **The owner:** "Keep BATTLE · 3"; "No battle from the blast"; "Leave it out" (the acid flask in a battle); "Walk toward it" (a flask out of the Mage's sight); "Keep: never charges"; the timings "Keep as is".
 - **Rule:** a Mage's basic card on an explosive flask it cannot shoot from its square is its order, and its turn is the walk toward a square it can shoot it from (MOVE NOW, ATTACK LATER, `CARD-BATTLES.md` §2.39), its card ready again next round. The rest as built in `hq`.

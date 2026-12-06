@@ -865,7 +865,7 @@ function equipTacticOut(source, target, amount) {   // a wearer's blow on an ene
     if ((t = equipTactic(source, "flanker")) && typeof followers !== "undefined" && typeof followerNextTo === "function") { const sx = source.x - target.x, sy = source.y - target.y;
         for (const g of followers) if (g && g !== source && !g.dead && g.health > 0 && (g.x - target.x) * sx + (g.y - target.y) * sy < 0 && followerNextTo(g, target, Math.hypot(g.x - target.x, g.y - target.y))) { m += t.bonus; break; } }
     if ((t = equipTactic(source, "follow_up"))) { const h = target._tacHits; if (h && h.k === _equipTacticKey() && h.by.some(g => g !== source)) m += t.bonus; }
-    if ((t = equipTactic(source, "shatter")) && (target.slowed > 0 || target.stunned > 0)) m += t.bonus;
+    if ((t = equipTactic(source, "shatter")) && (target.slowed > 0 || target.stunned > 0)) { m += t.bonus; if (typeof statusComboNote === "function") statusComboNote(target, "shatter", t.bonus); }   // (A COMBO: js/combat.js)
     if ((t = equipTactic(source, "berserk")) && source.maxHealth > 0) m += t.max * Math.max(0, Math.min(1, 1 - source.health / source.maxHealth));
     if ((t = equipTactic(source, "glass_cannon"))) m += t.bonus;
     if ((t = equipTactic(source, "gambler"))) m *= Math.random() < t.chance ? t.high : t.low;

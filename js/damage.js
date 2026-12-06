@@ -231,8 +231,8 @@ function dmgApply(target, amount, source, element, hit) {
     _dmgWords(target, ptype, pm, elem > 0 ? el : null, em);
     // THE STATUSES ON WHAT A HIT DOES (js/combat.js; docs/COMBAT.md §6), after the words (a weakness's words, not a status's): BURNED, the physical part of a Slashing, Piercing or Crushing hit
     // ×BURN_PHYSICAL.mult; SOAKED, the electric, toxic or ice part ×SOAKED.extra (js/combat.js soakedMult; a player's weapon of one of them: the whole hit, as the triangle is). Inside the cap; a bonus to the battle view (dmgBaseShare).
-    if (phys > 0 && target.burning > 0 && typeof BURN_PHYSICAL !== "undefined" && BURN_PHYSICAL.types.indexOf(ptype) >= 0) pm *= BURN_PHYSICAL.mult;
-    { const sk = typeof soakedMult === "function" ? soakedMult(target, el) : 1; if (sk !== 1) { if (elem > 0 && !bare) em *= sk; if (player && phys > 0) whole *= sk; } }
+    if (phys > 0 && target.burning > 0 && typeof BURN_PHYSICAL !== "undefined" && BURN_PHYSICAL.types.indexOf(ptype) >= 0) { pm *= BURN_PHYSICAL.mult; if (typeof statusComboNote === "function") statusComboNote(target, "sears"); }   // (A COMBO: said if the hit lands, js/combat.js)
+    { const sk = typeof soakedMult === "function" ? soakedMult(target, el) : 1; if (sk !== 1) { if (elem > 0 && !bare) em *= sk; if (player && phys > 0) whole *= sk; if (((elem > 0 && !bare) || (player && phys > 0)) && typeof statusComboNote === "function") statusComboNote(target, STATUS_COMBO_SOAK[el]); } }
     const total = Math.min((phys * pm + elem * em) * whole, (phys + elem) * DMG_ADV_CAP) * opp, base = (phys * Math.min(pm, 1) + elem * emBase) * wholeBase;
     dmgBaseShare = total > 1e-9 && base < total - 1e-9 ? Math.max(0, base / total) : 1;
     return total;

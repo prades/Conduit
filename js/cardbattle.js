@@ -1080,7 +1080,7 @@ function cardBattleNumbers() {
         if (!Number.isFinite(base[0]) || !Number.isFinite(base[1])) continue;
         if (!n) {   // a word: it rises from where it was said and fades
             const age = (t._cbAge = (t._cbAge || 0) + 1); ctx.globalAlpha = Math.min(1, t.life / 30);
-            if (t._cbBig) { const sw = age < 8 ? 0.5 + age * 0.09 : age < 14 ? 1.22 - (age - 8) * 0.037 : 1; _cbText(t.text, base[0], base[1] - 20 * k - age * 0.45 * k, t.size * k * sw, t.color, k); continue; }   /* (a kill's experience: large, swelling as it comes out of the fallen one) */
+            if (t._cbBig) { const sw = age < 8 ? 0.5 + age * 0.09 : age < 14 ? 1.22 - (age - 8) * 0.037 : 1, by = base[1] - (t._combo ? 86 : 20) * k - age * 0.45 * k - (t._comboRow || 0) * t.size * 1.9 * k; _cbText(t.text, base[0], by, t.size * k * sw, t.color, k); if (t.sub) _cbText(t.sub, base[0], by + t.size * 1.0 * k * sw, t.size * 0.6 * k * sw, "#ffffff", k); continue; }   // (A COMBO's word, over its creature's bar: under it, which status met what: js/combat.js statusComboSay)   /* (a kill's experience: large, swelling as it comes out of the fallen one) */
             if (t.text === "MISS") { const sw = age < 8 ? 0.5 + age * 0.09 : age < 14 ? 1.22 - (age - 8) * 0.037 : 1; _cbText(t.text, base[0], base[1] + 2 * k - age * 0.3 * k, N.miss * k * sw, "#ffffff", k); continue; }   /* (a miss: large and white, swelling as it comes, so it is not lost among the numbers) */
             _cbText(t.text, base[0], base[1] + 22 * k - age * 0.3 * k, (t.size || 12) * N.word * k, t.color || "#fff", k); continue;   /* (over the creature's feet, under where a number pops: higher up it lay under an enemy's health bar and was not read) */   // (above where a number pops, so the two do not overlap)
         }
@@ -2267,7 +2267,7 @@ function _cbTcPlace(f, id, target) {   // a tactic card of the hand placed on `f
         what = C.name + " \u00b7 " + n + (n === 1 ? " ENEMY" : " ENEMIES");
     } else if (pick) {   // a card on one enemy
         if (C.linger) { let n = 0; for (const k of _CB_HARM) if (pick[k] > 0) { pick[k] += N * C.linger; n++; } what = "LINGER \u00b7 " + n + (n === 1 ? " STATUS" : " STATUSES") + " A TURN LONGER"; word(pick, "LINGER", elCol); }
-        if (C.contagion) { let n = 0; for (const e of live) if (e !== pick && _cbHexDist(e, pick) <= 1) { _cbTcStatus(e, "poison", C.turns); n++; } what = "CONTAGION \u00b7 " + n + (n === 1 ? " ENEMY" : " ENEMIES") + " POISONED"; }
+        if (C.contagion) { let n = 0; for (const e of live) if (e !== pick && _cbHexDist(e, pick) <= 1) { _cbTcStatus(e, "poison", C.turns); n++; if (typeof statusComboSay === "function") statusComboSay(e, "contagion"); } what = "CONTAGION \u00b7 " + n + (n === 1 ? " ENEMY" : " ENEMIES") + " POISONED"; }
         if (C.line) { const d = Math.atan2(pick.y - f.y, pick.x - f.x); let n = 0; for (const e of live) { const a = Math.atan2(e.y - f.y, e.x - f.x), da = Math.abs(((a - d + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI); if (e === pick || (_cbHexDist(f, e) <= C.line && da <= Math.PI / 6)) { n++; _cbTcStatus(e, C.status, C.turns); cardBattlePush(e, e.x - f.x, e.y - f.y, C.push); ring(e, elCol); } } what = C.name + " \u00b7 " + n + (n === 1 ? " ENEMY" : " ENEMIES"); }
         else { if (C.status) _cbTcStatus(pick, C.status, C.turns); if (C.pull) { const s = _cbSq(f); cardBattlePull(pick, s[0], s[1], C.pull); } ring(pick, elCol); word(pick, C.name, elCol); }
     }

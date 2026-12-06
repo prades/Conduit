@@ -168,6 +168,7 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     if (typeof cardBattleOutside === "function" && cardBattleOutside(target, source)) return;   // CARD BATTLES: nor one of yours on a creature outside the battle (js/cardbattle.js §2.52)
     if (typeof cardBattleHit === "function" && cardBattleHit(target, source)) return;   // CARD BATTLES: a creature hitting you or yours starts a battle where you stand, and that blow does not land (js/cardbattle.js §2.35)   // fixed: a set amount (a Kinetic Launcher's thrown follower, js/techabilities.js): no defense, bond or perk changes it; the cap still holds. hit: what the hit is (js/damage.js): its two parts meet the target's row and the element triangle
     if (!target || target.dead) return;
+    if (target._comboPend) target._comboPend = 0;   // (A COMBO: this hit's own, marked below where its bonus is; said once it lands, statusComboLand: js/combat.js)
     if (target.isHazardTarget) { if (typeof hazardTargetHit === "function") hazardTargetHit(target); return; }   // a flask locked as a target (js/hazards.js): whatever hits it sets it off
     // A recruit walking to the Crystal takes NOTHING, from anyone or anything.
     //
@@ -226,7 +227,7 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     // (a burn's or a pool's tick, a reflected hit, a card's echo).
     let _share = 1;   // (the hit's part with no bonus in it, js/damage.js dmgBaseShare: the battle view lands the rest second, js/battleview.js)
     if (hit && !fixed && !isReflected && typeof dmgApply === "function") { amount = dmgApply(target, amount, source, element, hit); if (typeof dmgBaseShare === "number") _share = dmgBaseShare; }
-    else { const _el = element || (source && source.element); if (_el && target.element) amount *= getElementMultiplier(_el, target.element); if (!fixed && !isReflected && typeof soakedMult === "function") amount *= soakedMult(target, _el); }   // (SOAKED: a plain electric, toxic or ice hit, all of it, js/combat.js)
+    else { const _el = element || (source && source.element); if (_el && target.element) amount *= getElementMultiplier(_el, target.element); if (!fixed && !isReflected && typeof soakedMult === "function") { const _sk = soakedMult(target, _el); if (_sk !== 1) { amount *= _sk; if (typeof statusComboNote === "function") statusComboNote(target, STATUS_COMBO_SOAK[_el]); } } }   // (SOAKED: a plain electric, toxic or ice hit, all of it, js/combat.js)
     if (target.untargetable) return;   // underground: nothing reaches it
     if (target._consume && typeof consumeGuard === "function") amount = consumeGuard(target, amount);   // (SUNDEW holding a catch: 75% less, js/elements.js)
     if (target.curled > 0 && typeof rolyTaken === "function") amount = rolyTaken(target, amount);   // (a roly-poly curled into its wheel: x0.3, js/rolypoly.js; build 2026-11-13aa)
@@ -235,7 +236,7 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     if (source && source.cards && !isReflected && typeof equipTacticOut === "function") amount = equipTacticOut(source, target, amount);   // (the TACTIC cards on a wearer's blow: FLANKER, FOLLOW-UP, SHATTER, BERSERK, GLASS CANNON, GAMBLER)
     if (source && source._braced && !isReflected && typeof equipTacticBraced === "function") amount *= equipTacticBraced(source, target);   // (BRACED: its next attack after a block)
     if (source && source._cbFocus > 1 && typeof cardBattleFocus === "function") amount *= cardBattleFocus(source, target);   // (FOCUS: its next attack, twice)
-    if (_cm) { if (_cm.mult > 0) amount *= _cm.mult; if (_cm.breaks && target._cbBlock) { target._cbBlock = false; if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: target.x, y: target.y, text: "GUARD BROKEN", color: "#ffb347", size: 13, life: 50, vy: -0.04 }); } }
+    if (_cm) { if (_cm.mult > 0) amount *= _cm.mult; if (_cm.cond === "status" && _cm.mult > 1 && typeof statusComboNote === "function") statusComboNote(target, "festers", _cm.mult); if (_cm.breaks && target._cbBlock) { target._cbBlock = false; if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: target.x, y: target.y, text: "GUARD BROKEN", color: "#ffb347", size: 13, life: 50, vy: -0.04 }); } }
     if (target._cbBlock && (target._cbPerfect || target._cbCounter) && typeof cardBattleGuard === "function") { amount = cardBattleGuard(target, source, amount); if (!(amount > 0)) return; }   // (PERFECT BLOCK: the blow does nothing; COUNTER: its striker is hit back)
     { const _a0 = amount;
       if (target._guardUntil > 0 && typeof shellGuardCut === "function") amount = shellGuardCut(target, amount);   // (the Hammer Slug's SHELL GUARD: less while it braces, js/evolution.js; build 2026-11-09c)
@@ -286,6 +287,7 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     if (target.jellyShield && dmg > 0 && typeof jellyShieldTake === "function") dmg = jellyShieldTake(target, dmg, source);   // the Jelly Ram's shield takes it first (js/elements.js)
     const _before = target.health;
     target.health -= dmg;
+    if (target._comboPend && dmg > 0 && typeof statusComboLand === "function") statusComboLand(target, source);   // (A COMBO landed: its word and its flash, js/combat.js)
     if (typeof noteHit === "function") noteHit(target, _before);   // the bar's pale segment shows the hit's size (js/combat.js)
     if (dmg > 0 && target.speciesName === "rolypoly" && typeof rolyAfterHit === "function") rolyAfterHit(target);   // a hit that leaves a roly-poly under half its health curls it up (js/rolypoly.js)
     if (source && !isReflected && dmg > 0 && source.element === "blossom" && typeof elementMend === "function") elementMend(source);   // BLOOM's MEND: the most hurt of yours nearby is healed a little (js/elements.js)
