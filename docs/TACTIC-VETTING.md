@@ -1,6 +1,6 @@
 # The tactic cards vetted, one by one (the owner, 2026-12-06)
 
-- **What this is:** the owner's call on each of the 31 tactic cards in the game (build `2026-11-17hl`), asked card by card at their word: "Prompt cards one by one from what we've made add skip button and option overrule or addition effect of each card". Each answer is quoted. **Decided, nothing built**: the changes are built once the list is done.
+- **What this is:** the owner's call on each of the 31 tactic cards in the game (build `2026-11-17hl`), asked card by card at their word: "Prompt cards one by one from what we've made add skip button and option overrule or addition effect of each card". Each answer is quoted. **Decided; to be built** ("Build them", 2026-12-06): a cut card a player already owns is paid back in shards at its sale value (the agent's, said in the question).
 - The cards' current text is the game's (`js/cardbattle.js` CARD_CHANCE, `js/decks.js`).
 
 ## Rules that come out of it
@@ -40,10 +40,10 @@
 | 28 | ELEMENTAL BLOCK | **Keep as is** |
 | 29 | TIDAL SURGE | **Keep as is** |
 | 30 | ADRENALINE | **Keep as is** |
-| 31 | DOUBLE TIME | **Keep; added: an attack that charges up goes off at once with it** ("This counts for cards that charge up, it's automatic with this card"; *the agent's reading*; *to settle:* in the Instinct game no attack charges today) |
+| 31 | DOUBLE TIME | **Keep; added: its second order costs no energy** ("This counts for cards that charge up, it's automatic with this card"; asked what that means where nothing charges: "Second order free") |
 
 ## The tally
 - **Kept as is:** 23 (1, 3, 5, 6, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18, 20, 21, 22, 24, 25, 26, 28, 29, 30), and 2 and 4 with the class-card rule.
 - **Cut:** 3 (12 REDRAW, 23 DRENCH, 27 BACKWASH).
-- **Changed:** QUICK STEP (7) now gives one action point; DOUBLE TIME (31) also fires a charging attack at once; CORRODE (19) kept, its SHREDDED to be used more in the next sets; the class cards (2 to 13) free for their class and +1 energy for any other.
+- **Changed:** QUICK STEP (7) now gives one action point; DOUBLE TIME (31)'s second order costs no energy; CORRODE (19) kept, its SHREDDED to be used more in the next sets; the class cards (2 to 13) free for their class and +1 energy for any other.
 - **Skipped:** none.
