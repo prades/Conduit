@@ -99,3 +99,7 @@
 | X4 | DECOY | **Cut** |
 | X5 | VOID PULL | **Keep** |
 | X6 | PHASE SWAP | **Keep** |
+| C1 | SHIELD WALL | **Keep** |
+| C2 | HOLD THE LINE | **Cut** |
+| C3 | INTERCEPT | **Keep** |
+| C4 | QUAKE | **Keep** |
