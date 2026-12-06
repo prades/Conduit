@@ -38,9 +38,14 @@ Built after stage 1 (§1 to §2a). The owner's answers, with what each means:
 6. **A decisive win counts up to 1.5×** ("Up to 1.5x"): a flawless win (the squad near full health, few rounds) moves cards up to half again as much as a narrow one. *The agent's reading for the measure:* the squad's health left and the rounds taken, provisional.
 7. **The ticker** ("Price graph, Top movers, A ticker tape"): each card's price over its last battles as a small line on its INFO; the shop's biggest risers and fallers; a scrolling line of prices across the top of the card shop.
 
+### Stage 2, the interview's second part (2026-12-06, two question boxes)
+- **No per-card measuring: a broad score for the battle, shared by the cards played** (the owner: "Some cards are only for like drawing cards and stuff. I think so maybe not so personalized just a broad score across the deck"; asked which cards: "Cards played"). Every card played in a battle gets the same share of its score (the result, how decisive, the opponent's strength). *Supersedes* item 5's "half by what each card did"; item 1's "what it did" goes with it.
+- **The robots' background battles are a quick roll** ("Quick roll"; passed over: a real battle played unseen): every 3 minutes two robots picked at random, the winner rolled from their ratings (the chance E of §2), no battle played.
+- **Their results are news** ("In the ticker, A standings board"): "ICE CARRIER BEAT FIRE CARRIER" on the shop's ticker; **a standings board at the Circuit** ("At the Circuit"), its robots ranked by rating.
+- **A new set's cards start with hype** ("Hype, then settle"; "+20%, fades"): 20% above base, the hype fading over their first 20 battles as their record takes over.
+
 ## 3. Open
 - The numbers (K 10, the bounds, 0.2% decay, 1.5× decisive) after play.
-- How a card's impact is measured for each kind of card (an attack's damage, a block's damage stopped, a status's turns): the agent drafts it with stage 2.
 - When the robots play by your rules (`FACILITY-CIRCUIT.md` §4, stage C), their cards count too.
 - Whether the cube's class's rating is shown anywhere (it is kept and moved, not shown: §4).
 
