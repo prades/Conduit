@@ -34,3 +34,7 @@
 | 22 | SPLASH | **Keep as is** |
 | 23 | DRENCH | **Cut** |
 | 24 | UNDERTOW | **Keep as is** |
+| 25 | WASH AWAY | **Keep as is** |
+| 26 | RIPTIDE | **Keep as is** |
+| 27 | BACKWASH | **Cut** |
+| 28 | ELEMENTAL BLOCK | **Keep as is** |
