@@ -93,7 +93,8 @@ function followerInfo(a) {
     const ev = typeof evolvedDef === "function" ? evolvedDef(a) : null, role = a.role === "hybrid" ? "brawler" : a.role, r = ROLE_INFO[role] || ROLE_INFO.brawler;
     const ps = typeof PLAY_STYLES !== "undefined" ? (PLAY_STYLES.find(p => p.id === a.playStyle) || PLAY_STYLES[1]) : null;
     const title = typeof unitTypeLabel === "function" ? unitTypeLabel(a) : _uiLabel(a.element) + " " + r.label;
-    const out = { kind: "follower", unit: a, title, sub: _uiLabel(a.element) + " · LV " + (a.level || 1) + (ev ? " · EVOLVED" : ""), color: _uiColour(a.element), attacks: [], jobs: [], stats: [] };
+    const fk = typeof marketFormKey === "function" ? marketFormKey(a) : null;   // (THE CARD MARKET: its form's rating, in the line under its name)
+    const out = { kind: "follower", unit: a, title, sub: _uiLabel(a.element) + " · LV " + (a.level || 1) + (ev ? " · EVOLVED" : "") + (fk ? " · RATED " + Math.round(marketRating(fk)) : ""), color: _uiColour(a.element), attacks: [], jobs: [], stats: [] };
     // ATTACKS
     out.attacks.push({ h: "ATTACK STYLE · " + r.label, note: r.text, rows: ps ? [["PLAY STYLE", ps.label + " (" + ps.blurb.toLowerCase() + ")"], ["ENGAGE REACH", _uiX(ps.reach) + " its usual"]] : [] });
     { const mainName = ev && (ev.shot || ev.hit); if (mainName && SHOT_INFO[mainName]) out.attacks.push({ h: "MAIN ATTACK · " + mainName, note: ev.name, rows: SHOT_INFO[mainName]() }); }
@@ -135,6 +136,7 @@ function followerInfo(a) {
     if (u) out.attacks.push({ h: "ULTIMATE · " + u.name.toUpperCase(), note: (u.desc || u.name) + ". When it is fully charged, tap ULTIMATE on its squad card (or double-tap the follower).", rows: typeof a.ultimateCharge === "number" ? [["CHARGE", Math.round(Math.min(100, a.ultimateCharge)) + "%"]] : [] });
     else if (typeof followerUltLocked === "function" && followerUltLocked(a)) out.attacks.push({ h: "ULTIMATE · " + FORM_ULTIMATES[a.evolved].name.toUpperCase() + " · LOCKED", note: "It needs " + ENERGY.ultNeeds + " energy cards, of any element, in its ENERGY slots (the roster) to use it.", rows: [] });   // (ENERGY CARDS, js/energy.js)
     else if (typeof followerUltPending === "function" && followerUltPending(a)) out.attacks.push({ h: "ULTIMATE · NOT DESIGNED YET", note: "The " + (ev ? ev.name : "form") + " has no Ultimate of its own yet: none until it is designed.", rows: [] });   // (flagged: the owner, 2026-11-09)
+    { const mk = _uiMarket(a, altIds, u); if (mk) out.attacks.push(mk); }   // THE CARD MARKET: its form's rating and its attack cards' (js/cardmarket.js)
     if (ev && typeof energyPower === "function" && !(typeof energySacrificeOn === "function" && energySacrificeOn())) { const own = energyOwn(a), hy = energyHybrids(a).length, P = ENERGY.power;   // (EVOLVING BY SACRIFICE: no slots, no power from them)   // ELEMENTAL POWER (js/energy.js, build 2026-11-13y)
         out.attacks.push({ h: energyLabel(a.element) + " POWER · " + Math.round(energyPower(a) * 100) + "%", note: "The elemental part of its everyday hits and its moves, from its energy cards of its own element (" + own + " now): none " + Math.round(P[0] * 100) + "%, one " + Math.round(P[1] * 100) + "%, two " + Math.round(P[2] * 100) + "%, three " + Math.round(P[3] * 100) + "%. Not its Ultimate." + (hy ? " Its " + hy + " card" + (hy > 1 ? "s" : "") + " of another element open" + (hy > 1 ? "" : "s") + " attacks and add" + (hy > 1 ? "" : "s") + " no power." : ""), rows: [] }); }
     // JOBS: the squad, or a room it holds (js/party.js)
@@ -150,6 +152,14 @@ function followerInfo(a) {
     return out;
 }
 
+// THE CARD MARKET (docs/CARD-MARKET.md, js/cardmarket.js): its form's rating and record (W-L), and each of its attack cards' (BASIC, each second attack, its ULTIMATE), as the card battles have rated them
+function _uiMarket(a, altIds, u) {
+    if (typeof marketFormKey !== "function" || !a || a.isClone) return null; const fk = marketFormKey(a); if (!fk) return null;
+    const rows = [["FORM", marketLine(fk)], ["BASIC", marketLine(marketAttackKey(a, "basic", null))]];
+    for (const id of altIds || []) if (typeof MOVES !== "undefined" && MOVES[id]) rows.push([MOVES[id].name, marketLine(marketAttackKey(a, "move", id))]);
+    if (u) rows.push(["ULTIMATE · " + String(u.name).toUpperCase(), marketLine(marketAttackKey(a, "ult", null))]);
+    return { h: "CARD MARKET · RATED " + Math.round(marketRating(fk)), note: "Its form and its attack cards, rated by the card battles: everyone starts at 1000, a win moves them up and a loss down (more against a stronger side). W-L: battles won and lost.", rows };
+}
 // A clone TYPE (a species and class), from a Clone Bay card: what the clone does, its job, its numbers and its price.
 function cloneTypeInfo(species, cls) {
     const S = SPECIES[species], d = (typeof getClassDef === "function" ? getClassDef(S, cls) : S[cls]) || S.scout;

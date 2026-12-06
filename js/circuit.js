@@ -13,6 +13,7 @@
 //   R2 · THE CHALLENGE      Carriers stand on the hexagon floor (only with ?hexfloor); a tap on one asks CHALLENGE?; challenged, its forms pop out in front of it (its capsules going dark) and
 //                           a card battle begins. WON (every form down): a booster pack opened free, the robot beaten. LOST or RUN: its forms go back into it, nothing lost.
 //                           Its forms take no turn yet (R3: their attacks on your squad): their turn passes, said WAITS.
+//                           THE CARD MARKET (docs/CARD-MARKET.md, js/cardmarket.js): a robot is rated as a side (its forms are not rated apart): its rating and record on its CHALLENGE? card.
 // Every number, place, form and level here is the agent's, provisional.
 
 const CIRCUIT = {
@@ -231,7 +232,7 @@ function circuitPrompt(r) {
     if (!r) { _ci.el.classList.remove("open"); return true; }
     const n = r.def.forms.length, names = r.def.forms.map(id => (EVOLUTIONS[id] && EVOLUTIONS[id].name || id).toUpperCase());
     _ci.el.style.setProperty("--ci", r.col);
-    _ci.el.innerHTML = "<h3>" + r.def.name + (r.beaten ? " · BEATEN" : "") + "</h3><p>SENDS OUT " + n + (n === 1 ? " FORM" : " FORMS") + " AT LEVEL " + r.def.level + ": " + names.join(", ") + (r.beaten ? "" : " · A WIN: A BOOSTER PACK") + "</p>" +
+    _ci.el.innerHTML = "<h3>" + r.def.name + (r.beaten ? " · BEATEN" : "") + "</h3><p>SENDS OUT " + n + (n === 1 ? " FORM" : " FORMS") + " AT LEVEL " + r.def.level + ": " + names.join(", ") + (r.beaten ? "" : " · A WIN: A BOOSTER PACK") + (typeof marketLine === "function" ? " · " + marketLine(marketRobotKey(r.id)) : "") + "</p>" +   /* (THE CARD MARKET: its rating and record, js/cardmarket.js) */
         '<button class="go" data-act="go" data-id="' + r.id + '">CHALLENGE</button><button data-act="no">NOT NOW</button>';
     _ci.el.classList.add("open"); return true;
 }

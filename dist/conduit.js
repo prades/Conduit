@@ -17891,6 +17891,10 @@ function shopCard(key) {
     return k === "equip" ? equipCard(key) : k === "energy" ? (typeof energyCardOf === "function" ? energyCardOf(id) : null) : k === "tactic" ? (typeof tacticCardOf === "function" ? tacticCardOf(id) : null) : null;
 }
 function shopValue(key) {
+    const b = shopBaseValue(key);
+    return b > 0 && shopKind(key) === "tactic" && typeof marketPrice === "function" ? marketPrice(key, b) : b;
+}
+function shopBaseValue(key) {
     const k = shopKind(key);
     if (k === "equip")
         return equipMarketValue(equipCard(key));
@@ -18424,6 +18428,147 @@ function deckSaveApply(o) {
         cubeLoadoutApply(o.options);
     if (typeof formationApply === "function")
         formationApply(o.formations);
+}
+;
+/* js/cardmarket.js */
+const CARD_MARKET = {
+    start: 1000,
+    k: 10,
+    scale: 400,
+    low: 0.5, high: 2,
+    log: 200,
+    most: 100000,
+};
+let _mk = { r: {}, rec: {}, log: [], seen: null, used: null, n: 0 };
+function marketReset() { _mk = { r: {}, rec: {}, log: [], seen: null, used: null, n: 0 }; }
+function _mkOk(v) { return typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= CARD_MARKET.most; }
+function marketRating(key) { const v = _mk.r[key]; return _mkOk(v) ? v : CARD_MARKET.start; }
+function marketRecord(key) { const o = _mk.rec[key]; return { w: o && o.w > 0 ? o.w | 0 : 0, l: o && o.l > 0 ? o.l | 0 : 0 }; }
+function marketRated(key) { return _mkOk(_mk.r[key]); }
+function marketExpected(yours, theirs) { return 1 / (1 + Math.pow(10, (theirs - yours) / CARD_MARKET.scale)); }
+function marketDelta(S, E) { return CARD_MARKET.k * (S - E); }
+function _mkRound(v) { return Math.round(v * 100) / 100; }
+function _mkMean(keys) { if (!keys.length)
+    return CARD_MARKET.start; let s = 0; for (const k of keys)
+    s += marketRating(k); return s / keys.length; }
+function marketFormKey(f) { if (!f)
+    return null; if (f.evolved)
+    return "form:" + f.evolved; return "form:base:" + (f.element || "none") + ":" + (f.role === "hybrid" ? "brawler" : f.role || "brawler"); }
+function marketAttackKey(f, kind, id) { const fk = marketFormKey(f); if (!fk || (kind !== "basic" && kind !== "move" && kind !== "ult"))
+    return null; return "atk:" + fk.slice(5) + ":" + (kind === "move" ? "move:" + id : kind); }
+function marketTacticKey(id) { return id && id !== "shuffle" ? (typeof deckKeyTactic === "function" ? deckKeyTactic(id) : "tactic:" + id) : null; }
+function marketClassKey(cls) { return cls ? "class:" + cls : null; }
+function marketRobotKey(id) { return id ? "robot:" + id : null; }
+function marketWildKey(a) { if (!a)
+    return null; if (a.bossId)
+    return "wild:boss:" + a.bossId; return "wild:" + (a.speciesName || "creature") + ":" + (a.className || "any"); }
+function marketBattleBegin() { _mk.used = new Map(); }
+function marketUse(key, n) {
+    if (!key || !_mk.used)
+        return;
+    const c = (_mk.used.get(key) || 0) + (n === undefined ? 1 : n);
+    if (c > 0)
+        _mk.used.set(key, c);
+    else
+        _mk.used.delete(key);
+}
+function marketUsed() { return _mk.used ? [..._mk.used.keys()] : []; }
+function _mkMove(key, d, S) {
+    _mk.r[key] = _mkRound(marketRating(key) + d);
+    const o = marketRecord(key);
+    if (S === 1)
+        o.w++;
+    else if (S === 0)
+        o.l++;
+    _mk.rec[key] = o;
+}
+function marketBattleEnd(b) {
+    _mk.used = null;
+    if (!b || ["win", "loss", "run"].indexOf(b.result) < 0)
+        return null;
+    const uniq = a => [...new Set((a || []).filter(k => typeof k === "string" && k))];
+    const mine = uniq((b.forms || []).concat(b.cls ? [b.cls] : [])), theirs = b.robot ? [b.robot] : uniq(b.wild), cards = uniq(b.cards);
+    if (!mine.length && !cards.length)
+        return null;
+    const yours = _mkMean(mine), them = _mkMean(theirs), all = uniq(mine.concat(cards, theirs)), before = {};
+    for (const k of all)
+        before[k] = marketRating(k);
+    const e = { n: ++_mk.n, t: Date.now ? Date.now() : 0, result: b.result, forms: mine.filter(k => k !== b.cls), cls: b.cls || null, robot: b.robot || null, wild: b.robot ? [] : theirs, cards, yours: _mkRound(yours), theirs: _mkRound(them), before, after: before };
+    if (b.result !== "run") {
+        const S = b.result === "win" ? 1 : 0, E = marketExpected(yours, them), d = marketDelta(S, E);
+        for (const k of uniq(mine.concat(cards)))
+            _mkMove(k, d, S);
+        for (const k of theirs)
+            if (mine.indexOf(k) < 0 && cards.indexOf(k) < 0)
+                _mkMove(k, -d, 1 - S);
+        e.e = _mkRound(E);
+        e.d = _mkRound(d);
+        e.after = {};
+        for (const k of all)
+            e.after[k] = marketRating(k);
+    }
+    _mk.log.push(e);
+    if (_mk.log.length > CARD_MARKET.log)
+        _mk.log.splice(0, _mk.log.length - CARD_MARKET.log);
+    return e;
+}
+function marketLog() { return _mk.log.slice(); }
+function marketPrice(key, base) {
+    if (!(base > 0))
+        return 0;
+    if (!marketRated(key))
+        return base;
+    const p = Math.round(base * marketRating(key) / CARD_MARKET.start);
+    return Math.max(Math.round(base * CARD_MARKET.low), Math.min(Math.round(base * CARD_MARKET.high), p));
+}
+function marketSeenPrice(key) { const v = _mk.seen && _mk.seen[key]; return v > 0 ? v : 0; }
+function marketArrow(key, now) { const was = marketSeenPrice(key); return !was || !(now > 0) || now === was ? 0 : now > was ? 1 : -1; }
+function marketShopSeen(keys) {
+    if (!Array.isArray(keys) || typeof shopValue !== "function")
+        return 0;
+    const o = {};
+    let n = 0;
+    for (const k of keys) {
+        const v = shopValue(k);
+        if (v > 0) {
+            o[k] = v;
+            n++;
+        }
+    }
+    _mk.seen = o;
+    return n;
+}
+function marketPricedKeys() { return typeof tacticIds === "function" ? tacticIds().filter(id => typeof tacticIs !== "function" || tacticIs(id)).map(marketTacticKey).filter(Boolean) : []; }
+function marketLine(key) { const r = marketRecord(key); return "RATED " + Math.round(marketRating(key)) + " · " + r.w + "-" + r.l; }
+function marketSaveCollect() { return { v: 1, r: Object.assign({}, _mk.r), rec: JSON.parse(JSON.stringify(_mk.rec)), log: _mk.log.slice(-CARD_MARKET.log), seen: _mk.seen ? Object.assign({}, _mk.seen) : null, n: _mk.n }; }
+function marketSaveApply(o) {
+    marketReset();
+    if (!o || typeof o !== "object" || o.v !== 1)
+        return false;
+    const plain = x => !!x && typeof x === "object" && !Array.isArray(x);
+    if (plain(o.r))
+        for (const k in o.r)
+            if (typeof k === "string" && _mkOk(o.r[k]))
+                _mk.r[k] = o.r[k];
+    if (plain(o.rec))
+        for (const k in o.rec) {
+            const q = o.rec[k];
+            if (!plain(q))
+                continue;
+            const w = Number.isInteger(q.w) && q.w > 0 ? q.w : 0, l = Number.isInteger(q.l) && q.l > 0 ? q.l : 0;
+            if (w || l)
+                _mk.rec[k] = { w, l };
+        }
+    if (Array.isArray(o.log))
+        _mk.log = o.log.filter(plain).slice(-CARD_MARKET.log);
+    if (plain(o.seen)) {
+        _mk.seen = {};
+        for (const k in o.seen)
+            if (o.seen[k] > 0 && Number.isFinite(o.seen[k]))
+                _mk.seen[k] = o.seen[k];
+    }
+    _mk.n = Number.isInteger(o.n) && o.n > 0 ? o.n : _mk.log.length;
+    return true;
 }
 ;
 /* js/cardart.js */
@@ -22134,9 +22279,13 @@ function cardsOpen(opts) {
     cardsRender();
     return true;
 }
+let _cdMkVisit = false;
 function cardsClose() {
     if (_ceId)
         equipNowClose();
+    if (_cdMkVisit && typeof marketShopSeen === "function")
+        marketShopSeen(marketPricedKeys());
+    _cdMkVisit = false;
     cardsPanelOpen = false;
     _cdOpts = {};
     _cdArm = null;
@@ -22441,6 +22590,14 @@ function _cdShopSlab(key, sell) {
     const line = eq ? (equipOwns(key) ? "YOURS FOR GOOD" + (equipUsable(key) ? "" : " · NOT IN THIS RUN") : equipIsFound(key) ? "FOUND THIS RUN" : "NOT YOURS YET") + (worn ? " · WORN BY " + worn : "")
         : (kd === "energy" ? "YOU HOLD " : "YOU OWN ") + own + (deck ? " · " + deck + " IN A DECK" : "");
     s.appendChild(_cdEl("div", "cd-worn cd-shopline", line));
+    {
+        const v = shopValue(key), dir = typeof marketArrow === "function" ? marketArrow(key, v) : 0;
+        if (dir) {
+            const m = _cdEl("div", "cd-mkt " + (dir > 0 ? "up" : "down"), (dir > 0 ? "\u25b2 " : "\u25bc ") + "◆" + v + " · WAS ◆" + marketSeenPrice(key));
+            m.setAttribute("aria-label", "PRICE " + (dir > 0 ? "UP" : "DOWN") + " SINCE YOUR LAST VISIT");
+            s.appendChild(m);
+        }
+    }
     if (sell) {
         const p = shopSellPrice(key), why = shopSellWhyNot(key), k = "sell:" + key, armed = _cdArmed(k);
         s.appendChild(_cdBtn(armed ? "TAP AGAIN TO SELL" : "SELL +◆" + p, why || (armed ? "+◆" + p + " TO YOUR SHARDS" : eq ? "IT LEAVES YOUR COLLECTION" + (worn ? " · COMES OFF " + worn : "") : (shopSellable(key) < own ? shopSellable(key) + " NOT IN A DECK" : "ONE OF " + own)), "#ff8a5a", _cdTwoTaps(k, () => shopSell(key)), !!why));
@@ -22452,6 +22609,7 @@ function _cdShopSlab(key, sell) {
     return s;
 }
 function _cdShopBody(body, sec, inSheet) {
+    _cdMkVisit = true;
     if (inSheet) {
         const bar = _cdEl("div", "cd-deckbar cd-shoptabs");
         bar.appendChild(_cdEl("span", "cd-dlab", "SHOP"));
@@ -23053,7 +23211,7 @@ function _cdDecksBody(body, sec) {
         if (!d || (!tacticOwned(id) && !deckHas(ed, deckKeyTactic(id))))
             continue;
         const c = tacticCost(id), own = tacticNeedsOwn(id), el = tacticElement(id);
-        line(deckKeyTactic(id), d.name, (d.role ? "FOR " + tacticRoleLabel(id) + "S" : "ANY FOLLOWER") + " · " + (c ? "COST " + c + (own ? " (1 " + energyLabel(own) + ")" : "") : "FREE") + " · " + String(d.fx || "").replace(/\s+/g, " ").trim(), el ? energyColor(el) : "#9fb0d0");
+        line(deckKeyTactic(id), d.name, (typeof marketLine === "function" ? marketLine(deckKeyTactic(id)) + " · " : "") + (d.role ? "FOR " + tacticRoleLabel(id) + "S" : "ANY FOLLOWER") + " · " + (c ? "COST " + c + (own ? " (1 " + energyLabel(own) + ")" : "") : "FREE") + " · " + String(d.fx || "").replace(/\s+/g, " ").trim(), el ? energyColor(el) : "#9fb0d0");
     }
 }
 function equipSig(f) {
@@ -23645,7 +23803,8 @@ function followerInfo(a) {
     const ev = typeof evolvedDef === "function" ? evolvedDef(a) : null, role = a.role === "hybrid" ? "brawler" : a.role, r = ROLE_INFO[role] || ROLE_INFO.brawler;
     const ps = typeof PLAY_STYLES !== "undefined" ? (PLAY_STYLES.find(p => p.id === a.playStyle) || PLAY_STYLES[1]) : null;
     const title = typeof unitTypeLabel === "function" ? unitTypeLabel(a) : _uiLabel(a.element) + " " + r.label;
-    const out = { kind: "follower", unit: a, title, sub: _uiLabel(a.element) + " · LV " + (a.level || 1) + (ev ? " · EVOLVED" : ""), color: _uiColour(a.element), attacks: [], jobs: [], stats: [] };
+    const fk = typeof marketFormKey === "function" ? marketFormKey(a) : null;
+    const out = { kind: "follower", unit: a, title, sub: _uiLabel(a.element) + " · LV " + (a.level || 1) + (ev ? " · EVOLVED" : "") + (fk ? " · RATED " + Math.round(marketRating(fk)) : ""), color: _uiColour(a.element), attacks: [], jobs: [], stats: [] };
     out.attacks.push({ h: "ATTACK STYLE · " + r.label, note: r.text, rows: ps ? [["PLAY STYLE", ps.label + " (" + ps.blurb.toLowerCase() + ")"], ["ENGAGE REACH", _uiX(ps.reach) + " its usual"]] : [] });
     {
         const mainName = ev && (ev.shot || ev.hit);
@@ -23714,6 +23873,11 @@ function followerInfo(a) {
         out.attacks.push({ h: "ULTIMATE · " + FORM_ULTIMATES[a.evolved].name.toUpperCase() + " · LOCKED", note: "It needs " + ENERGY.ultNeeds + " energy cards, of any element, in its ENERGY slots (the roster) to use it.", rows: [] });
     else if (typeof followerUltPending === "function" && followerUltPending(a))
         out.attacks.push({ h: "ULTIMATE · NOT DESIGNED YET", note: "The " + (ev ? ev.name : "form") + " has no Ultimate of its own yet: none until it is designed.", rows: [] });
+    {
+        const mk = _uiMarket(a, altIds, u);
+        if (mk)
+            out.attacks.push(mk);
+    }
     if (ev && typeof energyPower === "function" && !(typeof energySacrificeOn === "function" && energySacrificeOn())) {
         const own = energyOwn(a), hy = energyHybrids(a).length, P = ENERGY.power;
         out.attacks.push({ h: energyLabel(a.element) + " POWER · " + Math.round(energyPower(a) * 100) + "%", note: "The elemental part of its everyday hits and its moves, from its energy cards of its own element (" + own + " now): none " + Math.round(P[0] * 100) + "%, one " + Math.round(P[1] * 100) + "%, two " + Math.round(P[2] * 100) + "%, three " + Math.round(P[3] * 100) + "%. Not its Ultimate." + (hy ? " Its " + hy + " card" + (hy > 1 ? "s" : "") + " of another element open" + (hy > 1 ? "" : "s") + " attacks and add" + (hy > 1 ? "" : "s") + " no power." : ""), rows: [] });
@@ -23733,6 +23897,20 @@ function followerInfo(a) {
     if (tr.length)
         out.stats.push({ h: "TRAITS", rows: tr });
     return out;
+}
+function _uiMarket(a, altIds, u) {
+    if (typeof marketFormKey !== "function" || !a || a.isClone)
+        return null;
+    const fk = marketFormKey(a);
+    if (!fk)
+        return null;
+    const rows = [["FORM", marketLine(fk)], ["BASIC", marketLine(marketAttackKey(a, "basic", null))]];
+    for (const id of altIds || [])
+        if (typeof MOVES !== "undefined" && MOVES[id])
+            rows.push([MOVES[id].name, marketLine(marketAttackKey(a, "move", id))]);
+    if (u)
+        rows.push(["ULTIMATE · " + String(u.name).toUpperCase(), marketLine(marketAttackKey(a, "ult", null))]);
+    return { h: "CARD MARKET · RATED " + Math.round(marketRating(fk)), note: "Its form and its attack cards, rated by the card battles: everyone starts at 1000, a win moves them up and a loss down (more against a stronger side). W-L: battles won and lost.", rows };
 }
 function cloneTypeInfo(species, cls) {
     const S = SPECIES[species], d = (typeof getClassDef === "function" ? getClassDef(S, cls) : S[cls]) || S.scout;
@@ -28366,6 +28544,9 @@ function _cbSettle() {
     }
 }
 function _cbBegin(foe, far) {
+    _cb.mkRan = false;
+    if (typeof marketBattleBegin === "function")
+        marketBattleBegin();
     _cb.inst = _cbInstFresh();
     _cb.orders = [];
     _cb.playing = false;
@@ -28667,6 +28848,7 @@ function cardBattleSquadDownHome() {
 function cardBattleEnd() {
     if (_cb.phase === "off" || _cb.phase === "end")
         return false;
+    _cbMarketEnd();
     _cb.fights = (_cb.fights || 0) + 1;
     _cb.intro = null;
     _cbBlockClear();
@@ -28720,12 +28902,34 @@ function cardBattleRun() {
         if (T.who !== "you")
             return false;
         _cb.ranAt = _cbF();
+        _cb.mkRan = true;
         _cbFoesTurn(true);
         return true;
     }
     _cb.ranAt = _cbF();
+    _cb.mkRan = true;
     return cardBattleEnd();
 }
+function _cbMarketEnd() {
+    if (typeof marketBattleEnd !== "function")
+        return null;
+    if (_cb.phase !== "on" || (typeof testChamberOn === "function" && testChamberOn()) || (typeof attractOn === "function" && attractOn())) {
+        marketBattleEnd(null);
+        return null;
+    }
+    const down = a => !!a && (a.dead || !(a.health > 0)), foes = _cb.foes.filter(Boolean), squad = (_cb.squad || []).filter(f => f && !f.isClone && f.isFollower);
+    const youDown = typeof player !== "undefined" && !!player && (player.dead || player.health <= 0);
+    const result = _cb.mkRan ? "run" : foes.length && !foes.some(_cbFoeIn) && foes.some(down) ? "win" : !_cbSquad().length || youDown ? "loss" : null;
+    if (!result) {
+        marketBattleEnd(null);
+        return null;
+    }
+    const robot = foes.map(a => a.circuitRobot).find(Boolean) || null;
+    return marketBattleEnd({ result, forms: squad.map(marketFormKey), cls: typeof playerClassKey !== "undefined" ? marketClassKey(playerClassKey) : null, robot: robot ? marketRobotKey(robot) : null,
+        wild: robot ? [] : foes.filter(a => !a.circuitRobot).map(marketWildKey), cards: marketUsed() });
+}
+function _cbMarketUse(key, n) { if (key && typeof marketUse === "function")
+    marketUse(key, n); }
 _cb.turn = null;
 _cb.cd = new Map();
 _cb.round = 0;
@@ -30445,6 +30649,8 @@ function cardBattlePlay(f, kind, id, target, fire) {
                 _cbShieldBash(f);
             if (cardBattleDeckOn() && !_cb.playing)
                 _cbTcSpend(id);
+            else if (!cardBattleDeckOn())
+                _cbMarketUse(marketTacticKey(id), 1);
             _cb.acted.add(f);
             instinctAction(f, "chance", id);
             _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 " + chance.name, until: _cbF() + 120 };
@@ -30628,6 +30834,9 @@ function cardBattlePlay(f, kind, id, target, fire) {
             return say(aimed ? "ITS PATH IS DRAWN: NOT IN A BATTLE YET" : (S && S.why) || why || "IT CANNOT GO OFF HERE");
         }
     }
+    if (chance && !cardBattleDeckOn())
+        _cbMarketUse(marketTacticKey(T.chanceId), 1);
+    _cbMarketUse(marketAttackKey(f, kind, id), 1);
     if (kind === "move" && S && typeof cardShapeFire === "function") {
         const p0 = [f.x, f.y];
         T.fired = cardShapeFire(f, id, S);
@@ -31923,10 +32132,12 @@ function _cbTcSpend(id) { const T = _cb.tc, i = T.hand.indexOf(id); if (i < 0)
     return false; T.hand.splice(i, 1); if (id !== "shuffle") {
     T.used.push(id);
     _cbShuffleCheck();
+    _cbMarketUse(marketTacticKey(id), 1);
 } return true; }
 function _cbTcBack(id) { if (!id)
     return; const T = _cb.tc, i = T.used.lastIndexOf(id); if (i >= 0)
-    T.used.splice(i, 1); T.hand.push(id); _cbShuffleCheck(); }
+    T.used.splice(i, 1); T.hand.push(id); _cbShuffleCheck(); if (id !== "shuffle")
+    _cbMarketUse(marketTacticKey(id), -1); }
 function _cbTcRedraw() { const T = _cb.tc, n = T.hand.filter(id => id !== "shuffle").length; T.hand = T.hand.filter(id => { if (id === "shuffle")
     return true; T.used.push(id); return false; }); _cbTcDraw(n); }
 function _cbDeckCards(f, all) {
@@ -32040,6 +32251,7 @@ function _cbQuickHit(T) {
     if (S && !S.ok)
         return false;
     _cb.turn = { who: "act", f, kind: "basic", id: null, target: t, t0: _cbF(), hit: 0, fired: false, saved: { alt: f.alt || null, both: !!f.altBoth }, shape: S, chance: T.chance };
+    _cbMarketUse(marketAttackKey(f, "basic", null), 1);
     f.alt = null;
     f.altBoth = false;
     f._altWind = 0;
@@ -42895,6 +43107,7 @@ function facilitySaveCollect() {
         cards: typeof equipSaveCollect === "function" ? equipSaveCollect() : null,
         energy: typeof energySaveCollect === "function" ? energySaveCollect() : undefined,
         decks: typeof deckSaveCollect === "function" ? deckSaveCollect() : undefined,
+        market: typeof marketSaveCollect === "function" ? marketSaveCollect() : undefined,
         dna: typeof getDNA === "function" ? getDNA() : {},
         clones: cloneRosterSnapshot(),
         bodies: typeof cloneBodiesSnapshot === "function" ? cloneBodiesSnapshot() : [],
@@ -43072,6 +43285,8 @@ function facilitySaveApply(d) {
         dnaApply(d.dna);
     if (typeof energySaveApply === "function")
         energySaveApply(d.energy);
+    if (typeof marketSaveApply === "function")
+        marketSaveApply(d.market);
     if (typeof deckSaveApply === "function")
         deckSaveApply(d.decks);
     if (typeof equipSaveApply === "function")
@@ -48703,7 +48918,7 @@ function circuitPrompt(r) {
     }
     const n = r.def.forms.length, names = r.def.forms.map(id => (EVOLUTIONS[id] && EVOLUTIONS[id].name || id).toUpperCase());
     _ci.el.style.setProperty("--ci", r.col);
-    _ci.el.innerHTML = "<h3>" + r.def.name + (r.beaten ? " · BEATEN" : "") + "</h3><p>SENDS OUT " + n + (n === 1 ? " FORM" : " FORMS") + " AT LEVEL " + r.def.level + ": " + names.join(", ") + (r.beaten ? "" : " · A WIN: A BOOSTER PACK") + "</p>" +
+    _ci.el.innerHTML = "<h3>" + r.def.name + (r.beaten ? " · BEATEN" : "") + "</h3><p>SENDS OUT " + n + (n === 1 ? " FORM" : " FORMS") + " AT LEVEL " + r.def.level + ": " + names.join(", ") + (r.beaten ? "" : " · A WIN: A BOOSTER PACK") + (typeof marketLine === "function" ? " · " + marketLine(marketRobotKey(r.id)) : "") + "</p>" +
         '<button class="go" data-act="go" data-id="' + r.id + '">CHALLENGE</button><button data-act="no">NOT NOW</button>';
     _ci.el.classList.add("open");
     return true;

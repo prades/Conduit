@@ -1316,7 +1316,13 @@ function shopCard(key) {   // the card to draw (its face: js/cardsui.js _cdSlab)
     const k = shopKind(key), id = k && k !== "equip" ? deckKeyId(key) : key;
     return k === "equip" ? equipCard(key) : k === "energy" ? (typeof energyCardOf === "function" ? energyCardOf(id) : null) : k === "tactic" ? (typeof tacticCardOf === "function" ? tacticCardOf(id) : null) : null;
 }
+// THE PRICE OF THE DAY (THE CARD MARKET, docs/CARD-MARKET.md; js/cardmarket.js marketPrice): a card that is used in the card battles (a tactic card) trades at its base value × its rating / 1000,
+// held between half and double; equip and energy cards are never used, so their price is their base value. Buying pays it; a sale pays EQUIP_MARKET.sell of it.
 function shopValue(key) {
+    const b = shopBaseValue(key);
+    return b > 0 && shopKind(key) === "tactic" && typeof marketPrice === "function" ? marketPrice(key, b) : b;
+}
+function shopBaseValue(key) {   // a card's value before the market: EQUIP_MARKET's by its rarity (an energy card EQUIP_MARKET.energy)
     const k = shopKind(key);
     if (k === "equip") return equipMarketValue(equipCard(key));
     if (k === "energy") return typeof energyElementOk === "function" && energyElementOk(deckKeyId(key)) ? EQUIP_MARKET.energy : 0;

@@ -999,6 +999,8 @@
     #cardsRoot .cd-worn { color: #8aa0c8; font: 800 11px monospace; letter-spacing: 0.06em; }
     #cardsRoot .cd-pack { display: flex; flex-direction: column; gap: 10px; } #cardsRoot .cd-pack > .cd-btn { max-width: 340px; }
     /* THE CARD SHOP (docs/CARD-SHOP.md, stage 2; js/cardsui.js _cdShopBody): its cards in the sheet's grid, a line and one button under each; the filters are the collection's SHOW and SORT buttons */
+    /* THE CARD MARKET (docs/CARD-MARKET.md; js/cardmarket.js, js/cardsui.js _cdShopSlab): a price that moved since your last visit, its arrow green up or red down */
+    #cardsRoot .cd-card > .cd-mkt { width: 225px; margin-top: 2px; text-align: center; font: 900 12px monospace; letter-spacing: 0.06em; } #cardsRoot .cd-mkt.up { color: #3dffb0; } #cardsRoot .cd-mkt.down { color: #ff6a5a; }
     #cardsRoot .cd-grid.cd-shop .cd-card .cd-btn { margin-top: 4px; } #cardsRoot .cd-shopline { margin-top: 2px; } #cardsRoot .cd-shopbar, #cardsRoot .cd-shoptabs { margin: 4px 0 12px; }
     #cardsRoot .cd-btn { --c: #19e6c1; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; width: 100%; box-sizing: border-box; min-height: 40px; padding: 7px 10px; font-family: var(--neo-font); font-style: italic; font-weight: 900; color: #fff; background: #0a1022; border: 2px solid var(--c); box-shadow: 0 0 8px var(--c); cursor: pointer; touch-action: manipulation; text-align: left; }
     #cardsRoot .cd-btn .cd-bl { font-size: 13px; } #cardsRoot .cd-btn .cd-bs { font: 700 9px monospace; font-style: normal; color: #9fb0d0; margin-top: 2px; letter-spacing: 0.3px; } #cardsRoot .cd-btn:disabled { opacity: 0.4; cursor: default; box-shadow: none; }
@@ -2888,6 +2890,7 @@ if (!CanvasRenderingContext2D.prototype.roundRect) {
 <script src="js/cards.js?v=2026-11-17hf"></script>
 <script src="js/energy.js?v=2026-11-17hf"></script>
 <script src="js/decks.js?v=2026-11-17hf"></script>
+<script src="js/cardmarket.js?v=2026-11-17hf"></script>
 <script src="js/cardart.js?v=2026-11-17hf"></script>
 <script src="js/hdsprites.js?v=2026-11-17hf"></script>
 <script src="js/fx3d.js?v=2026-11-17hf"></script>

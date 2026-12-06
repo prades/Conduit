@@ -61,8 +61,10 @@ function cardsOpen(opts) {
     clearInterval(_cdTimer); _cdTimer = setInterval(cardsRender, 400);
     cardsRender(); return true;
 }
+let _cdMkVisit = false;   // (the shop was shown since the sheet opened)
 function cardsClose() {
     if (_ceId) equipNowClose();   // (EQUIP NOW's pop-out is the sheet's: it goes with it)
+    if (_cdMkVisit && typeof marketShopSeen === "function") marketShopSeen(marketPricedKeys()); _cdMkVisit = false;   // (THE CARD MARKET: the prices of this visit, for the next visit's arrows)
     cardsPanelOpen = false; _cdOpts = {}; _cdArm = null; _cdSig = ""; _cdReveal = null; _cdRevealQueue = []; clearInterval(_cdTimer); _cdTimer = 0;
     const root = document.getElementById("cardsRoot"); if (root) { root.classList.remove("open"); root.textContent = ""; }
     if (document.body) document.body.classList.remove("cardsOpen");
@@ -235,6 +237,8 @@ function _cdShopSlab(key, sell) {
     const line = eq ? (equipOwns(key) ? "YOURS FOR GOOD" + (equipUsable(key) ? "" : " · NOT IN THIS RUN") : equipIsFound(key) ? "FOUND THIS RUN" : "NOT YOURS YET") + (worn ? " · WORN BY " + worn : "")
                     : (kd === "energy" ? "YOU HOLD " : "YOU OWN ") + own + (deck ? " · " + deck + " IN A DECK" : "");
     s.appendChild(_cdEl("div", "cd-worn cd-shopline", line));
+    { const v = shopValue(key), dir = typeof marketArrow === "function" ? marketArrow(key, v) : 0;   // THE CARD MARKET: its price moved since your last visit (js/cardmarket.js)
+      if (dir) { const m = _cdEl("div", "cd-mkt " + (dir > 0 ? "up" : "down"), (dir > 0 ? "\u25b2 " : "\u25bc ") + "◆" + v + " · WAS ◆" + marketSeenPrice(key)); m.setAttribute("aria-label", "PRICE " + (dir > 0 ? "UP" : "DOWN") + " SINCE YOUR LAST VISIT"); s.appendChild(m); } }
     if (sell) {
         const p = shopSellPrice(key), why = shopSellWhyNot(key), k = "sell:" + key, armed = _cdArmed(k);
         s.appendChild(_cdBtn(armed ? "TAP AGAIN TO SELL" : "SELL +◆" + p, why || (armed ? "+◆" + p + " TO YOUR SHARDS" : eq ? "IT LEAVES YOUR COLLECTION" + (worn ? " · COMES OFF " + worn : "") : (shopSellable(key) < own ? shopSellable(key) + " NOT IN A DECK" : "ONE OF " + own)), "#ff8a5a", _cdTwoTaps(k, () => shopSell(key)), !!why));
@@ -246,6 +250,7 @@ function _cdShopSlab(key, sell) {
 }
 // the shop's body: in THE CARD SHOP sheet (the counter) the panel its tab shows; in the CARDS sheet's SHOP tab (no ?hexfloor) the three panels' buttons first, as the collection's SHOW
 function _cdShopBody(body, sec, inSheet) {
+    _cdMkVisit = true;   // (THE CARD MARKET: a visit to the shop; as the sheet closes the prices seen are kept, cardsClose)
     if (inSheet) {
         const bar = _cdEl("div", "cd-deckbar cd-shoptabs"); bar.appendChild(_cdEl("span", "cd-dlab", "SHOP"));
         _CD_SHOP_TABS.forEach(([k, t]) => { const b = _cdEl("button", "cd-view" + (_cdShopTab === k ? " on" : ""), t); b.type = "button"; b.setAttribute("aria-pressed", _cdShopTab === k ? "true" : "false"); b.setAttribute("data-shop", k); _cdClick(b, () => { if (_cdShopTab !== k) { _cdShopTab = k; _cdArm = null; cardsRender(true); } }); bar.appendChild(b); });
@@ -595,7 +600,7 @@ function _cdDecksBody(body, sec) {
     for (const el of els) line(deckKeyEnergy(el), energyLabel(el) + " ENERGY", "ELEMENT · " + energyLabel(el), energyColor(el));
     sec("TACTIC CARDS", "PLAYED FROM THE HAND ON A FOLLOWER OF THE CARD'S CLASS · PAID FROM ITS ENERGY, NEVER ITS ACTION · MORE COME IN THE PACKS");
     for (const id of tacticIds()) { const d = tacticDef(id); if (!d || (!tacticOwned(id) && !deckHas(ed, deckKeyTactic(id)))) continue; const c = tacticCost(id), own = tacticNeedsOwn(id), el = tacticElement(id);
-        line(deckKeyTactic(id), d.name, (d.role ? "FOR " + tacticRoleLabel(id) + "S" : "ANY FOLLOWER") + " · " + (c ? "COST " + c + (own ? " (1 " + energyLabel(own) + ")" : "") : "FREE") + " · " + String(d.fx || "").replace(/\s+/g, " ").trim(), el ? energyColor(el) : "#9fb0d0"); }
+        line(deckKeyTactic(id), d.name, (typeof marketLine === "function" ? marketLine(deckKeyTactic(id)) + " · " : "") + (d.role ? "FOR " + tacticRoleLabel(id) + "S" : "ANY FOLLOWER") + " · " + (c ? "COST " + c + (own ? " (1 " + energyLabel(own) + ")" : "") : "FREE") + " · " + String(d.fx || "").replace(/\s+/g, " ").trim(), el ? energyColor(el) : "#9fb0d0"); }
 }
 
 // ── the roster (js/commandcenter.js _ccDrawSettings): the creature in view's subclass, and its two slots ──
