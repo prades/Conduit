@@ -12,9 +12,10 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
-## DECISION: The hex floor's floodlight towers and sentry turrets taken out (2026-12-06, build `2026-11-17hw`, branch `claude/hex-cleanup`)
+## DECISION: The hex floor's floodlight towers, sentry turrets and corner cooling units taken out (2026-12-06, build `2026-11-17hw`, branch `claude/hex-cleanup`)
 - **The owner:** "clean up the facility in the main hallway. There's like freaking crap everywhere"; the hex floor; of floodlights, vending/coolers/bins, plants and sentries: "Floodlight towers, Sentry turrets".
-- **Rule:** no floodlight tower or sentry turret on the hex floor; the rest stays. **Canonical:** `FACILITY.md`, "The hexagon ground floor". **Status:** implemented and verified (see the changelog).
+- **Then:** the Server Room's corner cooling units, "weird boxes ... totally messed up with their geometry": "Remove them".
+- **Rule:** no floodlight tower, sentry turret or corner cooling unit on the hex floor; the rest stays. **Canonical:** `FACILITY.md`, "The hexagon ground floor". **Status:** implemented and verified (see the changelog).
 
 ## DECISION: Status looks on every body, and a flash and a word when a combo lands (2026-12-06, build `2026-11-17hv`, branch `claude/friendly-thompson-w581x0`)
 - **The owner:** "should create different animations for the different status effects on the creatures to make combos more readable"; of the drafts' four layers, "Looks on the body, Combo flash + word"; the word "Names + multiplier"; "Followers too (Recommended)".

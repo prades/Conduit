@@ -224,7 +224,7 @@ for x0 in (16.2, 19.6, 23.0):   # (three rows since the owner's "remove some of 
     pts = [(x0 + 0.5 * i, 3.0 + H * i) for i in range(4)]
     if any(LANE.contains(Point(x + OFF[0], y + OFF[1])) for (x, y) in pts): continue
     add('front_lobby', 'N', 'server racks (a row in the middle)', pts)
-run('front_lobby', 'N', [None], 'corner cooling unit')   # (its walls bare but for the corners' cooling units)
+run('front_lobby', 'N', [None], None)   # (its walls bare; the corners' cooling units taken out, the owner, 2026-12-06: "weird boxes in the server room ... on the corners ... totally messed up with their geometry"; "Remove them")
 # THE CARD SHOP (the owner, 2026-12-05, docs/CARD-SHOP.md: "the warehouse [...] is now going to be called the card shop. And we filled the shelves with booster packs and booster boxes and displays,
 # cutout displays for new packs and new sets"; its keeper the Stocker): the gift shop below, its shelves full of packs (giftshop.js), the mech bay gone to the Experiment Lab, the kiosk the shop's counter
 # with the Stocker behind it, and the new pieces (sealed boxes, counter displays, cases, cut-outs) on its floor; THE COUNTER AND ITS PIECES below. Was:

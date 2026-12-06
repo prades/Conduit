@@ -2109,93 +2109,6 @@
    "kind": "hexrack"
   },
   {
-   "id": "hx_cool_1",
-   "room": "front_lobby",
-   "shape": "poly",
-   "poly": [
-    [
-     220.03,
-     81.0
-    ],
-    [
-     235.63,
-     90.0
-    ],
-    [
-     220.03,
-     99.0
-    ],
-    [
-     204.43,
-     90.0
-    ]
-   ],
-   "status": "placed",
-   "kind": "hexcool120r3",
-   "corner": [
-    120,
-    3
-   ]
-  },
-  {
-   "id": "hx_cool_2",
-   "room": "front_lobby",
-   "shape": "poly",
-   "poly": [
-    [
-     499.97,
-     81.0
-    ],
-    [
-     515.57,
-     90.0
-    ],
-    [
-     499.97,
-     99.0
-    ],
-    [
-     484.37,
-     90.0
-    ]
-   ],
-   "status": "placed",
-   "kind": "hexcool120r3",
-   "corner": [
-    120,
-    3
-   ]
-  },
-  {
-   "id": "hx_cool_3",
-   "room": "front_lobby",
-   "shape": "poly",
-   "poly": [
-    [
-     559.15,
-     179.47
-    ],
-    [
-     543.56,
-     188.48
-    ],
-    [
-     543.57,
-     170.47
-    ],
-    [
-     559.16,
-     161.46
-    ]
-   ],
-   "status": "placed",
-   "kind": "hexcool120r7",
-   "corner": [
-    120,
-    7
-   ]
-  },
-  {
    "id": "hx_vending_1",
    "room": "lab_hallway",
    "shape": "poly",
@@ -3066,8 +2979,5 @@
    "portal": "portal_lobby_elec"
   }
  ],
- "cornerKinds": [
-  "hexcool120r3",
-  "hexcool120r7"
- ]
+ "cornerKinds": []
 }

@@ -4,9 +4,9 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-06
 
-### Build `2026-11-17hw` · branch `claude/hex-cleanup` · THE HEX FLOOR CLEARED OF ITS FLOODLIGHTS AND SENTRIES
+### Build `2026-11-17hw` · branch `claude/hex-cleanup` · THE HEX FLOOR CLEARED OF ITS FLOODLIGHTS, SENTRIES AND CORNER COOLING UNITS
 - **The ask** (the owner, 2026-12-06): "clean up the facility in the main hallway. There's like freaking crap everywhere"; the hex floor (`?hexfloor`), and of the question box, "Floodlight towers, Sentry turrets".
-- **What it does:** the six floodlight towers and the two sentry turrets are gone from the hex floor (`design/maps/hex-ground-floor/furnishing.py` → `furnishing.json` → `node tools/hexfloor.js` → `js/hexfloormap.js`); every other piece where it was (`FACILITY.md`, "The hexagon ground floor"). The old map (without `?hexfloor`) is untouched.
+- **What it does:** the six floodlight towers and the two sentry turrets are gone from the hex floor (`design/maps/hex-ground-floor/furnishing.py` → `furnishing.json` → `node tools/hexfloor.js` → `js/hexfloormap.js`); then the Server Room's three corner cooling units, their shapes broken ("weird boxes in the server room ... on the corners"; "Remove them"); every other piece where it was (`FACILITY.md`, "The hexagon ground floor"). The old map (without `?hexfloor`) is untouched.
 - **Verified:** the furnishing compared before and after (8 pieces gone, none moved, the stations the same); a picture of the 3D game before and after; the suites hexfloor, circuit, circuittutorial, cardbattle, bundle, images, bible, foundation, facility (circuit failed two checks once, run four at a time; it passed five times on its own after, as main's did four times: a timing slip under load).
 
 ### Build `2026-11-17hv` · branch `claude/friendly-thompson-w581x0` · STATUS LOOKS AND COMBO WORDS
