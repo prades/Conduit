@@ -44,6 +44,15 @@ Built after stage 1 (§1 to §2a). The owner's answers, with what each means:
 - **Their results are news** ("In the ticker, A standings board"): "ICE CARRIER BEAT FIRE CARRIER" on the shop's ticker; **a standings board at the Circuit** ("At the Circuit"), its robots ranked by rating.
 - **A new set's cards start with hype** ("Hype, then settle"; "+20%, fades"): 20% above base, the hype fading over their first 20 battles as their record takes over.
 
+### Stage 2, the interview's third part (2026-12-06, three question boxes)
+- **Bans** ("Ban or boost news"; the owner: "Let's make a tour like some cards after a while. They'll get banned if they're too powerful and that's when you can play them underground only"):
+  - **The rule:** a card whose rating holds **over 1400 for 10 battles** is banned ("A rating line", "1400 for 10 battles"), announced in the ticker.
+  - **Forever above ground** ("Forever"): no deck may play it in a normal battle.
+  - **Underground only: a hidden Circuit in the sewers** ("A hidden Circuit", "The sewers"), a secret league of outlaw robots where banned cards are allowed. Its robots, rules and how it is found: to draft (`SEWER-DUNGEON.md`, `FACILITY-CIRCUIT.md`).
+  - *Open:* "boost news" (a card announced "in demand" for a while): not yet drafted; "a tour": read as the underground league for now.
+- **Buy low, sell high** ("Yes, buy low sell high"): **the sale share rises with the rating** ("Sell = price × share by rating"; "As drafted"): **10% at a rating of 1000 or below, rising evenly to 50% at 1400.** A card fresh from a pack (about 1000) still sells for 10%, so packs cannot be farmed; a hot card sells for much more. *Changes* `CARD-SHOP.md`'s flat 10%.
+- **Follower ratings give breeding value** ("Breeding value"): a higher-rated form's eggs or clones are worth more, if they can be sold (not decided).
+
 ## 3. Open
 - The numbers (K 10, the bounds, 0.2% decay, 1.5× decisive) after play.
 - When the robots play by your rules (`FACILITY-CIRCUIT.md` §4, stage C), their cards count too.
