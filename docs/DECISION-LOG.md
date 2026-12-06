@@ -4463,3 +4463,10 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Affected (to build): `js/cardbattle.js`, `js/cardfan.js`, `js/decks.js`, `js/circuit.js`, the cards' faces; `INSTINCT-BATTLES.md` §9.19, `FACILITY-CIRCUIT.md` §4.
 - Status: Designed in part.
 
+## DECISION: Field spells, a Mage's lasting card for the whole battlefield; Brawlers' self-buffs and Technicians' team buffs to come (2026-12-06, recorded on branch `claude/zen-cerf-3m8mq5`; nothing built)
+- Context: the owner asked for "another type of card that sets up like a permanent effect on the battlefield [...] for both players [...] very specific".
+- Decision (the owner's, question boxes): Mages create field spells; one at a time, a new one replaces it; playing one is the follower's turn; a first set drafted one per element. Brawlers' self-buffs and Technicians' team buffs or map utilities are the same idea for the other classes, not yet thought through.
+- The agent's, provisional: the draft's eight cards, their names and numbers; a discount never below 0; a field spell shown as a banner over the battle.
+- Affected (to build): `js/cardbattle.js`, `js/decks.js`, the card faces; `INSTINCT-BATTLES.md` §9.20, `FIELD-SPELLS-DRAFT.md`.
+- Status: Designed in part; the set Proposed.
+

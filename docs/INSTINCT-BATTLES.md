@@ -656,6 +656,11 @@ The frame of §5d and all eighteen options, in the Instinct game (the deck and t
 - **Still open:** which attack's basic chance is 15% and which 25% (and whether the SUNDEW's and the FROST MAW's buffs stay); each form's spread and move (a table for the owner, the agent's to draft); how far FAST moves; the robots' side is built to match in the same work (`FACILITY-CIRCUIT.md` §4, stage RI).
 - **The agent's build plan (each a build):** **A.** the types on the cards and the rules of 1 to 6 (no points, one thing a turn, ACTION cards as the turn, MODIFY on any attack and stacking, the act-twice cards, FAST farther, Instinct 5 nothing, SLOWED fewer hexes), the robots to match; **B.** the secondaries as spread attacks that move (energy as today) and the basic chances of 10, after the owner approves a table of the forms; **C.** the cards' faces, from `CARD-READABILITY.md` once its choices are made.
 
+### 9.20 Field spells, and the other classes' lasting cards (decided in part 2026-12-06; nothing built; the draft `FIELD-SPELLS-DRAFT.md`)
+- **The ask** (the owner, 2026-12-06): "another type of card that sets up like a permanent effect on the battlefield that typically costs 2 of the same type of energy to activate, and it increases the power of attacks, or it lowers the amount of energy required for some attacks, but it's for both players, and it'll be very specific, like a certain type of creature is powered up, or a certain type of card is lowered."
+- **Decided:** a Mage's **field spell** ("the [Mages] will create field spells"); **one at a time, a new one replaces it**; **playing one is the Mage's turn**; for both sides; typically 2 of one element; it powers one kind of creature or lowers what one kind of card costs. **Brawlers set up a buff for themselves; Technicians buff their team or set up utility on the map** (the owner: "which I haven't thought about yet": open, not drafted).
+- **Drafted:** a first set, one per element (`FIELD-SPELLS-DRAFT.md`), to be vetted card by card.
+
 ## 10. Verification record
 | Check | Result | Evidence / notes |
 |---|---|---|
