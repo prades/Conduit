@@ -4514,6 +4514,6 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Context: §9.23 item 7 (a secondary hits several creatures, weaker than the primary, moves them each follower its own way, no status of its own); the agent drafted a table of every form (`SECONDARY-SPREAD-DRAFT.md`).
 - Decision (the owner's, question boxes): the table "Approve as drafted"; each creature hit takes "60% of the basic hit"; the five lasting areas "One hit when cast"; ROTTEN DECOY: "Let's make rotten decoy deal poison damage to everybody who is near it and it has like a pretty low HP so the enemy players can take it out really fast if they need to that way it's definitely something that needs to be taken out".
 - Open: SEEDFALL, SHELL GUARD, SWEET SCENT's heal, CAPACITOR DISCHARGE; the decoy's reach, timing and health (the agent's readings in the doc).
-- Affected (to build, build B): `js/cardshapes.js`, `js/cardbattle.js`, `js/evolution.js` (the moves in a battle), the cards' words; the robots' forms the same (`FACILITY-CIRCUIT.md` §4).
-- Status: Designed; not built.
+- Affected: `js/cardshapes.js`, `js/cardbattle.js`, `js/helpers.js`, `js/combat.js`, `js/evolution.js`, the cards' words; the robots' forms when they get their Secondaries (`FACILITY-CIRCUIT.md` §4).
+- Status: **Implemented** in build `2026-11-17ie` (`SECONDARY-SPREAD-DRAFT.md` §"As built"); the agent's readings there (the decoy's 20% health, it standing until broken, the estimate before a first basic hit) provisional.
 

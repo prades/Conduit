@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-06
 
+### Build `2026-11-17ie` · branch `claude/zen-cerf-3m8mq5` · THE SECONDARY AS A SPREAD ATTACK (build B)
+- **The ask** (the owner, 2026-12-06): "the secondary is a powerful attack that does damage to multiple creatures, but it's not as powerful as the primary attack [...] it also has the ability to move the creature"; "Each follower its own way"; no status unless a MODIFY card; the table "Approve as drafted"; "60% of the basic hit"; "One hit when cast"; ROTTEN DECOY "deal poison damage to everybody who is near it and it has like a pretty low HP".
+- **What it does** (`SECONDARY-SPREAD-DRAFT.md` §"As built"): in a card battle a Secondary hits every enemy in its shape once, each for 60% of the follower's basic hit, moves each its follower's way, and puts no status of its own on any (a MODIFY card's still lands). CHOMP, RIFT IMPALE and VENOM BITE take the enemies beside the target too; SHOCK ZAP a chain of 3; BOLT BARRAGE a fan of 3; PRESSURE JET a line of 3; BASH the enemy behind. The areas hit once when cast. ROTTEN DECOY is a decoy of 20% of the Rotshard's health that hurts and poisons the enemies by it at each enemy turn until broken. SEEDFALL, SHELL GUARD, SWEET SCENT's heal and CAPACITOR DISCHARGE are as they were (open). The cards say it.
+- `js/cardbattle.js` (`CARD_BATTLE.spread`, `CARD_SPREAD`), `js/cardshapes.js` (`CARD_SPREAD_SHAPES`, `CARD_SPREAD_MOVES`), `js/helpers.js`, `js/combat.js`, `js/evolution.js`; `tests/cardbattle.js` (four checks; the older checks of a Secondary's statuses and lasting areas run under the old rule, `CARD_BATTLE.spread` off, and say so).
+- **The agent's, provisional:** the decoy's 20% health and its standing until broken; the estimate of a basic hit not yet struck.
+
 ### Build `2026-11-17id` · branch `claude/start-game-project-HSh7Z` · the electric tactic card STATIC FIELD renamed JOLT
 - **The ask** (the owner, 2026-12-06, of the name shared with the electric Mage's RESONANCE card): "Resonance keeps it"; the new name "JOLT".
 - **What it does:** the tactic card's name is JOLT (its effect unchanged: every enemy within 2 hexes GLITCHED for 1 turn); its id stays `static_field`, so saves and the card market keep it.
