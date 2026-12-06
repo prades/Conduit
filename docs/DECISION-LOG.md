@@ -4453,7 +4453,8 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Context: the owner asked for card types ("modify cards will modify one of the attacks, while action will take a whole action point"), then, asked about the cards that give a point: "Let's get rid of the action points [...] the secondary is a powerful attack that does damage to multiple creatures, but it's not as powerful as the primary [...] it also has the ability to move the creature."
 - Decision (the owner's, question boxes): MODIFY on any attack, you pick; MODIFY cards stack; the agent's sort of the 28 kept (10 MODIFY, 15 ACTION); each follower does one thing a turn (move, attack, or an ACTION card); QUICK STEP, ADRENALINE and DOUBLE TIME stay as rare "act twice"; FAST moves farther; the secondary hits several, weaker, and moves creatures each follower its own way; no effect on its own unless a MODIFY card adds it.
 - Supersedes: `INSTINCT-BATTLES.md` rule 15's action points and its "a tactic card [...] takes effect at once" for the eleven ACTION cards that are not blocks; FAST's second action point.
-- Open: the secondary's cost; the primary and Ultimate's own effects; Instinct level 5; SLOWED; the forms' table; how far FAST moves.
+- Answered next: the secondary costs energy as today; an attack's own effect at a basic chance ("It should be that basic 15 or 25% chance"); Instinct level 5 gives nothing; SLOWED moves fewer hexes and keeps its turn.
+- Open: which attack is 15% and which 25%; the forms' table; how far FAST moves.
 - Affected (to build): `js/cardbattle.js`, `js/cardfan.js`, `js/decks.js`, `js/circuit.js`, the cards' faces; `INSTINCT-BATTLES.md` §9.19, `FACILITY-CIRCUIT.md` §4.
 - Status: Designed in part.
 
