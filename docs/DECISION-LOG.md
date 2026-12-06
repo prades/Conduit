@@ -12,6 +12,12 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: After an order the next follower is shown; RESET takes a follower's plan back (2026-12-06, build `2026-11-17hx`, branch `claude/friendly-thompson-w581x0`)
+- **The owner:** "when you've selected a move for a creature, it should automatically go to the next creature who's waiting for an order"; "a reset button above each follower's roster card, allowing you to redo what they do, and their move gets put last in the queue of all the moves of the turn, in which it should always be whichever gets ordered first gets performed first"; then "they need to be on the side. And it just needs to be a little refresh icon".
+- **Rule:** in the planned turn an order given to the follower shown moves the fan to the next with no order (then to one with a point left; else it stays). A refresh icon at the right side of a follower's plate, while it has something to take back, takes back all of its orders and the tactic cards placed on it, the newest first; it is shown again, and its next order is the queue's last. The queue plays in the order given (as before).
+- **The agent's, provisional:** the second pass, RESET taking the tactic cards too, the icon's look, the fan's left edge (300, was 262); the fan only.
+- **Canonical:** `INSTINCT-BATTLES.md` §9.19; `OPEN-QUESTIONS.md` §2-next. **Code:** `js/cardbattle.js` (`_cbAdvance`, `cardBattleResetUnit`, `_cbClashBack`, `_cbSeq`), `js/cardfan.js`, `game.html`. **Status:** implemented; verified by `tests/cardbattle.js` and `tests/cardfan.js`.
+
 ## DECISION: Status looks on every body, and a flash and a word when a combo lands (2026-12-06, build `2026-11-17hv`, branch `claude/friendly-thompson-w581x0`)
 - **The owner:** "should create different animations for the different status effects on the creatures to make combos more readable"; of the drafts' four layers, "Looks on the body, Combo flash + word"; the word "Names + multiplier"; "Followers too (Recommended)".
 - **Rule:** in the 3D game each status a body carries is drawn on it while it lasts (nine looks; FROZEN and DISORIENTED none), on creatures, your followers and the cube, in and out of battles. A hit that gets a status's bonus says, once it lands, the combo's name and its bonus as the rule has it (CONDUCTS, CHILLS, SEEPS ×1.25; SEARS ×1.25; SHATTER +40%; FESTERS ×1.5; CONTAGION), and its creature flashes in the combo's colour. Drawing only: no rule or number changed.
