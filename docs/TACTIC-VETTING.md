@@ -1,0 +1,16 @@
+# The tactic cards vetted, one by one (the owner, 2026-12-06)
+
+- **What this is:** the owner's call on each of the 31 tactic cards in the game (build `2026-11-17hl`), asked card by card at their word: "Prompt cards one by one from what we've made add skip button and option overrule or addition effect of each card". Each answer is quoted. **Decided, nothing built**: the changes are built once the list is done.
+- The cards' current text is the game's (`js/cardbattle.js` CARD_CHANCE, `js/decks.js`).
+
+## Rules that come out of it
+- **Class cards are free for their own class** (the owner, of HEAVY BLOW: "For the class cards it's free for the class or requires no suited energy but regular energy"; asked: "Free"). The class cards are 2 to 13, each a Brawler's, a Mage's or a Technician's.
+- **Any class can play a class card, at one more energy** (the owner, of ELEMENTAL SURGE: "Class card made it cost more for other classes still usable"; asked: "+1 energy"): its listed cost plus 1, in any energy. *Changes* today's rule, where a class card is its class's only.
+
+## The cards
+| # | Card | The owner's call |
+|---|---|---|
+| 1 | BLOCK | **Keep as is** |
+| 2 | HEAVY BLOW | **Keep the effect; the class-card rule above** |
+| 3 | GUARD BREAK | **Keep as is** |
+| 4 | ELEMENTAL SURGE | **Keep the effect; the class-card rule above** |
