@@ -32,7 +32,7 @@ function onePage(query, post) {
     const m = dom.match(/<pre id="__tc"[^>]*>([\s\S]*?)<\/pre>/); return m ? JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')) : { none: true };
 }
 // a battle in the test chamber with the deck, opened on your round with a hand of FIRE and ICE, HEAVY BLOW, FOCUS, SEEP and BLOCK; then `body` (it fills `out`)
-const BATTLE = body => `window.__errs = []; window.addEventListener('error', function (e) { window.__errs.push(String(e.message)); });
+const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefined') CARD_BATTLE.speedFast = Infinity;   /* (SPEED, 2026-12-05: these checks run with one action point each, as tests/cardbattle.js's older ones) */ window.addEventListener('error', function (e) { window.__errs.push(String(e.message)); });
 (function wait(n) {
   var ready = typeof STARTUP !== 'undefined' && (STARTUP.state === 'done' || STARTUP.state === 'failed') && typeof VIEW3D !== 'undefined' && (VIEW3D.state === 'ready' || VIEW3D.state === 'failed');
   if (!ready && n < 1200) return setTimeout(function () { wait(n + 1); }, 100);

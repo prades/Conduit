@@ -75,6 +75,7 @@ The biggest gap: every battle rule since build `2026-11-17fn` is on your side on
 - **The numbers:** every cost, damage and chance marked provisional, tuned after play; `node tools/tactic-trial.js` and `node tools/balance-trial.js` measure.
 - **The agent's readings to confirm:** the fan's look, what can be taken back, the order the hand pays in (`INSTINCT-BATTLES.md` §11.14 to 16).
 - **The wobbling checks** (the card rail's slide, two Circuit checks, a speed check): found and made steady as they come up.
+  - *Seen 2026-12-06* (`tests/circuit.js`, alone, about 1 run in 3): "a follower of yours STUNNED or SLOWED [...] loses its next turn" sometimes reads only `0:STUNNED` (the second follower's SLOWED turn not taken), and once the third follower's turn was lost too (a robot's stun, slow or soak on it), after which RUN is refused ("RUN on your turn sends them back in" fails with it). Not caused by the card shop; to be made steady.
 
 ## 3. Why this order (the agent's)
 - **A first:** players can already own cards that do nothing, and decided rules are half in place. Small builds, each closing a hole.

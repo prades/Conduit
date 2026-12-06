@@ -233,13 +233,13 @@ async function boot(search, store) {
         same(r.n, 88, 'its cards (and the 4 card attacks since builds 2026-11-06q and r)'); same([r.sub, r.tech, r.aura, r.opp, r.player].join(), '20,4,18,3,18', 'species, Technician, auras, opportunity, Player cards'); same(JSON.stringify(r.by), '{"unrefined":8,"refined":23,"precision":20,"prototype":37}', 'by rarity');
         same(r.price, 150, 'its price (◆150 for 4 of its own and 4 energy cards since step 5 of the Instinct battles; ◆75 for 2 + 2 from build 2026-11-09s)'); same(JSON.stringify(r.odds), '{"unrefined":50,"refined":30,"precision":15,"prototype":5}', 'its odds'); same(JSON.stringify(r.g), '{"rarity":"precision","count":1,"orHigher":true}', 'its guarantee');
     });
-    check('20,000 seeded packs (once purified) never deal a cut card, deal every one of the 63 (the 18 Player cards among them), each pack two different cards of its own with one Precision or better; the market\'s shelf never offers a cut card', () => {
+    check('20,000 seeded packs (once purified) never deal a cut card, deal every one of the 63 (the 18 Player cards among them), each pack two different cards of its own with one Precision or better; the card shop never sells a cut card as a single', () => {
         const r = J(`(function(){ const keep = questDone; questDone = q => q === 'purify' || keep(q); try { const seen = new Set(); let bad = 0, cut = 0, n = 0;
                 for (let s = 1; s <= 20000; s++) { const ids = equipPackRoll(s, EQUIP_PACK2); if (!ids) { bad++; continue; } n++; ids.forEach(id => { seen.add(id); if (EQUIP_CUT.indexOf(id) >= 0) cut++; });
                     if (new Set(ids).size !== 4 || !ids.some(id => ['precision', 'prototype'].indexOf(equipPackCard(id).rarity) >= 0)) bad++; }
-                let shelfCut = 0; for (let s = 1; s <= 300; s++) { equipShelfDeal(s); if (equipShelf.ids.some(id => EQUIP_CUT.indexOf(id) >= 0)) shelfCut++; }
+                const shelfCut = shopSinglesKeys().filter(id => EQUIP_CUT.indexOf(id) >= 0).length + EQUIP_CUT.filter(id => !shopBuyWhyNot(id)).length;   // (the card shop's singles: stage 2; the market's shelf before it)
                 return { n, bad, cut, seen: [...seen].filter(id => !!EQUIP_CARDS[id]).length, players: [...seen].filter(id => EQUIP_CARDS[id] && EQUIP_CARDS[id].kind === 'player').length, shelfCut }; } finally { questDone = keep; } })()`);
-        same(r.n, 20000, 'packs made'); same(r.bad, 0, 'bad packs'); same(r.cut, 0, 'cut cards dealt'); same(r.seen, 88, 'cards ever dealt'); same(r.players, 18, 'Player cards ever dealt'); same(r.shelfCut, 0, 'shelves with a cut card');
+        same(r.n, 20000, 'packs made'); same(r.bad, 0, 'bad packs'); same(r.cut, 0, 'cut cards dealt'); same(r.seen, 88, 'cards ever dealt'); same(r.players, 18, 'Player cards ever dealt'); same(r.shelfCut, 0, 'a cut card on sale');
     });
 
     group('THE OLD SAVES\' CLEAN-UP AND THE REFUND (paid once)');
@@ -269,11 +269,11 @@ async function boot(search, store) {
             o.v2 = due({ v: 2, owned: ['knuckle_wraps'], refund: 4000 }); o.junk = due('{not json'); o.mixed = due({ v: 1, owned: [7, null, 'focus_lens', { a: 1 }, 'focus_lens'] }); o.notArr = due({ v: 1, owned: 'focus_lens' }); o.nul = due('null'); return o; })()`);
         same(r.str, 0, 'a string'); same(r.neg, 0, 'a negative'); same(r.huge, 8000, 'a huge one'); same(r.frac, 1500, 'a fraction'); same(r.v2, 0, 'not ours'); same(r.junk, 0, 'not JSON'); same(r.mixed, 1000, 'a mixed list (one cut card, twice)'); same(r.notArr, 0, 'owned not a list'); same(r.nul, 0, 'null');
     });
-    check('a run\'s save holding cut cards loads without them: the hand, the cards found, the shelf, the player\'s slots, a follower\'s slots (its bonus gone at once, the slot empty after the tick); a cut card only found pays nothing', () => {
+    check('a run\'s save holding cut cards loads without them: the hand, the cards found, the player\'s slots (an old market shelf in it read past), a follower\'s slots (its bonus gone at once, the slot empty after the tick); a cut card only found pays nothing', () => {
         const r = J(`(function(){ __coll({ v: 1, owned: ['ember_plating'] }); __fresh(); shardCount = 0; equipSaveApply({ hand: ['ember_plating', 'knuckle_wraps'], found: ['iron_guard', 'chitin_scale'], player: ['focus_lens', null], credits: 0, shelf: { ids: ['cleaver_arm', 'raw_shard'], left: 100 } });
-            const b = __wear('quillstone', null, 0, 0); b.__atk0 = b.stats.attack; equipRestore(b, ['knuckle_wraps', 'iron_guard']); equipRefresh(b); const o = { hand: equipHand.slice(), found: equipFound.slice(), player: equipPlayer.slice(), shelf: equipShelf.ids.slice(), atk: [b.stats.attack, b.__atk0], bonus: equipBonus(b, 'attack') };
+            const b = __wear('quillstone', null, 0, 0); b.__atk0 = b.stats.attack; equipRestore(b, ['knuckle_wraps', 'iron_guard']); equipRefresh(b); const o = { hand: equipHand.slice(), found: equipFound.slice(), player: equipPlayer.slice(), shelf: typeof equipShelf === 'undefined' ? [] : ['the shelf is back'], atk: [b.stats.attack, b.__atk0], bonus: equipBonus(b, 'attack') };
             equipTick(true); o.slots = b.cards || null; o.shards = shardCount; return o; })()`);
-        same(r.hand.join(), 'ember_plating', 'the hand'); same(r.found.join(), 'chitin_scale', 'the found'); same(r.player.join(), ',', 'the player\'s slots'); same(r.shelf.join(), 'raw_shard', 'the shelf');
+        same(r.hand.join(), 'ember_plating', 'the hand'); same(r.found.join(), 'chitin_scale', 'the found'); same(r.player.join(), ',', 'the player\'s slots'); same(r.shelf.join(), '', 'the shelf (gone since the card shop\'s stage 2)');
         same(r.atk[0], r.atk[1], 'a cut card\'s bonus counted'); same(r.bonus, 0, 'the bonus'); same(r.slots, null, 'the slots after the tick'); same(r.shards, 0, 'a found card paid');
     });
 

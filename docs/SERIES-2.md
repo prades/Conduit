@@ -47,7 +47,7 @@ Each card is an **item** with its own 3D look (the "3D look" column). The looks 
 
 - **About one pack in three holds a Prototype card**: 1 − 0.75 × 0.95³ ≈ 36% (the reserved slot draws Prototype 5 times in 20, each other slot 5 in 100). Measured: 35.5% of 20,000 seeded packs.
 - **Before the purification** the pack's box is on the CARDS screen, under Pack 1's, with its button off and saying UNLOCKS AFTER THE PURIFICATION. Its cards are not on the market's shelf either (js/cards.js `equipPacksOpen`).
-- **Once open**, the market's shelf can sell its cards too (by Pack 1's odds for the first three rarities, Series 2's 5 for Prototype). A Prototype card's market value is ◇350.
+- **Once open**, the market's shelf can sell its cards too (by Pack 1's odds for the first three rarities, Series 2's 5 for Prototype). A Prototype card's market value is ◇350. *Superseded by the card shop's stage 2* (`CARD-SHOP.md` §4 step 2): no shelf and no credits; once open, every one of its cards is sold as a single at its value in shards (a Prototype ◆350), none before.
 - Its cards are found, worn, unlocked (◆1,000 once found) and saved like every card.
 
 ## Who wears what

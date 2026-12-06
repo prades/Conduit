@@ -2,8 +2,61 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
+## 2026-12-06
+
+### Build `2026-11-17hi` · branch `claude/zen-cerf-3m8mq5` · EVOLVE NOW: the squad card's picture, then CHOOSE ITS EVOLUTION
+- **The ask** (the owner, 2026-12-06): "make it to where the evolution is more clean. I don't want to have all the energies piled up there next to it in the roster picture. Let's make it to where there's like a highlighted creature picture, and it says evolution or evolve now"; and "you get to choose what the evolution is".
+- **What it does** (`INSTINCT-BATTLES.md` §9.7; `js/squadfly.js`, `game.html`): under EVOLVING BY SACRIFICE the squad member's card has no band of energy tokens over its picture; the picture fills the left. Once it can evolve, **the picture glows gold and says EVOLVE NOW**; a tap opens **CHOOSE ITS EVOLUTION**, one card per form it can take (its picture, its name, `1 FIRE CARD`, `YOU HOLD n`); a tap on one gives the card up and it evolves, the picture flashing. Ready with no card: `READY TO EVOLVE · NEEDS AN ENERGY CARD`. The rule is unchanged.
+- **The story, recorded** (`FACILITY-CIRCUIT.md` §0, nothing built): the Carriers give you followers, their followers are eggs; the first battle eggs 1 against 1, the second 2 against 2 with one of the Carrier's eggs evolving mid-fight, and after it yours evolves, your choice. Its open questions are listed there.
+- **Tests:** `tests/squadfly.js`'s EVOLVING BY SACRIFICE check rewritten for the picture and the choice (both widths).
+- **Not verified:** on an iPad.
+
+### Build `2026-11-17hg` · branch `claude/start-game-project-HSh7Z` · THE CARD MARKET, stage 1: cards and players rated by their battles, prices following
+- **The ask** (the owner, 2026-12-06): "cards and players should [...] be logged for effectiveness"; "an open stock market in the game, where the cards trade for more if they are effective"; the draft "Build as drafted" (`docs/CARD-MARKET.md`).
+- **What it does** (`CARD-MARKET.md` §4):
+  - **Ratings, as in chess, from 1000:** every tactic card and attack card used in a card battle, each follower form, the cube's class, each Circuit robot, each wild creature kind.
+  - **A win or a loss** moves your side's ratings and the cards used by K×(S−E), K = 10 (the agent's): an underdog's win counts more, its loss less. **RUN moves nothing.**
+  - **A tactic card's shop price** is its base × rating/1000, between half and double; a sale pays 10% of the day's price. Equip and energy cards are never used, so their prices stay.
+  - **Shown:** in the shop a ▲ or ▼ with the price you last saw; a tactic card's rating in the DECKS builder; a follower's INFO "RATED n" and a CARD MARKET section (its form and attack cards, W-L); a robot's rating on its CHALLENGE? prompt.
+  - **Saved,** with a log of the last 200 rated battles for a shared market later.
+- **The robots' side:** rated as a side; their cards once they play some (`FACILITY-CIRCUIT.md` §4).
+- **Not yet:** stage 2 (`CARD-MARKET.md` §2b: impact, decisiveness, unused cards fading, robot battles, seeding, the ticker); the cube class's rating shown.
+- **Verified:** `tests/cardmarket.js` (new: the arithmetic, the bounds, the save, a real battle, a Circuit battle, the shop's arrow in a real browser); the touched suites passing but `circuit`'s known wobbling check. **Not verified:** an iPad.
+
+### Build `2026-11-17hf` · branch `claude/start-game-project-HSh7Z` · THE CARD SHOP, stage 2: the counter; shards only; buy any single, sell for 10%; booster boxes
+- **The ask** (the owner, 2026-12-05/06): selling with "no cut" so players can "pick the deck that they want without much consequence", any single for sale, boxes for sale, "Shop only"; then "Draft it, no credits just shards", "Sell for less", "Build it" (`docs/CARD-SHOP.md` §2a, "Stage 2 answered").
+- **What it does:**
+  - **No credits:** shards pay for everything. Old saves' credits are paid out as shards one for one, once.
+  - **THE CARD SHOP sheet** at the hexagon floor's counter (walk up to the kiosk the Stocker stands behind; E or tap) has tabs PACKS, SINGLES and SELL.
+  - **Singles:** any card at its value (Unrefined 90 … Crystalline 650; an energy card 90).
+  - **Selling:** a card sells for 10% of its value (the agent's number: more would make opening and selling a pack pay). A card in a deck must be taken out first.
+  - **Booster box:** six packs for five's price, opened one after another.
+  - **Duplicates:** a pack's duplicate equip card pays its 10% (the collection holds one of each).
+  - **The rotating shelf is gone.** Without `?hexfloor` the Cards sheet's SHOP tab holds the same three panels.
+- **The robots' side:** none (the Challengers do not shop).
+- **Verified:** the full run before main's SPEED (`he`) was merged: all but `circuit` (a check that wobbles, `BATTLE-PLAN.md` G) and `market` (its box check, made exact since); `tests/market.js` rewritten as the card shop's test (real browser, 1024×768); the suites that pinned credits and the shelf updated and passing; screenshots of each tab in both orientations. **Not verified:** an iPad (SINGLES draws 112 cards, about 0.35 s on a desktop).
+### Build `2026-11-17he` · branch `claude/speed-roster` · SPEED by name on the roster card
+- **The ask** (the owner, 2026-12-06): "Speed should be identified in the roster as normal, slow, or fast."
+- **What it does:** on the roster's card (the command center carousel), the SPEED bar's figure is now FAST, NORMAL or SLOW. The tier comes from SPEED's lines (build `2026-11-17hd`): 0.026 and up is FAST, 0.016 and up is NORMAL, below that SLOW. It reads the creature's lasting pace (its base and its form's), not a slow or a haste of the moment. A clone is never FAST, since it gets no second point. The bar still measures against the fastest in your roster.
+- `js/cardbattle.js` (`cardBattleSpeedTier`), `js/commandcenter.js` (`_ccFocusStats`), `tests/carousel.js`.
+- **Verified:** `tests/carousel.js`. **Not seen on an iPad.**
+
 ## 2026-12-05
 
+### Build `2026-11-17hd` · branch `claude/formation-adhere` · SPEED: action points and hexes by speed; in your squad, the formation
+- **SPEED** (the owner, 2026-12-05: "the player has action points [...] speed is attributed to how many action points you get in a turn, and how many tiles you can walk on each action point"; "Everyone", "3 tiers", "Anything but a 2nd attack", "Always normal", the lines "Yes, use those"): FAST (pace 0.026 or more) 2 action points and 2 hexes a MOVE, NORMAL 1 and 2, SLOW 1 and 1; the second point never a second attack; your cube always NORMAL; a FAST enemy (a robot's form too) a second go. `js/cardbattle.js`; `tests/cardbattle.js` SPEED (the older checks keep one point each: `__fresh`; `tests/cardfan.js` likewise); `INSTINCT-BATTLES.md` rule 15, `CARD-BATTLES.md` §2.39, `FACILITY-CIRCUIT.md` §4 (the robots: matched).
+- **The ask** (the owner, 2026-12-05): "there's behavior for whenever they're not in your squad, and then there's behavior for when they're in the formation, which they adhere to"; of what play styles still did in a card battle: "Rushing to the front", "Where it walks to attack" (the line's order by style kept).
+- **What it does:** in a card battle nobody of yours starts up front (TANK and RECKLESS took two hexes ahead, §2.53); CAUTIOUS and RECKLESS walk the fewest steps to attack, as BALANCED does (§2.45). `js/cardbattle.js` (`_cbLayout`, `_cbPickSquare`); the three checks of `tests/cardbattle.js` rewritten for it; `CARD-BATTLES.md`, `FACILITY-CIRCUIT.md`.
+- **Verified:** `tests/cardbattle.js`. **Not seen on an iPad; not playtested.**
+### Build `2026-11-17hc` · branch `claude/start-game-project-HSh7Z` · THE CARD SHOP, stage 1: the hexagon floor's gift shop filled with packs; the mech bay to the Experiment Lab
+- **The ask** (the owner, 2026-12-05): "the warehouse [...] is now going to be called the card shop. And we filled the shelves with booster packs and booster boxes and displays, cutout displays for new packs and new sets. And then we have a frantic store shop owner"; the mech bay "moved to [...] the experiment lab"; which warehouse: "The hexagon floor's" (`docs/CARD-SHOP.md`).
+- **What it does** (with `?hexfloor`; build `2026-11-17hc`; `CARD-SHOP.md` §4 step 1, `FACILITY.md` "The Card Shop"):
+  - The gift shop's shelves, corner units and islands hold rows of packs (Pack 1 teal, Series 2 violet).
+  - The approved drafts stand in it: three sealed boxes, two counter displays, two cases, two cut-outs. THE STOCKER stands behind the counter (the old kiosk), a prop for now.
+  - The mech bay is in the Experiment Lab's bay, with four mech legs and a core beside it (Technomancer). On that floor the tutorial's line names the Experiment Lab.
+  - Places, counts and sizes are the agent's, provisional.
+- **Not yet:** buying and selling at the counter (stage 2, waiting on the box deal, the money a sale pays and the rotating shelf); the Stocker's talk (stage 3).
+- **Verified:** the full run, 140 of 140, as `hb` before main's SHUFFLE (`hb`) was merged; after it, the suites both touch. `tests/hexfloor.js` (new checks); `hexfloor facility facilityplay bundle images view3d` passing; `circuit` passing alone (two checks wobbled under load); screenshots in 2D and 3D. **Not verified:** an iPad.
 ### Build `2026-11-17hb` · branch `claude/zen-cerf-3m8mq5` · SHUFFLE: nobody's card, dropped anywhere, only when you hold no other tactic card
 - **The ask** (the owner, 2026-12-05): "the card shuffle should not have to be equipped to a creature. It's like, I guess it's like a different type of card"; asked what it should cost: "It only appears whenever you have no other tactic cards".
 - **What it does:** SHUFFLE is in your hand only while you hold no other tactic card: it comes the moment you play your last one, and goes again if a tactic card comes back. You drop it anywhere over the fight; no follower plays it. It still uses your cube's option for the round and costs no energy. Running out of energy cards no longer brings it while you still hold tactic cards.

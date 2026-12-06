@@ -160,6 +160,8 @@ The first version of this file listed fifteen choices I had made that the briefs
 | The ◆1,000 unlock | **stays beside the market** | `equipUnlock` |
 | The screen | a MARKET section on the CARDS sheet (the shelf, its clock, two prices on each card, two taps to buy); the header shows the run's credits; the pack's reveal tags each card NEW or DUPLICATE · +◇ | js/cardsui.js |
 
+*The market of 1b and 1c is superseded by the card shop's stage 2 (2026-12-06, `CARD-SHOP.md` §2a, "Stage 2 answered" and §4 step 2): no credits, no shelf; kept as history.*
+
 ### 1c. The eight questions the market left (answered, 2026-10-30)
 
 | # | the question | the owner's answer | what the game does now |

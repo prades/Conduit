@@ -22,7 +22,7 @@
 //   THE HAND  the card types taken into a run, up to EQUIP.startPick, chosen from the collection when it begins (js/cardsui.js). A card put back out of the hand comes off everyone, unless it was found as well.
 //   PACK 1    ◆EQUIP_PACK.price buys a BOOSTER PACK: 2 ENERGY CARDS (js/energy.js, since build 2026-11-09s) and 2 Element cards, one reserved for a Precision, the other rolled over Unrefined, Refined and Precision by weight; none twice in a pack. What a pack deals is FOUND (equipFound): a card
 //             to wear at once, for this run only (NEW GAME clears it) unless EQUIP.unlockCost shards keep it for good. Only the hand and what is found can be worn.
-//   SERIES 2  a second pack (EQUIP_PACK2, in EQUIP_PACKS with Pack 1), which is the archive's BOOSTER PACK 2 (the roll, the sale, the shelf and the sheet take any pack of the list). It deals 63 cards: the 20 SPECIES cards (the subclass
+//   SERIES 2  a second pack (EQUIP_PACK2, in EQUIP_PACKS with Pack 1), which is the archive's BOOSTER PACK 2 (the roll, the sale, the box and the sheets take any pack of the list). It deals 63 cards: the 20 SPECIES cards (the subclass
 //             kind) and the Technician's 4 cooldown cards (EQUIP_SERIES2), the 18 Mage AURAS and the 3 Brawler OPPORTUNITY cards (EQUIP_AURAS, EQUIP_OPPORTUNITY), all four since Build B, and the 18 PLAYER cards at Prototype since the
 //             following update's Part 1d (EQUIP_PLAYER_CARDS). Its eight Brawler and Mage class cards were cut (EQUIP_CUT): a copy unlocked for good is refunded (equipRefundTick). A technician's ABILITY COOLDOWN is a stat a card
 //             can name (EQUIP_STATS.cooldown). Side Quest sells each quest line's three Player cards after its quest, kept for good (js/sidequest.js, through equipGrant).
@@ -586,7 +586,7 @@ let equipFound = [];               // the card types found in packs this run: wo
 let equipPackLast = null;          // the last pack opened this run, for the sheet to show: { ids, fresh } (not saved)
 let equipPlayer = [null, null];    // the player's slots
 function equipReset() {            // a fresh game (js/facilityplay.js facilityResetState): the collection stays, the rest begins empty
-    equipHand = equipDev === "all" ? Object.keys(equipCards()) : []; equipFound = []; equipPackLast = null; equipPlayer = [null, null]; equipCredits = 0; equipShelf = { ids: [], until: 0 };
+    equipHand = equipDev === "all" ? Object.keys(equipCards()) : []; equipFound = []; equipPackLast = null; equipPlayer = [null, null]; _equipCreditsOwed = 0;
     _equipAuraHeld = []; _equipAuraRings = [];   // (the auras: the next tick finds them again)
     if (typeof energyReset === "function") energyReset();
     if (typeof deckReset === "function") deckReset();   // the run's decks and tactic cards (js/decks.js)   // the run's ENERGY CARDS (js/energy.js): NEW GAME clears them (the owner: "The run's")
@@ -1120,7 +1120,7 @@ function equipTick(force) {
     { const kept = [null, null]; for (let i = 0; i < EQUIP.playerSlots; i++) { const id = equipPlayer[i]; if (id && !_equipPlayerWhy(id, i, kept, true)) kept[i] = id; } for (let i = 0; i < EQUIP.playerSlots; i++) if (equipPlayer[i] !== kept[i]) equipPlayer[i] = kept[i]; }   // (each slot against those before it: of two that clash the first stays; a role asleep stays)
     _equipAuraTick();   // (after the cards that no longer fit came off)
     equipRefundTick();
-    equipShelfTick();   // (the market's shelf: a new one when the time is up)
+    equipCreditsTick();   // (a save's old ◇ credits, paid as shards once: the card shop, stage 2)
     if (typeof playerRolesTick === "function") playerRolesTick();   // (the Player cards' roles that act on a beat: the relays' areas, ARC WARDEN: js/playercards.js)
 }
 
@@ -1136,15 +1136,14 @@ function equipRestore(f, cards) {   // (not checked against the hand here: the h
     return !!f.cards;
 }
 // the run's save (js/facilitysave.js): the hand, the cards found and the player's slots. The collection is its own key.
-function equipSaveCollect() { equipShelfSync(); return { hand: equipHand.slice(), found: equipFound.slice(), player: equipPlayer.slice(), credits: equipCredits, shelf: { ids: equipShelf.ids.slice(), left: Math.max(0, equipShelf.until - _equipNow()) } }; }
+// (no credits and no market shelf since the card shop's stage 2: a save's old credits not yet paid out are kept in it as they were, so a reload before the tick loses none)
+function equipSaveCollect() { const o = { hand: equipHand.slice(), found: equipFound.slice(), player: equipPlayer.slice() }; if (_equipCreditsOwed > 0) o.credits = _equipCreditsOwed; return o; }
 function equipSaveApply(d) {
     if (!d || typeof d !== "object") return false;
     const ids = a => (Array.isArray(a) ? a : []).filter((x, i, all) => typeof x === "string" && equipOwns(x) && all.indexOf(x) === i);
     equipHand = equipDev === "all" ? Object.keys(equipCards()) : ids(d.hand).slice(0, equipHandCap());
     equipFound = (Array.isArray(d.found) ? d.found : []).filter((x, i, all) => typeof x === "string" && !!equipCard(x) && all.indexOf(x) === i);   // (a card the registry has; found needs no ownership)
-    equipCredits = Number.isFinite(d.credits) && d.credits > 0 ? d.credits : 0;
-    const sh = d.shelf && typeof d.shelf === "object" ? d.shelf : null;   // (a save from before the market has none: the first tick deals a shelf)
-    equipShelf = sh && Array.isArray(sh.ids) && Number.isFinite(sh.left) ? { ids: sh.ids.filter((x, i, all) => typeof x === "string" && !!equipCard(x) && all.indexOf(x) === i).slice(0, EQUIP_MARKET.shelf), until: _equipNow() + Math.max(0, Math.min(EQUIP_MARKET.every, sh.left)) } : { ids: [], until: 0 };
+    _equipCreditsOwed = Number.isFinite(d.credits) && d.credits > 0 ? Math.min(EQUIP_CREDITS_CAP, Math.ceil(d.credits)) : 0;   // OLD ◇ CREDITS: paid as shards one for one on the next tick (equipCreditsTick); anything else is read past. A save's old market shelf is read past.
     equipPlayer = [null, null];
     (Array.isArray(d.player) ? d.player : []).slice(0, EQUIP.playerSlots).forEach((id, i) => { if (typeof id === "string" && !_equipPlayerWhy(id, i, equipPlayer, true)) equipPlayer[i] = id; });   // (a role asleep is kept: the class may be put back after the cards)
     return true;
@@ -1154,7 +1153,7 @@ function equipSaveApply(d) {
 // ASKED (the "Pack 1" brief, 2026-10-30): "Price: 100 coins [the game's currency is shards]. Exactly 4 cards per pack. Eligible rarities: Unrefined, Refined, Precision only. Initial per-slot rarity weights: Unrefined 60%, Refined 30%,
 // Precision 10%. Guarantee at least one Precision card in every pack: reserve one of the four slots for the guarantee, then roll the remaining slots using the configured weights. Prevent the same card from appearing twice in a single pack."
 // All of it is in EQUIP_PACK, to tune. A pack takes its cards from the cards that name it (c.pack) and are of its kinds and rarities, so no other card can come out of it; a rarity that has run out of cards in this pack is left out of the roll
-// (the weights of the others are used as they are), and a pack that cannot be made (too few cards, none of the reserved rarity) is not sold. A card you already have (in the hand, or found this run) is a DUPLICATE: it pays credits (the market, below) and is not found again.
+// (the weights of the others are used as they are), and a pack that cannot be made (too few cards, none of the reserved rarity) is not sold. A card you already have (in the hand, or found this run) is a DUPLICATE: it pays its sale value in shards (the card shop's rules, below) and is not found again.
 const EQUIP_PACK = {
     id: "pack1", name: "PACK 1", price: 100, size: 4, energy: 4, tactics: true,   // THE OWNER (2026-11-09, with the energy cards): "Make the pack 50% less, but make 2 of the cards guaranteed energy cards, and 1 card guaranteed 3 rarity": ◆100 → ◆50; its 4 cards were
                                                                // 2 ENERGY CARDS (js/energy.js) and 2 of its own, one of them the guaranteed PRECISION (the third rarity, as before), the other rolled by weight. (It was 4 of its own.)
@@ -1173,8 +1172,8 @@ const EQUIP_PACK = {
 // odds for the pack and make it to where another rarity is unlocked"): ◆150, odds 50/30/15/5, Unrefined to PROTOTYPE (the rarity it unlocks). Its cards: 63 since the following update's Part 1d (the 20 species cards, the
 // Technician's 4, the 18 Mage auras and the 3 Brawler opportunity cards since Build B, 45; and the 18 Player cards, at Prototype: "All 18 together", the owner, 2026-11-02; its eight Brawler and Mage class cards were cut,
 // EQUIP_CUT); the price and the odds stay (the owner, 2026-11-02), so its Prototype row is 31 cards and each comes up less often than when it was 13. Before the purification it is on the sheet with its button off
-// ("UNLOCKS AFTER THE PURIFICATION"), not rolled, and its cards are not on the market's shelf (equipPacksOpen). Its cards are worn, found, unlocked and saved like any card; once it is open the market's shelf can offer any of
-// them, a Player card too (a Prototype card's value). Every pack is in EQUIP_PACKS: the roll, the sale, the shelf and the sheet take a pack and ask nothing of which one it is.
+// ("UNLOCKS AFTER THE PURIFICATION"), not rolled, and its cards are not sold as singles yet (shopBuyWhyNot). Its cards are worn, found, unlocked and saved like any card; once it is open the card shop sells any of
+// them, a Player card too (a Prototype card's value). Every pack is in EQUIP_PACKS: the roll, the sale, the box and the sheets take a pack and ask nothing of which one it is.
 const EQUIP_PACK2 = {
     id: "series2", name: "SERIES 2", price: 150, size: 4, energy: 4, tactics: true,   // PICKED by us at the owner's word ("Pick a price and set the odds", 2026-11-01): half again Pack 1's price, for stronger cards that come later. Halved with Pack 1 (the owner,
                                                                // 2026-11-09: "Make the pack 50% less, but make 2 of the cards guaranteed energy cards, and 1 card guaranteed 3 rarity"): ◆150 → ◆75; 2 ENERGY CARDS and 2 of its own, one the Precision-or-better.
@@ -1195,7 +1194,7 @@ function equipPackById(id) { return EQUIP_PACKS.find(p => p.id === id) || null; 
 function equipPackOf(c) { return c && c.pack ? equipPackById(c.pack) : null; }   // the pack a card is dealt by, or null (the Crystalline six)
 function equipPackOnSale(pack) { return !!pack && Number.isFinite(pack.price) && pack.price >= 0 && !!pack.rarities && !!pack.guaranteed && pack.size > 0; }
 function equipPacksOnSale() { return EQUIP_PACKS.filter(equipPackOnSale); }
-// the packs on sale whose cards can be had now: not one still locked (Series 2 before the purification is on the sheet, its button saying when it opens, but its cards are not on the market's shelf yet)
+// the packs on sale whose cards can be had now: not one still locked (Series 2 before the purification is on the sheet, its button saying when it opens, but its cards are not sold as singles yet)
 function equipPacksOpen() { return equipPacksOnSale().filter(p => !equipPackLocked(p)); }
 // is the pack still locked (its `unlock` not met)? "purified": the Sewers' water not yet clean (js/quests.js questDone); "first_boss": no boss encounter resolved yet (js/bosses.js bossAnyResolved)
 function equipPackLocked(pack) {
@@ -1211,7 +1210,7 @@ function equipRng(seed) {
     let a = seed >>> 0;
     return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
-// BLOOM'S CARDS (build 2026-11-09a; docs/CONVERSION.md §2) are dealt by no pack, shelf or shop until the purification module is installed and has run (js/conversion.js convertReady)
+// BLOOM'S CARDS (build 2026-11-09a; docs/CONVERSION.md §2) are dealt by no pack and sold by no shop until the purification module is installed and has run (js/conversion.js convertReady)
 function equipIsBloom(c) { return !!c && (c.match === "blossom" || !!(c.aura && c.aura.el === "blossom") || !!(c.kit && c.kit.el === "blossom")); }
 function equipBloomReady(c) { return !equipIsBloom(c) || (typeof convertReady === "function" && convertReady()); }
 // DEWBURST (BLOOM's Pack 1 Precision card), worn and fitting: the multiplier its chance gives one of its wearer's MENDs (js/elements.js elementMend): `mult` on a roll under its chance, else 1
@@ -1224,7 +1223,7 @@ function equipDewburst(f) {
 function bloomMendMult(src) { const dew = equipDewburst(src); return { k: (1 + Math.max(0, equipBonus(src, "mend") || 0)) * dew, dew: dew > 1 }; }
 function equipPackPool(pack) { pack = pack || EQUIP_PACK; return Object.values(equipCards()).filter(c => !c.test && equipBloomReady(c) && c.pack === pack.id && pack.kinds.indexOf(c.kind) >= 0 && (!pack.eligible || pack.eligible.indexOf(c.rarity) >= 0) && !!pack.rarities && pack.rarities[c.rarity] > 0); }
 // THE TACTIC CARDS A PACK DEALS (step 5 of the Instinct battles, build 2026-11-17fw; js/decks.js): every tactic card whose rarity (by its cost) the pack's odds allow, as cards of the deck's keys ("tactic:<id>"), rolled
-// with the equip cards as one pool (the owner: "the 4 others mix tactic cards and the older equip cards by the pack's odds"); never on the market's shelf (equipShelfPool reads equipPackPool alone)
+// with the equip cards as one pool (the owner: "the 4 others mix tactic cards and the older equip cards by the pack's odds"); sold as singles by the card shop (shopSinglesKeys)
 function equipPackTactics(pack) { pack = pack || EQUIP_PACK; if (!pack.tactics || typeof tacticIds !== "function" || typeof tacticCardOf !== "function") return []; return tacticIds().map(tacticCardOf).filter(c => c && (!pack.eligible || pack.eligible.indexOf(c.rarity) >= 0) && !!pack.rarities && pack.rarities[c.rarity] > 0); }
 function equipPackDeals(pack) { return equipPackPool(pack).concat(equipPackTactics(pack)); }   // (everything a pack can deal: its equip cards and its tactic cards)
 function equipPackCard(id) { return equipCard(id) || (typeof deckKeyKind === "function" && deckKeyKind(id) === "tactic" && typeof tacticCardOf === "function" ? tacticCardOf(deckKeyId(id)) : null); }   // (a dealt id as a card: an equip card, or a tactic card by its deck key)
@@ -1254,90 +1253,165 @@ function equipPackWhyNot(pack, free) {
     if (pool.length < pack.size || pool.filter(c => gr.indexOf(c.rarity) >= 0).length < pack.guaranteed.count) return "NO CARDS TO FIND";
     return null;
 }
-// buy and open a pack: the price is paid from the run's shards, the cards are dealt; returns their ids, or null (nothing is paid)
-function equipPackOpen(seed, pack, free) {
+// buy and open a pack: the price is paid from the run's shards, the cards are dealt; returns their ids, or null (nothing is paid). free: a chest's pack, or one of a booster box (paid as a box: shopBoxOpen); quiet: no line of its own
+function equipPackOpen(seed, pack, free, quiet) {
     pack = pack || EQUIP_PACK; if (equipPackWhyNot(pack, free)) return null;
     const ids = equipPackRoll(seed, pack); if (!ids || ids.length !== pack.size) return null;
     if (!free) shardCount -= pack.price;   // (free: a pack found in a chest, js/chests.js, costs nothing)
-    const fresh = [], dupes = [], tactics = []; let credits = 0;
+    const fresh = [], dupes = [], tactics = []; let paid = 0;
     for (const id of ids) {
         if (equipPackIsTactic(id)) { if (typeof tacticAdd === "function") tacticAdd(deckKeyId(id), 1); tactics.push(id); fresh.push(id); continue; }   // (a TACTIC CARD, step 5: one more owned for the run, never a duplicate: js/decks.js)
-        if (equipDuplicate(id)) { dupes.push(id); credits += equipMarketValue(equipCard(id)) * EQUIP_MARKET.share; continue; }   // a card you already have pays credits instead of being found again
+        if (equipDuplicate(id)) { dupes.push(id); paid += equipSellPrice(equipCard(id)); continue; }   // a card you already have (the collection holds one of each) pays its sale value in shards instead of being found again (docs/CARD-SHOP.md, stage 2; it paid ◇ credits before)
         if (pack.keep === "forever") equipOwnedSet().add(id); else equipFound.push(id);
         fresh.push(id);
     }
     if (pack.keep === "forever") equipWriteOwned();
-    equipCredits += credits;
+    if (typeof shardCount === "number") shardCount += paid;
     const energy = typeof energyPackDeal === "function" ? energyPackDeal(Number.isFinite(seed) ? equipRng(seed + 7919) : null, pack.energy || 0) : [];   // its ENERGY CARDS (js/energy.js): 2, guaranteed (the owner: "make 2 of the cards guaranteed energy cards")
-    equipPackLast = { pack: pack.id, ids: ids.slice(), fresh, dupes, credits, energy, tactics };
-    if (typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas) floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80, text: "PACK OPENED · " + ids.length + " CARDS", color: "#ffe733", life: 140, vy: -0.25, size: 14 });
+    equipPackLast = { pack: pack.id, ids: ids.slice(), fresh, dupes, paid, energy, tactics };
+    if (!quiet && typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas) floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80, text: "PACK OPENED · " + ids.length + " CARDS", color: "#ffe733", life: 140, vy: -0.25, size: 14 });
     return ids;
 }
 
-// ── THE MARKET: credits, and a shelf that changes ──
-// ASKED (the owner's answers, 2026-10-30): a duplicate goes "into a special buy menu: credits that you use to buy the permanent cards, and a rotating buy menu that refreshes every 5 minutes; cards go from 90 to 650 credits; duplicates cannot be found
-// there; the credits from a duplicate are 25% of the card's market value; you can also buy the cards with actual shards too". So:
-//   CREDITS    this run's. A pack's DUPLICATE (a card already in the hand or already found this run) pays EQUIP_MARKET.share of its value in credits instead of being found again; a card you own for good but did not bring is NOT a duplicate (it is found
-//              for the run, so you can wear it beyond the hand's three). Credits go with the run (equipReset).
-//   THE SHELF  EQUIP_MARKET.shelf cards, none of them in the hand or found this run (so never a duplicate), taken only from the cards a pack deals (the Crystalline six, which no pack deals, are not sold), DEALT WITH THE PACK'S OWN ODDS
-//              (EQUIP_PACK.rarities: "weighted like a pack", the owner: mostly Unrefined, a Precision only now and then); a new shelf every EQUIP_MARKET.every frames of play (5 minutes at 60 a second: the game's own clock, saved with the run, so a
-//              reload keeps the shelf and the time left), and THE CLOCK WAITS WHILE THE CARDS SHEET IS OPEN (the owner), so a shelf never changes while you choose. A card bought leaves the shelf, and nothing takes its place until the next one.
-//   BUYING     a card costs its value in credits, or the same number of shards. A card new to you is kept for good AND found (worn at once); one you own for good but did not bring is found for the run. The flat unlock of a found card stays.
+// ── THE CARD SHOP'S RULES: what a card is worth, buying any single, selling, the booster box (docs/CARD-SHOP.md, stage 2) ──
+// HISTORY (the owner's answers, 2026-10-30): a pack's duplicate paid ◇ CREDITS, 25% of its value, spent on a rotating shelf of six cards that changed every 5 minutes, or the same number of shards. SUPERSEDED (the owner,
+// 2026-12-06, docs/CARD-SHOP.md §2a and "Stage 2 answered": "Draft it, no credits just shards"; "Sell for less"; "Build it"): there are no credits and no shelf. Now:
+//   SHARDS ONLY  everything is paid in ◆ shards (shardCount) and every sale pays shards. A save that still holds credits (its `credits`) pays them out as shards ONE FOR ONE (a half rounded up), once (equipCreditsTick).
+//   VALUES       a card's value is EQUIP_MARKET.values by its rarity (90 to 650, as the market's); an ENERGY CARD has no rarity: EQUIP_MARKET.energy (90, the agent's); a TACTIC CARD by its rarity (js/decks.js tacticRarity).
+//   BUYING       ANY card at all is on sale as a single at its value (the owner, §1.4): an equip card new to you is kept for good and found (equipGrant); an energy card or a tactic card is one more in the run's stock.
+//                An equip card you hold this run (in the hand or found) cannot be bought again: the collection holds one of each. A card of a pack still locked (Series 2 before the purification) waits for it.
+//   SELLING      a card sells for EQUIP_MARKET.sell of its value (10%, the agent's, provisional: a Pack 1's cards are worth about ◆982 to buy, so a bigger share would make opening and selling a pack pay more than its ◆100).
+//                An equip card sold leaves the collection, the hand and the cards found (and comes off whoever wore it); an energy or tactic card is one fewer. A card in one of your decks (js/decks.js) must be taken
+//                out first: only the copies no deck holds can be sold.
+//   DUPLICATES   a pack's card you already hold this run (equipDuplicate) cannot be held twice (the collection is a set): it pays its sale value in shards instead. Energy and tactic cards are counted, so a pack's are always kept.
+//   THE BOX      EQUIP_MARKET.box.packs packs of one set for the price of EQUIP_MARKET.box.pays (six for five: Pack 1 ◆500, Series 2 ◆750), opened one after another.
+// The robots of the Circuit (js/circuit.js) do not shop: nothing of theirs changes.
 const EQUIP_MARKET = {
-    values: { unrefined: 90, refined: 150, precision: 250, prototype: 350, lustrous: 500, crystalline: 650 },   // a card's market value by rarity, in credits (a shard buys the same number)
-    share: 0.25,       // the share of its value a duplicate pays in credits
-    shelf: 6,          // cards on the shelf at a time
-    every: 18000,      // frames between one shelf and the next (5 minutes of play)
+    values: { unrefined: 90, refined: 150, precision: 250, prototype: 350, lustrous: 500, crystalline: 650 },   // a card's value by rarity, in shards (the market's, kept: "Stage 2 answered")
+    energy: 90,        // an ENERGY CARD's value (it has no rarity): an Unrefined card's (the agent's, provisional, docs/CARD-SHOP.md §2)
+    sell: 0.1,         // the share of its value a card sells for (the agent's, PROVISIONAL, docs/CARD-SHOP.md "Stage 2 answered")
+    box: { packs: 6, pays: 5 },   // a booster box: six packs of one set for the price of five (the agent's draft, approved: "Build it")
 };
-let equipCredits = 0;                      // this run's credits (a half is possible: 25% of 90)
-let equipShelf = { ids: [], until: 0 };    // the cards for sale, and the frame (the game's `frame`) the next shelf comes
+const EQUIP_CREDITS_CAP = 999999;          // (a save's old credits above this are not believed)
+let _equipCreditsOwed = 0;                 // old credits from a save, to be paid as shards on the next tick (equipCreditsTick)
 function _equipNow() { return typeof frame === "number" ? frame : 0; }
-// While the CARDS sheet is open the shelf's clock waits: each sync made with the sheet open pushes the shelf's time up by the frames since the last one, so the time spent on the sheet is not counted. The sheet's opening and closing, its
-// redraws, the tick and a save all sync; the game itself is not paused (the owner's earlier answer).
-let _equipSyncAt = null;                   // the frame of the last sync made with the sheet open, or null (it is closed)
-function equipShelfSync() {
-    const now = _equipNow(), open = typeof cardsPanelOpen !== "undefined" && cardsPanelOpen === true;
-    if (open && _equipSyncAt !== null) equipShelf.until += Math.max(0, now - _equipSyncAt);
-    _equipSyncAt = open ? now : null;
-}
-function equipCreditsText(n) { return String(Math.round(n * 100) / 100); }   // credits as they are, a half included: 22.5, 45 (the owner: "show the half")
 function equipMarketValue(c) { return c && EQUIP_MARKET.values[c.rarity] || 0; }
 function equipDuplicate(id) { const pk = equipPackOf(equipCard(id)); return equipInHand(id) || equipIsFound(id) || (!!pk && pk.keep === "forever" && equipOwns(id)); }   // a card you already have this run
-function equipShelfPool() { const seen = new Set(); return equipPacksOpen().flatMap(p => equipPackPool(p)).filter(c => !seen.has(c.id) && seen.add(c.id) && equipMarketValue(c) > 0 && !equipInHand(c.id) && !equipIsFound(c.id)); }   // (the cards the packs on sale deal, that you do not have this run)
-function equipShelfIds() { const ok = new Set(equipShelfPool().map(c => c.id)); return equipShelf.ids.filter(id => ok.has(id)); }   // (on sale now: a card that came into the hand, or was found, has left the shelf)
-// the shelf's odds: each rarity's weight is the first on-sale pack's that deals it (Pack 1's 60 / 30 / 10 today; a Series 2 rarity Pack 1 has not, its own, when it is on sale)
-function equipShelfWeights() { const w = {}; for (const p of equipPacksOpen()) for (const r of Object.keys(p.rarities)) if (!(r in w) && p.rarities[r] > 0) w[r] = p.rarities[r]; return w; }
-// a new shelf: up to EQUIP_MARKET.shelf different cards from the pool, with the packs' own odds. Each place on the shelf rolls a rarity by equipShelfWeights (60 / 30 / 10 for Pack 1; a rarity with no card left is left out of the roll, as in a
-// pack), then takes one of that rarity's cards at random. Unlike a pack it keeps no place for a Precision card. A seed makes it the same twice (the tests).
-function equipShelfDeal(seed) {
-    const rnd = Number.isFinite(seed) ? equipRng(seed) : Math.random, left = {}, ids = [], W = equipShelfWeights();
-    for (const c of equipShelfPool()) (left[c.rarity] = left[c.rarity] || []).push(c);
-    while (ids.length < EQUIP_MARKET.shelf) {
-        const rs = Object.keys(left).filter(r => left[r].length && W[r] > 0), total = rs.reduce((n, r) => n + W[r], 0); if (!rs.length) break;
-        let x = rnd() * total, pick = rs[rs.length - 1]; for (const r of rs) { if (x < W[r]) { pick = r; break; } x -= W[r]; }
-        const l = left[pick]; ids.push(l.splice(Math.min(l.length - 1, Math.floor(rnd() * l.length)), 1)[0].id);
+function equipSellPrice(c) { return Math.round(equipMarketValue(c) * EQUIP_MARKET.sell); }   // (a pack's duplicate pays this)
+// OLD CREDITS PAID OUT (as the cut cards' refund, equipRefundTick): on the first card tick of play, into the run's shards, and the run saved at once; a line says so. Not on the website's background, not before the run has
+// begun, never with ?cards=all.
+function equipCreditsTick() {
+    if (equipDev === "all" || !(_equipCreditsOwed > 0) || typeof shardCount !== "number") return 0;
+    if ((typeof attractOn === "function" && attractOn()) || typeof _fp === "undefined" || !_fp || !_fp.saveReady || (typeof gameState !== "undefined" && gameState && gameState.running === false)) return 0;
+    const n = _equipCreditsOwed; shardCount += n; _equipCreditsOwed = 0;
+    if (typeof facilitySaveWrite === "function") facilitySaveWrite();
+    if (typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas) floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80, text: "+◆" + n + " · YOUR ◇ CREDITS ARE SHARDS NOW, ONE FOR ONE", color: "#ffe733", life: 220, vy: -0.2, size: 14 });
+    return n;
+}
+function equipCreditsOwed() { return _equipCreditsOwed; }
+
+// A SHOP KEY names any card the shop sells: an equip card's id, "energy:<element>" or "tactic:<id>" (js/decks.js deckKeyEnergy, deckKeyTactic)
+function shopKind(key) { return typeof deckKeyKind === "function" && deckKeyKind(key) ? deckKeyKind(key) : equipCard(key) ? "equip" : null; }
+function shopCard(key) {   // the card to draw (its face: js/cardsui.js _cdSlab)
+    const k = shopKind(key), id = k && k !== "equip" ? deckKeyId(key) : key;
+    return k === "equip" ? equipCard(key) : k === "energy" ? (typeof energyCardOf === "function" ? energyCardOf(id) : null) : k === "tactic" ? (typeof tacticCardOf === "function" ? tacticCardOf(id) : null) : null;
+}
+// THE PRICE OF THE DAY (THE CARD MARKET, docs/CARD-MARKET.md; js/cardmarket.js marketPrice): a card that is used in the card battles (a tactic card) trades at its base value × its rating / 1000,
+// held between half and double; equip and energy cards are never used, so their price is their base value. Buying pays it; a sale pays EQUIP_MARKET.sell of it.
+function shopValue(key) {
+    const b = shopBaseValue(key);
+    return b > 0 && shopKind(key) === "tactic" && typeof marketPrice === "function" ? marketPrice(key, b) : b;
+}
+function shopBaseValue(key) {   // a card's value before the market: EQUIP_MARKET's by its rarity (an energy card EQUIP_MARKET.energy)
+    const k = shopKind(key);
+    if (k === "equip") return equipMarketValue(equipCard(key));
+    if (k === "energy") return typeof energyElementOk === "function" && energyElementOk(deckKeyId(key)) ? EQUIP_MARKET.energy : 0;
+    if (k === "tactic") return typeof tacticIs === "function" && tacticIs(deckKeyId(key)) ? EQUIP_MARKET.values[tacticRarity(deckKeyId(key))] || 0 : 0;
+    return 0;
+}
+function shopSellPrice(key) { return Math.round(shopValue(key) * EQUIP_MARKET.sell); }
+// how many of it you hold: an equip card 1 (kept for good, in the hand or found) or 0; an energy card the stock's count; a tactic card the run's
+function shopOwned(key) {
+    const k = shopKind(key);
+    if (k === "equip") return equipOwns(key) || equipUsable(key) ? 1 : 0;
+    if (k === "energy") return typeof energyCount === "function" ? energyCount(deckKeyId(key)) : 0;
+    if (k === "tactic") return typeof tacticOwned === "function" ? tacticOwned(deckKeyId(key)) : 0;
+    return 0;
+}
+function shopInDecks(key) { let n = 0; if (shopKind(key) !== "equip" && typeof deckList === "function") for (const d of deckList()) n = Math.max(n, deckHas(d, key)); return n; }   // (the most any one deck holds: those copies must stay)
+function shopSellable(key) { return Math.max(0, shopOwned(key) - shopInDecks(key)); }
+// every card on sale as a single, in order: the equip cards (not the test cards; BLOOM's once its module has run), the tactic cards, the energy cards of the elements found
+function _shopByRarity(cards) { const r = c => EQUIP_RARITIES.findIndex(x => x.id === c.rarity); return cards.slice().sort((a, b) => r(a) - r(b)); }   // (the cheapest first; the registry's order within a rarity)
+function shopSinglesKeys() {
+    const eq = _shopByRarity(Object.values(equipCards()).filter(c => !c.test && equipBloomReady(c) && equipMarketValue(c) > 0)).map(c => c.id);
+    const tc = typeof tacticIds === "function" ? tacticIds().filter(id => tacticIs(id) && !!tacticCardOf(id)).map(deckKeyTactic) : [];
+    const en = typeof energyPackPool === "function" ? energyPackPool().map(deckKeyEnergy) : [];
+    return eq.concat(tc, en);
+}
+function shopSellKeys() {   // the cards you hold, in the same order (an energy card held but not dealt, WATER's, too)
+    const en = typeof ELEMENTS !== "undefined" && typeof energyCount === "function" ? ELEMENTS.map(e => e.id).filter(el => energyCount(el) > 0).map(deckKeyEnergy) : [];
+    return _shopByRarity(Object.values(equipCards()).filter(c => !c.test && shopOwned(c.id) > 0)).map(c => c.id).concat(typeof tacticIds === "function" ? tacticIds().map(deckKeyTactic).filter(k => shopOwned(k) > 0) : [], en);
+}
+function _shopHave() { return typeof shardCount === "number" ? shardCount : 0; }
+// why a single cannot be bought now, or null when it can
+function shopBuyWhyNot(key) {
+    const k = shopKind(key), v = shopValue(key); if (!k || !(v > 0) || !shopCard(key)) return "NO SUCH CARD";
+    if (k === "equip") {
+        const c = equipCard(key), pk = equipPackOf(c); if (c.test) return "NOT FOR SALE";
+        if (!equipBloomReady(c)) return "AFTER THE PURIFICATION MODULE RUNS";
+        if (pk && !equipPackOnSale(pk)) return "NOT ON SALE YET";   // (a pack without its price or odds: its cards wait with it)
+        if (pk && equipPackLocked(pk)) return pk.unlock === "purified" ? "UNLOCKS AFTER THE PURIFICATION" : "UNLOCKS AFTER THE FIRST BOSS";
+        if (equipUsable(key)) return "YOU HAVE IT";
     }
-    equipShelf = { ids, until: _equipNow() + EQUIP_MARKET.every }; return ids.slice();
+    return _shopHave() < v ? "NEED ◆" + (v - _shopHave()) + " MORE" : null;
 }
-function equipShelfTick() { equipShelfSync(); if (_equipNow() >= equipShelf.until) equipShelfDeal(); }
-// why a shelf card cannot be bought now (with "credits" or with "shards"), or null when it can
-function equipMarketWhyNot(id, pay) {
-    const c = equipCard(id); if (!c) return "NO SUCH CARD";
-    if (equipShelfIds().indexOf(id) < 0) return "NOT ON THE SHELF";
-    const v = equipMarketValue(c);
-    if (pay === "credits") return equipCredits < v ? "NEED ◇" + equipCreditsText(v - equipCredits) + " MORE" : null;
-    if (pay === "shards") { const have = typeof shardCount === "number" ? shardCount : 0; return have < v ? "NEED ◆" + (v - have) + " MORE" : null; }
-    return "PAY WITH CREDITS OR SHARDS";
-}
-function equipMarketBuy(id, pay) {
-    if (equipMarketWhyNot(id, pay)) return false;
-    const c = equipCard(id), v = equipMarketValue(c);
-    if (pay === "credits") equipCredits -= v; else shardCount -= v;
-    const fresh = equipGrant(id);
-    if (typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas) floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80, text: (fresh ? "BOUGHT, KEPT FOR GOOD · " : "BOUGHT · ") + c.name, color: "#ffe733", life: 140, vy: -0.25, size: 14 });
+function _shopSay(text) { if (typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas) floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80, text, color: "#ffe733", life: 140, vy: -0.25, size: 14 }); }
+function shopBuy(key) {
+    if (shopBuyWhyNot(key)) return false;
+    const k = shopKind(key), v = shopValue(key), c = shopCard(key); shardCount -= v;
+    let fresh = false;
+    if (k === "equip") fresh = equipGrant(key); else if (k === "energy") energyAdd(deckKeyId(key), 1); else tacticAdd(deckKeyId(key), 1);
+    _shopSay((fresh ? "BOUGHT, KEPT FOR GOOD · " : "BOUGHT · ") + c.name);
     return true;
 }
-// a card bought (the market's shelf; Side Quest's shop, js/sidequest.js): new to you, it is kept for good (the collection's record is written at once); and it is found, so it can be worn at once. True when it was new to you.
+// why a card cannot be sold now, or null when it can
+function shopSellWhyNot(key) {
+    const k = shopKind(key); if (!k || !shopCard(key) || !(shopSellPrice(key) > 0)) return "NO SUCH CARD";
+    if (equipDev === "all") return "NOT WITH ?cards=all";   // (every card is owned for the look of it: that is not the player's)
+    if (k === "equip" && equipCard(key).test) return "NOT FOR SALE";
+    if (shopOwned(key) < 1) return "YOU HAVE NONE";
+    if (shopSellable(key) < 1) return "IN A DECK · TAKE IT OUT FIRST";
+    return null;
+}
+function shopSell(key) {
+    if (shopSellWhyNot(key)) return false;
+    const k = shopKind(key), p = shopSellPrice(key), c = shopCard(key);
+    if (k === "equip") {   // out of the collection, the hand and the cards found: it comes off whoever wore it (the tick)
+        if (equipOwnedSet().delete(key)) equipWriteOwned();
+        const h = equipHand.indexOf(key); if (h >= 0) equipHand.splice(h, 1);
+        const f = equipFound.indexOf(key); if (f >= 0) equipFound.splice(f, 1);
+        equipTick(true);
+    } else if (k === "energy") energyAdd(deckKeyId(key), -1); else tacticAdd(deckKeyId(key), -1);
+    shardCount += p; _shopSay("SOLD · " + c.name + " · +◆" + p);
+    return true;
+}
+// THE BOOSTER BOX: its price, why it cannot be bought now, and the deed (its packs opened one after another, each as a pack is, free once the box is paid: equipPackOpen)
+function shopBoxPrice(pack) { pack = pack || EQUIP_PACK; return pack.price * EQUIP_MARKET.box.pays; }
+function shopBoxWhyNot(pack) {
+    pack = pack || EQUIP_PACK; const why = equipPackWhyNot(pack, true); if (why) return why;
+    return _shopHave() < shopBoxPrice(pack) ? "NEED ◆" + (shopBoxPrice(pack) - _shopHave()) + " MORE" : null;
+}
+// returns each pack's deal, { pack, ids, fresh, dupes, paid, energy, tactics } (equipPackLast's, in order), or null (nothing paid); a seed makes the six the same twice (the tests)
+function shopBoxOpen(pack, seed) {
+    pack = pack || EQUIP_PACK; if (shopBoxWhyNot(pack)) return null;
+    const out = [];
+    for (let i = 0; i < EQUIP_MARKET.box.packs; i++) { if (!equipPackOpen(Number.isFinite(seed) ? seed + i * 101 : undefined, pack, true, true) || !equipPackLast) break; out.push(equipPackLast); }
+    if (!out.length) return null;
+    shardCount -= out.length === EQUIP_MARKET.box.packs ? shopBoxPrice(pack) : out.length * pack.price;   // (a box that could not open all six is paid for the packs it opened, at a pack's price)
+    _shopSay("BOOSTER BOX OPENED · " + out.length + " PACKS");
+    return out;
+}
+// a card bought (the card shop's singles, shopBuy; Side Quest's shop, js/sidequest.js): new to you, it is kept for good (the collection's record is written at once); and it is found, so it can be worn at once. True when it was new to you.
 function equipGrant(id) {
     if (!equipCard(id)) return false;
     const fresh = !equipOwns(id); if (fresh) { equipOwnedSet().add(id); equipWriteOwned(); }

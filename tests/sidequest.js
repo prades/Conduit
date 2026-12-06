@@ -176,7 +176,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             for (const id of [...equipOwnedSet()]) equipOwnedSet().delete(id); equipWriteOwned(); equipFound.length = 0; const Q = __Q(); Q.purifiedAt = 0; Q.bossResolvedAt = 0; Q.bossOutcome = ''; return o; })()`);
         same(r.unlock, true, 'the unlock'); same(r.unlocked, 'blight_shooter,plague_doctor,seed_gunner,grove_engineer,herbalist', 'a card kept another way'); same(r.all, 0, 'with ?cards=all');
         same(JSON.stringify(r.phone), JSON.stringify([false, 0, 'NOT ON A PHONE YET: IT HAS NO CARDS SCREEN']), 'on a phone'); same(r.far, 'TOO FAR AWAY', 'from afar');
-        same(r.buy, true, 'the buy'); same(r.keys, true, 'a new field in the run\'s save'); same(r.cards, 'credits,found,hand,player,shelf', 'the run\'s card record (as before: the market\'s credits and shelf beside the hand, the slots and what was found)');
+        same(r.buy, true, 'the buy'); same(r.keys, true, 'a new field in the run\'s save'); same(r.cards, 'found,hand,player', 'the run\'s card record (the hand, the slots and what was found; no credits and no shelf since the card shop\'s stage 2)');
         same(r.reread.join('|'), 'true|true|false|plague_doctor,seed_gunner,grove_engineer,herbalist', 'the collection read again');
     });
 

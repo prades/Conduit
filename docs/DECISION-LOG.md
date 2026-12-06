@@ -12,6 +12,18 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: The roster names a follower's speed (2026-12-06, build `2026-11-17he`, branch `claude/speed-roster`)
+- **The owner:** "Speed should be identified in the roster as normal, slow, or fast."
+- **Rule:** the roster card's SPEED shows FAST, NORMAL or SLOW instead of a figure. The tier follows SPEED's lines (next entry) on the creature's lasting pace. A clone is never FAST. The bar stays.
+- **Code:** `cardBattleSpeedTier` (js/cardbattle.js), `_ccFocusStats` (js/commandcenter.js). **Status:** implemented; verified by `tests/carousel.js`.
+
+## DECISION: Speed gives action points and hexes; in your squad the formation rules (2026-12-05, build `2026-11-17hd`, branch `claude/formation-adhere`)
+- **Context:** the owner: "there's behavior for whenever they're not in your squad, and then there's behavior for when they're in the formation, which they adhere to"; then "the player has action points [...] speed is attributed to how many action points you get in a turn, and how many tiles you can walk on each action point".
+- **Decision:** in your squad, no rushing to the front and no style in where it walks (the line's order by style kept); SPEED: FAST 2 points / 2 hexes, NORMAL 1 / 2, SLOW 1 / 1, for everyone; the second point never a second attack; the cube always NORMAL.
+- **Alternatives turned down:** your side only, or the cube only; 2 tiers; the second point for anything, or for moving only; the cube's speed by class, or always fast.
+- **Status:** Implemented; verified by `tests/cardbattle.js`; the lines (0.026, 0.016) the agent's, provisional. Not playtested.
+- **Docs:** `INSTINCT-BATTLES.md` rule 15; `CARD-BATTLES.md` §2.39, §2.53; `FACILITY-CIRCUIT.md` §0, §4.
+
 ## DECISION: The Circuit is the game's direction: the Crystal, a grand showman, hosts a tournament in its facility (2026-12-05, no build, branch `claude/dialogue-portraits`)
 - **Date / branch / build:** 2026-12-05 · `claude/dialogue-portraits` · no build (direction only).
 - **Context:** the owner: "The circuit, this is the new direction for the game. The crystal is the game master, and he's created this facility that hosts a tournament or a battle royale where it's everybody against themselves and trying to find the best deck possible and the best 3 followers. And there's tournaments every now and again with specific rules, and you can play and get booster packs, and there's different levels to the tournaments, so you can play a beginner level tournament or an expert level tournament." Asked in one question box.
@@ -4356,3 +4368,23 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Round 19, the same day (habits): **Side Quest calls the odds**; **SNARE has none** (the owner's own answer: "None"); **SURGE sparks when excited**; **GRAFT offers to "improve" your followers**. Passed over: nicknames, a catchphrase; never speaking, counting its chips, traps everywhere; commentating itself, playing to the crowd; naming its grafts, studying yours.
 - Round 20, the same day (pasts): **Side Quest recruited each holder** after its ban; **SNARE was forever the runner-up**; **SURGE was the arena's electrician**; **GRAFT was a breeder** of followers for other contestants. Passed over: they were there first, from his old days; arena security, nobody knows; a fallen favourite, a rookie; a lab assistant, built itself.
 
+
+## DECISION: The card shop's counter: shards only, any card as a single, selling for 10%, the box six for five (2026-12-06, stage 2 built on build `2026-11-17hd`'s branch, not yet stamped)
+- Context: `CARD-SHOP.md` §2a (the agent's draft at the owner's word, "Draft it, no credits just shards") and "Stage 2 answered" (a question box): "Sell for less"; "Build it".
+- Decision (the owner's): ◇ credits go from the game, everything in shards; buying keeps today's values (90 to 650 by rarity), a sale pays a share; the box six packs for five; duplicates kept as cards; the rotating shelf removed; the counter's PACKS, SINGLES and SELL; old credits paid out one for one; the shop on the hexagon floor only, the CARDS sheet keeping its SHOP tab without it. *Supersedes* §1.3's "no cut" and §2a's lower values, the market of 2026-10-30 (`OPEN-QUESTIONS.md` 1b, 1c).
+- The agent's, provisional: the share 10%; an energy card ◆90; an equip card held twice pays its sale value (the collection holds one of each); Series 2's singles wait for the purification; on the hexagon floor the shard counts open the CARDS sheet; the layout.
+- Affected: `js/cards.js`, `js/cardsui.js`, `js/stations.js`, `js/facilitygrow.js`, `game.html`; `CARD-SHOP.md` §4 step 2, `CODES.md`, `FACILITY.md`, the Bible.
+- Status: Implemented; verified by `tests/market.js` (rules, old saves, and both sheets in a real browser) and the card suites; not seen on an iPad. The robots of the Circuit do not shop: nothing to build for them.
+
+## DECISION: Evolving on the squad card is the picture itself: EVOLVE NOW, then CHOOSE ITS EVOLUTION (2026-12-06, build `2026-11-17hi`, branch `claude/zen-cerf-3m8mq5`)
+- Context: the owner, 2026-12-06: "make it to where the evolution is more clean. I don't want to have all the energies piled up there next to it in the roster picture. Let's make it to where there's like a highlighted creature picture, and it says evolution or evolve now"; with "after the battle yours evolves too, but you get to choose what the evolution is".
+- Decision (the owner's): no pile of energy tokens beside the picture; the creature's picture highlighted, saying EVOLVE NOW; you choose the evolution.
+- The agent's, provisional: the gold glow and label; a tap on the picture opens CHOOSE ITS EVOLUTION, a card per form it can take (picture, name, the card it costs, how many you hold), one tap on a form evolves it; ready with no card, `READY TO EVOLVE · NEEDS AN ENERGY CARD`; the band gone for an evolved follower too. The rule (`energyEvolve`) is unchanged.
+- Supersedes: the fly-out's EVOLVE band of build `2026-11-17fx` (`INSTINCT-BATTLES.md` §9.7).
+- Affected: `js/squadfly.js`, `game.html`, `tests/squadfly.js`; `INSTINCT-BATTLES.md` §9.7.
+- Status: Implemented; verified by `tests/squadfly.js` (a real browser at 1180 and 820 wide). Not seen on an iPad.
+
+## DECISION: The Carriers give you followers; their followers are eggs; two first battles, 1v1 then 2v2 with a mid-fight evolution (2026-12-06, recorded on branch `claude/zen-cerf-3m8mq5`; nothing built)
+- Context and decision: the owner's words and what is decided are in `FACILITY-CIRCUIT.md` §0, "The Carriers give you followers".
+- Open: how it fits the approved beats (the evolution before the first fight, the first match's two Quillstones) and the questions listed there.
+- Status: Decided in part; not built. The Circuit tutorial's session (branch `claude/friendly-thompson-w581x0`) was told.
