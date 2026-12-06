@@ -38,3 +38,12 @@
 | 26 | RIPTIDE | **Keep as is** |
 | 27 | BACKWASH | **Cut** |
 | 28 | ELEMENTAL BLOCK | **Keep as is** |
+| 29 | TIDAL SURGE | **Keep as is** |
+| 30 | ADRENALINE | **Keep as is** |
+| 31 | DOUBLE TIME | **Keep; added: an attack that charges up goes off at once with it** ("This counts for cards that charge up, it's automatic with this card"; *the agent's reading*; *to settle:* in the Instinct game no attack charges today) |
+
+## The tally
+- **Kept as is:** 23 (1, 3, 5, 6, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18, 20, 21, 22, 24, 25, 26, 28, 29, 30), and 2 and 4 with the class-card rule.
+- **Cut:** 3 (12 REDRAW, 23 DRENCH, 27 BACKWASH).
+- **Changed:** QUICK STEP (7) now gives one action point; DOUBLE TIME (31) also fires a charging attack at once; CORRODE (19) kept, its SHREDDED to be used more in the next sets; the class cards (2 to 13) free for their class and +1 energy for any other.
+- **Skipped:** none.
