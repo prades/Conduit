@@ -10,6 +10,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - `js/cardbattle.js` (`_cbAdvance`, `cardBattleResetUnit`, `_cbClashBack`, `_cbSeq`), `js/cardfan.js` (`_cfMayReset`, `CF_RESET_ICON`, `CARD_FAN.left`), `game.html` (the icon's look; a plate with its order dimmed part by part).
 - **The agent's, provisional** (`OPEN-QUESTIONS.md` §2-next): the second pass to a follower with a point left, RESET taking the tactic cards too, the icon's look and size, the fan's left edge, the fan only. **The robots' side:** nothing to match (the planning screen only).
 - **Tests:** `tests/cardbattle.js` (THE NEXT ONE AND RESET), `tests/cardfan.js` (the same in a real browser). Seen in pictures from a headless browser; not seen on an iPad.
+- Joined with main's `hw` (the hex floor cleared, from `claude/hex-cleanup`).
+
+### Build `2026-11-17hw` · branch `claude/hex-cleanup` · THE HEX FLOOR CLEARED OF ITS FLOODLIGHTS, SENTRIES AND CORNER COOLING UNITS
+- **The ask** (the owner, 2026-12-06): "clean up the facility in the main hallway. There's like freaking crap everywhere"; the hex floor (`?hexfloor`), and of the question box, "Floodlight towers, Sentry turrets".
+- **What it does:** the six floodlight towers and the two sentry turrets are gone from the hex floor (`design/maps/hex-ground-floor/furnishing.py` → `furnishing.json` → `node tools/hexfloor.js` → `js/hexfloormap.js`); then the Server Room's three corner cooling units, their shapes broken ("weird boxes in the server room ... on the corners"; "Remove them"); every other piece where it was (`FACILITY.md`, "The hexagon ground floor"). The old map (without `?hexfloor`) is untouched.
+- **Verified:** the furnishing compared before and after (8 pieces gone, none moved, the stations the same); a picture of the 3D game before and after; the suites hexfloor, circuit, circuittutorial, cardbattle, bundle, images, bible, foundation, facility (circuit failed two checks once, run four at a time; it passed five times on its own after, as main's did four times: a timing slip under load).
 
 ### Build `2026-11-17hv` · branch `claude/friendly-thompson-w581x0` · STATUS LOOKS AND COMBO WORDS
 - **The ask** (the owner, 2026-12-06): "should create different animations for the different status effects on the creatures to make combos more readable"; of the drafts (`design/battle/status-looks-draft.html`), "Looks on the body, Combo flash + word", the word "Names + multiplier", "Followers too (Recommended)".
