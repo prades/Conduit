@@ -44,3 +44,8 @@
   - **IGLOO SKATER: A · FROST SNARE** (one enemy SLOWED), with SLOWED redefined below.
   - **BLIGHT SPIDER: A · VENOM DRIP** (one enemy POISONED 3 turns).
 - **SLOWED REDEFINED** (the owner: "slows means their movement is reduced not their action disappear"; asked how much: **"Half its hexes"**): **a slowed creature's MOVE covers half as many hexes (rounded down, at least 1), for the slow's turns; it still acts. Everyone** (enemies, your followers, robots' forms). *Supersedes* the rule that a slowed one loses its next turn (`INSTINCT-BATTLES.md` §9.16, build `2026-11-17gw`; `FACILITY-CIRCUIT.md` §5.11; the owner, 2026-12-04, "one less action point for one turn", from when there were action points). Not built yet.
+  - **HAMMER SLUG: B · ANCHOR** (one ally cannot be pushed, pulled or stunned for 2 turns).
+  - **GOO PROXY: A · REROUTE** (swap any two units within 3 hexes, allies or enemies).
+  - **STONEPETAL: A · MEND ROOT** (one ally healed a tenth now and a tenth at the start of each of the next 2 rounds).
+  - **DIVEPOD: A · SOAK DOWN** (every enemy in a line of 3 hexes SOAKED 2 turns).
+- **Still to draft and vet:** each Technician's Secondary and Ultimate as support ("more support in nature"); the burrow's duration and count; BATTERY's and RECYCLE's numbers.
