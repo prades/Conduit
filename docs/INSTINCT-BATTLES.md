@@ -640,6 +640,12 @@ The frame of §5d and all eighteen options, in the Instinct game (the deck and t
 ### 9.19 The archetypes and action points: an interview (2026-12-06, open)
 - **What an archetype is** (the owner: "Make an art type is like using the cards associated with a certain element or a certain play style that all works together"): a **family of cards** of one element or one play style that work together (a synergy), not a passive on the followers. *Settles in direction* `DEALT-CARDS.md` §6.4.15's open question.
 - **Each element's signature status:** the owner: "Start researching those different archetypes in different games and you'll find like your answer": researched next (§9.19 to grow).
+- **The research** (the agent's, 2026-12-06): Magic's colour pie (each colour's strengths and *deliberate* weaknesses: red fast but fading), Legends of Runeterra's regions (a playstyle and a signature keyword each: Noxus aggression, Freljord's freezes), the Pokémon TCG's types (a type's signature condition: Fire burns, Lightning paralyses, Psychic confuses). So each archetype here: **a signature status, a way to win, the payoff its cards share, and a weakness.**
+- **Approved as drafted** (2026-12-06, a question box, "Yes, as drafted" for each):
+  - **FIRE · VANGUARD:** status **BURNED**; fast and forward (big early damage, pushes and charges); its cards reward moving in and hitting first, and its burns spread; **weakness:** little defence, runs out of steam in long fights.
+  - **ICE · HUNTER:** status **SLOWED**; controls first, then executes (slow the target, finish the weak); its cards hit much harder on slowed or wounded enemies; **weakness:** low raw damage until the setup lands.
+  - **ELECTRIC · CHANNELER:** status **STUNNED**, a jolt (GLITCHED stays for robots and mechs); builds energy, then surges (its cards make and move energy for big Secondaries and Ultimates); the more energy on a follower, the bigger the surge; **weakness:** weak early turns while charging. *Changes* electric's status from GLITCHED to STUNNED for creatures (not built).
+  - **TOXIC · BLIGHT:** status **POISONED**; wins slowly, spreading and stacking statuses; its cards grow with the harmful statuses on enemies; **weakness:** slow to kill, undone by cleanses and healing.
 - **Action points: nothing to refine for now** ("Nothing for now"); **the cube keeps what is built** ("No, they get what's built": its three power levels for its options, no action points of its own).
 
 ## 10. Verification record
