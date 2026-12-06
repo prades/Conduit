@@ -18,3 +18,7 @@
 | 6 | COUNTER | **Keep as is** |
 | 7 | QUICK STEP | **Overruled: it gives one action point** ("Add one action point is the new card"; *the agent's reading:* the card's new effect, in place of moving in and hitting) |
 | 8 | FOCUS | **Keep as is** |
+| 9 | RALLY | **Keep as is** |
+| 10 | TAG TEAM | **Keep as is** |
+| 11 | OVERCHARGE | **Keep as is** (its words to be brought up to date: your next draw one short) |
+| 12 | REDRAW | **Cut** |
