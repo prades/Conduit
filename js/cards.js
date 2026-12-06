@@ -569,6 +569,7 @@ function equipWriteOwned() {
 function equipUnlockWhyNot(id) {
     const c = equipCard(id); if (!c) return "NO SUCH CARD";
     if (equipOwns(id)) return "ALREADY UNLOCKED";
+    if (equipAllForGood()) return "FROM A PACK OR THE CARD SHOP";   // (the new game: a card is yours for good when you get it; nothing to unlock. The words the agent's)
     { const pk = equipPackOf(c); if (pk && pk.unlockNeedsFind && !equipIsFound(id)) return "FIND IT IN A PACK FIRST"; }
     const have = typeof shardCount === "number" ? shardCount : 0;
     return have < EQUIP.unlockCost ? "NEED ◆" + (EQUIP.unlockCost - have) + " MORE" : null;
@@ -593,7 +594,12 @@ function equipReset() {            // a fresh game (js/facilityplay.js facilityR
 }
 function equipInHand(id) { return equipHand.indexOf(id) >= 0; }
 function equipIsFound(id) { return equipFound.indexOf(id) >= 0; }
-function equipUsable(id) { return !!equipCard(id) && (equipInHand(id) || equipIsFound(id)); }   // a card that can be worn now: in the hand, or found this run
+// EVERY CARD YOURS FOR GOOD (the owner, 2026-12-06: "There's no need for the selection of cards to bring with you on your campaign anymore [...] It's just about building the best deck you can"; asked,
+// "Every card yours for good", "New game only"): in the new game (js/decks.js decksInGame: the players' game, ?instinct) there is no hand and nothing found for a run only. A card dealt, bought or won
+// is kept for good at once (equipPackOpen, equipGrant), a card kept for good can be worn (equipUsable), no screen opens to choose a hand (equipRunStart), nothing is unlocked for shards (equipUnlockWhyNot),
+// and a game saved with cards found for its run has them kept for good (equipSaveApply). The 2D game keeps its hand, as it was.
+function equipAllForGood() { return equipDev !== "all" && typeof decksInGame === "function" && decksInGame(); }
+function equipUsable(id) { return !!equipCard(id) && (equipInHand(id) || equipIsFound(id) || (equipAllForGood() && equipOwns(id))); }   // a card that can be worn now: in the hand, or found this run (the new game: any kept for good)
 function equipHandCards() { return equipHand.map(equipCard).filter(Boolean); }
 function equipUsableCards() { return Object.values(equipCards()).filter(c => equipUsable(c.id)); }   // (in the registry's order: what the roster's drop-downs list)
 function equipHandCap() { return equipDev === "all" ? Infinity : EQUIP.startPick; }   // (?cards=all has no limit: the whole point is to have every card to hand)
@@ -607,6 +613,7 @@ function equipHandRemove(id) {     // out of the hand: off everyone who wears it
 }
 // a fresh run begins (js/facilityplay.js, no saved game): the screen opens to choose the hand, when the collection has anything to choose from (?cards=all fills the hand and asks nothing)
 function equipRunStart() {
+    if (equipAllForGood()) return false;   // (the new game: no hand to choose, every card is yours for good)
     if (equipDev === "all" || !equipOwnedList().length || typeof cardsOpen !== "function") return false;
     if (typeof hudCorners === "function" && !hudCorners()) return false;   // a phone has no cards screen yet, so nothing to choose there (it comes later)
     try { return cardsOpen({ start: true }) === true; } catch (e) { console.error("the cards screen could not open", e); return false; }   // (a screen that cannot be drawn never takes the game down)
@@ -1143,6 +1150,10 @@ function equipSaveApply(d) {
     const ids = a => (Array.isArray(a) ? a : []).filter((x, i, all) => typeof x === "string" && equipOwns(x) && all.indexOf(x) === i);
     equipHand = equipDev === "all" ? Object.keys(equipCards()) : ids(d.hand).slice(0, equipHandCap());
     equipFound = (Array.isArray(d.found) ? d.found : []).filter((x, i, all) => typeof x === "string" && !!equipCard(x) && all.indexOf(x) === i);   // (a card the registry has; found needs no ownership)
+    if (equipAllForGood()) {   // (the new game: a game saved with a hand and cards found for its run has them all kept for good, and no hand)
+        const own = equipOwnedSet(); let more = false; for (const id of equipFound.concat(equipHand)) if (!own.has(id)) { own.add(id); more = true; }
+        if (more) equipWriteOwned(); equipHand = [];
+    }
     _equipCreditsOwed = Number.isFinite(d.credits) && d.credits > 0 ? Math.min(EQUIP_CREDITS_CAP, Math.ceil(d.credits)) : 0;   // OLD ◇ CREDITS: paid as shards one for one on the next tick (equipCreditsTick); anything else is read past. A save's old market shelf is read past.
     equipPlayer = [null, null];
     (Array.isArray(d.player) ? d.player : []).slice(0, EQUIP.playerSlots).forEach((id, i) => { if (typeof id === "string" && !_equipPlayerWhy(id, i, equipPlayer, true)) equipPlayer[i] = id; });   // (a role asleep is kept: the class may be put back after the cards)
@@ -1258,14 +1269,14 @@ function equipPackOpen(seed, pack, free, quiet) {
     pack = pack || EQUIP_PACK; if (equipPackWhyNot(pack, free)) return null;
     const ids = equipPackRoll(seed, pack); if (!ids || ids.length !== pack.size) return null;
     if (!free) shardCount -= pack.price;   // (free: a pack found in a chest, js/chests.js, costs nothing)
-    const fresh = [], dupes = [], tactics = []; let paid = 0;
+    const fresh = [], dupes = [], tactics = []; let paid = 0, forGood = pack.keep === "forever" || equipAllForGood();   // (the new game: every card dealt is yours for good)
     for (const id of ids) {
         if (equipPackIsTactic(id)) { if (typeof tacticAdd === "function") tacticAdd(deckKeyId(id), 1); tactics.push(id); fresh.push(id); continue; }   // (a TACTIC CARD, step 5: one more owned for the run, never a duplicate: js/decks.js)
         if (equipDuplicate(id)) { dupes.push(id); paid += equipSellPrice(equipCard(id)); continue; }   // a card you already have (the collection holds one of each) pays its sale value in shards instead of being found again (docs/CARD-SHOP.md, stage 2; it paid ◇ credits before)
-        if (pack.keep === "forever") equipOwnedSet().add(id); else equipFound.push(id);
+        if (forGood) equipOwnedSet().add(id); else equipFound.push(id);
         fresh.push(id);
     }
-    if (pack.keep === "forever") equipWriteOwned();
+    if (forGood) equipWriteOwned();
     if (typeof shardCount === "number") shardCount += paid;
     const energy = typeof energyPackDeal === "function" ? energyPackDeal(Number.isFinite(seed) ? equipRng(seed + 7919) : null, pack.energy || 0) : [];   // its ENERGY CARDS (js/energy.js): 2, guaranteed (the owner: "make 2 of the cards guaranteed energy cards")
     equipPackLast = { pack: pack.id, ids: ids.slice(), fresh, dupes, paid, energy, tactics };
@@ -1296,7 +1307,7 @@ const EQUIP_CREDITS_CAP = 999999;          // (a save's old credits above this a
 let _equipCreditsOwed = 0;                 // old credits from a save, to be paid as shards on the next tick (equipCreditsTick)
 function _equipNow() { return typeof frame === "number" ? frame : 0; }
 function equipMarketValue(c) { return c && EQUIP_MARKET.values[c.rarity] || 0; }
-function equipDuplicate(id) { const pk = equipPackOf(equipCard(id)); return equipInHand(id) || equipIsFound(id) || (!!pk && pk.keep === "forever" && equipOwns(id)); }   // a card you already have this run
+function equipDuplicate(id) { const pk = equipPackOf(equipCard(id)); return equipInHand(id) || equipIsFound(id) || (((!!pk && pk.keep === "forever") || equipAllForGood()) && equipOwns(id)); }   // a card you already have this run
 function equipSellPrice(c) { return Math.round(equipMarketValue(c) * EQUIP_MARKET.sell); }   // (a pack's duplicate pays this)
 // OLD CREDITS PAID OUT (as the cut cards' refund, equipRefundTick): on the first card tick of play, into the run's shards, and the run saved at once; a line says so. Not on the website's background, not before the run has
 // begun, never with ?cards=all.

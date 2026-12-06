@@ -24,6 +24,13 @@ const CRYSTAL_POWER = {
     fallen: [0.05, 0.10],                                     // a fallen follower's return: no energy card, three (the owner, 2026-11-12: "5 to 10 ... depending on how much energy the follower had")
 };
 let _crystalDrawnAt = -1e9;   // the frame of the last draw (for the idle refill)
+// NO GAME OVER IN THE NEW GAME (the owner, 2026-12-06: "The game pretty much has no room for you to die anymore, so I kind of want to keep it that way"; asked, "Remove game over too", and of the
+// Crystal, "Can't be destroyed": creatures can drain it but never finish it, it keeps a sliver and refills). In the new game (js/decks.js decksInGame) an ant's bite stops at CRYSTAL_POWER.sliver of the
+// full charge (js/predator.js; the share the agent's, provisional), and your own return is paid when it can be and FREE when it cannot (js/game.js; the agent's reading of "Remove game over too",
+// to confirm). The 2D game keeps its game over, as it was.
+CRYSTAL_POWER.sliver = 0.01;
+function crystalNoEnd() { return typeof decksInGame === "function" && decksInGame(); }
+function crystalFloor() { return crystalNoEnd() && typeof crystal !== "undefined" && crystal && crystal.maxHealth ? crystal.maxHealth * CRYSTAL_POWER.sliver : 0; }
 
 function _cpFrame() { return typeof frame !== "undefined" ? frame : 0; }
 function _cpSay(text, col) { if (typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas) floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 90, text, color: col || "#9fe8ff", life: 150, vy: -0.25, size: 14 }); }

@@ -12,6 +12,13 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: Every card yours for good, NEW GAME keeps your cards and decks, and no game over (2026-12-06, build `2026-11-17hm`, branch `claude/friendly-thompson-w581x0`)
+- **The owner:** "There's no need for the selection of cards to bring with you on your campaign anymore. The game pretty much has no room for you to die anymore, so I kind of want to keep it that way. It's just about building the best deck you can." Asked, the owner chose "Every card yours for good", "Remove game over too", "New game only", "All cards and decks", "Can't be destroyed", and "when the followers are knocked out during a fight, they just come back full health at the end of the fight".
+- **Rule (the new game only; `?engine=2d` as it was):** no hand and no pick screen; every card you get is yours for good at once; NEW GAME keeps your equip, tactic and energy cards and your decks; the Crystal cannot be destroyed (it keeps a sliver); you always come back; a follower that falls in a card battle comes back beside you at full health when it ends, free.
+- **The agent's, provisional:** the sliver (1%); your return free when the Crystal has no power (the reading of "Remove game over too"); the words NOT YOURS YET · FROM A PACK OR THE CARD SHOP; the cube's options and formations not carried over. `OPEN-QUESTIONS.md` §2-hm.
+- **Supersedes:** in this game, the hand of three and the ◆1,000 unlock (`TUTORIAL.md`, the CARDS section), the game over (`FACILITY.md`, the Crystal's power), and the non-goal on meta-progression (`INSTINCT-BATTLES.md` §4).
+- **Canonical:** `INSTINCT-BATTLES.md` §2.9, §9.17. **Code:** `js/cards.js`, `js/cardsui.js`, `js/decks.js`, `js/facilitysave.js`, `js/facilityplay.js`, `js/crystalpower.js`, `js/predator.js`, `js/game.js`, `js/cardbattle.js`. **Status:** implemented; verified by `tests/forgood.js`.
+
 ## DECISION: The roster names a follower's speed (2026-12-06, build `2026-11-17he`, branch `claude/speed-roster`)
 - **The owner:** "Speed should be identified in the roster as normal, slow, or fast."
 - **Rule:** the roster card's SPEED shows FAST, NORMAL or SLOW instead of a figure. The tier follows SPEED's lines (next entry) on the creature's lasting pace. A clone is never FAST. The bar stays.

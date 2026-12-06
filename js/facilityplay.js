@@ -581,6 +581,7 @@ function facilityPlayStart() {
     document.body.classList && document.body.classList.add("facility-play");
     if (typeof facilityPropsPreload === "function") facilityPropsPreload();   // the 3D prop sheets start loading now (js/propsprites.js)
     _fp.saveReady = !away && !lab && !chamber;       // from here the game is saved as it goes (the background, the test room and the test chamber keep nothing)
+    if (!away && !lab && !chamber && !saved && typeof cardsKeepApply === "function") cardsKeepApply();   // a fresh game in the new game: the cards and decks you kept (js/decks.js; the 2D game, nothing)
     if (!away && !lab && !chamber && !saved && !ctut && typeof equipRunStart === "function") equipRunStart();   // a fresh run: the cards screen opens to choose the hand, when the collection has a card in it (js/cards.js)
     return true;
 }

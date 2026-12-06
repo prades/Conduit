@@ -130,6 +130,10 @@ function _cbMine(a) { if (!a) return false; if (typeof player !== "undefined" &&
 function _cbSquadNow() { const m = typeof partyMembers === "function" ? partyMembers().filter(f => f && !f.dead) : []; const c = typeof partyClone === "function" ? partyClone() : null; if (c && !c.dead) m.push(c); return m; }
 // THE BATTLE'S SQUAD (the owner, 2026-11-17: "when all my creatures are destroyed, the battle concludes"): the members it began with. One that goes down is out of it until it ends (§2.22), even
 // if the game brings it back meanwhile (in the Crystal Chamber the fallen rejoin the squad at once: js/party.js partyFallenTick); none left standing, the battle is over (§2.23).
+// BACK AT THE FIGHT'S END (the owner, 2026-12-06, asked what happens instead of a game over: "when the followers are knocked out during a fight, they just come back full health at the end of the
+// fight"): in the new game (js/decks.js decksInGame) a follower of the battle's squad that falls in it is held (js/game.js, the respawn queue's `cbHold`): it does not go back to the Crystal, costs it
+// nothing, and comes back at full health beside you, in the squad, as the battle ends (won, lost or run from; the last to fall, the fall that ends it, too). A clone comes back as before. The 2D game, as before.
+function cardBattleHoldsFallen(a) { return typeof decksInGame === "function" && decksInGame() && (cardBattleActive() || _cb.phase === "end") && !!a && a.isFollower === true && !a.isClone && Array.isArray(_cb.squad) && _cb.squad.indexOf(a) >= 0; }
 function _cbAlive(f) { return !!f && !f.dead && f.health > 0 && !_cb.out.has(f); }
 // HEALTH AS A NUMBER, NEVER 0 WHILE ALIVE (build 2026-11-17ge; the owner, 2026-12-05: "I'm looking at an enemy right now who has 0 HP in a card battle"): damage is not whole, so a blow can leave a sliver
 // under half a point, which rounded to the nearest showed 0 on one still standing (a.health > 0 keeps it in the fight, _cbFoeOk, _cbAlive). Health shown rounds UP: anyone alive shows at least 1; 0 is down.
