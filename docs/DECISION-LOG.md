@@ -4348,3 +4348,9 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Context and decision: the owner's words and what is decided are in `FACILITY-CIRCUIT.md` §0, "The Carriers give you followers".
 - Open: how it fits the approved beats (the evolution before the first fight, the first match's two Quillstones) and the questions listed there.
 - Status: Decided in part; not built. The Circuit tutorial's session (branch `claude/friendly-thompson-w581x0`) was told.
+
+## DECISION: The Carrier story's four answers: evolve after battle 2, the lessons split, a beaten Carrier's egg, the Carrier's own energy card (2026-12-06, recorded on branch `claude/zen-cerf-3m8mq5`; nothing built)
+- Context: the owner's story of the Carriers' eggs (the decision above); four questions asked as a question box.
+- Decision (the owner's): "Move it after battle 2"; "Split across both"; "Beat a Carrier, get its egg"; "It spends an energy card". The full reading is `FACILITY-CIRCUIT.md` §0, "The Carriers give you followers".
+- Supersedes: the Crystal's "Feed it this." before the first fight (built in `2026-11-17ha`, beat 2); the first match as one five-turn lesson against two Quillstones; the begging scene's gift of a follower each time (the Crystal now refuses).
+- Status: Decided; not built. The Circuit tutorial's session was told.
