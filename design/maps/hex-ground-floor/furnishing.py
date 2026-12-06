@@ -126,8 +126,7 @@ add('front_lobby', 'N', 'stair door down to the electrical domain', [(19.5, 0.9)
 # (the four diagonal rows in the middle are gone: the owner, 2026-11-28, "All of the computers need to be aligning the walls, not just stacked in the middle of the room")
 # (THE MECH BAY stood here, in the Warehouse, till 2026-12-05: moved to the Experiment Lab's bay, below, when the Warehouse became the card shop: docs/CARD-SHOP.md §1.1)
 add('lab_hallway', 'R', 'charger', [(35.4, 20.9)])
-add('lab_hallway', 'R', 'sentry', [(35.4, 25.5)])
-add('crystal_chamber', 'R', 'sentry', [(8.6, 9.6)])
+# (the two sentries taken out, the owner, 2026-12-06: "clean up the facility", the hex floor: floodlight towers and sentry turrets)
 # THE LOUNGE (small: laid by hand along its wall): three sofas against the lounge wall, a coffee table before each, the coffee machine and the whiteboard at its ends, plants
 # (the owner, 2026-11-29: "reassemble the lobby to where there's just couches along the wall facing outward, and then put some paintings up"; asked which is the lobby: "The Lounge"): four
 # couches in a row along the Lounge's wall, their backs to it, facing out into the room, a painting on the wall over each; nothing else
@@ -217,7 +216,7 @@ PICKUPS = [   # (world tiles; the items and the class as today's cases in js/fac
     ('pk_hx_lab_legs_2', (3.4, 19.7), [['mech_leg', 2]], 'Two more legs by them (Technomancer).'),
     ('pk_hx_lab_core', (0.6, 24.6), [['mech_core', 1]], 'A mech core, left beside the mech bay (Technomancer).'),
 ]
-run('crystal_chamber', 'R', [None, 'generator', None, None, None, 'floodlight', None, None], 'corner relay cabinet')
+run('crystal_chamber', 'R', [None, 'generator', None, None, None, None, None, None], 'corner relay cabinet')
 # THE SERVER ROOM'S MIDDLE (the owner, 2026-11-28: "servers are going to stay in little rows in the middle. Just make sure that they're not taking up the hallway"): short rows of four down the floor's
 # 60 degree line in its north block, an aisle between rows and a hex's gap from the wall racks; nothing in the way through, the room's south strip from the west openings to the Warehouse and the Lounge
 LANE = Polygon([(9.0 + OFF[0], 4.5 + OFF[1]), (13.5 + OFF[0], 9.5 + OFF[1]), (35 + OFF[0], 12.0 + OFF[1]), (35 + OFF[0], 20 + OFF[1]), (14 + OFF[0], 20 + OFF[1]), (9.0 + OFF[0], 12.5 + OFF[1])])
@@ -225,7 +224,7 @@ for x0 in (16.2, 19.6, 23.0):   # (three rows since the owner's "remove some of 
     pts = [(x0 + 0.5 * i, 3.0 + H * i) for i in range(4)]
     if any(LANE.contains(Point(x + OFF[0], y + OFF[1])) for (x, y) in pts): continue
     add('front_lobby', 'N', 'server racks (a row in the middle)', pts)
-run('front_lobby', 'N', [None], 'corner cooling unit')   # (its walls bare but for the corners' cooling units)
+run('front_lobby', 'N', [None], None)   # (its walls bare; the corners' cooling units taken out, the owner, 2026-12-06: "weird boxes in the server room ... on the corners ... totally messed up with their geometry"; "Remove them")
 # THE CARD SHOP (the owner, 2026-12-05, docs/CARD-SHOP.md: "the warehouse [...] is now going to be called the card shop. And we filled the shelves with booster packs and booster boxes and displays,
 # cutout displays for new packs and new sets"; its keeper the Stocker): the gift shop below, its shelves full of packs (giftshop.js), the mech bay gone to the Experiment Lab, the kiosk the shop's counter
 # with the Stocker behind it, and the new pieces (sealed boxes, counter displays, cases, cut-outs) on its floor; THE COUNTER AND ITS PIECES below. Was:
@@ -365,9 +364,9 @@ for at in ((42.4, 14.4), (44.2, 15.6)):   # (the cases: where the mech bay stood
     floor_piece('show_room', 'case', at, 0.8, 0.8, (38.0, 22.0))
 for at in ((37.6, 19.2), (41.2, 21.0)):   # (the cut-outs: either side of the way in from the stairs and the Lounge, faced to it)
     floor_piece('show_room', 'cut-out', at, 0.72, 0.5, (39.0, 25.0))
-run('lab_hallway', 'R', ['vending machine', 'cooler', 'bin', 'plant', 'floodlight', 'plant'], None)   # (no corner planters: the owner, 2026-11-29, of the agent's planters' leaves, "the worst looking plants")
-run('hx_stairs_hallway', 'R', ['plant', None, 'floodlight', None], None)   # (no corner planters: the owner, 2026-11-29, of the agent's planters' leaves, "the worst looking plants")
-run('hx_observation_way', 'R', ['plant', None, 'floodlight', None], None)   # (no corner planters: the owner, 2026-11-29, of the agent's planters' leaves, "the worst looking plants")   # (the way to the Observation Deck: the old deck is the observatory, joined on by its door; area 7 is not it)
+run('lab_hallway', 'R', ['vending machine', 'cooler', 'bin', 'plant', None, 'plant'], None)   # (no corner planters: the owner, 2026-11-29, of the agent's planters' leaves, "the worst looking plants")
+run('hx_stairs_hallway', 'R', ['plant', None, None, None], None)   # (no corner planters: the owner, 2026-11-29, of the agent's planters' leaves, "the worst looking plants")
+run('hx_observation_way', 'R', ['plant', None, None, None], None)   # (no corner planters: the owner, 2026-11-29, of the agent's planters' leaves, "the worst looking plants")   # (the way to the Observation Deck: the old deck is the observatory, joined on by its door; area 7 is not it)
 # (the Warehouse's crates, barrels, cart and locker went with it: the Gift Shop, above)
 
 # CHECK: every hex on floor, in its room, a little off the walls; none two to a hex
