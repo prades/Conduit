@@ -12,6 +12,11 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: The roster names a follower's speed (2026-12-06, build `2026-11-17he`, branch `claude/speed-roster`)
+- **The owner:** "Speed should be identified in the roster as normal, slow, or fast."
+- **Rule:** the roster card's SPEED shows FAST, NORMAL or SLOW instead of a figure. The tier follows SPEED's lines (next entry) on the creature's lasting pace. A clone is never FAST. The bar stays.
+- **Code:** `cardBattleSpeedTier` (js/cardbattle.js), `_ccFocusStats` (js/commandcenter.js). **Status:** implemented; verified by `tests/carousel.js`.
+
 ## DECISION: Speed gives action points and hexes; in your squad the formation rules (2026-12-05, build `2026-11-17hd`, branch `claude/formation-adhere`)
 - **Context:** the owner: "there's behavior for whenever they're not in your squad, and then there's behavior for when they're in the formation, which they adhere to"; then "the player has action points [...] speed is attributed to how many action points you get in a turn, and how many tiles you can walk on each action point".
 - **Decision:** in your squad, no rushing to the front and no style in where it walks (the line's order by style kept); SPEED: FAST 2 points / 2 hexes, NORMAL 1 / 2, SLOW 1 / 1, for everyone; the second point never a second attack; the cube always NORMAL.

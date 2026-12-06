@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-06
 
-### Build `2026-11-17he` · branch `claude/start-game-project-HSh7Z` · THE CARD SHOP, stage 2: the counter; shards only; buy any single, sell for 10%; booster boxes
+### Build `2026-11-17hf` · branch `claude/start-game-project-HSh7Z` · THE CARD SHOP, stage 2: the counter; shards only; buy any single, sell for 10%; booster boxes
 - **The ask** (the owner, 2026-12-05/06): selling with "no cut" so players can "pick the deck that they want without much consequence", any single for sale, boxes for sale, "Shop only"; then "Draft it, no credits just shards", "Sell for less", "Build it" (`docs/CARD-SHOP.md` §2a, "Stage 2 answered").
 - **What it does:**
   - **No credits:** shards pay for everything. Old saves' credits are paid out as shards one for one, once.
@@ -15,7 +15,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
   - **Duplicates:** a pack's duplicate equip card pays its 10% (the collection holds one of each).
   - **The rotating shelf is gone.** Without `?hexfloor` the Cards sheet's SHOP tab holds the same three panels.
 - **The robots' side:** none (the Challengers do not shop).
-- **Verified:** `tests/market.js` rewritten as the card shop's test (real browser, 1024×768); the suites that pinned credits and the shelf updated and passing; screenshots of each tab in both orientations. **Not verified:** an iPad (SINGLES draws 112 cards, about 0.35 s on a desktop).
+- **Verified:** the full run before main's SPEED (`he`) was merged: all but `circuit` (a check that wobbles, `BATTLE-PLAN.md` G) and `market` (its box check, made exact since); `tests/market.js` rewritten as the card shop's test (real browser, 1024×768); the suites that pinned credits and the shelf updated and passing; screenshots of each tab in both orientations. **Not verified:** an iPad (SINGLES draws 112 cards, about 0.35 s on a desktop).
+### Build `2026-11-17he` · branch `claude/speed-roster` · SPEED by name on the roster card
+- **The ask** (the owner, 2026-12-06): "Speed should be identified in the roster as normal, slow, or fast."
+- **What it does:** on the roster's card (the command center carousel), the SPEED bar's figure is now FAST, NORMAL or SLOW. The tier comes from SPEED's lines (build `2026-11-17hd`): 0.026 and up is FAST, 0.016 and up is NORMAL, below that SLOW. It reads the creature's lasting pace (its base and its form's), not a slow or a haste of the moment. A clone is never FAST, since it gets no second point. The bar still measures against the fastest in your roster.
+- `js/cardbattle.js` (`cardBattleSpeedTier`), `js/commandcenter.js` (`_ccFocusStats`), `tests/carousel.js`.
+- **Verified:** `tests/carousel.js`. **Not seen on an iPad.**
 
 ## 2026-12-05
 
