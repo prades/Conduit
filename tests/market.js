@@ -87,7 +87,7 @@ const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(a
       click($('#cardsRoot .cd-shopbar [data-kind="tactic"]')); await wait(100); out.blockRead = read('tactic:block'); var b0 = tacticOwned('block'); click(btn('tactic:block')); await wait(60); click(btn('tactic:block')); await wait(60); out.blockKept = tacticOwned('block') === b0;
       // THE BOX: six reveals one after another, ◆500 in all (less what its duplicates paid back)
       click($('#cardsRoot .cd-tab[data-shop="packs"]')); await wait(100); shardCount = 2000; cardsRender(true); await wait(60);
-      var bb = function(){ return $('#cardsRoot .cd-boxbtn'); }; out.boxBtn = bb().querySelector('.cd-bl').textContent; click(bb()); await wait(60); click(bb()); await wait(150);
+      var _box0 = shopBoxOpen; shopBoxOpen = function(p, sd){ var r = _box0(p, sd); out.boxPaid = r ? r.reduce(function(n, d){ return n + (d.paid || 0); }, 0) : null; return r; };   /* (what the six packs' duplicates paid back, to check the spend exactly) */ var bb = function(){ return $('#cardsRoot .cd-boxbtn'); }; out.boxBtn = bb().querySelector('.cd-bl').textContent; click(bb()); await wait(60); click(bb()); await wait(150);
       out.box = { titles: [], gos: [] };
       for (var i = 0; i < 8 && $('#cardsRoot .cr-overlay'); i++) { out.box.titles.push($('#cardsRoot .cr-title').textContent); out.box.gos.push($('#cardsRoot .cr-go').textContent); click($('#cardsRoot .cr-go')); await wait(80); }
       out.box.after = { overlay: !!$('#cardsRoot .cr-overlay'), open: cardShopIsOpen(), spent: 2000 - shardCount };
@@ -240,7 +240,7 @@ function measure(w, h, query) {
                 same(H.boxBtn, 'OPEN A BOX ◆500', 'the button'); same(H.box.titles.length, 6, 'the reveals: ' + JSON.stringify(H.box.titles));
                 H.box.titles.forEach((t, i) => ok(t.indexOf('BOOSTER BOX · PACK 1 · PACK ' + (i + 1) + ' OF 6') === 0, 'reveal ' + (i + 1) + ': ' + t));
                 H.box.gos.forEach((g, i) => same(g, i < 5 ? 'NEXT PACK ▸ ' + (5 - i) + ' MORE' : 'CONTINUE ▸', 'its button ' + (i + 1)));
-                sameJ([H.box.after.overlay, H.box.after.open], [false, true], 'after the last: the shop'); ok(H.box.after.spent > 400 && H.box.after.spent <= 500, 'spent: ' + H.box.after.spent);
+                sameJ([H.box.after.overlay, H.box.after.open], [false, true], 'after the last: the shop'); ok(H.boxPaid !== null && H.boxPaid >= 0, 'the duplicates\' pay-back read: ' + H.boxPaid); same(H.box.after.spent, 500 - H.boxPaid, 'spent ◆500 less what its duplicates paid back (' + H.boxPaid + ')');
             });
             await check('on ?hexfloor the CARDS sheet has no SHOP tab and REDEEM A CODE is on its collection; the shard count opens the CARDS sheet', () => {
                 ok(H.sheet.tabs.split('|').indexOf('SHOP') < 0 && H.sheet.tabs.split('|')[0] === 'CARDS', 'the tabs: ' + H.sheet.tabs); sameJ(H.sheet.secs, ['THE COLLECTION', 'REDEEM A CODE'], 'its parts'); same(H.sheet.redeem, true, 'the code box');
