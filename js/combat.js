@@ -168,7 +168,7 @@ function primaryStatusOnHit(src, t, rnd) {   // called by applyDamage for a hit 
     const rival = typeof isRivalFollower === "function" && isRivalFollower(src);   // (A ROBOT'S FORM, js/circuit.js: its status on one of yours, where the status's own function lets it take on a follower)
     if (!src || !src.isFollower || !(src.team === "green" || rival) || !t || t.dead || !(t.health > 0) || (rival ? t.team !== "green" : t.team === "green") || t.isClone) return null;
     const kind = primaryStatusOf(src); if (!kind) return null;
-    { const id = typeof dmgFormId === "function" ? dmgFormId(src) : src.evolved, odds = PRIMARY_STATUS_ODDS[id] !== undefined ? PRIMARY_STATUS_ODDS[id] : PRIMARY_STATUS_CHANCE; if (((rnd || Math.random)()) >= odds) return null; }
+    { const id = typeof dmgFormId === "function" ? dmgFormId(src) : src.evolved, odds = (PRIMARY_STATUS_ODDS[id] !== undefined ? PRIMARY_STATUS_ODDS[id] : PRIMARY_STATUS_CHANCE) - (rival && typeof cubeFoeRollCut === "function" ? cubeFoeRollCut(src) : 0); if (((rnd || Math.random)()) >= odds) return null; }   // (HOUSE EDGE, the Gambler's option: a robot's form's roll less likely this round, js/cubeoptions.js)
     const fx = PRIMARY_STATUS_FX[kind], boss = !!(t.bossId || t.bossName || t.isBoss); let fresh = false;
     if (kind === "stun") { if (boss) return null; fresh = applyStun(t, fx.frames); }
     else if (kind === "blind") { if (boss) return null; fresh = !(t.blinded > 0); t.blinded = Math.max(t.blinded || 0, fx.frames); if (fresh && typeof instinctStatus === "function") instinctStatus(t, "blind"); }

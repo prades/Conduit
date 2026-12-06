@@ -4530,3 +4530,12 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Affected: `js/cardbattle.js` (`CARD_SPREAD.keep`, the recharge), `js/cardshapes.js` (`CARD_SPREAD_SHAPES.shell_guard`, `CARD_SPREAD_MOVES`), `js/evolution.js` (SHELL GUARD's lure gated); `SECONDARY-SPREAD-DRAFT.md`.
 - Status: Implemented in `2026-11-17if`; verified by `tests/cardbattle.js` ("THE SECONDARY AS A SPREAD ATTACK: SHELL GUARD [...] CAPACITOR DISCHARGE").
 
+
+## DECISION: The Gambler's six class options: INSURANCE, HOT STREAK, ALL IN, WHEEL OF FORTUNE, HOUSE EDGE, JACKPOT (2026-12-06, build `2026-11-17ig`, branch `claude/friendly-thompson-w581x0`)
+- Context: the Gunslinger became THE GAMBLER in `2026-11-17ia` (name and look only; the gun gone from its look), and its six cube options were still gun cards (SHOOT, QUICK DRAW, COVERING FIRE, PIN DOWN, BOUNTY, SHOWDOWN). The owner: "Let's redesign the Gamblers class cards."
+- Decision (the owner's, three rounds of question boxes over the agent's drafts, each card a bet): none of the old six kept; JACKPOT and HOUSE EDGE, then WHEEL OF FORTUNE and HOT STREAK, then INSURANCE and ALL IN ("B and e"); "Some risk is fine" (a card may backfire for a bigger payoff; ALL IN spends the whole battle's power). The draft sheet in the game's own screens, then "Build it".
+- Passed over: ROLL THE DICE, COIN FLIP, BAD BEAT, RAISE THE STAKES, PLACE YOUR BET, DOUBLE OR NOTHING, BET IT ALL, LOADED DICE, LUCKY STREAK, LUCKY CHARM, ROULETTE, MARKED CARDS, HIGH ROLLER, THE DEAL, WILD CARD, CASH OUT, DOUBLE DOWN, LET IT RIDE, CARD COUNTING, BLUFF, SPLIT, NEW HAND (kept as history in `INSTINCT-BATTLES.md` §5d-G).
+- The agent's, provisional: every Instinct level, power cost and number; ALL IN only with all 3 power; HOT STREAK's cards with the next hand; the wheel's prizes passing on; JACKPOT's reels by follower (`OPEN-QUESTIONS.md` §2-gambler).
+- **Supersedes** the Gunslinger's six of 2026-12-04 (`INSTINCT-BATTLES.md` §5d, struck through) and their build in `2026-11-17gg`.
+- Affected: `js/cubeoptions.js`, `js/helpers.js`, `js/combat.js`, `js/cardbattle.js`; `INSTINCT-BATTLES.md` §5d-G, §9.25; `PLAYER-CLASSES.md`; `CHANGELOG.md`.
+- Status: Implemented and verified by `tests/cardbattle.js`; not playtested, not seen on an iPad.

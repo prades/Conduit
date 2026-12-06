@@ -9,20 +9,28 @@
 //   THE POWER    three power points a battle, full at its start, never refilled in it; an option costs 1 or 2.
 //   ONCE A ROUND one option a round, at any time in your round: the cube's one action (_cb.youActed), which SHUFFLE shares.
 // The six of each class are the owner's choice; their Instinct levels, costs and every number are the agent's, kept for the first build (the owner: "Go with the draft"). THE AGENT'S READINGS,
-// provisional: SHOOT's rounds land at once (no ammunition: the owner's "Power level only"; the gun's own damage with it in hand, the machine gun's first level's without); BACKUP takes back the
-// tactic card played last; SALVAGE discards the hand's first tactic card, else its first energy card; UPLINK's one more card a round is a tactic card; SAMPLE draws tactic and energy cards in
-// turn; BOUNTY's two cards are one of each; ADAPT keeps off every harmful status the follower has had since the battle began. NOT BUILT: the class screen where four are chosen (cubeLoadoutSet
+// provisional: BACKUP takes back the tactic card played last; SALVAGE discards the hand's first tactic card, else its first energy card; UPLINK's one more card a round is a tactic card; SAMPLE draws tactic and energy cards in
+// turn; ADAPT keeps off every harmful status the follower has had since the battle began. NOT BUILT: the class screen where four are chosen (cubeLoadoutSet
 // is its hook); what a worn Player card does to an option (§5e); the Challengers' own options (FACILITY-CIRCUIT.md §2.11); nothing hurting the cube outside a battle (DEALT-CARDS.md §6.4.68).
+// THE GAMBLER'S SIX (build 2026-11-17ig; the owner, 2026-12-06: "Let's redesign the Gamblers class cards", the gun gone with the Gunslinger: INSURANCE, HOT STREAK, ALL IN, WHEEL OF FORTUNE,
+// HOUSE EDGE and JACKPOT chosen from the agent's drafts, "Some risk is fine", then "Build it"; SHOOT, QUICK DRAW, COVERING FIRE, PIN DOWN, BOUNTY and SHOWDOWN removed). Their names and words
+// are the owner's picks; every level, cost and number the agent's, PROVISIONAL. THE AGENT'S READINGS: "this round" is your round and the enemies' turn after it; ALL IN only with all 3 power
+// left (so the first the cube plays); HOT STREAK's cards come with your next round's hand (a card drawn in the play-out would be discarded with the hand as the enemies' turn begins), a tactic
+// card each, an energy card when the deck has none, for an enemy whose last blow was yours; WHEEL OF FORTUNE's six prizes are as likely, and one that would do nothing (nobody hurt, the top
+// Instinct level, no card left, only bosses to stun) passes to the next; JACKPOT's reels each land on one of your followers and show its element, and three alike bring every follower of that
+// element to its Ultimate's cost; HOUSE EDGE is a misfortune (INSTINCT-BATTLES.md §5c) on every enemy for the round: its block and a robot's form's status roll; the cube's own 20 damage is
+// not doubled by ALL IN. Their symbols are borrowed (below); proper pictures are a later pass.
 // The switch CARD_BATTLE.cubeOptions off, the cube's cards are as they were.
 const CUBE_POWER = 3;
 const CUBE_OPTIONS = {
-    // GUNSLINGER
-    shoot:         { cls: "gunslinger", name: "SHOOT", level: 0, cost: 1, aim: "foe", shots: [4, 5], dmg: 8, fx: "A burst of 4 or 5 rounds at one enemy." },
-    quick_draw:    { cls: "gunslinger", name: "QUICK DRAW", level: 1, cost: 1, aim: "none", fx: "The next tactic card you play this round costs no energy." },
-    covering_fire: { cls: "gunslinger", name: "COVERING FIRE", level: 1, cost: 1, aim: "ally", fx: "One of yours: its MOVE this round costs no action. It moves and still acts." },
-    pin_down:      { cls: "gunslinger", name: "PIN DOWN", level: 2, cost: 1, aim: "foe", fx: "One enemy cannot block or move on its next turn." },
-    bounty:        { cls: "gunslinger", name: "BOUNTY", level: 2, cost: 1, aim: "foe", draw: 2, fx: "Mark an enemy: when it is defeated, you draw 2 cards." },
-    showdown:      { cls: "gunslinger", name: "SHOWDOWN", level: 4, cost: 2, aim: "none", fx: "Every Instinct tick earned this round counts double." },
+    // THE GAMBLER (its id still "gunslinger")
+    insurance:        { cls: "gunslinger", name: "INSURANCE", level: 0, cost: 1, aim: "ally", fx: "One of yours: if it would fall this round, it is left at 1 health instead." },
+    hot_streak:       { cls: "gunslinger", name: "HOT STREAK", level: 1, cost: 1, aim: "none", fx: "This round, each enemy one of yours defeats draws you a card (it comes with your next hand)." },
+    all_in:           { cls: "gunslinger", name: "ALL IN", level: 2, cost: 3, aim: "none", mult: 2, fx: "Takes all 3 power: the cube plays nothing more this battle. This round every hit your squad lands does double." },
+    wheel_of_fortune: { cls: "gunslinger", name: "WHEEL OF FORTUNE", level: 3, cost: 2, aim: "none", prizes: ["heal", "energy", "draw", "stun", "instinct", "damage"], heal: 0.25, draw: 3, dmg: 20, turns: 1,
+                        fx: "Spin for one of six prizes: your squad heals a quarter, +1 energy each, draw 3, every enemy STUNNED, +1 Instinct level, or 20 damage to every enemy." },
+    house_edge:       { cls: "gunslinger", name: "HOUSE EDGE", level: 3, cost: 2, aim: "none", cut: 0.25, fx: "This round every enemy's rolls (its block, its statuses) are 25 points less likely." },
+    jackpot:          { cls: "gunslinger", name: "JACKPOT", level: 4, cost: 2, aim: "none", reels: 3, fx: "Three reels, each one of your followers' elements: each gets 1 energy for every reel showing its own. Three alike: its Ultimate is ready." },
     // TECHNOMANCER
     transfer:      { cls: "technomancer", name: "TRANSFER", level: 0, cost: 1, aim: "ally", pick: 2, fx: "One of yours, then another: the first's energy moves to the second." },
     backup:        { cls: "technomancer", name: "BACKUP", level: 1, cost: 1, aim: "none", fx: "The tactic card you played last comes back to your hand." },
@@ -41,7 +49,7 @@ const CUBE_OPTIONS = {
 CARD_BATTLE.cubeOptions = true;
 // THEIR SYMBOLS (the owner, 2026-12-05: "Symbols now, art later"; "A look of their own"): each borrows a symbol the game already has (js/cardicons.js, game-icons.net, CC BY 3.0: the credit is on the
 // CARDS screen), the nearest in meaning, as "option:<id>", on a plate in the class's colour. The choice of symbols is the agent's; proper pictures are a later pass.
-const CUBE_OPTION_ICON = { shoot: "incendiary_gunner", quick_draw: "redraw", covering_fire: "walk", pin_down: "hunter_optics", bounty: "rupture_fang", showdown: "showstopper",
+const CUBE_OPTION_ICON = { insurance: "second_wind", hot_streak: "finisher", all_in: "gambler", wheel_of_fortune: "encore", house_edge: "sleight", jackpot: "lucky_draw",
     transfer: "charged_wiring", backup: "stacked_deck", capacitor: "capacitor_bank", salvage: "spare_parts_kit", grid_link: "prototype_x", uplink: "overclock_chip",
     sample: "ash_surgeon", ground: "static_lock", regrow: "regrowth_sac", adapt: "chitin_scale", catalyst: "mireblight", evolve: "attuned_core" };
 if (typeof CARD_ICONS !== "undefined") for (const id in CUBE_OPTION_ICON) { const from = CUBE_OPTION_ICON[id]; if (CARD_ICONS[from]) { CARD_ICONS["option:" + id] = CARD_ICONS[from]; if (typeof CARD_ICON_SOURCE !== "undefined") CARD_ICON_SOURCE["option:" + id] = CARD_ICON_SOURCE[from]; } }
@@ -70,10 +78,13 @@ function cubeOptionsInGame() { return CARD_BATTLE.cubeOptions === true && typeof
 function _cubeCls() { return typeof playerClassKey !== "undefined" && playerClassKey && typeof player !== "undefined" && player && !player.dead ? playerClassKey : null; }
 function cubeOptionsOn() { return CARD_BATTLE.cubeOptions === true && typeof cardBattleDeckOn === "function" && cardBattleDeckOn() && planOn() && !!_cubeCls() && cubeOptionIds(_cubeCls()).length > 0; }
 function cubePower() { return _cb.cube ? _cb.cube.power : 0; }
-function cubeOptionsBegin() { _cb.cube = { power: CUBE_POWER, pick: null, free: false, grid: false, noLapse: false, showdown: 0, had: new Map(), adapt: new Set(), bounty: new Set() }; }
+function cubeOptionsBegin() { _cb.cube = { power: CUBE_POWER, pick: null, grid: false, noLapse: false, had: new Map(), adapt: new Set(), insured: new Set(), streak: 0, streakOn: new Set(), owed: 0, allIn: 0, edge: 0 }; }
 function cubeIsOpen() { return !!(_cb.cube && _cb.cube.open); }
 function cubeOpenSet(on) { if (_cb.cube) _cb.cube.open = !!on; }   // (the four shown in place of the hand: js/cardfan.js, YOU's plate tapped)
-function cubeOptionsRound() { const Q = _cb.cube; if (!Q) return; Q.open = false; Q.pick = null; Q.free = false; Q.grid = false; Q.showdown = 0; for (const f of _cbSquad()) if (f) f._cbFreeMove = false; }
+function cubeOptionsRound() {   // (a new round, before its draw: HOT STREAK's cards owed come first)
+    const Q = _cb.cube; if (!Q) return; _cubeStreakPay(); Q.open = false; Q.pick = null; Q.grid = false; Q.insured.clear(); Q.streak = 0; Q.streakOn.clear();
+    if (Q.owed > 0) { const n = _cubeDrawTactic(Q.owed); Q.owed = 0; if (n) _cb.say = { text: "YOU \u00b7 HOT STREAK \u00b7 " + n + (n === 1 ? " CARD" : " CARDS") + " IN YOUR HAND", until: _cbF() + 150 }; }
+}
 function cubeOptionsWords() { if (!cubeOptionsOn() || !_cb.cube) return ""; const n = cubePower(); return " · POWER " + "●".repeat(n) + "○".repeat(Math.max(0, CUBE_POWER - n)); }
 function _cubeLevel() { return typeof instinctOn === "function" && instinctOn() && _cb.inst ? _cb.inst.level : 0; }
 function _cubeWhy(id) {   // why an option cannot be played now, in words; "" when it can
@@ -81,7 +92,7 @@ function _cubeWhy(id) {   // why an option cannot be played now, in words; "" wh
     if (!_cb.turn || _cb.turn.who !== "you" || _cb.playing) return "NOT NOW";
     if (_cubeLevel() < O.level) return "AT INSTINCT " + O.level;
     if (_cb.youActed) return "THE CUBE HAS ACTED";
-    if (Q.power < O.cost) return "NO POWER LEFT";
+    if (Q.power < O.cost) return Q.power > 0 && O.cost > 1 ? "NEEDS " + O.cost + " POWER" : "NO POWER LEFT";   // (ALL IN: all three, so the first the cube plays)
     return "";
 }
 function cubeOptionCards() {
@@ -90,6 +101,10 @@ function cubeOptionCards() {
         out.push({ kind: "option", id, tag: (O.level ? "INSTINCT " + O.level : "FROM THE START") + " · POWER " + O.cost, name: O.name, fx: O.fx, ready: !why, why, st: on ? "PICK SECOND" : why ? why : "POWER " + O.cost, col, level: O.level, power: O.cost }); }
     return out;
 }
+function _cubeDrawTactic(n) { let got = 0; for (let i = 0; i < n; i++) { const t0 = _cb.tc.hand.length, e0 = _cb.en.hand.length; _cbTcDraw(1); if (_cb.tc.hand.length === t0) _cbEnDraw(1); if (_cb.tc.hand.length !== t0 || _cb.en.hand.length !== e0) got++; } return got; }   // (a tactic card each; an energy card when the deck has none)
+function _cubeYours(u) { return !!u && ((typeof player !== "undefined" && u === player) || (u.isFollower === true && u.team === "green")); }
+function _cubeEl(g) { return g && g.element && g.element !== "none" ? g.element : null; }   // (a follower not yet evolved: no element, "none")
+function _cubeBoss(e) { return !!(e && (e.isBoss || e.bossId || e.bossName)); }
 function _cubeAlly(g) { return !!g && typeof player !== "undefined" && g !== player && _cbSquad().indexOf(g) >= 0 && !g.dead && g.health > 0; }
 function _cubeNm(g) { return typeof unitTypeLabel === "function" ? unitTypeLabel(g) : "IT"; }
 function _cubeHarmOn(t) { let n = 0; for (const k of _CUBE_HARM) if (t[k] > 0) n++; if (t.frozen) n++; return n; }
@@ -121,16 +136,30 @@ function cubeOptionPlay(id, target) {
         else a = target;
     }
     // each option: false (with its words) when it would do nothing, so nothing is spent
-    if (id === "shoot") {
-        const n = O.shots[0] + Math.floor(_cbRnd() * (O.shots[1] - O.shots[0] + 1)), dmg = typeof weaponInHand === "function" && weaponInHand() && typeof weaponDamage === "function" ? weaponDamage() : O.dmg;
-        const src = { x: player.x, y: player.y, team: "green", element: null, isPlayer: true };
-        for (let i = 0; i < n && !foe.dead && foe.health > 0; i++) if (typeof applyDamage === "function") applyDamage(foe, dmg, src, null, false, false, typeof DMG_HIT_MAIN !== "undefined" ? DMG_HIT_MAIN : null);
-        if (FX) FX.push({ type: "impact", x: foe.x, y: foe.y, color: col, radius: 0.8, life: 18 }); if (typeof shake !== "undefined") shake = Math.max(shake, 3); what = "SHOOT · " + n + " ROUNDS";
-    } else if (id === "quick_draw") { Q.free = true; what = "QUICK DRAW · YOUR NEXT TACTIC CARD IS FREE";
-    } else if (id === "covering_fire") { a._cbFreeMove = true; ring(a); word(a, "COVERED"); what = "COVERING FIRE · " + _cubeNm(a) + " MOVES FREE";
-    } else if (id === "pin_down") { foe._cbPinned = true; ring(foe); word(foe, "PINNED");
-    } else if (id === "bounty") { Q.bounty.add(foe); ring(foe); word(foe, "BOUNTY");
-    } else if (id === "showdown") { Q.showdown = _cb.round; what = "SHOWDOWN · INSTINCT COUNTS DOUBLE THIS ROUND";
+    if (id === "insurance") { Q.insured.add(a); ring(a, 0.9); word(a, "INSURED"); what = "INSURANCE \u00b7 " + _cubeNm(a) + " CANNOT FALL THIS ROUND";
+    } else if (id === "hot_streak") { Q.streak = _cb.round; Q.streakOn = new Set(live); what = "HOT STREAK \u00b7 A CARD FOR EACH ENEMY YOURS DEFEAT THIS ROUND";
+    } else if (id === "all_in") { Q.allIn = _cb.round; for (const g of _cbSquad()) if (g && g !== player && _cbAlive(g)) ring(g, 0.7); what = "ALL IN \u00b7 EVERY HIT DOES DOUBLE THIS ROUND";
+    } else if (id === "house_edge") { Q.edge = _cb.round; for (const e of live) { ring(e, 0.7); word(e, "HOUSE EDGE"); } what = "HOUSE EDGE \u00b7 THE ENEMIES' ROLLS " + Math.round(O.cut * 100) + " POINTS LESS LIKELY THIS ROUND";
+    } else if (id === "wheel_of_fortune") {
+        const sq = _cbSquad().filter(g => g && g !== player && _cbAlive(g)), I = _cb.inst, P = O.prizes;
+        const can = { heal: sq.some(g => g.health < g.maxHealth), energy: sq.some(g => !!_cubeEl(g)), draw: T.pool.length + E.pool.length > 0, stun: live.some(e => !_cubeBoss(e)),
+            instinct: typeof instinctOn === "function" && instinctOn() && !!I && I.level < INSTINCT.top, damage: live.length > 0 };
+        let k = Math.floor(_cbRnd() * P.length); for (let n = 0; n < P.length && !can[P[k]]; n++) k = (k + 1) % P.length;   // (a prize that would do nothing passes to the next)
+        const prize = P[k]; if (!can[prize]) return say("NOTHING TO WIN"); let words = "";
+        if (prize === "heal") { for (const g of sq) if (g.health < g.maxHealth && typeof healUnit === "function") { healUnit(g, g.maxHealth * O.heal, player); ring(g, 0.8); } words = "YOUR SQUAD HEALS A QUARTER"; }
+        else if (prize === "energy") { for (const g of sq) if (_cubeEl(g)) { let on = E.on.get(g); if (!on) { on = []; E.on.set(g, on); } on.push(_cubeEl(g)); word(g, "+1 ENERGY"); } words = "+1 ENERGY EACH"; }
+        else if (prize === "draw") words = _cubeDraw(O.draw) + " DRAWN";
+        else if (prize === "stun") { const N = _cbTurnFrames(O.turns); let n = 0; for (const e of live) if (!_cubeBoss(e) && typeof applyStun === "function" && applyStun(e, N)) { n++; word(e, "STUNNED"); } words = n ? "EVERY ENEMY STUNNED" : "STUNNED"; }
+        else if (prize === "instinct") { I.level++; I.pending++; words = "+1 INSTINCT LEVEL (AN UPGRADE AFTER THEIR TURN)"; }
+        else { const src = { x: player.x, y: player.y, team: "green", element: null, isPlayer: true }; for (const e of live) if (typeof applyDamage === "function") applyDamage(e, O.dmg, src, null, false, false, typeof DMG_HIT_MAIN !== "undefined" ? DMG_HIT_MAIN : null); words = O.dmg + " DAMAGE TO EVERY ENEMY"; }
+        if (FX) FX.push({ type: "ring", x: player.x, y: player.y, radius: 1.4, color: col, life: 40 }); what = "WHEEL OF FORTUNE \u00b7 " + words;
+    } else if (id === "jackpot") {
+        const sq = _cbSquad().filter(g => g && g !== player && _cbAlive(g) && _cubeEl(g)); if (!sq.length) return say("NO FOLLOWER WITH AN ELEMENT FOR THE REELS");
+        const reels = []; for (let i = 0; i < O.reels; i++) reels.push(sq[Math.min(sq.length - 1, Math.floor(_cbRnd() * sq.length))].element);
+        const three = reels.every(x => x === reels[0]) ? reels[0] : null;
+        for (const g of sq) { const k = reels.filter(x => x === g.element).length; if (!k) continue; let on = E.on.get(g); if (!on) { on = []; E.on.set(g, on); } for (let i = 0; i < k; i++) on.push(g.element);
+            if (three) { const need = typeof cardBattleCost === "function" ? cardBattleCost(g, "ult") : 0; while (on.length < need) on.push(g.element); word(g, "ULTIMATE READY"); } else word(g, "+" + k + " ENERGY"); ring(g, 0.8); }
+        what = "JACKPOT \u00b7 " + reels.map(x => String(x).toUpperCase()).join(" \u00b7 ") + (three ? " \u00b7 THREE ALIKE!" : "");
     } else if (id === "transfer") {
         const from = E.on.get(a) || []; if (!from.length) { Q.pick = null; return say(_cubeNm(a) + " HAS NO ENERGY TO GIVE"); }
         let to = E.on.get(b); if (!to) { to = []; E.on.set(b, to); } const n = from.length; for (const el of from) to.push(el); E.on.delete(a); ring(a, 0.6); ring(b, 1); word(b, "+" + n + " ENERGY"); what = "TRANSFER · " + n + " ENERGY TO " + _cubeNm(b);
@@ -161,10 +190,10 @@ function cubeOptionPlay(id, target) {
     Q.pick = null; Q.power -= O.cost; _cb.youActed = true; Q.open = false;   // (played: the hand comes back)
     _cb.say = { text: "YOU · " + what, until: _cbF() + 120 }; ring(player, 0.6); _cbRefresh(); return true;
 }
-// each frame of a battle: BOUNTY's enemy defeated pays out; what each of yours has had is noted, and ADAPT keeps it off
+// each frame of a battle: HOT STREAK's enemies defeated are counted; what each of yours has had is noted, and ADAPT keeps it off
 function cubeOptionsTick() {
     const Q = _cb.cube; if (!Q || !cubeOptionsOn()) return;
-    if (Q.bounty.size) for (const e of Array.from(Q.bounty)) if (e.dead || !(e.health > 0)) { Q.bounty.delete(e); const n = _cubeDraw(CUBE_OPTIONS.bounty.draw); _cb.say = { text: "YOU · BOUNTY · " + n + " DRAWN", until: _cbF() + 120 }; _cbRefresh(); }
+    if (Q.streakOn.size) _cubeStreakPay();
     for (const f of _cbSquad()) { if (!f || f.dead) continue; let H = Q.had.get(f), ad = Q.adapt.has(f);
         for (const k of _CUBE_HARM) if (f[k] > 0) { if (ad && H && H.has(k)) f[k] = 0; else { if (!H) { H = new Set(); Q.had.set(f, H); } H.add(k); } }
         if (f.frozen) { if (ad && H && H.has("frozen")) f.frozen = false; else { if (!H) { H = new Set(); Q.had.set(f, H); } H.add("frozen"); } } }
@@ -176,3 +205,20 @@ function cubeGridBorrow(f, n) {
     if (!a.length) E.on.delete(f); return a.length;
 }
 function cubeGridCount(f) { const Q = _cb.cube; if (!Q || !Q.grid) return -1; let n = 0; for (const g of _cbSquad()) if (g && _cbAlive(g)) n += (_cb.en.on.get(g) || []).length; return n; }
+// HOT STREAK: each enemy of the round's that has fallen to one of yours (its last blow yours) owes a card, drawn as your next round begins
+function _cubeStreakPay() {
+    const Q = _cb.cube; if (!Q || !Q.streakOn.size) return;
+    for (const e of Array.from(Q.streakOn)) if (e.dead || !(e.health > 0)) { Q.streakOn.delete(e); if (!_cubeYours(e.lastAttacker)) continue; Q.owed++;
+        if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: e.x, y: e.y, text: "HOT STREAK \u00b7 +1 CARD", color: typeof classColour === "function" ? classColour(_cubeCls()) : "#ffe733", size: 12, life: 60, vy: -0.04 }); }
+}
+// THE GAMBLER'S OTHER HOOKS (each a no-op outside a battle and when its option is not on)
+//   INSURANCE   js/helpers.js applyDamage: a blow that would fell one insured this round leaves it at 1 health
+//   ALL IN      js/helpers.js applyDamage: this round every hit of your squad's on an enemy of the battle, double (the cube's own, WHEEL OF FORTUNE's 20, is not)
+//   HOUSE EDGE  js/cardbattle.js _cbFoeBlocks and js/combat.js primaryStatusOnHit: this round each enemy's roll so many points less likely; at 0 or under it fails
+function cubeInsured(t, dmg) {
+    const Q = _cb.cube; if (!Q || !Q.insured.size || _cb.phase !== "on" || !Q.insured.has(t) || !(dmg >= t.health)) return dmg;
+    if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: t.x, y: t.y, text: "INSURED", color: typeof classColour === "function" ? classColour(_cubeCls()) : "#ffe733", size: 13, life: 60, vy: -0.04 });
+    return Math.max(0, t.health - 1);
+}
+function cubeAllIn(src, t) { const Q = _cb.cube; return Q && Q.allIn && Q.allIn === _cb.round && _cb.phase === "on" && src && (typeof player === "undefined" || src !== player) && _cb.foes.indexOf(t) >= 0 && _cbSquad().indexOf(src) >= 0 ? CUBE_OPTIONS.all_in.mult : 1; }
+function cubeFoeRollCut(a) { const Q = _cb.cube; return Q && Q.edge && Q.edge === _cb.round && _cb.phase === "on" && a && _cb.foes.indexOf(a) >= 0 ? CUBE_OPTIONS.house_edge.cut : 0; }
