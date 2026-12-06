@@ -637,6 +637,11 @@ The frame of §5d and all eighteen options, in the Instinct game (the deck and t
 - **The robots' side:** they play no tactic card yet; `FACILITY-CIRCUIT.md` §4 holds that these rules apply to them when they do.
 - **Tests:** `tests/cardbattle.js` (THE THREE CARDS CUT; THE VETTING; QUICK STEP; the deck's and step 5's checks updated), `tests/cardfan.js` (the fan's costs and auras; the hand-pays check on CORRODE).
 
+### 9.19 The archetypes and action points: an interview (2026-12-06, open)
+- **What an archetype is** (the owner: "Make an art type is like using the cards associated with a certain element or a certain play style that all works together"): a **family of cards** of one element or one play style that work together (a synergy), not a passive on the followers. *Settles in direction* `DEALT-CARDS.md` §6.4.15's open question.
+- **Each element's signature status:** the owner: "Start researching those different archetypes in different games and you'll find like your answer": researched next (§9.19 to grow).
+- **Action points: nothing to refine for now** ("Nothing for now"); **the cube keeps what is built** ("No, they get what's built": its three power levels for its options, no action points of its own).
+
 ## 10. Verification record
 | Check | Result | Evidence / notes |
 |---|---|---|
