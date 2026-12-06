@@ -12,6 +12,12 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: The enemy card starts a battle, and Mages set off the flasks in and out of battles (2026-12-06, build `2026-11-17hq`, branch `claude/friendly-thompson-w581x0`)
+- **The owner:** "Should also be able to target a wild creatures that you see you can start a battle with them, and it will start a battle with it and every creature near it as a team. Also, you should be able to target explosive items on the map with mages to make them explode." Asked: the creature "pop[s] up on the little roster under it" (the enemy card, "the pop-up that happens when card battles are turned off"); the flasks "in and outside of a battle"; the blast "As today"; a Mage's "Basic attack".
+- **Rule:** with card battles on, the creature nearest you is on the enemy card and its button starts a battle with it and those near it (the battle's group); a flask on the card sends the Mages to shoot it; in a battle a Mage's basic attack card on an explosive flask in the battle's room is its turn's shot; the blast unchanged (your side too).
+- **The agent's, provisional:** the button's word and count; no battle from a blast out of a battle; the explosive flask only in a battle; no walk to a flask out of sight; no charge; the timings. `OPEN-QUESTIONS.md` §2-hq.
+- **Canonical:** `CARD-BATTLES.md` §2.89; `FACILITY.md` (the hazard containers); the robots' gap `FACILITY-CIRCUIT.md` §4. **Code:** `js/cardbattle.js`, `js/targeting.js`, `js/mixtool.js`, `js/cardfan.js`, `js/hazards.js`, `js/view3d.js`, `view3d/gameview.js`, `view3d/gamemap.js`. **Status:** implemented; verified by `tests/mageflask.js` and in a real browser; not playtested.
+
 ## DECISION: The Crystal is safe, no ant raids, the real-time fallen come back as in card battles (2026-12-06, build `2026-11-17hp`, branch `claude/friendly-thompson-w581x0`)
 - **The owner** (answering the open questions of the entry below): "The cube shouldn't be knocked down anymore. It's a safe environment."; of the Crystal's sliver: "No, I don't. I think I might just get rid of [raids] too", then "No raids, Crystal safe"; "Like card battles" (the real-time fallen); "Reset them" (class options, formations); "Say what's kept"; "NOT YOURS YET"; "NO CARDS YET".
 - **Rule (the new game only):** no creature drains the Crystal; no ant raids; the cube is never hurt (already so); a squad member that falls in a real-time fight comes back free, at full health, beside you once no fight is near.

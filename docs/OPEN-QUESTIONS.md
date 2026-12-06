@@ -646,6 +646,14 @@ Nothing market-related is open: the eight questions above were all answered. (Wh
 6. **NEW GAME's question:** *answered:* "Say what's kept": "Start a new facility game? The facility and your squad restart. Your cards and decks are kept."
 7. **The empty card menu:** *answered:* NO CARDS YET.
 
+### 2-hq. The enemy card's battle and the Mages' flasks (build `2026-11-17hq`; `CARD-BATTLES.md` §2.89): the agent's choices, waiting for a look
+1. **The button's word:** BATTLE with the number the battle takes in (BATTLE · 3). Another word, or no number?
+2. **A blast out of a battle:** the creatures it hurts do not start a battle of themselves (one that then bites you or yours does, as ever). Should a flask set off near creatures start a battle with them?
+3. **The acid flask in a battle:** not a target (its pool hurts every half second, and a battle runs in turns). Leave it out, or count its pool in turns?
+4. **A flask out of the Mage's sight:** the card is not played (OUT OF ITS SIGHT); a card on an enemy out of reach walks toward it instead (§2.39). Should it walk toward the flask too?
+5. **The shot never charges,** even in the old card battles where a Mage's cards charge (in the new game nothing charges). Keep it so?
+6. **The timings:** the bolt's speed (0.3 tiles a frame) and the pause after the blast before the next turn (50 frames).
+
 ## 3. Not decided, nothing built
 
 - **The future update registered 2026-11-06** (`NEXT-PHASE-ROADMAP.md`; `DECISION-LOG.md`). Its open points, for the owner:

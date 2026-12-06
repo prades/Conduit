@@ -56,6 +56,7 @@ const CARD_BATTLE = {
     actMax: 300,                // frames: a follower doing its card (5 s); it ends sooner once its blow has landed
     foeMax: 210,                // frames: an enemy's turn (3.5 s); it ends sooner once its blow has landed
     beat: 24,                   // frames after a blow lands before the next turn (0.4 s)
+    flask: { speed: 0.3, after: 50 },   // A FLASK IN A BATTLE (cardBattleFlask): the Mage's bolt, tiles a frame; frames from the flask going off to the next turn (its blast is drawn for 42). The agent's, provisional
     ultHold: 90,                // frames: an Ultimate's turn (1.5 s), at least; longer while it still moves or its field's first turn's worth runs (js/cardults.js)
     fieldMax: 140,              // frames: the longest the enemies wait, as their turn begins, for the Ultimates' fields to run their turn's worth (2 s of it: §2.64)
     heldWait: 45,               // frames your squad waits, said in the banner, when every enemy left is held inside one of yours
@@ -179,6 +180,11 @@ function cardBattleTap(ex, ey) {
     const foe = findEnemyAtScreen(ex, ey); if (!_cbFoeOk(foe)) return false;
     return cardBattleChoose(foe);
 }
+// THE ENEMY CARD STARTS IT (the owner, 2026-12-06: "you should be able to target a wild creature that you see [...] it will start a battle with it and every creature near it as a team", and of where:
+// "It's the pop-up that happens when card battles are turned off and you get near a creature"): out of a battle the enemy card (js/mixtool.js) shows the nearest creature a battle can be started with
+// (js/targeting.js targetNearest), and its button, BATTLE with how many would be in it (_cbGroup), starts one (mixToolAttack, cardBattleChoose).
+function cardBattleCanChoose(foe) { return cardBattleOn() && !cardBattleActive() && _cbFoeOk(foe); }
+function cardBattleGroupSize(foe) { return cardBattleCanChoose(foe) ? _cbGroup(foe).length : 0; }
 function cardBattleChoose(foe) {
     if (!cardBattleOn() || cardBattleActive() || !_cbFoeOk(foe) || typeof player === "undefined") return false;
     return _cbBegin(foe, Math.hypot(foe.x - player.x, foe.y - player.y) > CARD_BATTLE.far);
@@ -208,7 +214,7 @@ function cardBattleHit(target, source) {
 function cardBattleBars(p, a) { if (a !== undefined && !_cbMine(a)) return false; return (cardBattleActive() && _cb.foes.indexOf(p) < 0) || (_cbF() < _cb.calmUntil && _cb.calm.indexOf(p) >= 0) || (!cardBattleActive() && _cbAntsCapped(p)); }   // (and out of a battle, an ant once the ants have had theirs: §2.84)   // (`a`, its prey: only you and your squad are kept out of reach; followers holding rooms stay in the world's real-time fights, §2.28)
 // may your squad or your gun go for this creature? (js/npc.js, js/targeting.js): in a battle, only those in it
 function cardBattleMayTarget(a, who) { if (who !== undefined && who !== null && !_cbMine(who)) return true; if (!cardBattleActive()) return !cardBattleOn();   /* (out of a battle your squad and your gun go for nothing: §2.35) */ if (_cb.foes.indexOf(a) < 0) return false;
-    const T = _cb.turn; if (!T) return true; return T.who === "act" && who === T.f && T.kind !== "ult" && (a === T.target || T.kind !== "basic"); }   /* (an Ultimate's turn is its Ultimate alone: no everyday hit goes with it, §2.64) */   // (the turns: only the one doing its card, at its target; the gun holds its fire, §2.10)   // (`who`, the one choosing: a follower holding a room goes for what is in its room, battle or not, §2.28)
+    const T = _cb.turn; if (!T) return true; return T.who === "act" && who === T.f && T.kind !== "ult" && T.kind !== "flask" && (a === T.target || T.kind !== "basic"); }   /* (an Ultimate's turn is its Ultimate alone: no everyday hit goes with it, §2.64) */   // (the turns: only the one doing its card, at its target; the gun holds its fire, §2.10)   // (`who`, the one choosing: a follower holding a room goes for what is in its room, battle or not, §2.28)
 // EITHER A BATTLE OR NONE (§2.35; the owner, 2026-11-17: "it gets really confusing when I am close to an enemy, because my followers will start attacking the creature, or there'll be some
 // sort of combat that's not based in the combat or card-based turn system. So make it to where there's no intermediary fighting with my squad. It's either battle or no battle"): with the
 // switch on and no battle, you and your squad fight nothing. Your squad picks no target (cardBattleMayTarget) and fires no second attack (js/evolution.js) or Ultimate (js/elements.js), the
@@ -1202,6 +1208,49 @@ function _cbChargeTurns(f, kind, id) {
 }
 function _cbCools(f, kind) { return kind === "move" && !!f && (!CARD_BATTLE.byClass || _cbRole(f) !== "sniper"); }
 function _cbRole(f) { const d = f && f.evolved && typeof evolvedDef === "function" ? evolvedDef(f) : null; return (d && d.role) || (f && f.role); }   // (its form's class: an evolved one's is fixed by its form)   // (a Brawler's and a Technician's second attack cool down; a Mage's does not)
+// A FLASK IN A BATTLE (the owner, 2026-12-06: "you should be able to target explosive items on the map with mages to make them explode"; asked, of when: "It can be done in and outside of a
+// battle"; of the blast: "As today"; of the card: "Basic attack"; build 2026-11-17hq): in your round a Mage's basic attack card let go on an explosive flask in the battle's room (its stand-in,
+// js/hazards.js hazardTarget) is that Mage's card, played on it: paid and counted as its basic attack (its energy, its action point, Instinct, the card market), and its turn is the shot. A bolt in its
+// element's colour flies to the flask and sets it off, as any shot does, and the blast is today's (HAZARD: everyone within 2 tiles hurt, more near the middle, your side too; other flasks caught in it go
+// off a moment later). The turn ends a moment after the blast. Only a Mage (the owner, 2026-11-13: "Only mages sounds good"), and only its basic card. The agent's, provisional (docs/OPEN-QUESTIONS.md):
+// only the explosive flask (the acid's pool is counted in seconds, which a battle's turns are not); a Mage that cannot see it does not walk to it (OUT OF ITS SIGHT); the shot never charges.
+function cardBattleFlask(f, t) {
+    if (!t || !t.isHazardTarget || t.dead || !t.solid || t.solid.kind !== "hazard_explosive" || !cardBattleActive() || !_cb.lay) return false;
+    if (_cb.lay.room && typeof facilityRoomIdAt === "function" && facilityRoomIdAt(t.x, t.y) !== _cb.lay.room) return false;
+    return !!f && !(typeof player !== "undefined" && f === player) && !f.isClone && _cbRole(f) === "sniper" && _cbSquad().indexOf(f) >= 0;
+}
+// the explosive flasks of the battle's room, as targets (the auras, the tests)
+function cardBattleFlasks() {
+    if (!cardBattleActive() || !_cb.lay || typeof hazardSolids !== "function" || typeof hazardTarget !== "function") return [];
+    return hazardSolids().map(hazardTarget).filter(t => t && t.solid.kind === "hazard_explosive" && !t.dead && (!_cb.lay.room || typeof facilityRoomIdAt !== "function" || facilityRoomIdAt(t.x, t.y) === _cb.lay.room));
+}
+// the card played on it (cardBattlePlay, after its action point is taken): its turn, or false with why in the banner
+function _cbFlaskPlay(f, t) {
+    const say = w => { _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 " + w, until: _cbF() + 120 }; _cbRefresh(); return false; };
+    if (!_cbCanHit(f, t, "basic", null)) return say("OUT OF ITS SIGHT");
+    const card = cardBattleCards(f).find(c => c.kind === "basic"); if (!card || !card.ready) return false;
+    const T = { who: "act", f, kind: "flask", id: null, target: t, t0: _cbF(), hit: 0, fired: false, saved: null };
+    if (cardBattleEnergyOn() && !_cb.playing) { const p = _cbEnPay(f, "basic", null); if (p === null) return say(_cbEnWhy(f, "basic", null)); T.paid = p; }
+    _cb.turn = T; _cb.acted.add(f); instinctAction(f, "basic", null); _cbMarketUse(marketAttackKey(f, "basic", null), 1);
+    _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 SHOOTS THE FLASK", until: _cbF() + 120 };
+    _cbRefresh(); return true;
+}
+// its turn, each frame: the shot (a bolt with no hit of its own: where it ends, the flask goes off), then a moment after the blast, the next turn
+function _cbFlaskTick(T, f0) {
+    const f = T.f, t = T.target, C = CARD_BATTLE;
+    if (!T.fired) {
+        T.fired = true;
+        if (f && !f.dead && f.health > 0 && t && !t.dead) {
+            const dx = t.x - f.x, dy = t.y - f.y, d = Math.hypot(dx, dy) || 1, el = f.element && typeof ELEMENTS !== "undefined" ? ELEMENTS.find(e => e.id === f.element) : null;
+            f.dirX = dx / d; f.dirY = dy / d;
+            const p = typeof spawnFollowerProjectile === "function" ? spawnFollowerProjectile(f, t, el ? el.color : "#ffe733", 0, 5, null, null, { speed: C.flask.speed, onLand: () => { if (typeof hazardTargetHit === "function") hazardTargetHit(t); } }) : null;
+            if (p) { p.noHitDetect = true; p.life = Math.max(1, Math.ceil(d / C.flask.speed)); } else if (typeof hazardTargetHit === "function") hazardTargetHit(t);
+        }
+        return;
+    }
+    if (!T.hit && t && t.dead) T.hit = f0;   // (it has gone off)
+    if ((T.hit && f0 - T.hit >= C.flask.after) || f0 - T.t0 >= C.actMax || !f || f.dead || !(f.health > 0) || !_cb.foes.some(_cbFoeIn)) { _cbActEnd(); if (f) _cbResquare(f); _cbAfterAct(f0); }
+}
 function cardBattlePlay(f, kind, id, target, fire) {
     const T0 = _cb.turn, dropped = target; if (!cardBattleActive() || !T0 || T0.who !== "you") return false;
     if (kind === "shuffle" && cardBattleDeckOn() && !_cb.playing) return cardBattleShuffle();   // (SHUFFLE: nobody's card, whoever it was dropped on or dragged from)
@@ -1214,6 +1263,7 @@ function cardBattlePlay(f, kind, id, target, fire) {
     if (_cb.acted.has(f)) { if (!_cbSecondOk(f) || _cb.playing) return false; _cbSecondUse(f); _cb.acted.delete(f); }   // (a second action point, step 5: spent now)
     if (!_cb.playing && _cbIsAttack(kind)) f._cbAtk = (f._cbAtk || 0) + 1;
     const live = _cb.foes.filter(_cbFoeOk); if (!live.length) return false;
+    if (kind === "basic" && target && target.isHazardTarget) return cardBattleFlask(f, target) ? _cbFlaskPlay(f, target) : false;   // (A FLASK IN A BATTLE: a Mage's basic card on it)
     // A CHANCE CARD (CARD_CHANCE): a guard one is a block with its twist; an attack one is its basic attack with its twist, at once
     let chance = null, held = false;
     if (kind === "basic" && cardBattleDeckOn() && f._cbModHold && f._cbMod && f._cbMod.attack) { chance = f._cbMod; held = true; }   // (THE DECK: a tactic attack card placed on it earlier is the twist on this basic hit, step 5: QUICK STEP's walk, TAG TEAM's hand-off, OVERCHARGE's short hand come with it)
@@ -1441,7 +1491,8 @@ function _cbTurnTick() {
     if (T.who === "you" && planOn() && !_cb.playing && _cb.orders.length && !_cbCurrent()) { cardBattleEndTurn(); return; }   // (every follower has its order: the turn plays out)
     if (T.who === "you" && !_cbCurrent() && _cb.foes.some(_cbFoeOk)) { _cbFoesTurn(false); return; }   // (none of yours left to play this round, all charging: the enemies' turn; it waited for ever, §2.55)
     if (T.who === "act" && T.kind === "shoot") { _cbShootTick(T, f0); return; }   // (the Gunslinger's burst, §2.66: the cube is on no walk and under no tether)
-    if (T.who === "act" && T.kind === "smash") { _cbSmashTick(T, f0); return; }   // (its SMASH, §2.69: the blow, or the walk towards it)
+    if (T.who === "act" && T.kind === "smash") { _cbSmashTick(T, f0); return; }
+    if (T.who === "act" && T.kind === "flask") { _cbFlaskTick(T, f0); return; }   // (A FLASK IN A BATTLE: a Mage's shot at it, then the blast)   // (its SMASH, §2.69: the blow, or the walk towards it)
     if (T.who === "act" && (T.kind === "serum" || T.kind === "conduit")) { if (f0 - T.last >= CARD_BATTLE.beat * 2 || !_cb.foes.some(_cbFoeIn)) _cbAfterAct(f0); return; }   // (the Mutator's serum, §2.70: its healing seen a moment, then the next turn)
     if (T.who === "act") {
         const f = T.f, el = f0 - T.t0, live = _cb.foes.some(_cbFoeIn);   // (held inside one of yours, they are still in it: an Ultimate that swallows them all has its turn out, §2.64)
@@ -1787,10 +1838,12 @@ function _cbOrder(f, kind, id, target) {   // a card dropped in your round: held
     const card = cardBattleCards(f).find(c => c.kind === kind && ((kind !== "move" && kind !== "chance") || c.id === id)); if (!card) return false; if (!card.ready && !(card.queued && _cbSecondOk(f) && _cb.acted.has(f))) return card.why ? say(card.why) : false;   // (a card already its order may be ordered again on a second action point, step 5)
     if (kind === "walk") { const t = target && target.tile && Number.isFinite(target.x) && Number.isFinite(target.y) ? cardHex(target.x, target.y) : null; if (!t) return say("DROP IT ON A HEX"); if (!(_cb.lay && _cbStepPath(f, t[0], t[1]))) return say("OUT OF ITS REACH"); target = { x: t[0], y: t[1], tile: true }; }
     const live = _cb.foes.filter(_cbFoeOk), aimK = kind === "walk" ? "tile" : (() => { const def = typeof cardShapeDef === "function" ? cardShapeDef(f, kind === "chance" ? "basic" : kind, kind === "chance" ? null : id) : null; return def ? cardShapeAim(def) : "foe"; })();
-    const foe = target && live.indexOf(target) >= 0 ? target : null, inReach = foe ? _cbCanHit(f, foe, kind === "chance" ? "basic" : kind, kind === "chance" ? null : id) : false;
+    const fl = kind === "basic" && target && target.isHazardTarget ? target : null;   // (A FLASK IN A BATTLE: a Mage's basic card on it, cardBattleFlask)
+    if (fl && !cardBattleFlask(f, fl)) return false; if (fl && !_cbCanHit(f, fl, "basic", null)) return say("OUT OF ITS SIGHT");
+    const foe = target && live.indexOf(target) >= 0 ? target : null, inReach = fl ? true : foe ? _cbCanHit(f, foe, kind === "chance" ? "basic" : kind, kind === "chance" ? null : id) : false;
     const paid = cardBattleEnergyOn() ? _cbEnPay(f, kind, id) : []; if (paid === null) return say(_cbEnWhy(f, kind, id));   // (paid as the order is given)
     let tc = null; if (cardBattleDeckOn() && (kind === "chance" || kind === "block" || kind === "shuffle")) { tc = kind === "chance" ? id : kind; if (!_cbTcSpend(tc)) { _cbEnRefund(f, paid); return say("NOT IN THE HAND"); } }   // (THE DECK: the hand's card leaves the hand as it is held; taken back, it comes back)
-    _cb.orders.push({ f, kind, id: kind === "move" || kind === "chance" ? id : null, target: kind === "walk" ? target : (foe || (aimK === "tile" && target && target.tile ? target : null)), aimK, inReach, paid, tc });
+    _cb.orders.push({ f, kind, id: kind === "move" || kind === "chance" ? id : null, target: kind === "walk" ? target : (fl || foe || (aimK === "tile" && target && target.tile ? target : null)), aimK, inReach, paid, tc });
     if (_cb.acted.has(f)) _cbSecondUse(f); _cb.acted.add(f); if (kind === "walk" && f._cbFreeMove) { f._cbFreeMove = false; f._cbExtra = (f._cbExtra || 0) + 1; }   /* (COVERING FIRE, js/cubeoptions.js: its MOVE cost no action: one more order) */ _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 ORDER " + _cb.orders.length + " \u00b7 " + card.name, until: _cbF() + 90 }; _cbRefresh(); return true;
 }
 function cardBattleUnorder(f) {   // its order taken back (a tap on the held card)
@@ -1819,7 +1872,9 @@ function _cbNextOrder() {
         if (o.kind !== "walk" && o.kind !== "block" && o.kind !== "shuffle" && !(o.kind === "chance" && CARD_CHANCE[o.id] && CARD_CHANCE[o.id].self) && o.aimK !== "tile") {
             const live = _cb.foes.filter(_cbFoeOk), rk = o.kind === "chance" ? "basic" : o.kind, rid = o.kind === "chance" ? null : o.id;
             if (!live.length) { _cb.acted.add(f); _cbEnRefund(f, o.paid); continue; }   // (no enemy left to strike: lost, its energy back)
-            if (!target || live.indexOf(target) < 0 || (o.inReach && !_cbCanHit(f, target, rk, rid))) {   // (its target gone, or out of reach when it was in: the nearest in reach, else lost, §6.4.5)
+            if (target && target.isHazardTarget) {   // (A FLASK IN A BATTLE: gone off already, or out of sight now: lost, its energy back)
+                if (!cardBattleFlask(f, target) || !_cbCanHit(f, target, "basic", null)) { _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 ITS FLASK IS GONE", until: _cbF() + 90 }; _cb.acted.add(f); _cbEnRefund(f, o.paid); continue; }
+            } else if (!target || live.indexOf(target) < 0 || (o.inReach && !_cbCanHit(f, target, rk, rid))) {   // (its target gone, or out of reach when it was in: the nearest in reach, else lost, §6.4.5)
                 const can = live.filter(e => _cbCanHit(f, e, rk, rid)); target = can.length ? _cbNearest(f, can) : o.inReach ? null : _cbNearest(f, live);   // (an attack ordered out of reach was a walk toward: it walks toward the nearest left. The agent's, provisional)
                 if (!target) { _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 ITS TARGET IS GONE", until: _cbF() + 90 }; _cb.acted.add(f); _cbEnRefund(f, o.paid); continue; }   // (lost: its energy back, §2.15)
             }
@@ -2480,6 +2535,21 @@ function _cbDragFoe(ev) {
     if (typeof findEnemyAtScreen !== "function") return null;
     const a = findEnemyAtScreen(p[0], p[1]); return a && _cb.foes.indexOf(a) >= 0 && _cbFoeOk(a) ? a : null;
 }
+// A FLASK IN A BATTLE (cardBattleFlask): the explosive flask under a point of the screen that f's basic card may be let go on, as an enemy is found (over its middle, a little over the floor), or null
+function _cbDragFlask(ev, f) {
+    if (typeof toCanvas !== "function" || typeof cardBattleFlasks !== "function") return null;
+    const list = cardBattleFlasks().filter(t => cardBattleFlask(f, t)); if (!list.length) return null;
+    const p = toCanvas(ev.clientX, ev.clientY), V = typeof VIEW3D !== "undefined" && VIEW3D.showing && VIEW3D.view && typeof VIEW3D.view.screenOf === "function" ? VIEW3D.view : null;
+    if (V) {
+        const r = typeof canvas !== "undefined" && canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null, k = r && r.width ? canvas.width / r.width : 1, R = CARD_BATTLE.pick * k;
+        let best = null, bd = Infinity;
+        for (const t of list) { let q; try { q = V.screenOf(t.x, t.y, cardBattleLift(t.x, t.y) + CARD_BATTLE.pickH); } catch (e) { continue; } const d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d < R && d < bd) { bd = d; best = t; } }
+        if (best) return best;
+        if (typeof cardShapeTileAt === "function") { const h = cardShapeTileAt(p[0], p[1], V); if (h) for (const t of list) if (cardHexKey(t.x, t.y) === cardHexKey(h.x, h.y)) return t; }   // (or over its hex)
+        return null;
+    }
+    const t = typeof hazardTargetAtScreen === "function" ? hazardTargetAtScreen(p[0], p[1]) : null; return t && list.indexOf(t) >= 0 ? t : null;
+}
 function _cbOverBand(ev) { const b = _cbEls && _cbEls.band && _cbEls.band.getBoundingClientRect ? _cbEls.band.getBoundingClientRect() : null; return !!b && ev.clientY >= b.top; }
 // what a card dragged to this point of the screen is let go on (§2.48, js/cardshapes.js): an enemy under it; for a blast or the decoy, that enemy's square or the floor square under it; for a ring
 // or a move needing no target, anywhere (true); over the band, nothing
@@ -2493,7 +2563,7 @@ function _cbFoeOnTileAt(ev) {
     return null;
 }
 function _cbFoeTileDraw(V) {
-    const D = typeof _cbDrag !== "undefined" ? _cbDrag : null, a = D && (D.foe || D.ally); if (!a || !(D.ally ? _cbAlive(a) : _cbFoeOk(a)) || typeof V.screenNow !== "function" || typeof ctx === "undefined") return;
+    const D = typeof _cbDrag !== "undefined" ? _cbDrag : null, a = D && (D.foe || D.ally); if (!a || !(D.ally ? _cbAlive(a) : _cbFoeOk(a) || (a.isHazardTarget && !a.dead)) || typeof V.screenNow !== "function" || typeof ctx === "undefined") return;
     const q = _cbSq(a), hc = cardHex(q[0], q[1]), x = hc[0], y = hc[1], L = cardBattleLift(x, y), P = cardHexCorners(x, y, 0.02).map(c => V.screenNow(c[0], c[1], L));
     if (!P.every(c => Number.isFinite(c[0]) && Number.isFinite(c[1]))) return;
     const path = () => { ctx.beginPath(); ctx.moveTo(P[0][0], P[0][1]); for (let i = 1; i < P.length; i++) ctx.lineTo(P[i][0], P[i][1]); ctx.closePath(); }, pulse = 0.5 + 0.5 * Math.sin(_cbF() * 0.2);
@@ -2512,6 +2582,7 @@ function _cbDragAim(D, ev) {
     if (D.kind === "option" && typeof CUBE_OPTIONS !== "undefined" && CUBE_OPTIONS[D.id]) { const aim = CUBE_OPTIONS[D.id].aim; if (aim === "ally") { D.foe = null; D.ally = _cbDragAlly(ev); return D.ally; } D.foe = aim === "foe" ? (_cbDragFoe(ev) || _cbFoeOnTileAt(ev)) : null; return aim === "foe" ? (D.foe || true) : true; }   /* (THE CUBE'S OPTIONS: on one of yours, on an enemy (let go elsewhere: the nearest), or anywhere) */
     if (D.kind === "conduit") { D.foe = null; D.ally = _cbDragAlly(ev); return D.ally; }   /* (a Conduit card is let go on one of yours: its hex lit) */   // (back over the cards: nothing aimed, no square lit)
     const foe = _cbDragFoe(ev) || _cbFoeOnTileAt(ev), def = D.kind !== "walk" && typeof cardShapeDef === "function" ? cardShapeDef(D.f, D.kind === "chance" ? "basic" : D.kind, D.kind === "chance" ? null : D.id) : null, k = D.kind === "walk" ? "tile" : def ? cardShapeAim(def) : "foe";
+    if (D.kind === "basic" && !foe) { const fl = _cbDragFlask(ev, D.f); if (fl) { D.foe = fl; return fl; } }   /* (A FLASK IN A BATTLE: a Mage's basic card over an explosive flask, cardBattleFlask) */
     const CC = D.kind === "chance" ? CARD_CHANCE[D.id] : null; if (CC && CC.target && cardBattleDeckOn()) { D.foe = foe; return foe; }   /* (a tactic card on one enemy, step 5: the enemy under the finger) */
     const guardCard = D.kind === "block" || D.kind === "shuffle" || (CC && (CC.self || CC.all));
     D.foe = D.kind === "walk" || D.kind === "pass" || D.kind === "serum" || guardCard ? null : foe;   // (a MOVE card aims at no enemy: its square is taken, shown red, not lit gold: §2.56; HOLD FIRE at none, §2.66, nor the Mutator's serum, §2.70)
@@ -2537,6 +2608,7 @@ function cardBattlePreview(f, kind, id, target) {
     if (kind === "shuffle") return { text: "SHUFFLE \u00b7 THE USED CARDS BACK IN THE DECK", ok: "now" };
     if (kind === "option") return typeof cubeOptionTell === "function" ? cubeOptionTell(id, target) : null;
     if (typeof player !== "undefined" && f === player) return null;
+    if (target && target.isHazardTarget) return kind !== "basic" || !cardBattleFlask(f, target) ? null : !_cbCanHit(f, target, "basic", null) ? { text: "OUT OF ITS SIGHT", ok: "no" } : { text: "SETS IT OFF \u00b7 ITS BLAST HURTS ALL WITHIN " + (typeof HAZARD !== "undefined" ? HAZARD.blastR : 2) + " TILES, YOURS TOO", ok: "now" };   // (A FLASK IN A BATTLE)
     if (kind === "block") return { text: "BLOCKS \u00b7 HALF DAMAGE", ok: "now" };   // (§2.83)
     const chanceP = kind === "chance" ? CARD_CHANCE[id] : null; if (kind === "chance" && !chanceP) return null;
     if (chanceP && (chanceP.self || chanceP.all)) return { text: chanceP.name, ok: "now" };

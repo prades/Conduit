@@ -200,6 +200,7 @@ function drawHazardBlasts() {
     for (const b of _hz.blasts) {
         const t = (f - b.t0) / HAZARD.blastFrames; if (t < 0 || t > 1) continue;
         const [gx, gy] = _hzScr(b.x, b.y, 0), [sx, sy] = _hzScr(b.x, b.y, 22);
+        const w = _hzAt(b.x, b.y, gx, gy);   // (over the 3D view: where its camera has the floor, at its scale there)
         if (b.kind === "hazard_explosive") {
             const R = HAZARD.blastR * TILE_W * 1.4142 * Math.min(1, t * 1.6);
             ctx.globalAlpha = 1 - t; ctx.strokeStyle = "#ffb04a"; ctx.lineWidth = 4 * (1 - t) + 1; ctx.beginPath(); ctx.ellipse(gx, gy, R, R * 0.5, 0, 0, 6.2832); ctx.stroke();   // the shock ring on the floor
@@ -215,6 +216,18 @@ function drawHazardBlasts() {
             ctx.globalAlpha = 0.9 * (1 - t); ctx.strokeStyle = "#b9ff6a"; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(gx, gy, R, R * 0.5, 0, 0, 6.2832); ctx.stroke();
             for (let i = 0; i < (low ? 5 : 10); i++) { const a = i * 0.63 + b.y, d = 8 + 40 * t, h = 60 * t * (1 - t) * (0.6 + 0.4 * ((i * 7) % 5) / 5); ctx.globalAlpha = 1 - t; ctx.fillStyle = i % 2 ? "#8cff3a" : "#d8ffb0"; ctx.beginPath(); ctx.arc(gx + Math.cos(a) * d, gy + Math.sin(a) * d * 0.5 - h, 2.5, 0, 6.2832); ctx.fill(); }
         }
+        if (w) ctx.restore();
     }
     ctx.globalAlpha = 1; ctx.restore();
+}
+// THE BLAST OVER THE 3D VIEW (build 2026-11-17hq): drawn where the view's camera has the floor under it and at the camera's scale there, the 2D drawing (anchored at gx, gy) moved and scaled to
+// it. A battle's camera is lower, turned and nearer: the 2D over the picture is wiped there and the blast drawn again after (js/view3d.js view3dWorldEnd), where this puts it (a Mage's shot at a
+// flask in a battle: js/cardbattle.js cardBattleFlask). Without the view, nothing (false): as before.
+function _hzAt(x, y, gx, gy) {
+    const V = typeof VIEW3D !== "undefined" && VIEW3D.showing && VIEW3D.view && typeof VIEW3D.view.screenNow === "function" ? VIEW3D.view : null; if (!V) return false;
+    let a, e, f; try { const h = typeof facilityLiftPx === "function" ? facilityLiftPx(x, y) : 0; a = V.screenNow(x, y, h); e = V.screenNow(x + 1, y, h); f = V.screenNow(x, y + 1, h); } catch (err) { return false; }
+    if (!a || !Number.isFinite(a[0]) || !Number.isFinite(a[1])) return false;
+    const l3 = (Math.hypot(e[0] - a[0], e[1] - a[1]) + Math.hypot(f[0] - a[0], f[1] - a[1])) / 2, l2 = (Math.hypot(isoSX(x + 1, y) - isoSX(x, y), isoSY(x + 1, y) - isoSY(x, y)) + Math.hypot(isoSX(x, y + 1) - isoSX(x, y), isoSY(x, y + 1) - isoSY(x, y))) / 2;
+    let k = l2 > 0 ? l3 / l2 : 1; if (!Number.isFinite(k) || k <= 0) k = 1;   // (a tile's size there against the 2D's, as js/view3d.js _view3dBattle2D scales a fighter)
+    ctx.save(); ctx.translate(a[0] - gx * k, a[1] - gy * k); ctx.scale(k, k); return true;
 }

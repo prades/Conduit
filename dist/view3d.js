@@ -27452,6 +27452,7 @@ const VIEW3D_GAME = (0, eval)(`({
   ultHidden(e) { return !!e && !!e._cbUlt && typeof cardUltShown === "function" && !cardUltShown(e); },   // CARD BATTLES: an Ultimate's field not seen now, outside its caster's turn (docs/CARD-BATTLES.md §2.68): the attacks' registry leaves it out then, as view3d/fields.js does
   get focusCam() { return typeof view3dFocusCam === "function" ? view3dFocusCam() : null; },   // THE FOLLOWER'S CLOSE-UP (js/view3d.js): the camera on a squad member, or null
   get battleCam() { return typeof cardBattleCam === "function" ? cardBattleCam() : null; },   // CARD BATTLES (js/cardbattle.js): the battle's camera, or null
+  solidOpen(id) { const F = typeof _fp !== "undefined" && _fp ? _fp.F : null; if (!F || !F.solids) return false; if (this._solF !== F) { this._solF = F; this._sol = new Map(F.solids.map(q => [q.id, q])); } const s = this._sol.get(id); return !!(s && s.open); },   // A SOLID TAKEN OFF ITS TILE (js/facilityplay.js facilitySolidSet): a flask that went off, till it comes back (view3d/gameview.js hazardSync)
   rubble(id) { const r = typeof _techRubble === "function" ? _techRubble(id) : null; return r ? { room: r.room, open: typeof techRubbleOpen === "function" && techRubbleOpen(r) } : null; },   // A RUBBLE PATCH (js/techabilities.js): its room, and whether it is drilled through (the Sewers' rubble in 3D: view3d/gameview.js)
   get lightOn() { return typeof _fp !== "undefined" && !!_fp && !!_fp.light; },
   // the sewers (js/facilitysewers.js): their water's colours as the 2D has them, the toxic green clearing as the purification runs; the Nest's state; its eggs, junk and rim where the
@@ -44547,6 +44548,18 @@ const GAMEVIEW = (function () {
     } cut.clear(); seeList = seeSets = seeBoxes = null; }
     let seeBroke = false;
     let fluxSeen = -1;
+    let hazIds = null;
+    function hazardSync() {
+        if (!world.props)
+            return;
+        if (!hazIds)
+            hazIds = Object.keys(world.props).filter(id => { const p = world.props[id]; return !!(p && p.s && /^hazard_/.test(String(p.s.kind || ''))); });
+        for (const id of hazIds) {
+            const p = world.props[id], on = !GM.solidOpen(id);
+            if (p.g.visible !== on)
+                p.g.visible = on;
+        }
+    }
     function fluxSync() {
         const st = GM.fluxStamp * 1000 + GM.fluxMoves;
         if (st === fluxSeen || !world.props)
@@ -45222,6 +45235,10 @@ const GAMEVIEW = (function () {
             fluxSync();
         }
         catch (e) { }
+        try {
+            hazardSync();
+        }
+        catch (e) { }
         fit(f0);
         place(dt);
         seeThrough(f0);
@@ -45520,6 +45537,7 @@ const GAMEVIEW = (function () {
         propState(id, st) { const p = world.props && world.props[id]; if (!p || !p.states || !p.states[st])
             return false; for (const k of Object.keys(p.states))
             p.states[k].visible = k === st; p.s.state = st; return true; },
+        shown(id) { const p = world.props && world.props[id]; return p ? !!p.g.visible : null; },
         props(id) { const p = world.props && world.props[id]; if (!p || !p.states)
             return null; const o = {}; for (const k of Object.keys(p.states))
             o[k] = p.states[k].visible; return o; },
