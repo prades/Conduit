@@ -4323,3 +4323,9 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - The agent's reading, to confirm: "class cards" are the class's own cube cards in a card battle; "mom" in the spoken answer read as "and".
 - Status: Approved direction; nothing designed or built (`FACILITY-CIRCUIT.md` §0, "The underground circuit"; `OPEN-QUESTIONS.md`, the Circuit, 13).
 
+## DECISION: The underground circuit's story (2026-12-06, no build, branch `claude/friendly-thompson-w581x0`)
+- Context: the owner, 2026-12-05: "interview me about like how this place would play out like through the actual story"; four rounds of question boxes.
+- Decision: Side Quest recruits you after your first Beginner tournament; he is an ex-champion of the Crystal's Circuit who quit, and does not explain why; the underground is a fight club of outlaw contestants; three contestants banned from the Crystal's Circuit each hold a class, and you take one by beating its holder, one class at a time; cards are bet; the crowd's favour, won by big hits, finishers and dirty tricks, powers you up; each holder's signature trick is learnt by beating them; the Toxic Queen and her ants are gone from the story; with your class you go back up for the Expert tournament, and the club stays open for bets.
+- Passed over (among others): the Crystal forbidding it, a rumour from Blaze, stumbling in; going down when knocked out or before the Expert tournament; rivals, secret partners, hiding; a tinkerers' den, a black market, a dangerous wild; trying all three classes, Side Quest reading your play; betting shards or followers; collecting all three classes or one for good.
+- Status: Approved direction; nothing designed in detail or built (`FACILITY-CIRCUIT.md` §0; `OPEN-QUESTIONS.md`, the Circuit, 13).
+
