@@ -23,7 +23,7 @@
 | E2 | **CONDUIT** | 1 | Move up to 2 energy from this follower to an ally. |
 | E3 | **OVERFLOW** | 2 | Its basic hit, a quarter more for each energy on the follower (no energy is spent). |
 | E4 | **ATTUNE** | 1 | Its basic hit carries its element this turn (a Brawler's or a Technician's too), and counts toward its element's combo. |
-| E5 | **STATIC FIELD** | 2 | Every enemy within 2 hexes of the follower is GLITCHED for 1 turn. |
+| E5 | **JOLT** (was STATIC FIELD) | 2 | Every enemy within 2 hexes of the follower is GLITCHED for 1 turn. |
 | E6 | **CAPACITOR** | 3 (1 electric) | Draw 2 energy cards now; the follower's next Secondary this battle costs 1 less. |
 
 ## ICE · HUNTER (slows, then finishes the weak)
@@ -95,7 +95,7 @@
 | E2 | CONDUIT | **Keep** |
 | E3 | OVERFLOW | **Cut** |
 | E4 | ATTUNE | **Keep** |
-| E5 | STATIC FIELD | **Keep** |
+| E5 | STATIC FIELD, now **JOLT** | **Keep** |
 | E6 | CAPACITOR | **Keep** |
 | I1 | MARK | **Keep** |
 | I2 | FINISH | **Keep** |
@@ -123,7 +123,7 @@
 | B6 | SANCTUARY | **Cut** |
 
 ### The tally
-- **Kept:** 29 (and DISCHARGE, added by the owner: 30): fire CHARGE, BREAKTHROUGH, INFERNO LASH, FLASHPOINT; electric KINDLE (edited), CONDUIT, ATTUNE, STATIC FIELD, CAPACITOR; ice MARK, FINISH, PIERCE, STALK, SHATTER; flux SWAP, SMOKE STEP, BAIT, VOID PULL, PHASE SWAP; core SHIELD WALL, INTERCEPT, QUAKE, BRACE, BASTION; BLOSSOM MEND, CLEANSE, RESTORE, STAND FIRM, BLOOM BURST.
+- **Kept:** 29 (and DISCHARGE, added by the owner: 30): fire CHARGE, BREAKTHROUGH, INFERNO LASH, FLASHPOINT; electric KINDLE (edited), CONDUIT, ATTUNE, JOLT (was STATIC FIELD), CAPACITOR; ice MARK, FINISH, PIERCE, STALK, SHATTER; flux SWAP, SMOKE STEP, BAIT, VOID PULL, PHASE SWAP; core SHIELD WALL, INTERCEPT, QUAKE, BRACE, BASTION; BLOSSOM MEND, CLEANSE, RESTORE, STAND FIRM, BLOOM BURST.
 - **Cut:** 6: PILE ON, OVERFLOW, FROST LOCK, DECOY, HOLD THE LINE, SANCTUARY.
 - **WAR CRY:** skipped, then "Too basic": out as drafted.
 - **Edited:** KINDLE: the energy of the follower's own element, for its action point.
@@ -155,3 +155,7 @@
 - **KINDLE's words** are the edit's: "The follower gains 1 energy of its own element now, for its action point. It does not attack this turn." Every other card's are the draft's.
 - **The robots:** none of it on their side (`FACILITY-CIRCUIT.md` §4, written there).
 - **Not done:** art for the thirty; a playtest of the numbers; the 3D view's look for SMOKE STEP, SHIELD WALL, INTERCEPT, STAND FIRM (the battle's words and the pop-up's state line say them).
+
+## The name STATIC FIELD (2026-12-06)
+- **A clash:** the electric tactic card E5 STATIC FIELD and the electric field spell of the same name (`FIELD-SPELLS-DRAFT.md`, on branch `claude/zen-cerf-3m8mq5`, the battle-and-squad session). Asked which keeps the name, **the owner: "I never really liked the field spells. I just want resonance cards."** ~~So the tactic card keeps STATIC FIELD~~ *(corrected the same day: the owner meant only the name "field spell" is dropped; the cards stay as RESONANCE cards, electric's Mage one called STATIC FIELD)*. Asked again: **"Resonance keeps it"**; the tactic card renamed **"JOLT"** (passed over: SHORT CIRCUIT, ARC BURST, BROWNOUT). Its id stays `static_field` (saves and the market keep it).
+
