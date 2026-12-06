@@ -4,6 +4,18 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-06
 
+### Build `2026-11-17hg` · branch `claude/start-game-project-HSh7Z` · THE CARD MARKET, stage 1: cards and players rated by their battles, prices following
+- **The ask** (the owner, 2026-12-06): "cards and players should [...] be logged for effectiveness"; "an open stock market in the game, where the cards trade for more if they are effective"; the draft "Build as drafted" (`docs/CARD-MARKET.md`).
+- **What it does** (`CARD-MARKET.md` §4):
+  - **Ratings, as in chess, from 1000:** every tactic card and attack card used in a card battle, each follower form, the cube's class, each Circuit robot, each wild creature kind.
+  - **A win or a loss** moves your side's ratings and the cards used by K×(S−E), K = 10 (the agent's): an underdog's win counts more, its loss less. **RUN moves nothing.**
+  - **A tactic card's shop price** is its base × rating/1000, between half and double; a sale pays 10% of the day's price. Equip and energy cards are never used, so their prices stay.
+  - **Shown:** in the shop a ▲ or ▼ with the price you last saw; a tactic card's rating in the DECKS builder; a follower's INFO "RATED n" and a CARD MARKET section (its form and attack cards, W-L); a robot's rating on its CHALLENGE? prompt.
+  - **Saved,** with a log of the last 200 rated battles for a shared market later.
+- **The robots' side:** rated as a side; their cards once they play some (`FACILITY-CIRCUIT.md` §4).
+- **Not yet:** stage 2 (`CARD-MARKET.md` §2b: impact, decisiveness, unused cards fading, robot battles, seeding, the ticker); the cube class's rating shown.
+- **Verified:** `tests/cardmarket.js` (new: the arithmetic, the bounds, the save, a real battle, a Circuit battle, the shop's arrow in a real browser); the touched suites passing but `circuit`'s known wobbling check. **Not verified:** an iPad.
+
 ### Build `2026-11-17hf` · branch `claude/start-game-project-HSh7Z` · THE CARD SHOP, stage 2: the counter; shards only; buy any single, sell for 10%; booster boxes
 - **The ask** (the owner, 2026-12-05/06): selling with "no cut" so players can "pick the deck that they want without much consequence", any single for sale, boxes for sale, "Shop only"; then "Draft it, no credits just shards", "Sell for less", "Build it" (`docs/CARD-SHOP.md` §2a, "Stage 2 answered").
 - **What it does:**
