@@ -241,7 +241,7 @@ function _cfMayPlay(f, kind, id, live, list) {
 // enemy its basic hit can strike. Other cards: none (they need no enemy)
 function _caTcFoes(f, C, live) {
     if (!C) return [];
-    if (C.target) return live.filter(e => C.reach ? _cbCanHit(f, e, "basic", null) : C.range ? _cbHexDist(f, e) <= C.range : C.contagion ? e.toxicWeakened > 0 || e.poisoned > 0 : true);
+    if (C.target) return live.filter(e => (C.reach ? _cbCanHit(f, e, "basic", null) : C.range ? _cbHexDist(f, e) <= C.range : C.contagion ? e.toxicWeakened > 0 || e.poisoned > 0 : true) && (!C.phase || (typeof _cbPhaseMate === "function" && !!_cbPhaseMate(f, e, live))));   // (PHASE SWAP: a second enemy to trade with)
     if (C.attack) return live.filter(e => _cbCanHit(f, e, "basic", null));
     return [];
 }

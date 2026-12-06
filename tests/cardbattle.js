@@ -2254,17 +2254,18 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             deckSaveApply({ v: 1, tactics: { redraw: 1e9 } }); o.most = deckCutOwed.redraw; deckReset();
             o.wired = /itemRetiredSweep\\(\\);[^\\n]*\\n\\s*if \\(typeof deckCutRefund === "function"\\) deckCutRefund\\(\\);/.test(__SRC.save); return o; })()`);
         same(r.gone, Array(3).fill('true:true:true:true:true:true:true:true:true').join(' '), 'each gone: no card, not owned, not listed, not in the start, not a single, not in a pack, no face, neither bought nor sold');
-        same(r.n, '28:27:16', 'the 28 tactic cards a run can own, BLOCK among them (31 until the cut); 16 of step 5'); same(r.code, 'undefined,,false,undefined,undefined', 'no code of their own left');
+        same(r.n, '58:57:46', 'the 58 tactic cards a run can own, BLOCK among them (31 until the cut, 28 after it; the next set\'s 30 since, 2026-12-06); 46 of the deck alone (16 of step 5, 30 of the next set)'); same(r.code, 'undefined,,false,undefined,undefined', 'no code of their own left');
         same(r.price, 'true,true,true', 'their sale value: the SELL tab\'s price, by the rarity each had'); same(r.loaded, '0,0,0:{"tactic:block":2,"energy:fire":1}:{"redraw":2,"drench":1,"backwash":1}', 'taken out of the stock and the deck, the copies owed');
         same(r.paid, r.want, 'paid back: ' + r.paid); same(r.got, r.want, 'the shards'); ok(/REDRAW ×2/.test(r.line) && /DRENCH/.test(r.line) && /BACKWASH/.test(r.line) && r.line.indexOf('+◆' + r.want) >= 0, 'the line: ' + r.line);
         same(r.again, '0:' + r.want, 'once'); same(r.clean, 'true:true', 'the next save holds none'); same(r.reload, 0, 'read back: nothing owed'); same(r.odd, 'null:0', 'an odd count read past'); same(r.most, 999, 'a huge count held to 999'); same(r.wired, true, 'paid after the save\'s shards are back (js/facilitysave.js)');
     });
+    run(`globalThis.__SET2 = ['charge', 'breakthrough', 'inferno_lash', 'flashpoint', 'kindle', 'conduit_tc', 'attune', 'static_field', 'capacitor', 'discharge', 'mark', 'finish', 'pierce', 'stalk', 'shatter_tc', 'swap', 'smoke_step', 'bait', 'void_pull', 'phase_swap_tc', 'shield_wall', 'intercept', 'quake', 'brace', 'bastion', 'mend', 'cleanse', 'restore', 'stand_firm', 'bloom_burst'];`);
     group('TACTIC CARDS AND PACKS, STEP 5 (docs/INSTINCT-BATTLES.md §2.4 rule 15, §2.6b, §9 step 5; the owner, 2026-12-04: "Step 5"; DEALT-CARDS.md §6.4.69: "Cards are free to place", "At once", "Discarded")');
     run(`globalThis.__tc = (hand) => { const r = __deck(3); const f = followers[0], g = followers[1], h = followers[2], a = r.a; for (const u of followers) __nextTo(u, a); _cb.tc.hand = hand.slice(); _cb.tc.pool = []; _cb.en.hand = []; __enSet(f, ['fire', 'fire', 'fire']); __enSet(g, ['electric', 'electric', 'electric']); __enSet(h, ['core', 'core', 'core']); return { f, g, h, a }; };
         globalThis.__foe2 = (a) => { const b = __walker(a.x + 1, a.y); b.health = b.maxHealth = 1e6; b.canAct = false; _cb.foes.push(b); _cb.slots.set(b, { x: b.x, y: b.y }); __nextTo(b, a); return b; };
         globalThis.__toAct = (f) => { for (let i = 0; i < 600 && cardBattleActive() && !(_cb.turn && _cb.turn.who === 'act' && _cb.turn.f === f && !_cb.turn.walk); i++) __live(1); return !!(_cb.turn && _cb.turn.who === 'act' && _cb.turn.f === f); };`);
     check('the cards: step 5\'s, each of the deck alone (never the old deal), with its element, cost, own-element ask and rarity by cost; every tactic card is one a run can own (28 with BLOCK since DRENCH, BACKWASH and REDRAW were cut, 2026-12-06); a card as a slab, a class card\'s saying its cost for its class and for any other', () => {
-        const r = J(`(function(){ const o = {}; const ids = Object.keys(CARD_CHANCE).filter(id => CARD_CHANCE[id].tc); o.n = ids.length; o.ids = ids.join();
+        const r = J(`(function(){ const o = {}; const ids = Object.keys(CARD_CHANCE).filter(id => CARD_CHANCE[id].tc && __SET2.indexOf(id) < 0); o.n = ids.length; o.ids = ids.join();
             o.old = ['brawler', 'sniper', 'camper'].map(r => { const f = { evolved: null, role: r }; return _cbChanceIds(f).some(id => CARD_CHANCE[id].tc); }).join();
             o.costs = ids.map(id => id + '=' + tacticCost(id) + (tacticNeedsOwn(id) ? '!' + tacticNeedsOwn(id) : '') + ':' + tacticElement(id) + ':' + tacticRarity(id)).join(' ');
             o.oldRar = ['block', 'focus', 'guard_break', 'heavy_blow', 'overcharge'].map(tacticRarity).join(); o.all = tacticIds().length + ':' + tacticIds().every(tacticIs) + ':' + tacticIs('shuffle') + ':' + tacticIs('nothing');
@@ -2273,7 +2274,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.n, 16, 'sixteen (the seventeen and ELEMENTAL BLOCK, 2026-12-05; DRENCH and BACKWASH cut, 2026-12-06)'); same(r.ids, 'crushing_tide,seep,fester,linger,contagion,corrode,virulence,noxious_cloud,splash,undertow,wash_away,riptide,elem_block,tidal_surge,adrenaline,double_time', 'which');
         same(r.old, 'false,false,false', 'none in the old deal'); same(r.oldRar, 'unrefined,unrefined,unrefined,refined,precision', 'the class cards and BLOCK by their listed cost');
         same(r.costs, 'crushing_tide=2!water:water:refined seep=1:toxic:unrefined fester=1:toxic:unrefined linger=1:toxic:unrefined contagion=2:toxic:refined corrode=2:toxic:refined virulence=2!toxic:toxic:refined noxious_cloud=2!toxic:toxic:refined splash=1:water:unrefined undertow=1:water:unrefined wash_away=1:water:unrefined riptide=2:water:refined elem_block=2:core:refined tidal_surge=2!water:water:refined adrenaline=3!fire:fire:prototype double_time=3!electric:electric:prototype', 'the table');
-        same(r.all, '28:true:false:false', 'twenty-eight cards a run can own (thirty-one until the cut, 2026-12-06); SHUFFLE is nobody\'s');
+        same(r.all, '58:true:false:false', 'fifty-eight cards a run can own (thirty-one until the cut, twenty-eight after it, thirty more of the next set, 2026-12-06); SHUFFLE is nobody\'s');
         same(r.slab3, "FREE FOR BRAWLERS · ANY OTHER CLASS 3 ENERGY · Its basic hit, half as hard again, all physical. The enemy is pushed a hex away.|true|refined|TACTIC · BRAWLER CLASS · ANY FOLLOWER|false", "a class card's slab (2026-12-06); RIPTIDE keeps its class rule"); same(r.slab, "tactic:seep|tactic|SEEP|unrefined|toxic|ANY FOLLOWER · COST 1 · Its basic hit. The enemy is POISONED for 2 turns.", 'a slab'); same(r.slab2, 'prototype,fire,true,true', "ADRENALINE's slab"); same(r.shuffle, null, 'no slab for SHUFFLE');
         same(r.el, 'seep:toxic,adrenaline:fire,heavy_blow:fire,cover:core', 'elements: the new cards their own, the twelve their archetype\'s');
     });
@@ -2382,7 +2383,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             o.shelf = tacticIds().every(id => shopSinglesKeys().indexOf('tactic:' + id) >= 0); o.card = equipPackCard('tactic:seep').name + ':' + equipPackCard('ember_plating').name + ':' + equipPackCard('nothing');
             const keep = questDone; questDone = q => q === 'purify' || keep(q); let proto = new Set(); for (let s = 1; s <= 3000; s++) for (const id of (equipPackRoll(s, EQUIP_PACK2) || [])) if (equipPackIsTactic(id) && equipPackCard(id).rarity === 'prototype') proto.add(id); questDone = keep; o.proto = [...proto].sort().join();
             equipReset(); return o; })()`);
-        same(r.packs, 'pack1:100:4:4:true series2:150:4:4:true', 'the packs'); same(r.pools, '26:28:44:true:true:false', "Pack 1's 26 tactic cards (no Prototype), Series 2's 28 (three cut, 2026-12-06); Pack 1 deals 18 + 26");
+        same(r.packs, 'pack1:100:4:4:true series2:150:4:4:true', 'the packs'); same(r.pools, '56:58:74:true:true:false', "Pack 1's 56 tactic cards (no Prototype), Series 2's 58 (three cut, then the next set's 30, 2026-12-06); Pack 1 deals 18 + 56");
         same(r.roll, '4:0:true:true:0', 'the roll: 4 cards, none twice, tactic and equip cards both, no Prototype'); ok(Math.abs(r.odds[0] - 1.8) < 0.12 && Math.abs(r.odds[1] - 0.9) < 0.1 && Math.abs(r.odds[2] - 1.3) < 0.1, 'the odds over 2000 packs: three open slots at 60/30/10 and the reserved Precision, so 1.8 / 0.9 / 1.3 a pack: ' + r.odds.map(x => x.toFixed(2)));
         ok(/^4:900:4:[1-4]:/.test(r.open), 'opened: 4 cards for ◆100, 4 energy, tactic cards owned: ' + r.open); ok(/:0$/.test(r.open) && r.open.split(':')[4].split(',').every(n => n === '1'), 'each dealt tactic card one more owned, none a duplicate: ' + r.open);
         ok(r.again.split(':')[0].split(',').every(n => n === '2') && /:0$/.test(r.again), 'the same pack again: owned again, still no duplicate: ' + r.again); same(r.shelf, true, 'a tactic card not sold as a single'); same(r.card, 'SEEP:EMBER PLATING:null', 'a dealt id as a card');
@@ -2414,6 +2415,135 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             o.least = _cbEnLeast(F[2].element) === F[2]; o.n = _cbEnAutoRest(); o.hand = _cb.en.hand.length; o.on = F.map(u => (_cb.en.on.get(u) || []).length).join();
             _cb.en.on.clear(); o.tie = _cbEnLeast(F[1].element) === F[1]; return o; })()`);
         same(r.least, true, 'the one holding none'); same(r.n, 3, 'all three attached'); same(r.hand, 0, 'none left in the hand'); same(r.on, '2,2,2', 'each to the least then: 2, 1, 0 became 2, 2, 2'); same(r.tie, true, 'a tie: the one whose element the card is');
+    });
+
+    group('THE NEXT SET OF TACTIC CARDS (docs/TACTIC-SET-2-DRAFT.md; the owner, 2026-12-06: each card vetted, 29 kept and DISCHARGE added, "The existing packs")');
+    run(`globalThis.__hit = (f, a, id, pre, amt) => { const T0 = _cb.turn; for (const k of _CB_HARM) a[k] = 0; a.frozen = false; a.slowFactor = 1; a.toxicWeakenFactor = 1; a.health = a.maxHealth = 1e6; a._cbBlock = false; if (pre) pre(a);
+            _cb.turn = { who: 'act', f, kind: 'basic' }; f._cbMod = id ? (typeof id === 'string' ? CARD_CHANCE[id] : id) : null; f._cbModHold = !!id; const h0 = a.health; applyDamage(a, amt || 100, f, null, false, false, DMG_HIT_MAIN); const d = h0 - a.health; _cb.turn = T0; return d; };
+        globalThis.__near = (x, y) => +(Math.abs(x - y) < 1e-6 * Math.max(1, Math.abs(y)));`);
+    check('the thirty: each a card of the deck alone, any follower\'s, with the draft\'s element, cost and words, its rarity by its cost (15 Unrefined, 10 Refined, 5 Precision), a symbol, a price on the market; in Pack 1 and Series 2 by rarity; the six cut and WAR CRY are not in the game', () => {
+        const r = J(`(function(){ const o = {}; const S = __SET2;
+            o.n = S.filter(id => CARD_CHANCE[id] && CARD_CHANCE[id].tc === 5 && tacticIs(id) && CARD_CHANCE[id].role === null && !CARD_CHANCE[id].elOnly).length;
+            o.table = S.map(id => id + '=' + tacticCost(id) + (tacticNeedsOwn(id) ? '!' + tacticNeedsOwn(id) : '') + ':' + tacticElement(id) + ':' + tacticRarity(id)[0]).join(' ');
+            o.rar = ['unrefined', 'refined', 'precision'].map(k => S.filter(id => tacticRarity(id) === k).length).join();
+            o.packs = [EQUIP_PACK, EQUIP_PACK2].map(P => { const pool = equipPackTactics(P); return S.every(id => pool.some(c => c.id === 'tactic:' + id && c.rarity === tacticRarity(id))); }).join();
+            o.icons = S.every(id => cardIconHas(id) && cardIconHas('tactic:' + id)); o.market = S.every(id => marketPricedKeys().indexOf('tactic:' + id) >= 0); o.shelf = S.every(id => shopSinglesKeys().indexOf('tactic:' + id) >= 0);
+            o.slab = tacticCardOf('discharge').text; o.kindle = tacticCardOf('kindle').text + '|' + tacticCardOf('kindle').rarity;
+            const cut = ['war_cry', 'pile_on', 'overflow', 'frost_lock', 'decoy', 'hold_the_line', 'sanctuary']; o.cut = cut.filter(id => CARD_CHANCE[id] || tacticIs(id) || [EQUIP_PACK, EQUIP_PACK2].some(P => equipPackTactics(P).some(c => c.id === 'tactic:' + id))).join() || 'none';
+            o.names = Object.values(CARD_CHANCE).filter(C => /WAR CRY|PILE ON|OVERFLOW|FROST LOCK|DECOY|HOLD THE LINE|SANCTUARY/.test(C.name)).length; return o; })()`);
+        same(r.n, 30, 'thirty, any follower\'s, of the deck alone');
+        same(r.table, 'charge=1:fire:u breakthrough=2:fire:r inferno_lash=2:fire:r flashpoint=3!fire:fire:p kindle=0:electric:u conduit_tc=1:electric:u attune=1:electric:u static_field=2:electric:r capacitor=3!electric:electric:p discharge=1:electric:u mark=1:ice:u finish=2:ice:r pierce=1:ice:u stalk=1:ice:u shatter_tc=3!ice:ice:p swap=1:flux:u smoke_step=1:flux:u bait=1:flux:u void_pull=2:flux:r phase_swap_tc=3!flux:flux:p shield_wall=2:core:r intercept=1:core:u quake=2:core:r brace=0:core:u bastion=3!core:core:p mend=1:blossom:u cleanse=1:blossom:u restore=2:blossom:r stand_firm=2:blossom:r bloom_burst=2:blossom:r', 'the draft\'s table: cost (a cost of 3 asks 1 of its element), element, rarity');
+        same(r.rar, '15,10,5', 'by rarity'); same(r.packs, 'true,true', 'in Pack 1 and Series 2, each by its rarity'); same(r.icons, true, 'each a symbol'); same(r.market, true, 'each priced on the market'); same(r.shelf, true, 'each a single in the card shop');
+        same(r.slab, "ANY FOLLOWER · COST 1 · Its basic hit, plus half a basic hit of elemental damage for each energy on the follower, each in that energy's own element. Half its energy is spent (rounded up).", "DISCHARGE's slab");
+        same(r.kindle, 'ANY FOLLOWER · FREE · The follower gains 1 energy of its own element now, for its action point. It does not attack this turn.|unrefined', "KINDLE as the owner edited it");
+        same(r.cut, 'none', 'the six cut and WAR CRY are in no table and no pack'); same(r.names, 0, 'nor under their names');
+    });
+    check('the fire and ice attack cards, each the twist on the basic hit: CHARGE half again only after it moved this round; BREAKTHROUGH pushes the enemy a hex and steps into its hex; INFERNO LASH all fire and BURNED 2 turns; FLASHPOINT on a burned enemy burns its neighbours and SHREDS it, on another a plain hit; FINISH twice under a third of its health; PIERCE through a block (the block stays) and SLOWED; SHATTER on a slowed enemy twice, the slow spent, SHREDDED, on another a plain hit', () => {
+        const r = J(`(function(){ const o = {}; const { f, g, h, a } = __tc([]); const b = __foe2(a), N = _cbTurnFrames(1);
+            const d0 = __hit(f, a, null); f._cbMovedRound = 0; o.chargeNo = __near(__hit(f, a, 'charge'), d0); _cbMoved(f); o.charge = __near(__hit(f, a, 'charge'), d0 * 1.5);
+            f._cbMovedRound = 0; const s0 = _cb.slots.get(a); _cb.pushQ = []; __hit(f, a, 'breakthrough'); const qa = _cb.pushQ.find(q => q.t === a), qf = _cb.pushQ.find(q => q.t === f); o.through = !!qa + ':' + (qa && qa.n) + ':' + !!(qf && qf.to && cardHexKey(qf.to[0], qf.to[1]) === cardHexKey(s0.x, s0.y)) + ':' + (f._cbMovedRound === _cb.round); _cb.pushQ = [];
+            a.element = 'ice'; const surge = { name: 'T', attack: true, mult: 1, w: 1 }, dE = __hit(g, a, surge), dF = __hit(g, a, 'inferno_lash'); o.lash = __near(dF / dE, getElementMultiplier('fire', 'ice') / getElementMultiplier('electric', 'ice')) + ':' + a.burning; a.element = null;
+            __hit(f, a, 'flashpoint'); o.flashNo = (b.burning > 0) + ':' + (a.defenseShredded > 0); b.burning = 0; __hit(f, a, 'flashpoint', x => { x.burning = 30; x.burnDamage = 1; }); o.flash = (b.burning > 0) + ':' + a.defenseShredded; b.burning = 0;
+            o.finish = __near(__hit(f, a, 'finish'), d0) + ':' + __near(__hit(f, a, 'finish', x => { x.health = 1e5; }), d0 * 2);
+            const dB = __hit(f, a, null, x => { x._cbBlock = true; }); o.pierce = __near(__hit(f, a, 'pierce', x => { x._cbBlock = true; }), d0) + ':' + (dB < d0) + ':' + a._cbBlock + ':' + (a.slowed === N) + ':' + (a.slowFactor < 1);
+            o.shatterNo = __near(__hit(f, a, 'shatter_tc'), d0) + ':' + (a.defenseShredded > 0); o.shatter = __near(__hit(f, a, 'shatter_tc', x => { applySlow(x, N, 0.6); }), d0 * 2) + ':' + a.slowed + ':' + a.defenseShredded;
+            o.spent = (f._cbMod === null) + ':' + !f._cbModHold; o.N = N; return o; })()`);
+        same(r.chargeNo, 1, 'CHARGE without a move: a plain hit'); same(r.charge, 1, 'CHARGE after it moved: half again');
+        same(r.through, 'true:1:true:true', 'BREAKTHROUGH: the enemy pushed a hex, the follower drawn into the hex it left (and so it moved)');
+        same(r.lash, '1:' + 2 * r.N, 'INFERNO LASH: all of it fire (the triangle\'s fire on ice, not electric), BURNED 2 turns');
+        same(r.flashNo, 'false:false', 'FLASHPOINT on an enemy not burned: nothing more'); same(r.flash, 'true:' + 2 * r.N, 'FLASHPOINT on a burned one: its neighbour burned, it SHREDDED 2 turns');
+        same(r.finish, '1:1', 'FINISH: plain on a healthy enemy, twice under a third');
+        same(r.pierce, '1:true:true:true:true', 'PIERCE: through the block as if none (a plain hit on it is halved), the block still up, SLOWED a turn');
+        same(r.shatterNo, '1:false', 'SHATTER on one not slowed: a plain hit'); same(r.shatter, '1:0:' + 2 * r.N, 'SHATTER on a slowed one: twice, the slow spent, SHREDDED 2 turns'); same(r.spent, 'true:true', 'the twist spent by the hit');
+    });
+    check('ATTUNE, DISCHARGE and BLOOM BURST: ATTUNE\'s hit carries more of its element and counts the follower\'s own element for Instinct; DISCHARGE adds half the blow per energy on the follower, each in its own element, then spends half its energy rounded up (the other elements\' first); BLOOM BURST heals the allies beside the target a tenth', () => {
+        const r = J(`(function(){ const o = {}; const { f, g, h, a } = __tc([]);
+            const d0 = __hit(f, a, null), dA = __hit(f, a, 'attune'); o.attune = (dA !== d0) + ':' + _cbInstEl(f, 'chance', 'attune') + ':' + _cbInstEl(g, 'chance', 'attune') + ':' + _cbInstEl(f, 'chance', 'charge');
+            const sub = el => { for (const k of _CB_HARM) a[k] = 0; a.health = 1e6; _cb.dis = true; const h0 = a.health; applyDamage(a, 50, f, el, false, false, { type: 'elemental', element: el }); _cb.dis = false; return h0 - a.health; };
+            const want = sub('fire') + 2 * sub('ice'); __enSet(f, ['fire', 'ice', 'ice']); const dD = __hit(f, a, 'discharge'); o.dis = __near(dD - d0, want) + ':' + (want > 0) + ':' + cardBattleEnergyOf(f).join();
+            __enSet(f, ['ice']); __hit(f, a, 'discharge'); o.one = cardBattleEnergyOf(f).length; __enSet(f, ['fire', 'fire', 'ice', 'ice']); __hit(f, a, 'discharge'); o.four = cardBattleEnergyOf(f).join();
+            __enSet(f, []); o.none = __near(__hit(f, a, 'discharge'), d0) + ':' + (a.defenseShredded > 0);
+            for (const u of followers) { u.maxHealth = 1000; u.health = 100; } __hit(f, a, 'bloom_burst'); o.bloom = followers.map(u => (_cbHexDist(u, a) <= 1 ? 'B' : 'F') + Math.round(u.health)).join(); for (const u of followers) { u.health = u.maxHealth = 1e6; } return o; })()`);
+        same(r.attune, 'true:fire:electric:fire', 'ATTUNE: its hit changed; Instinct counts the Brawler\'s own fire, the Mage\'s electric (CHARGE counts its own fire)');
+        same(r.dis, '1:true:fire', 'DISCHARGE: one fire part and two ice parts of half the blow; 2 of 3 spent (the ice first), the fire left');
+        same(r.one, 0, 'one energy: one spent'); same(r.four, 'fire,fire', 'four: two spent, the other elements\' first'); same(r.none, '1:false', 'no energy: its basic hit alone');
+        ok(r.bloom.split(',').every(s => s[0] === 'B' ? s === 'B200' : s === 'F100'), 'BLOOM BURST: those beside the target healed a tenth (100 → 200 of 1000), the rest not: ' + r.bloom);
+    });
+    check('the cards on one enemy: MARK SHREDS one in reach 2 turns; VOID PULL pulls one within 4 hexes 2 hexes and BLINDS it a turn; BAIT sends one within 3 hexes at the follower on its next turn; STALK draws the follower up to 2 hexes toward one and its next basic hit on it this round is a quarter more, once; PHASE SWAP trades two enemies\' hexes and SHREDS both, refused with one', () => {
+        const r = J(`(function(){ const o = {}; const N = _cbTurnFrames(1);
+            { const { f, g, h, a } = __tc(['mark', 'void_pull', 'bait', 'stalk']); const b = __foe2(a); __enSet(f, ['fire', 'fire', 'fire', 'fire', 'fire', 'fire']);
+              o.mark = cardBattlePlay(f, 'chance', 'mark', a) + ':' + a.defenseShredded; _cb.pushQ = [];
+              o.pull = cardBattlePlay(f, 'chance', 'void_pull', b) + ':' + !!(_cb.pushQ || []).find(q => q.t === b && q.to && q.n <= 2) + ':' + b.blinded;
+              o.bait = cardBattlePlay(g, 'chance', 'bait', b) + ':' + (b._cbBait === g) + ':' + (_cbLure(b, _cbSquad()) === (_cbStepsTo(b, g, _cbDistFrom(b)) < Infinity ? g : null)) + ':' + (b._cbBait === null); o.baitWay = _cbStepsTo(b, g, _cbDistFrom(b));
+              _cb.pushQ = []; o.stalk = cardBattlePlay(h, 'chance', 'stalk', a) + ':' + !!(_cb.pushQ || []).find(q => q.t === h && q.to) + ':' + !!h._cbStalk;
+              const T0 = _cb.turn; _cb.turn = { who: 'act', f: h, kind: 'move' }; o.stalkMove = cardBattleStalk(h, a); _cb.turn = { who: 'act', f: h, kind: 'basic' }; o.stalkOther = cardBattleStalk(h, b); o.stalkHit = cardBattleStalk(h, a) + ':' + cardBattleStalk(h, a); _cb.turn = T0; }
+            { const { f, a } = __tc(['phase_swap_tc', 'phase_swap_tc']); __enSet(f, ['flux', 'fire', 'fire', 'flux', 'fire', 'fire']); o.alone = cardBattlePlay(f, 'chance', 'phase_swap_tc', a) + ':' + (_cb.say ? _cb.say.text : '');
+              const b = __foe2(a), pa = Object.assign({}, _cb.slots.get(a)), pb = Object.assign({}, _cb.slots.get(b)); o.phase = cardBattlePlay(f, 'chance', 'phase_swap_tc', a) + ':' + (_cb.slots.get(a).x === pb.x && _cb.slots.get(a).y === pb.y && _cb.slots.get(b).x === pa.x && _cb.slots.get(b).y === pa.y) + ':' + a.defenseShredded + ':' + b.defenseShredded; }
+            o.N = N; return o; })()`);
+        same(r.mark, 'true:' + 2 * r.N, 'MARK: SHREDDED 2 turns'); same(r.pull, 'true:true:' + r.N, 'VOID PULL: pulled, BLINDED a turn');
+        same(r.bait, 'true:true:true:true', 'BAIT: its next turn goes for the Mage (once), where it has a way there'); ok(r.baitWay < 1e9, 'a way there in the fixture: ' + r.baitWay); same(r.stalk, 'true:true:true', 'STALK: drawn toward it, the bonus waiting');
+        same(r.stalkMove, 1, 'not on a Secondary'); same(r.stalkOther, 1, 'not on another enemy'); same(r.stalkHit, '1.25:1', 'a quarter more on its basic hit on that one, once');
+        ok(/^false:.*NEEDS TWO ENEMIES WITHIN 4 HEXES$/.test(r.alone), 'PHASE SWAP with one enemy: ' + r.alone); same(r.phase, 'true:true:' + r.N + ':' + r.N, 'PHASE SWAP: the two traded hexes, both SHREDDED a turn');
+    });
+    check('the cards of their own effect: KINDLE gives 1 energy of the follower\'s own element for its action point (refused once it has its order, and on one with no element), made energy never shuffled into the deck; CONDUIT moves up to 2 energy to the ally with the least; STATIC FIELD GLITCHES within 2 hexes; CAPACITOR draws 2 energy cards and takes 1 off its next Secondary (given back with the order); SWAP trades the follower\'s hex with the nearest ally\'s; SMOKE STEP moves it off and only an enemy beside it can target it', () => {
+        const r = J(`(function(){ const o = {}; const N = _cbTurnFrames(1);
+            { const { f, g, h, a } = __tc(['kindle', 'kindle', 'conduit_tc', 'static_field']); __enSet(f, []); __enSet(g, ['electric']); __enSet(h, []);
+              o.kindle = cardBattlePlay(f, 'chance', 'kindle', null) + ':' + cardBattleEnergyOf(f).join() + ':' + _cb.acted.has(f) + ':' + _cbSpent(f) + ':' + _cb.en.made.fire + ':' + _cb.kindled;
+              o.kindleTwice = cardBattlePlay(f, 'chance', 'kindle', null) + ':' + (_cb.say ? _cb.say.text : '');
+              const el0 = g.element; g.element = null; o.noEl = cardBattlePlay(g, 'chance', 'kindle', null) + ':' + (_cb.say ? _cb.say.text : ''); g.element = el0;
+              __enSet(g, ['electric', 'electric', 'electric', 'fire']); o.conduit = cardBattlePlay(g, 'chance', 'conduit_tc', null) + ':' + cardBattleEnergyOf(g).length + ':' + cardBattleEnergyOf(h).length;
+              const b = __foe2(a); __enSet(h, ['core', 'core']); o.field = cardBattlePlay(h, 'chance', 'static_field', null) + ':' + (a.glitched === N) + ':' + (b.glitched > 0 === (_cbHexDist(h, b) <= 2));
+              _cb.en.on.set(f, []); _cb.en.used.push('fire'); _cb.en.made = { fire: 1 }; const p0 = _cb.en.pool.length + _cb.en.used.length; _cbShuffleBack(); o.unmade = (p0 - _cb.en.pool.length) + ':' + _cb.en.made.fire; }
+            { const { f, g, h, a } = __tc(['capacitor']); __enSet(g, ['electric', 'fire', 'fire']); _cb.en.pool = ['ice', 'fire', 'water']; _cb.en.hand = [];
+              const mv = evoMoveIds(followerMoveDef(g))[0], c0 = cardBattleCost(g, 'move', mv); o.cap = cardBattlePlay(g, 'chance', 'capacitor', null) + ':' + _cb.en.hand.length + ':' + (cardBattleCost(g, 'move', mv) === c0 - 1) + ':' + g._cbCap;
+              __enSet(g, ['electric', 'electric', 'electric']); cardBattlePlay(g, 'move', mv, a); o.capPaid = g._cbCap + ':' + (cardBattleCost(g, 'move', mv) === c0) + ':' + cardBattleEnergyOf(g).length; cardBattleUnorder(g); o.capBack = g._cbCap + ':' + cardBattleEnergyOf(g).length; }
+            { const { f, g, h, a } = __tc(['swap', 'smoke_step']); __enSet(f, ['fire', 'fire']); const pf = Object.assign({}, _cb.slots.get(f)), near = followers.filter(u => u !== f && _cbHexDist(u, f) <= 3).sort((p, q) => _cbHexDist(f, p) - _cbHexDist(f, q))[0], pn = Object.assign({}, _cb.slots.get(near));
+              o.swap = cardBattlePlay(f, 'chance', 'swap', null) + ':' + (_cb.slots.get(f).x === pn.x && _cb.slots.get(f).y === pn.y && _cb.slots.get(near).x === pf.x && _cb.slots.get(near).y === pf.y);
+              _cb.pushQ = []; o.smoke = cardBattlePlay(f, 'chance', 'smoke_step', null) + ':' + !!(_cb.pushQ || []).find(q => q.t === f && q.n === 2) + ':' + f._cbSmoke;
+              const far = { x: f.x + 6, y: f.y }; _cb.slots.set(far, { x: f.x + 6, y: f.y }); o.smokeOk = _cbSmokeOk(far, f) + ':' + _cbSmokeOk(a, g); _cb.slots.delete(far); _cbBlockClear(true); o.smokeOff = !f._cbSmoke; }
+            o.N = N; return o; })()`);
+        ok(/^true:fire:true:true:1:true$/.test(r.kindle), 'KINDLE: one fire energy on the fire follower, its action point spent, counted as made: ' + r.kindle);
+        ok(/^false:.*IT HAS ITS ORDER$/.test(r.kindleTwice), 'a second KINDLE on it: ' + r.kindleTwice); ok(/^false:.*NO ELEMENT OF ITS OWN$/.test(r.noEl), 'KINDLE on one with no element: ' + r.noEl);
+        same(r.conduit, 'true:1:2', 'CONDUIT: 1 paid, 2 moved to the ally with the least'); same(r.field, 'true:true:true', 'STATIC FIELD: GLITCHED a turn within 2 hexes'); same(r.unmade, '1:0', 'made energy is not shuffled into the deck (one card fewer back than were used)');
+        same(r.cap, 'true:2:true:1', 'CAPACITOR: 2 drawn, its next Secondary 1 less'); same(r.capPaid.split(':').slice(0, 2).join(':'), '0:true', 'spent by the Secondary ordered: its full cost again after'); same(r.capBack.split(':')[0], '1', 'the order taken back: the 1 less is its own again');
+        same(r.swap, 'true:true', 'SWAP: it and the nearest ally traded hexes'); same(r.smoke, 'true:true:true', 'SMOKE STEP: pushed 2 hexes, in smoke'); same(r.smokeOk, 'false:true', 'an enemy far off cannot target it; one beside the unsmoked can'); same(r.smokeOff, true, 'gone at its next turn');
+    });
+    check('core and BLOSSOM: SHIELD WALL halves the damage on it and the allies beside it till their next turn; INTERCEPT takes the first hit aimed at an ally within 2 hexes, once; QUAKE hits every enemy within 2 hexes and pushes each a hex; BRACE is a block (its action) kept through the next round; BASTION nulls the first two blows and SHREDS each striker; MEND heals the most hurt within 3 hexes a quarter; CLEANSE takes every harmful status off one; RESTORE heals every ally a tenth and gives each 1 energy of its own element; STAND FIRM keeps one at 1 health at least', () => {
+        const r = J(`(function(){ const o = {}; const N = _cbTurnFrames(1); const hurt = (u, n) => { const h0 = u.health; applyDamage(u, n || 100, __A, null); return h0 - u.health; };
+            { const { f, g, h, a } = __tc(['shield_wall', 'intercept', 'quake']); globalThis.__A = a; __enSet(f, ['fire', 'fire', 'fire', 'fire', 'fire', 'fire']);
+              const d0 = hurt(f); o.wall = cardBattlePlay(f, 'chance', 'shield_wall', null) + ':' + __near(hurt(f), d0 / 2) + ':' + followers.filter(u => u._cbHalf > 0).every(u => u === f || _cbHexDist(u, f) <= 1);
+              _cbBlockClear(true); o.wallOff = __near(hurt(f), d0);
+              const ally = followers.find(u => u !== f && _cbHexDist(u, f) <= 2); o.int = cardBattlePlay(f, 'chance', 'intercept', null) + ':' + f._cbIntercept; const hf = f.health, ha = ally.health; hurt(ally); o.intHit = (f.health < hf) + ':' + (ally.health === ha) + ':' + f._cbIntercept; const ha2 = ally.health; hurt(ally); o.intOnce = ally.health < ha2;
+              const b = __foe2(a), hp = [a.health, b.health]; _cb.pushQ = []; o.quake = cardBattlePlay(f, 'chance', 'quake', null) + ':' + (a.health < hp[0]) + ':' + ((b.health < hp[1]) === (_cbHexDist(f, b) <= 2)) + ':' + !!(_cb.pushQ || []).find(q => q.t === a && q.n === 1); }
+            { const { f, g, h, a } = __tc(['brace', 'bastion']); globalThis.__A = a; __enSet(h, ['core', 'core', 'core']); const R0 = _cb.round;
+              o.brace = cardBattlePlay(f, 'chance', 'brace', null) + ':' + !!f._cbBlock + ':' + _cbSpent(f) + ':' + f._cbBraceUntil + ':' + R0; _cbBlockClear(true); o.braceNext = !!f._cbBlock; _cb.round++; _cbBlockClear(true); o.braceEnd = !!f._cbBlock; _cb.round--;
+              o.bastion = cardBattlePlay(h, 'chance', 'bastion', null) + ':' + h._cbBastN; const h0 = h.health; hurt(h); hurt(h); o.bastHits = (h.health === h0) + ':' + a.defenseShredded + ':' + h._cbBastN; hurt(h); o.bastThird = h.health < h0; }
+            { const { f, g, h, a } = __tc(['mend', 'cleanse', 'restore', 'stand_firm']); __enSet(f, ['fire', 'fire', 'fire', 'fire', 'fire', 'fire', 'fire']); for (const u of followers) { u.maxHealth = 1000; u.health = 900; }
+              g.health = 500; o.mend = cardBattlePlay(f, 'chance', 'mend', null) + ':' + Math.round(g.health);
+              h.soaked = 50; h.burning = 50; g.slowed = 10; o.cleanse = cardBattlePlay(f, 'chance', 'cleanse', null) + ':' + h.soaked + ':' + h.burning + ':' + g.slowed;
+              for (const u of followers) { u.health = 500; _cb.en.on.set(u, []); } __enSet(f, ['ice', 'ice']); _cb.en.made = {}; o.restore = cardBattlePlay(f, 'chance', 'restore', null) + ':' + followers.map(u => Math.round(u.health) + '/' + cardBattleEnergyOf(u).join()).join(' ') + ':' + JSON.stringify(_cb.en.made);
+              __enSet(f, ['fire', 'fire']); g.health = 20; o.firm = cardBattlePlay(f, 'chance', 'stand_firm', null) + ':' + g._cbFirm; hurt(g, 500); o.firmHit = Math.round(g.health); _cbBlockClear(true); o.firmOff = !g._cbFirm; for (const u of followers) { u.health = u.maxHealth = 1e6; } }
+            o.N = N; return o; })()`);
+        same(r.wall, 'true:1:true', 'SHIELD WALL: half on it, the wall on it and its neighbours only'); same(r.wallOff, 1, 'gone at its next turn');
+        same(r.int, 'true:2', 'INTERCEPT placed'); same(r.intHit, 'true:true:0', 'the hit on the ally landed on it, once'); same(r.intOnce, true, 'the next hit on the ally lands on the ally');
+        same(r.quake, 'true:true:true:true', 'QUAKE: the enemies within 2 hexes hit, each pushed a hex');
+        same(r.brace, 'true:true:true:' + (r.brace.split(':')[4] * 1 + 1) + ':' + r.brace.split(':')[4], 'BRACE: a block, its action'); same(r.braceNext, true, 'kept as the next round begins'); same(r.braceEnd, false, 'gone at the end of the next round');
+        same(r.bastion, 'true:2', 'BASTION placed'); same(r.bastHits, 'true:' + r.N + ':0', 'two blows did nothing; the striker SHREDDED a turn'); same(r.bastThird, true, 'the third lands (halved)');
+        same(r.mend, 'true:750', 'MEND: the most hurt healed a quarter'); same(r.cleanse, 'true:0:0:10', 'CLEANSE: every status off the one with the most, the other untouched');
+        ok(/^true:600\/fire 600\/electric 600\/[a-z]+:\{"fire":1,"electric":1,"[a-z]+":1\}$/.test(r.restore), 'RESTORE: each healed a tenth, each 1 energy of its own element, made: ' + r.restore);
+        same(r.firm, 'true:true', 'STAND FIRM on the most hurt'); same(r.firmHit, 1, 'a killing blow leaves it 1'); same(r.firmOff, true, 'gone at its next turn');
+    });
+
+    check('the next set in a round played out: INFERNO LASH dropped on the enemy holds the twist and gives the basic order, and the hit at END TURN burns it; a card that did its work at once (QUAKE) cannot be taken back, one whose effect waits (INTERCEPT, BRACE) can, its energy and action point back', () => {
+        const r = J(`(function(){ const o = {}; const { f, g, h, a } = __tc(['inferno_lash', 'intercept', 'brace', 'quake']); __enSet(f, ['fire', 'fire', 'fire', 'fire', 'fire']); __enSet(h, ['core']);
+            o.lash = cardBattlePlay(f, 'chance', 'inferno_lash', a) + ':' + (f._cbMod === CARD_CHANCE.inferno_lash) + ':' + _cb.orders.filter(x => x.f === f).map(x => x.kind).join();
+            o.quake = cardBattlePlay(g, 'chance', 'quake', null) + ':' + cardBattleTcPlaced(g).join();
+            o.int = cardBattlePlay(h, 'chance', 'intercept', null) + ':' + cardBattleTcPlaced(h).join() + ':' + cardBattleTcRefund(h, 'intercept') + ':' + h._cbIntercept + ':' + cardBattleEnergyOf(h).length + ':' + _cb.en.hand.length;
+            o.brace = cardBattlePlay(h, 'chance', 'brace', null) + ':' + _cbSpent(h) + ':' + cardBattleTcRefund(h, 'brace') + ':' + !!h._cbBlock + ':' + _cbSpent(h);
+            cardBattlePlay(g, 'basic', null, a); cardBattlePlay(h, 'basic', null, a); cardBattleEndTurn(); __playOut(); o.burned = a.burning > 0; return o; })()`);
+        same(r.lash, 'true:true:basic', 'INFERNO LASH held on the Brawler, its basic order given'); same(r.quake, 'true:', 'QUAKE: done at once, nothing to take back');
+        same(r.int, 'true:intercept:true:0:0:1', 'INTERCEPT taken back: the mark off, the energy paid to your hand (§9.13)'); same(r.brace, 'true:true:true:false:false', 'BRACE taken back: no block, its action point its own');
+        same(r.burned, true, 'the play-out: the lashed enemy BURNED');
     });
 
     group('THE CUBE\'S OPTIONS (js/cubeoptions.js; docs/INSTINCT-BATTLES.md §5d, §9.10; the owner, 2026-12-04: "a little Quartet of cards", "Six, pick four", "Three for the battle", "Any time, once a round"; 2026-12-05: "let\'s build the next part of the player cards")');
