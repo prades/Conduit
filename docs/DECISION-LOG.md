@@ -4339,4 +4339,5 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Decision: a new value system for cards: a card's value moves over time in a market, shown like a stock ticker. The Underground's bets draw on it.
 - Passed over: a card's value as its rarity (the agent's reading, the same day).
 - Status: Approved direction; nothing designed or built (`OPEN-QUESTIONS.md`, the Circuit, 14; `FACILITY-CIRCUIT.md` §0, "The Underground").
+- Later the same day (the owner's answers in question boxes): **a card's value moves with its battle performance**; **the game's world trades in it** (simulated: robots, contestants and The Underground's outlaws, prices moving even while you are not playing); **you can buy and sell** in it. Passed over: trading as what moves prices, or both; real players online; only you; selling only; no trading. And **class cards only in The Underground, confirmed**: the Gunslinger's SHOOT and SMASH and the Mutator's HEALING SERUM are to stop working in the battles upstairs (not changed in the game yet). Passed over: class cards everywhere with the tricks only below; deciding later.
 
