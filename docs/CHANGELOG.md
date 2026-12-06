@@ -13,7 +13,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The ask** (the owner, 2026-12-06): "draft the next set of cards that would be for tactics with the other elements"; each card vetted one by one; DISCHARGE the owner's own; "Put them in" (`docs/TACTIC-SET-2-DRAFT.md`).
 - **What it does** (`INSTINCT-BATTLES.md` §9.22): 30 cards any follower can play, dealt by Pack 1 and Series 2 by rarity (15 Unrefined, 10 Refined, 5 Precision), sold as singles, rated by the market:
   - **Fire:** CHARGE, BREAKTHROUGH, INFERNO LASH, FLASHPOINT.
-  - **Electric:** KINDLE (its own element's energy for its action point), CONDUIT, ATTUNE, STATIC FIELD, CAPACITOR, DISCHARGE (half a basic hit of elemental damage per energy on it, each in its own element; half the energy spent).
+  - **Electric:** KINDLE (its own element's energy for its action point), CONDUIT, ATTUNE, STATIC FIELD (renamed JOLT the same day), CAPACITOR, DISCHARGE (half a basic hit of elemental damage per energy on it, each in its own element; half the energy spent).
   - **Ice:** MARK, FINISH, PIERCE, STALK, SHATTER.
   - **Flux:** SWAP, SMOKE STEP, BAIT, VOID PULL, PHASE SWAP.
   - **Core:** SHIELD WALL, INTERCEPT, QUAKE, BRACE, BASTION.
