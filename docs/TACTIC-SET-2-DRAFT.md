@@ -87,3 +87,7 @@
 | E4 | ATTUNE | **Keep** |
 | E5 | STATIC FIELD | **Keep** |
 | E6 | CAPACITOR | **Keep** |
+| I1 | MARK | **Keep** |
+| I2 | FINISH | **Keep** |
+| I3 | PIERCE | **Keep** |
+| I4 | STALK | **Keep** |
