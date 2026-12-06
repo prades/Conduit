@@ -192,7 +192,7 @@ function _cuNet(f, S) {
 // what an Ultimate has left since its card was played is put on the battle's clock: a field's first turn's worth runs now
 function _cuMark(T) {
     if (typeof elementEffects === "undefined" || !T.fx0) return;
-    for (const e of elementEffects) { if (e._cbUlt || T.fx0.has(e) || !_CU_LAST[e.type] || !(e.life > 0)) continue; e._cbUlt = _CU_LAST[e.type]; e._cbBy = T.f; if (e._cbUlt === "win" && T.shape && !e.on) e._cbSq = T.shape.hit.length ? T.shape.hit : T.shape.eff; if (e._cbUlt === "win") { e._cbLive = _cuTurn(); if (!T.ultAt) T.ultAt = _cbF(); } }
+    for (const e of elementEffects) { if (e._cbUlt || T.fx0.has(e) || !_CU_LAST[e.type] || !(e.life > 0)) continue; e._cbUlt = _CU_LAST[e.type]; e._cbBy = T.f; e._cbUltRoll = T._cbUltRoll || (T._cbUltRoll = new Map()); if (e._cbUlt === "win" && T.shape && !e.on) e._cbSq = T.shape.hit.length ? T.shape.hit : T.shape.eff; if (e._cbUlt === "win") { e._cbLive = _cuTurn(); if (!T.ultAt) T.ultAt = _cbF(); } }
 }
 // is the Ultimate's turn over? (js/cardbattle.js _cbTurnTick, each frame of it): not while it is still moving, nor while its field's first turn's worth runs
 function cardUltDone(T, el) {

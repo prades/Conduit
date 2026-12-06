@@ -72,6 +72,10 @@ const CARD_BATTLE = {
     typed: true,
     // THE SECONDARY AS A SPREAD ATTACK (the owner, 2026-12-06, docs/SECONDARY-SPREAD-DRAFT.md: "Approve as drafted"; "60% of the basic hit"; "One hit when cast"): CARD_SPREAD below
     spread: true,
+    // THE EFFECT CHANCES (the owner, 2026-12-06, docs/INSTINCT-BATTLES.md §9.23 item 10: "Primary 15%, Ultimate 25%"; "Same basic chance as all"): a primary attack's own status lands on 15% of its hits, every
+    // form the same (js/combat.js primaryStatusOdds: no SUNDEW or FROST MAW odds of its own in a battle); an Ultimate's own effects land on each enemy it reaches 25% of the time, one roll per enemy per cast
+    // (cardBattleStatusOk). Its pushes, a MODIFY card's statuses and a tactic card's are not rolled.
+    chances: { primary: 0.15, ult: 0.25 },
     tilesNoPoints: [[0.026, 3], [0.016, 2], [0, 1]],
     speedFast: 0.026,          // SPEED: a lasting pace this high or more is FAST: a second action point each turn, never a second attack (the owner: "Anything but a 2nd attack"); your cube is always NORMAL (the owner: "Always normal")   // (your followers 0.023 to 0.028: 2 or 3; an ant scout 0.022 and a striker 0.018: 2; a tank 0.012 and the Ant Queen 0.008: 1; a nymph 0.030: 3)
     stepPace: 0.06,             // tiles a frame along the walk (3.6 a second)
@@ -811,7 +815,18 @@ function cardBattleOutside(t, src) {
     const s = src.by && !src.isFollower ? src.by : src; return _cbMine(typeof predatorSource === "function" ? predatorSource(s) : s);
 }
 // js/combat.js and js/abilities.js, the statuses' own functions: on a card's turn, none on a creature of the battle off its shape (whatever puts it there: only that follower is acting)
-function cardBattleStatusOk(t, push) { const T = _cb.turn; if (_cb.tcFree || _cb.modOn > 0 || !(t && T && _cb.phase === "on" && T.who === "act" && T.shape && _cb.foes.indexOf(t) >= 0)) return true; return T.shape.maskSet.has(t) && (!T.spread || !!push); }   // (a spread Secondary: no status of its own on any enemy, its pushes kept; a MODIFY card's, modOn, lands)   // (tcFree: a tactic card's own status, meant for an enemy off the shape: SPLASH's neighbours, _cbTcStatus)
+function cardBattleStatusOk(t, push) {
+    if (_cb.tcFree || _cb.modOn > 0 || !t || _cb.phase !== "on" || _cb.foes.indexOf(t) < 0) return true;
+    const T = _cb.turn; if (T && T.who === "act" && T.shape && !(T.shape.maskSet.has(t) && (!T.spread || !!push))) return false;
+    return !!push || _cbUltOdds(t);   // (an Ultimate's own effect: its chance, CARD_BATTLE.chances.ult)
+}
+// an Ultimate's own effect on an enemy (as its card is played, T.kind "ult"; or while what it left runs, js/cardults.js cardUltNow): CARD_BATTLE.chances.ult, rolled ONCE for each enemy for the cast
+// (what it left shares its cast's rolls: js/cardults.js _cuMark), so a hit enemy takes all of its effects or none
+function _cbUltOdds(t) {
+    const C = CARD_BATTLE.chances, T = _cb.turn, e = typeof cardUltNow === "function" ? cardUltNow() : null, host = e || (T && T.who === "act" && T.kind === "ult" ? T : null);
+    if (!host || !C || !(C.ult < 1)) return true;
+    const M = host._cbUltRoll || (host._cbUltRoll = new Map()); if (!M.has(t)) M.set(t, Math.random() < C.ult); return M.get(t);
+}   // (a spread Secondary: no status of its own on any enemy, its pushes kept; a MODIFY card's, modOn, lands)   // (tcFree: a tactic card's own status, meant for an enemy off the shape: SPLASH's neighbours, _cbTcStatus)
 // THE SECONDARY AS A SPREAD ATTACK (the owner, 2026-12-06, docs/INSTINCT-BATTLES.md §9.23 item 7: "the secondary is a powerful attack that does damage to multiple creatures, but it's not as
 // powerful as the primary attack [...] it also has the ability to move the creature"; "Each follower its own way"; no status unless a MODIFY card; the table, docs/SECONDARY-SPREAD-DRAFT.md, "Approve as
 // drafted"; "60% of the basic hit"; "One hit when cast"). In a card battle a follower's Secondary hits every enemy in its shape (js/cardshapes.js, widened where it hit one) ONCE, each for `share` of

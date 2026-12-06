@@ -255,7 +255,7 @@ function _csSpreadSays(f, id, short) {   // (short: without the follower's own m
 // an everyday hit's own status (js/combat.js PRIMARY_STATUS: by form, its chance a hit), in turns
 function _csEveryday(f) {
     const k = typeof primaryStatusOf === "function" ? primaryStatusOf(f) : null, fx = k && typeof PRIMARY_STATUS_FX !== "undefined" ? PRIMARY_STATUS_FX[k] : null; if (!fx) return "";
-    const id = typeof dmgFormId === "function" ? dmgFormId(f) : f && f.evolved, odds = typeof PRIMARY_STATUS_ODDS !== "undefined" && PRIMARY_STATUS_ODDS[id] !== undefined ? PRIMARY_STATUS_ODDS[id] : typeof PRIMARY_STATUS_CHANCE !== "undefined" ? PRIMARY_STATUS_CHANCE : 0.25;
+    const odds = typeof primaryStatusOdds === "function" ? primaryStatusOdds(f, true) : 0.15;   // (a card battle's chance, the same for every form: js/combat.js)
     const word = { stun: "stunned", slow: "slowed", poison: "poisoned", blind: "blinded", glitch: "glitched", burn: "burning" }[k] || k;
     return (odds >= 1 ? "always: " : Math.round(odds * 100) + "% chance: ") + word + " " + _csTurns(fx.frames);   // (said as a chance, build 2026-11-17fl: "1 hit in 4" read as every fourth hit, which it never was; the owner, 2026-12-04)
 }
