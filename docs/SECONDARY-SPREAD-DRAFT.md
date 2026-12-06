@@ -1,6 +1,6 @@
-# The secondaries as spread attacks: a table for every form (the agent's draft, 2026-12-06)
+# The secondaries as spread attacks: a table for every form (approved 2026-12-06)
 
-- **Status:** **Proposed** (to vet). Nothing built. Build B of `INSTINCT-BATTLES.md` §9.23.
+- **Status:** **Designed** (the owner, 2026-12-06, question boxes: the table **"Approve as drafted"**; (A) **"60% of the basic hit"**; (B) **"One hit when cast"**; (C) ROTTEN DECOY changed, the other four still open: §"Decided" at the end). Nothing built. Build B of `INSTINCT-BATTLES.md` §9.23.
 - **The owner's rules** (2026-12-06, §9.23 items 7 to 9):
   - "the secondary is a powerful attack that does damage to multiple creatures, but it's not as powerful as the primary attack. The only advantages [are] that it does [damage] to multiple creatures, and it also has the ability to move the creature."
   - It moves creatures **"Each follower its own way"**.
@@ -73,3 +73,11 @@
 - **(C) The secondaries that are not attacks:** SEEDFALL (a heal), SHELL GUARD (a guard and a lure), SWEET SCENT's heal when its stockpile is full, ROTTEN DECOY (a lure, drafted above as a burst), CAPACITOR DISCHARGE (stored charges). Make each a spread attack too, or let them stay as they are?
 - Which attacks' own effects land at **15%** and which at **25%** (§9.23 item 10): for the primary and the Ultimate, not the secondary.
 - **The robots' side** (`FACILITY-CIRCUIT.md` §4, stage RI): their forms use the same attacks, so whatever is approved is theirs too, in the same build.
+
+## Decided (the owner, 2026-12-06)
+- **The table: "Approve as drafted"**: every form's shape and movement as above.
+- **(A) The damage: "60% of the basic hit"**: each creature hit takes 60% of the follower's basic hit.
+- **(B) The areas: "One hit when cast"**: STATIC VORTEX, MAELSTROM, HEXFIRE, MAGMA VENT and WHIRLPOOL hit and move once, when cast; nothing stays to bite at the enemies' turns.
+- **(C) ROTTEN DECOY** (the owner): "Let's make rotten decoy deal poison damage to everybody who is near it and it has like a pretty low HP so the enemy players can take it out really fast if they need to that way it's definitely something that needs to be taken out". So the decoy stays as it is today (a decoy the enemies go for), **with low health, so the enemies can break it quickly**, and **it poisons every enemy near it**: a reason they must take it out. This replaces the draft's "bursts at once". *Its poison is the owner's own exception to rule 4 (no status unless a MODIFY card). The agent's readings, to confirm:* "near it" is within 2 hexes, as drafted; the poison lands on those near it at each enemy turn while the decoy stands; "low health" is a number to set (today half its maximum breaks it).
+- **(C) Still open:** SEEDFALL (a heal), SHELL GUARD (a guard and a lure), SWEET SCENT's heal when its stockpile is full, CAPACITOR DISCHARGE (stored charges): as they are, or spread attacks.
+

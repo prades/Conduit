@@ -4510,3 +4510,10 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Affected: `FIELD-SPELLS-DRAFT.md`, `INSTINCT-BATTLES.md` §9.24, `DEVELOPMENT-FRAMEWORK.md`.
 - Status: Designed in part; not built.
 
+## DECISION: The secondaries as spread attacks, every form's (2026-12-06, recorded on branch `claude/zen-cerf-3m8mq5`; nothing built)
+- Context: §9.23 item 7 (a secondary hits several creatures, weaker than the primary, moves them each follower its own way, no status of its own); the agent drafted a table of every form (`SECONDARY-SPREAD-DRAFT.md`).
+- Decision (the owner's, question boxes): the table "Approve as drafted"; each creature hit takes "60% of the basic hit"; the five lasting areas "One hit when cast"; ROTTEN DECOY: "Let's make rotten decoy deal poison damage to everybody who is near it and it has like a pretty low HP so the enemy players can take it out really fast if they need to that way it's definitely something that needs to be taken out".
+- Open: SEEDFALL, SHELL GUARD, SWEET SCENT's heal, CAPACITOR DISCHARGE; the decoy's reach, timing and health (the agent's readings in the doc).
+- Affected (to build, build B): `js/cardshapes.js`, `js/cardbattle.js`, `js/evolution.js` (the moves in a battle), the cards' words; the robots' forms the same (`FACILITY-CIRCUIT.md` §4).
+- Status: Designed; not built.
+
