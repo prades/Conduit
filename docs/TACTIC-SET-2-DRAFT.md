@@ -71,10 +71,10 @@
 
 | # | Card | Cost | Effect |
 |---|---|---|---|
-| E7 | **DISCHARGE** *(the agent's name, provisional)* | 1 | Its basic hit, plus **half a basic hit of elemental damage for each energy on the follower, each in that energy's own element** (one fire and two ice: one fire part, two ice parts). **Half its energy is spent** (rounded up). Not an Ultimate. CHANNELER's surge card. |
+| E7 | **DISCHARGE** (named by the owner: "DISCHARGE") | 1 | Its basic hit, plus **half a basic hit of elemental damage for each energy on the follower, each in that energy's own element** (one fire and two ice: one fire part, two ice parts). **Half its energy is spent** (rounded up). Not an Ultimate. CHANNELER's surge card. |
 
 - *Not the cut OVERFLOW* (a quarter more per energy, nothing spent, all of its own kind): this one is elemental, mixed by the energy's elements, and spends half.
-- *Open:* its name; whether each element's part brings its status (fire's burn, ice's slow...).
+- **Damage only** ("No, damage only"): the elemental parts bring no statuses.
 
 ## What to decide (asked card by card, as the vetting was)
 - Each card: keep, skip, cut, overrule or add.
