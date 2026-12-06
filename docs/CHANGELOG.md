@@ -4,6 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-06
 
+### Build `2026-11-17id` · branch `claude/start-game-project-HSh7Z` · the electric tactic card STATIC FIELD renamed JOLT
+- **The ask** (the owner, 2026-12-06, of the name shared with the electric Mage's RESONANCE card): "Resonance keeps it"; the new name "JOLT".
+- **What it does:** the tactic card's name is JOLT (its effect unchanged: every enemy within 2 hexes GLITCHED for 1 turn); its id stays `static_field`, so saves and the card market keep it.
+- **Verified:** `cardbattle`, `bundle` after the rename; the suites it touches after main's `ib` was merged. A quick push (a name only); the full run follows.
+
 ### Build `2026-11-17ib` · branch `claude/zen-cerf-3m8mq5` · CARD TYPES: MODIFY AND ACTION, AND NO ACTION POINTS (build A)
 - **The ask** (the owner, 2026-12-06): "I want to make the cards have different types, like modify and action cards. Like modify cards will modify one of the attacks, while action will take a whole action point to execute"; then "Let's get rid of the action points", "One thing only", "Any attack, you pick", "They stack", "Keep them as rare 'act twice'", "Nothing actually" (Instinct 5), "Moves fewer hexes" (SLOWED).
 - **What it does** (`INSTINCT-BATTLES.md` §9.23, as built): each follower does one thing a turn: walk, attack, or an ACTION card; FAST walks farther instead of acting twice; SLOWED walks fewer hexes and keeps its turn; Instinct's level 5 gives nothing. Every tactic card shows MODIFY, ACTION or ACT TWICE in a band. A MODIFY card dragged onto an attack card goes on that attack (basic hit, Secondary or Ultimate), and more than one stack on it; the attack card names them. An ACTION card is the follower's turn; taken back, the turn comes back. The robots' forms follow the same turn rules; they play no tactic cards yet.
@@ -26,7 +31,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The ask** (the owner, 2026-12-06): "draft the next set of cards that would be for tactics with the other elements"; each card vetted one by one; DISCHARGE the owner's own; "Put them in" (`docs/TACTIC-SET-2-DRAFT.md`).
 - **What it does** (`INSTINCT-BATTLES.md` §9.22): 30 cards any follower can play, dealt by Pack 1 and Series 2 by rarity (15 Unrefined, 10 Refined, 5 Precision), sold as singles, rated by the market:
   - **Fire:** CHARGE, BREAKTHROUGH, INFERNO LASH, FLASHPOINT.
-  - **Electric:** KINDLE (its own element's energy for its action point), CONDUIT, ATTUNE, STATIC FIELD, CAPACITOR, DISCHARGE (half a basic hit of elemental damage per energy on it, each in its own element; half the energy spent).
+  - **Electric:** KINDLE (its own element's energy for its action point), CONDUIT, ATTUNE, STATIC FIELD (renamed JOLT the same day), CAPACITOR, DISCHARGE (half a basic hit of elemental damage per energy on it, each in its own element; half the energy spent).
   - **Ice:** MARK, FINISH, PIERCE, STALK, SHATTER.
   - **Flux:** SWAP, SMOKE STEP, BAIT, VOID PULL, PHASE SWAP.
   - **Core:** SHIELD WALL, INTERCEPT, QUAKE, BRACE, BASTION.

@@ -708,6 +708,8 @@ The frame of §5d and all eighteen options, in the Instinct game (the deck and t
 - **Drafted:** a first set, one per element (`FIELD-SPELLS-DRAFT.md`), to be vetted card by card.
 - **Named: RESONANCE** (the owner, 2026-12-06, asked for "a new name for these permanent cards that create a field spell or a permanent buff for the follower", of AURA, RESONANCE, PROTOCOL and FIXTURE: **"RESONANCE"**): the card type of every lasting card, a Mage's field spell, a Brawler's buff on itself, a Technician's for its team; the third type beside MODIFY and ACTION, its name in the card's top band.
 
+- **Field spells (2026-12-06, asked over the name STATIC FIELD):** the owner: **"I never really liked the field spells. I just want resonance cards."** *Meant (the other session's correction):* the name "field spell" is dropped and the cards stay as RESONANCE cards. **STATIC FIELD stays the electric Mage's resonance card's name** ("Resonance keeps it"); **the tactic card is renamed JOLT** (`TACTIC-SET-2-DRAFT.md`).
+
 ## 10. Verification record
 | Check | Result | Evidence / notes |
 |---|---|---|
