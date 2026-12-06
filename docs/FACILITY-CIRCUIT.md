@@ -439,3 +439,4 @@ What the Crystal hands over before the first challenge (§2.6, 1). The squad the
 - 2026-12-06, later: a bet's stake is drawn from each side's **highest value cards** (the owner: "Highest value cards") (§0).
 - 2026-12-06, later: **a card's value comes from a market**, its performance over time, like a ticker (the owner: "we're going to have a new value system that is based on the card's performance over time in a market. Ticker type situation."); the bet's highest value cards are read from it (§0).
 - 2026-12-06, later: **the card market's first answers** (`OPEN-QUESTIONS.md`, the Circuit, 14) and **class cards only in The Underground, confirmed** for SHOOT, SMASH and HEALING SERUM (§0).
+- 2026-12-06, later: the card market, round 12: everyone's battles move prices, only while you play, shards, the Gift Shop (`OPEN-QUESTIONS.md`, the Circuit, 14).
