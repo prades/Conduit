@@ -2,6 +2,21 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
+## 2026-12-06
+
+### Build `2026-11-17he` · branch `claude/start-game-project-HSh7Z` · THE CARD SHOP, stage 2: the counter; shards only; buy any single, sell for 10%; booster boxes
+- **The ask** (the owner, 2026-12-05/06): selling with "no cut" so players can "pick the deck that they want without much consequence", any single for sale, boxes for sale, "Shop only"; then "Draft it, no credits just shards", "Sell for less", "Build it" (`docs/CARD-SHOP.md` §2a, "Stage 2 answered").
+- **What it does:**
+  - **No credits:** shards pay for everything. Old saves' credits are paid out as shards one for one, once.
+  - **THE CARD SHOP sheet** at the hexagon floor's counter (walk up to the kiosk the Stocker stands behind; E or tap) has tabs PACKS, SINGLES and SELL.
+  - **Singles:** any card at its value (Unrefined 90 … Crystalline 650; an energy card 90).
+  - **Selling:** a card sells for 10% of its value (the agent's number: more would make opening and selling a pack pay). A card in a deck must be taken out first.
+  - **Booster box:** six packs for five's price, opened one after another.
+  - **Duplicates:** a pack's duplicate equip card pays its 10% (the collection holds one of each).
+  - **The rotating shelf is gone.** Without `?hexfloor` the Cards sheet's SHOP tab holds the same three panels.
+- **The robots' side:** none (the Challengers do not shop).
+- **Verified:** `tests/market.js` rewritten as the card shop's test (real browser, 1024×768); the suites that pinned credits and the shelf updated and passing; screenshots of each tab in both orientations. **Not verified:** an iPad (SINGLES draws 112 cards, about 0.35 s on a desktop).
+
 ## 2026-12-05
 
 ### Build `2026-11-17hd` · branch `claude/formation-adhere` · SPEED: action points and hexes by speed; in your squad, the formation
