@@ -856,7 +856,7 @@ function sweetScent(f) {
     } else {   // THE PUFF: the enemies near it come for it
         const foes = _evoFoesSeen(f.x, f.y, SCENT_RADIUS).filter(a => !a.bossId && !a.bossName && !a.isBoss);
         if (!foes.length) return false;
-        for (const a of foes) { a._scentBy = f; a._scentUntil = f0 + SCENT_FRAMES; a.provoked = true; if (typeof applyWeaken === "function") applyWeaken(a, SCENT_POISON_FRAMES, SCENT_POISON_FACTOR); if (typeof applyStun === "function") applyStun(a, SCENT_STUN); }   // (POISONED too, since 2026-11-13k: the owner, "have it poison")
+        for (const a of foes) { if (typeof cardBattleStatusOk === "function" && !cardBattleStatusOk(a)) continue;   /* (no lure from a Secondary in a card battle: it pulls instead, js/cardshapes.js CARD_SPREAD_MOVES) */ a._scentBy = f; a._scentUntil = f0 + SCENT_FRAMES; a.provoked = true; if (typeof applyWeaken === "function") applyWeaken(a, SCENT_POISON_FRAMES, SCENT_POISON_FACTOR); if (typeof applyStun === "function") applyStun(a, SCENT_STUN); }   // (POISONED too, since 2026-11-13k: the owner, "have it poison")
         if (typeof elementEffects !== "undefined") { elementEffects.push({ type: "ring", x: f.x, y: f.y, radius: SCENT_RADIUS, color: "#ffb8dc", life: 36 }); elementEffects.push({ type: "impact", x: f.x, y: f.y, color: "#ffb8dc", radius: 1.4, life: 30 }); }
         if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: f.x, y: f.y, text: "SWEET SCENT", color: "#ff9ccc", life: 50, vy: -0.06, size: 10 });
     }
@@ -996,7 +996,7 @@ function shellGuard(f) {
     if (!foes.length) return false;
     const f0 = typeof frame !== "undefined" ? frame : 0;
     f._guardUntil = f0 + GUARD_FRAMES;
-    for (const a of foes) { a._scentBy = f; a._scentUntil = f0 + GUARD_FRAMES; a.provoked = true; }
+    for (const a of foes) { if (typeof cardBattleStatusOk === "function" && !cardBattleStatusOk(a)) continue;   /* (no lure from a spread Secondary in a card battle: it pulls them in, js/cardshapes.js) */ a._scentBy = f; a._scentUntil = f0 + GUARD_FRAMES; a.provoked = true; }
     f._sigAt = f0; f._sigCd = moveWindupFrames("shell_guard");
     _evoFx({ type: "ring", x: f.x, y: f.y, radius: GUARD_LURE, color: "#00ccaa", life: 30 });
     _evoSay(f, "SHELL GUARD", "#7fffe0");
@@ -1030,7 +1030,7 @@ function venomBite(f) {
     const f0 = typeof frame !== "undefined" ? frame : 0, dx = t.x - f.x, dy = t.y - f.y, L = Math.hypot(dx, dy) || 1, s = Math.max(0, L - 0.8);
     f.x += dx / L * s; f.y += dy / L * s; f.dirX = dx / L; f.dirY = dy / L; f._fpPath = null;
     applyDamage(t, (f.power || 10) * VENOM_MULT, f, null, false, false, DMG_HIT_VENOM);
-    if (!t.dead) { if (typeof applyWeaken === "function") applyWeaken(t, VENOM_POISON, 1 - VENOM_CUT); t._venomHits = VENOM_MARK; t._venomUntil = f0 + VENOM_FRAMES; }
+    if (!t.dead && !(typeof cardBattleStatusOk === "function" && !cardBattleStatusOk(t))) { if (typeof applyWeaken === "function") applyWeaken(t, VENOM_POISON, 1 - VENOM_CUT); t._venomHits = VENOM_MARK; t._venomUntil = f0 + VENOM_FRAMES; }   // (no mark from a Secondary in a card battle: js/cardbattle.js THE SECONDARY AS A SPREAD ATTACK)
     f._sigAt = f0; f._sigCd = moveWindupFrames("venom_bite"); f.state = "attack"; f.attackAnim = 0;
     _evoFx({ type: "impact", x: t.x, y: t.y, color: "#88ff44", radius: 0.6, life: 20 });
     _evoSay(f, "VENOM BITE", "#88ff44");
@@ -1254,7 +1254,7 @@ function eruption(f) {
     const f0 = typeof frame !== "undefined" ? frame : 0;
     for (const a of foes) {
         applyDamage(a, (f.power || 10) * CALDERA_MULT, f, "toxic", false, false, DMG_HIT_ALT);
-        a.defenseShredded = Math.max(a.defenseShredded || 0, CALDERA_SHRED_FRAMES); a.defenseShredFactor = Math.min(a.defenseShredFactor || 1, CALDERA_SHRED);
+        if (!(typeof cardBattleStatusOk === "function" && !cardBattleStatusOk(a))) { a.defenseShredded = Math.max(a.defenseShredded || 0, CALDERA_SHRED_FRAMES); a.defenseShredFactor = Math.min(a.defenseShredFactor || 1, CALDERA_SHRED); }   // (no armour eaten by a Secondary in a card battle)
     }
     f._sigAt = f0; f._sigCd = moveWindupFrames("eruption");
     if (typeof elementEffects !== "undefined") {

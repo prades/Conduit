@@ -4510,3 +4510,32 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Affected: `FIELD-SPELLS-DRAFT.md`, `INSTINCT-BATTLES.md` §9.24, `DEVELOPMENT-FRAMEWORK.md`.
 - Status: Designed in part; not built.
 
+## DECISION: The secondaries as spread attacks, every form's (2026-12-06, recorded on branch `claude/zen-cerf-3m8mq5`; nothing built)
+- Context: §9.23 item 7 (a secondary hits several creatures, weaker than the primary, moves them each follower its own way, no status of its own); the agent drafted a table of every form (`SECONDARY-SPREAD-DRAFT.md`).
+- Decision (the owner's, question boxes): the table "Approve as drafted"; each creature hit takes "60% of the basic hit"; the five lasting areas "One hit when cast"; ROTTEN DECOY: "Let's make rotten decoy deal poison damage to everybody who is near it and it has like a pretty low HP so the enemy players can take it out really fast if they need to that way it's definitely something that needs to be taken out".
+- Open: SEEDFALL, SHELL GUARD, SWEET SCENT's heal, CAPACITOR DISCHARGE; the decoy's reach, timing and health (the agent's readings in the doc).
+- Affected: `js/cardshapes.js`, `js/cardbattle.js`, `js/helpers.js`, `js/combat.js`, `js/evolution.js`, the cards' words; the robots' forms when they get their Secondaries (`FACILITY-CIRCUIT.md` §4).
+- Status: **Implemented** in build `2026-11-17ie` (`SECONDARY-SPREAD-DRAFT.md` §"As built"); the agent's readings there (the decoy's 20% health, it standing until broken, the estimate before a first basic hit) provisional.
+
+## DECISION: An attack's own effect: primary 15%, Ultimate 25%, no exceptions; ROTTEN DECOY as built (2026-12-06, recorded on branch `claude/zen-cerf-3m8mq5`)
+- Context: `INSTINCT-BATTLES.md` §9.23 item 10 (the owner: "It should be that basic 15 or 25% chance"); which is which was open, and the SUNDEW's (100%) and FROST MAW's (50%) higher chances.
+- Decision (the owner's, question boxes): "Primary 15%, Ultimate 25%"; "Same basic chance as all" (the SUNDEW's and the FROST MAW's go). ROTTEN DECOY: "Yes, as built" (20% of the Rotshard's health, standing until broken; build `2026-11-17ie`).
+- Open: the four non-attack Secondaries, "Each one separately, I'll explain".
+- Affected (to build): `js/combat.js` (`PRIMARY_STATUS_CHANCE`, `PRIMARY_STATUS_ODDS`), each Ultimate's effects (`js/elements.js`, `js/cardults.js`), the cards' words; the robots' forms the same (`FACILITY-CIRCUIT.md` §4).
+- Status: Designed; not built.
+
+## DECISION: The four non-attack Secondaries (2026-12-06, recorded on branch `claude/zen-cerf-3m8mq5`; built in `2026-11-17if`)
+- Decision (the owner's, question boxes): SEEDFALL "Keep it a heal"; SWEET SCENT's full-stockpile heal "Keep the heal"; SHELL GUARD "Pulls enemies, moderate damage", then "Pull + hurt + brace" (a spread hit and a pull, its brace kept, no lure); CAPACITOR DISCHARGE "Remove charge rule" (a spread on its chain in a card battle, no charges stored, its recharge its own wind-up).
+- The STATIC ORB stays **the MAGNETIC Brawler** as decided 2026-11-08 (the owner, asked after calling it "the magnetic tech[nician]": "Magnetic Brawler, as decided", "Ohh brawler I forgot").
+- Affected: `js/cardbattle.js` (`CARD_SPREAD.keep`, the recharge), `js/cardshapes.js` (`CARD_SPREAD_SHAPES.shell_guard`, `CARD_SPREAD_MOVES`), `js/evolution.js` (SHELL GUARD's lure gated); `SECONDARY-SPREAD-DRAFT.md`.
+- Status: Implemented in `2026-11-17if`; verified by `tests/cardbattle.js` ("THE SECONDARY AS A SPREAD ATTACK: SHELL GUARD [...] CAPACITOR DISCHARGE").
+
+
+## DECISION: The Gambler's six class options: INSURANCE, HOT STREAK, ALL IN, WHEEL OF FORTUNE, HOUSE EDGE, JACKPOT (2026-12-06, build `2026-11-17ig`, branch `claude/friendly-thompson-w581x0`)
+- Context: the Gunslinger became THE GAMBLER in `2026-11-17ia` (name and look only; the gun gone from its look), and its six cube options were still gun cards (SHOOT, QUICK DRAW, COVERING FIRE, PIN DOWN, BOUNTY, SHOWDOWN). The owner: "Let's redesign the Gamblers class cards."
+- Decision (the owner's, three rounds of question boxes over the agent's drafts, each card a bet): none of the old six kept; JACKPOT and HOUSE EDGE, then WHEEL OF FORTUNE and HOT STREAK, then INSURANCE and ALL IN ("B and e"); "Some risk is fine" (a card may backfire for a bigger payoff; ALL IN spends the whole battle's power). The draft sheet in the game's own screens, then "Build it".
+- Passed over: ROLL THE DICE, COIN FLIP, BAD BEAT, RAISE THE STAKES, PLACE YOUR BET, DOUBLE OR NOTHING, BET IT ALL, LOADED DICE, LUCKY STREAK, LUCKY CHARM, ROULETTE, MARKED CARDS, HIGH ROLLER, THE DEAL, WILD CARD, CASH OUT, DOUBLE DOWN, LET IT RIDE, CARD COUNTING, BLUFF, SPLIT, NEW HAND (kept as history in `INSTINCT-BATTLES.md` §5d-G).
+- The agent's, provisional: every Instinct level, power cost and number; ALL IN only with all 3 power; HOT STREAK's cards with the next hand; the wheel's prizes passing on; JACKPOT's reels by follower (`OPEN-QUESTIONS.md` §2-gambler).
+- **Supersedes** the Gunslinger's six of 2026-12-04 (`INSTINCT-BATTLES.md` §5d, struck through) and their build in `2026-11-17gg`.
+- Affected: `js/cubeoptions.js`, `js/helpers.js`, `js/combat.js`, `js/cardbattle.js`; `INSTINCT-BATTLES.md` §5d-G, §9.25; `PLAYER-CLASSES.md`; `CHANGELOG.md`.
+- Status: Implemented and verified by `tests/cardbattle.js`; not playtested, not seen on an iPad.

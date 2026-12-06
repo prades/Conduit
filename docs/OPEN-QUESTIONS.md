@@ -663,7 +663,7 @@ Nothing market-related is open: the eight questions above were all answered. (Wh
 6. **The 2D game** (`?engine=2d`): the 3D game only (the agent's reading, provisional: the 2D game as it was, no combo word there either).
 7. **New, the agent's numbers** (provisional): the combo word's size and life, one word a combo a target every 20 frames, the flash's 40 frames, the looks' sizes and speeds.
 
-### 2-pt. The tactic playtest's readings (2026-12-06; `TACTIC-PLAYTEST.md` §5, `INSTINCT-BATTLES.md` §9.25): implemented in the working tree after `2026-11-17id`, the agent's, to confirm
+### 2-pt. The tactic playtest's readings (2026-12-06; `TACTIC-PLAYTEST.md` §5, `INSTINCT-BATTLES.md` §9.26): implemented in the working tree after `2026-11-17id`, the agent's, to confirm
 1. **CHARGE** counts a walk in the round before ("If it moved this round or the round before"), and **STALK**'s quarter more waits for the next round's hit: with one thing a turn neither card could ever fire as worded.
 2. **VIRULENCE**'s 3 turns are the 3 after its card's round.
 3. **A MODIFY card that would be wasted is refused** (not placed with a warning): on a follower whose turn is not an attack, or when its last thing that round would not be the attack the card is on.
@@ -675,6 +675,16 @@ Nothing market-related is open: the eight questions above were all answered. (Wh
 3. **RESET takes back the tactic cards placed on it too**, not only its orders (energy attached to it stays). Or orders only?
 4. **The icon:** a circular arrow in a dark round button, ringed in the follower's colour, 34 points, shown only while there is something to take back. **The fan** now starts a little further right (300 points from the left, was 262) to leave the icons clear of the hand's first card.
 5. **Only in the fan:** `?fan=off` (the old pop-up) has no icon.
+
+### 2-gambler. The Gambler's six class options (build `2026-11-17ig`; the owner, 2026-12-06: "Let's redesign the Gamblers class cards", the six picked from the agent's drafts, then "Build it"; `INSTINCT-BATTLES.md` §5d-G, §9.25). Every number below is the agent's, provisional
+1. **Levels and power costs:** INSURANCE 0 · 1, HOT STREAK 1 · 1, ALL IN 2 · 3 (all of it), WHEEL OF FORTUNE 3 · 2, HOUSE EDGE 3 · 2, JACKPOT 4 · 2. Nothing for round one but INSURANCE until Instinct 1.
+2. **ALL IN needs all 3 power**, so it can only be the first the cube plays in a battle. Or "whatever power is left"?
+3. **HOT STREAK's cards come with your next hand** (cards drawn in the play-out would be discarded as the enemies' turn begins), a tactic card each; only an enemy whose last blow was yours (the cube's included) counts.
+4. **WHEEL OF FORTUNE's prizes and numbers:** heal a quarter, +1 energy each, draw 3, every enemy STUNNED a turn (not a boss), +1 Instinct level, 20 damage to every enemy; each 1 in 6; a prize that would do nothing passes to the next.
+5. **HOUSE EDGE's 25 points:** on the enemies' block and a robot's form's status roll. The ants' bites carry no status, so against ants it is the block alone.
+6. **JACKPOT's reels:** each lands on one of your evolved followers (so two of an element are likelier than one); three alike bring every follower of that element to its Ultimate's cost; unevolved followers are on no reel. So with one evolved follower every spin is three alike (its Ultimate ready each time); with three of different elements, three alike is 1 in 9. Or should the reels show every element of the game?
+7. **The symbols** borrowed from other cards (second wind, finisher, dice, encore, poker hand, clover) until pictures.
+8. **The class screen's line** for the Gambler is still the Gunslinger's ("Weapons, ammunition and tactical gear."); offered: "Luck, nerve and a stacked deck."
 
 ### 2-trick. Trick cards (the owner's idea, 2026-12-06; `FACILITY-CIRCUIT.md` §0, The Underground, TRICK CARDS): noted, not designed
 1. **Where:** which junctions take a follower (the water valve is the owner's example); only in The Underground's sewer map, or upstairs too?

@@ -168,6 +168,7 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     if (typeof cardBattleOutside === "function" && cardBattleOutside(target, source)) return;   // CARD BATTLES: nor one of yours on a creature outside the battle (js/cardbattle.js §2.52)
     if (typeof cardBattleHit === "function" && cardBattleHit(target, source)) return;   // CARD BATTLES: a creature hitting you or yours starts a battle where you stand, and that blow does not land (js/cardbattle.js §2.35)   // fixed: a set amount (a Kinetic Launcher's thrown follower, js/techabilities.js): no defense, bond or perk changes it; the cap still holds. hit: what the hit is (js/damage.js): its two parts meet the target's row and the element triangle
     if (!target || target.dead) return;
+    if (typeof cardBattleSpread === "function") { const _sp = cardBattleSpread(target, amount, source, hit); if (_sp) { if (_sp.skip) return; amount = _sp.amount; hit = _sp.hit; } }   // CARD BATTLES: a Secondary hits each enemy in its shape once, for 60% of the basic hit (js/cardbattle.js THE SECONDARY AS A SPREAD ATTACK); a follower's basic hit is noted there
     const _raw = amount;   // (the blow as struck: DISCHARGE's half a basic hit, js/cardbattle.js cardBattleModHit)
     if (target._comboPend) target._comboPend = 0;   // (A COMBO: this hit's own, marked below where its bonus is; said once it lands, statusComboLand: js/combat.js)
     if (target.isHazardTarget) { if (typeof hazardTargetHit === "function") hazardTargetHit(target); return; }   // a flask locked as a target (js/hazards.js): whatever hits it sets it off
@@ -238,6 +239,7 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     if (source && source._braced && !isReflected && typeof equipTacticBraced === "function") amount *= equipTacticBraced(source, target);   // (BRACED: its next attack after a block)
     if (source && source._cbFocus > 1 && typeof cardBattleFocus === "function") amount *= cardBattleFocus(source, target);   // (FOCUS: its next attack, twice)
     if (source && source._cbStalk && typeof cardBattleStalk === "function") amount *= cardBattleStalk(source, target);   // (STALK: its next basic hit on that enemy, a quarter more)
+    if (source && !isReflected && typeof cubeAllIn === "function") amount *= cubeAllIn(source, target);   // (ALL IN, the Gambler's option: this round every hit your squad lands, double: js/cubeoptions.js)
     if (_cm) { if (_cm.mult > 0) amount *= _cm.mult; if (_cm.cond === "status" && _cm.mult > 1 && typeof statusComboNote === "function") statusComboNote(target, "festers", _cm.mult); if (_cm.breaks && target._cbBlock) { target._cbBlock = false; if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: target.x, y: target.y, text: "GUARD BROKEN", color: "#ffb347", size: 13, life: 50, vy: -0.04 }); } }
     if (target._cbBlock && (target._cbPerfect || target._cbCounter || target._cbBast) && typeof cardBattleGuard === "function") { amount = cardBattleGuard(target, source, amount); if (!(amount > 0)) return; }   // (PERFECT BLOCK: the blow does nothing; COUNTER: its striker is hit back; BASTION: two blows nothing, each striker SHREDDED)
     { const _a0 = amount;
@@ -289,6 +291,7 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     if (!fixed && target.isFollower && target.team === "green" && target.cards && typeof equipOnHurt === "function") dmg = equipOnHurt(target, dmg, source);
     if (target.jellyShield && dmg > 0 && typeof jellyShieldTake === "function") dmg = jellyShieldTake(target, dmg, source);   // the Jelly Ram's shield takes it first (js/elements.js)
     if (target._cbFirm && typeof cardBattleFirm === "function") dmg = cardBattleFirm(target, dmg);   // (STAND FIRM: not below 1)
+    if (target.isFollower === true && typeof cubeInsured === "function") dmg = cubeInsured(target, dmg);   // (INSURANCE, the Gambler's option: this round it is left at 1 health instead of falling: js/cubeoptions.js)
     const _before = target.health;
     target.health -= dmg;
     if (target._comboPend && dmg > 0 && typeof statusComboLand === "function") statusComboLand(target, source);   // (A COMBO landed: its word and its flash, js/combat.js)
