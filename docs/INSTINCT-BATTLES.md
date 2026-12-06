@@ -673,6 +673,8 @@ The frame of §5d and all eighteen options, in the Instinct game (the deck and t
 - **The robots:** a gap, written in `FACILITY-CIRCUIT.md` §4.
 - **Tests:** `tests/cardbattle.js`, THE NEXT SET OF TACTIC CARDS (seven checks: the table, rarities, packs, symbols, market, the cut ones absent; each card's effect; KINDLE's edit; DISCHARGE's parts by element and half its energy spent, rounded up; a round played out and the take-backs). `node tools/tactic-trial.js` re-run: the thirty in `design/tactic-trial.json`. **Not playtested; not seen on an iPad.**
 
+- **Field spells (2026-12-06, asked over the name STATIC FIELD):** the owner: **"I never really liked the field spells. I just want resonance cards."** For the session drafting them (`FIELD-SPELLS-DRAFT.md`, branch `claude/zen-cerf-3m8mq5`): the field-spell side is not wanted; the RESONANCE card type is. The tactic card STATIC FIELD keeps its name (`TACTIC-SET-2-DRAFT.md`).
+
 ## 10. Verification record
 | Check | Result | Evidence / notes |
 |---|---|---|

@@ -155,3 +155,7 @@
 - **KINDLE's words** are the edit's: "The follower gains 1 energy of its own element now, for its action point. It does not attack this turn." Every other card's are the draft's.
 - **The robots:** none of it on their side (`FACILITY-CIRCUIT.md` §4, written there).
 - **Not done:** art for the thirty; a playtest of the numbers; the 3D view's look for SMOKE STEP, SHIELD WALL, INTERCEPT, STAND FIRM (the battle's words and the pop-up's state line say them).
+
+## The name STATIC FIELD (2026-12-06)
+- **A clash:** the electric tactic card E5 STATIC FIELD and the electric field spell of the same name (`FIELD-SPELLS-DRAFT.md`, on branch `claude/zen-cerf-3m8mq5`, the battle-and-squad session). Asked which keeps the name, **the owner: "I never really liked the field spells. I just want resonance cards."** So **the tactic card keeps STATIC FIELD**; the field spells are not wanted as field spells, only as **resonance cards** (the card type that session's owner named RESONANCE). That session's draft to be brought in line by it.
+
