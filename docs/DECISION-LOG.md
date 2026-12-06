@@ -4334,3 +4334,9 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Decision: its name is **The Underground**; it is part of the facility's main map, not a place apart, and it is the new sewer system, in place of the Sewers the game has today (its map the sewer dungeon's, in the hexagon style, round 8).
 - Status: Approved direction; nothing built (`FACILITY-CIRCUIT.md` §0, "The Underground"). The two entries above keep the first name as history.
 
+## DECISION: A card market: cards valued by their performance over time, like a ticker (2026-12-06, no build, branch `claude/friendly-thompson-w581x0`)
+- Context: asked whether the highest value cards a bet in The Underground is drawn from meant their rarity, the owner: "Oh yeah, we're going to have a new value system that is based on the card's performance over time in a market. Ticker type situation."
+- Decision: a new value system for cards: a card's value moves over time in a market, shown like a stock ticker. The Underground's bets draw on it.
+- Passed over: a card's value as its rarity (the agent's reading, the same day).
+- Status: Approved direction; nothing designed or built (`OPEN-QUESTIONS.md`, the Circuit, 14; `FACILITY-CIRCUIT.md` §0, "The Underground").
+
