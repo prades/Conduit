@@ -94,3 +94,23 @@ function deckSaveApply(o) {   // a run saved before the decks (the owner, §6.4.
     if (typeof cubeLoadoutApply === "function") cubeLoadoutApply(o.options);
     if (typeof formationApply === "function") formationApply(o.formations);   // (FORMATIONS, js/battleformations.js; a record without them: all three empty)
 }
+// YOUR CARDS OUTLIVE A NEW GAME (the owner, 2026-12-06: "It's just about building the best deck you can"; asked what a NEW GAME keeps, "All cards and decks"): in the new game (decksInGame) the
+// tactic cards you own, your energy cards and your decks are kept at DECKS.keepKey, written as the run is saved (js/facilitysave.js facilitySaveWrite) and as NEW GAME begins (facilityNewGame), and a
+// fresh game with no saved run takes them back (js/facilityplay.js). A NEW GAME restarts the facility and your squad, not your cards. The equip cards were already kept for good (js/cards.js, EQUIP.key).
+// Not the cube's options or the formations (they are your class's and your squad's), not with ?cards=all, nothing in the 2D game.
+DECKS.keepKey = "conduit_fp_keep";
+let _deckKeepLast = null;
+function cardsKeepOn() { return decksInGame() && !(typeof equipDev !== "undefined" && equipDev === "all"); }
+function cardsKeepCollect() { return { v: 1, tactics: Object.assign({}, tacticStock), decks: decks.map(d => ({ name: String(d.name || ""), cards: Object.assign({}, d.cards) })), use: deckInUseIndex(), energy: typeof energySaveCollect === "function" ? energySaveCollect() : {} }; }
+function cardsKeepWrite() {
+    if (!cardsKeepOn()) return false;
+    try { const t = JSON.stringify(cardsKeepCollect()); if (t !== _deckKeepLast) { localStorage.setItem(DECKS.keepKey, t); _deckKeepLast = t; } return true; } catch (e) { return false; }
+}
+function cardsKeepApply() {   // a fresh game in the new game: the cards and decks kept; nothing kept (or not ours), the run's start as before
+    if (!cardsKeepOn()) return false;
+    let o = null; try { o = JSON.parse(localStorage.getItem(DECKS.keepKey) || "null"); } catch (e) { o = null; }
+    if (!o || typeof o !== "object" || o.v !== 1) return false;
+    deckSaveApply({ v: 1, tactics: o.tactics, decks: o.decks, use: o.use });
+    if (typeof energySaveApply === "function") energySaveApply(o.energy);
+    return true;
+}

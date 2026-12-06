@@ -6842,7 +6842,7 @@ class Predator {
         if (target === crystal) {
             if (walled(crystal))
                 return null;
-            crystal.health = Math.max(0, crystal.health - pwr);
+            crystal.health = Math.max(Math.min(crystal.health, typeof crystalFloor === "function" ? crystalFloor() : 0), crystal.health - pwr);
             shake = Math.max(shake, 6);
             return crystal;
         }
@@ -16736,6 +16736,8 @@ function equipUnlockWhyNot(id) {
         return "NO SUCH CARD";
     if (equipOwns(id))
         return "ALREADY UNLOCKED";
+    if (equipAllForGood())
+        return "FROM A PACK OR THE CARD SHOP";
     {
         const pk = equipPackOf(c);
         if (pk && pk.unlockNeedsFind && !equipIsFound(id))
@@ -16773,7 +16775,8 @@ function equipReset() {
 }
 function equipInHand(id) { return equipHand.indexOf(id) >= 0; }
 function equipIsFound(id) { return equipFound.indexOf(id) >= 0; }
-function equipUsable(id) { return !!equipCard(id) && (equipInHand(id) || equipIsFound(id)); }
+function equipAllForGood() { return equipDev !== "all" && typeof decksInGame === "function" && decksInGame(); }
+function equipUsable(id) { return !!equipCard(id) && (equipInHand(id) || equipIsFound(id) || (equipAllForGood() && equipOwns(id))); }
 function equipHandCards() { return equipHand.map(equipCard).filter(Boolean); }
 function equipUsableCards() { return Object.values(equipCards()).filter(c => equipUsable(c.id)); }
 function equipHandCap() { return equipDev === "all" ? Infinity : EQUIP.startPick; }
@@ -16792,6 +16795,8 @@ function equipHandRemove(id) {
     return true;
 }
 function equipRunStart() {
+    if (equipAllForGood())
+        return false;
     if (equipDev === "all" || !equipOwnedList().length || typeof cardsOpen !== "function")
         return false;
     if (typeof hudCorners === "function" && !hudCorners())
@@ -17700,6 +17705,18 @@ function equipSaveApply(d) {
     const ids = a => (Array.isArray(a) ? a : []).filter((x, i, all) => typeof x === "string" && equipOwns(x) && all.indexOf(x) === i);
     equipHand = equipDev === "all" ? Object.keys(equipCards()) : ids(d.hand).slice(0, equipHandCap());
     equipFound = (Array.isArray(d.found) ? d.found : []).filter((x, i, all) => typeof x === "string" && !!equipCard(x) && all.indexOf(x) === i);
+    if (equipAllForGood()) {
+        const own = equipOwnedSet();
+        let more = false;
+        for (const id of equipFound.concat(equipHand))
+            if (!own.has(id)) {
+                own.add(id);
+                more = true;
+            }
+        if (more)
+            equipWriteOwned();
+        equipHand = [];
+    }
     _equipCreditsOwed = Number.isFinite(d.credits) && d.credits > 0 ? Math.min(EQUIP_CREDITS_CAP, Math.ceil(d.credits)) : 0;
     equipPlayer = [null, null];
     (Array.isArray(d.player) ? d.player : []).slice(0, EQUIP.playerSlots).forEach((id, i) => { if (typeof id === "string" && !_equipPlayerWhy(id, i, equipPlayer, true))
@@ -17830,7 +17847,7 @@ function equipPackOpen(seed, pack, free, quiet) {
     if (!free)
         shardCount -= pack.price;
     const fresh = [], dupes = [], tactics = [];
-    let paid = 0;
+    let paid = 0, forGood = pack.keep === "forever" || equipAllForGood();
     for (const id of ids) {
         if (equipPackIsTactic(id)) {
             if (typeof tacticAdd === "function")
@@ -17844,13 +17861,13 @@ function equipPackOpen(seed, pack, free, quiet) {
             paid += equipSellPrice(equipCard(id));
             continue;
         }
-        if (pack.keep === "forever")
+        if (forGood)
             equipOwnedSet().add(id);
         else
             equipFound.push(id);
         fresh.push(id);
     }
-    if (pack.keep === "forever")
+    if (forGood)
         equipWriteOwned();
     if (typeof shardCount === "number")
         shardCount += paid;
@@ -17870,7 +17887,7 @@ const EQUIP_CREDITS_CAP = 999999;
 let _equipCreditsOwed = 0;
 function _equipNow() { return typeof frame === "number" ? frame : 0; }
 function equipMarketValue(c) { return c && EQUIP_MARKET.values[c.rarity] || 0; }
-function equipDuplicate(id) { const pk = equipPackOf(equipCard(id)); return equipInHand(id) || equipIsFound(id) || (!!pk && pk.keep === "forever" && equipOwns(id)); }
+function equipDuplicate(id) { const pk = equipPackOf(equipCard(id)); return equipInHand(id) || equipIsFound(id) || (((!!pk && pk.keep === "forever") || equipAllForGood()) && equipOwns(id)); }
 function equipSellPrice(c) { return Math.round(equipMarketValue(c) * EQUIP_MARKET.sell); }
 function equipCreditsTick() {
     if (equipDev === "all" || !(_equipCreditsOwed > 0) || typeof shardCount !== "number")
@@ -18430,6 +18447,42 @@ function deckSaveApply(o) {
         cubeLoadoutApply(o.options);
     if (typeof formationApply === "function")
         formationApply(o.formations);
+}
+DECKS.keepKey = "conduit_fp_keep";
+let _deckKeepLast = null;
+function cardsKeepOn() { return decksInGame() && !(typeof equipDev !== "undefined" && equipDev === "all"); }
+function cardsKeepCollect() { return { v: 1, tactics: Object.assign({}, tacticStock), decks: decks.map(d => ({ name: String(d.name || ""), cards: Object.assign({}, d.cards) })), use: deckInUseIndex(), energy: typeof energySaveCollect === "function" ? energySaveCollect() : {} }; }
+function cardsKeepWrite() {
+    if (!cardsKeepOn())
+        return false;
+    try {
+        const t = JSON.stringify(cardsKeepCollect());
+        if (t !== _deckKeepLast) {
+            localStorage.setItem(DECKS.keepKey, t);
+            _deckKeepLast = t;
+        }
+        return true;
+    }
+    catch (e) {
+        return false;
+    }
+}
+function cardsKeepApply() {
+    if (!cardsKeepOn())
+        return false;
+    let o = null;
+    try {
+        o = JSON.parse(localStorage.getItem(DECKS.keepKey) || "null");
+    }
+    catch (e) {
+        o = null;
+    }
+    if (!o || typeof o !== "object" || o.v !== 1)
+        return false;
+    deckSaveApply({ v: 1, tactics: o.tactics, decks: o.decks, use: o.use });
+    if (typeof energySaveApply === "function")
+        energySaveApply(o.energy);
+    return true;
 }
 ;
 /* js/cardmarket.js */
@@ -22409,6 +22462,8 @@ function _cdBtn(label, sub, col, fn, disabled) {
 }
 function _cdCollectionActions(c) {
     const now = _cdEnergyNoSlots(c) ? [] : equipOwns(c.id) || equipIsFound(c.id) ? [_cdEquipNowBtn(c)] : [];
+    if (typeof equipAllForGood === "function" && equipAllForGood())
+        return equipOwns(c.id) || equipIsFound(c.id) ? now : [_cdBtn("NOT YOURS YET", equipUnlockWhyNot(c.id), "#ffe733", () => { }, true)];
     if (!equipOwns(c.id)) {
         const why = equipUnlockWhyNot(c.id), armed = _cdArm && _cdArm.id === c.id && _cdNow() < _cdArm.until;
         return [_cdBtn(armed ? "TAP AGAIN TO UNLOCK" : "UNLOCK ◆" + EQUIP.unlockCost, why || (armed ? "◆" + EQUIP.unlockCost + " OF YOUR SHARDS, FOR GOOD" : "FOR GOOD, EVERY RUN"), "#ffe733", () => {
@@ -22706,7 +22761,7 @@ function _cdInfo(c) {
     meter.appendChild(_cdEl("b", null, equipRarityLabel(c) + " · " + n + " OF " + EQUIP_RARITIES.length));
     row("RARITY", meter, "rr");
     row("EFFECT", c.text || "NONE YET", "fx");
-    const worn = st === "hand" || st === "found" ? equipWearers(c.id) : 0;
+    const worn = st === "hand" || st === "found" || (st === "" && typeof equipAllForGood === "function" && equipAllForGood()) ? equipWearers(c.id) : 0;
     row("STATE", _CD_INFO_STATE[st] + (worn ? " · WORN BY " + worn : ""), "sn");
     const acts = _cdEl("div", "cd-iacts");
     _cdCollectionActions(c).forEach(b => acts.appendChild(b));
@@ -28484,6 +28539,7 @@ function _cbMine(a) { if (!a)
     return true; const c = typeof partyClone === "function" ? partyClone() : null; return !!c && a === c; }
 function _cbSquadNow() { const m = typeof partyMembers === "function" ? partyMembers().filter(f => f && !f.dead) : []; const c = typeof partyClone === "function" ? partyClone() : null; if (c && !c.dead)
     m.push(c); return m; }
+function cardBattleHoldsFallen(a) { return typeof decksInGame === "function" && decksInGame() && (cardBattleActive() || _cb.phase === "end") && !!a && a.isFollower === true && !a.isClone && Array.isArray(_cb.squad) && _cb.squad.indexOf(a) >= 0; }
 function _cbAlive(f) { return !!f && !f.dead && f.health > 0 && !_cb.out.has(f); }
 function _cbHpShown(h) { return h > 0 ? Math.max(1, Math.ceil(h)) : 0; }
 function _cbSquad() { return _cb.phase !== "off" && _cb.squad ? _cb.squad.filter(_cbAlive) : _cbSquadNow(); }
@@ -43331,6 +43387,8 @@ function facilitySaveCollect() {
 function facilitySaveWrite() {
     if (!_fp || !_fp.saveReady)
         return false;
+    if (typeof cardsKeepWrite === "function")
+        cardsKeepWrite();
     try {
         const s = JSON.stringify(facilitySaveCollect());
         if (s !== _fp.saveLast) {
@@ -43360,6 +43418,8 @@ catch (e) { } if (_fp) {
     _fp.saveLast = null;
 } }
 function facilityNewGame() {
+    if (_fp && _fp.saveReady && typeof cardsKeepWrite === "function")
+        cardsKeepWrite();
     facilitySaveClear();
     if (_fp)
         _fp.saveReady = false;
@@ -44882,6 +44942,8 @@ function facilityPlayStart() {
     if (typeof facilityPropsPreload === "function")
         facilityPropsPreload();
     _fp.saveReady = !away && !lab && !chamber;
+    if (!away && !lab && !chamber && !saved && typeof cardsKeepApply === "function")
+        cardsKeepApply();
     if (!away && !lab && !chamber && !saved && !ctut && typeof equipRunStart === "function")
         equipRunStart();
     return true;
@@ -55067,6 +55129,9 @@ const CRYSTAL_POWER = {
     fallen: [0.05, 0.10],
 };
 let _crystalDrawnAt = -1e9;
+CRYSTAL_POWER.sliver = 0.01;
+function crystalNoEnd() { return typeof decksInGame === "function" && decksInGame(); }
+function crystalFloor() { return crystalNoEnd() && typeof crystal !== "undefined" && crystal && crystal.maxHealth ? crystal.maxHealth * CRYSTAL_POWER.sliver : 0; }
 function _cpFrame() { return typeof frame !== "undefined" ? frame : 0; }
 function _cpSay(text, col) { if (typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas)
     floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 90, text, color: col || "#9fe8ff", life: 150, vy: -0.25, size: 14 }); }
@@ -68866,7 +68931,7 @@ function render() {
     if (player.invuln > 0)
         player.invuln--;
     if (health <= 0) {
-        if (typeof crystalDraw === "function" && !crystalDraw("player")) {
+        if (typeof crystalDraw === "function" && !crystalDraw("player") && !(typeof crystalNoEnd === "function" && crystalNoEnd())) {
             health = 0;
             if (typeof showGameOver === "function")
                 showGameOver("THE CRYSTAL HAS NO POWER LEFT TO BRING YOU BACK");
@@ -68938,8 +69003,12 @@ function render() {
             _zoneEl.textContent = _fpz;
     }
     if (crystal.health <= 0) {
-        showGameOver();
-        return;
+        if (typeof crystalNoEnd === "function" && crystalNoEnd())
+            crystal.health = Math.max(1, crystalFloor());
+        else {
+            showGameOver();
+            return;
+        }
     }
     if (typeof crystalRefillTick === "function")
         crystalRefillTick();
@@ -69013,8 +69082,8 @@ function render() {
                 return;
             }
             const keptHp = a.base?.hp ?? a.stats?.hp ?? 1, _inFacility = typeof partyOn === "function" && partyOn(), _fell = a.fell === "squad" || (a.isFollower === true && !a.isClone && !a.post && !a.returningToCrystal) ? "squad" : "held";
-            const _respawnFrames = a.isClone ? CLONE_RESPAWN_FRAMES : 180;
-            respawnQueue.push({ element: a.element, role: a.role, combatTrait: a.combatTrait, naturalTrait: a.naturalTrait, perk: a.perk, personality: a.personality, timer: _respawnFrames, totalTimer: _respawnFrames, isClone: a.isClone || false, speciesName: a.speciesName, className: a.className, nick: a.nick || undefined, hpStat: Math.max(1, keptHp), uid: a.uid, partnerUid: a.partnerUid || null, cards: typeof equipRecord === "function" ? equipRecord(a) : undefined, special: typeof equipSpecialRecord === "function" ? equipSpecialRecord(a) : undefined,
+            const _respawnFrames = a.isClone ? CLONE_RESPAWN_FRAMES : 180, _cbHold = typeof cardBattleHoldsFallen === "function" && cardBattleHoldsFallen(a);
+            respawnQueue.push({ cbHold: _cbHold || undefined, element: a.element, role: a.role, combatTrait: a.combatTrait, naturalTrait: a.naturalTrait, perk: a.perk, personality: a.personality, timer: _respawnFrames, totalTimer: _respawnFrames, isClone: a.isClone || false, speciesName: a.speciesName, className: a.className, nick: a.nick || undefined, hpStat: Math.max(1, keptHp), uid: a.uid, partnerUid: a.partnerUid || null, cards: typeof equipRecord === "function" ? equipRecord(a) : undefined, special: typeof equipSpecialRecord === "function" ? equipSpecialRecord(a) : undefined,
                 energy: typeof energyRecord === "function" ? energyRecord(a) : undefined,
                 base: a.base ? Object.assign({}, a.base) : undefined,
                 hp0: Number.isFinite(a.hp0) ? a.hp0 : undefined, bred: a.bred || undefined,
@@ -69372,8 +69441,15 @@ function render() {
     ctx.globalAlpha = 1;
     for (let i = respawnQueue.length - 1; i >= 0; i--) {
         const entry = respawnQueue[i];
+        if (entry.cbHold) {
+            if (typeof cardBattleActive === "function" && cardBattleActive())
+                continue;
+            entry.cbHold = false;
+            entry.cbBack = true;
+            entry.timer = 0;
+        }
         entry.timer--;
-        if (entry.timer <= 0 && typeof crystalDraw === "function") {
+        if (entry.timer <= 0 && typeof crystalDraw === "function" && !entry.cbBack) {
             const free = !entry.isClone && typeof playerReviveFree === "function" && playerReviveFree(), cost = !entry.isClone && typeof crystalFallenCost === "function" ? crystalFallenCost(entry) : undefined;
             if (!free && !crystalDraw("follower", cost)) {
                 entry.timer = 0;
@@ -69449,7 +69525,29 @@ function render() {
                 if (!followerByElement[npc.element])
                     followerByElement[npc.element] = [];
                 followerByElement[npc.element].push(npc);
-                if (!(typeof partyFallenBack === "function" && partyFallenBack(npc, entry)) && typeof partyAdmit === "function")
+                if (entry.cbBack) {
+                    let at = null;
+                    try {
+                        at = typeof facilitySpotNear === "function" && typeof _fp !== "undefined" && _fp && _fp.F && typeof player !== "undefined" && player ? facilitySpotNear(player.x, player.y, 0.8, 2.5) : null;
+                    }
+                    catch (e) {
+                        at = null;
+                    }
+                    if (at) {
+                        npc.x = at[0];
+                        npc.y = at[1];
+                    }
+                    else if (typeof player !== "undefined" && player) {
+                        npc.x = player.x + 0.6;
+                        npc.y = player.y + 0.6;
+                    }
+                    npc.health = npc.maxHealth;
+                    npc.post = undefined;
+                    npc.stance = "follow";
+                    if (typeof partyAdmit === "function")
+                        partyAdmit(npc);
+                }
+                else if (!(typeof partyFallenBack === "function" && partyFallenBack(npc, entry)) && typeof partyAdmit === "function")
                     partyAdmit(npc);
             }
             respawnQueue.splice(i, 1);

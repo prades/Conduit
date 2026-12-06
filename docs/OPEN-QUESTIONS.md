@@ -637,6 +637,15 @@ Nothing market-related is open: the eight questions above were all answered. (Wh
 - Side Quest's tutorial lines (the call, two talk lines, the ledge line, the hand-over), his flight's timings and his walk speed.
 - The ledge: its place on the catwalks' west edge, its width (two tiles), and the landing four tiles out on the arena floor (right under the edge is hidden behind the raised deck); its hazard paint and arrows.
 
+### 2-hm. Every card yours for good and no game over (build `2026-11-17hm`; `INSTINCT-BATTLES.md` §2.9): the agent's readings, to confirm
+1. **You knocked down when the Crystal has no power:** you come back at once, free. *The agent's reading of "Remove game over too".* The other way would be to wait at the Crystal until it refills.
+2. **The Crystal's sliver:** 1% of its full charge (3 of 300). Creatures stop there; the idle refill brings it back up.
+3. **A card you do not own** shows a greyed **NOT YOURS YET** button, its reason **FROM A PACK OR THE CARD SHOP** (in place of UNLOCK ◆1,000).
+4. **What NEW GAME keeps:** every card (equip, tactic, energy) and your decks with the deck in use; **not** the cube's class options or the formations (the agent counted them as the class's and the squad's).
+5. **A gap:** a follower that falls in a **real-time** fight (a room the 3D view has not built yet) still waits at the Crystal and is paid for, as before. Only card battles bring it back at the end.
+6. **NEW GAME's question** still says "Your saved progress will be lost." In the new game your cards and decks are kept: whether to say so.
+7. **Leftover words:** a follower's card menu still says NO CARDS IN YOUR HAND when you own no equip card at all (`js/cardsui.js` `equipRosterDraw`); in the new game there is no hand. To reword with item 6.
+
 ## 3. Not decided, nothing built
 
 - **The future update registered 2026-11-06** (`NEXT-PHASE-ROADMAP.md`; `DECISION-LOG.md`). Its open points, for the owner:
