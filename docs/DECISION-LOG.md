@@ -4596,3 +4596,4 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Affected: `FACILITY-CIRCUIT.md` §0 (The Underground), `STORY-PLAN.md` step 2.8. Status: **Decided, nothing built.**
 - Added the same day: the win also gives **a key to go upstairs and play at the HIGH ROLLERS CLUB** (the owner: "You also get a key to go upstairs and play at the High Rollers Club"). Clean cards are legal upstairs; one vial in the story (the owner's answers). The club is not designed.
 - Added the same day: **the High Rollers Club plays by normal rules, but GANGSTERS may play class cards mid-fight; you have to take it, then the fight is dirty and you may play your own class's cards to win, without being kicked out** (the owner's words in `FACILITY-CIRCUIT.md` §0). Not designed.
+- Answered the same day: a class card played first at the club gets you **kicked out of the club**; the gangsters are **a mix of robots and cubes under one gang boss, who runs the club**.
