@@ -70,6 +70,9 @@ const SHAPES = [
   // THE ENTRANCE TUNNEL COMES DOWN TWO FLIGHTS (the owner, 2026-11-21: "I want the entrance tunnel to have two sets of stairs before it reaches the main tunnel and channel"): each bank's walkway is
   // three stretches, the entrance's two flights up from the main tunnel's, a flight between each; where the flights stand along it is the agent's
   { id: 'west_walk_n', lvl: 2, kind: 'walk', p: [[2.5, 13.4], [18.5, 13.4], [18.5, 16.2], [2.5, 16.2]] },
+  // THE WEST ENTRANCE, FROM THE ARENA (the picture's; THE UNDERGROUND, the owner, 2026-12-07: "Replace for everyone"): the way down from the arena's culvert comes out here, a doorway in the back of
+  // an alcove two tiles square off the north walkway's west end, beside the west culvert's button. Where it stands and its size are the agent's, provisional (the open question of where you arrive).
+  { id: 'west_entrance', lvl: 2, kind: 'walk', p: [[0.5, 14.5], [2.5, 14.5], [2.5, 16.5], [0.5, 16.5]] },
   { id: 'west_walk_n2', lvl: 1, kind: 'walk', p: [[18.5, 13.4], [28.5, 13.4], [28.5, 16.2], [18.5, 16.2]] },
   { id: 'west_walk_n3', lvl: 0, kind: 'walk', p: [[28.5, 13.4], [37.2, 13.4], [37.2, 16.2], [28.5, 16.2]] },
   { id: 'west_walk_s', lvl: 2, kind: 'walk', p: [[2.5, 21.2], [18.5, 21.2], [18.5, 24.4], [2.5, 24.4]] },

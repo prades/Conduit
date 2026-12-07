@@ -163,7 +163,9 @@ const CARD_ICON_BORROW = { crushing_tide: "type:crushing", seep: "venom_gland", 
     charge: "quick_step", breakthrough: "repulsor_pulse", inferno_lash: "cinderbrand", flashpoint: "furnace_heart", kindle: "power_surge", conduit_tc: "charged_wiring", attune: "attuned_core", static_field: "voltage_field",
     capacitor: "capacitor_bank", discharge: "storm_heart", mark: "hunter_optics", finish: "finisher", pierce: "pressure_spur", stalk: "flanker", shatter_tc: "shatter", swap: "tag_team", smoke_step: "hit_and_run",
     bait: "nectar_heart", void_pull: "vortex_core", phase_swap_tc: "flux_cell", shield_wall: "bulwark", intercept: "frontliner", quake: "type:earthquake", brace: "bedrock_matrix", bastion: "core_reinforcement",
-    mend: "sap_vein", cleanse: "gel_membrane", restore: "second_wind", stand_firm: "last_stand", bloom_burst: "regrowth_sac" };
+    mend: "sap_vein", cleanse: "gel_membrane", restore: "second_wind", stand_firm: "last_stand", bloom_burst: "regrowth_sac",
+    // RESONANCE, the Mages' set (docs/FIELD-SPELLS-DRAFT.md, built 2026-12-07): the elements' SIGIL cards' symbol (one glyph for all of them), so it marks the type and the card's element colours it (water has no sigil card: core's)
+    res_ember_forge: "hearth_sigil", res_static_field: "voltaic_sigil", res_frosted_ground: "glacial_sigil", res_warp_field: "warp_sigil", res_miasma: "miasma_sigil", res_greenhouse: "petal_sigil", res_riptide_current: "keystone_sigil" };
 for (const id in CARD_ICON_BORROW) { const from = CARD_ICON_BORROW[id]; if (CARD_ICONS[from]) { CARD_ICONS[id] = CARD_ICONS[from]; CARD_ICON_SOURCE[id] = CARD_ICON_SOURCE[from]; } }
 function cardIconDeckKeys(ids) { for (const id of ids) if (CARD_ICONS[id] && !CARD_ICONS["tactic:" + id]) { CARD_ICONS["tactic:" + id] = CARD_ICONS[id]; CARD_ICON_SOURCE["tactic:" + id] = CARD_ICON_SOURCE[id]; } }   // (js/decks.js, once its cards are known)
 function cardIconHas(id) { return typeof id === "string" && Object.prototype.hasOwnProperty.call(CARD_ICONS, id); }

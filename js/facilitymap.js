@@ -17,10 +17,12 @@
 //   - the arena's perimeter is solid wall / rock and blocks movement;
 //   - nothing here is a ramp or a shortcut unless it is in `ramps` (also empty).
 // `status` says how sure the tracing is: "traced" (read straight off the sketch), "approximate" (drawn loosely), "unconfirmed" (a guess about what it is).
-// THE SEWER DUNGEON, WHILE IT IS BUILT (docs/SEWER-DUNGEON.md; the owner, 2026-11-21: "build it"): its rooms are in the map only with ?sewerdungeon in the address, a builder's look at it.
-// The owner chose "Replace outright": when its first stage is whole the old Sewers go and this switch with them.
+// THE UNDERGROUND, the sewer dungeon's map (docs/SEWER-DUNGEON.md, "As built: The Underground"; the owner, 2026-12-07: "Replace for everyone"): its rooms are in the map for everyone, in place of
+// the old Sewers (js/facilitygrow.js undergroundApply takes those out). ?sewerdungeon, its builder's switch until then, does nothing now. ?oldsewers puts the old Sewers back instead, for the
+// suites that still hold the old sewer quest line's code (tests only; never a player's).
 const HEX_FLOOR_ON = typeof location !== "undefined" && /[?&]hexfloor\b/.test(location.search || "");   // THE HEXAGON GROUND FLOOR while it is built (docs/FACILITY.md; js/hexfloormap.js, tools/hexfloor.js)
-const SEWER_DUNGEON_ON = typeof location !== "undefined" && /[?&]sewerdungeon\b/.test(location.search || "");
+const OLD_SEWERS_ON = typeof location !== "undefined" && /[?&]oldsewers\b/.test(location.search || "");
+const SEWER_DUNGEON_ON = !OLD_SEWERS_ON;
 const FACILITY_MAP = {
     id: "conduit_facility_01",
     // 20 px to a tile. The hallway round the lab is 120 px = SIX tiles wide, matching the strip's lane: the other rooms were pushed outward to make room for it (wide enough to fight in).
@@ -270,6 +272,7 @@ const FACILITY_MAP = {
     // PORTALS come in pairs. `rect` is the doorway's floor (the alcove's end: stepping into it takes you through), `arrive` a spot of the same room in front of the doorway, where you are put when you come out of the OTHER end,
     // `to` the portal at the other end, `label` what the other end is, shown over the doorway. Each pair also has a connection in `connections` (portal: ...), so the rooms count as joined.
     portals: [
+        ...(typeof SEWER_DUNGEON_MAP !== "undefined" && SEWER_DUNGEON_ON && SEWER_DUNGEON_MAP.portals ? SEWER_DUNGEON_MAP.portals : []),   // THE UNDERGROUND's ways in and out (js/sewerdungeonmap.js): the arena's culvert and the subway's stairs come out there
         { id: "portal_arena_armory", room: "arena", rect: [320, 1090, 340, 1130], arrive: [385, 1110], to: "portal_armory_arena", label: "ARMORY", kind: "door",
           note: "The Armory's steel door onto the arena, in an alcove in the west cave wall just south of the two garage doors." },
         { id: "portal_armory_arena", room: "armory", rect: [200, 930, 240, 950], arrive: [220, 985], to: "portal_arena_armory", label: "ARENA", kind: "door",
@@ -686,6 +689,7 @@ const FACILITY_MAP = {
     // STATIONS: a piece of furniture the player can USE (docs/TUTORIAL.md, phase 4). `prop` is the id of a prop above and `kind` a row of STATION_KINDS in js/stations.js (what it does, who may use it). Each class has one in the
     // rooms it works in: the Armory's locker and the Security Room's console for the Gunslinger, the console in Teleport Room 1 for the Technomancer, a test chamber in the lab for the Mutator.
     stations: [
+        ...(typeof SEWER_DUNGEON_MAP !== "undefined" && SEWER_DUNGEON_ON && SEWER_DUNGEON_MAP.stations ? SEWER_DUNGEON_MAP.stations : []),   // THE UNDERGROUND's stations (js/sewerdungeonmap.js): none since 2026-12-07, its water controls taken out (docs/SEWER-DUNGEON.md §7)
         { id: "st_armory_locker", room: "armory", prop: "armory_locker_b", kind: "weapon_locker" },
         { id: "st_security_console", room: "security_room", prop: "sec_desk", kind: "cctv" },
         { id: "st_tune_bench", room: "teleport_room_1", prop: "console_2", kind: "tune_bench" },

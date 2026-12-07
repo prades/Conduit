@@ -39,6 +39,7 @@ function unitLagPct(a) {
 // Healing, in one place: the health goes up (never past the max) and a green "+n" says so over the unit. Returns what it gave.
 function healUnit(t, amount, source) {
     if (!t || t.dead || !(amount > 0) || !(t.maxHealth > 0)) return 0;
+    if (typeof cardBattleResHeal === "function") amount *= cardBattleResHeal(t);   // (RESONANCE, GREENHOUSE on the field: every heal in the battle +35%, either side's: js/cardbattle.js)
     const before = t.health; t.health = Math.min(t.maxHealth, t.health + amount); const got = t.health - before;
     if (got >= 0.5 && COMBAT.numbers.heal && typeof floatingTexts !== "undefined") { floatingTexts.push({ world: true, x: t.x, y: t.y, text: "+" + Math.round(got), color: "#7dff9a", size: 13, life: 40, vy: -0.035 }); if (typeof battleWordTag === "function") battleWordTag(floatingTexts[floatingTexts.length - 1], t); }   // (a follower's, in a fight, flies out of its card too: js/battleview.js)
     return got;

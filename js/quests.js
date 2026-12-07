@@ -67,8 +67,15 @@ function questSay(text, col) { if (typeof dialogueSay === "function") dialogueSa
 function _questInv(id) { return typeof invCount === "function" ? invCount(id) : 0; }
 function questSamplesHeld() { return { ant: _questInv("toxic_sample"), water: _questInv("sewer_sample") }; }
 function questSamplesReady(Q) { const h = questSamplesHeld(); return !!Q.turnedInAt || (h.ant >= QUEST_PURIFY.samples && h.water >= 1); }
-function questActive(id) { const Q = questState(id); return !!Q.discoveredAt && !(Q.purifiedAt && !Q.closeLeft); }   // under way: discovered, and not yet closed
+// THE OLD SEWERS ARE GONE (THE UNDERGROUND in their place, the owner, 2026-12-07: "Replace for everyone"; the Toxic Queen and the purification dropped from the story, docs/FACILITY-CIRCUIT.md §0):
+// with no room of the quest line's in the map the line is put away, not ended. Nothing of it is under way or on the plate or in QUESTS, nothing of it is marked, its bench has nothing to analyse;
+// what a game already earned by it (questDone) stays earned. (With ?oldsewers, the suites' switch, the old Sewers and the line are as they were.)
+function questLineHere() { return typeof _fp !== "undefined" && !!_fp && !!_fp.F && !!_fp.F.byId && _fp.F.byId.has(QUEST_PURIFY.room); }
+function questActive(id) { const Q = questState(id); return questLineHere() && !!Q.discoveredAt && !(Q.purifiedAt && !Q.closeLeft); }   // under way: discovered, and not yet closed
 function questDone(id) { const Q = questState(id); return !!Q.purifiedAt; }
+// WHAT THE PURIFICATION OPENED, OPEN FROM THE START (the owner, 2026-12-07, THE UNDERGROUND in the old Sewers' place: "Open from the start"): the arena's ant tanks, Series 2, BLOOM's cards and
+// breeding, Side Quest's Player cards (and him in the Lounge) and the ant raids wait for nothing now; with ?oldsewers (the suites' switch) they wait for the purification as before
+function purifyOpen() { return (typeof OLD_SEWERS_ON !== "undefined" && !OLD_SEWERS_ON) || questDone("purify"); }
 
 // THE STEPS, in the tutorial director's shape: the plate shows the first that is not done. (The discovery is not a step: before it the quest is not on the plate at all; it begins at the outfall.)
 const QUEST_STEPS = {
@@ -106,7 +113,7 @@ function questObjective() {
 
 // ── each frame (js/facilitytutorial.js facilityTutorialTick): the discovery, the samples, the cycle ──
 function questTick() {
-    if (typeof _fp === "undefined" || !_fp || !_fp.F || typeof player === "undefined") return;
+    if (typeof _fp === "undefined" || !_fp || !_fp.F || typeof player === "undefined" || !questLineHere()) return;
     const Q = questState("purify"), P = QUEST_PURIFY;
     if (!Q.discoveredAt) {   // THE READING: near the outfall, in the Sewers
         const room = typeof partyRoomAt === "function" ? partyRoomAt(player.x, player.y) : null;
@@ -151,9 +158,10 @@ function questDropFor(p) {
 // ── the stations (js/stations.js STATION_KINDS asks these) ──
 // the bench, in the quest line's order: ANALYSE, then BUY the module; after that, with Side Quest's potion in the pack, it COPIES the potion (the archive's reverse-engineering, js/potion.js: ◆100, a quarter of the effect)
 function _questBenchCopies() { const Q = questState("purify"); return !!Q.moduleAt && typeof potionCopyWanted === "function" && potionCopyWanted(); }
-function questBenchVerb() { const Q = questState("purify"); return !Q.turnedInAt ? "ANALYSE THE SAMPLES" : !Q.moduleAt ? "BUY THE PURIFICATION MODULE ◆" + QUEST_PURIFY.modulePrice : _questBenchCopies() ? potionCopyVerb() : "NOTHING MORE TO ANALYSE"; }
+function questBenchVerb() { const Q = questState("purify"); if (!questLineHere()) return _questBenchCopies() ? potionCopyVerb() : "NOTHING TO ANALYSE"; return !Q.turnedInAt ? "ANALYSE THE SAMPLES" : !Q.moduleAt ? "BUY THE PURIFICATION MODULE ◆" + QUEST_PURIFY.modulePrice : _questBenchCopies() ? potionCopyVerb() : "NOTHING MORE TO ANALYSE"; }
 function questBenchCan() {
     const Q = questState("purify"), P = QUEST_PURIFY;
+    if (!questLineHere()) return _questBenchCopies() ? potionCopyCan() : { ok: false, why: "NOTHING TO ANALYSE", done: true };   // (the old Sewers gone: the line put away, above)
     if (!Q.turnedInAt) {
         if (!Q.discoveredAt) return { ok: false, why: "NOTHING TO ANALYSE YET" };
         const h = questSamplesHeld(); if (h.ant < P.samples || h.water < 1) return { ok: false, why: "IT WANTS " + P.samples + " ANT SAMPLES AND THE WATER SAMPLE · " + Math.min(P.samples, h.ant) + "/" + P.samples + " AND " + Math.min(1, h.water) + "/1" };

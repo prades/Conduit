@@ -65,12 +65,12 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(JSON.stringify(r.drop), JSON.stringify(['repair_kit', true, J('PLAYER_COMBAT.drop.life')]), 'the drop'); same(r.none, null, 'a drop above the chance'); same(r.boss, null, 'a test boss dropped one');
         ok(r.chance > 0 && r.chance < 0.25, 'the chance is not "sometimes": ' + r.chance); same(r.hooked, true, 'a creature\'s death does not ask');
     });
-    check('three spots in the facility (two in the arena, one on the Sewers\' north ledge), each on its room\'s floor; taken, a spot fills again three minutes later; a save does not keep it taken', () => {
+    check('two spots in the facility, in the arena (a third on the old Sewers\' north ledge went with them, 2026-12-07: THE UNDERGROUND in their place), each on its room\'s floor; taken, a spot fills again three minutes later; a save does not keep it taken', () => {
         const r = J(`(function(){ const spots = _fp.items.filter(i => i.fp === 'pickup' && i.items.some(q => q[0] === 'repair_kit') && !i.temp), o = {};
             o.spots = spots.map(i => i.id + ':' + (facilityRoomAt(i.x, i.y, _fp.F) || {}).id + ':' + facilityWalkable(i.x, i.y, _fp.F) + ':' + i.respawn).join();
             const s = spots[0]; playerInv = {}; s.taken = false; __put(s.x, s.y); facilityPickupTick(); o.took = [s.taken, invCount('repair_kit')]; const saved = JSON.parse(JSON.stringify(facilitySaveCollect()));
             o.savedTaken = (saved.taken || []).indexOf(s.id) >= 0; __put(s.x + 20, s.y + 20); frame += s.respawn - 5; facilityPickupTick(); o.early = s.taken; frame += 10; facilityPickupTick(); o.back = s.taken; return o; })()`);
-        same(r.spots, 'pk_kit_arena_n:arena:true:10800,pk_kit_arena_s:arena:true:10800,pk_kit_sewers:sewers:true:10800', 'the spots (room, on the floor, frames until back)');
+        same(r.spots, 'pk_kit_arena_n:arena:true:10800,pk_kit_arena_s:arena:true:10800', 'the spots (room, on the floor, frames until back)');
         same(r.took.join(), 'true,1', 'walking over it'); same(r.savedTaken, false, 'the save keeps it taken'); same(r.early, true, 'back before three minutes'); same(r.back, false, 'not back after three minutes');
     });
     check('a kit on the floor is drawn as itself, a small case with a green plus (its model on the pickups sheet), not the white supply case', () => {

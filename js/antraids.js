@@ -70,7 +70,7 @@ function raidActive() { return raidRaiders().length > 0; }
 // may raids come yet? once the Sewers are found (the owner's answer)
 // NO RAIDS IN THE NEW GAME (the owner, 2026-12-06, asked whether creatures may drain the Crystal: "No, I don't. I think I might just get rid of [raids] too"; then "No raids, Crystal safe"): in the new game
 // (js/crystalpower.js crystalNoEnd) no raid ever starts. The 2D game keeps them.
-function raidsOn() { if (typeof crystalNoEnd === "function" && crystalNoEnd()) return false; const Q = typeof questState === "function" ? questState("purify") : null; return !!(Q && Q.discoveredAt); }
+function raidsOn() { if (typeof crystalNoEnd === "function" && crystalNoEnd()) return false; if (typeof OLD_SEWERS_ON !== "undefined" && !OLD_SEWERS_ON) return true; const Q = typeof questState === "function" ? questState("purify") : null; return !!(Q && Q.discoveredAt); }   /* (open from the start since THE UNDERGROUND: js/quests.js purifyOpen) */
 // each frame (js/facilitytutorial.js facilityTutorialTick): the clock, a raid's start, and the raiders kept on their march
 function raidTick() {
     const R = _raidState(); if (!R) return;

@@ -83,7 +83,7 @@ function measure(w, h) {
 }
 
 async function boot(search, store) {
-    const sb = makeBrowserSandbox(store || {}); sb.location.search = search || '';
+    const sb = makeBrowserSandbox(store || {}); sb.location.search = (search || '') + ((search || '') ? '&' : '?') + 'oldsewers';   /* (THE OLD SEWERS, for the map's counts and their machinery: gone from the game since 2026-12-07, THE UNDERGROUND in their place; the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */
     const context = vm.createContext(sb);
     const run = s => vm.runInContext(s, context);
     const J = s => JSON.parse(run('JSON.stringify(' + s + ')'));

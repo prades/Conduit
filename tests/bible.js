@@ -27,10 +27,14 @@ const unesc = s => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt
 
 // --fix: each number the page shows wrong, rewritten from the code (the same reading as the check below: data-f scales it, the page's own decimals unless the value needs more, its
 // thousands commas and minus sign kept); a word read from the code (a name, the build) replaced whole. Returns the page and what changed.
-function fixNumbers(page, context) {
+// THE OLD SEWERS (gone from the game since 2026-12-07, THE UNDERGROUND in their place: docs/SEWER-DUNGEON.md §7): the page's numbers about them are read from the game with the old Sewers put back
+// (?oldsewers, the suites' switch); every other number from the game as players have it
+const OLD_SEWERS_KEY = /'sewers'|SewerMeasures|portal_sewers_|sewer_|_sewers'/;
+function ctxFor(k, context, old) { return old && OLD_SEWERS_KEY.test(k) ? old : context; }
+function fixNumbers(page, context, old) {
     const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'), changed = [];
     const out = page.replace(/<span class="n" data-k="([^"]+)"( data-f="([^"]+)")?>([^<]*)<\/span>/g, (all, kRaw, fAttr, f, t) => {
-        let v; try { v = vm.runInContext('(' + unesc(kRaw) + ')', context); } catch (e) { return all; }
+        let v; try { v = vm.runInContext('(' + unesc(kRaw) + ')', ctxFor(unesc(kRaw), context, old)); } catch (e) { return all; }
         const text = unesc(t).trim(), head = '<span class="n" data-k="' + kRaw + '"' + (fAttr || '') + '>';
         if (typeof v === 'string') { if (v === text) return all; changed.push(unesc(kRaw) + ': "' + text + '" → "' + v + '"'); return head + esc(v) + '</span>'; }
         if (typeof v !== 'number' || !isFinite(v) || (f && !FORMATS.includes(f))) return all;
@@ -81,8 +85,10 @@ function measure(w, h) {
     group('THE NUMBERS (each one against the code)');
     const context = vm.createContext(makeBrowserSandbox({}));
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    const oldCtx = vm.createContext(makeBrowserSandbox({}, '?oldsewers'));
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), oldCtx, { filename: rel }); } catch (e) {} }
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
-    if (process.argv.includes('--fix')) { const r = fixNumbers(page, context); if (r.changed.length) { page = r.page; fs.writeFileSync(path.join(ROOT, 'bible.html'), page); }
+    if (process.argv.includes('--fix')) { const r = fixNumbers(page, context, oldCtx); if (r.changed.length) { page = r.page; fs.writeFileSync(path.join(ROOT, 'bible.html'), page); }
         console.log('  --fix: ' + r.changed.length + ' number(s) written' + (r.changed.length ? ':\n        ' + r.changed.join('\n        ') : '')); }
     const tags = [...page.matchAll(/<span class="n" data-k="([^"]+)"(?: data-f="([^"]+)")?>([^<]*)<\/span>/g)].map(m => ({ k: unesc(m[1]), f: m[2] || '', t: unesc(m[3]).trim() }));
     check('the page has numbers read from the code, and each one is written the one way the test reads (no other attributes on a number, no tags inside it)', () => {
@@ -91,7 +97,7 @@ function measure(w, h) {
     });
     const wrong = [];
     for (const g of tags) {
-        let v; try { v = vm.runInContext('(' + g.k + ')', context); } catch (e) { wrong.push(g.k + ': the code has no such thing (' + e.message + ')'); continue; }
+        let v; try { v = vm.runInContext('(' + g.k + ')', ctxFor(g.k, context, oldCtx)); } catch (e) { wrong.push(g.k + ': the code has no such thing (' + e.message + ')'); continue; }
         if (typeof v === 'string') { if (v !== g.t) wrong.push(g.k + ' is "' + v + '", the page says "' + g.t + '"'); continue; }
         if (typeof v !== 'number' || !isFinite(v)) { wrong.push(g.k + ' is not a number (' + v + ')'); continue; }
         if (g.f && !FORMATS.includes(g.f)) { wrong.push(g.k + ': data-f="' + g.f + '" is not a format this test knows (' + FORMATS.join(', ') + ')'); continue; }

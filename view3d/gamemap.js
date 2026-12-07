@@ -125,7 +125,8 @@ function view3dRoomRecord(F, R, lab, live) {
   const rec = { id: R, poly: room.poly, bb: room.bb, cells, walls, doors, crystal: obj ? obj.at : null,
     fixtures: (F.fixtures || []).filter(f => f.room === R).map(strip), decor: (F.decor || []).filter(d => d.room === R).map(strip), floor: (F.floors || []).find(f => f.room === R) || null,
     solids: F.solids.filter(s => s.room === R).map(solid), style: G.roomStyle[R] || (R.slice(0, 3) === 'sd_' ? G.roomStyle.sewers || null : R.slice(0, 3) === 'hx_' ? G.roomStyle[R.slice(3)] || G.roomStyle.lab_hallway || null : null) };   // (THE HEXAGON GROUND FLOOR's: the look of today's room of its name, else the hallway's)   // (THE SEWER DUNGEON's rooms: the Sewers' own look in 3D, the damp concrete and the checker plate)
-  if (room.raw && room.raw.hex_floor) rec.hex = true;   // (THE HEXAGON GROUND FLOOR's: its slanted walls built straight, design/style-evolution/live/floor.js)
+  if (room.raw && room.raw.hex_floor) rec.hex = true;
+  if (room.raw && room.raw.hex_tiles) rec.hexTiles = true;   // (THE UNDERGROUND's: the hex tiles over its dressed floor, view3d/sewerdress.js; its walls as traced)   // (THE HEXAGON GROUND FLOOR's: its slanted walls built straight, design/style-evolution/live/floor.js)
   if (lab) rec.label = room.label || R; if (live) rec.base = G.roomHeight(R, F) * G.elevPx;
   if (live && (rec.solids.some(s => s.kind === 'river' || s.kind === 'pool') || rec.decor.some(d => d.kind === 'egg_cluster' || d.kind === 'junk'))) {   // (the Nest's eggs, the dam's junk and its rim, where the 2D puts them: js/facilitysewers.js)
     rec.nest = G.sewerItems(F).filter(it => it.room === R && (it.what === 'egg' || it.what === 'junk' || it.what === 'rim')).map(it => ({ what: it.what, x: it.x, y: it.y, s: it.s, seed: it.seed, u: it.u, w: it.w, half: it.half }));

@@ -87,7 +87,7 @@ function sqPresent() { const S = sqState(); return !!(S && S.appearedAt); }
 function sqAtCrystal() { const S = sqState(); return !!(S && S.appearedAt && S.where === "crystal"); }
 function sqInLounge() { const S = sqState(); return !!(S && S.appearedAt && S.where === "lounge"); }
 // the Sewers done (js/quests.js): he moves up to the Lounge (SIDEQUEST.lounge)
-function sqSewersDone() { return typeof questDone === "function" && !!questDone("purify"); }
+function sqSewersDone() { return typeof purifyOpen === "function" && !!purifyOpen(); }   /* (open from the start since THE UNDERGROUND: js/quests.js purifyOpen) */
 // his face beside SHOP on the CARDS screen (js/cardsui.js _cdTabs): once he has given you his pack in the Lounge
 function sqShopFace() { const S = sqState(); return !!(S && S.gift > 0); }
 // where he is, for a hint (js/quests.js: the install step's): null before he appears
@@ -231,7 +231,7 @@ function sqChoose(yes) {
 // offered; shards only; not on a phone (it has no cards screen yet, as js/cards.js equipRunStart).
 function sqStock() {
     const cards = typeof equipCards === "function" ? Object.values(equipCards()) : [];
-    return (SIDEQUEST.stock || []).filter(s => typeof questDone === "function" && questDone(s.quest)).flatMap(s => cards.filter(c => c.kind === "player" && !c.test && c.kit && c.kit.el === s.el));
+    return (SIDEQUEST.stock || []).filter(s => s.quest === "purify" ? typeof purifyOpen === "function" && purifyOpen() : typeof questDone === "function" && questDone(s.quest)).flatMap(s => cards.filter(c => c.kind === "player" && !c.test && c.kit && c.kit.el === s.el));
 }
 function _sqPhone() { return typeof hudCorners === "function" && !hudCorners(); }
 function _sqNear() { const st = _sqStation(); return !!st && typeof stationDist === "function" && stationDist(st) <= STATION_RANGE + 1.2; }   // (where his line shows: sqDrawOverlay)

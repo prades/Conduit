@@ -127,7 +127,8 @@ else check('the game starts as ever: the switch is off, no three.js, no second c
 });
 
 group('SWITCH ON, in a real browser (software WebGL: its speed here says nothing of an iPad)');
-const ON = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, gl = document.getElementById('view3dCanvas');
+// (with the old Sewers, ?oldsewers, the suites' switch: their 3D look is held here; THE UNDERGROUND took their place in the game on 2026-12-07, its 3D in tests/underground.js)
+const ON = realPage('dev&engine=3d&oldsewers', RUN(SETUP + `var V = VIEW3D.view, gl = document.getElementById('view3dCanvas');
   put(13, 19); step(3);
   out.three = typeof THREE !== 'undefined' && THREE.REVISION; out.showing = VIEW3D.showing; out.shown = VIEW3D.shown; out.display = gl && gl.style.display; out.alpha = ctx.getContextAttributes().alpha;
   var d = ctx.getImageData(40, 300, 1, 1).data; out.clear = d[3];
