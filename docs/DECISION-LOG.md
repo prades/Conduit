@@ -4554,10 +4554,18 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Affected: `js/cardbattle.js` (`_CB_LIQUID`), `game.html` (`.cb-liquid`), `CARD-READABILITY.md` §4.4.
 - Status: **Implemented** and checked by `tests/cardbattle.js`; not seen on a real iPad.
 
-## DECISION: TEAM cards, the cube's cards for the whole squad (2026-12-07, recorded on branch `claude/friendly-thompson-w581x0`; nothing built)
+## DECISION: TEAM cards, the cube's cards for the whole squad (2026-12-07, recorded on branch `claude/friendly-thompson-w581x0`; built in `2026-11-17iw`)
 - Context: the owner, 2026-12-07: "Okay, so I thought about a new type of card. It would be called like a team card, and it would affect the entire team."
 - Decision (the owner's, two question boxes): a card type of its own; **the cube plays it**; **from your deck**, dealt into the hand; **once, right away**; it **shields the team** (every follower blocks the next blow that comes at it) or **gives the squad energy**; **paid with energy, as tactic cards are, by any energy cards in the hand**; **no limit**, apart from the cube's one action a round. Passed over: a follower plays it; this round, a few turns or the whole battle; healing, stronger attacks, Instinct; extra energy or Instinct as the cost; a class option; one a round; less damage until its next turn, shield points; its own element, the followers' energy.
 - Answered next (a third question box): **the blocked blow does no damage** ("No damage", over half as BLOCK); **HOLD THE LINE (3) and POWER SHARE (2) kept as drafted** (offered: HOLD THE LINE at 2, POWER SHARE at 3).
-- The agent's, provisional: a shield waits until your next round; the stronger of a shield and a follower's own guard counts; the energy is each follower's own element, as RESTORE's; no element, so no Instinct; not refundable; the first two cards (HOLD THE LINE 3, POWER SHARE 2).
+- The agent's, provisional: a shield waits until your next round; it stops a blow from an enemy striker only (not a tick, not your own side); it takes the first blow before a follower's own guard, which is kept for the blows after (corrected at the build from "the stronger counts"); the hand pays with an element none of yours has first; the energy is each follower's own element, as RESTORE's; no element, so no Instinct; not refundable; the first two cards (HOLD THE LINE 3, POWER SHARE 2).
 - Affected (to build): `js/decks.js`, `js/cardbattle.js`, the fan, the card face; `TEAM-CARDS.md`, `INSTINCT-BATTLES.md` §9.28, `OPEN-QUESTIONS.md` §2-team, `FACILITY-CIRCUIT.md` §4.
-- Status: Designed (the rules and the first two cards); nothing built.
+- Status: **Implemented and verified** in `2026-11-17iw` (the owner, 2026-12-07: "Build team cards"; `tests/cardbattle.js` TEAM CARDS, `tests/cardfan.js` TEAM CARDS in the fan). The robots' side not built (`FACILITY-CIRCUIT.md` §4).
+
+## DECISION: the NEUTRAL energy card (2026-12-07, recorded on branch `claude/friendly-thompson-w581x0`; nothing built)
+- Context: the owner, 2026-12-07: "I guess it's inevitable we'll make a neutral energy card, and we'll give the starter deck a full of them, and we'll give them to the neutral followers as well."
+- Decision (the owner's, a question box): a NEUTRAL energy card **pays any cost, but not an element's own card** (the cost-3 rule); it **cannot evolve** a follower; a follower with no element **has NEUTRAL as its own element** in a battle (kept on it, the +10%, POWER SHARE and RESTORE give it), and **the game calls it NEUTRAL**, not NO ELEMENT; **the starter deck's energy is NEUTRAL**. TEAM cards finished first.
+- Passed over: a wild card that pays everything; only neutral followers may spend it; a NEUTRAL card that evolves (to any element, or to a neutral form); keeping the name NO ELEMENT; kept on them with no +10%.
+- Affected (to build): `js/config.js` (the element table), `js/energy.js`, `js/cardbattle.js` (paying, keeping, the cost-3 rule), `js/decks.js`, the evolve screen, the words; `INSTINCT-BATTLES.md` §9.29, `ENERGY-CARDS.md`, `FACILITY-CIRCUIT.md` §2.10, `OPEN-QUESTIONS.md` §2-neutral.
+- Status: Designed; nothing built.
+

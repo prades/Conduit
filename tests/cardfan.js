@@ -226,7 +226,7 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
     var b = Q('#cbFan .cf-reset'), pl = b && b.closest('.cf-chip');
     if (b && pl) { var br = b.getBoundingClientRect(), pr = pl.getBoundingClientRect(), mid = (br.top + br.bottom) / 2; out.side = br.left >= pr.right - 2 && mid > pr.top && mid < pr.bottom; out.size = Math.round(br.width) + 'x' + Math.round(br.height);
       out.icon = !!b.querySelector('svg') && b.textContent.trim() === ''; out.bright = getComputedStyle(b).opacity === '1' && (!pl.matches('.held, .done') || getComputedStyle(pl.querySelector('.cf-w')).opacity === '0.6');
-      _cb.en.hand = ['fire', 'ice', 'fire', 'ice', 'fire']; _cb.tc.hand = ['heavy_blow', 'focus', 'seep', 'block', 'rally', 'cover']; _cb.popPick = player; if (typeof _cf !== 'undefined' && _cf) _cf.key = ''; step(1); cardBattleScreen();
+      _cb.en.hand = ['fire', 'ice', 'fire', 'ice', 'fire']; _cb.tc.hand = ['heavy_blow', 'focus', 'seep', 'block', 'rally', 'cover']; _cb.popPick = player; step(1); cardBattleScreen();
       var c0 = QA('#cbFan .cf-card')[0], b2 = Q('#cbFan .cf-reset'); out.clear = !!c0 && !!b2 && c0.getBoundingClientRect().left >= b2.getBoundingClientRect().left - 8;
       ptr('pointerdown', [0, 0], b2); b2.click(); step(1); cardBattleScreen(); out.after = [_cb.orders.length, sq.indexOf(_cb.popPick), ic(), (typeof _cbDrag !== 'undefined' && !!_cbDrag)].join('|'); }
     cardBattlePlay(f1, 'basic', null, a); out.end = cardBattleEndTurn(); step(1); cardBattleScreen(); out.playing = ic();`));
@@ -238,6 +238,26 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
         same(RS.clear, true, 'the hand\'s first card starts right of the icon');
         same(RS.after, '0|' + (1 % RS.n) + '||false', 'tapped: its order taken back, it shown, no icon left, nothing lifted');
         same(RS.end, true, 'END TURN'); same(RS.playing, '', 'no icon while the orders play out');
+    });
+
+    // TEAM CARDS (docs/TEAM-CARDS.md; the owner, 2026-12-07): in your hand as cards with a TEAM band; picked up, every follower lit; let go over the fight, the cube plays it
+    const TM = realPage('dev&testchamber&engine=3d&battles=cards&instinct', BATTLE(`
+    _cb.en.hand = ['ice', 'water', 'fire']; _cb.tc.hand = ['hold_the_line', 'power_share']; _cb.popPick = player; step(2); cardBattleScreen();
+    var sq = _cbSquad().filter(_cbAlive), nm = function (L) { return L.filter(function (u) { return sq.indexOf(u) >= 0; }).length; };
+    out.n = sq.length; out.ps = (card('power_share') && card('power_share').querySelector('.cf-st') || {}).textContent || ''; out.cards = QA('#cbFan .cf-card').map(function (c) { return c.dataset.kind + ':' + (c.dataset.id || '') + (c.classList.contains('ready') ? '+' : '-'); }).join(' ');
+    var t = card('hold_the_line'), band = t && t.querySelector('.cd-ctype'); out.band = band ? band.textContent + '|' + getComputedStyle(band).backgroundColor : 'none'; out.st = (t && t.querySelector('.cf-st') || {}).textContent || '';
+    var at = mid(t); ptr('pointerdown', at, t); for (var k = 1; k <= 6; k++) ptr('pointermove', [at[0], at[1] - 50 * k]); out.lit = nm(cardAuraUpdate(true)); out.tell = (document.querySelector('.cb-tell') || {}).textContent || '';
+    ptr('pointerup', [at[0], at[1] - 300]); step(1); cardBattleScreen();
+    out.played = sq.map(function (u) { return !!u._cbTeamShield; }).join() + '|' + _cb.en.hand.join() + '|' + _cb.tc.hand.join() + '|' + (_cb.say ? _cb.say.text : '');
+    out.marks = cardBattleStateMarks().filter(function (m) { return m.kind === 'shield' && m.mine; }).length;
+    out.after = QA('#cbFan .cf-card').map(function (c) { return c.dataset.kind + ':' + (c.dataset.id || '') + (c.classList.contains('ready') ? '+' : '-'); }).join(' ');`));
+    if (TM) check('TEAM CARDS in the fan (docs/TEAM-CARDS.md): in your hand with a TEAM band in its colour; HOLD THE LINE picked up lights every follower and says so; let go over the fight, the cube plays it: every follower shielded, three energy cards of your hand spent, the card gone; POWER SHARE, with a squad of no element, says why it waits; then waits for energy', () => {
+        same(TM.threw, undefined, 'threw'); same((TM.errs || []).length, 0, 'page errors: ' + (TM.errs || []).join(' | ')); ok(TM.n >= 2, 'a squad of ' + TM.n);
+        same(TM.cards, 'energy:ice+ energy:water+ energy:fire+ team:hold_the_line+ team:power_share-', 'the hand: three energy cards and the two TEAM cards; POWER SHARE not ready');
+        same(TM.band, 'TEAM|rgb(92, 242, 166)', 'its band'); same(TM.ps, 'NO FOLLOWER HAS AN ELEMENT', 'the test chamber\'s squad has no element: POWER SHARE would give nothing (as RESTORE: an elementless follower gains none)'); same(TM.st, '3 FROM YOUR HAND', 'what it costs');
+        same(TM.lit, TM.n, 'picked up: every follower lit'); same(TM.tell, 'HOLD THE LINE · EVERY FOLLOWER SHIELDED', 'what letting it go does');
+        same(TM.played, Array(TM.n).fill('true').join() + '||power_share|YOU · HOLD THE LINE · ' + TM.n + ' FOLLOWERS SHIELDED', 'played by the cube: each shielded, the hand\'s energy spent, the card gone');
+        same(TM.marks, TM.n, 'a shield on each body'); same(TM.after, 'team:power_share-', 'POWER SHARE waits for energy in the hand');
     });
 
     console.log('\n' + (failures ? failures + ' FAILED' : 'all passed'));

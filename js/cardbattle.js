@@ -775,7 +775,7 @@ const CARD_BATTLE_BLOCK = { col: "#8fe3ff" };
 CARD_BATTLE.foeBlock = { on: true, chance: { tank: 0.35, striker: 0.15, scout: 0.1, worker: 0.1 }, other: 0.12 };
 function _cbFoeBlocks(a) { const B = CARD_BATTLE.foeBlock; if (!B.on || !a || a.isBoss || a.bodyR > 0) return false; const p = (B.chance[a.className] !== undefined ? B.chance[a.className] : B.other) - (typeof cubeFoeRollCut === "function" ? cubeFoeRollCut(a) : 0); return p > 0 && _cbRnd() < p; }   // (HOUSE EDGE, the Gambler's option: less likely this round, js/cubeoptions.js)
 function _cbFoeBlockClear() { for (const a of _cb.foes || []) if (a) a._cbBlock = false; }
-function _cbBlockClear(round) { if (typeof followers === "undefined" || !followers) return; for (const f of followers) if (f) { const braced = !!round && f._cbBraceUntil > _cb.round; if (f._cbBlock && !braced) f._cbBlock = false; if (!braced) f._cbBraceUntil = 0; f._cbBast = false; f._cbBastN = 0; f._cbIntercept = 0; f._cbHalf = 0; f._cbSmoke = false; f._cbFirm = false; f._cbPerfect = false; f._cbBrand = false; f._cbCounter = false; f._cbCover = false; f._cbExtra = 0; f._cbFree2 = 0; f._cbStunLost = false; if (!f._cbModHold) f._cbMod = null; } const c = typeof partyClone === "function" ? partyClone() : null; if (c) c._cbBlock = false; }   // (a tactic attack card placed and not yet struck with stays, step 5; a second action point and DOUBLE TIME's free second order end with the round)
+function _cbBlockClear(round) { if (typeof followers === "undefined" || !followers) return; for (const f of followers) if (f) { const braced = !!round && f._cbBraceUntil > _cb.round; if (f._cbBlock && !braced) f._cbBlock = false; if (!braced) f._cbBraceUntil = 0; f._cbBast = false; f._cbBastN = 0; f._cbTeamShield = false; f._cbIntercept = 0; f._cbHalf = 0; f._cbSmoke = false; f._cbFirm = false; f._cbPerfect = false; f._cbBrand = false; f._cbCounter = false; f._cbCover = false; f._cbExtra = 0; f._cbFree2 = 0; f._cbStunLost = false; if (!f._cbModHold) f._cbMod = null; } const c = typeof partyClone === "function" ? partyClone() : null; if (c) { c._cbBlock = false; c._cbTeamShield = false; } }   // (a tactic attack card placed and not yet struck with stays, step 5; a second action point and DOUBLE TIME's free second order end with the round)
 // is `a` one of yours in the card battle that is on (the battle plays its turns: the real-time tactics, js/npc.js followerTactic, leave it alone)?
 function cardBattleSquadHeld(a) { return cardBattleActive() && _cbMine(a); }
 // DRAWN (§2.48: the owner kept SWEET SCENT's, SHELL GUARD's and ROTTEN DECOY's draws as their cards' own): a creature a card of yours drew (`_scentBy`, for the draw's time in turns, §2.52) goes
@@ -990,11 +990,12 @@ const _CB_CORNERS = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
 //   a SHIELD   a hologram plate in front of a creature that blocks, on the side its nearest opponent is: yours blue (PERFECT BLOCK white, two rims; COUNTER gold), an enemy's red
 //   an AURA    rings rising round a follower that is charging an attack, in its colour, a pip over it for each turn left; and round a FOCUSED one, gold, no pips
 // cardBattleStateMarks is the list (the tests read it); _cbStateDraw paints it. The look and its sizes are the agent's.
-const CARD_STATE_MARKS = { shield: "#4fd8ff", perfect: "#eaffff", counter: "#ffe733", foe: "#ff6a4a", focus: "#ffe733" };
+const CARD_STATE_MARKS = { shield: "#4fd8ff", perfect: "#eaffff", counter: "#ffe733", foe: "#ff6a4a", focus: "#ffe733", team: "#5cf2a6" };   // (team: HOLD THE LINE's shield, CARD_BATTLE_TEAM's colour)
 function cardBattleStateMarks() {
     const out = []; if (_cb.phase !== "on") return out;
     for (const f of _cbSquad()) { if (!f || f.dead || !(f.health > 0) || _cb.out.has(f)) continue;
         if (f._cbBlock) out.push({ u: f, kind: "shield", col: f._cbPerfect ? CARD_STATE_MARKS.perfect : f._cbCounter ? CARD_STATE_MARKS.counter : CARD_STATE_MARKS.shield, perfect: !!f._cbPerfect, mine: true });
+        else if (f._cbTeamShield) out.push({ u: f, kind: "shield", col: CARD_STATE_MARKS.team, perfect: true, mine: true });   // (HOLD THE LINE: its next enemy hit nothing)
         const c = _cb.charge.get(f); if (c) out.push({ u: f, kind: "aura", col: _cbCol(f), left: Math.max(0, c.left), mine: true });
         else if (f._cbFocus > 1 || _cbStalkOn(f)) out.push({ u: f, kind: "aura", col: CARD_STATE_MARKS.focus, left: 0, mine: true }); }   // (STALK too: a bonus waiting on its next hit, THE PLAYTEST)
     for (const a of _cb.foes) if (_cbFoeOk(a) && a._cbBlock) out.push({ u: a, kind: "shield", col: CARD_STATE_MARKS.foe, perfect: false, mine: false });
@@ -1395,6 +1396,7 @@ function _cbFlaskTick(T, f0) {
 function cardBattlePlay(f, kind, id, target, fire) {
     const T0 = _cb.turn, dropped = target; if (!cardBattleActive() || !T0 || T0.who !== "you") return false;
     if (kind === "shuffle" && cardBattleDeckOn() && !_cb.playing) return cardBattleShuffle();   // (SHUFFLE: nobody's card, whoever it was dropped on or dragged from)
+    if ((kind === "team" || (kind === "chance" && CARD_CHANCE[id] && CARD_CHANCE[id].team)) && cardBattleDeckOn() && !_cb.playing) return cardBattleTeam(id);   // (A TEAM CARD: the cube's, whoever it was dropped on)
     if (typeof player !== "undefined" && f === player && kind === "option") return typeof cubeOptionPlay === "function" ? cubeOptionPlay(id, target) : false;   // (THE CUBE'S OPTIONS: at any time in your round, once a round)
     if (typeof player !== "undefined" && f === player) return _cbYouPlay(kind, target, id);   // (THE GUNSLINGER'S TURN, §2.66: SHOOT or HOLD FIRE)
     if (kind === "chance" && cardBattleDeckOn() && !_cb.playing) return _cbTcPlace(f, id, target);   // (A TACTIC CARD FROM THE HAND, step 5: placed at once, free of the action point; an attack card the twist on its next basic hit)
@@ -1918,6 +1920,10 @@ const CARD_CHANCE = {
     restore:       { name: "RESTORE", tc: 5, el: "blossom", role: null, cost: 2, self: true, now: true, restore: 0.1, tgt: "Every ally", shape: "all", face: "Each heals {{10%}} of its health and gains {{1}} energy of its own element." },
     stand_firm:    { name: "STAND FIRM", tc: 5, el: "blossom", role: null, cost: 2, self: true, now: true, firm: true, tgt: "Most hurt ally", shape: "one", face: "Till its next turn, that ally cannot fall below {{1}} health." },
     bloom_burst:   { name: "BLOOM BURST", tc: 5, el: "blossom", role: null, cost: 2, attack: true, mult: 1, bloom: 0.1, tgt: "One of its attacks", shape: "attack", face: "<<That attack:>> every ally beside each enemy hit heals {{10%}} of its health." },
+    // TEAM CARDS (the owner, 2026-12-07, docs/TEAM-CARDS.md: "a team card [...] would affect the entire team"; the two approved as drafted, "Keep as drafted"): played by the cube, never a follower
+    // (cardBattleTeam), from the hand, paid by any energy cards in the hand, as many a round as it pays for; once, right away, on every follower of yours standing. No element, no class
+    hold_the_line: { name: "HOLD THE LINE", team: true, role: null, cost: 3, teamShield: true, tgt: "Every follower", shape: "all", face: "The next enemy hit on each does {{nothing}}. Till your next round." },
+    power_share:   { name: "POWER SHARE", team: true, role: null, cost: 2, teamEnergy: 1, tgt: "Every follower", shape: "all", face: "Each gains {{1}} energy of its own element." },
 };
 // THE CARD FACE'S WORDS (docs/CARD-READABILITY.md §9 step 2, build 2026-11-17iu; the owner, 2026-12-07: "Step 2"): each card's `face` is its effect in the face's markup ([[KEYWORD]], {{number}}, <<when:>>:
 // js/cardface.js), `tgt` and `shape` its target zone; `fx`, the same words plain, is made from it here for every screen that shows a card's words as text (the battle's hand, the log, the shop's search)
@@ -1926,7 +1932,7 @@ CARD_BATTLE.chance = true;
 if (typeof cardIconDeckKeys === "function") cardIconDeckKeys(["block"].concat(Object.keys(CARD_CHANCE)));   // (a dealt tactic card's slab shows its card's symbol: js/cardicons.js; the cards are known here, after js/decks.js)
 // what the pop-up says of a follower beside its level (docs/DEALT-CARDS.md §4.7): what a card has left on it (a guard card's twist, COVER, FOCUS, BRACED) and the TACTIC cards it wears, by name
 function _cbStateWords(f) {
-    let s = (f._cbPerfect ? " · PERFECT BLOCK" : "") + (f._cbCounter ? " · COUNTER" : "") + (f._cbCover ? " · COVERING" : "") + (f._cbFocus > 1 ? " · FOCUSED" : "") + (f._braced ? " · BRACED" : "")
+    let s = (f._cbPerfect ? " · PERFECT BLOCK" : "") + (f._cbTeamShield ? " · SHIELDED" : "") + (f._cbCounter ? " · COUNTER" : "") + (f._cbCover ? " · COVERING" : "") + (f._cbFocus > 1 ? " · FOCUSED" : "") + (f._braced ? " · BRACED" : "")
         + (f._cbModHold && f._cbMod ? " · " + f._cbMod.name + " ON ITS NEXT BASIC HIT" : "") + (f._cbMods && f._cbMods.length ? f._cbMods.map(m => " · " + m.C.name + " ON ITS " + (m.on === "basic" ? "NEXT BASIC HIT" : _CB_ON_WORDS[m.on])).join("") : "") + (f._cbVirulent > 0 ? " · VIRULENT " + f._cbVirulent + (f._cbVirulent === 1 ? " TURN" : " TURNS") : "") + (f._cbExtra > 0 ? " · A SECOND ACTION" : "") + (f._cbFree2 > 0 ? " · ITS SECOND ORDER FREE" : "")
         + (f._cbIntercept > 0 ? " · INTERCEPTING" : "") + (f._cbBraceUntil > _cb.round ? " · BRACED TILL NEXT ROUND'S END" : "") + (f._cbBastN > 0 ? " · BASTION" : "") + (f._cbHalf > 0 ? " · SHIELD WALL" : "") + (f._cbSmoke ? " · IN SMOKE" : "") + (f._cbFirm ? " · STANDS FIRM" : "") + (f._cbCap > 0 ? " · NEXT SECONDARY 1 LESS" : "") + (_cbStalkOn(f) ? " · STALKING" : "");   // (THE NEXT SET)   // (step 5's tactic cards on it)
     if (Array.isArray(f.cards) && typeof equipCard === "function") { const n = []; for (const id of f.cards) { const c = id ? equipCard(id) : null; if (c && c.tactic && n.indexOf(c.name) < 0) n.push(c.name); } if (n.length) s += " · " + n.join(" + "); }
@@ -2024,10 +2030,64 @@ function cardBattleShuffle() {
     if (typeof floatingTexts !== "undefined" && typeof player !== "undefined" && player) floatingTexts.push({ world: true, x: player.x, y: player.y, text: "SHUFFLE", color: "#ffe733", size: 13, life: 50, vy: -0.04 });
     _cbRefresh(); return true;
 }
+// TEAM CARDS, THE CUBE'S (the owner, 2026-12-07, docs/TEAM-CARDS.md: "The cube (you)", "In your deck", "Once, right away", "Shield the team", "Squad gets energy", "Block the next hit",
+// "No damage", "Energy, like now", "Any energy in hand", "No limit"): a TEAM card of the hand is let go anywhere over the fight in your round, and the cube plays it at once on every follower of
+// yours standing. It is paid by the hand's energy cards, of any element; it is not the cube's option of the round, and any number may be played. HOLD THE LINE: each one's next enemy hit does
+// nothing (cardBattleTeamShield); POWER SHARE: each gains 1 energy of its own element, made as RESTORE's is. A card that would do nothing is refused with its reason and costs nothing.
+// THE AGENT'S, PROVISIONAL: the shield waits till your next round begins (_cbBlockClear); a poison or burn tick, or a hit of your own side, is not a blow and leaves it; the hand's cards of an
+// element none of yours is are paid first, then from the left; a follower with no element gains none; it cannot be taken back; it earns no Instinct (it has no element); the colour.
+const CARD_BATTLE_TEAM = { col: "#5cf2a6" };
+function _cbTeamWho(C) {   // the followers a TEAM card would act on
+    if (!C) return []; const sq = _cbSquad().filter(_cbAlive);
+    if (C.teamShield) return sq.filter(g => !g._cbTeamShield);
+    if (C.teamEnergy) return sq.filter(g => !!g.element && typeof energyElementOk === "function" && energyElementOk(g.element));
+    return sq;
+}
+function _cbTeamWhy(id) {   // why a TEAM card cannot be played now ("" when it can)
+    const C = CARD_CHANCE[id]; if (!C || !C.team) return "NOT A TEAM CARD"; const n = typeof tacticCost === "function" ? tacticCost(id) : C.cost || 0, have = _cb.en ? _cb.en.hand.length : 0;
+    if (n > have) return "NEEDS " + n + " ENERGY IN YOUR HAND \u00b7 HAS " + have;
+    if (!_cbTeamWho(C).length) return C.teamShield ? "EVERY FOLLOWER IS SHIELDED" : C.teamEnergy ? "NO FOLLOWER HAS AN ELEMENT" : "NO FOLLOWER STANDS";
+    return "";
+}
+function _cbTeamCard(id, col) {   // a TEAM card of the hand as a column shows it: ready in your round when the hand pays for it and it would do something
+    const C = CARD_CHANCE[id], n = typeof tacticCost === "function" ? tacticCost(id) : C.cost || 0, you = !!_cb.turn && _cb.turn.who === "you" && !_cb.playing, why = you ? _cbTeamWhy(id) : "";
+    const c = { kind: "team", id, hand: true, tag: "TEAM", ttype: "team", name: C.name, fx: C.fx, ready: you && !why, turns: 0, col, cost: n, el: null };
+    if (why) { c.why = why; c.st = /^NEEDS/.test(why) ? (_cb.en ? _cb.en.hand.length : 0) + "/" + n + " IN YOUR HAND" : why; } else c.st = n ? n + " FROM YOUR HAND" : "FREE";
+    return c;
+}
+function _cbTeamPay(n) {   // n energy cards from the hand, to the used pile: an element none of yours is first, then from the left
+    const E = _cb.en, mine = new Set(_cbSquad().filter(_cbAlive).map(g => g.element)), at = E.hand.map((el, i) => i).sort((i, j) => (mine.has(E.hand[i]) ? 1 : 0) - (mine.has(E.hand[j]) ? 1 : 0) || i - j).slice(0, n);
+    const paid = at.map(i => E.hand[i]); for (const i of at.slice().sort((a, b) => b - a)) E.hand.splice(i, 1); for (const el of paid) E.used.push(el); return paid;
+}
+function cardBattleTeam(id) {   // the cube plays a TEAM card of the hand: true when played
+    const C = CARD_CHANCE[id], T0 = _cb.turn, say = w => { _cb.say = { text: "YOU \u00b7 " + (C ? C.name : "TEAM") + " \u00b7 " + w, until: _cbF() + 120 }; _cbRefresh(); return false; };
+    if (!C || !C.team || !cardBattleDeckOn() || !cardBattleActive() || !T0 || T0.who !== "you" || _cb.playing) return false;
+    if (_cb.tc.hand.indexOf(id) < 0) return say("NOT IN THE HAND");
+    const why = _cbTeamWhy(id); if (why) return say(why);
+    const who = _cbTeamWho(C); _cbTcSpend(id); _cbTeamPay(typeof tacticCost === "function" ? tacticCost(id) : C.cost || 0); let what = "";
+    if (C.teamShield) { for (const g of who) g._cbTeamShield = true; what = who.length + (who.length === 1 ? " FOLLOWER" : " FOLLOWERS") + " SHIELDED"; }
+    else if (C.teamEnergy) { let k = 0; for (const g of who) for (let i = 0; i < C.teamEnergy; i++) if (_cbEnMake(g, g.element)) k++; what = k + " ENERGY GAINED"; }
+    for (const g of who) { if (typeof elementEffects !== "undefined") elementEffects.push({ type: "ring", x: g.x, y: g.y, radius: 0.8, color: CARD_BATTLE_TEAM.col, life: 30 });
+        if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: g.x, y: g.y, text: C.teamShield ? "SHIELDED" : "+" + C.teamEnergy + " ENERGY", color: CARD_BATTLE_TEAM.col, size: 13, life: 50, vy: -0.04 }); }
+    _cb.say = { text: "YOU \u00b7 " + C.name + " \u00b7 " + what, until: _cbF() + 120 }; _cbLogAdd("YOU \u00b7 " + C.name + " \u00b7 " + what, "tactic", C.fx ? { fx: C.fx } : null);
+    if (typeof player !== "undefined" && player) cardBattleTacticPop(player, id);
+    _cbRefresh(); return true;
+}
+function cardBattleTeamTell(id) {   // what letting a TEAM card go over the fight would do (cardBattlePreview)
+    const C = CARD_CHANCE[id]; if (!C || !C.team) return null; const why = _cbTeamWhy(id);
+    return why ? { text: why, ok: "no" } : { text: C.name + " \u00b7 " + (C.teamShield ? "EVERY FOLLOWER SHIELDED" : "EVERY FOLLOWER +" + C.teamEnergy + " ENERGY"), ok: "now" };
+}
+// HOLD THE LINE on a blow (js/helpers.js applyDamage): a hit on one of yours that holds its shield, from anything not of your side, does nothing, and the shield is gone. True when it was stopped
+function cardBattleTeamShield(target, source, amount) {
+    if (!target || !target._cbTeamShield || !(amount > 0) || !source || source === target || _cbMine(source)) return false;
+    target._cbTeamShield = false; if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: target.x, y: target.y, text: "HOLD THE LINE", color: CARD_BATTLE_TEAM.col, size: 13, life: 50, vy: -0.04 });
+    _cbRefresh(); return true;
+}
 function _cbOrder(f, kind, id, target) {   // a card dropped in your round: held on its follower
     const say = w => { _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 " + w, until: _cbF() + 120 }; _cbRefresh(); return false; };
     if (!f || f.dead || !(f.health > 0) || _cbSquad().indexOf(f) < 0) return false;
     if (kind === "shuffle" && cardBattleDeckOn()) return cardBattleShuffle();   // (SHUFFLE: nobody's card, played at once)
+    if ((kind === "team" || (kind === "chance" && CARD_CHANCE[id] && CARD_CHANCE[id].team)) && cardBattleDeckOn()) return cardBattleTeam(id);   // (A TEAM CARD: the cube's, played at once)
     if (_cb.acted.has(f) && f._cbSpeedPt && _cbIsAttack(kind) && !(f._cbExtra > 1) && !(_cb.instAp > 0) && _cb.orders.some(o => o.f === f && _cbIsAttack(o.kind))) return say("ONE ATTACK A TURN \u00b7 ITS SECOND POINT MOVES, BLOCKS OR PLAYS A TACTIC CARD");   // (SPEED: a FAST one's second point is never a second attack)
     if (_cb.acted.has(f)) { if (!_cbSecondOk(f)) return say(_cbTurnSay(f)); }   // (FOCUS IS ITS TURN: the playtest, docs/TACTIC-PLAYTEST.md) (one action point a turn, §2.15; a second one, ADRENALINE or DOUBLE TIME, step 5: spent as the order is given, below)
     if (CARD_BATTLE.typed && kind !== "shuffle") { const W = _cbModsWaiting(f), k = Object.keys(W).find(q => q !== kind); if (k && !W[kind] && _cbLastThing(f)) return say(_cbModsSay(W, k)); }   // (THE PLAYTEST: its last thing would leave the MODIFY cards on another attack to waste)
@@ -2234,7 +2294,7 @@ function _cbEnHandHTML(f) {   // the hand of energy cards, in the column (dragge
     const en = '<div class="cb-enh"><i class="cb-enl">ENERGY</i>' + (E.hand.length ? E.hand.map(el => '<div class="cb-card cb-en' + (yours ? " ready" : " wait") + '" data-kind="energy" data-id="' + _cbEsc(el) + '" style="--k:' + col(el) + '" title="' + _cbEsc(lab(el)) + ' ENERGY: drop it on one of yours">' + (typeof energyGlyph === "function" ? energyGlyph("energy") : "") + '<b>' + _cbEsc(lab(el)) + '</b></div>').join("") : '<i class="cb-enn">NONE IN HAND</i>') + (cardBattleDeckOn() ? '<i class="cb-enn cb-left">' + E.pool.length + ' IN THE DECK</i>' : "") + '</div>';
     if (!cardBattleDeckOn()) return en;
     // THE DECK: the hand's tactic cards, a chip each (dragged onto an enemy, the one shown plays it; onto one of yours, that one does), and what the deck still holds
-    const T = _cb.tc, isYou = typeof player !== "undefined" && !!player && f === player, kcol = c => c.el ? col(c.el) : c.kind === "block" ? CARD_BATTLE_BLOCK.col : "#ffe733";
+    const T = _cb.tc, isYou = typeof player !== "undefined" && !!player && f === player, kcol = c => c.el ? col(c.el) : c.kind === "block" ? CARD_BATTLE_BLOCK.col : c.kind === "team" ? CARD_BATTLE_TEAM.col : "#ffe733";
     let cards;   // (in your own column, rule 13a: each card as the follower who can play it reads it; none can, as one of its class reads it, else as the first does)
     if (isYou) { const per = _cbSquad().filter(_cbAlive).map(g => cardBattleCards(g).filter(c => c.hand)); cards = per.length ? per[0].map((c, i) => per.map(h => h[i]).filter(x => x && x.ready).sort((a, b) => (a.cost || 0) - (b.cost || 0))[0] || per.map(h => h[i]).find(x => x && x.why && !/'S CARD$/.test(x.why)) || c) : []; }
     else cards = f && _cbAlive(f) ? cardBattleCards(f).filter(c => c.hand) : [];
@@ -2298,6 +2358,7 @@ function _cbDeckCards(f, all) {   // its cards with the deck: its own (no BLOCK 
         let c;
         if (id === "block") { if (!blockCard) continue; c = Object.assign({}, blockCard, { hand: true, ready: !acted && yours, cost: 0 }); }
         else if (id === "shuffle") c = { kind: "shuffle", id: null, hand: true, tag: TACTIC_SHUFFLE.tag, name: TACTIC_SHUFFLE.name, fx: TACTIC_SHUFFLE.fx, ready: !_cb.youActed && yours, turns: 0, col, cost: 0 };   // (the cube's option, once a round)
+        else if (CARD_CHANCE[id] && CARD_CHANCE[id].team) c = _cbTeamCard(id, col);   // (A TEAM CARD: the cube's, the same in every column)
         else { c = _cbChanceCard(f, id, false); if (!c) continue; c.hand = true; c.ready = yours && !_cb.playing; const C = CARD_CHANCE[id]; c.el = typeof tacticElement === "function" ? tacticElement(id) : null; c.cost = cardBattleCost(f, "chance", id);   // (a tactic card spends no action point, step 5: ready whether or not it has its order; its cost is this follower's: a CLASS CARD free on its class, one more on another)
             if (C.role && C.role !== role && !(typeof tacticClassCard === "function" && tacticClassCard(id))) { c.ready = false; c.why = "A " + (typeof roleLabel === "function" ? roleLabel(C.role) : String(C.role).toUpperCase()) + "'S CARD"; c.st = c.why; }
             else if (C.elOnly && f.element !== C.elOnly) { c.ready = false; c.why = "A " + (typeof energyLabel === "function" ? energyLabel(C.elOnly) : String(C.elOnly).toUpperCase()) + " FOLLOWER'S CARD"; c.st = c.why; }
@@ -2408,6 +2469,7 @@ function cardBattleCharged(f) {
     if (f._cbVirulent > 0) out.push({ tag: "VIRULENT " + f._cbVirulent, line: "VIRULENT: HITS POISON \u00b7 " + f._cbVirulent + (f._cbVirulent === 1 ? " TURN" : " TURNS") });
     if (f._cbBlock && f._cbBraceUntil > 0 && f._cbBraceUntil >= _cb.round) out.push({ tag: "BRACED", line: f._cbBraceUntil === _cb.round ? "BRACED: BLOCKS TILL ROUND'S END" : null });
     else if (f._cbBlock) out.push({ tag: f._cbBastN > 0 ? "BASTION" : f._cbPerfect ? "PERFECT BLOCK" : f._cbCounter ? "COUNTER" : "BLOCKING", line: null });
+    if (f._cbTeamShield) out.push({ tag: "SHIELDED", line: "SHIELDED: NEXT ENEMY HIT DOES NOTHING" });   // (HOLD THE LINE)
     if (f._cbCover) out.push({ tag: "COVERING", line: null }); if (f._cbIntercept > 0) out.push({ tag: "INTERCEPTING", line: null }); if (f._cbHalf > 0) out.push({ tag: "HALF DAMAGE", line: null });
     if (f._cbSmoke) out.push({ tag: "IN SMOKE", line: null }); if (f._cbFirm) out.push({ tag: "STANDS FIRM", line: null }); if (f._cbExtra > 0) out.push({ tag: "+1 ORDER", line: null });
     if (f._cbMods && f._cbMods.length) out.push({ tag: "+" + f._cbMods.map(m => m.C.name).join(" +"), line: null });
@@ -2980,7 +3042,7 @@ function _cbFoeTileDraw(V) {
 }
 function _cbDragAim(D, ev) {
     D.ally = null; if (D.kind === "energy") { D.foe = null; D.ally = _cbOverBand(ev) ? _cbBandAlly(ev) : _cbDragAlly(ev); return D.ally; }   /* (ENERGY IN THE HAND: let go on one of yours, in the fight or in the pop-up) */
-    if (D.kind === "shuffle" && cardBattleDeckOn()) { D.foe = null; return _cbOverBand(ev) ? null : true; }   // (SHUFFLE, nobody's card: anywhere over the fight)
+    if ((D.kind === "shuffle" || D.kind === "team") && cardBattleDeckOn()) { D.foe = null; return _cbOverBand(ev) ? null : true; }   // (SHUFFLE, nobody's card, and a TEAM card, the cube's: anywhere over the fight)
     if (cardBattleDeckOn() && (D.kind === "chance" || D.kind === "block" || D.kind === "shuffle")) {   /* (THE DECK: a tactic card let go on one of yours is played by that one; on an enemy, by the one shown) */
         const ally = _cbOverBand(ev) ? _cbBandAlly(ev) : (_cbDragFoe(ev) || _cbFoeOnTileAt(ev)) ? null : _cbDragAlly(ev); if (ally && ally !== D.f) { D.foe = null; D.ally = ally; return ally; }
         if (typeof player !== "undefined" && D.f === player) { D.foe = null; return null; } }   /* (from your own column, rule 13a: a tactic card goes onto one of yours, nowhere else) */
@@ -3012,6 +3074,7 @@ function cardBattlePreview(f, kind, id, target) {
         const c = cardBattleCards(target).find(x => x.kind === kind && (kind !== "chance" || x.id === id)), nm = typeof unitTypeLabel === "function" ? unitTypeLabel(target) : "IT";
         return c && c.ready ? { text: c.name + " \u2192 " + nm, ok: "now" } : { text: c && c.why ? c.why : nm + " HAS ITS ORDER", ok: "no" }; }
     if (kind === "shuffle") return { text: "SHUFFLE \u00b7 THE USED CARDS BACK IN THE DECK", ok: "now" };
+    if (kind === "team") return cardBattleTeamTell(id);   // (A TEAM CARD: every follower, wherever it is let go)
     if (kind === "option") return typeof cubeOptionTell === "function" ? cubeOptionTell(id, target) : null;
     if (typeof player !== "undefined" && f === player) return null;
     if (target && target.isHazardTarget) return kind !== "basic" || !cardBattleFlask(f, target) ? null : !_cbCanHit(f, target, "basic", null) ? (_cb.lay && _cbWalkPath(f, target, "basic", null) ? { text: "MOVES IN FIRST", ok: "walk" } : { text: "NO WAY THROUGH", ok: "no" }) : { text: "SETS IT OFF \u00b7 ITS BLAST HURTS ALL WITHIN " + (typeof HAZARD !== "undefined" ? HAZARD.blastR : 2) + " TILES, YOURS TOO", ok: "now" };   // (A FLASK IN A BATTLE)
@@ -3068,6 +3131,7 @@ function _cbDragEnd(ev) {
     if (D.kind === "energy") { if (aim && aim !== true) cardBattleAttach(D.id, aim); return; }   // (ENERGY IN THE HAND: placed on the one it was let go on; elsewhere, nothing)
     if (D.kind === "option") { if (off && typeof player !== "undefined") cardBattlePlay(player, "option", D.id, aim === true ? null : aim); return; }   // (THE CUBE'S OPTIONS: the cube plays it, on the enemy or the one of yours it was let go on, or anywhere)
     if (D.kind === "shuffle" && cardBattleDeckOn()) { if (off) cardBattleShuffle(); return; }   // (SHUFFLE, nobody's card: let go anywhere over the fight)
+    if (D.kind === "team" && cardBattleDeckOn()) { if (off) cardBattleTeam(D.id); return; }   // (A TEAM CARD: the cube plays it, let go anywhere over the fight)
     { const mk = _cbModAt(D, ev); if (mk) { cardBattleModify(mk.f, D.id, mk.on); return; } }   // (CARD TYPES: a MODIFY card let go on one of a follower's attack cards: on that attack)
     if (D.ally && aim === D.ally && D.ally !== D.f) { cardBattlePlay(D.ally, D.kind, D.id, null); return; }   // (THE DECK: a tactic card let go on another of yours: that one plays it, on the nearest enemy)
     if (typeof player !== "undefined" && D.f === player && cardBattleDeckOn()) return;   // (from your own column: let go anywhere else, nothing; rule 13a)

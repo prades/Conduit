@@ -2365,7 +2365,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             deckSaveApply({ v: 1, tactics: { redraw: 1e9 } }); o.most = deckCutOwed.redraw; deckReset();
             o.wired = /itemRetiredSweep\\(\\);[^\\n]*\\n\\s*if \\(typeof deckCutRefund === "function"\\) deckCutRefund\\(\\);/.test(__SRC.save); return o; })()`);
         same(r.gone, Array(3).fill('true:true:true:true:true:true:true:true:true').join(' '), 'each gone: no card, not owned, not listed, not in the start, not a single, not in a pack, no face, neither bought nor sold');
-        same(r.n, '58:57:46', 'the 58 tactic cards a run can own, BLOCK among them (31 until the cut, 28 after it; the next set\'s 30 since, 2026-12-06); 46 of the deck alone (16 of step 5, 30 of the next set)'); same(r.code, 'undefined,,false,undefined,undefined', 'no code of their own left');
+        same(r.n, '60:59:46', 'the 60 tactic cards a run can own, BLOCK among them (31 until the cut, 28 after it; the next set\'s 30 since, 2026-12-06; the two TEAM cards since 2026-12-07); 46 of the deck alone (16 of step 5, 30 of the next set)'); same(r.code, 'undefined,,false,undefined,undefined', 'no code of their own left');
         same(r.price, 'true,true,true', 'their sale value: the SELL tab\'s price, by the rarity each had'); same(r.loaded, '0,0,0:{"tactic:block":2,"energy:fire":1}:{"redraw":2,"drench":1,"backwash":1}', 'taken out of the stock and the deck, the copies owed');
         same(r.paid, r.want, 'paid back: ' + r.paid); same(r.got, r.want, 'the shards'); ok(/REDRAW ×2/.test(r.line) && /DRENCH/.test(r.line) && /BACKWASH/.test(r.line) && r.line.indexOf('+◆' + r.want) >= 0, 'the line: ' + r.line);
         same(r.again, '0:' + r.want, 'once'); same(r.clean, 'true:true', 'the next save holds none'); same(r.reload, 0, 'read back: nothing owed'); same(r.odd, 'null:0', 'an odd count read past'); same(r.most, 999, 'a huge count held to 999'); same(r.wired, true, 'paid after the save\'s shards are back (js/facilitysave.js)');
@@ -2385,7 +2385,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.n, 16, 'sixteen (the seventeen and ELEMENTAL BLOCK, 2026-12-05; DRENCH and BACKWASH cut, 2026-12-06)'); same(r.ids, 'crushing_tide,seep,fester,linger,contagion,corrode,virulence,noxious_cloud,splash,undertow,wash_away,riptide,elem_block,tidal_surge,adrenaline,double_time', 'which');
         same(r.old, 'false,false,false', 'none in the old deal'); same(r.oldRar, 'unrefined,unrefined,unrefined,refined,precision', 'the class cards and BLOCK by their listed cost');
         same(r.costs, 'crushing_tide=2!water:water:refined seep=1:toxic:unrefined fester=1:toxic:unrefined linger=1:toxic:unrefined contagion=2:toxic:refined corrode=2:toxic:refined virulence=2!toxic:toxic:refined noxious_cloud=2!toxic:toxic:refined splash=1:water:unrefined undertow=1:water:unrefined wash_away=1:water:unrefined riptide=2:water:refined elem_block=2:core:refined tidal_surge=2!water:water:refined adrenaline=3!fire:fire:prototype double_time=3!electric:electric:prototype', 'the table');
-        same(r.all, '58:true:false:false', 'fifty-eight cards a run can own (thirty-one until the cut, twenty-eight after it, thirty more of the next set, 2026-12-06); SHUFFLE is nobody\'s');
+        same(r.all, '60:true:false:false', 'sixty cards a run can own (thirty-one until the cut, twenty-eight after it, thirty more of the next set, 2026-12-06, two TEAM cards, 2026-12-07); SHUFFLE is nobody\'s');
         same(r.slab3, "FREE FOR BRAWLERS · ANY OTHER CLASS 3 ENERGY · That attack: ×1.5 damage, all physical. PUSH each enemy hit 1 hex.|true|refined|TACTIC · BRAWLER CLASS · ANY FOLLOWER|false", "a class card's slab (2026-12-06); RIPTIDE keeps its class rule"); same(r.slab, "tactic:seep|tactic|SEEP|unrefined|toxic|ANY FOLLOWER · COST 1 · That attack: each enemy hit is POISONED 2 turns.", 'a slab (the card face\'s words, build 2026-11-17iu)'); same(r.slab2, 'prototype,fire,true,true', "ADRENALINE's slab"); same(r.shuffle, null, 'no slab for SHUFFLE');
         same(r.el, 'seep:toxic,adrenaline:fire,heavy_blow:fire,cover:core', 'elements: the new cards their own, the twelve their archetype\'s');
     });
@@ -2494,7 +2494,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             o.shelf = tacticIds().every(id => shopSinglesKeys().indexOf('tactic:' + id) >= 0); o.card = equipPackCard('tactic:seep').name + ':' + equipPackCard('ember_plating').name + ':' + equipPackCard('nothing');
             const keep = questDone; questDone = q => q === 'purify' || keep(q); let proto = new Set(); for (let s = 1; s <= 3000; s++) for (const id of (equipPackRoll(s, EQUIP_PACK2) || [])) if (equipPackIsTactic(id) && equipPackCard(id).rarity === 'prototype') proto.add(id); questDone = keep; o.proto = [...proto].sort().join();
             equipReset(); return o; })()`);
-        same(r.packs, 'pack1:100:4:4:true series2:150:4:4:true', 'the packs'); same(r.pools, '56:58:74:true:true:false', "Pack 1's 56 tactic cards (no Prototype), Series 2's 58 (three cut, then the next set's 30, 2026-12-06); Pack 1 deals 18 + 56");
+        same(r.packs, 'pack1:100:4:4:true series2:150:4:4:true', 'the packs'); same(r.pools, '58:60:76:true:true:false', "Pack 1's 58 tactic cards (no Prototype), Series 2's 60 (three cut, then the next set's 30, 2026-12-06, and the two TEAM cards, 2026-12-07); Pack 1 deals 18 + 58");
         same(r.roll, '4:0:true:true:0', 'the roll: 4 cards, none twice, tactic and equip cards both, no Prototype'); ok(Math.abs(r.odds[0] - 1.8) < 0.12 && Math.abs(r.odds[1] - 0.9) < 0.1 && Math.abs(r.odds[2] - 1.3) < 0.1, 'the odds over 2000 packs: three open slots at 60/30/10 and the reserved Precision, so 1.8 / 0.9 / 1.3 a pack: ' + r.odds.map(x => x.toFixed(2)));
         ok(/^4:900:4:[1-4]:/.test(r.open), 'opened: 4 cards for ◆100, 4 energy, tactic cards owned: ' + r.open); ok(/:0$/.test(r.open) && r.open.split(':')[4].split(',').every(n => n === '1'), 'each dealt tactic card one more owned, none a duplicate: ' + r.open);
         ok(r.again.split(':')[0].split(',').every(n => n === '2') && /:0$/.test(r.again), 'the same pack again: owned again, still no duplicate: ' + r.again); same(r.shelf, true, 'a tactic card not sold as a single'); same(r.card, 'SEEP:EMBER PLATING:null', 'a dealt id as a card');
@@ -2581,14 +2581,15 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             o.packs = [EQUIP_PACK, EQUIP_PACK2].map(P => { const pool = equipPackTactics(P); return S.every(id => pool.some(c => c.id === 'tactic:' + id && c.rarity === tacticRarity(id))); }).join();
             o.icons = S.every(id => cardIconHas(id) && cardIconHas('tactic:' + id)); o.market = S.every(id => marketPricedKeys().indexOf('tactic:' + id) >= 0); o.shelf = S.every(id => shopSinglesKeys().indexOf('tactic:' + id) >= 0);
             o.slab = tacticCardOf('discharge').text; o.kindle = tacticCardOf('kindle').text + '|' + tacticCardOf('kindle').rarity;
-            const cut = ['war_cry', 'pile_on', 'overflow', 'frost_lock', 'decoy', 'hold_the_line', 'sanctuary']; o.cut = cut.filter(id => CARD_CHANCE[id] || tacticIs(id) || [EQUIP_PACK, EQUIP_PACK2].some(P => equipPackTactics(P).some(c => c.id === 'tactic:' + id))).join() || 'none';
-            o.names = Object.values(CARD_CHANCE).filter(C => /WAR CRY|PILE ON|OVERFLOW|FROST LOCK|DECOY|HOLD THE LINE|SANCTUARY/.test(C.name)).length; return o; })()`);
+            const cut = ['war_cry', 'pile_on', 'overflow', 'frost_lock', 'decoy', 'hold_the_line', 'sanctuary']; const team = id => id === 'hold_the_line' && CARD_CHANCE[id] && CARD_CHANCE[id].team;   /* (the cut C2 HOLD THE LINE's name is the TEAM card's since 2026-12-07, docs/TEAM-CARDS.md: a card of another kind) */
+            o.cut = cut.filter(id => !team(id) && (CARD_CHANCE[id] || tacticIs(id) || [EQUIP_PACK, EQUIP_PACK2].some(P => equipPackTactics(P).some(c => c.id === 'tactic:' + id)))).join() || 'none';
+            o.names = Object.values(CARD_CHANCE).filter(C => !C.team && /WAR CRY|PILE ON|OVERFLOW|FROST LOCK|DECOY|HOLD THE LINE|SANCTUARY/.test(C.name)).length; o.c2 = !!CARD_CHANCE.hold_the_line && !CARD_CHANCE.hold_the_line.el && !CARD_CHANCE.hold_the_line.tc && !!CARD_CHANCE.hold_the_line.team; return o; })()`);
         same(r.n, 30, 'thirty, any follower\'s, of the deck alone');
         same(r.table, 'charge=1:fire:u breakthrough=2:fire:r inferno_lash=2:fire:r flashpoint=3!fire:fire:p kindle=0:electric:u conduit_tc=1:electric:u attune=1:electric:u static_field=2:electric:r capacitor=3!electric:electric:p discharge=1:electric:u mark=1:ice:u finish=2:ice:r pierce=1:ice:u stalk=1:ice:u shatter_tc=3!ice:ice:p swap=1:flux:u smoke_step=1:flux:u bait=1:flux:u void_pull=2:flux:r phase_swap_tc=3!flux:flux:p shield_wall=2:core:r intercept=1:core:u quake=2:core:r brace=0:core:u bastion=3!core:core:p mend=1:blossom:u cleanse=1:blossom:u restore=2:blossom:r stand_firm=2:blossom:r bloom_burst=2:blossom:r', 'the draft\'s table: cost (a cost of 3 asks 1 of its element), element, rarity');
         same(r.rar, '15,10,5', 'by rarity'); same(r.packs, 'true,true', 'in Pack 1 and Series 2, each by its rarity'); same(r.icons, true, 'each a symbol'); same(r.market, true, 'each priced on the market'); same(r.shelf, true, 'each a single in the card shop');
         same(r.slab, "ANY FOLLOWER · COST 1 · That attack: +½ the blow for each energy on it, each in that energy's element. Then spends half its energy.", "DISCHARGE's slab");
         same(r.kindle, 'ANY FOLLOWER · FREE · It gains 1 energy of its own element now. No attack this turn.|unrefined', "KINDLE: the owner's edit (its own element, for its action point) in the card face's words, 2026-11-17iu (the action point is its ACTION band)");
-        same(r.cut, 'none', 'the six cut and WAR CRY are in no table and no pack'); same(r.names, 0, 'nor under their names');
+        same(r.cut, 'none', 'the six cut and WAR CRY are in no table and no pack'); same(r.names, 0, 'nor under their names'); same(r.c2, true, 'the name HOLD THE LINE is the TEAM card\'s (2026-12-07), not the cut core card');
     });
     check('the fire and ice attack cards, each the twist on the basic hit: CHARGE half again only after it moved this round; BREAKTHROUGH pushes the enemy a hex and steps into its hex; INFERNO LASH all fire and BURNED 2 turns; FLASHPOINT on a burned enemy burns its neighbours and SHREDS it, on another a plain hit; FINISH twice under a third of its health; PIERCE through a block (the block stays) and SLOWED; SHATTER on a slowed enemy twice, the slow spent, SHREDDED, on another a plain hit', () => {
         const r = J(`(function(){ const o = {}; const { f, g, h, a } = __tc([]); const b = __foe2(a), N = _cbTurnFrames(1);
@@ -2895,6 +2896,61 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.stalk, 'true:false', 'STALK is its turn'); same(r.stTag, 'STALKING ×1.25:true', 'its tag and its aura in the next round'); same(r.st, 1.25, 'STALK: a quarter more on the next round\'s hit');
         same(r.cap, '1:SECONDARY −1:CHARGED: NEXT SECONDARY −1 ENERGY', 'CAPACITOR: 1 less next round, said on its plate and in the prompt');
         const fan = rd('js/cardfan.js'); ok(/cardBattleCharged\(f\)/.test(fan) && /cf-tag/.test(fan), 'the fan\'s plate draws the tags (js/cardfan.js _cfPlate)');
+    });
+    group('TEAM CARDS (docs/TEAM-CARDS.md; the owner, 2026-12-07: "a team card [...] would affect the entire team"; "The cube (you)", "Once, right away", "Any energy in hand", "No limit", "No damage"; HOLD THE LINE and POWER SHARE "Keep as drafted")');
+    check('the cards: a type of their own, TEAM; no element and no class; HOLD THE LINE costs 3 (Precision), POWER SHARE 2 (Refined), never an element of their own; played by you, paid from your hand; cards a run can own, in the shop and the packs', () => {
+        const r = J(`(function(){ const o = {}; const ids = ['hold_the_line', 'power_share'];
+            o.t = ids.map(id => [tacticType(id), TACTIC_TYPE_WORDS[tacticType(id)], tacticCost(id), tacticNeedsOwn(id), tacticElement(id), tacticRarity(id), tacticIs(id), tacticTeam(id), tacticClassCard(id)].join(':')).join(' ');
+            o.others = Object.keys(CARD_CHANCE).filter(id => tacticType(id) === 'team').join(); o.slab = tacticCardOf('hold_the_line').text; o.ctype = tacticCardOf('power_share').ctype;
+            const m = tacticFaceModel('hold_the_line'); o.face = [m.type, m.cost, m.who, m.footL, m.target, m.shape, m.el].join('|'); o.fx = CARD_CHANCE.power_share.fx;
+            o.shop = ids.every(id => shopSinglesKeys().indexOf('tactic:' + id) >= 0); o.oldDeal = ['brawler', 'sniper', 'camper'].some(r => _cbChanceIds({ role: r }).some(id => CARD_CHANCE[id].team)); o.icon = ids.every(id => cardIconHas(id) && cardIconHas('tactic:' + id));
+            return o; })()`);
+        same(r.t, 'team:TEAM:3:::precision:true:true:false team:TEAM:2:::refined:true:true:false', 'type, word, cost, no own element, no element, rarity, ownable, TEAM, no class card');
+        same(r.others, 'hold_the_line,power_share', 'the TEAM cards'); same(r.ctype, 'team', 'its slab\'s type');
+        same(r.slab, 'PLAYED BY YOU · COST 3 FROM YOUR HAND, ANY ENERGY · The next enemy hit on each does nothing. Till your next round.', 'its slab');
+        same(r.face, 'team|3|Played by you|Paid from your hand: <b>any energy</b>|Every follower|all|', 'its face'); same(r.fx, 'Each gains 1 energy of its own element.', 'POWER SHARE\'s words');
+        same(r.shop, true, 'on the shop\'s shelf'); same(r.oldDeal, false, 'never in the old deal'); same(r.icon, true, 'its symbol');
+    });
+    check('in your hand: a TEAM card in every column alike, the cube\'s (no follower plays it as its own); ready when the hand\'s energy pays for it, any element; else it says how much the hand has', () => {
+        const r = J(`(function(){ const o = {}; const { f, g, h, a } = __tc(['hold_the_line', 'power_share']); const read = u => cardBattleCards(u).filter(c => c.hand).map(c => c.kind + ':' + c.id + (c.ready ? '+' : '-') + ':' + c.st + ':' + c.tag).join(' ');
+            o.none = read(f); _cb.en.hand = ['ice', 'water']; o.two = read(f); o.same = read(g) === read(f) && read(h) === read(f); _cb.en.hand = ['ice', 'water', 'toxic']; o.three = read(h);
+            o.tell = JSON.stringify(cardBattlePreview(f, 'team', 'hold_the_line', true)); o.html = /data-kind="team" data-id="hold_the_line"/.test(_cbEnHandHTML(player)) && /data-kind="team"/.test(_cbEnHandHTML(f));
+            return o; })()`);
+        same(r.none, 'team:hold_the_line-:0/3 IN YOUR HAND:TEAM team:power_share-:0/2 IN YOUR HAND:TEAM', 'no energy in the hand: not ready, the hand counted (the followers\' own energy pays nothing)');
+        same(r.two, 'team:hold_the_line-:2/3 IN YOUR HAND:TEAM team:power_share+:2 FROM YOUR HAND:TEAM', 'two in the hand: POWER SHARE ready'); same(r.same, true, 'the same in every column');
+        same(r.three, 'team:hold_the_line+:3 FROM YOUR HAND:TEAM team:power_share+:2 FROM YOUR HAND:TEAM', 'three, of no follower\'s element: both ready');
+        same(r.tell, '{"text":"HOLD THE LINE · EVERY FOLLOWER SHIELDED","ok":"now"}', 'what letting it go does'); same(r.html, true, 'in your column\'s hand and a follower\'s');
+    });
+    check('HOLD THE LINE: the cube plays it at once (not its option of the round); paid from the hand, the elements none of yours is first; every follower shielded; an enemy\'s next hit on each does nothing, the one after lands; a poison tick or a hit of your own side leaves it; shown on the body and the plate; gone as your next round begins; again while all are shielded: refused, nothing paid', () => {
+        const r = J(`(function(){ const o = {}; const { f, g, h, a } = __tc(['hold_the_line', 'hold_the_line']); for (const u of followers) { u.maxHealth = 1000; u.health = 1000; } _cb.en.hand = ['ice', 'fire', 'water', 'core']; const opt = _cb.youActed;
+            o.play = cardBattlePlay(f, 'team', 'hold_the_line', null) + ':' + _cb.en.hand.join() + ':' + _cb.en.used.slice(-3).sort().join() + ':' + _cb.tc.hand.join() + ':' + (_cb.tc.used.indexOf('hold_the_line') >= 0) + ':' + (_cb.youActed === opt);
+            o.on = followers.filter(u => _cbSquad().indexOf(u) >= 0).map(u => !!u._cbTeamShield).join(); o.energy = followers.map(u => cardBattleEnergyOf(u).length).join(); o.say = _cb.say.text;
+            o.marks = cardBattleStateMarks().filter(m => m.kind === 'shield' && m.mine).map(m => m.col).join(); o.tag = cardBattleCharged(g).map(t => t.tag).join();
+            const hp = u => Math.round(u.health); applyDamage(f, 100, a); o.hit1 = hp(f) + ':' + !!f._cbTeamShield; applyDamage(f, 100, a); o.hit2 = hp(f);
+            applyDamage(g, 50, null); o.tick = (hp(g) < 1000) + ':' + !!g._cbTeamShield; applyDamage(h, 50, f); o.own = (hp(h) < 1000) + ':' + !!h._cbTeamShield;
+            _cb.en.hand = ['ice', 'ice', 'ice']; f._cbTeamShield = true; o.again = cardBattlePlay(g, 'team', 'hold_the_line', null) + ':' + _cb.say.text + ':' + _cb.en.hand.length + ':' + _cb.tc.hand.join();
+            _cbBlockClear(true); o.off = followers.some(u => u._cbTeamShield); o.log = (_cb.log || []).some(L => /^YOU · HOLD THE LINE · 3 FOLLOWERS SHIELDED$/.test(L.text));
+            for (const u of followers) { u.health = u.maxHealth = 1e6; } return o; })()`);
+        same(r.play, 'true:core:fire,ice,water:hold_the_line:true:true', 'played: ICE and WATER (no follower\'s) paid first, then FIRE, CORE left; one HOLD THE LINE left in the hand; the cube\'s option untouched');
+        same(r.on, 'true,true,true', 'every follower shielded'); same(r.energy, '3,3,3', 'the followers\' own energy untouched'); same(r.say, 'YOU · HOLD THE LINE · 3 FOLLOWERS SHIELDED', 'it says so');
+        same(r.marks, '#5cf2a6,#5cf2a6,#5cf2a6', 'a shield on each body, in TEAM\'s colour'); same(r.tag, 'SHIELDED', 'its plate\'s tag');
+        same(r.hit1, '1000:false', 'the enemy\'s next hit: nothing, the shield gone'); ok(r.hit2 < 1000, 'the hit after it lands: ' + r.hit2);
+        same(r.tick, 'true:true', 'a poison tick (no one\'s) lands and leaves the shield'); same(r.own, 'true:true', 'a hit of your own side lands and leaves it');
+        same(r.again, 'false:YOU · HOLD THE LINE · EVERY FOLLOWER IS SHIELDED:3:hold_the_line', 'again while every follower is shielded: refused, nothing paid, the card kept');
+        same(r.off, false, 'gone as your next round begins'); same(r.log, true, 'in the battle log');
+    });
+    check('POWER SHARE: every follower gains 1 energy of its own element (made, as RESTORE\'s); no limit: a second one in the same round; with too little in the hand: refused with its reason, nothing spent; not in the enemies\' turn', () => {
+        const r = J(`(function(){ const o = {}; const { f, g, h, a } = __tc(['power_share', 'power_share']); for (const u of followers) _cb.en.on.set(u, []); _cb.en.made = {}; _cb.en.hand = ['water', 'water', 'ice', 'ice', 'fire'];
+            o.one = cardBattleTeam('power_share') + ':' + followers.map(u => cardBattleEnergyOf(u).join()).join(' ') + ':' + JSON.stringify(_cb.en.made);
+            o.two = cardBattleTeam('power_share') + ':' + followers.map(u => cardBattleEnergyOf(u).join()).join(' ') + ':' + _cb.en.hand.join() + ':' + _cb.tc.hand.filter(x => x !== 'shuffle').length;
+            _cb.tc.hand = ['power_share']; o.short = cardBattleTeam('power_share') + ':' + _cb.say.text + ':' + _cb.en.hand.join() + ':' + _cb.tc.hand.join();
+            _cb.en.hand = ['ice', 'ice']; const T0 = _cb.turn; _cb.turn = { who: 'foe' }; o.foe = cardBattleTeam('power_share') + ':' + cardBattleCards(f).filter(c => c.kind === 'team').map(c => c.ready).join(); _cb.turn = T0;
+            o.noEl = (() => { const el = followers.map(u => u.element); for (const u of followers) u.element = null; const w = _cbTeamWhy('power_share'); followers.forEach((u, i) => { u.element = el[i]; }); return w; })();
+            return o; })()`);
+        same(r.one, 'true:fire electric core:{"fire":1,"electric":1,"core":1}', 'each gains 1 of its own element, made');
+        same(r.two, 'true:fire,fire electric,electric core,core:fire:0', 'a second in the same round (no limit): FIRE, a follower\'s, paid last and left');
+        same(r.short, 'false:YOU · POWER SHARE · NEEDS 2 ENERGY IN YOUR HAND · HAS 1:fire:power_share', 'one in the hand: refused, nothing spent');
+        same(r.foe, 'false:false', 'not in the enemies\' turn'); same(r.noEl, 'NO FOLLOWER HAS AN ELEMENT', 'with no element among them: it would do nothing');
     });
     console.log(failures ? `\n${failures} FAILING\n` : '\nall passing\n');
     process.exit(failures ? 1 : 0);

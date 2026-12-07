@@ -4,6 +4,19 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-07
 
+### Build `2026-11-17iw` · branch `claude/friendly-thompson-w581x0` · TEAM CARDS: HOLD THE LINE and POWER SHARE
+- **The ask** (the owner, 2026-12-07): "I thought about a new type of card. It would be called like a team card, and it would affect the entire team"; three question boxes; then "Build team cards". (`iv` is the battle-log session's, on `claude/start-game-project-HSh7Z`.)
+- **What it does:** a new card type, **TEAM**, played by the cube (you) from the hand in a card battle: pick it up and let it go anywhere over the fight. It is paid by energy cards in your hand, any element, does not use the cube's one action a round, and works at once on every follower still standing.
+  - **HOLD THE LINE** (cost 3): each follower's next hit from an enemy does no damage, until your next round. A shield mark on each, SHIELDED in its words; a poison or burn tick and your own side's hits pass it by.
+  - **POWER SHARE** (cost 2): each follower gains 1 energy of its own element, kept on it. A follower with no element gets none until the NEUTRAL card is built (decided today, below).
+  - A card that would do nothing, or that the hand cannot pay for, waits with its reason ("1/3 IN YOUR HAND", "EVERY FOLLOWER IS SHIELDED", "NO FOLLOWER HAS AN ELEMENT") and costs nothing.
+  - Got as any tactic card is: packs and the card shop's singles; HOLD THE LINE Precision, POWER SHARE Refined. The TEAM band is mint green on the card face, the fan and the hand.
+- **The agent's, provisional:** the readings of `TEAM-CARDS.md` §3. One corrected at the build: the shield takes the first enemy blow and a follower's own guard is kept for the blows after it (the page had said "the stronger counts").
+- **The robots:** not built on their side (no Challenger has a deck yet): the gap is in `FACILITY-CIRCUIT.md` §4.
+- **Decided, not built: the NEUTRAL energy card** (the owner, 2026-12-07: "we'll make a neutral energy card, and we'll give the starter deck a full of them, and we'll give them to the neutral followers as well"; a question box): it pays any cost but an element's own card, cannot evolve a follower, is the own element of a follower with no element (which the game will call NEUTRAL), and the starter deck's energy is NEUTRAL. `INSTINCT-BATTLES.md` §9.29, `OPEN-QUESTIONS.md` §2-neutral.
+- **A name used twice:** HOLD THE LINE was also a cut draft card's (`TACTIC-SET-2-DRAFT.md` C2), still listed in the robots' BULWARK deck draft: `OPEN-QUESTIONS.md` §2-team, 7.
+- `js/decks.js` (the TEAM type), `js/cardbattle.js` (`CARD_CHANCE` `hold_the_line`, `power_share`; `cardBattleTeam` and its helpers), `js/helpers.js` (`applyDamage`), `js/cardfan.js`, `js/cardface.js`, `js/cardicons.js`, `game.html` (the band's colour); `tests/cardbattle.js` ("TEAM CARDS"), `tests/cardfan.js` ("TEAM CARDS in the fan", a real browser), `tests/cardface.js`; `TEAM-CARDS.md` §6.
+
 ### Build `2026-11-17iu` · branch `claude/zen-cerf-3m8mq5` · THE TACTIC CARDS' NEW WORDS (card readability, step 2)
 - **The ask** (the owner, 2026-12-07: "Step 2", of `CARD-READABILITY.md`'s build plan).
 - **What changed:** all 57 tactic cards and BLOCK are rewritten in the approved way of wording a card: when first, then what; turns, hexes, ×damage and %; statuses and PUSH, PULL, BLOCK as keywords; three lines at most. Each has a target ("One of its attacks", "Line of 4 hexes", "Itself"...) and a shape for the new face, and the whole face's model (`js/decks.js` `tacticFaceModel`). A MODIFY card now says "That attack:", as it goes on any of its attacks. Every screen that shows a card's words as text (the battle's hand, its log, the shop and the deck builder) shows the new words; the cards themselves are drawn on the new face from step 3. The battle hand's tactic cards are tagged TACTIC instead of CHANCE.
