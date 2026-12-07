@@ -20,6 +20,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The search** (find and fit, `2026-11-17iq`): a typed word now matches from the start of a word in a card's words ("pois" finds POISONED), since the new words say "damage" and "mage" would otherwise find nearly every attack card (`js/cardsui.js` `cardSearchMatch`; `tests/deckfit.js`).
 - **Effects unchanged:** no number or rule moved; the robots of the Circuit play the same cards by the same rules (nothing to match).
 - `js/cardbattle.js` (`CARD_CHANCE`: `face`, `tgt`, `shape`; `fx` made from `face`), `js/decks.js` (`TACTIC_BLOCK`, `tacticFaceModel`), `js/cardface.js` (`cardFacePlain`, the `attack` shape); `tests/cardface.js` (every tactic card drawn in a real browser), `tests/cardbattle.js` (the slabs' words).
+- **Verified:** the full run after the push to main, 148 of 148 suites (13.7 min). **Not verified:** an iPad.
 
 ### Build `2026-11-17it` · branch `claude/zen-cerf-3m8mq5` · THE LIQUID BORDER on a modified attack
 - **The ask** (the owner, 2026-12-07): "when you modify a card, it starts has a border that has a liquid background"; of the mock-up, "A: always MODIFY orange".
