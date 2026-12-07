@@ -4,6 +4,15 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-07
 
+### Build `2026-11-17is` · branch `claude/friendly-thompson-w581x0` · `iq` and `ir` together
+- Find and fit (`2026-11-17iq`, below) merged with the one card face (`2026-11-17ir`, below); nothing else changed.
+
+### Build `2026-11-17ir` · branch `claude/zen-cerf-3m8mq5` · ONE CARD FACE (card readability, step 1)
+- **The ask** (the owner, 2026-12-07, of `CARD-READABILITY.md`'s build plan: "Start it").
+- **What it is:** `js/cardface.js` `cardFaceHTML(model)` draws any card from a plain model in the approved layout: the type band (MODIFY, ACTION, ACT TWICE, ATTACH, WORN), the cost gem (with an element coin), the picture, kind and six rarity bars, the name, who plays it, the target with a shape icon, the effect (an upright sans at 15 px; `[[KEYWORD]]` in its colour, `{{n}}`, `<<when:>>`) and the foot. Its styles are game.html's `.fc-`, flat, with no CSS `color-mix` (old iPads).
+- **Nothing in the game draws it yet:** the tactic cards' words (step 2), the shop and collection (step 3), the battle hand (step 4) and the rest come next.
+- `js/cardface.js`, `game.html` (its styles; loaded after `js/cardicons.js`); `tests/cardface.js` (new: the zones, the cost, the markup and escaping, and ten sample cards measured in a real browser).
+
 ### Build `2026-11-17iq` · branch `claude/friendly-thompson-w581x0` · FIND AND FIT
 - **The ask** (the owner, 2026-12-07): "in the deck builder or the buying all the singles, whatever. I want to make it to where you can search for key terms and find deck compatibility, make deck compatibility easier." Asked: a card fits when "My deck can pay for it", "It works with my cards", "Same element as my deck"; "Search box only"; "Filter only".
 - **What it does:** the shop's BROWSE, SINGLES and SELL and the DECKS builder have a **search box**: every word typed must be in a card's name, words, kind, rarity, element, class or type; what does not match is hidden as you type (the sheet is not redrawn, so the iPad's keyboard stays up), with ✕ and a count. Beside it **FITS MY DECK** (the shop, against the deck in use) or **FITS THIS DECK** (the builder) shows only the cards the deck can pay for that share its element or work with its cards: a status and its payoff (FESTER, LINGER, CONTAGION, FLASHPOINT, SHATTER), SOAKED with POISONED, a move with CHARGE, an energy card that pays for a card's ask. In the builder a card already in the deck stays shown. The big view steps through the matches only.

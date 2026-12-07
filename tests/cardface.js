@@ -1,0 +1,131 @@
+// ONE CARD FACE (js/cardface.js cardFaceHTML; docs/CARD-READABILITY.md §4, build plan step 1; the owner, 2026-12-06: "making the cards really easy to read and understand"; of the boards: "I like
+// that mock-up version of the cards that involve the easy-to-read language"): every card drawn from one plain model, top to bottom: the type band, the cost gem, the picture, kind and rarity,
+// the name, who plays it, the target, the effect (three lines at most), the foot. Nothing in the game draws it yet (step 1); its later steps put the shop's, the hand's and the battle's cards through it.
+// The model's words here are samples (in the wording rules of §4.3, as the cards would say them today), not the cards' own: those are step 2's.
+// Real browser for the fit (no Chromium: it says so and passes): every sample at 225 x 315, nothing spilling out of its zone.
+const fs = require('fs');
+const vm = require('vm');
+const os = require('os');
+const path = require('path');
+const { execFileSync } = require('child_process');
+const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+process.on('unhandledRejection', () => {});
+const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+let failures = 0;
+function group(n) { console.log('\n' + n); }
+function check(name, fn) { try { fn(); console.log('  ok   ' + name); } catch (e) { failures++; console.log('  FAIL ' + name + ' — ' + e.message); } }
+function ok(c, m) { if (!c) throw new Error(m); }
+function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`); }
+
+// one of each kind of card (the readability boards' set, in today's rules: MODIFY on the attack it is put on, an ACTION the follower's one thing, ACT TWICE, a spread Secondary, a 15% chance)
+const SAMPLES = {
+    heavy_blow: { type: 'modify', cost: 0, name: 'HEAVY BLOW', kind: 'TACTIC · FIRE', el: 'fire', sym: 'heavy_blow', rarity: 2, role: 'brawler', who: 'Brawler class card', target: '1 enemy in reach', shape: 'one',
+        fx: '<<The attack it is on:>> {{×1.5}} damage, all physical. [[PUSH]] the enemy {{1 hex}}.', footL: 'Other classes pay <b>3 energy</b>' },
+    seep: { type: 'modify', cost: 1, name: 'SEEP', kind: 'TACTIC · TOXIC', el: 'toxic', sym: 'seep', rarity: 1, who: 'Any follower', target: '1 enemy in reach', shape: 'one',
+        fx: '<<The attack it is on:>> the enemy is [[POISONED]] {{2 turns}}.' },
+    tidal_surge: { type: 'action', cost: 2, own: 'water', name: 'TIDAL SURGE', kind: 'TACTIC · WATER', el: 'water', sym: 'tidal_surge', rarity: 2, who: 'Any follower', target: 'Line of 4 hexes from it', shape: 'line',
+        fx: 'Every enemy in the line: [[PUSH]] {{2 hexes}}, [[SOAKED]] {{2 turns}}.', footL: '1 of the 2 must be <b>water</b>' },
+    quick_step: { type: 'twice', cost: 0, name: 'QUICK STEP', kind: 'TACTIC · FIRE', el: 'fire', sym: 'quick_step', rarity: 1, role: 'brawler', who: 'Brawler class card', target: 'Itself', shape: 'self',
+        fx: 'It acts twice this round: a second order.', footL: 'Other classes pay <b>2 energy</b>' },
+    perfect_block: { type: 'action', cost: 0, name: 'PERFECT BLOCK', kind: 'TACTIC · CORE', el: 'core', sym: 'perfect_block', rarity: 1, role: 'camper', who: 'Technician class card', target: 'Itself', shape: 'self',
+        fx: '[[BLOCK]] until its next turn. The first hit does {{nothing}}; the rest {{half}}.', footL: 'Other classes pay <b>2 energy</b>' },
+    fire_energy: { type: 'attach', cost: null, name: 'FIRE ENERGY', kind: 'ENERGY · FIRE', el: 'fire', elsym: 'fire', who: 'Any follower · no action',
+        fx: 'Pays {{1 energy}}. On a [[FIRE]] follower it stays; on others, this turn only.', footL: 'Out of battle: evolves a LV 8+' },
+    chain_lightning: { type: 'action', cost: 0, name: 'CHAIN LIGHTNING', kind: 'BASIC · THUNDERHEAD', el: 'electric', sym: 'basic', typ: 'elemental', who: 'Its own · always in hand', target: 'Chain · 2.5 hexes a hop', shape: 'chain',
+        fx: 'Hits each one in the chain. {{15%}} chance: [[STUNNED]] {{1 turn}}.' },
+    chomp: { type: 'action', cost: 2, name: 'CHOMP', kind: 'SECONDARY · FROST MAW', el: 'ice', pic: 'img/cards/attack/maw_chomp.png', typ: 'piercing', who: 'Its own · always in hand', target: '1 enemy + those by it', shape: 'all',
+        fx: '{{60%}} of its basic hit to each. [[PULL]] each {{1 hex}}.', footL: 'Recharge <b>1 turn</b>' },
+    contamination: { type: 'action', cost: 8, gem: '#ffcc44', name: 'CONTAMINATION NETWORK', kind: 'ULTIMATE · ROTSHARD', el: 'toxic', col: '#ffcc44', sym: 'type:elemental', who: 'Its own · always in hand', target: 'A web of pods', shape: 'area',
+        fx: 'Each pod bites every enemy by it. {{25%}} chance each: [[POISONED]] {{2 turns}}.' },
+    cinderbrand: { type: 'worn', cost: null, name: 'CINDERBRAND', kind: 'EQUIP · FIRE', el: 'fire', sym: 'cinderbrand', rarity: 3, who: 'Any fire follower',
+        fx: '<<Each hit:>> {{15%}} chance the enemy is [[BURNING]] {{2 turns}}.', footL: 'Precision' },
+};
+
+(async () => {
+    const context = vm.createContext(makeBrowserSandbox({}));
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
+    const run = s => vm.runInContext(s, context);
+    const J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
+
+    group('ONE CARD FACE (js/cardface.js; docs/CARD-READABILITY.md §4, step 1)');
+    check('loaded by the page, after the symbols it draws (js/cardicons.js) and before the screens that will use it (js/decks.js, js/cardsui.js)', () => {
+        const order = scriptOrder(), at = f => order.indexOf(f);
+        ok(at('js/cardface.js') > at('js/cardicons.js') && at('js/cardface.js') > at('js/icons.js') && at('js/cardface.js') < at('js/decks.js') && at('js/cardface.js') < at('js/cardsui.js'), 'its place: ' + at('js/cardface.js'));
+        same(run('typeof cardFaceHTML'), 'function', 'cardFaceHTML');
+    });
+    check('a card says its zones in order (band, cost, name, who, target, effect, foot), each once; the type band\'s word for each type', () => {
+        const h = run(`cardFaceHTML(${JSON.stringify(SAMPLES.heavy_blow)})`), at = c => h.indexOf('class="' + c);
+        ok(at('fc-band') > 0 && at('fc-band') < at('fc-cost') && at('fc-cost') < at('fc-name') && at('fc-name') < at('fc-who') && at('fc-who') < at('fc-tgt') && at('fc-tgt') < at('fc-fx') && at('fc-fx') < at('fc-foot'), 'the order: ' + h.slice(0, 200));
+        for (const c of ['fc-band', 'fc-cost', 'fc-name', 'fc-who', 'fc-tgt', 'fc-fx', 'fc-foot']) same(h.split('class="' + c).length - 1, 1, c + ' once');
+        same(JSON.stringify(J(`['modify', 'action', 'twice', 'attach', 'worn'].map(t => (cardFaceHTML({ type: t, name: 'X' }).match(/fc-band [a-z]+">(?:<svg[\\s\\S]*?<\\/svg>)?([A-Z ?]+)/) || [])[1])`)),
+            '["MODIFY","ACTION","ACT TWICE","ATTACH","WORN"]', 'the band\'s words');
+        ok(!/fc-band/.test(run(`cardFaceHTML({ name: 'X' })`)), 'a card of no type has no band');
+    });
+    check('the cost: a number in the gem, FREE for 0, no gem for a card not paid for (energy, equip); a coin in the element\'s colour when one of it must be that element', () => {
+        const g = c => run(`(cardFaceHTML(${JSON.stringify(c)}).match(/fc-cost[^"]*"[\\s\\S]*?<b>([^<]*)<\\/b>/) || [])[1] || null`);
+        same(g(SAMPLES.seep), '1', 'SEEP costs 1'); same(g(SAMPLES.heavy_blow), 'FREE', 'HEAVY BLOW is free'); same(g(SAMPLES.fire_energy), null, 'an energy card has no gem');
+        ok(/class="fc-card no-cost"/.test(run(`cardFaceHTML(${JSON.stringify(SAMPLES.cinderbrand)})`)), 'an equip card is marked no-cost (its band starts at the left)');
+        const w = run(`cardFaceHTML(${JSON.stringify(SAMPLES.tidal_surge)})`); ok(/class="fc-own" style="border-color:#[0-9a-f]{6}"/i.test(w) && w.indexOf(run(`ELEMENTS.find(e => e.id === 'water').color`)) > 0, 'TIDAL SURGE\'s water coin');
+    });
+    check('the effect\'s words: [[WORD]] a keyword in its colour (a status, an element), {{n}} a number, <<lead:>> when; everything else is text, never markup (a name with < and & is escaped)', () => {
+        const f = run(`cardFaceFx('<<Each hit:>> {{15%}} chance: [[BURNING]] {{2 turns}}; a [[FIRE]] follower; [[PUSH]] 1')`);
+        ok(/<span class="fc-lead">Each hit:<\/span>/.test(f), 'the lead: ' + f); ok(/<n>15%<\/n>/.test(f) && /<n>2 turns<\/n>/.test(f), 'the numbers');
+        ok(f.indexOf('<k style="color:' + run('CARD_FACE_STATUS.BURNING') + '">BURNING</k>') >= 0, 'BURNING in its colour'); ok(f.indexOf('<k style="color:' + run(`ELEMENTS.find(e => e.id === 'fire').color`) + '">FIRE</k>') >= 0, 'FIRE in its colour');
+        ok(/<k style="color:#fff">PUSH<\/k>/.test(f), 'PUSH white');
+        const h = run(`cardFaceHTML({ name: '<b>X & Y</b>', who: '<i>', fx: '<script>', footL: 'pay <b>2</b> <i>x</i>' })`);
+        ok(h.indexOf('&lt;b&gt;X &amp; Y&lt;/b&gt;') > 0 && h.indexOf('<script>') < 0 && h.indexOf('<i>') < 0, 'escaped'); ok(/pay <b>2<\/b> &lt;i&gt;x&lt;\/i&gt;/.test(h), 'the foot keeps <b> and nothing else');
+    });
+    check('rarity as six bars, as many lit as its rarity; a long name (over 14 letters) drawn smaller; a picture card shows its art, a symbol card its symbol in a hex', () => {
+        same(run(`(cardFaceHTML(${JSON.stringify(SAMPLES.cinderbrand)}).match(/<i class="on">/g) || []).length`), 3, 'three of six lit'); same(run(`(cardFaceHTML(${JSON.stringify(SAMPLES.cinderbrand)}).match(/<i class="(on)?">/g) || []).length`), 6, 'six bars');
+        ok(/fc-name long/.test(run(`cardFaceHTML(${JSON.stringify(SAMPLES.contamination)})`)) && !/fc-name long/.test(run(`cardFaceHTML(${JSON.stringify(SAMPLES.seep)})`)), 'the long name');
+        ok(/fc-art pic" style="background-image:url\('img\/cards\/attack\/maw_chomp.png'\)/.test(run(`cardFaceHTML(${JSON.stringify(SAMPLES.chomp)})`)), 'CHOMP\'s art');
+        ok(/fc-plate[\s\S]*fc-sym"><svg/.test(run(`cardFaceHTML(${JSON.stringify(SAMPLES.seep)})`)), 'SEEP\'s symbol');
+    });
+    check('no color-mix (old iPads\' Safari lacks it): the shades come in as colours worked out by the script', () => {
+        const css = rd('game.html').split('\n').filter(l => /\.fc-/.test(l)).join('\n'); ok(css.length > 1000, 'no .fc- styles'); ok(!/color-mix/.test(css), 'color-mix in the face\'s styles');
+        same(run(`_cfMix('#ff0000', '#000000', 0.5)`), '#800000', 'a half mix'); ok(/--c-bg:#[0-9a-f]{6};--c-tgt:#[0-9a-f]{6};--c-who:#[0-9a-f]{6}/.test(run(`cardFaceHTML(${JSON.stringify(SAMPLES.seep)})`)), 'the shades');
+    });
+
+    group('THE FIT (real browser, 225 x 315)');
+    const bin = (() => {
+        const fromEnv = process.env.CHROMIUM_PATH; if (fromEnv && fs.existsSync(fromEnv)) return fromEnv;
+        const base = process.env.PLAYWRIGHT_BROWSERS_PATH || '/opt/pw-browsers'; let dirs = [];
+        try { dirs = fs.readdirSync(base); } catch (e) { return null; }
+        for (const d of dirs.filter(d => d.startsWith('chromium')).sort().reverse()) for (const rel of ['chrome-headless-shell-linux64/chrome-headless-shell', 'chrome-linux/headless_shell', 'chrome-linux/chrome', 'chrome-linux64/chrome']) { const p = path.join(base, d, rel); if (fs.existsSync(p)) return p; }
+        for (const p of ['/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome']) if (fs.existsSync(p)) return p;
+        return null;
+    })();
+    if (!bin) { console.log('  (no Chromium: the fit is not checked)'); }
+    else {
+        // a page of the game's styles and the four scripts the face needs, every sample on it; each zone measured
+        const styles = (rd('game.html').match(/<style[^>]*>[\s\S]*?<\/style>/gi) || []).join('\n');
+        const page = '<!doctype html><html><head><meta charset="utf-8"><base href="file://' + ROOT + '/">' + styles + '</head><body style="background:#000;margin:0"><div id="cards" style="display:flex;flex-wrap:wrap;gap:8px"></div>'
+            + ['js/config.js', 'js/icons.js', 'js/cardicons.js', 'js/cardface.js'].map(s => '<script src="' + s + '"></script>').join('') + '<script>'
+            + 'var S = ' + JSON.stringify(SAMPLES) + ', out = {}; var box = document.getElementById("cards");'
+            + 'for (var k in S) { var d = document.createElement("div"); d.innerHTML = cardFaceHTML(S[k]); var c = d.firstChild; c.id = "c-" + k; box.appendChild(c); }'
+            + 'document.fonts.ready.then(function () { for (var k in S) { var c = document.getElementById("c-" + k), r = c.getBoundingClientRect(), bad = [];'
+            + '  if (Math.round(r.width) !== 225 || Math.round(r.height) !== 315) bad.push("size " + r.width + "x" + r.height);'
+            + '  [].forEach.call(c.children, function (z) { var b = z.getBoundingClientRect(); if (b.width && (b.left < r.left - 1 || b.right > r.right + 1 || b.top < r.top - 1 || b.bottom > r.bottom + 1)) bad.push(z.className + " outside"); });'
+            + '  ["fc-name", "fc-who", "fc-tgt", "fc-band"].forEach(function (n) { var z = c.querySelector("." + n); if (z && z.scrollWidth > z.clientWidth + 1) bad.push(n + " cut (" + z.scrollWidth + " > " + z.clientWidth + ")"); });'
+            + '  var fx = c.querySelector(".fc-fx"); if (fx.scrollHeight > fx.clientHeight + 1) bad.push("effect cut (" + fx.scrollHeight + " > " + fx.clientHeight + ")");'
+            + '  var lh = parseFloat(getComputedStyle(fx).lineHeight), b0 = fx.style.bottom; fx.style.bottom = "auto"; var lines = Math.round(fx.offsetHeight / lh); fx.style.bottom = b0; if (lines > 3) bad.push("effect " + lines + " lines");'
+            + '  out[k] = { bad: bad, body: parseFloat(getComputedStyle(fx).fontSize), font: getComputedStyle(fx).fontFamily }; }'
+            + '  var p = document.createElement("pre"); p.id = "__cf"; p.textContent = JSON.stringify(out); document.body.appendChild(p); });</script></body></html>';
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cf-')), file = path.join(dir, 'face.html'); fs.writeFileSync(file, page);
+        let dom = '';
+        try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--window-size=1200,1400', '--virtual-time-budget=8000', '--dump-dom', 'file://' + file], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024, timeout: 60000, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = (e && e.stdout) || ''; }
+        try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}
+        const m = dom.match(/<pre id="__cf">([\s\S]*?)<\/pre>/), R = m ? JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')) : null;
+        check('every sample (MODIFY, ACTION, ACT TWICE, energy, a basic, a spread Secondary with its art, an Ultimate with a long name, an equip card) is 225 x 315 with nothing outside it, its name, who, target and band whole, its effect whole in three lines at most', () => {
+            ok(R, 'the page did not report'); const bad = Object.keys(SAMPLES).filter(k => !R[k] || R[k].bad.length).map(k => k + ': ' + (R[k] ? R[k].bad.join(', ') : 'missing'));
+            same(bad.join(' / '), '', 'cards that do not fit');
+        });
+        check('the effect in an upright sans of 15 px (about 11 points in the fan, docs/CARD-READABILITY.md §4.3), not the old 9.5 px monospace', () => {
+            ok(R, 'the page did not report'); const r = R.seep; same(r.body, 15, 'its size'); ok(!/monospace/.test(r.font), 'its font: ' + r.font);
+        });
+    }
+
+    console.log(failures ? `\n${failures} FAILING` : '\nall passing');
+    process.exit(failures ? 1 : 0);
+})();
