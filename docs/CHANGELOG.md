@@ -4,6 +4,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-07
 
+### Build `2026-11-17iu` · branch `claude/zen-cerf-3m8mq5` · THE TACTIC CARDS' NEW WORDS (card readability, step 2)
+- **The ask** (the owner, 2026-12-07: "Step 2", of `CARD-READABILITY.md`'s build plan).
+- **What changed:** all 57 tactic cards and BLOCK are rewritten in the approved way of wording a card: when first, then what; turns, hexes, ×damage and %; statuses and PUSH, PULL, BLOCK as keywords; three lines at most. Each has a target ("One of its attacks", "Line of 4 hexes", "Itself"...) and a shape for the new face, and the whole face's model (`js/decks.js` `tacticFaceModel`). A MODIFY card now says "That attack:", as it goes on any of its attacks. Every screen that shows a card's words as text (the battle's hand, its log, the shop and the deck builder) shows the new words; the cards themselves are drawn on the new face from step 3. The battle hand's tactic cards are tagged TACTIC instead of CHANCE.
+- **The search** (find and fit, `2026-11-17iq`): a typed word now matches from the start of a word in a card's words ("pois" finds POISONED), since the new words say "damage" and "mage" would otherwise find nearly every attack card (`js/cardsui.js` `cardSearchMatch`; `tests/deckfit.js`).
+- **Effects unchanged:** no number or rule moved; the robots of the Circuit play the same cards by the same rules (nothing to match).
+- `js/cardbattle.js` (`CARD_CHANCE`: `face`, `tgt`, `shape`; `fx` made from `face`), `js/decks.js` (`TACTIC_BLOCK`, `tacticFaceModel`), `js/cardface.js` (`cardFacePlain`, the `attack` shape); `tests/cardface.js` (every tactic card drawn in a real browser), `tests/cardbattle.js` (the slabs' words).
+
 ### Build `2026-11-17it` · branch `claude/zen-cerf-3m8mq5` · THE LIQUID BORDER on a modified attack
 - **The ask** (the owner, 2026-12-07): "when you modify a card, it starts has a border that has a liquid background"; of the mock-up, "A: always MODIFY orange".
 - **What it does:** in a card battle an attack card (basic, Secondary or Ultimate) with a MODIFY card on it is ringed by flowing orange liquid until it fires; the label under its name still says which cards are on it. Old iPads: only transforms move, no blur; still when reduced motion is on.
