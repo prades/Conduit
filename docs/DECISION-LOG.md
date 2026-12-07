@@ -12,6 +12,15 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: One wheel of twelve elements; the Elemental body resists Slashing and Piercing (2026-12-07, build `2026-11-17jh`, branch `claude/element-wheel`)
+- **The owner:** "Can we look at the weakness and resistance wheel of all the creatures and elements and see if we should remix any of these? I think we should. I know that fire should be good against ice." Then "Full redraw"; "I also had a few more elements in the mix, including magnetic rock, light, and metal"; of the twelve-element draft, "Build 12 now". Of the followers' bodies: "Fix Elemental", then "Slashing + piercing".
+- **Decision:** the two triangles, WATER's own match-ups and BLOOM's ×1 against all are replaced by one wheel, BLOOM → ELECTRIC → WATER → ROCK → FIRE → ICE → MAGNETIC → METAL → CORE → LIGHT → FLUX → TOXIC: each beats the next two (×1.75), is beaten by the two before (×0.7), even with the rest. Ice on core's ×0.5 goes. The Elemental subclass resists Slashing and Piercing (not Slashing and Elemental).
+- **Alternatives offered:** a small fix (only Fire beats Ice), a medium tidy, an eight-element wheel (`design/elements/wheel-draft.png`), building the twelve later.
+- **The agent's, approved as drawn:** the wheel's order (`design/elements/wheel-draft2.png`).
+- **Supersedes:** the two triangles (the game's first wheel), `CONVERSION.md`'s BLOOM ×1 against all, ice on core's ×0.5 (`2026-11-17dd`). Keeps `WATER-LINE.md`'s water rules.
+- **Known gap:** with ROCK, METAL, MAGNETIC and LIGHT not in the game, ICE beats nothing in play (open question).
+- **Docs/code:** `COMBAT.md` §11, §7.8; `js/elements.js`, `js/damage.js`, `js/infodex.js`, game.html's ELEMENTS tab.
+
 ## DECISION: A Mage's primary attack costs 1 energy (2026-12-07, build `2026-11-17jb`, branch `claude/mage-cost`)
 - **The owner:** "I think mages should cost 1 energy to use their primary attack."
 - **Rule:** with energy on, a Mage's basic attack costs 1, paid as its other attacks; the other classes' stays free. **Canonical:** `CARD-BATTLES.md` §2.90. **Supersedes:** the Basic free for every class ("the Basic free", the energy costs). **Status:** implemented; verified (the changelog).

@@ -59,14 +59,14 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(rows('relays').some(r => r === 'RELAY NODES ' + run('_fp.F.relays.length')), 'the relay count');   // (relays are small wall nodes since build 2026-11-07qq: the junction turns them all on)
         ok(rows('crystal').some(r => r.includes(run('crystal.maxHealth') + ' HP')), 'the Crystal\'s health');
     });
-    check('the element entries say what each beats and is beaten by, as the game plays it; BLOOM\'s says it is outside the triangles (×1 both ways), never found, and that its hits mend', () => {
+    check('the element entries say what each beats and is beaten by, as the game plays it; BLOOM\'s says its place on the wheel of twelve (beats ELECTRIC and WATER), never found, and that its hits mend', () => {
         { const rows = J(`infoEntry('el_blossom').rows`).map(r => r.join(' ')), text = J(`infoEntry('el_blossom').text`).join(' ');
-          ok(rows.some(r => r === 'AGAINST ALL ×1'), 'BLOOM\'s match-ups: ' + rows.join(' | ')); ok(rows.some(r => /^MEND 2% · 4 tiles/.test(r)), 'its MEND'); ok(/never found/.test(text) && /purification module/.test(text), 'how it is made'); }
+          ok(rows.some(r => /^BEATS ELECTRIC/.test(r)) && rows.some(r => /^BEATS WATER/.test(r)) && rows.some(r => /^WEAK TO FLUX/.test(r)) && rows.some(r => /^WEAK TO TOXIC/.test(r)), 'BLOOM\'s match-ups: ' + rows.join(' | ')); ok(rows.some(r => /^MEND 2% · 4 tiles/.test(r)), 'its MEND'); ok(/never found/.test(text) && /purification module/.test(text), 'how it is made'); }
         for (const id of J('ELEMENTS.filter(e => !e.converted && !e.none).map(e => e.id)')) {
-            const rows = J(`infoEntry('el_${id}').rows`), beats = rows.find(r => r[0] === 'BEATS'), weak = rows.find(r => r[0] === 'WEAK TO');
-            ok(beats && weak, id + ' has no matchups');
-            ok(run(`getElementMultiplier(${JSON.stringify(id)}, ${JSON.stringify(beats[1].toLowerCase())})`) > 1, id + ' does not beat ' + beats[1]);
-            ok(run(`getElementMultiplier(${JSON.stringify(weak[1].toLowerCase())}, ${JSON.stringify(id)})`) > 1, weak[1] + ' does not beat ' + id);
+            const idOf = n => n.toLowerCase() === 'bloom' ? 'blossom' : n.toLowerCase(), rows = J(`infoEntry('el_${id}').rows`), beats = rows.filter(r => r[0] === 'BEATS'), weak = rows.filter(r => r[0] === 'WEAK TO');
+            same(beats.length + ':' + weak.length, '2:2', id + '\'s match-ups (the wheel of twelve: two each way)');
+            for (const b of beats) ok(run(`getElementMultiplier(${JSON.stringify(id)}, ${JSON.stringify(idOf(b[1]))})`) > 1, id + ' does not beat ' + b[1]);
+            for (const w of weak) ok(run(`getElementMultiplier(${JSON.stringify(idOf(w[1]))}, ${JSON.stringify(id)})`) > 1, w[1] + ' does not beat ' + id);
         }
     });
     check('nothing of the strip game is described: no pylons, zones, waves, nests or work crew in any entry', () => {

@@ -224,7 +224,7 @@ function page(w, h, query) {
     await check('rule 2, the triangle only: INCENDIARY GUNNER\'s round is fire whatever the selector, ×' + '1.3 on a flux creature (fire beats flux), and on a creature with no element it takes exactly what a plain round takes (no elemental share is added: the hit stays Projectile)', () => {
         const r = J(`(function(){ __gs(); const a = __dummy(3, 0), sa = __shoot(a); a.dead = true; actors = actors.filter(x => x !== a);
             __gs('incendiary_gunner'); const b = __dummy(3, 0), sb = __shoot(b); b.dead = true; actors = actors.filter(x => x !== b);
-            const c = __dummy(3, 0); c.element = 'flux'; const sc = __shoot(c); return { plain: sa.lost, role: sb.lost, flux: sc.lost, el: [sb.el, sc.el], mult: getElementMultiplier('fire', 'flux') }; })()`);
+            const c = __dummy(3, 0); c.element = 'ice'; const sc = __shoot(c); return { plain: sa.lost, role: sb.lost, flux: sc.lost, el: [sb.el, sc.el], mult: getElementMultiplier('fire', 'ice') }; })()`);
         same(r.el.join(), 'fire,fire', 'the rounds\' element'); near(r.role, r.plain, 1e-9, 'a role\'s round on a creature with no element against a plain one'); near(r.flux / r.role, r.mult, 1e-9, 'the triangle on a flux creature'); same(r.mult, 1.75, 'fire on flux');
     });
     await check('INCENDIARY GUNNER: every round that hits sets BURN (3 a second for 3 s: 1 a tick, 180 frames); a second round refreshes it, never stacks', () => {
@@ -303,10 +303,10 @@ function page(w, h, query) {
         same(r.kinds.join('|'), 'PLAYER · TECHNOMANCER · FIRE|PLAYER · TECHNOMANCER · TOXIC|PLAYER · TECHNOMANCER · ELECTRIC|PLAYER · TECHNOMANCER · ICE|PLAYER · TECHNOMANCER · FLUX|PLAYER · TECHNOMANCER · CORE', 'the kind lines (the element is still said there)');
     });
     await check('rule 2 for the Technomancer, whose punch and arc went in build 2026-11-17at: the one hit of its own left is the ZAP (js/technomancer.js _tcZap: ARC WARDEN\'s), and it takes the role\'s element, for the triangle only: electric with no role or ARC WARDEN (electric does nothing to flux), and under a fire role (FORGEMASTER) ×1.3 on a flux creature (fire beats flux), on a creature with no element the same as without a role; the Technomancer itself fires nothing (no weapon in hand)', () => {
-        const r = J(`(function(){ const o = {}; const zap = (role, flux) => { __tm(role); const e = __dummy(5, 0); if (flux) e.element = 'flux'; const h = e.health; _tcZap(e, technoArcDamage()); const d = h - e.health; e.dead = true; actors = actors.filter(x => x !== e); return d; };
+        const r = J(`(function(){ const o = {}; const zap = (role, flux) => { __tm(role); const e = __dummy(5, 0); if (flux) e.element = 'ice'; const h = e.health; _tcZap(e, technoArcDamage()); const d = h - e.health; e.dead = true; actors = actors.filter(x => x !== e); return d; };
             o.zap = [zap(null, true), zap('forgemaster', true), zap(null, false), zap('forgemaster', false), zap('arc_warden', true), zap('arc_warden', false)];
             o.el = (__tm('forgemaster'), [playerHitElement('arc', 'electric'), playerHitElement('gun', 'ice'), dmgArcHit(playerHitElement('arc', 'electric')).type]); o.warden = (__tm('arc_warden'), playerHitElement('arc', 'electric')); o.none = (__tm(), playerHitElement('arc', 'electric'));
-            o.kinds = Object.keys(_PC_HIT_CLASS).sort().join(); o.m = [getElementMultiplier('fire', 'flux'), getElementMultiplier('electric', 'flux')];
+            o.kinds = Object.keys(_PC_HIT_CLASS).sort().join(); o.m = [getElementMultiplier('fire', 'ice'), getElementMultiplier('electric', 'ice')];
             __tm('forgemaster'); const e = __dummy(1, 0), a0 = playerAmmo = 99, p0 = followerProjectiles.length; setPlayerAttackMode(true, true); const s = __shoot(e); o.own = [playerWeapon, playerAttackMode, s.fired, followerProjectiles.length - p0, a0 - playerAmmo, s.lost]; return o; })()`);
         same(r.el.join(), 'fire,ice,elemental', 'the elements under FORGEMASTER (the zap the role\'s, still Elemental; a gun\'s round is not the Technomancer\'s hit)'); same(r.warden + ',' + r.none, 'electric,electric', 'the zap with ARC WARDEN, and with no role');
         same(r.kinds, 'arc,gun', 'the hits a role\'s element goes on (the Technomancer\'s zap, the Gambler\'s round: no punch, no lash)'); same(r.m.join(), '1.75,1', 'the triangle');
@@ -378,7 +378,7 @@ function page(w, h, query) {
         same(r.kinds.join('|'), 'PLAYER · MUTATOR · FIRE|PLAYER · MUTATOR · TOXIC|PLAYER · MUTATOR · ELECTRIC|PLAYER · MUTATOR · ICE|PLAYER · MUTATOR · FLUX|PLAYER · MUTATOR · CORE', 'the kind lines');
     });
     await check('rule 2 for the Mutator, whose lash went in build 2026-11-17at: with ASH SURGEON the clone\'s bite is fire, for the triangle only: ×1.3 on a flux creature, and on a creature with no element the same as without a role; the bite stays Piercing, all physical; with no role, or from a clone not the Mutator\'s own, as before (no element); the Mutator itself strikes nothing (no weapon in hand)', () => {
-        const r = J(`(function(){ const o = {}; const bite = (role, flux) => { __mx(role); const c = __mclone(), e = __byClone(c); if (flux) e.element = 'flux'; const h = e.health; c.bite(e); const d = h - e.health; e.dead = true; actors = actors.filter(x => x !== e); return d; };
+        const r = J(`(function(){ const o = {}; const bite = (role, flux) => { __mx(role); const c = __mclone(), e = __byClone(c); if (flux) e.element = 'ice'; const h = e.health; c.bite(e); const d = h - e.health; e.dead = true; actors = actors.filter(x => x !== e); return d; };
             o.bite = [bite(null, true), bite('ash_surgeon', true), bite(null, false), bite('ash_surgeon', false)];
             __mx('ash_surgeon'); const c = __mclone(), h = dmgBiteHit(c); o.hit = [h.type, h.element, h.player, dmgAbilityHit(c) === DMG_HIT_CLONE]; o.notMine = dmgBiteHit({ isClone: true }) === DMG_HIT_CLONE;
             __mx(); const c0 = __mclone(); o.none = dmgBiteHit(c0) === DMG_HIT_CLONE;

@@ -13,7 +13,7 @@
 //   an enemy's     all physical; half and half if the enemy has an element (the toxic brood, the Toxic Queen)
 //   the player's and a turret's   all of its type (they have no SP.ATK); a weapon's element still sets the triangle on the whole hit, as before
 // Then each part meets the target's row (dmgRow: a creature's race, a follower's subclass, a clone's race; the player, an egg, a turret none),
-// and the elemental part the element triangle (js/elements.js getElementMultiplier; ice on core: that part does nothing). A word for each part that met
+// and the elemental part the element triangle (the wheel of twelve, js/elements.js getElementMultiplier; docs/COMBAT.md §11). A word for each part that met
 // a weakness or a resistance floats over the target (SLASHING WEAK!, FIRE RESIST).
 //
 // What a hit is, passed as applyDamage's 7th argument (the constants below, so no hit makes garbage):
@@ -48,7 +48,7 @@ const DMG_RACE = {
 const DMG_SUBCLASS = {
     spinelegged: { weak: ["crushing", "earthquake"],  resist: ["slashing", "piercing"] },   // (the Crustacean's, renamed: build 2026-11-08h)
     mollusk:    { weak: ["slashing", "piercing"],     resist: ["crushing", "earthquake"] },
-    elemental:  { weak: ["earthquake", "projectile"], resist: ["slashing", "elemental"] },
+    elemental:  { weak: ["earthquake", "projectile"], resist: ["slashing", "piercing"] },   // (resisted Elemental till the wheel of twelve, 2026-12-07: the owner, "Fix Elemental", then "Slashing + piercing": the Mages hurt each other plainly)
     drone:      { weak: ["crushing", "elemental"],    resist: ["piercing", "projectile"] },
     jelly:      { weak: ["slashing", "elemental"],    resist: ["crushing", "projectile"] },
 };

@@ -4,6 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-07
 
+### Build `2026-11-17jh` · branch `claude/element-wheel` (over main's `jg`) · THE WHEEL OF TWELVE ELEMENTS
+- **The ask** (the owner, 2026-12-07): "I know that fire should be good against ice"; "Full redraw"; with "magnetic rock, light, and metal" in the mix, "Build 12 now"; of the followers' bodies, "Fix Elemental", "Slashing + piercing".
+- **What changes** (`COMBAT.md` §11; `js/elements.js` `ELEMENT_WHEEL`): one wheel, BLOOM → ELECTRIC → WATER → ROCK → FIRE → ICE → MAGNETIC → METAL → CORE → LIGHT → FLUX → TOXIC, each beating the next two (×1.75) and beaten by the two before (×0.7). FIRE now beats ICE (not FLUX); TOXIC no longer beats FIRE, ICE no longer beats ELECTRIC; BLOOM has match-ups (it was ×1 against all but water); ice on core's ×0.5 is gone. ROCK, METAL, MAGNETIC and LIGHT have places but are not in the game. The Elemental body resists Slashing and Piercing (it resisted Elemental). The INFO and ELEMENTS screens say the wheel. The robots meet the same function.
+- **Known gap:** ICE beats nothing in play till MAGNETIC or METAL comes (`OPEN-QUESTIONS.md`).
+- **Verified:** `tests/damage.js` (the wheel: every element beats two and is beaten by two), `tests/infodex.js`, `tests/index.js`, `tests/conversion.js`, `tests/playercards.js` (examples moved from fire-on-flux to fire-on-ice); the full run before main. **Not playtested; not seen on an iPad.**
 ### Build `2026-11-17jg` · branch `claude/zen-cerf-3m8mq5` (over main's `je`) · a block that holds earns Instinct
 - **The ask** (the owner, 2026-12-07): "in a battle, if you get a successful block, that's plus instinct." Then, of the agent's options: "1 tick each blow"; SPINE-LEGGED "Extra ½ on top".
 - **What changes (a rule):** in a card battle with Instinct, every enemy blow that lands on one of your followers while it is BLOCKING (BLOCK, PERFECT BLOCK, COUNTER, BASTION, BRACE) earns **1 tick**; a SPINE-LEGGED follower's earns **1½** (the ½ of its approved trait). A blow that breaks the block or pierces it, a burn's or poison's tick, and a blow from your own side earn nothing. "+1 INSTINCT" shows over the follower (`js/cardbattle.js` `instinctBlocked`; `INSTINCT-BATTLES.md` §2.5 rule 19, §9.32).
