@@ -4,7 +4,7 @@
 // THE TWELVE-ELEMENT WHEEL (the owner, 2026-12-07: "Can we look at the weakness and resistance wheel [...] and see if we should remix any of these? [...] I know that fire should be good
 // against ice"; asked: "Full redraw", then, with "magnetic rock, light, and metal" in the mix, "Build 12 now"; design/elements/wheel-draft2.png; docs/COMBAT.md §11). It replaces the two
 // triangles (Fire > Flux > Toxic > Fire, Electric > Core > Ice > Electric), WATER's own match-ups and BLOOM's ×1 against all. Round the wheel, each element beats the NEXT TWO (×1.75) and is
-// beaten by the two before it (×0.7 when it hits them); with the other seven it is even (×1). ROCK, METAL, MAGNETIC and LIGHT (the conversions of fire, core, electric and flux, docs/DEALT-CARDS.md
+// beaten by the two before it (×0.7 when it hits them); with the other seven it is even (×1). ROCK, METAL, MAGNETIC and LIGHT (the conversions of fire, core, electric and flux, docs/COMBAT.md §11
 // §30) are not in the game yet: their places wait for them. NEUTRAL ("none") and anything off the wheel are ×1 both ways. The pairings are the agent's, approved as drawn.
 const ELEMENT_WHEEL = ["blossom", "electric", "water", "rock", "fire", "ice", "magnetic", "metal", "core", "light", "flux", "toxic"];
 const ELEMENT_BEATS = {}, ELEMENT_BEATEN_BY = {};   // each: [the two it beats], [the two that beat it]
