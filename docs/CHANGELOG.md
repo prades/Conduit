@@ -16,6 +16,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Decided, not built: the NEUTRAL energy card** (the owner, 2026-12-07: "we'll make a neutral energy card, and we'll give the starter deck a full of them, and we'll give them to the neutral followers as well"; a question box): it pays any cost but an element's own card, cannot evolve a follower, is the own element of a follower with no element (which the game will call NEUTRAL), and the starter deck's energy is NEUTRAL. `INSTINCT-BATTLES.md` §9.29, `OPEN-QUESTIONS.md` §2-neutral.
 - **A name used twice:** HOLD THE LINE was also a cut draft card's (`TACTIC-SET-2-DRAFT.md` C2), still listed in the robots' BULWARK deck draft: `OPEN-QUESTIONS.md` §2-team, 7.
 - `js/decks.js` (the TEAM type), `js/cardbattle.js` (`CARD_CHANCE` `hold_the_line`, `power_share`; `cardBattleTeam` and its helpers), `js/helpers.js` (`applyDamage`), `js/cardfan.js`, `js/cardface.js`, `js/cardicons.js`, `game.html` (the band's colour); `tests/cardbattle.js` ("TEAM CARDS"), `tests/cardfan.js` ("TEAM CARDS in the fan", a real browser), `tests/cardface.js`; `TEAM-CARDS.md` §6.
+- **Verified:** the full run on `iw`, 148 of 148 suites passing (27.7 minutes).
 
 ### Build `2026-11-17iu` · branch `claude/zen-cerf-3m8mq5` · THE TACTIC CARDS' NEW WORDS (card readability, step 2)
 - **The ask** (the owner, 2026-12-07: "Step 2", of `CARD-READABILITY.md`'s build plan).
