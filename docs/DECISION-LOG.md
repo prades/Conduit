@@ -4612,3 +4612,11 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - The agent's reading: a blow the block stops whole counts; a GUARD BREAK or PIERCE does not; a burn's or poison's tick does not; HOLD THE LINE's shield is not a block.
 - Affected: `js/cardbattle.js` (`instinctBlocked`), `js/helpers.js` (`applyDamage`), `tests/cardbattle.js`; `INSTINCT-BATTLES.md` §2.5 rule 19, §9.32; `FACILITY-CIRCUIT.md` §4 (the robots' gap).
 - Status: Implemented and verified (`tests/cardbattle.js` A BLOCK THAT HOLDS); not playtested.
+
+## DECISION: The Crystal's FEED IT is not a must in the Circuit's tutorial (2026-12-07, recorded on branch `claude/friendly-thompson-w581x0`; built in `2026-11-17ji`)
+- Context: in the Circuit's tutorial (`?hexfloor`), after the first follower picks you, the Crystal's "Feed it this." waits with its FEED IT button, and until it was tapped the beat never moved on: a follower evolved another way left the box up and the quest box at EVOLVE IT.
+- Decision (the owner's): "You don't need to do that. You can run to the shop and buy a pack and then involve [evolve] your follower that way, and that text bubble should go away."
+- As built: the follower that picked you evolved by any route passes the evolve beat; the box with FEED IT is dismissed whenever the beat moves on; the Crystal's card is never given then; "Better. Now you look like a contestant." and the way to the Fire Carrier follow as after FEED IT. A game saved the moment it evolved (still at the evolve) comes back past it.
+- The agent's, unchanged and provisional: the box stays up with its button until one route is taken (it does not fold away when you walk off); the quest box still says to feed it.
+- Affected: `js/circuittutorial.js`, `tests/circuittutorial.js`; `FACILITY-CIRCUIT.md` §0 ("Built so far"), §6.
+- Status: Implemented and verified (`tests/circuittutorial.js` EVOLVED ANOTHER WAY); not playtested. The evolution before the first fight is itself Superseded in design (2026-12-06, "Move it after battle 2", `FACILITY-CIRCUIT.md` §0), not yet in the code.

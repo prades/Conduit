@@ -51898,6 +51898,8 @@ function circuitTutorialStart(F, saved) {
         beat = "evolve";
     if (beat === "evolve") {
         _ct.picked = (d && d.uid && mine.find(f => f.uid === d.uid)) || mine.find(f => !f.evolved) || null;
+        if (_ct.picked && _ct.picked.evolved)
+            _ct.picked = null;
         if (!_ct.picked)
             beat = "carrier";
         else {
@@ -51965,6 +51967,8 @@ function _ctGo(beat, loaded) {
     const C = CIRCUIT_TUTORIAL, L = C.lines;
     _ct.beat = beat;
     _ct.t = _ctF();
+    if (beat !== "evolve" && typeof dialogueDismiss === "function")
+        dialogueDismiss("ctut:feed");
     if (beat === "open") {
         _ctSay(L.open[0]);
         if (typeof dialogueSay === "function")
@@ -52074,7 +52078,7 @@ function circuitTutorialTick() {
                 floatingTexts.push({ world: true, x: _ct.picked.x, y: _ct.picked.y, text: "◆ " + (typeof energyLabel === "function" ? energyLabel(_ct.el) : _ct.el) + " ENERGY CARD", color: col, size: 14, life: 110, vy: -0.025 });
             _ctRing(_ct.picked.x, _ct.picked.y, col, 0.8);
         }
-        if (!_ct.picked || _ct.picked.dead)
+        if (!_ct.picked || _ct.picked.dead || _ct.picked.evolved)
             _ctGo("carrier");
     }
     else if (_ct.beat === "carrier") {
@@ -52163,8 +52167,6 @@ function circuitTutorialFeed() {
     const col = typeof energyColor === "function" ? energyColor(el) : CIRCUIT_TUTORIAL.col;
     _ctRing(f.x, f.y, col, 1.2);
     _ctPuff(f.x, f.y, col);
-    if (typeof dialogueDismiss === "function")
-        dialogueDismiss("ctut:feed");
     _ctGo("carrier");
     return true;
 }
