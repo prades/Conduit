@@ -8,7 +8,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The ask** (the owner, 2026-12-07): "in a battle, if you get a successful block, that's plus instinct." Then, of the agent's options: "1 tick each blow"; SPINE-LEGGED "Extra ½ on top".
 - **What changes (a rule):** in a card battle with Instinct, every enemy blow that lands on one of your followers while it is BLOCKING (BLOCK, PERFECT BLOCK, COUNTER, BASTION, BRACE) earns **1 tick**; a SPINE-LEGGED follower's earns **1½** (the ½ of its approved trait). A blow that breaks the block or pierces it, a burn's or poison's tick, and a blow from your own side earn nothing. "+1 INSTINCT" shows over the follower (`js/cardbattle.js` `instinctBlocked`; `INSTINCT-BATTLES.md` §2.5 rule 19, §9.32).
 - **The robots:** no Instinct on their side yet; the gap is written in `FACILITY-CIRCUIT.md` §4.
-- **Verified:** `tests/cardbattle.js` A BLOCK THAT HOLDS; `tests/cardbattle.js` and `tests/circuit.js` whole. Not playtested; not seen on an iPad.
+- **Verified:** `tests/cardbattle.js` A BLOCK THAT HOLDS; `tests/cardbattle.js` and `tests/circuit.js` whole. Pushed to main as a quick push on the owner's word ("Quick push") after `cardbattle`, `circuit`, `bundle` and `cardface` passed over `je`; then the full run on a clean copy, 149 of 149 suites passing (21 minutes). Not playtested; not seen on an iPad.
 
 ### Build `2026-11-17je` · branch `claude/friendly-thompson-w581x0` (over main's `jd`) · NEUTRAL'S +10%, AND ITS LOOK APPROVED
 - **The ask** (the owner, 2026-12-07): "All all approved", of three questions left at `jc`.
