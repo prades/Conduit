@@ -24,7 +24,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 function near(a, b, m, tol) { if (Math.abs(a - b) > (tol || 1e-6)) throw new Error(`${m}: expected about ${b}, got ${a}`); }
 
 (async () => {
-    const context = vm.createContext(makeBrowserSandbox({}));
+    const context = vm.createContext(makeBrowserSandbox({}, '?oldsewers'));   /* (THE OLD SEWERS' purification gates these checks: since 2026-12-07 what it opened is open from the start, tests/underground.js; the gate is held here with the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));

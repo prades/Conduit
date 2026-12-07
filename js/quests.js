@@ -73,6 +73,9 @@ function questSamplesReady(Q) { const h = questSamplesHeld(); return !!Q.turnedI
 function questLineHere() { return typeof _fp !== "undefined" && !!_fp && !!_fp.F && !!_fp.F.byId && _fp.F.byId.has(QUEST_PURIFY.room); }
 function questActive(id) { const Q = questState(id); return questLineHere() && !!Q.discoveredAt && !(Q.purifiedAt && !Q.closeLeft); }   // under way: discovered, and not yet closed
 function questDone(id) { const Q = questState(id); return !!Q.purifiedAt; }
+// WHAT THE PURIFICATION OPENED, OPEN FROM THE START (the owner, 2026-12-07, THE UNDERGROUND in the old Sewers' place: "Open from the start"): the arena's ant tanks, Series 2, BLOOM's cards and
+// breeding, Side Quest's Player cards (and him in the Lounge) and the ant raids wait for nothing now; with ?oldsewers (the suites' switch) they wait for the purification as before
+function purifyOpen() { return (typeof OLD_SEWERS_ON !== "undefined" && !OLD_SEWERS_ON) || questDone("purify"); }
 
 // THE STEPS, in the tutorial director's shape: the plate shows the first that is not done. (The discovery is not a step: before it the quest is not on the plate at all; it begins at the outfall.)
 const QUEST_STEPS = {

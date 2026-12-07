@@ -30,7 +30,7 @@ const SIX = [['incendiary_gunner', 'INCENDIARY GUNNER', 'fire'], ['blight_shoote
              ['cryo_marksman', 'CRYO MARKSMAN', 'ice'], ['rift_runner', 'RIFT RUNNER', 'flux'], ['breach_gunner', 'BREACH GUNNER', 'core']];
 
 async function boot(search, store) {
-    const sb = makeBrowserSandbox(store || {}); sb.location.search = search || '';
+    const sb = makeBrowserSandbox(store || {}); sb.location.search = (search || '') + ((search || '') ? '&' : '?') + 'oldsewers';   /* (THE OLD SEWERS' purification gates these checks: since 2026-12-07 what it opened is open from the start, tests/underground.js; the gate is held here with the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */
     const context = vm.createContext(sb);
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) { /* the page's own boot check says */ } }
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));

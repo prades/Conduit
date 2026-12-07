@@ -52,7 +52,7 @@ const SPAWN_WHEN = {
     defended: () => spawnProgress() >= 1,
     evolved:  () => spawnProgress() >= 2,
     classed:  () => spawnProgress() >= 3,
-    tanks:    () => !(typeof _fp !== "undefined" && _fp && _fp.tut && _fp.tut.script) || (typeof questDone === "function" && questDone("purify")),   /* (the arena's tanks: the Sewers purified; a game with no tutorial, the website's background or a bare test room, is as far as it goes) */
+    tanks:    () => !(typeof _fp !== "undefined" && _fp && _fp.tut && _fp.tut.script) || (typeof purifyOpen === "function" && purifyOpen()),   /* (the arena's tanks: the Sewers purified; a game with no tutorial, the website's background or a bare test room, is as far as it goes) */
 };
 // HOW FAR THE GAME HAS GOT, by the tutorial director's own record (js/tutorial.js; saved, so a loaded game is where it was): 0 the beginning; 1 the Crystal's defence won (the assault's step
 // passed); 2 the tutorial over (its last step is EVOLVE A FOLLOWER); 3 a class's first stage done (any class you have been: tutClassStageDone, so changing class takes nothing back). A game with

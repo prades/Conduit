@@ -17943,7 +17943,7 @@ function equipPackLocked(pack) {
     if (!pack || !pack.unlock)
         return false;
     if (pack.unlock === "purified")
-        return !(typeof questDone === "function" && questDone("purify"));
+        return !(typeof purifyOpen === "function" && purifyOpen());
     if (pack.unlock === "first_boss")
         return !(typeof bossAnyResolved === "function" && bossAnyResolved());
     return false;
@@ -56587,7 +56587,7 @@ const SPAWN_WHEN = {
     defended: () => spawnProgress() >= 1,
     evolved: () => spawnProgress() >= 2,
     classed: () => spawnProgress() >= 3,
-    tanks: () => !(typeof _fp !== "undefined" && _fp && _fp.tut && _fp.tut.script) || (typeof questDone === "function" && questDone("purify")),
+    tanks: () => !(typeof _fp !== "undefined" && _fp && _fp.tut && _fp.tut.script) || (typeof purifyOpen === "function" && purifyOpen()),
 };
 function spawnProgress() {
     const S = typeof _fp !== "undefined" && _fp && _fp.tut ? _fp.tut.script : null;
@@ -57195,7 +57195,8 @@ function _raidState() { if (typeof _fp === "undefined" || !_fp)
 function raidRaiders() { return (typeof actors !== "undefined" ? actors : []).filter(a => a && a.raid && !a.dead && a.team === "red"); }
 function raidActive() { return raidRaiders().length > 0; }
 function raidsOn() { if (typeof crystalNoEnd === "function" && crystalNoEnd())
-    return false; const Q = typeof questState === "function" ? questState("purify") : null; return !!(Q && Q.discoveredAt); }
+    return false; if (typeof OLD_SEWERS_ON !== "undefined" && !OLD_SEWERS_ON)
+    return true; const Q = typeof questState === "function" ? questState("purify") : null; return !!(Q && Q.discoveredAt); }
 function raidTick() {
     const R = _raidState();
     if (!R)
@@ -64933,6 +64934,7 @@ function questSamplesReady(Q) { const h = questSamplesHeld(); return !!Q.turnedI
 function questLineHere() { return typeof _fp !== "undefined" && !!_fp && !!_fp.F && !!_fp.F.byId && _fp.F.byId.has(QUEST_PURIFY.room); }
 function questActive(id) { const Q = questState(id); return questLineHere() && !!Q.discoveredAt && !(Q.purifiedAt && !Q.closeLeft); }
 function questDone(id) { const Q = questState(id); return !!Q.purifiedAt; }
+function purifyOpen() { return (typeof OLD_SEWERS_ON !== "undefined" && !OLD_SEWERS_ON) || questDone("purify"); }
 const QUEST_STEPS = {
     purify: [
         { id: "samples", title: "COLLECT THE SAMPLES",
@@ -66202,7 +66204,8 @@ function bossApply(d) {
 /* js/conversion.js */
 const CONVERT = { from: "toxic", to: "blossom", room: "sewers", arm: 180, col: "#8cff5a", bloom: "#ff7ab8",
     forms: { brawler: "SUNDEW", sniper: "THORNWHIP", camper: "STONEPETAL" } };
-function convertReady() { const Q = typeof questState === "function" ? questState("purify") : null; return !!(Q && Q.installedAt && Q.purifiedAt); }
+function convertReady() { if (typeof OLD_SEWERS_ON !== "undefined" && !OLD_SEWERS_ON)
+    return true; const Q = typeof questState === "function" ? questState("purify") : null; return !!(Q && Q.installedAt && Q.purifiedAt); }
 function _cvOurs(f) { return !!f && !f.dead && f.isFollower === true && !f.isClone && f.team === "green"; }
 function convertHere() {
     if (typeof followers === "undefined")
@@ -66522,7 +66525,7 @@ function sqUnlocked() { const Q = _sqQuest(); return !!Q && Q.queenOutAt > 0; }
 function sqPresent() { const S = sqState(); return !!(S && S.appearedAt); }
 function sqAtCrystal() { const S = sqState(); return !!(S && S.appearedAt && S.where === "crystal"); }
 function sqInLounge() { const S = sqState(); return !!(S && S.appearedAt && S.where === "lounge"); }
-function sqSewersDone() { return typeof questDone === "function" && !!questDone("purify"); }
+function sqSewersDone() { return typeof purifyOpen === "function" && !!purifyOpen(); }
 function sqShopFace() { const S = sqState(); return !!(S && S.gift > 0); }
 function sqWhereSaid() { return !sqPresent() ? null : sqAtCrystal() ? "BY THE CRYSTAL" : sqInLounge() ? "IN THE LOUNGE" : "ON THE MAINTENANCE PLATFORM OFF THE NORTH LEDGE"; }
 function sqCrystalSpot() {
@@ -66752,7 +66755,7 @@ function sqChoose(yes) {
 }
 function sqStock() {
     const cards = typeof equipCards === "function" ? Object.values(equipCards()) : [];
-    return (SIDEQUEST.stock || []).filter(s => typeof questDone === "function" && questDone(s.quest)).flatMap(s => cards.filter(c => c.kind === "player" && !c.test && c.kit && c.kit.el === s.el));
+    return (SIDEQUEST.stock || []).filter(s => s.quest === "purify" ? typeof purifyOpen === "function" && purifyOpen() : typeof questDone === "function" && questDone(s.quest)).flatMap(s => cards.filter(c => c.kind === "player" && !c.test && c.kit && c.kit.el === s.el));
 }
 function _sqPhone() { return typeof hudCorners === "function" && !hudCorners(); }
 function _sqNear() { const st = _sqStation(); return !!st && typeof stationDist === "function" && stationDist(st) <= STATION_RANGE + 1.2; }
