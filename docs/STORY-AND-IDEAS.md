@@ -121,6 +121,7 @@ Three robots banned from the Crystal's Circuit for the trick they still fight wi
 8. **Formations with Blaze** at the big board, then you sign up for your first **Beginner** tournament.
 
 ### [BRANCH] The Underground arc (approved direction, nothing built)
+*The story so far told in order, kept up to date: `UNDERGROUND-STORY.md` (2026-12-07).*
 1. After your first Beginner tournament, win or lose, Side Quest recruits you face to face in the arena and shows you the overflow grates; your first match below is an outlaw warm-up.
 2. You win the crowd's favour with big hits, finishers and dirty tricks; it feeds your Instinct and earns a shot at a holder (**you choose which**).
 3. A holder's match is one card battle; bets are cards ("chips"); a loss costs your bet card.
