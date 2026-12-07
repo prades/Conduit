@@ -205,13 +205,13 @@ function realPage() {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sl-')), file = path.join(dir, 'game.html'), prof = path.join(dir, 'profile');
     fs.writeFileSync(file, rd('game.html').replace(/<head>/i, () => '<head><base href="file://' + ROOT + '/">' + COUNTER).replace(/<\/body>/i, () => SCRIPT));
     let dom = '';
-    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--user-data-dir=' + prof, '--window-size=1366,892', '--virtual-time-budget=30000', '--dump-dom', 'file://' + file], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 90000, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = String(e.stdout || ''); }
+    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--user-data-dir=' + prof, '--window-size=1366,892', '--virtual-time-budget=30000', '--dump-dom', 'file://' + file + '?oldsewers'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 90000, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = String(e.stdout || ''); }
     try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}
     const m = dom.match(/<pre id="__sl">([\s\S]*?)<\/pre>/); return m ? JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')) : undefined;
 }
 
 (async () => {
-    const context = vm.createContext(makeBrowserSandbox({}));
+    const context = vm.createContext(makeBrowserSandbox({}, '?oldsewers')   /* (THE OLD SEWERS, gone from the game since 2026-12-07: THE UNDERGROUND in their place, tests/underground.js; their code is held here with the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */);
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     let X = null; try { X = JSON.parse(vm.runInContext('JSON.stringify(' + FACTS + ')', context)); } catch (e) { X = { err: String(e && e.stack || e) }; }

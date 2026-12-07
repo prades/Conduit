@@ -89,7 +89,7 @@ function measure(w, h) {
 }
 
 async function boot(store) {
-    const context = vm.createContext(makeBrowserSandbox(store || {}));
+    const context = vm.createContext(makeBrowserSandbox(store || {}, '?oldsewers')   /* (THE OLD SEWERS, gone from the game since 2026-12-07: THE UNDERGROUND in their place, tests/underground.js; the moves tested on their machinery are held here with the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */);
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context);

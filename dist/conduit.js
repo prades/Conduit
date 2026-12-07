@@ -39494,6 +39494,8 @@ const STATION_KINDS = {
         use: () => { if (typeof crystalMenuOpen !== "undefined")
             crystalMenuOpen = false; if (typeof cloneMenuOpen !== "undefined")
             cloneMenuOpen = true; return { ok: true, msg: "", quiet: true }; } },
+    water_control: { name: "WATER CONTROL", classes: null, verbFn: s => typeof undergroundControlVerb === "function" ? undergroundControlVerb(s) : "WATER CONTROL",
+        canFn: s => typeof undergroundControlCan === "function" ? undergroundControlCan(s) : { ok: false, why: "NOTHING HERE" }, use: s => typeof undergroundControlUse === "function" ? undergroundControlUse(s) : { ok: false, why: "NOTHING HERE" } },
     card_shop: { name: "THE CARD SHOP", verb: "SHOP AT THE COUNTER", classes: null,
         use: () => typeof cardShopOpen === "function" && cardShopOpen() ? { ok: true, msg: "", quiet: true } : { ok: false, why: "THE SHOP IS SHUT" } },
     charger: { name: "CHARGING STATION", classes: null, cooldown: 5400, powered: true,
@@ -40070,6 +40072,8 @@ function _pMove() {
     _fp.zoneRoom = dest.room;
     _fp.portalCool = frame + FP_PORTAL.cool;
     _pOpened(dest);
+    if (typeof undergroundArrive === "function")
+        undergroundArrive(dest);
 }
 function _pCarries(a) { return !a.returningToCrystal && !a.job && !a.post && (a.stance === "follow" || (a.isClone && !a.stance)) && (a.role !== "camper" || (typeof partyOn === "function" && partyOn())); }
 function facilityPortalTick() {
@@ -41202,55 +41206,56 @@ const SEWER_DUNGEON_MAP = {
         { "id": 53, "label": "sewer 3", "height": -0.6 }
     ],
     rooms: [
-        { "id": "sd_west_channel", "label": "West Channel", "level": 42, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "water", "polygon": [[50, 330], [110, 330], [110, 370], [150, 370], [230, 370], [230, 330], [370, 330], [370, 390], [290, 390], [250, 390], [250, 430], [50, 430]], "edge_kinds": ["open", "open", "open", "open", "open", "open", "open", "open", "open", "open", "open", "wall"] },
-        { "id": "sd_west_channel2", "label": "West Channel", "level": 41, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "water", "polygon": [[370, 330], [570, 330], [570, 430], [370, 430], [370, 390]], "edge_kinds": ["open", "open", "open", "open", "open"] },
-        { "id": "sd_west_channel3", "label": "West Channel", "level": 40, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "water", "polygon": [[570, 330], [750, 330], [810, 330], [810, 430], [750, 430], [570, 430]], "edge_kinds": ["open", "open", "open", "open", "open", "open"] },
-        { "id": "sd_channel_steps", "label": "West Channel", "level": 52, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "steps", "polygon": [[110, 330], [150, 330], [150, 370], [110, 370]], "edge_kinds": ["wall", "open", "open", "open"] },
-        { "id": "sd_channel_stair", "label": "West Channel", "level": 42, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "steps", "polygon": [[150, 330], [230, 330], [230, 370], [150, 370]], "edge_kinds": ["open", "open", "open", "open"] },
-        { "id": "sd_channel_steps_s", "label": "West Channel", "level": 52, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "steps", "polygon": [[250, 390], [290, 390], [290, 430], [250, 430]], "edge_kinds": ["open", "open", "wall", "open"] },
-        { "id": "sd_channel_stair_s", "label": "West Channel", "level": 42, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "steps", "polygon": [[290, 390], [370, 390], [370, 430], [290, 430]], "edge_kinds": ["open", "open", "open", "open"] },
-        { "id": "sd_central_channel", "label": "Central Channel", "level": 40, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "water", "polygon": [[810, 10], [930, 10], [930, 709], [908, 700], [860, 700], [812, 700], [810, 701], [810, 430], [810, 330]], "edge_kinds": ["wall", "open", "open", "open", "open", "wall", "open", "open", "open"] },
-        { "id": "sd_drain_walk", "label": "Drain Hall", "level": 50, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "polygon": [[1150, 650], [1350, 650], [1350, 690], [1150, 690]], "edge_kinds": ["wall", "wall", "deck_rail", "wall"] },
-        { "id": "sd_drain_west", "label": "Drain Hall", "level": 50, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "polygon": [[1350, 490], [1390, 490], [1390, 530], [1390, 690], [1350, 690], [1350, 650]], "edge_kinds": ["wall", "wall", "deck_rail", "deck_rail", "wall", "wall"] },
-        { "id": "sd_drain_north", "label": "Drain Hall", "level": 50, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "polygon": [[1390, 490], [1590, 490], [1590, 530], [1550, 530], [1390, 530]], "edge_kinds": ["wall", "wall", "wall", "deck_rail", "wall"] },
-        { "id": "sd_drain_east", "label": "Drain Hall", "level": 50, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "polygon": [[1550, 530], [1590, 530], [1590, 730], [1550, 730]], "edge_kinds": ["wall", "wall", "wall", "deck_rail"] },
-        { "id": "sd_drain_south", "label": "Drain Hall", "level": 50, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "polygon": [[1150, 730], [1390, 730], [1550, 730], [1590, 730], [1590, 810], [1410, 810], [1330, 810], [1150, 810]], "edge_kinds": ["deck_rail", "deck_rail", "wall", "wall", "wall", "wall", "wall", "wall"] },
-        { "id": "sd_low_drain", "label": "Low Drain Tunnel", "level": 49, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "drain", "polygon": [[1150, 690], [1350, 690], [1390, 690], [1390, 730], [1150, 730]], "edge_kinds": ["open", "open", "open", "open", "open"] },
-        { "id": "sd_drain_pool", "label": "Drain Pool", "level": 48, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "drain", "polygon": [[1390, 530], [1550, 530], [1550, 730], [1390, 730], [1390, 690]], "edge_kinds": ["open", "open", "open", "open", "open"] },
-        { "id": "sd_central_walk_w", "label": "Central Channel", "level": 50, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "polygon": [[750, 10], [810, 10], [810, 330], [750, 330], [750, 270]], "edge_kinds": ["wall", "deck_rail", "deck_rail", "wall", "wall"] },
-        { "id": "sd_central_walk_w_s", "label": "Central Channel", "level": 50, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "polygon": [[750, 430], [810, 430], [810, 701], [750, 726], [750, 490]], "edge_kinds": ["deck_rail", "deck_rail", "wall", "wall", "wall"] },
-        { "id": "sd_central_walk_e", "label": "Central Channel", "level": 50, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "polygon": [[930, 10], [990, 10], [990, 130], [990, 190], [990, 450], [990, 490], [990, 530], [990, 570], [990, 734], [930, 709]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "deck_rail"] },
-        { "id": "sd_west_walk_n", "label": "West Channel", "level": 52, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "polygon": [[50, 270], [370, 270], [370, 330], [230, 330], [150, 330], [110, 330], [50, 330]], "edge_kinds": ["wall", "wall", "deck_rail", "deck_rail", "wall", "deck_rail", "wall"] },
-        { "id": "sd_west_walk_n2", "label": "West Channel", "level": 51, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "polygon": [[370, 270], [570, 270], [570, 330], [370, 330]], "edge_kinds": ["wall", "wall", "deck_rail", "wall"] },
-        { "id": "sd_west_walk_n3", "label": "West Channel", "level": 50, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "polygon": [[570, 270], [590, 270], [630, 270], [730, 270], [750, 270], [750, 330], [570, 330]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall", "deck_rail", "wall"] },
-        { "id": "sd_west_walk_s", "label": "West Channel", "level": 52, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "polygon": [[50, 430], [250, 430], [290, 430], [370, 430], [370, 490], [330, 490], [290, 490], [230, 490], [70, 490], [50, 490]], "edge_kinds": ["deck_rail", "wall", "deck_rail", "wall", "wall", "wall", "wall", "wall", "wall", "wall"] },
-        { "id": "sd_west_walk_s2", "label": "West Channel", "level": 51, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "polygon": [[370, 430], [570, 430], [570, 490], [370, 490]], "edge_kinds": ["deck_rail", "wall", "wall", "wall"] },
-        { "id": "sd_west_walk_s3", "label": "West Channel", "level": 50, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "polygon": [[570, 430], [750, 430], [750, 490], [570, 490]], "edge_kinds": ["deck_rail", "wall", "wall", "wall"] },
-        { "id": "sd_nw_gallery", "label": "Northwest Wing", "level": 53, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "floor", "polygon": [[30, 250], [70, 210], [270, 210], [330, 250], [530, 250], [570, 250], [590, 250], [590, 270], [570, 270], [370, 270], [50, 270], [30, 270]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall"] },
-        { "id": "sd_nw_wing", "label": "Northwest Wing", "level": 53, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "floor", "polygon": [[470, 90], [510, 50], [690, 50], [730, 90], [730, 110], [730, 150], [730, 190], [730, 270], [630, 270], [630, 230], [590, 230], [570, 230], [570, 250], [530, 250], [530, 230], [510, 230], [470, 230]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall"] },
-        { "id": "sd_west_cell", "label": "West Hall", "level": 49, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "floor", "polygon": [[50, 510], [70, 490], [230, 490], [230, 610], [290, 610], [290, 670], [190, 670], [190, 530], [70, 530], [50, 530]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall"] },
-        { "id": "sd_hall_stair", "label": "West Hall", "level": 52, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "polygon": [[290, 490], [330, 490], [330, 590], [310, 590], [290, 590]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall"] },
-        { "id": "sd_west_hall", "label": "West Hall", "level": 49, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "floor", "polygon": [[290, 610], [310, 590], [330, 590], [550, 590], [550, 610], [550, 690], [530, 710], [510, 710], [470, 710], [310, 710], [290, 690], [290, 670]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall"] },
-        { "id": "sd_hall_south", "label": "West Hall", "level": 49, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "polygon": [[470, 710], [510, 710], [510, 830], [470, 830]], "edge_kinds": ["wall", "wall", "wall", "wall"] },
-        { "id": "sd_sw_storage", "label": "Southwest Storage", "level": 49, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "floor", "polygon": [[290, 870], [330, 850], [330, 810], [350, 790], [410, 790], [410, 830], [450, 830], [450, 970], [310, 970], [290, 950]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall"] },
-        { "id": "sd_sw_plaza", "label": "Sewers", "level": 49, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "floor", "polygon": [[450, 830], [470, 830], [510, 830], [530, 830], [530, 810], [590, 810], [590, 890], [590, 950], [590, 970], [530, 970], [490, 970], [450, 970]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall"] },
-        { "id": "sd_plaza_ring", "label": "Sewers", "level": 49, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "polygon": [[590, 890], [620, 890], [620, 892], [620, 950], [590, 950]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall"] },
-        { "id": "sd_south_loop", "label": "Sewers", "level": 49, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "polygon": [[490, 970], [530, 970], [530, 1030], [570, 1070], [570, 1170], [530, 1170], [530, 1090], [490, 1050]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall"] },
-        { "id": "sd_subway_exit", "label": "Subway Exit", "level": 49, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "floor", "polygon": [[310, 1230], [350, 1190], [490, 1190], [510, 1170], [530, 1170], [570, 1170], [570, 1190], [570, 1270], [570, 1290], [310, 1290], [290, 1270]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall"] },
-        { "id": "sd_subway_diag", "label": "Subway Exit", "level": 49, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "polygon": [[570, 1190], [666, 1085], [715, 1134], [570, 1270]], "edge_kinds": ["wall", "wall", "wall", "wall"] },
-        { "id": "sd_junction_ring_w", "label": "Round Junction", "level": 49, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "ring", "polygon": [[860, 1180], [812, 1180], [724, 1143], [715, 1134], [666, 1085], [657, 1076], [620, 988], [620, 950], [620, 892], [620, 890], [657, 804], [724, 737], [750, 726], [810, 701], [812, 700], [860, 700], [860, 750], [822, 750], [752, 779], [699, 832], [670, 902], [670, 978], [699, 1048], [752, 1101], [822, 1130], [860, 1130]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "deck_rail", "wall", "deck_rail", "deck_rail", "deck_rail", "deck_rail", "deck_rail", "deck_rail", "deck_rail", "deck_rail", "deck_rail", "wall"] },
-        { "id": "sd_junction_ring_e", "label": "Round Junction", "level": 49, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "ring", "polygon": [[860, 700], [908, 700], [930, 709], [990, 734], [996, 737], [1063, 804], [1100, 890], [1100, 892], [1100, 988], [1100, 990], [1063, 1076], [996, 1143], [908, 1180], [860, 1180], [860, 1130], [898, 1130], [968, 1101], [1021, 1048], [1050, 978], [1050, 902], [1021, 832], [968, 779], [898, 750], [860, 750]], "edge_kinds": ["deck_rail", "deck_rail", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "deck_rail", "deck_rail", "deck_rail", "deck_rail", "deck_rail", "deck_rail", "deck_rail", "deck_rail", "deck_rail", "wall"] },
-        { "id": "sd_junction_nest", "label": "Round Junction", "level": 43, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "water", "polygon": [[1050, 978], [1021, 1048], [968, 1101], [898, 1130], [860, 1130], [822, 1130], [752, 1101], [699, 1048], [670, 978], [670, 902], [699, 832], [752, 779], [822, 750], [860, 750], [898, 750], [968, 779], [1021, 832], [1050, 902]], "edge_kinds": ["open", "open", "open", "open", "open", "open", "open", "open", "open", "open", "open", "open", "open", "open", "open", "open", "open", "open"] },
-        { "id": "sd_pur_pass", "label": "Purification Chamber", "level": 50, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "polygon": [[1100, 890], [1210, 890], [1230, 910], [1290, 910], [1290, 970], [1230, 970], [1210, 990], [1100, 990], [1100, 988], [1100, 892]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall"] },
-        { "id": "sd_purification", "label": "Purification Chamber", "level": 50, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "floor", "polygon": [[1290, 850], [1310, 830], [1330, 810], [1410, 810], [1430, 830], [1530, 830], [1550, 850], [1550, 1010], [1530, 1030], [1330, 1030], [1290, 1010], [1290, 970], [1290, 910]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall"] },
-        { "id": "sd_ne_door", "label": "Northeast Offices", "level": 50, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "polygon": [[990, 130], [1050, 130], [1050, 190], [990, 190]], "edge_kinds": ["wall", "wall", "wall", "wall"] },
-        { "id": "sd_ne_offices", "label": "Northeast Offices", "level": 50, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "floor", "polygon": [[1050, 70], [1090, 50], [1290, 50], [1290, 70], [1290, 210], [1250, 210], [1210, 210], [1170, 210], [1170, 190], [1050, 190], [1050, 130]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall"] },
-        { "id": "sd_ne_crack", "label": "Northeast Offices", "level": 50, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "polygon": [[1210, 210], [1250, 210], [1250, 270], [1210, 270]], "edge_kinds": ["wall", "wall", "wall", "wall"] },
-        { "id": "sd_high_ledge", "label": "High Ledge Room", "level": 52, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "upper", "polygon": [[1030, 270], [1210, 270], [1250, 270], [1250, 310], [1290, 310], [1290, 370], [1270, 410], [1270, 430], [1150, 430], [1150, 470], [1110, 470], [1070, 430], [1030, 430]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall"] },
-        { "id": "sd_hl_approach", "label": "High Ledge Room", "level": 50, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "polygon": [[990, 450], [1030, 450], [1030, 490], [990, 490]], "edge_kinds": ["wall", "wall", "wall", "wall"] },
-        { "id": "sd_hl_foot", "label": "High Ledge Room", "level": 50, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "floor", "polygon": [[1030, 430], [1070, 430], [1110, 470], [1150, 470], [1150, 490], [1030, 490], [1030, 450]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall", "wall", "wall"] },
-        { "id": "sd_er_approach", "label": "East Rubble", "level": 50, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "polygon": [[990, 530], [1090, 530], [1090, 570], [990, 570]], "edge_kinds": ["wall", "wall", "wall", "wall"] },
-        { "id": "sd_east_rubble", "label": "East Rubble", "level": 50, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "floor", "polygon": [[1090, 530], [1110, 510], [1170, 510], [1190, 510], [1210, 510], [1210, 490], [1270, 490], [1270, 470], [1330, 470], [1330, 490], [1330, 610], [1310, 630], [1230, 630], [1210, 610], [1110, 610], [1090, 590], [1090, 570]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall"] }
+        { "id": "sd_west_channel", "label": "West Channel", "level": 42, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "water", "hex_tiles": true, "polygon": [[50, 330], [110, 330], [110, 370], [150, 370], [230, 370], [230, 330], [370, 330], [370, 390], [290, 390], [250, 390], [250, 430], [50, 430]], "edge_kinds": ["open", "open", "open", "open", "open", "open", "open", "open", "open", "open", "open", "wall"] },
+        { "id": "sd_west_channel2", "label": "West Channel", "level": 41, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "water", "hex_tiles": true, "polygon": [[370, 330], [570, 330], [570, 430], [370, 430], [370, 390]], "edge_kinds": ["open", "open", "open", "open", "open"] },
+        { "id": "sd_west_channel3", "label": "West Channel", "level": 40, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "water", "hex_tiles": true, "polygon": [[570, 330], [750, 330], [810, 330], [810, 430], [750, 430], [570, 430]], "edge_kinds": ["open", "open", "open", "open", "open", "open"] },
+        { "id": "sd_channel_steps", "label": "West Channel", "level": 52, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "steps", "hex_tiles": true, "polygon": [[110, 330], [150, 330], [150, 370], [110, 370]], "edge_kinds": ["wall", "open", "open", "open"] },
+        { "id": "sd_channel_stair", "label": "West Channel", "level": 42, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "steps", "hex_tiles": true, "polygon": [[150, 330], [230, 330], [230, 370], [150, 370]], "edge_kinds": ["open", "open", "open", "open"] },
+        { "id": "sd_channel_steps_s", "label": "West Channel", "level": 52, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "steps", "hex_tiles": true, "polygon": [[250, 390], [290, 390], [290, 430], [250, 430]], "edge_kinds": ["open", "open", "wall", "open"] },
+        { "id": "sd_channel_stair_s", "label": "West Channel", "level": 42, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "steps", "hex_tiles": true, "polygon": [[290, 390], [370, 390], [370, 430], [290, 430]], "edge_kinds": ["open", "open", "open", "open"] },
+        { "id": "sd_central_channel", "label": "Central Channel", "level": 40, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "water", "hex_tiles": true, "polygon": [[810, 10], [930, 10], [930, 709], [908, 700], [860, 700], [812, 700], [810, 701], [810, 430], [810, 330]], "edge_kinds": ["wall", "open", "open", "open", "open", "wall", "open", "open", "open"] },
+        { "id": "sd_drain_walk", "label": "Drain Hall", "level": 50, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "hex_tiles": true, "polygon": [[1150, 650], [1350, 650], [1350, 690], [1150, 690]], "edge_kinds": ["wall", "wall", "deck_rail", "wall"] },
+        { "id": "sd_drain_west", "label": "Drain Hall", "level": 50, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "hex_tiles": true, "polygon": [[1350, 490], [1390, 490], [1390, 530], [1390, 690], [1350, 690], [1350, 650]], "edge_kinds": ["wall", "wall", "deck_rail", "deck_rail", "wall", "wall"] },
+        { "id": "sd_drain_north", "label": "Drain Hall", "level": 50, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "hex_tiles": true, "polygon": [[1390, 490], [1590, 490], [1590, 530], [1550, 530], [1390, 530]], "edge_kinds": ["wall", "wall", "wall", "deck_rail", "wall"] },
+        { "id": "sd_drain_east", "label": "Drain Hall", "level": 50, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "hex_tiles": true, "polygon": [[1550, 530], [1590, 530], [1590, 730], [1550, 730]], "edge_kinds": ["wall", "wall", "wall", "deck_rail"] },
+        { "id": "sd_drain_south", "label": "Drain Hall", "level": 50, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "hex_tiles": true, "polygon": [[1150, 730], [1390, 730], [1550, 730], [1590, 730], [1590, 810], [1410, 810], [1330, 810], [1150, 810]], "edge_kinds": ["deck_rail", "deck_rail", "wall", "wall", "wall", "wall", "wall", "wall"] },
+        { "id": "sd_low_drain", "label": "Low Drain Tunnel", "level": 49, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "drain", "hex_tiles": true, "polygon": [[1150, 690], [1350, 690], [1390, 690], [1390, 730], [1150, 730]], "edge_kinds": ["open", "open", "open", "open", "open"] },
+        { "id": "sd_drain_pool", "label": "Drain Pool", "level": 48, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "drain", "hex_tiles": true, "polygon": [[1390, 530], [1550, 530], [1550, 730], [1390, 730], [1390, 690]], "edge_kinds": ["open", "open", "open", "open", "open"] },
+        { "id": "sd_central_walk_w", "label": "Central Channel", "level": 50, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "hex_tiles": true, "polygon": [[750, 10], [810, 10], [810, 330], [750, 330], [750, 270]], "edge_kinds": ["wall", "deck_rail", "deck_rail", "wall", "wall"] },
+        { "id": "sd_central_walk_w_s", "label": "Central Channel", "level": 50, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "hex_tiles": true, "polygon": [[750, 430], [810, 430], [810, 701], [750, 726], [750, 490]], "edge_kinds": ["deck_rail", "deck_rail", "wall", "wall", "wall"] },
+        { "id": "sd_central_walk_e", "label": "Central Channel", "level": 50, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "hex_tiles": true, "polygon": [[930, 10], [990, 10], [990, 130], [990, 190], [990, 450], [990, 490], [990, 530], [990, 570], [990, 734], [930, 709]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "deck_rail"] },
+        { "id": "sd_west_walk_n", "label": "West Channel", "level": 52, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "hex_tiles": true, "polygon": [[50, 270], [370, 270], [370, 330], [230, 330], [150, 330], [110, 330], [50, 330], [50, 290]], "edge_kinds": ["wall", "wall", "deck_rail", "deck_rail", "wall", "deck_rail", "wall", "wall"] },
+        { "id": "sd_west_entrance", "label": "West Entrance", "level": 52, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "hex_tiles": true, "polygon": [[10, 290], [50, 290], [50, 330], [10, 330]], "edge_kinds": ["wall", "wall", "wall", "wall"] },
+        { "id": "sd_west_walk_n2", "label": "West Channel", "level": 51, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "hex_tiles": true, "polygon": [[370, 270], [570, 270], [570, 330], [370, 330]], "edge_kinds": ["wall", "wall", "deck_rail", "wall"] },
+        { "id": "sd_west_walk_n3", "label": "West Channel", "level": 50, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "hex_tiles": true, "polygon": [[570, 270], [590, 270], [630, 270], [730, 270], [750, 270], [750, 330], [570, 330]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall", "deck_rail", "wall"] },
+        { "id": "sd_west_walk_s", "label": "West Channel", "level": 52, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "hex_tiles": true, "polygon": [[50, 430], [250, 430], [290, 430], [370, 430], [370, 490], [330, 490], [290, 490], [230, 490], [70, 490], [50, 490]], "edge_kinds": ["deck_rail", "wall", "deck_rail", "wall", "wall", "wall", "wall", "wall", "wall", "wall"] },
+        { "id": "sd_west_walk_s2", "label": "West Channel", "level": 51, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "hex_tiles": true, "polygon": [[370, 430], [570, 430], [570, 490], [370, 490]], "edge_kinds": ["deck_rail", "wall", "wall", "wall"] },
+        { "id": "sd_west_walk_s3", "label": "West Channel", "level": 50, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "hex_tiles": true, "polygon": [[570, 430], [750, 430], [750, 490], [570, 490]], "edge_kinds": ["deck_rail", "wall", "wall", "wall"] },
+        { "id": "sd_nw_gallery", "label": "Northwest Wing", "level": 53, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "floor", "hex_tiles": true, "polygon": [[30, 250], [70, 210], [270, 210], [330, 250], [530, 250], [570, 250], [590, 250], [590, 270], [570, 270], [370, 270], [50, 270], [30, 270]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall"] },
+        { "id": "sd_nw_wing", "label": "Northwest Wing", "level": 53, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "floor", "hex_tiles": true, "polygon": [[470, 90], [510, 50], [690, 50], [730, 90], [730, 110], [730, 150], [730, 190], [730, 270], [630, 270], [630, 230], [590, 230], [570, 230], [570, 250], [530, 250], [530, 230], [510, 230], [470, 230]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall"] },
+        { "id": "sd_west_cell", "label": "West Hall", "level": 49, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "floor", "hex_tiles": true, "polygon": [[50, 510], [70, 490], [230, 490], [230, 610], [290, 610], [290, 670], [190, 670], [190, 530], [70, 530], [50, 530]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall"] },
+        { "id": "sd_hall_stair", "label": "West Hall", "level": 52, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "hex_tiles": true, "polygon": [[290, 490], [330, 490], [330, 590], [310, 590], [290, 590]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall"] },
+        { "id": "sd_west_hall", "label": "West Hall", "level": 49, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "floor", "hex_tiles": true, "polygon": [[290, 610], [310, 590], [330, 590], [550, 590], [550, 610], [550, 690], [530, 710], [510, 710], [470, 710], [310, 710], [290, 690], [290, 670]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall"] },
+        { "id": "sd_hall_south", "label": "West Hall", "level": 49, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "hex_tiles": true, "polygon": [[470, 710], [510, 710], [510, 830], [470, 830]], "edge_kinds": ["wall", "wall", "wall", "wall"] },
+        { "id": "sd_sw_storage", "label": "Southwest Storage", "level": 49, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "floor", "hex_tiles": true, "polygon": [[290, 870], [330, 850], [330, 810], [350, 790], [410, 790], [410, 830], [450, 830], [450, 970], [310, 970], [290, 950]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall"] },
+        { "id": "sd_sw_plaza", "label": "The Underground", "level": 49, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "floor", "hex_tiles": true, "polygon": [[450, 830], [470, 830], [510, 830], [530, 830], [530, 810], [590, 810], [590, 890], [590, 950], [590, 970], [530, 970], [490, 970], [450, 970]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall"] },
+        { "id": "sd_plaza_ring", "label": "The Underground", "level": 49, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "hex_tiles": true, "polygon": [[590, 890], [620, 890], [620, 892], [620, 950], [590, 950]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall"] },
+        { "id": "sd_south_loop", "label": "The Underground", "level": 49, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "hex_tiles": true, "polygon": [[490, 970], [530, 970], [530, 1030], [570, 1070], [570, 1170], [530, 1170], [530, 1090], [490, 1050]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall"] },
+        { "id": "sd_subway_exit", "label": "Subway Exit", "level": 49, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "floor", "hex_tiles": true, "polygon": [[310, 1230], [350, 1190], [490, 1190], [510, 1170], [530, 1170], [570, 1170], [570, 1190], [570, 1270], [570, 1290], [310, 1290], [290, 1270]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall"] },
+        { "id": "sd_subway_diag", "label": "Subway Exit", "level": 49, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "hex_tiles": true, "polygon": [[570, 1190], [666, 1085], [715, 1134], [570, 1270]], "edge_kinds": ["wall", "wall", "wall", "wall"] },
+        { "id": "sd_junction_ring_w", "label": "Round Junction", "level": 49, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "ring", "hex_tiles": true, "polygon": [[860, 1180], [812, 1180], [724, 1143], [715, 1134], [666, 1085], [657, 1076], [620, 988], [620, 950], [620, 892], [620, 890], [657, 804], [724, 737], [750, 726], [810, 701], [812, 700], [860, 700], [860, 750], [822, 750], [752, 779], [699, 832], [670, 902], [670, 978], [699, 1048], [752, 1101], [822, 1130], [860, 1130]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "deck_rail", "wall", "deck_rail", "deck_rail", "deck_rail", "deck_rail", "deck_rail", "deck_rail", "deck_rail", "deck_rail", "deck_rail", "wall"] },
+        { "id": "sd_junction_ring_e", "label": "Round Junction", "level": 49, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "ring", "hex_tiles": true, "polygon": [[860, 700], [908, 700], [930, 709], [990, 734], [996, 737], [1063, 804], [1100, 890], [1100, 892], [1100, 988], [1100, 990], [1063, 1076], [996, 1143], [908, 1180], [860, 1180], [860, 1130], [898, 1130], [968, 1101], [1021, 1048], [1050, 978], [1050, 902], [1021, 832], [968, 779], [898, 750], [860, 750]], "edge_kinds": ["deck_rail", "deck_rail", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "deck_rail", "deck_rail", "deck_rail", "deck_rail", "deck_rail", "deck_rail", "deck_rail", "deck_rail", "deck_rail", "wall"] },
+        { "id": "sd_junction_nest", "label": "Round Junction", "level": 43, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "water", "hex_tiles": true, "polygon": [[1050, 978], [1021, 1048], [968, 1101], [898, 1130], [860, 1130], [822, 1130], [752, 1101], [699, 1048], [670, 978], [670, 902], [699, 832], [752, 779], [822, 750], [860, 750], [898, 750], [968, 779], [1021, 832], [1050, 902]], "edge_kinds": ["open", "open", "open", "open", "open", "open", "open", "open", "open", "open", "open", "open", "open", "open", "open", "open", "open", "open"] },
+        { "id": "sd_pur_pass", "label": "Purification Chamber", "level": 50, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "hex_tiles": true, "polygon": [[1100, 890], [1210, 890], [1230, 910], [1290, 910], [1290, 970], [1230, 970], [1210, 990], [1100, 990], [1100, 988], [1100, 892]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall"] },
+        { "id": "sd_purification", "label": "Purification Chamber", "level": 50, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "floor", "hex_tiles": true, "polygon": [[1290, 850], [1310, 830], [1330, 810], [1410, 810], [1430, 830], [1530, 830], [1550, 850], [1550, 1010], [1530, 1030], [1330, 1030], [1290, 1010], [1290, 970], [1290, 910]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall"] },
+        { "id": "sd_ne_door", "label": "Northeast Offices", "level": 50, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "hex_tiles": true, "polygon": [[990, 130], [1050, 130], [1050, 190], [990, 190]], "edge_kinds": ["wall", "wall", "wall", "wall"] },
+        { "id": "sd_ne_offices", "label": "Northeast Offices", "level": 50, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "floor", "hex_tiles": true, "polygon": [[1050, 70], [1090, 50], [1290, 50], [1290, 70], [1290, 210], [1250, 210], [1210, 210], [1170, 210], [1170, 190], [1050, 190], [1050, 130]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall"] },
+        { "id": "sd_ne_crack", "label": "Northeast Offices", "level": 50, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "hex_tiles": true, "polygon": [[1210, 210], [1250, 210], [1250, 270], [1210, 270]], "edge_kinds": ["wall", "wall", "wall", "wall"] },
+        { "id": "sd_high_ledge", "label": "High Ledge Room", "level": 52, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "upper", "hex_tiles": true, "polygon": [[1030, 270], [1210, 270], [1250, 270], [1250, 310], [1290, 310], [1290, 370], [1270, 410], [1270, 430], [1150, 430], [1150, 470], [1110, 470], [1070, 430], [1030, 430]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall"] },
+        { "id": "sd_hl_approach", "label": "High Ledge Room", "level": 50, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "hex_tiles": true, "polygon": [[990, 450], [1030, 450], [1030, 490], [990, 490]], "edge_kinds": ["wall", "wall", "wall", "wall"] },
+        { "id": "sd_hl_foot", "label": "High Ledge Room", "level": 50, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "floor", "hex_tiles": true, "polygon": [[1030, 430], [1070, 430], [1110, 470], [1150, 470], [1150, 490], [1030, 490], [1030, 450]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall", "wall", "wall"] },
+        { "id": "sd_er_approach", "label": "East Rubble", "level": 50, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "walk", "hex_tiles": true, "polygon": [[990, 530], [1090, 530], [1090, 570], [990, 570]], "edge_kinds": ["wall", "wall", "wall", "wall"] },
+        { "id": "sd_east_rubble", "label": "East Rubble", "level": 50, "status": "placed", "wall_material": "solid", "interior": true, "sewer_dungeon": "floor", "hex_tiles": true, "polygon": [[1090, 530], [1110, 510], [1170, 510], [1190, 510], [1210, 510], [1210, 490], [1270, 490], [1270, 470], [1330, 470], [1330, 490], [1330, 610], [1310, 630], [1230, 630], [1210, 610], [1110, 610], [1090, 590], [1090, 570]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall"] }
     ],
     interiors: [
         { "id": "sd_west_channel", "under": "arena", "offset": [-5000, 5000] },
@@ -41272,6 +41277,7 @@ const SEWER_DUNGEON_MAP = {
         { "id": "sd_central_walk_w_s", "under": "arena", "offset": [-5000, 5000] },
         { "id": "sd_central_walk_e", "under": "arena", "offset": [-5000, 5000] },
         { "id": "sd_west_walk_n", "under": "arena", "offset": [-5000, 5000] },
+        { "id": "sd_west_entrance", "under": "arena", "offset": [-5000, 5000] },
         { "id": "sd_west_walk_n2", "under": "arena", "offset": [-5000, 5000] },
         { "id": "sd_west_walk_n3", "under": "arena", "offset": [-5000, 5000] },
         { "id": "sd_west_walk_s", "under": "arena", "offset": [-5000, 5000] },
@@ -41303,6 +41309,10 @@ const SEWER_DUNGEON_MAP = {
         { "id": "sd_er_approach", "under": "arena", "offset": [-5000, 5000] },
         { "id": "sd_east_rubble", "under": "arena", "offset": [-5000, 5000] }
     ],
+    portals: [
+        { "id": "portal_underground_arena", "room": "sd_west_entrance", "rect": [10, 290, 30, 330], "arrive": [40, 310], "to": "portal_arena_sewers", "label": "ARENA", "kind": "door", "note": "The culvert back up to the arena, in the back wall of the West Entrance's alcove." },
+        { "id": "portal_underground_subway", "room": "sd_subway_exit", "rect": [400, 1190, 440, 1210], "arrive": [420, 1230], "to": "portal_subway_sewers", "label": "SUBWAY", "kind": "stairs_down", "note": "The stairwell door down to the subway, in the Subway Exit's north wall." }
+    ],
     openings: [
         { "id": "open_sd_bed_west_channel__west_channel2", "a": [370, 330], "b": [370, 390], "rooms": ["sd_west_channel", "sd_west_channel2"], "door": null, "open": true, "position_status": "placed" },
         { "id": "open_sd_bed_west_channel2__west_channel3", "a": [570, 330], "b": [570, 430], "rooms": ["sd_west_channel2", "sd_west_channel3"], "door": null, "open": true, "position_status": "placed" },
@@ -41319,6 +41329,7 @@ const SEWER_DUNGEON_MAP = {
         { "id": "open_sd_central_walk_e__ne_door", "a": [990, 130], "b": [990, 190], "rooms": ["sd_central_walk_e", "sd_ne_door"], "door": null, "open": true, "position_status": "placed" },
         { "id": "open_sd_central_walk_e__hl_approach", "a": [990, 450], "b": [990, 490], "rooms": ["sd_central_walk_e", "sd_hl_approach"], "door": null, "open": true, "position_status": "placed" },
         { "id": "open_sd_central_walk_e__er_approach", "a": [990, 530], "b": [990, 570], "rooms": ["sd_central_walk_e", "sd_er_approach"], "door": null, "open": true, "position_status": "placed" },
+        { "id": "open_sd_west_walk_n__west_entrance", "a": [50, 330], "b": [50, 290], "rooms": ["sd_west_walk_n", "sd_west_entrance"], "door": null, "open": true, "position_status": "placed" },
         { "id": "open_sd_west_walk_s__hall_stair", "a": [330, 490], "b": [290, 490], "rooms": ["sd_west_walk_s", "sd_hall_stair"], "door": null, "open": true, "position_status": "placed" },
         { "id": "open_sd_nw_gallery__nw_wing", "a": [530, 250], "b": [570, 250], "rooms": ["sd_nw_gallery", "sd_nw_wing"], "door": null, "open": true, "position_status": "placed" },
         { "id": "open_sd_west_cell__west_hall", "a": [290, 610], "b": [290, 670], "rooms": ["sd_west_cell", "sd_west_hall"], "door": null, "open": true, "position_status": "placed" },
@@ -41374,6 +41385,7 @@ const SEWER_DUNGEON_MAP = {
         { "id": "conn_sd_central_walk_e__ne_door", "rooms": ["sd_central_walk_e", "sd_ne_door"], "opening": "open_sd_central_walk_e__ne_door" },
         { "id": "conn_sd_central_walk_e__hl_approach", "rooms": ["sd_central_walk_e", "sd_hl_approach"], "opening": "open_sd_central_walk_e__hl_approach" },
         { "id": "conn_sd_central_walk_e__er_approach", "rooms": ["sd_central_walk_e", "sd_er_approach"], "opening": "open_sd_central_walk_e__er_approach" },
+        { "id": "conn_sd_west_walk_n__west_entrance", "rooms": ["sd_west_walk_n", "sd_west_entrance"], "opening": "open_sd_west_walk_n__west_entrance" },
         { "id": "conn_sd_west_walk_s__hall_stair", "rooms": ["sd_west_walk_s", "sd_hall_stair"], "opening": "open_sd_west_walk_s__hall_stair" },
         { "id": "conn_sd_nw_gallery__nw_wing", "rooms": ["sd_nw_gallery", "sd_nw_wing"], "opening": "open_sd_nw_gallery__nw_wing" },
         { "id": "conn_sd_west_cell__west_hall", "rooms": ["sd_west_cell", "sd_west_hall"], "opening": "open_sd_west_cell__west_hall" },
@@ -41405,13 +41417,15 @@ const SEWER_DUNGEON_MAP = {
         { "id": "conn_sd_flight_ring_w", "rooms": ["sd_central_walk_w_s", "sd_junction_ring_w"], "opening": "open_sd_flight_ring_w", "ramp": "r_sd_ring_w" },
         { "id": "conn_sd_flight_ring_e", "rooms": ["sd_central_walk_e", "sd_junction_ring_e"], "opening": "open_sd_flight_ring_e", "ramp": "r_sd_ring_e" },
         { "id": "conn_sd_flight_pur", "rooms": ["sd_pur_pass", "sd_junction_ring_e"], "opening": "open_sd_flight_pur", "ramp": "r_sd_pur" },
-        { "id": "conn_sd_flight_nest_w", "rooms": ["sd_junction_ring_w", "sd_junction_nest"], "opening": "open_sd_flight_nest_w" },
-        { "id": "conn_sd_flight_nest_e", "rooms": ["sd_junction_ring_e", "sd_junction_nest"], "opening": "open_sd_flight_nest_e" },
+        { "id": "conn_sd_flight_nest_w", "rooms": ["sd_junction_ring_w", "sd_junction_nest"], "opening": "open_sd_flight_nest_w", "ramp": "r_sd_bowl_junction_nest" },
+        { "id": "conn_sd_flight_nest_e", "rooms": ["sd_junction_ring_e", "sd_junction_nest"], "opening": "open_sd_flight_nest_e", "ramp": "r_sd_bowl_junction_nest" },
         { "id": "conn_sd_flight_ledge", "rooms": ["sd_high_ledge", "sd_hl_foot"], "opening": "open_sd_flight_ledge", "ramp": "r_sd_ledge" },
         { "id": "conn_sd_flight_pool", "rooms": ["sd_low_drain", "sd_drain_pool"], "opening": "open_sd_flight_pool", "ramp": "r_sd_pool" },
         { "id": "conn_sd_flight_pool_s", "rooms": ["sd_drain_south", "sd_low_drain"], "opening": "open_sd_flight_pool_s", "ramp": "r_sd_pool_s" },
         { "id": "conn_sd_stair_foot", "rooms": ["sd_channel_stair", "sd_west_channel"], "opening": "open_sd_stair_foot" },
-        { "id": "conn_sd_stair_foot_s", "rooms": ["sd_channel_stair_s", "sd_west_channel"], "opening": "open_sd_stair_foot_s" }
+        { "id": "conn_sd_stair_foot_s", "rooms": ["sd_channel_stair_s", "sd_west_channel"], "opening": "open_sd_stair_foot_s" },
+        { "id": "conn_underground_arena", "rooms": ["arena", "sd_west_entrance"], "portal": "portal_underground_arena" },
+        { "id": "conn_underground_subway", "rooms": ["sd_subway_exit", "subway_platform"], "portal": "portal_underground_subway" }
     ],
     ramps: [
         { "id": "r_sd_bed_west_channel__west_channel2", "rooms": ["sd_west_channel", "sd_west_channel2"], "shape": "steps", "between_levels": [42, 41], "descends_toward": "sd_west_channel2", "position_status": "placed", "zone": { "rect": [370, 330, 410, 390], "axis": "x", "c0": 370, "c1": 410, "steps": 3 } },
@@ -41467,6 +41481,12 @@ const SEWER_DUNGEON_MAP = {
         { "id": "sd_floor_drain_1", "room": "sd_drain_pool", "shape": "rect", "rect": [1430, 590, 1450, 610], "status": "placed", "kind": "floor_drain", "note": "a floor drain in the pool's bed" },
         { "id": "sd_floor_drain_2", "room": "sd_drain_pool", "shape": "rect", "rect": [1490, 650, 1510, 670], "status": "placed", "kind": "floor_drain", "note": "a floor drain in the pool's bed" }
     ],
+    stations: [
+        { "id": "st_sd_valve_north", "room": "sd_central_walk_w", "prop": "sd_valve_north", "kind": "water_control" },
+        { "id": "st_sd_valve_west", "room": "sd_west_walk_n", "prop": "sd_valve_west", "kind": "water_control" },
+        { "id": "st_sd_valve_pool", "room": "sd_drain_walk", "prop": "sd_valve_pool", "kind": "water_control" },
+        { "id": "st_sd_valve_drain", "room": "sd_drain_walk", "prop": "sd_valve_drain", "kind": "water_control" }
+    ],
     floors: [
         { "room": "sd_west_channel", "style": "concrete", "colour": "#59626a" },
         { "room": "sd_west_channel2", "style": "concrete", "colour": "#59626a" },
@@ -41487,6 +41507,7 @@ const SEWER_DUNGEON_MAP = {
         { "room": "sd_central_walk_w_s", "style": "concrete", "colour": "#7b858c" },
         { "room": "sd_central_walk_e", "style": "concrete", "colour": "#7b858c" },
         { "room": "sd_west_walk_n", "style": "concrete", "colour": "#7b858c" },
+        { "room": "sd_west_entrance", "style": "concrete", "colour": "#7b858c" },
         { "room": "sd_west_walk_n2", "style": "concrete", "colour": "#7b858c" },
         { "room": "sd_west_walk_n3", "style": "concrete", "colour": "#7b858c" },
         { "room": "sd_west_walk_s", "style": "concrete", "colour": "#7b858c" },
@@ -41590,7 +41611,9 @@ const SEWER_DUNGEON_MAP = {
         { "id": "sd_er_approach_light_2", "room": "sd_er_approach", "kind": "light", "at": [1040, 558], "radius": 110, "colour": "#ffcf8a", "a": 0.16 },
         { "id": "sd_east_rubble_light_1", "room": "sd_east_rubble", "kind": "light", "at": [1318, 550], "radius": 110, "colour": "#ffcf8a", "a": 0.16 },
         { "id": "sd_east_rubble_light_2", "room": "sd_east_rubble", "kind": "light", "at": [1270, 618], "radius": 110, "colour": "#ffcf8a", "a": 0.16 },
-        { "id": "sd_east_rubble_light_3", "room": "sd_east_rubble", "kind": "light", "at": [1160, 598], "radius": 110, "colour": "#ffcf8a", "a": 0.16 }
+        { "id": "sd_east_rubble_light_3", "room": "sd_east_rubble", "kind": "light", "at": [1160, 598], "radius": 110, "colour": "#ffcf8a", "a": 0.16 },
+        { "id": "sd_arena_door", "room": "sd_west_entrance", "kind": "portal_door", "a": [10, 290], "b": [10, 330], "colour": "#c08aff", "culvert": true, "portal": "portal_underground_arena" },
+        { "id": "sd_subway_door", "room": "sd_subway_exit", "kind": "portal_door", "a": [400, 1190], "b": [440, 1190], "colour": "#ffcc33", "portal": "portal_underground_subway" }
     ]
 };
 ;
@@ -41716,7 +41739,8 @@ const HEX_FLOOR_MAP = {
 ;
 /* js/facilitymap.js */
 const HEX_FLOOR_ON = typeof location !== "undefined" && /[?&]hexfloor\b/.test(location.search || "");
-const SEWER_DUNGEON_ON = typeof location !== "undefined" && /[?&]sewerdungeon\b/.test(location.search || "");
+const OLD_SEWERS_ON = typeof location !== "undefined" && /[?&]oldsewers\b/.test(location.search || "");
+const SEWER_DUNGEON_ON = !OLD_SEWERS_ON;
 const FACILITY_MAP = {
     id: "conduit_facility_01",
     scale: { px_per_tile: 20 },
@@ -41902,6 +41926,7 @@ const FACILITY_MAP = {
         { id: "cold_annex", under: "experiment_lab", offset: [-1920, 0] },
     ],
     portals: [
+        ...(typeof SEWER_DUNGEON_MAP !== "undefined" && SEWER_DUNGEON_ON && SEWER_DUNGEON_MAP.portals ? SEWER_DUNGEON_MAP.portals : []),
         { id: "portal_arena_armory", room: "arena", rect: [320, 1090, 340, 1130], arrive: [385, 1110], to: "portal_armory_arena", label: "ARMORY", kind: "door",
             note: "The Armory's steel door onto the arena, in an alcove in the west cave wall just south of the two garage doors." },
         { id: "portal_armory_arena", room: "armory", rect: [200, 930, 240, 950], arrive: [220, 985], to: "portal_arena_armory", label: "ARENA", kind: "door",
@@ -42214,6 +42239,7 @@ const FACILITY_MAP = {
     ],
     bridges: [],
     stations: [
+        ...(typeof SEWER_DUNGEON_MAP !== "undefined" && SEWER_DUNGEON_ON && SEWER_DUNGEON_MAP.stations ? SEWER_DUNGEON_MAP.stations : []),
         { id: "st_armory_locker", room: "armory", prop: "armory_locker_b", kind: "weapon_locker" },
         { id: "st_security_console", room: "security_room", prop: "sec_desk", kind: "cctv" },
         { id: "st_tune_bench", room: "teleport_room_1", prop: "console_2", kind: "tune_bench" },
@@ -43086,11 +43112,53 @@ function hexFloorApply(M, H) {
     M._hexFloor = new Set(H.rooms.map(r => r.id));
     return M;
 }
+function undergroundApply(M) {
+    const OLD = "sewers", room = M.rooms.find(r => r.id === OLD), inter = (M.interiors || []).find(i => i.id === OLD);
+    if (!room)
+        return M;
+    if (inter && Array.isArray(room.polygon)) {
+        const o = inter.offset || [0, 0], xs = room.polygon.map(q => q[0] + o[0]), ys = room.polygon.map(q => q[1] + o[1]);
+        M._oldSewers = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+    }
+    const names = o => [o.room, o.toRoom, o.via].concat(o.rooms || []).filter(x => typeof x === "string"), keep = new Set(["portal_arena_sewers", "portal_subway_sewers"]);
+    M.rooms = M.rooms.filter(r => r.id !== OLD);
+    for (const k of Object.keys(M)) {
+        if (k === "rooms" || k === "levels" || !Array.isArray(M[k]))
+            continue;
+        M[k] = M[k].filter(o => !o || typeof o !== "object" || keep.has(o.id) || (k === "interiors" ? o.id !== OLD : !names(o).includes(OLD)));
+    }
+    if (M.candidates)
+        for (const k of Object.keys(M.candidates))
+            if (Array.isArray(M.candidates[k]))
+                M.candidates[k] = M.candidates[k].filter(o => !names(o).includes(OLD));
+    for (const i of M.interiors)
+        if (i.under === OLD)
+            i.under = "arena";
+    for (const p of M.portals) {
+        if (p.id === "portal_arena_sewers") {
+            p.to = "portal_underground_arena";
+            p.label = "THE UNDERGROUND";
+        }
+        if (p.id === "portal_subway_sewers") {
+            p.to = "portal_underground_subway";
+            p.label = "THE UNDERGROUND";
+        }
+    }
+    for (const r of M.relays || [])
+        if (Array.isArray(r.powers) && r.powers.includes(OLD))
+            r.powers = r.powers.map(id => id === OLD ? "sd_west_walk_n" : id);
+    const props = new Set(M.props.map(p => p.id));
+    M.stations = M.stations.filter(s => !s.prop || props.has(s.prop));
+    M._underground = true;
+    return M;
+}
 (function () {
     if (typeof FACILITY_MAP === "undefined" || FACILITY_MAP._grown)
         return;
     const M = FACILITY_MAP, G = 20;
     M._grown = true;
+    if (typeof SEWER_DUNGEON_ON !== "undefined" && SEWER_DUNGEON_ON && typeof SEWER_DUNGEON_MAP !== "undefined")
+        undergroundApply(M);
     if (typeof HEX_FLOOR_ON !== "undefined" && HEX_FLOOR_ON && typeof HEX_FLOOR_MAP !== "undefined")
         hexFloorApply(M, HEX_FLOOR_MAP);
     if (typeof FLUX_LAB_MAP !== "undefined" && typeof window !== "undefined" && window.location && /[?&]fluxlab\b/.test(window.location.search || "")) {
@@ -43978,6 +44046,7 @@ function facilityFlood(sx, sy, F, cell) {
     }
     return cells;
 }
+function _facShortFlight(r) { return !!r && Array.isArray(r.rooms) && r.rooms.length > 0 && r.rooms.every(id => typeof id === "string" && id.slice(0, 3) === "sd_"); }
 function facilityValidate(F) {
     F = F || facilityGet();
     const errors = [], warnings = [], info = {};
@@ -44164,11 +44233,11 @@ function facilityValidate(F) {
         const z = r.zone;
         if (!(z.hA !== z.hB))
             errors.push("ramp " + r.id + " joins two levels of the same height");
-        if (z.steps && (z.steps < 1 || z.steps > Math.abs(z.c1 - z.c0)))
+        if (z.steps && (z.steps < 1 || z.steps > Math.abs(z.c1 - z.c0) * (_facShortFlight(r) ? 4 : 1)))
             errors.push("ramp " + r.id + " has " + z.steps + " steps over " + Math.abs(z.c1 - z.c0).toFixed(1) + " tiles");
         if (Math.abs(z.c1 - z.c0) < 0.5)
             errors.push("ramp " + r.id + " slopes over less than half a tile");
-        const inside = (id) => { const rm = F.byId.get(id); return !!rm && !(z.x1 < rm.bb[0] || z.x0 > rm.bb[2] || z.y1 < rm.bb[1] || z.y0 > rm.bb[3]); };
+        const tol = _facShortFlight(r) ? 0.5 : 0, inside = (id) => { const rm = F.byId.get(id); return !!rm && !(z.x1 < rm.bb[0] - tol || z.x0 > rm.bb[2] + tol || z.y1 < rm.bb[1] - tol || z.y0 > rm.bb[3] + tol); };
         for (const id of (r.rooms || []))
             if (!inside(id))
                 errors.push("ramp " + r.id + "'s slope does not reach " + id);
@@ -44892,6 +44961,7 @@ function facilitySaveCollect() {
         serum: typeof serumSnapshot === "function" ? serumSnapshot() : null,
         mxp: typeof mutatorXp !== "undefined" ? mutatorXp : 0,
         launchers: typeof techLaunchersSnapshot === "function" ? techLaunchersSnapshot() : [],
+        underground: typeof undergroundSnapshot === "function" ? undergroundSnapshot() : undefined,
         pipes: typeof facilityPortalsSnapshot === "function" ? facilityPortalsSnapshot() : [],
         bridges: typeof techBridgesSnapshot === "function" ? techBridgesSnapshot() : [],
         climbs: typeof techClimbsSnapshot === "function" ? techClimbsSnapshot() : [],
@@ -45107,9 +45177,13 @@ function facilitySaveApply(d) {
         techClimbsApply(d.climbs);
     if (typeof techReefTipSeen !== "undefined")
         techReefTipSeen = d.reefTip === 1;
+    if (typeof undergroundRestore === "function")
+        undergroundRestore(d.underground);
     if (typeof fluxApply === "function")
         fluxApply(d.moved);
-    const at = d.at;
+    let at = d.at;
+    if (at && Number.isFinite(at[0]) && Number.isFinite(at[1]) && !facilityStandOk(at[0], at[1]) && typeof undergroundSaveLanding === "function")
+        at = undergroundSaveLanding(at) || at;
     if (at && Number.isFinite(at[0]) && Number.isFinite(at[1]) && facilityStandOk(at[0], at[1])) {
         player.x = player.targetX = player.visualX = at[0];
         player.y = player.targetY = player.visualY = at[1];
@@ -46444,6 +46518,8 @@ function facilityPlayStart() {
         facilityBlackoutSet(false);
     else if (typeof facilityTutorialClass === "function")
         facilityTutorialClass();
+    if (typeof sewerDungeonStart === "function")
+        sewerDungeonStart(F);
     if (saved && typeof facilitySaveApply === "function") {
         try {
             facilitySaveApply(saved);
@@ -46462,8 +46538,6 @@ function facilityPlayStart() {
         circuitPlace(F);
     if (ctut && typeof circuitTutorialStart === "function")
         circuitTutorialStart(F, saved);
-    if (typeof sewerDungeonStart === "function")
-        sewerDungeonStart(F);
     if (away)
         attractStart(F);
     else
@@ -47196,113 +47270,157 @@ function hexFloorHallSpot() {
             s = c;
     return [s[0], s[1]];
 }
-function sewerDungeonStart(F) {
-    if (typeof SEWER_DUNGEON_ON === "undefined" || !SEWER_DUNGEON_ON || !_fp || !F || !F.byId || !F.byId.has("sd_west_walk_n") || typeof partyRoomCells !== "function")
+function undergroundOn() { return !!(_fp && _fp.F && _fp.F.byId && _fp.F.byId.has("sd_west_walk_n")); }
+function undergroundPlace() {
+    if (!undergroundOn() || typeof partyRoomCells !== "function")
+        return false;
+    const F = _fp.F, p = facilityPortal("portal_underground_arena"), s = p ? [p.ax + 1, p.ay] : null;
+    if (!s || !facilityWalkable(s[0], s[1], F))
         return false;
     if (typeof facilityBlackoutSet === "function")
         facilityBlackoutSet(false);
-    const S = _fp.tut && _fp.tut.script;
-    if (S && typeof TUT_STEPS !== "undefined") {
-        S.step = TUT_STEPS.length;
-        S.doneAt = Math.max(1, typeof frame !== "undefined" ? frame : 1);
-    }
-    const cs = partyRoomCells("sd_west_walk_n");
-    if (!cs.length)
-        return false;
-    let s = cs[0];
-    for (const c of cs)
-        if (c[0] < s[0])
-            s = c;
-    s = [s[0] + 2, s[1]];
-    if (!facilityWalkable(s[0], s[1], F))
-        s = [s[0] - 2, s[1]];
     player.x = player.targetX = player.visualX = s[0];
     player.y = player.targetY = player.visualY = s[1];
     player.fpPath = null;
     followers.forEach((f, i) => { f.x = s[0] + 1 + i; f.y = s[1]; f.returningToCrystal = false; f._fpPath = null; f._fpGoalAt = null; f._fpStuck = 0; });
-    _fp.zoneRoom = "sd_west_walk_n";
-    _fp.sdDrained = false;
-    sewerDungeonButton();
+    _fp.zoneRoom = "sd_west_entrance";
     return true;
 }
-const SEWER_DRAIN = { solids: ["sd_low_drain_water", "sd_drain_pool_water"], rooms: ["sd_low_drain", "sd_drain_pool"], valve: "sd_valve_drain", reach: 3 };
+function sewerDungeonStart(F) { if (!undergroundOn())
+    return false; _fp.sdShut = {}; _fp.sdDrained = false; _fp.sdWet = {}; _fp.ugUsed = 0; return true; }
+const UNDERGROUND = { charges: 3 };
+const SEWER_DRAIN = { solids: ["sd_low_drain_water", "sd_drain_pool_water"], rooms: ["sd_low_drain", "sd_drain_pool"], valve: "sd_valve_drain", also: ["sd_floor_drain_1", "sd_floor_drain_2"] };
+const SEWER_CULVERTS = [{ id: "sd_culvert_north", sw: "sd_valve_north", name: "THE CENTRAL CHANNEL", waters: ["sd_central_channel_water", "sd_junction_nest_water"] },
+    { id: "sd_culvert_west", sw: "sd_valve_west", name: "THE WEST CHANNEL", waters: ["sd_west_channel_water", "sd_west_channel2_water", "sd_west_channel3_water"] },
+    { id: "sd_culvert_drain", sw: "sd_valve_pool", name: "THE POOL ROOM'S CHANNEL", waters: ["sd_low_drain_water", "sd_drain_pool_water"], also: ["sd_floor_drain_1", "sd_floor_drain_2"] }];
 const _fpSdNames = {};
 function sewerDungeonRoomName(id) { if (!(id in _fpSdNames)) {
     const r = FACILITY_MAP.rooms.find(q => q.id === id);
-    _fpSdNames[id] = (r && r.label) || "Sewers";
+    _fpSdNames[id] = (r && r.label) || "The Underground";
 } return _fpSdNames[id]; }
 function sewerDungeonDrained() { return !!(_fp && _fp.sdDrained); }
-function sewerDungeonDrain() {
-    if (!_fp || !_fp.F || _fp.sdDrained)
-        return false;
-    let any = false;
-    for (const id of SEWER_DRAIN.solids)
-        if (facilitySolidOpen(id))
-            any = true;
-    if (any)
-        for (const id of ["sd_floor_drain_1", "sd_floor_drain_2"])
-            facilitySolidOpen(id);
-    if (!any)
-        return false;
-    _fp.sdDrained = true;
-    if (_fp.items)
-        _fp.items = _fp.items.filter(it => !(it.fp === "sewer" && it.what === "water" && SEWER_DRAIN.rooms.indexOf(it.room) >= 0));
-    return true;
-}
-function sewerDungeonNearValve() { const s = _fp && _fp.F ? _fp.F.solids.find(q => q.id === SEWER_DRAIN.valve) : null; return !!s && typeof player !== "undefined" && Math.hypot(player.x - (s.bb[0] + s.bb[2]) / 2, player.y - (s.bb[1] + s.bb[3]) / 2) <= SEWER_DRAIN.reach; }
-const SEWER_CULVERTS = [{ id: "sd_culvert_north", sw: "sd_valve_north", waters: ["sd_central_channel_water", "sd_junction_nest_water"] }, { id: "sd_culvert_west", sw: "sd_valve_west", waters: ["sd_west_channel_water", "sd_west_channel2_water", "sd_west_channel3_water"] },
-    { id: "sd_culvert_drain", sw: "sd_valve_pool", waters: ["sd_low_drain_water", "sd_drain_pool_water"], also: ["sd_floor_drain_1", "sd_floor_drain_2"] }];
+function sewerDungeonCulvertShut(id) { return !!(_fp && _fp.sdShut && _fp.sdShut[id]); }
 function sewerDungeonWaterLow(waterId) { return (sewerDungeonDrained() && SEWER_DRAIN.solids.indexOf(waterId) >= 0) || SEWER_CULVERTS.some(c => c.waters.indexOf(waterId) >= 0 && sewerDungeonCulvertShut(c.id)); }
-function _sdWaterSet(c, low) {
-    if (!_fp || !_fp.F || (sewerDungeonDrained() && c.waters.some(w => SEWER_DRAIN.solids.indexOf(w) >= 0)))
+function undergroundWaterLevel(culvertId) { const c = SEWER_CULVERTS.find(q => q.id === culvertId); return c && c.waters.every(w => sewerDungeonWaterLow(w)) ? "low" : "high"; }
+function undergroundCharges() { return Math.max(0, UNDERGROUND.charges - ((_fp && _fp.ugUsed) | 0)); }
+function _sdWaterSet(key, ids, low) {
+    if (!_fp || !_fp.F)
         return;
-    for (const id of c.waters.concat(c.also || []))
+    for (const id of ids)
         facilitySolidSet(id, low);
-    const rooms = c.waters.map(w => w.replace(/_water$/, ""));
+    const rooms = ids.filter(w => /_water$/.test(w)).map(w => w.replace(/_water$/, ""));
     if (!_fp.sdWet)
         _fp.sdWet = {};
-    if (low && _fp.items) {
-        _fp.sdWet[c.id] = _fp.items.filter(it => it.fp === "sewer" && it.what === "water" && rooms.indexOf(it.room) >= 0);
-        _fp.items = _fp.items.filter(it => _fp.sdWet[c.id].indexOf(it) < 0);
+    if (low && _fp.items && !_fp.sdWet[key]) {
+        _fp.sdWet[key] = _fp.items.filter(it => it.fp === "sewer" && it.what === "water" && rooms.indexOf(it.room) >= 0);
+        _fp.items = _fp.items.filter(it => _fp.sdWet[key].indexOf(it) < 0);
     }
-    else if (!low && _fp.items && _fp.sdWet[c.id]) {
-        _fp.items = _fp.items.concat(_fp.sdWet[c.id]);
-        _fp.sdWet[c.id] = null;
+    else if (!low && _fp.items && _fp.sdWet[key]) {
+        _fp.items = _fp.items.concat(_fp.sdWet[key]);
+        _fp.sdWet[key] = null;
     }
 }
-function sewerDungeonCulvertShut(id) { return !!(_fp && _fp.sdShut && _fp.sdShut[id]); }
-function sewerDungeonCulvertNear() { if (!_fp || !_fp.F || typeof player === "undefined")
-    return null; for (const c of SEWER_CULVERTS) {
-    const s = _fp.F.solids.find(q => q.id === c.sw);
-    if (s && Math.hypot(player.x - (s.bb[0] + s.bb[2]) / 2, player.y - (s.bb[1] + s.bb[3]) / 2) <= SEWER_DRAIN.reach)
-        return c;
-} return null; }
-function sewerDungeonCulvertToggle(id) {
-    const c = SEWER_CULVERTS.find(q => q.id === id);
-    if (!c || !_fp)
+function _sdCulvertSet(c, shut) {
+    if (!_fp)
         return false;
     if (!_fp.sdShut)
         _fp.sdShut = {};
-    _fp.sdShut[id] = !_fp.sdShut[id];
+    if (!!_fp.sdShut[c.id] === !!shut)
+        return false;
+    _fp.sdShut[c.id] = !!shut;
     if (typeof facilityPropStateSet === "function")
-        facilityPropStateSet(c.sw, _fp.sdShut[id] ? "thrown" : "up");
-    _sdWaterSet(c, _fp.sdShut[id]);
+        facilityPropStateSet(c.sw, shut ? "thrown" : "up");
+    if (!(sewerDungeonDrained() && c.waters.some(w => SEWER_DRAIN.solids.indexOf(w) >= 0)))
+        _sdWaterSet(c.id, c.waters.concat(c.also || []), !!shut);
     return true;
 }
-function sewerDungeonButton() {
-    if (typeof document === "undefined" || !document.body || typeof document.createElement !== "function" || document.getElementById("sdDrainBtn"))
-        return;
-    const b = document.createElement("button");
-    b.id = "sdDrainBtn";
-    b.textContent = "DRAIN THE POOL";
-    b.style.cssText = "position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:50;display:none;padding:12px 22px;font:italic 900 16px system-ui,sans-serif;letter-spacing:.06em;color:#04121a;background:#19e6c1;border:2px solid #0b6b5c;border-radius:6px;";
-    b.addEventListener("click", ev => { ev.preventDefault(); const c = sewerDungeonCulvertNear(); if (c) {
-        sewerDungeonCulvertToggle(c.id);
-        return;
-    } if (sewerDungeonNearValve() && sewerDungeonDrain())
-        b.style.display = "none"; });
-    document.body.appendChild(b);
-    setInterval(() => { const c = sewerDungeonCulvertNear(), drain = !c && !sewerDungeonDrained() && sewerDungeonNearValve(); b.textContent = c ? (sewerDungeonCulvertShut(c.id) ? "OPEN THE CULVERT" : "CLOSE THE CULVERT") : "DRAIN THE POOL"; b.style.display = c || drain ? "block" : "none"; }, 250);
+function sewerDungeonCulvertToggle(id) { const c = SEWER_CULVERTS.find(q => q.id === id); return c ? _sdCulvertSet(c, !sewerDungeonCulvertShut(id)) : false; }
+function sewerDungeonDrain() {
+    if (!_fp || !_fp.F || _fp.sdDrained)
+        return false;
+    const c = SEWER_CULVERTS.find(q => q.id === "sd_culvert_drain");
+    if (c && sewerDungeonCulvertShut(c.id))
+        return false;
+    _fp.sdDrained = true;
+    _sdWaterSet("drain", SEWER_DRAIN.solids.concat(SEWER_DRAIN.also), true);
+    return true;
+}
+function _sdDrainUndo() { if (!_fp || !_fp.sdDrained)
+    return; _fp.sdDrained = false; const c = SEWER_CULVERTS.find(q => q.id === "sd_culvert_drain"); _sdWaterSet("drain", SEWER_DRAIN.solids.concat(SEWER_DRAIN.also), false); if (c && sewerDungeonCulvertShut(c.id))
+    _sdWaterSet(c.id, c.waters.concat(c.also || []), true); }
+function undergroundReset() { if (!undergroundOn())
+    return false; _sdDrainUndo(); for (const c of SEWER_CULVERTS)
+    _sdCulvertSet(c, false); _fp.ugUsed = 0; return true; }
+function undergroundArrive(dest) {
+    if (!dest || dest.id !== "portal_underground_arena" || !undergroundOn())
+        return false;
+    undergroundReset();
+    if (typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas)
+        floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 150, text: "THE UNDERGROUND", color: "#9fd8ff", size: 26, life: 150, vy: -0.08 });
+    return true;
+}
+function _ugControl(s) { const prop = s && s.prop; return prop === SEWER_DRAIN.valve ? { drain: true } : SEWER_CULVERTS.find(c => c.sw === prop) || null; }
+function undergroundControlVerb(s) {
+    const c = _ugControl(s), n = " · MECH CHARGE " + undergroundCharges() + "/" + UNDERGROUND.charges;
+    if (!c)
+        return "WATER CONTROL";
+    if (c.drain)
+        return "DRAIN THE POOL" + n;
+    return (sewerDungeonCulvertShut(c.id) ? "OPEN THE CULVERT: " + c.name + " FILLS" : "CLOSE THE CULVERT: " + c.name + " EMPTIES") + n;
+}
+function undergroundControlCan(s) {
+    const c = _ugControl(s);
+    if (!c || !undergroundOn())
+        return { ok: false, why: "NOTHING HERE" };
+    if (c.drain) {
+        if (sewerDungeonDrained())
+            return { ok: false, why: "THE POOL IS DRAINED", done: true };
+        if (sewerDungeonCulvertShut("sd_culvert_drain"))
+            return { ok: false, why: "THE POOL IS EMPTY: ITS CULVERT IS SHUT" };
+    }
+    if (!(typeof classHas === "function" && classHas("mech")))
+        return { ok: false, why: typeof playerClassKey !== "undefined" && playerClassKey === "technomancer" ? "IT TAKES THE SPIDER MECH'S CHARGE · BUILD THE MECH FIRST" : "IT TAKES A CHARGE OF A TECHNOMANCER'S SPIDER MECH" };
+    if (!undergroundCharges())
+        return { ok: false, why: "THE MECH HAS NO CHARGE LEFT · ITS " + UNDERGROUND.charges + " COME BACK EACH TIME YOU COME DOWN" };
+    return { ok: true };
+}
+function undergroundControlUse(s) {
+    const can = undergroundControlCan(s);
+    if (!can.ok)
+        return can;
+    const c = _ugControl(s), did = c.drain ? sewerDungeonDrain() : sewerDungeonCulvertToggle(c.id);
+    if (!did)
+        return { ok: false, why: "NOTHING HAPPENS" };
+    _fp.ugUsed = ((_fp.ugUsed | 0) + 1);
+    const left = " · MECH CHARGES " + undergroundCharges() + "/" + UNDERGROUND.charges;
+    return { ok: true, msg: (c.drain ? "THE POOL DRAINS · ITS BED IS OPEN" : sewerDungeonCulvertShut(c.id) ? "WATER LOW · " + c.name + "'S BED IS OPEN" : "WATER HIGH · " + c.name + " FILLS AGAIN") + left };
+}
+function undergroundSnapshot() { if (!undergroundOn())
+    return undefined; return { shut: SEWER_CULVERTS.filter(c => sewerDungeonCulvertShut(c.id)).map(c => c.id), drained: sewerDungeonDrained() ? 1 : 0, used: (_fp.ugUsed | 0) }; }
+function undergroundRestore(d) {
+    if (!undergroundOn())
+        return false;
+    undergroundReset();
+    if (!d || typeof d !== "object")
+        return false;
+    if (d.drained === 1 || d.drained === true)
+        sewerDungeonDrain();
+    for (const id of Array.isArray(d.shut) ? d.shut : []) {
+        const c = SEWER_CULVERTS.find(q => q.id === id);
+        if (c)
+            _sdCulvertSet(c, true);
+    }
+    _fp.ugUsed = Number.isFinite(d.used) ? Math.max(0, Math.min(UNDERGROUND.charges, Math.floor(d.used))) : 0;
+    return true;
+}
+function undergroundSaveLanding(at) {
+    const B = typeof FACILITY_MAP !== "undefined" ? FACILITY_MAP._oldSewers : null, G = 20;
+    if (!B || !at || !_fp || !_fp.F)
+        return null;
+    if (!(at[0] >= B[0] / G - 2 && at[0] <= B[2] / G + 2 && at[1] >= B[1] / G - 2 && at[1] <= B[3] / G + 2))
+        return null;
+    const p = facilityPortal("portal_arena_sewers");
+    return p ? [p.ax, p.ay] : null;
 }
 ;
 /* js/facilitydecor.js */
@@ -57078,7 +57196,7 @@ function partyRoomOf(f) {
     }
     return id || (typeof crystal !== "undefined" && crystal ? partyRoomAt(crystal.x, crystal.y) : null);
 }
-const PARTY_PLACES = [{ id: "nest", name: "Ant Nest", match: /^nest_/ }, { id: "electrical", name: "Electrical Domain", match: /^elec_/ }, { id: "subway", name: "Subway", match: /^subway_/ }];
+const PARTY_PLACES = [{ id: "nest", name: "Ant Nest", match: /^nest_/ }, { id: "electrical", name: "Electrical Domain", match: /^elec_/ }, { id: "subway", name: "Subway", match: /^subway_/ }, { id: "underground", name: "The Underground", match: /^sd_/ }];
 function partyPlaceDef(id) { for (const p of PARTY_PLACES)
     if (p.id === id)
         return p; return null; }
@@ -57397,6 +57515,8 @@ function partyApplyStance(units, stance) {
 }
 function partyPlacePosted() {
     for (const f of partyPosted()) {
+        if (f.post === "sewers" && partyPlaceDef("underground") && !(_fp && _fp.F && _fp.F.byId && _fp.F.byId.has("sewers")) && partyRoomCells("underground").length)
+            f.post = "underground";
         const cells = partyRoomCells(f.post);
         if (!cells.length)
             continue;
@@ -64554,7 +64674,8 @@ function questSay(text, col) { if (typeof dialogueSay === "function")
 function _questInv(id) { return typeof invCount === "function" ? invCount(id) : 0; }
 function questSamplesHeld() { return { ant: _questInv("toxic_sample"), water: _questInv("sewer_sample") }; }
 function questSamplesReady(Q) { const h = questSamplesHeld(); return !!Q.turnedInAt || (h.ant >= QUEST_PURIFY.samples && h.water >= 1); }
-function questActive(id) { const Q = questState(id); return !!Q.discoveredAt && !(Q.purifiedAt && !Q.closeLeft); }
+function questLineHere() { return typeof _fp !== "undefined" && !!_fp && !!_fp.F && !!_fp.F.byId && _fp.F.byId.has(QUEST_PURIFY.room); }
+function questActive(id) { const Q = questState(id); return questLineHere() && !!Q.discoveredAt && !(Q.purifiedAt && !Q.closeLeft); }
 function questDone(id) { const Q = questState(id); return !!Q.purifiedAt; }
 const QUEST_STEPS = {
     purify: [
@@ -64596,7 +64717,7 @@ function questObjective() {
     return null;
 }
 function questTick() {
-    if (typeof _fp === "undefined" || !_fp || !_fp.F || typeof player === "undefined")
+    if (typeof _fp === "undefined" || !_fp || !_fp.F || typeof player === "undefined" || !questLineHere())
         return;
     const Q = questState("purify"), P = QUEST_PURIFY;
     if (!Q.discoveredAt) {
@@ -64682,9 +64803,12 @@ function questDropFor(p) {
     return it;
 }
 function _questBenchCopies() { const Q = questState("purify"); return !!Q.moduleAt && typeof potionCopyWanted === "function" && potionCopyWanted(); }
-function questBenchVerb() { const Q = questState("purify"); return !Q.turnedInAt ? "ANALYSE THE SAMPLES" : !Q.moduleAt ? "BUY THE PURIFICATION MODULE ◆" + QUEST_PURIFY.modulePrice : _questBenchCopies() ? potionCopyVerb() : "NOTHING MORE TO ANALYSE"; }
+function questBenchVerb() { const Q = questState("purify"); if (!questLineHere())
+    return _questBenchCopies() ? potionCopyVerb() : "NOTHING TO ANALYSE"; return !Q.turnedInAt ? "ANALYSE THE SAMPLES" : !Q.moduleAt ? "BUY THE PURIFICATION MODULE ◆" + QUEST_PURIFY.modulePrice : _questBenchCopies() ? potionCopyVerb() : "NOTHING MORE TO ANALYSE"; }
 function questBenchCan() {
     const Q = questState("purify"), P = QUEST_PURIFY;
+    if (!questLineHere())
+        return _questBenchCopies() ? potionCopyCan() : { ok: false, why: "NOTHING TO ANALYSE", done: true };
     if (!Q.turnedInAt) {
         if (!Q.discoveredAt)
             return { ok: false, why: "NOTHING TO ANALYSE YET" };

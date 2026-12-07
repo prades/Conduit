@@ -62,6 +62,10 @@ const STATION_KINDS = {
     // its upgrades, are the bay's to say (cloneAllowed): anyone may open it.
     clone_bay: { name: "CLONE BAY", verb: "OPEN THE CLONE BAY", classes: null,
         use: () => { if (typeof crystalMenuOpen !== "undefined") crystalMenuOpen = false; if (typeof cloneMenuOpen !== "undefined") cloneMenuOpen = true; return { ok: true, msg: "", quiet: true }; } },
+    // THE UNDERGROUND'S WATER CONTROLS (docs/SEWER-DUNGEON.md, "As built: The Underground"; js/facilityplay.js, THE TWO WATER LEVELS): a culvert's switch shuts its door (the water LOW, its bed
+    // walked) or opens it (HIGH again), the pool room's drain lets the pool out; each change costs one of the Technomancer's spider mech's 3 charges a visit. Anyone may walk up: it says why not.
+    water_control: { name: "WATER CONTROL", classes: null, verbFn: s => typeof undergroundControlVerb === "function" ? undergroundControlVerb(s) : "WATER CONTROL",
+        canFn: s => typeof undergroundControlCan === "function" ? undergroundControlCan(s) : { ok: false, why: "NOTHING HERE" }, use: s => typeof undergroundControlUse === "function" ? undergroundControlUse(s) : { ok: false, why: "NOTHING HERE" } },
     // THE CARD SHOP'S COUNTER (docs/CARD-SHOP.md, stage 2; ?hexfloor only: the station is the hexagon floor's, js/facilitygrow.js hexFloorApply): the kiosk with the Stocker behind it; walk up and press E, or tap it, and
     // THE CARD SHOP's sheet opens (js/cardsui.js cardShopOpen: PACKS, SINGLES, SELL). Anyone, any time; nothing is spent at the counter itself.
     card_shop: { name: "THE CARD SHOP", verb: "SHOP AT THE COUNTER", classes: null,

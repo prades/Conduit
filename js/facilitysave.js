@@ -54,6 +54,7 @@ function facilitySaveCollect() {
         serum: typeof serumSnapshot === "function" ? serumSnapshot() : null,           // the Mutator's laboratory: what it holds and how far through its round (js/serum.js)
         mxp: typeof mutatorXp !== "undefined" ? mutatorXp : 0,                          // the Mutator's experiment points: its level (js/mutator.js)
         launchers: typeof techLaunchersSnapshot === "function" ? techLaunchersSnapshot() : [],   // the launcher sites a Kinetic Launcher has been set up at, for good (js/techabilities.js)
+        underground: typeof undergroundSnapshot === "function" ? undergroundSnapshot() : undefined,   // THE UNDERGROUND's water: the culverts shut (LOW), the pool drained, the mech's charges spent this visit (js/facilityplay.js)
         pipes: typeof facilityPortalsSnapshot === "function" ? facilityPortalsSnapshot() : [],   // the shut doorways opened from inside (the Sewers' drain pipe: js/facilityportals.js)
         bridges: typeof techBridgesSnapshot === "function" ? techBridgesSnapshot() : [],     // the ice bridges standing, each with its technician (js/techabilities.js)
         climbs: typeof techClimbsSnapshot === "function" ? techClimbsSnapshot() : [],       // REEF's climbs standing, each with its coral crab (js/techabilities.js; a game saved before has none)
@@ -158,9 +159,11 @@ function facilitySaveApply(d) {
     if (typeof techBridgesApply === "function") techBridgesApply(d.bridges);   // the ice bridges (before the player's spot: one saved on the ice loads on it)
     if (typeof techClimbsApply === "function") techClimbsApply(d.climbs);
     if (typeof techReefTipSeen !== "undefined") techReefTipSeen = d.reefTip === 1;   // (REEF's tip: shown once a game)   // REEF's climbs (after the bridges: one whose end is no longer floor is let go)
+    if (typeof undergroundRestore === "function") undergroundRestore(d.underground);   // THE UNDERGROUND's water as it was left (before the player's spot: a bed walked on is floor only while its water is LOW; a game saved before: as it is found)
     if (typeof fluxApply === "function") fluxApply(d.moved);   // the moved objects where they were put (before the player's spot: one cannot be put back on top of it; js/fluxmove.js)
     // where the player stood (if that is still floor), and the followers with them
-    const at = d.at; if (at && Number.isFinite(at[0]) && Number.isFinite(at[1]) && facilityStandOk(at[0], at[1])) { player.x = player.targetX = player.visualX = at[0]; player.y = player.targetY = player.visualY = at[1]; player.fpPath = null; }
+    let at = d.at; if (at && Number.isFinite(at[0]) && Number.isFinite(at[1]) && !facilityStandOk(at[0], at[1]) && typeof undergroundSaveLanding === "function") at = undergroundSaveLanding(at) || at;   // (a game saved standing in the old Sewers, gone since THE UNDERGROUND took their place: in the arena by the way down)
+    if (at && Number.isFinite(at[0]) && Number.isFinite(at[1]) && facilityStandOk(at[0], at[1])) { player.x = player.targetX = player.visualX = at[0]; player.y = player.targetY = player.visualY = at[1]; player.fpPath = null; }
     for (const f of followers) { f.x = player.x + (Math.random() - 0.5) * 1.2; f.y = player.y + (Math.random() - 0.5) * 1.2; f.returningToCrystal = false; }
     { const pc = typeof mutatorClone === "function" ? mutatorClone() : null; if (pc) { pc.x = player.x + (Math.random() - 0.5) * 1.2; pc.y = player.y + (Math.random() - 0.5) * 1.2; } }   // the Mutator's clone is one of the squad (js/party.js partyClone): it is with you too, not at the Crystal
     if (typeof partyPlacePosted === "function") partyPlacePosted();   // the followers that held rooms are in them again (js/party.js)

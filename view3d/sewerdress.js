@@ -612,5 +612,18 @@ function sewerDress(w, lab) {
     for (let q = g0.start; q + 5 < g0.start + g0.count; q += 6) { let cx = 0, cz = 0; for (let i = 0; i < 6; i++) { cx += pos.getX(q + i); cz += pos.getZ(q + i); } cx /= 6; cz /= 6; const k = blockTone(cx, cz);
       for (let i = q; i < q + 6; i++) col.setXYZ(i, col.getX(i) * k, col.getY(i) * k, col.getZ(i) * k); }
     col.needsUpdate = true; }
+  // ── HEX TILES (THE UNDERGROUND, the owner, 2026-12-07: "Keep shape, hex tiles"; docs/SEWER-DUNGEON.md, "As built: The Underground"): over the floor of every room the map marks `hex_tiles`
+  // (view3d/gamemap.js hexTiles), the hexagon floor's hex tiles, one a tile across on the world-fixed grid the card battles use (design/style-evolution/live/floor.js hexFloorTexture, hexFloorUV),
+  // so a battle's hexes are the floor's own; the walls as traced. Drawn as dark lines over the dressed floor (a copy of its top, unlit, a little in front): the line's look is the agent's, provisional.
+  let hexTiles = 0;
+  { const hx = recs.filter(r => r.hexTiles && w.rooms[r.id] && w.rooms[r.id].floor); if (hx.length) {
+    const tex = canvasTex(256, Math.round(256 * Math.sqrt(3)), (g, ww, hh) => { g.clearRect(0, 0, ww, hh); g.strokeStyle = 'rgba(16,20,18,0.5)'; g.lineWidth = 5; const R = ww / Math.sqrt(3);
+      for (const [cx, cy] of [[0, 0], [ww, 0], [0, hh], [ww, hh], [ww / 2, hh / 2]]) { g.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; g[i ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * R, cy + Math.sin(a) * R); } g.closePath(); g.stroke(); } }, { repeat: true });
+    const mat = new T.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    for (const rec of hx) { const f = w.rooms[rec.id].floor, src = f.geometry, gr = src.groups && src.groups[0], P = src.attributes.position; if (!gr || !P || !gr.count) continue;
+      const geo = new T.BufferGeometry(), pos = new Float32Array(gr.count * 3); for (let i = 0; i < gr.count; i++) { pos[i * 3] = P.getX(gr.start + i); pos[i * 3 + 1] = P.getY(gr.start + i); pos[i * 3 + 2] = P.getZ(gr.start + i); }
+      geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array(gr.count * 2), 2)); hexFloorUV(geo);
+      const m = new T.Mesh(geo, mat); m.position.copy(f.position); m.rotation.copy(f.rotation); m.scale.copy(f.scale); m.userData.noInk = true; m.userData.hexTiles = true; m.renderOrder = 1; f.parent.add(m); hexTiles++; } } }
+  checks.hexTiles = hexTiles;
   return (w.sewerLook = { checks, rooms: [...ids], lamps: lamps.length, edges: edges.length, baked, groups: Gs.size, stubs: stubsMoved, standing, walk: (x, y) => walk(K(x, y)) });
 }

@@ -1514,8 +1514,8 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             at(other); __ticks(30); o.moved = [other, cardBattleAnts().n].join();
             player.invuln = 0; const a = __ant(player.x + 1.5, player.y); hurtPlayer(1, 4, a); o.again = [cardBattleActive(), cardBattleAnts().n].join(); cardBattleEnd(); a.dead = true; _cb.calmUntil = -1e9;
             two(); frame += CARD_BATTLE.ants.reset - 100; __ticks(30); o.early = cardBattleAnts().n; __ticks(120); o.late = cardBattleAnts().n;
-            const nest = [...FP_NEST_ROOMS].filter(id => partyRoomCells(id).length); o.nestN = nest.length; at(nest[0]); o.nestPlace = _cbAntPlace(); two(); at(nest[1]); __ticks(60); o.inNest = cardBattleAnts().n; at('sewers'); __ticks(30); o.toSewers = cardBattleAnts().n;
-            const sw = _fp.F.decor.find(d => d.kind === 'area' && d.room === 'sewers'); o.area = sw ? (() => { const x0 = player.x, y0 = player.y; player.x = (sw.rect[0] + sw.rect[2]) / 2; player.y = (sw.rect[1] + sw.rect[3]) / 2; const p = _cbAntPlace(); player.x = x0; player.y = y0; return p; })() : 'none';
+            const nest = [...FP_NEST_ROOMS].filter(id => partyRoomCells(id).length); o.nestN = nest.length; at(nest[0]); o.nestPlace = _cbAntPlace(); two(); at(nest[1]); __ticks(60); o.inNest = cardBattleAnts().n; at('sd_west_walk_n'); __ticks(30); o.toSewers = cardBattleAnts().n;
+            o.area = [_cbAntPlace(), (at('sd_junction_ring_w'), _cbAntPlace())].join();   /* (THE UNDERGROUND, the sewers since 2026-12-07: its pieces one place) */
             cardBattleReset(); o.reset = cardBattleAnts().n; return o; })()`);
         same(r.place, 'crystal_chamber', 'the place: the room you are in');
         same(r.two + ',' + r.stay, '2,2', 'two ants\' battles; 10 seconds later in the same room');
@@ -1523,8 +1523,8 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.again, 'true,1', 'there an ant\'s blow starts a battle again, the first of two');
         same(r.early + ',' + r.late, '2,0', 'just short of 5 minutes after the second ended; just past');
         ok(r.nestN >= 2, 'the Ant Nest has chambers: ' + r.nestN); same(r.nestPlace, 'nest', 'a Nest chamber\'s place');
-        same(r.inNest + ',' + r.toSewers, '2,0', 'from one Nest chamber to another: kept; into the Sewers: none');
-        same(r.area, 'sewers:nest_area', 'the Sewers\' Nest, a place of its own'); same(r.reset, 0, 'cardBattleReset clears it');
+        same(r.inNest + ',' + r.toSewers, '2,0', 'from one Nest chamber to another: kept; into the sewers (The Underground): none');
+        same(r.area, 'sewer_dungeon,sewer_dungeon', 'The Underground\'s pieces, one place'); same(r.reset, 0, 'cardBattleReset clears it');
     });
 
     group('THE HEXES OUT OF A BATTLE (§2.85; the owner, 2026-11-28: "whenever the player clicks to a new location, it assumes the middle of one of the hex tiles. And so do the followers")');

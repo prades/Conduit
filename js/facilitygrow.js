@@ -47,10 +47,35 @@ function hexFloorApply(M, H) {
     return M;
 }
 
+// THE UNDERGROUND IN PLACE OF THE OLD SEWERS (docs/SEWER-DUNGEON.md, "As built: The Underground"; the owner, 2026-12-07: "Replace for everyone", and of the old Sewers, 2026-11-21: "Replace outright"):
+// the sewer dungeon's rooms are in the map (js/facilitymap.js SEWER_DUNGEON_ON, js/sewerdungeonmap.js); this takes the old Sewers out, the room `sewers` and everything that names it (its water,
+// bridges, gates, pumps, valves, the Nest's dam, the purifier mount, the sample, the launcher site, the rubble, the corrosive flask, its lights and dressing), and points what is kept at
+// The Underground: the arena's culvert (portal_arena_sewers) comes out at its West Entrance, the subway's stairs up (portal_subway_sewers) at its Subway Exit, both named THE UNDERGROUND; the
+// Armory Relay that powered the Sewers powers it (its pieces share one light, js/facilitystyle.js _fpLightKey); the subway is drawn under the arena. Where the old Sewers lay is kept
+// (M._oldSewers, in sketch px as built) so a game saved standing in them is put by the way down (js/facilitysave.js). Here, not in the data file: that one holds data only.
+function undergroundApply(M) {
+    const OLD = "sewers", room = M.rooms.find(r => r.id === OLD), inter = (M.interiors || []).find(i => i.id === OLD); if (!room) return M;
+    if (inter && Array.isArray(room.polygon)) { const o = inter.offset || [0, 0], xs = room.polygon.map(q => q[0] + o[0]), ys = room.polygon.map(q => q[1] + o[1]); M._oldSewers = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; }
+    const names = o => [o.room, o.toRoom, o.via].concat(o.rooms || []).filter(x => typeof x === "string"), keep = new Set(["portal_arena_sewers", "portal_subway_sewers"]);
+    M.rooms = M.rooms.filter(r => r.id !== OLD);
+    for (const k of Object.keys(M)) {
+        if (k === "rooms" || k === "levels" || !Array.isArray(M[k])) continue;
+        M[k] = M[k].filter(o => !o || typeof o !== "object" || keep.has(o.id) || (k === "interiors" ? o.id !== OLD : !names(o).includes(OLD)));
+    }
+    if (M.candidates) for (const k of Object.keys(M.candidates)) if (Array.isArray(M.candidates[k])) M.candidates[k] = M.candidates[k].filter(o => !names(o).includes(OLD));
+    for (const i of M.interiors) if (i.under === OLD) i.under = "arena";
+    for (const p of M.portals) { if (p.id === "portal_arena_sewers") { p.to = "portal_underground_arena"; p.label = "THE UNDERGROUND"; } if (p.id === "portal_subway_sewers") { p.to = "portal_underground_subway"; p.label = "THE UNDERGROUND"; } }
+    for (const r of M.relays || []) if (Array.isArray(r.powers) && r.powers.includes(OLD)) r.powers = r.powers.map(id => id === OLD ? "sd_west_walk_n" : id);
+    const props = new Set(M.props.map(p => p.id)); M.stations = M.stations.filter(s => !s.prop || props.has(s.prop));
+    M._underground = true;
+    return M;
+}
+
 (function () {
     if (typeof FACILITY_MAP === "undefined" || FACILITY_MAP._grown) return;
     const M = FACILITY_MAP, G = 20;   // G: one tile in sketch pixels, the wall's thickness
     M._grown = true;
+    if (typeof SEWER_DUNGEON_ON !== "undefined" && SEWER_DUNGEON_ON && typeof SEWER_DUNGEON_MAP !== "undefined") undergroundApply(M);   // THE UNDERGROUND in place of the old Sewers, before anything below moves a room
     if (typeof HEX_FLOOR_ON !== "undefined" && HEX_FLOOR_ON && typeof HEX_FLOOR_MAP !== "undefined") hexFloorApply(M, HEX_FLOOR_MAP);   // THE HEXAGON GROUND FLOOR in place of today's, before anything below moves a room
 
     // THE FLUX TEST ROOM (js/facilitymap.js FLUX_LAB_MAP; js/fluxlab.js is the mode): put in the map only when the address carries ?fluxlab, before anything below carries it to its own part of the map. Without the
