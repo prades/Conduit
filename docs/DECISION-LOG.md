@@ -4553,3 +4553,10 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Decision (the owner's, question box): "A: always MODIFY orange".
 - Affected: `js/cardbattle.js` (`_CB_LIQUID`), `game.html` (`.cb-liquid`), `CARD-READABILITY.md` §4.4.
 - Status: **Implemented** and checked by `tests/cardbattle.js`; not seen on a real iPad.
+
+## DECISION: TEAM cards, the cube's cards for the whole squad (2026-12-07, recorded on branch `claude/friendly-thompson-w581x0`; nothing built)
+- Context: the owner, 2026-12-07: "Okay, so I thought about a new type of card. It would be called like a team card, and it would affect the entire team."
+- Decision (the owner's, two question boxes): a card type of its own; **the cube plays it**; **from your deck**, dealt into the hand; **once, right away**; it **shields the team** (every follower blocks the next blow that comes at it) or **gives the squad energy**; **paid with energy, as tactic cards are, by any energy cards in the hand**; **no limit**, apart from the cube's one action a round. Passed over: a follower plays it; this round, a few turns or the whole battle; healing, stronger attacks, Instinct; extra energy or Instinct as the cost; a class option; one a round; less damage until its next turn, shield points; its own element, the followers' energy.
+- The agent's, provisional: the blocked blow takes half damage (as BLOCK); a shield waits until your next round; the stronger of a shield and a follower's own guard counts; the energy is each follower's own element, as RESTORE's; no element, so no Instinct; not refundable; the first two cards (HOLD THE LINE 3, POWER SHARE 2).
+- Affected (to build): `js/decks.js`, `js/cardbattle.js`, the fan, the card face; `TEAM-CARDS.md`, `INSTINCT-BATTLES.md` §9.28, `OPEN-QUESTIONS.md` §2-team, `FACILITY-CIRCUIT.md` §4.
+- Status: Designed in part; the first cards Proposed.

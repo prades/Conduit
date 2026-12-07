@@ -2,7 +2,7 @@
 
 - **Status:** **Steps 1 to 6 implemented** (§9.1 to §9.3: Instinct, the planned turn, energy in the hand; builds `2026-11-17fn`, `fq`, `fs`; §9.5: the deck, build `2026-11-17fv`; §9.6: the tactic cards and the packs, build `2026-11-17fw`; §9.7: evolving by sacrifice and the energy screens, build `2026-11-17fx`; §9.9: the eight answers of 2026-12-05, the tutorial's EVOLVE line, the tactic trial and SPLASH's fix, build `2026-11-17ga`), **the game's battles since build `2026-11-17fu`** (the owner, 2026-12-04: "Instinct in main no switch": the plain address over the web has them; `?instinct=off` is the card battles as they were, the way back; §9.4). Every rule in §2 is the owner's; the costs table (§2.7a) and the free cards are approved; what is still the agent's is marked so. §2 holds only what the owner approved (in the conversation of 2026-12-01 and 2026-12-04 and on the Notion page of 2 to 4 December, both recorded word for word in `DEALT-CARDS.md` §6). §3's requirements and §9's build plan are the agent's reading of §2. Every number not quoted from the owner is provisional.
 - **Owner:** User (creative direction); agent (implementation support)
-- **Last updated:** 2026-12-07 (find and fit: a search over the cards and FITS MY DECK, §9.27); before, 2026-12-06 (the Gambler's six class options chosen and built, §5d-G and §9.25); before, 2026-12-05 (the eight answers, §9.9 and §11; the cube's options drafted for the owner's pick, §5d)
+- **Last updated:** 2026-12-07 (TEAM cards decided in part, §9.28; find and fit: a search over the cards and FITS MY DECK, §9.27); before, 2026-12-06 (the Gambler's six class options chosen and built, §5d-G and §9.25); before, 2026-12-05 (the eight answers, §9.9 and §11; the cube's options drafted for the owner's pick, §5d)
 - **Branch/build context:** branch `claude/zen-cerf-3m8mq5`, build `2026-11-17ga` over main's `2026-11-17fy`
 - **Related docs:** `DEALT-CARDS.md` §6 (the owner's words, every answer, the Notion page translated), `CARD-BATTLES.md` (the battles as built), `ENERGY-CARDS.md` (energy cards as built: equipped, evolving a follower, opening its attacks), `COMBAT.md` §7 (physical and special damage)
 
@@ -758,6 +758,11 @@ The frame of §5d and all eighteen options, in the Instinct game (the deck and t
     - *Works with* (the game's own rules, `deckFitPair` in the code): a card that puts a status on with one that pays it off (FESTER and LINGER: any harmful status; CONTAGION: poison; FLASHPOINT: burning; SHATTER: a slow); a card that SOAKS with one that POISONS (the SEEPS combo, `EFFECTS.md` §3b); a card that moves the follower (STALK, SWAP, SMOKE STEP, BREAKTHROUGH) with CHARGE; an energy card with a card in the deck that asks its element ("PAYS FOR VIRULENCE"). Never a card with itself.
   - **The robots:** nothing to match: this is the deck builder's and the shop's screen, not a rule of the battle (`FACILITY-CIRCUIT.md` §4).
 - **The agent's, provisional** (`OPEN-QUESTIONS.md` §2-fit): paying as a gate rather than a reason; the deck's element by its energy; the pairs; a card in the deck always shown in the builder; the box emptied on opening and the button kept; the words and the look.
+
+### 9.28 TEAM cards: the cube's cards for the whole squad (decided in part 2026-12-07; nothing built; `TEAM-CARDS.md`)
+- **The ask** (the owner, 2026-12-07): "Okay, so I thought about a new type of card. It would be called like a team card, and it would affect the entire team."
+- **Decided** (two question boxes): a card type of its own, beside MODIFY, ACTION and ACT TWICE; **the cube plays it**, from your deck, dealt into the hand; **once, right away**; every follower **shielded** (it blocks the next blow that comes at it) or **given energy**; paid with energy, **any energy cards in the hand**; **no limit**, apart from the cube's one action a round (§9.10).
+- **Drafted:** HOLD THE LINE and POWER SHARE (`TEAM-CARDS.md` §4), to vet. The agent's readings: `TEAM-CARDS.md` §3; the questions: `OPEN-QUESTIONS.md` §2-team.
 
 ## 10. Verification record
 | Check | Result | Evidence / notes |
