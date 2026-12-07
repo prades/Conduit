@@ -20,6 +20,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
   - `cardface`: the TEAM card's foot was cut on the flat face, now "Any energy in your hand"; the energy cards, NEUTRAL among them, are 18.
   - `packs`: since THE UNDERGROUND a pack can deal BLOOM's three cards, which the test's Pack 1 list left out; the new deal dealt DEWBURST.
   - **`crystalline` failed on main's `ix` as well** (its probe read the stage card's name from `.cd-name`; the flat face's is `.fc-name`): fixed on main by the readability session (commit `1f720599`) and brought in by the merge over `ja`.
+- **The full run on `jc`** (over main's `jb`, a Mage's primary attack costs 1 energy): 149 of 149 suites passing (30.0 minutes). At `jb` the fan's TEAM check read its band from `.fc-band`, as main's step 4 draws the hand.
 
 ### Build `2026-11-17jb` · branch `claude/mage-cost` (over main's `ja`) · A MAGE'S PRIMARY ATTACK COSTS 1 ENERGY
 - **The ask** (the owner, 2026-12-07): "I think mages should cost 1 energy to use their primary attack."
