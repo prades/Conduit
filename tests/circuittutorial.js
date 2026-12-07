@@ -139,6 +139,27 @@ function toPick(G, rnd) {
         same(JSON.stringify([r.sac, r.lv, r.fed, r.el, r.stock, r.beat]), '[false,8,true,true,0,"carrier"]', 'sacrifice, level, fed, element, cards kept, beat'); same(r.form, r.want, 'its form');
     });
 
+    group('EVOLVED ANOTHER WAY: A CARD OF YOUR OWN, FROM A PACK (the owner, 2026-12-07: "You don\'t need to do that [...] that text bubble should go away")');
+    const P = await boot('?hexfloor&engine=3d&battles=cards&instinct');
+    toPick(P, [0.7, 0.1, 0.4, 0.8]);
+    const atPack = P.J(`(function(){ const f = circuitTutorialPicked(), el = circuitTutorialSave().el, els = elementsFound().filter(e => energyElementOk(e) && !!evolutionForElement(f, e)), el2 = els.find(e => e !== el) || el;
+        const box0 = !!dialogueLines().find(l => l.key === 'ctut:feed'); dialogueClear(); _ctFeedLine();   // (the lines before it read: the box with FEED IT showing, as when you walk off to the shop)
+        energyAdd(el2, 1); const ev = energyEvolve(f, el2), saved = localStorage.getItem('${SAVE}'); __tick(1);
+        return { box0, ev, other: el2 !== el, form: f.evolved, el2: f.element === el2, beat: circuitTutorialBeat(), feed: dialogueLines().some(l => l.key === 'ctut:feed'), lines: __ctLines(), hint: circuitTutorialHint(), obj: objectiveCurrent().key,
+            gift: energyCount(el), spent: energyCount(el2), again: circuitTutorialFeed(), saved }; })()`);
+    check('the box with FEED IT up, the follower evolved with a pack\'s card instead (another element): the beat passed, the box gone, "Better…" and the way to the Fire Carrier, its hint and quest box; the Crystal\'s card never given', () => {
+        same(JSON.stringify([atPack.box0, atPack.ev, atPack.other, !!atPack.form, atPack.el2]), '[true,true,true,true,true]', 'the box before, evolved, another element than the Crystal\'s card, its form, its element');
+        same(JSON.stringify([atPack.beat, atPack.feed, atPack.hint, atPack.obj]), '["carrier",false,"CHALLENGE THE FIRE CARRIER IN THE SERVER ROOM","ct:carrier"]', 'the beat, the box, the hint, the quest box');
+        same(atPack.lines.join(' | '), 'crystal:' + L.better + ' | crystal:' + L.go, 'the lines');
+        same(JSON.stringify([atPack.gift, atPack.spent, atPack.again]), '[0,0,false]', 'the Crystal\'s card (never given), the pack\'s card (spent), FEED IT after');
+    });
+    const LP = await boot('?hexfloor&engine=3d&battles=cards&instinct', { [SAVE]: atPack.saved });
+    check('a game saved the moment it evolved another way (the save still at the evolve) comes back past it: on the way to the Fire Carrier, no box, no line said again', () => {
+        same(JSON.parse(atPack.saved).ctut.beat, 'evolve', 'the save it was written with');
+        const r = LP.J(`({ beat: circuitTutorialBeat(), feed: dialogueLines().some(l => l.key === 'ctut:feed'), lines: __ctLines(), hint: circuitTutorialHint(), forms: followers.map(f => !!f.evolved) })`);
+        same(JSON.stringify([r.beat, r.feed, r.lines.length, r.hint, r.forms.join()]), '["carrier",false,0,"CHALLENGE THE FIRE CARRIER IN THE SERVER ROOM","true"]', 'the beat, the box, the lines, the hint, the follower');
+    });
+
     group('SAVED AND LOADED');
     const E = await boot('?hexfloor&engine=3d&battles=cards&instinct');
     toPick(E, [0.2, 0.6, 0.95, 0.4]);
