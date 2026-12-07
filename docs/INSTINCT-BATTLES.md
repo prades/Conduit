@@ -765,6 +765,18 @@ The frame of §5d and all eighteen options, in the Instinct game (the deck and t
 - **The robots** (`FACILITY-CIRCUIT.md` §4): the field works on their forms as on yours; they play no tactic cards yet (the RI gap), so none of theirs reaches the field.
 - **The agent's, provisional:** WARP FIELD as the starting one; Refined; the ids `res_<name>`; that a resonance cannot be taken back once played; the reading of "attacks" (every blow, not a status's tick), of "pushes or pulls" and of the heals (every heal through the game's `healUnit`); a resonance card not made cheaper by another; the banner's words and colour; the symbol (the sigil cards' glyph, in the card's element colour).
 
+### 9.29 Both sides plan, then speed plays the round out (the owner, 2026-12-07; decided, nothing designed in detail or built)
+- **The ask:** "each player selects the turn, selects what their creatures are going to do, and then speed dictates how things play out during the turn. [...] your opponent chooses how they want their turn to be, and then each level of that turn, whoever's follower is faster does the action first. This means that moves that target creatures that are right in front of them, one tile away, it allows for creatures to back out of that interaction. And it also means that blocking can't be predicted [...] at all."
+- **The rule:** both sides plan every follower's action for the round in secret; then the round plays out one action at a time across both squads, **the fastest follower first** (its speed stat), whichever side it is on.
+- **Answered** (a question box):
+  - **A speed tie: a coin flip** (passed over: higher level first; at the same time).
+  - **An attack whose target has moved out of reach before it acts: it misses** — the attack is spent, the card used (passed over: it follows, it retargets the hex, it holds).
+  - **A BLOCK is up at the round's start**, before anyone acts, whatever its follower's speed; the opponent just cannot see it coming (passed over: up at its follower's speed).
+  - **Nothing of the opponent's plan is shown** until the round plays out (passed over: the speed order; intent icons).
+- **What it replaces:** today each side's round is played in turn (yours, then the enemies'), `js/cardbattle.js`. Every system that waits on "your round" or "the enemies' round" (statuses counted in turns, CHARGE's and STALK's windows, the planned turn of §9.x, the robots) is to be fitted to it.
+- **The robots** (AGENTS.md): they plan the same way, in secret, by their styles (`FACILITY-CIRCUIT.md` §4, stage RI).
+- **Open:** whether a move is a separate action from the attack in the same round (one thing a turn today); whether the Ultimate and tactic cards resolve at their follower's speed too; whether an attack on a hex (a spread) misses or hits whoever is there; how the round's playing-out is shown (a timeline of portraits by speed, the agent's thought); how SLOWED (half the hexes) and speed boosts change the order.
+
 ## 10. Verification record
 | Check | Result | Evidence / notes |
 |---|---|---|
