@@ -4,6 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-07
 
+### Build `2026-11-17iv` · branch `claude/mage-cost` · A MAGE'S PRIMARY ATTACK COSTS 1 ENERGY
+- **The ask** (the owner, 2026-12-07): "I think mages should cost 1 energy to use their primary attack."
+- **What it does** (`CARD-BATTLES.md` §2.90; `js/cardbattle.js` `cardBattleCost`, `MAGE_BASIC_COST` = 1): with energy on, a Mage's basic attack costs 1 energy, paid like its other attacks (its own energy, then the hand with THE DECK; refunded when taken back); without it the card waits (0/1 ENERGY). Other classes' basic stays free; MOVE and BLOCK free. The robots use no energy yet (gap in `FACILITY-CIRCUIT.md` §4).
+- **Verified:** `tests/cardbattle.js` (a new check; two older ones updated to the new cost) and the card-battle suites (cardfan, cardmarket, mageflask, circuit, circuittutorial, testchamber, playercards, energycards, formation, formationgrid).
+
 ### Build `2026-11-17iu` · branch `claude/zen-cerf-3m8mq5` · THE TACTIC CARDS' NEW WORDS (card readability, step 2)
 - **The ask** (the owner, 2026-12-07: "Step 2", of `CARD-READABILITY.md`'s build plan).
 - **What changed:** all 57 tactic cards and BLOCK are rewritten in the approved way of wording a card: when first, then what; turns, hexes, ×damage and %; statuses and PUSH, PULL, BLOCK as keywords; three lines at most. Each has a target ("One of its attacks", "Line of 4 hexes", "Itself"...) and a shape for the new face, and the whole face's model (`js/decks.js` `tacticFaceModel`). A MODIFY card now says "That attack:", as it goes on any of its attacks. Every screen that shows a card's words as text (the battle's hand, its log, the shop and the deck builder) shows the new words; the cards themselves are drawn on the new face from step 3. The battle hand's tactic cards are tagged TACTIC instead of CHANCE.

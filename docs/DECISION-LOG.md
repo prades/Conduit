@@ -12,6 +12,10 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: A Mage's primary attack costs 1 energy (2026-12-07, build `2026-11-17iv`, branch `claude/mage-cost`)
+- **The owner:** "I think mages should cost 1 energy to use their primary attack."
+- **Rule:** with energy on, a Mage's basic attack costs 1, paid as its other attacks; the other classes' stays free. **Canonical:** `CARD-BATTLES.md` §2.90. **Supersedes:** the Basic free for every class ("the Basic free", the energy costs). **Status:** implemented; verified (the changelog).
+
 ## DECISION: The Gunslinger becomes THE GAMBLER: sunglasses, a cigar, a Hawaiian shirt, no gun drawn (2026-12-06, build `2026-11-17ia`, branch `claude/gambler`)
 - **The owner:** "too dark for the new direction of the game. Let's change him to the gambler"; sunglasses, a cigar, a Hawaiian shirt; "Lose the gun"; "Just name and look".
 - **Rule:** the class is shown as GAMBLER; its id (`gunslinger`), gear, rules and numbers unchanged. **Canonical:** `PLAYER-CLASSES.md` (the note at its top). **Superseded:** the name GUNSLINGER and its look with the machine gun (No. 840 until build `2026-11-17hz`). **Status:** implemented; verified (the changelog).

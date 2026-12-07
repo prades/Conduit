@@ -230,6 +230,12 @@ Each follower is dealt 3 cards a round from its own deck, MOVE always there; BLO
 - **In THE BATTLE LOG** (item 72, built beside this in `2026-11-17hn`; joined in `2026-11-17hr`): the shot is a line of its own, `MAGE · SHOOTS THE FLASK`, and every one in the battle its blast hurts gets one, `BLAST → ANT −20` (`· DOWN` when it falls; one of yours in the colour of a hit taken), a flask set off by another's blast too (`js/cardbattle.js` `cardBattleLogBlast`, from `js/hazards.js` `_hzBlast`: a blast has no one behind it, so the log's hook on `applyDamage` passes it by). **Implemented and verified** (`tests/mageflask.js`). The words the agent's, provisional.
 - **Verified:** `tests/mageflask.js` (the card and its battle, the flask outside and inside a battle, the order lost, the rooms, the 3D view's code); seen in a real browser (Playwright, the arena, at 1024 by 768): the card's BATTLE · n starting the battle, the Mage's shot outside and in a battle, the flask gone from the 3D picture, the blast in the battle's camera. **Not seen on an iPad; not playtested.**
 
+### 2.90 A Mage's primary attack costs 1 energy (the owner, 2026-12-07; build `2026-11-17iv`)
+- **The ask:** "I think mages should cost 1 energy to use their primary attack."
+- **The rule** (`js/cardbattle.js` `cardBattleCost`, `MAGE_BASIC_COST`): with energy on, a Mage's (role `sniper`) basic attack card costs **1 energy**, paid as its Secondary and Ultimate are: from its own energy as the order is given (with THE DECK the hand pays too), refunded when the order is taken back. With too little, the card is not ready (it reads 0/1 ENERGY) and is refused (NEEDS 1 ENERGY); its MOVE and BLOCK stay free. The other classes' basic attack stays free. A tactic card dropped on an enemy gives its follower's basic order, so on a Mage that order costs the 1 as well (the agent's reading, to confirm: `OPEN-QUESTIONS.md`).
+- **The robots:** their forms pay nothing yet (they use no energy at all, `FACILITY-CIRCUIT.md` §4, stage RI); an enemy's basic is free.
+- **Tests:** `tests/cardbattle.js`, A MAGE'S PRIMARY ATTACK COSTS 1 ENERGY; two older checks updated (OVERCHARGE on the Mage pays 1 for its basic order; DOUBLE TIME's first order, a Mage's basic, is paid).
+
 ## 3. Must-have requirements
 - Choosing a card is the player's only required decision each turn; it must be quick to read on an iPad (big cards, one tap).
 - Every card shows whose it is, what it does, and whether it is ready (and if not, in how many turns).
