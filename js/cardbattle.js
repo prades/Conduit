@@ -2000,6 +2000,15 @@ function instinctUntick(n) {   // ticks taken back (no lower than the levels alr
     if (!instinctOn() || !(n > 0)) return;
     const I = _cb.inst, P = INSTINCT.perLevel, t = Math.max((I.level - I.pending) * P, I.level * P + I.ticks - n), L = Math.floor(t / P + 1e-9); I.pending -= I.level - L; I.level = L; I.ticks = Math.max(0, t - L * P); _cbRefresh();
 }
+// A BLOCK THAT HOLDS (the owner, 2026-12-07: "in a battle, if you get a successful block, that's plus instinct"; of the agent's question: "1 tick each blow"; SPINE-LEGGED: "Extra ½ on top",
+// INSTINCT-BATTLES.md §2.5 rule 19, §9.32): an enemy of the battle's blow lands on one of yours while it is BLOCKING (BLOCK or a guard card: PERFECT BLOCK, COUNTER, BASTION, BRACE): 1 tick a blow,
+// a SPINE-LEGGED one ½ more (its trait's Instinct hook, §2.7b; the rest of its trait not built). Not a blow that breaks the block (GUARD BREAK) or goes through it (PIERCE), nor a burn's or a poison's
+// tick (nobody strikes it): js/helpers.js applyDamage asks it.
+const INSTINCT_BLOCK = { tick: 1, spine: 0.5 };
+function instinctBlocked(t, src) {
+    if (!instinctOn() || !t || !t._cbBlock || t.dead || !src || src === t || _cb.foes.indexOf(src) < 0 || _cbSquad().indexOf(t) < 0) return;
+    instinctTick(INSTINCT_BLOCK.tick + (typeof equipSubclassOf === "function" && equipSubclassOf(t) === "spinelegged" ? INSTINCT_BLOCK.spine : 0), t);
+}
 function instinctStatus(t, kind) { if (!instinctOn() || !t || _cb.foes.indexOf(t) < 0 || t.dead) return; instinctTick(INSTINCT.status, t); }   // (a harmful status landed on an enemy of the battle: half)
 // THE CHOICE, after the enemies' phase: one for each level earned and not yet claimed (§2.5 rule 20); nothing else moves while it is up
 function instinctPickDue() { return instinctOn() && _cb.inst.pending > 0; }

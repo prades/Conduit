@@ -4594,3 +4594,11 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Decision (the owner's): "Approve all". All of the above approved as built; the cube's options to be drawn on the one card face (superseding, once built, "A look of their own", 2026-12-05).
 - Affected: `CARD-READABILITY.md` §9 steps 4 and 5; to build: the cube's options in `js/cardfan.js` (`_cfFace` skips them today).
 - Status: the words Implemented and approved; the cube's options on the face Designed, not built.
+
+## DECISION: A block that holds earns Instinct (2026-12-07, recorded on branch `claude/zen-cerf-3m8mq5`; built in `2026-11-17jg`)
+- Context: the owner, 2026-12-07: "I want to say that in a battle, if you get a successful block, that's plus instinct."
+- Decision (the owner's, a question box of the agent's options): **1 tick each enemy blow** that lands on one of yours while it blocks; **SPINE-LEGGED ½ more** on top ("Extra ½ on top"), keeping its approved trait's half a tick a blocked hit (1½ in all).
+- Passed over: ½ a tick a blow; 1 tick once per block; SPINE-LEGGED nothing extra, or decided later.
+- The agent's reading: a blow the block stops whole counts; a GUARD BREAK or PIERCE does not; a burn's or poison's tick does not; HOLD THE LINE's shield is not a block.
+- Affected: `js/cardbattle.js` (`instinctBlocked`), `js/helpers.js` (`applyDamage`), `tests/cardbattle.js`; `INSTINCT-BATTLES.md` §2.5 rule 19, §9.32; `FACILITY-CIRCUIT.md` §4 (the robots' gap).
+- Status: Implemented and verified (`tests/cardbattle.js` A BLOCK THAT HOLDS); not playtested.

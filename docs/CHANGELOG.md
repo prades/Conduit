@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-07
 
+### Build `2026-11-17jg` · branch `claude/zen-cerf-3m8mq5` (over main's `jd`) · a block that holds earns Instinct
+- **The ask** (the owner, 2026-12-07): "in a battle, if you get a successful block, that's plus instinct." Then, of the agent's options: "1 tick each blow"; SPINE-LEGGED "Extra ½ on top".
+- **What changes (a rule):** in a card battle with Instinct, every enemy blow that lands on one of your followers while it is BLOCKING (BLOCK, PERFECT BLOCK, COUNTER, BASTION, BRACE) earns **1 tick**; a SPINE-LEGGED follower's earns **1½** (the ½ of its approved trait). A blow that breaks the block or pierces it, a burn's or poison's tick, and a blow from your own side earn nothing. "+1 INSTINCT" shows over the follower (`js/cardbattle.js` `instinctBlocked`; `INSTINCT-BATTLES.md` §2.5 rule 19, §9.32).
+- **The robots:** no Instinct on their side yet; the gap is written in `FACILITY-CIRCUIT.md` §4.
+- **Verified:** `tests/cardbattle.js` A BLOCK THAT HOLDS; `tests/cardbattle.js` and `tests/circuit.js` whole. Not playtested; not seen on an iPad.
+
 ### Build `2026-11-17jd` · branch `claude/zen-cerf-3m8mq5` (over main's `jc`) · the attack cards' words (card readability, step 5)
 - **The ask** (the owner, 2026-12-07): "Step", read as "Step 5" (`CARD-READABILITY.md` §9 step 5).
 - **What changes, words and look only:** every follower's BASIC, Secondary and Ultimate card in a fight says what it does in the cards' one wording. Its target sits beside the shape's icon ("Line of 4 hexes", "1 enemy + all by it", "The 18 hexes round it"). Its effect leads with when it happens ("Each hit:", "Each enemy hit:", "As 2 enemy turns begin:"), and every status and move is a coloured keyword (BURNING, STUNNED, PUSH, PULL…). One word for one thing: a freeze or a stagger is STUNNED, weakened is POISONED (as the tactic cards say), armour eaten is SHREDDED, thrown is PUSH, dragged is PULL. The old pop-up (`?fan=off`) gets the same words on one line.

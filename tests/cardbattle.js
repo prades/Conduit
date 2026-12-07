@@ -2011,6 +2011,18 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.push, 0.5, 'a knockback'); same(r.burn, 1, 'a burn'); same(r.burnAgain, 1, 'the same burn again'); same(r.slow, 1.5, 'a slow'); same(r.mine, 1.5, 'a slow on your own follower'); same(r.stun, 2, 'a stun'); same(r.glitch, 2.5, 'a glitch'); same(r.levelBefore, 0, 'no level yet');
         same(r.poison, 0, 'a poison: 3 ticks, spent on the level'); same(r.level, 1, 'the level'); same(r.pending, 1, 'a choice owed'); same(r.blind, 0.5, 'a blind, toward the next');
     });
+    check('A BLOCK THAT HOLDS (the owner, 2026-12-07: "a successful block, that\'s plus instinct"; "1 tick each blow"; SPINE-LEGGED "Extra ½ on top"): an enemy\'s blow on one of yours BLOCKING earns 1 tick a blow, a SPINE-LEGGED one 1½; PERFECT BLOCK\'s blow (nothing through) counts; none for a blow on one not blocking, a burn\'s tick, a PIERCE through it, a GUARD BREAK, a blow from your own side, or with Instinct off', () => {
+        const r = J(`(function(){ const o = {}; const { f, a } = __inst(2); const g = followers[1]; const t = () => { const I = cardBattleInstinct(); return I.level * INSTINCT.perLevel + I.ticks; };
+            f.evolved = 'thunderhead'; g.evolved = 'thunderhead'; f._cbBlock = true; g._cbBlock = false;
+            o.one = (applyDamage(f, 10, a), t()); o.two = (applyDamage(f, 10, a), t()); o.open = (applyDamage(g, 10, a), t()); o.tick = (applyDamage(f, 5, null), t()); o.own = (applyDamage(f, 5, g), t());
+            f._cbPerfect = true; o.perfect = (applyDamage(f, 10, a), t());
+            const M = globalThis.cardBattleMod; globalThis.cardBattleMod = () => ({ pierce: true }); o.pierce = (applyDamage(f, 10, a), t()); globalThis.cardBattleMod = () => ({ breaks: true }); o.broke = (applyDamage(f, 10, a), t()); o.blockAfter = f._cbBlock; globalThis.cardBattleMod = M;
+            f._cbBlock = true; f.evolved = 'quillstone'; o.spine = (applyDamage(f, 10, a), t()); o.sub = equipSubclassOf(f);
+            CARD_BATTLE.instinct = false; o.off = (applyDamage(f, 10, a), cardBattleInstinct().ticks + cardBattleInstinct().level * 3); CARD_BATTLE.instinct = true; return o; })()`);
+        same(r.one, 1, 'a blow on a blocker: 1'); same(r.two, 2, 'each blow'); same(r.open, 2, 'not blocking: none'); same(r.tick, 2, 'a burn\'s tick (nobody strikes): none'); same(r.own, 2, 'from your own side: none');
+        same(r.perfect, 3, 'PERFECT BLOCK: the blow stopped, still a block that held'); same(r.pierce, 3, 'PIERCE goes through: none'); same(r.broke, 3, 'GUARD BREAK: none'); same(r.blockAfter, false, 'the block broken');
+        same(r.sub, 'spinelegged', 'the Quillstone is SPINE-LEGGED'); same(r.spine, 4.5, 'SPINE-LEGGED: 1½'); same(r.off, 4.5, 'Instinct off: nothing earned');
+    });
     check('the choice comes after the enemies\' phase and before your round: the turn is "pick" and nothing moves till it is made; TACTIC deals every follower one more card a round for the battle; ENERGY fills every Ultimate meter +25; two levels owed are two choices; a new battle starts from nothing', () => {
         const r = J(`(function(){ const o = {}; const { f, a } = __inst(2); const g = followers[1]; for (const u of followers) u.ultimateCharge = 10; a.burning = a.slowed = a.stunned = a.glitched = a.weakened = 0;
             for (let i = 0; i < 6; i++) { applyBurn(a, 1, 60); a.burning = 0; } const I0 = cardBattleInstinct(); o.levels = I0.level; o.pending = I0.pending;
