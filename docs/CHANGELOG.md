@@ -6,6 +6,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ### Build `2026-11-17is` · branch `claude/friendly-thompson-w581x0` · `iq` and `ir` together
 - Find and fit (`2026-11-17iq`, below) merged with the one card face (`2026-11-17ir`, below); nothing else changed.
+- **Verified:** the full run on `iq`, 146 of 147 suites: `view3d` failed LEAP STRIKE's crouch check alone (the striker had not yet picked its target when the check looked; nothing of find and fit runs there); on `is`, `view3d` passed again, with `deckfit`, `cardface`, `market`, `cardmarket`, `cards`, `globals`, `loadorder`, `bundle`, `bible`, `images`, `balance`, `catalog`, `index`, `cardbattle`, `cardfan` and `packs`. A timing flake, noted.
 
 ### Build `2026-11-17ir` · branch `claude/zen-cerf-3m8mq5` · ONE CARD FACE (card readability, step 1)
 - **The ask** (the owner, 2026-12-07, of `CARD-READABILITY.md`'s build plan: "Start it").
