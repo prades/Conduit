@@ -2040,7 +2040,7 @@ const CARD_BATTLE_TEAM = { col: "#5cf2a6" };
 function _cbTeamWho(C) {   // the followers a TEAM card would act on
     if (!C) return []; const sq = _cbSquad().filter(_cbAlive);
     if (C.teamShield) return sq.filter(g => !g._cbTeamShield);
-    if (C.teamEnergy) return sq.filter(g => !!g.element && typeof energyElementOk === "function" && energyElementOk(g.element));
+    if (C.teamEnergy) return sq.filter(g => !!g.element && typeof energyCardOk === "function" && energyCardOk(g.element));   // (a follower with no element: its own is NEUTRAL, §9.29)
     return sq;
 }
 function _cbTeamWhy(id) {   // why a TEAM card cannot be played now ("" when it can)
@@ -2052,7 +2052,7 @@ function _cbTeamWhy(id) {   // why a TEAM card cannot be played now ("" when it 
 function _cbTeamCard(id, col) {   // a TEAM card of the hand as a column shows it: ready in your round when the hand pays for it and it would do something
     const C = CARD_CHANCE[id], n = typeof tacticCost === "function" ? tacticCost(id) : C.cost || 0, you = !!_cb.turn && _cb.turn.who === "you" && !_cb.playing, why = you ? _cbTeamWhy(id) : "";
     const c = { kind: "team", id, hand: true, tag: "TEAM", ttype: "team", name: C.name, fx: C.fx, ready: you && !why, turns: 0, col, cost: n, el: null };
-    if (why) { c.why = why; c.st = /^NEEDS/.test(why) ? (_cb.en ? _cb.en.hand.length : 0) + "/" + n + " IN YOUR HAND" : why; } else c.st = n ? n + " FROM YOUR HAND" : "FREE";
+    if (why) { c.why = why; c.st = /^NEEDS/.test(why) ? (_cb.en ? _cb.en.hand.length : 0) + "/" + n + " IN HAND" : why; } else c.st = n ? n + " FROM HAND" : "FREE";   // (short: the fan's tab holds 16 letters)
     return c;
 }
 function _cbTeamPay(n) {   // n energy cards from the hand, to the used pile: an element none of yours is first, then from the left
@@ -2439,7 +2439,7 @@ function _cbDischarge(f, t, m, raw) {
     return n;
 }
 // energy MADE by a card (KINDLE, RESTORE), not drawn from the deck: counted, so SHUFFLE never puts it in the deck (_cbShuffleBack)
-function _cbEnMake(f, el) { const E = _cb.en; if (!E || !f || typeof energyElementOk !== "function" || !energyElementOk(el)) return false; let a = E.on.get(f); if (!a) { a = []; E.on.set(f, a); } a.push(el); E.made[el] = (E.made[el] || 0) + 1; return true; }
+function _cbEnMake(f, el) { const E = _cb.en; if (!E || !f || typeof energyCardOk !== "function" || !energyCardOk(el)) return false;   /* (NEUTRAL too: a follower with no element's own, §9.29) */ let a = E.on.get(f); if (!a) { a = []; E.on.set(f, a); } a.push(el); E.made[el] = (E.made[el] || 0) + 1; return true; }
 function _cbEnUnmade() { const E = _cb.en; if (!E || !E.made) return; for (const el in E.made) { let n = E.made[el] | 0; for (let i = E.used.length - 1; i >= 0 && n > 0; i--) if (E.used[i] === el) { E.used.splice(i, 1); n--; } E.made[el] = n; } }
 // STALK: its next basic hit on that enemy this round, a quarter more (js/helpers.js applyDamage); spent by it
 function cardBattleStalk(s, t) { const k = s && s._cbStalk, T = _cb.turn; if (!k || _cb.dis || _cb.phase !== "on") return 1; if (!(k.r === _cb.round || (!!CARD_BATTLE.typed && k.r === _cb.round - 1)) || k.foe !== t || !(T && T.who === "act" && T.f === s && T.kind === "basic")) return 1; s._cbStalk = null; return k.bonus; }
@@ -2553,7 +2553,7 @@ function _cbTcPlace(f, id, target, on) {   // a tactic card of the hand placed o
     }
     if ((C.guard || C.kindle || _cbActionCard(C)) && _cbSpent(f)) return say(_cbTurnSay(f));   // (CARD TYPES: every ACTION card)   // (a block card is its follower's action; KINDLE costs its action point, the owner's edit)
     // THE NEXT SET: what a card needs before it is paid (said, nothing spent)
-    if (C.kindle && !(typeof energyElementOk === "function" && energyElementOk(f.element))) return say("IT HAS NO ELEMENT OF ITS OWN");
+    if (C.kindle && !(typeof energyCardOk === "function" && energyCardOk(f.element))) return say("IT HAS NO ELEMENT OF ITS OWN");   // (NEUTRAL is a follower with no element's own, §9.29)
     const mates = C.swap || C.conduit ? _cbSquad().filter(g => g && g !== f && _cbAlive(g) && (!C.swap || _cbHexDist(f, g) <= C.swap)) : null;
     if (C.swap && !mates.length) return say("NO ALLY WITHIN " + C.swap + " HEXES");
     if (C.conduit && !mates.length) return say("NO ALLY TO TAKE IT");

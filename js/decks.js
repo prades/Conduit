@@ -76,7 +76,7 @@ function deckKeyTactic(id) { return "tactic:" + id; }
 function deckKeyKind(key) { return typeof key === "string" && key.indexOf("energy:") === 0 ? "energy" : typeof key === "string" && key.indexOf("tactic:") === 0 ? "tactic" : null; }
 function deckKeyId(key) { return deckKeyKind(key) ? key.slice(key.indexOf(":") + 1) : null; }
 function deckKeyOwned(key) { const k = deckKeyKind(key), id = deckKeyId(key); return k === "energy" ? (typeof energyCount === "function" ? energyCount(id) : 0) : k === "tactic" ? tacticOwned(id) : 0; }
-function deckKeyOk(key) { const k = deckKeyKind(key), id = deckKeyId(key); return k === "energy" ? typeof energyElementOk === "function" && energyElementOk(id) : k === "tactic" ? tacticIs(id) : false; }
+function deckKeyOk(key) { const k = deckKeyKind(key), id = deckKeyId(key); return k === "energy" ? typeof energyCardOk === "function" && energyCardOk(id) : k === "tactic" ? tacticIs(id) : false; }
 function deckList() { return decks; }
 function deckAt(i) { return Number.isInteger(i) && i >= 0 && i < decks.length ? decks[i] : null; }
 function deckInUseIndex() { return decks.length ? Math.max(0, Math.min(decks.length - 1, deckInUse | 0)) : 0; }
@@ -133,7 +133,7 @@ function deckFitPair(a, b) {   // do two tactic cards (ids) work together, eithe
 function deckFitEquipEl(c) { return !c ? null : c.kind === "element" ? c.match || null : c.aura && c.aura.el ? c.aura.el : c.kit && c.kit.el ? c.kit.el : null; }   // (an equip card's element: js/cards.js)
 function deckElements(d) {   // the deck's element(s): most of its energy cards, else most of its tactic cards
     const by = {}; let top = 0;
-    if (d && d.cards) for (const key in d.cards) if (deckKeyKind(key) === "energy") { const el = deckKeyId(key); by[el] = (by[el] || 0) + deckHas(d, key); top = Math.max(top, by[el]); }
+    if (d && d.cards) for (const key in d.cards) if (deckKeyKind(key) === "energy" && deckKeyId(key) !== "none") { const el = deckKeyId(key); by[el] = (by[el] || 0) + deckHas(d, key); top = Math.max(top, by[el]); }   // (NEUTRAL is no element's: §9.29)
     if (!top && d && d.cards) for (const key in d.cards) if (deckKeyKind(key) === "tactic") { const el = tacticElement(deckKeyId(key)); if (el) { by[el] = (by[el] || 0) + deckHas(d, key); top = Math.max(top, by[el]); } }
     return top ? Object.keys(by).filter(el => by[el] === top) : [];
 }

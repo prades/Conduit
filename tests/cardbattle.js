@@ -2916,9 +2916,9 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             o.none = read(f); _cb.en.hand = ['ice', 'water']; o.two = read(f); o.same = read(g) === read(f) && read(h) === read(f); _cb.en.hand = ['ice', 'water', 'toxic']; o.three = read(h);
             o.tell = JSON.stringify(cardBattlePreview(f, 'team', 'hold_the_line', true)); o.html = /data-kind="team" data-id="hold_the_line"/.test(_cbEnHandHTML(player)) && /data-kind="team"/.test(_cbEnHandHTML(f));
             return o; })()`);
-        same(r.none, 'team:hold_the_line-:0/3 IN YOUR HAND:TEAM team:power_share-:0/2 IN YOUR HAND:TEAM', 'no energy in the hand: not ready, the hand counted (the followers\' own energy pays nothing)');
-        same(r.two, 'team:hold_the_line-:2/3 IN YOUR HAND:TEAM team:power_share+:2 FROM YOUR HAND:TEAM', 'two in the hand: POWER SHARE ready'); same(r.same, true, 'the same in every column');
-        same(r.three, 'team:hold_the_line+:3 FROM YOUR HAND:TEAM team:power_share+:2 FROM YOUR HAND:TEAM', 'three, of no follower\'s element: both ready');
+        same(r.none, 'team:hold_the_line-:0/3 IN HAND:TEAM team:power_share-:0/2 IN HAND:TEAM', 'no energy in the hand: not ready, the hand counted (the followers\' own energy pays nothing)');
+        same(r.two, 'team:hold_the_line-:2/3 IN HAND:TEAM team:power_share+:2 FROM HAND:TEAM', 'two in the hand: POWER SHARE ready'); same(r.same, true, 'the same in every column');
+        same(r.three, 'team:hold_the_line+:3 FROM HAND:TEAM team:power_share+:2 FROM HAND:TEAM', 'three, of no follower\'s element: both ready');
         same(r.tell, '{"text":"HOLD THE LINE · EVERY FOLLOWER SHIELDED","ok":"now"}', 'what letting it go does'); same(r.html, true, 'in your column\'s hand and a follower\'s');
     });
     check('HOLD THE LINE: the cube plays it at once (not its option of the round); paid from the hand, the elements none of yours is first; every follower shielded; an enemy\'s next hit on each does nothing, the one after lands; a poison tick or a hit of your own side leaves it; shown on the body and the plate; gone as your next round begins; again while all are shielded: refused, nothing paid', () => {
@@ -2952,6 +2952,20 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.short, 'false:YOU · POWER SHARE · NEEDS 2 ENERGY IN YOUR HAND · HAS 1:fire:power_share', 'one in the hand: refused, nothing spent');
         same(r.foe, 'false:false', 'not in the enemies\' turn'); same(r.noEl, 'NO FOLLOWER HAS AN ELEMENT', 'with no element among them: it would do nothing');
     });
+    group('NEUTRAL ENERGY IN A BATTLE (the owner, 2026-12-07: "Any cost, not an element\'s", "Yes, and call them NEUTRAL"; docs/INSTINCT-BATTLES.md §9.29)');
+    check('a follower with no element has NEUTRAL as its own: kept on it at the round\'s end (on another, it lapses); POWER SHARE gives it NEUTRAL; it pays any cost but an element\'s own card; it is no element of a deck', () => {
+        const r = J(`(function(){ const o = {}; const { f, g, h, a } = __tc(['power_share']); const el0 = followers.map(u => u.element); g.element = ENERGY_NONE;
+            for (const u of followers) _cb.en.on.set(u, []); _cb.en.on.set(f, ['none']); _cb.en.on.set(g, ['none', 'fire']); _cbEnLapse(); o.lapse = followers.map(u => cardBattleEnergyOf(u).join()).join(' ');
+            _cb.en.made = {}; _cb.en.hand = ['fire', 'ice']; o.ps = cardBattleTeam('power_share') + ':' + followers.map(u => cardBattleEnergyOf(u).join()).join(' ') + ':' + JSON.stringify(_cb.en.made);
+            const id3 = tacticIds().find(id => tacticNeedsOwn(id) && !tacticTeam(id)), own = tacticNeedsOwn(id3), n3 = tacticCost(id3);
+            o.deck = [deckCanPay({ cards: { 'energy:none': n3 } }, 'tactic:' + id3), deckCanPay({ cards: { 'energy:none': n3 - 1, ['energy:' + own]: 1 } }, 'tactic:' + id3), deckCanPay({ cards: { 'energy:none': 2 } }, 'tactic:focus'), deckElements({ cards: { 'energy:none': 8, 'energy:ice': 1 } }).join(), deckElements({ cards: { 'energy:none': 8 } }).length].join();
+            o.own = !!own;
+            followers.forEach((u, i) => { u.element = el0[i]; }); return o; })()`);
+        same(r.lapse, ' none ', 'NEUTRAL kept on the NEUTRAL follower; on the FIRE one it lapsed, and the FIRE card on the NEUTRAL one too');
+        same(r.ps, 'true:fire none,none core:{"fire":1,"none":1,"core":1}', 'POWER SHARE: the NEUTRAL follower gains NEUTRAL');
+        same(r.own, true, 'a card that asks one of its own element'); same(r.deck, 'false,true,true,ice,0', 'NEUTRAL alone cannot pay it, with one of its element it can; it pays any plain cost; a deck\'s element is never NEUTRAL');
+    });
+
     console.log(failures ? `\n${failures} FAILING\n` : '\nall passing\n');
     process.exit(failures ? 1 : 0);
 })();

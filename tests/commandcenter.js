@@ -182,7 +182,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             const f = followers[followers.length - 1]; const ok = FOLLOWER_TYPES[f.role] && assignRole(f.base) === f.role && FOLLOWER_TYPES[f.role].personalities.indexOf(f.personality) >= 0; return { roles, els, pairs: Object.keys(pairs).length, ok, toast: floatingTexts.filter(t => /RECRUITED/.test(t.text)).slice(-1)[0].text, squad: partyMembers().length, posted: partyPosted().length }; })())`));
         for (const k of ['brawler', 'sniper', 'camper']) ok(r.roles[k] > 50, k + ' came out ' + (r.roles[k] || 0) + ' times in 240: ' + JSON.stringify(r.roles)); same(Object.keys(r.roles).length, 3, 'a role that is not one of the three: ' + JSON.stringify(r.roles));
         same(JSON.stringify(r.els), '{"none":240}', 'its element: NO ELEMENT, every one (energy cards, build 2026-11-09s: a recruit starts elementless, docs/ENERGY-CARDS.md rule 12)'); same(r.pairs, 3, 'every type, of no element');
-        same(r.ok, true, 'a follower\'s role is not the one its personality gives'); ok(/^(BRAWLER|MAGE|TECHNICIAN) RECRUITED! \u00b7 NO ELEMENT YET: GIVE IT AN ENERGY CARD$/.test(r.toast), 'the toast does not say what came out: ' + r.toast);
+        same(r.ok, true, 'a follower\'s role is not the one its personality gives'); ok(/^(BRAWLER|MAGE|TECHNICIAN) RECRUITED! \u00b7 NEUTRAL: GIVE IT AN ENERGY CARD$/.test(r.toast), 'the toast does not say what came out: ' + r.toast);
         same(r.squad, 3, 'the squad took three'); same(r.posted, 237, 'the rest hold the room they came out in');
         run('followers.length = 0; actors = actors.filter(a => !a.isFollower); for (const k in followerByElement) followerByElement[k].length = 0;');
     });

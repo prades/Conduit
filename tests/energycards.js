@@ -129,7 +129,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         const r = J(`(function(){ __clear(); const u = __mk('brawler', 'fire'), n = __mk('brawler', ENERGY_NONE), e = __mk('brawler', 'fire'); e.evolved = 'quillstone'; energyEvolved(e); const o = {};
             o.egg = energyRowNote(u, false); o.none = energyRowNote(n, false); energyAdd('fire', 2); energyAdd('ice', 1); o.noneHeld = energyRowNote(n, true);
             const s0 = energySig(e); energyPut(e, 0, 'fire'); o.one = energyRowNote(e, true); energyPut(e, 1, 'ice'); o.hy = energyRowNote(e, true); o.sigMoved = s0 !== energySig(e); o.card = energyCardOf('ice').text; return o; })()`);
-        same(r.egg, 'ITS ELEMENT · USED UP WHEN IT EVOLVES', 'an egg with a card'); same(r.none, 'NO ELEMENT · NO ENERGY CARDS: THEY COME IN PACKS', 'one without, none held'); same(r.noneHeld, 'NO ELEMENT · PUT AN ENERGY CARD IN', 'one without, some held');
+        same(r.egg, 'ITS ELEMENT · USED UP WHEN IT EVOLVES', 'an egg with a card'); same(r.none, 'NEUTRAL · NO ENERGY CARDS: THEY COME IN PACKS', 'one without, none held'); same(r.noneHeld, 'NEUTRAL · PUT AN ENERGY CARD IN', 'one without, some held');
         same(r.one, 'SECOND ATTACK OPEN · ULTIMATE LOCKED · FIRE POWER 100%', 'evolved, one of its own'); same(r.hy, 'SECOND ATTACK OPEN · ULTIMATE LOCKED · FIRE POWER 100% · 1 OF ANOTHER ELEMENT: NO POWER', 'and an ICE card'); same(r.sigMoved, true, 'the row\'s signature');
         same(r.card, 'ICE FOR AN EGG: IT EVOLVES WITH IT AT LV 8 (USED UP) · ICE FORMS: THEIR NEXT ATTACK', 'an energy card\'s words');
     });
@@ -137,9 +137,9 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     group('WHERE ELSE YOU PUT THEM (build 2026-11-10d; the owner: "You also need to be able to equip energy cards from the packs after you pull them, and from the pop-out menus as well. Fly-out menu for the roster")');
     check('a pack\'s reveal: EQUIP NOW under an energy card, on while you hold one of its element ("NONE LEFT · ALL IN SLOTS" once none is left); its pop-out takes the card by its id and lists every follower (not a clone); the squad member\'s fly-out card has an ENERGY row whose lists put a card in and take it out by the roster\'s rules', () => {
         const r = J(`(function(){ __clear(); const a = __mk('brawler', 'fire'), b = __mk('sniper', ENERGY_NONE), o = {}; energyAdd('ice', 1);
-            o.card = (_ceCard('energy:ice') || {}).kind; o.bad = _ceCard('energy:none'); o.on = _cdEquipNowWhy(energyCardOf('ice')); o.off = _cdEquipNowWhy(energyCardOf('fire'));
+            o.card = (_ceCard('energy:ice') || {}).kind; o.bad = (_ceCard('energy:none') || {}).name || null; o.on = _cdEquipNowWhy(energyCardOf('ice')); o.off = _cdEquipNowWhy(energyCardOf('fire'));
             o.who = _ceWho(energyCardOf('ice')).length === followers.filter(f => !f.dead && f.isFollower === true && !f.isClone).length && _ceWho(energyCardOf('ice')).indexOf(b) >= 0; return o; })()`);
-        same(r.card, 'energy', 'the pop-out does not take an energy card'); same(r.bad, null, 'a card of no element'); same(r.on, null, 'EQUIP NOW is off while you hold one'); same(r.off, 'NONE LEFT · ALL IN SLOTS', 'EQUIP NOW with none left'); same(r.who, true, 'every follower, an elementless one too');
+        same(r.card, 'energy', 'the pop-out does not take an energy card'); same(r.bad, 'NEUTRAL ENERGY', 'NEUTRAL has a card of its own (the owner, 2026-12-07; INSTINCT-BATTLES §9.29)'); same(r.on, null, 'EQUIP NOW is off while you hold one'); same(r.off, 'NONE LEFT · ALL IN SLOTS', 'EQUIP NOW with none left'); same(r.who, true, 'every follower, an elementless one too');
         const ui = rd('js/cardsui.js'), sf = rd('js/squadfly.js');
         ok(/if \(c\.kind === "energy"\) _cdClick\(eq, \(\) => \{ if \(!_cdEquipNowWhy\(c\)\) equipNowOpen\(c\.id\); \}\)/.test(ui), 'the reveal\'s button for an energy card'); ok(/const ok = energyPut\(who, slot, c\.el\);/.test(ui) && /energyWhyNot\(who, slot, c\.el\)/.test(ui), 'the pop-out does not use js/energy.js\'s rules');
         ok(/_sfEnergyDraw\(E, f\);/.test(sf) && /energyPut\(f, slot, id \? energyCardEl\(id\) : null\)/.test(sf), 'the fly-out card\'s ENERGY panel (build 2026-11-10e) and its tray');
@@ -185,7 +185,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.at7, 'LV 8 FIRST · LV 7 NOW,false,false,false,,2', 'at level 7'); same(r.auto, false, 'it evolved on its own at 8'); same(r.at8, '||NO ELECTRIC ENERGY CARD|NO SUCH CARD|true', 'at level 8: ready, FIRE can be asked, ELECTRIC (no card held) cannot, none is no card');
         same(r.xp, 'READY TO EVOLVE · GIVE UP AN ENERGY CARD', 'its XP line at 8'); same(r.ok, true, 'it did not evolve'); same(r.after, 'quillstone,fire,1,1,0,EVOLVED ALREADY,true,true,1,', 'after: the Quillstone, FIRE, one FIRE card gone, no slots, attacks open, power 1, no XP line');
         same(r.g, 'true,rimestar,ice,0', 'a Mage of NO ELEMENT given an ICE card: the Rimestar'); same(r.bucket, true, 'the table of followers by element'); same(r.h, 'EVOLVES AT LV 8 FOR AN ENERGY CARD · ' + J('xpForLevel(8) - xpForLevel(3)') + ' XP TO GO', 'a level 3 follower\'s XP line');
-        same(r.hNote, 'NO ELEMENT · LV 8 FIRST · LV 3 NOW · THEN GIVE UP A CARD TO EVOLVE IT', 'its roster line'); same(r.ruleOn, 'LV 8 FIRST · LV 3 NOW', 'card battles as the game\'s rule, no battle under way: refused as a battle'); same(r.inBattle, 'NOT IN A BATTLE', 'a battle under way'); same(r.off, 'NOT THIS GAME', 'with the slots');
+        same(r.hNote, 'NEUTRAL · LV 8 FIRST · LV 3 NOW · THEN GIVE UP A CARD TO EVOLVE IT', 'its roster line'); same(r.ruleOn, 'LV 8 FIRST · LV 3 NOW', 'card battles as the game\'s rule, no battle under way: refused as a battle'); same(r.inBattle, 'NOT IN A BATTLE', 'a battle under way'); same(r.off, 'NOT THIS GAME', 'with the slots');
     });
     check('the screens: the roster\'s row is EVOLVE (a chip for each element you hold, lit when it is ready, each opening the picker; NO ENERGY CARDS when you hold none; an evolved one\'s ENERGY line); an energy card gets no EQUIP NOW and says what it is for; the INFO page, the recruit\'s words and the Infodex say the new rule', () => {
         const r = J(`(function(){ ENERGY.sacrifice = true; __clear(); const f = __mk('brawler', ENERGY_NONE), o = {}; f.level = 8; f.xp = xpForLevel(8);
@@ -199,14 +199,14 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             energyEvolve(f, 'fire'); o.evolved = chips(); o.power = unitInfo(f).attacks.some(a => / POWER · /.test(a.h));
             const dex = typeof infoEntries === "function" ? infoEntries().filter(e => e.id === 'energy' || e.id === 'evolution').map(e => e.id + ': ' + e.sub) : null; o.dex = dex;
             ENERGY.sacrifice = false; return o; })()`);
-        same(r.none.join('|'), 'cc-en-k:EVOLVE|cc-en-s:NO ENERGY CARDS OFF|cc-en-n:NO ELEMENT · READY TO EVOLVE: IT NEEDS AN ENERGY CARD TO GIVE UP · THEY COME IN PACKS', 'the row with no cards held');
-        same(r.held.join('|'), 'cc-en-k:EVOLVE|cc-en-s on:FIRE ×2|cc-en-s on:ICE ×1|cc-en-n:NO ELEMENT · READY: TAP A CARD TO GIVE IT UP · IT TAKES THAT ELEMENT\'S FORM FOR GOOD', 'the row with cards held, ready');
-        same(r.low.join('|'), 'cc-en-k:EVOLVE|cc-en-s on:FIRE ×2 OFF|cc-en-s on:ICE ×1 OFF|cc-en-n:NO ELEMENT · LV 8 FIRST · LV 5 NOW · THEN GIVE UP A CARD TO EVOLVE IT', 'the row under level 8');
+        same(r.none.join('|'), 'cc-en-k:EVOLVE|cc-en-s:NO ENERGY CARDS OFF|cc-en-n:NEUTRAL · READY TO EVOLVE: IT NEEDS AN ENERGY CARD TO GIVE UP · THEY COME IN PACKS', 'the row with no cards held');
+        same(r.held.join('|'), 'cc-en-k:EVOLVE|cc-en-s on:FIRE ×2|cc-en-s on:ICE ×1|cc-en-n:NEUTRAL · READY: TAP A CARD TO GIVE IT UP · IT TAKES THAT ELEMENT\'S FORM FOR GOOD', 'the row with cards held, ready');
+        same(r.low.join('|'), 'cc-en-k:EVOLVE|cc-en-s on:FIRE ×2 OFF|cc-en-s on:ICE ×1 OFF|cc-en-n:NEUTRAL · LV 8 FIRST · LV 5 NOW · THEN GIVE UP A CARD TO EVOLVE IT', 'the row under level 8');
         same(r.pick, true, 'the picker did not open'); same(r.pickCards.join('|'), 'FIRE ENERGY ×2 / GIVE ONE UP FOR GOOD · BRAWLER EVOLVES INTO THE QUILLSTONE|ICE ENERGY ×1 / GIVE ONE UP FOR GOOD · BRAWLER EVOLVES INTO THE FROST MAW', 'the picker\'s cards');
         same(r.pickNote, 'EVOLVE · BRAWLER|GIVE UP ONE ENERGY CARD FOR GOOD · IT TAKES THAT ELEMENT AND ITS FORM|true|TAP A CARD TO GIVE IT UP · IT CANNOT BE UNDONE', 'the picker\'s words'); same(r.pickWhy, null, 'the FIRE card cannot be picked');
         same(r.equip.join(), 'IN YOUR STOCK,true,false', 'EQUIP NOW on an energy card'); ok(/const now = _cdEnergyNoSlots\(c\) \? \[\] :/.test(rd('js/cardsui.js')) && /if \(_cdEnergyNoSlots\(c\)\) \{ slot\.appendChild\(_cdEl\("div", "cd-worn cr-tag new", "ENERGY CARD · YOU HOLD "/.test(rd('js/cardsui.js')), 'the collection\'s stage and the reveal leave EQUIP NOW off an energy card'); same(r.card, 'IN YOUR HAND IN A BATTLE: ICE FOR AN ATTACK · GIVEN UP FOR GOOD: A FOLLOWER AT LV 8 EVOLVES INTO ITS ICE FORM', 'an energy card\'s words');
         same(r.info.join('|'), 'At level 8 or above, EVOLVE it from the roster or its squad  READY', 'the INFO page (its first 60 letters, and that it is ready)');
-        same(r.evolved.join('|'), 'cc-en-k:ENERGY|cc-en-n:ITS ATTACKS COST ENERGY FROM YOUR HAND · YOU HOLD 2', 'an evolved one\'s row'); same(r.power, false, 'ELEMENTAL POWER on the INFO page');
+        same(r.evolved.join('|'), 'cc-en-k:ENERGY|cc-en-n:ITS ATTACKS COST ENERGY FROM YOUR HAND · YOU HOLD 12', 'an evolved one\'s row (2 and the 10 NEUTRAL a game starts with, §9.29)'); same(r.power, false, 'ELEMENTAL POWER on the INFO page');
         ok(r.dex && /^energy: Your stock/.test(r.dex.find(x => /^energy/.test(x)) || '') && /for an energy card you give up/.test(r.dex.find(x => /^evolution/.test(x)) || ''), 'the Infodex: ' + JSON.stringify(r.dex));
         ok(/AT LV " \+ ENERGY\.evolveLevel \+ ", GIVE UP AN ENERGY CARD TO EVOLVE IT/.test(rd('js/clone.js')), 'the recruit\'s words');
     });
@@ -217,7 +217,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             energySaveApply({ fire: 1 }); o.stock = [energyCount('ice'), energyCount('fire'), _energyBack.length].join(); o.rec = JSON.stringify(energyRecord(b)); o.saved = JSON.stringify(energySaveCollect());
             ENERGY.sacrifice = false; return o; })()`);
         same(r.a, 'none,null,0', 'an unevolved follower with an ICE card in its slot'); same(r.b, 'fire,quillstone', 'an evolved one'); same(r.c, 'none', 'one from before energy cards'); same(r.back, 'ice,fire,ice', 'the cards waiting for the stock');
-        same(r.stock, '2,2,0', 'the stock after: the save\'s FIRE card and the three back'); same(r.rec, '[]', 'its record under the rule'); same(r.saved, '{"fire":2,"ice":2}', 'the stock saved');
+        same(r.stock, '2,2,0', 'the stock after: the save\'s FIRE card and the three back'); same(r.rec, '[]', 'its record under the rule'); same(r.saved, '{"fire":2,"ice":2,"none":10,"_neutral":1}', 'the stock saved (a saved game from before NEUTRAL gets its 10 once: §9.29)');
     });
 
     group('WATER (docs/WATER-LINE.md stage 4)');
@@ -228,6 +228,33 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(JSON.stringify([r.add, r.put, r.slot, r.saved, r.name]), '[true,true,"water",{"water":1},"WATER ENERGY"]', 'held, slotted, saved, named');
         same(JSON.stringify([r.glyph, r.world, r.dealt, r.found]), '[true,true,false,false]', 'its glyph and world; not dealt, not found');
         ok(fs.existsSync(path.join(ROOT, 'img/cards/energy_water.png')), 'its gem (design/cards/energy/bake.js)');
+    });
+
+    group('NEUTRAL ENERGY (the owner, 2026-12-07: "a neutral energy card", "10 at the start", "super hyper rare. You never get another one", "a 3-D hexagon"; docs/INSTINCT-BATTLES.md §9.29)');
+    check('its card: NO ELEMENT is called NEUTRAL and has a card of its own, held, decked and saved, never an element (no slot, no evolving); its gem and world', () => {
+        const r = J(`(function(){ const o = {}; const sac = ENERGY.sacrifice; ENERGY.sacrifice = true; __clear();
+            o.card = [energyCardOk(ENERGY_NONE), energyElementOk(ENERGY_NONE), energyLabel(ENERGY_NONE), (energyCardOf(ENERGY_NONE) || {}).name, !!ENERGY_GLYPHS.none, !!ENERGY_WORLD.none, deckKeyOk('energy:none')].join();
+            o.held = energyHeld().join() + '|' + energyHeldElements().join(); energyAdd('fire', 1); o.held2 = energyHeld().join() + '|' + energyHeldElements().join();
+            const f = __mk('brawler', ENERGY_NONE); f.level = 8; f.xp = xpForLevel(8); o.evolve = energyEvolveWhyNot(f, ENERGY_NONE) + '|' + energyEvolve(f, ENERGY_NONE) + '|' + (f.evolved || '') + '|' + energyCount(ENERGY_NONE);
+            ENERGY.sacrifice = sac; return o; })()`);
+        same(r.card, 'true,false,NEUTRAL,NEUTRAL ENERGY,true,true,true', 'a card (not an element), its words, its symbol, its world, in a deck');
+        same(r.held, 'none|', 'a new game holds NEUTRAL cards, none to evolve with'); same(r.held2, 'fire,none|fire', 'with a FIRE card: only FIRE evolves');
+        same(r.evolve, 'NO SUCH CARD|false||10', 'a NEUTRAL card never evolves a follower ("No, needs an element"), and is kept');
+    });
+    check('the start: 10 in a new game of the Instinct game, a saved game from before given them once, never again (a save remembers), none in the 2D game; none in packs or the shop, never sold', () => {
+        const r = J(`(function(){ const o = {}; const sac = ENERGY.sacrifice; ENERGY.sacrifice = true;
+            energyReset(); o.fresh = energyCount(ENERGY_NONE) + ':' + JSON.stringify(energySaveCollect());
+            energySaveApply({ fire: 1 }); o.old = energyCount(ENERGY_NONE) + ':' + energyCount('fire');
+            energySaveApply({ none: 3, fire: 1, _neutral: 1 }); o.kept = energyCount(ENERGY_NONE); energySaveApply({ fire: 1, _neutral: 1 }); o.spent = energyCount(ENERGY_NONE); energySaveApply(null); o.none = energyCount(ENERGY_NONE);
+            o.pool = energyPackPool().indexOf(ENERGY_NONE) + ':' + shopSinglesKeys().indexOf('energy:none');
+            energySaveApply({ none: 2, fire: 1, _neutral: 1 }); o.sell = shopSellWhyNot('energy:none') + ':' + shopSellKeys().indexOf('energy:none') + ':' + (shopSellKeys().indexOf('energy:fire') >= 0);
+            ENERGY.sacrifice = false; energyReset(); o.twoD = energyCount(ENERGY_NONE) + ':' + energyAdd(ENERGY_NONE, 1);
+            ENERGY.sacrifice = sac; energyReset(); return o; })()`);
+        same(r.fresh, '10:{"none":10,"_neutral":1}', 'a new game: 10, and the save remembers they were given');
+        same(r.old, '10:1', 'a saved game from before: its cards, and the 10 once'); same(r.kept, 3, 'a save that has had them: its own count, no more');
+        same(r.spent, 0, 'none left: none given again ("You never get another one")'); same(r.none, 10, 'no save at all: a fresh start');
+        same(r.pool, '-1:-1', 'never in a pack, never a single in the shop'); same(r.sell, 'KEPT FOR GOOD · YOU NEVER GET ANOTHER:-1:true', 'never sold');
+        same(r.twoD, '0:true', 'the 2D game starts with none (a card still holds there, unused)');
     });
 
     console.log(failures ? `\n${failures} FAILING\n` : '\nall passing\n');

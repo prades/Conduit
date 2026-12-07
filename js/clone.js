@@ -663,7 +663,7 @@ function recruitFollower(type, element) {
     const t = FOLLOWER_TYPES[type] ? type : recruitDrawType(), e = element && unlockedElements.has(element) && element !== none ? element : none || modulationPick() || "fire";
     spawnFollowerAtCrystal(e, t);
     const def = ELEMENTS.find(x => x.id === e);
-    floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80, text: e === none ? roleLabel(t) + " RECRUITED! \u00b7 NO ELEMENT YET: " + (typeof energySacrificeOn === "function" && energySacrificeOn() ? "AT LV " + ENERGY.evolveLevel + ", GIVE UP AN ENERGY CARD TO EVOLVE IT" : "GIVE IT AN ENERGY CARD") : roleLabel(t) + " \u00b7 " + (def ? def.label.toUpperCase() : String(e).toUpperCase()) + " RECRUITED!", color: FOLLOWER_TYPES[t].colour, life: 120, vy: -0.2 });
+    floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80, text: e === none ? roleLabel(t) + " RECRUITED! \u00b7 NEUTRAL: " + (typeof energySacrificeOn === "function" && energySacrificeOn() ? "AT LV " + ENERGY.evolveLevel + ", GIVE UP AN ENERGY CARD TO EVOLVE IT" : "GIVE IT AN ENERGY CARD") : roleLabel(t) + " \u00b7 " + (def ? def.label.toUpperCase() : String(e).toUpperCase()) + " RECRUITED!", color: FOLLOWER_TYPES[t].colour, life: 120, vy: -0.2 });
     return true;
 }
 // The + RECRUIT button: recruit, and bring the roster up to date. With the squad full it asks first who makes room (js/party.js partyPickOpen): nothing is paid until that is chosen, and one question is up at a time.

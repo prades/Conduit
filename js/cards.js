@@ -520,6 +520,7 @@ function equipKindLabel(c) {
     if (c.kind === "class") return "CLASS · " + (c.aura ? _equipElementLabel(c.aura.el) + " " : "") + _equipRoleLabel(c.match);
     if (c.kind === "subclass") return "SUBCLASS · " + equipSubclassLabel(c.match);
     if (c.kind === "player") return "PLAYER" + (c.match ? " · " + _equipClassLabel(c.match) : "") + (c.kit && c.kit.el ? " · " + _equipElementLabel(c.kit.el) : "");
+    if (c.kind === "tactic" && c.ctype === "team") return "TEAM · PLAYED BY YOU";   // (a TEAM card: the cube's, never a follower's, docs/TEAM-CARDS.md)
     if (c.kind === "tactic") return "TACTIC · " + (c.deck && c.role && c.classCard ? (typeof roleLabel === "function" ? roleLabel(c.role) : String(c.role).toUpperCase()) + " CLASS · ANY FOLLOWER" : c.deck && c.role ? (typeof roleLabel === "function" ? roleLabel(c.role) : String(c.role).toUpperCase()) + "S" : c.deck && c.elOnly ? _equipElementLabel(c.elOnly) + " FOLLOWERS" : "ANY FOLLOWER");   // (a deck's tactic card with a class, or of one element: step 5)
     if (c.kind === "form") return "SPECIAL ATTACK · " + _equipFormName(c.match);
     if (c.kind === "energy") return "ENERGY · " + _equipElementLabel(c.el);   // (an ENERGY CARD's face, js/energy.js energyCardOf)
@@ -1360,7 +1361,7 @@ function shopSinglesKeys() {
     return eq.concat(tc, en);
 }
 function shopSellKeys() {   // the cards you hold, in the same order (an energy card held but not dealt, WATER's, too)
-    const en = typeof ELEMENTS !== "undefined" && typeof energyCount === "function" ? ELEMENTS.map(e => e.id).filter(el => energyCount(el) > 0).map(deckKeyEnergy) : [];
+    const en = typeof ELEMENTS !== "undefined" && typeof energyCount === "function" ? ELEMENTS.map(e => e.id).filter(el => el !== "none" && energyCount(el) > 0).map(deckKeyEnergy) : [];   // (not NEUTRAL: never sold, §9.29)
     return _shopByRarity(Object.values(equipCards()).filter(c => !c.test && shopOwned(c.id) > 0)).map(c => c.id).concat(typeof tacticIds === "function" ? tacticIds().map(deckKeyTactic).filter(k => shopOwned(k) > 0) : [], en);
 }
 function _shopHave() { return typeof shardCount === "number" ? shardCount : 0; }
@@ -1387,6 +1388,7 @@ function shopBuy(key) {
 }
 // why a card cannot be sold now, or null when it can
 function shopSellWhyNot(key) {
+    if (shopKind(key) === "energy" && deckKeyId(key) === "none") return "KEPT FOR GOOD · YOU NEVER GET ANOTHER";   // (NEUTRAL, the owner, 2026-12-07: "You never get another one"; §9.29)
     const k = shopKind(key); if (!k || !shopCard(key) || !(shopSellPrice(key) > 0)) return "NO SUCH CARD";
     if (equipDev === "all") return "NOT WITH ?cards=all";   // (every card is owned for the look of it: that is not the player's)
     if (k === "equip" && equipCard(key).test) return "NOT FOR SALE";

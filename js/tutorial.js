@@ -57,7 +57,7 @@ function tutEvolveReady() { return tutSacrifice() && typeof energyEvolveReady ==
 function tutEvolveText() {
     if (!tutSacrifice()) return "A FOLLOWER EVOLVES AT LEVEL " + EVOLVE_LEVEL + ".";
     const f = tutEvolveReady(); if (!f) return "A FOLLOWER EVOLVES AT LEVEL " + EVOLVE_LEVEL + " FOR AN ENERGY CARD YOU GIVE UP.";
-    const who = typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "A FOLLOWER", held = typeof energyHeld === "function" ? energyHeld().length : 1;
+    const who = typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "A FOLLOWER", held = typeof energyHeldElements === "function" ? energyHeldElements().length : 1;   // (an element's card: NEUTRAL never evolves one)
     return held ? who + " IS READY: OPEN THE ROSTER (BOTTOM BAR) AND TAP EVOLVE ON ITS CARD, THEN AN ENERGY CARD TO GIVE UP FOR GOOD. IT TAKES THAT ELEMENT." : who + " IS READY, BUT YOU HOLD NO ENERGY CARD TO GIVE UP: THEY COME IN PACKS.";
 }
 function tutEvolveReadyTick() { if (tutEvolveReady()) _tutSay("evolve:ready", tutEvolveText(), "#9dffb6"); }

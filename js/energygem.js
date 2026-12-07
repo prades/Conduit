@@ -11,6 +11,7 @@ const ENERGY_WORLD = {   // dir: which way its motes drift; secs: one tile's dri
     fire: { dir: "up", secs: 16 }, ice: { dir: "down", secs: 22 }, electric: { dir: "down", secs: 30, bolts: true }, flux: { dir: "down", secs: 40 },
     core: { dir: "up", secs: 18 }, toxic: { dir: "up", secs: 14 }, blossom: { dir: "down", secs: 20 },
     water: { dir: "up", secs: 18 },   // (WATER, docs/WATER-LINE.md stage 4: the deep under light from above, bubbles rising; the agent's, PROVISIONAL)
+    none: { dir: "up", secs: 26 },   // (NEUTRAL, 2026-12-07, docs/INSTINCT-BATTLES.md §9.29: a quiet grey hall of hexagons, small hexagons rising; the agent's, PROVISIONAL)
 };
 const _EW_W = 450, _EW_H = 630, _ewCache = {};
 const _EW_TAU = Math.PI * 2;
@@ -103,6 +104,13 @@ const _EW_PAINT = {
         for (const [y, a] of [[0.12, 0.22], [0.2, 0.14]]) { S.save(); S.strokeStyle = _ewA("#8fd0ff", a); S.lineWidth = 2; S.beginPath(); for (let x = 0; x <= W; x += 6) S.lineTo(x, H * y + Math.sin(x / 22 + y * 9) * 5); S.stroke(); S.restore(); }   // the surface's ripples
         S.fillStyle = _ewRad(S, W * 0.5, H * 0.3, 0, W * 0.5, [[0, "rgba(47,140,255,0.3)"], [1, "rgba(47,140,255,0)"]]); S.fillRect(0, 0, W, H);
         for (let k = 0; k < 30; k++) { const x = R() * W, y = R() * H, r = 2 + R() * 8; _ewWrap(H, y, r + 4, yy => { M.save(); M.strokeStyle = _ewA("#9fd8ff", 0.55); M.lineWidth = 1.2; M.beginPath(); M.arc(x, yy, r, 0, _EW_TAU); M.stroke(); _ewDot(M, x - r * 0.35, yy - r * 0.35, r * 0.25, "rgba(230,245,255,0.8)", 2); M.restore(); }); }
+    },
+    none(S, M, B, W, H, R) {   // (NEUTRAL: the agent's, PROVISIONAL)
+        S.fillStyle = _ewLin(S, 0, 0, 0, H, [[0, "#0c1118"], [0.55, "#222a36"], [1, "#3c4656"]]); S.fillRect(0, 0, W, H);
+        _ewHex(S, W, H, 34, "rgba(200,212,228,0.16)");
+        S.fillStyle = _ewRad(S, W * 0.5, H * 0.3, 0, W * 0.6, [[0, "rgba(207,216,227,0.34)"], [1, "rgba(207,216,227,0)"]]); S.fillRect(0, 0, W, H);
+        const hex = (g, x, y, r) => { g.beginPath(); for (let k = 0; k < 6; k++) { const a = Math.PI / 3 * k; g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } g.closePath(); };
+        for (let k = 0; k < 26; k++) { const x = R() * W, y = R() * H, r = 3 + R() * 7, a = 0.3 + R() * 0.45; _ewWrap(H, y, r + 4, yy => { M.save(); M.strokeStyle = _ewA("#dfe6f2", a); M.lineWidth = 1.2; hex(M, x, yy, r); M.stroke(); M.restore(); }); }
     },
     blossom(S, M, B, W, H, R) {
         S.fillStyle = _ewLin(S, 0, 0, 0, H, [[0, "#14030c"], [0.55, "#3a0a26"], [1, "#6a1a44"]]); S.fillRect(0, 0, W, H);
