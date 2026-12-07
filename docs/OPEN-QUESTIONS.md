@@ -695,10 +695,10 @@ Nothing market-related is open: the eight questions above were all answered. (Wh
 6. **The search box is emptied each time the sheet opens; FITS MY DECK stays as you left it.**
 7. **The shop compares with the deck in use**; there is no picker for another deck.
 
-### 2-team. TEAM cards (the owner, 2026-12-07: "a team card [...] would affect the entire team"; `TEAM-CARDS.md`). Designed in part, nothing built
-1. **The blocked blow:** does it do half damage, as the game's BLOCK does (the agent's reading), or nothing, as PERFECT BLOCK's first blow?
+### 2-team. TEAM cards (the owner, 2026-12-07: "a team card [...] would affect the entire team"; `TEAM-CARDS.md`). Designed, nothing built
+1. ~~**The blocked blow:** half damage, or nothing?~~ **Answered** (the owner, 2026-12-07): **"No damage"**.
 2. **How long a shield waits** when no blow comes: until your next round begins (the agent's reading), or until the battle ends?
-3. **The first two cards** (HOLD THE LINE at 3, POWER SHARE at 2: the agent's draft): keep, change or cut each; their names and costs. More cards after?
+3. ~~**The first two cards:** keep, change or cut each?~~ **Answered** (the owner, 2026-12-07): both **"Keep as drafted"**, HOLD THE LINE at 3 and POWER SHARE at 2. Still open: more cards after?
 4. **How they are got:** in the shop's singles and the packs, as tactic cards are? Their rarity?
 5. **FITS MY DECK** (§9.27): a TEAM card has no element and pairs with nothing, so today it would never fit a deck that has cards in it. Should it fit any deck that can pay for it?
 6. **The robots:** a Challenger plays TEAM cards from its deck once it has one (`FACILITY-CIRCUIT.md` §4). Should each robot's style favour one kind (a defensive robot the shields)?
