@@ -2213,7 +2213,7 @@ function _cbNextOrder() {
 //   COSTS        Basic free; the Secondary 1 to 3 and the Ultimate 5 to 9 by its form (§2.7a's table, approved); paid from the follower's energy as the order is given (the other elements' cards
 //                first, they lapse anyway), refunded if the order is lost. The Ultimate is always its own card, no meter's roll: the meter is only the mechanism that fires it.
 //   NO CHARGING  a Mage's or a Technician's attack fires at once (§2.2 rule 6). RECHARGE (a Brawler's cooldown in turns) stays as it was.
-//   +10%         each matching energy left on the follower strengthens its Secondary and, in its turn, its Ultimate by 10% (§2.11; js/damage.js). Not built here: rule 11's primary with no element
+//   +10%         each matching energy left on the follower strengthens its Secondary and, in its turn, its Ultimate by 10% (§2.11; js/damage.js); a follower with no element, each NEUTRAL on it its basic hit (§9.31). Not built here: rule 11's primary with no element
 //                (COMBAT.md §7), the chance cards' costs (with the deck, step 4), the 3D view's marks of energy, the robots' side (FACILITY-CIRCUIT.md §4, RI).
 CARD_BATTLE.energy = typeof ENGINE_PLAN !== "undefined" && !!ENGINE_PLAN && ENGINE_PLAN.instinct === true;
 const ENERGY_HAND = { draw: 1, max: 6, boost: 0.1 };   // (a card a round; the hand's most, the agent's, provisional; the strengthening per matching energy, §2.11)
@@ -2310,7 +2310,9 @@ function _cbEnRefund(f, paid) { if (paid && paid.cap && f) { f._cbCap = (f._cbCa
     for (const el of paid) { const h = toHand.indexOf(el); if (h >= 0) { toHand.splice(h, 1); E.hand.push(el); } else a.push(el); const i = E.used.lastIndexOf(el); if (i >= 0) E.used.splice(i, 1); }
     if (!a.length) E.on.delete(f); }
 function cardBattleEnergyBoost(f, hit) {   // js/damage.js: each matching energy left on it, +10% to its Secondary and, in its turn, its Ultimate (§2.11)
-    if (!cardBattleEnergyOn() || !f || !f.evolved || !hit) return 1; const n = _cbEnMatching(f); if (!n) return 1;
+    if (!cardBattleEnergyOn() || !f || !hit) return 1;
+    if (!f.evolved) { if (f.element !== ENERGY_NONE || hit.which !== "main") return 1; const k = _cbEnMatching(f); return k ? 1 + ENERGY_HAND.boost * k : 1; }   // NEUTRAL (the owner, 2026-12-07, "All approved"; docs/INSTINCT-BATTLES.md §9.31): a follower with no element has no Secondary or Ultimate, so each NEUTRAL kept on it gives its basic hit +10% (rule 11's one exception)
+    const n = _cbEnMatching(f); if (!n) return 1;
     const T = _cb.turn, ult = !!T && T.who === "act" && T.f === f && T.kind === "ult";
     return hit.which === "alt" || ult ? 1 + ENERGY_HAND.boost * n : 1;
 }

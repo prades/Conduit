@@ -191,7 +191,7 @@ function energyApplyRecord(f, rec) {
 // ── ITS FACE (the card picker and a pack's reveal draw it as a card: js/cardsui.js; its kind, colour and no rarity: js/cards.js) ──
 function energyCardOf(el) {
     if (el === ENERGY_NONE) return { id: "energy:" + el, kind: "energy", el, name: energyLabel(el) + " ENERGY", rarity: null,   // (NEUTRAL: §9.31)
-        text: "IN YOUR HAND IN A BATTLE: PAYS ANY COST BUT ONE THAT ASKS AN ELEMENT'S OWN CARD · KEPT ON A NEUTRAL FOLLOWER · IT CANNOT EVOLVE A FOLLOWER" };
+        text: "IN YOUR HAND IN A BATTLE: PAYS ANY COST BUT ONE THAT ASKS AN ELEMENT'S OWN CARD · KEPT ON A NEUTRAL FOLLOWER: +10% TO ITS BASIC HIT · IT CANNOT EVOLVE A FOLLOWER" };   // (the +10%: the owner, 2026-12-07, "All all approved")
     if (!energyElementOk(el)) return null;
     return { id: "energy:" + el, kind: "energy", el, name: energyLabel(el) + " ENERGY", rarity: null,
         text: energySacrificeOn() ? "IN YOUR HAND IN A BATTLE: " + energyLabel(el) + " FOR AN ATTACK · GIVEN UP FOR GOOD: A FOLLOWER AT LV " + ENERGY.evolveLevel + " EVOLVES INTO ITS " + energyLabel(el) + " FORM"

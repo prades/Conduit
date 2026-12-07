@@ -18497,7 +18497,7 @@ function energyApplyRecord(f, rec) {
 function energyCardOf(el) {
     if (el === ENERGY_NONE)
         return { id: "energy:" + el, kind: "energy", el, name: energyLabel(el) + " ENERGY", rarity: null,
-            text: "IN YOUR HAND IN A BATTLE: PAYS ANY COST BUT ONE THAT ASKS AN ELEMENT'S OWN CARD · KEPT ON A NEUTRAL FOLLOWER · IT CANNOT EVOLVE A FOLLOWER" };
+            text: "IN YOUR HAND IN A BATTLE: PAYS ANY COST BUT ONE THAT ASKS AN ELEMENT'S OWN CARD · KEPT ON A NEUTRAL FOLLOWER: +10% TO ITS BASIC HIT · IT CANNOT EVOLVE A FOLLOWER" };
     if (!energyElementOk(el))
         return null;
     return { id: "energy:" + el, kind: "energy", el, name: energyLabel(el) + " ENERGY", rarity: null,
@@ -22824,8 +22824,11 @@ function _cdFaceModel(c, extra) {
         m = Object.assign({}, c.face);
     else if (c.kind === "energy") {
         const L = typeof energyLabel === "function" ? energyLabel(c.el) : String(c.el).toUpperCase(), sac = typeof energySacrificeOn !== "function" || energySacrificeOn();
-        m = { type: "attach", cost: null, kind: equipKindLabel(c), el: c.el, name: c.name, who: "Any follower", fx: sac ? "<<In a battle:>> {{1}} [[" + L + "]] energy, to pay what a card costs." : "<<On an egg:>> it evolves at LV {{" + (typeof ENERGY !== "undefined" ? ENERGY.evolveLevel : 8) + "}}, used up. <<On a [[" + L + "]] form:>> its next attack.",
-            footL: sac ? "Given up: evolves a <b>LV " + (typeof ENERGY !== "undefined" ? ENERGY.evolveLevel : 8) + "</b>" : "" };
+        if (c.el === "none")
+            m = { type: "attach", cost: null, kind: equipKindLabel(c), el: c.el, name: c.name, who: "Any follower", fx: "Pays any cost but an element's own. <<Neutral follower:>> {{+10%}} basic hit.", footL: "It <b>never evolves</b> a follower" };
+        else
+            m = { type: "attach", cost: null, kind: equipKindLabel(c), el: c.el, name: c.name, who: "Any follower", fx: sac ? "<<In a battle:>> {{1}} [[" + L + "]] energy, to pay what a card costs." : "<<On an egg:>> it evolves at LV {{" + (typeof ENERGY !== "undefined" ? ENERGY.evolveLevel : 8) + "}}, used up. <<On a [[" + L + "]] form:>> its next attack.",
+                footL: sac ? "Given up: evolves a <b>LV " + (typeof ENERGY !== "undefined" ? ENERGY.evolveLevel : 8) + "</b>" : "" };
     }
     else
         m = { type: "worn", cost: null, kind: equipKindLabel(c), col: _cdKindCol(c), rarity: equipRarityBars(c), rarityName: typeof equipRarityLabel === "function" ? equipRarityLabel(c) : "", name: c.name, who: c.kind === "player" ? "Worn by you" : "Worn by a follower",
@@ -33412,8 +33415,14 @@ function _cbEnRefund(f, paid) {
         E.on.delete(f);
 }
 function cardBattleEnergyBoost(f, hit) {
-    if (!cardBattleEnergyOn() || !f || !f.evolved || !hit)
+    if (!cardBattleEnergyOn() || !f || !hit)
         return 1;
+    if (!f.evolved) {
+        if (f.element !== ENERGY_NONE || hit.which !== "main")
+            return 1;
+        const k = _cbEnMatching(f);
+        return k ? 1 + ENERGY_HAND.boost * k : 1;
+    }
     const n = _cbEnMatching(f);
     if (!n)
         return 1;

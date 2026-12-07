@@ -4,11 +4,20 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-07
 
-### Build `2026-11-17jg` · branch `claude/zen-cerf-3m8mq5` (over main's `jd`) · a block that holds earns Instinct
+### Build `2026-11-17jg` · branch `claude/zen-cerf-3m8mq5` (over main's `je`) · a block that holds earns Instinct
 - **The ask** (the owner, 2026-12-07): "in a battle, if you get a successful block, that's plus instinct." Then, of the agent's options: "1 tick each blow"; SPINE-LEGGED "Extra ½ on top".
 - **What changes (a rule):** in a card battle with Instinct, every enemy blow that lands on one of your followers while it is BLOCKING (BLOCK, PERFECT BLOCK, COUNTER, BASTION, BRACE) earns **1 tick**; a SPINE-LEGGED follower's earns **1½** (the ½ of its approved trait). A blow that breaks the block or pierces it, a burn's or poison's tick, and a blow from your own side earn nothing. "+1 INSTINCT" shows over the follower (`js/cardbattle.js` `instinctBlocked`; `INSTINCT-BATTLES.md` §2.5 rule 19, §9.32).
 - **The robots:** no Instinct on their side yet; the gap is written in `FACILITY-CIRCUIT.md` §4.
 - **Verified:** `tests/cardbattle.js` A BLOCK THAT HOLDS; `tests/cardbattle.js` and `tests/circuit.js` whole. Not playtested; not seen on an iPad.
+
+### Build `2026-11-17je` · branch `claude/friendly-thompson-w581x0` (over main's `jd`) · NEUTRAL'S +10%, AND ITS LOOK APPROVED
+- **The ask** (the owner, 2026-12-07): "All all approved", of three questions left at `jc`.
+- **What changes:** in a card battle, each NEUTRAL energy kept on a follower with no element makes **its basic hit 10% stronger** (two: 20%). The evolved followers' energy strengthens their Secondary and Ultimate; a follower with no element has neither, so its NEUTRAL now counts on its basic hit. Its other hits are unchanged, and so is every evolved follower.
+- **Approved, nothing to build:** the first evolution waits for an element card from a pack, a win or the shop; the NEUTRAL gem's look (the smoky silver glass hexagon).
+- **Fixed on the way:** on the flat card face (the shop and the collection, `jd`'s step 3), the NEUTRAL card's foot said "Given up: evolves a LV 8", an element card's words. It now has its own: "Pays any cost but an element's own. On a neutral follower: +10% basic hit.", its foot "It never evolves a follower". Its long words say the +10% too.
+- **The robots:** their forms come evolved, so the change does not reach them.
+- `js/cardbattle.js` (`cardBattleEnergyBoost`), `js/cardsui.js` (`_cdFaceModel`), `js/energy.js` (the card's words); `tests/cardbattle.js` (NEUTRAL's +10%); `INSTINCT-BATTLES.md` rule 11 and §9.31, `OPEN-QUESTIONS.md` §2-neutral, `DECISION-LOG.md`.
+- **Verified:** `tests/cardbattle.js` (NEUTRAL's +10%, with a measured hit) and `tests/cardface.js` (the NEUTRAL face fits); the full run on `je`, 149 of 149 suites passing (40.4 minutes).
 
 ### Build `2026-11-17jd` · branch `claude/zen-cerf-3m8mq5` (over main's `jc`) · the attack cards' words (card readability, step 5)
 - **The ask** (the owner, 2026-12-07): "Step", read as "Step 5" (`CARD-READABILITY.md` §9 step 5).
