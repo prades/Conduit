@@ -12,7 +12,7 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
-## DECISION: A Mage's primary attack costs 1 energy (2026-12-07, build `2026-11-17ix`, branch `claude/mage-cost`)
+## DECISION: A Mage's primary attack costs 1 energy (2026-12-07, build `2026-11-17iz`, branch `claude/mage-cost`)
 - **The owner:** "I think mages should cost 1 energy to use their primary attack."
 - **Rule:** with energy on, a Mage's basic attack costs 1, paid as its other attacks; the other classes' stays free. **Canonical:** `CARD-BATTLES.md` §2.90. **Supersedes:** the Basic free for every class ("the Basic free", the energy costs). **Status:** implemented; verified (the changelog).
 
@@ -4557,6 +4557,13 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Decision (the owner's, question box): "A: always MODIFY orange".
 - Affected: `js/cardbattle.js` (`_CB_LIQUID`), `game.html` (`.cb-liquid`), `CARD-READABILITY.md` §4.4.
 - Status: **Implemented** and checked by `tests/cardbattle.js`; not seen on a real iPad.
+
+## DECISION: The cards screens' cards are flat, on the one card face (2026-12-07, branch `claude/zen-cerf-3m8mq5`; built in `2026-11-17ix`)
+- Context: the owner, 2026-12-07: "Step 3" (`CARD-READABILITY.md` §9: the shop and collection on the new card face). The agent asked about the tilt (§7 set 1): A, flat everywhere; B, tilted as before with the new words; C, tilted, flattening when tapped.
+- Decision (the owner's, question box): "A: Flat (Recommended)".
+- Superseded: the tilted 3D slab on the cards screens (`UI-STYLE.md`, "The 3D cards", 2026-11-01). It stays in the battle's fan until step 4. The agent kept the approved textures and species' emblems on the flat face.
+- Affected: `js/cardsui.js` (`_cdCard`, `_cdFaceModel`), `js/cardface.js` (the rarity read out; `_cfaceEsc`), `game.html`, `CARD-READABILITY.md` §7 and §9, `UI-STYLE.md`.
+- Status: **Implemented**, checked by the suites named in `CARD-READABILITY.md` §9 step 3; not seen on a real iPad.
 
 ## DECISION: No player changes The Underground's water; the Technomancer's mech charges are throwaway, everywhere (2026-12-07, branch `claude/start-game-project-HSh7Z`, after build `2026-11-17iv`)
 - Context: build `2026-11-17iv` made The Underground's culvert switches and pool drain water controls, where a Technomancer with the spider mech spent one of 3 charges a visit (the answers of 2026-11-21/22, `SEWER-DUNGEON.md` §6).

@@ -4,11 +4,19 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-07
 
-### Build `2026-11-17ix` · branch `claude/mage-cost` · A MAGE'S PRIMARY ATTACK COSTS 1 ENERGY
+### Build `2026-11-17iz` · branch `claude/mage-cost` · A MAGE'S PRIMARY ATTACK COSTS 1 ENERGY
 - **The ask** (the owner, 2026-12-07): "I think mages should cost 1 energy to use their primary attack."
 - **What it does** (`CARD-BATTLES.md` §2.90; `js/cardbattle.js` `cardBattleCost`, `MAGE_BASIC_COST` = 1): with energy on, a Mage's basic attack costs 1 energy, paid like its other attacks (its own energy, then the hand with THE DECK; refunded when taken back); without it the card waits (0/1 ENERGY). Other classes' basic stays free; MOVE and BLOCK free. The robots use no energy yet (gap in `FACILITY-CIRCUIT.md` §4).
-
 - **Verified:** `tests/cardbattle.js` (a new check; two older ones updated to the new cost) and the card-battle suites (cardfan, cardmarket, mageflask, circuit, circuittutorial, testchamber, playercards, energycards, formation, formationgrid).
+
+### Build `2026-11-17ix` · branch `claude/zen-cerf-3m8mq5` (over main's `iv`) · the shop and collection on the flat card face (card readability, step 3)
+- **The ask** (the owner, 2026-12-07): "Step 3"; of the tilt, "A: Flat (Recommended)" (`CARD-READABILITY.md` §7 set 1 and §9 step 3; `DECISION-LOG.md`).
+- **What changes, look only:** every card on the cards screens (the SHOP, the collection's stage, a pack's reveal, the big view, the card picker) is the one flat card face that the tactic cards got in `iu`: the type band at the top (WORN for an equip card, ATTACH for an energy card, MODIFY, ACTION and the rest for a tactic card), its state written small in the band (IN YOUR HAND, FOUND THIS RUN, LOCKED) with the hand's gold or the found teal as a glow, the kind, the rarity bars, the name, who it is for, the short words. The textures (element, class, species) are kept behind the symbol and the species' emblem before the kind line. An energy card keeps its moving world and gem. No tilt, hologram, back plate or edge chip on these screens; the battle's fan keeps the 3D slab until step 4.
+- **New words, the agent's (provisional):** an energy card's two uses in short ("In a battle: 1 FIRE energy, to pay what a card costs." with "Given up: evolves a LV 8" in the foot); step 6 will settle them. The equip cards show their short words until step 7 gives them battle units.
+- **Fixed on the way:** a card with no foot showed "UNDEFINED" (two scripts shared a helper's name); the labels under a revealed card no longer overlap. The seven RESONANCE cards' foot (merged from main's `iv`) was cut on the face: it now reads "**All battle** · one at a time" (the band says RESONANCE and the target "Both sides"); their plain words match.
+- **Rules:** none changed; the robots are untouched (look only).
+- **Verified:** `tests/cardface.js`, `tests/cardart.js`, `tests/speciesart.js`, `tests/cards.js`, `tests/packs.js`, `tests/squadfly.js` and the other card suites; pictures in Chromium. Not seen on a real iPad.
+
 ### Build `2026-11-17iv` (first stamped `ip` over main's `io`, then `it` over main's `is` on its branch, then merged over main's `it`, the liquid border, and `iu`, the tactic cards' new words) · branch `claude/start-game-project-HSh7Z` · RESONANCE: the Mages' seven; THE UNDERGROUND in place of the Sewers
 - **The ask** (the owner, 2026-12-06/07): "I just want resonance cards"; "Push I want resonance now"; "The 7 Mage ones now"; "Starter deck + packs"; "Any, Mage cheaper" (`FIELD-SPELLS-DRAFT.md`, its As built; `INSTINCT-BATTLES.md` §9.28).
 - **What it does, in a card battle:** a new card type, RESONANCE (a cyan band), beside MODIFY, ACTION and ACT TWICE. Its effect lasts the whole battle, for both sides; one on the field at a time, a new one replaces it; playing one is the follower's turn. EMBER FORGE (fire attacks +35%, not a Brawler's), STATIC FIELD (Secondaries −1), FROSTED GROUND (block cards −1), WARP FIELD (ACTION cards −1), MIASMA (toxic cards −1), GREENHOUSE (heals +35%), RIPTIDE CURRENT (push and pull cards −1). A Mage pays 2 of the element; any other class 3 (one of any). A banner under the Instinct strip names the one on the field.
