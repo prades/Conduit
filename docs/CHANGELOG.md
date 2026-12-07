@@ -4,18 +4,32 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-07
 
-### Build `2026-11-17jf` · branch `claude/element-wheel` (over main's `jd`) · THE WHEEL OF TWELVE ELEMENTS
+### Build `2026-11-17jh` · branch `claude/element-wheel` (over main's `jg`) · THE WHEEL OF TWELVE ELEMENTS
 - **The ask** (the owner, 2026-12-07): "I know that fire should be good against ice"; "Full redraw"; with "magnetic rock, light, and metal" in the mix, "Build 12 now"; of the followers' bodies, "Fix Elemental", "Slashing + piercing".
 - **What changes** (`COMBAT.md` §11; `js/elements.js` `ELEMENT_WHEEL`): one wheel, BLOOM → ELECTRIC → WATER → ROCK → FIRE → ICE → MAGNETIC → METAL → CORE → LIGHT → FLUX → TOXIC, each beating the next two (×1.75) and beaten by the two before (×0.7). FIRE now beats ICE (not FLUX); TOXIC no longer beats FIRE, ICE no longer beats ELECTRIC; BLOOM has match-ups (it was ×1 against all but water); ice on core's ×0.5 is gone. ROCK, METAL, MAGNETIC and LIGHT have places but are not in the game. The Elemental body resists Slashing and Piercing (it resisted Elemental). The INFO and ELEMENTS screens say the wheel. The robots meet the same function.
 - **Known gap:** ICE beats nothing in play till MAGNETIC or METAL comes (`OPEN-QUESTIONS.md`).
 - **Verified:** `tests/damage.js` (the wheel: every element beats two and is beaten by two), `tests/infodex.js`, `tests/index.js`, `tests/conversion.js`, `tests/playercards.js` (examples moved from fire-on-flux to fire-on-ice); the full run before main. **Not playtested; not seen on an iPad.**
+### Build `2026-11-17jg` · branch `claude/zen-cerf-3m8mq5` (over main's `je`) · a block that holds earns Instinct
+- **The ask** (the owner, 2026-12-07): "in a battle, if you get a successful block, that's plus instinct." Then, of the agent's options: "1 tick each blow"; SPINE-LEGGED "Extra ½ on top".
+- **What changes (a rule):** in a card battle with Instinct, every enemy blow that lands on one of your followers while it is BLOCKING (BLOCK, PERFECT BLOCK, COUNTER, BASTION, BRACE) earns **1 tick**; a SPINE-LEGGED follower's earns **1½** (the ½ of its approved trait). A blow that breaks the block or pierces it, a burn's or poison's tick, and a blow from your own side earn nothing. "+1 INSTINCT" shows over the follower (`js/cardbattle.js` `instinctBlocked`; `INSTINCT-BATTLES.md` §2.5 rule 19, §9.32).
+- **The robots:** no Instinct on their side yet; the gap is written in `FACILITY-CIRCUIT.md` §4.
+- **Verified:** `tests/cardbattle.js` A BLOCK THAT HOLDS; `tests/cardbattle.js` and `tests/circuit.js` whole. Not playtested; not seen on an iPad.
+
+### Build `2026-11-17je` · branch `claude/friendly-thompson-w581x0` (over main's `jd`) · NEUTRAL'S +10%, AND ITS LOOK APPROVED
+- **The ask** (the owner, 2026-12-07): "All all approved", of three questions left at `jc`.
+- **What changes:** in a card battle, each NEUTRAL energy kept on a follower with no element makes **its basic hit 10% stronger** (two: 20%). The evolved followers' energy strengthens their Secondary and Ultimate; a follower with no element has neither, so its NEUTRAL now counts on its basic hit. Its other hits are unchanged, and so is every evolved follower.
+- **Approved, nothing to build:** the first evolution waits for an element card from a pack, a win or the shop; the NEUTRAL gem's look (the smoky silver glass hexagon).
+- **Fixed on the way:** on the flat card face (the shop and the collection, `jd`'s step 3), the NEUTRAL card's foot said "Given up: evolves a LV 8", an element card's words. It now has its own: "Pays any cost but an element's own. On a neutral follower: +10% basic hit.", its foot "It never evolves a follower". Its long words say the +10% too.
+- **The robots:** their forms come evolved, so the change does not reach them.
+- `js/cardbattle.js` (`cardBattleEnergyBoost`), `js/cardsui.js` (`_cdFaceModel`), `js/energy.js` (the card's words); `tests/cardbattle.js` (NEUTRAL's +10%); `INSTINCT-BATTLES.md` rule 11 and §9.31, `OPEN-QUESTIONS.md` §2-neutral, `DECISION-LOG.md`.
+- **Verified:** `tests/cardbattle.js` (NEUTRAL's +10%, with a measured hit) and `tests/cardface.js` (the NEUTRAL face fits); the full run on `je`, 149 of 149 suites passing (40.4 minutes).
 
 ### Build `2026-11-17jd` · branch `claude/zen-cerf-3m8mq5` (over main's `jc`) · the attack cards' words (card readability, step 5)
 - **The ask** (the owner, 2026-12-07): "Step", read as "Step 5" (`CARD-READABILITY.md` §9 step 5).
 - **What changes, words and look only:** every follower's BASIC, Secondary and Ultimate card in a fight says what it does in the cards' one wording. Its target sits beside the shape's icon ("Line of 4 hexes", "1 enemy + all by it", "The 18 hexes round it"). Its effect leads with when it happens ("Each hit:", "Each enemy hit:", "As 2 enemy turns begin:"), and every status and move is a coloured keyword (BURNING, STUNNED, PUSH, PULL…). One word for one thing: a freeze or a stagger is STUNNED, weakened is POISONED (as the tactic cards say), armour eaten is SHREDDED, thrown is PUSH, dragged is PULL. The old pop-up (`?fan=off`) gets the same words on one line.
 - **Fixed on the way:** in `ja`, the tab over a follower's own picture card ("1 ENERGY · 1 FROM HAND") sat at the card's foot; it is back over its top.
 - **New, the agent's (provisional):** the whole rewrite. No number or rule changed; the robots are untouched (look only).
-- **Verified:** `tests/cardface.js` (every form's attack cards drawn and fitted, no old status word), `tests/cardbattle.js`, `tests/cardfan.js` and the other touched suites; pictures in Chromium. Not seen on a real iPad.
+- **Verified:** `tests/cardface.js` (every form's attack cards drawn and fitted, no old status word), `tests/cardbattle.js`, `tests/cardfan.js` and the other touched suites before the push (quick push); then the full run on a clean copy of main at `jd`, 149 of 149 suites passing (17 minutes). Pictures in Chromium. Not seen on a real iPad.
 
 ### Build `2026-11-17jc` (first stamped `iy` over main's `ix`, then merged over main's `ja` and `jb`) · branch `claude/friendly-thompson-w581x0` · NEUTRAL ENERGY
 - **The ask** (the owner, 2026-12-07): "I guess it's inevitable we'll make a neutral energy card, and we'll give the starter deck a full of them, and we'll give them to the neutral followers as well"; three question boxes: "Any cost, not an element's", "No, needs an element", "Yes, and call them NEUTRAL", "Finish team, then neutral", "10 at the start", "They are super hyper rare. You never get another one [...] they can turn into double neutral energy and triple neutral energy", "Should be like a 3-D hexagon looking thing", and for DOUBLE and TRIPLE, "Not now".

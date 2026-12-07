@@ -2000,6 +2000,15 @@ function instinctUntick(n) {   // ticks taken back (no lower than the levels alr
     if (!instinctOn() || !(n > 0)) return;
     const I = _cb.inst, P = INSTINCT.perLevel, t = Math.max((I.level - I.pending) * P, I.level * P + I.ticks - n), L = Math.floor(t / P + 1e-9); I.pending -= I.level - L; I.level = L; I.ticks = Math.max(0, t - L * P); _cbRefresh();
 }
+// A BLOCK THAT HOLDS (the owner, 2026-12-07: "in a battle, if you get a successful block, that's plus instinct"; of the agent's question: "1 tick each blow"; SPINE-LEGGED: "Extra ½ on top",
+// INSTINCT-BATTLES.md §2.5 rule 19, §9.32): an enemy of the battle's blow lands on one of yours while it is BLOCKING (BLOCK or a guard card: PERFECT BLOCK, COUNTER, BASTION, BRACE): 1 tick a blow,
+// a SPINE-LEGGED one ½ more (its trait's Instinct hook, §2.7b; the rest of its trait not built). Not a blow that breaks the block (GUARD BREAK) or goes through it (PIERCE), nor a burn's or a poison's
+// tick (nobody strikes it): js/helpers.js applyDamage asks it.
+const INSTINCT_BLOCK = { tick: 1, spine: 0.5 };
+function instinctBlocked(t, src) {
+    if (!instinctOn() || !t || !t._cbBlock || t.dead || !src || src === t || _cb.foes.indexOf(src) < 0 || _cbSquad().indexOf(t) < 0) return;
+    instinctTick(INSTINCT_BLOCK.tick + (typeof equipSubclassOf === "function" && equipSubclassOf(t) === "spinelegged" ? INSTINCT_BLOCK.spine : 0), t);
+}
 function instinctStatus(t, kind) { if (!instinctOn() || !t || _cb.foes.indexOf(t) < 0 || t.dead) return; instinctTick(INSTINCT.status, t); }   // (a harmful status landed on an enemy of the battle: half)
 // THE CHOICE, after the enemies' phase: one for each level earned and not yet claimed (§2.5 rule 20); nothing else moves while it is up
 function instinctPickDue() { return instinctOn() && _cb.inst.pending > 0; }
@@ -2204,7 +2213,7 @@ function _cbNextOrder() {
 //   COSTS        Basic free; the Secondary 1 to 3 and the Ultimate 5 to 9 by its form (§2.7a's table, approved); paid from the follower's energy as the order is given (the other elements' cards
 //                first, they lapse anyway), refunded if the order is lost. The Ultimate is always its own card, no meter's roll: the meter is only the mechanism that fires it.
 //   NO CHARGING  a Mage's or a Technician's attack fires at once (§2.2 rule 6). RECHARGE (a Brawler's cooldown in turns) stays as it was.
-//   +10%         each matching energy left on the follower strengthens its Secondary and, in its turn, its Ultimate by 10% (§2.11; js/damage.js). Not built here: rule 11's primary with no element
+//   +10%         each matching energy left on the follower strengthens its Secondary and, in its turn, its Ultimate by 10% (§2.11; js/damage.js); a follower with no element, each NEUTRAL on it its basic hit (§9.31). Not built here: rule 11's primary with no element
 //                (COMBAT.md §7), the chance cards' costs (with the deck, step 4), the 3D view's marks of energy, the robots' side (FACILITY-CIRCUIT.md §4, RI).
 CARD_BATTLE.energy = typeof ENGINE_PLAN !== "undefined" && !!ENGINE_PLAN && ENGINE_PLAN.instinct === true;
 const ENERGY_HAND = { draw: 1, max: 6, boost: 0.1 };   // (a card a round; the hand's most, the agent's, provisional; the strengthening per matching energy, §2.11)
@@ -2301,7 +2310,9 @@ function _cbEnRefund(f, paid) { if (paid && paid.cap && f) { f._cbCap = (f._cbCa
     for (const el of paid) { const h = toHand.indexOf(el); if (h >= 0) { toHand.splice(h, 1); E.hand.push(el); } else a.push(el); const i = E.used.lastIndexOf(el); if (i >= 0) E.used.splice(i, 1); }
     if (!a.length) E.on.delete(f); }
 function cardBattleEnergyBoost(f, hit) {   // js/damage.js: each matching energy left on it, +10% to its Secondary and, in its turn, its Ultimate (§2.11)
-    if (!cardBattleEnergyOn() || !f || !f.evolved || !hit) return 1; const n = _cbEnMatching(f); if (!n) return 1;
+    if (!cardBattleEnergyOn() || !f || !hit) return 1;
+    if (!f.evolved) { if (f.element !== ENERGY_NONE || hit.which !== "main") return 1; const k = _cbEnMatching(f); return k ? 1 + ENERGY_HAND.boost * k : 1; }   // NEUTRAL (the owner, 2026-12-07, "All approved"; docs/INSTINCT-BATTLES.md §9.31): a follower with no element has no Secondary or Ultimate, so each NEUTRAL kept on it gives its basic hit +10% (rule 11's one exception)
+    const n = _cbEnMatching(f); if (!n) return 1;
     const T = _cb.turn, ult = !!T && T.who === "act" && T.f === f && T.kind === "ult";
     return hit.which === "alt" || ult ? 1 + ENERGY_HAND.boost * n : 1;
 }

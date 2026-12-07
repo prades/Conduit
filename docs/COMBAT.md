@@ -696,7 +696,7 @@ A moved object keeps its kind and its traits. It gives cover, and is seen over, 
 - **Tests:** `tests/cardbattle.js`, "SEEKING HEALING IN REAL TIME". **Not playtested; not seen on an iPad.**
 
 
-## 11. The wheel of twelve elements (the owner, 2026-12-07; build `2026-11-17jf`)
+## 11. The wheel of twelve elements (the owner, 2026-12-07; build `2026-11-17jh`)
 
 - **The ask** (the owner, 2026-12-07): "Can we look at the weakness and resistance wheel of all the creatures and elements and see if we should remix any of these? I think we should. I know that fire should be good against ice." Asked how big a remix: **"Full redraw"**. Shown an eight-element draft (`../design/elements/wheel-draft.png`): "I also had a few more elements in the mix, including magnetic rock, light, and metal" (the four conversions, `DEALT-CARDS.md` §30). Shown the twelve (`../design/elements/wheel-draft2.png`): **"Build 12 now"**.
 - **The rule** (`js/elements.js` `ELEMENT_WHEEL`, `getElementMultiplier`): one wheel, in this order: **BLOOM → ELECTRIC → WATER → ROCK → FIRE → ICE → MAGNETIC → METAL → CORE → LIGHT → FLUX → TOXIC →** (back to BLOOM). Each element **beats the next two** (its hit ×1.75) and is **beaten by the two before it** (its hit on them ×0.7); with the other seven it is even (×1). NEUTRAL and anything off the wheel are ×1.

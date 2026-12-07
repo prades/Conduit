@@ -2011,6 +2011,18 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.push, 0.5, 'a knockback'); same(r.burn, 1, 'a burn'); same(r.burnAgain, 1, 'the same burn again'); same(r.slow, 1.5, 'a slow'); same(r.mine, 1.5, 'a slow on your own follower'); same(r.stun, 2, 'a stun'); same(r.glitch, 2.5, 'a glitch'); same(r.levelBefore, 0, 'no level yet');
         same(r.poison, 0, 'a poison: 3 ticks, spent on the level'); same(r.level, 1, 'the level'); same(r.pending, 1, 'a choice owed'); same(r.blind, 0.5, 'a blind, toward the next');
     });
+    check('A BLOCK THAT HOLDS (the owner, 2026-12-07: "a successful block, that\'s plus instinct"; "1 tick each blow"; SPINE-LEGGED "Extra ½ on top"): an enemy\'s blow on one of yours BLOCKING earns 1 tick a blow, a SPINE-LEGGED one 1½; PERFECT BLOCK\'s blow (nothing through) counts; none for a blow on one not blocking, a burn\'s tick, a PIERCE through it, a GUARD BREAK, a blow from your own side, or with Instinct off', () => {
+        const r = J(`(function(){ const o = {}; const { f, a } = __inst(2); const g = followers[1]; const t = () => { const I = cardBattleInstinct(); return I.level * INSTINCT.perLevel + I.ticks; };
+            f.evolved = 'thunderhead'; g.evolved = 'thunderhead'; f._cbBlock = true; g._cbBlock = false;
+            o.one = (applyDamage(f, 10, a), t()); o.two = (applyDamage(f, 10, a), t()); o.open = (applyDamage(g, 10, a), t()); o.tick = (applyDamage(f, 5, null), t()); o.own = (applyDamage(f, 5, g), t());
+            f._cbPerfect = true; o.perfect = (applyDamage(f, 10, a), t());
+            const M = globalThis.cardBattleMod; globalThis.cardBattleMod = () => ({ pierce: true }); o.pierce = (applyDamage(f, 10, a), t()); globalThis.cardBattleMod = () => ({ breaks: true }); o.broke = (applyDamage(f, 10, a), t()); o.blockAfter = f._cbBlock; globalThis.cardBattleMod = M;
+            f._cbBlock = true; f.evolved = 'quillstone'; o.spine = (applyDamage(f, 10, a), t()); o.sub = equipSubclassOf(f);
+            CARD_BATTLE.instinct = false; o.off = (applyDamage(f, 10, a), cardBattleInstinct().ticks + cardBattleInstinct().level * 3); CARD_BATTLE.instinct = true; return o; })()`);
+        same(r.one, 1, 'a blow on a blocker: 1'); same(r.two, 2, 'each blow'); same(r.open, 2, 'not blocking: none'); same(r.tick, 2, 'a burn\'s tick (nobody strikes): none'); same(r.own, 2, 'from your own side: none');
+        same(r.perfect, 3, 'PERFECT BLOCK: the blow stopped, still a block that held'); same(r.pierce, 3, 'PIERCE goes through: none'); same(r.broke, 3, 'GUARD BREAK: none'); same(r.blockAfter, false, 'the block broken');
+        same(r.sub, 'spinelegged', 'the Quillstone is SPINE-LEGGED'); same(r.spine, 4.5, 'SPINE-LEGGED: 1½'); same(r.off, 4.5, 'Instinct off: nothing earned');
+    });
     check('the choice comes after the enemies\' phase and before your round: the turn is "pick" and nothing moves till it is made; TACTIC deals every follower one more card a round for the battle; ENERGY fills every Ultimate meter +25; two levels owed are two choices; a new battle starts from nothing', () => {
         const r = J(`(function(){ const o = {}; const { f, a } = __inst(2); const g = followers[1]; for (const u of followers) u.ultimateCharge = 10; a.burning = a.slowed = a.stunned = a.glitched = a.weakened = 0;
             for (let i = 0; i < 6; i++) { applyBurn(a, 1, 60); a.burning = 0; } const I0 = cardBattleInstinct(); o.levels = I0.level; o.pending = I0.pending;
@@ -2972,6 +2984,15 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.lapse, ' none ', 'NEUTRAL kept on the NEUTRAL follower; on the FIRE one it lapsed, and the FIRE card on the NEUTRAL one too');
         same(r.ps, 'true:fire none,none core:{"fire":1,"none":1,"core":1}', 'POWER SHARE: the NEUTRAL follower gains NEUTRAL');
         same(r.own, true, 'a card that asks one of its own element'); same(r.deck, 'false,true,true,ice,0', 'NEUTRAL alone cannot pay it, with one of its element it can; it pays any plain cost; a deck\'s element is never NEUTRAL');
+    });
+    check('NEUTRAL\'s +10% (the owner, 2026-12-07: "All approved"): each NEUTRAL kept on a follower with no element strengthens its basic hit by 10% (it has no Secondary or Ultimate); its other hits, an unevolved follower of an element, and an evolved one\'s basic hit: nothing', () => {
+        const r = J(`(function(){ const o = {}; const { f, a } = __en(3); const ev = f.evolved, el = f.element; f.evolved = null; f.element = ENERGY_NONE;
+            __enSet(f, ['none', 'none']); o.main = cardBattleEnergyBoost(f, DMG_HIT_MAIN); o.shot = cardBattleEnergyBoost(f, DMG_HIT_SHOT); o.alt = cardBattleEnergyBoost(f, DMG_HIT_ALT);
+            const hit = (els) => { __enSet(f, els); a.health = a.maxHealth; applyDamage(a, 100, f, null, false, false, DMG_HIT_MAIN); return a.maxHealth - a.health; }; const d0 = hit([]), d1 = hit(['none']); o.ratio = d0 > 0 ? Math.round(d1 / d0 * 100) / 100 : 'none';
+            f.element = 'fire'; __enSet(f, ['fire', 'fire']); o.fire = cardBattleEnergyBoost(f, DMG_HIT_MAIN);
+            f.evolved = ev; f.element = el; __enSet(f, [el, el]); o.evolved = cardBattleEnergyBoost(f, DMG_HIT_MAIN); __enSet(f, []); return o; })()`);
+        same(r.main, 1.2, 'two NEUTRAL: +20% on its basic hit'); same(r.shot, 1.2, 'a Mage\'s shot is its basic hit too'); same(r.alt, 1, 'nothing on another hit');
+        same(r.ratio, 1.1, 'a real basic hit with one NEUTRAL: 1.1× (measured)'); same(r.fire, 1, 'an unevolved follower of an element: nothing (its basic hit, rule 11)'); same(r.evolved, 1, 'an evolved one\'s basic hit: nothing, as before');
     });
 
     group('RESONANCE, THE MAGES\' SET (docs/FIELD-SPELLS-DRAFT.md, its As built; INSTINCT-BATTLES.md §9.28; the owner, 2026-12-07: "I want resonance now", "The 7 Mage ones now", "Starter deck + packs", "Any, Mage cheaper")');

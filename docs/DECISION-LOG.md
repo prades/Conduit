@@ -12,7 +12,7 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
-## DECISION: One wheel of twelve elements; the Elemental body resists Slashing and Piercing (2026-12-07, build `2026-11-17jf`, branch `claude/element-wheel`)
+## DECISION: One wheel of twelve elements; the Elemental body resists Slashing and Piercing (2026-12-07, build `2026-11-17jh`, branch `claude/element-wheel`)
 - **The owner:** "Can we look at the weakness and resistance wheel of all the creatures and elements and see if we should remix any of these? I think we should. I know that fire should be good against ice." Then "Full redraw"; "I also had a few more elements in the mix, including magnetic rock, light, and metal"; of the twelve-element draft, "Build 12 now". Of the followers' bodies: "Fix Elemental", then "Slashing + piercing".
 - **Decision:** the two triangles, WATER's own match-ups and BLOOM's ×1 against all are replaced by one wheel, BLOOM → ELECTRIC → WATER → ROCK → FIRE → ICE → MAGNETIC → METAL → CORE → LIGHT → FLUX → TOXIC: each beats the next two (×1.75), is beaten by the two before (×0.7), even with the rest. Ice on core's ×0.5 goes. The Elemental subclass resists Slashing and Piercing (not Slashing and Elemental).
 - **Alternatives offered:** a small fix (only Fire beats Ice), a medium tidy, an eight-element wheel (`design/elements/wheel-draft.png`), building the twelve later.
@@ -4596,5 +4596,19 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Passed over: a wild card that pays everything; only neutral followers may spend it; a NEUTRAL card that evolves (to any element, or to a neutral form); keeping the name NO ELEMENT; kept on them with no +10%; 5 or a full deck at the start; in packs as a rare, in the shop.
 - The agent's, provisional: the 10 given once to a game saved before; none in the 2D game; never sold; its gem (a hexagonal tile of smoky silver glass), symbol, world and colour; the words. Found at the build: the +10% is for an evolved follower's attacks, and a follower with no element is never evolved, so NEUTRAL gives it no +10% (`OPEN-QUESTIONS.md` §2-neutral).
 - Affected (to build): `js/config.js` (the element table), `js/energy.js`, `js/cardbattle.js` (paying, keeping, the cost-3 rule), `js/decks.js`, the evolve screen, the words; `INSTINCT-BATTLES.md` §9.31, `ENERGY-CARDS.md`, `FACILITY-CIRCUIT.md` §2.10, `OPEN-QUESTIONS.md` §2-neutral.
-- Status: **Implemented and verified** in `2026-11-17jc` (`tests/energycards.js` NEUTRAL ENERGY, `tests/cardbattle.js` NEUTRAL ENERGY IN A BATTLE; `INSTINCT-BATTLES.md` §9.31). DOUBLE and TRIPLE NEUTRAL not designed.
+- Approved after the build (the owner, 2026-12-07: "All all approved", of three questions): each NEUTRAL kept on a follower with no element gives its basic hit +10% (rule 11's one exception; built in `2026-11-17je`); the first evolution waits for an element card, as built; the gem's look.
+- Status: **Implemented and verified** in `2026-11-17jc`, the +10% in `2026-11-17je` (`tests/energycards.js` NEUTRAL ENERGY, `tests/cardbattle.js` NEUTRAL ENERGY IN A BATTLE; `INSTINCT-BATTLES.md` §9.31). DOUBLE and TRIPLE NEUTRAL not designed.
 
+## DECISION: Card readability steps 4 and 5's words approved; the cube's options to go on the face (2026-12-07, recorded on branch `claude/zen-cerf-3m8mq5` at build `2026-11-17jd`)
+- Context: after build `2026-11-17jd` the agent listed what was still its own and provisional: the fan's kind words (BASIC ATTACK, SECONDARY, ULTIMATE), "Its own" and "Yours", the RESONANCE band's colour (step 4, `2026-11-17ja`), every word of the attack cards' rewrite (step 5, `2026-11-17jd`), and asked whether the cube's options should get the same card face.
+- Decision (the owner's): "Approve all". All of the above approved as built; the cube's options to be drawn on the one card face (superseding, once built, "A look of their own", 2026-12-05).
+- Affected: `CARD-READABILITY.md` §9 steps 4 and 5; to build: the cube's options in `js/cardfan.js` (`_cfFace` skips them today).
+- Status: the words Implemented and approved; the cube's options on the face Designed, not built.
+
+## DECISION: A block that holds earns Instinct (2026-12-07, recorded on branch `claude/zen-cerf-3m8mq5`; built in `2026-11-17jg`)
+- Context: the owner, 2026-12-07: "I want to say that in a battle, if you get a successful block, that's plus instinct."
+- Decision (the owner's, a question box of the agent's options): **1 tick each enemy blow** that lands on one of yours while it blocks; **SPINE-LEGGED ½ more** on top ("Extra ½ on top"), keeping its approved trait's half a tick a blocked hit (1½ in all).
+- Passed over: ½ a tick a blow; 1 tick once per block; SPINE-LEGGED nothing extra, or decided later.
+- The agent's reading: a blow the block stops whole counts; a GUARD BREAK or PIERCE does not; a burn's or poison's tick does not; HOLD THE LINE's shield is not a block.
+- Affected: `js/cardbattle.js` (`instinctBlocked`), `js/helpers.js` (`applyDamage`), `tests/cardbattle.js`; `INSTINCT-BATTLES.md` §2.5 rule 19, §9.32; `FACILITY-CIRCUIT.md` §4 (the robots' gap).
+- Status: Implemented and verified (`tests/cardbattle.js` A BLOCK THAT HOLDS); not playtested.
