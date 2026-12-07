@@ -105,6 +105,33 @@ const _CD_STATE = { hand: "IN YOUR HAND", found: "FOUND THIS RUN", locked: "LOCK
 // AN ENERGY CARD'S WORLD AND ITS 3D GEM (build 2026-11-12q, the owner's "B world"; js/energygem.js): its element's world, moving, and its baked gem hovering over it, in its .cd-en,
 // in place of the card's crystal (hidden on an energy card: game.html). It replaced build 2026-11-12n's SVG gems, which replaced the plasma background of build 2026-11-09nn.
 // The card picks up an `el-<element>` class (its element, for a style or a test).
+// THE CARD FACE ON THE CARDS SCREENS (docs/CARD-READABILITY.md §9 step 3, build 2026-11-17iv; the owner, 2026-12-07: "Step 3", and of the tilt: "A: Flat"): the shop (BROWSE, SINGLES, SELL, the
+// big view), the collection's stage, a pack's reveal and the card picker draw a card as js/cardface.js cardFaceHTML draws it, flat: the type band, the cost gem, the picture, kind and rarity, the name,
+// who, the target, the effect, the foot. Its state ("IN YOUR HAND", "FOUND THIS RUN", "LOCKED") is the note at the band's end. A TACTIC card is its own model (js/decks.js tacticFaceModel); an ENERGY
+// card ATTACH, its moving world and 3D gem (js/energygem.js) in the picture's place, its words today's (step 6 rewrites them); an EQUIP card WORN, its symbol, its SHORT words (js/cards.js
+// equipShortText: its full words are the big view's, until step 7 puts them in turns and hexes). The battle's fan still draws _cdSlab below (step 4). `extra` and `short` as _cdSlab's.
+function _cdFaceModel(c, extra) {
+    if (!c) return null; let m;
+    if (c.kind === "tactic" && c.face) m = Object.assign({}, c.face);
+    else if (c.kind === "energy") { const L = typeof energyLabel === "function" ? energyLabel(c.el) : String(c.el).toUpperCase(), sac = typeof energySacrificeOn !== "function" || energySacrificeOn();   // (today's two uses, said short: js/energy.js energyCardOf's words)
+        m = { type: "attach", cost: null, kind: equipKindLabel(c), el: c.el, name: c.name, who: "Any follower", fx: sac ? "<<In a battle:>> {{1}} [[" + L + "]] energy, to pay what a card costs." : "<<On an egg:>> it evolves at LV {{" + (typeof ENERGY !== "undefined" ? ENERGY.evolveLevel : 8) + "}}, used up. <<On a [[" + L + "]] form:>> its next attack.",
+            footL: sac ? "Given up: evolves a <b>LV " + (typeof ENERGY !== "undefined" ? ENERGY.evolveLevel : 8) + "</b>" : "" }; }
+    else m = { type: "worn", cost: null, kind: equipKindLabel(c), col: _cdKindCol(c), rarity: equipRarityBars(c), rarityName: typeof equipRarityLabel === "function" ? equipRarityLabel(c) : "", name: c.name, who: c.kind === "player" ? "Worn by you" : "Worn by a follower",
+        fx: typeof equipShortText === "function" ? equipShortText(c) : c.text || "", sym: typeof cardIconHas === "function" && cardIconHas(c.id) ? c.id : null };
+    if (_CD_STATE[extra]) m.typeNote = _CD_STATE[extra];
+    return m;
+}
+function _cdCard(c, extra) {
+    const s = _cdEl("div", "cd-card cd-fcard" + (extra ? " " + extra : "")), m = _cdFaceModel(c, extra); s.style.setProperty("--c", _cdKindCol(c));
+    const art = _cdEl("div", "cd-art"); art.innerHTML = typeof cardFaceHTML === "function" && m ? cardFaceHTML(m) : ""; s.appendChild(art);
+    const fc = art.firstElementChild;
+    if (c && c.kind !== "energy" && c.kind !== "tactic" && fc) {   // the approved art kept on the flat face: the card's texture behind its symbol (its element's, class's or species'), its species' emblem before its kind
+        if (typeof cardArtFaceClass === "function") cardArtMark(fc.querySelector(".fc-art"), cardArtFaceClass(c));
+        if (typeof cardArtKindEmblemClass === "function") cardArtMark(fc.querySelector(".fc-kind"), cardArtKindEmblemClass(c), "emb");
+    }
+    if (c && c.kind === "energy" && fc) { s.classList.add("en", "el-" + (c.el || "none")); const en = _cdEl("i", "cd-en"); en.setAttribute("aria-hidden", "true"); if (typeof energyGemInit === "function") energyGemInit(en, c.el); fc.insertBefore(en, fc.children[1] || null); }   // (its world and its gem, over the face's ground, under its words)
+    return s;
+}
 function _cdSlab(c, extra, short) {   // (short: its text is its short text, js/cards.js equipShortText: the card picker's cards)
     const s = _cdEl("div", "cd-card" + (extra ? " " + extra : "")), col = _cdKindCol(c), fx = short && typeof equipShortText === "function" ? equipShortText(c) : c.text || ""; s.style.setProperty("--c", col);
     const art = _cdEl("div", "cd-art"), slab = _cdEl("div", "cd-slab"), face = _cdEl("div", "cd-face");
@@ -194,10 +221,10 @@ function _cdPackBox(pack) {
         // EQUIP NOW under each of them too (the owner, 2026-11-27: "after I see the cards, I'll click something and it'll go away. It'll go back to the shop menu and it'll show the pack, but it'll be under
         // the last pack menu. And all of those options, you can't equip them. So make it to where you can equip those energy cards and you can equip those item cards from that screen"): the reveal's own
         // button (_cdEquipNowBtn: the EQUIP NOW pop-out, or why not), so a card can still go on after the reveal is closed
-        equipPackLast.ids.map(typeof equipPackCard === "function" ? equipPackCard : equipCard).filter(Boolean).forEach(c => { const s = _cdSlab(c, "found");
+        equipPackLast.ids.map(typeof equipPackCard === "function" ? equipPackCard : equipCard).filter(Boolean).forEach(c => { const s = _cdCard(c, "found");
             if (c.kind === "tactic") { s.appendChild(_cdEl("div", "cd-worn", "TACTIC CARD · YOU OWN " + tacticOwned(c.tacticId) + " · FOR YOUR DECKS")); row.appendChild(s); return; }   // (step 5: a tactic card dealt, built into a deck on the DECKS tab)
             s.appendChild(_cdEl("div", "cd-worn", equipPackLast.fresh.indexOf(c.id) >= 0 ? "NEW · FOUND FOR THIS RUN" : _cdDupTag(c))); s.appendChild(_cdEquipNowBtn(c)); row.appendChild(s); });
-        for (const el of equipPackLast.energy || []) { const c = typeof energyCardOf === "function" ? energyCardOf(el) : null; if (!c) continue; const s = _cdSlab(c, "found"); s.appendChild(_cdEl("div", "cd-worn", "ENERGY CARD · YOU HOLD " + energyCount(el))); s.appendChild(_cdEquipNowBtn(c)); row.appendChild(s); }   // (its ENERGY CARDS: js/energy.js)
+        for (const el of equipPackLast.energy || []) { const c = typeof energyCardOf === "function" ? energyCardOf(el) : null; if (!c) continue; const s = _cdCard(c, "found"); s.appendChild(_cdEl("div", "cd-worn", "ENERGY CARD · YOU HOLD " + energyCount(el))); s.appendChild(_cdEquipNowBtn(c)); row.appendChild(s); }   // (its ENERGY CARDS: js/energy.js)
         box.appendChild(row);
     }
     return box;
@@ -303,7 +330,7 @@ function _cdShopAct(key, mode, big) {   // its price tag (the grid) or its butto
     b.classList.add(big ? "cd-bigbtn" : "cd-price"); if (armed) b.classList.add("armed"); return b;
 }
 function _cdShopSlab(key, sell, list, look) {
-    const c = shopCard(key), kd = shopKind(key), eq = kd === "equip", s = _cdSlab(c, eq && shopOwned(key) ? _cdStateOf(c) : ""), mode = look ? "look" : sell ? "sell" : "buy"; s.setAttribute("data-key", key); s.classList.add("cd-findable");
+    const c = shopCard(key), kd = shopKind(key), eq = kd === "equip", s = _cdCard(c, eq && shopOwned(key) ? _cdStateOf(c) : ""), mode = look ? "look" : sell ? "sell" : "buy"; s.setAttribute("data-key", key); s.classList.add("cd-findable");
     const art = s.querySelector ? s.querySelector(".cd-art") : null;
     if (art && list) { art.classList.add("cd-tapbig"); art.setAttribute("role", "button"); art.setAttribute("aria-label", "SEE " + (c.name || "IT") + " BIG"); _cdClick(art, () => { const keys = list.filter(k => cardSearchMatch(k, _cdFind)); _cdBig = { keys, i: Math.max(0, keys.indexOf(key)), mode }; _cdArm = null; cardsRender(true); }); }   // (the big view steps through what the search shows)
     const row = _cdEl("div", "cd-tagrow"); row.appendChild(_cdEl("div", "cd-worn cd-shopline", _cdShopHold(key, false)));
@@ -327,7 +354,7 @@ function _cdBigBox() {
     const mid = _cdEl("div", "cd-bigmid");
     const arrow = (d, t) => { const a = _cdEl("button", "cd-bigarrow " + (d < 0 ? "prev" : "next"), t); a.type = "button"; a.setAttribute("aria-label", d < 0 ? "THE CARD BEFORE" : "THE NEXT CARD"); if (n < 2) a.disabled = true; else _cdClick(a, () => step(d)); return a; };
     mid.appendChild(arrow(-1, "◀"));
-    const cw = _cdEl("div", "cd-bigcard"), slab = _cdSlab(c, kd === "equip" && shopOwned(key) ? _cdStateOf(c) : ""); cw.appendChild(slab);
+    const cw = _cdEl("div", "cd-bigcard"), slab = _cdCard(c, kd === "equip" && shopOwned(key) ? _cdStateOf(c) : ""); cw.appendChild(slab);
     let x0 = null; cw.addEventListener("pointerdown", e => { x0 = e.clientX; }); cw.addEventListener("pointerup", e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (n > 1 && Math.abs(dx) > 40) step(dx < 0 ? 1 : -1); });   // (a swipe: left for the next)
     mid.appendChild(cw);
     const info = _cdEl("div", "cd-biginfo");
@@ -426,7 +453,7 @@ function _cdInfo(c) {
 // the stage: the selected card in full, changing form as it arrives, and its labels
 function _cdStageFill(stage, c) {
     if (!stage) return; stage.textContent = ""; if (!c) return;
-    const card = _cdSlab(c, _cdStateOf(c)); card.classList.add("feat"); stage.appendChild(card); stage.appendChild(_cdInfo(c));
+    const card = _cdCard(c, _cdStateOf(c)); card.classList.add("feat"); stage.appendChild(card); stage.appendChild(_cdInfo(c));
 }
 function _cdRailIndex(rail) { return (rail && rail._minis || []).findIndex(m => m._id === _cdSel); }
 // the rail's marks: the mini selected, where it is in the collection, the ends
@@ -556,7 +583,7 @@ function _cdRevealBox(rv) {
         const rare = equipRarityBars(c) === top, at = (k - (n - 1) / 2) * step, fresh = rv.fresh.indexOf(c.id) >= 0;
         if (rare) { const b = _cdEl("i", "cr-back"); b.style.setProperty("--x", at + "px"); b.style.setProperty("--c", _cdKindCol(c)); stage.appendChild(b); }   // (the light behind the rarest, under the row)
         const slot = _cdEl("div", "cr-slot" + (rare ? " rarest" : "")); slot.style.setProperty("--k", String(k)); slot.style.setProperty("--fx", (-at) + "px"); slot.setAttribute("data-id", c.id);
-        slot.appendChild(_cdSlab(c, ""));
+        slot.appendChild(_cdCard(c, ""));
         // (an ENERGY CARD: nothing under it but EQUIP NOW since build 2026-11-13o, the owner: "the energy should just have an equip now and no need for the text below the icon. The toxic energy is enough. And
         // equip now goes below the card"; it was ENERGY CARD · YOU HOLD n. What it does is on EQUIP NOW's pop-out)
         if (c.kind === "tactic") { slot.appendChild(_cdEl("div", "cd-worn cr-tag new", "TACTIC CARD · YOU OWN " + tacticOwned(c.tacticId))); slot.appendChild(_cdEl("div", "cd-worn cr-tag", "FOR YOUR DECKS · THE DECKS TAB")); row.appendChild(slot); return; }   // (a TACTIC CARD, step 5: owned for the run, built into a deck on the DECKS tab; nothing to wear)
@@ -836,7 +863,7 @@ function _cpRender(root) {
         const t = _cdEl("button", "cp-tile" + (worn ? " worn" : "") + (off ? " off" : "") + (c ? "" : " empty")); t.type = "button"; t.setAttribute("data-card", id || "");
         t.appendChild(_cdEl("span", "cp-nm", c ? c.name : "EMPTY"));   // (first: the tile reads as the card's name)
         const st = c ? (worn ? "WORN" : "") : cur ? "TAKE IT OFF" : ""; if (st) t.appendChild(_cdEl("span", "cp-st", st));
-        if (c) { t.appendChild(_cdChip(c, true)); t.appendChild(_cdSlab(c, "", true)); } else { const e = _cdEl("div", "cp-blank"); e.appendChild(_cdEl("span", null, "EMPTY")); t.appendChild(e); }   // (WORN is the tile's own mark: the card's face keeps no state line)
+        if (c) { t.appendChild(_cdChip(c, true)); t.appendChild(_cdCard(c, "")); } else { const e = _cdEl("div", "cp-blank"); e.appendChild(_cdEl("span", null, "EMPTY")); t.appendChild(e); }   // (WORN is the tile's own mark: the card's face keeps no state line)
         if (off) t.disabled = true; else _cdClick(t, () => { o.put(id); cardPickClose(); });
         rail.appendChild(t);
     };

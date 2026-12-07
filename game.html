@@ -919,6 +919,14 @@
     .fc-fx .fc-lead { color: #ffb067; font-weight: 800; }
     .fc-foot { left: 12px; right: 12px; bottom: 9px; height: 18px; display: flex; align-items: center; justify-content: space-between; gap: 6px; font: 700 10.5px/1 system-ui, -apple-system, sans-serif; letter-spacing: 0.06em; color: #9fb0d0; text-transform: uppercase; white-space: nowrap; }
     .fc-foot b { color: #fff; font-weight: 800; }
+    /* THE CARD FACE ON THE CARDS SCREENS (CARD-READABILITY.md §9 step 3, build 2026-11-17iv; the owner: "A: Flat"): js/cardsui.js _cdCard. Flat, the state a glow; an energy card's world in the picture's place */
+    :is(#cardsRoot, #cardPick) .cd-fcard .cd-art { perspective: none; }
+    :is(#cardsRoot, #cardPick) .cd-fcard .fc-art[class*="cat-c-"] { background: linear-gradient(180deg, rgba(8,12,26,0.3), rgba(8,12,26,0.62)), var(--tex, none) center 30% / cover no-repeat; }   /* its texture behind its symbol (THE 3D CARDS' textures, kept on the flat face) */
+    :is(#cardsRoot, #cardPick) .cd-fcard.en .fc-art { display: none; }
+    :is(#cardsRoot, #cardPick) .cd-fcard.en .fc-card > .cd-en { top: 31px; bottom: auto; height: 240px; }
+    #cardsRoot .cd-fcard.hand .fc-card { filter: drop-shadow(0 0 9px rgba(255,231,51,0.75)); }
+    #cardsRoot .cd-fcard.found .fc-card { filter: drop-shadow(0 0 8px rgba(25,230,193,0.7)); }
+    #cardsRoot .cd-fcard.locked .fc-card { opacity: 0.84; filter: saturate(0.35) brightness(0.8); }
     /* its state: taken into the run (LIT GOLD FROM BEHIND, build 2026-11-01l, the owner: "an illuminated background that is yellow, matching the purchased button color scheme": a gold light behind its picture, a gold glow
        round it and from behind its slab), found this run (a teal outline), locked (a dashed frame, its texture and its crystal dulled) */
     #cardsRoot .cd-card.hand .cd-face { outline: 2px solid var(--neo-gold); box-shadow: 0 0 22px rgba(255,231,51,0.6); }
@@ -1017,7 +1025,7 @@
     #cardsRoot .cr-row { position: relative; z-index: 1; display: flex; align-items: flex-end; gap: 24px; }
     #cardsRoot .cr-slot { position: relative; width: 250px; display: flex; flex-direction: column; align-items: center; animation: crRise 0.75s cubic-bezier(.2,.85,.3,1.12) both; animation-delay: calc(0.85s + var(--k, 0) * 0.5s); }
     #cardsRoot .cr-slot .cd-card { width: 236px; }
-    #cardsRoot .cr-tag { font: 800 11px monospace; letter-spacing: 0.06em; color: #8aa0c8; margin-top: -4px; } #cardsRoot .cr-tag.new { color: var(--neo-gold); text-shadow: 0 0 8px rgba(255,231,51,0.5); }
+    #cardsRoot .cr-tag { font: 800 11px monospace; letter-spacing: 0.06em; color: #8aa0c8; margin-top: 6px; line-height: 1.35; } #cardsRoot .cr-tag + .cr-tag { margin-top: 2px; } #cardsRoot .cr-tag.new { color: var(--neo-gold); text-shadow: 0 0 8px rgba(255,231,51,0.5); }
     #cardsRoot .cr-slot.rarest .cd-face { outline: 2px solid #fff6c8; box-shadow: 0 0 22px rgba(255,246,200,0.75), 0 0 46px color-mix(in srgb, var(--c) 70%, transparent); animation: crRareCard 0.6s var(--end, 3s) ease-out both; }
     #cardsRoot .cr-back { position: absolute; left: calc(50% + var(--x, 0px)); top: 47%; z-index: 0; width: 560px; height: 560px; margin: -280px 0 0 -280px; border-radius: 50%; pointer-events: none;
         background: radial-gradient(circle, rgba(255,250,225,0.95) 0%, color-mix(in srgb, var(--c, #ffe733) 70%, #fff6c8) 14%, color-mix(in srgb, var(--c, #ffe733) 45%, transparent) 34%, transparent 66%);

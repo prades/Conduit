@@ -72,20 +72,20 @@ const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(a
     var click = function(el){ if (el) el.dispatchEvent(new MouseEvent('click', { bubbles: true })); };
     var measureCards = function(sel){ return $$(sel || '#cardsRoot .cd-card:not(.cd-empty)').map(measureCard); }, pickMini = async function(n){ var m = $$('#cardsRoot .cd-rail .cd-mini').filter(function(x){ return x.querySelector('.cd-mn').textContent === n; })[0]; if (m) { click(m); await wait(60); } return !!m; };
     var measureCard = function(el){
-      var nm = el.querySelector('.cd-name'), c = Object.values(equipCards()).filter(function(x){ return nm && x.name === nm.textContent; })[0], face = el.querySelector('.cd-art > .cd-slab > .cd-face'), t = el.querySelector('.cd-tex'), g = el.querySelector('.cd-gem'), chip = el.querySelector('.cd-face > .cd-chip'), ar = el.querySelector('.cd-art').getBoundingClientRect(), cr = chip ? chip.getBoundingClientRect() : null;
-      var enGem = el.querySelector('.cd-face > .cd-en > img.ew-gem'), enMo = el.querySelector('.cd-face > .cd-en > .ew-w > .ew-mo'), elMatch = (el.className.match(/\\bel-([a-z]+)\\b/) || [, null])[1];   // (its world and its 3D gem: js/energygem.js)
-      var enName = (el.querySelector('.cd-name') || {}).textContent || '', elFromName = (enName.match(/^(FIRE|ELECTRIC|ICE|FLUX|CORE|TOXIC|BLOOM|WATER)\\s+ENERGY$/) || [,''])[1].toLowerCase().replace('bloom', 'blossom');   // (\\b and \\s: this is in a template string)
-      return { energy: /^ENERGY/.test((el.querySelector('.cd-kind') || {}).textContent || ''), enLayer: !!el.querySelector('.cd-face > .cd-en'), enWorld: Array.prototype.map.call(el.querySelectorAll('.cd-face > .cd-en > .ew-w > *'), function(x){ return x.className; }).join('|'), enGemSrc: enGem ? enGem.getAttribute('src') : '', enAnim: [enGem, enMo].map(function(x){ return x ? getComputedStyle(x).animationName : ''; }).join(' '), enState: [enGem, enMo].map(function(x){ return x ? getComputedStyle(x).animationPlayState : ''; }).join(' '), crystal: g ? getComputedStyle(g).display : '', enCls: el.classList.contains('en'), enEl: elMatch, cardEl: (c && c.el) ? c.el : (elFromName || null),
-        name: nm && nm.textContent, kind: c ? c.kind : null, match: c ? c.match : null, aura: c && c.aura ? c.aura.el : null, face: !!face, parts: ['.cd-tex', '.cd-frame', '.cd-top .cd-rar', '.cd-glow', '.cd-shadow', '.cd-gem', '.cd-holo.ghost', '.cd-holo:not(.ghost)', '.cd-emit.l', '.cd-emit.r', '.cd-back'].filter(function(s){ return !el.querySelector(s); }),
-        names: el.querySelectorAll('.cd-name').length, kinds: el.querySelectorAll('.cd-kind').length, texts: el.querySelectorAll('.cd-text').length, chips: el.querySelectorAll('.cd-chip').length, ghost: (el.querySelector('.cd-holo.ghost .cd-gn') || {}).textContent, ghostHidden: (el.querySelector('.cd-holo.ghost') || { getAttribute: function(){ return null; } }).getAttribute('aria-hidden'),
-        tex: art(t), gem: art(g), state: (el.querySelector('.cd-state') || {}).textContent || '', cls: el.className, chipAt: cr ? [Math.round((cr.left + cr.width / 2 - ar.left) / ar.width * 100), Math.round((cr.top + cr.height / 2 - ar.top) / ar.height * 100)] : null,
+      // (the flat card face since step 3 of the readability plan, the owner, 2026-12-07, "A: Flat": js/cardface.js; the texture behind its symbol and the species' emblem on its kind line kept from the 3D cards)
+      var fc = el.querySelector('.cd-art > .fc-card'), nmEl = el.querySelector('.fc-name'), nm = nmEl ? nmEl.textContent : null, c = Object.values(equipCards()).filter(function(x){ return nm && x.name === nm; })[0], fa = el.querySelector('.fc-art'), band = el.querySelector('.fc-band');
+      var enGem = el.querySelector('.fc-card > .cd-en > img.ew-gem'), enMo = el.querySelector('.fc-card > .cd-en > .ew-w > .ew-mo'), elMatch = (el.className.match(/\\bel-([a-z]+)\\b/) || [, null])[1];   // (its world and its 3D gem: js/energygem.js)
+      var elFromName = ((nm || '').match(/^(FIRE|ELECTRIC|ICE|FLUX|CORE|TOXIC|BLOOM|WATER)\\s+ENERGY$/) || [,''])[1].toLowerCase().replace('bloom', 'blossom');   // (\\b and \\s: this is in a template string)
+      return { energy: /^ENERGY/.test((el.querySelector('.fc-kind') || {}).textContent || ''), enLayer: !!el.querySelector('.fc-card > .cd-en'), enWorld: Array.prototype.map.call(el.querySelectorAll('.fc-card > .cd-en > .ew-w > *'), function(x){ return x.className; }).join('|'), enGemSrc: enGem ? enGem.getAttribute('src') : '', enAnim: [enGem, enMo].map(function(x){ return x ? getComputedStyle(x).animationName : ''; }).join(' '), enState: [enGem, enMo].map(function(x){ return x ? getComputedStyle(x).animationPlayState : ''; }).join(' '), crystal: fa ? getComputedStyle(fa).display : '', enCls: el.classList.contains('en'), enEl: elMatch, cardEl: (c && c.el) ? c.el : (elFromName || null),
+        name: nm, kind: c ? c.kind : null, match: c ? c.match : null, aura: c && c.aura ? c.aura.el : null, face: !!fc, parts: ['.fc-face', '.fc-art', '.fc-kind', '.fc-band', '.fc-name', '.fc-who', '.fc-fx', '.fc-foot', '.fc-frame'].filter(function(s){ return !el.querySelector(s); }),
+        names: el.querySelectorAll('.fc-name').length, kinds: el.querySelectorAll('.fc-kind').length, texts: el.querySelectorAll('.fc-fx').length, bands: el.querySelectorAll('.fc-band').length, flat: fc ? getComputedStyle(fc).transform : '', perspective: getComputedStyle(el.querySelector('.cd-art')).perspective,
+        tex: art(fa), texBg: fa ? getComputedStyle(fa).backgroundImage.indexOf('data:image/svg+xml') >= 0 : false, sym: !!el.querySelector('.fc-art .fc-sym > svg'), rar: el.querySelectorAll('.fc-rar i.on').length, state: ((band && band.querySelector('small')) || {}).textContent || '', cls: el.className,
         btns: Array.prototype.slice.call(el.closest('.cd-stage') ? document.querySelectorAll('#cardsRoot .cd-info .cd-btn') : el.querySelectorAll(':scope > .cd-btn')).map(function(b){ b.scrollIntoView({ block: 'center' }); return hit(b); }) };   // (the collection's card on its stage has its buttons beside it, with its labels)
     };
     out.cards = measureCards();   // the stage's card as the sheet opens (the rarest first: a Crystalline CLASS card)
     var picks = ['TEST · PLAYER A', 'TEST · SPINE-LEGGED', 'EMBER PLATING', 'KINDLING BAND']; out.picked = [];   // a PLAYER, a SUBCLASS, an ELEMENT card and a Mage's AURA (a class card), each on the stage
     for (var pi = 0; pi < picks.length; pi++) { if (await pickMini(picks[pi])) { out.picked.push(picks[pi]); out.cards = out.cards.concat(measureCards()); } }
-    var sl = $('#cardsRoot .cd-slab'), sa = $('#cardsRoot .cd-art');
-    out.tilt = { transform: getComputedStyle(sl).transform.slice(0, 9), style: getComputedStyle(sl).transformStyle, perspective: getComputedStyle(sa).perspective, sides: $$('#cardsRoot .cd-side').length };
+    out.slabs = $$('#cardsRoot .cd-slab').length;   // (no tilted slab on the cards screens since step 3 of the readability plan; the battle's fan keeps it till step 4)
     var body = $('#cardsRoot .cd-body'); out.overflow = { sw: body.scrollWidth, cw: body.clientWidth };
     click($$('#cardsRoot .cd-tab').filter(function(b){ return b.textContent.indexOf('SHOP') === 0; })[0]); await wait(200);
     out.shopCards = measureCards().length; out.cards = out.cards.concat(measureCards()); body = $('#cardsRoot .cd-body'); out.overflowShop = { sw: body.scrollWidth, cw: body.clientWidth };
@@ -256,10 +256,10 @@ function measure(w, h) {
             same(T.images.length, 39, 'pictures'); for (const [k, s] of T.images) { ok(s && s[0] > 0 && s[1] > 0, k + ' did not load'); if (/^c:/.test(k)) same(s.join('x'), '300x420', k); if (/^f:/.test(k)) same(s.join('x'), '300x175', k); }
             ok(T.css.sheet && T.css.rules >= 10, 'the page has no art classes: ' + JSON.stringify(T.css));
         });
-        await check('THE CARDS (the stage\'s, for a card of each kind; the SHOP\'s; a pack\'s reveal): each a tilted slab (a 3D transform under a perspective, one flat layer, no 3D edge) with its back, its face (the texture, the frame, the rarity, the chip, the crystal and its glow and shadow, the hologram and its shadow, the emitters); one name, kind and text each; the shadow\'s copy hidden from a reader', () => {
+        await check('THE CARDS (the stage\'s, for a card of each kind; the SHOP\'s; a pack\'s reveal): each the flat card face (step 3 of the readability plan, the owner, 2026-12-07, "A: Flat": no tilt, no perspective, no slab) with its art, kind, type band, name, who, effect, foot and frame; one name, kind, band and effect each', () => {
             same(T.picked.join('|'), 'TEST · PLAYER A|TEST · SPINE-LEGGED|EMBER PLATING|KINDLING BAND', 'the cards picked on the rail'); ok(T.shopCards >= 4, 'the SHOP\'s cards: ' + T.shopCards); same(T.revealCards, 8, 'the reveal\'s cards (its four and its four energy cards since step 5 of the Instinct battles)'); ok(T.cards.length >= 12, 'cards: ' + T.cards.length);
-            same(T.tilt.transform, 'matrix3d(', 'the tilt'); same(T.tilt.style, 'flat', 'one layer'); ok(T.tilt.perspective !== 'none', 'no perspective'); same(T.tilt.sides, 0, '3D edges');
-            for (const c of T.cards) { ok(c.face, c.name + ' has no face'); same(c.parts.join(), '', c.name + ' lacks'); same([c.names, c.kinds, c.texts, c.chips].join(), '1,1,1,1', c.name + '\'s name, kind, text and chip'); same(c.ghost, c.name, c.name + '\'s shadow'); same(c.ghostHidden, 'true', c.name + '\'s shadow is read out'); }
+            same(T.slabs, 0, 'a tilted slab on the cards screens');
+            for (const c of T.cards) { ok(c.face, c.name + ' has no face'); same(c.parts.join(), '', c.name + ' lacks'); same([c.names, c.kinds, c.bands, c.texts].join(), '1,1,1,1', c.name + '\'s name, kind, band and effect'); same(c.flat, 'none', c.name + ' is tilted'); same(c.perspective, 'none', c.name + ' is under a perspective'); }
         });
         await check('AN ENERGY CARD\'S WORLD AND ITS 3D GEM (build 2026-11-12q, the owner\'s "B world", replacing 2026-11-12n\'s SVG gems; js/energygem.js): every energy card has its element\'s world (its scene, its drifting motes, the storm\'s lightning) and its baked gem hovering over it in place of the card\'s crystal, and carries an el-<element> class to match; no other card does; the SHOP\'s energy cards under a reveal hold still, the reveal\'s move; every gem is a picture that loads', async () => {
             const en = T.cards.filter(c => c.energy), other = T.cards.filter(c => !c.energy), UP = ['fire', 'core', 'toxic'];
@@ -272,30 +272,28 @@ function measure(w, h) {
                 ok(new RegExp('^img/cards/energy_' + c.cardEl + '\\.(png|webp)(\\?v=[0-9a-f]+)?$').test(c.enGemSrc), c.name + '\'s gem is not its element\'s picture: ' + c.enGemSrc);
                 same(c.enAnim, 'ewHover ewDrift', c.name + '\'s gem does not hover or its motes do not drift');
                 same(c.enState, 'running running', c.name + ' holds still');
-                same(c.crystal, 'none', c.name + '\'s crystal shows over its gem');
+                same(c.crystal, 'none', c.name + '\'s symbol box shows over its gem');
             }
-            for (const c of other) { ok(!c.enLayer && !c.enCls, c.name + ' (not an energy card) has an energy layer'); if (!/\bitemed\b/.test(c.cls)) ok(c.crystal !== 'none', c.name + ' lost its crystal'); }
+            for (const c of other) { ok(!c.enLayer && !c.enCls, c.name + ' (not an energy card) has an energy layer'); ok(c.crystal !== 'none', c.name + ' lost its symbol box'); }
             ok(T.under.length >= 1 && T.under.every(st => /^paused paused (paused|-)$/.test(st)), 'the SHOP\'s energy cards under the reveal do not hold still: ' + JSON.stringify(T.under));
             ok(T.enGems.length >= 2 && T.enGems.every(g => g[1] > 0), 'an energy card\'s gem does not load: ' + JSON.stringify(T.enGems));
         });
-        await check('an element card wears its element\'s texture and the crystal, a class card its class\'s and the cube (an aura\'s in its element\'s colour), a species card its species\' texture and the crystal in its colour (Part 2), a Player card no texture and the crystal', () => {
-            const role = { brawler: 'brawler', sniper: 'mage', camper: 'technician' }, spCol = J('CARD_ART.species');
+        await check('an element card wears its element\'s texture behind its symbol, a class card its class\'s, a species card its species\' (Part 2), a Player card and a tactic card none (the flat face, step 3 of the readability plan: the textures kept from the 3D cards); every card but a test card shows its symbol', () => {
+            const role = { brawler: 'brawler', sniper: 'mage', camper: 'technician' };
             for (const c of T.cards) {
-                // (since build 2026-11-17fk every equip card shows its symbol on a plate, cai-<id>, in place of the crystal or the cube: js/cardicons.js; the owner, 2026-12-04, "update all the artwork"; a test card, with no symbol, keeps the crystal)
-                const sym = /^cai-/.test(c.gem) || /^cag-/.test(c.gem);
-                if (c.kind === 'element') { same(c.tex, 'cat-c-' + c.match, c.name); ok(sym, c.name + ' has no picture: ' + c.gem); }
-                else if (c.kind === 'class') { same(c.tex, 'cat-c-' + role[c.match], c.name); ok(/^cai-/.test(c.gem) || /^cac-/.test(c.gem), c.name + '\'s picture: ' + c.gem); }
-                else if (c.kind === 'subclass') { same(c.tex, 'cat-c-' + c.match, c.name); ok(sym, c.name + '\'s picture: ' + c.gem); }
-                else { same(c.tex, '', c.name + ' (' + c.kind + ') has a texture'); ok(sym, c.name + ' has no picture: ' + c.gem); }
+                if (c.energy) continue;   // (an energy card's world is its picture: the check above)
+                // (since build 2026-11-17fk every equip card shows its symbol, js/cardicons.js; the owner, 2026-12-04, "update all the artwork"; a test card has none)
+                const want = c.kind === 'element' || c.kind === 'subclass' ? 'cat-c-' + c.match : c.kind === 'class' ? 'cat-c-' + role[c.match] : '';
+                same(c.tex, want, c.name + ' (' + c.kind + ')\'s texture'); if (want) ok(c.texBg, c.name + '\'s texture is not drawn');
+                if (!/^TEST /.test(c.name || '')) ok(c.sym, c.name + ' has no symbol');
             }
             ok(T.cards.some(c => c.kind === 'element') && T.cards.some(c => c.kind === 'class' && !c.aura) && T.cards.some(c => c.aura) && T.cards.some(c => c.kind === 'player') && T.cards.some(c => c.kind === 'subclass'), 'not every kind was shown');
         });
-        await check('its state is written along its top (IN YOUR HAND, FOUND THIS RUN, LOCKED, or nothing), the rarity chip stands on its right edge (the right fifth of the card, its upper half), and its buttons are under it (beside it, for the collection\'s card on its stage) where a tap reaches them', () => {
+        await check('its state is written in its type band (IN YOUR HAND, FOUND THIS RUN, LOCKED, or nothing), its rarity is lit on its face (1 to 6; an energy card has none), and its buttons are under it (beside it, for the collection\'s card on its stage) where a tap reaches them', () => {
             const st = { hand: 'IN YOUR HAND', found: 'FOUND THIS RUN', locked: 'LOCKED' };
             for (const c of T.cards) {
                 const k = Object.keys(st).find(s => (' ' + c.cls + ' ').indexOf(' ' + s + ' ') >= 0); same(c.state, k ? st[k] : '', c.name + ' (' + c.cls + ')');
-                const enTab = (' ' + c.cls + ' ').indexOf(' en ') >= 0;   // (an energy card's chip is its ENERGY tab, wider, its middle further in: build 2026-11-13n)
-                ok(c.chipAt && c.chipAt[0] >= (enTab ? 65 : 80) && c.chipAt[0] <= 106 && c.chipAt[1] > 5 && c.chipAt[1] < 50, c.name + '\'s chip is at ' + JSON.stringify(c.chipAt) + ' (% of the card)');
+                if (c.energy) same(c.rar, 0, c.name + '\'s rarity'); else ok(c.rar >= 1 && c.rar <= 6, c.name + '\'s rarity: ' + c.rar);
                 for (const b of c.btns) ok(b, c.name + ': a button a tap does not reach');
             }
             ok(T.cards.some(c => c.btns.length), 'no buttons were checked'); ok(T.overflow.sw <= T.overflow.cw + 1, 'the sheet scrolls sideways: ' + JSON.stringify(T.overflow)); ok(T.overflowShop.sw <= T.overflowShop.cw + 1, 'the SHOP scrolls sideways: ' + JSON.stringify(T.overflowShop));
