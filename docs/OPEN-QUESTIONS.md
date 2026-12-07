@@ -663,6 +663,12 @@ Nothing market-related is open: the eight questions above were all answered. (Wh
 6. **The 2D game** (`?engine=2d`): the 3D game only (the agent's reading, provisional: the 2D game as it was, no combo word there either).
 7. **New, the agent's numbers** (provisional): the combo word's size and life, one word a combo a target every 20 frames, the flash's 40 frames, the looks' sizes and speeds.
 
+### 2-pt. The tactic playtest's readings (2026-12-06; `TACTIC-PLAYTEST.md` §5, `INSTINCT-BATTLES.md` §9.26): implemented in the working tree after `2026-11-17id`, the agent's, to confirm
+1. **CHARGE** counts a walk in the round before ("If it moved this round or the round before"), and **STALK**'s quarter more waits for the next round's hit: with one thing a turn neither card could ever fire as worded.
+2. **VIRULENCE**'s 3 turns are the 3 after its card's round.
+3. **A MODIFY card that would be wasted is refused** (not placed with a warning): on a follower whose turn is not an attack, or when its last thing that round would not be the attack the card is on.
+4. **The words:** "FOCUS IS ITS TURN", "SEEP IS ON ITS SECONDARY", the plate's tags (FOCUSED ×2...) and the banner's prompt ("FOCUSED: NEXT ATTACK ×2"), shown only while that follower has no order yet in the round.
+
 ### 2-next. The next one, and RESET (the owner, 2026-12-06: "it should automatically go to the next creature who's waiting for an order"; "a reset button [...] allowing you to redo what they do"; "a little refresh icon" at the plate's side; `INSTINCT-BATTLES.md` §9.19): built in `2026-11-17hx`, these the agent's, provisional
 1. **A follower with a second action point** (FAST, ADRENALINE, DOUBLE TIME, QUICK STEP): after its first order the fan moves on to one with no order yet, and comes back to it when every one has its order. Or should it stay on it until both are given?
 2. **The order of looking:** the next after the one ordered, round to the top (not always from the top of the squad).

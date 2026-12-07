@@ -2457,7 +2457,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             o.placed = [...(_cb.en.on.entries())].map(e => followers.indexOf(e[0]) + ':' + e[1].join()).join('|');
             return o; })()`);
         ok(/A BRAWLER'S CARD/.test(r.adrNo), 'ADRENALINE by the Mage: ' + r.adrNo); same(r.adr, 'true:1:false:0', 'ADRENALINE: a second action point, 1 fire + 2 paid');
-        same(r.two, 'true:true:2:0:true', 'two orders'); ok(/^false:QUILLSTONE · IT HAS ITS ORDER$/.test(r.three), 'a third refused: ' + r.three); same(r.back, 'true:1:true:false', 'one taken back: the point is back'); same(r.again, 'true:basic,move', 'and spent again');
+        same(r.two, 'true:true:2:0:true', 'two orders'); ok(/^false:QUILLSTONE · .+ IS ITS TURN$/.test(r.three), 'a third refused, naming its turn (FOCUS IS ITS TURN, the playtest: docs/TACTIC-PLAYTEST.md): ' + r.three); same(r.back, 'true:1:true:false', 'one taken back: the point is back'); same(r.again, 'true:basic,move', 'and spent again');
         same(r.dt, 'true:1', 'DOUBLE TIME on the Mage'); same(r.gTwo, 'true:true:2', 'two orders for the Mage'); same(r.cur, true, 'the Technician is the one still to order'); same(r.handLeft, 'cover/fire,ice', 'COVER and the two energy cards still in the hand');
         same(r.seq, '0,0,1,1,2', 'the play-out: the Brawler twice, the Mage twice, the Technician'); same(r.after, '2:1:adrenaline,cover,double_time:1:1+true:0:0', 'round 2: COVER discarded with the hand (the two played before it), the two energy cards left each attached to the one with the least energy (the owner, 2026-12-05): one of another element lapsed, one kept (used: one), one of each drawn, the second action points gone');
         ok(/fire/.test(r.placed), "rule 9's card on the highest level: " + r.placed);
@@ -2528,7 +2528,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.merge, 'HEAVY BLOW+HEAVY BLOW:2.25:2:0', 'two on one attack: multiplied (1.5 × 1.5), pushes added');
         ok(/^true:move/.test(r.order), 'its Secondary ordered: ' + r.order);
         same(r.act1, 'true:true:2', 'FOCUS, an ACTION card: placed, and the Mage\'s one thing');
-        ok(/^false:THUNDERHEAD · IT HAS ITS ORDER:true$/.test(r.act2), 'a second ACTION card refused, kept in the hand: ' + r.act2);
+        ok(/^false:THUNDERHEAD · FOCUS IS ITS TURN:true$/.test(r.act2), 'a second ACTION card refused, kept in the hand, the line naming its turn: ' + r.act2);
         same(r.basicNo, 'false:0', 'and its attack refused');
         same(r.back, 'true:false:true', 'FOCUS taken back: the turn its own again, the card in the hand');
         same(r.then, 'true:1', 'then its attack');
@@ -2552,7 +2552,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
               o.branded = st0 !== st1; o.form = f.evolved; o.spent = !f._cbBrand + ':' + !f._cbPerfect; o.next = cardBattleGuard(f, a, 40); }
             return o; })()`);
         same(r.costs, '0,1,2', 'free, 1 energy, 2 energy'); same(r.rar, 'refined', 'ELEMENTAL BLOCK\'s rarity by its cost'); same(r.icon, true, 'it has a symbol');
-        same(r.pb, true, 'PERFECT BLOCK played (by a ' + r.role + ')'); same(r.pbState, 'true:true:true:3', 'braced, perfect, its action spent; free on a Technician, its class (2026-12-06: it cost 1)'); same(r.second, false, 'a second block card: its action is spent'); ok(/HAS ITS ORDER/.test(r.secondSay), 'said so: ' + r.secondSay); same(r.end, true, 'the turn can be ended with only a block card played');
+        same(r.pb, true, 'PERFECT BLOCK played (by a ' + r.role + ')'); same(r.pbState, 'true:true:true:3', 'braced, perfect, its action spent; free on a Technician, its class (2026-12-06: it cost 1)'); same(r.second, false, 'a second block card: its action is spent'); ok(/PERFECT BLOCK IS ITS TURN$/.test(r.secondSay), 'said so: ' + r.secondSay); same(r.end, true, 'the turn can be ended with only a block card played');
         same(r.eb, true, 'ELEMENTAL BLOCK played'); same(r.ebState, 'true:true:true:true:0', 'braced, perfect, branded, its action spent, 2 energy paid'); same(r.first, 0, 'the first blow does nothing'); same(r.branded, true, 'and the one who struck takes the blocker\'s status (' + r.form + ')'); same(r.spent, 'true:true', 'once'); same(r.next, 40, 'cardBattleGuard leaves the next blow to the block\'s half');
     });
 
@@ -2649,7 +2649,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
               const far = { x: f.x + 6, y: f.y }; _cb.slots.set(far, { x: f.x + 6, y: f.y }); o.smokeOk = _cbSmokeOk(far, f) + ':' + _cbSmokeOk(a, g); _cb.slots.delete(far); _cbBlockClear(true); o.smokeOff = !f._cbSmoke; }
             o.N = N; return o; })()`);
         ok(/^true:fire:true:true:1:true$/.test(r.kindle), 'KINDLE: one fire energy on the fire follower, its action point spent, counted as made: ' + r.kindle);
-        ok(/^false:.*IT HAS ITS ORDER$/.test(r.kindleTwice), 'a second KINDLE on it: ' + r.kindleTwice); ok(/^false:.*NO ELEMENT OF ITS OWN$/.test(r.noEl), 'KINDLE on one with no element: ' + r.noEl);
+        ok(/^false:.*KINDLE IS ITS TURN$/.test(r.kindleTwice), 'a second KINDLE on it: ' + r.kindleTwice); ok(/^false:.*NO ELEMENT OF ITS OWN$/.test(r.noEl), 'KINDLE on one with no element: ' + r.noEl);
         same(r.conduit, 'true:1:2', 'CONDUIT: 1 paid, 2 moved to the ally with the least'); same(r.field, 'true:true:true', 'JOLT (was JOLT): GLITCHED a turn within 2 hexes'); same(r.unmade, '1:0', 'made energy is not shuffled into the deck (one card fewer back than were used)');
         same(r.cap, 'true:2:true:1', 'CAPACITOR: 2 drawn, its next Secondary 1 less'); same(r.capPaid.split(':').slice(0, 2).join(':'), '0:true', 'spent by the Secondary ordered: its full cost again after'); same(r.capBack.split(':')[0], '1', 'the order taken back: the 1 less is its own again');
         same(r.swap, 'true:true', 'SWAP: it and the nearest ally traded hexes'); same(r.smoke, 'true:true:true', 'SMOKE STEP: pushed 2 hexes, in smoke'); same(r.smokeOk, 'false:true', 'an enemy far off cannot target it; one beside the unsmoked can'); same(r.smokeOff, true, 'gone at its next turn');
@@ -2838,7 +2838,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.retired, 'true:false', 'the repair kit retired in the Instinct game, nothing else'); same(r.sweep, '2:50:{}', 'two in the bag sold for 25 shards each'); same(r.add, 0, 'none can be added'); same(r.offRetired, false, 'the deck off: the kit as before');
         same(r.slow, 'SLOWED:0', 'a slowed enemy loses its turn and the slow is spent');
         same(r.cap, '5:0:5', 'Instinct stops at level 5: nothing past it'); same(r.ap, 1, 'level 5: the squad\'s action point at the round\'s start');
-        same(r.one, 'true:true:0:1', 'one follower takes a second order from it'); ok(/^true:false:.*IT HAS ITS ORDER$/.test(r.gNo), 'used: another cannot: ' + r.gNo);
+        same(r.one, 'true:true:0:1', 'one follower takes a second order from it'); ok(/^true:false:.* IS ITS TURN$/.test(r.gNo), 'used: another cannot: ' + r.gNo);
         same(r.back, 'true:1:0', 'taken back: the point back to the squad'); same(r.gTwo, 'true:0', 'and another takes it');
         same(r.home, true, 'the whole squad down: the cube by the Crystal'); same(r.ended, true, 'the battle over'); same(r.homeOff, false, 'the deck off: the game\'s own fall as before');
         const fan = rd('js/cardfan.js'), el = rd('js/elements.js'), sv = rd('js/facilitysave.js'), ch = rd('js/chests.js');
@@ -2846,6 +2846,50 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(/lifetimeKills = Math\.max\(0, d\.kills \| 0\);\n\s*if \(typeof itemRetiredSweep === "function"\) itemRetiredSweep\(\);/.test(sv), 'a save is swept after its shards are back'); ok(/itemRetired\(e\[0\]\)/.test(ch), 'no chest holds a retired item');
     });
 
+    group('THE PLAYTEST (docs/TACTIC-PLAYTEST.md; the owner, 2026-12-06: "it should be more clear that an action card takes up the entire action, and then the next, you make sure that the next turn the user is aware of the charged effect on their follower so that they can use it successfully")');
+    run(`globalThis.__pt = (hand) => { const r = __tc(hand); CARD_BATTLE.showAll = true; const all = ['fire', 'electric', 'ice', 'flux', 'core', 'blossom', 'toxic', 'water']; r.fill = () => { for (const u of followers) __enSet(u, all.concat(all, [u.element, u.element, u.element])); }; r.fill();
+            r.log = []; const o = cardBattleHurt, rnd = Math.random; Math.random = () => 0.37; r.undo = () => { cardBattleHurt = o; Math.random = rnd; };   /* (the dice held still: a hit's spread and a miss would blur the ratios) */ cardBattleHurt = function (t, s, d) { r.log.push({ t, s, d, n: _cb.round }); return o.apply(this, arguments); };
+            r.dmg = (u, n) => r.log.filter(e => e.s === u && e.t === r.a && e.n === n).reduce((k, e) => k + e.d, 0);
+            r.rest = (u) => { for (const v of followers) if (v !== u && !_cb.acted.has(v)) cardBattlePlay(v, 'basic', null, r.a); };
+            r.round = () => { cardBattleEndTurn(); __playOut(); const n0 = _cb.round; for (let i = 0; i < 8000 && cardBattleActive(); i++) { const T = _cb.turn; if (T && T.who === 'pick') { instinctPick('tactic'); continue; } if (T && T.who === 'you' && _cb.round > n0) break; __live(1); } _cb.tc.hand = []; r.fill(); };
+            return r; };`);
+    check('FOCUS, an ACTION card, is its follower\'s whole turn: a basic hit, a MOVE or a MODIFY card on it the same round is refused with "FOCUS IS ITS TURN" (the card kept in the hand); FOCUS waits into the next round, where its plate\'s tag reads FOCUSED ×2 and, shown in your planning, the banner says what it will do; its basic hit then does twice a plain one, said in the log, and FOCUS is spent', () => {
+        const r = J(`(function(){ const o = {}; const P = __pt(['focus', 'seep']), { f, g, h, a } = P;
+            o.focus = cardBattlePlay(g, 'chance', 'focus', null); o.basic = cardBattlePlay(g, 'basic', null, a) + ':' + _cb.say.text;
+            const hx = cardHexNb(_cbSq(g)[0], _cbSq(g)[1]).find(([x, y]) => _cbStepPath(g, x, y)); o.walk = cardBattlePlay(g, 'walk', null, { x: hx[0], y: hx[1], tile: true }) + ':' + _cb.say.text;
+            o.seep = cardBattlePlay(g, 'chance', 'seep', a) + ':' + _cb.say.text + ':' + (_cb.tc.hand.indexOf('seep') >= 0) + ':' + cardBattleCards(g).find(c => c.id === 'seep').why;
+            P.rest(g); P.round(); o.kept = g._cbFocus + ':' + _cb.round; o.tags = cardBattleCharged(g).map(t => t.tag).join(); _cb.popPick = g; _cb.say = null; cardBattleScreen(); o.banner = _cbEls.turn.textContent;
+            cardBattlePlay(g, 'basic', null, a); P.rest(g); P.round(); const two = P.dmg(g, 2); o.spent = g._cbFocus + ':' + cardBattleCharged(g).length; o.log = (_cb.log || []).map(e => e.text || e).filter(t => /FOCUSED/.test(String(t))).length;
+            cardBattlePlay(g, 'basic', null, a); P.rest(g); P.round(); o.ratio = +(two / P.dmg(g, 3)).toFixed(2); P.undo(); return o; })()`);
+        same(r.focus, true, 'FOCUS placed'); same(r.basic, 'false:THUNDERHEAD · FOCUS IS ITS TURN', 'a basic hit refused, said so'); same(r.walk, 'false:THUNDERHEAD · FOCUS IS ITS TURN', 'a MOVE refused');
+        same(r.seep, 'false:THUNDERHEAD · FOCUS IS ITS TURN:true:FOCUS IS ITS TURN', 'a MODIFY card refused (it would be wasted), kept in the hand, its card says why');
+        same(r.kept, '2:2', 'FOCUS waits into the next round'); same(r.tags, 'FOCUSED ×2', 'its plate\'s tag'); same(r.banner, 'THUNDERHEAD · FOCUSED: NEXT ATTACK ×2', 'the prompt when it is shown in your planning');
+        same(r.ratio, 2, 'its basic hit: twice a plain one'); same(r.spent, '0:0', 'FOCUS spent by it'); ok(r.log >= 1, 'the log says FOCUSED');
+    });
+    check('a MODIFY card waits on the attack it was put on: the follower\'s last thing that round must be that attack (a basic hit, a block, an ACTION card or a MOVE refused: "SEEP IS ON ITS SECONDARY", "HEAVY BLOW IS ON ITS BASIC HIT"), and its attack is then ordered; an attack ordered first refuses an ACTION card after it, by name', () => {
+        const r = J(`(function(){ const o = {}; { const P = __pt(['seep']), { f, a } = P; const mv = evoMoveIds(followerMoveDef(f))[0]; o.sec = cardBattleModify(f, 'seep', 'move') + ':' + cardBattlePlay(f, 'basic', null, a) + ':' + _cb.say.text + ':' + cardBattlePlay(f, 'move', mv, a); P.undo(); }
+            { const P = __pt(['heavy_blow', 'block', 'linger']), { f, a } = P; o.hb = cardBattleModify(f, 'heavy_blow', 'basic') + ':' + cardBattlePlay(f, 'block', null, null) + ':' + _cb.say.text + ':' + cardBattlePlay(f, 'chance', 'linger', a) + ':' + cardBattleCards(f).find(c => c.id === 'linger').why + ':' + cardBattlePlay(f, 'basic', null, a); P.undo(); }
+            { const P = __pt(['focus']), { f, a } = P; o.first = cardBattlePlay(f, 'basic', null, a) + ':' + cardBattlePlay(f, 'chance', 'focus', null) + ':' + _cb.say.text; P.undo(); }
+            { const P = __pt(['adrenaline', 'seep']), { f, a } = P; o.twice = cardBattlePlay(f, 'chance', 'adrenaline', null) + ':' + cardBattleModify(f, 'seep', 'move') + ':' + cardBattlePlay(f, 'basic', null, a) + ':' + cardBattlePlay(f, 'basic', null, a); P.undo(); }
+            return o; })()`);
+        same(r.sec, 'true:false:QUILLSTONE · SEEP IS ON ITS SECONDARY:true', 'SEEP on its Secondary: a basic hit refused, the Secondary taken');
+        same(r.hb, 'true:false:QUILLSTONE · HEAVY BLOW IS ON ITS BASIC HIT:false:HEAVY BLOW IS ON ITS BASIC HIT:true', 'HEAVY BLOW on its basic hit: a block and an ACTION card refused (the card says why), the basic hit taken');
+        same(r.first, 'true:false:QUILLSTONE · BASIC ATTACK IS ITS TURN', 'its attack ordered first: FOCUS refused by name');
+        same(r.twice, 'true:true:true:false', 'with ADRENALINE a first order may be another attack; its last must be the Secondary SEEP waits on');
+    });
+    check('the cards whose effect waits for a later turn, played over the rounds: TAG TEAM on a FOCUSED follower counts both (×3, it was ×2); VIRULENCE poisons with the follower\'s hits in the three rounds after its card (it was two); CHARGE counts a walk in the round before (one thing a turn: it never could); STALK\'s quarter more lands on the next round\'s basic hit (it never could); CAPACITOR\'s discount waits into the next round; each says so on its plate', () => {
+        const r = J(`(function(){ const o = {}; { const P = __pt(['focus']), { f, g, h, a } = P; cardBattlePlay(g, 'chance', 'focus', null); P.rest(g); P.round(); _cb.tc.hand = ['tag_team']; cardBattlePlay(f, 'chance', 'tag_team', a); cardBattlePlay(g, 'basic', null, a); cardBattlePlay(h, 'basic', null, a); P.round(); const x = P.dmg(g, 2); cardBattlePlay(g, 'basic', null, a); P.rest(g); P.round(); o.tag = +(x / P.dmg(g, 3)).toFixed(2); P.undo(); }
+            { const P = __pt(['virulence']), { f, a } = P; cardBattlePlay(f, 'chance', 'virulence', null); P.rest(f); P.round(); o.virTag = cardBattleCharged(f).map(t => t.tag).join(); const seen = []; for (let k = 0; k < 4; k++) { a.toxicWeakened = 0; cardBattlePlay(f, 'basic', null, a); P.rest(f); P.round(); seen.push(a.toxicWeakened > 0 ? 'P' : '-'); } o.vir = seen.join(''); P.undo(); }
+            { const P = __pt([]), { f, a } = P; f._cbMovedRound = 0; const hx = cardHexNb(_cbSq(f)[0], _cbSq(f)[1]).find(([x, y]) => _cbStepPath(f, x, y)); o.walk = cardBattlePlay(f, 'walk', null, { x: hx[0], y: hx[1], tile: true }); P.rest(f); P.round(); __nextTo(f, a); _cb.tc.hand = ['charge'];   /* (back beside it: only the walk's round is read) */ o.charge = cardBattlePlay(f, 'chance', 'charge', a); P.rest(f); P.round(); const x = P.dmg(f, 2); cardBattlePlay(f, 'basic', null, a); P.rest(f); P.round(); cardBattlePlay(f, 'basic', null, a); P.rest(f); P.round(); o.ch = +(x / P.dmg(f, 4)).toFixed(2); P.undo(); }
+            { const P = __pt(['stalk']), { f, a } = P; o.stalk = cardBattlePlay(f, 'chance', 'stalk', a) + ':' + cardBattlePlay(f, 'basic', null, a); P.rest(f); P.round(); o.stTag = cardBattleCharged(f).map(t => t.tag).join() + ':' + cardBattleStateMarks().some(m => m.u === f && m.kind === 'aura'); cardBattlePlay(f, 'basic', null, a); P.rest(f); P.round(); const x = P.dmg(f, 2); cardBattlePlay(f, 'basic', null, a); P.rest(f); P.round(); o.st = +(x / P.dmg(f, 3)).toFixed(2); P.undo(); }
+            { const P = __pt(['capacitor']), { f, g, a } = P; _cb.en.pool = ['fire', 'ice', 'water', 'core']; cardBattlePlay(g, 'chance', 'capacitor', null); P.rest(g); P.round(); const mv = evoMoveIds(followerMoveDef(g))[0]; o.cap = (ENERGY_COSTS[g.evolved][0] - cardBattleCost(g, 'move', mv)) + ':' + cardBattleCharged(g).map(t => t.tag).join() + ':' + cardBattleChargedLine(g); P.undo(); }
+            return o; })()`);
+        same(r.tag, 3, 'TAG TEAM on a FOCUSED one: ×2 and half again'); same(r.vir, 'PPP-', 'VIRULENCE: three rounds of poisoning hits after its card'); same(r.virTag, 'VIRULENT 3', 'its tag');
+        same(r.walk, true, 'a walk in round 1'); same(r.charge, true, 'CHARGE in round 2'); same(r.ch, 1.5, 'CHARGE: half again for last round\'s walk');
+        same(r.stalk, 'true:false', 'STALK is its turn'); same(r.stTag, 'STALKING ×1.25:true', 'its tag and its aura in the next round'); same(r.st, 1.25, 'STALK: a quarter more on the next round\'s hit');
+        same(r.cap, '1:SECONDARY −1:CHARGED: NEXT SECONDARY −1 ENERGY', 'CAPACITOR: 1 less next round, said on its plate and in the prompt');
+        const fan = rd('js/cardfan.js'); ok(/cardBattleCharged\(f\)/.test(fan) && /cf-tag/.test(fan), 'the fan\'s plate draws the tags (js/cardfan.js _cfPlate)');
+    });
     console.log(failures ? `\n${failures} FAILING\n` : '\nall passing\n');
     process.exit(failures ? 1 : 0);
 })();

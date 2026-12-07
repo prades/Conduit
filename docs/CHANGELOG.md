@@ -4,11 +4,19 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-06
 
-### Build `2026-11-17ij` · branch `claude/zen-cerf-3m8mq5` · THE EFFECT CHANCES: primary 15%, Ultimate 25%
+### Build `2026-11-17im` (first stamped `ij`, then merged over main's `il`) · branch `claude/zen-cerf-3m8mq5` · THE EFFECT CHANCES: primary 15%, Ultimate 25%
 - **The ask** (the owner, 2026-12-06, `INSTINCT-BATTLES.md` §9.23 item 10): "It should be that basic 15 or 25% chance"; "Primary 15%, Ultimate 25%"; "Same basic chance as all".
 - **What it does, in a card battle:** a primary attack's own status (stun, slow, poison, blind, glitch, burn, soak) lands on 15% of its hits, for every form (before: 25%; the SUNDEW's poison every hit and the FROST MAW's slow half the time are gone in a battle); the basic card says "15% chance". An Ultimate's own effects on each enemy land 25% of the time, rolled once for each enemy for the cast (what it leaves on the field shares the roll); its damage, pushes and pulls always land, and a MODIFY card's status on it is not rolled. The robots' forms' everyday hit on yours: 15% too (HOUSE EDGE still takes its 25 points off).
 - **Not changed:** the real-time fights (`?engine=2d`, and the rooms the 3D view has not built) keep their odds.
 - `js/cardbattle.js` (`CARD_BATTLE.chances`), `js/combat.js` (`primaryStatusOdds`), `js/cardults.js`, `js/cardshapes.js`, `tools/catalog.js` (the catalog's "STATUS ON A HIT" says the card battles' 15%); `tests/cardbattle.js` ("THE EFFECT CHANCES").
+
+### Build `2026-11-17il` · branch `claude/start-game-project-HSh7Z` · the tactic cards playtested: an ACTION card is the whole turn, nothing wasted, what waits is shown
+- **The ask** (the owner, after playing): "it should be more clear that an action card takes up the entire action, and then the next, you make sure that the next turn the user is aware of the charged effect on their follower so that they can use it successfully" (`docs/TACTIC-PLAYTEST.md`, `INSTINCT-BATTLES.md` §9.26).
+- **The playtest:** every tactic card and BLOCK over two rounds, and five interactions: 63 scenarios, 9 failing before, all passing after. FOCUS worked; nothing showed it, and a MODIFY card could be wasted on a follower whose turn was already taken.
+- **Fixed:** TAG TEAM and FOCUS both count (×3); VIRULENCE's 3 turns are the 3 after its round; CHARGE counts a walk the round before ("If it moved this round or the round before"); STALK's bonus lands on the next round's hit; a MODIFY card that would be wasted is refused and stays in the hand; a refusal names the turn taken ("FOCUS IS ITS TURN").
+- **Shown:** a tag on the follower's plate for what waits on it (gold: FOCUSED ×2, STALKING ×1.25, SECONDARY −1, VIRULENT 3, BRACED; cyan for this round's), and the banner next round when its turn comes ("MAGE · FOCUSED: NEXT ATTACK ×2").
+- **The agent's readings to confirm** (`OPEN-QUESTIONS.md`): CHARGE's and STALK's waits and words; VIRULENCE's count; refusing rather than warning; the tags' words.
+- **Verified:** `tests/cardbattle.js` (three new checks); the full run before main's `ih` was merged (145 of 146, the new STALK check made steady since); after the merge, the full run again. **Not verified:** an iPad.
 
 ### Build `2026-11-17ih` · branch `claude/zen-cerf-3m8mq5` · `if` and `ig` together
 - The Secondaries as spread attacks (`2026-11-17ie`, `if`, below) merged with the Gambler's class options (`2026-11-17ig`, below); nothing else changed.
