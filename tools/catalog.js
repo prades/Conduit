@@ -34,7 +34,7 @@ async function collect() {
         const strip = s => String(s || "").replace(/\\s*When it is fully charged[^]*$/, "").trim();
         const infoOf = (I, name) => I && I.attacks ? I.attacks.find(a => a && typeof a.h === "string" && a.h.indexOf("\\u00b7 " + name) > 0 && !a.choices) : null;
         const sec = f => Math.round(f / 60 * 100) / 100 + " s";
-        const out = { build: BUILD_VERSION, level: SHOWCASE.level, statusChance: PRIMARY_STATUS_CHANCE, elements: ELEMENTS.filter(e => energyElementOk(e.id)).map(e => ({ id: e.id, label: String(e.label || e.id).toUpperCase(), color: e.color })), entries: [] };
+        const out = { build: BUILD_VERSION, level: SHOWCASE.level, statusChance: CARD_BATTLE.chances.primary, elements: ELEMENTS.filter(e => energyElementOk(e.id)).map(e => ({ id: e.id, label: String(e.label || e.id).toUpperCase(), color: e.color })), entries: [] };
         for (const e of showcaseSubjects()) {
             const E = { id: e.id, kind: e.kind, name: e.name, element: e.element || null, elements: e.elements || null, level: e.level, levels: e.levels || null, stats: [], types: [], plays: [], weak: null, notes: [] };
             if (e.kind === "form" || e.kind === "young") {
@@ -48,7 +48,7 @@ async function collect() {
                 if (fam) E.types.push(["FAMILY", sub(fam)]);
                 E.types.push(["EVERYDAY TYPE", L(dmgFormType(f, "main"))]);
                 if (d && DMG_FORM[dmgFormId(f)]) { const T = DMG_FORM[dmgFormId(f)]; if (T.alt) E.types.push(["SECOND ATTACK TYPE", L(T.alt)]); if (T.extra) E.types.push(["EXTRA ATTACK TYPE", L(T.extra)]); }
-                E.types.push(["STATUS ON A HIT", st ? String(st).toUpperCase() + " (" + Math.round(PRIMARY_STATUS_CHANCE * 100) + "% OF HITS)" : "NONE"]);
+                E.types.push(["STATUS ON A HIT", st ? String(st).toUpperCase() + " (" + Math.round(primaryStatusOdds(f, true) * 100) + "% OF HITS IN A CARD BATTLE)" : "NONE"]);
                 E.weak = row(fam ? dmgRow(f) : null);
                 for (const p of showcasePlays()) {
                     const kind = p.id.split(":")[0], c = cards.find(x => x.kind === kind && (kind !== "move" || x.id === p.id.split(":")[1]));

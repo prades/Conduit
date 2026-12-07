@@ -164,12 +164,18 @@ function statusComboSay(t, id, v) {
 }
 // the flashes now (the 3D view's, view3d/gamemap.js): the ones of the last STATUS_COMBO.flash frames
 function statusComboNow() { const f = typeof frame !== "undefined" ? frame : 0; let i = 0; while (i < statusComboFlashes.length) { const q = statusComboFlashes[i]; if (f - q.at > STATUS_COMBO.flash || q.at > f || !q.u || q.u.dead) statusComboFlashes.splice(i, 1); else i++; } return statusComboFlashes; }
+// its chance a hit: in a card battle the battles' own for every form (js/cardbattle.js CARD_BATTLE.chances.primary; the owner, 2026-12-06: "Primary 15%", "Same basic chance as all"); else the form's
+// own (PRIMARY_STATUS_ODDS) or the usual. (battle: true, a card's words, js/cardshapes.js)
+function primaryStatusOdds(f, battle) {
+    const C = typeof CARD_BATTLE !== "undefined" ? CARD_BATTLE.chances : null; if (C && (battle || (typeof cardBattleActive === "function" && cardBattleActive()))) return C.primary;
+    const id = typeof dmgFormId === "function" ? dmgFormId(f) : (f && f.evolved); return PRIMARY_STATUS_ODDS[id] !== undefined ? PRIMARY_STATUS_ODDS[id] : PRIMARY_STATUS_CHANCE;
+}
 function primaryStatusOf(f) { const id = typeof dmgFormId === "function" ? dmgFormId(f) : (f && f.evolved); return id ? (PRIMARY_STATUS[id] || null) : null; }
 function primaryStatusOnHit(src, t, rnd) {   // called by applyDamage for a hit of `which` "main" from a follower of yours that landed (rnd: a draw, for tests); or of a robot's form on one of yours
     const rival = typeof isRivalFollower === "function" && isRivalFollower(src);   // (A ROBOT'S FORM, js/circuit.js: its status on one of yours, where the status's own function lets it take on a follower)
     if (!src || !src.isFollower || !(src.team === "green" || rival) || !t || t.dead || !(t.health > 0) || (rival ? t.team !== "green" : t.team === "green") || t.isClone) return null;
     const kind = primaryStatusOf(src); if (!kind) return null;
-    { const id = typeof dmgFormId === "function" ? dmgFormId(src) : src.evolved, odds = (PRIMARY_STATUS_ODDS[id] !== undefined ? PRIMARY_STATUS_ODDS[id] : PRIMARY_STATUS_CHANCE) - (rival && typeof cubeFoeRollCut === "function" ? cubeFoeRollCut(src) : 0); if (((rnd || Math.random)()) >= odds) return null; }   // (HOUSE EDGE, the Gambler's option: a robot's form's roll less likely this round, js/cubeoptions.js)
+    { const odds = primaryStatusOdds(src) - (rival && typeof cubeFoeRollCut === "function" ? cubeFoeRollCut(src) : 0); if (((rnd || Math.random)()) >= odds) return null; }   // (HOUSE EDGE, the Gambler's option: a robot's form's roll less likely this round, js/cubeoptions.js)
     const fx = PRIMARY_STATUS_FX[kind], boss = !!(t.bossId || t.bossName || t.isBoss); let fresh = false;
     if (kind === "stun") { if (boss) return null; fresh = applyStun(t, fx.frames); }
     else if (kind === "blind") { if (boss) return null; fresh = !(t.blinded > 0); t.blinded = Math.max(t.blinded || 0, fx.frames); if (fresh && typeof instinctStatus === "function") instinctStatus(t, "blind"); }
