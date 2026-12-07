@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-07
 
-### Build `2026-11-17it` (first stamped `ip` over main's `io`, then merged over main's `is`) · branch `claude/start-game-project-HSh7Z` · RESONANCE: the Mages' seven; THE UNDERGROUND in place of the Sewers
+### Build `2026-11-17iv` (first stamped `ip` over main's `io`, then `it` over main's `is` on its branch, then merged over main's `it`, the liquid border) · branch `claude/start-game-project-HSh7Z` · RESONANCE: the Mages' seven; THE UNDERGROUND in place of the Sewers
 - **The ask** (the owner, 2026-12-06/07): "I just want resonance cards"; "Push I want resonance now"; "The 7 Mage ones now"; "Starter deck + packs"; "Any, Mage cheaper" (`FIELD-SPELLS-DRAFT.md`, its As built; `INSTINCT-BATTLES.md` §9.28).
 - **What it does, in a card battle:** a new card type, RESONANCE (a cyan band), beside MODIFY, ACTION and ACT TWICE. Its effect lasts the whole battle, for both sides; one on the field at a time, a new one replaces it; playing one is the follower's turn. EMBER FORGE (fire attacks +35%, not a Brawler's), STATIC FIELD (Secondaries −1), FROSTED GROUND (block cards −1), WARP FIELD (ACTION cards −1), MIASMA (toxic cards −1), GREENHOUSE (heals +35%), RIPTIDE CURRENT (push and pull cards −1). A Mage pays 2 of the element; any other class 3 (one of any). A banner under the Instinct strip names the one on the field.
 - **Where they come from:** WARP FIELD in the starting tactic cards (provisional); all seven in Pack 1 and Series 2 at Refined, singles in the card shop, rated by the card market. The resonance STATIC FIELD is `res_static_field`; the JOLT tactic card keeps `static_field`.
@@ -13,6 +13,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The old sewer quest is put away** (its rooms gone): not on the plate, nothing in it marked; what a save earned from it stays. **What only the purification opened is open from the start** (the owner: "Open from the start"; `js/quests.js` `purifyOpen`): the arena's ant tanks, Booster Pack 2, BLOOM's cards and breeding, Side Quest's toxic and BLOOM Player cards (he is in the Lounge from the start) and the ant raids. The conversion apparatus stood in the old Sewers and has no place now (open). The agent's readings (each culvert its own level, a charge each change, 3 a visit, the spots of the entrance and the subway door) in `OPEN-QUESTIONS.md`.
 - **Verified (THE UNDERGROUND):** `tests/underground.js` (new: the map, the way down, the names, the water and charges, the saves, the quest put away, the 3D view's hex tiles), five suites moved to the new map, the old Sewers' suites on `?oldsewers`; the full run (below). **Not verified:** an iPad; rooms empty (no ring, Side Quest, holders, loot or creatures yet).
 - **Verified:** `tests/cardbattle.js` (a new block), `tests/series2.js`; the full run. **Not verified:** an iPad; an old save's built deck gets WARP FIELD in its collection, not in the deck.
+
+### Build `2026-11-17it` · branch `claude/zen-cerf-3m8mq5` · THE LIQUID BORDER on a modified attack
+- **The ask** (the owner, 2026-12-07): "when you modify a card, it starts has a border that has a liquid background"; of the mock-up, "A: always MODIFY orange".
+- **What it does:** in a card battle an attack card (basic, Secondary or Ultimate) with a MODIFY card on it is ringed by flowing orange liquid until it fires; the label under its name still says which cards are on it. Old iPads: only transforms move, no blur; still when reduced motion is on.
+- `js/cardbattle.js` (`_CB_LIQUID` in `_cbCardHTML`), `game.html` (`.cb-liquid`); `tests/cardbattle.js` ("THE LIQUID BORDER"); `CARD-READABILITY.md` §4.4.
 
 ### Build `2026-11-17is` · branch `claude/friendly-thompson-w581x0` · `iq` and `ir` together
 - Find and fit (`2026-11-17iq`, below) merged with the one card face (`2026-11-17ir`, below); nothing else changed.

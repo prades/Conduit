@@ -4547,3 +4547,9 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - The agent's, provisional: paying a gate and the other two reasons; the deck's element by its energy; the pairs from the game's own rules (a status and its payoff, SOAKED with POISONED, a move with CHARGE, an energy card that pays an ask); an equip card by its element; the shop against the deck in use; a card in the deck always shown in the builder (`OPEN-QUESTIONS.md` §2-fit).
 - Affected: `js/decks.js` (deckFits and its helpers), `js/cardsui.js` (cardSearchMatch, _cdFindBar, _cdFindApply), `game.html` (the bar's style); `tests/deckfit.js`; `INSTINCT-BATTLES.md` §9.27; `CARD-SHOP.md` 2c; `CHANGELOG.md`.
 - Status: Implemented and verified by `tests/deckfit.js` (the rules, the search, and both screens in a real browser at 1024 × 768); not seen on an iPad.
+
+## DECISION: A modified attack card gets a liquid border, always MODIFY orange (2026-12-07, recorded on branch `claude/zen-cerf-3m8mq5`; built in `2026-11-17it`)
+- Context: the owner, 2026-12-07: "How about when you modify a card, it starts has a border that has a liquid background." The agent made a moving mock-up of two colourings: A, always the MODIFY band's orange; B, the colours of the MODIFY cards on it.
+- Decision (the owner's, question box): "A: always MODIFY orange".
+- Affected: `js/cardbattle.js` (`_CB_LIQUID`), `game.html` (`.cb-liquid`), `CARD-READABILITY.md` §4.4.
+- Status: **Implemented** and checked by `tests/cardbattle.js`; not seen on a real iPad.

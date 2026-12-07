@@ -146,6 +146,9 @@ One face for every card (`02-grammar.png`). The game's card stays 225 × 315 poi
 - **Whole hexes.** "2.5 hexes" is a question (open question 8).
 - **Body text ≥ 15 px** on the 225-wide card (≈ 11 points in the fan), an upright sans; the monospace and the condensed italic only for names and keywords.
 
+### 4.4 A modified attack: the liquid border (decided 2026-12-07; built in `2026-11-17it`)
+The owner, 2026-12-07: "How about when you modify a card, it starts has a border that has a liquid background." Shown a moving mock-up with two colourings, the owner chose **"A: always MODIFY orange"** (not the colours of the cards on it). An attack card with one or more MODIFY cards on it is ringed by flowing liquid in the MODIFY band's orange until the attack fires; its label still names the cards on it. Built on today's battle cards (`js/cardbattle.js` `_CB_LIQUID`, game.html `.cb-liquid`: a 6 px ring, only transforms animated, still when the iPad's reduced motion is on); step 4 keeps it on the new face. Verified: `tests/cardbattle.js` "THE LIQUID BORDER" (the ring on a modified card only, orange, no blur, transforms only). Not checked on a real iPad.
+
 ## 5. Card types: MODIFY and ACTION (the owner's new direction)
 
 The owner, 2026-12-06: "I want to make the cards have different types, like modify and action cards. Like modify cards will modify one of the attacks, while action will take a whole action point to execute." Picture: `03-types.png`.
