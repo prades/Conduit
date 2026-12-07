@@ -1,31 +1,21 @@
 // ─────────────────────────────────────────────────────────
 //  ELEMENT EFFECTIVENESS
 // ─────────────────────────────────────────────────────────
-// Triangle 1 — Volatile:  Fire > Flux > Toxic > Fire
-// Triangle 2 — Arcane:    Electric > Core > Ice > Electric
-const ELEMENT_STRONG_AGAINST = {
-    fire:"flux", flux:"toxic", toxic:"fire",
-    electric:"core", core:"ice", ice:"electric"
-};
-const ELEMENT_WEAK_TO = {
-    fire:"toxic", flux:"fire", toxic:"flux",
-    electric:"ice", core:"electric", ice:"core"
-};
-
-// WATER (docs/WATER-LINE.md; the owner, 2026-11-29: Water is "strong against Fire" and "weak against Electric and Bloom"): outside the two triangles, with match-ups of its own. Read as the wheel
-// reads "beats" and "weak to" (each pair both ways): WATER hits FIRE for ×1.75 and FIRE hits WATER for ×0.7; ELECTRIC and BLOOM hit WATER for ×1.75 and WATER hits them for ×0.7. (So BLOOM, ×1
-// against every element till now, beats WATER: the agent's reading of "weak against Bloom", for the owner to confirm.) `beats`: what it is strong against; `beatenBy`: what it is weak against.
-const ELEMENT_MATCHUPS_EXTRA = { water: { beats: ["fire"], beatenBy: ["electric", "blossom"] } };
+// THE TWELVE-ELEMENT WHEEL (the owner, 2026-12-07: "Can we look at the weakness and resistance wheel [...] and see if we should remix any of these? [...] I know that fire should be good
+// against ice"; asked: "Full redraw", then, with "magnetic rock, light, and metal" in the mix, "Build 12 now"; design/elements/wheel-draft2.png; docs/COMBAT.md §11). It replaces the two
+// triangles (Fire > Flux > Toxic > Fire, Electric > Core > Ice > Electric), WATER's own match-ups and BLOOM's ×1 against all. Round the wheel, each element beats the NEXT TWO (×1.75) and is
+// beaten by the two before it (×0.7 when it hits them); with the other seven it is even (×1). ROCK, METAL, MAGNETIC and LIGHT (the conversions of fire, core, electric and flux, docs/DEALT-CARDS.md
+// §30) are not in the game yet: their places wait for them. NEUTRAL ("none") and anything off the wheel are ×1 both ways. The pairings are the agent's, approved as drawn.
+const ELEMENT_WHEEL = ["blossom", "electric", "water", "rock", "fire", "ice", "magnetic", "metal", "core", "light", "flux", "toxic"];
+const ELEMENT_BEATS = {}, ELEMENT_BEATEN_BY = {};   // each: [the two it beats], [the two that beat it]
+ELEMENT_WHEEL.forEach((e, i) => { const n = ELEMENT_WHEEL.length; ELEMENT_BEATS[e] = [ELEMENT_WHEEL[(i + 1) % n], ELEMENT_WHEEL[(i + 2) % n]]; ELEMENT_BEATEN_BY[e] = [ELEMENT_WHEEL[(i + n - 1) % n], ELEMENT_WHEEL[(i + n - 2) % n]]; });
+const ELEMENT_ADV = 1.75, ELEMENT_DISADV = 0.7;   // (×1.3 till build 2026-11-17dd: an advantage counts for more, js/damage.js DMG_WEAK; ice on core was ×0.5, and ×0 before, till the wheel)
 
 function getElementMultiplier(attackerElement, defenderElement) {
     if (!attackerElement || !defenderElement) return 1;
-    // Ice is weak against core: half (it was nothing)
-    if (attackerElement === "ice" && defenderElement === "core") return 0.5;   /* (0 till build 2026-11-17dd: nothing does nothing now, js/damage.js DMG_IMMUNE) */
-    if (ELEMENT_STRONG_AGAINST[attackerElement] === defenderElement) return 1.75;   /* (1.3 till build 2026-11-17dd: an advantage counts for more, js/damage.js DMG_WEAK) */
-    if (ELEMENT_WEAK_TO[attackerElement]         === defenderElement) return 0.7;
-    const A = ELEMENT_MATCHUPS_EXTRA[attackerElement], D = ELEMENT_MATCHUPS_EXTRA[defenderElement];   // (WATER's, above: the same ×1.75 and ×0.7)
-    if ((A && A.beats.indexOf(defenderElement) >= 0) || (D && D.beatenBy.indexOf(attackerElement) >= 0)) return 1.75;
-    if ((A && A.beatenBy.indexOf(defenderElement) >= 0) || (D && D.beats.indexOf(attackerElement) >= 0)) return 0.7;
+    const B = ELEMENT_BEATS[attackerElement]; if (!B) return 1;
+    if (B.indexOf(defenderElement) >= 0) return ELEMENT_ADV;
+    if (ELEMENT_BEATEN_BY[attackerElement].indexOf(defenderElement) >= 0) return ELEMENT_DISADV;
     return 1;
 }
 

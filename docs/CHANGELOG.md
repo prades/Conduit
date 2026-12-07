@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-07
 
+### Build `2026-11-17jf` · branch `claude/element-wheel` (over main's `jd`) · THE WHEEL OF TWELVE ELEMENTS
+- **The ask** (the owner, 2026-12-07): "I know that fire should be good against ice"; "Full redraw"; with "magnetic rock, light, and metal" in the mix, "Build 12 now"; of the followers' bodies, "Fix Elemental", "Slashing + piercing".
+- **What changes** (`COMBAT.md` §11; `js/elements.js` `ELEMENT_WHEEL`): one wheel, BLOOM → ELECTRIC → WATER → ROCK → FIRE → ICE → MAGNETIC → METAL → CORE → LIGHT → FLUX → TOXIC, each beating the next two (×1.75) and beaten by the two before (×0.7). FIRE now beats ICE (not FLUX); TOXIC no longer beats FIRE, ICE no longer beats ELECTRIC; BLOOM has match-ups (it was ×1 against all but water); ice on core's ×0.5 is gone. ROCK, METAL, MAGNETIC and LIGHT have places but are not in the game. The Elemental body resists Slashing and Piercing (it resisted Elemental). The INFO and ELEMENTS screens say the wheel. The robots meet the same function.
+- **Known gap:** ICE beats nothing in play till MAGNETIC or METAL comes (`OPEN-QUESTIONS.md`).
+- **Verified:** `tests/damage.js` (the wheel: every element beats two and is beaten by two), `tests/infodex.js`, `tests/index.js`, `tests/conversion.js`, `tests/playercards.js` (examples moved from fire-on-flux to fire-on-ice); the full run before main. **Not playtested; not seen on an iPad.**
+
 ### Build `2026-11-17jd` · branch `claude/zen-cerf-3m8mq5` (over main's `jc`) · the attack cards' words (card readability, step 5)
 - **The ask** (the owner, 2026-12-07): "Step", read as "Step 5" (`CARD-READABILITY.md` §9 step 5).
 - **What changes, words and look only:** every follower's BASIC, Secondary and Ultimate card in a fight says what it does in the cards' one wording. Its target sits beside the shape's icon ("Line of 4 hexes", "1 enemy + all by it", "The 18 hexes round it"). Its effect leads with when it happens ("Each hit:", "Each enemy hit:", "As 2 enemy turns begin:"), and every status and move is a coloured keyword (BURNING, STUNNED, PUSH, PULL…). One word for one thing: a freeze or a stagger is STUNNED, weakened is POISONED (as the tactic cards say), armour eaten is SHREDDED, thrown is PUSH, dragged is PULL. The old pop-up (`?fan=off`) gets the same words on one line.

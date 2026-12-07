@@ -102,14 +102,14 @@ const menu = HTML.slice(HTML.indexOf('<div id="controlsMenu">'), HTML.indexOf('<
         const el = section('cmElements');
         ok((el.match(/class="ix-el"/g) || []).length === 6, 'not six element cards');
         for (const w of ['Beats', 'weak to', 'Squad', 'THE WHEEL']) ok(el.includes(w), 'no "' + w + '"');
-        // The wheel as the game has it: fire > flux > toxic > fire, electric > core > ice > electric.
+        // The wheel as the game has it: the wheel of twelve (js/elements.js; docs/COMBAT.md §11), each card's first element it beats and first that beats it (an icon: in the game).
         for (const e of ['fire', 'electric', 'ice', 'flux', 'core', 'toxic']) {
             const i = el.indexOf('<div class="ix-card-h"><i class="ix-i" data-icon="' + e + '"'), card = el.slice(i, el.indexOf('</div></div>', i));
             ok(i > -1, 'no card for ' + e);
-            const beats = (card.match(/Beats<\/b> <i[^>]*data-icon="(\w+)"/) || [])[1], weak = (card.match(/weak to<\/b> <i[^>]*data-icon="(\w+)"/) || [])[1];
-            ok(beats && weak, e + ' has no matchups');
-            ok(run(`getElementMultiplier(${JSON.stringify(e)}, ${JSON.stringify(beats)})`) > 1, e + ' does not beat ' + beats + ' in the game');
-            ok(run(`getElementMultiplier(${JSON.stringify(weak)}, ${JSON.stringify(e)})`) > 1, weak + ' does not beat ' + e + ' in the game');
+            const idOf = n => n === 'bloom' ? 'blossom' : n, beats = idOf( (card.match(/Beats<\/b> <i[^>]*data-icon="(\w+)"/) || [])[1]), weak = idOf((card.match(/weak to<\/b> <i[^>]*data-icon="(\w+)"/) || [])[1]);
+            ok((beats || /Beats<\/b> \w+ <span class="cm-dim">\(not yet\)/.test(card)) && (weak || /weak to<\/b> \w+ <span class="cm-dim">\(not yet\)/.test(card)), e + ' has no matchups');   // (ICE beats MAGNETIC and METAL, CORE is weak to them: neither in the game yet, no icon)
+            if (beats) ok(run(`getElementMultiplier(${JSON.stringify(e)}, ${JSON.stringify(beats)})`) > 1, e + ' does not beat ' + beats + ' in the game');
+            if (weak) ok(run(`getElementMultiplier(${JSON.stringify(weak)}, ${JSON.stringify(e)})`) > 1, weak + ' does not beat ' + e + ' in the game');
             ok(/<b>Squad<\/b>/.test(card), e + ' has no squad line');
         }
     });
