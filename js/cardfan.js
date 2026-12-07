@@ -90,6 +90,8 @@ function _cfPlate(c, ch, f) {
     let h = '<i class="cf-pl"></i><i class="cf-hex"><i class="cf-pic"></i></i><span class="cf-w">' + (role ? '<i class="cf-role" title="' + _cfEsc(typeof roleLabel === "function" ? roleLabel(role) : role) + '"></i>' : "") + '<b class="cf-nm">' + _cfEsc(name) + '</b>' + (lv ? '<i class="cf-lv">' + lv + '</i>' : "") + '<i class="cf-bar' + tone + '">';
     for (let i = 0; i < segs; i++) h += i < on ? '<b class="on"></b>' : '<b></b>';
     h += '</i><i class="cf-hp">' + hp + ' / ' + mx + '</i></span><small class="cf-words">' + _cfEsc(words) + '</small>';
+    const tags = !you && f && typeof cardBattleCharged === "function" ? cardBattleCharged(f) : [];   // WHAT WAITS ON IT (js/cardbattle.js cardBattleCharged: FOCUSED ×2, STALKING, a block...): the first two, a tag under its bar
+    if (tags.length) h += '<i class="cf-tag' + (tags[0].line ? " cf-charged" : "") + '">' + _cfEsc(tags.slice(0, 2).map(t => t.tag).join(" \u00b7 ")) + '</i>';
     en.forEach((el, i) => { const ec = typeof energyColor === "function" ? energyColor(el) : "#cfd8e3", ic = typeof ELEMENT_ICON !== "undefined" && typeof iconSVG === "function" ? iconSVG(ELEMENT_ICON[el] || el, "#ffffff", 14) : "";
         h += '<i class="cf-orb" style="--e:' + ec + ';--n:' + i + '">' + ic + '</i>'; });
     c.innerHTML = h;
@@ -117,7 +119,7 @@ function cardFanSync(E, html, away) {
     if (!_cf) _cf = { el: null, key: "", up: null, html: "", view: "hand", who: undefined, popAt: -1e9 };
     if (!_cf.el || !_cf.el.isConnected) { const el = document.createElement("div"); el.id = "cbFan"; el.addEventListener("pointerdown", _cfDown); el.addEventListener("click", _cfClick); E.scr.appendChild(el); _cf.el = el; _cf.key = ""; }
     if (_cf.el.classList) _cf.el.classList.toggle("away", !!away);
-    const sq = (typeof _cb !== "undefined" && _cb.squad) || [], live = sq.map(f => f ? (typeof _cbHpShown === "function" ? _cbHpShown(f.health) : Math.round(f.health || 0)) + ":" + (typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(f).length : 0) : "").join(",");
+    const sq = (typeof _cb !== "undefined" && _cb.squad) || [], live = sq.map(f => f ? (typeof _cbHpShown === "function" ? _cbHpShown(f.health) : Math.round(f.health || 0)) + ":" + (typeof cardBattleEnergyOf === "function" ? cardBattleEnergyOf(f).length : 0) + ":" + (typeof cardBattleCharged === "function" ? cardBattleCharged(f).map(t => t.tag).join("+") : "") : "").join(",");
     const key = html + "|" + live + "|" + sq.map(f => f && _cfMayReset(f) ? 1 : 0).join("") + "|" + _cf.view + "|" + (typeof innerWidth === "number" ? innerWidth + "x" + innerHeight : "") + "|" + (typeof cubeIsOpen === "function" && cubeIsOpen() ? "open" : "") + (typeof cubePower === "function" ? cubePower() : "");
     if (_cf.key === key) return; _cf.key = key; _cf.html = html; _cfBuild(html);
 }

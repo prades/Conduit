@@ -4,6 +4,17 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-06
 
+### Build `2026-11-17in` · branch `claude/friendly-thompson-w581x0` · `ii` and `il` together
+- The Gambler's line (`2026-11-17ii`, below) merged with the tactic cards' playtest (`2026-11-17il`, below); nothing else changed.
+
+### Build `2026-11-17il` · branch `claude/start-game-project-HSh7Z` · the tactic cards playtested: an ACTION card is the whole turn, nothing wasted, what waits is shown
+- **The ask** (the owner, after playing): "it should be more clear that an action card takes up the entire action, and then the next, you make sure that the next turn the user is aware of the charged effect on their follower so that they can use it successfully" (`docs/TACTIC-PLAYTEST.md`, `INSTINCT-BATTLES.md` §9.26).
+- **The playtest:** every tactic card and BLOCK over two rounds, and five interactions: 63 scenarios, 9 failing before, all passing after. FOCUS worked; nothing showed it, and a MODIFY card could be wasted on a follower whose turn was already taken.
+- **Fixed:** TAG TEAM and FOCUS both count (×3); VIRULENCE's 3 turns are the 3 after its round; CHARGE counts a walk the round before ("If it moved this round or the round before"); STALK's bonus lands on the next round's hit; a MODIFY card that would be wasted is refused and stays in the hand; a refusal names the turn taken ("FOCUS IS ITS TURN").
+- **Shown:** a tag on the follower's plate for what waits on it (gold: FOCUSED ×2, STALKING ×1.25, SECONDARY −1, VIRULENT 3, BRACED; cyan for this round's), and the banner next round when its turn comes ("MAGE · FOCUSED: NEXT ATTACK ×2").
+- **The agent's readings to confirm** (`OPEN-QUESTIONS.md`): CHARGE's and STALK's waits and words; VIRULENCE's count; refusing rather than warning; the tags' words.
+- **Verified:** `tests/cardbattle.js` (three new checks); the full run before main's `ih` was merged (145 of 146, the new STALK check made steady since); after the merge, the full run again. **Not verified:** an iPad.
+
 ### Build `2026-11-17ii` · branch `claude/friendly-thompson-w581x0` · THE GAMBLER'S LINE
 - **The ask** (the owner, 2026-12-06: "Looks good", to the line offered with the Gambler's class options, `2026-11-17ig`): the Gambler's line on the class screen, the cards sheet's class header and the INFO panel is now **"Luck, nerve and a stacked deck."**, in place of the Gunslinger's "Weapons, ammunition and tactical gear." (`js/classes.js`); the help page's Gambler row (game.html) and the Bible's Gambler section open with it too.
 - **Not changed:** the class's three-line blurb ("Finds weapons, ammunition and tactical equipment." ...) and the help row's and Bible's account of the class's gear.

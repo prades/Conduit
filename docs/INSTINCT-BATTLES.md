@@ -734,6 +734,17 @@ The frame of §5d and all eighteen options, in the Instinct game (the deck and t
 - **Their symbols** are borrowed from the game's cards (§9.10's rule): INSURANCE second wind, HOT STREAK finisher, ALL IN the dice, WHEEL OF FORTUNE encore, HOUSE EDGE the poker hand, JACKPOT the clover. Pictures are a later pass.
 - **The robots** (`FACILITY-CIRCUIT.md` §4): the Challengers have no cube options yet (§2.11), so nothing of theirs to match.
 - **Tests:** `tests/cardbattle.js`, THE CUBE'S OPTIONS: the frame's and the class screen's checks on the new six, and "the Gambler's" (each of the six, ALL IN's double measured on a hit, the wheel's six prizes and its passing on, HOUSE EDGE on a tank's block, JACKPOT's three alike and its reels, an unevolved follower on no reel). In a real browser (1180 × 820): JACKPOT, WHEEL OF FORTUNE and ALL IN played in a battle, the banner and the energy on the plates seen. **Not playtested; not seen on an iPad.**
+### 9.26 The tactic playtest: an ACTION card is the whole turn, nothing wasted, what waits is shown (2026-12-06; `TACTIC-PLAYTEST.md`; the working tree after build `2026-11-17id`, not stamped)
+- **The ask** (the owner, after playing): *"it should be more clear that an action card takes up the entire action, and then the next, you make sure that the next turn the user is aware of the charged effect on their follower so that they can use it successfully."*
+- **The playtest:** every tactic card and BLOCK over two rounds under §9.23's rules (63 scenarios with five between cards): 9 failed, all fixed (the table, `TACTIC-PLAYTEST.md` §3).
+- **As built (implemented, checked by `tests/cardbattle.js` THE PLAYTEST; seen in a real browser, not on an iPad):**
+  - **The refusal names the turn:** "FOCUS IS ITS TURN" (an ACTION card, BLOCK, a MOVE or an attack already its one thing), in the banner and as the card's "why" (`_cbTurnSay`).
+  - **No MODIFY card is wasted:** one dropped on a follower whose turn is not an attack is refused; a follower carrying MODIFY cards on an attack it is not yet ordered to make cannot be given another last thing that round ("SEEP IS ON ITS SECONDARY"); an act-twice card's first order is free.
+  - **Four cards fixed for one thing a turn:** TAG TEAM on a FOCUSED follower ×3 (was ×2); VIRULENCE's 3 turns the 3 after its card (was 2 hits); CHARGE counts a walk the round before (its words changed; it never fired); STALK's quarter more on the next round's hit (its words changed; it never fired).
+  - **What waits is shown:** a tag on the follower's plate in the fan (FOCUSED ×2, STALKING ×1.25, SECONDARY −1, VIRULENT n, BRACED in gold; this round's blocks and the like in cyan: `cardBattleCharged`); in the next round, the banner says it when the fan shows that follower ("THUNDERHEAD · FOCUSED: NEXT ATTACK ×2"); the attack playing out says "· FOCUSED ×2" in the banner and the log; FOCUS's gold aura on its body (built before), STALK's too.
+  - **The type bands** were already on every tactic card (§9.23): checked, 20 MODIFY, 35 ACTION, 3 ACT TWICE.
+  - **The robots:** nothing to match yet (they play no tactic cards: `FACILITY-CIRCUIT.md` §4).
+- **The agent's, provisional:** CHARGE's and STALK's windows and their words, VIRULENCE's count, refusing rather than warning, the tags' and the prompt's words and colours (`TACTIC-PLAYTEST.md` §5).
 
 ## 10. Verification record
 | Check | Result | Evidence / notes |
