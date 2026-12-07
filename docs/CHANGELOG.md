@@ -4,6 +4,14 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-07
 
+### Build `2026-11-17je` · branch `claude/friendly-thompson-w581x0` (over main's `jd`) · NEUTRAL'S +10%, AND ITS LOOK APPROVED
+- **The ask** (the owner, 2026-12-07): "All all approved", of three questions left at `jc`.
+- **What changes:** in a card battle, each NEUTRAL energy kept on a follower with no element makes **its basic hit 10% stronger** (two: 20%). The evolved followers' energy strengthens their Secondary and Ultimate; a follower with no element has neither, so its NEUTRAL now counts on its basic hit. Its other hits are unchanged, and so is every evolved follower.
+- **Approved, nothing to build:** the first evolution waits for an element card from a pack, a win or the shop; the NEUTRAL gem's look (the smoky silver glass hexagon).
+- **Fixed on the way:** on the flat card face (the shop and the collection, `jd`'s step 3), the NEUTRAL card's foot said "Given up: evolves a LV 8", an element card's words. It now has its own: "Pays any cost but an element's own. On a neutral follower: +10% basic hit.", its foot "It never evolves a follower". Its long words say the +10% too.
+- **The robots:** their forms come evolved, so the change does not reach them.
+- `js/cardbattle.js` (`cardBattleEnergyBoost`), `js/cardsui.js` (`_cdFaceModel`), `js/energy.js` (the card's words); `tests/cardbattle.js` (NEUTRAL's +10%); `INSTINCT-BATTLES.md` rule 11 and §9.31, `OPEN-QUESTIONS.md` §2-neutral, `DECISION-LOG.md`.
+
 ### Build `2026-11-17jd` · branch `claude/zen-cerf-3m8mq5` (over main's `jc`) · the attack cards' words (card readability, step 5)
 - **The ask** (the owner, 2026-12-07): "Step", read as "Step 5" (`CARD-READABILITY.md` §9 step 5).
 - **What changes, words and look only:** every follower's BASIC, Secondary and Ultimate card in a fight says what it does in the cards' one wording. Its target sits beside the shape's icon ("Line of 4 hexes", "1 enemy + all by it", "The 18 hexes round it"). Its effect leads with when it happens ("Each hit:", "Each enemy hit:", "As 2 enemy turns begin:"), and every status and move is a coloured keyword (BURNING, STUNNED, PUSH, PULL…). One word for one thing: a freeze or a stagger is STUNNED, weakened is POISONED (as the tactic cards say), armour eaten is SHREDDED, thrown is PUSH, dragged is PULL. The old pop-up (`?fan=off`) gets the same words on one line.

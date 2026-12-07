@@ -2973,6 +2973,15 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.ps, 'true:fire none,none core:{"fire":1,"none":1,"core":1}', 'POWER SHARE: the NEUTRAL follower gains NEUTRAL');
         same(r.own, true, 'a card that asks one of its own element'); same(r.deck, 'false,true,true,ice,0', 'NEUTRAL alone cannot pay it, with one of its element it can; it pays any plain cost; a deck\'s element is never NEUTRAL');
     });
+    check('NEUTRAL\'s +10% (the owner, 2026-12-07: "All approved"): each NEUTRAL kept on a follower with no element strengthens its basic hit by 10% (it has no Secondary or Ultimate); its other hits, an unevolved follower of an element, and an evolved one\'s basic hit: nothing', () => {
+        const r = J(`(function(){ const o = {}; const { f, a } = __en(3); const ev = f.evolved, el = f.element; f.evolved = null; f.element = ENERGY_NONE;
+            __enSet(f, ['none', 'none']); o.main = cardBattleEnergyBoost(f, DMG_HIT_MAIN); o.shot = cardBattleEnergyBoost(f, DMG_HIT_SHOT); o.alt = cardBattleEnergyBoost(f, DMG_HIT_ALT);
+            const hit = (els) => { __enSet(f, els); a.health = a.maxHealth; applyDamage(a, 100, f, null, false, false, DMG_HIT_MAIN); return a.maxHealth - a.health; }; const d0 = hit([]), d1 = hit(['none']); o.ratio = d0 > 0 ? Math.round(d1 / d0 * 100) / 100 : 'none';
+            f.element = 'fire'; __enSet(f, ['fire', 'fire']); o.fire = cardBattleEnergyBoost(f, DMG_HIT_MAIN);
+            f.evolved = ev; f.element = el; __enSet(f, [el, el]); o.evolved = cardBattleEnergyBoost(f, DMG_HIT_MAIN); __enSet(f, []); return o; })()`);
+        same(r.main, 1.2, 'two NEUTRAL: +20% on its basic hit'); same(r.shot, 1.2, 'a Mage\'s shot is its basic hit too'); same(r.alt, 1, 'nothing on another hit');
+        same(r.ratio, 1.1, 'a real basic hit with one NEUTRAL: 1.1× (measured)'); same(r.fire, 1, 'an unevolved follower of an element: nothing (its basic hit, rule 11)'); same(r.evolved, 1, 'an evolved one\'s basic hit: nothing, as before');
+    });
 
     group('RESONANCE, THE MAGES\' SET (docs/FIELD-SPELLS-DRAFT.md, its As built; INSTINCT-BATTLES.md §9.28; the owner, 2026-12-07: "I want resonance now", "The 7 Mage ones now", "Starter deck + packs", "Any, Mage cheaper")');
     check('the seven are RESONANCE cards (their band, crystal cyan); a Mage pays 2 of its element, any other class 3 (2 of the element and 1 any); one is the follower\'s turn (an attack after it refused by name); one on the field shows in a banner over the battle and in the log; a second, by another follower, replaces it (the log says so); it ends with the battle', () => {
