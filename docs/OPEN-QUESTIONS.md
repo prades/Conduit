@@ -686,6 +686,15 @@ Nothing market-related is open: the eight questions above were all answered. (Wh
 7. **The symbols** borrowed from other cards (second wind, finisher, dice, encore, poker hand, clover) until pictures.
 8. ~~**The class screen's line** for the Gambler is still the Gunslinger's ("Weapons, ammunition and tactical gear."); offered: "Luck, nerve and a stacked deck."~~ **Answered** (the owner, 2026-12-06: "Looks good"): "Luck, nerve and a stacked deck.", in build `2026-11-17ii`. Still the Gunslinger's: the class's three-line blurb ("Finds weapons, ammunition and tactical equipment." ...), which the owner has not been asked about.
 
+### 2-fit. Find and fit (build `2026-11-17iq`; the owner, 2026-12-07: "search for key terms and find deck compatibility"; `INSTINCT-BATTLES.md` §9.27). The agent's readings, provisional
+1. **Paying is a gate, not a reason:** a card must be payable *and* share the deck's element or work with a card in it. Otherwise nearly every card would fit any deck with energy in it.
+2. **The deck's element** is the element of most of its energy cards (a tie counts each); with no energy, of most of its tactic cards. Or should it be the squad's elements?
+3. **The pairs** are the game's own rules (a status and its payoff, SOAKED with POISONED, a move with CHARGE, an energy card that pays a card's ask). Not counted: shredding (every hit +25%) with attack cards, TAG TEAM with attacks, DISCHARGE with energy gains. Add any?
+4. **An equip card** (worn, never in a deck) fits by its element alone.
+5. **In the builder a card already in the deck is always shown**, even when it does not fit, so it can be taken out.
+6. **The search box is emptied each time the sheet opens; FITS MY DECK stays as you left it.**
+7. **The shop compares with the deck in use**; there is no picker for another deck.
+
 ### 2-trick. Trick cards (the owner's idea, 2026-12-06; `FACILITY-CIRCUIT.md` §0, The Underground, TRICK CARDS): noted, not designed
 1. **Where:** which junctions take a follower (the water valve is the owner's example); only in The Underground's sewer map, or upstairs too?
 2. **Which tricks,** and what each costs in Instinct (0 to 3); is each junction's trick its own, or does it depend on the follower left there (its element, its class)?

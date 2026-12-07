@@ -2,6 +2,14 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
+## 2026-12-07
+
+### Build `2026-11-17iq` · branch `claude/friendly-thompson-w581x0` · FIND AND FIT
+- **The ask** (the owner, 2026-12-07): "in the deck builder or the buying all the singles, whatever. I want to make it to where you can search for key terms and find deck compatibility, make deck compatibility easier." Asked: a card fits when "My deck can pay for it", "It works with my cards", "Same element as my deck"; "Search box only"; "Filter only".
+- **What it does:** the shop's BROWSE, SINGLES and SELL and the DECKS builder have a **search box**: every word typed must be in a card's name, words, kind, rarity, element, class or type; what does not match is hidden as you type (the sheet is not redrawn, so the iPad's keyboard stays up), with ✕ and a count. Beside it **FITS MY DECK** (the shop, against the deck in use) or **FITS THIS DECK** (the builder) shows only the cards the deck can pay for that share its element or work with its cards: a status and its payoff (FESTER, LINGER, CONTAGION, FLASHPOINT, SHATTER), SOAKED with POISONED, a move with CHARGE, an energy card that pays for a card's ask. In the builder a card already in the deck stays shown. The big view steps through the matches only.
+- **The agent's, provisional:** the rules' readings (paying a gate; the deck's element by its energy; the pairs), the words and the look (`OPEN-QUESTIONS.md` §2-fit; `INSTINCT-BATTLES.md` §9.27).
+- **Verified:** `tests/deckfit.js` (new: the rules, the search, both screens in a real browser at 1024 × 768), with `market`, `cardmarket`, `cards`, `globals`, `loadorder` and `bundle`. **Not verified:** an iPad.
+
 ## 2026-12-06
 
 ### Build `2026-11-17io` (first stamped `ij`, then `im` over main's `il`, then merged over main's `in`) · branch `claude/zen-cerf-3m8mq5` · THE EFFECT CHANCES: primary 15%, Ultimate 25%

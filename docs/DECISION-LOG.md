@@ -4540,3 +4540,10 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Affected: `js/cubeoptions.js`, `js/helpers.js`, `js/combat.js`, `js/cardbattle.js`; `INSTINCT-BATTLES.md` §5d-G, §9.25; `PLAYER-CLASSES.md`; `CHANGELOG.md`.
 - Status: Implemented and verified by `tests/cardbattle.js`; not playtested, not seen on an iPad.
 - Later the same day (build `2026-11-17ii`): the class screen's line, "Luck, nerve and a stacked deck." (the agent's offer; the owner: "Looks good"), in place of the Gunslinger's "Weapons, ammunition and tactical gear."
+
+## DECISION: Find and fit: a search box and FITS MY DECK in the shop and the deck builder (2026-12-07, build `2026-11-17iq`, branch `claude/friendly-thompson-w581x0`)
+- Context: the owner: "in the deck builder or the buying all the singles, whatever. I want to make it to where you can search for key terms and find deck compatibility, make deck compatibility easier."
+- Decision (the owner's, a question box): a card fits a deck when "My deck can pay for it", "It works with my cards", "Same element as my deck" (not "My squad can play it"); "Search box only" (not word buttons); "Filter only" (no badge on each card).
+- The agent's, provisional: paying a gate and the other two reasons; the deck's element by its energy; the pairs from the game's own rules (a status and its payoff, SOAKED with POISONED, a move with CHARGE, an energy card that pays an ask); an equip card by its element; the shop against the deck in use; a card in the deck always shown in the builder (`OPEN-QUESTIONS.md` §2-fit).
+- Affected: `js/decks.js` (deckFits and its helpers), `js/cardsui.js` (cardSearchMatch, _cdFindBar, _cdFindApply), `game.html` (the bar's style); `tests/deckfit.js`; `INSTINCT-BATTLES.md` §9.27; `CARD-SHOP.md` 2c; `CHANGELOG.md`.
+- Status: Implemented and verified by `tests/deckfit.js` (the rules, the search, and both screens in a real browser at 1024 × 768); not seen on an iPad.

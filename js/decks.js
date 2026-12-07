@@ -83,6 +83,61 @@ function deckAdd(i, key) { if (deckWhyNot(i, key)) return false; const d = deckA
 function deckRemove(i, key) { const d = deckAt(i); if (!d || !deckHas(d, key)) return false; d.cards[key]--; if (d.cards[key] <= 0) delete d.cards[key]; return true; }
 // what a deck has over what the run owns (energy spent since, a card gone): the keys short, for the builder to say
 function deckShort(d) { const out = []; if (d && d.cards) for (const key in d.cards) if (deckHas(d, key) > deckKeyOwned(key)) out.push(key); return out; }
+// DECK FIT (the owner, 2026-12-07: "search for key terms and find deck compatibility, make deck compatibility easier"; asked what counts as a card fitting a deck: "My deck can pay for it", "It
+// works with my cards", "Same element as my deck"; shown as a filter, FITS MY DECK, with no badge: js/cardsui.js). A card FITS a deck when the deck can pay for it AND it shares the deck's element or
+// works with another card in it. THE AGENT'S READINGS, PROVISIONAL (docs/INSTINCT-BATTLES.md §9.27):
+//   PAYING       a gate, not a reason (else every card a deck has energy for would fit): a tactic card's listed cost in energy cards in the deck, and one of its own element when it asks one
+//                (tacticNeedsOwn). An energy or equip card always can.
+//   ITS ELEMENT  the element most of the deck's energy cards are (a tie: each of them); a deck with no energy, the element most of its tactic cards are (tacticElement). A card with no element shares none.
+//                An equip card (worn by a follower, never in a deck) fits by its element alone.
+//   WORKS WITH   the pairs the game's own rules make (deckFitPair, from each card's _deckFitTags): a card that puts a status on goes with one that pays it off (FESTER and LINGER any harmful status, CONTAGION poison, FLASHPOINT
+//                burning, SHATTER a slow), SOAKED with POISONED (the SEEPS combo, js/combat.js STATUS_COMBOS), a card that moves the follower with CHARGE; and an energy card with a card in the deck
+//                that asks its element. Never a card with itself.
+//   AN EMPTY DECK  has nothing to fit: every card fits it.
+const DECK_FIT_STATUS = ["poison", "shred", "soak", "burn", "glitch", "slow", "blind"];   // (the harmful statuses a tactic card puts on: its `status`, and the cards below)
+function _deckFitTags(id) {   // a tactic card's { makes, wants }: what it puts on (or does) and what it pays off, as tags ("poison", ..., "move"; "status": any harmful status)
+    const d = tacticDef(id), makes = [], wants = []; if (!d) return { makes, wants };
+    if (d.status && DECK_FIT_STATUS.indexOf(d.status) >= 0) makes.push(d.status);
+    if (d.virulent || d.cloud || d.contagion) makes.push("poison");   // (VIRULENCE, NOXIOUS CLOUD, CONTAGION poison)
+    if (d.splash) makes.push("soak");                                  // (SPLASH soaks)
+    if (d.flash) makes.push("burn");                                   // (FLASHPOINT spreads the burning)
+    if (d.stalk || d.swap || d.smoke || d.through) makes.push("move"); // (the cards that move the follower: js/cardbattle.js _cbMoved)
+    if (d.cond === "status" || d.linger) wants.push("status");         // FESTER, LINGER: any harmful status
+    if (d.contagion) wants.push("poison");                             // CONTAGION: a poisoned enemy
+    if (d.cond === "burned") wants.push("burn");                       // FLASHPOINT
+    if (d.cond === "slowed") wants.push("slow");                       // SHATTER
+    if (d.cond === "moved") wants.push("move");                        // CHARGE
+    if (makes.indexOf("soak") >= 0) wants.push("poison"); if (makes.indexOf("poison") >= 0) wants.push("soak");   // SOAKED + POISON: the SEEPS combo
+    return { makes, wants };
+}
+function _deckFitMeets(want, makes) { return makes.some(m => m === want || (want === "status" && DECK_FIT_STATUS.indexOf(m) >= 0)); }
+function deckFitPair(a, b) {   // do two tactic cards (ids) work together, either way round
+    if (!a || !b || a === b) return false; const A = _deckFitTags(a), B = _deckFitTags(b);
+    return A.wants.some(w => _deckFitMeets(w, B.makes)) || B.wants.some(w => _deckFitMeets(w, A.makes));
+}
+function deckFitEquipEl(c) { return !c ? null : c.kind === "element" ? c.match || null : c.aura && c.aura.el ? c.aura.el : c.kit && c.kit.el ? c.kit.el : null; }   // (an equip card's element: js/cards.js)
+function deckElements(d) {   // the deck's element(s): most of its energy cards, else most of its tactic cards
+    const by = {}; let top = 0;
+    if (d && d.cards) for (const key in d.cards) if (deckKeyKind(key) === "energy") { const el = deckKeyId(key); by[el] = (by[el] || 0) + deckHas(d, key); top = Math.max(top, by[el]); }
+    if (!top && d && d.cards) for (const key in d.cards) if (deckKeyKind(key) === "tactic") { const el = tacticElement(deckKeyId(key)); if (el) { by[el] = (by[el] || 0) + deckHas(d, key); top = Math.max(top, by[el]); } }
+    return top ? Object.keys(by).filter(el => by[el] === top) : [];
+}
+function deckCanPay(d, key) {   // the gate: a tactic card's cost in energy cards in the deck, one of its own element when it asks one
+    if (deckKeyKind(key) !== "tactic") return true; const id = deckKeyId(key), own = tacticNeedsOwn(id);
+    return deckCount(d, "energy") >= tacticCost(id) && (!own || deckHas(d, deckKeyEnergy(own)) > 0);
+}
+function deckFitReasons(d, key) {   // why a card fits the deck: ["SAME ELEMENT", "WORKS WITH FESTER", "PAYS FOR VIRULENCE"], or [] (paying is deckCanPay)
+    const out = [], k = deckKeyKind(key), els = deckElements(d), id = k ? deckKeyId(key) : null;
+    const el = k === "energy" ? id : k === "tactic" ? tacticElement(id) : deckFitEquipEl(typeof equipCard === "function" ? equipCard(key) : null);
+    if (el && els.indexOf(el) >= 0) out.push("SAME ELEMENT");
+    if (d && d.cards) for (const other in d.cards) {
+        if (other === key || deckKeyKind(other) !== "tactic" || !deckHas(d, other)) continue; const oid = deckKeyId(other), od = tacticDef(oid); if (!od) continue;
+        if (k === "tactic" && deckFitPair(id, oid)) out.push("WORKS WITH " + od.name);
+        if (k === "energy" && tacticNeedsOwn(oid) === id) out.push("PAYS FOR " + od.name);
+    }
+    return out;
+}
+function deckFits(d, key) { return !d || !deckCount(d) || (deckCanPay(d, key) && deckFitReasons(d, key).length > 0); }
 // THE FIRST DECK (the owner, §6.4.49: "a first deck made for you"): every tactic card owned, then energy from the stock up to half the deck, the elements most held first, a card of each in turn
 function deckAuto(name) {
     const i = deckNew(name || "DECK 1"); if (i < 0) return -1; const d = decks[i];
