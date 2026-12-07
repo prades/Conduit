@@ -62,7 +62,7 @@ function sameJSON(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw 
         const S = J('DMG_SUBCLASS');
         sameJSON(S.spinelegged, { weak: ['crushing', 'earthquake'], resist: ['slashing', 'piercing'] }, 'spine-legged (the Crustacean, renamed)');
         sameJSON(S.mollusk, { weak: ['slashing', 'piercing'], resist: ['crushing', 'earthquake'] }, 'mollusk');
-        sameJSON(S.elemental, { weak: ['earthquake', 'projectile'], resist: ['slashing', 'elemental'] }, 'elemental');
+        sameJSON(S.elemental, { weak: ['earthquake', 'projectile'], resist: ['slashing', 'piercing'] }, 'elemental');
         sameJSON(S.drone, { weak: ['crushing', 'elemental'], resist: ['piercing', 'projectile'] }, 'drone');
         sameJSON(S.jelly, { weak: ['slashing', 'elemental'], resist: ['crushing', 'projectile'] }, 'jelly');
     });
@@ -142,13 +142,13 @@ function sameJSON(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw 
         near(r.beetle, r.base.phys * 1.75 + r.base.elem, 'QUILLSTONE\'s Piercing on a beetle (weak to Piercing)', 1e-9);
         near(r.scorpion, r.base.phys * 0.7 + r.base.elem * 1.75, 'on a scorpion (resists Piercing, weak to Elemental)', 1e-9);
     });
-    check('the element triangle acts on the elemental part only (fire on flux: that part ×1.3)', () => {
-        const r = J(`(function(){ const s = __src(), kk = 10 / 20 * dmgNorm(s, 'atk', 0.5); return { got: dmgApply(__tgt({ element: 'flux' }), 10, s, 'fire', DMG_HIT_MAIN), want: kk * 0.5 * 20 + kk * 0.5 * 10 * 1.75 }; })()`);
-        near(r.got, r.want, 'fire on flux', 1e-9);
+    check('the element triangle acts on the elemental part only (fire on ice, the wheel of twelve: that part ×1.75)', () => {
+        const r = J(`(function(){ const s = __src(), kk = 10 / 20 * dmgNorm(s, 'atk', 0.5); return { got: dmgApply(__tgt({ element: 'ice' }), 10, s, 'fire', DMG_HIT_MAIN), want: kk * 0.5 * 20 + kk * 0.5 * 10 * 1.75 }; })()`);
+        near(r.got, r.want, 'fire on ice', 1e-9);
     });
-    check('ice on core: the elemental part does nothing, the physical part lands', () => {
-        const r = J(`(function(){ const s = __src({ element: 'ice', evolved: 'maw' }), kk = 10 / 20 * dmgNorm(s, 'atk', 0.5); return { got: dmgApply(__tgt({ element: 'core' }), 10, s, 'ice', DMG_HIT_MAIN), want: kk * 0.5 * 20 + kk * 0.5 * 10 * 0.5 }; })()`);
-        near(r.got, r.want, 'the physical part whole and the elemental part halved (build 2026-11-17dd: nothing does nothing; it was the physical part alone)', 1e-9);
+    check('ice on fire (beaten by it, the wheel of twelve): the elemental part ×0.7, the physical part lands (ice on core was ×0.5 till the wheel)', () => {
+        const r = J(`(function(){ const s = __src({ element: 'ice', evolved: 'maw' }), kk = 10 / 20 * dmgNorm(s, 'atk', 0.5); return { got: dmgApply(__tgt({ element: 'fire' }), 10, s, 'ice', DMG_HIT_MAIN), want: kk * 0.5 * 20 + kk * 0.5 * 10 * 0.7 }; })()`);
+        near(r.got, r.want, 'the physical part whole and the elemental part ×0.7', 1e-9);
         ok(r.got > 0, 'the hit lands');
     });
     check('an Elemental attack\'s physical quarter has no type: no row moves it', () => {
@@ -163,10 +163,10 @@ function sameJSON(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw 
 
     group('THE OTHERS (docs/COMBAT.md §7.8)');
     check('an enemy with an element splits its hit half and half; one without is all physical', () => {
-        const r = J(`(function(){ const tgt = { isFollower: true, evolved: 'quillstone', role: 'brawler', element: 'fire' };
+        const r = J(`(function(){ const tgt = { isFollower: true, evolved: 'quillstone', role: 'brawler', element: 'electric' };
             return { plain: dmgApply(tgt, 10, { speciesName: 'ant' }, null, DMG_HIT_ENEMY.slashing), toxic: dmgApply(tgt, 10, { speciesName: 'ant', element: 'toxic' }, null, DMG_HIT_ENEMY.slashing) }; })()`);
         near(r.plain, 7, 'all Slashing, resisted', 1e-9);
-        near(r.toxic, 5 * 0.7 + 5 * 1.75, 'half Slashing (resisted), half toxic (toxic beats fire)', 1e-9);
+        near(r.toxic, 5 * 0.7 + 5 * 1.75, 'half Slashing (resisted), half toxic (toxic beats electric)', 1e-9);
     });
     check('a creature\'s bite is its race\'s type; a clone\'s is Piercing; a special has its own', () => {
         ok(J(`dmgBiteHit({ speciesName: 'beetle' }).type`) === 'crushing', 'a beetle bites Crushing');
@@ -174,13 +174,13 @@ function sameJSON(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw 
         ok(J(`dmgAbilityHit({ speciesName: 'beetle', abilityDef: { name: 'CARAPACE SLAM' } }).type`) === 'earthquake', 'CARAPACE SLAM');
         ok(J(`dmgAbilityHit({ speciesName: 'ant', abilityDef: { name: 'MANDIBLE FRENZY' } }).type`) === 'slashing', 'MANDIBLE FRENZY');
     });
-    check('the player\'s hits are all of their type: the gun\'s Projectile on a moth ×1.3; ARC WARDEN\'s zap all Elemental (electric on a core scorpion ×1.3 × 1.3). The lash\'s Slashing and the punch\'s Crushing went with them (build 2026-11-17at)', () => {
+    check('the player\'s hits are all of their type: the gun\'s Projectile on a moth ×1.3; ARC WARDEN\'s zap all Elemental (electric on a water scorpion ×1.3 × 1.3). The lash\'s Slashing and the punch\'s Crushing went with them (build 2026-11-17at)', () => {
         const r = J(`(function(){ const me = { isPlayer: true, team: 'green' };
-            return { gun: dmgApply({ speciesName: 'moth' }, 10, me, null, DMG_HIT_GUN), arc: dmgApply({ speciesName: 'scorpion', element: 'core' }, 10, me, 'electric', DMG_HIT_ARC), gone: [typeof DMG_HIT_LASH, typeof DMG_HIT_PUNCH].join(), kinds: [DMG_HIT_GUN.type, DMG_HIT_GUN.player, DMG_HIT_ARC.type, DMG_HIT_ARC.player].join() }; })()`);
+            return { gun: dmgApply({ speciesName: 'moth' }, 10, me, null, DMG_HIT_GUN), arc: dmgApply({ speciesName: 'scorpion', element: 'water' }, 10, me, 'electric', DMG_HIT_ARC), gone: [typeof DMG_HIT_LASH, typeof DMG_HIT_PUNCH].join(), kinds: [DMG_HIT_GUN.type, DMG_HIT_GUN.player, DMG_HIT_ARC.type, DMG_HIT_ARC.player].join() }; })()`);
         near(r.gun, 17.5, 'gun on a moth', 1e-9); near(r.arc, 30, 'the zap (1.75 × 1.75 is past three times: it is capped there, build 2026-11-17dd)', 1e-9); sameJSON(r.gone, 'undefined,undefined', 'the lash\'s and the punch\'s kinds of hit'); sameJSON(r.kinds, 'projectile,true,elemental,true', 'the two kinds left');
     });
     check('a player\'s weapon with an element still sets the triangle on the whole hit, as before', () => {
-        near(J(`dmgApply({ speciesName: 'ant', element: 'flux' }, 10, { isPlayer: true, element: 'fire' }, null, DMG_HIT_GUN)`), 17.5, 'fire laser on a flux ant', 1e-9);
+        near(J(`dmgApply({ speciesName: 'ant', element: 'ice' }, 10, { isPlayer: true, element: 'fire' }, null, DMG_HIT_GUN)`), 17.5, 'fire laser on an ice ant', 1e-9);
     });
 
     group('THE STATS (docs/COMBAT.md §7.6, §7.7)');
@@ -200,25 +200,25 @@ function sameJSON(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw 
     });
 
     group('THE WORDS, AND WHAT KEEPS THE OLD RULE');
-    check('a word for each part that met a weakness or a resistance, beside the creature (the owner, 2026-11-02); ice on core says IMMUNE; one set every 12 frames', () => {
+    check('a word for each part that met a weakness or a resistance, beside the creature (the owner, 2026-11-02); ice on fire says ICE RESIST; one set every 12 frames', () => {
         const r = J(`(function(){ __noWords(); frame = 1000; const s = __src(); const t = __tgt({ speciesName: 'scorpion', element: 'toxic' });
             dmgApply(t, 10, s, 'fire', DMG_HIT_MAIN); const first = floatingTexts.map(x => x.text), place = floatingTexts.map(x => [x.dx, x.dy, x.text.length]);
             dmgApply(t, 10, s, 'fire', DMG_HIT_MAIN); const again = floatingTexts.length;
-            __noWords(); frame = 2000; dmgApply(__tgt({ element: 'core' }), 10, __src({ element: 'ice', evolved: 'maw' }), 'ice', DMG_HIT_MAIN);
+            __noWords(); frame = 2000; dmgApply(__tgt({ element: 'fire' }), 10, __src({ element: 'ice', evolved: 'maw' }), 'ice', DMG_HIT_MAIN);
             return { first, place, again, ice: floatingTexts.map(x => x.text) }; })()`);
         sameJSON(r.first, ['PIERCING RESIST', 'FIRE WEAK!'], 'QUILLSTONE on a toxic scorpion: Piercing resisted; fire on toxic ×0.7 × Elemental weak ×1.75 = 1.225, more than a plain hit now (0.91 and FIRE RESIST till build 2026-11-17dd)');
         // beside it: to its right, each word's left edge (its centre less half its width, about 3.3 px a letter) past the creature's side; the elemental part's word under the physical part's
         ok(r.place.every(p => p[0] - p[2] * 3.3 >= 24), 'a word reaches over the creature: ' + JSON.stringify(r.place));
         ok(r.place[1][1] > r.place[0][1], 'the elemental part\'s word is not under the physical part\'s: ' + JSON.stringify(r.place));
         ok(r.again === 2, 'no second set within 12 frames');
-        sameJSON(r.ice, ['ICE RESIST'], 'ice on core (it said IMMUNE while it did nothing)');
+        sameJSON(r.ice, ['ICE RESIST'], 'ice on fire');
     });
     check('a hit that says nothing keeps the triangle on the whole hit (a burn\'s tick); a set amount and a reflected hit are never split', () => {
-        const r = J(`(function(){ __noWords(); const t = __tgt({ health: 1000, maxHealth: 1000, element: 'flux', team: 'red', speciesName: 'scorpion' });
+        const r = J(`(function(){ __noWords(); const t = __tgt({ health: 1000, maxHealth: 1000, element: 'ice', team: 'red', speciesName: 'scorpion' });
             const h0 = t.health; applyDamage(t, 10, null, 'fire'); const tick = h0 - t.health;
             const h1 = t.health; applyDamage(t, 10, null, null, false, true, DMG_HIT_MAIN); const fixed = h1 - t.health;   // (as the Kinetic Launcher's set amount: no source, js/techabilities.js)
             return { tick, fixed }; })()`);
-        ok(r.tick > 10, 'the tick still meets the triangle (fire on flux): ' + r.tick);
+        ok(r.tick > 10, 'the tick still meets the triangle (fire on ice): ' + r.tick);
         near(r.fixed, 10, 'a set amount is left as it is', 1e-9);
     });
 
@@ -229,7 +229,11 @@ function sameJSON(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw 
         near(m('electric', 'water'), 1.75, 'electric on water'); near(m('water', 'electric'), 0.7, 'water on electric');
         near(m('blossom', 'water'), 1.75, 'bloom on water'); near(m('water', 'blossom'), 0.7, 'water on bloom');
         for (const e of ['ice', 'flux', 'core', 'toxic', 'water', 'none']) { near(m('water', e), 1, 'water on ' + e); near(m(e, 'water'), 1, e + ' on water'); }
-        sameJSON([m('fire', 'flux'), m('flux', 'fire'), m('electric', 'core'), m('core', 'electric'), m('ice', 'core'), m('fire', 'electric'), m('blossom', 'fire')], [1.75, 0.7, 1.75, 0.7, 0.5, 1, 1], 'the triangles and BLOOM elsewhere');
+        // THE WHEEL OF TWELVE (js/elements.js; the owner, 2026-12-07, docs/COMBAT.md §11): each beats the next two round the wheel
+        sameJSON([m('fire', 'ice'), m('ice', 'fire'), m('fire', 'magnetic'), m('fire', 'flux'), m('flux', 'toxic'), m('toxic', 'flux'), m('core', 'flux'), m('ice', 'core'), m('blossom', 'electric'), m('toxic', 'blossom'), m('water', 'rock'), m('fire', 'none'), m('none', 'fire'), m('fire', 'nothing')],
+            [1.75, 0.7, 1.75, 1, 1.75, 0.7, 1.75, 1, 1.75, 1.75, 1.75, 1, 1, 1], 'the wheel elsewhere');
+        const W = run('ELEMENT_WHEEL.join()').split(','); near(W.length, 12, 'twelve on the wheel');
+        for (let i = 0; i < 12; i++) { let up = 0, down = 0; for (const d of W) { const x = m(W[i], d); if (x > 1) up++; if (x < 1) down++; } sameJSON(up + ':' + down, '2:2', W[i] + ' beats two, is beaten by two'); }
     });
     check('WATER is in the list, blue, and nothing makes it yet: not found, never a recruit\'s draw (even with every element online), no energy card', () => {
         const r = J(`(function(){ const e = ELEMENTS.find(x => x.id === 'water'), keep = unlockedElements; unlockedElements = new Set(ELEMENTS.map(x => x.id)); const pool = recruitElementPool(); unlockedElements = keep;

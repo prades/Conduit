@@ -124,6 +124,10 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
+## The wheel of twelve (2026-12-07, build `2026-11-17jh`; `COMBAT.md` §11)
+- **ICE beats nothing in play.** On the approved wheel ICE beats MAGNETIC and METAL, neither in the game yet, while FIRE (and ROCK, later) beats it. Till they come an ice follower has only a weakness. Keep it so till the four arrive, or move something for now? *Open, the owner's.*
+- **CORE and FIRE have one advantage in play each** (CORE beats FLUX, FIRE beats ICE); the same cause.
+
 ## 0. The Crystal's tournament (the new direction, 2026-12-05; `FACILITY-CIRCUIT.md` §0)
 - The tournament levels beyond beginner and expert, and what opens each.
 - What a tournament's own rules can be (the agent to draft examples for approval).
