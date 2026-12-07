@@ -190,6 +190,7 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
         if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: target.x, y: target.y, text: "MISS", color: "#cfd8e3", life: 70, vy: -0.05, size: 11 });   /* (life 70: 40 till build 2026-11-17cx, gone before it was read) */
         return;
     }
+    if (!isReflected && typeof cardBattleMissed === "function" && cardBattleMissed(target, source)) return;   // CARD BATTLES, BY SPEED: a blow at one that moved, missed on its 75% roll, lands nothing (js/cardbattle.js)
     // Ghostphage ghost — immune to hazards; instantly killed by any direct attack
     if (target.ghostphageLife) {
         if (source && source.team) { target.health=0; target.dead=true; }
