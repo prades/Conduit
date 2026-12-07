@@ -15,7 +15,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Not built:** a NEUTRAL kept on a follower gives no +10% (that bonus is for evolved followers' attacks); DOUBLE and TRIPLE NEUTRAL ("Not now"); the robots' side (their forms come evolved and they have no decks yet). `OPEN-QUESTIONS.md` §2-neutral.
 - **The agent's, provisional:** the 10 given once to an old save; none in the 2D game; never sold; the gem, symbol, world and colour; the words.
 - `js/energy.js` (`energyCardOk`, `energyHeldElements`, `ENERGY_NEUTRAL`, `energyNeutralStart`, the card, the symbol), `js/config.js` (the label NEUTRAL), `js/cardbattle.js`, `js/decks.js`, `js/cards.js`, `js/cardsui.js`, `js/squadfly.js`, `js/tutorial.js`, `js/clone.js`, `js/testchamber.js`, `js/infodex.js`, `js/energygem.js`; `design/cards/energy/gems3d.js` and `img/cards/energy_none.png`; `INSTINCT-BATTLES.md` §9.31 (TEAM renumbered §9.30, after main's §9.28 and §9.29).
-- **Verified:** `tests/energycards.js` (NEUTRAL ENERGY, two checks) and `tests/cardbattle.js` (NEUTRAL ENERGY IN A BATTLE); seen in a real browser at 1024 × 768 (the hand and the card), not on an iPad.
+- **Verified:** `tests/energycards.js` (NEUTRAL ENERGY, two checks) and `tests/cardbattle.js` (NEUTRAL ENERGY IN A BATTLE); seen in a real browser at 1024 × 768 (the hand and the card), not on an iPad. The full run: 145 of 149 suites at first. Three were fixed after it, and each passes on its own:
+  - `cardbattle`: Pack 1's deal counted the two TEAM cards (86).
+  - `cardface`: the TEAM card's foot was cut on the flat face, now "Any energy in your hand"; the energy cards, NEUTRAL among them, are 18.
+  - `packs`: since THE UNDERGROUND a pack can deal BLOOM's three cards, which the test's Pack 1 list left out; the new deal dealt DEWBURST.
+  - **`crystalline` fails on main's `ix` as well** (its probe reads a part of the cards screen that is not there; the flat face of step 3): left to the readability session, told.
 
 ### Build `2026-11-17ix` · branch `claude/zen-cerf-3m8mq5` (over main's `iv`) · the shop and collection on the flat card face (card readability, step 3)
 - **The ask** (the owner, 2026-12-07): "Step 3"; of the tilt, "A: Flat (Recommended)" (`CARD-READABILITY.md` §7 set 1 and §9 step 3; `DECISION-LOG.md`).

@@ -161,7 +161,7 @@ const SAMPLES = {
         check('every other card of the shop (the equip cards with their short words, the energy cards), drawn from the cards screens\' own model (js/cardsui.js _cdFaceModel, step 3; an energy card under either rule): 225 x 315, nothing outside it, nothing cut, its effect in three lines at most', () => {
             ok(R, 'the page did not report'); ok(Object.keys(SHOP).length > 100, 'how many: ' + Object.keys(SHOP).length); const bad = Object.keys(SHOP).filter(k => !R[k] || R[k].bad.length).map(k => k + ': ' + (R[k] ? R[k].bad.join(', ') : 'missing'));
             same(bad.join(' / '), '', 'shop cards that do not fit');
-            same(Object.keys(SHOP).filter(k => /^e-/.test(k)).length, 2 * J('ELEMENTS.filter(e => energyElementOk(e.id)).length'), 'every energy card under each rule');
+            same(Object.keys(SHOP).filter(k => /^e-/.test(k)).length, 2 * J('ELEMENTS.filter(e => energyCardOk(e.id)).length'), 'every energy card under each rule (NEUTRAL too, 2026-12-07)');
         });
         check('the effect in an upright sans of 15 px (about 11 points in the fan, docs/CARD-READABILITY.md §4.3), not the old 9.5 px monospace', () => {
             ok(R, 'the page did not report'); const r = R.seep; same(r.body, 15, 'its size'); ok(!/monospace/.test(r.font), 'its font: ' + r.font);

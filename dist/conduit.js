@@ -18591,7 +18591,7 @@ function tacticFaceModel(id) {
     const el = tacticElement(id), own = tacticNeedsOwn(id), c = tacticCost(id), cls = tacticClassCard(id);
     const lab = x => typeof energyLabel === "function" ? energyLabel(x) : String(x).toUpperCase(), role = d.role ? tacticRoleLabel(id) : "";
     const who = d.team ? "Played by you" : cls ? role + " class card" : d.role ? role + "s only" : d.elOnly ? lab(d.elOnly) + " followers only" : "Any follower";
-    const footL = d.foot ? d.foot : d.team ? "Paid from your hand: <b>any energy</b>" : cls ? "Other classes pay <b>" + (c + 1) + " energy</b>" : own ? "1 of the " + c + " must be <b>" + lab(own) + "</b>" : "";
+    const footL = d.foot ? d.foot : d.team ? "Any energy <b>in your hand</b>" : cls ? "Other classes pay <b>" + (c + 1) + " energy</b>" : own ? "1 of the " + c + " must be <b>" + lab(own) + "</b>" : "";
     return { type: tacticType(id), cost: cls ? 0 : c, own: own || null, kind: "TACTIC" + (el ? " \u00b7 " + lab(el) : ""), el, rarity: TACTIC_RARITY_BARS.indexOf(tacticRarity(id)) + 1, name: d.name, who,
         role: d.role || null, target: d.tgt || "", shape: d.shape || "one", fx: d.face || d.fx || "", footL, footR: "", sym: id };
 }

@@ -65,7 +65,7 @@
 - **Not built on their side:** a Challenger plays TEAM cards for its forms from its own deck, once its deck exists (Instinct's step 4 on its side). The gap is written in `FACILITY-CIRCUIT.md` §4.
 
 ## 6. As built (`2026-11-17iw`)
-- `js/decks.js`: the TEAM type (`tacticType` "team", `TACTIC_TYPE_WORDS`, `tacticTeam`); no card of its own element asked (`tacticNeedsOwn`); the cost's words ("COST 3 FROM YOUR HAND, ANY ENERGY"); the slab ("PLAYED BY YOU") and the card face ("Played by you", "Paid from your hand: any energy").
+- `js/decks.js`: the TEAM type (`tacticType` "team", `TACTIC_TYPE_WORDS`, `tacticTeam`); no card of its own element asked (`tacticNeedsOwn`); the cost's words ("COST 3 FROM YOUR HAND, ANY ENERGY"); the slab ("PLAYED BY YOU") and the card face ("Played by you", "Any energy in your hand", shortened in `2026-11-17iy` to fit the flat face's foot).
 - `js/cardbattle.js`: the two cards in `CARD_CHANCE` (`team: true`, `teamShield`, `teamEnergy`; no role, so never a follower's chance card); `cardBattleTeam` (played by the cube, paid by `_cbTeamPay`), `_cbTeamWho`, `_cbTeamWhy`, `_cbTeamCard` (the card in YOUR column), `cardBattleTeamTell` (the words while it is held), `cardBattleTeamShield` (the blow stopped); played from the hand by a drop anywhere over the fight (`_cbDragEnd`) or by `cardBattlePlay`; the shield cleared as your round begins and when a battle starts, ends or is reset (`_cbBlockClear`); the shield's mark and SHIELDED in the words.
 - `js/helpers.js` `applyDamage`: the shield is checked before a follower's own PERFECT BLOCK, COUNTER or BASTION.
 - `js/cardfan.js`: the TEAM card in the fan, its face, its auras (every follower it would act on).
