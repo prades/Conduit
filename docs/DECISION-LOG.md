@@ -4589,3 +4589,8 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Affected (to build): `js/config.js` (the element table), `js/energy.js`, `js/cardbattle.js` (paying, keeping, the cost-3 rule), `js/decks.js`, the evolve screen, the words; `INSTINCT-BATTLES.md` §9.31, `ENERGY-CARDS.md`, `FACILITY-CIRCUIT.md` §2.10, `OPEN-QUESTIONS.md` §2-neutral.
 - Status: **Implemented and verified** in `2026-11-17jc` (`tests/energycards.js` NEUTRAL ENERGY, `tests/cardbattle.js` NEUTRAL ENERGY IN A BATTLE; `INSTINCT-BATTLES.md` §9.31). DOUBLE and TRIPLE NEUTRAL not designed.
 
+## DECISION: Card readability steps 4 and 5's words approved; the cube's options to go on the face (2026-12-07, recorded on branch `claude/zen-cerf-3m8mq5` at build `2026-11-17jd`)
+- Context: after build `2026-11-17jd` the agent listed what was still its own and provisional: the fan's kind words (BASIC ATTACK, SECONDARY, ULTIMATE), "Its own" and "Yours", the RESONANCE band's colour (step 4, `2026-11-17ja`), every word of the attack cards' rewrite (step 5, `2026-11-17jd`), and asked whether the cube's options should get the same card face.
+- Decision (the owner's): "Approve all". All of the above approved as built; the cube's options to be drawn on the one card face (superseding, once built, "A look of their own", 2026-12-05).
+- Affected: `CARD-READABILITY.md` §9 steps 4 and 5; to build: the cube's options in `js/cardfan.js` (`_cfFace` skips them today).
+- Status: the words Implemented and approved; the cube's options on the face Designed, not built.
