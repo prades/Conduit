@@ -11,7 +11,7 @@ const ENERGY_WORLD = {   // dir: which way its motes drift; secs: one tile's dri
     fire: { dir: "up", secs: 16 }, ice: { dir: "down", secs: 22 }, electric: { dir: "down", secs: 30, bolts: true }, flux: { dir: "down", secs: 40 },
     core: { dir: "up", secs: 18 }, toxic: { dir: "up", secs: 14 }, blossom: { dir: "down", secs: 20 },
     water: { dir: "up", secs: 18 },   // (WATER, docs/WATER-LINE.md stage 4: the deep under light from above, bubbles rising; the agent's, PROVISIONAL)
-    none: { dir: "up", secs: 26 },   // (NEUTRAL, 2026-12-07, docs/INSTINCT-BATTLES.md §9.29: a quiet grey hall of hexagons, small hexagons rising; the agent's, PROVISIONAL)
+    none: { dir: "up", secs: 26 },   // (NEUTRAL, 2026-12-07, docs/INSTINCT-BATTLES.md §9.31: a quiet grey hall of hexagons, small hexagons rising; the agent's, PROVISIONAL)
 };
 const _EW_W = 450, _EW_H = 630, _ewCache = {};
 const _EW_TAU = Math.PI * 2;

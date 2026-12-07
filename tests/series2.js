@@ -24,7 +24,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 function near(a, b, m, tol) { if (Math.abs(a - b) > (tol || 1e-6)) throw new Error(`${m}: expected about ${b}, got ${a}`); }
 
 (async () => {
-    const context = vm.createContext(makeBrowserSandbox({}));
+    const context = vm.createContext(makeBrowserSandbox({}, '?oldsewers'));   /* (THE OLD SEWERS' purification gates these checks: since 2026-12-07 what it opened is open from the start, tests/underground.js; the gate is held here with the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
@@ -117,7 +117,7 @@ function near(a, b, m, tol) { if (Math.abs(a - b) > (tol || 1e-6)) throw new Err
             const hi = id => ['precision', 'prototype', 'lustrous', 'crystalline'].indexOf(equipPackCard(id).rarity) >= 0; const a = equipPackRoll(11, EQUIP_PACK2), b = equipPackRoll(11, EQUIP_PACK2); o.roll = [a.length, new Set(a).size, a.every(id => equipPackIsTactic(id) || equipCard(id).pack === 'series2'), a.some(hi), a.join() === b.join()];
             let seeds = 0, proto = 0, above = 0; const N = 400; for (let s = 1; s <= N; s++) { const ids = equipPackRoll(s, EQUIP_PACK2); if (ids && ids.some(hi) && new Set(ids).size === 4) seeds++; if (ids && ids.some(id => equipPackCard(id).rarity === 'prototype')) proto++; if (ids && ids.some(id => ['lustrous', 'crystalline'].indexOf(equipPackCard(id).rarity) >= 0)) above++; }
             o.always = [seeds, above, Math.round(proto / N * 100)];
-            shardCount = 25; o.poor = equipPackWhyNot(EQUIP_PACK2); shardCount = 500; const got = equipPackOpen(5, EQUIP_PACK2); o.bought = [got && got.length, shardCount, equipFound.length === got.filter(id => !equipPackIsTactic(id)).length, equipPackLast.pack, got && got.every(id => equipIsFound(id) || equipPackIsTactic(id) || equipPackLast.dupes.indexOf(id) >= 0)];
+            shardCount = 25; o.poor = equipPackWhyNot(EQUIP_PACK2); shardCount = 500; let sd = 5; while (sd < 400 && !(equipPackRoll(sd, EQUIP_PACK2) || []).some(id => !equipPackIsTactic(id))) sd++; const got = equipPackOpen(sd, EQUIP_PACK2);   /* (a pack with an equip card in it: seed 5's was all tactic cards once the RESONANCE cards came, 2026-12-07) */ o.bought = [got && got.length, shardCount, equipFound.length === got.filter(id => !equipPackIsTactic(id)).length, equipPackLast.pack, got && got.every(id => equipIsFound(id) || equipPackIsTactic(id) || equipPackLast.dupes.indexOf(id) >= 0)];
             equipFound.length = 0; o.shelfPool = [sold('pack1') > 0, sold('series2'), s2keys().length];
             const one = got.find(id => !equipPackIsTactic(id)); __onSale(false); o.off = [equipPacksOnSale().map(p => p.id).join(), equipPackWhyNot(EQUIP_PACK2), sold('series2'), shopBuyWhyNot(s2keys()[0])]; equipFound = [one]; o.stillUsable = equipUsable(one);
             __onSale(true); __resolved(false); __purified(false); equipReset(); o.back = [equipPackOnSale(EQUIP_PACK2), EQUIP_PACK2.price]; return o; })()`);

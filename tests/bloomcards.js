@@ -35,7 +35,7 @@ const NINE = [
 ];
 
 async function boot(search, store) {
-    const sb = makeBrowserSandbox(store || {}); sb.location.search = search || '';
+    const sb = makeBrowserSandbox(store || {}); sb.location.search = (search || '') + ((search || '') ? '&' : '?') + 'oldsewers';   /* (THE OLD SEWERS' purification gates these checks: since 2026-12-07 what it opened is open from the start, tests/underground.js; the gate is held here with the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */
     sb.console = Object.assign({}, console, { error: (...a) => { if (!/the cards screen could not open/.test(String(a[0]))) console.error(...a); } });
     const context = vm.createContext(sb);
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) { /* the page's own boot check says */ } }

@@ -427,6 +427,9 @@ function facilityFlood(sx, sy, F, cell) {
 
 // ── validation ──
 // Returns { errors, warnings, info }. errors are rule breaks; warnings are things waiting for the user (every candidate); info is counts.
+// a flight of THE UNDERGROUND's (the sewer dungeon's map, ids sd_): its steps are short treads (a step of the trace's heights is 0.4 of a tile: docs/SEWER-DUNGEON.md), so up to four to a tile;
+// and the Round Junction it may land on keeps its corners off the half-tile lines (its trace), so its zone may stop half a tile short of that room's box before the map is snapped
+function _facShortFlight(r) { return !!r && Array.isArray(r.rooms) && r.rooms.length > 0 && r.rooms.every(id => typeof id === "string" && id.slice(0, 3) === "sd_"); }
 function facilityValidate(F) {
     F = F || facilityGet();
     const errors = [], warnings = [], info = {};
@@ -520,9 +523,9 @@ function facilityValidate(F) {
         if (!r.zone) { if (r.shape !== "curved" || r.id !== "r_teleport_stairs") if (!(r.zone)) warnings.push("ramp " + r.id + " has no zone: it draws no slope"); continue; }
         const z = r.zone;
         if (!(z.hA !== z.hB)) errors.push("ramp " + r.id + " joins two levels of the same height");
-        if (z.steps && (z.steps < 1 || z.steps > Math.abs(z.c1 - z.c0))) errors.push("ramp " + r.id + " has " + z.steps + " steps over " + Math.abs(z.c1 - z.c0).toFixed(1) + " tiles");
+        if (z.steps && (z.steps < 1 || z.steps > Math.abs(z.c1 - z.c0) * (_facShortFlight(r) ? 4 : 1))) errors.push("ramp " + r.id + " has " + z.steps + " steps over " + Math.abs(z.c1 - z.c0).toFixed(1) + " tiles");
         if (Math.abs(z.c1 - z.c0) < 0.5) errors.push("ramp " + r.id + " slopes over less than half a tile");
-        const inside = (id) => { const rm = F.byId.get(id); return !!rm && !(z.x1 < rm.bb[0] || z.x0 > rm.bb[2] || z.y1 < rm.bb[1] || z.y0 > rm.bb[3]); };
+        const tol = _facShortFlight(r) ? 0.5 : 0, inside = (id) => { const rm = F.byId.get(id); return !!rm && !(z.x1 < rm.bb[0] - tol || z.x0 > rm.bb[2] + tol || z.y1 < rm.bb[1] - tol || z.y0 > rm.bb[3] + tol); };   // (tol: THE UNDERGROUND's Round Junction keeps its corners off the half-tile lines, docs/SEWER-DUNGEON.md: unsnapped, a flight onto it can stop half a tile short of its box)
         for (const id of (r.rooms || [])) if (!inside(id)) errors.push("ramp " + r.id + "'s slope does not reach " + id);
     }
     // the agents: nobody walks out of the arena or the nest area through a WALL, from any start, in any direction (a confirmed door is the one way out)

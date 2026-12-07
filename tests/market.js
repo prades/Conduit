@@ -35,7 +35,7 @@ function findChromium() {
     return null;
 }
 async function boot(search, store) {
-    const errs = [], sb = makeBrowserSandbox(store || {}); sb.location.search = search || '';
+    const errs = [], sb = makeBrowserSandbox(store || {}); sb.location.search = (search || '') + ((search || '') ? '&' : '?') + 'oldsewers';   /* (THE OLD SEWERS' purification gates checks here: since 2026-12-07 what it opened is open from the start, tests/underground.js; the gate is held here with the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */
     sb.console = Object.assign({}, console, { error: (...a) => { if (!/the cards screen could not open/.test(String(a[0]))) errs.push(a.map(String).join(' ')); } });
     const ctx = vm.createContext(sb);
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), ctx, { filename: rel }); } catch (e) { /* the page's own boot check says */ } }

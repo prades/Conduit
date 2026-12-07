@@ -45,7 +45,7 @@ function energySacrificeOn() { return ENERGY.sacrifice === true; }
 function energySig(f) { return energyFor(f) ? energySlots(f).join() + "/" + energyHeld().map(el => el + energyCount(el)).join() : ""; }
 // an element an energy card can be of: a real one (not "none")
 function energyElementOk(el) { return typeof el === "string" && el !== ENERGY_NONE && typeof ELEMENTS !== "undefined" && ELEMENTS.some(e => e.id === el && !e.none); }   // (WATER, `unfound`, has its card since stage 4, docs/WATER-LINE.md: it can be held, slotted and saved, but none is dealt: energyPackRoll's pool is elementsFound, which leaves it out, till stage 5 gives a way to get it)
-// NEUTRAL ENERGY (the owner, 2026-12-07; docs/INSTINCT-BATTLES.md §9.29): a card of NO ELEMENT ("none", called NEUTRAL). It can be held, put in a deck and dealt, and pays any cost but an element's
+// NEUTRAL ENERGY (the owner, 2026-12-07; docs/INSTINCT-BATTLES.md §9.31): a card of NO ELEMENT ("none", called NEUTRAL). It can be held, put in a deck and dealt, and pays any cost but an element's
 // own card (the cost-3 rule); it never evolves a follower, never goes in a slot, and is no element's for anything else (energyElementOk stays false for it). A follower with no element has it as
 // its own in a battle (js/cardbattle.js: kept on it, the +10%). A new game starts with ENERGY_NEUTRAL.start of them, a saved game gets them once (energyNeutralStart); no pack or shop sells one.
 const ENERGY_NEUTRAL = { start: 10 };   // (the owner, 2026-12-07: "10 at the start"; "super hyper rare. You never get another one")
@@ -58,7 +58,7 @@ function energyCount(el) { return energyCardOk(el) ? Math.max(0, energyStock[el]
 function energyTotal() { let n = 0; for (const el in energyStock) n += energyCount(el); return n; }
 function energyAdd(el, n) { if (!energyCardOk(el)) return false; energyStock[el] = Math.max(0, energyCount(el) + (n | 0)); return true; }
 // the elements you hold cards of, in the elements' order
-function energyHeldElements() { return energyHeld().filter(energyElementOk); }   // the element cards you hold: what evolving can give up (never NEUTRAL, §9.29)
+function energyHeldElements() { return energyHeld().filter(energyElementOk); }   // the element cards you hold: what evolving can give up (never NEUTRAL, §9.31)
 function energyHeld() { return (typeof ELEMENTS !== "undefined" ? ELEMENTS : []).map(e => e.id).filter(el => energyCount(el) > 0); }
 
 // ── A FOLLOWER'S SLOTS ──
@@ -190,7 +190,7 @@ function energyApplyRecord(f, rec) {
 
 // ── ITS FACE (the card picker and a pack's reveal draw it as a card: js/cardsui.js; its kind, colour and no rarity: js/cards.js) ──
 function energyCardOf(el) {
-    if (el === ENERGY_NONE) return { id: "energy:" + el, kind: "energy", el, name: energyLabel(el) + " ENERGY", rarity: null,   // (NEUTRAL: §9.29)
+    if (el === ENERGY_NONE) return { id: "energy:" + el, kind: "energy", el, name: energyLabel(el) + " ENERGY", rarity: null,   // (NEUTRAL: §9.31)
         text: "IN YOUR HAND IN A BATTLE: PAYS ANY COST BUT ONE THAT ASKS AN ELEMENT'S OWN CARD · KEPT ON A NEUTRAL FOLLOWER · IT CANNOT EVOLVE A FOLLOWER" };
     if (!energyElementOk(el)) return null;
     return { id: "energy:" + el, kind: "energy", el, name: energyLabel(el) + " ENERGY", rarity: null,

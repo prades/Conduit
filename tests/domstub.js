@@ -48,7 +48,8 @@ const stubCtx = () => new Proxy({}, {
 
 // `store` is handed in so a test can seed localStorage before the page boots,
 // which is the only way to exercise the restore-from-save paths.
-function makeBrowserSandbox(store = {}) {
+// `search`: the page's address after the ?, for a suite that needs a switch at boot (the old Sewers' suites: '?oldsewers', js/facilitymap.js OLD_SEWERS_ON).
+function makeBrowserSandbox(store = {}, search = '') {
     const sandbox = {
         console,
         Math, JSON, Date, Object, Array, String, Number, Boolean, Map, Set, WeakMap, Symbol,
@@ -62,7 +63,7 @@ function makeBrowserSandbox(store = {}) {
         innerWidth: 900, innerHeight: 700,
         performance: { now: () => 0 },
         navigator: { hardwareConcurrency: 8, userAgent: 'node', maxTouchPoints: 0 },
-        location: { search: '', href: 'http://localhost/game.html', hash: '' },   // a browser always has one (js/attract.js reads ?attract); the page boots the facility
+        location: { search: search || '', href: 'http://localhost/game.html' + (search || ''), hash: '' },   // a browser always has one (js/attract.js reads ?attract); the page boots the facility
         // No config files on disk here, and the game already handles that.
         fetch: () => Promise.resolve({ ok: false, json: () => Promise.resolve({}) }),
         localStorage: {

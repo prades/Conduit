@@ -169,7 +169,7 @@ GEMS.water = { halo: '#2f8cff', az: 0.3, el: 0.2, exposure: 0.95, build() {
     const ring = new T.Mesh(new T.TorusGeometry(0.5, 0.025, 10, 64), mat); ring.rotation.x = PI / 2; g.add(at(ring, 0, -0.56, 0));
     return g;
 } };
-// ── NEUTRAL (the owner, 2026-12-07: "Should be like a 3-D hexagon looking thing"; docs/INSTINCT-BATTLES.md §9.29): a thick hexagonal tile of smoky silver glass, tilted to show its top
+// ── NEUTRAL (the owner, 2026-12-07: "Should be like a 3-D hexagon looking thing"; docs/INSTINCT-BATTLES.md §9.31): a thick hexagonal tile of smoky silver glass, tilted to show its top
 //    and its sides, its edges lit, a smaller hexagon glowing faintly inside. NO ELEMENT's grey. The agent's, PROVISIONAL until the owner sees it. ──
 GEMS.none = { halo: '#cfd8e3', az: 0.0, el: 0.42, exposure: 1.0, build() {
     const g = G(), mat = new T.MeshPhysicalMaterial({ color: col('#9aa6b8'), metalness: 0.3, roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.04, transparent: true, opacity: 0.8, emissive: col('#3a4454'), emissiveIntensity: 0.6, flatShading: true, side: T.DoubleSide }); mat.envMapIntensity = 2.2;

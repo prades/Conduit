@@ -1211,7 +1211,7 @@ function equipPacksOpen() { return equipPacksOnSale().filter(p => !equipPackLock
 // is the pack still locked (its `unlock` not met)? "purified": the Sewers' water not yet clean (js/quests.js questDone); "first_boss": no boss encounter resolved yet (js/bosses.js bossAnyResolved)
 function equipPackLocked(pack) {
     if (!pack || !pack.unlock) return false;
-    if (pack.unlock === "purified") return !(typeof questDone === "function" && questDone("purify"));
+    if (pack.unlock === "purified") return !(typeof purifyOpen === "function" && purifyOpen());   /* (open from the start since THE UNDERGROUND: js/quests.js purifyOpen) */
     if (pack.unlock === "first_boss") return !(typeof bossAnyResolved === "function" && bossAnyResolved());
     return false;
 }
@@ -1361,7 +1361,7 @@ function shopSinglesKeys() {
     return eq.concat(tc, en);
 }
 function shopSellKeys() {   // the cards you hold, in the same order (an energy card held but not dealt, WATER's, too)
-    const en = typeof ELEMENTS !== "undefined" && typeof energyCount === "function" ? ELEMENTS.map(e => e.id).filter(el => el !== "none" && energyCount(el) > 0).map(deckKeyEnergy) : [];   // (not NEUTRAL: never sold, §9.29)
+    const en = typeof ELEMENTS !== "undefined" && typeof energyCount === "function" ? ELEMENTS.map(e => e.id).filter(el => el !== "none" && energyCount(el) > 0).map(deckKeyEnergy) : [];   // (not NEUTRAL: never sold, §9.31)
     return _shopByRarity(Object.values(equipCards()).filter(c => !c.test && shopOwned(c.id) > 0)).map(c => c.id).concat(typeof tacticIds === "function" ? tacticIds().map(deckKeyTactic).filter(k => shopOwned(k) > 0) : [], en);
 }
 function _shopHave() { return typeof shardCount === "number" ? shardCount : 0; }
@@ -1388,7 +1388,7 @@ function shopBuy(key) {
 }
 // why a card cannot be sold now, or null when it can
 function shopSellWhyNot(key) {
-    if (shopKind(key) === "energy" && deckKeyId(key) === "none") return "KEPT FOR GOOD · YOU NEVER GET ANOTHER";   // (NEUTRAL, the owner, 2026-12-07: "You never get another one"; §9.29)
+    if (shopKind(key) === "energy" && deckKeyId(key) === "none") return "KEPT FOR GOOD · YOU NEVER GET ANOTHER";   // (NEUTRAL, the owner, 2026-12-07: "You never get another one"; §9.31)
     const k = shopKind(key); if (!k || !shopCard(key) || !(shopSellPrice(key) > 0)) return "NO SUCH CARD";
     if (equipDev === "all") return "NOT WITH ?cards=all";   // (every card is owned for the look of it: that is not the player's)
     if (k === "equip" && equipCard(key).test) return "NOT FOR SALE";
