@@ -4589,3 +4589,8 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Affected (to build): `js/config.js` (the element table), `js/energy.js`, `js/cardbattle.js` (paying, keeping, the cost-3 rule), `js/decks.js`, the evolve screen, the words; `INSTINCT-BATTLES.md` §9.31, `ENERGY-CARDS.md`, `FACILITY-CIRCUIT.md` §2.10, `OPEN-QUESTIONS.md` §2-neutral.
 - Status: **Implemented and verified** in `2026-11-17jc` (`tests/energycards.js` NEUTRAL ENERGY, `tests/cardbattle.js` NEUTRAL ENERGY IN A BATTLE; `INSTINCT-BATTLES.md` §9.31). DOUBLE and TRIPLE NEUTRAL not designed.
 
+
+## 2026-12-07 · The PROCESSOR GENE (branch `claude/sharp-meitner-whvn59`, over build `2026-11-17jd`)
+- The owner: "after you complete a little bit of the underground quests [...] you bring up some clean cards from the underground, but they're like discontinued [...] and you manage to beat a really high level battle in the circuit. You get 1 vial of processor gene, and that is what followers use to evolve past their first evolution."
+- Decided: the beat above, and that a follower's evolution past its first needs a processor gene. Not designed: the clean cards, the battle, the second evolution and its forms (`OPEN-QUESTIONS.md` §2-gene).
+- Affected: `FACILITY-CIRCUIT.md` §0 (The Underground), `STORY-PLAN.md` step 2.8. Status: **Decided, nothing built.**
