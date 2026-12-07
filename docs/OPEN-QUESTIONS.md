@@ -736,11 +736,11 @@ Nothing market-related is open: the eight questions above were all answered. (Wh
 9. **The robots:** do they ever play trick cards (`FACILITY-CIRCUIT.md` §4, stage RI)?
 
 ### 2-gene. The PROCESSOR GENE (the owner, 2026-12-07; `FACILITY-CIRCUIT.md` §0, The Underground, THE PROCESSOR GENE): decided as a story beat, nothing designed
-1. **Clean cards:** what makes a card "clean" (the agent's reading: legal upstairs, unlike the banned cards that play underground only)? Where in The Underground do you get them (won in bets, found, given by a holder or Side Quest)?
+1. ~~**Clean cards:** what makes a card "clean"?~~ **Answered 2026-12-07: legal upstairs** (not banned). Still open: where in The Underground do you get them (won in bets, found, given by a holder or Side Quest)?
 2. **Discontinued:** no longer sold in packs or the shop? Does the card market treat them differently (rare, worth more)?
 3. **"A little bit" of the Underground quests:** which ones, how many before the clean cards come?
 4. **The high-level battle:** which one in the Circuit (a champion cube, an Expert tournament, a special Challenger)? Must the clean cards be in your deck to enter or to win it?
-5. **The vial:** one vial evolves one follower once? Is there ever more than one vial, and where do later vials come from?
+5. ~~**The vial:** is there ever more than one?~~ **Answered 2026-12-07: one vial in the story, a big moment**; you choose the one follower. Still open: whether that follower's second evolution can ever be undone or moved.
 6. **The second evolution:** at what level; does it still need an energy card too; does every form have one; what the forms are (none designed; each is new content for the owner).
 7. **The name and look:** PROCESSOR GENE as written; the vial's look.
 
