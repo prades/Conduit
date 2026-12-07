@@ -32,6 +32,12 @@ const CARDS_ARM_MS = 3000;
 // the menu shown ("cards" or "shop") and the collection's view ("owned" or "all"), kept between openings; _cdReveal: the pack whose cards are being revealed, or null
 let _cdBig = null;   // THE BIG VIEW (the owner, 2026-12-06: "a big view where you can look at the cards one by one, in a large view"): { keys, i, mode: "look" | "buy" | "sell" }, or null
 let _cdShopTab = "packs", _cdShopKind = "equip", _cdShopRar = "all", _cdRevealQueue = [];   // THE CARD SHOP's panel ("packs", "singles", "sell"), its filters (kind: "equip", "tactic", "energy"; rarity: "all" or a rarity), a box's packs still to reveal
+// FIND AND FIT (the owner, 2026-12-07: "in the deck builder or the buying all the singles, whatever [...] search for key terms and find deck compatibility, make deck compatibility easier"; asked,
+// "Search box only" and "Filter only"): a SEARCH box over the shop's BROWSE, SINGLES and SELL and over the DECKS builder, every word typed found in a card's name, its words, its kind, rarity,
+// element, class and type (cardSearchMatch); a card that does not match is hidden as you type, the sheet not redrawn (so the iPad's keyboard stays up); and a FITS MY DECK button (FITS THIS DECK in
+// the builder) that shows only the cards that fit the deck (js/decks.js deckFits: the shop's against the deck in use, the builder's against the deck open; in the builder a card already in it is
+// always shown). The searches start empty each time the sheet opens; the two buttons are kept. The words and the look: the agent's, provisional (docs/INSTINCT-BATTLES.md §9.27).
+let _cdFind = "", _cdFits = false, _cdDeckFind = "", _cdDeckFits = false;
 let _cdTab = "cards", _cdView = "owned", _cdReveal = null, _cdCode = "", _cdCodeSay = null, _cdDeckEdit = -1;   // (_cdDeckEdit: the deck open in the DECKS menu's builder, or none)   // (_cdCode: what is typed in the REDEEM CODE box, kept while the sheet redraws; _cdCodeSay: what the last try said, { ok, text })
 
 function _cdEl(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -56,7 +62,7 @@ function cardShopOpen() { return cardsOpen({ shop: true }); }
 function cardShopIsOpen() { return cardsPanelOpen && !!_cdOpts.shop; }
 function cardsOpen(opts) {
     const root = document.getElementById("cardsRoot"); if (!root) return false;
-    _cdOpts = opts || {}; _cdArm = null; _cdSig = ""; _cdReveal = null; _cdRevealQueue = []; cardsPanelOpen = true;
+    _cdOpts = opts || {}; _cdArm = null; _cdSig = ""; _cdReveal = null; _cdRevealQueue = []; cardsPanelOpen = true; _cdFind = ""; _cdDeckFind = "";   // (FIND AND FIT: the searches start empty)
     if (_cdOpts.start) _cdTab = "cards";   // (the start of a run: the hand is chosen from the collection)
     root.classList.add("open"); if (document.body) document.body.classList.add("cardsOpen");
     clearInterval(_cdTimer); _cdTimer = setInterval(cardsRender, 400);
@@ -210,6 +216,46 @@ function _cdRedeemBox() {
     if (_cdCodeSay) box.appendChild(_cdEl("div", "cd-note cd-redeem-say " + (_cdCodeSay.ok ? "ok" : "no"), _cdCodeSay.text));
     return box;
 }
+// ── FIND AND FIT (above, at _cdFind): the search's words for a card, its match, the bar, and the hiding as you type ──
+function cardSearchText(key) {   // a card's words, lower case: its name and words, its kind, rarity, element, class and type
+    const c = typeof shopCard === "function" ? shopCard(key) : null; if (!c) return "";
+    const kd = shopKind(key), parts = [c.name, c.text, kd === "equip" ? "equip" : kd === "tactic" ? "tactic" : kd === "energy" ? "energy" : "", c.rarity ? equipRarityLabel(c) : ""];
+    const el = kd === "energy" ? deckKeyId(key) : kd === "tactic" ? c.el : typeof deckFitEquipEl === "function" ? deckFitEquipEl(c) : null;
+    if (el && typeof energyLabel === "function") parts.push(energyLabel(el));
+    if (kd === "tactic") { const id = deckKeyId(key), d = tacticDef(id); if (d) parts.push(d.fx || ""); if (d && d.role) parts.push(tacticRoleLabel(id)); if (c.ctype && TACTIC_TYPE_WORDS[c.ctype]) parts.push(TACTIC_TYPE_WORDS[c.ctype]); }
+    else if (kd === "equip" && c.match && typeof roleLabel === "function") parts.push(roleLabel(c.match));
+    return parts.filter(Boolean).join(" ").replace(/\s+/g, " ").toLowerCase();
+}
+function cardSearchMatch(key, q) { const w = String(q || "").toLowerCase().split(/\s+/).filter(Boolean); if (!w.length) return true; const t = cardSearchText(key); return w.every(x => t.indexOf(x) >= 0); }   // (every word typed, anywhere in its words)
+// the bar: the box, ✕ to empty it, the count, and the FITS button (o: { q, set, fits, toggle, label, off: why it cannot be pressed, or "" })
+function _cdFindBar(o) {
+    const bar = _cdEl("div", "cd-deckbar cd-findbar"), inp = _cdEl("input", "cd-redeem-in cd-find-in");
+    inp.type = "text"; inp.placeholder = "SEARCH · A NAME OR A WORD"; inp.maxLength = 40; inp.value = o.q || ""; inp.setAttribute("enterkeyhint", "search"); inp.setAttribute("autocomplete", "off"); inp.setAttribute("autocapitalize", "none"); inp.setAttribute("autocorrect", "off"); inp.spellcheck = false; inp.setAttribute("aria-label", "Search the cards");
+    inp.addEventListener("input", () => { o.set(inp.value); _cdFindApply(); });
+    for (const t of ["keydown", "keyup", "keypress"]) inp.addEventListener(t, ev => { if (ev.key === "Escape") return; ev.stopPropagation(); if (t === "keydown" && ev.key === "Enter") { ev.preventDefault(); inp.blur(); } });   // (the game's keys stay out of the box; Enter puts the keyboard away)
+    inp.addEventListener("pointerdown", ev => ev.stopPropagation()); inp.addEventListener("click", ev => ev.stopPropagation());
+    const x = _cdEl("button", "cd-view cd-findx", "\u2715"); x.type = "button"; x.setAttribute("aria-label", "Empty the search"); _cdClick(x, () => { o.set(""); inp.value = ""; _cdFindApply(); });
+    bar.appendChild(inp); bar.appendChild(x); bar.appendChild(_cdEl("span", "cd-dlab cd-findn", ""));
+    const f = _cdEl("button", "cd-view cd-fits" + (o.fits ? " on" : ""), o.label); f.type = "button"; f.setAttribute("aria-pressed", o.fits ? "true" : "false");
+    if (o.off) { f.disabled = true; f.title = o.off; } else _cdClick(f, () => { o.toggle(); _cdArm = null; cardsRender(true); });
+    bar.appendChild(f);
+    return bar;
+}
+// what FITS compared with, in a line under the bar while it is on
+function _cdFitLine(d, what) {
+    if (!d || !deckCount(d)) return _cdEl("div", "cd-worn cd-fitline", what + " IS EMPTY · EVERY CARD FITS IT");
+    const els = deckElements(d).map(el => energyLabel(el));
+    return _cdEl("div", "cd-worn cd-fitline", what + " · " + (els.length ? "ITS ELEMENT " + els.join(" & ") : "NO ELEMENT YET") + " · SHOWN: CARDS IT CAN PAY FOR THAT SHARE ITS ELEMENT OR WORK WITH ITS CARDS");
+}
+// as you type: each card that does not match hidden (not redrawn), and the count said
+function _cdFindApply() {
+    const root = typeof document !== "undefined" ? document.getElementById("cardsRoot") : null; if (!root || !root.querySelector) return;
+    const inp = root.querySelector(".cd-find-in"); if (!inp) return;
+    const q = inp.value || "", items = root.querySelectorAll(".cd-findable"); let shown = 0;
+    Array.prototype.forEach.call(items, el => { const ok = cardSearchMatch(el.getAttribute("data-key"), q); el.style.display = ok ? "" : "none"; if (ok) shown++; });
+    const n = root.querySelector(".cd-findn"); if (n) n.textContent = q.trim() ? (shown ? shown + " OF " + items.length + " MATCH" : "NONE MATCH") : items.length + (items.length === 1 ? " CARD" : " CARDS");
+}
+function _cdFitDeck() { return typeof decksInGame === "function" && decksInGame() && typeof deckAt === "function" ? deckAt(deckInUseIndex()) : null; }   // (the shop's: the deck in use; none outside the new game)
 // ── THE CARD SHOP'S PANELS (docs/CARD-SHOP.md, stage 2): PACKS, SINGLES and SELL; the rules are js/cards.js shop* ──
 const _CD_SHOP_TABS = [["packs", "PACKS"], ["browse", "BROWSE"], ["singles", "SINGLES"], ["sell", "SELL"]], _CD_SHOP_KINDS = [["equip", "EQUIP"], ["tactic", "TACTIC"], ["energy", "ENERGY"]];
 function _cdShopSub(k) {   // what each panel holds, in a line (the shop's tabs)
@@ -233,7 +279,10 @@ function _cdShopFilter(body, keys) {
             _cdClick(b, () => { if (_cdShopRar !== r) { _cdShopRar = r; _cdArm = null; cardsRender(true); } }); bar.appendChild(b); });
     }
     body.appendChild(bar);
-    return list.filter(k => _cdShopRar === "all" || (shopCard(k) || {}).rarity === _cdShopRar);
+    const D = _cdFitDeck(), inGame = typeof decksInGame === "function" && decksInGame();   // (FIND AND FIT: the box, and FITS MY DECK against the deck in use)
+    body.appendChild(_cdFindBar({ q: _cdFind, set: q => { _cdFind = q; }, fits: _cdFits && !!D, toggle: () => { _cdFits = !_cdFits; }, label: "FITS MY DECK", off: D ? "" : inGame ? "NO DECK YET" : "NO DECKS HERE" }));
+    if (_cdFits && D) body.appendChild(_cdFitLine(D, "YOUR DECK IN USE, " + D.name));
+    return list.filter(k => (_cdShopRar === "all" || (shopCard(k) || {}).rarity === _cdShopRar) && !(_cdFits && D && !deckFits(D, k)));
 }
 // a card of the shop: its face, then one slim row under it: what you hold (short) and its price tag, BUY ◆n or SELL +◆n (two taps); no tag in BROWSE. EASY TO SEE (the owner, 2026-12-06: "it's really
 // hard to read the cards in the shop [...] consolidate the little buy icon"): the face lies flat here (no tilt), a tap on it opens THE BIG VIEW on it (_cdBigBox), the list it was in to step through.
@@ -254,9 +303,9 @@ function _cdShopAct(key, mode, big) {   // its price tag (the grid) or its butto
     b.classList.add(big ? "cd-bigbtn" : "cd-price"); if (armed) b.classList.add("armed"); return b;
 }
 function _cdShopSlab(key, sell, list, look) {
-    const c = shopCard(key), kd = shopKind(key), eq = kd === "equip", s = _cdSlab(c, eq && shopOwned(key) ? _cdStateOf(c) : ""), mode = look ? "look" : sell ? "sell" : "buy"; s.setAttribute("data-key", key);
+    const c = shopCard(key), kd = shopKind(key), eq = kd === "equip", s = _cdSlab(c, eq && shopOwned(key) ? _cdStateOf(c) : ""), mode = look ? "look" : sell ? "sell" : "buy"; s.setAttribute("data-key", key); s.classList.add("cd-findable");
     const art = s.querySelector ? s.querySelector(".cd-art") : null;
-    if (art && list) { art.classList.add("cd-tapbig"); art.setAttribute("role", "button"); art.setAttribute("aria-label", "SEE " + (c.name || "IT") + " BIG"); _cdClick(art, () => { _cdBig = { keys: list.slice(), i: Math.max(0, list.indexOf(key)), mode }; _cdArm = null; cardsRender(true); }); }
+    if (art && list) { art.classList.add("cd-tapbig"); art.setAttribute("role", "button"); art.setAttribute("aria-label", "SEE " + (c.name || "IT") + " BIG"); _cdClick(art, () => { const keys = list.filter(k => cardSearchMatch(k, _cdFind)); _cdBig = { keys, i: Math.max(0, keys.indexOf(key)), mode }; _cdArm = null; cardsRender(true); }); }   // (the big view steps through what the search shows)
     const row = _cdEl("div", "cd-tagrow"); row.appendChild(_cdEl("div", "cd-worn cd-shopline", _cdShopHold(key, false)));
     { const v = shopValue(key), dir = typeof marketArrow === "function" ? marketArrow(key, v) : 0;   // THE CARD MARKET: its price moved since your last visit (js/cardmarket.js)
       if (dir) { const m = _cdEl("div", "cd-mkt " + (dir > 0 ? "up" : "down"), (dir > 0 ? "▲ " : "▼ ") + "◆" + v + " · WAS ◆" + marketSeenPrice(key)); m.setAttribute("aria-label", "PRICE " + (dir > 0 ? "UP" : "DOWN") + " SINCE YOUR LAST VISIT"); s.appendChild(m); } }
@@ -590,6 +639,7 @@ function cardsRender(force) {
         else body.appendChild(_cdEl("div", "cd-note", "NO CARDS YET · THE FIRST ONES ARE STILL BEING DESIGNED"));
     }
     root.appendChild(body); body.scrollTop = keep; root._tab = pane;
+    _cdFindApply();   // (FIND AND FIT: what the search hides)
     const rl = root.querySelector && root.querySelector(".cd-rail"); if (rl && rl._minis) _cdRailCenter(rl, false);   // (now that it is on the page: the selected mini to the middle of the rail)
     if (_cdBig && (_cdOpts.shop || _cdTab === "shop") && _cdShopTab !== "packs") root.appendChild(_cdBigBox()); else _cdBig = null;   // (THE BIG VIEW, over the shop's list)
     if (_cdReveal) root.appendChild(_cdRevealBox(_cdReveal));   // (a pack just opened: its cards come out of it, over the sheet)
@@ -639,8 +689,11 @@ function _cdDecksBody(body, sec) {
     bar.appendChild(_cdBtn("\u25c2 YOUR DECKS", null, "#19e6c1", () => { _cdDeckEdit = -1; }));
     const t = _cdEl("div", "cd-dkw"); t.appendChild(_cdEl("b", null, ed.name)); t.appendChild(_cdEl("small", null, n + " / " + DECKS.size + " CARDS · " + deckCount(ed, "energy") + " ENERGY · " + deckCount(ed, "tactic") + " TACTIC" + (i === deckInUseIndex() ? " · IN USE" : "") + (n < DECKS.least ? " · AT LEAST " + DECKS.least + " TO PLAY WELL" : ""))); bar.appendChild(t);
     body.appendChild(bar);
+    body.appendChild(_cdFindBar({ q: _cdDeckFind, set: q => { _cdDeckFind = q; }, fits: _cdDeckFits, toggle: () => { _cdDeckFits = !_cdDeckFits; }, label: "FITS THIS DECK", off: "" }));   // (FIND AND FIT)
+    if (_cdDeckFits) body.appendChild(_cdFitLine(ed, "THIS DECK"));
     const line = (key, name, sub, col) => {   // one card the run owns: its count in the deck and owned, − and +
-        const inD = deckHas(ed, key), own = deckKeyOwned(key), why = deckWhyNot(i, key), row = _cdEl("div", "cd-dkrow" + (inD ? " in" : "") + (inD > own ? " short" : "")); row.style.setProperty("--c", col || "#9fb0d0");
+        const inD = deckHas(ed, key); if (_cdDeckFits && !inD && !deckFits(ed, key)) return;   // (FITS THIS DECK: a card in it is always shown, to take out)
+        const own = deckKeyOwned(key), why = deckWhyNot(i, key), row = _cdEl("div", "cd-dkrow cd-findable" + (inD ? " in" : "") + (inD > own ? " short" : "")); row.style.setProperty("--c", col || "#9fb0d0"); row.setAttribute("data-key", key);
         const w = _cdEl("div", "cd-dkw"); w.appendChild(_cdEl("b", null, name)); w.appendChild(_cdEl("small", null, sub)); row.appendChild(w);
         row.appendChild(_cdEl("span", "cd-dkn", "IN DECK " + inD + " · OWNED " + own + (inD > own ? " · " + (inD - own) + " NOT OWNED NOW" : "")));
         row.appendChild(_cdBtn("\u2212", null, "#ff5a5a", () => deckRemove(i, key), !inD)); row.appendChild(_cdBtn("+", why && own ? why : null, "#3dffb0", () => deckAdd(i, key), !!why));

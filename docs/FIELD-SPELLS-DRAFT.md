@@ -61,7 +61,7 @@
 - The robots: they play no tactic cards yet; when they do, their Mages play field spells by the same rules (`FACILITY-CIRCUIT.md` §4, stage RI).
 
 ## As built (2026-12-07; the working tree after build `2026-11-17il`, not stamped)
-- **The ask** (the owner, 2026-12-07): "I want resonance now"; asked: **"The 7 Mage ones now"**, **"Starter deck + packs"**, **"Any, Mage cheaper"**. `INSTINCT-BATTLES.md` §9.27 has the short record.
+- **The ask** (the owner, 2026-12-07): "I want resonance now"; asked: **"The 7 Mage ones now"**, **"Starter deck + packs"**, **"Any, Mage cheaper"**. `INSTINCT-BATTLES.md` §9.28 has the short record.
 - **Status: implemented, checked by tests** (`tests/cardbattle.js`, RESONANCE, THE MAGES' SET: three checks; the full run, 146 suites, passing after two test fixes) **and seen in a real browser at 1024 × 768; not seen on an iPad, not playtested.**
 - **The seven** (the Vetted table's decided rows; core's open, not built), each a tactic card of the deck (`js/cardbattle.js` CARD_CHANCE, `res: <key>`), id `res_<name>`:
 

@@ -2561,7 +2561,7 @@ function _cbTcPlace(f, id, target, on) {   // a tactic card of the hand placed o
     instinctAction(f, "chance", id);
     _cb.say = { text: lab + " \u00b7 " + what, until: _cbF() + 120 }; if (!C.attack) { _cbLogAdd(_cbLogName(f) + " \u00b7 " + what, "tactic", C.fx ? { fx: C.fx } : null); cardBattleTacticPop(f, id); } _cbRefresh(); return true;   // (an attack card: its line and its symbol as its hit plays out, cardBattlePlay)
 }
-// ── RESONANCE, THE MAGES' SET (docs/FIELD-SPELLS-DRAFT.md, its AS BUILT; docs/INSTINCT-BATTLES.md §9.27; the owner, 2026-12-06: "Both sides, as drafted", "One; a new one replaces it", "Yes, it's the
+// ── RESONANCE, THE MAGES' SET (docs/FIELD-SPELLS-DRAFT.md, its AS BUILT; docs/INSTINCT-BATTLES.md §9.28; the owner, 2026-12-06: "Both sides, as drafted", "One; a new one replaces it", "Yes, it's the
 // follower's turn"; 2026-12-07: "I want resonance now"). The card on the field (_cb.res) lasts the battle and works for both sides: your followers and every enemy (a robot's form too). EMBER FORGE: a fire
 // creature's blows +35% (js/helpers.js applyDamage, cardBattleResHit), not a Brawler's (the doc's rule: "field spells do not buff Brawlers"); GREENHOUSE: every heal on one in the battle +35% (js/combat.js
 // healUnit, cardBattleResHeal); the five others: 1 less on the cards they name (cardBattleCost, _cbResCut; never below 0; a RESONANCE card itself is never made cheaper). The enemies pay no energy yet, so a
