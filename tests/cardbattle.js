@@ -2877,7 +2877,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             o.tag = cardBattleCards(g).find(c => c.id === 'res_static_field').tag;
             __enSet(g, ['electric', 'fire', 'fire']); o.short = cardBattleCards(g).find(c => c.id === 'res_static_field').why + ':' + cardBattlePlay(g, 'chance', 'res_static_field', null);
             __enSet(g, ['electric', 'electric', 'fire']); o.mage = cardBattlePlay(g, 'chance', 'res_static_field', null) + ':' + cardBattleEnergyOf(g).join() + ':' + cardBattlePlay(g, 'basic', null, a) + ':' + _cb.say.text;
-            o.field = (cardBattleResonance() || {}).name + ':' + (cardBattleResonance() || {}).side; _cb.say = null; _cb.res && cardBattleScreen(); o.banner = _cbEls.res.querySelector('b').textContent + ' / ' + _cbEls.res.querySelector('span').textContent;
+            o.field = (cardBattleResonance() || {}).name + ':' + (cardBattleResonance() || {}).side; _cb.say = null; _cb.res && cardBattleScreen(); o.banner = _cbEls.res.innerHTML;
             __enSet(f, ['fire', 'fire', 'water']); o.brawler = cardBattlePlay(f, 'chance', 'res_ember_forge', null) + ':' + cardBattleEnergyOf(f).join() + ':' + cardBattleResonance().name;
             o.log = (_cb.log || []).map(e => e.text).filter(t => /ON THE FIELD/.test(t)).join(' | ');
             cardBattleRun(); for (let i = 0; i < 4000 && cardBattleActive(); i++) __live(1); o.after = String(cardBattleResonance()); return o; })()`);
@@ -2887,7 +2887,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.tag, 'RESONANCE', 'its tag in the battle');
         same(r.short, 'NEEDS 2 ELECTRIC ENERGY AMONG ITS 2:false', 'one electric is not enough');
         same(r.mage, 'true:fire:false:THUNDERHEAD · STATIC FIELD IS ITS TURN', 'the Mage pays its 2 electric; an attack after it refused by name');
-        same(r.field, 'STATIC FIELD:you', 'on the field, yours'); same(r.banner, 'RESONANCE · STATIC FIELD / EVERY SECONDARY COSTS 1 LESS · BOTH SIDES', 'the banner over the battle: its name over what it does');
+        same(r.field, 'STATIC FIELD:you', 'on the field, yours'); same(r.banner, '<b>RESONANCE · STATIC FIELD</b><span>EVERY SECONDARY COSTS 1 LESS · BOTH SIDES</span>', 'the banner over the battle: its name over what it does');
         same(r.brawler, 'true::EMBER FORGE', 'a Brawler pays 3 (2 fire + the water); EMBER FORGE replaces STATIC FIELD');
         same(r.log, "THUNDERHEAD · STATIC FIELD ON THE FIELD · EVERY SECONDARY COSTS 1 LESS | QUILLSTONE · EMBER FORGE ON THE FIELD · EVERY FIRE CREATURE'S ATTACKS +35% (NOT A BRAWLER'S) · STATIC FIELD REPLACED", 'the log: played, and replaced');
         same(r.after, 'null', 'gone with the battle');
