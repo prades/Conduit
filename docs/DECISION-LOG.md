@@ -12,7 +12,7 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
-## DECISION: A Mage's primary attack costs 1 energy (2026-12-07, build `2026-11-17iz`, branch `claude/mage-cost`)
+## DECISION: A Mage's primary attack costs 1 energy (2026-12-07, build `2026-11-17jb`, branch `claude/mage-cost`)
 - **The owner:** "I think mages should cost 1 energy to use their primary attack."
 - **Rule:** with energy on, a Mage's basic attack costs 1, paid as its other attacks; the other classes' stays free. **Canonical:** `CARD-BATTLES.md` §2.90. **Supersedes:** the Basic free for every class ("the Basic free", the energy costs). **Status:** implemented; verified (the changelog).
 

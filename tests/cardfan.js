@@ -63,24 +63,26 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
         ok(/if \(V && typeof cardAuraDraw === "function"\) cardAuraDraw\(V\);[^\n]*\n    if \(V && typeof cardUltDraw === "function"\) cardUltDraw\(V\);[^\n]*\n    if \(V && typeof cardShapeDraw === "function"\) cardShapeDraw\(V\);/.test(c), 'the auras drawn first: under a field\'s squares and the dragged card\'s');
         ok(/function cardAuraOn\(\) \{ return typeof cardBattleDeckOn === "function" && cardBattleDeckOn\(\) && !\(typeof location !== "undefined" && \/\[\?&\]aura=off/.test(f), 'the auras with the deck, ?aura=off off');
         ok(/card\.classList\.contains\("placed"\)\) \{ ev\.preventDefault\(\); ev\.stopPropagation\(\); cardBattleTcRefund\(f, card\.dataset\.id \|\| null\); return; \}/.test(c) && /typeof _cbHasBack === "function" && _cbHasBack\(f\)/.test(f), 'a placed card tapped is taken back; a chip opens one with something to take back');
-        ok(/_cdSlab\(o\)/.test(f) && /energyCardOf\(id\)/.test(f) && /tacticCardOf\(t\)/.test(f), 'the hand drawn as the CARDS screen\'s cards');
+        ok(/_cdCard\(o, ""\)/.test(f) && /energyCardOf\(id\)/.test(f) && /tacticCardOf\(t\)/.test(f), 'the hand drawn as the CARDS screen\'s cards');
     });
-    check('its look: the pop-up hidden under it, its place kept; the cards\' faces are the CARDS screen\'s, flat; the rarity chip and the ENERGY tab on the left edge', () => {
-        const h = rd('game.html');
+    check('its look: the pop-up hidden under it, its place kept; every card the one card face, flat (docs/CARD-READABILITY.md §9 step 4, build 2026-11-17ja); a follower\'s own cards too, the pop-up card\'s parts hidden under the face; the cube\'s options their own look', () => {
+        const h = rd('game.html'), f = rd('js/cardfan.js');
         ok(/#cbScreen\.cf-on \.cb-band \{ visibility: hidden; \}/.test(h), 'the pop-up hidden, its place kept');
-        ok(/:is\(#cardsRoot, #cardPick, #cbFan\) \.cd-art \{/.test(h) && /#cbScreen #cbFan \.cf-hand \.cd-slab \{ transform: none;/.test(h), 'the card\'s face, untilted');
-        ok(/#cbScreen #cbFan \.cd-face > \.cd-chip \{ left: -4px; right: auto;/.test(h) && /#cbScreen #cbFan \.cd-face > \.cd-chip\.en\.tab \{ left: -14px; right: auto;/.test(h), 'the chip and the tab on the left');
+        ok(/:is\(#cardsRoot, #cardPick, #cbFan\) \.cd-art \{/.test(h) && /:is\(#cardsRoot, #cardPick, #cbFan\) \.cd-fcard \.cd-art \{ perspective: none;/.test(h), 'the card\'s face, flat');
+        ok(/#cbScreen #cbFan \.cf-card\.cf-faced > :not\(\.cf-face\):not\(\.cb-liquid\):not\(\.cf-st\) \{ display: none !important; \}/.test(h), 'an own card\'s old parts hidden, the liquid border and the tab kept');
+        ok(/if \(_cfFace\(d, who\)\) \{ rise\(d\); el\.appendChild\(d\); continue; \}/.test(f) && /d\.dataset\.kind === "option"\) return false;/.test(f), 'an own card on the face; the cube\'s options not');
+        ok(/!\/\^\(FREE\|READY\|\\d\+ ENERGY\)\$\/\.test\(String\(st\.textContent\)\.trim\(\)\)/.test(f), 'no tab that only says what the gem says');
     });
 
     group('IN A REAL BROWSER (an old iPad\'s 1024 x 768)');
     const R = realPage('dev&testchamber&engine=3d&battles=cards&instinct', BATTLE(`
     var F = Q('#cbFan'); out.fan = !!F; out.on = Q('#cbScreen').classList.contains('cf-on'); out.band = getComputedStyle(Q('#cbScreen .cb-band')).visibility;
     out.cards = QA('#cbFan .cf-card').map(function (c) { return c.dataset.kind + ':' + (c.dataset.id || '') + (c.classList.contains('ready') ? '+' : '-'); }).join(' ');
-    out.faces = QA('#cbFan .cf-hand').filter(function (c) { return c.querySelector('.cd-card .cd-face'); }).length;
+    out.faces = QA('#cbFan .cf-hand').filter(function (c) { return c.querySelector('.cd-fcard .fc-card .fc-band'); }).length;
+    out.bands = QA('#cbFan .cf-hand').map(function (c) { var b = c.querySelector('.fc-band'); return b ? b.textContent.replace(/\\s+/g, ' ').trim().split(' ')[0] : '-'; }).join();
+    out.gems = QA('#cbFan .cf-hand').map(function (c) { var g = c.querySelector('.fc-cost'); return g ? g.textContent.replace(/\\s+/g, ' ').trim() : '-'; }).join();
     out.chips = QA('#cbFan .cf-chip').map(function (c) { return c.textContent.replace(/\\s+/g, ' ').trim(); });
     out.chipNow = (Q('#cbFan .cf-chip.now') || {}).textContent || '';
-    var side = function (sel) { var ch = Q(sel); if (!ch) return null; var a = ch.getBoundingClientRect(), fc = ch.closest('.cd-face').getBoundingClientRect(); return Math.abs(a.left - fc.left) < Math.abs(a.right - fc.right) ? 'left' : 'right'; };
-    out.rarity = side('#cbFan .cf-hand.cb-tc .cd-face > .cd-chip'); out.tab = side('#cbFan .cf-hand.cb-en .cd-face > .cd-chip.en.tab');
     var cs = QA('#cbFan .cf-card'), r = cs.map(function (c) { return c.getBoundingClientRect(); });
     out.big = Math.round(Math.min.apply(null, r.map(function (b) { return b.height; }))); out.inScreen = r.every(function (b) { return b.bottom > 700 && b.top > 400; });
     out.order = r.every(function (b, i) { return i === 0 || b.left > r[i - 1].left; }); out.middleHigher = r[2].top < r[0].top && r[3].top < r[5].top;
@@ -104,6 +106,7 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
     var bi = (_cb.squad || []).findIndex(function (f) { return f.role === 'brawler'; }); var bch = QA('#cbFan .cf-chip').filter(function (c) { return c.getAttribute('data-i') === String(bi); })[0]; bch.click(); step(2); cardBattleScreen();
     out.auraBrawler = anm(cardAuraUpdate(true)); out.shown = _cbEls.popF === _cb.squad[bi]; out.own = QA('#cbFan .cf-own').map(function (c) { return c.dataset.kind; }).join();
     var kinds = function () { return QA('#cbFan .cf-card').map(function (c) { return c.classList.contains('cf-flip') ? 'FLIP:' + c.textContent.replace('TAP TO SWITCH', '').replace(/[^A-Z ]/g, '').trim() : c.classList.contains('cf-own') ? 'own' : c.classList.contains('cf-hand') ? 'hand' : '?'; }).join(); };
+    out.ownFace = QA('#cbFan .cf-own').map(function (c) { var n = c.querySelector('.cf-face .fc-name'), b = c.querySelector('.cf-face .fc-band'), k = c.querySelector('.cf-face .fc-kind'), old = c.querySelector('.cb-nm'); return c.dataset.kind + ':' + (c.classList.contains('cf-faced') ? 'faced' : 'not') + ':' + (b ? b.textContent.replace(/\\s+/g, ' ').trim() : '-') + ':' + (n ? n.textContent : '-') + ':' + (k ? k.textContent.replace(/\\s+/g, ' ').trim() : '-') + ':' + (old && getComputedStyle(old).display); }).join(' | ');
     out.ownView = kinds(); out.ownPop = QA('#cbFan .cf-own.cf-pop').length; out.ownArt = QA('#cbFan .cf-own').map(function (c) { var a = c.querySelector('.cb-art'); return c.dataset.kind + ':' + (a ? (/url[(]/.test(a.style.backgroundImage) ? 'pic' : 'cls:' + a.className + ':' + a.getAttribute('style')) : 'none') + (c.classList.contains('cf-lent') ? '+lent' : ''); }).join(); out.brawlerForm = (_cb.squad[bi].evolved || 'unevolved') + ' lv ' + _cb.squad[bi].level;
     // THE SWITCH tapped: the hand comes back (ATTACK MOVES at its end), its energy lights the squad again; tapped again, the attacks
     var fl = Q('#cbFan .cf-flip'), fat = mid(fl); out.shade = !!Q('#cbFan .cf-shade') && getComputedStyle(Q('#cbFan .cf-shade')).pointerEvents; ptr('pointerdown', fat, fl); ptr('pointerup', fat); step(1); out.handView = kinds(); out.auraFlip = anm(cardAuraUpdate(true)); out.flipShown = _cbEls.popF === _cb.squad[bi];
@@ -121,9 +124,12 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
             same(R.fan && R.on, true, 'the fan'); same(R.band, 'hidden', 'the pop-up');
             same(R.cards, 'energy:fire+ energy:ice+ chance:heavy_blow+ chance:focus+ chance:seep+ block:+', 'the cards (+ ready, - not now: HEAVY BLOW and FOCUS free on their class, SEEP paid by the hand, THE HAND PAYS TOO)'); same(R.faces, 6, 'faces');
             ok(R.big >= 200, 'giant: ' + R.big + ' points high'); same(R.inScreen, true, 'in the bottom of the screen'); same(R.order, true, 'left to right'); same(R.middleHigher, true, 'fanned');
-            ok(/1 ENERGY · 1 FROM HAND/.test(R.st) && /FREE/.test(R.st), 'what each asks, over its top (each read by the one who plays it cheapest: HEAVY BLOW and FOCUS free on their class since 2026-12-06, SEEP 1 from the hand): ' + R.st); same(R.stCut, '', 'no tab cut off');
+            ok(/1 ENERGY · 1 FROM HAND/.test(R.st) && !/(^| \/ )(FREE|READY|\d+ ENERGY)( \/ |$)/.test(R.st), 'what each asks, over its top, only what the gem does not say (FREE is the gem\'s since step 4; SEEP 1 from the hand): ' + R.st); same(R.stCut, '', 'no tab cut off');
         });
-        check('the rarity chip and the ENERGY tab are on each card\'s left edge (the owner: "moved to the left")', () => { same(R.rarity, 'left', 'the rarity chip'); same(R.tab, 'left', 'the ENERGY tab'); });
+        check('THE ONE CARD FACE (CARD-READABILITY §9 step 4): each hand card\'s type in its band, its cost in its gem; a follower\'s attacks ACTION, with their names and kinds, the old parts hidden', () => {
+            same(R.bands, 'ATTACH,ATTACH,MODIFY,ACTION,MODIFY,ACTION', 'the bands'); ok(/^-?,?/.test(R.gems) && /FREE/.test(R.gems) && /1/.test(R.gems), 'the gems: ' + R.gems);
+            ok(/^basic:faced:ACTION:[^:]+:BASIC ATTACK[^:]*:none \| move:faced:ACTION:[^:]+:SECONDARY[^:]*:none$/.test(R.ownFace), 'the Brawler\'s own cards: ' + R.ownFace);
+        });
         check('the squad\'s chips stacked at the left with their words; YOU first and shown', () => {
             same(R.chips.length, 4, 'chips'); ok(/^YOU.*YOUR HAND/.test(R.chips[0]), 'YOU: ' + R.chips[0]); ok(R.chips.slice(1).every(c => /LV \d+ · \d+\/\d+ · NO ENERGY/.test(c)), 'the followers: ' + R.chips.join(' | ')); ok(/^YOU/.test(R.chipNow), 'shown: ' + R.chipNow);
         });

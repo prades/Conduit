@@ -4,10 +4,16 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-07
 
-### Build `2026-11-17iz` · branch `claude/mage-cost` · A MAGE'S PRIMARY ATTACK COSTS 1 ENERGY
+### Build `2026-11-17jb` · branch `claude/mage-cost` (over main's `ja`) · A MAGE'S PRIMARY ATTACK COSTS 1 ENERGY
 - **The ask** (the owner, 2026-12-07): "I think mages should cost 1 energy to use their primary attack."
 - **What it does** (`CARD-BATTLES.md` §2.90; `js/cardbattle.js` `cardBattleCost`, `MAGE_BASIC_COST` = 1): with energy on, a Mage's basic attack costs 1 energy, paid like its other attacks (its own energy, then the hand with THE DECK; refunded when taken back); without it the card waits (0/1 ENERGY). Other classes' basic stays free; MOVE and BLOCK free. The robots use no energy yet (gap in `FACILITY-CIRCUIT.md` §4).
 - **Verified:** `tests/cardbattle.js` (a new check; two older ones updated to the new cost) and the card-battle suites (cardfan, cardmarket, mageflask, circuit, circuittutorial, testchamber, playercards, energycards, formation, formationgrid).
+### Build `2026-11-17ja` · branch `claude/zen-cerf-3m8mq5` (over main's `ix`) · the battle's fan on the flat card face (card readability, step 4)
+- **The ask** (the owner, 2026-12-07): "Sep 4", read as "Step 4" (`CARD-READABILITY.md` §9 step 4). Letters `iy` and `iz` were taken by other branches (friendly-thompson, mage-cost).
+- **What changes, look only:** in a card battle, the hand fanned along the bottom is the same flat card face as the SHOP and collection, with the type band (ATTACH, MODIFY, ACTION, RESONANCE), the cost in the gem, the kind, the name, who it is for and the short words. A follower's own cards (its BASIC, Secondary and Ultimate) are drawn on that face too: an ACTION band, its cost in the gem (a basic attack FREE), its kind and element, its picture or symbol, its words, its recharge at the foot, and the MODIFY cards on it at the foot's right inside the liquid border. The tab over a card's top now shows only what the gem does not (FREE, READY and "2 ENERGY" are gone from it; "1 ENERGY · 1 FROM HAND" and the orders stay). The 3D slab and the edge rarity chip are gone from the fan. The cube's options keep the look of their own; the pop-up (`?fan=off`) is unchanged.
+- **New, the agent's (provisional):** a RESONANCE type band (cyan) for the RESONANCE cards; the kind words BASIC ATTACK, SECONDARY, ULTIMATE; "Its own" and "Yours". The attack cards' words are the shape words until step 5.
+- **Rules:** none changed; the robots are untouched (look only).
+- **Verified:** `tests/cardfan.js` (rewritten for the face), `tests/cardbattle.js`, `tests/cardface.js` and the other touched suites; pictures in Chromium. Not seen on a real iPad.
 
 ### Build `2026-11-17ix` · branch `claude/zen-cerf-3m8mq5` (over main's `iv`) · the shop and collection on the flat card face (card readability, step 3)
 - **The ask** (the owner, 2026-12-07): "Step 3"; of the tilt, "A: Flat (Recommended)" (`CARD-READABILITY.md` §7 set 1 and §9 step 3; `DECISION-LOG.md`).
@@ -15,7 +21,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **New words, the agent's (provisional):** an energy card's two uses in short ("In a battle: 1 FIRE energy, to pay what a card costs." with "Given up: evolves a LV 8" in the foot); step 6 will settle them. The equip cards show their short words until step 7 gives them battle units.
 - **Fixed on the way:** a card with no foot showed "UNDEFINED" (two scripts shared a helper's name); the labels under a revealed card no longer overlap. The seven RESONANCE cards' foot (merged from main's `iv`) was cut on the face: it now reads "**All battle** · one at a time" (the band says RESONANCE and the target "Both sides"); their plain words match.
 - **Rules:** none changed; the robots are untouched (look only).
-- **Verified:** `tests/cardface.js`, `tests/cardart.js`, `tests/speciesart.js`, `tests/cards.js`, `tests/packs.js`, `tests/squadfly.js` and the other card suites; pictures in Chromium. Not seen on a real iPad.
+- **Verified:** `tests/cardface.js`, `tests/cardart.js`, `tests/speciesart.js`, `tests/cards.js`, `tests/packs.js`, `tests/squadfly.js` and the other card suites; pictures in Chromium. Not seen on a real iPad. **Full run** (`node tests/run.js`, 149 suites, 15 min, after the quick push to main): one failure, `tests/crystalline.js` still reading the old card's name part; fixed (commit `1f720599`), and that suite passes. Every other suite passed.
 
 ### Build `2026-11-17iv` (first stamped `ip` over main's `io`, then `it` over main's `is` on its branch, then merged over main's `it`, the liquid border, and `iu`, the tactic cards' new words) · branch `claude/start-game-project-HSh7Z` · RESONANCE: the Mages' seven; THE UNDERGROUND in place of the Sewers
 - **The ask** (the owner, 2026-12-06/07): "I just want resonance cards"; "Push I want resonance now"; "The 7 Mage ones now"; "Starter deck + packs"; "Any, Mage cheaper" (`FIELD-SPELLS-DRAFT.md`, its As built; `INSTINCT-BATTLES.md` §9.28).
