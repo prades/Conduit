@@ -4,6 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-07
 
+### Build `2026-11-17it` · branch `claude/zen-cerf-3m8mq5` · THE LIQUID BORDER on a modified attack
+- **The ask** (the owner, 2026-12-07): "when you modify a card, it starts has a border that has a liquid background"; of the mock-up, "A: always MODIFY orange".
+- **What it does:** in a card battle an attack card (basic, Secondary or Ultimate) with a MODIFY card on it is ringed by flowing orange liquid until it fires; the label under its name still says which cards are on it. Old iPads: only transforms move, no blur; still when reduced motion is on.
+- `js/cardbattle.js` (`_CB_LIQUID` in `_cbCardHTML`), `game.html` (`.cb-liquid`); `tests/cardbattle.js` ("THE LIQUID BORDER"); `CARD-READABILITY.md` §4.4.
+
 ### Build `2026-11-17is` · branch `claude/friendly-thompson-w581x0` · `iq` and `ir` together
 - Find and fit (`2026-11-17iq`, below) merged with the one card face (`2026-11-17ir`, below); nothing else changed.
 - **Verified:** the full run on `iq`, 146 of 147 suites: `view3d` failed LEAP STRIKE's crouch check alone (the striker had not yet picked its target when the check looked; nothing of find and fit runs there); on `is`, `view3d` passed again, with `deckfit`, `cardface`, `market`, `cardmarket`, `cards`, `globals`, `loadorder`, `bundle`, `bible`, `images`, `balance`, `catalog`, `index`, `cardbattle`, `cardfan` and `packs`. A timing flake, noted.
