@@ -4590,3 +4590,8 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Approved after the build (the owner, 2026-12-07: "All all approved", of three questions): each NEUTRAL kept on a follower with no element gives its basic hit +10% (rule 11's one exception; built in `2026-11-17je`); the first evolution waits for an element card, as built; the gem's look.
 - Status: **Implemented and verified** in `2026-11-17jc`, the +10% in `2026-11-17je` (`tests/energycards.js` NEUTRAL ENERGY, `tests/cardbattle.js` NEUTRAL ENERGY IN A BATTLE; `INSTINCT-BATTLES.md` §9.31). DOUBLE and TRIPLE NEUTRAL not designed.
 
+## DECISION: Card readability steps 4 and 5's words approved; the cube's options to go on the face (2026-12-07, recorded on branch `claude/zen-cerf-3m8mq5` at build `2026-11-17jd`)
+- Context: after build `2026-11-17jd` the agent listed what was still its own and provisional: the fan's kind words (BASIC ATTACK, SECONDARY, ULTIMATE), "Its own" and "Yours", the RESONANCE band's colour (step 4, `2026-11-17ja`), every word of the attack cards' rewrite (step 5, `2026-11-17jd`), and asked whether the cube's options should get the same card face.
+- Decision (the owner's): "Approve all". All of the above approved as built; the cube's options to be drawn on the one card face (superseding, once built, "A look of their own", 2026-12-05).
+- Affected: `CARD-READABILITY.md` §9 steps 4 and 5; to build: the cube's options in `js/cardfan.js` (`_cfFace` skips them today).
+- Status: the words Implemented and approved; the cube's options on the face Designed, not built.
