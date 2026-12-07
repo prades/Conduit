@@ -105,7 +105,7 @@ const _CD_STATE = { hand: "IN YOUR HAND", found: "FOUND THIS RUN", locked: "LOCK
 // AN ENERGY CARD'S WORLD AND ITS 3D GEM (build 2026-11-12q, the owner's "B world"; js/energygem.js): its element's world, moving, and its baked gem hovering over it, in its .cd-en,
 // in place of the card's crystal (hidden on an energy card: game.html). It replaced build 2026-11-12n's SVG gems, which replaced the plasma background of build 2026-11-09nn.
 // The card picks up an `el-<element>` class (its element, for a style or a test).
-// THE CARD FACE ON THE CARDS SCREENS (docs/CARD-READABILITY.md §9 step 3, build 2026-11-17iv; the owner, 2026-12-07: "Step 3", and of the tilt: "A: Flat"): the shop (BROWSE, SINGLES, SELL, the
+// THE CARD FACE ON THE CARDS SCREENS (docs/CARD-READABILITY.md §9 step 3, build 2026-11-17ix; the owner, 2026-12-07: "Step 3", and of the tilt: "A: Flat"): the shop (BROWSE, SINGLES, SELL, the
 // big view), the collection's stage, a pack's reveal and the card picker draw a card as js/cardface.js cardFaceHTML draws it, flat: the type band, the cost gem, the picture, kind and rarity, the name,
 // who, the target, the effect, the foot. Its state ("IN YOUR HAND", "FOUND THIS RUN", "LOCKED") is the note at the band's end. A TACTIC card is its own model (js/decks.js tacticFaceModel); an ENERGY
 // card ATTACH, its moving world and 3D gem (js/energygem.js) in the picture's place, its words today's (step 6 rewrites them); an EQUIP card WORN, its symbol, its SHORT words (js/cards.js

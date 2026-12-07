@@ -568,13 +568,13 @@ function facilityPlayStart() {
     if (typeof facilityTutorialStart === "function") facilityTutorialStart(F, !!(saved && saved.followers && saved.followers.length));   // the tutorial opens in a blackout (js/facilitytutorial.js); a saved game's followers are left as they were
     if (away) facilityBlackoutSet(false);
     else if (typeof facilityTutorialClass === "function") facilityTutorialClass();   // an empty pack, and the class picker (js/classes.js, js/inventory.js)
+    if (typeof sewerDungeonStart === "function") sewerDungeonStart(F);   // THE UNDERGROUND's water as it is found (below), before a saved game's is put back
     if (saved && typeof facilitySaveApply === "function") { try { facilitySaveApply(saved); } catch (e) { console.error("the saved game could not be put back", e); } }   // (the pack, class, cases, relays, tutorial and place it was left in)
     if (chamber && typeof testChamberStart === "function") testChamberStart(F);   // the test chamber: the tutorial over, the player and the squad in the room, every energy card in stock (js/testchamber.js)
     if (lab && typeof fluxLabStart === "function") fluxLabStart(F);   // the test room: the tutorial over, the player and the squad in the room, its creatures (js/fluxlab.js)
     if (typeof hexFloorStart === "function") hexFloorStart(F);
     if (typeof circuitPlace === "function") circuitPlace(F);   // THE CIRCUIT's robots on the hexagon floor (js/circuit.js; nothing without ?hexfloor)   // the hexagon ground floor while it is built (?hexfloor): you start in its Main Hallway (hexFloorStart, below)
     if (ctut && typeof circuitTutorialStart === "function") circuitTutorialStart(F, saved);   // THE CIRCUIT'S TUTORIAL: you by the Crystal in its hall, its opening (or the beat a game was saved at)
-    if (typeof sewerDungeonStart === "function") sewerDungeonStart(F);   // the sewer dungeon while it is built (?sewerdungeon): you start at its West Entrance (sewerDungeonStart, below)
     if (away) attractStart(F);                       // the background: the camera, and the searchers that come now and again (js/attract.js)
     else facilitySpawnInitial();                     // the arena's creatures (js/facilityspawn.js)
     if (chamber && typeof showcaseStart === "function") showcaseStart(F);   // the catalog's stage (?testchamber&showcase, js/showcase.js): nothing of the facility's in the way
@@ -935,59 +935,84 @@ function hexFloorHallSpot() {
     return [s[0], s[1]];
 }
 
-// THE SEWER DUNGEON, WHILE IT IS BUILT (docs/SEWER-DUNGEON.md): with ?sewerdungeon in the address its rooms are in the map (js/facilitymap.js SEWER_DUNGEON_ON) and the game starts you at its West
-// Entrance, the tutorial over, your squad beside you: a builder's look, with no way in or out yet and nothing to do in it. Gone when the dungeon takes the old Sewers' place. False when not in the mode.
-function sewerDungeonStart(F) {
-    if (typeof SEWER_DUNGEON_ON === "undefined" || !SEWER_DUNGEON_ON || !_fp || !F || !F.byId || !F.byId.has("sd_west_walk_n") || typeof partyRoomCells !== "function") return false;
+// THE UNDERGROUND (docs/SEWER-DUNGEON.md, "As built: The Underground"; the owner, 2026-12-07: "can we add the new sewer layout and make sure it has the hexagon layout, and then we're going to call it the
+// underground"; "Replace for everyone"; "Layout only" and "The two water levels"): the sewer dungeon's map is the facility's sewers, in place of the old Sewers, for everyone (js/facilitymap.js
+// SEWER_DUNGEON_ON, js/facilitygrow.js undergroundApply). The way down is the arena's culvert, to its West Entrance. Its rooms are empty: nothing to fight, find or do in it yet but the water.
+// (?sewerdungeon, its builder's switch until then, started you at its West Entrance: it does nothing now. undergroundPlace() puts you there, for the tests and the pictures.)
+function undergroundOn() { return !!(_fp && _fp.F && _fp.F.byId && _fp.F.byId.has("sd_west_walk_n")); }
+function undergroundPlace() {
+    if (!undergroundOn() || typeof partyRoomCells !== "function") return false;
+    const F = _fp.F, p = facilityPortal("portal_underground_arena"), s = p ? [p.ax + 1, p.ay] : null; if (!s || !facilityWalkable(s[0], s[1], F)) return false;
     if (typeof facilityBlackoutSet === "function") facilityBlackoutSet(false);
-    const S = _fp.tut && _fp.tut.script; if (S && typeof TUT_STEPS !== "undefined") { S.step = TUT_STEPS.length; S.doneAt = Math.max(1, typeof frame !== "undefined" ? frame : 1); }
-    const cs = partyRoomCells("sd_west_walk_n"); if (!cs.length) return false; let s = cs[0]; for (const c of cs) if (c[0] < s[0]) s = c;   // (its west end: where the way in from the Arena will be)
-    s = [s[0] + 2, s[1]]; if (!facilityWalkable(s[0], s[1], F)) s = [s[0] - 2, s[1]];
     player.x = player.targetX = player.visualX = s[0]; player.y = player.targetY = player.visualY = s[1]; player.fpPath = null;
     followers.forEach((f, i) => { f.x = s[0] + 1 + i; f.y = s[1]; f.returningToCrystal = false; f._fpPath = null; f._fpGoalAt = null; f._fpStuck = 0; });
-    _fp.zoneRoom = "sd_west_walk_n"; _fp.sdDrained = false; sewerDungeonButton();
+    _fp.zoneRoom = "sd_west_entrance"; return true;
+}
+// the game's start (facilityPlayStart): the water as it is found, before a saved game's is put back (js/facilitysave.js)
+function sewerDungeonStart(F) { if (!undergroundOn()) return false; _fp.sdShut = {}; _fp.sdDrained = false; _fp.sdWet = {}; return true; }
+
+// THE TWO WATER LEVELS (SEWER-DUNGEON.md §3 and §6): HIGH, the water up, as it is found ("Open, water up"); LOW, the water gone and its bed floor to walk on ("Empty: walk the bed"). Each culvert's
+// door sets the level of the water it feeds (SEWER_CULVERTS: open, HIGH; shut, LOW); the pool room's drain lets its water out too (SEWER_DRAIN). THE PLAYER CANNOT CHANGE THE WATER (the owner,
+// 2026-12-07: "only have it to where you change the water level [during] a scripted fight"): no station or class does; the switches and valves are scenery, and the water stays as it is found, HIGH.
+// What follows is the machinery the FLOOD story will use (docs/FACILITY-CIRCUIT.md §0: a follower posted at a valve, the FLOOD trick card; not built): sewerDungeonCulvertToggle, sewerDungeonDrain,
+// undergroundWaterLevel. (The water controls of the first build, a Technomancer's spider mech spending one of 3 charges a change, were taken out the same day: "the whole Technomancer thing is a
+// throwaway piece of game dynamic".) THE RESET (§3: "The dungeon resets on each return (water level ...)"): coming down from the arena finds the water HIGH again (undergroundArrive). Kept in the
+// save as it stands (js/facilitysave.js, `underground`).
+const SEWER_DRAIN = { solids: ["sd_low_drain_water", "sd_drain_pool_water"], rooms: ["sd_low_drain", "sd_drain_pool"], valve: "sd_valve_drain", also: ["sd_floor_drain_1", "sd_floor_drain_2"] };
+const SEWER_CULVERTS = [{ id: "sd_culvert_north", sw: "sd_valve_north", name: "THE CENTRAL CHANNEL", waters: ["sd_central_channel_water", "sd_junction_nest_water"] },
+    { id: "sd_culvert_west", sw: "sd_valve_west", name: "THE WEST CHANNEL", waters: ["sd_west_channel_water", "sd_west_channel2_water", "sd_west_channel3_water"] },
+    { id: "sd_culvert_drain", sw: "sd_valve_pool", name: "THE POOL ROOM'S CHANNEL", waters: ["sd_low_drain_water", "sd_drain_pool_water"], also: ["sd_floor_drain_1", "sd_floor_drain_2"] }];
+// a dungeon room's name: its map's label (js/sewerdungeonmap.js; a piece with no place name is "The Underground"). Here, not with the other room names (js/facilitynet.js): only the facility's own files read the map.
+const _fpSdNames = {};
+function sewerDungeonRoomName(id) { if (!(id in _fpSdNames)) { const r = FACILITY_MAP.rooms.find(q => q.id === id); _fpSdNames[id] = (r && r.label) || "The Underground"; } return _fpSdNames[id]; }
+function sewerDungeonDrained() { return !!(_fp && _fp.sdDrained); }
+function sewerDungeonCulvertShut(id) { return !!(_fp && _fp.sdShut && _fp.sdShut[id]); }
+function sewerDungeonWaterLow(waterId) { return (sewerDungeonDrained() && SEWER_DRAIN.solids.indexOf(waterId) >= 0) || SEWER_CULVERTS.some(c => c.waters.indexOf(waterId) >= 0 && sewerDungeonCulvertShut(c.id)); }
+// the level of a culvert's water: "high" or "low"
+function undergroundWaterLevel(culvertId) { const c = SEWER_CULVERTS.find(q => q.id === culvertId); return c && c.waters.every(w => sewerDungeonWaterLow(w)) ? "low" : "high"; }
+// a body of water and what goes with it (the floor drains in the pool's bed), its floor there (low) or not (high); the 2D's picture of that water taken out or put back (stashed under `key`)
+function _sdWaterSet(key, ids, low) {
+    if (!_fp || !_fp.F) return;
+    for (const id of ids) facilitySolidSet(id, low);
+    const rooms = ids.filter(w => /_water$/.test(w)).map(w => w.replace(/_water$/, "")); if (!_fp.sdWet) _fp.sdWet = {};
+    if (low && _fp.items && !_fp.sdWet[key]) { _fp.sdWet[key] = _fp.items.filter(it => it.fp === "sewer" && it.what === "water" && rooms.indexOf(it.room) >= 0); _fp.items = _fp.items.filter(it => _fp.sdWet[key].indexOf(it) < 0); }
+    else if (!low && _fp.items && _fp.sdWet[key]) { _fp.items = _fp.items.concat(_fp.sdWet[key]); _fp.sdWet[key] = null; }
+}
+// a culvert's door shut (LOW) or opened (HIGH) (the reset, the save; later the FLOOD story). The pool's water, drained at its valve, stays gone while the drain holds it.
+function _sdCulvertSet(c, shut) {
+    if (!_fp) return false; if (!_fp.sdShut) _fp.sdShut = {}; if (!!_fp.sdShut[c.id] === !!shut) return false; _fp.sdShut[c.id] = !!shut;
+    if (typeof facilityPropStateSet === "function") facilityPropStateSet(c.sw, shut ? "thrown" : "up");
+    if (!(sewerDungeonDrained() && c.waters.some(w => SEWER_DRAIN.solids.indexOf(w) >= 0))) _sdWaterSet(c.id, c.waters.concat(c.also || []), !!shut);
     return true;
 }
-// THE DRAIN POOL (docs/SEWER-DUNGEON.md; the owner, 2026-11-22: "the player can drain that pool and then walk around on the bottom part of it"): the drain tunnel and its pool are water until they are
-// drained; then their beds are floor, for the rest of the visit. sewerDungeonDrain() drains them (true when it did); sewerDungeonDrained() says so. WHO drains it and HOW is not decided: for now,
-// while the dungeon is behind its switch, a builder's button on the page does it when you stand by the drain valve (sewerDungeonButton).
-const SEWER_DRAIN = { solids: ["sd_low_drain_water", "sd_drain_pool_water"], rooms: ["sd_low_drain", "sd_drain_pool"], valve: "sd_valve_drain", reach: 3 };
-// a dungeon room's name: its map's label (js/sewerdungeonmap.js; a room with none is "Sewers"). Here, not with the other room names (js/facilitynet.js): only the facility's own files read the map.
-const _fpSdNames = {};
-function sewerDungeonRoomName(id) { if (!(id in _fpSdNames)) { const r = FACILITY_MAP.rooms.find(q => q.id === id); _fpSdNames[id] = (r && r.label) || "Sewers"; } return _fpSdNames[id]; }
-function sewerDungeonDrained() { return !!(_fp && _fp.sdDrained); }
+function sewerDungeonCulvertToggle(id) { const c = SEWER_CULVERTS.find(q => q.id === id); return c ? _sdCulvertSet(c, !sewerDungeonCulvertShut(id)) : false; }
+// THE DRAIN POOL (SEWER-DUNGEON.md, build 2026-11-17br): its drain lets the small channel and the pool out (true when it did); the reset fills them again
 function sewerDungeonDrain() {
     if (!_fp || !_fp.F || _fp.sdDrained) return false;
-    let any = false; for (const id of SEWER_DRAIN.solids) if (facilitySolidOpen(id)) any = true;
-    if (any) for (const id of ["sd_floor_drain_1", "sd_floor_drain_2"]) facilitySolidOpen(id);   // (the floor drains in its bed are walked over once it is dry)
-    if (!any) return false;
-    _fp.sdDrained = true;
-    if (_fp.items) _fp.items = _fp.items.filter(it => !(it.fp === "sewer" && it.what === "water" && SEWER_DRAIN.rooms.indexOf(it.room) >= 0));   // (their water is gone from the picture)
+    const c = SEWER_CULVERTS.find(q => q.id === "sd_culvert_drain"); if (c && sewerDungeonCulvertShut(c.id)) return false;   // (the culvert shut has emptied it already)
+    _fp.sdDrained = true; _sdWaterSet("drain", SEWER_DRAIN.solids.concat(SEWER_DRAIN.also), true); return true;
+}
+function _sdDrainUndo() { if (!_fp || !_fp.sdDrained) return; _fp.sdDrained = false; const c = SEWER_CULVERTS.find(q => q.id === "sd_culvert_drain"); _sdWaterSet("drain", SEWER_DRAIN.solids.concat(SEWER_DRAIN.also), false); if (c && sewerDungeonCulvertShut(c.id)) _sdWaterSet(c.id, c.waters.concat(c.also || []), true); }
+// the water as it is found: every culvert open, the pool full
+function undergroundReset() { if (!undergroundOn()) return false; _sdDrainUndo(); for (const c of SEWER_CULVERTS) _sdCulvertSet(c, false); return true; }
+// THE RESET ON EACH RETURN: coming down from the arena (js/facilityportals.js _pMove), the water is HIGH again; and the place's name, once a visit
+function undergroundArrive(dest) {
+    if (!dest || dest.id !== "portal_underground_arena" || !undergroundOn()) return false;
+    undergroundReset();
+    if (typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas) floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 150, text: "THE UNDERGROUND", color: "#9fd8ff", size: 26, life: 150, vy: -0.08 });
     return true;
 }
-function sewerDungeonNearValve() { const s = _fp && _fp.F ? _fp.F.solids.find(q => q.id === SEWER_DRAIN.valve) : null; return !!s && typeof player !== "undefined" && Math.hypot(player.x - (s.bb[0] + s.bb[2]) / 2, player.y - (s.bb[1] + s.bb[3]) / 2) <= SEWER_DRAIN.reach; }
-// THE CULVERTS' DOORS (the owner, 2026-11-22: "let's just make a button that closes the pipe or the door from inside"): each culvert has a door inside its mouth, shut and opened at its button,
-// the sluice switch near it. A stand-in: the door shows shut or open (the 3D view), the switch is thrown or up.
-// SHUT, A CULVERT EMPTIES ITS WATER (the owner, 2026-11-22, asked what shutting one should do: "They should lower the water level"; how far: "Empty: walk the bed"; and how they are found on
-// entering: "Open, water up"): the water it feeds (`waters`: the map's bodies of water) is gone while it is shut, its bed floor to walk on, and comes back when it is opened (whoever stands in
-// it is put on the nearest floor). Which water each feeds is the agent's reading (each its own channel). The pool room's water can also be let out for good at its drain valve.
-const SEWER_CULVERTS = [{ id: "sd_culvert_north", sw: "sd_valve_north", waters: ["sd_central_channel_water", "sd_junction_nest_water"] }, { id: "sd_culvert_west", sw: "sd_valve_west", waters: ["sd_west_channel_water", "sd_west_channel2_water", "sd_west_channel3_water"] },
-    { id: "sd_culvert_drain", sw: "sd_valve_pool", waters: ["sd_low_drain_water", "sd_drain_pool_water"], also: ["sd_floor_drain_1", "sd_floor_drain_2"] }];
-function sewerDungeonWaterLow(waterId) { return (sewerDungeonDrained() && SEWER_DRAIN.solids.indexOf(waterId) >= 0) || SEWER_CULVERTS.some(c => c.waters.indexOf(waterId) >= 0 && sewerDungeonCulvertShut(c.id)); }
-function _sdWaterSet(c, low) { if (!_fp || !_fp.F || (sewerDungeonDrained() && c.waters.some(w => SEWER_DRAIN.solids.indexOf(w) >= 0))) return;   // (a pool drained at its valve stays dry)
-    for (const id of c.waters.concat(c.also || [])) facilitySolidSet(id, low);
-    const rooms = c.waters.map(w => w.replace(/_water$/, "")); if (!_fp.sdWet) _fp.sdWet = {};   // (the 2D's picture of the water: taken out while it is gone, put back with it)
-    if (low && _fp.items) { _fp.sdWet[c.id] = _fp.items.filter(it => it.fp === "sewer" && it.what === "water" && rooms.indexOf(it.room) >= 0); _fp.items = _fp.items.filter(it => _fp.sdWet[c.id].indexOf(it) < 0); }
-    else if (!low && _fp.items && _fp.sdWet[c.id]) { _fp.items = _fp.items.concat(_fp.sdWet[c.id]); _fp.sdWet[c.id] = null; } }
-function sewerDungeonCulvertShut(id) { return !!(_fp && _fp.sdShut && _fp.sdShut[id]); }
-function sewerDungeonCulvertNear() { if (!_fp || !_fp.F || typeof player === "undefined") return null; for (const c of SEWER_CULVERTS) { const s = _fp.F.solids.find(q => q.id === c.sw); if (s && Math.hypot(player.x - (s.bb[0] + s.bb[2]) / 2, player.y - (s.bb[1] + s.bb[3]) / 2) <= SEWER_DRAIN.reach) return c; } return null; }
-function sewerDungeonCulvertToggle(id) { const c = SEWER_CULVERTS.find(q => q.id === id); if (!c || !_fp) return false; if (!_fp.sdShut) _fp.sdShut = {}; _fp.sdShut[id] = !_fp.sdShut[id];
-    if (typeof facilityPropStateSet === "function") facilityPropStateSet(c.sw, _fp.sdShut[id] ? "thrown" : "up"); _sdWaterSet(c, _fp.sdShut[id]); return true; }
-function sewerDungeonButton() {
-    if (typeof document === "undefined" || !document.body || typeof document.createElement !== "function" || document.getElementById("sdDrainBtn")) return;
-    const b = document.createElement("button"); b.id = "sdDrainBtn"; b.textContent = "DRAIN THE POOL";
-    b.style.cssText = "position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:50;display:none;padding:12px 22px;font:italic 900 16px system-ui,sans-serif;letter-spacing:.06em;color:#04121a;background:#19e6c1;border:2px solid #0b6b5c;border-radius:6px;";
-    b.addEventListener("click", ev => { ev.preventDefault(); const c = sewerDungeonCulvertNear(); if (c) { sewerDungeonCulvertToggle(c.id); return; } if (sewerDungeonNearValve() && sewerDungeonDrain()) b.style.display = "none"; });
-    document.body.appendChild(b);
-    setInterval(() => { const c = sewerDungeonCulvertNear(), drain = !c && !sewerDungeonDrained() && sewerDungeonNearValve(); b.textContent = c ? (sewerDungeonCulvertShut(c.id) ? "OPEN THE CULVERT" : "CLOSE THE CULVERT") : "DRAIN THE POOL"; b.style.display = c || drain ? "block" : "none"; }, 250);
+// THE SAVE (js/facilitysave.js): the water as it stands; a game saved before has none (the water as it is found). A save's `used` (the mech charges of the first build) is ignored.
+function undergroundSnapshot() { if (!undergroundOn()) return undefined; return { shut: SEWER_CULVERTS.filter(c => sewerDungeonCulvertShut(c.id)).map(c => c.id), drained: sewerDungeonDrained() ? 1 : 0 }; }
+function undergroundRestore(d) {
+    if (!undergroundOn()) return false; undergroundReset(); if (!d || typeof d !== "object") return false;
+    if (d.drained === 1 || d.drained === true) sewerDungeonDrain();
+    for (const id of Array.isArray(d.shut) ? d.shut : []) { const c = SEWER_CULVERTS.find(q => q.id === id); if (c) _sdCulvertSet(c, true); }
+    return true;
+}
+// A GAME SAVED STANDING IN THE OLD SEWERS (they are gone: js/facilitygrow.js undergroundApply keeps where they lay): put by the way down, in the arena in front of the culvert. Null when the spot is not theirs.
+function undergroundSaveLanding(at) {
+    const B = typeof FACILITY_MAP !== "undefined" ? FACILITY_MAP._oldSewers : null, G = 20; if (!B || !at || !_fp || !_fp.F) return null;
+    if (!(at[0] >= B[0] / G - 2 && at[0] <= B[2] / G + 2 && at[1] >= B[1] / G - 2 && at[1] <= B[3] / G + 2)) return null;
+    const p = facilityPortal("portal_arena_sewers"); return p ? [p.ax, p.ay] : null;
 }

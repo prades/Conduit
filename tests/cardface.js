@@ -61,7 +61,7 @@ const SAMPLES = {
         same(JSON.stringify(J(`['modify', 'action', 'twice', 'attach', 'worn'].map(t => (cardFaceHTML({ type: t, name: 'X' }).match(/fc-band [a-z]+">(?:<svg[\\s\\S]*?<\\/svg>)?([A-Z ?]+)/) || [])[1])`)),
             '["MODIFY","ACTION","ACT TWICE","ATTACH","WORN"]', 'the band\'s words');
         ok(!/fc-band/.test(run(`cardFaceHTML({ name: 'X' })`)), 'a card of no type has no band');
-        ok(!/undefined/.test(run(`cardFaceHTML({ name: 'X' })`)), 'a card with no foot, target or who says nothing there, with every script loaded (js/cardfan.js had a helper of the same name: build 2026-11-17iv)');
+        ok(!/undefined/.test(run(`cardFaceHTML({ name: 'X' })`)), 'a card with no foot, target or who says nothing there, with every script loaded (js/cardfan.js had a helper of the same name: build 2026-11-17ix)');
     });
     check('the cost: a number in the gem, FREE for 0, no gem for a card not paid for (energy, equip); a coin in the element\'s colour when one of it must be that element', () => {
         const g = c => run(`(cardFaceHTML(${JSON.stringify(c)}).match(/fc-cost[^"]*"[\\s\\S]*?<b>([^<]*)<\\/b>/) || [])[1] || null`);
@@ -92,8 +92,8 @@ const SAMPLES = {
     const REAL = {}; for (const [id, m] of J(`tacticIds().map(id => [id, tacticFaceModel(id)])`)) REAL['t-' + id] = m;
     const SHOP = {}; for (const [k, m] of J(`shopSinglesKeys().filter(k => shopKind(k) !== 'tactic').map(k => [k, _cdFaceModel(shopCard(k), '')])`)) SHOP['s-' + k.replace(/[^a-z0-9_]/gi, '_')] = m;
     for (const sac of [true, false]) for (const [k, m] of J(`(function(){ const was = ENERGY.sacrifice; ENERGY.sacrifice = ${sac}; try { return ELEMENTS.map(e => e.id).filter(energyElementOk).map(el => [el, _cdFaceModel(energyCardOf(el), 'found')]); } finally { ENERGY.sacrifice = was; } })()`)) SHOP['e-' + sac + '-' + k] = m;   // (an energy card under either rule, js/energy.js energySacrificeOn)
-    check('every tactic card a run can own (58 with BLOCK) has its face: a type, the words in the face\'s markup, a target and a shape the face draws; WHO said once; its symbol', () => {
-        const ids = Object.keys(REAL); same(ids.length, 58, 'how many');
+    check('every tactic card a run can own (65 with BLOCK; the seven RESONANCE cards, 2026-12-07) has its face: a type, the words in the face\'s markup, a target and a shape the face draws; WHO said once; its symbol', () => {
+        const ids = Object.keys(REAL); same(ids.length, 65, 'how many');
         const shapes = J('Object.keys(CARD_FACE_SHAPES)'), bad = [];
         for (const k of ids) { const m = REAL[k]; if (!m.type || !m.fx || !m.target || shapes.indexOf(m.shape) < 0 || !m.who || !m.sym || !(m.rarity >= 1)) bad.push(k); }
         same(bad.join(), '', 'cards missing a part of the face');
@@ -154,7 +154,7 @@ const SAMPLES = {
             ok(R, 'the page did not report'); const bad = Object.keys(SAMPLES).filter(k => !R[k] || R[k].bad.length).map(k => k + ': ' + (R[k] ? R[k].bad.join(', ') : 'missing'));
             same(bad.join(' / '), '', 'cards that do not fit');
         });
-        check('every tactic card a run can own (58 with BLOCK), drawn from its own model (tacticFaceModel): 225 x 315, nothing outside it, its name, who, target and band whole, its effect whole in three lines at most', () => {
+        check('every tactic card a run can own (65 with BLOCK; the seven RESONANCE cards, 2026-12-07), drawn from its own model (tacticFaceModel): 225 x 315, nothing outside it, its name, who, target and band whole, its effect whole in three lines at most', () => {
             ok(R, 'the page did not report'); const bad = Object.keys(REAL).filter(k => !R[k] || R[k].bad.length).map(k => k + ': ' + (R[k] ? R[k].bad.join(', ') : 'missing'));
             same(bad.join(' / '), '', 'tactic cards that do not fit');
         });

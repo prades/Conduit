@@ -178,7 +178,7 @@ function _cbSettle() {
 }
 function _cbBegin(foe, far) {
     _cb.mkRan = false; if (typeof marketBattleBegin === "function") marketBattleBegin();   // (THE CARD MARKET: what this battle uses, from nothing: js/cardmarket.js)
-    _cb.inst = _cbInstFresh(); _cb.orders = []; _cb.playing = false; _cb.playLoop = false; _cb.popPick = null; _cbEnBegin(); _cbTcPlacedClear();   // (INSTINCT: every battle from nothing, §6.4.9; the planned turn's orders too)
+    _cb.res = null; _cb.inst = _cbInstFresh(); _cb.orders = []; _cb.playing = false; _cb.playLoop = false; _cb.popPick = null; _cbEnBegin(); _cbTcPlacedClear();   // (INSTINCT: every battle from nothing, §6.4.9; the planned turn's orders too)
     _cbBlockClear(); _cbFocusClear(); _cbFoeBlockClear(); if (_cb.decks) _cb.decks.clear(); _cb.squad = _cbSquadNow(); _cb.out = new Set(); _cb.slots = new Map(); _cb.lay = null; _cb.snap = false; _cb.grudge = new Map(); _cb.pushQ = [];
     _cb.foes = _cbGroup(foe); _cb.target = foe; _cb.t = _cbF(); _cb.startHit = false; _cb.antStart = false; _cbCentre(); _cbSettle();
     if (typeof battleViewDrop === "function") battleViewDrop();
@@ -348,7 +348,7 @@ function cardBattleSquadDownHome() {
     if (typeof floatingTexts !== "undefined") floatingTexts.push({ x: typeof canvas !== "undefined" ? canvas.width / 2 : 0, y: typeof canvas !== "undefined" ? canvas.height / 2 - 60 : 0, text: "\u25c8 YOUR SQUAD IS DOWN \u00b7 BACK TO THE CRYSTAL", color: "#ffaa33", life: 110, vy: -0.25, size: 14 });
     return true;
 }
-function cardBattleEnd() { if (_cb.phase === "off" || _cb.phase === "end") return false; _cbMarketEnd(); _cb.fights = (_cb.fights || 0) + 1; _cb.intro = null; _cbBlockClear(); _cbFocusClear(); _cbFoeBlockClear();   // (_cb.fights: the battles over, for SOAKED's roll, _cbSoakLoses)
+function cardBattleEnd() { if (_cb.phase === "off" || _cb.phase === "end") return false; _cbMarketEnd(); _cb.res = null; _cb.fights = (_cb.fights || 0) + 1; _cb.intro = null; _cbBlockClear(); _cbFocusClear(); _cbFoeBlockClear();   // (_cb.fights: the battles over, for SOAKED's roll, _cbSoakLoses)
     if (_cb.antStart) { _cb.antStart = false; _cbAnts.at = _cbF(); _cbAnts.place = _cbAntPlace(); }   // (THE ANTS' LIMIT, §2.84: its 5 minutes from here, and the place it left you in)
     _cbKillText();   // (the last kill's experience, as the battle ends)
     if (typeof cardShapeStays === "function") cardShapeStays("end");   // (the areas that stay close, and the draws and bracing end: §2.48)
@@ -1721,7 +1721,7 @@ function _cbMake() {
     // THE BATTLE SCREEN (step 2, build 2026-11-17l; §2.9 SQUAD ROWS): the enemy list at the top right (their names and health; not their next moves, §2.15) with RUN under it, and the band along
     // the bottom, a column for each member of the squad (cardBattleScreen fills them)
     const scr = document.createElement("div"); scr.id = "cbScreen"; scr.setAttribute("aria-label", "Battle");
-    scr.innerHTML = '<div class="cb-turn"></div><div class="cb-inst"></div><div class="cb-pick"><b></b><button type="button" class="cb-pk" data-pick="energy"><i>ENERGY</i><span>EVERY ULTIMATE METER +' + INSTINCT.energy + '%</span></button><button type="button" class="cb-pk" data-pick="tactic"><i>TACTIC</i><span>ONE MORE CARD A ROUND</span></button></div><div class="cb-foes"><h4>ENEMIES</h4><div class="cb-foelist"></div></div><div class="cb-band"><div class="cb-row"></div></div>';
+    scr.innerHTML = '<div class="cb-turn"></div><div class="cb-inst"></div><div class="cb-res"></div><div class="cb-pick"><b></b><button type="button" class="cb-pk" data-pick="energy"><i>ENERGY</i><span>EVERY ULTIMATE METER +' + INSTINCT.energy + '%</span></button><button type="button" class="cb-pk" data-pick="tactic"><i>TACTIC</i><span>ONE MORE CARD A ROUND</span></button></div><div class="cb-foes"><h4>ENEMIES</h4><div class="cb-foelist"></div></div><div class="cb-band"><div class="cb-row"></div></div>';
     const run = document.createElement("button"); run.id = "cbRun"; run.type = "button"; run.textContent = "RUN"; run.setAttribute("aria-label", "Run from the battle");
     run.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); cardBattleRun(); });
     scr.querySelector(".cb-foes").appendChild(run);
@@ -1733,7 +1733,7 @@ function _cbMake() {
     const logFull = document.createElement("div"); logFull.className = "cb-logfull"; logFull.setAttribute("aria-label", "Battle log"); logFull.innerHTML = '<h4>BATTLE LOG</h4><div class="cb-logscroll"></div><div class="cb-logbar"><button type="button" data-log="close">CLOSE</button></div>';
     scr.appendChild(logFull);
     for (const b of scr.querySelectorAll("[data-log]")) b.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); cardBattleLogShow(b.getAttribute("data-log")); _cbLogDom(_cbEls); });
-    document.body.appendChild(black); document.body.appendChild(scr); _cbEls = { black, run, scr, log, logFull, logLines: log.querySelector(".cb-loglines"), logScroll: logFull.querySelector(".cb-logscroll"), logSig: null, foes: scr.querySelector(".cb-foelist"), row: scr.querySelector(".cb-row"), turn: scr.querySelector(".cb-turn"), end, inst: scr.querySelector(".cb-inst"), pick: scr.querySelector(".cb-pick"), band: scr.querySelector(".cb-band"), sig: "", at: -1e9 };
+    document.body.appendChild(black); document.body.appendChild(scr); _cbEls = { black, run, scr, log, logFull, logLines: log.querySelector(".cb-loglines"), logScroll: logFull.querySelector(".cb-logscroll"), logSig: null, foes: scr.querySelector(".cb-foelist"), row: scr.querySelector(".cb-row"), turn: scr.querySelector(".cb-turn"), end, inst: scr.querySelector(".cb-inst"), res: scr.querySelector(".cb-res"), pick: scr.querySelector(".cb-pick"), band: scr.querySelector(".cb-band"), sig: "", at: -1e9 };
     for (const b of scr.querySelectorAll(".cb-pk")) b.addEventListener("click", () => instinctPick(b.getAttribute("data-pick")));   // (INSTINCT's choice)
     // STEP 3, THE DRAG (§2.17): a ready card, on your turn, is pressed, dragged out of the band and let go over an enemy; let go over the band, it goes back
     const row = _cbEls.row; if (row && row.addEventListener) row.addEventListener("pointerdown", _cbDragStart);
@@ -1918,6 +1918,17 @@ const CARD_CHANCE = {
     restore:       { name: "RESTORE", tc: 5, el: "blossom", role: null, cost: 2, self: true, now: true, restore: 0.1, tgt: "Every ally", shape: "all", face: "Each heals {{10%}} of its health and gains {{1}} energy of its own element." },
     stand_firm:    { name: "STAND FIRM", tc: 5, el: "blossom", role: null, cost: 2, self: true, now: true, firm: true, tgt: "Most hurt ally", shape: "one", face: "Till its next turn, that ally cannot fall below {{1}} health." },
     bloom_burst:   { name: "BLOOM BURST", tc: 5, el: "blossom", role: null, cost: 2, attack: true, mult: 1, bloom: 0.1, tgt: "One of its attacks", shape: "attack", face: "<<That attack:>> every ally beside each enemy hit heals {{10%}} of its health." },
+    // RESONANCE, THE MAGES' SET (the owner, 2026-12-06, docs/FIELD-SPELLS-DRAFT.md, the Vetted table; 2026-12-07: "I want resonance now", "The 7 Mage ones now", "Starter deck + packs", "Any, Mage
+    // cheaper"): a card whose effect lasts THE WHOLE BATTLE, on the whole field, FOR BOTH SIDES; ONE AT A TIME (a new one, either side's, replaces it); playing one is the follower's turn (as an ACTION
+    // card is); a Mage pays 2 of its element, any other class 3 (js/decks.js RESONANCE_COST). `res` the effect's key (RESONANCE below); `line` what the banner over the battle says. Core's is OPEN.
+    // The ids are `res_<name>` (STATIC FIELD's own id, static_field, is the tactic card now named JOLT: saves and the market keep it).
+    res_ember_forge:     { name: "EMBER FORGE", tc: 5, res: "ember_forge", el: "fire", role: null, cost: 2, self: true, now: true, line: "EVERY FIRE CREATURE'S ATTACKS +35% (NOT A BRAWLER'S)", tgt: "Both sides", shape: "all", face: "Fire attacks {{+35%}}, not a Brawler's.", foot: "<b>All battle</b> · one at a time", fx: "Fire attacks +35%, not a Brawler's. All battle · one at a time." },
+    res_static_field:    { name: "STATIC FIELD", tc: 5, res: "static_field", el: "electric", role: null, cost: 2, self: true, now: true, line: "EVERY SECONDARY COSTS 1 LESS", tgt: "Both sides", shape: "all", face: "Every Secondary costs {{1}} less.", foot: "<b>All battle</b> · one at a time", fx: "Every Secondary costs 1 less. All battle · one at a time." },
+    res_frosted_ground:  { name: "FROSTED GROUND", tc: 5, res: "frosted_ground", el: "ice", role: null, cost: 2, self: true, now: true, line: "PERFECT BLOCK, COUNTER, ELEMENTAL BLOCK COST 1 LESS", tgt: "Both sides", shape: "all", face: "PERFECT BLOCK, COUNTER, ELEMENTAL BLOCK cost {{1}} less.", foot: "<b>All battle</b> · one at a time", fx: "PERFECT BLOCK, COUNTER, ELEMENTAL BLOCK cost 1 less. All battle · one at a time." },
+    res_warp_field:      { name: "WARP FIELD", tc: 5, res: "warp_field", el: "flux", role: null, cost: 2, self: true, now: true, line: "EVERY ACTION CARD COSTS 1 LESS", tgt: "Both sides", shape: "all", face: "ACTION cards cost {{1}} less.", foot: "<b>All battle</b> · one at a time", fx: "ACTION cards cost 1 less. All battle · one at a time." },
+    res_miasma:          { name: "MIASMA", tc: 5, res: "miasma", el: "toxic", role: null, cost: 2, self: true, now: true, line: "EVERY TOXIC TACTIC CARD COSTS 1 LESS", tgt: "Both sides", shape: "all", face: "Toxic tactic cards cost {{1}} less.", foot: "<b>All battle</b> · one at a time", fx: "Toxic tactic cards cost 1 less. All battle · one at a time." },
+    res_greenhouse:      { name: "GREENHOUSE", tc: 5, res: "greenhouse", el: "blossom", role: null, cost: 2, self: true, now: true, line: "EVERY HEAL +35%", tgt: "Both sides", shape: "all", face: "Every heal heals {{35%}} more.", foot: "<b>All battle</b> · one at a time", fx: "Every heal heals 35% more. All battle · one at a time." },
+    res_riptide_current: { name: "RIPTIDE CURRENT", tc: 5, res: "riptide_current", el: "water", role: null, cost: 2, self: true, now: true, line: "EVERY CARD THAT PUSHES OR PULLS COSTS 1 LESS", tgt: "Both sides", shape: "all", face: "Cards that [[PUSH]] or [[PULL]] cost {{1}} less.", foot: "<b>All battle</b> · one at a time", fx: "Cards that PUSH or PULL cost 1 less. All battle · one at a time." },
 };
 // THE CARD FACE'S WORDS (docs/CARD-READABILITY.md §9 step 2, build 2026-11-17iu; the owner, 2026-12-07: "Step 2"): each card's `face` is its effect in the face's markup ([[KEYWORD]], {{number}}, <<when:>>:
 // js/cardface.js), `tgt` and `shape` its target zone; `fx`, the same words plain, is made from it here for every screen that shows a card's words as text (the battle's hand, the log, the shop's search)
@@ -2189,7 +2200,8 @@ function _cbEnLapse() {   // your round over: energy of another element is gone 
 function cardBattleCost(f, kind, id) {   // what a card costs its follower, in energy
     if (!cardBattleEnergyOn() || !f) return 0; const c = f.evolved && ENERGY_COSTS[f.evolved];
     if (kind !== "chance" && _cbFree2Now(f)) return 0;   // (DOUBLE TIME: its second order paid nothing)
-    return kind === "move" ? (c ? Math.max(0, c[0] - (f._cbCap > 0 ? 1 : 0)) : 0) : kind === "ult" ? (c ? c[1] : 0) : kind === "chance" && cardBattleDeckOn() && typeof tacticCostFor === "function" ? tacticCostFor(id, _cbRole(f)) : 0;   // (THE DECK: a tactic card's, §2.6; a CLASS CARD free on its class and one more on any other, js/decks.js tacticCostFor)
+    const n = kind === "move" ? (c ? Math.max(0, c[0] - (f._cbCap > 0 ? 1 : 0)) : 0) : kind === "ult" ? (c ? c[1] : 0) : kind === "chance" && cardBattleDeckOn() && typeof tacticCostFor === "function" ? tacticCostFor(id, _cbRole(f)) : 0;
+    return n > 0 ? Math.max(0, n - _cbResCut(kind, id)) : n;   // (RESONANCE: the field's discount, never below 0)   // (THE DECK: a tactic card's, §2.6; a CLASS CARD free on its class and one more on any other, js/decks.js tacticCostFor)
 }
 // DOUBLE TIME'S SECOND ORDER FREE (the owner, 2026-12-06, docs/TACTIC-VETTING.md: "Second order free"): placed, its follower's next order after its first this round (its action point used: an order, or a
 // block card) costs no energy; given, it is spent (the order carries `free2`, and gives it back when taken back). Not a tactic card's cost: those are placed, never an order
@@ -2206,9 +2218,9 @@ function _cbEnPay(f, kind, id) {   // pays a card's cost from the follower's ene
     const n = cardBattleCost(f, kind, id), c0 = f && f.evolved && ENERGY_COSTS[f.evolved], capUse = kind === "move" && f && f._cbCap > 0 && !_cbFree2Now(f) && !!c0 && c0[0] > 0;   // (CAPACITOR: its next Secondary 1 less, spent by it)
     if (!n) { const r = []; if (capUse) { f._cbCap--; r.cap = true; } return r; } const E = _cb.en; if (typeof cubeGridBorrow === "function") cubeGridBorrow(f, n);   /* (GRID LINK: what it lacks comes from the others) */ const a = E.on.get(f) || [], H = _cbEnHandPays(kind) ? E.hand : [];
     if (a.length + H.length < n) return null;
-    const own = kind === "chance" && cardBattleDeckOn() && typeof tacticNeedsOwn === "function" ? tacticNeedsOwn(id) : null; if (own && a.indexOf(own) < 0 && H.indexOf(own) < 0) return null;   // (THE DECK: a cost of 3 asks one card of the card's own element, §2.6: on it, or in the hand)
+    const ask = _cbOwnAsk(kind, id, n), own = ask ? ask.el : null; if (ask && a.filter(e => e === own).length + H.filter(e => e === own).length < ask.k) return null;   // (THE DECK: a cost of 3 asks one card of the card's own element, §2.6: on it, or in the hand; a RESONANCE card 2)
     const rest = a.slice(), hr = H.slice(), fromF = [], fromH = [];
-    if (own) { if (rest.indexOf(own) >= 0) { rest.splice(rest.indexOf(own), 1); fromF.push(own); } else { hr.splice(hr.indexOf(own), 1); fromH.push(own); } }
+    if (ask) for (let j = 0; j < ask.k; j++) { if (rest.indexOf(own) >= 0) { rest.splice(rest.indexOf(own), 1); fromF.push(own); } else { hr.splice(hr.indexOf(own), 1); fromH.push(own); } }
     for (const el of rest.filter(el => el !== f.element).concat(rest.filter(el => el === f.element))) if (fromF.length + fromH.length < n) fromF.push(el);
     for (const el of hr.filter(el => el !== f.element).concat(hr.filter(el => el === f.element))) if (fromF.length + fromH.length < n) fromH.push(el);   // (THE HAND PAYS TOO)
     for (const el of fromF) { a.splice(a.indexOf(el), 1); E.used.push(el); }
@@ -2217,8 +2229,9 @@ function _cbEnPay(f, kind, id) {   // pays a card's cost from the follower's ene
 }
 function _cbEnWhy(f, kind, id) {   // why a cost cannot be paid, in words
     const n = cardBattleCost(f, kind, id), have = _cbEnCount(f) + _cbEnHandCount(kind); if (n > have) return "NEEDS " + n + " ENERGY \u00b7 HAS " + have;   // (THE HAND PAYS TOO: a tactic card counts the hand's)
-    const own = kind === "chance" && cardBattleDeckOn() && typeof tacticNeedsOwn === "function" ? tacticNeedsOwn(id) : null; return own ? "NEEDS 1 " + (typeof energyLabel === "function" ? energyLabel(own) : String(own).toUpperCase()) + " ENERGY AMONG ITS " + n : "NEEDS " + n + " ENERGY";
+    const ask = _cbOwnAsk(kind, id, n); return ask ? "NEEDS " + ask.k + " " + (typeof energyLabel === "function" ? energyLabel(ask.el) : String(ask.el).toUpperCase()) + " ENERGY AMONG ITS " + n : "NEEDS " + n + " ENERGY";
 }
+function _cbOwnAsk(kind, id, n) { const el = kind === "chance" && n > 0 && cardBattleDeckOn() && typeof tacticNeedsOwn === "function" ? tacticNeedsOwn(id) : null; return el ? { el, k: Math.min(n, typeof tacticOwnCount === "function" ? tacticOwnCount(id) : 1) } : null; }   // (the element a tactic card's cost asks, and how many of it: { el, k }, or null)
 function _cbEnRefund(f, paid) { if (paid && paid.cap && f) { f._cbCap = (f._cbCap || 0) + 1; paid.cap = false; } if (!paid || !paid.length || !f) return; const E = _cb.en; let a = E.on.get(f); if (!a) { a = []; E.on.set(f, a); }
     const toHand = paid.hand && paid.hand.length && _cb.turn && _cb.turn.who === "you" && !_cb.playing ? paid.hand.slice() : [];   // (THE HAND PAYS TOO: in your round, a card paid from the hand goes back to the hand; later, onto the follower, as before)
     for (const el of paid) { const h = toHand.indexOf(el); if (h >= 0) { toHand.splice(h, 1); E.hand.push(el); } else a.push(el); const i = E.used.lastIndexOf(el); if (i >= 0) E.used.splice(i, 1); }
@@ -2301,18 +2314,18 @@ function _cbDeckCards(f, all) {   // its cards with the deck: its own (no BLOCK 
         else { c = _cbChanceCard(f, id, false); if (!c) continue; c.hand = true; c.ready = yours && !_cb.playing; const C = CARD_CHANCE[id]; c.el = typeof tacticElement === "function" ? tacticElement(id) : null; c.cost = cardBattleCost(f, "chance", id);   // (a tactic card spends no action point, step 5: ready whether or not it has its order; its cost is this follower's: a CLASS CARD free on its class, one more on another)
             if (C.role && C.role !== role && !(typeof tacticClassCard === "function" && tacticClassCard(id))) { c.ready = false; c.why = "A " + (typeof roleLabel === "function" ? roleLabel(C.role) : String(C.role).toUpperCase()) + "'S CARD"; c.st = c.why; }
             else if (C.elOnly && f.element !== C.elOnly) { c.ready = false; c.why = "A " + (typeof energyLabel === "function" ? energyLabel(C.elOnly) : String(C.elOnly).toUpperCase()) + " FOLLOWER'S CARD"; c.st = c.why; }
-            else { const n = c.cost, own = typeof tacticNeedsOwn === "function" ? tacticNeedsOwn(id) : null, paying = _cb.playing && _cb.playFor === f, hand = _cbEnHandCount("chance"), haveT = have + hand;   // (THE HAND PAYS TOO: its energy and the hand's)
+            else { const n = c.cost, ask = _cbOwnAsk("chance", id, n), own = ask ? ask.el : null, paying = _cb.playing && _cb.playFor === f, hand = _cbEnHandCount("chance"), haveT = have + hand;   // (THE HAND PAYS TOO: its energy and the hand's)
                 if (n > haveT) { c.ready = false; c.why = "NEEDS " + n + " ENERGY \u00b7 HAS " + haveT; c.st = haveT + "/" + n + " ENERGY"; }
-                else if (own && !paying && cardBattleEnergyOf(f).indexOf(own) < 0 && _cb.en.hand.indexOf(own) < 0) { c.ready = false; c.why = "NEEDS 1 " + lab(own) + " ENERGY AMONG ITS " + n; c.st = c.why; }
-                else if (n) { const fromH = Math.max(0, n - have); c.st = n + " ENERGY" + (own ? " \u00b7 1 " + lab(own) : "") + (fromH && !paying ? " \u00b7 " + fromH + " FROM HAND" : ""); } } }
+                else if (own && !paying && cardBattleEnergyOf(f).filter(e => e === own).length + _cb.en.hand.filter(e => e === own).length < ask.k) { c.ready = false; c.why = "NEEDS " + ask.k + " " + lab(own) + " ENERGY AMONG ITS " + n; c.st = c.why; }
+                else if (n) { const fromH = Math.max(0, n - have); c.st = n + " ENERGY" + (own ? " \u00b7 " + ask.k + " " + lab(own) : "") + (fromH && !paying ? " \u00b7 " + fromH + " FROM HAND" : ""); } } }
         out.push(c);
     }
     if (planOn()) for (const o of _cb.orders) if (o.f === f && o.tc) { const d = o.kind === "chance" ? CARD_CHANCE[o.id] : o.kind === "block" ? TACTIC_BLOCK : TACTIC_SHUFFLE; if (d) out.push({ kind: o.kind, id: o.kind === "chance" ? o.id : null, hand: true, tag: d.tag || "TACTIC", name: d.name, fx: d.fx, ready: false, queued: _cb.orders.indexOf(o) + 1, col, el: o.kind === "chance" && typeof tacticElement === "function" ? tacticElement(o.id) : null }); }   // (its held order from the hand: ORDER n, tapped to take it back)
     for (const pid of cardBattleTcPlaced(f)) { const d = CARD_CHANCE[pid]; if (d) out.push({ kind: "chance", id: pid, tag: "TACTIC", name: d.name, fx: d.fx, ready: false, placed: true, st: "PLACED \u00b7 TAP TO REFUND", col, el: typeof tacticElement === "function" ? tacticElement(pid) : null }); }   // (TAKING A TACTIC CARD BACK: tapped, cardBattleTcRefund)
     if (CARD_BATTLE.typed && typeof tacticType === "function") for (const c of out) {   // (CARD TYPES: each tactic card says its type; an ACTION card waits while it has its order; an attack card shows the MODIFY cards on it)
         if ((c.kind === "chance" && c.id) || c.kind === "block") { const t = tacticType(c.kind === "block" ? "block" : c.id); if (t) { c.ttype = t; c.tag = TACTIC_TYPE_WORDS[t]; }
-            if (t === "action" && (c.kind === "chance" || c.kind === "block") && c.hand && c.ready && !c.queued && !c.placed && _cbSpent(f)) { c.ready = false; c.why = c.st = _cbTurnSay(f, all); }
-            else if (t === "action" && c.hand && c.ready && !c.queued && !c.placed && _cbLastThing(f)) { const W = _cbModsWaiting(f), k = Object.keys(W)[0]; if (k) { c.ready = false; c.why = c.st = _cbModsSay(W, k); } }   // (THE PLAYTEST: it would leave the MODIFY cards on its attack to waste)
+            if ((t === "action" || t === "resonance") && (c.kind === "chance" || c.kind === "block") && c.hand && c.ready && !c.queued && !c.placed && _cbSpent(f)) { c.ready = false; c.why = c.st = _cbTurnSay(f, all); }   // (RESONANCE: the follower's turn, as an ACTION card)
+            else if ((t === "action" || t === "resonance") && c.hand && c.ready && !c.queued && !c.placed && _cbLastThing(f)) { const W = _cbModsWaiting(f), k = Object.keys(W)[0]; if (k) { c.ready = false; c.why = c.st = _cbModsSay(W, k); } }   // (THE PLAYTEST: it would leave the MODIFY cards on its attack to waste)
             else if (t === "modify" && c.hand && c.ready && !c.placed && _cbSpent(f) && !_cb.orders.some(o => o.f === f && (o.kind === "basic" || o.kind === "move" || o.kind === "ult"))) { c.ready = false; c.why = c.st = _cbTurnSay(f, all); } }   // (a MODIFY card on one whose turn is not an attack: it would be wasted)
         else if ((c.kind === "basic" || c.kind === "move" || c.kind === "ult") && f._cbMods && f._cbMods.length) { const n = f._cbMods.filter(m => m.on === c.kind).map(m => m.C.name); if (n.length) c.mods = n; } }
     const mv = out.findIndex(c => c.kind === "walk"); if (mv >= 0 && mv !== out.length - 1) out.push(out.splice(mv, 1)[0]);   // (MOVE last, as before)
@@ -2523,6 +2536,7 @@ function _cbTcPlace(f, id, target, on) {   // a tactic card of the hand placed o
         if (C.cloud) { let n = 0; for (const e of live) if (_cbHexDist(f, e) <= C.cloud) { _cbTcStatus(e, "poison", C.turns); n++; } what = "NOXIOUS CLOUD \u00b7 " + n + (n === 1 ? " ENEMY" : " ENEMIES") + " POISONED"; }
         if (C.twice || C.ap) { f._cbExtra = (f._cbExtra || 0) + 1; what = C.name + " \u00b7 " + (C.free2 ? "IT ACTS TWICE THIS ROUND, ITS SECOND ORDER FREE" : C.ap ? "IT ACTS TWICE THIS ROUND: A SECOND ORDER" : "IT ACTS TWICE THIS ROUND"); word(f, "+1 ACTION", elCol); }   // (ADRENALINE, DOUBLE TIME; QUICK STEP, 2026-12-06: one action point)
         if (C.free2) f._cbFree2 = (f._cbFree2 || 0) + 1;   // (DOUBLE TIME: its second order paid nothing, _cbFree2Now)
+        if (C.res) { what = cardBattleResonancePlay(f, id) || what; word(f, C.name, RESONANCE.col); }   // (RESONANCE: on the field for the battle, the one there replaced)
         const w2 = _cbTcSelf(f, C, live, mates, word); if (w2) what = w2;   // (THE NEXT SET's cards of their own effect)
         ring(f, C.guard && !C.counter ? CARD_BATTLE_BLOCK.col : C.rally || C.mend || C.restore || C.cleanse || C.firm ? "#7dff9a" : elCol);
     } else if (C.all) {   // CRUSHING TIDE: every enemy
@@ -2550,6 +2564,34 @@ function _cbTcPlace(f, id, target, on) {   // a tactic card of the hand placed o
     instinctAction(f, "chance", id);
     _cb.say = { text: lab + " \u00b7 " + what, until: _cbF() + 120 }; if (!C.attack) { _cbLogAdd(_cbLogName(f) + " \u00b7 " + what, "tactic", C.fx ? { fx: C.fx } : null); cardBattleTacticPop(f, id); } _cbRefresh(); return true;   // (an attack card: its line and its symbol as its hit plays out, cardBattlePlay)
 }
+// ── RESONANCE, THE MAGES' SET (docs/FIELD-SPELLS-DRAFT.md, its AS BUILT; docs/INSTINCT-BATTLES.md §9.28; the owner, 2026-12-06: "Both sides, as drafted", "One; a new one replaces it", "Yes, it's the
+// follower's turn"; 2026-12-07: "I want resonance now"). The card on the field (_cb.res) lasts the battle and works for both sides: your followers and every enemy (a robot's form too). EMBER FORGE: a fire
+// creature's blows +35% (js/helpers.js applyDamage, cardBattleResHit), not a Brawler's (the doc's rule: "field spells do not buff Brawlers"); GREENHOUSE: every heal on one in the battle +35% (js/combat.js
+// healUnit, cardBattleResHeal); the five others: 1 less on the cards they name (cardBattleCost, _cbResCut; never below 0; a RESONANCE card itself is never made cheaper). The enemies pay no energy yet, so a
+// discount is yours alone in practice. THE AGENT'S, PROVISIONAL: the banner's words and colour (the lab's crystal cyan), that one cannot be taken back once played (it is on the field at once, as RALLY's heal
+// is done), which cards push or pull (a `push`, `pull` or CRUSHING TIDE's knock, QUAKE), "attacks" read as every blow of the creature's (its tactic cards' damage too; not a status's tick).
+const RESONANCE = { hit: 1.35, heal: 1.35, guards: ["perfect_block", "counter", "elem_block"], col: "#5ff3ff" };
+_cb.res = null;   // { id, C, by, side: "you" | "foe", round }: the one on the field
+function _cbResKey() { const R = _cb.res; return R && _cb.phase === "on" ? R.C.res : null; }
+function cardBattleResonance() { const R = _cb.res; return R && _cb.phase !== "off" && _cb.phase !== "end" ? { id: R.id, res: R.C.res, name: R.C.name, line: R.C.line, side: R.side, round: R.round, by: R.by } : null; }
+function cardBattleResonancePlay(by, id) {   // a RESONANCE card put on the field by `by` (one of yours; a robot's Mage when they play cards): it replaces the one there. What the banner and the log say
+    const C = CARD_CHANCE[id]; if (!C || !C.res) return null; const old = _cb.res;
+    _cb.res = { id, C, by, side: _cb.foes.indexOf(by) >= 0 ? "foe" : "you", round: _cb.round }; _cbRefresh();
+    return C.name + " ON THE FIELD \u00b7 " + C.line + (old ? " \u00b7 " + old.C.name + " REPLACED" : "");
+}
+function _cbResCut(kind, id) {   // the field's discount on a card: 1 or 0
+    const k = _cbResKey(); if (!k) return 0;
+    if (k === "static_field") return kind === "move" ? 1 : 0;
+    if (kind !== "chance") return 0; const C = CARD_CHANCE[id]; if (!C || C.res) return 0;
+    if (k === "frosted_ground") return RESONANCE.guards.indexOf(id) >= 0 ? 1 : 0;
+    if (k === "warp_field") return typeof tacticType === "function" && tacticType(id) === "action" ? 1 : 0;
+    if (k === "miasma") return (typeof tacticElement === "function" ? tacticElement(id) : C.el) === "toxic" ? 1 : 0;
+    if (k === "riptide_current") return C.push || C.pull || C.knock || C.quake ? 1 : 0;
+    return 0;
+}
+function _cbInBattle(u) { return !!u && (_cb.foes.indexOf(u) >= 0 || (!!_cb.squad && _cb.squad.indexOf(u) >= 0)); }
+function cardBattleResHit(source, target) { return _cbResKey() === "ember_forge" && source && source.element === "fire" && _cbRole(source) !== "brawler" && _cbInBattle(source) && _cbInBattle(target) ? RESONANCE.hit : 1; }   // (js/helpers.js applyDamage: EMBER FORGE)
+function cardBattleResHeal(t) { return _cbResKey() === "greenhouse" && _cbInBattle(t) ? RESONANCE.heal : 1; }   // (js/combat.js healUnit: GREENHOUSE)
 // THE NEXT SET'S CARDS OF THEIR OWN EFFECT, placed on f (docs/TACTIC-SET-2-DRAFT.md, AS BUILT): what the banner says, or "" (`live`: the enemies standing; `mates`: SWAP's and CONDUIT's allies)
 function _cbTcSelf(f, C, live, mates, word) {
     const E = _cb.en, lab = el => typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase(), n = (k, one, many) => k + " " + (k === 1 ? one : many);
@@ -2865,6 +2907,7 @@ function cardBattleScreen() {
       if (E.turn && E.turn._t !== txt) { E.turn._t = txt; E.turn.textContent = txt; if (E.turn.classList) E.turn.classList.toggle("yours", !!T && T.who === "you"); }
       if (E.end) { const on = planOn() && !_cb.playing && !!T && T.who === "you"; if (E.end._on !== on) { E.end._on = on; E.end.style.display = on ? "block" : "none"; } }
       if (E.inst) { const I = _cb.inst, on = instinctOn(), it = on && I.level >= INSTINCT.top ? "INSTINCT \u00b7 LV " + I.level + " \u00b7 TOP" + (CARD_BATTLE.noPoints ? "" : " \u00b7 " + (_cb.instAp > 0 ? "+1 ACTION THIS ROUND" : "+1 ACTION USED")) : on ? "INSTINCT \u00b7 LV " + I.level + " \u00b7 " + "\u25cf".repeat(Math.floor(I.ticks)) + (I.ticks % 1 ? "\u25d0" : "") + "\u25cb".repeat(Math.max(0, INSTINCT.perLevel - Math.ceil(I.ticks))) : ""; if (E.inst._t !== it) { E.inst._t = it; E.inst.textContent = it; } }
+      if (E.res) { const R = cardBattleResonance(), rt = R ? "RESONANCE \u00b7 " + R.name + " \u00b7 " + R.line + " \u00b7 BOTH SIDES" : ""; if (E.res._t !== rt) { E.res._t = rt; E.res.innerHTML = R ? "<b>RESONANCE \u00b7 " + _cbEsc(R.name) + "</b><span>" + _cbEsc(R.line) + " \u00b7 BOTH SIDES</span>" : ""; } }   // (RESONANCE: the one on the field, while it lasts; its words in two lines, between the camera's buttons and the enemies)
       if (E.pick) { const up = !!T && T.who === "pick", pt = up ? "INSTINCT LEVEL " + _cb.inst.level + " \u00b7 CHOOSE AN UPGRADE" + (_cb.inst.pending > 1 ? " (" + _cb.inst.pending + " TO CHOOSE)" : "") : ""; if (E.pick._t !== pt) { E.pick._t = pt; E.pick.querySelector("b").textContent = pt; E.pick.classList.toggle("on", up); } }
       if (E.scr.classList) E.scr.classList.toggle("yours", !!T && T.who === "you");
       if (E.run) E.run.disabled = !!T && T.who !== "you"; }
@@ -3082,4 +3125,4 @@ function _cbYouThumb(cv, col) {
     g.fillStyle = "#3dffb0"; g.fillRect(w * 0.28, h * 0.42, w * 0.16, h * 0.07); g.fillRect(w * 0.56, h * 0.42, w * 0.16, h * 0.07);   // (its two eyes)
     g.fillStyle = col || "#ffb347"; g.fillRect(w * 0.4, h * 0.78, w * 0.2, h * 0.08);   // (its neck)
 }
-function cardBattleReset() { _cb.fights = (_cb.fights || 0) + 1; _cb.conduitPick = null; _cbBlockClear(); _cbFocusClear(); _cbFoeBlockClear(); if (_cb.decks) _cb.decks.clear(); _cb.intro = null; _cb.antStart = false; _cbAnts.n = 0; _cbAnts.at = -1e9; _cbAnts.place = null; _cb.youActed = false; _cb.shooting = false; _cb.serums = []; _cb.snap = false; if (typeof cardShapeStays === "function") cardShapeStays("end"); if (typeof cardUltEnd === "function") cardUltEnd(); _cbActEnd(); _cb.turn = null; _cb.pushQ = []; _cb.grudge = new Map(); _cb.cd.clear(); _cb.round = 0; if (_cb.acted) _cb.acted.clear(); if (_cb.charge) _cb.charge.clear(); _cb.slots = new Map(); _cb.lay = null; _cb.squad = null; _cb.out = new Set(); _cb.phase = "off"; _cb.foes = []; _cb.k = 0; _cb.black = 0; _cb.target = null; _cbDom(); }
+function cardBattleReset() { _cb.res = null; _cb.fights = (_cb.fights || 0) + 1; _cb.conduitPick = null; _cbBlockClear(); _cbFocusClear(); _cbFoeBlockClear(); if (_cb.decks) _cb.decks.clear(); _cb.intro = null; _cb.antStart = false; _cbAnts.n = 0; _cbAnts.at = -1e9; _cbAnts.place = null; _cb.youActed = false; _cb.shooting = false; _cb.serums = []; _cb.snap = false; if (typeof cardShapeStays === "function") cardShapeStays("end"); if (typeof cardUltEnd === "function") cardUltEnd(); _cbActEnd(); _cb.turn = null; _cb.pushQ = []; _cb.grudge = new Map(); _cb.cd.clear(); _cb.round = 0; if (_cb.acted) _cb.acted.clear(); if (_cb.charge) _cb.charge.clear(); _cb.slots = new Map(); _cb.lay = null; _cb.squad = null; _cb.out = new Set(); _cb.phase = "off"; _cb.foes = []; _cb.k = 0; _cb.black = 0; _cb.target = null; _cbDom(); }

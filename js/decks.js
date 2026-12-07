@@ -12,7 +12,7 @@
 //   TACTIC CARDS    the chance cards (js/cardbattle.js CARD_CHANCE) and BLOCK, as cards a run OWNS (tacticStock, by id); SHUFFLE is nobody's: it comes by itself (js/cardbattle.js).
 //   THE SCREEN      the DECKS menu of the CARDS screen (js/cardsui.js _cdDecksBox): the decks, the one in use, a builder with + and − for each card owned.
 const DECKS = { most: 5, size: 30, least: 8 };   // decks a run may hold; the cards a deck may hold; the fewest a battle needs to be dealt from it (fewer: the builder says so; the battle still deals what there is)
-const TACTIC_START = { block: 3, heavy_blow: 1, guard_break: 1, quick_step: 1, tag_team: 1, elem_surge: 1, focus: 1, overcharge: 1, perfect_block: 1, counter: 1, cover: 1, rally: 1 };
+const TACTIC_START = { block: 3, heavy_blow: 1, guard_break: 1, quick_step: 1, tag_team: 1, elem_surge: 1, focus: 1, overcharge: 1, perfect_block: 1, counter: 1, cover: 1, rally: 1, res_warp_field: 1 };   // (RESONANCE, the owner, 2026-12-07: "Starter deck + packs": one in the starting deck, WARP FIELD the agent's pick, provisional, as it helps any squad: js/cardbattle.js RESONANCE)
 const TACTIC_COSTS = { guard_break: 1, quick_step: 1, heavy_blow: 2, tag_team: 2, focus: 0, elem_surge: 2, overcharge: 3, cover: 1, perfect_block: 1, counter: 2, rally: 2, block: 0, shuffle: 0 };   // (the LISTED costs: a card's rarity is by these; a class card's cost on a follower is tacticCostFor)
 // THE CARDS CUT (the owner, 2026-12-06, docs/TACTIC-VETTING.md: REDRAW, DRENCH and BACKWASH "Cut"), each with the rarity it had: a save that still holds one has it taken out and paid back in shards at its
 // sale value, once (deckSaveApply reads them, deckCutRefund pays after the save's shards are back: js/facilitysave.js); the shop prices them by this rarity (js/cards.js shopBaseValue) for that alone
@@ -30,23 +30,28 @@ function tacticIds() { const ids = Object.keys(TACTIC_START); return typeof CARD
 // CARD TYPES (the owner, 2026-12-06, docs/INSTINCT-BATTLES.md §9.23: "modify cards will modify one of the attacks, while action will take a whole action point"; the sort approved, "Yes, use this sort"):
 // MODIFY, an attack card's twist, goes on one of a follower's attacks (any, you pick; they stack); ACTION is the follower's one thing that turn (BLOCK and the blocks too); ACT TWICE (QUICK STEP,
 // ADRENALINE, DOUBLE TIME) gives it a second turn ("Keep them as rare 'act twice'"). The words and colours the agent's, provisional.
-const TACTIC_TYPE_WORDS = { modify: "MODIFY", action: "ACTION", twice: "ACT TWICE" };
-function tacticType(id) { const d = tacticDef(id); if (!d || id === "shuffle") return null; return d.attack ? "modify" : d.twice || d.ap ? "twice" : "action"; }
+// RESONANCE (the owner, 2026-12-06/07, docs/FIELD-SPELLS-DRAFT.md: "RESONANCE", "I want resonance now"): a card whose effect lasts the whole battle (js/cardbattle.js RESONANCE); its band crystal cyan
+const TACTIC_TYPE_WORDS = { modify: "MODIFY", action: "ACTION", twice: "ACT TWICE", resonance: "RESONANCE" };
+function tacticType(id) { const d = tacticDef(id); if (!d || id === "shuffle") return null; return d.res ? "resonance" : d.attack ? "modify" : d.twice || d.ap ? "twice" : "action"; }
 function tacticDef(id) { if (id === "block") return TACTIC_BLOCK; if (id === "shuffle") return TACTIC_SHUFFLE; return typeof CARD_CHANCE !== "undefined" && CARD_CHANCE[id] ? CARD_CHANCE[id] : null; }
 function tacticIs(id) { return id === "block" || (typeof CARD_CHANCE !== "undefined" && !!CARD_CHANCE[id]); }   // (a card a run can own: BLOCK or a chance card; never SHUFFLE)
 function tacticOwned(id) { return tacticIs(id) ? Math.max(0, tacticStock[id] | 0) : 0; }
 function tacticAdd(id, n) { if (!tacticIs(id)) return false; tacticStock[id] = Math.max(0, tacticOwned(id) + (n | 0)); return true; }
 function tacticCost(id) { if (id in TACTIC_COSTS) return TACTIC_COSTS[id]; const d = tacticDef(id); return d && d.cost > 0 ? d.cost : 0; }   // (the table's, else the card's own: step 5)
 function tacticElement(id) { const d = tacticDef(id); if (!d) return null; if (d.el) return d.el; return d.role && typeof INSTINCT !== "undefined" && INSTINCT.archetype ? INSTINCT.archetype[d.role] || null : null; }   // (its own element, step 5; else its archetype's: a Brawler's card fire, a Mage's electric, a Technician's core, §2.3a)
-function tacticNeedsOwn(id) { const d = tacticDef(id); if (tacticClassCard(id)) return null; return (d && d.own) || tacticCost(id) >= TACTIC_OWN_AT ? tacticElement(id) : null; }   // (the element one card of the cost must be, or null: any energy; a CLASS CARD never asks one)
+function tacticNeedsOwn(id) { const d = tacticDef(id); if (tacticClassCard(id)) return null; return (d && (d.own || d.res)) || tacticCost(id) >= TACTIC_OWN_AT ? tacticElement(id) : null; }   // (the element one card of the cost must be, or null: any energy; a CLASS CARD never asks one; a RESONANCE card asks 2, tacticOwnCount)
+function tacticOwnCount(id) { const d = tacticDef(id); return d && d.res ? RESONANCE_COST.own : 1; }   // (how many of the cost must be that element: a RESONANCE card's 2, every other card's 1)
+// A RESONANCE CARD'S COST (the owner, 2026-12-07, asked who may play one: "Any, Mage cheaper"): a Mage pays its listed 2, both of its element; any other class 3, the 2 of its element and 1 of any
+const RESONANCE_COST = { mage: "sniper", own: 2, other: 1 };
 // THE CLASS CARDS (the owner, 2026-12-06, docs/TACTIC-VETTING.md: "For the class cards it's free for the class or requires no suited energy but regular energy", "Free"; "Class card made it cost more
 // for other classes still usable", "+1 energy"): the cards of a class from the start (TACTIC_START's with a `role`, not step 5's `tc` cards: ADRENALINE, DOUBLE TIME and RIPTIDE keep their class and
 // element rules). FREE on a follower of its class; on any other, its listed cost + 1, in any energy. `role` the follower's class (js/cardbattle.js _cbRole); none: the listed cost
 function tacticClassCard(id) { const d = tacticDef(id); return !!d && !!d.role && !d.tc && id in TACTIC_START; }
-function tacticCostFor(id, role) { const c = tacticCost(id); if (!role || !tacticClassCard(id)) return c; return tacticDef(id).role === role ? 0 : c + 1; }
+function tacticCostFor(id, role) { const c = tacticCost(id); { const d = tacticDef(id); if (d && d.res) return role && role !== RESONANCE_COST.mage ? c + RESONANCE_COST.other : c; } if (!role || !tacticClassCard(id)) return c; return tacticDef(id).role === role ? 0 : c + 1; }
 function tacticCostWords(id) {   // the cost as a card says it (the CARDS screen's slab, the DECKS builder)
     const c = tacticCost(id), own = tacticNeedsOwn(id), lab = x => typeof energyLabel === "function" ? energyLabel(x) : String(x).toUpperCase();
     if (tacticClassCard(id)) return "FREE FOR " + tacticRoleLabel(id) + "S \u00b7 ANY OTHER CLASS " + (c + 1) + " ENERGY";
+    if (tacticDef(id) && tacticDef(id).res) { const n = RESONANCE_COST.own + " " + lab(own); return "MAGES " + n + " \u00b7 ANY OTHER CLASS " + (c + RESONANCE_COST.other) + " (" + n + " + " + RESONANCE_COST.other + " ANY)"; }
     return c ? "COST " + c + (own ? " (1 " + lab(own) + ")" : "") : "FREE";
 }
 const TACTIC_RARITY = ["unrefined", "unrefined", "refined", "precision"];   // (by cost: 0 and 1, 2, 3 and up; the agent's, provisional)

@@ -26,6 +26,7 @@ const SCRIPT = `<script>window.__errs = []; window.addEventListener('error', fun
 window.addEventListener('load', function(){ setTimeout(function(){
   var out = { rooms: [] };
   try {
+    raidsOn = function(){ return false; }; /* (no raid in the frames: the raids, open from the start since THE UNDERGROUND, are not what this suite checks) */
     facilityPlayStart(); facilityBlackoutSet(false); gameState.running = true; _fp.tut.script.step = TUT_STEPS.length; _fp.tut.script.doneAt = 3; if (typeof dialogueClear === 'function') dialogueClear();
     actors = actors.filter(function(a){ return !(a instanceof Predator); }); _bossTestEntry = function(){}; bossReset(); battleViewReset(); gfxLow = true;
     var P = CanvasRenderingContext2D.prototype, dI = P.drawImage, fill = P.fill, real = ctx, n = { own: 0, lit: 0 }, own = new Set(), inFill = false, fillTile = window._fpDrawFillTile;

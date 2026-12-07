@@ -63,10 +63,10 @@ function realPage(query, post, pre) {
     });
 
     group('ITS KINDS: A PROP OF THE MAP IS DRAWN LIKE ANY OTHER');
-    check('each of the kit\'s kinds, and the turned kind of a one-tile prop that faces a way, is on the sewer sheet; no prop of the map has one yet, with the dungeon\'s rooms or without (today\'s game is as it was)', () => {
+    check('each of the kit\'s kinds, and the turned kind of a one-tile prop that faces a way, is on the sewer sheet; no prop of the map has one but THE UNDERGROUND\'s (the sewer dungeon\'s, in the game since 2026-12-07)', () => {
         const r = J(`({ fam: ${JSON.stringify(kinds)}.map(k => PS_FAMILY[k]).join(), used: FACILITY_MAP.props.filter(p => PS_FAMILY[p.kind] === 'sewer').map(p => p.id).join(), dungeon: (typeof SEWER_DUNGEON_MAP !== 'undefined' ? SEWER_DUNGEON_MAP.props : []).filter(p => PS_FAMILY[p.kind] === 'sewer').length,
             old: ['rubble', 'valve', 'pump', 'gate', 'boss_gate', 'door'].map(k => PS_FAMILY[k] || '-').join() })`);
-        same(r.fam, kinds.map(() => 'sewer').join(), 'the kinds\' sheet'); same(kinds.length, 11, 'how many kinds'); same(r.used, '', 'props of the map with a kit kind'); same(r.old, '-,-,-,-,-,-', 'today\'s Sewers\' own kinds are drawn as they were');
+        same(r.fam, kinds.map(() => 'sewer').join(), 'the kinds\' sheet'); same(kinds.length, 11, 'how many kinds'); same(r.used, (typeof r.dungeon === 'number' ? J("(typeof SEWER_DUNGEON_MAP !== 'undefined' ? SEWER_DUNGEON_MAP.props : []).filter(p => PS_FAMILY[p.kind] === 'sewer').map(p => p.id).join()") : ''), 'props of the map with a kit kind: THE UNDERGROUND\'s, in the map for everyone since 2026-12-07, and no other'); same(r.old, '-,-,-,-,-,-', 'today\'s Sewers\' own kinds are drawn as they were');
     });
     check('the variant the game picks: with no state, the kind\'s first (how it is found); with one, that one; a two-tile prop by its own size, turned when it lies along y; the turned kind of a one-tile prop', () => {
         const r = J(`[_psResolve('sewer', 'drain_valve', '1x1', null, 5), _psResolve('sewer', 'drain_valve', '1x1', 'open', 5), _psResolve('sewer', 'drain_valve_turned', '1x1', null, 5), _psResolve('sewer', 'sluice_gate', '2x1', null, 5),
@@ -111,7 +111,8 @@ function realPage(query, post, pre) {
         ok(/if \(p\.states\) for \(const k of Object\.keys\(p\.states\)\) \{ const sg = p\.states\[k\], v = sg\.visible; sg\.visible = true; mergeStill\(sg\); sg\.visible = v; \}/.test(rd('view3d/core.js')), 'view3d/core.js');
         ok(/propState\(id, st\) \{ const p = world\.props && world\.props\[id\];/.test(rd('view3d/gameview.js')) && /function view3dPropState\(id, state\) \{ return !!VIEW3D\.view/.test(rd('js/view3d.js')), 'gameview.js, js/view3d.js');
     });
-    const r3 = realPage('engine=3d&power=on', `window.__errs = []; window.addEventListener('error', function (e) { window.__errs.push(String(e.message)); });
+    // (the kit's props put in the old Sewers' room for the test: the suites' switch, ?oldsewers; the old Sewers are gone from the game since 2026-12-07)
+    const r3 = realPage('engine=3d&power=on&oldsewers', `window.__errs = []; window.addEventListener('error', function (e) { window.__errs.push(String(e.message)); });
 (function wait(n) {
   var ready = typeof STARTUP !== 'undefined' && (STARTUP.state === 'done' || STARTUP.state === 'failed') && typeof VIEW3D !== 'undefined' && (VIEW3D.state === 'ready' || VIEW3D.state === 'failed');
   if (!ready && n < 1200) return setTimeout(function () { wait(n + 1); }, 100);

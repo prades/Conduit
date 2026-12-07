@@ -62,7 +62,7 @@ function measure(w, h) {
 }
 
 async function boot(search) {
-    const sb = makeBrowserSandbox({}); sb.location.search = search || '';
+    const sb = makeBrowserSandbox({}); sb.location.search = (search || '') + ((search || '') ? '&' : '?') + 'oldsewers';   /* (THE OLD SEWERS, for the counts and the sight over their river and gates: gone from the game since 2026-12-07, THE UNDERGROUND in their place; the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */
     const context = vm.createContext(sb);
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));

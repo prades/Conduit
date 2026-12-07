@@ -1514,8 +1514,8 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             at(other); __ticks(30); o.moved = [other, cardBattleAnts().n].join();
             player.invuln = 0; const a = __ant(player.x + 1.5, player.y); hurtPlayer(1, 4, a); o.again = [cardBattleActive(), cardBattleAnts().n].join(); cardBattleEnd(); a.dead = true; _cb.calmUntil = -1e9;
             two(); frame += CARD_BATTLE.ants.reset - 100; __ticks(30); o.early = cardBattleAnts().n; __ticks(120); o.late = cardBattleAnts().n;
-            const nest = [...FP_NEST_ROOMS].filter(id => partyRoomCells(id).length); o.nestN = nest.length; at(nest[0]); o.nestPlace = _cbAntPlace(); two(); at(nest[1]); __ticks(60); o.inNest = cardBattleAnts().n; at('sewers'); __ticks(30); o.toSewers = cardBattleAnts().n;
-            const sw = _fp.F.decor.find(d => d.kind === 'area' && d.room === 'sewers'); o.area = sw ? (() => { const x0 = player.x, y0 = player.y; player.x = (sw.rect[0] + sw.rect[2]) / 2; player.y = (sw.rect[1] + sw.rect[3]) / 2; const p = _cbAntPlace(); player.x = x0; player.y = y0; return p; })() : 'none';
+            const nest = [...FP_NEST_ROOMS].filter(id => partyRoomCells(id).length); o.nestN = nest.length; at(nest[0]); o.nestPlace = _cbAntPlace(); two(); at(nest[1]); __ticks(60); o.inNest = cardBattleAnts().n; at('sd_west_walk_n'); __ticks(30); o.toSewers = cardBattleAnts().n;
+            o.area = [_cbAntPlace(), (at('sd_junction_ring_w'), _cbAntPlace())].join();   /* (THE UNDERGROUND, the sewers since 2026-12-07: its pieces one place) */
             cardBattleReset(); o.reset = cardBattleAnts().n; return o; })()`);
         same(r.place, 'crystal_chamber', 'the place: the room you are in');
         same(r.two + ',' + r.stay, '2,2', 'two ants\' battles; 10 seconds later in the same room');
@@ -1523,8 +1523,8 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.again, 'true,1', 'there an ant\'s blow starts a battle again, the first of two');
         same(r.early + ',' + r.late, '2,0', 'just short of 5 minutes after the second ended; just past');
         ok(r.nestN >= 2, 'the Ant Nest has chambers: ' + r.nestN); same(r.nestPlace, 'nest', 'a Nest chamber\'s place');
-        same(r.inNest + ',' + r.toSewers, '2,0', 'from one Nest chamber to another: kept; into the Sewers: none');
-        same(r.area, 'sewers:nest_area', 'the Sewers\' Nest, a place of its own'); same(r.reset, 0, 'cardBattleReset clears it');
+        same(r.inNest + ',' + r.toSewers, '2,0', 'from one Nest chamber to another: kept; into the sewers (The Underground): none');
+        same(r.area, 'sewer_dungeon,sewer_dungeon', 'The Underground\'s pieces, one place'); same(r.reset, 0, 'cardBattleReset clears it');
     });
 
     group('THE HEXES OUT OF A BATTLE (§2.85; the owner, 2026-11-28: "whenever the player clicks to a new location, it assumes the middle of one of the hex tiles. And so do the followers")');
@@ -2232,8 +2232,8 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             o.costs = [tacticCost('focus'), tacticCost('heavy_blow'), tacticCost('overcharge'), tacticCost('block'), tacticNeedsOwn('overcharge'), tacticNeedsOwn('heavy_blow'), tacticElement('heavy_blow'), tacticElement('cover')].join();
             o.costFor = ['heavy_blow', 'focus', 'overcharge', 'cover', 'quick_step', 'block', 'seep', 'adrenaline', 'double_time', 'riptide'].map(id => id + '=' + ['brawler', 'sniper', 'camper'].map(r => tacticCostFor(id, r)).join('/') + (tacticClassCard(id) ? '*' : '')).join(' ');
             return o; })()`);
-        same(r.off, 'false:true:true', 'off'); same(r.on, true, 'on'); same(r.name, 'DECK 1', 'the first deck\'s name'); same(r.decks, 1, 'one deck built'); same(r.count, '23:9:14', 'its cards: the 9 energy cards owned, the 14 starting tactic cards (REDRAW cut, 2026-12-06)');
-        same(r.open, '1:1', 'the opening hand'); same(r.pools, '8:13', 'the rest in the deck'); same(r.dealt, false, 'no deal of its own');
+        same(r.off, 'false:true:true', 'off'); same(r.on, true, 'on'); same(r.name, 'DECK 1', 'the first deck\'s name'); same(r.decks, 1, 'one deck built'); same(r.count, '24:9:15', 'its cards: the 9 energy cards owned, the 15 starting tactic cards (REDRAW cut, 2026-12-06; WARP FIELD, a RESONANCE card, in since 2026-12-07)');
+        same(r.open, '1:1', 'the opening hand'); same(r.pools, '8:14', 'the rest in the deck (WARP FIELD among them since 2026-12-07)'); same(r.dealt, false, 'no deal of its own');
         same(r.own, 'basic,move,ult,walk', 'its own cards: no BLOCK'); same(r.last, 'walk', 'MOVE last'); same(r.ownBlock, false, 'BLOCK only from the hand');
         same(r.f0, "block+|heavy_blow+|focus+:1 ENERGY · 1 FROM HAND|overcharge-:1/4 ENERGY!NEEDS 4 ENERGY · HAS 1", 'the Brawler with no energy: its own HEAVY BLOW free; the Mage\'s FOCUS 0 + 1, paid by the hand\'s one energy card (THE HAND PAYS TOO); OVERCHARGE 3 + 1');
         same(r.f2, "block+|heavy_blow+|focus+:1 ENERGY|overcharge-:3/4 ENERGY!NEEDS 4 ENERGY · HAS 3", 'with two fire');
@@ -2345,7 +2345,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             const saved = deckSaveCollect(), sig = deckSig(); deckReset(); o.reset = deckList().length + ':' + tacticOwned('block'); deckSaveApply(saved); o.round = deckSig() === sig; deckSaveApply(undefined); o.old = deckList().length + ':' + tacticOwned('block');
             deckSaveApply({ v: 1, decks: [{ name: 'X', cards: { 'energy:fire': 99, 'bogus': 2, 'tactic:block': -1 } }, 7, { name: '', cards: null }], use: 7, tactics: { block: 2.7, nothing: 5 } }); o.odd = deckList().length + ':' + JSON.stringify(deckAt(0).cards) + ':' + deckAt(1).name + ':' + deckInUseIndex() + ':' + tacticOwned('block') + ':' + tacticOwned('nothing');
             o.wired = /deckSaveCollect/.test(__SRC.save) && /deckSaveApply\\(d\\.decks\\)/.test(__SRC.save) && /deckReset/.test(__SRC.cards); return o; })()`);
-        same(r.start, '3:1:0:0', 'the start: BLOCK ×3, one HEAVY BLOW, nothing else, no deck'); same(r.ensure, 'true:1:DECK 1:16:fire,fire:14', 'the first deck: 14 tactic cards (REDRAW cut, 2026-12-06) and the two fire cards');
+        same(r.start, '3:1:0:0', 'the start: BLOCK ×3, one HEAVY BLOW, nothing else, no deck'); same(r.ensure, 'true:1:DECK 1:17:fire,fire:15', 'the first deck: 15 tactic cards (REDRAW cut, 2026-12-06; WARP FIELD in, 2026-12-07) and the two fire cards');
         same(r.i, 1, 'a second deck'); same(r.blocks, 'true,true,true,false/EVERY ONE YOU OWN IS IN IT', 'no more BLOCKs than owned'); same(r.ice, 'false/YOU OWN NONE', 'none owned'); same(r.fire, 'true,true,false', 'the two fire cards');
         same(r.full, '25:30:THE DECK IS FULL · 30 CARDS:NO SUCH CARD', 'full at 30'); same(r.remove, 'true:1:false', 'one fire card out'); same(r.use, 'true:TEST:false', 'in use'); same(r.del, 'true:1:TEST:false:1', 'the first deleted, the last kept');
         same(r.short, 'energy:fire:0:28', 'the stock spent: the deck says so, the battle takes what is owned'); same(r.reset, '0:3', 'NEW GAME'); same(r.round, true, 'saved and read back the same'); same(r.old, '0:3', 'an old save: the start');
@@ -2365,7 +2365,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             deckSaveApply({ v: 1, tactics: { redraw: 1e9 } }); o.most = deckCutOwed.redraw; deckReset();
             o.wired = /itemRetiredSweep\\(\\);[^\\n]*\\n\\s*if \\(typeof deckCutRefund === "function"\\) deckCutRefund\\(\\);/.test(__SRC.save); return o; })()`);
         same(r.gone, Array(3).fill('true:true:true:true:true:true:true:true:true').join(' '), 'each gone: no card, not owned, not listed, not in the start, not a single, not in a pack, no face, neither bought nor sold');
-        same(r.n, '58:57:46', 'the 58 tactic cards a run can own, BLOCK among them (31 until the cut, 28 after it; the next set\'s 30 since, 2026-12-06); 46 of the deck alone (16 of step 5, 30 of the next set)'); same(r.code, 'undefined,,false,undefined,undefined', 'no code of their own left');
+        same(r.n, '65:64:53', 'the 65 tactic cards a run can own, BLOCK among them (31 until the cut, 28 after it; the next set\'s 30 since, 2026-12-06; the seven RESONANCE cards since 2026-12-07); 53 of the deck alone (16 of step 5, 30 of the next set, 7 RESONANCE)'); same(r.code, 'undefined,,false,undefined,undefined', 'no code of their own left');
         same(r.price, 'true,true,true', 'their sale value: the SELL tab\'s price, by the rarity each had'); same(r.loaded, '0,0,0:{"tactic:block":2,"energy:fire":1}:{"redraw":2,"drench":1,"backwash":1}', 'taken out of the stock and the deck, the copies owed');
         same(r.paid, r.want, 'paid back: ' + r.paid); same(r.got, r.want, 'the shards'); ok(/REDRAW ×2/.test(r.line) && /DRENCH/.test(r.line) && /BACKWASH/.test(r.line) && r.line.indexOf('+◆' + r.want) >= 0, 'the line: ' + r.line);
         same(r.again, '0:' + r.want, 'once'); same(r.clean, 'true:true', 'the next save holds none'); same(r.reload, 0, 'read back: nothing owed'); same(r.odd, 'null:0', 'an odd count read past'); same(r.most, 999, 'a huge count held to 999'); same(r.wired, true, 'paid after the save\'s shards are back (js/facilitysave.js)');
@@ -2376,7 +2376,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         globalThis.__foe2 = (a) => { const b = __walker(a.x + 1, a.y); b.health = b.maxHealth = 1e6; b.canAct = false; _cb.foes.push(b); _cb.slots.set(b, { x: b.x, y: b.y }); __nextTo(b, a); return b; };
         globalThis.__toAct = (f) => { for (let i = 0; i < 600 && cardBattleActive() && !(_cb.turn && _cb.turn.who === 'act' && _cb.turn.f === f && !_cb.turn.walk); i++) __live(1); return !!(_cb.turn && _cb.turn.who === 'act' && _cb.turn.f === f); };`);
     check('the cards: step 5\'s, each of the deck alone (never the old deal), with its element, cost, own-element ask and rarity by cost; every tactic card is one a run can own (28 with BLOCK since DRENCH, BACKWASH and REDRAW were cut, 2026-12-06); a card as a slab, a class card\'s saying its cost for its class and for any other', () => {
-        const r = J(`(function(){ const o = {}; const ids = Object.keys(CARD_CHANCE).filter(id => CARD_CHANCE[id].tc && __SET2.indexOf(id) < 0); o.n = ids.length; o.ids = ids.join();
+        const r = J(`(function(){ const o = {}; const ids = Object.keys(CARD_CHANCE).filter(id => CARD_CHANCE[id].tc && !CARD_CHANCE[id].res && __SET2.indexOf(id) < 0); o.n = ids.length; o.ids = ids.join();
             o.old = ['brawler', 'sniper', 'camper'].map(r => { const f = { evolved: null, role: r }; return _cbChanceIds(f).some(id => CARD_CHANCE[id].tc); }).join();
             o.costs = ids.map(id => id + '=' + tacticCost(id) + (tacticNeedsOwn(id) ? '!' + tacticNeedsOwn(id) : '') + ':' + tacticElement(id) + ':' + tacticRarity(id)).join(' ');
             o.oldRar = ['block', 'focus', 'guard_break', 'heavy_blow', 'overcharge'].map(tacticRarity).join(); o.all = tacticIds().length + ':' + tacticIds().every(tacticIs) + ':' + tacticIs('shuffle') + ':' + tacticIs('nothing');
@@ -2385,7 +2385,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.n, 16, 'sixteen (the seventeen and ELEMENTAL BLOCK, 2026-12-05; DRENCH and BACKWASH cut, 2026-12-06)'); same(r.ids, 'crushing_tide,seep,fester,linger,contagion,corrode,virulence,noxious_cloud,splash,undertow,wash_away,riptide,elem_block,tidal_surge,adrenaline,double_time', 'which');
         same(r.old, 'false,false,false', 'none in the old deal'); same(r.oldRar, 'unrefined,unrefined,unrefined,refined,precision', 'the class cards and BLOCK by their listed cost');
         same(r.costs, 'crushing_tide=2!water:water:refined seep=1:toxic:unrefined fester=1:toxic:unrefined linger=1:toxic:unrefined contagion=2:toxic:refined corrode=2:toxic:refined virulence=2!toxic:toxic:refined noxious_cloud=2!toxic:toxic:refined splash=1:water:unrefined undertow=1:water:unrefined wash_away=1:water:unrefined riptide=2:water:refined elem_block=2:core:refined tidal_surge=2!water:water:refined adrenaline=3!fire:fire:prototype double_time=3!electric:electric:prototype', 'the table');
-        same(r.all, '58:true:false:false', 'fifty-eight cards a run can own (thirty-one until the cut, twenty-eight after it, thirty more of the next set, 2026-12-06); SHUFFLE is nobody\'s');
+        same(r.all, '65:true:false:false', 'sixty-five cards a run can own (thirty-one until the cut, twenty-eight after it, thirty more of the next set, 2026-12-06, seven RESONANCE cards, 2026-12-07); SHUFFLE is nobody\'s');
         same(r.slab3, "FREE FOR BRAWLERS · ANY OTHER CLASS 3 ENERGY · That attack: ×1.5 damage, all physical. PUSH each enemy hit 1 hex.|true|refined|TACTIC · BRAWLER CLASS · ANY FOLLOWER|false", "a class card's slab (2026-12-06); RIPTIDE keeps its class rule"); same(r.slab, "tactic:seep|tactic|SEEP|unrefined|toxic|ANY FOLLOWER · COST 1 · That attack: each enemy hit is POISONED 2 turns.", 'a slab (the card face\'s words, build 2026-11-17iu)'); same(r.slab2, 'prototype,fire,true,true', "ADRENALINE's slab"); same(r.shuffle, null, 'no slab for SHUFFLE');
         same(r.el, 'seep:toxic,adrenaline:fire,heavy_blow:fire,cover:core', 'elements: the new cards their own, the twelve their archetype\'s');
     });
@@ -2494,7 +2494,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             o.shelf = tacticIds().every(id => shopSinglesKeys().indexOf('tactic:' + id) >= 0); o.card = equipPackCard('tactic:seep').name + ':' + equipPackCard('ember_plating').name + ':' + equipPackCard('nothing');
             const keep = questDone; questDone = q => q === 'purify' || keep(q); let proto = new Set(); for (let s = 1; s <= 3000; s++) for (const id of (equipPackRoll(s, EQUIP_PACK2) || [])) if (equipPackIsTactic(id) && equipPackCard(id).rarity === 'prototype') proto.add(id); questDone = keep; o.proto = [...proto].sort().join();
             equipReset(); return o; })()`);
-        same(r.packs, 'pack1:100:4:4:true series2:150:4:4:true', 'the packs'); same(r.pools, '56:58:74:true:true:false', "Pack 1's 56 tactic cards (no Prototype), Series 2's 58 (three cut, then the next set's 30, 2026-12-06); Pack 1 deals 18 + 56");
+        same(r.packs, 'pack1:100:4:4:true series2:150:4:4:true', 'the packs'); same(r.pools, '63:65:84:true:true:false', "Pack 1's 63 tactic cards (no Prototype), Series 2's 65 (three cut, then the next set's 30, 2026-12-06; the seven RESONANCE cards, Refined, 2026-12-07); Pack 1 deals 21 + 63 (its 18 Element cards and BLOOM's three, open from the start since THE UNDERGROUND, 2026-12-07)");
         same(r.roll, '4:0:true:true:0', 'the roll: 4 cards, none twice, tactic and equip cards both, no Prototype'); ok(Math.abs(r.odds[0] - 1.8) < 0.12 && Math.abs(r.odds[1] - 0.9) < 0.1 && Math.abs(r.odds[2] - 1.3) < 0.1, 'the odds over 2000 packs: three open slots at 60/30/10 and the reserved Precision, so 1.8 / 0.9 / 1.3 a pack: ' + r.odds.map(x => x.toFixed(2)));
         ok(/^4:900:4:[1-4]:/.test(r.open), 'opened: 4 cards for ◆100, 4 energy, tactic cards owned: ' + r.open); ok(/:0$/.test(r.open) && r.open.split(':')[4].split(',').every(n => n === '1'), 'each dealt tactic card one more owned, none a duplicate: ' + r.open);
         ok(r.again.split(':')[0].split(',').every(n => n === '2') && /:0$/.test(r.again), 'the same pack again: owned again, still no duplicate: ' + r.again); same(r.shelf, true, 'a tactic card not sold as a single'); same(r.card, 'SEEP:EMBER PLATING:null', 'a dealt id as a card');
@@ -2895,6 +2895,66 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.stalk, 'true:false', 'STALK is its turn'); same(r.stTag, 'STALKING ×1.25:true', 'its tag and its aura in the next round'); same(r.st, 1.25, 'STALK: a quarter more on the next round\'s hit');
         same(r.cap, '1:SECONDARY −1:CHARGED: NEXT SECONDARY −1 ENERGY', 'CAPACITOR: 1 less next round, said on its plate and in the prompt');
         const fan = rd('js/cardfan.js'); ok(/cardBattleCharged\(f\)/.test(fan) && /cf-tag/.test(fan), 'the fan\'s plate draws the tags (js/cardfan.js _cfPlate)');
+    });
+    group('RESONANCE, THE MAGES\' SET (docs/FIELD-SPELLS-DRAFT.md, its As built; INSTINCT-BATTLES.md §9.28; the owner, 2026-12-07: "I want resonance now", "The 7 Mage ones now", "Starter deck + packs", "Any, Mage cheaper")');
+    check('the seven are RESONANCE cards (their band, crystal cyan); a Mage pays 2 of its element, any other class 3 (2 of the element and 1 any); one is the follower\'s turn (an attack after it refused by name); one on the field shows in a banner over the battle and in the log; a second, by another follower, replaces it (the log says so); it ends with the battle', () => {
+        const r = J(`(function(){ const o = {}; const ids = Object.keys(CARD_CHANCE).filter(id => CARD_CHANCE[id].res); o.ids = ids.join(); o.types = ids.map(tacticType).join() + ':' + TACTIC_TYPE_WORDS.resonance + ':' + tacticCardOf('res_greenhouse').ctype + ':' + ids.map(tacticRarity).join();
+            const P = __tc(['res_static_field', 'res_ember_forge', 'res_warp_field']), { f, g, h, a } = P;
+            o.cost = cardBattleCost(g, 'chance', 'res_static_field') + ':' + cardBattleCost(f, 'chance', 'res_static_field') + ':' + cardBattleCost(h, 'chance', 'res_static_field') + ':' + tacticCostWords('res_static_field');
+            o.tag = cardBattleCards(g).find(c => c.id === 'res_static_field').tag;
+            __enSet(g, ['electric', 'fire', 'fire']); o.short = cardBattleCards(g).find(c => c.id === 'res_static_field').why + ':' + cardBattlePlay(g, 'chance', 'res_static_field', null);
+            __enSet(g, ['electric', 'electric', 'fire']); o.mage = cardBattlePlay(g, 'chance', 'res_static_field', null) + ':' + cardBattleEnergyOf(g).join() + ':' + cardBattlePlay(g, 'basic', null, a) + ':' + _cb.say.text;
+            o.field = (cardBattleResonance() || {}).name + ':' + (cardBattleResonance() || {}).side; _cb.say = null; _cb.res && cardBattleScreen(); o.banner = _cbEls.res.innerHTML;
+            __enSet(f, ['fire', 'fire', 'water']); o.brawler = cardBattlePlay(f, 'chance', 'res_ember_forge', null) + ':' + cardBattleEnergyOf(f).join() + ':' + cardBattleResonance().name;
+            o.log = (_cb.log || []).map(e => e.text).filter(t => /ON THE FIELD/.test(t)).join(' | ');
+            cardBattleRun(); for (let i = 0; i < 4000 && cardBattleActive(); i++) __live(1); o.after = String(cardBattleResonance()); return o; })()`);
+        same(r.ids, 'res_ember_forge,res_static_field,res_frosted_ground,res_warp_field,res_miasma,res_greenhouse,res_riptide_current', 'the seven, core\'s open');
+        same(r.types, Array(7).fill('resonance').join() + ':RESONANCE:resonance:' + Array(7).fill('refined').join(), 'each a RESONANCE card, Refined by its listed 2');
+        same(r.cost, '2:3:3:MAGES 2 ELECTRIC · ANY OTHER CLASS 3 (2 ELECTRIC + 1 ANY)', 'a Mage 2, a Brawler or a Technician 3');
+        same(r.tag, 'RESONANCE', 'its tag in the battle');
+        same(r.short, 'NEEDS 2 ELECTRIC ENERGY AMONG ITS 2:false', 'one electric is not enough');
+        same(r.mage, 'true:fire:false:THUNDERHEAD · STATIC FIELD IS ITS TURN', 'the Mage pays its 2 electric; an attack after it refused by name');
+        same(r.field, 'STATIC FIELD:you', 'on the field, yours'); same(r.banner, '<b>RESONANCE · STATIC FIELD</b><span>EVERY SECONDARY COSTS 1 LESS · BOTH SIDES</span>', 'the banner over the battle: its name over what it does');
+        same(r.brawler, 'true::EMBER FORGE', 'a Brawler pays 3 (2 fire + the water); EMBER FORGE replaces STATIC FIELD');
+        same(r.log, "THUNDERHEAD · STATIC FIELD ON THE FIELD · EVERY SECONDARY COSTS 1 LESS | QUILLSTONE · EMBER FORGE ON THE FIELD · EVERY FIRE CREATURE'S ATTACKS +35% (NOT A BRAWLER'S) · STATIC FIELD REPLACED", 'the log: played, and replaced');
+        same(r.after, 'null', 'gone with the battle');
+    });
+    check('each one\'s effect, for both sides: EMBER FORGE a fire creature\'s blows ×1.35 (yours and an enemy\'s; not a Brawler\'s); STATIC FIELD every Secondary 1 less; FROSTED GROUND the three blocks 1 less; WARP FIELD every ACTION card 1 less (not a MODIFY card, not a RESONANCE card); MIASMA every toxic tactic card 1 less (never below 0); GREENHOUSE every heal ×1.35 (yours and an enemy\'s); RIPTIDE CURRENT every card that pushes or pulls 1 less', () => {
+        const r = J(`(function(){ const o = {}; const P = __tc([]), { f, g, h, a } = P; const on = id => cardBattleResonancePlay(g, id), mv = evoMoveIds(followerMoveDef(g))[0];
+            const c = (u, id) => cardBattleCost(u, 'chance', id);
+            on('res_ember_forge'); const el = g.element; g.element = 'fire'; const ae = a.element; a.element = 'fire'; o.ember = [cardBattleResHit(g, a), cardBattleResHit(a, g), cardBattleResHit(f, a), (g.element = 'ice', cardBattleResHit(g, a))].join(); g.element = el; a.element = ae;
+            _cb.res = null; const s0 = cardBattleCost(g, 'move', mv); on('res_static_field'); o.static = s0 + '>' + cardBattleCost(g, 'move', mv);
+            _cb.res = null; const fr = ['perfect_block', 'counter', 'elem_block'], b0 = fr.map(id => c(f, id)).join(); on('res_frosted_ground'); o.frost = b0 + '>' + fr.map(id => c(f, id)).join();
+            _cb.res = null; const w = ['rally', 'linger', 'seep', 'res_miasma'], w0 = w.map(id => c(g, id)).join(); on('res_warp_field'); o.warp = w0 + '>' + w.map(id => c(g, id)).join();
+            _cb.res = null; const m = ['seep', 'contagion', 'virulence', 'splash'], m0 = m.map(id => c(g, id)).join(); on('res_miasma'); o.miasma = m0 + '>' + m.map(id => c(g, id)).join();
+            on('res_greenhouse'); a.health = a.maxHealth / 2; g.health = g.maxHealth / 2; o.green = (healUnit(a, 10) / 10).toFixed(2) + ':' + (healUnit(g, 10) / 10).toFixed(2);
+            _cb.res = null; const q = ['undertow', 'void_pull', 'tidal_surge', 'crushing_tide', 'quake', 'heavy_blow', 'breakthrough', 'seep'], q0 = q.map(id => c(g, id)).join(); on('res_riptide_current'); o.rip = q0 + '>' + q.map(id => c(g, id)).join();
+            _cb.res = null; o.none = q.map(id => c(g, id)).join() === q0; return o; })()`);
+        same(r.ember, '1.35,1.35,1,1', 'EMBER FORGE: your fire Mage and a fire enemy ×1.35; a fire Brawler and a non-fire creature not');
+        ok(/cardBattleResHit\(source, target\)/.test(rd('js/helpers.js')) && /cardBattleResHeal\(t\)/.test(rd('js/combat.js')), 'wired into applyDamage and healUnit');
+        same(r.static, '2>1', 'STATIC FIELD: the Thunderhead\'s Secondary 1 less');
+        same(r.frost, '2,3,2>1,2,1', 'FROSTED GROUND: PERFECT BLOCK, COUNTER, ELEMENTAL BLOCK each 1 less (on a Brawler: a Technician\'s two at their cost + 1)');
+        same(r.warp, '3,1,1,2>2,0,1,2', 'WARP FIELD: RALLY and LINGER (ACTION) 1 less; SEEP (MODIFY) and MIASMA (RESONANCE) not');
+        same(r.miasma, '1,2,2,1>0,1,1,1', 'MIASMA: SEEP, CONTAGION, VIRULENCE 1 less (SEEP to 0, not below); SPLASH (water) not');
+        same(r.green, '1.35:1.35', 'GREENHOUSE: a heal on an enemy and on yours, 35% more');
+        same(r.rip, '1,2,2,2,2,3,2,1>0,1,1,1,1,2,1,1', 'RIPTIDE CURRENT: UNDERTOW, VOID PULL, TIDAL SURGE, CRUSHING TIDE, QUAKE, HEAVY BLOW, BREAKTHROUGH 1 less; SEEP not');
+        same(r.none, true, 'none on the field: the costs as before');
+    });
+    check('one in the starting deck (WARP FIELD, the agent\'s pick), an old save given it too; the seven in Pack 1 and Series 2 (Refined), sold as singles in the card shop, priced and rated by the card market; each with a symbol of its own', () => {
+        const r = J(`(function(){ const o = {}; const ids = Object.keys(CARD_CHANCE).filter(id => CARD_CHANCE[id].res), keys = ids.map(deckKeyTactic);
+            deckReset(); energyReset(); deckEnsure(); o.start = tacticOwned('res_warp_field') + ':' + deckHas(deckActive(), 'tactic:res_warp_field') + ':' + ids.filter(id => id !== 'res_warp_field').map(tacticOwned).join('');
+            deckSaveApply({ v: 1, tactics: { block: 3, heavy_blow: 1 } }); o.old = tacticOwned('res_warp_field'); deckReset();
+            const t1 = equipPackTactics(EQUIP_PACK).map(c => c.id), t2 = equipPackTactics(EQUIP_PACK2).map(c => c.id); o.packs = keys.every(k => t1.indexOf(k) >= 0) + ':' + keys.every(k => t2.indexOf(k) >= 0);
+            o.shop = keys.every(k => shopSinglesKeys().indexOf(k) >= 0) + ':' + keys.map(k => shopBaseValue(k)).every(v => v === EQUIP_MARKET.values.refined);
+            o.market = keys.every(k => marketPricedKeys().indexOf(k) >= 0) + ':' + (marketTacticKey('res_greenhouse') === 'tactic:res_greenhouse');
+            o.icons = keys.every(k => cardIconHas(k)); equipReset(); return o; })()`);
+        same(r.start, '1:1:000000', 'WARP FIELD owned and in the first deck; the six others not');
+        same(r.old, 1, 'a save from before has it too');
+        same(r.packs, 'true:true', 'in Pack 1 and Series 2');
+        same(r.shop, 'true:true', 'sold as singles, at a Refined card\'s value');
+        same(r.market, 'true:true', 'priced by the card market');
+        same(r.icons, true, 'a symbol each');
+        ok(/\.ct-resonance \.cd-ctype \{ background: #5ff3ff; \}/.test(rd('game.html')) && /#cbScreen \.cb-res \{/.test(rd('game.html')), 'the band\'s colour and the banner\'s look in game.html');
     });
     console.log(failures ? `\n${failures} FAILING\n` : '\nall passing\n');
     process.exit(failures ? 1 : 0);

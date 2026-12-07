@@ -20,7 +20,7 @@ function ok(c, m) { if (!c) throw new Error(m); }
 function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`); }
 
 (async () => {
-    const sb = makeBrowserSandbox({}); sb.location.search = '?instinct';   // (the new game: the players' game off the web)
+    const sb = makeBrowserSandbox({}); sb.location.search = '?instinct&oldsewers';   /* (and the old Sewers, for their acid flask: gone from the game since 2026-12-07, THE UNDERGROUND in their place; the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */   // (the new game: the players' game off the web)
     const context = vm.createContext(sb);
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));

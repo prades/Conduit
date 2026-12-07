@@ -1210,7 +1210,7 @@ function equipPacksOpen() { return equipPacksOnSale().filter(p => !equipPackLock
 // is the pack still locked (its `unlock` not met)? "purified": the Sewers' water not yet clean (js/quests.js questDone); "first_boss": no boss encounter resolved yet (js/bosses.js bossAnyResolved)
 function equipPackLocked(pack) {
     if (!pack || !pack.unlock) return false;
-    if (pack.unlock === "purified") return !(typeof questDone === "function" && questDone("purify"));
+    if (pack.unlock === "purified") return !(typeof purifyOpen === "function" && purifyOpen());   /* (open from the start since THE UNDERGROUND: js/quests.js purifyOpen) */
     if (pack.unlock === "first_boss") return !(typeof bossAnyResolved === "function" && bossAnyResolved());
     return false;
 }

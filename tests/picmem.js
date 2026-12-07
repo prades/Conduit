@@ -29,7 +29,7 @@ window.addEventListener('load', function(){ setTimeout(function(){
   try {
     facilityPlayStart(); facilityBlackoutSet(false); gameState.running = true; _fp.tut.script.step = TUT_STEPS.length; _fp.tut.script.doneAt = 3; if (typeof dialogueClear === 'function') dialogueClear();
     actors = actors.filter(function(a){ return !(a instanceof Predator); }); _bossTestEntry = function(){}; bossReset(); battleViewReset();
-    var go = function(id){ actors = actors.filter(function(a){ return !(a instanceof Predator); }); var R = _fp.F.byId.get(id), c = _fpNearestCell((R.bb[0] + R.bb[2]) / 2, (R.bb[1] + R.bb[3]) / 2); player.x = player.targetX = player.visualX = c[0]; player.y = player.targetY = player.visualY = c[1]; player.fpPath = null; };
+    var go = function(id){ actors = actors.filter(function(a){ return !(a instanceof Predator); }); var R = _fp.F.byId.get(id), c = _fpNearestCell((R.bb[0] + R.bb[2]) / 2, (R.bb[1] + R.bb[3]) / 2); if (!c) { for (var kv of _fp.cellsP) { var rr = facilityRoomAt(kv[1][0], kv[1][1], _fp.F); if (rr && rr.id === id) { c = kv[1]; break; } } } if (!c) return false; /* (a room with no floor as found: THE UNDERGROUND's water at HIGH) */ player.x = player.targetX = player.visualX = c[0]; player.y = player.targetY = player.visualY = c[1]; player.fpPath = null; };
     var px = function(c){ return c ? c.width * c.height : 0; };
     var floorSum = function(){ var s = 0; _fp.spr.forEach(function(c){ s += px(c); }); return s; };
     var propSum = function(){ var s = 0; _psHeld.all.forEach(function(h){ s += px(h.cv); if (h.dim) for (var b in h.dim) s += px(h.dim[b]); }); return s; };
@@ -78,7 +78,7 @@ window.addEventListener('load', function(){ setTimeout(function(){
     var arenaF = [], arenaP = []; _fp.spr.forEach(function(c){ if (c && arenaF.length < 20) arenaF.push(c); }); _psHeld.all.forEach(function(h){ if (h.cv && arenaP.length < 20) arenaP.push(h.cv); });
     var rooms = Array.from(_fp.F.byId.keys()).filter(function(id){ var R = _fp.F.byId.get(id); return R && R.bb && (R.bb[2] - R.bb[0]) * (R.bb[3] - R.bb[1]) > 30; });
     var t = { rooms: rooms.length, floorMax: 0, floorOver: 0, propOldMax: 0, propOver: 0, thrash: 0 };
-    rooms.forEach(function(id){ go(id); for (var k = 0; k < 6; k++) { frame++; render(); if (_fp.sprPx > t.floorMax) t.floorMax = _fp.sprPx; if (_fp.sprPx > _fpSprBudget()) t.floorOver++; var old = _psHeld.px - nowPx(); if (old > t.propOldMax) t.propOldMax = old; if (old > _psBudget()) t.propOver++; }
+    rooms.forEach(function(id){ if (go(id) === false) return; for (var k = 0; k < 6; k++) { frame++; render(); if (_fp.sprPx > t.floorMax) t.floorMax = _fp.sprPx; if (_fp.sprPx > _fpSprBudget()) t.floorOver++; var old = _psHeld.px - nowPx(); if (old > t.propOldMax) t.propOldMax = old; if (old > _psBudget()) t.propOver++; }
       var s0 = [_fp.spr.size, _psHeld.all.size].join(); frame++; render(); if ([_fp.spr.size, _psHeld.all.size].join() !== s0) t.thrash++; });
     t.counts = [_fp.sprPx === floorSum(), _psHeld.px === propSum()]; t.arenaGone = [arenaF.length, arenaF.every(function(c){ return c.width === 0; }), arenaP.length, arenaP.every(function(c){ return c.width === 0; })];
     t.budgets = [_fpSprBudget(), _psBudget()]; out.tour = t;
