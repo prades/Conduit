@@ -126,8 +126,9 @@ function _cfOwnModel(s, f) {
     const you = typeof player !== "undefined" && f === player, lab = f && !you && f.element && f.element !== "none" && typeof energyLabel === "function" ? energyLabel(f.element) : "";
     const ico = kind === "option" ? "option:" + id : kind === "basic" ? "basic" : kind === "block" ? "block" : null, has = typeof cardIconHas === "function";
     const cost = s.dataset.cost !== undefined && s.dataset.cost !== "" ? +s.dataset.cost : kind === "basic" ? 0 : null, mods = q(".cb-mods");
-    return { type: tt || "action", cost, kind: CF_KIND[kind] ? CF_KIND[kind] + (lab ? " \u00b7 " + lab : "") : q(".cb-tag"), col: (s.style && s.style.getPropertyValue("--k")) || null,
-        name: q(".cb-nm"), who: kind === "option" ? "The cube's option" : you ? "Yours" : "Its own", fx: q(".cb-fx"), pic, typ: pic ? typ : null, sym: pic ? null : ico && has && cardIconHas(ico) ? ico : typ && has && cardIconHas("type:" + typ) ? "type:" + typ : null,
+    const F = /^(basic|move|ult)$/.test(kind) && typeof cardShapeFace === "function" ? cardShapeFace(f, kind, id || null) : null;   // (step 5: its target, shape and words in the face's markup, js/cardshapes.js)
+    return { type: tt || "action", cost, target: F ? F.target : "", shape: F ? F.shape : null, kind: CF_KIND[kind] ? CF_KIND[kind] + (lab ? " \u00b7 " + lab : "") : q(".cb-tag"), col: (s.style && s.style.getPropertyValue("--k")) || null,
+        name: q(".cb-nm"), who: kind === "option" ? "The cube's option" : you ? "Yours" : "Its own", fx: F ? F.fx || (kind === "basic" ? "Its everyday hit." : "") : q(".cb-fx"), pic, typ: pic ? typ : null, sym: pic ? null : ico && has && cardIconHas(ico) ? ico : typ && has && cardIconHas("type:" + typ) ? "type:" + typ : null,
         footL: q(".cb-rc").toLowerCase().replace(/^./, c => c.toUpperCase()).replace(/(\d+)/g, "<b>$1</b>"), footR: mods ? mods.replace(/^\+\s*/, "+ ") : "" };
 }
 function _cfFace(d, f) {

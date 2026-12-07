@@ -771,7 +771,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             return { o, mask: S.mask.map(a => A.foes.indexOf(a)).sort().join(), lost, amt: +sp.amount.toFixed(3), which: sp.hit.which, closer: A.foes.map((a, i) => d1[i] < d0[i] - 0.5 || d1[i] <= 1.05 ? 1 : 0).join(''), status: A.foes.map(a => (a.slowed > 0 || a.frozen || a.stunned > 0) ? 1 : 0).join(''), says: cardShapeSays(f, 'move', 'chomp') }; })()`);
         ok(r, 'no room'); same(JSON.stringify([r.o.played, r.mask, r.o.hurt]), '[true,"0,1,2","1110"]', 'played; its shape (the target and the two beside it); who was hurt');
         same(JSON.stringify([r.amt, r.which]), '[6,"alt"]', '60% of the basic hit as it was last struck (10), a Secondary\'s blow'); ok(r.lost[0] > 0 && r.lost[1] === r.lost[0] && r.lost[2] === r.lost[0], 'each the same, once: ' + JSON.stringify(r.lost));
-        same(r.closer, '1010', 'each it hit pulled towards the Maw (or already beside it), the far one not; the one behind the target not pulled through it (a pull stops at a taken hex, §2.63)'); same(r.status, '0000', 'frozen, slowed or stunned: none'); same(r.says, 'Its target and every enemy beside it · 60% hit to each; pulled in', 'its card says so');
+        same(r.closer, '1010', 'each it hit pulled towards the Maw (or already beside it), the far one not; the one behind the target not pulled through it (a pull stops at a taken hex, §2.63)'); same(r.status, '0000', 'frozen, slowed or stunned: none'); same(r.says, '1 enemy + all by it · Each enemy hit: 60% of its basic hit. PULL 1 hex in.', 'its card says so');
     });
     check('THE SECONDARY AS A SPREAD ATTACK: an area that stayed (MAELSTROM) hits once, as it is cast ("One hit when cast"): no bite at the enemies\' turns, gone by your next (the old rule\'s bites: the MAELSTROM check above)', () => {
         const r = J(`(function(){ const one = (on) => { const A = __shaped('voidstar', [[4, 0], [5, 1], [4, -3]]); if (!A) return null; CARD_BATTLE.spread = on; const lost = () => A.foes.map(a => Math.round((9999 - a.health) * 10));
@@ -819,7 +819,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             const e = { type: 'x', _cbUlt: 'win', _cbLive: 9, _cbUltRoll: new Map([[a, true]]) }; _cb.turn = { who: 'you' }; cardUltGate(e); o.left = cardBattleStatusOk(a); cardUltGate(null); o.after = cardBattleStatusOk(a);
             Math.random = R0; _cb.turn = T0; C.ult = u0; return o; })()`);
         ok(r, 'no room');
-        same(r.odds, '0.15,0.15,0.15', 'a battle: 15% for the Maw, the Sundew and a card\'s words'); same(r.says, '15% chance: slowed ' + J('_csTurns(PRIMARY_STATUS_FX.slow.frames)'), 'the basic card says 15%');
+        same(r.odds, '0.15,0.15,0.15', 'a battle: 15% for the Maw, the Sundew and a card\'s words'); same(r.says, '<<Each hit:>> {{15%}} chance [[SLOWED]] {{' + J('_csTurns(PRIMARY_STATUS_FX.slow.frames)') + '}}.', 'the basic card says 15% (in the card face\'s markup since CARD-READABILITY.md §9 step 5)');
         same(JSON.stringify([r.mawHi, r.mawLo]), '[null,"slow"]', 'the Maw\'s bite: a draw of 0.3 slows no more (it did, at half), 0.1 does');
         same(JSON.stringify([r.miss, r.mod, r.kept]), '["false,true",true,false]', 'an Ultimate: a roll of 0.5 misses, its push still lands, a MODIFY card\'s lands, and the same cast keeps the miss');
         same(JSON.stringify([r.hit, r.hitKept, r.basic]), '[true,true,true]', 'a new cast rolls again (0.1 lands, kept); a basic hit is not rolled here');
@@ -1070,8 +1070,8 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
                 const say = (form, kind, id) => { __fresh(1); const f = followers[0]; f.evolved = form; f.element = EVOLUTIONS[form].element; f.role = EVOLUTIONS[form].role; f._moltAt = -9999; energyFill(f); return cardBattleCards(f).find(c => c.kind === kind && (!id || c.id === id)).fx; };
                 return { bad, chomp: say('maw', 'move', 'chomp'), hex: say('embercowl', 'move', 'hexfire'), wob: say('jellyram', 'move', 'wobble_slam'), stun: _csTurns(MAW_STUN), base: say('thunderhead', 'basic') }; })()`);
         same(r.bad.join(' / '), '', 'cards not in the battle\'s words');
-        same(r.chomp, 'Its target and every enemy beside it · 60% hit to each; pulled in', 'CHOMP (a spread Secondary, SECONDARY-SPREAD-DRAFT.md)'); same(r.hex, 'A hex and the 6 round it, in reach · 60% hit to each; pushed out', 'HEXFIRE');
-        same(r.wob, 'The 6 hexes round it · 60% hit to each; pushed out', 'WOBBLE SLAM'); ok(/every enemy within 2\.5 hexes of the last · 15% chance: stunned 1 turn$/.test(r.base), 'CHAIN LIGHTNING (15%: the battles\' chance, INSTINCT-BATTLES.md §9.23 item 10): ' + r.base);
+        same(r.chomp, '1 enemy + all by it · Each enemy hit: 60% of its basic hit. PULL 1 hex in.', 'CHOMP (a spread Secondary, SECONDARY-SPREAD-DRAFT.md; the words of CARD-READABILITY.md §9 step 5)'); same(r.hex, 'A hex and 6 round it · Each enemy hit: 60% of its basic hit. PUSH 1 hex out.', 'HEXFIRE');
+        same(r.wob, 'The 6 hexes round it · Each enemy hit: 60% of its basic hit. PUSH 1 hex out.', 'WOBBLE SLAM'); same(r.base, 'Hits every enemy in the chain. Each hit: 15% chance STUNNED 1 turn.', 'CHAIN LIGHTNING (15%: the battles\' chance, INSTINCT-BATTLES.md §9.23 item 10; past the pop-up card\'s 82 letters its effect alone, the hexes lit as it is dragged)');
     });
 
     check('the battle draws its own words where the 3D view puts the fight: a hit\'s number, a word and a kill\'s large +N XP all drawn, none throwing', () => {
@@ -1205,7 +1205,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(/<script src="js\/cardshapes\.js\?v=[^"]+"><\/script>\s*<script src="js\/cardults\.js\?v=[^"]+"><\/script>/.test(h) && /"js\/cardults\.js": "CARD_ULTS"/.test(h), 'the page');
         ok(/function elementEffectStep\(e\) \{\s*if \(typeof cardUltGate === "function" && cardUltGate\(e\)\) return true;/.test(e) && /elementEffects\.filter\(elementEffectStep\)/.test(e) && /cardUltPoint\(actor\)/.test(e), 'the effects\' step');
         ok(/cardUltFire\(f, S, T\)/.test(c) && /cardUltDone\(T, el\)/.test(c) && /cardUltWindow\(\)\) \{ _cb\.turn\.field = _cbF\(\)/.test(c) && /cardUltTurnEnd\(\);/.test(c) && /cardUltWalls\(\)\) taken\.add/.test(c) && /cardUltStepOn\(/.test(c) && (c.match(/cardUltEnd\(\)/g) || []).length === 2, 'the battle\'s turns');
-        ok(/cardUltDef\(f\)/.test(sh) && /cardUltShape\(/.test(sh) && /cardUltSays\(f\)/.test(sh) && /cardUltNow\(\)/.test(sh), 'the shapes');
+        ok(/cardUltDef\(f\)/.test(sh) && /cardUltShape\(/.test(sh) && /cardUltFace\(f\)/.test(sh) && /cardUltNow\(\)/.test(sh), 'the shapes');
     });
 
     check('a field\'s squares stay lit, faintly, while it lasts (the owner, 2026-11-20: "you can have the tiles faint right now"): a field on a tile keeps its card\'s squares; one that moves with its follower is laid again where it is; gone with the field; drawn under the reticles', () => {
@@ -1340,14 +1340,14 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
     check('(THE OLD RULE, CARD_BATTLE.spread off) their cards in a battle say it: WHIRLPOOL, BOLT BARRAGE, PRESSURE JET and the three Ultimates, short enough for the card', () => {
         const r = J(`(function(){ CARD_BATTLE.spread = false; const o = {}; for (const [id, mv] of [['hydrastone', 'whirlpool'], ['tidestrider', 'bolt_barrage'], ['divepod', 'pressure_jet']]) { const f = { evolved: id, role: EVOLUTIONS[id].role, element: 'water' }; o[id] = [cardShapeSays(f, 'move', mv), cardUltSays(f)]; } CARD_BATTLE.spread = true; return o; })()`);
-        same(JSON.stringify(r), JSON.stringify({ hydrastone: ['The 18 hexes round it · pulls them in and bites as it opens and as 2 enemy turns begin', 'A wave at an enemy within 6, 5 hexes deep · each hurt and soaked 2 turns'],
-            tidestrider: ['Its target · 3 water bolts at it, one after another', 'Every enemy of the fight · soaked every turn, 4 turns'], divepod: ['Its target · pushed back 2 hexes', 'The 42 hexes round it · enemies on them soaked and slowed, 3 turns'] }), 'the words');
+        same(JSON.stringify(r), JSON.stringify({ hydrastone: ['PULL them in. As it opens and as 2 enemy turns begin: it bites.', '1 enemy in 6 hexes · A wave 5 hexes deep. Each hurt and SOAKED 2 turns.'],
+            tidestrider: ['1 enemy in reach · 3 water bolts at it, one after another.', 'Every enemy · SOAKED every turn, 4 turns.'], divepod: ['1 enemy in reach · PUSH 2 hexes back.', 'The 42 hexes round it · Enemies on them SOAKED and SLOWED, 3 turns.'] }), 'the words (CARD-READABILITY.md §9 step 5)');
         for (const id in r) for (const w of r[id]) ok(w.length <= 90, id + ': ' + w.length + ' letters');
     });
 
-    check('the cards say it in squares: BASH "pushed back 1 square", STAKE RING "2 squares out", GRAVITY SLAM "shoved 1 square", STATIC VORTEX "pulls them in"', () => {
+    check('the cards say it in hexes (in the card face\'s markup since CARD-READABILITY.md §9 step 5): BASH "PUSH 1 hex back", STAKE RING "PUSH 2 hexes out", GRAVITY SLAM "PUSH 1 hex", STATIC VORTEX "PULL them in"', () => {
         const r = J(`[CARD_SAYS.bash(), CARD_SAYS.stake_ring(), CARD_SAYS.briar_sweep(), CARD_SAYS.gravity_slam(), CARD_SAYS.static_vortex()]`);
-        same(JSON.stringify(r), JSON.stringify(['pushed back 1 hex, stunned 1 turn', 'each pushed 2 hexes out', 'each pushed 1 hex out', 'each shoved 1 hex and slowed 1 turn', 'pulls them in; shocks as 2 enemy turns begin']), 'the words');
+        same(JSON.stringify(r), JSON.stringify(['[[PUSH]] {{1 hex}} back. [[STUNNED]] {{1 turn}}.', 'Each [[PUSH]] {{2 hexes}} out.', 'Each [[PUSH]] {{1 hex}} out.', 'Each [[PUSH]] {{1 hex}}, [[SLOWED]] {{1 turn}}.', '[[PULL]] them in. <<As {{2}} enemy turns begin:>> it shocks.']), 'the words');
     });
 
     group('THE GAMBLER\'S TURN (§2.66; the owner, 2026-11-20: "the gunslinger gets a turn in the battle phases. So every rotation he gets a turn, and he has one attack so far, which is shoot [...] four to five shots [...] shows the ammo [...] the bottom [...] it has no wind up or anything")');

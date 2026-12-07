@@ -330,31 +330,41 @@ function cardUltPace(u) {
 // ── THE WORDS on an Ultimate's card in a battle (js/cardshapes.js cardShapeSays): its squares and what a turn of it does, short enough for the card's four lines ──
 function _cuTurns(frames) { const n = Math.max(1, Math.ceil(frames / _cuTurn() - 1e-9)); return n + (n === 1 ? " turn" : " turns"); }
 function _cuSq(tiles) { const n = Math.max(1, Math.ceil(tiles - 1e-6)); return n + (n === 1 ? " hex" : " hexes"); }
+// an Ultimate's words, in the card face's markup (docs/CARD-READABILITY.md §9 step 5, build 2026-11-17jd): its TARGET in plain words, " · ", then its EFFECT (js/cardshapes.js CARD_SAYS's
+// wording: a stun STUNNED, weakened POISONED, thrown PUSH, dragged PULL). The same facts as before, said one way; the agent's, provisional.
+const _cuN = t => "{{" + t + "}}", _cuK = w => "[[" + w + "]]", _cuT = f => _cuN(_cuTurns(f)), _cuH = t => _cuN(_cuSq(t));
 const CARD_ULT_SAYS = {
-    quillstone:   () => ULT_QUILLSTORM.count + " quills all round it, " + ULT_QUILLSTORM.reach + " hexes long · each the first enemy on its line",
-    staticorb:    () => "Rushes to an enemy within " + ULT_OVERDRIVE.reach + " · the " + _csSquares(ULT_OVERDRIVE.radius, true) + " hexes round it pushed " + _cuSq(ULT_OVERDRIVE.knock),
-    hammerslug:   () => "The " + _csSquares(ULT_SLAM.radius, true) + " hexes round it · thrown " + _cuSq(ULT_SLAM.knock) + ", stunned " + _cuTurns(ULT_SLAM.stun),
-    seeper:       () => "The " + _csSquares(ULT_UNDERTOW.radius, true) + " hexes round it · thrown " + _cuSq(ULT_UNDERTOW.thrown) + ", weakened " + _cuTurns(ULT_UNDERTOW.weak),
-    hornshell:    () => ULT_WAVE.waves + " waves at an enemy within " + ULT_WAVE.reach + ", " + ULT_WAVE.len + " hexes deep · each throws " + _cuSq(ULT_WAVE.knock) + " back; it moves up",
-    hovershell:   () => "An oval round an enemy within " + ULT_DRIFT.reach + " · slashed; all in reach glitched; squad faster " + _cuTurns(ULT_DRIFT.frames),
-    thermite:     () => "A line of " + TECH_AB.fault.maxLen + " hexes through an enemy · each on it spiked once; it comes up at its end",
-    thunderhead:  () => "The " + _csSquares(ULT_STORM.radius, true) + " hexes round it, moving with it · " + Math.round(_cuTurn() / ULT_STORM.tick) + " bolts a turn, " + _cuTurns(ULT_STORM.frames),
-    rimestar:     () => "The " + _csSquares(ULT_WHITEOUT.radius, true) + " hexes round it, moving with it · bitten and slowed, " + _cuTurns(ULT_WHITEOUT.frames),
-    igloo:        () => "The " + _csSquares(ULT_RINK.radius, true) + " hexes round it · enemies bitten and slowed, yours faster, " + _cuTurns(ULT_RINK.frames),
-    mimic:        () => "The " + _csSquares(ULT_VORTEX.radius, true) + " hexes round it · pulled in and bitten, " + _cuTurns(ULT_VORTEX.frames) + "; heals it",
-    voidstar:     () => "Every hex within " + ULT_HORIZON.radius + " of a tile in reach · dragged in and crushed, " + _cuTurns(ULT_HORIZON.frames),
-    embercowl:    () => ULT_METEOR.count + " rocks on the " + _csSquares(ULT_METEOR.radius, false) + " hexes round a tile · each a 3×3 blast; burning " + _cuTurns(ULT_METEOR.burn),
-    rotshard:     () => "The " + _csSquares(ULT_PUDDLE.radius, false) + " hexes round a tile in reach · shards and poison, " + _cuTurns(ULT_PUDDLE.frames),
-    shrub:        () => "The " + _csSquares(ULT_THICKET.radius, false) + " hexes round an enemy · held and bitten " + _cuTurns(ULT_THICKET.frames) + "; heals yours in it",
-    electroskink: () => "A ring round " + _csSquares(ULT_CIRCUIT.radius, false) + " hexes · shocked inside, " + _cuTurns(ULT_CIRCUIT.frames) + "; crossing it stuns " + _cuTurns(ULT_CIRCUIT.stun),
-    blightspider: () => "3 pods round a tile, strands between · on a strand: bitten, poisoned " + _cuTurns(ULT_NETWORK.poison) + "; " + _cuTurns(ULT_NETWORK.frames),
-    maw:          () => "Swallows the " + ULT_ZERO.max + " nearest within " + ULT_ZERO.reach + " hexes (not a boss) · out of the fight " + _cuTurns(ULT_ZERO.frames),
-    sundew:       () => "Swallows an enemy within " + ULT_CONSUME.reach + " (not a boss) · " + Math.floor(ULT_CONSUME.frames / ULT_CONSUME.tick) + " bites over " + _cuTurns(ULT_CONSUME.frames) + "; it holds still",
-    jellyram:     () => "Shields on it and 2 of the squad · each soaks " + Math.round(ULT_JELLY.soak * 100) + "% health, " + _cuTurns(ULT_JELLY.frames) + "; attackers thrown back",
-    gooproxy:     () => ULT_PROXY.count + " copies next to it · enemies within " + ULT_PROXY.reach + " go for them, " + _cuTurns(ULT_PROXY.frames) + "; then each bursts",
-    coralcrab:    () => "A wall of 3 hexes before an enemy · none pass, " + _cuTurns(TECH_AB.pillar.life) + "; mends yours near it",
-    hydrastone:   () => "A wave at an enemy within " + ULT_TIDAL.reach + ", " + ULT_TIDAL.len + " hexes deep · each hurt and soaked " + _cuTurns(SOAKED.frames),
-    tidestrider:  () => "Every enemy of the fight · soaked every turn, " + _cuTurns(ULT_RAIN.frames),
-    divepod:      () => "The " + _csSquares(ULT_BUBBLE.radius, true) + " hexes round it · enemies on them soaked and slowed, " + _cuTurns(ULT_BUBBLE.frames),
+    quillstone:   () => ULT_QUILLSTORM.count + " lines, " + ULT_QUILLSTORM.reach + " hexes long · " + _cuN(ULT_QUILLSTORM.count) + " quills all round it. Each hits the first enemy on its line.",
+    staticorb:    () => "1 enemy in " + ULT_OVERDRIVE.reach + " hexes · It rushes to it. The " + _cuN(_csSquares(ULT_OVERDRIVE.radius, true)) + " hexes round it: " + _cuK("PUSH") + " " + _cuH(ULT_OVERDRIVE.knock) + ".",
+    hammerslug:   () => "The " + _csSquares(ULT_SLAM.radius, true) + " hexes round it · Each " + _cuK("PUSH") + " " + _cuH(ULT_SLAM.knock) + ", " + _cuK("STUNNED") + " " + _cuT(ULT_SLAM.stun) + ".",
+    seeper:       () => "The " + _csSquares(ULT_UNDERTOW.radius, true) + " hexes round it · Each " + _cuK("PUSH") + " " + _cuH(ULT_UNDERTOW.thrown) + ", " + _cuK("POISONED") + " " + _cuT(ULT_UNDERTOW.weak) + ".",
+    hornshell:    () => "1 enemy in " + ULT_WAVE.reach + " hexes · " + _cuN(ULT_WAVE.waves) + " waves, " + _cuN(ULT_WAVE.len + " hexes") + " deep. Each " + _cuK("PUSH") + " " + _cuH(ULT_WAVE.knock) + " back; it moves up.",
+    hovershell:   () => "1 enemy in " + ULT_DRIFT.reach + " hexes · An oval round it, slashed. All in reach " + _cuK("GLITCHED") + "; your squad faster " + _cuT(ULT_DRIFT.frames) + ".",
+    thermite:     () => "Line of " + TECH_AB.fault.maxLen + " hexes · Through an enemy: each on it spiked once. It comes up at its end.",
+    thunderhead:  () => "The " + _csSquares(ULT_STORM.radius, true) + " hexes round it · Moving with it: " + _cuN(Math.round(_cuTurn() / ULT_STORM.tick)) + " bolts a turn, " + _cuT(ULT_STORM.frames) + ".",
+    rimestar:     () => "The " + _csSquares(ULT_WHITEOUT.radius, true) + " hexes round it · Moving with it: bitten and " + _cuK("SLOWED") + ", " + _cuT(ULT_WHITEOUT.frames) + ".",
+    igloo:        () => "The " + _csSquares(ULT_RINK.radius, true) + " hexes round it · Enemies bitten and " + _cuK("SLOWED") + ", yours faster, " + _cuT(ULT_RINK.frames) + ".",
+    mimic:        () => "The " + _csSquares(ULT_VORTEX.radius, true) + " hexes round it · " + _cuK("PULL") + " in and bitten, " + _cuT(ULT_VORTEX.frames) + ". It heals.",
+    voidstar:     () => "Within " + ULT_HORIZON.radius + " of a hex · " + _cuK("PULL") + " in and crushed, " + _cuT(ULT_HORIZON.frames) + ".",
+    embercowl:    () => _csSquares(ULT_METEOR.radius, false) + " hexes round a hex · " + _cuN(ULT_METEOR.count) + " rocks, each a 3×3 blast. " + _cuK("BURNING") + " " + _cuT(ULT_METEOR.burn) + ".",
+    rotshard:     () => _csSquares(ULT_PUDDLE.radius, false) + " hexes round a hex · Shards, and " + _cuK("POISONED") + ", " + _cuT(ULT_PUDDLE.frames) + ".",
+    shrub:        () => _csSquares(ULT_THICKET.radius, false) + " round an enemy · Held and bitten " + _cuT(ULT_THICKET.frames) + ". It heals yours in it.",
+    electroskink: () => "A ring round " + _csSquares(ULT_CIRCUIT.radius, false) + " hexes · Shocked inside, " + _cuT(ULT_CIRCUIT.frames) + ". Crossing it: " + _cuK("STUNNED") + " " + _cuT(ULT_CIRCUIT.stun) + ".",
+    blightspider: () => "3 pods round a hex · Strands between. On a strand: bitten, " + _cuK("POISONED") + " " + _cuT(ULT_NETWORK.poison) + ". It lasts " + _cuT(ULT_NETWORK.frames) + ".",
+    maw:          () => ULT_ZERO.max + " nearest in " + ULT_ZERO.reach + " hexes · Swallowed (not a boss): out of the fight " + _cuT(ULT_ZERO.frames) + ".",
+    sundew:       () => "1 enemy in " + ULT_CONSUME.reach + " hexes · Swallowed (not a boss): " + _cuN(Math.floor(ULT_CONSUME.frames / ULT_CONSUME.tick)) + " bites over " + _cuT(ULT_CONSUME.frames) + "; it holds still.",
+    jellyram:     () => "It and 2 of the squad · Shields: each soaks " + _cuN(Math.round(ULT_JELLY.soak * 100) + "%") + " health, " + _cuT(ULT_JELLY.frames) + ". Attackers thrown back.",
+    gooproxy:     () => ULT_PROXY.count + " copies next to it · Enemies within " + _cuN(ULT_PROXY.reach + " hexes") + " go for them, " + _cuT(ULT_PROXY.frames) + ". Then each bursts.",
+    coralcrab:    () => "A wall of 3 hexes · Before an enemy: none pass, " + _cuT(TECH_AB.pillar.life) + ". It mends yours near it.",
+    hydrastone:   () => "1 enemy in " + ULT_TIDAL.reach + " hexes · A wave " + _cuN(ULT_TIDAL.len + " hexes") + " deep. Each hurt and " + _cuK("SOAKED") + " " + _cuT(SOAKED.frames) + ".",
+    tidestrider:  () => "Every enemy · " + _cuK("SOAKED") + " every turn, " + _cuT(ULT_RAIN.frames) + ".",
+    divepod:      () => "The " + _csSquares(ULT_BUBBLE.radius, true) + " hexes round it · Enemies on them " + _cuK("SOAKED") + " and " + _cuK("SLOWED") + ", " + _cuT(ULT_BUBBLE.frames) + ".",
 };
-function cardUltSays(f) { const fn = f && f.evolved ? CARD_ULT_SAYS[f.evolved] : null; try { return fn ? fn(f) : null; } catch (e) { return null; } }
+// the face's words of `f`'s Ultimate ({ target, shape, fx }, js/cardshapes.js cardShapeFace), or null
+const _CU_FACE_ICON = { fan: "fan", rush: "one", ring: "ring", cone: "fan", drift: "area", line: "line", blast: "area", rain: "area", seed: "area", net: "area", swallow: "ring", one: "one", self: "self", copies: "self", wall: "line", all: "all" };
+function cardUltFace(f) {
+    const fn = f && f.evolved ? CARD_ULT_SAYS[f.evolved] : null; let s = null; try { s = fn ? fn(f) : null; } catch (e) { s = null; } if (!s) return null;
+    const i = s.indexOf(" · "), def = CARD_ULTS[f.evolved] || {};
+    return { target: i >= 0 ? s.slice(0, i) : "", shape: _CU_FACE_ICON[def.kind] || "area", fx: i >= 0 ? s.slice(i + 3) : s };
+}
+function cardUltSays(f) { const F = cardUltFace(f); if (!F) return null; const fx = F.fx ? (typeof cardFacePlain === "function" ? cardFacePlain(F.fx) : F.fx) : "", full = F.target + (fx ? " · " + fx : ""); return full.length > 82 && fx ? fx : full; }   // (as cardShapeSays: the pop-up's line)
