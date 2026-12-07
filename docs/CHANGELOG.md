@@ -2,6 +2,15 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
+## 2026-12-07
+
+### Build `2026-11-17ip` · branch `claude/start-game-project-HSh7Z` · RESONANCE: the Mages' seven
+- **The ask** (the owner, 2026-12-06/07): "I just want resonance cards"; "Push I want resonance now"; "The 7 Mage ones now"; "Starter deck + packs"; "Any, Mage cheaper" (`FIELD-SPELLS-DRAFT.md`, its As built; `INSTINCT-BATTLES.md` §9.27).
+- **What it does, in a card battle:** a new card type, RESONANCE (a cyan band), beside MODIFY, ACTION and ACT TWICE. Its effect lasts the whole battle, for both sides; one on the field at a time, a new one replaces it; playing one is the follower's turn. EMBER FORGE (fire attacks +35%, not a Brawler's), STATIC FIELD (Secondaries −1), FROSTED GROUND (block cards −1), WARP FIELD (ACTION cards −1), MIASMA (toxic cards −1), GREENHOUSE (heals +35%), RIPTIDE CURRENT (push and pull cards −1). A Mage pays 2 of the element; any other class 3 (one of any). A banner under the Instinct strip names the one on the field.
+- **Where they come from:** WARP FIELD in the starting tactic cards (provisional); all seven in Pack 1 and Series 2 at Refined, singles in the card shop, rated by the card market. The resonance STATIC FIELD is `res_static_field`; the JOLT tactic card keeps `static_field`.
+- **The agent's readings to confirm:** listed in `FIELD-SPELLS-DRAFT.md` As built (what counts as an attack, a heal, a push; no take-back). **Robots:** the field works on their forms; they play no tactic cards yet (`FACILITY-CIRCUIT.md` §4). **Not built:** core's card; the Brawlers' and Technicians' resonance.
+- **Verified:** `tests/cardbattle.js` (a new block), `tests/series2.js`; the full run. **Not verified:** an iPad; an old save's built deck gets WARP FIELD in its collection, not in the deck.
+
 ## 2026-12-06
 
 ### Build `2026-11-17io` (first stamped `ij`, then `im` over main's `il`, then merged over main's `in`) · branch `claude/zen-cerf-3m8mq5` · THE EFFECT CHANCES: primary 15%, Ultimate 25%
