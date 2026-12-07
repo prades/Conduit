@@ -251,7 +251,7 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
     _cb.en.hand = ['ice', 'water', 'fire']; _cb.tc.hand = ['hold_the_line', 'power_share']; _cb.popPick = player; step(2); cardBattleScreen();
     var sq = _cbSquad().filter(_cbAlive), nm = function (L) { return L.filter(function (u) { return sq.indexOf(u) >= 0; }).length; };
     out.n = sq.length; out.ps = (card('power_share') && card('power_share').querySelector('.cf-st') || {}).textContent || ''; out.cards = QA('#cbFan .cf-card').map(function (c) { return c.dataset.kind + ':' + (c.dataset.id || '') + (c.classList.contains('ready') ? '+' : '-'); }).join(' ');
-    var t = card('hold_the_line'), band = t && t.querySelector('.cd-ctype'); out.band = band ? band.textContent + '|' + getComputedStyle(band).backgroundColor : 'none'; out.st = (t && t.querySelector('.cf-st') || {}).textContent || '';
+    var t = card('hold_the_line'), band = t && t.querySelector('.fc-band'); out.band = band ? band.textContent.trim() + '|' + getComputedStyle(band).backgroundColor : 'none'; out.st = (t && t.querySelector('.cf-st') || {}).textContent || '';
     var at = mid(t); ptr('pointerdown', at, t); for (var k = 1; k <= 6; k++) ptr('pointermove', [at[0], at[1] - 50 * k]); out.lit = nm(cardAuraUpdate(true)); out.tell = (document.querySelector('.cb-tell') || {}).textContent || '';
     ptr('pointerup', [at[0], at[1] - 300]); step(1); cardBattleScreen();
     out.played = sq.map(function (u) { return !!u._cbTeamShield; }).join() + '|' + _cb.en.hand.join() + '|' + _cb.tc.hand.join() + '|' + (_cb.say ? _cb.say.text : '');
