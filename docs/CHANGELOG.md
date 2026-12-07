@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-07
 
-### Build `2026-11-17jb` (first stamped `iy` over main's `ix`, then merged over main's `ja`) · branch `claude/friendly-thompson-w581x0` · NEUTRAL ENERGY
+### Build `2026-11-17jc` (first stamped `iy` over main's `ix`, then merged over main's `ja` and `jb`) · branch `claude/friendly-thompson-w581x0` · NEUTRAL ENERGY
 - **The ask** (the owner, 2026-12-07): "I guess it's inevitable we'll make a neutral energy card, and we'll give the starter deck a full of them, and we'll give them to the neutral followers as well"; three question boxes: "Any cost, not an element's", "No, needs an element", "Yes, and call them NEUTRAL", "Finish team, then neutral", "10 at the start", "They are super hyper rare. You never get another one [...] they can turn into double neutral energy and triple neutral energy", "Should be like a 3-D hexagon looking thing", and for DOUBLE and TRIPLE, "Not now".
 - **What it does** (the Instinct game, the one with card battles and evolving by giving up a card):
   - **A new energy card, NEUTRAL ENERGY:** it pays any cost, from the hand or a follower, but not the one card of the card's own element a cost of 3 asks for. It cannot evolve a follower; the evolve screen offers only element cards.
@@ -20,6 +20,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
   - `cardface`: the TEAM card's foot was cut on the flat face, now "Any energy in your hand"; the energy cards, NEUTRAL among them, are 18.
   - `packs`: since THE UNDERGROUND a pack can deal BLOOM's three cards, which the test's Pack 1 list left out; the new deal dealt DEWBURST.
   - **`crystalline` failed on main's `ix` as well** (its probe read the stage card's name from `.cd-name`; the flat face's is `.fc-name`): fixed on main by the readability session (commit `1f720599`) and brought in by the merge over `ja`.
+
+### Build `2026-11-17jb` · branch `claude/mage-cost` (over main's `ja`) · A MAGE'S PRIMARY ATTACK COSTS 1 ENERGY
+- **The ask** (the owner, 2026-12-07): "I think mages should cost 1 energy to use their primary attack."
+- **What it does** (`CARD-BATTLES.md` §2.90; `js/cardbattle.js` `cardBattleCost`, `MAGE_BASIC_COST` = 1): with energy on, a Mage's basic attack costs 1 energy, paid like its other attacks (its own energy, then the hand with THE DECK; refunded when taken back); without it the card waits (0/1 ENERGY). Other classes' basic stays free; MOVE and BLOCK free. The robots use no energy yet (gap in `FACILITY-CIRCUIT.md` §4).
+- **Verified:** `tests/cardbattle.js` (a new check; two older ones updated to the new cost) and the card-battle suites (cardfan, cardmarket, mageflask, circuit, circuittutorial, testchamber, playercards, energycards, formation, formationgrid).
 
 ### Build `2026-11-17ja` · branch `claude/zen-cerf-3m8mq5` (over main's `ix`) · the battle's fan on the flat card face (card readability, step 4)
 - **The ask** (the owner, 2026-12-07): "Sep 4", read as "Step 4" (`CARD-READABILITY.md` §9 step 4). Letters `iy` and `iz` were taken by other branches (friendly-thompson, mage-cost).

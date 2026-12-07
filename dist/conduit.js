@@ -33297,17 +33297,19 @@ function _cbEnLapse() {
     }
     E.placed = false;
 }
+const MAGE_BASIC_COST = 1;
 function cardBattleCost(f, kind, id) {
     if (!cardBattleEnergyOn() || !f)
         return 0;
     const c = f.evolved && ENERGY_COSTS[f.evolved];
     if (kind !== "chance" && _cbFree2Now(f))
         return 0;
-    const n = kind === "move" ? (c ? Math.max(0, c[0] - (f._cbCap > 0 ? 1 : 0)) : 0) : kind === "ult" ? (c ? c[1] : 0) : kind === "chance" && cardBattleDeckOn() && typeof tacticCostFor === "function" ? tacticCostFor(id, _cbRole(f)) : 0;
+    const n = kind === "basic" ? (f.role === "sniper" && f.team !== "red" ? MAGE_BASIC_COST : 0)
+        : kind === "move" ? (c ? Math.max(0, c[0] - (f._cbCap > 0 ? 1 : 0)) : 0) : kind === "ult" ? (c ? c[1] : 0) : kind === "chance" && cardBattleDeckOn() && typeof tacticCostFor === "function" ? tacticCostFor(id, _cbRole(f)) : 0;
     return n > 0 ? Math.max(0, n - _cbResCut(kind, id)) : n;
 }
 function _cbFree2Now(f) { return !!f && f._cbFree2 > 0 && !!_cb.acted && _cb.acted.has(f); }
-function _cbEnHandPays(kind) { return (kind === "chance" || kind === "move" || kind === "ult") && cardBattleDeckOn() && !!_cb.en; }
+function _cbEnHandPays(kind) { return (kind === "chance" || kind === "move" || kind === "ult" || kind === "basic") && cardBattleDeckOn() && !!_cb.en; }
 function _cbEnHandCount(kind) { return _cbEnHandPays(kind) ? _cb.en.hand.length : 0; }
 function _cbEnPay(f, kind, id) {
     const n = cardBattleCost(f, kind, id), c0 = f && f.evolved && ENERGY_COSTS[f.evolved], capUse = kind === "move" && f && f._cbCap > 0 && !_cbFree2Now(f) && !!c0 && c0[0] > 0;
@@ -34715,7 +34717,7 @@ function _cbAllCards(f) {
     if (cardBattleEnergyOn()) {
         const have = _cbEnCount(f) + (_cb.playing && _cb.playFor === f && _cb.playPaid ? _cb.playPaid.length : 0);
         for (const c of out)
-            if (c.kind === "move" || c.kind === "ult") {
+            if (c.kind === "move" || c.kind === "ult" || (c.kind === "basic" && cardBattleCost(f, "basic") > 0)) {
                 const n = cardBattleCost(f, c.kind, c.id), paying = _cb.playing && _cb.playFor === f, haveT = have + (paying ? 0 : _cbEnHandCount(c.kind)), fromH = paying ? 0 : Math.max(0, n - have);
                 c.cost = n;
                 if (c.kind === "ult") {

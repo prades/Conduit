@@ -12,6 +12,10 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: A Mage's primary attack costs 1 energy (2026-12-07, build `2026-11-17jb`, branch `claude/mage-cost`)
+- **The owner:** "I think mages should cost 1 energy to use their primary attack."
+- **Rule:** with energy on, a Mage's basic attack costs 1, paid as its other attacks; the other classes' stays free. **Canonical:** `CARD-BATTLES.md` §2.90. **Supersedes:** the Basic free for every class ("the Basic free", the energy costs). **Status:** implemented; verified (the changelog).
+
 ## DECISION: The Gunslinger becomes THE GAMBLER: sunglasses, a cigar, a Hawaiian shirt, no gun drawn (2026-12-06, build `2026-11-17ia`, branch `claude/gambler`)
 - **The owner:** "too dark for the new direction of the game. Let's change him to the gambler"; sunglasses, a cigar, a Hawaiian shirt; "Lose the gun"; "Just name and look".
 - **Rule:** the class is shown as GAMBLER; its id (`gunslinger`), gear, rules and numbers unchanged. **Canonical:** `PLAYER-CLASSES.md` (the note at its top). **Superseded:** the name GUNSLINGER and its look with the machine gun (No. 840 until build `2026-11-17hz`). **Status:** implemented; verified (the changelog).
@@ -4576,12 +4580,12 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Affected (to build): `js/decks.js`, `js/cardbattle.js`, the fan, the card face; `TEAM-CARDS.md`, `INSTINCT-BATTLES.md` §9.30, `OPEN-QUESTIONS.md` §2-team, `FACILITY-CIRCUIT.md` §4.
 - Status: **Implemented and verified** in `2026-11-17iw` (the owner, 2026-12-07: "Build team cards"; `tests/cardbattle.js` TEAM CARDS, `tests/cardfan.js` TEAM CARDS in the fan). The robots' side not built (`FACILITY-CIRCUIT.md` §4).
 
-## DECISION: the NEUTRAL energy card (2026-12-07, recorded on branch `claude/friendly-thompson-w581x0`; built in `2026-11-17jb`)
+## DECISION: the NEUTRAL energy card (2026-12-07, recorded on branch `claude/friendly-thompson-w581x0`; built in `2026-11-17jc`)
 - Context: the owner, 2026-12-07: "I guess it's inevitable we'll make a neutral energy card, and we'll give the starter deck a full of them, and we'll give them to the neutral followers as well."
 - Decision (the owner's, a question box): a NEUTRAL energy card **pays any cost, but not an element's own card** (the cost-3 rule); it **cannot evolve** a follower; a follower with no element **has NEUTRAL as its own element** in a battle (kept on it, the +10%, POWER SHARE and RESTORE give it), and **the game calls it NEUTRAL**, not NO ELEMENT; **the starter deck's energy is NEUTRAL**. TEAM cards finished first.
 - Answered next (two more question boxes): **10 at the start** ("10 at the start"); **never another** ("They are super hyper rare. You never get another one and they're not bad they can turn into double neutral energy and triple neutral energy"); its look **"like a 3-D hexagon looking thing"**; how DOUBLE and TRIPLE NEUTRAL work: **"Not now"** (open).
 - Passed over: a wild card that pays everything; only neutral followers may spend it; a NEUTRAL card that evolves (to any element, or to a neutral form); keeping the name NO ELEMENT; kept on them with no +10%; 5 or a full deck at the start; in packs as a rare, in the shop.
 - The agent's, provisional: the 10 given once to a game saved before; none in the 2D game; never sold; its gem (a hexagonal tile of smoky silver glass), symbol, world and colour; the words. Found at the build: the +10% is for an evolved follower's attacks, and a follower with no element is never evolved, so NEUTRAL gives it no +10% (`OPEN-QUESTIONS.md` §2-neutral).
 - Affected (to build): `js/config.js` (the element table), `js/energy.js`, `js/cardbattle.js` (paying, keeping, the cost-3 rule), `js/decks.js`, the evolve screen, the words; `INSTINCT-BATTLES.md` §9.31, `ENERGY-CARDS.md`, `FACILITY-CIRCUIT.md` §2.10, `OPEN-QUESTIONS.md` §2-neutral.
-- Status: **Implemented and verified** in `2026-11-17jb` (`tests/energycards.js` NEUTRAL ENERGY, `tests/cardbattle.js` NEUTRAL ENERGY IN A BATTLE; `INSTINCT-BATTLES.md` §9.31). DOUBLE and TRIPLE NEUTRAL not designed.
+- Status: **Implemented and verified** in `2026-11-17jc` (`tests/energycards.js` NEUTRAL ENERGY, `tests/cardbattle.js` NEUTRAL ENERGY IN A BATTLE; `INSTINCT-BATTLES.md` §9.31). DOUBLE and TRIPLE NEUTRAL not designed.
 
