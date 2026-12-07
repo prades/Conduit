@@ -183,81 +183,100 @@ function cardShapeFor(f, kind, id, aim) {
 function _csTurns(frames) { const n = Math.max(1, Math.ceil((frames || 0) / (60 * (typeof CARD_BATTLE !== "undefined" ? CARD_BATTLE.turnSec : 2)) - 1e-9)); return n + (n === 1 ? " turn" : " turns"); }
 function _csSquares(r, skip) { return _csDisc(0, 0, r, skip).length; }
 function _csPushed(tiles) { const n = Math.max(1, Math.ceil(tiles - 1e-6)); return n + (n === 1 ? " hex" : " hexes"); }   // (a push's own tiles as squares, a part counting whole: js/cardbattle.js §2.63)
-const CARD_SAYS = {   // what it does to those its shape takes in, in turns (the shape's words come before: cardShapeSays)
-    bash:            () => "pushed back " + _csPushed(BASH_PUSH) + ", stunned " + _csTurns(BASH_STUN),
-    venom_bite:      () => "weakened " + _csTurns(VENOM_POISON) + "; marked: your next " + VENOM_MARK + " hits on it land harder",
-    rift_impale:     () => "glitched " + _csTurns(RIFT_GLITCH) + "; it pops up beside it",
-    chomp:           () => "frozen " + _csTurns(MAW_STUN) + "; the hexes round it slowed " + _csTurns(MAW_SLOW_FRAMES),
-    static_rush:     () => "each stunned " + _csTurns(MANTA_STUN),
-    shock_zap:       () => "both glitched " + _csTurns(ZAP_GLITCH) + ", only its target hurt",
-    zigzag_dash:     () => "each glitched " + _csTurns(ZIG_GLITCH) + "; it ends on a new hex",
-    ember_slash:     () => "each burning " + _csTurns(EMBER_BURN) + "; it ends past them",
-    skate_charge:    () => "each slowed " + _csTurns(SKATE_SLOW) + "; it ends past them",
-    blade_roll:      () => "each sliced; it ends past them",
-    icicle_volley:   () => "each frozen " + _csTurns(ICICLE_FREEZE) + " (a boss slowed)",
-    quill_burst:     () => "each quill the first enemy on its line",
-    phase_swap:      () => "glitched " + _csTurns(SWAP_GLITCH) + ", a goo burst on it",
-    maelstrom:       () => "bites as it opens and as " + CARD_SHAPE_STAY + " enemy turns begin; blinded " + _csTurns(MAEL_BLIND),
-    hexfire:         () => "burns as it opens and as " + CARD_SHAPE_STAY + " enemy turns begin",
-    magma_vent:      () => "bursts as it opens and as " + CARD_SHAPE_STAY + " enemy turns begin",
-    static_vortex:   () => "pulls them in; shocks as " + CARD_SHAPE_STAY + " enemy turns begin",
-    whirlpool:       () => "pulls them in and bites as it opens and as " + CARD_SHAPE_STAY + " enemy turns begin",
-    bolt_barrage:    () => BARRAGE.count + " water bolts at it, one after another",
-    pressure_jet:    () => "pushed back " + _csPushed(PJET.push),
-    rotten_decoy:    () => "enemies within " + DECOY_DRAW + " hexes go for it; its mist weakens the " + _csSquares(DECOY_MIST, true) + " round it",
-    stake_ring:      () => "each pushed " + _csPushed(STAKE_PUSH) + " out",
-    toxic_stomp:     () => "each crushed",
-    wobble_slam:     () => "each staggered " + _csTurns(WOBBLE_STUN) + " (not a boss)",
-    briar_sweep:     () => "each pushed " + _csPushed(BRIAR_PUSH) + " out",
-    gravity_slam:    () => "each shoved " + _csPushed(MIMIC_PUSH) + " and slowed " + _csTurns(MIMIC_SLOW_FRAMES),
-    eruption:        () => "armour eaten " + _csTurns(CALDERA_SHRED_FRAMES),
-    echo_pulse:      () => "each glitched " + _csTurns(ECHO_GLITCH),
-    seedfall:        () => { const n = parseInt(_csTurns(BUD_LIFE), 10); return "heals your side on them as " + (n === 1 ? "your round ends" : n + " of your rounds end"); },
-    sweet_scent:     f => (f && (f._nectar || 0) >= 100) ? "heals it and your followers on them" : "drawn to it " + _csTurns(SCENT_FRAMES) + ", weakened " + _csTurns(SCENT_POISON_FRAMES) + ", stunned " + _csTurns(SCENT_STUN),
-    shell_guard:     () => "drawn to it " + _csTurns(GUARD_FRAMES) + "; it braces, " + (GUARD_CUT === 0.5 ? "half damage" : Math.round((1 - GUARD_CUT) * 100) + "% of the damage") + ", " + _csTurns(GUARD_FRAMES),
-    corrode_shot:    () => "armour eaten " + _csTurns(ROT_SHRED_FRAMES) + ", less round it",
-    _corrodeShot:    () => "armour eaten " + _csTurns(ROT_SHRED_FRAMES) + ", less round it",
+// THE ATTACK CARDS' WORDS (docs/CARD-READABILITY.md §9 step 5, build 2026-11-17jd; the owner, 2026-12-07: "Step"): one wording for every shape, in the card face's markup (js/cardface.js
+// cardFaceFx: [[KEYWORD]] a status or a move in its colour, {{n}} a number, <<lead>> when it happens). A card's TARGET (its shape, a few plain words beside the shape's icon) and its EFFECT
+// (sentences, in the battle's units: turns, hexes, %) are apart; the pop-up's one line (cardShapeSays) is the two run together with the markup taken out. The same facts as the words before
+// it, said one way (§4.3): a stun of any kind is STUNNED (a freeze, a stagger), an enemy's hits made weaker POISONED (as the tactic cards say it: open question 2), armour eaten SHREDDED, a
+// push or a throw PUSH, a pull or a drag PULL. Fractional hexes are written as the code has them (open question 8). The words are the agent's, provisional.
+const _csN = t => "{{" + t + "}}", _csKw = w => "[[" + w + "]]";
+const _csT = frames => _csN(_csTurns(frames)), _csH = tiles => _csN(_csPushed(tiles));
+const CARD_SAYS = {   // what it does to those its shape takes in (its target words: cardShapeFace)
+    bash:            () => _csKw("PUSH") + " " + _csH(BASH_PUSH) + " back. " + _csKw("STUNNED") + " " + _csT(BASH_STUN) + ".",
+    venom_bite:      () => _csKw("POISONED") + " " + _csT(VENOM_POISON) + ". Your next " + _csN(VENOM_MARK) + " hits on it land harder.",
+    rift_impale:     () => _csKw("GLITCHED") + " " + _csT(RIFT_GLITCH) + ". It pops up beside it.",
+    chomp:           () => "Frozen: " + _csKw("STUNNED") + " " + _csT(MAW_STUN) + ". The " + _csN(_csSquares(MAW_SLOW_R, true)) + " hexes round it " + _csKw("SLOWED") + " " + _csT(MAW_SLOW_FRAMES) + ".",
+    static_rush:     () => "Each " + _csKw("STUNNED") + " " + _csT(MANTA_STUN) + ".",
+    shock_zap:       () => "Both " + _csKw("GLITCHED") + " " + _csT(ZAP_GLITCH) + "; only its target hurt.",
+    zigzag_dash:     () => "Each " + _csKw("GLITCHED") + " " + _csT(ZIG_GLITCH) + ". It ends on a new hex.",
+    ember_slash:     () => "Each " + _csKw("BURNING") + " " + _csT(EMBER_BURN) + ". It ends past them.",
+    skate_charge:    () => "Each " + _csKw("SLOWED") + " " + _csT(SKATE_SLOW) + ". It ends past them.",
+    blade_roll:      () => "Each sliced. It ends past them.",
+    icicle_volley:   () => "Frozen: each " + _csKw("STUNNED") + " " + _csT(ICICLE_FREEZE) + " (a boss " + _csKw("SLOWED") + ").",
+    quill_burst:     () => "Each quill hits the first enemy on its line.",
+    phase_swap:      () => "They swap hexes. It is " + _csKw("GLITCHED") + " " + _csT(SWAP_GLITCH) + ", a goo burst on it.",
+    maelstrom:       () => "<<As it opens and as " + _csN(CARD_SHAPE_STAY) + " enemy turns begin:>> it bites. " + _csKw("BLINDED") + " " + _csT(MAEL_BLIND) + ".",
+    hexfire:         () => "<<As it opens and as " + _csN(CARD_SHAPE_STAY) + " enemy turns begin:>> it burns those on it.",
+    magma_vent:      () => "<<As it opens and as " + _csN(CARD_SHAPE_STAY) + " enemy turns begin:>> it bursts.",
+    static_vortex:   () => _csKw("PULL") + " them in. <<As " + _csN(CARD_SHAPE_STAY) + " enemy turns begin:>> it shocks.",
+    whirlpool:       () => _csKw("PULL") + " them in. <<As it opens and as " + _csN(CARD_SHAPE_STAY) + " enemy turns begin:>> it bites.",
+    bolt_barrage:    () => _csN(BARRAGE.count) + " water bolts at it, one after another.",
+    pressure_jet:    () => _csKw("PUSH") + " " + _csH(PJET.push) + " back.",
+    rotten_decoy:    () => "A decoy there. Enemies within " + _csN(DECOY_DRAW + " hexes") + " go for it; its mist: the " + _csN(_csSquares(DECOY_MIST, true)) + " round it " + _csKw("POISONED") + ".",
+    stake_ring:      () => "Each " + _csKw("PUSH") + " " + _csH(STAKE_PUSH) + " out.",
+    toxic_stomp:     () => "Each crushed.",
+    wobble_slam:     () => "Each " + _csKw("STUNNED") + " " + _csT(WOBBLE_STUN) + " (not a boss).",
+    briar_sweep:     () => "Each " + _csKw("PUSH") + " " + _csH(BRIAR_PUSH) + " out.",
+    gravity_slam:    () => "Each " + _csKw("PUSH") + " " + _csH(MIMIC_PUSH) + ", " + _csKw("SLOWED") + " " + _csT(MIMIC_SLOW_FRAMES) + ".",
+    eruption:        () => "Each " + _csKw("SHREDDED") + " " + _csT(CALDERA_SHRED_FRAMES) + ".",
+    echo_pulse:      () => "Each " + _csKw("GLITCHED") + " " + _csT(ECHO_GLITCH) + ".",
+    seedfall:        () => { const n = parseInt(_csTurns(BUD_LIFE), 10); return "<<As " + (n === 1 ? "your round ends" : _csN(n) + " of your rounds end") + ":>> it heals your side on them."; },
+    sweet_scent:     f => (f && (f._nectar || 0) >= 100) ? "It heals itself and your followers on them." : "Drawn to it " + _csT(SCENT_FRAMES) + ". " + _csKw("POISONED") + " " + _csT(SCENT_POISON_FRAMES) + ", " + _csKw("STUNNED") + " " + _csT(SCENT_STUN) + ".",
+    shell_guard:     () => "Drawn to it " + _csT(GUARD_FRAMES) + ". It braces: " + (GUARD_CUT === 0.5 ? "half damage" : _csN(Math.round((1 - GUARD_CUT) * 100) + "%") + " of the damage") + ", " + _csT(GUARD_FRAMES) + ".",
+    corrode_shot:    () => _csKw("SHREDDED") + " " + _csT(ROT_SHRED_FRAMES) + "; less so the " + _csN(_csSquares(ROT_SPLASH_R, true)) + " hexes round it.",
+    _corrodeShot:    () => _csKw("SHREDDED") + " " + _csT(ROT_SHRED_FRAMES) + "; less so the " + _csN(_csSquares(ROT_SPLASH_R, true)) + " hexes round it.",
 };
-// the words of `f`'s card in a battle (null: none of its own; an Ultimate's are its own description, its shapes the next page). They must fit the card's four lines (game.html .cb-fx):
-// about 75 letters on a follower with five cards, 90 with four.
-function cardShapeSays(f, kind, id) {
-    if (kind === "ult") return typeof cardUltSays === "function" ? cardUltSays(f) : null;   // (an Ultimate's: js/cardults.js)
-    const def = cardShapeDef(f, kind, id); if (!def) return null;
-    const V = v => _csV(v, f), up = t => t.charAt(0).toUpperCase() + t.slice(1);
-    let where;
+// a card's face words: { target (plain words beside the shape's icon), shape (js/cardface.js CARD_FACE_SHAPES), fx (the markup) }, or null: none of its own. An Ultimate's: js/cardults.js
+// cardUltFace. They must fit the face's three lines (about 75 letters of the effect, the markup out).
+const _CS_FACE_ICON = { one: "one", chain: "chain", line: "line", zigzag: "chain", fan: "fan", swap: "one", blast: "area", decoy: "area", ring: "ring" };
+function cardShapeFace(f, kind, id) {
+    if (kind === "ult") return typeof cardUltFace === "function" ? cardUltFace(f) : null;
+    const def = cardShapeDef(f, kind, id); if (!def || !_CS_FACE_ICON[def.kind]) return null;
+    const V = v => _csV(v, f);
+    let target = "", pre = "";
     switch (def.kind) {
-    case "one": where = def.round ? (def.most ? "its target and up to " + def.most + " enemies beside it" : "its target and every enemy beside it") : def.behind ? "its target and the enemy behind it" : def.r ? "its target; the " + _csSquares(V(def.r), true) + " hexes round it" : "its target"; break;
-    case "chain": where = def.self ? "the nearest within " + V(def.reach) + " hexes, then up to " + V(def.n) + " more, each within " + V(def.hop) + " of the last" : V(def.n) === Infinity ? "its target, then on through every enemy within " + V(def.hop) + " hexes of the last" : V(def.n) === 1 ? "its target, then 1 more within " + V(def.hop) + " hexes of it" : "its target, then " + V(def.n) + " more each within " + V(def.hop) + " hexes of the last"; break;
-    case "line": where = "a line of " + Math.round(V(def.len)) + " hexes through its target"; break;
-    case "zigzag": where = "a zigzag of " + def.len + " hexes to its target"; break;
-    case "fan": where = def.angles.length + " shots fanned at its target"; break;
-    case "swap": where = "it and its target swap hexes"; break;
-    case "blast": { const n = _csSquares(V(def.r), false); where = n === 7 ? "a hex and the 6 round it, in reach" : "the " + n + " hexes round a hex in reach"; break; }
-    case "decoy": where = "a decoy on a hex in reach"; break;
-    case "ring": { const o = def.alt ? def.alt(f) : null, r = o ? _csV(o.r, f) : V(def.r), n = _csSquares(r, true); where = n > 24 ? "every hex within " + r + " of it" : "the " + n + " hexes round it"; break; }
-    default: return null;
+    case "one": target = def.round ? (def.most ? "1 enemy + " + def.most + " by it" : "1 enemy + all by it") : def.behind ? "1 enemy + 1 behind" : "1 enemy in reach"; break;
+    case "chain": {
+        const n = V(def.n), hop = V(def.hop); target = "Chain, " + hop + " hexes a hop";
+        pre = def.self ? "Nearest in " + _csN(V(def.reach) + " hexes") + ", then " + _csN(n) + " more. " : n === Infinity ? "Hits every enemy in the chain. " : "Its target, then " + _csN(n) + " more. ";
+        break;
+    }
+    case "line": target = "Line of " + Math.round(V(def.len)) + " hexes"; break;
+    case "zigzag": target = "Zigzag of " + def.len + " hexes"; break;
+    case "fan": target = def.angles.length + " shots in a fan"; break;
+    case "swap": target = "1 enemy in reach"; break;
+    case "blast": { const n = _csSquares(V(def.r), false); target = n === 7 ? "A hex and 6 round it" : n + " hexes round a hex"; break; }
+    case "decoy": target = "A hex in reach"; break;
+    case "ring": { const o = def.alt ? def.alt(f) : null, r = o ? _csV(o.r, f) : V(def.r), n = _csSquares(r, true); target = n > 24 ? "Within " + r + " hexes of it" : "The " + n + " hexes round it"; break; }
     }
     const key = kind === "basic" ? (def === CARD_SHAPES._corrodeShot ? "_corrodeShot" : null) : id, sp = kind === "move" && CARD_BATTLE.spread && typeof cardBattleSpreadOn === "function" && cardBattleSpreadOn(f, id);
-    let what = sp ? _csSpreadSays(f, id) : key && CARD_SAYS[key] ? CARD_SAYS[key](f) : kind === "basic" ? _csEveryday(f) : "";
-    if (sp && where.length + what.length + 3 > 80) what = _csSpreadSays(f, id, true);   // (the card's four lines: its own move left to the picture)
-    if (sp && where.length + what.length + 3 > 80) what = _csSpreadSays(f, id, 2);
-    if (sp && where.length + what.length + 3 > 80 && where.indexOf(", each within") > 0) where = where.slice(0, where.indexOf(", each within"));   // (a chain's hop left to the lit hexes)
-    return up(where) + (what ? " · " + what : "");
+    let fx = sp ? _csSpreadSays(f, id) : key && CARD_SAYS[key] ? CARD_SAYS[key](f) : kind === "basic" ? _csEveryday(f) : "";
+    const len = t => cardFacePlainLen(pre + t);
+    if (sp && len(fx) > 80) fx = _csSpreadSays(f, id, true);   // (the face's three lines: its own move left to the picture)
+    if (sp && len(fx) > 80) fx = _csSpreadSays(f, id, 2);
+    return { target, shape: _CS_FACE_ICON[def.kind], fx: pre + fx };
+}
+function cardFacePlainLen(t) { return (typeof cardFacePlain === "function" ? cardFacePlain(t) : String(t)).length; }
+// the words of `f`'s card in a battle as one plain line, the pop-up's (null: none of its own): its target, then its effect; past the pop-up card's four lines (82 letters, game.html .cb-fx)
+// the effect alone (the hexes light up as the card is dragged)
+function cardShapeSays(f, kind, id) {
+    const F = cardShapeFace(f, kind, id); if (!F) return null;
+    const fx = F.fx ? (typeof cardFacePlain === "function" ? cardFacePlain(F.fx) : String(F.fx)) : "", full = F.target + (fx ? " · " + fx : "");
+    return full.length > 82 && fx ? fx : full;
 }
 // a spread Secondary's words (js/cardbattle.js CARD_SPREAD): its share of the basic hit to each, how it moves them, and the decoy's own
-const _CS_SPREAD_WORDS = { back: "pushed back", out: "pushed out", pull: "pulled in", aside: "shoved aside", along: "knocked on" }, _CS_SPREAD_SELF = { end: "ends past them", beside: "pops up by it", toward: "glides closer", brace: "braces, half damage" };
+const _CS_SPREAD_WORDS = { back: ["PUSH", "back"], out: ["PUSH", "out"], pull: ["PULL", "in"], aside: ["PUSH", "aside"], along: ["PUSH", "on"] }, _CS_SPREAD_SELF = { end: "It ends past them.", beside: "It pops up beside its target.", toward: "It glides closer.", brace: "It braces: half damage on it." };
 function _csSpreadSays(f, id, short) {   // (short: without the follower's own move; 2, without how it moves them either: for a card whose shape takes many words)
-    const pc = Math.round(CARD_SPREAD.share * 100) + "% hit";
-    if (id === "rotten_decoy") return "weak; each enemy turn it hurts and poisons those by it";
-    const M = CARD_SPREAD_MOVES[id] || {}, mv = [M.how && short !== 2 ? _CS_SPREAD_WORDS[M.how] + (M.n > 1 ? " " + M.n + " hexes" : "") : "", M.self && !short ? _CS_SPREAD_SELF[M.self] : ""].filter(Boolean).join("; ");
-    return pc + " to each" + (mv ? "; " + mv : "");
+    if (id === "rotten_decoy") return "A weak decoy there. <<Each enemy turn:>> those by it hurt and " + _csKw("POISONED") + ".";
+    const M = CARD_SPREAD_MOVES[id] || {}, W = M.how ? _CS_SPREAD_WORDS[M.how] : null;
+    const mv = W && short !== 2 ? " " + _csKw(W[0]) + " " + _csH(M.n || 1) + " " + W[1] + "." : "", self = M.self && !short ? " " + _CS_SPREAD_SELF[M.self] : "";
+    return "<<Each enemy hit:>> " + _csN(Math.round(CARD_SPREAD.share * 100) + "%") + " of its basic hit." + mv + self;
 }
 // an everyday hit's own status (js/combat.js PRIMARY_STATUS: by form, its chance a hit), in turns
 function _csEveryday(f) {
     const k = typeof primaryStatusOf === "function" ? primaryStatusOf(f) : null, fx = k && typeof PRIMARY_STATUS_FX !== "undefined" ? PRIMARY_STATUS_FX[k] : null; if (!fx) return "";
     const odds = typeof primaryStatusOdds === "function" ? primaryStatusOdds(f, true) : 0.15;   // (a card battle's chance, the same for every form: js/combat.js)
-    const word = { stun: "stunned", slow: "slowed", poison: "poisoned", blind: "blinded", glitch: "glitched", burn: "burning" }[k] || k;
-    return (odds >= 1 ? "always: " : Math.round(odds * 100) + "% chance: ") + word + " " + _csTurns(fx.frames);   // (said as a chance, build 2026-11-17fl: "1 hit in 4" read as every fourth hit, which it never was; the owner, 2026-12-04)
+    const word = { stun: "STUNNED", slow: "SLOWED", poison: "POISONED", blind: "BLINDED", glitch: "GLITCHED", burn: "BURNING", soak: "SOAKED" }[k] || String(k).toUpperCase();
+    return "<<Each hit:>> " + (odds >= 1 ? "" : _csN(Math.round(odds * 100) + "%") + " chance ") + _csKw(word) + " " + _csT(fx.frames) + ".";   // (said as a chance, build 2026-11-17fl: "1 hit in 4" read as every fourth hit, which it never was; the owner, 2026-12-04)
 }
 
 // ── WHILE IT IS PLAYED (a card's turn in a battle, js/cardbattle.js _cb.turn.shape) ──

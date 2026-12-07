@@ -6,13 +6,14 @@
 //   3. the picture (a symbol in its hex, or the attack's art);  4. its kind · element, and its rarity as six bars;
 //   5. the NAME;  6. WHO plays it, said once;  7. the TARGET with a shape icon;  8. the EFFECT, three lines at most;  9. the FOOT, the one exception (another class's price, a recharge).
 // The model: { type, typeNote, cost (a number, 0 or "FREE", null for none), own (an element: one of the cost must be it), kind, el (its colour's element), col (a colour, over el), gem (the gem's colour),
-//   rarity (1 to 6), name, who, role ("brawler" | "sniper" | "camper": the dot before WHO), target, shape (CARD_FACE_SHAPES), fx (the effect, markup below), footL, footR (may hold <b>), sym (a symbol id,
+//   rarity (1 to 6), rarityName (its tier's name, read out with it: "PRECISION"), name, who, role ("brawler" | "sniper" | "camper": the dot before WHO), target, shape (CARD_FACE_SHAPES), fx (the effect, markup below), footL, footR (may hold <b>), sym (a symbol id,
 //   js/cardicons.js), elsym (an element's icon, js/icons.js), pic (the art's address), typ (a damage type's badge: "slashing", "projectile"...) }.
 // The effect's markup (CARD-READABILITY.md §4.3): [[WORD]] a keyword (a status in its own colour, an element in its colour, PUSH, PULL, BLOCK white), {{n}} a number, <<lead:>> when it happens.
 // Colours are worked out here, not with CSS color-mix, which old iPads' Safari lacks. The look is the mock's (design/cards/readability/mock.html), made the game's: its CSS is game.html's ".fc-".
 const CARD_FACE = { w: 225, h: 315, longName: 14 };
 const CARD_FACE_TYPES = {   // the band's word, its glyph and its class (game.html .fc-band.<cls>)
-    modify: ["MODIFY", "modify"], action: ["ACTION", "action"], twice: ["ACT TWICE", "twice"], undecided: ["TYPE ?", "undecided"], worn: ["WORN", "worn"], attach: ["ATTACH", "attach"],
+    modify: ["MODIFY", "modify"], action: ["ACTION", "action"], twice: ["ACT TWICE", "twice"], team: ["TEAM", "team"], undecided: ["TYPE ?", "undecided"], worn: ["WORN", "worn"], attach: ["ATTACH", "attach"],
+    resonance: ["RESONANCE", "resonance"],   // (the RESONANCE cards' own type, cyan as their tag in the battle, js/decks.js tacticType; given its band in build 2026-11-17ja: it had none)
 };
 // the statuses' colours: js/combat.js PRIMARY_STATUS_FX's where it has one (the 3D view's look, docs/EFFECTS.md §3b); SHREDDED and ASLEEP the readability agent's
 const CARD_FACE_STATUS = { BURNING: "#ff8844", POISONED: "#8cff5a", SOAKED: "#5fb4ff", SHREDDED: "#ff6a5a", SLOWED: "#aeeaff", STUNNED: "#ffee55", GLITCHED: "#fff27a", BLINDED: "#cfd8e3", ASLEEP: "#c9b6ff" };
@@ -21,7 +22,9 @@ const CARD_FACE_ROLE = { brawler: "#ff7a4a", sniper: "#c58bff", camper: "#5ff0ff
 const _CF_GLYPH = {
     action: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#070b16"/><path d="M5 4 L12 8 L5 12 Z" fill="currentColor"/></svg>',
     twice: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#070b16"/><path d="M3.5 4.5 L8 8 L3.5 11.5 Z M8.5 4.5 L13 8 L8.5 11.5 Z" fill="currentColor"/></svg>',
+    resonance: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.2" fill="currentColor"/><circle cx="8" cy="8" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.3" opacity="0.7"/></svg>',
     modify: '<svg viewBox="0 0 16 16"><path d="M8 1 V5 M8 11 V15 M1 8 H5 M11 8 H15" stroke="currentColor" stroke-width="2.4"/><circle cx="8" cy="8" r="2.4" fill="currentColor"/></svg>',
+    team: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#070b16"/><circle cx="8" cy="5" r="2.1" fill="currentColor"/><circle cx="4.6" cy="10.6" r="2.1" fill="currentColor"/><circle cx="11.4" cy="10.6" r="2.1" fill="currentColor"/></svg>',   // (TEAM, docs/TEAM-CARDS.md: three together; the agent's)
     undecided: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.8 6.2 Q6 3.8 8.2 3.8 Q10.4 3.9 10.3 6 Q10.2 7.4 8.4 8.2 V9.6" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="8.4" cy="12" r="1.1" fill="currentColor"/></svg>',
     worn: '<svg viewBox="0 0 16 16"><rect x="3" y="2" width="10" height="12" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 6 H10 M6 9 H10" stroke="currentColor" stroke-width="1.6"/></svg>',
     attach: '<svg viewBox="0 0 16 16"><path d="M8 1 L14 8 L8 15 L2 8 Z" fill="currentColor"/></svg>',
@@ -39,7 +42,7 @@ const CARD_FACE_SHAPES = {
     attack: c => '<svg viewBox="0 0 16 16"><rect x="3" y="1.5" width="10" height="13" rx="1.5" fill="none" stroke="' + c + '" stroke-width="1.8"/><path d="M8 5 V11 M5 8 H11" stroke="' + c + '" stroke-width="2.2"/></svg>',   // (a MODIFY card: one of its attack cards)
     walk: c => '<svg viewBox="0 0 16 16"><path d="M2 12 Q8 2 14 9" stroke="' + c + '" stroke-width="2" fill="none" stroke-dasharray="2.5 2"/><polygon points="14,6 15.5,11 11,10" fill="' + c + '"/></svg>',
 };
-function _cfEsc(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function _cfaceEsc(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
 function _cfElCol(el) { const e = el && typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === el) : null; return e ? e.color : null; }
 // a mix of two #rrggbb colours (p: the share of a), for the shades the mock made with color-mix
 function _cfMix(a, b, p) {
@@ -48,13 +51,13 @@ function _cfMix(a, b, p) {
 }
 // the effect's markup made HTML (escaped first: a card's words are never markup of their own)
 function cardFaceFx(t) {
-    return _cfEsc(t).replace(/\[\[([^\]]+)\]\]/g, (m, w) => { const s = CARD_FACE_STATUS[w], e = _cfElCol(w.toLowerCase()); return '<k style="color:' + (s || e || "#fff") + '">' + w + "</k>"; })
+    return _cfaceEsc(t).replace(/\[\[([^\]]+)\]\]/g, (m, w) => { const s = CARD_FACE_STATUS[w], e = _cfElCol(w.toLowerCase()); return '<k style="color:' + (s || e || "#fff") + '">' + w + "</k>"; })
         .replace(/\{\{([^}]+)\}\}/g, "<n>$1</n>").replace(/&lt;&lt;(.+?)&gt;&gt;/g, '<span class="fc-lead">$1</span>');
 }
 // the same words with the markup taken out, for a screen that shows a card's words as plain text (js/cardbattle.js CARD_CHANCE's `fx`, js/decks.js TACTIC_BLOCK's)
 function cardFacePlain(t) { return String(t == null ? "" : t).replace(/\[\[([^\]]+)\]\]/g, "$1").replace(/\{\{([^}]+)\}\}/g, "$1").replace(/<<(.+?)>>/g, "$1"); }
 // the foot may carry <b> and nothing else
-function _cfFoot(t) { return _cfEsc(t).replace(/&lt;(\/?)b&gt;/g, "<$1b>"); }
+function _cfFoot(t) { return _cfaceEsc(t).replace(/&lt;(\/?)b&gt;/g, "<$1b>"); }
 function cardFaceHTML(o) {
     o = o || {};
     const c = o.col || _cfElCol(o.el) || "#8fe3ff", T = CARD_FACE_TYPES[o.type] || null;
@@ -62,23 +65,23 @@ function cardFaceHTML(o) {
     let cost = "";
     if (o.cost !== null && o.cost !== undefined) {
         const free = o.cost === 0 || o.cost === "FREE", oc = o.own ? _cfElCol(o.own) || "#fff" : "";
-        cost = '<div class="fc-cost' + (free ? " free" : "") + '"><svg class="fc-gem" viewBox="0 0 46 50"><polygon points="23,1 44,13 44,37 23,49 2,37 2,13" fill="' + (free ? "#c8d4ee" : (o.gem || "#ffe733")) + '" stroke="#070b16" stroke-width="2"/><polygon points="23,6 39,15 39,35 23,44 7,35 7,15" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/></svg><b>' + (free ? "FREE" : _cfEsc(o.cost)) + "</b>"
+        cost = '<div class="fc-cost' + (free ? " free" : "") + '"><svg class="fc-gem" viewBox="0 0 46 50"><polygon points="23,1 44,13 44,37 23,49 2,37 2,13" fill="' + (free ? "#c8d4ee" : (o.gem || "#ffe733")) + '" stroke="#070b16" stroke-width="2"/><polygon points="23,6 39,15 39,35 23,44 7,35 7,15" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/></svg><b>' + (free ? "FREE" : _cfaceEsc(o.cost)) + "</b>"
             + (o.own ? '<span class="fc-own" style="border-color:' + oc + '">' + (typeof iconSVG === "function" ? iconSVG(o.own, oc, 14) : "") + "</span>" : "") + "</div>";
     }
-    const rar = o.rarity ? '<div class="fc-rar">' + [1, 2, 3, 4, 5, 6].map(i => '<i class="' + (i <= o.rarity ? "on" : "") + '"></i>').join("") + "</div>" : "";
+    const rar = o.rarity ? '<div class="fc-rar" role="img" aria-label="RARITY · ' + (o.rarityName ? _cfaceEsc(o.rarityName) + " · " : "") + o.rarity + ' OF 6">' + [1, 2, 3, 4, 5, 6].map(i => '<i class="' + (i <= o.rarity ? "on" : "") + '"></i>').join("") + "</div>" : "";
     const sym = id => typeof cardIconSvg === "function" ? cardIconSvg(id) : "";
     const badge = o.typ ? '<span class="fc-typ">' + sym("type:" + o.typ) + "</span>" : "";
-    const art = o.pic ? '<div class="fc-art pic" style="background-image:url(\'' + _cfEsc(o.pic) + '\')">' + badge + "</div>"
+    const art = o.pic ? '<div class="fc-art pic" style="background-image:url(\'' + _cfaceEsc(o.pic) + '\')">' + badge + "</div>"
         : '<div class="fc-art"><svg class="fc-plate" viewBox="0 0 100 100"><polygon points="50,3 93,27 93,73 50,97 7,73 7,27" fill="#070b16" stroke="' + c + '" stroke-width="4"/></svg><span class="fc-sym">'
             + (o.sym ? sym(o.sym) : o.elsym && typeof iconSVG === "function" ? iconSVG(o.elsym, "#fff", 74) : "") + "</span>" + badge + "</div>";
-    const band = T ? '<div class="fc-band ' + T[1] + '">' + (_CF_GLYPH[T[1]] || "") + T[0] + (o.typeNote ? "<small>" + _cfEsc(o.typeNote) + "</small>" : "") + "</div>" : "";
+    const band = T ? '<div class="fc-band ' + T[1] + '">' + (_CF_GLYPH[T[1]] || "") + T[0] + (o.typeNote ? "<small>" + _cfaceEsc(o.typeNote) + "</small>" : "") + "</div>" : "";
     const shape = (CARD_FACE_SHAPES[o.shape] || CARD_FACE_SHAPES.one)(c);
     const name = String(o.name || "");
     return '<div class="fc-card' + (o.cost === null || o.cost === undefined ? " no-cost" : "") + '" style="' + vars + '"><div class="fc-face"></div>' + art + rar
-        + '<div class="fc-kind">' + _cfEsc(o.kind) + "</div>" + band + cost
-        + '<div class="fc-name' + (name.length > CARD_FACE.longName ? " long" : "") + '">' + _cfEsc(name) + "</div>"
-        + '<div class="fc-who">' + (o.role ? '<svg class="fc-ri" viewBox="0 0 16 16"><polygon points="' + _CF_HEX + '" fill="' + (CARD_FACE_ROLE[o.role] || c) + '"/></svg>' : "") + _cfEsc(o.who) + "</div>"
-        + (o.target ? '<div class="fc-tgt">' + shape + _cfEsc(o.target) + "</div>" : "")
+        + '<div class="fc-kind">' + _cfaceEsc(o.kind) + "</div>" + band + cost
+        + '<div class="fc-name' + (name.length > CARD_FACE.longName ? " long" : "") + '">' + _cfaceEsc(name) + "</div>"
+        + '<div class="fc-who">' + (o.role ? '<svg class="fc-ri" viewBox="0 0 16 16"><polygon points="' + _CF_HEX + '" fill="' + (CARD_FACE_ROLE[o.role] || c) + '"/></svg>' : "") + _cfaceEsc(o.who) + "</div>"
+        + (o.target ? '<div class="fc-tgt">' + shape + _cfaceEsc(o.target) + "</div>" : "")
         + '<div class="fc-fx' + (o.target ? "" : " no-tgt") + '">' + cardFaceFx(o.fx) + "</div>"
         + '<div class="fc-foot"><span>' + _cfFoot(o.footL) + "</span><span>" + _cfFoot(o.footR) + "</span></div>"
         + '<div class="fc-frame"></div></div>';

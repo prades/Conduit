@@ -12,6 +12,10 @@ This is the index for significant approved design and technical decisions. Detai
 
 ## Decisions
 
+## DECISION: A Mage's primary attack costs 1 energy (2026-12-07, build `2026-11-17jb`, branch `claude/mage-cost`)
+- **The owner:** "I think mages should cost 1 energy to use their primary attack."
+- **Rule:** with energy on, a Mage's basic attack costs 1, paid as its other attacks; the other classes' stays free. **Canonical:** `CARD-BATTLES.md` §2.90. **Supersedes:** the Basic free for every class ("the Basic free", the energy costs). **Status:** implemented; verified (the changelog).
+
 ## DECISION: The Gunslinger becomes THE GAMBLER: sunglasses, a cigar, a Hawaiian shirt, no gun drawn (2026-12-06, build `2026-11-17ia`, branch `claude/gambler`)
 - **The owner:** "too dark for the new direction of the game. Let's change him to the gambler"; sunglasses, a cigar, a Hawaiian shirt; "Lose the gun"; "Just name and look".
 - **Rule:** the class is shown as GAMBLER; its id (`gunslinger`), gear, rules and numbers unchanged. **Canonical:** `PLAYER-CLASSES.md` (the note at its top). **Superseded:** the name GUNSLINGER and its look with the machine gun (No. 840 until build `2026-11-17hz`). **Status:** implemented; verified (the changelog).
@@ -4554,9 +4558,48 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Affected: `js/cardbattle.js` (`_CB_LIQUID`), `game.html` (`.cb-liquid`), `CARD-READABILITY.md` §4.4.
 - Status: **Implemented** and checked by `tests/cardbattle.js`; not seen on a real iPad.
 
+## DECISION: The cards screens' cards are flat, on the one card face (2026-12-07, branch `claude/zen-cerf-3m8mq5`; built in `2026-11-17ix`)
+- Context: the owner, 2026-12-07: "Step 3" (`CARD-READABILITY.md` §9: the shop and collection on the new card face). The agent asked about the tilt (§7 set 1): A, flat everywhere; B, tilted as before with the new words; C, tilted, flattening when tapped.
+- Decision (the owner's, question box): "A: Flat (Recommended)".
+- Superseded: the tilted 3D slab on the cards screens (`UI-STYLE.md`, "The 3D cards", 2026-11-01). It stays in the battle's fan until step 4. The agent kept the approved textures and species' emblems on the flat face.
+- Affected: `js/cardsui.js` (`_cdCard`, `_cdFaceModel`), `js/cardface.js` (the rarity read out; `_cfaceEsc`), `game.html`, `CARD-READABILITY.md` §7 and §9, `UI-STYLE.md`.
+- Status: **Implemented**, checked by the suites named in `CARD-READABILITY.md` §9 step 3; not seen on a real iPad.
+
 ## DECISION: No player changes The Underground's water; the Technomancer's mech charges are throwaway, everywhere (2026-12-07, branch `claude/start-game-project-HSh7Z`, after build `2026-11-17iv`)
 - Context: build `2026-11-17iv` made The Underground's culvert switches and pool drain water controls, where a Technomancer with the spider mech spent one of 3 charges a visit (the answers of 2026-11-21/22, `SEWER-DUNGEON.md` §6).
 - Decision (the owner): "the whole Technomancer thing is a throwaway piece of game dynamic"; asked the scope, **"Mech charges everywhere"**: the Technomancer's environmental mech charges are throwaway as a mechanic across the game (recorded; the mech itself and other systems not changed). The water: "The way I planned it was to only have it to where you change the water level [during] a scripted fight. There's gonna be one character who uses a dirty trick that you can't beat so and the solution is to re-battle them after you have set up one of your followers at a valve switch and you post them up there by you know basically sacrificing him there and then you get a trick card and that trick card is called flood and you can use it in battle and it will do heavy damage to all non-water creatures" (FLOOD, `FACILITY-CIRCUIT.md` §0; not built now).
 - So: the `water_control` stations, the mech charges and their class check are taken out; the switches and valves are scenery; the water stays as found, HIGH; the machinery of the two levels, the reset and the save of the water are kept for the FLOOD fight. Supersedes the 2026-11-21 answers "A Technomancer charge" and "At water control panels" and `FOLLOWER-UTILITIES.md` §3.1's mech charges.
 - Affected: `tools/sewerdungeon.js` (and `js/sewerdungeonmap.js` made from it), `js/stations.js`, `js/facilityplay.js`, `js/facilitysave.js` (a comment), `js/facilitymap.js` (a comment); `tests/underground.js`; `SEWER-DUNGEON.md` §3, §6, §7; `FACILITY-CIRCUIT.md` §0; `FOLLOWER-UTILITIES.md` §3.1; `OPEN-QUESTIONS.md`; `CHANGELOG.md` (`2026-11-17iv`).
 - Status: **Implemented** and verified by `tests/underground.js`; FLOOD not built.
+
+## DECISION: TEAM cards, the cube's cards for the whole squad (2026-12-07, recorded on branch `claude/friendly-thompson-w581x0`; built in `2026-11-17iw`)
+- Context: the owner, 2026-12-07: "Okay, so I thought about a new type of card. It would be called like a team card, and it would affect the entire team."
+- Decision (the owner's, two question boxes): a card type of its own; **the cube plays it**; **from your deck**, dealt into the hand; **once, right away**; it **shields the team** (every follower blocks the next blow that comes at it) or **gives the squad energy**; **paid with energy, as tactic cards are, by any energy cards in the hand**; **no limit**, apart from the cube's one action a round. Passed over: a follower plays it; this round, a few turns or the whole battle; healing, stronger attacks, Instinct; extra energy or Instinct as the cost; a class option; one a round; less damage until its next turn, shield points; its own element, the followers' energy.
+- Answered next (a third question box): **the blocked blow does no damage** ("No damage", over half as BLOCK); **HOLD THE LINE (3) and POWER SHARE (2) kept as drafted** (offered: HOLD THE LINE at 2, POWER SHARE at 3).
+- The agent's, provisional: a shield waits until your next round; it stops a blow from an enemy striker only (not a tick, not your own side); it takes the first blow before a follower's own guard, which is kept for the blows after (corrected at the build from "the stronger counts"); the hand pays with an element none of yours has first; the energy is each follower's own element, as RESTORE's; no element, so no Instinct; not refundable; the first two cards (HOLD THE LINE 3, POWER SHARE 2).
+- Affected (to build): `js/decks.js`, `js/cardbattle.js`, the fan, the card face; `TEAM-CARDS.md`, `INSTINCT-BATTLES.md` §9.30, `OPEN-QUESTIONS.md` §2-team, `FACILITY-CIRCUIT.md` §4.
+- Status: **Implemented and verified** in `2026-11-17iw` (the owner, 2026-12-07: "Build team cards"; `tests/cardbattle.js` TEAM CARDS, `tests/cardfan.js` TEAM CARDS in the fan). The robots' side not built (`FACILITY-CIRCUIT.md` §4).
+
+## DECISION: the NEUTRAL energy card (2026-12-07, recorded on branch `claude/friendly-thompson-w581x0`; built in `2026-11-17jc`)
+- Context: the owner, 2026-12-07: "I guess it's inevitable we'll make a neutral energy card, and we'll give the starter deck a full of them, and we'll give them to the neutral followers as well."
+- Decision (the owner's, a question box): a NEUTRAL energy card **pays any cost, but not an element's own card** (the cost-3 rule); it **cannot evolve** a follower; a follower with no element **has NEUTRAL as its own element** in a battle (kept on it, the +10%, POWER SHARE and RESTORE give it), and **the game calls it NEUTRAL**, not NO ELEMENT; **the starter deck's energy is NEUTRAL**. TEAM cards finished first.
+- Answered next (two more question boxes): **10 at the start** ("10 at the start"); **never another** ("They are super hyper rare. You never get another one and they're not bad they can turn into double neutral energy and triple neutral energy"); its look **"like a 3-D hexagon looking thing"**; how DOUBLE and TRIPLE NEUTRAL work: **"Not now"** (open).
+- Passed over: a wild card that pays everything; only neutral followers may spend it; a NEUTRAL card that evolves (to any element, or to a neutral form); keeping the name NO ELEMENT; kept on them with no +10%; 5 or a full deck at the start; in packs as a rare, in the shop.
+- The agent's, provisional: the 10 given once to a game saved before; none in the 2D game; never sold; its gem (a hexagonal tile of smoky silver glass), symbol, world and colour; the words. Found at the build: the +10% is for an evolved follower's attacks, and a follower with no element is never evolved, so NEUTRAL gives it no +10% (`OPEN-QUESTIONS.md` §2-neutral).
+- Affected (to build): `js/config.js` (the element table), `js/energy.js`, `js/cardbattle.js` (paying, keeping, the cost-3 rule), `js/decks.js`, the evolve screen, the words; `INSTINCT-BATTLES.md` §9.31, `ENERGY-CARDS.md`, `FACILITY-CIRCUIT.md` §2.10, `OPEN-QUESTIONS.md` §2-neutral.
+- Approved after the build (the owner, 2026-12-07: "All all approved", of three questions): each NEUTRAL kept on a follower with no element gives its basic hit +10% (rule 11's one exception; built in `2026-11-17je`); the first evolution waits for an element card, as built; the gem's look.
+- Status: **Implemented and verified** in `2026-11-17jc`, the +10% in `2026-11-17je` (`tests/energycards.js` NEUTRAL ENERGY, `tests/cardbattle.js` NEUTRAL ENERGY IN A BATTLE; `INSTINCT-BATTLES.md` §9.31). DOUBLE and TRIPLE NEUTRAL not designed.
+
+## DECISION: Card readability steps 4 and 5's words approved; the cube's options to go on the face (2026-12-07, recorded on branch `claude/zen-cerf-3m8mq5` at build `2026-11-17jd`)
+- Context: after build `2026-11-17jd` the agent listed what was still its own and provisional: the fan's kind words (BASIC ATTACK, SECONDARY, ULTIMATE), "Its own" and "Yours", the RESONANCE band's colour (step 4, `2026-11-17ja`), every word of the attack cards' rewrite (step 5, `2026-11-17jd`), and asked whether the cube's options should get the same card face.
+- Decision (the owner's): "Approve all". All of the above approved as built; the cube's options to be drawn on the one card face (superseding, once built, "A look of their own", 2026-12-05).
+- Affected: `CARD-READABILITY.md` §9 steps 4 and 5; to build: the cube's options in `js/cardfan.js` (`_cfFace` skips them today).
+- Status: the words Implemented and approved; the cube's options on the face Designed, not built.
+
+## DECISION: A block that holds earns Instinct (2026-12-07, recorded on branch `claude/zen-cerf-3m8mq5`; built in `2026-11-17jg`)
+- Context: the owner, 2026-12-07: "I want to say that in a battle, if you get a successful block, that's plus instinct."
+- Decision (the owner's, a question box of the agent's options): **1 tick each enemy blow** that lands on one of yours while it blocks; **SPINE-LEGGED ½ more** on top ("Extra ½ on top"), keeping its approved trait's half a tick a blocked hit (1½ in all).
+- Passed over: ½ a tick a blow; 1 tick once per block; SPINE-LEGGED nothing extra, or decided later.
+- The agent's reading: a blow the block stops whole counts; a GUARD BREAK or PIERCE does not; a burn's or poison's tick does not; HOLD THE LINE's shield is not a block.
+- Affected: `js/cardbattle.js` (`instinctBlocked`), `js/helpers.js` (`applyDamage`), `tests/cardbattle.js`; `INSTINCT-BATTLES.md` §2.5 rule 19, §9.32; `FACILITY-CIRCUIT.md` §4 (the robots' gap).
+- Status: Implemented and verified (`tests/cardbattle.js` A BLOCK THAT HOLDS); not playtested.

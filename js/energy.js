@@ -45,12 +45,20 @@ function energySacrificeOn() { return ENERGY.sacrifice === true; }
 function energySig(f) { return energyFor(f) ? energySlots(f).join() + "/" + energyHeld().map(el => el + energyCount(el)).join() : ""; }
 // an element an energy card can be of: a real one (not "none")
 function energyElementOk(el) { return typeof el === "string" && el !== ENERGY_NONE && typeof ELEMENTS !== "undefined" && ELEMENTS.some(e => e.id === el && !e.none); }   // (WATER, `unfound`, has its card since stage 4, docs/WATER-LINE.md: it can be held, slotted and saved, but none is dealt: energyPackRoll's pool is elementsFound, which leaves it out, till stage 5 gives a way to get it)
+// NEUTRAL ENERGY (the owner, 2026-12-07; docs/INSTINCT-BATTLES.md §9.31): a card of NO ELEMENT ("none", called NEUTRAL). It can be held, put in a deck and dealt, and pays any cost but an element's
+// own card (the cost-3 rule); it never evolves a follower, never goes in a slot, and is no element's for anything else (energyElementOk stays false for it). A follower with no element has it as
+// its own in a battle (js/cardbattle.js: kept on it, the +10%). A new game starts with ENERGY_NEUTRAL.start of them, a saved game gets them once (energyNeutralStart); no pack or shop sells one.
+const ENERGY_NEUTRAL = { start: 10 };   // (the owner, 2026-12-07: "10 at the start"; "super hyper rare. You never get another one")
+let energyNeutralGiven = false;   // the run's: its NEUTRAL cards given (saved with the stock as "_neutral")
+function energyCardOk(el) { return energyElementOk(el) || el === ENERGY_NONE; }   // a card that can be held, decked and dealt: an element's, or NEUTRAL
+function energyNeutralStart() { if (energyNeutralGiven || typeof energySacrificeOn !== "function" || !energySacrificeOn()) return false; energyNeutralGiven = true; energyAdd(ENERGY_NONE, ENERGY_NEUTRAL.start); return true; }   // (the Instinct game's alone: the 2D game's slots take none)
 function energyLabel(el) { const e = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === el) : null; return e ? e.label : "NO"; }
 function energyColor(el) { const e = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === el) : null; return e ? e.color : "#cfd8e3"; }
-function energyCount(el) { return energyElementOk(el) ? Math.max(0, energyStock[el] | 0) : 0; }
+function energyCount(el) { return energyCardOk(el) ? Math.max(0, energyStock[el] | 0) : 0; }
 function energyTotal() { let n = 0; for (const el in energyStock) n += energyCount(el); return n; }
-function energyAdd(el, n) { if (!energyElementOk(el)) return false; energyStock[el] = Math.max(0, energyCount(el) + (n | 0)); return true; }
+function energyAdd(el, n) { if (!energyCardOk(el)) return false; energyStock[el] = Math.max(0, energyCount(el) + (n | 0)); return true; }
 // the elements you hold cards of, in the elements' order
+function energyHeldElements() { return energyHeld().filter(energyElementOk); }   // the element cards you hold: what evolving can give up (never NEUTRAL, §9.31)
 function energyHeld() { return (typeof ELEMENTS !== "undefined" ? ELEMENTS : []).map(e => e.id).filter(el => energyCount(el) > 0); }
 
 // ── A FOLLOWER'S SLOTS ──
@@ -166,9 +174,9 @@ function energyPackRoll(rnd, n) {
 function energyPackDeal(rnd, n) { const got = energyPackRoll(rnd, n); for (const el of got) energyAdd(el, 1); return got; }
 
 // ── SAVING: the run's stock (the run's save, js/facilitysave.js); a follower's slots (its record) ──
-function energyReset() { energyStock = {}; }   // NEW GAME (js/facilityplay.js facilityResetState, through equipReset)
-function energySaveCollect() { const o = {}; for (const el in energyStock) if (energyCount(el) > 0) o[el] = energyCount(el); return o; }
-function energySaveApply(o) { energyStock = {}; if (o && typeof o === "object") for (const el in o) if (energyElementOk(el) && Number.isFinite(o[el])) energyAdd(el, Math.min(999, Math.max(0, o[el] | 0))); for (const el of _energyBack) energyAdd(el, 1); _energyBack.length = 0; }   // (and the cards that came back from the followers' slots as they were rebuilt before this: EVOLVING BY SACRIFICE, energyApplyRecord)
+function energyReset() { energyStock = {}; energyNeutralGiven = false; energyNeutralStart(); }   // NEW GAME (js/facilityplay.js facilityResetState, through equipReset): its NEUTRAL cards
+function energySaveCollect() { const o = {}; for (const el in energyStock) if (energyCount(el) > 0) o[el] = energyCount(el); if (energyNeutralGiven) o._neutral = 1; return o; }
+function energySaveApply(o) { energyStock = {}; energyNeutralGiven = !!(o && typeof o === "object" && o._neutral); if (o && typeof o === "object") for (const el in o) if (energyCardOk(el) && Number.isFinite(o[el])) energyAdd(el, Math.min(999, Math.max(0, o[el] | 0))); for (const el of _energyBack) energyAdd(el, 1); _energyBack.length = 0; energyNeutralStart(); }   // (and the cards that came back from the followers' slots as they were rebuilt before this: EVOLVING BY SACRIFICE, energyApplyRecord)
 let _energyBack = [];   // (the followers are rebuilt before the run's stock is put back, js/facilityplay.js: the cards their slots gave back wait here for energySaveApply)
 function energyRecord(f) { return energyFor(f) ? energySlots(f) : undefined; }
 // a follower's slots from its record; a record from before energy cards (no `energy`): an unevolved follower loses its element, an evolved one keeps it with empty slots (the owner: "Start elementless", "Lock them too")
@@ -182,6 +190,8 @@ function energyApplyRecord(f, rec) {
 
 // ── ITS FACE (the card picker and a pack's reveal draw it as a card: js/cardsui.js; its kind, colour and no rarity: js/cards.js) ──
 function energyCardOf(el) {
+    if (el === ENERGY_NONE) return { id: "energy:" + el, kind: "energy", el, name: energyLabel(el) + " ENERGY", rarity: null,   // (NEUTRAL: §9.31)
+        text: "IN YOUR HAND IN A BATTLE: PAYS ANY COST BUT ONE THAT ASKS AN ELEMENT'S OWN CARD · KEPT ON A NEUTRAL FOLLOWER: +10% TO ITS BASIC HIT · IT CANNOT EVOLVE A FOLLOWER" };   // (the +10%: the owner, 2026-12-07, "All all approved")
     if (!energyElementOk(el)) return null;
     return { id: "energy:" + el, kind: "energy", el, name: energyLabel(el) + " ENERGY", rarity: null,
         text: energySacrificeOn() ? "IN YOUR HAND IN A BATTLE: " + energyLabel(el) + " FOR AN ATTACK · GIVEN UP FOR GOOD: A FOLLOWER AT LV " + ENERGY.evolveLevel + " EVOLVES INTO ITS " + energyLabel(el) + " FORM"
@@ -200,6 +210,7 @@ const ENERGY_GLYPHS = {
     flux: '<path d="M12.2 11.4a1.3 1.3 0 1 1-1.6 1.5M10.6 12.9a3.6 3.6 0 1 1 5.1 1.9M15.7 14.8a6.2 6.2 0 1 1-1.9-9.6M13.8 5.2a8.8 8.8 0 0 1 6.3 9.9" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>',
     blossom: '<circle cx="12" cy="6.3" r="3.6"/><circle cx="17.4" cy="10.2" r="3.6"/><circle cx="15.3" cy="16.6" r="3.6"/><circle cx="8.7" cy="16.6" r="3.6"/><circle cx="6.6" cy="10.2" r="3.6"/><circle cx="12" cy="12" r="2.7" fill="rgba(0,0,0,0.35)"/>',
     water: '<path d="M2.4 12.6Q5.4 4.4 12.4 4.2Q17.6 4.2 19.4 8.2Q15.8 6.8 13.6 9Q11.6 11.4 14.4 13.4Q8.6 14.6 2.4 12.6z"/><path d="M2 17.2q2.5-2.2 5 0t5 0 5 0 5 0M2 21.4q2.5-2.2 5 0t5 0 5 0 5 0" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>',   // (WATER, stage 4: its element icon's crest and waves, js/icons.js; the agent's, PROVISIONAL)
+    none: '<path d="M4 8 8 4.6h8L20 8l-4 3.4H8z"/><path d="M4 8v7.6L8 19.4h8l4-3.8V8l-4 3.4H8z" opacity="0.55"/><path d="M8 11.4v8M16 11.4v8" fill="none" stroke="currentColor" stroke-width="1.2"/>',   // NEUTRAL: a 3D hexagon (the owner, 2026-12-07; the agent's drawing)
     energy: '<path d="M12 1.8 18.8 9 12 22.2 5.2 9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13 6.6 9.6 12.4h2.6l-1 4.6 3.4-6h-2.6z"/>',
     lock: '<path d="M7.5 11V8.2a4.5 4.5 0 0 1 9 0V11" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="5.5" y="11" width="13" height="10" rx="2"/>',
     open: '<path d="M7.5 11V8.2a4.5 4.5 0 0 1 8.7-1.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect x="5.5" y="11" width="13" height="10" rx="2"/>',

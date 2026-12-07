@@ -61,6 +61,7 @@ const SAMPLES = {
         same(JSON.stringify(J(`['modify', 'action', 'twice', 'attach', 'worn'].map(t => (cardFaceHTML({ type: t, name: 'X' }).match(/fc-band [a-z]+">(?:<svg[\\s\\S]*?<\\/svg>)?([A-Z ?]+)/) || [])[1])`)),
             '["MODIFY","ACTION","ACT TWICE","ATTACH","WORN"]', 'the band\'s words');
         ok(!/fc-band/.test(run(`cardFaceHTML({ name: 'X' })`)), 'a card of no type has no band');
+        ok(!/undefined/.test(run(`cardFaceHTML({ name: 'X' })`)), 'a card with no foot, target or who says nothing there, with every script loaded (js/cardfan.js had a helper of the same name: build 2026-11-17ix)');
     });
     check('the cost: a number in the gem, FREE for 0, no gem for a card not paid for (energy, equip); a coin in the element\'s colour when one of it must be that element', () => {
         const g = c => run(`(cardFaceHTML(${JSON.stringify(c)}).match(/fc-cost[^"]*"[\\s\\S]*?<b>([^<]*)<\\/b>/) || [])[1] || null`);
@@ -89,8 +90,24 @@ const SAMPLES = {
 
     group('THE TACTIC CARDS ON THE FACE (docs/CARD-READABILITY.md §9 step 2, build 2026-11-17iu)');
     const REAL = {}; for (const [id, m] of J(`tacticIds().map(id => [id, tacticFaceModel(id)])`)) REAL['t-' + id] = m;
-    check('every tactic card a run can own (65 with BLOCK; the seven RESONANCE cards, 2026-12-07) has its face: a type, the words in the face\'s markup, a target and a shape the face draws; WHO said once; its symbol', () => {
-        const ids = Object.keys(REAL); same(ids.length, 65, 'how many');
+    const SHOP = {}; for (const [k, m] of J(`shopSinglesKeys().filter(k => shopKind(k) !== 'tactic').map(k => [k, _cdFaceModel(shopCard(k), '')])`)) SHOP['s-' + k.replace(/[^a-z0-9_]/gi, '_')] = m;
+    for (const sac of [true, false]) for (const [k, m] of J(`(function(){ const was = ENERGY.sacrifice; ENERGY.sacrifice = ${sac}; try { return ELEMENTS.map(e => e.id).filter(energyCardOk).map(el => [el, _cdFaceModel(energyCardOf(el), 'found')]); } finally { ENERGY.sacrifice = was; } })()`)) SHOP['e-' + sac + '-' + k] = m;   // (an energy card under either rule, js/energy.js energySacrificeOn)
+    // THE ATTACK CARDS (step 5, build 2026-11-17jd): every form's BASIC, Secondaries and Ultimate as the battle's fan draws them (js/cardfan.js _cfOwnModel: js/cardshapes.js cardShapeFace),
+    // with a long name, a recharge and a MODIFY card in the foot, so the fit is the worst a card of its words meets
+    const ATK = {}; for (const [k, m] of J(`(function () { const out = []; Object.keys(EVOLUTIONS).forEach(id => { const E = EVOLUTIONS[id], f = { evolved: id, role: E.role, element: E.element || null, level: 20, stats: { attack: 10, specialAttack: 10 } };
+        const md = followerMoveDef(f), cards = [['basic', null]].concat((md ? evoMoveIds(md) : []).map(m => ['move', m])).concat([['ult', null]]);
+        cards.forEach(([kind, mid]) => { const F = cardShapeFace(f, kind, mid); if (!F) return; out.push([id + '_' + kind + (mid ? '_' + mid : ''), { type: 'action', cost: kind === 'basic' ? 0 : kind === 'ult' ? 8 : 2, name: kind === 'ult' ? 'CONTAMINATION NETWORK' : String(mid || 'CHAIN LIGHTNING').replace(/_/g, ' ').toUpperCase(),
+            kind: { basic: 'BASIC ATTACK', move: 'SECONDARY', ult: 'ULTIMATE' }[kind] + ' \u00b7 ELECTRIC', el: 'electric', sym: 'basic', who: 'Its own', target: F.target, shape: F.shape, fx: F.fx || 'Its everyday hit.',
+            footL: kind === 'move' ? 'Recharge <b>1</b> turn' : '', footR: '+ HEAVY BLOW' }]); }); }); return out; })()`)) ATK['a-' + k] = m;
+    check('every form\'s attack cards (step 5) have their words in the face\'s markup: a target, a shape the face draws, an effect with no "undefined" or NaN; the statuses as keywords, never the old words (weakened, armour eaten, staggered)', () => {
+        const shapes = J('Object.keys(CARD_FACE_SHAPES)'), ks = Object.keys(ATK); ok(ks.length > 80, 'how many: ' + ks.length);
+        const bad = ks.filter(k => { const m = ATK[k], t = m.target + ' ' + m.fx; return !m.target || shapes.indexOf(m.shape) < 0 || /undefined|NaN/.test(t) || /weakened|armour eaten|staggered|\bstunned\b|\bslowed\b|\bburning\b|\bglitched\b/.test(m.fx.replace(/\[\[[^\]]*\]\]/g, '')); });
+        same(bad.join(', '), '', 'attack cards with a missing part or an old word');
+        same(run(`cardShapeSays({ evolved: 'quillstone', role: 'sniper', element: 'fire' }, 'move', 'quill_burst')`), '5 shots in a fan \u00b7 Each enemy hit: 60% of its basic hit. PUSH 1 hex back.', 'the pop-up\'s line, the same words plain');
+        same(run(`cardShapeSays({ evolved: 'quillstone', role: 'sniper', element: 'fire' }, 'move', 'ember_slash')`), 'Each enemy hit: 60% of its basic hit. PUSH 1 hex aside. It ends past them.', 'past the pop-up card\'s 82 letters, its effect alone');
+    });
+    check('every tactic card a run can own (67 with BLOCK; the seven RESONANCE cards and the two TEAM cards, 2026-12-07) has its face: a type, the words in the face\'s markup, a target and a shape the face draws; WHO said once; its symbol', () => {
+        const ids = Object.keys(REAL); same(ids.length, 67, 'how many');
         const shapes = J('Object.keys(CARD_FACE_SHAPES)'), bad = [];
         for (const k of ids) { const m = REAL[k]; if (!m.type || !m.fx || !m.target || shapes.indexOf(m.shape) < 0 || !m.who || !m.sym || !(m.rarity >= 1)) bad.push(k); }
         same(bad.join(), '', 'cards missing a part of the face');
@@ -132,12 +149,12 @@ const SAMPLES = {
         const styles = (rd('game.html').match(/<style[^>]*>[\s\S]*?<\/style>/gi) || []).join('\n');
         const page = '<!doctype html><html><head><meta charset="utf-8"><base href="file://' + ROOT + '/">' + styles + '</head><body style="background:#000;margin:0"><div id="cards" style="display:flex;flex-wrap:wrap;gap:8px"></div>'
             + ['js/config.js', 'js/icons.js', 'js/cardicons.js', 'js/cardface.js'].map(s => '<script src="' + s + '"></script>').join('') + '<script>'
-            + 'var S = ' + JSON.stringify(Object.assign({}, SAMPLES, REAL)) + ', out = {}; var box = document.getElementById("cards");'
+            + 'var S = ' + JSON.stringify(Object.assign({}, SAMPLES, REAL, SHOP, ATK)) + ', out = {}; var box = document.getElementById("cards");'
             + 'for (var k in S) { var d = document.createElement("div"); d.innerHTML = cardFaceHTML(S[k]); var c = d.firstChild; c.id = "c-" + k; box.appendChild(c); }'
             + 'document.fonts.ready.then(function () { for (var k in S) { var c = document.getElementById("c-" + k), r = c.getBoundingClientRect(), bad = [];'
             + '  if (Math.round(r.width) !== 225 || Math.round(r.height) !== 315) bad.push("size " + r.width + "x" + r.height);'
             + '  [].forEach.call(c.children, function (z) { var b = z.getBoundingClientRect(); if (b.width && (b.left < r.left - 1 || b.right > r.right + 1 || b.top < r.top - 1 || b.bottom > r.bottom + 1)) bad.push(z.className + " outside"); });'
-            + '  ["fc-name", "fc-who", "fc-tgt", "fc-band"].forEach(function (n) { var z = c.querySelector("." + n); if (z && z.scrollWidth > z.clientWidth + 1) bad.push(n + " cut (" + z.scrollWidth + " > " + z.clientWidth + ")"); });'
+            + '  ["fc-name", "fc-who", "fc-tgt", "fc-band", "fc-foot"].forEach(function (n) { var z = c.querySelector("." + n); if (z && z.scrollWidth > z.clientWidth + 1) bad.push(n + " cut (" + z.scrollWidth + " > " + z.clientWidth + ")"); });'
             + '  var fx = c.querySelector(".fc-fx"); if (fx.scrollHeight > fx.clientHeight + 1) bad.push("effect cut (" + fx.scrollHeight + " > " + fx.clientHeight + ")");'
             + '  var lh = parseFloat(getComputedStyle(fx).lineHeight), b0 = fx.style.bottom; fx.style.bottom = "auto"; var lines = Math.round(fx.offsetHeight / lh); fx.style.bottom = b0; if (lines > 3) bad.push("effect " + lines + " lines");'
             + '  out[k] = { bad: bad, body: parseFloat(getComputedStyle(fx).fontSize), font: getComputedStyle(fx).fontFamily }; }'
@@ -151,9 +168,18 @@ const SAMPLES = {
             ok(R, 'the page did not report'); const bad = Object.keys(SAMPLES).filter(k => !R[k] || R[k].bad.length).map(k => k + ': ' + (R[k] ? R[k].bad.join(', ') : 'missing'));
             same(bad.join(' / '), '', 'cards that do not fit');
         });
-        check('every tactic card a run can own (65 with BLOCK; the seven RESONANCE cards, 2026-12-07), drawn from its own model (tacticFaceModel): 225 x 315, nothing outside it, its name, who, target and band whole, its effect whole in three lines at most', () => {
+        check('every tactic card a run can own (67 with BLOCK; the seven RESONANCE cards and the two TEAM cards, 2026-12-07), drawn from its own model (tacticFaceModel): 225 x 315, nothing outside it, its name, who, target and band whole, its effect whole in three lines at most', () => {
             ok(R, 'the page did not report'); const bad = Object.keys(REAL).filter(k => !R[k] || R[k].bad.length).map(k => k + ': ' + (R[k] ? R[k].bad.join(', ') : 'missing'));
             same(bad.join(' / '), '', 'tactic cards that do not fit');
+        });
+        check('every other card of the shop (the equip cards with their short words, the energy cards), drawn from the cards screens\' own model (js/cardsui.js _cdFaceModel, step 3; an energy card under either rule): 225 x 315, nothing outside it, nothing cut, its effect in three lines at most', () => {
+            ok(R, 'the page did not report'); ok(Object.keys(SHOP).length > 100, 'how many: ' + Object.keys(SHOP).length); const bad = Object.keys(SHOP).filter(k => !R[k] || R[k].bad.length).map(k => k + ': ' + (R[k] ? R[k].bad.join(', ') : 'missing'));
+            same(bad.join(' / '), '', 'shop cards that do not fit');
+            same(Object.keys(SHOP).filter(k => /^e-/.test(k)).length, 2 * J('ELEMENTS.filter(e => energyCardOk(e.id)).length'), 'every energy card under each rule (NEUTRAL too, 2026-12-07)');
+        });
+        check('every form\'s attack cards (step 5: its BASIC, Secondaries and Ultimate, with a long name, a recharge and a MODIFY card in the foot): 225 x 315, nothing outside it, its target whole, its effect whole in three lines at most', () => {
+            ok(R, 'the page did not report'); const bad = Object.keys(ATK).filter(k => !R[k] || R[k].bad.length).map(k => k + ': ' + (R[k] ? R[k].bad.join(', ') : 'missing'));
+            same(bad.join(' / '), '', 'attack cards that do not fit');
         });
         check('the effect in an upright sans of 15 px (about 11 points in the fan, docs/CARD-READABILITY.md §4.3), not the old 9.5 px monospace', () => {
             ok(R, 'the page did not report'); const r = R.seep; same(r.body, 15, 'its size'); ok(!/monospace/.test(r.font), 'its font: ' + r.font);

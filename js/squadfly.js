@@ -198,7 +198,7 @@ function _sfMovesDraw(E, f) {
 // and its hybrids. The rules are js/energy.js energyWhyNot and energyPut's, as the roster's.
 function _sfEnergyDraw(E, f) {
     const box = E.energy; if (!box) return;
-    const on = typeof energyFor === "function" && energyFor(f), held = on ? energyHeld() : [], sac = on && typeof energySacrificeOn === "function" && energySacrificeOn();
+    const on = typeof energyFor === "function" && energyFor(f), held = on ? (typeof energySacrificeOn === "function" && energySacrificeOn() ? energyHeldElements() : energyHeld()) : [], sac = on && typeof energySacrificeOn === "function" && energySacrificeOn();
     const sig = on ? [energySig(f), f.element, !!f.evolved, _sfDD, f.uid || f.id || "", sac ? "S" + f.level + (energyEvolveReady(f) ? "r" : "") + (_sfDD === "evo" ? _sfEvoImgs(f, held) : "") : ""].join("|") : "";
     if (sig === E.enSig) return;
     E.enSig = sig; box.textContent = ""; const under = E.unl || box, tw = E.trayw || box; if (E.unl) E.unl.textContent = ""; if (E.trayw) E.trayw.textContent = "";
@@ -225,7 +225,7 @@ function _sfEnergyDraw(E, f) {
     box.appendChild(toks);
     if (open >= 0 && open < s.length) tw.appendChild(_sfEnergyTray(f, open, s[open], held, mk));   // (over the middle and the right of the card, its picture still in sight)
     const pill = (lit, k, txt) => under.appendChild(mk("span", lit ? "on" : "", gl(k, "sf-en-pg") + txt));   // what its cards open, in the middle under its numbers
-    if (!f.evolved) pill(!!s[0], s[0] || "energy", s[0] ? energyLabel(s[0]) + " · USED UP AS IT EVOLVES" : held.length ? "NO ELEMENT · PUT ONE IN" : "NO ELEMENT · ENERGY COMES IN PACKS");
+    if (!f.evolved) pill(!!s[0], s[0] || "energy", s[0] ? energyLabel(s[0]) + " · USED UP AS IT EVOLVES" : held.length ? "NEUTRAL · PUT ONE IN" : "NEUTRAL · ENERGY COMES IN PACKS");
     else { const a = energyAltOpen(f), u = energyUltOpen(f), hy = energyHybrids(f).length; pill(a, a ? "open" : "lock", "2ND ATTACK"); pill(u, u ? "open" : "lock", "ULTIMATE"); pill(energyPower(f) >= 1, "energy", energyLabel(f.element) + " POWER " + Math.round(energyPower(f) * 100) + "%"); if (hy) pill(false, "energy", hy + " OF ANOTHER ELEMENT · NO POWER"); }
 }
 // EVOLVING BY SACRIFICE (INSTINCT's step 6, build 2026-11-17fx; js/energy.js energyEvolve). Since build 2026-11-17hi (the owner, 2026-12-06: "make it to where the evolution is more clean. I don't want to have

@@ -212,6 +212,7 @@ Three robots banned from the Crystal's Circuit for the trick they still fight wi
 - **The Lustrous tier** of Series 2 (*"They're just drafts, so just keep them around"*): LEVIATHAN CARAPACE, VOID SHELL, PRIMORDIAL SPARK, WINGMAN DRONE, BLOOM SPLIT, MASTER BLUEPRINT; the Crystalline tier empty *"until something new is made for it"*; packs after Series 2.
 - **Unique attack cards to find** (*"eventually we need to make the player able to find attack cards that are unique"*); an attack card frame of its own; pictures for the moves without one.
 - **Levelling cards up** (*"I might allow the player to level up cards and make them more powerful with time"*) (**Proposed**).
+- **NEUTRAL fusion: DOUBLE and TRIPLE NEUTRAL energy** (the owner, 2026-12-07: *"they can turn into double neutral energy and triple neutral energy"*; then *"hold the fusion double energy idea"*): NEUTRAL energy cards combine into a DOUBLE or a TRIPLE NEUTRAL. **On hold**, not designed: how they fuse, what a double pays, and whether the 10 you start with can be used up that way (`OPEN-QUESTIONS.md` §2-neutral, 6; NEUTRAL itself is built, `INSTINCT-BATTLES.md` §9.31).
 - Old Universal-card ideas kept for later Player cards (PLATED VEST, SERVO TREADS, RAPID CYCLER, SALVAGE SCANNER, CRYSTAL TETHER, DEEP MAGAZINE, MIRROR SHARD, WILD CARD, SHARED FATE, CONDUIT LINK, HOARDER'S CHARM, BOUNTY BEACON).
 
 ## I. The shop and the market

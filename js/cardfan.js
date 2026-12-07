@@ -1,8 +1,8 @@
 // THE FAN: the hand as giant cards (the owner, 2026-12-05: "Right now the cards are little little small rectangles when they should be giant cards in the bottom of the screen";
 // of three drafts, "I like number one fan. The only thing I would change is the level indicator that's on the right side normally it should be moved to the left that way like you
 // can see it on each fan the card"; docs/INSTINCT-BATTLES.md §9.8, design/battle/hand-draft-a-fan.png). With the deck (the Instinct game), in your round:
-//   THE HAND    the squad's energy cards and tactic cards as the CARDS screen draws a card (js/cardsui.js _cdSlab), fanned along the bottom of the screen; each card's rarity chip (an
-//               energy card's ENERGY tab) on its left edge, where the card over it leaves it in sight
+//   THE HAND    the squad's energy cards and tactic cards as the CARDS screen draws a card (js/cardsui.js _cdCard: the one card face, js/cardface.js, flat; docs/CARD-READABILITY.md
+//               §9 step 4, build 2026-11-17ja), fanned along the bottom of the screen; what it costs now or why it waits on a tab over its top (.cf-st)
 //   ITS OWN     the cards of the one shown (a follower's BASIC, its Secondary, its Ultimate and MOVE; the cube's own), in their battle look made big: not beside the hand but in its
 //               place, one or the other (the owner, 2026-12-05: "switch between [attacks] and tactics [...] they'll be grayed out with a little arrow saying tactic cards or attack
 //               moves and you can switch [...] by clicking the grayed out card at the very end that will open up all of the options in a card view [...] hand"; asked, "Toggle only").
@@ -38,7 +38,7 @@ function cardFanUnit(card) { return card && card.closest && card.closest("#cbFan
 // the card drawn for a card of the hand: its energy card or its tactic card (BLOCK is one); none for SHUFFLE (nobody's card): it keeps its battle look
 function _cfCardOf(kind, id) {
     if (kind === "energy") return typeof energyCardOf === "function" ? energyCardOf(id) : null;
-    const t = kind === "block" ? "block" : kind === "chance" ? id : null; return t && typeof tacticCardOf === "function" ? tacticCardOf(t) : null;
+    const t = kind === "block" ? "block" : kind === "chance" || kind === "team" ? id : null; return t && typeof tacticCardOf === "function" ? tacticCardOf(t) : null;   // (a TEAM card too: its tactic card's face)
 }
 // a chip's own: the follower its data-i names, the cube for data-you
 function _cfChipUnit(ch) { if (ch.hasAttribute("data-you")) return typeof player !== "undefined" ? player : null; const sq = typeof _cb !== "undefined" && _cb.squad ? _cb.squad : []; return sq[+ch.getAttribute("data-i")] || null; }
@@ -112,6 +112,33 @@ function _cfEsc(t) { return String(t).replace(/[&<>"]/g, m => ({ "&": "&amp;", "
 const CF_RESET_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M19.2 12a7.2 7.2 0 1 1-2.1-5.1" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M20.6 3.4v5.4h-5.4z" fill="#fff" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>';
 function _cfMayReset(f) { return typeof planOn === "function" && planOn() && typeof _cb !== "undefined" && !_cb.playing && !!_cb.turn && _cb.turn.who === "you" && typeof _cbHasBack === "function" && _cbHasBack(f); }
 // called by cardBattleScreen each frame with the pop-up's column as made (its chips and the one shown) and whether it is away (not your round): the fan follows it
+// AN OWN CARD ON THE ONE CARD FACE (docs/CARD-READABILITY.md §9 step 4, build 2026-11-17ja; the owner, 2026-12-07, "Sep 4" for "Step 4"): a follower's BASIC, Secondary and Ultimate,
+// a tactic card placed or ordered (the cube's options keep the look of their own the owner chose, 2026-12-05), drawn by js/cardface.js cardFaceHTML from the pop-up card it is a copy of (js/cardbattle.js _cbCardHTML): ACTION in the band
+// (§4.1: a follower's own attacks are ACTION; a tactic card its own type), what it costs in the gem (data-cost; a basic attack FREE), its kind and element, its name, "Its own",
+// its picture with its damage type's badge (or its symbol), its words (js/cardshapes.js, until step 5 rewrites them), its charge or recharge in the foot, the MODIFY cards on it
+// at the foot's right (with the liquid border, §4.4, kept round the card). Its state (READY, 2 ENERGY · 1 FROM HAND, ORDER 1 · TAKE BACK...) on the tab over its top, as a hand
+// card's. The pop-up card's parts stay in it, hidden (game.html .cf-faced), so the rest of the fan reads them as before. The kind words are the agent's, provisional.
+const CF_KIND = { basic: "BASIC ATTACK", move: "SECONDARY", ult: "ULTIMATE", block: "BLOCK" };
+function _cfOwnModel(s, f) {
+    const q = sel => { const e = s.querySelector(sel); return e ? String(e.textContent || "").trim() : ""; }, kind = s.dataset.kind || "", id = s.dataset.id || "";
+    const art = s.querySelector(".cb-art"), pm = art && art.style ? /url\(["']?([^"')]+)["']?\)/.exec(art.style.backgroundImage || "") : null, pic = pm ? pm[1] : null;
+    const ty = s.querySelector(".cb-type"), typ = ty ? String(ty.getAttribute("title") || "").toLowerCase() : null, tt = (String(s.className).match(/\btt-([a-z]+)\b/) || [])[1] || null;
+    const you = typeof player !== "undefined" && f === player, lab = f && !you && f.element && f.element !== "none" && typeof energyLabel === "function" ? energyLabel(f.element) : "";
+    const ico = kind === "option" ? "option:" + id : kind === "basic" ? "basic" : kind === "block" ? "block" : null, has = typeof cardIconHas === "function";
+    const cost = s.dataset.cost !== undefined && s.dataset.cost !== "" ? +s.dataset.cost : kind === "basic" ? 0 : null, mods = q(".cb-mods");
+    const F = /^(basic|move|ult)$/.test(kind) && typeof cardShapeFace === "function" ? cardShapeFace(f, kind, id || null) : null;   // (step 5: its target, shape and words in the face's markup, js/cardshapes.js)
+    return { type: tt || "action", cost, target: F ? F.target : "", shape: F ? F.shape : null, kind: CF_KIND[kind] ? CF_KIND[kind] + (lab ? " \u00b7 " + lab : "") : q(".cb-tag"), col: (s.style && s.style.getPropertyValue("--k")) || null,
+        name: q(".cb-nm"), who: kind === "option" ? "The cube's option" : you ? "Yours" : "Its own", fx: F ? F.fx || (kind === "basic" ? "Its everyday hit." : "") : q(".cb-fx"), pic, typ: pic ? typ : null, sym: pic ? null : ico && has && cardIconHas(ico) ? ico : typ && has && cardIconHas("type:" + typ) ? "type:" + typ : null,
+        footL: q(".cb-rc").toLowerCase().replace(/^./, c => c.toUpperCase()).replace(/(\d+)/g, "<b>$1</b>"), footR: mods ? mods.replace(/^\+\s*/, "+ ") : "" };
+}
+function _cfFace(d, f) {
+    if (typeof cardFaceHTML !== "function" || !d.querySelector || d.dataset.kind === "option") return false;   // (the cube's options keep the look of their own: the owner, 2026-12-05, "A look of their own")
+    const kind = d.dataset.kind || "", o = (kind === "chance" || kind === "block") && d.dataset.id !== undefined ? _cfCardOf(kind, d.dataset.id) : null;
+    let face = null; if (o && typeof _cdCard === "function") face = _cdCard(o, ""); else { face = document.createElement("div"); face.className = "cd-card cd-fcard"; const a = document.createElement("div"); a.className = "cd-art"; a.innerHTML = cardFaceHTML(_cfOwnModel(d, f)); face.appendChild(a); }
+    face.classList.add("cf-face"); d.appendChild(face); d.classList.add("cf-faced");
+    const st = d.querySelector(".cb-st"); if (st && st.textContent && !/^(FREE|READY|\d+ ENERGY)$/.test(st.textContent.trim())) { const r = document.createElement("i"); r.className = "cf-st"; r.textContent = st.textContent; if (r.textContent.length > 16) r.classList.add("cf-long"); d.appendChild(r); }   // (what it costs is the gem's: a tab only for what the gem does not say)
+    return true;
+}
 function cardFanSync(E, html, away) {
     if (!E || !E.scr || typeof document === "undefined" || !document.createElement) return;
     const on = cardFanOn(); if (E.scr.classList) E.scr.classList.toggle("cf-on", on);
@@ -153,13 +180,14 @@ function _cfBuild(html) {
     if (_cf.view === "hand") for (const s of C.querySelectorAll(".cb-enh .cb-card")) {
         if (its && !_cfMayPlay(its, s.dataset.kind, s.dataset.id || null, live, mine)) continue;
         const o = _cfCardOf(s.dataset.kind, s.dataset.id), d = s.cloneNode(!o); d.classList.add("cf-card", "cf-hand"); d._cfKey = "h|" + s.dataset.kind + "|" + (s.dataset.id || "") + "|" + i++;
-        if (o && typeof _cdSlab === "function") d.appendChild(_cdSlab(o)); else d.classList.add("cf-plain");
-        const st = s.querySelector("small"); if (st && o) { const r = document.createElement("i"); r.className = "cf-st"; r.textContent = st.textContent; if (r.textContent.length > 16) r.classList.add("cf-long"); d.appendChild(r); }   // (a long tab in a smaller face, so it is not cut)
+        if (o && typeof _cdCard === "function") d.appendChild(_cdCard(o, "")); else d.classList.add("cf-plain");
+        const st = s.querySelector("small"); if (st && o && !/^(FREE|READY|\d+ ENERGY)$/.test(String(st.textContent).trim())) { const r = document.createElement("i"); r.className = "cf-st"; r.textContent = st.textContent; if (r.textContent.length > 16) r.classList.add("cf-long"); d.appendChild(r); }   // (a long tab in a smaller face, so it is not cut)
         rise(d); el.appendChild(d);
     }
     else { const art = own.map(s => s.querySelector(".cb-art")).filter(Boolean)[0], pic = art && art.style ? art.style.backgroundImage : "";   // (the creature's picture: one of its attacks')
         for (const s of own) { const d = s.cloneNode(true); d.classList.add("cf-card", "cf-own"); d._cfKey = "o|" + s.dataset.kind + "|" + (s.dataset.id || "") + "|" + i++;
             if (pic && /^(basic|move|ult)$/.test(s.dataset.kind || "") && !d.querySelector(".cb-art")) { const a = document.createElement("i"); a.className = "cb-art"; a.style.backgroundImage = pic; d.insertBefore(a, d.firstChild); d.classList.add("art", "cf-lent"); }
+            if (_cfFace(d, who)) { rise(d); el.appendChild(d); continue; }   // (THE ONE CARD FACE, step 4: the pop-up card's own parts hidden under it, its state on the tab over its top)
             const st = d.querySelector(".cb-st"); if (st && st.textContent.length > 12) { st.classList.add("cf-long"); const parts = st.textContent.split(" \u00b7 "), sp = document.createElement("span");   // (a long band, 2 ENERGY · 1 FROM HAND, in a smaller face, a line for each part)
                 parts.forEach((t, k) => { if (k) sp.appendChild(document.createElement("br")); sp.appendChild(document.createTextNode(k < parts.length - 1 ? t + " \u00b7" : t)); }); st.textContent = ""; st.appendChild(sp); }
             rise(d); el.appendChild(d); } }
@@ -267,6 +295,7 @@ function _caList(H) {
     const ok = P => !!P && (P.ok === "now" || P.ok === "later");
     const one = (kind, id) => {
         if (kind === "energy") { if (_cb.en && _cb.en.hand.indexOf(id) >= 0) for (const g of mine) out.add(g); return; }
+        if (kind === "team") { if (typeof _cbTeamWhy === "function" && !_cbTeamWhy(id) && typeof CARD_CHANCE !== "undefined") for (const g of _cbTeamWho(CARD_CHANCE[id])) if (g !== you) out.add(g); return; }   // (A TEAM CARD: every follower it would act on, while the hand pays for it)
         if (kind === "chance" || kind === "block") {
             const C = kind === "chance" && typeof CARD_CHANCE !== "undefined" ? CARD_CHANCE[id] : null, need = !!C && (!!C.target || !!C.attack);
             for (const g of mine) if (_cfMayPlay(g, kind, id, live, cardsOf(g))) out.add(g);
@@ -283,7 +312,7 @@ function _caList(H) {
         const fan = cardFanOn() && !!_cf, hand = !fan || _cf.view !== "own", ownIn = !fan || _cf.view === "own";   // (with the fan, the set it shows)
         const its = fan && !fromYou && _cbAlive(shown);   // (a follower's TACTIC CARDS: no energy, only what it can play now)
         if (hand && !its && _cb.en) for (const el of new Set(_cb.en.hand)) one("energy", el);
-        if (hand && _cb.tc && cardBattleDeckOn()) for (const id of new Set(_cb.tc.hand)) if (id !== "shuffle") { const k = id === "block" ? "block" : "chance", i = id === "block" ? null : id; if (!its) one(k, i); else if (_cfMayPlay(shown, k, i, live, cardsOf(shown))) {   // (its own card: the light on it, and on an enemy it can use the card on)
+        if (hand && _cb.tc && cardBattleDeckOn()) for (const id of new Set(_cb.tc.hand)) if (id !== "shuffle") { const k = id === "block" ? "block" : typeof CARD_CHANCE !== "undefined" && CARD_CHANCE[id] && CARD_CHANCE[id].team ? "team" : "chance", i = id === "block" ? null : id; if (!its) one(k, i); else if (_cfMayPlay(shown, k, i, live, cardsOf(shown))) {   // (its own card: the light on it, and on an enemy it can use the card on; a TEAM card is the cube's, not a follower's to play)
             out.add(shown); const C = k === "chance" && typeof CARD_CHANCE !== "undefined" ? CARD_CHANCE[i] : null; if (C && (C.target || C.attack)) for (const e of _caTcFoes(shown, C, live)) out.add(e); } }
         if (ownIn && !fromYou && _cbAlive(shown)) for (const c of cardsOf(shown)) if (!c.hand && (c.kind === "basic" || c.kind === "move" || c.kind === "ult")) one(c.kind, c.id || null);
     }

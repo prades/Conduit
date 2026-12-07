@@ -210,7 +210,7 @@ function _tcRoleLabel(r) { return typeof roleLabel === "function" ? roleLabel(r)
 function _tcSquadRow(i, s) {
     const lv = s.level === null || s.level === undefined ? testChamberFollowerLevel() : s.level;
     return '<div class="tc-row" data-squad="' + i + '"><span class="tc-n">' + (i + 1) + "</span>" +
-        '<select data-k="element">' + _tcOpt("", "NOBODY", s.element === "") + _tcOpt("none", "NO ELEMENT", s.element === "none") + _tcSquadElements().map(e => _tcOpt(e.id, (e.label || e.id) + (_tcUnfound(e.id) ? " (TEST ONLY, EVOLVED)" : ""), s.element === e.id)).join("") + "</select>" +
+        '<select data-k="element">' + _tcOpt("", "NOBODY", s.element === "") + _tcOpt("none", "NEUTRAL", s.element === "none") + _tcSquadElements().map(e => _tcOpt(e.id, (e.label || e.id) + (_tcUnfound(e.id) ? " (TEST ONLY, EVOLVED)" : ""), s.element === e.id)).join("") + "</select>" +
         '<select data-k="role">' + TEST_CHAMBER.roles.map(r => _tcOpt(r, _tcRoleLabel(r), s.role === r)).join("") + "</select>" +
         '<label><input type="checkbox" data-k="evolved"' + (s.evolved ? " checked" : "") + "> EVOLVED</label>" +
         '<span class="tc-l">LV</span><button data-step="-1">−</button><input type="number" data-k="level" min="1" max="' + (typeof LEVEL_CAP !== "undefined" ? LEVEL_CAP : 100) + '" value="' + lv + '"><button data-step="1">+</button>' +

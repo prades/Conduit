@@ -31,15 +31,17 @@ function tacticIds() { const ids = Object.keys(TACTIC_START); return typeof CARD
 // MODIFY, an attack card's twist, goes on one of a follower's attacks (any, you pick; they stack); ACTION is the follower's one thing that turn (BLOCK and the blocks too); ACT TWICE (QUICK STEP,
 // ADRENALINE, DOUBLE TIME) gives it a second turn ("Keep them as rare 'act twice'"). The words and colours the agent's, provisional.
 // RESONANCE (the owner, 2026-12-06/07, docs/FIELD-SPELLS-DRAFT.md: "RESONANCE", "I want resonance now"): a card whose effect lasts the whole battle (js/cardbattle.js RESONANCE); its band crystal cyan
-const TACTIC_TYPE_WORDS = { modify: "MODIFY", action: "ACTION", twice: "ACT TWICE", resonance: "RESONANCE" };
-function tacticType(id) { const d = tacticDef(id); if (!d || id === "shuffle") return null; return d.res ? "resonance" : d.attack ? "modify" : d.twice || d.ap ? "twice" : "action"; }
+// TEAM (the owner, 2026-12-07, docs/TEAM-CARDS.md: "a team card [...] would affect the entire team"): the cube plays it from the hand, on every follower at once (js/cardbattle.js cardBattleTeam)
+const TACTIC_TYPE_WORDS = { modify: "MODIFY", action: "ACTION", twice: "ACT TWICE", resonance: "RESONANCE", team: "TEAM" };
+function tacticType(id) { const d = tacticDef(id); if (!d || id === "shuffle") return null; return d.team ? "team" : d.res ? "resonance" : d.attack ? "modify" : d.twice || d.ap ? "twice" : "action"; }
+function tacticTeam(id) { const d = tacticDef(id); return !!d && !!d.team; }   // (a TEAM card: the cube's, paid by any energy in the hand, docs/TEAM-CARDS.md)
 function tacticDef(id) { if (id === "block") return TACTIC_BLOCK; if (id === "shuffle") return TACTIC_SHUFFLE; return typeof CARD_CHANCE !== "undefined" && CARD_CHANCE[id] ? CARD_CHANCE[id] : null; }
 function tacticIs(id) { return id === "block" || (typeof CARD_CHANCE !== "undefined" && !!CARD_CHANCE[id]); }   // (a card a run can own: BLOCK or a chance card; never SHUFFLE)
 function tacticOwned(id) { return tacticIs(id) ? Math.max(0, tacticStock[id] | 0) : 0; }
 function tacticAdd(id, n) { if (!tacticIs(id)) return false; tacticStock[id] = Math.max(0, tacticOwned(id) + (n | 0)); return true; }
 function tacticCost(id) { if (id in TACTIC_COSTS) return TACTIC_COSTS[id]; const d = tacticDef(id); return d && d.cost > 0 ? d.cost : 0; }   // (the table's, else the card's own: step 5)
 function tacticElement(id) { const d = tacticDef(id); if (!d) return null; if (d.el) return d.el; return d.role && typeof INSTINCT !== "undefined" && INSTINCT.archetype ? INSTINCT.archetype[d.role] || null : null; }   // (its own element, step 5; else its archetype's: a Brawler's card fire, a Mage's electric, a Technician's core, §2.3a)
-function tacticNeedsOwn(id) { const d = tacticDef(id); if (tacticClassCard(id)) return null; return (d && (d.own || d.res)) || tacticCost(id) >= TACTIC_OWN_AT ? tacticElement(id) : null; }   // (the element one card of the cost must be, or null: any energy; a CLASS CARD never asks one; a RESONANCE card asks 2, tacticOwnCount)
+function tacticNeedsOwn(id) { const d = tacticDef(id); if (tacticClassCard(id) || (d && d.team)) return null; return (d && (d.own || d.res)) || tacticCost(id) >= TACTIC_OWN_AT ? tacticElement(id) : null; }   // (the element one card of the cost must be, or null: any energy; a CLASS CARD never asks one; a RESONANCE card asks 2, tacticOwnCount)
 function tacticOwnCount(id) { const d = tacticDef(id); return d && d.res ? RESONANCE_COST.own : 1; }   // (how many of the cost must be that element: a RESONANCE card's 2, every other card's 1)
 // A RESONANCE CARD'S COST (the owner, 2026-12-07, asked who may play one: "Any, Mage cheaper"): a Mage pays its listed 2, both of its element; any other class 3, the 2 of its element and 1 of any
 const RESONANCE_COST = { mage: "sniper", own: 2, other: 1 };
@@ -51,6 +53,7 @@ function tacticCostFor(id, role) { const c = tacticCost(id); { const d = tacticD
 function tacticCostWords(id) {   // the cost as a card says it (the CARDS screen's slab, the DECKS builder)
     const c = tacticCost(id), own = tacticNeedsOwn(id), lab = x => typeof energyLabel === "function" ? energyLabel(x) : String(x).toUpperCase();
     if (tacticClassCard(id)) return "FREE FOR " + tacticRoleLabel(id) + "S \u00b7 ANY OTHER CLASS " + (c + 1) + " ENERGY";
+    if (tacticTeam(id)) return c ? "COST " + c + " FROM YOUR HAND, ANY ENERGY" : "FREE";   // (a TEAM card: paid by any energy cards in the hand)
     if (tacticDef(id) && tacticDef(id).res) { const n = RESONANCE_COST.own + " " + lab(own); return "MAGES " + n + " \u00b7 ANY OTHER CLASS " + (c + RESONANCE_COST.other) + " (" + n + " + " + RESONANCE_COST.other + " ANY)"; }
     return c ? "COST " + c + (own ? " (1 " + lab(own) + ")" : "") : "FREE";
 }
@@ -58,7 +61,7 @@ const TACTIC_RARITY = ["unrefined", "unrefined", "refined", "precision"];   // (
 function tacticRarity(id) { const d = tacticDef(id); if (!d) return null; if (d.twice) return "prototype"; return TACTIC_RARITY[Math.min(TACTIC_RARITY.length - 1, Math.max(0, tacticCost(id)))]; }   // (ADRENALINE and DOUBLE TIME, the rare ones: rule 15)
 function tacticCardOf(id) {   // a tactic card as a card to look at (js/cardsui.js _cdSlab, a pack's reveal): its key is its deck key, "tactic:<id>"
     const d = tacticDef(id); if (!d || id === "shuffle") return null; const el = tacticElement(id), lab = x => typeof energyLabel === "function" ? energyLabel(x) : String(x).toUpperCase();
-    return { id: deckKeyTactic(id), tacticId: id, kind: "tactic", deck: true, ctype: tacticType(id), name: d.name, rarity: tacticRarity(id), el, role: d.role || null, classCard: tacticClassCard(id), elOnly: d.elOnly || null, face: tacticFaceModel(id), text: (tacticClassCard(id) ? "" : (d.role ? "FOR " + tacticRoleLabel(id) + "S" : d.elOnly ? "FOR " + lab(d.elOnly) + " FOLLOWERS" : "ANY FOLLOWER") + " \u00b7 ") + tacticCostWords(id) + " \u00b7 " + String(d.fx || "").replace(/\s+/g, " ").trim() };
+    return { id: deckKeyTactic(id), tacticId: id, kind: "tactic", deck: true, ctype: tacticType(id), name: d.name, rarity: tacticRarity(id), el, role: d.role || null, classCard: tacticClassCard(id), elOnly: d.elOnly || null, face: tacticFaceModel(id), text: (tacticClassCard(id) ? "" : (d.team ? "PLAYED BY YOU" : d.role ? "FOR " + tacticRoleLabel(id) + "S" : d.elOnly ? "FOR " + lab(d.elOnly) + " FOLLOWERS" : "ANY FOLLOWER") + " \u00b7 ") + tacticCostWords(id) + " \u00b7 " + String(d.fx || "").replace(/\s+/g, " ").trim() };
 }
 // THE CARD FACE'S MODEL (docs/CARD-READABILITY.md §9 step 2, build 2026-11-17iu): a tactic card as js/cardface.js cardFaceHTML draws it. WHO said once (a class card, a class's own card, an element's,
 // any follower); the COST in the gem (a class card FREE: its class's price; another class's in the FOOT); one of the cost an element's: the coin, and the foot says so
@@ -66,8 +69,8 @@ const TACTIC_RARITY_BARS = ["unrefined", "refined", "precision", "prototype", "l
 function tacticFaceModel(id) {
     const d = tacticDef(id); if (!d || id === "shuffle") return null; const el = tacticElement(id), own = tacticNeedsOwn(id), c = tacticCost(id), cls = tacticClassCard(id);
     const lab = x => typeof energyLabel === "function" ? energyLabel(x) : String(x).toUpperCase(), role = d.role ? tacticRoleLabel(id) : "";
-    const who = cls ? role + " class card" : d.role ? role + "s only" : d.elOnly ? lab(d.elOnly) + " followers only" : "Any follower";
-    const footL = d.foot ? d.foot : cls ? "Other classes pay <b>" + (c + 1) + " energy</b>" : own ? "1 of the " + c + " must be <b>" + lab(own) + "</b>" : "";
+    const who = d.team ? "Played by you" : cls ? role + " class card" : d.role ? role + "s only" : d.elOnly ? lab(d.elOnly) + " followers only" : "Any follower";   // (a TEAM card: the cube's)
+    const footL = d.foot ? d.foot : d.team ? "Any energy <b>in your hand</b>" : cls ? "Other classes pay <b>" + (c + 1) + " energy</b>" : own ? "1 of the " + c + " must be <b>" + lab(own) + "</b>" : "";
     return { type: tacticType(id), cost: cls ? 0 : c, own: own || null, kind: "TACTIC" + (el ? " \u00b7 " + lab(el) : ""), el, rarity: TACTIC_RARITY_BARS.indexOf(tacticRarity(id)) + 1, name: d.name, who,
         role: d.role || null, target: d.tgt || "", shape: d.shape || "one", fx: d.face || d.fx || "", footL, footR: "", sym: id };
 }
@@ -78,7 +81,7 @@ function deckKeyTactic(id) { return "tactic:" + id; }
 function deckKeyKind(key) { return typeof key === "string" && key.indexOf("energy:") === 0 ? "energy" : typeof key === "string" && key.indexOf("tactic:") === 0 ? "tactic" : null; }
 function deckKeyId(key) { return deckKeyKind(key) ? key.slice(key.indexOf(":") + 1) : null; }
 function deckKeyOwned(key) { const k = deckKeyKind(key), id = deckKeyId(key); return k === "energy" ? (typeof energyCount === "function" ? energyCount(id) : 0) : k === "tactic" ? tacticOwned(id) : 0; }
-function deckKeyOk(key) { const k = deckKeyKind(key), id = deckKeyId(key); return k === "energy" ? typeof energyElementOk === "function" && energyElementOk(id) : k === "tactic" ? tacticIs(id) : false; }
+function deckKeyOk(key) { const k = deckKeyKind(key), id = deckKeyId(key); return k === "energy" ? typeof energyCardOk === "function" && energyCardOk(id) : k === "tactic" ? tacticIs(id) : false; }
 function deckList() { return decks; }
 function deckAt(i) { return Number.isInteger(i) && i >= 0 && i < decks.length ? decks[i] : null; }
 function deckInUseIndex() { return decks.length ? Math.max(0, Math.min(decks.length - 1, deckInUse | 0)) : 0; }
@@ -135,7 +138,7 @@ function deckFitPair(a, b) {   // do two tactic cards (ids) work together, eithe
 function deckFitEquipEl(c) { return !c ? null : c.kind === "element" ? c.match || null : c.aura && c.aura.el ? c.aura.el : c.kit && c.kit.el ? c.kit.el : null; }   // (an equip card's element: js/cards.js)
 function deckElements(d) {   // the deck's element(s): most of its energy cards, else most of its tactic cards
     const by = {}; let top = 0;
-    if (d && d.cards) for (const key in d.cards) if (deckKeyKind(key) === "energy") { const el = deckKeyId(key); by[el] = (by[el] || 0) + deckHas(d, key); top = Math.max(top, by[el]); }
+    if (d && d.cards) for (const key in d.cards) if (deckKeyKind(key) === "energy" && deckKeyId(key) !== "none") { const el = deckKeyId(key); by[el] = (by[el] || 0) + deckHas(d, key); top = Math.max(top, by[el]); }   // (NEUTRAL is no element's: §9.31)
     if (!top && d && d.cards) for (const key in d.cards) if (deckKeyKind(key) === "tactic") { const el = tacticElement(deckKeyId(key)); if (el) { by[el] = (by[el] || 0) + deckHas(d, key); top = Math.max(top, by[el]); } }
     return top ? Object.keys(by).filter(el => by[el] === top) : [];
 }
