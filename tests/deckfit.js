@@ -138,6 +138,7 @@ function measure(w, h, query) {
         sameJ(J('["tactic:seep", "tactic:heavy_blow", "tactic:contagion", "energy:toxic"].map(k => cardSearchMatch(k, "poison"))'), [true, false, true, false], 'POISON (in the words; the toxic energy card\'s words do not say it)');
         sameJ(J('["tactic:heavy_blow", "tactic:focus", "tactic:riptide"].map(k => cardSearchMatch(k, "brawler"))'), [true, false, true], 'BRAWLER (the class)');
         sameJ(J('["tactic:focus", "tactic:heavy_blow"].map(k => cardSearchMatch(k, "MAGE"))'), [true, false], 'MAGE, in capitals');
+        sameJ(J('["tactic:seep", "tactic:heavy_blow"].map(k => cardSearchMatch(k, "pois"))'), [true, false], 'a word begun (the start of a word: "mage" is not in "damage", since the card face\'s words, 2026-11-17iu)');
         sameJ(J('["energy:fire", "energy:ice", "tactic:charge", "ember_plating"].map(k => cardSearchMatch(k, "fire energy"))'), [true, false, false, false], 'two words: both');
         sameJ(J('["tactic:fester", "tactic:seep"].map(k => cardSearchMatch(k, "modify"))'), [true, true], 'the type (MODIFY)');
         sameJ(J('["tactic:seep", "ember_plating", "energy:ice"].map(k => cardSearchMatch(k, "  "))'), [true, true, true], 'nothing typed');

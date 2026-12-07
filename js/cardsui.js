@@ -226,7 +226,7 @@ function cardSearchText(key) {   // a card's words, lower case: its name and wor
     else if (kd === "equip" && c.match && typeof roleLabel === "function") parts.push(roleLabel(c.match));
     return parts.filter(Boolean).join(" ").replace(/\s+/g, " ").toLowerCase();
 }
-function cardSearchMatch(key, q) { const w = String(q || "").toLowerCase().split(/\s+/).filter(Boolean); if (!w.length) return true; const t = cardSearchText(key); return w.every(x => t.indexOf(x) >= 0); }   // (every word typed, anywhere in its words)
+function cardSearchMatch(key, q) { const w = String(q || "").toLowerCase().split(/\s+/).filter(Boolean); if (!w.length) return true; const t = cardSearchText(key); return w.every(x => new RegExp("(^|[^a-z0-9])" + x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).test(t)); }   // (every word typed, at the start of a word anywhere in its words: "pois" finds POISONED, "mage" no longer every card that says "damage" (the card face's words, 2026-11-17iu))
 // the bar: the box, ✕ to empty it, the count, and the FITS button (o: { q, set, fits, toggle, label, off: why it cannot be pressed, or "" })
 function _cdFindBar(o) {
     const bar = _cdEl("div", "cd-deckbar cd-findbar"), inp = _cdEl("input", "cd-redeem-in cd-find-in");

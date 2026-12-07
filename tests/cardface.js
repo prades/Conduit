@@ -87,6 +87,36 @@ const SAMPLES = {
         same(run(`_cfMix('#ff0000', '#000000', 0.5)`), '#800000', 'a half mix'); ok(/--c-bg:#[0-9a-f]{6};--c-tgt:#[0-9a-f]{6};--c-who:#[0-9a-f]{6}/.test(run(`cardFaceHTML(${JSON.stringify(SAMPLES.seep)})`)), 'the shades');
     });
 
+    group('THE TACTIC CARDS ON THE FACE (docs/CARD-READABILITY.md §9 step 2, build 2026-11-17iu)');
+    const REAL = {}; for (const [id, m] of J(`tacticIds().map(id => [id, tacticFaceModel(id)])`)) REAL['t-' + id] = m;
+    check('every tactic card a run can own (58 with BLOCK) has its face: a type, the words in the face\'s markup, a target and a shape the face draws; WHO said once; its symbol', () => {
+        const ids = Object.keys(REAL); same(ids.length, 58, 'how many');
+        const shapes = J('Object.keys(CARD_FACE_SHAPES)'), bad = [];
+        for (const k of ids) { const m = REAL[k]; if (!m.type || !m.fx || !m.target || shapes.indexOf(m.shape) < 0 || !m.who || !m.sym || !(m.rarity >= 1)) bad.push(k); }
+        same(bad.join(), '', 'cards missing a part of the face');
+        same(J(`tacticIds().filter(id => !run_has(id))`.replace('run_has(id)', 'cardIconHas(id)')).join(), '', 'each has its symbol');
+    });
+    check('the words: every [[KEYWORD]] one the face colours (a status, an element, PUSH, PULL, BLOCK), the markup closed; a MODIFY card leads with the attack it is on (or the enemy it pays off on); the plain words (`fx`) the same without the markup (and a foot of its own after them)', () => {
+        const known = J('Object.keys(CARD_FACE_STATUS)').concat(['PUSH', 'PULL', 'BLOCK']).concat(J('ELEMENTS.map(e => e.id.toUpperCase())')), bad = [];
+        for (const k in REAL) { const t = REAL[k].fx; for (const w of (t.match(/\[\[([^\]]+)\]\]/g) || [])) if (known.indexOf(w.slice(2, -2)) < 0) bad.push(k + ' ' + w);
+            const left = t.replace(/\[\[[^\]]+\]\]/g, '').replace(/\{\{[^}]+\}\}/g, '').replace(/<<.+?>>/g, ''); if (/[\[\]{}<>]/.test(left)) bad.push(k + ' unclosed'); }
+        same(bad.join(' / '), '', 'words the face would not colour, or markup left open');
+        const mods = Object.keys(REAL).filter(k => REAL[k].type === 'modify'); ok(mods.length >= 20, 'the MODIFY cards: ' + mods.length);
+        same(mods.filter(k => !/^<<((After )?[Tt]hat attack[,:]|On an? \[\[[A-Z]+\]\] enemy:)/.test(REAL[k].fx) || REAL[k].target !== 'One of its attacks' || REAL[k].shape !== 'attack').join(), '', 'MODIFY cards that do not say the attack they are on');
+        same(J(`tacticIds().filter(id => /[\[\]{}<>]/.test(tacticDef(id).fx) || tacticDef(id).fx !== cardFacePlain(tacticDef(id).face) + (tacticDef(id).foot ? ' ' + tacticDef(id).foot.replace(/<\\/?b>/g, '') + '.' : ''))`).join(), '', 'plain words with markup, or not the face\'s');
+        same(run(`tacticDef('seep').fx`), 'That attack: each enemy hit is POISONED 2 turns.', 'SEEP plain');
+    });
+    check('a class card: FREE in the gem, "<class> class card", another class\'s price in the foot; a card that asks its own element: the coin and the foot; a class\'s own card and an element\'s say who', () => {
+        const h = REAL['t-heavy_blow'], t = REAL['t-tidal_surge'], r = REAL['t-riptide'], n = REAL['t-noxious_cloud'], s = REAL['t-seep'];
+        same([h.cost, h.who, h.footL, h.role].join('|'), '0|BRAWLER class card|Other classes pay <b>3 energy</b>|brawler', 'HEAVY BLOW');
+        same([t.cost, t.own, t.footL, t.type, t.target, t.shape].join('|'), '2|water|1 of the 2 must be <b>WATER</b>|action|Line of 4 hexes|line', 'TIDAL SURGE');
+        same([r.who, r.footL].join('|'), 'BRAWLERs only|', 'RIPTIDE'); same(n.who, 'TOXIC followers only', 'NOXIOUS CLOUD'); same([s.who, s.cost, s.kind, s.rarity].join('|'), 'Any follower|1|TACTIC \u00b7 TOXIC|1', 'SEEP');
+        same(REAL['t-block'].fx, '[[BLOCK]] till its next turn: every hit on it does {{half}} damage.', 'BLOCK');
+    });
+    check('in the battle\'s hand a tactic card is a TACTIC card (never the old CHANCE tag)', () => {
+        ok(!/tag: "CHANCE"|\|\| "CHANCE"/.test(rd('js/cardbattle.js')), 'a CHANCE tag left');
+    });
+
     group('THE FIT (real browser, 225 x 315)');
     const bin = (() => {
         const fromEnv = process.env.CHROMIUM_PATH; if (fromEnv && fs.existsSync(fromEnv)) return fromEnv;
@@ -102,7 +132,7 @@ const SAMPLES = {
         const styles = (rd('game.html').match(/<style[^>]*>[\s\S]*?<\/style>/gi) || []).join('\n');
         const page = '<!doctype html><html><head><meta charset="utf-8"><base href="file://' + ROOT + '/">' + styles + '</head><body style="background:#000;margin:0"><div id="cards" style="display:flex;flex-wrap:wrap;gap:8px"></div>'
             + ['js/config.js', 'js/icons.js', 'js/cardicons.js', 'js/cardface.js'].map(s => '<script src="' + s + '"></script>').join('') + '<script>'
-            + 'var S = ' + JSON.stringify(SAMPLES) + ', out = {}; var box = document.getElementById("cards");'
+            + 'var S = ' + JSON.stringify(Object.assign({}, SAMPLES, REAL)) + ', out = {}; var box = document.getElementById("cards");'
             + 'for (var k in S) { var d = document.createElement("div"); d.innerHTML = cardFaceHTML(S[k]); var c = d.firstChild; c.id = "c-" + k; box.appendChild(c); }'
             + 'document.fonts.ready.then(function () { for (var k in S) { var c = document.getElementById("c-" + k), r = c.getBoundingClientRect(), bad = [];'
             + '  if (Math.round(r.width) !== 225 || Math.round(r.height) !== 315) bad.push("size " + r.width + "x" + r.height);'
@@ -120,6 +150,10 @@ const SAMPLES = {
         check('every sample (MODIFY, ACTION, ACT TWICE, energy, a basic, a spread Secondary with its art, an Ultimate with a long name, an equip card) is 225 x 315 with nothing outside it, its name, who, target and band whole, its effect whole in three lines at most', () => {
             ok(R, 'the page did not report'); const bad = Object.keys(SAMPLES).filter(k => !R[k] || R[k].bad.length).map(k => k + ': ' + (R[k] ? R[k].bad.join(', ') : 'missing'));
             same(bad.join(' / '), '', 'cards that do not fit');
+        });
+        check('every tactic card a run can own (58 with BLOCK), drawn from its own model (tacticFaceModel): 225 x 315, nothing outside it, its name, who, target and band whole, its effect whole in three lines at most', () => {
+            ok(R, 'the page did not report'); const bad = Object.keys(REAL).filter(k => !R[k] || R[k].bad.length).map(k => k + ': ' + (R[k] ? R[k].bad.join(', ') : 'missing'));
+            same(bad.join(' / '), '', 'tactic cards that do not fit');
         });
         check('the effect in an upright sans of 15 px (about 11 points in the fan, docs/CARD-READABILITY.md §4.3), not the old 9.5 px monospace', () => {
             ok(R, 'the page did not report'); const r = R.seep; same(r.body, 15, 'its size'); ok(!/monospace/.test(r.font), 'its font: ' + r.font);

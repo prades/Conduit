@@ -19,7 +19,8 @@ const TACTIC_COSTS = { guard_break: 1, quick_step: 1, heavy_blow: 2, tag_team: 2
 const TACTIC_CUT = { redraw: "unrefined", drench: "unrefined", backwash: "refined" };
 let deckCutOwed = null;   // { id: how many } read from a save, until deckCutRefund pays them
 const TACTIC_OWN_AT = 3;   // a cost this high asks one card of the card's own element among it (§2.6: "only a really powerful card asks for its own element, and then only 1")
-const TACTIC_BLOCK = { name: "BLOCK", tag: "BLOCK", self: true, block: true, fx: "Drop it on one of yours: it braces where it stands, taking half damage until its next turn." };
+const TACTIC_BLOCK = { name: "BLOCK", tag: "BLOCK", self: true, block: true, tgt: "Itself", shape: "self", face: "[[BLOCK]] till its next turn: every hit on it does {{half}} damage." };
+TACTIC_BLOCK.fx = typeof cardFacePlain === "function" ? cardFacePlain(TACTIC_BLOCK.face) : TACTIC_BLOCK.face;   // (the words plain, as js/cardbattle.js makes CARD_CHANCE's)
 const TACTIC_SHUFFLE = { name: "SHUFFLE", tag: "DECK", self: true, shuffle: true, fx: "Comes when you hold no other tactic card. Drop it anywhere: every used card, energy and tactic, goes back into the deck, dealt from next round. Your cube's option for the round." };
 let tacticStock = {};   // the run's: tactic card id -> how many it owns
 let decks = [];         // the run's decks
@@ -52,7 +53,18 @@ const TACTIC_RARITY = ["unrefined", "unrefined", "refined", "precision"];   // (
 function tacticRarity(id) { const d = tacticDef(id); if (!d) return null; if (d.twice) return "prototype"; return TACTIC_RARITY[Math.min(TACTIC_RARITY.length - 1, Math.max(0, tacticCost(id)))]; }   // (ADRENALINE and DOUBLE TIME, the rare ones: rule 15)
 function tacticCardOf(id) {   // a tactic card as a card to look at (js/cardsui.js _cdSlab, a pack's reveal): its key is its deck key, "tactic:<id>"
     const d = tacticDef(id); if (!d || id === "shuffle") return null; const el = tacticElement(id), lab = x => typeof energyLabel === "function" ? energyLabel(x) : String(x).toUpperCase();
-    return { id: deckKeyTactic(id), tacticId: id, kind: "tactic", deck: true, ctype: tacticType(id), name: d.name, rarity: tacticRarity(id), el, role: d.role || null, classCard: tacticClassCard(id), elOnly: d.elOnly || null, text: (tacticClassCard(id) ? "" : (d.role ? "FOR " + tacticRoleLabel(id) + "S" : d.elOnly ? "FOR " + lab(d.elOnly) + " FOLLOWERS" : "ANY FOLLOWER") + " \u00b7 ") + tacticCostWords(id) + " \u00b7 " + String(d.fx || "").replace(/\s+/g, " ").trim() };
+    return { id: deckKeyTactic(id), tacticId: id, kind: "tactic", deck: true, ctype: tacticType(id), name: d.name, rarity: tacticRarity(id), el, role: d.role || null, classCard: tacticClassCard(id), elOnly: d.elOnly || null, face: tacticFaceModel(id), text: (tacticClassCard(id) ? "" : (d.role ? "FOR " + tacticRoleLabel(id) + "S" : d.elOnly ? "FOR " + lab(d.elOnly) + " FOLLOWERS" : "ANY FOLLOWER") + " \u00b7 ") + tacticCostWords(id) + " \u00b7 " + String(d.fx || "").replace(/\s+/g, " ").trim() };
+}
+// THE CARD FACE'S MODEL (docs/CARD-READABILITY.md §9 step 2, build 2026-11-17iu): a tactic card as js/cardface.js cardFaceHTML draws it. WHO said once (a class card, a class's own card, an element's,
+// any follower); the COST in the gem (a class card FREE: its class's price; another class's in the FOOT); one of the cost an element's: the coin, and the foot says so
+const TACTIC_RARITY_BARS = ["unrefined", "refined", "precision", "prototype", "lustrous", "crystalline"];
+function tacticFaceModel(id) {
+    const d = tacticDef(id); if (!d || id === "shuffle") return null; const el = tacticElement(id), own = tacticNeedsOwn(id), c = tacticCost(id), cls = tacticClassCard(id);
+    const lab = x => typeof energyLabel === "function" ? energyLabel(x) : String(x).toUpperCase(), role = d.role ? tacticRoleLabel(id) : "";
+    const who = cls ? role + " class card" : d.role ? role + "s only" : d.elOnly ? lab(d.elOnly) + " followers only" : "Any follower";
+    const footL = d.foot ? d.foot : cls ? "Other classes pay <b>" + (c + 1) + " energy</b>" : own ? "1 of the " + c + " must be <b>" + lab(own) + "</b>" : "";
+    return { type: tacticType(id), cost: cls ? 0 : c, own: own || null, kind: "TACTIC" + (el ? " \u00b7 " + lab(el) : ""), el, rarity: TACTIC_RARITY_BARS.indexOf(tacticRarity(id)) + 1, name: d.name, who,
+        role: d.role || null, target: d.tgt || "", shape: d.shape || "one", fx: d.face || d.fx || "", footL, footR: "", sym: id };
 }
 function tacticRoleLabel(id) { const d = tacticDef(id); return d && d.role ? (typeof roleLabel === "function" ? roleLabel(d.role) : String(d.role).toUpperCase()) : "ANY"; }
 // the keys a deck counts: "energy:<element>" (js/energy.js energyCardOf's ids) and "tactic:<id>"
