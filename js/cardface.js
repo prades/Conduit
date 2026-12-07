@@ -36,6 +36,7 @@ const CARD_FACE_SHAPES = {
     chain: c => '<svg viewBox="0 0 16 16"><path d="M2 12 L6 6 L10 11 L14 4" stroke="' + c + '" stroke-width="2" fill="none"/><g fill="' + c + '"><circle cx="6" cy="6" r="2"/><circle cx="10" cy="11" r="2"/><circle cx="14" cy="4" r="2"/></g></svg>',
     ring: c => '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="' + c + '" stroke-width="2"/><circle cx="8" cy="8" r="2" fill="' + c + '"/></svg>',
     area: c => '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="' + c + '" opacity="0.45"/><circle cx="8" cy="8" r="2.5" fill="' + c + '"/></svg>',
+    attack: c => '<svg viewBox="0 0 16 16"><rect x="3" y="1.5" width="10" height="13" rx="1.5" fill="none" stroke="' + c + '" stroke-width="1.8"/><path d="M8 5 V11 M5 8 H11" stroke="' + c + '" stroke-width="2.2"/></svg>',   // (a MODIFY card: one of its attack cards)
     walk: c => '<svg viewBox="0 0 16 16"><path d="M2 12 Q8 2 14 9" stroke="' + c + '" stroke-width="2" fill="none" stroke-dasharray="2.5 2"/><polygon points="14,6 15.5,11 11,10" fill="' + c + '"/></svg>',
 };
 function _cfEsc(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
@@ -50,6 +51,8 @@ function cardFaceFx(t) {
     return _cfEsc(t).replace(/\[\[([^\]]+)\]\]/g, (m, w) => { const s = CARD_FACE_STATUS[w], e = _cfElCol(w.toLowerCase()); return '<k style="color:' + (s || e || "#fff") + '">' + w + "</k>"; })
         .replace(/\{\{([^}]+)\}\}/g, "<n>$1</n>").replace(/&lt;&lt;(.+?)&gt;&gt;/g, '<span class="fc-lead">$1</span>');
 }
+// the same words with the markup taken out, for a screen that shows a card's words as plain text (js/cardbattle.js CARD_CHANCE's `fx`, js/decks.js TACTIC_BLOCK's)
+function cardFacePlain(t) { return String(t == null ? "" : t).replace(/\[\[([^\]]+)\]\]/g, "$1").replace(/\{\{([^}]+)\}\}/g, "$1").replace(/<<(.+?)>>/g, "$1"); }
 // the foot may carry <b> and nothing else
 function _cfFoot(t) { return _cfEsc(t).replace(/&lt;(\/?)b&gt;/g, "<$1b>"); }
 function cardFaceHTML(o) {
