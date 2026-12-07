@@ -87,7 +87,7 @@ const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(a
     // THE COLLECTION (js/cardsui.js): the card picked on the rail of mini cards is shown on the stage, its buttons beside it
     var pickCard = async function(n){ var m = $$('#cardsRoot .cd-rail .cd-mini').filter(function(x){ return x.querySelector('.cd-mn').textContent === n; })[0]; if (m) { click(m); await wait(40); } return $('#cardsRoot .cd-stage .cd-card'); };
     var stageBtn = function(){ return $('#cardsRoot .cd-info .cd-btn'); };
-    var s1 = await pickCard('IMPACT TEST'); out.lockedAtFirst = !!s1 && s1.className.indexOf('locked') >= 0 && s1.querySelector('.cd-name').textContent === 'IMPACT TEST'; shardCount = 5000; click(stageBtn()); await wait(60); var armed = stageBtn().querySelector('.cd-bl').textContent, s0 = shardCount; click(stageBtn()); await wait(80);
+    var s1 = await pickCard('IMPACT TEST'); out.lockedAtFirst = !!s1 && s1.className.indexOf('locked') >= 0 && s1.querySelector('.fc-name').textContent === 'IMPACT TEST'; shardCount = 5000; click(stageBtn()); await wait(60); var armed = stageBtn().querySelector('.cd-bl').textContent, s0 = shardCount; click(stageBtn()); await wait(80);
     out.unlock = { armed: armed, owned: equipOwns('impact_test'), spent: s0 - shardCount, stored: localStorage.getItem('conduit_fp_cards') };
     click(byText('#cardsRoot .cd-info .cd-btn', 'TAKE INTO THE RUN')); await wait(60); out.hand = equipHand.slice(); var nb = read(); out.noBonusYet = nb.atk === nb.plainAtk && nb.max === nb.plainMax; cardsClose(); await wait(60);
     // THE ROSTER: CARD 1 offers IMPACT TEST to a Brawler and says why not for a Mage's card

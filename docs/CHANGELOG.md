@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-07
 
-### Build `2026-11-17iy` · branch `claude/friendly-thompson-w581x0` (over main's `ix`) · NEUTRAL ENERGY
+### Build `2026-11-17jb` (first stamped `iy` over main's `ix`, then merged over main's `ja`) · branch `claude/friendly-thompson-w581x0` · NEUTRAL ENERGY
 - **The ask** (the owner, 2026-12-07): "I guess it's inevitable we'll make a neutral energy card, and we'll give the starter deck a full of them, and we'll give them to the neutral followers as well"; three question boxes: "Any cost, not an element's", "No, needs an element", "Yes, and call them NEUTRAL", "Finish team, then neutral", "10 at the start", "They are super hyper rare. You never get another one [...] they can turn into double neutral energy and triple neutral energy", "Should be like a 3-D hexagon looking thing", and for DOUBLE and TRIPLE, "Not now".
 - **What it does** (the Instinct game, the one with card battles and evolving by giving up a card):
   - **A new energy card, NEUTRAL ENERGY:** it pays any cost, from the hand or a follower, but not the one card of the card's own element a cost of 3 asks for. It cannot evolve a follower; the evolve screen offers only element cards.
@@ -19,7 +19,14 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
   - `cardbattle`: Pack 1's deal counted the two TEAM cards (86).
   - `cardface`: the TEAM card's foot was cut on the flat face, now "Any energy in your hand"; the energy cards, NEUTRAL among them, are 18.
   - `packs`: since THE UNDERGROUND a pack can deal BLOOM's three cards, which the test's Pack 1 list left out; the new deal dealt DEWBURST.
-  - **`crystalline` fails on main's `ix` as well** (its probe reads a part of the cards screen that is not there; the flat face of step 3): left to the readability session, told.
+  - **`crystalline` failed on main's `ix` as well** (its probe read the stage card's name from `.cd-name`; the flat face's is `.fc-name`): fixed on main by the readability session (commit `1f720599`) and brought in by the merge over `ja`.
+
+### Build `2026-11-17ja` · branch `claude/zen-cerf-3m8mq5` (over main's `ix`) · the battle's fan on the flat card face (card readability, step 4)
+- **The ask** (the owner, 2026-12-07): "Sep 4", read as "Step 4" (`CARD-READABILITY.md` §9 step 4). Letters `iy` and `iz` were taken by other branches (friendly-thompson, mage-cost).
+- **What changes, look only:** in a card battle, the hand fanned along the bottom is the same flat card face as the SHOP and collection, with the type band (ATTACH, MODIFY, ACTION, RESONANCE), the cost in the gem, the kind, the name, who it is for and the short words. A follower's own cards (its BASIC, Secondary and Ultimate) are drawn on that face too: an ACTION band, its cost in the gem (a basic attack FREE), its kind and element, its picture or symbol, its words, its recharge at the foot, and the MODIFY cards on it at the foot's right inside the liquid border. The tab over a card's top now shows only what the gem does not (FREE, READY and "2 ENERGY" are gone from it; "1 ENERGY · 1 FROM HAND" and the orders stay). The 3D slab and the edge rarity chip are gone from the fan. The cube's options keep the look of their own; the pop-up (`?fan=off`) is unchanged.
+- **New, the agent's (provisional):** a RESONANCE type band (cyan) for the RESONANCE cards; the kind words BASIC ATTACK, SECONDARY, ULTIMATE; "Its own" and "Yours". The attack cards' words are the shape words until step 5.
+- **Rules:** none changed; the robots are untouched (look only).
+- **Verified:** `tests/cardfan.js` (rewritten for the face), `tests/cardbattle.js`, `tests/cardface.js` and the other touched suites; pictures in Chromium. Not seen on a real iPad.
 
 ### Build `2026-11-17ix` · branch `claude/zen-cerf-3m8mq5` (over main's `iv`) · the shop and collection on the flat card face (card readability, step 3)
 - **The ask** (the owner, 2026-12-07): "Step 3"; of the tilt, "A: Flat (Recommended)" (`CARD-READABILITY.md` §7 set 1 and §9 step 3; `DECISION-LOG.md`).
@@ -27,7 +34,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **New words, the agent's (provisional):** an energy card's two uses in short ("In a battle: 1 FIRE energy, to pay what a card costs." with "Given up: evolves a LV 8" in the foot); step 6 will settle them. The equip cards show their short words until step 7 gives them battle units.
 - **Fixed on the way:** a card with no foot showed "UNDEFINED" (two scripts shared a helper's name); the labels under a revealed card no longer overlap. The seven RESONANCE cards' foot (merged from main's `iv`) was cut on the face: it now reads "**All battle** · one at a time" (the band says RESONANCE and the target "Both sides"); their plain words match.
 - **Rules:** none changed; the robots are untouched (look only).
-- **Verified:** `tests/cardface.js`, `tests/cardart.js`, `tests/speciesart.js`, `tests/cards.js`, `tests/packs.js`, `tests/squadfly.js` and the other card suites; pictures in Chromium. Not seen on a real iPad.
+- **Verified:** `tests/cardface.js`, `tests/cardart.js`, `tests/speciesart.js`, `tests/cards.js`, `tests/packs.js`, `tests/squadfly.js` and the other card suites; pictures in Chromium. Not seen on a real iPad. **Full run** (`node tests/run.js`, 149 suites, 15 min, after the quick push to main): one failure, `tests/crystalline.js` still reading the old card's name part; fixed (commit `1f720599`), and that suite passes. Every other suite passed.
 
 ### Build `2026-11-17iw` · branch `claude/friendly-thompson-w581x0` · TEAM CARDS: HOLD THE LINE and POWER SHARE
 - **The ask** (the owner, 2026-12-07): "I thought about a new type of card. It would be called like a team card, and it would affect the entire team"; three question boxes; then "Build team cards". (`iv` is the battle-log session's, on `claude/start-game-project-HSh7Z`.)
