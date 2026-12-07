@@ -4,13 +4,17 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-07
 
-### Build `2026-11-17jd` · branch `claude/zen-cerf-3m8mq5` (over main's `ja`) · the attack cards' words (card readability, step 5)
+### Build `2026-11-17jd` · branch `claude/zen-cerf-3m8mq5` (over main's `jb`) · the attack cards' words (card readability, step 5)
 - **The ask** (the owner, 2026-12-07): "Step", read as "Step 5" (`CARD-READABILITY.md` §9 step 5).
 - **What changes, words and look only:** every follower's BASIC, Secondary and Ultimate card in a fight says what it does in the cards' one wording. Its target sits beside the shape's icon ("Line of 4 hexes", "1 enemy + all by it", "The 18 hexes round it"). Its effect leads with when it happens ("Each hit:", "Each enemy hit:", "As 2 enemy turns begin:"), and every status and move is a coloured keyword (BURNING, STUNNED, PUSH, PULL…). One word for one thing: a freeze or a stagger is STUNNED, weakened is POISONED (as the tactic cards say), armour eaten is SHREDDED, thrown is PUSH, dragged is PULL. The old pop-up (`?fan=off`) gets the same words on one line.
 - **Fixed on the way:** in `ja`, the tab over a follower's own picture card ("1 ENERGY · 1 FROM HAND") sat at the card's foot; it is back over its top.
 - **New, the agent's (provisional):** the whole rewrite. No number or rule changed; the robots are untouched (look only).
 - **Verified:** `tests/cardface.js` (every form's attack cards drawn and fitted, no old status word), `tests/cardbattle.js`, `tests/cardfan.js` and the other touched suites; pictures in Chromium. Not seen on a real iPad.
 
+### Build `2026-11-17jb` · branch `claude/mage-cost` (over main's `ja`) · A MAGE'S PRIMARY ATTACK COSTS 1 ENERGY
+- **The ask** (the owner, 2026-12-07): "I think mages should cost 1 energy to use their primary attack."
+- **What it does** (`CARD-BATTLES.md` §2.90; `js/cardbattle.js` `cardBattleCost`, `MAGE_BASIC_COST` = 1): with energy on, a Mage's basic attack costs 1 energy, paid like its other attacks (its own energy, then the hand with THE DECK; refunded when taken back); without it the card waits (0/1 ENERGY). Other classes' basic stays free; MOVE and BLOCK free. The robots use no energy yet (gap in `FACILITY-CIRCUIT.md` §4).
+- **Verified:** `tests/cardbattle.js` (a new check; two older ones updated to the new cost) and the card-battle suites (cardfan, cardmarket, mageflask, circuit, circuittutorial, testchamber, playercards, energycards, formation, formationgrid).
 ### Build `2026-11-17ja` · branch `claude/zen-cerf-3m8mq5` (over main's `ix`) · the battle's fan on the flat card face (card readability, step 4)
 - **The ask** (the owner, 2026-12-07): "Sep 4", read as "Step 4" (`CARD-READABILITY.md` §9 step 4). Letters `iy` and `iz` were taken by other branches (friendly-thompson, mage-cost).
 - **What changes, look only:** in a card battle, the hand fanned along the bottom is the same flat card face as the SHOP and collection, with the type band (ATTACH, MODIFY, ACTION, RESONANCE), the cost in the gem, the kind, the name, who it is for and the short words. A follower's own cards (its BASIC, Secondary and Ultimate) are drawn on that face too: an ACTION band, its cost in the gem (a basic attack FREE), its kind and element, its picture or symbol, its words, its recharge at the foot, and the MODIFY cards on it at the foot's right inside the liquid border. The tab over a card's top now shows only what the gem does not (FREE, READY and "2 ENERGY" are gone from it; "1 ENERGY · 1 FROM HAND" and the orders stay). The 3D slab and the edge rarity chip are gone from the fan. The cube's options keep the look of their own; the pop-up (`?fan=off`) is unchanged.
