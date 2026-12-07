@@ -59,3 +59,34 @@
 - The Brawlers' self-buffs and the Technicians' team buffs and map utilities (the owner: "which I haven't thought about yet").
 - Whether a field spell can be taken back in your round (as a tactic card can, `INSTINCT-BATTLES.md` §9.18's refund).
 - The robots: they play no tactic cards yet; when they do, their Mages play field spells by the same rules (`FACILITY-CIRCUIT.md` §4, stage RI).
+
+## As built (2026-12-07; the working tree after build `2026-11-17il`, not stamped)
+- **The ask** (the owner, 2026-12-07): "I want resonance now"; asked: **"The 7 Mage ones now"**, **"Starter deck + packs"**, **"Any, Mage cheaper"**. `INSTINCT-BATTLES.md` §9.27 has the short record.
+- **Status: implemented, checked by tests** (`tests/cardbattle.js`, RESONANCE, THE MAGES' SET: three checks) **and seen in a real browser at 1024 × 768; not seen on an iPad, not playtested.**
+- **The seven** (the Vetted table's decided rows; core's open, not built), each a tactic card of the deck (`js/cardbattle.js` CARD_CHANCE, `res: <key>`), id `res_<name>`:
+
+| Card | id | Element | What it does on the field |
+|---|---|---|---|
+| EMBER FORGE | `res_ember_forge` | fire | a fire creature's blows ×1.35 (yours and an enemy's), **not a Brawler's** |
+| STATIC FIELD | `res_static_field` | electric | every Secondary 1 less energy |
+| FROSTED GROUND | `res_frosted_ground` | ice | PERFECT BLOCK, COUNTER, ELEMENTAL BLOCK 1 less |
+| WARP FIELD | `res_warp_field` | flux | every ACTION card 1 less |
+| MIASMA | `res_miasma` | toxic | every toxic tactic card 1 less |
+| GREENHOUSE | `res_greenhouse` | blossom | every heal ×1.35 (on yours and on an enemy) |
+| RIPTIDE CURRENT | `res_riptide_current` | water | every card that pushes or pulls 1 less |
+
+- **The rules as built:** a third card type, **RESONANCE** (`js/decks.js` `tacticType`, `TACTIC_TYPE_WORDS`), its band across the card's top crystal cyan (`#5ff3ff`, `game.html` `.ct-resonance`), its tag in the battle cyan too. The card on the field (`_cb.res`; `cardBattleResonance()`) lasts until the battle ends (cleared at its start, its end and a reset), works for both sides, and **one at a time**: a new one, whoever plays it, replaces it (`cardBattleResonancePlay(by, id)`). **Playing one is the follower's turn** (an ACTION card's rule: refused once it has its order, an attack after it refused, "STATIC FIELD IS ITS TURN"). **The cost** (`js/decks.js` `RESONANCE_COST`, `tacticCostFor`, `tacticOwnCount`): a Mage (`sniper`) 2, both of the card's element; any other class 3, 2 of the element and 1 of any (the hand pays too, as for every tactic card). **A discount never takes a cost below 0** (`cardBattleCost`, `_cbResCut`).
+- **Shown:** a banner over the battle, under the Instinct strip, while one is on the field: "RESONANCE · EMBER FORGE" over its effect and "BOTH SIDES" (`cardBattleScreen`, `.cb-res`), in the gap between the camera's buttons and the enemy list at 1024 wide. The log: "MAGE · EMBER FORGE ON THE FIELD · EVERY FIRE CREATURE'S ATTACKS +35% (NOT A BRAWLER'S)", with "· STATIC FIELD REPLACED" when it replaces one.
+- **Where they come from:** **WARP FIELD in the starting tactic cards** (`TACTIC_START`), so in a new run's first deck; an old save that never had it is given one (its stock starts from `TACTIC_START`), but a deck already built keeps its cards (add it in the DECKS builder). **The seven in Pack 1 and Series 2 at Refined** (by their listed 2, `tacticRarity`), **sold as singles** in the card shop at a Refined card's value and **priced and rated by the card market** (`tactic:res_<name>`), all through the lists the game already builds from the tactic cards.
+- **The symbol:** the elements' SIGIL cards' glyph (one glyph, so it marks the type), in the card's element colour (`js/cardicons.js`; water has no sigil card of its own: core's KEYSTONE SIGIL, the same glyph).
+- **Files:** `js/cardbattle.js` (the cards, RESONANCE, the costs and the two-of-an-element payment `_cbOwnAsk`, the banner), `js/decks.js` (the type, the cost rule, the start), `js/helpers.js` (`applyDamage`: EMBER FORGE), `js/combat.js` (`healUnit`: GREENHOUSE), `js/cardicons.js`, `game.html` (the band, the tag, the banner), `tests/cardbattle.js` (the new block, and the counts that grew: 65 tactic cards a run can own, 15 starting ones, Pack 1's 63 and Series 2's 65). `play.html` and `dist/conduit.js` remade by `node tools/bundle.js`.
+- **The robots** (`FACILITY-CIRCUIT.md` §4): the field works on their forms as on yours; they play no tactic cards yet (stage RI), so none of theirs is played; when they do, a robot's Mage plays its resonance by the same rules.
+- **The agent's readings (provisional, for the owner):**
+  1. **"Field spells do not buff Brawlers"** read as EMBER FORGE leaving a Brawler's blows (yours or an enemy's) alone; the discounts and GREENHOUSE's heals reach Brawlers too (they power no creature up: they make cards cheaper, or heal).
+  2. **"Attacks"** read as every blow of the creature's in the battle (its basic hit, Secondary, Ultimate and its tactic cards' damage), not a status's tick (a burn has no striker).
+  3. **"Every heal"** read as every heal through the game's `healUnit` on one in the battle (RALLY, MEND, RESTORE, BLOOM BURST, a serum, a healing attack); a heal that does not go through it (an equip card's regeneration, a lifesteal bite) is not raised.
+  4. **"Pushes or pulls"** read as a card with a push or a pull (UNDERTOW, RIPTIDE, TIDAL SURGE, HEAVY BLOW, BREAKTHROUGH, VOID PULL), CRUSHING TIDE (its knock-back) and QUAKE; not a card that moves only its own follower (STALK, SMOKE STEP, SWAP) or trades places (PHASE SWAP); not a Secondary (STATIC FIELD's).
+  5. **WARP FIELD's "ACTION card"** is the type ACTION (BLOCK's 0 stays 0); **MIASMA's "toxic tactic card"** a card of the toxic element. **A RESONANCE card is never made cheaper** by the one on the field.
+  6. **No taking one back** once played (it is on the field at once, as RALLY's heal is done): the doc's open question, answered provisionally.
+  7. **WARP FIELD** as the starting one (it helps any squad); **Refined** in the packs; the banner's words and colour; the symbol.
+  8. **The enemies pay no energy**, so the five discounts reach your followers only in practice, until a robot plays cards.

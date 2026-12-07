@@ -746,6 +746,12 @@ The frame of §5d and all eighteen options, in the Instinct game (the deck and t
   - **The robots:** nothing to match yet (they play no tactic cards: `FACILITY-CIRCUIT.md` §4).
 - **The agent's, provisional:** CHARGE's and STALK's windows and their words, VIRULENCE's count, refusing rather than warning, the tags' and the prompt's words and colours (`TACTIC-PLAYTEST.md` §5).
 
+### 9.27 RESONANCE, the Mages' set, as built (2026-12-07; `FIELD-SPELLS-DRAFT.md`, its As built; the working tree after build `2026-11-17il`, not stamped)
+- **The ask** (the owner, 2026-12-07): "I want resonance now"; asked: **"The 7 Mage ones now"**, **"Starter deck + packs"**, **"Any, Mage cheaper"**.
+- **Built (implemented, checked by `tests/cardbattle.js` RESONANCE; seen in a real browser at 1024 × 768, not on an iPad):** the seven decided cards of §9.24's set (EMBER FORGE, STATIC FIELD, FROSTED GROUND, WARP FIELD, MIASMA, GREENHOUSE, RIPTIDE CURRENT; core's open), a third card type, **RESONANCE** (`tacticType`, its band crystal cyan). Its effect lasts the battle, for both sides; one on the field at a time, a new one replacing it; playing one is the follower's turn (refused by name after, as an ACTION card); a Mage pays 2 of the card's element, any other class 3 (2 of it and 1 any). The one on the field shows in a banner under the Instinct strip (its name over what it does, "BOTH SIDES") and in the log as it is played ("· STATIC FIELD REPLACED" when it replaces one). EMBER FORGE leaves a Brawler's blows alone (the doc's rule, "field spells do not buff Brawlers"). WARP FIELD is in the starting tactic cards (so in a new run's first deck); the seven are Refined, dealt by Pack 1 and Series 2, sold as singles and rated by the card market (`tactic:res_<name>`).
+- **The robots** (`FACILITY-CIRCUIT.md` §4): the field works on their forms as on yours; they play no tactic cards yet (the RI gap), so none of theirs reaches the field.
+- **The agent's, provisional:** WARP FIELD as the starting one; Refined; the ids `res_<name>`; that a resonance cannot be taken back once played; the reading of "attacks" (every blow, not a status's tick), of "pushes or pulls" and of the heals (every heal through the game's `healUnit`); a resonance card not made cheaper by another; the banner's words and colour; the symbol (the sigil cards' glyph, in the card's element colour).
+
 ## 10. Verification record
 | Check | Result | Evidence / notes |
 |---|---|---|
