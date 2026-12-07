@@ -112,7 +112,7 @@ function infoEntries() {
     add("wheel", "elements", "THE WHEEL", UI_GOLD, "Two triangles, on every hit",
         ["FIRE beats FLUX, FLUX beats TOXIC, TOXIC beats FIRE. ELECTRIC beats CORE, CORE beats ICE, ICE beats ELECTRIC. A hit of the element that beats its target's does ×" + mult("fire", "flux") + "; the one it is beaten by does ×" + mult("flux", "fire") + "; ice does " + (mult("ice", "core") === 0 ? "nothing" : "×" + mult("ice", "core")) + " to core." +
             " Outside the triangles, WATER beats FIRE and is beaten by ELECTRIC and BLOOM.",
-         "It runs on every hit, your followers' and the creatures' alike, against anything that has an element. A follower's element comes from the energy card it holds (ENERGY CARDS); one with none has NO ELEMENT, and its hits are plain."],
+         "It runs on every hit, your followers' and the creatures' alike, against anything that has an element. A follower's element comes from the energy card it holds (ENERGY CARDS); one with none is NEUTRAL, and its hits are plain."],
         [["BEATS", "×" + mult("fire", "flux"), "#7fffb0"], ["BEATEN BY", "×" + mult("flux", "fire"), "#ff8a7a"], ["ICE ON CORE", mult("ice", "core") === 0 ? "no damage" : "×" + mult("ice", "core"), "#99ddff"]]);
     ELEMENTS.forEach(el => {
         if (el.none) return;   // (NO ELEMENT is no element: the ENERGY CARDS entry, below, says what it is)

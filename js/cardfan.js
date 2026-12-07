@@ -38,7 +38,7 @@ function cardFanUnit(card) { return card && card.closest && card.closest("#cbFan
 // the card drawn for a card of the hand: its energy card or its tactic card (BLOCK is one); none for SHUFFLE (nobody's card): it keeps its battle look
 function _cfCardOf(kind, id) {
     if (kind === "energy") return typeof energyCardOf === "function" ? energyCardOf(id) : null;
-    const t = kind === "block" ? "block" : kind === "chance" ? id : null; return t && typeof tacticCardOf === "function" ? tacticCardOf(t) : null;
+    const t = kind === "block" ? "block" : kind === "chance" || kind === "team" ? id : null; return t && typeof tacticCardOf === "function" ? tacticCardOf(t) : null;   // (a TEAM card too: its tactic card's face)
 }
 // a chip's own: the follower its data-i names, the cube for data-you
 function _cfChipUnit(ch) { if (ch.hasAttribute("data-you")) return typeof player !== "undefined" ? player : null; const sq = typeof _cb !== "undefined" && _cb.squad ? _cb.squad : []; return sq[+ch.getAttribute("data-i")] || null; }
@@ -295,6 +295,7 @@ function _caList(H) {
     const ok = P => !!P && (P.ok === "now" || P.ok === "later");
     const one = (kind, id) => {
         if (kind === "energy") { if (_cb.en && _cb.en.hand.indexOf(id) >= 0) for (const g of mine) out.add(g); return; }
+        if (kind === "team") { if (typeof _cbTeamWhy === "function" && !_cbTeamWhy(id) && typeof CARD_CHANCE !== "undefined") for (const g of _cbTeamWho(CARD_CHANCE[id])) if (g !== you) out.add(g); return; }   // (A TEAM CARD: every follower it would act on, while the hand pays for it)
         if (kind === "chance" || kind === "block") {
             const C = kind === "chance" && typeof CARD_CHANCE !== "undefined" ? CARD_CHANCE[id] : null, need = !!C && (!!C.target || !!C.attack);
             for (const g of mine) if (_cfMayPlay(g, kind, id, live, cardsOf(g))) out.add(g);
@@ -311,7 +312,7 @@ function _caList(H) {
         const fan = cardFanOn() && !!_cf, hand = !fan || _cf.view !== "own", ownIn = !fan || _cf.view === "own";   // (with the fan, the set it shows)
         const its = fan && !fromYou && _cbAlive(shown);   // (a follower's TACTIC CARDS: no energy, only what it can play now)
         if (hand && !its && _cb.en) for (const el of new Set(_cb.en.hand)) one("energy", el);
-        if (hand && _cb.tc && cardBattleDeckOn()) for (const id of new Set(_cb.tc.hand)) if (id !== "shuffle") { const k = id === "block" ? "block" : "chance", i = id === "block" ? null : id; if (!its) one(k, i); else if (_cfMayPlay(shown, k, i, live, cardsOf(shown))) {   // (its own card: the light on it, and on an enemy it can use the card on)
+        if (hand && _cb.tc && cardBattleDeckOn()) for (const id of new Set(_cb.tc.hand)) if (id !== "shuffle") { const k = id === "block" ? "block" : typeof CARD_CHANCE !== "undefined" && CARD_CHANCE[id] && CARD_CHANCE[id].team ? "team" : "chance", i = id === "block" ? null : id; if (!its) one(k, i); else if (_cfMayPlay(shown, k, i, live, cardsOf(shown))) {   // (its own card: the light on it, and on an enemy it can use the card on; a TEAM card is the cube's, not a follower's to play)
             out.add(shown); const C = k === "chance" && typeof CARD_CHANCE !== "undefined" ? CARD_CHANCE[i] : null; if (C && (C.target || C.attack)) for (const e of _caTcFoes(shown, C, live)) out.add(e); } }
         if (ownIn && !fromYou && _cbAlive(shown)) for (const c of cardsOf(shown)) if (!c.hand && (c.kind === "basic" || c.kind === "move" || c.kind === "ult")) one(c.kind, c.id || null);
     }

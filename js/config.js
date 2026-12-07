@@ -6,7 +6,7 @@
 
 // The build this file belongs to — the same as window.__PAGE_BUILD and the
 // ?v= on every script tag in game.html (the boot check compares them).
-const BUILD_VERSION = "2026-11-17jd";
+const BUILD_VERSION = "2026-11-17jc";
 // The address a picture is loaded from, by its .png path (build 2026-11-11c; tools/images.js): the one js/imgmap.js names (the picture's lossless WebP copy where that is smaller) with a
 // fingerprint of the picture, so a new build does not make a player download every picture again; a picture the map does not have yet: its path and the build.
 function imgSrc(p) { const m = typeof IMG_MAP !== "undefined" ? IMG_MAP[p] : undefined; return m || p + "?v=" + BUILD_VERSION; }
@@ -33,7 +33,9 @@ const ELEMENTS = [
     { id:"water",    label:"WATER",    color:"#2f8cff", unfound: true },
     // NO ELEMENT (docs/ENERGY-CARDS.md; build 2026-11-09s): an unevolved follower without an energy card in its slot (js/energy.js ENERGY_NONE). `none`: it is no element at all: never found, never dealt as a card,
     // never a creature's; its egg is the clear, unlit crystal (js/hdsprites.js); its hits are plain, ×1 against everything (js/damage.js); its name is its role alone (js/levels.js unitTypeLabel).
-    { id:"none",     label:"NO ELEMENT", color:"#b4bcc8", none: true }
+    // NEUTRAL since the owner's answers of 2026-12-07 (docs/INSTINCT-BATTLES.md §9.31: "Yes, and call them NEUTRAL"): its word is NEUTRAL, and it has an energy card of its own, NEUTRAL ENERGY
+    // (js/energy.js energyCardOk), dealt as a card in the Instinct game; still never found and never a creature's. Its grey is NO ELEMENT's (the agent's, provisional).
+    { id:"none",     label:"NEUTRAL", color:"#b4bcc8", none: true }
 ];
 // the elements a follower or a creature can be found or made with (every one but BLOOM, WATER and NO ELEMENT): the pool of every random pick (js/helpers.js, js/npc.js, js/clone.js modulationPick)
 function elementsFound() { return ELEMENTS.filter(e => !e.converted && !e.unfound && !e.none).map(e => e.id); }

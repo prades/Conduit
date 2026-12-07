@@ -12,7 +12,7 @@
 // Colours are worked out here, not with CSS color-mix, which old iPads' Safari lacks. The look is the mock's (design/cards/readability/mock.html), made the game's: its CSS is game.html's ".fc-".
 const CARD_FACE = { w: 225, h: 315, longName: 14 };
 const CARD_FACE_TYPES = {   // the band's word, its glyph and its class (game.html .fc-band.<cls>)
-    modify: ["MODIFY", "modify"], action: ["ACTION", "action"], twice: ["ACT TWICE", "twice"], undecided: ["TYPE ?", "undecided"], worn: ["WORN", "worn"], attach: ["ATTACH", "attach"],
+    modify: ["MODIFY", "modify"], action: ["ACTION", "action"], twice: ["ACT TWICE", "twice"], team: ["TEAM", "team"], undecided: ["TYPE ?", "undecided"], worn: ["WORN", "worn"], attach: ["ATTACH", "attach"],
     resonance: ["RESONANCE", "resonance"],   // (the RESONANCE cards' own type, cyan as their tag in the battle, js/decks.js tacticType; given its band in build 2026-11-17ja: it had none)
 };
 // the statuses' colours: js/combat.js PRIMARY_STATUS_FX's where it has one (the 3D view's look, docs/EFFECTS.md §3b); SHREDDED and ASLEEP the readability agent's
@@ -24,6 +24,7 @@ const _CF_GLYPH = {
     twice: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#070b16"/><path d="M3.5 4.5 L8 8 L3.5 11.5 Z M8.5 4.5 L13 8 L8.5 11.5 Z" fill="currentColor"/></svg>',
     resonance: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.2" fill="currentColor"/><circle cx="8" cy="8" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.3" opacity="0.7"/></svg>',
     modify: '<svg viewBox="0 0 16 16"><path d="M8 1 V5 M8 11 V15 M1 8 H5 M11 8 H15" stroke="currentColor" stroke-width="2.4"/><circle cx="8" cy="8" r="2.4" fill="currentColor"/></svg>',
+    team: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#070b16"/><circle cx="8" cy="5" r="2.1" fill="currentColor"/><circle cx="4.6" cy="10.6" r="2.1" fill="currentColor"/><circle cx="11.4" cy="10.6" r="2.1" fill="currentColor"/></svg>',   // (TEAM, docs/TEAM-CARDS.md: three together; the agent's)
     undecided: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.8 6.2 Q6 3.8 8.2 3.8 Q10.4 3.9 10.3 6 Q10.2 7.4 8.4 8.2 V9.6" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="8.4" cy="12" r="1.1" fill="currentColor"/></svg>',
     worn: '<svg viewBox="0 0 16 16"><rect x="3" y="2" width="10" height="12" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 6 H10 M6 9 H10" stroke="currentColor" stroke-width="1.6"/></svg>',
     attach: '<svg viewBox="0 0 16 16"><path d="M8 1 L14 8 L8 15 L2 8 Z" fill="currentColor"/></svg>',

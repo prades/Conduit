@@ -704,6 +704,26 @@ Nothing market-related is open: the eight questions above were all answered. (Wh
 6. **The search box is emptied each time the sheet opens; FITS MY DECK stays as you left it.**
 7. **The shop compares with the deck in use**; there is no picker for another deck.
 
+### 2-team. TEAM cards (the owner, 2026-12-07: "a team card [...] would affect the entire team"; `TEAM-CARDS.md`). Built in `2026-11-17iw`
+1. ~~**The blocked blow:** half damage, or nothing?~~ **Answered** (the owner, 2026-12-07): **"No damage"**.
+2. **How long a shield waits** when no blow comes: until your next round begins (the agent's reading), or until the battle ends?
+3. ~~**The first two cards:** keep, change or cut each?~~ **Answered** (the owner, 2026-12-07): both **"Keep as drafted"**, HOLD THE LINE at 3 and POWER SHARE at 2. Still open: more cards after?
+4. **How they are got:** in the shop's singles and the packs, as tactic cards are? Their rarity? *(As built, the agent's: yes, as every tactic card; rarity by cost, HOLD THE LINE Precision, POWER SHARE Refined; not in a new game's cards.)*
+5. **FITS MY DECK** (§9.27): a TEAM card has no element and pairs with nothing, so today it would never fit a deck that has cards in it. Should it fit any deck that can pay for it?
+6. **The robots:** a Challenger plays TEAM cards from its deck once it has one (`FACILITY-CIRCUIT.md` §4). Should each robot's style favour one kind (a defensive robot the shields)?
+7. **A name used twice:** HOLD THE LINE was also the name of a core card in the next set's draft (C2, cost 1: it cannot be pushed, and a block through GUARD BREAK; `TACTIC-SET-2-DRAFT.md`), cut on 2026-12-06. The robots' BULWARK deck draft (`FACILITY-CIRCUIT.md` §2.9) still lists "HOLD THE LINE ×1", meaning that cut card. Keep the TEAM card's name, and change the BULWARK draft?
+8. **A follower's own guard:** as built the shield takes the first enemy blow and a follower's own BLOCK, PERFECT BLOCK or COUNTER is kept for the blows after it, so a COUNTER does not strike back at the blow the shield took. Should a COUNTER go first instead?
+
+### 2-neutral. The NEUTRAL energy card (the owner, 2026-12-07; `INSTINCT-BATTLES.md` §9.31). Built in `2026-11-17jc`
+1. ~~**The starter deck:** all its energy NEUTRAL, and how many?~~ **Answered** (the owner, 2026-12-07): **"10 at the start"**. Still open: with no element card at the start, the first evolution waits for an element card from a pack, a win or the shop. Is that the intended path?
+2. ~~**How it is got after that:** in packs, in the shop, from wins?~~ **Answered:** never ("They are super hyper rare. You never get another one"). *(As built, the agent's: none in a pack, no single, never sold; a game saved before NEUTRAL is given its 10 once.)*
+3. ~~**Its look.**~~ **Answered:** "Should be like a 3-D hexagon looking thing". *The agent's gem, to approve:* a thick hexagonal tile of smoky silver glass with a glowing hexagon inside (`img/cards/energy_none.png`), NO ELEMENT's grey `#b4bcc8`, a 3-D hexagon symbol, a grey hall of rising hexagons behind the card.
+4. **Instinct:** Instinct counts the cards played, not the energy that pays them, so a NEUTRAL card earns none. Two attacks by followers with no element in one round counted as a pair before NEUTRAL and still do. Keep?
+5. **A neutral follower's hits:** plain (×1 against everything, `js/damage.js`). Unchanged?
+6. **DOUBLE and TRIPLE NEUTRAL** (the owner: "they can turn into double neutral energy and triple neutral energy"; "Not now"): how a NEUTRAL card turns into one (spent, combined, a level?), what a double pays (2 of any cost?), and whether the 10 can be lost that way.
+7. **The +10%** (decision rule 3): a matching energy's +10% (§2.11) is for an evolved follower's Secondary and Ultimate, and a follower with no element is never evolved, so NEUTRAL kept on it gives no +10% today (it pays its costs). Give such a follower +10% on its basic attack for each NEUTRAL kept on it, or leave it?
+8. **FITS MY DECK** (§9.27): a deck's element is read from its element cards; NEUTRAL is left out of that count, so a deck of only NEUTRAL has no element. Keep?
+
 ### 2-trick. Trick cards (the owner's idea, 2026-12-06; `FACILITY-CIRCUIT.md` §0, The Underground, TRICK CARDS): noted, not designed
 1. **Where:** which junctions take a follower (the water valve is the owner's example); only in The Underground's sewer map, or upstairs too?
 2. **Which tricks,** and what each costs in Instinct (0 to 3); is each junction's trick its own, or does it depend on the follower left there (its element, its class)?

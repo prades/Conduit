@@ -727,12 +727,12 @@ function _cdDecksBody(body, sec) {
         body.appendChild(row);
     };
     sec("ENERGY CARDS", "FROM YOUR STOCK · PLACED ON A FOLLOWER FOR FREE IN A BATTLE; ITS OWN ELEMENT'S STAY");
-    const els = (typeof ELEMENTS !== "undefined" ? ELEMENTS : []).map(e => e.id).filter(el => typeof energyElementOk === "function" && energyElementOk(el) && (energyCount(el) > 0 || deckHas(ed, deckKeyEnergy(el))));
+    const els = (typeof ELEMENTS !== "undefined" ? ELEMENTS : []).map(e => e.id).filter(el => typeof energyCardOk === "function" && energyCardOk(el) && (energyCount(el) > 0 || deckHas(ed, deckKeyEnergy(el))));   // (NEUTRAL too, §9.31)
     if (!els.length) body.appendChild(_cdEl("div", "cd-note", "NO ENERGY CARDS IN YOUR STOCK · PACKS AND THE WORLD BRING THEM"));
-    for (const el of els) line(deckKeyEnergy(el), energyLabel(el) + " ENERGY", "ELEMENT · " + energyLabel(el), energyColor(el));
+    for (const el of els) line(deckKeyEnergy(el), energyLabel(el) + " ENERGY", el === "none" ? "NO ELEMENT'S · PAYS ANY COST BUT AN ELEMENT'S OWN CARD · KEPT ON A NEUTRAL FOLLOWER" : "ELEMENT · " + energyLabel(el), energyColor(el));
     sec("TACTIC CARDS", "PLAYED FROM THE HAND ON A FOLLOWER · A CLASS CARD FREE FOR ITS CLASS, ONE MORE ENERGY FOR ANY OTHER · PAID FROM ITS ENERGY, NEVER ITS ACTION · MORE COME IN THE PACKS");
     for (const id of tacticIds()) { const d = tacticDef(id); if (!d || (!tacticOwned(id) && !deckHas(ed, deckKeyTactic(id)))) continue; const el = tacticElement(id);
-        line(deckKeyTactic(id), d.name, (typeof marketLine === "function" ? marketLine(deckKeyTactic(id)) + " · " : "") + (tacticClassCard(id) ? "" : (d.role ? "FOR " + tacticRoleLabel(id) + "S" : "ANY FOLLOWER") + " · ") + tacticCostWords(id) + " · " + String(d.fx || "").replace(/\s+/g, " ").trim(), el ? energyColor(el) : "#9fb0d0"); }
+        line(deckKeyTactic(id), d.name, (typeof marketLine === "function" ? marketLine(deckKeyTactic(id)) + " · " : "") + (tacticClassCard(id) ? "" : (d.team ? "PLAYED BY YOU" : d.role ? "FOR " + tacticRoleLabel(id) + "S" : "ANY FOLLOWER") + " · ") + tacticCostWords(id) + " · " + String(d.fx || "").replace(/\s+/g, " ").trim(), el ? energyColor(el) : "#9fb0d0"); }
 }
 
 // ── the roster (js/commandcenter.js _ccDrawSettings): the creature in view's subclass, and its two slots ──
@@ -782,7 +782,7 @@ function energyRow(f, cls) {
 // EVOLVING BY SACRIFICE (INSTINCT's step 6, build 2026-11-17fx; js/energy.js energyEvolve): in place of the slots, EVOLVE: for an unevolved follower a chip for each element you hold cards of (FIRE ×2), each
 // opening the picker (energyEvolvePick) once it is level 8 or above, and a line saying where it stands; for an evolved one, ENERGY and a line: its attacks are paid in energy from your hand in a battle
 function _energyEvolveRow(f, cls) {
-    const row = _ccEl("div", cls), held = energyHeld(), ready = energyEvolveReady(f);
+    const row = _ccEl("div", cls), held = energyHeldElements(), ready = energyEvolveReady(f);   // (an element's cards: NEUTRAL never evolves one, §9.31)
     row.appendChild(_ccEl("span", "cc-en-k", f.evolved ? "ENERGY" : "EVOLVE"));
     if (!f.evolved) {
         const tint = (b, c) => { if (b.style && typeof b.style.setProperty === "function") b.style.setProperty("--c", c); };
@@ -799,7 +799,7 @@ function _energyEvolveRow(f, cls) {
 }
 // the picker over the roster: one card for each element you hold, named with how many and the form it would take; a tap gives one up for good (js/energy.js energyEvolve)
 function energyEvolvePick(f, el) {
-    const cards = energyHeld().map(x => { const c = energyCardOf(x), d = typeof evolutionForElement === "function" ? evolutionForElement(f, x) : null; c.name = c.name + " ×" + energyCount(x); c.text = d ? "GIVE ONE UP FOR GOOD · " + _cpWho(f) + " EVOLVES INTO THE " + d.name : "NO " + energyLabel(x) + " FORM FOR ITS CLASS YET"; return c; });
+    const cards = energyHeldElements().map(x => { const c = energyCardOf(x), d = typeof evolutionForElement === "function" ? evolutionForElement(f, x) : null; c.name = c.name + " ×" + energyCount(x); c.text = d ? "GIVE ONE UP FOR GOOD · " + _cpWho(f) + " EVOLVES INTO THE " + d.name : "NO " + energyLabel(x) + " FORM FOR ITS CLASS YET"; return c; });
     return cardPickOpen({ key: "evolve", title: "EVOLVE · " + _cpWho(f), sub: "GIVE UP ONE ENERGY CARD FOR GOOD · IT TAKES THAT ELEMENT AND ITS FORM", col: el && energyElementOk(el) ? energyColor(el) : "#ffe733", cur: null, noEmpty: true,
         note: "TAP A CARD TO GIVE IT UP · IT CANNOT BE UNDONE", cards, why: c => energyEvolveWhyNot(f, c.el), put: id => energyEvolve(f, energyCardEl(id)) });
 }
@@ -807,12 +807,12 @@ function energyEvolvePick(f, el) {
 function energyRowNote(f, held, ready) {
     if (typeof energySacrificeOn === "function" && energySacrificeOn()) {   // (EVOLVING BY SACRIFICE)
         if (f.evolved) return "ITS ATTACKS COST ENERGY FROM YOUR HAND · YOU HOLD " + energyTotal();
-        if (!held) return ready ? "NO ELEMENT · READY TO EVOLVE: IT NEEDS AN ENERGY CARD TO GIVE UP · THEY COME IN PACKS" : "NO ELEMENT · NO ENERGY CARDS: THEY COME IN PACKS · EVOLVES AT LV " + ENERGY.evolveLevel + " FOR ONE";
-        return ready ? "NO ELEMENT · READY: TAP A CARD TO GIVE IT UP · IT TAKES THAT ELEMENT'S FORM FOR GOOD" : "NO ELEMENT · " + (energyEvolveWhyNot(f, null) || "") + " · THEN GIVE UP A CARD TO EVOLVE IT";
+        if (!held) return ready ? "NEUTRAL · READY TO EVOLVE: IT NEEDS AN ENERGY CARD TO GIVE UP · THEY COME IN PACKS" : "NEUTRAL · NO ENERGY CARDS: THEY COME IN PACKS · EVOLVES AT LV " + ENERGY.evolveLevel + " FOR ONE";
+        return ready ? "NEUTRAL · READY: TAP A CARD TO GIVE IT UP · IT TAKES THAT ELEMENT'S FORM FOR GOOD" : "NEUTRAL · " + (energyEvolveWhyNot(f, null) || "") + " · THEN GIVE UP A CARD TO EVOLVE IT";
     }
     const s = energySlots(f);
-    if (!s.some(Boolean) && !held) return f.evolved ? "NO ENERGY CARDS · THEY COME IN PACKS · " + energyLabel(f.element) + " ONES UNLOCK ITS ATTACKS" : "NO ELEMENT · NO ENERGY CARDS: THEY COME IN PACKS";
-    if (!f.evolved) return s[0] ? "ITS ELEMENT · USED UP WHEN IT EVOLVES" : "NO ELEMENT · PUT AN ENERGY CARD IN";
+    if (!s.some(Boolean) && !held) return f.evolved ? "NO ENERGY CARDS · THEY COME IN PACKS · " + energyLabel(f.element) + " ONES UNLOCK ITS ATTACKS" : "NEUTRAL · NO ENERGY CARDS: THEY COME IN PACKS";
+    if (!f.evolved) return s[0] ? "ITS ELEMENT · USED UP WHEN IT EVOLVES" : "NEUTRAL · PUT AN ENERGY CARD IN";
     const hy = energyHybrids(f).length;
     return "SECOND ATTACK " + (energyAltOpen(f) ? "OPEN" : "LOCKED") + " · ULTIMATE " + (energyUltOpen(f) ? "OPEN" : "LOCKED") + " · " + energyLabel(f.element) + " POWER " + Math.round(energyPower(f) * 100) + "%" + (hy ? " · " + hy + " OF ANOTHER ELEMENT: NO POWER" : "");
 }
