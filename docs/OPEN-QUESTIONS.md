@@ -743,6 +743,7 @@ Nothing market-related is open: the eight questions above were all answered. (Wh
 5. ~~**The vial:** is there ever more than one?~~ **Answered 2026-12-07: one vial in the story, a big moment**; you choose the one follower. Still open: whether that follower's second evolution can ever be undone or moved.
 6. **The second evolution:** at what level; does it still need an energy card too; does every form have one; what the forms are (none designed; each is new content for the owner).
 7. **The name and look:** PROCESSOR GENE as written; the vial's look.
+8. **The HIGH ROLLERS CLUB** (the owner, 2026-12-07: "You also get a key to go upstairs and play at the High Rollers Club"): is "upstairs" the new floor up the grand stairs (the agent's reading)? What is played there (higher stakes, its own rules, bets like The Underground's but above board?), who runs it and who plays there, what it pays, and how the key looks and is used.
 
 ## 3. Not decided, nothing built
 

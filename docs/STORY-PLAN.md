@@ -35,7 +35,7 @@ The owner's rule: "more character interview before any lines". The holders' want
 | 2.4 | **Each holder's voice**: SNARE (silent, never looks at you), SURGE (loud, sparks), GRAFT (gleeful, "improve" your followers): a few sample lines each, then their walk-up, challenge, win and lose lines | Approve or change |
 | 2.5 | **The class hand-over scene** for each holder (the beaten holder becomes your ally and scout) | The lines |
 | 2.6 | **The rivals' insults** to each other | The lines |
-| 2.8 | **The PROCESSOR GENE quest line** (the owner, 2026-12-07, decided as a beat): clean, discontinued cards brought up from The Underground → a very high-level Circuit battle won → 1 vial of PROCESSOR GENE, which lets a follower evolve past its first evolution | The open points, `OPEN-QUESTIONS.md` §2-gene (the second evolution's forms and rules belong with `FOLLOWER-PROGRESSION.md`) |
+| 2.8 | **The PROCESSOR GENE quest line** (the owner, 2026-12-07, decided as a beat): clean, discontinued cards brought up from The Underground → a very high-level Circuit battle won → 1 vial of PROCESSOR GENE, which lets a follower evolve past its first evolution, and a key upstairs to the HIGH ROLLERS CLUB | The open points, `OPEN-QUESTIONS.md` §2-gene (the second evolution's forms and rules belong with `FOLLOWER-PROGRESSION.md`) |
 | 2.7 | **The levee and FLOOD as a quest**: where the levee is, which follower you leave, how you come back for it | The quest's steps (the numbers stay with the battle work) |
 
 Not in this track (they belong to the battle work): the tricks' numbers, FLOOD's damage, the bet's stake size.
