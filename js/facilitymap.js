@@ -689,7 +689,7 @@ const FACILITY_MAP = {
     // STATIONS: a piece of furniture the player can USE (docs/TUTORIAL.md, phase 4). `prop` is the id of a prop above and `kind` a row of STATION_KINDS in js/stations.js (what it does, who may use it). Each class has one in the
     // rooms it works in: the Armory's locker and the Security Room's console for the Gunslinger, the console in Teleport Room 1 for the Technomancer, a test chamber in the lab for the Mutator.
     stations: [
-        ...(typeof SEWER_DUNGEON_MAP !== "undefined" && SEWER_DUNGEON_ON && SEWER_DUNGEON_MAP.stations ? SEWER_DUNGEON_MAP.stations : []),   // THE UNDERGROUND's water controls (js/sewerdungeonmap.js; js/stations.js water_control)
+        ...(typeof SEWER_DUNGEON_MAP !== "undefined" && SEWER_DUNGEON_ON && SEWER_DUNGEON_MAP.stations ? SEWER_DUNGEON_MAP.stations : []),   // THE UNDERGROUND's stations (js/sewerdungeonmap.js): none since 2026-12-07, its water controls taken out (docs/SEWER-DUNGEON.md §7)
         { id: "st_armory_locker", room: "armory", prop: "armory_locker_b", kind: "weapon_locker" },
         { id: "st_security_console", room: "security_room", prop: "sec_desk", kind: "cctv" },
         { id: "st_tune_bench", room: "teleport_room_1", prop: "console_2", kind: "tune_bench" },

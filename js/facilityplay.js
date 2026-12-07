@@ -949,16 +949,15 @@ function undergroundPlace() {
     _fp.zoneRoom = "sd_west_entrance"; return true;
 }
 // the game's start (facilityPlayStart): the water as it is found, before a saved game's is put back (js/facilitysave.js)
-function sewerDungeonStart(F) { if (!undergroundOn()) return false; _fp.sdShut = {}; _fp.sdDrained = false; _fp.sdWet = {}; _fp.ugUsed = 0; return true; }
+function sewerDungeonStart(F) { if (!undergroundOn()) return false; _fp.sdShut = {}; _fp.sdDrained = false; _fp.sdWet = {}; return true; }
 
 // THE TWO WATER LEVELS (SEWER-DUNGEON.md §3 and §6): HIGH, the water up, as it is found ("Open, water up"); LOW, the water gone and its bed floor to walk on ("Empty: walk the bed"). Each culvert's
-// door sets the level of the water it feeds (SEWER_CULVERTS: open, HIGH; shut, LOW); the pool room's drain lets its water out too (SEWER_DRAIN). They are THE WATER CONTROLS (the owner, 2026-11-22:
-// the cutoff valves "that's the panels that we're talking about"), and each change of level at one costs A TECHNOMANCER CHARGE (the owner, 2026-11-21: "the mech spends one of its 3 environmental
-// charges at a water control"): the Technomancer with the spider mech built (js/classes.js classHas("mech")), 3 charges a visit (UNDERGROUND.charges). A control is a station (js/stations.js
-// water_control, on its switch: walk up and press E, or tap it), which says why not when it cannot. THE RESET (§3: "The dungeon resets on each return (water level ...)"): coming down from the arena
-// finds the water HIGH again and the mech's 3 charges back (undergroundArrive). Kept in the save as it stands (js/facilitysave.js, `underground`). Provisional, the agent's reading: a level for each
-// culvert's water, not one for the whole place; a charge for opening as for shutting; the charges a visit's; the drain's pool comes back with the reset.
-const UNDERGROUND = { charges: 3 };
+// door sets the level of the water it feeds (SEWER_CULVERTS: open, HIGH; shut, LOW); the pool room's drain lets its water out too (SEWER_DRAIN). THE PLAYER CANNOT CHANGE THE WATER (the owner,
+// 2026-12-07: "only have it to where you change the water level [during] a scripted fight"): no station or class does; the switches and valves are scenery, and the water stays as it is found, HIGH.
+// What follows is the machinery the FLOOD story will use (docs/FACILITY-CIRCUIT.md §0: a follower posted at a valve, the FLOOD trick card; not built): sewerDungeonCulvertToggle, sewerDungeonDrain,
+// undergroundWaterLevel. (The water controls of the first build, a Technomancer's spider mech spending one of 3 charges a change, were taken out the same day: "the whole Technomancer thing is a
+// throwaway piece of game dynamic".) THE RESET (§3: "The dungeon resets on each return (water level ...)"): coming down from the arena finds the water HIGH again (undergroundArrive). Kept in the
+// save as it stands (js/facilitysave.js, `underground`).
 const SEWER_DRAIN = { solids: ["sd_low_drain_water", "sd_drain_pool_water"], rooms: ["sd_low_drain", "sd_drain_pool"], valve: "sd_valve_drain", also: ["sd_floor_drain_1", "sd_floor_drain_2"] };
 const SEWER_CULVERTS = [{ id: "sd_culvert_north", sw: "sd_valve_north", name: "THE CENTRAL CHANNEL", waters: ["sd_central_channel_water", "sd_junction_nest_water"] },
     { id: "sd_culvert_west", sw: "sd_valve_west", name: "THE WEST CHANNEL", waters: ["sd_west_channel_water", "sd_west_channel2_water", "sd_west_channel3_water"] },
@@ -971,7 +970,6 @@ function sewerDungeonCulvertShut(id) { return !!(_fp && _fp.sdShut && _fp.sdShut
 function sewerDungeonWaterLow(waterId) { return (sewerDungeonDrained() && SEWER_DRAIN.solids.indexOf(waterId) >= 0) || SEWER_CULVERTS.some(c => c.waters.indexOf(waterId) >= 0 && sewerDungeonCulvertShut(c.id)); }
 // the level of a culvert's water: "high" or "low"
 function undergroundWaterLevel(culvertId) { const c = SEWER_CULVERTS.find(q => q.id === culvertId); return c && c.waters.every(w => sewerDungeonWaterLow(w)) ? "low" : "high"; }
-function undergroundCharges() { return Math.max(0, UNDERGROUND.charges - ((_fp && _fp.ugUsed) | 0)); }
 // a body of water and what goes with it (the floor drains in the pool's bed), its floor there (low) or not (high); the 2D's picture of that water taken out or put back (stashed under `key`)
 function _sdWaterSet(key, ids, low) {
     if (!_fp || !_fp.F) return;
@@ -980,7 +978,7 @@ function _sdWaterSet(key, ids, low) {
     if (low && _fp.items && !_fp.sdWet[key]) { _fp.sdWet[key] = _fp.items.filter(it => it.fp === "sewer" && it.what === "water" && rooms.indexOf(it.room) >= 0); _fp.items = _fp.items.filter(it => _fp.sdWet[key].indexOf(it) < 0); }
     else if (!low && _fp.items && _fp.sdWet[key]) { _fp.items = _fp.items.concat(_fp.sdWet[key]); _fp.sdWet[key] = null; }
 }
-// a culvert's door shut (LOW) or opened (HIGH), no charge asked (the reset, the save; the station spends it). The pool's water, drained at its valve, stays gone while the drain holds it.
+// a culvert's door shut (LOW) or opened (HIGH) (the reset, the save; later the FLOOD story). The pool's water, drained at its valve, stays gone while the drain holds it.
 function _sdCulvertSet(c, shut) {
     if (!_fp) return false; if (!_fp.sdShut) _fp.sdShut = {}; if (!!_fp.sdShut[c.id] === !!shut) return false; _fp.sdShut[c.id] = !!shut;
     if (typeof facilityPropStateSet === "function") facilityPropStateSet(c.sw, shut ? "thrown" : "up");
@@ -996,41 +994,20 @@ function sewerDungeonDrain() {
 }
 function _sdDrainUndo() { if (!_fp || !_fp.sdDrained) return; _fp.sdDrained = false; const c = SEWER_CULVERTS.find(q => q.id === "sd_culvert_drain"); _sdWaterSet("drain", SEWER_DRAIN.solids.concat(SEWER_DRAIN.also), false); if (c && sewerDungeonCulvertShut(c.id)) _sdWaterSet(c.id, c.waters.concat(c.also || []), true); }
 // the water as it is found: every culvert open, the pool full
-function undergroundReset() { if (!undergroundOn()) return false; _sdDrainUndo(); for (const c of SEWER_CULVERTS) _sdCulvertSet(c, false); _fp.ugUsed = 0; return true; }
-// THE RESET ON EACH RETURN: coming down from the arena (js/facilityportals.js _pMove), the water is HIGH again and the mech's charges back; and the place's name, once a visit
+function undergroundReset() { if (!undergroundOn()) return false; _sdDrainUndo(); for (const c of SEWER_CULVERTS) _sdCulvertSet(c, false); return true; }
+// THE RESET ON EACH RETURN: coming down from the arena (js/facilityportals.js _pMove), the water is HIGH again; and the place's name, once a visit
 function undergroundArrive(dest) {
     if (!dest || dest.id !== "portal_underground_arena" || !undergroundOn()) return false;
     undergroundReset();
     if (typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas) floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 150, text: "THE UNDERGROUND", color: "#9fd8ff", size: 26, life: 150, vy: -0.08 });
     return true;
 }
-// THE WATER CONTROLS as stations (js/stations.js STATION_KINDS.water_control): the switch's culvert (or the drain), what it would do, whether it can
-function _ugControl(s) { const prop = s && s.prop; return prop === SEWER_DRAIN.valve ? { drain: true } : SEWER_CULVERTS.find(c => c.sw === prop) || null; }
-function undergroundControlVerb(s) {
-    const c = _ugControl(s), n = " · MECH CHARGE " + undergroundCharges() + "/" + UNDERGROUND.charges; if (!c) return "WATER CONTROL";
-    if (c.drain) return "DRAIN THE POOL" + n;
-    return (sewerDungeonCulvertShut(c.id) ? "OPEN THE CULVERT: " + c.name + " FILLS" : "CLOSE THE CULVERT: " + c.name + " EMPTIES") + n;
-}
-function undergroundControlCan(s) {
-    const c = _ugControl(s); if (!c || !undergroundOn()) return { ok: false, why: "NOTHING HERE" };
-    if (c.drain) { if (sewerDungeonDrained()) return { ok: false, why: "THE POOL IS DRAINED", done: true }; if (sewerDungeonCulvertShut("sd_culvert_drain")) return { ok: false, why: "THE POOL IS EMPTY: ITS CULVERT IS SHUT" }; }
-    if (!(typeof classHas === "function" && classHas("mech"))) return { ok: false, why: typeof playerClassKey !== "undefined" && playerClassKey === "technomancer" ? "IT TAKES THE SPIDER MECH'S CHARGE · BUILD THE MECH FIRST" : "IT TAKES A CHARGE OF A TECHNOMANCER'S SPIDER MECH" };
-    if (!undergroundCharges()) return { ok: false, why: "THE MECH HAS NO CHARGE LEFT · ITS " + UNDERGROUND.charges + " COME BACK EACH TIME YOU COME DOWN" };
-    return { ok: true };
-}
-function undergroundControlUse(s) {
-    const can = undergroundControlCan(s); if (!can.ok) return can;
-    const c = _ugControl(s), did = c.drain ? sewerDungeonDrain() : sewerDungeonCulvertToggle(c.id); if (!did) return { ok: false, why: "NOTHING HAPPENS" };
-    _fp.ugUsed = ((_fp.ugUsed | 0) + 1); const left = " · MECH CHARGES " + undergroundCharges() + "/" + UNDERGROUND.charges;
-    return { ok: true, msg: (c.drain ? "THE POOL DRAINS · ITS BED IS OPEN" : sewerDungeonCulvertShut(c.id) ? "WATER LOW · " + c.name + "'S BED IS OPEN" : "WATER HIGH · " + c.name + " FILLS AGAIN") + left };
-}
-// THE SAVE (js/facilitysave.js): the water as it stands and the charges spent; a game saved before has none (the water as it is found, the charges whole)
-function undergroundSnapshot() { if (!undergroundOn()) return undefined; return { shut: SEWER_CULVERTS.filter(c => sewerDungeonCulvertShut(c.id)).map(c => c.id), drained: sewerDungeonDrained() ? 1 : 0, used: (_fp.ugUsed | 0) }; }
+// THE SAVE (js/facilitysave.js): the water as it stands; a game saved before has none (the water as it is found). A save's `used` (the mech charges of the first build) is ignored.
+function undergroundSnapshot() { if (!undergroundOn()) return undefined; return { shut: SEWER_CULVERTS.filter(c => sewerDungeonCulvertShut(c.id)).map(c => c.id), drained: sewerDungeonDrained() ? 1 : 0 }; }
 function undergroundRestore(d) {
     if (!undergroundOn()) return false; undergroundReset(); if (!d || typeof d !== "object") return false;
     if (d.drained === 1 || d.drained === true) sewerDungeonDrain();
     for (const id of Array.isArray(d.shut) ? d.shut : []) { const c = SEWER_CULVERTS.find(q => q.id === id); if (c) _sdCulvertSet(c, true); }
-    _fp.ugUsed = Number.isFinite(d.used) ? Math.max(0, Math.min(UNDERGROUND.charges, Math.floor(d.used))) : 0;
     return true;
 }
 // A GAME SAVED STANDING IN THE OLD SEWERS (they are gone: js/facilitygrow.js undergroundApply keeps where they lay): put by the way down, in the arena in front of the culvert. Null when the spot is not theirs.

@@ -54,7 +54,7 @@ function facilitySaveCollect() {
         serum: typeof serumSnapshot === "function" ? serumSnapshot() : null,           // the Mutator's laboratory: what it holds and how far through its round (js/serum.js)
         mxp: typeof mutatorXp !== "undefined" ? mutatorXp : 0,                          // the Mutator's experiment points: its level (js/mutator.js)
         launchers: typeof techLaunchersSnapshot === "function" ? techLaunchersSnapshot() : [],   // the launcher sites a Kinetic Launcher has been set up at, for good (js/techabilities.js)
-        underground: typeof undergroundSnapshot === "function" ? undergroundSnapshot() : undefined,   // THE UNDERGROUND's water: the culverts shut (LOW), the pool drained, the mech's charges spent this visit (js/facilityplay.js)
+        underground: typeof undergroundSnapshot === "function" ? undergroundSnapshot() : undefined,   // THE UNDERGROUND's water: the culverts shut (LOW), the pool drained (js/facilityplay.js; an old save's mech charges spent, `used`, are ignored)
         pipes: typeof facilityPortalsSnapshot === "function" ? facilityPortalsSnapshot() : [],   // the shut doorways opened from inside (the Sewers' drain pipe: js/facilityportals.js)
         bridges: typeof techBridgesSnapshot === "function" ? techBridgesSnapshot() : [],     // the ice bridges standing, each with its technician (js/techabilities.js)
         climbs: typeof techClimbsSnapshot === "function" ? techClimbsSnapshot() : [],       // REEF's climbs standing, each with its coral crab (js/techabilities.js; a game saved before has none)

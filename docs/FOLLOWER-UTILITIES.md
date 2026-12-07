@@ -22,8 +22,8 @@ The experience: every way of changing or getting around the map is read on the s
 
 ### 3.1 Utility charges and battery packs — approved direction (2026-11-20)
 - Each follower that has a utility gets **one utility charge per dungeon**; spent, it does not come back in that dungeon.
-- The Technomancer's mech has **3 charges per dungeon**, shared by its environmental abilities (each ability's cost open).
-- A **battery pack** found in the dungeon restores the mech's 3 charges **and** every spent follower charge. (Carried, the owner 2026-11-21, `SEWER-PROPS.md` Q3; whether it works on pickup or when the player chooses is open.)
+- The Technomancer's mech has **3 charges per dungeon**, shared by its environmental abilities (each ability's cost open). *Superseded 2026-12-07 (the owner: "the whole Technomancer thing is a throwaway piece of game dynamic"; asked the scope, "Mech charges everywhere"): the mech's environmental charges are not a mechanic of the game (`OPEN-QUESTIONS.md`; the water controls that used them taken out, `SEWER-DUNGEON.md` §7).*
+- A **battery pack** found in the dungeon restores the mech's 3 charges **and** every spent follower charge. *(The mech's part superseded 2026-12-07, above.)* (Carried, the owner 2026-11-21, `SEWER-PROPS.md` Q3; whether it works on pickup or when the player chooses is open.)
 - Open (Notion): whether a charge is spent on activation or on success; how charges are shown; per follower or per slot; how many battery packs and where.
 
 ### 3.2 Environmental actions cost energy cards — proposed (Notion: "PROPOSED DESIGN DIRECTION")

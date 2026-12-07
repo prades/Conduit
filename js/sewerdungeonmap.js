@@ -289,10 +289,7 @@ const SEWER_DUNGEON_MAP = {
         {"id":"sd_floor_drain_2","room":"sd_drain_pool","shape":"rect","rect":[1490,650,1510,670],"status":"placed","kind":"floor_drain","note":"a floor drain in the pool's bed"}
     ],
     stations: [
-        {"id":"st_sd_valve_north","room":"sd_central_walk_w","prop":"sd_valve_north","kind":"water_control"},
-        {"id":"st_sd_valve_west","room":"sd_west_walk_n","prop":"sd_valve_west","kind":"water_control"},
-        {"id":"st_sd_valve_pool","room":"sd_drain_walk","prop":"sd_valve_pool","kind":"water_control"},
-        {"id":"st_sd_valve_drain","room":"sd_drain_walk","prop":"sd_valve_drain","kind":"water_control"}
+
     ],
     floors: [
         {"room":"sd_west_channel","style":"concrete","colour":"#59626a"},

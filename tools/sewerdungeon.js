@@ -119,9 +119,9 @@ function build() {
   decor.push({ id: P + 'arena_door', room: P + 'west_entrance', kind: 'portal_door', a: [10, 290], b: [10, 330], colour: '#c08aff', culvert: true, portal: 'portal_underground_arena' },
     { id: P + 'subway_door', room: P + 'subway_exit', kind: 'portal_door', a: [400, 1190], b: [440, 1190], colour: '#ffcc33', portal: 'portal_underground_subway' });
   connections.push({ id: 'conn_underground_arena', rooms: ['arena', P + 'west_entrance'], portal: 'portal_underground_arena' }, { id: 'conn_underground_subway', rooms: [P + 'subway_exit', 'subway_platform'], portal: 'portal_underground_subway' });
-  // THE WATER CONTROLS (the owner, 2026-11-22: the cutoff valves "that's the panels that we're talking about"): each culvert's switch and the pool room's drain is a station (js/stations.js
-  // water_control): walk up and press E, or tap it; a Technomancer's mech spends a charge there to change the water's level (js/facilityplay.js)
-  const stations = VALVES.filter(v => v.kind === 'sluice_switch' || v.kind === 'sluice_switch_turned' || v.kind === 'drain_valve_turned').map(v => ({ id: 'st_' + P + v.id, room: P + v.room, prop: P + v.id, kind: 'water_control' }));
+  // NO WATER CONTROLS (the owner, 2026-12-07: "only have it to where you change the water level [during] a scripted fight"): the switches and the drain's valve are scenery; the water
+  // changes only by the FLOOD story (docs/FACILITY-CIRCUIT.md §0, not built). The water controls of 2026-12-07's first build (a Technomancer's mech charge a change) are gone.
+  const stations = [];
   const levels = [{ id: BOWL_LV, label: 'sewer bowl', height: +(BASE - STEP - BOWL_DEEP).toFixed(2) }].concat([0, 1, 2].map(l => ({ id: WATER_LV(l), label: 'sewer channel ' + l, height: +(BASE + l * STEP - DEEP).toFixed(2) })).concat([-2, -1, 0, 1, 2, 3].map(l => ({ id: LV(l), label: 'sewer ' + l, height: +(BASE + l * STEP).toFixed(2) }))));
   return { levels, rooms, interiors, portals, openings, connections, ramps, props, stations, floors, decor };
 }
