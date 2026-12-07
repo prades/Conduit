@@ -89,8 +89,8 @@ const SAMPLES = {
 
     group('THE TACTIC CARDS ON THE FACE (docs/CARD-READABILITY.md §9 step 2, build 2026-11-17iu)');
     const REAL = {}; for (const [id, m] of J(`tacticIds().map(id => [id, tacticFaceModel(id)])`)) REAL['t-' + id] = m;
-    check('every tactic card a run can own (58 with BLOCK) has its face: a type, the words in the face\'s markup, a target and a shape the face draws; WHO said once; its symbol', () => {
-        const ids = Object.keys(REAL); same(ids.length, 58, 'how many');
+    check('every tactic card a run can own (65 with BLOCK; the seven RESONANCE cards, 2026-12-07) has its face: a type, the words in the face\'s markup, a target and a shape the face draws; WHO said once; its symbol', () => {
+        const ids = Object.keys(REAL); same(ids.length, 65, 'how many');
         const shapes = J('Object.keys(CARD_FACE_SHAPES)'), bad = [];
         for (const k of ids) { const m = REAL[k]; if (!m.type || !m.fx || !m.target || shapes.indexOf(m.shape) < 0 || !m.who || !m.sym || !(m.rarity >= 1)) bad.push(k); }
         same(bad.join(), '', 'cards missing a part of the face');
@@ -151,7 +151,7 @@ const SAMPLES = {
             ok(R, 'the page did not report'); const bad = Object.keys(SAMPLES).filter(k => !R[k] || R[k].bad.length).map(k => k + ': ' + (R[k] ? R[k].bad.join(', ') : 'missing'));
             same(bad.join(' / '), '', 'cards that do not fit');
         });
-        check('every tactic card a run can own (58 with BLOCK), drawn from its own model (tacticFaceModel): 225 x 315, nothing outside it, its name, who, target and band whole, its effect whole in three lines at most', () => {
+        check('every tactic card a run can own (65 with BLOCK; the seven RESONANCE cards, 2026-12-07), drawn from its own model (tacticFaceModel): 225 x 315, nothing outside it, its name, who, target and band whole, its effect whole in three lines at most', () => {
             ok(R, 'the page did not report'); const bad = Object.keys(REAL).filter(k => !R[k] || R[k].bad.length).map(k => k + ': ' + (R[k] ? R[k].bad.join(', ') : 'missing'));
             same(bad.join(' / '), '', 'tactic cards that do not fit');
         });
