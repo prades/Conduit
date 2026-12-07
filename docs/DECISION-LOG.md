@@ -4522,7 +4522,7 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Decision (the owner's, question boxes): "Primary 15%, Ultimate 25%"; "Same basic chance as all" (the SUNDEW's and the FROST MAW's go). ROTTEN DECOY: "Yes, as built" (20% of the Rotshard's health, standing until broken; build `2026-11-17ie`).
 - Open: the four non-attack Secondaries, "Each one separately, I'll explain".
 - Affected: `js/cardbattle.js` (`CARD_BATTLE.chances`, `cardBattleStatusOk`, `_cbUltOdds`), `js/combat.js` (`primaryStatusOdds`), `js/cardults.js` (`_cuMark`: a field shares its cast's rolls), `js/cardshapes.js` (the basic card's words), `tools/catalog.js`; the robots' forms (`FACILITY-CIRCUIT.md` §4).
-- Status: **Implemented** in build `2026-11-17im`, in the card battles only (`INSTINCT-BATTLES.md` §9.23 item 10); the real-time fights keep their odds. The agent's readings: an Ultimate rolls once for each enemy for the cast; its pushes are not rolled.
+- Status: **Implemented** in build `2026-11-17io`, in the card battles only (`INSTINCT-BATTLES.md` §9.23 item 10); the real-time fights keep their odds. The agent's readings: an Ultimate rolls once for each enemy for the cast; its pushes are not rolled.
 
 ## DECISION: The four non-attack Secondaries (2026-12-06, recorded on branch `claude/zen-cerf-3m8mq5`; built in `2026-11-17if`)
 - Decision (the owner's, question boxes): SEEDFALL "Keep it a heal"; SWEET SCENT's full-stockpile heal "Keep the heal"; SHELL GUARD "Pulls enemies, moderate damage", then "Pull + hurt + brace" (a spread hit and a pull, its brace kept, no lure); CAPACITOR DISCHARGE "Remove charge rule" (a spread on its chain in a card battle, no charges stored, its recharge its own wind-up).
@@ -4539,3 +4539,4 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - **Supersedes** the Gunslinger's six of 2026-12-04 (`INSTINCT-BATTLES.md` §5d, struck through) and their build in `2026-11-17gg`.
 - Affected: `js/cubeoptions.js`, `js/helpers.js`, `js/combat.js`, `js/cardbattle.js`; `INSTINCT-BATTLES.md` §5d-G, §9.25; `PLAYER-CLASSES.md`; `CHANGELOG.md`.
 - Status: Implemented and verified by `tests/cardbattle.js`; not playtested, not seen on an iPad.
+- Later the same day (build `2026-11-17ii`): the class screen's line, "Luck, nerve and a stacked deck." (the agent's offer; the owner: "Looks good"), in place of the Gunslinger's "Weapons, ammunition and tactical gear."

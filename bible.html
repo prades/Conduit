@@ -991,7 +991,7 @@
   <div class="open"><b>Open / not built</b><ul><li>The respec (docs/PLAYER-CLASSES.md §8.2) is not built; §8.1's switch “at the Crystal” became the pack's.</li><li>“The Gambler's gear objective overflows the objective plate” (docs/BRIEF-REPORT.md:112; not re-checked).</li></ul></div>
 
   <h3 id="player-gunslinger">Gambler</h3>
-  <p><i>Weapons, ammunition and tactical gear.</i> The only class with a weapon: the <b>machine gun</b>, the one weapon in the game since build <code>2026-11-17at</code> (<a href="#player-weapons">the weapon</a>). Until it has been to the locker, a Gambler carries none.</p>
+  <p><i>Luck, nerve and a stacked deck.</i> The only class with a weapon: the <b>machine gun</b>, the one weapon in the game since build <code>2026-11-17at</code> (<a href="#player-weapons">the weapon</a>). Until it has been to the locker, a Gambler carries none.</p>
   <ul>
     <li><b>The machine gun</b>, taken once from the Armory's weapon locker (equipped, plus 4 ammo packs), is the Gambler's alone. In hand it is drawn on you: carried low, raised level when armed, firing frames after each shot, turned to the lock.</li>
     <li><b>CCTV sweeps</b> (the Security console) mark every hostile in the facility for 1500 frames (25 s), with arrows to those off screen.</li>
@@ -3577,11 +3577,7 @@
   </div></details>
 
   <h3 id="tech-build">The build stamp and the address flags</h3>
-<<<<<<< HEAD
-  <p>The build is <code><span class="n" data-k="BUILD_VERSION">2026-11-17im</span></code> (a date and a letter). <code>BUILD_VERSION</code>, the page's <code>window.__PAGE_BUILD</code> and the <code>?v=</code> on every script tag must be the same string, and every picture's address carries <code>?v=</code> and a fingerprint of that picture (since build <code>2026-11-11c</code>: <code>imgSrc</code>, <code>js/imgmap.js</code>, made by <code>node tools/images.js</code>, which the stamp runs), so a new deploy fetches only the pictures that changed; the game loads each as its lossless WebP copy, the same pixels as the baked PNG, where that is smaller (all but BUNKER BLOOM's old sheet). The three are changed together; <code>tests/boot.js</code> checks that they agree. Players open <code>play.html</code> (since build <code>2026-11-11b</code>): the same page, its scripts as one file, <code>dist/conduit.js</code>, made by <code>node tools/bundle.js</code> (the stamp runs it); over the web <code>game.html</code> sends a visitor there, except with <code>?dev</code>.</p>
-=======
-  <p>The build is <code><span class="n" data-k="BUILD_VERSION">2026-11-17im</span></code> (a date and a letter). <code>BUILD_VERSION</code>, the page's <code>window.__PAGE_BUILD</code> and the <code>?v=</code> on every script tag must be the same string, and every picture's address carries <code>?v=</code> and a fingerprint of that picture (since build <code>2026-11-11c</code>: <code>imgSrc</code>, <code>js/imgmap.js</code>, made by <code>node tools/images.js</code>, which the stamp runs), so a new deploy fetches only the pictures that changed; the game loads each as its lossless WebP copy, the same pixels as the baked PNG, where that is smaller (all but BUNKER BLOOM's old sheet). The three are changed together; <code>tests/boot.js</code> checks that they agree. Players open <code>play.html</code> (since build <code>2026-11-11b</code>): the same page, its scripts as one file, <code>dist/conduit.js</code>, made by <code>node tools/bundle.js</code> (the stamp runs it); over the web <code>game.html</code> sends a visitor there, except with <code>?dev</code>.</p>
->>>>>>> origin/main
+  <p>The build is <code><span class="n" data-k="BUILD_VERSION">2026-11-17io</span></code> (a date and a letter). <code>BUILD_VERSION</code>, the page's <code>window.__PAGE_BUILD</code> and the <code>?v=</code> on every script tag must be the same string, and every picture's address carries <code>?v=</code> and a fingerprint of that picture (since build <code>2026-11-11c</code>: <code>imgSrc</code>, <code>js/imgmap.js</code>, made by <code>node tools/images.js</code>, which the stamp runs), so a new deploy fetches only the pictures that changed; the game loads each as its lossless WebP copy, the same pixels as the baked PNG, where that is smaller (all but BUNKER BLOOM's old sheet). The three are changed together; <code>tests/boot.js</code> checks that they agree. Players open <code>play.html</code> (since build <code>2026-11-11b</code>): the same page, its scripts as one file, <code>dist/conduit.js</code>, made by <code>node tools/bundle.js</code> (the stamp runs it); over the web <code>game.html</code> sends a visitor there, except with <code>?dev</code>.</p>
   <ul>
     <li><b>Address flags</b>: <code>?attract</code> (the website's background, below); <code>?power=on</code> (every room lit); <code>?class=&lt;id&gt;</code> (start as a class, for development). NEW GAME strips the stale <code>classic</code> and <code>facilityplay</code> flags.</li>
     <li><b>The inspection map</b> (the dock's MAP): an isometric overlay of the authored map with its own camera (drag to pan, wheel or pinch to zoom, FIT, +, −) that draws each room's outline, name and level, and ✕ CLOSE (<a href="#world-map">part 03</a>).</li>
@@ -3803,11 +3799,7 @@
   </main>
 </div>
 
-<<<<<<< HEAD
-<footer>Conduit · the game bible · written against build 2026-11-17ij (17 November 2026) · <a href="index.html">Dragonlord</a> · <a href="game.html">play Conduit</a> · the build reports this page was written from are in the repository's <code>docs/</code></footer>
-=======
-<footer>Conduit · the game bible · written against build 2026-11-17im (17 November 2026) · <a href="index.html">Dragonlord</a> · <a href="game.html">play Conduit</a> · the build reports this page was written from are in the repository's <code>docs/</code></footer>
->>>>>>> origin/main
+<footer>Conduit · the game bible · written against build 2026-11-17io (17 November 2026) · <a href="index.html">Dragonlord</a> · <a href="game.html">play Conduit</a> · the build reports this page was written from are in the repository's <code>docs/</code></footer>
 
 <script>
 // each number read from the code says where it comes from; the contents light the part in view; on a narrow screen the contents start folded

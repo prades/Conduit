@@ -8,7 +8,7 @@
 //   skills                         what the class can do that the others cannot (the tutorial's design rules read these, never the class's name)
 // Restrictions are configurable in CLASS_RULES: any class may CARRY another class's gear, but may not USE it (a flare in a Mutator's pack is a flare they cannot light). A rule, not an accident: change the rule, not the items.
 const CLASSES = {
-    gunslinger: { id: "gunslinger", name: "GAMBLER", colour: "#ffb347", tagline: "Weapons, ammunition and tactical gear.",
+    gunslinger: { id: "gunslinger", name: "GAMBLER", colour: "#ffb347", tagline: "Luck, nerve and a stacked deck.",
         blurb: ["Finds weapons, ammunition and tactical equipment.", "Fights from the Security Room and the Armory.", "Cannot use the Technomancer's tech or the Mutator's samples."],
         rooms: ["armory", "security_room"], startKit: [["flare", 1]], skills: ["tactical"] },
     technomancer: { id: "technomancer", name: "TECHNOMANCER", colour: "#31e8ff", tagline: "Electrical infrastructure and technology.",
