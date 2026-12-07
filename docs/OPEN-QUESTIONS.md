@@ -724,6 +724,20 @@ Nothing market-related is open: the eight questions above were all answered. (Wh
 7. ~~**The +10%:** give a follower with no element +10% on its basic attack for each NEUTRAL kept on it, or leave it?~~ **Approved** ("All all approved") and built in `2026-11-17je`: each NEUTRAL kept on it, +10% to its basic hit.
 8. **FITS MY DECK** (§9.27): a deck's element is read from its element cards; NEUTRAL is left out of that count, so a deck of only NEUTRAL has no element. Keep? *(The owner, 2026-12-07: "Not now": left as built.)*
 
+### 2-speed. Both sides plan, then speed plays the round out (the owner, 2026-12-07; `INSTINCT-BATTLES.md` §9.29). Implemented on the branch after `2026-11-17jg`, not stamped; the agent's readings, provisional
+1. **"It misses" superseded?** The first answer said an attack whose target moved out of reach misses; the later one, "It's an attack if able and a movement if not". Built as the later: it walks toward it, the attack not made, its energy back. Confirm.
+2. **What counts as "moved":** any change of hex since the play-out began (its own MOVE, a push or pull, a swap), stepping *toward* the attacker too. A target moved by your own card while you planned (UNDERTOW, SWAP) does not count (the play-out had not begun). Keep?
+3. **The order:** by the lasting pace (base × form, the roster's FAST/NORMAL/SLOW), fixed as the play-out begins; SLOWED and a haste do not change it (§9.29's one question still open). Should a slow put it later, a haste earlier?
+4. **ACT TWICE** (QUICK STEP, ADRENALINE, DOUBLE TIME): both orders at the follower's one slot, one after the other. Or a second slot, later?
+5. **An attack that walks instead** gives its energy back (the attack was not made), and its MODIFY cards wait on it till the round ends (then go, as any not struck with). Keep, or should the MODIFY cards come back too?
+6. **An Ultimate out of its reach or sight** at its slot walks toward its target, its energy back (an Ultimate cannot walk first otherwise, §11.17). Keep?
+7. **The planned square** (§9.2): a MOVE onto a hex an ally was to leave, played before that ally (it is faster), is refused (`THAT HEX IS TAKEN`) and the follower stays. Keep, or let it wait for the hex?
+8. **A follower stunned after it was ordered** (by a faster enemy) loses its turn, its energy back. Keep?
+9. **The 75% for every attack aimed at one target**, an Ultimate's too, and an enemy's bite; the enemies' specials (LEAP STRIKE, GROUND SLAM, CALL FOR BACKUP) hit as they go off, no roll. A Technician's attack: its own reach, the same 75% (the owner's "provisionally" a Mage's). Keep?
+10. **Statuses:** a fighter's own (a stun, a slow, a burn's tick) count a turn right after its slot, so one put on it after it acted costs its next; the rest at the round's end. Keep?
+11. **The enemies' plan:** whom they go for and whether they block, picked as the round begins (before your cards); a lure or BAIT you place outranks it, SMOKE STEP hides from it; HOUSE EDGE, played while you plan, still lowers their block odds (the roll is read against the odds at END TURN). Keep?
+12. **The strip** along the bottom while the round plays out (yours teal, theirs red, the one acting lit, `· BLOCKS` on a blocker) and the log's lines (`BY SPEED · ...`, `A TIE · A COIN FLIP · MAGE FIRST`, `... MISSES (IT MOVED)`): words and look the agent's ("Will make it pretty later").
+
 ### 2-trick. Trick cards (the owner's idea, 2026-12-06; `FACILITY-CIRCUIT.md` §0, The Underground, TRICK CARDS): noted, not designed
 1. **Where:** which junctions take a follower (the water valve is the owner's example); only in The Underground's sewer map, or upstairs too?
 2. **Which tricks,** and what each costs in Instinct (0 to 3); is each junction's trick its own, or does it depend on the follower left there (its element, its class)?
