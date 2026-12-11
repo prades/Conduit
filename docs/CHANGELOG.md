@@ -2,6 +2,13 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
+## 2026-12-11
+
+### Build `2026-11-17jl` · branch `claude/friendly-thompson-w581x0` (over main's `jk`) · the Circuit tutorial's quest box gives both ways to evolve
+- **Why:** after `ji` (the owner, 2026-12-07: "You don't need to do that. You can run to the shop and buy a pack and then involve [evolve] your follower that way"), the quest box at the evolve beat still said only to feed the Crystal's card.
+- **What changes** (`?hexfloor` only; `js/circuittutorial.js`): the quest box reads **FEED IT THE CRYSTAL'S CARD, OR A CARD FROM A PACK.**, its hint **TAP FEED IT, OR BUY A PACK AT THE CARD SHOP.** (the agent's words, provisional). Also, in `FACILITY-CIRCUIT.md` §0, the Fire Carrier's place brought up to date: the Server Room since `2026-11-17hl`, not the Main Hallway.
+- **Verified:** `tests/circuittutorial.js` (the quest box's words, and the shop named as the game names it, `STATION_KINDS.card_shop`), `tests/bundle.js`. **Not seen on an iPad.**
+
 ## 2026-12-07
 
 ### Build `2026-11-17jk` · branch `claude/start-game-project-HSh7Z` (over main's `jh`, then `ji`) · BOTH SIDES PLAN, THEN SPEED PLAYS THE ROUND OUT

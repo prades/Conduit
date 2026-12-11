@@ -107,12 +107,13 @@ function toPick(G, rnd) {
         same(JSON.stringify([r.beat, r.n, r.mine, r.squad, r.level, r.evolved, r.hp]), '["evolve",1,true,true,8,null,true]', 'the beat, yours, level, form, health');
         same(JSON.stringify([r.show, r.gone, r.held]), '[0,0,false]', 'the ones on show, the other two left in the world, the AI holding yours');
     });
-    check('the approved lines word for word (the owner: "Yes lines good"), then FEED IT with its card in the Crystal\'s box; the quest box; the save holds the beat, the card and who picked you', () => {
-        const r = G.J(`(function(){ const F = [_dlgCur].concat(_dlgQueue).find(l => l && l.key === 'ctut:feed'); return { lines: __ctLines(), ch: F && F.choices.map(c => c.label + '|' + c.sub), hold: F && F.hold, obj: objectiveCurrent().key, save: facilitySaveCollect().ctut, el: circuitTutorialSave().el,
+    check('the approved lines word for word (the owner: "Yes lines good"), then FEED IT with its card in the Crystal\'s box; the quest box (FEED IT or a pack\'s card); the save holds the beat, the card and who picked you', () => {
+        const r = G.J(`(function(){ const F = [_dlgCur].concat(_dlgQueue).find(l => l && l.key === 'ctut:feed'); return { lines: __ctLines(), ch: F && F.choices.map(c => c.label + '|' + c.sub), hold: F && F.hold, obj: objectiveCurrent().key, ob: [objectiveCurrent().body, objectiveCurrent().hint], shop: STATION_KINDS.card_shop.name, save: facilitySaveCollect().ctut, el: circuitTutorialSave().el,
             label: energyLabel(circuitTutorialSave().el), uid: followerUid(circuitTutorialPicked()), fits: !!evolutionForElement(circuitTutorialPicked(), circuitTutorialSave().el), stored: JSON.parse(localStorage.getItem('${SAVE}') || 'null') }; })()`);
         same(r.lines.join(' | '), 'crystal:It picked you. Good instinct. But nobody walks onto my stage in their first form. | crystal:Feed it this.', 'the lines');
         same((r.ch || []).join(), 'FEED IT|◆ ' + r.label + ' ENERGY CARD', 'the choice'); same(r.hold, true, 'the line waits for the tap');
         same(r.obj, 'ct:evolve', 'the quest box'); same(r.fits, true, 'the card\'s element has a form for its class');
+        same(r.ob.join(' / '), "FEED IT THE CRYSTAL'S CARD, OR A CARD FROM A PACK. / TAP FEED IT, OR BUY A PACK AT THE CARD SHOP.", 'the quest box\'s words (either way: the owner, 2026-12-07)'); ok(r.ob[1].indexOf(r.shop) >= 0, 'the shop named as the game names it: ' + r.shop);
         same(JSON.stringify(r.save), JSON.stringify({ beat: 'evolve', el: r.el, uid: r.uid }), 'the save'); same(JSON.stringify(r.stored && r.stored.ctut), JSON.stringify(r.save), 'written to storage at the beat');
     });
     check('FEED IT with EVOLVING BY SACRIFICE: the card given and spent (none left), the form of its element and class; a flash; then "Better…", the way to the Fire Carrier, its hint and quest box', () => {

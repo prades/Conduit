@@ -259,7 +259,7 @@ function circuitTutorialObjective() {
     const col = CIRCUIT_TUTORIAL.col, b = _ct.beat, T = "THE CIRCUIT · ";
     if (b === "open") return { key: "ct:open", title: T + "STEP INTO THE LIGHT", body: "WALK TO THE LIT RING IN FRONT OF THE CRYSTAL.", hint: CIRCUIT_TUTORIAL.hints.walk, col };
     if (b === "three") return { key: "ct:three", title: T + "YOUR FIRST FOLLOWER", body: "HOLD STILL. ONE OF THE CRYSTAL'S CREATURES WILL PICK YOU.", hint: "", col };
-    if (b === "evolve") return { key: "ct:evolve", title: T + "EVOLVE IT", body: "FEED YOUR FOLLOWER THE CRYSTAL'S ENERGY CARD.", hint: "TAP FEED IT IN THE CRYSTAL'S BOX.", col };
+    if (b === "evolve") return { key: "ct:evolve", title: T + "EVOLVE IT", body: "FEED IT THE CRYSTAL'S CARD, OR A CARD FROM A PACK.", hint: "TAP FEED IT, OR BUY A PACK AT THE CARD SHOP.", col };   // (either way: the owner, 2026-12-07, "You don't need to do that")
     if (b === "carrier") return { key: "ct:carrier", title: T + "YOUR FIRST MATCH", body: "CHALLENGE THE FIRE CARRIER IN THE SERVER ROOM.", hint: "WALK UP TO IT AND TAP IT.", col };
     return null;
 }
