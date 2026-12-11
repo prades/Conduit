@@ -844,6 +844,22 @@ The frame of §5d and all eighteen options, in the Instinct game (the deck and t
 - **The robots** (`FACILITY-CIRCUIT.md` §4): they have no Instinct yet, so nothing on their side; your followers earn it for blocking a robot's forms' blows as any enemy's.
 - **The rest of SPINE-LEGGED's trait** (a stronger block, off-element energy kept while blocking) is still not built.
 
+### 9.33 Every creature blocks; the block cards modify the block (decided 2026-12-11; not yet built)
+- **The ask** (the owner, 2026-12-11): "We're giving blocks to all creatures and more removing regular block cards for modified block cards".
+- **Decided** (a question box the same day, of the agent's options):
+  1. **Who blocks: everyone, bosses too** ("Everyone, bosses too"): your followers, every enemy, the bosses and the Circuit robots' forms.
+  2. **A follower's own block is like its Basic** ("Like the Basic"): always in its row of attack cards, never in the deck or the hand; free; half damage until its next turn; it is that follower's action for the turn (as BLOCK was).
+  3. **The plain BLOCK card is removed.** PERFECT BLOCK, COUNTER, ELEMENTAL BLOCK and BASTION **modify the block** ("MODIFY the block"): each is laid on a follower's own block the way a MODIFY card goes on an attack, keeps its energy cost and its effect, and the block is still the follower's one action.
+  4. **Elemental and earthquake blows: not answered** (the question was skipped). The rule of `TECHNICIAN-SECONDARIES.md` §3 stands for every block, the own block and the modified ones alike; whether a modified block card gets past it is open (`OPEN-QUESTIONS.md`, "Every creature blocks").
+- **What it changes** (as built up to `2026-11-17jq`): BLOCK was a tactic card in the hand (a run owns 3: `js/decks.js` `TACTIC_START`), sold in the shop and dealt from packs; the guard cards were each an ACTION card of their own (§"BLOCK in tiers" above, rule 15's list); enemies blocked by a chance of their class (`CARD_BATTLE.foeBlock`: a tank 0.35, a striker 0.15, a scout or worker 0.1, any other 0.12), a robot's forms among them (`_cbFoePlan`), but **never a boss or a big-bodied creature** (`_cbFoeBlockP`).
+- **The agent's readings, provisional:**
+  - **BRACE** (core, 0: a block that lasts till the end of the next round) is a block card too, so it modifies the block with the four.
+  - **Where a block card goes:** dropped on a follower's BLOCK card, it waits on the block until the block is played (taken back like any MODIFY card); dropped on the follower itself, it goes on its block and gives the block order (as an attack's MODIFY card dropped on an enemy gives the basic order). The class cards stay class cards (PERFECT BLOCK and COUNTER free on a Technician, cost + 1 on another).
+  - **Bosses and the big-bodied** block by the chance their class has (else `other`, 0.12); no number changed.
+  - **A save's BLOCK cards** are taken out and paid back in shards at their sale value, once, as the three cut cards were (§9.18).
+  - **The old deal** (a battle without the deck) keeps its BLOCK in the row, as it was.
+- **The robots** (`FACILITY-CIRCUIT.md` §4): their forms already block by chance, and bosses-too adds nothing for them; they play no tactic cards, so no modified block on their side yet.
+
 ## 10. Verification record
 | Check | Result | Evidence / notes |
 |---|---|---|

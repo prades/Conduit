@@ -4677,3 +4677,11 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - The agent's reading, provisional: "hit this round **or the last**", as CHARGE reads "moved", since a round plays out by speed (`2026-11-17jk`); its symbol COUNTER's.
 - Affected: `js/cardbattle.js`, `js/helpers.js`, `js/cardicons.js`, `tests/cardbattle.js`, `tests/cardface.js`; `CARD-SET-3-VETTING.md` §7, `OPEN-QUESTIONS.md` §2-set3, `FACILITY-CIRCUIT.md` §4.
 - Status: Implemented and verified (named tests); not played by hand.
+
+## DECISION: Every creature blocks; the block cards modify the block (2026-12-11, recorded on branch `claude/friendly-thompson-w581x0` after build `2026-11-17jq`)
+- Context: the owner, 2026-12-11: "We're giving blocks to all creatures and more removing regular block cards for modified block cards".
+- Decision (the owner's, a question box): **"Everyone, bosses too"** block (followers, enemies, bosses, the Circuit robots' forms); a follower's own block **"Like the Basic"** (always in its row, free, half damage till its next turn, its action); the plain BLOCK card removed, and PERFECT BLOCK, COUNTER, ELEMENTAL BLOCK and BASTION **"MODIFY the block"** (laid on the block like a MODIFY card on an attack, costs and effects kept). The question whether a modified block gets past the no-block rule for elemental and earthquake blows was skipped: the rule stands; open.
+- Supersedes: BLOCK as a tactic card of the hand (`DEALT-CARDS.md` "BLOCK dealt", `INSTINCT-BATTLES.md` §9.5's three owned); the guard cards as ACTION cards ("BLOCK in tiers": "each is its follower's action"); `CARD_BATTLE.foeBlock`'s "never a boss or a big body".
+- The agent's, provisional (`INSTINCT-BATTLES.md` §9.33): BRACE modifies the block too; a block card dropped on the follower gives the block order; bosses block by their class's chance; a save's BLOCK cards paid back in shards; the old deal unchanged.
+- Affected: `INSTINCT-BATTLES.md` §9.33, `OPEN-QUESTIONS.md`; to build: `js/cardbattle.js`, `js/decks.js`, `js/cards.js` (shop, packs), saves, the tests that count BLOCK.
+- Status: Decided; not built.
