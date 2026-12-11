@@ -1165,9 +1165,10 @@ The line is called Water and the water Brawler HYDRA STONE (the owner, 2026-11-2
 
 ## §2-set3 · The Dec 9–10 card set (vetted 2026-12-11; `CARD-SET-3-VETTING.md` §5)
 - The amounts left as "more" (HELPING HAND, SHEER FORCE, HYPER CHARGE, SHARPNESS, MOXIE, SUPREME OVERLORD); SURF's damage; SEISMIC SHARD's reach and turns; TRIGGERSEED's shield and blast; ROUGH SKIN's share; DESTINY BOND's Instinct cost.
+- BACKLASH (built in `2026-11-17jp`): "hit this round **or the last**" is the agent's reading (the page said "this round"); keep it, or this round only?
 - TAILWIND's electric: all of its cost, or one card of it.
 - EARTH POWER's weaker hit: POISONED, or a word of its own.
 - The set's four "class" cards: the class-card rule (free for its class, +1 for another), or any follower's at their cost.
 - How long DESTINY BOND and GRUDGE wait; whether DESTINY BOND can fell a boss.
 - Where each is found and its rarity.
-- The names: the agent's draft (§4 there), to approve.
+- ~~The names: the agent's draft (§4 there), to approve.~~ **Approved 2026-12-11** (the owner: "I like them all"); PURSUIT keeps its name.

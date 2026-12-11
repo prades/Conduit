@@ -1913,6 +1913,9 @@ const CARD_CHANCE = {
     capacitor:     { name: "CAPACITOR", tc: 5, el: "electric", role: null, cost: 3, own: true, self: true, now: true, draw: 2, cap: 1, tgt: "Itself", shape: "self", face: "Draw {{2}} energy cards now. Its next Secondary this battle costs {{1}} less." },
     discharge:     { name: "DISCHARGE", tc: 5, el: "electric", role: null, cost: 1, attack: true, mult: 1, discharge: 0.5, spend: 0.5, tgt: "One of its attacks", shape: "attack", face: "<<That attack:>> {{+½}} the blow for each energy on it, each in that energy's element.", foot: "Then spends <b>half</b> its energy" },
     mark:          { name: "MARK", tc: 5, el: "ice", role: null, cost: 1, target: true, reach: true, status: "shred", turns: 2, tgt: "1 enemy in reach", shape: "one", face: "It is [[SHREDDED]] {{2 turns}}: every hit on it does {{+25%}}." },
+    // BACKLASH (the owner, 2026-12-11, docs/CARD-SET-3-VETTING.md: the Notion set's AVALANCHE "Keep as is", named BACKLASH, "I like them all"; "Go for it"): ice, any follower's (no card exclusive), cost 1,
+    // a MODIFY card: that attack x2 if the follower was hit this round or the last (cond "hit", _cbStruck; "or the last" as CHARGE reads "moved": THE PLAYTEST, the agent's, provisional)
+    backlash:      { name: "BACKLASH", tc: 5, el: "ice", role: null, cost: 1, attack: true, mult: 2, cond: "hit", tgt: "One of its attacks", shape: "attack", face: "<<That attack:>> {{×2}} damage if it was hit this round or the last." },
     finish:        { name: "FINISH", tc: 5, el: "ice", role: null, cost: 2, attack: true, mult: 2, cond: "low", tgt: "One of its attacks", shape: "attack", face: "<<That attack:>> {{×2}} damage to an enemy under {{a third}} of its health." },
     pierce:        { name: "PIERCE", tc: 5, el: "ice", role: null, cost: 1, attack: true, mult: 1, pierce: true, status: "slow", turns: 1, tgt: "One of its attacks", shape: "attack", face: "<<That attack:>> ignores a [[BLOCK]], which stays; each enemy hit is [[SLOWED]] {{1 turn}}." },
     stalk:         { name: "STALK", tc: 5, el: "ice", role: null, cost: 1, target: true, stalk: 2, bonus: 1.25, tgt: "1 enemy", shape: "walk", face: "It moves up to {{2 hexes}} toward it. Its next basic hit on it by next round: {{+25%}}." },
@@ -2571,7 +2574,7 @@ function _cbDeckCards(f, all) {   // its cards with the deck: its own (no BLOCK 
     return out;
 }
 function _cbShieldBash(f) { const sb = _cbTactic(f, "shield_bash"); if (!sb || typeof followerNextTo !== "function") return; for (const e of _cb.foes) if (_cbFoeOk(e) && followerNextTo(f, e, Math.hypot(e.x - f.x, e.y - f.y))) cardBattlePush(e, e.x - f.x, e.y - f.y, sb.hexes); }   // (SHIELD BASH, a tactic card: its block pushes the enemies beside it)
-function _cbFocusClear() { if (typeof followers !== "undefined" && followers) for (const f of followers) if (f) { f._cbFocus = 0; f._cbShort = 0; f._cbSecond = false; f._cbFinisher = false; f._cbMod = null; f._cbModHold = false; f._cbMods = null; f._cbModsOn = null; f._cbVirulent = 0; f._cbExtra = 0; f._cbFree2 = 0; f._cbCap = 0; f._cbStalk = null; f._cbMovedRound = 0; f._cbBraceUntil = 0; f._cbActWord = null; f._cbVirAt = 0; } _cb.tag = null; }   /* (THE NEXT SET: CAPACITOR's next Secondary, STALK, CHARGE's walk, BRACE: the battle's) */   // (a battle's start and end: step 5's marks go too)
+function _cbFocusClear() { if (typeof followers !== "undefined" && followers) for (const f of followers) if (f) { f._cbFocus = 0; f._cbShort = 0; f._cbSecond = false; f._cbFinisher = false; f._cbMod = null; f._cbModHold = false; f._cbMods = null; f._cbModsOn = null; f._cbVirulent = 0; f._cbExtra = 0; f._cbFree2 = 0; f._cbCap = 0; f._cbStalk = null; f._cbMovedRound = 0; f._cbHitRound = 0; f._cbBraceUntil = 0; f._cbActWord = null; f._cbVirAt = 0; } _cb.tag = null; }   /* (THE NEXT SET: CAPACITOR's next Secondary, STALK, CHARGE's walk, BRACE: the battle's) */   // (a battle's start and end: step 5's marks go too)
 function cardBattleFocus(source, target) { return source && source._cbFocus > 1 && !_cb.dis && _cb.phase === "on" && _cb.foes.indexOf(target) >= 0 ? source._cbFocus : 1; }   // (js/helpers.js applyDamage: FOCUS on its next attack)
 function _cbRally(f, C) {   // RALLY: its nearest allies of the squad mended (alone, itself)
     let near = _cbSquad().filter(g => g && g !== f && !g.dead && g.health > 0).sort((a, b) => Math.hypot(a.x - f.x, a.y - f.y) - Math.hypot(b.x - f.x, b.y - f.y)).slice(0, C.allies); if (!near.length) near = [f];
@@ -2614,7 +2617,13 @@ const _CB_COND = {   // an attack card's twist, only on such an enemy (cardBattl
     burned: (s, t) => t.burning > 0,                                              // FLASHPOINT
     slowed: (s, t) => t.slowed > 0 && !(t.slowFactor >= 1),                       // SHATTER: a slow that holds it back
     low: (s, t) => t.maxHealth > 0 && t.health < t.maxHealth / 3,                 // FINISH: under a third of its health, before the hit
+    hit: s => s._cbHitRound > 0 && (s._cbHitRound === _cb.round || s._cbHitRound === _cb.round - 1),   // BACKLASH: an enemy's blow landed on it this round or the last (cardBattleStruck)
 };
+// WAS HIT (BACKLASH): an enemy of the battle's blow reached one of yours (blocked or not, a shield's too; not a miss, nor a burn's or poison's tick): the round it happened (js/helpers.js applyDamage asks)
+function cardBattleStruck(t, src) {
+    if (_cb.phase !== "on" || !t || !src || t.isFollower !== true) return; const s = src.by && !src.isFollower ? src.by : src;
+    if (s !== t && _cb.foes.indexOf(s) >= 0) t._cbHitRound = _cb.round;
+}
 function _cbMoved(f) { if (f) f._cbMovedRound = _cb.round; }
 // DISCHARGE (the owner, 2026-12-06: "Half spent", "Half a hit each", "Each its own element", "Electric, cost 1"; "No, damage only"): after its basic hit, half the blow as struck again for each energy on
 // the follower, each part all elemental in that energy's own element (the triangle and the target's row on it; no twist, no FOCUS, no status: _cb.dis); then half its energy spent, rounded up (the

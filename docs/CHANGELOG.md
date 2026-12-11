@@ -4,6 +4,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-11
 
+### Build `2026-11-17jp` · branch `claude/zen-cerf-3m8mq5` (over main's `jo`) · BACKLASH, the first card of the Dec 9–10 set
+- **The ask** (the owner, 2026-12-11): the Notion set vetted card by card ("Interview me abt each one"), its names approved ("I like them all"), then "Go for it" for the agent's suggestion to build BACKLASH (the page's AVALANCHE, its simulation's clear winner) first.
+- **What changes (a new card):** BACKLASH, an ice MODIFY card, any follower's, cost 1, Unrefined: "That attack: ×2 damage if it was hit this round or the last." In Pack 1 and Series 2, the card shop and the card market like every tactic card. A run can now own 68 tactic cards (was 67).
+- **The agent's, provisional:** "or the last" (the page said "this round"; rounds play out by speed since `jk`), its symbol (COUNTER's).
+- **The robots:** they play no tactic cards yet; the gap is in `FACILITY-CIRCUIT.md` §4.
+- **Verified:** `tests/cardbattle.js` (BACKLASH's hits and the counts), `tests/cardface.js` (its face fits), `tests/market.js`, `tests/cards.js`, `tests/packs.js`, `tests/deckfit.js`, `tests/cardfan.js`. The full run on a clean copy: 149 of 150 suites passing; the one failing, `tests/healbay.js` (main's `jo`, the healing bay), fails about 1 run in 5 on main itself too (2 of 10, a follower stopping 3.07 tiles off against a limit of 3), so it is not this build's; its session was told. Not played by hand; not seen on an iPad.
+
 ### Build `2026-11-17jo` · branch `claude/friendly-thompson-w581x0` (after `jm`, over main's `jk`) · THE HEALING BAY, the Mend Halo, in the charging station's place
 - **The ask** (the owner, 2026-12-11): "the charging station in the middle of the map, the hexagon map, should be redesigned a little bit, and it should be a healing bay." Picked from a question box: **"Stand it to heal, remove the gun or recharge aspect"**, **"Your squad"**, **"Healing only"**, **"Show me drafts"**; then **"Make them occupy a 7 tile space cleanly"** and, of three drafts on seven hexes, **"Mend halo"** (`design/props/drafts/healbay-drafts.jpg`; `DECISION-LOG.md`).
 - **The piece** (`?hexfloor` only; `design/props/models/healbay.js`, `img/props/healbay.png`; `design/maps/hex-ground-floor/furnishing.py` → `js/hexfloormap.js`): seven floor plates in the outline of the hexes they stand on, a mint cross in the middle one, and a pylon at the west edge holding a halo ring with a lamp over the centre. It stands on the charger's hex and the six round it, one hex west of the old spot. The charging station is gone from the hexagon floor (7 stations, not 8); the old floor keeps it, its button now RECHARGE (it said "undefined").

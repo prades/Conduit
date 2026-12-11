@@ -4646,7 +4646,21 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Affected: `design/props/models/healbay.js`, `img/props/healbay.png`, `js/propatlas.js`, `js/propsprites.js`, `design/maps/hex-ground-floor/furnishing.py` (`.json`), `js/hexfloormap.js`, `js/facility.js` (`FAC_WALK_ON`), `js/npc.js` (`HEAL_BAY`), `js/facilitytutorial.js`, `js/facilityplay.js`, `js/facilitydecor.js`, `js/game.js`, `js/stations.js`; `tests/healbay.js`, `tests/hexfloor.js`, `tests/facilityplay.js`; `FACILITY.md`, `COMBAT.md` §10b.
 - Status: Implemented and verified (`tests/healbay.js`, in the sandbox and in a real browser in the 3D view); not playtested; not seen on an iPad.
 
-## DECISION: The electrical domain is deleted, area and creatures (2026-12-11, recorded on branch `claude/start-game-project-HSh7Z` after build `2026-11-17jo`)
+## DECISION: The Dec 9–10 set's new names approved (2026-12-11, recorded on branch `claude/zen-cerf-3m8mq5` over main's `2026-11-17jo`; nothing built)
+- Context: the agent's draft of names of the game's own for the 21 kept cards (`CARD-SET-3-VETTING.md` §4), in place of the Pokémon and League of Legends names.
+- Decision (the owner's): "I like them all". HANDOFF, OVERCLOCK, UPHEAVAL, BLAST SHIELD, TRANSPOSE, BACKLASH, SWELL, AFFINITY, ON A ROLL, SPIKED PLATING, RAW POWER, AMPED, HONED EDGE, FOR THE FALLEN, TREMOR STEP, SEED MINE, WARP STEP, DEAD MAN'S SWITCH, FINAL DRAIN; DOUBLE WIDE and PURSUIT keep theirs.
+- The agent's reading: PURSUIT keeps its name (HOMING was offered beside it, not chosen).
+- Affected: `CARD-SET-3-VETTING.md` §4, `TEAM-CARDS.md`, `OPEN-QUESTIONS.md` §2-set3.
+- Status: Decided; nothing built.
+
+## DECISION: BACKLASH built first of the Dec 9–10 set (2026-12-11, branch `claude/zen-cerf-3m8mq5`, build `2026-11-17jp`)
+- Context: after the set was vetted and named, the agent suggested building BACKLASH (the page's AVALANCHE, its simulation's +3.00) first; the owner: "Go for it".
+- Built as decided ("Keep as is"; any follower's by the rule of §1): ice, cost 1, a MODIFY card, ×2 on that attack if the follower was hit.
+- The agent's reading, provisional: "hit this round **or the last**", as CHARGE reads "moved", since a round plays out by speed (`2026-11-17jk`); its symbol COUNTER's.
+- Affected: `js/cardbattle.js`, `js/helpers.js`, `js/cardicons.js`, `tests/cardbattle.js`, `tests/cardface.js`; `CARD-SET-3-VETTING.md` §7, `OPEN-QUESTIONS.md` §2-set3, `FACILITY-CIRCUIT.md` §4.
+- Status: Implemented and verified (named tests); not played by hand.
+
+## DECISION: The electrical domain is deleted, area and creatures (2026-12-11, recorded on branch `claude/start-game-project-HSh7Z` after build `2026-11-17jp`)
 - Context: the hexagon switch (`HEXAGON-SWITCH-PLAN.md`, "The owner's decisions", item 6 and step 1). The owner: **"Delete the electricity domain"**; asked how much: **"Area and creatures"**.
 - Decision: The Circuitry and the Deep Server Room under the Server Room, their door and stairs on the old ground floor, the stair door and hatch by the junction on the hexagon floor, the roly-poly and the diving beetle larva (VOLTWYRM) go from the game. They are kept only in git history; `ELECTRIC-BREED.md` and `DOMAINS.md` (its electrical part) are marked Removed, not erased.
 - The agent's, provisional: a game saved with a roly-poly clone loads it as a beetle clone of its class and level, its splices a beetle's (its numbers were a beetle's); a game saved standing in the domain loads where the game begins; a follower that held it follows again; the junction stays (it still powers the relays and is a tutorial step) with nothing behind it. The hooded hatch's model stays in the hexequip sheet, placed nowhere.
