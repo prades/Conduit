@@ -47,6 +47,7 @@ Every quoted answer below is the owner's, picked from the options named or typed
 - **Its everyday move: "A small rubble blast":** it kicks up rubble at one enemy a short distance away (offered: whipping with its feelers, a plain hit beside it; a small rubble blast; a helper move with no damage, after the owner's ask of 2026-12-06 that a Technician's primary gives utility, `TECHNICIAN-SUPPORT-DRAFT.md`). It sometimes SLOWS (§2).
 - **Its rubble blast as a bigger attack:** asked where the rubble blast fits (its second attack; its main move; decide later): **"Secondary's will be rewritten"**. So its second attack is not designed here: it waits on the rewrite of the second attacks (`SECONDARY-SPREAD-DRAFT.md`; build B of `INSTINCT-BATTLES.md` §9.23).
 - **Its name: DUST FEELER** (the agent's suggestion, picked by the owner; also offered: MOUND FEELER, UNDERBUG, RUBBLE TWITCH).
+- **From the deep interviews (§3.5), 2026-12-11:** its look needs "Bigger, fuller feathers"; it moves as "A moving molehill"; at rest the feelers "Twitch and test"; its small rubble blast does "Small damage and may slow", **Projectile**; Secondary: a **tunnel** between two spots that your followers travel through; ability: **Buried** (attacks from far away hurt it less); Ultimate: a **tunnel network** (for a few turns the whole squad travels through its tunnels and comes up anywhere).
 - **Its look: "the feelers on the tech should be black with sandy dirt in the feathers"** (the owner, 2026-12-11, of the first draft, two plain dirt-coloured feelers). So the feelers are feathered, like a moth's. The draft since (§3.4): two black feathers rising in a V, as sketched, grains of sand caught in them, out of soft mounds of cracked dirt. **Not approved yet** ("Not yet", §3.4).
 
 ### 3.4 The look drafts (design files; pictures only, nothing in the game)
@@ -85,6 +86,18 @@ Asked after ADOBE's look was approved and the other two were left as drafts. Ask
 - At rest (offered: still, like a building; bricks keep shifting; watches with its core): **"Bricks keep shifting"**: its bricks slide in and out a little all the time, as if it is rebuilding itself. (Its approved draft holds still but for the sliding brick and its light: the shifting is to be added.)
 - *Open for ADOBE:* the moves' names, every number (the wall's health and turns, the boulder's reach and cost, the armour's amount).
 - *The four types* (`COMBAT.md`: every element has Slashing, Piercing, Crushing and Elemental among its forms' attacks): so far GROUND has Piercing (DUSTJAW's bite) and Elemental (ADOBE's gravel), and Earthquake besides (the boulder). Slashing and Crushing are still to come.
+
+**DUST FEELER, rounds 1 and 2: its look, how it behaves, how it fights (2026-12-11).**
+- What its draft look still needs (more than one allowed; offered: bigger, fuller feathers; more sandy dirt; change the mounds; nothing, it's right): **"Bigger, fuller feathers"**.
+- When it moves (offered: a moving molehill; a crack runs ahead; the feelers dip and return): **"A moving molehill"**: the feelers stay up and the dirt mounds heave along the floor with them.
+- At rest (offered: twitch and test; sway together; lie low, then flick up): **"Twitch and test"**: the feelers flick and tap the air one at a time, turning toward whatever is near.
+- Whether its everyday rubble blast does damage, given the owner's rule of 2026-12-06 that a Technician's main move does none (offered: small damage and may slow; no damage, always slows; no damage, may slow): **"Small damage and may slow"**. Its type (offered: Crushing, Slashing, Projectile): **"Projectile"**.
+- Its Secondary, a support move as the other Technicians' new ones are (the Technicians' utility Secondaries, build `2026-11-17jq` on branch `claude/friendly-thompson-w581x0`, not on main when this was written; offered: dust cloud; loose ground; tunnel; big rubble blast): **"Tunnel"**: it digs a tunnel between two spots; your followers go in one end and come out the other. (So the bigger rubble blast of §3.3 is not its Secondary.)
+- Its ability (offered: Buried; Dust in the eyes; Feels footsteps; Digs in): **"Buried"**: only its feelers show, so attacks from far away hurt it less.
+- Its Ultimate (offered: Dust storm; Rubble everywhere; Something huge below; Tunnel network): **"Tunnel network"**: for a few turns your whole squad can travel through its tunnels and come up anywhere.
+- *Open for DUST FEELER:* who may use a tunnel, how far apart its ends may be and how long it stays; what a trip through one costs; the network's turns; how much Buried takes off and what counts as far away; the names; its utility on the map; its redrawn look (fuller feathers), to be shown.
+- *The four types, now:* Piercing (DUSTJAW's bite), Elemental (ADOBE's gravel), Projectile (DUST FEELER's blast), Earthquake (round the boulder). **No Slashing and no Crushing yet**, and DUSTJAW's attack from under has no type yet. To ask.
+- *Found while asking (the agent's note):* the other branch's build has a state it calls rooted (a rooted enemy loses its turn). DUSTJAW's ability, labelled Rooted here, is a different thing (it cannot be pushed or pulled), so it needs another name.
 
 ## 4. Non-goals (now)
 - ROCK's and METAL's creatures (next, each by its own interview); LIGHT ("No light yet"); WATER stays got by its code.
