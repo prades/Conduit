@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-11
 
-### Build (unstamped) · branch `claude/start-game-project-HSh7Z` (over main's `jw`) · THE REMOVAL'S QUESTIONS ANSWERED: NO TURRETS, NO ALARMS, NO SPECIMENS; ROBOTS' FORMS IN THE TEST CHAMBER AND THE MARKET
+### Build (unstamped) · branch `claude/start-game-project-HSh7Z` (over main's `jw`, merged with `jx`) · THE REMOVAL'S QUESTIONS ANSWERED: NO TURRETS, NO ALARMS, NO SPECIMENS; ROBOTS' FORMS IN THE TEST CHAMBER AND THE MARKET
 - **The ask** (the owner, 2026-12-11): answers to the nine questions `jw` left (`OPEN-QUESTIONS.md`, each with the owner's words; `DECISION-LOG.md`).
 - **Shards and cards come from Circuit wins only:** a robot's forms give XP and nothing else (no drop code was left to remove); a first win still pays its pack and ward (checked).
 - **DEFEND THE CRYSTAL cut** from the old tutorial (seven steps now): its reward, 400 XP to each follower, is paid as POST YOUR FOLLOWERS is done; a game saved at it loads at EVOLVE A FOLLOWER, the reward paid then, once. The closing line reads "YOU RESTORED POWER AND RAISED AN ARMY" (*the agent's, provisional*).
@@ -22,6 +22,15 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Open** (`OPEN-QUESTIONS.md`): FORGEMASTER has nothing now (its kit was the turrets'); whether a Circuit win pays shards of its own; the in-game index's stale "HOW A GAME GOES"; the Mutator's class words naming DNA.
 - **Verified:** new checks in `tests/nobugs.js`, `tests/circuit.js`, `tests/testchamber.js`, `tests/crystalpower.js`, `tests/serum.js`, `tests/redeem.js`, `tests/mixtool.js`, `tests/cardmarket.js`; `tests/specimen.js` deleted; counts updated in the card suites; `tests/view3d.js` now expects the pulled-in form drawn. **The full run** (`node tests/run.js`, 141 suites, 10 minutes): 140 of 141 at first, the one the Bible's count of prop cells (fixed with `tests/bible.js --fix`); the flaky ones (`circuit`, `healbay`, `globals`) passing alone; `view3d` passing in the run. An earlier run found nine suites to update (counts of seven steps and eighteen Player cards, the specimen suite still in the run's list, the capsule on the item sheets' data), all fixed. `tests/levels.js` prints failing checks of the creatures and clones it still asks for (`makeClone`, `creatureLevel`) but exits passing: so at `jw` too, not this work's.
 - **Not verified:** a game played by a person; an iPad.
+### Build `2026-11-17jx` · branch `claude/zen-cerf-3m8mq5` (over main's `jw`) · THE DEC 9–10 SET, FIRST PART: TEN TACTIC CARDS AND SPIKED PLATING
+- **The ask** (the owner, 2026-12-11): "Interview me", the set's amounts answered card by card (`CARD-SET-3-VETTING.md` §8), then "Record, then build some".
+- **Seven tactic cards of a follower's:** RAW POWER (×1.5, no status), HONED EDGE (×1.5 if Slashing), AFFINITY (matching energy 20%, not 10%), AMPED (+25%, and its next 2 basic hits), HANDOFF (the nearest ally beside the enemy adds its basic hit, free), ON A ROLL (+25% a knockout, all battle), DEAD MAN'S SWITCH (0 energy and 3 Instinct: till its next turn, the enemy that knocks it out falls too).
+- **Three TEAM cards your cube plays:** OVERCLOCK (one electric: every follower walks 1 hex farther for 2 turns), BLAST SHIELD (this round no enemy spread hit hurts them), FOR THE FALLEN (this round +25% for each of yours that has fallen).
+- **An equip card:** SPIKED PLATING (Refined): an enemy that hits it from beside takes 25% of that hit back, blocked or not.
+- **Found** in Pack 1 and Series 2, sold as singles, rated by the card market; 77 tactic cards a run can own (was 67).
+- **The agent's readings, provisional:** `CARD-SET-3-VETTING.md` §9. **Open:** the rest of the set's questions (`OPEN-QUESTIONS.md` §2-set3).
+- **The robots:** a gap (`FACILITY-CIRCUIT.md` §4, stage RI).
+- **Verified:** `tests/cardbattle.js` "THE DEC 9-10 SET, ITS FIRST PART BUILT" (six new checks) and the counts and faces in `cardface`, `cards`, `packs`, `series2`, `classcards`, `playercards`, `market`, `deckfit`, `cardfan`. **Not verified:** a battle played by a person; the look on an iPad; the tactic trial not re-run.
 
 ### Build `2026-11-17jw` · branch `claude/start-game-project-HSh7Z` (over main's `jv`) · NO BUGS, NO CLONES, NO WILD CREATURES
 - **The ask** (the owner, 2026-12-11): "Bugs and clones are gone in this new game. No predators." Answers: the insect creatures, the ants too; "The whole clone system"; "Now, everywhere"; the Mutator "Keep, no clone"; "Only robots" to fight. Roaming insects to become prize bots ("Roaming robots to battle"), not built.
