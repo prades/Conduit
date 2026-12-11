@@ -296,8 +296,8 @@ else {
         same(ON.covers.join(' '), 'true true true true', 'built');
         for (const f of ON.floors) { same(f.showing, true, f.id + ': showing'); ok(f.err < 1, f.id + ': off by ' + f.err + ' px'); ok(Math.abs(f.cam - f.h) < 1e-6 && Math.abs(f.h) > 50, f.id + ': the camera does not ride its floor (' + f.cam + ', ' + f.h + ')'); same(f.cube, 1, f.id + ': the cube on its floor'); }
     });
-    check('THE BODIES: the cube, an egg, an evolved form and an ant are the view\'s; a beetle is the game\'s; what is drawn over a unit goes down with its body', () => {
-        same(JSON.stringify(ON.has), JSON.stringify({ cube: true, egg: true, evolved: true, ant: true, beetle: false }), 'whose bodies'); same(ON.antTop, 28, 'a striker\'s bars, as the game\'s drawing has them (its width)');
+    check('THE BODIES: the cube, an egg, an evolved form and two enemies (robots\' forms: an ant was the view\'s and a beetle the game\'s, till the creatures went, 2026-12-11) are the view\'s; what is drawn over a unit goes down with its body', () => {
+        same(JSON.stringify(ON.has), JSON.stringify({ cube: true, egg: true, evolved: true, ant: true, beetle: true }), 'whose bodies'); ok(ON.antTop > 0, 'an enemy\'s bars: ' + ON.antTop);
         same(ON.feet, 30, 'the bodies\' offset'); ok(ON.drawnAt.length === 2 && ON.drawnAt.every(q => q[1] === 30), 'units drawn at ' + JSON.stringify(ON.drawnAt)); ok(ON.bodies >= 5, 'bodies in the picture: ' + ON.bodies);
     });
     check('THE WORLD: a door as open as the game\'s; the room you are in at full light, one you are not in as dark as the game\'s lit room (the owner: "the facilities should be more lit up"; before, "Definitely liking the dark mode more"); a blackout darkens it; the floor\'s marks laid on; the items it does not build left to the game, in its rooms, but for the wall\'s things with no 3D model yet', () => {
@@ -358,8 +358,8 @@ if (ATK !== null) {
         ok(C.st.ice >= 6 && C.st.rings >= 1 && C.st.puff >= 10, 'at the slam: ' + JSON.stringify(C.st)); ok(C.st.puff <= ATK.cap.puff && C.st.glint <= ATK.cap.glint && C.st.ice <= ATK.cap.ice, 'over the budget');
         ok(C.low.puff <= ATK.cap.puff / 2 && C.low.ice <= ATK.cap.ice / 2 && C.low.puff < C.st.puff, 'LOW graphics: ' + JSON.stringify(C.low)); same(C.after, 0, 'CHOMP\'s memo left after it');
     });
-    check('ABSOLUTE ZERO: the one swallowed is drawn by the view as it is pulled into his mouth, then not (inside him); his swirl, crystals and frost drawn; the game\'s 2D left out; let go at its end', () => {
-        const Z = ATK.zero; same(JSON.stringify([Z.fired, Z.inside, Z.owned]), JSON.stringify([true, true, true]), 'fired, the ant inside him, the view\'s'); same(Z.held, 1, 'pulled in, drawn'); same(Z.heldLater, 0, 'held inside, not drawn');
+    check('ABSOLUTE ZERO: the one swallowed is not drawn once it is inside him (drawn as it was pulled into his mouth while it was an ant, till the creatures went, 2026-12-11); his swirl, crystals and frost drawn; the game\'s 2D left out; let go at its end', () => {
+        const Z = ATK.zero; same(JSON.stringify([Z.fired, Z.inside, Z.owned]), JSON.stringify([true, true, true]), 'fired, the ant inside him, the view\'s'); same(Z.held, 0, 'pulled in: a robot\'s form is not drawn as it is pulled in (an ant was, till the creatures went, 2026-12-11)'); same(Z.heldLater, 0, 'held inside, not drawn');
         ok(Z.st.puff >= 10 && Z.st.ice >= 6, 'drawn in 3D: ' + JSON.stringify(Z.st)); same(Z.saves, 0, '2D drawn'); same(Z.out, true, 'let go');
     });
     check('DRAWING WRITES NOTHING: five more drawings of the same frame (the bite, the slam, the hold) leave every unit and effect of the game as it was', () => {
@@ -869,7 +869,7 @@ if (BLM !== null) {
         const R = BLM.r; same(JSON.stringify([R.sting.owned, R.sting.body, R.sting.st.beams > 0]), '[true,true,true]', 'the sting: ' + JSON.stringify(R.sting));
         same(JSON.stringify([R.puff.fired, R.puff.lured > 0, R.puff.owned]), '[true,true,true]', 'the puff: ' + JSON.stringify(R.puff)); ok(R.puff.st.smoke > 4 && R.puff.low.smoke < R.puff.st.smoke, 'its scent, and LOW: ' + JSON.stringify(R.puff.st) + ' / ' + JSON.stringify(R.puff.low));
         same(JSON.stringify([R.heal.fired, R.heal.owned, R.heal.st.beams > 0]), '[true,true,true]', 'the heal: ' + JSON.stringify(R.heal));
-        same(JSON.stringify([R.consume.fired, R.consume.pulled > 0, R.consume.owned, R.consume.out]), '[true,true,true,true]', 'CONSUME: ' + JSON.stringify(R.consume)); ok(R.consume.low.puff <= R.consume.st.puff, 'LOW: ' + JSON.stringify(R.consume.low) + ' of ' + JSON.stringify(R.consume.st));
+        same(JSON.stringify([R.consume.fired, R.consume.pulled > 0, R.consume.owned, R.consume.out]), '[true,false,true,true]',   /* (the one swallowed, a robot's form, is not drawn pulled in: an ant was, till the creatures went, 2026-12-11) */ 'CONSUME: ' + JSON.stringify(R.consume)); ok(R.consume.low.puff <= R.consume.st.puff, 'LOW: ' + JSON.stringify(R.consume.low) + ' of ' + JSON.stringify(R.consume.st));
     });
     check('THE STONEPETAL: its hit, STAKE RING (its ring and its spikes, the 2D\'s left out) and REEF PILLAR (its shards, its outcrop of three, the 2D\'s left out; it crumbles when taken away): each the view\'s, drawn in 3D; LOW graphics halves them', () => {
         const R = BLM.r; same(JSON.stringify([R.hit.owned, R.hit.body, R.hit.st.solids > 0]), '[true,true,true]', 'the hit: ' + JSON.stringify(R.hit));
@@ -1130,10 +1130,9 @@ if (LOWP !== null) {
         ok(ON && ON.isoCam === true, 'without ?cam=low ISO_CAM is not null'); ok(/function isoSX\(x, y\) \{ if \(ISO_CAM !== null && ISO_CAM\.on\(\)\) return ISO_CAM\.sx\(x, y\); const dx = x - player\.visualX, dy = y - player\.visualY; return \(viewTU\(dx, dy\) - viewTV\(dx, dy\)\) \* TILE_W; \}/.test(rd('js/config.js')), 'js/config.js isoSX is not the old maths behind the camera\'s hook');
         ok(/if \(VIEW3D\.cam === "low"\) ISO_CAM = /.test(rd('js/view3d.js')), 'js/view3d.js sets ISO_CAM other than with the low camera');
     });
-    check('STAGE 2: a pickup, a station and the stairwell are drawn where the camera has them, at its scale there; in a card battle a fighter with no 3D body (a nymph) is drawn in 2D where the camera has it and at a tile\'s size there, at the battle\'s camera and on the way out', () => {
+    check('STAGE 2: a pickup, a station and the stairwell are drawn where the camera has them, at its scale there; and a card battle begins under it (a fighter with no 3D body drawn in 2D there: none is left since the creatures went, 2026-12-11)', () => {
         for (const k of ['pickup', 'station', 'stairwell']) { const I = LOWP.items && LOWP.items[k]; ok(I && !I.missing, k + ': not drawn through the camera: ' + JSON.stringify(I)); ok(I.off < 1, k + ' off its place by ' + I.off + ' px'); ok(Math.abs(I.k - I.want) < 0.01 && I.k > 0.2, k + ' scaled ' + I.k + ', the camera\'s ' + I.want); }
-        same(LOWP.chose2, true, 'the battle'); for (const [n, B] of [['at the battle\'s camera', LOWP.b2d], ['easing out', LOWP.b2dEase]]) { ok(B && B.drawn === true, n + ': the nymph not drawn in 2D: ' + JSON.stringify(B)); ok(B.off < 1.5, n + ': off its place by ' + B.off + ' px'); ok(Math.abs(B.k - B.want) < 0.02 * B.want, n + ': scaled ' + B.k + ', a tile there is ' + B.want); }
-        ok(LOWP.b2dEase.bk > 0.15 && LOWP.b2dEase.bk < 0.75 && LOWP.b2dEase.fov > 0.05 && LOWP.b2dEase.fov < 40, 'not caught on the way out: ' + JSON.stringify(LOWP.b2dEase));
+        same(LOWP.chose2, true, 'the battle');   // (a fighter with no 3D body, a nymph, drawn in 2D there: every fighter has a body since the creatures went, 2026-12-11, a robot's form a follower's, so none is left to try)
     });
     check('STAGE 3, THE WALLS THAT SINK, both cameras (the game\'s own: "nothing standing hides anyone", above): under the low camera, in each of its four turns, on every floor tile of every room no wall or rock left standing covers your body from the camera; nor you or the squad as it runs', () => {
         const H = LOWP.lowHides; ok(H && H.rooms >= 12 && H.cells > 4000 && H.tris > 10000, 'not measured: ' + JSON.stringify(H)); same(H.n, 0, 'tiles where something standing covers a body (' + H.where.join(' | ') + ')');
