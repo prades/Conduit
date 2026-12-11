@@ -4663,3 +4663,17 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Open: the new class of block cards; what the owner's words change in numbers.
 - Affected: `js/damage.js`, `js/helpers.js`, `TECHNICIAN-SECONDARIES.md` §3 and §7, `CARD-BATTLES.md` §2.83, `INSTINCT-BATTLES.md` "BLOCK in tiers".
 - Status: Implemented and verified (`tests/techsecond.js`).
+
+## DECISION: The Dec 9–10 set's new names approved (2026-12-11, recorded on branch `claude/zen-cerf-3m8mq5` over main's `2026-11-17jo`; nothing built)
+- Context: the agent's draft of names of the game's own for the 21 kept cards (`CARD-SET-3-VETTING.md` §4), in place of the Pokémon and League of Legends names.
+- Decision (the owner's): "I like them all". HANDOFF, OVERCLOCK, UPHEAVAL, BLAST SHIELD, TRANSPOSE, BACKLASH, SWELL, AFFINITY, ON A ROLL, SPIKED PLATING, RAW POWER, AMPED, HONED EDGE, FOR THE FALLEN, TREMOR STEP, SEED MINE, WARP STEP, DEAD MAN'S SWITCH, FINAL DRAIN; DOUBLE WIDE and PURSUIT keep theirs.
+- The agent's reading: PURSUIT keeps its name (HOMING was offered beside it, not chosen).
+- Affected: `CARD-SET-3-VETTING.md` §4, `TEAM-CARDS.md`, `OPEN-QUESTIONS.md` §2-set3.
+- Status: Decided; nothing built.
+
+## DECISION: BACKLASH built first of the Dec 9–10 set (2026-12-11, branch `claude/zen-cerf-3m8mq5`, build `2026-11-17jp`)
+- Context: after the set was vetted and named, the agent suggested building BACKLASH (the page's AVALANCHE, its simulation's +3.00) first; the owner: "Go for it".
+- Built as decided ("Keep as is"; any follower's by the rule of §1): ice, cost 1, a MODIFY card, ×2 on that attack if the follower was hit.
+- The agent's reading, provisional: "hit this round **or the last**", as CHARGE reads "moved", since a round plays out by speed (`2026-11-17jk`); its symbol COUNTER's.
+- Affected: `js/cardbattle.js`, `js/helpers.js`, `js/cardicons.js`, `tests/cardbattle.js`, `tests/cardface.js`; `CARD-SET-3-VETTING.md` §7, `OPEN-QUESTIONS.md` §2-set3, `FACILITY-CIRCUIT.md` §4.
+- Status: Implemented and verified (named tests); not played by hand.
