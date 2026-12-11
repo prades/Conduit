@@ -38,7 +38,7 @@
 - `CARD-BATTLES.md` §2.83 and `INSTINCT-BATTLES.md` "BLOCK in tiers": a block against an elemental or earthquake hit, once §3 is built.
 
 ## 5. Open
-- **The new class of block cards** (§3). Until there is one, nothing stops an elemental or earthquake blow but a shield.
+- **The new class of block cards** (§3). Until there is one, nothing stops an elemental or earthquake blow but a shield. The block cards that exist (PERFECT BLOCK, COUNTER, ELEMENTAL BLOCK, BRACE, BASTION, MODIFY cards on each follower's own block since `2026-11-17jv`) do not get past it either (the owner, 2026-12-11: **"None for now"**; `INSTINCT-BATTLES.md` §9.33).
 - **The owner's words on the attack types** (§3): what they change in numbers (earthquake attacks' damage and area; elemental attacks' damage and reach), and whether "mild" is the elemental attacks' damage. Nothing changed for them yet.
 - **SHELL GUARD and SHIELD WALL under the block rule:** a brace and a tactic card that halve a blow. *The agent's reading, built: they are not blocks, so the rule leaves them as they were.* Also: is ELEMENTAL BLOCK (today a PERFECT BLOCK that gives the striker its status) the start of the new class? *Built: it is held to the rule like the other guard cards.*
 - **The INFO screen** still names today's Secondaries (it shows the real-time fights' moves); the card battles and the catalog (its stage plays a form's battle cards) show the new ones.

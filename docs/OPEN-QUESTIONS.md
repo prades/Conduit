@@ -134,11 +134,11 @@ The first version of this file listed fifteen choices I had made that the briefs
 - **SHELL GUARD and SHIELD WALL under the block rule** (built: not blocks, unchanged); **ELEMENTAL BLOCK** (built: held to the rule).
 
 ## Every creature blocks; the block cards modify the block (2026-12-11, built in `2026-11-17jv`; `INSTINCT-BATTLES.md` §9.33)
-- **Elemental and earthquake blows** (the question was skipped): does a modified block card get past the rule that nothing blocks them (ELEMENTAL BLOCK alone, every modified block, or none yet)? Until answered, the rule stands for every block.
+- ~~**Elemental and earthquake blows**: does a modified block card get past the rule that nothing blocks them?~~ **Answered (the owner, 2026-12-11): "None for now"**; the rule stands for every block, and a new kind of block card answers them later (`TECHNICIAN-SECONDARIES.md` §3).
 - **The agent's readings** (§9.33, provisional): BRACE modifies the block with the four; a block card dropped on the follower gives the block order; bosses and the big-bodied block by their class's chance (else 0.12); a save's BLOCK cards paid back in shards.
 - **How often bosses should block** (built: the same chance as the rest, a big-bodied tank 0.35), and whether a boss's block should look or work differently.
-- **The block cards' new words** (the agent's): each now leads with "Its block:", as an attack's MODIFY card leads with "That attack:" (§9.33, as built). Keep them?
-- **WARP FIELD** (ACTION cards cost 1 less) no longer cheapens the five block cards, which are MODIFY cards now. Is that wanted?
+- ~~**The block cards' new words** ("Its block:"): keep them?~~ **Kept (the owner, 2026-12-11: "Yes").**
+- ~~**WARP FIELD** no longer cheapens the five block cards: is that wanted?~~ **Kept as it is (the owner, 2026-12-11: "Yes").**
 
 ## The healing bay (2026-12-11, build `2026-11-17jo`; `COMBAT.md` §10b, `FACILITY.md`)
 - **How fast it heals:** a tenth of a follower's max a second (empty to whole in ten seconds) is the agent's stand-in.
