@@ -696,7 +696,41 @@ A moved object keeps its kind and its traits. It gives cover, and is seen over, 
 - **Tests:** `tests/cardbattle.js`, "SEEKING HEALING IN REAL TIME". **Not playtested; not seen on an iPad.**
 
 
-## 11. The wheel of twelve elements (the owner, 2026-12-07; build `2026-11-17jh`)
+## 11. The element chart (the owner, 2026-12-11; build `2026-11-17jn`)
+
+- **Status:** Implemented (build `2026-11-17jn`, branch `claude/element-chart`); verified by the tests named below. Not playtested; not seen on an iPad.
+- **The ask** (the owner, 2026-12-11, after nine more drafts of a reworked wheel, `../design/elements/wheel-draft3.png` to `wheel-draft11.png`, each tangled by the rules stacked on it): "Figure this out, remove all requirements I had and just interview me about a clean solution to this". Asked what matters most: **"Every matchup makes sense"** (over one simple loop, a perfectly even chart, or two rings); which elements to settle: **"All 12 now"**; a fixed rule between an element and what it converts into: **"No fixed rule"**. Then asked, element by element, what each should be strong against. Before it, the same day: "we're not doing magnetic, it's now ground type" (MAGNETIC is **GROUND**; electric converts into it: "Yes, Electric → Ground"; its archetype's name: "Decide later").
+- **The rule** (`js/elements.js` `ELEMENT_BEATS`, `ELEMENT_BEATEN_BY`, `getElementMultiplier`): each element **beats three** (its hit on them ×1.75; their hit on it ×0.7); every other pair is even (×1). NEUTRAL and anything off the chart are ×1. There is no wheel and no order: a pair is there because the owner picked it.
+
+| Element | Beats (×1.75) | Weak to | The reasons offered with the picks |
+|---|---|---|---|
+| FIRE | Ice, Bloom, Metal | Water, Toxic, Ground, Rock | melts ice, burns plants, melts metal |
+| WATER | Fire, Rock, Ground | Electric, Ice, Bloom | puts out fire, wears rock away, washes the ground away |
+| ELECTRIC | Water, Core, Metal | Flux, Ground | the current runs through water and metal; its EMP breaks shields (CORE's move is Shield Bash) |
+| ICE | Bloom, Water, Ground | Fire, Core, Rock, Light, Metal | frost kills plants, freezes water, freezes the ground |
+| FLUX | Toxic, Electric, Rock | Core, Light | scatters the poison cloud, bends the current off its path, lifts rock and throws it |
+| TOXIC | Bloom, Fire, Ground | Flux, Light | poison kills plants; FIRE and GROUND are the owner's own (typed, no reason given) |
+| CORE | Ice, Flux, Light | Electric | ice shatters on its shell, the warp cannot move it, it blocks light |
+| BLOOM | Water, Rock, Ground | Fire, Ice, Toxic, Metal | plants drink water, roots crack rock and take hold of the ground |
+| GROUND *(not in the game)* | Electric, Fire, Metal | Water, Ice, Toxic, Bloom | soaks up the charge, smothers fire, buried metal rusts |
+| ROCK *(not in the game)* | Ice, Light, Fire | Water, Flux, Bloom, Metal | crushes ice, blocks light, does not burn |
+| LIGHT *(not in the game)* | Flux, Toxic, Ice | Core, Rock | cuts through the warp, burns off the fumes, melts ice |
+| METAL *(not in the game)* | Ice, Rock, Bloom | Fire, Electric, Ground | a pick breaks ice and rock, blades cut plants |
+
+- **Whose:** every pair is the owner's pick: thirty-four from the options offered (the reasons above are the agent's wording), two typed by the owner (TOXIC beats FIRE and GROUND). Offered and not picked: TOXIC beats CORE, TOXIC beats METAL, BLOOM beats TOXIC, ROCK beats ELECTRIC, METAL beats CORE. The ×1.75 and ×0.7 are the numbers the game already had.
+- **How it stands** (shown to the owner with the chart, `../design/elements/chart-draft12.png`): every element beats three; ICE is weak to five and CORE to one (ELECTRIC), the rest to two to four. Asked what to do about those two: **"Keep as is"** (ICE the fragile one, CORE the tough one; to look at again after a playtest: `OPEN-QUESTIONS.md`).
+- **In the game today:** the elements a player finds are FIRE, ELECTRIC, ICE, FLUX, CORE and TOXIC, and BLOOM by conversion; WATER only by the code WATER (a water egg, `CODES.md`) and in the test chamber; GROUND, ROCK, LIGHT and METAL not at all. Among those seven: FIRE beats ICE and BLOOM; ELECTRIC beats CORE; ICE beats BLOOM; FLUX beats TOXIC and ELECTRIC; TOXIC beats BLOOM and FIRE; CORE beats ICE and FLUX; **BLOOM beats none of them** (its three are WATER, ROCK and GROUND) while FIRE, ICE and TOXIC beat it. (The agent had first told the owner WATER was playable; corrected before the build.) Told so and asked whether BLOOM should also beat ELECTRIC or CORE for now, the owner: **"We should add all the creatures up to ground this week"**, then **"No light yet"**. So the chart stays as picked and the gap closes with the creatures. Asked which elements: "Ground, Rock and Metal" (LIGHT later; the STATIC ORB is METAL's Brawler: "Metal"). Their designs are open (`OPEN-QUESTIONS.md`).
+- **The Elemental body** is unchanged from build `2026-11-17jh` (§11.2): it resists Slashing and Piercing.
+- **The robots** (`FACILITY-CIRCUIT.md` §4): their hits meet the same function, so they play by the chart with no change.
+- **Files:** `js/elements.js` (the table), `js/infodex.js` (THE CHART and each element's rows), `game.html` (the ELEMENTS tab: the note, the six cards, the detail's twelve lines; its strip of the two old triangles, stale since `jh`, is gone), `bible.html` (two paragraphs; the second still told the two triangles).
+- **Tests:** `tests/damage.js` (the whole chart pair by pair, each beating three, how many beat each, no pair both ways), `tests/infodex.js`, `tests/index.js` (the six cards and the detail's twelve lines against the code), `tests/conversion.js` (BLOOM's pairs).
+
+### 11.1 Found while building (not changed)
+- `js/infodex.js` says of WATER "No follower, egg, creature or energy card is WATER yet", but the code WATER gives a water egg since build `2026-11-17fi` (`js/redeem.js`, `CODES.md`). Left as it is: to correct with the water line's next change.
+
+### 11.2 Superseded: the wheel of twelve (the owner, 2026-12-07; build `2026-11-17jh`)
+*Superseded 2026-12-11 by the chart above; kept as history. Its change to the Elemental body stands.*
+
 
 - **The ask** (the owner, 2026-12-07): "Can we look at the weakness and resistance wheel of all the creatures and elements and see if we should remix any of these? I think we should. I know that fire should be good against ice." Asked how big a remix: **"Full redraw"**. Shown an eight-element draft (`../design/elements/wheel-draft.png`): "I also had a few more elements in the mix, including magnetic rock, light, and metal" (the four conversions, `DEALT-CARDS.md` §30). Shown the twelve (`../design/elements/wheel-draft2.png`): **"Build 12 now"**.
 - **The rule** (`js/elements.js` `ELEMENT_WHEEL`, `getElementMultiplier`): one wheel, in this order: **BLOOM → ELECTRIC → WATER → ROCK → FIRE → ICE → MAGNETIC → METAL → CORE → LIGHT → FLUX → TOXIC →** (back to BLOOM). Each element **beats the next two** (its hit ×1.75) and is **beaten by the two before it** (its hit on them ×0.7); with the other seven it is even (×1). NEUTRAL and anything off the wheel are ×1.

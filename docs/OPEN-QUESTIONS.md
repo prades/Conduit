@@ -124,7 +124,15 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
-## The wheel of twelve (2026-12-07, build `2026-11-17jh`; `COMBAT.md` §11)
+## The element chart (2026-12-11, build `2026-11-17jn`; `COMBAT.md` §11)
+- **The creatures of GROUND, ROCK and METAL ("this week").** The owner, 2026-12-11, told that BLOOM beats nothing a player commonly meets (its three are WATER, ROCK and GROUND): "We should add all the creatures up to ground this week", then "No light yet". Asked which elements: **"Ground, Rock and Metal"** (nine creatures: a Brawler, a Mage and a Technician each; WATER stays got by its code; LIGHT later). Open, for each: its name, look, attacks, ability and Ultimate; each element's status; and how each is got (its conversion: electric → GROUND, fire → ROCK, core → METAL, `CONVERSION.md` §13, §14). None of it exists. Asked how the designs will come: "I'll send notes or sketches"; asked which element first: "Ground". Until a ROCK or GROUND creature can be met, BLOOM is weak to FIRE, ICE and TOXIC and beats none of the elements found. *Open, the owner's.*
+- **GROUND's archetype name.** MAGNETIC's was LODESTONE (`DEALT-CARDS.md` item 31). Asked, the owner: "Decide later". *Open, the owner's.*
+- **The STATIC ORB is METAL's Brawler** (the owner, 2026-12-11, asked whether it should be GROUND's: "Metal"). It was to be MAGNETIC's (2026-11-07, `CONVERSION.md` §13). *Answered; not built.* So GROUND's Brawler is a new design: *open, the owner's.*
+- **ICE is weak to five, CORE to one.** Asked, the owner: "Keep as is". To look at again after a playtest, and when ROCK, LIGHT and METAL (three of ICE's five) get creatures. *Decided for now.*
+- **The info panel's WATER entry is stale** ("No follower, egg, creature or energy card is WATER yet": the code WATER gives an egg). The agent's finding, not changed (`COMBAT.md` §11.1).
+
+## The wheel of twelve (2026-12-07, build `2026-11-17jh`; `COMBAT.md` §11.2): superseded
+*(Resolved 2026-12-11 by the element chart, above: ICE beats BLOOM in play, CORE beats ICE and FLUX, FIRE beats ICE and BLOOM.)*
 - **ICE beats nothing in play.** On the approved wheel ICE beats MAGNETIC and METAL, neither in the game yet, while FIRE (and ROCK, later) beats it. Till they come an ice follower has only a weakness. Keep it so till the four arrive, or move something for now? *Open, the owner's.*
 - **CORE and FIRE have one advantage in play each** (CORE beats FLUX, FIRE beats ICE); the same cause.
 
@@ -1064,6 +1072,7 @@ The agent's numbers and readings, to tune once the owner has played with them:
 5. **A clone** (the Mutator's) takes no place: it follows as before.
 
 ## MAGNETIC: electric's conversion (the owner's direction, 2026-11-07)
+*(2026-12-11: MAGNETIC is GROUND, "we're not doing magnetic, it's now ground type". Read GROUND below; `CONVERSION.md` §13.)*
 The owner: electric can be converted into MAGNETIC, the same dynamic as BLOOM; today's electric Brawler (the STATIC ORB, its moves and all) becomes the MAGNETIC Brawler; the electric Brawler gets a new design. Not designed in detail and not built. Seven points are open, listed in `CONVERSION.md` §13 (how electric converts, MAGNETIC's rules and other forms, the new electric Brawler, saved Static Orbs, the name, the retired electric Brawler forms).
 
 ## The Ultimate's tab while the squad strip is tucked (build `2026-11-12v`, 2026-11-12) — **resolved 2026-11-13**

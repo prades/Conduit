@@ -107,31 +107,31 @@ function infoEntries() {
 
     // ── ELEMENTS ──
     const mult = (a, d) => typeof getElementMultiplier === "function" ? getElementMultiplier(a, d) : 1;
-    // THE TWELVE-ELEMENT WHEEL (js/elements.js; the owner, 2026-12-07): each element's two it beats and two it is beaten by; ROCK, METAL, MAGNETIC and LIGHT are not in the game yet (named, no colour of their own)
+    // THE ELEMENT CHART (js/elements.js; the owner, 2026-12-11; the wheel of twelve till then): each element's three it beats and the ones that beat it; GROUND, ROCK, LIGHT and METAL are not in the game yet (named, no colour of their own)
     const beats = id => (typeof ELEMENT_BEATS !== "undefined" && ELEMENT_BEATS[id]) || [], beatenBy = id => (typeof ELEMENT_BEATEN_BY !== "undefined" && ELEMENT_BEATEN_BY[id]) || [];
-    const elCol = id => (ELEMENTS.find(x => x.id === id) || {}).color || "#8890a0", elNames = l => l.map(_ipElName).join(" and ");
+    const elCol = id => (ELEMENTS.find(x => x.id === id) || {}).color || "#8890a0", elNames = l => { const n = l.map(_ipElName); return n.length < 3 ? n.join(" and ") : n.slice(0, -1).join(", ") + " and " + n[n.length - 1]; };
     const wheelRows = id => beats(id).map(e => ["BEATS", _ipElName(e), elCol(e)]).concat(beatenBy(id).map(e => ["WEAK TO", _ipElName(e), elCol(e)]));
-    add("wheel", "elements", "THE WHEEL", UI_GOLD, "Twelve elements, on every hit",
-        ["One wheel of twelve: " + (typeof ELEMENT_WHEEL !== "undefined" ? ELEMENT_WHEEL.concat(ELEMENT_WHEEL[0]).map(_ipElName).join(" > ") : "") + ". Round it each element beats the next two: a hit of the element that beats its target's does ×" + mult("fire", "ice") + "; the other way round ×" + mult("ice", "fire") + "; any other pair is even.",
-         "ROCK, METAL, MAGNETIC and LIGHT are not in the game yet: their places on the wheel wait for them.",
+    add("wheel", "elements", "THE CHART", UI_GOLD, "Twelve elements, on every hit",
+        ["Twelve elements, and each one beats three others: a hit of an element that beats its target's does ×" + mult("fire", "ice") + "; the other way round ×" + mult("ice", "fire") + "; any other pair is even. Each element's entry says which it beats and which beat it.",
+         "GROUND, ROCK, LIGHT and METAL are not in the game yet.",
          "It runs on every hit, your followers' and the creatures' alike, against anything that has an element. A follower's element comes from the energy card it holds (ENERGY CARDS); one with none is NEUTRAL, and its hits are plain."],
-        [["BEATS", "×" + mult("fire", "flux"), "#7fffb0"], ["BEATEN BY", "×" + mult("flux", "fire"), "#ff8a7a"], ["ELEMENTS", "12 · 4 not in the game yet", UI_GOLD]]);
+        [["BEATS", "×" + mult("fire", "ice"), "#7fffb0"], ["BEATEN BY", "×" + mult("ice", "fire"), "#ff8a7a"], ["ELEMENTS", "12 · 4 not in the game yet", UI_GOLD]]);
     ELEMENTS.forEach(el => {
         if (el.none) return;   // (NO ELEMENT is no element: the ENERGY CARDS entry, below, says what it is)
         const a = _IP_ATTACKS[el.id] || {}, proc = typeof ELEMENT_PROC_CHANCE !== "undefined" ? ELEMENT_PROC_CHANCE[el.id] : undefined;
         const more = el.id === "water" ? { beats: beats(el.id), beatenBy: beatenBy(el.id) } : null;
-        if (more) {   // WATER (docs/WATER-LINE.md, stage 1): on the wheel (js/elements.js); its status SOAKED; nothing makes it yet
-            const S = typeof SOAKED !== "undefined" ? SOAKED : { frames: 180, extra: 1.25, elements: ["electric", "toxic", "ice"], turnChance: 0.25 }, names = l => l.map(_ipElName).join(" and "), L = el.label.toUpperCase();
+        if (more) {   // WATER (docs/WATER-LINE.md, stage 1): on the chart (js/elements.js); its status SOAKED; nothing makes it yet
+            const S = typeof SOAKED !== "undefined" ? SOAKED : { frames: 180, extra: 1.25, elements: ["electric", "toxic", "ice"], turnChance: 0.25 }, names = elNames, L = el.label.toUpperCase();
             add("el_" + el.id, "elements", L, el.color, "Beats " + names(more.beats).toLowerCase() + ", weak to " + names(more.beatenBy).toLowerCase(),
                 ["A " + L + " follower hits " + names(more.beats) + " for ×" + mult(el.id, more.beats[0]) + " and " + names(more.beatenBy) + " for ×" + mult(el.id, more.beatenBy[0]) +
-                 "; " + names(more.beats) + " hits it for ×" + mult(more.beats[0], el.id) + ", and " + names(more.beatenBy) + " for ×" + mult(more.beatenBy[0], el.id) + ".",
+                 "; " + names(more.beats) + " hit it for ×" + mult(more.beats[0], el.id) + ", and " + names(more.beatenBy) + " for ×" + mult(more.beatenBy[0], el.id) + ".",
                  "Its status is SOAKED: for " + sec(S.frames) + " the electric, toxic and ice parts of a hit on a soaked unit, and its poison, do ×" + S.extra + "; in a card battle it has a " + Math.round(S.turnChance * 100) + "% chance each turn to lose that turn.",
                  "No follower, egg, creature or energy card is " + L + " yet: its forms are not in the game."],
                 wheelRows(el.id)
                     .concat([["SOAKED", "electric · toxic · ice ×" + S.extra + " · " + Math.round(S.turnChance * 100) + "% lose a turn · " + sec(S.frames), el.color], ["FOUND", "not yet", UI_GOLD]]));
             return;
         }
-        if (el.id === "blossom") {   // BLOOM (build 2026-11-08i; docs/CONVERSION.md): made only by conversion, its hits MEND; on the wheel since the twelve (it was ×1 against all)
+        if (el.id === "blossom") {   // BLOOM (build 2026-11-08i; docs/CONVERSION.md): made only by conversion, its hits MEND; on the chart (js/elements.js; it was ×1 against all till the wheel of twelve)
             const M = typeof ELEMENT_MEND !== "undefined" ? ELEMENT_MEND : { radius: 4, share: 0.02 };
             add("el_" + el.id, "elements", el.label.toUpperCase(), el.color, "Beats " + elNames(beats(el.id)).toLowerCase() + "; its hits mend",
                 ["A " + el.label.toUpperCase() + " follower hits " + elNames(beats(el.id)) + " for ×" + mult(el.id, beats(el.id)[0]) + " and " + elNames(beatenBy(el.id)) + " for ×" + mult(el.id, beatenBy(el.id)[0]) + "; every other element, and every other element it, ×1.",

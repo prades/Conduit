@@ -101,17 +101,22 @@ const menu = HTML.slice(HTML.indexOf('<div id="controlsMenu">'), HTML.indexOf('<
     await check('the element cards give each element\'s matchups (as the game plays them) and its squad\'s attacks', () => {
         const el = section('cmElements');
         ok((el.match(/class="ix-el"/g) || []).length === 6, 'not six element cards');
-        for (const w of ['Beats', 'weak to', 'Squad', 'THE WHEEL']) ok(el.includes(w), 'no "' + w + '"');
-        // The wheel as the game has it: the wheel of twelve (js/elements.js; docs/COMBAT.md §11), each card's first element it beats and first that beats it (an icon: in the game).
+        for (const w of ['Beats', 'weak to', 'Squad', 'THE CHART']) ok(el.includes(w), 'no "' + w + '"');
+        // The chart as the game has it (js/elements.js ELEMENT_BEATS; docs/COMBAT.md §11): each card lists every element it beats and every one that beats it; one in the list of elements has its icon, one not built yet says so.
         for (const e of ['fire', 'electric', 'ice', 'flux', 'core', 'toxic']) {
             const i = el.indexOf('<div class="ix-card-h"><i class="ix-i" data-icon="' + e + '"'), card = el.slice(i, el.indexOf('</div></div>', i));
             ok(i > -1, 'no card for ' + e);
-            const idOf = n => n === 'bloom' ? 'blossom' : n, beats = idOf( (card.match(/Beats<\/b> <i[^>]*data-icon="(\w+)"/) || [])[1]), weak = idOf((card.match(/weak to<\/b> <i[^>]*data-icon="(\w+)"/) || [])[1]);
-            ok((beats || /Beats<\/b> \w+ <span class="cm-dim">\(not yet\)/.test(card)) && (weak || /weak to<\/b> \w+ <span class="cm-dim">\(not yet\)/.test(card)), e + ' has no matchups');   // (ICE beats MAGNETIC and METAL, CORE is weak to them: neither in the game yet, no icon)
-            if (beats) ok(run(`getElementMultiplier(${JSON.stringify(e)}, ${JSON.stringify(beats)})`) > 1, e + ' does not beat ' + beats + ' in the game');
-            if (weak) ok(run(`getElementMultiplier(${JSON.stringify(weak)}, ${JSON.stringify(e)})`) > 1, weak + ' does not beat ' + e + ' in the game');
+            const idOf = n => n === 'bloom' ? 'blossom' : n, seg = card.match(/<b>Beats<\/b> (.*?) &middot; <b>weak to<\/b> (.*?)<\/div>/) || [], nameOf = h => idOf(h.replace(/<[^>]+>/g, '').replace('(not yet)', '').trim());
+            const ids = h => (h || '').split(', ').map(nameOf).filter(Boolean).sort().join();
+            ok(ids(seg[1]) === run(`ELEMENT_BEATS[${JSON.stringify(e)}].slice().sort().join()`), e + ' beats ' + ids(seg[1]) + ' on its card, not what the game plays');
+            ok(ids(seg[2]) === run(`ELEMENT_BEATEN_BY[${JSON.stringify(e)}].slice().sort().join()`), e + ' is weak to ' + ids(seg[2]) + ' on its card, not what the game plays');
+            for (const part of [seg[1], seg[2]]) for (const it of (part || '').split(', ')) { const inList = run(`ELEMENTS.some(x => x.id === ${JSON.stringify(nameOf(it))})`); ok(/data-icon=/.test(it) === inList && /\(not yet\)/.test(it) === !inList, e + ': ' + nameOf(it) + ' is marked wrongly'); }
             ok(/<b>Squad<\/b>/.test(card), e + ' has no squad line');
         }
+        // and the detail's twelve lines, each "X beats A, B and C."
+        const lines = [...el.matchAll(/<strong>(\w+)<\/strong> beats (\w+), (\w+) and (\w+)\./g)], lid = n => n.toLowerCase() === 'bloom' ? 'blossom' : n.toLowerCase();
+        ok(lines.length === 12, 'the detail has ' + lines.length + ' lines of the chart, not twelve');
+        for (const l of lines) ok(l.slice(2).map(lid).sort().join() === run(`(ELEMENT_BEATS[${JSON.stringify(lid(l[1]))}] || []).slice().sort().join()`), 'the detail: what ' + l[1] + ' beats is not what the game plays');
     });
     await check('the CONTROLS tab describes the HUD the player is looking at: the crystals, the health and ultimate, the room tag, the network panel, the alarm triangle, the squad bar and the dial', () => {
         const c = section('cmControls');

@@ -59,12 +59,12 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(rows('relays').some(r => r === 'RELAY NODES ' + run('_fp.F.relays.length')), 'the relay count');   // (relays are small wall nodes since build 2026-11-07qq: the junction turns them all on)
         ok(rows('crystal').some(r => r.includes(run('crystal.maxHealth') + ' HP')), 'the Crystal\'s health');
     });
-    check('the element entries say what each beats and is beaten by, as the game plays it; BLOOM\'s says its place on the wheel of twelve (beats ELECTRIC and WATER), never found, and that its hits mend', () => {
+    check('the element entries say what each beats and is beaten by, as the game plays it; BLOOM\'s says its place on the element chart (beats WATER, ROCK and GROUND), never found, and that its hits mend', () => {
         { const rows = J(`infoEntry('el_blossom').rows`).map(r => r.join(' ')), text = J(`infoEntry('el_blossom').text`).join(' ');
-          ok(rows.some(r => /^BEATS ELECTRIC/.test(r)) && rows.some(r => /^BEATS WATER/.test(r)) && rows.some(r => /^WEAK TO FLUX/.test(r)) && rows.some(r => /^WEAK TO TOXIC/.test(r)), 'BLOOM\'s match-ups: ' + rows.join(' | ')); ok(rows.some(r => /^MEND 2% · 4 tiles/.test(r)), 'its MEND'); ok(/never found/.test(text) && /purification module/.test(text), 'how it is made'); }
+          for (const w of ['BEATS WATER', 'BEATS ROCK', 'BEATS GROUND', 'WEAK TO FIRE', 'WEAK TO ICE', 'WEAK TO TOXIC', 'WEAK TO METAL']) ok(rows.some(r => r.indexOf(w) === 0), 'BLOOM\'s match-ups lack ' + w + ': ' + rows.join(' | ')); ok(!rows.some(r => /^BEATS ELECTRIC|^WEAK TO FLUX/.test(r)), 'BLOOM still has the wheel\'s match-ups'); ok(rows.some(r => /^MEND 2% · 4 tiles/.test(r)), 'its MEND'); ok(/never found/.test(text) && /purification module/.test(text), 'how it is made'); }
         for (const id of J('ELEMENTS.filter(e => !e.converted && !e.none).map(e => e.id)')) {
             const idOf = n => n.toLowerCase() === 'bloom' ? 'blossom' : n.toLowerCase(), rows = J(`infoEntry('el_${id}').rows`), beats = rows.filter(r => r[0] === 'BEATS'), weak = rows.filter(r => r[0] === 'WEAK TO');
-            same(beats.length + ':' + weak.length, '2:2', id + '\'s match-ups (the wheel of twelve: two each way)');
+            same(beats.length + ':' + weak.length, '3:' + J(`ELEMENT_BEATEN_BY[${JSON.stringify(id)}].length`), id + '\'s match-ups (the element chart: the three it beats, and every one that beats it)'); ok(weak.length >= 1, id + ' is beaten by nothing');
             for (const b of beats) ok(run(`getElementMultiplier(${JSON.stringify(id)}, ${JSON.stringify(idOf(b[1]))})`) > 1, id + ' does not beat ' + b[1]);
             for (const w of weak) ok(run(`getElementMultiplier(${JSON.stringify(idOf(w[1]))}, ${JSON.stringify(id)})`) > 1, w[1] + ' does not beat ' + id);
         }

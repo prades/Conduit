@@ -163,10 +163,10 @@ function sameJSON(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw 
 
     group('THE OTHERS (docs/COMBAT.md §7.8)');
     check('an enemy with an element splits its hit half and half; one without is all physical', () => {
-        const r = J(`(function(){ const tgt = { isFollower: true, evolved: 'quillstone', role: 'brawler', element: 'electric' };
+        const r = J(`(function(){ const tgt = { isFollower: true, evolved: 'quillstone', role: 'brawler', element: 'fire' };
             return { plain: dmgApply(tgt, 10, { speciesName: 'ant' }, null, DMG_HIT_ENEMY.slashing), toxic: dmgApply(tgt, 10, { speciesName: 'ant', element: 'toxic' }, null, DMG_HIT_ENEMY.slashing) }; })()`);
         near(r.plain, 7, 'all Slashing, resisted', 1e-9);
-        near(r.toxic, 5 * 0.7 + 5 * 1.75, 'half Slashing (resisted), half toxic (toxic beats electric)', 1e-9);
+        near(r.toxic, 5 * 0.7 + 5 * 1.75, 'half Slashing (resisted), half toxic (toxic beats fire)', 1e-9);
     });
     check('a creature\'s bite is its race\'s type; a clone\'s is Piercing; a special has its own', () => {
         ok(J(`dmgBiteHit({ speciesName: 'beetle' }).type`) === 'crushing', 'a beetle bites Crushing');
@@ -223,17 +223,22 @@ function sameJSON(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw 
     });
 
     group('WATER, SOAKED AND THE BURN\'S CHANGE (docs/WATER-LINE.md, stage 1; js/elements.js, js/combat.js; the owner, 2026-11-29)');
-    check('WATER\'s match-ups: strong against FIRE, weak against ELECTRIC and BLOOM, at the wheel\'s ×1.75 and ×0.7 both ways; ×1 with the rest; the two triangles as they were', () => {
+    check('WATER\'s match-ups: strong against FIRE, weak against ELECTRIC, ICE and BLOOM, at ×1.75 and ×0.7 both ways; ×1 with the rest; and the element chart whole: every pair as the owner picked it, each element beating three', () => {
         const m = (a, d) => run(`getElementMultiplier(${JSON.stringify(a)}, ${JSON.stringify(d)})`);
         near(m('water', 'fire'), 1.75, 'water on fire'); near(m('fire', 'water'), 0.7, 'fire on water');
         near(m('electric', 'water'), 1.75, 'electric on water'); near(m('water', 'electric'), 0.7, 'water on electric');
         near(m('blossom', 'water'), 1.75, 'bloom on water'); near(m('water', 'blossom'), 0.7, 'water on bloom');
-        for (const e of ['ice', 'flux', 'core', 'toxic', 'water', 'none']) { near(m('water', e), 1, 'water on ' + e); near(m(e, 'water'), 1, e + ' on water'); }
-        // THE WHEEL OF TWELVE (js/elements.js; the owner, 2026-12-07, docs/COMBAT.md §11): each beats the next two round the wheel
-        sameJSON([m('fire', 'ice'), m('ice', 'fire'), m('fire', 'magnetic'), m('fire', 'flux'), m('flux', 'toxic'), m('toxic', 'flux'), m('core', 'flux'), m('ice', 'core'), m('blossom', 'electric'), m('toxic', 'blossom'), m('water', 'rock'), m('fire', 'none'), m('none', 'fire'), m('fire', 'nothing')],
-            [1.75, 0.7, 1.75, 1, 1.75, 0.7, 1.75, 1, 1.75, 1.75, 1.75, 1, 1, 1], 'the wheel elsewhere');
-        const W = run('ELEMENT_WHEEL.join()').split(','); near(W.length, 12, 'twelve on the wheel');
-        for (let i = 0; i < 12; i++) { let up = 0, down = 0; for (const d of W) { const x = m(W[i], d); if (x > 1) up++; if (x < 1) down++; } sameJSON(up + ':' + down, '2:2', W[i] + ' beats two, is beaten by two'); }
+        near(m('ice', 'water'), 1.75, 'ice on water'); near(m('water', 'ice'), 0.7, 'water on ice');
+        for (const e of ['flux', 'core', 'toxic', 'water', 'none']) { near(m('water', e), 1, 'water on ' + e); near(m(e, 'water'), 1, e + ' on water'); }
+        // THE ELEMENT CHART (js/elements.js; the owner, 2026-12-11, docs/COMBAT.md §11; the wheel of twelve till then): the owner's picks, pair by pair
+        const CHART = { fire: ['ice', 'blossom', 'metal'], water: ['fire', 'rock', 'ground'], electric: ['water', 'core', 'metal'], ice: ['blossom', 'water', 'ground'], flux: ['toxic', 'electric', 'rock'], toxic: ['blossom', 'fire', 'ground'],
+            core: ['ice', 'flux', 'light'], blossom: ['water', 'rock', 'ground'], ground: ['electric', 'fire', 'metal'], rock: ['ice', 'light', 'fire'], light: ['flux', 'toxic', 'ice'], metal: ['ice', 'rock', 'blossom'] }, E = Object.keys(CHART);
+        sameJSON(J('ELEMENT_BEATS'), CHART, 'the chart');
+        const M = J('(function () { const o = {}; for (const a in ELEMENT_BEATS) for (const d in ELEMENT_BEATS) o[a + ">" + d] = getElementMultiplier(a, d); return o; })()');
+        for (const a of E) for (const d of E) near(M[a + '>' + d], CHART[a].includes(d) ? 1.75 : CHART[d].includes(a) ? 0.7 : 1, a + ' on ' + d);
+        for (const a of E) { sameJSON(CHART[a].length, 3, a + ' beats three'); for (const d of CHART[a]) ok(!CHART[d].includes(a) && d !== a, a + ' and ' + d + ' beat each other'); }
+        sameJSON(J('Object.keys(ELEMENT_BEATEN_BY).map(e => e + ":" + ELEMENT_BEATEN_BY[e].length).join()'), 'fire:4,water:3,electric:2,ice:5,flux:2,toxic:2,core:1,blossom:4,ground:4,rock:4,light:2,metal:3', 'how many beat each');
+        sameJSON([m('fire', 'none'), m('none', 'fire'), m('fire', 'nothing'), m('magnetic', 'metal'), m('fire', 'flux'), m('ice', 'core'), m('core', 'ice')], [1, 1, 1, 1, 1, 0.7, 1.75], 'off the chart, and the old triangles gone');
     });
     check('WATER is in the list, blue, and nothing makes it yet: not found, never a recruit\'s draw (even with every element online), no energy card', () => {
         const r = J(`(function(){ const e = ELEMENTS.find(x => x.id === 'water'), keep = unlockedElements; unlockedElements = new Set(ELEMENTS.map(x => x.id)); const pool = recruitElementPool(); unlockedElements = keep;

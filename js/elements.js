@@ -1,15 +1,29 @@
 // ─────────────────────────────────────────────────────────
 //  ELEMENT EFFECTIVENESS
 // ─────────────────────────────────────────────────────────
-// THE TWELVE-ELEMENT WHEEL (the owner, 2026-12-07: "Can we look at the weakness and resistance wheel [...] and see if we should remix any of these? [...] I know that fire should be good
-// against ice"; asked: "Full redraw", then, with "magnetic rock, light, and metal" in the mix, "Build 12 now"; design/elements/wheel-draft2.png; docs/COMBAT.md §11). It replaces the two
-// triangles (Fire > Flux > Toxic > Fire, Electric > Core > Ice > Electric), WATER's own match-ups and BLOOM's ×1 against all. Round the wheel, each element beats the NEXT TWO (×1.75) and is
-// beaten by the two before it (×0.7 when it hits them); with the other seven it is even (×1). ROCK, METAL, MAGNETIC and LIGHT (the conversions of fire, core, electric and flux, docs/COMBAT.md §11
-// §30) are not in the game yet: their places wait for them. NEUTRAL ("none") and anything off the wheel are ×1 both ways. The pairings are the agent's, approved as drawn.
-const ELEMENT_WHEEL = ["blossom", "electric", "water", "rock", "fire", "ice", "magnetic", "metal", "core", "light", "flux", "toxic"];
-const ELEMENT_BEATS = {}, ELEMENT_BEATEN_BY = {};   // each: [the two it beats], [the two that beat it]
-ELEMENT_WHEEL.forEach((e, i) => { const n = ELEMENT_WHEEL.length; ELEMENT_BEATS[e] = [ELEMENT_WHEEL[(i + 1) % n], ELEMENT_WHEEL[(i + 2) % n]]; ELEMENT_BEATEN_BY[e] = [ELEMENT_WHEEL[(i + n - 1) % n], ELEMENT_WHEEL[(i + n - 2) % n]]; });
-const ELEMENT_ADV = 1.75, ELEMENT_DISADV = 0.7;   // (×1.3 till build 2026-11-17dd: an advantage counts for more, js/damage.js DMG_WEAK; ice on core was ×0.5, and ×0 before, till the wheel)
+// THE ELEMENT CHART (the owner, 2026-12-11, of the wheel of twelve: "remove all requirements I had and just interview me about a clean solution"; asked what matters most: "Every matchup
+// makes sense"; which elements: "All 12 now"; a rule between an element and what it converts into: "No fixed rule"; then every pair picked by the owner, element by element;
+// design/elements/chart-draft12.png; docs/COMBAT.md §11). It replaces the wheel of twelve of build 2026-11-17jh (one ring, each beating the next two). Each element BEATS THREE: its hit
+// on them ×1.75, theirs on it ×0.7; every other pair is even (×1). An element is beaten by as many as picked it: ICE by five, CORE by one. GROUND (MAGNETIC till 2026-12-11: "we're not
+// doing magnetic, it's now ground type"), ROCK, LIGHT and METAL (the conversions of electric, fire, flux and core) are not in the game yet. NEUTRAL ("none") and anything off the chart
+// are ×1 both ways.
+const ELEMENT_BEATS = {
+    fire:     ["ice", "blossom", "metal"],
+    water:    ["fire", "rock", "ground"],
+    electric: ["water", "core", "metal"],
+    ice:      ["blossom", "water", "ground"],
+    flux:     ["toxic", "electric", "rock"],
+    toxic:    ["blossom", "fire", "ground"],
+    core:     ["ice", "flux", "light"],
+    blossom:  ["water", "rock", "ground"],
+    ground:   ["electric", "fire", "metal"],
+    rock:     ["ice", "light", "fire"],
+    light:    ["flux", "toxic", "ice"],
+    metal:    ["ice", "rock", "blossom"]
+};
+const ELEMENT_BEATEN_BY = {};   // each: the elements that beat it, read off ELEMENT_BEATS
+Object.keys(ELEMENT_BEATS).forEach(e => { ELEMENT_BEATEN_BY[e] = Object.keys(ELEMENT_BEATS).filter(a => ELEMENT_BEATS[a].indexOf(e) >= 0); });
+const ELEMENT_ADV = 1.75, ELEMENT_DISADV = 0.7;   // (×1.3 till build 2026-11-17dd: an advantage counts for more, js/damage.js DMG_WEAK; ice on core was ×0.5, and ×0 before, till the wheel of twelve)
 
 function getElementMultiplier(attackerElement, defenderElement) {
     if (!attackerElement || !defenderElement) return 1;

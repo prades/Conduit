@@ -2,6 +2,17 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
+## 2026-12-11
+
+### Build `2026-11-17jn` · branch `claude/element-chart` (from main at `2026-11-17jk`) · THE ELEMENT CHART: EVERY PAIR THE OWNER'S PICK, MAGNETIC IS GROUND
+- **The ask** (the owner, 2026-12-11): "we're not doing magnetic, it's now ground type"; then, after nine more drafts of the wheel: "Figure this out, remove all requirements I had and just interview me about a clean solution to this". Asked: "Every matchup makes sense", "All 12 now", "No fixed rule" between an element and its conversion; then each element's three, picked one element at a time (`COMBAT.md` §11; `../design/elements/chart-draft12.png`).
+- **What it does:** the wheel of twelve (build `jh`: one ring, each beating the next two) is replaced by a chart: **each element beats three** (×1.75; ×0.7 back), any other pair even. FIRE beats ICE, BLOOM, METAL. WATER beats FIRE, ROCK, GROUND. ELECTRIC beats WATER, CORE, METAL. ICE beats BLOOM, WATER, GROUND. FLUX beats TOXIC, ELECTRIC, ROCK. TOXIC beats BLOOM, FIRE, GROUND. CORE beats ICE, FLUX, LIGHT. BLOOM beats WATER, ROCK, GROUND. GROUND beats ELECTRIC, FIRE, METAL. ROCK beats ICE, LIGHT, FIRE. LIGHT beats FLUX, TOXIC, ICE. METAL beats ICE, ROCK, BLOOM. The numbers did not change.
+- **What a player sees today** (FIRE, ELECTRIC, ICE, FLUX, CORE, TOXIC found; BLOOM converted): changed from `jh`: ELECTRIC now beats CORE (it beat only WATER and ROCK, neither found); ICE beats BLOOM (it beat nothing found); FLUX beats ELECTRIC as well as TOXIC, and no longer BLOOM; TOXIC beats FIRE and BLOOM, no longer ELECTRIC; CORE beats ICE as well as FLUX; FIRE beats BLOOM as well as ICE. **BLOOM beats none of the elements found** (it beat ELECTRIC) and FIRE, ICE and TOXIC beat it: the owner, told so, "We should add all the creatures up to ground this week", "No light yet" (`OPEN-QUESTIONS.md`).
+- **MAGNETIC is GROUND** in the code's table and the current documents (`CONVERSION.md` §13, `DEALT-CARDS.md` item 31); nothing makes it yet, as before. Its archetype's name is open.
+- **The info panel and the page:** the ELEMENTS tab says THE CHART; each element's entry lists its three and every one that beats it; the detail lists all twelve. The tab's strip of the two old triangles (stale since `jh`) and the Bible's second paragraph of them are gone.
+- **The robots** (`FACILITY-CIRCUIT.md` §4): the same function, no change needed.
+- **Tests:** `tests/damage.js`, `tests/infodex.js`, `tests/index.js`, `tests/conversion.js` rewritten to the chart. **Not playtested; not seen on an iPad.**
+
 ## 2026-12-07
 
 ### Build `2026-11-17jk` · branch `claude/start-game-project-HSh7Z` (over main's `jh`, then `ji`) · BOTH SIDES PLAN, THEN SPEED PLAYS THE ROUND OUT
