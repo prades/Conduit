@@ -1192,16 +1192,19 @@ The line is called Water and the water Brawler HYDRA STONE (the owner, 2026-11-2
 - When a tactic card dropped on an enemy gives a Mage its basic order, should that attack cost the 1 energy on top of the tactic card's cost (as built: yes), or come free with the tactic?
 
 ## §2-wards · The wards, the resistance cards (built 2026-12-11 in `2026-11-17ju`; `WARD-CARDS.md` §6)
-- The eight names (HEAT SHIELD, GROUNDING STRAP, INSULATED HIDE, PHASE ANCHOR, SHOCK PADDING, FILTER MASK, WEED BARRIER, SEALANT COAT), their rarity (Refined) and their symbol (COVER's ringed shield): the agent's.
-- The Circuit's prize: only a robot's first defeat gives its ward (the agent's reading), or every win?
-- A robot's forms wear no equip cards, so no wards (`FACILITY-CIRCUIT.md` §4): should the robots' squads wear them?
+- ~~The eight names, their rarity (Refined) and their symbol.~~ **Kept** (the owner, 2026-12-11: "Keep all eight", "Refined").
+- ~~The Circuit's prize: first defeat only, or every win?~~ **First win only** (the owner, 2026-12-11).
+- ~~Should the robots' squads wear them?~~ **Not yet** (the owner, 2026-12-11): when the robots get equip cards at all (`FACILITY-CIRCUIT.md` §4).
 
 ## §2-set3 · The Dec 9–10 card set (vetted 2026-12-11; `CARD-SET-3-VETTING.md` §5)
-- The amounts left as "more" (HELPING HAND, SHEER FORCE, HYPER CHARGE, SHARPNESS, MOXIE, SUPREME OVERLORD); SURF's damage; SEISMIC SHARD's reach and turns; TRIGGERSEED's shield and blast; ROUGH SKIN's share; DESTINY BOND's Instinct cost.
-- BACKLASH (built in `2026-11-17jp`): "hit this round **or the last**" is the agent's reading (the page said "this round"); keep it, or this round only?
-- TAILWIND's electric: all of its cost, or one card of it.
-- EARTH POWER's weaker hit: POISONED, or a word of its own.
-- The set's four "class" cards: the class-card rule (free for its class, +1 for another), or any follower's at their cost.
-- How long DESTINY BOND and GRUDGE wait; whether DESTINY BOND can fell a boss.
-- Where each is found and its rarity.
-- ~~The names: the agent's draft (§4 there), to approve.~~ **Approved 2026-12-11** (the owner: "I like them all"); PURSUIT keeps its name.
+- ~~The amounts left as "more"; SURF's damage; SEISMIC SHARD's reach and turns; TRIGGERSEED's shield and blast; ROUGH SKIN's share; DESTINY BOND's Instinct cost.~~ **Answered** (the owner, 2026-12-11; `CARD-SET-3-VETTING.md` §8).
+- ~~BACKLASH: "this round or the last"?~~ **Kept** (the owner, 2026-12-11).
+- ~~TAILWIND's electric.~~ **One electric card** (the owner, 2026-12-11).
+- ~~EARTH POWER's weaker hit.~~ **POISONED** (the owner, 2026-12-11).
+- ~~The four "class" cards.~~ **The class-card rule** (the owner, 2026-12-11).
+- ~~How long DESTINY BOND and GRUDGE wait; bosses.~~ **Until the follower's next turn; no boss exception** (the owner, 2026-12-11).
+- ~~Where each is found and its rarity.~~ **As BACKLASH** (the owner, 2026-12-11).
+- ~~The names.~~ **Approved 2026-12-11** (the owner: "I like them all"); PURSUIT keeps its name.
+- The card element (look) of RAW POWER, HONED EDGE and SPIKED PLATING (homed in rock or metal on the page, which the game does not have).
+- **The agent's readings in build `2026-11-17jx`** (`CARD-SET-3-VETTING.md` §9): AMPED's three basics counting the attack it is on; OVERCLOCK as 1 hex farther to walk; BLAST SHIELD's spread hit a Secondary or an earthquake blow; SPIKED PLATING's "close" as beside, 25% of the hit as landed. Each the owner's to change.
+- **The rest of the set, before it can be built:** FINAL DRAIN takes "all its energy", but the game's enemies (a robot's forms) hold no energy: what does it take? TRANSPOSE picks two of your followers: how do you pick them (two taps, or a drag from one to the other)? WARP STEP is a class card of the page's "Trickster", not one of the game's classes: whose class card is it? SEED MINE is a Technician's class card: does the class-card rule take it on as it does the first deck's?

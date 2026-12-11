@@ -57,7 +57,8 @@ function tacticCostFor(id, role) { const c = tacticCost(id); { const d = tacticD
 function tacticCostWords(id) {   // the cost as a card says it (the CARDS screen's slab, the DECKS builder)
     const c = tacticCost(id), own = tacticNeedsOwn(id), lab = x => typeof energyLabel === "function" ? energyLabel(x) : String(x).toUpperCase();
     if (tacticClassCard(id)) return "FREE FOR " + tacticRoleLabel(id) + "S \u00b7 ANY OTHER CLASS " + (c + 1) + " ENERGY";
-    if (tacticTeam(id)) return c ? "COST " + c + " FROM YOUR HAND, ANY ENERGY" : "FREE";   // (a TEAM card: paid by any energy cards in the hand)
+    if (tacticTeam(id)) { const te = tacticDef(id).teamEl; return c ? "COST " + c + " FROM YOUR HAND, " + (te ? "1 " + lab(te) : "ANY ENERGY") : "FREE"; }   // (OVERCLOCK: one of it electric)
+    if (tacticDef(id) && tacticDef(id).instinct > 0) return (c ? "COST " + c + " \u00b7 " : "NO ENERGY \u00b7 ") + tacticDef(id).instinct + " INSTINCT";   // (DEAD MAN'S SWITCH: paid in Instinct)   // (a TEAM card: paid by any energy cards in the hand)
     if (tacticDef(id) && tacticDef(id).res) { const n = RESONANCE_COST.own + " " + lab(own); return "MAGES " + n + " \u00b7 ANY OTHER CLASS " + (c + RESONANCE_COST.other) + " (" + n + " + " + RESONANCE_COST.other + " ANY)"; }
     return c ? "COST " + c + (own ? " (1 " + lab(own) + ")" : "") : "FREE";
 }

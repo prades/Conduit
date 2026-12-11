@@ -4711,6 +4711,23 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Supersedes: `NEST.md` whole; `COMBAT.md` §4, §5, §9; `MUTATOR.md`'s clone; `SPECIMENS.md`'s clone bodies; `CODES.md`'s gift; the roly-poly clones' conversion to beetle clones (the electrical domain's entry above); the creatures in `CATALOG.md`, `TEST-CHAMBER.md`'s ENEMIES, `VIEW-3D.md`'s enemy line; the sewer's wild creatures in The Underground's crowd (`UNDERGROUND-STORY.md`).
 - Status: Implemented and verified by tests (`tests/nobugs.js`, the suites rewritten against a robot's form: `tests/testfoe.js`); not playtested.
 
+## DECISION: The wards kept; the Dec 9–10 set's open questions answered (2026-12-11, recorded on branch `claude/zen-cerf-3m8mq5` over main's `2026-11-17jv`)
+- **Context:** the owner: "Interview me". Asked in question boxes, round by round.
+- **The wards** (`WARD-CARDS.md` §6): the names, Refined and the symbol kept; the Circuit prize on the first win only; the robots wear no wards yet.
+- **The Dec 9–10 set** (`CARD-SET-3-VETTING.md` §8): BACKLASH "this round or the last" kept; UPHEAVAL's weaker hit is POISONED; the class cards follow the class-card rule; DEAD MAN'S SWITCH a card of the deck at 0 energy and 3 Instinct, it and FINAL DRAIN armed until the follower's next turn, no boss exception; HANDOFF one step ("I don't like extra steps": on an attack, the nearest ally beside the target adds its basic hit, free); RAW POWER ×1.5; AMPED +25% on 3 basics; HONED EDGE ×1.5 on Slashing; ON A ROLL +25% a knockout; FOR THE FALLEN +25% a fallen follower; SWELL its basic hit to each beside; TREMOR STEP 2 hexes, SLOWED 2, FAST 1; SEED MINE HOLD THE LINE's shield and the basic hit to each beside when it breaks; SPIKED PLATING 25% of every close hit back; OVERCLOCK one electric card; found as BACKLASH is.
+- **Alternatives not taken:** HANDOFF cut or kept two-step; UPHEAVAL a word of its own; the class cards at their plain cost; DEAD MAN'S SWITCH a real trick card got at a junction.
+- **Next:** the owner: "Record, then build some" (the cards that do not wait for GROUND or WATER).
+- **Status:** Decided; building.
+
+## DECISION: The Dec 9–10 set's first part built (2026-12-11, branch `claude/zen-cerf-3m8mq5`, build `2026-11-17jx`)
+- Context: the owner's answers of the second interview (`CARD-SET-3-VETTING.md` §8), then "Record, then build some".
+- Built as answered: RAW POWER, HONED EDGE, AFFINITY, AMPED, HANDOFF (MODIFY); ON A ROLL, DEAD MAN'S SWITCH (ACTION; the latter 0 energy and 3 Instinct); OVERCLOCK, BLAST SHIELD, FOR THE FALLEN (TEAM); SPIKED PLATING (a Refined equip card). Found as BACKLASH is.
+- The agent's readings, provisional: AMPED's three basics counting the attack it is on; OVERCLOCK as 1 hex farther; BLAST SHIELD's spread hit a Secondary or earthquake blow; SPIKED PLATING's close hit a blow from beside, 25% of it as landed; no element for RAW POWER, HONED EDGE and SPIKED PLATING; the symbols borrowed.
+- Not built: FINAL DRAIN, TRANSPOSE, WARP STEP, SEED MINE, DOUBLE WIDE, PURSUIT (questions in `OPEN-QUESTIONS.md` §2-set3, or larger work); UPHEAVAL, TREMOR STEP, SWELL (wait for GROUND and WATER).
+- The robots: a gap (`FACILITY-CIRCUIT.md` §4, stage RI).
+- Affected: `js/cardbattle.js`, `js/helpers.js`, `js/cards.js`, `js/cardicons.js`, `js/decks.js`; tests `cardbattle`, `cardface`, `cards`, `packs`, `series2`, `classcards`, `playercards`; `CARD-SET-3-VETTING.md` §9, `TEAM-CARDS.md` §7, `OPEN-QUESTIONS.md` §2-set3, `FACILITY-CIRCUIT.md` §4.
+- Status: Implemented and verified (named tests); not played by hand.
+
 ## DECISION: The Technicians' Secondaries get 3D animations, reused and new (2026-12-11, branch `claude/friendly-thompson-w581x0`, build `2026-11-17jy`)
 - Context: the owner, 2026-12-11: "The secondary have animations" (the eight new Secondaries of build `2026-11-17jq` showed only lit hexes on the floor).
 - Decision (the owner's, a question box): **"Reuse + new (Recommended)"**: BLADE ROLL plays the Hammer Slug's old roll, THERMAL VENT plays MAGMA VENT's vent; the other six get simple new 3D effects (TOXIC THREAD a goo blob flying, ION ORB a glowing orb, GLACIER WALL an ice wall rising, PHASE FIELD a purple shimmer, TAPROOT roots, MURK a dark cloud), built and shown in pictures.

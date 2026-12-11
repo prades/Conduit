@@ -118,7 +118,7 @@ function equipEffectText(fx) {
         return "AURA: +" + _equipPct(a.attack) + " ATTACK TO EVERY FOLLOWER WITHIN " + EQUIP_AURA.reach + " TILES IN ITS ROOM" + (a.status > 0 && st ? " · EACH OF THEIR HITS: " + _equipPct(a.status) + " TO " + st : "");
     }
     if (fx && fx.tactic) { const t = fx.tactic;
-        return t.kind === "thorns" ? "TACTIC: WHEN IT BLOCKS A HIT, THE ATTACKER TAKES " + _equipPct(t.share) + " OF ITS ATTACK BACK" : t.kind === "braced" ? "TACTIC: AFTER IT BLOCKS A HIT, ITS NEXT ATTACK DOES +" + _equipPct(t.bonus)
+        return t.kind === "thorns" ? "TACTIC: WHEN IT BLOCKS A HIT, THE ATTACKER TAKES " + _equipPct(t.share) + " OF ITS ATTACK BACK" : t.kind === "spiked" ? "TACTIC: AN ENEMY THAT HITS IT UP CLOSE TAKES " + _equipPct(t.share) + " OF THAT HIT BACK, BLOCKED OR NOT" : t.kind === "braced" ? "TACTIC: AFTER IT BLOCKS A HIT, ITS NEXT ATTACK DOES +" + _equipPct(t.bonus)
             : t.kind === "bulwark" ? "TACTIC: WHILE IT BLOCKS, ALLIES ON THE HEXES BESIDE IT TAKE " + _equipPct(t.cut) + " LESS DAMAGE"
             : t.kind === "flanker" ? "TACTIC: +" + _equipPct(t.bonus) + " DAMAGE TO AN ENEMY WITH ANOTHER FOLLOWER BESIDE IT ON ITS FAR SIDE"
             : t.kind === "frontliner" ? "TACTIC: " + _equipPct(t.cut) + " LESS DAMAGE FROM AN ENEMY WHILE NO OTHER FOLLOWER IS NEARER TO IT"
@@ -319,6 +319,10 @@ const EQUIP_TACTICS = [
     ["glass_cannon", "GLASS CANNON", "precision", { tactic: { kind: "glass_cannon", bonus: 0.25, block: 0.25 } }],
     ["gambler",      "GAMBLER",      "refined",   { tactic: { kind: "gambler", low: 0.6, high: 1.6, chance: 0.5 } }],
     ["last_stand",   "LAST STAND",   "prototype", { tactic: { kind: "last_stand", under: 1 / 3 } }],
+    // SPIKED PLATING (the owner, 2026-12-11, docs/CARD-SET-3-VETTING.md §8: the Notion set's ROUGH SKIN, "Make equip card like this"; "25% of every close hit"; Refined as THORNS): an enemy's blow on the
+    // wearer from beside it, `share` of that blow as it landed back on the attacker, blocked or not (THORNS: half its own power, on a blocked hit only). THE AGENT'S, PROVISIONAL: "close" read as beside it
+    // (js/npc.js followerNextTo), the blow as it landed; Series 2 with THORNS
+    ["spiked_plating", "SPIKED PLATING", "refined", { tactic: { kind: "spiked", share: 0.25 } }],
     // NINE MORE (build 2026-11-17ey; the owner, 2026-11-29: "make more cards of every type"; docs/DEALT-CARDS.md §4.6). THE HAND, THE ULTIMATE, BLOCKERS. The hand's five act in a card battle's deal (js/cardbattle.js _cbDeckOf, _cbDeal):
     //   lucky_draw    { extra }: that many more of its class's chance cards in its deck
     //   sleight       { extra }: its hand that many cards bigger
@@ -457,7 +461,7 @@ function _equipShort(c) {
     }
     if (c.aura) { const st = _equipAuraExtraWord(c.aura.el); return "AURA: +" + _equipPct(c.aura.attack) + " ATTACK" + (c.aura.status > 0 && st ? ", " + _equipPct(c.aura.status) + " TO " + st : ""); }
     if (c.opportunity) return "+" + _equipPct(c.opportunity) + " PER WEAKNESS EXPLOITED";
-    if (c.tactic) { const t = c.tactic; return t.kind === "thorns" ? "BLOCK: HITS BACK " + _equipPct(t.share) : t.kind === "braced" ? "AFTER A BLOCK: +" + _equipPct(t.bonus) + " ATTACK" : t.kind === "bulwark" ? "BLOCK: ALLIES BESIDE \u2212" + _equipPct(t.cut)
+    if (c.tactic) { const t = c.tactic; return t.kind === "thorns" ? "BLOCK: HITS BACK " + _equipPct(t.share) : t.kind === "spiked" ? "UP CLOSE: HITS BACK " + _equipPct(t.share) : t.kind === "braced" ? "AFTER A BLOCK: +" + _equipPct(t.bonus) + " ATTACK" : t.kind === "bulwark" ? "BLOCK: ALLIES BESIDE \u2212" + _equipPct(t.cut)
         : t.kind === "flanker" ? "FLANKING: +" + _equipPct(t.bonus) + " DAMAGE" : t.kind === "frontliner" ? "IN FRONT: \u2212" + _equipPct(t.cut) + " DAMAGE TAKEN" : t.kind === "hit_and_run" ? "ATTACKS, THEN STEPS BACK"
         : t.kind === "follow_up" ? "AFTER AN ALLY'S HIT: +" + _equipPct(t.bonus) : t.kind === "shatter" ? "+" + _equipPct(t.bonus) + " TO SLOWED OR STUNNED" : t.kind === "berserk" ? "HURT: UP TO +" + _equipPct(t.max) + " DAMAGE"
         : t.kind === "glass_cannon" ? "+" + _equipPct(t.bonus) + " DAMAGE, WEAKER BLOCK" : t.kind === "gambler" ? "HITS " + _equipPct(t.low) + " OR " + _equipPct(t.high) : t.kind === "last_stand" ? "LOW HEALTH: PERFECT BLOCKS"
@@ -907,6 +911,12 @@ function _equipTacticBlockedFx(target, source) {
     { const ss = equipTactic(target, "showstopper"); if (ss) target.ultimateCharge = Math.min(100, (target.ultimateCharge || 0) + ss.gain); }
     const th = equipTactic(target, "thorns");
     if (th && source && source !== target && !source.dead && source.team !== target.team && typeof applyDamage === "function") { _equipSay(target, "THORNS", "#7dff9a"); applyDamage(source, Math.max(1, (target.power || 1) * th.share), target, null, true, true); }
+}
+function equipTacticSpiked(target, source, dmg) {   // SPIKED PLATING: an enemy's close hit on the wearer, a share of it back (js/helpers.js applyDamage, after the hit has landed)
+    if (!target || !Array.isArray(target.cards) || !source || source === target || !(dmg > 0)) return; const t = equipTactic(target, "spiked"); if (!t) return;
+    const s = source.by && !source.isFollower ? source.by : source; if (!s || s.dead || !(s.health > 0) || s.team === target.team || s.isPlayer) return;
+    const d = Math.hypot(s.x - target.x, s.y - target.y); if (typeof followerNextTo === "function" ? !followerNextTo(target, s, d) : d > 1.6) return;
+    _equipSay(target, "SPIKED PLATING", "#ffb347"); if (typeof applyDamage === "function") applyDamage(s, Math.max(1, dmg * t.share), target, null, true, true);
 }
 function equipTacticBraced(source, target) {   // what its blow is multiplied by: BRACED, after a block, once
     if (!source || !source._braced || !target || source.team === target.team) return 1;
