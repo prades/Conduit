@@ -4660,7 +4660,7 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Affected: `js/cardbattle.js`, `js/helpers.js`, `js/cardicons.js`, `tests/cardbattle.js`, `tests/cardface.js`; `CARD-SET-3-VETTING.md` §7, `OPEN-QUESTIONS.md` §2-set3, `FACILITY-CIRCUIT.md` §4.
 - Status: Implemented and verified (named tests); not played by hand.
 
-## DECISION: Equip cards that resist an element, the wards (2026-12-11, branch `claude/zen-cerf-3m8mq5`, build `2026-11-17jr`)
+## DECISION: Equip cards that resist an element, the wards (2026-12-11, branch `claude/zen-cerf-3m8mq5`, build `2026-11-17jq`)
 - Context: the owner, 2026-12-11: "there should be equip cards that grant resistances to different elements."
 - Decision (the owner's, three answers): **"One per element"** (a card for each element in the game, not one that covers a follower's weak spots); **"×0.7, stacks"** (the game's own resistance on the element's part of a hit, multiplied with the wheel; not "only cancels a weakness", not a ladder by rarity); **"Both"** (in the packs, and the Circuit challenger of that element's prize).
 - The agent's, provisional: the eight names, Refined in Pack 1, any follower wears one (a new kind, `ward`), WATER's dealt only once something is water, the prize on a robot's first defeat only, kept for good; COVER's symbol.

@@ -1,6 +1,6 @@
 # The Wards: equip cards that resist an element
 
-- **Status:** **Implemented and verified** (build `2026-11-17jr`, branch `claude/zen-cerf-3m8mq5`; `tests/wards.js`). Not played by hand. The names, the rarity and the symbol are the agent's, **provisional**.
+- **Status:** **Implemented and verified** (build `2026-11-17jq`, branch `claude/zen-cerf-3m8mq5`; `tests/wards.js`). Not played by hand. The names, the rarity and the symbol are the agent's, **provisional**.
 - **Owner of this document:** the wards' rules. The equip cards' system is `js/cards.js` (its header); the damage they cut is `COMBAT.md` §7 and §11 (the wheel).
 
 ## 1. Intent

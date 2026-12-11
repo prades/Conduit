@@ -145,7 +145,7 @@ function equipEffectText(fx) {
     return st ? _equipPct(p.chance) + " PER HIT TO " + st : "";
 }
 EQUIP_PACK1.forEach(([id, name, element, rarity, fx]) => { EQUIP_CARDS[id] = Object.assign({ id, name, kind: "element", match: element, rarity, text: equipEffectText(fx), pack: "pack1" }, fx); });
-// THE WARDS, the resistance cards (build 2026-11-17jr; the owner, 2026-12-11: "there should be equip cards that grant resistances to different elements"; asked, "One per element", "×0.7, stacks",
+// THE WARDS, the resistance cards (build 2026-11-17jq; the owner, 2026-12-11: "there should be equip cards that grant resistances to different elements"; asked, "One per element", "×0.7, stacks",
 // and of where they come from, "Both": in the packs, and a Circuit challenger's prize, the ward of its own element, docs/WARD-CARDS.md). A new kind, "ward": ANY follower wears one, whatever its
 // element, class or form (a fire ward is for an ice follower as much as a fire one); `match` is the element it resists. The ELEMENT'S PART of a hit of that element on its wearer is ×DMG_RESIST
 // (js/damage.js dmgApply, the game's own resistance, ×0.7), on top of the wheel (an ice follower hit by fire: ×1.75 × 0.7 ≈ ×1.2), in a card battle and in real time alike; its word is the
@@ -1204,7 +1204,7 @@ const EQUIP_PACK = {
                                                                // STEP 5 OF THE INSTINCT BATTLES (build 2026-11-17fw; the owner, 2026-12-04, docs/INSTINCT-BATTLES.md §2.1 rule 4: "Booster packs hold 8 cards: 4 energy cards and 4 others, at double today's
                                                                // price; the 4 others mix tactic cards and the older equip cards by the pack's odds"): ◆100, 4 ENERGY CARDS and 4 others, one of them the guaranteed PRECISION, each rolled by weight over
                                                                // its equip cards AND the TACTIC CARDS of the deck (js/decks.js tacticRarity: by cost, up to Precision here; `tactics`), as one pool
-    kinds: ["element", "ward"],                                // (its element cards and, since build 2026-11-17jr, the WARDS: EQUIP_WARDS)
+    kinds: ["element", "ward"],                                // (its element cards and, since build 2026-11-17jq, the WARDS: EQUIP_WARDS)
     rarities: { unrefined: 60, refined: 30, precision: 10 },   // the weight of each eligible rarity for a slot that is rolled
     guaranteed: { rarity: "precision", count: 1 },             // the slots reserved for a rarity, filled first
     keep: "run",                                               // what a dealt card becomes: "run" (FOUND: worn at once, this run only) or "forever" (owned for good at once)
