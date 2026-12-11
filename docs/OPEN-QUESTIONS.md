@@ -1175,6 +1175,11 @@ The line is called Water and the water Brawler HYDRA STONE (the owner, 2026-11-2
 ## A Mage's primary attack (2026-12-07, build `2026-11-17jb`; `CARD-BATTLES.md` §2.90)
 - When a tactic card dropped on an enemy gives a Mage its basic order, should that attack cost the 1 energy on top of the tactic card's cost (as built: yes), or come free with the tactic?
 
+## §2-wards · The wards, the resistance cards (built 2026-12-11 in `2026-11-17ju`; `WARD-CARDS.md` §6)
+- The eight names (HEAT SHIELD, GROUNDING STRAP, INSULATED HIDE, PHASE ANCHOR, SHOCK PADDING, FILTER MASK, WEED BARRIER, SEALANT COAT), their rarity (Refined) and their symbol (COVER's ringed shield): the agent's.
+- The Circuit's prize: only a robot's first defeat gives its ward (the agent's reading), or every win?
+- A robot's forms wear no equip cards, so no wards (`FACILITY-CIRCUIT.md` §4): should the robots' squads wear them?
+
 ## §2-set3 · The Dec 9–10 card set (vetted 2026-12-11; `CARD-SET-3-VETTING.md` §5)
 - The amounts left as "more" (HELPING HAND, SHEER FORCE, HYPER CHARGE, SHARPNESS, MOXIE, SUPREME OVERLORD); SURF's damage; SEISMIC SHARD's reach and turns; TRIGGERSEED's shield and blast; ROUGH SKIN's share; DESTINY BOND's Instinct cost.
 - BACKLASH (built in `2026-11-17jp`): "hit this round **or the last**" is the agent's reading (the page said "this round"); keep it, or this round only?
