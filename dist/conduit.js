@@ -6264,12 +6264,9 @@ function applyDamage(target, amount, source = null, element = null, isReflected 
         if (typeof dmgFreeShare === "number")
             _free = dmgFreeShare;
     }
-    else
-        _free = element && element !== "none" ? 1 : 0;
-    if (!target._cbBlock || isReflected || typeof DMG_UNBLOCK === "undefined" || !DMG_UNBLOCK.on)
-        _free = 0;
     else {
         const _el = element || (source && source.element);
+        _free = element && element !== "none" ? 1 : 0;
         if (_el && target.element)
             amount *= getElementMultiplier(_el, target.element);
         if (!fixed && !isReflected && typeof soakedMult === "function") {
@@ -6281,6 +6278,8 @@ function applyDamage(target, amount, source = null, element = null, isReflected 
             }
         }
     }
+    if (!target._cbBlock || isReflected || typeof DMG_UNBLOCK === "undefined" || !DMG_UNBLOCK.on)
+        _free = 0;
     if (target.untargetable)
         return;
     if (target._consume && typeof consumeGuard === "function")

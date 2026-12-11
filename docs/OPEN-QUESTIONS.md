@@ -128,7 +128,7 @@ The first version of this file listed fifteen choices I had made that the briefs
 - *Built in `2026-11-17jq` with the agent's readings below (`TECHNICIAN-SECONDARIES.md` §7); each is the owner's to confirm or change.*
 - **The new class of block cards** (the owner: "We need a new class of block cards"): what answers an elemental or earthquake attack, which nothing can block now (the rule is in: "Rule now"). To draft for the owner.
 - **The owner's words on the attack types** ("Earth must be slow and wide low damage no blocks elemental is acute and long distance should be mild"): what they change in numbers. Nothing changed yet.
-- **The real-time fights:** today's Secondaries or the new ones there? (built: card battles only). The INFO screen and the catalog still name today's.
+- **The real-time fights:** today's Secondaries or the new ones there? (built: card battles only). The INFO screen still names today's (the catalog shows the new ones).
 - **ION ORB's "+1 speed"** in a card battle (built: a hex more on a MOVE that round), and whom its basic hit's electric energy goes to (built: the Manta Ray).
 - **The details** the page left open (built as the agent read them): TOXIC THREAD's trail on the blob's path, its poison 2 turns; GLACIER WALL losing health to an enemy that cannot walk past and stands beside it; BLADE ROLL's goo picked up by stepping or standing on it, 2 turns, shields 30 and 10, gone with the battle; a rooted enemy not pushed either.
 - **SHELL GUARD and SHIELD WALL under the block rule** (built: not blocks, unchanged); **ELEMENTAL BLOCK** (built: held to the rule).

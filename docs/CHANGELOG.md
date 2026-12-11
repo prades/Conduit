@@ -13,7 +13,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Robots** (`FACILITY-CIRCUIT.md` §4): their Technicians play no Secondary yet (R3); the block rule and the zones act on their forms already.
 - **A flaky check fixed** (`tests/healbay.js`, build `jo`'s; found by the card-battles session, on main too): "then comes back to you" failed about 1 run in 5 at 3.07 tiles against "< 3", since a Mage's place is 3 behind you plus a hex's nudge. It now checks that the follower left the bay and stands at its own place (`formationSpot`).
 - **Verified:** `tests/techsecond.js` (new, 18 checks, all passing); the older checks of today's Secondaries in `tests/cardbattle.js` run with `TECH_SECOND.on` off. The full run: see below.
-- **Not verified:** a battle played by a person with the new moves; the look on an iPad; the INFO screen and the catalog still name today's Secondaries; each new card shows today's Secondary's picture.
+- **Not verified:** a battle played by a person with the new moves; the look on an iPad; the INFO screen still names today's Secondaries (the catalog shows the new ones, its stage playing the battle cards); each new card shows today's Secondary's picture.
 
 ### Build `2026-11-17jp` · branch `claude/zen-cerf-3m8mq5` (over main's `jo`) · BACKLASH, the first card of the Dec 9–10 set
 - **The ask** (the owner, 2026-12-11): the Notion set vetted card by card ("Interview me abt each one"), its names approved ("I like them all"), then "Go for it" for the agent's suggestion to build BACKLASH (the page's AVALANCHE, its simulation's clear winner) first.
