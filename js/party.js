@@ -30,9 +30,9 @@ function partyRoomOf(f) {
 // of your squad so like if you take the nest, you can just have followers down there roaming even though they'll die typically if they're not strong enough"; then "The whole Nest is one", "2, like most rooms"): each domain
 // and the Ant Nest is one place, its rooms together. A follower posted there holds all of it: it roams every room of it (partyPickStop) and fights what it meets in any (js/npc.js), and the place's count and cap are
 // one (two). The electrical domain was one till it was deleted (2026-12-11); the volcanic layer and the crystalline area will be one each when they are built.
-const PARTY_PLACES = [{ id: "nest", name: "Ant Nest", match: /^nest_/ }, { id: "subway", name: "Subway", match: /^subway_/ }, { id: "underground", name: "The Underground", match: /^sd_/ }];   /* (THE UNDERGROUND, the sewer dungeon's fifty pieces, one place: docs/SEWER-DUNGEON.md, 2026-12-07) */   // (the subway's platform and track bed one place, as the electrical domain's two rooms: build 2026-11-15c)
+const PARTY_PLACES = [{ id: "subway", name: "Subway", match: /^subway_/ }, { id: "underground", name: "The Underground", match: /^sd_/ }];   /* (THE UNDERGROUND, the sewer dungeon's fifty pieces, one place: docs/SEWER-DUNGEON.md, 2026-12-07) */   // (the subway's platform and track bed one place, as the electrical domain's two rooms: build 2026-11-15c)
 function partyPlaceDef(id) { for (const p of PARTY_PLACES) if (p.id === id) return p; return null; }
-// the place a room belongs to: its domain's or the Nest's, else the room itself
+// the place a room belongs to: its place's (the subway's, the Underground's), else the room itself (the Ant Nest, one place till it was removed 2026-12-11, is no place now)
 function partyPlaceOf(room) { if (!room) return room; for (const p of PARTY_PLACES) if (p.match.test(room)) return p.id; return room; }
 function partyRoomName(id) { const pl = partyPlaceDef(id); if (pl) return pl.name; return typeof facilityRoomName === "function" ? facilityRoomName(id) : String(id || "").replace(/_/g, " "); }
 // the floor cells of a room, or of a place (all its rooms'), (the planning copy's: clear of the walls), made once
@@ -425,7 +425,7 @@ function partySlotHealth(el, f) {
     const now = typeof battleBarHealth === "function" ? battleBarHealth(f) : (f.health || 0), hp = el._sbHpU || (el._sbHpU = el.querySelector(".sb-hp u")), hpn = el._sbHpN || (el._sbHpN = el.querySelector(".sb-hpn"));
     const frac = Math.max(0, Math.min(1, now / (f.maxHealth || 1))), w = Math.round(frac * 100) + "%", cls = frac > 0.5 ? "" : frac > 0.25 ? "mid" : "low";
     if (hp) { if (hp.style.width !== w) hp.style.width = w; if (hp.className !== cls) hp.className = cls; }
-    if (hpn) _sbSet(hpn, "textContent", Math.max(0, Math.round(now)) + "/" + Math.max(1, Math.round(f.maxHealth || 1)));
+    if (hpn) _sbSet(hpn, "textContent", (typeof _cbHpShown === "function" ? _cbHpShown(now) : Math.max(0, Math.round(now))) + "/" + Math.max(1, Math.round(f.maxHealth || 1)));   // (never 0 while alive: js/cardbattle.js _cbHpShown; the clone's card had it, and went with the clones on 2026-12-11)
 }
 function partyBarRender(force) {
     const root = partyBarEl(); if (!root) return;

@@ -9,6 +9,7 @@ const path = require('path');
 const os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
@@ -28,14 +29,14 @@ function findChromium() {
     return null;
 }
 // The real page: three technicians' chips; a long press on the rubble and a release up its ring's THERMITE DRILL; the ice chip and a tap on the floor; the flux chip, a tap on a barrel, a tap on its grid and ✓ PLACE.
-const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(async function(){
+const SCRIPT = `<script>${FOE}</script><script>window.addEventListener('load', function(){ setTimeout(async function(){
   var out = {}, wait = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }, $ = function(s){ return document.querySelector(s); }, step = function(n){ for (var i = 0; i < n; i++) render(); };
   canvas.setPointerCapture = function(){};
   var ev = function(type, x, y){ var r = canvas.getBoundingClientRect(); canvas.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, clientX: r.left + x * r.width / canvas.width, clientY: r.top + y * r.height / canvas.height, pointerId: 7, isPrimary: true })); };
   var tapAt = function(x, y){ ev('pointerdown', x, y); ev('pointerup', x, y); };
   try {
     if (!(typeof facilityPlay !== 'undefined' && facilityPlay)) facilityPlayStart(); await wait(300);
-    gameState.running = true; crystalMenuOpen = false; selectedUnits.clear(); facilityBlackoutSet(false); actors = actors.filter(function(a){ return !(a instanceof Predator); });
+    gameState.running = true; crystalMenuOpen = false; selectedUnits.clear(); facilityBlackoutSet(false); actors = actors.filter(function(a){ return !(!!a && !!a.isRival); });
     var R = _fp.F.rubble.find(q => q.id === 'rubble_arena_south'); player.x = player.targetX = player.visualX = R.work[0] - 3; player.y = player.targetY = player.visualY = R.work[1] - 1.5; player.fpPath = null;
     var els = ['fire', 'ice', 'flux']; followers.forEach(function(f, i){ f.element = els[i % 3]; f.role = 'camper'; f.evolved = undefined; f.x = player.x + 0.5 * i; f.y = player.y + 0.6; });
     step(3); partyTick(); followers.forEach(function(f){ f._abReadyAt = frame; }); step(3); partyTick();
@@ -73,7 +74,7 @@ function measure(w, h) {
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}, '?oldsewers')   /* (THE OLD SEWERS, gone from the game since 2026-12-07: THE UNDERGROUND in their place, tests/underground.js; their code is held here with the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */);
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context);
     const J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
@@ -81,12 +82,12 @@ function measure(w, h) {
     // an open spot in the arena with floor all round (a shield 3 wide fits in any direction), a squad of the given elements (the first a technician), a creature that does only what the test says
     run(`globalThis.__open = (() => { const need = [[7.5, 0], [-4, 0], [0, 3], [0, -3], [4, 3], [4, -3], [6, 2.5], [-1, 2], [-1, -2]], cs = partyRoomCells('arena');
             const good = cs.filter(c => need.every(d => facilityLosFrom(c[0], c[1], c[0] + d[0], c[1] + d[1]))); return good[Math.floor(good.length / 2)] || cs[Math.floor(cs.length / 2)]; })();
-        globalThis.__fresh = (els) => { actors = actors.filter(a => !(a instanceof Predator) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); floatingTexts.length = 0; techReset(); followerProjectiles = [];
+        globalThis.__fresh = (els) => { actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); floatingTexts.length = 0; techReset(); followerProjectiles = [];
             player.x = player.targetX = player.visualX = __open[0] - 1; player.y = player.targetY = player.visualY = __open[1]; player.invuln = 0; health = PLAYER_HITS;
             els.forEach((el, i) => { spawnFollowerAtCrystal(el); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 1e9; f.health = f.maxHealth = 400; f.currentWill = 1e5; f.x = __open[0] + (i ? 0.3 * i : 0); f.y = __open[1] + (i ? 0.6 : 0); f.role = i === 0 ? 'camper' : 'brawler'; });
             partyTick(); techAbilityTick(); followers[0]._abReadyAt = frame; return followers.slice(); };
         globalThis.__step = (n, also) => { for (let i = 0; i < n; i++) { frame++; techAbilityTick(); for (const a of actors.slice()) if (!a.dead && (a.isFollower || (also && also.includes(a)))) updateNPC(a); } };
-        globalThis.__foe = (x, y) => { const e = spawnCreature({ species: 'ant', className: 'tank' }); e.x = x; e.y = y; e.update = () => {}; e.health = e.maxHealth = 5000; e.provoked = true; e.spawnProtection = 0; return e; };
+        globalThis.__foe = (function (mk) { return (x, y) => { const e = mk(crystal.x, crystal.y, { exact: true }); e.x = x; e.y = y; e.update = () => {}; e.health = e.maxHealth = 5000; e.provoked = true; e.spawnProtection = 0; return e; }; })(globalThis.__foe);
         globalThis.__walker = (e, tx, ty, sp) => { e.update = function () { const dx = tx - this.x, dy = ty - this.y, d = Math.hypot(dx, dy); if (d > 0.05) { this.x += dx / d * (sp || 0.05); this.y += dy / d * (sp || 0.05); } }; return e; };
         globalThis.__s = (W, a) => _techShieldS(W, a.x, a.y);`);
 

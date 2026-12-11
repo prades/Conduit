@@ -11,6 +11,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 
 let failures = 0;
@@ -23,7 +24,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 
 (async () => {
     const sb = makeBrowserSandbox({});
-    const context = vm.createContext(sb);
+    const context = vm.createContext(sb); vm.runInContext(FOE, context);
     for (const rel of scriptOrder()) {
         try { vm.runInContext(fs.readFileSync(path.join(ROOT, rel), 'utf8'), context, { filename: rel }); } catch (e) {}
     }
@@ -34,7 +35,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     ok(run('facilityPlay === true'), 'fixture: the page did not boot the facility');
     run(`gameState.running = true; facilityBlackoutSet(false); canvas.width = 1280; canvas.height = 860; innerWidth = 1180;`);
     // A known roster: electric mage (evolved), electric brawler, flux brawler, core mage. The squad holds three; the fourth (the core mage) holds the room it is in.
-    const squad = () => run(`followers.length = 0; actors = actors.filter(a => !a.isFollower && !(a instanceof Predator)); for (const k in followerByElement) followerByElement[k].length = 0; ccClearSelection(); squadMode = 'all';
+    const squad = () => run(`followers.length = 0; actors = actors.filter(a => !a.isFollower && !(!!a && !!a.isRival)); for (const k in followerByElement) followerByElement[k].length = 0; ccClearSelection(); squadMode = 'all';
         const mk = (el, role, evo, lv) => { spawnFollowerAtCrystal(el); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.role = role; f.level = lv; f.x = player.x; f.y = player.y; if (!f.post) { f.job = null; f.stance = 'follow'; } f.playStyle = undefined; if (evo) { f.evolved = evo; f._moltAt = -1e9; } return f; };
         globalThis.__a = mk('electric', 'sniper', 'thunderhead', 15); globalThis.__b = mk('electric', 'brawler', null, 3); globalThis.__c = mk('flux', 'brawler', null, 11); globalThis.__d = mk('core', 'sniper', null, 6); partySync(false); 4;`);
     squad();
@@ -104,9 +105,9 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
     // A brawler standing at its place in the formation (js/formation.js; so following does not move it: until build 2026-11-10b that was on the player), "ahead" set across the creature's line so its
     // distance to it stays about d, and one provoked creature `d` tiles away, frozen where it is put.
-    const brawlerMoves = (style, d) => run(`(function(){ actors = actors.filter(a => !(a instanceof Predator)); const f = __b; f.x = player.x; f.y = player.y; f.role = 'brawler'; f.playStyle = ${style ? "'" + style + "'" : 'undefined'}; f.job = null; f.stance = 'follow'; f.post = null; f.dead = false; f.attackOrder = null; f.retreatUntil = 0; f.naturalTrait = null; f.preferGroup = false; f.wanderRadius = 0;
+    const brawlerMoves = (style, d) => run(`(function(){ actors = actors.filter(a => !(!!a && !!a.isRival)); const f = __b; f.x = player.x; f.y = player.y; f.role = 'brawler'; f.playStyle = ${style ? "'" + style + "'" : 'undefined'}; f.job = null; f.stance = 'follow'; f.post = null; f.dead = false; f.attackOrder = null; f.retreatUntil = 0; f.naturalTrait = null; f.preferGroup = false; f.wanderRadius = 0;
         player.visualX = player.x; player.visualY = player.y;
-        const p = spawnCreature({ species: 'ant', className: 'scout', x: player.x + ${d}, y: player.y, level: 3, state: 'hunt' }); p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {};
+        const p = __foe(player.x + ${d}, player.y, { level: 3, exact: true }); p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {};
         f._enemyCacheFrame = 0; frame += 8; _fmFace.x = 0; _fmFace.y = 1; _fmFace.px = player.x; _fmFace.py = player.y; f._fmAt = -1e9; const s = formationSpot(f); if (s) { f.x = s[0]; f.y = s[1]; }
         const x0 = f.x, y0 = f.y; updateRTSNPC(f); const moved = Math.abs(f.x - x0) + Math.abs(f.y - y0); p.dead = true; actors.splice(actors.indexOf(p), 1); return moved > 1e-6; })()`);
     check('THE BEHAVIOUR: an enemy 8 tiles out: balanced ignores it, aggressive goes for it', () => {

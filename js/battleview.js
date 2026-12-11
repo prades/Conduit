@@ -60,7 +60,7 @@ function bvUnzoom(x, y) { const z = _bv.z * (typeof view3dZoom === "function" ? 
     if (z === 1 || typeof canvas === "undefined") return [x, y]; const cx = canvas.width / 2, cy = canvas.height / 2; return [cx + (x - cx) / z, cy + (y - cy) / z]; }
 
 // ── WHEN: a creature engages you or your squad ──
-function _bvGreen(u) { return !!u && (u === (typeof player !== "undefined" ? player : null) || u.team === "green" || u.isFollower === true); }
+function _bvGreen(u) { return !!u && (u === (typeof player !== "undefined" ? player : null) || u.team === "green" || (u.isFollower === true && u.team !== "red")); }   // (a robot's form is a follower of the red side: not yours)
 function battleEngaged() {
     if (typeof facilityPlay === "undefined" || !facilityPlay || typeof player === "undefined" || !player || typeof actors === "undefined") return false;
     if (typeof attractOn === "function" && attractOn()) return false;   // (the website's background has no player)

@@ -7,6 +7,7 @@
 const fs = require('fs'), vm = require('vm'), path = require('path'), os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
@@ -27,7 +28,7 @@ function realPage(query, post) { const r = onePage(query, post); return r && r.n
 function onePage(query, post) {
     const bin = findChromium(); if (!bin) return null;
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sl-')), file = path.join(dir, 'game.html'), prof = path.join(dir, 'profile');
-    fs.writeFileSync(file, rd('game.html').replace(/<head>/i, '<head><base href="file://' + ROOT + '/">').replace(/<\/body>/i, () => '<script>' + post + '</script></body>')); let dom = '';
+    fs.writeFileSync(file, rd('game.html').replace(/<head>/i, '<head><base href="file://' + ROOT + '/">').replace(/<\/body>/i, () => '<script>' + FOE + '</script><script>' + post + '</script></body>')); let dom = '';
     try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--allow-file-access-from-files', '--user-data-dir=' + prof, '--window-size=1180,820', '--virtual-time-budget=60000', '--dump-dom', 'file://' + file + '?' + query], { encoding: 'utf8', timeout: 240000, maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = (e && e.stdout) || ''; }
     try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}
     const m = dom.match(/<pre id="__sl"[^>]*>([\s\S]*?)<\/pre>/); return m ? JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')) : { none: true };
@@ -35,12 +36,12 @@ function onePage(query, post) {
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}));
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run(`gameState.running = true; facilityBlackoutSet(false);
         globalThis.__clear = u => { for (const k of ['burning', 'poisoned', 'toxicWeakened', 'soaked', 'stunned', 'slowed', 'asleep', 'glitched', 'defenseShredded', 'blinded', 'frozen', 'disoriented']) u[k] = 0; u.slowFactor = 1; u.poisonUntil = 0; return u; };
-        globalThis.__ant = () => { const e = spawnCreature({ species: 'ant', className: 'scout' }); e.x = 34; e.y = 50; e.moveSpeed = 0; e.health = e.maxHealth = 1e6; e.spawnProtection = 0; e.invulnerable = 0; e.shielded = false; return __clear(e); };
+        globalThis.__ant = () => { const e = __foe(crystal.x, crystal.y, { exact: true }); e.x = 34; e.y = 50; e.moveSpeed = 0; e.health = e.maxHealth = 1e6; e.spawnProtection = 0; e.invulnerable = 0; e.shielded = false; return __clear(e); };
         globalThis.__src = () => { spawnFollowerAtCrystal('electric'); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.x = 33; f.y = 50; return f; };
         globalThis.__words = id => floatingTexts.filter(t => t._combo === id).map(t => t.text + ' / ' + t.sub);
         globalThis.__reset = () => { floatingTexts.length = 0; statusComboFlashes.length = 0; };`);
@@ -117,10 +118,10 @@ function onePage(query, post) {
   var out = { state: VIEW3D.state, error: VIEW3D.error };
   try { facilityBlackoutSet(false); gameState.running = true; if (_fp.tut && _fp.tut.script) { _fp.tut.script.step = TUT_STEPS.length; _fp.tut.script.doneAt = 3; } if (typeof dialogueClear === 'function') dialogueClear();
     var V = VIEW3D.view, L = V.looks;
-    actors = actors.filter(function (a) { return !(a instanceof Predator) && !a.isClone && !a.isFollower; }); followers.length = 0; for (var k in followerByElement) followerByElement[k].length = 0; respawnQueue.length = 0;
+    actors = actors.filter(function (a) { return !(!!a && !!a.isRival) && !a.isClone && !a.isFollower; }); followers.length = 0; for (var k in followerByElement) followerByElement[k].length = 0; respawnQueue.length = 0;
     var cs = partyRoomCells('crystal_chamber'), c = cs[Math.floor(cs.length / 2)]; player.x = player.targetX = player.visualX = c[0]; player.y = player.targetY = player.visualY = c[1]; player.fpPath = null;
     spawnFollowerAtCrystal('electric'); var f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 0; f.x = player.x + 0.4; f.y = player.y + 0.4; partyTick();
-    var ants = [[2.2, 0], [2.4, 1.2]].map(function (d) { var e = spawnCreature({ species: 'ant', className: 'scout' }); var q = _fpNearestCellOpen(player.x + d[0], player.y + d[1]); e.x = q[0]; e.y = q[1]; e.moveSpeed = 0; e.baseMoveSpeed = 0; e.provoked = false; e.state = 'wander'; e.spawnProtection = 0; return e; });
+    var ants = [[2.2, 0], [2.4, 1.2]].map(function (d) { var e = __foe(crystal.x, crystal.y, { exact: true }); var q = _fpNearestCellOpen(player.x + d[0], player.y + d[1]); e.x = q[0]; e.y = q[1]; e.moveSpeed = 0; e.baseMoveSpeed = 0; e.provoked = false; e.state = 'wander'; e.spawnProtection = 0; return e; });
     var A = ants[0], B = ants[1], hold = function () { f.x = player.x + 0.4; f.y = player.y + 0.4; };
     var step = function (n) { for (var i = 0; i < n; i++) { frame++; hold(); V.dry(i < n - 1); view3dDraw(); } V.dry(false); };
     var em = function (u) { var h = V.bodyOf(u), s = 0, mats = []; if (!h) return null; h.traverse(function (o) { if (!o.isMesh) return; [].concat(o.material).forEach(function (m) { if (m && m.emissive && mats.indexOf(m) < 0) { mats.push(m); s += m.emissive.r + m.emissive.g + m.emissive.b; } }); }); return { e: Math.round(s * 1000) / 1000, mats: mats }; };

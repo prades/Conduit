@@ -370,7 +370,7 @@ for (const k of ["outfall", "collapse", "sealed_hatch"]) FP_WALL_KINDS[k] = FP_S
 let _fpNestToneF = -1, _fpNestToneV = null;
 function _fpNestTone(f) {
     if (_fpNestToneF === f && _fpNestToneV) return _fpNestToneV;
-    const s = typeof nestState === "function" ? nestState() : "infested"; _fpNestToneF = f;
+    const s = "infested"; _fpNestToneF = f;   // (the Nest's state was js/population.js nestState: gone with the creatures on 2026-12-11)
     return (_fpNestToneV = s === "stirred" ? { g: 1, p: 0.11, s } : s === "calmed" ? { g: 0.22, p: 0.02, s } : s === "cleared" ? { g: 0, p: 0, s } : { g: 0.8, p: 0.035, s });
 }
 // a small box on the floor: its top and the two faces the camera sees

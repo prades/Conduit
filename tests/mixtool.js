@@ -8,6 +8,7 @@ const path = require('path');
 const os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
@@ -25,7 +26,7 @@ function findChromium() {
     for (const p of ['/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome']) if (fs.existsSync(p)) return p;
     return null;
 }
-const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(async function(){
+const SCRIPT = `<script>${FOE}</script><script>window.addEventListener('load', function(){ setTimeout(async function(){
   var out = {}, wait = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }, $ = function(s){ return document.querySelector(s); }, $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
   var st = document.createElement('style'); st.textContent = '#mixTool, #mixTool *, #squadBar, #squadBar * { transition: none !important; animation: none !important }'; document.head.appendChild(st);
   var click = function(el){ el.dispatchEvent(new MouseEvent('click', { bubbles: true })); };
@@ -69,7 +70,7 @@ function measure(w, h) {
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}));
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context);
     const J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
@@ -97,8 +98,8 @@ function measure(w, h) {
     group('THE BATTLE CONTROLS (the game\'s own rules)');
     run(`gameState.running = true; facilityBlackoutSet(false); canvas.width = 1280; canvas.height = 860; innerWidth = 1100; floatingTexts.length = 0;
         globalThis.__open = (() => { const offs = [[2, 1], [-2, 3], [5, 0], [0, 6], [4, 4], [7, 1], [10, 1], [14, 1]]; for (const c of _fp.cellsP.values()) if (offs.every(d => _fpLos(c[0], c[1], c[0] + d[0], c[1] + d[1]) && facilityWalkable(c[0] + d[0], c[1] + d[1], _fp.F))) return c; return null; })();
-        globalThis.__mk = (cls, dx, dy) => { const a = spawnCreature({ species: 'ant', className: cls, x: player.x + dx, y: player.y + dy, level: 3, state: 'hunt' }); a.team = 'red'; a.provoked = true; a.moveSpeed = 0; a.baseMoveSpeed = 0; a.health = a.maxHealth = 1e7; return a; };
-        globalThis.__fresh = () => { actors = actors.filter(a => !(a instanceof Predator) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; battleFocus = null; squadMode = 'all'; selectedUnits.clear(); floatingTexts.length = 0;
+        globalThis.__mk = (cls, dx, dy) => { const a = __foe(player.x + dx, player.y + dy, { level: 3, exact: true }); a.team = 'red'; a.provoked = true; a.moveSpeed = 0; a.baseMoveSpeed = 0; a.health = a.maxHealth = 1e7; return a; };
+        globalThis.__fresh = () => { actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; battleFocus = null; squadMode = 'all'; selectedUnits.clear(); floatingTexts.length = 0;
             player.x = player.targetX = player.visualX = __open[0]; player.y = player.targetY = player.visualY = __open[1];
             spawnFollowerAtCrystal('fire'); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.role = 'brawler'; f.x = player.x + 0.5; f.y = player.y; f.stance = 'follow'; f.health = f.maxHealth = 1e7; f.spawnProtection = 1e9; f.currentWill = 1e5; partyTick(); return f; };`);
     ok(run('!!__open'), 'no open spot in the facility to test in');

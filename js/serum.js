@@ -9,8 +9,8 @@
 //                  a green pool of SERUM.splash.radius tiles for SERUM.splash.frames. Every ALLY in it (a follower or a clone of yours) is healed SERUM.splash.pct of its max health every SERUM.splash.every
 //                  frames: a green "+n" over it each time (js/combat.js healUnit) and a green ring under it while it is in the pool. Creatures are not healed; the player is not (three hits, not health).
 //   THE LABORATORY the Experiment Lab's fume hood is the SERUM HOOD (a station, js/stations.js, the Mutator's): every SERUM.lab.every frames (60 s) it makes serum, base + perLevel × (the Mutator's level − 1)
-//                  (fractions carry over), up to SERUM.lab.cap waiting. At the hood: COLLECT takes what is waiting into the pack; with nothing waiting, CRAFT makes one now for SERUM.craft.dna DNA (any
-//                  splices). Both fill the same pack: the hood's free supply is slow, DNA buys more. Every number is a knob.
+//                  (fractions carry over), up to SERUM.lab.cap waiting. At the hood: COLLECT takes what is waiting into the pack. (With nothing waiting, CRAFT made one for SERUM.craft.dna DNA,
+//                  till the DNA went with the clones on 2026-12-11: OPEN, docs/OPEN-QUESTIONS.md.) Every number is a knob.
 const SERUM = {
     item: "healing_serum",
     splash: { radius: 2.6, frames: 300, every: 30, pct: 0.06 },   // the pool: its radius (tiles), how long it lasts, how often it heals, and how much (a share of each ally's max health)
@@ -67,21 +67,16 @@ function serumTick() {
     }
 }
 // the SERUM HOOD (js/stations.js STATION_KINDS.serum_hood): what it would do now, and doing it
-function serumHoodVerb() { return serumLab.stock > 0 ? "COLLECT " + serumLab.stock + " SERUM" + (serumLab.stock > 1 ? "S" : "") : "CRAFT A SERUM — " + SERUM.craft.dna + " DNA"; }
+function serumHoodVerb() { return serumLab.stock > 0 ? "COLLECT " + serumLab.stock + " SERUM" + (serumLab.stock > 1 ? "S" : "") : "NO SERUM READY"; }
 function serumHoodCan() {
     if (typeof invRoom === "function" && invRoom(SERUM.item) <= 0) return { ok: false, why: "YOUR PACK HOLDS NO MORE SERUM" };
     if (serumLab.stock > 0) return { ok: true };
-    const have = typeof dnaTotal === "function" ? dnaTotal() : 0;
-    if (have < SERUM.craft.dna) return { ok: false, why: "NONE READY (NEXT IN " + Math.max(0, Math.ceil((serumLab.nextAt - _srFrame()) / 60)) + " S) — CRAFTING TAKES " + SERUM.craft.dna + " DNA, YOU HAVE " + have };
-    return { ok: true };
+    return { ok: false, why: "NONE READY (NEXT IN " + Math.max(0, Math.ceil((serumLab.nextAt - _srFrame()) / 60)) + " S)" };
 }
 function serumHoodUse() {
     const can = serumHoodCan(); if (!can.ok) return { ok: false, why: can.why };
     if (serumLab.stock > 0) { const n = typeof invAdd === "function" ? invAdd(SERUM.item, serumLab.stock) : 0; serumLab.stock -= n; return { ok: true, msg: "+" + n + " SERUM" + (n > 1 ? "S" : "") + " FROM THE LAB" + (serumLab.stock ? " (" + serumLab.stock + " LEFT: NO ROOM)" : "") }; }
-    if (typeof dnaSpend !== "function" || !dnaSpend(SERUM.craft.dna)) return { ok: false, why: "NEEDS " + SERUM.craft.dna + " DNA" };
-    if (typeof invAdd === "function") invAdd(SERUM.item, 1);
-    if (typeof mutatorGainXp === "function") mutatorGainXp(SERUM.craft.dna);   // (an experiment: the Mutator's level, js/mutator.js)
-    return { ok: true, msg: "SERUM CRAFTED — " + SERUM.craft.dna + " DNA" };
+    return { ok: false, why: "NO SERUM READY" };
 }
 
 // ── drawing ──

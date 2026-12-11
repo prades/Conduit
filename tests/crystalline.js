@@ -16,6 +16,7 @@ const path = require('path');
 const os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
@@ -38,10 +39,10 @@ async function boot(search, store) {
     const sb = makeBrowserSandbox(store || {}); sb.location.search = search || '';
     sb.console = Object.assign({}, console, { error: (...a) => { if (!/the cards screen could not open/.test(String(a[0]))) console.error(...a); } });
     const ctx = vm.createContext(sb);
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), ctx, { filename: rel }); } catch (e) { /* the page's own boot check says */ } }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), ctx, { filename: rel }); } catch (e) { /* the page's own boot check says */ } } try { vm.runInContext(FOE, ctx); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     vm.runInContext(`gameState.running = true; facilityBlackoutSet(false); alertActive = false; canvas.width = 1280; canvas.height = 860;
-        globalThis.__fresh = n => { actors = actors.filter(a => !(a instanceof Predator) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; respawnQueue.length = 0; selectedUnits.clear(); floatingTexts.length = 0; shardCount = 5000;
+        globalThis.__fresh = n => { actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; respawnQueue.length = 0; selectedUnits.clear(); floatingTexts.length = 0; shardCount = 5000;
             for (let i = 0; i < n; i++) recruitFollower(); for (const f of followers) { f.returningToCrystal = false; f.spawnProtection = 1e9; } partyTick(); return followers.slice(); };
         globalThis.__mk = (el, role) => { spawnFollowerAtCrystal(el, role); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 1e9; f.role = role; return f; };
         globalThis.__form = (f, id) => { f.evolved = id; f.element = EVOLUTIONS[id].element; f.role = EVOLUTIONS[id].role; return f; };
@@ -58,7 +59,7 @@ async function boot(search, store) {
         globalThis.__swings = (f, frames) => { const t = { x: f.x + 1, y: f.y, health: 1e9, maxHealth: 1e9, team: 'red', dead: false }; let n = 0; const orig = applyElementalDamage; applyElementalDamage = () => { n++; };
             try { f.currentWill = 0; f.attackCooldown = 0; for (let i = 0; i < frames; i++) followerAttack(f, t); } finally { applyElementalDamage = orig; } return n; };
         // a creature to shoot at, held still
-        globalThis.__foe = (dx, dy) => { const e = spawnCreature({ species: 'ant', className: 'tank', level: 3, x: crystal.x + dx, y: crystal.y + dy, state: 'hunt' }); e.provoked = true; e.health = e.maxHealth = 1e9; e.moveSpeed = 0; e.baseMoveSpeed = 0; return e; };
+        globalThis.__foe = (function (mk) { return (dx, dy) => { const e = mk(crystal.x + dx, crystal.y + dy, { level: 3, exact: true }); e.provoked = true; e.health = e.maxHealth = 1e9; e.moveSpeed = 0; e.baseMoveSpeed = 0; return e; }; })(globalThis.__foe);
         // the Mage's shots: the damage of each shot made in a number of frames, with the foe in its sweet spot (js/npc.js), taken from the call that makes the shot
         globalThis.__shots = (f, frames, one) => { const e = __foe(0, 0); f.stance = 'follow'; f.job = null; f.post = null; f.health = f.maxHealth = 1e9; f.attackCooldown = 0; f._shotWind = 0; f._shotTarget = null; f.x = crystal.x; f.y = crystal.y; const log = [], orig = spawnFollowerProjectile; spawnFollowerProjectile = (a, t, col, dmg) => { log.push(dmg); };
             try { for (let i = 0; i < frames && !(one && log.length); i++) { frame++; e.x = f.x + 3.2; e.y = f.y; e.hitStun = 1e9; updateNPC(f); } } finally { spawnFollowerProjectile = orig; e.dead = true; const k = actors.indexOf(e); if (k >= 0) actors.splice(k, 1); } return log; };
@@ -68,7 +69,7 @@ async function boot(search, store) {
 }
 
 // ── THE REAL PAGE: the CARDS sheet and the roster, with the real cards; opening and closing again and again must change nothing ──
-const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(async function(){
+const SCRIPT = `<script>${FOE}</script><script>window.addEventListener('load', function(){ setTimeout(async function(){
   var out = {}, wait = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }, $ = function(s){ return document.querySelector(s); }, $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
   var click = function(el){ if (el) el.dispatchEvent(new MouseEvent('click', { bubbles: true })); };
   var st = function(v, k){ return Math.max(1, Math.round(v * k * 1000) / 1000); };

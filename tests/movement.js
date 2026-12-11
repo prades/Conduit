@@ -8,6 +8,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
@@ -19,7 +20,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}));
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context);
     const J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
@@ -29,9 +30,9 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         globalThis.__tap = (gx, gy) => { const a = gx - player.visualX, b = gy - player.visualY, ex = (a - b) * TILE_W + canvas.width / 2, ey = (a + b) * TILE_H + canvas.height / 2 + TILE_H; floatingTexts.length = 0; _fp.tapNoAt = 0; handleInput(ex, ey); };   // (each tap a fresh one: the ✕ is held back only within a flurry of taps)
         globalThis.__route = () => { const p = player.fpPath; if (!p || !p.length) return 0; let x = player.x, y = player.y, n = 0; for (const q of p) { n += Math.hypot(q[0] - x, q[1] - y); x = q[0]; y = q[1]; } return n; };
         globalThis.__cells = room => partyRoomCells(room);
-        globalThis.__noFoes = () => { actors = actors.filter(a => !(a instanceof Predator) || a.isClone || a.team === 'green'); };
-        globalThis.__foe = (x, y, hunting) => { const a = spawnCreature({ species: 'ant', className: 'scout' }); a.x = x; a.y = y; a.team = 'red'; a.dead = false; a.moveSpeed = 0; a.baseMoveSpeed = 0; a.health = a.maxHealth = 1e7; a.update = () => {};
-            if (hunting) { a.provoked = true; a.state = 'attack'; a.currentTarget = player; } else { a.provoked = false; a.state = 'wander'; } return a; };
+        globalThis.__noFoes = () => { actors = actors.filter(a => !(!!a && !!a.isRival) || a.isClone || a.team === 'green'); };
+        globalThis.__foe = (function (mk) { return (x, y, hunting) => { const a = mk(crystal.x, crystal.y, { exact: true }); a.x = x; a.y = y; a.team = 'red'; a.dead = false; a.moveSpeed = 0; a.baseMoveSpeed = 0; a.health = a.maxHealth = 1e7; a.update = () => {};
+            if (hunting) { a.provoked = true; a.state = 'attack'; a.currentTarget = player; } else { a.provoked = false; a.state = 'wander'; } return a; }; })(globalThis.__foe);
         globalThis.__room = (x, y) => facilityRoomIdAt(x, y);`);
     // the places: the hallway's two far ends (one room, a C round the lab), a cell of the Crystal Chamber, the doorway between them
     const P = J(`(function(){ const H = __cells('lab_hallway'), C = __cells('crystal_chamber'); const o = _fp.F.openings.find(q => q.rooms.indexOf('crystal_chamber') >= 0 && q.rooms.indexOf('lab_hallway') >= 0);

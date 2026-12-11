@@ -12,6 +12,7 @@ const path = require('path');
 const os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
@@ -30,7 +31,7 @@ function findChromium() {
     return null;
 }
 // The real page: a flux technician's chip, a tap on a barrier, its grid, a tap on a tile, ⟳ ROTATE, ✓ PLACE; then a barrel by the keys (R does nothing for it, Enter places it); Escape calls an aim off.
-const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(async function(){
+const SCRIPT = `<script>${FOE}</script><script>window.addEventListener('load', function(){ setTimeout(async function(){
   var out = {}, step = function(n){ for (var i = 0; i < n; i++) render(); };
   canvas.setPointerCapture = function(){};
   var tapAt = function(x, y){ var r = canvas.getBoundingClientRect(); var ev = function(t){ canvas.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, clientX: r.left + x * r.width / canvas.width, clientY: r.top + y * r.height / canvas.height, pointerId: 7, isPrimary: true, pointerType: 'touch' })); }; ev('pointerdown'); ev('pointerup'); };
@@ -39,7 +40,7 @@ const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(a
   var px = function(x, y){ var d = canvas.getContext('2d').getImageData(Math.round(x), Math.round(y), 1, 1).data; return [d[0], d[1], d[2]]; };
   try {
     if (!(typeof facilityPlay !== 'undefined' && facilityPlay)) facilityPlayStart();
-    gameState.running = true; crystalMenuOpen = false; if (typeof facilityBlackoutSet === 'function') facilityBlackoutSet(false); actors = actors.filter(function(a){ return !(a instanceof Predator); }); selectedUnits.clear();
+    gameState.running = true; crystalMenuOpen = false; if (typeof facilityBlackoutSet === 'function') facilityBlackoutSet(false); actors = actors.filter(function(a){ return !(!!a && !!a.isRival); }); selectedUnits.clear();
     if (typeof dialogueClear === 'function') dialogueClear();
     var bar = fluxObject('barrier_1'), H = fluxHere(bar);
     player.x = player.targetX = player.visualX = H.x0 + 1; player.y = player.targetY = player.visualY = H.y0 + 3; player.fpPath = null;
@@ -90,18 +91,18 @@ function measure(w, h) {
 
 async function boot(store) {
     const context = vm.createContext(makeBrowserSandbox(store || {}, '?oldsewers')   /* (THE OLD SEWERS, gone from the game since 2026-12-07: THE UNDERGROUND in their place, tests/underground.js; the moves tested on their machinery are held here with the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */);
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context);
     const J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run('gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); facilityBlackoutSet(false); canvas.width = 1280; canvas.height = 860; innerWidth = 1100;');
     // helpers: a squad with a flux technician; the map checked against a fresh build of it; a place in an object's grid
-    run(`globalThis.__fresh = (els) => { actors = actors.filter(a => !(a instanceof Predator) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear();
+    run(`globalThis.__fresh = (els) => { actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear();
             els.forEach((el, i) => { spawnFollowerAtCrystal(el); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.role = 'camper'; f.x = player.x + 0.5 * i; f.y = player.y + 0.6; });
             partyTick(); techAbilityTick(); followers.forEach(f => { f._abReadyAt = frame; }); return followers.slice(); };
         globalThis.__put = (x, y) => { player.x = player.targetX = player.visualX = x; player.y = player.targetY = player.visualY = y; player.fpPath = null; };
         globalThis.__ok = (s, turn) => { const e = [...fluxGrid(s, !!turn)].find(([k, c]) => c.ok && !fluxBodyOn(c.cells)); return e ? e[0].split(',').map(Number) : null; };
-        globalThis.__ant = (x, y) => { const e = spawnCreature({ species: 'ant', className: 'scout' }); e.x = x; e.y = y; e.update = () => {}; e.health = e.maxHealth = 5000; return e; };
+        globalThis.__ant = (x, y) => { const e = __foe(crystal.x, crystal.y, { exact: true }); e.x = x; e.y = y; e.update = () => {}; e.health = e.maxHealth = 5000; return e; };
         globalThis.__audit = () => {   // the map as moved, against the map built afresh from it: the floor's paint, the cells, the world's tiles, the draw pieces, the stretches of floor, the bucket index
             const o = {}, F = _fp.F, P = _fp.P, incF = new Map(_fp.floorOps), incU = new Map(_fp.underOps), spr = _fp.spr, fills = _fp.fills;
             const full = _fpFloorBuild(F), fullU = _fp.underOps; let d = 0; for (const k of new Set([...incF.keys(), ...full.keys()])) if (JSON.stringify(incF.get(k)) !== JSON.stringify(full.get(k))) d++; for (const k of new Set([...incU.keys(), ...fullU.keys()])) if (JSON.stringify(incU.get(k)) !== JSON.stringify(fullU.get(k))) d++;

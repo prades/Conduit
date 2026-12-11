@@ -5,6 +5,7 @@
 const fs = require('fs'), path = require('path'), os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
 function group(n) { console.log('\n' + n); }
@@ -21,12 +22,12 @@ function findChromium() {
     return null;
 }
 // THE REAL PAGE: the brood chamber of the Nest (still: nothing moves in it), drawn live and from the pictures; then the rules that send a piece back to its drawing
-const SCRIPT = `<script>window.__errs = []; window.addEventListener('error', function(e){ window.__errs.push(String(e.message)); });
+const SCRIPT = `<script>${FOE}</script><script>window.__errs = []; window.addEventListener('error', function(e){ window.__errs.push(String(e.message)); });
 window.addEventListener('load', function(){ setTimeout(function(){
   var out = {};
   try {
     facilityPlayStart(); facilityBlackoutSet(false); gameState.running = true; _fp.tut.script.step = TUT_STEPS.length; _fp.tut.script.doneAt = 3; if (typeof dialogueClear === 'function') dialogueClear();
-    actors = actors.filter(function(a){ return !(a instanceof Predator); }); _bossTestEntry = function(){}; bossReset(); battleViewReset();
+    actors = actors.filter(function(a){ return !(!!a && !!a.isRival); }); battleViewReset();
     var R = _fp.F.byId.get('nest_brood'), c = _fpNearestCell((R.bb[0] + R.bb[2]) / 2, (R.bb[1] + R.bb[3]) / 2); player.x = player.targetX = player.visualX = c[0]; player.y = player.targetY = player.visualY = c[1]; player.fpPath = null;
     var stamp = _fpRockStamp, bend = _fpRockBendStamp, f0 = frame, live = function(on){ _fpRockStamp = on ? function(){ return false; } : stamp; _fpRockBendStamp = on ? function(){ return false; } : bend; };
     var T0 = performance.now(), seed = function(){ var x = 20261112; Math.random = function(){ x = (Math.imul(x, 1664525) + 1013904223) >>> 0; return x / 4294967296; }; }; performance.now = function(){ return T0; };   // (time and chance held: each picture the same frame)

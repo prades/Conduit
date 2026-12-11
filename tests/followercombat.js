@@ -10,6 +10,7 @@ const path = require('path');
 const os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 
 let failures = 0;
@@ -28,7 +29,7 @@ function findChromium() {
 }
 // THE REAL PAGE (FAULTLINE by touch): an evolved Thermite Burrower in the squad; its card's two chips; a tap on FAULTLINE's; a path drawn on the canvas with a finger's pointer events (pointerType
 // "touch": the canvas listens to pointer events for a mouse and a finger alike, js/input.js); then a second stroke the system cancels (pointercancel).
-const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(async function(){
+const SCRIPT = `<script>${FOE}</script><script>window.addEventListener('load', function(){ setTimeout(async function(){
   var out = {}, wait = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }, $ = function(s){ return document.querySelector(s); }, step = function(n){ for (var i = 0; i < n; i++) render(); };
   canvas.setPointerCapture = function(){};   // (a synthetic pointer is not a real one: capturing it throws)
   var rect = function(e){ if (!e) return null; var b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.right), Math.round(b.bottom)]; };
@@ -37,7 +38,7 @@ const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(a
   try {
     if (!(typeof facilityPlay !== 'undefined' && facilityPlay)) facilityPlayStart(); await wait(300);
     gameState.running = true; crystalMenuOpen = false; selectedUnits.clear();
-    actors = actors.filter(function(a){ return !(a instanceof Predator); });
+    actors = actors.filter(function(a){ return !(!!a && !!a.isRival); });
     var t = followers[0]; t.element = 'fire'; t.role = 'camper'; t.evolved = 'thermite'; t._moltAt = -1e9; energyFill(t); followers.slice(1).forEach(function(f){ f.role = 'brawler'; f.evolved = undefined; });
     var said = [], keepSay = _techSay; _techSay = function(m){ said.push(m); return keepSay.apply(this, arguments); };   // (what the game tells the player, in case a path is refused)
     var cells = partyRoomCells('arena'), set = new Set(cells.map(function(c){ return c[0] + ',' + c[1]; })), best = null, bn = -1;   // (the arena's most open patch of floor, as the node checks use: where the Burrower stands, the player beside it)
@@ -98,7 +99,7 @@ function measure(w, h) {
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}));
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context);
     vm.runInContext('globalThis.__arm = (f, id) => { const d = evolvedDef(f); f.alt = id || (f.move && evoMoveAllowed(f, d, f.move) ? f.move : evoMoveIds(d)[0]); f._altLive = null; f._altWind = 1; };', context);   // (the alternate as a chosen mode, js/moves.js: __arm locks a follower on its alternate and fires it on the next evolutionTick)
@@ -109,8 +110,8 @@ function measure(w, h) {
         for (const [x, y] of cells) { let n = 0; for (let dx = -6; dx <= 6; dx++) for (let dy = -6; dy <= 6; dy++) if (set.has((x + dx) + ',' + (y + dy))) n++; if (n > bn) { bn = n; best = [x, y]; } } if (set.has('32,49')) best = [32, 49];   /* (the spot these checks were made at, the most open cell until build 2026-11-16e: the arena's outline straightened, the pick moved beside the north tank, and the floor round this one is as it was) */
         globalThis.__C = [best[0] + 0.5, best[1] + 0.5]; player.x = player.visualX = __C[0] - 8; player.y = player.visualY = __C[1]; })();
         globalThis.__pinOn = () => { if (!globalThis.__soMoves) globalThis.__soMoves = EVOLUTIONS.staticorb.moves.slice(); EVOLUTIONS.staticorb.moves = ['static_rush', 'pinball']; };   // (PINBALL is superseded by CAPACITOR DISCHARGE since build 2026-11-07ss: its checks turn it back on for themselves, as its code is kept)
-        globalThis.__clear = () => { if (globalThis.__soMoves) { EVOLUTIONS.staticorb.moves = globalThis.__soMoves; globalThis.__soMoves = null; } actors = actors.filter(a => !(a instanceof Predator) && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k] = []; followerProjectiles.length = 0; elementEffects.length = 0; floatingTexts.length = 0; frame++; };
-        globalThis.__foe = (x, y, sp) => { const S = SPECIES[sp || 'ant'], p = new Predator('scout', Object.assign({}, S.scout, { color: S.color }), x, y); p.speciesName = sp || 'ant'; p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; actors.push(p); return p; };
+        globalThis.__clear = () => { if (globalThis.__soMoves) { EVOLUTIONS.staticorb.moves = globalThis.__soMoves; globalThis.__soMoves = null; } actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k] = []; followerProjectiles.length = 0; elementEffects.length = 0; floatingTexts.length = 0; frame++; };
+        globalThis.__foe = ((mk) => (x, y) => { const p = mk(x, y, { exact: true }); p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; return p; })(globalThis.__foe);   // (a robot's form of no element, standing and unkillable: tests/testfoe.js; the ant it was is gone, 2026-12-11)
         globalThis.__fol = (el, role, evo) => { spawnFollowerAtCrystal(el); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.role = role; f.evolved = evo || undefined; if (evo) energyFill(f); f._moltAt = -1e9; f.level = 20; _applyFollowerLevel(f, true); f.stance = 'hold'; f.x = __C[0]; f.y = __C[1]; return f; };
         globalThis.__off = f => { actors = actors.filter(a => a !== f); followers = followers.filter(a => a !== f); };   // (out of the world: its own AI and melee add nothing; its shots and fields keep it as their source)
         globalThis.__dmg = p => 1e6 - p.health;
@@ -134,7 +135,7 @@ function measure(w, h) {
         same(r.cd, r.every, 'its wait');
     });
     check('each quill travels on its own: its own heading and speed, the follower shots\' flight, as far as QUILL_RANGE and no farther', () => {
-        const r = J(`(function(){ __clear(); const f = __fol('fire', 'brawler', 'quillstone'); __foe(f.x + 3, f.y); __fireQ(f); __off(f); actors = actors.filter(a => !(a instanceof Predator));
+        const r = J(`(function(){ __clear(); const f = __fol('fire', 'brawler', 'quillstone'); __foe(f.x + 3, f.y); __fireQ(f); __off(f); actors = actors.filter(a => !(!!a && !!a.isRival));
             const q = followerProjectiles.filter(p => p.kind === 'quill'), s0 = q.map(p => [p.x, p.y]); let fr = 0; while (followerProjectiles.length && fr < 200) { render(); fr++; }
             const far = q.map((p, i) => Math.hypot(p.x - s0[i][0], p.y - s0[i][1]));
             return { speeds: q.map(p => Math.hypot(p.vx, p.vy)), heads: new Set(q.map(p => Math.round(Math.atan2(p.vy, p.vx) * 1000))).size, far, range: QUILL_RANGE, speed: QUILL_SPEED, left: followerProjectiles.length }; })()`);

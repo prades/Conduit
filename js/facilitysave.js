@@ -240,7 +240,7 @@ function followerBuild(entry) {
     // A DEATH NO LONGER COSTS HP (the owner, 2026-11-01): a follower saved with hp stat lost to earlier deaths gets it back, up to what it was born with (js/breeding.js followerHp0)
     let base = entry.base; if (base && Number.isFinite(base.hp) && typeof followerHp0 === "function") { const h0 = followerHp0(npc); if (base.hp < h0) base = Object.assign({}, base, { hp: h0 }); }
     if (typeof initFollowerLevel === "function") initFollowerLevel(npc, { base, level: entry.level, xp: entry.xp });
-    if (entry.post) { npc.post = typeof partyPlaceOf === "function" ? partyPlaceOf(entry.post) : entry.post; npc.stance = "hold"; }   // (a Nest's or a domain's room saved before build 2026-11-12o: that place)
+    if (entry.post && !/^nest(_|$)/.test(String(entry.post))) { npc.post = typeof partyPlaceOf === "function" ? partyPlaceOf(entry.post) : entry.post; npc.stance = "hold"; }   // (a domain's room saved before build 2026-11-12o: that place; a room of the Ant Nest, removed 2026-12-11, is no room now: it follows again)
     if (entry.fell) { npc.fell = entry.fell === "squad" ? "squad" : "held"; npc.post = typeof partyCrystalRoom === "function" ? partyCrystalRoom() : "crystal_chamber"; npc.stance = "hold"; }   // (fallen: it waits at the Crystal)
     return npc;
 }

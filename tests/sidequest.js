@@ -16,6 +16,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
@@ -26,7 +27,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}, '?oldsewers')   /* (THE OLD SEWERS, gone from the game since 2026-12-07: THE UNDERGROUND in their place, tests/underground.js; their code is held here with the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */);
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run(`facilityBlackoutSet(false); gameState.running = true; alertActive = false; crystal.health = crystal.maxHealth = 1e7; canvas.width = 1280; canvas.height = 860; innerWidth = 1100; health = 1e6;
@@ -41,7 +42,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         globalThis.__sewers = () => { const p = _fp.portals.find(q => q.room === 'sewers'); __put(p.ax, p.ay); };
         globalThis.__gone = () => { _fp.items = _fp.items.filter(i => !(i.fp === 'sidequest' || (i.fp === 'station' && i.id === 'st_sidequest'))); _fp.stations = _fp.stations.filter(s => s.id !== 'st_sidequest'); _fp.sidequest = null; _fp._sqSpot = null; _fp.quests = {}; _fp.potion = null; invReset(); playerClassKey = 'gunslinger'; floatingTexts.length = 0; };   // (a test's reset: the game never takes him away)
         globalThis.__gate = () => _fp.F.solids.find(q => q.id === 'sewer_gate_n2');
-        globalThis.__reload = (sv) => { const F = _fp.F; actors = actors.filter(a => !(a instanceof Predator)); facilityTutorialStart(F); invReset(); facilitySaveApply(sv); _fp.tut.script.step = TUT_STEPS.length; _fp.tut.script.doneAt = 3; };
+        globalThis.__reload = (sv) => { const F = _fp.F; actors = actors.filter(a => !(!!a && !!a.isRival)); facilityTutorialStart(F); invReset(); facilitySaveApply(sv); _fp.tut.script.step = TUT_STEPS.length; _fp.tut.script.doneAt = 3; };
         globalThis.__dlg = () => { for (let i = 0; i < 600; i++) dialogueTick(); dialogueDraw(); };   // (his line in the dialogue box, typed to its end and drawn: its choice buttons stand, js/dialogue.js)`);
 
     group('WHEN HE APPEARS (sqUnlocked, sqPlace, js/quests.js questAntKilled)');
@@ -62,7 +63,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
     check('the count: a brood ant\'s death counts toward him; the queen\'s does not, nor an arena creature\'s; the brood thinned quietly does not die (no count)', () => {
         const r = J(`(function(){ const o = {}; const Q = __Q(); Q.antKills = 0; __sewers(); const a = facilitySpawnCreature(null, null, FP_SPAWN_SEWERS); o.brood = !!a && a.sewerBrood; __kill(a); o.one = Q.antKills;
-            const b = facilitySpawnCreature(null, null, FP_SPAWN_SEWERS); b.bossId = 'sewer_cistern'; __kill(b); o.queen = Q.antKills; const c = spawnCreature({ species: 'ant', className: 'scout', x: player.x + 2, y: player.y, level: 2, state: 'wander' }); c.fpCreature = true; c.homeRoom = 'arena'; __kill(c); o.arena = Q.antKills;
+            const b = facilitySpawnCreature(null, null, FP_SPAWN_SEWERS); b.bossId = 'sewer_cistern'; __kill(b); o.queen = Q.antKills; const c = __foe(player.x + 2, player.y, { level: 2, exact: true }); c.fpCreature = true; c.homeRoom = 'arena'; __kill(c); o.arena = Q.antKills;
             for (let i = 0; i < 3; i++) facilitySpawnCreature(null, null, FP_SPAWN_SEWERS); Q.purifiedAt = 1; const gone = facilityBroodThin(); Q.purifiedAt = 0; o.thinned = [gone > 0, Q.antKills]; return o; })()`);
         same(r.brood, true, 'no brood ant'); same(r.one, 1, 'one kill'); same(r.queen, 1, 'the queen counted'); same(r.arena, 1, 'an arena creature counted'); same(r.thinned.join(), 'true,1', 'the thinning counted');
     });

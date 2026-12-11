@@ -9,6 +9,7 @@
 //                      hp        its health and max health
 //                      walk      true: it keeps its pace (else it stands: moveSpeed 0)
 //                      exact     true: (x, y) as given, not moved onto the nearest open floor
+//                      armour    true: the unevolved one keeps its DEF (else none: the ant scout every suite fought had none, so a hit lands as its number)
 //   __foes()         every live robot's form in the world
 //   __clearFoes()    every one of them out of the world (not felled: nothing is paid)
 const FOE = `
@@ -25,11 +26,12 @@ globalThis.__foe = function (x, y, o) {
     f.team = "red"; f.isRival = true; f.post = null; f.stance = "hold"; f.returningToCrystal = false; f._fpPath = null; f.ultimateCharge = 0; f._moltAt = -1e9;
     const c = !o.exact && typeof _fpNearestCellOpen === "function" ? (_fpNearestCellOpen(x, y) || [x, y]) : [x, y];
     f.x = f.targetX = c[0]; f.y = f.targetY = c[1];
+    if (!o.form && !o.armour && f.stats) f.stats = Object.assign({}, f.stats, { defense: 0 });
     if (Number.isFinite(o.hp)) f.health = f.maxHealth = o.hp;
     if (!o.walk) { f.moveSpeed = 0; f.baseMoveSpeed = 0; }
     return f;
 };
 globalThis.__foes = function () { return actors.filter(a => a && !a.dead && a.isRival && a.team === "red"); };
-globalThis.__clearFoes = function () { const gone = __foes(); for (const a of gone) { a.dead = true; a.deathProcessed = true; a._xpGiven = true; a.progressCounted = true; } actors = actors.filter(a => gone.indexOf(a) < 0); return gone.length; };
+globalThis.__clearFoes = function () { const gone = actors.filter(a => a && !a.dead && a.isRival && a.team === "red"); for (const a of gone) { a.dead = true; a.deathProcessed = true; a._xpGiven = true; a.progressCounted = true; } actors = actors.filter(a => gone.indexOf(a) < 0); return gone.length; };
 `;
 module.exports = { FOE };

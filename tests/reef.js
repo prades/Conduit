@@ -10,6 +10,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
@@ -22,7 +23,7 @@ const near = (a, b, tol, m) => { if (!(Math.abs(a - b) <= tol)) throw new Error(
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}));
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context);
     const J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
@@ -32,12 +33,12 @@ const near = (a, b, tol, m) => { if (!(Math.abs(a - b) <= tol)) throw new Error(
             const good = cs.filter(c => need.every(d => facilityLosFrom(c[0], c[1], c[0] + d[0], c[1] + d[1]) && facilitySeesFrom(c[0], c[1], c[0] + d[0], c[1] + d[1]))); return good[Math.floor(good.length / 2)] || cs[Math.floor(cs.length / 2)]; })();
         globalThis.__edgeX = Math.min(..._fp.F.byId.get('catwalks').poly.map(p => p[0]));   // (the catwalks' west edge, in tiles, as the game has it: snapped)
         globalThis.__calm = () => { actors = actors.filter(a => !a.isFollower); };   // (the squad out of the world's steps: nothing of yours fights the test's creatures; they are still followers, and REEF still mends them)
-        globalThis.__fresh = (els, at) => { actors = actors.filter(a => !(a instanceof Predator) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); floatingTexts.length = 0; techReset(); followerProjectiles = [];
+        globalThis.__fresh = (els, at) => { actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); floatingTexts.length = 0; techReset(); followerProjectiles = [];
             const o = at || __open; player.x = player.targetX = player.visualX = o[0] - 1; player.y = player.targetY = player.visualY = o[1]; player.fpPath = null; player._flight = null; player._climbGo = null; player._climbHold = false; player.invuln = 0; health = PLAYER_HITS;
             els.forEach((el, i) => { spawnFollowerAtCrystal(el); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 1e9; f.health = f.maxHealth = 400; f.currentWill = 1e5; f.x = o[0] + (i ? 0.3 * i : 0); f.y = o[1] + (i ? 0.6 : 0); f.role = i === 0 ? 'camper' : 'brawler'; });
             partyTick(); techAbilityTick(); followers[0]._abReadyAt = frame; return followers.slice(); };
         globalThis.__step = (n, also) => { for (let i = 0; i < n; i++) { frame++; techAbilityTick(); facilityPlayerStep(); for (const a of actors.slice()) if (!a.dead && (a.isFollower || (also && also.includes(a)))) updateNPC(a); } };
-        globalThis.__foe = (x, y) => { const e = spawnCreature({ species: 'ant', className: 'tank' }); e.x = x; e.y = y; e.update = () => {}; e.health = e.maxHealth = 5000; e.provoked = true; e.spawnProtection = 0; return e; };
+        globalThis.__foe = (function (mk) { return (x, y) => { const e = mk(crystal.x, crystal.y, { exact: true }); e.x = x; e.y = y; e.update = () => {}; e.health = e.maxHealth = 5000; e.provoked = true; e.spawnProtection = 0; return e; }; })(globalThis.__foe);
         globalThis.__walker = (e, tx, ty, sp) => { e.update = function () { const dx = tx - this.x, dy = ty - this.y, d = Math.hypot(dx, dy); if (d > 0.05) { this.x += dx / d * (sp || 0.05); this.y += dy / d * (sp || 0.05); } }; return e; };
         globalThis.__room = (x, y) => (facilityRoomAt(x, y, _fp.F) || {}).id || null;
         globalThis.__rock = (t, x, y) => { const P = TECH_AB.pillar; return _techReefGrow(t, [{ x, y, r: P.core }], { life: P.life, mend: P.mend, mendReach: P.mendReach, every: P.every, pillar: true }); };   // (one REEF PILLAR spike where the check wants it)

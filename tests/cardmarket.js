@@ -10,6 +10,7 @@ const path = require('path');
 const os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
@@ -23,7 +24,7 @@ const near = (a, b, m) => { if (!(Math.abs(a - b) < 1e-6)) throw new Error(`${m}
 async function boot(search) {
     const sb = makeBrowserSandbox({}); sb.location.search = search || '';
     const ctx = vm.createContext(sb);
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), ctx, { filename: rel }); } catch (e) { /* the page's own boot check says */ } }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), ctx, { filename: rel }); } catch (e) { /* the page's own boot check says */ } } try { vm.runInContext(FOE, ctx); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, ctx), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run('gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); facilityBlackoutSet(false); canvas.width = 1280; canvas.height = 860;');
@@ -38,7 +39,7 @@ function findChromium() {
     return null;
 }
 // the real page, a tablet: the shop visited and closed, prices moved by battles, the shop again
-const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(async function(){
+const SCRIPT = `<script>${FOE}</script><script>window.addEventListener('load', function(){ setTimeout(async function(){
   var out = {}, wait = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }, $ = function(s){ return document.querySelector(s); };
   try {
     if (!(typeof facilityPlay !== 'undefined' && facilityPlay) && typeof facilityPlayStart === 'function') facilityPlayStart(); await wait(200);
@@ -135,10 +136,10 @@ function realShop() {
 
     group('4. A REAL CARD BATTLE (THE DECK, the Instinct game)');
     run(`globalThis.__cell = (room, k) => { const cs = partyRoomCells(room); return cs[Math.floor(cs.length * (k === undefined ? 0.5 : k))]; };
-        globalThis.__fresh = (n) => { CARD_BATTLE.speedFast = Infinity; CARD_BATTLE.tiles = [[0.026, 3], [0.016, 2], [0, 1]]; CARD_BATTLE.byClass = false; CARD_BATTLE.instinct = false; CARD_BATTLE.plan = false; CARD_BATTLE.energy = false; CARD_BATTLE.deck = false; CARD_BATTLE.cubeOptions = false; CARD_BATTLE.showAll = false; CARD_BATTLE.dealt = false; CARD_BATTLE.foeBlock.on = false; CARD_BATTLE.deal.rnd = null; CARD_BATTLE.chance = false; CARD_BATTLE.conduit.on = false; CARD_BATTLE.deal.chance = 2; cardBattleReset(); actors = actors.filter(a => !(a instanceof Predator) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); frame = 1000;
+        globalThis.__fresh = (n) => { CARD_BATTLE.speedFast = Infinity; CARD_BATTLE.tiles = [[0.026, 3], [0.016, 2], [0, 1]]; CARD_BATTLE.byClass = false; CARD_BATTLE.instinct = false; CARD_BATTLE.plan = false; CARD_BATTLE.energy = false; CARD_BATTLE.deck = false; CARD_BATTLE.cubeOptions = false; CARD_BATTLE.showAll = false; CARD_BATTLE.dealt = false; CARD_BATTLE.foeBlock.on = false; CARD_BATTLE.deal.rnd = null; CARD_BATTLE.chance = false; CARD_BATTLE.conduit.on = false; CARD_BATTLE.deal.chance = 2; cardBattleReset(); actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); frame = 1000;
             const c = __cell('crystal_chamber'); player.x = player.targetX = player.visualX = c[0]; player.y = player.targetY = player.visualY = c[1]; player.fpPath = null;
             for (let i = 0; i < n; i++) { spawnFollowerAtCrystal(['electric', 'core', 'fire'][i % 3]); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 0; f.x = player.x + 0.5 + i * 0.2; f.y = player.y + 0.5; } partyTick(); return followers.slice(); };
-        globalThis.__ant = (x, y) => { const e = spawnCreature({ species: 'ant', className: 'scout' }); const c = _fpNearestCellOpen(x, y); e.x = c[0]; e.y = c[1]; e.moveSpeed = 0; e.baseMoveSpeed = 0; e.provoked = false; e.state = 'wander'; return e; };
+        globalThis.__ant = (x, y) => { const e = __foe(crystal.x, crystal.y, { exact: true }); const c = _fpNearestCellOpen(x, y); e.x = c[0]; e.y = c[1]; e.moveSpeed = 0; e.baseMoveSpeed = 0; e.provoked = false; e.state = 'wander'; return e; };
         globalThis.__ticks = (n) => { for (let i = 0; i < n; i++) { frame++; cardBattleTick(); } };
         globalThis.__live = (n) => { for (let i = 0; i < n; i++) _simStep(false); };
         globalThis.__walker = (x, y) => { const e = __ant(x, y); e.moveSpeed = e.baseMoveSpeed = 0.04; return e; };

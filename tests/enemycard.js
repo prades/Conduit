@@ -9,6 +9,7 @@ const path = require('path');
 const os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
@@ -28,7 +29,7 @@ function findChromium() {
 }
 
 // The real page, in the facility: no tabs, a creature comes near, the card pops up once, its bar follows its health, a tap sends the squad.
-const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(async function(){
+const SCRIPT = `<script>${FOE}</script><script>window.addEventListener('load', function(){ setTimeout(async function(){
   var out = {}, wait = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }, $ = function(s){ return document.querySelector(s); }, $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
   var st = document.createElement('style'); st.textContent = '#mixTool, #mixTool * { transition: none !important; animation: none !important }'; document.head.appendChild(st);
   var click = function(el){ el.dispatchEvent(new MouseEvent('click', { bubbles: true })); };
@@ -36,7 +37,7 @@ const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(a
   var fitIn = function(){ return $$('#mixTool .mt-foe .mt-fa').map(function(b){ var t = b.querySelector('b'), rb = b.getBoundingClientRect(), rt = t ? t.getBoundingClientRect() : null; return !!rt && rt.left >= rb.left - 1 && rt.right <= rb.right + 1 && rt.top >= rb.top - 1 && rt.bottom <= rb.bottom + 1; }).join(); };   // (each word, with its emblem, inside its button: the enemy card's own, not the command card's under it, build 2026-11-12l)
   try {
     if (!(typeof facilityPlay !== 'undefined' && facilityPlay)) facilityPlayStart(); await wait(300);
-    gameState.running = true; crystalMenuOpen = false; actors = actors.filter(function(a){ return !(a instanceof Predator); }); mixToolRender(true); await wait(30);
+    gameState.running = true; crystalMenuOpen = false; actors = actors.filter(function(a){ return !(!!a && !!a.isRival); }); mixToolRender(true); await wait(30);
     var wide = innerWidth > 700; out.wide = wide; out.facility = facilityPlay;
     out.noFoe = { card: !!$('#mixTool .mt-foe'), slotEmpty: !!$('#mixTool .mt-foe-slot') && $('#mixTool .mt-foe-slot').children.length === 0 };
     out.tabs = { tabs: $$('#mixTool .mt-tab').length, comb: !!$('#mixTool .mt-comb'), hex: $$('#mixTool .mt-hex').length, title: $('#mixTool .mt-title') ? $('#mixTool .mt-title').textContent : null, x: $('#mixTool .mt-x') ? getComputedStyle($('#mixTool .mt-x')).display : null, pod: $('#mixTool .mt-pod') ? $('#mixTool .mt-pod').textContent : null };
@@ -52,7 +53,7 @@ const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(a
     player.x = player.visualX = open[0]; player.y = player.visualY = open[1];
     followers.forEach(function(f, i){ f.x = player.x - 0.5 - i * 0.3; f.y = player.y; });
     squadMode = 'all'; mixToolRender(true); await wait(30);
-    var foe = spawnCreature({ species: 'beetle', className: 'tank' }); foe.x = player.visualX + 2; foe.y = player.visualY + 1; foe.team = 'red'; foe.dead = false; foe.level = 4; foe.element = 'fire'; foe.maxHealth = 100; foe.health = 100; foe.state = 'wander'; foe.provoked = false; window.__foe = foe;
+    var foe = __foe(crystal.x, crystal.y, { exact: true }); foe.x = player.visualX + 2; foe.y = player.visualY + 1; foe.team = 'red'; foe.dead = false; foe.level = 4; foe.element = 'fire'; foe.maxHealth = 100; foe.health = 100; foe.state = 'wander'; foe.provoked = false; window.__foe = foe;
     standDown = false; frame = Math.ceil((frame + 1) / TARGET.every) * TARGET.every; targetTick(); mixToolRender(false); await wait(30);
     var card = $('#mixTool .mt-foe'), r = card ? card.getBoundingClientRect() : null, pn = $('#mixTool .mt-panel') ? $('#mixTool .mt-panel').getBoundingClientRect() : null, pod = $('#mixTool .mt-pod') ? $('#mixTool .mt-pod').getBoundingClientRect() : null, dock = document.getElementById('topToggles'), dr = dock ? dock.getBoundingClientRect() : null;
     out.card = card ? { text: card.textContent, name: $('#mixTool .mt-foe-name').textContent, sub: $('#mixTool .mt-foe-sub').textContent, num: $('#mixTool .mt-foe-num').textContent, go: goText(), pop: card.classList.contains('pop'), img: !!$('#mixTool .mt-foe-pic img') && $('#mixTool .mt-foe-pic img').src.indexOf('data:image/png') === 0, w: Math.round(r.width), h: Math.round(r.height), hp: $('#mixTool .mt-foe-hp u').style.width, col: card.style.getPropertyValue('--c'),
@@ -107,7 +108,7 @@ function measure(w, h) {
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}));
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context);
     const J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
@@ -118,8 +119,8 @@ function measure(w, h) {
     // (and floor in sight where __fresh puts the squad, a tile or two west of you: the spot found first had a solid there, so each follower began inside it; since the formation, build 2026-11-10b, it walks
     // from there to its place, round the solid, and a LONE WOLF sent at once had the solid between it and the creature)
     run(`globalThis.__open = (() => { const offs = [[2, 1], [-2, 3], [5, 0], [0, 6], [4, 4], [7, 1], [10, 1], [3, 12], [-1, 0], [-2, 0]]; for (const c of _fp.cellsP.values()) if (offs.every(d => _fpLos(c[0], c[1], c[0] + d[0], c[1] + d[1]) && facilityWalkable(c[0] + d[0], c[1] + d[1], _fp.F))) return c; return null; })();
-        globalThis.__mk = (dx, dy, o) => { const a = spawnCreature({ species: 'ant', className: 'scout' }); a.x = player.visualX + dx; a.y = player.visualY + dy; a.team = 'red'; a.dead = false; a.level = 3; a.moveSpeed = 0; a.baseMoveSpeed = 0; a.health = a.maxHealth = 1e7; a.state = (o && o.calm) ? 'wander' : 'hunt'; a.provoked = !(o && o.calm); return a; };
-        globalThis.__fresh = (roles) => { actors = actors.filter(a => !(a instanceof Predator) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; battleFocus = null; squadMode = 'all'; selectedUnits.clear(); floatingTexts.length = 0; followerProjectiles.length = 0;
+        globalThis.__mk = (dx, dy, o) => { const a = __foe(crystal.x, crystal.y, { exact: true }); a.x = player.visualX + dx; a.y = player.visualY + dy; a.team = 'red'; a.dead = false; a.level = 3; a.moveSpeed = 0; a.baseMoveSpeed = 0; a.health = a.maxHealth = 1e7; a.state = (o && o.calm) ? 'wander' : 'hunt'; a.provoked = !(o && o.calm); return a; };
+        globalThis.__fresh = (roles) => { actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; battleFocus = null; squadMode = 'all'; selectedUnits.clear(); floatingTexts.length = 0; followerProjectiles.length = 0;
             player.x = player.targetX = player.visualX = __open[0]; player.y = player.targetY = player.visualY = __open[1]; targetDrop(); standDown = false; _ixSubject = null;
             (roles || ['brawler']).forEach((r, i) => { spawnFollowerAtCrystal(['fire', 'ice', 'toxic', 'electric', 'core', 'flux'][i % 6]); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.role = r; f.x = player.x - 1 - i * 0.2; f.y = player.y; f.stance = 'follow'; f.health = f.maxHealth = 1e7; f.spawnProtection = 1e9; f.currentWill = 1e5; f.attackCooldown = 0; });   // (nothing the creatures do hurts the squad: these checks are about where it goes)
             return followers; };
@@ -154,7 +155,7 @@ function measure(w, h) {
             far.dead = true; o.deadNow = targetIndexSubject(); __tick(); o.afterDead = targetIndexSubject() === near;
             near.dead = true; mid.dead = true; __tick(); o.empty = targetIndexSubject();
             const w = __mk(2, 1, { calm: true }); const real = facilitySeesFrom; facilitySeesFrom = () => false; _ixSubject = null; __tick(); o.blocked = targetIndexSubject(); facilitySeesFrom = real; __tick(); o.seen = targetIndexSubject() === w;   // (sight is facilitySeesFrom since Milestone Two, build 2026-11-06h: it sees over low objects; walking keeps _fpLos)
-            for (const a of actors) if (a instanceof Predator) a.dead = true; actors.length = 0; for (const a of keep) actors.push(a); targetDrop(); standDown = false; _ixSubject = null; return o; })()`);
+            for (const a of actors) if (!!a && !!a.isRival) a.dead = true; actors.length = 0; for (const a of keep) actors.push(a); targetDrop(); standDown = false; _ixSubject = null; return o; })()`);
         same(r.none[0], null, 'a card with nobody near'); same(r.first.join(), 'true,true,true', 'the nearest in range is the card\'s and the gun\'s, and each creature has its own id'); same(r.stowed.join(), ',true,true', 'with the gun put away the card is still for the nearest');
         same(r.stays.join(), 'true,', 'a nearer creature took the card from the one it had'); same(r.leaves, true, 'the card does not move to the nearest when its creature leaves'); same(r.tapped.join(), 'true,true', 'a tap on another creature'); same(r.deadNow, null, 'a dead creature stays on the card');
         same(r.afterDead, true, 'the next one after the card\'s creature dies'); same(r.empty, null, 'no creature: no card'); same(r.blocked, null, 'a creature behind a wall is on the card'); same(r.seen, true, 'a creature in sight is not');
@@ -200,7 +201,7 @@ function measure(w, h) {
 
     group('A KNOCKBACK IN THE FACILITY STAYS IN THE FACILITY (js/combat.js)');
     check('a creature pushed back by a follower (a core follower\'s BASH, a flux pull) is moved by the push and no further than the walls let it: it stays on the floor, and is not thrown to y = 3 as the strip\'s corridor clamp did', () => {
-        const r = J(`(function(){ __fresh(['brawler']); const a = __mk(3, 0, { calm: true }), out = {}; actors = actors.filter(x => x === a || x.isFollower || !(x instanceof Predator)); const y0 = a.y, x0 = a.x;
+        const r = J(`(function(){ __fresh(['brawler']); const a = __mk(3, 0, { calm: true }), out = {}; actors = actors.filter(x => x === a || x.isFollower || !(!!x && !!x.isRival)); const y0 = a.y, x0 = a.x;
             a.kbVX = 0.3; a.kbVY = 0.2; const walk = () => facilityWalkable(a.x, a.y, _fp.F); updateStatusEffects(); out.moved = [a.x > x0, a.y > y0 - 0.001, walk()]; for (let i = 0; i < 30; i++) updateStatusEffects(); out.settled = [walk(), Math.abs(a.y - y0) < 4, a.kbVX === 0 && a.kbVY === 0];
             // into a wall: it stops where it was (the wall is as far as a push goes), still on the floor
             a.x = x0; a.y = y0; let wallDir = null; for (const d of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { let k = 0; while (k < 30 && facilityWalkable(a.x + d[0] * k, a.y + d[1] * k, _fp.F)) k++; if (k < 30) { wallDir = d; break; } }

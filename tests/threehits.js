@@ -9,6 +9,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 
 let failures = 0;
@@ -21,7 +22,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 
 (async () => {
     const sb = makeBrowserSandbox({});
-    const context = vm.createContext(sb);
+    const context = vm.createContext(sb); vm.runInContext(FOE, context);
     for (const rel of scriptOrder()) {
         try { vm.runInContext(fs.readFileSync(path.join(ROOT, rel), 'utf8'), context, { filename: rel }); } catch (e) {}
     }
@@ -73,8 +74,8 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 
     console.log('\nTHE CREATURES');
     // A calm creature facing mostly away from the player (an exact about-face would leave one half-turn at dirX = cos(90°) ≈ 0).
-    const biter = `(function(){ actors = actors.filter(a => !(a instanceof Predator));
-        const foe = spawnCreature({ species: 'ant', className: 'scout', x: __O.x, y: __O.y, state: 'hunt' });
+    const biter = `(function(){ actors = actors.filter(a => !(!!a && !!a.isRival));
+        const foe = __foe(__O.x, __O.y, { exact: true });
         foe.entryDelay = 0; foe.health = foe.maxHealth = 1e9; foe.moveSpeed = 0; foe.dirX = -0.6; foe.dirY = 0.8;
         return foe; })()`;
     // (it bites in the bite's two beats now, the telegraph first: docs/COMBAT.md, COMBAT.prey; it bit on the instant of the touch)
@@ -112,7 +113,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(r >= 1 && r <= 2, r + ' bites in two seconds');
     });
     check('THE ASK: they do not shoot you — a creature\'s round passes you by', () => {
-        const r = run(`(function(){ ${fresh} actors = actors.filter(a => !(a instanceof Predator));
+        const r = run(`(function(){ ${fresh} actors = actors.filter(a => !(!!a && !!a.isRival));
             ${put('__O.x', '__O.y')}
             followerProjectiles.push({ x: __O.x, y: __O.y, vx: 0, vy: 0, life: 5, damage: 50, targetsGreen: true, element: 'fire', color: '#f00', size: 3 });
             render(); return health; })()`);
@@ -126,7 +127,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
     check('THE ASK: still three at the high levels — a level-90 boss takes one hit, not more', () => {
         const r = run(`(function(){ ${fresh}
-            const p = spawnCreature({ species: 'mantis', className: 'boss', x: __O.x, y: __O.y, level: 90 }); p.dead = true;
+            const p = __foe(__O.x, __O.y, { level: 90, exact: true }); p.dead = true;
             hurtPlayer(p.power); return { hp: health, lv: p.level, pw: p.power }; })()`);
         ok(r.lv > 30, 'fixture: a high-level creature, level ' + r.lv);
         same(r.hp, 2, 'hits left after a level-' + r.lv + ' boss (power ' + r.pw + ')');

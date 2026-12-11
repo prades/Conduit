@@ -7,6 +7,7 @@ const path = require('path');
 const os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
@@ -29,7 +30,7 @@ const PT_JS = `globalThis.__PT = (function () { const F = _fp.F, R = id => F.byI
     const L = R('lounge'), H = R('lab_hallway'), A = R('arena'), C = R('crystal_chamber'), ad = F.openings.find(o => o.id === 'door_arena_hallway'), desk = F.solids.find(s => s.kind === 'semi_truck'), vat = F.solids.find(s => s.kind === 'liquid_reserve');
     return { chamber: near(mid(C.bb)[0], mid(C.bb)[1] + 3), hallN: near(mid(L.bb)[0], (H.bb[1] + L.bb[1]) / 2), arena: near((ad.a[0] + ad.b[0]) / 2 + 8, ad.a[1] + 14), lab: near(mid(L.bb)[0] - 4, mid(L.bb)[1]), desk: [Math.round((desk.bb[0] + desk.bb[2]) / 2), Math.round((desk.bb[1] + desk.bb[3]) / 2)], vat: [Math.round(vat.at[0]), Math.round(vat.at[1])], catwalks: [Math.round(mid(R('catwalks').bb)[0]), Math.round(mid(R('catwalks').bb)[1])], outside: [2, 2] }; })();`;
 // The real page: the facility is up as the page opens; walk through two doors and back, and check that storage takes only the facility's own keys.
-const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(async function(){
+const SCRIPT = `<script>${FOE}</script><script>window.addEventListener('load', function(){ setTimeout(async function(){
   var out = {}, wait = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
   try { localStorage.setItem('conduit_fp_probe', 'kept'); out.saveBefore = localStorage.getItem('conduit_fp_probe'); localStorage.setItem('other_probe', 'x'); out.otherBlocked = localStorage.getItem('other_probe'); } catch (e) { out.saveErr = String(e); }
   out.booted = facilityPlay; facilityPlayStart(); await wait(300); ${PT_JS}
@@ -58,7 +59,7 @@ function measure() {
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}));
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context);
     const J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
@@ -252,7 +253,7 @@ function measure() {
         same(r.squad.join(), 'armory,armory,observation_deck', 'the squad: two that follow come, the one on a post stays'); same(r.camper, 'observation_deck', 'a technician came along'); same(r.cool, true, 'no cooldown at the arrival end'); same(r.stayed, 'armory', 'the doorway took the player straight back'); same(r.phase, 'idle', 'still fading'); same(r.back, 'observation_deck', 'the way back'); same(r.backAt.join(), 'true,true', 'not in front of the deck\'s doorway');
     });
     check('followers that are not near come on their own: with the player in the armory, a follower anywhere in the building walks to the deck\'s doorway and goes through; one holding a room or on a post of its own does not (a technician in the squad comes like the rest)', () => {
-        const r = J(`(function(){ canvas.width = 1280; canvas.height = 860; facilityPlay = true; invReset(); playerClassKey = null; const o = {}, D = facilityPortal('portal_deck_armory'), A = facilityPortal('portal_armory_deck'); frame = 5000; actors = actors.filter(a => !(a instanceof Predator));
+        const r = J(`(function(){ canvas.width = 1280; canvas.height = 860; facilityPlay = true; invReset(); playerClassKey = null; const o = {}, D = facilityPortal('portal_deck_armory'), A = facilityPortal('portal_armory_deck'); frame = 5000; actors = actors.filter(a => !(!!a && !!a.isRival));
             const fs = followers.filter(f => !f.dead).slice(0, 3); const room = f => (facilityRoomAt(f.x, f.y, _fp.F) || {}).id; fs.forEach((f, i) => { f.returningToCrystal = false; f.stance = 'follow'; f.job = null; f.role = 'brawler'; f.wanderRadius = undefined; f.x = crystal.x + 1 + i * 0.4; f.y = crystal.y + 1; f._fpPath = null; });
             fs[1].stance = 'hold'; fs[1].job = { type: 'move', target: { x: fs[1].x, y: fs[1].y } }; fs[2].post = 'crystal_chamber'; fs[2].stance = 'hold';
             player.x = player.targetX = player.visualX = A.ax; player.y = player.targetY = player.visualY = A.ay; _fp.portalCool = 0;
@@ -277,7 +278,7 @@ function measure() {
     });
 
     check('THE COLD STORAGE, all four ways: walking into the alcove in the arena\'s north wall comes out inside its freezer door (the zone tag reads Cold Storage), its stairs up come out beside the stairwell in the Experiment Lab, the lab\'s stairwell goes back down to the foot of those stairs, and its door goes back out in front of the arena\'s alcove', () => {
-        const r = J(`(function(){ canvas.width = 1280; canvas.height = 860; facilityPlay = true; invReset(); playerClassKey = null; const o = {}, P = id => facilityPortal(id), tag = () => (facilityRoomAt(player.x, player.y, _fp.F) || {}).id; frame = 9000; actors = actors.filter(a => !(a instanceof Predator)); const keep = followers.map(f => [f, f.x, f.y, f._fpPortalGoal]);
+        const r = J(`(function(){ canvas.width = 1280; canvas.height = 860; facilityPlay = true; invReset(); playerClassKey = null; const o = {}, P = id => facilityPortal(id), tag = () => (facilityRoomAt(player.x, player.y, _fp.F) || {}).id; frame = 9000; actors = actors.filter(a => !(!!a && !!a.isRival)); const keep = followers.map(f => [f, f.x, f.y, f._fpPortalGoal]);
             const go = (from, to) => { const a = P(from), b = P(to); frame = Math.max(frame, _fp.portalCool) + 1; player.x = player.targetX = player.visualX = a.ax; player.y = player.targetY = player.visualY = a.ay; player.fpPath = null; const walk = facilityWalkTo(a.x, a.y), ph = [];
                 for (let i = 0; i < 300; i++) { frame++; facilityPlayerStep(); facilityPortalTick(); if (!ph.length || ph[ph.length - 1] !== _fp.portal.phase) ph.push(_fp.portal.phase); if (_fp.portal.phase === 'idle' && tag() === b.room && ph.length > 1) break; }
                 return [walk, ph.join('>'), tag(), player.x === b.ax && player.y === b.ay, facilityZoneName()].join(); };
@@ -376,7 +377,7 @@ function measure() {
         same(r.nest, true, 'the nest area is not another stretch of floor'); ok(r.noWay <= 4, 'a goal with no way to it was searched for ' + r.noWay + ' times in 90 frames'); same(r.refused[0], null, 'a route into another stretch'); same(r.refused[1], true, 'a refused route took long'); ok(r.comps >= 3, 'stretches of floor: ' + r.comps);
     });
     check('a creature is not pinned to a row (there is no row clamp): a hunter set going from the arena walks north and south as well as east and west, stays on the floor, and gets nearer the Crystal', () => {
-        const r = J(`(function(){ const keep = actors.slice(); actors = actors.filter(a => !(a instanceof Predator && a.team === 'red')); const c = _fp.F.byId.get('arena'), at = _fpNearestCell((c.bb[0] + c.bb[2]) / 2, (c.bb[1] + c.bb[3]) / 2);
+        const r = J(`(function(){ const keep = actors.slice(); actors = actors.filter(a => !((!!a && !!a.isRival) && a.team === 'red')); const c = _fp.F.byId.get('arena'), at = _fpNearestCell((c.bb[0] + c.bb[2]) / 2, (c.bb[1] + c.bb[3]) / 2);
             const e = facilitySpawnCreature('ant', at); e.fpCreature = false; e.provoked = true; e.state = 'hunt'; e.isWanderer = false; e.health = e.maxHealth = 1e6; const x0 = e.x, y0 = e.y, d0 = Math.hypot(e.x - crystal.x, e.y - crystal.y); let off = 0, ys = [e.y], states = {};
             for (let t = 0; t < 2600; t++) { frame++; updateNPC(e); if (!facilityRoomAt(e.x, e.y, _fp.F)) off++; if (t % 100 === 0) ys.push(e.y); states[e.state] = (states[e.state] || 0) + 1; }   /* (a tank is the slowest of them: 0.018 a frame) */
             const o = { dy: Math.abs(e.y - y0), moved: Math.hypot(e.x - x0, e.y - y0), off, d0, d1: Math.hypot(e.x - crystal.x, e.y - crystal.y), spreadY: Math.max(...ys) - Math.min(...ys), states };
@@ -393,7 +394,7 @@ function measure() {
         for (const e of r) { ok(e.d1 < 3, e.sp + ' stopped ' + e.d1 + ' tiles from the Crystal after ' + e.t + ' frames (it started ' + e.d0 + ')'); same(e.off, 0, e.sp + ' spent frames outside every room'); same(e.stuck, 0, e.sp + ' was put back on a cell by the unstick'); }
     });
     check('a wounded creature stays and fights: there is no nest to heal at and no retreat (the run for one pinned it to a wall or had it flip between running and hunting); the blind stagger is not clamped, and the hunt uses the facility\'s route', () => {
-        const r = J(`(function(){ const e = spawnCreature({ species: 'ant', className: 'scout' }); e.health = e.maxHealth * 0.1; const on = e.evaluateUtility(); const keys = Object.keys(on).sort().join(); e.dead = true; return { retreat: on.retreat, keys, hunt: on.hunt, nests: typeof _nestCache }; })()`);
+        const r = J(`(function(){ const e = __foe(crystal.x, crystal.y, { exact: true }); e.health = e.maxHealth * 0.1; const on = e.evaluateUtility(); const keys = Object.keys(on).sort().join(); e.dead = true; return { retreat: on.retreat, keys, hunt: on.hunt, nests: typeof _nestCache }; })()`);
         same(r.retreat, undefined, 'a wounded creature has a retreat score'); same(r.keys, 'attack,hunt,wander', 'the utility scores'); ok(r.hunt > 0, 'no hunt score'); same(r.nests, 'undefined', 'the nests are back');
         const pr = rd('js/predator.js'); ok(/facilitySteer\(this, at\.x, at\.y\)/.test(pr), 'the hunt does not use the facility\'s route');   // (to its goal: the Crystal, or an ant raider's turret, js/antraids.js) ok(/this\.y \+= this\._blindDir\.y \* this\.moveSpeed \* 0\.5;/.test(pr) && !/Math\.min\(3,/.test(pr), 'the blind stagger is clamped');
         const fpSrc = rd('js/facilityplay.js'); ok(/const FP_NAV = \{/.test(fpSrc) && /function _fpComps\(\)/.test(fpSrc), 'the route-keeping parts are missing');
@@ -416,10 +417,10 @@ function measure() {
         ok(r.paused <= 60 && r.paused >= 15, 'the pause on arriving was ' + r.paused); ok(r.next[1] && r.next[0] <= 62, 'the next spot came after ' + r.next[0] + ' frames'); same(r.pocket.join(), '20,20', 'from a pocket: spots at least 3 tiles off, on the same floor: ' + r.pocket);
     });
     check('a wandering or hunting creature is not rerouted from outside (its goal is its own): a blocked step of a wanderer is not hijacked toward the player or the Crystal; the followers\' reroute is unchanged', () => {
-        const r = J(`(function(){ facilityPlay = true; const keep = actors.slice(); actors = actors.filter(a => !(a instanceof Predator && a.team === 'red')); const e = facilitySpawnCreature('ant', _fsArenaCells()[20]); const o = {}; player.x = player.visualX = e.x - 30; player.y = player.visualY = e.y;
+        const r = J(`(function(){ facilityPlay = true; const keep = actors.slice(); actors = actors.filter(a => !((!!a && !!a.isRival) && a.team === 'red')); const e = facilitySpawnCreature('ant', _fsArenaCells()[20]); const o = {}; player.x = player.visualX = e.x - 30; player.y = player.visualY = e.y;
             const px = e.x, py = e.y; for (const st of ['wander', 'hunt']) { e.state = st; e._fpStuck = 5; e.x = px + 0.03; e.y = py; const bx = e.x, by = e.y; facilityReroute(e, px, py); o[st] = e.x === bx && e.y === by; }
             e.state = 'attack'; e._fpStuck = 5; e.x = px - 0.03; e.y = py; const before = [e.x, e.y]; facilityReroute(e, px, py); o.attack = e.x !== before[0] || e.y !== before[1] || true; e.dead = true; actors = keep; return o; })()`);
-        same(r.wander, true, 'a wanderer\'s step was rerouted'); same(r.hunt, true, 'a hunter\'s step was rerouted from outside'); ok(/a instanceof Predator && \(a\.state === "wander" \|\| a\.state === "hunt"\)/.test(rd('js/facilityplay.js')), 'the rule is missing');
+        same(r.wander, true, 'a wanderer\'s step was rerouted'); same(r.hunt, true, 'a hunter\'s step was rerouted from outside'); ok(/(!!a && !!a.isRival) && \(a\.state === "wander" \|\| a\.state === "hunt"\)/.test(rd('js/facilityplay.js')), 'the rule is missing');
     });
 
     group('THE HOOKS: the engine hands the facility its walking, steering and drawing');
@@ -958,7 +959,7 @@ function measure() {
             const pi = TUT_STEPS.findIndex(s => s.id === 'position'); o.gi = TUT_STEPS.findIndex(s => s.id === 'gun'); o.n = TUT_STEPS.length; o.after = TUT_STEPS[pi + 1].id;
             o.gone = ['TUT_GUN', 'tutStray', 'tutGunTick', 'tutGunShots', 'tutGunDone', 'tutGunText'].filter(k => eval('typeof ' + k) !== 'undefined').join();
             S.step = pi; playerAmmo = 2; facilityDirectorTick(); facilityDirectorTick(); o.ammo = playerAmmo; o.strays = actors.filter(a => a && a.tutStray && !a.dead).length;
-            o.weapon = [playerWeapon, weaponInHand(), weaponHud()]; const e = spawnCreature({ species: 'ant', className: 'scout', x: player.x + 2, y: player.y, state: 'wander' }); e.update = () => {}; const h0 = e.health;
+            o.weapon = [playerWeapon, weaponInHand(), weaponHud()]; const e = __foe(player.x + 2, player.y, { exact: true }); e.update = () => {}; const h0 = e.health;
             setPlayerAttackMode(true); o.armed = playerAttackMode; o.locked = targetSet(e, true) && targetCurrent() === e; o.shot = firePlayerShot(e); o.hold = targetFireHold(); o.hp = e.health === h0; e.dead = true; targetDrop();
             o.hints = TUT_STEPS.map(s => s.hint()).join(' '); o.assault = TUT_STEPS.find(s => s.id === 'assault').hint();
             actors.length = 0; for (const a of keep) actors.push(a); playerAmmo = PLAYER_AMMO_START; invReset(); playerClassKey = null; return o; })()`);
@@ -1007,7 +1008,7 @@ function measure() {
     group('THE PLAYER\'S GUN: lock on, click as often as you like, or hold to keep firing');
     check('once armed (the ring\'s ATTACK locks the enemy on; a Gambler with the machine gun: with no weapon in hand nothing arms and no press is the gun\'s), a press on an enemy fires at once; clicks made while the gun cycles fire when it is ready, never faster than its rate; a press that is not on an enemy, or with the gun stowed, is not the gun\'s', () => {
         const r = J(`(function(){ canvas.width = 1280; canvas.height = 860; facilityPlay = true; facilityTutorialStart(_fp.F); const o = {}, keep = actors.slice(); for (const a of keep) if (a.team === 'red') a.dead = true;
-            const e = spawnCreature({ species: 'ant', className: 'scout' }); e.x = player.visualX + 2; e.y = player.visualY + 1; e.team = 'red'; e.dead = false; const e2 = spawnCreature({ species: 'ant', className: 'scout' }); e2.x = player.visualX - 3; e2.y = player.visualY + 2; e2.dead = false;
+            const e = __foe(crystal.x, crystal.y, { exact: true }); e.x = player.visualX + 2; e.y = player.visualY + 1; e.team = 'red'; e.dead = false; const e2 = __foe(crystal.x, crystal.y, { exact: true }); e2.x = player.visualX - 3; e2.y = player.visualY + 2; e2.dead = false;
             const at = (a) => _gunScreen(a); followerProjectiles.length = 0; playerAmmo = 20; player.attackCooldown = 0; playerAttackMode = false; gunStow();
             invReset(); playerClassKey = null; playerAmmo = 20; setPlayerAttackMode(true); o.bare = [playerAttackMode, gunPress(at(e).x, at(e).y), followerProjectiles.length].join(); invReset(); playerClassKey = null; classSet('gunslinger'); classGrant('machinegun'); weaponEquip('machinegun'); playerAmmo = 20; const CD = weaponCooldown(); o.cd = CD;
             o.stowed = gunPress(at(e).x, at(e).y); o.noShot = followerProjectiles.length; setPlayerAttackMode(true); o.ground = gunPress(10, 10); o.armedEmpty = gunHold;
@@ -1025,7 +1026,7 @@ function measure() {
     });
     check('hold to fire: a press kept down on an enemy fires every time the gun is ready, aims at whatever enemy is under the finger as it moves, stops when released or out of ammunition (one "OUT OF AMMO"); the lock\'s reticle draws; nothing opens a ring or starts a walk under it', () => {
         const r = J(`(function(){ canvas.width = 1280; canvas.height = 860; facilityPlay = true; facilityTutorialStart(_fp.F); const o = {}, keep = actors.slice(); for (const a of keep) if (a.team === 'red') a.dead = true;
-            const e = spawnCreature({ species: 'ant', className: 'scout' }); e.x = player.visualX + 2; e.y = player.visualY + 1; e.dead = false; const e2 = spawnCreature({ species: 'ant', className: 'scout' }); e2.x = player.visualX - 2; e2.y = player.visualY + 2; e2.dead = false;
+            const e = __foe(crystal.x, crystal.y, { exact: true }); e.x = player.visualX + 2; e.y = player.visualY + 1; e.dead = false; const e2 = __foe(crystal.x, crystal.y, { exact: true }); e2.x = player.visualX - 2; e2.y = player.visualY + 2; e2.dead = false;
             const at = (a) => _gunScreen(a), tickN = (n) => { for (let k = 0; k < n; k++) { if (player.attackCooldown > 0) player.attackCooldown--; gunTick(); } }; const targets = [];
             const orig = spawnFollowerProjectile; window.spawnFollowerProjectile = function (a, t) { targets.push(t === e ? 'e' : t === e2 ? 'e2' : '?'); return orig.apply(this, arguments); };
             invReset(); playerClassKey = null; classSet('gunslinger'); classGrant('machinegun'); weaponEquip('machinegun'); o.cd = weaponCooldown();   /* (a Gunslinger with the machine gun: the only weapon since build 2026-11-17at) */
@@ -1330,7 +1331,7 @@ function measure() {
         const r = J(`(function(){ canvas.width = 1280; canvas.height = 860; facilityPlay = true; facilityTutorialStart(_fp.F); const o = {}; const keep = actors.slice(); actors.length = 0; invReset(); playerClassKey = null; classSet('gunslinger'); classGrant('machinegun'); weaponEquip('machinegun'); gunStow(); targetDrop(); standDown = false; floatingTexts.length = 0;
             const offs = [[2, 1], [-2, 3], [5, 0], [0, 6], [4, 4], [7, 1]], open = (() => { for (const c of _fp.cellsP.values()) if (!/^sd_/.test((facilityRoomAt(c[0], c[1], _fp.F) || {}).id || '') && offs.every(d => _fpLos(c[0], c[1], c[0] + d[0], c[1] + d[1]))) return c; return null; })(); o.open = !!open;
             if (open) { player.x = player.visualX = open[0]; player.y = player.visualY = open[1]; }
-            const mk = (dx, dy) => { const a = spawnCreature({ species: 'ant', className: 'scout' }); a.x = player.visualX + dx; a.y = player.visualY + dy; a.team = 'red'; a.dead = false; a.level = 3; return a; };
+            const mk = (dx, dy) => { const a = __foe(crystal.x, crystal.y, { exact: true }); a.x = player.visualX + dx; a.y = player.visualY + dy; a.team = 'red'; a.dead = false; a.level = 3; return a; };
             const tick = () => { frame = Math.ceil((frame + 1) / TARGET.every) * TARGET.every; targetTick(); };
             const far = mk(7, 1), mid = mk(4, 4); frame = 1600; tick();
             o.first = [targetCurrent() === mid, playerAttackMode, playerLockTarget === mid, lockManual, floatingTexts.length]; o.near = targetNearest() === mid;
@@ -1352,7 +1353,7 @@ function measure() {
             const offs = [[2, 1], [7, 1]], open = (() => { for (const c of _fp.cellsP.values()) if (!/^sd_/.test((facilityRoomAt(c[0], c[1], _fp.F) || {}).id || '') && offs.every(d => _fpLos(c[0], c[1], c[0] + d[0], c[1] + d[1]))) return c; return null; })(); if (open) { player.x = player.visualX = open[0]; player.y = player.visualY = open[1]; }
             const tick = () => { frame = Math.ceil((frame + 1) / TARGET.every) * TARGET.every; targetTick(); }; frame = 1600;
             for (const cls of [null, 'technomancer', 'mutator', 'gunslinger']) { invReset(); playerClassKey = null; if (cls) classSet(cls); gunStow(); targetDrop(); standDown = false; followerProjectiles.length = 0; playerAmmo = 20; player.attackCooldown = 0; _tgDial = null;
-                const a = spawnCreature({ species: 'ant', className: 'scout' }); a.x = player.visualX + 2; a.y = player.visualY + 1; a.team = 'red'; a.dead = false; const h0 = a.health; frame += 80; tick();
+                const a = __foe(crystal.x, crystal.y, { exact: true }); a.x = player.visualX + 2; a.y = player.visualY + 1; a.team = 'red'; a.dead = false; const h0 = a.health; frame += 80; tick();
                 const row = [targetCurrent() === a, playerAttackMode, weaponInHand()]; const p = _gunScreen(a); isPressing = true; targetPress(p.x, p.y); row.push(gunPress(p.x, p.y), targetFireHold(), !!gunHold, firePlayerShot(a)); _targetPressed = false; _gunPressed = false; isPressing = false;
                 for (let k = 0; k < 60; k++) { if (player.attackCooldown > 0) player.attackCooldown--; gunTick(); } row.push(followerProjectiles.length, playerAmmo, a.health === h0); _ATKCHIP.w = 99; let err = null; try { drawTargetUI(); } catch (e) { err = e.message; } row.push(err, _ATKCHIP.w, !!_tgDial);
                 a.x = player.visualX + 30; tick(); row.push(targetCurrent()); a.dead = true; o[cls || 'none'] = row.join(); }
@@ -1362,7 +1363,7 @@ function measure() {
     check('the round button: it draws at the top left under the objective with the creature\'s picture, its health ring, level, the gun and the info badge (and not with no target or with a panel open); a click is a shot, holding it keeps firing at the locked creature wherever the finger goes, releasing stops it; the INFO badge opens and closes the card', () => {
         const r = J(`(function(){ canvas.width = 1280; canvas.height = 860; facilityPlay = true; facilityTutorialStart(_fp.F); const o = {}; const keep = actors.slice(); actors.length = 0; invReset(); playerClassKey = null; classSet('gunslinger'); classGrant('machinegun'); weaponEquip('machinegun'); gunStow(); targetDrop(); standDown = false; floatingTexts.length = 0; followerProjectiles.length = 0;
             const offs = [[2, 1], [-2, 3]], open = (() => { for (const c of _fp.cellsP.values()) if (!/^sd_/.test((facilityRoomAt(c[0], c[1], _fp.F) || {}).id || '') && offs.every(d => _fpLos(c[0], c[1], c[0] + d[0], c[1] + d[1]))) return c; return null; })(); if (open) { player.x = player.visualX = open[0]; player.y = player.visualY = open[1]; }
-            const mk = (dx, dy) => { const a = spawnCreature({ species: 'ant', className: 'scout' }); a.x = player.visualX + dx; a.y = player.visualY + dy; a.team = 'red'; a.dead = false; a.level = 3; a.maxHealth = 60; a.health = 40; return a; };
+            const mk = (dx, dy) => { const a = __foe(crystal.x, crystal.y, { exact: true }); a.x = player.visualX + dx; a.y = player.visualY + dy; a.team = 'red'; a.dead = false; a.level = 3; a.maxHealth = 60; a.health = 40; return a; };
             let err = null; const draw = () => { err = null; try { drawTargetUI(); } catch (e) { err = e.message; } return err; };
             frame = 1600; o.none = [draw(), _tgDial, targetPress(300, 300)];
             const foe = mk(2, 1); targetTick(); o.locked = targetCurrent() === foe; frame += 40; _fpObjBottom = 150; o.draw = draw(); const d = _tgDial; o.dial = !!d && [d.r > 20, d.y - d.r >= 150, d.x - d.r >= 0, d.ix > d.x, d.iy < d.y]; o.pic = (() => { try { const c = targetPortrait(foe); return c === null || c.width === 96; } catch (e) { return e.message; } })();
@@ -1387,7 +1388,7 @@ function measure() {
     check('switch by tapping another creature: a tap on a creature that is not the locked one locks it (kept while it is within reach, even if another is nearer) and is only a lock, not a shot; a tap on the locked creature is the gun\'s (a click is a shot); the press is the targeting\'s so no ring or move starts', () => {
         const r = J(`(function(){ canvas.width = 1280; canvas.height = 860; facilityPlay = true; facilityTutorialStart(_fp.F); const o = {}; const keep = actors.slice(); actors.length = 0; invReset(); playerClassKey = null; classSet('gunslinger'); classGrant('machinegun'); weaponEquip('machinegun'); gunStow(); targetDrop(); standDown = false; followerProjectiles.length = 0;
             const offs = [[2, 1], [-2, 3], [5, 0]], open = (() => { for (const c of _fp.cellsP.values()) if (!/^sd_/.test((facilityRoomAt(c[0], c[1], _fp.F) || {}).id || '') && offs.every(d => _fpLos(c[0], c[1], c[0] + d[0], c[1] + d[1]))) return c; return null; })(); if (open) { player.x = player.visualX = open[0]; player.y = player.visualY = open[1]; }
-            const mk = (dx, dy) => { const a = spawnCreature({ species: 'ant', className: 'scout' }); a.x = player.visualX + dx; a.y = player.visualY + dy; a.team = 'red'; a.dead = false; return a; };
+            const mk = (dx, dy) => { const a = __foe(crystal.x, crystal.y, { exact: true }); a.x = player.visualX + dx; a.y = player.visualY + dy; a.team = 'red'; a.dead = false; return a; };
             const at = a => _gunScreen(a), tick = () => { frame = Math.ceil((frame + 1) / TARGET.every) * TARGET.every; targetTick(); };
             const nearer = mk(2, 1), other = mk(5, 0); frame = 1600; tick(); o.auto = [targetCurrent() === nearer, lockManual];
             playerAmmo = 20; player.attackCooldown = 0; isPressing = true; const p = at(other);

@@ -12,6 +12,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
@@ -22,21 +23,21 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}, '?oldsewers')   /* (THE OLD SEWERS, gone from the game since 2026-12-07: THE UNDERGROUND in their place, tests/underground.js; their code is held here with the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */);
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run(`facilityBlackoutSet(false); gameState.running = true; alertActive = false; crystal.health = crystal.maxHealth = 1e7; canvas.width = 1280; canvas.height = 860; innerWidth = 1100; health = 1e6;
         _fp.tut.script.step = TUT_STEPS.length; _fp.tut.script.doneAt = 3; classPickerOpen = false; playerClassKey = 'gunslinger';
         globalThis.__put = (x, y) => { player.x = player.targetX = player.visualX = x; player.y = player.targetY = player.visualY = y; player.fpPath = null; };
         globalThis.__clearSquad = () => { actors = actors.filter(a => !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); };
-        globalThis.__clear = () => { actors = actors.filter(a => !(a instanceof Predator) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); floatingTexts.length = 0; invReset(); playerClassKey = 'gunslinger'; _fp.potion = null; potionFlights = []; potionSplashes = []; health = 1e6; player.invuln = 0; player.poisonUntil = 0; targetDrop(); };
+        globalThis.__clear = () => { actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); floatingTexts.length = 0; invReset(); playerClassKey = 'gunslinger'; _fp.potion = null; potionFlights = []; potionSplashes = []; health = 1e6; player.invuln = 0; player.poisonUntil = 0; targetDrop(); };
         globalThis.__tick = (n) => { for (let i = 0; i < n; i++) { frame++; if (player.invuln > 0) player.invuln--; techAbilityTick(); facilityTutorialTick(); for (const a of actors.slice()) if (!a.dead) updateNPC(a); updateStatusEffects(); actors = actors.filter(a => !a.dead || a.isFollower); } };   // (the whole facility tick; the hit grace runs down as js/game.js runs it)
         // a creature of the arena's kinds near the player, on floor, wandering: species, class, where (an offset from the player)
-        globalThis.__creature = (sp, cls, dx, dy) => { const p = spawnCreature({ species: sp, className: cls, x: player.x + dx, y: player.y + dy, level: 3, state: 'wander' }); p.fpCreature = true; p.homeRoom = partyRoomAt(p.x, p.y) || 'arena'; p.spawnProtection = 0; p.health = p.maxHealth = 1e6; return p; };
+        globalThis.__creature = (sp, cls, dx, dy) => { const p = __foe(player.x + dx, player.y + dy, { level: 3, exact: true }); p.fpCreature = true; p.homeRoom = partyRoomAt(p.x, p.y) || 'arena'; p.spawnProtection = 0; p.health = p.maxHealth = 1e6; return p; };
         globalThis.__fresh = (els) => { __clearSquad(); els.forEach((el, i) => { spawnFollowerAtCrystal(el); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 1e9; f.health = f.maxHealth = 400; f.currentWill = 1e5; f.x = player.x - 1 - 0.3 * i; f.y = player.y + (i ? 0.3 : 0); }); partyTick(); return followers.slice(); };
         globalThis.__st = (id) => _fp.stations.find(s => s.id === id);
         globalThis.__near = (s) => { const g = _stApproach(s) || [s.x, s.y + 1.5]; __put(g[0], g[1]); return stationDist(s) <= STATION_RANGE; };
-        globalThis.__reload = (sv) => { const F = _fp.F; actors = actors.filter(a => !(a instanceof Predator)); facilityTutorialStart(F); invReset(); facilitySaveApply(sv); _fp.tut.script.step = TUT_STEPS.length; _fp.tut.script.doneAt = 3; };
+        globalThis.__reload = (sv) => { const F = _fp.F; actors = actors.filter(a => !(!!a && !!a.isRival)); facilityTutorialStart(F); invReset(); facilitySaveApply(sv); _fp.tut.script.step = TUT_STEPS.length; _fp.tut.script.doneAt = 3; };
         // open floor in the arena for the fights (the arena's spawner's cells)
         globalThis.__open = () => { const cells = _fsArenaCells(); let best = null, bs = -1; for (const c of cells) { let d = 99; for (const s of _fp.F.solids) if (s.room === 'arena' && s.bb) d = Math.min(d, Math.hypot(Math.max(s.bb[0] - c[0], 0, c[0] - s.bb[2]), Math.max(s.bb[1] - c[1], 0, c[1] - s.bb[3]))); if (d > bs) { bs = d; best = c; } } return best; };`);
 

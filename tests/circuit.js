@@ -11,6 +11,7 @@ const path = require('path');
 const os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
@@ -25,7 +26,7 @@ async function boot(search) {
     const context = vm.createContext(sb);
     const run = s => vm.runInContext(s, context);
     const J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     run('gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); canvas.width = 1280; canvas.height = 860; innerWidth = 1100;');
     return { run, J };
@@ -84,11 +85,11 @@ function onePage(query, post) {
         ok(r, 'no form made'); same(JSON.stringify([r.team, r.rival, r.isR, r.form, r.level, r.hp]), '["red",true,true,"quillstone",4,true]', 'the form');
         same(JSON.stringify([r.inActors, r.inFollowers, r.inSquad, r.n]), '[true,false,false,0]', 'where it lives'); same(JSON.stringify([r.enemy, r.hostile, r.redMine, r.redOwn, r.redYou, r.after]), '[true,true,true,false,false,null]', 'whose enemy it is');
     });
-    check('R3: a robot\'s form goes for your squad, never for you (a creature still may); its everyday hit\'s status (the QUILLSTONE\'s burn) lands on your follower, never on its own side; your followers\' statuses on it as on any foe', () => {
-        const r = HEX.J(`(function(){ const R = circuitRobots()[0], f = circuitRival('quillstone', 4, [R.x + 1.5, R.y]), g = circuitRival('quillstone', 4, [R.x + 2.5, R.y]), mine = partyMembers()[0], beast = actors.find(a => a instanceof Predator) || { isRival: false };
-            const out = { you: circuitFoePrey(f, player), yours: circuitFoePrey(f, mine), beast: circuitFoePrey(beast, player), st: primaryStatusOnHit(f, mine, () => 0), burning: mine.burning > 0, own: primaryStatusOnHit(f, g, () => 0), ownBurn: !(g.burning > 0) };
+    check('R3: a robot\'s form goes for your squad, never for you (no creature is left to, 2026-12-11); its everyday hit\'s status (the QUILLSTONE\'s burn) lands on your follower, never on its own side; your followers\' statuses on it as on any foe', () => {
+        const r = HEX.J(`(function(){ const R = circuitRobots()[0], f = circuitRival('quillstone', 4, [R.x + 1.5, R.y]), g = circuitRival('quillstone', 4, [R.x + 2.5, R.y]), mine = partyMembers()[0];
+            const out = { you: circuitFoePrey(f, player), yours: circuitFoePrey(f, mine), st: primaryStatusOnHit(f, mine, () => 0), burning: mine.burning > 0, own: primaryStatusOnHit(f, g, () => 0), ownBurn: !(g.burning > 0) };
             mine.burning = 0; for (const q of [f, g]) { q.dead = true; } actors = actors.filter(a => a !== f && a !== g); return out; })()`);
-        same(JSON.stringify([r.you, r.yours, r.beast]), '[false,true,true]', 'whom it may go for: you, your follower; a creature, you');
+        same(JSON.stringify([r.you, r.yours]), '[false,true]', 'whom it may go for: you, your follower');
         same(JSON.stringify([r.st, r.burning, r.own, r.ownBurn]), '["burn",true,null,true]', 'its status on yours, on its own side');
     });
     check('R3, the owner\'s rules for a robot form\'s status on yours (2026-12-04): a stun holds it, a slow (and an ice hit\'s freeze, now a slow) slows it, a poison is damage each turn, a glitch does nothing yet; held, it loses its card (STUNNED; SLOWED only under the old rule, CARD_BATTLE.noPoints off: since A1 a slowed follower keeps its turn and moves fewer hexes, the owner 2026-12-06 "Moves fewer hexes"), not a Technician\'s floor that speeds it, not you', () => {

@@ -10,6 +10,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
@@ -20,14 +21,14 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}));
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run(`facilityBlackoutSet(false); gameState.running = true; alertActive = false; crystal.health = crystal.maxHealth = 1e7;
         if (typeof facilitySpawnTick === 'function') facilitySpawnTick = () => {};   // (no arena spawner)
         globalThis.__frames = n => { for (let i = 0; i < n; i++) render(); };
         // a fresh run with the tutorial over (no class yet)
-        globalThis.__fresh = () => { facilityTutorialStart(_fp.F); facilityTutorialClass(); actors = actors.filter(a => !(a instanceof Predator) && !a.isClone); respawnQueue.length = 0; floatingTexts.length = 0; mutatorReset(); dnaApply({});
+        globalThis.__fresh = () => { facilityTutorialStart(_fp.F); facilityTutorialClass(); actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone); respawnQueue.length = 0; floatingTexts.length = 0; mutatorReset(); dnaApply({});
             const S = _fp.tut.script; S.step = TUT_STEPS.length; S.doneAt = 1; S.said = { complete: true }; classPickerOpen = false; classConfirm = null;
             player.x = player.targetX = player.visualX = crystal.x - 2; player.y = player.targetY = player.visualY = crystal.y + 5; player.fpPath = null; return S; };
         globalThis.__tap = r => _handleClassPickerTap(r.x + r.w / 2, r.y + r.h / 2);

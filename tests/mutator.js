@@ -9,6 +9,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
@@ -19,7 +20,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}));
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run(`facilityBlackoutSet(false); gameState.running = true; alertActive = false; _fp.items = _fp.items.filter(i => !(i.fp === 'prop' && i.kind === 'sentry'));   // (no sentries: the chamber's would shoot the creatures)
@@ -27,10 +28,10 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         globalThis.__home = () => { player.x = player.targetX = player.visualX = crystal.x - 2; player.y = player.targetY = player.visualY = crystal.y + 5; player.fpPath = null; player.attackCooldown = 0; health = PLAYER_HITS; player.invuln = 0; };
         // a hit is a DROP of more than a point (a creature loses nothing on its own: js/game.js)
         globalThis.__hits = (u, n, each) => { const at = []; let h = u.health; for (let i = 0; i < n; i++) { render(); if (h - u.health > 1) { at.push(i); if (each) each(i); } h = u.health; } return at; };
-        globalThis.__clear = () => { actors = actors.filter(a => !(a instanceof Predator) && !a.isClone); for (const f of followers) { f.x = crystal.x - 30; f.y = crystal.y; f.stance = 'hold'; f.job = { type: 'move', target: { x: f.x, y: f.y } }; }
+        globalThis.__clear = () => { actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone); for (const f of followers) { f.x = crystal.x - 30; f.y = crystal.y; f.stance = 'hold'; f.job = { type: 'move', target: { x: f.x, y: f.y } }; }
             respawnQueue.length = 0; floatingTexts.length = 0; followerProjectiles.length = 0; mutatorReset(); playerAttackMode = false; gunHold = null; playerLockTarget = null; __home(); };
         globalThis.__class = id => { invReset(); playerClassKey = null; classPerks = new Set(); weaponReset(); if (id) classSet(id); };
-        globalThis.__creature = (sp, cl, lv, dx, dy, still) => { const p = spawnCreature({ species: sp, className: cl, level: lv || 3, x: player.x + (dx === undefined ? 3 : dx), y: player.y + (dy || 0), state: 'hunt' }); p.provoked = true; if (still) p.update = () => {}; return p; };
+        globalThis.__creature = (sp, cl, lv, dx, dy, still) => { const p = __foe(player.x + (dx === undefined ? 3 : dx), player.y + (dy || 0), { level: lv || 3, exact: true }); p.provoked = true; if (still) p.update = () => {}; return p; };
         globalThis.__grow = (key) => { dnaApply({ [key || 'ant_scout']: 99 }); shardCount = 999; const o = getCloneOptions().find(o => o.key === (key || 'ant_scout')); if (o) executeClone(o); return actors.find(a => a.isClone && !a.dead) || null; };
         globalThis.__frames = n => { for (let i = 0; i < n; i++) render(); };`);
 
@@ -246,8 +247,8 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         const r = J(`(function(){ const AC = _fsArenaCells(); let best = AC[0], bd = -1; for (const q of AC) { let free = 0; for (const s of AC) if (Math.abs(s[0] - q[0]) <= 4 && Math.abs(s[1] - q[1]) <= 2) free++; if (free > bd) { bd = free; best = q; } }   // (the arena's most open floor, far from the Crystal: a creature beside the Crystal goes for it instead)
             const fight = (ups) => { __clear(); __class('mutator'); player.x = player.targetX = player.visualX = best[0] - 1.5; player.y = player.targetY = player.visualY = best[1]; player.fpPath = null;
                 const c = makeClone('ant', 'striker', player.x + 1, player.y + 0.5, 'hunt', { level: 5 }); c.primary = true; c.upgrades = ups; cloneApplyUpgrades(c); c.health = c.maxHealth;   // (level 5 both times: the arena's level, which a new clone takes, rises in a long game)
-                const e = spawnCreature({ species: 'mantis', className: 'tank', level: 4, x: player.x + 2.1, y: player.y + 0.5, state: 'hunt' }); e.provoked = true;   // (face to face: a creature walking to the Crystal turns only on what bites it; a spider would web the clone and walk on)
-                let n = 0; for (; n < 2400 && !c.dead && !e.dead; n++) render(); const o = { won: !!e.dead, lost: !!c.dead, left: c.health / c.maxHealth, n, lv: [c.level, e.level], hp: [Math.round(c.health), Math.round(e.health)], others: actors.filter(a => a instanceof Predator && !a.isClone && a !== e && !a.dead).length, alert: alertActive }; c.dead = true; c.dismissed = true; e.dead = true; __frames(1); return o; };
+                const e = __foe(player.x + 2.1, player.y + 0.5, { level: 4, exact: true }); e.provoked = true;   // (face to face: a creature walking to the Crystal turns only on what bites it; a spider would web the clone and walk on)
+                let n = 0; for (; n < 2400 && !c.dead && !e.dead; n++) render(); const o = { won: !!e.dead, lost: !!c.dead, left: c.health / c.maxHealth, n, lv: [c.level, e.level], hp: [Math.round(c.health), Math.round(e.health)], others: actors.filter(a => (!!a && !!a.isRival) && !a.isClone && a !== e && !a.dead).length, alert: alertActive }; c.dead = true; c.dismissed = true; e.dead = true; __frames(1); return o; };
             return { fresh: fight({}), upgraded: fight({ armor: 3, serrated: 3 }) }; })()`);
         same(r.upgraded.won, true, 'the upgraded clone did not win: ' + JSON.stringify(r)); ok(r.upgraded.left > 0.35, 'it won with ' + Math.round(r.upgraded.left * 100) + '% left');
         ok(r.fresh.lost || r.upgraded.left > r.fresh.left + 0.25, 'the upgrades made no real difference: fresh ' + JSON.stringify(r.fresh) + ', upgraded ' + Math.round(r.upgraded.left * 100) + '% left');

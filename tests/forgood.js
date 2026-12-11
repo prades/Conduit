@@ -10,6 +10,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
@@ -21,7 +22,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 async function boot(search, store) {
     const sb = makeBrowserSandbox(store || {}); sb.location.search = search || '';
     const ctx = vm.createContext(sb);
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), ctx, { filename: rel }); } catch (e) { /* the page's own boot check says */ } }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), ctx, { filename: rel }); } catch (e) { /* the page's own boot check says */ } } try { vm.runInContext(FOE, ctx); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, ctx), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run(`gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); facilityBlackoutSet(false); canvas.width = 1280; canvas.height = 860; alertActive = false; health = PLAYER_HITS;
@@ -104,9 +105,9 @@ async function boot(search, store) {
 
     group('3. THE CRYSTAL is safe, no raid comes, nothing hurts the cube, and there is no game over');
     check('no creature\'s bite takes anything from the Crystal (crystalSafe); the 2D game\'s reaches 0', () => {
-        const r = NEW.J(`(function(){ __crystal(300); const p = spawnCreature({ species: 'ant', className: 'tank', x: crystal.x, y: crystal.y, level: 30 }); p.spawnProtection = 0; let hit = 0; for (let i = 0; i < 400; i++) if (p.bite(crystal) === crystal) hit++; const o = { hit, h: crystal.health }; actors = actors.filter(a => a !== p); return o; })()`);
+        const r = NEW.J(`(function(){ __crystal(300); const p = __foe(crystal.x, crystal.y, { level: 30, exact: true }); p.spawnProtection = 0; let hit = 0; for (let i = 0; i < 400; i++) if (p.bite(crystal) === crystal) hit++; const o = { hit, h: crystal.health }; actors = actors.filter(a => a !== p); return o; })()`);
         ok(r.hit > 0, 'no bite landed on it'); same(r.h, 300, 'the Crystal drained');
-        const o = OLD.J(`(function(){ __crystal(5); const p = spawnCreature({ species: 'ant', className: 'tank', x: crystal.x, y: crystal.y, level: 30 }); for (let i = 0; i < 50; i++) p.bite(crystal); actors = actors.filter(a => a !== p); return crystal.health; })()`);
+        const o = OLD.J(`(function(){ __crystal(5); const p = __foe(crystal.x, crystal.y, { level: 30, exact: true }); for (let i = 0; i < 50; i++) p.bite(crystal); actors = actors.filter(a => a !== p); return crystal.health; })()`);
         same(o, 0, 'the 2D game\'s Crystal');
     });
     check('no raid comes, the Sewers found or not, and none is ever armed; the 2D game\'s raids come as before', () => {
@@ -127,10 +128,10 @@ async function boot(search, store) {
     });
 
     group('4. THE FALLEN come back at the fight\'s end, at full health');
-    NEW.run(`globalThis.__squad = (n) => { actors = actors.filter(a => !(a instanceof Predator) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; respawnQueue.length = 0; selectedUnits.clear(); cardBattleReset(); frame = 1000;
+    NEW.run(`globalThis.__squad = (n) => { actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; respawnQueue.length = 0; selectedUnits.clear(); cardBattleReset(); frame = 1000;
             const cs = partyRoomCells('crystal_chamber'), c = cs[Math.floor(cs.length / 2)]; player.x = player.targetX = player.visualX = c[0]; player.y = player.targetY = player.visualY = c[1]; player.fpPath = null;
             for (let i = 0; i < n; i++) { spawnFollowerAtCrystal(['electric', 'core', 'fire'][i % 3]); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 0; f.x = player.x + 0.5 + i * 0.2; f.y = player.y + 0.5; } partyTick(); return followers.slice(); };
-        globalThis.__ant = (x, y) => { const e = spawnCreature({ species: 'ant', className: 'scout' }); const c = _fpNearestCellOpen(x, y); e.x = c[0]; e.y = c[1]; e.moveSpeed = 0; e.baseMoveSpeed = 0; e.provoked = false; e.state = 'wander'; return e; };`);
+        globalThis.__ant = (x, y) => { const e = __foe(crystal.x, crystal.y, { exact: true }); const c = _fpNearestCellOpen(x, y); e.x = c[0]; e.y = c[1]; e.moveSpeed = 0; e.baseMoveSpeed = 0; e.provoked = false; e.state = 'wander'; return e; };`);
     const fallen = NEW.J(`(function(){ __crystal(300); const fs = __squad(2); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const a = __ant(player.x + 2, player.y); a.health = a.maxHealth = 1e6; const chose = cardBattleChoose(a); for (let i = 0; i < 3; i++) _simStep(false);
         const f = fs[0], uid = followerUid(f), draws = [], _cd = crystalDraw; crystalDraw = (k, c) => { draws.push(k); return _cd(k, c); }; for (const u of fs) u.health = u.maxHealth; const o = { chose, active: cardBattleActive() };   /* (what the Crystal pays for, by kind: a turret's shot is not the return) */
         f.health = 0; f.dead = true; for (let i = 0; i < 400; i++) { _simStep(false); if (!cardBattleActive()) break; }

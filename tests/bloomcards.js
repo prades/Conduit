@@ -12,6 +12,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
@@ -38,13 +39,13 @@ async function boot(search, store) {
     const sb = makeBrowserSandbox(store || {}); sb.location.search = (search || '') + ((search || '') ? '&' : '?') + 'oldsewers';   /* (THE OLD SEWERS' purification gates these checks: since 2026-12-07 what it opened is open from the start, tests/underground.js; the gate is held here with the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */
     sb.console = Object.assign({}, console, { error: (...a) => { if (!/the cards screen could not open/.test(String(a[0]))) console.error(...a); } });
     const context = vm.createContext(sb);
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) { /* the page's own boot check says */ } }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) { /* the page's own boot check says */ } } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run(`facilityBlackoutSet(false); gameState.running = true; alertActive = false; canvas.width = 1280; canvas.height = 860; if (typeof facilitySpawnTick === 'function') facilitySpawnTick = () => {};
         _fp.items = _fp.items.filter(i => !(i.fp === 'prop' && i.kind === 'sentry'));   // (no sentries: they would shoot the creatures)
         // THE FOLLOWERS' SIDE (as tests/classcards.js): a spot whose 13 × 13 tiles round it are all one room, a follower of a form there wearing up to two cards, an enemy that does not die
-        globalThis.__fresh = () => { actors = actors.filter(a => !a.isFollower && !(a instanceof Predator) && !a.isClone); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); equipReset(); floatingTexts.length = 0; elementEffects.length = 0; };
+        globalThis.__fresh = () => { actors = actors.filter(a => !a.isFollower && !(!!a && !!a.isRival) && !a.isClone); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); equipReset(); floatingTexts.length = 0; elementEffects.length = 0; };
         globalThis.__P = (function(){ const F = _fp.F; for (const r of F.rooms) for (let x = Math.ceil(r.bb[0]); x <= r.bb[2]; x++) for (let y = Math.ceil(r.bb[1]); y <= r.bb[3]; y++) { let ok = true;
             for (let dx = -6.5; dx <= 6.5 && ok; dx += 0.5) for (let dy = -6.5; dy <= 6.5 && ok; dy += 0.5) if (facilityRoomAt(x + dx, y + dy, F) !== r) ok = false; if (ok) return [x, y, r.id]; } return null; })();
         globalThis.__at = (u, x, y) => { u.x = __P[0] + x; u.y = __P[1] + y; return u; };
@@ -54,14 +55,14 @@ async function boot(search, store) {
         globalThis.__hurt = (form, x, y) => { const f = __wear(form, null, x, y); f.update = () => {}; f.perk = null; f.health = f.maxHealth * 0.5; return f; };   // (no perk: SIPHON, js/traits.js, would heal it on its own hits)
         globalThis.__mend = (f, fn) => { const h = f.health; fn(); return Math.round((f.health - h) / f.maxHealth * 1e6) / 1e6; };
         globalThis.__clone = (x, y) => { const c = makeClone('ant', 'scout', __P[0] + x, __P[1] + y); c.health = c.maxHealth; return c; };
-        globalThis.__foe = (species, x, y) => { const p = spawnCreature({ species, className: 'tank', x: __P[0] + x, y: __P[1] + y, level: 5, state: 'wander' }); p.fpCreature = true; p.homeRoom = 'arena'; p.spawnProtection = 0; p.health = p.maxHealth = 50000; p.element = null; p.reflectDamage = false; p.update = () => {}; return p; };
+        globalThis.__foe = (function (mk) { return (species, x, y) => { const p = mk(__P[0] + x, __P[1] + y, { level: 5, exact: true }); p.fpCreature = true; p.homeRoom = 'arena'; p.spawnProtection = 0; p.health = p.maxHealth = 50000; p.element = null; p.reflectDamage = false; p.update = () => {}; return p; }; })(globalThis.__foe);
         // THE PLAYER'S SIDE (as tests/playercards.js): staged in the lower half of the Crystal Chamber, open floor all round; a class with these roles found for the run, the first worn
         globalThis.__home = () => { player.x = player.targetX = player.visualX = crystal.x - 2; player.y = player.targetY = player.visualY = crystal.y + 5; player.fpPath = null; player.attackCooldown = 0; health = PLAYER_HITS; player.invuln = 0; };
         globalThis.__clear = () => { __fresh(); respawnQueue.length = 0; followerProjectiles.length = 0; _tc.fx.length = 0; mutatorReset(); playerAttackMode = false; gunHold = null; playerLockTarget = null; __home(); };
         globalThis.__class = id => { invReset(); playerClassKey = null; classPerks = new Set(); weaponReset(); if (id) classSet(id); };
         globalThis.__role = (cls, ...ids) => { __clear(); __class(cls); if (cls === 'gunslinger') { classGrant('machinegun'); weaponEquip('machinegun'); }   // (a Gunslinger with the weapon locker's machine gun in hand: the one gun there is, js/weapons.js; the other two classes have no weapon)
             equipReset(); for (const id of ids) if (id) equipFound.push(id); if (ids[0]) equipPlayerPut(0, ids[0]); playerAmmo = 99; player.selectedElement = 'ice'; return equipPlayer.slice(); };
-        globalThis.__dummy = (dx, dy) => { const p = spawnCreature({ species: 'ant', className: 'scout', level: 3, x: player.x + dx, y: player.y + dy, state: 'hunt' }); p.provoked = true; p.element = null; p.spawnProtection = 0; p.update = () => {}; p.health = p.maxHealth = 1e6; return p; };
+        globalThis.__dummy = (dx, dy) => { const p = __foe(player.x + dx, player.y + dy, { level: 3, exact: true }); p.provoked = true; p.element = null; p.spawnProtection = 0; p.update = () => {}; p.health = p.maxHealth = 1e6; return p; };
         // a follower of yours at half health that stays where it is put (level 10, and already lifted by the tutorial, whose director would bring a new one in at its level with its health full; no perk)
         globalThis.__ally = (x, y) => { spawnFollowerAtCrystal('fire', 'brawler'); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 0; f.update = () => {}; initFollowerLevel(f, { level: 10 });
             if (_fp.tut && _fp.tut.script && _fp.tut.script.levelled) _fp.tut.script.levelled.add(f); f.perk = null; f.x = x; f.y = y; f.health = f.maxHealth * 0.5; return f; };   // (no perk: SIPHON would heal it when it hits)

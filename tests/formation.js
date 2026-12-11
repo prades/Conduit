@@ -11,6 +11,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
@@ -22,7 +23,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}));
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     // A seeded Math.random: a follower's personality (its pace) is rolled at random, and a check should not pass or fail by its roll
@@ -34,15 +35,15 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             globalThis.__C = [best[0] + 0.5, best[1] + 0.5]; })();
         globalThis.__put = (x, y) => { player.x = player.visualX = player.targetX = x; player.y = player.visualY = player.targetY = y; player.fpPath = null; };
         // a squad of the roles given, following, beside the player; no creatures
-        globalThis.__squad = (roles) => { actors = actors.filter(a => !(a instanceof Predator) && !a.isFollower && !a.isClone); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); followerProjectiles.length = 0;
+        globalThis.__squad = (roles) => { actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isFollower && !a.isClone); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); followerProjectiles.length = 0;
             if (typeof targetDrop === 'function') targetDrop(); __put(__C[0], __C[1]); _fmFace.x = 1; _fmFace.y = 0; _fmFace.px = null; _fmFace.at = -1;
             const out = roles.map((role, i) => { spawnFollowerAtCrystal(['fire', 'ice', 'core'][i % 3]); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.isFollower = true; f.role = role; f.stance = 'follow'; f.post = null; f.job = null; f.x = player.x - 0.5 + 0.4 * i; f.y = player.y + 0.6; f.spawnProtection = 1e9; f.health = f.maxHealth = 1e4; f.naturalTrait = null; f.preferGroup = false; f.wanderRadius = 0; return f; });   // (no natural trait: its nudge is checked on its own below)
             return out; };
         globalThis.__tick = (n) => { for (let i = 0; i < n; i++) { frame++; for (const f of followers.slice()) if (!f.dead) updateNPC(f); } };
         // the player walks (dx, dy) a tile at a time, at its pace, the squad stepping with it
         globalThis.__walk = (dx, dy, n) => { const L = Math.hypot(dx, dy); for (let i = 0; i < n; i++) { const tx = player.x + dx / L * 0.05, ty = player.y + dy / L * 0.05; if (facilityFloorAt(tx, ty)) __put(tx, ty); __tick(1); } };
-        globalThis.__foe = (x, y, calm) => { const S = SPECIES.ant, p = new Predator('scout', Object.assign({}, S.scout, { color: S.color }), x, y); p.team = 'red'; p.health = p.maxHealth = 1e6; p.update = () => {};
-            if (calm) { p.state = 'wander'; p.provoked = false; } else { p.provoked = true; p.state = 'hunt'; } actors.push(p); return p; };
+        globalThis.__foe = (function (mk) { return (x, y, calm) => { const p = mk(x, y, { exact: true }); p.team = 'red'; p.health = p.maxHealth = 1e6; p.update = () => {};
+            if (calm) { p.state = 'wander'; p.provoked = false; } else { p.provoked = true; p.state = 'hunt'; } actors.push(p); return p; }; })(globalThis.__foe);
         globalThis.__rel = (f) => { const F = formationFront(); const ox = f.x - player.x, oy = f.y - player.y; return { ahead: ox * F.x + oy * F.y, across: -ox * F.y + oy * F.x, dist: Math.hypot(ox, oy) }; };`);
 
     group('THE PLACES (walking east, then standing)');

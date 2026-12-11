@@ -5,6 +5,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
 let failures = 0;
@@ -13,7 +14,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}));
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context);
     const J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
@@ -21,9 +22,9 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     // two rooms that share a doorway, the player in the middle of the first
     run(`globalThis.__pair = (() => { for (const o of _fp.F.openings || []) if (o && o.rooms && o.rooms.length === 2 && o.rooms[0] !== o.rooms[1] && !FP_NEST_ROOMS.has(o.rooms[0]) && partyRoomCells(o.rooms[0]).length > 20 && partyRoomCells(o.rooms[1]).length > 20) return o.rooms; return null; })();
         globalThis.__mid = room => { const cs = partyRoomCells(room); return cs[Math.floor(cs.length / 2)]; };
-        globalThis.__fresh = () => { cardBattleReset(); actors = actors.filter(a => !(a instanceof Predator) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; frame = 2000;
+        globalThis.__fresh = () => { cardBattleReset(); actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; frame = 2000;
             const c = __mid(__pair[0]); player.x = player.targetX = player.visualX = c[0]; player.y = player.targetY = player.visualY = c[1]; player.fpPath = null; };
-        globalThis.__ant = room => { const c = __mid(room), e = spawnCreature({ species: 'ant', className: 'scout' }); e.x = c[0]; e.y = c[1]; e.moveSpeed = 0; e.baseMoveSpeed = 0; e.provoked = false; e.state = 'wander'; return e; };`);
+        globalThis.__ant = room => { const c = __mid(room), e = __foe(crystal.x, crystal.y, { exact: true }); e.x = c[0]; e.y = c[1]; e.moveSpeed = 0; e.baseMoveSpeed = 0; e.provoked = false; e.state = 'wander'; return e; };`);
     console.log('\nTHE ROOM YOU ARE IN (rooms ' + J('__pair') + ')');
     check('a creature in your room shows; one in the next room does not; your follower in the next room does', () => {
         const r = J(`(function(){ __fresh(); const here = __ant(__pair[0]), there = __ant(__pair[1]); frame++;

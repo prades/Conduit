@@ -10,6 +10,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
@@ -20,15 +21,15 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}));
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run(`facilityBlackoutSet(false); gameState.running = true; alertActive = false; _fp.items = _fp.items.filter(i => !(i.fp === 'prop' && i.kind === 'sentry'));   // (no sentries: the chamber's would shoot the creature)
         player.x = player.targetX = player.visualX = crystal.x - 3; player.y = player.targetY = player.visualY = crystal.y - 3; player.fpPath = null;
-        globalThis.__clear = () => { actors = actors.filter(a => !(a instanceof Predator) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; respawnQueue.length = 0; floatingTexts.length = 0; };
+        globalThis.__clear = () => { actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; respawnQueue.length = 0; floatingTexts.length = 0; };
         // a follower that holds still and does not fight back (so what is measured is the creature's bite)
         globalThis.__follower = (el, type, lv, dx, dy) => { spawnFollowerAtCrystal(el, type); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 0; f.level = lv || 5; _applyFollowerLevel(f, true); f.x = crystal.x + 2 + (dx || 0); f.y = crystal.y + 2 + (dy || 0); f.stance = 'hold'; f.job = { type: 'move', target: { x: f.x, y: f.y } }; f.attackCooldown = 1e6; f.currentWill = 0; f.update = () => {}; f.noEvolve = true; return f; };   // (noEvolve: it holds its card, and an egg that evolved mid-check would be healed whole: js/evolution.js evoCheck)
-        globalThis.__creature = (sp, cl, lv, dx, dy) => { const p = spawnCreature({ species: sp, className: cl, level: lv || 3, x: crystal.x + 2 + (dx === undefined ? 1 : dx), y: crystal.y + 2 + (dy || 0), state: 'hunt' }); p.provoked = true; p.health = p.maxHealth = 1e6; return p; };
+        globalThis.__creature = (sp, cl, lv, dx, dy) => { const p = __foe(crystal.x + 2 + (dx === undefined ? 1 : dx), crystal.y + 2 + (dy || 0), { level: lv || 3, exact: true }); p.provoked = true; p.health = p.maxHealth = 1e6; return p; };
         globalThis.__frames = n => { for (let i = 0; i < n; i++) render(); };`);
 
     group('THE BITE HAS TWO BEATS');
@@ -47,7 +48,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.wound, true, 'it wound up'); same(r.dealt, 0, 'it was hit anyway'); ok(r.state !== 'attack' || true, 'state ' + r.state);
     });
     check('the Crystal is bitten the same way: a wind-up, then the bite', () => {
-        const r = J(`(function(){ __clear(); const c = spawnCreature({ species: 'ant', className: 'scout', level: 3, x: crystal.x + 0.5, y: crystal.y, state: 'hunt' }); c.provoked = true; c.health = c.maxHealth = 1e6; crystal.health = crystal.maxHealth;
+        const r = J(`(function(){ __clear(); const c = __foe(crystal.x + 0.5, crystal.y, { level: 3, exact: true }); c.provoked = true; c.health = c.maxHealth = 1e6; crystal.health = crystal.maxHealth;
             let first = null, land = null; for (let i = 0; i < 200 && land === null; i++) { render(); if (c.attackWindup > 0 && first === null) first = i; if (crystal.health < crystal.maxHealth) land = i; } crystal.health = crystal.maxHealth; return { first, land, windup: COMBAT.bite.windup }; })()`);
         ok(r.first !== null && r.land !== null, 'no bite on the Crystal: ' + JSON.stringify(r)); ok(r.land - r.first >= r.windup - 1, 'the bite came ' + (r.land - r.first) + ' frames after the wind-up began');
     });
@@ -105,7 +106,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
     check('a MAGE WINDS UP its everyday shot (the owner, 2026-11-07: "mages have to wind up their normal attack as well, but it\'s a really fast wind up and they can\'t move while they\'re doing it"): MAGE_SHOT_WINDUP frames rooted, then the shot at the enemy it picked; a retreat cancels it', () => {
         const r = J(`(function(){ __clear(); const f = __follower('fire', 'sniper', 5); f.stance = 'follow'; f.job = null; f.post = null; f.health = f.maxHealth = 1e9; f.x = crystal.x; f.y = crystal.y; f.attackCooldown = 0; f._shotWind = 0;
-            const e = spawnCreature({ species: 'ant', className: 'tank', level: 3, x: crystal.x + 3.2, y: crystal.y, state: 'hunt' }); e.provoked = true; e.health = e.maxHealth = 1e9; e.moveSpeed = e.baseMoveSpeed = 0;
+            const e = __foe(crystal.x + 3.2, crystal.y, { level: 3, exact: true }); e.provoked = true; e.health = e.maxHealth = 1e9; e.moveSpeed = e.baseMoveSpeed = 0;
             const shots = [], orig = spawnFollowerProjectile; spawnFollowerProjectile = (a, t) => { shots.push(frame); }; const o = { W: MAGE_SHOT_WINDUP };
             try {
                 let start = -1; for (let i = 0; i < 60 && !shots.length; i++) { frame++; e.x = f.x + 3.2; e.y = f.y; e.hitStun = 1e9; const x0 = f.x, y0 = f.y; updateNPC(f);

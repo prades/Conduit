@@ -6,6 +6,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
@@ -17,14 +18,14 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}));
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context);
     const J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run('gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); facilityBlackoutSet(false); canvas.width = 1280; canvas.height = 860; innerWidth = 1100;');
     run(`globalThis.__cell = (room, k) => { const cs = partyRoomCells(room); return cs[Math.floor(cs.length * (k === undefined ? 0.5 : k))]; };
         globalThis.__keepVac = partyVacancy;
-        globalThis.__fresh = (n) => { partyVacancy = __keepVac; if (partyPickBusy()) partyPickChoose('cancel'); actors = actors.filter(a => !(a instanceof Predator) && !a.isClone && !a.isFollower); followers.length = 0; respawnQueue.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); floatingTexts.length = 0;
+        globalThis.__fresh = (n) => { partyVacancy = __keepVac; if (partyPickBusy()) partyPickChoose('cancel'); actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; respawnQueue.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); floatingTexts.length = 0;
             const c = __cell('crystal_chamber'); player.x = player.targetX = player.visualX = c[0]; player.y = player.targetY = player.visualY = c[1];
             for (let i = 0; i < n; i++) { spawnFollowerAtCrystal(['electric', 'core', 'fire', 'ice', 'toxic', 'flux'][i % 6]); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 1e9; f.x = c[0] + 0.3 * (i % 4); f.y = c[1] + 0.3 * Math.floor(i / 4); }
             partyTick(); return followers.slice(); };
@@ -99,7 +100,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             // a creature in the next cave: a pair of floor cells in two of the Nest's rooms, close together
             let best = null; const A = partyRoomCells('nest_area'), T = partyRoomCells('nest_t1'); for (const p of A) for (const q of T) { const d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d > 1.5 && (!best || d < best.d)) best = { p, q, d }; }
             o.pair = best ? Math.round(best.d * 10) / 10 : null;
-            if (best) { f.x = best.p[0]; f.y = best.p[1]; f.health = f.maxHealth = 1e6; const ant = spawnCreature({ species: 'ant', className: 'worker', x: best.q[0], y: best.q[1], level: 1 }); ant.x = best.q[0]; ant.y = best.q[1]; ant.update = () => {}; ant.provoked = true; ant.state = 'hunt'; ant.spawnProtection = 0;
+            if (best) { f.x = best.p[0]; f.y = best.p[1]; f.health = f.maxHealth = 1e6; const ant = __foe(best.q[0], best.q[1], { level: 1, exact: true }); ant.x = best.q[0]; ant.y = best.q[1]; ant.update = () => {}; ant.provoked = true; ant.state = 'hunt'; ant.spawnProtection = 0;
                 for (let i = 0; i < 6; i++) render(); o.fights = [partyRoomAt(f.x, f.y) !== partyRoomAt(ant.x, ant.y), f._nearestEnemy === ant]; ant.dead = true; actors = actors.filter(x => x !== ant); }
             o.elec = [partyPlaceOf('subway_platform'), partyPlaceOf('subway_tracks'), partyRoomName('subway'), partyRoomCap('subway_platform'), partyPlaceOf('elec_servers'), partyPlaceOf('arena'), partyPlaceOf('sewers'), partyPlaceOf('crystal_chamber')].join();
             return o; })()`);

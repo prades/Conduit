@@ -19,6 +19,7 @@
 const fs = require('fs'), vm = require('vm'), path = require('path'), os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
@@ -36,7 +37,7 @@ function findChromium() {
     return null;
 }
 // THE REAL PAGE: the copy on a plain grey picture with a white dot (LOW, then HIGH): where the dot lands, the middle, a corner; then a fight in the arena drawn by the game's own loop
-const SCRIPT = `<script>window.__errs = []; window.addEventListener('error', function(e){ window.__errs.push(String(e.message)); });
+const SCRIPT = `<script>${FOE}</script><script>window.__errs = []; window.addEventListener('error', function(e){ window.__errs.push(String(e.message)); });
 window.addEventListener('load', function(){ setTimeout(function(){
   var out = {}, step = function(n){ for (var i = 0; i < n; i++) render(); };
   try {
@@ -49,8 +50,8 @@ window.addEventListener('load', function(){ setTimeout(function(){
     gfxLow = false; plain(); battleViewPost(); out.high = { dot: lum(q[0], q[1]), mid: lum(W / 2 + 40, H / 2 + 40), corner: lum(6, H - 6), blur: !!_bvDraw.cvs.edge };
     drawFacilityNetworkHUD = keepHud; battleViewReset(); out.size = [W, H];
     var A = _fp.F.byId.get('arena').bb, cx = (A[0] + A[2]) / 2, cy = (A[1] + A[3]) / 2; player.x = player.targetX = player.visualX = cx; player.y = player.targetY = player.visualY = cy; player.fpPath = null;
-    actors = actors.filter(function(a){ return !(a instanceof Predator); });
-    var ant = spawnCreature({ species: 'ant', className: 'worker', x: cx + 3, y: cy, level: 4 }); ant.x = cx + 3; ant.y = cy; ant.update = function(){}; ant.health = ant.maxHealth = 5000; ant.spawnProtection = 0; ant.currentTarget = player;
+    actors = actors.filter(function(a){ return !(!!a && !!a.isRival); });
+    var ant = __foe(cx + 3, cy, { level: 4, exact: true }); ant.x = cx + 3; ant.y = cy; ant.update = function(){}; ant.health = ant.maxHealth = 5000; ant.spawnProtection = 0; ant.currentTarget = player;
     step(BATTLE_VIEW.easeIn + 4); out.on = battleViewOn(); out.z = battleViewZoom();
     applyStun(ant, 200); floatingTexts.push({ world: true, x: ant.x, y: ant.y, text: 'SLASHING WEAK!', color: '#ffcc00', size: 11, life: 40, vy: -0.015 }); floatingTexts.push({ world: true, x: ant.x, y: ant.y, text: 'FIRE RESIST', color: '#88aaff', size: 11, life: 40, vy: -0.015 });
     step(12); out.still = battleViewOn(); out.fighters = _bvFighters().length;
@@ -79,14 +80,14 @@ function realPage() {
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}));
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run(`facilityBlackoutSet(false); gameState.running = true; canvas.width = 1280; canvas.height = 860; innerWidth = 1100; _fp.tut.script.step = TUT_STEPS.length; _fp.tut.script.doneAt = 3; if (typeof dialogueClear === 'function') dialogueClear();
         globalThis.__put = (x, y) => { player.x = player.targetX = player.visualX = x; player.y = player.targetY = player.visualY = y; player.fpPath = null; };
-        globalThis.__calm = () => { actors = actors.filter(a => !(a instanceof Predator)); };
+        globalThis.__calm = () => { actors = actors.filter(a => !(!!a && !!a.isRival)); };
         const A = _fp.F.byId.get('arena').bb; globalThis.__mid = () => __put((A[0] + A[2]) / 2, (A[1] + A[3]) / 2);
-        globalThis.__foe = (dx, dy) => { const p = spawnCreature({ species: 'ant', className: 'worker', x: player.x + dx, y: player.y + dy, level: 2 }); p.x = player.x + dx; p.y = player.y + dy; p.update = () => {}; p.health = p.maxHealth = 5000; p.spawnProtection = 0; p.currentTarget = null; p.lastAttacker = null; p.biteTarget = null; p.asleep = 0; p.stunned = 0; return p; };
+        globalThis.__foe = (function (mk) { return (dx, dy) => { const p = mk(player.x + dx, player.y + dy, { level: 2, exact: true }); p.x = player.x + dx; p.y = player.y + dy; p.update = () => {}; p.health = p.maxHealth = 5000; p.spawnProtection = 0; p.currentTarget = null; p.lastAttacker = null; p.biteTarget = null; p.asleep = 0; p.stunned = 0; return p; }; })(globalThis.__foe);
         globalThis.__mate = (dx, dy) => { spawnFollowerAtCrystal('fire', 'brawler'); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 0; f.x = player.x + dx; f.y = player.y + dy; return f; };
         globalThis.__tick = n => { for (let i = 0; i < n; i++) { frame++; battleViewTick(); } };
         globalThis.__on = () => { _bv.k = 1; _bv.z = BATTLE_VIEW.zoom; _bvDraw.fightersAt = -1; };
@@ -107,13 +108,13 @@ function realPage() {
             __calm(); return o; })()`);
         same(JSON.stringify(r), JSON.stringify({ idle: false, you: true, mate: true, bite: true, hit: true, oldHit: false, notYours: false, ordered: true }), 'engaged (minding its business; going for you; for one of yours; biting one of yours; hit by you now; 2 s ago; hit by another creature; your squad ordered at it)');
     });
-    check('not one too far (over 7 tiles), out of sight, asleep, a clone, one of yours or dead', () => {
+    check('not one too far (over 7 tiles), out of sight, asleep, one of yours or dead (a clone too, till the clones went, 2026-12-11)', () => {
         const r = J(`(function(){ __calm(); __mid(); const o = {}, foe = __foe(3, 0), t0 = foe.team; foe.currentTarget = player;
             foe.x = player.x + BATTLE_VIEW.reach + 0.5; o.far = battleEngaged(); foe.x = player.x + BATTLE_VIEW.reach - 0.5; o.edge = battleEngaged(); foe.x = player.x + 3;
             const keep = facilitySeesFrom; facilitySeesFrom = () => false; try { o.unseen = battleEngaged(); } finally { facilitySeesFrom = keep; }
-            foe.asleep = 200; o.asleep = battleEngaged(); foe.asleep = 0; foe.isClone = true; o.clone = battleEngaged(); foe.isClone = false;
+            foe.asleep = 200; o.asleep = battleEngaged(); foe.asleep = 0;
             foe.team = 'green'; o.green = battleEngaged(); foe.team = t0; foe.dead = true; o.dead = battleEngaged(); foe.dead = false; o.back = battleEngaged(); __calm(); return o; })()`);
-        same(JSON.stringify(r), JSON.stringify({ far: false, edge: true, unseen: false, asleep: false, clone: false, green: false, dead: false, back: true }), 'engaged');
+        same(JSON.stringify(r), JSON.stringify({ far: false, edge: true, unseen: false, asleep: false, green: false, dead: false, back: true }), 'engaged');
     });
     check('it eases in over 0.4 s to 1.25x (smoothly: halfway in, an eighth of a zoom), stays 3 s after the last creature engaging, then eases out over 0.6 s', () => {
         const r = J(`(function(){ __calm(); __mid(); __off(); const o = {}, foe = __foe(3, 0); foe.currentTarget = player;
@@ -124,12 +125,11 @@ function realPage() {
         ok(r.held >= 180 - 6 && r.held <= 180 + 2, 'held ' + r.held + ' frames after the last creature engaging (3 s)');
         ok(Math.abs(r.out - 36) <= 1, 'out over ' + r.out + ' frames'); same(r.end.join(), 'false,1', 'out at the end');
     });
-    check('a knockout (three hits, or the queen\'s) eases it out at once, not 3 s on', () => {
+    check('a knockout (three hits; the queen\'s went with her, 2026-12-11) eases it out at once, not 3 s on', () => {
         const r = J(`(function(){ __calm(); __mid(); __off(); const o = {}, foe = __foe(3, 0); foe.currentTarget = player; __tick(BATTLE_VIEW.easeIn + 2); o.on = battleViewK();
             battleViewDrop(); foe.currentTarget = null; __tick(1); o.next = battleViewK() < 1; __tick(BATTLE_VIEW.easeOut); o.out = battleViewK(); __calm(); __off(); return o; })()`);
         same(JSON.stringify(r), JSON.stringify({ on: 1, next: true, out: 0 }), 'out (in, the next frame, after 0.6 s)');
         ok(/playerCombatReset\(\);[^\n]*\n\s*if \(typeof battleViewDrop === "function"\) battleViewDrop\(\);/.test(rd('js/game.js')), 'the knockout does not ask');
-        ok(/function questQueenTakesYou\(\) \{[\s\S]*?battleViewDrop\(\);[\s\S]*?\n\}/.test(rd('js/quests.js')), 'the queen\'s does not ask');
     });
     check('the dialogue box and ?attract keep it out (it eases out while they are up); a new game puts it out at once', () => {
         const r = J(`(function(){ __calm(); __mid(); __off(); const o = {}, foe = __foe(3, 0); foe.currentTarget = player; __tick(BATTLE_VIEW.easeIn + 2); o.on = battleViewK();
@@ -192,7 +192,7 @@ function realPage() {
         same((I.match(/const \[_ux, _uy\] = typeof bvUnzoom === "function" \? bvUnzoom\((ex, ey|pressX, pressY)\) : \[(ex, ey|pressX, pressY)\];/g) || []).length, 3, 'the three tile picks in js/input.js (a tap, a hold, a press)');
     });
     check('every picker that works out the world from a tap takes the tap back through the zoom first, once (FLUX MOVE\'s tile through the technicians\' own)', () => {
-        for (const [f, fn] of [['js/techabilities.js', 'techScreenToWorld'], ['js/techabilities.js', 'techRubbleAtScreen'], ['js/techabilities.js', 'techSiteTap'], ['js/fluxmove.js', 'fluxPropAtScreen'], ['js/mutator.js', 'cloneBodyAtScreen'], ['js/stations.js', 'facilityStationTap'], ['js/specimen.js', 'specimenTap']])
+        for (const [f, fn] of [['js/techabilities.js', 'techScreenToWorld'], ['js/techabilities.js', 'techRubbleAtScreen'], ['js/techabilities.js', 'techSiteTap'], ['js/fluxmove.js', 'fluxPropAtScreen'], ['js/mutator.js', 'fallenBodyAtScreen'], ['js/stations.js', 'facilityStationTap'], ['js/specimen.js', 'specimenTap']])
             ok(new RegExp('function ' + fn + '\\(ex, ey\\) \\{\\n\\s*if \\(typeof bvUnzoom === "function"\\) \\[ex, ey\\] = bvUnzoom\\(ex, ey\\);').test(rd(f)), fn + ' (' + f + ') does not take the tap back through the zoom');
         ok(/function fluxTileAtScreen\(ex, ey\) \{ if \(typeof techScreenToWorld !== "function"\) return null; const p = techScreenToWorld\(ex, ey\);/.test(rd('js/fluxmove.js')), 'FLUX MOVE\'s tile');
         ok(!/bvUnzoom/.test(rd('js/fluxmove.js').match(/function fluxTileAtScreen[^\n]*/)[0]), 'FLUX MOVE\'s tile goes through the zoom twice');
@@ -229,15 +229,13 @@ function realPage() {
     });
 
     group('THE WORDS: no names over the units; WEAK and STUNNED on the floor; RESIST off like nothing');
-    check('no names and no small bars over the units from halfway into the view (js/draw.js asks, for a creature and a follower)', () => {
+    check('no names and no small bars over the units from halfway into the view (js/draw.js asks, for a follower: a robot\'s form is one)', () => {
         const D = rd('js/draw.js');
-        same((D.match(/const _bvHud = typeof battleHidesUnitHud === "function" && battleHidesUnitHud\(actor\);/g) || []).length, 2, 'the two unit drawers do not ask');
-        ok(/if \(!_bvHud\) drawHealthBar\(/.test(D) && /if \(!_bare && !_bvHud\) drawHealthBar\(/.test(D), 'the small bars are drawn');
-        ok(/if \(!_bvHud && typeof drawUnitTag === "function"/.test(D) && /if \(!_bare && !_bvHud && typeof drawUnitTag === "function"\)/.test(D), 'the names are drawn');
-        const r = J(`(function(){ __calm(); __mid(); const foe = __foe(2, 0), seen = [], keepB = drawHealthBar, keepT = drawUnitTag; drawHealthBar = () => seen.push('bar'); drawUnitTag = () => seen.push('tag');
-            const o = {}; try { __off(); _drawPredatorBars(foe, 600, 400, ctx); o.off = seen.splice(0).join(); _bv.k = 0.4; _drawPredatorBars(foe, 600, 400, ctx); o.little = seen.splice(0).join(); __on(); _drawPredatorBars(foe, 600, 400, ctx); o.on = seen.splice(0).join(); }
-            finally { drawHealthBar = keepB; drawUnitTag = keepT; } __calm(); __off(); return o; })()`);
-        same(JSON.stringify(r), JSON.stringify({ off: 'bar,tag', little: 'bar,tag', on: '' }), 'over a creature (out, a little in, in)');
+        same((D.match(/const _bvHud = typeof battleHidesUnitHud === "function" && battleHidesUnitHud\(actor\);/g) || []).length, 1, 'the unit drawer does not ask (one since the creatures\' went, 2026-12-11)');
+        ok(/if \(!_bare && !_bvHud\) drawHealthBar\(/.test(D), 'the small bars are drawn');
+        ok(/if \(!_bare && !_bvHud && typeof drawUnitTag === "function"\)/.test(D), 'the names are drawn');
+        const r = J(`(function(){ __calm(); __mid(); const foe = __foe(2, 0), o = {}; __off(); o.off = battleHidesUnitHud(foe); _bv.k = 0.4; o.little = battleHidesUnitHud(foe); __on(); o.on = battleHidesUnitHud(foe); __calm(); __off(); return o; })()`);
+        same(JSON.stringify(r), JSON.stringify({ off: false, little: false, on: true }), 'over a robot\'s form (out, a little in, in; the creatures\' own drawer went with them, 2026-12-11)');
     });
     check('WEAK (any part\'s) and STUNNED are not drawn in the air in a fight; RESIST is drawn small (11 px) and pale, drifting off and fading; the other words on the world are the view\'s too; out of a fight all as they were', () => {
         const r = J(`(function(){ __mid(); const o = {}, W = { world: true, x: player.x + 1, y: player.y, text: 'SLASHING WEAK!', life: 40 }, E = { world: true, x: player.x + 1, y: player.y, text: 'FIRE WEAK!', life: 40 }, S = { world: true, x: player.x, y: player.y, text: 'STUNNED', life: 60 }, R = { world: true, x: player.x, y: player.y, text: 'FIRE RESIST', life: 40 }, N = { world: true, x: player.x, y: player.y, text: '12', life: 30 }, B = { x: 600, y: 300, text: 'SLASHING WEAK!', life: 40 };
@@ -321,15 +319,15 @@ function realPage() {
         same(r.faces.join(' | '), 'slashing=normal 400 25px "BV Bangers" | piercing=italic 900 25px "BV Barlow" | projectile=italic 700 25px "BV Chakra" | crushing=normal 400 25px "BV Titan" | earthquake=normal 400 25px "BV Dirt" | elemental=normal 900 25px "BV Cinzel" | status=normal 700 25px "BV Pixelify"', 'the faces');
         same(r.kinds.join(), 'piercing,status,status,true', 'a hit\'s face (its type; none; an unknown one; a follower\'s form\'s)');
     });
-    check('the bonus in a hit (js/damage.js dmgBaseShare): a weakness\'s extra is the bonus, landing second; a resistance stays in the first part; a plain hit has none', () => {
-        const r = J(`(function(){ __calm(); __mid(); const foe = __foe(2, 0), row = dmgRow(foe), kinds = ['slashing', 'piercing', 'projectile', 'crushing', 'earthquake', 'elemental'], o = {};
+    check('the bonus in a hit (js/damage.js dmgBaseShare; the foe a robot\'s QUILLSTONE, the creatures gone 2026-12-11): a weakness\'s extra is the bonus, landing second; a resistance stays in the first part; a plain hit has none', () => {
+        const r = J(`(function(){ __calm(); __mid(); const foe = __foe(2, 0), row = dmgRow(Object.assign(foe, { evolved: 'quillstone' })), kinds = ['slashing', 'piercing', 'projectile', 'crushing', 'earthquake', 'elemental'], o = {};
             for (const k of kinds) { dmgApply(foe, 10, player, null, { type: k, player: true }); o[k] = [+dmgRowMult(row, k).toFixed(3), +dmgBaseShare.toFixed(4)]; } __calm(); return o; })()`);
         let weak = 0, plain = 0, resist = 0;
         for (const [k, [m, sh]] of Object.entries(r)) { if (m > 1) { weak++; ok(Math.abs(sh - 1 / m) < 1e-3, k + ': the bonus share ' + sh + ' for ×' + m); } else { same(sh, 1, k + ' (×' + m + ') has a bonus'); if (m < 1) resist++; else plain++; } }
         ok(weak >= 1 && resist + plain >= 1, 'the test\'s creature has no weakness or no plain or resisted type: ' + JSON.stringify(r));
     });
     check('a hit\'s number knows whom it hit, its face, the way the blow went (the attacker through the target, on the screen) and the bonus in it; a hit on a creature near you brings the view on at once; a bonus keeps the number up long enough', () => {
-        const r = J(`(function(){ __calm(); __mid(); __off(); const foe = __foe(2, 0); foe.health = foe.maxHealth = 900; const k = ['crushing', 'earthquake', 'slashing', 'piercing', 'projectile'].find(t => dmgRowMult(dmgRow(foe), t) > 1) || 'crushing';
+        const r = J(`(function(){ __calm(); __mid(); __off(); const foe = __foe(2, 0); foe.evolved = 'quillstone'; foe.stats.defense = 0; foe.health = foe.maxHealth = 900; const k = ['crushing', 'earthquake', 'slashing', 'piercing', 'projectile'].find(t => dmgRowMult(dmgRow(foe), t) > 1) || 'crushing';
             applyDamage(foe, 30, player, null, false, false, { type: k, player: true }); const t = floatingTexts[floatingTexts.length - 1], h = _bvDraw.hits.get(t), m = dmgRowMult(dmgRow(foe), k), all = Math.round(30 * m);
             const o = { on: battleViewOn(), unit: h && h.unit === foe, kind: h && h.kind === k, dir: h && h.dir.map(v => +v.toFixed(3)), all: h && h.all === all, bonus: h && h.bonus === all - Math.max(1, Math.round(all / m)), life: t.life, life0: _bvDraw.life0.get(t) };
             const sx = (2 - 0) * TILE_W, sy = (2 + 0) * TILE_H, L = Math.hypot(sx, sy); o.want = [+(sx / L).toFixed(3), +(sy / L).toFixed(3)]; __calm(); __off(); return o; })()`);
@@ -337,7 +335,7 @@ function realPage() {
         same(r.life, 2 * 20 + 8 + 2, 'a number with a bonus is not up long enough for the bonus'); same(r.life0, r.life, 'its first life is not kept');
     });
     check('a creature\'s number: knocked off along the blow, back into its bar where the health is cut by frame 20, lying flat there; the bar drops only as it lands, the piece breaking off; then the bonus slides to its own cut and lands second', () => {
-        const r = J(`(function(){ __calm(); __mid(); __off(); const foe = __foe(2, 0); foe.health = foe.maxHealth = 900; const k = ['crushing', 'earthquake', 'slashing', 'piercing', 'projectile'].find(t => dmgRowMult(dmgRow(foe), t) > 1) || 'crushing';
+        const r = J(`(function(){ __calm(); __mid(); __off(); const foe = __foe(2, 0); foe.evolved = 'quillstone'; foe.stats.defense = 0; foe.health = foe.maxHealth = 900; const k = ['crushing', 'earthquake', 'slashing', 'piercing', 'projectile'].find(t => dmgRowMult(dmgRow(foe), t) > 1) || 'crushing';
             applyDamage(foe, 40,   /* (40: a weakness is 1.75 since build 2026-11-17dd, and 30 would not come to a whole number) */ player, null, false, false, { type: k, player: true }); const t = floatingTexts[floatingTexts.length - 1], h = _bvDraw.hits.get(t), N = BATTLE_VIEW.num, z = () => _bv.z, o = { at: [], bar: {} };
             const keepT = ctx.translate, keepTr = ctx.transform; let cap = [], fits = []; ctx.translate = (x, y) => cap.push([x, y]); ctx.transform = (a, b, c, d) => fits.push(+c.toFixed(3));
             try { for (let age = 0; age <= 2 * N.glide + N.gone + 1; age++) {

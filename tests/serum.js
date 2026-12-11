@@ -7,6 +7,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
@@ -17,11 +18,11 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}));
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run(`raidsOn = () => false; /* (no raid in the way: the raids, open from the start since THE UNDERGROUND, are not what this suite checks) */ facilityBlackoutSet(false); gameState.running = true; alertActive = false; _fp.items = _fp.items.filter(i => !(i.fp === 'prop' && i.kind === 'sentry'));
-        globalThis.__clear = (cls) => { actors = actors.filter(a => !(a instanceof Predator) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; respawnQueue.length = 0; floatingTexts.length = 0;
+        globalThis.__clear = (cls) => { actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; respawnQueue.length = 0; floatingTexts.length = 0;
             mutatorReset(); specimenReset(); serumReset(); invReset(); playerClassKey = null; classPerks = new Set(); weaponReset(); if (cls) classSet(cls); player.x = player.targetX = player.visualX = crystal.x - 2; player.y = player.targetY = player.visualY = crystal.y + 5; player.fpPath = null; };
         globalThis.__fol = (el, type, dx, dy) => { spawnFollowerAtCrystal(el, type); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 0; f.x = player.x + (dx || 0); f.y = player.y + (dy || 0); f.stance = 'hold'; f.job = { type: 'move', target: { x: f.x, y: f.y } }; f.attackCooldown = 1e6; return f; };
         globalThis.__frames = n => { for (let i = 0; i < n; i++) render(); };
@@ -35,7 +36,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
     check('SERUM HEALING IN AN AREA (the brief\'s test): used, it makes a pool where the Mutator stands; every ally in it (a follower, a clone) is healed SERUM.splash.pct of its health every SERUM.splash.every frames, with a green "+n"; one outside it and a creature in it are not; the pool goes after SERUM.splash.frames', () => {
         const r = J(`(function(){ __clear('mutator'); dnaApply({ ant_scout: 9 }); shardCount = 999; executeClone(getCloneOptions().find(o => o.key === 'ant_scout')); const c = mutatorClone(); c.x = player.x + 1; c.y = player.y; c.update = c.update;
-            const inF = __fol('fire', 'brawler', -1, 0.5), outF = __fol('core', 'brawler', 6, 0); inF.moveSpeed = outF.moveSpeed = 0; const e = spawnCreature({ species: 'ant', className: 'tank', level: 4, x: player.x + 0.5, y: player.y - 1, state: 'wander' }); e.update = () => {};
+            const inF = __fol('fire', 'brawler', -1, 0.5), outF = __fol('core', 'brawler', 6, 0); inF.moveSpeed = outF.moveSpeed = 0; const e = __foe(player.x + 0.5, player.y - 1, { level: 4, exact: true }); e.update = () => {};
             __frames(3); for (const u of [c, inF, outF]) u.health = u.maxHealth * 0.3; e.health = e.maxHealth * 0.3; const h0 = [c.health, inF.health, outF.health, e.health]; invAdd('healing_serum', 1); floatingTexts.length = 0; const used = invUse('healing_serum');
             const z = serumZones[0]; __frames(SERUM.splash.every * 3 + 2); const h1 = [c.health, inF.health, outF.health, e.health]; const plus = floatingTexts.filter(t => t.world && /^\\+\\d+/.test(t.text)).length; const zone = !!z && Math.hypot(z.x - player.x, z.y - player.y) < 0.01;
             __frames(SERUM.splash.frames); return { used: used.ok, zone, healed: [h1[0] - h0[0], h1[1] - h0[1]], max: [c.maxHealth, inF.maxHealth], outside: h1[2] - h0[2], creature: h1[3] - h0[3], plus, gone: serumZones.length, pct: SERUM.splash.pct, every: SERUM.splash.every }; })()`);

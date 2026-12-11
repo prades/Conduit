@@ -18,6 +18,7 @@ const path = require('path');
 const os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
@@ -41,10 +42,10 @@ async function boot(search, store) {
     const errs = [], sb = makeBrowserSandbox(store || {}); sb.location.search = (search || '') + ((search || '') ? '&' : '?') + 'oldsewers';   /* (THE OLD SEWERS' purification gates these checks: since 2026-12-07 what it opened is open from the start, tests/underground.js; the gate is held here with the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */
     sb.console = Object.assign({}, console, { error: (...a) => { if (!/the cards screen could not open/.test(String(a[0]))) errs.push(a.map(String).join(' ')); } });
     const ctx = vm.createContext(sb);
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), ctx, { filename: rel }); } catch (e) { /* the page's own boot check says */ } }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), ctx, { filename: rel }); } catch (e) { /* the page's own boot check says */ } } try { vm.runInContext(FOE, ctx); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     vm.runInContext(`gameState.running = true; facilityBlackoutSet(false); alertActive = false; canvas.width = 1280; canvas.height = 860;
-        globalThis.__fresh = n => { actors = actors.filter(a => !(a instanceof Predator) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; respawnQueue.length = 0; selectedUnits.clear(); floatingTexts.length = 0; shardCount = 5000;
+        globalThis.__fresh = n => { actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; respawnQueue.length = 0; selectedUnits.clear(); floatingTexts.length = 0; shardCount = 5000;
             for (let i = 0; i < n; i++) recruitFollower(); for (const f of followers) { f.returningToCrystal = false; f.spawnProtection = 1e9; } partyTick(); return followers.slice(); };
         globalThis.__mk = (el, role) => { spawnFollowerAtCrystal(el, role); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 1e9; f.role = role; return f; };
         globalThis.__form = (f, id) => { f.evolved = id; f.element = EVOLUTIONS[id].element; f.role = EVOLUTIONS[id].role; return f; };
@@ -55,7 +56,7 @@ async function boot(search, store) {
         globalThis.__snap = f => ({ stats: JSON.parse(JSON.stringify(f.stats)), power: f.power, maxHealth: f.maxHealth, health: f.health, base: JSON.parse(JSON.stringify(f.base)), level: f.level, xp: f.xp, cards: f.cards ? f.cards.slice() : null });
         globalThis.__rests = f => [45, 40, 55, 70].map(n => followerRest(f, n));
         // a creature with no defense that stays alive; the damage a hit really takes from it; Math.random held at a value while a function runs; status frames run
-        globalThis.__ant = (dx, dy) => { const e = spawnCreature({ species: 'ant', className: 'scout', level: 3, x: crystal.x + (dx === undefined ? 1 : dx), y: crystal.y + (dy || 0), state: 'hunt' }); e.provoked = true; e.health = e.maxHealth = 1e9; return e; };
+        globalThis.__ant = (dx, dy) => { const e = __foe(crystal.x + (dx === undefined ? 1 : dx), crystal.y + (dy || 0), { level: 3, exact: true }); e.provoked = true; e.health = e.maxHealth = 1e9; return e; };
         globalThis.__dealt = (e, amount, src) => { const h = e.health; applyDamage(e, amount, src); return h - e.health; };
         globalThis.__with = (v, fn) => { const r = Math.random; Math.random = typeof v === 'function' ? v : () => v; try { return fn(); } finally { Math.random = r; } };
         globalThis.__tick = n => { for (let i = 0; i < n; i++) { frame++; updateStatusEffects(); } };
@@ -97,7 +98,7 @@ const restOf = (n, k) => Math.max(1, Math.round((n + 1) / k) - 1);   // the rest
 const idsOf = (el) => PACK1.filter(c => c[2] === el).map(c => c[0]);
 
 // ── THE REAL PAGE ──
-const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(async function(){
+const SCRIPT = `<script>${FOE}</script><script>window.addEventListener('load', function(){ setTimeout(async function(){
   var out = { errors: [] }, wait = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }, $ = function(s){ return document.querySelector(s); }, $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
   var click = function(el){ if (el) el.dispatchEvent(new MouseEvent('click', { bubbles: true })); };
   var byText = function(sel, t){ return $$(sel).filter(function(e){ return e.textContent.indexOf(t) === 0; })[0]; };
@@ -496,7 +497,7 @@ function measure(w, h, query, seed) {
             const o = B.J(`(function(){ __fresh(0); equipFound = Object.keys(EQUIP_CARDS).filter(id => EQUIP_CARDS[id].pack); const fs = []; const pairs = [['fire', 'cinderbrand', 'furnace_heart'], ['toxic', 'mireblight', 'corrosive_reservoir'], ['electric', 'static_lock', 'arc_capacitor']]; const out = { thrown: null };
                 for (const [el, a, b] of pairs) { const f = __mk(el, 'brawler'); delete f.evolved; f.spawnProtection = 0; __lv(f, 20); equipPut(f, 0, a); equipPut(f, 1, b); f.x = crystal.x + 1; f.y = crystal.y + 1; f.stance = 'follow'; fs.push(f); }
                 const g = __mk('ice', 'sniper'); g.spawnProtection = 0; __lv(g, 20); equipPut(g, 0, 'rime_snare'); equipPut(g, 1, 'permafrost_shell'); const h = __mk('flux', 'camper'); h.spawnProtection = 0; __lv(h, 20); equipPut(h, 0, 'siphon_field'); equipPut(h, 1, 'vortex_core'); const k = __mk('core', 'brawler'); k.spawnProtection = 0; __lv(k, 20); equipPut(k, 0, 'repulsor_pulse'); equipPut(k, 1, 'bedrock_matrix'); fs.push(g, h, k);
-                const es = [0, 1, 2].map(i => spawnCreature({ species: 'ant', className: 'scout', level: 3, x: crystal.x + 2 + i, y: crystal.y + 2, state: 'hunt' })); es.forEach(e => { e.provoked = true; e.health = e.maxHealth = 60000; });
+                const es = [0, 1, 2].map(i => __foe(crystal.x + 2 + i, crystal.y + 2, { level: 3, exact: true })); es.forEach(e => { e.provoked = true; e.health = e.maxHealth = 60000; });
                 try { __frames(900); } catch (e) { out.thrown = String(e && e.stack || e); }
                 out.nan = fs.some(f => !Number.isFinite(f.x) || !Number.isFinite(f.y) || !Number.isFinite(f.health)) || es.some(e => !Number.isFinite(e.x) || !Number.isFinite(e.y) || !Number.isFinite(e.health));
                 out.hurt = es.map(e => 60000 - e.health); es.forEach(e => { e.health = 1e9; e.maxHealth = 1e9; }); fs.forEach(f => { f.spawnProtection = 1e9; }); __tick(600);

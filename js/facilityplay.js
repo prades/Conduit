@@ -428,7 +428,7 @@ function facilityEnemyNear() {
     if (typeof actors === "undefined" || typeof player === "undefined") return null;
     let best = null, bd = Infinity;
     for (const a of actors) {
-        if (!a || a.dead || a === player || a.team === "green" || a.isFollower || !Number.isFinite(a.x)) continue;
+        if (!a || a.dead || a === player || a.team !== "red" || (a.isFollower && !a.isRival) || !Number.isFinite(a.x)) continue;   // (an enemy: a robot's form, the creatures gone since 2026-12-11)
         const d = Math.hypot(a.x - player.x, a.y - player.y); if (d >= bd) continue;
         const chasing = a.provoked && (a.state === "attack" || a.state === "hunt");
         if ((chasing && d <= FP_MOVE.chase) || (d <= FP_MOVE.near && facilitySeesFrom(player.x, player.y, a.x, a.y))) { best = a; bd = d; }

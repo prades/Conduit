@@ -6,6 +6,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
 let failures = 0;
@@ -16,25 +17,25 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}));
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context);
     const J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run('gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); facilityBlackoutSet(false); canvas.width = 1280; canvas.height = 860;');
     run(`globalThis.__cell = (room, k) => { const cs = partyRoomCells(room); return cs[Math.floor(cs.length * (k === undefined ? 0.5 : k))]; };
         globalThis.__SPEED = globalThis.__SPEED || { fast: CARD_BATTLE.speedFast, tiles: CARD_BATTLE.tiles.map(t => t.slice()) };   /* (SPEED, 2026-12-05: the game's own; the older checks run with one action point each and the old reach, __fresh) */
-        globalThis.__fresh = (n) => { CARD_BATTLE.noPoints = true; CARD_BATTLE.typed = true; CARD_BATTLE.spread = true; CARD_BATTLE.chances.ult = 1; /* (the checks of what an Ultimate does: each of its effects lands; THE EFFECT CHANCES' own check rolls 25%) */ CARD_BATTLE.speedFast = Infinity; CARD_BATTLE.tiles = [[0.026, 3], [0.016, 2], [0, 1]]; CARD_BATTLE.byClass = false; CARD_BATTLE.instinct = false; CARD_BATTLE.plan = false; CARD_BATTLE.speedRound = false; /* (BOTH SIDES PLAN, BY SPEED: its own checks; the older ones play your round, then the enemies') */ CARD_BATTLE.energy = false; CARD_BATTLE.deck = false; CARD_BATTLE.cubeOptions = false; CARD_BATTLE.showAll = false; CARD_BATTLE.dealt = false; CARD_BATTLE.foeBlock.on = false; CARD_BATTLE.deal.rnd = null; CARD_BATTLE.chance = false; CARD_BATTLE.conduit.on = false; CARD_BATTLE.deal.chance = 2;   /* (THE DEAL and the enemies' block have checks of their own: docs/DEALT-CARDS.md) */ cardBattleReset();   /* (each check of something else, at once; the charge and the cooldown by class have checks of their own) */ actors = actors.filter(a => !(a instanceof Predator) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); frame = 1000;
+        globalThis.__fresh = (n) => { CARD_BATTLE.noPoints = true; CARD_BATTLE.typed = true; CARD_BATTLE.spread = true; CARD_BATTLE.chances.ult = 1; /* (the checks of what an Ultimate does: each of its effects lands; THE EFFECT CHANCES' own check rolls 25%) */ CARD_BATTLE.speedFast = Infinity; CARD_BATTLE.tiles = [[0.026, 3], [0.016, 2], [0, 1]]; CARD_BATTLE.byClass = false; CARD_BATTLE.instinct = false; CARD_BATTLE.plan = false; CARD_BATTLE.speedRound = false; /* (BOTH SIDES PLAN, BY SPEED: its own checks; the older ones play your round, then the enemies') */ CARD_BATTLE.energy = false; CARD_BATTLE.deck = false; CARD_BATTLE.cubeOptions = false; CARD_BATTLE.showAll = false; CARD_BATTLE.dealt = false; CARD_BATTLE.foeBlock.on = false; CARD_BATTLE.deal.rnd = null; CARD_BATTLE.chance = false; CARD_BATTLE.conduit.on = false; CARD_BATTLE.deal.chance = 2;   /* (THE DEAL and the enemies' block have checks of their own: docs/DEALT-CARDS.md) */ cardBattleReset();   /* (each check of something else, at once; the charge and the cooldown by class have checks of their own) */ actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); frame = 1000;
             const c = __cell('crystal_chamber'); player.x = player.targetX = player.visualX = c[0]; player.y = player.targetY = player.visualY = c[1]; player.fpPath = null;
             for (let i = 0; i < n; i++) { spawnFollowerAtCrystal(['electric', 'core', 'fire'][i % 3]); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 0; f.x = player.x + 0.5 + i * 0.2; f.y = player.y + 0.5; } partyTick(); return followers.slice(); };
-        globalThis.__ant = (x, y) => { const e = spawnCreature({ species: 'ant', className: 'scout' }); const c = _fpNearestCellOpen(x, y); e.x = c[0]; e.y = c[1]; e.moveSpeed = 0; e.baseMoveSpeed = 0; e.provoked = false; e.state = 'wander'; return e; };
+        globalThis.__ant = (x, y) => { const e = __foe(crystal.x, crystal.y, { exact: true }); const c = _fpNearestCellOpen(x, y); e.x = c[0]; e.y = c[1]; e.moveSpeed = 0; e.baseMoveSpeed = 0; e.provoked = false; e.state = 'wander'; return e; };
         globalThis.__ticks = (n) => { for (let i = 0; i < n; i++) { frame++; cardBattleTick(); } };
         globalThis.__run = () => { const ran = cardBattleRun(); for (let i = 0; i < 3000 && cardBattlePhase() === 'on'; i++) { frame++; cardBattleTick(); } return ran; };   // (RUN on your turn: the enemies' last hits, each a window, then out)`);
 
     group('THE SWITCH');
     run(`globalThis.__held = (f, id) => !!(f._cbMods && f._cbMods.some(m => !id || m.C === CARD_CHANCE[id])) || (!!f._cbModHold && !!f._cbMod && (!id || f._cbMod === CARD_CHANCE[id]));`);   // (an attack card placed on a follower: CARD_BATTLE.typed's MODIFY list, or the old single twist)
     check('off by default (no ?cards): choosing a creature starts nothing; a hit starts nothing; the camera is the game\'s own', () => {
-        const r = J(`(function(){ __fresh(3); CARD_BATTLE.on = false; CARD_BATTLE.force3d = true; const a = __ant(player.x + 2, player.y); const chose = cardBattleChoose(a); cardBattleHit(player, a); return { chose, phase: cardBattlePhase(), cam: cardBattleCam(), prey: predatorPreyOk(a, player) }; })()`);
-        same(r.chose, false, 'chose'); same(r.phase, 'off', 'phase'); same(r.cam, null, 'camera'); same(r.prey, true, 'a creature may go for you as ever');
+        const r = J(`(function(){ __fresh(3); CARD_BATTLE.on = false; CARD_BATTLE.force3d = true; const a = __ant(player.x + 2, player.y); const chose = cardBattleChoose(a); cardBattleHit(player, a); return { chose, phase: cardBattlePhase(), cam: cardBattleCam() }; })()`);
+        same(r.chose, false, 'chose'); same(r.phase, 'off', 'phase'); same(r.cam, null, 'camera');
     });
     check('on, but the 3D view not drawing the room: nothing (step 1 is the 3D game\'s, §2.24)', () => {
         const r = J(`(function(){ __fresh(3); CARD_BATTLE.on = true; CARD_BATTLE.force3d = false; const a = __ant(player.x + 2, player.y); return { chose: cardBattleChoose(a), phase: cardBattlePhase() }; })()`);
@@ -66,43 +67,35 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
 
     group('IN A BATTLE');
-    check('the creatures outside it walk past: they go for nobody of yours (§2.6); your squad and your gun go only for those in it', () => {
+    check('your squad and your gun go only for those in it (§2.6; that the creatures outside it walked past went with them, 2026-12-11)', () => {
         const r = J(`(function(){ __fresh(3); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const a = __ant(player.x + 2, player.y), out = __ant(player.x - 6, player.y + 1); out.provoked = true; out.currentTarget = player;
-            cardBattleChoose(a); return { inPrey: predatorPreyOk(a, player), outPrey: predatorPreyOk(out, player), outFol: predatorPreyOk(out, followers[0]), target: out.currentTarget === player, mayIn: cardBattleMayTarget(a), mayOut: cardBattleMayTarget(out), gun: targetNearest() !== out }; })()`);
-        same(r.inPrey, true, 'one in it may go for you'); same(r.outPrey, false, 'one outside goes for you'); same(r.outFol, false, 'one outside goes for your squad'); same(r.target, false, 'one outside kept you as its target');
+            cardBattleChoose(a); return { mayIn: cardBattleMayTarget(a), mayOut: cardBattleMayTarget(out), gun: targetNearest() !== out }; })()`);
         same(r.mayIn, true, 'your squad may go for one in it'); same(r.mayOut, false, 'your squad goes for one outside'); same(r.gun, true, 'your gun picks one outside');
     });
-    check('the world goes on (§2.28, the owner: "Both at once"): a follower holding a room (HOLD) is not in the battle: creatures outside it may still go for it, it fights them, and their hits on it start no battle', () => {
+    check('the world goes on (§2.28, the owner: "Both at once"): a follower holding a room (HOLD) is not in the battle: it fights those outside it, and their hits on it start no battle', () => {
         const r = J(`(function(){ __fresh(3); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const F = partyMembers(), held = F[2]; partyApplyStance([held], 'hold');
             const o = { posted: !!held.post, member: partyIsMember(held) }; const a = __ant(player.x + 2, player.y); cardBattleChoose(a); const out = __ant(held.x + 1.5, held.y);   // (after the battle began: not one of it)
-            o.preyHeld = predatorPreyOk(out, held); o.preySquad = predatorPreyOk(out, partyMembers()[0]); o.heldMay = cardBattleMayTarget(out, held); o.squadMay = cardBattleMayTarget(out, partyMembers()[0]);
+            o.heldMay = cardBattleMayTarget(out, held); o.squadMay = cardBattleMayTarget(out, partyMembers()[0]);
             __run(); __ticks(CARD_BATTLE.easeOut + CARD_BATTLE.calm + 4); applyDamage(held, 1, out); o.started = cardBattlePhase(); return o; })()`);
         same(r.posted, true, 'held'); same(r.member, false, 'still in the squad');
-        same(r.preyHeld, true, 'a creature outside may go for the one holding a room'); same(r.preySquad, false, 'nor for your squad'); same(r.heldMay, true, 'the one holding a room fights it'); same(r.squadMay, false, 'your squad does not');
+        same(r.heldMay, true, 'the one holding a room fights it'); same(r.squadMay, false, 'your squad does not');
         same(r.started, 'off', 'a hit on the one holding a room started a battle');
     });
-    check('RUN ends it (§2.12): the camera eases back, and the creatures of the battle start nothing and go for nobody for a while; then all as ever', () => {
+    check('RUN ends it (§2.12): the camera eases back, and the enemies of the battle start nothing for a while; then all as ever', () => {
         const r = J(`(function(){ __fresh(3); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const a = __ant(player.x + 2, player.y); cardBattleChoose(a); __ticks(CARD_BATTLE.easeIn + 2);
-            const o = { ran: __run(), p: cardBattlePhase() }; applyDamage(player, 1, a); o.after = cardBattlePhase(); o.prey = predatorPreyOk(a, player); o.calmed = !a.provoked;
-            __ticks(CARD_BATTLE.easeOut + 2); o.off = cardBattlePhase(); o.cam = cardBattleCam(); __ticks(CARD_BATTLE.calm); o.preyLater = predatorPreyOk(a, player); return o; })()`);
-        same(r.ran, true, 'ran'); same(r.p, 'end', 'phase'); same(r.after, 'end', 'its last blow started one again'); same(r.prey, false, 'it goes for you at once'); same(r.calmed, true, 'still provoked');
-        same(r.off, 'off', 'phase, after the camera is out'); same(r.cam, null, 'the camera'); same(r.preyLater, true, 'later, as ever');
+            const o = { ran: __run(), p: cardBattlePhase() }; applyDamage(player, 1, a); o.after = cardBattlePhase();
+            __ticks(CARD_BATTLE.easeOut + 2); o.off = cardBattlePhase(); o.cam = cardBattleCam(); return o; })()`);
+        same(r.ran, true, 'ran'); same(r.p, 'end', 'phase'); same(r.after, 'end', 'its last blow started one again');
+        same(r.off, 'off', 'phase, after the camera is out'); same(r.cam, null, 'the camera');
     });
-    check('its prey down, a creature in the battle keeps at it (the owner, 2026-11-17): it goes for the nearest of yours still up, instead of calming down and wandering off', () => {
-        const r = J(`(function(){ __fresh(2); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const a = __ant(player.x + 2, player.y); cardBattleChoose(a);
-            const gone = followers[0]; a.currentTarget = gone; a.provoked = true; gone.health = 0; gone.dead = true; let at = null;
-            for (let i = 0; i < 60; i++) { frame++; a.update(); cardBattleTick(); }
-            return { phase: cardBattlePhase(), state: a.state, provoked: a.provoked, onTheOther: a.currentTarget === followers[1] || a.currentTarget === player }; })()`);
-        same(r.phase, 'on', 'the battle'); same(r.provoked, true, 'it calmed down'); same(r.onTheOther, true, 'it went for another of yours'); same(r.state === 'wander', false, 'it wandered off');
-    });
-    check('one far from you all the same is let go: out of the battle, calm, and the camera no longer takes it in; the last one let go ends the battle and the camera comes back', () => {
+    check('one far from you all the same is let go: out of the battle, and the camera no longer takes it in; the last one let go ends the battle and the camera comes back', () => {
         const r = J(`(function(){ __fresh(2); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const a = __ant(player.x + 2, player.y), b = __ant(player.x + 2.5, player.y + 1); cardBattleChoose(a);
             for (let i = 0; i < 200 && !(cardBattleTurnInfo() && cardBattleTurnInfo().who === 'you'); i++) { frame++; cardBattleTick(); }   /* (the turns begun, lined up) */
             const o = { both: cardBattleFoes().length }; a.x = player.x + CARD_BATTLE.leave + 2; __ticks(10);
-            o.left = cardBattleFoes().indexOf(a) < 0; o.calm = !a.provoked && a.state === 'wander'; o.bars = cardBattleBars(a, player); o.still = cardBattlePhase();
+            o.left = cardBattleFoes().indexOf(a) < 0; o.still = cardBattlePhase();
             b.x = player.x - CARD_BATTLE.leave - 2; b.y = player.y; __ticks(10); o.end = cardBattlePhase(); __ticks(CARD_BATTLE.easeOut + 5); o.cam = cardBattleCam(); o.off = cardBattlePhase();
             return o; })()`);
-        same(r.both, 2, 'both in it'); same(r.left, true, 'the far one let go'); same(r.calm, true, 'calmed'); same(r.bars, true, 'it goes for nobody of yours for a while'); same(r.still, 'on', 'the battle with the other');
+        same(r.both, 2, 'both in it'); same(r.left, true, 'the far one let go'); same(r.still, 'on', 'the battle with the other');
         same(r.end, 'end', 'the last one let go'); same(r.cam, null, 'the camera'); same(r.off, 'off', 'then');
     });
     check('it ends by itself when every creature in it is down', () => {
@@ -110,20 +103,18 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r, 'end', 'phase');
     });
 
-    check('THE CLOCK AT HALF (§2.30; the owner, 2026-11-17: "time slows down to about half ... like the crystal being destroyed in half speed"; "Clock only"): in a battle every countdown of the world runs at half, the raids\' clock, the spawns\', the Crystal\'s idle refill, a turret\'s shots and the bites of a creature outside it; a creature in it bites at its own pace; out of a battle all as ever', () => {
+    check('THE CLOCK AT HALF (§2.30; the owner, 2026-11-17: "time slows down to about half ... like the crystal being destroyed in half speed"; "Clock only"): in a battle every countdown of the world runs at half, the Crystal\'s idle refill and a turret\'s shots (the raids\', the spawns\' and the creatures\' bites went with them, 2026-12-11); one in it at its own pace; out of a battle all as ever', () => {
         const r = J(`(function(){ __fresh(3); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true;
-            const a = __ant(player.x + 2, player.y), out = __ant(player.x - 6, player.y + 1), R = _raidState(), keepOn = raidsOn, it = sentryItems()[0];
-            const bites = (c, n) => { let k = 0; const keep = c.bite; c.bite = function () { k++; return null; }; c.attackCooldown = 0; c.attackWindup = 0; c.attackAnim = 0; for (let i = 0; i < n; i++) { frame++; c._biteTick(crystal); } c.bite = keep; return k; };
-            const clocks = (n) => { R.nextAt = frame + 1000; _fp.spawnAt = frame + 1000; crystal.health = crystal.maxHealth / 2; _crystalDrawnAt = -1e9; const h0 = crystal.health; if (it) it.cd = 50; raidsOn = function () { return true; };
-                for (let i = 0; i < n; i++) { frame++; raidTick(); facilitySpawnTick(); crystalRefillTick(); facilitySentryTick(); }
-                raidsOn = keepOn; return { raid: R.nextAt - frame, spawn: _fp.spawnAt - frame, refill: Math.round((crystal.health - h0) / crystal.maxHealth * CRYSTAL_POWER.refill.fullFrames * 1000) / 1000, turret: it ? it.cd : null }; };
-            const o = { outside: { clocks: clocks(40), bites: bites(out, 630), clock: cardBattleClock() } };
+            const a = __ant(player.x + 2, player.y), out = __ant(player.x - 6, player.y + 1), it = sentryItems()[0];
+            const clocks = (n) => { crystal.health = crystal.maxHealth / 2; _crystalDrawnAt = -1e9; const h0 = crystal.health; if (it) it.cd = 50;
+                for (let i = 0; i < n; i++) { frame++; crystalRefillTick(); facilitySentryTick(); }
+                return { refill: Math.round((crystal.health - h0) / crystal.maxHealth * CRYSTAL_POWER.refill.fullFrames * 1000) / 1000, turret: it ? it.cd : null }; };
+            const o = { outside: { clocks: clocks(40), clock: cardBattleClock() } };
             cardBattleChoose(a); o.phase = cardBattlePhase();
-            o.inside = { clocks: clocks(40), bitesOut: bites(out, 630), bitesIn: bites(a, 630), clock: [cardBattleClock(), cardBattleClock(out), cardBattleClock(a)] };
+            o.inside = { clocks: clocks(40), clock: [cardBattleClock(), cardBattleClock(out), cardBattleClock(a)] };
             cardBattleRun(); o.after = cardBattleClock(out); return o; })()`);
-        same(r.phase, 'on', 'the battle'); same(JSON.stringify(r.outside.clocks), JSON.stringify({ raid: 960, spawn: 960, refill: 40, turret: 10 }), 'out of a battle, after 40 frames: the raid and the spawn 960 frames off, 40 frames of refill, the turret 10 frames from its shot');
-        same(JSON.stringify(r.inside.clocks), JSON.stringify({ raid: 980, spawn: 980, refill: 20, turret: 30 }), 'in a battle, after 40 frames: half as far on');
-        same(r.outside.bites, 10, 'a creature\'s bites in 630 frames out of a battle'); same(r.inside.bitesOut, 5, 'in a battle, one outside it'); same(r.inside.bitesIn, 10, 'in a battle, one in it');
+        same(r.phase, 'on', 'the battle'); same(JSON.stringify(r.outside.clocks), JSON.stringify({ refill: 40, turret: 10 }), 'out of a battle, after 40 frames: 40 frames of refill, the turret 10 frames from its shot');
+        same(JSON.stringify(r.inside.clocks), JSON.stringify({ refill: 20, turret: 30 }), 'in a battle, after 40 frames: half as far on');
         same(JSON.stringify(r.inside.clock), JSON.stringify([0.5, 0.5, 1]), 'the clock in a battle: the world\'s, one outside it, one in it'); same(r.outside.clock, 1, 'out of a battle'); same(r.after, 1, 'after RUN');
     });
 
@@ -287,7 +278,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(JSON.stringify(r.fn), JSON.stringify([1, 1, 1, 40, 40, 0, 0]), '_cbHpShown: a sliver is 1, a half rounds up, whole stays, nothing is 0');
         same(JSON.stringify([r.turn, r.foeOk, r.alive]), JSON.stringify(['you', true, true]), 'the battle on, the enemy still in it, the follower still up');
         same(r.foeHp, '1/40', 'the enemy list\'s number for 0.3 health');
-        ok(/hp = _cbHpShown\(f\.health\), mx = /.test(rd('js/cardbattle.js')) && /_cbHpShown\(f\.health\)/.test(rd('js/cardfan.js')) && /_cbHpShown\(c\.health\)/.test(rd('js/party.js')), 'a follower\'s column, the fan\'s chips and the squad bar read health the same way');
+        ok(/hp = _cbHpShown\(f\.health\), mx = /.test(rd('js/cardbattle.js')) && /_cbHpShown\(f\.health\)/.test(rd('js/cardfan.js')) && /_cbHpShown\(now\)/.test(rd('js/party.js')), 'a follower\'s column, the fan\'s chips and the squad bar read health the same way');
     });
 
     group('LINED UP, SIDE ON; THE BATTLE\'S SQUAD (the owner, 2026-11-17)');
@@ -325,7 +316,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 
     check('a battle by a doorway is fought in one room (the owner, 2026-11-17): you and your squad in the next room are brought, in a black, onto squares in the enemies\' room, and you see them', () => {
         const r = J(`(function(){ __fresh(2); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true;
-            let door = null; for (const o of _fp.F.openings || []) if (o && o.rooms && o.rooms.length === 2 && o.a && o.b && !FP_NEST_ROOMS.has(o.rooms[0]) && !FP_NEST_ROOMS.has(o.rooms[1]) && partyRoomCells(o.rooms[0]).length > 30 && partyRoomCells(o.rooms[1]).length > 30) { door = o; break; }
+            let door = null; for (const o of _fp.F.openings || []) if (o && o.rooms && o.rooms.length === 2 && o.a && o.b && partyRoomCells(o.rooms[0]).length > 30 && partyRoomCells(o.rooms[1]).length > 30) { door = o; break; }
             if (!door) return { none: true };
             const mx = (door.a[0] + door.b[0]) / 2, my = (door.a[1] + door.b[1]) / 2, near = (room, k) => { let b = null, bd = Infinity; for (const c of partyRoomCells(room)) { const d = Math.hypot(c[0] - mx, c[1] - my); if (d < bd && d > k) { bd = d; b = c; } } return b; };
             const mine = near(door.rooms[0], 1.2), theirs = near(door.rooms[1], 1.2); player.x = player.targetX = player.visualX = mine[0]; player.y = player.targetY = player.visualY = mine[1];
@@ -409,11 +400,11 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
 
     group('MOVE NOW, ATTACK LATER (§2.39; the owner: "it takes a move to reposition to attack the target, and it\'s based on their speed, how many tiles they can move, up to 3 if their speed is really high")');
-    check('the tiles a turn by its lasting pace, 1 to 3: a tank and the Ant Queen 1, a scout and a striker 2, a nymph 3; a quick form\'s own pace counts', () => {
-        const r = J(`(function(){ __fresh(0); const t = c => { const e = spawnCreature({ species: 'ant', className: c }); const n = _cbTiles(e); e.dead = true; e.health = 0; return n; };
-            return { paces: [0, 0.008, 0.012, 0.016, 0.018, 0.022, 0.023, 0.026, 0.028, 0.032].map(s => _cbTiles({ baseMoveSpeed: s })), ants: ['tank', 'scout', 'striker', 'nymph'].map(t), boss: _cbTiles({ baseMoveSpeed: PREDATOR_TYPES.boss.moveSpeed }),
+    check('the tiles a turn by its lasting pace, 1 to 3 (the ants\' and the Ant Queen\'s went with them, 2026-12-11); a quick form\'s own pace counts', () => {
+        const r = J(`(function(){ __fresh(0);
+            return { paces: [0, 0.008, 0.012, 0.016, 0.018, 0.022, 0.023, 0.026, 0.028, 0.032].map(s => _cbTiles({ baseMoveSpeed: s })),
                 plain: _cbTiles({ baseMoveSpeed: 0.02 }), skink: _cbTiles({ baseMoveSpeed: 0.02, evolved: 'electroskink' }), pace: EVOLUTIONS.electroskink.pace }; })()`);
-        same(r.paces.join(), '0,1,1,2,2,2,2,3,3,3', 'by pace (0, 0.008, 0.012, 0.016, 0.018, 0.022, 0.023, 0.026, 0.028, 0.032)'); same(r.ants.join(), '1,2,2,3', 'a tank, a scout, a striker, a nymph'); same(r.boss, 1, 'the Ant Queen');
+        same(r.paces.join(), '0,1,1,2,2,2,2,3,3,3', 'by pace (0, 0.008, 0.012, 0.016, 0.018, 0.022, 0.023, 0.026, 0.028, 0.032)'); 
         same(JSON.stringify([r.plain, r.skink]), '[2,3]', 'a pace of 0.02 as itself and as an Electro Skink (its pace ' + r.pace + ')');
     });
     check('a Brawler that cannot hit from its square: its card is a walk instead (the owner: "Automatic"), up to its tiles, onto a free square next to the enemy; the card stays ready, nothing is hurt, the banner says so; that is its square; then the enemies; next turn the card is its attack', () => {
@@ -473,18 +464,6 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(r.d0 > 1.5, 'the setup: it began next to one of yours (' + r.d0 + ')'); ok(r.one.walk >= 1 && r.one.walk <= r.tiles && r.one.hurt === 0, 'its first turn: a walk of ' + r.one.walk + ' (its tiles ' + r.tiles + '), its blow landing: ' + r.one.hurt);
         ok(r.one.d <= 1.5 || r.two.walk >= 1, 'it got no nearer (' + r.one.d + ')'); ok(r.one.d > 1.5 || (r.two.walk === 0 && r.two.hurt > 0), 'next to it, its second turn bit nobody (' + JSON.stringify(r.two) + ')');
     });
-    check('a striker\'s LEAP STRIKE ready, one of yours 2 to 4 tiles off: its turn is the leap, not a walk; where it lands is its square ("They jump and create new positioning")', () => {
-        const r = J(`(function(){ __fresh(1); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const f = followers[0]; f.role = 'sniper'; f.health = f.maxHealth = 1e5;
-            const st = spawnCreature({ species: 'ant', className: 'striker', level: 5 }); { const c = _fpNearestCellOpen(player.x + 2, player.y); st.x = c[0]; st.y = c[1]; } st.spawnProtection = 0; st.health = st.maxHealth = 9999; cardBattleChoose(st); __ticks(1);
-            const s = _cbSq(st), taken = new Set([..._cb.slots.values()].map(q => q.x + ',' + q.y)), c = cardHexRoom().cells.filter(c => !taken.has(c[0] + ',' + c[1]) && Math.abs(Math.hypot(c[0] - s[0], c[1] - s[1]) - 3) < 0.45 && facilitySeesFrom(c[0], c[1], s[0], s[1]))[0];
-            if (!c) return { none: true }; _cb.slots.set(f, { x: c[0], y: c[1] }); f.x = c[0]; f.y = c[1];
-            initAbility(st); st.abilityPhase = 'ready'; st.abilityCharge = 100; f.alt = null;
-            cardBattlePlay(f, 'basic', null, st); let sp = false, walk = 0, flew = false;
-            for (let i = 0; i < 3000 && !(cardBattleTurnInfo() && cardBattleTurnInfo().who === 'you'); i++) { const t = cardBattleTurnInfo(); if (t && t.who === 'foe' && t.actor === st) { if (_cb.turn.sp) sp = true; if (t.walk) walk = t.walk; } if ((st.leapLift || 0) > 5) flew = true; __live(1); }
-            __live(40); const s1 = _cbSq(st); return { key: st.abilityKey, sp, walk, flew, moved: +Math.hypot(s1[0] - s[0], s1[1] - s[1]).toFixed(2), byIt: +Math.hypot(s1[0] - c[0], s1[1] - c[1]).toFixed(2), on: +Math.hypot(st.x - s1[0], st.y - s1[1]).toFixed(2) }; })()`);
-        same(!!r.none, false, 'no square three tiles off in sight to try'); same(r.key, 'LEAP_STRIKE', 'its special');
-        same(JSON.stringify([r.sp, r.walk, r.flew]), '[true,0,true]', 'its turn its special, no walk, it leapt'); ok(r.moved >= 1 && r.byIt <= 1.6, 'its new square by the one it leapt at (' + r.moved + ' from its own, ' + r.byIt + ' from it)'); ok(r.on < 0.3, 'not on its new square: ' + r.on);
-    });
     check('on its attack\'s turn one keeps to its square on its own legs (a tether), and a leap or a dash carries it to a new square', () => {
         const r = J(`(function(){ __fresh(1); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const f = followers[0]; const a = __ant(player.x + 2, player.y); cardBattleChoose(a); __ticks(1);
             const s = _cbSq(f), T = {}; f.x = s[0]; f.y = s[1]; f.baseMoveSpeed = f.moveSpeed = 0.025; _cbTether(T, f); let far = 0;
@@ -517,16 +496,6 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             for (let i = 0; i < 300 && cardBattleTurnInfo() && cardBattleTurnInfo().actor === a; i++) { frame++; cardBattleTick(); }
             return { walk: T ? T.walk : 0, prey, d0: +d0.toFixed(2), d1: +Math.hypot(_cbSq(a)[0] - _cbSq(b)[0], _cbSq(a)[1] - _cbSq(b)[1]).toFixed(2) }; })()`);
         same(r.prey, 'the Brawler', 'its prey'); ok(r.walk >= 1 && r.d1 < r.d0, 'it walked ' + r.walk + ' towards the Brawler (' + r.d0 + ' to ' + r.d1 + ')');
-    });
-    check('a pounce still goes over the front line (the owner: "unless they have some sort of ranged attack or pounce attack"): a striker with its LEAP STRIKE ready, a Brawler next to it and a Mage 3 tiles off, leaps at the Mage', () => {
-        const r = J(`(function(){ __fresh(2); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const [m, b] = followers; m.role = 'sniper'; b.role = 'brawler'; m.health = m.maxHealth = b.health = b.maxHealth = 5000;
-            const st = spawnCreature({ species: 'ant', className: 'striker', level: 5 }); { const c = _fpNearestCellOpen(player.x + 2, player.y); st.x = c[0]; st.y = c[1]; } st.spawnProtection = 0; st.health = st.maxHealth = 9999; cardBattleChoose(st); __ticks(1);
-            const s = _cbSq(st), taken = new Set([..._cb.slots.values()].map(q => q.x + ',' + q.y)), c = cardHexRoom().cells.filter(c => !taken.has(c[0] + ',' + c[1]) && Math.abs(Math.hypot(c[0] - s[0], c[1] - s[1]) - 3) < 0.45 && facilitySeesFrom(c[0], c[1], s[0], s[1]))[0];
-            if (!c) return { none: true }; _cb.slots.set(m, { x: c[0], y: c[1] }); m.x = c[0]; m.y = c[1]; __nextTo(b, st);
-            initAbility(st); st.abilityPhase = 'ready'; st.abilityCharge = 100; const front = _cbFront(st, [m, b, player]) === b;
-            _cbFoesTurn(false); let picked = null, flew = false; for (let i = 0; i < 900 && cardBattleTurnInfo() && cardBattleTurnInfo().actor === st; i++) { if (st.abilityPhase === 'winding' && !picked) picked = st.strikeTarget === m ? 'the Mage' : st.strikeTarget === b ? 'the Brawler' : 'another'; if ((st.leapLift || 0) > 5) flew = true; __live(1); }
-            return { front, picked, flew }; })()`);
-        same(!!r.none, false, 'no square three tiles off in sight to try'); same(JSON.stringify([r.front, r.picked, r.flew]), '[true,"the Mage",true]', 'the Brawler in front of it; it leapt, at the Mage');
     });
 
     check('one at a time (the owner, 2026-11-17): the pop-up holds the follower whose turn it is, in the squad\'s order; only its cards play; played, the next one\'s; HEXFIRE\'s card has its picture; the light copy of the art', () => {
@@ -938,11 +907,6 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(r, 'no room'); same(r.outIn, false, 'the setup: the one outside joined the battle'); ok(r.inB > 0, 'the battle\'s creature in the field was not bitten'); same(r.out, 0, 'the one outside the battle, in the field, was bitten');
         ok(r.target > 0, 'the target not hurt'); same(JSON.stringify(r.beside), '[0,0]', 'the one beside the follower, off the card (hurt, burning)');
     });
-    check('a creature\'s special touches only your battle side: its blow on a follower holding a room outside the battle does not land; on one of your squad it does', () => {
-        const r = J(`(function(){ __fresh(3); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const F = partyMembers(), held = F[2]; partyApplyStance([held], 'hold'); const a = __ant(player.x + 2, player.y); cardBattleChoose(a); __ticks(1);
-            const sq = F[0]; held.health = held.maxHealth = sq.health = sq.maxHealth = 500; _abHurt(a, held, 20); _abHurt(a, sq, 20); return { held: 500 - held.health, squad: 500 - sq.health, member: partyIsMember(held) }; })()`);
-        same(r.member, false, 'the setup: the one holding a room is in the squad'); same(r.held, 0, 'the one holding a room hurt'); ok(r.squad > 0, 'your squad\'s member not hurt');
-    });
 
     check('the enemy\'s square lit (the owner, 2026-11-18): a card dragged over an enemy lights the square it stands on (a pulsing fill and a bright rim, drawn on the floor); over its square counts as over it; back over the cards, nothing lit', () => {
         const r = J(`(function(){ __fresh(1); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const a = __ant(player.x + 2, player.y); cardBattleChoose(a); __ticks(1);
@@ -1076,7 +1040,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
 
     check('the battle draws its own words where the 3D view puts the fight: a hit\'s number, a word and a kill\'s large +N XP all drawn, none throwing', () => {
-        const r = J(`(function(){ __fresh(1); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const a = __ant(player.x + 2, player.y); a.health = a.maxHealth = 9999; cardBattleChoose(a); __ticks(1);
+        const r = J(`(function(){ __fresh(1); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const a = __ant(player.x + 2, player.y); a.health = a.maxHealth = 9999; a.stats.defense = 0; cardBattleChoose(a); __ticks(1);
             floatingTexts.length = 0; _cbNums.clear(); applyDamage(a, 7, followers[0]); floatingTexts.push({ world: true, x: a.x, y: a.y, text: 'MISS', color: '#fff', life: 40 });
             floatingTexts.push({ world: true, x: a.x, y: a.y, text: '+40 XP', color: '#ffe733', size: 30, life: 110, _cbBig: true });
             const drawn = [], sizes = {}, saved = ctx, V0 = VIEW3D.view, S0 = VIEW3D.showing; let err = '';
@@ -1300,12 +1264,12 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(r.off < 0.1, 'the biter is not on its square after its turn: ' + r.off + ' off (' + JSON.stringify(r) + ')');
         ok(r.dist > 1.5 && r.dist < 2.05, 'the biter did not end a square back from the one it bit (it bites from next to it): it at ' + r.sq + ', the Jelly Ram at ' + r.f);
     });
-    check('(THE OLD RULE, CARD_BATTLE.spread off) STATIC VORTEX draws the enemies in it in as it opens, towards its gathering square and no further (not a beetle), and again before its shock as the enemies\' turn begins', () => {
-        const r = J(`(function(){ ${REL} const A = __shapedOld('thunderhead', [[2, 0], [5, 0], [3, -2]], [[3, 0], [3, 1], [4, 1], [4, 0], [2, 1], [5, 1], [3, -1]]); if (!A) return null; const f = A.f, P = A.P; A.foes[2].speciesName = 'beetle';
+    check('(THE OLD RULE, CARD_BATTLE.spread off) STATIC VORTEX draws the enemies in it in as it opens, towards its gathering square and no further (not one immune to it), and again before its shock as the enemies\' turn begins', () => {
+        const r = J(`(function(){ ${REL} const A = __shapedOld('thunderhead', [[2, 0], [5, 0], [3, -2]], [[3, 0], [3, 1], [4, 1], [4, 0], [2, 1], [5, 1], [3, -1]]); if (!A) return null; const f = A.f, P = A.P; A.foes[2].isBoss = true;   /* (immune to the pull: a boss; a beetle till the creatures went, 2026-12-11) */
             const played = cardBattlePlay(f, 'move', 'static_vortex', { x: P[0] + 3, y: P[1], tile: true }); __live(1); const e = elementEffects.find(e => e.type === 'staticVortex'), g = e && staticVortexGather(e);
             const o = { played, gather: g && __rel({ x: cardHex(g.x, g.y)[0], y: cardHex(g.x, g.y)[1] }, P).join(), open: A.foes.map(a => rel(A, a)) };
             _cb.slots.set(A.foes[0], { x: P[0] + 2, y: P[1] }); A.foes[0].x = P[0] + 2; A.foes[0].y = P[1]; const h = A.foes[0].health; cardShapeStays('foes'); __live(1); o.again = rel(A, A.foes[0]); o.shock = A.foes[0].health < h; return o; })()`);
-        ok(r, 'no room'); same(JSON.stringify([r.played, r.gather]), '[true,"3,1"]', 'played; its gathering hex (its point a little down and along, on the hexes)'); same(JSON.stringify(r.open), '["3,1","4,1","3,-2"]', 'as it opens: one a square in (the gathering square taken by then), one onto the gathering square, the beetle where it was');
+        ok(r, 'no room'); same(JSON.stringify([r.played, r.gather]), '[true,"3,1"]', 'played; its gathering hex (its point a little down and along, on the hexes)'); same(JSON.stringify(r.open), '["3,1","4,1","3,-2"]', 'as it opens: one a square in (the gathering square taken by then), one onto the gathering square, the immune one where it was');
         same(JSON.stringify([r.again, r.shock]), '["3,0",true]', 'as the enemies\' turn begins: one that had got out drawn in again, and shocked');
     });
     group('THE WATER LINE IN A BATTLE (docs/WATER-LINE.md stage 3; the agent\'s readings of CARD-BATTLES.md, from the nearest moves\')');
@@ -1475,61 +1439,10 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(/if \(D\.kind === "pass" \|\| D\.kind === "serum"( \|\| D\.kind === "block"| \|\| guardCard)?\) return true;/.test(cb), 'the drag'); ok(/if \(off \|\| D\.kind === "pass"\) cardBattlePlay/.test(cb), 'a tap plays a serum'); ok(/if \(!run\) _cbSerumDose\(\);/.test(cb), 'the enemies\' turn'); ok(/T\.kind === "serum" \? "HEALING SERUM"/.test(cb), 'the banner');
     });
 
-    group('THE ANTS\' LIMIT (§2.84; the owner, 2026-11-27: "The player can only be attacked by a group of ants in the card battles. And then it will reset if they go into another room, like the sewers or the ant nests, or 5 minutes passes", "Only attacked twice")');
-    check('two ants\' blows start two battles; then an ant\'s blow on you or a follower starts none and does not land, and the ants go for neither; another creature still starts one; you may still choose a fight with an ant, and it counts for nothing', () => {
-        const r = J(`(function(){ __fresh(3); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const o = { most: CARD_BATTLE.ants.most, reset: CARD_BATTLE.ants.reset, blows: [] };
-            for (let i = 0; i < 3; i++) { player.invuln = 0; const a = __ant(player.x + 1.5, player.y); const hp = health, ret = hurtPlayer(1, 4, a); o.blows.push([cardBattleActive(), hp - health, ret, cardBattleAnts().n].join()); cardBattleEnd(); if (i < 2) a.dead = true; else o.a3 = a; }
-            const a3 = o.a3; delete o.a3; const f = followers[0], fh = f.health; applyDamage(f, 5, a3); o.onF = [cardBattleActive(), fh - f.health].join();
-            o.prey = [predatorPreyOk(a3, player), predatorPreyOk(a3, f), cardBattleBars(a3, player), cardBattleAnts().capped].join();
-            const sp = Object.keys(SPECIES).find(s => s !== 'ant' && SPECIES[s].scout), b = spawnCreature({ species: sp, className: 'scout' }); { const c = _fpNearestCellOpen(player.x + 1.5, player.y - 1); b.x = c[0]; b.y = c[1]; } b.moveSpeed = b.baseMoveSpeed = 0;
-            o.other = [sp, cardBattleBars(b, player), (player.invuln = 0, hurtPlayer(1, 4, b)), cardBattleActive(), cardBattleAnts().n].join(); cardBattleEnd(); b.dead = true;
-            _cb.calmUntil = -1e9; o.chose = [cardBattleChoose(a3), cardBattleActive(), cardBattleAnts().n].join(); cardBattleEnd();
-            _cb.calmUntil = -1e9; CARD_BATTLE.on = false; o.off = cardBattleBars(a3, player); CARD_BATTLE.on = true; return o; })()`);
-        same(r.most + ',' + r.reset, '2,18000', 'the limit: 2 battles, 5 minutes (18000 frames)');
-        same(r.blows.join(' | '), 'true,0,false,1 | true,0,false,2 | false,0,false,2', 'each ant\'s blow on you: a battle on, your health lost, what the blow did, the count');
-        same(r.onF, 'false,0', 'the third ant\'s blow on a follower: no battle, no health lost');
-        same(r.prey, 'false,false,true,true', 'the third ant goes for you, for a follower; barred; the limit reached');
-        ok(/,false,false,true,2$/.test(r.other), 'another creature (' + r.other.split(',')[0] + '): not barred, its blow starts a battle, the count unchanged: ' + r.other);
-        same(r.chose, 'true,true,2', 'you choose a fight with that ant: started, on, the count unchanged');
-        same(r.off, false, 'with card battles off, nothing is barred (they fight in real time)');
-    });
-    check('the world running: after two ants\' battles a hunting ant beside you and your squad for 10 seconds starts no battle and hurts no one; once you are in another room, one does', () => {
-        const r = J(`(function(){ __fresh(3); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const o = {};
-            for (let i = 0; i < 2; i++) { player.invuln = 0; const a = __ant(player.x + 1.5, player.y); hurtPlayer(1, 4, a); cardBattleEnd(); a.dead = true; } _cb.calmUntil = -1e9;
-            const hunt = () => { const a = __ant(player.x + 1.2, player.y + 0.4); a.moveSpeed = a.baseMoveSpeed = 0.02; a.spawnProtection = 0; a.provoked = true; a.state = 'hunt'; a.health = a.maxHealth = 1e6; return a; };
-            const a = hunt(), hp = health, fh = followers.map(f => f.health); let on = 0; for (let i = 0; i < 600; i++) { _simStep(false); if (cardBattleActive()) on++; }
-            o.capped = [on, hp - health, followers.every((f, i) => !f.dead && f.health >= fh[i]), cardBattleAnts().n].join(); a.dead = true;
-            const other = _fp.F.rooms.map(q => q.id).find(id => id !== 'crystal_chamber' && !FP_NEST_ROOMS.has(id) && !/^sd_/.test(id) && partyRoomCells(id).length >= 30);
-            const c = __cell(other); player.x = player.targetX = player.visualX = c[0]; player.y = player.targetY = player.visualY = c[1]; player.fpPath = null; for (const f of followers) { f.x = player.x + 0.5; f.y = player.y + 0.5; }
-            for (let i = 0; i < 30; i++) _simStep(false); o.reset = cardBattleAnts().n;
-            const b = hunt(); let at = -1; for (let i = 0; i < 600 && at < 0; i++) { _simStep(false); if (cardBattleActive()) at = i; } o.after = [at >= 0, cardBattleAnts().n].join(); cardBattleReset(); b.dead = true; return o; })()`);
-        ok(/^0,0,true,2$/.test(r.capped), 'frames a battle was on, your health lost, your squad unhurt, the count: ' + r.capped);
-        same(r.reset, 0, 'in another room the count is none'); same(r.after, 'true,1', 'there a hunting ant starts a battle, the first of two');
-    });
-    check('the count starts again at none once you go into another place, or 5 minutes after the last of those battles ended; the Ant Nest\'s chambers are one place; staying put keeps it', () => {
-        const r = J(`(function(){ __fresh(0); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const o = {};
-            const at = (room) => { const c = __cell(room); player.x = player.targetX = player.visualX = c[0]; player.y = player.targetY = player.visualY = c[1]; };
-            const two = () => { for (let i = 0; i < 2; i++) { player.invuln = 0; const a = __ant(player.x + 1.5, player.y); hurtPlayer(1, 4, a); cardBattleEnd(); a.dead = true; } _cb.calmUntil = -1e9; return cardBattleAnts().n; };
-            o.place = _cbAntPlace(); o.two = two(); __ticks(600); o.stay = cardBattleAnts().n;
-            const other = _fp.F.rooms.map(q => q.id).find(id => id !== 'crystal_chamber' && !FP_NEST_ROOMS.has(id) && !/^sd_/.test(id) && partyRoomCells(id).length);
-            at(other); __ticks(30); o.moved = [other, cardBattleAnts().n].join();
-            player.invuln = 0; const a = __ant(player.x + 1.5, player.y); hurtPlayer(1, 4, a); o.again = [cardBattleActive(), cardBattleAnts().n].join(); cardBattleEnd(); a.dead = true; _cb.calmUntil = -1e9;
-            two(); frame += CARD_BATTLE.ants.reset - 100; __ticks(30); o.early = cardBattleAnts().n; __ticks(120); o.late = cardBattleAnts().n;
-            const nest = [...FP_NEST_ROOMS].filter(id => partyRoomCells(id).length); o.nestN = nest.length; at(nest[0]); o.nestPlace = _cbAntPlace(); two(); at(nest[1]); __ticks(60); o.inNest = cardBattleAnts().n; at('sd_west_walk_n'); __ticks(30); o.toSewers = cardBattleAnts().n;
-            o.area = [_cbAntPlace(), (at('sd_junction_ring_w'), _cbAntPlace())].join();   /* (THE UNDERGROUND, the sewers since 2026-12-07: its pieces one place) */
-            cardBattleReset(); o.reset = cardBattleAnts().n; return o; })()`);
-        same(r.place, 'crystal_chamber', 'the place: the room you are in');
-        same(r.two + ',' + r.stay, '2,2', 'two ants\' battles; 10 seconds later in the same room');
-        ok(/,0$/.test(r.moved), 'into another room (' + r.moved.split(',')[0] + '): none');
-        same(r.again, 'true,1', 'there an ant\'s blow starts a battle again, the first of two');
-        same(r.early + ',' + r.late, '2,0', 'just short of 5 minutes after the second ended; just past');
-        ok(r.nestN >= 2, 'the Ant Nest has chambers: ' + r.nestN); same(r.nestPlace, 'nest', 'a Nest chamber\'s place');
-        same(r.inNest + ',' + r.toSewers, '2,0', 'from one Nest chamber to another: kept; into the sewers (The Underground): none');
-        same(r.area, 'sewer_dungeon,sewer_dungeon', 'The Underground\'s pieces, one place'); same(r.reset, 0, 'cardBattleReset clears it');
-    });
+    // THE ANTS' LIMIT (§2.84): removed with the ants, 2026-12-11 (the owner: "Bugs and clones are gone in this new game. No predators")
 
     group('THE HEXES OUT OF A BATTLE (§2.85; the owner, 2026-11-28: "whenever the player clicks to a new location, it assumes the middle of one of the hex tiles. And so do the followers")');
-    run(`globalThis.__spawn0 = facilitySpawnTick; facilitySpawnTick = () => {};   /* (no creature comes in while these checks stand and watch: as the other suites do; put back after them) */
+    run(`
         globalThis.__tapW = (wx, wy) => { const ex = isoSX(wx, wy) + canvas.width / 2, ey = isoSY(wx, wy) + canvas.height / 2 + TILE_H; floatingTexts.length = 0; _fp.tapNoAt = 0; handleInput(ex, ey); };   // (a real tap on a point of the floor, as a finger's)
         globalThis.__onHex = (x, y) => { const h = cardHex(x, y); return Math.hypot(h[0] - x, h[1] - y) < 1e-6 && !!_cbHexesOf(facilityRoomIdAt(x, y), x, y).keys.has(cardHexKey(x, y)); };
         globalThis.__arrive = (n) => { for (let i = 0; i < n && player.fpPath && player.fpPath.length; i++) _simStep(false); };
@@ -1543,7 +1456,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             for (let i = 0; i < 1200 && !followers.filter(f => formationFollowing(f)).every(f => __onHex(f.x, f.y)); i++) _simStep(false);   /* (still settling at 480: up to 1200 more, 2026-12-05; it failed now and then with them 0.01 to 0.3 off their hexes, nothing on them, no enemy: not yet at rest) */
             const fs = followers.filter(f => formationFollowing(f)), keys = fs.map(f => cardHexKey(f.x, f.y));
             o.n = fs.length; o.squad = fs.map(f => __onHex(f.x, f.y)).join(); o.apart = new Set(keys).size === keys.length; o.notYours = keys.indexOf(cardHexKey(player.x, player.y)) < 0; o.still = __onHex(player.x, player.y);
-            o.where = 'you ' + [player.x, player.y].map(v => +v.toFixed(2)).join() + ' hexes ' + hexWalkOn() + '; ' + fs.map(f => { const h = cardHex(f.x, f.y); return [+f.x.toFixed(2), +f.y.toFixed(2)].join() + ' off ' + Math.hypot(h[0] - f.x, h[1] - f.y).toFixed(3) + ' hp ' + Math.round(f.health) + '/' + Math.round(f.maxHealth) + (f.stunned > 0 ? ' stunned' : '') + (f.slowed > 0 ? ' slowed' : '') + (f.frozen ? ' frozen' : '') + (f._healSeek ? ' seeking' : '') + ' foe ' + (f._nearestEnemy && !f._nearestEnemy.dead ? 'yes' : 'no'); }).join(' | ');   /* (said when the check fails: it has failed now and then, 2026-12-04) */ o.near = fs.map(f => +Math.hypot(f.x - player.x, f.y - player.y).toFixed(2)).join(); o.about = [cardBattlePhase(), actors.filter(q => q instanceof Predator && !q.isClone && q.team !== 'green' && !q.dead).length].join(); return o; })()`);
+            o.where = 'you ' + [player.x, player.y].map(v => +v.toFixed(2)).join() + ' hexes ' + hexWalkOn() + '; ' + fs.map(f => { const h = cardHex(f.x, f.y); return [+f.x.toFixed(2), +f.y.toFixed(2)].join() + ' off ' + Math.hypot(h[0] - f.x, h[1] - f.y).toFixed(3) + ' hp ' + Math.round(f.health) + '/' + Math.round(f.maxHealth) + (f.stunned > 0 ? ' stunned' : '') + (f.slowed > 0 ? ' slowed' : '') + (f.frozen ? ' frozen' : '') + (f._healSeek ? ' seeking' : '') + ' foe ' + (f._nearestEnemy && !f._nearestEnemy.dead ? 'yes' : 'no'); }).join(' | ');   /* (said when the check fails: it has failed now and then, 2026-12-04) */ o.near = fs.map(f => +Math.hypot(f.x - player.x, f.y - player.y).toFixed(2)).join(); o.about = [cardBattlePhase(), actors.filter(q => (!!q && !!q.isRival) && !q.isClone && q.team !== 'green' && !q.dead).length].join(); return o; })()`);
         same(r.on, true, 'in the 3D game with card battles (the test\'s stand-in for the 3D view)'); same(r.pressed, false, 'no enemy near, no hit just now (a whole walk, not the cut step)');
         ok(r.tapHex, 'the tap is on one of the room\'s battle hexes (the fixture)'); same(r.target, r.hex, 'where the walk goes: that hex\'s middle'); same(r.hexWalk, true, 'a hex walk');
         same(r.arrived + ',' + r.at, 'true,true', 'arrived, standing on the hex\'s middle');
@@ -1598,24 +1511,24 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.on, false, 'off'); ok(r.d <= 0.85, 'within 0.8 of its enemy: ' + r.d); same(r.hurt, true, 'striking it');
     });
 
-    run('facilitySpawnTick = __spawn0;');
+
 
     group('THE PIECES');
     check('the page loads js/cardbattle.js (and its boot check); the tap, the hit, the prey, the squad, the gun, the step and the edges ask it; the 3D view\'s camera reads it', () => {
         const html = rd('game.html'), view = rd('view3d/gameview.js') + rd('view3d/gamemap.js');
         ok(/<script src="js\/cardbattle\.js\?v=/.test(html) && /"js\/cardbattle\.js": "CARD_BATTLE"/.test(html), 'the page');
         ok(/<script src="js\/cardbattle\.js\?v=[^"]+"><\/script>\n<script src="js\/cardshapes\.js\?v=/.test(html) && /"js\/cardshapes\.js": "CARD_SHAPES"/.test(html), 'the page loads js/cardshapes.js after it, with its boot check');
-        ok(/cardShapeFoes\(x, y, r\)/.test(rd('js/evolution.js')) && /cardShapeSees\(a\)\) \|\| typeof facilitySeesFrom/.test(rd('js/evolution.js')) && /cardShapeSpared\(target, source\)\) return;/.test(rd('js/helpers.js')) && /cardShapeShot\(p, actor\)/.test(rd('js/clone.js')) && /p\._cbOnly && !p\._cbOnly\.has\(a\)/.test(rd('js/game.js')) && /cardBattleWalking\(_a\) \|\| cardBattleWalking\(_b\)/.test(rd('js/game.js')) && (rd('js/elements.js').match(/!e\._cbHeld/g) || []).length === 5, 'the shapes\' hooks (§2.48) and the walk\'s (the spacing)');
-        ok(/cardBattlePush\(t, t\.x - from\.x, t\.y - from\.y, push \//.test(rd('js/combat.js')) && /\n    _cbPushes\(\);/.test(rd('js/cardbattle.js')) && /cardBattlePush\(a, dx, dy, MIMIC_PUSH\)\) continue;/.test(rd('js/evolution.js')) && /cardBattlePush\(v, dx, dy, def\.knockback \//.test(rd('js/abilities.js')) && /cardBattlePull\(a, target\.x, target\.y, 0\.12 \/ KNOCK_PER_TILE\)/.test(rd('js/elements.js')) && /_csVortexPull\(e\); fieldBite\(e, "electric"\)/.test(rd('js/cardshapes.js')), 'the pushes\' hooks (§2.63): the knock, the shoves by hand, the vortex\'s pull, each frame of the turns');
-        ok(/cardBattleStatusHeld\(actor\)\)\) statusTimersStep\(actor\)/.test(rd('js/combat.js')) && (rd('js/combat.js').match(/cardBattleStatusOk\(t\)/g) || []).length === 6 /* (applySoak's, SOAKED: docs/WATER-LINE.md stage 1) */ && /cardBattleStatusOk\(t, true\)/.test(rd('js/combat.js')) /* (applyKnockback's: a push, kept by a spread Secondary) */ && /cardBattleStatusHeld\(this\)/.test(rd('js/predator.js')) && /cardBattleTouches\(this, a\)/.test(rd('js/predator.js')) && /cardBattleStatusOk\(actor\)/.test(rd('js/abilities.js')) && /cardBattleTouches\(pred, victim\)/.test(rd('js/abilities.js')) && (rd('js/evolution.js').match(/cardBattleTouches\(/g) || []).length === 7 /* (WHIRLPOOL's pull and bite: docs/WATER-LINE.md stage 3) */ && (rd('js/elements.js').match(/cardBattleTouches\(actor, a\)/g) || []).length === 6, 'the statuses\' clock and the splash\'s bounds (§2.52)');
+        ok(/cardShapeFoes\(x, y, r\)/.test(rd('js/evolution.js')) && /cardShapeSees\(a\)\) \|\| typeof facilitySeesFrom/.test(rd('js/evolution.js')) && /cardShapeSpared\(target, source\)\) return;/.test(rd('js/helpers.js')) && /cardShapeShot\(p, actor\)/.test(rd('js/recruit.js')) && /p\._cbOnly && !p\._cbOnly\.has\(a\)/.test(rd('js/game.js')) && /cardBattleWalking\(_a\) \|\| cardBattleWalking\(_b\)/.test(rd('js/game.js')) && (rd('js/elements.js').match(/!e\._cbHeld/g) || []).length === 5, 'the shapes\' hooks (§2.48) and the walk\'s (the spacing)');
+        ok(/cardBattlePush\(t, t\.x - from\.x, t\.y - from\.y, push \//.test(rd('js/combat.js')) && /\n    _cbPushes\(\);/.test(rd('js/cardbattle.js')) && /cardBattlePush\(a, dx, dy, MIMIC_PUSH\)\) continue;/.test(rd('js/evolution.js')) && /cardBattlePull\(a, target\.x, target\.y, 0\.12 \/ KNOCK_PER_TILE\)/.test(rd('js/elements.js')) && /_csVortexPull\(e\); fieldBite\(e, "electric"\)/.test(rd('js/cardshapes.js')), 'the pushes\' hooks (§2.63): the knock, the shoves by hand, the vortex\'s pull, each frame of the turns');
+        ok(/cardBattleStatusHeld\(actor\)\)\) statusTimersStep\(actor\)/.test(rd('js/combat.js')) && (rd('js/combat.js').match(/cardBattleStatusOk\(t\)/g) || []).length === 6 /* (applySoak's, SOAKED: docs/WATER-LINE.md stage 1) */ && /cardBattleStatusOk\(t, true\)/.test(rd('js/combat.js')) /* (applyKnockback's: a push, kept by a spread Secondary) */ && (rd('js/evolution.js').match(/cardBattleTouches\(/g) || []).length === 7 /* (WHIRLPOOL's pull and bite: docs/WATER-LINE.md stage 3) */ && (rd('js/elements.js').match(/cardBattleTouches\(actor, a\)/g) || []).length === 6, 'the statuses\' clock and the splash\'s bounds (§2.52)');
         ok(/cardBattleTap\(ex, ey\)/.test(rd('js/targeting.js')) && /cardBattleMayTarget/.test(rd('js/targeting.js')), 'the tap and the gun');
-        ok(/cardBattleHit\(target, source\)/.test(rd('js/helpers.js')), 'the hit'); ok(/cardBattleBars\(p, a\)/.test(rd('js/predator.js')), 'the prey'); ok(/cardBattleMayTarget\(a, actor\)/.test(rd('js/npc.js')), 'the squad');
+        ok(/cardBattleHit\(target, source\)/.test(rd('js/helpers.js')), 'the hit'); ok(/cardBattleMayTarget\(a, actor\)/.test(rd('js/npc.js')), 'the squad');
         ok(/cardBattleTick\(\)/.test(rd('js/game.js')) && /cardBattlePost\(\)/.test(rd('js/game.js')), 'the step and the edges');
         ok(/get battleCam\(\)/.test(view) && /GM\.battleCam/.test(view) && /battling\(\)/.test(view), 'the 3D view');
-        ok(/cardBattleHit\(target, source\)\) return;/.test(rd('js/helpers.js')) && /cardBattleHit\(player, source\)\) return false;/.test(rd('js/helpers.js')) && /cardBattleNoFight\(\)\) return;/.test(rd('js/input.js')) && /_noFight/.test(rd('js/evolution.js')) && /cardBattleNoFight\(f\)\) return false;/.test(rd('js/elements.js')) && /cardBattleNoFight\(\) && typeof cardBattleChoose/.test(rd('js/mixtool.js')) && /cardBattleNoFight\(pred\)/.test(rd('js/abilities.js')), 'either a battle or none (§2.35): the blow, the gun, the second attack, the Ultimate, ATTACK, the clone\'s special');
-        ok(/cardBattleHurt\(target, source, dmg\);/.test(rd('js/helpers.js')) && !/cardBattleDamageMult|tankHit/.test(rd('js/helpers.js') + rd('js/cardbattle.js')) && !/cardBattleTaunted/.test(rd('js/abilities.js')), 'the focus (§2.46): js/helpers.js tells the battle each blow; no damage share for a play style; no taunt left in js/abilities.js');
+        ok(/cardBattleHit\(target, source\)\) return;/.test(rd('js/helpers.js')) && /cardBattleHit\(player, source\)\) return false;/.test(rd('js/helpers.js')) && /cardBattleNoFight\(\)\) return;/.test(rd('js/input.js')) && /_noFight/.test(rd('js/evolution.js')) && /cardBattleNoFight\(f\)\) return false;/.test(rd('js/elements.js')) && /cardBattleNoFight\(\) && typeof cardBattleChoose/.test(rd('js/mixtool.js')), 'either a battle or none (§2.35): the blow, the gun, the second attack, the Ultimate, ATTACK (the clone\'s special went with it, 2026-12-11)');
+        ok(/cardBattleHurt\(target, source, dmg\);/.test(rd('js/helpers.js')) && !/cardBattleDamageMult|tankHit/.test(rd('js/helpers.js') + rd('js/cardbattle.js')), 'the focus (§2.46): js/helpers.js tells the battle each blow; no damage share for a play style; no taunt left in js/abilities.js');
         ok(/cardBattleStands\(actor\)/.test(rd('js/npc.js')) && /cardBattleOverLow\(ox, oy\)/.test(rd('js/facility.js')) && /cardBattleReticles\(\)\) return;/.test(rd('js/gunfire.js')) && /cardBattleAiming\(\)\)\) \{ const k = age/.test(rd('js/targeting.js')) && /screenNow\(x, y, hPx\) \{ const v = SCR\.set/.test(rd('view3d/gameview.js')), 'the reticles, the shots over low objects, the moves (§2.37 to §2.39): the gun\'s corners and its locking-on, the 3D view\'s point, the cover rule, the Mage\'s stand');
-        ok(/cardBattleClock\(\)/.test(rd('js/antraids.js')) && (rd('js/facilityspawn.js').match(/cardBattleClock\(\)/g) || []).length === 2 && /cardBattleClock\(\)/.test(rd('js/crystalpower.js')) && /cardBattleClock\(\)/.test(rd('js/stations.js')) && /cardBattleRest\(this\)/.test(rd('js/predator.js')), 'the countdowns ask the clock (§2.30): the raids, the two spawns (three till the electrical domain\'s was removed, 2026-12-11), the refill, the turrets, the bites');
+        ok(/cardBattleClock\(\)/.test(rd('js/crystalpower.js')) && /cardBattleClock\(\)/.test(rd('js/stations.js')), 'the countdowns ask the clock (§2.30): the raids, the two spawns (three till the electrical domain\'s was removed, 2026-12-11), the refill, the turrets, the bites');
     });
 
     group('BLOCK (§2.83; the owner, 2026-11-27: "the block option would put them in a withdrawal state [...] they wouldn\'t move, but they would take half damage until next turn")');
@@ -2058,7 +1971,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.again, false, 'a second order to it: refused'); same(r.stillOne, 1, 'one order'); same(r.first, true, 'the first follower after it: taken'); same(r.two, '2 0', 'in the order given'); same(r.back, true, 'taken back'); same(r.afterBack, '0|false|0', 'its order gone, its action point back, its card plain'); same(r.backAgain, false, 'nothing to take back'); same(r.whoStill, 'you', 'still yours'); same(r.hitStill, false, 'still nothing landed');
     });
     check('THE BATTLE LOG (the owner, 2026-12-06): a round\'s start, each card as it plays out, each hit (one line a blow on a target, its damage summed), what each card does, each status put on, then the enemies\' turn; HIDE and FULL LOG; a new battle starts it again', () => {
-        const r = J(`(function(){ const o = {}; const { f, a } = __plan(3); const h = followers[2]; for (const u of followers) __nextTo(u, a); a.canAct = false; a.health = a.maxHealth = 500;
+        const r = J(`(function(){ const o = {}; const { f, a } = __plan(3); const h = followers[2]; for (const u of followers) __nextTo(u, a); a.canAct = false; a.health = a.maxHealth = 500; a.stats.defense = 0;
             o.start = cardBattleLog().slice(); cardBattlePlay(h, 'basic', null, a, true); cardBattlePlay(f, 'basic', null, a, true); cardBattleEndTurn(); __playOut(); o.log = cardBattleLog().slice();
             o.hidden0 = cardBattleLogHidden(); cardBattleLogShow('hide'); o.hidden1 = cardBattleLogHidden(); cardBattleLogShow('show'); o.hidden2 = cardBattleLogHidden(); cardBattleLogShow('full'); o.full = cardBattleLogFull(); cardBattleLogShow('close'); o.full2 = cardBattleLogFull();
             o.lab = [unitTypeLabel(h), unitTypeLabel(f), unitTypeLabel(a)]; o.dmg = a.maxHealth - a.health; o.fx = (cardBattleCards(h).find(c => c.kind === 'basic') || {}).fx;
@@ -2066,7 +1979,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.start.join('|'), 'ROUND 1', 'a new battle: its first line'); const L = r.log, lab = r.lab;
         same(L[0], 'ROUND 1', 'the round'); same(L[1], lab[0] + ' \u00b7 BASIC ATTACK', 'the third follower\'s card, first as ordered (a plain basic hit: no words of what it does): ' + L.join(' / '));
         ok(new RegExp('^' + lab[0] + ' \u2192 ' + lab[2] + ' \u2212\\d+$').test(L[2]), 'its hit: ' + L[2]); ok(L[3].indexOf(lab[1] + ' \u00b7 BASIC ATTACK') === 0, 'then the first\'s: ' + L[3]);
-        const sum = L.filter(x => x.indexOf(' \u2192 ') > 0).reduce((n, x) => n + Number(x.split('\u2212')[1]), 0); ok(Math.abs(sum - r.dmg) <= 2, 'the hits\' damage summed: ' + sum + ' of ' + r.dmg);
+        const sum = L.filter(x => x.indexOf(' \u2192 ') > 0 && (x.indexOf(lab[0] + ' \u2192') === 0 || x.indexOf(lab[1] + ' \u2192') === 0)).reduce((n, x) => n + Number(x.split('\u2212')[1]), 0); ok(Math.abs(sum - r.dmg) <= 2, 'the hits\' damage summed (yours on it): ' + sum + ' of ' + r.dmg + ': ' + L.join(' / '));
         same([r.hidden1, r.hidden2, r.full, r.full2].join(), 'true,false,true,false', 'HIDE, the tab, FULL LOG, CLOSE');
         same(r.st.join('|'), lab[2] + ' \u00b7 POISONED|' + lab[2] + ' \u00b7 STUNNED', 'a status put on is a line, once (the owner: "what poison and status conditions happened")'); same(r.st2.join('|'), lab[2] + ' \u00b7 STUNNED', 'put on again after it wore off: a line again');
     });
@@ -3110,7 +3023,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     check('each one\'s effect, for both sides: EMBER FORGE a fire creature\'s blows ×1.35 (yours and an enemy\'s; not a Brawler\'s); STATIC FIELD every Secondary 1 less; FROSTED GROUND the three blocks 1 less; WARP FIELD every ACTION card 1 less (not a MODIFY card, not a RESONANCE card); MIASMA every toxic tactic card 1 less (never below 0); GREENHOUSE every heal ×1.35 (yours and an enemy\'s); RIPTIDE CURRENT every card that pushes or pulls 1 less', () => {
         const r = J(`(function(){ const o = {}; const P = __tc([]), { f, g, h, a } = P; const on = id => cardBattleResonancePlay(g, id), mv = evoMoveIds(followerMoveDef(g))[0];
             const c = (u, id) => cardBattleCost(u, 'chance', id);
-            on('res_ember_forge'); const el = g.element; g.element = 'fire'; const ae = a.element; a.element = 'fire'; o.ember = [cardBattleResHit(g, a), cardBattleResHit(a, g), cardBattleResHit(f, a), (g.element = 'ice', cardBattleResHit(g, a))].join(); g.element = el; a.element = ae;
+            on('res_ember_forge'); const el = g.element; g.element = 'fire'; const ae = a.element, ar = a.role; a.element = 'fire'; a.role = 'sniper'; o.ember = [cardBattleResHit(g, a), cardBattleResHit(a, g), cardBattleResHit(f, a), (g.element = 'ice', cardBattleResHit(g, a))].join(); g.element = el; a.element = ae; a.role = ar;   /* (the enemy a Mage: a robot's form, a Brawler by the tests' default, 2026-12-11) */
             _cb.res = null; const s0 = cardBattleCost(g, 'move', mv); on('res_static_field'); o.static = s0 + '>' + cardBattleCost(g, 'move', mv);
             _cb.res = null; const fr = ['perfect_block', 'counter', 'elem_block'], b0 = fr.map(id => c(f, id)).join(); on('res_frosted_ground'); o.frost = b0 + '>' + fr.map(id => c(f, id)).join();
             _cb.res = null; const w = ['rally', 'linger', 'seep', 'res_miasma'], w0 = w.map(id => c(g, id)).join(); on('res_warp_field'); o.warp = w0 + '>' + w.map(id => c(g, id)).join();

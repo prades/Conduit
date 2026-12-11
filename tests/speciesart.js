@@ -17,6 +17,7 @@ const path = require('path');
 const os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
@@ -57,7 +58,7 @@ function combatTable() {
 }
 
 // The real page in the facility (?cards=all): five followers, one evolved form of each species; the roster's card in view and the squad bar; each species card on the CARDS stage; the enemy card for each race and a boss.
-const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(async function(){
+const SCRIPT = `<script>${FOE}</script><script>window.addEventListener('load', function(){ setTimeout(async function(){
   var out = {}, wait = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
   var $ = function(s){ return document.querySelector(s); }, $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
   var cls = function(el){ return el ? el.className : null; };
@@ -67,7 +68,7 @@ const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(a
   try {
     if (!(typeof facilityPlay !== 'undefined' && facilityPlay)) facilityPlayStart(); await wait(300);
     gameState.running = true; crystalMenuOpen = false; if (typeof classPickerClose === 'function') classPickerClose(); classPickerOpen = false; facilityBlackoutSet(false); if (typeof dialogueClear === 'function') dialogueClear();
-    actors = actors.filter(function(a){ return !(a instanceof Predator); });
+    actors = actors.filter(function(a){ return !(!!a && !!a.isRival); });
     shardCount = 5000; for (var i = followers.length; i < 5; i++) recruitFollower(); partyTick(); await wait(60);
     followers.slice(0, 5).forEach(function(f, i){ var m = FORMS[i]; f.evolved = m[0]; f.element = m[1]; f.role = m[2]; f.level = 12; _applyFollowerLevel(f, true); });
     partyTick(); partyBarRender(true); await wait(60);
@@ -99,7 +100,7 @@ const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(a
     cardsClose(); await wait(40);
     // THE ENEMY CARD: a creature of each race locked, then a boss (an ant, named)
     out.foes = []; var foeAt = async function(race, cl, boss){
-      var a = spawnCreature({ species: race, className: cl, x: player.x + 2.5, y: player.y + 1, level: 3, state: 'idle' }); if (!a) return { race: race, err: 'no creature' };
+      var a = __foe(player.x + 2.5, player.y + 1, { level: 3, exact: true }); if (!a) return { race: race, err: 'no creature' };
       a.team = 'red'; a.health = a.maxHealth = 1e7; a.provoked = false; a.state = 'idle'; if (boss) a.bossName = boss;
       targetSet(a, true); mixToolRender(true); await wait(40);
       var cd = $('#mixTool .mt-foe'), nm = $('#mixTool .mt-foe-name'), row = $('#mixTool .mt-foe-dmg'), r = cd ? cd.getBoundingClientRect() : null, rr = row ? row.getBoundingClientRect() : null, w0 = $('#mixTool .mt-foe-dmg i.wk'), r0 = $('#mixTool .mt-foe-dmg i.rs');
@@ -132,7 +133,7 @@ function measure(w, h) {
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}));
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context);
     const J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
@@ -257,14 +258,14 @@ function measure(w, h) {
     await check('each race\'s row is WEAK and its types in green chips, then RESISTS and its types in grey ones, as §7.3 has them and in the approved short words (SLASH, PIERCE, SHOT, CRUSH, QUAKE, ELEM)', () => {
         same(JSON.stringify(J('DMG_SHORT')), JSON.stringify(SHORT), 'the short words');
         for (const r of RACES) {
-            const h = J(`(function(){ const a = spawnCreature({ species: ${JSON.stringify(r)}, className: "scout" }); const s = mixToolFoeRow(a); if (a) a.dead = true; return s; })()`);
+            const h = J(`(function(){ const a = __foe(crystal.x, crystal.y, { exact: true }); const s = mixToolFoeRow(a); if (a) a.dead = true; return s; })()`);
             same(h, '<span class="mt-foe-dmg"><b class="wk">WEAK</b>' + table[r].weak.map(t => '<i class="wk">' + SHORT[t] + '</i>').join('') + '<b class="rs">RESISTS</b>' + table[r].resist.map(t => '<i class="rs">' + SHORT[t] + '</i>').join('') + (table[r].immune ? '<b class="im">IMMUNE</b>' + table[r].immune.map(t => '<i class="im">' + SHORT[t] + '</i>').join('') : '') + '</span>', r);
         }
         same(J('mixToolFoeRow({ speciesName: "nothing" }) + mixToolFoeRow(null)'), '', 'a creature of no race');
     });
     await check('the card carries its race\'s emblem on its name and the row under its numbers, in its text column; a boss (the Toxic Queen, an ant: js/bosses.js) carries the ant\'s, as §7.3 says ("a boss uses its race\'s row")', () => {
         for (const [r, cl, boss] of RACES.map(r => [r, 'scout', null]).concat([['ant', 'boss', 'THE TOXIC QUEEN']])) {
-            const h = J(`(function(){ const a = spawnCreature({ species: ${JSON.stringify(r)}, className: ${JSON.stringify(cl)} }); a.health = a.maxHealth = 50; ${boss ? 'a.bossName = ' + JSON.stringify(boss) + ';' : ''} const s = mixToolFoeHTML(a, [], false); a.dead = true; return s; })()`);
+            const h = J(`(function(){ const a = __foe(crystal.x, crystal.y, { exact: true }); a.health = a.maxHealth = 50; ${boss ? 'a.bossName = ' + JSON.stringify(boss) + ';' : ''} const s = mixToolFoeHTML(a, [], false); a.dead = true; return s; })()`);
             ok(h.indexOf('<b class="mt-foe-name' + (EMBLEM_RACES.includes(r) ? ' cae-' + r : '') + '">' + (boss || (J(`speciesLabel(${JSON.stringify(r)})`) + ' SCOUT')) + '</b>') > 0, r + (boss ? ' (the boss)' : '') + ': the name ' + (h.match(/<b class="mt-foe-name[^<]*<\/b>/) || [])[0]);
             ok(/<em class="mt-foe-num"><\/em>(<span class="mt-foe-hp"><u><\/u><\/span><span class="mt-foe-bite"><\/span>)?<span class="mt-foe-dmg">.*<\/span>(<\/span>)+<span class="mt-foe-(go|acts)">/.test(h), r + ': the row is not under the numbers, in the text column');   // (then the strip, or at the left the ALL / RUN / ATTACK row: build 2026-11-11m; there the bar and the bite come between, in the card's text column: build 2026-11-11n)
             ok(h.indexOf('<i class="wk">' + SHORT[table[r].weak[0]] + '</i>') > 0, r + ': not its row');

@@ -27,6 +27,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 
 const SRC = {
     config:   fs.readFileSync(path.join(ROOT, 'js/config.js'),    'utf8'),
@@ -49,7 +50,7 @@ function ok(c, m) { if (!c) throw new Error(m); }
 
 async function ready(store) {
     const sandbox = makeBrowserSandbox(store || {});
-    const ctx = vm.createContext(sandbox);
+    const ctx = vm.createContext(sandbox); vm.runInContext(FOE, ctx);
     for (const rel of scriptOrder()) {
         try { vm.runInContext(fs.readFileSync(path.join(ROOT, rel), 'utf8'), ctx, { filename: rel }); }
         catch (e) { /* DOM-heavy init is noisy under stubs */ }
@@ -73,11 +74,11 @@ const SCENE = `(function(){
         if (target && target.isNeutralRecruit) {
             note('recruit by ' + (!source ? 'hazard'
                 : source.isClone ? 'clone'
-                : source instanceof Predator ? 'predator'
+                : (!!source && !!source.isRival) ? 'predator'
                 : source.isFollower ? 'follower' : 'other'));
         }
         if (target && target.isFollower) note('follower');
-        if (target instanceof Predator && target.team !== 'green') note('enemy');
+        if ((!!target && !!target.isRival) && target.team !== 'green') note('enemy');
         return origAD.apply(this, arguments);
     };
     const origHP = hurtPlayer;
@@ -92,7 +93,7 @@ const SCENE = `(function(){
     const r = actors.filter(a => a.isNeutralRecruit && !a.dead)[0];
     if (r) { const c = _fpNearestCell(r.x + 2.5, r.y + 2.5); if (c) { player.x = player.targetX = player.visualX = c[0]; player.y = player.targetY = player.visualY = c[1]; player.fpPath = null; } }
     triggerAlarm('facility', crystal.x, crystal.y);
-    const foe = spawnCreature({ species: 'ant', className: 'striker', x: crystal.x + 1, y: crystal.y + 1, state: 'hunt' });
+    const foe = __foe(crystal.x + 1, crystal.y + 1, { exact: true });
     foe.entryDelay = 0; foe.provoked = true; foe.health = 1e6; foe.maxHealth = 1e6;
     return actors.filter(a => a.isNeutralRecruit && !a.dead).length;
 })()`;
@@ -164,7 +165,7 @@ const SCENE = `(function(){
                         power: 1, stats: { hp: 1e9, attack: 1, specialAttack: 1, will: 20 },
                         currentWill: 20, moveSpeed: 0, update: () => {} };
             actors.push(f); followers.push(f);
-            const foe = spawnCreature({ species: 'ant', className: 'striker', x: __O.x, y: __O.y, state: 'hunt' });
+            const foe = __foe(__O.x, __O.y, { exact: true });
             foe.entryDelay = 0; foe.provoked = true; foe.health = 1e9; foe.maxHealth = 1e9;
             foe.state = 'attack'; foe.currentTarget = f;
             // first the player is away (5 tiles): it mauls the follower; then the player stands on it
@@ -242,7 +243,7 @@ const SCENE = `(function(){
         const r = E.run(`(function(){
             const S = SPECIES['ant'];
             const mk = over => Object.assign(
-                new Predator('striker', Object.assign({}, S.striker, {color:S.color}), 0, 0), over);
+                __foe(0, 0, { exact: true }), over);
             return {
                 bystander: isHostileTarget({ team: 'red', isNeutralRecruit: true }),
                 red:       isHostileTarget({ team: 'red' }),
@@ -276,7 +277,7 @@ const SCENE = `(function(){
             // directly above the predicate that replaced them, so the file that
             // fixed the bug matched the pattern for it.
             const src = raw.split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
-            ok(!/a\.team\s*===?\s*"red"\s*\|\|\s*\(a instanceof Predator/.test(src),
+            ok(!/a\.team\s*===?\s*"red"\s*\|\|\s*\((!!a && !!a.isRival)/.test(src),
                f + ' still spells the hostile test out for itself');
             if (/isHostileTarget\(/.test(raw)) users++;
         }
@@ -348,7 +349,7 @@ const SCENE = `(function(){
 
     check('killing an ordinary enemy counts as a kill, once the sweep has seen the corpse', () => {
         const r = killScene(
-            `const p = spawnCreature({ species: 'ant', className: 'striker', x: __O.x, y: __O.y, state: 'hunt' });
+            `const p = __foe(__O.x, __O.y, { exact: true });
              render();
              p.health = 0; p.dead = true;
              for (let f = 0; f < 5; f++) render();
@@ -370,7 +371,7 @@ const SCENE = `(function(){
         // retaining bodies — for a death animation, say — the flags become
         // load-bearing and this check starts testing them for real.
         const r = killScene(
-            `const p = spawnCreature({ species: 'ant', className: 'striker', x: __O.x, y: __O.y, state: 'hunt' });
+            `const p = __foe(__O.x, __O.y, { exact: true });
              render();
              p.health = 0; p.dead = true;
              let lingered = 0;
@@ -405,7 +406,7 @@ const SCENE = `(function(){
     });
 
     check('chain lightning no longer jumps to your own clone', () => {
-        // One of the four forms was `a.team==="red" || (a instanceof Predator)`
+        // One of the four forms was `a.team==="red" || (!!a && !!a.isRival)`
         // with no clone check, so the electric chain could earth itself on a
         // clone of yours. Unifying closed it.
         // Sliced to the electric physical attack, not a character count: the
@@ -416,7 +417,7 @@ const SCENE = `(function(){
         const end = SRC.elements.indexOf('special(', at);
         const body = SRC.elements.slice(at, end > at ? end : at + 2000);
         ok(/isHostileTarget\(/.test(body), 'the chain does not use the predicate');
-        ok(!/a instanceof Predator\)\)/.test(body), 'the unguarded form is still there');
+        ok(!/(!!a && !!a.isRival)\)\)/.test(body), 'the unguarded form is still there');
     });
 
     // ─────────────────────────────────────────────────────
@@ -475,7 +476,7 @@ const SCENE = `(function(){
             const recruit = { x: player.x + 1, y: player.y, team: 'red', isNeutralRecruit: true, dead: false };
             actors.push(recruit); const [sx, sy] = sc(recruit);
             const a = findEnemyAtScreen(sx, sy);
-            const foe = spawnCreature({ species: 'ant', className: 'scout', x: recruit.x, y: recruit.y });      // a real foe
+            const foe = __foe(recruit.x, recruit.y, { exact: true });      // a real foe
             const b = findEnemyAtScreen(sx, sy);
             return { onlyRecruit: a === null, withFoe: b === foe };
         })()`);

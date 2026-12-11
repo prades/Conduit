@@ -12,6 +12,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
@@ -22,12 +23,12 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}, '?oldsewers')   /* (THE OLD SEWERS, gone from the game since 2026-12-07: THE UNDERGROUND in their place, tests/underground.js; their code is held here with the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */);
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run(`facilityBlackoutSet(false); gameState.running = true; alertActive = false; crystal.health = crystal.maxHealth = 1e7; canvas.width = 1280; canvas.height = 860;
         if (typeof facilitySpawnTick === 'function') facilitySpawnTick = () => {};   // (no arena spawner)
-        actors = actors.filter(a => !(a instanceof Predator));
+        actors = actors.filter(a => !(!!a && !!a.isRival));
         // the sewers' places on the built grid: a cell of each ledge, the bridge, the river, each gated passage, the cistern
         globalThis.__SW = (function () { const F = _fp.F, S = F.byId.get('sewers'), sol = F.solids.filter(s => s.room === 'sewers'), riv = sol.filter(s => s.kind === 'river'), xs = riv.flatMap(s => s.poly.map(q => q[0])), ys = riv.flatMap(s => s.poly.map(q => q[1]));
             const band = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], deck = F.decor.find(d => d.id === 'sewer_bridge').rect, broken = F.decor.find(d => d.id === 'sewer_bridge_broken').rect, gates = sol.filter(s => /gate$/.test(s.kind));

@@ -14,6 +14,7 @@ const path = require('path');
 const os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
@@ -33,14 +34,14 @@ function findChromium() {
 }
 // THE REAL PAGE at game.html?fluxlab: an ant behind the test room's desk; the player's round (a Gunslinger's, from the machine gun: the only weapon since build 2026-11-17at) from three tiles off (stopped at
 // the desk, a spark drawn), from right behind the desk (it hits); the frames drawn with the spark in them, and no errors.
-const SCRIPT = `<script>window.__errs = []; window.addEventListener('error', function(e){ window.__errs.push(String(e.message)); });
+const SCRIPT = `<script>${FOE}</script><script>window.__errs = []; window.addEventListener('error', function(e){ window.__errs.push(String(e.message)); });
 window.addEventListener('load', function(){ setTimeout(function(){
   var out = {}, step = function(n){ for (var i = 0; i < n; i++) render(); };
   try {
     gameState.running = true; if (typeof dialogueClear === 'function') dialogueClear(); step(2);
     var F = _fp.F, T = function(p){ return fluxLabTile(F, p); }, put = function(p){ var t = T(p); player.x = player.targetX = player.visualX = t[0]; player.y = player.targetY = player.visualY = t[1]; player.fpPath = null; };
-    actors = actors.filter(function(a){ return !(a instanceof Predator); }); followers.forEach(function(f){ f.stance = 'hold'; var t = T([1, 11]); f.x = t[0]; f.y = t[1]; });
-    var at = T([11, 8]), ant = spawnCreature({ species: 'ant', className: 'scout', x: at[0], y: at[1], level: 3, state: 'wander' }); ant.x = at[0]; ant.y = at[1]; ant.update = function(){}; ant.health = ant.maxHealth = 5000;
+    actors = actors.filter(function(a){ return !(!!a && !!a.isRival); }); followers.forEach(function(f){ f.stance = 'hold'; var t = T([1, 11]); f.x = t[0]; f.y = t[1]; });
+    var at = T([11, 8]), ant = __foe(at[0], at[1], { level: 3, exact: true }); ant.x = at[0]; ant.y = at[1]; ant.update = function(){}; ant.health = ant.maxHealth = 5000;
     var edge = T([11, 5.5])[1], spark = function(){ return elementEffects.filter(function(e){ return e.type === 'impact' && Math.abs(e.y - edge) < 0.4; }).length; };
     playerClassKey = null; classSet('gunslinger'); classGrant('machinegun'); weaponEquip('machinegun');
     playerAmmo = 20; player.attackCooldown = 0; put([11, 3]); step(1); out.fired = firePlayerShot(ant); var drawn = 0; for (var i = 0; i < 60 && followerProjectiles.length; i++) { step(1); if (spark()) drawn++; }
@@ -64,15 +65,15 @@ function measure(w, h) {
 async function boot(search) {
     const sb = makeBrowserSandbox({}); sb.location.search = (search || '') + ((search || '') ? '&' : '?') + 'oldsewers';   /* (THE OLD SEWERS, for the counts and the sight over their river and gates: gone from the game since 2026-12-07, THE UNDERGROUND in their place; the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */
     const context = vm.createContext(sb);
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run(`gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); facilityBlackoutSet(false); canvas.width = 1280; canvas.height = 860; innerWidth = 1100;
         if (typeof dialogueClear === 'function') dialogueClear(); classPickerOpen = false;
         globalThis.__T = p => fluxLabTile(_fp.F, p);
         globalThis.__put = (x, y) => { player.x = player.targetX = player.visualX = x; player.y = player.targetY = player.visualY = y; player.fpPath = null; };
-        globalThis.__wild = () => { actors = actors.filter(a => !(a instanceof Predator)); followerProjectiles = []; elementEffects.length = 0; _ucolsFrame = -1; };
-        globalThis.__ant = (x, y, sp, cls) => { const e = spawnCreature({ species: sp || 'ant', className: cls || 'scout', x, y, level: 3, state: 'wander' }); e.x = x; e.y = y; e.update = () => {}; e.health = e.maxHealth = 5000; e.spawnProtection = 0; _ucolsFrame = -1; return e; };
+        globalThis.__wild = () => { actors = actors.filter(a => !(!!a && !!a.isRival)); followerProjectiles = []; elementEffects.length = 0; _ucolsFrame = -1; };
+        globalThis.__ant = (x, y, sp, cls) => { const e = __foe(x, y, { level: 3, exact: true }); e.x = x; e.y = y; e.update = () => {}; e.health = e.maxHealth = 5000; e.spawnProtection = 0; _ucolsFrame = -1; return e; };
         globalThis.__bench = () => { const t = __T([1, 11]); followers.forEach(f => { f.stance = 'hold'; f.post = null; f.x = t[0]; f.y = t[1]; }); };   // (the squad out of the way, holding: it neither moves nor fights)
         // a shot's path, a step of a shot's speed at a time, fired at (ox, oy) (its start, unless given): what stops it ('wall', the solid's id, or 'through') and where
         globalThis.__line = (x0, y0, x1, y1, ox, oy) => { if (ox === undefined) { ox = x0; oy = y0; } const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 0.18));

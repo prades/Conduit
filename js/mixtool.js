@@ -129,7 +129,7 @@ function mixToolFoeRow(foe) {
 // The card: the picture, the race's emblem (Part 2: js/cardart.js cardArtRaceEmblemClass) and the kind (SPIDER STRIKER), level · element, the health bar with its numbers, the race's row and the button
 // strip (who goes); what it is in words is the dial's INFO. `fresh`: it has just popped up.
 function mixToolFoeHTML(foe, pool, fresh) {
-    const c = targetCardInfo(foe), img = typeof targetPortraitURL === "function" ? targetPortraitURL(foe) : "", going = mixToolOrdered(foe), emb = typeof cardArtRaceEmblemClass === "function" ? cardArtRaceEmblemClass(foe) : "";
+    const c = targetCardInfo(foe), img = typeof targetPortraitURL === "function" ? targetPortraitURL(foe) : "", going = mixToolOrdered(foe), emb = "";   /* (a race's emblem: the creatures' races went on 2026-12-11) */
     const bat = typeof cardBattleGroupSize === "function" ? cardBattleGroupSize(foe) : 0;   // (the card-battle game: its button starts a battle with it and those near it, how many in all: js/cardbattle.js; the word the agent's)
     const sub = [c.level !== null ? "LV " + c.level : "", c.element].filter(Boolean).join(" \u00b7 "), go = bat ? "BATTLE \u00b7 " + bat : !pool.length ? "NO ONE TO SEND" : going ? "ATTACKING \u00b7 " + going + " OF " + pool.length : "ATTACK \u00b7 " + mixToolTarget(pool);
     if (mixToolCorners()) {   // at the left, over the orders: the trading card (its level and element on its picture), and ALL, RUN and ATTACK flat under it

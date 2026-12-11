@@ -16,6 +16,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
@@ -26,7 +27,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}, '?oldsewers')   /* (THE OLD SEWERS, gone from the game since 2026-12-07: THE UNDERGROUND in their place, tests/underground.js; their code is held here with the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */);
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     // A SEEDED Math.random in the sandbox (the owner, 2026-11-07: "Fix them next"): the Queen's checks drew on unseeded randomness and passed or failed at random on the same code; with a seed every run is the same
@@ -39,7 +40,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         globalThis.__vialBack = () => { const pk = __pk(), d = _fp.F.pickups.find(p => p.id === 'pk_sewer_sample'); pk.taken = false; pk.x = d.at[0]; pk.y = d.at[1]; pk.depth = pk.x + pk.y; invRemove('sewer_sample', invCount('sewer_sample')); };   // (a test's reset: the vial back where it lay, untaken; the game never does this)
         globalThis.__clearSquad = () => { actors = actors.filter(a => !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); };
         // technicians of the elements given, fresh, in the squad, their abilities ready, at the player's side (no creatures: the puzzle alone)
-        globalThis.__fresh = (els) => { actors = actors.filter(a => !(a instanceof Predator) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); floatingTexts.length = 0; techReset(); followerProjectiles = [];
+        globalThis.__fresh = (els) => { actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); floatingTexts.length = 0; techReset(); followerProjectiles = [];
             els.forEach((el, i) => { spawnFollowerAtCrystal(el); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 1e9; f.health = f.maxHealth = 400; f.currentWill = 1e5; f.x = player.x - 1 - 0.3 * i; f.y = player.y + (i ? 0.3 : 0); f.role = 'camper'; });
             partyTick(); techAbilityTick(); followers.forEach(f => f._abReadyAt = frame); return followers.slice(); };
         globalThis.__step = (n) => { for (let i = 0; i < n; i++) { frame++; techAbilityTick(); facilityPickupTick(); for (const a of actors.slice()) if (!a.dead && a.isFollower) updateNPC(a); } };   // (the abilities and the pickups, the squad)
@@ -58,8 +59,8 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         globalThis.__brood = () => facilityCreatures('sewers').filter(a => a.sewerBrood).length;
         globalThis.__plate = () => { facilityDrawObjective(); const c = objectiveCurrent(); return c ? c.title : ''; };   // (the objective's title: what the quest box shows at the top, js/questbox.js; the plate it was is hidden)
         // a world put back as a load does it: a new facility state, the save applied
-        globalThis.__reload = (sv) => { const F = _fp.F; actors = actors.filter(a => !(a instanceof Predator)); facilityTutorialStart(F); invReset(); facilitySaveApply(sv); _fp.tut.script.step = TUT_STEPS.length; _fp.tut.script.doneAt = 3; };
-        globalThis.__freshRecords = () => { const F = _fp.F; actors = actors.filter(a => !(a instanceof Predator)); facilityTutorialStart(F); invReset(); techReset(); _fp.quests = {}; _fp.bosses = {}; _fp.puzzles = {}; _fp.potion = null; _fp.sidequest = null; _fp.broodAt = undefined; bossShots = []; _fp.tut.script.step = TUT_STEPS.length; _fp.tut.script.doneAt = 3; };`);
+        globalThis.__reload = (sv) => { const F = _fp.F; actors = actors.filter(a => !(!!a && !!a.isRival)); facilityTutorialStart(F); invReset(); facilitySaveApply(sv); _fp.tut.script.step = TUT_STEPS.length; _fp.tut.script.doneAt = 3; };
+        globalThis.__freshRecords = () => { const F = _fp.F; actors = actors.filter(a => !(!!a && !!a.isRival)); facilityTutorialStart(F); invReset(); techReset(); _fp.quests = {}; _fp.bosses = {}; _fp.puzzles = {}; _fp.potion = null; _fp.sidequest = null; _fp.broodAt = undefined; bossShots = []; _fp.tut.script.step = TUT_STEPS.length; _fp.tut.script.doneAt = 3; };`);
 
     group('THE PUZZLE: THE WATER SAMPLE (js/puzzles.js; the map, js/facilitymap.js)');
     check('the map (the owner, 2026-11-07: "a little water sample is on the other side of the bank of the river"; "Ice or drill", "Launch over the river", "Pipe shortcut"): the vial lies on the SAMPLE BANK at the south bank\'s west end, four tiles across and five deep, its own stretch of floor (the river, the end wall and a rock fall drilled from the south ledge); the launcher site on the north ledge across the river carries the player onto it (no broken edge); the drain pipe runs from the bank to the north ledge, its ledge end shut; the built map validates; the table names the objects and three solutions', () => {
@@ -212,7 +213,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         const r = J(`(function(){ const o = {}; const m = __st('st_purifier'), b = __boss(), S = __B(), E = __E(), W = E.waves; __putAside(m); S.waveAt = frame + 1; __tick(3); const w = facilityCreatures('sewers').filter(a => a.bossWave);
             o.wave = [w.length, w.every(a => a.className === 'nymph' && a.element === 'toxic' && a.level >= spawnWhat(W).levels[0] && a.level <= spawnWhat(W).levels[1] && a.sewerBrood && a.provoked && a.homeRoom === 'sewers'), w.every(a => a.currentTarget === player), w.every(a => Math.hypot(a.x - b.x, a.y - b.y) <= W.near[1] + 1), S.waveAt - frame >= W.every - 4, S.waves, floatingTexts.some(t => new RegExp('CALLS HER BROOD — ' + W.n + ' TOXIC NYMPHS').test(t.text)), unitTypeLabel(w[0])];
             player.invuln = 0; const h0 = health; let k = 0; for (; k < 900 && health === h0; k++) __tick(1); o.bitten = [h0 - health, k < 900, playerPoisoned(), playerPoisonLeft() > PLAYER_POISON.frames - 8, floatingTexts.some(t => /POISONED/.test(t.text))];
-            const t = spawnCreature({ species: 'beetle', className: 'tank', x: player.x + 1, y: player.y, level: 3, state: 'wander' }); t.fpCreature = true; t.homeRoom = 'sewers'; t.element = null; t.health = t.maxHealth = 1e6; t.spawnProtection = 0; const src = { x: player.x, y: player.y, isPlayer: true }; applyDamage(t, 100, src); const weak = 1e6 - t.health; t.health = 1e6;
+            const t = __foe(player.x + 1, player.y, { level: 3, exact: true }); t.fpCreature = true; t.homeRoom = 'sewers'; t.element = null; t.health = t.maxHealth = 1e6; t.spawnProtection = 0; const src = { x: player.x, y: player.y, isPlayer: true }; applyDamage(t, 100, src); const weak = 1e6 - t.health; t.health = 1e6;
             const away = _fpNearestCell(__lair()[0] - 20, __lair()[1]); __put(away[0], away[1]); __tick(PLAYER_POISON.frames + 5); o.wornOff = playerPoisoned(); applyDamage(t, 100, { x: player.x, y: player.y, isPlayer: true }); const full = 1e6 - t.health; o.weak = Math.round(weak / full * 100) / 100; t.dead = true; t.deathProcessed = true; actors = actors.filter(a => a !== t);
             __putAside(m); applyDamage(b, 1, player); __tick(2); o.wokeAgain = [S.state, b.bossRooted]; S.waveAt = frame + 30; b.health = Math.floor(b.maxHealth * E.frantic.at) - 1; __tick(2); o.frantic = [S.frantic, b.bossFrantic, b.bossRooted, S.waveAt, Math.round(b.baseMoveSpeed / b._bossPace), floatingTexts.some(t => /IS FRANTIC — SHE LEAVES THE CONSOLE/.test(t.text))];
             const n0 = facilityCreatures('sewers').filter(a => a.bossWave).length; __tick(W.every + 100); o.noMoreWaves = [facilityCreatures('sewers').filter(a => a.bossWave).length <= n0, S.waves, S.waveAt]; b.health = Math.floor(b.maxHealth * 0.3); __tick(2); o.once = S.frantic; return o; })()`);
@@ -292,7 +293,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             const m = __st('st_purifier'), T = QUEST_PURIFY.trio, M = bossMount(__E()); __near(m); const r1 = stationUse(m); o.start = [r1.ok, !!_fp.channel, __B().state, !!__boss(), __Q().bossStartedAt, questObjective().hint];
             __tick(T.at - 4); o.early = [__prog(), questTrioAlive().length, __Q().trioAt];
             __tick(8); const A = questTrioAlive(); o.came = [__Q().trioAt > 0, floatingTexts.some(t => /THREE TOXIC ANTS COME UP OUT OF THE DAM — A TANK, A STRIKER AND A WORKER/.test(t.text))];
-            o.three = A.map(a => { const ref = spawnCreature({ species: 'ant', className: a.className, x: a.x, y: a.y, level: T.level, state: 'wander' }), k = [a.dimensions.width / ref.dimensions.width, a.maxHealth / ref.maxHealth]; ref.dead = true; ref.deathProcessed = true; actors = actors.filter(q => q !== ref);
+            o.three = A.map(a => { const ref = __foe(a.x, a.y, { level: T.level, exact: true }), k = [a.dimensions.width / ref.dimensions.width, a.maxHealth / ref.maxHealth]; ref.dead = true; ref.deathProcessed = true; actors = actors.filter(q => q !== ref);
                 return [a.className, a.speciesName, a.element, a.level, Math.round(k[0] * 100) / 100, Math.round(k[1] * 10) / 10, a.health === a.maxHealth, a.questTrio, a.poisonsFollowers, a.provoked, a.currentTarget === player || a._prey === player, partyRoomAt(a.x, a.y), Math.hypot(a.x - M.x, a.y - M.y) <= T.near[1] + 0.5, _pComp(a.x, a.y) === _pComp(player.x, player.y), !a.sewerBrood].join(); }).sort();
             const p1 = __prog(); __tick(60); o.held = [__prog() - p1, !!_fp.channel, questMountBlocked(), questObjective().hint, __B().state, !!__boss()]; return o; })()`);
         same(r.nobody.join(), 'idle,false', 'the queen is there before the install'); same(r.start.join('|'), 'true|true|idle|false|0|STAY AT THE CONSOLE UNTIL THE MODULE IS IN: WALKING AWAY STOPS IT, AND IT STARTS AGAIN.', 'the install\'s start: ' + r.start.join('|'));

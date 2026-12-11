@@ -15,6 +15,7 @@ const path = require('path');
 const os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
@@ -34,7 +35,7 @@ function findChromium() {
 }
 
 // The real page, in the facility: the squad of three, one follower selected (its card is lit; there is no chip), a creature locked on (the enemy card); on a phone the battle tool is shut (its chip) and then open (its panel). Every piece's rectangle.
-const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(async function(){
+const SCRIPT = `<script>${FOE}</script><script>window.addEventListener('load', function(){ setTimeout(async function(){
   var out = {}, wait = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }, $ = function(s){ return document.querySelector(s); }, $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
   var st = document.createElement('style'); st.textContent = '#mixTool, #mixTool *, #squadBar, #squadBar *, #squadFly, #squadFly *, #selChip, #selChip * { transition: none !important; animation: none !important }'; document.head.appendChild(st);
   var rect = function(s){ var e = $(s); if (!e) return null; var cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden') return null; var b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 ? [Math.round(b.left), Math.round(b.top), Math.round(b.right), Math.round(b.bottom)] : null; };
@@ -50,7 +51,7 @@ const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(a
     out.size = { w: innerWidth, h: innerHeight, wide: mixToolWide() };
     // one selected (the squad bar lights its card, and nothing else says how many); one creature locked on: the enemy card
     selectedUnits.clear(); selectedUnits.add(followers[0]); squadMode = 'selected'; partyTick();
-    actors = actors.filter(function(a){ return !(a instanceof Predator); }); var e = spawnCreature({ species: 'beetle', className: 'tank' }); e.x = player.x + 3; e.y = player.y + 1; e.state = 'wander'; e.provoked = false; e.moveSpeed = 0; e.baseMoveSpeed = 0;
+    actors = actors.filter(function(a){ return !(!!a && !!a.isRival); }); var e = __foe(crystal.x, crystal.y, { exact: true }); e.x = player.x + 3; e.y = player.y + 1; e.state = 'wander'; e.provoked = false; e.moveSpeed = 0; e.baseMoveSpeed = 0;
     targetSet(e, true); mixToolRender(true); frameNow(); await wait(60);
     // a tablet: the picked member's card is open, in the squad's corner (since build 2026-11-10c the stack and the tool's orders give way to it); then put away, the member still picked: the stack and the orders are back
     var vis = function(s){ var el = $(s); return el ? getComputedStyle(el).visibility : null; };

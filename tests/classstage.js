@@ -8,6 +8,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
@@ -18,13 +19,13 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}));
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run(`facilityBlackoutSet(false); gameState.running = true; alertActive = false; crystal.health = crystal.maxHealth = 1e7; _fp.items = _fp.items.filter(i => !(i.fp === 'prop' && i.kind === 'sentry'));   // (no sentries; a Crystal that cannot fall)
         if (typeof facilitySpawnTick === 'function') facilitySpawnTick = () => {};   // (no arena spawner: the only creatures are the ones a check makes)
         globalThis.__frames = n => { for (let i = 0; i < n; i++) render(); };
-        globalThis.__clear = () => { actors = actors.filter(a => !(a instanceof Predator) && !a.isClone && !a.isNeutralRecruit); for (const f of followers) { f.x = crystal.x - 30; f.y = crystal.y; f.stance = 'hold'; f.job = { type: 'move', target: { x: f.x, y: f.y } }; }
+        globalThis.__clear = () => { actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isNeutralRecruit); for (const f of followers) { f.x = crystal.x - 30; f.y = crystal.y; f.stance = 'hold'; f.job = { type: 'move', target: { x: f.x, y: f.y } }; }
             respawnQueue.length = 0; floatingTexts.length = 0; followerProjectiles.length = 0; mutatorReset(); playerAttackMode = false; gunHold = null; playerLockTarget = null; player.attackCooldown = 0; health = PLAYER_HITS; player.invuln = 0; player.fpPath = null; };
         // the tutorial is over and the class is chosen (through the picker's own classChoose): the stage begins
         globalThis.__stage = cls => { __clear(); invReset(); playerClassKey = null; classPerks = new Set(); weaponReset(); technoReset(); serumReset(); dnaApply({}); for (const id of Object.keys(_fp.relays)) _fp.relays[id].online = false; _fp.channel = null;
@@ -62,7 +63,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             __at(__st('weapon_locker')); const L = stationUse(__st('weapon_locker')); __frames(2); o.gun = [L.ok, playerWeapon]; step();
             __at(__st('cctv')); const C = stationUse(__st('cctv')); __frames(2); o.cctv = [C.ok, _fp.cctvUntil > frame]; step();
             const F = invUse('flare'); __frames(2); o.flare = [!!(F && F.ok !== false), _fp.tut.sources.some(s => s.what === 'flare')]; step();
-            for (let i = 0; i < 3; i++) { const e = spawnCreature({ species: 'ant', className: 'scout', level: 3, x: player.x + 2 + i, y: player.y, state: 'wander' }); applyDamage(e, 1e6, { x: player.x, y: player.y, team: 'green' }); __frames(2); step(); }
+            for (let i = 0; i < 3; i++) { const e = __foe(player.x + 2 + i, player.y, { level: 3, exact: true }); applyDamage(e, 1e6, { x: player.x, y: player.y, team: 'green' }); __frames(2); step(); }
             o.plate = __plate(); o.key = S.objKey; o.closing = __saidLine(/GAMBLER STAGE COMPLETE/); return o; })()`);
         same(r.gun.join(), 'true,machinegun', 'the locker'); same(r.cctv.join(), 'true,true', 'the console'); same(r.flare.join(), 'true,true', 'the flare');
         same(r.steps.join(), '1,2,3,3,3,4', 'the steps after each'); ok(/RANK/.test(r.plate), 'the closing plate: ' + r.plate); same(r.closing, true, 'no closing line');
@@ -105,7 +106,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
     check('what is counted: a flare lit, a clone grown, an upgrade bought, a serum splashed, each by the code that does it; no strike and no arc is (the lash and the gauntlet went in build 2026-11-17at), and a round from the machine gun counts nothing', () => {
         const r = J(`(function(){ const S = __stage('gunslinger'), o = {}; classGrant('machinegun'); weaponEquip('machinegun'); playerAmmo = PLAYER_AMMO_MAX; __frames(2);
-            const e = spawnCreature({ species: 'ant', className: 'scout', level: 3, x: player.x + 2, y: player.y, state: 'wander' }); e.update = () => {}; e.health = e.maxHealth = 1e6; playerAttackMode = true;
+            const e = __foe(player.x + 2, player.y, { level: 3, exact: true }); e.update = () => {}; e.health = e.maxHealth = 1e6; playerAttackMode = true;
             const t0 = JSON.stringify(S.tally), a0 = playerAmmo; o.shot = firePlayerShot(e); __frames(20); o.round = [a0 - playerAmmo, e.health < e.maxHealth, JSON.stringify(S.tally) === t0]; e.dead = true; __frames(1);
             invUse('flare'); o.flare = tutCount('flare');
             __stage('mutator'); dnaApply({ ant_scout: 12 }); shardCount = 999; executeClone(getCloneOptions().find(x => x.key === 'ant_scout')); o.clone = tutCount('clone'); const cl = mutatorClone();

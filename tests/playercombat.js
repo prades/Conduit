@@ -5,6 +5,7 @@
 //   WHERE FROM   a kill sometimes drops one (never a test boss); three spots in the facility, on its floor, back three minutes after one is taken, not saved as taken; its own model on the floor
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
@@ -15,12 +16,12 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}));
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run(`facilityBlackoutSet(false); gameState.running = true; canvas.width = 1280; canvas.height = 860; innerWidth = 1100; _fp.tut.script.step = TUT_STEPS.length; _fp.tut.script.doneAt = 3;
         globalThis.__put = (x, y) => { player.x = player.targetX = player.visualX = x; player.y = player.targetY = player.visualY = y; player.fpPath = null; };
-        globalThis.__calm = () => { actors = actors.filter(a => !(a instanceof Predator)); };
+        globalThis.__calm = () => { actors = actors.filter(a => !(!!a && !!a.isRival)); };
         globalThis.__run = (n) => { for (let i = 0; i < n; i++) { frame++; if (player.invuln > 0) player.invuln--; playerCombatTick(); } };
         const C = _fp.F.byId.get('crystal_chamber').bb; __put((C[0] + C[2]) / 2, (C[1] + C[3]) / 2 + 2); __calm();`);
 
@@ -34,7 +35,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     check('a hit starts the wait again; so does a creature coming near (in sight): no bar comes back while one is about', () => {
         const r = J(`(function(){ const o = {}; __calm(); health = 2; player.lastHitAt = 0; player._pcSafe = undefined; player.invuln = 0; __run(PLAYER_COMBAT.refill.after - 50);
             hurtPlayer(1, 0, null); o.afterHit = health; __run(PLAYER_COMBAT.refill.after - 10); o.waited = health; __run(20); o.back = health;
-            health = 1; const p = spawnCreature({ species: 'ant', className: 'worker', x: player.x + 2, y: player.y, level: 2 }); p.provoked = false; p.state = 'idle'; p.speed = 0;
+            health = 1; const p = __foe(player.x + 2, player.y, { level: 2, exact: true }); p.provoked = false; p.state = 'idle'; p.speed = 0;
             __run(PLAYER_COMBAT.refill.after * 2); o.nearby = health; o.near = !!facilityEnemyNear(); __calm(); __run(PLAYER_COMBAT.refill.after + 20); o.gone = health; return o; })()`);
         same(r.afterHit, 1, 'the hit took a bar'); same(r.waited, 1, 'a bar came back before 10 s after the hit'); same(r.back, 2, 'no bar 10 s after the hit');
         same(r.near, true, 'the creature beside you is not near'); same(r.nearby, 1, 'a bar came back with a creature beside you'); same(r.gone, 2, 'no bar once it was gone');
@@ -57,14 +58,6 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
 
     group('WHERE KITS COME FROM');
-    check('a kill sometimes drops one where it fell (a pickup that is gone after a while, as the scrap); never a test boss\'s', () => {
-        const r = J(`(function(){ const o = {}, keep = Math.random, A = _fp.F.byId.get('arena').bb, at = { x: (A[0] + A[2]) / 2, y: (A[1] + A[3]) / 2 };
-            const p = spawnCreature({ species: 'ant', className: 'scout', x: at.x, y: at.y, level: 2 }); const before = _fp.items.length;
-            try { Math.random = () => 0.01; const it = playerKitDrop(p); o.drop = it ? [it.items[0][0], it.temp, it.expires - frame] : null; Math.random = () => 0.99; o.none = playerKitDrop(p); p.noReward = true; Math.random = () => 0.01; o.boss = playerKitDrop(p); } finally { Math.random = keep; }
-            o.chance = PLAYER_COMBAT.drop.chance; o.hooked = /playerKitDrop\\(predator\\)/.test(onPredatorDeath.toString()); __calm(); return o; })()`);
-        same(JSON.stringify(r.drop), JSON.stringify(['repair_kit', true, J('PLAYER_COMBAT.drop.life')]), 'the drop'); same(r.none, null, 'a drop above the chance'); same(r.boss, null, 'a test boss dropped one');
-        ok(r.chance > 0 && r.chance < 0.25, 'the chance is not "sometimes": ' + r.chance); same(r.hooked, true, 'a creature\'s death does not ask');
-    });
     check('two spots in the facility, in the arena (a third on the old Sewers\' north ledge went with them, 2026-12-07: THE UNDERGROUND in their place), each on its room\'s floor; taken, a spot fills again three minutes later; a save does not keep it taken', () => {
         const r = J(`(function(){ const spots = _fp.items.filter(i => i.fp === 'pickup' && i.items.some(q => q[0] === 'repair_kit') && !i.temp), o = {};
             o.spots = spots.map(i => i.id + ':' + (facilityRoomAt(i.x, i.y, _fp.F) || {}).id + ':' + facilityWalkable(i.x, i.y, _fp.F) + ':' + i.respawn).join();
@@ -98,11 +91,11 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     group('STUN DIVE: the button, then a creature (step 2)');
     check('armed, a creature within reach and in sight: you swoop to its side (nothing hits you on the way) and it is stunned; then the button rests; too far, or resting: refused', () => {
         const r = J(`(function(){ const o = {}; __calm(); _pcDiveReady = 0; _pcDive = null; const A = _fp.F.byId.get('arena').bb, cx = (A[0] + A[2]) / 2, cy = (A[1] + A[3]) / 2; __put(cx, cy);
-            const foe = spawnCreature({ species: 'ant', className: 'worker', x: cx + 3, y: cy, level: 2 }); foe.speed = 0; foe.stunned = 0;
+            const foe = __foe(cx + 3, cy, { level: 2, exact: true }); foe.speed = 0; foe.stunned = 0;
             o.armed = playerDiveArm(); const res = playerDiveAt(foe); o.ok = res.ok; o.safe = player.invuln >= PLAYER_COMBAT.dive.frames; o.disarmed = playerDiveArmed;
             for (let i = 0; i < PLAYER_COMBAT.dive.frames + 2; i++) { frame++; playerCombatTick(); }
             o.beside = +Math.hypot(foe.x - player.x, foe.y - player.y).toFixed(2); o.stunned = foe.stunned > 0; o.resting = playerDiveAt(foe).why; o.arm = playerDiveArm();
-            _pcDiveReady = 0; const far = spawnCreature({ species: 'ant', className: 'worker', x: player.x + PLAYER_COMBAT.dive.reach + 2, y: player.y, level: 2 }); far.speed = 0; o.far = playerDiveAt(far).why; __calm(); return o; })()`);
+            _pcDiveReady = 0; const far = __foe(player.x + PLAYER_COMBAT.dive.reach + 2, player.y, { level: 2, exact: true }); far.speed = 0; o.far = playerDiveAt(far).why; __calm(); return o; })()`);
         same(r.armed, true, 'armed'); same(r.ok, true, 'the dive'); same(r.safe, true, 'something can hit you on the way'); same(r.disarmed, false, 'still armed after the dive');
         ok(Math.abs(r.beside - J('PLAYER_COMBAT.dive.stop')) < 0.2, 'not at its side: ' + r.beside); same(r.stunned, true, 'not stunned'); same(r.resting, 'RESTING', 'dived again at once'); same(r.arm, false, 'armed while resting'); same(r.far, 'TOO FAR', 'dived too far');
     });
@@ -125,7 +118,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 
     check('a huge body (THE ANT QUEEN\'s bodyR) is in reach when its edge is, and you stop outside it, not in it', () => {
         const r = J(`(function(){ const o = {}; __calm(); _pcDiveReady = 0; _pcDive = null; const A = _fp.F.byId.get('arena').bb, cx = (A[0] + A[2]) / 2, cy = (A[1] + A[3]) / 2; __put(cx, cy);
-            const big = spawnCreature({ species: 'ant', className: 'worker', x: cx + 4, y: cy, level: 2 }); big.speed = 0; big.bodyR = 1.5;
+            const big = __foe(cx + 4, cy, { level: 2, exact: true }); big.speed = 0; big.bodyR = 1.5;
             o.ok = playerDiveAt(big).ok; for (let i = 0; i < PLAYER_COMBAT.dive.frames + 2; i++) { frame++; playerCombatTick(); }
             o.gap = +Math.hypot(big.x - player.x, big.y - player.y).toFixed(2); _pcDiveReady = 0; __put(cx, cy);
             big.x = cx + PLAYER_COMBAT.dive.reach + 1; o.edge = playerDiveAt(big).ok; _pcDive = null; __calm(); return o; })()`);

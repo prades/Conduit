@@ -42,6 +42,7 @@
 // What no test here can say: how it looks to the owner, or how fast it is on an iPad.
 const fs = require('fs'), path = require('path'), os = require('os'), crypto = require('crypto');
 const { execFileSync } = require('child_process');
+const { FOE } = require('./testfoe.js');
 const ROOT = path.join(__dirname, '..');
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
@@ -94,7 +95,7 @@ function realPage(query, post, pre) { const r = onePage(query, post, pre); retur
 function onePage(query, post, pre) {
     const bin = findChromium(); if (!bin) return null;
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'v3-')), file = path.join(dir, 'game.html'), prof = path.join(dir, 'profile');
-    let html = rd('game.html').replace(/<head>/i, '<head><base href="file://' + ROOT + '/">').replace(/<\/body>/i, () => '<script>' + post + '</script></body>');
+    let html = rd('game.html').replace(/<head>/i, '<head><base href="file://' + ROOT + '/">').replace(/<\/body>/i, () => '<script>' + FOE + '</script><script>' + post + '</script></body>');
     if (pre) html = html.replace(/<script src="js\/init\.js/, () => '<script>' + pre + '</script><script src="js/init.js');
     fs.writeFileSync(file, html); let dom = '';
     try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--allow-file-access-from-files', '--user-data-dir=' + prof, '--window-size=1180,820', '--virtual-time-budget=60000', '--dump-dom', 'file://' + file + '?' + query], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 480000, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = String(e.stdout || ''); }   /* (six minutes for a hung browser: in a full run, four suites at a time, the page took over four on 2026-11-16) */
@@ -183,12 +184,12 @@ const ON = realPage('dev&engine=3d&oldsewers', RUN(SETUP + `var V = VIEW3D.view,
     var b = V.core.scene.children.filter(function (o) { return o.visible && o.userData && o.userData.form; }).map(function (o) { return Math.abs(o.position.y - h / 73.48469228349533) < 1e-3 && Math.abs(o.position.x - player.visualX) < 1e-6 ? 1 : 0; }).reduce(function (a, v) { return a + v; }, 0);
     return { id: id, showing: VIEW3D.showing, err: worst, cam: _fpCam, h: h, cube: V.has(player) ? b : -1 }; });
   // the bodies
-  put(13, 19); step(2); actors = actors.filter(function (a) { return !(a instanceof Predator); });
-  var ant = spawnCreature({ species: 'ant', className: 'striker', x: 11, y: 18, level: 4 }); ant.x = 11; ant.y = 18; ant.update = function () {}; ant.spawnProtection = 0;
-  var bee = spawnCreature({ species: 'beetle', x: 11, y: 21, level: 4 }); bee.x = 11; bee.y = 21; bee.update = function () {}; bee.spawnProtection = 0;
+  put(13, 19); step(2); actors = actors.filter(function (a) { return !(!!a && !!a.isRival); });
+  var ant = __foe(11, 18, { level: 4, exact: true }); ant.x = 11; ant.y = 18; ant.update = function () {}; ant.spawnProtection = 0;
+  var bee = __foe(11, 21, { level: 4, exact: true }); bee.x = 11; bee.y = 21; bee.update = function () {}; bee.spawnProtection = 0;
   // YOUR CLONE (the owner, 2026-11-23: "C teal mint"): an ant scout clone, beside an enemy ant scout; its body the view's, tinted teal with teal eyes, the enemy's not
   var cln = makeClone('ant', 'scout', 12, 19, 'wander', { level: 4, xp: 0 }); cln.update = function () {}; cln.spawnProtection = 0;
-  var foeS = spawnCreature({ species: 'ant', className: 'scout', x: 12, y: 20, level: 4 }); foeS.x = 12; foeS.y = 20; foeS.update = function () {}; foeS.spawnProtection = 0;
+  var foeS = __foe(12, 20, { level: 4, exact: true }); foeS.x = 12; foeS.y = 20; foeS.update = function () {}; foeS.spawnProtection = 0;
   // a body's look: its armour's colours (each vertex's, averaged over the pose shown) and its eyes' colour (its glowing parts)
   var lookOf = function (u) { var h = V.bodyOf(u); if (!h) return null; var r = 0, g = 0, b = 0, n = 0, eyes = [];
     h.traverse(function (o) { if (!o.isMesh || !o.visible) return; for (var q = o; q && q !== h; q = q.parent) if (!q.visible) return; var m = [].concat(o.material)[0], c = o.geometry.attributes.color;
@@ -325,7 +326,7 @@ group('STAGE 5, THE ATTACKS IN 3D (the owner, 2026-11-18: "I need to begin work 
 const ATK = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.attacks; gfxLow = false; _fp.gfxSaved = 'high'; put(13, 19); step(3);   // (HIGH graphics held: a slow test browser would set LOW by itself, js/propsprites.js)
   var m = followers[0]; if (!m) { spawnFollowerAtCrystal('ice'); m = followers[followers.length - 1]; }
   m.element = 'ice'; m.role = 'brawler'; m.evolved = 'maw'; m._moltAt = -9999; m.level = 20; _applyFollowerLevel(m, true); if (typeof energyFill === 'function') energyFill(m); m.x = 14; m.y = 19.5; m.returningToCrystal = false; m.update = function () {}; m.currentWill = 999;
-  var ant = spawnCreature({ species: 'ant', className: 'scout' }); ant.x = 15.1; ant.y = 19.5; ant.update = function () {}; ant.health = ant.maxHealth = 1e6; ant.spawnProtection = 0;
+  var ant = __foe(crystal.x, crystal.y, { exact: true }); ant.x = 15.1; ant.y = 19.5; ant.update = function () {}; ant.health = ant.maxHealth = 1e6; ant.spawnProtection = 0;
   var stop = function (u) { u.update = function () {}; }; actors.forEach(function (u) { if (u !== player) stop(u); }); step(3);
   out.types = A.types(); out.hasMaw = V.has(m);
   var snap = function () { var keep = function (o) { var r = {}; Object.keys(o).forEach(function (k) { var v = o[k]; if (/^_(evo|hd)/.test(k)) return; if (v === null || typeof v !== 'object' && typeof v !== 'function') r[k] = v; }); return r; };
@@ -386,8 +387,8 @@ const FIRE = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.a
   var mk = function (ev, role, x) { spawnFollowerAtCrystal('fire'); var f = followers[followers.length - 1]; f.element = 'fire'; f.role = role; f.evolved = ev; f._moltAt = -9999; f.level = 20; _applyFollowerLevel(f, true); if (typeof energyFill === 'function') energyFill(f);
     f.x = x; f.y = 19.5; f.returningToCrystal = false; f.update = function () {}; f.currentWill = 999; return f; };
   var q = mk('quillstone', 'brawler', 13.2), h = mk('embercowl', 'sniper', 12.4), t = mk('thermite', 'camper', 13.6); t.y = 18.6;
-  var ant = spawnCreature({ species: 'ant', className: 'scout' }); ant.x = 14.4; ant.y = 19.5; ant.health = ant.maxHealth = 1e6; ant.spawnProtection = 0;
-  var ant2 = spawnCreature({ species: 'ant', className: 'scout' }); ant2.x = 15.4; ant2.y = 18.9; ant2.health = ant2.maxHealth = 1e6; ant2.spawnProtection = 0;
+  var ant = __foe(crystal.x, crystal.y, { exact: true }); ant.x = 14.4; ant.y = 19.5; ant.health = ant.maxHealth = 1e6; ant.spawnProtection = 0;
+  var ant2 = __foe(crystal.x, crystal.y, { exact: true }); ant2.x = 15.4; ant2.y = 18.9; ant2.health = ant2.maxHealth = 1e6; ant2.spawnProtection = 0;
   actors.forEach(function (u) { if (u !== player) u.update = function () {}; }); step(3);
   out.types = A.types(); out.bodies = [V.has(q), V.has(h), V.has(t)];
   var snap = function () { var keep = function (o) { var r = {}; Object.keys(o).forEach(function (k) { var v = o[k]; if (/^_(evo|hd)/.test(k)) return; if (v === null || typeof v !== 'object' && typeof v !== 'function') r[k] = v; }); return r; };
@@ -460,8 +461,8 @@ const ICE = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.at
   var mk = function (ev, role, x) { spawnFollowerAtCrystal('ice'); var f = followers[followers.length - 1]; f.element = 'ice'; f.role = role; f.evolved = ev; f._moltAt = -9999; f.level = 20; _applyFollowerLevel(f, true); if (typeof energyFill === 'function') energyFill(f);
     f.x = x; f.y = 19.5; f.returningToCrystal = false; f.update = function () {}; f.currentWill = 999; return f; };
   var g = mk('igloo', 'camper', 13.4), r = mk('rimestar', 'sniper', 12.4); r.y = 18.6;
-  var ant = spawnCreature({ species: 'ant', className: 'scout' }); ant.x = 14.5; ant.y = 19.5; ant.health = ant.maxHealth = 1e6; ant.spawnProtection = 0;
-  var ant2 = spawnCreature({ species: 'ant', className: 'scout' }); ant2.x = 15.6; ant2.y = 19.0; ant2.health = ant2.maxHealth = 1e6; ant2.spawnProtection = 0;
+  var ant = __foe(crystal.x, crystal.y, { exact: true }); ant.x = 14.5; ant.y = 19.5; ant.health = ant.maxHealth = 1e6; ant.spawnProtection = 0;
+  var ant2 = __foe(crystal.x, crystal.y, { exact: true }); ant2.x = 15.6; ant2.y = 19.0; ant2.health = ant2.maxHealth = 1e6; ant2.spawnProtection = 0;
   actors.forEach(function (u) { if (u !== player) u.update = function () {}; }); step(3);
   out.types = A.types(); out.bodies = [V.has(g), V.has(r)];
   var snap = function () { var keep = function (o) { var q = {}; Object.keys(o).forEach(function (k) { var v = o[k]; if (/^_(evo|hd)/.test(k)) return; if (v === null || typeof v !== 'object' && typeof v !== 'function') q[k] = v; }); return q; };
@@ -520,9 +521,9 @@ const ELEC = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.a
   var mk = function (ev, role, x, y) { spawnFollowerAtCrystal('electric'); var f = followers[followers.length - 1]; f.element = 'electric'; f.role = role; f.evolved = ev; f._moltAt = -9999; f.level = 20; _applyFollowerLevel(f, true); if (typeof energyFill === 'function') energyFill(f);
     f.x = x; f.y = y; f.returningToCrystal = false; f.update = function () {}; f.currentWill = 999; f.attackCooldown = 1e6; return f; };   // (attackCooldown: no everyday hit of its own; each attack here is fired by the test)
   var th = mk('thunderhead', 'sniper', 12.0, 18.6), sk = mk('electroskink', 'brawler', 13.0, 20.3), o = mk('staticorb', 'brawler', 13.4, 19.5), hv = mk('hovershell', 'camper', 12.6, 19.4);
-  var ant = spawnCreature({ species: 'ant', className: 'scout' }); ant.x = 14.5; ant.y = 19.5; ant.health = ant.maxHealth = 1e6; ant.spawnProtection = 0;
-  var ant2 = spawnCreature({ species: 'ant', className: 'scout' }); ant2.x = 15.5; ant2.y = 19.0; ant2.health = ant2.maxHealth = 1e6; ant2.spawnProtection = 0;
-  var ant3 = spawnCreature({ species: 'ant', className: 'scout' }); ant3.x = 15.3; ant3.y = 20.2; ant3.health = ant3.maxHealth = 1e6; ant3.spawnProtection = 0;
+  var ant = __foe(crystal.x, crystal.y, { exact: true }); ant.x = 14.5; ant.y = 19.5; ant.health = ant.maxHealth = 1e6; ant.spawnProtection = 0;
+  var ant2 = __foe(crystal.x, crystal.y, { exact: true }); ant2.x = 15.5; ant2.y = 19.0; ant2.health = ant2.maxHealth = 1e6; ant2.spawnProtection = 0;
+  var ant3 = __foe(crystal.x, crystal.y, { exact: true }); ant3.x = 15.3; ant3.y = 20.2; ant3.health = ant3.maxHealth = 1e6; ant3.spawnProtection = 0;
   actors.forEach(function (u) { if (u !== player) u.update = function () {}; }); step(3);
   var ants = function () { ant.x = 14.5; ant.y = 19.5; ant2.x = 15.5; ant2.y = 19.0; ant3.x = 15.3; ant3.y = 20.2; [ant, ant2, ant3].forEach(function (a) { a.kbVX = a.kbVY = 0; a.stunned = 0; }); [th, sk, o, hv].forEach(function (f) { f.attackCooldown = 1e6; }); };
   out.types = A.types(); out.bodies = [V.has(th), V.has(sk), V.has(o), V.has(hv)];
@@ -607,9 +608,9 @@ const TOX = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.at
   var mk = function (ev, role, x, y) { spawnFollowerAtCrystal('toxic'); var f = followers[followers.length - 1]; f.element = 'toxic'; f.role = role; f.evolved = ev; f._moltAt = -9999; f.level = 20; _applyFollowerLevel(f, true); if (typeof energyFill === 'function') energyFill(f);
     f.x = x; f.y = y; f.returningToCrystal = false; f.update = function () {}; f.currentWill = 999; f.attackCooldown = 1e6; return f; };
   var sp = mk('blightspider', 'camper', 12.6, 19.4), se = mk('seeper', 'brawler', 13.4, 19.5), ro = mk('rotshard', 'sniper', 12.0, 18.6);
-  var ant = spawnCreature({ species: 'ant', className: 'scout' }); ant.x = 14.5; ant.y = 19.5; ant.health = ant.maxHealth = 1e6; ant.spawnProtection = 0;
-  var ant2 = spawnCreature({ species: 'ant', className: 'scout' }); ant2.x = 15.5; ant2.y = 19.0; ant2.health = ant2.maxHealth = 1e6; ant2.spawnProtection = 0;
-  var ant3 = spawnCreature({ species: 'ant', className: 'scout' }); ant3.x = 15.3; ant3.y = 20.2; ant3.health = ant3.maxHealth = 1e6; ant3.spawnProtection = 0;
+  var ant = __foe(crystal.x, crystal.y, { exact: true }); ant.x = 14.5; ant.y = 19.5; ant.health = ant.maxHealth = 1e6; ant.spawnProtection = 0;
+  var ant2 = __foe(crystal.x, crystal.y, { exact: true }); ant2.x = 15.5; ant2.y = 19.0; ant2.health = ant2.maxHealth = 1e6; ant2.spawnProtection = 0;
+  var ant3 = __foe(crystal.x, crystal.y, { exact: true }); ant3.x = 15.3; ant3.y = 20.2; ant3.health = ant3.maxHealth = 1e6; ant3.spawnProtection = 0;
   actors.forEach(function (u) { if (u !== player) u.update = function () {}; }); step(3);
   var ants = function () { ant.x = 14.5; ant.y = 19.5; ant2.x = 15.5; ant2.y = 19.0; ant3.x = 15.3; ant3.y = 20.2; [ant, ant2, ant3].forEach(function (a) { a.kbVX = a.kbVY = 0; a.stunned = 0; }); [sp, se, ro].forEach(function (f) { f.attackCooldown = 1e6; f.smokeForm = 0; }); };
   out.types = A.types(); out.bodies = [V.has(sp), V.has(se), V.has(ro)];
@@ -683,9 +684,9 @@ const FLX = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.at
   var mk = function (ev, role, x, y) { spawnFollowerAtCrystal('flux'); var f = followers[followers.length - 1]; f.element = 'flux'; f.role = role; f.evolved = ev; f._moltAt = -9999; f.level = 20; _applyFollowerLevel(f, true); if (typeof energyFill === 'function') energyFill(f);
     f.x = x; f.y = y; f.returningToCrystal = false; f.update = function () {}; f.currentWill = 999; f.attackCooldown = 1e6; return f; };
   var vs = mk('voidstar', 'sniper', 12.0, 18.6), gp = mk('gooproxy', 'camper', 12.6, 19.4), mi = mk('mimic', 'brawler', 13.4, 19.5);
-  var ant = spawnCreature({ species: 'ant', className: 'scout' }); ant.x = 14.5; ant.y = 19.5; ant.health = ant.maxHealth = 1e6; ant.spawnProtection = 0;
-  var ant2 = spawnCreature({ species: 'ant', className: 'scout' }); ant2.x = 15.5; ant2.y = 19.0; ant2.health = ant2.maxHealth = 1e6; ant2.spawnProtection = 0;
-  var ant3 = spawnCreature({ species: 'ant', className: 'scout' }); ant3.x = 15.3; ant3.y = 20.2; ant3.health = ant3.maxHealth = 1e6; ant3.spawnProtection = 0;
+  var ant = __foe(crystal.x, crystal.y, { exact: true }); ant.x = 14.5; ant.y = 19.5; ant.health = ant.maxHealth = 1e6; ant.spawnProtection = 0;
+  var ant2 = __foe(crystal.x, crystal.y, { exact: true }); ant2.x = 15.5; ant2.y = 19.0; ant2.health = ant2.maxHealth = 1e6; ant2.spawnProtection = 0;
+  var ant3 = __foe(crystal.x, crystal.y, { exact: true }); ant3.x = 15.3; ant3.y = 20.2; ant3.health = ant3.maxHealth = 1e6; ant3.spawnProtection = 0;
   actors.forEach(function (u) { if (u !== player) u.update = function () {}; }); step(3);
   var ants = function () { ant.x = 14.5; ant.y = 19.5; ant2.x = 15.5; ant2.y = 19.0; ant3.x = 15.3; ant3.y = 20.2; [ant, ant2, ant3].forEach(function (a) { a.kbVX = a.kbVY = 0; a.stunned = 0; }); [vs, gp, mi].forEach(function (f) { f.attackCooldown = 1e6; f.fluxAura = 0; }); };
   var home = function (u, x, y) { u.x = x; u.y = y; u.state = 'idle'; u._fpPath = null; u._fxHideUntil = 0; };
@@ -756,9 +757,9 @@ const COR = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.at
   var mk = function (ev, role, x, y) { spawnFollowerAtCrystal('core'); var f = followers[followers.length - 1]; f.element = 'core'; f.role = role; f.evolved = ev; f._moltAt = -9999; f.level = 20; _applyFollowerLevel(f, true); if (typeof energyFill === 'function') energyFill(f);
     f.x = x; f.y = y; f.returningToCrystal = false; f.update = function () {}; f.currentWill = 999; f.attackCooldown = 1e6; return f; };
   var hs = mk('hammerslug', 'camper', 12.6, 19.4), jr = mk('jellyram', 'brawler', 13.4, 19.5), hn = mk('hornshell', 'sniper', 12.0, 18.6);
-  var ant = spawnCreature({ species: 'ant', className: 'scout' }); ant.health = ant.maxHealth = 1e6; ant.spawnProtection = 0;
-  var ant2 = spawnCreature({ species: 'ant', className: 'scout' }); ant2.health = ant2.maxHealth = 1e6; ant2.spawnProtection = 0;
-  var ant3 = spawnCreature({ species: 'ant', className: 'scout' }); ant3.health = ant3.maxHealth = 1e6; ant3.spawnProtection = 0;
+  var ant = __foe(crystal.x, crystal.y, { exact: true }); ant.health = ant.maxHealth = 1e6; ant.spawnProtection = 0;
+  var ant2 = __foe(crystal.x, crystal.y, { exact: true }); ant2.health = ant2.maxHealth = 1e6; ant2.spawnProtection = 0;
+  var ant3 = __foe(crystal.x, crystal.y, { exact: true }); ant3.health = ant3.maxHealth = 1e6; ant3.spawnProtection = 0;
   actors.forEach(function (u) { if (u !== player) u.update = function () {}; });
   var ants = function () { ant.x = 14.5; ant.y = 19.5; ant2.x = 15.5; ant2.y = 19.0; ant3.x = 15.3; ant3.y = 20.2; [ant, ant2, ant3].forEach(function (a) { a.kbVX = a.kbVY = 0; a.stunned = 0; a.health = a.maxHealth; }); [hs, jr, hn].forEach(function (f) { f.attackCooldown = 1e6; f.corePulse = 0; }); };
   var home = function (u, x, y) { u.x = x; u.y = y; u.state = 'idle'; u._fpPath = null; u._fxHideUntil = 0; };
@@ -827,9 +828,9 @@ const BLM = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.at
   var mk = function (ev, role, x, y) { spawnFollowerAtCrystal('blossom'); var f = followers[followers.length - 1]; f.element = 'blossom'; f.role = role; f.evolved = ev; f._moltAt = -9999; f.level = 20; _applyFollowerLevel(f, true); if (typeof energyFill === 'function') energyFill(f);
     f.x = x; f.y = y; f.returningToCrystal = false; f.update = function () {}; f.currentWill = 999; f.attackCooldown = 1e6; return f; };
   var tw = mk('shrub', 'sniper', 12.0, 18.6), sd = mk('sundew', 'brawler', 13.4, 19.5), cc = mk('coralcrab', 'camper', 12.6, 19.4);
-  var ant = spawnCreature({ species: 'ant', className: 'scout' }); ant.health = ant.maxHealth = 1e6; ant.spawnProtection = 0;
-  var ant2 = spawnCreature({ species: 'ant', className: 'scout' }); ant2.health = ant2.maxHealth = 1e6; ant2.spawnProtection = 0;
-  var ant3 = spawnCreature({ species: 'ant', className: 'scout' }); ant3.health = ant3.maxHealth = 1e6; ant3.spawnProtection = 0;
+  var ant = __foe(crystal.x, crystal.y, { exact: true }); ant.health = ant.maxHealth = 1e6; ant.spawnProtection = 0;
+  var ant2 = __foe(crystal.x, crystal.y, { exact: true }); ant2.health = ant2.maxHealth = 1e6; ant2.spawnProtection = 0;
+  var ant3 = __foe(crystal.x, crystal.y, { exact: true }); ant3.health = ant3.maxHealth = 1e6; ant3.spawnProtection = 0;
   actors.forEach(function (u) { if (u !== player) u.update = function () {}; });
   var ants = function () { ant.x = 14.5; ant.y = 19.5; ant2.x = 15.5; ant2.y = 19.0; ant3.x = 15.3; ant3.y = 20.2; [ant, ant2, ant3].forEach(function (a) { a.kbVX = a.kbVY = 0; a.stunned = 0; a.health = a.maxHealth; a._scentBy = null; }); [tw, sd, cc].forEach(function (f) { f.attackCooldown = 1e6; f.state = 'idle'; f.attackAnim = 0; }); };
   ants(); step(3); out.types = A.types(); out.bodies = [V.has(tw), V.has(sd), V.has(cc)];
@@ -902,7 +903,7 @@ const WTR = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.at
   var mk = function (ev, role, x, y) { spawnFollowerAtCrystal('water'); var f = followers[followers.length - 1]; f.element = 'water'; f.role = role; f.evolved = ev; f._moltAt = -9999; f.level = 20; f.testChamber = true; f.energy = ['water', 'water', 'water']; _applyFollowerLevel(f, true);
     f.x = x; f.y = y; f.returningToCrystal = false; f.update = function () {}; f.currentWill = 999; f.attackCooldown = 1e6; return f; };
   var hs = mk('hydrastone', 'brawler', 13.4, 19.5), ts = mk('tidestrider', 'sniper', 12.0, 18.6), dp = mk('divepod', 'camper', 12.6, 19.4);
-  var ant = spawnCreature({ species: 'ant', className: 'scout' }); ant.health = ant.maxHealth = 1e6; ant.spawnProtection = 0;
+  var ant = __foe(crystal.x, crystal.y, { exact: true }); ant.health = ant.maxHealth = 1e6; ant.spawnProtection = 0;
   actors.forEach(function (u) { if (u !== player) u.update = function () {}; });
   var ants = function () { ant.x = 14.5; ant.y = 19.5; ant.kbVX = ant.kbVY = 0; ant.health = ant.maxHealth; ant.soaked = 0; [hs, ts, dp].forEach(function (f) { f.attackCooldown = 1e6; f.state = 'idle'; f.attackAnim = 0; }); };
   ants(); step(3); out.types = A.types(); out.bodies = [V.has(hs), V.has(ts), V.has(dp)];
@@ -956,7 +957,7 @@ const ENM = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.at
   var mk = function (ev, el, role, x, y) { spawnFollowerAtCrystal(el); var f = followers[followers.length - 1]; f.element = el; f.role = role; f.evolved = ev; f._moltAt = -9999; f.level = 20; _applyFollowerLevel(f, true);
     f.x = x; f.y = y; f.returningToCrystal = false; f.update = function () {}; f.health = f.maxHealth = 1e6; f.attackCooldown = 1e6; return f; };
   var mw = mk('maw', 'ice', 'brawler', 13.4, 19.5), tw = mk('shrub', 'blossom', 'sniper', 12.2, 18.4);
-  var ant = function (c) { var a = spawnCreature({ species: 'ant', className: c }); a.health = a.maxHealth = 1e6; a.spawnProtection = 0; a.provoked = true; return a; };
+  var ant = function (c) { var a = __foe(crystal.x, crystal.y, { exact: true }); a.health = a.maxHealth = 1e6; a.spawnProtection = 0; a.provoked = true; return a; };
   var wk = ant('worker'), sc = ant('scout'), st2 = ant('striker'), tk = ant('tank'), ants = [wk, sc, st2, tk];
   actors.forEach(function (u) { if (u !== player) u.update = function () {}; });
   var home = function () { wk.x = 14.4; wk.y = 19.5; sc.x = 15.4; sc.y = 20.6; st2.x = 16.4; st2.y = 18.4; tk.x = 15.2; tk.y = 18.6; ants.forEach(function (a) { a.attackWindup = 0; a.attackAnim = 0; a.state = 'attack'; a.abilityPhase = 'charging'; a.abilityCharge = 0; a.leapLift = 0; a.health = a.maxHealth; a.dirX = -1; a.dirY = 0; });
@@ -988,7 +989,7 @@ const ENM = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.at
   sc.update = function () {}; actors.forEach(function (u) { if (u.backup) { u.update = function () {}; u.dead = true; } }); step(30); elementEffects.length = 0; home(); step(2);
   out.peak = peak; out.cap = A.CAP;
   // A CLONE (one of yours) is no enemy here: its kind is none, and the view draws its attacks as before
-  var cl = spawnCreature({ species: 'ant', className: 'striker' }); cl.isClone = true; cl.team = 'green'; out.clone = A.kid(cl); cl.dead = true;   /* (a clone is drawn by its own entry: below, YOUR ANT CLONES IN 3D) */
+  var cl = __foe(crystal.x, crystal.y, { exact: true }); cl.isClone = true; cl.team = 'green'; out.clone = A.kid(cl); cl.dead = true;   /* (a clone is drawn by its own entry: below, YOUR ANT CLONES IN 3D) */
   // A FAULT: the tank's entry made to fail: its slam is the game's 2D drawing again, the view and the other ants go on
   tk.x = 14.3; tk.y = 19.4; tk.abilityCharge = 100; tk.update = function () { abilityTick(this); }; for (var i = 0; i < 60 && tk.abilityPhase !== 'charging' || i < 3; i++) step(1); var rg2 = col('ring', '#ffb347', ABILITY_DEFS.GROUND_SLAM.radius)[0]; A.breakFor('ant_tank'); step(2);
   out.fault = { bad: A.bad(), owned: !!rg2 && view3dOwnsFx(rg2), state: VIEW3D.state, showing: VIEW3D.showing, body: V.has(tk), others: V.has(wk) }; A.mend('ant_tank'); tk.update = function () {}; step(2);`));
@@ -1030,7 +1031,7 @@ group('STAGE 5, YOUR ANT CLONES IN 3D (the owner, 2026-11-27: "Push then clones"
 // Your ant clones (mark C) beside two enemy ants in the Crystal Chamber (their own updates stopped, so each attack is only what the game's own function makes: js/predator.js _biteTick,
 // js/abilities.js abilityTick, js/mutator.js clonePounceTick).
 const CLN = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.attacks; gfxLow = false; _fp.gfxSaved = 'high'; put(13, 19); step(3);
-  var foe = function (c, x, y) { var a = spawnCreature({ species: 'ant', className: c }); a.health = a.maxHealth = 1e6; a.spawnProtection = 0; a.x = x; a.y = y; return a; };
+  var foe = function (c, x, y) { var a = __foe(crystal.x, crystal.y, { exact: true }); a.health = a.maxHealth = 1e6; a.spawnProtection = 0; a.x = x; a.y = y; return a; };
   var e1 = foe('scout', 15.4, 19.5), e2 = foe('scout', 15.0, 20.6);
   var cl = function (c, x, y) { var a = makeClone('ant', c, x, y, 'hunt', { level: 6, xp: 0 }); a.health = a.maxHealth = 1e6; a.spawnProtection = 0; a.x = x; a.y = y; a.update = function () {}; return a; };
   var cw = cl('worker', 14.4, 19.5), cs = cl('striker', 14.2, 20.1), cc = cl('scout', 13.2, 18.4);
@@ -1092,12 +1093,12 @@ if (CLN !== null) {
 
 group('APPROVED LOOKS WIN (the owner, 2026-11-21): in a card battle an Ultimate the attacks\' registry draws is not drawn again by the battle\'s fields (view3d/fields.js); one it does not draw still is');
 const WON = realPage('dev&cards&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.attacks; window.requestAnimationFrame = function () { return 0; }; gfxLow = false; _fp.gfxSaved = 'high'; classPickerOpen = false; crystalMenuOpen = false; selectedUnits.clear();
-  actors = actors.filter(function (a) { return !(a instanceof Predator) && !a.isClone && !a.isFollower; }); followers.length = 0; for (var k in followerByElement) followerByElement[k].length = 0;
+  actors = actors.filter(function (a) { return !(!!a && !!a.isRival) && !a.isClone && !a.isFollower; }); followers.length = 0; for (var k in followerByElement) followerByElement[k].length = 0;
   var cells = partyRoomCells('crystal_chamber'), c0 = cells[Math.floor(cells.length * 0.5)]; put(c0[0], c0[1]);
   var mk = function (ev, dx) { var D = EVOLUTIONS[ev]; spawnFollowerAtCrystal(D.element); var f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 0; f.x = player.x + dx; f.y = player.y + 0.6;
     f.element = D.element; f.role = D.role; f.evolved = ev; f._moltAt = -1e9; f.level = 20; _applyFollowerLevel(f, true); if (typeof energyFill === 'function') energyFill(f); f.health = f.maxHealth = 1e6; f.currentWill = 999; return f; };
   var th = mk('thunderhead', 0.5), vs = mk('voidstar', 1.0), tw = mk('shrub', 1.5); partyTick();
-  var foe = function (x, y) { var e = spawnCreature({ species: 'ant', className: 'scout' }), q = _fpNearestCellOpen(x, y); e.x = q[0]; e.y = q[1]; e.health = e.maxHealth = 1e6; e.provoked = false; e.state = 'wander'; return e; };
+  var foe = function (x, y) { var e = __foe(crystal.x, crystal.y, { exact: true }), q = _fpNearestCellOpen(x, y); e.x = q[0]; e.y = q[1]; e.health = e.maxHealth = 1e6; e.provoked = false; e.state = 'wander'; return e; };
   var foes = [foe(player.x + 3, player.y + 0.2), foe(player.x + 3.6, player.y + 1.3), foe(player.x + 3.4, player.y - 1)];
   var tick = function (n, dry) { for (var i = 0; i < n; i++) { foes.forEach(function (a) { a.health = a.maxHealth; }); th.health = th.maxHealth; vs.health = vs.maxHealth; tw.health = tw.maxHealth; player.health = player.maxHealth; if (V.dry) V.dry(!!dry || i < n - 1); render(); } if (V.dry) V.dry(false); };   /* (of n frames only the last is drawn, and none with dry: the battle's walk to the Thornwhip's turn took some 450 drawn frames, over the page's time under load: 'the page left no result', 2026-11-27) */
   tick(4); CARD_BATTLE.speedFast = Infinity; CARD_BATTLE.dealt = false; CARD_BATTLE.showAll = false; CARD_BATTLE.instinct = false; CARD_BATTLE.plan = false; CARD_BATTLE.energy = false; CARD_BATTLE.deck = false; CARD_BATTLE.foeBlock.on = false; out.chose = cardBattleChoose(foes[0]); var R = out.won = {}, storm = null, hole = null, thicket = null;
@@ -1126,13 +1127,13 @@ group('EVERYONE IN A CARD BATTLE IS SEEN (the owner, 2026-11-23: "I don\'t see t
 // The players' game (?engine=3d&battles=cards, as the plain address is over the web). Your clone grown at the Clone Bay as its menu grows one (getCloneOptions, executeClone: a Mutator's ant scout),
 // then the code gift (redeemTry: the level 20 mantis tank, Emotional Support), each in a card battle with a nymph, a worker and a scout. Each frame records whom the game's 2D drew after the wipe.
 const SEEN = realPage('dev&engine=3d&battles=cards', RUN(SETUP + `var V = VIEW3D.view; window.requestAnimationFrame = function () { return 0; }; classPickerOpen = false; crystalMenuOpen = false; selectedUnits.clear(); playerClassKey = 'mutator';
-  actors = actors.filter(function (a) { return !(a instanceof Predator) && !a.isClone; });
+  actors = actors.filter(function (a) { return !(!!a && !!a.isRival) && !a.isClone; });
   var cells = partyRoomCells('crystal_chamber'), c0 = cells[Math.floor(cells.length * 0.5)]; put(c0[0], c0[1]);
   var drawn = new Set(), after = false, keepEnd = view3dWorldEnd, keepNPC = drawNPC;
   view3dWorldEnd = function () { after = true; try { return keepEnd.apply(this, arguments); } finally { after = false; } };
   drawNPC = function (a) { if (after) drawn.add(a); return keepNPC.apply(this, arguments); };
   var frames = function (n) { for (var i = 0; i < n; i++) { drawn.clear(); render(); } };
-  var foe = function (cls, dx, dy) { var e = spawnCreature({ species: 'ant', className: cls, level: 2 }), q = _fpNearestCellOpen(player.x + dx, player.y + dy); e.x = q[0]; e.y = q[1]; e.moveSpeed = e.baseMoveSpeed = 0; e.health = e.maxHealth = 1e6; e.provoked = false; e.state = 'wander'; return e; };
+  var foe = function (cls, dx, dy) { var e = __foe(crystal.x, crystal.y, { level: 2, exact: true }), q = _fpNearestCellOpen(player.x + dx, player.y + dy); e.x = q[0]; e.y = q[1]; e.moveSpeed = e.baseMoveSpeed = 0; e.health = e.maxHealth = 1e6; e.provoked = false; e.state = 'wander'; return e; };
   var name = function (u) { return u === player ? 'you' : u.isClone ? 'clone ' + u.speciesName : u.isFollower ? 'follower ' + (u.evolved || u.element) : (u.isNymph ? 'nymph' : u.className); };
   var battle = function (c) { CARD_BATTLE.dealt = false; CARD_BATTLE.showAll = false; CARD_BATTLE.instinct = false; CARD_BATTLE.plan = false; CARD_BATTLE.energy = false; CARD_BATTLE.deck = false; CARD_BATTLE.foeBlock.on = false; var foes = [foe('worker', 2.6, 0), foe('nymph', 3.2, 1.1), foe('scout', 3.2, -1.1)], o = { chose: cardBattleChoose(foes[0]) }; frames(70);
     o.phase = cardBattlePhase(); o.cloneIn = cardBattleFighters().indexOf(c) >= 0; o.band = _cbEls && _cbEls.scr ? String(_cbEls.scr.textContent || '').replace(/\\s+/g, ' ').slice(0, 400) : ''; o.tab = /CLONE|EMOTIONAL/i.test(o.band);
@@ -1170,7 +1171,7 @@ const LOWP = realPage('dev&cards&engine=3d&cam=low', RUN(SETUP + `var V = VIEW3D
   var inPic = function () { var h = facilityLiftPx(player.visualX, player.visualY), f = view3dToScreen(player.visualX, player.visualY, h), m = view3dToScreen(player.visualX, player.visualY, h + 44); return [+(f[1] / canvas.height).toFixed(3), +(m[1] / canvas.height).toFixed(3), +(f[0] / canvas.width).toFixed(3)]; };
   VIEW3D.turn = 0; VIEW3D.zoom = 1.8; V.show(true); step(30); out.zoomD = +L().focusD.toFixed(4); out.zoomIn = inPic(); VIEW3D.zoom = 0.6; V.show(true); step(30); out.zoomOut = inPic(); VIEW3D.zoom = 1; V.show(true); step(30); out.zoom1 = +L().focusD.toFixed(4); out.zoom1Pic = inPic();
   // THE CARD BATTLE'S CAMERA, today's (OPEN-QUESTIONS.md: its angle is not decided): in a battle the camera eases to it (the curve gone, a long lens looking as the battle's camera looks), and back after
-  put(13, 19); step(3); var foe = function (cls, x, y) { var e = spawnCreature({ species: 'ant', className: cls }), q = _fpNearestCellOpen(x, y); e.x = q[0]; e.y = q[1]; e.provoked = false; e.state = 'wander'; e.moveSpeed = e.baseMoveSpeed = 0; return e; };
+  put(13, 19); step(3); var foe = function (cls, x, y) { var e = __foe(crystal.x, crystal.y, { exact: true }), q = _fpNearestCellOpen(x, y); e.x = q[0]; e.y = q[1]; e.provoked = false; e.state = 'wander'; e.moveSpeed = e.baseMoveSpeed = 0; return e; };
   var foes = [foe('scout', 16, 19.2), foe('striker', 16.4, 20.4)]; CARD_BATTLE.dealt = false; CARD_BATTLE.showAll = false; CARD_BATTLE.instinct = false; CARD_BATTLE.plan = false; CARD_BATTLE.energy = false; CARD_BATTLE.deck = false; CARD_BATTLE.foeBlock.on = false; out.chose = cardBattleChoose(foes[0]); V.dry(true); for (var j = 0; j < 150; j++) render(); V.dry(false); render();
   var B = cardBattleCam(), ib = L(); out.inBattle = { phase: cardBattlePhase(), bk: B ? +B.k.toFixed(3) : null, k: ib.k, fov: +ib.fov.toFixed(3) };
   var dv = new THREE.Vector3(); V.camera.getWorldDirection(dv); out.inBattle.pitch = +(Math.asin(-dv.y) - B.pitch).toFixed(4);
