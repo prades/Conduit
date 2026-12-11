@@ -168,7 +168,7 @@ const CARD_ICON_BORROW = { crushing_tide: "type:crushing", seep: "venom_gland", 
     hold_the_line: "perfect_block", power_share: "double_cell",
     // THE DEC 9-10 SET (docs/CARD-SET-3-VETTING.md): BACKLASH borrows COUNTER's (a shield sending the blow back; the agent's pick)
     backlash: "counter",
-    // THE WARDS (docs/WARD-CARDS.md, build 2026-11-17jq): COVER's ringed shield, one symbol for all eight, coloured by the element each resists (the agent's pick)
+    // THE WARDS (docs/WARD-CARDS.md, build 2026-11-17jr): COVER's ringed shield, one symbol for all eight, coloured by the element each resists (the agent's pick)
     ward_fire: "cover", ward_electric: "cover", ward_ice: "cover", ward_flux: "cover", ward_core: "cover", ward_toxic: "cover", ward_blossom: "cover", ward_water: "cover",
     // RESONANCE, the Mages' set (docs/FIELD-SPELLS-DRAFT.md, built 2026-12-07): the elements' SIGIL cards' symbol (one glyph for all of them), so it marks the type and the card's element colours it (water has no sigil card: core's)
     res_ember_forge: "hearth_sigil", res_static_field: "voltaic_sigil", res_frosted_ground: "glacial_sigil", res_warp_field: "warp_sigil", res_miasma: "miasma_sigil", res_greenhouse: "petal_sigil", res_riptide_current: "keystone_sigil" };

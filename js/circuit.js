@@ -243,7 +243,7 @@ function circuitReward(r) {
     circuitWardPrize(r);
     return !!ids;
 }
-// AND ITS ELEMENT'S WARD (build 2026-11-17jq; the owner, 2026-12-11, of the resistance cards' source: "Both", the packs and the challenger of that element; docs/WARD-CARDS.md): kept for good at once
+// AND ITS ELEMENT'S WARD (build 2026-11-17jr; the owner, 2026-12-11, of the resistance cards' source: "Both", the packs and the challenger of that element; docs/WARD-CARDS.md): kept for good at once
 // (js/cards.js equipGrant, as a card bought), said over the robot. The id of the ward given, or null (a style with no ward, or a ward of an element not in the game yet)
 function circuitWardPrize(r) {
     const id = r && r.def ? "ward_" + r.def.style : null, c = id && typeof equipCard === "function" ? equipCard(id) : null;

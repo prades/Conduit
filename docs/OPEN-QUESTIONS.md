@@ -1162,7 +1162,7 @@ The line is called Water and the water Brawler HYDRA STONE (the owner, 2026-11-2
 ## A Mage's primary attack (2026-12-07, build `2026-11-17jb`; `CARD-BATTLES.md` §2.90)
 - When a tactic card dropped on an enemy gives a Mage its basic order, should that attack cost the 1 energy on top of the tactic card's cost (as built: yes), or come free with the tactic?
 
-## §2-wards · The wards, the resistance cards (built 2026-12-11 in `2026-11-17jq`; `WARD-CARDS.md` §6)
+## §2-wards · The wards, the resistance cards (built 2026-12-11 in `2026-11-17jr`; `WARD-CARDS.md` §6)
 - The eight names (HEAT SHIELD, GROUNDING STRAP, INSULATED HIDE, PHASE ANCHOR, SHOCK PADDING, FILTER MASK, WEED BARRIER, SEALANT COAT), their rarity (Refined) and their symbol (COVER's ringed shield): the agent's.
 - The Circuit's prize: only a robot's first defeat gives its ward (the agent's reading), or every win?
 - A robot's forms wear no equip cards, so no wards (`FACILITY-CIRCUIT.md` §4): should the robots' squads wear them?

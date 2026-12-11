@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-11
 
-### Build `2026-11-17jq` · branch `claude/zen-cerf-3m8mq5` (over main's `jp`) · the wards, equip cards that resist an element
+### Build `2026-11-17jr` · branch `claude/zen-cerf-3m8mq5` (over main's `jp`) · the wards, equip cards that resist an element
 - **The ask** (the owner, 2026-12-11): "there should be equip cards that grant resistances to different elements." Asked three things: "One per element", "×0.7, stacks", and of where they come from, "Both" (the packs, and the Circuit challenger of that element).
 - **What changes (eight new equip cards, a new kind):** HEAT SHIELD (fire), GROUNDING STRAP (electric), INSULATED HIDE (ice), PHASE ANCHOR (flux), SHOCK PADDING (core), FILTER MASK (toxic), WEED BARRIER (BLOOM), SEALANT COAT (water).
   - Any follower wears one, in either equip slot.
