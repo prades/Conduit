@@ -12,7 +12,7 @@ const MIME = { '.html': 'text/html', '.js': 'application/javascript', '.css': 't
 const MARK = '/* view3d/gameview.js */';
 // name, time, action (0 idle, 1 its attack pose), distance, elevation, azimuth (0: from the front), the height looked at (and, if given, how far ahead of its middle)
 const SHOTS = [['front', 0.5, 0, 2.7, 0.3, 0.62, 0.4], ['side', 0.5, 0, 2.7, 0.16, 1.5, 0.4], ['above', 0.5, 0, 2.9, 0.95, 0.9, 0.22], ['act', 0.5, 1, 3.0, 0.2, 1.25, 0.4]];
-const EXTRA = { groundB3: [['head', 0.5, 0, 1.5, 0.2, 0.7, 0.8, 0.3]], groundT2: [['close', 0.5, 0, 1.9, 0.22, 0.75, 0.55, 0]] };   // a draft's own close pictures (DUSTJAW's head and feelers; DUST FEELER's feathers)
+const EXTRA = { groundB3: [['head', 0.5, 0, 1.45, -0.22, 0.22, 0.6, 0.33], ['mouth', 0.5, 0, 1.1, -0.38, 0.05, 0.56, 0.36]] };   // a draft's own close pictures (DUSTJAW's head, from low in front, looking into its mouth)
 const srv = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(ROOT, u === '/' ? 'game.html' : u);
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }

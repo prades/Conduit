@@ -1,5 +1,5 @@
-// GROUND's three creatures, DRAFTS (docs/GROUND-LINE.md §3.4): DUSTJAW the Brawler (draft 2), ADOBE the Mage (draft 2, its look APPROVED 2026-12-11: "Yes, that's ADOBE") and
-// DUST FEELER the Technician (draft 2), from the owner's three pencil sketches (owner-sketch-2026-12-11-a/b/c.jpg), interviews and notes of 2026-12-11.
+// GROUND's three creatures, DRAFTS (docs/GROUND-LINE.md §3.4): DUSTJAW the Brawler (draft 3), ADOBE the Mage (draft 2, its look APPROVED 2026-12-11: "Yes, that's ADOBE";
+// its brick drawn in since: "The brick is still jutting out too much") and DUST FEELER the Technician (draft 3), from the owner's three pencil sketches (owner-sketch-2026-12-11-a/b/c.jpg), interviews and notes of 2026-12-11.
 // PICTURES ONLY, not in the game: render.js puts this file into a served copy of dist/view3d.js (the file on disk untouched). DUSTJAW's and DUST FEELER's looks are
 // NOT APPROVED: the shapes follow the sketches and the owner's words; the colours, sizes and motion are the agent's proposals.
 // The form numbers 9945 to 9947 and the job ids are the drafts' own, not the game's. Their first drafts (the worm with a ring of teeth, in two skins; the thinner
@@ -10,6 +10,7 @@
 // From the deep interviews (GROUND-LINE.md §3.5): DUSTJAW's skin "Smooth and bare", "A: pink-brown"; "The teeth sunken within a wiener tipped head"; the teeth: "You never
 // see them"; it "Sways, feeling the air"; it has no feathers and no feelers. DUST FEELER: "Two feelers on its head", "Black with sandy dirt", "Bigger, fuller feathers";
 // at rest "Twitch and test".
+// Of round 3 (2026-12-11): "Worm: show its teeth"; "No sand on the feelers and make them angled forward"; "The brick is still jutting out too much".
 // ADOBE at rest: "Bricks keep shifting".
 (function () {
   const GROUND = '#b9925e';   // GROUND's colour on icons and the like: the agent's, provisional (GROUND-LINE.md §6)
@@ -71,29 +72,23 @@
     geo.computeVertexNormals(); return geo;
   }
 
-  // ── A FEATHERED FEELER: DUST FEELER's two, and only DUST FEELER's ("the feelers on the tech should be black with sandy dirt in the feathers";
-  //    "Bigger, fuller feathers"; "Two feelers on its head", "Black with sandy dirt") ──
+  // ── A FEATHERED FEELER: DUST FEELER's two, and only DUST FEELER's ("the feelers on the tech should be black [...]"; "Bigger, fuller feathers";
+  //    "No sand on the feelers and make them angled forward") ──
   // A black shaft along a curve and four rows of soft black barbs round it: two long rows either side, cupped, and two shorter rows filling the other side, so it is
-  // full from any side. Each barb is a ribbon that bends toward the feather's tip and droops a little. Sandy dirt is caught in them: some barbs sandy at the tip,
-  // grains lying among them, more low down.
+  // full from any side. Each barb is a ribbon that bends toward the feather's tip and droops a little. Plain black: no sand in them (drafts 1 and 2 had sandy dirt
+  // caught in the barbs, from the owner's first note; the owner, of draft 2: "No sand on the feelers").
   // o: len its length; az the way it leans (0: forward, +x); e0, e1 its rise at root and tip; ph its phase; s0 its seed; wid its barbs' greatest length; nb barbs a
-  // side in a long row; hb half a barb's width at the shaft; grains; r0 the shaft's radius at the root; y0 where it starts under its root; tap how far it dips to
-  // tap the air ("Twitch and test"); actE, actA what an attack does to its rise and to its lean
+  // side in a long row; hb half a barb's width at the shaft; r0 the shaft's radius at the root; tap how far it dips to tap the air ("Twitch and test")
   function feather(o) {
     const len = o.len, az = o.az, e0 = o.e0, e1 = o.e1, ph = o.ph, N = 40, M2 = 8, NB = o.nb, WID = o.wid, HB = o.hb, cup = az > 0 ? -1 : 1, fg = G();
-    const actE = o.actE === undefined ? -0.55 : o.actE, actA = o.actA === undefined ? 0.45 : o.actA, Y0 = o.y0 === undefined ? -0.04 : o.y0;
-    const BLACK = [0.012, 0.012, 0.016], SAND = [0.72, 0.56, 0.33];
-    seed = o.s0; const barbs = [], grains = [];
-    for (const row of [0, 1]) for (const sd of [-1, 1]) { const n = row ? Math.round(NB * 0.6) : NB;   // row, side, where on the shaft, its length's share, how sandy its tip, its tone
-      for (let k = 0; k < n; k++) barbs.push([row, sd, 0.07 + 0.9 * (k + (sd > 0 ? 0.5 : 0)) / n, (row ? 0.58 : 1) * (0.82 + 0.36 * rnd()), rnd() < 0.18 ? 0.45 + 0.4 * rnd() : 0, 0.7 + 1.9 * rnd()]); }
-    for (let i = 0; i < o.grains; i++) grains.push([rnd() < 0.5 ? -1 : 1, 0.1 + 0.72 * Math.pow(rnd(), 1.5), 0.12 + 0.7 * rnd(), (0.011 + 0.014 * rnd()) * (o.grain || 1), 0.85 + 0.3 * rnd()]);   // side, along the shaft (more low down), how far out, size, tone
+    const BLACK = [0.012, 0.012, 0.016];
+    seed = o.s0; const barbs = [];
+    for (const row of [0, 1]) for (const sd of [-1, 1]) { const n = row ? Math.round(NB * 0.6) : NB;   // row, side, where on the shaft, its length's share, its tone
+      for (let k = 0; k < n; k++) barbs.push([row, sd, 0.07 + 0.9 * (k + (sd > 0 ? 0.5 : 0)) / n, (row ? 0.58 : 1) * (0.82 + 0.36 * rnd()), 0.7 + 1.9 * rnd()]); }
     const sp = new Float32Array((N + 1) * M2 * 3), si = []; for (let i = 0; i < N; i++) for (let j = 0; j < M2; j++) { const a = i * M2 + j, a2 = i * M2 + (j + 1) % M2; si.push(a, a2, a + M2, a2, a2 + M2, a + M2); }
     const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.BufferAttribute(sp, 3)); sg.setIndex(si); const shaft = new T.Mesh(sg, FEATHER.shaft()); shaft.frustumCulled = false; fg.add(shaft);
-    const nv = barbs.length * 9 + grains.length * 12, vp = new Float32Array(nv * 3), vc = new Float32Array(nv * 3);
-    let oc = 0; const put = (rgb, k) => { vc[oc] = rgb[0] * k; vc[oc + 1] = rgb[1] * k; vc[oc + 2] = rgb[2] * k; oc += 3; }, mix = f => [BLACK[0] + (SAND[0] - BLACK[0]) * f, BLACK[1] + (SAND[1] - BLACK[1]) * f, BLACK[2] + (SAND[2] - BLACK[2]) * f];
-    for (const bq of barbs) { const k = bq[5], mid = bq[4] ? mix(bq[4] * 0.35) : BLACK, tip = bq[4] ? mix(bq[4]) : BLACK, km = bq[4] ? 1 : k;   // a barb's nine corners: its base, its middle, its tip
-      put(BLACK, k); put(BLACK, k); put(mid, km); put(BLACK, k); put(mid, km); put(mid, km); put(mid, km); put(mid, km); put(tip, km); }
-    for (const gq of grains) for (let i = 0; i < 12; i++) put(SAND, gq[4]);
+    const nv = barbs.length * 9, vp = new Float32Array(nv * 3), vc = new Float32Array(nv * 3);
+    let oc = 0; for (const bq of barbs) for (let i = 0; i < 9; i++) { vc[oc] = BLACK[0] * bq[4]; vc[oc + 1] = BLACK[1] * bq[4]; vc[oc + 2] = BLACK[2] * bq[4]; oc += 3; }   // a barb's nine corners, all its own shade of black
     const vg = new T.BufferGeometry(); vg.setAttribute('position', new T.BufferAttribute(vp, 3)); vg.setAttribute('color', new T.BufferAttribute(vc, 3)); const vane = new T.Mesh(vg, FEATHER.vane()); vane.frustumCulled = false; fg.add(vane);
     const P = [], D = [], Nn = [], W = []; for (let i = 0; i <= N; i++) { P.push([0, 0, 0]); D.push([0, 0, 0]); Nn.push([0, 0, 0]); W.push([0, 0, 0]); }
     // the barbs' length along the shaft: short at the root, soon full, full nearly to the tip, the tip rounded
@@ -102,9 +97,9 @@
     const at = (s, out, dirOut, sd, row) => { const f = Math.max(0, Math.min(N - 1e-6, s * N)), i = Math.floor(f), u = f - i;   // the point at s on the shaft, and (for a side and a row) the way a barb runs there
       for (let k = 0; k < 3; k++) { out[k] = P[i][k] + (P[i + 1][k] - P[i][k]) * u; if (dirOut) dirOut[k] = row ? sd * Nn[i][k] * 0.42 + D[i][k] * 0.5 - cup * W[i][k] * 0.78 : sd * Nn[i][k] * 0.7 + D[i][k] * 0.52 + cup * W[i][k] * 0.5; }
       if (dirOut) { const l = Math.hypot(dirOut[0], dirOut[1], dirOut[2]) || 1; dirOut[0] /= l; dirOut[1] /= l; dirOut[2] /= l; } return i; };
-    fg.pose = (t, ac) => { const ds = len / N; let x = 0, y = Y0, z = 0;
+    fg.pose = (t, ac) => { const ds = len / N; let x = 0, y = -0.04, z = 0;
       const flick = 0.22 * Math.pow(Math.max(0, Math.sin(0.6 * t + ph)), 20) * Math.sin(25 * t), tap = (o.tap || 0) * Math.pow(Math.max(0, Math.sin(0.45 * t + ph * 1.3 + 2)), 14);   // a quick tremble now and then; a dip to tap the air (the two at different times)
-      for (let i = 0; i <= N; i++) { const s = i / N, e = e0 + (e1 - e0) * Math.pow(s, 1.25) + (0.07 * Math.sin(1.7 * t + ph) + flick - tap) * s + actE * ac * s, a = az * (1 - actA * ac) + 0.1 * Math.sin(1.1 * t + ph * 1.7) * s;
+      for (let i = 0; i <= N; i++) { const s = i / N, e = e0 + (e1 - e0) * Math.pow(s, 1.25) + (0.07 * Math.sin(1.7 * t + ph) + flick - tap) * s - 0.5 * ac * s, a = az * (1 - 0.45 * ac) + 0.1 * Math.sin(1.1 * t + ph * 1.7) * s;
         const ce = Math.cos(e), se = Math.sin(e), ca = Math.cos(a), sa = Math.sin(a);
         P[i][0] = x; P[i][1] = y; P[i][2] = z; D[i][0] = ca * ce; D[i][1] = se; D[i][2] = sa * ce; Nn[i][0] = -ca * se; Nn[i][1] = ce; Nn[i][2] = -sa * se; W[i][0] = -sa; W[i][1] = 0; W[i][2] = ca;
         const r = o.r0 * (1 - 0.8 * s) + 0.003;
@@ -116,11 +111,6 @@
         const fx = E[0] + 0.5 * d[0], fy = E[1] + 0.5 * d[1] - 0.2, fz = E[2] + 0.5 * d[2], q = 0.45 * Lb / (Math.hypot(fx, fy, fz) || 1);   // its outer part bends toward the feather's tip and droops
         const ax = mx - d[0] * hw, ay = my - d[1] * hw, a2 = mz - d[2] * hw, bx = mx + d[0] * hw, by = my + d[1] * hw, bz = mz + d[2] * hw;
         w3(A[0], A[1], A[2]); w3(B[0], B[1], B[2]); w3(bx, by, bz); w3(A[0], A[1], A[2]); w3(bx, by, bz); w3(ax, ay, a2); w3(ax, ay, a2); w3(bx, by, bz); w3(mx + fx * q, my + fy * q, mz + fz * q); }
-      for (const [sd, s, u, size] of grains) { const i = at(s, C, E, sd, 0), Lb = prof(s) * u, cx = C[0] + E[0] * Lb, cy = C[1] + E[1] * Lb, cz = C[2] + E[2] * Lb, d = D[i];
-        const nx = d[1] * E[2] - d[2] * E[1], ny = d[2] * E[0] - d[0] * E[2], nz = d[0] * E[1] - d[1] * E[0];   // the vane's face there: the grain lies on both sides of it
-        for (const f of [-1, 1]) { const ox = cx + nx * 0.004 * f, oy = cy + ny * 0.004 * f, oz = cz + nz * 0.004 * f, g8 = size * 0.8;
-          w3(ox + E[0] * size, oy + E[1] * size, oz + E[2] * size); w3(ox + d[0] * g8, oy + d[1] * g8, oz + d[2] * g8); w3(ox - E[0] * size, oy - E[1] * size, oz - E[2] * size);
-          w3(ox + E[0] * size, oy + E[1] * size, oz + E[2] * size); w3(ox - E[0] * size, oy - E[1] * size, oz - E[2] * size); w3(ox - d[0] * g8, oy - d[1] * g8, oz - d[2] * g8); } }
       sg.attributes.position.needsUpdate = true; sg.computeVertexNormals(); vg.attributes.position.needsUpdate = true; vg.computeVertexNormals(); };
     return fg;
   }
@@ -129,21 +119,26 @@
     vane() { if (!this._v) { this._v = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0.04, side: T.DoubleSide }); this._v.envMapIntensity = 0.4; } return this._v; } };
 
   // ── DUSTJAW, the GROUND Brawler ("Brawler"; "Always up, as sketched"; "Lunges and bites"; "The worm should be smooth and natural looking") ──
-  // The sketch: a worm's long body rising out of a heap of rubble and bending over at the top; no eyes, no limbs.
-  // DRAFT 2, after the deep interview (GROUND-LINE.md §3.5): skin "Smooth and bare", "A: pink-brown"; "The teeth sunken within a wiener tipped head", and of the
-  // teeth "You never see them": its head ends in a smooth rounded tip, like the end of a sausage, with nothing on it but a small soft dimple (its closed mouth: the
-  // teeth are sunk inside and never show; it clamps the tip on). It "Sways, feeling the air". (Draft 1 had a flared mouth with two rings of teeth.)
-  // NO FEATHERS AND NO FEELERS ON THE WORM (the owner, 2026-12-11, on seeing them drawn on its head). The agent had read "It's feathers, it needs those",
-  // "Two feelers on its head" and "Black with sandy dirt" as the worm's; they are DUST FEELER's.
+  // The sketch: a worm's long body rising out of a heap of rubble and bending over at the top, its head a round mouth with jagged teeth; no eyes, no limbs.
+  // DRAFT 3 (GROUND-LINE.md §3.4, §3.5): skin "Smooth and bare", "A: pink-brown"; "The teeth sunken within a wiener tipped head"; then, of draft 2 (a plain rounded
+  // tip, the teeth never shown): "Worm: show its teeth". So its head ends in a smooth rounded tip, like the end of a sausage, with a round mouth in the end of it:
+  // the skin rolls in at a soft lip, and the teeth are set back inside, two rings of them pointing in. From the side the teeth do not show; looking into the mouth
+  // they do. It opens the mouth a little wider as it bites. It "Sways, feeling the air".
+  // NO FEATHERS AND NO FEELERS ON THE WORM (the owner, 2026-12-11, on seeing them drawn on its head: the agent had misread two answers as the worm's).
+  // (Draft 1 had a flared mouth with the teeth on its rim; draft 2 a closed tip.)
   // One smooth body, a worm's (paler underneath, very finely ringed, a paler saddle band low down), out of a dark hole; a ring of rubble and cracked floor round it
   // (they travel with it: those are the dry cracked dirt).
   function dustjaw() {
     const g = G(), b = G(); g.add(b); b.scale.setScalar(2.3);
-    const K = 76, CN = 13, M2 = 32, NR = K + 1 + CN, L0 = 1.42, RT = 0.15, CAP = 0.19, RD = 0.02;   // rings along the body to where its tip starts to round; rings over the tip; points round a ring; its length; its radius at the tip; the rounded tip's length; the pucker's radius
+    const K = 76, ND = 9, M2 = 32, L0 = 1.42, RT = 0.15, CAP = 0.19;   // rings along the body to where its tip starts to round; rings over the rounded tip; points round a ring; its length; its radius at the tip; how long the rounding is
+    // the end of the head after the rounding, ring by ring: how far along from where the rounding starts, its radius, what it is (1 the lip, 2 inside the mouth, 3 the throat), its shade
+    const LIP = [[0.150, 0.092, 1, 1], [0.1555, 0.083, 1, 1], [0.1535, 0.075, 1, 1], [0.146, 0.070, 2, 1], [0.125, 0.066, 2, 0.8], [0.097, 0.060, 2, 0.55], [0.072, 0.05, 3, 1], [0.062, 0, 3, 1]];
+    const CN = ND + LIP.length, NR = K + 1 + CN, OPEN = 0.3;            // (OPEN: how much wider the mouth is as it bites)
     const lin = h => new T.Color(h).convertSRGBToLinear();   // (colours written as they should look on screen)
-    const BACK = lin(0xa9705c), BELLY = lin(0xdcaa94), BAND = lin(0xd09a86), HEAD = lin(0x99604f), PUCK = lin(0x6b3a32);
+    const BACK = lin(0xa9705c), BELLY = lin(0xdcaa94), BAND = lin(0xd09a86), HEAD = lin(0x99604f), LIPC = lin(0x8a5346), GUM = lin(0x5c2c24), THROAT = lin(0x150e09);
     const skin = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.48, metalness: 0 }); skin.envMapIntensity = 0.5;
     const lump = dirtMat(1, 1, { flat: true }), dark = DARK();
+    const tooth = new T.MeshStandardMaterial({ color: 0xece2cb, roughness: 0.55, metalness: 0, flatShading: true });
     const hole = new T.Mesh(new T.CircleGeometry(0.27, 24), dark); hole.rotation.x = -PI / 2; hole.position.y = 0.008; b.add(hole);
     b.add(cracks(9, 0.3, 0.58, 31));
     seed = 5;
@@ -151,33 +146,42 @@
       c.position.set(Math.cos(a) * r, s * 0.34, Math.sin(a) * r); c.rotation.set(rnd() * 0.6, rnd() * TAU, rnd() * 0.6); b.add(c); }
     for (let i = 0; i < 7; i++) { const a = rnd() * TAU, r = 0.5 + 0.2 * rnd(), s = 0.028 + 0.03 * rnd(), c = clod(s, 90 + i * 5, 0.7, lump); c.position.set(Math.cos(a) * r, s * 0.4, Math.sin(a) * r); c.rotation.y = rnd() * TAU; b.add(c); }
     // the body: rings of M2 points along a spine that leans back a little, then curls over forward; moved in place each frame. Smooth: no seam, no plates.
-    // Ring i up to K is on the body (sB = i / K along it); the rings after it round the tip off (an egg's end) and dip into the pucker.
+    // Ring i up to K is on the body (sB = i / K along it); the rings after it round the tip off, roll in at the lip and run back down inside the mouth.
     const saddle = s => sm((s - 0.29) / 0.035) * (1 - sm((s - 0.4) / 0.035));   // the paler, thicker band a worm has
     const fine = s => 1 - sm((s - 0.72) / 0.2);                                  // its fine rings fade out toward the head
     const rad = s => (0.2 - 0.05 * sm(s / 0.8)) * (1 + 0.04 * saddle(s)) * (1 + 0.011 * fine(s) * Math.cos(TAU * s * 46));   // thick at the hole, slimmer at the neck and on to the tip
-    const RR = new Float32Array(NR), OFF = new Float32Array(NR), RM = new Float32Array(NR * M2).fill(1), CS = [], SN = [];
+    const RR = new Float32Array(NR), OFF = new Float32Array(NR), MO = new Float32Array(NR), CS = [], SN = [];
     for (let j = 0; j < M2; j++) { CS.push(Math.cos(j / M2 * TAU)); SN.push(Math.sin(j / M2 * TAU)); }
-    const col = new Float32Array(NR * M2 * 3), pos = new Float32Array(NR * M2 * 3), idx = [], c = new T.Color(), fMax = PI / 2 - Math.asin(RD / RT), ND = CN - 3;
-    for (let i = 0; i < NR; i++) { const sB = Math.min(1, i / K); let w = 0;   // w: how far into the pucker (0 on the smooth tip, 1 at its middle)
+    const col = new Float32Array(NR * M2 * 3), pos = new Float32Array(NR * M2 * 3), idx = [], c = new T.Color(), fL = Math.acos(0.1 / RT);
+    for (let i = 0; i < NR; i++) { const sB = Math.min(1, i / K); let q = null;
       if (i <= K) RR[i] = rad(sB);
-      else { const j = i - K; if (j <= ND) { const f = j / ND * fMax; OFF[i] = CAP * Math.sin(f); RR[i] = rad(1) * Math.cos(f); } else { const q = j - ND; OFF[i] = CAP * Math.sin(fMax) - [0.003, 0.007, 0.009][q - 1]; RR[i] = RD * [0.6, 0.28, 0][q - 1]; } }
-      if (RR[i] < 0.045 && i > K) w = 1 - RR[i] / 0.045;
+      else { const j = i - K; if (j <= ND) { const f = j / ND * fL; OFF[i] = CAP * Math.sin(f); RR[i] = rad(1) * Math.cos(f); MO[i] = sm((j / ND - 0.35) / 0.65); } else { q = LIP[j - ND - 1]; OFF[i] = q[0]; RR[i] = q[1]; MO[i] = 1; } }
       for (let j = 0; j < M2; j++) { const o = (i * M2 + j) * 3;
         c.copy(BACK).lerp(BELLY, sm(0.5 + 0.62 * CS[j])).lerp(BAND, 0.75 * saddle(sB)).multiplyScalar(1 - 0.05 * fine(sB) * (0.5 - 0.5 * Math.cos(TAU * sB * 46)));
-        c.lerp(HEAD, 0.45 * sm((i / (NR - 1) - 0.74) / 0.22)).lerp(PUCK, 0.4 * w * w);
+        c.lerp(HEAD, 0.45 * sm((i / (K + ND) - 0.78) / 0.2));
+        if (q) { if (q[2] === 1) c.lerp(LIPC, 0.6); else if (q[2] === 2) c.copy(GUM).multiplyScalar(q[3]); else c.copy(THROAT); }
         col[o] = c.r; col[o + 1] = c.g; col[o + 2] = c.b; } }
     for (let i = 0; i < NR - 1; i++) for (let j = 0; j < M2; j++) { const a = i * M2 + j, a2 = i * M2 + (j + 1) % M2; idx.push(a, a + M2, a2, a2, a + M2, a2 + M2); }
     const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('color', new T.BufferAttribute(col, 3)); geo.setIndex(idx);
     const body = new T.Mesh(geo, skin); body.frustumCulled = false; b.add(body);
+    // the teeth, set back inside the mouth: two rings of small ivory teeth on its wall, pointing in toward the middle and a little toward the opening.
+    // (head: a frame at the place where the tip starts to round, its up along the worm; teeth: widened with the mouth as it bites)
+    const head = G(), teeth = G(), UP = new T.Vector3(0, 1, 0), dir = new T.Vector3(); head.add(teeth); b.add(head);
+    const ring = (n, off, r, len, wid, tilt, a0) => { for (let i = 0; i < n; i++) { const a = a0 + i * TAU / n, m = new T.Mesh(new T.ConeGeometry(wid, len, 5), tooth);
+        dir.set(-Math.cos(a) * Math.cos(tilt), Math.sin(tilt), -Math.sin(a) * Math.cos(tilt)); m.quaternion.setFromUnitVectors(UP, dir);
+        m.position.set(Math.cos(a) * r + dir.x * len / 2, off + dir.y * len / 2, Math.sin(a) * r + dir.z * len / 2); teeth.add(m); } };
+    ring(10, 0.122, 0.067, 0.042, 0.014, 0.3, 0);
+    ring(7, 0.098, 0.06, 0.032, 0.012, 0.3, 0.3);
     function update(t, act) {
       const ac = act || 0, th0 = -0.26 + 0.6 * ac + 0.05 * Math.sin(0.9 * t), th1 = 2.28 - 0.62 * ac + 0.1 * Math.sin(0.9 * t + 1.1), ds = (L0 - CAP) * (1 + 0.14 * ac) / K, SW = 0.09 * (1 - 0.7 * ac);   // (it sways, feeling the air; a lunge straightens and stretches it)
       let x = -0.03, y = -0.06, tx = 0, ty = 1, zz = 0, bx = 0, by = 0;
       for (let i = 0; i < NR; i++) {
         if (i <= K) { const sB = i / K, th = th0 + (th1 - th0) * sm((sB - 0.43) / 0.57); tx = Math.sin(th); ty = Math.cos(th); zz = SW * sB * sB * Math.sin(0.7 * t + 1.6 * sB); if (i === K) { bx = x; by = y; } }
-        const cx = i <= K ? x : bx + tx * OFF[i], cy = i <= K ? y : by + ty * OFF[i], nx = ty, ny = -tx, r = RR[i];
-        for (let j = 0; j < M2; j++) { const q = i * M2 + j, o = q * 3, rr = r * RM[q]; pos[o] = cx + nx * CS[j] * rr; pos[o + 1] = cy + ny * CS[j] * rr; pos[o + 2] = zz + SN[j] * rr; }
+        const cx = i <= K ? x : bx + tx * OFF[i], cy = i <= K ? y : by + ty * OFF[i], nx = ty, ny = -tx, r = RR[i] * (1 + OPEN * ac * MO[i]);
+        for (let j = 0; j < M2; j++) { const o = (i * M2 + j) * 3; pos[o] = cx + nx * CS[j] * r; pos[o + 1] = cy + ny * CS[j] * r; pos[o + 2] = zz + SN[j] * r; }
         if (i < K) { x += tx * ds; y += ty * ds; } }
       geo.attributes.position.needsUpdate = true; geo.computeVertexNormals();
+      head.position.set(bx, by, zz); dir.set(tx, ty, 0); head.quaternion.setFromUnitVectors(UP, dir); teeth.scale.set(1 + OPEN * ac, 1, 1 + OPEN * ac);
     }
     update(0.5, 0);
     return { g, core: 0.5, update };
@@ -250,13 +254,13 @@
     { const y = yOf(N - 1) + bh / 2 + 0.006, r = 0.19, q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute([-r, y, -r, r, y, -r, r, y, r, -r, y, r], 3));
       q.setAttribute('uv', new T.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2)); q.setIndex([0, 1, 2, 0, 2, 3]); const m = new T.Mesh(q, roundM); m.renderOrder = 3; bodyG.add(m); }
     // the brick coming out of its face: paler, laid end-on, so it slides out a long way; the gap round it is lit
-    const y2 = yOf(2), BL = 0.4, BH = 0.1, BW = PL - 0.05, pushed = new T.Mesh(brick(BL, BH, BW), pale); bodyG.add(pushed); const PX = Wm(2) + 0.15 - BL / 2;
+    const y2 = yOf(2), BL = 0.4, BH = 0.1, BW = PL - 0.05, pushed = new T.Mesh(brick(BL, BH, BW), pale); bodyG.add(pushed); const PX = Wm(2) + 0.05 - BL / 2;   // (how far it stands out of the wall at rest: 0.05; it was 0.15 in the approved draft, and the owner, of round 3: "The brick is still jutting out too much")
     function update(t, act) {
       const ac = act || 0, br = 0.5 + 0.5 * Math.sin(1.4 * t), k = 0.92 + 0.1 * br + 0.5 * ac;
       bodyG.position.x = 0.012 * Math.sin(0.8 * t) - 0.03 * ac;   // it slides: a slow drift on its bricks, nothing lifts; a small recoil as it casts
       for (const [m, c] of lights) m.color.copy(c).multiplyScalar(k);   // the core's light breathes, and swells as it casts
       roundM.opacity = Math.min(1, 0.5 + 0.1 * br + 0.4 * ac);
-      pushed.position.set(PX + 0.02 * Math.sin(0.9 * t) + 0.15 * ac, y2, PA);   // the brick slides out as it casts
+      pushed.position.set(PX + 0.012 * Math.sin(0.9 * t) + 0.1 * ac, y2, PA);   // the brick slides out as it casts
       for (const q of shifting) { const f = Math.sin(q[4] * t + q[3]), d = f > 0.55 ? 0.03 * sm((f - 0.55) / 0.45) : f < -0.7 ? -0.02 * sm((-f - 0.7) / 0.3) : 0; q[0].position.set(q[1] * d, 0, q[2] * d); }   // out a little, back, in a little, back
     }
     update(0.5, 0);
@@ -264,10 +268,10 @@
   }
 
   // ── DUST FEELER, the GROUND Technician ("A insect but not visible just feelers and attacks with rubble blasts"; "Mounds of dirt"; "And never surfaces";
-  //    "the feelers on the tech should be black with sandy dirt in the feathers"; "Bigger, fuller feathers") ──
+  //    "the feelers on the tech should be black with sandy dirt in the feathers"; "Bigger, fuller feathers"; "No sand on the feelers and make them angled forward") ──
   // The sketch (upright): two long feelers rising in a V from one spot, mounds of dirt either side. The insect itself is never drawn.
-  // DRAFT 2, after the deep interview (GROUND-LINE.md §3.5): the two feathers longer and much fuller (see feather(), above), sandy dirt caught in them; soft heaps of
-  // dry dirt round the spot. At rest they "Twitch and test": each trembles now and then and dips to tap the air, one at a time. (When it moves, "A moving molehill":
+  // DRAFT 3 (GROUND-LINE.md §3.4, §3.5): the two feathers long and full (see feather(), above), plain black with no sand in them, both leaning forward; soft heaps of
+  // dry dirt round the spot. (Draft 1: thin feathers in a V; draft 2: fuller, with sandy dirt in them, still in a V.) At rest they "Twitch and test": each trembles now and then and dips to tap the air, one at a time. (When it moves, "A moving molehill":
   // the mounds heave along the floor with the feelers up; that is for the build, a still cannot show it.)
   function feeler() {
     const g = G(), b = G(); g.add(b); b.scale.setScalar(2.2);
@@ -281,17 +285,17 @@
     const mounds = [];
     for (const [a, d, r, h, s0] of [[1.35, 0.33, 0.27, 0.17, 2], [2.75, 0.3, 0.2, 0.11, 9], [4.2, 0.34, 0.29, 0.19, 15], [5.75, 0.3, 0.2, 0.1, 23]]) { const m = mound(r, h, s0); m.position.set(Math.cos(a) * d, 0, Math.sin(a) * d); m.rotation.y = s0; b.add(m); mounds.push(m); }
     seed = 41; for (let i = 0; i < 9; i++) { const a = rnd() * TAU, r = 0.14 + 0.5 * rnd(), s = 0.03 + 0.035 * rnd(), c = clod(s, 60 + i * 3, 0.7, lump); c.position.set(Math.cos(a) * r, s * 0.4, Math.sin(a) * r); c.rotation.y = rnd() * TAU; b.add(c); }
-    // a V, as sketched upright: one longer and sweeping out, one shorter and more upright
-    const F = [feather({ len: 1.4, az: 0.95, e0: 1.32, e1: 0.6, ph: 0, s0: 3, wid: 0.26, nb: 104, hb: 0.0135, grains: 96, r0: 0.021, tap: 0.3 }),
-      feather({ len: 1.2, az: -0.9, e0: 1.44, e1: 0.84, ph: 2.1, s0: 19, wid: 0.24, nb: 92, hb: 0.0135, grains: 84, r0: 0.02, tap: 0.3 })];
+    // both angled forward (the owner, of draft 2: "make them angled forward"), a narrow V between them: one longer and reaching further ahead, one shorter and a little more upright
+    const F = [feather({ len: 1.4, az: 0.3, e0: 1.25, e1: 0.62, ph: 0, s0: 3, wid: 0.26, nb: 104, hb: 0.0135, r0: 0.021, tap: 0.3 }),
+      feather({ len: 1.2, az: -0.3, e0: 1.33, e1: 0.78, ph: 2.1, s0: 19, wid: 0.24, nb: 92, hb: 0.0135, r0: 0.02, tap: 0.3 })];
     F[0].position.set(0.01, 0, 0.035); F[1].position.set(0, 0, -0.035); F.forEach(m => b.add(m));
     function update(t, act) { const ac = act || 0; F.forEach(m => m.pose(t, ac)); mounds.forEach((m, i) => { m.scale.y = 1 + 0.035 * Math.sin(1.9 * t + i * 1.7) + 0.12 * ac; }); }
     update(0.5, 0);
     return { g, core: 0.25, update };
   }
 
-  f2(9946, 'DUSTJAW, the GROUND Brawler, draft 2: a smooth, bare pink-brown worm out of a ring of rubble, a rounded tip with its teeth hidden inside; no feathers, no feelers (pictures only).', () => dustjaw());
-  f2(9945, 'ADOBE, the GROUND Mage, draft 2 (its look approved): a square bell built of grey bricks on four bricks, a brick coming out of its face, its core\'s light between the bricks; its bricks keep shifting (pictures only).', () => adobe());
-  f2(9947, 'DUST FEELER, the GROUND Technician, draft 2: two big, full black feathered feelers with sandy dirt in them, out of mounds of dirt, the insect never seen (pictures only).', () => feeler());
+  f2(9946, 'DUSTJAW, the GROUND Brawler, draft 3: a smooth, bare pink-brown worm out of a ring of rubble, a rounded tip with a mouth in its end, the teeth set back inside; no feathers, no feelers (pictures only).', () => dustjaw());
+  f2(9945, 'ADOBE, the GROUND Mage, draft 2 (its look approved): a square bell built of grey bricks on four bricks, a brick coming a little way out of its face, its core\'s light between the bricks; its bricks keep shifting (pictures only).', () => adobe());
+  f2(9947, 'DUST FEELER, the GROUND Technician, draft 3: two big, full black feathered feelers, no sand on them, angled forward, out of mounds of dirt, the insect never seen (pictures only).', () => feeler());
   for (const [id, no] of [['groundB3', 9946], ['groundM2', 9945], ['groundT2', 9947]]) VIEW3D_JOBS[id] = { id, form: no, color: GROUND, idleAct: 0, action: [0.55, 1.0], brightCrystal: true, glowNormal: true };
 })();
