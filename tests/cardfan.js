@@ -4,6 +4,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const { FOE } = require('./testfoe.js');
 const ROOT = path.join(__dirname, '..');
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
@@ -26,7 +27,7 @@ function realPage(query, post) { const r = onePage(query, post); return r && r.n
 function onePage(query, post) {
     const bin = findChromium(); if (!bin) return null;
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cf-')), file = path.join(dir, 'game.html'), prof = path.join(dir, 'profile');
-    fs.writeFileSync(file, rd('game.html').replace(/<head>/i, '<head><base href="file://' + ROOT + '/">').replace(/<\/body>/i, () => '<script>' + post + '</script></body>')); let dom = '';
+    fs.writeFileSync(file, rd('game.html').replace(/<head>/i, '<head><base href="file://' + ROOT + '/">').replace(/<\/body>/i, () => '<script>' + FOE + '</script><script>' + post + '</script></body>')); let dom = '';
     try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--allow-file-access-from-files', '--user-data-dir=' + prof, '--window-size=1024,768', '--virtual-time-budget=60000', '--dump-dom', 'file://' + file + '?' + query], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 240000, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = String(e.stdout || ''); }
     try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}
     const m = dom.match(/<pre id="__tc"[^>]*>([\s\S]*?)<\/pre>/); return m ? JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')) : { none: true };
@@ -39,7 +40,7 @@ const BATTLE = body => `window.__errs = []; if (typeof CARD_BATTLE !== 'undefine
   var out = { start: typeof STARTUP !== 'undefined' ? STARTUP.state : 'none', view: VIEW3D.state };
   try { gameState.running = true; if (typeof dialogueClear === 'function') dialogueClear(); CARD_BATTLE.deck = true;
     var V = VIEW3D.view, step = function (k) { for (var i = 0; i < k; i++) { if (V && V.dry) V.dry(true); _simStep(false); } };
-    var es = testChamberEnemy({ species: 'ant', cls: 'worker', level: 1, n: 2 }), a = es[0]; player.x = player.targetX = a.x - 2.5; player.y = player.targetY = a.y;
+    var tcc = partyRoomCells('test_chamber'), tcm = tcc[Math.floor(tcc.length * 0.8)], es = [__foe(tcm[0], tcm[1], { level: 1 }), __foe(tcm[0] + 1, tcm[1] + 1, { level: 1 })], a = es[0];   /* (two enemies, robots' forms, tests/testfoe.js: the chamber's two worker ants till the creatures went, 2026-12-11) */ player.x = player.targetX = a.x - 2.5; player.y = player.targetY = a.y;
     out.chose = cardBattleChoose(a); for (var i = 0; i < 900 && !(cardBattleActive() && _cb.turn && _cb.turn.who === 'you'); i++) step(1);
     var calm = document.createElement('style'); calm.textContent = '#cbScreen #cbFan .cf-card { transition: none !important; animation: none !important; }'; document.head.appendChild(calm);   /* (where a card stands, not where it is easing to or rising from) */
     _cb.en.hand = ['fire', 'ice']; _cb.tc.hand = ['heavy_blow', 'focus', 'seep', 'block']; _cb.popPick = player; step(2); cardBattleScreen();
