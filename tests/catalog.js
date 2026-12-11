@@ -12,6 +12,7 @@ const path = require('path');
 const os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
@@ -23,7 +24,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 
 async function boot(search, store) {
     const sb = makeBrowserSandbox(store || {}); sb.location.search = search || '';
-    const context = vm.createContext(sb);
+    const context = vm.createContext(sb); vm.runInContext(FOE, context);
     const run = s => vm.runInContext(s, context);
     const J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run(`globalThis.__writes = [];`);
@@ -57,28 +58,22 @@ function onePage(page, query, post) {
     group('THE PAGE: WHAT THE CODE MAKES, WHAT THE GAME HAS');
     check('catalog.html is what tools/catalog.js makes from the code now (run node tools/catalog.js, or the stamp)', () => { same(rd(CAT.OUT) === made.html, true, 'catalog.html is stale'); });
     const PLAIN = await boot('?testchamber', {}), ON = await boot('?testchamber&showcase', {});
-    check('it lists exactly what the game has: the 21 evolved forms (each element\'s form of each class), the 3 unevolved followers, every class of every species a spawn table makes, and the 3 bosses; no id twice', () => {
-        const want = ON.J(`(function(){ const forms = [], met = new Set(); for (const e of ELEMENTS.filter(x => !x.unfound && energyElementOk(x.id))) for (const r of ['brawler', 'sniper', 'camper']) { const d = testChamberForm(e.id, r); if (d) forms.push('form:' + d.id); }
-            for (const k of Object.keys(SPAWN_TABLES)) for (const st of SPAWN_TABLES[k]) for (const sp of st.races) for (const c of Object.keys(st.classes)) met.add('creature:' + sp + ':' + c);
-            return { forms, young: ['young:brawler', 'young:sniper', 'young:camper'], met: [...met].sort(), bosses: Object.keys(BOSS_ENCOUNTERS).map(k => 'boss:' + k) }; })()`);
+    check('it lists exactly what the game has: the 21 evolved forms (each element\'s form of each class) and the 3 unevolved followers; no creature and no boss (gone with the creatures, 2026-12-11); no id twice', () => {
+        const want = ON.J(`(function(){ const forms = []; for (const e of ELEMENTS.filter(x => !x.unfound && energyElementOk(x.id))) for (const r of ['brawler', 'sniper', 'camper']) { const d = testChamberForm(e.id, r); if (d) forms.push('form:' + d.id); }
+            return { forms, young: ['young:brawler', 'young:sniper', 'young:camper'] }; })()`);
         const ids = D.entries.map(e => e.id);
         same(ids.length, new Set(ids).size, 'an id twice');
         same(JSON.stringify(D.entries.filter(e => e.kind === 'form').map(e => e.id)), JSON.stringify(want.forms), 'the forms'); same(want.forms.length, 21, 'the number of forms');
         same(JSON.stringify(D.entries.filter(e => e.kind === 'young').map(e => e.id)), JSON.stringify(want.young), 'the unevolved');
-        same(JSON.stringify(D.entries.filter(e => e.kind === 'creature').map(e => e.id).sort()), JSON.stringify(want.met), 'the creatures');
-        same(JSON.stringify(D.entries.filter(e => e.kind === 'boss').map(e => e.id)), JSON.stringify(want.bosses), 'the bosses'); same(D.entries.length, 31, 'how many (35 till the roly-poly\'s three and VOLTWYRM were deleted, 2026-12-11)');
+        same(D.entries.filter(e => e.kind !== 'form' && e.kind !== 'young').map(e => e.id).join(), '', 'a creature or a boss'); same(D.entries.length, 24, 'how many (31 till the creatures and the bosses went, 2026-12-11)');
     });
-    check('each has its stats, its types (its class among them), and its attacks; a form\'s are its battle cards: its basic attack, every move of its form (a Technician\'s Secondary the one it plays in a card battle, js/techsecond.js), its Ultimate; a creature\'s its bite and its special; a boss\'s its encounter\'s moves, listed', () => {
+    check('each has its stats, its types (its class among them), and its attacks; a form\'s are its battle cards: its basic attack, every move of its form (a Technician\'s Secondary the one it plays in a card battle, js/techsecond.js), its Ultimate', () => {
         const forms = ON.J(`(function(){ const o = {}; for (const id of Object.keys(EVOLUTIONS)) { const d = EVOLUTIONS[id]; if (d.legacy || !d.role) continue; o[id] = { moves: evoMoveIds(d).map(m => typeof techSecondId === 'function' ? techSecondId({ evolved: id }, m) : m), ult: FORM_ULTIMATES[id] ? String(FORM_ULTIMATES[id].name).toUpperCase() : null }; } return o; })()`);
         for (const e of D.entries) {
             ok(e.stats.length >= 4 && e.stats.every(s => s[1] !== null && s[1] !== '' && !/NaN|undefined/.test(String(s[1]))), e.id + ': its stats ' + JSON.stringify(e.stats));
             ok(e.types.some(t => t[0] === 'CLASS'), e.id + ': no class'); ok(e.plays.length > 0, e.id + ': no attack');
             if (e.kind === 'form') { const F = forms[e.form]; same(e.plays.filter(p => p.play).map(p => p.id).join(), ['basic'].concat(F.moves.map(m => 'move:' + m)).concat(F.ult ? ['ult'] : []).join(), e.id + ': its attacks'); ok(!F.ult || e.plays.some(p => p.tag === 'ULTIMATE' && p.name === F.ult), e.id + ': its Ultimate named'); }
-            if (e.kind === 'creature') ok(e.plays[0].id === 'bite' && e.plays.every(p => p.play), e.id + ': its bite first, all played');
-            if (e.kind === 'boss') ok(e.plays.some(p => !p.play && p.why), e.id + ': its encounter\'s moves listed and not played');
         }
-        ok(D.entries.find(e => e.id === 'creature:ant:striker').plays.map(p => p.name).join() === 'BITE,LEAP STRIKE', 'the ant striker\'s');
-        ok(D.entries.find(e => e.id === 'boss:sewer_cistern').plays.filter(p => p.play).map(p => p.id).join() === 'bite,special', 'the Toxic Ant Queen\'s own bite and special play');
     });
     check('every entry has its picture (img/catalog, taken from the stage by tools/catalogshots.js) and the page shows it', () => {
         for (const e of D.entries) { ok(fs.existsSync(path.join(ROOT, CAT.picOf(e.id))), e.id + ': no picture at ' + CAT.picOf(e.id)); ok(made.html.indexOf('src="' + CAT.picOf(e.id) + '"') > 0, e.id + ': the page does not show its picture'); }
@@ -89,21 +84,21 @@ function onePage(page, query, post) {
     });
 
     group('WITHOUT THE FLAG: THE GAME AS IT WAS');
-    check('the test chamber without ?showcase: the mode off, its squad of three, the battles\' own deal and the ants\' limit, a dummy-less game; nothing of the stage made', () => {
-        const r = PLAIN.J(`(function(){ return { on: showcaseOn(), squad: partyMembers().length, dealt: CARD_BATTLE.dealt, ants: !!CARD_BATTLE.ants, stage: !!_fp.showcase, cls: document.documentElement.classList ? document.documentElement.classList.contains('showcase') : false, hidden: showcaseDummyHidden() }; })()`);
-        same(JSON.stringify(r), JSON.stringify({ on: false, squad: 3, dealt: true, ants: true, stage: false, cls: false, hidden: false }), 'the game without the flag');
+    check('the test chamber without ?showcase: the mode off, its squad of three, the battles\' own deal, a dummy-less game; nothing of the stage made', () => {
+        const r = PLAIN.J(`(function(){ return { on: showcaseOn(), squad: partyMembers().length, dealt: CARD_BATTLE.dealt, stage: !!_fp.showcase, cls: document.documentElement.classList ? document.documentElement.classList.contains('showcase') : false, hidden: showcaseDummyHidden() }; })()`);
+        same(JSON.stringify(r), JSON.stringify({ on: false, squad: 3, dealt: true, stage: false, cls: false, hidden: false }), 'the game without the flag');
     });
 
     group('WITH THE FLAG: THE STAGE (THE CODE)');
-    check('?testchamber&showcase: the mode on; it starts empty (no follower, no creature, the player alone), the battles dealt no hand, no ants\' limit, no enemy blocks its turn away; nothing written to storage', () => {
-        const r = ON.J(`(function(){ return { on: showcaseOn(), fol: followers.length, foes: actors.filter(a => a instanceof Predator && !a.dead).length, dealt: CARD_BATTLE.dealt, ants: CARD_BATTLE.ants, block: CARD_BATTLE.foeBlock.on, stage: !!_fp.showcase, writes: __writes.filter(w => !/conduit_ring_used/.test(w)).length }; })()`);
-        same(JSON.stringify(r), JSON.stringify({ on: true, fol: 0, foes: 0, dealt: false, ants: null, block: false, stage: true, writes: 0 }), 'the stage at its start');
+    check('?testchamber&showcase: the mode on; it starts empty (no follower, no creature, the player alone), the battles dealt no hand, no enemy blocks its turn away; nothing written to storage', () => {
+        const r = ON.J(`(function(){ return { on: showcaseOn(), fol: followers.length, foes: actors.filter(a => (!!a && !!a.isRival) && !a.dead).length, dealt: CARD_BATTLE.dealt, block: CARD_BATTLE.foeBlock.on, stage: !!_fp.showcase, writes: __writes.filter(w => !/conduit_ring_used/.test(w)).length }; })()`);
+        same(JSON.stringify(r), JSON.stringify({ on: true, fol: 0, foes: 0, dealt: false, block: false, stage: true, writes: 0 }), 'the stage at its start');
     });
-    check('the practice dummy never falls (a blow past its health tops it up, and marks the hit for its wobble), takes every damage type plainly (no weakness, no resistance), and pays nothing; it is a worker ant of the level for a follower\'s attacks and a plain follower for a creature\'s', () => {
-        const r = ON.J(`(function(){ const at = testChamberTile(_fp.F, SHOWCASE.spot), a = _scDummyMake(true, at, 10), b = _scDummyMake(false, [at[0] + 2, at[1]], 5);
-            const h0 = a.health; applyDamage(a, 5e7, player); const out = { kinds: [a.speciesName + ':' + a.className + ':' + a.level, b.isFollower && !b.evolved ? 'follower:' + b.level : '?'].join(), dead: a.dead, full: a.health === a.maxHealth && a.health === h0, hit: Number.isFinite(a._scHitAt), row: dmgRow(a), plainRow: !!dmgRow(Object.assign({}, a, { showcaseDummy: false })), pays: a.noReward && b.noReward, still: a.moveSpeed === 0 && b.moveSpeed === 0 };
+    check('the practice dummy never falls (a blow past its health tops it up, and marks the hit for its wobble), takes every damage type plainly (no weakness, no resistance), and pays nothing; it is a plain follower of the robots\' side at the level (a worker ant till the creatures went, 2026-12-11)', () => {
+        const r = ON.J(`(function(){ const at = testChamberTile(_fp.F, SHOWCASE.spot), a = _scDummyMake(at, 10), b = _scDummyMake([at[0] + 2, at[1]], 5);
+            const h0 = a.health; applyDamage(a, 5e7, player); const out = { kinds: [a, b].map(u => (u.isFollower && !u.evolved && u.team === 'red' && u.isRival ? 'rival:' : '?:') + u.level).join(), dead: a.dead, full: a.health === a.maxHealth && a.health === h0, hit: Number.isFinite(a._scHitAt), row: dmgRow(a), plainRow: !!dmgRow(Object.assign({}, a, { showcaseDummy: false, evolved: 'maw' })), pays: a.noReward && b.noReward, still: a.moveSpeed === 0 && b.moveSpeed === 0 };
             for (const u of [a, b]) { actors = actors.filter(x => x !== u); const i = followers.indexOf(u); if (i >= 0) followers.splice(i, 1); } return out; })()`);
-        same(JSON.stringify(r), JSON.stringify({ kinds: 'ant:worker:10,follower:5', dead: false, full: true, hit: true, row: null, plainRow: true, pays: true, still: true }), 'the dummy');
+        same(JSON.stringify(r), JSON.stringify({ kinds: 'rival:10,rival:5', dead: false, full: true, hit: true, row: null, plainRow: true, pays: true, still: true }), 'the dummy');
     });
     check('a stage follower is the game\'s own: made by the test chamber\'s maker into its element\'s form of its class, at level 10 (the cap) with the balance page\'s base and three cards of its element; its pace from that base, not a personality drawn at random', () => {
         const r = ON.J(`(function(){ const out = []; for (let i = 0; i < 4; i++) { const f = _scFollower({ element: 'ice', role: 'brawler', evolved: true, level: 10, cards: 3 }, null); out.push([f.evolved, f.level, f.energy.join('|'), JSON.stringify(f.base) === JSON.stringify(SHOWCASE.base), f.moveSpeed.toFixed(4)].join(':')); actors = actors.filter(x => x !== f); followers.splice(followers.indexOf(f), 1); } return out; })()`);
@@ -133,13 +128,8 @@ function onePage(page, query, post) {
     ev('pointerdown', 6, 6); ev('pointerup', 6, 6); step(2); out.tapOff = showcaseState().busy;
     var y0 = showcaseState().yaw; ev('pointerdown', at[0], at[1]); for (var i = 1; i <= 10; i++) ev('pointermove', at[0] + i * 20, at[1]); ev('pointerup', at[0] + 200, at[1]); step(2); out.drag = [Math.abs(showcaseState().yaw - y0) > 0.3, showcaseState().busy].join();
     var z0 = showcaseState().zoom; showcaseZoom(1.3); out.zoom = showcaseState().zoom > z0;
-    showcasePick('creature:ant:striker'); until(function () { return showcaseState().id === 'creature:ant:striker' && showcaseState().idle; });
-    out.ant = [_sc.subj.speciesName, _sc.subj.className, _sc.subj.level, V.bodyKey(_sc.subj) ? V.bodyKey(_sc.subj).split(':')[0] : null, V.bodyKey(_sc.dummy)].join();
-    showcasePlays().forEach(function (p) { out.plays['ant ' + p.id] = play(p.id); });
     showcasePick('young:sniper', 'toxic'); until(function () { return showcaseState().id === 'young:sniper' && showcaseState().idle; });
     out.young = [_sc.subj.evolved || 'unevolved', _sc.subj.element, _sc.subj.role].join(); out.plays['young basic'] = play('basic');
-    showcasePick('boss:nest'); until(function () { return showcaseState().id === 'boss:nest' && showcaseState().idle; });
-    out.boss = [_sc.subj.bossName, _sc.subj.level, showcasePlays().every(function (p) { return p.list; }), showcasePlay(showcasePlays()[0].id)].join();
     showcasePortrait(true, 3, -0.7); step(2); out.portrait = [V.has(_sc.dummy), V.bodyKey(_sc.dummy)].join(); showcasePortrait(false); step(2);
     out.store = Object.keys(localStorage).filter(function (k) { return k !== 'conduit_ring_used'; }).length;
   } catch (e) { out.threw = String(e && e.stack || e).slice(0, 600); }
@@ -161,15 +151,11 @@ function onePage(page, query, post) {
         if (!R || R.none || R.threw) { console.log('       (not run)'); return; }
         same(R.tap, 'true,move:chomp', 'the tap on it'); same(R.tapOff, false, 'a tap beside it played'); same(R.drag, 'true,false', 'the drag (turned, played nothing)'); same(R.zoom, true, 'the zoom');
     });
-    check('a creature\'s attacks are its own turns in the battle: an ant striker\'s BITE and LEAP STRIKE on the dummy (a plain follower); an unevolved toxic Mage\'s shot (a roly-poly\'s bite and CURL till it was deleted, 2026-12-11)', () => {
+
+    check('an unevolved toxic Mage\'s shot on the dummy (a creature\'s and a boss\'s turns went with them, 2026-12-11); the picture\'s mode draws the subject alone; nothing written to storage', () => {
         if (!R || R.none || R.threw) { console.log('       (not run)'); return; }
-        same(R.ant, 'ant,striker,5,ant,dummy', 'the ant on the stage');
-        for (const k of ['ant bite', 'ant special', 'young basic']) same(R.plays[k], 'true,true,true,true,true,true', k);
-        same(R.young, 'unevolved,toxic,sniper', 'the unevolved Mage');
-    });
-    check('a boss (THE ANT QUEEN) stands at her encounter\'s level, her moves listed and none played; the picture\'s mode draws the subject alone; nothing written to storage', () => {
-        if (!R || R.none || R.threw) { console.log('       (not run)'); return; }
-        same(R.boss, 'THE ANT QUEEN,10,true,false', 'the boss'); same(R.portrait, 'true,', 'the dummy left out of the picture'); same(R.store, 0, 'storage written');
+        same(R.plays['young basic'], 'true,true,true,true,true,true', 'young basic'); same(R.young, 'unevolved,toxic,sniper', 'the unevolved Mage');
+        same(R.portrait, 'true,', 'the dummy left out of the picture'); same(R.store, 0, 'storage written');
     });
 
     const P = bin ? realPage('catalog.html', '', `(function wait(n) {
@@ -177,22 +163,21 @@ function onePage(page, query, post) {
   var out = {}; try {
     var Q = function (s) { return document.querySelector(s); }, QA = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
     out.entries = QA('.entry').length; out.first = Q('.head h1').textContent; out.frame = Q('#frame').getAttribute('src');
-    Q('.entry[data-id="creature:ant:tank"]').click(); out.picked = [Q('.head h1').textContent, location.hash, Q('.entry[aria-current="true"]').getAttribute('data-id')].join();
+    Q('.entry[data-id="form:maw"]').click(); out.picked = [Q('.head h1').textContent, location.hash, Q('.entry[aria-current="true"]').getAttribute('data-id')].join();
     out.atks = QA('.atk').map(function (li) { return li.getAttribute('data-play') + ':' + li.getAttribute('aria-current'); }).join();
-    Q('.atk[data-play="special"] > button').click(); out.chosen = QA('.atk[aria-current="true"]').map(function (li) { return li.getAttribute('data-play'); }).join();
+    Q('.atk[data-play="move:chomp"] > button').click(); out.chosen = QA('.atk[aria-current="true"]').map(function (li) { return li.getAttribute('data-play'); }).join();
     Q('.entry[data-id="young:camper"]').click(); out.vars = QA('.vars button').length; Q('.vars button[data-el="ice"]').click(); out.var = [Q('.vars button[aria-pressed="true"]').getAttribute('data-el'), location.hash].join();
-    Q('.filter button[data-f="bosses"]').click(); out.shown = QA('.grp').filter(function (s) { return !s.hidden; }).map(function (s) { return s.getAttribute('data-group'); }).join();
-    Q('.entry[data-id="boss:nest"]').click(); out.bossAtks = QA('.atk.off').length + '/' + QA('.atk').length;
+    Q('.filter button[data-f="young"]').click(); out.shown = QA('.grp').filter(function (s) { return !s.hidden; }).map(function (s) { return s.getAttribute('data-group'); }).join();
   } catch (e) { out.threw = String(e && e.stack || e).slice(0, 400); }
   var pre = document.createElement('pre'); pre.id = '__cat'; pre.style.display = 'none'; pre.textContent = JSON.stringify(out); document.body.appendChild(pre);
 })(0);`) : null;
     group('IN A REAL BROWSER: THE PAGE');
-    check('it lists all 31 with the first shown, its frame the stage; a tap on an entry shows it and names it in the address; its first attack chosen, another chosen by a tap; a variant chosen; a filter shows one group; a boss\'s moves are listed, not chosen', () => {
+    check('it lists all 24 with the first shown, its frame the stage; a tap on an entry shows it and names it in the address; its first attack chosen, another chosen by a tap; a variant chosen; a filter shows one group', () => {
         if (P === null) { console.log('       (no Chromium here: not run)'); return; }
         ok(!P.none, 'the page left no result'); same(P.threw || '', '', 'it threw');
-        same([P.entries, P.first, P.frame].join(), '31,QUILLSTONE,' + CAT.STAGE, 'the list, the first, the frame');
-        same(P.picked, 'ANT TANK,#creature%3Aant%3Atank,creature:ant:tank', 'the tap on the ant tank'); same(P.atks, 'bite:true,special:false', 'its attacks'); same(P.chosen, 'special', 'the attack chosen');
-        same(P.vars, 7, 'the unevolved Technician\'s elements'); same(P.var, 'ice,#young%3Acamper~ice', 'the variant'); same(P.shown, 'bosses', 'the filter'); same(P.bossAtks, '3/3', 'THE ANT QUEEN\'s moves (VOLTWYRM\'s, 2/2, till it was deleted, 2026-12-11)');
+        same([P.entries, P.first, P.frame].join(), '24,QUILLSTONE,' + CAT.STAGE, 'the list, the first, the frame');
+        same(P.picked, 'FROST MAW,#form%3Amaw,form:maw', 'the tap on the Frost Maw'); same(P.atks, 'basic:true,move:chomp:false,ult:false', 'its attacks'); same(P.chosen, 'move:chomp', 'the attack chosen');
+        same(P.vars, 7, 'the unevolved Technician\'s elements'); same(P.var, 'ice,#young%3Acamper~ice', 'the variant'); same(P.shown, 'young', 'the filter');
     });
 
     console.log(failures ? `\n${failures} FAILING` : '\nall passing');

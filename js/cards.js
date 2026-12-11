@@ -115,7 +115,7 @@ function equipEffectText(fx) {
     if (fx && fx.attack) return equipAttackText(fx.attack);
     if (fx && fx.aura) {   // a Mage's aura: its ATK, its reach, and at Prototype its element's status (named by the Pack 1 card whose numbers it uses)
         const a = fx.aura, st = _equipAuraExtraWord(a.el);
-        return "AURA: +" + _equipPct(a.attack) + " ATTACK TO EVERY FOLLOWER WITHIN " + EQUIP_AURA.reach + " TILES IN ITS ROOM, AND THE CLONE" + (a.status > 0 && st ? " · EACH OF THEIR HITS: " + _equipPct(a.status) + " TO " + st : "");
+        return "AURA: +" + _equipPct(a.attack) + " ATTACK TO EVERY FOLLOWER WITHIN " + EQUIP_AURA.reach + " TILES IN ITS ROOM" + (a.status > 0 && st ? " · EACH OF THEIR HITS: " + _equipPct(a.status) + " TO " + st : "");
     }
     if (fx && fx.tactic) { const t = fx.tactic;
         return t.kind === "thorns" ? "TACTIC: WHEN IT BLOCKS A HIT, THE ATTACKER TAKES " + _equipPct(t.share) + " OF ITS ATTACK BACK" : t.kind === "braced" ? "TACTIC: AFTER IT BLOCKS A HIT, ITS NEXT ATTACK DOES +" + _equipPct(t.bonus)
@@ -170,7 +170,7 @@ EQUIP_WARDS.forEach(([id, name, el]) => { EQUIP_CARDS[id] = { id, name, kind: "w
 function equipWardReady(c) { if (!c || c.kind !== "ward") return true; const e = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === c.match) : null; return !!e && !e.unfound && !e.none; }
 // the multiplier a follower's wards put on the element's part of a hit of element `el` on it: DMG_RESIST for each ward of that element it wears that fits (one card a follower: so one), else 1
 function equipWardMult(f, el) {
-    const c = f && f.cards; if (!el || !Array.isArray(c) || f.isClone || f.isFollower !== true) return 1;
+    const c = f && f.cards; if (!el || !Array.isArray(c) || f.isFollower !== true) return 1;
     for (let i = 0; i < EQUIP.followerSlots; i++) { const id = c[i]; if (!id || c.indexOf(id) !== i) continue; const card = equipCard(id); if (card && card.kind === "ward" && card.ward === el && !equipFit(f, card)) return typeof DMG_RESIST === "number" ? DMG_RESIST : 0.7; }
     return 1;
 }
@@ -361,13 +361,9 @@ EQUIP_OPPORTUNITY.forEach(([id, name, rarity, fx]) => { EQUIP_CARDS[id] = Object
 //                for this card when the arc itself went) and the role element's status
 //   swap         { every }: SWAP on a squad member's card trades places with it, once in `every` frames (the technicians' ability wait: js/techabilities.js TECH_AB)
 //   shield       { width, frames }: a POWER CELL also raises a PHOTONIC SHIELD in front of you (the core technician's wall: TECH_AB.shield width and life)
-//   bite         true: EVERY BITE of your clone (its bite, and its POUNCE's bite as it lands) sets the role element's status, with Pack 1's numbers
 //   pool         true: on every heal beat of your serum's pool (js/serum.js SERUM.splash.every), every creature in the pool gets the role element's status
 //   freeRevive   true: a fallen follower comes back at no cost to the Crystal (js/crystalpower.js CRYSTAL_POWER.cost.follower is not drawn)
-//   preserve     true: your clone, when it falls, is preserved at once, without an Ice Mage: its body is a specimen capsule, its upgrades kept (js/specimen.js)
-//   splice       true: your clone's bites take the element of the last creature it killed, and that element's status, until its next kill; a creature with no element leaves it as it was (it replaces the
-//                role's element for the clone)
-//   tank         { health, slower }: your clone has `health` more health (two ranks of ARMOR PLATING: js/mutator.js CLONE_UPGRADES.armor) and moves `slower` slower (new, approved)
+//   (bite, preserve, splice, tank and biteMend were the Mutator's clone's, gone with it on 2026-12-11: its bites' status, preserved at once, its last kill's element, tougher and slower, its bites that mend)
 const EQUIP_PLAYER_CARDS = [
     ["incendiary_gunner", "INCENDIARY GUNNER", "gunslinger", "fire",     { status: true }],
     ["blight_shooter",    "BLIGHT SHOOTER",    "gunslinger", "toxic",    { status: true }],
@@ -382,32 +378,32 @@ const EQUIP_PLAYER_CARDS = [
     ["cryo_tech",         "CRYO TECH",         "technomancer", "ice",      { relays: { radius: 3 } }],
     ["gravity_engineer",  "GRAVITY ENGINEER",  "technomancer", "flux",     { swap: { every: 3600 } }],
     ["bulwark_engineer",  "BULWARK ENGINEER",  "technomancer", "core",     { shield: { width: 3, frames: 1200 } }],
-    // THE MUTATOR'S SIX (the following update's Part 1c): its clone's bites take the role's element (SPLICER's clone: its last kill's); the rest is the kit (its lash went in build 2026-11-17at)
+    // THE MUTATOR'S SIX (the following update's Part 1c): the kit (its lash went in build 2026-11-17at; its clone, and what the kits gave it, on 2026-12-11: SPARK GENETICIST, SPLICER and CORE SHAPER are left with none)
     ["ash_surgeon",       "ASH SURGEON",       "mutator",      "fire",     { pool: true }],
-    ["plague_doctor",     "PLAGUE DOCTOR",     "mutator",      "toxic",    { bite: true, pool: true }],
-    ["spark_geneticist",  "SPARK GENETICIST",  "mutator",      "electric", { bite: true }],
-    ["cryo_geneticist",   "CRYO GENETICIST",   "mutator",      "ice",      { freeRevive: true, preserve: true }],
-    ["splicer",           "SPLICER",           "mutator",      "flux",     { splice: true }],
-    ["core_shaper",       "CORE SHAPER",       "mutator",      "core",     { bite: true, tank: { health: 0.5, slower: 0.2 } }],
+    ["plague_doctor",     "PLAGUE DOCTOR",     "mutator",      "toxic",    { pool: true }],
+    ["spark_geneticist",  "SPARK GENETICIST",  "mutator",      "electric", {}],
+    ["cryo_geneticist",   "CRYO GENETICIST",   "mutator",      "ice",      { freeRevive: true }],
+    ["splicer",           "SPLICER",           "mutator",      "flux",     {}],
+    ["core_shaper",       "CORE SHAPER",       "mutator",      "core",     {}],
     // BLOOM'S THREE (build 2026-11-09a; the owner, 2026-11-09, of drafts: "SEED GUNNER: seedfall", "GROVE ENGINEER: relays", "HERBALIST: bites and pool"; dealt and sold only once the purification module has run).
     // BLOOM is ×1 against everything, so their worth is their kit (js/playercards.js): the numbers are the agent's, provisional.
     //   seedfall  { every, radius, frames, bite }: every `every`th round that hits plants a small SEEDFALL where it hit (THORNWHIP's: js/evolution.js seedfallBeat), `radius` tiles round for `frames`, its bite `bite` × the gun's damage
     //   grove     { radius, share, every }: every ONLINE relay mends your followers within `radius` tiles of it, `share` of their maximum health, every `every` frames
-    //   biteMend  true: every bite of your clone MENDs (BLOOM's MEND: the most hurt of your followers within 4 tiles of it);  poolHeal: your serum's pool heals that share more (js/serum.js)
+    //   poolHeal  your serum's pool heals that share more (js/serum.js)
     ["seed_gunner",       "SEED GUNNER",       "gunslinger",   "blossom",  { seedfall: { every: 5, radius: 1, frames: 120, bite: 0.2 } }],
     ["grove_engineer",    "GROVE ENGINEER",    "technomancer", "blossom",  { grove: { radius: 3, share: 0.01, every: 180 } }],
-    ["herbalist",         "HERBALIST",         "mutator",      "blossom",  { biteMend: true, poolHeal: 0.5 }],
+    ["herbalist",         "HERBALIST",         "mutator",      "blossom",  { poolHeal: 0.5 }],
 ];
-// what a role does, in the card's words, made from its kit's numbers. The first words say whose hits take the role's element (rule 1): the Gunslinger's rounds, the Mutator's clone's bites (not SPLICER's,
-// whose clone takes its last kill's: its kit says so). The Technomancer has no hit of its own, so its cards begin with their kit (build 2026-11-17at: its punch and arc, and the Mutator's lash, went).
-const _EQUIP_KIT_HITS = { gunslinger: ["YOUR ROUNDS ARE ", "EACH SHOT"], technomancer: ["", ""], mutator: ["YOUR CLONE'S BITES ARE ", "EVERY BITE OF YOUR CLONE"] };
+// what a role does, in the card's words, made from its kit's numbers. The first words say whose hits take the role's element (rule 1): the Gunslinger's rounds. The Technomancer and the Mutator have no hit of
+// their own, so their cards begin with their kit (build 2026-11-17at: its punch and arc, and the Mutator's lash, went; 2026-12-11: the Mutator's clone, whose bites took it).
+const _EQUIP_KIT_HITS = { gunslinger: ["YOUR ROUNDS ARE ", "EACH SHOT"], technomancer: ["", ""], mutator: ["", ""] };
 function equipPlayerKitText(cls, k) {
     const h = _EQUIP_KIT_HITS[cls]; if (!h || !k) return "";
-    const sec2 = n => (Math.round(n * 100) / 100) + (n === 1 ? " SECOND" : " SECONDS"), tpl = EQUIP_CARDS[_EQUIP_ATTUNED[k.el]], st = tpl && tpl.proc ? _equipStatusText(tpl.proc) : "", out = h[0] && !k.splice ? [h[0] + _equipElementLabel(k.el)] : [];
+    const sec2 = n => (Math.round(n * 100) / 100) + (n === 1 ? " SECOND" : " SECONDS"), tpl = EQUIP_CARDS[_EQUIP_ATTUNED[k.el]], st = tpl && tpl.proc ? _equipStatusText(tpl.proc) : "", out = h[0] ? [h[0] + _equipElementLabel(k.el)] : [];
     if (k.status && st) out.push("EVERY HIT TO " + st);
     if (k.jump) out.push(h[1] + " JUMPS TO ONE MORE ENEMY WITHIN " + k.jump.radius + " TILES FOR " + _equipPct(k.jump.share));
     if (k.freeze) out.push("A HIT ON AN ENEMY ALREADY SLOWED FREEZES IT FOR " + sec2(k.freeze.frames / EQUIP_FPS) + ", ONCE IN " + sec2(k.freeze.again / EQUIP_FPS));
-    if (k.pull > 0) out.push("EVERY HIT PULLS THE TARGET TOWARD YOU (NOT A BEETLE OR A BOSS)");
+    if (k.pull > 0) out.push("EVERY HIT PULLS THE TARGET TOWARD YOU (NOT A BOSS)");
     if (k.slower > 0) out.push("YOUR GUN FIRES " + _equipPct(k.slower) + " SLOWER");
     if (k.sentries && st) out.push("EVERY SENTRY HIT TO " + st);
     if (k.repair > 0 && k.repair < 1) out.push(k.repair === 0.5 ? "YOUR REPAIRS ARE TWICE AS FAST" : "YOUR REPAIRS TAKE " + _equipPct(k.repair) + " OF THE TIME");
@@ -415,17 +411,12 @@ function equipPlayerKitText(cls, k) {
     if (k.lamp && st) out.push("WHILE YOUR LAMP IS OVERCHARGED, EVERY " + sec2(k.lamp.every / EQUIP_FPS) + ": AN ELECTRIC ZAP ON EVERY ENEMY IN ITS LIGHT, AND " + st);
     if (k.swap) out.push("SWAP: TRADE PLACES WITH A SQUAD MEMBER FROM ITS CARD, ONCE IN " + sec2(k.swap.every / EQUIP_FPS));
     if (k.shield) out.push("A POWER CELL ALSO RAISES A PHOTONIC SHIELD IN FRONT OF YOU: " + k.shield.width + " TILES WIDE, " + sec2(k.shield.frames / EQUIP_FPS));
-    if (k.bite && st) out.push(h[1] + " TO " + st);
     if (k.pool && st) out.push("ENEMIES IN YOUR SERUM'S POOL, ON EVERY HEAL BEAT, TO " + st);
     if (k.freeRevive) out.push("A FALLEN FOLLOWER COMES BACK AT NO COST TO THE CRYSTAL");
-    if (k.preserve) out.push("IF YOUR CLONE FALLS, IT IS PRESERVED AT ONCE (NO ICE MAGE), ITS UPGRADES KEPT");
-    if (k.splice) out.push("YOUR CLONE'S BITES TAKE THE ELEMENT OF THE LAST ENEMY IT KILLED, AND THAT ELEMENT'S STATUS, UNTIL ITS NEXT KILL");
-    if (k.tank) out.push("YOUR CLONE HAS " + _equipPct(k.tank.health) + " MORE HEALTH AND MOVES " + _equipPct(k.tank.slower) + " SLOWER");
     if (k.seedfall) out.push("EVERY " + k.seedfall.every + "TH SHOT THAT HITS PLANTS A SMALL SEEDFALL WHERE IT HITS, " + k.seedfall.radius + " TILE ROUND FOR " + sec2(k.seedfall.frames / EQUIP_FPS) + ": ENEMIES IN IT BITTEN, YOUR FOLLOWERS IN IT MENDED");
     if (k.grove) out.push("EVERY ONLINE RELAY MENDS YOUR FOLLOWERS WITHIN " + k.grove.radius + " TILES OF IT " + _equipPct(k.grove.share) + " OF THEIR HEALTH EVERY " + sec2(k.grove.every / EQUIP_FPS));
-    if (k.biteMend) out.push(h[1] + " MENDS: THE MOST HURT FOLLOWER WITHIN 4 TILES OF IT HEALS");
     if (k.poolHeal > 0) out.push("YOUR SERUM'S POOL HEALS " + _equipPct(k.poolHeal) + " MORE");
-    return out.join(" · ");
+    return out.length ? out.join(" · ") : "NOTHING FOR NOW";   // (SPARK GENETICIST, SPLICER and CORE SHAPER: what they gave went with the clone, 2026-12-11; what they give now is open, docs/OPEN-QUESTIONS.md)
 }
 EQUIP_PLAYER_CARDS.forEach(([id, name, cls, el, kit]) => { const k = Object.assign({ el }, kit); EQUIP_CARDS[id] = { id, name, kind: "player", match: cls, rarity: "prototype", pack: "series2", kit: k, text: equipPlayerKitText(cls, k) }; });
 // A CARD'S SHORT TEXT (the owner, 2026-11-07: in the pop-outs where a card is put on, "use shortened text"): what it does in a few words. It is built from the same numbers as the full text, so tuning a number tunes
@@ -477,11 +468,11 @@ function _equipShort(c) {
     if (p) { if (p.kind === "attuned") return _equipPct(p.chance) + " PER HIT: ITS ELEMENT'S STATUS"; const w = _EQUIP_STATUS_WORDS[p.kind]; return w ? _equipPct(p.chance) + " PER HIT TO " + w : ""; }
     return "";
 }
-// a role's short text: its element and whose hits take it (ROUNDS; a Mutator's CLONE, for its bites; a Technomancer's and SPLICER's: the element alone), then what its kit does, a few words for each part
+// a role's short text: its element and whose hits take it (ROUNDS; a Technomancer's and a Mutator's: the element alone), then what its kit does, a few words for each part
 // (equipPlayerKitText's parts, in its order)
-const _EQUIP_KIT_SHORT_HITS = { gunslinger: "ROUNDS", technomancer: "", mutator: "CLONE" };
+const _EQUIP_KIT_SHORT_HITS = { gunslinger: "ROUNDS", technomancer: "", mutator: "" };
 function _equipKitShort(cls, k) {
-    const hits0 = _EQUIP_KIT_SHORT_HITS[cls]; if (hits0 === undefined || !k) return ""; const hits = k.splice ? "" : hits0;
+    const hits0 = _EQUIP_KIT_SHORT_HITS[cls]; if (hits0 === undefined || !k) return ""; const hits = hits0;
     const tpl = EQUIP_CARDS[_EQUIP_ATTUNED[k.el]], kind = tpl && tpl.proc ? tpl.proc.kind : "", w = _EQUIP_STATUS_WORDS[kind] || "", v = _EQUIP_STATUS_VERBS[kind] || "", out = [];
     if (k.status && w) out.push(w);
     if (k.jump) out.push("SHOTS JUMP");
@@ -494,15 +485,10 @@ function _equipKitShort(cls, k) {
     if (k.lamp) out.push("LAMP ZAPS");
     if (k.swap) out.push("SWAP PLACES");
     if (k.shield) out.push("CELLS RAISE A SHIELD");
-    if (k.bite && w) out.push("BITES " + w);
     if (k.pool && v) out.push("POOL " + v);
     if (k.freeRevive) out.push("FREE REVIVALS");
-    if (k.preserve) out.push("CLONE PRESERVED");
-    if (k.splice) out.push("CLONE STEALS ELEMENTS");
-    if (k.tank) out.push("TOUGH CLONE");
     if (k.seedfall) out.push("SEEDFALLS");
     if (k.grove) out.push("RELAYS MEND");
-    if (k.biteMend) out.push("BITES MEND");
     if (k.poolHeal > 0) out.push("STRONGER POOL");
     return _equipElementLabel(k.el) + (hits ? " " + hits : "") + (out.length ? " · " + out.join(", ") : "");
 }
@@ -672,7 +658,7 @@ function equipFit(f, c) {
 function equipWhyNot(f, id, slot, take) {
     const c = equipCard(id);
     if (!c) return "NO SUCH CARD";
-    if (!f || f.dead || f.isClone || f.isFollower !== true) return "FOLLOWERS ONLY";
+    if (!f || f.dead || f.isFollower !== true) return "FOLLOWERS ONLY";
     if (c.attack) return "A SPECIAL ATTACK · ITS OWN MENU";
     if (!equipUsable(id) && !(take && equipNowTakes(id))) return "NOT IN YOUR HAND";
     const fit = equipFit(f, c); if (fit) return fit;
@@ -683,7 +669,7 @@ function equipWhyNot(f, id, slot, take) {
 function equipSpecialWhyNot(f, id, take) {   // (take: as equipWhyNot's)
     const c = equipCard(id);
     if (!c) return "NO SUCH CARD";
-    if (!f || f.dead || f.isClone || f.isFollower !== true) return "FOLLOWERS ONLY";
+    if (!f || f.dead || f.isFollower !== true) return "FOLLOWERS ONLY";
     if (!c.attack) return "NOT A SPECIAL ATTACK";
     if (!equipUsable(id) && !(take && equipNowTakes(id))) return "NOT IN YOUR HAND";
     return equipFit(f, c);
@@ -696,7 +682,7 @@ function equipSpecialPut(f, id) {   // (id null empties it); true when it change
 }
 function equipSpecial(f) { const c = f && f.special ? equipCard(f.special) : null; return c && c.attack && !equipFit(f, c) ? c : null; }   // the card attack it fights with, or null
 function equipSpecialCards() { return equipUsableCards().filter(c => c.attack); }   // (the card attacks in the hand and found)
-function equipSpecialFor(f) { return !!(f && f.evolved && f.isFollower === true && !f.isClone) && Object.values(EQUIP_CARDS).some(c => c.attack && c.kind === "form" && c.match === f.evolved); }   // (a form some card attack is for: only then is its menu shown)
+function equipSpecialFor(f) { return !!(f && f.evolved && f.isFollower === true) && Object.values(EQUIP_CARDS).some(c => c.attack && c.kind === "form" && c.match === f.evolved); }   // (a form some card attack is for: only then is its menu shown)
 // ── THE CARD ATTACKS IN A FIGHT (a FORM card in the follower's SPECIAL ATTACK slot; the owner, 2026-11-06) ──
 // Set, the card attack is the follower's new primary attack ("It stays the new primary attack"). It strikes when its wait (the card's `wait` seconds) is over and an enemy it can see is within
 // its reach; between strikes the follower makes no everyday hit ("the followers just chill while they're waiting for the next one": the wait is a timer, filled by nothing it does). Its moves and
@@ -845,7 +831,7 @@ function equipMult(f, stat) { return 1 + equipBonus(f, stat); }   // (1 for a fo
 // after a follower's cards changed: its numbers made again from its base, as a level-up does (js/levels.js), so the bonus is on or off at once and is never added twice. Only a follower that is up and levelled (not a clone, not one
 // walking back to be re-rolled, not one that is gone).
 function equipRefresh(f) {
-    if (!f || f.isClone || f.isFollower !== true || f.dead || f.returningToCrystal || !f.base || !Number.isFinite(f.level) || typeof _applyFollowerLevel !== "function") return false;
+    if (!f || f.isFollower !== true || f.dead || f.returningToCrystal || !f.base || !Number.isFinite(f.level) || typeof _applyFollowerLevel !== "function") return false;
     _applyFollowerLevel(f, false); return true;
 }
 
@@ -856,7 +842,7 @@ function equipRefresh(f) {
 // A unit in reach of a PROTOTYPE MAGE AURA (a follower or the clone, worn cards or none) rolls each such aura once a hit, at its `status` chance, for that element's own status (_EQUIP_ATTUNED: the Pack 1 Precision card's numbers).
 function equipOnHit(src, target, dealt) {
     if (_equipEcho || !src || !target || target === src) return;   // (a hit an ability made, below: no card answers it, so one hit never sets off a chain of them)
-    const c = src.cards, worn = Array.isArray(c) && src.isFollower === true && !src.isClone;   // (cards are a follower's: the clone only ever comes for an aura)
+    const c = src.cards, worn = Array.isArray(c) && src.isFollower === true;   // (cards are a follower's: the clone only ever comes for an aura)
     if (worn) for (let i = 0; i < EQUIP.followerSlots; i++) {
         const id = c[i]; if (!id || c.indexOf(id) !== i) continue;
         const card = equipCard(id), p = card && card.proc; if (!p || equipFit(src, card) || p.kind === "dewburst") continue;   // (DEWBURST rolls in the MEND it makes bigger: js/elements.js elementMend, equipDewburst)
@@ -954,7 +940,7 @@ function _equipStrike(src, t, dmg, word, col) {
     if (word) _equipSay(t, word, col);
 }
 function _equipFoesNear(x, y, r, but) {   // (only what can be seen from the target: an echo strikes at once, and nothing strikes through a wall or a tall object; the owner, 2026-11-06, "Need sight": docs/COMBAT.md §8)
-    return (typeof actors !== "undefined" ? actors : []).filter(a => a && a !== but && !a.dead && a.health > 0 && a.team !== "green" && !a.isClone && (typeof isHostileTarget !== "function" || isHostileTarget(a)) && Math.hypot(a.x - x, a.y - y) <= r
+    return (typeof actors !== "undefined" ? actors : []).filter(a => a && a !== but && !a.dead && a.health > 0 && a.team !== "green" && (typeof isHostileTarget !== "function" || isHostileTarget(a)) && Math.hypot(a.x - x, a.y - y) <= r
         && (typeof facilitySeesFrom !== "function" || facilitySeesFrom(x, y, a.x, a.y)));
 }
 function _equipAbilitiesOnHit(src, target, dealt) {
@@ -1067,7 +1053,7 @@ function equipWearers(id) {
 let _equipAuraHeld = [];    // the units in an aura now (so an aura that ends is taken off them without looking at everyone)
 let _equipAuraRings = [];   // the sources and their colours, for the drawing: [{ f, cols }]
 function equipAurasOf(f) {   // the aura cards a follower gives off: worn, fitting, each once (none for anyone not up and yours)
-    const out = [], c = f && f.cards; if (!Array.isArray(c) || f.dead || f.isClone || f.isFollower !== true || f.team !== "green" || f.returningToCrystal || !(f.health > 0)) return out;
+    const out = [], c = f && f.cards; if (!Array.isArray(c) || f.dead || f.isFollower !== true || f.team !== "green" || f.returningToCrystal || !(f.health > 0)) return out;
     for (let i = 0; i < EQUIP.followerSlots; i++) { const id = c[i]; if (!id || c.indexOf(id) !== i) continue; const card = equipCard(id); if (card && card.aura && !equipFit(f, card)) out.push(card); }
     return out;
 }
@@ -1086,8 +1072,7 @@ function _equipAuraTick() {
     const held = new Set();
     if (src.length) {
         const R2 = EQUIP_AURA.reach * EQUIP_AURA.reach, units = [];
-        for (const f of followers) if (f && !f.dead && f.isFollower === true && !f.isClone && f.team === "green" && !f.returningToCrystal && f.health > 0) units.push(f);
-        if (typeof actors !== "undefined") for (const a of actors) if (a && a.isClone && !a.dead && a.team === "green" && a.health > 0) units.push(a);
+        for (const f of followers) if (f && !f.dead && f.isFollower === true && f.team === "green" && !f.returningToCrystal && f.health > 0) units.push(f);
         for (const u of units) {
             let ids = null; const room = _equipRoomOf(u);
             for (const s of src) { const dx = u.x - s.f.x, dy = u.y - s.f.y; if (dx * dx + dy * dy <= R2 && room === s.room && !(ids && ids.indexOf(s.card.id) >= 0)) (ids || (ids = [])).push(s.card.id); }   // (in reach and in its room; the same aura from two Mages: once)
@@ -1107,7 +1092,7 @@ function _equipAuraSet(u, ids) {
         for (const id of ids) { const a = equipCard(id).aura; au.attack += a.attack; if (a.status > 0) au.extras.push(a); const col = _equipAuraColour(a.el); if (au.cols.indexOf(col) < 0) au.cols.push(col); }
         u._aura = au;
     }
-    if (u.isFollower === true && !u.isClone) equipRefresh(u);   // (its ATK made again; the clone's is read at each hit: js/helpers.js)
+    if (u.isFollower === true) equipRefresh(u);   // (its ATK made again; the clone's is read at each hit: js/helpers.js)
     return true;
 }
 // THE LOOK (the owner: "some minimal way to show a aura ... It should be really subtle as well and reflect the different elements"; docs/UNIVERSAL-AND-PLAYER-CARDS.md): a faint, thin dashed ring on the ground round each Mage giving off
@@ -1240,11 +1225,10 @@ function equipPackOnSale(pack) { return !!pack && Number.isFinite(pack.price) &&
 function equipPacksOnSale() { return EQUIP_PACKS.filter(equipPackOnSale); }
 // the packs on sale whose cards can be had now: not one still locked (Series 2 before the purification is on the sheet, its button saying when it opens, but its cards are not sold as singles yet)
 function equipPacksOpen() { return equipPacksOnSale().filter(p => !equipPackLocked(p)); }
-// is the pack still locked (its `unlock` not met)? "purified": the Sewers' water not yet clean (js/quests.js questDone); "first_boss": no boss encounter resolved yet (js/bosses.js bossAnyResolved)
+// is the pack still locked (its `unlock` not met)? "purified": the Sewers' water not yet clean (js/quests.js questDone)
 function equipPackLocked(pack) {
     if (!pack || !pack.unlock) return false;
     if (pack.unlock === "purified") return !(typeof purifyOpen === "function" && purifyOpen());   /* (open from the start since THE UNDERGROUND: js/quests.js purifyOpen) */
-    if (pack.unlock === "first_boss") return !(typeof bossAnyResolved === "function" && bossAnyResolved());
     return false;
 }
 // the rarities a guarantee may be filled from: the one named, or that one and every rarer one (`orHigher`), rarest last

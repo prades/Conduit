@@ -17,6 +17,7 @@ const path = require('path');
 const os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
@@ -57,7 +58,7 @@ function combatTable() {
 }
 
 // The real page in the facility (?cards=all): five followers, one evolved form of each species; the roster's card in view and the squad bar; each species card on the CARDS stage; the enemy card for each race and a boss.
-const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(async function(){
+const SCRIPT = `<script>${FOE}</script><script>window.addEventListener('load', function(){ setTimeout(async function(){
   var out = {}, wait = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
   var $ = function(s){ return document.querySelector(s); }, $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
   var cls = function(el){ return el ? el.className : null; };
@@ -67,7 +68,7 @@ const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(a
   try {
     if (!(typeof facilityPlay !== 'undefined' && facilityPlay)) facilityPlayStart(); await wait(300);
     gameState.running = true; crystalMenuOpen = false; if (typeof classPickerClose === 'function') classPickerClose(); classPickerOpen = false; facilityBlackoutSet(false); if (typeof dialogueClear === 'function') dialogueClear();
-    actors = actors.filter(function(a){ return !(a instanceof Predator); });
+    actors = actors.filter(function(a){ return !(!!a && !!a.isRival); });
     shardCount = 5000; for (var i = followers.length; i < 5; i++) recruitFollower(); partyTick(); await wait(60);
     followers.slice(0, 5).forEach(function(f, i){ var m = FORMS[i]; f.evolved = m[0]; f.element = m[1]; f.role = m[2]; f.level = 12; _applyFollowerLevel(f, true); });
     partyTick(); partyBarRender(true); await wait(60);
@@ -97,18 +98,7 @@ const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(a
     var other = Object.values(equipCards()).filter(function(c){ return c.kind === 'element'; })[0], cc = Object.values(equipCards()).filter(function(c){ return c.kind === 'class' && !c.aura; })[0], pc = Object.values(equipCards()).filter(function(c){ return c.kind === 'player'; })[0];
     for (var oc of [other, cc, pc]) { if (!oc) continue; var so = await stageOf(oc.id); if (!so) continue; out.others.push({ kind: oc.kind, k: cls(so.querySelector('.fc-kind')), iv: cls(so.querySelector('.cd-irow.kd .cd-iv')), before: getComputedStyle(so.querySelector('.fc-kind'), '::before').content }); }
     cardsClose(); await wait(40);
-    // THE ENEMY CARD: a creature of each race locked, then a boss (an ant, named)
-    out.foes = []; var foeAt = async function(race, cl, boss){
-      var a = spawnCreature({ species: race, className: cl, x: player.x + 2.5, y: player.y + 1, level: 3, state: 'idle' }); if (!a) return { race: race, err: 'no creature' };
-      a.team = 'red'; a.health = a.maxHealth = 1e7; a.provoked = false; a.state = 'idle'; if (boss) a.bossName = boss;
-      targetSet(a, true); mixToolRender(true); await wait(40);
-      var cd = $('#mixTool .mt-foe'), nm = $('#mixTool .mt-foe-name'), row = $('#mixTool .mt-foe-dmg'), r = cd ? cd.getBoundingClientRect() : null, rr = row ? row.getBoundingClientRect() : null, w0 = $('#mixTool .mt-foe-dmg i.wk'), r0 = $('#mixTool .mt-foe-dmg i.rs');
-      var o = { race: race, boss: !!boss, name: nm && nm.textContent, cls: cls(nm), emb: emb(nm), wk: $$('#mixTool .mt-foe-dmg i.wk').map(function(t){ return t.textContent; }), rs: $$('#mixTool .mt-foe-dmg i.rs').map(function(t){ return t.textContent; }), labels: $$('#mixTool .mt-foe-dmg b').map(function(t){ return t.textContent; }),
-        rowIn: !!(r && rr) && rr.left >= r.left - 1 && rr.right <= r.right + 1 && rr.bottom <= r.bottom + 1, under: !!rr && !!$('#mixTool .mt-foe-num') && rr.top >= $('#mixTool .mt-foe-num').getBoundingClientRect().bottom - 1, onScreen: !!r && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight,
-        wkCol: w0 ? getComputedStyle(w0).color : null, rsCol: r0 ? getComputedStyle(r0).color : null, lines: rr ? Math.round(rr.height / 15) : 0 };
-      a.dead = true; targetDrop(); mixToolRender(true); await wait(20); return o; };
-    for (var ri = 0; ri < RACES.length; ri++) out.foes.push(await foeAt(RACES[ri], 'scout'));
-    out.foes.push(await foeAt('ant', 'boss', 'THE TOXIC QUEEN'));
+    // (THE ENEMY CARD: a creature of each race locked, then a boss: went with the creatures, 2026-12-11)
     // THE PICTURES: each species card face, a backdrop of each species, each emblem; the rules on the page
     var urls = [];
     ['spinelegged', 'mollusk', 'elemental', 'drone', 'jelly'].forEach(function(k){ urls.push(['c:' + k, cardArtUrl('c:' + k, function(){ return cardArtFaceSvg(k); })]); });
@@ -132,7 +122,7 @@ function measure(w, h) {
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}));
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context);
     const J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
@@ -190,11 +180,11 @@ function measure(w, h) {
     });
 
     group('A FOLLOWER\'S BACKDROP: the species\' layer (js/cardart.js cardArtUnitClass, cardArtMixSvg)');
-    await check('an evolved form of a species carries its species\' layer (cat-f-<element>-<class>-<species>), for each of the eighteen forms; an egg, a retired form and a clone do not', () => {
+    await check('an evolved form of a species carries its species\' layer (cat-f-<element>-<class>-<species>), for each of the eighteen forms; an egg and a retired form do not (a clone neither, till the clones went, 2026-12-11)', () => {
         for (const [ev, sp] of Object.entries(J('EQUIP_FORM_SUBCLASS'))) same(J(`cardArtUnitClass({ isFollower: true, element: "fire", role: "brawler", evolved: ${JSON.stringify(ev)} })`), 'cat-f-fire-brawler-' + sp, ev);
         same(J('cardArtUnitClass({ isFollower: true, element: "ice", role: "sniper" })'), 'cat-f-ice-mage', 'an egg');
         same(J('cardArtUnitClass({ isFollower: true, element: "ice", role: "sniper", evolved: "bloom" })'), 'cat-f-ice-mage', 'a retired form (it has no species, js/cards.js)');
-        same(J('cardArtUnitClass({ isFollower: true, isClone: true, element: "ice", role: "sniper", evolved: "maw" })'), '', 'a clone');
+        
         same(J('[cardArtSpeciesOf({ evolved: "maw" }), cardArtSpeciesOf({ evolved: "bloom" }), cardArtSpeciesOf({}), cardArtSpeciesOf(null)].join()'), 'elemental,,,', 'cardArtSpeciesOf');
     });
     await check('the layer is as approved: over the element\'s and the class\'s (unchanged under it), at 38% in the species\' colour (the storm clouds in the follower\'s element colour), the crust at half its size (its drawing twice across), the others once at their own size', () => {
@@ -215,11 +205,11 @@ function measure(w, h) {
     });
 
     group('THE EMBLEMS (js/cardart.js CARD_ART_EMBLEMS)');
-    await check('nineteen: the five species\', the eight elements\' (WATER\'s since stage 4) and the six enemy races\' (js/damage.js DMG_RACE), each the approved drawing in its approved colour; BLOOM\'s (build 2026-11-08i, approved 2026-11-08) in its pink (the roly-poly\'s, build 2026-11-14h, deleted with it 2026-12-11)', () => {
-        same(J('Object.keys(CARD_ART_EMBLEMS).sort().join()'), J('CARD_ART_SPECIES.concat(CARD_ART_ELEMENTS, CARD_ART_RACES).sort().join()'), 'the emblems'); same(J('Object.keys(CARD_ART_EMBLEMS)').length, 19, 'how many (WATER\'s since stage 4, docs/WATER-LINE.md: the agent\'s, provisional)'); same(J('CARD_ART_EMBLEMS.blossom.col'), '#ff7ab8', 'BLOOM\'s colour'); same(J('CARD_ART_EMBLEMS.water.col'), '#2f8cff', 'WATER\'s colour');
-        same(J('CARD_ART_RACES.slice().sort().join()'), EMBLEM_RACES.slice().sort().join(), 'the races'); same(J('Object.keys(DMG_RACE).sort().join()'), RACES.slice().sort().join(), 'the races of the damage table'); same(J('CARD_ART_ELEMENTS.slice().sort().join()'), J('ELEMENTS.filter(e => !e.none).map(e => e.id).sort().join()'), 'the elements (NO ELEMENT has none: build 2026-11-09s)');
+    await check('thirteen: the five species\' and the eight elements\' (WATER\'s since stage 4) (the six enemy races\' went with the creatures, 2026-12-11), each the approved drawing in its approved colour; BLOOM\'s (build 2026-11-08i, approved 2026-11-08) in its pink (the roly-poly\'s, build 2026-11-14h, deleted with it 2026-12-11)', () => {
+        same(J('Object.keys(CARD_ART_EMBLEMS).sort().join()'), J('CARD_ART_SPECIES.concat(CARD_ART_ELEMENTS).sort().join()'), 'the emblems'); same(J('Object.keys(CARD_ART_EMBLEMS)').length, 13, 'how many (WATER\'s since stage 4, docs/WATER-LINE.md: the agent\'s, provisional)'); same(J('CARD_ART_EMBLEMS.blossom.col'), '#ff7ab8', 'BLOOM\'s colour'); same(J('CARD_ART_EMBLEMS.water.col'), '#2f8cff', 'WATER\'s colour');
+        same(J('typeof CARD_ART_RACES + typeof DMG_RACE'), 'undefinedundefined', 'the races (gone)'); same(J('CARD_ART_ELEMENTS.slice().sort().join()'), J('ELEMENTS.filter(e => !e.none).map(e => e.id).sort().join()'), 'the elements (NO ELEMENT has none: build 2026-11-09s)');
         for (const k of J('Object.keys(CARD_ART_EMBLEMS)').filter(k => k !== 'blossom' && k !== 'water')) { same(J(`cardArtEmblemPath(${JSON.stringify(k)}) === __P2.ICONS[${JSON.stringify(k)}].d`), true, k + ' is not the approved drawing'); same(J(`CARD_ART_EMBLEMS[${JSON.stringify(k)}].col`), J(`__P2.ICONS[${JSON.stringify(k)}].col`), k + '\'s colour'); }
-        for (const sp of SPECIES) same(J(`CARD_ART_EMBLEMS[${JSON.stringify(sp)}].col`), COLOURS[sp], sp + ' is not in its species\' colour'); for (const r of EMBLEM_RACES) same(J(`CARD_ART_EMBLEMS[${JSON.stringify(r)}].col`), '#ff8a6a', r + ' is not in the enemy colour');
+        for (const sp of SPECIES) same(J(`CARD_ART_EMBLEMS[${JSON.stringify(sp)}].col`), COLOURS[sp], sp + ' is not in its species\' colour');
     });
     await check('each is one flat shape on a 32-unit square: one path, every number of it inside the square, in one colour (its cut-outs are wound against it, so the ordinary fill leaves them open)', () => {
         for (const k of J('Object.keys(CARD_ART_EMBLEMS)')) {
@@ -230,8 +220,7 @@ function measure(w, h) {
         same(J('cardArtEmblemSvg("nothing") + cardArtEmblemPath("nothing")'), '', 'an emblem that is not');
     });
     await check('on the page an emblem is a class (cae-<key>) that sets its picture (--emb) and its own colour (--emc); the page\'s CSS lays the picture as a mask before the text, in the text\'s colour, and sizes it for the roster\'s tag (in the species\' colour) and the enemy card\'s name', () => {
-        same(J('[cardArtEmblemClass("spinelegged"), cardArtEmblemClass("ant"), cardArtEmblemClass("fire"), cardArtEmblemClass("nothing")].join()'), 'cae-spinelegged,cae-ant,cae-fire,', 'the classes');
-        same(J('[cardArtRaceEmblemClass({ speciesName: "moth" }), cardArtRaceEmblemClass({ speciesName: "crustacean" }), cardArtRaceEmblemClass({}), cardArtRaceEmblemClass(null)].join()'), 'cae-moth,,,', 'a creature\'s');
+        same(J('[cardArtEmblemClass("spinelegged"), cardArtEmblemClass("ant"), cardArtEmblemClass("fire"), cardArtEmblemClass("nothing")].join()'), 'cae-spinelegged,,cae-fire,', 'the classes (an ant\'s went with the creatures, 2026-12-11)');
         const html = rd('game.html');
         ok(/:is\(\[class\^="cae-"\], \[class\*=" cae-"\], \[class\^="cao-"\], \[class\*=" cao-"\]\)::before \{[^}]*background-color: currentColor;[^}]*-webkit-mask: var\(--emb\) center \/ contain no-repeat; mask: var\(--emb\) center \/ contain no-repeat;/.test(html), 'the emblem rule (the orders\' cao- too: build 2026-11-11n)');
         ok(/#ccRoot\.carousel \.cf-sc::before \{[^}]*width: 14px;[^}]*background-color: var\(--emc, currentColor\)/.test(html), 'the roster tag\'s emblem'); ok(/#mixTool \.mt-foe-name::before \{ width: 16px; height: 16px;/.test(html), 'the enemy card\'s emblem');
@@ -245,31 +234,11 @@ function measure(w, h) {
         }
         same(J('(s => (s.match(/M/g) || []).length)(cardArtOrderSvg("all"))'), 3, 'ALL: three cards'); same(J('(s => (s.match(/M/g) || []).length)(cardArtOrderSvg("run"))'), 2, 'RUN: two chevrons'); same(J('(s => (s.match(/M/g) || []).length)(cardArtOrderSvg("attack"))'), 3, 'ATTACK: three slashes'); same(J('(s => (s.match(/M/g) || []).length)(cardArtOrderSvg("come"))'), 13, 'COME: four chevrons (two bars and a knee each) round a dot'); same(J('(s => (s.match(/M/g) || []).length)(cardArtOrderSvg("hold"))'), 3, 'HOLD: a flag, its pole and its base'); same(J('(s => (s.match(/M/g) || []).length)(cardArtOrderSvg("roster"))'), 4, 'ROSTER: four cards');
         same(J('[cardArtOrderClass("all"), cardArtOrderClass("run"), cardArtOrderClass("attack"), cardArtOrderClass("come"), cardArtOrderClass("hold"), cardArtOrderClass("roster"), cardArtOrderClass("nothing"), cardArtOrderSvg("nothing")].join()'), 'cao-all,cao-run,cao-attack,cao-come,cao-hold,cao-roster,,', 'the classes');
-        same(J('Object.keys(CARD_ART_EMBLEMS).length'), 19, 'the nineteen are as they were (the roly-poly\'s from build 2026-11-14h till 2026-12-11)');
+        same(J('Object.keys(CARD_ART_EMBLEMS).length'), 13, 'the thirteen are as they were (the races\' went with the creatures, 2026-12-11)');
         const mt = rd('js/mixtool.js'); ok(/ord\("all"\)/.test(mt) && /ord\("run"\)/.test(mt) && /ord\("attack"\)/.test(mt) && /ord\("come"\)/.test(mt) && /ord\("hold"\)/.test(mt) && /ord\("roster"\)/.test(mt), 'js/mixtool.js: the card at the left and the command card');
     });
 
-    group('THE ENEMY CARD\'S ROW (js/mixtool.js mixToolFoeRow, mixToolFoeHTML)');
-    const table = combatTable();
-    await check('docs/COMBAT.md §7.3\'s table is read: the six races (the roly-poly, immune to some types, deleted 2026-12-11), each weak to some types and resisting some, and the game\'s table (js/damage.js DMG_RACE) is the same', () => {
-        same(Object.keys(table).sort().join(), RACES.slice().sort().join(), 'the races in the document'); for (const r of RACES) { ok(table[r].weak.length && table[r].resist.length, r + '\'s row'); same(JSON.stringify(J(`DMG_RACE.${r}`)), JSON.stringify(table[r]), r + ': the game and the document differ'); }
-    });
-    await check('each race\'s row is WEAK and its types in green chips, then RESISTS and its types in grey ones, as §7.3 has them and in the approved short words (SLASH, PIERCE, SHOT, CRUSH, QUAKE, ELEM)', () => {
-        same(JSON.stringify(J('DMG_SHORT')), JSON.stringify(SHORT), 'the short words');
-        for (const r of RACES) {
-            const h = J(`(function(){ const a = spawnCreature({ species: ${JSON.stringify(r)}, className: "scout" }); const s = mixToolFoeRow(a); if (a) a.dead = true; return s; })()`);
-            same(h, '<span class="mt-foe-dmg"><b class="wk">WEAK</b>' + table[r].weak.map(t => '<i class="wk">' + SHORT[t] + '</i>').join('') + '<b class="rs">RESISTS</b>' + table[r].resist.map(t => '<i class="rs">' + SHORT[t] + '</i>').join('') + (table[r].immune ? '<b class="im">IMMUNE</b>' + table[r].immune.map(t => '<i class="im">' + SHORT[t] + '</i>').join('') : '') + '</span>', r);
-        }
-        same(J('mixToolFoeRow({ speciesName: "nothing" }) + mixToolFoeRow(null)'), '', 'a creature of no race');
-    });
-    await check('the card carries its race\'s emblem on its name and the row under its numbers, in its text column; a boss (the Toxic Queen, an ant: js/bosses.js) carries the ant\'s, as §7.3 says ("a boss uses its race\'s row")', () => {
-        for (const [r, cl, boss] of RACES.map(r => [r, 'scout', null]).concat([['ant', 'boss', 'THE TOXIC QUEEN']])) {
-            const h = J(`(function(){ const a = spawnCreature({ species: ${JSON.stringify(r)}, className: ${JSON.stringify(cl)} }); a.health = a.maxHealth = 50; ${boss ? 'a.bossName = ' + JSON.stringify(boss) + ';' : ''} const s = mixToolFoeHTML(a, [], false); a.dead = true; return s; })()`);
-            ok(h.indexOf('<b class="mt-foe-name' + (EMBLEM_RACES.includes(r) ? ' cae-' + r : '') + '">' + (boss || (J(`speciesLabel(${JSON.stringify(r)})`) + ' SCOUT')) + '</b>') > 0, r + (boss ? ' (the boss)' : '') + ': the name ' + (h.match(/<b class="mt-foe-name[^<]*<\/b>/) || [])[0]);
-            ok(/<em class="mt-foe-num"><\/em>(<span class="mt-foe-hp"><u><\/u><\/span><span class="mt-foe-bite"><\/span>)?<span class="mt-foe-dmg">.*<\/span>(<\/span>)+<span class="mt-foe-(go|acts)">/.test(h), r + ': the row is not under the numbers, in the text column');   // (then the strip, or at the left the ALL / RUN / ATTACK row: build 2026-11-11m; there the bar and the bite come between, in the card's text column: build 2026-11-11n)
-            ok(h.indexOf('<i class="wk">' + SHORT[table[r].weak[0]] + '</i>') > 0, r + ': not its row');
-        }
-    });
+    // THE ENEMY CARD'S ROW (js/mixtool.js mixToolFoeRow): the races' rows and emblems went with the creatures, 2026-12-11
 
     const bin = findChromium();
     for (const [w, h, label] of [[1180, 820, 'a tablet (1180 x 820)'], [390, 740, 'a phone (390 x 740)']]) {
@@ -279,7 +248,7 @@ function measure(w, h) {
         await check('it ran', () => { ok(T, 'no result'); ok(!T.err, T.err); same((T.errs || []).length, 0, 'page errors: ' + JSON.stringify(T.errs)); });
         if (!T || T.err) continue;
         await check('every new picture is one the browser can draw: the five species card faces (300 x 420), a backdrop of each species (300 x 175), the seventeen emblems (32 x 32); the emblems\' rules set their picture and their colour', () => {
-            same(T.images.length, 5 + 5 + 19, 'pictures (the nineteen emblems: WATER\'s since stage 4; the roly-poly\'s gone 2026-12-11)');
+            same(T.images.length, 5 + 5 + 13, 'pictures (the thirteen emblems: WATER\'s since stage 4; the roly-poly\'s gone 2026-12-11, the six races\' the same day)');
             for (const [k, s] of T.images) { ok(s && s[0] > 0, k + ' did not load'); same(s.join('x'), /^c:/.test(k) ? '300x420' : /^f:/.test(k) ? '300x175' : '32x32', k); }
             for (const sp of SPECIES) ok(new RegExp('\\.cae-' + sp + '\\{--emb:url\\("data:image/svg\\+xml,[^"]+"\\);--emc:' + COLOURS[sp] + '\\}').test(T.css), 'the rule for ' + sp + '\'s emblem');
         });
@@ -307,16 +276,6 @@ function measure(w, h) {
                 same(T.egg.shown, false, 'an egg has a tag'); ok(!/cae-/.test(T.egg.tag || '') || !T.egg.shown, 'an egg\'s tag has an emblem'); ok(/cat-f-\w+-\w+(\s|$)/.test(T.egg.card) && !/cat-f-\w+-\w+-\w+/.test(T.egg.card), 'an egg\'s backdrop: ' + T.egg.card);
                 same(T.retired.shown, false, 'a retired form has a tag'); ok(!/cat-f-\w+-\w+-\w+/.test(T.retired.card), 'a retired form has a species\' layer: ' + T.retired.card);
             } else if (T.radial) { ok(T.radial.length >= 5, 'a phone\'s roster cards: ' + T.radial.length); for (const sp of SPECIES) ok(T.radial.some(a => new RegExp('-' + sp + '$').test(a)), 'no phone roster card wears ' + sp + '\'s layer: ' + T.radial.join(' ')); }
-        });
-        await check('the enemy card for each race carries the race\'s emblem before its name, in the name\'s colour, and under its numbers WEAK and RESISTS with the race\'s types from §7.3 (green and grey), inside the card and on the screen; a boss carries the ant\'s', () => {
-            same(T.foes.length, 7, 'the cards shown');   // (8 till the roly-poly was removed, 2026-12-11)
-            for (const f of T.foes) {
-                ok(!f.err, f.race + ': ' + f.err); same(f.cls, 'mt-foe-name cae-' + f.race, f.race + '\'s name'); ok(f.emb && f.emb.mask && Math.round(f.emb.w) === 16, f.race + '\'s emblem: ' + JSON.stringify(f.emb)); same(f.emb.bg, f.emb.col, f.race + '\'s emblem is not in its name\'s colour');
-                if (f.boss) same(f.name, 'THE TOXIC QUEEN', 'the boss\'s name');
-                same(f.labels.join(), 'WEAK,RESISTS' + (table[f.race].immune && table[f.race].immune.length ? ',IMMUNE' : ''), f.race + '\'s labels');   // (a race's IMMUNE after them: the roly-poly's, build 2026-11-13aa, till 2026-12-11) same(f.wk.join(), table[f.race].weak.map(t => SHORT[t]).join(), f.race + ' is weak to'); same(f.rs.join(), table[f.race].resist.map(t => SHORT[t]).join(), f.race + ' resists');
-                same(f.wkCol, 'rgb(157, 255, 196)', f.race + '\'s WEAK chips are not green'); same(f.rsCol, 'rgb(169, 180, 204)', f.race + '\'s RESISTS chips are not grey');
-                same(f.rowIn, true, f.race + '\'s row runs out of its card'); same(f.under, true, f.race + '\'s row is not under its numbers'); same(f.onScreen, true, f.race + '\'s card is off the screen');
-            }
         });
     }
 

@@ -6,6 +6,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
@@ -16,16 +17,16 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}));
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run(`facilityBlackoutSet(false); gameState.running = true; alertActive = false; _fp.items = _fp.items.filter(i => !(i.fp === 'prop' && i.kind === 'sentry'));
-        globalThis.__clear = () => { actors = actors.filter(a => !(a instanceof Predator) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; respawnQueue.length = 0; floatingTexts.length = 0;
+        globalThis.__clear = () => { actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; respawnQueue.length = 0; floatingTexts.length = 0;
             mutatorReset(); specimenReset(); invReset(); playerClassKey = null; classPerks = new Set(); weaponReset(); player.x = player.targetX = player.visualX = crystal.x - 2; player.y = player.targetY = player.visualY = crystal.y + 5; player.fpPath = null; };
         globalThis.__fol = (el, type, dx, dy) => { spawnFollowerAtCrystal(el, type); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 0; f.x = player.x + (dx || 0); f.y = player.y + (dy || 0); return f; };
         // a fall: a follower struck down (it always comes back at the Crystal now: a death costs it nothing, the owner's rule of 2026-11-01); FOR GOOD: the body an OLDER save can still hold, from when a
         // death wore the HP stat down and at 0 the follower fell for good (js/specimen.js specimenFollowerFell, kept for those bodies and their capsules; the game no longer makes one)
-        globalThis.__fall = (f, forGood) => { if (forGood) { f.queuedForRespawn = true; f.dead = true; const b = specimenFollowerFell(f); render(); render(); return b; } const foe = { x: f.x + 1, y: f.y, team: 'red' }; for (let i = 0; i < 20 && !f.dead; i++) applyDamage(f, f.maxHealth, foe); render(); render(); return cloneBodies.find(b => b.actor === f) || null; };
+        globalThis.__fall = (f, forGood) => { if (forGood) { f.queuedForRespawn = true; f.dead = true; const b = specimenFollowerFell(f); render(); render(); return b; } const foe = { x: f.x + 1, y: f.y, team: 'red' }; for (let i = 0; i < 20 && !f.dead; i++) applyDamage(f, f.maxHealth, foe); render(); render(); return fallenBodies.find(b => b.actor === f) || null; };
         globalThis.__frames = n => { for (let i = 0; i < n; i++) render(); };`);
 
     group('1. A FRIENDLY CREATURE DIES AND LEAVES A RECOVERABLE BODY');
@@ -34,10 +35,6 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             return { back: !!back, queued, kept, body: !!body, kind: body && body.kind, rec: body && [body.rec.element, body.rec.role, body.rec.level], lv, said: floatingTexts.map(t => t.text).join('|') }; })()`);
         same(r.back, false, 'a follower that comes back left a body'); same(r.queued, 1, 'it was not queued to come back'); same(r.kept, true, 'its HP stat was worn down'); same(r.body, true, 'no body from the older save'); same(r.kind, 'follower', 'its kind');
         same(r.rec.join(), 'electric,sniper,' + r.lv, 'its record'); ok(/FALLEN FOR GOOD/.test(r.said), 'nobody said: ' + r.said);
-    });
-    check('the Mutator\'s clone leaves its body too (js/mutator.js), and a body is drawn where it fell, a follower\'s as the follower it was', () => {
-        const r = J(`(function(){ __clear(); const f = __fol('core', 'brawler', 1, 0); const b = __fall(f, true); let err = null; try { drawCloneBody(b, 400, 300); } catch (e) { err = e.message; } return { err, list: (() => { const l = []; cloneBodiesDrawItems(l); return l.length; })() }; })()`);
-        same(r.err, null, 'drawing a follower\'s body threw'); same(r.list, 1, 'it is not in the draw list');
     });
 
     group('2 AND 3. THE PLAYER APPROACHES IT, HOLDS, AND PICKS THE RECOVERY');
@@ -54,30 +51,30 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
     check('from further off, PRESERVE walks the player to the body first; there it begins', () => {
         const r = J(`(function(){ __clear(); const f = __fol('fire', 'brawler', 1, 0); const b = __fall(f, true); __fol('ice', 'sniper', 0, 2); player.x = player.visualX = b.x - 5; player.fpPath = null;
-            const first = cloneBodyAct(b, 'preserve'); const walking = !!(player.fpPath && player.fpPath.length); __frames(120); return { first, walking, began: !!_pres, near: cloneBodyNear(b) }; })()`);
+            const first = fallenBodyAct(b, 'preserve'); const walking = !!(player.fpPath && player.fpPath.length); __frames(120); return { first, walking, began: !!_pres, near: fallenBodyNear(b) }; })()`);
         same(r.first, null, 'it began from afar'); same(r.walking, true, 'the player did not walk'); same(r.near, true, 'the player did not get there'); same(r.began, true, 'it did not begin on arrival');
     });
 
     group('4. THE ICE MAGE FREEZES AND PRESERVES IT (and does not carry it)');
     check('the Ice Mage walks to the body and works at it (PRESERVING, a beam, a ring filling) for SPECIMEN.freeze.frames; then the body is a containment capsule on the floor, and the mage goes back to the squad', () => {
-        const r = J(`(function(){ __clear(); const f = __fol('fire', 'brawler', 1, 0); const b = __fall(f, true); const m = __fol('ice', 'sniper', -4, 2); cloneBodyAct(b, 'preserve');
+        const r = J(`(function(){ __clear(); const f = __fol('fire', 'brawler', 1, 0); const b = __fall(f, true); const m = __fol('ice', 'sniper', -4, 2); fallenBodyAct(b, 'preserve');
             let cast = null, err = null; for (let i = 0; i < 900 && !b.frozen; i++) { render(); if (_pres && _pres.phase === 'cast' && cast === null) { cast = frame; try { drawSpecimenOverlay(); } catch (e) { err = e.message; } } }
-            return { frozen: !!b.frozen, cast: cast !== null, dist: Math.hypot(m.x - b.x, m.y - b.y), took: b.frozenAt - cast, frames: SPECIMEN.freeze.frames, job: m.job ? m.job.specimen === true : false, err, onMage: Object.keys(m).filter(k => /capsule|specimen/i.test(k)).length, pack: invCount('specimen_capsule'), bodies: cloneBodies.length }; })()`);
+            return { frozen: !!b.frozen, cast: cast !== null, dist: Math.hypot(m.x - b.x, m.y - b.y), took: b.frozenAt - cast, frames: SPECIMEN.freeze.frames, job: m.job ? m.job.specimen === true : false, err, onMage: Object.keys(m).filter(k => /capsule|specimen/i.test(k)).length, pack: invCount('specimen_capsule'), bodies: fallenBodies.length }; })()`);
         same(r.cast, true, 'it never worked at it'); same(r.frozen, true, 'it was not preserved'); ok(r.dist <= 3.1, 'the mage was ' + r.dist.toFixed(2) + ' tiles off'); ok(Math.abs(r.took - r.frames) <= 2, 'it took ' + r.took + ' frames');
         same(r.job, false, 'the mage still has the job'); same(r.err, null, 'the beam threw'); same(r.onMage, 0, 'the Ice Mage is carrying it'); same(r.pack, 0, 'it went into the pack by itself'); same(r.bodies, 1, 'the capsule is not on the floor');
     });
     check('if the Ice Mage falls while it works, the body is not preserved (and can be preserved later)', () => {
-        const r = J(`(function(){ __clear(); const f = __fol('fire', 'brawler', 1, 0); const b = __fall(f, true); const m = __fol('ice', 'sniper', 0.5, 1); cloneBodyAct(b, 'preserve'); let n = 0; while (!(_pres && _pres.phase === 'cast') && n < 300) { render(); n++; }
-            __fall(m, false); __frames(3); const o = { frozen: !!b.frozen, pres: !!_pres, said: floatingTexts.map(t => t.text).join('|') }; const m2 = __fol('ice', 'sniper', 0.5, 1); o.again = cloneBodyAct(b, 'preserve'); return o; })()`);
+        const r = J(`(function(){ __clear(); const f = __fol('fire', 'brawler', 1, 0); const b = __fall(f, true); const m = __fol('ice', 'sniper', 0.5, 1); fallenBodyAct(b, 'preserve'); let n = 0; while (!(_pres && _pres.phase === 'cast') && n < 300) { render(); n++; }
+            __fall(m, false); __frames(3); const o = { frozen: !!b.frozen, pres: !!_pres, said: floatingTexts.map(t => t.text).join('|') }; const m2 = __fol('ice', 'sniper', 0.5, 1); o.again = fallenBodyAct(b, 'preserve'); return o; })()`);
         same(r.frozen, false, 'it was preserved anyway'); same(r.pres, false, 'the preservation carried on'); ok(/ICE MAGE IS GONE/.test(r.said), 'nobody said: ' + r.said); same(r.again, true, 'it could not be preserved later');
     });
 
     group('5. THE MAIN CHARACTER TAKES THE CAPSULE AND CARRIES IT');
     check('the player takes the capsule by walking over it: the pack has a SPECIMEN CAPSULE (it holds the specimen), the floor does not; with no room in the pack it stays', () => {
-        const r = J(`(function(){ __clear(); const f = __fol('fire', 'brawler', 1, 0); const b = __fall(f, true); b.frozen = true; player.x = b.x - 3; player.fpPath = null; render(); const before = [invCount('specimen_capsule'), cloneBodies.length];
-            player.x = player.visualX = b.x; player.y = player.visualY = b.y; render(); const after = [invCount('specimen_capsule'), cloneBodies.length, specimenCarried.length, specimenCarried[0] && specimenCarried[0].kind];
+        const r = J(`(function(){ __clear(); const f = __fol('fire', 'brawler', 1, 0); const b = __fall(f, true); b.frozen = true; player.x = b.x - 3; player.fpPath = null; render(); const before = [invCount('specimen_capsule'), fallenBodies.length];
+            player.x = player.visualX = b.x; player.y = player.visualY = b.y; render(); const after = [invCount('specimen_capsule'), fallenBodies.length, specimenCarried.length, specimenCarried[0] && specimenCarried[0].kind];
             const f2 = __fol('core', 'brawler', 0.2, 0.2); const b2 = __fall(f2, true); b2.frozen = true; playerInv.specimen_capsule = ITEMS.specimen_capsule.stack; player.x = player.visualX = b2.x; player.y = player.visualY = b2.y; render(); render();
-            return { before, after, full: cloneBodies.includes(b2), said: floatingTexts.map(t => t.text).join('|') }; })()`);
+            return { before, after, full: fallenBodies.includes(b2), said: floatingTexts.map(t => t.text).join('|') }; })()`);
         same(r.before.join(), '0,1', 'before'); same(r.after.join(), '1,0,1,follower', 'after walking over it'); same(r.full, true, 'it was taken with no room'); ok(/NO ROOM/.test(r.said), 'nobody said: ' + r.said);
     });
     check('RECOVERING IS NOT RESURRECTING: away from the Resurrection Zone, carrying it or using it restores nothing and says where to take it', () => {
@@ -94,27 +91,12 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             return { inZone: specimenInZone(), plate: said.join('|'), came: followers.length - n0, back: back && [back.element, back.role, back.level, back.evolved], want: [rec.element, rec.role, rec.level, rec.evolved], pack: invCount('specimen_capsule'), left: specimenCarried.length }; })()`);
         same(r.inZone, true, 'fixture: not in the zone'); ok(/RESTORE: ROTSHARD/.test(r.plate), 'the plate: ' + r.plate); same(r.came, 1, 'nobody came back'); same(JSON.stringify(r.back), JSON.stringify(r.want), 'it came back otherwise'); same(r.pack, 0, 'the capsule was not spent'); same(r.left, 0, 'the specimen is still carried');
     });
-    check('a CLONE specimen comes back as the Mutator\'s clone again, with its level, upgrades and what it cost; with a clone already out it is refused and the capsule is kept', () => {
-        const r = J(`(function(){ __clear(); classSet('mutator'); dnaApply({ ant_scout: 99, beetle_scout: 60 }); shardCount = 999; executeClone(getCloneOptions().find(o => o.key === 'ant_scout')); const c = mutatorClone(); cloneUpgradeBuy('armor'); cloneUpgradeBuy('leap'); c.level = 9; _applyPredLevel(c, true);
-            const want = [c.level, JSON.stringify(c.upgrades), c.invested]; c.x = player.x + 1; c.y = player.y; for (let i = 0; i < 20 && !c.dead; i++) applyDamage(c, c.maxHealth, { x: c.x + 1, y: c.y, team: 'red' }); __frames(2); const b = cloneBodies[0]; b.frozen = true;
-            player.x = player.visualX = b.x; player.y = player.visualY = b.y; render(); executeClone(getCloneOptions().find(o => o.key === 'ant_scout')); player.x = player.visualX = crystal.x + 1; player.y = player.visualY = crystal.y + 1; render();
-            const refused = specimenRestore(); const kept = specimenCarried.length; dismissOldestClone(); __frames(2); const back = specimenRestore();
-            return { refused: refused === null, kept, said: floatingTexts.map(t => t.text).join('|'), back: back ? [back.level, JSON.stringify(back.upgrades), back.invested, back.primary] : null, want, pack: invCount('specimen_capsule') }; })()`);
-        same(r.refused, true, 'it came back beside another clone'); same(r.kept, 1, 'the capsule was spent when refused'); ok(/ONE CLONE AT A TIME/.test(r.said), 'nobody said why: ' + r.said);
-        same(JSON.stringify(r.back && r.back.slice(0, 3)), JSON.stringify(r.want), 'it came back otherwise'); same(r.back && r.back[3], true, 'it is not the Mutator\'s clone'); same(r.pack, 0, 'the capsule was not spent');
-    });
-    check('the body is ONE thing: a preserved body cannot be salvaged; a salvaged one is gone, so nothing is left to preserve', () => {
-        const r = J(`(function(){ __clear(); classSet('mutator'); dnaApply({ ant_scout: 99 }); shardCount = 999; executeClone(getCloneOptions().find(o => o.key === 'ant_scout')); const c = mutatorClone(); c.x = player.x + 1; c.y = player.y; for (let i = 0; i < 20 && !c.dead; i++) applyDamage(c, c.maxHealth, { x: c.x + 1, y: c.y, team: 'red' }); __frames(2);
-            const b = cloneBodies[0]; b.frozen = true; const d0 = getDNA().ant_scout; const s = cloneSalvage(b); const o = { salvaged: s, dna: getDNA().ant_scout - d0, still: cloneBodies.includes(b), ring: [!!mutatorBodyRing(b).up, !!mutatorBodyRing(b).right] };
-            b.frozen = false; cloneSalvage(b); __fol('ice', 'sniper', 0, 1); o.preserve = cloneBodyAct(b, 'preserve'); return o; })()`);
-        same(r.salvaged, 0, 'a capsule was salvaged'); same(r.dna, 0, 'DNA came back from a capsule'); same(r.still, true, 'the capsule went'); same(r.ring.join(), 'false,false', 'a capsule\'s ring has orders'); same(r.preserve, false, 'a salvaged body was preserved');
-    });
 
     group('THE SAVE');
     check('a capsule in the pack and a capsule on the floor are kept by the save (the pack\'s count is the capsules\'), and come back after a reload', () => {
         const r = J(`(function(){ __clear(); const f = __fol('fire', 'brawler', 1, 0); const b = __fall(f, true); b.frozen = true; player.x = player.visualX = b.x; player.y = player.visualY = b.y; render(); const g = __fol('core', 'sniper', 4, 0); const b2 = __fall(g, true); b2.frozen = true;
-            const d = JSON.parse(JSON.stringify(facilitySaveCollect())); mutatorReset(); specimenReset(); invReset(); playerInv = d.inv; cloneBodiesApply(d.bodies); specimenApply(d.capsules);
-            return { carried: specimenCarried.length, kind: specimenCarried[0] && specimenCarried[0].kind, pack: invCount('specimen_capsule'), floor: cloneBodies.filter(x => x.frozen && x.kind === 'follower').length, rec: cloneBodies[0] && cloneBodies[0].rec.element }; })()`);
+            const d = JSON.parse(JSON.stringify(facilitySaveCollect())); mutatorReset(); specimenReset(); invReset(); playerInv = d.inv; fallenBodiesApply(d.bodies); specimenApply(d.capsules);
+            return { carried: specimenCarried.length, kind: specimenCarried[0] && specimenCarried[0].kind, pack: invCount('specimen_capsule'), floor: fallenBodies.filter(x => x.frozen && x.kind === 'follower').length, rec: fallenBodies[0] && fallenBodies[0].rec.element }; })()`);
         same(r.carried, 1, 'the carried capsule'); same(r.kind, 'follower', 'what it holds'); same(r.pack, 1, 'the pack\'s count'); same(r.floor, 1, 'the capsule on the floor'); same(r.rec, 'core', 'the floor capsule\'s specimen');
     });
     check('the capsule is data (ITEMS): any class carries and uses it; the Resurrection Zone is the Crystal (the game\'s existing resurrection), not a new place on the map', () => {

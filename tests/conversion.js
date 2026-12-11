@@ -14,6 +14,7 @@ const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
@@ -31,14 +32,14 @@ function findChromium() {
     return null;
 }
 // THE REAL PAGE: the module installed, a toxic Brawler in the squad and a toxic Blight Spider holding the Sewers, the player at the module; the panel opened by the station's use, a card tapped, CONVERT tapped twice
-const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(async function(){
+const SCRIPT = `<script>${FOE}</script><script>window.addEventListener('load', function(){ setTimeout(async function(){
   var out = {}, wait = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }, $ = function(s){ return document.querySelector(s); }, $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
   var click = function(el){ if (el) el.dispatchEvent(new MouseEvent('click', { bubbles: true })); };
   try {
     facilityBlackoutSet(false); gameState.running = true; _fp.tut.script.step = TUT_STEPS.length; _fp.tut.script.doneAt = 3; classPickerOpen = false;
     var st = _fp.stations.find(function(s){ return s.id === 'st_purifier'; }), at = facilityApproachTile(st.bb, STATION_RANGE - 0.3);
     player.x = player.targetX = player.visualX = at[0]; player.y = player.targetY = player.visualY = at[1]; player.fpPath = null;
-    actors = actors.filter(function(a){ return !(a instanceof Predator) && !a.isFollower; }); followers.length = 0; for (var k in followerByElement) followerByElement[k].length = 0;
+    actors = actors.filter(function(a){ return !(!!a && !!a.isRival) && !a.isFollower; }); followers.length = 0; for (var k in followerByElement) followerByElement[k].length = 0;
     var mk = function(el, role, evo){ spawnFollowerAtCrystal(el, role); var f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 1e9; f.role = role; f.x = player.x - 0.6; f.y = player.y; if (evo) { f.evolved = evo; energyFill(f); } return f; };
     var b = mk('toxic', 'brawler'), sp = mk('toxic', 'camper', 'blightspider'); partyTick(); partyPost(sp, 'sewers', true);
     questState('purify').installedAt = 1; questState('purify').purifiedAt = 2;
@@ -69,7 +70,7 @@ function measure(w, h) {
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}, '?oldsewers')   /* (THE OLD SEWERS, gone from the game since 2026-12-07: THE UNDERGROUND in their place, tests/underground.js; their code is held here with the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */);
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run(`Math.random = (function(){ let s = 20261108; return function(){ s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; })();
@@ -77,7 +78,7 @@ function measure(w, h) {
         _fp.tut.script.step = TUT_STEPS.length; _fp.tut.script.doneAt = 3; classPickerOpen = false; playerClassKey = 'gunslinger';
         globalThis.__st = () => _fp.stations.find(s => s.id === 'st_purifier');
         globalThis.__atModule = () => { const st = __st(), at = facilityApproachTile(st.bb, STATION_RANGE - 0.3); player.x = player.targetX = player.visualX = at[0]; player.y = player.targetY = player.visualY = at[1]; player.fpPath = null; return st; };
-        globalThis.__clear = () => { actors = actors.filter(a => !(a instanceof Predator) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; if (typeof respawnQueue !== 'undefined') respawnQueue.length = 0; };
+        globalThis.__clear = () => { actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; if (typeof respawnQueue !== 'undefined') respawnQueue.length = 0; };
         globalThis.__mk = (el, role, evo) => { spawnFollowerAtCrystal(el, role); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 1e9; f.role = role; f.x = player.x - 0.6; f.y = player.y; if (evo) { f.evolved = evo; energyFill(f); } return f; };
         globalThis.__quest = (installed) => { const Q = questState('purify'); Q.installedAt = installed ? 1 : 0; Q.purifiedAt = installed ? 2 : 0; };`);
 
@@ -113,7 +114,7 @@ function measure(w, h) {
         const r = J(`(function(){ __clear(); __put0 = 0; const b = __mk('blossom', 'brawler'), near = __mk('fire', 'brawler'), far = __mk('ice', 'brawler'), full = __mk('core', 'brawler'); partyTick();
             b.x = 500; b.y = 500; near.x = 502; near.y = 500; far.x = 505.5; far.y = 500; full.x = 501; full.y = 500;
             for (const u of [b, near, far, full]) u.health = u.maxHealth; near.health = near.maxHealth * 0.5; far.health = far.maxHealth * 0.2;
-            const foe = new Predator('beetle', 503, 500, 'fire'); foe.team = 'red'; foe.health = foe.maxHealth = 1e6; actors.push(foe);
+            const foe = __foe(503, 500, { element: 'fire', exact: true }); foe.team = 'red'; foe.health = foe.maxHealth = 1e6;
             const h0 = near.health; applyDamage(foe, 10, b, 'blossom'); const healed = near.health - h0, farUntouched = far.health === far.maxHealth * 0.2, fullStays = full.health === full.maxHealth;
             near.health = near.maxHealth; b.health = b.maxHealth * 0.4; const s0 = b.health; applyDamage(foe, 10, b, 'blossom'); const self = b.health - s0;
             const nb = __mk('fire', 'brawler'); nb.x = 500; nb.y = 500; near.health = near.maxHealth * 0.5; const n0 = near.health; applyDamage(foe, 10, nb, 'fire'); const notBloom = near.health - n0;

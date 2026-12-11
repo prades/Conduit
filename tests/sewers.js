@@ -12,6 +12,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
@@ -22,12 +23,12 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}, '?oldsewers')   /* (THE OLD SEWERS, gone from the game since 2026-12-07: THE UNDERGROUND in their place, tests/underground.js; their code is held here with the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */);
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run(`facilityBlackoutSet(false); gameState.running = true; alertActive = false; crystal.health = crystal.maxHealth = 1e7; canvas.width = 1280; canvas.height = 860;
         if (typeof facilitySpawnTick === 'function') facilitySpawnTick = () => {};   // (no arena spawner)
-        actors = actors.filter(a => !(a instanceof Predator));
+        actors = actors.filter(a => !(!!a && !!a.isRival));
         // the sewers' places on the built grid: a cell of each ledge, the bridge, the river, each gated passage, the cistern
         globalThis.__SW = (function () { const F = _fp.F, S = F.byId.get('sewers'), sol = F.solids.filter(s => s.room === 'sewers'), riv = sol.filter(s => s.kind === 'river'), xs = riv.flatMap(s => s.poly.map(q => q[0])), ys = riv.flatMap(s => s.poly.map(q => q[1]));
             const band = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], deck = F.decor.find(d => d.id === 'sewer_bridge').rect, broken = F.decor.find(d => d.id === 'sewer_bridge_broken').rect, gates = sol.filter(s => /gate$/.test(s.kind));
@@ -166,20 +167,20 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
 
     group('THE NEST AND THE OPENED-UP SEWERS (2026-11-01: the Toxic Ant Queen\'s colony on its trash dam; the waterfall and the big barred arch from the user\'s sketch; the service bridge; Side Quest\'s platform)');
-    check('the Nest is a named area of the Sewers\' east end: the zone tag reads The Nest inside it and Sewers outside; it is js/population.js NESTS.sewer_nest\'s, behind the boss gate', () => {
+    check('the Nest is a named area of the Sewers\' east end: the zone tag reads The Nest inside it and Sewers outside; behind the boss gate (js/population.js NESTS.sewer_nest\'s till the creatures went, 2026-12-11)', () => {
         const r = J(`(function(){ const F = _fp.F, A = F.decor.find(d => d.kind === 'area' && d.room === 'sewers'), g = F.solids.find(s => s.id === 'sewer_gate_boss'), keep = [player.visualX, player.visualY, _fp.zoneRoom];
             const tag = (x, y) => { player.visualX = x; player.visualY = y; return facilityZoneName(); }, inN = tag((A.rect[0] + A.rect[2]) / 2, (A.rect[1] + A.rect[3]) / 2), out = tag(g.bb[0] - 4, (g.bb[1] + g.bb[3]) / 2);
-            player.visualX = keep[0]; player.visualY = keep[1]; _fp.zoneRoom = keep[2]; return { label: A && A.label, nest: A && A.nest, inN, out, westOfGate: Math.abs(A.rect[0] - (g.bb[0] + g.bb[2]) / 2) < 0.6, def: NESTS[A.nest] && NESTS[A.nest].zone }; })()`);
+            player.visualX = keep[0]; player.visualY = keep[1]; _fp.zoneRoom = keep[2]; return { label: A && A.label, nest: A && A.nest, inN, out, westOfGate: Math.abs(A.rect[0] - (g.bb[0] + g.bb[2]) / 2) < 0.6 }; })()`);
         same(r.label, 'The Nest', 'the area\'s label'); same(r.nest, 'sewer_nest', 'its Nest'); same(r.inN, 'The Nest', 'the tag inside'); same(r.out, 'Sewers', 'the tag outside'); same(r.westOfGate, true, 'the area does not begin at the boss gate');
     });
-    check('THE TRASH DAM: a wide flat platform over the water (at least 120 cells, one stretch with the causeway from the gate), the console and the queen\'s post on it at its north-west, the reservoir west of it and the moat round its south and east (water: nothing walks in it), and nothing of it reached before the gate opens', () => {
-        const r = J(`(function(){ const F = _fp.F, cm = _fpComps(), A = F.decor.find(d => d.kind === 'area' && d.room === 'sewers'), L = bossLair(BOSS_ENCOUNTERS.sewer_cistern), m = _fp.stations.find(s => s.id === 'st_purifier'), Lc = _fpNearestCell(L[0], L[1]), comp = cm.get(Lc[0] + ',' + Lc[1]);
+    check('THE TRASH DAM: a wide flat platform over the water (at least 120 cells, one stretch with the causeway from the gate), the console on it (the queen\'s post beside it at its north-west till she went, 2026-12-11), the reservoir west of it and the moat round its south and east (water: nothing walks in it), and nothing of it reached before the gate opens', () => {
+        const r = J(`(function(){ const F = _fp.F, cm = _fpComps(), A = F.decor.find(d => d.kind === 'area' && d.room === 'sewers'), m = _fp.stations.find(s => s.id === 'st_purifier'), L = [m.x, m.y], Lc = _fpNearestCell(L[0], L[1]), comp = cm.get(Lc[0] + ',' + Lc[1]);
             const cells = [..._fp.cellsP.values()].filter(c => c[0] >= A.rect[0] && c[0] <= A.rect[2] && c[1] >= A.rect[1] && c[1] <= A.rect[3]), dam = cells.filter(c => cm.get(c[0] + ',' + c[1]) === comp);
             const res = F.solids.find(s => s.id === 'nest_reservoir'), moat = F.solids.find(s => s.id === 'nest_moat'), wet = s => { let n = 0, dry = 0; for (let x = Math.ceil(s.bb[0]); x <= s.bb[2]; x++) for (let y = Math.ceil(s.bb[1]); y <= s.bb[3]; y++) if (facilityPointInPoly(x, y, s.poly)) { n++; if (facilityWalkable(x, y, F)) dry++; } return [n, dry]; };
             const P = facilityPortal('portal_sewers_arena'), here = cm.get(P.ax + ',' + P.ay);
-            return { n: dam.length, all: dam.length === cells.length, lair: facilityWalkable(L[0], L[1], F), nw: L[0] < (A.rect[0] + A.rect[2]) / 2 && L[1] < (A.rect[1] + A.rect[3]) / 2, mount: [m.x < L[0], Math.hypot(m.x - L[0], m.y - L[1]) < 2],
+            return { n: dam.length, all: dam.length === cells.length,
                 res: wet(res), moat: wet(moat), resWest: res.bb[2] <= Math.min(...dam.filter(c => c[1] < res.bb[3] - 0.5).map(c => c[0])) + 0.01,   /* (beside it: the causeway runs south of it) */ moatS: moat.bb[3] > Math.max(...dam.map(c => c[1])), moatE: moat.bb[2] > Math.max(...dam.map(c => c[0])), apart: comp !== here }; })()`);
-        ok(r.n >= 120, 'the dam is ' + r.n + ' cells'); same(r.all, true, 'a stretch of the Nest is cut off from the dam'); same(r.lair, true, 'her post is not on the floor'); same(r.nw, true, 'her post is not at the dam\'s north-west'); same(r.mount.join(), 'true,true', 'the console is not just west of her post');
+        ok(r.n >= 120, 'the dam is ' + r.n + ' cells'); same(r.all, true, 'a stretch of the Nest is cut off from the dam');
         ok(r.res[0] > 30 && r.res[1] === 0, 'the reservoir: ' + r.res); ok(r.moat[0] > 30 && r.moat[1] === 0, 'the moat: ' + r.moat); same(r.resWest, true, 'the reservoir is not west of the dam'); same(r.moatS && r.moatE, true, 'the moat is not round the dam\'s south and east'); same(r.apart, true, 'the dam is reached with the boss gate shut');
     });
     check('THE WATERFALL and THE BIG BARRED ARCH (the user\'s sketch): the Nest\'s east and south edges are a low SPILL lip (kind spill: the moat is seen over it, and nothing walks past it), the waterfall a tile at a time along the east one; the arch on the north wall over the reservoir, its top past the wall\'s, the stream coming out under its bars', () => {
@@ -192,20 +193,16 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         const src = rd('js/facilitysewers.js'); ok(/sewer_arch: \(it, f\) => \{[\s\S]*?H = FP_WALL_H \+ 46/.test(src), 'the arch does not rise past the wall'); ok(/the stream: out under the bars/.test(src), 'no stream out of the arch');
         ok(/if \(it\.kind === "spill" && typeof _fpDrawSpillLip === "function"\) return _fpDrawSpillLip\(it\);/.test(rd('js/facilityplay.js')), 'a spill edge is drawn as a full wall');
     });
-    check('THE COLONY: brood holes (two in the north ledge\'s wall, two in the Nest\'s) are where the brood comes up when one will do; eggs and junk lie on floor; the dam\'s rim runs along every edge it drops into the water; the eggs, holes and resin glow while the Nest is infested and go dark once it is cleared', () => {
-        const r = J(`(function(){ const F = _fp.F, holes = F.decor.filter(d => d.kind === 'brood_hole' && d.room === 'sewers'), A = F.decor.find(d => d.kind === 'area' && d.room === 'sewers'), inN = d => d.a[0] >= A.rect[0] - 0.01, from = _fsFromCells(FP_SPAWN_SEWERS), it = w => _fp.items.filter(i => i.fp === 'sewer' && i.what === w);
-            const tones = {}; const S = bossState('sewer_cistern'), Q = questState('purify'), keep = [S.state, S.outcome, Q.purifiedAt]; const t = (st, oc, p) => { S.state = st; S.outcome = oc; Q.purifiedAt = p; _fpNestToneF = -1; return _fpNestTone(frame).g; };
-            tones.infested = t('armed', null, 0); tones.stirred = t('active', null, 0); tones.calmed = t('resolved', 'calm', 5); tones.cleared = t('resolved', 'defeated', 5); S.state = keep[0]; S.outcome = keep[1]; Q.purifiedAt = keep[2]; _fpNestToneF = -1;
-            return { holes: holes.length, nest: holes.filter(inN).length, from: from.length, eggs: it('egg').length, eggsOk: it('egg').every(e => facilityWalkable(e.x, e.y, F)), junk: it('junk').length, rim: it('rim').length, faces: it('rim').filter(i => i.face).length, tones }; })()`);
-        same(r.holes, 4, 'brood holes'); same(r.nest, 2, 'brood holes in the Nest'); same(r.from, 4, 'a hole the brood cannot come up at'); ok(r.eggs >= 12 && r.eggsOk, 'eggs: ' + r.eggs); ok(r.junk >= 8, 'junk: ' + r.junk); ok(r.rim >= 40 && r.faces >= 20, 'the rim: ' + r.rim + ' pieces, ' + r.faces + ' with a face');
-        ok(r.tones.stirred >= r.tones.infested && r.tones.infested > r.tones.calmed && r.tones.calmed > r.tones.cleared && r.tones.cleared === 0, 'the glow by state: ' + JSON.stringify(r.tones));
+    check('THE COLONY: brood holes (two in the north ledge\'s wall, two in the Nest\'s); eggs and junk lie on floor; the dam\'s rim runs along every edge it drops into the water (the brood that came up at the holes, and the glow by the Nest\'s state, went with the creatures, 2026-12-11)', () => {
+        const r = J(`(function(){ const F = _fp.F, holes = F.decor.filter(d => d.kind === 'brood_hole' && d.room === 'sewers'), A = F.decor.find(d => d.kind === 'area' && d.room === 'sewers'), inN = d => d.a[0] >= A.rect[0] - 0.01, it = w => _fp.items.filter(i => i.fp === 'sewer' && i.what === w);
+            return { holes: holes.length, nest: holes.filter(inN).length, eggs: it('egg').length, eggsOk: it('egg').every(e => facilityWalkable(e.x, e.y, F)), junk: it('junk').length, rim: it('rim').length, faces: it('rim').filter(i => i.face).length }; })()`);
+        same(r.holes, 4, 'brood holes'); same(r.nest, 2, 'brood holes in the Nest'); ok(r.eggs >= 12 && r.eggsOk, 'eggs: ' + r.eggs); ok(r.junk >= 8, 'junk: ' + r.junk); ok(r.rim >= 40 && r.faces >= 20, 'the rim: ' + r.rim + ' pieces, ' + r.faces + ' with a face');
     });
-    check('everything of the Nest draws in each of its four states, lit and dark, with no sheet: the eggs, junk, rim, waterfall and pools, the arch, the brood holes, the resin and the spill lips', () => {
+    check('everything of the Nest draws, lit and dark, with no sheet (in each of its four states till its state went with the creatures, 2026-12-11): the eggs, junk, rim, waterfall and pools, the arch, the brood holes, the resin and the spill lips', () => {
         const r = J(`(function(){ let err = null, n = 0; const its = _fp.items.filter(i => (i.fp === 'sewer' && ['egg', 'junk', 'rim', 'falls', 'water'].includes(i.what)) || (i.fp === 'wdecor' && ['sewer_arch', 'brood_hole', 'resin'].includes(i.kind)) || (i.fp === 'wall' && i.kind === 'spill'));
-            const S = bossState('sewer_cistern'), Q = questState('purify'), keep = [S.state, S.outcome, Q.purifiedAt];
-            try { for (const [st, oc, p] of [['armed', null, 0], ['active', null, 0], ['resolved', 'calm', 5], ['resolved', 'defeated', 5]]) { S.state = st; S.outcome = oc; Q.purifiedAt = p; _fpNestToneF = -1; for (const it of its) { drawFacilityItem(it); n++; } }
+            try { for (let k = 0; k < 4; k++) { _fpNestToneF = -1; for (const it of its) { drawFacilityItem(it); n++; } }
                   facilityPower('sewers', false); for (const it of its) drawFacilityItem(it); facilityPower('sewers', true); } catch (e) { err = e.message + ' @ ' + n; }
-            S.state = keep[0]; S.outcome = keep[1]; Q.purifiedAt = keep[2]; _fpNestToneF = -1; return { err, n, kinds: [...new Set(its.map(i => i.what || i.kind))].sort().join() }; })()`);
+            _fpNestToneF = -1; return { err, n, kinds: [...new Set(its.map(i => i.what || i.kind))].sort().join() }; })()`);
         same(r.err, null, 'drawing threw'); same(r.kinds, 'brood_hole,egg,falls,junk,resin,rim,sewer_arch,spill,water', 'the kinds drawn'); ok(r.n > 100, 'drawn ' + r.n);
     });
     check('THE LOOP (2026-11-01: "Improve room connectivity and navigation"): the service bridge crosses from the north ledge\'s east end to the south ledge just short of the Nest\'s gate: from the collapsed tunnel\'s mouth the way to the gate goes over it, and the way back round by the first bridge is far longer; from the culvert either bridge will do', () => {

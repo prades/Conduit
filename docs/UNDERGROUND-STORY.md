@@ -43,7 +43,7 @@ Each is **a robot**, **banned from the Crystal's Circuit for the very trick it s
 | **Dirty trick** | **TRIPWIRE:** a hidden trap on a hex that roots the first of your followers to step on it | **Hidden mines** (§4; it replaced LIVE WIRE, 2026-12-07) | **SPLICE:** an upgrade taken off one of your followers onto one of its own |
 
 ### The crowd
-The club's robots and the sewer's wild creatures, hanging off pipes and ledges.
+The club's robots, hanging off pipes and ledges. *(The sewer's wild creatures in the crowd are superseded, 2026-12-11: the owner, 2026-12-11: "Bugs and clones are gone in this new game. No predators"; robots only.)*
 
 ### Gone from the story
 **The Toxic Queen and her ants**, the purification of the sewers, and **the Sleeping Potion** (what Side Quest offers in its place is still to be brainstormed; *it would be part of the class tactic cards*).

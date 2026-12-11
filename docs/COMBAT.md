@@ -676,7 +676,10 @@ A moved object keeps its kind and its traits. It gives cover, and is seen over, 
   - `tests/cover.js` (new, 19 checks; the real page on a tablet; 22 since build `2026-11-06i`: the moves that strike at once);
   - suites whose fixtures faked sight with the walking test, or placed units outside the building or across walls, were updated: `tests/enemycard.js`, `tests/facilityplay.js`, `tests/followercombat.js`, `tests/technomancer.js`, `tests/mutator.js`, `tests/playercards.js`, `tests/evolution.js`.
 
-## 9. The wild ants' own specials (the owner, 2026-11-17; built in `2026-11-17r`)
+## 9. The wild ants' own specials (the owner, 2026-11-17; built in `2026-11-17r`) — **Removed 2026-12-11**
+
+> **Removed 2026-12-11** with every creature (the owner, 2026-12-11: "Bugs and clones are gone in this new game. No predators"; "The ants too"; branch `claude/start-game-project-HSh7Z` over build `2026-11-17jt`; not stamped): the wild ants, their specials and every creature's bite, prey and chase (§4, §5) are gone; kept as history. The fights left are the Circuit's robots' forms in card battles (`FACILITY-CIRCUIT.md`); a robot's form is a follower.
+
 
 - **Asked** (the owner, 2026-11-17): "I want to make it to where the different species of ants have different abilities. The scout ant should be able to call for backup. Two other lower level instances of its form. So two more scouts appear. And then the striker has an ability to where it can attack from several tiles away. And that's exclusive to him, so the others need to not have that ability. And then the tank has an ability that has an AoE effect. And they all have Normal attacks as well"; then "They jump and create new positioning". Then, asked: the scout calls **"Once, when hurt"** (not on first sight, not every so often); its backup drops **"Nothing"**; of the jump, **"Tank no jump, strikers only"**; the striker's leap is not an acid spray ("No") and is **"Engineered to take out high impact mages, I think of an algorithm that will target them for the predators"**; the tank's area attack: **"Slam around itself"**.
 - **Before this**, every scout (the ant's too) had LEAP, an escape jump when hurt, and the ant's striker, tank and boss had MANDIBLE FRENZY. Now, for the **wild** ants (`js/abilities.js` `ANT_ABILITY`, `resolveAbilityKey`):

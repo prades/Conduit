@@ -32,7 +32,7 @@ function mixToolWide() { return typeof innerWidth === "number" ? innerWidth > 70
 function mixToolIsOpen() { return mixToolWide() || !!crystalMenuOpen; }
 
 function mixToolEl() { return typeof document !== "undefined" && document.getElementById ? document.getElementById("mixTool") : null; }
-function mixToolSetOpen(o) { if (mixToolWide()) return; crystalMenuOpen = !!o; if (o && typeof cloneMenuOpen !== "undefined") cloneMenuOpen = false; mixToolRender(true); }
+function mixToolSetOpen(o) { if (mixToolWide()) return; crystalMenuOpen = !!o; mixToolRender(true); }
 function mixToolSay(text, col) { if (typeof floatingTexts !== "undefined" && typeof canvas !== "undefined") floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80, text, color: col || "#19e6c1", life: 90, vy: -0.25, size: 12 }); }
 
 function mixToolPodLabel() { return "BATTLE"; }
@@ -55,9 +55,8 @@ function mixToolComePool() {
 // squad full it is COME as before, which says who keeps holding (SQUAD FULL · 3 OF 3 · ... KEEPS HOLDING, js/party.js). "" while it has someone to call.
 function mixToolComeIdle() {
     if (!(typeof partyOn === "function" && partyOn()) || typeof partyPosted !== "function") return "";
-    const clone = typeof partyClone === "function" ? partyClone() : null, cloneHeld = !!(clone && !clone.dead && clone.stance === "hold");   // (the Mutator's clone told to HOLD stays where it is, with no room: COME calls it)
-    if (!partyPosted().length) return cloneHeld ? "" : "EVERYONE IS WITH YOU";
-    if (typeof partyFull === "function" && partyFull() && !cloneHeld) return "SQUAD FULL \u00b7 " + PARTY.max + " OF " + PARTY.max;
+    if (!partyPosted().length) return "EVERYONE IS WITH YOU";
+    if (typeof partyFull === "function" && partyFull()) return "SQUAD FULL \u00b7 " + PARTY.max + " OF " + PARTY.max;
     return "";
 }
 // Who the orders go to, in words.
@@ -74,7 +73,7 @@ function mixToolOrder(id) {
 }
 // RETREAT: the picked units break off. For BATTLE_RETREAT_FRAMES they see no enemy (npc.js) and fire no signature move (evolution.js); they fall back to the player, who is where they follow.
 function mixToolRetreat() {
-    const pool = mixToolPool().filter(a => (!a.isClone || a.primary) && !a.post); if (!pool.length) { mixToolSay("NOBODY TO PULL BACK", "#8aa0c8"); return 0; }   // (not a follower holding a room: it is not in the fight; the Mutator's clone falls back too, js/mutator.js)
+    const pool = mixToolPool().filter(a => !a.post); if (!pool.length) { mixToolSay("NOBODY TO PULL BACK", "#8aa0c8"); return 0; }   // (not a follower holding a room: it is not in the fight; the Mutator's clone falls back too, js/mutator.js)
     const f0 = typeof frame !== "undefined" ? frame : 0;
     for (const a of pool) { a.retreatUntil = f0 + BATTLE_RETREAT_FRAMES; a.attackOrder = null; if (a.job && a.job.type === "move") a.job = null; a.stance = "follow"; a._nearestEnemy = null; a._enemyCacheFrame = 0; }
     mixToolSay("RETREAT \u00b7 " + pool.length + " FALLING BACK", "#ff7755"); mixToolRender(true); return pool.length;
@@ -87,10 +86,10 @@ function mixToolFocus(c) {
 // POSTURE: the play style of the picked followers (js/commandcenter.js PLAY_STYLES: how far each goes after an enemy).
 const MIXTOOL_POSTURES = [["defensive", "DEFEND"], ["balanced", "STEADY"], ["aggressive", "PUSH"]];
 function mixToolPosture(id) {
-    const pool = mixToolPool().filter(a => !a.isClone); if (!pool.length) { mixToolSay("NOBODY TO ORDER", "#8aa0c8"); return 0; }
+    const pool = mixToolPool(); if (!pool.length) { mixToolSay("NOBODY TO ORDER", "#8aa0c8"); return 0; }
     const n = ccApplyPlayStyle(pool, id), p = MIXTOOL_POSTURES.find(x => x[0] === id); mixToolSay((p ? p[1] : id.toUpperCase()) + " \u00b7 " + n, "#ffe733"); mixToolRender(true); return n;
 }
-function mixToolPostureNow() { const pool = mixToolPool().filter(a => !a.isClone); return pool.length ? ccCommon(pool, a => a.playStyle || "balanced") : null; }
+function mixToolPostureNow() { const pool = mixToolPool(); return pool.length ? ccCommon(pool, a => a.playStyle || "balanced") : null; }
 // A scope chip: ALL, or one element (it also lets go of the selected cards, which would otherwise win).
 // THE CORNERS LAYOUT (js/party.js hudCorners) has no element picker: the tool says ALL, or the member whose card is picked on the squad bar; the ALL button lets go of whoever is picked (and the card beside the bar goes: js/squadfly.js).
 function mixToolCorners() { return typeof hudCorners === "function" && hudCorners(); }
@@ -104,7 +103,7 @@ function mixToolScope(id) {
 // Who is sent: whoever the tool is set to (the pool the other orders use).
 function mixToolAttackPool(foe) { const p = mixToolPool().filter(a => a && !a.dead); return foe && foe.isHazardTarget ? p.filter(_mtFromAfar) : p; }
 // A FLASK (build 2026-11-13r, js/hazards.js hazardTarget): only the MAGES go, who shoot from four tiles off, out of its blast (a brawler or a technician would walk up to it: they stay back; the owner, 2026-11-13: "Only mages sounds good")
-function _mtFromAfar(a) { return a.role === "sniper" && !a.isClone; }
+function _mtFromAfar(a) { return a.role === "sniper"; }
 function mixToolFoe() { return typeof targetIndexSubject === "function" ? targetIndexSubject() : null; }   // (js/targeting.js loads after this file, and the first render is at its end)
 function mixToolOrdered(foe) { const f0 = typeof frame !== "undefined" ? frame : 0; return foe ? mixToolAttackPool(foe).filter(a => a.attackOrder && a.attackOrder.target === foe && f0 <= a.attackOrder.until).length : 0; }
 function mixToolAttack(foe) {
@@ -130,7 +129,7 @@ function mixToolFoeRow(foe) {
 // The card: the picture, the race's emblem (Part 2: js/cardart.js cardArtRaceEmblemClass) and the kind (SPIDER STRIKER), level · element, the health bar with its numbers, the race's row and the button
 // strip (who goes); what it is in words is the dial's INFO. `fresh`: it has just popped up.
 function mixToolFoeHTML(foe, pool, fresh) {
-    const c = targetCardInfo(foe), img = typeof targetPortraitURL === "function" ? targetPortraitURL(foe) : "", going = mixToolOrdered(foe), emb = typeof cardArtRaceEmblemClass === "function" ? cardArtRaceEmblemClass(foe) : "";
+    const c = targetCardInfo(foe), img = typeof targetPortraitURL === "function" ? targetPortraitURL(foe) : "", going = mixToolOrdered(foe), emb = "";   /* (a race's emblem: the creatures' races went on 2026-12-11) */
     const bat = typeof cardBattleGroupSize === "function" ? cardBattleGroupSize(foe) : 0;   // (the card-battle game: its button starts a battle with it and those near it, how many in all: js/cardbattle.js; the word the agent's)
     const sub = [c.level !== null ? "LV " + c.level : "", c.element].filter(Boolean).join(" \u00b7 "), go = bat ? "BATTLE \u00b7 " + bat : !pool.length ? "NO ONE TO SEND" : going ? "ATTACKING \u00b7 " + going + " OF " + pool.length : "ATTACK \u00b7 " + mixToolTarget(pool);
     if (mixToolCorners()) {   // at the left, over the orders: the trading card (its level and element on its picture), and ALL, RUN and ATTACK flat under it
@@ -206,7 +205,7 @@ function mixToolRosterN() { return typeof ccUnits === "function" ? ccUnits().len
 // who the orders go to, in words, for the corners layout's caption: how many follow, the one member picked, or how many are picked
 function mixToolWho() {
     const sel = typeof selectedUnits !== "undefined" && selectedUnits.size && typeof ccSelectionList === "function" ? ccSelectionList() : [];
-    if (!sel.length) return (typeof partyMembers === "function" ? partyMembers().length : 0) + (typeof partyClone === "function" && partyClone() ? 1 : 0) + " FOLLOWING";   // (the Mutator's clone is one of them: js/party.js partyClone)
+    if (!sel.length) return (typeof partyMembers === "function" ? partyMembers().length : 0) + " FOLLOWING";
     return sel.length === 1 ? (typeof unitTypeLabel === "function" ? unitTypeLabel(sel[0]) : "1 SELECTED") : sel.length + " SELECTED";
 }
 function mixToolHTML() {

@@ -9,6 +9,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 
 let failures = 0;
@@ -21,7 +22,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 
 (async () => {
     const sb = makeBrowserSandbox({});
-    const context = vm.createContext(sb);
+    const context = vm.createContext(sb); vm.runInContext(FOE, context);
     for (const rel of scriptOrder()) {
         try { vm.runInContext(fs.readFileSync(path.join(ROOT, rel), 'utf8'), context, { filename: rel }); } catch (e) {}
     }
@@ -52,11 +53,11 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(st.roles.mage, 2, 'mages'); same(st.roles.brawler, 2, 'brawlers'); same(st.roles.technician, 0, 'technicians');
         same(st.roles.worker, undefined, 'a worker count: nobody works');
     });
-    check('the dead are not counted, nor a clone', () => {
+    check('the dead are not counted, nor an enemy (a robot\'s form; a clone till the clones went, 2026-12-11)', () => {
         const n = run(`(function(){ const f = followers.find(x => x.element === 'core'); f.dead = true; const t = radialSquadStats().total; f.dead = false; return t; })()`);
         same(n, 3, 'with one dead');
-        const c = run(`(function(){ const c = makeClone('ant', 'scout', crystal.x, crystal.y); const t = radialSquadStats().total; c.dead = true; actors.splice(actors.indexOf(c), 1); return t; })()`);
-        same(c, 4, 'with a clone out');
+        const c = run(`(function(){ const c = __foe(crystal.x, crystal.y); const t = radialSquadStats().total; __clearFoes(); return t; })()`);
+        same(c, 4, 'with an enemy out');
     });
     check('ROSTER: one row per follower, evolved first then by level, with the form\'s name, its level, health and role', () => {
         const rows = run('radialRosterRows().map(r => [r.name, r.level, r.evolved, r.role, r.hp])');

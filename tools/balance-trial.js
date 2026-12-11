@@ -33,10 +33,11 @@ if (process.argv[2] !== '--worker') {
 process.argv.splice(2, 1);
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require(require('path').join(__dirname, '..', 'tests', 'domstub.js'));
+const { FOE } = require(require('path').join(__dirname, '..', 'tests', 'testfoe.js'));   // (the enemy: a robot's form, the wild creatures gone 2026-12-11)
 process.on('unhandledRejection', () => {});
 const rd = rel => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 (async () => {
-    const context = vm.createContext(makeBrowserSandbox({}));
+    const context = vm.createContext(makeBrowserSandbox({})); vm.runInContext(FOE, context);
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context);
@@ -48,14 +49,14 @@ const rd = rel => fs.readFileSync(path.join(ROOT, rel), 'utf8');
         for (const [x, y] of cells) { let n = 0; for (let dx = -6; dx <= 6; dx++) for (let dy = -6; dy <= 6; dy++) if (set.has((x + dx) + ',' + (y + dy))) n++; if (n > bn) { bn = n; best = [x, y]; } }
         globalThis.__C = [best[0] + 0.5, best[1] + 0.5]; player.x = player.visualX = __C[0] - 8; player.y = player.visualY = __C[1]; })();
         globalThis.__pinOn = () => { if (!globalThis.__soMoves) globalThis.__soMoves = EVOLUTIONS.staticorb.moves.slice(); EVOLUTIONS.staticorb.moves = ['static_rush', 'pinball']; };   // (PINBALL is superseded by CAPACITOR DISCHARGE since build 2026-11-07ss: its checks turn it back on for themselves, as its code is kept)
-        globalThis.__clear = () => { if (globalThis.__soMoves) { EVOLUTIONS.staticorb.moves = globalThis.__soMoves; globalThis.__soMoves = null; } actors = actors.filter(a => !(a instanceof Predator) && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k] = []; followerProjectiles.length = 0; elementEffects.length = 0; floatingTexts.length = 0; frame++; };
-        globalThis.__foe = (x, y, sp) => { const S = SPECIES[sp || 'ant'], p = new Predator('scout', Object.assign({}, S.scout, { color: S.color }), x, y); p.speciesName = sp || 'ant'; p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; actors.push(p); return p; };
+        globalThis.__clear = () => { if (globalThis.__soMoves) { EVOLUTIONS.staticorb.moves = globalThis.__soMoves; globalThis.__soMoves = null; } actors = actors.filter(a => !a.isRival && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k] = []; followerProjectiles.length = 0; elementEffects.length = 0; floatingTexts.length = 0; frame++; };
+        globalThis.__foe = ((mk) => (x, y) => { const p = mk(x, y, { exact: true }); p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; return p; })(globalThis.__foe);   // (a robot's form of no element at level LEVEL_START, standing, unkillable: tests/testfoe.js; the ants it was are gone, 2026-12-11)
         globalThis.__fol = (el, role, evo) => { spawnFollowerAtCrystal(el); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.role = role; f.evolved = evo || undefined; if (evo) energyFill(f); f._moltAt = -1e9; f.level = LEVEL_CAP; _applyFollowerLevel(f, true); f.stance = 'hold'; f.x = __C[0]; f.y = __C[1]; return f; };
         globalThis.__off = f => { actors = actors.filter(a => a !== f); followers = followers.filter(a => a !== f); };   // (out of the world: its own AI and melee add nothing; its shots and fields keep it as their source)
         globalThis.__dmg = p => 1e6 - p.health;
         globalThis.__fire = f => { frame++; __arm(f); evolutionTick(); };
         globalThis.__fireQ = f => { __fire(f); for (let i = 0; i < QUILL_FIRE; i++) { frame++; evolutionTick(); } };   // (QUILL BURST: the Quillstone turns, and its quills leave QUILL_FIRE frames after the cast: build 2026-11-11n)
-        globalThis.__one = (f, x, y, sp) => { const twin = __foe(x, y, sp); return twin; };
+        globalThis.__one = (f, x, y) => __foe(x, y);
         globalThis.__scr = (wx, wy) => { let sx = (wx - player.visualX - (wy - player.visualY)) * TILE_W + canvas.width / 2, sy = (wx - player.visualX + (wy - player.visualY)) * TILE_H + canvas.height / 2 + TILE_H; for (let i = 0; i < 8; i++) { const w = techScreenToWorld(sx, sy), ex = wx - w.x, ey = wy - w.y; if (Math.hypot(ex, ey) < 1e-4) break; sx += (ex - ey) * TILE_W; sy += (ex + ey) * TILE_H; } return { x: sx, y: sy }; };
         globalThis.__burrower = () => { const f = __fol('fire', 'camper', 'thermite'); partyAdd([f]); techAbilityTick(); f._abReadyAt = 0; f._ab2ReadyAt = 0; f.attackCooldown = 0; f.ultimateCharge = 100; return f; };   // (FAULTLINE is its Ultimate: charged)
         globalThis.__draw = (f, wpts) => { const sp = wpts.map(p => __scr(f.x + p[0], f.y + p[1])); techAimPathStart(sp[0].x, sp[0].y); for (let i = 1; i < sp.length; i++) techAimPathMove(sp[i].x, sp[i].y); return techAimTap(sp[sp.length - 1].x, sp[sp.length - 1].y); };

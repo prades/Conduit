@@ -11,6 +11,7 @@ const path = require('path');
 const os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
@@ -26,7 +27,7 @@ function findChromium() {
     return null;
 }
 // THE REAL PAGE (a tablet): three squad members, one an unevolved follower; their Ultimate meters, a tap on a full one; a Static Orb on CAPACITOR DISCHARGE and its chip
-const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(async function(){
+const SCRIPT = `<script>${FOE}</script><script>window.addEventListener('load', function(){ setTimeout(async function(){
   var out = {}, wait = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }, $ = function(s){ return document.querySelector(s); }, $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
   var click = function(el){ if (el) el.dispatchEvent(new MouseEvent('click', { bubbles: true })); };
   try {
@@ -47,7 +48,7 @@ const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(a
     // THE STATIC ORB ON CAPACITOR DISCHARGE: its chip shows the charges; with an enemy close a tap releases them
     followerAltSet(so, 'capacitor_discharge'); so._cap = 3; partyBarRender(true); await wait(40);
     var ab = card(so).querySelector('.sb-ab'); out.chip = { text: ab.textContent, shown: card(so).classList.contains('has-ab'), title: ab.title };
-    var S = SPECIES.ant, p = new Predator('scout', Object.assign({}, S.scout, { color: S.color }), so.x + 1.2, so.y); p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = function(){}; actors.push(p); frame++;
+    var p = __foe(so.x + 1.2, so.y, { exact: true }); p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = function(){}; frame++;
     click(ab); await wait(40); out.release = { cap: so._cap, hurt: p.health < 1e6 }; p.dead = true;
   } catch (err) { out.err = String(err && err.stack || err); }
   var pre = document.createElement('pre'); pre.id = '__sa'; pre.textContent = JSON.stringify(out); document.body.appendChild(pre);
@@ -64,24 +65,24 @@ function measure(w, h) {
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}));
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run(`gameState.running = true; facilityBlackoutSet(false); unlockedElements = new Set(ELEMENTS.map(e => e.id)); TUT.followerLevel = 0;
         (function(){ const cells = partyRoomCells('arena'), set = new Set(cells.map(c => c[0] + ',' + c[1])); let best = null, bn = -1;
             for (const [x, y] of cells) { let n = 0; for (let dx = -6; dx <= 6; dx++) for (let dy = -6; dy <= 6; dy++) if (set.has((x + dx) + ',' + (y + dy))) n++; if (n > bn) { bn = n; best = [x, y]; } }
             globalThis.__C = [best[0] + 0.5, best[1] + 0.5]; player.x = player.visualX = __C[0] - 8; player.y = player.visualY = __C[1]; })();
-        globalThis.__clear = () => { actors = actors.filter(a => !(a instanceof Predator) && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k] = []; followerProjectiles.length = 0; elementEffects.length = 0; floatingTexts.length = 0; frame++; };
-        globalThis.__foe = (x, y, sp) => { const S = SPECIES[sp || 'ant'], p = new Predator('scout', Object.assign({}, S.scout, { color: S.color }), x, y); p.speciesName = sp || 'ant'; p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; actors.push(p); return p; };
+        globalThis.__clear = () => { actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k] = []; followerProjectiles.length = 0; elementEffects.length = 0; floatingTexts.length = 0; frame++; };
+        globalThis.__foe = ((mk) => (x, y, sp) => { const p = mk(x, y, { exact: true }); if (sp === 'beetle') p.isBoss = true; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; return p; })(globalThis.__foe);   // (a robot's form of no element, standing and unkillable: tests/testfoe.js; the ant it was is gone, 2026-12-11)
         globalThis.__fol = (el, role, evo) => { spawnFollowerAtCrystal(el); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.role = role; f.evolved = evo || undefined; if (evo) energyFill(f); f._moltAt = -1e9; f.level = 20; _applyFollowerLevel(f, true); f.stance = 'hold'; f.x = __C[0]; f.y = __C[1]; return f; };
         globalThis.__dmg = p => 1e6 - p.health;`);
 
     group('1. BASH (the eight forms the design notes give none, and every follower before it evolves)');
-    await check('BASH is the second attack of a follower that has not evolved; every form has its own (the eight forms and the Electro Skink had BASH as a stand-in until build 2026-11-09c: tests/ninemoves.js); a clone has none', () => {
+    await check('BASH is the second attack of a follower that has not evolved; every form has its own (the eight forms and the Electro Skink had BASH as a stand-in until build 2026-11-09c: tests/ninemoves.js) (a clone had none till the clones went, 2026-12-11)', () => {
         const r = J(`Object.values(EVOLUTIONS).filter(e => !e.legacy).map(e => e.id + ':' + evoMoveIds(e).join('/'))`);
         for (const [id, mid] of [['jellyram', 'wobble_slam'], ['rimestar', 'icicle_volley'], ['hornshell', 'echo_pulse'], ['hammerslug', 'shell_guard'], ['gooproxy', 'phase_swap'], ['blightspider', 'venom_bite'], ['hovershell', 'shock_zap'], ['igloo', 'skate_charge'], ['electroskink', 'zigzag_dash']]) ok(r.some(x => x === id + ':' + mid || x.indexOf(id + ':' + mid + '/') === 0), id + ': ' + r.join(' '));
         same(r.filter(x => /bash/.test(x)).length, 0, 'forms with BASH'); same(r.filter(x => /:$/.test(x)).length, 0, 'forms with no second attack (the water line\'s own since stage 3: docs/WATER-LINE.md)');
-        same(J(`evoMoveIds(followerMoveDef({ isFollower: true })).join()`), 'bash', 'before it evolves'); same(J(`followerMoveDef({ isFollower: true, isClone: true })`), null, 'a clone');
+        same(J(`evoMoveIds(followerMoveDef({ isFollower: true })).join()`), 'bash', 'before it evolves');
     });
     await check('BASH rams the nearest enemy it can see within 1.8 tiles: it steps in, 1.5 × its attack (Crushing, its hit kind), the enemy pushed and stunned half a second; one farther is not touched; it waits its time after (2 s since build 2026-11-10a: a Brawler\'s cooldown, a Mage\'s or a Technician\'s wind-up)', () => {
         const r = J(`(function(){ __clear(); const f = __fol('core', 'brawler'), a = __foe(f.x + 1.5, f.y), far = __foe(f.x + 1.5 + 2, f.y + 1.5); let hit = null; const keep = applyDamage;   // (an unevolved Brawler: BASH is its second attack since build 2026-11-09c)
@@ -151,9 +152,9 @@ function measure(w, h) {
     await check('SWEET SCENT, its stockpile not full: the puff, and every enemy it can see within 5 tiles goes for SUNDEW for 4 s (not a boss; not one farther); then they are let go', () => {
         const r = J(`(function(){ __clear(); const f = __fol('blossom', 'brawler', 'sundew'), mate = __fol('fire', 'brawler'), a = __foe(f.x + 3, f.y), boss = __foe(f.x - 2, f.y + 1), far = __foe(f.x + 7, f.y); boss.bossId = 'test';
             mate.x = a.x + 0.6; mate.y = a.y; f._nectar = 50; followerAltSet(f, 'sweet_scent'); f._altWind = 1; frame++; evolutionTick();
-            const o = { fired: f._sigCd === moveWindupFrames('sweet_scent'), lured: scentLure(a) === f, boss: scentLure(boss), far: scentLure(far), prey: predatorPickPrey(a) === f, stock: f._nectar };
+            const o = { fired: f._sigCd === moveWindupFrames('sweet_scent'), lured: scentLure(a) === f, boss: scentLure(boss), far: scentLure(far), stock: f._nectar };
             frame += SCENT_FRAMES; o.after = scentLure(a); return o; })()`);
-        same(r.fired, true, 'it fired'); same(r.lured, true, 'the enemy 3 tiles off'); same(r.prey, true, 'it goes for SUNDEW (not the follower beside it)'); same(r.boss, null, 'a boss'); same(r.far, null, 'an enemy 7 tiles off');
+        same(r.fired, true, 'it fired'); same(r.lured, true, 'the enemy 3 tiles off'); same(r.boss, null, 'a boss'); same(r.far, null, 'an enemy 7 tiles off');
         same(r.stock, 50, 'the stockpile (a puff spends none)'); same(r.after, null, 'still lured after 4 s');
     });
     await check('SWEET SCENT, its stockpile full: it heals itself and your followers within 3 tiles 20% of their maximum health (one farther not), and the stockpile empties; no lure', () => {

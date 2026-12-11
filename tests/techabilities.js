@@ -9,6 +9,7 @@ const path = require('path');
 const os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
@@ -28,7 +29,7 @@ function findChromium() {
 }
 
 // The real page: an electric technician in the squad, its chip, the prompt, a throw by taps on the canvas, a launcher site's label and a tap on it.
-const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(async function(){
+const SCRIPT = `<script>${FOE}</script><script>window.addEventListener('load', function(){ setTimeout(async function(){
   var out = {}, wait = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }, $ = function(s){ return document.querySelector(s); }, step = function(n){ for (var i = 0; i < n; i++) render(); };
   canvas.setPointerCapture = function(){};   // (a synthetic pointer is not a real one: capturing it throws)
   var tapAt = function(x, y){ var r = canvas.getBoundingClientRect(), cx = r.left + x * r.width / canvas.width, cy = r.top + y * r.height / canvas.height, o = { bubbles: true, cancelable: true, clientX: cx, clientY: cy, pointerId: 7, isPrimary: true };
@@ -47,7 +48,7 @@ const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(a
     floatingTexts.length = 0; chip.dispatchEvent(new MouseEvent('click', { bubbles: true })); step(2);
     out.aim = { on: document.body.classList.contains('tech-aiming'), said: floatingTexts.map(function(q){ return q.text; }).join(' | '), chip: chip.textContent };
     // THE SITE: near it, its label; a tap on the label and the technician sets a launcher up
-    actors = actors.filter(function(a){ return !(a instanceof Predator); }); var s = _fp.F.launchSites.find(q => q.id === 'site_arena_catwalk'); player.x = player.targetX = player.visualX = s.at[0] - 2; player.y = player.targetY = player.visualY = s.at[1] + 1; player.fpPath = null;
+    actors = actors.filter(function(a){ return !(!!a && !!a.isRival); }); var s = _fp.F.launchSites.find(q => q.id === 'site_arena_catwalk'); player.x = player.targetX = player.visualX = s.at[0] - 2; player.y = player.targetY = player.visualY = s.at[1] + 1; player.fpPath = null;
     for (var k = 0; k < followers.length; k++) { followers[k].x = player.x + 0.4 * k; followers[k].y = player.y + 1; followers[k].attackOrder = null; }
     step(3);
     var L = _techLabels[s.id]; out.label = !!L;
@@ -74,18 +75,18 @@ function measure(w, h) {
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}, '?oldsewers')   /* (THE OLD SEWERS, gone from the game since 2026-12-07: THE UNDERGROUND in their place, tests/underground.js; their code is held here with the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */);
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context);
     const J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run('gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); facilityBlackoutSet(false); canvas.width = 1280; canvas.height = 860; innerWidth = 1100;');
     run(`globalThis.__cell = (room, k) => { const cs = partyRoomCells(room); return cs[Math.floor(cs.length * (k === undefined ? 0.5 : k))]; };
-        globalThis.__fresh = (els) => { actors = actors.filter(a => !(a instanceof Predator) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); floatingTexts.length = 0; techAim = null;
+        globalThis.__fresh = (els) => { actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); floatingTexts.length = 0; techAim = null;
             player.x = player.targetX = player.visualX = __cell('arena')[0]; player.y = player.targetY = player.visualY = __cell('arena')[1];
             els.forEach((el, i) => { spawnFollowerAtCrystal(el); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 1e9; f.health = f.maxHealth = 400; f.currentWill = 1e5; f.x = player.x + 0.5 + i * 0.3; f.y = player.y + 0.5; f.role = i === 0 ? 'camper' : 'brawler'; });
             partyTick(); techAbilityTick(); return followers.slice(); };
         globalThis.__step = (n) => { for (let i = 0; i < n; i++) { frame++; techAbilityTick(); for (const f of followers.slice()) if (!f.dead) updateNPC(f); } };
-        globalThis.__foe = (x, y) => { const e = spawnCreature({ species: 'ant', className: 'tank' }); e.x = x; e.y = y; e.update = () => {}; e.health = e.maxHealth = 5000; e.provoked = true; return e; };`);
+        globalThis.__foe = (function (mk) { return (x, y) => { const e = mk(crystal.x, crystal.y, { exact: true }); e.x = x; e.y = y; e.update = () => {}; e.health = e.maxHealth = 5000; e.provoked = true; return e; }; })(globalThis.__foe);`);
 
     group('ONE TABLE, ONE WAY IN (js/techabilities.js)');
     check('a technician (any element\'s, egg or evolved) has its element\'s ability: the electric one the KINETIC LAUNCHER (the other five: tests/techlevel1.js); a follower that is not a technician has none', () => {
@@ -118,7 +119,7 @@ function measure(w, h) {
             broken: [s.drop, s.dropTo].join(), ledges: _fp.F.ledges.length, out: L.at[0] - L.to[0],
             up: facilityPath(s.at[0], s.at[1], s.land[0], s.land[1]) === null, down: facilityPath(s.land[0], s.land[1], s.at[0], s.at[1]) === null, errs: facilityValidate(_fp.F).errors.filter(x => /launcher site|ledge/.test(x)) }; })()`);
         same(r.n, 2, 'sites (the arena catwalk, and the Sewers\' collapsed tunnel: tests/sewerquest.js)'); same(r.id, 'site_arena_catwalk', 'the site'); same(r.rooms.join(), 'arena,catwalks,catwalks,arena', 'where its points are (the launcher, its landing, the ledge, under it)'); same(r.stand, true, 'a point a body cannot stand on');
-        same(r.broken, ',', 'the site still has its broken section'); same(r.ledges, 2, 'ledges');   // (and the Nest's shelf's since build 2026-11-12a) ok(r.out >= 3.5, 'the ledge lands too close under the deck, where the camera cannot see: ' + r.out); same(r.up, true, 'a walk up'); same(r.down, true, 'a walk down'); same(r.errs.length, 0, 'the validator: ' + r.errs);
+        same(r.broken, ',', 'the site still has its broken section'); same(r.ledges, 1, 'ledges');   // (and the Nest's shelf's from build 2026-11-12a till the Nest went, 2026-12-11) ok(r.out >= 3.5, 'the ledge lands too close under the deck, where the camera cannot see: ' + r.out); same(r.up, true, 'a walk up'); same(r.down, true, 'a walk down'); same(r.errs.length, 0, 'the validator: ' + r.errs);
     });
     check('setting a launcher up: it takes an electric technician in the squad, which walks to the site and works there; then the launcher is there for good (saved, and put back from a save), its XP given once; a second one is refused', () => {
         const r = J(`(function(){ const o = {}, s = _fp.F.launchSites.find(q => q.id === 'site_arena_catwalk'); _fp.launchers = new Set();

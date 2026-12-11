@@ -14,7 +14,7 @@ let playerLockTarget = null;                // the enemy the player locked on (t
 let gunHold = null;                         // a press that began on an enemy while armed: { x, y, pending, released, until }; button: true when it is the targeting dial's (js/targeting.js), which fires at the locked enemy wherever the finger is
 
 function _gunScreen(a) { const p = { x: isoSX(a.x, a.y) + canvas.width / 2, y: isoSY(a.x, a.y) + canvas.height / 2 + TILE_H - (typeof facilityPlay !== "undefined" && facilityPlay && typeof facilityLiftRel === "function" ? facilityLiftRel(a.x, a.y) : 0) - 55 };; if (typeof bvZoomPt === "function") { const q = bvZoomPt(p.x, p.y); p.x = q[0]; p.y = q[1]; } return p; }   // (the battle view's zoom: js/battleview.js)
-function _gunLive(a) { return !!a && !a.dead && a.team !== "green" && !a.isClone; }
+function _gunLive(a) { return !!a && !a.dead && a.team !== "green"; }
 // the enemy a press at (ex, ey) means: the one under it, else the locked one if it is near
 function gunTargetAt(ex, ey) {
     const f = typeof findEnemyAtScreen === "function" ? findEnemyAtScreen(ex, ey) : null; if (f) return f;

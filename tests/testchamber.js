@@ -11,6 +11,7 @@ const path = require('path');
 const os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
@@ -22,7 +23,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 
 async function boot(search, store) {
     const sb = makeBrowserSandbox(store || {}); sb.location.search = search || '';
-    const context = vm.createContext(sb);
+    const context = vm.createContext(sb); vm.runInContext(FOE, context);
     const run = s => vm.runInContext(s, context);
     const J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     // (a spy on the start's cards screen and on every write to storage, put up before the page's start-up runs: js/init.js starts the facility)
@@ -60,11 +61,11 @@ function onePage(query, post) {
     check('no test chamber in the map, no stairwell to it, its room without a name or a look; a new game starts as ever (the tutorial at its first step, the game saved as it goes, no energy card in stock); the mode\'s makers make nothing', () => {
         const r = OFF.J(`(function(){ const F = _fp.F; return { on: testChamberOn(), room: F.byId.has('test_chamber'), well: F.decor.some(d => d.id === 'crystal_chamber_stairwell'), portal: (F.portals || []).some(p => /chamber_crystal|crystal_chamber$/.test(p.id) && p.id !== 'portal_crystal_lab'),
             tag: FP_ROOM_TAG.test_chamber || null, style: FP_STYLE_ROOMS.has('test_chamber'), start: __room(player.x, player.y), step: _fp.tut.script.step, save: _fp.saveReady, stock: energyTotal(), cham: !!_fp.testChamber,
-            made: [testChamberSquadSet([{ element: 'ice', role: 'brawler', evolved: true, level: 10 }]).length, testChamberEnemy({ species: 'ant', cls: 'tank', level: 9, n: 2 }).length, testChamberClear(), testChamberEnergy(), testChamberClass('mutator'), testChamberChip(), testChamberPanel(true)].join(),
+            made: [testChamberSquadSet([{ element: 'ice', role: 'brawler', evolved: true, level: 10 }]).length, testChamberEnergy(), testChamberClass('mutator'), testChamberChip(), testChamberPanel(true)].join(),
             squad: partyMembers().length, cls: playerClassKey || null }; })()`);
         same(JSON.stringify([r.on, r.room, r.well, r.portal, r.tag, r.style]), '[false,false,false,false,null,false]', 'the mode, its room, its stairwell, its doorway, its name, its look');
         same(JSON.stringify([r.start, r.step, r.save, r.stock, r.cham]), '["crystal_chamber",0,true,0,false]', 'a new game: where it starts, the tutorial, the saving, the energy stock');
-        same(r.made, '0,0,0,0,false,false,false', 'without the flag the makers made something'); same(r.squad + ',' + r.cls, '3,null', 'the squad and the class were changed');
+        same(r.made, '0,0,false,false,false', 'without the flag the makers made something'); same(r.squad + ',' + r.cls, '3,null', 'the squad and the class were changed');
     });
     check('with the Flux test room\'s flag too, the Flux test room is the one in the map (the two are drawn in the same place): one test room at a time', () => {
         const r = BOTH.J(`(function(){ const F = _fp.F; return [testChamberOn(), fluxLabOn(), F.byId.has('test_chamber'), F.byId.has('flux_lab'), __room(player.x, player.y)]; })()`);
@@ -84,7 +85,7 @@ function onePage(query, post) {
     });
     check('the game starts in it with the tutorial over and the power on, a squad of three (a new game\'s kind, at the tutorial\'s follower level, each with its card), every element\'s energy cards in stock, no enemy of its own, no cards screen', () => {
         const r = ON.J(`(function(){ return { start: __room(player.x, player.y), step: _fp.tut.script.step === TUT_STEPS.length && !!_fp.tut.script.doneAt, dark: typeof facilityBlackoutOn === 'function' ? facilityBlackoutOn() : false, sq: __sq(), lv: TUT.followerLevel, near: partyMembers().every(f => __room(f.x, f.y) === 'test_chamber'),
-            stock: ELEMENTS.filter(e => energyElementOk(e.id)).map(e => energyCount(e.id)).join(), els: ELEMENTS.filter(e => energyElementOk(e.id)).length, foes: testChamberEnemies().length, inRoom: actors.filter(a => a.fpCreature && !a.dead && __room(a.x, a.y) === 'test_chamber').length, opened: __opened.join(), cls: playerClassKey || null, zone: _fp.zoneRoom }; })()`);
+            stock: ELEMENTS.filter(e => energyElementOk(e.id)).map(e => energyCount(e.id)).join(), els: ELEMENTS.filter(e => energyElementOk(e.id)).length, foes: __foes().length, inRoom: actors.filter(a => a.fpCreature && !a.dead && __room(a.x, a.y) === 'test_chamber').length, opened: __opened.join(), cls: playerClassKey || null, zone: _fp.zoneRoom }; })()`);
         same(JSON.stringify([r.start, r.step, r.dark, r.zone]), '["test_chamber",true,false,"test_chamber"]', 'the start, the tutorial, the power, the room it is in');
         same(r.sq, ['unevolved:electric:brawler:' + r.lv + ':electric', 'unevolved:core:sniper:' + r.lv + ':core', 'unevolved:fire:camper:' + r.lv + ':fire'].join(' '), 'the squad'); same(r.near, true, 'the squad is not in the room');
         same(r.stock, Array(r.els).fill(9).join(), 'the energy cards in stock'); ok(r.els >= 7, 'the elements: ' + r.els); same(JSON.stringify([r.foes, r.inRoom, r.opened, r.cls]), '[0,0,"",null]', 'enemies, creatures in the room, the cards screen, a class');
@@ -123,24 +124,7 @@ function onePage(query, post) {
         same(JSON.stringify([r.was, r.did, r.now]), '[[null,null],[true,false],["thunderhead",null]]', 'before, the rule, after');
     });
 
-    group('ANY ENEMY AND LEVEL');
-    check('each is the facility\'s own creature of the species and class asked, at the level asked, with the element asked or none, of the chamber (it wanders in it, calm); its health and bite are what the game makes that class at that level; put at the far end, not on anyone', () => {
-        const r = ON.J(`(function(){ testChamberClear(); const made = testChamberEnemy({ species: 'ant', cls: 'tank', element: 'toxic', level: 9, n: 2 }).concat(testChamberEnemy({ species: 'ant', cls: 'worker', element: '', level: 3, n: 3 }));
-            const ref = spawnCreature({ species: 'ant', className: 'tank', x: 1, y: 1, level: 9, state: 'wander' }), want = [ref.maxHealth, ref.power].join(); ref.dead = true; ref.deathProcessed = true; ref._xpGiven = true; actors = actors.filter(a => a !== ref);
-            return { n: made.length, kinds: made.map(a => [a.speciesName, a.className, a.level, a.element || '-', a.homeRoom, a.state, a.fpCreature, a.team].join(':')).join(' '), room: made.every(a => __room(a.x, a.y) === 'test_chamber'), tank: [made[0].maxHealth, made[0].power].join(), want,
-                apart: made.every(a => made.every(b => a === b || Math.hypot(a.x - b.x, a.y - b.y) >= 1.19)) && made.every(a => Math.hypot(a.x - player.x, a.y - player.y) >= 3), alive: testChamberEnemies().length, race: made[0].race }; })()`);
-        same(r.n, 5, 'how many were made'); same(r.kinds, ['ant:tank:9:toxic:test_chamber:wander:true:red', 'ant:tank:9:toxic:test_chamber:wander:true:red', 'ant:worker:3:-:test_chamber:wander:true:red', 'ant:worker:3:-:test_chamber:wander:true:red', 'ant:worker:3:-:test_chamber:wander:true:red'].join(' '), 'what they are');
-        same(r.room, true, 'one is not in the chamber'); same(r.tank, r.want, 'a tank\'s health and bite at level 9 are not the game\'s own'); same(JSON.stringify([r.apart, r.alive, r.race]), '[true,5,"ant"]', 'apart from each other and from you; alive; their race');
-    });
-    check('every species the game has and every class of it can be made; a species or a class it does not have makes nothing; no more than six at a press and twelve alive; CLEAR takes them all out without a kill being counted or anything dropped', () => {
-        const r = ON.J(`(function(){ testChamberClear(); const k0 = lifetimeKills, d0 = _fp.items.length, bad = [], kinds = []; let total = 0;
-            for (const sp of testChamberSpecies()) for (const cls of testChamberClasses(sp)) { const m = testChamberEnemy({ species: sp, cls, level: 5, n: 1 }); total++; if (m.length !== 1 || m[0].speciesName !== sp || m[0].className !== cls || m[0].level !== 5) bad.push(sp + ':' + cls); testChamberClear(); }
-            const o = { species: testChamberSpecies().join(), total, bad: bad.join(), none: [testChamberEnemy({ species: 'dragon', cls: 'tank', level: 5 }).length, testChamberEnemy({ species: 'ant', cls: 'queen', level: 5 }).length, testChamberEnemy(null).length, testChamberEnemy({ species: 'larva', cls: 'boss', level: 5 }).length].join(), ant: testChamberClasses('ant').join() };
-            o.press = testChamberEnemy({ species: 'ant', cls: 'scout', level: 2, n: 50 }).length; o.more = testChamberEnemy({ species: 'ant', cls: 'scout', level: 2, n: 6 }).length; o.full = testChamberEnemy({ species: 'ant', cls: 'scout', level: 2, n: 6 }).length; o.alive = testChamberEnemies().length;
-            o.cleared = testChamberClear(); o.left = testChamberEnemies().length + actors.filter(a => a.testChamberFoe).length; o.kills = lifetimeKills - k0; o.drops = _fp.items.length - d0; return o; })()`);
-        same(r.species, 'ant,beetle,scorpion,spider,mantis,moth', 'the species (the roly-poly and the diving beetle larva deleted 2026-12-11)'); same(r.ant, 'nymph,worker,scout,striker,tank,boss', 'an ant\'s classes'); ok(r.total >= 30, 'kinds tried: ' + r.total); same(r.bad, '', 'a kind that was not made as asked'); same(r.none, '0,0,0,0', 'what the game does not have, or a boss that is its own encounter');
-        same(JSON.stringify([r.press, r.more, r.full, r.alive]), '[6,6,0,12]', 'at a press, another six, a third press on a full room, alive'); same(JSON.stringify([r.cleared, r.left, r.kills, r.drops]), '[12,0,0,0]', 'cleared, left, kills counted, things dropped');
-    });
+    // ANY ENEMY AND LEVEL: removed with the creatures, 2026-12-11 (the owner: "Bugs and clones are gone in this new game. No predators"); what the chamber's enemies are now is open (docs/OPEN-QUESTIONS.md).
 
     group('ENERGY CARDS, AND YOUR CLASS');
     check('every element\'s cards are filled back up to nine (spent ones come back; more than nine are left alone); a card goes in a follower\'s slot from the stock by the game\'s own rule', () => {
@@ -162,12 +146,12 @@ function onePage(query, post) {
         ok(/if \(typeof testChamberOn === "function" && testChamberOn\(\)\) return null;/.test(save), 'js/facilitysave.js reads a save in the chamber'); ok(/!\(typeof testChamberOn === "function" && testChamberOn\(\)\); Storage\.prototype\.setItem/.test(play), 'js/facilityplay.js lets the chamber write to storage');
         ok(/const chamber = !away && !lab && typeof testChamberOn === "function" && testChamberOn\(\);/.test(play) && /_fp\.saveReady = !away && !lab && !chamber;/.test(play) && /if \(chamber && typeof testChamberStart === "function"\) testChamberStart\(F\);/.test(play), 'js/facilityplay.js: the start');
         ok(/\.filter\(r => r\.id === 'test_chamber'\)\.map\(r => r\.id\)\)/.test(map), 'view3d/gamemap.js does not build the room'); ok(/<script src="js\/testchamber\.js\?v=[0-9a-z-]+"><\/script>/.test(page) && /"js\/testchamber\.js": "TEST_CHAMBER"/.test(page), 'game.html does not load the script, or does not check it');
-        ok(/function testChamberChip\(\) \{\n\s*if \(!testChamberOn\(\) \|\| _tcEls/.test(tc) && /function testChamberEnergy\(\) \{\n\s*if \(!testChamberOn\(\)/.test(tc) && /function testChamberEnemy\(spec\) \{\n[^\n]*if \(!testChamberOn\(\)/.test(tc) && /function testChamberSquadSet\(list\) \{\n\s*if \(!testChamberOn\(\)/.test(tc), 'a maker that works without the flag');
+        ok(/function testChamberChip\(\) \{\n\s*if \(!testChamberOn\(\) \|\| _tcEls/.test(tc) && /function testChamberEnergy\(\) \{\n\s*if \(!testChamberOn\(\)/.test(tc) && /function testChamberSquadSet\(list\) \{\n\s*if \(!testChamberOn\(\)/.test(tc), 'a maker that works without the flag');
         ok(!/Math\.random|localStorage|sessionStorage/.test(tc.split('\n').filter(l => !/^\s*\/\//.test(l)).join('\n')), 'js/testchamber.js rolls dice or touches storage');
     });
 
     // THE REAL PAGE: the chamber in the 3D view with card battles, its panel worked as a finger would (its own controls set and pressed). The frames no check looks at are not drawn.
-    const R = realPage('dev&testchamber&engine=3d&battles=cards', `window.__errs = []; window.addEventListener('error', function (e) { window.__errs.push(String(e.message)); });
+    const R = realPage('dev&testchamber&engine=3d&battles=cards', FOE + `window.__errs = []; window.addEventListener('error', function (e) { window.__errs.push(String(e.message)); });
 (function wait(n) {
   var ready = typeof STARTUP !== 'undefined' && (STARTUP.state === 'done' || STARTUP.state === 'failed') && typeof VIEW3D !== 'undefined' && (VIEW3D.state === 'ready' || VIEW3D.state === 'failed');
   if (!ready && n < 1200) return setTimeout(function () { wait(n + 1); }, 100);
@@ -182,15 +166,14 @@ function onePage(query, post) {
     out.names = rows.map(function (r) { return r.querySelector('.tc-form').textContent; }).join(); Q('#testChamberPanel [data-act="squad"]').click();
     out.squad = partyMembers().map(function (f) { return [f.evolved || 'unevolved', f.element, f.role, f.level, (f.energy || []).map(function (x) { return x || ''; }).join('|')].join(':'); }).join(' ');
     Q('#testChamberPanel [data-class="gunslinger"]').click(); out.cls = playerClassKey; out.lit = QA('#testChamberPanel [data-class].on').map(function (b) { return b.dataset.class; }).join();
-    var er = Q('#testChamberPanel [data-enemy]'); fill(er, { species: 'ant' }); out.classes = QA('#testChamberPanel [data-enemy] [data-k="cls"] option').map(function (o) { return o.value; }).join();
-    fill(er, { cls: 'tank', element: 'toxic', level: 9, n: 2 }); Q('#testChamberPanel [data-act="enemy"]').click(); out.say = Q('#testChamberPanel [data-say="enemy"]').textContent;
-    out.foes = testChamberEnemies().map(function (a) { return [a.speciesName, a.className, a.level, a.element || '-', room(a)].join(':'); }).join(' ');
+    out.enemyMaker = !!Q('#testChamberPanel [data-enemy]');   // (its ENEMIES part went with the creatures, 2026-12-11: what the chamber's enemies are now is open, docs/OPEN-QUESTIONS.md)
     Q('#testChamberPanel [data-act="energy"]').click(); out.stock = ELEMENTS.filter(function (e) { return energyElementOk(e.id); }).map(function (e) { return energyCount(e.id); }).join();
     Q('#testChamberPanel [data-act="close"]').click(); out.closed = !Q('#testChamberPanel').classList.contains('open'); step(3);
-    out.bodies = testChamberEnemies().every(function (a) { return V.has(a); }) && partyMembers().every(function (f) { return V.has(f); });
-    out.chose = cardBattleChoose(testChamberEnemies()[0]); step(3); out.battle = cardBattleActive(); out.inBattle = cardBattleFoes().length;
+    var foe = __foe(player.x + 3, player.y + 1); step(3);   // (the tests' enemy, a robot's form: tests/testfoe.js)
+    out.bodies = V.has(foe) && partyMembers().every(function (f) { return V.has(f); });
+    out.chose = cardBattleChoose(foe); step(3); out.battle = cardBattleActive(); out.inBattle = cardBattleFoes().length;
     var n = 0; V.dry(true); while (n++ < 900 && !document.body.classList.contains('cb-on')) render(); V.dry(false); step(1); out.screen = document.body.classList.contains('cb-on'); out.hidden = getComputedStyle(Q('#testChamberChip')).display;   // (the battle's own screen up: the walk to it and its black are over)
-    testChamberPanel(true); Q('#testChamberPanel [data-act="clear"]').click(); step(2); out.cleared = [testChamberEnemies().length, cardBattleActive()].join(); out.store = Object.keys(localStorage).length;
+    out.store = Object.keys(localStorage).length;
   } catch (e) { out.threw = String(e && e.stack || e).slice(0, 600); }
   out.errs = window.__errs.slice(0, 6); var pre = document.createElement('pre'); pre.id = '__tc'; pre.style.display = 'none'; pre.textContent = JSON.stringify(out); document.body.appendChild(pre);
 })(0);`);
@@ -200,16 +183,16 @@ function onePage(query, post) {
         ok(!R.none, 'the page left no result'); same(R.threw || '', '', 'it threw'); same((R.errs || []).join(), '', 'page errors'); same(R.start + ',' + R.view, 'done,ready', 'the start and the view (' + R.error + ')');
         same(JSON.stringify([R.room, R.covers, R.showing, R.cards, R.chip, R.chipShown]), '["test_chamber",true,true,true,true,"block"]', 'the room, built, showing, card battles, the chip');
     });
-    check('the panel: three places set to a Frost Maw 10, a Rotshard 9 with one card and an unevolved fire technician 5 name their forms, and MAKE THIS SQUAD makes them; a class is chosen and lit; an ant\'s classes are offered, and ADD ENEMIES makes two toxic tanks of level 9 in the room; the stock is nine of each; it closes', () => {
+    check('the panel: three places set to a Frost Maw 10, a Rotshard 9 with one card and an unevolved fire technician 5 name their forms, and MAKE THIS SQUAD makes them; a class is chosen and lit; no enemy maker (its ENEMIES went with the creatures, 2026-12-11); the stock is nine of each; it closes', () => {
         if (!R || R.none || R.threw) { console.log('       (not run)'); return; }
         same(JSON.stringify([R.open, R.rows, R.names]), '[true,3,"FROST MAW,ROTSHARD,UNEVOLVED"]', 'open, its places, the forms named');
         same(R.squad, 'maw:ice:brawler:10:ice|ice|ice rotshard:toxic:sniper:9:toxic|| unevolved:fire:camper:5:fire', 'the squad made'); same(R.cls + ',' + R.lit, 'gunslinger,gunslinger', 'the class');
-        same(R.classes, 'nymph,worker,scout,striker,tank,boss', 'an ant\'s classes'); same(R.foes, 'ant:tank:9:toxic:test_chamber ant:tank:9:toxic:test_chamber', 'the enemies made'); ok(/^2 ADDED · IN THE ROOM: 2 OF 12$/.test(R.say), 'what the panel says: ' + R.say);
+        same(R.enemyMaker, false, 'an enemy maker on the panel');
         ok(/^9(,9){6,}$/.test(R.stock), 'the stock: ' + R.stock); same(R.closed, true, 'it did not close');
     });
-    check('the 3D view draws the squad and the enemies made; an enemy chosen starts a card battle with both tanks in it, the chip out of its banner\'s way; CLEAR ENEMIES ends it and empties the room; nothing was written to storage', () => {
+    check('the 3D view draws the squad and an enemy (the tests\' robot\'s form); the enemy chosen starts a card battle with it in it, the chip out of its banner\'s way; nothing was written to storage', () => {
         if (!R || R.none || R.threw) { console.log('       (not run)'); return; }
-        same(JSON.stringify([R.bodies, R.chose, R.battle, R.inBattle, R.screen, R.hidden]), '[true,true,true,2,true,"none"]', 'the bodies, the choosing, the battle, who is in it, its screen up, the chip'); same(R.cleared, '0,false', 'enemies left, a battle still on'); same(R.store, 0, 'keys in storage');
+        same(JSON.stringify([R.bodies, R.chose, R.battle, R.inBattle, R.screen, R.hidden]), '[true,true,true,1,true,"none"]', 'the bodies, the choosing, the battle, who is in it, its screen up, the chip'); same(R.store, 0, 'keys in storage');
     });
 
     console.log(failures ? `\n${failures} FAILING` : '\nall passing');

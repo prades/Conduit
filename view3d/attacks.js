@@ -152,11 +152,8 @@ function view3dAttacks(env) {
   const stats = { memos: 0, puff: 0, glint: 0, ice: 0, rings: 0, fire: 0, smoke: 0, solids: 0, flats: 0, ribbons: 0, bolts: 0, props: 0, strands: 0, models: 0, beams: 0, fluxModels: 0, coreModels: 0, claimed: 0, held: 0, ms: 0, bad: [] };   // (bolts, props: the electric line's lightning segments and the models it stands, view3d/attacks_electric.js; strands, models: the toxic line's, view3d/attacks_toxic.js)   // (held: the swallowed drawn this frame, being pulled in)
   // ── THE REGISTRY ──
   const FORMS = {};
-  // A UNIT'S ENTRY (its key in FORMS): an evolved form's id, or an enemy's kind (the enemy line, view3d/attacks_enemy.js: an enemy ant, by its class, 'ant_worker' and so on; KIT.enemyKid);
-  // null for any other. A creature's kind is kept once found (its species and class never change), the view's own memory
-  const KIDS = new WeakMap();
-  function kid(f) { if (!f || typeof f !== 'object') return null; if (f.evolved) return f.evolved; if (!GM.isCreature(f) || typeof KIT.enemyKid !== 'function') return null;
-    let k = KIDS.get(f); if (k === undefined) { try { k = KIT.enemyKid(f) || null; } catch (x) { k = null; } KIDS.set(f, k); } return k; }
+  // A UNIT'S ENTRY (its key in FORMS): an evolved form's id; null for any other (an enemy ant's kind was one too, the enemy line's, till the creatures went on 2026-12-11)
+  function kid(f) { if (!f || typeof f !== 'object') return null; return f.evolved || null; }
 
   // ════════ THE FROST MAW (id maw; the agent's looks, provisional) ════════
   // (its sheet's own poses are the base: the action block's lunge-bite and CHOMP's two blocks, design/evolutions/bake.js 'maw'; here they are played smoothly and given their anticipation and follow-through)
@@ -288,7 +285,7 @@ function view3dAttacks(env) {
   const KIT = { T, GM, env, TAU, clamp, ease, outC, lerp, H, low, floorY, put, PUFF, GLINT, FIRE, SMOKE, solid, QUILLS, ROCKS, SPIKES, CRATERS, HEXC, MOUNDS, VENTS, BLOBS, flat, RINGF, DISCF, GLOWF, ribbon, fwdOf,
     curOf, claimK: (k, o) => claimK(k, o), UPX, measures: null,
     crystal, flatK, RINGS, DISCS, SNOW, FROST, COLD, GLOW, iceHit: FORMS.maw.fx.impact.draw, ice: null,   // (the ice line's: the Maw's crystals, rings, discs and colours, and his bite's burst)
-    CAP, stats, hooks: [], elec: null, toxic: null, flux: null, core: null, bloom: null, enemy: null, enemyKid: null, solidKind, hid: o => hid(o) };   // (enemy, enemyKid: the enemy line's measures and its kinds of enemy, view3d/attacks_enemy.js)   // (core: the core line's measures, view3d/attacks_core.js; hid: whether a card battle's Ultimate is out of sight now)   // (flux: the flux line's measures, view3d/attacks_flux.js; solidKind: a kind of solid of its own, made with the rest)   // (toxic: the toxic line's measures, view3d/attacks_toxic.js)   // (the electric line's: its own pool of lightning is emptied, sent and put away with the rest, through hooks: { begin, finish, clear })
+    CAP, stats, hooks: [], elec: null, toxic: null, flux: null, core: null, bloom: null, solidKind, hid: o => hid(o) };   // (core: the core line's measures, view3d/attacks_core.js; hid: whether a card battle's Ultimate is out of sight now)   // (flux: the flux line's measures, view3d/attacks_flux.js; solidKind: a kind of solid of its own, made with the rest)   // (toxic: the toxic line's measures, view3d/attacks_toxic.js)   // (the electric line's: its own pool of lightning is emptied, sent and put away with the rest, through hooks: { begin, finish, clear })
   try { KIT.measures = GM.fireMeasures; } catch (e) { KIT.measures = {}; }
   if (typeof view3dFireForms === 'function') Object.assign(FORMS, view3dFireForms(KIT));
   // THE ICE LINE (view3d/attacks_ice.js): the Igloo Skater and the Rimestar, from the same kit (and the fire line's body helpers). Made apart: a fault in making them leaves them to the 2D, the rest going on
@@ -311,9 +308,6 @@ function view3dAttacks(env) {
   if (typeof view3dBloomForms === 'function') { const nh = KIT.hooks.length; try { Object.assign(FORMS, view3dBloomForms(KIT)); } catch (x) { KIT.hooks.length = nh; lastErr = String((x && x.message) || x); if (typeof console !== 'undefined' && console.warn) console.warn('the 3D view draws the bloom line\'s attacks in 2D: ' + lastErr); } }
   // THE WATER LINE (view3d/attacks_water.js; docs/WATER-LINE.md stage 2): the Hydra Stone, the Tidestrider and the Divepod's everyday attacks, from the same kit and the flux line's strips of light. Made apart, as the ice line
   if (typeof view3dWaterForms === 'function') { const nh = KIT.hooks.length; try { Object.assign(FORMS, view3dWaterForms(KIT)); } catch (x) { KIT.hooks.length = nh; lastErr = String((x && x.message) || x); if (typeof console !== 'undefined' && console.warn) console.warn('the 3D view draws the water line\'s attacks in 2D: ' + lastErr); } }
-  // THE ENEMY LINE (view3d/attacks_enemy.js): the enemies the view has bodies for (the ants: worker, scout, striker, tank), from the same kit and the flux line's strips of light. Made apart, as the ice line
-  try { KIT.enemy = GM.enemyMeasures; } catch (e) { KIT.enemy = {}; }
-  if (typeof view3dEnemyForms === 'function') { const nh = KIT.hooks.length; try { Object.assign(FORMS, view3dEnemyForms(KIT)); } catch (x) { KIT.hooks.length = nh; KIT.enemyKid = null; lastErr = String((x && x.message) || x); if (typeof console !== 'undefined' && console.warn) console.warn('the 3D view draws the enemies\' attacks in 2D: ' + lastErr); } }
   const hook = k => { for (const h of KIT.hooks) if (h[k]) h[k](); };
 
   // ── EACH FRAME ──

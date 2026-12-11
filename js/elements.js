@@ -902,7 +902,7 @@ function jellyShieldTake(t, dmg, source) {
     const S = t.jellyShield, f0 = typeof frame !== "undefined" ? frame : 0;
     if (!S || f0 >= S.until || !(S.hp > 0)) { t.jellyShield = null; return dmg; }
     const take = Math.min(S.hp, dmg); S.hp -= take; if (S.hp <= 0) t.jellyShield = null;
-    const src = source && typeof predatorSource === "function" ? predatorSource(source) : source;
+    const src = source && hitSource(source);
     if (src && src !== t && src.team !== t.team && Number.isFinite(src.x) && typeof applyKnockback === "function") applyKnockback(src, t, ULT_JELLY.knock * KNOCK_PER_TILE);
     return dmg - take;
 }
@@ -913,7 +913,6 @@ function _ultSegDist(p, a, b) { const dx = b[0] - a[0], dy = b[1] - a[1], L2 = d
 // ─────────────────────────────────────────────────────────
 let elementEffects = [];
 
-let DEBUG_PREDATOR = false;   // (js/draw.js: a creature's facing and reach drawn over it)
 
 function spawnElementEffect(effect) {
     elementEffects.push({ ...effect, currentRadius: 0 });

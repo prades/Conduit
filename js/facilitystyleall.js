@@ -24,7 +24,6 @@ const FP_ROOM_STYLE = {
     arena:               { acc: FP_ACC.amber,  wain: "#3a3532", fa: "#4a4540", fb: "#3f3a36", dark: true },
     catwalks:            { acc: FP_ACC.amber,  wain: "#6d8791", fa: "#9db1ba", fb: "#869ba5" },
     catwalk_spur:        { acc: FP_ACC.amber,  wain: "#6d8791", fa: "#9db1ba", fb: "#869ba5" },   // (the Catwalk Spur: the catwalks' steel)
-    nest_area:           { acc: FP_ACC.mint, wain: "#33281d", fa: "#4a3a2b", fb: "#403224", dark: true },   // (the Ant Nest: packed dirt, build 2026-11-07ll)
     cold_storage:        { acc: "#9be8ff",     wain: "#5f93ad", fa: "#dcedf4", fb: "#c2dbe7", ice: true },
     cold_tunnel:         { acc: "#9be8ff",     wain: "#5f93ad", fa: "#c4dce7", fb: "#b2cddb", ice: true },   // THE ICE TUNNEL (build 2026-11-17h): the cave's icy rock, its floor a little darker (the agent's, provisional)
     cold_annex:          { acc: "#9be8ff",     wain: "#4f6d7d", fa: "#c9d5db", fb: "#bcc9d0" },              // THE COLD STORAGE'S INTACT PART: whole walls, not frozen (the agent's, provisional)   // ICE: frost on the floor and the walls, icicles on the cave's rock (the look only)
@@ -32,7 +31,6 @@ const FP_ROOM_STYLE = {
     subway_tracks:       { acc: "#ff3b30",     wain: "#1c1d1c", fa: "#2b2926", fb: "#252320", dark: true, damp: true, wallLit: "#3a3a37", wallDark: "#2a2a28", cap: "#1f1f1d" },   //   its track bed: sooty concrete, red signals
     sewers:              { acc: "#46d62e",     wain: "#1a201f", fa: "#2b3230", fb: "#262c2a", dark: true, damp: true, wallLit: "#363d3b", wallDark: "#2a302e", cap: "#222826", refit: true },   // DAMP: wet concrete, a slick sheen and moss in the cracks, stains down the walls (the look only; the Nest's, since the tunnel's REFIT: js/facilitysewers.js, build 2026-11-15g)
 };
-for (const id of FP_NEST_ROOMS) if (!FP_ROOM_STYLE[id]) FP_ROOM_STYLE[id] = FP_ROOM_STYLE.nest_area;   // (the Nest grown out, build 2026-11-12a: every room of it the packed dirt of its cavern)
 
 function _fpRoomStyle(id) { return FP_ROOM_STYLE[id] || FP_ROOM_STYLE.crystal_chamber; }
 function _fpAcc(id) { return _fpRoomStyle(id).acc; }

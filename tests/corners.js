@@ -6,6 +6,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
@@ -17,14 +18,14 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}));
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context);
     const J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run('gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); facilityBlackoutSet(false); canvas.width = 1180; canvas.height = 820; innerWidth = 1180;');
     run(`globalThis.__size = (w, h) => { innerWidth = w; canvas.width = w; canvas.height = h; };
         globalThis.__open = (() => { const offs = [[2, 1], [-2, 3], [5, 0]]; for (const c of _fp.cellsP.values()) if (offs.every(d => _fpLos(c[0], c[1], c[0] + d[0], c[1] + d[1]) && facilityWalkable(c[0] + d[0], c[1] + d[1], _fp.F))) return c; return null; })();
-        globalThis.__foe = () => { actors = actors.filter(a => !(a instanceof Predator)); const a = spawnCreature({ species: 'beetle', className: 'tank' }); player.x = player.targetX = player.visualX = __open[0]; player.y = player.targetY = player.visualY = __open[1]; a.x = player.visualX + 2; a.y = player.visualY + 1; a.team = 'red'; a.dead = false; a.level = 4; a.element = 'fire'; a.maxHealth = a.health = 100; a.moveSpeed = 0; a.baseMoveSpeed = 0; a.state = 'wander'; a.provoked = false; standDown = false; targetSet(a, true); return a; };
+        globalThis.__foe = (function (mk) { return () => { actors = actors.filter(a => !(!!a && !!a.isRival)); const a = mk(crystal.x, crystal.y, { exact: true }); player.x = player.targetX = player.visualX = __open[0]; player.y = player.targetY = player.visualY = __open[1]; a.x = player.visualX + 2; a.y = player.visualY + 1; a.team = 'red'; a.dead = false; a.level = 4; a.element = 'fire'; a.maxHealth = a.health = 100; a.moveSpeed = 0; a.baseMoveSpeed = 0; a.state = 'wander'; a.provoked = false; standDown = false; targetSet(a, true); return a; }; })(globalThis.__foe);
         /* THE GUN (build 2026-11-17at): the only weapon is the Gunslinger's machine gun, from the locker (js/weapons.js): the ammunition chip is that Gunslinger's; __nogun puts things back (no class, no weapon) */
         globalThis.__gun = () => { playerClassKey = null; classPerks = new Set(); classSet('gunslinger'); classGrant('machinegun'); weaponEquip('machinegun'); }; globalThis.__nogun = () => { playerAttackMode = false; playerClassKey = null; classPerks = new Set(); weaponReset(); };
         globalThis.__slabs = []; globalThis.__spy = fn => { const keep = uiSlab; uiSlab = function () { __slabs.push([].slice.call(arguments, 0, 4)); return keep.apply(this, arguments); }; try { fn(); } finally { uiSlab = keep; } };`);
@@ -45,7 +46,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.dial.join(), 'true,true,true,true,true', 'the dial: ' + r.dial); same(r.chip.join(), 'true,true,true,true', 'the ammunition chip: ' + r.chip); same(r.press.join(), 'true,true,false', 'the tap areas'); ok(r.info, 'the INFO card was not drawn'); same(r.info.join(), 'true,true,true,true,true', 'the INFO card: ' + r.info);
     });
     check('with no creature locked the ammunition is in the corner too, where the dial would come up (armed or not); the dial itself is not drawn', () => {
-        const r = J(`(function(){ const o = {}; __gun(); __size(1180, 820); actors = actors.filter(a => !(a instanceof Predator)); targetDrop(); standDown = false; _ixSubject = null; playerAttackMode = true; _ATKCHIP.w = 0; drawTargetUI(); o.chip = [_ATKCHIP.w > 20, _ATKCHIP.x > canvas.width / 2, _ATKCHIP.y > canvas.height / 2]; o.dial = _tgDial; __nogun(); return o; })()`);
+        const r = J(`(function(){ const o = {}; __gun(); __size(1180, 820); actors = actors.filter(a => !(!!a && !!a.isRival)); targetDrop(); standDown = false; _ixSubject = null; playerAttackMode = true; _ATKCHIP.w = 0; drawTargetUI(); o.chip = [_ATKCHIP.w > 20, _ATKCHIP.x > canvas.width / 2, _ATKCHIP.y > canvas.height / 2]; o.dial = _tgDial; __nogun(); return o; })()`);
         same(r.chip.join(), 'true,true,true', 'the ammunition chip alone: ' + r.chip); same(r.dial, null, 'a dial with nothing locked');
     });
     check('WITH NO WEAPON IN HAND (every class but a Gambler with the machine gun, build 2026-11-17at) there is no ammunition chip, locked or not, and nothing is armed; the dial is still drawn for the creature locked, in its corner, with its INFO', () => {

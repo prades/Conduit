@@ -90,7 +90,6 @@ function _suInit() {
 function _suWorld() {
     if (facilityPlay && !STARTUP.worldOk) facilityPlay = false;   // an earlier try stopped half way through building the world: build it again (facilityPlayStart begins from a fresh state)
     if (typeof preloadIcons === "function") preloadIcons();
-    if (typeof renderCloneCostIndex === "function") renderCloneCostIndex();
     facilityPlayStart();
     STARTUP.worldOk = true;
 }

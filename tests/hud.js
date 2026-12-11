@@ -256,10 +256,8 @@ check('the in-game index describes the HUD the player is actually looking at', (
     ok(/siphon switch/.test(docs) && /id="siphonBtn"/.test(HTML), 'the siphon switch');
     // The alarm names the index lists are the ones the code can raise (js/alarm.js).
     const ALARM = fs.readFileSync(path.join(ROOT, 'js/alarm.js'), 'utf8');
-    for (const kind of ['PROXIMITY ALARM', 'FACILITY BREACH']) {
-        ok(HTML.indexOf(kind) > -1, 'the index does not mention ' + kind);
-        ok(ALARM.indexOf(kind) > -1, 'the index promises ' + kind + ', which the alarm cannot raise');
-    }
+    // (it listed PROXIMITY ALARM and FACILITY BREACH, in the ENEMIES tab, till the creatures went, 2026-12-11: nothing raises an alarm now, js/alarm.js triggerAlarm has no caller; an alarm the index names must still be one the code can raise)
+    for (const kind of ['PROXIMITY ALARM', 'FACILITY BREACH']) if (HTML.indexOf(kind) > -1) ok(ALARM.indexOf(kind) > -1, 'the index promises ' + kind + ', which the alarm cannot raise');
     ok(!/HOME SECURE|NEXT: ZONE|ZONE ALARM/.test(HTML), 'the index still describes the strip game\'s banner');
 });
 

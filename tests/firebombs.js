@@ -7,6 +7,7 @@ const path = require('path');
 const os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
@@ -25,7 +26,7 @@ function findChromium() {
     return null;
 }
 // The move chooser on a fire form's INFO tab, in the real page (js/unitinfo.js).
-const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(async function(){
+const SCRIPT = `<script>${FOE}</script><script>window.addEventListener('load', function(){ setTimeout(async function(){
   var out = {}, wait = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }, $ = function(s){ return document.querySelector(s); }, $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
   gameState.running = true;
   spawnFollowerAtCrystal('fire'); var f = followers[followers.length - 1]; f.returningToCrystal = false; f.evolved = 'embercowl'; f._moltAt = -1e9;
@@ -47,13 +48,13 @@ function measure() {
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}));
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context);
     vm.runInContext('globalThis.__arm = (f, id) => { const d = evolvedDef(f); f.alt = id || (f.move && evoMoveAllowed(f, d, f.move) ? f.move : evoMoveIds(d)[0]); f._altLive = null; f._altWind = 1; };', context);   // (the alternate as a chosen mode, js/moves.js: __arm locks a follower on its alternate and fires it on the next evolutionTick)
     const J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run(`gameState.running = true; facilityBlackoutSet(false); unlockedElements = new Set(ELEMENTS.map(e => e.id)); globalThis.__O = { x: 34, y: 50 };
-        globalThis.__clear = () => { fireBombs.length = 0; fireTiles.clear(); actors = actors.filter(a => !(a instanceof Predator) && !a.isClone && !a.isFollower); followers.length = 0; ELEMENTS.forEach(e => { followerByElement[e.id] = []; }); floatingTexts.length = 0;
+        globalThis.__clear = () => { fireBombs.length = 0; fireTiles.clear(); actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; ELEMENTS.forEach(e => { followerByElement[e.id] = []; }); floatingTexts.length = 0;
             player.x = player.targetX = player.visualX = __O.x - 6; player.y = player.targetY = player.visualY = __O.y; player.fpPath = null; health = PLAYER_HITS; player.invuln = 0; };`);
     run('__clear();');
 
@@ -77,7 +78,7 @@ function measure() {
     });
     check('a landing splashes the HOSTILE next to it (and sets it burning), and not your own', () => {
         // (the ground it lights hits EVERYONE on it every half second, the next group: the burst, 31 frames after the throw, must not fall on one of those ticks)
-        run(`__clear(); frame = 1; const E = spawnCreature({ species: Object.keys(SPECIES)[0], className: 'scout', x: __O.x + 4, y: __O.y, state: 'hunt' }); E.provoked = true; E.health = E.maxHealth = 1000; globalThis.__E = E;
+        run(`__clear(); frame = 1; const E = __foe(__O.x + 4, __O.y, { exact: true }); E.provoked = true; E.health = E.maxHealth = 1000; globalThis.__E = E;
             spawnFollowerAtCrystal('ice'); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.x = __O.x + 4.2; f.y = __O.y; f.health = f.maxHealth = 1000; globalThis.__F = f;
             globalThis.__b = throwFireBomb(__O.x, __O.y, 1, 0, 4, { dmg: 40, bounces: 0 });`);
         for (let i = 0; i < 80 && run('fireBombs.indexOf(__b) >= 0'); i++) run('frame++; fireBombsTick();');

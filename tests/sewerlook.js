@@ -11,6 +11,7 @@
 const fs = require('fs'), vm = require('vm'), path = require('path'), os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
@@ -145,7 +146,7 @@ window.addEventListener('load', function(){ setTimeout(function(){
   try {
     facilityPlayStart(); facilityBlackoutSet(false); gameState.running = true; _fp.tut.script.step = TUT_STEPS.length; _fp.tut.script.doneAt = 3; if (typeof dialogueClear === 'function') dialogueClear();
     for (const id of Object.keys(_fp.relays || {})) relaySetOnline(id);
-    actors = actors.filter(function(a){ return !(a instanceof Predator); }); _bossTestEntry = function(){}; bossReset(); battleViewReset();
+    actors = actors.filter(function(a){ return !(!!a && !!a.isRival); }); battleViewReset();
     const n = window.__n, R = FP_ROOM_STYLE.sewers, mine = _fp.items.filter(function(i){ return i.fp === 'sewer' && /^(section|lintel|lamp)$/.test(i.what); });
     const drawn = { wall: 0, section: 0, lintel: 0, lamp: 0 }, rw = window._fpSewerRefitWall, sd = window.facilitySewerDraw;
     window._fpSewerRefitWall = function (it, Hd) { const r = rw(it, Hd); if (r) drawn.wall++; return r; };
@@ -212,7 +213,7 @@ function realPage() {
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}, '?oldsewers')   /* (THE OLD SEWERS, gone from the game since 2026-12-07: THE UNDERGROUND in their place, tests/underground.js; their code is held here with the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */);
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     let X = null; try { X = JSON.parse(vm.runInContext('JSON.stringify(' + FACTS + ')', context)); } catch (e) { X = { err: String(e && e.stack || e) }; }
     if (process.env.VERBOSE) console.log(JSON.stringify(X));

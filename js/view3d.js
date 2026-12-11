@@ -358,7 +358,7 @@ if (VIEW3D.on && typeof canvas !== "undefined" && canvas && canvas.addEventListe
     };
     canvas.addEventListener("pointerup", lift, { capture: true });
     canvas.addEventListener("pointercancel", lift, { capture: true });
-    canvas.addEventListener("wheel", e => { if (!_v3gestureTarget() || (typeof cloneMenuOpen !== "undefined" && cloneMenuOpen)) return; e.preventDefault(); view3dZoomBy(e.deltaY < 0 ? 1 : -1); }, { passive: false });
+    canvas.addEventListener("wheel", e => { if (!_v3gestureTarget()) return; e.preventDefault(); view3dZoomBy(e.deltaY < 0 ? 1 : -1); }, { passive: false });
     window.addEventListener("keydown", e => {
         const tg = e.target && e.target.tagName; if (tg === "INPUT" || tg === "TEXTAREA" || e.metaKey || e.ctrlKey || !_v3gestureTarget()) return;
         if (e.key === "[") view3dTurnBy(-1); else if (e.key === "]") view3dTurnBy(1); else if (e.key === "-") view3dZoomBy(-1); else if (e.key === "=" || e.key === "+") view3dZoomBy(1); else return;

@@ -11,6 +11,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', e => { console.log('UNHANDLED', e && e.stack || e); process.exit(1); });
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
@@ -22,19 +23,19 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 (async () => {
     const sb = makeBrowserSandbox({}); sb.location.search = '?instinct&oldsewers';   /* (and the old Sewers, for their acid flask: gone from the game since 2026-12-07, THE UNDERGROUND in their place; the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */   // (the new game: the players' game off the web)
     const context = vm.createContext(sb);
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run(`gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); facilityBlackoutSet(false); canvas.width = 1280; canvas.height = 860; alertActive = false;
         if (_fp.tut && _fp.tut.script) { _fp.tut.script.step = TUT_STEPS.length; _fp.tut.script.doneAt = 3; } classPickerOpen = false;
         CARD_BATTLE.on = true; CARD_BATTLE.force3d = true;   /* (card battles where you stand: no 3D view in the sandbox) */
-        globalThis.__fresh = () => { cardBattleReset(); actors = actors.filter(a => !(a instanceof Predator) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0;
+        globalThis.__fresh = () => { cardBattleReset(); actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0;
             respawnQueue.length = 0; selectedUnits.clear(); followerProjectiles = []; elementEffects.length = 0; hazardsReset(); for (const s of hazardSolids()) if (s.open) facilitySolidSet(s.id, false); targetSet(null); frame = 2000; };
         globalThis.__flask = id => hazardSolids().find(s => s.id === id);
         globalThis.__put = (x, y) => { const c = _fpNearestCellOpen(x, y); player.x = player.targetX = player.visualX = c[0]; player.y = player.targetY = player.visualY = c[1]; player.fpPath = null; };
         globalThis.__squad = (list) => { const out = []; for (const [el, role] of list) { spawnFollowerAtCrystal(el); const f = followers[followers.length - 1]; f.role = role; f.returningToCrystal = false; f.spawnProtection = 0;
             const c = _fpNearestCellOpen(player.x + 0.5 + out.length * 0.4, player.y + 0.5); f.x = c[0]; f.y = c[1]; f.health = f.maxHealth = 400; out.push(f); } partyTick(); return out; };
-        globalThis.__ant = (x, y, hp) => { const e = spawnCreature({ species: 'ant', className: 'scout' }); const c = _fpNearestCellOpen(x, y); e.x = c[0]; e.y = c[1]; e.moveSpeed = 0; e.baseMoveSpeed = 0; e.provoked = false; e.state = 'wander'; e.spawnProtection = 0;
+        globalThis.__ant = (x, y, hp) => { const e = __foe(crystal.x, crystal.y, { exact: true }); const c = _fpNearestCellOpen(x, y); e.x = c[0]; e.y = c[1]; e.moveSpeed = 0; e.baseMoveSpeed = 0; e.provoked = false; e.state = 'wander'; e.spawnProtection = 0;
             e.health = e.maxHealth = hp || 500; return e; };
         globalThis.__steps = (n, until) => { for (let i = 0; i < n; i++) { _simStep(false); if (until && until()) return i + 1; } return n; };
         globalThis.__yourRound = () => __steps(900, () => cardBattleActive() && _cb.turn && _cb.turn.who === 'you' && !!_cb.lay && !_cb.intro);`);
@@ -153,10 +154,10 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(far.steps < 900, 'its walk never ended'); same(far.open, false, 'the flask went off'); ok(far.nearer > 0.5, 'not nearer it: ' + far.nearer);
         ok(far.round < 900, 'never your round again'); same(far.ready, true, 'its card not ready');
     });
-    check('a flask out of the battle\'s room is no target (the Nest\'s, in a battle in the arena)', () => {
+    check('a flask out of the battle\'s room is no target (the old Sewers\' acid flask, in a battle in the arena; the Nest\'s till the Nest went, 2026-12-11)', () => {
         const o = J(`(function(){ __fresh(); const s = __flask('hazard_x1'), c = hazardCentre(s); __put(c[0] + 4, c[1]); const fs = __squad([['electric', 'sniper']]); const ant = __ant(c[0] - 1.2, c[1]); cardBattleChoose(ant); __yourRound();
-            const n = __flask('hazard_x3'); const r = { room: _cb.lay && _cb.lay.room, has: !!n, ok: n ? cardBattleFlask(fs[0], hazardTarget(n)) : null }; cardBattleReset(); return r; })()`);
-        same(o.room, 'arena', 'the battle\'s room'); same(o.has, true, 'no Nest flask'); same(o.ok, false, 'the Nest\'s flask a target');
+            const n = __flask('hazard_c1'); const r = { room: _cb.lay && _cb.lay.room, has: !!n, ok: n ? cardBattleFlask(fs[0], hazardTarget(n)) : null }; cardBattleReset(); return r; })()`);
+        same(o.room, 'arena', 'the battle\'s room'); same(o.has, true, 'no Sewers flask'); same(o.ok, false, 'the Sewers\' flask a target');
     });
 
     group('5. THE 3D VIEW AND THE ROBOTS (the code and the docs: no 3D in the sandbox; checked in a real browser at the build)');

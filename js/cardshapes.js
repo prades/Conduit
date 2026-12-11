@@ -302,7 +302,7 @@ function cardShapeSees(a) { const T = _csTurn(); return !!T && !!a && T.shape.ma
 // js/helpers.js applyDamage: a blow of the card's follower (or of its shot or field) on an enemy of the battle off its shape does not land
 function cardShapeSpared(target, source) {
     const T = _csTurn(); if (!T || !target || !source || target.team === "green" || !(_cb.foes.indexOf(target) >= 0 || (typeof isEnemyUnit === "function" && isEnemyUnit(target)))) return false;   // (a creature of the battle, or one outside it: §2.52)
-    const who = typeof predatorSource === "function" ? predatorSource(source.by || source) : (source.by || source);
+    const who = hitSource(source.by || source);
     return who === T.f && !T.shape.maskSet.has(target);
 }
 // js/clone.js spawnFollowerProjectile: a shot of the card's follower hits only its own: a fan's each the first enemy on its line (turned to it), any other its target

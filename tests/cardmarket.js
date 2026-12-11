@@ -10,6 +10,7 @@ const path = require('path');
 const os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
@@ -23,7 +24,7 @@ const near = (a, b, m) => { if (!(Math.abs(a - b) < 1e-6)) throw new Error(`${m}
 async function boot(search) {
     const sb = makeBrowserSandbox({}); sb.location.search = search || '';
     const ctx = vm.createContext(sb);
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), ctx, { filename: rel }); } catch (e) { /* the page's own boot check says */ } }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), ctx, { filename: rel }); } catch (e) { /* the page's own boot check says */ } } try { vm.runInContext(FOE, ctx); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, ctx), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run('gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); facilityBlackoutSet(false); canvas.width = 1280; canvas.height = 860;');
@@ -38,7 +39,7 @@ function findChromium() {
     return null;
 }
 // the real page, a tablet: the shop visited and closed, prices moved by battles, the shop again
-const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(async function(){
+const SCRIPT = `<script>${FOE}</script><script>window.addEventListener('load', function(){ setTimeout(async function(){
   var out = {}, wait = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }, $ = function(s){ return document.querySelector(s); };
   try {
     if (!(typeof facilityPlay !== 'undefined' && facilityPlay) && typeof facilityPlayStart === 'function') facilityPlayStart(); await wait(200);
@@ -135,10 +136,10 @@ function realShop() {
 
     group('4. A REAL CARD BATTLE (THE DECK, the Instinct game)');
     run(`globalThis.__cell = (room, k) => { const cs = partyRoomCells(room); return cs[Math.floor(cs.length * (k === undefined ? 0.5 : k))]; };
-        globalThis.__fresh = (n) => { CARD_BATTLE.speedFast = Infinity; CARD_BATTLE.tiles = [[0.026, 3], [0.016, 2], [0, 1]]; CARD_BATTLE.byClass = false; CARD_BATTLE.instinct = false; CARD_BATTLE.plan = false; CARD_BATTLE.energy = false; CARD_BATTLE.deck = false; CARD_BATTLE.cubeOptions = false; CARD_BATTLE.showAll = false; CARD_BATTLE.dealt = false; CARD_BATTLE.foeBlock.on = false; CARD_BATTLE.deal.rnd = null; CARD_BATTLE.chance = false; CARD_BATTLE.conduit.on = false; CARD_BATTLE.deal.chance = 2; cardBattleReset(); actors = actors.filter(a => !(a instanceof Predator) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); frame = 1000;
+        globalThis.__fresh = (n) => { CARD_BATTLE.speedFast = Infinity; CARD_BATTLE.tiles = [[0.026, 3], [0.016, 2], [0, 1]]; CARD_BATTLE.byClass = false; CARD_BATTLE.instinct = false; CARD_BATTLE.plan = false; CARD_BATTLE.energy = false; CARD_BATTLE.deck = false; CARD_BATTLE.cubeOptions = false; CARD_BATTLE.showAll = false; CARD_BATTLE.dealt = false; CARD_BATTLE.foeBlock.on = false; CARD_BATTLE.deal.rnd = null; CARD_BATTLE.chance = false; CARD_BATTLE.conduit.on = false; CARD_BATTLE.deal.chance = 2; cardBattleReset(); actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); frame = 1000;
             const c = __cell('crystal_chamber'); player.x = player.targetX = player.visualX = c[0]; player.y = player.targetY = player.visualY = c[1]; player.fpPath = null;
             for (let i = 0; i < n; i++) { spawnFollowerAtCrystal(['electric', 'core', 'fire'][i % 3]); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 0; f.x = player.x + 0.5 + i * 0.2; f.y = player.y + 0.5; } partyTick(); return followers.slice(); };
-        globalThis.__ant = (x, y) => { const e = spawnCreature({ species: 'ant', className: 'scout' }); const c = _fpNearestCellOpen(x, y); e.x = c[0]; e.y = c[1]; e.moveSpeed = 0; e.baseMoveSpeed = 0; e.provoked = false; e.state = 'wander'; return e; };
+        globalThis.__ant = (x, y) => { const e = __foe(crystal.x, crystal.y, { exact: true }); const c = _fpNearestCellOpen(x, y); e.x = c[0]; e.y = c[1]; e.moveSpeed = 0; e.baseMoveSpeed = 0; e.provoked = false; e.state = 'wander'; return e; };
         globalThis.__ticks = (n) => { for (let i = 0; i < n; i++) { frame++; cardBattleTick(); } };
         globalThis.__live = (n) => { for (let i = 0; i < n; i++) _simStep(false); };
         globalThis.__walker = (x, y) => { const e = __ant(x, y); e.moveSpeed = e.baseMoveSpeed = 0.04; return e; };
@@ -149,22 +150,22 @@ function realShop() {
             const forms = ['quillstone', 'thunderhead', 'jellyram']; followers.forEach((u, i) => { u.evolved = forms[i] || null; if (u.evolved) { u.element = EVOLUTIONS[u.evolved].element; u.role = EVOLUTIONS[u.evolved].role; u._moltAt = -9999; energyFill(u); } u.health = u.maxHealth = 1e6; u.level = 5 + i; });
             energyReset(); energyAdd('fire', 4); energyAdd('electric', 3); energyAdd('ice', 2); deckReset(); const a = __walker(player.x + 2, player.y); a.health = a.maxHealth = 1e6; a.canAct = false; cardBattleChoose(a); __ticks(1); for (const u of followers) __nextTo(u, a); return a; };
         globalThis.__playOut = () => { for (let i = 0; i < 3000 && cardBattleActive() && (cardBattlePlaying() || (cardBattleTurnInfo() && cardBattleTurnInfo().who === 'act')); i++) __live(1); for (let i = 0; i < 60 && cardBattleActive(); i++) __live(1); };`);
-    check('won: the tactic card played (HEAVY BLOW) and the attack card it rode on move up, as do the squad\'s three forms and the cube\'s class; the wild ant\'s kind moves down; logged', () => {
+    check('won: the tactic card played (HEAVY BLOW) and the attack card it rode on move up, as do the squad\'s three forms and the cube\'s class; the enemy\'s kind moves down (a robot\'s form with no robot behind it: wild:creature:any; the wild ant\'s till the creatures went, 2026-12-11); logged', () => {
         const r = J(`(function(){ marketReset(); playerClassKey = 'technomancer'; const a = __deck(3), B = followers.find(u => _cbRole(u) === 'brawler'); if (!B) return { err: 'no brawler' };
             _cb.tc.hand = ['heavy_blow']; _cb.tc.pool = []; _cb.en.on.set(B, [B.element, B.element, B.element, B.element]); a.health = 1;
             const o = { placed: cardBattlePlay(B, 'chance', 'heavy_blow', a), used0: marketUsed() }; cardBattleEndTurn(); __playOut();
             o.phase = cardBattlePhase(); o.dead = !!a.dead || !(a.health > 0); const L = marketLog(), e = L[L.length - 1]; o.e = e ? { result: e.result, forms: e.forms, cls: e.cls, wild: e.wild, cards: e.cards.slice().sort() } : null;
-            o.r = { tactic: marketRating('tactic:heavy_blow'), forms: followers.map(f => marketRating(marketFormKey(f))), cls: marketRating('class:technomancer'), wild: marketRating('wild:ant:scout'), basic: marketRating(marketAttackKey(B, 'basic', null)), bkey: marketAttackKey(B, 'basic', null) };
+            o.r = { tactic: marketRating('tactic:heavy_blow'), forms: followers.map(f => marketRating(marketFormKey(f))), cls: marketRating('class:technomancer'), wild: marketRating('wild:creature:any'), basic: marketRating(marketAttackKey(B, 'basic', null)), bkey: marketAttackKey(B, 'basic', null) };
             o.rec = marketRecord('tactic:heavy_blow'); playerClassKey = null; return o; })()`);
         ok(!r.err, r.err); same(r.placed, true, 'HEAVY BLOW placed'); sameJ(r.used0, ['tactic:heavy_blow'], 'used as it was placed'); same(r.dead, true, 'the ant down'); ok(r.phase === 'end' || r.phase === 'off', 'the battle over: ' + r.phase);
-        ok(r.e, 'no log entry'); same(r.e.result, 'win', 'a win'); sameJ(r.e.forms, ['form:quillstone', 'form:thunderhead', 'form:jellyram'], 'the squad\'s forms'); same(r.e.cls, 'class:technomancer', 'the class'); sameJ(r.e.wild, ['wild:ant:scout'], 'the wild kind');
+        ok(r.e, 'no log entry'); same(r.e.result, 'win', 'a win'); sameJ(r.e.forms, ['form:quillstone', 'form:thunderhead', 'form:jellyram'], 'the squad\'s forms'); same(r.e.cls, 'class:technomancer', 'the class'); sameJ(r.e.wild, ['wild:creature:any'], 'the wild kind');
         ok(r.e.cards.indexOf('tactic:heavy_blow') >= 0 && r.e.cards.indexOf(r.r.bkey) >= 0, 'the cards used: ' + r.e.cards.join());
         same(r.r.tactic, 1005, 'HEAVY BLOW'); sameJ(r.r.forms, [1005, 1005, 1005], 'the forms'); same(r.r.cls, 1005, 'the class'); same(r.r.wild, 995, 'the ant'); same(r.r.basic, 1005, 'the basic attack card'); sameJ(r.rec, { w: 1, l: 0 }, 'its record');
     });
     check('a tactic card placed and taken back is not used; RUN moves nothing; a real-time fight (no card battle) never rates', () => {
         const r = J(`(function(){ marketReset(); const a = __deck(3), B = followers.find(u => _cbRole(u) === 'brawler'); _cb.tc.hand = ['heavy_blow']; _cb.en.on.set(B, [B.element, B.element, B.element, B.element]);
             const o = {}; cardBattlePlay(B, 'chance', 'heavy_blow', a); o.placed = marketUsed().join(); o.back = typeof cardBattleTcRefund === 'function' ? cardBattleTcRefund(B, 'heavy_blow') : 'none'; o.after = marketUsed().join();
-            o.ran = cardBattleRun(); for (let i = 0; i < 3000 && cardBattlePhase() === 'on'; i++) { frame++; cardBattleTick(); } const L = marketLog(); o.result = L.length ? L[L.length - 1].result : null; o.rated = ['tactic:heavy_blow', 'form:quillstone', 'wild:ant:scout'].map(marketRated);
+            o.ran = cardBattleRun(); for (let i = 0; i < 3000 && cardBattlePhase() === 'on'; i++) { frame++; cardBattleTick(); } const L = marketLog(); o.result = L.length ? L[L.length - 1].result : null; o.rated = ['tactic:heavy_blow', 'form:quillstone', 'wild:creature:any'].map(marketRated);
             marketReset(); __fresh(1); CARD_BATTLE.on = false; const b = __ant(player.x + 2, player.y); b.health = 1; applyDamage(b, 10, followers[0]); for (let i = 0; i < 30; i++) __live(1); o.realTime = marketLog().length; return o; })()`);
         same(r.placed, 'tactic:heavy_blow', 'placed: used'); if (r.back !== 'none') same(r.after, '', 'taken back: not used');
         same(r.result, 'run', 'RUN logged'); sameJ(r.rated, [false, false, false], 'nothing moved'); same(r.realTime, 0, 'a real-time fight');

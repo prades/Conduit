@@ -107,7 +107,7 @@ function potionSplash(id, x, y) {
     if (typeof actors !== "undefined") for (const a of actors) {
         if (!a || a.dead || a.untargetable || !Number.isFinite(a.x) || Math.hypot(a.x - x, a.y - y) > R) continue;
         if (typeof isNeutralBystander === "function" && isNeutralBystander(a)) continue;   // (a recruit on its way to the Crystal is nobody's)
-        if (a.team === "green" && (!orig || !(a.isFollower || a.isClone))) continue;
+        if (a.team === "green" && (!orig || !a.isFollower)) continue;
         if (typeof applySleep !== "function" || !applySleep(a, frames)) continue;
         hit.push(a);
         if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: a.x, y: a.y, text: "SLEEP", color: "#bcd0ff", life: 45, vy: -0.04, size: 12 });

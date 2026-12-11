@@ -6,7 +6,7 @@
 
 // The build this file belongs to — the same as window.__PAGE_BUILD and the
 // ?v= on every script tag in game.html (the boot check compares them).
-const BUILD_VERSION = "2026-11-17jw";
+const BUILD_VERSION = "2026-11-17jx";
 // The address a picture is loaded from, by its .png path (build 2026-11-11c; tools/images.js): the one js/imgmap.js names (the picture's lossless WebP copy where that is smaller) with a
 // fingerprint of the picture, so a new build does not make a player download every picture again; a picture the map does not have yet: its path and the build.
 function imgSrc(p) { const m = typeof IMG_MAP !== "undefined" ? IMG_MAP[p] : undefined; return m || p + "?v=" + BUILD_VERSION; }
@@ -293,20 +293,6 @@ const PLAYER_AMMO_START = 12;
 // exactly 0 a unit standing on its target produces NaN, which is permanent.
 const NPC_MIN_DIST = 0.001;
 
-// ── CLONES (js/clone.js) ──────────────────────────────────
-// A clone is the same creature fighting for you, and it is meant to be a
-// better one: four times the health its species has, and more power. It
-// costs crystals and DNA that came from killing one, so it should feel like
-// an upgrade rather than a copy. Every way a clone is made goes through
-// makeClone(), so every one of them gets this.
-// THE POWER WAS NEVER USED until the Mutator's clone (docs/MUTATOR.md): a clone struck with a follower's plain swing (1.25 a hit) whatever its power. Now that it bites with it, four times (the old number)
-// killed a creature of its own kind and level in ONE bite; 1.5 takes three, so a fight can be read (docs/COMBAT.md) and the clone's upgrades have room to make it a "super soldier". TENTATIVE: a knob, not a decision.
-const CLONE_POWER_MULT  = 1.5;
-const CLONE_HEALTH_MULT = 4;
-// Followers respawn in 3 seconds. A clone is worth far more than that, so
-// losing one has to cost something — it comes back, slowly, and the Crystal
-// shows the countdown.
-const CLONE_RESPAWN_FRAMES = 1200;   // 20 seconds
 let _ATKCHIP = { x: 0, y: 0, w: 0, h: 0 };   // the ammo icon by the dial (js/targeting.js), tap to disarm
 
 // ── COMMAND / RADIAL STATE (js/commands.js, js/input.js, js/draw.js) ──
@@ -318,7 +304,7 @@ let commandShiftX = 0, commandShiftY = 0;
 let commandTarget = null;
 let commandEnemyTarget = null;  // creature under a long press, if any
 let commandFollowerTarget = null;  // own follower under a long press, if any
-let commandBodyTarget = null;  // a fallen clone's body under a long press, if any (js/mutator.js)
+let commandBodyTarget = null;  // a fallen follower's body under a long press, if any (js/mutator.js)
 let commandTechTarget = null;  // rubble a fire technician can drill under a long press, if any (js/techabilities.js)
 let selectedRadialAction = null;
 let commandPendingTap    = false;  // true = menu open, waiting for button tap
@@ -333,7 +319,6 @@ let infoPanelSubject = null;  // what the press hit besides the tile: { follower
 let squadMode    = "selected"; // "all" | "selected" (the facility starts it on "all")
 let selectedRole = null;       // "brawler"|"sniper"|"camper"|null  ("sniper" is shown to the player as MAGE and "camper" as TECHNICIAN: see roleLabel)
 let crystalMenuOpen  = false;      // the battle tool is open (a phone; js/mixtool.js)
-let crystalCloneSort = "species";  // the Clone Bay's sort: "species"|"combat"|"defense"|"hp"|"specials"
 // THE BATTLE CONTROLS (js/mixtool.js): the enemy class your followers go for first (null = whoever is nearest), and how long a RETREAT keeps them out of the fight.
 let battleFocus = null;
 const BATTLE_FOCUS_CLASSES = ["striker", "tank", "scout", "boss"];
@@ -355,8 +340,6 @@ const BATTLE_ATTACK_LEASH = 22;       // tiles from the player
 // near it, a weak player above all (your three hits are your health bar). It chases you and bites in the bite's two beats: it rears back (the telegraph, over you), then
 // the bite is ONE of your three hits (the grace after it, PLAYER_HIT_GRACE, spaces them out), and you are pushed PLAYER_KNOCKBACK tiles away from it. Step out of its reach
 // while it rears back and the bite misses (DODGED). Its shots and specials still pass you by. Burning ground (js/firebombs.js) still costs a hit.
-const PREDATORS_ATTACK_PLAYER = true;
-const PLAYER_BITE_RANGE    = 0.9;   // tiles
 const PLAYER_KNOCKBACK     = 0.7;   // tiles you are pushed per hit
 
 // ── PLAYER ULTIMATE (js/helpers.js) ───────────────────────

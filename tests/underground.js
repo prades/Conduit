@@ -161,12 +161,12 @@ async function boot(store, search) {
         same(JSON.stringify(r.kept), JSON.stringify([5, 11, 900]), 'the record'); same(r.done, true, 'earned, not kept'); same(r.active2, false, 'a finished one under way'); same(JSON.stringify(r.kept2), JSON.stringify([5, 0, 900]), 'marked or run while put away');
         same(LO.errs.join(' | '), '', 'errors');
     });
-    check('WHAT THE PURIFICATION OPENED, OPEN FROM THE START (the owner, 2026-12-07: "Open from the start"): in a new game Series 2 is on sale, BLOOM\'s cards and breeding are ready, the arena\'s tanks may come, Side Quest sells his toxic and BLOOM Player cards and the ant raids are on; with ?oldsewers they wait for the purification as before', () => {
-        const q = `(function(){ return { pack2: equipPackLocked(EQUIP_PACK2), bloom: convertReady(), tanks: SPAWN_WHEN.tanks(), side: sqStock().length, lounge: sqSewersDone(), raids: raidsOn(), open: purifyOpen() }; })()`;
+    check('WHAT THE PURIFICATION OPENED, OPEN FROM THE START (the owner, 2026-12-07: "Open from the start"): in a new game Series 2 is on sale, BLOOM\'s cards and breeding are ready, Side Quest sells his toxic and BLOOM Player cards (the arena\'s tanks and the ant raids went with the creatures, 2026-12-11); with ?oldsewers they wait for the purification as before', () => {
+        const q = `(function(){ return { pack2: equipPackLocked(EQUIP_PACK2), bloom: convertReady(), side: sqStock().length, lounge: sqSewersDone(), open: purifyOpen() }; })()`;
         const r = G.J(q);
-        same(JSON.stringify(r), JSON.stringify({ pack2: false, bloom: true, tanks: true, side: 6, lounge: true, raids: true, open: true }), 'a new game');
+        same(JSON.stringify(r), JSON.stringify({ pack2: false, bloom: true, side: 6, lounge: true, open: true }), 'a new game');
         const o = OSW.J(q);
-        same(JSON.stringify([o.pack2, o.bloom, o.side, o.lounge, o.raids, o.open]), JSON.stringify([true, false, 0, false, false, false]), 'the old Sewers, before the purification');
+        same(JSON.stringify([o.pack2, o.bloom, o.side, o.lounge, o.open]), JSON.stringify([true, false, 0, false, false]), 'the old Sewers, before the purification');
     });
     check('a new game: fifteen seconds of play in The Underground and in the arena throw nothing; the room tag reads its pieces\' names', () => {
         const r = G.J(`(function(){ undergroundPlace(); for (let i = 0; i < 900; i++) _simStep(false); _simStep(true); const n = facilityZoneName(); const a = _fp.portals.find(p => p.id === 'portal_arena_sewers'); __put(a.ax, a.ay + 2); for (let i = 0; i < 900; i++) _simStep(false); _simStep(true); return n; })()`);

@@ -1,8 +1,8 @@
 // ─────────────────────────────────────────────────────────
-//  UNIT INFO — the INFO tab on every card: a follower's (or a clone type's) attacks, jobs and stats
+//  UNIT INFO — the INFO tab on every card: a follower's attacks, jobs and stats
 // ─────────────────────────────────────────────────────────
 // REPORTED: "I would like an info tab for each of the followers and their different attacks and jobs", "on each card". Every card (the Command
-// Center's roster cards, the phone roster, the Clone Bay's player cards) has an INFO button that opens this: ATTACKS, JOBS and STATS tabs.
+// Center's roster cards, the phone roster) has an INFO button that opens this: ATTACKS, JOBS and STATS tabs.
 // The numbers are the game's own constants (evolution.js, species.js, elements.js), read, not retyped, so the page cannot drift from play.
 // The Ultimates are each evolved form's own (js/elements.js FORM_ULTIMATES, since build 2026-11-09b): each works within ULT_REACH tiles of the follower. An unevolved follower has none; a form
 // without one of its own is flagged (followerUltPending): NOT DESIGNED YET.
@@ -10,12 +10,6 @@ const ROLE_INFO = {
     brawler: { label: "BRAWLER",    text: "Closes in and fights up close." },
     sniper:  { label: "MAGE",       text: "Fires from a distance." },
     camper:  { label: "TECHNICIAN", text: "Holds a post." },
-};
-const CLONE_SPECIAL = {
-    scorpion: "STINGER", spider: "WEB SHOT", mantis: "AMBUSH", moth: "DUST",
-};
-const CLONE_SPECIAL_TEXT = {
-    scorpion: "Fires its stinger tail from the rear.", spider: "Spits spinneret venom from the rear.", mantis: "Strikes with its raptorial forelegs at range.", moth: "Blows a cloud of wing-dust powder.",
 };
 const _uiSec = f => Math.round(f / 60 * 100) / 100 + " s";   // (to the hundredth, no trailing zeros: the second attacks' halved times are 2.75 s and the like since build 2026-11-10a)
 const _uiX = n => n + "×";
@@ -154,35 +148,18 @@ function followerInfo(a) {
 
 // THE CARD MARKET (docs/CARD-MARKET.md, js/cardmarket.js): its form's rating and record (W-L), and each of its attack cards' (BASIC, each second attack, its ULTIMATE), as the card battles have rated them
 function _uiMarket(a, altIds, u) {
-    if (typeof marketFormKey !== "function" || !a || a.isClone) return null; const fk = marketFormKey(a); if (!fk) return null;
+    if (typeof marketFormKey !== "function" || !a) return null; const fk = marketFormKey(a); if (!fk) return null;
     const rows = [["FORM", marketLine(fk)], ["BASIC", marketLine(marketAttackKey(a, "basic", null))]];
     for (const id of altIds || []) if (typeof MOVES !== "undefined" && MOVES[id]) rows.push([MOVES[id].name, marketLine(marketAttackKey(a, "move", id))]);
     if (u) rows.push(["ULTIMATE · " + String(u.name).toUpperCase(), marketLine(marketAttackKey(a, "ult", null))]);
     return { h: "CARD MARKET · RATED " + Math.round(marketRating(fk)), note: "Its form and its attack cards, rated by the card battles: everyone starts at 1000, a win moves them up and a loss down (more against a stronger side). W-L: battles won and lost.", rows };
 }
-// A clone TYPE (a species and class), from a Clone Bay card: what the clone does, its job, its numbers and its price.
-function cloneTypeInfo(species, cls) {
-    const S = SPECIES[species], d = (typeof getClassDef === "function" ? getClassDef(S, cls) : S[cls]) || S.scout;
-    const special = d.abdomenAttack || (d.rangeDamage && d.rangeDamage > 0);
-    const out = { kind: "clone", title: species.toUpperCase() + " " + cls.toUpperCase(), sub: "CLONE · " + (typeof CLONE_COSTS !== "undefined" && CLONE_COSTS[species] ? CLONE_COSTS[species].splicesNeeded + " SPLICES · " + cloneShardCost(species, cls) + " SHARDS" : ""), color: S.color, species, cls, attacks: [], jobs: [], stats: [] };
-    const P = typeof CLONE_POWER_MULT === "number" ? CLONE_POWER_MULT : 1, H = typeof CLONE_HEALTH_MULT === "number" ? CLONE_HEALTH_MULT : 1;   // (a clone's numbers are its species' times these, at level 5: js/config.js)
-    out.attacks.push({ h: "BITE", note: "Fights up close, as its species does: it rears back (the ring over it), then bites.", rows: [["POWER", String(Math.round(d.power * P))], ["REACTS IN", d.reactionSpeed + " frames when hit"]] });
-    out.attacks.push(special ? { h: "SPECIAL · " + (CLONE_SPECIAL[species] || "SPECIAL"), note: CLONE_SPECIAL_TEXT[species] || "A ranged attack from the rear.", rows: [["DAMAGE", String(Math.round(d.rangeDamage * P))], ["EVERY", _uiSec(d.abdomenCooldown)], ["NOTE", "It will not turn when hit from behind"]] }
-                              : { h: "SPECIAL", note: "None: a " + cls + " has no ranged attack" + (species === "ant" || species === "beetle" ? " (an " + species + " never does)." : " (the striker and tank do)."), rows: [] });
-    out.jobs.push({ h: "RIGHT NOW", note: "A clone fights beside you: it follows, and holds where it is told to.", rows: [] });
-    out.stats.push({ h: "VITALS", rows: [["HEALTH", String(Math.round(d.health * H))], ["POWER", String(Math.round(d.power * P))], ["SPEED", String(Math.round(d.moveSpeed * 1000))], ["SIZE", d.width + " × " + d.height]] });
-    if (typeof cloneCap === "function") out.stats.push({ h: "LIMITS", rows: [["CLONES AT ONCE", String(cloneCap())], ["WHO GROWS IT", typeof cloneWho === "function" && cloneWho() ? cloneWho() : "ANY CLASS"], ["COST", cloneShardCost(species, cls) + " shards and " + (CLONE_COSTS[species] ? CLONE_COSTS[species].splicesNeeded : "?") + " splices"]] });
-    return out;
-}
-// A live clone: its type's info, with its own health.
-function cloneInfo(a) { const o = cloneTypeInfo(a.speciesName, a.className || "scout"); o.unit = a; o.stats[0].rows[0] = ["HEALTH", Math.max(0, Math.round(a.health || 0)) + " / " + Math.round(a.maxHealth || 0)]; return o; }
-// a follower's birth and its hp stat (js/breeding.js): where it came from, and the hp stat it was born with (a death no longer wears it down: the owner, 2026-11-01)
 function _uiBirthRows(a) {
-    if (!a || a.isFollower !== true || a.isClone || !a.base) return [];
+    if (!a || a.isFollower !== true || !a.base) return [];
     const n = v => String(Math.round(v * 10) / 10);   // (a bred follower's base is kept to three places: the screen says one)
     return [["ORIGIN", a.bred ? "BRED · GEN " + a.bred.gen : "RECRUITED"], ["HP STAT", n(a.base.hp)]];
 }
-function unitInfo(a) { return a && a.isClone ? cloneInfo(a) : followerInfo(a); }
+function unitInfo(a) { return followerInfo(a); }
 
 // ── THE OVERLAY ──
 function unitInfoClose() { const r = document.getElementById("unitInfo"); if (r && r.parentNode) r.parentNode.removeChild(r); }
@@ -197,7 +174,7 @@ function _uiRenderSections(body, secs) {
         body.appendChild(sec);
     }
 }
-// info: from followerInfo / cloneInfo / cloneTypeInfo. `tab`: which tab to open on.
+// info: from followerInfo. `tab`: which tab to open on.
 function unitInfoShow(info, tab) {
     unitInfoClose();
     const root = _uiEl("div", "ui-over"); root.id = "unitInfo"; root.addEventListener("click", () => unitInfoClose());
@@ -215,11 +192,9 @@ function unitInfoShow(info, tab) {
     // the picture
     try {
         const g = cv.getContext("2d");
-        if (info.kind === "clone" && typeof drawCloneArt === "function") drawCloneArt(g, { key: info.species + "_" + info.cls, speciesName: info.species, className: info.cls, ready: true }, 48, 74, 1.5);
-        else if (info.unit && typeof _ccThumb === "function") { const t = _uiEl("canvas"); t.width = 72; t.height = 72; _ccThumb(t, info.unit); g.drawImage(t, 0, 0, 96, 96); }
+        if (info.unit && typeof _ccThumb === "function") { const t = _uiEl("canvas"); t.width = 72; t.height = 72; _ccThumb(t, info.unit); g.drawImage(t, 0, 0, 96, 96); }
     } catch (e) { /* a picture must never take the info down */ }
     return root;
 }
 function unitInfoOpen(unit, tab) { return unit ? unitInfoShow(unitInfo(unit), tab) : null; }
-function unitInfoOpenType(species, cls, tab) { return unitInfoShow(cloneTypeInfo(species, cls), tab); }
 window.addEventListener("keydown", e => { if (e && e.key === "Escape") unitInfoClose(); });

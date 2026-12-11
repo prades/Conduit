@@ -11,6 +11,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
@@ -22,12 +23,12 @@ function near(a, b, tol, m) { if (!(Math.abs(a - b) <= tol)) throw new Error(`${
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}, '?oldsewers'));   /* (THE OLD SEWERS' purification gates checks here: since 2026-12-07 what it opened is open from the start, tests/underground.js; the gate is held here with the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run(`gameState.running = true; facilityPlayStart(); facilityBlackoutSet(false); if (typeof classPickerOpen !== 'undefined') classPickerOpen = false; playerClassKey = playerClassKey || 'gunslinger'; _fp.tut.script.step = TUT_STEPS.length; _fp.tut.script.doneAt = 3;
         globalThis.__put = (x, y) => { player.x = player.targetX = player.visualX = x; player.y = player.targetY = player.visualY = y; player.fpPath = null; };
-        globalThis.__clearF = () => { if (typeof partyPickBusy === 'function' && partyPickBusy()) partyPickChoose('cancel'); actors = actors.filter(a => !a.isFollower && !a.isClone && !(a instanceof Predator) && a.team !== 'green'); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; respawnQueue.length = 0; selectedUnits.clear(); if (typeof cloneBodies !== 'undefined') cloneBodies.length = 0; floatingTexts.length = 0; if (typeof breedDisarm === 'function') breedDisarm(); };
+        globalThis.__clearF = () => { if (typeof partyPickBusy === 'function' && partyPickBusy()) partyPickChoose('cancel'); actors = actors.filter(a => !a.isFollower && !a.isClone && !(!!a && !!a.isRival) && a.team !== 'green'); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; respawnQueue.length = 0; selectedUnits.clear(); if (typeof fallenBodies !== 'undefined') fallenBodies.length = 0; floatingTexts.length = 0; if (typeof breedDisarm === 'function') breedDisarm(); };
         globalThis.__rec = (el, type) => { shardCount += RECRUIT_COST; recruitFollower(type, el); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 1e9; return f; };
         globalThis.__bond = (a, b) => { a.partnerUid = followerUid(b); b.partnerUid = followerUid(a); return bondPartner(a) === b; };
         globalThis.__said = re => floatingTexts.filter(t => re.test(t.text)).length;

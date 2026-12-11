@@ -1,5 +1,7 @@
 # Specimens: the Ice Mage preserves the fallen, the Resurrection Zone restores them
 
+> **2026-12-11: the clone is gone** (the owner, 2026-12-11: "Bugs and clones are gone in this new game. No predators"; `HEXAGON-SWITCH-PLAN.md`; branch `claude/start-game-project-HSh7Z` over build `2026-11-17jt`; not stamped). The only bodies left were the Mutator's clone's (a follower has not fallen for good since 2026-11-01), so **nothing leaves a body now**: the Ice Mage's PRESERVE, the capsule and the Resurrection Zone stay in the code (a follower's body and capsule, in `js/mutator.js` `fallenBodies` and `js/specimen.js`) with nothing to work on. A clone's body or capsule in an old save is dropped; a follower's is kept. **Open** (`OPEN-QUESTIONS.md`): keep specimens for something else, or remove them.
+
 **2026-11-01, the owner's playtest:** a follower no longer loses HP stat when it falls, so it is never lost for good: it always comes back at the Crystal (its return paid from the Crystal's power, docs/FACILITY.md). The bodies the Ice Mage preserves are now **the Mutator's clone's** (the owner: "perfect for the clone resurrection"), and any follower body or capsule an older save still holds. The rest of this page is the record as built; the follower half of it no longer happens in a new game.
 
 ASKED (the brief, "Ice Mage Follower and Specimen Recovery"):

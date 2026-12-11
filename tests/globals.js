@@ -34,6 +34,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 
 let failures = 0;
 function group(n) { console.log('\n' + n); }
@@ -111,7 +112,7 @@ function installRecorder(sandbox, ctx) {
 async function passA(sc) {
     const store = storeFor(sc);
     const sandbox = makeBrowserSandbox(store);
-    const ctx = vm.createContext(sandbox);
+    const ctx = vm.createContext(sandbox); vm.runInContext(FOE, ctx);
     const seen = installRecorder(sandbox, ctx);
 
     const loadErrors = [];
@@ -138,7 +139,7 @@ async function passA(sc) {
 async function passB(sc) {
     const store = storeFor(sc);
     const sandbox = makeBrowserSandbox(store);
-    const ctx = vm.createContext(sandbox);
+    const ctx = vm.createContext(sandbox); vm.runInContext(FOE, ctx);
 
     const rejections = [];
     const onRejection = r => rejections.push(r);
@@ -170,7 +171,7 @@ async function passB(sc) {
 // what is first read while PLAYING counts here.
 async function passC() {
     const sandbox = makeBrowserSandbox({});
-    const ctx = vm.createContext(sandbox);
+    const ctx = vm.createContext(sandbox); vm.runInContext(FOE, ctx);
     const seen = installRecorder(sandbox, ctx);
 
     for (const rel of ORDER) {
@@ -192,7 +193,7 @@ async function passC() {
             // Three creatures of three kinds, hunting, right beside the squad: the fight starts at once.
             const made = [];
             [['ant', 'scout'], ['spider', 'striker'], ['beetle', 'tank']].forEach(([species, className], i) => {
-                const p = spawnCreature({ species, className, x: player.x + 2 + i, y: player.y + 1, level: 3, state: 'hunt' });
+                const p = __foe(player.x + 2 + i, player.y + 1, { level: 3, exact: true });
                 if (!p) throw new Error('no ' + species + ' ' + className + ' was made');
                 p.provoked = true; made.push(p);
             });

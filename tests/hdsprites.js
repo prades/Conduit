@@ -94,10 +94,9 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         run(`followers.length = 0; globalThis.__n = Object.assign(Object.create(Object.getPrototypeOf((spawnFollowerAtCrystal('fire'), followers[0]))), followers[0]); __n.isFollower = false; __n.isNeutralRecruit = true; __n.team = 'red'; __n.element = null; followers.length = 0; __draws.length = 0; drawNPC(__n, 200, 200, ctx);`);
         ok(J('__draws.map(d => d[0])').indexOf('egg_neutral') >= 0, 'the wild recruit is still the old flat figure: ' + J('__draws.map(d => d[0])'));
     });
-    check('an evolved follower, a clone and an enemy virus are not drawn as the egg', () => {
+    check('an evolved follower and an enemy virus are not drawn as the egg (a clone neither, till the clones went, 2026-12-11)', () => {
         run(`followers.length = 0; globalThis.__f = ${egg('fire', 'f.evolved = "bloom";')}; __draws.length = 0;`); same(J('drawHdEgg(__f, 200, 200, ctx)'), false, 'evolved');
-        run(`__f.evolved = undefined; __f.isClone = true;`); same(J('drawHdEgg(__f, 200, 200, ctx)'), false, 'clone');
-        run(`__f.isClone = false; __f.isFollower = false;`); same(J('drawHdEgg(__f, 200, 200, ctx)'), false, 'enemy');
+        run(`__f.evolved = undefined; __f.isFollower = false;`); same(J('drawHdEgg(__f, 200, 200, ctx)'), false, 'enemy');
     });
     check('with no sheet loaded the old glass egg is still drawn', () => {
         run(`followers.length = 0; globalThis.__f = ${egg('fire')}; globalThis.__keepImg = _hdImg; _hdImg = () => null; __draws.length = 0;`);

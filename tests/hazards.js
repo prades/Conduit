@@ -7,6 +7,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
@@ -18,13 +19,13 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}, '?oldsewers')   /* (THE OLD SEWERS, gone from the game since 2026-12-07: THE UNDERGROUND in their place, tests/underground.js; their code is held here with the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */);
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run('gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); facilityBlackoutSet(false); canvas.width = 1280; canvas.height = 860; innerWidth = 1100;');
     run(`globalThis.__put = (x, y) => { player.x = player.targetX = player.visualX = x; player.y = player.targetY = player.visualY = y; player.fpPath = null; };
-        globalThis.__ant = (x, y) => { const e = spawnCreature({ species: 'ant', className: 'scout' }); e.x = x; e.y = y; e.update = () => {}; e.health = e.maxHealth = 5000; return e; };
-        globalThis.__clear = () => { actors = actors.filter(a => !(a instanceof Predator)); followerProjectiles = []; elementEffects.length = 0; };
+        globalThis.__ant = (x, y) => { const e = __foe(crystal.x, crystal.y, { exact: true }); e.x = x; e.y = y; e.update = () => {}; e.health = e.maxHealth = 5000; return e; };
+        globalThis.__clear = () => { actors = actors.filter(a => !(!!a && !!a.isRival)); followerProjectiles = []; elementEffects.length = 0; };
         globalThis.__fresh = () => { __clear(); hazardsReset(); for (const s of hazardSolids()) if (s.open) facilitySolidSet(s.id, false); };   // (every container back on its tile, no fuse, no pool)
         // THE GUN (build 2026-11-17at): the only weapon is the Gunslinger's machine gun, from the locker (js/weapons.js); a check that fires a round is that Gunslinger's
         globalThis.__gun = () => { if (playerClassKey !== 'gunslinger') { playerClassKey = null; classSet('gunslinger'); } classGrant('machinegun'); weaponEquip('machinegun'); };
@@ -35,9 +36,9 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     group('ON THE MAP');
     check('two explosive containers in the arena and a corrosive one in the sewer, each a one-tile solid that FLUX MOVE moves (range 2), gives cover and stops shots, and lets sight pass over it', () => {
         const r = J(`(function(){ const H = _fp.F.solids.filter(s => /^hazard_/.test(s.kind)).map(s => ({ id: s.id, kind: s.kind, room: s.room, at: [Math.round((s.bb[0] + s.bb[2]) / 2), Math.round((s.bb[1] + s.bb[3]) / 2)], w: s.bb[2] - s.bb[0], h: s.bb[3] - s.bb[1], flux: !!fluxObject(s.id), range: s.flux && s.flux.range, cover: !!s.cover, low: !!s.low, floor: _fp.cells.has(Math.round((s.bb[0] + s.bb[2]) / 2) + ',' + Math.round((s.bb[1] + s.bb[3]) / 2)) })); return H; })()`);
-        same(r.length, 5, 'containers');   // (and the Nest's two since build 2026-11-12a: the flask by the cracked wall, the acid flask by the resin seal: js/nestways.js) same(r.filter(h => h.kind === 'hazard_explosive' && h.room === 'arena').length, 2, 'explosive ones in the arena'); same(r.filter(h => h.kind === 'hazard_corrosive' && h.room === 'sewers').length, 1, 'corrosive ones in the sewer');
+        same(r.length, 3, 'containers');   // (and the Nest's two from build 2026-11-12a till the Nest went, 2026-12-11) same(r.filter(h => h.kind === 'hazard_explosive' && h.room === 'arena').length, 2, 'explosive ones in the arena'); same(r.filter(h => h.kind === 'hazard_corrosive' && h.room === 'sewers').length, 1, 'corrosive ones in the sewer');
         for (const h of r) { same(h.w + 'x' + h.h, '1x1', h.id + ' size'); ok(h.flux && h.range === 2, h.id + ' is not moved by FLUX MOVE (range 2)'); ok(h.cover && h.low, h.id + ' does not give cover or blocks sight'); same(h.floor, false, h.id + ' stands on walkable floor'); }
-        same(r.map(h => h.id + '@' + h.at).sort().join(' '), 'hazard_c1@-3,112 hazard_c2@23,202 hazard_x1@35,47 hazard_x2@38,54 hazard_x3@9,192', 'where they stand');
+        same(r.map(h => h.id + '@' + h.at).sort().join(' '), 'hazard_c1@-3,112 hazard_x1@35,47 hazard_x2@38,54', 'where they stand');
     });
     check('their sprite: the hazard sheet has both kinds (a flask in hex armour), neither touching its canvas edge, and each container resolves to its own kind; its model is in the repository', () => {
         const r = J(`(function(){ const A = PROP_ATLAS.hazard; return { cells: A ? Object.keys(A.cells).sort().join() : null, edge: A ? Object.values(A.cells).some(c => c.edge) : null, fam: [PS_FAMILY.hazard_explosive, PS_FAMILY.hazard_corrosive].join(), x: _psResolve('hazard', 'hazard_explosive', '1x1', null, 3), c: _psResolve('hazard', 'hazard_corrosive', '1x1', null, 3) }; })()`);
@@ -107,14 +108,14 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     group('A FLASK AS A TARGET (the owner, build 2026-11-13r: "Whenever the player clicks on a flask, it should show up at the bottom right as a target and for the mini command as a card")');
     run(`globalThis.__scr = s => { const [x, y] = hazardCentre(s); return [(x - player.visualX - (y - player.visualY)) * TILE_W + canvas.width / 2, (x - player.visualX + (y - player.visualY)) * TILE_H + canvas.height / 2 + TILE_H - facilityLiftRel(x, y) - 30]; };`);
     check('a press on a container locks it as a press on a creature does: the gun\'s target and the enemy card\'s are its stand-in, named for it, its blast (or its acid) as its bite, its words on INFO; a press on it again fires (with a gun in hand: a Gambler\'s machine gun; with no weapon it is locked and nothing fires)', () => {
-        const r = J(`(function(){ __fresh(); __gun(); targetDrop(); const s = __S('hazard_x3'), [cx, cy] = hazardCentre(s); __put(cx - 3, cy - 1); const o = {}, p = __scr(s);
+        const r = J(`(function(){ __fresh(); __gun(); targetDrop(); const s = __S('hazard_x1'), [cx, cy] = hazardCentre(s); __put(cx - 3, cy - 1); const o = {}, p = __scr(s);
             o.found = !!hazardTargetAtScreen(p[0], p[1]); o.took = targetPress(p[0], p[1]); targetTick(); const t = targetCurrent();
             o.locked = t ? targetName(t) : null; o.same = !!t && t === targetIndexSubject() && t === hazardTarget(s); const c = t ? targetCardInfo(t) : null; o.card = c ? [c.title, c.hp + '/' + c.max, c.biteLabel, c.bite, c.level].join() : null;
             o.info = t ? targetInfoLines(t).join(' | ') : ''; o.at = t ? [t.x, t.y].join() : ''; gunHold = null; o.again = targetPress(p[0], p[1]); o.fires = !!gunHold && gunHold.button === true;
-            const c2 = hazardTarget(__S('hazard_c2')); o.acid = [targetName(c2), targetCardInfo(c2).biteLabel].join(); gunHold = null; targetDrop();
+            const c2 = hazardTarget(__S('hazard_c1')); o.acid = [targetName(c2), targetCardInfo(c2).biteLabel].join(); gunHold = null; targetDrop();
             weaponEquip(null); o.bare = [targetPress(p[0], p[1]), !!targetCurrent(), targetPress(p[0], p[1]), !!gunHold, playerAttackMode].join(); gunHold = null; targetDrop(); return o; })()`);
         same(r.found, true, 'the press does not find it'); same(r.took, true, 'the press is not the targeting\'s'); same(r.locked, 'EXPLOSIVE FLASK', 'the lock'); same(r.same, true, 'the card is not the same stand-in');
-        same(r.card, 'EXPLOSIVE FLASK,1/1,BLAST,30,', 'the card'); ok(/A SHOT SETS IT OFF/.test(r.info) && /CRACKED ROCK/.test(r.info), 'INFO: ' + r.info); same(r.at, '9,192', 'where it is'); same(r.again, true, 'the second press'); same(r.bare, 'true,true,true,false,false', 'with no weapon in hand: locked, the second press taken, nothing fired, nothing armed');
+        same(r.card, 'EXPLOSIVE FLASK,1/1,BLAST,30,', 'the card'); ok(/A SHOT SETS IT OFF/.test(r.info) && /CRACKED ROCK/.test(r.info), 'INFO: ' + r.info); same(r.at, '37,50', 'where it is'); same(r.again, true, 'the second press'); same(r.bare, 'true,true,true,false,false', 'with no weapon in hand: locked, the second press taken, nothing fired, nothing armed');
         same(r.fires, true, 'a press on the locked one does not fire'); same(r.acid, 'ACID FLASK,ACID', 'the acid flask');
     });
     check('whatever hits the stand-in sets the container off (a creature\'s hit, a round, an elemental hit); then it is dead, the lock lets it go, and it is not found under a press', () => {

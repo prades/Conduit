@@ -60,13 +60,13 @@ function bvUnzoom(x, y) { const z = _bv.z * (typeof view3dZoom === "function" ? 
     if (z === 1 || typeof canvas === "undefined") return [x, y]; const cx = canvas.width / 2, cy = canvas.height / 2; return [cx + (x - cx) / z, cy + (y - cy) / z]; }
 
 // ── WHEN: a creature engages you or your squad ──
-function _bvGreen(u) { return !!u && (u === (typeof player !== "undefined" ? player : null) || u.team === "green" || u.isFollower === true); }
+function _bvGreen(u) { return !!u && (u === (typeof player !== "undefined" ? player : null) || u.team === "green" || (u.isFollower === true && u.team !== "red")); }   // (a robot's form is a follower of the red side: not yours)
 function battleEngaged() {
     if (typeof facilityPlay === "undefined" || !facilityPlay || typeof player === "undefined" || !player || typeof actors === "undefined") return false;
     if (typeof attractOn === "function" && attractOn()) return false;   // (the website's background has no player)
     const R = BATTLE_VIEW.reach, fol = typeof followers !== "undefined" ? followers : [], f = _bvF();
     for (const a of actors) {
-        if (!a || a.dead || a.isClone || a.team === "green" || !(typeof Predator === "undefined" || a instanceof Predator)) continue;
+        if (!a || a.dead || a.team === "green" || !(typeof isRivalFollower === "function" && isRivalFollower(a))) continue;
         if (a.asleep > 0) continue;
         const dx = a.x - player.x, dy = a.y - player.y; if (dx * dx + dy * dy > R * R) continue;
         if (!(_bvGreen(a.currentTarget) || _bvGreen(a.biteTarget) || (_bvGreen(a.lastAttacker) && f - (a._lagAt === undefined ? -1e9 : a._lagAt) <= BATTLE_VIEW.hit) || fol.some(f => f && !f.dead && f.attackOrder && f.attackOrder.target === a))) continue;
@@ -146,7 +146,7 @@ function _bvFighters() {
     if (typeof actors === "undefined" || typeof player === "undefined" || !player) return out;
     for (const a of actors) {
         if (!a || a.dead || !(a.health > 0) || a._swallowedBy) continue;
-        const mine = a.isFollower === true || (a.isClone && a.team === "green"), theirs = !mine && a.team !== "green" && !a.isClone && (typeof Predator === "undefined" || a instanceof Predator);
+        const mine = a.isFollower === true && a.team === "green", theirs = !mine && a.team !== "green" && typeof isRivalFollower === "function" && isRivalFollower(a);
         if (!mine && !theirs) continue;
         if (Math.hypot(a.x - player.x, a.y - player.y) > 9) continue;
         out.push({ a, mine });
@@ -342,12 +342,12 @@ function battleDrawResist(t, tx, ty) {
 const BV_FACES = { slashing: ["normal", "400", "BV Bangers"], piercing: ["italic", "900", "BV Barlow"], projectile: ["italic", "700", "BV Chakra"], crushing: ["normal", "400", "BV Titan"],
     earthquake: ["normal", "400", "BV Dirt"], elemental: ["normal", "900", "BV Cinzel"], status: ["normal", "700", "BV Pixelify"] };
 function battleFace(kind, px) { const F = BV_FACES[kind] || BV_FACES.status; return F[0] + " " + F[1] + " " + px + 'px "' + F[2] + '", "Arial Black", Impact, sans-serif'; }
-function _bvMine(u) { return !!u && (u.isFollower === true || (!!u.isClone && u.team === "green")); }
-function _bvFoe(u) { return !!u && !u.isClone && !u.isFollower && u.team !== "green" && (typeof Predator === "undefined" || u instanceof Predator); }
+function _bvMine(u) { return !!u && u.isFollower === true && u.team === "green"; }
+function _bvFoe(u) { return !!u && u.team !== "green" && typeof isRivalFollower === "function" && isRivalFollower(u); }
 // a hit's damage type: its own, else a follower's form's for that attack (js/damage.js dmgFormType); none (a burn's or a poison's tick, a pool, a card's echo): the status face
 function _bvKindOf(hit, source) {
     let k = hit && hit.type ? hit.type : null;
-    if (!k && hit && hit.which && source && source.isFollower && !source.isClone && typeof dmgFormType === "function") k = dmgFormType(source, hit.which);
+    if (!k && hit && hit.which && source && source.isFollower && typeof dmgFormType === "function") k = dmgFormType(source, hit.which);
     return k && BV_FACES[k] ? k : "status";
 }
 // js/helpers.js applyDamage, once a hit's number is up: whom it hit, its face, the way the blow went (from the attacker through the target, on the screen), and the bonus in it (`share`: the

@@ -62,7 +62,7 @@ const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(a
     var f0 = followers[0]; f0.element = 'toxic'; ccRender(); await wait(60); var c0 = $$('#ccGrid .cc-card').filter(function(el){ return el._unit === f0; })[0];
     out.reroll = { art: art(c0), want: want(f0), wasGone: !!c0 && !c0.classList.contains('cat-f-fire-brawler') }; f0.element = 'fire'; ccRender(); await wait(30);
     ccClose(); await wait(30);
-    // THE INFO: a follower's picture on its backdrop; a clone's has none
+    // THE INFO: a follower's picture on its backdrop
     unitInfoOpen(followers[1]); await wait(60); var ua = $('#unitInfo .ui-art'); out.info = { art: art(ua), want: want(followers[1]), framed: getComputedStyle(ua).borderTopWidth, bg: getComputedStyle(ua).backgroundImage.indexOf('data:image/svg+xml') >= 0 }; unitInfoClose();
     // A PHONE's roster (its radial menu's cards)
     if (!hudCorners() && typeof radialToggle === 'function') { radialToggle(true); radialPick('roster'); await wait(80); out.radial = $$('#radialPanel .rp-card:not(.rp-open)').slice(0, 6).map(function(el){ return art(el); }); radialToggle(false); }
@@ -182,12 +182,12 @@ function measure(w, h) {
         same(J('cardArtObjectClass(equipPackCard("tactic:heavy_blow"), "#8fe3ff")'), 'cai-tactic_heavy_blow', 'a tactic card\'s plate: its deck key\'s colon would read as a pseudo-class and lose the rule (build 2026-11-17fx)'); same(J('cardArtFaceClass(EQUIP_CARDS.winter_crown) + "|" + cardArtObjectClass(EQUIP_CARDS.winter_crown, _cdKindCol(EQUIP_CARDS.winter_crown)) + "|" + _cdKindCol(EQUIP_CARDS.pressure_spur) + "|" + _cdKindCol({ kind: "player" })'), 'cat-c-mage|cai-winter_crown|#8fe3ff|#ffe733', 'an ice aura (the Mage\'s texture, its symbol since build 2026-11-17fk), an opportunity card (cyan), a Player card (gold)'); same(J('cardArtObjectClass({ kind: "element" }, "#ff3300")'), 'cag-ff3300', 'an element card\'s crystal');
         for (const c of J('Object.values(EQUIP_CARDS).map(c => [c.id, c.kind, c.match])')) if (c[1] === 'element' || c[1] === 'class' || c[1] === 'subclass') ok(J(`cardArtFaceClass(EQUIP_CARDS[${JSON.stringify(c[0])}])`), c[0] + ' has no texture');
     });
-    await check('a follower wears its element\'s texture under its class\'s (a hybrid a brawler\'s); a clone, something that is not a follower, or one with no element or role, none', () => {
+    await check('a follower wears its element\'s texture under its class\'s (a hybrid a brawler\'s); something that is not a follower, or one with no element or role, none', () => {
         same(J('cardArtUnitClass({ isFollower: true, element: "fire", role: "brawler" })'), 'cat-f-fire-brawler', 'a fire brawler');
         same(J('cardArtUnitClass({ isFollower: true, element: "ice", role: "sniper" })'), 'cat-f-ice-mage', 'an ice mage');
         same(J('cardArtUnitClass({ isFollower: true, element: "core", role: "camper" })'), 'cat-f-core-technician', 'a core technician');
         same(J('cardArtUnitClass({ isFollower: true, element: "toxic", role: "hybrid" })'), 'cat-f-toxic-brawler', 'a hybrid');
-        same(J('cardArtUnitClass({ isFollower: true, isClone: true, element: "ice", role: "sniper" })'), '', 'a clone'); same(J('cardArtUnitClass({ element: "ice", role: "sniper" })'), '', 'not a follower');
+        same(J('cardArtUnitClass({ element: "ice", role: "sniper" })'), '', 'not a follower');
         same(J('cardArtUnitClass({ isFollower: true, element: "plasma", role: "sniper" })'), '', 'no such element'); same(J('cardArtUnitClass({ isFollower: true, element: "ice" })'), '', 'no role');
         for (const e of J('CARD_ART_ELEMENTS')) for (const r of ['brawler', 'sniper', 'camper']) ok(J(`cardArtUnitClass({ isFollower: true, element: ${JSON.stringify(e)}, role: ${JSON.stringify(r)} })`), e + ' ' + r);
     });

@@ -738,7 +738,7 @@ function _cdDecksBody(body, sec) {
 
 // ── the roster (js/commandcenter.js _ccDrawSettings): the creature in view's subclass, and its two slots ──
 function equipSig(f) {   // what the settings column must redraw for
-    if (!f || f.isClone || f.isFollower !== true) return "";
+    if (!f || f.isFollower !== true) return "";
     return [equipSubclassOf(f), equipSlots(f).join(","), f.special || "", equipHand.join(","), equipFound.join(",")].join("|");
 }
 function _cdSubclassNote(f) {
@@ -747,11 +747,11 @@ function _cdSubclassNote(f) {
     return f.evolved ? "NONE · A RETIRED FORM" : "NONE YET · IT HAS NOT EVOLVED";
 }
 function equipSubclassRow(side, f) {   // (drawn under the buttons, above the stats)
-    if (!f || f.isClone || f.isFollower !== true || typeof _ccEl !== "function") return;
+    if (!f || f.isFollower !== true || typeof _ccEl !== "function") return;
     const idx = _ccEl("div", "cc-stats"), row = _ccEl("div", "cc-stat"); row.appendChild(_ccEl("span", "cc-stat-k", "SUBCLASS")); row.appendChild(_ccEl("span", "cc-stat-v", _cdSubclassNote(f))); idx.appendChild(row); side.appendChild(idx);
 }
 function equipRosterDraw(side, f) {   // (drawn under the styles)
-    if (!f || f.isClone || f.isFollower !== true || typeof _ccEl !== "function") return;
+    if (!f || f.isFollower !== true || typeof _ccEl !== "function") return;
     if (typeof energyFor === "function" && energyFor(f)) energyRosterDraw(side, f);   // its ENERGY slots first (js/energy.js): 1 unevolved, 3 evolved
     const hand = equipUsableCards().filter(c => !c.attack);   // (the hand and what the packs found; the card attacks have their own slot, below)
     for (let slot = 0; slot < EQUIP.followerSlots; slot++) {
@@ -826,7 +826,7 @@ function energyFollowerPick(f, slot) {
 // ITS SPECIAL ATTACK (the owner, 2026-11-06: "You must change it in a separate menu inside of index/roster card system. Including access main hud"): a slot of its own under CARD 1 and CARD 2, its picker listing the card
 // attacks in the hand for its form (js/cards.js equipSpecialCards); the one set is marked. Set, it is the follower's primary attack (js/combat.js cardAttackTry).
 function equipSpecialDraw(side, f) {
-    if (!f || f.isClone || f.isFollower !== true || typeof _ccDropdown !== "function" || !equipSpecialFor(f)) return;   // (only on a form some card attack is for)
+    if (!f || f.isFollower !== true || typeof _ccDropdown !== "function" || !equipSpecialFor(f)) return;   // (only on a form some card attack is for)
     const hand = equipSpecialCards(), card = equipCard(f.special || null), fits = hand.some(c => !equipSpecialWhyNot(f, c.id));
     _ccDropdown(side, "special", "SPECIAL ATTACK", card ? card.name : "EMPTY", "#ff9a3a", () => equipSpecialPick(f), _cpOff(card, fits, hand.length, "NO CARD ATTACKS IN YOUR HAND"), card ? _cdChip(card, true) : null, card ? equipShortText(card) : null);
 }
@@ -917,7 +917,7 @@ function equipNowClose() {
 // who it can go on: YOU for a Player card; else the followers it fits (yours, up, not clones), in the roster strip's order (js/commandcenter.js _ccStripSort: the squad first)
 function _ceWho(c) {
     if (c.kind === "player") return ["you"];
-    const list = (typeof followers !== "undefined" ? followers : []).filter(f => f && !f.dead && !f.isClone && f.isFollower === true && f.team === "green" && (c.kind === "energy" || !equipFit(f, c)));   // (an energy card: any follower)
+    const list = (typeof followers !== "undefined" ? followers : []).filter(f => f && !f.dead && f.isFollower === true && f.team === "green" && (c.kind === "energy" || !equipFit(f, c)));   // (an energy card: any follower)
     return typeof _ccStripSort === "function" ? list.sort(_ccStripSort) : list;
 }
 function _ceNeed(c) { return String(equipFit({ isFollower: true }, c) || "").replace(" · EVOLVE FIRST", ""); }   // (what a follower must be for it: FOR FIRE FOLLOWERS)

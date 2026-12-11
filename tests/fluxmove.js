@@ -12,6 +12,7 @@ const path = require('path');
 const os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
@@ -30,7 +31,7 @@ function findChromium() {
     return null;
 }
 // The real page: a flux technician's chip, a tap on a barrier, its grid, a tap on a tile, ⟳ ROTATE, ✓ PLACE; then a barrel by the keys (R does nothing for it, Enter places it); Escape calls an aim off.
-const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(async function(){
+const SCRIPT = `<script>${FOE}</script><script>window.addEventListener('load', function(){ setTimeout(async function(){
   var out = {}, step = function(n){ for (var i = 0; i < n; i++) render(); };
   canvas.setPointerCapture = function(){};
   var tapAt = function(x, y){ var r = canvas.getBoundingClientRect(); var ev = function(t){ canvas.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, clientX: r.left + x * r.width / canvas.width, clientY: r.top + y * r.height / canvas.height, pointerId: 7, isPrimary: true, pointerType: 'touch' })); }; ev('pointerdown'); ev('pointerup'); };
@@ -39,7 +40,7 @@ const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(a
   var px = function(x, y){ var d = canvas.getContext('2d').getImageData(Math.round(x), Math.round(y), 1, 1).data; return [d[0], d[1], d[2]]; };
   try {
     if (!(typeof facilityPlay !== 'undefined' && facilityPlay)) facilityPlayStart();
-    gameState.running = true; crystalMenuOpen = false; if (typeof facilityBlackoutSet === 'function') facilityBlackoutSet(false); actors = actors.filter(function(a){ return !(a instanceof Predator); }); selectedUnits.clear();
+    gameState.running = true; crystalMenuOpen = false; if (typeof facilityBlackoutSet === 'function') facilityBlackoutSet(false); actors = actors.filter(function(a){ return !(!!a && !!a.isRival); }); selectedUnits.clear();
     if (typeof dialogueClear === 'function') dialogueClear();
     var bar = fluxObject('barrier_1'), H = fluxHere(bar);
     player.x = player.targetX = player.visualX = H.x0 + 1; player.y = player.targetY = player.visualY = H.y0 + 3; player.fpPath = null;
@@ -90,18 +91,18 @@ function measure(w, h) {
 
 async function boot(store) {
     const context = vm.createContext(makeBrowserSandbox(store || {}, '?oldsewers')   /* (THE OLD SEWERS, gone from the game since 2026-12-07: THE UNDERGROUND in their place, tests/underground.js; the moves tested on their machinery are held here with the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */);
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context);
     const J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run('gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); facilityBlackoutSet(false); canvas.width = 1280; canvas.height = 860; innerWidth = 1100;');
     // helpers: a squad with a flux technician; the map checked against a fresh build of it; a place in an object's grid
-    run(`globalThis.__fresh = (els) => { actors = actors.filter(a => !(a instanceof Predator) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear();
+    run(`globalThis.__fresh = (els) => { actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear();
             els.forEach((el, i) => { spawnFollowerAtCrystal(el); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.role = 'camper'; f.x = player.x + 0.5 * i; f.y = player.y + 0.6; });
             partyTick(); techAbilityTick(); followers.forEach(f => { f._abReadyAt = frame; }); return followers.slice(); };
         globalThis.__put = (x, y) => { player.x = player.targetX = player.visualX = x; player.y = player.targetY = player.visualY = y; player.fpPath = null; };
         globalThis.__ok = (s, turn) => { const e = [...fluxGrid(s, !!turn)].find(([k, c]) => c.ok && !fluxBodyOn(c.cells)); return e ? e[0].split(',').map(Number) : null; };
-        globalThis.__ant = (x, y) => { const e = spawnCreature({ species: 'ant', className: 'scout' }); e.x = x; e.y = y; e.update = () => {}; e.health = e.maxHealth = 5000; return e; };
+        globalThis.__ant = (x, y) => { const e = __foe(crystal.x, crystal.y, { exact: true }); e.x = x; e.y = y; e.update = () => {}; e.health = e.maxHealth = 5000; return e; };
         globalThis.__audit = () => {   // the map as moved, against the map built afresh from it: the floor's paint, the cells, the world's tiles, the draw pieces, the stretches of floor, the bucket index
             const o = {}, F = _fp.F, P = _fp.P, incF = new Map(_fp.floorOps), incU = new Map(_fp.underOps), spr = _fp.spr, fills = _fp.fills;
             const full = _fpFloorBuild(F), fullU = _fp.underOps; let d = 0; for (const k of new Set([...incF.keys(), ...full.keys()])) if (JSON.stringify(incF.get(k)) !== JSON.stringify(full.get(k))) d++; for (const k of new Set([...incU.keys(), ...fullU.keys()])) if (JSON.stringify(incU.get(k)) !== JSON.stringify(fullU.get(k))) d++;
@@ -126,8 +127,8 @@ async function boot(store) {
             o.range = [...new Set(fluxObjects().map(s => s.flux.range))]; o.turn = fluxObjects().filter(s => fluxCanTurn(s)).map(s => s.id).sort(); o.sizes = fluxObjects().map(s => { const H = fluxHere(s); return H.w + 'x' + H.h; }).sort().join();
             __fresh(['flux']); techChipTap(followers[0]); const why = []; for (const id of ['floodlight_1', 'arena_truck', 'arena_structure_01']) { floatingTexts.length = 0; techFluxPick(_fp.F.solids.find(s => s.id === id)); why.push(techAim.flux.s === null && floatingTexts.some(t => /DOES NOT MOVE/.test(t.text))); }
             o.refused = why; techAimCancel(true); return o; })()`);
-        same(r.ids.join(), 'barrel_5,barrel_6,barrel_7,barrier_1,barrier_2,crate_4,crate_5,crate_6,crate_stack_3,hazard_c1,hazard_c2,hazard_x1,hazard_x2,hazard_x3,nest_boulder,sewer_pump_1,sewer_pump_2,sewer_pump_3,sewer_valve_1,sewer_valve_2,sewer_valve_3,sewer_valve_4', 'the objects (the hazard containers since build 2026-11-09yy: js/hazards.js)'); same(r.all, 22, 'others have a flux field (and the Nest\'s two flasks and its boulder since build 2026-11-12a; and the sewer pumps and valves since builds 2026-11-07b and c, the hazard containers since 2026-11-09yy)'); same(r.rooms.join(), 'arena,nest_t3,nest_t6,nest_t7,sewers', 'the rooms (the arena, and the sewer pumps since build 2026-11-07b, and the Nest\'s tunnels since build 2026-11-12a)');
-        same(r.range.join(), '2', 'the reach'); same(r.turn.join(), 'barrier_1,barrier_2,sewer_pump_1,sewer_pump_2,sewer_pump_3', 'what turns (the barriers, and the sewer pumps since build 2026-11-07b)'); same(r.sizes, '1x1,1x1,1x1,1x1,1x1,1x1,1x1,1x1,1x1,1x1,1x1,1x1,1x1,1x1,1x1,1x1,1x2,2x1,2x1,2x1,2x1,2x1', 'the sizes'); same(r.refused.join(), 'true,true,true', 'an immovable object picked, or not said so');
+        same(r.ids.join(), 'barrel_5,barrel_6,barrel_7,barrier_1,barrier_2,crate_4,crate_5,crate_6,crate_stack_3,hazard_c1,hazard_x1,hazard_x2,sewer_pump_1,sewer_pump_2,sewer_pump_3,sewer_valve_1,sewer_valve_2,sewer_valve_3,sewer_valve_4', 'the objects (the hazard containers since build 2026-11-09yy: js/hazards.js)'); same(r.all, 19, 'others have a flux field (and the Nest\'s two flasks and its boulder from build 2026-11-12a till the Nest went, 2026-12-11; and the sewer pumps and valves since builds 2026-11-07b and c, the hazard containers since 2026-11-09yy)'); same(r.rooms.join(), 'arena,sewers', 'the rooms (the arena, and the sewer pumps since build 2026-11-07b; the Nest\'s tunnels from build 2026-11-12a till the Nest went, 2026-12-11)');
+        same(r.range.join(), '2', 'the reach'); same(r.turn.join(), 'barrier_1,barrier_2,sewer_pump_1,sewer_pump_2,sewer_pump_3', 'what turns (the barriers, and the sewer pumps since build 2026-11-07b)'); same(r.sizes, '1x1,1x1,1x1,1x1,1x1,1x1,1x1,1x1,1x1,1x1,1x1,1x1,1x1,1x1,1x2,2x1,2x1,2x1,2x1', 'the sizes'); same(r.refused.join(), 'true,true,true', 'an immovable object picked, or not said so');
     });
 
     group('THE SIX-SIDED CARGO (build 2026-11-17ec; the owner, 2026-11-27: "an object that has that hexagonal look already to it"; draft 3: "It\'s right")');

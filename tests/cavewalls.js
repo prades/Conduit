@@ -30,8 +30,8 @@ const pngSize = f => { const b = fs.readFileSync(path.join(ROOT, f)); return [b.
     });
     check('every rock wall piece has its strip, and the bake was made from the walls the game has now (the signature: bake again when the walls change)', () => {
         const r = J('(function(){ const its = __rocks(); return { n: its.length, missing: its.filter(it => !CAVE_ATLAS.pieces[caveWallKey(it)]).map(caveWallKey).slice(0, 5), extra: Object.keys(CAVE_ATLAS.pieces).length - its.length, sig: caveWallsSig(), baked: CAVE_ATLAS.sig, rooms: [...new Set(its.map(i => i.room))].sort() }; })()');
-        ok(r.n > 290, 'only ' + r.n + ' rock pieces');   /* (310 until build 2026-11-16e, 299 since: the arena's walls run straight, so they are shorter) */ same(r.missing.length, 0, 'pieces with no strip (' + r.missing.join(' ') + ')'); same(r.extra, 0, 'strips for pieces the game does not have');
-        same(r.sig, r.baked, 'the walls changed since the bake: node design/cave/bake_walls.js <three>'); same(r.rooms.join(), 'arena,catwalk_spur,cold_storage,cold_tunnel,nest_area', 'the caves (the Cold Storage\'s ice tunnel since build 2026-11-17h) (the Catwalk Spur\'s back is the cave\'s rock since build 2026-11-12v)');
+        ok(r.n > 220, 'only ' + r.n + ' rock pieces');   /* (310 until build 2026-11-16e, 299 since: the arena's walls run straight, so they are shorter; 232 since the Ant Nest's went, 2026-12-11) */ same(r.missing.length, 0, 'pieces with no strip (' + r.missing.join(' ') + ')'); same(r.extra, 0, 'strips for pieces the game does not have');
+        same(r.sig, r.baked, 'the walls changed since the bake: node design/cave/bake_walls.js <three>'); same(r.rooms.join(), 'arena,catwalk_spur,cold_storage,cold_tunnel', 'the caves (the Ant Nest\'s went, 2026-12-11) (the Cold Storage\'s ice tunnel since build 2026-11-17h) (the Catwalk Spur\'s back is the cave\'s rock since build 2026-11-12v)');
     });
     check('each cave has its sheet, its size as the atlas says, every strip inside it', () => {
         const A = J('CAVE_ATLAS');
@@ -95,7 +95,7 @@ const pngSize = f => { const b = fs.readFileSync(path.join(ROOT, f)); return [b.
     });
     check('the walls\' off-screen cull keeps a piece whose strip is on the screen (its box holds the strip)', () => {
         const r = J(`(function(){ let bad = 0, n = 0; for (const it of __rocks()) { const cb = caveWallBox(it); if (!cb) continue; n++; it._wb = undefined; const wb = _fpWallBounds(it); if (wb[0] > cb[0] || wb[1] > cb[1] || wb[2] < cb[2] || wb[3] < cb[3]) bad++; } return { n, bad }; })()`);
-        ok(r.n > 290, 'only ' + r.n + ' boxes');   /* (a box a rock piece: 299 since build 2026-11-16e) */ same(r.bad, 0, 'pieces whose cull box is smaller than their strip');
+        ok(r.n > 220, 'only ' + r.n + ' boxes');   /* (a box a rock piece: 299 since build 2026-11-16e, 232 since the Ant Nest went, 2026-12-11) */ same(r.bad, 0, 'pieces whose cull box is smaller than their strip');
         run('_caveWallsPrev = false; for (const r in _caveImgs) delete _caveImgs[r];');
     });
 
@@ -118,7 +118,7 @@ const pngSize = f => { const b = fs.readFileSync(path.join(ROOT, f)); return [b.
         const r = J(`__rub().map(it => { const P = CAVE_RUBBLE.items[it.rubble], R = _techRubble(it.rubble), segs = Math.max(1, Math.round(Math.hypot(it.b[0] - it.a[0], it.b[1] - it.a[1]) / 2));
             return { id: it.rubble, has: P ? Object.keys(P).filter(k => k !== 'ends').sort() : null, ends: P && P.ends, now: [it.a[0], it.a[1], it.b[0], it.b[1]], choke: !!(R && R.solid), segs,
                 seams: P ? CAVE_RUBBLE.shows.map(s => P[s] && P[s][7] ? P[s][7].filter(q => q.length >= 4 && q.length % 2 === 0).length : -1) : [], left: P && P.left ? P.left[7].length : -1 }; })`);
-        ok(r.length >= 4, 'only ' + r.length + ' patches'); same(r.map(p => p.id).sort().join(), 'rubble_arena_south,rubble_nest_choke,rubble_nest_cracked,rubble_sewer_bank,rubble_sewer_choke,rubble_sewer_gate', 'the patches (the Nest\'s cracked rock since build 2026-11-13r)');
+        ok(r.length >= 4, 'only ' + r.length + ' patches'); same(r.map(p => p.id).sort().join(), 'rubble_arena_south,rubble_sewer_bank,rubble_sewer_choke,rubble_sewer_gate', 'the patches (the Nest\'s cracked rock and its choke went with the Nest, 2026-12-11)');
         for (const p of r) {
             ok(p.has, p.id + ': no pictures'); same(p.has.join(), ['3', '4', '6', '7', '8', '9'].concat(p.choke ? ['left'] : ['hole']).sort().join(), p.id + ': its pictures (and the hole, for rubble against a wall: build 2026-11-09m)');
             same(JSON.stringify(p.ends), JSON.stringify(p.now), p.id + ': the patch moved since the bake: node design/cave/bake_rubble.js <three>');
@@ -129,7 +129,7 @@ const pngSize = f => { const b = fs.readFileSync(path.join(ROOT, f)); return [b.
     check('its sheet is the size the atlas says, every picture inside it; the model is the walls\' rock (their brown and their lights)', () => {
         const A = J('CAVE_RUBBLE'); same(A.sheet, 'img/cave/rubble.png', 'the sheet'); same(pngSize(A.sheet).join('x'), A.w + 'x' + A.h, 'its size'); ok(A.w <= 4096 && A.h <= 4096, 'too big for a tablet\'s texture');
         let n = 0, bad = 0; for (const P of Object.values(A.items)) for (const [k, e] of Object.entries(P)) { if (k === 'ends') continue; n++; if (e[1] < 0 || e[2] < 0 || e[1] + e[3] > A.w || e[2] + e[4] > A.h || e[3] < 1 || e[4] < 1) bad++; }
-        same(n, 42, 'pictures'); same(bad, 0, 'pictures outside the sheet');   // (35 since build 2026-11-12a: the Nest's collapsed tunnel's; 42 since 2026-11-13r: its cracked rock's. The check that none is outside the sheet sat inside this comment until build 2026-11-13r)
+        same(n, 28, 'pictures'); same(bad, 0, 'pictures outside the sheet');   // (35 since build 2026-11-12a: the Nest's collapsed tunnel's; 42 since 2026-11-13r: its cracked rock's; 28 since the Nest went, 2026-12-11, its two with it, the bake made with the old Sewers' three, as the suite reads them. The check that none is outside the sheet sat inside this comment until build 2026-11-13r)
         const b = rd('design/cave/bake_rubble.js'), w = rd('design/cave/bake_walls.js'), lights = s => (s.match(/new T\.(HemisphereLight|DirectionalLight)\([^)]*\)/g) || []).join();
         ok(/base = lin\(0x4a3f37\), dark = lin\(0x1d1714\), light = lin\(0x7a6a5c\)/.test(b), 'not the walls\' brown'); ok(lights(b).length > 40 && lights(b) === lights(w), 'not the walls\' lights');
     });

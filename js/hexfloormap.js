@@ -98,7 +98,6 @@ const HEX_FLOOR_MAP = {
         {"id":"st_serum_hood","room":"lab_hallway","prop":"lab_hood","kind":"serum_hood"},
         {"id":"st_junction","room":"lab_hallway","prop":"junction","kind":"junction"},
         {"id":"st_sequencer","room":"lab_hallway","prop":"chamber_1","kind":"sequencer"},
-        {"id":"st_clone_bay","room":"lab_hallway","prop":"chamber_2","kind":"clone_bay"},
         {"id":"st_analysis_bench","room":"lab_hallway","prop":"cabinet_1","kind":"analysis_bench"},
         {"id":"st_mech_bay","room":"lab_hallway","prop":"mech_bay","kind":"mech_bay"}
     ],

@@ -9,6 +9,7 @@ const path = require('path');
 const os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
@@ -28,7 +29,7 @@ function findChromium() {
 }
 
 // The real page, in the facility: no tabs, a creature comes near, the card pops up once, its bar follows its health, a tap sends the squad.
-const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(async function(){
+const SCRIPT = `<script>${FOE}</script><script>window.addEventListener('load', function(){ setTimeout(async function(){
   var out = {}, wait = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }, $ = function(s){ return document.querySelector(s); }, $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
   var st = document.createElement('style'); st.textContent = '#mixTool, #mixTool * { transition: none !important; animation: none !important }'; document.head.appendChild(st);
   var click = function(el){ el.dispatchEvent(new MouseEvent('click', { bubbles: true })); };
@@ -36,7 +37,7 @@ const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(a
   var fitIn = function(){ return $$('#mixTool .mt-foe .mt-fa').map(function(b){ var t = b.querySelector('b'), rb = b.getBoundingClientRect(), rt = t ? t.getBoundingClientRect() : null; return !!rt && rt.left >= rb.left - 1 && rt.right <= rb.right + 1 && rt.top >= rb.top - 1 && rt.bottom <= rb.bottom + 1; }).join(); };   // (each word, with its emblem, inside its button: the enemy card's own, not the command card's under it, build 2026-11-12l)
   try {
     if (!(typeof facilityPlay !== 'undefined' && facilityPlay)) facilityPlayStart(); await wait(300);
-    gameState.running = true; crystalMenuOpen = false; actors = actors.filter(function(a){ return !(a instanceof Predator); }); mixToolRender(true); await wait(30);
+    gameState.running = true; crystalMenuOpen = false; actors = actors.filter(function(a){ return !(!!a && !!a.isRival); }); mixToolRender(true); await wait(30);
     var wide = innerWidth > 700; out.wide = wide; out.facility = facilityPlay;
     out.noFoe = { card: !!$('#mixTool .mt-foe'), slotEmpty: !!$('#mixTool .mt-foe-slot') && $('#mixTool .mt-foe-slot').children.length === 0 };
     out.tabs = { tabs: $$('#mixTool .mt-tab').length, comb: !!$('#mixTool .mt-comb'), hex: $$('#mixTool .mt-hex').length, title: $('#mixTool .mt-title') ? $('#mixTool .mt-title').textContent : null, x: $('#mixTool .mt-x') ? getComputedStyle($('#mixTool .mt-x')).display : null, pod: $('#mixTool .mt-pod') ? $('#mixTool .mt-pod').textContent : null };
@@ -52,7 +53,7 @@ const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(a
     player.x = player.visualX = open[0]; player.y = player.visualY = open[1];
     followers.forEach(function(f, i){ f.x = player.x - 0.5 - i * 0.3; f.y = player.y; });
     squadMode = 'all'; mixToolRender(true); await wait(30);
-    var foe = spawnCreature({ species: 'beetle', className: 'tank' }); foe.x = player.visualX + 2; foe.y = player.visualY + 1; foe.team = 'red'; foe.dead = false; foe.level = 4; foe.element = 'fire'; foe.maxHealth = 100; foe.health = 100; foe.state = 'wander'; foe.provoked = false; window.__foe = foe;
+    var foe = __foe(crystal.x, crystal.y, { exact: true }); foe.x = player.visualX + 2; foe.y = player.visualY + 1; foe.team = 'red'; foe.dead = false; foe.level = 4; foe.element = 'fire'; foe.maxHealth = 100; foe.health = 100; foe.state = 'wander'; foe.provoked = false; window.__foe = foe;
     standDown = false; frame = Math.ceil((frame + 1) / TARGET.every) * TARGET.every; targetTick(); mixToolRender(false); await wait(30);
     var card = $('#mixTool .mt-foe'), r = card ? card.getBoundingClientRect() : null, pn = $('#mixTool .mt-panel') ? $('#mixTool .mt-panel').getBoundingClientRect() : null, pod = $('#mixTool .mt-pod') ? $('#mixTool .mt-pod').getBoundingClientRect() : null, dock = document.getElementById('topToggles'), dr = dock ? dock.getBoundingClientRect() : null;
     out.card = card ? { text: card.textContent, name: $('#mixTool .mt-foe-name').textContent, sub: $('#mixTool .mt-foe-sub').textContent, num: $('#mixTool .mt-foe-num').textContent, go: goText(), pop: card.classList.contains('pop'), img: !!$('#mixTool .mt-foe-pic img') && $('#mixTool .mt-foe-pic img').src.indexOf('data:image/png') === 0, w: Math.round(r.width), h: Math.round(r.height), hp: $('#mixTool .mt-foe-hp u').style.width, col: card.style.getPropertyValue('--c'),
@@ -107,7 +108,7 @@ function measure(w, h) {
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}));
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context);
     const J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
@@ -118,8 +119,8 @@ function measure(w, h) {
     // (and floor in sight where __fresh puts the squad, a tile or two west of you: the spot found first had a solid there, so each follower began inside it; since the formation, build 2026-11-10b, it walks
     // from there to its place, round the solid, and a LONE WOLF sent at once had the solid between it and the creature)
     run(`globalThis.__open = (() => { const offs = [[2, 1], [-2, 3], [5, 0], [0, 6], [4, 4], [7, 1], [10, 1], [3, 12], [-1, 0], [-2, 0]]; for (const c of _fp.cellsP.values()) if (offs.every(d => _fpLos(c[0], c[1], c[0] + d[0], c[1] + d[1]) && facilityWalkable(c[0] + d[0], c[1] + d[1], _fp.F))) return c; return null; })();
-        globalThis.__mk = (dx, dy, o) => { const a = spawnCreature({ species: 'ant', className: 'scout' }); a.x = player.visualX + dx; a.y = player.visualY + dy; a.team = 'red'; a.dead = false; a.level = 3; a.moveSpeed = 0; a.baseMoveSpeed = 0; a.health = a.maxHealth = 1e7; a.state = (o && o.calm) ? 'wander' : 'hunt'; a.provoked = !(o && o.calm); return a; };
-        globalThis.__fresh = (roles) => { actors = actors.filter(a => !(a instanceof Predator) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; battleFocus = null; squadMode = 'all'; selectedUnits.clear(); floatingTexts.length = 0; followerProjectiles.length = 0;
+        globalThis.__mk = (dx, dy, o) => { const a = __foe(crystal.x, crystal.y, { exact: true }); a.x = player.visualX + dx; a.y = player.visualY + dy; a.team = 'red'; a.dead = false; a.level = 3; a.moveSpeed = 0; a.baseMoveSpeed = 0; a.health = a.maxHealth = 1e7; a.state = (o && o.calm) ? 'wander' : 'hunt'; a.provoked = !(o && o.calm); return a; };
+        globalThis.__fresh = (roles) => { actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; battleFocus = null; squadMode = 'all'; selectedUnits.clear(); floatingTexts.length = 0; followerProjectiles.length = 0;
             player.x = player.targetX = player.visualX = __open[0]; player.y = player.targetY = player.visualY = __open[1]; targetDrop(); standDown = false; _ixSubject = null;
             (roles || ['brawler']).forEach((r, i) => { spawnFollowerAtCrystal(['fire', 'ice', 'toxic', 'electric', 'core', 'flux'][i % 6]); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.role = r; f.x = player.x - 1 - i * 0.2; f.y = player.y; f.stance = 'follow'; f.health = f.maxHealth = 1e7; f.spawnProtection = 1e9; f.currentWill = 1e5; f.attackCooldown = 0; });   // (nothing the creatures do hurts the squad: these checks are about where it goes)
             return followers; };
@@ -154,14 +155,14 @@ function measure(w, h) {
             far.dead = true; o.deadNow = targetIndexSubject(); __tick(); o.afterDead = targetIndexSubject() === near;
             near.dead = true; mid.dead = true; __tick(); o.empty = targetIndexSubject();
             const w = __mk(2, 1, { calm: true }); const real = facilitySeesFrom; facilitySeesFrom = () => false; _ixSubject = null; __tick(); o.blocked = targetIndexSubject(); facilitySeesFrom = real; __tick(); o.seen = targetIndexSubject() === w;   // (sight is facilitySeesFrom since Milestone Two, build 2026-11-06h: it sees over low objects; walking keeps _fpLos)
-            for (const a of actors) if (a instanceof Predator) a.dead = true; actors.length = 0; for (const a of keep) actors.push(a); targetDrop(); standDown = false; _ixSubject = null; return o; })()`);
+            for (const a of actors) if (!!a && !!a.isRival) a.dead = true; actors.length = 0; for (const a of keep) actors.push(a); targetDrop(); standDown = false; _ixSubject = null; return o; })()`);
         same(r.none[0], null, 'a card with nobody near'); same(r.first.join(), 'true,true,true', 'the nearest in range is the card\'s and the gun\'s, and each creature has its own id'); same(r.stowed.join(), ',true,true', 'with the gun put away the card is still for the nearest');
         same(r.stays.join(), 'true,', 'a nearer creature took the card from the one it had'); same(r.leaves, true, 'the card does not move to the nearest when its creature leaves'); same(r.tapped.join(), 'true,true', 'a tap on another creature'); same(r.deadNow, null, 'a dead creature stays on the card');
         same(r.afterDead, true, 'the next one after the card\'s creature dies'); same(r.empty, null, 'no creature: no card'); same(r.blocked, null, 'a creature behind a wall is on the card'); same(r.seen, true, 'a creature in sight is not');
     });
-    check('what the card says: name, level, class, element, health, bite (and a creature\'s picture as a data URL, made once per kind)', () => {
+    check('what the card says: name, level, element, health, its hit (and its picture as a data URL, made once per kind); a robot\'s form has no class of a creature\'s (the creatures went, 2026-12-11)', () => {
         const r = J(`(function(){ __fresh(['brawler']); const a = __mk(3, 1, { calm: true }); a.level = 5; a.element = 'ice'; a.maxHealth = 80; a.health = 20; a.power = 7.25; const c = targetCardInfo(a), u = targetPortraitURL(a), u2 = targetPortraitURL(a); const out = { c, u: typeof u, u2: u === u2 }; a.dead = true; return out; })()`);
-        ok(/ANT/.test(r.c.name) && /ICE/.test(r.c.name), 'name ' + r.c.name); same(r.c.title, 'ANT SCOUT', 'the card\'s title (the kind: the element is under it)'); same(r.c.level, 5, 'level'); same(r.c.cls, 'SCOUT', 'class'); same(r.c.element, 'ICE', 'element'); same(r.c.hp, 20, 'hp'); same(r.c.max, 80, 'max'); same(r.c.frac, 0.25, 'fraction'); same(r.c.bite, 7.3, 'bite (one decimal)'); ok(/^#[0-9a-f]{6}$/i.test(r.c.col) || /^#/.test(r.c.col), 'colour ' + r.c.col);
+        ok(/BRAWLER/.test(r.c.name) && /ICE/.test(r.c.name), 'name ' + r.c.name); same(r.c.title, 'ICE BRAWLER', 'the card\'s title'); same(r.c.level, 5, 'level'); same(r.c.cls, '', 'class'); same(r.c.element, 'ICE', 'element'); same(r.c.hp, 20, 'hp'); same(r.c.max, 80, 'max'); same(r.c.frac, 0.25, 'fraction'); same(r.c.bite, 7.3, 'bite (one decimal)'); ok(/^#[0-9a-f]{6}$/i.test(r.c.col) || /^#/.test(r.c.col), 'colour ' + r.c.col);
         same(r.u, 'string', 'a picture URL'); same(r.u2, true, 'the same picture the second time');
     });
 
@@ -173,7 +174,7 @@ function measure(w, h) {
             ccSetSelection([fs[0], fs[2]]); out.sel = mixToolFoeHTML(foe, mixToolAttackPool(), false); ccClearSelection(); squadMode = 'all';
             mixToolAttack(foe); out.going = mixToolFoeHTML(foe, mixToolAttackPool(), false);
             followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; out.none = mixToolFoeHTML(foe, mixToolAttackPool(), false); foe.dead = true; return out; })()`);
-        ok(/data-act="attack"/.test(r.all) && />ANT SCOUT</.test(r.all) && /LV 4 · FIRE</.test(r.all) && /mt-foe-hp/.test(r.all), 'the card ' + r.all.slice(0, 300)); ok(/ATTACK · EVERYONE 3/.test(r.all), 'everyone: ' + (r.all.match(/mt-foe-go">([^<]*)/) || [])[1]); ok(/class="mt-foe pop"/.test(r.all) && !/pop/.test(r.again.replace('mt-foe-pic', '')), 'pop only when new');
+        ok(/data-act="attack"/.test(r.all) && />FIRE BRAWLER</.test(r.all) && /LV 4 · FIRE</.test(r.all) && /mt-foe-hp/.test(r.all), 'the card ' + r.all.slice(0, 300)); ok(/ATTACK · EVERYONE 3/.test(r.all), 'everyone: ' + (r.all.match(/mt-foe-go">([^<]*)/) || [])[1]); ok(/class="mt-foe pop"/.test(r.all) && !/pop/.test(r.again.replace('mt-foe-pic', '')), 'pop only when new');
         ok(/ATTACK · ICE 1/.test(r.ice), 'an element: ' + (r.ice.match(/mt-foe-go">([^<]*)/) || [])[1]); ok(/ATTACK · SELECTED 2/.test(r.sel), 'selected: ' + (r.sel.match(/mt-foe-go">([^<]*)/) || [])[1]);
         ok(/ATTACKING · 3 OF 3/.test(r.going) && /mt-foe going/.test(r.going), 'going: ' + (r.going.match(/mt-foe-go">([^<]*)/) || [])[1]); ok(/NO ONE TO SEND/.test(r.none) && /mt-foe idle/.test(r.none), 'nobody');
     });
@@ -185,7 +186,7 @@ function measure(w, h) {
             for (const f of fs) f.attackOrder = null; ccSetSelection([fs[0], fs[1]]); out.selected = mixToolAttack(foe) + ':' + fs.map(f => !!f.attackOrder).join(); ccClearSelection(); for (const f of fs) f.attackOrder = null; squadMode = 'all';
             followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; floatingTexts.length = 0; out.nobody = mixToolAttack(foe) + ':' + floatingTexts.map(t => t.text).join();
             floatingTexts.length = 0; foe.dead = true; out.dead = mixToolAttack(foe) + ':' + floatingTexts.map(t => t.text).join(); out.noFoe = mixToolAttack(null) + ':' + floatingTexts.map(t => t.text).join(); return out; })()`);
-        same(r.n, 4, 'sent'); ok(/^ATTACK · 4 AT .*ANT/.test(r.text), 'said: ' + r.text); same(r.who, 'true,true,true,true', 'everyone is sent (a technician too: nobody works)'); same(r.until, 1800, 'thirty seconds'); same(r.fix.join(), 'follow,,0,true', 'stance, the hold, the retreat, the target at once');
+        same(r.n, 4, 'sent'); ok(/^ATTACK · 4 AT .*BRAWLER/.test(r.text), 'said: ' + r.text); same(r.who, 'true,true,true,true', 'everyone is sent (a technician too: nobody works)'); same(r.until, 1800, 'thirty seconds'); same(r.fix.join(), 'follow,,0,true', 'stance, the hold, the retreat, the target at once');
         same(r.status, 'ATTACKING,ATTACKING,ATTACKING,ATTACKING', 'the status over their heads'); same(r.ordered, 4, 'mixToolOrdered');
         same(r.element, '1:false,false,true,false', 'only the toxic follower, as WHO says'); same(r.selected, '2:true,true,false,false', 'the selected cards win'); ok(/^0:/.test(r.nobody) && /NOBODY TO SEND/.test(r.nobody), 'nobody to send: ' + r.nobody);
         ok(/^0:.*NOTHING TO ATTACK/.test(r.dead), 'a dead creature: ' + r.dead); ok(/^0:.*NOTHING TO ATTACK/.test(r.noFoe), 'no creature: ' + r.noFoe);
@@ -200,7 +201,7 @@ function measure(w, h) {
 
     group('A KNOCKBACK IN THE FACILITY STAYS IN THE FACILITY (js/combat.js)');
     check('a creature pushed back by a follower (a core follower\'s BASH, a flux pull) is moved by the push and no further than the walls let it: it stays on the floor, and is not thrown to y = 3 as the strip\'s corridor clamp did', () => {
-        const r = J(`(function(){ __fresh(['brawler']); const a = __mk(3, 0, { calm: true }), out = {}; actors = actors.filter(x => x === a || x.isFollower || !(x instanceof Predator)); const y0 = a.y, x0 = a.x;
+        const r = J(`(function(){ __fresh(['brawler']); const a = __mk(3, 0, { calm: true }), out = {}; actors = actors.filter(x => x === a || x.isFollower || !(!!x && !!x.isRival)); const y0 = a.y, x0 = a.x;
             a.kbVX = 0.3; a.kbVY = 0.2; const walk = () => facilityWalkable(a.x, a.y, _fp.F); updateStatusEffects(); out.moved = [a.x > x0, a.y > y0 - 0.001, walk()]; for (let i = 0; i < 30; i++) updateStatusEffects(); out.settled = [walk(), Math.abs(a.y - y0) < 4, a.kbVX === 0 && a.kbVY === 0];
             // into a wall: it stops where it was (the wall is as far as a push goes), still on the floor
             a.x = x0; a.y = y0; let wallDir = null; for (const d of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { let k = 0; while (k < 30 && facilityWalkable(a.x + d[0] * k, a.y + d[1] * k, _fp.F)) k++; if (k < 30) { wallDir = d; break; } }
@@ -258,8 +259,8 @@ function measure(w, h) {
             else { ok(/BATTLE/.test(r.tabs.pod), 'pod ' + r.tabs.pod); same(r.tabs.openTitle, 'BATTLE', 'title'); ok(r.tabs.openX !== 'none', 'close button'); }
         });
         check(w + ': with nobody near there is no card; a creature comes near and the card pops up (once) with its picture, name, level \u00b7 class \u00b7 element, health and ' + (wide ? 'ALL, RUN and "ATTACK \u00b7 3"; it stands at the bottom left where the orders stand, over them (build 2026-11-11m)' : 'the strip "ATTACK \u00b7 EVERYONE 3"; it is above the controls (and above the pod, with the tool closed: a phone sees it without opening anything)') + ', on the screen and clear of the dock', () => {
-            same(r.noFoe.card, false, 'a card with nobody near'); same(r.noFoe.slotEmpty, true, 'the slot is not empty'); ok(r.card, 'no card'); same(r.locked, true, 'the gun is not locked on it'); same(r.card.name, 'BEETLE TANK', 'name'); same(r.card.sub, 'LV 4 · FIRE', 'sub');
-            ok(/^HP 100\/100/.test(r.card.num), 'num ' + r.card.num); same(r.card.hp, '100%', 'bar'); same(r.card.img, true, 'picture'); same(r.card.pop, true, 'it did not pop up'); same(r.card.go, wide ? 'ATTACK · 3' : 'ATTACK · EVERYONE 3', 'strip');
+            same(r.noFoe.card, false, 'a card with nobody near'); same(r.noFoe.slotEmpty, true, 'the slot is not empty'); ok(r.card, 'no card'); same(r.locked, true, 'the gun is not locked on it'); same(r.card.name, 'FIRE BRAWLER', 'name'); same(r.card.sub, 'LV 4 · FIRE', 'sub');
+            ok(/^HP 100\/100/.test(r.card.num), 'num ' + r.card.num); same(r.card.hp, '100%', 'bar'); /* (its picture: a creature's portrait, till the creatures went, 2026-12-11) */ same(r.card.pop, true, 'it did not pop up'); same(r.card.go, wide ? 'ATTACK · 3' : 'ATTACK · EVERYONE 3', 'strip');
             if (wide) { same(r.place.left, true, 'at the bottom left, in the orders\' place, over them (they hidden), left of the squad\'s strip'); same(r.place.acts, 'ROSTER3|iINFO|RUN|COME|ALL', 'its tabs (COME since build 2026-11-11r; INFO at the top, ALL at the foot, ATTACK the card\'s own bar since build 2026-11-13e; ROSTER the first tab since build 2026-11-13f)'); same(r.place.all, true, 'ALL is not lit at the start'); } else same(r.place.aboveControls, true, 'above the controls'); same(r.place.onScreen, true, 'off the screen'); same(r.place.dock, false, 'on the dock');
             if (!wide) { same(r.closedCard.panel, false, 'the tool did not close'); same(r.closedCard.card, true, 'the card goes when the tool is shut'); same(r.closedCard.abovePod, true, 'the card is not above the pod'); same(r.closedCard.onScreen, true, 'the card is off the screen'); }
             ok(r.card.w <= (wide ? 262 : 230) && r.card.w >= 150 && r.card.h >= (wide ? 170 : 60) && r.card.h <= (wide ? 260 : 150), 'size ' + r.card.w + 'x' + r.card.h);   // (at the left at least as tall as the orders it covers, --cn-tool)   // (110 at most before build 2026-11-06d: the race's row under the numbers takes two lines for a beetle's five entries, and the card grows upward)
@@ -279,12 +280,10 @@ function measure(w, h) {
         if (wide) check(w + ': COME on the card (build 2026-11-11r; the owner, playtesting: "I wasn\'t able to retrieve my team that was holding a position"): the squad told to HOLD, with the card over the orders, a tap on the card\'s COME brings every one of them back', () => {
             same(r.come.card, true, 'the card is up'); ok(r.come.held >= 1, 'nobody holding first (HOLD holds the room each is in): ' + r.come.held); same(r.come.still, 0, 'still holding after COME'); same(r.come.back, r.come.n, 'all following after COME');
         });
-        if (wide) check(w + ': then (build 2026-11-11o; the owner: "Build 1 with 4\'s ATTACK drawn out"): the full art (the creature drawn large on a clear ground, 300 px), ALL and RUN cards tucked under the creature\'s card with their ends showing at its side, ATTACK a card drawn out over it with its count on a badge (the button still reads ATTACK · 3)', () => {
-            same(r.look.full, 300, 'the big portrait'); same(r.look.order, 'true,true,true', 'under it, showing at its side, over it'); same(r.look.badge, ' · 3', 'the badge'); same(r.card.go, 'ATTACK · 3', 'what the button says');
+        if (wide) check(w + ': then (build 2026-11-11o; the owner: "Build 1 with 4\'s ATTACK drawn out"): ALL and RUN cards tucked under the creature\'s card with their ends showing at its side, ATTACK a card drawn out over it with its count on a badge (the button still reads ATTACK · 3)', () => {
+            same(r.look.order, 'true,true,true', 'under it, showing at its side, over it'); same(r.look.badge, ' · 3', 'the badge'); same(r.card.go, 'ATTACK · 3', 'what the button says');
         });
-        check(w + ': the card carries its race\'s emblem before its name and, under its numbers, its race\'s row (a beetle: WEAK CRUSH QUAKE PIERCE, RESISTS SLASH SHOT, as docs/COMBAT.md §7.3), inside the card (the following update\'s Part 2: tests/speciesart.js has the rest)', () => {
-            same(r.card.emb, 'mt-foe-name cae-beetle', 'the name\'s emblem'); same(r.card.row, 'WEAKCRUSHQUAKEPIERCERESISTSSLASHSHOT', 'the row'); same(r.card.rowIn, true, 'the row runs out of the card');
-        });
+        // (the card carried its race's emblem and its race's row, docs/COMBAT.md §7.3, till the creatures went, 2026-12-11: a robot's form has no race)
         check(w + ': it is kept, not rebuilt: it does not pop up again when the tool re-renders, and its health bar and numbers (and colour: green, yellow, red) follow the creature', () => {
             same(r.stable.pop, false, 'popped up again'); same(r.hurt.kept, true, 'the card was rebuilt for a health change'); same(r.hurt.hp, '40%', 'bar'); same(r.hurt.cls, 'mid', 'yellow'); ok(/^HP 40\/100/.test(r.hurt.num), 'num ' + r.hurt.num); same(r.low.hp, '15%', 'low bar'); same(r.low.cls, 'low', 'red');
         });

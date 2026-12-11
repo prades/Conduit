@@ -118,7 +118,7 @@ function partyFlyMoveTap(tile) {
 // the one it has lit. A clone has none (as in the roster).
 function _sfStanceDraw(E, f) {
     const box = E.root.querySelector ? E.root.querySelector(".sf-stance") : null; if (!box) return;
-    const list = typeof PLAY_STYLES !== "undefined" && !f.isClone ? PLAY_STYLES : [], cur = f.playStyle || "balanced", sig = list.map(p => p.id).join() + "|" + cur;
+    const list = typeof PLAY_STYLES !== "undefined" ? PLAY_STYLES : [], cur = f.playStyle || "balanced", sig = list.map(p => p.id).join() + "|" + cur;
     if (box._sig === sig) return; box._sig = sig; box.textContent = ""; if (box.style) box.style.display = list.length ? "" : "none"; if (!list.length) return;
     const hd = document.createElement("div"); hd.className = "sf-mv-hd"; hd.textContent = "STANCE"; box.appendChild(hd);
     const row = document.createElement("div"); row.className = "sf-strow"; box.appendChild(row);
@@ -137,7 +137,7 @@ function _sfSwapDraw(E, f) {
 // is empty), with the card's rarity chip; its list, when it is open, is EMPTY and then every card the hand holds, the ones that do not fit this follower disabled and saying why, the one worn lit. Redrawn only when any of it changes.
 function _sfCardsDraw(E, f) {
     const box = E.cards; if (!box) return;
-    const can = !!f && f.isFollower === true && !f.isClone && typeof equipSlots === "function" && typeof EQUIP !== "undefined";
+    const can = !!f && f.isFollower === true && typeof equipSlots === "function" && typeof EQUIP !== "undefined";
     const sig = can ? [typeof equipSig === "function" ? equipSig(f) : "", _sfDD, f.uid || f.id || ""].join("|") : "";
     if (sig === E.cardSig) return;
     E.cardSig = sig; box.textContent = ""; if (box.style) box.style.display = can ? "" : "none"; if (!can) return;
@@ -298,25 +298,24 @@ function partyFlyRender(force) {
     const has = u => typeof partySquadHas === "function" ? partySquadHas(u) : partyIsMember(u);
     if (_sfAway && !(typeof ccSelectionList === "function" && ccSelectionList().some(has))) _sfAway = false;   // (nobody picked now: the next one picked opens their card)
     const root = partyFlyEl(); if (!root) return;
-    const f = partyFlySubject(), bar = typeof _sbEls !== "undefined" ? _sbEls : null, slot = f && bar ? (f.isClone ? bar.clone || null : f.partySlot !== undefined ? bar.slots[f.partySlot] : null) : null;   // (the clone's card is its own: js/party.js _partyCloneCard)
+    const f = partyFlySubject(), bar = typeof _sbEls !== "undefined" ? _sbEls : null, slot = f && bar ? (f.partySlot !== undefined ? bar.slots[f.partySlot] : null) : null;   // (the clone's card is its own: js/party.js _partyCloneCard)
     if (!f || !slot) { if (_sfEls) { _sfEls.subject = null; _sfEls.cardSig = ""; } _sfDD = null; if (root.classList) root.classList.remove("on"); _sfCorner(false); _sfSig = ""; return; }
     const E = partyFlyBuild(root); if (E.subject !== f) { _sfDD = null; E.cardSig = ""; E.moveSig = ""; E.enSig = ""; E.enPrev = null; E.thumbKey = null; } E.subject = f;   // (another member's card, or the card opened again: its own slots, no list open, no flash)
-    const clone = !!f.isClone, def = !clone && typeof ELEMENTS !== "undefined" ? ELEMENTS.find(e => e.id === f.element) : null, col = clone ? (typeof PARTY_CLONE_COL !== "undefined" ? PARTY_CLONE_COL : "#c06bff") : def ? def.color : "#19e6c1", st = typeof unitStatus === "function" ? unitStatus(f) : null;
+    const def = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(e => e.id === f.element) : null, col = def ? def.color : "#19e6c1", st = typeof unitStatus === "function" ? unitStatus(f) : null;
     if (E.card && E.card.style && typeof E.card.style.setProperty === "function") E.card.style.setProperty("--c", col);
-    if (typeof cardArtUnitClass === "function") cardArtMark(E.card, clone ? "" : cardArtUnitClass(f));   // its backdrop (js/cardart.js); a clone has no element or class to show
+    if (typeof cardArtUnitClass === "function") cardArtMark(E.card, cardArtUnitClass(f));   // its backdrop (js/cardart.js); a clone has no element or class to show
     const role = ({ brawler: "BRAWL", sniper: "MAGE", camper: "TECH" })[f.role === "hybrid" ? "brawler" : f.role] || "BRAWL", style = f.playStyle === "defensive" ? "CAUT" : f.playStyle === "aggressive" ? "RECK" : f.playStyle === "tank" ? "TANK" : "BAL";
     const roleName = ({ brawler: "BRAWLER", sniper: "MAGE", camper: "TECHNICIAN" })[f.role === "hybrid" ? "brawler" : f.role] || "BRAWLER";
     const hp = Math.max(0, Math.round(f.health || 0)), mx = Math.max(1, Math.round(f.maxHealth || 1)), frac = Math.max(0, Math.min(1, hp / mx));
     _sfSet(E.name, "textContent", typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "FOLLOWER");
-    _sfSet(E.sub, "textContent", clone ? (typeof speciesLabel === "function" ? speciesLabel(f.speciesName) : String(f.speciesName || "").toUpperCase()) + " " + String(f.className || "scout").toUpperCase() + " · LV " + (f.level || 1) + " · THE MUTATOR'S CLONE"
-                                        : (def ? def.label.toUpperCase() : "") + " · LV " + (f.level || 1) + " · " + roleName + (f.evolved ? " · EVOLVED" : ""));
-    const tagList = clone ? [st ? st.text : "FOLLOWING", "CLONE", "SQUAD"] : [st ? st.text : "FOLLOWING", role, style, "SQUAD"], tags = tagList.join("|"), tcol = st ? st.col : "#19e6c1";
+    _sfSet(E.sub, "textContent", (def ? def.label.toUpperCase() : "") + " · LV " + (f.level || 1) + " · " + roleName + (f.evolved ? " · EVOLVED" : ""));
+    const tagList = [st ? st.text : "FOLLOWING", role, style, "SQUAD"], tags = tagList.join("|"), tcol = st ? st.col : "#19e6c1";
     if (_sfSig !== tags + "|" + tcol || force) {
         _sfSig = tags + "|" + tcol; E.tags.innerHTML = "";
         const mk = (cls, txt) => { const s = document.createElement("span"); s.className = cls; s.textContent = txt; return s; };
         const a = mk("sf-tag", tagList[0]); if (a.style) a.style.background = tcol; E.tags.appendChild(a); for (const t of tagList.slice(1)) E.tags.appendChild(mk("sf-rt", t));
     }
-    { const dm = E.root.querySelector ? E.root.querySelector(".sf-dismiss") : null; if (dm && dm.style) { const v = clone ? "none" : ""; if (dm.style.display !== v) dm.style.display = v; } }   // (a clone is not dismissed from the squad: it is released at the Clone Bay)
+    { const dm = E.root.querySelector ? E.root.querySelector(".sf-dismiss") : null; if (dm && dm.style) { const v = ""; if (dm.style.display !== v) dm.style.display = v; } }   // (a clone is not dismissed from the squad: it is released at the Clone Bay)
     const w = Math.round(frac * 100) + "%", cls = frac > 0.5 ? "" : frac > 0.25 ? "mid" : "low";
     if (E.hp) { if (E.hp.style && E.hp.style.width !== w) E.hp.style.width = w; _sfSet(E.hp, "className", cls); }
     { const p = typeof xpProgress === "function" ? xpProgress(f) : null;   // its XP: how far through its level, and (until it evolves) how far from evolving (js/levels.js)
@@ -330,9 +329,9 @@ function partyFlyRender(force) {
     _sfMovesDraw(E, f);   // its ATTACK, every choice a button
     _sfCardsDraw(E, f);   // its two equip card slots
     _sfSwapDraw(E, f);    // GRAVITY ENGINEER's SWAP, while that role is awake
-    const ed = !clone && f.evolved && typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[f.evolved] : null, ready = !ed || (typeof _evoImg === "function" && !!_evoImg(ed));   // (its form's sheet not here yet: drawn again when it is)
-    const key = clone ? "clone|" + f.speciesName + "|" + f.className : f.evolved + "|" + f.element + "|" + (f.id || "") + "|" + ready;
-    if (E.thumbKey !== key && E.thumb) { if (clone && typeof partyCloneThumb === "function") { E.thumbKey = key; partyCloneThumb(E.thumb, f); } else if (typeof _ccThumb === "function") { E.thumbKey = key; _ccThumb(E.thumb, f); } }
+    const ed = f.evolved && typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[f.evolved] : null, ready = !ed || (typeof _evoImg === "function" && !!_evoImg(ed));   // (its form's sheet not here yet: drawn again when it is)
+    const key = f.evolved + "|" + f.element + "|" + (f.id || "") + "|" + ready;
+    if (E.thumbKey !== key && E.thumb) { if (typeof _ccThumb === "function") { E.thumbKey = key; _ccThumb(E.thumb, f); } }
     // IN THE SQUAD'S CORNER (since build 2026-11-10c; it stood beside the stack, over the world): the strip, the tool's orders and the dock give way to it (game.html body.flyOpen) and it stands where they stood,
     // its left on the orders' and its foot on theirs, as wide as game.html lets it (--sf-w: the landscape card, build 2026-11-12g). Since build 2026-11-12g CARDS, the PACK and the enemy card give way too (the
     // owner: "Keep it down low at the bottom of the screen"), so it stays at the foot; it keeps clear of THE CORE and of QUESTS and the Crystal's words at the top left (its tab still on the screen).

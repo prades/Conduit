@@ -6,13 +6,14 @@
 // handles the specimen's containment capsule and transports it to the Resurrection Zone. 6. The capsule can then be used at the Resurrection Zone to restore the specimen."
 // "The main character handles the capsule; do not make the Ice Mage carry it." "Preserve the distinction between recovering a body and completing its resurrection." "Do not invent additional recovery
 // rules or penalties without approval."
-//   THE BODIES       the Mutator's clone leaves one when it falls (js/mutator.js cloneFallen); so does a FOLLOWER THAT FALLS FOR GOOD (its HP stat ran out: js/game.js would otherwise lose it). A follower that
+//   THE BODIES       a FOLLOWER THAT FALLS FOR GOOD leaves one (the Mutator's clone did too, till the clones went on 2026-12-11; OPEN, docs/OPEN-QUESTIONS.md: no follower falls for good since 2026-11-01,
+//                    so nothing leaves a body now) (its HP stat ran out: js/game.js would otherwise lose it). A follower that
 //                    falls and comes back at the Crystal, as followers do, leaves none: it needs nothing.
 //   PRESERVE         the body's long-press ring (js/draw.js), RIGHT. The player must be near it (they walk there first). The nearest ICE MAGE (a follower of yours: ice, a mage; the show room's egg is one)
 //                    within SPECIMEN.mage.range walks to the body and freezes it (a beam of ice, a ring filling round the body: SPECIMEN.freeze.frames). With none, the ring says so and nothing happens.
 //   THE CAPSULE      the frozen body is a containment capsule on the floor. The PLAYER picks it up (walking over it, as with a supply case) and it goes in the pack (ITEMS.specimen_capsule). The Ice Mage only freezes.
 //   THE RESURRECTION ZONE   the Crystal, where the fallen have always come back (js/game.js's respawn queue). With a capsule in the pack its ring lights up; standing in it, the plate (tap it, or E) restores
-//                    the specimen AS IT WAS: the clone with its level, upgrades and what it cost (as the Mutator's clone again), the follower with its record. Carrying the capsule restores nothing.
+//                    the specimen AS IT WAS: the follower with its record. Carrying the capsule restores nothing.
 // Every number is a knob (SPECIMEN): none is a decision.
 const SPECIMEN = {
     mage:    { element: "ice", role: "sniper", range: 14 },   // who freezes a body: a follower of yours of this element and role (an ICE MAGE), within `range` tiles of it
@@ -21,7 +22,7 @@ const SPECIMEN = {
     zone:    { radius: 2.6 },                                  // the RESURRECTION ZONE: within this many tiles of the Crystal
 };
 
-let specimenCarried = [];   // the capsules in the pack, in the order they were taken (each the specimen it holds: { kind, sp, cls, level, xp, upgrades, invested } or { kind: "follower", rec })
+let specimenCarried = [];   // the capsules in the pack, in the order they were taken (each the specimen it holds: { kind: "follower", rec, level })
 let _pres = null;           // the preservation under way: { body, mage, phase: "walk" | "cast", t, setAt }
 function _spFrame() { return typeof frame !== "undefined" ? frame : 0; }
 function _spSay(text, col, big) { if (typeof floatingTexts !== "undefined" && typeof canvas !== "undefined") floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80, text, color: col || "#aeeaff", life: big ? 200 : 120, vy: -0.2, size: big ? 15 : 13 }); }
@@ -30,12 +31,11 @@ function specimenReset() { specimenCarried = []; _pres = null; }
 // ── who it is ──
 function specimenName(b) {
     if (!b) return "SPECIMEN";
-    if (b.kind === "follower") { const r = b.rec || {}; return r.evolved && typeof EVOLUTIONS !== "undefined" && EVOLUTIONS[r.evolved] ? EVOLUTIONS[r.evolved].name : ((typeof elementWord === "function" ? elementWord(r.element) : String(r.element || "").toUpperCase()) + " " + (typeof roleLabel === "function" ? roleLabel(r.role) : String(r.role || "").toUpperCase())).trim(); }
-    return String(b.sp || "").toUpperCase() + " " + String(b.cls || "").toUpperCase() + " CLONE";
+    { const r = b.rec || {}; return r.evolved && typeof EVOLUTIONS !== "undefined" && EVOLUTIONS[r.evolved] ? EVOLUTIONS[r.evolved].name : ((typeof elementWord === "function" ? elementWord(r.element) : String(r.element || "").toUpperCase()) + " " + (typeof roleLabel === "function" ? roleLabel(r.role) : String(r.role || "").toUpperCase())).trim(); }
 }
 // an ICE MAGE: a live follower of yours of the element and role (an evolved form counts by its form's: EVOLUTIONS[id].element and .role)
 function specimenIsMage(f) {
-    if (!f || f.dead || f.team !== "green" || f.isFollower !== true || f.isClone || f.returningToCrystal) return false;
+    if (!f || f.dead || f.team !== "green" || f.isFollower !== true || f.returningToCrystal) return false;
     const evo = f.evolved && typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[f.evolved] : null, el = evo && evo.element ? evo.element : f.element, role = evo && evo.role ? evo.role : f.role;
     return el === SPECIMEN.mage.element && role === SPECIMEN.mage.role;
 }
@@ -48,29 +48,29 @@ function specimenMage(b) {
 
 // ── a follower that falls for good leaves its body (js/game.js, the death sweep: its HP stat has run out) ──
 function specimenFollowerFell(a) {
-    if (!a || typeof cloneBodies === "undefined") return null;
+    if (!a || typeof fallenBodies === "undefined") return null;
     const rec = typeof followerRecord === "function" ? followerRecord(a) : { element: a.element, role: a.role, level: a.level };
     delete rec.cards; delete rec.special; if (typeof equipClear === "function") equipClear(a);   // it fell for good: its equip cards are back, and the body, preserved and restored later, has empty slots (js/cards.js)
     const b = { id: ++_bodyN, kind: "follower", rec, actor: a, x: a.x, y: a.y, dirX: a.dirX || 1, dirY: a.dirY || 0, t0: _spFrame(), level: a.level };
-    cloneBodies.push(b);
+    fallenBodies.push(b);
     _spSay(specimenName(b) + " HAS FALLEN FOR GOOD — AN ICE MAGE CAN PRESERVE ITS BODY", "#aeeaff", true);
     return b;
 }
 
 // ── the ring (js/mutator.js mutatorBodyRing asks): PRESERVE on the right; a frozen body is a capsule, with no orders (it is taken by walking over it) ──
-function cloneBodyRingMore(b, ring) {
-    if (b.kind === "follower") { ring.up = null; ring.caption = specimenName(b) + " · FALLEN FOR GOOD · LV " + (b.level || "?"); }
+function fallenBodyRingMore(b, ring) {
+    ring.up = null; ring.caption = specimenName(b) + " · FALLEN FOR GOOD · LV " + (b.level || "?");
     if (b.frozen) { ring.up = null; ring.right = null; ring.caption = "SPECIMEN CAPSULE · " + specimenName(b) + " · WALK OVER IT TO TAKE IT"; return ring; }
     const m = specimenMage(b);
     ring.right = { label: m ? "PRESERVE" : "PRESERVE · NO ICE MAGE", act: "preserve_body" };
     return ring;
 }
 // a body's order (js/commands.js; js/mutator.js mutatorBodiesTick when the player arrives at it)
-function cloneBodyAct(b, act) {
-    if (act !== "preserve" || !b || !cloneBodies.includes(b)) return false;
+function fallenBodyAct(b, act) {
+    if (act !== "preserve" || !b || !fallenBodies.includes(b)) return false;
     if (b.frozen) { _spSay("IT IS PRESERVED — WALK OVER THE CAPSULE TO TAKE IT"); return false; }
     if (_pres && _pres.body === b) return true;
-    if (!cloneBodyNear(b)) { cloneBodyWalk(b, "preserve"); return null; }   // "the player approaches the body"
+    if (!fallenBodyNear(b)) { fallenBodyWalk(b, "preserve"); return null; }   // "the player approaches the body"
     const m = specimenMage(b);
     if (!m) { _spSay("AN ICE MAGE IS NEEDED TO PRESERVE IT: A FOLLOWER OF ICE THAT IS A MAGE, WITHIN " + SPECIMEN.mage.range + " TILES", "#ff9c8a", true); return false; }
     _pres = { body: b, mage: m, phase: "walk", t: 0, setAt: -1e9 };
@@ -86,12 +86,12 @@ function _presStop(say) {
 
 // ── each step (js/game.js) ──
 function specimenTick() {
-    if (typeof cloneBodies === "undefined") return;
+    if (typeof fallenBodies === "undefined") return;
     const f = _spFrame(), P = _pres;
     // THE FREEZING: the Ice Mage walks to the body, then works at it; it stops if the mage or the body is gone
     if (P) {
         const b = P.body, m = P.mage;
-        if (!cloneBodies.includes(b) || b.frozen) _presStop(null);
+        if (!fallenBodies.includes(b) || b.frozen) _presStop(null);
         else if (!m || m.dead || !specimenIsMage(m)) _presStop("THE ICE MAGE IS GONE — THE BODY WAS NOT PRESERVED");
         else {
             const d = Math.hypot(m.x - b.x, m.y - b.y);
@@ -109,17 +109,17 @@ function specimenTick() {
         }
     }
     // THE CAPSULE: the player takes it by walking over it (the Ice Mage never does)
-    for (const b of cloneBodies) {
+    for (const b of fallenBodies) {
         if (!b.frozen || Math.hypot(b.x - player.x, b.y - player.y) > SPECIMEN.capsule.pick) continue;
         if (typeof invRoom === "function" && invRoom(SPECIMEN.capsule.item) <= 0) { if (!b._fullSaid || f - b._fullSaid > 240) { b._fullSaid = f; _spSay("NO ROOM IN YOUR PACK FOR ANOTHER CAPSULE", "#ff9c8a"); } continue; }
         if (typeof invAdd === "function") invAdd(SPECIMEN.capsule.item, 1);
-        specimenCarried.push(_spRecord(b)); cloneBodies = cloneBodies.filter(x => x !== b);
+        specimenCarried.push(_spRecord(b)); fallenBodies = fallenBodies.filter(x => x !== b);
         _spSay("SPECIMEN CAPSULE TAKEN: " + specimenName(b) + " — TO THE RESURRECTION ZONE (THE CRYSTAL)", "#aeeaff", true);
         break;
     }
 }
 // what a capsule holds: the body's specimen, as it was
-function _spRecord(b) { return b.kind === "follower" ? { kind: "follower", rec: b.rec, level: b.level } : { kind: "clone", sp: b.sp, cls: b.cls, level: b.level, xp: b.xp, upgrades: Object.assign({}, b.upgrades || {}), invested: b.invested || 0 }; }
+function _spRecord(b) { return { kind: "follower", rec: b.rec, level: b.level }; }
 
 // ── THE RESURRECTION ZONE: the Crystal ──
 function specimenInZone() { return typeof crystal !== "undefined" && crystal && Math.hypot(player.x - crystal.x, player.y - crystal.y) <= SPECIMEN.zone.radius; }
@@ -129,17 +129,13 @@ function specimenRestore() {
     if (!specimenCarried.length) { _spSay("NO SPECIMEN CAPSULE IN YOUR PACK", "#ff9c8a"); return null; }
     if (!specimenInZone()) { _spSay("TAKE IT TO THE RESURRECTION ZONE: THE CRYSTAL", "#ff9c8a"); return null; }
     const s = specimenCarried[0]; let u = null;
-    if (s.kind === "clone") {
-        if (typeof cloneLiveCount === "function" && typeof cloneCap === "function" && cloneLiveCount() >= cloneCap()) { _spSay("ONE CLONE AT A TIME — RELEASE YOURS FIRST (THE CAPSULE IS KEPT)", "#ff9c8a", true); return null; }
-        u = typeof makeClone === "function" ? makeClone(s.sp, s.cls, crystal.x + 0.8, crystal.y + 0.8, "hunt", { level: s.level, xp: s.xp }) : null;
-        if (u && typeof mutatorCloneRestore === "function") mutatorCloneRestore(u, { pr: 1, up: s.upgrades, inv: s.invested });
-    } else if (s.kind === "follower" && typeof spawnFollowerFromSave === "function") {
+    if (s.kind === "follower" && typeof spawnFollowerFromSave === "function") {
         u = spawnFollowerFromSave(s.rec); u.returningToCrystal = false; u.health = u.maxHealth;
     }
     if (!u) return null;
     specimenCarried.shift(); if (typeof invRemove === "function") invRemove(SPECIMEN.capsule.item, 1);
     if (typeof elementEffects !== "undefined") elementEffects.push({ type: "impact", x: crystal.x, y: crystal.y, color: "#aeeaff", radius: 1.6, life: 40 });
-    _spSay("THE SPECIMEN IS RESTORED: " + (s.kind === "follower" ? specimenName({ kind: "follower", rec: s.rec }) : specimenName(s)), "#9dffb6", true);
+    _spSay("THE SPECIMEN IS RESTORED: " + specimenName({ kind: "follower", rec: s.rec }), "#9dffb6", true);
     return u;
 }
 // the pack's USE of a capsule (js/inventory.js)
@@ -147,7 +143,7 @@ function specimenUseItem() { const u = specimenRestore(); return u ? { ok: true,
 
 // ── drawing: a frozen body is a capsule; the Ice Mage's beam while it works; the zone's ring and its plate ──
 function _spScr(x, y) { return [isoSX(x, y) + canvas.width / 2, isoSY(x, y) + canvas.height / 2 - (typeof facilityLiftRel === "function" ? facilityLiftRel(x, y) : 0)]; }
-// the capsule over a frozen body (js/mutator.js drawCloneBody calls this after the body)
+// the capsule over a frozen body (js/mutator.js drawFallenBody calls this after the body)
 function drawSpecimenCapsule(b, px, py) {
     const f = _spFrame(), w = 46, h = 64, x = px - w / 2, y = py - h + 8, pul = 0.6 + 0.4 * Math.sin(f * 0.07 + b.id);
     ctx.save();
@@ -183,7 +179,7 @@ function drawSpecimenOverlay() {
         ctx.restore();
         ctx.globalAlpha = 0.9; ctx.font = "bold 11px monospace"; ctx.textAlign = "center"; ctx.fillStyle = "#aeeaff"; ctx.fillText("RESURRECTION ZONE", cx, cy + TILE_H + SPECIMEN.zone.radius * TILE_H + 22);
         ctx.globalAlpha = 1;
-        if (specimenInZone() && typeof uiButton === "function") { const r = _spPlate(); uiButton(r, "RESTORE: " + (specimenCarried[0].kind === "follower" ? specimenName({ kind: "follower", rec: specimenCarried[0].rec }) : specimenName(specimenCarried[0])), "#aeeaff", false, 15, "TAP OR PRESS E · " + specimenCarried.length + " CAPSULE" + (specimenCarried.length > 1 ? "S" : "")); }
+        if (specimenInZone() && typeof uiButton === "function") { const r = _spPlate(); uiButton(r, "RESTORE: " + specimenName({ kind: "follower", rec: specimenCarried[0].rec }), "#aeeaff", false, 15, "TAP OR PRESS E · " + specimenCarried.length + " CAPSULE" + (specimenCarried.length > 1 ? "S" : "")); }
     }
     ctx.restore();
 }
@@ -200,7 +196,7 @@ try { if (typeof window !== "undefined" && window.addEventListener) window.addEv
 // ── saving (js/facilitysave.js) ──
 function specimenSnapshot() { return specimenCarried.map(s => Object.assign({}, s)); }
 function specimenApply(list) {
-    specimenCarried = Array.isArray(list) ? list.filter(s => s && (s.kind === "follower" ? s.rec : typeof SPECIES !== "undefined" && SPECIES[s.sp])).map(s => Object.assign({}, s)) : [];
+    specimenCarried = Array.isArray(list) ? list.filter(s => s && s.kind === "follower" && s.rec && typeof s.rec === "object").map(s => Object.assign({}, s)) : [];
     if (typeof playerInv !== "undefined") { if (specimenCarried.length) playerInv[SPECIMEN.capsule.item] = specimenCarried.length; else delete playerInv[SPECIMEN.capsule.item]; }   // (the pack's count is the capsules')
     return specimenCarried.length;
 }

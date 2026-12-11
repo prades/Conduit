@@ -783,7 +783,6 @@ function _fpWallPlace(F) {
         const a = r.a, b = r.b, end = a[0] + a[1] > b[0] + b[1] ? a : b;
         items.push({ type: "fp", fp: "wdecor", room: r.room, kind: "rubble", rubble: r.id, x: r.at[0], y: r.at[1], a, b, id: r.id, base: facilityRoomHeight(r.room, F) * FP_ELEV_PX, depth: end[0] + end[1] + 0.03, seed: _fpHash(Math.round(r.at[0] * 4), Math.round(r.at[1] * 4)) });
     }
-    if (typeof nestWaysItems === "function") for (const it of nestWaysItems(F)) items.push(it);   // the Nest's cracked wall and resin seal (js/nestways.js)
     return items;
 }
 const FP_HIGH_DECOR = new Set(["pipe", "wall_light", "exit_sign", "banner", "bulbs", "cable_run", "chain", "ooze_drip", "crack", "window_blind", "lamp", "clock", "vent"]);   // the kinds that hang near the top of the wall: they rise with it

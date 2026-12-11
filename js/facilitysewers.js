@@ -370,7 +370,7 @@ for (const k of ["outfall", "collapse", "sealed_hatch"]) FP_WALL_KINDS[k] = FP_S
 let _fpNestToneF = -1, _fpNestToneV = null;
 function _fpNestTone(f) {
     if (_fpNestToneF === f && _fpNestToneV) return _fpNestToneV;
-    const s = typeof nestState === "function" ? nestState() : "infested"; _fpNestToneF = f;
+    const s = "infested"; _fpNestToneF = f;   // (the Nest's state was js/population.js nestState: gone with the creatures on 2026-12-11)
     return (_fpNestToneV = s === "stirred" ? { g: 1, p: 0.11, s } : s === "calmed" ? { g: 0.22, p: 0.02, s } : s === "cleared" ? { g: 0, p: 0, s } : { g: 0.8, p: 0.035, s });
 }
 // a small box on the floor: its top and the two faces the camera sees
@@ -508,7 +508,7 @@ function facilitySewerMeasures() {
     const sol = id => F.solids.find(s => s.id === id), walk = (x, y) => facilityFloorAt(x, y, F), riv = F.solids.filter(s => s.room === "sewers" && s.kind === "river");
     const w = sol("sewer_river_w"), cx = Math.round((w.bb[0] + w.bb[2]) / 2) + 2, run = (x, y, dy) => { let n = 0; while (n < 20 && walk(x, y + dy * n)) n++; return n; };
     const gateIn = (id, dy) => { const g = sol(id); if (!g) return 0; const gx0 = Math.ceil(g.bb[0]), gx1 = Math.floor(g.bb[2]), gy = dy < 0 ? Math.floor(g.bb[1]) : Math.ceil(g.bb[3]); let n = 0; for (let x = gx0; x <= gx1; x++) for (let k = 0; k < 6; k++) { if (!walk(x, gy + dy * k)) break; n++; } return n; };
-    const A = F.decor.find(d => d.kind === "area" && d.room === "sewers"), cm = typeof _fpComps === "function" ? _fpComps() : null, L = typeof bossLair === "function" ? bossLair(BOSS_ENCOUNTERS.sewer_cistern) : null, Lc = L && _fpNearestCell(L[0], L[1]);
+    const A = F.decor.find(d => d.kind === "area" && d.room === "sewers"), cm = typeof _fpComps === "function" ? _fpComps() : null, L = null, Lc = L && _fpNearestCell(L[0], L[1]);
     const nestCells = A ? [..._fp.cellsP.values()].filter(c => c[0] >= A.rect[0] && c[0] <= A.rect[2] && c[1] >= A.rect[1] && c[1] <= A.rect[3]) : [], dam = cm && Lc ? nestCells.filter(c => cm.get(c[0] + "," + c[1]) === cm.get(Lc[0] + "," + Lc[1])) : [];
     const wet = s => { let n = 0; if (s) for (let x = Math.ceil(s.bb[0]); x <= s.bb[2]; x++) for (let y = Math.ceil(s.bb[1]); y <= s.bb[3]; y++) if (facilityPointInPoly(x, y, s.poly)) n++; return n; };
     let far = 0; if (L) for (const c of dam) far = Math.max(far, Math.hypot(c[0] - L[0], c[1] - L[1]));
