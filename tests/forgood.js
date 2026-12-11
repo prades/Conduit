@@ -104,17 +104,6 @@ async function boot(search, store) {
     }
 
     group('3. THE CRYSTAL is safe, no raid comes, nothing hurts the cube, and there is no game over');
-    check('no creature\'s bite takes anything from the Crystal (crystalSafe); the 2D game\'s reaches 0', () => {
-        const r = NEW.J(`(function(){ __crystal(300); const p = __foe(crystal.x, crystal.y, { level: 30, exact: true }); p.spawnProtection = 0; let hit = 0; for (let i = 0; i < 400; i++) if (p.bite(crystal) === crystal) hit++; const o = { hit, h: crystal.health }; actors = actors.filter(a => a !== p); return o; })()`);
-        ok(r.hit > 0, 'no bite landed on it'); same(r.h, 300, 'the Crystal drained');
-        const o = OLD.J(`(function(){ __crystal(5); const p = __foe(crystal.x, crystal.y, { level: 30, exact: true }); for (let i = 0; i < 50; i++) p.bite(crystal); actors = actors.filter(a => a !== p); return crystal.health; })()`);
-        same(o, 0, 'the 2D game\'s Crystal');
-    });
-    check('no raid comes, the Sewers found or not, and none is ever armed; the 2D game\'s raids come as before', () => {
-        const r = NEW.J(`(function(){ _fp.raid = null; const Q = questState('purify'); const was = Q.discoveredAt; Q.discoveredAt = 10; frame = 5000; const o = { on: raidsOn() }; for (let i = 0; i < 3; i++) { raidTick(); frame += RAID.every; } raidTick(); o.armed = !!(_fp.raid && _fp.raid.nextAt !== null); o.raiders = raidRaiders().length; Q.discoveredAt = was; _fp.raid = null; return o; })()`);
-        same(r.on, false, 'raids on'); same(r.armed, false, 'a raid armed'); same(r.raiders, 0, 'raiders');
-        same(OLD.J(`(function(){ const Q = questState('purify'); const was = Q.discoveredAt; Q.discoveredAt = 10; const on = raidsOn(); Q.discoveredAt = was; return on; })()`), true, 'the 2D game\'s raids');
-    });
     check('nothing hurts the cube (hurtPlayer refused, since 2026-12-04); the 2D game\'s cube is hurt', () => {
         same(NEW.J(`(function(){ health = PLAYER_HITS; player.invuln = 0; const r = hurtPlayer(5, 0, null); const h = health; health = PLAYER_HITS; return r + ':' + (h === PLAYER_HITS); })()`), 'false:true', 'the new game\'s cube');
         same(OLD.J(`(function(){ health = PLAYER_HITS; player.invuln = 0; hurtPlayer(5, 0, null); const h = health; health = PLAYER_HITS; player.invuln = 0; return h < PLAYER_HITS; })()`), true, 'the 2D game\'s cube');
@@ -163,10 +152,10 @@ async function boot(search, store) {
             const g = followers.find(x => followerUid(x) === uid && !x.dead); o.after = g ? [g.health === g.maxHealth, partyMembers().indexOf(g) >= 0, !!g.fell, near <= 2.6].join() : 'none'; o.paid = draws.filter(k => k === 'follower').length; o.q = respawnQueue.length; crystalDraw = _cd; return o; })()`);
         same(r.held, 1, 'not held while the fight was near'); same(r.backEarly, false, 'back during the fight'); same(r.after, 'true,true,false,true', 'back: full health, in the squad, not waiting, beside you'); same(r.paid, 0, 'the Crystal paid'); same(r.q, 0, 'still queued');
     });
-    check('a fight is near (crystalFightNear) while an alarm is up, or a creature after someone (provoked, attacking or hunting) stands within the distance; not a wandering one, nor one beyond it', () => {
+    check('a fight is near (crystalFightNear) while an alarm is up (a creature after someone within the distance was one too, till the creatures went, 2026-12-11: a robot\'s form is not, whatever it is doing)', () => {
         const r = NEW.J(`(function(){ __squad(0); alertActive = false; const D = CRYSTAL_POWER.clear; const a = __ant(player.x + 3, player.y); const o = {}; o.wander = crystalFightNear(); a.provoked = true; a.state = 'attack'; o.attack = crystalFightNear(); a.provoked = false; a.state = 'hunt'; o.hunt = crystalFightNear();
             a.state = 'attack'; a.provoked = true; a.x = player.x + D + 1; o.far = crystalFightNear(); a.x = player.x + 3; a.dead = true; o.dead = crystalFightNear(); a.dead = false; a.state = 'wander'; a.provoked = false; alertActive = true; o.alarm = crystalFightNear(); alertActive = false; actors = actors.filter(x => x !== a); return [o.wander, o.attack, o.hunt, o.far, o.dead, o.alarm].join(); })()`);
-        same(r, 'false,true,true,false,false,true', 'wandering, attacking, hunting, beyond, dead, the alarm');
+        same(r, 'false,false,false,false,false,true', 'wandering, attacking, hunting, beyond, dead, the alarm');
     });
     check('a follower holding a room (posted) that falls is not held: its return as before', () => {
         same(NEW.J(`(function(){ const fs = __squad(1); const f = fs[0]; f.post = 'arena'; const uid = followerUid(f); f.health = 0; f.dead = true; _simStep(false); const e = respawnQueue.find(q => q.uid === uid) || respawnQueue[0]; const r = e ? !!e.rtHold + ':' + !!e.cbHold : 'none'; respawnQueue.length = 0; return r; })()`), 'false:false', 'a posted follower held');

@@ -66,9 +66,8 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(one('followers[0].role="camper";'), 'FOLLOWING', 'technician');
         same(one('followers[0].attackOrder = { target: { x: __O.x + 3, y: __O.y, dead: false }, until: frame + 100 };'), 'ATTACKING', 'an attack order');
     });
-    check('a unit with an enemy close says FIGHTING; a clone has a status like a follower', () => {
+    check('a unit with an enemy close says FIGHTING (a clone had a status like a follower, till the clones went, 2026-12-11)', () => {
         same(one('followers[0]._nearestEnemy = { x: followers[0].x + 2, y: followers[0].y, dead: false };'), 'FIGHTING', 'fighting');
-        same(J('(function(){ const c = makeClone("ant", "scout", __O.x + 2, __O.y); return unitStatus(c).text; })()'), 'FOLLOWING', 'a clone');
     });
     check('an enemy, the dead and the neutral have no status (only your own units)', () => { run('__fresh();'); same(run('unitStatus({ team: "red", isFollower: false })'), null, 'enemy'); run('followers[0].dead = true;'); same(run('unitStatus(followers[0])'), null, 'dead'); });
     check('the status colours are the game\'s palette (teal following, ice holding, red fighting)', () => { for (const [k, v] of Object.entries({ follow: '#19e6c1', hold: '#8fe3ff', fight: '#ff4a1c' })) same(run(`STATUS_COL.${k}`), v, k); });

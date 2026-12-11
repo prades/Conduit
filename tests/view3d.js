@@ -160,7 +160,7 @@ const ON = realPage('dev&engine=3d&oldsewers', RUN(SETUP + `var V = VIEW3D.view,
   // turns the room with it (the camera itself, while the game's drawing over it waits); let go, it settles on a quarter turn: the next one past VIEW3D_CAM.settle degrees, or flicked, else back.
   // Not a short drag, not up and down, not a press that is something's (here a creature's lock); two fingers only zoom (a pinch with a twist in it does not turn)
   var camAng = function () { var v = new THREE.Vector3(); V.camera.getWorldDirection(v); return Math.atan2(v.z, v.x) * 180 / Math.PI; };
-  var press = function (own) { isPressing = true; longHoldFired = false; touchMoved = false; commandMode = false; commandPendingTap = false; _gunPressed = false; _dlgPressed = false; _techAimPressed = false; _cloneDrag = null; _targetPressed = !!own; };
+  var press = function (own) { isPressing = true; longHoldFired = false; touchMoved = false; commandMode = false; commandPendingTap = false; _gunPressed = false; _dlgPressed = false; _techAimPressed = false; _targetPressed = !!own; };
   var sw = function (dx, dy, n, ms, own) { var a0 = camAng(), took = 0; press(own); _v3swipeDown(7, 500, 400, 1000);
     for (var i = 1; i <= n; i++) if (_v3swipeMove(7, 500 + dx * i / n, 400 + dy * i / n, 1000 + ms * i)) took++;
     if (!_v3swipe.on) isPressing = false; step(1);   // (a press the swipe did not take is let go before a frame: no hold from it)
@@ -187,8 +187,7 @@ const ON = realPage('dev&engine=3d&oldsewers', RUN(SETUP + `var V = VIEW3D.view,
   put(13, 19); step(2); actors = actors.filter(function (a) { return !(!!a && !!a.isRival); });
   var ant = __foe(11, 18, { level: 4, exact: true }); ant.x = 11; ant.y = 18; ant.update = function () {}; ant.spawnProtection = 0;
   var bee = __foe(11, 21, { level: 4, exact: true }); bee.x = 11; bee.y = 21; bee.update = function () {}; bee.spawnProtection = 0;
-  // YOUR CLONE (the owner, 2026-11-23: "C teal mint"): an ant scout clone, beside an enemy ant scout; its body the view's, tinted teal with teal eyes, the enemy's not
-  var cln = makeClone('ant', 'scout', 12, 19, 'wander', { level: 4, xp: 0 }); cln.update = function () {}; cln.spawnProtection = 0;
+  // (YOUR CLONE, tinted teal beside an enemy ant scout, went with the clones, 2026-12-11)
   var foeS = __foe(12, 20, { level: 4, exact: true }); foeS.x = 12; foeS.y = 20; foeS.update = function () {}; foeS.spawnProtection = 0;
   // a body's look: its armour's colours (each vertex's, averaged over the pose shown) and its eyes' colour (its glowing parts)
   var lookOf = function (u) { var h = V.bodyOf(u); if (!h) return null; var r = 0, g = 0, b = 0, n = 0, eyes = [];
@@ -198,7 +197,7 @@ const ON = realPage('dev&engine=3d&oldsewers', RUN(SETUP + `var V = VIEW3D.view,
   var evo = followers[1]; if (evo) { evo.evolved = 'jellyram'; evo._moltAt = -9999; }
   var seen2 = []; var keepDraw = drawNPC; drawNPC = function (a, px, py) { if (a === ant || a === followers[0]) seen2.push([a === ant ? 'ant' : 'egg', Math.round(py - ((a.x - player.visualX + (a.y - player.visualY)) * TILE_H + canvas.height / 2))]); return keepDraw.apply(this, arguments); };
   step(2); drawNPC = keepDraw;
-  out.clone = { has: V.has(cln), foeHas: V.has(foeS), mine: lookOf(cln), foe: lookOf(foeS), teal: '#' + new THREE.Color('#19e6c1').convertSRGBToLinear().getHexString() }; actors = actors.filter(function (a) { return a !== cln && a !== foeS; });
+actors = actors.filter(function (a) { return a !== foeS; });
   out.has = { cube: V.has(player), egg: V.has(followers[0]), evolved: evo ? V.has(evo) : null, ant: V.has(ant), beetle: V.has(bee) }; out.antTop = V.top(ant); out.drawnAt = seen2.slice(0, 2); out.feet = view3dFeet(); out.bodies = V.stats.bodies;
   // the doors, the light, the floor's marks, the items kept
   var door = V.world.doors.filter(function (q) { return q.id === 'door_crystal_hallway'; })[0], st = _fp.items.filter(function (i) { return i.fp === 'door' && i.id === 'door_crystal_hallway'; })[0].st;
@@ -300,13 +299,6 @@ else {
     check('THE BODIES: the cube, an egg, an evolved form and an ant are the view\'s; a beetle is the game\'s; what is drawn over a unit goes down with its body', () => {
         same(JSON.stringify(ON.has), JSON.stringify({ cube: true, egg: true, evolved: true, ant: true, beetle: false }), 'whose bodies'); same(ON.antTop, 28, 'a striker\'s bars, as the game\'s drawing has them (its width)');
         same(ON.feet, 30, 'the bodies\' offset'); ok(ON.drawnAt.length === 2 && ON.drawnAt.every(q => q[1] === 30), 'units drawn at ' + JSON.stringify(ON.drawnAt)); ok(ON.bodies >= 5, 'bodies in the picture: ' + ON.bodies);
-    });
-    check('YOUR CLONE (the owner, 2026-11-23, of the clone\'s mark: "C teal mint"): an ant scout clone is the view\'s body, a body of its own, its armour tinted teal and its eyes teal; an enemy ant scout beside it is the view\'s too, untinted, its eyes its own colour', () => {
-        const C = ON.clone; same(JSON.stringify([C.has, C.foeHas]), '[true,true]', 'both drawn by the view'); ok(C.mine && C.foe, 'bodies: ' + JSON.stringify(C));
-        same(C.mine.key, 'ant:scout:0.5:C', 'the clone\'s body, by its own key'); ok(C.foe.key && !/:C$/.test(C.foe.key), 'the enemy\'s body: ' + C.foe.key);
-        const [r, g, b] = C.mine.armour, [fr, fg, fb] = C.foe.armour; ok(g > r * 1.5 && b > r * 1.2, 'the clone\'s armour teal (green and blue over red): ' + JSON.stringify(C.mine.armour)); ok(fr > fg && fg > fb, 'the enemy\'s armour rust and sand (red over green over blue): ' + JSON.stringify(C.foe.armour));
-        const near = (a, b) => { const p = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)); const x = p(a), y = p(b); return x.every((v, i) => Math.abs(v - y[i]) <= 3); };
-        ok(C.mine.eyes.length === 1 && near(C.mine.eyes[0], C.teal), 'the clone\'s eyes teal (' + C.teal + '): ' + C.mine.eyes); ok(C.foe.eyes.length === 1 && !near(C.foe.eyes[0], C.teal), 'the enemy\'s eyes its own: ' + C.foe.eyes);
     });
     check('THE WORLD: a door as open as the game\'s; the room you are in at full light, one you are not in as dark as the game\'s lit room (the owner: "the facilities should be more lit up"; before, "Definitely liking the dark mode more"); a blackout darkens it; the floor\'s marks laid on; the items it does not build left to the game, in its rooms, but for the wall\'s things with no 3D model yet', () => {
         same(ON.doorShut, 0, 'the door shut'); same(ON.doorOpen, 1, 'the door open'); ok(Math.abs(ON.lightHere - ON.wantHere) < 0.006, 'the room you are in, at full light (' + ON.wantHere + '): ' + ON.lightHere); ok(Math.abs(ON.lightAway - ON.wantAway) < 0.006, 'a room you are not in, as dark as the game\'s lit room (' + ON.wantAway + '): ' + ON.lightAway); ok(ON.lightBlack > 0.3, 'the blackout, the chamber\'s darkest tile: ' + ON.lightBlack);
@@ -951,146 +943,8 @@ if (WTR !== null) {
 }
 
 
-group('STAGE 5, THE ENEMIES IN 3D (the owner, 2026-11-27: "Start enemy attacks"): the wild ants, worker, scout, striker and tank (the enemies the view has bodies for)');
-// Four enemy ants beside two followers in the Crystal Chamber (their own updates stopped, so each attack is only what the game's own function makes: js/predator.js _biteTick, js/abilities.js abilityTick).
-const ENM = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.attacks; gfxLow = false; _fp.gfxSaved = 'high'; put(13, 19); step(3);
-  var mk = function (ev, el, role, x, y) { spawnFollowerAtCrystal(el); var f = followers[followers.length - 1]; f.element = el; f.role = role; f.evolved = ev; f._moltAt = -9999; f.level = 20; _applyFollowerLevel(f, true);
-    f.x = x; f.y = y; f.returningToCrystal = false; f.update = function () {}; f.health = f.maxHealth = 1e6; f.attackCooldown = 1e6; return f; };
-  var mw = mk('maw', 'ice', 'brawler', 13.4, 19.5), tw = mk('shrub', 'blossom', 'sniper', 12.2, 18.4);
-  var ant = function (c) { var a = __foe(crystal.x, crystal.y, { exact: true }); a.health = a.maxHealth = 1e6; a.spawnProtection = 0; a.provoked = true; return a; };
-  var wk = ant('worker'), sc = ant('scout'), st2 = ant('striker'), tk = ant('tank'), ants = [wk, sc, st2, tk];
-  actors.forEach(function (u) { if (u !== player) u.update = function () {}; });
-  var home = function () { wk.x = 14.4; wk.y = 19.5; sc.x = 15.4; sc.y = 20.6; st2.x = 16.4; st2.y = 18.4; tk.x = 15.2; tk.y = 18.6; ants.forEach(function (a) { a.attackWindup = 0; a.attackAnim = 0; a.state = 'attack'; a.abilityPhase = 'charging'; a.abilityCharge = 0; a.leapLift = 0; a.health = a.maxHealth; a.dirX = -1; a.dirY = 0; });
-    mw.health = mw.maxHealth; tw.health = tw.maxHealth; };
-  home(); step(3); out.types = A.types(); out.bodies = ants.map(function (a) { return V.has(a); }); out.kids = ants.map(function (a) { return A.kid(a); });
-  var snap = function () { var keep = function (q) { var r = {}; Object.keys(q).forEach(function (k) { var v = q[k]; if (/^_(evo|hd)/.test(k)) return; if (v === null || typeof v !== 'object' && typeof v !== 'function') r[k] = v; }); return r; };
-    return JSON.stringify({ a: actors.map(keep), e: elementEffects.map(keep) }); };
-  var same = function () { var s1 = snap(); for (var i = 0; i < 4; i++) V.draw(null); return snap() === s1; };
-  var st = function () { return JSON.parse(JSON.stringify(A.stats)); }, peak = { beams: 0, smoke: 0, puff: 0, glint: 0, fire: 0, solids: 0, flats: 0, ribbons: 0 }, pk = function () { for (var k in peak) peak[k] = Math.max(peak[k], A.stats[k] || 0); };
-  var low = function (o) { gfxLow = true; V.draw(null); o.low = st(); gfxLow = false; V.draw(null); };
-  var col = function (type, c, r) { return elementEffects.filter(function (e) { return e.type === type && e.color === c && (r === undefined || Math.abs(e.radius - r) < 1e-6); }); }, R = out.r = {};
-  var run = function (a, fn, n) { for (var i = 0; i < n; i++) { fn(); if (V.dry) V.dry(i < n - 1); render(); } if (V.dry) V.dry(false); };
-  var rz = function (a) { var h = V.bodyOf(a); return h ? +h.rotation.z.toFixed(3) : null; };
-  // THE BITE (the worker's, on the Frost Maw): its rear-back, the landing (the snap, the cuts on the one hit); the same bite with no one in reach (the snap alone)
-  wk.update = function () { this._biteTick(mw); }; wk.attackCooldown = 0; var h0 = mw.health; run(wk, function () {}, 12); R.bite = { rear: rz(wk), wind: wk.attackWindup };
-  for (var i = 0; i < 12 && !(wk.attackAnim > 0); i++) step(1); R.bite.hurt = mw.health < h0; step(2); R.bite.st = st(); R.bite.lunge = rz(wk); R.bite.same = same(); pk(); low(R.bite); step(30);
-  wk.update = function () {}; home(); wk.x = 17.5; wk.y = 21.5; step(2); wk.update = function () { this._biteTick(mw); }; wk.attackCooldown = 0; for (var i = 0; i < 40 && !(wk.attackAnim > 0); i++) step(1); step(2); R.miss = { st: st() }; wk.update = function () {}; step(30); home(); step(2);
-  // GROUND SLAM (the tank, the Frost Maw within its trigger): its wind-up (its reach marked: the 2D's mark the view's), its flare, the slam's ring and its five puffs
-  tk.x = 14.3; tk.y = 19.4; tk.abilityCharge = 100; tk.update = function () { abilityTick(this); }; step(3); R.slam = { phase: tk.abilityPhase, mark: view3dOwnsFx(tk, 'abilityMark'), fl: col('impact', '#ffb347', 0.5).some(function (e) { return view3dOwnsFx(e); }) };
-  step(20); R.slam.rear = rz(tk); for (var i = 0; i < 40 && tk.abilityPhase === 'winding'; i++) step(1); var rg = col('ring', '#ffb347', ABILITY_DEFS.GROUND_SLAM.radius)[0], du = col('impact', '#c9a060', 0.7); step(5);
-  R.slam.ring = !!rg && view3dOwnsFx(rg); R.slam.dust = du.length; R.slam.dustOwned = du.filter(function (e) { return view3dOwnsFx(e); }).length; R.slam.st = st(); R.slam.same = same(); pk(); low(R.slam); tk.update = function () {}; step(40); elementEffects.length = 0; home(); step(2);
-  // LEAP STRIKE (the striker, at the Thornwhip, a Mage 2 to 4 tiles off): crouched with its landing marked, in the air, its landing (the game's impacts) and the cuts on the one it reached
-  st2.x = 15.3; st2.y = 18.4; st2.abilityCharge = 100; st2.update = function () { tw.x = 12.2; tw.y = 18.4; tw.kbVX = tw.kbVY = 0; abilityTick(this); };   /* (the Thornwhip held where it stands: it was moved off, and missed) */ step(3); R.leap = { phase: st2.abilityPhase, target: st2.strikeTarget === tw, mark: view3dOwnsFx(st2, 'abilityMark') }; step(16); R.leap.crouch = rz(st2);
-  for (var i = 0; i < 30 && st2.abilityPhase !== 'active'; i++) step(1); step(8); R.leap.air = { lift: st2.leapLift, st: st() }; var h1 = tw.health; for (var i = 0; i < 30 && st2.abilityPhase === 'active'; i++) step(1); var ld = col('impact', '#ff6a4a', 0.45); step(3);
-  R.leap.hurt = tw.health < h1; R.leap.d = +Math.hypot(st2.x - tw.x, st2.y - tw.y).toFixed(2); R.leap.to = [+st2.leapToX.toFixed(2), +st2.leapToY.toFixed(2)]; R.leap.land = ld.length; R.leap.landOwned = ld.filter(function (e) { return view3dOwnsFx(e); }).length; R.leap.st = st(); R.leap.same = same(); pk(); low(R.leap); st2.update = function () {}; step(30); elementEffects.length = 0; home(); step(2);
-  // CALL FOR BACKUP (the scout, under half its health): its calling, its flare, the two that answer coming up (the game's impacts at each)
-  sc.health = sc.maxHealth * 0.3; sc.abilityCharge = 100; sc.update = function () { abilityTick(this); }; var na = actors.length; step(3); R.call = { phase: sc.abilityPhase, fl: col('impact', '#ffb347', 0.5).some(function (e) { return view3dOwnsFx(e); }) }; step(12); R.call.rear = rz(sc); R.call.st0 = st();
-  for (var i = 0; i < 30 && sc.abilityPhase === 'winding'; i++) step(1); var ri = col('impact', '#ffb347', 0.4); step(3); R.call.came = actors.length - na; R.call.rise = ri.length; R.call.riseOwned = ri.filter(function (e) { return view3dOwnsFx(e); }).length; R.call.st = st(); R.call.same = same(); pk(); low(R.call);
-  sc.update = function () {}; actors.forEach(function (u) { if (u.backup) { u.update = function () {}; u.dead = true; } }); step(30); elementEffects.length = 0; home(); step(2);
-  out.peak = peak; out.cap = A.CAP;
-  // A CLONE (one of yours) is no enemy here: its kind is none, and the view draws its attacks as before
-  var cl = __foe(crystal.x, crystal.y, { exact: true }); cl.isClone = true; cl.team = 'green'; out.clone = A.kid(cl); cl.dead = true;   /* (a clone is drawn by its own entry: below, YOUR ANT CLONES IN 3D) */
-  // A FAULT: the tank's entry made to fail: its slam is the game's 2D drawing again, the view and the other ants go on
-  tk.x = 14.3; tk.y = 19.4; tk.abilityCharge = 100; tk.update = function () { abilityTick(this); }; for (var i = 0; i < 60 && tk.abilityPhase !== 'charging' || i < 3; i++) step(1); var rg2 = col('ring', '#ffb347', ABILITY_DEFS.GROUND_SLAM.radius)[0]; A.breakFor('ant_tank'); step(2);
-  out.fault = { bad: A.bad(), owned: !!rg2 && view3dOwnsFx(rg2), state: VIEW3D.state, showing: VIEW3D.showing, body: V.has(tk), others: V.has(wk) }; A.mend('ant_tank'); tk.update = function () {}; step(2);`));
-if (ENM !== null) {
-    check('the registry: the enemy ants\' entries (worker, scout, striker, tank), their effects; their bodies the view\'s', () => {
-        ok(!ENM.none, 'the page left no result'); ok(!ENM.threw, ENM.threw); same(ENM.errs.join(' | '), '', 'errors'); same(ENM.state, 'ready', 'the view');
-        same(JSON.stringify([ENM.types.ant_worker, ENM.types.ant_scout, ENM.types.ant_striker, ENM.types.ant_tank]), JSON.stringify(new Array(4).fill(['impact', 'ring'])), 'what each draws');
-        same(JSON.stringify(ENM.bodies), '[true,true,true,true]', 'their bodies the view\'s'); same(JSON.stringify(ENM.kids), JSON.stringify(['ant_worker', 'ant_scout', 'ant_striker', 'ant_tank']), 'their kinds');
-    });
-    check('THE BITE: reared back as it winds up, thrown forward as it lands; its snap, and the cuts on the one it hit (a bite that hits no one: the snap alone); LOW graphics halves it', () => {
-        const R = ENM.r; ok(R.bite.wind > 0 && R.bite.rear > 0.1, 'the rear-back: ' + JSON.stringify(R.bite)); ok(R.bite.hurt, 'the game\'s bite did not land'); ok(R.bite.lunge < 0, 'the lunge: ' + R.bite.lunge);
-        ok(R.bite.st.beams > R.miss.st.beams && R.miss.st.beams > 0, 'the cuts on the one hit (' + R.bite.st.beams + ' strips) and the snap alone (' + R.miss.st.beams + ')'); ok(R.bite.low.beams < R.bite.st.beams, 'LOW: ' + JSON.stringify(R.bite.low));
-    });
-    check('GROUND SLAM: reared up, its reach marked on the floor (the 2D\'s mark left out), its flare; the slam\'s ring and its five puffs the view\'s (stones, dust, cracks); LOW graphics halves it', () => {
-        const R = ENM.r.slam; same(JSON.stringify([R.phase, R.mark, R.fl, R.rear > 0.2]), '["winding",true,true,true]', 'the wind-up: ' + JSON.stringify(R));
-        same(JSON.stringify([R.ring, R.dust, R.dustOwned]), '[true,5,5]', 'the slam'); ok(R.st.solids >= 5 && R.st.ribbons >= 3 && R.st.smoke > 10 && R.low.smoke < R.st.smoke, 'its stones, cracks and dust, and LOW: ' + JSON.stringify(R.st) + ' / ' + JSON.stringify(R.low));
-    });
-    check('LEAP STRIKE: crouched, its landing marked (the 2D\'s mark left out); in the air on the game\'s arc; its landing\'s impacts the view\'s, and the cuts on the one it reached; LOW graphics halves it', () => {
-        const R = ENM.r.leap; same(JSON.stringify([R.phase, R.target, R.mark, R.crouch < 0]), '["winding",true,true,true]', 'the crouch: ' + JSON.stringify(R));
-        ok(R.air.lift > 5 && R.air.st.beams > 0, 'in the air: ' + JSON.stringify(R.air)); same(JSON.stringify([R.hurt, R.land, R.landOwned]), '[true,3,3]', 'the landing: ' + JSON.stringify(R)); ok(R.st.beams > 0 && R.low.smoke <= R.st.smoke, 'its cuts and dust, and LOW: ' + JSON.stringify(R.st) + ' / ' + JSON.stringify(R.low));
-    });
-    check('CALL FOR BACKUP: its head up, calling (its calls drawn), its flare; the two that answer come up out of the floor (the game\'s impacts at each, the view\'s); LOW graphics halves it', () => {
-        const R = ENM.r.call; same(JSON.stringify([R.phase, R.fl, R.rear > 0.1, R.st0.beams > 0]), '["winding",true,true,true]', 'the call: ' + JSON.stringify(R));
-        ok(R.came >= 1 && R.rise === R.came * 2 && R.riseOwned === R.rise, 'those who came: ' + JSON.stringify(R)); ok(R.st.smoke > 4 && R.low.smoke < R.st.smoke, 'their earth, and LOW: ' + JSON.stringify(R.st) + ' / ' + JSON.stringify(R.low));
-    });
-    check('THE BUDGET: at their busiest within it; DRAWING WRITES NOTHING (four more drawings of the same frame leave every unit and effect as it was); a clone of yours is not an enemy here (its kind its own)', () => {
-        const P = ENM.peak, C = ENM.cap; ok(P.beams <= C.beam && P.smoke <= C.smoke && P.puff <= C.puff && P.glint <= C.glint && P.fire <= C.fire && P.flats <= C.flat, 'over the budget: ' + JSON.stringify(P));
-        const R = ENM.r; same(JSON.stringify([R.bite.same, R.slam.same, R.leap.same, R.call.same]), '[true,true,true,true]', 'unchanged'); same(ENM.clone, 'clone_ant_striker', 'a clone\'s kind (its own, not an enemy\'s)');
-    });
-    check('A FAULT in one enemy class\'s 3D drawing: its effects go back to the game\'s 2D drawing, the view and the other bodies go on', () => {
-        const F = ENM.fault; same(JSON.stringify([F.bad, F.owned, F.state, F.showing, F.body, F.others]), JSON.stringify([['ant_tank'], false, 'ready', true, true, true]), 'after the fault');
-    });
-    check('the game\'s side: the 2D marks of GROUND SLAM\'s reach and LEAP STRIKE\'s landing ask the view first (js/abilities.js drawAbilityCharge)', () => {
-        ok(/view3dOwnsFx\(actor, 'abilityMark'\)/.test(rd('js/abilities.js')), 'js/abilities.js');
-    });
-}
-
-group('STAGE 5, YOUR ANT CLONES IN 3D (the owner, 2026-11-27: "Push then clones"): the bite, MANDIBLE FRENZY, the scout\'s LEAP and POUNCE, in your side\'s colours');
-// Your ant clones (mark C) beside two enemy ants in the Crystal Chamber (their own updates stopped, so each attack is only what the game's own function makes: js/predator.js _biteTick,
-// js/abilities.js abilityTick, js/mutator.js clonePounceTick).
-const CLN = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.attacks; gfxLow = false; _fp.gfxSaved = 'high'; put(13, 19); step(3);
-  var foe = function (c, x, y) { var a = __foe(crystal.x, crystal.y, { exact: true }); a.health = a.maxHealth = 1e6; a.spawnProtection = 0; a.x = x; a.y = y; return a; };
-  var e1 = foe('scout', 15.4, 19.5), e2 = foe('scout', 15.0, 20.6);
-  var cl = function (c, x, y) { var a = makeClone('ant', c, x, y, 'hunt', { level: 6, xp: 0 }); a.health = a.maxHealth = 1e6; a.spawnProtection = 0; a.x = x; a.y = y; a.update = function () {}; return a; };
-  var cw = cl('worker', 14.4, 19.5), cs = cl('striker', 14.2, 20.1), cc = cl('scout', 13.2, 18.4);
-  actors.forEach(function (u) { if (u !== player) u.update = function () {}; });
-  var home = function () { cw.x = 14.4; cw.y = 19.5; cs.x = 14.2; cs.y = 20.1; cc.x = 13.2; cc.y = 18.4; e1.x = 15.4; e1.y = 19.5; e2.x = 15.0; e2.y = 20.6; [cw, cs, cc, e1, e2].forEach(function (a) { a.attackWindup = 0; a.attackAnim = 0; a.abilityPhase = 'charging'; a.abilityCharge = 0; a.leapLift = 0; a.health = a.maxHealth; a.update = function () {}; }); };
-  home(); step(3); out.kids = [A.kid(cw), A.kid(cs), A.kid(cc), A.kid(e1)]; out.bodies = [V.has(cw), V.has(cs), V.has(cc)]; out.keys = [cw.abilityKey || null, cs.abilityKey, cc.abilityKey];
-  var snap = function () { var keep = function (q) { var r = {}; Object.keys(q).forEach(function (k) { var v = q[k]; if (/^_(evo|hd)/.test(k)) return; if (v === null || typeof v !== 'object' && typeof v !== 'function') r[k] = v; }); return r; };
-    return JSON.stringify({ a: actors.map(keep), e: elementEffects.map(keep) }); };
-  var same = function () { var s1 = snap(); for (var i = 0; i < 4; i++) V.draw(null); return snap() === s1; };
-  var st = function () { return JSON.parse(JSON.stringify(A.stats)); }, peak = { beams: 0, smoke: 0, puff: 0, glint: 0, fire: 0, solids: 0, flats: 0 }, pk = function () { for (var k in peak) peak[k] = Math.max(peak[k], A.stats[k] || 0); };
-  var low = function (o) { gfxLow = true; V.draw(null); o.low = st(); gfxLow = false; V.draw(null); };
-  var col = function (type, c, r) { return elementEffects.filter(function (e) { return e.type === type && e.color === c && (r === undefined || Math.abs(e.radius - r) < 1e-6); }); }, R = out.r = {};
-  var rz = function (a) { var h = V.bodyOf(a); return h ? +h.rotation.z.toFixed(3) : null; };
-  // THE BITE (the worker clone's, at an enemy scout: the game's bite lands on one of the two in its reach): its rear-back, its snap and the cuts on the one it hurt
-  cw.update = function () { this._biteTick(e1); }; cw.attackCooldown = 0; var h0 = e1.health, h2 = e2.health; for (var i = 0; i < 40 && !(cw.attackWindup > 0 && cw.attackWindup <= 3); i++) step(1); R.bite = { rear: rz(cw), wind: cw.attackWindup };
-  for (var i = 0; i < 12 && !(cw.attackAnim > 0); i++) step(1); R.bite.hurt = e1.health < h0 || e2.health < h2; step(2); R.bite.st = st(); R.bite.same = same(); pk(); low(R.bite); cw.update = function () {}; step(30); home(); step(2);
-  // MANDIBLE FRENZY (the striker clone, both enemies within its reach): its wind-up and flare, its strikes (the game's impacts the view's) and the cuts on those hurt
-  cs.abilityCharge = 100; cs.update = function () { abilityTick(this); }; step(3); R.fz = { phase: cs.abilityPhase, fl: col('impact', '#aa55ff', 0.5).some(function (e) { return view3dOwnsFx(e); }) }; step(14); R.fz.rear = rz(cs);
-  for (var i = 0; i < 30 && cs.abilityPhase === 'winding'; i++) step(1); var ha = e1.health, hb = e2.health, sk = [], sto = 0; for (var i = 0; i < 40; i++) { step(1); col('impact', '#aa55ff', 0.45).forEach(function (e) { if (sk.indexOf(e) < 0) sk.push(e); }); sto += sk.filter(function (e) { return e.life > 0 && view3dOwnsFx(e); }).length > 0 ? 1 : 0; if (i === 13) { R.fz.st = st(); R.fz.same = same(); pk(); low(R.fz); } }
-  R.fz.hurt = (e1.health < ha ? 1 : 0) + (e2.health < hb ? 1 : 0); R.fz.strikes = sk.length; R.fz.owned = sto; cs.update = function () {}; for (var i = 0; i < 60 && cs.abilityPhase !== 'charging'; i++) step(1); step(20); elementEffects.length = 0; home(); step(2);
-  // LEAP (the scout clone, under 40% of its health, an enemy near): its crouch, its flare, its arc away, its landing (the game's impacts the view's)
-  cc.x = 14.3; cc.y = 19.2; cc.health = cc.maxHealth * 0.3; cc.abilityCharge = 100; cc.update = function () { abilityTick(this); }; step(3); R.lp = { phase: cc.abilityPhase, fl: col('impact', '#ffdd44', 0.5).some(function (e) { return view3dOwnsFx(e); }) }; step(12); R.lp.crouch = rz(cc);
-  for (var i = 0; i < 30 && cc.abilityPhase !== 'active'; i++) step(1); step(10); R.lp.air = { lift: cc.leapLift, st: st() }; for (var i = 0; i < 30 && cc.abilityPhase === 'active'; i++) step(1); var ld = col('impact', '#ffdd44', 0.4); step(2);
-  R.lp.land = ld.length; R.lp.landOwned = ld.filter(function (e) { return view3dOwnsFx(e); }).length; R.lp.st = st(); R.lp.same = same(); pk(); low(R.lp); cc.update = function () {}; step(20); elementEffects.length = 0; home(); step(2);
-  // POUNCE (the worker clone with the upgrade, an enemy past its reach): crouched, in the air, landed: its bite's cuts, the game's impact the view's
-  cw.x = 12.6; cw.y = 19.5; cw.pounceRange = 4; cw.pounceReady = 0; cw._nearestEnemy = e1; cw.update = function () { this._nearestEnemy = e1; clonePounceTick(this); }; step(2); R.po = { started: !!cw.pounce }; step(8); R.po.wind = rz(cw);
-  for (var i = 0; i < 30 && cw.pounce && cw.pounce.phase !== 'air'; i++) step(1); step(10); R.po.air = { lift: cw.leapLift, st: st() }; var hp0 = e1.health; for (var i = 0; i < 30 && cw.pounce; i++) step(1); var pi = elementEffects.filter(function (e) { return e.type === 'impact' && Math.abs(e.radius - 0.8) < 1e-6; }); step(3);
-  R.po.hurt = e1.health < hp0; R.po.imp = pi.length; R.po.impOwned = pi.filter(function (e) { return view3dOwnsFx(e); }).length; R.po.st = st(); R.po.same = same(); pk(); low(R.po); cw.update = function () {}; step(20); elementEffects.length = 0; home(); step(2);
-  out.peak = peak; out.cap = A.CAP;
-  // A FAULT: the striker clone's entry made to fail: its frenzy's strikes are the game's 2D drawing again; the enemies' entries and the view go on
-  cs.abilityCharge = 100; cs.update = function () { abilityTick(this); }; for (var i = 0; i < 40 && cs.abilityPhase !== 'active'; i++) step(1); step(13); var fi = col('impact', '#aa55ff', 0.45).filter(function (e) { return e.life > 0; })[0]; A.breakFor('clone_ant_striker'); step(1);
-  out.fault = { bad: A.bad(), owned: !!fi && view3dOwnsFx(fi), state: VIEW3D.state, showing: VIEW3D.showing, body: V.has(cs), others: V.has(e1), enemy: A.covers('ant_striker') }; A.mend('clone_ant_striker'); cs.update = function () {}; step(2);`));
-if (CLN !== null) {
-    check('the registry: your ant clones\' entries (worker, striker, scout), apart from the enemies\'; their specials the game\'s own (none, MANDIBLE FRENZY, LEAP); their bodies the view\'s', () => {
-        ok(!CLN.none, 'the page left no result'); ok(!CLN.threw, CLN.threw); same(CLN.errs.join(' | '), '', 'errors'); same(CLN.state, 'ready', 'the view');
-        same(JSON.stringify(CLN.kids), JSON.stringify(['clone_ant_worker', 'clone_ant_striker', 'clone_ant_scout', 'ant_scout']), 'their kinds'); same(JSON.stringify(CLN.keys), JSON.stringify([null, 'MANDIBLE_FRENZY', 'LEAP']), 'their specials');
-        same(JSON.stringify(CLN.bodies), '[true,true,true]', 'their bodies the view\'s');
-    });
-    check('YOUR CLONE\'S BITE: reared back, its snap and the cuts on the creature it hurt (in your side\'s teal); LOW graphics halves it', () => {
-        const R = CLN.r.bite; ok(R.wind > 0 && R.rear > 0.1 && R.hurt, 'the rear-back and the bite: ' + JSON.stringify(R)); ok(R.st.beams > 4 && R.low.beams < R.st.beams, 'the snap and cuts, and LOW: ' + JSON.stringify(R.st) + ' / ' + JSON.stringify(R.low));
-    });
-    check('MANDIBLE FRENZY (your striker clone): its wind-up and flare; its strikes the view\'s, the cuts on both enemies in its reach; LOW graphics halves it', () => {
-        const R = CLN.r.fz; same(JSON.stringify([R.phase, R.fl, R.rear > 0.1]), '["winding",true,true]', 'the wind-up: ' + JSON.stringify(R));
-        ok(R.strikes >= 3 && R.owned > 0 && R.hurt === 2, 'its strikes: ' + JSON.stringify(R)); ok(R.st.beams > 8 && R.low.beams < R.st.beams, 'its cuts and ring, and LOW: ' + JSON.stringify(R.st) + ' / ' + JSON.stringify(R.low));
-    });
-    check('LEAP (your scout clone\'s escape): crouched, its flare, its arc on the game\'s lift, its landing\'s impacts the view\'s', () => {
-        const R = CLN.r.lp; same(JSON.stringify([R.phase, R.fl, R.crouch < 0]), '["winding",true,true]', 'the crouch: ' + JSON.stringify(R));
-        ok(R.air.lift > 5 && R.air.st.beams > 0, 'in the air: ' + JSON.stringify(R.air)); same(JSON.stringify([R.land, R.landOwned]), '[2,2]', 'the landing: ' + JSON.stringify(R));
-    });
-    check('POUNCE (your clone with the upgrade): crouched, in the air, its bite as it lands (the cuts; the game\'s impact the view\'s)', () => {
-        const R = CLN.r.po; same(JSON.stringify([R.started, R.air.lift > 5, R.hurt, R.imp, R.impOwned]), '[true,true,true,1,1]', 'POUNCE: ' + JSON.stringify(R)); ok(R.st.beams > 4, 'its cuts: ' + JSON.stringify(R.st));
-    });
-    check('THE BUDGET within it; DRAWING WRITES NOTHING; A FAULT in one clone\'s entry sends its effects back to the 2D, the enemies\' entries and the view going on', () => {
-        const P = CLN.peak, C = CLN.cap; ok(P.beams <= C.beam && P.smoke <= C.smoke && P.puff <= C.puff && P.glint <= C.glint && P.fire <= C.fire && P.flats <= C.flat, 'over the budget: ' + JSON.stringify(P));
-        const R = CLN.r; same(JSON.stringify([R.bite.same, R.fz.same, R.lp.same, R.po.same]), '[true,true,true,true]', 'unchanged');
-        const F = CLN.fault; same(JSON.stringify([F.bad, F.owned, F.state, F.showing, F.body, F.others, F.enemy]), JSON.stringify([['clone_ant_striker'], false, 'ready', true, true, true, true]), 'after the fault: ' + JSON.stringify(F.dbg));
-    });
-}
-
+// STAGE 5, THE ENEMIES IN 3D (the wild ants' bite, GROUND SLAM, LEAP STRIKE, CALL FOR BACKUP) and YOUR ANT CLONES IN 3D: removed with the creatures and the clones, 2026-12-11
+// (view3d/attacks_enemy.js deleted; tests/nobugs.js holds that they are gone)
 group('APPROVED LOOKS WIN (the owner, 2026-11-21): in a card battle an Ultimate the attacks\' registry draws is not drawn again by the battle\'s fields (view3d/fields.js); one it does not draw still is');
 const WON = realPage('dev&cards&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.attacks; window.requestAnimationFrame = function () { return 0; }; gfxLow = false; _fp.gfxSaved = 'high'; classPickerOpen = false; crystalMenuOpen = false; selectedUnits.clear();
   actors = actors.filter(function (a) { return !(!!a && !!a.isRival) && !a.isClone && !a.isFollower; }); followers.length = 0; for (var k in followerByElement) followerByElement[k].length = 0;
@@ -1123,38 +977,7 @@ if (WON !== null) check('THUNDERSTORM and EVENT HORIZON (the Thunderhead\'s and 
     ok(/battleFieldsMake\(scene, [^\n]*ATT\.owns\(e\)[^\n]*ATT\.covers\(f\.evolved\)/.test(rd('view3d/gameview.js')) && /if \(!mk \|\| \(left && left\(e\)\)\) continue;/.test(rd('view3d/fields.js')), 'the fields ask the registry');
 });
 
-group('EVERYONE IN A CARD BATTLE IS SEEN (the owner, 2026-11-23: "I don\'t see the ants in the card battle viewer", then "I\'m talking about the clones"): the 2D over the battle\'s picture is wiped, so a fighter the view has no body for is drawn there by the game\'s 2D (js/view3d.js _view3dBattle2D)');
-// The players' game (?engine=3d&battles=cards, as the plain address is over the web). Your clone grown at the Clone Bay as its menu grows one (getCloneOptions, executeClone: a Mutator's ant scout),
-// then the code gift (redeemTry: the level 20 mantis tank, Emotional Support), each in a card battle with a nymph, a worker and a scout. Each frame records whom the game's 2D drew after the wipe.
-const SEEN = realPage('dev&engine=3d&battles=cards', RUN(SETUP + `var V = VIEW3D.view; window.requestAnimationFrame = function () { return 0; }; classPickerOpen = false; crystalMenuOpen = false; selectedUnits.clear(); playerClassKey = 'mutator';
-  actors = actors.filter(function (a) { return !(!!a && !!a.isRival) && !a.isClone; });
-  var cells = partyRoomCells('crystal_chamber'), c0 = cells[Math.floor(cells.length * 0.5)]; put(c0[0], c0[1]);
-  var drawn = new Set(), after = false, keepEnd = view3dWorldEnd, keepNPC = drawNPC;
-  view3dWorldEnd = function () { after = true; try { return keepEnd.apply(this, arguments); } finally { after = false; } };
-  drawNPC = function (a) { if (after) drawn.add(a); return keepNPC.apply(this, arguments); };
-  var frames = function (n) { for (var i = 0; i < n; i++) { drawn.clear(); render(); } };
-  var foe = function (cls, dx, dy) { var e = __foe(crystal.x, crystal.y, { level: 2, exact: true }), q = _fpNearestCellOpen(player.x + dx, player.y + dy); e.x = q[0]; e.y = q[1]; e.moveSpeed = e.baseMoveSpeed = 0; e.health = e.maxHealth = 1e6; e.provoked = false; e.state = 'wander'; return e; };
-  var name = function (u) { return u === player ? 'you' : u.isClone ? 'clone ' + u.speciesName : u.isFollower ? 'follower ' + (u.evolved || u.element) : (u.isNymph ? 'nymph' : u.className); };
-  var battle = function (c) { CARD_BATTLE.dealt = false; CARD_BATTLE.showAll = false; CARD_BATTLE.instinct = false; CARD_BATTLE.plan = false; CARD_BATTLE.energy = false; CARD_BATTLE.deck = false; CARD_BATTLE.foeBlock.on = false; var foes = [foe('worker', 2.6, 0), foe('nymph', 3.2, 1.1), foe('scout', 3.2, -1.1)], o = { chose: cardBattleChoose(foes[0]) }; frames(70);
-    o.phase = cardBattlePhase(); o.cloneIn = cardBattleFighters().indexOf(c) >= 0; o.band = _cbEls && _cbEls.scr ? String(_cbEls.scr.textContent || '').replace(/\\s+/g, ' ').slice(0, 400) : ''; o.tab = /CLONE|EMOTIONAL/i.test(o.band);
-    o.fighters = cardBattleFighters().filter(function (u) { return u !== player; }).map(function (u) { return name(u) + ':' + (V.has(u) ? '3d' : drawn.has(u) && view3dDrawn2D(u) ? '2d' : 'unseen'); });
-    o.cloneKey = V.bodyKey(c); cardBattleEnd(); frames(50); foes.forEach(function (a) { a.dead = true; a.deathProcessed = true; }); actors = actors.filter(function (a) { return !a.dead; }); frames(2); return o; };
-  dnaInventory.ant_scout = CLONE_COSTS.ant.splicesNeeded; shardCount = 999; var opt = getCloneOptions().filter(function (q) { return q.key === 'ant_scout'; })[0]; out.bayReady = !!(opt && opt.ready); executeClone(opt);
-  var ant = partyClone(); out.ant = ant ? battle(ant) : null; if (ant) { ant.dead = true; actors = actors.filter(function (a) { return a !== ant; }); }
-  out.gift = redeemTry('frommatt'); var man = partyClone(); out.mantis = man ? battle(man) : null; out.mantisSp = man && [man.speciesName, man.className, man.level];
-  view3dWorldEnd = keepEnd; drawNPC = keepNPC;`));
-if (SEEN !== null) check('your ant clone from the Clone Bay is in the battle as the view\'s body (mark C); the code\'s mantis clone (no 3D body) is drawn in 2D over the picture; a nymph (no 3D body) is drawn in 2D, a worker and a scout are the view\'s: no fighter unseen', () => {
-    ok(!SEEN.none, 'the page left no result'); ok(!SEEN.threw, SEEN.threw); same(SEEN.errs.join(' | '), '', 'errors'); same(SEEN.state, 'ready', 'the view'); same(SEEN.bayReady, true, 'the Clone Bay could not grow the ant');
-    ok(SEEN.ant && SEEN.mantis, 'no clone in the squad: ' + JSON.stringify([SEEN.ant, SEEN.gift])); same(JSON.stringify(SEEN.mantisSp), '["mantis","tank",10]', 'the code\'s gift (level 10, the cap, since build 2026-11-17gj)');
-    for (const [k, B] of [['the ant clone', SEEN.ant], ['the mantis clone', SEEN.mantis]]) {
-        same(B.chose && B.phase, 'on', k + ': the battle'); same(B.cloneIn, true, k + ' is not in the battle'); same(B.tab, true, k + ': no tab of its own in the battle\'s band: ' + B.band);
-        ok(!B.fighters.some(f => /unseen$/.test(f)), k + ': fighters drawn by no one: ' + B.fighters.join(', '));
-        for (const w of ['worker:3d', 'scout:3d', 'nymph:2d']) ok(B.fighters.indexOf(w) >= 0, k + ': ' + w + ' not in ' + B.fighters.join(', '));
-    }
-    ok(SEEN.ant.fighters.indexOf('clone ant:3d') >= 0 && SEEN.ant.cloneKey === 'ant:scout:0.5:C', 'the ant clone is not the view\'s mark C body: ' + SEEN.ant.fighters.join(', ') + ' ' + SEEN.ant.cloneKey);
-    ok(SEEN.mantis.fighters.indexOf('clone mantis:2d') >= 0, 'the mantis clone is not drawn in 2D: ' + SEEN.mantis.fighters.join(', '));
-});
-
+// EVERYONE IN A CARD BATTLE IS SEEN (your clone and the code's gift clone in a battle with ants): removed with the clones and the creatures, 2026-12-11
 group('THE LOW CAMERA, behind its switch ?cam=low (the owner, 2026-11-23: "B", the low follow camera and the rolling-world curve; view3d/lowcam.js, docs/VIEW-3D.md §8)');
 // (its pictures and costs: node design/cozy-camera/built.js. Without the switch every check above is the game's own camera, unchanged)
 const LOWP = realPage('dev&cards&engine=3d&cam=low', RUN(SETUP + `var V = VIEW3D.view, L = function () { return V.lowInfo(); }; window.requestAnimationFrame = function () { return 0; }; out.cam = VIEW3D.cam;
