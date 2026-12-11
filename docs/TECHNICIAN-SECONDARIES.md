@@ -1,6 +1,6 @@
 # The Technicians' utility Secondaries, and elemental attacks that cannot be blocked
 
-- **Status:** **Implemented** in build `2026-11-17jr` (the owner, 2026-12-11, an interview over the Notion page of Dec 9: "Write up, then build"; of the block rule: "Rule now"). Verified by `tests/techsecond.js` (§7). Card battles only; every number the owner did not give is the agent's, provisional (§7).
+- **Status:** **Implemented** in build `2026-11-17jq` (the owner, 2026-12-11, an interview over the Notion page of Dec 9: "Write up, then build"; of the block rule: "Rule now"). Verified by `tests/techsecond.js` (§7). Card battles only; every number the owner did not give is the agent's, provisional (§7).
 - **Source:** the Notion page "Conduit — Technician Secondaries (Dec 9, 2026)" (Game Design Archive), translated here. That page names its own source as `design/technician-utility-secondaries-2026-12-09.md` "in the local repo" and "the design package, decisions 40–45"; neither is in GitHub (every branch checked, 2026-12-11), so this file is the GitHub copy.
 - **The intent** (the Notion page): "The Technician is the support class, not a tank. This line gives each Technician a supportive or utility Secondary instead of a plain damage move."
 - **Where:** the card battles (`CARD-BATTLES.md`, `INSTINCT-BATTLES.md`). What the real-time fights do is open (§5).
@@ -55,7 +55,7 @@
 - The Notion page's simulation (Dec 9, a hex sim, not this game's code): with all Technicians, toxic 83.1% wins, fire 56.9%, water 53.1%, ice 50.0%, core 34.6%, electric 33.3%; most of the ice and core gain is a third follower, not the Secondary (the wall +13.1, the roll and goo +11.6, TOXIC THREAD +3.1); the orb cost electric about 7 points; THERMAL VENT about +1 on a real board; MURK stopped 150 ranged attacks in one run.
 - 2026-12-06: the Technicians' Secondaries became spread attacks with every form's (`SECONDARY-SPREAD-DRAFT.md`, built in `2026-11-17ie`); the owner asked for Technicians as support with a non-damaging primary (`TECHNICIAN-SUPPORT-DRAFT.md`, not vetted).
 
-## 7. As built (build `2026-11-17jr`)
+## 7. As built (build `2026-11-17jq`)
 - **Where:** `js/techsecond.js` (the table `TECH_SECOND`, the shapes, what each does, the zones on the battle's clock, the look), hooked into `js/cardbattle.js` (the cards, cost, reach, pace, the floor's walls, sight, steps, pushes, roots, the Manta Ray's basic hit, the drawing) and `js/cardshapes.js` (aim, shape, fire, words, the clock). The block rule: `js/damage.js` (`DMG_UNBLOCK`, `dmgFreeShare`) and `js/helpers.js` `applyDamage`. Switches: `TECH_SECOND.on`, `DMG_UNBLOCK.on`.
 - **In a card battle only.** A Technician's card is its new Secondary in place of today's (the Hammer Slug: SHELL GUARD and the new BLADE ROLL). The real-time fights (the 2D game and rooms the 3D view has not built) keep today's.
 - **The numbers** (the owner's or the Notion page's unless marked): costs 2, 1, 1, 2, 2, 2, 2, 2 in the order of §2; reach 4 (TOXIC THREAD), 3 (BLADE ROLL), 2 (the rest); half a basic hit is half of the Technician's basic hit as it was last struck. *The agent's:* poison 2 turns from the blob and the trail; the goo stays 2 turns; the shields 30 (one of yours on the goo) and 10 (the Slug).

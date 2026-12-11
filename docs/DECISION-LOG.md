@@ -4653,9 +4653,9 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - The agent's, provisional: the Slug's shields (30 for allies, 10 for itself); the readings in `TECHNICIAN-SECONDARIES.md` §5 (card battles only; the trail along the path; the Manta Ray's energy to itself; the wall broken by attacks; goo picked up by stepping on it).
 - Open: the new class of block cards; the rest of `TECHNICIAN-SECONDARIES.md` §5.
 - Affected: `TECHNICIAN-SECONDARIES.md` (new); `SECONDARY-SPREAD-DRAFT.md`, `TECHNICIAN-SUPPORT-DRAFT.md`, `CARD-BATTLES.md` §2.83, `INSTINCT-BATTLES.md` (notes); when built `js/cardbattle.js`, `js/cardshapes.js`, `js/evolution.js`, `js/helpers.js`.
-- Status: **Implemented in build `2026-11-17jr`** (card battles; `js/techsecond.js`, the block rule in `js/damage.js` and `js/helpers.js`); verified by `tests/techsecond.js`; not playtested; not seen on an iPad. See the next decision.
+- Status: **Implemented in build `2026-11-17jq`** (card battles; `js/techsecond.js`, the block rule in `js/damage.js` and `js/helpers.js`); verified by `tests/techsecond.js`; not playtested; not seen on an iPad. See the next decision.
 
-## DECISION: The block rule now, and the owner's words on the attack types (2026-12-11, build `2026-11-17jr`, branch `claude/friendly-thompson-w581x0` over main's `2026-11-17jp`)
+## DECISION: The block rule now, and the owner's words on the attack types (2026-12-11, build `2026-11-17jq`, branch `claude/friendly-thompson-w581x0` over main's `2026-11-17jp`)
 - Context: asked what the new class of block cards should be and whether the rule waits for them.
 - Decision (the owner's): **"Rule now"**: no elemental or earthquake attack is blocked from this build, before any new block card exists. Of the attack types: **"Earth must be slow and wide low damage no blocks elemental is acute and long distance should be mild."**
 - Built: the rule (a card battle's BLOCK and guard cards touch only a blow's blockable part; both sides). The owner's words on the attack types are recorded as direction; no attack's numbers were changed for them.
