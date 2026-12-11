@@ -1,9 +1,26 @@
 # Switching the players' game to the hexagon floor: the checklist
 
-- **Status:** Proposed, the agent's, for the owner to approve; nothing built.
+- **Status:** **Decided in part (the owner, 2026-12-11, three question boxes; below, "The owner's decisions")**; nothing built. The order and sizes are the agent's.
 - **Asked** (the owner, 2026-12-11): whether the game players reach from the website uses the hexagon map. It does not. Asked when to switch, the owner chose **"Plan it first"**: a short checklist of everything to bring over, in order, to approve before anything is built.
 - **Checked on:** branch `claude/start-game-project-HSh7Z`, merged with main at build `2026-11-17jo`. Read from the code (the source of truth) and from `FACILITY.md` ("The hexagon ground floor"), `FACILITY-CIRCUIT.md` (§0, §4), `STORY-AND-IDEAS.md`, `UNDERGROUND-STORY.md` and `OPEN-QUESTIONS.md`.
 - Everything below that is a plan, an order, a size or an option is **the agent's**. Where something is missing, it is marked **Decision:** for the owner. No mechanic, number or story is proposed here.
+
+## The owner's decisions (2026-12-11)
+- **When: "Soon, gaps and all"** (item 1): switch quickly and fill the gaps while it is live; **but two things come before the switch** (below): the Carriers' eggs and the robots playing by the full rules.
+- **Every address gets the hexagon floor: "Yes, everything"** (item 2): the players' 3D game, the 2D version (`?engine=2d`), the plain address off the web and the website's background (`?attract`). *The agent's:* a way back for testing, `?hexfloor=off`.
+- **The old opening is retired: "Retire it"** (section c): the blackout tutorial, the power relays and the junction repair go with the switch; the Circuit tutorial is the opening.
+- **No class yet: "No class yet"** (item 4): a new game has no class until The Underground's holders exist.
+- **The electrical domain is deleted, area and creatures: "Delete the electricity domain"; "Area and creatures"** (item 6): The Circuitry under the Server Room, its door, the roly-poly and the diving beetle larva boss all go (kept in git history; `ELECTRIC-BREED.md` and `DOMAINS.md` marked Removed).
+- **Followers 2 and 3: "Build the eggs first"** (item 5): the Carriers' approved eggs are built before the switch.
+- **Old saves: "Keep everything"** (section d): followers, cards and class kept; the game lands in the Main Hallway.
+- **Side Quest: "Not upstairs yet"** (item 7): no Side Quest upstairs until his recruit scene is built.
+- **The robots: "Before the switch"** (section f): the Circuit's robots play by the full rules (deck, energy, tactic cards, Secondary, Ultimate; Mages paying) before the switch.
+
+### The order that follows (the agent's)
+1. **Delete the electrical domain** (area, door, roly-poly, larva boss; tests and docs).
+2. **The Carriers' eggs** (followers 2 and 3; their open details asked first, `FACILITY-CIRCUIT.md` §0).
+3. **The robots by the full rules** (`FACILITY-CIRCUIT.md` §4, stage RI).
+4. **The switch:** the floor on for every address, the old opening retired, no class for a new game, Side Quest off upstairs, old saves kept, the leftover references (item 11), where a load starts (item 8), the tests moved (section e), an iPad check.
 
 ## (a) Where things stand today
 The website sends players to `play.html`, whose plain address is the 3D view with card battles and Instinct (`js/config.js` `enginePlan`). That game runs on **today's ground floor**: Teleport Room 1, the Security Room, the Warehouse and the rest, and it opens with the **old tutorial** (the blackout, the power junction, the class picker). The hexagon floor and everything on it are only there with **`?hexfloor`** in the address (`js/facilitymap.js` `HEX_FLOOR_ON`). That covers the one-room floor and its furniture, the pools and cascade walls, the Card Shop and its counter, the Experiment Lab's bay with the mech bay, the healing bay, the Fire and Ice Carriers, and the Circuit's tutorial (beats 1 and 2). Everything below the ground floor is the same with or without the switch: the arena, the Cold Storage, the Nest, the subway, and **The Underground**, which is already live for everyone and reached from the arena.
