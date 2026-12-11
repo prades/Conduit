@@ -43,8 +43,8 @@
 //          looks and have no signature move until the new abilities are worked out.
 //          RIMESTAR (the ICE MAGE, design No. 861, the user's sheet, which has no name: a white drone of three long
 //          fins round a faceted blue diamond; it hovers) has NO signature move: there was none for an ice mage to
-//          keep, and none was invented. An Ice Mage evolved into it still preserves specimens (js/specimen.js
-//          counts an evolved form by its form's element and role).
+//          keep, and none was invented. (An Ice Mage evolved into it preserved specimens till the Specimens went,
+//          2026-12-11.)
 //          THE TECHNICIANS' FORMS (ASKED: "add the new technician forms now"; the user's sheets, design Nos. 850-852):
 //          GOO PROXY (the FLUX technician), THERMITE BURROWER (the FIRE technician) and IGLOO SKATER (the ICE
 //          technician). The technician "helps traverse the battlefield and provides exploration tools to the user";

@@ -298,7 +298,6 @@ let commandShiftX = 0, commandShiftY = 0;
 let commandTarget = null;
 let commandEnemyTarget = null;  // creature under a long press, if any
 let commandFollowerTarget = null;  // own follower under a long press, if any
-let commandBodyTarget = null;  // a fallen follower's body under a long press, if any (js/mutator.js)
 let commandTechTarget = null;  // rubble a fire technician can drill under a long press, if any (js/techabilities.js)
 let selectedRadialAction = null;
 let commandPendingTap    = false;  // true = menu open, waiting for button tap

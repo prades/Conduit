@@ -28,7 +28,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         if (typeof facilitySpawnTick === 'function') facilitySpawnTick = () => {};   // (no arena spawner)
         globalThis.__frames = n => { for (let i = 0; i < n; i++) render(); };
         // a fresh run with the tutorial over (no class yet)
-        globalThis.__fresh = () => { facilityTutorialStart(_fp.F); facilityTutorialClass(); actors = actors.filter(a => !(!!a && !!a.isRival)); respawnQueue.length = 0; floatingTexts.length = 0; mutatorReset();
+        globalThis.__fresh = () => { facilityTutorialStart(_fp.F); facilityTutorialClass(); actors = actors.filter(a => !(!!a && !!a.isRival)); respawnQueue.length = 0; floatingTexts.length = 0;
             const S = _fp.tut.script; S.step = TUT_STEPS.length; S.doneAt = 1; S.said = { complete: true }; classPickerOpen = false; classConfirm = null;
             player.x = player.targetX = player.visualX = crystal.x - 2; player.y = player.targetY = player.visualY = crystal.y + 5; player.fpPath = null; return S; };
         globalThis.__tap = r => _handleClassPickerTap(r.x + r.w / 2, r.y + r.h / 2);

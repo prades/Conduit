@@ -61,7 +61,7 @@ async function boot(search, store) {
         globalThis.__with = (v, fn) => { const r = Math.random; Math.random = typeof v === 'function' ? v : () => v; try { return fn(); } finally { Math.random = r; } };
         globalThis.__tick = n => { for (let i = 0; i < n; i++) { frame++; updateStatusEffects(); } };
         globalThis.__gone = e => { e.dead = true; const k = actors.indexOf(e); if (k >= 0) actors.splice(k, 1); };
-        globalThis.__fall = (f, forGood) => { f.spawnProtection = 0; if (forGood) { f.queuedForRespawn = true; f.dead = true; specimenFollowerFell(f); render(); render(); return; } const foe = { x: f.x + 1, y: f.y, team: 'red' }; for (let i = 0; i < 40 && !f.dead; i++) applyDamage(f, f.maxHealth, foe); render(); render(); };   // (FOR GOOD: the body an older save can hold; a death no longer wears the HP stat down, the owner's rule of 2026-11-01)`, ctx);
+        globalThis.__fall = (f, forGood) => { f.spawnProtection = 0; const foe = { x: f.x + 1, y: f.y, team: 'red' }; for (let i = 0; i < 40 && !f.dead; i++) applyDamage(f, f.maxHealth, foe); render(); render(); };   // (FOR GOOD: the body an older save can hold; a death no longer wears the HP stat down, the owner's rule of 2026-11-01)`, ctx);
     return { ctx, errs, run: s => vm.runInContext(s, ctx), J: s => JSON.parse(vm.runInContext('JSON.stringify(' + s + ')', ctx)) };
 }
 
@@ -436,15 +436,15 @@ function measure(w, h, query, seed) {
     });
 
     group('7. LEAVING: the slots are emptied, never the collection');
-    await check('EXILE, falling for good and a RE-ROLL empty a follower\'s slots (the cards stay found, owned and wearable by someone else); a respawn at the Crystal keeps the cards and the bonus once', () => {
+    await check('EXILE and a RE-ROLL (and falling for good, till the Specimens went, 2026-12-11: nothing falls for good now) empty a follower\'s slots (the cards stay found, owned and wearable by someone else); a respawn at the Crystal keeps the cards and the bonus once', () => {
         const o = J(`(function(){ const out = {}; const mk = () => { const f = __prep('fire', 'brawler', 6); f.base = f.base; equipFound = ['ember_plating', 'furnace_heart']; equipOwnedSet().clear(); equipOwnedSet().add('ember_plating'); equipPut(f, 0, 'ember_plating'); equipPut(f, 1, 'furnace_heart'); return f; };
             __fresh(0); let f = mk(); const ex = partyExile(f, true); out.exile = { ok: ex, worn: equipWorn(f), field: f.cards === undefined, found: equipFound.slice(), owned: equipOwnedList().map(c => c.id), wearers: equipWearers('ember_plating') };
-            __fresh(0); f = mk(); __fall(f, true); out.loss = { worn: equipWorn(f), found: equipFound.length, owned: equipOwnedList().length, queued: respawnQueue.filter(e => !e.isClone).length }; const g = __prep('fire', 'sniper'); out.reuse = equipPut(g, 0, 'ember_plating');
+            __fresh(0); f = mk(); partyExile(f, true); const g = __prep('fire', 'sniper'); out.reuse = equipPut(g, 0, 'ember_plating');
             __fresh(0); f = mk(); const rr = startFollowerReroll(f, true); out.reroll = { ok: rr, worn: equipWorn(f), field: f.cards === undefined, found: equipFound.length, owned: equipOwnedList().length };
             __fresh(0); f = mk(); const uid = followerUid(f); const lv = levelledStats(f.base, f.level); __fall(f, false); __frames(260); equipTick(true); const back = followers.filter(x => followerUid(x) === uid)[0]; const bl = back ? levelledStats(back.base, back.level) : null, em = back && back.evolved ? EVOLVE_MULT : 1;
             out.respawn = { back: !!back, cards: back && back.cards, atk: back && back.stats.attack, expect: bl && Math.max(1, Math.round(Math.round(bl.attack * em) * 1.15 * 1000) / 1000) }; return out; })()`);
         same(o.exile.ok, true, 'exile'); same(o.exile.worn, 0, 'exile: worn'); same(o.exile.field, true, 'exile: a field was left'); sameJ(o.exile.found, ['ember_plating', 'furnace_heart'], 'exile: the found cards'); sameJ(o.exile.owned, ['ember_plating'], 'exile: the collection'); same(o.exile.wearers, 0, 'exile: wearers');
-        same(o.loss.worn, 0, 'falling for good: worn'); same(o.loss.found, 2, 'falling for good: found'); same(o.loss.owned, 1, 'falling for good: the collection'); same(o.loss.queued, 0, 'it was queued to come back'); same(o.reuse, true, 'the card could not be worn by another');
+        same(o.reuse, true, 'the card could not be worn by another');
         same(o.reroll.ok, true, 're-roll'); same(o.reroll.worn, 0, 're-roll: worn'); same(o.reroll.field, true, 're-roll: a field'); same(o.reroll.found, 2, 're-roll: found'); same(o.reroll.owned, 1, 're-roll: the collection');
         same(o.respawn.back, true, 'it did not come back'); sameJ(o.respawn.cards, ['ember_plating', 'furnace_heart'], 'a respawn keeps the cards'); same(o.respawn.atk, o.respawn.expect, 'a respawn has the bonus once (+15%)');
     });

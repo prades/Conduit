@@ -29,7 +29,7 @@ function near(a, b, tol, m) { if (!(Math.abs(a - b) <= tol)) throw new Error(`${
         // a hit is a DROP of more than a point (a creature loses nothing on its own: js/game.js)
         globalThis.__hits = (u, n) => { const at = []; let h = u.health; for (let i = 0; i < n; i++) { render(); if (h - u.health > 1) at.push(i); h = u.health; } return at; };
         globalThis.__clear = () => { actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isNeutralRecruit); for (const f of followers) { f.x = crystal.x - 30; f.y = crystal.y; f.stance = 'hold'; f.job = { type: 'move', target: { x: f.x, y: f.y } }; }
-            respawnQueue.length = 0; floatingTexts.length = 0; followerProjectiles.length = 0; mutatorReset(); playerAttackMode = false; gunHold = null; playerLockTarget = null; __home(); };
+            respawnQueue.length = 0; floatingTexts.length = 0; followerProjectiles.length = 0; playerAttackMode = false; gunHold = null; playerLockTarget = null; __home(); };
         globalThis.__class = id => { invReset(); playerClassKey = null; classPerks = new Set(); weaponReset(); if (id) classSet(id); };
         globalThis.__creature = (sp, cl, lv, dx, dy, still) => { const p = __foe(player.x + (dx === undefined ? 3 : dx), player.y + (dy || 0), { level: lv || 3, exact: true }); p.provoked = true; p.element = null; if (still) p.update = () => {}; return p; };
         globalThis.__dummy = (dx, dy) => { const p = __creature('ant', 'scout', 4, dx, dy, true); p.health = p.maxHealth = 1e6; return p; };

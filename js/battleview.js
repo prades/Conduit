@@ -6,7 +6,7 @@
 //   THE ZOOM       a copy of the finished world picture (the world pass and its overlays), scaled about the centre, made just before the floating words (js/game.js render: battleViewPost).
 //                  So nothing that draws the world changes. What is drawn after it and sits on the world goes through bvZoomPt (the floating words: js/drops.js floatingTextScreen; the
 //                  lock-on and the dial's brackets: js/gunfire.js _gunScreen; a follower's pick point: js/input.js followerPickPoint); a tap on the world comes back through bvUnzoom
-//                  (the pickers that work out the world from the screen: js/input.js, js/techabilities.js, js/fluxmove.js, js/mutator.js, js/stations.js, js/specimen.js).
+//                  (the pickers that work out the world from the screen: js/input.js, js/techabilities.js, js/fluxmove.js, js/stations.js).
 //                  The HUD the world pass draws (the network panel) is held back and drawn after the copy, so it stays where it is.
 //   THE FLOOR      drawn first (the tiles on your floor's level), then what is written on it, then all that stands on it (js/game.js drawDepthOf: battleFloorFirst). Written on it:
 //                  each fighter's tile lit (green yours, red theirs); a creature's health on the floor before it, its level and its element's tag by the bar (your followers' health is

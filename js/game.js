@@ -849,8 +849,6 @@ function render() {
     // ── PLAYER ATTACK COOLDOWN ──
     if (player.attackCooldown > 0) player.attackCooldown--;
     if (typeof gunTick === "function") gunTick();   // click or hold to fire: js/gunfire.js
-    if (typeof mutatorBodiesTick === "function") mutatorBodiesTick();   // a fallen follower's body (js/mutator.js)
-    if (typeof specimenTick === "function") specimenTick();   // the Ice Mage preserving a body; the capsule taken (js/specimen.js)
     if (typeof techAbilityTick === "function") techAbilityTick();   // the technicians' abilities: throws, launchers, broken sections (js/techabilities.js)
     if (typeof serumTick === "function") serumTick();   // the serum's pools heal; the Mutator's laboratory makes serum (js/serum.js)
     if (typeof technoTick === "function") technoTick();   // the Player cards' bolts fade (ARC WARDEN, ARC SLINGER: js/technomancer.js)
@@ -997,7 +995,6 @@ function render() {
     // nothing — so its units are not even laid out: the predators' body maths
     // was the biggest share of a step with no picture.
     if (!_simGhost) actors.forEach(a=>{ if(!a._swallowedBy && visibleForDraw(a.x,a.y) && (typeof facilityShowsActor !== "function" || facilityShowsActor(a))) drawList.push({type:'npc',x:a.x,y:a.y,actor:a}); });   // (one swallowed by ABSOLUTE ZERO is inside the Frost Maw: js/elements.js)
-    if (!_simGhost && typeof fallenBodiesDrawItems === "function") fallenBodiesDrawItems(drawList);   // a fallen follower's body (js/mutator.js)
     if (!_simGhost && typeof rotSpikeDrawItems === "function") rotSpikeDrawItems(drawList);   // TOXIC PUDDLE's modelled black spikes, among the units they burst up round (js/elements.js)
     if (!_simGhost && typeof techDrawItems === "function") techDrawItems(drawList);   // a Kinetic Launcher set up at a site, and the broken section the site's room is left by (js/techabilities.js)
     drawList.push({type:'crystal',x:crystal.x,y:crystal.y});
@@ -1038,9 +1035,6 @@ function render() {
         else if (obj.type==='rotspike') { if (typeof rotSpikeDrawItem === "function") rotSpikeDrawItem(obj, px, py); }   // (js/elements.js)
         else if (obj.type==='tech') {
             if (typeof techDrawItem === "function") techDrawItem(obj, px, py);
-        }
-        else if (obj.type==='body') {
-            if (typeof drawFallenBody === "function") drawFallenBody(obj.body, px, py);
         }
         else if (obj.type==='crystal') {
             // ── FLOATING GEM ──
@@ -1362,7 +1356,6 @@ function render() {
     if (typeof drawBonds === "function") drawBonds();
     if (typeof drawPlayerCombatFx === "function") drawPlayerCombatFx();   // your guard's reach, your stun dive's streak (js/playercombat.js)
     if (typeof drawTechnoFx === "function") drawTechnoFx();   // the Player cards' bolts (ARC WARDEN's zap, ARC SLINGER's jump: js/technomancer.js)
-    if (typeof drawSpecimenOverlay === "function") drawSpecimenOverlay();   // the Ice Mage's beam; the Resurrection Zone and its plate (js/specimen.js)
     if (typeof drawSerumOverlay === "function") drawSerumOverlay();   // the allies a serum's pool is healing (js/serum.js)
     if (typeof drawPotionOverlay === "function") drawPotionOverlay();   // a Sleeping Potion in the air, where one shattered, the z z z over the sleepers (js/potion.js)
     if (typeof drawFollowerPoisonMarks === "function") drawFollowerPoisonMarks();   // green bubbles over a poisoned follower (js/combat.js)

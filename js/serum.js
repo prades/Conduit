@@ -6,16 +6,16 @@
 // intervals. Higher Mutator levels increase the amount of serum generated automatically. DNA can also be spent whenever the player crafts a serum. The automatic supply and DNA crafting systems should work
 // together." "Do not assume that automatic production eliminates the DNA crafting cost or silently choose a final resource formula. Expose the relevant rules for balancing."
 //   THE SERUM      an item of the pack (ITEMS.healing_serum: the Mutator's to use; anyone may carry it). Used (the pack, the SERUM pill beside the dial, or Q), it is SPLASHED on the ground where the Mutator stands:
-//                  a green pool of SERUM.splash.radius tiles for SERUM.splash.frames. Every ALLY in it (a follower or a clone of yours) is healed SERUM.splash.pct of its max health every SERUM.splash.every
+//                  a green pool of SERUM.splash.radius tiles for SERUM.splash.frames. Every ALLY in it (a follower of yours) is healed SERUM.splash.pct of its max health every SERUM.splash.every
 //                  frames: a green "+n" over it each time (js/combat.js healUnit) and a green ring under it while it is in the pool. Creatures are not healed; the player is not (three hits, not health).
-//   THE LABORATORY the Experiment Lab's fume hood is the SERUM HOOD (a station, js/stations.js, the Mutator's): every SERUM.lab.every frames (60 s) it makes serum, base + perLevel × (the Mutator's level − 1)
-//                  (fractions carry over), up to SERUM.lab.cap waiting. At the hood: COLLECT takes what is waiting into the pack. (With nothing waiting, CRAFT made one for SERUM.craft.dna DNA,
-//                  till the DNA went with the clones on 2026-12-11: OPEN, docs/OPEN-QUESTIONS.md.) Every number is a knob.
+//   THE LABORATORY the Experiment Lab's fume hood is the SERUM HOOD (a station, js/stations.js, the Mutator's): every SERUM.lab.every frames (60 s) it makes SERUM.lab.base serum (fractions
+//                  carry over), up to SERUM.lab.cap waiting. At the hood: COLLECT takes what is waiting into the pack. Every number is a knob.
+//                  (THE MUTATOR'S LEVEL raised the yield, perLevel × (level − 1), and the level ran on DNA; with nothing waiting, CRAFT made one for 5 DNA. Both went on 2026-12-11, the owner: "Remove
+//                  all of these", the Mutator's level and the serum hood's crafting, the DNA having gone with the clones: the hood makes SERUM.lab.base a round, the level-1 yield it always started at.)
 const SERUM = {
     item: "healing_serum",
     splash: { radius: 2.6, frames: 300, every: 30, pct: 0.06 },   // the pool: its radius (tiles), how long it lasts, how often it heals, and how much (a share of each ally's max health)
-    lab: { every: 3600, base: 1, perLevel: 0.25, cap: 5 },        // the laboratory: how often it makes serum (frames), how much at level 1, how much more a level, how many it holds
-    craft: { dna: 5 },                                            // crafting one at the hood (the brief's tentative "approximately five DNA")
+    lab: { every: 3600, base: 1, cap: 5 },                        // the laboratory: how often it makes serum (frames), how much a round, how many it holds
 };
 let serumZones = [];                         // the pools on the floor: { x, y, t0, until, next }
 const serumLab = { stock: 0, frac: 0, nextAt: 0 };
@@ -34,7 +34,7 @@ function serumSplash(x, y) {
     if (typeof tutTally === "function") tutTally("serum");   // (the class's stage counts it: js/tutorial.js)
     return true;
 }
-// the allies a pool heals: your followers and clones, alive, standing in it
+// the allies a pool heals: your followers, alive, standing in it
 function serumAllies(z) {
     const out = [], R2 = SERUM.splash.radius * SERUM.splash.radius; if (typeof actors === "undefined") return out;
     for (const a of actors) { if (!a || a.dead || a.team !== "green" || !a.isFollower || a.returningToCrystal) continue; const dx = a.x - z.x, dy = a.y - z.y; if (dx * dx + dy * dy <= R2) out.push(a); }
@@ -47,8 +47,8 @@ function serumUse() {
     serumSplash(player.x, player.y); return { ok: true, msg: "SERUM SPLASHED — ALLIES IN THE POOL ARE HEALED" };
 }
 // ── the laboratory ──
-// how much it makes in one round, at the Mutator's level (the brief: "higher Mutator levels increase the amount of serum generated automatically")
-function serumLabYield(level) { const L = Number.isFinite(level) ? level : (typeof mutatorLevel === "function" ? mutatorLevel() : 1); return SERUM.lab.base + SERUM.lab.perLevel * Math.max(0, L - 1); }
+// how much it makes in one round (by the Mutator's level till the level went, 2026-12-11)
+function serumLabYield() { return SERUM.lab.base; }
 // each step (js/game.js): the pools heal; the laboratory makes serum while the player is a Mutator
 function serumTick() {
     const f = _srFrame();
@@ -129,7 +129,7 @@ function drawSerumChip(x, y, alpha) {
 // a tap on the pill (js/input.js): true when it was the pill's
 function serumChipTap(ex, ey) {
     const c = _SERUMCHIP; if (!c.w || ex < c.x || ex > c.x + c.w || ey < c.y || ey > c.y + c.h) return false;
-    if (typeof invUse === "function" && typeof invCount === "function" && invCount(SERUM.item) > 0) invUse(SERUM.item); else _srSay("NO SERUM: COLLECT OR CRAFT IT AT THE SERUM HOOD (THE EXPERIMENT LAB)", "#ff9c8a");
+    if (typeof invUse === "function" && typeof invCount === "function" && invCount(SERUM.item) > 0) invUse(SERUM.item); else _srSay("NO SERUM: COLLECT IT AT THE SERUM HOOD (THE EXPERIMENT LAB)", "#ff9c8a");
     return true;
 }
 try { if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("keydown", e => { if (e && !e.repeat && (e.key === "q" || e.key === "Q") && _srMutator() && typeof facilityPlay !== "undefined" && facilityPlay && !(e.target && /INPUT|TEXTAREA/.test(e.target.tagName || "")) && typeof invCount === "function" && invCount(SERUM.item) > 0) invUse(SERUM.item); }); } catch (e) { /* no page (the test sandbox) */ }

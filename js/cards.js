@@ -377,13 +377,11 @@ const EQUIP_PLAYER_CARDS = [
     ["cryo_tech",         "CRYO TECH",         "technomancer", "ice",      { relays: { radius: 3 } }],
     ["gravity_engineer",  "GRAVITY ENGINEER",  "technomancer", "flux",     { swap: { every: 3600 } }],
     ["bulwark_engineer",  "BULWARK ENGINEER",  "technomancer", "core",     { shield: { width: 3, frames: 1200 } }],
-    // THE MUTATOR'S SIX (the following update's Part 1c): the kit (its lash went in build 2026-11-17at; its clone, and what the kits gave it, on 2026-12-11: SPARK GENETICIST, SPLICER and CORE SHAPER are left with none)
+    // THE MUTATOR'S (the following update's Part 1c; six till 2026-12-11): the kit (its lash went in build 2026-11-17at; its clone, and what the kits gave it, on 2026-12-11). SPARK GENETICIST (electric),
+    // SPLICER (flux) and CORE SHAPER (core), left with nothing by the clone, were RETIRED the same day (the owner: "Remove all of these"): EQUIP_RETIRED, below
     ["ash_surgeon",       "ASH SURGEON",       "mutator",      "fire",     { pool: true }],
     ["plague_doctor",     "PLAGUE DOCTOR",     "mutator",      "toxic",    { pool: true }],
-    ["spark_geneticist",  "SPARK GENETICIST",  "mutator",      "electric", {}],
     ["cryo_geneticist",   "CRYO GENETICIST",   "mutator",      "ice",      { freeRevive: true }],
-    ["splicer",           "SPLICER",           "mutator",      "flux",     {}],
-    ["core_shaper",       "CORE SHAPER",       "mutator",      "core",     {}],
     // BLOOM'S THREE (build 2026-11-09a; the owner, 2026-11-09, of drafts: "SEED GUNNER: seedfall", "GROVE ENGINEER: relays", "HERBALIST: bites and pool"; dealt and sold only once the purification module has run).
     // BLOOM is ×1 against everything, so their worth is their kit (js/playercards.js): the numbers are the agent's, provisional.
     //   seedfall  { every, radius, frames, bite }: every `every`th round that hits plants a small SEEDFALL where it hit (THORNWHIP's: js/evolution.js seedfallBeat), `radius` tiles round for `frames`, its bite `bite` × the gun's damage
@@ -413,7 +411,7 @@ function equipPlayerKitText(cls, k) {
     if (k.seedfall) out.push("EVERY " + k.seedfall.every + "TH SHOT THAT HITS PLANTS A SMALL SEEDFALL WHERE IT HITS, " + k.seedfall.radius + " TILE ROUND FOR " + sec2(k.seedfall.frames / EQUIP_FPS) + ": ENEMIES IN IT BITTEN, YOUR FOLLOWERS IN IT MENDED");
     if (k.grove) out.push("EVERY ONLINE RELAY MENDS YOUR FOLLOWERS WITHIN " + k.grove.radius + " TILES OF IT " + _equipPct(k.grove.share) + " OF THEIR HEALTH EVERY " + sec2(k.grove.every / EQUIP_FPS));
     if (k.poolHeal > 0) out.push("YOUR SERUM'S POOL HEALS " + _equipPct(k.poolHeal) + " MORE");
-    return out.length ? out.join(" · ") : "NOTHING FOR NOW";   // (SPARK GENETICIST, SPLICER and CORE SHAPER: what they gave went with the clone, 2026-12-11; what they give now is open, docs/OPEN-QUESTIONS.md)
+    return out.length ? out.join(" · ") : "NOTHING FOR NOW";   // (FORGEMASTER since its turrets went, 2026-12-11: open, docs/OPEN-QUESTIONS.md; SPARK GENETICIST, SPLICER and CORE SHAPER said so till they were retired that day)
 }
 EQUIP_PLAYER_CARDS.forEach(([id, name, cls, el, kit]) => { const k = Object.assign({ el }, kit); EQUIP_CARDS[id] = { id, name, kind: "player", match: cls, rarity: "prototype", pack: "series2", kit: k, text: equipPlayerKitText(cls, k) }; });
 // A CARD'S SHORT TEXT (the owner, 2026-11-07: in the pop-outs where a card is put on, "use shortened text"): what it does in a few words. It is built from the same numbers as the full text, so tuning a number tunes
@@ -491,7 +489,17 @@ function _equipKitShort(cls, k) {
 // found, the shelf, the player's slots: equipSaveApply; a follower's slots: equipValid on the tick, and the bonuses skip them before that). The COLLECTION keeps ids it does not know (?cards on and off loses nothing), so it drops these
 // by name, and each one it held (unlocked for good) pays back EQUIP.unlockCost shards, once (equipOwnedSet, equipRefundTick). Their abilities' code (Cleave, Chain) is kept, worn by no card.
 const EQUIP_CUT = ["knuckle_wraps", "iron_guard", "haymaker_gauntlet", "cleaver_arm", "focus_lens", "channeling_rod", "spellweave_circlet", "chain_conduit"];
-const EQUIP_REFUND_CAP = EQUIP_CUT.length * EQUIP.unlockCost;   // the most a refund can be (every cut card owned): a saved number above it is not believed
+// THE MUTATOR'S THREE RETIRED (the owner, 2026-12-11: "Remove all of these": SPARK GENETICIST, SPLICER and CORE SHAPER, whose kits were the clone's): no longer cards, in no pack, the shop, the
+// market, the catalog or the Bible. A copy a player held (the collection, kept for good; or a run's hand or found cards) is taken out and PAID BACK IN SHARDS AT THE SELL PRICE, ONCE, as the tactic
+// cards cut on 2026-12-06 were (js/decks.js TACTIC_CUT, deckCutRefund): the sale value of the rarity it had (js/cards.js shopSellPrice's sum, EQUIP_MARKET.values × EQUIP_MARKET.sell: 35 for a
+// Prototype). The collection's are counted in its refund, written in the same write that drops them (equipOwnedSet), and paid on the next card tick (equipRefundTick); a run's not in the collection are
+// paid as the save loads, after its shards are back (equipRetiredRefund, js/facilitysave.js), and the next save holds them no more.
+const EQUIP_RETIRED = { spark_geneticist: "prototype", splicer: "prototype", core_shaper: "prototype" };
+function equipRetiredValue(id) { const r = Object.prototype.hasOwnProperty.call(EQUIP_RETIRED, id) ? EQUIP_RETIRED[id] : null; return r && typeof EQUIP_MARKET !== "undefined" ? Math.round((EQUIP_MARKET.values[r] || 0) * EQUIP_MARKET.sell) : 0; }
+let _equipRetiredOwed = null;              // { id: shards } a run's retired cards read from a save, until equipRetiredRefund pays them
+let _equipRetiredPaid = new Set();          // the retired cards already paid back, kept in the collection's record (`paid`), so a card is paid once however the saves are read
+// the most a refund can be (every cut and every retired card owned): a saved number above it is not believed
+function equipRefundCap() { let n = EQUIP_CUT.length * EQUIP.unlockCost; for (const id in EQUIP_RETIRED) n += equipRetiredValue(id); return n; }
 // The test cards, behind ?cards: one of each kind, a spread of rarities, and none does anything. The two PLAYER ones were the Universal kind's until it was retired (Build B): the only cards the player's slots take until the Player cards come.
 const EQUIP_TEST_CARDS = {};
 [   ["test_fire", "TEST · FIRE", "element", "fire", "unrefined"], ["test_ice", "TEST · ICE", "element", "ice", "refined"],
@@ -551,11 +559,13 @@ function equipOwnedSet() {
         const d = JSON.parse(localStorage.getItem(EQUIP.key) || "null");
         if (d && d.v === 1 && Array.isArray(d.owned)) ids = d.owned.filter(x => typeof x === "string");
         if (d && d.v === 1 && Number.isFinite(d.refund) && d.refund > 0) owed = Math.floor(d.refund);
+        _equipRetiredPaid = new Set(d && d.v === 1 && Array.isArray(d.paid) ? d.paid.filter(x => typeof x === "string" && Object.prototype.hasOwnProperty.call(EQUIP_RETIRED, x)) : []);
     } catch (e) { /* no storage, or not ours: an empty collection */ }
     const set = new Set(ids);   // (an id the registry does not know stays: ?cards on and then off loses nothing; the cut cards are the exception, by name)
-    let cut = 0; for (const id of EQUIP_CUT) if (set.delete(id)) cut++;
-    _equipOwned = set; _equipRefund = Math.min(EQUIP_REFUND_CAP, owed + cut * EQUIP.unlockCost);
-    if (cut) equipWriteOwned();   // (at once: gone from the record, and their refund kept, in one write)
+    let cut = 0, ret = 0, gone = 0; for (const id of EQUIP_CUT) if (set.delete(id)) cut++;
+    for (const id in EQUIP_RETIRED) if (set.delete(id)) { gone++; if (!_equipRetiredPaid.has(id)) ret += equipRetiredValue(id); _equipRetiredPaid.add(id); }   // (a retired card: at its sale value, not the unlock price; once)
+    _equipOwned = set; _equipRefund = Math.min(equipRefundCap(), owed + cut * EQUIP.unlockCost + ret);
+    if (cut || gone) equipWriteOwned();   // (at once: gone from the record, and their refund kept, in one write)
     return _equipOwned;
 }
 // the shards owed for cut cards, not yet paid
@@ -565,17 +575,17 @@ function equipRefundDue() { equipOwnedSet(); return _equipRefund; }
 function equipRefundTick() {
     if (equipDev === "all" || !(equipRefundDue() > 0) || typeof shardCount !== "number") return 0;
     if ((typeof attractOn === "function" && attractOn()) || typeof _fp === "undefined" || !_fp || !_fp.saveReady || (typeof gameState !== "undefined" && gameState && gameState.running === false)) return 0;
-    const r = _equipRefund, n = Math.round(r / EQUIP.unlockCost);
+    const r = _equipRefund, n = Math.round(r / EQUIP.unlockCost), whole = n * EQUIP.unlockCost === r;   // (whole: the Series 2 cards cut, each at the unlock price; else retired ones at their sale value too)
     shardCount += r; _equipRefund = 0; equipWriteOwned();
     if (typeof facilitySaveWrite === "function") facilitySaveWrite();
-    if (typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas) floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80, text: "◆" + r + " BACK · " + n + (n === 1 ? " SERIES 2 CARD YOU OWNED WAS CUT" : " SERIES 2 CARDS YOU OWNED WERE CUT"), color: "#ffe733", life: 200, vy: -0.2, size: 14 });
+    if (typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas) floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80, text: "◆" + r + " BACK · " + (whole ? n + (n === 1 ? " SERIES 2 CARD YOU OWNED WAS CUT" : " SERIES 2 CARDS YOU OWNED WERE CUT") : "CARDS YOU OWNED WERE RETIRED"), color: "#ffe733", life: 200, vy: -0.2, size: 14 });
     return r;
 }
 function equipOwns(id) { return !!equipCard(id) && (equipDev === "all" || equipOwnedSet().has(id)); }
 function equipOwnedList() { return Object.values(equipCards()).filter(c => equipOwns(c.id)); }
 function equipWriteOwned() {
     if (equipDev === "all") return false;   // (everything is owned for the look of it: that is not the player's)
-    try { const d = { v: 1, owned: [...equipOwnedSet()] }; if (_equipRefund > 0) d.refund = _equipRefund; localStorage.setItem(EQUIP.key, JSON.stringify(d)); return true; } catch (e) { return false; }
+    try { const d = { v: 1, owned: [...equipOwnedSet()] }; if (_equipRefund > 0) d.refund = _equipRefund; if (_equipRetiredPaid.size) d.paid = [..._equipRetiredPaid]; localStorage.setItem(EQUIP.key, JSON.stringify(d)); return true; } catch (e) { return false; }
 }
 // the price of a card: flat. Why a card cannot be unlocked now, or null when it can. A card a pack deals (c.pack) is unlocked from the ones FOUND: it has to be found first (EQUIP_PACK.unlockNeedsFind); the others (the Crystalline six,
 // which no pack deals yet) are unlocked as they were.
@@ -1161,6 +1171,8 @@ function equipSaveCollect() { const o = { hand: equipHand.slice(), found: equipF
 function equipSaveApply(d) {
     if (!d || typeof d !== "object") return false;
     const ids = a => (Array.isArray(a) ? a : []).filter((x, i, all) => typeof x === "string" && equipOwns(x) && all.indexOf(x) === i);
+    equipOwnedSet(); _equipRetiredOwed = null;   // (A RETIRED CARD in the run's hand or found, not paid already: paid back by equipRetiredRefund once the shards are back; one the collection held is its refund's)
+    for (const x of [].concat(Array.isArray(d.hand) ? d.hand : [], Array.isArray(d.found) ? d.found : [])) if (typeof x === "string" && Object.prototype.hasOwnProperty.call(EQUIP_RETIRED, x) && !_equipRetiredPaid.has(x)) { if (!_equipRetiredOwed) _equipRetiredOwed = {}; _equipRetiredOwed[x] = equipRetiredValue(x); }
     equipHand = equipDev === "all" ? Object.keys(equipCards()) : ids(d.hand).slice(0, equipHandCap());
     equipFound = (Array.isArray(d.found) ? d.found : []).filter((x, i, all) => typeof x === "string" && !!equipCard(x) && all.indexOf(x) === i);   // (a card the registry has; found needs no ownership)
     if (equipAllForGood()) {   // (the new game: a game saved with a hand and cards found for its run has them all kept for good, and no hand)
@@ -1171,6 +1183,13 @@ function equipSaveApply(d) {
     equipPlayer = [null, null];
     (Array.isArray(d.player) ? d.player : []).slice(0, EQUIP.playerSlots).forEach((id, i) => { if (typeof id === "string" && !_equipPlayerWhy(id, i, equipPlayer, true)) equipPlayer[i] = id; });   // (a role asleep is kept: the class may be put back after the cards)
     return true;
+}
+// THE RUN'S RETIRED CARDS PAID BACK (js/facilitysave.js, after the save's shards are back), at their sale value, with a line saying so (as js/decks.js deckCutRefund); the shards paid
+function equipRetiredRefund() {
+    const o = _equipRetiredOwed; _equipRetiredOwed = null; if (!o || typeof shardCount !== "number" || equipDev === "all") return 0; let owed = 0;
+    for (const id in o) { if (_equipRetiredPaid.has(id)) continue; owed += o[id]; _equipRetiredPaid.add(id); } if (!(owed > 0)) return 0;
+    shardCount += owed; equipWriteOwned(); if (typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas) floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80, text: "CARDS RETIRED · PAID BACK +\u25c6" + owed, color: "#ffe733", life: 300, vy: -0.12, size: 14 });
+    return owed;
 }
 
 // ── PACK 1: THE BOOSTER PACK ──

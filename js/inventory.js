@@ -59,18 +59,13 @@ const ITEMS = {
         lore: "A palm-sized case of sealant, a coil of patch tape and a driver with three bits. Somebody wrote KEEP ONE ON YOU inside the lid.",
         stats: ["EFFECT  ONE BAR BACK (NOT PAST THREE)", "FROM  CREATURES, SOMETIMES; AND SPOTS IN THE FACILITY THAT FILL AGAIN", "QUICK USE  THE KIT PILL BY THE DIAL, OR H"],
         use: () => typeof playerKitUse === "function" ? playerKitUse() : { ok: false, why: "NOT NOW" } },
-    // the Mutator's HEALING SERUM (js/serum.js): made at the laboratory over time, or crafted there for DNA; used, it is splashed where the Mutator stands and heals the allies in the pool
+    // the Mutator's HEALING SERUM (js/serum.js): made at the laboratory over time (crafted there for DNA till the DNA went, 2026-12-11); used, it is splashed where the Mutator stands and heals the allies in the pool
     healing_serum: { id: "healing_serum", name: "HEALING SERUM", cat: "sample", type: "consumable", stack: 5, col: "#7dffb0", icon: "vial", classes: ["mutator"],
-        desc: "A green serum. Splashed on the ground, it makes a pool that heals your followers and clones standing in it.",
+        desc: "A green serum. Splashed on the ground, it makes a pool that heals your followers standing in it.",
         lore: "Brewed under the fume hood from whatever the Mutator has learned. It smells of cut grass and copper.",
         stats: ["EFFECT  A HEALING POOL WHERE YOU STAND", "MADE AT  THE SERUM HOOD, EXPERIMENT LAB", "QUICK USE  THE SERUM PILL, OR Q"],
         use: () => typeof serumUse === "function" ? serumUse() : { ok: false, why: "NO SERUM HERE" } },
-    // the brief: "The main character handles the specimen's containment capsule and transports it to the Resurrection Zone." What it holds is in specimenCarried (js/specimen.js); this is its place in the pack.
-    specimen_capsule: { id: "specimen_capsule", name: "SPECIMEN CAPSULE", cat: "sample", type: "tool", stack: 3, col: "#aeeaff", icon: "fuel", classes: null,
-        desc: "A fallen ally, frozen by an Ice Mage and sealed in a containment capsule. Use it at the Resurrection Zone (the Crystal) to bring it back.",
-        lore: "Frost on the inside of the glass, and something very still behind it. The seal hums. It is lighter than it should be.",
-        stats: ["HOLDS  ONE PRESERVED SPECIMEN", "USED AT  THE RESURRECTION ZONE: THE CRYSTAL", "IT COMES BACK AS IT WAS"],
-        use: () => typeof specimenUseItem === "function" ? specimenUseItem() : { ok: false, why: "TAKE IT TO THE CRYSTAL" } },
+    // (THE SPECIMEN CAPSULE, a fallen ally frozen by an Ice Mage, went with the Specimens on 2026-12-11: the owner, "Remove all of these"; a save's are dropped, as any item the game no longer has)
     // the Level 1 update: "Spawn collectible rocks exactly once upon destruction", then "a pack item with no use yet" (js/techabilities.js, the Thermite Drill)
     rock: { id: "rock", name: "ROCK", cat: "part", type: "component", stack: 9, col: "#c2a888", icon: "rock", classes: null,
         desc: "A lump of rock from behind the rubble in the arena's south wall. It has no use yet.",
@@ -113,7 +108,7 @@ const ITEMS = {
         get stats() { const P = typeof POTION !== "undefined" ? POTION : null; return P ? ["EFFECT  SLEEP, " + (Math.round(P.sleep * P.copyFactor) / 60).toFixed(2).replace(/\.?0+$/, "") + " S (A QUARTER OF THE ORIGINAL), " + P.radius + " TILES", "SPARES  YOU AND YOURS: ENEMIES ONLY", "THROWN BY  THE POTION PILL, OR " + P.key.toUpperCase() + ", ONCE EQUIPPED", "MADE AT  THE ANALYSIS BENCH, ◆" + P.copyPrice + ", WITH THE ORIGINAL IN YOUR PACK"] : []; },
         verb: () => typeof potionVerb === "function" ? potionVerb("sleeping_potion_copy") : "EQUIP", use: () => typeof potionUse === "function" ? potionUse("sleeping_potion_copy") : { ok: false, why: "NO POTION HERE" } },
 };
-const ITEM_ORDER = ["ammo_pack", "repair_kit", "flare", "power_cell", "mutagen_sample", "power_module", "mech_leg", "mech_core", "scrap_metal", "healing_serum", "specimen_capsule", "rock", "toxic_sample", "sewer_sample", "purification_module", "sleeping_potion", "sleeping_potion_copy"];
+const ITEM_ORDER = ["ammo_pack", "repair_kit", "flare", "power_cell", "mutagen_sample", "power_module", "mech_leg", "mech_core", "scrap_metal", "healing_serum", "rock", "toxic_sample", "sewer_sample", "purification_module", "sleeping_potion", "sleeping_potion_copy"];
 
 // ── the pack ──
 let playerInv = {};

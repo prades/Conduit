@@ -25,8 +25,8 @@ function facilitySaveRetired(d) {
     if (!d || typeof d !== "object") return d;
     delete d.clones; delete d.dna; delete d.bosses; delete d.nestWays; delete d.raid; delete d.sentries;   // (the turrets' wear: gone with them, 2026-12-11)
     if (d.classes && typeof d.classes === "object") d.classes.clone = null;
-    if (Array.isArray(d.bodies)) d.bodies = d.bodies.filter(b => b && typeof b === "object" && b.k === "f");   // (a fallen follower's body stays: only a clone's goes)
-    if (Array.isArray(d.capsules)) d.capsules = d.capsules.filter(s => s && typeof s === "object" && s.kind === "follower");
+    delete d.bodies; delete d.capsules; delete d.mxp;   // THE SPECIMENS AND THE MUTATOR'S LEVEL (the owner, 2026-12-11: "Remove all of these"): a body on the floor, a capsule carried (its pack item goes as
+                                                        // any item the game no longer has: facilitySaveApply), the level's points; a clone's went first, a follower's with them
     return d;
 }
 // the tutorial's step from a save: by its id (since build 2026-11-07qq, when the steps changed), else an older save's index read through the old list of steps (its relay step is the junction now)
@@ -70,10 +70,9 @@ function facilitySaveCollect() {
         energy: typeof energySaveCollect === "function" ? energySaveCollect() : undefined,
         decks: typeof deckSaveCollect === "function" ? deckSaveCollect() : undefined,   // the run's decks and the tactic cards it owns (js/decks.js): NEW GAME begins them again   // the run's ENERGY CARDS not in a slot (js/energy.js): NEW GAME clears them
         market: typeof marketSaveCollect === "function" ? marketSaveCollect() : undefined,   // THE CARD MARKET (js/cardmarket.js): the ratings, records, prices last seen and the battle log; NEW GAME begins it again
-        bodies: typeof fallenBodiesSnapshot === "function" ? fallenBodiesSnapshot() : [],   // a follower fallen for good, a capsule on the floor (js/mutator.js, js/specimen.js)
-        capsules: typeof specimenSnapshot === "function" ? specimenSnapshot() : [],     // the specimen capsules in the pack (js/specimen.js)
+        // (bodies and capsules, a follower fallen for good and the specimen capsules, went with the Specimens on 2026-12-11: facilitySaveRetired)
         serum: typeof serumSnapshot === "function" ? serumSnapshot() : null,           // the Mutator's laboratory: what it holds and how far through its round (js/serum.js)
-        mxp: typeof mutatorXp !== "undefined" ? mutatorXp : 0,                          // the Mutator's experiment points: its level (js/mutator.js)
+        // (mxp, the Mutator's experiment points, its level, went on 2026-12-11: facilitySaveRetired)
         launchers: typeof techLaunchersSnapshot === "function" ? techLaunchersSnapshot() : [],   // the launcher sites a Kinetic Launcher has been set up at, for good (js/techabilities.js)
         underground: typeof undergroundSnapshot === "function" ? undergroundSnapshot() : undefined,   // THE UNDERGROUND's water: the culverts shut (LOW), the pool drained (js/facilityplay.js; an old save's mech charges spent, `used`, are ignored)
         pipes: typeof facilityPortalsSnapshot === "function" ? facilityPortalsSnapshot() : [],   // the shut doorways opened from inside (the Sewers' drain pipe: js/facilityportals.js)
@@ -160,14 +159,12 @@ function facilitySaveApply(d) {
     if (typeof marketSaveApply === "function") marketSaveApply(d.market);   // THE CARD MARKET (a game saved before it, or anything odd: everyone at 1000)
     if (typeof deckSaveApply === "function") deckSaveApply(d.decks);   // the run's decks (js/decks.js; a game saved before them: the starting tactic cards, a first deck at the first battle)   // the run's ENERGY CARDS (js/energy.js; a game saved before them has none)
     if (typeof equipSaveApply === "function") equipSaveApply(d.cards);   // the hand and the player's slots (a game saved before the cards has none: the hand is empty; the followers' own cards came back with them)
-    if (Array.isArray(d.bodies) && typeof fallenBodiesApply === "function") fallenBodiesApply(d.bodies);
-    if (typeof specimenApply === "function") specimenApply(d.capsules);   // (and the pack's count of them is theirs)
     if (typeof serumApply === "function") serumApply(d.serum);
-    if (Number.isFinite(d.mxp) && typeof mutatorXp !== "undefined") mutatorXp = Math.max(0, d.mxp);
     if (Number.isFinite(d.pult) && typeof playerUltimate !== "undefined") { playerUltimate = Math.max(0, Math.min(typeof PLAYER_ULT_MAX === "number" ? PLAYER_ULT_MAX : 100, d.pult)); if (typeof _lastUltInt !== "undefined") _lastUltInt = -1; }   // your ULTIMATE bar as it was (a game saved before has none: empty, as before)
     if (Number.isFinite(d.shards)) shardCount = Math.max(0, d.shards | 0); if (Number.isFinite(d.kills)) lifetimeKills = Math.max(0, d.kills | 0);
     if (typeof itemRetiredSweep === "function") itemRetiredSweep();   // a retired item in the save sold off, after the shards are back (js/inventory.js)
     if (typeof deckCutRefund === "function") deckCutRefund();   // the tactic cards cut (2026-12-06) that the save still held, paid back at their sale value, after the shards are back (js/decks.js)
+    if (typeof equipRetiredRefund === "function") equipRetiredRefund();   // the Player cards cut 2026-12-11 that the run's hand or its found cards still held, paid back the same way (js/cards.js)
     if (Number.isFinite(d.crystal) && crystal.maxHealth) crystal.health = Math.max(1, Math.min(crystal.maxHealth, d.crystal));
     // (d.sentries, the turrets' wear, in a save from before 2026-12-11: the turrets went then, so it is read past and dropped at the next save: facilitySaveRetired)
     if (typeof facilityPortalsApply === "function") facilityPortalsApply(d.pipes);   // (a game saved before has none open)
@@ -193,7 +190,7 @@ function followerRosterSnapshot() {
     ];
     return armyNow.map(followerRecord);
 }
-// one follower's record (a live one, or one waiting to respawn); also what a fallen follower's preserved body keeps (js/specimen.js)
+// one follower's record (a live one, or one waiting to respawn) (also what a fallen follower's preserved body kept, till the Specimens went, 2026-12-11)
 function followerRecord(a) {
     return {
         element: a.element || "fire", personality: a.personality, combatTrait: a.combatTrait, naturalTrait: a.naturalTrait, perk: a.perk, stats: a.stats, role: a.role,
@@ -211,7 +208,7 @@ function followerRecord(a) {
         alt: a.alt || undefined,               // the alternate it is locked to (js/moves.js; none: its normal attack)
         altBoth: a.altBoth || undefined,       // that alternate AND its normal attack, switching on their own (js/moves.js BOTH)
         special: typeof equipSpecialRecord === "function" ? equipSpecialRecord(a) : undefined,   // its SPECIAL ATTACK card (js/cards.js)
-        cards: typeof equipRecord === "function" ? equipRecord(a) : undefined,   // its equip cards (js/cards.js); a fallen follower's preserved body leaves them out (js/specimen.js)
+        cards: typeof equipRecord === "function" ? equipRecord(a) : undefined,   // its equip cards (js/cards.js)
         energy: Array.isArray(a.energy) && typeof energyElementOk === "function" ? a.energy.map(x => energyElementOk(x) ? x : null) : undefined   // its ENERGY CARDS' slots (js/energy.js); a record from before them has none (it is migrated on load)
     };
 }
@@ -223,7 +220,7 @@ function spawnFollowerFromSave(entry) {
     if (typeof partyAdmit === "function") partyAdmit(npc);   // (more than the squad's three come back posted where they are)
     return npc;
 }
-// a follower made from its record, not yet in the world (the save above; a fallen follower's body is drawn from one: js/specimen.js)
+// a follower made from its record, not yet in the world (the save above)
 function followerBuild(entry) {
     const personality = entry.personality || PERSONALITY_KEYS[Math.floor(Math.random() * PERSONALITY_KEYS.length)];
     const stats = entry.stats || applyPersonality(personality);

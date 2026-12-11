@@ -1,5 +1,5 @@
 // THE MUTATOR without its clone (docs/MUTATOR.md; its lash went in build 2026-11-17at, the owner, 2026-11-20: "Remove the lash too"; its clone on 2026-12-11, the owner: "Bugs and clones are gone in this
-// new game", of the Mutator "Keep, no clone"; js/mutator.js, js/weapons.js, js/classes.js). The clone's checks (it fought as its species, cloning was the Mutator's, the one clone, the DNA costs and upgrades)
+// new game", of the Mutator "Keep, no clone"; js/weapons.js, js/classes.js; js/mutator.js, its level and the fallen bodies, went on 2026-12-11 with the Specimens: tests/nobugs.js). The clone's checks (it fought as its species, cloning was the Mutator's, the one clone, the DNA costs and upgrades)
 // went with it; tests/nobugs.js holds that it is gone and that the Mutator is still a class with its serum, laboratory and cards. What was asked of the clone, kept as history:
 // ASKED (the brief, step 4): "Implement the Mutator's basic melee combat and single-clone lifecycle." "Mutator: melee-focused summoner [...] Fights alongside a single primary cloned creature." "The Mutator normally has
 // only one active primary clone." "Clones should use the established designs and characteristics of their corresponding enemy species." "If the clone dies [...] a replacement must be created."
@@ -31,7 +31,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         // a hit is a DROP of more than a point (a creature loses nothing on its own: js/game.js)
         globalThis.__hits = (u, n, each) => { const at = []; let h = u.health; for (let i = 0; i < n; i++) { render(); if (h - u.health > 1) { at.push(i); if (each) each(i); } h = u.health; } return at; };
         globalThis.__clear = () => { actors = actors.filter(a => !(!!a && !!a.isRival)); for (const f of followers) { f.x = crystal.x - 30; f.y = crystal.y; f.stance = 'hold'; f.job = { type: 'move', target: { x: f.x, y: f.y } }; }
-            respawnQueue.length = 0; floatingTexts.length = 0; followerProjectiles.length = 0; mutatorReset(); playerAttackMode = false; gunHold = null; playerLockTarget = null; __home(); };
+            respawnQueue.length = 0; floatingTexts.length = 0; followerProjectiles.length = 0; playerAttackMode = false; gunHold = null; playerLockTarget = null; __home(); };
         globalThis.__class = id => { invReset(); playerClassKey = null; classPerks = new Set(); weaponReset(); if (id) classSet(id); };
         globalThis.__creature = (sp, cl, lv, dx, dy, still) => { const p = __foe(player.x + (dx === undefined ? 3 : dx), player.y + (dy || 0), { level: lv || 3, exact: true }); p.provoked = true; if (still) p.update = () => {}; return p; };
         globalThis.__frames = n => { for (let i = 0; i < n; i++) render(); };`);
@@ -68,7 +68,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         const r = J(`(function(){ __clear(); __class('mutator'); const e = __creature('ant', 'scout', 4, 1.0, 0, true); let guns = 0; const keep = _tgGun; _tgGun = function () { guns++; return keep.apply(this, arguments); }; let err = null;
             try { targetSet(e, true); drawTargetUI(); __frames(3); } catch (x) { err = x.message; } finally { _tgGun = keep; }
             return { err, guns, gone: ['mutatorLash', 'mutatorLashing', 'mutatorLashGoal', 'lashReach', 'mutatorFacing', 'drawMutatorFx', 'mutatorTick', '_tgLash'].filter(n => eval('typeof ' + n) !== 'undefined').join(), cancel: typeof mutatorCancel }; })()`);
-        same(r.err, null, 'the dial threw'); same(r.guns, 0, 'a gun badge'); same(r.gone, '', 'still in the code'); same(r.cancel, 'function', 'mutatorCancel (a walk to a body is still called off by it)');
+        same(r.err, null, 'the dial threw'); same(r.guns, 0, 'a gun badge'); same(r.gone, '', 'still in the code'); same(r.cancel, 'undefined', 'mutatorCancel (it called off a walk to a fallen body: gone with the Specimens, 2026-12-11)');
     });
 
     console.log(failures ? `\n${failures} FAILING` : '\nall passing');

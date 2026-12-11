@@ -1,4 +1,4 @@
-// EQUIP CARDS, AND THE SUBCLASS TAG (js/cards.js, js/cardsui.js; the hooks in js/facilitysave.js, js/game.js, js/helpers.js, js/party.js, js/specimen.js, js/commandcenter.js).
+// EQUIP CARDS, AND THE SUBCLASS TAG (js/cards.js, js/cardsui.js; the hooks in js/facilitysave.js, js/game.js, js/helpers.js, js/party.js, js/commandcenter.js; js/specimen.js till the Specimens went, 2026-12-11).
 // ASKED: "Make way for a robust card system that will be used to give followers [...] a equip card and actually have a slot for another equip card. So two equip cards per follower. [...] there also needs to be a new sub
 // archetype for each of the followers [...] a tag for later classification when it comes to giving buffs to creatures. So just make it to where there's not going to be any conflict, and this new system can rest
 // peacefully within our infrastructure." Chosen with the user (the Notion "Conduit Game Design Archive", 2026-10-30): five subclasses, two slots on each follower and two Universal ones on the player (Player cards only since Build B, 2026-11-02c: the Universal kind is retired), a card is a type
@@ -369,7 +369,7 @@ function measure(w, h, query, seed) {
 
     group('5. THE LIFE OF A FOLLOWER\'S CARDS');
     run(`globalThis.__wear = f => { energyStart(f, 'fire'); f.role = 'brawler'; __hand(['test_fire', 'test_brawler', 'test_player_a']); equipPut(f, 0, 'test_fire'); equipPut(f, 1, 'test_brawler'); return f; };
-         globalThis.__fall = (f, forGood) => { f.spawnProtection = 0; if (forGood) { f.queuedForRespawn = true; f.dead = true; specimenFollowerFell(f); render(); render(); return; } const foe = { x: f.x + 1, y: f.y, team: 'red' }; for (let i = 0; i < 20 && !f.dead; i++) applyDamage(f, f.maxHealth, foe); render(); render(); };   // (FOR GOOD: the body an older save can hold; a death no longer wears the HP stat down, the owner's rule of 2026-11-01)`);
+         globalThis.__fall = (f, forGood) => { f.spawnProtection = 0; const foe = { x: f.x + 1, y: f.y, team: 'red' }; for (let i = 0; i < 20 && !f.dead; i++) applyDamage(f, f.maxHealth, foe); render(); render(); };   // (FOR GOOD: the body an older save can hold; a death no longer wears the HP stat down, the owner's rule of 2026-11-01)`);
     await check('a follower that falls and comes back at the Crystal comes back with its cards (the same person, the same uid), and with the role it had: an egg switched to another ATTACK STYLE keeps it, so its Class card stays on', () => {
         const r = J(`(function(){ const f = __fresh(1)[0]; energyStart(f, 'fire'); delete f.evolved; const own = assignRole(applyPersonality(f.personality)); f.role = own === 'camper' ? 'brawler' : 'camper'; const picked = f.role; __hand(['test_fire', 'test_brawler', 'test_technician']);
             equipPut(f, 0, 'test_fire'); equipPut(f, 1, picked === 'camper' ? 'test_technician' : 'test_brawler'); const worn = equipSlots(f).join('|'); const uid = followerUid(f); __fall(f, false); const q = respawnQueue.filter(e => !e.isClone)[0]; const queued = q && q.cards ? q.cards.join('|') : null; __frames(260);
@@ -381,11 +381,7 @@ function measure(w, h, query, seed) {
         const r = J(`(function(){ const f = __fresh(1)[0]; __form(f, 'quillstone'); f.element = 'fire'; const uid = followerUid(f); __fall(f, false); __frames(260); const back = followers.filter(x => followerUid(x) === uid)[0]; return { role: back && back.role, evolved: back && back.evolved }; })()`);
         same(r.evolved, 'quillstone', 'the form'); same(r.role, 'brawler', 'the form\'s role');
     });
-    await check('falling for good: the slots are empty, the preserved body keeps none, and a body restored later has empty slots', () => {
-        const r = J(`(function(){ const f = __wear(__fresh(1)[0]); __fall(f, true); const body = fallenBodies.filter(b => b.kind === 'follower')[0]; const o = { body: !!body, recCards: body ? body.rec.cards : 'no body', worn: equipWorn(f), queued: respawnQueue.filter(e => !e.isClone).length };
-            const back = spawnFollowerFromSave(body.rec); o.restored = equipSlots(back).join('|'); o.restoredField = back.cards === undefined; return o; })()`);
-        same(r.body, true, 'no body'); same(r.recCards, undefined, 'the body kept its cards'); same(r.worn, 0, 'the fallen one still wears them'); same(r.queued, 0, 'it was queued to come back'); same(r.restored, '|', 'the restored body\'s slots'); same(r.restoredField, true, 'a field was left');
-    });
+    // (FALLING FOR GOOD, its preserved body and a body restored later, were checked here till the Specimens went, 2026-12-11: nothing falls for good now)
     await check('EXILE empties the slots at once (the card is still in the hand: nothing is lost) and nothing is saved for the exiled', () => {
         const r = J(`(function(){ const fs = __fresh(3), f = __wear(fs[0]), g = __wear(fs[1]); const had = equipWearers('test_fire'); const ok = partyExile(f, true); return { had, ok, worn: equipWorn(f), field: f.cards === undefined, wearers: equipWearers('test_fire'), inHand: equipInHand('test_fire'), saved: facilitySaveCollect().followers.filter(e => e.cards).length, other: equipSlots(g).join('|') }; })()`);
         same(r.had, 2, 'before'); same(r.ok, true, 'exile'); same(r.worn, 0, 'the exiled still wear them'); same(r.field, true, 'a field was left'); same(r.wearers, 1, 'the other still wears it'); same(r.inHand, true, 'the card left the hand'); same(r.saved, 1, 'the save keeps the other\'s only'); same(r.other, 'test_fire|test_brawler', 'the other\'s cards');
@@ -436,7 +432,7 @@ function measure(w, h, query, seed) {
         const f = JSON.parse(run('JSON.stringify(followerRecord(__wear(__fresh(1)[0])))')); for (const k of ['element', 'personality', 'stats', 'role', 'uid', 'level', 'xp', 'cards']) ok(k in f, 'the record lost ' + k);
     });
     await check('the hooks are one line each and guarded (typeof equip... === "function"): the game runs if a card file were missing', () => {
-        const need = { 'js/facilitysave.js': 3, 'js/game.js': 3, 'js/helpers.js': 3, 'js/party.js': 1, 'js/specimen.js': 1, 'js/facilityplay.js': 2, 'js/commandcenter.js': 2, 'js/levels.js': 1, 'js/combat.js': 1 };
+        const need = { 'js/facilitysave.js': 3, 'js/game.js': 3, 'js/helpers.js': 3, 'js/party.js': 1, 'js/facilityplay.js': 2, 'js/commandcenter.js': 2, 'js/levels.js': 1, 'js/combat.js': 1 };
         for (const [f, n] of Object.entries(need)) { const hits = (rd(f).match(/typeof (equip\w+) === "function"/g) || []).length; ok(hits >= n, f + ' has ' + hits + ' guarded hooks, ' + n + ' expected'); }
         // a card reaches the fight in four places, each through a guarded function: the stats are made from the base (js/levels.js, equipMult), the rest after an attack (js/combat.js followerRest, equipMult), the damage a follower deals and the effect on a
         // hit (js/helpers.js applyDamage: equipMult, equipOnHit); the elements and the Mage's shot are not touched, and the statuses are the combat code's own (applyBurn and the others are not card functions)

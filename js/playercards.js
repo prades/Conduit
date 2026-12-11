@@ -147,7 +147,6 @@ function playerSwapWhyNot(f) {
 function playerSwap(f) {
     const why = playerSwapWhyNot(f); if (why) return { ok: false, why };
     const r = playerTechRole(), px = player.x, py = player.y, fx = f.x, fy = f.y;
-    if (typeof mutatorCancel === "function") mutatorCancel();   // (a fallen follower's body being walked to is let go)
     player.x = player.targetX = player.visualX = fx; player.y = player.targetY = player.visualY = fy; player.fpPath = null;
     if (typeof _fp !== "undefined" && _fp) _fp.stationGoal = null;
     f.x = px; f.y = py; f._fpPath = null; f._fpGoalAt = null; f._fpStuck = 0; f._fpPortalGoal = null;
@@ -165,14 +164,15 @@ function playerCellShield() {
     return res;
 }
 
-// ── THE MUTATOR'S SIX (the following update's Part 1c, build 2026-11-02j) ──
+// ── THE MUTATOR'S (six in the following update's Part 1c, build 2026-11-02j; three since 2026-12-11, with BLOOM's HERBALIST four) ──
 //   ASH SURGEON        fire: on every heal beat of the serum's pool (js/serum.js serumTick → playerSerumBeat), every creature in the pool BURNS
 //   PLAGUE DOCTOR      toxic: the pool WEAKENS (the game's POISON), on its beats
 //   CRYO GENETICIST    ice: a fallen follower comes back at no cost to the Crystal (js/game.js's respawn queue → playerReviveFree)
 //   HERBALIST          blossom (BLOOM's three, below in js/cards.js): your serum's pool heals more (playerSerumHealMult)
 // WHAT WAS THE CLONE'S went with it on 2026-12-11 (the owner: "the whole clone system goes"; of the Mutator, "Keep, no clone"): rule 2 (its CLONE'S BITES took the role's element), PLAGUE DOCTOR's and
 // SPARK GENETICIST's and CORE SHAPER's bites (WEAKEN, GLITCH, KNOCK BACK), CRYO GENETICIST's clone preserved at once, SPLICER's bites taking its last kill's element, CORE SHAPER's tougher, slower clone and
-// HERBALIST's bites that MEND. So SPARK GENETICIST, SPLICER and CORE SHAPER have nothing left in their kits (OPEN, docs/OPEN-QUESTIONS.md: what they do now).
+// HERBALIST's bites that MEND. So SPARK GENETICIST, SPLICER and CORE SHAPER had nothing left in their kits, and were RETIRED the same day (the owner: "Remove all of these"; js/cards.js
+// EQUIP_RETIRED: a copy held is paid back in shards at its sale value, once). The Mutator has four Player cards now: these three and HERBALIST.
 function playerMutRole() { const r = playerRole(); return r && r.match === "mutator" && r.kit ? r : null; }
 // HERBALIST: what your serum's pool heals, as a multiple (1 without the role: js/serum.js)
 function playerSerumHealMult() { const r = playerMutRole(); return r && r.kit.poolHeal > 0 ? 1 + r.kit.poolHeal : 1; }

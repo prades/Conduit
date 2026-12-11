@@ -44,8 +44,7 @@ function _radialColour(label) {
     if (/^(INFO)/.test(label)) return "#8fe3ff";
     if (/^(ATTACK|STOW)/.test(label)) return "#ff4a1c";
     if (/^(RE-ROLL)/.test(label)) return "#a64dff";
-    if (/^(SALVAGE)/.test(label)) return "#c06bff";
-    if (/^(PRESERVE)/.test(label)) return "#aeeaff";
+    // (SALVAGE DNA's and PRESERVE's colours went with the clones and the Specimens, 2026-12-11)
     return "#19e6c1";
 }
 function drawRadialButton(x, y, label, active) {
@@ -100,15 +99,7 @@ function drawRadialMenu() {
         return;
     }
 
-    // ── A FALLEN FOLLOWER'S BODY (js/mutator.js): RIGHT = the body's order when there is one (the Ice Mage's, the brief's step 6) ──
-    if (commandBodyTarget && typeof fallenBodies !== "undefined" && fallenBodies.includes(commandBodyTarget)) {
-        const b = commandBodyTarget, ring = typeof mutatorBodyRing === "function" ? mutatorBodyRing(b) : { up: null };
-        if (ring.up) { const bUp = dist>RADIAL_RADIUS*0.25&&angle<-Math.PI/4&&angle>-3*Math.PI/4; drawRadialButton(commandX, commandY-RADIAL_RADIUS, ring.up.label, bUp); if (bUp) selectedRadialAction = "salvage_body"; }   // (a follower's body, or a capsule, has none)
-        if (ring.right) { const bRight = dist>RADIAL_RADIUS*0.25&&angle>-Math.PI/4&&angle<Math.PI/4; drawRadialButton(commandX+RADIAL_RADIUS, commandY, ring.right.label, bRight); if (bRight) selectedRadialAction = ring.right.act; }
-        _radialCaption(ring.caption || "FALLEN", "#d6b8ff");
-        ctx.restore();
-        return;
-    }
+    // (A FALLEN FOLLOWER'S BODY's ring, the Ice Mage's PRESERVE, went with the Specimens on 2026-12-11: the owner, "Remove all of these")
 
     // ── RUBBLE a fire technician can drill (js/techabilities.js): UP = THERMITE DRILL ──
     if (commandTechTarget && typeof techRingFor === "function") {
