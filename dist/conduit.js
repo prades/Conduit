@@ -506,13 +506,11 @@ const IMG_MAP = {
     "img/props/holdtank.png": "img/props/holdtank.webp?v=a6c8c68f",
     "img/props/itemicons.png": "img/props/itemicons.webp?v=9ed6c2a2",
     "img/props/lab.png": "img/props/lab.webp?v=bac30920",
-    "img/props/larva.png": "img/props/larva.webp?v=8ad9f6bd",
     "img/props/lounge.png": "img/props/lounge.webp?v=483efecc",
     "img/props/office.png": "img/props/office.webp?v=7c13ce7d",
     "img/props/pickups.png": "img/props/pickups.webp?v=f9db8c87",
     "img/props/plant.png": "img/props/plant.webp?v=6819e63b",
     "img/props/reef.png": "img/props/reef.webp?v=a7d059a4",
-    "img/props/rolypoly.png": "img/props/rolypoly.webp?v=da3f81bd",
     "img/props/sentry.png": "img/props/sentry.webp?v=a31e6041",
     "img/props/sewer.png": "img/props/sewer.webp?v=63ffe252",
     "img/props/sewerfinds.png": "img/props/sewerfinds.webp?v=866a1c27",
@@ -4662,7 +4660,6 @@ const DMG_RACE = {
     spider: { weak: ["slashing", "piercing", "projectile"], resist: ["elemental"] },
     mantis: { weak: ["slashing", "piercing", "projectile"], resist: ["crushing", "earthquake"] },
     moth: { weak: ["elemental", "projectile"], resist: ["crushing", "earthquake"] },
-    rolypoly: { weak: ["earthquake", "projectile"], resist: ["piercing"], immune: ["crushing", "slashing"] },
 };
 const DMG_SUBCLASS = {
     spinelegged: { weak: ["crushing", "earthquake"], resist: ["slashing", "piercing"] },
@@ -4701,7 +4698,7 @@ const DMG_FORM = {
 const DMG_RETIRED = { bloom: "quillstone", reaver: "thunderhead", serpent: "voidstar", warden: "jellyram", manta: "staticorb", prism: "staticorb", voltring: "staticorb", halo: "embercowl", caldera: "seeper", petal: "hornshell" };
 const DMG_RETIRED_ALT = { bloom: "elemental" };
 const DMG_EGG = "slashing", DMG_EGG_SHOT = "projectile";
-const DMG_RACE_BITE = { ant: "slashing", beetle: "crushing", scorpion: "piercing", spider: "piercing", mantis: "slashing", moth: "crushing", rolypoly: "crushing" };
+const DMG_RACE_BITE = { ant: "slashing", beetle: "crushing", scorpion: "piercing", spider: "piercing", mantis: "slashing", moth: "crushing" };
 const DMG_ABILITY = { "MANDIBLE FRENZY": "slashing", "CARAPACE SLAM": "earthquake", "VENOM LANCE": "piercing", "BLADE FLURRY": "slashing", "LEAP STRIKE": "slashing", "GROUND SLAM": "earthquake" };
 const DMG_HIT_MAIN = Object.freeze({ which: "main", stat: "atk" });
 const DMG_HIT_SHOT = Object.freeze({ which: "main", stat: "sp" });
@@ -5373,8 +5370,6 @@ function updateStatusEffects() {
             return;
         if (!(typeof cardBattleStatusHeld === "function" && cardBattleStatusHeld(actor)))
             statusTimersStep(actor);
-        if ((actor.curled > 0 || actor.curlRest > 0) && typeof rolyTick === "function")
-            rolyTick(actor);
         tickSlowSpeed(actor);
         if (actor.shielded && actor.shieldAmount <= 0)
             actor.shielded = false;
@@ -5682,24 +5677,6 @@ const SPECIES = {
         striker: { width: 30, height: 16, moveSpeed: 0.018, health: 340, power: 80, dnaDrops: 4, shardDrop: 22, reactionSpeed: 9, abdomenAttack: true, rangeDamage: 32, abdomenCooldown: 78 },
         tank: { width: 40, height: 20, moveSpeed: 0.011, health: 560, power: 102, dnaDrops: 4, shardDrop: 30, reactionSpeed: 20, abdomenAttack: true, rangeDamage: 55, abdomenCooldown: 66 },
         boss: { width: 46, height: 22, moveSpeed: 0.007, health: 2000, power: 162, dnaDrops: 9, shardDrop: 65, reactionSpeed: 7, abdomenAttack: true, rangeDamage: 92, abdomenCooldown: 52 }
-    },
-    rolypoly: {
-        rank: 2,
-        color: "#f2b13a",
-        label: "ROLY-POLY",
-        element: "electric",
-        only: "electrical",
-        scout: { width: 26, height: 12, moveSpeed: 0.018, health: 180, power: 18, dnaDrops: 1, shardDrop: 6, reactionSpeed: 5 },
-        striker: { width: 32, height: 14, moveSpeed: 0.015, health: 300, power: 27, dnaDrops: 2, shardDrop: 9, reactionSpeed: 10 },
-        tank: { width: 42, height: 18, moveSpeed: 0.010, health: 540, power: 38, dnaDrops: 2, shardDrop: 14, reactionSpeed: 22 }
-    },
-    larva: {
-        rank: 2,
-        color: "#ffe733",
-        label: "DIVING BEETLE LARVA",
-        element: "electric",
-        only: "electrical",
-        boss: { width: 26, height: 12, moveSpeed: 0.008, health: 500, power: 60, dnaDrops: 0, shardDrop: 0, reactionSpeed: 8 }
     }
 };
 const PREDATOR_TYPES = {
@@ -5740,7 +5717,6 @@ const CLONE_COSTS = {
     scorpion: { shards: 10, splicesNeeded: 8 },
     spider: { shards: 12, splicesNeeded: 10 },
     moth: { shards: 14, splicesNeeded: 12 },
-    rolypoly: { shards: 7, splicesNeeded: 5 },
 };
 function cloneShardCost(speciesName, className) {
     const c = CLONE_COSTS[speciesName];
@@ -6269,8 +6245,6 @@ function applyDamage(target, amount, source = null, element = null, isReflected 
         return;
     if (target._consume && typeof consumeGuard === "function")
         amount = consumeGuard(target, amount);
-    if (target.curled > 0 && typeof rolyTaken === "function")
-        amount = rolyTaken(target, amount);
     if (!isReflected && source && target.isFollower === true && typeof cardBattleCover === "function") {
         const _cv = cardBattleCover(target, source);
         if (_cv)
@@ -6391,8 +6365,6 @@ function applyDamage(target, amount, source = null, element = null, isReflected 
         statusComboLand(target, source);
     if (typeof noteHit === "function")
         noteHit(target, _before);
-    if (dmg > 0 && target.speciesName === "rolypoly" && typeof rolyAfterHit === "function")
-        rolyAfterHit(target);
     if (source && !isReflected && dmg > 0 && source.element === "blossom" && typeof elementMend === "function")
         elementMend(source);
     if (source)
@@ -7043,8 +7015,6 @@ class Predator {
             return;
         if (this.stunned > 0)
             return;
-        if (this.curled > 0)
-            return;
         if (this.smokeDebuff > 0)
             this.smokeDebuff--;
         if (this.blinded > 0 && !(typeof cardBattleStatusHeld === "function" && cardBattleStatusHeld(this)))
@@ -7469,8 +7439,6 @@ const SPECIES_ABILITY = {
 const ANT_ABILITY = { scout: 'BACKUP_CALL', striker: 'LEAP_STRIKE', tank: 'GROUND_SLAM' };
 function resolveAbilityKey(speciesName, className, clone) {
     if (className === 'worker' || className === 'nymph')
-        return null;
-    if (speciesName === 'rolypoly')
         return null;
     if (speciesName === 'ant' && !clone && ANT_ABILITY[className])
         return ANT_ABILITY[className];
@@ -8465,8 +8433,6 @@ function updateRTSNPC(actor) {
             return;
         }
     }
-    if (actor.curled > 0)
-        return;
     if (actor.isFollower && actor._blockUntil > 0 && _blockTick(actor))
         return;
     if (actor.asleep > 0)
@@ -11302,26 +11268,10 @@ function bugBodyStyle(a) {
     if (!a)
         return null;
     const sp = a.speciesName;
-    if (sp === "rolypoly")
-        return "rolypoly";
-    if (sp === "larva")
-        return "larva";
     return BUG_REF_WIDTH[sp] ? sp : null;
 }
 function drawBug3D(actor, px, py, g, style) {
     g = g || ctx;
-    if (actor && actor.speciesName === "rolypoly") {
-        const h = typeof drawRolyPoly === "function" ? drawRolyPoly(actor, px, py, g) : null;
-        if (h !== null)
-            return h;
-        style = "beetle";
-    }
-    if (actor && actor.speciesName === "larva") {
-        const h = typeof drawLarva === "function" ? drawLarva(actor, px, py, g) : null;
-        if (h !== null)
-            return h;
-        style = "beetle";
-    }
     style = style || bugBodyStyle(actor);
     const ref = BUG_REF_WIDTH[style] || 22;
     const s = (actor.dimensions ? actor.dimensions.width : ref) / ref;
@@ -11967,129 +11917,6 @@ function _drawMoth3D(actor, g, F) {
     return { top: 40, ring: [-0.15, 0.9, 0.9] };
 }
 const BUG_MODELS = { ant: _drawAnt3D, scorpion: _drawScorpion3D, spider: _drawSpider3D, mantis: _drawMantis3D, moth: _drawMoth3D };
-;
-/* js/rolypoly.js */
-const ROLYPOLY = {
-    curl: { under: 0.5, frames: 240, rest: 720, taken: 0.3 },
-    tankWidth: 42, res: 2,
-    gait: 0.8, frames: 4,
-};
-function isRolyPoly(a) { return !!a && a.speciesName === "rolypoly"; }
-function rolyArtReady(a) { return !isRolyPoly(a) || (typeof _psImg === "function" && !!_psImg("rolypoly")); }
-function rolyCurled(a) { return isRolyPoly(a) && a.curled > 0; }
-function rolyAfterHit(a) {
-    if (!isRolyPoly(a) || a.curled > 0 || (a.curlRest || 0) > 0)
-        return false;
-    if (!(a.health > 0) || !(a.maxHealth > 0) || a.health >= a.maxHealth * ROLYPOLY.curl.under)
-        return false;
-    if ((a.stunned || 0) > 0 || (a.asleep || 0) > 0)
-        return false;
-    a.curled = ROLYPOLY.curl.frames;
-    a.curlRest = ROLYPOLY.curl.frames + ROLYPOLY.curl.rest;
-    if (a.attackWindup > 0) {
-        a.attackWindup = 0;
-        a.biteTarget = null;
-        a.attackAnim = 0;
-    }
-    if (typeof floatingTexts !== "undefined")
-        floatingTexts.push({ world: true, x: a.x, y: a.y, dx: 0, dy: -18, text: "CURLED UP", color: "#f2b13a", size: 11, life: 50, vy: -0.015 });
-    return true;
-}
-function rolyTaken(a, amount) { return rolyCurled(a) ? amount * ROLYPOLY.curl.taken : amount; }
-function rolyTick(a) {
-    if (!isRolyPoly(a))
-        return;
-    if (a.curled > 0)
-        a.curled--;
-    if (a.curlRest > 0)
-        a.curlRest--;
-}
-function rolyCell(a) {
-    let fx = Number.isFinite(a.dirX) ? a.dirX : 1, fy = Number.isFinite(a.dirY) ? a.dirY : 0;
-    if (Math.abs(fx) + Math.abs(fy) < 1e-6) {
-        fx = 1;
-        fy = 0;
-    }
-    const d = typeof faceEighth === "function" ? faceEighth(a, Math.atan2(fy, fx)) : ((Math.round(Math.atan2(fy, fx) / (Math.PI / 4)) % 8) + 8) % 8;
-    if (rolyCurled(a))
-        return "c" + d;
-    const moving = !a.dead && (typeof creatureWalking === "function" ? creatureWalking(a) : a.state !== "attack" && a.state !== "idle");
-    const f = moving ? ((Math.floor((a.walkCycle || 0) * ROLYPOLY.gait / (Math.PI * 2) * ROLYPOLY.frames) % ROLYPOLY.frames) + ROLYPOLY.frames) % ROLYPOLY.frames : 0;
-    return "w" + d + "_" + f;
-}
-function drawRolyPoly(a, px, py, g) {
-    g = g || ctx;
-    if (typeof _psImg !== "function" || typeof PROP_ATLAS === "undefined" || !PROP_ATLAS.rolypoly)
-        return null;
-    const img = _psImg("rolypoly"), c = PROP_ATLAS.rolypoly.cells[rolyCell(a)];
-    if (!img || !c)
-        return null;
-    const w = a.dimensions ? a.dimensions.width : ROLYPOLY.tankWidth, k = w / ROLYPOLY.tankWidth / ROLYPOLY.res, lift = a.leapLift || 0;
-    g.save();
-    if (a.isNymph)
-        g.globalAlpha = 0.38;
-    if (a.hitFlash > 0)
-        g.globalAlpha *= 0.85;
-    const cell = typeof spriteCell === "function" ? spriteCell(img, c.x, c.y, c.w, c.h) : null;
-    if (cell)
-        g.drawImage(cell, px - c.ax * k, py - lift - c.ay * k, c.w * k, c.h * k);
-    else
-        g.drawImage(img, c.x, c.y, c.w, c.h, px - c.ax * k, py - lift - c.ay * k, c.w * k, c.h * k);
-    g.restore();
-    return c.ay * k;
-}
-;
-/* js/larva.js */
-const LARVA = {
-    width: 156,
-    res: 1,
-    gait: 0.3,
-    frames: 4,
-    shut: 14,
-};
-function isLarva(a) { return !!a && a.speciesName === "larva"; }
-function larvaArtReady(a) { return !isLarva(a) || (typeof _psImg === "function" && !!_psImg("larva")); }
-function larvaCell(a) {
-    let fx = Number.isFinite(a.dirX) ? a.dirX : 1, fy = Number.isFinite(a.dirY) ? a.dirY : 0;
-    if (Math.abs(fx) + Math.abs(fy) < 1e-6) {
-        fx = 1;
-        fy = 0;
-    }
-    const d = typeof faceEighth === "function" ? faceEighth(a, Math.atan2(fy, fx)) : ((Math.round(Math.atan2(fy, fx) / (Math.PI / 4)) % 8) + 8) % 8, f = typeof frame !== "undefined" ? frame : 0;
-    const S = a.bossId && typeof _fp !== "undefined" && _fp && _fp.bosses ? _fp.bosses[a.bossId] : null, c = S && S.unit === a ? S.cast : null;
-    if (c && !a.dead) {
-        if (c.kind === "crush")
-            return "o" + d;
-        if (c.kind === "stomp") {
-            const k = (f - c.t0) / Math.max(1, c.until - c.t0), every = k > 0.66 ? 3 : k > 0.33 ? 6 : 10;
-            return Math.floor(Math.max(0, f - c.t0) / every) % 2 ? "w" + d + "_0" : "z" + d;
-        }
-    }
-    if (S && S.unit === a && S.snapAt && f >= S.snapAt && f - S.snapAt < LARVA.shut)
-        return "s" + d;
-    const moving = !a.dead && !a.bossAsleep && (typeof creatureWalking === "function" ? creatureWalking(a) : a.state !== "attack" && a.state !== "idle");
-    const w = moving ? ((Math.floor((a.walkCycle || 0) * LARVA.gait / (Math.PI * 2) * LARVA.frames) % LARVA.frames) + LARVA.frames) % LARVA.frames : 0;
-    return "w" + d + "_" + w;
-}
-function drawLarva(a, px, py, g) {
-    g = g || ctx;
-    if (typeof _psImg !== "function" || typeof PROP_ATLAS === "undefined" || !PROP_ATLAS.larva)
-        return null;
-    const img = _psImg("larva"), c = PROP_ATLAS.larva.cells[larvaCell(a)];
-    if (!img || !c)
-        return null;
-    const w = a.dimensions ? a.dimensions.width : LARVA.width, k = w / LARVA.width / LARVA.res;
-    g.save();
-    if (a.hitFlash > 0)
-        g.globalAlpha *= 0.85;
-    const cell = typeof spriteCell === "function" ? spriteCell(img, c.x, c.y, c.w, c.h) : null;
-    if (cell)
-        g.drawImage(cell, px - c.ax * k, py - c.ay * k, c.w * k, c.h * k);
-    else
-        g.drawImage(img, c.x, c.y, c.w, c.h, px - c.ax * k, py - c.ay * k, c.w * k, c.h * k);
-    g.restore();
-    return c.ay * k;
-}
 ;
 /* js/settings.js */
 function handleOverlayPanelTap(tx, ty) {
@@ -13301,7 +13128,7 @@ function renderCloneCostIndex() {
     if (typeof CLONE_COSTS === 'undefined' || typeof cloneShardCost !== 'function')
         return;
     const cap = typeof cloneCap === 'function' ? cloneCap() : 4, who = typeof cloneWho === 'function' ? cloneWho() : null;
-    const natural = ['ant', 'beetle', 'mantis', 'scorpion', 'spider', 'moth', 'rolypoly'].filter(s => CLONE_COSTS[s]);
+    const natural = ['ant', 'beetle', 'mantis', 'scorpion', 'spider', 'moth'].filter(s => CLONE_COSTS[s]);
     const classes = ['scout', 'striker', 'tank'];
     let lo = Infinity, hi = 0;
     for (const s of natural)
@@ -19068,7 +18895,7 @@ const CARD_ART = {
 const CARD_ART_ELEMENTS = ["fire", "electric", "ice", "flux", "core", "toxic", "blossom", "water"];
 const CARD_ART_CLASSES = ["brawler", "mage", "technician"];
 const CARD_ART_SPECIES = ["spinelegged", "mollusk", "elemental", "drone", "jelly"];
-const CARD_ART_RACES = ["ant", "beetle", "scorpion", "spider", "mantis", "moth", "rolypoly"];
+const CARD_ART_RACES = ["ant", "beetle", "scorpion", "spider", "mantis", "moth"];
 let _caSeed = 1;
 function _caRnd() { _caSeed = (_caSeed * 1103515245 + 12345) & 0x7fffffff; return _caSeed / 0x7fffffff; }
 const _caR = v => Math.round(v * 10) / 10;
@@ -19678,27 +19505,6 @@ const CARD_ART_EMBLEMS = {
             d += _caPoly([[14.4, 17], [8, 18.5], [4.5, 23.5], [7.5, 28], [12.5, 26.5], [14.8, 21]], true) + _caPoly([[17.6, 17], [24, 18.5], [27.5, 23.5], [24.5, 28], [19.5, 26.5], [17.2, 21]], true);
             d += _caBoth([[15.2, 6.2], [13, 2.4], [10.2, 1.4]], 1.2);
             return d + _caEll(7, 10.5, 1.8, 1.8, false) + _caEll(25, 10.5, 1.8, 1.8, false);
-        } },
-    rolypoly: { col: "#ff8a6a", d() {
-            const cx = 16.6, cy = 23, rx = 13.2, ry = 13, n = 6, a0 = 196, a1 = 352, gap = 2.2, r0 = 5.2;
-            let d = _caEll(cx, cy + 0.2, r0 + 0.6, r0 * 0.75, true);
-            for (let k = 0; k < n; k++) {
-                const s = a0 + (a1 - a0) * k / n + gap / 2, e = a0 + (a1 - a0) * (k + 1) / n - gap / 2, o = [], inn = [];
-                for (let i = 0; i <= 6; i++) {
-                    const a = (s + (e - s) * i / 6) * Math.PI / 180;
-                    o.push([cx + rx * Math.cos(a), cy + ry * Math.sin(a)]);
-                    inn.push([cx + r0 * Math.cos(a), cy + r0 * 0.9 * Math.sin(a)]);
-                }
-                d += _caPoly(o.concat(inn.reverse()), true);
-            }
-            d += _caEll(4.6, 20.2, 2.9, 2.5, true);
-            d += _caBar([[3.6, 18.4], [2.4, 14.6], [3.8, 10.6]], 1.35);
-            d += _caPoly([[28.4, 22.2], [31.4, 23.4], [28.6, 24.2]], true);
-            for (let i = 0; i < 7; i++) {
-                const x = 7.4 + i * 2.7;
-                d += _caBar([[x, 23.4], [x - 0.9, 27.6]], 1.25);
-            }
-            return d;
         } },
 };
 const _caEmbMemo = {};
@@ -24689,8 +24495,7 @@ function cloneTypeInfo(species, cls) {
     const P = typeof CLONE_POWER_MULT === "number" ? CLONE_POWER_MULT : 1, H = typeof CLONE_HEALTH_MULT === "number" ? CLONE_HEALTH_MULT : 1;
     out.attacks.push({ h: "BITE", note: "Fights up close, as its species does: it rears back (the ring over it), then bites.", rows: [["POWER", String(Math.round(d.power * P))], ["REACTS IN", d.reactionSpeed + " frames when hit"]] });
     out.attacks.push(special ? { h: "SPECIAL · " + (CLONE_SPECIAL[species] || "SPECIAL"), note: CLONE_SPECIAL_TEXT[species] || "A ranged attack from the rear.", rows: [["DAMAGE", String(Math.round(d.rangeDamage * P))], ["EVERY", _uiSec(d.abdomenCooldown)], ["NOTE", "It will not turn when hit from behind"]] }
-        : species === "rolypoly" ? { h: "SPECIAL · CURL", note: "Hurt under half its health, it curls into its wheel for " + _uiSec(ROLYPOLY.curl.frames) + ": it takes " + Math.round(ROLYPOLY.curl.taken * 100) + "% of every hit and neither moves nor bites; then " + _uiSec(ROLYPOLY.curl.rest) + " before it can again.", rows: [] }
-            : { h: "SPECIAL", note: "None: a " + cls + " has no ranged attack" + (species === "ant" || species === "beetle" ? " (an " + species + " never does)." : " (the striker and tank do)."), rows: [] });
+        : { h: "SPECIAL", note: "None: a " + cls + " has no ranged attack" + (species === "ant" || species === "beetle" ? " (an " + species + " never does)." : " (the striker and tank do)."), rows: [] });
     out.jobs.push({ h: "RIGHT NOW", note: "A clone fights beside you: it follows, and holds where it is told to.", rows: [] });
     out.stats.push({ h: "VITALS", rows: [["HEALTH", String(Math.round(d.health * H))], ["POWER", String(Math.round(d.power * P))], ["SPEED", String(Math.round(d.moveSpeed * 1000))], ["SIZE", d.width + " × " + d.height]] });
     if (typeof cloneCap === "function")
@@ -24845,8 +24650,8 @@ function infoEntries() {
         "The Mutator's clone does NOT come back by itself: when it falls its body stays where it fell, and a new one has to be grown. Keep it alive: pull it back (RETREAT, COME) when a fight turns.",
         "The clone prices by species and class are in the GAME INDEX (? GAME INDEX in SETTINGS, SQUAD tab)."], [["POWER", "×" + CLONE_POWER_MULT], ["HEALTH", "×" + CLONE_HEALTH_MULT], ["AT ONCE", typeof cloneCap === "function" ? cloneCap() : MAX_CLONES], ["WHO", typeof cloneWho === "function" && cloneWho() ? cloneWho() : "ANY CLASS"], ["COMES BACK", typeof cloneRule === "function" && cloneRule() && cloneRule().primary ? "NO: GROW A NEW ONE" : "after " + sec(CLONE_RESPAWN_FRAMES)]]);
     const SP = (k) => SPECIES[k] && SPECIES[k].scout;
-    add("species", "foes", "THE CREATURES", "#ff7766", "Seven kinds, in four classes", ["The facility's wild things come in seven kinds, each in a class of its own: a WORKER, a SCOUT, a STRIKER or a TANK, bigger and tougher down that list. Each has a level, and its stats scale with it the way your units' do.",
-        "ANTS are the weakest and simply walk up and bite. BEETLES are armoured. SCORPIONS, SPIDERS, MANTISES and MOTHS from the striker class up also strike from range: a sting, a venom shot, a foreleg lunge, a cloud of wing-dust. ROLY-POLIES live in the electrical domain: Crushing and Slashing do nothing to their plates, and hurt, they curl up into a wheel.",
+    add("species", "foes", "THE CREATURES", "#ff7766", "Six kinds, in four classes", ["The facility's wild things come in six kinds, each in a class of its own: a WORKER, a SCOUT, a STRIKER or a TANK, bigger and tougher down that list. Each has a level, and its stats scale with it the way your units' do.",
+        "ANTS are the weakest and simply walk up and bite. BEETLES are armoured. SCORPIONS, SPIDERS, MANTISES and MOTHS from the striker class up also strike from range: a sting, a venom shot, a foreleg lunge, a cloud of wing-dust.",
         "Tap one to lock on to it; tap the enemy card at the bottom of the screen (or long-press the creature and pick ATTACK) to send the squad at it."], Object.keys(SPECIES).filter(k => SP(k)).map(k => [typeof speciesLabel === "function" ? speciesLabel(k) : k.toUpperCase(), "scout " + SP(k).health + " HP · " + SP(k).power + " pwr", SPECIES[k].color]));
     add("arena", "foes", "THE ARENA", "#ff9a6a", "Where the creatures live", ["The arena is where the facility's creatures are. A few are there when the game opens, and every so often another comes out of the dark at a spot you cannot see, always the kind there are fewest of, so they are all different.",
         "They potter about the arena from spot to spot, never out of it, and hunt only when provoked or when an alarm is up. One that dies drops a case of scrap metal where it fell, which the Armory's terminal turns into ammunition."], [["AT THE START", spawn.start], ["ANOTHER", "every " + sec(spawn.every)], ["AT MOST", spawn.cap + " alive at once"], ["LEVELS", spawn.levels.join(" to ")], ["SCRAP", Math.round(spawn.scrap.chance * 100) + "% drop, lies " + sec(spawn.scrap.life)]]);
@@ -42609,12 +42414,10 @@ const HEX_FLOOR_MAP = {
     interiors: [],
     openings: [],
     connections: [
-        { "id": "conn_lab_cold", "rooms": ["lab_hallway", "cold_annex"], "portal": "portal_lab_cold" },
-        { "id": "conn_lobby_elec", "rooms": ["lab_hallway", "elec_servers"], "portal": "portal_lobby_elec" }
+        { "id": "conn_lab_cold", "rooms": ["lab_hallway", "cold_annex"], "portal": "portal_lab_cold" }
     ],
     portals: [
-        { "id": "portal_lab_cold", "room": "lab_hallway", "rect": [-30, 412.48, -2, 436.48], "arrive": [32, 424.48], "to": "portal_cold_lab", "label": "COLD STORAGE", "kind": "stairs_down", "well": true, "note": "The stairwell down to the Cold Storage, in the Experiment Lab's bay off the stairs hallway." },
-        { "id": "portal_lobby_elec", "room": "lab_hallway", "rect": [380, 104.92, 400, 121.92], "arrive": [390, 137.92], "to": "portal_elec_lobby", "label": "ELECTRICAL DOMAIN", "kind": "stairs_down", "needs": "junction", "well": true, "note": "The stair door down to the electrical domain: the hooded hatch in the Server Room beside the junction. Shut until the junction is repaired." }
+        { "id": "portal_lab_cold", "room": "lab_hallway", "rect": [-30, 412.48, -2, 436.48], "arrive": [32, 424.48], "to": "portal_cold_lab", "label": "COLD STORAGE", "kind": "stairs_down", "well": true, "note": "The stairwell down to the Cold Storage, in the Experiment Lab's bay off the stairs hallway." }
     ],
     props: [
         { "id": "hx_pool_a", "room": "lab_hallway", "shape": "poly", "poly": [[397.4, 345.28], [687, 345.28], [732.6, 266.48], [352, 266.48]], "status": "placed", "kind": "pool", "note": "A pool of the fancy floor: water, not walkable; walkable where it is frozen (js/facility.js facilityIced)." },
@@ -42652,7 +42455,6 @@ const HEX_FLOOR_MAP = {
         { "id": "hx_cascadewall_1", "room": "lab_hallway", "shape": "poly", "poly": [[352, 266.48], [732.6, 266.48], [732.6, 274.48], [352, 274.48]], "status": "placed", "kind": "cascadewall", "size": "19x1", "face": 0, "stretch": 1.0016 },
         { "id": "hx_cascadewall_2", "room": "lab_hallway", "shape": "poly", "poly": [[330.4, 501.48], [218.4, 674.88], [225.12, 679.22], [337.12, 505.82]], "status": "placed", "kind": "cascadewall", "size": "10x1", "face": 0.9973, "stretch": 1.0321 },
         { "id": "junction", "room": "lab_hallway", "shape": "poly", "poly": [[360.6, 84.92], [379.4, 84.92], [379.4, 102.92], [360.6, 102.92]], "status": "placed", "kind": "junction" },
-        { "id": "hx_hexhatch_1", "room": "lab_hallway", "shape": "poly", "poly": [[380.6, 84.92], [399.4, 84.92], [399.4, 102.92], [380.6, 102.92]], "status": "placed", "kind": "hexhatch" },
         { "id": "heal_bay", "room": "lab_hallway", "shape": "poly", "poly": [[660, 503.84], [660, 515.39], [670, 521.16], [670, 532.71], [680, 538.48], [690, 532.71], [700, 538.48], [710, 532.71], [710, 521.16], [720, 515.39], [720, 503.84], [710, 498.07], [710, 486.52], [700, 480.75], [690, 486.52], [680, 480.75], [670, 486.52], [670, 498.07]], "status": "placed", "kind": "healbay" },
         { "id": "hx_hexsofaart_1", "room": "lab_hallway", "shape": "poly", "poly": [[350.6, 451.65], [389.4, 451.65], [389.4, 464.85], [350.6, 464.85]], "status": "placed", "kind": "hexsofaart", "face": 3.1416 },
         { "id": "hx_hexsofaart_2", "room": "lab_hallway", "shape": "poly", "poly": [[410.6, 451.65], [449.4, 451.65], [449.4, 464.85], [410.6, 464.85]], "status": "placed", "kind": "hexsofaart", "face": 3.1416 },
@@ -42746,7 +42548,7 @@ const FACILITY_MAP = {
         { id: "front_lobby", label: "Server Room", level: 0, status: "approximate",
             dressing: "THE SERVER ROOM (the owner, 2026-11-07: \"make that a server room, a dark server room\"; it was the Front Lobby's computer lab): rows of server racks, cables over the floor, the monitoring console, and the facility's main power junction. It stays dim with the power on: the racks' lights blink in the dark.",
             note: "The sketch's faint 'FRONT OFFICE', now the Front Lobby. An arrow points in at the top-left: an entrance from outside is indicated but not drawn as an opening.",
-            polygon: [[380, 222], [680, 222], [680, 202], [720, 202], [720, 222], [824, 222], [824, 410], [380, 410]] },
+            polygon: [[380, 222], [824, 222], [824, 410], [380, 410]] },
         { id: "security_room", label: "Security Room", level: 0, status: "approximate", wall_material: "solid",
             note: "The sketch's unlabelled room beside the show room, once taken for a bathroom: the Security Room. Monitors line its walls (the camera feeds), with a console desk, a chair, filing cabinets and a locker. It has a door to the Front Lobby and a door to the hallway.",
             polygon: [[824, 270], [930, 270], [930, 410], [824, 410]] },
@@ -42864,14 +42666,6 @@ const FACILITY_MAP = {
             note: "The sloping tunnel's lower half, at the volcanic layer's level; it ends where the volcanic layer will begin (its spot kept: docs/DOMAINS.md §2, 11).",
             polygon: [[20, 2020], [80, 2020], [80, 2140], [20, 2140]],
             edge_kinds: ["rock_low", "rock_low", "rock_low", "rock_low"] },
-        { id: "elec_servers", label: "Deep Server Room", level: -1, status: "placed", wall_material: "solid", interior: true,
-            note: "The electrical domain's first room: 24 tiles across and 18 deep, the way back up to the Server Room in an alcove in its north wall (under the little door), wide steps down to the circuitry in the middle of its south side, whose edge is a ledge with a rail (deck_rail).",
-            polygon: [[360, 240], [680, 240], [680, 220], [720, 220], [720, 240], [840, 240], [840, 600], [360, 600]],
-            edge_kinds: ["wall", "wall", "wall", "wall", "wall", "wall", "deck_rail", "wall"] },
-        { id: "elec_circuitry", label: "The Circuitry", level: -2, status: "placed", wall_material: "solid", interior: true,
-            note: "The electrical domain's big open hall, 32 tiles across and 23 deep (about the arena's size), below the deep server room: its north edge under the room above is open (the ledge's rail is that room's), the rest wall.",
-            polygon: [[280, 600], [360, 600], [840, 600], [920, 600], [920, 1060], [280, 1060]],
-            edge_kinds: ["wall", "open", "wall", "wall", "wall", "wall"] },
         { id: "subway_platform", label: "Subway Platform", level: -1, status: "placed", wall_material: "solid", interior: true,
             note: "The subway's platform: 30 tiles long and 5 deep, the stairs back up to the Sewers in an alcove in its north wall, its south edge a drop to the tracks with a rail along it, steps down to them at its east end.",
             polygon: [[300, 1200], [380, 1200], [380, 1180], [420, 1180], [420, 1200], [900, 1200], [900, 1300], [300, 1300]],
@@ -42900,8 +42694,6 @@ const FACILITY_MAP = {
         { id: "nest_larder", under: "arena", offset: [0, 2240] },
         { id: "nest_down", under: "arena", offset: [0, 2240] },
         { id: "nest_down_low", under: "arena", offset: [0, 2240] },
-        { id: "elec_servers", under: "front_lobby", offset: [2560, 0] },
-        { id: "elec_circuitry", under: "front_lobby", offset: [2560, 0] },
         { id: "subway_platform", under: "sewers", offset: [-2560, 2560] },
         { id: "subway_tracks", under: "sewers", offset: [-2560, 2560] },
         { id: "cold_tunnel", under: "experiment_lab", offset: [-1920, 0] },
@@ -42937,10 +42729,6 @@ const FACILITY_MAP = {
             note: "The hole a fire technician drills through the arena's south rubble: a tunnel down to the Ant Nest. Shut until the rubble is drilled through." },
         { id: "portal_nest_arena", room: "nest_area", rect: [570, 1160, 610, 1180], arrive: [590, 1210], to: "portal_arena_nest", label: "ARENA", kind: "stairs_up",
             note: "The tunnel mouth back up to the arena, in an alcove in the Ant Nest's north wall." },
-        { id: "portal_lobby_elec", room: "front_lobby", rect: [680, 202, 720, 222], arrive: [700, 238], to: "portal_elec_lobby", label: "ELECTRICAL DOMAIN", kind: "stairs_down", needs: "junction",
-            note: "The little door down to the electrical domain, in an alcove in the Server Room's north wall beside the junction. Shut until the junction is repaired." },
-        { id: "portal_elec_lobby", room: "elec_servers", rect: [680, 220, 720, 240], arrive: [700, 262], to: "portal_lobby_elec", label: "SERVER ROOM", kind: "stairs_up",
-            note: "The stairs back up to the Server Room, in an alcove in the deep server room's north wall." },
         { id: "portal_sewers_subway", room: "sewers", rect: [600, 1100, 620, 1140], arrive: [630, 1110], to: "portal_subway_sewers", label: "SUBWAY", kind: "stairs_down",
             note: "The way down to the subway: a stairwell door in the west wall at the end of the south ledge's side passage." },
         { id: "portal_subway_sewers", room: "subway_platform", rect: [380, 1180, 420, 1200], arrive: [400, 1222], to: "portal_sewers_subway", label: "SEWERS", kind: "stairs_up",
@@ -43135,11 +42923,6 @@ const FACILITY_MAP = {
         { id: "chest_nest_c", room: "nest_burrow", shape: "rect", rect: [560, 1612.47, 580, 1632.47], status: "placed", kind: "chest", note: "A CHEST in the old burrow (C: FLUX MOVE the boulder)." },
         { id: "chest_nest_d", room: "nest_larder", shape: "rect", rect: [590, 1768.36, 610, 1788.36], status: "placed", kind: "chest", note: "A CHEST in the larder (D: the acid flask eats the resin seal)." },
         { id: "chest_spur", room: "catwalk_spur", shape: "rect", rect: [950, 801.38, 970, 821.38], status: "placed", kind: "chest", note: "A CHEST on the Catwalk Spur (a REEF climb up its face)." },
-        { id: "elec_rack_1", room: "elec_servers", shape: "rect", rect: [400, 280, 420, 380], status: "placed", kind: "server_rack", note: "THE ELECTRICAL DOMAIN's racks still standing, in rows near the door (docs/DOMAINS.md); the ones further in lie toppled (step 2)." },
-        { id: "elec_rack_2", room: "elec_servers", shape: "rect", rect: [460, 280, 480, 380], status: "placed", kind: "server_rack" },
-        { id: "elec_rack_3", room: "elec_servers", shape: "rect", rect: [520, 280, 540, 380], status: "placed", kind: "server_rack" },
-        { id: "elec_rack_4", room: "elec_servers", shape: "rect", rect: [580, 280, 600, 380], status: "placed", kind: "server_rack" },
-        { id: "elec_rack_5", room: "elec_servers", shape: "rect", rect: [760, 280, 780, 380], status: "placed", kind: "server_rack" },
         { id: "subway_vending_1", room: "subway_platform", shape: "rect", rect: [460, 1200, 480, 1220], status: "placed", kind: "vending" },
         { id: "subway_vending_2", room: "subway_platform", shape: "rect", rect: [480, 1200, 500, 1220], status: "placed", kind: "vending" },
         { id: "subway_bin_1", room: "subway_platform", shape: "rect", rect: [580, 1200, 600, 1220], status: "placed", kind: "bin" },
@@ -43150,7 +42933,6 @@ const FACILITY_MAP = {
         { id: "subway_barrier", room: "subway_tracks", shape: "rect", rect: [920, 1320, 940, 1360], status: "placed", kind: "barrier" },
         { id: "subway_drum_1", room: "subway_tracks", shape: "rect", rect: [240, 1360, 260, 1380], status: "placed", kind: "barrel" },
         { id: "subway_drum_2", room: "subway_tracks", shape: "rect", rect: [260, 1360, 280, 1380], status: "placed", kind: "barrel" },
-        { id: "elec_rack_6", room: "elec_servers", shape: "rect", rect: [800, 280, 820, 380], status: "placed", kind: "server_rack" },
         { id: "purifier_mount", room: "sewers", shape: "rect", rect: [1150, 830, 1190, 850], status: "placed", kind: "console", note: "The Nest's control console, on the dam at the head of the reservoir, below the big barred arch: the purification module mounts here (the PURIFIER MOUNT station)." },
         { id: "sewer_pump_1", room: "sewers", shape: "rect", rect: [1220, 1000, 1260, 1020], status: "placed", kind: "pump", flux: { range: 2, turn: true }, note: "A pump housing at the south end of the dam, well clear of the Queen's post: move it to make cover." },
         { id: "sewer_pump_2", room: "sewers", shape: "rect", rect: [1180, 1000, 1200, 1040], status: "placed", kind: "pump", flux: { range: 2, turn: true }, note: "A second pump housing, turned the other way, further south on the dam." },
@@ -43243,7 +43025,7 @@ const FACILITY_MAP = {
     relays: [
         { id: "relay_chamber", name: "CRYSTAL CHAMBER RELAY", room: "crystal_chamber", node: "relay_node_chamber", powers: ["crystal_chamber"], feeds: [] },
         { id: "relay_hall", name: "HALLWAY RELAY", room: "lab_hallway", node: "relay_node_hall", powers: ["lab_hallway", "teleport_stair_room", "lounge"], feeds: ["charger_hall"] },
-        { id: "relay_lobby", name: "SERVER ROOM RELAY", room: "front_lobby", node: "relay_node_lobby", powers: ["front_lobby", "security_room", "elec_servers", "elec_circuitry"], feeds: [] },
+        { id: "relay_lobby", name: "SERVER ROOM RELAY", room: "front_lobby", node: "relay_node_lobby", powers: ["front_lobby", "security_room"], feeds: [] },
         { id: "relay_lab", name: "LAB RELAY", room: "lab_passage", node: "relay_node_lab", powers: ["experiment_lab", "lab_passage", "teleport_room_1", "teleport_room_2", "cold_storage", "cold_tunnel", "cold_annex"], feeds: [] },
         { id: "relay_show", name: "WAREHOUSE RELAY", room: "show_room", node: "relay_node_show", powers: ["show_room"], feeds: [] },
         { id: "relay_armory", name: "ARMORY RELAY", room: "armory", node: "relay_node_armory", powers: ["armory", "arena", "observation_deck", "catwalks", "catwalk_spur", "nest_area", "nest_t1", "nest_brood", "nest_shelf", "nest_t3", "nest_t4", "nest_stream", "nest_t6", "nest_burrow", "nest_deep", "nest_t7", "nest_larder", "nest_down", "nest_down_low", "sewers", "subway_platform", "subway_tracks"], feeds: [] },
@@ -43283,8 +43065,6 @@ const FACILITY_MAP = {
         { room: "nest_larder", style: "sand", colour: "#3b2e22" },
         { room: "nest_down", style: "sand", colour: "#3b2e22" },
         { room: "nest_down_low", style: "sand", colour: "#3b2e22" },
-        { room: "elec_servers", style: "plate" },
-        { room: "elec_circuitry", style: "plate" },
         { room: "subway_platform", style: "tile" },
         { room: "subway_tracks", style: "concrete" },
         { room: "sewers", style: "concrete", colour: "#272d2c" },
@@ -43750,23 +43530,6 @@ const FACILITY_MAP = {
         { id: "antnest_dress_down_low_1", room: "nest_down_low", kind: "egg_cluster", at: [42, 2046], radius: 10, n: 3 },
         { id: "antnest_dress_down_low_2", room: "nest_down_low", kind: "puddle", at: [58, 2080], radius: 9, colour: "#6fbf3a" },
         { id: "antnest_dress_down_low_3", room: "nest_down_low", kind: "egg_cluster", at: [42, 2114], radius: 14, n: 5 },
-        { id: "lobby_elec_door", room: "front_lobby", kind: "portal_door", a: [680, 202], b: [720, 202], colour: "#8fe3ff" },
-        { id: "elec_stairs_door", room: "elec_servers", kind: "portal_door", a: [680, 220], b: [720, 220], colour: "#8fe3ff", up: true },
-        { id: "elec_light_1", room: "elec_servers", kind: "light", at: [500, 330], radius: 70, colour: "#3fa9ff", a: 0.14 },
-        { id: "elec_light_2", room: "elec_servers", kind: "light", at: [700, 300], radius: 64, colour: "#31e8ff", a: 0.16 },
-        { id: "elec_light_3", room: "elec_servers", kind: "light", at: [790, 330], radius: 70, colour: "#3fa9ff", a: 0.12, flicker: true },
-        { id: "elec_light_4", room: "elec_servers", kind: "light", at: [600, 500], radius: 90, colour: "#3fa9ff", a: 0.10, flicker: true },
-        { id: "elec_light_5", room: "elec_circuitry", kind: "light", at: [460, 780], radius: 130, colour: "#2f9fe0", a: 0.12 },
-        { id: "elec_light_6", room: "elec_circuitry", kind: "light", at: [740, 820], radius: 130, colour: "#41c7ff", a: 0.10 },
-        { id: "elec_light_7", room: "elec_circuitry", kind: "light", at: [600, 960], radius: 150, colour: "#3fa9ff", a: 0.10 },
-        { id: "elec_cables_1", room: "elec_servers", kind: "cables", path: [[590, 380], [600, 420], [640, 450], [700, 470]], colour: "#3fa9ff" },
-        { id: "elec_cables_2", room: "elec_servers", kind: "cables", path: [[770, 380], [760, 430], [720, 500]], colour: "#6adfff" },
-        { id: "elec_cables_3", room: "elec_servers", kind: "cables", path: [[470, 380], [480, 440], [530, 470]], colour: "#31e8ff" },
-        { id: "elec_cables_4", room: "elec_circuitry", kind: "cables", path: [[520, 650], [500, 720], [420, 780], [340, 800]], colour: "#3fa9ff" },
-        { id: "elec_cables_5", room: "elec_circuitry", kind: "cables", path: [[680, 650], [720, 740], [820, 790], [880, 900]], colour: "#6adfff" },
-        { id: "elec_pipe_1", room: "elec_servers", kind: "pipe", a: [370, 248], b: [674, 248], colour: "#2c3a52", z: 66 },
-        { id: "elec_pipe_2", room: "elec_servers", kind: "pipe", a: [726, 248], b: [830, 248], colour: "#2c3a52", z: 66 },
-        { id: "elec_screen_1", room: "elec_servers", kind: "screen", a: [430, 248], b: [470, 248], colour: "#31e8ff", z: 36 },
         { id: "sewer_subway_door", room: "sewers", kind: "portal_door", a: [600, 1100], b: [600, 1140], colour: "#ffcc33" },
         { id: "subway_stairs_door", room: "subway_platform", kind: "portal_door", a: [380, 1180], b: [420, 1180], colour: "#ffcc33", up: true },
         { id: "subway_rails", room: "subway_tracks", kind: "rails", rect: [220, 1320, 980, 1360] },
@@ -43781,7 +43544,6 @@ const FACILITY_MAP = {
         { id: "subway_debris_2", room: "subway_tracks", kind: "debris", at: [960, 1310], radius: 16, n: 4 },
         { id: "subway_stain_1", room: "subway_tracks", kind: "stain", at: [620, 1330], radius: 18, colour: "#0c0b0a" },
         { id: "subway_papers", room: "subway_platform", kind: "papers", at: [640, 1260], radius: 20, n: 5 },
-        { id: "elec_screen_2", room: "elec_servers", kind: "screen", a: [560, 248], b: [600, 248], colour: "#3fa9ff", z: 36 },
         { id: "antnest_light_eggs", room: "nest_area", kind: "light", at: [705, 1370], radius: 80, colour: "#ffe9a0", a: 0.1 },
         { id: "armory_sign_in", room: "armory", kind: "hazard_sign", a: [190, 950], b: [190, 970] },
         { id: "gun_rack_3", room: "armory", kind: "gun_rack", a: [190, 970], b: [190, 1030] },
@@ -43854,8 +43616,6 @@ const FACILITY_MAP = {
         { id: "open_nest_t7_larder", a: [520, 1760], b: [520, 1820], rooms: ["nest_t7", "nest_larder"], door: null, cave: true, position_status: "approximate", note: "THE ANT NEST: into the larder." },
         { id: "open_nest_deep_down", a: [20, 1900], b: [80, 1900], rooms: ["nest_deep", "nest_down"], door: null, cave: true, position_status: "approximate", note: "THE ANT NEST: the way down's mouth." },
         { id: "open_nest_down", a: [20, 2020], b: [80, 2020], rooms: ["nest_down", "nest_down_low"], door: null, cave: true, position_status: "approximate", note: "THE ANT NEST: the way down, half way." },
-        { id: "open_elec_steps", a: [480, 600], b: [720, 600], rooms: ["elec_servers", "elec_circuitry"], door: null, position_status: "approximate",
-            note: "THE ELECTRICAL DOMAIN: the wide steps down from the deep server room into the circuitry (twelve tiles across), an open mouth with no door." },
         { id: "open_subway_steps", a: [840, 1300], b: [900, 1300], rooms: ["subway_platform", "subway_tracks"], door: null, position_status: "approximate",
             note: "THE SUBWAY: the steps down from the platform's east end to the track bed (three tiles across), an open mouth with no door." },
     ],
@@ -43883,8 +43643,6 @@ const FACILITY_MAP = {
         { id: "conn_lab_cold", rooms: ["experiment_lab", "cold_annex"], portal: "portal_lab_cold" },
         { id: "conn_arena_sewers", rooms: ["arena", "sewers"], portal: "portal_arena_sewers" },
         { id: "conn_arena_nest", rooms: ["arena", "nest_area"], portal: "portal_arena_nest" },
-        { id: "conn_lobby_elec", rooms: ["front_lobby", "elec_servers"], portal: "portal_lobby_elec" },
-        { id: "conn_elec_steps", rooms: ["elec_servers", "elec_circuitry"], opening: "open_elec_steps", ramp: "r_elec_steps" },
         { id: "conn_sewers_subway", rooms: ["sewers", "subway_platform"], portal: "portal_sewers_subway" },
         { id: "conn_subway_steps", rooms: ["subway_platform", "subway_tracks"], opening: "open_subway_steps", ramp: "r_subway_steps" },
         { id: "conn_nest_t1", rooms: ["nest_area", "nest_t1"], opening: "open_nest_t1" },
@@ -43914,9 +43672,6 @@ const FACILITY_MAP = {
             between_levels: [1, 0], descends_toward: "lab_hallway", position_status: "approximate",
             zone: { rect: [870, 600, 945, 760], axis: "x", c0: 940, c1: 880 },
             note: "A rounded (curved) staircase leading DOWN from the stair room to the hallway that passes the experiment lab." },
-        { id: "r_elec_steps", rooms: ["elec_servers", "elec_circuitry"], shape: "steps", between_levels: [-1, -2], descends_toward: "elec_circuitry", position_status: "placed",
-            zone: { rect: [480, 560, 720, 660], axis: "y", c0: 570, c1: 650, steps: 4 },
-            note: "THE ELECTRICAL DOMAIN: four wide steps down from the deep server room into the circuitry." },
         { id: "r_subway_steps", rooms: ["subway_platform", "subway_tracks"], shape: "steps", between_levels: [-1, -2], descends_toward: "subway_tracks", position_status: "placed",
             zone: { rect: [840, 1260, 900, 1340], axis: "y", c0: 1270, c1: 1330, steps: 3 },
             note: "THE SUBWAY: three steps down from the platform's east end to the track bed." },
@@ -45904,11 +45659,53 @@ function facilitySaveLoad() {
         return null;
     try {
         const d = JSON.parse(localStorage.getItem(FS.key) || "null");
-        return d && d.v === FS.version ? d : null;
+        return d && d.v === FS.version ? facilitySaveRetired(d) : null;
     }
     catch (e) {
         return null;
     }
+}
+const FS_RETIRED_SPECIES = { rolypoly: "beetle", larva: null };
+function facilitySaveRetired(d) {
+    if (!d || typeof d !== "object")
+        return d;
+    const R = FS_RETIRED_SPECIES, gone = sp => typeof sp === "string" && Object.prototype.hasOwnProperty.call(R, sp);
+    const fix = (o, depth) => {
+        if (!o || typeof o !== "object" || depth > 8)
+            return;
+        if (Array.isArray(o)) {
+            for (let i = o.length - 1; i >= 0; i--) {
+                const x = o[i];
+                if (x && typeof x === "object" && !Array.isArray(x) && ((gone(x.sp) && !R[x.sp]) || (gone(x.speciesName) && !R[x.speciesName])))
+                    o.splice(i, 1);
+                else
+                    fix(x, depth + 1);
+            }
+            return;
+        }
+        for (const k of ["sp", "speciesName"])
+            if (gone(o[k]))
+                o[k] = R[o[k]];
+        for (const k of Object.keys(o))
+            if (o[k] && typeof o[k] === "object")
+                fix(o[k], depth + 1);
+    };
+    fix(d, 0);
+    if (d.classes && d.classes.clone && typeof d.classes.clone === "object" && !d.classes.clone.sp)
+        d.classes.clone = null;
+    if (d.dna && typeof d.dna === "object" && !Array.isArray(d.dna))
+        for (const k of Object.keys(d.dna)) {
+            const i = k.indexOf("_"), sp = i > 0 ? k.slice(0, i) : k;
+            if (!gone(sp))
+                continue;
+            const n = Number(d.dna[k]);
+            delete d.dna[k];
+            if (!R[sp] || !Number.isFinite(n) || n <= 0)
+                continue;
+            const to = R[sp] + k.slice(sp.length);
+            d.dna[to] = (Number(d.dna[to]) || 0) + n;
+        }
+    return d;
 }
 const FS_OLD_STEPS = ["supplies", "relay", "recruit", "position", "gun", "assault", "evolve"];
 function facilitySaveStep(sc) {
@@ -46363,7 +46160,7 @@ const FP_WALL_H = 122;
 const FP_DOOR_H = 108;
 const FP_WALL_X = FP_WALL_H - 74;
 const FP_WALL_T = 1.0;
-const FP_ROOM_COL = { crystal_chamber: "#2b6a8a", teleport_room_1: "#5a3a8a", teleport_room_2: "#5a3a8a", front_lobby: "#8a6a2a", security_room: "#2a7a6a", show_room: "#3a8aa0", lab_hallway: "#2a4a8a", experiment_lab: "#2a8a7a", lounge: "#8a4a6a", lab_passage: "#2a8a7a", observation_deck: "#6a5a3a", armory: "#6a5a2a", arena: "#8a3a2a", catwalks: "#7a6a2a", catwalk_spur: "#7a6a2a", nest_area: "#6a2a4a", teleport_stair_room: "#6a4a9a", cold_storage: "#3a7a9a", cold_tunnel: "#3a7a9a", cold_annex: "#3a7a9a", sewers: "#4a3a6a", elec_servers: "#2a4a6a", elec_circuitry: "#1f3a5a", subway_platform: "#6a6233", subway_tracks: "#4a3f2a" };
+const FP_ROOM_COL = { crystal_chamber: "#2b6a8a", teleport_room_1: "#5a3a8a", teleport_room_2: "#5a3a8a", front_lobby: "#8a6a2a", security_room: "#2a7a6a", show_room: "#3a8aa0", lab_hallway: "#2a4a8a", experiment_lab: "#2a8a7a", lounge: "#8a4a6a", lab_passage: "#2a8a7a", observation_deck: "#6a5a3a", armory: "#6a5a2a", arena: "#8a3a2a", catwalks: "#7a6a2a", catwalk_spur: "#7a6a2a", nest_area: "#6a2a4a", teleport_stair_room: "#6a4a9a", cold_storage: "#3a7a9a", cold_tunnel: "#3a7a9a", cold_annex: "#3a7a9a", sewers: "#4a3a6a", subway_platform: "#6a6233", subway_tracks: "#4a3f2a" };
 for (const id of FP_NEST_ROOMS)
     if (!FP_ROOM_COL[id])
         FP_ROOM_COL[id] = FP_ROOM_COL.nest_area;
@@ -52381,7 +52178,7 @@ function circuitTutorialObjective() {
 function circuitTutorialSave() { return _ct.beat ? { beat: _ct.beat, el: _ct.el || null, uid: (_ct.picked && _ct.picked.uid) || _ct.uid || null } : undefined; }
 ;
 /* js/propatlas.js */
-const PROP_ATLAS = { "bridge": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [411, 156], "cells": { "mid": { "x": 0, "y": 0, "w": 137, "h": 138, "ax": 69, "ay": 242, "marks": { "deck": [69, 72] }, "edge": false }, "tank": { "x": 137, "y": 0, "w": 137, "h": 156, "ax": 69, "ay": 260, "marks": { "deck": [69, 90] }, "edge": false }, "deck": { "x": 274, "y": 0, "w": 137, "h": 138, "ax": 69, "ay": 242, "marks": { "deck": [69, 72] }, "edge": false } } }, "cargo": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [1432, 996], "cells": { "crate.s0": { "x": 0, "y": 0, "w": 108, "h": 93, "ax": 54, "ay": 66, "marks": {}, "edge": false }, "crate.s1": { "x": 108, "y": 0, "w": 108, "h": 97, "ax": 54, "ay": 70, "marks": {}, "edge": false }, "crate.s2": { "x": 216, "y": 0, "w": 108, "h": 89, "ax": 54, "ay": 62, "marks": {}, "edge": false }, "crate.s3": { "x": 324, "y": 0, "w": 108, "h": 99, "ax": 54, "ay": 72, "marks": {}, "edge": false }, "crate_stack.s0": { "x": 432, "y": 0, "w": 120, "h": 120, "ax": 60, "ay": 90, "marks": {}, "edge": false }, "crate_stack.s1": { "x": 552, "y": 0, "w": 120, "h": 113, "ax": 60, "ay": 83, "marks": {}, "edge": false }, "barrel.s0": { "x": 672, "y": 0, "w": 68, "h": 73, "ax": 34, "ay": 57, "marks": {}, "edge": false }, "barrel.s1": { "x": 740, "y": 0, "w": 68, "h": 73, "ax": 34, "ay": 57, "marks": {}, "edge": false }, "barrel.s2": { "x": 808, "y": 0, "w": 68, "h": 73, "ax": 34, "ay": 57, "marks": {}, "edge": false }, "barrel.s3": { "x": 876, "y": 0, "w": 68, "h": 73, "ax": 34, "ay": 57, "marks": {}, "edge": false }, "floodlight": { "x": 944, "y": 0, "w": 110, "h": 186, "ax": 55, "ay": 157, "marks": {}, "edge": false }, "barrier": { "x": 1054, "y": 0, "w": 154, "h": 114, "ax": 77, "ay": 73, "marks": {}, "edge": false }, "barrier.1x2": { "x": 1208, "y": 0, "w": 154, "h": 114, "ax": 77, "ay": 73, "marks": {}, "edge": false }, "case": { "x": 1362, "y": 0, "w": 70, "h": 62, "ax": 35, "ay": 44, "marks": {}, "edge": false }, "case.s1": { "x": 0, "y": 186, "w": 70, "h": 62, "ax": 35, "ay": 44, "marks": {}, "edge": false }, "pallet_rack.1x3.s0": { "x": 70, "y": 186, "w": 238, "h": 230, "ax": 119, "ay": 169, "marks": {}, "edge": false }, "pallet_rack.1x3.s1": { "x": 308, "y": 186, "w": 238, "h": 230, "ax": 119, "ay": 169, "marks": {}, "edge": false }, "pallet_rack.1x4.s0": { "x": 546, "y": 186, "w": 298, "h": 260, "ax": 149, "ay": 184, "marks": {}, "edge": false }, "pallet_rack.1x4.s1": { "x": 844, "y": 186, "w": 298, "h": 260, "ax": 149, "ay": 184, "marks": {}, "edge": false }, "pallet_rack.1x5.s0": { "x": 0, "y": 446, "w": 358, "h": 290, "ax": 179, "ay": 199, "marks": {}, "edge": false }, "pallet_rack.1x5.s1": { "x": 358, "y": 446, "w": 358, "h": 290, "ax": 179, "ay": 199, "marks": {}, "edge": false }, "pallet_rack.3x1.s0": { "x": 716, "y": 446, "w": 238, "h": 230, "ax": 119, "ay": 169, "marks": {}, "edge": false }, "pallet_rack.3x1.s1": { "x": 954, "y": 446, "w": 238, "h": 230, "ax": 119, "ay": 169, "marks": {}, "edge": false }, "pallet_rack.4x1.s0": { "x": 0, "y": 736, "w": 298, "h": 260, "ax": 149, "ay": 184, "marks": {}, "edge": false }, "pallet_rack.4x1.s1": { "x": 298, "y": 736, "w": 298, "h": 260, "ax": 149, "ay": 184, "marks": {}, "edge": false } } }, "chest": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [240, 81], "cells": { "chest": { "x": 0, "y": 0, "w": 80, "h": 57, "ax": 40, "ay": 38, "marks": { "lamp": [40, 38.3] }, "edge": false }, "chest.open": { "x": 80, "y": 0, "w": 80, "h": 81, "ax": 40, "ay": 62, "marks": { "lamp": [40, 62.3] }, "edge": false }, "chest.empty": { "x": 160, "y": 0, "w": 80, "h": 62, "ax": 40, "ay": 43, "marks": { "lamp": [40, 43.3] }, "edge": false } } }, "cold": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [1497, 484], "cells": { "freezer_bank.10x3": { "x": 0, "y": 0, "w": 769, "h": 484, "ax": 379, "ay": 296, "marks": {}, "edge": false }, "toppled_rack.s0": { "x": 769, "y": 0, "w": 364, "h": 180, "ax": 182, "ay": 102, "marks": {}, "edge": false }, "toppled_rack.s1": { "x": 1133, "y": 0, "w": 364, "h": 173, "ax": 182, "ay": 102, "marks": {}, "edge": false } } }, "crystalpad": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [662, 633], "cells": { "pad": { "x": 0, "y": 0, "w": 402, "h": 156, "ax": 201, "ay": 90, "marks": { "well": [201, 67], "tip": [201, 14] }, "edge": false }, "rig": { "x": 402, "y": 0, "w": 260, "h": 633, "ax": 130, "ay": 672, "marks": { "core": [130, 417] }, "edge": false } } }, "crystaltank": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [200, 198], "cells": { "back": { "x": 0, "y": 0, "w": 100, "h": 198, "ax": 50, "ay": 198, "marks": { "top": [50, 6], "mid": [50, 89] }, "edge": false }, "front": { "x": 100, "y": 0, "w": 100, "h": 178, "ax": 50, "ay": 198, "marks": { "top": [50, 6], "mid": [50, 89] }, "edge": false } } }, "giftshop": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [2638, 902], "cells": { "display_shelf.1x1": { "x": 0, "y": 0, "w": 121, "h": 148, "ax": 61, "ay": 118, "marks": {}, "edge": false }, "display_shelf.2x1": { "x": 121, "y": 0, "w": 181, "h": 178, "ax": 91, "ay": 133, "marks": {}, "edge": false }, "display_shelf.3x1": { "x": 302, "y": 0, "w": 241, "h": 208, "ax": 121, "ay": 148, "marks": {}, "edge": false }, "display_shelf.4x1": { "x": 543, "y": 0, "w": 301, "h": 238, "ax": 151, "ay": 163, "marks": {}, "edge": false }, "display_shelf.5x1": { "x": 844, "y": 0, "w": 361, "h": 268, "ax": 181, "ay": 178, "marks": {}, "edge": false }, "display_shelf.6x1": { "x": 1205, "y": 0, "w": 421, "h": 298, "ax": 211, "ay": 193, "marks": {}, "edge": false }, "display_shelf.7x1": { "x": 1626, "y": 0, "w": 481, "h": 328, "ax": 241, "ay": 208, "marks": {}, "edge": false }, "display_shelf.8x1": { "x": 0, "y": 328, "w": 541, "h": 358, "ax": 271, "ay": 223, "marks": {}, "edge": false }, "display_shelf.9x1": { "x": 541, "y": 328, "w": 601, "h": 388, "ax": 301, "ay": 238, "marks": {}, "edge": false }, "display_shelf.10x1": { "x": 1142, "y": 328, "w": 661, "h": 418, "ax": 331, "ay": 253, "marks": {}, "edge": false }, "display_gondola.4x1": { "x": 1803, "y": 328, "w": 298, "h": 207, "ax": 149, "ay": 132, "marks": {}, "edge": false }, "display_gondola.3x1": { "x": 2101, "y": 328, "w": 238, "h": 177, "ax": 119, "ay": 117, "marks": {}, "edge": false }, "pay_kiosk.2x1": { "x": 2339, "y": 328, "w": 175, "h": 149, "ax": 86, "ay": 107, "marks": {}, "edge": false }, "feature_display": { "x": 2514, "y": 328, "w": 124, "h": 130, "ax": 62, "ay": 98, "marks": {}, "edge": false }, "box_sealed": { "x": 0, "y": 746, "w": 80, "h": 71, "ax": 39, "ay": 47, "marks": {}, "edge": false }, "box_counter": { "x": 80, "y": 746, "w": 54, "h": 120, "ax": 27, "ay": 105, "marks": {}, "edge": false }, "box_case": { "x": 134, "y": 746, "w": 72, "h": 71, "ax": 36, "ay": 52, "marks": {}, "edge": false }, "cutout": { "x": 206, "y": 746, "w": 49, "h": 93, "ax": 23, "ay": 90, "marks": {}, "edge": false }, "stocker": { "x": 255, "y": 746, "w": 52, "h": 108, "ax": 28, "ay": 95, "marks": {}, "edge": false }, "display_corner.r60": { "x": 307, "y": 746, "w": 136, "h": 156, "ax": 5, "ay": 90, "marks": {}, "edge": false }, "display_corner.r90": { "x": 443, "y": 746, "w": 85, "h": 131, "ax": 5, "ay": 90, "marks": {}, "edge": false }, "display_corner.r120": { "x": 528, "y": 746, "w": 82, "h": 129, "ax": 16, "ay": 95, "marks": {}, "edge": false }, "display_corner.r150": { "x": 610, "y": 746, "w": 74, "h": 126, "ax": 15, "ay": 95, "marks": {}, "edge": false } } }, "hazard": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [128, 87], "cells": { "hazard_explosive": { "x": 0, "y": 0, "w": 64, "h": 87, "ax": 32, "ay": 72, "marks": { "lamp": [32, 5.5], "glass": [32, 48] }, "edge": false }, "hazard_corrosive": { "x": 64, "y": 0, "w": 64, "h": 87, "ax": 32, "ay": 72, "marks": { "lamp": [32, 5.5], "glass": [32, 48] }, "edge": false } } }, "healbay": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [266, 248], "cells": { "healbay": { "x": 0, "y": 0, "w": 266, "h": 248, "ax": 133, "ay": 181, "marks": { "lamp": [133, 65] }, "edge": false } } }, "hexcargo": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [590, 220], "cells": { "hexcrate.s0": { "x": 0, "y": 0, "w": 92, "h": 84, "ax": 46, "ay": 61, "marks": {}, "edge": false }, "hexcrate.s1": { "x": 92, "y": 0, "w": 92, "h": 88, "ax": 46, "ay": 65, "marks": {}, "edge": false }, "hexcrate.s2": { "x": 184, "y": 0, "w": 92, "h": 80, "ax": 46, "ay": 57, "marks": {}, "edge": false }, "hexcrate.s3": { "x": 276, "y": 0, "w": 92, "h": 90, "ax": 46, "ay": 67, "marks": {}, "edge": false }, "hexbarrel.s0": { "x": 368, "y": 0, "w": 74, "h": 79, "ax": 37, "ay": 60, "marks": {}, "edge": false }, "hexbarrel.s1": { "x": 442, "y": 0, "w": 74, "h": 79, "ax": 37, "ay": 60, "marks": {}, "edge": false }, "hexbarrel.s2": { "x": 516, "y": 0, "w": 74, "h": 79, "ax": 37, "ay": 60, "marks": {}, "edge": false }, "hexbarrel.s3": { "x": 0, "y": 90, "w": 74, "h": 79, "ax": 37, "ay": 60, "marks": {}, "edge": false }, "hexcrate_stack.s0": { "x": 74, "y": 90, "w": 94, "h": 110, "ax": 47, "ay": 86, "marks": {}, "edge": false }, "hexcrate_stack.s1": { "x": 168, "y": 90, "w": 94, "h": 106, "ax": 47, "ay": 82, "marks": {}, "edge": false }, "hexbarrier": { "x": 262, "y": 90, "w": 156, "h": 130, "ax": 78, "ay": 90, "marks": {}, "edge": false }, "hexbarrier.1x2": { "x": 418, "y": 90, "w": 156, "h": 130, "ax": 78, "ay": 90, "marks": {}, "edge": false } } }, "hexequip": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [3340, 1407], "cells": { "hexrack": { "x": 0, "y": 0, "w": 92, "h": 125, "ax": 46, "ay": 101, "marks": {}, "edge": false }, "hexpallet": { "x": 92, "y": 0, "w": 92, "h": 128, "ax": 46, "ay": 104, "marks": {}, "edge": false }, "hextable": { "x": 184, "y": 0, "w": 80, "h": 44, "ax": 40, "ay": 32, "marks": {}, "edge": false }, "hexcoffee": { "x": 264, "y": 0, "w": 92, "h": 97, "ax": 46, "ay": 74, "marks": {}, "edge": false }, "hexrail": { "x": 356, "y": 0, "w": 74, "h": 66, "ax": 37, "ay": 47, "marks": {}, "edge": false }, "hexhatch": { "x": 430, "y": 0, "w": 88, "h": 89, "ax": 44, "ay": 66, "marks": {}, "edge": false }, "hexfountain": { "x": 518, "y": 0, "w": 97, "h": 180, "ax": 45, "ay": 157, "marks": {}, "edge": false }, "grandstair": { "x": 615, "y": 0, "w": 1071, "h": 715, "ax": 650, "ay": 479, "marks": {}, "edge": false }, "hexsofa.2x1": { "x": 1686, "y": 0, "w": 168, "h": 115, "ax": 86, "ay": 72, "marks": {}, "edge": false }, "hexbench.2x1": { "x": 1854, "y": 0, "w": 152, "h": 83, "ax": 76, "ay": 52, "marks": {}, "edge": false }, "hexstairs": { "x": 2006, "y": 0, "w": 206, "h": 175, "ax": 104, "ay": 122, "marks": {}, "edge": false }, "hexsofaart.s0": { "x": 2212, "y": 0, "w": 168, "h": 195, "ax": 86, "ay": 152, "marks": {}, "edge": false }, "hexsofaart.s1": { "x": 2380, "y": 0, "w": 168, "h": 195, "ax": 86, "ay": 152, "marks": {}, "edge": false }, "hexsofaart.s2": { "x": 2548, "y": 0, "w": 168, "h": 195, "ax": 86, "ay": 152, "marks": {}, "edge": false }, "cascadewall.10x1": { "x": 2716, "y": 0, "w": 624, "h": 422, "ax": 306, "ay": 274, "marks": {}, "edge": false }, "cascadewall.19x1": { "x": 0, "y": 715, "w": 1164, "h": 692, "ax": 576, "ay": 409, "marks": {}, "edge": false }, "hexcool120r3": { "x": 1164, "y": 715, "w": 99, "h": 110, "ax": 50, "ay": 84, "marks": {}, "edge": false }, "hexcool120r7": { "x": 1263, "y": 715, "w": 134, "h": 100, "ax": 67, "ay": 79, "marks": {}, "edge": false } } }, "holdtank": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [174, 278], "cells": { "holding_tank": { "x": 0, "y": 0, "w": 174, "h": 278, "ax": 88, "ay": 234, "marks": { "top": [88, 40], "mid": [88, 138.4] }, "edge": false } } }, "itemicons": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [1505, 831], "cells": { "ammo_pack": { "x": 0, "y": 0, "w": 280, "h": 231, "ax": 135.4, "ay": 164.8, "marks": {}, "edge": false }, "repair_kit": { "x": 280, "y": 0, "w": 286, "h": 227, "ax": 143, "ay": 154.8, "marks": {}, "edge": false }, "flare": { "x": 566, "y": 0, "w": 303, "h": 235, "ax": 156.8, "ay": 174.7, "marks": {}, "edge": false }, "power_cell": { "x": 869, "y": 0, "w": 164, "h": 260, "ax": 82, "ay": 218.1, "marks": {}, "edge": false }, "mutagen_sample": { "x": 1033, "y": 0, "w": 192, "h": 262, "ax": 96, "ay": 213.3, "marks": {}, "edge": false }, "power_module": { "x": 1225, "y": 0, "w": 255, "h": 234, "ax": 124.7, "ay": 169.7, "marks": {}, "edge": false }, "mech_leg": { "x": 0, "y": 262, "w": 255, "h": 121, "ax": 113.6, "ay": 70.2, "marks": {}, "edge": false }, "mech_core": { "x": 255, "y": 262, "w": 314, "h": 203, "ax": 157, "ay": 124, "marks": {}, "edge": false }, "scrap_metal": { "x": 569, "y": 262, "w": 270, "h": 163, "ax": 134.4, "ay": 95.4, "marks": {}, "edge": false }, "fuel_cell": { "x": 839, "y": 262, "w": 210, "h": 261, "ax": 105, "ay": 207.5, "marks": {}, "edge": false }, "healing_serum": { "x": 1049, "y": 262, "w": 202, "h": 270, "ax": 101, "ay": 218.6, "marks": {}, "edge": false }, "specimen_capsule": { "x": 1251, "y": 262, "w": 254, "h": 175, "ax": 127, "ay": 112.6, "marks": {}, "edge": false }, "rock": { "x": 0, "y": 532, "w": 385, "h": 265, "ax": 200.9, "ay": 173.7, "marks": {}, "edge": false }, "toxic_sample": { "x": 385, "y": 532, "w": 193, "h": 283, "ax": 98, "ay": 235.1, "marks": {}, "edge": false }, "sewer_sample": { "x": 578, "y": 532, "w": 193, "h": 283, "ax": 98, "ay": 235.1, "marks": {}, "edge": false }, "purification_module": { "x": 771, "y": 532, "w": 206, "h": 265, "ax": 106.1, "ay": 212.4, "marks": {}, "edge": false }, "sleeping_potion": { "x": 977, "y": 532, "w": 230, "h": 299, "ax": 115, "ay": 240.6, "marks": {}, "edge": false }, "sleeping_potion_copy": { "x": 1207, "y": 532, "w": 230, "h": 299, "ax": 115, "ay": 240.6, "marks": {}, "edge": false } } }, "lab": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [2362, 612], "cells": { "lab_bench.8x2.s0": { "x": 0, "y": 0, "w": 604, "h": 350, "ax": 302, "ay": 202, "marks": {}, "edge": false }, "lab_bench.8x2.s1": { "x": 604, "y": 0, "w": 604, "h": 351, "ax": 302, "ay": 203, "marks": {}, "edge": false }, "fume_hood": { "x": 1208, "y": 0, "w": 294, "h": 235, "ax": 147, "ay": 163, "marks": {}, "edge": false }, "test_chamber.r85": { "x": 1502, "y": 0, "w": 148, "h": 186, "ax": 74, "ay": 127, "marks": { "top": [74, 33] }, "edge": false }, "test_chamber.r75": { "x": 1650, "y": 0, "w": 132, "h": 177, "ax": 66, "ay": 123, "marks": { "top": [66, 29] }, "edge": false }, "cart.1x1": { "x": 1782, "y": 0, "w": 111, "h": 105, "ax": 60, "ay": 77, "marks": {}, "edge": false }, "cart.2x1": { "x": 1893, "y": 0, "w": 171, "h": 135, "ax": 90, "ay": 92, "marks": {}, "edge": false }, "generator.1x2": { "x": 2064, "y": 0, "w": 174, "h": 165, "ax": 86, "ay": 121, "marks": {}, "edge": false }, "generator.1x1": { "x": 2238, "y": 0, "w": 124, "h": 149, "ax": 69, "ay": 119, "marks": {}, "edge": false }, "toolbox": { "x": 0, "y": 351, "w": 94, "h": 96, "ax": 47, "ay": 75, "marks": {}, "edge": false }, "speaker": { "x": 94, "y": 351, "w": 85, "h": 169, "ax": 42, "ay": 146, "marks": {}, "edge": false }, "spool": { "x": 179, "y": 351, "w": 109, "h": 111, "ax": 61, "ay": 80, "marks": {}, "edge": false }, "lab_bench.5x2": { "x": 288, "y": 351, "w": 424, "h": 261, "ax": 212, "ay": 158, "marks": {}, "edge": false } } }, "larva": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [1583, 1896], "cells": { "w0_0": { "x": 0, "y": 0, "w": 317, "h": 143, "ax": 142, "ay": 81, "marks": {}, "edge": false }, "w0_1": { "x": 317, "y": 0, "w": 320, "h": 143, "ax": 142, "ay": 81, "marks": {}, "edge": false }, "w0_2": { "x": 637, "y": 0, "w": 321, "h": 141, "ax": 140, "ay": 82, "marks": {}, "edge": false }, "w0_3": { "x": 958, "y": 0, "w": 318, "h": 145, "ax": 140, "ay": 82, "marks": {}, "edge": false }, "o0": { "x": 0, "y": 145, "w": 331, "h": 143, "ax": 142, "ay": 81, "marks": {}, "edge": false }, "s0": { "x": 331, "y": 145, "w": 310, "h": 143, "ax": 142, "ay": 81, "marks": {}, "edge": false }, "z0": { "x": 641, "y": 145, "w": 317, "h": 143, "ax": 142, "ay": 81, "marks": {}, "edge": false }, "w1_0": { "x": 958, "y": 145, "w": 130, "h": 172, "ax": 67, "ay": 104, "marks": {}, "edge": false }, "w1_1": { "x": 1088, "y": 145, "w": 131, "h": 172, "ax": 69, "ay": 104, "marks": {}, "edge": false }, "w1_2": { "x": 1219, "y": 145, "w": 131, "h": 172, "ax": 70, "ay": 104, "marks": {}, "edge": false }, "w1_3": { "x": 1350, "y": 145, "w": 129, "h": 172, "ax": 66, "ay": 104, "marks": {}, "edge": false }, "o1": { "x": 0, "y": 317, "w": 130, "h": 172, "ax": 67, "ay": 104, "marks": {}, "edge": false }, "s1": { "x": 130, "y": 317, "w": 130, "h": 171, "ax": 67, "ay": 104, "marks": {}, "edge": false }, "z1": { "x": 260, "y": 317, "w": 130, "h": 172, "ax": 67, "ay": 104, "marks": {}, "edge": false }, "w2_0": { "x": 390, "y": 317, "w": 296, "h": 142, "ax": 166, "ay": 87, "marks": {}, "edge": false }, "w2_1": { "x": 686, "y": 317, "w": 292, "h": 146, "ax": 161, "ay": 86, "marks": {}, "edge": false }, "w2_2": { "x": 978, "y": 317, "w": 290, "h": 142, "ax": 157, "ay": 86, "marks": {}, "edge": false }, "w2_3": { "x": 1268, "y": 317, "w": 294, "h": 141, "ax": 162, "ay": 86, "marks": {}, "edge": false }, "o2": { "x": 0, "y": 489, "w": 309, "h": 142, "ax": 179, "ay": 87, "marks": {}, "edge": false }, "s2": { "x": 309, "y": 489, "w": 287, "h": 142, "ax": 157, "ay": 87, "marks": {}, "edge": false }, "z2": { "x": 596, "y": 489, "w": 296, "h": 142, "ax": 166, "ay": 87, "marks": {}, "edge": false }, "w3_0": { "x": 892, "y": 489, "w": 396, "h": 95, "ax": 225, "ay": 64, "marks": {}, "edge": false }, "w3_1": { "x": 0, "y": 631, "w": 396, "h": 95, "ax": 225, "ay": 64, "marks": {}, "edge": false }, "w3_2": { "x": 396, "y": 631, "w": 395, "h": 94, "ax": 224, "ay": 64, "marks": {}, "edge": false }, "w3_3": { "x": 791, "y": 631, "w": 396, "h": 94, "ax": 225, "ay": 62, "marks": {}, "edge": false }, "o3": { "x": 1187, "y": 631, "w": 396, "h": 103, "ax": 225, "ay": 72, "marks": {}, "edge": false }, "s3": { "x": 0, "y": 734, "w": 393, "h": 94, "ax": 222, "ay": 63, "marks": {}, "edge": false }, "z3": { "x": 393, "y": 734, "w": 396, "h": 95, "ax": 225, "ay": 64, "marks": {}, "edge": false }, "w4_0": { "x": 789, "y": 734, "w": 317, "h": 193, "ax": 175, "ay": 133, "marks": {}, "edge": false }, "w4_1": { "x": 1106, "y": 734, "w": 319, "h": 191, "ax": 178, "ay": 131, "marks": {}, "edge": false }, "w4_2": { "x": 0, "y": 927, "w": 320, "h": 190, "ax": 180, "ay": 129, "marks": {}, "edge": false }, "w4_3": { "x": 320, "y": 927, "w": 318, "h": 192, "ax": 178, "ay": 131, "marks": {}, "edge": false }, "o4": { "x": 638, "y": 927, "w": 331, "h": 202, "ax": 189, "ay": 142, "marks": {}, "edge": false }, "s4": { "x": 969, "y": 927, "w": 310, "h": 189, "ax": 168, "ay": 129, "marks": {}, "edge": false }, "z4": { "x": 0, "y": 1129, "w": 317, "h": 193, "ax": 175, "ay": 133, "marks": {}, "edge": false }, "w5_0": { "x": 317, "y": 1129, "w": 130, "h": 241, "ax": 63, "ay": 164, "marks": {}, "edge": false }, "w5_1": { "x": 447, "y": 1129, "w": 131, "h": 241, "ax": 62, "ay": 164, "marks": {}, "edge": false }, "w5_2": { "x": 578, "y": 1129, "w": 131, "h": 240, "ax": 61, "ay": 163, "marks": {}, "edge": false }, "w5_3": { "x": 709, "y": 1129, "w": 129, "h": 241, "ax": 63, "ay": 164, "marks": {}, "edge": false }, "o5": { "x": 838, "y": 1129, "w": 130, "h": 240, "ax": 63, "ay": 163, "marks": {}, "edge": false }, "s5": { "x": 968, "y": 1129, "w": 130, "h": 239, "ax": 63, "ay": 162, "marks": {}, "edge": false }, "z5": { "x": 1098, "y": 1129, "w": 130, "h": 241, "ax": 63, "ay": 164, "marks": {}, "edge": false }, "w6_0": { "x": 1228, "y": 1129, "w": 296, "h": 205, "ax": 130, "ay": 139, "marks": {}, "edge": false }, "w6_1": { "x": 0, "y": 1370, "w": 292, "h": 207, "ax": 131, "ay": 141, "marks": {}, "edge": false }, "w6_2": { "x": 292, "y": 1370, "w": 290, "h": 207, "ax": 133, "ay": 142, "marks": {}, "edge": false }, "w6_3": { "x": 582, "y": 1370, "w": 295, "h": 206, "ax": 133, "ay": 141, "marks": {}, "edge": false }, "o6": { "x": 877, "y": 1370, "w": 309, "h": 212, "ax": 130, "ay": 146, "marks": {}, "edge": false }, "s6": { "x": 1186, "y": 1370, "w": 287, "h": 201, "ax": 130, "ay": 135, "marks": {}, "edge": false }, "z6": { "x": 0, "y": 1582, "w": 296, "h": 205, "ax": 130, "ay": 139, "marks": {}, "edge": false }, "w7_0": { "x": 296, "y": 1582, "w": 396, "h": 101, "ax": 171, "ay": 72, "marks": {}, "edge": false }, "w7_1": { "x": 692, "y": 1582, "w": 396, "h": 109, "ax": 171, "ay": 74, "marks": {}, "edge": false }, "w7_2": { "x": 1088, "y": 1582, "w": 395, "h": 111, "ax": 171, "ay": 76, "marks": {}, "edge": false }, "w7_3": { "x": 0, "y": 1787, "w": 396, "h": 107, "ax": 171, "ay": 74, "marks": {}, "edge": false }, "o7": { "x": 396, "y": 1787, "w": 396, "h": 109, "ax": 171, "ay": 80, "marks": {}, "edge": false }, "s7": { "x": 792, "y": 1787, "w": 393, "h": 97, "ax": 171, "ay": 68, "marks": {}, "edge": false }, "z7": { "x": 1185, "y": 1787, "w": 396, "h": 101, "ax": 171, "ay": 72, "marks": {}, "edge": false } } }, "lounge": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [1359, 339], "cells": { "couch.3x1.s0": { "x": 0, "y": 0, "w": 238, "h": 153, "ax": 119, "ay": 98, "marks": {}, "edge": false }, "couch.3x1.s1": { "x": 238, "y": 0, "w": 238, "h": 153, "ax": 119, "ay": 98, "marks": {}, "edge": false }, "couch.1x3.s0": { "x": 476, "y": 0, "w": 238, "h": 153, "ax": 119, "ay": 98, "marks": {}, "edge": false }, "couch.1x3.s1": { "x": 714, "y": 0, "w": 238, "h": 153, "ax": 119, "ay": 98, "marks": {}, "edge": false }, "table": { "x": 952, "y": 0, "w": 172, "h": 105, "ax": 86, "ay": 65, "marks": {}, "edge": false }, "beanbag.s0": { "x": 1124, "y": 0, "w": 79, "h": 59, "ax": 40, "ay": 47, "marks": {}, "edge": false }, "beanbag.s1": { "x": 1203, "y": 0, "w": 77, "h": 59, "ax": 41, "ay": 47, "marks": {}, "edge": false }, "beanbag.s2": { "x": 1280, "y": 0, "w": 79, "h": 59, "ax": 40, "ay": 47, "marks": {}, "edge": false }, "beanbag.s3": { "x": 0, "y": 153, "w": 78, "h": 59, "ax": 37, "ay": 47, "marks": {}, "edge": false }, "pingpong": { "x": 78, "y": 153, "w": 346, "h": 186, "ax": 173, "ay": 113, "marks": {}, "edge": false }, "vending.1x1.s0": { "x": 424, "y": 153, "w": 109, "h": 124, "ax": 57, "ay": 101, "marks": {}, "edge": false }, "vending.1x1.s1": { "x": 533, "y": 153, "w": 109, "h": 124, "ax": 57, "ay": 101, "marks": {}, "edge": false }, "vending.1x1.s2": { "x": 642, "y": 153, "w": 109, "h": 124, "ax": 57, "ay": 101, "marks": {}, "edge": false }, "vending.2x1": { "x": 751, "y": 153, "w": 171, "h": 155, "ax": 88, "ay": 116, "marks": {}, "edge": false }, "cooler": { "x": 922, "y": 153, "w": 71, "h": 94, "ax": 38, "ay": 77, "marks": {}, "edge": false }, "bin.s0": { "x": 993, "y": 153, "w": 77, "h": 76, "ax": 40, "ay": 57, "marks": {}, "edge": false }, "bin.s1": { "x": 1070, "y": 153, "w": 77, "h": 76, "ax": 40, "ay": 57, "marks": {}, "edge": false }, "chair": { "x": 1147, "y": 153, "w": 69, "h": 75, "ax": 35, "ay": 60, "marks": {}, "edge": false } } }, "office": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [3839, 817], "cells": { "reception_desk": { "x": 0, "y": 0, "w": 996, "h": 547, "ax": 493, "ay": 296, "marks": {}, "edge": false }, "computer_desk.5x1.s0": { "x": 996, "y": 0, "w": 356, "h": 210, "ax": 178, "ay": 121, "marks": {}, "edge": false }, "computer_desk.5x1.s1": { "x": 1352, "y": 0, "w": 356, "h": 210, "ax": 178, "ay": 121, "marks": {}, "edge": false }, "computer_desk.6x1": { "x": 1708, "y": 0, "w": 416, "h": 240, "ax": 208, "ay": 136, "marks": {}, "edge": false }, "computer_desk.4x1": { "x": 2124, "y": 0, "w": 296, "h": 180, "ax": 148, "ay": 106, "marks": {}, "edge": false }, "computer_desk.1x2": { "x": 2420, "y": 0, "w": 175, "h": 150, "ax": 87, "ay": 106, "marks": {}, "edge": false }, "desk": { "x": 2595, "y": 0, "w": 236, "h": 195, "ax": 118, "ay": 138, "marks": {}, "edge": false }, "console.1x3": { "x": 2831, "y": 0, "w": 237, "h": 235, "ax": 118, "ay": 175, "marks": {}, "edge": false }, "console.3x1.s0": { "x": 3068, "y": 0, "w": 237, "h": 177, "ax": 119, "ay": 117, "marks": {}, "edge": false }, "console.3x1.s1": { "x": 3305, "y": 0, "w": 237, "h": 177, "ax": 119, "ay": 117, "marks": {}, "edge": false }, "console.4x1": { "x": 3542, "y": 0, "w": 297, "h": 206, "ax": 149, "ay": 131, "marks": {}, "edge": false }, "server_rack.1x5": { "x": 0, "y": 547, "w": 362, "h": 270, "ax": 181, "ay": 178, "marks": {}, "edge": false }, "server_rack.2x3": { "x": 362, "y": 547, "w": 269, "h": 262, "ax": 118, "ay": 185, "marks": {}, "edge": false } } }, "pickups": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [185, 103], "cells": { "ammo_pack": { "x": 0, "y": 0, "w": 34, "h": 29, "ax": 17, "ay": 21, "marks": {}, "edge": false }, "repair_kit": { "x": 34, "y": 0, "w": 32, "h": 28, "ax": 16, "ay": 19, "marks": {}, "edge": false }, "flare": { "x": 66, "y": 0, "w": 38, "h": 32, "ax": 19, "ay": 25, "marks": {}, "edge": false }, "power_cell": { "x": 104, "y": 0, "w": 20, "h": 34, "ax": 10, "ay": 28, "marks": {}, "edge": false }, "mutagen_sample": { "x": 124, "y": 0, "w": 24, "h": 33, "ax": 12, "ay": 26, "marks": {}, "edge": false }, "power_module": { "x": 148, "y": 0, "w": 37, "h": 33, "ax": 18, "ay": 24, "marks": {}, "edge": false }, "mech_leg": { "x": 0, "y": 34, "w": 49, "h": 17, "ax": 22, "ay": 12, "marks": {}, "edge": false }, "mech_core": { "x": 49, "y": 34, "w": 34, "h": 25, "ax": 17, "ay": 16, "marks": {}, "edge": false }, "scrap_metal": { "x": 83, "y": 34, "w": 47, "h": 30, "ax": 25, "ay": 18, "marks": {}, "edge": false }, "fuel_cell": { "x": 130, "y": 34, "w": 26, "h": 33, "ax": 13, "ay": 26, "marks": {}, "edge": false }, "healing_serum": { "x": 156, "y": 34, "w": 20, "h": 33, "ax": 10, "ay": 27, "marks": {}, "edge": false }, "specimen_capsule": { "x": 0, "y": 67, "w": 40, "h": 24, "ax": 20, "ay": 18, "marks": {}, "edge": false }, "rock": { "x": 40, "y": 67, "w": 23, "h": 19, "ax": 12, "ay": 15, "marks": {}, "edge": false }, "toxic_sample": { "x": 63, "y": 67, "w": 16, "h": 30, "ax": 8, "ay": 26, "marks": {}, "edge": false }, "sewer_sample": { "x": 79, "y": 67, "w": 16, "h": 30, "ax": 8, "ay": 26, "marks": {}, "edge": false }, "purification_module": { "x": 95, "y": 67, "w": 25, "h": 36, "ax": 13, "ay": 29, "marks": {}, "edge": false }, "sleeping_potion": { "x": 120, "y": 67, "w": 22, "h": 31, "ax": 11, "ay": 27, "marks": {}, "edge": false }, "sleeping_potion_copy": { "x": 142, "y": 67, "w": 22, "h": 31, "ax": 11, "ay": 27, "marks": {}, "edge": false } } }, "plant": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [296, 184], "cells": { "p0": { "x": 0, "y": 0, "w": 86, "h": 89, "ax": 41, "ay": 79, "marks": {}, "edge": false }, "p1": { "x": 86, "y": 0, "w": 68, "h": 98, "ax": 34, "ay": 81, "marks": {}, "edge": false }, "p2": { "x": 154, "y": 0, "w": 64, "h": 105, "ax": 32, "ay": 89, "marks": {}, "edge": false }, "p3": { "x": 218, "y": 0, "w": 78, "h": 111, "ax": 40, "ay": 97, "marks": {}, "edge": false }, "d0": { "x": 0, "y": 111, "w": 75, "h": 54, "ax": 32, "ay": 39, "marks": {}, "edge": false }, "d1": { "x": 75, "y": 111, "w": 86, "h": 73, "ax": 34, "ay": 57, "marks": {}, "edge": false } } }, "reef": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [1275, 974], "cells": { "s18": { "x": 0, "y": 0, "w": 220, "h": 198, "ax": 172, "ay": 100, "marks": { "lip": [172, 38.8], "toe": [45, 163.5] }, "edge": false }, "w18": { "x": 220, "y": 0, "w": 249, "h": 142, "ax": 194, "ay": 118, "marks": { "lip": [194, 56.8], "toe": [67, 54.5] }, "edge": false }, "e18": { "x": 469, "y": 0, "w": 249, "h": 183, "ax": 55, "ay": 96, "marks": { "lip": [55, 34.8], "toe": [182, 159.5] }, "edge": false }, "n18": { "x": 718, "y": 0, "w": 220, "h": 149, "ax": 48, "ay": 119, "marks": { "lip": [48, 57.8], "toe": [175, 55.5] }, "edge": false }, "s34": { "x": 938, "y": 0, "w": 296, "h": 278, "ax": 245, "ay": 147, "marks": { "lip": [245, 31.4], "toe": [69.2, 234.9] }, "edge": false }, "w34": { "x": 0, "y": 278, "w": 317, "h": 203, "ax": 260, "ay": 182, "marks": { "lip": [260, 66.4], "toe": [84.2, 94.1] }, "edge": false }, "e34": { "x": 317, "y": 278, "w": 317, "h": 268, "ax": 57, "ay": 144, "marks": { "lip": [57, 28.4], "toe": [232.8, 231.9] }, "edge": false }, "n34": { "x": 634, "y": 278, "w": 296, "h": 197, "ax": 51, "ay": 166, "marks": { "lip": [51, 50.4], "toe": [226.8, 78.1] }, "edge": false }, "s50": { "x": 930, "y": 278, "w": 345, "h": 350, "ax": 294, "ay": 195, "marks": { "lip": [294, 25], "toe": [69.3, 307.3] }, "edge": false }, "w50": { "x": 0, "y": 628, "w": 362, "h": 239, "ax": 309, "ay": 210, "marks": { "lip": [309, 40], "toe": [84.3, 97.7] }, "edge": false }, "e50": { "x": 362, "y": 628, "w": 362, "h": 346, "ax": 53, "ay": 198, "marks": { "lip": [53, 28], "toe": [277.7, 310.3] }, "edge": false }, "n50": { "x": 724, "y": 628, "w": 345, "h": 257, "ax": 51, "ay": 226, "marks": { "lip": [51, 56], "toe": [275.7, 113.7] }, "edge": false } } }, "rolypoly": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [780, 1000], "cells": { "w0_0": { "x": 0, "y": 0, "w": 158, "h": 98, "ax": 70, "ay": 62, "marks": {}, "edge": false }, "w0_1": { "x": 158, "y": 0, "w": 162, "h": 100, "ax": 74, "ay": 62, "marks": {}, "edge": false }, "w0_2": { "x": 320, "y": 0, "w": 165, "h": 102, "ax": 77, "ay": 62, "marks": {}, "edge": false }, "w0_3": { "x": 485, "y": 0, "w": 162, "h": 97, "ax": 74, "ay": 62, "marks": {}, "edge": false }, "c0": { "x": 647, "y": 0, "w": 81, "h": 82, "ax": 43, "ay": 76, "marks": {}, "edge": false }, "w1_0": { "x": 0, "y": 102, "w": 106, "h": 104, "ax": 53, "ay": 69, "marks": {}, "edge": false }, "w1_1": { "x": 106, "y": 102, "w": 106, "h": 101, "ax": 53, "ay": 69, "marks": {}, "edge": false }, "w1_2": { "x": 212, "y": 102, "w": 106, "h": 104, "ax": 53, "ay": 69, "marks": {}, "edge": false }, "w1_3": { "x": 318, "y": 102, "w": 106, "h": 101, "ax": 53, "ay": 69, "marks": {}, "edge": false }, "c1": { "x": 424, "y": 102, "w": 76, "h": 88, "ax": 38, "ay": 79, "marks": {}, "edge": false }, "w2_0": { "x": 500, "y": 102, "w": 186, "h": 102, "ax": 109, "ay": 62, "marks": {}, "edge": false }, "w2_1": { "x": 0, "y": 206, "w": 183, "h": 97, "ax": 109, "ay": 62, "marks": {}, "edge": false }, "w2_2": { "x": 183, "y": 206, "w": 179, "h": 98, "ax": 109, "ay": 62, "marks": {}, "edge": false }, "w2_3": { "x": 362, "y": 206, "w": 183, "h": 100, "ax": 109, "ay": 62, "marks": {}, "edge": false }, "c2": { "x": 545, "y": 206, "w": 81, "h": 82, "ax": 38, "ay": 76, "marks": {}, "edge": false }, "w3_0": { "x": 0, "y": 306, "w": 195, "h": 88, "ax": 112, "ay": 61, "marks": {}, "edge": false }, "w3_1": { "x": 195, "y": 306, "w": 195, "h": 88, "ax": 112, "ay": 61, "marks": {}, "edge": false }, "w3_2": { "x": 390, "y": 306, "w": 195, "h": 88, "ax": 112, "ay": 61, "marks": {}, "edge": false }, "w3_3": { "x": 585, "y": 306, "w": 195, "h": 88, "ax": 112, "ay": 61, "marks": {}, "edge": false }, "c3": { "x": 0, "y": 394, "w": 93, "h": 81, "ax": 41, "ay": 76, "marks": {}, "edge": false }, "w4_0": { "x": 93, "y": 394, "w": 158, "h": 128, "ax": 88, "ay": 89, "marks": {}, "edge": false }, "w4_1": { "x": 251, "y": 394, "w": 162, "h": 126, "ax": 88, "ay": 89, "marks": {}, "edge": false }, "w4_2": { "x": 413, "y": 394, "w": 165, "h": 124, "ax": 88, "ay": 89, "marks": {}, "edge": false }, "w4_3": { "x": 578, "y": 394, "w": 162, "h": 123, "ax": 88, "ay": 89, "marks": {}, "edge": false }, "c4": { "x": 0, "y": 522, "w": 81, "h": 84, "ax": 38, "ay": 77, "marks": {}, "edge": false }, "w5_0": { "x": 81, "y": 522, "w": 106, "h": 146, "ax": 53, "ay": 111, "marks": {}, "edge": false }, "w5_1": { "x": 187, "y": 522, "w": 106, "h": 146, "ax": 53, "ay": 111, "marks": {}, "edge": false }, "w5_2": { "x": 293, "y": 522, "w": 106, "h": 146, "ax": 53, "ay": 111, "marks": {}, "edge": false }, "w5_3": { "x": 399, "y": 522, "w": 106, "h": 146, "ax": 53, "ay": 111, "marks": {}, "edge": false }, "c5": { "x": 505, "y": 522, "w": 76, "h": 88, "ax": 38, "ay": 79, "marks": {}, "edge": false }, "w6_0": { "x": 581, "y": 522, "w": 186, "h": 142, "ax": 77, "ay": 107, "marks": {}, "edge": false }, "w6_1": { "x": 0, "y": 668, "w": 183, "h": 141, "ax": 74, "ay": 107, "marks": {}, "edge": false }, "w6_2": { "x": 183, "y": 668, "w": 179, "h": 146, "ax": 70, "ay": 107, "marks": {}, "edge": false }, "w6_3": { "x": 362, "y": 668, "w": 183, "h": 144, "ax": 74, "ay": 107, "marks": {}, "edge": false }, "c6": { "x": 545, "y": 668, "w": 81, "h": 84, "ax": 43, "ay": 77, "marks": {}, "edge": false }, "w7_0": { "x": 0, "y": 814, "w": 195, "h": 105, "ax": 83, "ay": 78, "marks": {}, "edge": false }, "w7_1": { "x": 195, "y": 814, "w": 195, "h": 105, "ax": 83, "ay": 78, "marks": {}, "edge": false }, "w7_2": { "x": 390, "y": 814, "w": 195, "h": 105, "ax": 83, "ay": 78, "marks": {}, "edge": false }, "w7_3": { "x": 585, "y": 814, "w": 195, "h": 105, "ax": 83, "ay": 78, "marks": {}, "edge": false }, "c7": { "x": 0, "y": 919, "w": 93, "h": 81, "ax": 52, "ay": 76, "marks": {}, "edge": false } } }, "sentry": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [327, 393], "cells": { "a00": { "x": 0, "y": 0, "w": 71, "h": 94, "ax": 29, "ay": 78, "marks": { "lamp": [19.4, 3.6], "muzzle": [65.7, 38.4] }, "edge": false }, "a01": { "x": 71, "y": 0, "w": 58, "h": 96, "ax": 29, "ay": 80, "marks": { "lamp": [23.8, 4.1], "muzzle": [48.9, 46] }, "edge": false }, "a02": { "x": 129, "y": 0, "w": 58, "h": 96, "ax": 29, "ay": 80, "marks": { "lamp": [29, 3.6], "muzzle": [29, 48] }, "edge": false }, "a03": { "x": 187, "y": 0, "w": 58, "h": 96, "ax": 29, "ay": 80, "marks": { "lamp": [34.2, 4.1], "muzzle": [9.1, 46] }, "edge": false }, "a04": { "x": 245, "y": 0, "w": 71, "h": 94, "ax": 42, "ay": 78, "marks": { "lamp": [51.6, 3.6], "muzzle": [5.3, 38.4] }, "edge": false }, "a05": { "x": 0, "y": 96, "w": 82, "h": 92, "ax": 52, "ay": 76, "marks": { "lamp": [64.5, 3.8], "muzzle": [4, 27.9] }, "edge": false }, "a06": { "x": 82, "y": 96, "w": 85, "h": 90, "ax": 54, "ay": 74, "marks": { "lamp": [67.6, 4.4], "muzzle": [2.1, 16] }, "edge": false }, "a07": { "x": 167, "y": 96, "w": 82, "h": 93, "ax": 52, "ay": 77, "marks": { "lamp": [64.5, 10], "muzzle": [4, 9.1] }, "edge": false }, "a08": { "x": 249, "y": 96, "w": 71, "h": 99, "ax": 42, "ay": 83, "marks": { "lamp": [51.6, 18.2], "muzzle": [5.3, 6.6] }, "edge": false }, "a09": { "x": 0, "y": 195, "w": 58, "h": 104, "ax": 29, "ay": 88, "marks": { "lamp": [34.2, 24.7], "muzzle": [9.1, 6] }, "edge": false }, "a10": { "x": 58, "y": 195, "w": 58, "h": 106, "ax": 29, "ay": 90, "marks": { "lamp": [29, 27.2], "muzzle": [29, 6] }, "edge": false }, "a11": { "x": 116, "y": 195, "w": 58, "h": 104, "ax": 29, "ay": 88, "marks": { "lamp": [23.8, 24.7], "muzzle": [48.9, 6] }, "edge": false }, "a12": { "x": 174, "y": 195, "w": 71, "h": 99, "ax": 29, "ay": 83, "marks": { "lamp": [19.4, 18.2], "muzzle": [65.7, 6.6] }, "edge": false }, "a13": { "x": 245, "y": 195, "w": 82, "h": 93, "ax": 30, "ay": 77, "marks": { "lamp": [17.5, 10], "muzzle": [78, 9.1] }, "edge": false }, "a14": { "x": 0, "y": 301, "w": 85, "h": 90, "ax": 31, "ay": 74, "marks": { "lamp": [17.4, 4.4], "muzzle": [82.9, 16] }, "edge": false }, "a15": { "x": 85, "y": 301, "w": 82, "h": 92, "ax": 30, "ay": 76, "marks": { "lamp": [17.5, 3.8], "muzzle": [78, 27.9] }, "edge": false } } }, "sewer": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [723, 1083], "cells": { "drain_valve.shut": { "x": 0, "y": 0, "w": 80, "h": 84, "ax": 36, "ay": 68, "marks": {}, "edge": false }, "drain_valve.open": { "x": 80, "y": 0, "w": 80, "h": 84, "ax": 36, "ay": 68, "marks": {}, "edge": false }, "drain_valve_turned.shut": { "x": 160, "y": 0, "w": 80, "h": 83, "ax": 44, "ay": 68, "marks": {}, "edge": false }, "drain_valve_turned.open": { "x": 240, "y": 0, "w": 80, "h": 83, "ax": 44, "ay": 68, "marks": {}, "edge": false }, "sluice_gate.2x1.open": { "x": 320, "y": 0, "w": 140, "h": 191, "ax": 70, "ay": 155, "marks": {}, "edge": false }, "sluice_gate.2x1.shut": { "x": 460, "y": 0, "w": 140, "h": 162, "ax": 70, "ay": 126, "marks": {}, "edge": false }, "sluice_gate.1x2.open": { "x": 0, "y": 191, "w": 140, "h": 191, "ax": 70, "ay": 155, "marks": {}, "edge": false }, "sluice_gate.1x2.shut": { "x": 140, "y": 191, "w": 140, "h": 162, "ax": 70, "ay": 126, "marks": {}, "edge": false }, "sluice_switch.up": { "x": 280, "y": 191, "w": 47, "h": 150, "ax": 3, "ay": 155, "marks": {}, "edge": false }, "sluice_switch.thrown": { "x": 327, "y": 191, "w": 47, "h": 150, "ax": 3, "ay": 155, "marks": {}, "edge": false }, "sluice_switch_turned.up": { "x": 374, "y": 191, "w": 48, "h": 144, "ax": 45, "ay": 155, "marks": {}, "edge": false }, "sluice_switch_turned.thrown": { "x": 422, "y": 191, "w": 48, "h": 144, "ax": 45, "ay": 155, "marks": {}, "edge": false }, "floor_drain": { "x": 470, "y": 191, "w": 114, "h": 63, "ax": 57, "ay": 33, "marks": {}, "edge": false }, "subway_door.2x1.locked": { "x": 584, "y": 191, "w": 139, "h": 149, "ax": 47, "ay": 125, "marks": {}, "edge": false }, "subway_door.2x1.open": { "x": 0, "y": 382, "w": 139, "h": 149, "ax": 47, "ay": 125, "marks": {}, "edge": false }, "subway_door.1x2.locked": { "x": 139, "y": 382, "w": 139, "h": 149, "ax": 92, "ay": 125, "marks": {}, "edge": false }, "subway_door.1x2.open": { "x": 278, "y": 382, "w": 139, "h": 149, "ax": 92, "ay": 125, "marks": {}, "edge": false }, "shortcut_door.2x1.far": { "x": 417, "y": 382, "w": 139, "h": 145, "ax": 47, "ay": 121, "marks": {}, "edge": false }, "shortcut_door.2x1.near": { "x": 556, "y": 382, "w": 139, "h": 145, "ax": 47, "ay": 121, "marks": {}, "edge": false }, "shortcut_door.2x1.open": { "x": 0, "y": 531, "w": 171, "h": 161, "ax": 79, "ay": 121, "marks": {}, "edge": false }, "shortcut_door.1x2.far": { "x": 171, "y": 531, "w": 139, "h": 145, "ax": 92, "ay": 121, "marks": {}, "edge": false }, "shortcut_door.1x2.near": { "x": 310, "y": 531, "w": 139, "h": 145, "ax": 92, "ay": 121, "marks": {}, "edge": false }, "shortcut_door.1x2.open": { "x": 449, "y": 531, "w": 182, "h": 161, "ax": 92, "ay": 121, "marks": {}, "edge": false }, "rubble_heap.2x1.whole": { "x": 0, "y": 692, "w": 111, "h": 94, "ax": 53, "ay": 57, "marks": {}, "edge": false }, "rubble_heap.2x1.cleared": { "x": 111, "y": 692, "w": 146, "h": 90, "ax": 76, "ay": 58, "marks": {}, "edge": false }, "rubble_heap.1x2.whole": { "x": 257, "y": 692, "w": 137, "h": 82, "ax": 66, "ay": 54, "marks": {}, "edge": false }, "rubble_heap.1x2.cleared": { "x": 394, "y": 692, "w": 146, "h": 92, "ax": 80, "ay": 56, "marks": {}, "edge": false }, "secret_door.2x1.hidden": { "x": 540, "y": 692, "w": 139, "h": 145, "ax": 47, "ay": 121, "marks": {}, "edge": false }, "secret_door.2x1.open": { "x": 0, "y": 837, "w": 139, "h": 145, "ax": 47, "ay": 121, "marks": {}, "edge": false }, "secret_door.1x2.hidden": { "x": 139, "y": 837, "w": 139, "h": 145, "ax": 92, "ay": 121, "marks": {}, "edge": false }, "secret_door.1x2.open": { "x": 278, "y": 837, "w": 139, "h": 145, "ax": 92, "ay": 121, "marks": {}, "edge": false }, "loose_slab.2x1": { "x": 417, "y": 837, "w": 162, "h": 102, "ax": 80, "ay": 60, "marks": {}, "edge": false }, "loose_slab.1x2": { "x": 0, "y": 982, "w": 163, "h": 101, "ax": 80, "ay": 60, "marks": {}, "edge": false } } }, "sewerfinds": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [130, 95], "cells": { "subway_key": { "x": 0, "y": 0, "w": 18, "h": 33, "ax": 3, "ay": 29, "marks": {}, "edge": false }, "module_canister": { "x": 18, "y": 0, "w": 28, "h": 35, "ax": 11, "ay": 28, "marks": {}, "edge": false }, "module_membranes": { "x": 46, "y": 0, "w": 23, "h": 28, "ax": 9, "ay": 22, "marks": {}, "edge": false }, "module_pump": { "x": 69, "y": 0, "w": 21, "h": 26, "ax": 8, "ay": 20, "marks": {}, "edge": false }, "battery_pack": { "x": 90, "y": 0, "w": 34, "h": 32, "ax": 15, "ay": 23, "marks": {}, "edge": false }, "energy_card.unknown": { "x": 0, "y": 35, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.fire": { "x": 26, "y": 35, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.electric": { "x": 52, "y": 35, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.ice": { "x": 78, "y": 35, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.flux": { "x": 104, "y": 35, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.core": { "x": 0, "y": 65, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.toxic": { "x": 26, "y": 65, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.blossom": { "x": 52, "y": 65, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false } } }, "tank": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [594, 398], "cells": { "reserve": { "x": 0, "y": 0, "w": 382, "h": 398, "ax": 191, "ay": 298, "marks": { "top": [191, 128] }, "edge": false }, "lab": { "x": 382, "y": 0, "w": 212, "h": 182, "ax": 104, "ay": 129, "marks": { "top": [104, 49] }, "edge": false } } }, "tech": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [958, 740], "cells": { "teleporter.s0": { "x": 0, "y": 0, "w": 90, "h": 126, "ax": 45, "ay": 102, "marks": {}, "edge": false }, "teleporter.s1": { "x": 90, "y": 0, "w": 90, "h": 126, "ax": 45, "ay": 102, "marks": {}, "edge": false }, "charger.on": { "x": 180, "y": 0, "w": 90, "h": 116, "ax": 45, "ay": 93, "marks": {}, "edge": false }, "charger.off": { "x": 270, "y": 0, "w": 90, "h": 116, "ax": 45, "ay": 93, "marks": {}, "edge": false }, "relay.on": { "x": 360, "y": 0, "w": 89, "h": 133, "ax": 46, "ay": 111, "marks": {}, "edge": false }, "relay.off": { "x": 449, "y": 0, "w": 95, "h": 133, "ax": 52, "ay": 111, "marks": {}, "edge": false }, "mech_bay": { "x": 544, "y": 0, "w": 236, "h": 258, "ax": 118, "ay": 198, "marks": {}, "edge": false }, "locker.1x1.s0": { "x": 780, "y": 0, "w": 88, "h": 123, "ax": 44, "ay": 101, "marks": {}, "edge": false }, "locker.1x1.s1": { "x": 868, "y": 0, "w": 90, "h": 125, "ax": 45, "ay": 102, "marks": {}, "edge": false }, "locker.4x1": { "x": 0, "y": 258, "w": 274, "h": 216, "ax": 137, "ay": 147, "marks": {}, "edge": false }, "cabinet.1x1": { "x": 274, "y": 258, "w": 96, "h": 102, "ax": 48, "ay": 77, "marks": {}, "edge": false }, "cabinet.1x2": { "x": 370, "y": 258, "w": 170, "h": 170, "ax": 85, "ay": 127, "marks": {}, "edge": false }, "display_case.s0": { "x": 540, "y": 258, "w": 96, "h": 129, "ax": 48, "ay": 104, "marks": {}, "edge": false }, "display_case.s1": { "x": 636, "y": 258, "w": 96, "h": 129, "ax": 48, "ay": 104, "marks": {}, "edge": false }, "display_case.s2": { "x": 732, "y": 258, "w": 96, "h": 129, "ax": 48, "ay": 104, "marks": {}, "edge": false }, "telescope": { "x": 828, "y": 258, "w": 84, "h": 111, "ax": 38, "ay": 91, "marks": {}, "edge": false }, "junction.2x2.off": { "x": 0, "y": 474, "w": 210, "h": 266, "ax": 93, "ay": 208, "marks": { "lamp": [139.2, 123.6], "slot": [85.4, 169.8] }, "edge": false }, "junction.2x2.on": { "x": 210, "y": 474, "w": 210, "h": 266, "ax": 93, "ay": 208, "marks": { "lamp": [139.2, 123.6], "slot": [85.4, 169.8] }, "edge": false } } }, "truck": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [962, 588], "cells": { "truck": { "x": 0, "y": 0, "w": 962, "h": 588, "ax": 481, "ay": 347, "marks": {}, "edge": false } } }, "whiteboard": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [206, 132], "cells": { "whiteboard_stand": { "x": 0, "y": 0, "w": 206, "h": 132, "ax": 103, "ay": 102, "marks": { "top": [103, 14] }, "edge": false } } } };
+const PROP_ATLAS = { "bridge": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [411, 156], "cells": { "mid": { "x": 0, "y": 0, "w": 137, "h": 138, "ax": 69, "ay": 242, "marks": { "deck": [69, 72] }, "edge": false }, "tank": { "x": 137, "y": 0, "w": 137, "h": 156, "ax": 69, "ay": 260, "marks": { "deck": [69, 90] }, "edge": false }, "deck": { "x": 274, "y": 0, "w": 137, "h": 138, "ax": 69, "ay": 242, "marks": { "deck": [69, 72] }, "edge": false } } }, "cargo": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [1432, 996], "cells": { "crate.s0": { "x": 0, "y": 0, "w": 108, "h": 93, "ax": 54, "ay": 66, "marks": {}, "edge": false }, "crate.s1": { "x": 108, "y": 0, "w": 108, "h": 97, "ax": 54, "ay": 70, "marks": {}, "edge": false }, "crate.s2": { "x": 216, "y": 0, "w": 108, "h": 89, "ax": 54, "ay": 62, "marks": {}, "edge": false }, "crate.s3": { "x": 324, "y": 0, "w": 108, "h": 99, "ax": 54, "ay": 72, "marks": {}, "edge": false }, "crate_stack.s0": { "x": 432, "y": 0, "w": 120, "h": 120, "ax": 60, "ay": 90, "marks": {}, "edge": false }, "crate_stack.s1": { "x": 552, "y": 0, "w": 120, "h": 113, "ax": 60, "ay": 83, "marks": {}, "edge": false }, "barrel.s0": { "x": 672, "y": 0, "w": 68, "h": 73, "ax": 34, "ay": 57, "marks": {}, "edge": false }, "barrel.s1": { "x": 740, "y": 0, "w": 68, "h": 73, "ax": 34, "ay": 57, "marks": {}, "edge": false }, "barrel.s2": { "x": 808, "y": 0, "w": 68, "h": 73, "ax": 34, "ay": 57, "marks": {}, "edge": false }, "barrel.s3": { "x": 876, "y": 0, "w": 68, "h": 73, "ax": 34, "ay": 57, "marks": {}, "edge": false }, "floodlight": { "x": 944, "y": 0, "w": 110, "h": 186, "ax": 55, "ay": 157, "marks": {}, "edge": false }, "barrier": { "x": 1054, "y": 0, "w": 154, "h": 114, "ax": 77, "ay": 73, "marks": {}, "edge": false }, "barrier.1x2": { "x": 1208, "y": 0, "w": 154, "h": 114, "ax": 77, "ay": 73, "marks": {}, "edge": false }, "case": { "x": 1362, "y": 0, "w": 70, "h": 62, "ax": 35, "ay": 44, "marks": {}, "edge": false }, "case.s1": { "x": 0, "y": 186, "w": 70, "h": 62, "ax": 35, "ay": 44, "marks": {}, "edge": false }, "pallet_rack.1x3.s0": { "x": 70, "y": 186, "w": 238, "h": 230, "ax": 119, "ay": 169, "marks": {}, "edge": false }, "pallet_rack.1x3.s1": { "x": 308, "y": 186, "w": 238, "h": 230, "ax": 119, "ay": 169, "marks": {}, "edge": false }, "pallet_rack.1x4.s0": { "x": 546, "y": 186, "w": 298, "h": 260, "ax": 149, "ay": 184, "marks": {}, "edge": false }, "pallet_rack.1x4.s1": { "x": 844, "y": 186, "w": 298, "h": 260, "ax": 149, "ay": 184, "marks": {}, "edge": false }, "pallet_rack.1x5.s0": { "x": 0, "y": 446, "w": 358, "h": 290, "ax": 179, "ay": 199, "marks": {}, "edge": false }, "pallet_rack.1x5.s1": { "x": 358, "y": 446, "w": 358, "h": 290, "ax": 179, "ay": 199, "marks": {}, "edge": false }, "pallet_rack.3x1.s0": { "x": 716, "y": 446, "w": 238, "h": 230, "ax": 119, "ay": 169, "marks": {}, "edge": false }, "pallet_rack.3x1.s1": { "x": 954, "y": 446, "w": 238, "h": 230, "ax": 119, "ay": 169, "marks": {}, "edge": false }, "pallet_rack.4x1.s0": { "x": 0, "y": 736, "w": 298, "h": 260, "ax": 149, "ay": 184, "marks": {}, "edge": false }, "pallet_rack.4x1.s1": { "x": 298, "y": 736, "w": 298, "h": 260, "ax": 149, "ay": 184, "marks": {}, "edge": false } } }, "chest": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [240, 81], "cells": { "chest": { "x": 0, "y": 0, "w": 80, "h": 57, "ax": 40, "ay": 38, "marks": { "lamp": [40, 38.3] }, "edge": false }, "chest.open": { "x": 80, "y": 0, "w": 80, "h": 81, "ax": 40, "ay": 62, "marks": { "lamp": [40, 62.3] }, "edge": false }, "chest.empty": { "x": 160, "y": 0, "w": 80, "h": 62, "ax": 40, "ay": 43, "marks": { "lamp": [40, 43.3] }, "edge": false } } }, "cold": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [1497, 484], "cells": { "freezer_bank.10x3": { "x": 0, "y": 0, "w": 769, "h": 484, "ax": 379, "ay": 296, "marks": {}, "edge": false }, "toppled_rack.s0": { "x": 769, "y": 0, "w": 364, "h": 180, "ax": 182, "ay": 102, "marks": {}, "edge": false }, "toppled_rack.s1": { "x": 1133, "y": 0, "w": 364, "h": 173, "ax": 182, "ay": 102, "marks": {}, "edge": false } } }, "crystalpad": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [662, 633], "cells": { "pad": { "x": 0, "y": 0, "w": 402, "h": 156, "ax": 201, "ay": 90, "marks": { "well": [201, 67], "tip": [201, 14] }, "edge": false }, "rig": { "x": 402, "y": 0, "w": 260, "h": 633, "ax": 130, "ay": 672, "marks": { "core": [130, 417] }, "edge": false } } }, "crystaltank": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [200, 198], "cells": { "back": { "x": 0, "y": 0, "w": 100, "h": 198, "ax": 50, "ay": 198, "marks": { "top": [50, 6], "mid": [50, 89] }, "edge": false }, "front": { "x": 100, "y": 0, "w": 100, "h": 178, "ax": 50, "ay": 198, "marks": { "top": [50, 6], "mid": [50, 89] }, "edge": false } } }, "giftshop": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [2638, 902], "cells": { "display_shelf.1x1": { "x": 0, "y": 0, "w": 121, "h": 148, "ax": 61, "ay": 118, "marks": {}, "edge": false }, "display_shelf.2x1": { "x": 121, "y": 0, "w": 181, "h": 178, "ax": 91, "ay": 133, "marks": {}, "edge": false }, "display_shelf.3x1": { "x": 302, "y": 0, "w": 241, "h": 208, "ax": 121, "ay": 148, "marks": {}, "edge": false }, "display_shelf.4x1": { "x": 543, "y": 0, "w": 301, "h": 238, "ax": 151, "ay": 163, "marks": {}, "edge": false }, "display_shelf.5x1": { "x": 844, "y": 0, "w": 361, "h": 268, "ax": 181, "ay": 178, "marks": {}, "edge": false }, "display_shelf.6x1": { "x": 1205, "y": 0, "w": 421, "h": 298, "ax": 211, "ay": 193, "marks": {}, "edge": false }, "display_shelf.7x1": { "x": 1626, "y": 0, "w": 481, "h": 328, "ax": 241, "ay": 208, "marks": {}, "edge": false }, "display_shelf.8x1": { "x": 0, "y": 328, "w": 541, "h": 358, "ax": 271, "ay": 223, "marks": {}, "edge": false }, "display_shelf.9x1": { "x": 541, "y": 328, "w": 601, "h": 388, "ax": 301, "ay": 238, "marks": {}, "edge": false }, "display_shelf.10x1": { "x": 1142, "y": 328, "w": 661, "h": 418, "ax": 331, "ay": 253, "marks": {}, "edge": false }, "display_gondola.4x1": { "x": 1803, "y": 328, "w": 298, "h": 207, "ax": 149, "ay": 132, "marks": {}, "edge": false }, "display_gondola.3x1": { "x": 2101, "y": 328, "w": 238, "h": 177, "ax": 119, "ay": 117, "marks": {}, "edge": false }, "pay_kiosk.2x1": { "x": 2339, "y": 328, "w": 175, "h": 149, "ax": 86, "ay": 107, "marks": {}, "edge": false }, "feature_display": { "x": 2514, "y": 328, "w": 124, "h": 130, "ax": 62, "ay": 98, "marks": {}, "edge": false }, "box_sealed": { "x": 0, "y": 746, "w": 80, "h": 71, "ax": 39, "ay": 47, "marks": {}, "edge": false }, "box_counter": { "x": 80, "y": 746, "w": 54, "h": 120, "ax": 27, "ay": 105, "marks": {}, "edge": false }, "box_case": { "x": 134, "y": 746, "w": 72, "h": 71, "ax": 36, "ay": 52, "marks": {}, "edge": false }, "cutout": { "x": 206, "y": 746, "w": 49, "h": 93, "ax": 23, "ay": 90, "marks": {}, "edge": false }, "stocker": { "x": 255, "y": 746, "w": 52, "h": 108, "ax": 28, "ay": 95, "marks": {}, "edge": false }, "display_corner.r60": { "x": 307, "y": 746, "w": 136, "h": 156, "ax": 5, "ay": 90, "marks": {}, "edge": false }, "display_corner.r90": { "x": 443, "y": 746, "w": 85, "h": 131, "ax": 5, "ay": 90, "marks": {}, "edge": false }, "display_corner.r120": { "x": 528, "y": 746, "w": 82, "h": 129, "ax": 16, "ay": 95, "marks": {}, "edge": false }, "display_corner.r150": { "x": 610, "y": 746, "w": 74, "h": 126, "ax": 15, "ay": 95, "marks": {}, "edge": false } } }, "hazard": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [128, 87], "cells": { "hazard_explosive": { "x": 0, "y": 0, "w": 64, "h": 87, "ax": 32, "ay": 72, "marks": { "lamp": [32, 5.5], "glass": [32, 48] }, "edge": false }, "hazard_corrosive": { "x": 64, "y": 0, "w": 64, "h": 87, "ax": 32, "ay": 72, "marks": { "lamp": [32, 5.5], "glass": [32, 48] }, "edge": false } } }, "healbay": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [266, 248], "cells": { "healbay": { "x": 0, "y": 0, "w": 266, "h": 248, "ax": 133, "ay": 181, "marks": { "lamp": [133, 65] }, "edge": false } } }, "hexcargo": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [590, 220], "cells": { "hexcrate.s0": { "x": 0, "y": 0, "w": 92, "h": 84, "ax": 46, "ay": 61, "marks": {}, "edge": false }, "hexcrate.s1": { "x": 92, "y": 0, "w": 92, "h": 88, "ax": 46, "ay": 65, "marks": {}, "edge": false }, "hexcrate.s2": { "x": 184, "y": 0, "w": 92, "h": 80, "ax": 46, "ay": 57, "marks": {}, "edge": false }, "hexcrate.s3": { "x": 276, "y": 0, "w": 92, "h": 90, "ax": 46, "ay": 67, "marks": {}, "edge": false }, "hexbarrel.s0": { "x": 368, "y": 0, "w": 74, "h": 79, "ax": 37, "ay": 60, "marks": {}, "edge": false }, "hexbarrel.s1": { "x": 442, "y": 0, "w": 74, "h": 79, "ax": 37, "ay": 60, "marks": {}, "edge": false }, "hexbarrel.s2": { "x": 516, "y": 0, "w": 74, "h": 79, "ax": 37, "ay": 60, "marks": {}, "edge": false }, "hexbarrel.s3": { "x": 0, "y": 90, "w": 74, "h": 79, "ax": 37, "ay": 60, "marks": {}, "edge": false }, "hexcrate_stack.s0": { "x": 74, "y": 90, "w": 94, "h": 110, "ax": 47, "ay": 86, "marks": {}, "edge": false }, "hexcrate_stack.s1": { "x": 168, "y": 90, "w": 94, "h": 106, "ax": 47, "ay": 82, "marks": {}, "edge": false }, "hexbarrier": { "x": 262, "y": 90, "w": 156, "h": 130, "ax": 78, "ay": 90, "marks": {}, "edge": false }, "hexbarrier.1x2": { "x": 418, "y": 90, "w": 156, "h": 130, "ax": 78, "ay": 90, "marks": {}, "edge": false } } }, "hexequip": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [3340, 1407], "cells": { "hexrack": { "x": 0, "y": 0, "w": 92, "h": 125, "ax": 46, "ay": 101, "marks": {}, "edge": false }, "hexpallet": { "x": 92, "y": 0, "w": 92, "h": 128, "ax": 46, "ay": 104, "marks": {}, "edge": false }, "hextable": { "x": 184, "y": 0, "w": 80, "h": 44, "ax": 40, "ay": 32, "marks": {}, "edge": false }, "hexcoffee": { "x": 264, "y": 0, "w": 92, "h": 97, "ax": 46, "ay": 74, "marks": {}, "edge": false }, "hexrail": { "x": 356, "y": 0, "w": 74, "h": 66, "ax": 37, "ay": 47, "marks": {}, "edge": false }, "hexhatch": { "x": 430, "y": 0, "w": 88, "h": 89, "ax": 44, "ay": 66, "marks": {}, "edge": false }, "hexfountain": { "x": 518, "y": 0, "w": 97, "h": 180, "ax": 45, "ay": 157, "marks": {}, "edge": false }, "grandstair": { "x": 615, "y": 0, "w": 1071, "h": 715, "ax": 650, "ay": 479, "marks": {}, "edge": false }, "hexsofa.2x1": { "x": 1686, "y": 0, "w": 168, "h": 115, "ax": 86, "ay": 72, "marks": {}, "edge": false }, "hexbench.2x1": { "x": 1854, "y": 0, "w": 152, "h": 83, "ax": 76, "ay": 52, "marks": {}, "edge": false }, "hexstairs": { "x": 2006, "y": 0, "w": 206, "h": 175, "ax": 104, "ay": 122, "marks": {}, "edge": false }, "hexsofaart.s0": { "x": 2212, "y": 0, "w": 168, "h": 195, "ax": 86, "ay": 152, "marks": {}, "edge": false }, "hexsofaart.s1": { "x": 2380, "y": 0, "w": 168, "h": 195, "ax": 86, "ay": 152, "marks": {}, "edge": false }, "hexsofaart.s2": { "x": 2548, "y": 0, "w": 168, "h": 195, "ax": 86, "ay": 152, "marks": {}, "edge": false }, "cascadewall.10x1": { "x": 2716, "y": 0, "w": 624, "h": 422, "ax": 306, "ay": 274, "marks": {}, "edge": false }, "cascadewall.19x1": { "x": 0, "y": 715, "w": 1164, "h": 692, "ax": 576, "ay": 409, "marks": {}, "edge": false }, "hexcool120r3": { "x": 1164, "y": 715, "w": 99, "h": 110, "ax": 50, "ay": 84, "marks": {}, "edge": false }, "hexcool120r7": { "x": 1263, "y": 715, "w": 134, "h": 100, "ax": 67, "ay": 79, "marks": {}, "edge": false } } }, "holdtank": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [174, 278], "cells": { "holding_tank": { "x": 0, "y": 0, "w": 174, "h": 278, "ax": 88, "ay": 234, "marks": { "top": [88, 40], "mid": [88, 138.4] }, "edge": false } } }, "itemicons": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [1505, 831], "cells": { "ammo_pack": { "x": 0, "y": 0, "w": 280, "h": 231, "ax": 135.4, "ay": 164.8, "marks": {}, "edge": false }, "repair_kit": { "x": 280, "y": 0, "w": 286, "h": 227, "ax": 143, "ay": 154.8, "marks": {}, "edge": false }, "flare": { "x": 566, "y": 0, "w": 303, "h": 235, "ax": 156.8, "ay": 174.7, "marks": {}, "edge": false }, "power_cell": { "x": 869, "y": 0, "w": 164, "h": 260, "ax": 82, "ay": 218.1, "marks": {}, "edge": false }, "mutagen_sample": { "x": 1033, "y": 0, "w": 192, "h": 262, "ax": 96, "ay": 213.3, "marks": {}, "edge": false }, "power_module": { "x": 1225, "y": 0, "w": 255, "h": 234, "ax": 124.7, "ay": 169.7, "marks": {}, "edge": false }, "mech_leg": { "x": 0, "y": 262, "w": 255, "h": 121, "ax": 113.6, "ay": 70.2, "marks": {}, "edge": false }, "mech_core": { "x": 255, "y": 262, "w": 314, "h": 203, "ax": 157, "ay": 124, "marks": {}, "edge": false }, "scrap_metal": { "x": 569, "y": 262, "w": 270, "h": 163, "ax": 134.4, "ay": 95.4, "marks": {}, "edge": false }, "fuel_cell": { "x": 839, "y": 262, "w": 210, "h": 261, "ax": 105, "ay": 207.5, "marks": {}, "edge": false }, "healing_serum": { "x": 1049, "y": 262, "w": 202, "h": 270, "ax": 101, "ay": 218.6, "marks": {}, "edge": false }, "specimen_capsule": { "x": 1251, "y": 262, "w": 254, "h": 175, "ax": 127, "ay": 112.6, "marks": {}, "edge": false }, "rock": { "x": 0, "y": 532, "w": 385, "h": 265, "ax": 200.9, "ay": 173.7, "marks": {}, "edge": false }, "toxic_sample": { "x": 385, "y": 532, "w": 193, "h": 283, "ax": 98, "ay": 235.1, "marks": {}, "edge": false }, "sewer_sample": { "x": 578, "y": 532, "w": 193, "h": 283, "ax": 98, "ay": 235.1, "marks": {}, "edge": false }, "purification_module": { "x": 771, "y": 532, "w": 206, "h": 265, "ax": 106.1, "ay": 212.4, "marks": {}, "edge": false }, "sleeping_potion": { "x": 977, "y": 532, "w": 230, "h": 299, "ax": 115, "ay": 240.6, "marks": {}, "edge": false }, "sleeping_potion_copy": { "x": 1207, "y": 532, "w": 230, "h": 299, "ax": 115, "ay": 240.6, "marks": {}, "edge": false } } }, "lab": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [2362, 612], "cells": { "lab_bench.8x2.s0": { "x": 0, "y": 0, "w": 604, "h": 350, "ax": 302, "ay": 202, "marks": {}, "edge": false }, "lab_bench.8x2.s1": { "x": 604, "y": 0, "w": 604, "h": 351, "ax": 302, "ay": 203, "marks": {}, "edge": false }, "fume_hood": { "x": 1208, "y": 0, "w": 294, "h": 235, "ax": 147, "ay": 163, "marks": {}, "edge": false }, "test_chamber.r85": { "x": 1502, "y": 0, "w": 148, "h": 186, "ax": 74, "ay": 127, "marks": { "top": [74, 33] }, "edge": false }, "test_chamber.r75": { "x": 1650, "y": 0, "w": 132, "h": 177, "ax": 66, "ay": 123, "marks": { "top": [66, 29] }, "edge": false }, "cart.1x1": { "x": 1782, "y": 0, "w": 111, "h": 105, "ax": 60, "ay": 77, "marks": {}, "edge": false }, "cart.2x1": { "x": 1893, "y": 0, "w": 171, "h": 135, "ax": 90, "ay": 92, "marks": {}, "edge": false }, "generator.1x2": { "x": 2064, "y": 0, "w": 174, "h": 165, "ax": 86, "ay": 121, "marks": {}, "edge": false }, "generator.1x1": { "x": 2238, "y": 0, "w": 124, "h": 149, "ax": 69, "ay": 119, "marks": {}, "edge": false }, "toolbox": { "x": 0, "y": 351, "w": 94, "h": 96, "ax": 47, "ay": 75, "marks": {}, "edge": false }, "speaker": { "x": 94, "y": 351, "w": 85, "h": 169, "ax": 42, "ay": 146, "marks": {}, "edge": false }, "spool": { "x": 179, "y": 351, "w": 109, "h": 111, "ax": 61, "ay": 80, "marks": {}, "edge": false }, "lab_bench.5x2": { "x": 288, "y": 351, "w": 424, "h": 261, "ax": 212, "ay": 158, "marks": {}, "edge": false } } }, "lounge": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [1359, 339], "cells": { "couch.3x1.s0": { "x": 0, "y": 0, "w": 238, "h": 153, "ax": 119, "ay": 98, "marks": {}, "edge": false }, "couch.3x1.s1": { "x": 238, "y": 0, "w": 238, "h": 153, "ax": 119, "ay": 98, "marks": {}, "edge": false }, "couch.1x3.s0": { "x": 476, "y": 0, "w": 238, "h": 153, "ax": 119, "ay": 98, "marks": {}, "edge": false }, "couch.1x3.s1": { "x": 714, "y": 0, "w": 238, "h": 153, "ax": 119, "ay": 98, "marks": {}, "edge": false }, "table": { "x": 952, "y": 0, "w": 172, "h": 105, "ax": 86, "ay": 65, "marks": {}, "edge": false }, "beanbag.s0": { "x": 1124, "y": 0, "w": 79, "h": 59, "ax": 40, "ay": 47, "marks": {}, "edge": false }, "beanbag.s1": { "x": 1203, "y": 0, "w": 77, "h": 59, "ax": 41, "ay": 47, "marks": {}, "edge": false }, "beanbag.s2": { "x": 1280, "y": 0, "w": 79, "h": 59, "ax": 40, "ay": 47, "marks": {}, "edge": false }, "beanbag.s3": { "x": 0, "y": 153, "w": 78, "h": 59, "ax": 37, "ay": 47, "marks": {}, "edge": false }, "pingpong": { "x": 78, "y": 153, "w": 346, "h": 186, "ax": 173, "ay": 113, "marks": {}, "edge": false }, "vending.1x1.s0": { "x": 424, "y": 153, "w": 109, "h": 124, "ax": 57, "ay": 101, "marks": {}, "edge": false }, "vending.1x1.s1": { "x": 533, "y": 153, "w": 109, "h": 124, "ax": 57, "ay": 101, "marks": {}, "edge": false }, "vending.1x1.s2": { "x": 642, "y": 153, "w": 109, "h": 124, "ax": 57, "ay": 101, "marks": {}, "edge": false }, "vending.2x1": { "x": 751, "y": 153, "w": 171, "h": 155, "ax": 88, "ay": 116, "marks": {}, "edge": false }, "cooler": { "x": 922, "y": 153, "w": 71, "h": 94, "ax": 38, "ay": 77, "marks": {}, "edge": false }, "bin.s0": { "x": 993, "y": 153, "w": 77, "h": 76, "ax": 40, "ay": 57, "marks": {}, "edge": false }, "bin.s1": { "x": 1070, "y": 153, "w": 77, "h": 76, "ax": 40, "ay": 57, "marks": {}, "edge": false }, "chair": { "x": 1147, "y": 153, "w": 69, "h": 75, "ax": 35, "ay": 60, "marks": {}, "edge": false } } }, "office": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [3839, 817], "cells": { "reception_desk": { "x": 0, "y": 0, "w": 996, "h": 547, "ax": 493, "ay": 296, "marks": {}, "edge": false }, "computer_desk.5x1.s0": { "x": 996, "y": 0, "w": 356, "h": 210, "ax": 178, "ay": 121, "marks": {}, "edge": false }, "computer_desk.5x1.s1": { "x": 1352, "y": 0, "w": 356, "h": 210, "ax": 178, "ay": 121, "marks": {}, "edge": false }, "computer_desk.6x1": { "x": 1708, "y": 0, "w": 416, "h": 240, "ax": 208, "ay": 136, "marks": {}, "edge": false }, "computer_desk.4x1": { "x": 2124, "y": 0, "w": 296, "h": 180, "ax": 148, "ay": 106, "marks": {}, "edge": false }, "computer_desk.1x2": { "x": 2420, "y": 0, "w": 175, "h": 150, "ax": 87, "ay": 106, "marks": {}, "edge": false }, "desk": { "x": 2595, "y": 0, "w": 236, "h": 195, "ax": 118, "ay": 138, "marks": {}, "edge": false }, "console.1x3": { "x": 2831, "y": 0, "w": 237, "h": 235, "ax": 118, "ay": 175, "marks": {}, "edge": false }, "console.3x1.s0": { "x": 3068, "y": 0, "w": 237, "h": 177, "ax": 119, "ay": 117, "marks": {}, "edge": false }, "console.3x1.s1": { "x": 3305, "y": 0, "w": 237, "h": 177, "ax": 119, "ay": 117, "marks": {}, "edge": false }, "console.4x1": { "x": 3542, "y": 0, "w": 297, "h": 206, "ax": 149, "ay": 131, "marks": {}, "edge": false }, "server_rack.1x5": { "x": 0, "y": 547, "w": 362, "h": 270, "ax": 181, "ay": 178, "marks": {}, "edge": false }, "server_rack.2x3": { "x": 362, "y": 547, "w": 269, "h": 262, "ax": 118, "ay": 185, "marks": {}, "edge": false } } }, "pickups": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [185, 103], "cells": { "ammo_pack": { "x": 0, "y": 0, "w": 34, "h": 29, "ax": 17, "ay": 21, "marks": {}, "edge": false }, "repair_kit": { "x": 34, "y": 0, "w": 32, "h": 28, "ax": 16, "ay": 19, "marks": {}, "edge": false }, "flare": { "x": 66, "y": 0, "w": 38, "h": 32, "ax": 19, "ay": 25, "marks": {}, "edge": false }, "power_cell": { "x": 104, "y": 0, "w": 20, "h": 34, "ax": 10, "ay": 28, "marks": {}, "edge": false }, "mutagen_sample": { "x": 124, "y": 0, "w": 24, "h": 33, "ax": 12, "ay": 26, "marks": {}, "edge": false }, "power_module": { "x": 148, "y": 0, "w": 37, "h": 33, "ax": 18, "ay": 24, "marks": {}, "edge": false }, "mech_leg": { "x": 0, "y": 34, "w": 49, "h": 17, "ax": 22, "ay": 12, "marks": {}, "edge": false }, "mech_core": { "x": 49, "y": 34, "w": 34, "h": 25, "ax": 17, "ay": 16, "marks": {}, "edge": false }, "scrap_metal": { "x": 83, "y": 34, "w": 47, "h": 30, "ax": 25, "ay": 18, "marks": {}, "edge": false }, "fuel_cell": { "x": 130, "y": 34, "w": 26, "h": 33, "ax": 13, "ay": 26, "marks": {}, "edge": false }, "healing_serum": { "x": 156, "y": 34, "w": 20, "h": 33, "ax": 10, "ay": 27, "marks": {}, "edge": false }, "specimen_capsule": { "x": 0, "y": 67, "w": 40, "h": 24, "ax": 20, "ay": 18, "marks": {}, "edge": false }, "rock": { "x": 40, "y": 67, "w": 23, "h": 19, "ax": 12, "ay": 15, "marks": {}, "edge": false }, "toxic_sample": { "x": 63, "y": 67, "w": 16, "h": 30, "ax": 8, "ay": 26, "marks": {}, "edge": false }, "sewer_sample": { "x": 79, "y": 67, "w": 16, "h": 30, "ax": 8, "ay": 26, "marks": {}, "edge": false }, "purification_module": { "x": 95, "y": 67, "w": 25, "h": 36, "ax": 13, "ay": 29, "marks": {}, "edge": false }, "sleeping_potion": { "x": 120, "y": 67, "w": 22, "h": 31, "ax": 11, "ay": 27, "marks": {}, "edge": false }, "sleeping_potion_copy": { "x": 142, "y": 67, "w": 22, "h": 31, "ax": 11, "ay": 27, "marks": {}, "edge": false } } }, "plant": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [296, 184], "cells": { "p0": { "x": 0, "y": 0, "w": 86, "h": 89, "ax": 41, "ay": 79, "marks": {}, "edge": false }, "p1": { "x": 86, "y": 0, "w": 68, "h": 98, "ax": 34, "ay": 81, "marks": {}, "edge": false }, "p2": { "x": 154, "y": 0, "w": 64, "h": 105, "ax": 32, "ay": 89, "marks": {}, "edge": false }, "p3": { "x": 218, "y": 0, "w": 78, "h": 111, "ax": 40, "ay": 97, "marks": {}, "edge": false }, "d0": { "x": 0, "y": 111, "w": 75, "h": 54, "ax": 32, "ay": 39, "marks": {}, "edge": false }, "d1": { "x": 75, "y": 111, "w": 86, "h": 73, "ax": 34, "ay": 57, "marks": {}, "edge": false } } }, "reef": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [1275, 974], "cells": { "s18": { "x": 0, "y": 0, "w": 220, "h": 198, "ax": 172, "ay": 100, "marks": { "lip": [172, 38.8], "toe": [45, 163.5] }, "edge": false }, "w18": { "x": 220, "y": 0, "w": 249, "h": 142, "ax": 194, "ay": 118, "marks": { "lip": [194, 56.8], "toe": [67, 54.5] }, "edge": false }, "e18": { "x": 469, "y": 0, "w": 249, "h": 183, "ax": 55, "ay": 96, "marks": { "lip": [55, 34.8], "toe": [182, 159.5] }, "edge": false }, "n18": { "x": 718, "y": 0, "w": 220, "h": 149, "ax": 48, "ay": 119, "marks": { "lip": [48, 57.8], "toe": [175, 55.5] }, "edge": false }, "s34": { "x": 938, "y": 0, "w": 296, "h": 278, "ax": 245, "ay": 147, "marks": { "lip": [245, 31.4], "toe": [69.2, 234.9] }, "edge": false }, "w34": { "x": 0, "y": 278, "w": 317, "h": 203, "ax": 260, "ay": 182, "marks": { "lip": [260, 66.4], "toe": [84.2, 94.1] }, "edge": false }, "e34": { "x": 317, "y": 278, "w": 317, "h": 268, "ax": 57, "ay": 144, "marks": { "lip": [57, 28.4], "toe": [232.8, 231.9] }, "edge": false }, "n34": { "x": 634, "y": 278, "w": 296, "h": 197, "ax": 51, "ay": 166, "marks": { "lip": [51, 50.4], "toe": [226.8, 78.1] }, "edge": false }, "s50": { "x": 930, "y": 278, "w": 345, "h": 350, "ax": 294, "ay": 195, "marks": { "lip": [294, 25], "toe": [69.3, 307.3] }, "edge": false }, "w50": { "x": 0, "y": 628, "w": 362, "h": 239, "ax": 309, "ay": 210, "marks": { "lip": [309, 40], "toe": [84.3, 97.7] }, "edge": false }, "e50": { "x": 362, "y": 628, "w": 362, "h": 346, "ax": 53, "ay": 198, "marks": { "lip": [53, 28], "toe": [277.7, 310.3] }, "edge": false }, "n50": { "x": 724, "y": 628, "w": 345, "h": 257, "ax": 51, "ay": 226, "marks": { "lip": [51, 56], "toe": [275.7, 113.7] }, "edge": false } } }, "sentry": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [327, 393], "cells": { "a00": { "x": 0, "y": 0, "w": 71, "h": 94, "ax": 29, "ay": 78, "marks": { "lamp": [19.4, 3.6], "muzzle": [65.7, 38.4] }, "edge": false }, "a01": { "x": 71, "y": 0, "w": 58, "h": 96, "ax": 29, "ay": 80, "marks": { "lamp": [23.8, 4.1], "muzzle": [48.9, 46] }, "edge": false }, "a02": { "x": 129, "y": 0, "w": 58, "h": 96, "ax": 29, "ay": 80, "marks": { "lamp": [29, 3.6], "muzzle": [29, 48] }, "edge": false }, "a03": { "x": 187, "y": 0, "w": 58, "h": 96, "ax": 29, "ay": 80, "marks": { "lamp": [34.2, 4.1], "muzzle": [9.1, 46] }, "edge": false }, "a04": { "x": 245, "y": 0, "w": 71, "h": 94, "ax": 42, "ay": 78, "marks": { "lamp": [51.6, 3.6], "muzzle": [5.3, 38.4] }, "edge": false }, "a05": { "x": 0, "y": 96, "w": 82, "h": 92, "ax": 52, "ay": 76, "marks": { "lamp": [64.5, 3.8], "muzzle": [4, 27.9] }, "edge": false }, "a06": { "x": 82, "y": 96, "w": 85, "h": 90, "ax": 54, "ay": 74, "marks": { "lamp": [67.6, 4.4], "muzzle": [2.1, 16] }, "edge": false }, "a07": { "x": 167, "y": 96, "w": 82, "h": 93, "ax": 52, "ay": 77, "marks": { "lamp": [64.5, 10], "muzzle": [4, 9.1] }, "edge": false }, "a08": { "x": 249, "y": 96, "w": 71, "h": 99, "ax": 42, "ay": 83, "marks": { "lamp": [51.6, 18.2], "muzzle": [5.3, 6.6] }, "edge": false }, "a09": { "x": 0, "y": 195, "w": 58, "h": 104, "ax": 29, "ay": 88, "marks": { "lamp": [34.2, 24.7], "muzzle": [9.1, 6] }, "edge": false }, "a10": { "x": 58, "y": 195, "w": 58, "h": 106, "ax": 29, "ay": 90, "marks": { "lamp": [29, 27.2], "muzzle": [29, 6] }, "edge": false }, "a11": { "x": 116, "y": 195, "w": 58, "h": 104, "ax": 29, "ay": 88, "marks": { "lamp": [23.8, 24.7], "muzzle": [48.9, 6] }, "edge": false }, "a12": { "x": 174, "y": 195, "w": 71, "h": 99, "ax": 29, "ay": 83, "marks": { "lamp": [19.4, 18.2], "muzzle": [65.7, 6.6] }, "edge": false }, "a13": { "x": 245, "y": 195, "w": 82, "h": 93, "ax": 30, "ay": 77, "marks": { "lamp": [17.5, 10], "muzzle": [78, 9.1] }, "edge": false }, "a14": { "x": 0, "y": 301, "w": 85, "h": 90, "ax": 31, "ay": 74, "marks": { "lamp": [17.4, 4.4], "muzzle": [82.9, 16] }, "edge": false }, "a15": { "x": 85, "y": 301, "w": 82, "h": 92, "ax": 30, "ay": 76, "marks": { "lamp": [17.5, 3.8], "muzzle": [78, 27.9] }, "edge": false } } }, "sewer": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [723, 1083], "cells": { "drain_valve.shut": { "x": 0, "y": 0, "w": 80, "h": 84, "ax": 36, "ay": 68, "marks": {}, "edge": false }, "drain_valve.open": { "x": 80, "y": 0, "w": 80, "h": 84, "ax": 36, "ay": 68, "marks": {}, "edge": false }, "drain_valve_turned.shut": { "x": 160, "y": 0, "w": 80, "h": 83, "ax": 44, "ay": 68, "marks": {}, "edge": false }, "drain_valve_turned.open": { "x": 240, "y": 0, "w": 80, "h": 83, "ax": 44, "ay": 68, "marks": {}, "edge": false }, "sluice_gate.2x1.open": { "x": 320, "y": 0, "w": 140, "h": 191, "ax": 70, "ay": 155, "marks": {}, "edge": false }, "sluice_gate.2x1.shut": { "x": 460, "y": 0, "w": 140, "h": 162, "ax": 70, "ay": 126, "marks": {}, "edge": false }, "sluice_gate.1x2.open": { "x": 0, "y": 191, "w": 140, "h": 191, "ax": 70, "ay": 155, "marks": {}, "edge": false }, "sluice_gate.1x2.shut": { "x": 140, "y": 191, "w": 140, "h": 162, "ax": 70, "ay": 126, "marks": {}, "edge": false }, "sluice_switch.up": { "x": 280, "y": 191, "w": 47, "h": 150, "ax": 3, "ay": 155, "marks": {}, "edge": false }, "sluice_switch.thrown": { "x": 327, "y": 191, "w": 47, "h": 150, "ax": 3, "ay": 155, "marks": {}, "edge": false }, "sluice_switch_turned.up": { "x": 374, "y": 191, "w": 48, "h": 144, "ax": 45, "ay": 155, "marks": {}, "edge": false }, "sluice_switch_turned.thrown": { "x": 422, "y": 191, "w": 48, "h": 144, "ax": 45, "ay": 155, "marks": {}, "edge": false }, "floor_drain": { "x": 470, "y": 191, "w": 114, "h": 63, "ax": 57, "ay": 33, "marks": {}, "edge": false }, "subway_door.2x1.locked": { "x": 584, "y": 191, "w": 139, "h": 149, "ax": 47, "ay": 125, "marks": {}, "edge": false }, "subway_door.2x1.open": { "x": 0, "y": 382, "w": 139, "h": 149, "ax": 47, "ay": 125, "marks": {}, "edge": false }, "subway_door.1x2.locked": { "x": 139, "y": 382, "w": 139, "h": 149, "ax": 92, "ay": 125, "marks": {}, "edge": false }, "subway_door.1x2.open": { "x": 278, "y": 382, "w": 139, "h": 149, "ax": 92, "ay": 125, "marks": {}, "edge": false }, "shortcut_door.2x1.far": { "x": 417, "y": 382, "w": 139, "h": 145, "ax": 47, "ay": 121, "marks": {}, "edge": false }, "shortcut_door.2x1.near": { "x": 556, "y": 382, "w": 139, "h": 145, "ax": 47, "ay": 121, "marks": {}, "edge": false }, "shortcut_door.2x1.open": { "x": 0, "y": 531, "w": 171, "h": 161, "ax": 79, "ay": 121, "marks": {}, "edge": false }, "shortcut_door.1x2.far": { "x": 171, "y": 531, "w": 139, "h": 145, "ax": 92, "ay": 121, "marks": {}, "edge": false }, "shortcut_door.1x2.near": { "x": 310, "y": 531, "w": 139, "h": 145, "ax": 92, "ay": 121, "marks": {}, "edge": false }, "shortcut_door.1x2.open": { "x": 449, "y": 531, "w": 182, "h": 161, "ax": 92, "ay": 121, "marks": {}, "edge": false }, "rubble_heap.2x1.whole": { "x": 0, "y": 692, "w": 111, "h": 94, "ax": 53, "ay": 57, "marks": {}, "edge": false }, "rubble_heap.2x1.cleared": { "x": 111, "y": 692, "w": 146, "h": 90, "ax": 76, "ay": 58, "marks": {}, "edge": false }, "rubble_heap.1x2.whole": { "x": 257, "y": 692, "w": 137, "h": 82, "ax": 66, "ay": 54, "marks": {}, "edge": false }, "rubble_heap.1x2.cleared": { "x": 394, "y": 692, "w": 146, "h": 92, "ax": 80, "ay": 56, "marks": {}, "edge": false }, "secret_door.2x1.hidden": { "x": 540, "y": 692, "w": 139, "h": 145, "ax": 47, "ay": 121, "marks": {}, "edge": false }, "secret_door.2x1.open": { "x": 0, "y": 837, "w": 139, "h": 145, "ax": 47, "ay": 121, "marks": {}, "edge": false }, "secret_door.1x2.hidden": { "x": 139, "y": 837, "w": 139, "h": 145, "ax": 92, "ay": 121, "marks": {}, "edge": false }, "secret_door.1x2.open": { "x": 278, "y": 837, "w": 139, "h": 145, "ax": 92, "ay": 121, "marks": {}, "edge": false }, "loose_slab.2x1": { "x": 417, "y": 837, "w": 162, "h": 102, "ax": 80, "ay": 60, "marks": {}, "edge": false }, "loose_slab.1x2": { "x": 0, "y": 982, "w": 163, "h": 101, "ax": 80, "ay": 60, "marks": {}, "edge": false } } }, "sewerfinds": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [130, 95], "cells": { "subway_key": { "x": 0, "y": 0, "w": 18, "h": 33, "ax": 3, "ay": 29, "marks": {}, "edge": false }, "module_canister": { "x": 18, "y": 0, "w": 28, "h": 35, "ax": 11, "ay": 28, "marks": {}, "edge": false }, "module_membranes": { "x": 46, "y": 0, "w": 23, "h": 28, "ax": 9, "ay": 22, "marks": {}, "edge": false }, "module_pump": { "x": 69, "y": 0, "w": 21, "h": 26, "ax": 8, "ay": 20, "marks": {}, "edge": false }, "battery_pack": { "x": 90, "y": 0, "w": 34, "h": 32, "ax": 15, "ay": 23, "marks": {}, "edge": false }, "energy_card.unknown": { "x": 0, "y": 35, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.fire": { "x": 26, "y": 35, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.electric": { "x": 52, "y": 35, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.ice": { "x": 78, "y": 35, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.flux": { "x": 104, "y": 35, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.core": { "x": 0, "y": 65, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.toxic": { "x": 26, "y": 65, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.blossom": { "x": 52, "y": 65, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false } } }, "tank": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [594, 398], "cells": { "reserve": { "x": 0, "y": 0, "w": 382, "h": 398, "ax": 191, "ay": 298, "marks": { "top": [191, 128] }, "edge": false }, "lab": { "x": 382, "y": 0, "w": 212, "h": 182, "ax": 104, "ay": 129, "marks": { "top": [104, 49] }, "edge": false } } }, "tech": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [958, 740], "cells": { "teleporter.s0": { "x": 0, "y": 0, "w": 90, "h": 126, "ax": 45, "ay": 102, "marks": {}, "edge": false }, "teleporter.s1": { "x": 90, "y": 0, "w": 90, "h": 126, "ax": 45, "ay": 102, "marks": {}, "edge": false }, "charger.on": { "x": 180, "y": 0, "w": 90, "h": 116, "ax": 45, "ay": 93, "marks": {}, "edge": false }, "charger.off": { "x": 270, "y": 0, "w": 90, "h": 116, "ax": 45, "ay": 93, "marks": {}, "edge": false }, "relay.on": { "x": 360, "y": 0, "w": 89, "h": 133, "ax": 46, "ay": 111, "marks": {}, "edge": false }, "relay.off": { "x": 449, "y": 0, "w": 95, "h": 133, "ax": 52, "ay": 111, "marks": {}, "edge": false }, "mech_bay": { "x": 544, "y": 0, "w": 236, "h": 258, "ax": 118, "ay": 198, "marks": {}, "edge": false }, "locker.1x1.s0": { "x": 780, "y": 0, "w": 88, "h": 123, "ax": 44, "ay": 101, "marks": {}, "edge": false }, "locker.1x1.s1": { "x": 868, "y": 0, "w": 90, "h": 125, "ax": 45, "ay": 102, "marks": {}, "edge": false }, "locker.4x1": { "x": 0, "y": 258, "w": 274, "h": 216, "ax": 137, "ay": 147, "marks": {}, "edge": false }, "cabinet.1x1": { "x": 274, "y": 258, "w": 96, "h": 102, "ax": 48, "ay": 77, "marks": {}, "edge": false }, "cabinet.1x2": { "x": 370, "y": 258, "w": 170, "h": 170, "ax": 85, "ay": 127, "marks": {}, "edge": false }, "display_case.s0": { "x": 540, "y": 258, "w": 96, "h": 129, "ax": 48, "ay": 104, "marks": {}, "edge": false }, "display_case.s1": { "x": 636, "y": 258, "w": 96, "h": 129, "ax": 48, "ay": 104, "marks": {}, "edge": false }, "display_case.s2": { "x": 732, "y": 258, "w": 96, "h": 129, "ax": 48, "ay": 104, "marks": {}, "edge": false }, "telescope": { "x": 828, "y": 258, "w": 84, "h": 111, "ax": 38, "ay": 91, "marks": {}, "edge": false }, "junction.2x2.off": { "x": 0, "y": 474, "w": 210, "h": 266, "ax": 93, "ay": 208, "marks": { "lamp": [139.2, 123.6], "slot": [85.4, 169.8] }, "edge": false }, "junction.2x2.on": { "x": 210, "y": 474, "w": 210, "h": 266, "ax": 93, "ay": 208, "marks": { "lamp": [139.2, 123.6], "slot": [85.4, 169.8] }, "edge": false } } }, "truck": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [962, 588], "cells": { "truck": { "x": 0, "y": 0, "w": 962, "h": 588, "ax": 481, "ay": 347, "marks": {}, "edge": false } } }, "whiteboard": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [206, 132], "cells": { "whiteboard_stand": { "x": 0, "y": 0, "w": 206, "h": 132, "ax": 103, "ay": 102, "marks": { "top": [103, 14] }, "edge": false } } } };
 ;
 /* js/propsprites.js */
 const PS = { dark: "#060b16", aimSteps: 16 };
@@ -53076,7 +52873,7 @@ const FP_PAL = {
     teal: "#4f9aa0", tealLit: "#6cb3bb", tealDark: "#2f6a73", case: "#a9c4cc", caseLit: "#dbeaee",
     cyan: "#31e8ff", blue: "#3a7bff", violet: "#9a5cff", amber: "#f2b13a", white: "#eaffff", leaf: "#4fa58a",
 };
-const FP_STYLE_ROOMS = new Set(["crystal_chamber", "teleport_room_1", "teleport_room_2", "teleport_stair_room", "front_lobby", "security_room", "armory", "show_room", "lab_hallway", "experiment_lab", "lounge", "lab_passage", "observation_deck", "catwalks", "catwalk_spur", "arena", "nest_area", "cold_storage", "cold_tunnel", "cold_annex", "sewers", "elec_servers", "elec_circuitry", "subway_platform", "subway_tracks", ...FP_NEST_ROOMS]);
+const FP_STYLE_ROOMS = new Set(["crystal_chamber", "teleport_room_1", "teleport_room_2", "teleport_stair_room", "front_lobby", "security_room", "armory", "show_room", "lab_hallway", "experiment_lab", "lounge", "lab_passage", "observation_deck", "catwalks", "catwalk_spur", "arena", "nest_area", "cold_storage", "cold_tunnel", "cold_annex", "sewers", "subway_platform", "subway_tracks", ...FP_NEST_ROOMS]);
 function facilityStyleRoom(id) { return !!id && FP_STYLE_ROOMS.has(id); }
 function _fpStyleCol(kind, col) {
     const M = { "#ffb347": FP_PAL.cyan, "#ff6a4a": FP_PAL.violet, "#ffd34d": FP_PAL.violet, "#ffe9a0": FP_PAL.white, "#6adfff": FP_PAL.cyan, "#2a1a10": "#7a8f89", "#0c0c10": "#7a8f89", "#1a1008": "#7a8f89", "#10121a": "#7a8f89",
@@ -54059,7 +53856,7 @@ function _fpStyleTankFront(it) {
     ctx.stroke();
 }
 var FP_DARK = 0.82, FP_POOL = 0.7, FP_POOL_R = 3.6, FP_LIGHT_EASE = 0.12;
-const FP_ROOM_DIM = { front_lobby: 0.42, elec_servers: 0.42, elec_circuitry: 0.42 };
+const FP_ROOM_DIM = { front_lobby: 0.42 };
 const FP_LIT = 0.5;
 let _fpLitPrev;
 function _fpLit() {
@@ -54286,8 +54083,6 @@ const FP_ROOM_STYLE = {
     cold_storage: { acc: "#9be8ff", wain: "#5f93ad", fa: "#dcedf4", fb: "#c2dbe7", ice: true },
     cold_tunnel: { acc: "#9be8ff", wain: "#5f93ad", fa: "#c4dce7", fb: "#b2cddb", ice: true },
     cold_annex: { acc: "#9be8ff", wain: "#4f6d7d", fa: "#c9d5db", fb: "#bcc9d0" },
-    elec_servers: { acc: FP_ACC.blue, wain: "#22303f", fa: "#2a323c", fb: "#242b34", dark: true, wallLit: "#2c3643", wallDark: "#1f2630", cap: "#1b222b" },
-    elec_circuitry: { acc: "#3fa9ff", wain: "#1a2430", fa: "#1c222b", fb: "#181d25", dark: true, wallLit: "#263040", wallDark: "#1a212b", cap: "#161c24" },
     subway_platform: { acc: "#ffcc33", wain: "#2c3632", fa: "#565b57", fb: "#4c514d", dark: true, damp: true, wallLit: "#7f8a83", wallDark: "#5c655f", cap: "#353c37" },
     subway_tracks: { acc: "#ff3b30", wain: "#1c1d1c", fa: "#2b2926", fb: "#252320", dark: true, damp: true, wallLit: "#3a3a37", wallDark: "#2a2a28", cap: "#1f1f1d" },
     sewers: { acc: "#46d62e", wain: "#1a201f", fa: "#2b3230", fb: "#262c2a", dark: true, damp: true, wallLit: "#363d3b", wallDark: "#2a302e", cap: "#222826", refit: true },
@@ -57101,7 +56896,6 @@ const FP_ROOM_TAG = {
     crystal_chamber: "Crystal Chamber", teleport_room_1: "Teleport Room 1", front_lobby: "Server Room", security_room: "Security Room", show_room: "Warehouse", lab_hallway: "Main Hallway",
     experiment_lab: "Experiment Lab", lounge: "The Lounge", lab_passage: "Lab Passage", teleport_stair_room: "Stair Room", teleport_room_2: "Teleport Room 2", observation_deck: "Observation Deck", armory: "Armory",
     catwalks: "Catwalks", catwalk_spur: "Catwalk Spur", arena: "Arena", nest_area: "Ant Nest", cold_storage: "Cold Storage", cold_tunnel: "Ice Tunnel", cold_annex: "Cold Storage", sewers: "Sewers",
-    elec_servers: "Deep Server Room", elec_circuitry: "The Circuitry",
     subway_platform: "Subway Platform", subway_tracks: "Subway Tracks",
 };
 if (typeof FP_NEST_TAGS !== "undefined")
@@ -57293,7 +57087,6 @@ const ENEMY_RACES = {
     scorpion: { label: "THE SCORPIONS", species: ["scorpion"], nest: null },
     mantis: { label: "THE MANTISES", species: ["mantis"], nest: null },
     moth: { label: "THE MOTHS", species: ["moth"], nest: null },
-    rolypoly: { label: "THE ROLY-POLIES", species: ["rolypoly"], nest: null },
 };
 const SPAWN_TABLES = {
     arena: [{ id: "ants_first", until: "defended", races: ["ant"], classes: { worker: 3 }, levels: [2, 4], count: { start: 2, cap: 3, every: 2400 } },
@@ -57304,7 +57097,6 @@ const SPAWN_TABLES = {
     sewers: [{ id: "brood", until: "purified", races: ["ant"], classes: { scout: 3, worker: 3, striker: 2, tank: 1 }, levels: [3, 5], element: "toxic", brood: true },
         { id: "brood_clean", races: ["ant"], classes: { scout: 3, worker: 3, striker: 2, tank: 1 }, levels: [3, 5], element: null, brood: true }],
     queen: [{ id: "infantry", races: ["ant"], classes: { nymph: 1 }, levels: [2, 3], element: "toxic", brood: true }],
-    electrical: [{ id: "rolypolies", races: ["rolypoly"], classes: { scout: 3, striker: 2, tank: 1 }, levels: [4, 6], element: "electric" }],
 };
 const SPAWN_WHEN = {
     purified: () => typeof questDone === "function" && questDone("purify"),
@@ -57390,12 +57182,6 @@ const FP_SPAWN_SEWERS = {
     get element() { return spawnWhat(this).element; }, get brood() { return spawnWhat(this).brood; },
     wander: [3, 9],
     after: { cap: 1, every: 6000 },
-};
-const FP_SPAWN_ELEC = {
-    room: "electrical", table: "electrical", every: 1500, first: 1500, start: 3, cap: 4, minFromPlayer: 9, spacing: 3,
-    get species() { return spawnWhat(this).species; }, get classes() { return spawnWhat(this).classes; }, get levels() { return spawnWhat(this).levels; },
-    get element() { return spawnWhat(this).element; },
-    wander: [3, 9],
 };
 function _fsArenaCells() {
     if (!_fp)
@@ -57575,7 +57361,6 @@ function facilitySpawnTick() {
     if (f % 60 === 0 && _fp.items)
         _fp.items = _fp.items.filter(i => !(i.fp === "pickup" && i.temp && (i.taken || f > i.expires)));
     facilityBroodTick(f);
-    facilityElecTick(f);
     if (f < _fp.spawnAt)
         return;
     _fp.spawnAt = f + FP_SPAWN.every;
@@ -57599,24 +57384,6 @@ function facilityBroodTick(f) {
         return;
     _fp.broodAt = f + every;
     if (facilityCreatures(P.room).length < cap)
-        facilitySpawnCreature(null, null, P);
-}
-function facilityElecTick(f) {
-    const P = FP_SPAWN_ELEC;
-    if (typeof player === "undefined" || typeof partyRoomAt !== "function" || typeof partyPlaceOf !== "function" || partyPlaceOf(partyRoomAt(player.x, player.y)) !== P.room)
-        return;
-    if (_fp.elecAt === undefined) {
-        _fp.elecAt = f + P.first;
-        for (let i = 0; i < P.start && facilityCreatures(P.room).length < P.cap; i++)
-            facilitySpawnCreature(null, null, P);
-        return;
-    }
-    if (typeof cardBattleClock === "function")
-        _fp.elecAt += 1 - cardBattleClock();
-    if (f < _fp.elecAt)
-        return;
-    _fp.elecAt = f + P.every;
-    if (facilityCreatures(P.room).length < P.cap)
         facilitySpawnCreature(null, null, P);
 }
 function facilityBroodThin() {
@@ -58178,7 +57945,7 @@ function partyRoomOf(f) {
     }
     return id || (typeof crystal !== "undefined" && crystal ? partyRoomAt(crystal.x, crystal.y) : null);
 }
-const PARTY_PLACES = [{ id: "nest", name: "Ant Nest", match: /^nest_/ }, { id: "electrical", name: "Electrical Domain", match: /^elec_/ }, { id: "subway", name: "Subway", match: /^subway_/ }, { id: "underground", name: "The Underground", match: /^sd_/ }];
+const PARTY_PLACES = [{ id: "nest", name: "Ant Nest", match: /^nest_/ }, { id: "subway", name: "Subway", match: /^subway_/ }, { id: "underground", name: "The Underground", match: /^sd_/ }];
 function partyPlaceDef(id) { for (const p of PARTY_PLACES)
     if (p.id === id)
         return p; return null; }
@@ -58500,8 +58267,13 @@ function partyPlacePosted() {
         if (f.post === "sewers" && partyPlaceDef("underground") && !(_fp && _fp.F && _fp.F.byId && _fp.F.byId.has("sewers")) && partyRoomCells("underground").length)
             f.post = "underground";
         const cells = partyRoomCells(f.post);
-        if (!cells.length)
+        if (!cells.length) {
+            if (!partyPlaceDef(f.post) && !(_fp && _fp.F && _fp.F.byId && _fp.F.byId.has(f.post))) {
+                f.post = null;
+                f.stance = "follow";
+            }
             continue;
+        }
         const c = cells[Math.floor(Math.random() * cells.length)];
         f.x = c[0];
         f.y = c[1];
@@ -59022,7 +58794,7 @@ function _partyCloneCard(E) {
     if (hpn)
         _sbSet(hpn, "textContent", (typeof _cbHpShown === "function" ? _cbHpShown(c.health) : Math.max(0, Math.round(c.health || 0))) + "/" + Math.max(1, Math.round(c.maxHealth || 1)));
     _partyXpBar(el, c);
-    const key = c.speciesName + "|" + c.className + "|" + (typeof rolyArtReady === "function" ? +rolyArtReady(c) : 1);
+    const key = c.speciesName + "|" + c.className;
     if (el._thumbKey !== key) {
         el._thumbKey = key;
         partyCloneThumb(el.querySelector(".sb-thumb"), c);
@@ -59982,7 +59754,7 @@ function partyFlyRender(force) {
     _sfCardsDraw(E, f);
     _sfSwapDraw(E, f);
     const ed = !clone && f.evolved && typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[f.evolved] : null, ready = !ed || (typeof _evoImg === "function" && !!_evoImg(ed));
-    const key = clone ? "clone|" + f.speciesName + "|" + f.className + "|" + (typeof rolyArtReady === "function" ? +rolyArtReady(f) : 1) : f.evolved + "|" + f.element + "|" + (f.id || "") + "|" + ready;
+    const key = clone ? "clone|" + f.speciesName + "|" + f.className : f.evolved + "|" + f.element + "|" + (f.id || "") + "|" + ready;
     if (E.thumbKey !== key && E.thumb) {
         if (clone && typeof partyCloneThumb === "function") {
             E.thumbKey = key;
@@ -64741,7 +64513,7 @@ function _tcHtml() {
         '<div class="tc-row"><button class="go" data-act="squad">MAKE THIS SQUAD</button><span class="tc-say" data-say="squad"></span></div>' +
         "<h3>YOUR CLASS</h3>" + '<div class="tc-row" data-classes>' + (typeof CLASSES !== "undefined" ? Object.keys(CLASSES).map(k => '<button data-class="' + k + '">' + (typeof className === "function" ? className(k) : k) + "</button>").join("") : "") + "</div>" +
         "<p>Its own gear is still fetched where the game hands it out (the Gambler's gun at the Armory's locker, a serum at the hood): up the chamber's stairs.</p>" +
-        "<h3>ENEMIES</h3><p>They come in at the far end, calm until you choose one. Only ants have a 3D body yet: another species is drawn flat over the picture. BOSS is a species' plain boss class, not a boss fight (THE ANT QUEEN, the larva): those are their own encounters.</p>" +
+        "<h3>ENEMIES</h3><p>They come in at the far end, calm until you choose one. Only ants have a 3D body yet: another species is drawn flat over the picture. BOSS is a species' plain boss class, not a boss fight (THE ANT QUEEN): that is its own encounter.</p>" +
         '<div class="tc-row" data-enemy><select data-k="species">' + sp.map(k => _tcOpt(k, k, E.species === k)).join("") + '</select><select data-k="cls"></select>' +
         '<select data-k="element">' + _tcOpt("", "NO ELEMENT", !E.element) + _tcElements().map(e => _tcOpt(e.id, e.label || e.id, E.element === e.id)).join("") + "</select>" +
         '<span class="tc-l">LV</span><button data-step="-1">−</button><input type="number" data-k="level" min="1" max="' + (typeof LEVEL_CAP !== "undefined" ? LEVEL_CAP : 100) + '" value="' + elv + '"><button data-step="1">+</button>' +
@@ -65186,8 +64958,6 @@ function showcasePlays() {
         out.push({ id: "special", name: D.name, tag: "SPECIAL", fx: "" });
     if (D && k === "LEAP")
         out.push({ id: "special", name: D.name, tag: "ESCAPE", fx: "" });
-    if (typeof isRolyPoly === "function" && isRolyPoly(u))
-        out.push({ id: "curl", name: "CURL", tag: "DEFENCE", fx: "" });
     return out.concat(boss);
 }
 function showcaseBossMoves(id) {
@@ -65270,15 +65040,6 @@ function showcasePlay(id) {
             u.health = u.maxHealth * 0.3;
         if (u.abilityKey === "BACKUP_CALL")
             u.health = u.maxHealth * 0.45;
-    }
-    if (p.id === "curl") {
-        u.curled = 0;
-        u.curlRest = 0;
-        u.health = u.maxHealth * 0.45;
-        const ok = typeof rolyAfterHit === "function" && rolyAfterHit(u);
-        u.health = u.maxHealth;
-        if (!ok)
-            return false;
     }
     _cb.acted.add(_sc.dummy);
     if (typeof _cbAfterAct === "function")
@@ -66055,7 +65816,6 @@ function questApply(d) {
 }
 ;
 /* js/bosses.js */
-const HP_MUL_LARVA = 2.91;
 const HP_MUL_NEST = 1.6;
 const BOSS_ENCOUNTERS = {
     sewer_cistern: { id: "sewer_cistern", domain: "sewers", room: "sewers", name: "THE TOXIC ANT QUEEN",
@@ -66083,16 +65843,6 @@ const BOSS_ENCOUNTERS = {
         },
         quest: null, wakes: ["hit", "near"], calms: [],
         note: "THE ANT QUEEN of the Ant Nest (docs/NEST.md): the archive's proposed first nest boss (Stage 1 of the faction progression), built as the Nest's test boss (the owner, 2026-11-07); in the Deep Brood since build 2026-11-12d, her test console gone. Every number is provisional." },
-    circuitry: { id: "circuitry", domain: "elec_circuitry", room: "elec_circuitry", place: "electrical", name: "VOLTWYRM", species: "larva", cls: "boss", element: "electric", level: 12, test: true, sheet: "larva",
-        lair: F => { const R = F.byId.get("elec_circuitry"); return R ? [(R.bb[0] + R.bb[2]) / 2, (R.bb[1] + R.bb[3]) / 2] : null; },
-        size: 6, bodyR: 1.8, hpMul: HP_MUL_LARVA, wakeNear: 2.5,
-        mount: null, guard: 0, leash: 0, attacks: null, waves: null, frantic: null,
-        moves: {
-            crush: { name: "SICKLE SNAP", word: "SICKLE SNAP!", hitWord: "SNAPPED", card: "SNAP", type: "piercing", every: 360, windup: 54, reach: 2.5, arc: 1.0, power: 0.4 },
-            stomp: { name: "SHOCK RING", say: "CHARGES UP — SHOCK RING · GET CLEAR", hitWord: "SHOCKED", type: "elemental", col: "#ffe733", every: 600, windup: 72, trigger: 3.0, radius: 3.6, power: 0.25, push: 0.35 },
-        },
-        quest: null, wakes: ["hit", "near"], calms: [],
-        note: "VOLTWYRM, the diving beetle larva, the electric breed's boss (docs/ELECTRIC-BREED.md §5; its name the owner's pick, 2026-11-14: \"Voltworm looks sick\"): a predaceous diving beetle larva as a mech in look A (the owner, 2026-11-13), big (2026-11-14), its rules the agent's proposal on THE ANT QUEEN's pattern (approved with \"Build it\", 2026-11-14). Like her, it pays nothing and unlocks nothing until its rewards are decided. Every number is provisional." },
 };
 const BOSS_HOME = 1.2;
 const BOSS_COL = "#8cff5a";
@@ -68628,7 +68378,9 @@ function targetPortrait(a) {
         return _tgHazardPic(a, 96, false);
     if (!a)
         return null;
-    const key = [a.speciesName, a.className, a.color, a.element, (typeof rolyArtReady === "function" ? +rolyArtReady(a) : 1), (typeof larvaArtReady === "function" ? +larvaArtReady(a) : 1)].join("|");
+    const key = [a.speciesName, a.className, a.color, a.element].join("|");
+    if (_tgPortraits[key] !== undefined)
+        return _tgPortraits[key];
     let c = null;
     try {
         c = document.createElement("canvas");
@@ -68646,10 +68398,9 @@ function targetPortrait(a) {
         g.fillStyle = halo;
         g.fillRect(0, 0, 96, 96);
         g.globalAlpha = 1;
-        const dx = a.dirX, dy = a.dirY, cu = a.curled;
+        const dx = a.dirX, dy = a.dirY;
         a.dirX = 0.35;
         a.dirY = 1;
-        a.curled = 0;
         try {
             const B = _tgBox(a), t = document.createElement("canvas");
             t.width = t.height = B.n;
@@ -68680,7 +68431,6 @@ function targetPortrait(a) {
         finally {
             a.dirX = dx;
             a.dirY = dy;
-            a.curled = cu;
         }
     }
     catch (e) {
@@ -68753,14 +68503,13 @@ function targetBigPortraitURL(a) {
     }
     if (!a || typeof drawBug3D !== "function")
         return "";
-    const key = [a.speciesName, a.className, a.color, a.element, (typeof rolyArtReady === "function" ? +rolyArtReady(a) : 1), (typeof larvaArtReady === "function" ? +larvaArtReady(a) : 1)].join("|");
+    const key = [a.speciesName, a.className, a.color, a.element].join("|");
     if (_tgBigURLs[key] !== undefined)
         return _tgBigURLs[key];
     let url = "";
-    const dx = a.dirX, dy = a.dirY, cu = a.curled;
+    const dx = a.dirX, dy = a.dirY;
     a.dirX = 0.35;
     a.dirY = 1;
-    a.curled = 0;
     try {
         const B = _tgBox(a), t = document.createElement("canvas");
         t.width = t.height = B.n;
@@ -68798,7 +68547,6 @@ function targetBigPortraitURL(a) {
     finally {
         a.dirX = dx;
         a.dirY = dy;
-        a.curled = cu;
     }
     return (_tgBigURLs[key] = url);
 }
@@ -69099,7 +68847,7 @@ function _tgDialDraw(a, f) {
         _tgInfo(a, x, y, R, col);
 }
 const TARGET_NOTES = {
-    species: { ant: "A colony animal: it swarms; workers carry.", beetle: "Armoured and slow: hits hard up close.", spider: "Spits webs and venom from a distance.", scorpion: "Strikes with a stinger tail from behind.", rolypoly: "A mech of the electrical domain: Crushing and Slashing do nothing to its plates, and hurt, it curls up.", mantis: "Ambushes with its raptorial forelegs.", moth: "Blows dust clouds that dull the senses." },
+    species: { ant: "A colony animal: it swarms; workers carry.", beetle: "Armoured and slow: hits hard up close.", spider: "Spits webs and venom from a distance.", scorpion: "Strikes with a stinger tail from behind.", mantis: "Ambushes with its raptorial forelegs.", moth: "Blows dust clouds that dull the senses." },
     cls: { scout: "Fast and fragile.", worker: "Middling at everything.", striker: "Hits hard, tougher than a scout.", tank: "Slow, with a great deal of health.", boss: "Very dangerous." },
 };
 function targetInfoLines(a) {

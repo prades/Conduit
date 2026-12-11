@@ -142,9 +142,9 @@ function testChamberSquadSet(list) {
 
 // THE ENEMIES of the chamber alive now
 function testChamberEnemies() { return typeof actors === "undefined" ? [] : actors.filter(a => a && a.testChamberFoe && !a.dead); }
-// the classes a species has of its own, of the game's six (js/species.js: a roly-poly has no nymph, worker or boss; the facility's spawner makes only a class the species has, _fsPickClass)
+// the classes a species has of its own, of the game's six (js/species.js: a species may lack some; the facility's spawner makes only a class the species has, _fsPickClass)
 function testChamberClasses(species) { const def = typeof SPECIES !== "undefined" ? SPECIES[species] : null; return def ? TEST_CHAMBER.classes.filter(c => def[c] && def[c].width) : []; }
-// the species the chamber makes: every one the game has with a class that is not only its boss (the diving beetle larva is a boss and nothing else: its fight is its encounter's, js/bosses.js,
+// the species the chamber makes: every one the game has with a class that is not only its boss (a species that is a boss and nothing else has its fight in its encounter, js/bosses.js,
 // and a plain copy of its body would not be that fight)
 function testChamberSpecies() { return typeof SPECIES === "undefined" ? [] : Object.keys(SPECIES).filter(k => testChamberClasses(k).some(c => c !== "boss")); }
 // free tiles of the room, nearest the enemies' spot first: on its floor, with nobody on them or beside them
@@ -225,7 +225,7 @@ function _tcHtml() {
         '<div class="tc-row"><button class="go" data-act="squad">MAKE THIS SQUAD</button><span class="tc-say" data-say="squad"></span></div>' +
         "<h3>YOUR CLASS</h3>" + '<div class="tc-row" data-classes>' + (typeof CLASSES !== "undefined" ? Object.keys(CLASSES).map(k => '<button data-class="' + k + '">' + (typeof className === "function" ? className(k) : k) + "</button>").join("") : "") + "</div>" +
         "<p>Its own gear is still fetched where the game hands it out (the Gambler's gun at the Armory's locker, a serum at the hood): up the chamber's stairs.</p>" +
-        "<h3>ENEMIES</h3><p>They come in at the far end, calm until you choose one. Only ants have a 3D body yet: another species is drawn flat over the picture. BOSS is a species' plain boss class, not a boss fight (THE ANT QUEEN, the larva): those are their own encounters.</p>" +
+        "<h3>ENEMIES</h3><p>They come in at the far end, calm until you choose one. Only ants have a 3D body yet: another species is drawn flat over the picture. BOSS is a species' plain boss class, not a boss fight (THE ANT QUEEN): that is its own encounter.</p>" +
         '<div class="tc-row" data-enemy><select data-k="species">' + sp.map(k => _tcOpt(k, k, E.species === k)).join("") + '</select><select data-k="cls"></select>' +
         '<select data-k="element">' + _tcOpt("", "NO ELEMENT", !E.element) + _tcElements().map(e => _tcOpt(e.id, e.label || e.id, E.element === e.id)).join("") + "</select>" +
         '<span class="tc-l">LV</span><button data-step="-1">−</button><input type="number" data-k="level" min="1" max="' + (typeof LEVEL_CAP !== "undefined" ? LEVEL_CAP : 100) + '" value="' + elv + '"><button data-step="1">+</button>' +

@@ -99,8 +99,8 @@ async function boot(search, store) {
     return { run, J, store: sb.localStorage };
 }
 let ARENA9 = null;   // what moves in the game without the flag: the map's own movable objects (the arena's nine, the Sewers' machinery, the hazard containers), read from the map by the first check below (FLUX MOVE's own list of them is tests/fluxmove.js's)
-const ROOMS = 'arena,armory,catwalk_spur,catwalks,cold_annex,cold_storage,cold_tunnel,crystal_chamber,elec_circuitry,elec_servers,experiment_lab,front_lobby,lab_hallway,lab_passage,lounge,nest_area,nest_brood,nest_burrow,nest_deep,nest_down,nest_down_low,nest_larder,nest_shelf,nest_stream,nest_t1,nest_t3,nest_t4,nest_t6,nest_t7,observation_deck,security_room,sewers,show_room,subway_platform,subway_tracks,teleport_room_1,teleport_room_2,teleport_stair_room';   // (the subway's two since build 2026-11-15c)
-//   // (19 since build 2026-11-11d: the electrical domain's two rooms; the Catwalk Spur since build 2026-11-12v)
+const ROOMS = 'arena,armory,catwalk_spur,catwalks,cold_annex,cold_storage,cold_tunnel,crystal_chamber,experiment_lab,front_lobby,lab_hallway,lab_passage,lounge,nest_area,nest_brood,nest_burrow,nest_deep,nest_down,nest_down_low,nest_larder,nest_shelf,nest_stream,nest_t1,nest_t3,nest_t4,nest_t6,nest_t7,observation_deck,security_room,sewers,show_room,subway_platform,subway_tracks,teleport_room_1,teleport_room_2,teleport_stair_room';   // (the subway's two since build 2026-11-15c)
+//   // (the electrical domain's two rooms from build 2026-11-11d till it was deleted, 2026-12-11; the Catwalk Spur since build 2026-11-12v)
 
 (async () => {
     group('WITHOUT THE FLAG: THE GAME AS IT WAS');

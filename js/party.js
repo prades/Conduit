@@ -212,7 +212,7 @@ function partyApplyStance(units, stance) {
 // a game that was left comes back: each follower that held a room is put in it (the rest were put beside the player)
 function partyPlacePosted() {
     for (const f of partyPosted()) { if (f.post === "sewers" && partyPlaceDef("underground") && !(_fp && _fp.F && _fp.F.byId && _fp.F.byId.has("sewers")) && partyRoomCells("underground").length) f.post = "underground";   // (holding the old Sewers, gone since 2026-12-07: holding THE UNDERGROUND in their place)
- const cells = partyRoomCells(f.post); if (!cells.length) continue; const c = cells[Math.floor(Math.random() * cells.length)]; f.x = c[0]; f.y = c[1]; f._patrol = null; f._fpPath = null; }
+ const cells = partyRoomCells(f.post); if (!cells.length) { if (!partyPlaceDef(f.post) && !(_fp && _fp.F && _fp.F.byId && _fp.F.byId.has(f.post))) { f.post = null; f.stance = "follow"; } continue; }   /* (a place the map no longer has, the electrical domain deleted 2026-12-11: with the squad again) */ const c = cells[Math.floor(Math.random() * cells.length)]; f.x = c[0]; f.y = c[1]; f._patrol = null; f._fpPath = null; }
 }
 
 // ── the round of a posted follower (js/npc.js calls it when there is nothing in the room to fight) ──
@@ -478,7 +478,7 @@ function _partyCloneCard(E) {
     if (hp && hp.style.width !== w) hp.style.width = w; if (hp && hp.className !== cls) hp.className = cls;
     if (hpn) _sbSet(hpn, "textContent", (typeof _cbHpShown === "function" ? _cbHpShown(c.health) : Math.max(0, Math.round(c.health || 0))) + "/" + Math.max(1, Math.round(c.maxHealth || 1)));   // (never 0 while alive: js/cardbattle.js _cbHpShown, build 2026-11-17ge)
     _partyXpBar(el, c);
-    const key = c.speciesName + "|" + c.className + "|" + (typeof rolyArtReady === "function" ? +rolyArtReady(c) : 1);   // (a roly-poly drawn again once its sheet arrives: js/rolypoly.js)
+    const key = c.speciesName + "|" + c.className;
     if (el._thumbKey !== key) { el._thumbKey = key; partyCloneThumb(el.querySelector(".sb-thumb"), c); }
 }
 // the clone's picture on a small canvas: the creature itself (js/clone.js drawCloneArt), not a coloured blob

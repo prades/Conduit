@@ -42,7 +42,7 @@ function getCloneOptions() {
     const options = [];
     const liveClones = cloneLiveCount(), cap = cloneCap(), allowed = cloneAllowed().ok;
     Object.keys(SPECIES).forEach(speciesName => {
-        if (!CLONE_COSTS[speciesName]) return;   // (a species the Bay does not grow: the diving beetle larva, a boss only: js/species.js)
+        if (!CLONE_COSTS[speciesName]) return;   // (a species the Bay does not grow)
         ["scout","striker","tank"].forEach(className => {
             const key = speciesName + "_" + className;
             const inv = getDNA(); const have = inv[key] || 0;
@@ -857,7 +857,7 @@ function renderCloneCostIndex() {
     if (!host) return;
     if (typeof CLONE_COSTS === 'undefined' || typeof cloneShardCost !== 'function') return;
     const cap = typeof cloneCap === 'function' ? cloneCap() : 4, who = typeof cloneWho === 'function' ? cloneWho() : null;
-    const natural = ['ant', 'beetle', 'mantis', 'scorpion', 'spider', 'moth', 'rolypoly'].filter(s => CLONE_COSTS[s]);   // (the roly-poly: build 2026-11-13aa)
+    const natural = ['ant', 'beetle', 'mantis', 'scorpion', 'spider', 'moth'].filter(s => CLONE_COSTS[s]);   // (and the roly-poly from build 2026-11-13aa till it was deleted, 2026-12-11)
     const classes = ['scout', 'striker', 'tank'];   // the classes the bay offers (getCloneOptions)
     let lo = Infinity, hi = 0; for (const s of natural) for (const c of classes) { const p = cloneShardCost(s, c); lo = Math.min(lo, p); hi = Math.max(hi, p); }   // the real range of the table (cloneShardCost clamps it between CLONE_SHARD_MIN and CLONE_SHARD_MAX)
     if (!isFinite(lo)) lo = typeof CLONE_SHARD_MIN === 'number' ? CLONE_SHARD_MIN : 5;

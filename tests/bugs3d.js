@@ -137,12 +137,8 @@ const SPECIES_REBUILT = ['ant', 'scorpion', 'spider', 'mantis', 'moth'];
         same(r.chase.filter(m => !m).length, 0, 'frames its legs stood still while it closed in (of ' + r.chase.length + ')');
         same(r.bite.slice(12).filter(Boolean).length, 0, 'frames its legs walked while it stood to bite (state ' + r.biteState + ')');
     });
-    check('IN A FIGHT ITS FEET MOVE, every drawing: the beetle\'s, the older legs, the roly-poly\'s and VOLTWYRM\'s sheets ask creatureWalking; a roly-poly locked on and stepping cycles its walk, standing it stops', () => {
-        for (const f of ['js/beetle3d.js', 'js/draw.js', 'js/rolypoly.js', 'js/larva.js']) ok(/creatureWalking\((actor|a)\)/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')), f + ' does not ask creatureWalking');
-        const r = JSON.parse(run(`JSON.stringify((function(){ const S = SPECIES.rolypoly, p = new Predator('scout', Object.assign({}, S.scout, { color: S.color }), 5, 5); p.speciesName = 'rolypoly'; p.state = 'attack'; p.dirX = 1; p.dirY = 0;
-            const seen = {}; for (let i = 0; i < 40; i++) { frame++; p.walkCycle = (p.walkCycle || 0) + 0.4; seen[rolyCell(p)] = 1; }
-            for (let i = 0; i < 10; i++) { frame++; rolyCell(p); } return { stepping: Object.keys(seen).sort(), standing: rolyCell(p) }; })())`));
-        same(r.stepping.join(), 'w0_0,w0_1,w0_2,w0_3', 'a roly-poly stepping in a fight'); same(r.standing, 'w0_0', 'a roly-poly standing in a fight');
+    check('IN A FIGHT ITS FEET MOVE, every drawing: the beetle\'s and the older legs ask creatureWalking (the roly-poly\'s and VOLTWYRM\'s sheets, which did too, deleted 2026-12-11)', () => {
+        for (const f of ['js/beetle3d.js', 'js/draw.js']) ok(/creatureWalking\((actor|a)\)/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')), f + ' does not ask creatureWalking');
     });
 
     console.log(failures ? `\n${failures} FAILING` : '\nall passing');

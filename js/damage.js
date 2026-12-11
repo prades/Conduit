@@ -27,7 +27,7 @@ const DMG_SHORT = { slashing: "SLASH", piercing: "PIERCE", projectile: "SHOT", c
 // ADVANTAGES COUNT FOR MORE, AND NOTHING DOES NOTHING (the owner, 2026-11-23: "if the player has an advantage it can go all the way up to 3 times that, but I don't like it how the player seemingly
 // attacks creatures at the low level game and does no damage because of the resistances"; asked: advantages "Stack up to x3", resistances "Mild, never zero"). A weakness is ×1.75 (1.3 till build
 // 2026-11-17dc), as an element's match-up is (js/elements.js); they multiply, and a hit is never more than DMG_ADV_CAP times what it would be with none. A resistance is ×0.7 as it was. What was
-// IMMUNE (the roly-poly to Crushing and Slashing; ice against core) is a strong resistance, DMG_IMMUNE, and never nothing. 1.75 and 0.5 are the agent's, PROVISIONAL.
+// IMMUNE (ice against core; the roly-poly to Crushing and Slashing till it was deleted, 2026-12-11) is a strong resistance, DMG_IMMUNE, and never nothing. 1.75 and 0.5 are the agent's, PROVISIONAL.
 const DMG_WEAK = 1.75, DMG_RESIST = 0.7, DMG_IMMUNE = 0.5, DMG_ADV_CAP = 3;
 const DMG_PHYSICAL_W = 0.5, DMG_ELEMENTAL_W = 0.75;   // the elemental share of a follower's attack: half and half; an Elemental attack a quarter and three quarters
 const DMG_LEAN_STEP = 0.1;                           // a form's lean: each step moves 10% between ATK and SP.ATK (docs/COMBAT.md §7.7)
@@ -40,9 +40,7 @@ const DMG_RACE = {
     spider:   { weak: ["slashing", "piercing", "projectile"],   resist: ["elemental"] },
     mantis:   { weak: ["slashing", "piercing", "projectile"],   resist: ["crushing", "earthquake"] },
     moth:     { weak: ["elemental", "projectile"],              resist: ["crushing", "earthquake"] },
-    // the roly-poly (docs/ELECTRIC-BREED.md; the owner, 2026-11-13): IMMUNE to Crushing and Slashing (their physical part does 0; the elemental part lands) and resists
-    // Piercing; weak to Earthquake and Projectile (the agent's, approved with "Build it")
-    rolypoly: { weak: ["earthquake", "projectile"],             resist: ["piercing"], immune: ["crushing", "slashing"] },
+    // (a row may name types it is `immune` to as well: the roly-poly's did, till it was deleted with the electrical domain, 2026-12-11)
 };
 // What each follower subclass is weak to and resists (docs/COMBAT.md §7.8)
 const DMG_SUBCLASS = {
@@ -92,7 +90,7 @@ const DMG_RETIRED_ALT = { bloom: "elemental" };
 // An egg hits with its scythe legs; an egg Mage's shot is a shot.
 const DMG_EGG = "slashing", DMG_EGG_SHOT = "projectile";
 // The enemies' attacks (docs/COMBAT.md §7.8): each race's bite and its special; a clone (the Mutator's) bites with Piercing
-const DMG_RACE_BITE = { ant: "slashing", beetle: "crushing", scorpion: "piercing", spider: "piercing", mantis: "slashing", moth: "crushing", rolypoly: "crushing" };
+const DMG_RACE_BITE = { ant: "slashing", beetle: "crushing", scorpion: "piercing", spider: "piercing", mantis: "slashing", moth: "crushing" };
 const DMG_ABILITY = { "MANDIBLE FRENZY": "slashing", "CARAPACE SLAM": "earthquake", "VENOM LANCE": "piercing", "BLADE FLURRY": "slashing", "LEAP STRIKE": "slashing", "GROUND SLAM": "earthquake" };   // (the wild ants' LEAP STRIKE and GROUND SLAM, js/abilities.js: the agent's, provisional)
 
 // The hits, made once (an attack passes one of these; nothing is allocated per hit)
@@ -144,7 +142,7 @@ function dmgRow(t) {
     if (t.speciesName && DMG_RACE[t.speciesName]) return DMG_RACE[t.speciesName];
     return null;
 }
-function dmgRowMult(row, type) { return !row || !type ? 1 : row.immune && row.immune.indexOf(type) >= 0 ? DMG_IMMUNE : row.weak.indexOf(type) >= 0 ? DMG_WEAK : row.resist.indexOf(type) >= 0 ? DMG_RESIST : 1; }   // (an immune type: ×0, the roly-poly's)
+function dmgRowMult(row, type) { return !row || !type ? 1 : row.immune && row.immune.indexOf(type) >= 0 ? DMG_IMMUNE : row.weak.indexOf(type) >= 0 ? DMG_WEAK : row.resist.indexOf(type) >= 0 ? DMG_RESIST : 1; }   // (an immune type: DMG_IMMUNE)
 // A form's lean (docs/COMBAT.md §7.7): Elemental species +1, spine-legged (the Crustacean's, renamed) and mollusk −1, a main attack typed Elemental +1 more; an egg none
 function dmgLean(f) {
     const id = dmgFormId(f); if (!id) return 0;

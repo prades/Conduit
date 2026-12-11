@@ -185,7 +185,7 @@ function getClassDef(speciesDef, className) {
     };
 }
 
-// A species' name on screen: its label (the roly-poly's ROLY-POLY) or its id in capitals (ANT, BEETLE...)
+// A species' name on screen: its label, if it has one, or its id in capitals (ANT, BEETLE...)
 function speciesLabel(sp) { const S = sp && typeof SPECIES !== "undefined" ? SPECIES[sp] : null; return (S && S.label) || String(sp || "").toUpperCase(); }
 
 // ── Clone cost table ─────────────────────────────────────
