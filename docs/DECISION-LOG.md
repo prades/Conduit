@@ -4597,3 +4597,7 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Added the same day: the win also gives **a key to go upstairs and play at the HIGH ROLLERS CLUB** (the owner: "You also get a key to go upstairs and play at the High Rollers Club"). Clean cards are legal upstairs; one vial in the story (the owner's answers). The club is not designed.
 - Added the same day: **the High Rollers Club plays by normal rules, but GANGSTERS may play class cards mid-fight; you have to take it, then the fight is dirty and you may play your own class's cards to win, without being kicked out** (the owner's words in `FACILITY-CIRCUIT.md` §0). Not designed.
 - Answered the same day: a class card played first at the club gets you **kicked out of the club**; the gangsters are **a mix of robots and cubes under one gang boss, who runs the club**.
+
+## 2026-12-11 · The trick card FLOOD renamed FLUSH (branch `claude/sharp-meitner-whvn59`)
+- The owner: "The flood card is calls flush". The Underground's dirty trick card (a follower sacrificed at the levee; the battlefield floods a turn after it is played) is **FLUSH**. Only the name changes; its rules stay as approved (`FACILITY-CIRCUIT.md` §0). Earlier entries keep the old name as history. Not built.
+- Renamed in the living docs: `FACILITY-CIRCUIT.md`, `OPEN-QUESTIONS.md`, `SEWER-DUNGEON.md`, `STORY-AND-IDEAS.md`, `STORY-PLAN.md`. A few code comments and test labels (`js/facilityplay.js`, `tools/sewerdungeon.js`, `tests/underground.js`) still say "the FLOOD story"; they change with the card's build.
