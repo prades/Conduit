@@ -129,7 +129,7 @@ function testChamberSquadSet(list) {
     if (typeof cardBattleActive === "function" && cardBattleActive() && typeof cardBattleEnd === "function") { try { cardBattleEnd(); } catch (e) {} }
     if (typeof cardBattleReset === "function") { try { cardBattleReset(); } catch (e) {} }
     const max = typeof PARTY !== "undefined" ? PARTY.max : 3; TEST_CHAMBER.squad = (list || []).slice(0, max).map(s => ({ element: s && s.element !== undefined && s.element !== null ? s.element : "", role: s && s.role, evolved: !!(s && s.evolved), level: s ? s.level : null, cards: s && Number.isFinite(s.cards) ? s.cards : 3 }));
-    const old = followers.filter(f => f && f.isFollower === true && !f.isClone);
+    const old = followers.filter(f => f && f.isFollower === true);
     for (let i = followers.length - 1; i >= 0; i--) if (old.indexOf(followers[i]) >= 0) followers.splice(i, 1);
     actors = actors.filter(a => old.indexOf(a) < 0);
     for (const a of actors) if (a && old.indexOf(a.currentTarget) >= 0) a.currentTarget = null;

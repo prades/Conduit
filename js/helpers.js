@@ -8,12 +8,8 @@ const getTile = (gx, gy) => worldTileMap.get(`${gx},${gy}`);
 // actually covers what it claims to.
 // Returns whether the damage landed, for callers that want to skip their own
 // screen shake or hit effect.
-// Whether a PREDATOR may damage the player. One place, consulted by the three
-// paths that could: the melee swipe, the ability radius helper, and the abdomen
-// projectile. Hazards do not go through this — they are not predators.
-function predatorMayHurtPlayer() {
-    return PREDATORS_ATTACK_PLAYER;
-}
+// WHOSE HIT IS THIS: the player's own shots carry a copy of it (isPlayer): the player, else the source itself. (It was js/predator.js predatorSource, which went with the creatures on 2026-12-11.)
+function hitSource(src) { return src && src.isPlayer && typeof player !== "undefined" ? player : src; }
 
 // An un-recruited recruit is a BYSTANDER. It is walking to the Crystal to join
 // you and nothing on either side should shoot at it on the way.
@@ -29,9 +25,9 @@ function predatorMayHurtPlayer() {
 // in js/elements.js alone, plus game.js and traps.js — in four slightly
 // different forms:
 //
-//   a.team==="red" || (a instanceof Predator && a.team!=="green" && !a.isClone)
+//   a.team==="red" || (a instanceof Predator && a.team!=="green")
 //   a.team==="red" || (a instanceof Predator)                    <- elements.js chain
-//   a.team==="red" || (a instanceof Predator && !a.isClone)      <- the traps
+//   a.team==="red" || (a instanceof Predator)      <- the traps
 //
 // Every one of them counted a NEUTRAL RECRUIT as hostile, because a recruit is
 // on team "red" until it reaches the Crystal. That is what killed
@@ -51,16 +47,10 @@ function predatorMayHurtPlayer() {
 // `a.dead && !a.dead`, and never true: the kill counter became dead code while
 // the drops still paid out, which is why it went unnoticed. (lifetimeKills is
 // counted in the death sweep now, js/game.js, beside what the kill leaves.)
-// `!a.isClone` is redundant and kept deliberately: it only bites on a RED
-// clone, and the red branch above has already returned by then, so no state the
-// game can reach reaches it. It mirrors isHostileTarget rather than quietly
-// diverging from it.
 function isEnemyUnit(a) {
     if (!a) return false;
     if (isNeutralBystander(a)) return false;
-    if (a.team === "red") return true;
-    return typeof Predator !== "undefined" && (a instanceof Predator)
-           && a.team !== "green" && !a.isClone;
+    return a.team === "red";   // (a creature that was not on a team counted too, till the creatures went on 2026-12-11)
 }
 
 // MAY I SHOOT THIS — the question every weapon asks, which additionally
@@ -112,15 +102,12 @@ function unitsNear(x, r) {
     return out;
 }
 
-// A nymph: the smallest class, the one that comes in swarms.
-function isNymph(p) { return !!p && p.className === "nymph"; }
-
 // TOO HEAVY TO DRAG. "The vortex's seem too strong … make beetles immune" —
 // and "boss level predators" too. Nothing PULLS these (a flux follower's
 // singularity). They still take the damage and the slow; they just cannot be
 // dragged in and held.
 function vortexPullImmune(a) {
-    return !!a && (a.speciesName === "beetle" || !!a.isBoss);
+    return !!a && !!a.isBoss;
 }
 
 function isNeutralBystander(a) {
@@ -200,8 +187,6 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     // BERSERKER: the trait sets damageMultiplier (1.5 under 30% health). It used
     // to be read in one job branch only, so it did nothing in ordinary combat.
     if (source && source.team === "green" && source.damageMultiplier > 1) amount *= source.damageMultiplier;
-    // POISONED (the Toxic Queen's nymphs, js/combat.js playerPoison): your own hits land weaker while it lasts (a hit whose source is you: the gun's copy carries isPlayer)
-    if (source && (source.isPlayer || (typeof player !== "undefined" && source === player)) && typeof playerPoisoned === "function" && playerPoisoned()) amount *= 1 - PLAYER_POISON.cut;
     // BONDS (js/bonds.js): both sides of the hit count as being in combat, which is what builds one. (A bond changes no hit since build 2026-11-09b: it is for breeding: js/bonds.js.)
     if (typeof noteCombat === "function") { noteCombat(source); noteCombat(target); }
     // VENOM BITE's mark (js/evolution.js venomMark; build 2026-11-09c): a marked enemy takes more from your side's next few hits; a set amount is left as it is
@@ -210,20 +195,13 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     if (!fixed && !isReflected && source && source.evolved === "tidestrider" && target && target.soaked > 0 && typeof rainDancerMult === "function") amount *= rainDancerMult(source, target);
     // EQUIP CARDS (js/cards.js): the share of every hit a follower deals that its cards add (the Core cards' DAMAGE DEALT); a set amount is left as it is
     if (!fixed && source && source.isFollower && source.team === "green" && source.cards && typeof equipMult === "function") amount *= equipMult(source, "damage");
-    // THE MAGE AURAS (js/cards.js): the Mutator's clone in reach of one hits harder by their ATK share (its every hit is made from its power, its one attack stat; a follower's ATK is raised in its stats instead)
-    if (!fixed && source && source.isClone && source.team === "green" && source._aura && source._aura.attack > 0) amount *= 1 + source._aura.attack;
     // ARMY SURGE. Applied here rather than at each attack because the twelve
     // damage expressions in js/elements.js all funnel through this one
     // function — patching them individually would have missed one.
-    // Followers and clones both count; the player's own shots do not, because
+    // Followers count; the player's own shots do not, because
     // this is what the player spends rather than something they gain.
-    if (armySurgeTimer > 0 && source && source.team === "green" &&
-        (source.isFollower || source.isClone)) {
+    if (armySurgeTimer > 0 && source && source.team === "green" && source.isFollower) {
         amount *= ARMY_SURGE_POWER;
-    }
-    // A creature that is hit hunts whoever hit it
-    if (target instanceof Predator && target.team !== "green") {
-        target.provoked = true; target.state = "hunt";
     }
     // THE DAMAGE SYSTEM (js/damage.js, docs/COMBAT.md §7): a hit that says what it is splits into a physical part (its type, against the target's row) and an
     // elemental part (against the row's Elemental and the element triangle). A hit that says nothing keeps THE ELEMENT WHEEL: the triangle on the whole hit
@@ -284,7 +262,7 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     else if (typeof defenseMult === "function") amount *= defenseMult(target, source);
     else if (target.isFollower && target.stats && target.stats.defense) amount *= 10 / (10 + target.stats.defense * 0.6);
     // THE CAP (docs/COMBAT.md COMBAT.hitCap): no single hit takes more than this share of one of your units' max health, so every one of them survives at least three hits of anything.
-    const _mine = target.team === "green" && (target.isFollower || target.isClone);
+    const _mine = target.team === "green" && target.isFollower;
     if (_mine && typeof COMBAT !== "undefined") amount = Math.min(amount, (target.maxHealth || 20) * COMBAT.hitCap);
     let dmg = amount;
     if (target.perk && !fixed) {
@@ -301,7 +279,7 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     if (target._comboPend && dmg > 0 && typeof statusComboLand === "function") statusComboLand(target, source);   // (A COMBO landed: its word and its flash, js/combat.js)
     if (typeof noteHit === "function") noteHit(target, _before);   // the bar's pale segment shows the hit's size (js/combat.js)
     if (source && !isReflected && dmg > 0 && source.element === "blossom" && typeof elementMend === "function") elementMend(source);   // BLOOM's MEND: the most hurt of yours nearby is healed a little (js/elements.js)
-    if (source) target.lastAttacker = typeof predatorSource === "function" ? predatorSource(source) : source;   // (the player's hit: the player itself, js/predator.js, so a creature turns on the player)
+    if (source) target.lastAttacker = hitSource(source);   // (the player's hit: the player itself)
     if (source && !isReflected && dmg > 0 && typeof cardBattleHurt === "function") cardBattleHurt(target, source, dmg);
     if (source && !isReflected && dmg > 0 && typeof cardBattleLogHit === "function") cardBattleLogHit(target, source, dmg);   // CARD BATTLES: THE BATTLE LOG (js/cardbattle.js)   // CARD BATTLES: each creature's tally of who has hurt it most (js/cardbattle.js §2.46)
     if (source && source.isFollower === true && !isReflected && dmg > 0 && source.team !== target.team && typeof equipTacticNote === "function") equipTacticNote(source, target);   // (who has hit it this round: FOLLOW-UP)
@@ -309,7 +287,7 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     if (typeof target.hitFlash !== "undefined") target.hitFlash = 6;
     if (typeof target.hitStun  !== "undefined") target.hitStun  = 6;
     // ── DAMAGE TICKER ───────────────────────────────────────── an enemy's hit in its element's colour; one of yours, red with a minus (COMBAT.numbers.ally). Anchored to the unit (a world text, js/drops.js).
-    const _foe = target.team === "red" || (target instanceof Predator && target.team !== "green" && !target.isClone);
+    const _foe = target.team === "red";
     if (source && !isReflected && dmg >= 1 && (_foe || (typeof COMBAT !== "undefined" && COMBAT.numbers.ally))) {
         const _dcol = !_foe ? "#ff7a7a"
                     : element === "fire"     ? "#ff8844"
@@ -332,12 +310,12 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
         floatingTexts.push({ world: true, x:target.x, y:target.y, text:"REFLECT", color:"#cc88ff", life:35, vy:-0.05 });
     }
     // EQUIP CARDS (js/cards.js): an effect on the hit, from a follower of yours that landed it, or the Mutator's clone in a Mage's aura (not a reflected hit, not a set amount: a burn's or a cloud's own tick has no attacker, so no card answers it)
-    if (source && source.team === "green" && ((source.isFollower && (source.cards || source._aura)) || (source.isClone && source._aura)) && !isReflected && !fixed && dmg > 0 && typeof equipOnHit === "function") equipOnHit(source, target, Math.min(dmg, _before));
+    if (source && source.team === "green" && source.isFollower && (source.cards || source._aura) && !isReflected && !fixed && dmg > 0 && typeof equipOnHit === "function") equipOnHit(source, target, Math.min(dmg, _before));
     if (target.showcaseDummy) { target._scHitAt = typeof frame !== "undefined" ? frame : 0; target._scHitFrom = source && Number.isFinite(source.x) ? [source.x, source.y] : null; if (target.health < target.maxHealth) target.health = target.maxHealth; }   // THE CATALOG'S DUMMY never falls; its wobble (js/showcase.js, view3d/gameview.js)
     if (target.health <= 0) {
         target.health = 0; target.dead = true;
         // DEFEATED, over it (docs/COMBAT.md): in its side's colour
-        if (typeof COMBAT !== "undefined" && COMBAT.defeatText > 0 && typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: target.x, y: target.y, text: "DEFEATED", color: target.team === "green" || target.isClone ? "#19e6c1" : "#ff8a6a", size: 11, life: COMBAT.defeatText, vy: -0.015 });
+        if (typeof COMBAT !== "undefined" && COMBAT.defeatText > 0 && typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: target.x, y: target.y, text: "DEFEATED", color: target.team === "green" ? "#19e6c1" : "#ff8a6a", size: 11, life: COMBAT.defeatText, vy: -0.015 });
         // ── ULTIMATE KILL BONUS ───────────────────────────────
         if (source && source.isFollower && source.team === "green" && (typeof followerUltCharges !== "function" || followerUltCharges(source))) {   // (no Ultimate, no charge: build 2026-11-09b)
             if (typeof source.ultimateCharge !== "number") source.ultimateCharge = 0;
@@ -372,11 +350,11 @@ function applyElementalDamage(target, amount, source, element, hit) {
 function armySurgeActive() { return armySurgeTimer > 0; }
 function playerUltimateReady() { return playerUltimate >= PLAYER_ULT_MAX; }
 
-// Everything the army is made of: your followers and your clones. The player is
+// Everything the army is made of: your followers. The player is
 // not in actors[] and is deliberately not included — the surge is what the bar
 // buys for the squad, not a personal buff.
 function armyUnits() {
-    return actors.filter(a => !a.dead && a.team === "green" && (a.isFollower || a.isClone));
+    return actors.filter(a => !a.dead && a.team === "green" && a.isFollower);
 }
 
 function chargePlayerUltimate(amount) {
@@ -465,7 +443,7 @@ function siphonTick() {
     let inRange = 0;
     for (const a of actors) {
         if (a.dead || a.team !== "green") continue;
-        if (!(a.isFollower || a.isClone)) continue;
+        if (!a.isFollower) continue;
         if (!inSiphonRange(a)) continue;
         inRange++;
         if (!canDraw) continue;
@@ -589,7 +567,7 @@ function spawnFollowerAtCrystal(element, type, rival) {   // (rival: a robot's f
         perk:         null   // (the perks are gone: js/traits.js, build 2026-11-14e)
     };
     if (typeof followerUid === "function") followerUid(npc);
-    // Its level: a little behind the arena's creatures (js/levels.js recruitLevel).
+    // Its level: a recruit's (js/levels.js recruitLevel).
     if (typeof initFollowerLevel === "function") initFollowerLevel(npc, { level: recruitLevel() });
     actors.push(npc);
     if (rival) { npc.team = "red"; npc.isRival = true; if (typeof energyStart === "function") energyStart(npc, element); return npc; }   // (THE CIRCUIT: never yours, js/circuit.js)
@@ -604,9 +582,9 @@ function spawnFollowerAtCrystal(element, type, rival) {   // (rival: a robot's f
 }
 
 // RE-ROLL: send a follower back to the Crystal to be made again (the roster's RE-ROLL, js/commandcenter.js; the long-press ring). It keeps what it IS, its type and its element ("they have their class already"); what is made
-// again is its personality (within the type), its stats, its traits and its perk. A clone or a ghost-phage is summoned, not recruited, so it has nothing to re-roll.
+// again is its personality (within the type), its stats, its traits and its perk. A ghost-phage is summoned, not recruited, so it has nothing to re-roll.
 function canRerollFollower(actor) {
-    return !!actor && !actor.dead && actor.team === 'green' && actor.isFollower && !actor.isClone && !actor.ghostphageLife && !actor.returningToCrystal;
+    return !!actor && !actor.dead && actor.team === 'green' && actor.isFollower && !actor.ghostphageLife && !actor.returningToCrystal;
 }
 // The follower leaves every list and walks home as a fresh recruit: the arrival block in updateNPC (js/npc.js) rolls an identity for an actor with no personality, so clearing the identity fields is the whole re-roll.
 function startFollowerReroll(actor, quiet) {
@@ -634,9 +612,7 @@ function getCommandPool(withHeld) {
     if (typeof selectedUnits !== "undefined" && selectedUnits.size) { const sel = [...selectedUnits].filter(a => a && !a.dead && a.team === "green"); if (sel.length) return sel; }
     // The facility (js/party.js): the orders reach the SQUAD, not the followers holding rooms (select those in the roster to order them); COME reaches them too.
     const live = typeof partyOn === "function" && partyOn() && !withHeld ? (a => !a.dead && !a.post) : (a => !a.dead);
-    // THE MUTATOR'S CLONE (js/mutator.js) takes the squad's orders with it: HOLD, COME, RETREAT, the enemy card's ATTACK (the brief: the clone must be protected "through positioning, tactical decisions").
-    const primary = typeof actors !== "undefined" ? actors.filter(a => a && a.isClone && a.primary && a.team === "green" && live(a)) : [];
-    if (squadMode === "all" || (typeof hudCorners === "function" && hudCorners())) return followers.filter(live).concat(primary);   // (the corners layout has no element picker: the orders reach the whole squad, or the cards that are picked, above)
+    if (squadMode === "all" || (typeof hudCorners === "function" && hudCorners())) return followers.filter(live);   // (the corners layout has no element picker: the orders reach the whole squad, or the cards that are picked, above)
     if (selectedRole)        return followers.filter(a => live(a) && a.role === selectedRole);
     return (followerByElement[player.selectedElement] || []).filter(live);
 }

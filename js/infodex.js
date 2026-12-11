@@ -3,7 +3,7 @@
 // ─────────────────────────────────────────────────────────
 // REPORTED: "You can make the info tab work again with the new menu. Make it actual index of everything and give it like a description."
 // The long-press ring's INFO opens this (js/commands.js openInfoPanel), on the readout of what was pressed; its INDEX button turns the pages. Three kinds of page, all drawn with the UI kit (js/uikit.js):
-//   the READOUT   (infoPanelPage null)   what you pressed — a follower, a clone or a creature: its live numbers, then a button to read about its kind
+//   the READOUT   (infoPanelPage null)   what you pressed — a follower or an enemy: its live numbers, then a button to read about its kind
 //   the INDEX     (infoPanelPage 'codex') four tabs of everything in the facility game, one slab per entry
 //   an ENTRY      ('e:<id>')              a description, then its numbers (read off the game's own constants, so it cannot drift)
 // A page taller than the panel is split into pages (the middle button turns them): there is no scrolling to find.
@@ -11,10 +11,9 @@
 // but the relays, and they are an entry under RULES.
 
 const INFO_CATS = [
-    { id: "allies",   label: "ALLIES",   col: "#7dffb5", blurb: "Your squad of three, the rooms the rest hold, and the clones you grow from DNA." },
-    { id: "foes",     label: "ENEMIES",  col: "#ff7766", blurb: "The arena's creatures, six kinds of them, and the alarm that sets them on you." },
+    { id: "allies",   label: "ALLIES",   col: "#7dffb5", blurb: "Your squad of three, and the rooms the rest hold." },
     { id: "elements", label: "ELEMENTS", col: "#19e6c1", blurb: "Six elements in two triangles. Each one colours a follower and decides what its attacks do." },
-    { id: "rules",    label: "RULES",    col: "#8fe3ff", blurb: "How the facility fits together: the Crystal, the relays, the target lock and your pack, what a kill pays." },
+    { id: "rules",    label: "RULES",    col: "#8fe3ff", blurb: "How the facility fits together: the Crystal, the relays, the target lock and your pack." },
 ];
 
 // What each element's follower attacks are called (the attacks themselves are js/elements.js; their names were only ever written down in the GAME INDEX, so they are written down here too). Since
@@ -38,11 +37,9 @@ function infoEntries() {
     const E = [];
     const add = (id, cat, name, col, sub, text, rows) => E.push({ id, cat, name, col, sub, text, rows: rows || [] });
     const party = typeof PARTY !== "undefined" ? PARTY : { max: 3 };
-    const spawn = typeof FP_SPAWN !== "undefined" ? FP_SPAWN : { every: 1200, start: 4, cap: 7, levels: [2, 4], species: ["ant", "beetle", "spider", "scorpion", "mantis", "moth"], scrap: { chance: 0.75, life: 3600 } };
     const relays = typeof _fp !== "undefined" && _fp && _fp.F && _fp.F.relays ? _fp.F.relays.length : 6;
     const recruitCost = typeof RECRUIT_COST !== "undefined" ? RECRUIT_COST : 30;
     const evolveAt = typeof EVOLVE_LEVEL !== "undefined" ? EVOLVE_LEVEL : 10, evolveMult = typeof EVOLVE_MULT !== "undefined" ? EVOLVE_MULT : 1.25;
-    const alarmFrames = typeof ALERT_DURATION !== "undefined" ? ALERT_DURATION : 600;
     const crystalHp = typeof crystal !== "undefined" && crystal && crystal.maxHealth ? crystal.maxHealth : 300;
     const target = typeof TARGET !== "undefined" ? TARGET : { range: 9 };
     const ammoMax = typeof PLAYER_AMMO_MAX !== "undefined" ? PLAYER_AMMO_MAX : 60, hits = typeof PLAYER_HITS !== "undefined" ? PLAYER_HITS : 3;
@@ -83,27 +80,7 @@ function infoEntries() {
         ["Two followers who fight side by side for about " + sec(typeof BOND_TICK !== "undefined" && typeof BOND_POINTS !== "undefined" ? BOND_TICK * BOND_POINTS : 1200) + " bond, one partner each. A bonded pair can breed (in the roster); that, and the hearts, is all a bond does: it gives no bonus in a fight.",
          "When the two come within " + (typeof BOND_HEARTS !== "undefined" ? BOND_HEARTS.near : 1) + " tile of each other a few hearts float up over each, and not again until they have been apart. A bond lasts through a fall: the fallen one comes back still bonded."],
         [["BREEDING", "a bonded pair can breed", "#ff9ccc"], ["HEARTS", "within " + (typeof BOND_HEARTS !== "undefined" ? BOND_HEARTS.near : 1) + " tile, " + sec(typeof BOND_HEARTS !== "undefined" ? BOND_HEARTS.frames : 90)], ["ON A FALL", "still bonded", "#9fe8c0"]]);
-    add("clones", "allies", "CLONES", "#19e6c1", "Grown in the Clone Bay from DNA",
-        ["Clones are the MUTATOR's: open the CLONE BAY (in the Experiment Lab: its glass test chamber) and grow a creature's species as your ally, for shards and the DNA splices its kind drops when you kill it (" + (typeof cloneCap === "function" ? cloneCap() : MAX_CLONES) + " at a time). A clone is far tougher than a follower, fights as its species does (its bite in two beats, its special) and follows you under the squad's orders.",
-         "The Mutator's clone does NOT come back by itself: when it falls its body stays where it fell, and a new one has to be grown. Keep it alive: pull it back (RETREAT, COME) when a fight turns.",
-         "The clone prices by species and class are in the GAME INDEX (? GAME INDEX in SETTINGS, SQUAD tab)."],
-        [["POWER", "×" + CLONE_POWER_MULT], ["HEALTH", "×" + CLONE_HEALTH_MULT], ["AT ONCE", typeof cloneCap === "function" ? cloneCap() : MAX_CLONES], ["WHO", typeof cloneWho === "function" && cloneWho() ? cloneWho() : "ANY CLASS"], ["COMES BACK", typeof cloneRule === "function" && cloneRule() && cloneRule().primary ? "NO: GROW A NEW ONE" : "after " + sec(CLONE_RESPAWN_FRAMES)]]);
-
-    // ── ENEMIES ──
-    const SP = (k) => SPECIES[k] && SPECIES[k].scout;
-    add("species", "foes", "THE CREATURES", "#ff7766", "Six kinds, in four classes",
-        ["The facility's wild things come in six kinds, each in a class of its own: a WORKER, a SCOUT, a STRIKER or a TANK, bigger and tougher down that list. Each has a level, and its stats scale with it the way your units' do.",
-         "ANTS are the weakest and simply walk up and bite. BEETLES are armoured. SCORPIONS, SPIDERS, MANTISES and MOTHS from the striker class up also strike from range: a sting, a venom shot, a foreleg lunge, a cloud of wing-dust.",
-         "Tap one to lock on to it; tap the enemy card at the bottom of the screen (or long-press the creature and pick ATTACK) to send the squad at it."],
-        Object.keys(SPECIES).filter(k => SP(k)).map(k => [typeof speciesLabel === "function" ? speciesLabel(k) : k.toUpperCase(), "scout " + SP(k).health + " HP · " + SP(k).power + " pwr", SPECIES[k].color]));
-    add("arena", "foes", "THE ARENA", "#ff9a6a", "Where the creatures live",
-        ["The arena is where the facility's creatures are. A few are there when the game opens, and every so often another comes out of the dark at a spot you cannot see, always the kind there are fewest of, so they are all different.",
-         "They potter about the arena from spot to spot, never out of it, and hunt only when provoked or when an alarm is up. One that dies drops a case of scrap metal where it fell, which the Armory's terminal turns into ammunition."],
-        [["AT THE START", spawn.start], ["ANOTHER", "every " + sec(spawn.every)], ["AT MOST", spawn.cap + " alive at once"], ["LEVELS", spawn.levels.join(" to ")], ["SCRAP", Math.round(spawn.scrap.chance * 100) + "% drop, lies " + sec(spawn.scrap.life)]]);
-    add("alarm", "foes", "THE ALARM", UI_RED, "The triangle at the top right",
-        ["An alarm is the state of a fight. While one is up the creatures it reached hunt instead of pottering about, and the red triangle shows beside the room tag. A PROXIMITY ALARM wakes the creatures near whatever raised it; a FACILITY BREACH wakes every creature there is.",
-         "An alarm fades " + sec(alarmFrames) + " after the last thing that fed it, and a creature nobody is fighting goes back to its round."],
-        [["LASTS", sec(alarmFrames) + " after the last trigger"], ["PROXIMITY", "creatures within 6 tiles"], ["BREACH", "every creature", UI_RED]]);
+    // (CLONES, and the ENEMIES: THE CREATURES, THE ARENA and THE ALARM, went with the creatures and the clones on 2026-12-11: the owner, "Bugs and clones are gone in this new game")
 
     // ── ELEMENTS ──
     const mult = (a, d) => typeof getElementMultiplier === "function" ? getElementMultiplier(a, d) : 1;
@@ -150,8 +127,8 @@ function infoEntries() {
 
     // ── RULES ──
     add("crystal", "rules", "THE CRYSTAL", "#2bff9b", "Home, and the end if it falls",
-        ["The Crystal stands in the Crystal Chamber: it is where you start, where recruits come out and where a fallen follower or clone comes back. It mends slowly on its own.",
-         "The creatures hunt it when an alarm is up. If it is destroyed the game is over: the card says so, with the shards you had, and NEW GAME starts the facility again (SETTINGS on the dock does the same)."],
+        ["The Crystal stands in the Crystal Chamber: it is where you start, where recruits come out and where a fallen follower comes back. It mends slowly on its own.",
+         "If it is destroyed the game is over: the card says so, with the shards you had, and NEW GAME starts the facility again (SETTINGS on the dock does the same)."],
         [["HEALTH", crystalHp + " HP", "#7dffb5"], ["LOST", "game over", UI_RED]]);
     add("relays", "rules", "THE BLACKOUT & THE JUNCTION", "#ffe733", "One repair powers the facility",
         ["The facility starts in a blackout: every room dark, your monitor lamp and the emergency lights the only light. Its power runs through " + relays + " relay nodes, small boxes on the walls, and every one is dead because the MAIN POWER JUNCTION in the server room is broken: its module is missing.",
@@ -165,13 +142,9 @@ function infoEntries() {
         ["Press I (or PACK on the dock) for your pack: everything you carry, in tabs, with an INSPECT page and USE for each item. Supply cases glow in the dark; walk over one to take what is in it. Any class may carry another class's gear, but only the right class may use it.",
          "When the tutorial is finished you choose a class, and its cases arrive in the facility. Each class has a station in the rooms it works in, and earns a perk there."],
         (typeof CLASSES !== "undefined" && typeof CLASS_ORDER !== "undefined" ? CLASS_ORDER.map(k => [CLASSES[k].name, CLASSES[k].tagline, CLASSES[k].colour]) : []));
-    add("kills", "rules", "WHAT A KILL PAYS", UI_GOLD, "Shards, DNA and scrap",
-        ["A creature you kill pays its worth in shards on the spot (◆ n floats over it): the shards are what recruits and clones cost. It drops DNA splices of its kind and class for the Clone Bay, and in the arena a case of scrap metal where it fell. A nymph is worth nothing.",
-         "Your followers and clones take the kill's XP too (the killer the most, the units near it the rest), which is how they level and evolve."],
-        [["SHARDS", "its worth, on the spot", UI_GOLD], ["DNA", "a splice or more, by class", "#0f8"], ["SCRAP", "a case that lies " + sec(spawn.scrap.life)]]);
     add("surge", "rules", "YOUR ULTIMATE", UI_GOLD, "The bar under your health",
         ["The bar under your health is your own ultimate, and it is siphoned from the followers near you: anything within " + (typeof SIPHON_RANGE !== "undefined" ? SIPHON_RANGE : 6) + " tiles sends a wisp of static across every couple of seconds, so the more of them are with you the faster it fills. With none in reach it reads NO SQUAD IN RANGE. The ⌁ switch at its end turns the siphon off.",
-         "Tap the bar when it is full for an ARMY SURGE: every follower and clone healed, its will refilled, its own ultimate charged, and more damage for a while."],
+         "Tap the bar when it is full for an ARMY SURGE: every follower healed, its will refilled, its own ultimate charged, and more damage for a while."],
         [["SIPHON", "followers within " + (typeof SIPHON_RANGE !== "undefined" ? SIPHON_RANGE : 6) + " tiles"], ["SURGE", "×" + (typeof ARMY_SURGE_POWER !== "undefined" ? ARMY_SURGE_POWER : 1.6) + " damage for " + sec(typeof ARMY_SURGE_FRAMES !== "undefined" ? ARMY_SURGE_FRAMES : 600), UI_GOLD]]);
 
     return E;
@@ -182,8 +155,7 @@ function infoEntry(id) { return infoEntries().find(e => e.id === id) || null; }
 // What a pressed thing is: the entry that describes its kind.
 function infoEntryForSubject(sub) {
     sub = sub || {};
-    if (sub.follower) return sub.follower.isClone ? "clones" : "squad";
-    if (sub.enemy) return "species";
+    if (sub.follower) return "squad";
     return null;
 }
 
@@ -217,10 +189,10 @@ function _ipReadout(chars) {
     const S = infoPanelSubject || {}, tile = infoPanelTarget;
     const out = [], P = (a, b, c) => out.push({ k: "pair", a, b: String(b), c });
     let title = "NOTHING HERE", col = UI_TEAL;
-    const f = S.follower || (!S.enemy && tile ? [...followers, ...actors.filter(a => a.isClone)].filter(a => !a.dead && Math.hypot(a.x - tile.x, a.y - tile.y) < 3)[0] : null);
+    const f = S.follower || (!S.enemy && tile ? followers.filter(a => !a.dead && Math.hypot(a.x - tile.x, a.y - tile.y) < 3)[0] : null);
     if (f) {
         const el = ELEMENTS.find(e => e.id === f.element);
-        title = (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : (f.speciesName ? (typeof speciesLabel === "function" ? speciesLabel(f.speciesName) : String(f.speciesName || "").toUpperCase()) : "UNIT")); col = el ? el.color : UI_TEAL;
+        title = (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "UNIT"); col = el ? el.color : UI_TEAL;
         const lv = f.level, xpNext = Number.isFinite(lv) && lv < LEVEL_CAP ? Math.max(0, Math.ceil(xpForLevel(lv + 1) - (f.xp || 0))) : 0;
         if (Number.isFinite(lv)) P("LEVEL", lv + (lv < LEVEL_CAP ? "  ·  " + xpNext + " XP TO NEXT" : "  ·  MAX"), UI_GOLD);
         { const xpp = typeof xpProgress === "function" ? xpProgress(f) : null; if (xpp && xpp.evo) P("EVOLVES", xpEvoText(xpp).replace(/^EVOLVES /, ""), "#9ca8ff"); else if (f.evolved) P("EVOLVED", "YES", "#9ca8ff"); }   // (js/levels.js xpProgress)
@@ -242,7 +214,7 @@ function _ipReadout(chars) {
         P("HP", Math.ceil(e.health) + " / " + e.maxHealth, "#ff8a7a");
         P("POWER", (e.power || 0).toFixed(0));
         P("SPEED", ((e.moveSpeed || 0) * 1000).toFixed(1) + "‰");
-    } else out.push({ k: "text", t: "Nothing you can read about is here. Long-press a follower, a clone or a creature, or open the INDEX.", c: "#8aa0c8" });
+    } else out.push({ k: "text", t: "Nothing you can read about is here. Long-press a follower, or open the INDEX.", c: "#8aa0c8" });
     const eid = infoEntryForSubject({ follower: f, enemy: S.enemy });
     out.push({ k: "gap" });
     if (eid) { const e = infoEntry(eid); if (e) out.push({ k: "nav", t: "ABOUT: " + e.name, sub: e.sub, c: e.col, page: "e:" + eid }); }

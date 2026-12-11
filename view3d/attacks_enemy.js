@@ -48,7 +48,7 @@ function view3dEnemyForms(K) {
   const mine = f => !!f.isClone || f.team === 'green';
   K.enemyKid = f => f && !f.isNymph && f.speciesName === 'ant' && CLASSES[f.className] && GM.bugStyle(f) === 'ant' ? (mine(f) ? 'clone_ant_' : 'ant_') + f.className : null;
   const foeOf = a => !!a && !a.dead && !(a.health <= 0) && a.team === 'green' && !a._swallowedBy;   // (one of yours: what an enemy's bite and specials hurt)
-  const preyOf = a => !!a && !a.dead && !(a.health <= 0) && a.team !== 'green' && !a.isClone && !a._swallowedBy && GM.isCreature(a);   // (a creature: what your clone's bite and specials hurt)
+  const preyOf = a => !!a && !a.dead && !(a.health <= 0) && a.team !== 'green' && !a._swallowedBy && GM.isCreature(a);   // (a creature: what your clone's bite and specials hurt)
   const hurts = (f, a) => mine(f) ? preyOf(a) : foeOf(a);
 
   // ── THE BODIES: an ant's measures (its front, its back, its height: from its poses' shapes, once), its forward way, the point of its jaws ──

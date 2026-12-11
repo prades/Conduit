@@ -21,7 +21,7 @@ const CONVERT = { from: "toxic", to: "blossom", room: "sewers", arm: 180, col: "
     forms: { brawler: "SUNDEW", sniper: "THORNWHIP", camper: "STONEPETAL" } };   // (the class's BLOOM form: docs/CONVERSION.md §2; STONEPETAL was THE CORAL CRAB until build 2026-11-08n)
 
 function convertReady() { if (typeof OLD_SEWERS_ON !== "undefined" && !OLD_SEWERS_ON) return true; const Q = typeof questState === "function" ? questState("purify") : null; return !!(Q && Q.installedAt && Q.purifiedAt); }   /* (open from the start since THE UNDERGROUND: js/quests.js purifyOpen) */   // (installed, and its cycle run: the water clean; until then the quest says the module is running)
-function _cvOurs(f) { return !!f && !f.dead && f.isFollower === true && !f.isClone && f.team === "green"; }
+function _cvOurs(f) { return !!f && !f.dead && f.isFollower === true && f.team === "green"; }
 // the toxic followers there: in the squad (it comes with you), or holding the Sewers
 function convertHere() {
     if (typeof followers === "undefined") return [];

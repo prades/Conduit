@@ -37,7 +37,7 @@ function serumSplash(x, y) {
 // the allies a pool heals: your followers and clones, alive, standing in it
 function serumAllies(z) {
     const out = [], R2 = SERUM.splash.radius * SERUM.splash.radius; if (typeof actors === "undefined") return out;
-    for (const a of actors) { if (!a || a.dead || a.team !== "green" || !(a.isFollower || a.isClone) || a.returningToCrystal) continue; const dx = a.x - z.x, dy = a.y - z.y; if (dx * dx + dy * dy <= R2) out.push(a); }
+    for (const a of actors) { if (!a || a.dead || a.team !== "green" || !a.isFollower || a.returningToCrystal) continue; const dx = a.x - z.x, dy = a.y - z.y; if (dx * dx + dy * dy <= R2) out.push(a); }
     return out;
 }
 // the pack's USE (js/inventory.js): splash it (a consumable is used up only when it works)

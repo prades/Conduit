@@ -605,7 +605,7 @@ function cardArtClassOfRole(role) { return CARD_ART.roles[role] || null; }
 // a species' colour (a species card's frame, texture, crystal and kind line), or null
 function cardArtSpeciesColour(sp) { return CARD_ART.species[sp] || null; }
 // a follower's species, for its look: an evolved form's (js/cards.js equipSubclassOf); null for an egg, a retired form (which has none) or a clone
-function cardArtSpeciesOf(f) { const s = f && !f.isClone && typeof equipSubclassOf === "function" ? equipSubclassOf(f) : null; return s && CARD_ART.species[s] ? s : null; }
+function cardArtSpeciesOf(f) { const s = f && typeof equipSubclassOf === "function" ? equipSubclassOf(f) : null; return s && CARD_ART.species[s] ? s : null; }
 // the class that gives an equip card's face its texture: "" for a card with none (a Player card)
 function cardArtFaceClass(c) {
     if (!c) return "";
@@ -614,7 +614,7 @@ function cardArtFaceClass(c) {
 }
 // the class that gives a follower its backdrop: "" for a clone or anything not a follower with an element and a role; an evolved form of a species has its species' layer too (cat-f-<el>-<class>-<species>)
 function cardArtUnitClass(f) {
-    if (!f || f.isClone || f.isFollower !== true) return "";
+    if (!f || f.isFollower !== true) return "";
     const el = CARD_ART_ELEMENTS.indexOf(f.element) >= 0 ? f.element : null, cls = cardArtClassOfRole(f.role);
     if (!el || !cls) return "";
     const sp = cardArtSpeciesOf(f);

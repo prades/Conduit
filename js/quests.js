@@ -95,7 +95,7 @@ const QUEST_STEPS = {
 function _questBossName() { const E = typeof bossEnc === "function" ? bossEnc(QUEST_PURIFY.boss) : null; return E && E.name || "THE BOSS"; }
 // a toxic ant of the Sewers' brood has died (js/drops.js onPredatorDeath): counted toward Side Quest's appearance (js/sidequest.js sqUnlocked); never the queen, never a thinned straggler (those die without a death)
 function questAntKilled(p) {
-    if (!p || !p.sewerBrood || p.bossId || p.team === "green" || p.isClone) return false;
+    if (!p || !p.sewerBrood || p.bossId || p.team === "green") return false;
     const Q = questState("purify"); Q.antKills = (Q.antKills || 0) + 1; return true;
 }
 function questStepIndex(id) { const Q = questState(id), S = QUEST_STEPS[id] || []; for (let i = 0; i < S.length; i++) if (!S[i].done(Q)) return i; return S.length; }
@@ -145,7 +145,7 @@ function questWaterClean() { const Q = typeof _fp !== "undefined" && _fp && _fp.
 
 // ── a kill in the Sewers (js/drops.js onPredatorDeath): a toxic ant of the brood drops an ANT SAMPLE while the bench still wants them (what is held and what lies on the floor count) ──
 function questDropFor(p) {
-    if (typeof _fp === "undefined" || !_fp || !_fp.items || !p || !p.sewerBrood || p.team === "green" || p.isClone || typeof _fpPickupItem !== "function") return null;
+    if (typeof _fp === "undefined" || !_fp || !_fp.items || !p || !p.sewerBrood || p.team === "green" || typeof _fpPickupItem !== "function") return null;
     const Q = questState("purify"), P = QUEST_PURIFY; if (Q.turnedInAt) return null;
     const pending = _fp.items.filter(i => i.fp === "pickup" && i.questSample && !i.taken).length;
     if (_questInv("toxic_sample") + pending >= P.samples) return null;

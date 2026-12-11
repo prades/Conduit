@@ -1,30 +1,8 @@
 // ─────────────────────────────────────────────────────────
-//  WHAT A KILL LEAVES, AND THE FLOATING TEXTS
+//  THE FLOATING TEXTS
 // ─────────────────────────────────────────────────────────
-// A creature you kill PAYS ITS WORTH IN CRYSTALS on the spot (ASKED, when the work crew and the charged mass went with the old strip game: "kills pay directly"): its class's shardDrop
-// (js/species.js), said over it as "◆ n". It drops its DNA splices for the Clone Bay (js/clone.js addDNA, under "species_class"), and in the arena a case of SCRAP METAL where it fell
-// (js/facilityspawn.js facilityScrapDrop), which the Armory's terminal turns into ammunition. A nymph is worth nothing (REPORTED, long ago: "make nymphs not grant any points").
-function onPredatorDeath(predator) {
-    if (predator && predator.noReward) return;   // a test boss and her brood (the Ant Nest's: js/bosses.js) pay nothing
-    if (typeof facilityScrapDrop === "function") facilityScrapDrop(predator);
-    if (typeof playerKitDrop === "function") playerKitDrop(predator);   // sometimes a repair kit (js/playercombat.js)
-    if (typeof questDropFor === "function") questDropFor(predator);   // a toxic ant of the Sewers: an ANT SAMPLE while the analysis bench wants them (js/quests.js)
-    if (typeof questAntKilled === "function") questAntKilled(predator);   // and it is counted (Side Quest's appearance needed about ten of them until build 2026-11-09tt: js/quests.js)
-    if (typeof questTrioKilled === "function") questTrioKilled(predator);   // one of the purification's three toxic ants: the third, and the queen comes out (js/quests.js)
-    const px = isoSX(predator.x, predator.y) + canvas.width / 2;
-    const py = isoSY(predator.x, predator.y) + canvas.height / 2;
-    if (!isNymph(predator)) {
-        const worth = Math.max(1, Math.round(predator.shardDrop || 5));
-        shardCount += worth;
-        floatingTexts.push({ x: px, y: py - 60, text: "◆ " + worth, color: "#ffee33", life: 90, vy: -0.8 });
-    }
-    // DNA: a nymph's is an ant scout's, whatever species it was, so the first kills feed the ant clones
-    const speciesName = isNymph(predator) ? "ant" : (predator.speciesName || "ant");
-    const className = isNymph(predator) ? "scout" : (predator.className || "scout");
-    const drops = predator.dnaDrops || 1;
-    if (typeof addDNA === "function") addDNA(speciesName + "_" + className, drops);
-    floatingTexts.push({ x: px + 20, y: py - 40, text: "DNA: " + (typeof speciesLabel === "function" ? speciesLabel(speciesName) : String(speciesName || "").toUpperCase()) + " x" + drops, color: "#0f8", life: 90, vy: -0.6 });
-}
+// (WHAT A KILL LEFT, onPredatorDeath: a creature you killed paid its worth in crystals on the spot, its DNA splices for the Clone Bay, a case of scrap in the arena, sometimes a repair kit, and in the old
+//  Sewers an ant sample. It went with the creatures and the clones on 2026-12-11: the owner, "Bugs and clones are gone in this new game. No predators".)
 
 // ─────────────────────────────────────────────────────────
 //  FLOATING TEXT SYSTEM (floatingTexts is declared in js/config.js)

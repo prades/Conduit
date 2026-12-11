@@ -1,25 +1,15 @@
 // ─────────────────────────────────────────────────────────
-//  COMBAT READABILITY (docs/COMBAT.md): the knobs, the hit's record, the bite's telegraph
+//  COMBAT READABILITY (docs/COMBAT.md): the knobs, the hit's record
 // ─────────────────────────────────────────────────────────
 // ASKED: "Combat must be more readable [...] Make it clear to the player which enemy is attacking, when an attack is about to land, when damage is dealt, how much damage was dealt, how much health remains,
 // when a unit is defeated." The audit (docs/COMBAT.md §1) found no double hits and no bug: a bite landed every 45 frames with no warning, on every unit in reach, for up to 45% of a unit's health, so a
 // squad melted in two seconds. These are the rules that make a fight legible; none of the numbers is final.
 const COMBAT = {
-    bite: { windup: 18, cooldown: 45, reach: 1.5, splash: false },   // a creature's bite REARS BACK for `windup` frames (the telegraph), lands on its target (or on everyone in reach with `splash`), then rests `cooldown`
-    hitCap: 0.34,                                                    // the most of a follower's or clone's max health one hit may take (it was 0.45)
+    bite: { windup: 18, cooldown: 45, reach: 1.5, splash: false },   // a bite REARED BACK for `windup` frames, landed, then rested `cooldown` (the creatures' bite, gone with them on 2026-12-11; `reach` is still a blow's next-to-it reach in a card battle)
+    hitCap: 0.34,                                                    // the most of a follower's max health one hit may take (it was 0.45)
     numbers: { ally: true, heal: true },                             // damage numbers over your own units ("−n", red) and healing ("+n", green); an enemy's numbers were always there
     lagBar: 36,                                                      // a health bar keeps a pale segment of the health just lost, draining over this many frames
     defeatText: 0,                                                   // "DEFEATED" over a unit that falls, for this long (0: none). Taken out (the owner, 2026-11-11: "We're removing the defeated text"; build 2026-11-11g): it was 90
-    // WHOM A CREATURE GOES FOR (js/predator.js predatorPickPrey; ASKED: "make them target you if you are weak especially. They should target weak targets and the player has a health bar too. They should also
-    // target you if you attack them."). Every `every` frames a creature looks at your followers, your clones and YOU. It goes for (in sight, but the one that hit it is known through walls):
-    //   - the one that hit it last (or touched it), from up to `revenge` tiles: it turns on whoever attacks it, the player too
-    //   - in a fight (an alarm up, or provoked): anything within `close` tiles (in its way), and anything WEAK within `sense` tiles: down to `weakAt` of its health or less (the player: of its three hits)
-    //   - calm (no alarm, not provoked): only what is down to `calmWeakAt` or less within `notice` tiles (the player: one hit left), or what hits or touches it
-    // Of those it takes the best by its score: `near` (1 beside it, 0 at `sense` tiles) + `weak` × the share of its health lost (the PLAYER's share of its hits lost counts `weakPlayer` times: a weak player
-    // is the first choice) + `attacker` if it hit it last + `keep` if it is after it already (it does not flit between two). With none of those it does what it did: the Crystal in a fight, its round when calm.
-    // It CHASES what it picked (by the route round the walls) until it is in reach and bites it in the bite's two beats, or until it is more than `leash` tiles off (then it lets it go, and calms down if no alarm
-    // is up).
-    prey: { every: 12, close: 2.5, sense: 6, weakAt: 0.5, notice: 3, calmWeakAt: 0.34, revenge: 12, leash: 13, near: 1, weak: 1.2, weakPlayer: 2, attacker: 1, keep: 0.35 },
 };
 // A hit landed: remember the health it was taken from, so the bar can show the hit's size as a pale segment (applyDamage calls it with the health before the hit).
 function noteHit(t, before) {
@@ -44,31 +34,6 @@ function healUnit(t, amount, source) {
     if (got >= 0.5 && COMBAT.numbers.heal && typeof floatingTexts !== "undefined") { floatingTexts.push({ world: true, x: t.x, y: t.y, text: "+" + Math.round(got), color: "#7dff9a", size: 13, life: 40, vy: -0.035 }); if (typeof battleWordTag === "function") battleWordTag(floatingTexts[floatingTexts.length - 1], t); }   // (a follower's, in a fight, flies out of its card too: js/battleview.js)
     return got;
 }
-// THE TELEGRAPH, over the scene: every creature rearing back to bite wears a ring that closes as the bite comes, a chevron on it pointing at the unit it is biting, and the word BITE.
-function drawBiteTelegraphs() {
-    if (typeof ctx === "undefined" || typeof actors === "undefined" || typeof Predator === "undefined") return;
-    const W = canvas.width / 2, H = canvas.height / 2;
-    const scr = (x, y) => [isoSX(x, y) + W, isoSY(x, y) + H + TILE_H - (typeof facilityLiftRel === "function" ? facilityLiftRel(x, y) : 0)];
-    let drew = false;
-    for (const a of actors) {
-        if (!a || a.dead || !(a.attackWindup > 0) || !(a instanceof Predator)) continue;
-        if (!drew) { drew = true; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.lineCap = "round"; ctx.lineJoin = "round"; }
-        const k = Math.max(0, Math.min(1, 1 - a.attackWindup / COMBAT.bite.windup)), [sx, sy] = scr(a.x, a.y), y0 = sy - 146, col = a.team === "green" || a.isClone ? "#19e6c1" : "#ff4a3a";
-        const t = a.biteTarget, tp = t && Number.isFinite(t.x) ? scr(t.x, t.y) : null, ang = tp ? Math.atan2(tp[1] - sy, tp[0] - sx) : Math.PI / 2, r = 13 + 9 * k;
-        ctx.globalAlpha = 0.55 + 0.45 * k; ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.arc(sx, y0, r, 0, Math.PI * 2); ctx.stroke();                                  // the ring, over its plate
-        ctx.globalAlpha = 0.2 + 0.45 * k; ctx.beginPath(); ctx.arc(sx, y0, r * k, 0, Math.PI * 2); ctx.fill();  // filling as the bite comes
-        const cx = sx + Math.cos(ang) * (r + 10), cy = y0 + Math.sin(ang) * (r + 10);                          // the chevron on the ring, toward the target
-        ctx.globalAlpha = 0.95; ctx.beginPath(); ctx.moveTo(cx + Math.cos(ang) * 9, cy + Math.sin(ang) * 9); ctx.lineTo(cx + Math.cos(ang + 2.4) * 8, cy + Math.sin(ang + 2.4) * 8); ctx.lineTo(cx + Math.cos(ang - 2.4) * 8, cy + Math.sin(ang - 2.4) * 8); ctx.closePath(); ctx.fill();
-        if (typeof cachedText === "function") cachedText("BITE", "bold 10px monospace", col, sx, y0 - r - 6);
-        if (tp && t !== crystal) {   // and over the unit it is biting: a mark that drops as the bite comes, so the one in danger is read at a glance
-            const my = tp[1] - 150 + 16 * k; ctx.globalAlpha = 0.5 + 0.5 * k; ctx.beginPath(); ctx.moveTo(tp[0], my + 10); ctx.lineTo(tp[0] - 8, my - 4); ctx.lineTo(tp[0] + 8, my - 4); ctx.closePath(); ctx.fill();
-            ctx.globalAlpha = 0.35 + 0.25 * k; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sx, y0 + r + 4); ctx.lineTo(tp[0], my + 14); ctx.stroke();   // a thread from the ring to the mark
-        }
-    }
-    if (drew) ctx.restore();
-}
-
 // ─────────────────────────────────────────────────────────
 //  STATUS EFFECT UPDATES (burn, freeze, slow, disorient etc)
 // ─────────────────────────────────────────────────────────
@@ -173,7 +138,7 @@ function primaryStatusOdds(f, battle) {
 function primaryStatusOf(f) { const id = typeof dmgFormId === "function" ? dmgFormId(f) : (f && f.evolved); return id ? (PRIMARY_STATUS[id] || null) : null; }
 function primaryStatusOnHit(src, t, rnd) {   // called by applyDamage for a hit of `which` "main" from a follower of yours that landed (rnd: a draw, for tests); or of a robot's form on one of yours
     const rival = typeof isRivalFollower === "function" && isRivalFollower(src);   // (A ROBOT'S FORM, js/circuit.js: its status on one of yours, where the status's own function lets it take on a follower)
-    if (!src || !src.isFollower || !(src.team === "green" || rival) || !t || t.dead || !(t.health > 0) || (rival ? t.team !== "green" : t.team === "green") || t.isClone) return null;
+    if (!src || !src.isFollower || !(src.team === "green" || rival) || !t || t.dead || !(t.health > 0) || (rival ? t.team !== "green" : t.team === "green")) return null;
     const kind = primaryStatusOf(src); if (!kind) return null;
     { const odds = primaryStatusOdds(src) - (rival && typeof cubeFoeRollCut === "function" ? cubeFoeRollCut(src) : 0); if (((rnd || Math.random)()) >= odds) return null; }   // (HOUSE EDGE, the Gambler's option: a robot's form's roll less likely this round, js/cubeoptions.js)
     const fx = PRIMARY_STATUS_FX[kind], boss = !!(t.bossId || t.bossName || t.isBoss); let fresh = false;
@@ -187,19 +152,17 @@ function primaryStatusOnHit(src, t, rnd) {   // called by applyDamage for a hit 
     if (fresh && typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: t.x, y: t.y, text: fx.text, color: fx.col, life: 40, vy: -0.05, size: 10 });
     return kind;
 }
-// POISON ON A FOLLOWER (the owner, 2026-11-09: the three toxic ants of the purification's ambush, js/quests.js, "have poison effects": "Damage over time", on "Only followers"): a follower bitten by a creature that
-// `poisonsFollowers` loses `perTick` health every DOT_TICK frames for FOLLOWER_POISON.frames (ticked with the burn, below). A new bite refreshes it, never stacks it: the longer time and the stronger tick win.
+// POISON ON A FOLLOWER (the owner, 2026-11-09, of the toxic ants that are gone since 2026-12-11: "Damage over time", on "Only followers"; a robot's form's poison on yours since): a poisoned follower
+// loses `perTick` health every DOT_TICK frames for FOLLOWER_POISON.frames (ticked with the burn, below). A new one refreshes it, never stacks it: the longer time and the stronger tick win.
 // The numbers are the agent's, provisional: three seconds, nine ticks of 0.06 × the biter's power (about half its power in all, on top of the bite).
 const FOLLOWER_POISON = { frames: 180, perTick: 0.06, col: "#8cff5a" };
 function applyFollowerPoison(t, perTick, frames) {
-    if (!t || t.dead || !t.isFollower || t.team !== "green" || t.isClone || !(frames > 0) || !(perTick > 0)) return false;
+    if (!t || t.dead || !t.isFollower || t.team !== "green" || !(frames > 0) || !(perTick > 0)) return false;
     const fresh = !(t.poisoned > 0);
     t.poisonDamage = fresh ? perTick : Math.max(t.poisonDamage || 0, perTick);
     t.poisoned = Math.max(t.poisoned || 0, frames);
     return fresh;
 }
-// a hit from `src` has landed on `t` (its health was h0 before: js/predator.js bite, js/abilities.js _abHurt): a poisoner's poisons a follower it hurt
-function poisonOnHit(src, t, h0) { if (src && src.poisonsFollowers && t && t.isFollower && !t.dead && (t.health || 0) < h0) applyFollowerPoison(t, (src.power || 0) * FOLLOWER_POISON.perTick, FOLLOWER_POISON.frames); }
 // the mark over a poisoned follower (js/game.js, with the sleepers' z's): green bubbles rising over its head, on the left (the z's are on the right: js/potion.js), each ringed dark so it reads on a pale floor
 function drawFollowerPoisonMarks() {
     if (typeof ctx === "undefined" || typeof canvas === "undefined" || !canvas || typeof player === "undefined" || typeof followers === "undefined") return;
@@ -214,7 +177,7 @@ function drawFollowerPoisonMarks() {
 }
 // WEAKNESS (the toxic cards' poison: no damage, it only makes the creature weak): its bite lands for `factor` of its power (0.6: the smoke bomb's, js/elements.js) for `frames`. The stronger weakness it has is kept.
 function applyWeaken(t, frames, factor) {
-    if (!t || t.dead || t.isClone || t.team === "green" || !(frames > 0)) return false;
+    if (!t || t.dead || t.team === "green" || !(frames > 0)) return false;
     if (typeof cardBattleStatusOk === "function" && !cardBattleStatusOk(t)) return false;   // (a card's turn in a battle: none on an enemy of it off the card's shape, js/cardbattle.js)
     const fresh = !(t.toxicWeakened > 0), f = factor > 0 && factor < 1 ? factor : 0.6;
     t.toxicWeakenFactor = fresh ? f : Math.min(t.toxicWeakenFactor || 1, f);
@@ -224,9 +187,9 @@ function applyWeaken(t, frames, factor) {
 }
 // STUN (the Frost Maw's and the Manta's moves): it cannot move, bite or use an ability until the timer is out (js/predator.js update), and a bite it was winding up is cut short, as the Technomancer's arc cuts one (js/technomancer.js).
 // Creatures, and a follower of yours (the owner, 2026-12-04, of a robot's form's stun, docs/FACILITY-CIRCUIT.md R3: "you should lose a turn whenever you get stunned"): in a card battle it loses its next turn
-// (js/cardbattle.js _cbWaitBeat); out of one a follower honours no stun, as before. Not a clone, not you.
+// (js/cardbattle.js _cbWaitBeat); out of one a follower honours no stun, as before. Not you.
 function applyStun(t, frames) {
-    if (!t || t.dead || t.isClone || (t.team === "green" && t.isFollower !== true) || (typeof player !== "undefined" && t === player) || !(frames > 0)) return false;
+    if (!t || t.dead || (t.team === "green" && t.isFollower !== true) || (typeof player !== "undefined" && t === player) || !(frames > 0)) return false;
     if (typeof cardBattleStatusOk === "function" && !cardBattleStatusOk(t)) return false;   // (a card's turn in a battle: none on an enemy of it off the card's shape, js/cardbattle.js)
     const fresh = !(t.stunned > 0);
     t.stunned = Math.max(t.stunned || 0, frames);
@@ -236,7 +199,7 @@ function applyStun(t, frames) {
 }
 // GLITCH (the electric cards' Static Lock): every wind-up it tries fails (the rear-back before a bite, an ability's charge-up: js/predator.js _biteTick, js/abilities.js abilityTick) until the timer is out; it can still walk. Creatures only.
 function applyGlitch(t, frames) {
-    if (!t || t.dead || t.isClone || t.team === "green" || !(frames > 0)) return false;
+    if (!t || t.dead || t.team === "green" || !(frames > 0)) return false;
     if (typeof cardBattleStatusOk === "function" && !cardBattleStatusOk(t)) return false;   // (a card's turn in a battle: none on an enemy of it off the card's shape, js/cardbattle.js)
     const fresh = !(t.glitched > 0);
     t.glitched = Math.max(t.glitched || 0, frames);
@@ -255,40 +218,12 @@ function applySleep(t, frames) {
     if (typeof cardBattleStatusOk === "function" && !cardBattleStatusOk(t)) return false;   // (a card's turn in a battle: none on an enemy of it off the card's shape, js/cardbattle.js)
     if (typeof player !== "undefined" && t === player) return false;   // (never you)
     t.asleep = Math.max(t.asleep || 0, frames);
-    if (typeof Predator !== "undefined" && t instanceof Predator && t.team !== "green") t.stunned = Math.max(t.stunned || 0, frames);
     if (t.attackWindup > 0) { t.attackWindup = 0; t.biteTarget = null; t.attackAnim = 0; }
     t.attackCooldown = Math.max(t.attackCooldown || 0, frames);
     if (t.abilityPhase === "winding" || t.abilityPhase === "active") {
-        if (t.abilityPhase === "active" && t.abilityDef && typeof _abEndActive === "function") { try { _abEndActive(t, t.abilityDef); } catch (e) { /* (an ability's end that needs the world: the sleep still holds) */ } }
         t.abilityPhase = "charging"; t.abilityCharge = 0; t.abilityTimer = 0; t.abilityHits = 0;
     }
-    if (t.bossId && typeof bossOnSleep === "function") bossOnSleep(t);
     return true;
-}
-// POISON ON THE PLAYER (the archive, 2026-10-31: "Toxic Nymphs may poison the player, but the poison should wear off quickly (a couple of seconds or less)"; the Toxic Queen's brood, js/bosses.js, js/predator.js bite):
-// the game's poison is a weakness (applyWeaken above, the toxic cards'), so yours is too: for PLAYER_POISON.frames your own hits land for (1 − cut) of their damage (js/helpers.js applyDamage, a hit whose source is you).
-// Retreat a moment and it is gone. The player had no status at all; this is the first. PROVISIONAL numbers: the archive gives "a couple of seconds or less" and no strength.
-const PLAYER_POISON = { frames: 120, cut: 0.4 };
-function playerPoison(frames) {
-    if (typeof player === "undefined" || !player) return false;
-    const f = typeof frame !== "undefined" ? frame : 0, fresh = !(player.poisonUntil > f);
-    player.poisonUntil = Math.max(player.poisonUntil || 0, f + (frames > 0 ? frames : PLAYER_POISON.frames));
-    if (fresh && typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas) floatingTexts.push({ x: canvas.width / 2 + 2, y: canvas.height / 2 - 92, text: "POISONED · YOU HIT WEAKER FOR A MOMENT — BACK OFF", color: "#8cff5a", life: 90, vy: -0.05, size: 11 });
-    return fresh;
-}
-function playerPoisoned() { return typeof player !== "undefined" && !!player && player.poisonUntil > (typeof frame !== "undefined" ? frame : 0); }
-function playerPoisonLeft() { return playerPoisoned() ? player.poisonUntil - (typeof frame !== "undefined" ? frame : 0) : 0; }
-// the POISONED pill beside the ammunition (js/targeting.js _tgAmmoIcon): the seconds left. x: its left edge, y: its middle
-function drawPoisonChip(x, y, alpha) {
-    if (!playerPoisoned() || typeof ctx === "undefined") return 0;
-    const left = Math.ceil(playerPoisonLeft() / 60), txt = "POISONED " + left + " S", hh = 22, col = "#8cff5a", f = typeof frame !== "undefined" ? frame : 0;
-    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = (alpha || 1) * (0.75 + 0.25 * Math.sin(f * 0.25)); ctx.font = typeof uiMono === "function" ? uiMono(13) : "bold 13px monospace";
-    const w = 24 + ctx.measureText(txt).width;
-    ctx.fillStyle = "rgba(10,24,8,0.7)"; ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y - hh / 2, w, hh, 11); else ctx.rect(x, y - hh / 2, w, hh); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x + 11, y - 7); ctx.lineTo(x + 16, y + 5); ctx.lineTo(x + 6, y + 5); ctx.closePath(); ctx.fill();   // a drop
-    ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText(txt, x + 20, y + 1);
-    ctx.restore();
-    return w + 8;
 }
 // KNOCKBACK: a push away from `from`, as the Core bash's (a velocity that decays by itself, each frame, below; the facility's walls stop it). A second push replaces the first: it does not add to it.
 function applyKnockback(t, from, push) {

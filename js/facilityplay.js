@@ -305,7 +305,6 @@ function _fpGoals(a) {
 }
 function facilityReroute(a, px, py) {
     if (!_fp || !a || a.dead) return;
-    if (a.team !== "green" && typeof Predator !== "undefined" && a instanceof Predator && (a.state === "wander" || a.state === "hunt")) return;   // (a wandering or hunting creature walks the route by itself, js/predator.js: its goal is its own, not the player or the Crystal)
     const dx = a.x - px, dy = a.y - py, d = Math.hypot(dx, dy);
     if (d < 1e-4 || d > 1.5) return;
     // The goal the step points at best. A step that points straight at a goal (within 28 degrees) with a wall in between is rerouted. A step that runs into a wall is a unit pushing at a goal it cannot walk
@@ -432,8 +431,7 @@ function facilityEnemyNear() {
     if (typeof actors === "undefined" || typeof player === "undefined") return null;
     let best = null, bd = Infinity;
     for (const a of actors) {
-        if (!a || a.dead || a === player || a.team === "green" || a.isClone || a.isFollower || !Number.isFinite(a.x)) continue;
-        if (a.bossAsleep || a.bossCalm || (typeof spiderLurking === "function" && spiderLurking(a))) continue;   // (not after you: a boss asleep at her post or calm, a spider hidden at its cover)
+        if (!a || a.dead || a === player || a.team === "green" || a.isFollower || !Number.isFinite(a.x)) continue;
         const d = Math.hypot(a.x - player.x, a.y - player.y); if (d >= bd) continue;
         const chasing = a.provoked && (a.state === "attack" || a.state === "hunt");
         if ((chasing && d <= FP_MOVE.chase) || (d <= FP_MOVE.near && facilitySeesFrom(player.x, player.y, a.x, a.y))) { best = a; bd = d; }
@@ -506,14 +504,12 @@ function _fpNoStorage() {
 function facilityResetState() {
     world = []; worldTileMap = new Map(); actors = []; followers = []; ELEMENTS.forEach(el => { followerByElement[el.id] = []; });
     projectiles = []; fragments = []; smoke = []; shards = []; elementEffects = []; floatingTexts = []; followerProjectiles = []; respawnQueue = [];
-    if (typeof clearDNA === "function") clearDNA();
-    if (typeof mutatorReset === "function") mutatorReset();   // any fallen clone's body (js/mutator.js)
+    if (typeof mutatorReset === "function") mutatorReset();   // any fallen follower's body, the Mutator's level (js/mutator.js)
     if (typeof specimenReset === "function") specimenReset();   // the capsules carried, a preservation under way (js/specimen.js)
     if (typeof equipReset === "function") equipReset();   // the hand of equip cards and the player's slots (the collection of unlocked cards stays: js/cards.js)
     if (typeof activeFireEruption !== "undefined") activeFireEruption = null;
     if (typeof fireBombs !== "undefined") { fireBombs = []; fireTiles = new Map(); }
     if (typeof hazardsReset === "function") hazardsReset();   // the hazard containers' fuses, comebacks, acid pools and blasts (js/hazards.js)
-    if (typeof nestWaysReset === "function") nestWaysReset();   // the Nest's cracked wall and resin seal whole again (a save puts back what was opened: js/nestways.js)
     if (typeof chestsReset === "function") chestsReset();   // every chest shut and full (a save keeps the opened ones: js/chests.js)
     frame = 0; shake = 0; shardCount = STARTING_SHARDS; unlockedElements = new Set(elementsFound()); lifetimeKills = 0;
     // (after the clock is back at 0: these count from it)
@@ -526,7 +522,7 @@ function facilityResetState() {
     player = { x: 2, y: 1, visualX: 2, visualY: 1, targetX: 2, targetY: 1, rotY: Math.PI * 0.75, baseRot: Math.PI * 0.75, angryTimer: 0, selectedElement: "fire", siphonHold: 0, attackCooldown: 0, invuln: 0 };
     gameState = { running: true };
     alertActive = false; alertTimer = 0; alertType = null; alertSource = null;
-    cloneMenuOpen = false; crystalMenuOpen = false; infoPanelOpen = false; infoPanelTarget = null; infoPanelPage = null; infoPanelSubject = null;
+    crystalMenuOpen = false; infoPanelOpen = false; infoPanelTarget = null; infoPanelPage = null; infoPanelSubject = null;
     commandMode = false; commandPendingTap = false; commandTarget = null; selectedRadialAction = null; commandEnemyTarget = null; commandFollowerTarget = null; commandBodyTarget = null; if (typeof commandTechTarget !== "undefined") commandTechTarget = null;
     playerAttackMode = false; if (typeof gunStow === "function") gunStow();
     isPressing = false; longHoldFired = false; touchMoved = false;
@@ -571,12 +567,11 @@ function facilityPlayStart() {
     if (typeof sewerDungeonStart === "function") sewerDungeonStart(F);   // THE UNDERGROUND's water as it is found (below), before a saved game's is put back
     if (saved && typeof facilitySaveApply === "function") { try { facilitySaveApply(saved); } catch (e) { console.error("the saved game could not be put back", e); } }   // (the pack, class, cases, relays, tutorial and place it was left in)
     if (chamber && typeof testChamberStart === "function") testChamberStart(F);   // the test chamber: the tutorial over, the player and the squad in the room, every energy card in stock (js/testchamber.js)
-    if (lab && typeof fluxLabStart === "function") fluxLabStart(F);   // the test room: the tutorial over, the player and the squad in the room, its creatures (js/fluxlab.js)
+    if (lab && typeof fluxLabStart === "function") fluxLabStart(F);   // the test room: the tutorial over, the player and the squad in the room (js/fluxlab.js)
     if (typeof hexFloorStart === "function") hexFloorStart(F);
     if (typeof circuitPlace === "function") circuitPlace(F);   // THE CIRCUIT's robots on the hexagon floor (js/circuit.js; nothing without ?hexfloor)   // the hexagon ground floor while it is built (?hexfloor): you start in its Main Hallway (hexFloorStart, below)
     if (ctut && typeof circuitTutorialStart === "function") circuitTutorialStart(F, saved);   // THE CIRCUIT'S TUTORIAL: you by the Crystal in its hall, its opening (or the beat a game was saved at)
-    if (away) attractStart(F);                       // the background: the camera, and the searchers that come now and again (js/attract.js)
-    else facilitySpawnInitial();                     // the arena's creatures (js/facilityspawn.js)
+    if (away) attractStart(F);                       // the background: the camera, and the searchers that come now and again (js/attract.js)   (the arena's creatures came here, till 2026-12-11)
     if (chamber && typeof showcaseStart === "function") showcaseStart(F);   // the catalog's stage (?testchamber&showcase, js/showcase.js): nothing of the facility's in the way
     document.body.classList && document.body.classList.add("facility-play");
     if (typeof facilityPropsPreload === "function") facilityPropsPreload();   // the 3D prop sheets start loading now (js/propsprites.js)
@@ -847,7 +842,7 @@ const FP_AMBER = "#ffb347";
 function _fpDrawProp(it) {
     const kind = it.kind, seed = it.seed || 0, f = typeof frame !== "undefined" ? frame : 0;
     if ((kind === "hazard_explosive" || kind === "hazard_corrosive") && typeof hazardDrawProp === "function" && hazardDrawProp(it)) return;
-    if (kind === "boulder" && typeof nestBoulderDraw === "function" && nestBoulderDraw(it)) return;   // the Nest's boulder (js/nestways.js)   // a hazard container: its sprite and its glow, or nothing while it is away (js/hazards.js)
+   // a hazard container: its sprite and its glow, or nothing while it is away (js/hazards.js)
     if (typeof facilitySpriteDraw === "function") { if (facilitySpriteDraw(it, typeof battleDrawsWhole === "function" && battleDrawsWhole(it))) return; if (it.spriteOnly || kind === "bridge") return; }   // every prop in 3D (js/propsprites.js); a rim cell or a bridge piece is nothing without its sprite
     if (_fpDecorProp(it)) return;   // the dressing's furniture (js/facilitydecor.js)
     if (kind === "computer_desk") {

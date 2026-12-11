@@ -8,7 +8,7 @@
 // The bottom dock (game.html #topToggles) has ONE button, ROSTER, that opens this full-screen overlay (the old COMMAND page is merged into its right-hand
 // panel: "the command center and roster are really the same thing"). One page, and one window over it:
 //
-//   ROSTER   every follower and clone as a CARD. On a phone, clicking a card selects it (click again to let it go); the right-hand panel then changes the
+//   ROSTER   every follower as a CARD. On a phone, clicking a card selects it (click again to let it go); the right-hand panel then changes the
 //            whole selection at once: ADD TO / REMOVE FROM / SWAP into THE SQUAD (js/party.js), ATTACK STYLE (brawler / mage / technician), PLAY STYLE
 //            (cautious / balanced / reckless / tank) and RE-ROLL. A tablet or a desktop shows it as THE CAROUSEL (below).
 //   SQUADS   the button at the top opens YOUR SQUAD: the squad's three cards (REMOVE on each), DISBAND SQUAD, and the squad's orders (who the world
@@ -71,31 +71,30 @@ function playReach(actor) {
 let selectedUnits = new Set();
 function ccSelectionList() { return [...selectedUnits].filter(a => a && !a.dead && a.team === "green"); }
 function ccPrune() {
-    for (const a of [...selectedUnits]) if (!a || a.dead || a.team !== "green" || (a.isFollower === false && !a.isClone)) selectedUnits.delete(a);
+    for (const a of [...selectedUnits]) if (!a || a.dead || a.team !== "green" || (a.isFollower === false)) selectedUnits.delete(a);
 }
 function ccToggle(a) { if (!a) return false; if (selectedUnits.has(a)) { selectedUnits.delete(a); return false; } selectedUnits.add(a); return true; }
 function ccSetSelection(list) { selectedUnits = new Set((list || []).filter(Boolean)); }
 function ccClearSelection() { selectedUnits.clear(); }
 
-// Everyone on your side, as the roster shows them (followers, then clones). `filter` narrows: { element, role, kind, squad } (squad: "in" or "out" of the squad of three, js/party.js).
+// Everyone on your side, as the roster shows them. `filter` narrows: { element, role, kind, squad } (squad: "in" or "out" of the squad of three, js/party.js).
 function ccUnits(filter) {
     const f = filter || {};
-    const fol = (typeof followers !== "undefined" ? followers : []).filter(a => a && !a.dead && !a.isClone && a.team === "green");
-    const clo = (typeof actors !== "undefined" ? actors : []).filter(a => a && a.isClone && !a.dead && a.team === "green");
-    let list = f.kind === "clone" ? clo : f.kind === "follower" ? fol : fol.concat(clo);
+    const fol = (typeof followers !== "undefined" ? followers : []).filter(a => a && !a.dead && a.team === "green");
+    let list = fol;
     if (f.element) list = list.filter(a => a.element === f.element);
-    if (f.role) list = list.filter(a => !a.isClone && a.role === f.role);
-    if (f.squad) list = list.filter(a => !a.isClone && (f.squad === "in") === (typeof partyIsMember === "function" && partyIsMember(a)));
-    if (f.species) list = list.filter(a => !a.isClone && typeof equipSubclassOf === "function" && equipSubclassOf(a) === f.species);   // (a species: the evolved form's subclass, js/cards.js; an egg has none)
+    if (f.role) list = list.filter(a => a.role === f.role);
+    if (f.squad) list = list.filter(a => (f.squad === "in") === (typeof partyIsMember === "function" && partyIsMember(a)));
+    if (f.species) list = list.filter(a => typeof equipSubclassOf === "function" && equipSubclassOf(a) === f.species);   // (a species: the evolved form's subclass, js/cards.js; an egg has none)
     return list;
 }
 function ccRow(a) {
     const hp = Math.max(0, Math.min(1, (a.health || 0) / (a.maxHealth || 1)));
     const ps = PLAY_STYLES.find(p => p.id === a.playStyle) || PLAY_STYLES[1];
     return {
-        unit: a, clone: !!a.isClone, element: a.element, hp, level: a.level || 1, evolved: !!a.evolved,
+        unit: a, element: a.element, hp, level: a.level || 1, evolved: !!a.evolved,
         name: typeof unitTypeLabel === "function" ? unitTypeLabel(a) : (a.speciesName ? (typeof speciesLabel === "function" ? speciesLabel(a.speciesName) : String(a.speciesName || "").toUpperCase()) : String(a.element || "UNIT").toUpperCase()),
-        role: a.isClone ? null : a.role, holding: !!(a.job && a.job.type === "move") || a.stance === "hold",
+        role: a.role, holding: !!(a.job && a.job.type === "move") || a.stance === "hold",
         playStyle: ps.id, selected: selectedUnits.has(a), status: typeof unitStatus === "function" ? unitStatus(a) : null,
     };
 }
@@ -110,13 +109,13 @@ function _ccMoveTiming(sel) {
 function ccApplyRole(units, role) {
     if (!ATTACK_STYLES.some(s => s.id === role)) return 0;
     let n = 0;
-    for (const a of units) { if (!a || a.dead || a.isClone || a.evolved || a.role === role) continue; a.role = role; n++; }
+    for (const a of units) { if (!a || a.dead || a.evolved || a.role === role) continue; a.role = role; n++; }
     return n;
 }
 function ccApplyPlayStyle(units, id) {
     if (!PLAY_STYLES.some(p => p.id === id)) return 0;
     let n = 0;
-    for (const a of units) { if (!a || a.dead || a.isClone) continue; a.playStyle = id; n++; }
+    for (const a of units) { if (!a || a.dead) continue; a.playStyle = id; n++; }
     return n;
 }
 // SIGNATURE MOVE for a group (the following update's Part 4; docs/PLAYER-CLASSES.md §5: "Move choice is per follower, plus a squad setter"). Each picked follower whose
@@ -160,7 +159,7 @@ function _ccApplyStanceUnits(units, stance) {
 }
 function ccApplyReroll(units) {
     let n = 0;
-    for (const a of units) if (typeof startFollowerReroll === "function" && !a.isClone && startFollowerReroll(a, true)) { selectedUnits.delete(a); n++; }
+    for (const a of units) if (typeof startFollowerReroll === "function" && startFollowerReroll(a, true)) { selectedUnits.delete(a); n++; }
     if (n && typeof floatingTexts !== "undefined") floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80, text: n + " RE-ROLLING AT THE CRYSTAL", color: "#0df", life: 100, vy: -0.25, size: 12 });
     return n;
 }
@@ -170,9 +169,9 @@ function ccCommon(units, get) {
     return vals.every(v => v === vals[0]) ? vals[0] : "mixed";
 }
 function ccSelectionSummary(list) {   // (of the units picked, or of `list`: the carousel's settings are for the creature in view, js/commandcenter.js ccCarousel)
-    const sel = list || ccSelectionList(), fol = sel.filter(a => !a.isClone);
+    const sel = list || ccSelectionList(), fol = sel;
     return {
-        count: sel.length, followers: fol.length, clones: sel.length - fol.length,
+        count: sel.length, followers: fol.length,
         role: ccCommon(fol.filter(a => !a.evolved), a => a.role), lockedRole: fol.filter(a => a.evolved).length,
         playStyle: ccCommon(fol, a => a.playStyle || "balanced"),
         stance: ccCommon(sel, a => (a.job && a.job.type === "move") || a.stance === "hold" ? "hold" : "follow"),
@@ -185,7 +184,7 @@ function indexReplaced() { return true; }
 // ── a ring on the ground under each selected unit ──
 // Where a unit's feet are, below the point the game draws it at (px, py): an evolved form stands ON that point (its sprite's anchor and its shadow), an
 // egg's legs end about 18px below it, a clone's body sits a little below. The ring is centred there, not on the tile's middle (TILE_H lower).
-function ccGroundOffset(a) { return a && a.evolved ? 2 : a && a.isClone ? 4 : 0; }
+function ccGroundOffset(a) { return a && a.evolved ? 2 : 0; }
 function drawSelectedUnitRings() {
     if (!selectedUnits.size || typeof ctx === "undefined" || typeof player === "undefined") return;
     const W = canvas.width / 2, H = canvas.height / 2, t = (typeof frame !== "undefined" ? frame : 0) * 0.08;
@@ -220,12 +219,11 @@ const CC_YOU = { ccYou: true };   // (the player's place in the carousel: not a 
 function ccFocusIsYou() { return _ccFocus === CC_YOU; }
 let _ccSwapSig = "", _ccFiltSig = "", _ccUidN = 0;
 function _ccUid(u) { return u._ccUid || (u._ccUid = ++_ccUidN); }
-// the strip's order: the squad in its slots, then the rest (the most evolved, then the highest level, first), then the clones
+// the strip's order: the squad in its slots, then the rest (the most evolved, then the highest level, first)
 function _ccStripSort(a, b) {
     const ma = partyIsMember(a), mb = partyIsMember(b);
     if (ma !== mb) return ma ? -1 : 1;
     if (ma) return (a.partySlot || 0) - (b.partySlot || 0);
-    if (!!a.isClone !== !!b.isClone) return a.isClone ? 1 : -1;
     return (!!b.evolved - !!a.evolved) || ((b.level || 1) - (a.level || 1));
 }
 function _ccStripUnits() { return ccUnits(ccFilter).sort(_ccStripSort); }
@@ -284,7 +282,7 @@ function ccShowUnit(u) {
     return true;
 }
 function ccToggleOpen() { if (ccOpenTab) ccClose(); else ccOpen(); }   // (the dock's ROSTER button)
-// A NEW FOLLOWER (a recruit, an offspring: js/clone.js recruitDo, js/breeding.js breedStart) comes up in the roster that is open (the owner, 2026-11-09: "whenever I recruit or breed a follower, it should pop up
+// A NEW FOLLOWER (a recruit, an offspring: js/recruit.js recruitDo, js/breeding.js breedStart) comes up in the roster that is open (the owner, 2026-11-09: "whenever I recruit or breed a follower, it should pop up
 // in the command window or the roster window rather than having to exit"): the carousel brings its card into view, with its squad buttons under it; the grid and the phone's roster scroll to it. It opens
 // nothing: with no roster open, nothing changes. (The SQUAD FULL question that comes first shows over the roster: game.html #partyPick.)
 function ccShowNew(f) {
@@ -303,9 +301,9 @@ function ccBuildFrame() {
     root.setAttribute("data-built", "1");
     const head = _ccEl("div", "cc-head"); const tb = _ccEl("div", "cc-titlebox"); const ttl = _ccEl("div", "cc-title", "COMMAND CENTER"); ttl.id = "ccTitle"; tb.appendChild(ttl);
     const sum = _ccEl("div", "cc-summary"); sum.id = "ccSummary"; tb.appendChild(sum); head.appendChild(tb);   // the squad at a glance, under the title, on the roster
-    // RECRUIT: a follower at the Crystal for RECRUIT_COST shards (clone.js recruitFollower). It dims when the shards are short. (A phone's: the carousel's RECRUIT is the strip's last tile.)
+    // RECRUIT: a follower at the Crystal for RECRUIT_COST shards (js/recruit.js recruitFollower). It dims when the shards are short. (A phone's: the carousel's RECRUIT is the strip's last tile.)
     const rec = _ccEl("button", "cc-recruit"); rec.id = "ccRecruit"; rec.appendChild(_ccEl("span", "cc-rl", "+ RECRUIT")); rec.appendChild(_ccEl("span", "cc-rs", ""));
-    _ccClick(rec, () => { recruitDo(); });   // a follower at the Crystal: its type and its element are whatever it turns out to be (js/clone.js)
+    _ccClick(rec, () => { recruitDo(); });   // a follower at the Crystal: its type and its element are whatever it turns out to be (js/recruit.js)
     // THE SHARD TOTAL, so a recruit is never a shot in the dark: what you have, what a recruit costs, how many you can afford (red when you cannot afford one)
     const sh = _ccEl("div", "cc-shards"); sh.id = "ccShards"; sh.appendChild(_ccEl("div", "cc-sh-n")); sh.appendChild(_ccEl("div", "cc-sh-c")); head.appendChild(sh);
     head.appendChild(rec);
@@ -385,12 +383,11 @@ let _ccFiltDD = null;   // the filter drop-down that is open (CLASS, ELEMENT or 
 function _ccDrawFilters(box) {
     // redrawn only when the filters change (a redraw under a finger loses the tap)
     // The owner, 2026-11-07: "Drop-down menu for the different classes elements species no need for squad filter. Clones is OK. If is the current class grade out if otherwise":
-    // ALL, then CLASS, ELEMENT and SPECIES as drop-downs (each with ALL at its head), then CLONES, greyed out unless your class grows clones (js/clone.js cloneAllowed).
+    // ALL, then CLASS, ELEMENT and SPECIES as drop-downs (each with ALL at its head). (CLONES went with the clones on 2026-12-11.)
     // IN SQUAD and NOT IN SQUAD are gone; an OPEN SLOT still lists who is not in the squad, and ALL clears that.
-    const unlocked = typeof unlockedElements !== "undefined" ? unlockedElements : new Set(), car = ccCarousel(), cloneOk = typeof cloneAllowed !== "function" || !!cloneAllowed().ok;
-    if (!cloneOk && ccFilter.kind === "clone") ccFilter.kind = null;
+    const unlocked = typeof unlockedElements !== "undefined" ? unlockedElements : new Set(), car = ccCarousel();
     const owned = typeof elementsOwned === "function" ? elementsOwned() : [...unlocked];   // (BLOOM once one of yours is: js/config.js)
-    const sg = JSON.stringify(ccFilter) + "|" + unlocked.size + "|" + owned.join() + "|" + car + "|" + _ccFiltDD + "|" + cloneOk; if (sg === _ccFiltSig && box.firstChild) return; _ccFiltSig = sg;
+    const sg = JSON.stringify(ccFilter) + "|" + unlocked.size + "|" + owned.join() + "|" + car + "|" + _ccFiltDD; if (sg === _ccFiltSig && box.firstChild) return; _ccFiltSig = sg;
     box.textContent = "";
     const add = (label, col, on, fn) => box.appendChild(_ccBtn(label, col, on, fn, "small"));
     const gap = () => { if (car && box.lastChild && box.lastChild.classList) box.lastChild.classList.add("sep"); };   // (the carousel sets the groups apart)
@@ -406,9 +403,7 @@ function _ccDrawFilters(box) {
     dd("element", "ELEMENT", (typeof ELEMENTS !== "undefined" ? ELEMENTS : []).filter(el => owned.indexOf(el.id) >= 0).map(el => ({ id: el.id, label: el.label, col: el.color })), ccFilter.element, v => { ccFilter.element = v; });
     const spCol = typeof CARD_ART !== "undefined" && CARD_ART.species ? CARD_ART.species : {};
     dd("species", "SPECIES", (typeof EQUIP_SUBCLASSES !== "undefined" ? EQUIP_SUBCLASSES : []).map(s => ({ id: s.id, label: s.label, col: spCol[s.id] || "#cfd6dd" })), ccFilter.species, v => { ccFilter.species = v; }); gap();
-    const cb = _ccBtn("CLONES", "#99ddff", ccFilter.kind === "clone", () => { ccFilter.kind = ccFilter.kind === "clone" ? null : "clone"; }, "small");
-    if (!cloneOk) cb.disabled = true;   // (greyed out: your class grows no clones)
-    box.appendChild(cb); gap();
+    gap();
     if (car) return;   // (the carousel picks one creature at a time: no SELECT SHOWN, no CLEAR)
     const sp = _ccEl("span", "cc-spacer"); box.appendChild(sp);
     box.appendChild(_ccBtn("SELECT SHOWN", "#ffe733", false, () => ccSetSelection(ccUnits(ccFilter)), "small"));
@@ -437,7 +432,7 @@ function _ccDrawGrid(grid) {
     if (!rows.length && !car) { if (!grid.querySelector(".cc-empty")) grid.appendChild(_ccEl("div", "cc-empty", "NOBODY HERE: TAP + RECRUIT ABOVE TO CALL A FOLLOWER")); }
     else { const e = grid.querySelector(".cc-empty"); if (e) e.remove(); }
 }
-// THE CAROUSEL'S RECRUIT: the strip's last tile (the carousel has no recruit button at the top). A follower at the Crystal for RECRUIT_COST shards, as the + RECRUIT button's: its type and element are whatever it turns out to be (js/clone.js). The new one is put in view.
+// THE CAROUSEL'S RECRUIT: the strip's last tile (the carousel has no recruit button at the top). A follower at the Crystal for RECRUIT_COST shards, as the + RECRUIT button's: its type and element are whatever it turns out to be (js/recruit.js). The new one is put in view.
 function _ccRecruitTile(grid) {
     let t = grid.querySelector(".cc-rtile");
     if (!t) {
@@ -495,20 +490,20 @@ function _ccMakeCard(r) {
     return card;
 }
 function _ccUpdateCard(card, r) {
-    card.style.setProperty("--c", _ccColour(r.element)); card.classList.toggle("sel", r.selected); card.classList.toggle("clone", r.clone);
+    card.style.setProperty("--c", _ccColour(r.element)); card.classList.toggle("sel", r.selected);
     if (typeof cardArtUnitClass === "function") cardArtMark(card, cardArtUnitClass(r.unit));   // its backdrop: its element's texture under its class's (js/cardart.js)
-    const no = card.querySelector(".cc-no"); if (no) { const n = !r.clone && typeof partyIsMember === "function" && partyIsMember(r.unit) && r.unit.partySlot !== undefined ? String(r.unit.partySlot + 1) : ""; if (no.textContent !== n) no.textContent = n; }
+    const no = card.querySelector(".cc-no"); if (no) { const n = typeof partyIsMember === "function" && partyIsMember(r.unit) && r.unit.partySlot !== undefined ? String(r.unit.partySlot + 1) : ""; if (no.textContent !== n) no.textContent = n; }
     _ccNameSet(card.querySelector(".cc-name"), r.name);
-    card.querySelector(".cc-sub").textContent = (r.clone ? "CLONE" : _ccElLabel(r.element)) + " · LV " + r.level;
+    card.querySelector(".cc-sub").textContent = _ccElLabel(r.element) + " · LV " + r.level;
     { const bar = card.querySelector(".cc-bar"), u = r.unit, hpN = Math.max(0, Math.round(u.health || 0)), mxN = Math.max(1, Math.round(u.maxHealth || 1)), cls = "cc-bar" + (r.hp > 0.5 ? "" : r.hp > 0.25 ? " mid" : " low");
       bar.querySelector("i").style.width = Math.round(r.hp * 100) + "%"; if (bar.className !== cls) bar.className = cls; const n = bar.querySelector(".cc-hpn"); if (n && n.textContent !== hpN + "/" + mxN) n.textContent = hpN + "/" + mxN;
-      const xb = card.querySelector(".cc-xp"), p = xb && !r.clone && typeof xpProgress === "function" ? xpProgress(u) : null;
+      const xb = card.querySelector(".cc-xp"), p = xb && typeof xpProgress === "function" ? xpProgress(u) : null;
       if (xb) { xb.style.display = p ? "" : "none"; if (p) { const xw = Math.round(p.frac * 100) + "%", xi = xb.querySelector("i"); if (xi.style.width !== xw) xi.style.width = xw; const tt = "XP " + xpText(p) + (p.evo ? " · " + xpEvoText(p) : ""); if (xb.title !== tt) xb.title = tt; } } }
     const st = card.querySelector(".cc-status"); if (st) { st.textContent = r.status ? r.status.text + (r.status.room ? " \u00b7 " + r.status.room : "") : ""; st.setAttribute("style", r.status ? "--c:" + r.status.col + ";" : "display:none;"); }   // (a follower holding a room says which)
     const tags = card.querySelector(".cc-tags"), want = [];
-    if (!r.clone) want.push(({ brawler: "BRAWL", sniper: "MAGE", camper: "TECH" })[r.role] || "BRAWL");
-    if (!r.clone) want.push(r.playStyle === "defensive" ? "CAUT" : r.playStyle === "aggressive" ? "RECK" : r.playStyle === "tank" ? "TANK" : "BAL");
-    if (!r.clone && typeof partyIsMember === "function" && partyIsMember(r.unit)) want.push("SQUAD");   // (the squad's own tag, js/party.js)
+    want.push(({ brawler: "BRAWL", sniper: "MAGE", camper: "TECH" })[r.role] || "BRAWL");
+    want.push(r.playStyle === "defensive" ? "CAUT" : r.playStyle === "aggressive" ? "RECK" : r.playStyle === "tank" ? "TANK" : "BAL");
+    if (typeof partyIsMember === "function" && partyIsMember(r.unit)) want.push("SQUAD");   // (the squad's own tag, js/party.js)
     if (r.unit.post) want.push("POST"); else if (r.holding) want.push("HOLD"); if (r.evolved) want.push("EVOLVED");
     const sig = want.join("|"); if (tags._sig !== sig) { tags._sig = sig; tags.textContent = ""; want.forEach(w => tags.appendChild(_ccEl("span", "cc-tag " + w.toLowerCase(), w))); }
     const key = r.unit.evolved + "|" + r.unit.element; if (card._thumbKey !== key) { card._thumbKey = key; _ccThumb(card._cv, r.unit); }
@@ -520,8 +515,7 @@ function _ccThumb(cv, f) {
     if (im) { try { const C = d.cell || 144, k = C / 144; evoCellPart(g, im, d.sheet, C, 0, 2, 8 * k, 6 * k, 128 * k, 128 * k, 0, 0, cv.width, cv.height); return; } catch (e) {} }   // (the form's own cell: the Electro Skink's is 192)
     g.save(); const k = cv.width / 72; if (k !== 1) g.scale(k, k);   // (drawn for 72 px: the carousel's big picture is the same, scaled, and an egg's is a glossy orb)
     g.fillStyle = _ccColour(f.element); g.globalAlpha = 0.85; g.beginPath();
-    if (f.isClone) { g.ellipse(36, 44, 22, 14, 0, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1; g.fillStyle = "#05070f"; g.font = "900 22px sans-serif"; g.textAlign = "center"; g.fillText(String(f.speciesName || "?").charAt(0).toUpperCase(), 36, 52); }
-    else {
+    {
         if (k > 1 && typeof g.createRadialGradient === "function") { const gr = g.createRadialGradient(30, 32, 1, 36, 42, 26); gr.addColorStop(0, "rgba(255,255,255,0.85)"); gr.addColorStop(0.36, _ccColour(f.element)); gr.addColorStop(1, "rgba(0,0,0,0.55)"); g.globalAlpha = 1; g.fillStyle = gr; }
         g.ellipse(36, 42, 18, 24, 0, 0, Math.PI * 2); g.fill();
     }
@@ -567,7 +561,7 @@ function _ccDrawSide(side) {
         statIdx = idx;
     } else {
         side.appendChild(_ccEl("div", "cc-sel-title", "SELECTED " + S.count));
-        side.appendChild(_ccEl("div", "cc-sel-sub", S.followers + " FOLLOWERS \u00b7 " + S.clones + " CLONES \u00b7 ORDERS IN THE WORLD GO TO THEM"));
+        side.appendChild(_ccEl("div", "cc-sel-sub", S.followers + " FOLLOWERS \u00b7 ORDERS IN THE WORLD GO TO THEM"));
     }
     _ccDrawSquadButtons(side, sel);   // (ADD TO SQUAD / REMOVE FROM SQUAD: REMOVE posts it in its room, so there is no STANCE setting here; nobody works, so no DUTY)
     side.appendChild(_ccEl("div", "cc-sec", "SETTINGS"));
@@ -629,14 +623,14 @@ function _ccFocusDraw(box) {
     E.card.classList.toggle("none", !f); E.prev.disabled = E.next.disabled = !walk;
     const you = f === CC_YOU; E.card.classList.toggle("you", you); if (E.pc) E.pc.style.display = you ? "" : "none";
     if (typeof cardArtUnitClass === "function") cardArtMark(E.card, f && !you ? cardArtUnitClass(f) : "");   // its backdrop, behind its picture and its numbers (js/cardart.js); the player's card has none (it is gold)
-    if (you || !f || f.isClone || f.isFollower !== true || typeof energyRow !== "function") { if (E.enSig !== "") { E.en.textContent = ""; E.enSig = ""; } }
+    if (you || !f || f.isFollower !== true || typeof energyRow !== "function") { if (E.enSig !== "") { E.en.textContent = ""; E.enSig = ""; } }
     else { const sig = _ccUid(f) + "|" + f.evolved + "|" + f.element + "|" + energySlots(f).join() + "|" + energyHeld().map(el => el + energyCount(el)).join() + "|" + f.level; if (E.enSig !== sig) { E.enSig = sig; E.en.textContent = ""; E.en.appendChild(energyRow(f, "cf-en")); } }   // (made again only when what it shows changes)
     if (you) { _ccFocusYou(E); return; }
     if (!f) return;
     const col = _ccColour(f.element), st = typeof unitStatus === "function" ? unitStatus(f) : null, set = (e, p, v) => { if (e[p] !== v) e[p] = v; };
     E.card.style.setProperty("--c", col);
     set(E.name, "textContent", typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "FOLLOWER");
-    set(E.lv, "textContent", "LV " + (f.level || 1)); E.lv.style.display = ""; set(E.el, "textContent", f.isClone ? "CLONE" : String(_ccElLabel(f.element)).toUpperCase());
+    set(E.lv, "textContent", "LV " + (f.level || 1)); E.lv.style.display = ""; set(E.el, "textContent", String(_ccElLabel(f.element)).toUpperCase());
     { const sc = typeof equipSubclassOf === "function" ? equipSubclassLabel(equipSubclassOf(f)) : ""; set(E.sc, "textContent", sc); E.sc.style.display = sc ? "" : "none";   // its SUBCLASS tag, once it has evolved into a form that has one (js/cards.js)
       if (typeof cardArtEmblemClass === "function") cardArtMark(E.sc, sc ? cardArtEmblemClass(equipSubclassOf(f)) : "", "emb"); }   // with its species' emblem before the word, in the species' colour (Part 2: js/cardart.js)
     set(E.state, "textContent", st ? st.text + (st.room ? " · " + st.room : "") : "");
@@ -719,7 +713,7 @@ function _ccDrawYouSettings(side) {
 function _ccSwapDraw(bar) {
     const f = _ccFocus, mem = partyOrdered(), free = PARTY.max - mem.length;
     if (f === CC_YOU) { const sg = "you|" + mem.length; if (sg === _ccSwapSig && bar.firstChild) return; _ccSwapSig = sg; bar.textContent = ""; bar.appendChild(_ccEl("div", "cc-sw-l", "YOU LEAD THE SQUAD: ONLY FOLLOWERS JOIN IT · " + mem.length + " OF " + PARTY.max + " FOLLOW YOU")); return; }
-    const kind = !f ? "none" : f.isClone || f.isFollower !== true ? "clone" : partyIsMember(f) ? "member" : f.post ? (free > 0 ? "add" : "swap") : "away";
+    const kind = !f ? "none" : f.isFollower !== true ? "clone" : partyIsMember(f) ? "member" : f.post ? (free > 0 ? "add" : "swap") : "away";
     const sg = kind + "|" + (f ? _ccUid(f) + "|" + f.partySlot : "") + "|" + free + "|" + mem.map(m => _ccUid(m) + ":" + m.partySlot + ":" + m.element).join(",");
     if (sg === _ccSwapSig && bar.firstChild) return; _ccSwapSig = sg; bar.textContent = "";
     const nm = u => typeof unitTypeLabel === "function" ? unitTypeLabel(u) : "FOLLOWER";
@@ -737,7 +731,7 @@ function _ccSwapDraw(bar) {
 // previously on the squad back"); when more are selected than the squad has room for, one ADD button per follower; with the squad full and one member and one follower holding a room selected, SWAP IN. A follower a button has dealt with leaves the selection
 // (js/party.js), so the next tap is the only one selected.
 function _ccDrawSquadButtons(side, sel) {
-    const fol = sel.filter(a => a.isFollower === true && !a.isClone), mem = fol.filter(partyIsMember), out = fol.filter(a => !partyIsMember(a) && a.post), have = partyMembers().length, free = PARTY.max - have;
+    const fol = sel.filter(a => a.isFollower === true), mem = fol.filter(partyIsMember), out = fol.filter(a => !partyIsMember(a) && a.post), have = partyMembers().length, free = PARTY.max - have;
     const nm = f => typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "FOLLOWER", many = sel.length > 1, slots = free + (free === 1 ? " SLOT FREE" : " SLOTS FREE");
     side.appendChild(_ccEl("div", "cc-sec", "SQUAD \u00b7 " + have + " OF " + PARTY.max));
     if (!fol.length) { side.appendChild(_ccEl("div", "cc-note", "ONLY FOLLOWERS JOIN THE SQUAD")); return; }
@@ -795,7 +789,7 @@ function _ccSideSigNow() {
     }
     const pool = typeof getCommandPool === "function" ? getCommandPool().filter(f => !f.dead).length : 0;
     const one = ccSelectionList().length === 1 ? ccSelectionList()[0] : null, snap = one ? [one.level, Math.round((one.health || 0) / 5), one.evolved, one.element, typeof energySig === "function" ? energySig(one) : ""].join() : "";
-    return JSON.stringify(ccSelectionSummary()) + "|" + snap + "|" + _ccDD + "|" + _ccSqSig() + "|" + partyExileArmed(ccSelectionList().filter(a => a.isFollower === true && !a.isClone)) + "|" + squadMode + "|" + (typeof player !== "undefined" ? player.selectedElement : "") + "|" + ccRerollArmed + "|" + pool + "|" + (typeof unlockedElements !== "undefined" ? unlockedElements.size : 0);
+    return JSON.stringify(ccSelectionSummary()) + "|" + snap + "|" + _ccDD + "|" + _ccSqSig() + "|" + partyExileArmed(ccSelectionList().filter(a => a.isFollower === true)) + "|" + squadMode + "|" + (typeof player !== "undefined" ? player.selectedElement : "") + "|" + ccRerollArmed + "|" + pool + "|" + (typeof unlockedElements !== "undefined" ? unlockedElements.size : 0);
 }
 // The squad-wide orders (they were the COMMAND page): who world orders go to, and orders for the whole pool. Appended to the side panel.
 function _ccDrawSquadOrders(side) {

@@ -53,15 +53,11 @@ const STATION_KINDS = {
     junction: { name: "MAIN POWER JUNCTION", classes: null, build: 600, cost: [["power_module", 1]], buildMsg: "INSTALLING THE POWER MODULE… STAY AT THE JUNCTION", verbFn: () => "INSTALL THE POWER MODULE",
         doneFn: () => junctionRepaired(), doneWhy: "POWER RESTORED", needWhy: "IT NEEDS A POWER MODULE: ONE IS UP ON THE CATWALKS OVER THE ARENA",
         use: () => facilityJunctionRepair() },
-    // A BROKEN TURRET (js/antraids.js): a station made on it when a raid wrecks it; the repair is a BUILD (stand by it, the progress bar; walk away and it stops), FREE (the owner, 2026-11-01: "Free, takes time", ten seconds)
+    // A BROKEN TURRET (js/sentries.js): a station made on it when it is wrecked; the repair is a BUILD (stand by it, the progress bar; walk away and it stops), FREE (the owner, 2026-11-01: "Free, takes time", ten seconds)
     sentry_repair: { name: "TURRET", classes: null, cost: [], buildMsg: "REPAIRING THE TURRET… STAY BY IT", get build() { return Math.round((typeof SENTRY !== "undefined" ? SENTRY.repair : 600) * (typeof playerRepairShare === "function" ? playerRepairShare() : 1)); },   // (FORGEMASTER halves it: js/playercards.js)
         verbFn: () => "REPAIR THE TURRET", canFn: s => typeof sentryRepairCan === "function" ? sentryRepairCan(s) : { ok: false, why: "NOTHING TO REPAIR" },
         use: s => typeof sentryRepairDone === "function" ? sentryRepairDone(s) : { ok: false, why: "NOTHING TO REPAIR" } },
-    // THE CLONE BAY (build 2026-11-12i; the owner, 2026-11-12: "the clones, that's actually going to be found in the experiment lab. You have to go to the experiment lab to activate the clones and buy clones
-    // and stuff. So that gets removed from the permanent HUD"): the Experiment Lab's second glass test chamber opens the Clone Bay (js/clone.js), which the dock's CLONES opened before. Who may grow a clone, and
-    // its upgrades, are the bay's to say (cloneAllowed): anyone may open it.
-    clone_bay: { name: "CLONE BAY", verb: "OPEN THE CLONE BAY", classes: null,
-        use: () => { if (typeof crystalMenuOpen !== "undefined") crystalMenuOpen = false; if (typeof cloneMenuOpen !== "undefined") cloneMenuOpen = true; return { ok: true, msg: "", quiet: true }; } },
+    // (THE CLONE BAY, the Experiment Lab's second glass test chamber, opened the clone bay: gone with the clones on 2026-12-11; the chamber stands)
     // THE CARD SHOP'S COUNTER (docs/CARD-SHOP.md, stage 2; ?hexfloor only: the station is the hexagon floor's, js/facilitygrow.js hexFloorApply): the kiosk with the Stocker behind it; walk up and press E, or tap it, and
     // THE CARD SHOP's sheet opens (js/cardsui.js cardShopOpen: PACKS, SINGLES, SELL). Anyone, any time; nothing is spent at the counter itself.
     card_shop: { name: "THE CARD SHOP", verb: "SHOP AT THE COUNTER", classes: null,

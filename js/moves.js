@@ -103,7 +103,7 @@ function evoMoveAllowed(f, d, id) {
 const UNEVOLVED_MOVES = { id: "unevolved", name: "IT", moves: ["bash"] };
 // The moves a follower may use: its form's, or UNEVOLVED_MOVES before it evolves; null for a clone or anything not a follower
 function followerMoveDef(f) {
-    if (!f || f.isClone) return null;
+    if (!f) return null;
     if (f.evolved) return typeof evolvedDef === "function" ? evolvedDef(f) : null;   // (an evolved form's, as before: anything with `evolved`)
     return f.isFollower === true ? UNEVOLVED_MOVES : null;
 }

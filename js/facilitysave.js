@@ -3,7 +3,7 @@
 // ─────────────────────────────────────────────────────────
 // The facility is the game: the page opens it, and it keeps one key, "conduit_fp_save". (The old strip game, its CLASSIC GAME chip and its "tubecrawler_*" keys are gone.)
 //
-// WHAT IS SAVED: the class and its perks (and, as classes switch, every class you have been: its perks, its stage, the weapon it last held, the Mutator's clone while it waits), the pack and the ammunition, which supply cases have been taken, the weapon in hand (the Gunslinger's machine gun, or none: js/weapons.js) and its level, which relays are online (their rooms have power again), how far through the tutorial the player is
+// WHAT IS SAVED: the class and its perks (and, as classes switch, every class you have been: its perks, its stage, the weapon it last held), the pack and the ammunition, which supply cases have been taken, the weapon in hand (the Gunslinger's machine gun, or none: js/weapons.js) and its level, which relays are online (their rooms have power again), how far through the tutorial the player is
 // (the director's step and what it has already said; the class's stage and what it has counted), the followers (the roster record: level, XP, evolution, traits, equip cards, the Ultimate's charge), your ULTIMATE bar, the run's hand of equip cards and the player's two slots (js/cards.js; the COLLECTION of unlocked cards is its own key, "conduit_fp_cards", which NEW GAME keeps), the clones (live, or waiting to come back), the crystals and the kill count, the Crystal's health and where the player stands;
 // the technicians' work that lasts (js/techabilities.js): the launchers set up, the rubble drilled (and its rocks not yet taken), the play clock and the Blight Spider's pools on it; the objects FLUX MOVE has moved (js/fluxmove.js).
 // WHAT IS NOT: the enemies (an assault in progress starts again with its countdown), a repair or a build in progress (it is begun again), cooldowns, the lamp's overcharge.
@@ -16,27 +16,17 @@ function facilitySaveLoad() {
     if (typeof testChamberOn === "function" && testChamberOn()) return null;   // (nor the test chamber, js/testchamber.js)
     try { const d = JSON.parse(localStorage.getItem(FS.key) || "null"); return d && d.v === FS.version ? facilitySaveRetired(d) : null; } catch (e) { return null; }
 }
-// THE SPECIES DELETED (2026-12-11, with the electrical domain; the owner: "Delete the electricity domain", "Area and creatures"; docs/ELECTRIC-BREED.md): a game saved with one reads it as the
-// species named here, or drops it (null). A roly-poly clone (a live one, one waiting to come back, the Mutator's, a body, a capsule) comes back a beetle clone of its class and level, its splices
-// a beetle's: its numbers were a beetle's (PROVISIONAL, the agent's: the most that keeps what the player had). The diving beetle larva was a boss and nothing else: no record holds it.
-// (A game saved standing in the domain lands where the game begins, its spot no longer floor: facilitySaveApply; a follower holding the domain is with the squad again: js/party.js partyPlacePosted.)
-const FS_RETIRED_SPECIES = { rolypoly: "beetle", larva: null };
+// NO CREATURES, NO CLONES (2026-12-11; the owner: "Bugs and clones are gone in this new game. No predators"; "the whole clone system goes"; docs/HEXAGON-SWITCH-PLAN.md): a game saved with
+// clones loads without them. Every clone record goes (a live one, one waiting to come back, the Mutator's waiting while you were another class, a fallen clone's body, a clone's specimen capsule),
+// with the DNA splices that grew them; the boss encounters', the ant raids' and the Nest's ways' records are not read (the keys are dropped at the next save). This supersedes the roly-poly clones'
+// conversion to beetle clones (the electrical domain's removal, the same day). A spot saved in the Ant Nest is no longer floor: the game lands where it begins (facilitySaveApply, below); a follower
+// holding a room of the Nest is with the squad again (js/party.js partyPlacePosted). Nothing of a creature was ever saved: the wild ones were made again on a load.
 function facilitySaveRetired(d) {
     if (!d || typeof d !== "object") return d;
-    const R = FS_RETIRED_SPECIES, gone = sp => typeof sp === "string" && Object.prototype.hasOwnProperty.call(R, sp);
-    const fix = (o, depth) => {   // every record's species (`sp`, `speciesName`), at any depth of the save
-        if (!o || typeof o !== "object" || depth > 8) return;
-        if (Array.isArray(o)) { for (let i = o.length - 1; i >= 0; i--) { const x = o[i]; if (x && typeof x === "object" && !Array.isArray(x) && ((gone(x.sp) && !R[x.sp]) || (gone(x.speciesName) && !R[x.speciesName]))) o.splice(i, 1); else fix(x, depth + 1); } return; }
-        for (const k of ["sp", "speciesName"]) if (gone(o[k])) o[k] = R[o[k]];
-        for (const k of Object.keys(o)) if (o[k] && typeof o[k] === "object") fix(o[k], depth + 1);
-    };
-    fix(d, 0);
-    if (d.classes && d.classes.clone && typeof d.classes.clone === "object" && !d.classes.clone.sp) d.classes.clone = null;   // (the Mutator's clone waiting, of a species dropped)
-    if (d.dna && typeof d.dna === "object" && !Array.isArray(d.dna)) for (const k of Object.keys(d.dna)) {   // the splices, by species and class ("rolypoly_tank"): a beetle's
-        const i = k.indexOf("_"), sp = i > 0 ? k.slice(0, i) : k; if (!gone(sp)) continue;
-        const n = Number(d.dna[k]); delete d.dna[k]; if (!R[sp] || !Number.isFinite(n) || n <= 0) continue;
-        const to = R[sp] + k.slice(sp.length); d.dna[to] = (Number(d.dna[to]) || 0) + n;
-    }
+    delete d.clones; delete d.dna; delete d.bosses; delete d.nestWays; delete d.raid;
+    if (d.classes && typeof d.classes === "object") d.classes.clone = null;
+    if (Array.isArray(d.bodies)) d.bodies = d.bodies.filter(b => b && typeof b === "object" && b.k === "f");   // (a fallen follower's body stays: only a clone's goes)
+    if (Array.isArray(d.capsules)) d.capsules = d.capsules.filter(s => s && typeof s === "object" && s.kind === "follower");
     return d;
 }
 // the tutorial's step from a save: by its id (since build 2026-11-07qq, when the steps changed), else an older save's index read through the old list of steps (its relay step is the junction now)
@@ -50,8 +40,11 @@ function facilitySaveStep(sc) {
 // THE CLASS STAGES LOST STEPS in build 2026-11-17at (the Technomancer's punch and arc, the Mutator's lash: js/tutorial.js), and a stage is saved by its step's number. A game saved before then (no `cv`) is
 // read through the old lists: it is at the first step from where it was that is still a step (a Mutator at its lash or its serum: the serum; a Technomancer past its gear: finished).
 const FS_OLD_CSTAGES = { technomancer: ["perk", "punch", "arc"], mutator: ["perk", "clone", "upgrade", "lash", "serum"] };
+// AND AGAIN ON 2026-12-11 (cv 2 to 3), with the creatures and the clones: the Gunslinger's HUNT IN THE ARENA, the Mutator's GROW YOUR CLONE and UPGRADE YOUR CLONE (a Gunslinger at its hunt: finished;
+// a Mutator at its clone or its upgrade: its serum)
+const FS_V2_CSTAGES = { gunslinger: ["perk", "cctv", "flare", "hunt"], mutator: ["perk", "clone", "upgrade", "serum"] };
 function facilitySaveCStep(cls, n, old) {
-    n = Math.max(0, n | 0); const was = old ? FS_OLD_CSTAGES[cls] : null, now = typeof TUT_CLASS_STAGES !== "undefined" ? TUT_CLASS_STAGES[cls] : null; if (!was || !now) return n;
+    n = Math.max(0, n | 0); const was = old === 2 ? FS_V2_CSTAGES[cls] : old ? FS_OLD_CSTAGES[cls] : null, now = typeof TUT_CLASS_STAGES !== "undefined" ? TUT_CLASS_STAGES[cls] : null; if (!was || !now) return n;
     for (let i = n; i < was.length; i++) { const j = now.findIndex(s => s.id === was[i]); if (j >= 0) return j; }
     return now.length;
 }
@@ -60,19 +53,17 @@ function facilitySaveCollect() {
     return {
         v: FS.version,
         cls: typeof playerClassKey !== "undefined" ? playerClassKey : null, perks: Array.from(classPerks), inv: playerInv, seen: typeof invSeen !== "undefined" ? Array.from(invSeen) : [], ammo: playerAmmo, shots: playerShotsFired,
-        classes: typeof classSeen !== "undefined" ? { seen: Array.from(classSeen), weapon: classWeapon, clone: classWaitingClone } : null,   // the classes you have been, the weapon each last held, the Mutator's clone waiting (js/classes.js)
+        classes: typeof classSeen !== "undefined" ? { seen: Array.from(classSeen), weapon: classWeapon } : null,   // the classes you have been, the weapon each last held (js/classes.js)
         taken: _fp.items.filter(i => i.fp === "pickup" && i.taken && !i.temp && !i.respawn).map(i => i.id),   // (a spot that fills again is not kept as taken: a reload finds it full)
         relays: Object.keys(_fp.relays || {}).filter(id => _fp.relays[id].online),
         script: S ? { step: S.step, sid: TUT_STEPS[S.step] ? TUT_STEPS[S.step].id : "done", jseen: S.jseen ? 1 : 0, baseFollowers: S.baseFollowers, done: S.doneAt ? 1 : 0, fr: S.freeUsed ? 1 : 0, said: S.said, kills: S.kills,
-            cv: 2, cstep: S.cstep, tally: S.tally, ck0: S.ck0, cr0: S.cr0, cstages: S.cstages || {} } : null,   // (cstep, tally, ck0, cr0: the class's stage, js/tutorial.js; cstages: the others', put away; cv: the stages' steps as they are since build 2026-11-17at, facilitySaveCStep)
+            cv: 3, cstep: S.cstep, tally: S.tally, ck0: S.ck0, cr0: S.cr0, cstages: S.cstages || {} } : null,   // (cstep, tally, ck0, cr0: the class's stage, js/tutorial.js; cstages: the others', put away; cv: the stages' steps as they are since build 2026-11-17at, facilitySaveCStep)
         followers: followerRosterSnapshot(),
         cards: typeof equipSaveCollect === "function" ? equipSaveCollect() : null,   // the run's hand of equip cards and the player's two slots (js/cards.js; the collection is its own key, which NEW GAME leaves alone)
         energy: typeof energySaveCollect === "function" ? energySaveCollect() : undefined,
         decks: typeof deckSaveCollect === "function" ? deckSaveCollect() : undefined,   // the run's decks and the tactic cards it owns (js/decks.js): NEW GAME begins them again   // the run's ENERGY CARDS not in a slot (js/energy.js): NEW GAME clears them
         market: typeof marketSaveCollect === "function" ? marketSaveCollect() : undefined,   // THE CARD MARKET (js/cardmarket.js): the ratings, records, prices last seen and the battle log; NEW GAME begins it again
-        dna: typeof getDNA === "function" ? getDNA() : {},   // the splices the Clone Bay spends (js/clone.js)
-        clones: cloneRosterSnapshot(),   // the clones: alive, or waiting at the Crystal to come back
-        bodies: typeof cloneBodiesSnapshot === "function" ? cloneBodiesSnapshot() : [],   // the Mutator's fallen clone, a follower fallen for good, a capsule on the floor (js/mutator.js, js/specimen.js)
+        bodies: typeof fallenBodiesSnapshot === "function" ? fallenBodiesSnapshot() : [],   // a follower fallen for good, a capsule on the floor (js/mutator.js, js/specimen.js)
         capsules: typeof specimenSnapshot === "function" ? specimenSnapshot() : [],     // the specimen capsules in the pack (js/specimen.js)
         serum: typeof serumSnapshot === "function" ? serumSnapshot() : null,           // the Mutator's laboratory: what it holds and how far through its round (js/serum.js)
         mxp: typeof mutatorXp !== "undefined" ? mutatorXp : 0,                          // the Mutator's experiment points: its level (js/mutator.js)
@@ -83,19 +74,17 @@ function facilitySaveCollect() {
         climbs: typeof techClimbsSnapshot === "function" ? techClimbsSnapshot() : [],       // REEF's climbs standing, each with its coral crab (js/techabilities.js; a game saved before has none)
         reefTip: typeof techReefTipSeen !== "undefined" && techReefTipSeen ? 1 : 0,          // REEF's tip has been shown (js/techabilities.js: once a game; a game saved before shows it once)
         rubble: typeof techRubbleSnapshot === "function" ? techRubbleSnapshot() : {},
-        nestWays: typeof nestWaysSnapshot === "function" ? nestWaysSnapshot() : [],   // the Nest's cracked walls broken and resin seals eaten through (js/nestways.js)
         chests: typeof chestsSnapshot === "function" ? chestsSnapshot() : [],          // the chests opened (js/chests.js)           // the hits the rubble has taken from a Thermite Drill (drilled through: a hole, for good)
         blight: typeof techBlightSnapshot === "function" ? techBlightSnapshot() : null,          // the play clock, and the Blight Spider's pools on it
         quests: typeof questSnapshot === "function" ? questSnapshot() : null,                     // the Sewer purification: each of its states (js/quests.js)
-        bosses: typeof bossSnapshot === "function" ? bossSnapshot() : null,                       // each boss encounter's state and outcome (js/bosses.js)
         puzzles: typeof puzzleSnapshot === "function" ? puzzleSnapshot() : null,                  // each puzzle's solve, and how (js/puzzles.js)
         potion: typeof potionSnapshot === "function" ? potionSnapshot() : null,                   // the Sleeping Potion in hand and its economy (js/potion.js)
         sidequest: typeof sqSnapshot === "function" ? sqSnapshot() : null,                        // Side Quest: that he appeared, the talk, the promise (js/sidequest.js)
         weapon: typeof weaponSnapshot === "function" ? weaponSnapshot() : null,
         pult: typeof playerUltimate === "number" && playerUltimate > 0 ? Math.floor(playerUltimate * 10) / 10 : undefined,   // your ULTIMATE bar (js/helpers.js; the owner, 2026-11-14: "Refreshing the game resets my followers' ultimates": it emptied too, build 2026-11-14t)
-        shards: shardCount, kills: lifetimeKills,   // the crystals a kill pays (js/drops.js), and how many kills
+        shards: shardCount, kills: lifetimeKills,   // the crystals, and how many kills
         crystal: crystal.health, at: [Math.round(player.x * 100) / 100, Math.round(player.y * 100) / 100],
-        sentries: typeof sentrySnapshot === "function" ? sentrySnapshot() : undefined,   // the turrets' wear (js/antraids.js)
+        sentries: typeof sentrySnapshot === "function" ? sentrySnapshot() : undefined,   // the turrets' wear (js/sentries.js)
         moved: typeof fluxSnapshot === "function" ? fluxSnapshot() : undefined,         // the objects a flux technician's FLUX MOVE has moved: each one's place and turn (js/fluxmove.js)
         ctut: typeof circuitTutorialSave === "function" ? circuitTutorialSave() : undefined,   // THE CIRCUIT'S TUTORIAL on the hexagon floor: its beat, the card's element, who picked you (js/circuittutorial.js; a game saved without it has it passed)
     };
@@ -127,11 +116,10 @@ function facilitySaveApply(d) {
     invReset(); playerClassKey = CLASSES[d.cls] ? d.cls : null; classPicker_off();
     classPerks = new Set((d.perks || []).filter(id => CLASS_PERKS[id])); playerInv = {}; if (d.inv && typeof d.inv === "object") for (const id of Object.keys(d.inv)) if (typeof ITEMS === "undefined" || ITEMS[id]) playerInv[id] = d.inv[id];   // (an item the game no longer has is dropped: the Vital Fleck, Prism and Core, removed 2026-11-01)
     if (typeof invSeen !== "undefined") { invSeen = new Set((Array.isArray(d.seen) ? d.seen : []).filter(id => typeof ITEMS === "undefined" || ITEMS[id])); for (const id of Object.keys(playerInv)) invSeen.add(id); }   // (the items ever held, for the PACK's roster: js/inventory.js; a save from before build 2026-11-09zz knows what it holds)
-    // the classes you have been (a game saved before classes switched: the one it had), the weapon each last held, the Mutator's clone if it was waiting
+    // the classes you have been (a game saved before classes switched: the one it had), the weapon each last held
     const dc = d.classes && typeof d.classes === "object" ? d.classes : {};
     classSeen = new Set((Array.isArray(dc.seen) ? dc.seen : []).concat(playerClassKey ? [playerClassKey] : []).filter(id => CLASSES[id]));
     classWeapon = {}; if (dc.weapon && typeof dc.weapon === "object") for (const id of Object.keys(dc.weapon)) if (CLASSES[id] && typeof WEAPONS !== "undefined" && WEAPONS[dc.weapon[id]]) classWeapon[id] = dc.weapon[id];
-    classWaitingClone = dc.clone && typeof dc.clone === "object" && dc.clone.sp ? dc.clone : null;
     if (Number.isFinite(d.ammo)) playerAmmo = d.ammo; if (Number.isFinite(d.shots)) playerShotsFired = d.shots;
     if (typeof invButtonShow === "function") invButtonShow(true);
     if (typeof weaponRestore === "function") weaponRestore(d.weapon);   // the weapon in hand and its level (a weapon that is gone since build 2026-11-17at is let go: js/weapons.js)
@@ -140,17 +128,16 @@ function facilitySaveApply(d) {
     // the supply cases: a class's own are there once the class is, and the ones that were taken are gone
     for (const p of (F.pickups || [])) if (p.class && classSeen.has(p.class) && !_fp.items.some(i => i.fp === "pickup" && i.id === p.id)) _fp.items.push(_fpPickupItem(p));   // (every class you have been: its cases came then)
     if (typeof techRubbleApply === "function") techRubbleApply(d.rubble);
-    if (typeof nestWaysApply === "function") nestWaysApply(d.nestWays);   // the Nest's ways opened by a blast or acid (a game saved before has none)
     if (typeof chestsApply === "function") chestsApply(d.chests);   // the chests opened (a game saved before has none)   // the rubble (drilled through: its hole, and its rocks, which `taken` puts away next if they were picked up)
     const taken = new Set(d.taken || []); for (const it of _fp.items) if (it.fp === "pickup" && taken.has(it.id)) it.taken = true;
     // the tutorial: where it had got to (an assault in progress begins again; the followers that are back are not levelled again)
     if (S && d.script) {
         S.step = facilitySaveStep(d.script); S.jseen = d.script.jseen ? 1 : 0; S.baseFollowers = Number.isFinite(d.script.baseFollowers) ? d.script.baseFollowers : S.baseFollowers;
         if (!d.script.sid && (d.script.step | 0) >= 2 && typeof facilityJunctionRepair === "function") facilityJunctionRepair(true);   // (a save from before build 2026-11-07qq past its relay step: the junction counts as repaired, every relay on)
-        S.freeUsed = d.script.fr === 1 || d.script.fr === true;   // (the tutorial's free first recruit used, js/clone.js recruitFreeNow; a save from before 2026-11-24 has none: not used)
+        S.freeUsed = d.script.fr === 1 || d.script.fr === true;   // (the tutorial's free first recruit used, js/recruit.js recruitFreeNow; a save from before 2026-11-24 has none: not used)
         S.doneAt = d.script.done ? 1 : 0; S.said = d.script.said || {}; S.kills = d.script.kills || 0; S.assault = null;
-        const oldC = !d.script.cv; S.cstep = facilitySaveCStep(playerClassKey, d.script.cstep, oldC); S.tally = d.script.tally && typeof d.script.tally === "object" ? d.script.tally : {}; S.ck0 = Number.isFinite(d.script.ck0) ? d.script.ck0 : undefined; S.cr0 = Number.isFinite(d.script.cr0) ? d.script.cr0 : undefined; S.cstages = d.script.cstages && typeof d.script.cstages === "object" ? d.script.cstages : {};   // the class's stage, as far as it had got
-        if (oldC) for (const c of Object.keys(S.cstages)) if (S.cstages[c] && typeof S.cstages[c] === "object") S.cstages[c].cstep = facilitySaveCStep(c, S.cstages[c].cstep, true);   // (and the others', put away)
+        const oldC = !d.script.cv ? true : d.script.cv === 2 ? 2 : false; S.cstep = facilitySaveCStep(playerClassKey, d.script.cstep, oldC); S.tally = d.script.tally && typeof d.script.tally === "object" ? d.script.tally : {}; S.ck0 = Number.isFinite(d.script.ck0) ? d.script.ck0 : undefined; S.cr0 = Number.isFinite(d.script.cr0) ? d.script.cr0 : undefined; S.cstages = d.script.cstages && typeof d.script.cstages === "object" ? d.script.cstages : {};   // the class's stage, as far as it had got
+        if (oldC) for (const c of Object.keys(S.cstages)) if (S.cstages[c] && typeof S.cstages[c] === "object") S.cstages[c].cstep = facilitySaveCStep(c, S.cstages[c].cstep, oldC);   // (and the others', put away)
         S.levelled = new Set(followers);
         if (S.doneAt && !playerClassKey && typeof classPickerOpenNow === "function") classPickerOpenNow();   // (the picker was open when it was left)
     }
@@ -159,16 +146,13 @@ function facilitySaveApply(d) {
     if (typeof techBlightApply === "function") techBlightApply(d.blight);   // the play clock as it was, and the pools on it
     if (typeof puzzleApply === "function") puzzleApply(d.puzzles);   // the puzzles' records (the choke itself is put back by the rubble's hits above)
     if (typeof questApply === "function") questApply(d.quests);   // the quest's states (and the boss gate open again when its seal was broken)
-    if (typeof bossApply === "function") bossApply(d.bosses);     // an armed boss asleep at its post again, a calm one calm; a defeated one gone
     if (typeof potionApply === "function") potionApply(d.potion);   // the potion in hand (after the pack: one no longer in the pack is not in hand), the discount owed
     if (typeof sqApply === "function") sqApply(d.sidequest);        // Side Quest back in his passage, the gate open again, the talk where it was
-    if (d.dna && typeof d.dna === "object" && typeof dnaApply === "function") dnaApply(d.dna);
     if (typeof energySaveApply === "function") energySaveApply(d.energy);
     if (typeof marketSaveApply === "function") marketSaveApply(d.market);   // THE CARD MARKET (a game saved before it, or anything odd: everyone at 1000)
     if (typeof deckSaveApply === "function") deckSaveApply(d.decks);   // the run's decks (js/decks.js; a game saved before them: the starting tactic cards, a first deck at the first battle)   // the run's ENERGY CARDS (js/energy.js; a game saved before them has none)
     if (typeof equipSaveApply === "function") equipSaveApply(d.cards);   // the hand and the player's slots (a game saved before the cards has none: the hand is empty; the followers' own cards came back with them)
-    if (Array.isArray(d.clones)) cloneRosterApply(d.clones);
-    if (Array.isArray(d.bodies) && typeof cloneBodiesApply === "function") cloneBodiesApply(d.bodies);
+    if (Array.isArray(d.bodies) && typeof fallenBodiesApply === "function") fallenBodiesApply(d.bodies);
     if (typeof specimenApply === "function") specimenApply(d.capsules);   // (and the pack's count of them is theirs)
     if (typeof serumApply === "function") serumApply(d.serum);
     if (Number.isFinite(d.mxp) && typeof mutatorXp !== "undefined") mutatorXp = Math.max(0, d.mxp);
@@ -177,7 +161,7 @@ function facilitySaveApply(d) {
     if (typeof itemRetiredSweep === "function") itemRetiredSweep();   // a retired item in the save sold off, after the shards are back (js/inventory.js)
     if (typeof deckCutRefund === "function") deckCutRefund();   // the tactic cards cut (2026-12-06) that the save still held, paid back at their sale value, after the shards are back (js/decks.js)
     if (Number.isFinite(d.crystal) && crystal.maxHealth) crystal.health = Math.max(1, Math.min(crystal.maxHealth, d.crystal));
-    if (typeof sentryApply === "function") sentryApply(d.sentries);   // the turrets' wear, a wrecked one with its repair station (js/antraids.js)
+    if (typeof sentryApply === "function") sentryApply(d.sentries);   // the turrets' wear, a wrecked one with its repair station (js/sentries.js)
     if (typeof facilityPortalsApply === "function") facilityPortalsApply(d.pipes);   // (a game saved before has none open)
     if (typeof techBridgesApply === "function") techBridgesApply(d.bridges);   // the ice bridges (before the player's spot: one saved on the ice loads on it)
     if (typeof techClimbsApply === "function") techClimbsApply(d.climbs);
@@ -188,7 +172,6 @@ function facilitySaveApply(d) {
     let at = d.at; if (at && Number.isFinite(at[0]) && Number.isFinite(at[1]) && !facilityStandOk(at[0], at[1]) && typeof undergroundSaveLanding === "function") at = undergroundSaveLanding(at) || at;   // (a game saved standing in the old Sewers, gone since THE UNDERGROUND took their place: in the arena by the way down)
     if (at && Number.isFinite(at[0]) && Number.isFinite(at[1]) && facilityStandOk(at[0], at[1])) { player.x = player.targetX = player.visualX = at[0]; player.y = player.targetY = player.visualY = at[1]; player.fpPath = null; }
     for (const f of followers) { f.x = player.x + (Math.random() - 0.5) * 1.2; f.y = player.y + (Math.random() - 0.5) * 1.2; f.returningToCrystal = false; }
-    { const pc = typeof mutatorClone === "function" ? mutatorClone() : null; if (pc) { pc.x = player.x + (Math.random() - 0.5) * 1.2; pc.y = player.y + (Math.random() - 0.5) * 1.2; } }   // the Mutator's clone is one of the squad (js/party.js partyClone): it is with you too, not at the Crystal
     if (typeof partyPlacePosted === "function") partyPlacePosted();   // the followers that held rooms are in them again (js/party.js)
     if (typeof techAbilityLoaded === "function") techAbilityLoaded();   // the technicians in the squad were in it: no first wait again (js/techabilities.js)
     return true;
@@ -198,7 +181,7 @@ function followerRosterSnapshot() {
     const armyNow = [
         ...followers.filter(a => !a.dead && !a.sacrificed && a.isFollower && a.personality),
         ...actors.filter(a => a.team === "green" && a.returningToCrystal && !a.dead && !a.sacrificed && a.personality && !followers.includes(a)),
-        ...respawnQueue.filter(e => !e.isClone && !e.sacrificed && e.personality)
+        ...respawnQueue.filter(e => !e.sacrificed && e.personality)
     ];
     return armyNow.map(followerRecord);
 }
@@ -260,23 +243,6 @@ function followerBuild(entry) {
     if (entry.post) { npc.post = typeof partyPlaceOf === "function" ? partyPlaceOf(entry.post) : entry.post; npc.stance = "hold"; }   // (a Nest's or a domain's room saved before build 2026-11-12o: that place)
     if (entry.fell) { npc.fell = entry.fell === "squad" ? "squad" : "held"; npc.post = typeof partyCrystalRoom === "function" ? partyCrystalRoom() : "crystal_chamber"; npc.stance = "hold"; }   // (fallen: it waits at the Crystal)
     return npc;
-}
-// ── THE CLONES' RECORD: each live clone (its kind and level), and each one waiting to come back (with the wait still to run); made again from it (js/clone.js makeClone) ──
-function cloneRosterSnapshot() {
-    const out = [];
-    for (const a of actors) if (a && a.isClone && !a.dead && !a.dismissed && a.speciesName) out.push({ sp: a.speciesName, cls: a.className || "scout", level: a.level, xp: a.xp, nm: a.nick || undefined, pr: a.primary ? 1 : undefined, up: a.primary ? a.upgrades || {} : undefined, inv: a.primary ? a.invested || 0 : undefined });   // pr: the Mutator's own, with its upgrades and what it cost (js/mutator.js)
-    for (const e of respawnQueue) if (e && e.isClone && e.speciesName) out.push({ sp: e.speciesName, cls: e.className || "scout", nm: e.nick || undefined, level: e.level, xp: e.xp, wait: Math.max(1, e.timer | 0) });
-    return out;
-}
-function cloneRosterApply(list) {
-    if (typeof makeClone !== "function") return 0;
-    let n = 0;
-    for (const c of list) {
-        if (!c || !c.sp) continue;
-        if (c.wait > 0) { respawnQueue.push({ isClone: true, speciesName: c.sp, className: c.cls, nick: typeof c.nm === "string" ? c.nm : undefined, level: c.level, xp: c.xp, timer: c.wait, totalTimer: typeof CLONE_RESPAWN_FRAMES === "number" ? CLONE_RESPAWN_FRAMES : c.wait }); n++; continue; }
-        const k = makeClone(c.sp, c.cls, crystal.x + (Math.random() - 0.5) * 2, crystal.y + (Math.random() - 0.5) * 2, "wander", { level: c.level, xp: c.xp }); if (k) { if (typeof c.nm === "string" && typeof unitSetNick === "function") unitSetNick(k, c.nm); if (c.pr && typeof mutatorCloneRestore === "function") mutatorCloneRestore(k, c); else if (c.pr) k.primary = true; n++; }
-    }
-    return n;
 }
 function classPicker_off() { if (typeof classPickerOpen !== "undefined") classPickerOpen = false; }
 

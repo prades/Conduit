@@ -15,7 +15,7 @@ const CLASSES = {
         blurb: ["Works with the facility's power, its lamp and its machines.", "Builds a spider mech in the Warehouse and tunes its monitor lamp.", "Cannot use the Gambler's gear or the Mutator's samples."],
         rooms: ["experiment_lab", "teleport_room_1", "lab_passage"], startKit: [["power_cell", 1]], skills: ["repair", "tech"] },
     mutator: { id: "mutator", name: "MUTATOR", colour: "#c06bff", tagline: "Biological samples, DNA and creature evolution.",
-        blurb: ["Fights beside one clone it grows from DNA, and mends its side with serum.", "Works with samples, DNA and experimentation.", "Cannot use the Gambler's gear or the Technomancer's tech."],
+        blurb: ["Mends its side with serum.", "Works with samples, DNA and experimentation.", "Cannot use the Gambler's gear or the Technomancer's tech."],
         rooms: ["experiment_lab", "crystal_chamber"], startKit: [["mutagen_sample", 1]], skills: ["bio"] },
 };
 // NO CLASS STARTS WITH A WEAPON (build 2026-11-17at; the owner, 2026-11-20): the only personal weapon is the Gunslinger's MACHINE GUN, from the Armory's weapon locker (js/weapons.js, js/stations.js). The
@@ -23,11 +23,8 @@ const CLASSES = {
 const CLASS_ORDER = ["gunslinger", "technomancer", "mutator"];
 // relay: how a relay is repaired (js/stations.js). A class with the `skill` repairs with `skillCells` power cells in `skillFrames`, and the classes named in `auto` start the repair by themselves when they stand at a broken relay with the cells and keep still;
 // anyone else needs the `kit` (an item) and `kitCells` cells and takes `kitFrames`. The kit is the explicit rule that lets the other classes restore a relay at all: their cells are spent by the relay, not used by them.
-// clone: who grows clones at the Clone Bay (js/clone.js). ASKED (the brief): the Mutator "uses DNA to create clones" and "normally has only one active primary clone". A class with the `skill` may clone, `max` at
-// once, and with `primary` its clone is a PRIMARY clone: it does not come back by itself, and when it falls its body stays where it fell (js/mutator.js). With no `skill` every class may clone, up to MAX_CLONES,
-// and the clones come back at the Crystal (the rule before the Mutator had the clones to itself).
-const CLASS_RULES = { carryOthers: true, useOthers: false,   // (the relay rule, a Technomancer's repair or anyone's relay kit, went with the relay repairs: build 2026-11-07qq, js/stations.js)
-    clone: { skill: "bio", max: 1, primary: true } };
+// (clone: who grew clones at the Clone Bay, the Mutator's one PRIMARY clone: gone with the clones on 2026-12-11; the owner, of the Mutator, "Keep, no clone")
+const CLASS_RULES = { carryOthers: true, useOthers: false };   // (the relay rule, a Technomancer's repair or anyone's relay kit, went with the relay repairs: build 2026-11-07qq, js/stations.js)
 
 // PERKS: what a class earns at its stations (js/stations.js). The game asks classStat(name, base) for a number, as docs/PLAYER-CLASSES.md plans: each owned perk may multiply (mul) or add to it.
 //   cls        the class that can earn it    name / desc   what the pack shows     stat   { statName: { mul | add } }
@@ -67,12 +64,10 @@ function playerClass() { return playerClassKey ? CLASSES[playerClassKey] || null
 //   its PERKS, and so its rank, count only while it is the class (classHas, classStat above);
 //   its STAGE (its objectives after the tutorial, js/tutorial.js) is put away as far as it got, counts and all, and taken out again when you come back to it (tutClassStash, tutClassResume);
 //   the WEAPON it last held is put back in hand (classWeapon); its START KIT is given once, the first time you are it (classSeen); its supply cases arrive then too;
-//   the Mutator's CLONE waits for it: taken out of the fight, upgrades and all, and put back beside you the next time you are the Mutator (js/mutator.js mutatorCloneStash, mutatorCloneReturn).
 // All of it is part of the run: the save keeps it (js/facilitysave.js), and a destroyed Crystal (NEW GAME) begins it all again.
 let classSeen = new Set();       // the classes you have been this run (each one's kit and cases came the first time)
 let classWeapon = {};            // the weapon each class last had in hand
-let classWaitingClone = null;    // the Mutator's clone while you are another class (its record, the shape of js/facilitysave.js cloneRosterSnapshot's)
-function classReset() { classSeen = new Set(); classWeapon = {}; classWaitingClone = null; classConfirm = null; classPickerMode = "first"; }
+function classReset() { classSeen = new Set(); classWeapon = {}; classConfirm = null; classPickerMode = "first"; }
 // be a class: the first time (after the tutorial), or a switch. Returns false when it is no class, or the one you are.
 function classSet(id) {
     if (!CLASSES[id] || id === playerClassKey) return false;
@@ -83,14 +78,12 @@ function classSet(id) {
     if (first && typeof invAdd === "function") for (const [item, n] of CLASSES[id].startKit) invAdd(item, n);   // (once: switching back and forth is not a way to fill the pack)
     if (typeof tutClassResume === "function") tutClassResume(id);   // its stage, where it was (or not begun)
     if (typeof weaponEquip === "function") weaponEquip(_classWeaponFor(id));   // the weapon it has (a Gunslinger who has been to the locker: the machine gun), or none in hand
-    if (id === "mutator" && classWaitingClone && typeof mutatorCloneReturn === "function") { mutatorCloneReturn(classWaitingClone); classWaitingClone = null; }   // its clone, back beside you
     return true;
 }
 function _classLeave(was) {
-    if (typeof mutatorCancel === "function") mutatorCancel();   // (a walk to a fallen clone's body is let go)
+    if (typeof mutatorCancel === "function") mutatorCancel();   // (a walk to a fallen follower's body is let go)
     if (typeof playerWeapon !== "undefined") classWeapon[was] = playerWeapon;
     if (typeof tutClassStash === "function") tutClassStash(was);
-    if (was === "mutator" && typeof mutatorCloneStash === "function") { const rec = mutatorCloneStash(); if (rec) classWaitingClone = rec; }
 }
 // what the class takes up: the weapon it last held, if it still has it, else the one it has (js/weapons.js weaponOwn), else none (null: no weapon in hand)
 function _classWeaponFor(id) {
