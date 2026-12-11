@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-11
 
-### Build `2026-11-17jq` · branch `claude/zen-cerf-3m8mq5` (over main's `jp`) · the wards, equip cards that resist an element
+### Build `2026-11-17jr` · branch `claude/zen-cerf-3m8mq5` (over main's `jp`) · the wards, equip cards that resist an element
 - **The ask** (the owner, 2026-12-11): "there should be equip cards that grant resistances to different elements." Asked three things: "One per element", "×0.7, stacks", and of where they come from, "Both" (the packs, and the Circuit challenger of that element).
 - **What changes (eight new equip cards, a new kind):** HEAT SHIELD (fire), GROUNDING STRAP (electric), INSULATED HIDE (ice), PHASE ANCHOR (flux), SHOCK PADDING (core), FILTER MASK (toxic), WEED BARRIER (BLOOM), SEALANT COAT (water).
   - Any follower wears one, in either equip slot.
@@ -20,6 +20,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
   - The counts in `tests/cards.js`, `tests/packs.js`, `tests/series2.js`, `tests/bloomcards.js`, `tests/cardart.js` and `tests/cardbattle.js`.
   - Also passing: `tests/classcards.js`, `tests/forgood.js`, `tests/playercards.js`, `tests/circuit.js`, `tests/cardface.js`, `tests/market.js`, `tests/damage.js`, `tests/squadfly.js`, `tests/speciesart.js`, `tests/deckfit.js` and `tests/equipnow.js`.
 - **Docs:** `WARD-CARDS.md` (new), `COMBAT.md` §7, `FACILITY-CIRCUIT.md` §4, `OPEN-QUESTIONS.md` §2-wards, `DECISION-LOG.md`, the map. Picture: `design/cards/wards/wards-draft1.png`.
+- **The full run** on a clean copy (stamped `jq` before the letter was settled with the other session, which took `jq`; the code the same): 151 of 151 suites passing.
 
 ### Build `2026-11-17jp` · branch `claude/zen-cerf-3m8mq5` (over main's `jo`) · BACKLASH, the first card of the Dec 9–10 set
 - **The ask** (the owner, 2026-12-11): the Notion set vetted card by card ("Interview me abt each one"), its names approved ("I like them all"), then "Go for it" for the agent's suggestion to build BACKLASH (the page's AVALANCHE, its simulation's clear winner) first.

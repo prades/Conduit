@@ -211,7 +211,7 @@ function dmgApply(target, amount, source, element, hit) {
     const bare = !el && !!source && source.element === "none";
     let em = 1, emBase = 1;   // (emBase: the same with no weakness or advantage in it, only what resists: dmgBaseShare)
     if (elem > 0 && !bare) { em = dmgRowMult(row, "elemental"); emBase = Math.min(em, 1); if (el && target.element && typeof getElementMultiplier === "function") { const g = getElementMultiplier(el, target.element); em *= g; emBase *= Math.min(g, 1); } }
-    // A WARD (js/cards.js EQUIP_WARDS, build 2026-11-17jq): a follower wearing the ward of the hit's element takes its element's part ×DMG_RESIST, on top of the wheel (the owner, 2026-12-11: "×0.7, stacks")
+    // A WARD (js/cards.js EQUIP_WARDS, build 2026-11-17jr): a follower wearing the ward of the hit's element takes its element's part ×DMG_RESIST, on top of the wheel (the owner, 2026-12-11: "×0.7, stacks")
     if (elem > 0 && !bare && el && target.isFollower && typeof equipWardMult === "function") { const wm = equipWardMult(target, el); if (wm !== 1) { em *= wm; emBase *= wm; } }
     // a player's weapon with an element (the gun's round in the selected element, or a role's) still sets the triangle on the whole hit, as it did
     let whole = 1, opp = 1;   /* (opp: an Opportunity card's share, on top of the cap: the cap is on the advantages themselves) */

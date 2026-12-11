@@ -433,7 +433,7 @@ PETAL BLAZE, the one move of their own, is Elemental.
 - Its hits set MEND: the most hurt ally nearby is healed a little.
 - A BLOOM follower's hits split like any follower's, the elemental part in BLOOM. Its forms' subclasses and leans come with their designs.
 
-**A follower's ward** (built in `2026-11-17jq`, the owner, 2026-12-11; `WARD-CARDS.md`): an equip card that resists one element. A hit of that element on the follower that wears it has its elemental part ×0.7 (`DMG_RESIST`), on top of the wheel's match-up and the follower's subclass row. Its word is the element's RESIST.
+**A follower's ward** (built in `2026-11-17jr`, the owner, 2026-12-11; `WARD-CARDS.md`): an equip card that resists one element. A hit of that element on the follower that wears it has its elemental part ×0.7 (`DMG_RESIST`), on top of the wheel's match-up and the follower's subclass row. Its word is the element's RESIST.
 
 ### 7.9 Not covered yet (open)
 

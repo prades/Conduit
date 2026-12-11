@@ -1,4 +1,4 @@
-// THE WARDS, the resistance cards (build 2026-11-17jq; js/cards.js EQUIP_WARDS, equipWardMult, equipWardReady; js/damage.js dmgApply; js/circuit.js circuitWardPrize; docs/WARD-CARDS.md).
+// THE WARDS, the resistance cards (build 2026-11-17jr; js/cards.js EQUIP_WARDS, equipWardMult, equipWardReady; js/damage.js dmgApply; js/circuit.js circuitWardPrize; docs/WARD-CARDS.md).
 // ASKED (the owner, 2026-12-11): "there should be equip cards that grant resistances to different elements"; asked, "One per element", "×0.7, stacks", and of where they come from, "Both":
 // in the packs, and the challenger of that element's prize.
 //   THE CARDS     eight, one for each element in the game's list (WATER's too), the WARD kind, Refined, Pack 1's; their words from the game's own resistance; a symbol each

@@ -174,7 +174,7 @@ function measure(w, h, query, seed) {
 
     group('1. THE EIGHTEEN CARDS: the registry');
     await check('eighteen cards, the ELEMENT kind, three for each of the six elements (Unrefined, Refined, Precision), with the brief\'s names, elements, rarities, numbers and words', () => {
-        const cs = J('Object.values(EQUIP_CARDS).filter(function(c){ return c.pack === "pack1" && c.kind !== "ward"; })'); same(cs.length, 21, 'Pack 1\'s cards (the eighteen, and BLOOM\'s three since build 2026-11-09a; its eight WARDS since build 2026-11-17jq are tests/wards.js\'s)');
+        const cs = J('Object.values(EQUIP_CARDS).filter(function(c){ return c.pack === "pack1" && c.kind !== "ward"; })'); same(cs.length, 21, 'Pack 1\'s cards (the eighteen, and BLOOM\'s three since build 2026-11-09a; its eight WARDS since build 2026-11-17jr are tests/wards.js\'s)');
         PACK1.concat(PACK1_BLOOM).forEach(([id, name, el, rarity, fx, text], i) => {
             const c = cs[i]; same(c.id, id, 'card ' + (i + 1) + '\'s id'); same(c.name, name, id + '\'s name'); same(c.kind, 'element', id + ' is of the element kind'); same(c.match, el, id + '\'s element'); same(c.rarity, rarity, id + '\'s rarity');
             sameJ(fx.bonus || null, c.bonus || null, id + '\'s bonus'); sameJ(fx.proc || null, c.proc || null, id + '\'s proc'); same(c.text, text, id + '\'s words'); same(Object.keys(c).sort().join(), (fx.bonus ? 'bonus,' : 'proc,').concat('id,kind,match,name,pack,rarity,text').split(',').sort().join(), id + ' has a field that is not the card shape plus its effect');
@@ -188,7 +188,7 @@ function measure(w, h, query, seed) {
         same(J('Object.keys(EQUIP_TEST_CARDS).filter(function(i){ return i in EQUIP_CARDS; }).length'), 0, 'a test card shares an id');
     });
     await check('every card of Pack 1 is of an eligible kind and rarity (ELEMENT; Unrefined, Refined, Precision) and none is Prototype, Lustrous or Crystalline; the rarity names are the six, unchanged', () => {
-        const cs = J('Object.values(EQUIP_CARDS).filter(function(c){ return c.pack === "pack1"; })'); ok(cs.every(c => (c.kind === 'element' || c.kind === 'ward') && RARITY3.includes(c.rarity)), 'a card of Pack 1 is of another kind or rarity');   // (a WARD since build 2026-11-17jq)
+        const cs = J('Object.values(EQUIP_CARDS).filter(function(c){ return c.pack === "pack1"; })'); ok(cs.every(c => (c.kind === 'element' || c.kind === 'ward') && RARITY3.includes(c.rarity)), 'a card of Pack 1 is of another kind or rarity');   // (a WARD since build 2026-11-17jr)
         same(J('EQUIP_RARITIES.map(function(r){ return r.label; })').join(), 'UNREFINED,REFINED,PRECISION,PROTOTYPE,LUSTROUS,CRYSTALLINE', 'the rarity names');
         same(J('Object.values(EQUIP_CARDS).filter(function(c){ return c.pack === "pack1" && c.kind === "element"; }).map(function(c){ return equipRarityBars(c); })').join(), '1,2,3,1,2,3,1,2,3,1,2,3,1,2,3,1,2,3,1,2,3', 'the illuminated bars: one, two, three');
     });
@@ -196,7 +196,7 @@ function measure(w, h, query, seed) {
         const o = J(`(function(){ const Q = questState('purify'), keep = [Q.installedAt, Q.purifiedAt], bloom = ['sap_vein', 'nectar_heart', 'dewburst'], deal = () => { const seen = {}; for (let s = 1; s <= 3000; s++) for (const id of equipPackRoll(s)) seen[id] = (seen[id] || 0) + 1; return seen; };
             Q.installedAt = 0; Q.purifiedAt = 0; const before = deal(), poolBefore = equipPackPool().length; Q.installedAt = 1; Q.purifiedAt = 2; const after = deal(), poolAfter = equipPackPool().length; Q.installedAt = keep[0]; Q.purifiedAt = keep[1];
             return { before: bloom.map(i => before[i] || 0), after: bloom.map(i => after[i] || 0), pools: [poolBefore, poolAfter] }; })()`);
-        same(o.before.join(), '0,0,0', 'before the module has run'); ok(o.after.every(n => n > 50), 'after (over 50 each: the pool they share grew with the tactic cards, the next set\'s thirty among them since 2026-12-06; over 100 before): ' + o.after); same(o.pools.join(), '24,28', 'the pool before and after (the eighteen and six WARDS, then BLOOM\'s three and its ward: build 2026-11-17jq; WATER\'s ward waits for water)');
+        same(o.before.join(), '0,0,0', 'before the module has run'); ok(o.after.every(n => n > 50), 'after (over 50 each: the pool they share grew with the tactic cards, the next set\'s thirty among them since 2026-12-06; over 100 before): ' + o.after); same(o.pools.join(), '24,28', 'the pool before and after (the eighteen and six WARDS, then BLOOM\'s three and its ward: build 2026-11-17jr; WATER\'s ward waits for water)');
     });
     await check('the numbers are in the registry only: the words on a card are made from them (changing a number changes the card\'s words, and nothing else holds a copy)', () => {
         const o = J(`(function(){ const c = EQUIP_CARDS.cinderbrand, was = c.text; c.proc.chance = 0.25; c.proc.dps = 5; c.proc.seconds = 2; const now = equipEffectText({ proc: c.proc }); c.proc.chance = 0.15; c.proc.dps = 3; c.proc.seconds = 3; return { was, now, back: equipEffectText({ proc: c.proc }) }; })()`);
