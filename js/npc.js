@@ -363,6 +363,8 @@ function updateRTSNPC(actor) {
             const _room = actor.post || null;   // a POSTED follower (js/party.js) fights what is in its room, and nothing outside it
             if (!_retreating) actors.forEach(a => {
                 if (typeof isRivalFollower === "function" && isRivalFollower(a) && !a.dead && !a.untargetable) {   // a robot's form (js/circuit.js; the wild creatures went on 2026-12-11)
+                    // Skip one that is wandering and hasn't been provoked
+                    if (a.state === "wander" && !a.provoked) return;
                     if (typeof cardBattleMayTarget === "function" && !cardBattleMayTarget(a, actor)) return;   // CARD BATTLES: in a battle, only the creatures in it (js/cardbattle.js)
                     if (_room && (typeof partyPlaceOf === "function" ? partyPlaceOf(partyRoomAt(a.x, a.y)) : partyRoomAt(a.x, a.y)) !== _room) return;   // (its place: the Nest or a domain is all one, build 2026-11-12o)
                     const dx=a.x-actor.x, dy=a.y-actor.y, d=Math.sqrt(dx*dx+dy*dy);

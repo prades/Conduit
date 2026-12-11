@@ -78,11 +78,11 @@ function measure(w, h) {
         globalThis.__dmg = p => 1e6 - p.health;`);
 
     group('1. BASH (the eight forms the design notes give none, and every follower before it evolves)');
-    await check('BASH is the second attack of a follower that has not evolved; every form has its own (the eight forms and the Electro Skink had BASH as a stand-in until build 2026-11-09c: tests/ninemoves.js); a clone has none', () => {
+    await check('BASH is the second attack of a follower that has not evolved; every form has its own (the eight forms and the Electro Skink had BASH as a stand-in until build 2026-11-09c: tests/ninemoves.js) (a clone had none till the clones went, 2026-12-11)', () => {
         const r = J(`Object.values(EVOLUTIONS).filter(e => !e.legacy).map(e => e.id + ':' + evoMoveIds(e).join('/'))`);
         for (const [id, mid] of [['jellyram', 'wobble_slam'], ['rimestar', 'icicle_volley'], ['hornshell', 'echo_pulse'], ['hammerslug', 'shell_guard'], ['gooproxy', 'phase_swap'], ['blightspider', 'venom_bite'], ['hovershell', 'shock_zap'], ['igloo', 'skate_charge'], ['electroskink', 'zigzag_dash']]) ok(r.some(x => x === id + ':' + mid || x.indexOf(id + ':' + mid + '/') === 0), id + ': ' + r.join(' '));
         same(r.filter(x => /bash/.test(x)).length, 0, 'forms with BASH'); same(r.filter(x => /:$/.test(x)).length, 0, 'forms with no second attack (the water line\'s own since stage 3: docs/WATER-LINE.md)');
-        same(J(`evoMoveIds(followerMoveDef({ isFollower: true })).join()`), 'bash', 'before it evolves'); same(J(`followerMoveDef({ isFollower: true, isClone: true })`), null, 'a clone');
+        same(J(`evoMoveIds(followerMoveDef({ isFollower: true })).join()`), 'bash', 'before it evolves');
     });
     await check('BASH rams the nearest enemy it can see within 1.8 tiles: it steps in, 1.5 × its attack (Crushing, its hit kind), the enemy pushed and stunned half a second; one farther is not touched; it waits its time after (2 s since build 2026-11-10a: a Brawler\'s cooldown, a Mage\'s or a Technician\'s wind-up)', () => {
         const r = J(`(function(){ __clear(); const f = __fol('core', 'brawler'), a = __foe(f.x + 1.5, f.y), far = __foe(f.x + 1.5 + 2, f.y + 1.5); let hit = null; const keep = applyDamage;   // (an unevolved Brawler: BASH is its second attack since build 2026-11-09c)
@@ -152,9 +152,9 @@ function measure(w, h) {
     await check('SWEET SCENT, its stockpile not full: the puff, and every enemy it can see within 5 tiles goes for SUNDEW for 4 s (not a boss; not one farther); then they are let go', () => {
         const r = J(`(function(){ __clear(); const f = __fol('blossom', 'brawler', 'sundew'), mate = __fol('fire', 'brawler'), a = __foe(f.x + 3, f.y), boss = __foe(f.x - 2, f.y + 1), far = __foe(f.x + 7, f.y); boss.bossId = 'test';
             mate.x = a.x + 0.6; mate.y = a.y; f._nectar = 50; followerAltSet(f, 'sweet_scent'); f._altWind = 1; frame++; evolutionTick();
-            const o = { fired: f._sigCd === moveWindupFrames('sweet_scent'), lured: scentLure(a) === f, boss: scentLure(boss), far: scentLure(far), prey: predatorPickPrey(a) === f, stock: f._nectar };
+            const o = { fired: f._sigCd === moveWindupFrames('sweet_scent'), lured: scentLure(a) === f, boss: scentLure(boss), far: scentLure(far), stock: f._nectar };
             frame += SCENT_FRAMES; o.after = scentLure(a); return o; })()`);
-        same(r.fired, true, 'it fired'); same(r.lured, true, 'the enemy 3 tiles off'); same(r.prey, true, 'it goes for SUNDEW (not the follower beside it)'); same(r.boss, null, 'a boss'); same(r.far, null, 'an enemy 7 tiles off');
+        same(r.fired, true, 'it fired'); same(r.lured, true, 'the enemy 3 tiles off'); same(r.boss, null, 'a boss'); same(r.far, null, 'an enemy 7 tiles off');
         same(r.stock, 50, 'the stockpile (a puff spends none)'); same(r.after, null, 'still lured after 4 s');
     });
     await check('SWEET SCENT, its stockpile full: it heals itself and your followers within 3 tiles 20% of their maximum health (one farther not), and the stockpile empties; no lure', () => {

@@ -28,7 +28,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     const openIndex = () => run('openInfoPanel(null, null); _ipGo("codex")');
     const tap = (x, y) => run(`_handleInfoPanelTap(${x}, ${y})`);
     const mid = r => [Math.round(r.x + r.w / 2), Math.round(r.y + r.h / 2)];
-    const ENEMY = '{ x: 5, y: 2, health: 40, maxHealth: 60, dead: false, power: 18, moveSpeed: 0.02, speciesName: "ant", className: "scout", element: "fire", level: 3 }';
+    const ENEMY = '{ x: 5, y: 2, health: 40, maxHealth: 60, dead: false, power: 18, moveSpeed: 0.02, isFollower: true, isRival: true, team: "red", role: "brawler", element: "fire", level: 3 }';   // (a robot\'s form: the ant scout it was went with the creatures, 2026-12-11)
 
     group('THE INDEX: everything, each with a description');
     check('every entry has a name, a category, a one-line summary and a description; ids are unique', () => {
@@ -37,10 +37,10 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(new Set(E.map(e => e.id)).size, E.length, 'duplicate ids');
         for (const e of E) { ok(e.name && e.sub && e.text.length && e.text.every(t => t.length > 20), e.id + ' is thin'); ok(cats.includes(e.cat), e.id + ' has category ' + e.cat); }
     });
-    check('four tabs — ALLIES, ENEMIES, ELEMENTS, RULES — and every one has something in it; the elements tab lists the wheel and the eight (the six of the triangles, BLOOM, build 2026-11-08i, and WATER, docs/WATER-LINE.md stage 1)', () => {
-        same(J('INFO_CATS.map(c => c.id)').join(), 'allies,foes,elements,rules', 'the tabs');
+    check('three tabs — ALLIES, ELEMENTS, RULES (ENEMIES went with the creatures, 2026-12-11) — and every one has something in it; the elements tab lists the wheel and the eight (the six of the triangles, BLOOM, build 2026-11-08i, and WATER, docs/WATER-LINE.md stage 1)', () => {
+        same(J('INFO_CATS.map(c => c.id)').join(), 'allies,elements,rules', 'the tabs');
         const E = J('infoEntries()');
-        for (const c of ['allies', 'foes', 'elements', 'rules']) ok(E.some(e => e.cat === c), c + ' is empty');
+        for (const c of ['allies', 'elements', 'rules']) ok(E.some(e => e.cat === c), c + ' is empty');
         openIndex(); run(`_infoCat = 'elements'`);
         let navs = 0; for (let n = 0; n < 8; n++) { run(`_infoPageNo = ${n}`); const L = J('_ipLayout()'); if (n >= L.pages) break; navs += L.placed.filter(p => p.it.k === 'nav').length; }   // (the list may run to a second page on a phone)
         same(navs, 9, 'the wheel and the eight elements');
@@ -52,10 +52,8 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(rows('recruit').some(r => r.includes(run('RECRUIT_COST') + ' ◆')), 'the recruit price');
         ok(rows('squad').some(r => r.includes(run('PARTY.max') + ' at once')), 'the squad\'s size');
         ok(rows('evolution').some(r => r.includes('level ' + run('EVOLVE_LEVEL'))), 'the evolution level');
-        ok(rows('clones').some(r => r === 'AT ONCE ' + run('cloneCap()')), 'the clone cap (the rule\'s: CLASS_RULES.clone)'); ok(rows('clones').some(r => r === 'WHO MUTATOR'), 'who grows them');
         ok(rows('gun').some(r => r.includes('within ' + run('TARGET.range') + ' tiles')), 'the lock\'s reach'); ok(rows('gun').some(r => r === 'THE GUN HOLDS ' + run('PLAYER_AMMO_MAX') + ' rounds'), 'what the gun holds');
         same(run(`infoEntry('gun').name`), 'THE LOCK & THE GUN', 'the entry (everyone locks on; only the Gambler shoots, build 2026-11-17at)'); ok(rows('gun').some(r => r === 'THE GUN the Gambler\'s machine gun'), 'whose the gun is: ' + rows('gun').join(' | '));
-        ok(rows('alarm').some(r => r.includes(run('ALERT_DURATION / 60') + ' s')), 'how long an alarm lasts');
         ok(rows('relays').some(r => r === 'RELAY NODES ' + run('_fp.F.relays.length')), 'the relay count');   // (relays are small wall nodes since build 2026-11-07qq: the junction turns them all on)
         ok(rows('crystal').some(r => r.includes(run('crystal.maxHealth') + ' HP')), 'the Crystal\'s health');
     });
@@ -76,9 +74,9 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
 
     group('THE PANEL: tabs, entries, back, close');
-    check('the index opens on four tabs; a tab changes the list; an entry opens its page; BACK returns to the index', () => {
+    check('the index opens on three tabs; a tab changes the list; an entry opens its page; BACK returns to the index', () => {
         openIndex();
-        let L = J('_ipLayout()'); same(L.tabs.length, 4, 'tabs'); same(L.title, 'INDEX', 'title');
+        let L = J('_ipLayout()'); same(L.tabs.length, 3, 'tabs'); same(L.title, 'INDEX', 'title');
         const rules = L.tabs.find(t => t.id === 'rules'); tap(...mid(rules));
         same(run('_infoCat'), 'rules', 'tab');
         L = J('_ipLayout()'); const nav = L.placed.find(p => p.it.k === 'nav'); ok(nav && nav.it.page === 'e:crystal', 'first rules entry is ' + (nav && nav.it.page));
@@ -121,22 +119,16 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         open('{ follower: __h }'); const L = J('_ipLayout()'); const holds = L.placed.find(p => p.it.k === 'pair' && p.it.a === 'HOLDS'); ok(holds, 'no HOLDS row');
         same(holds.it.b, run('partyRoomName(__h.post).toUpperCase()'), 'the room'); run('closeInfoPanel(); partyCall(__h, true);');
     });
-    check('a clone: its numbers, and ABOUT the clones', () => {
-        run(`globalThis.__c = makeClone('ant', 'scout', crystal.x, crystal.y);`); ok(run('!!__c && __c.isClone'), 'no clone was made');
-        open('{ follower: __c }'); const L = J('_ipLayout()'); ok(/ANT CLONE/.test(L.title), 'title ' + L.title);
-        ok(L.placed.some(p => p.it.page === 'e:clones'), 'no way into the clones'); same(run('infoEntryForSubject({ follower: __c })'), 'clones', 'the entry');
-        run('closeInfoPanel(); __c.dead = true; actors.splice(actors.indexOf(__c), 1);');
-    });
-    check('a creature: its level, element, HP, power and speed, ABOUT the creatures and its element', () => {
+    check('an enemy (a robot\'s form): its level, element, HP, power and speed, and its element (ABOUT the creatures went with them, 2026-12-11)', () => {
         open('{ enemy: ' + ENEMY + ' }');
-        const L = J('_ipLayout()'); ok(/ANT SCOUT/.test(L.title), 'enemy title ' + L.title);
+        const L = J('_ipLayout()'); ok(/FIRE BRAWLER/.test(L.title), 'enemy title ' + L.title);
         ok(L.placed.some(p => p.it.k === 'pair' && p.it.a === 'HP' && p.it.b === '40 / 60'), 'enemy HP'); ok(L.placed.some(p => p.it.k === 'pair' && p.it.a === 'LEVEL' && p.it.b === '3'), 'enemy level');
-        ok(L.placed.some(p => p.it.page === 'e:species'), 'no way into the creatures'); ok(L.placed.some(p => p.it.page === 'e:el_fire'), 'no way into its element');
-        same(run('infoEntryForSubject({ enemy: __sub.enemy })'), 'species', 'the entry'); run('closeInfoPanel()');
+        ok(L.placed.some(p => p.it.page === 'e:el_fire'), 'no way into its element');
+        same(run('infoEntryForSubject({ enemy: __sub.enemy })'), null, 'the entry'); run('closeInfoPanel()');
     });
     check('INFO in the ring hands the panel the follower or creature that was pressed', () => {
         run(`commandMode = true; commandTarget = null; commandFollowerTarget = null; commandEnemyTarget = ${ENEMY}; selectedRadialAction = 'info'; executeCommand();`);
-        ok(run('infoPanelOpen') && run('infoPanelSubject.enemy.speciesName') === 'ant', 'the enemy never reached the panel');
+        ok(run('infoPanelOpen') && run('infoPanelSubject.enemy.isRival') === true, 'the enemy never reached the panel');
         run('closeInfoPanel()'); same(run('infoPanelSubject'), null, 'closing forgets the subject'); run('commandEnemyTarget = null');
         run(`commandMode = true; commandTarget = null; commandFollowerTarget = followers[0]; commandEnemyTarget = null; selectedRadialAction = 'info'; executeCommand();`);
         ok(run('infoPanelOpen') && run('infoPanelSubject.follower === followers[0]'), 'the follower never reached the panel'); run('closeInfoPanel(); commandFollowerTarget = null;');
@@ -168,7 +160,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(/else if \(it\.k === "text"\) uiCaptionFit\(it\.t, L\.ix, cy, it\.c \|\| "#c8d4f0", "left", 14, L\.iw\);/.test(src), 'a text line is not fitted to the panel');
     });
     check('a page that is too tall is split, and the middle button turns the pages round', () => {
-        run('canvas.width = 360; canvas.height = 480; openInfoPanel(null, null); _ipGo("e:species")');
+        run('canvas.width = 360; canvas.height = 480; openInfoPanel(null, null); _ipGo("e:squad")');
         let L = J('_ipLayout()'); ok(L.pages > 1, 'one page of ' + L.placed.length + ' rows'); const pg = L.buttons.find(b => b.id === 'page'); ok(pg, 'no page button');
         tap(...mid(pg)); same(J('_ipLayout()').page, 1, 'page 2'); for (let i = 1; i < L.pages; i++) tap(...mid(J('_ipLayout()').buttons.find(b => b.id === 'page'))); same(J('_ipLayout()').page, 0, 'wraps to page 1');
         run('closeInfoPanel(); canvas.width = 390; canvas.height = 760');
@@ -196,9 +188,9 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(/relAngle >  Math\.PI\/4 && relAngle <  3\*Math\.PI\/4\) selectedRadialAction = "position";\s*\n\s*else if \(relAngle > -Math\.PI\/4 && relAngle <  Math\.PI\/4\) selectedRadialAction = "info";\s*\n\s*else\s+selectedRadialAction = null;/.test(I), 'the ground\'s tap path is not POSITION / INFO / nothing');
         ok(/if \(relAngle > -Math\.PI\/4 && relAngle < Math\.PI\/4\) selectedRadialAction = "roster_card";\s*\n\s*else if \(Math\.abs\(relAngle\) > Math\.PI\*3\/4 && canRerollFollower\(_f\)\) selectedRadialAction = "reroll_follower";/.test(I), 'the follower\'s tap path is not ROSTER CARD / RE-ROLL');
     });
-    check('your follower or clone: ROSTER CARD on the right, which opens the roster on its card; RE-ROLL on the left for a follower, nothing there for a clone', () => {
-        run(`ccOpen = function () { globalThis.__ccOpened = (globalThis.__ccOpened || 0) + 1; }; ccClose = function () {}; globalThis.__c = makeClone('ant', 'scout', crystal.x, crystal.y);`);
-        for (const key of ['followers[0]', '__c']) {
+    check('your follower: ROSTER CARD on the right, which opens the roster on its card; RE-ROLL on the left (a clone\'s ring went with the clones, 2026-12-11)', () => {
+        run(`ccOpen = function () { globalThis.__ccOpened = (globalThis.__ccOpened || 0) + 1; }; ccClose = function () {};`);
+        for (const key of ['followers[0]']) {
             run(`commandTarget = null; commandEnemyTarget = null; commandFollowerTarget = ${key}; __ccOpened = 0; ccClearSelection();`);
             same(ringPick(60, 0), 'roster_card', 'right on ' + key); same(ringPick(0, 60), null, 'down on ' + key); same(ringPick(0, -60), null, 'up on ' + key);
             same(ringPick(-60, 0), key === '__c' ? null : 'reroll_follower', 'left on ' + key);
@@ -208,7 +200,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             run('ccClose(); ccClearSelection();');
         }
         ok(!/"INFO"/.test(rd('js/draw.js').split('// ── YOUR FOLLOWER OR CLONE')[1].split('// ── THE GROUND')[0]), 'a follower ring still has INFO');
-        run('__c.dead = true; actors.splice(actors.indexOf(__c), 1); commandFollowerTarget = null;');
+        run('commandFollowerTarget = null;');
     });
     check('a creature, with no weapon in hand (everyone but a Gambler with the locker\'s machine gun, build 2026-11-17at): INFO on the right and nothing else, no ATTACK drawn, no ammunition under the ring; with the machine gun in hand: ATTACK (or STOW) above and INFO on the right, nothing below or on the left, the rounds under the ring', () => {
         run(`commandFollowerTarget = null; commandTarget = null; commandEnemyTarget = ${ENEMY}; playerAttackMode = false;

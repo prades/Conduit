@@ -68,10 +68,9 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(rows[0][5], 'balanced', 'the play style with none set'); same(rows[0][6], 'THUNDERHEAD', 'an evolved form\'s name');
         run('ccToggle(__a)'); same(run('ccUnits({}).map(ccRow).filter(r => r.selected).length'), 1, 'one selected'); run('ccClearSelection()');
     });
-    check('the roster filters: by element, by role, by who is in the squad, by kind', () => {
+    check('the roster filters: by element, by role, by who is in the squad (by kind, clone or follower, till the clones went, 2026-12-11)', () => {
         same(run('ccUnits({ element: "electric" }).length'), 2, 'electric'); same(run('ccUnits({ role: "brawler" }).length'), 2, 'brawlers');
         same(run('ccUnits({ squad: "in" }).length'), 3, 'in the squad'); same(run('ccUnits({ squad: "out" }).length'), 1, 'holding a room');
-        same(run('ccUnits({ kind: "clone" }).length'), 0, 'clones'); same(run('ccUnits({ kind: "follower" }).length'), 4, 'followers');
         same(run('typeof ccUnits({ duty: "worker" }) === "object" && ccUnits({ duty: "worker" }).length'), 4, 'a DUTY filter still narrows (nobody works)');
     });
     check('THE SELECTION IS THE COMMAND POOL: world orders go to exactly the selected cards', () => {
@@ -91,9 +90,8 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         const n = run('ccApplyRole([__b, __c], "sniper")'); same(n, 2, 'changed'); same(run('__b.role + "," + __c.role'), 'sniper,sniper', 'roles');
         run('ccApplyRole([__b, __c], "brawler")');
     });
-    check('an evolved form keeps its role, and a clone has none', () => {
+    check('an evolved form keeps its role', () => {
         same(run('ccApplyRole([__a], "brawler")'), 0, 'the Thunderhead stays a mage'); same(run('__a.role'), 'sniper', 'still a mage');
-        same(run('ccApplyRole([{ isClone: true, role: undefined }], "sniper")'), 0, 'a clone');
     });
     check('nonsense styles change nothing', () => { same(run('ccApplyRole([__b], "wizard")'), 0, 'role'); same(run('ccApplyPlayStyle([__b], "reckless")'), 0, 'play style'); });
 
@@ -132,15 +130,11 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(run('ccSelectionSummary([__b]).stance'), 'hold', 'the summary says HOLD');
         same(run('ccApplyStance([__b], "follow")'), 1, 'released'); same(run('__b.post + "," + __b.stance + "," + partyIsMember(__b)'), 'null,follow,true', 'following again, in the squad');
     });
-    check('a clone has no post: HOLD stands it where it is, FOLLOW lets it go', () => {
-        const r = run(`(function(){ const c = makeClone('ant', 'scout', player.x + 1, player.y); const n1 = ccApplyStance([c], 'hold'); const h = [c.stance, c.job && c.job.type, c.post]; const n2 = ccApplyStance([c], 'follow'); const f = [c.stance, c.job]; c.dead = true; actors.splice(actors.indexOf(c), 1); return { n1, h, n2, f }; })()`);
-        same(r.n1, 1, 'held'); same(r.h.join(), 'hold,move,', 'a standing post, no room'); same(r.n2, 1, 'released'); same(r.f.join(), 'follow,', 'following');
-    });
     check('the selection summary says what the whole selection has in common, or "mixed"', () => {
         run('ccSetSelection([__b, __c]); __b.role = "brawler"; __c.role = "brawler"; __b.playStyle = "aggressive"; __c.playStyle = "aggressive"');
         let S = run('ccSelectionSummary()'); same(S.role, 'brawler', 'role'); same(S.playStyle, 'aggressive', 'style'); same(S.count, 2, 'count'); same(S.stance, 'follow', 'stance');
         run('__c.playStyle = "defensive"; ccSetSelection([__a, __b, __c])'); S = run('ccSelectionSummary()'); same(S.playStyle, 'mixed', 'mixed styles'); same(S.lockedRole, 1, 'one evolved form keeps its role');
-        same(run('ccSelectionSummary([__a, __b]).followers + "," + ccSelectionSummary([__a, __b]).clones'), '2,0', 'of a given list');
+        same(run('ccSelectionSummary([__a, __b]).followers'), 2, 'of a given list');
         run('ccClearSelection(); __b.playStyle = undefined; __c.playStyle = undefined');
     });
     check('RE-ROLL sends the selected followers back to the crystal (and out of the selection)', () => {
@@ -162,7 +156,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     // REPORTED: "I would really like a button near the command center or roster, so if the roster is looking slim the user can create a recruit rapidly."
     check('THE ASK: RECRUIT is in the roster (the Command Center\'s + RECRUIT, the carousel\'s strip tile, the phone roster) and nowhere else: not the dock, not the Crystal', () => {
         ok(!/id="btnRecruit"/.test(html), 'the dock still has a recruit button');
-        const cc = fs.readFileSync(path.join(ROOT, 'js/commandcenter.js'), 'utf8'), rm = fs.readFileSync(path.join(ROOT, 'js/radialmenu.js'), 'utf8'), cl = fs.readFileSync(path.join(ROOT, 'js/clone.js'), 'utf8');
+        const cc = fs.readFileSync(path.join(ROOT, 'js/commandcenter.js'), 'utf8'), rm = fs.readFileSync(path.join(ROOT, 'js/radialmenu.js'), 'utf8'), cl = fs.readFileSync(path.join(ROOT, 'js/recruit.js'), 'utf8');   // (the recruit, js/clone.js's till the clones went, 2026-12-11)
         ok(/id = "ccRecruit"[\s\S]{0,200}recruitDo\(\)/.test(cc), 'the Command Center has no recruit button'); ok(/rec\.style\.display = ccOpenTab === "roster" && !car/.test(cc), 'it shows on other pages, or in the carousel (whose RECRUIT is the strip\'s tile)');
         ok(/"cc-card cc-rtile"[\s\S]{0,400}recruitDo\(\)/.test(cc), 'the carousel\'s strip has no RECRUIT tile');
         ok(/RECRUIT \\u25c6[\s\S]{0,200}recruitDo\(\)/.test(rm), 'the phone roster has no recruit button');
@@ -192,7 +186,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         run('recruitFollower("camper", "ice"); recruitFollower("sniper", "ice"); recruitFollower("brawler", "flux");');
         same(run('followers.filter(f => f.element === "ice" && f.role === "camper").length'), 1, 'a technician made of ice'); same(run('followers.filter(f => f.element === "ice" && f.role === "sniper").length'), 1, 'a mage made of ice');
         ok(run('followers.length === 3 && followers[2].role === "brawler" && followers[2].element === "flux"'), 'the asked-for brawler of flux');
-        for (const f of ['js/commandcenter.js', 'js/radialmenu.js', 'js/clone.js']) ok(!/recruitCrystal|recruitChoice|modulationToggle|modulationMask|modulationWeight/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')), f + ' still has a recruit chooser or an element mix');
+        for (const f of ['js/commandcenter.js', 'js/radialmenu.js', 'js/recruit.js']) ok(!/recruitCrystal|recruitChoice|modulationToggle|modulationMask|modulationWeight/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')), f + ' still has a recruit chooser or an element mix');
         ok(!fs.existsSync(path.join(ROOT, 'js/recruitcrystal.js')), 'the recruit crystal file is still there'); ok(!/recruitcrystal/.test(html), 'game.html still loads it');
     });
     check('short of the price it refuses, says so, and spends nothing', () => {

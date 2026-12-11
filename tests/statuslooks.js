@@ -146,14 +146,14 @@ function onePage(query, post) {
             ok(!R.none, 'the page left no result'); ok(!R.threw, R.threw); same(R.state, 'ready', 'the 3D view (' + R.error + ')'); same((R.errs || []).length, 0, 'errors: ' + (R.errs || []).join(' | '));
             same(JSON.stringify(R.bodies), '[true,true,true]', 'the bodies');
         });
-        check('with no status, nothing is drawn and no body is tinted; two ants of a kind share their materials (view3d/core.js antKit)', () => {
-            same(JSON.stringify(R.zero), JSON.stringify({ units: 0, tinted: 0, pools: JSON.stringify(Object.fromEntries(Object.keys(JSON.parse(R.zero.pools)).map(k => [k, 0]))) }), 'with none'); same(R.shared0, true, 'the kind\'s materials');
+        check('with no status, nothing is drawn and no body is tinted (two ants of a kind shared their materials, view3d/core.js antKit, till the creatures went, 2026-12-11: the two enemies are robots\' forms now)', () => {
+            same(JSON.stringify(R.zero), JSON.stringify({ units: 0, tinted: 0, pools: JSON.stringify(Object.fromEntries(Object.keys(JSON.parse(R.zero.pools)).map(k => [k, 0]))) }), 'with none');
         });
         check('a burning ant and a soaked follower: their looks drawn (flames, embers and the glow on the floor; drips and the puddle), both bodies tinted; the burning ant given materials of its own, so the ant beside it is not tinted', () => {
             const o = R.on; same(o.units, 2, 'the units with a look'); same(o.tinted, 2, 'the bodies tinted'); same(o.looks.burning, 1, 'BURNING'); same(o.looks.soaked, 1, 'SOAKED'); same(o.statuses, 2, 'the view\'s own count (stats.statuses)');
             ok(o.pools.flame > 0 && o.pools.ember > 0 && o.pools.puddle >= 2 && o.pools.drop > 0, 'the pieces: ' + JSON.stringify(o.pools));
             same(o.aUp, true, 'the burning ant not lit'); same(o.bSame, true, 'the ant beside it lit too'); same(o.shared, false, 'its materials still the kind\'s'); same(o.tintedA, false, 'L.tinted is of a body, not a unit (none here)');
-            ok(Array.isArray(o.size) && o.size[0] > 0.1 && o.size[1] > o.size[2], 'the ant\'s measures (high, longer than wide): ' + JSON.stringify(o.size));
+            ok(Array.isArray(o.size) && o.size[0] > 0.1, 'the burning one\'s measures: ' + JSON.stringify(o.size));
         });
         check('each of the nine looks alone is drawn on its body (and something of it is in the picture)', () => {
             for (const n of ['burning', 'poisoned', 'soaked', 'stunned', 'slowed', 'asleep', 'glitched', 'shredded', 'blinded']) { same(R.each[n].looks, 1, n); ok(R.each[n].drawn > 0, n + ': nothing drawn'); }

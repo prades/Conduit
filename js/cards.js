@@ -374,7 +374,7 @@ function equipPlayerKitText(cls, k) {
     if (k.status && st) out.push("EVERY HIT TO " + st);
     if (k.jump) out.push(h[1] + " JUMPS TO ONE MORE ENEMY WITHIN " + k.jump.radius + " TILES FOR " + _equipPct(k.jump.share));
     if (k.freeze) out.push("A HIT ON AN ENEMY ALREADY SLOWED FREEZES IT FOR " + sec2(k.freeze.frames / EQUIP_FPS) + ", ONCE IN " + sec2(k.freeze.again / EQUIP_FPS));
-    if (k.pull > 0) out.push("EVERY HIT PULLS THE TARGET TOWARD YOU (NOT A BEETLE OR A BOSS)");
+    if (k.pull > 0) out.push("EVERY HIT PULLS THE TARGET TOWARD YOU (NOT A BOSS)");
     if (k.slower > 0) out.push("YOUR GUN FIRES " + _equipPct(k.slower) + " SLOWER");
     if (k.sentries && st) out.push("EVERY SENTRY HIT TO " + st);
     if (k.repair > 0 && k.repair < 1) out.push(k.repair === 0.5 ? "YOUR REPAIRS ARE TWICE AS FAST" : "YOUR REPAIRS TAKE " + _equipPct(k.repair) + " OF THE TIME");
@@ -387,7 +387,7 @@ function equipPlayerKitText(cls, k) {
     if (k.seedfall) out.push("EVERY " + k.seedfall.every + "TH SHOT THAT HITS PLANTS A SMALL SEEDFALL WHERE IT HITS, " + k.seedfall.radius + " TILE ROUND FOR " + sec2(k.seedfall.frames / EQUIP_FPS) + ": ENEMIES IN IT BITTEN, YOUR FOLLOWERS IN IT MENDED");
     if (k.grove) out.push("EVERY ONLINE RELAY MENDS YOUR FOLLOWERS WITHIN " + k.grove.radius + " TILES OF IT " + _equipPct(k.grove.share) + " OF THEIR HEALTH EVERY " + sec2(k.grove.every / EQUIP_FPS));
     if (k.poolHeal > 0) out.push("YOUR SERUM'S POOL HEALS " + _equipPct(k.poolHeal) + " MORE");
-    return out.join(" · ");
+    return out.length ? out.join(" · ") : "NOTHING FOR NOW";   // (SPARK GENETICIST, SPLICER and CORE SHAPER: what they gave went with the clone, 2026-12-11; what they give now is open, docs/OPEN-QUESTIONS.md)
 }
 EQUIP_PLAYER_CARDS.forEach(([id, name, cls, el, kit]) => { const k = Object.assign({ el }, kit); EQUIP_CARDS[id] = { id, name, kind: "player", match: cls, rarity: "prototype", pack: "series2", kit: k, text: equipPlayerKitText(cls, k) }; });
 // A CARD'S SHORT TEXT (the owner, 2026-11-07: in the pop-outs where a card is put on, "use shortened text"): what it does in a few words. It is built from the same numbers as the full text, so tuning a number tunes

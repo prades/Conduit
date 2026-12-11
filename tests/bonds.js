@@ -95,7 +95,7 @@ function ok(c, m) { if (!c) throw new Error(m); }
 
     await check('no bonus in a fight: a bonded follower beside its partner hits as hard as apart, and takes as much; no rage, no DUO (their code and numbers are gone)', () => {
         pair(1, true, run('BOND_POINTS'));
-        const r = run(`(function(){ const S = SPECIES.ant; const q = __foe(7, 2, { exact: true });
+        const r = run(`(function(){ const q = __foe(7, 2, { exact: true });
             q.health = q.maxHealth = 1000; q.team = 'red'; applyDamage(q, 100, __a); const together = 1000 - q.health;
             q.health = 1000; __b.x = 20; applyDamage(q, 100, __a); const apart = 1000 - q.health; __b.x = __a.x + 1;
             __a.health = __a.maxHealth; applyDamage(__a, 10, q); const took = __a.maxHealth - __a.health; __a.health = __a.maxHealth; __b.x = 20; applyDamage(__a, 10, q); const tookApart = __a.maxHealth - __a.health;

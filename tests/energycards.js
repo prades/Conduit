@@ -208,7 +208,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.info.join('|'), 'At level 8 or above, EVOLVE it from the roster or its squad  READY', 'the INFO page (its first 60 letters, and that it is ready)');
         same(r.evolved.join('|'), 'cc-en-k:ENERGY|cc-en-n:ITS ATTACKS COST ENERGY FROM YOUR HAND · YOU HOLD 12', 'an evolved one\'s row (2 and the 10 NEUTRAL a game starts with, §9.31)'); same(r.power, false, 'ELEMENTAL POWER on the INFO page');
         ok(r.dex && /^energy: Your stock/.test(r.dex.find(x => /^energy/.test(x)) || '') && /for an energy card you give up/.test(r.dex.find(x => /^evolution/.test(x)) || ''), 'the Infodex: ' + JSON.stringify(r.dex));
-        ok(/AT LV " \+ ENERGY\.evolveLevel \+ ", GIVE UP AN ENERGY CARD TO EVOLVE IT/.test(rd('js/clone.js')), 'the recruit\'s words');
+        ok(/AT LV " \+ ENERGY\.evolveLevel \+ ", GIVE UP AN ENERGY CARD TO EVOLVE IT/.test(rd('js/recruit.js')), 'the recruit\'s words');
     });
     check('OLD SAVES (docs/DEALT-CARDS.md §6.4.49): a follower rebuilt from a record with cards in its slots gives them back to the stock (after the stock itself is put back: the followers come first, js/facilityplay.js); an evolved one keeps its element, an unevolved one has none; a save written under the rule has no slots', () => {
         const r = J(`(function(){ ENERGY.sacrifice = true; __clear(); const o = {};

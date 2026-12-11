@@ -131,7 +131,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.cap, 2, 'the room\'s cap'); same(r.free, false, 'the room is full'); same(r.lift, true, 'a lift'); same(r.send, true, 'a squad member up the lift');
     });
     check('the code: every way of posting asks partyPlace (HOLD, REMOVE, DISBAND, the squad over-full); + RECRUIT asks who makes room; the picker is in the page (the recruitment posts\' eggs asked too until they were removed, 2026-11-24)', () => {
-        const P = rd('js/party.js'), C = rd('js/clone.js'), H = rd('game.html');
+        const P = rd('js/party.js'), C = rd('js/recruit.js'), H = rd('game.html');
         ok(/partyPlace\(a, room, true\)/.test(P) && /partyPlace\(f, partyRoomOf\(f\), true\)/.test(P) && /const at = partyPlace\(f, room, true\);/.test(P), 'party.js');
         ok(/partyPickOpen\("A RECRUIT"/.test(C), 'the recruit'); ok(/<div id="partyPick"/.test(H) && /body\.party-pick #partyPick/.test(H), 'the page');
     });

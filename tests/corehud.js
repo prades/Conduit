@@ -193,7 +193,7 @@ function measure(w, h) {
             /* (no weapon in hand: the slab stays, with no trigger, the root .bare, and a press fires nothing; build 2026-11-17at) */
             o.armedCls = / bare/.test(' ' + _core.root.className); weaponEquip(null); targetSet(e, true); __tick(1); o.bare = [_coreS.foe === e, / foe/.test(' ' + _core.root.className), / bare/.test(' ' + _core.root.className), targetFireHold(), !!gunHold]; weaponEquip('machinegun'); targetSet(e, true); __tick(1); o.back = / bare/.test(' ' + _core.root.className);
             e.dead = true; targetDrop(); __tick(1); o.gone = [_coreS.foe, / foe/.test(' ' + _core.root.className)]; _core.root.getBoundingClientRect = keepR; _core.pills.x = 0; _core.topY = 0; playerAttackMode = false; return o; })()`);   // (unmeasured again, for the next check)
-        same(r.on.join('|'), 'true|true|BEETLE TANK|LV 5|50%|y', 'shown'); same(r.at && r.at.join(), '868,696,22', 'where it is'); same(r.look, true, 'the cube does not look at it');
+        same(r.on.join('|'), 'true|true|BRAWLER|LV 5|50%|y', 'shown'); same(r.at && r.at.join(), '868,696,22', 'where it is'); same(r.look, true, 'the cube does not look at it');
         same(r.armedCls, false, 'the slab is bare with the gun in hand'); same(r.bare.join(), 'true,true,true,false,false', 'with no weapon in hand: the creature\'s, the slab shown, bare, the press\'s hold, a hold'); same(r.back, false, 'the trigger did not come back with the gun'); ok(/#coreHud\.bare \.core-foe-trig \{ display: none; \}/.test(rd('game.html')), 'game.html does not hide the trigger of a bare slab');
         same(r.shot.join('|'), 'true|true|set|12', 'a shot'); same(r.after.join(), 'false,true', 'after the shot'); same(r.dial, null, 'the dial is drawn with THE CORE shown');
         same(r.hold.join(), 'true,true', 'the FIRE press'); same(JSON.stringify(r.gone), '[null,false]', 'with the creature gone');
@@ -246,7 +246,7 @@ function measure(w, h) {
             ok(t && !t.err, 'the probe'); const S = t.slab; ok(S, 'not measured');
             ok(/\bfoe\b/.test(S.cls) && S.shown && S.shown.shown && S.info && S.info.shown, 'the slab is not shown: ' + JSON.stringify(S));
             same(S.top, 0, 'THE CORE moved as the slab came'); ok(S.cube && S.shown.t > S.cube.t + 180, 'the slab is not under the cube: ' + JSON.stringify([S.shown, S.cube]));
-            ok(/BEETLE TANK/.test(S.name) && /LV \d+/.test(S.name), 'its words: ' + S.name); same(S.bar, '60%', 'its health'); same(S.dial, null, 'the dial is still drawn');
+            ok(/BRAWLER/.test(S.name) && /LV \d+/.test(S.name), 'its words: ' + S.name); same(S.bar, '60%', 'its health'); same(S.dial, null, 'the dial is still drawn');
             same(S.shot, 1, 'a press on the slab did not shoot'); same(S.walk, false, 'a press on the slab walked'); same(S.infoOn, true, 'INFO');
             same(S.after.join(), 'false,false,0', 'with the creature gone');
         });

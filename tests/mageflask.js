@@ -154,10 +154,10 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(far.steps < 900, 'its walk never ended'); same(far.open, false, 'the flask went off'); ok(far.nearer > 0.5, 'not nearer it: ' + far.nearer);
         ok(far.round < 900, 'never your round again'); same(far.ready, true, 'its card not ready');
     });
-    check('a flask out of the battle\'s room is no target (the Nest\'s, in a battle in the arena)', () => {
+    check('a flask out of the battle\'s room is no target (the old Sewers\' acid flask, in a battle in the arena; the Nest\'s till the Nest went, 2026-12-11)', () => {
         const o = J(`(function(){ __fresh(); const s = __flask('hazard_x1'), c = hazardCentre(s); __put(c[0] + 4, c[1]); const fs = __squad([['electric', 'sniper']]); const ant = __ant(c[0] - 1.2, c[1]); cardBattleChoose(ant); __yourRound();
-            const n = __flask('hazard_x3'); const r = { room: _cb.lay && _cb.lay.room, has: !!n, ok: n ? cardBattleFlask(fs[0], hazardTarget(n)) : null }; cardBattleReset(); return r; })()`);
-        same(o.room, 'arena', 'the battle\'s room'); same(o.has, true, 'no Nest flask'); same(o.ok, false, 'the Nest\'s flask a target');
+            const n = __flask('hazard_c1'); const r = { room: _cb.lay && _cb.lay.room, has: !!n, ok: n ? cardBattleFlask(fs[0], hazardTarget(n)) : null }; cardBattleReset(); return r; })()`);
+        same(o.room, 'arena', 'the battle\'s room'); same(o.has, true, 'no Sewers flask'); same(o.ok, false, 'the Sewers\' flask a target');
     });
 
     group('5. THE 3D VIEW AND THE ROBOTS (the code and the docs: no 3D in the sandbox; checked in a real browser at the build)');
