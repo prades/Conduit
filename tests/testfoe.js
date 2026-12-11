@@ -26,6 +26,7 @@ globalThis.__foe = function (x, y, o) {
     f.team = "red"; f.isRival = true; f.post = null; f.stance = "hold"; f.returningToCrystal = false; f._fpPath = null; f.ultimateCharge = 0; f._moltAt = -1e9;
     const c = !o.exact && typeof _fpNearestCellOpen === "function" ? (_fpNearestCellOpen(x, y) || [x, y]) : [x, y];
     f.x = f.targetX = c[0]; f.y = f.targetY = c[1];
+    f.perk = null; f.combatTrait = null; f.naturalTrait = null; f.reflectDamage = false;   // (no perk or trait drawn at random: a plain enemy, as the ant was)
     if (!o.form && !o.armour && f.stats) f.stats = Object.assign({}, f.stats, { defense: 0 });
     if (Number.isFinite(o.hp)) f.health = f.maxHealth = o.hp;
     if (!o.walk) { f.moveSpeed = 0; f.baseMoveSpeed = 0; }

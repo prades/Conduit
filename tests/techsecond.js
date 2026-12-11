@@ -118,7 +118,7 @@ function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw
 
     group('BLADE ROLL with shield goo (the Hammer Slug)');
     check('it rolls through the enemies on its 3 hexes, half a basic hit to each, and ends past them shielded (10); goo on its path and the row beside; one of yours that steps on the goo is shielded (30); the shields go with the battle', () => {
-        const r = J(`(function(){ const A = __tech('hammerslug', [[1, 0], [2, 0]], [[3, 0], [0, 1], [1, 1], [2, 1], [3, 1]]); if (!A) return null; const o = __card(A.f, 'move', 'goo_roll', A.foes[1], A.foes);
+        const r = J(`(function(){ const A = __tech('hammerslug', [[1, 0], [2, 0]], [[3, 0], [0, 1], [1, 1], [2, 1], [3, 1]]); if (!A) return null; for (const q of A.foes) q.attackCooldown = 1e9;   /* (the enemies, robots' forms, strike nothing while it rolls: a Brawler beside it struck it in real time, the ants it was against did not) */ const o = __card(A.f, 'move', 'goo_roll', A.foes[1], A.foes);
             const s = _cbSq(A.f); o.moved = Math.hypot(s[0] - A.P[0], s[1] - A.P[1]); o.self = A.f.shieldAmount; const Z = _ts.zones.find(z => z.k === 'goo'); o.goo = Z ? Z.hexes.length : 0;
             cardBattleEnd(); o.after = A.f.shieldAmount || 0; o.lost = __lost(A.foes); return o; })()`);
         ok(r, 'no room'); same(r.played, true, 'played'); same(r.hurt, '11', 'each enemy on its line hurt');
@@ -185,7 +185,7 @@ function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw
 
     group('THE BLOCK RULE: no elemental or earthquake attack is blocked (the owner: "Every elemental attack", "Rule now")');
     run(`globalThis.__blow = (hitType, el, guard) => { const A = __tech('hammerslug', [[1, 0]]); if (!A) return null; const f = A.f, a = A.foes[0]; a.element = el || undefined; a.power = 10;
-            const one = (block) => { f.health = f.maxHealth = 1e6; f.shielded = false; f.shieldAmount = 0; f._cbBlock = block; f._cbPerfect = !!(block && guard); applyDamage(f, 10, a, null, false, false, DMG_HIT_ENEMY[hitType]); const d = 1e6 - f.health; const left = f._cbPerfect; f._cbBlock = false; f._cbPerfect = false; return [d, left]; };
+            const one = (block) => { f.health = f.maxHealth = 1e6; f.shielded = false; f.shieldAmount = 0; f._cbBlock = block; f._cbPerfect = !!(block && guard); applyDamage(f, 10, a, null, false, false, { type: hitType }); const d = 1e6 - f.health; const left = f._cbPerfect; f._cbBlock = false; f._cbPerfect = false; return [d, left]; };
             const open = one(false), shut = one(true); return { open: +open[0].toFixed(4), shut: +shut[0].toFixed(4), ratio: +(shut[0] / open[0]).toFixed(3), perfectLeft: shut[1] }; };`);
     check('BLOCK halves a plain (physical, no element) blow; an elemental or earthquake blow it does not touch; an enemy with an element: only its physical half is halved', () => {
         const r = J(`({ plain: __blow('slashing'), elem: __blow('elemental', 'fire'), quake: __blow('earthquake'), mixed: __blow('slashing', 'fire') })`);
