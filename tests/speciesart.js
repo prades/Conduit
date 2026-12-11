@@ -309,7 +309,7 @@ function measure(w, h) {
             } else if (T.radial) { ok(T.radial.length >= 5, 'a phone\'s roster cards: ' + T.radial.length); for (const sp of SPECIES) ok(T.radial.some(a => new RegExp('-' + sp + '$').test(a)), 'no phone roster card wears ' + sp + '\'s layer: ' + T.radial.join(' ')); }
         });
         await check('the enemy card for each race carries the race\'s emblem before its name, in the name\'s colour, and under its numbers WEAK and RESISTS with the race\'s types from §7.3 (green and grey), inside the card and on the screen; a boss carries the ant\'s', () => {
-            same(T.foes.length, 8, 'the cards shown');
+            same(T.foes.length, 7, 'the cards shown');   // (8 till the roly-poly was removed, 2026-12-11)
             for (const f of T.foes) {
                 ok(!f.err, f.race + ': ' + f.err); same(f.cls, 'mt-foe-name cae-' + f.race, f.race + '\'s name'); ok(f.emb && f.emb.mask && Math.round(f.emb.w) === 16, f.race + '\'s emblem: ' + JSON.stringify(f.emb)); same(f.emb.bg, f.emb.col, f.race + '\'s emblem is not in its name\'s colour');
                 if (f.boss) same(f.name, 'THE TOXIC QUEEN', 'the boss\'s name');
