@@ -124,6 +124,12 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
+## The Technicians' Secondaries and the block rule (2026-12-11; `TECHNICIAN-SECONDARIES.md`)
+- **The new class of block cards** (the owner: "We need a new class of block cards"): what answers an elemental or earthquake attack, which nothing can block any more. To draft for the owner.
+- **The real-time fights:** today's Secondaries or the new ones there? (the agent's reading: card battles only).
+- **ION ORB's "+1 speed"** in a card battle, and whom its basic hit's electric energy goes to.
+- **The details** the page left open: TOXIC THREAD's trail and its poison's turns; GLACIER WALL losing its health; BLADE ROLL's goo (how it is picked up, how long it stays, the shields' numbers, the agent's 30 and 10).
+
 ## The healing bay (2026-12-11, build `2026-11-17jo`; `COMBAT.md` §10b, `FACILITY.md`)
 - **How fast it heals:** a tenth of a follower's max a second (empty to whole in ten seconds) is the agent's stand-in.
 - **When followers go to it on their own:** today, out of a fight, any of yours below its max while you and it are within 10 tiles of the bay; it stays till whole. Should it wait for you to step onto the bay, or only go when badly hurt?
