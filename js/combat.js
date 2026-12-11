@@ -368,7 +368,6 @@ function updateStatusEffects() {
 
         // ── THE TIMED STATUSES (statusTimersStep): in real time, but a card battle's fighters' by its turns ──
         if (!(typeof cardBattleStatusHeld === "function" && cardBattleStatusHeld(actor))) statusTimersStep(actor);
-        if ((actor.curled > 0 || actor.curlRest > 0) && typeof rolyTick === "function") rolyTick(actor);   // the roly-poly's CURL and the rest after it (js/rolypoly.js)
 
         // ── SLOW ──
         // tickSlowSpeed is what actually makes a slow slow anything: it scales

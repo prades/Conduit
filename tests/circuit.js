@@ -147,8 +147,9 @@ function onePage(query, post) {
     near(R2); dry(2); out.chose2 = circuitChallenge(R2.id); var shards = shardCount;
     out.led2 = !!R2.lead; out.waited2 = dry(1500, function () { if (R2.lead) near(R2); return cardBattleActive() && document.body.classList.contains('cb-on') && _cb.turn && _cb.turn.who === 'you'; });
     var sq = _cbSquad().slice(); out.sqN = sq.length;
+    var reach0 = CARD_BATTLE.mageReach; CARD_BATTLE.mageReach = 99;   /* (whose turns these are, not how far: a Mage's basic reaches 3 tiles since 2026-12-11, tests/cardbattle.js) */
     out.n2 = R2.forms.length; var T2 = foesTurn(function () { sq[0].stunned = 45; sq[1].slowed = 120; sq[1].slowFactor = 0.6; });   // (in the enemies' turn, as a robot's stun and slow would leave them: the turns after it are watched)
-    out.t2 = T2.acts.slice().sort().join() + '|' + T2.lost.join(); out.shot2 = T2.shot; out.hits2 = hits.slice(); out.you2 = cardBattleTurn(); hits.length = 0;
+    out.t2 = T2.acts.slice().sort().join() + '|' + T2.lost.join(); out.shot2 = T2.shot; CARD_BATTLE.mageReach = reach0; out.hits2 = hits.slice(); out.you2 = cardBattleTurn(); hits.length = 0;
     out.cube = _cbCurrent() === player; var held = []; dry(400, function () { var T = _cb.turn; if (T && T.who === 'act' && T.lost && T.kind === 'wait') { var k = sq.indexOf(T.f) + ':' + T.lostWord; if (held.indexOf(k) < 0) held.push(k); }
         return !!T && (T.who === 'foe' || (T.who === 'you' && _cbCurrent() !== sq[0] && _cbCurrent() !== sq[1])); }); out.held = held.join(); out.spent = [sq[0].stunned, sq[1].slowed].join(); out.you3 = cardBattleTurn();
     CARD_BATTLE.speedFast = fast0; out.ran = cardBattleRun(); out.back = dry(1500, function () { return !circuitActive() && !cardBattleActive() && Math.hypot(R2.x - R2.homeX, R2.y - R2.homeY) < 0.01; });

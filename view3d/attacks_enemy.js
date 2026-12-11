@@ -2,7 +2,7 @@
 // draws are the wild ants (worker, scout, striker, tank: the approved Stalker D body, view3d/gameview.js ant()); each of their attacks, its body's motion and its effect, rebuilt in 3D in the
 // registry of view3d/attacks.js, with the kit there (glowing blobs, glints, puffs, haze and lumps, solids, flats, ribbons; the flux line's strips of light, K.beam) and the enemy line's own solid:
 // GRIT (a chip of earth or stone). Every look and number here is the agent's, PROVISIONAL, for the owner to judge. The enemies the view has no body for (a nymph, THE ANT QUEEN and the Toxic Ant
-// Queen, the roly-poly, the diving beetle larva, the beetle, scorpion, spider, mantis and moth) are not drawn here: their attacks stay the game's 2D (docs/VIEW-3D.md §4.7, the enemy line's plan).
+// Queen, the beetle, scorpion, spider, mantis and moth) are not drawn here: their attacks stay the game's 2D (docs/VIEW-3D.md §4.7, the enemy line's plan).
 // What each draws follows the game's own state and effects (their places, reach, timing, who was hit); nothing of the game's is written, and no rule or number of the game's is changed.
 //   THE BITE        every class (js/predator.js _biteTick): it rears back for COMBAT.bite.windup frames (attackWindup), the bite lands as the lunge begins (attackAnim 0.01, then +0.18 a frame to π).
 //                   No effect of the game's: its body's motion, the snap of its sickle jaws, and on the one it hit (the one whose health fell as it landed: its target, or another of yours in reach)

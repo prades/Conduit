@@ -19,11 +19,11 @@ Asked three questions, the owner chose:
 
 ### The page
 - `catalog.html`, linked from the home page as **02 CATALOG** in its index, with a row of its own below. The Game Bible, ROM Lab and GitHub moved to 03, 04 and 05. A link at its top goes back home.
-- **35 entries**, all taken from the game's own list (`js/showcase.js` `showcaseSubjects`):
+- **31 entries** (35 till 2026-12-11, when the roly-poly's three and VOLTWYRM were removed), all taken from the game's own list (`js/showcase.js` `showcaseSubjects`):
   - **the 21 evolved forms:** each element's form of each class;
   - **the 3 unevolved followers:** Brawler, Mage and Technician, each with a choice of its 7 elements;
-  - **8 creatures:** every class of every species a spawn table makes (`js/population.js` `SPAWN_TABLES`). That is the ant nymph, worker, scout, striker and tank, and the roly-poly scout, striker and tank. A creature met in more than one element can be shown in each (for example the plain and toxic ants);
-  - **the 3 bosses:** THE TOXIC ANT QUEEN, THE ANT QUEEN and VOLTWYRM.
+  - **5 creatures** (8 till 2026-12-11): every class of every species a spawn table makes (`js/population.js` `SPAWN_TABLES`). That is the ant nymph, worker, scout, striker and tank (and the roly-poly scout, striker and tank till they were removed 2026-12-11 with the electrical domain: 31 entries since, 35 before). A creature met in more than one element can be shown in each (for example the plain and toxic ants);
+  - **the 2 bosses:** THE TOXIC ANT QUEEN and THE ANT QUEEN (VOLTWYRM removed 2026-12-11 with the electrical domain).
 - **For each entry:**
   - its **picture**;
   - its **stats**: health, attack, defense, special attack, accuracy, will and speed for a follower; health, bite, defense and speed for a creature;
@@ -45,7 +45,7 @@ Asked three questions, the owner chose:
 - **A creature's attacks** are its own turn in the battle:
   - its **BITE**;
   - its **special** (an ant scout's CALL FOR BACKUP, a striker's LEAP STRIKE, a tank's GROUND SLAM);
-  - a roly-poly's **CURL**.
+  - ~~a roly-poly's **CURL**~~ (removed 2026-12-11 with the electrical domain).
 - **The practice dummy:**
   - a weighted steel foot ringed in teal, a steel post, a padded canvas body with straps, padded arms and a sack head, with a target on its chest (`view3d/dummy.js`);
   - it faces its attacker and rocks back on its foot when hit;
@@ -76,12 +76,12 @@ Asked three questions, the owner chose:
 - The bosses' own moves played on the stage (§6, below).
 - A level chooser, or numbers at more than one level.
 - The equip cards, and how they change an attack.
-- The creatures with no 3D body yet (the roly-poly, the nymph and the bosses) are drawn flat, as everywhere in the game. A 3D body for each would turn with the camera.
+- The creatures with no 3D body yet (the nymph and the bosses; the roly-poly till it was removed 2026-12-11) are drawn flat, as everywhere in the game. A 3D body for each would turn with the camera.
 
 ## 6. Limits (as built)
-- **The bosses' encounter moves are listed, not played.** THE ANT QUEEN's crush, stomp and brood, VOLTWYRM's SICKLE SNAP and SHOCK RING, and THE TOXIC ANT QUEEN's bomb, spit and nymphs run in their own real-time fights (`js/bosses.js`), which are not card battles. Their wind-ups are drawn in the 2D overlay, which the battle camera wipes. A boss stands on the stage; THE TOXIC ANT QUEEN's own bite and MANDIBLE FRENZY play, as any creature's.
+- **The bosses' encounter moves are listed, not played.** THE ANT QUEEN's crush, stomp and brood, and THE TOXIC ANT QUEEN's bomb, spit and nymphs run in their own real-time fights (`js/bosses.js`), which are not card battles. Their wind-ups are drawn in the 2D overlay, which the battle camera wipes. A boss stands on the stage; THE TOXIC ANT QUEEN's own bite and MANDIBLE FRENZY play, as any creature's.
 - **An ability is not a battle card** (a Technician's THERMITE DRILL, a REEF): it is listed and not played.
-- **Flat bodies:** the roly-poly, the ant nymph and the bosses are the game's 2D drawings in the 3D picture. Turning the camera does not turn them.
+- **Flat bodies:** the ant nymph and the bosses are the game's 2D drawings in the 3D picture. Turning the camera does not turn them.
 - **The pictures** are taken from the stage by `node tools/catalogshots.js`, which takes minutes and needs a browser. It is not part of the stamp. After a form's look changes, run it again.
 - **A lasting attack** (a storm, a field) stays on the stage for its turns. Each tap plays a round, so it wears off over a few taps.
 
@@ -124,7 +124,7 @@ Asked three questions, the owner chose:
 | Check | Result | Evidence / notes |
 |---|---|---|
 | `node tests/run.js catalog` | Pass (15 checks) | twice in a row |
-| The stage at 800 × 560 in Chromium, each kind | Seen | the Frost Maw's three, an ant striker's two, a roly-poly's bite and curl, an unevolved Mage, VOLTWYRM standing |
+| The stage at 800 × 560 in Chromium, each kind | Seen | the Frost Maw's three, an ant striker's two, an unevolved Mage, THE ANT QUEEN standing (a roly-poly's bite and curl and VOLTWYRM standing till they were removed 2026-12-11 with the electrical domain) |
 | The page at 1180 × 820 | Seen | a touch tap on the Thunderhead plays STATIC VORTEX; a drag turns the camera |
 | A real iPad | Not checked | |
 

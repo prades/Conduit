@@ -23,6 +23,7 @@ const CARD_BATTLE = {
     on: typeof ENGINE_PLAN !== "undefined" && ENGINE_PLAN.cards === true,   // (js/config.js enginePlan: the players' game over the web; else ?cards or ?battles=cards with the 3D view)
     force3d: false,             // (the tests: as if the 3D view were drawing the room)
     far: 6,                     // tiles: an enemy chosen farther than this is walked to, then the black (§2.27)
+    mageReach: 3,               // tiles: how far a Mage's basic shot reaches (the owner, 2026-12-11: "Mages should only be able to shoot 3 tiles for their basic"); before, as far as it could see
     group: 3.5,                 // tiles round the creature: the others in the battle with it
     most: 4,                    // creatures in one battle at most
     walk: 36,                   // frames walking towards a far enemy before the black (0.6 s)
@@ -615,7 +616,8 @@ function _cbReach(u, t, kind, id) {
     if (kind === "move" && id && typeof moveReach === "function") return moveReach(id);
     if (u.isClone || (_cb.foes.indexOf(u) >= 0 && !u.isRival)) return Math.max(edge, u.biteReach || (typeof COMBAT !== "undefined" ? COMBAT.bite.reach : 1.5));   // (a bite: a boss's reaches from her body)
     const sp = typeof equipSpecial === "function" ? equipSpecial(u) : null; if (sp && sp.attack && sp.attack.reach > 0) return sp.attack.reach;   // (a card attack set: js/cards.js cardAttackTry)
-    return u.role === "sniper" ? Infinity : edge;   // (a robot's form too: a follower's reach, js/circuit.js)
+    if (u.role === "sniper") return kind === "basic" || kind === "chance" ? CARD_BATTLE.mageReach : Infinity;   // (a Mage's basic shot: 3 tiles, the owner, 2026-12-11; its other attacks as before; a robot's form too: a follower's reach, js/circuit.js)
+    return edge;
 }
 function _cbHitsFrom(x, y, u, t, kind, id) {
     const q = _cbSq(t); if (Math.hypot(q[0] - x, q[1] - y) > _cbReach(u, t, kind, id) + 0.05) return false;

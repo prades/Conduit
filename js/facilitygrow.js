@@ -35,7 +35,7 @@ function hexFloorApply(M, H) {
     M.portals = M.portals.filter(p => ports.has(p.to));
     const ops = new Set(M.openings.map(o => o.id)), ramps = new Set(M.ramps.map(r => r.id)); ports.clear(); for (const p of M.portals) ports.add(p.id);
     M.connections = M.connections.filter(c => (!c.opening || ops.has(c.opening)) && (!c.portal || ports.has(c.portal)) && (!c.ramp || ramps.has(c.ramp)));
-    // (a part of the map of its own whose every way in is gone, the electrical domain's, whose door was in today's Server Room: left out too, for now, with all it holds)
+    // (a part of the map of its own whose every way in is gone: left out too, with all it holds)
     const group = new Map(); for (const i of M.interiors) { const k = String(i.offset); if (!group.has(k)) group.set(k, []); group.get(k).push(i.id); }
     const cut = new Set(); for (const ids of group.values()) if (!M.portals.some(p => ids.includes(p.room))) for (const id of ids) cut.add(id);
     if (cut.size) { M.rooms = M.rooms.filter(r => !cut.has(r.id)); M.interiors = M.interiors.filter(i => !cut.has(i.id));
@@ -199,7 +199,7 @@ function undergroundApply(M) {
         if (D.via) { const room = M.rooms.find(r => r.id === D.via); if (!tunnel(room, D.a, D.b, D.s)) M._growErrors = (M._growErrors || []).concat("no edge of " + D.via + " for " + o.id); }
     }
 
-    // a door or a flight of steps BETWEEN two rooms of one interior (the same offset: the electrical domain's, docs/DOMAINS.md) is carried with them, as their outlines are
+    // a door or a flight of steps BETWEEN two rooms of one interior (the same offset: the subway's) is carried with them, as their outlines are
     const oneInterior = ids => !!(ids && ids.length > 1 && ids.every(id => INTERIOR[id] && INTERIOR[id][0] === INTERIOR[ids[0]][0] && INTERIOR[id][1] === INTERIOR[ids[0]][1]));
     for (const o of M.openings) if (!DOORS[o.id] && oneInterior(o.rooms)) { const t = INTERIOR[o.rooms[0]]; o.a = mv(o.a, t); o.b = mv(o.b, t); }
     for (const r of M.ramps) if (r.zone && oneInterior(r.rooms)) { const t = INTERIOR[r.rooms[0]], z = r.zone, k = z.axis === "x" ? 0 : 1; r.zone = Object.assign({}, z, { rect: [z.rect[0] + t[0] * G, z.rect[1] + t[1] * G, z.rect[2] + t[0] * G, z.rect[3] + t[1] * G], c0: z.c0 + t[k] * G, c1: z.c1 + t[k] * G, ...(z.round ? { round: Object.assign({}, z.round, { c: [z.round.c[0] + t[0] * G, z.round.c[1] + t[1] * G] }) } : {}) }); }

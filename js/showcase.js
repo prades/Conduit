@@ -18,7 +18,7 @@
 //                  in the battle, its special made ready and let go (js/abilities.js _abShouldFire), or held back for a plain bite
 //   THE CAMERA     the battle's (cardBattleCam), turned all the way round by a finger dragged sideways and zoomed by a pinch or the wheel; on the middle of the two
 //   A TAP          on the subject plays the attack chosen; the page chooses it (postMessage). Nothing the game's own input does reaches the game here.
-// THE BOSSES (THE TOXIC ANT QUEEN, THE ANT QUEEN, VOLTWYRM) fight in their own encounters in real time (js/bosses.js), not in card battles: here a boss stands on the stage, its numbers its
+// THE BOSSES (THE TOXIC ANT QUEEN, THE ANT QUEEN) fight in their own encounters in real time (js/bosses.js), not in card battles: here a boss stands on the stage, its numbers its
 // encounter's; its encounter's moves are listed on the page, not played (docs/CATALOG.md §6). A plain bite and special of its own (THE TOXIC ANT QUEEN's) play as any creature's.
 // NOTHING HERE IS A RULE OF THE GAME. Its own numbers (where the two stand, the camera's) are the agent's, provisional.
 
@@ -174,7 +174,7 @@ function _scLay(d) {
 
 // ── ITS ATTACKS ──
 // [{ id, name, tag, fx }]: a follower's are its battle cards that attack (its basic, its second and extra attacks, its Ultimate: js/cardbattle.js _cbAllCards); a creature's its bite and
-// its special (js/abilities.js), a roly-poly's CURL (js/rolypoly.js); a boss's its encounter's moves, listed and not played (`list`)
+// its special (js/abilities.js); a boss's its encounter's moves, listed and not played (`list`)
 function showcasePlays() {
     const u = _sc.subj; if (!u) return [];
     if (!(u instanceof Predator)) {
@@ -183,12 +183,11 @@ function showcasePlays() {
     }
     const out = [];
     const boss = _sc.entry && _sc.entry.kind === "boss" ? showcaseBossMoves(_sc.entry.boss).map(m => Object.assign({ list: true }, m)) : [];
-    if (boss.length && u.noBite) return boss;   // (THE ANT QUEEN, VOLTWYRM: their moves are all they have)
+    if (boss.length && u.noBite) return boss;   // (THE ANT QUEEN: her moves are all she has)
     if (!u.noBite) out.push({ id: "bite", name: "BITE", tag: "ATTACK", fx: "Its bite on the one in front of it." });
     const k = u.abilityKey, D = k && typeof ABILITY_DEFS !== "undefined" ? ABILITY_DEFS[k] : null;
     if (D && k !== "LEAP") out.push({ id: "special", name: D.name, tag: "SPECIAL", fx: "" });
     if (D && k === "LEAP") out.push({ id: "special", name: D.name, tag: "ESCAPE", fx: "" });
-    if (typeof isRolyPoly === "function" && isRolyPoly(u)) out.push({ id: "curl", name: "CURL", tag: "DEFENCE", fx: "" });
     return out.concat(boss);   // (THE TOXIC ANT QUEEN: her bite and her special play; her bombs, spit and nymphs are her encounter's)
 }
 // a boss's moves, from its encounter's own row (js/bosses.js BOSS_ENCOUNTERS): its name, and a line of what it does
@@ -226,7 +225,6 @@ function showcasePlay(id) {
     let d = 1; if (p.id === "special" && u.abilityKey === "LEAP_STRIKE") { const D = ABILITY_DEFS.LEAP_STRIKE; d = Math.max(2, Math.min(3, Math.ceil(D.min))); }
     _scLay(d);
     if (p.id === "special") { u.abilityCharge = 100; u.abilityPhase = "ready"; u.calledBackup = false; if (u.abilityKey === "LEAP") u.health = u.maxHealth * 0.3; if (u.abilityKey === "BACKUP_CALL") u.health = u.maxHealth * 0.45; }
-    if (p.id === "curl") { u.curled = 0; u.curlRest = 0; u.health = u.maxHealth * 0.45; const ok = typeof rolyAfterHit === "function" && rolyAfterHit(u); u.health = u.maxHealth; if (!ok) return false; }
     _cb.acted.add(_sc.dummy);
     if (typeof _cbAfterAct === "function") _cbAfterAct(f0);   // (the squad's round over: its own turn, js/cardbattle.js _cbFoesTurn)
     _sc.busy = true; _sc.playing = p.id; _sc.t0 = f0; _scPost({ ev: "playing", play: p.id });

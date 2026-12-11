@@ -198,7 +198,7 @@ async function boot(search, store) {
             Q.installedAt = 0; Q.purifiedAt = 0; o.before = [pools(), ready()]; Q.installedAt = 1; o.running = [pools(), ready()]; Q.purifiedAt = 2; o.after = [pools(), ready()];
             o.others = Object.values(equipCards()).filter(c => !c.test && !equipIsBloom(c) && c.match !== 'water').every(c => equipBloomReady(c));   /* (WATER's ward waits for water: tests/wards.js) */
             Q.installedAt = keep[0]; Q.purifiedAt = keep[1]; return o; })()`);
-        same(r.bloom.join(), 'dewburst,everbloom_crown,grove_engineer,herbalist,nectar_heart,petal_sigil,sap_vein,seed_gunner,thorn_band,ward_blossom', 'the BLOOM cards (and BLOOM\'s ward, WEED BARRIER, since build 2026-11-17jr)');
+        same(r.bloom.join(), 'dewburst,everbloom_crown,grove_engineer,herbalist,nectar_heart,petal_sigil,sap_vein,seed_gunner,thorn_band,ward_blossom', 'the BLOOM cards (and BLOOM\'s ward, WEED BARRIER, since build 2026-11-17ju)');
         same(JSON.stringify(r.before), JSON.stringify([['', ''], 0]), 'before the module'); same(JSON.stringify(r.running), JSON.stringify([['', ''], 0]), 'installed, still running');
         same(r.after[0][0], 'dewburst,nectar_heart,sap_vein,ward_blossom', 'Pack 1 after'); same(r.after[0][1], 'everbloom_crown,grove_engineer,herbalist,petal_sigil,seed_gunner,thorn_band', 'Series 2 after'); same(r.after[1], 10, 'ready after');
         same(r.others, true, 'every other card dealt as before');

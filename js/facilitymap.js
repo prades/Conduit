@@ -34,7 +34,7 @@ const FACILITY_MAP = {
     // (the floor, walls and units rise and fall with them); movement is still flat, and the only way between two heights is a ramp below.
     levels: [
         ...(typeof SEWER_DUNGEON_MAP !== "undefined" && SEWER_DUNGEON_ON ? SEWER_DUNGEON_MAP.levels : []),   // THE SEWER DUNGEON's own heights: short flights, not storeys (tools/sewerdungeon.js)
-        { id: -2, label: "deep", height: -3.0 },     // (the electrical domain's circuitry, below its deep server room: docs/DOMAINS.md)
+        { id: -2, label: "deep", height: -3.0 },     // (the Nest's way down and the subway's track bed; the electrical domain's circuitry till it was deleted, 2026-12-11)
         { id: -1, label: "sunken", height: -1.8 },
         { id: 0, label: "ground", height: 0 },
         { id: 1, label: "raised", height: 1.6 },
@@ -52,8 +52,8 @@ const FACILITY_MAP = {
         { id: "front_lobby", label: "Server Room", level: 0, status: "approximate",
           dressing: "THE SERVER ROOM (the owner, 2026-11-07: \"make that a server room, a dark server room\"; it was the Front Lobby's computer lab): rows of server racks, cables over the floor, the monitoring console, and the facility's main power junction. It stays dim with the power on: the racks' lights blink in the dark.",
           note: "The sketch's faint 'FRONT OFFICE', now the Front Lobby. An arrow points in at the top-left: an entrance from outside is indicated but not drawn as an opening.",
-          // the alcove in the north wall beside the junction (x 680 to 720, one tile deep) is THE LITTLE DOOR down to the electrical domain (docs/DOMAINS.md; the owner, 2026-11-11: "a little door in the server room")
-          polygon: [[380, 222], [680, 222], [680, 202], [720, 202], [720, 222], [824, 222], [824, 410], [380, 410]] },
+          // (the alcove in the north wall beside the junction, x 680 to 720, was THE LITTLE DOOR down to the electrical domain till 2026-12-11: the domain deleted, its alcove walled, docs/DOMAINS.md)
+          polygon: [[380, 222], [824, 222], [824, 410], [380, 410]] },
         { id: "security_room", label: "Security Room", level: 0, status: "approximate", wall_material: "solid",
           note: "The sketch's unlabelled room beside the show room, once taken for a bathroom: the Security Room. Monitors line its walls (the camera feeds), with a console desk, a chair, filing cabinets and a locker. It has a door to the Front Lobby and a door to the hallway.",
           polygon: [[824, 270], [930, 270], [930, 410], [824, 410]] },
@@ -214,17 +214,6 @@ const FACILITY_MAP = {
           note: "The sloping tunnel's lower half, at the volcanic layer's level; it ends where the volcanic layer will begin (its spot kept: docs/DOMAINS.md §2, 11).",
           polygon: [[20, 2020], [80, 2020], [80, 2140], [20, 2140]],
           edge_kinds: ["rock_low", "rock_low", "rock_low", "rock_low"] },
-        // THE ELECTRICAL DOMAIN (docs/DOMAINS.md; the owner, 2026-11-11): through the little door beside the Server Room's junction, which opens once the junction is repaired. Two rooms of one interior, drawn
-        //   under the Server Room: the DEEP SERVER ROOM (racks standing near the door, toppled and strewn further in: step 2) and, down wide steps at its south side, THE CIRCUITRY, a big open hall (its
-        //   circuitry: step 3). Look A, the cold blue server graveyard (chosen 2026-11-11). Empty at first: no creatures (decided). Sizes and names provisional.
-        { id: "elec_servers", label: "Deep Server Room", level: -1, status: "placed", wall_material: "solid", interior: true,
-          note: "The electrical domain's first room: 24 tiles across and 18 deep, the way back up to the Server Room in an alcove in its north wall (under the little door), wide steps down to the circuitry in the middle of its south side, whose edge is a ledge with a rail (deck_rail).",
-          polygon: [[360, 240], [680, 240], [680, 220], [720, 220], [720, 240], [840, 240], [840, 600], [360, 600]],
-          edge_kinds: ["wall", "wall", "wall", "wall", "wall", "wall", "deck_rail", "wall"] },
-        { id: "elec_circuitry", label: "The Circuitry", level: -2, status: "placed", wall_material: "solid", interior: true,
-          note: "The electrical domain's big open hall, 32 tiles across and 23 deep (about the arena's size), below the deep server room: its north edge under the room above is open (the ledge's rail is that room's), the rest wall.",
-          polygon: [[280, 600], [360, 600], [840, 600], [920, 600], [920, 1060], [280, 1060]],
-          edge_kinds: ["wall", "open", "wall", "wall", "wall", "wall"] },
         // THE SUBWAY (the owner, 2026-11-15: "I want a subway system to connect from the sewer system. Just go ahead and put it in there, and then I'll use that to jog my memory for later updates"): an
         //   INTERIOR of two rooms, drawn here under the Sewers' south side, reached by a door at the end of the Sewers' side passage off the south ledge (its gate taken away). A long PLATFORM, and a level
         //   down beside it the TRACK BED, its rails running into tunnels sealed at both ends (for later); steps down from the platform's east end. Empty: no creatures, no trains. Every size,
@@ -262,10 +251,8 @@ const FACILITY_MAP = {
         { id: "nest_larder", under: "arena", offset: [0, 2240] },
         { id: "nest_down", under: "arena", offset: [0, 2240] },
         { id: "nest_down_low", under: "arena", offset: [0, 2240] },
-        { id: "elec_servers", under: "front_lobby", offset: [2560, 0] },        // THE ELECTRICAL DOMAIN (128 tiles east, beyond the Armory's part of the map: nothing is in sight of it); its two rooms share one
-        { id: "elec_circuitry", under: "front_lobby", offset: [2560, 0] },      //   offset, so the steps between them are one interior (js/facilitygrow.js carries their door and steps; js/facility.js lets them join)
         { id: "subway_platform", under: "sewers", offset: [-2560, 2560] },      // THE SUBWAY (128 tiles west and 128 south of where it is drawn: 65 tiles and more from the Sewers and the Ant Nest, nothing in sight of it);
-        { id: "subway_tracks", under: "sewers", offset: [-2560, 2560] },        //   its two rooms share one offset, so the steps between them are one interior, as the electrical domain's
+        { id: "subway_tracks", under: "sewers", offset: [-2560, 2560] },        //   its two rooms share one offset, so the steps between them are one interior
         { id: "cold_tunnel", under: "experiment_lab", offset: [-1920, 0] },   // (the Cold Storage grown out, build 2026-11-17h: one interior with it; at the end, so the others keep their places)
         { id: "cold_annex", under: "experiment_lab", offset: [-1920, 0] },
     ],
@@ -306,11 +293,6 @@ const FACILITY_MAP = {
           note: "The hole a fire technician drills through the arena's south rubble: a tunnel down to the Ant Nest. Shut until the rubble is drilled through." },
         { id: "portal_nest_arena", room: "nest_area", rect: [570, 1160, 610, 1180], arrive: [590, 1210], to: "portal_arena_nest", label: "ARENA", kind: "stairs_up",
           note: "The tunnel mouth back up to the arena, in an alcove in the Ant Nest's north wall." },
-        // THE ELECTRICAL DOMAIN (docs/DOMAINS.md): `needs: "junction"`: the doorway is shut until the main power junction beside it is repaired (js/facilityportals.js facilityPortalShut).
-        { id: "portal_lobby_elec", room: "front_lobby", rect: [680, 202, 720, 222], arrive: [700, 238], to: "portal_elec_lobby", label: "ELECTRICAL DOMAIN", kind: "stairs_down", needs: "junction",
-          note: "The little door down to the electrical domain, in an alcove in the Server Room's north wall beside the junction. Shut until the junction is repaired." },
-        { id: "portal_elec_lobby", room: "elec_servers", rect: [680, 220, 720, 240], arrive: [700, 262], to: "portal_lobby_elec", label: "SERVER ROOM", kind: "stairs_up",
-          note: "The stairs back up to the Server Room, in an alcove in the deep server room's north wall." },
         // THE SUBWAY (docs/FACILITY.md, "The subway"): a stairwell door in the west wall at the end of the side passage off the Sewers' south ledge (the passage's gate taken away), down to the platform.
         { id: "portal_sewers_subway", room: "sewers", rect: [600, 1100, 620, 1140], arrive: [630, 1110], to: "portal_subway_sewers", label: "SUBWAY", kind: "stairs_down",
           note: "The way down to the subway: a stairwell door in the west wall at the end of the south ledge's side passage." },
@@ -551,11 +533,6 @@ const FACILITY_MAP = {
         { id: "chest_nest_c", room: "nest_burrow", shape: "rect", rect: [560, 1612.47, 580, 1632.47], status: "placed", kind: "chest", note: "A CHEST in the old burrow (C: FLUX MOVE the boulder)." },
         { id: "chest_nest_d", room: "nest_larder", shape: "rect", rect: [590, 1768.36, 610, 1788.36], status: "placed", kind: "chest", note: "A CHEST in the larder (D: the acid flask eats the resin seal)." },
         { id: "chest_spur", room: "catwalk_spur", shape: "rect", rect: [950, 801.38, 970, 821.38], status: "placed", kind: "chest", note: "A CHEST on the Catwalk Spur (a REEF climb up its face)." },
-        { id: "elec_rack_1", room: "elec_servers", shape: "rect", rect: [400, 280, 420, 380], status: "placed", kind: "server_rack", note: "THE ELECTRICAL DOMAIN's racks still standing, in rows near the door (docs/DOMAINS.md); the ones further in lie toppled (step 2)." },
-        { id: "elec_rack_2", room: "elec_servers", shape: "rect", rect: [460, 280, 480, 380], status: "placed", kind: "server_rack" },
-        { id: "elec_rack_3", room: "elec_servers", shape: "rect", rect: [520, 280, 540, 380], status: "placed", kind: "server_rack" },
-        { id: "elec_rack_4", room: "elec_servers", shape: "rect", rect: [580, 280, 600, 380], status: "placed", kind: "server_rack" },
-        { id: "elec_rack_5", room: "elec_servers", shape: "rect", rect: [760, 280, 780, 380], status: "placed", kind: "server_rack" },
         // THE SUBWAY's platform and track bed (build 2026-11-15c; the agent's, provisional): vending machines and bins along the platform's back wall, crates left at its west end, a work light and drums
         //   on the tracks by the sealed tunnels (no floodlight: a floodlight is an emergency light in a blackout), a road barrier across the track before the east one
         { id: "subway_vending_1", room: "subway_platform", shape: "rect", rect: [460, 1200, 480, 1220], status: "placed", kind: "vending" },
@@ -568,7 +545,6 @@ const FACILITY_MAP = {
         { id: "subway_barrier", room: "subway_tracks", shape: "rect", rect: [920, 1320, 940, 1360], status: "placed", kind: "barrier" },
         { id: "subway_drum_1", room: "subway_tracks", shape: "rect", rect: [240, 1360, 260, 1380], status: "placed", kind: "barrel" },
         { id: "subway_drum_2", room: "subway_tracks", shape: "rect", rect: [260, 1360, 280, 1380], status: "placed", kind: "barrel" },
-        { id: "elec_rack_6", room: "elec_servers", shape: "rect", rect: [800, 280, 820, 380], status: "placed", kind: "server_rack" },
         { id: "purifier_mount", room: "sewers", shape: "rect", rect: [1150, 830, 1190, 850], status: "placed", kind: "console", note: "The Nest's control console, on the dam at the head of the reservoir, below the big barred arch: the purification module mounts here (the PURIFIER MOUNT station)." },
         // SEWER MACHINERY the Flux Technician can move (Milestone Four, docs/NEXT-PHASE-ROADMAP.md §5.3; the owner, 2026-11-07: "Sewer machinery" first): pump housings on the dam, low cover that stops shots, turned and moved by FLUX MOVE
         { id: "sewer_pump_1", room: "sewers", shape: "rect", rect: [1220, 1000, 1260, 1020], status: "placed", kind: "pump", flux: { range: 2, turn: true }, note: "A pump housing at the south end of the dam, well clear of the Queen's post: move it to make cover." },
@@ -716,7 +692,7 @@ const FACILITY_MAP = {
     relays: [
         { id: "relay_chamber", name: "CRYSTAL CHAMBER RELAY", room: "crystal_chamber", node: "relay_node_chamber", powers: ["crystal_chamber"], feeds: [] },   // (its two sentries run on the Crystal's power since 2026-11-01: js/crystalpower.js)
         { id: "relay_hall", name: "HALLWAY RELAY", room: "lab_hallway", node: "relay_node_hall", powers: ["lab_hallway", "teleport_stair_room", "lounge"], feeds: ["charger_hall"] },   // (the Lounge since build 2026-11-13g: open onto the hallway, lit with it, as the Stair Room is)   // (its sentry runs on the Crystal's power since 2026-11-01)
-        { id: "relay_lobby", name: "SERVER ROOM RELAY", room: "front_lobby", node: "relay_node_lobby", powers: ["front_lobby", "security_room", "elec_servers", "elec_circuitry"], feeds: [] },   // (and the electrical domain under it: its door opens with the junction, which turns every relay on)
+        { id: "relay_lobby", name: "SERVER ROOM RELAY", room: "front_lobby", node: "relay_node_lobby", powers: ["front_lobby", "security_room"], feeds: [] },   // (and the electrical domain under it till 2026-12-11, when the domain was deleted: docs/DOMAINS.md)
         { id: "relay_lab", name: "LAB RELAY", room: "lab_passage", node: "relay_node_lab", powers: ["experiment_lab", "lab_passage", "teleport_room_1", "teleport_room_2", "cold_storage", "cold_tunnel", "cold_annex"], feeds: [] },   // (and the Cold Storage, its ice tunnel and its intact part)
         { id: "relay_show", name: "WAREHOUSE RELAY", room: "show_room", node: "relay_node_show", powers: ["show_room"], feeds: [] },
         { id: "relay_armory", name: "ARMORY RELAY", room: "armory", node: "relay_node_armory", powers: ["armory", "arena", "observation_deck", "catwalks", "catwalk_spur", "nest_area", "nest_t1", "nest_brood", "nest_shelf", "nest_t3", "nest_t4", "nest_stream", "nest_t6", "nest_burrow", "nest_deep", "nest_t7", "nest_larder", "nest_down", "nest_down_low", "sewers", "subway_platform", "subway_tracks"], feeds: [] },   // (and the Sewers under the arena, and the subway off them)
@@ -758,8 +734,6 @@ const FACILITY_MAP = {
         { room: "nest_larder", style: "sand", colour: "#3b2e22" },
         { room: "nest_down", style: "sand", colour: "#3b2e22" },
         { room: "nest_down_low", style: "sand", colour: "#3b2e22" },
-        { room: "elec_servers", style: "plate" },     // THE ELECTRICAL DOMAIN: dark steel plate (its room style darkens it: js/facilitystyleall.js)
-        { room: "elec_circuitry", style: "plate" },
         { room: "subway_platform", style: "tile" },     // THE SUBWAY: the platform's tiles, the track bed's concrete (their room styles darken them: js/facilitystyleall.js)
         { room: "subway_tracks", style: "concrete" },
         { room: "sewers", style: "concrete", colour: "#272d2c" },   // (darker since build 2026-11-07a: Milestone Four, docs/NEXT-PHASE-ROADMAP.md §5.1; it was #3e4744)
@@ -1256,24 +1230,6 @@ const FACILITY_MAP = {
         { id: "antnest_dress_down_low_1", room: "nest_down_low", kind: "egg_cluster", at: [42, 2046], radius: 10, n: 3 },
         { id: "antnest_dress_down_low_2", room: "nest_down_low", kind: "puddle", at: [58, 2080], radius: 9, colour: "#6fbf3a" },
         { id: "antnest_dress_down_low_3", room: "nest_down_low", kind: "egg_cluster", at: [42, 2114], radius: 14, n: 5 },
-        // THE ELECTRICAL DOMAIN: the little door and its stairs back up (blue, as the deck's), the cold blue lights, cables off the racks, pipes and screens on the north wall
-        { id: "lobby_elec_door", room: "front_lobby", kind: "portal_door", a: [680, 202], b: [720, 202], colour: "#8fe3ff" },
-        { id: "elec_stairs_door", room: "elec_servers", kind: "portal_door", a: [680, 220], b: [720, 220], colour: "#8fe3ff", up: true },
-        { id: "elec_light_1", room: "elec_servers", kind: "light", at: [500, 330], radius: 70, colour: "#3fa9ff", a: 0.14 },
-        { id: "elec_light_2", room: "elec_servers", kind: "light", at: [700, 300], radius: 64, colour: "#31e8ff", a: 0.16 },
-        { id: "elec_light_3", room: "elec_servers", kind: "light", at: [790, 330], radius: 70, colour: "#3fa9ff", a: 0.12, flicker: true },
-        { id: "elec_light_4", room: "elec_servers", kind: "light", at: [600, 500], radius: 90, colour: "#3fa9ff", a: 0.10, flicker: true },
-        { id: "elec_light_5", room: "elec_circuitry", kind: "light", at: [460, 780], radius: 130, colour: "#2f9fe0", a: 0.12 },
-        { id: "elec_light_6", room: "elec_circuitry", kind: "light", at: [740, 820], radius: 130, colour: "#41c7ff", a: 0.10 },
-        { id: "elec_light_7", room: "elec_circuitry", kind: "light", at: [600, 960], radius: 150, colour: "#3fa9ff", a: 0.10 },
-        { id: "elec_cables_1", room: "elec_servers", kind: "cables", path: [[590, 380], [600, 420], [640, 450], [700, 470]], colour: "#3fa9ff" },
-        { id: "elec_cables_2", room: "elec_servers", kind: "cables", path: [[770, 380], [760, 430], [720, 500]], colour: "#6adfff" },
-        { id: "elec_cables_3", room: "elec_servers", kind: "cables", path: [[470, 380], [480, 440], [530, 470]], colour: "#31e8ff" },
-        { id: "elec_cables_4", room: "elec_circuitry", kind: "cables", path: [[520, 650], [500, 720], [420, 780], [340, 800]], colour: "#3fa9ff" },
-        { id: "elec_cables_5", room: "elec_circuitry", kind: "cables", path: [[680, 650], [720, 740], [820, 790], [880, 900]], colour: "#6adfff" },
-        { id: "elec_pipe_1", room: "elec_servers", kind: "pipe", a: [370, 248], b: [674, 248], colour: "#2c3a52", z: 66 },
-        { id: "elec_pipe_2", room: "elec_servers", kind: "pipe", a: [726, 248], b: [830, 248], colour: "#2c3a52", z: 66 },
-        { id: "elec_screen_1", room: "elec_servers", kind: "screen", a: [430, 248], b: [470, 248], colour: "#31e8ff", z: 36 },
         // THE SUBWAY (build 2026-11-15c; the agent's, provisional): the doors at both ends of the way down, the track (`rails`: js/facilitydecor.js), the platform's yellow edge (`platform_edge`),
         //   the platform's lamps (one stutters) and a red signal by each sealed tunnel
         { id: "sewer_subway_door", room: "sewers", kind: "portal_door", a: [600, 1100], b: [600, 1140], colour: "#ffcc33" },
@@ -1290,7 +1246,6 @@ const FACILITY_MAP = {
         { id: "subway_debris_2", room: "subway_tracks", kind: "debris", at: [960, 1310], radius: 16, n: 4 },
         { id: "subway_stain_1", room: "subway_tracks", kind: "stain", at: [620, 1330], radius: 18, colour: "#0c0b0a" },
         { id: "subway_papers", room: "subway_platform", kind: "papers", at: [640, 1260], radius: 20, n: 5 },
-        { id: "elec_screen_2", room: "elec_servers", kind: "screen", a: [560, 248], b: [600, 248], colour: "#3fa9ff", z: 36 },
         { id: "antnest_light_eggs", room: "nest_area", kind: "light", at: [705, 1370], radius: 80, colour: "#ffe9a0", a: 0.1 },
         { id: "armory_sign_in", room: "armory", kind: "hazard_sign", a: [190, 950], b: [190, 970] },
         { id: "gun_rack_3", room: "armory", kind: "gun_rack", a: [190, 970], b: [190, 1030] },
@@ -1378,8 +1333,6 @@ const FACILITY_MAP = {
         { id: "open_nest_t7_larder", a: [520, 1760], b: [520, 1820], rooms: ["nest_t7", "nest_larder"], door: null, cave: true, position_status: "approximate", note: "THE ANT NEST: into the larder." },
         { id: "open_nest_deep_down", a: [20, 1900], b: [80, 1900], rooms: ["nest_deep", "nest_down"], door: null, cave: true, position_status: "approximate", note: "THE ANT NEST: the way down's mouth." },
         { id: "open_nest_down", a: [20, 2020], b: [80, 2020], rooms: ["nest_down", "nest_down_low"], door: null, cave: true, position_status: "approximate", note: "THE ANT NEST: the way down, half way." },
-        { id: "open_elec_steps", a: [480, 600], b: [720, 600], rooms: ["elec_servers", "elec_circuitry"], door: null, position_status: "approximate",
-          note: "THE ELECTRICAL DOMAIN: the wide steps down from the deep server room into the circuitry (twelve tiles across), an open mouth with no door." },
         { id: "open_subway_steps", a: [840, 1300], b: [900, 1300], rooms: ["subway_platform", "subway_tracks"], door: null, position_status: "approximate",
           note: "THE SUBWAY: the steps down from the platform's east end to the track bed (three tiles across), an open mouth with no door." },
     ],
@@ -1407,8 +1360,6 @@ const FACILITY_MAP = {
         { id: "conn_lab_cold", rooms: ["experiment_lab", "cold_annex"], portal: "portal_lab_cold" },   // (to the cold storage's intact part since build 2026-11-17h)
         { id: "conn_arena_sewers", rooms: ["arena", "sewers"], portal: "portal_arena_sewers" },
         { id: "conn_arena_nest", rooms: ["arena", "nest_area"], portal: "portal_arena_nest" },   // (the sketch's candidate c_arena_nest, made real: through the drilled rubble)
-        { id: "conn_lobby_elec", rooms: ["front_lobby", "elec_servers"], portal: "portal_lobby_elec" },
-        { id: "conn_elec_steps", rooms: ["elec_servers", "elec_circuitry"], opening: "open_elec_steps", ramp: "r_elec_steps" },
         { id: "conn_sewers_subway", rooms: ["sewers", "subway_platform"], portal: "portal_sewers_subway" },
         { id: "conn_subway_steps", rooms: ["subway_platform", "subway_tracks"], opening: "open_subway_steps", ramp: "r_subway_steps" },
         { id: "conn_nest_t1", rooms: ["nest_area", "nest_t1"], opening: "open_nest_t1" },
@@ -1439,9 +1390,6 @@ const FACILITY_MAP = {
           between_levels: [1, 0], descends_toward: "lab_hallway", position_status: "approximate",
           zone: { rect: [870, 600, 945, 760], axis: "x", c0: 940, c1: 880 },
           note: "A rounded (curved) staircase leading DOWN from the stair room to the hallway that passes the experiment lab." },
-        { id: "r_elec_steps", rooms: ["elec_servers", "elec_circuitry"], shape: "steps", between_levels: [-1, -2], descends_toward: "elec_circuitry", position_status: "placed",
-          zone: { rect: [480, 560, 720, 660], axis: "y", c0: 570, c1: 650, steps: 4 },
-          note: "THE ELECTRICAL DOMAIN: four wide steps down from the deep server room into the circuitry." },
         { id: "r_subway_steps", rooms: ["subway_platform", "subway_tracks"], shape: "steps", between_levels: [-1, -2], descends_toward: "subway_tracks", position_status: "placed",
           zone: { rect: [840, 1260, 900, 1340], axis: "y", c0: 1270, c1: 1330, steps: 3 },
           note: "THE SUBWAY: three steps down from the platform's east end to the track bed." },

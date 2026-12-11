@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-11
 
-### Build `2026-11-17jr` · branch `claude/zen-cerf-3m8mq5` (over main's `jp`) · the wards, equip cards that resist an element
+### Build `2026-11-17ju` · branch `claude/zen-cerf-3m8mq5` (over main's `jt`; stamped `jq`, then `jr`, letters other branches took) · the wards, equip cards that resist an element
 - **The ask** (the owner, 2026-12-11): "there should be equip cards that grant resistances to different elements." Asked three things: "One per element", "×0.7, stacks", and of where they come from, "Both" (the packs, and the Circuit challenger of that element).
 - **What changes (eight new equip cards, a new kind):** HEAT SHIELD (fire), GROUNDING STRAP (electric), INSULATED HIDE (ice), PHASE ANCHOR (flux), SHOCK PADDING (core), FILTER MASK (toxic), WEED BARRIER (BLOOM), SEALANT COAT (water).
   - Any follower wears one, in either equip slot.
@@ -20,7 +20,13 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
   - The counts in `tests/cards.js`, `tests/packs.js`, `tests/series2.js`, `tests/bloomcards.js`, `tests/cardart.js` and `tests/cardbattle.js`.
   - Also passing: `tests/classcards.js`, `tests/forgood.js`, `tests/playercards.js`, `tests/circuit.js`, `tests/cardface.js`, `tests/market.js`, `tests/damage.js`, `tests/squadfly.js`, `tests/speciesart.js`, `tests/deckfit.js` and `tests/equipnow.js`.
 - **Docs:** `WARD-CARDS.md` (new), `COMBAT.md` §7, `FACILITY-CIRCUIT.md` §4, `OPEN-QUESTIONS.md` §2-wards, `DECISION-LOG.md`, the map. Picture: `design/cards/wards/wards-draft1.png`.
-- **The full run** on a clean copy (stamped `jq` before the letter was settled with the other session, which took `jq`; the code the same): 151 of 151 suites passing.
+- **The full run** on a clean copy over main's `jp` (stamped `jq`; the code the same): 151 of 151 suites passing. Merged over main's `jt` (the electrical domain removed, a Mage's 3-tile basic shot): the touched suites again, below.
+
+### Build `2026-11-17jt` · branch `claude/start-game-project-HSh7Z` (over main's `jp`; first stamped `jr`, a letter another branch holds) · THE ELECTRICAL DOMAIN REMOVED; A MAGE'S BASIC SHOT REACHES 3 TILES
+- **The electrical domain removed, area and creatures** (the owner, 2026-12-11, planning the switch to the hexagon floor, `HEXAGON-SWITCH-PLAN.md`: "Delete the electricity domain"; "Area and creatures"): The Circuitry and the Deep Server Room under the Server Room, their door and stairs on both floors (the old floor's alcove walled up), the roly-poly and the diving beetle larva (VOLTWYRM) with their spawns, boss encounter, models, catalog entries (31 now) and Bible pictures. Kept in git history; `ELECTRIC-BREED.md`, `DOMAINS.md` and the rest marked Removed; `DECISION-LOG.md`.
+- **Old saves:** a roly-poly clone loads as a beetle clone of the same class and level (*the agent's, provisional*); a game saved inside the domain loads at the start; a follower holding the domain follows again; a saved VOLTWYRM encounter is ignored (`tests/elecgone.js`).
+- **A Mage's basic shot reaches 3 tiles in a card battle** (the owner, 2026-12-11: "Mages should only be able to shoot 3 tiles for their basic"; `CARD-BATTLES.md` §2.92): farther, it walks in; its Secondary and Ultimate keep their reach; the robots' Mage forms the same.
+- **Verified:** the full run before the Mage change (147 of 148, the one a count since fixed), `tests/cardbattle.js` with the Mage change; then the full run of this build. **Not verified:** an iPad.
 
 ### Build `2026-11-17jp` · branch `claude/zen-cerf-3m8mq5` (over main's `jo`) · BACKLASH, the first card of the Dec 9–10 set
 - **The ask** (the owner, 2026-12-11): the Notion set vetted card by card ("Interview me abt each one"), its names approved ("I like them all"), then "Go for it" for the agent's suggestion to build BACKLASH (the page's AVALANCHE, its simulation's clear winner) first.
