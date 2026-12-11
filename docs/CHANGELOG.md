@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-11
 
-### Build (unstamped) · branch `claude/start-game-project-HSh7Z` (over main's `jw`, merged with `jx`) · THE REMOVAL'S QUESTIONS ANSWERED: NO TURRETS, NO ALARMS, NO SPECIMENS; ROBOTS' FORMS IN THE TEST CHAMBER AND THE MARKET
+### Build `2026-11-17jz` · branch `claude/start-game-project-HSh7Z` (over main's `jw`, merged with `jx`) · THE REMOVAL'S QUESTIONS ANSWERED: NO TURRETS, NO ALARMS, NO SPECIMENS; ROBOTS' FORMS IN THE TEST CHAMBER AND THE MARKET
 - **The ask** (the owner, 2026-12-11): answers to the nine questions `jw` left (`OPEN-QUESTIONS.md`, each with the owner's words; `DECISION-LOG.md`).
 - **Shards and cards come from Circuit wins only:** a robot's forms give XP and nothing else (no drop code was left to remove); a first win still pays its pack and ward (checked).
 - **DEFEND THE CRYSTAL cut** from the old tutorial (seven steps now): its reward, 400 XP to each follower, is paid as POST YOUR FOLLOWERS is done; a game saved at it loads at EVOLVE A FOLLOWER, the reward paid then, once. The closing line reads "YOU RESTORED POWER AND RAISED AN ARMY" (*the agent's, provisional*).
