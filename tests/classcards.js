@@ -88,7 +88,7 @@ async function boot(search, store) {
     });
     check('no card is of the Universal kind, the test cards included; the two that were are PLAYER cards now (test_player_a, test_player_b), beside the Gambler\'s six roles (build 2026-11-02h) and the Technomancer\'s six (build 2026-11-02i)', () => {
         const B = J(`(function(){ equipDevSet('on'); const r = Object.values(equipCards()).map(c => c.id + ':' + c.kind); equipDevSet(''); return r; })()`);
-        same(B.filter(x => /:universal$/.test(x)).length, 0, 'a Universal card'); same(B.filter(x => /:player$/.test(x)).join(), 'incendiary_gunner:player,blight_shooter:player,arc_slinger:player,cryo_marksman:player,rift_runner:player,breach_gunner:player,forgemaster:player,smog_engineer:player,arc_warden:player,cryo_tech:player,gravity_engineer:player,bulwark_engineer:player,ash_surgeon:player,plague_doctor:player,spark_geneticist:player,cryo_geneticist:player,splicer:player,core_shaper:player,seed_gunner:player,grove_engineer:player,herbalist:player,test_player_a:player,test_player_b:player', 'the Player cards');
+        same(B.filter(x => /:universal$/.test(x)).length, 0, 'a Universal card'); same(B.filter(x => /:player$/.test(x)).join(), 'incendiary_gunner:player,blight_shooter:player,arc_slinger:player,cryo_marksman:player,rift_runner:player,breach_gunner:player,forgemaster:player,smog_engineer:player,arc_warden:player,cryo_tech:player,gravity_engineer:player,bulwark_engineer:player,ash_surgeon:player,plague_doctor:player,cryo_geneticist:player,seed_gunner:player,grove_engineer:player,herbalist:player,test_player_a:player,test_player_b:player', 'the Player cards');
     });
 
     group('WHO WEARS WHAT');
@@ -220,18 +220,18 @@ async function boot(search, store) {
     });
 
     group('SERIES 2 RESHAPED');
-    check('the pack deals 63 cards: the 20 species cards, the Technician\'s 4, the 18 auras, the 3 opportunity cards and, since the following update\'s Part 1d, the 18 Player cards (Unrefined 6, Refined 13, Precision 13, Prototype 31); its price halved (◆75 since build 2026-11-09s; it was ◆150) and its odds unchanged (50 / 30 / 15 / 5, one Precision or better)', () => {
+    check('the pack deals 60 cards: the 20 species cards, the Technician\'s 4, the 18 auras, the 3 opportunity cards and, since the following update\'s Part 1d, the Player cards (18, 15 since three were retired, 2026-12-11) (Unrefined 6, Refined 13, Precision 13, Prototype 28); its price halved (◆75 since build 2026-11-09s; it was ◆150) and its odds unchanged (50 / 30 / 15 / 5, one Precision or better)', () => {
         const r = J(`(function(){ const pool = equipPackPool(EQUIP_PACK2), by = {}; pool.forEach(c => by[c.rarity] = (by[c.rarity] || 0) + 1); return { n: pool.length, sub: pool.filter(c => c.kind === 'subclass').length, tech: pool.filter(c => c.match === 'camper').length, aura: pool.filter(c => c.aura).length, opp: pool.filter(c => c.opportunity).length, player: pool.filter(c => c.kind === 'player').length, by, price: EQUIP_PACK2.price, odds: EQUIP_PACK2.rarities, g: EQUIP_PACK2.guaranteed }; })()`);
-        same(r.n, 88, 'its cards (and the 4 card attacks since builds 2026-11-06q and r)'); same([r.sub, r.tech, r.aura, r.opp, r.player].join(), '20,4,18,3,18', 'species, Technician, auras, opportunity, Player cards'); same(JSON.stringify(r.by), '{"unrefined":8,"refined":23,"precision":20,"prototype":37}', 'by rarity');
+        same(r.n, 85, 'its cards (and the 4 card attacks since builds 2026-11-06q and r)'); same([r.sub, r.tech, r.aura, r.opp, r.player].join(), '20,4,18,3,15', 'species, Technician, auras, opportunity, Player cards'); same(JSON.stringify(r.by), '{"unrefined":8,"refined":23,"precision":20,"prototype":34}', 'by rarity');
         same(r.price, 150, 'its price (◆150 for 4 of its own and 4 energy cards since step 5 of the Instinct battles; ◆75 for 2 + 2 from build 2026-11-09s)'); same(JSON.stringify(r.odds), '{"unrefined":50,"refined":30,"precision":15,"prototype":5}', 'its odds'); same(JSON.stringify(r.g), '{"rarity":"precision","count":1,"orHigher":true}', 'its guarantee');
     });
-    check('20,000 seeded packs (once purified) never deal a cut card, deal every one of the 63 (the 18 Player cards among them), each pack two different cards of its own with one Precision or better; the card shop never sells a cut card as a single', () => {
+    check('20,000 seeded packs (once purified) never deal a cut card, deal every one of the 60 (the 15 Player cards among them), each pack two different cards of its own with one Precision or better; the card shop never sells a cut card as a single', () => {
         const r = J(`(function(){ const keep = questDone; questDone = q => q === 'purify' || keep(q); try { const seen = new Set(); let bad = 0, cut = 0, n = 0;
                 for (let s = 1; s <= 20000; s++) { const ids = equipPackRoll(s, EQUIP_PACK2); if (!ids) { bad++; continue; } n++; ids.forEach(id => { seen.add(id); if (EQUIP_CUT.indexOf(id) >= 0) cut++; });
                     if (new Set(ids).size !== 4 || !ids.some(id => ['precision', 'prototype'].indexOf(equipPackCard(id).rarity) >= 0)) bad++; }
                 const shelfCut = shopSinglesKeys().filter(id => EQUIP_CUT.indexOf(id) >= 0).length + EQUIP_CUT.filter(id => !shopBuyWhyNot(id)).length;   // (the card shop's singles: stage 2; the market's shelf before it)
                 return { n, bad, cut, seen: [...seen].filter(id => !!EQUIP_CARDS[id]).length, players: [...seen].filter(id => EQUIP_CARDS[id] && EQUIP_CARDS[id].kind === 'player').length, shelfCut }; } finally { questDone = keep; } })()`);
-        same(r.n, 20000, 'packs made'); same(r.bad, 0, 'bad packs'); same(r.cut, 0, 'cut cards dealt'); same(r.seen, 88, 'cards ever dealt'); same(r.players, 18, 'Player cards ever dealt'); same(r.shelfCut, 0, 'a cut card on sale');
+        same(r.n, 20000, 'packs made'); same(r.bad, 0, 'bad packs'); same(r.cut, 0, 'cut cards dealt'); same(r.seen, 85, 'cards ever dealt'); same(r.players, 15, 'Player cards ever dealt'); same(r.shelfCut, 0, 'a cut card on sale');
     });
 
     group('THE OLD SAVES\' CLEAN-UP AND THE REFUND (paid once)');
@@ -255,11 +255,11 @@ async function boot(search, store) {
             localStorage.setItem(EQUIP.key, JSON.stringify({ v: 1, owned: ['channeling_rod'] })); equipDevSet('all'); shardCount = 0; equipTick(true); o.all = [shardCount, JSON.parse(localStorage.getItem(EQUIP.key)).owned.join()]; equipDevSet(''); return o; })()`);
         same(r.before.join(), '0,1000', 'before the run'); same(r.over, 0, 'with the run over'); same(r.paid, 1000, 'in play'); same(r.all.join(), '0,channeling_rod', '?cards=all');
     });
-    check('it is safe on malformed collections: a refund not a positive number is not believed, one above the most there could be (◆8,000) is cut to it, a record not ours or not JSON is an empty collection; nothing throws', () => {
+    check('it is safe on malformed collections: a refund not a positive number is not believed, one above the most there could be (◆8,000 for the eight cut cards, and ◆105 for the three retired, 2026-12-11) is cut to it, a record not ours or not JSON is an empty collection; nothing throws', () => {
         const r = J(`(function(){ const o = {}; const due = d => { try { __coll(d); return equipRefundDue(); } catch (e) { return 'THREW ' + e.message; } };
             o.str = due({ v: 1, owned: [], refund: 'lots' }); o.neg = due({ v: 1, owned: [], refund: -5 }); o.huge = due({ v: 1, owned: ['knuckle_wraps'], refund: 1e12 }); o.frac = due({ v: 1, owned: [], refund: 1500.7 });
             o.v2 = due({ v: 2, owned: ['knuckle_wraps'], refund: 4000 }); o.junk = due('{not json'); o.mixed = due({ v: 1, owned: [7, null, 'focus_lens', { a: 1 }, 'focus_lens'] }); o.notArr = due({ v: 1, owned: 'focus_lens' }); o.nul = due('null'); return o; })()`);
-        same(r.str, 0, 'a string'); same(r.neg, 0, 'a negative'); same(r.huge, 8000, 'a huge one'); same(r.frac, 1500, 'a fraction'); same(r.v2, 0, 'not ours'); same(r.junk, 0, 'not JSON'); same(r.mixed, 1000, 'a mixed list (one cut card, twice)'); same(r.notArr, 0, 'owned not a list'); same(r.nul, 0, 'null');
+        same(r.str, 0, 'a string'); same(r.neg, 0, 'a negative'); same(r.huge, 8105, 'a huge one'); same(r.frac, 1500, 'a fraction'); same(r.v2, 0, 'not ours'); same(r.junk, 0, 'not JSON'); same(r.mixed, 1000, 'a mixed list (one cut card, twice)'); same(r.notArr, 0, 'owned not a list'); same(r.nul, 0, 'null');
     });
     check('a run\'s save holding cut cards loads without them: the hand, the cards found, the player\'s slots (an old market shelf in it read past), a follower\'s slots (its bonus gone at once, the slot empty after the tick); a cut card only found pays nothing', () => {
         const r = J(`(function(){ __coll({ v: 1, owned: ['ember_plating'] }); __fresh(); shardCount = 0; equipSaveApply({ hand: ['ember_plating', 'knuckle_wraps'], found: ['iron_guard', 'chitin_scale'], player: ['focus_lens', null], credits: 0, shelf: { ids: ['cleaver_arm', 'raw_shard'], left: 100 } });

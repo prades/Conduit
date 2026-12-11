@@ -38,7 +38,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 
     group('NO LASH (build 2026-11-17at; the owner, 2026-11-20: "No melee unless it\'s the gunslinger", "Remove the lash too"): the Mutator has no weapon; only the Gambler\'s machine gun fires');
     check('choosing the Mutator puts no weapon in hand: none to arm, no ammunition pill, nothing to fire; the TENTACLE LASH is no weapon any more, for any class', () => {
-        const r = J(`(function(){ __class('mutator'); const o = { w: playerWeapon, inHand: weaponInHand(), own: weaponOwn(), hud: weaponHud(), dry: weaponDry(), row: !!WEAPONS.lash, eq: weaponEquip('lash'), cls: CLASSES.mutator.weapon === undefined, cfg: MUTATOR.lash === undefined };
+        const r = J(`(function(){ __class('mutator'); const o = { w: playerWeapon, inHand: weaponInHand(), own: weaponOwn(), hud: weaponHud(), dry: weaponDry(), row: !!WEAPONS.lash, eq: weaponEquip('lash'), cls: CLASSES.mutator.weapon === undefined, cfg: typeof MUTATOR === 'undefined' || MUTATOR.lash === undefined };
             __class('gunslinger'); o.gs = [playerWeapon, weaponHas('lash')]; return o; })()`);
         same(r.w, null, 'in hand'); same(r.inHand, false, 'a weapon in hand'); same(r.own, null, 'a weapon of its own'); same(r.hud, null, 'the HUD'); same(r.dry, true, 'nothing to fire'); same(r.row, false, 'WEAPONS still has the lash');
         same(r.eq.why, 'NO SUCH WEAPON', 'equipping the lash'); same(r.cls, true, 'the class row still names a weapon'); same(r.cfg, true, 'MUTATOR.lash'); same(r.gs.join(), ',false', 'the Gambler');

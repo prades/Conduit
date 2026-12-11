@@ -96,7 +96,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.shot, true, 'the round was not fired'); same(r.round.join(), '1,true,true', 'the round: one spent, it hit, and nothing was counted for it');
         same([r.flare, r.serum].join(), '1,1', 'a flare, a serum'); same(r.keys, 'serum', 'what the Mutator\'s stage counted');
         for (const [f, k] of [['js/serum.js', 'tutTally("serum")'], ['js/facilitytutorial.js', 'tutTally("flare")']]) ok(rd(f).includes(k), f + ' does not count ' + k);
-        for (const f of ['js/mutator.js', 'js/technomancer.js', 'js/weapons.js', 'js/input.js', 'js/gunfire.js']) ok(!/tutTally\((w \?|"(arc|lash|gauntlet|punch|strike)")/.test(rd(f)), f + ' still counts a strike or an arc');
+        for (const f of ['js/technomancer.js', 'js/weapons.js', 'js/input.js', 'js/gunfire.js'])   /* (js/mutator.js too, till it went, 2026-12-11) */ ok(!/tutTally\((w \?|"(arc|lash|gauntlet|punch|strike)")/.test(rd(f)), f + ' still counts a strike or an arc');
     });
     check('the save keeps the stage: the step it is on, what it has counted and where its counts began; a reload puts the player back there', () => {
         const r = J(`(function(){ const S = __stage('mutator'); classGrant('labcoat'); __frames(2); S.cr0 = -1; __frames(2); tutTally('potion', 2); const d = JSON.parse(JSON.stringify(facilitySaveCollect()));

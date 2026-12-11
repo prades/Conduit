@@ -128,7 +128,7 @@ function page(w, h, query) {
     await check('six PLAYER cards for the Gambler, one per element, each PROTOTYPE and Series 2\'s: INCENDIARY GUNNER, BLIGHT SHOOTER, ARC SLINGER, CRYO MARKSMAN, RIFT RUNNER, BREACH GUNNER', () => {
         const r = J(`EQUIP_PLAYER_CARDS.filter(row => row[2] === 'gunslinger' && row[3] !== 'blossom').map(row => { const c = EQUIP_CARDS[row[0]]; return [c.id, c.name, c.kind, c.match, c.kit.el, c.rarity, c.pack].join(); })`);
         same(r.length, 6, 'the Gambler\'s roles'); SIX.forEach(([id, name, el], i) => same(r[i], [id, name, 'player', 'gunslinger', el, 'prototype', 'series2'].join(), name));
-        same(J(`Object.values(EQUIP_CARDS).filter(c => c.kind === 'player').length`), 21, 'Player cards in the game (the Gambler\'s, the Technomancer\'s and the Mutator\'s six, and BLOOM\'s three since build 2026-11-09a: tests/bloomcards.js; the two test cards are behind ?cards)');
+        same(J(`Object.values(EQUIP_CARDS).filter(c => c.kind === 'player').length`), 18, 'Player cards in the game (the Gambler\'s and the Technomancer\'s six, the Mutator\'s three (six till three were retired, 2026-12-11), and BLOOM\'s three since build 2026-11-09a: tests/bloomcards.js; the two test cards are behind ?cards)');
     });
     await check('every number is one the game already has, or the approved new ones: the jump 2.6 tiles for 60% (the numbers of the Technomancer arc\'s jump, the card\'s own since the arc went in build 2026-11-17at), the freeze the Frost Maw\'s stun (75 frames = 1.25 s), not again for 5 s (new), the gun 20% slower (new), the pull Pack 1\'s knockback (0.22) reversed; the statuses Pack 1\'s Precision cards\'', () => {
         const r = J(`({ jump: EQUIP_CARDS.arc_slinger.kit.jump, freeze: EQUIP_CARDS.cryo_marksman.kit.freeze, maw: MAW_STUN, slower: EQUIP_CARDS.cryo_marksman.kit.slower,
@@ -151,7 +151,7 @@ function page(w, h, query) {
         same(r.p1.join('|'), ['15% PER HIT TO BURN: 3 DAMAGE A SECOND FOR 3 SECONDS', '15% PER HIT TO POISON: IT HITS 40% WEAKER FOR 4 SECONDS', '10% PER HIT TO GLITCH: ITS WIND-UPS FAIL FOR 0.5 SECONDS', '20% PER HIT TO SLOW BY 25% FOR 2 SECONDS',
             '15% PER HIT TO HEAL 10% OF THE DAMAGE DEALT', '15% PER HIT TO KNOCK THE TARGET BACK'].join('|'), 'Pack 1\'s Precision words');
     });
-    await check('where they come from: they are Series 2\'s, so found before they are kept (no outright ◆1,000 unlock); Series 2 deals them at Prototype since the following update\'s Part 1d ("All 18 together": its pool is 63, the 18 among them; 2,000 seeded packs deal every one of them, none before the purification; the card shop sells each as a single once Series 2 is open, none before); found, ◆1,000 keeps one for good; Side Quest sells the toxic three (tests/sidequest.js); ?cards=all has every Player card to hand', () => {
+    await check('where they come from: they are Series 2\'s, so found before they are kept (no outright ◆1,000 unlock); Series 2 deals them at Prototype since the following update\'s Part 1d ("All 18 together": its pool was 63, the 18 among them; 15 since three were retired, 2026-12-11; 2,000 seeded packs deal every one of them, none before the purification; the card shop sells each as a single once Series 2 is open, none before); found, ◆1,000 keeps one for good; Side Quest sells the toxic three (tests/sidequest.js); ?cards=all has every Player card to hand', () => {
         const r = J(`(function(){ __gs(); const keepQD = questDone; shardCount = 5000; const o = {};
             questDone = id => false; o.locked = [equipPackRoll(1, EQUIP_PACK2), EQUIP_PLAYER_CARDS.filter(r => !shopBuyWhyNot(r[0])).length];   // (before the purification: no roll, none sold as a single)
             questDone = id => id === 'purify';
@@ -161,9 +161,9 @@ function page(w, h, query) {
             o.dealt = dealt.size; o.shelf = shelf; o.why = equipUnlockWhyNot('incendiary_gunner'); equipFound.push('incendiary_gunner'); o.whyFound = equipUnlockWhyNot('incendiary_gunner'); o.unlock = equipUnlock('incendiary_gunner'); o.owned = equipOwns('incendiary_gunner'); o.shards = shardCount;
             questDone = keepQD; equipDevSet('all'); o.all = EQUIP_PLAYER_CARDS.filter(r => equipInHand(r[0])).length + '/' + EQUIP_PLAYER_CARDS.length; equipDevSet(''); return o; })()`);
         same(JSON.stringify(r.locked), '[null,0]', 'before the purification: a roll, or a Player card sold as a single');
-        same(r.pool, 88, 'Series 2\'s pool (and the 4 card attacks since builds 2026-11-06q and r)'); same(r.poolPlayer, 18, 'Player cards in its pool'); same(r.dealt, 18, 'Player cards ever dealt in 2,000 packs'); same(r.shelf, 18, 'the Player cards sold as singles once Series 2 is open');
+        same(r.pool, 85, 'Series 2\'s pool (and the 4 card attacks since builds 2026-11-06q and r; 88 till three Player cards were retired, 2026-12-11)'); same(r.poolPlayer, 15, 'Player cards in its pool'); same(r.dealt, 15, 'Player cards ever dealt in 2,000 packs'); same(r.shelf, 15, 'the Player cards sold as singles once Series 2 is open');
         same(r.why, 'FIND IT IN A PACK FIRST', 'an outright unlock'); same(r.whyFound, null, 'the unlock once found'); same(r.unlock, true, 'kept for good'); same(r.owned, true, 'owned'); same(r.shards, 4000, 'the shards after');
-        same(r.all, '21/21', 'every Player card in the hand with ?cards=all');
+        same(r.all, '18/18', 'every Player card in the hand with ?cards=all');
     });
 
     group('THE RULES: it needs its class; one role of a class at a time; it sleeps after a switch of class');
@@ -355,19 +355,16 @@ function page(w, h, query) {
         same(r.none.join(), 'LAMP OVERCHARGED,0', 'with no role');
     });
 
-    group('THE MUTATOR\'S SIX (Part 1c, build 2026-11-02j)');
-    const MUT = [['ash_surgeon', 'ASH SURGEON', 'fire'], ['plague_doctor', 'PLAGUE DOCTOR', 'toxic'], ['spark_geneticist', 'SPARK GENETICIST', 'electric'], ['cryo_geneticist', 'CRYO GENETICIST', 'ice'], ['splicer', 'SPLICER', 'flux'], ['core_shaper', 'CORE SHAPER', 'core']];
-    await check('six PLAYER cards for the Mutator, one per element, PROTOTYPE and Series 2\'s; their words made from their numbers (what they gave the clone went with it, 2026-12-11: SPARK GENETICIST, SPLICER and CORE SHAPER have nothing left and say NOTHING FOR NOW; what they give now is open, docs/OPEN-QUESTIONS.md)', () => {
-        const r = J(`({ rows: EQUIP_PLAYER_CARDS.slice(12, 18).map(row => { const c = EQUIP_CARDS[row[0]]; return [c.id, c.name, c.kind, c.match, c.kit.el, c.rarity, c.pack].join(); }), texts: EQUIP_PLAYER_CARDS.slice(12, 18).map(row => EQUIP_CARDS[row[0]].text),
-            kinds: EQUIP_PLAYER_CARDS.slice(12, 18).map(row => equipKindLabel(EQUIP_CARDS[row[0]])) })`);
-        same(r.rows.length, 6, 'the roles'); MUT.forEach(([id, name, el], i) => same(r.rows[i], [id, name, 'player', 'mutator', el, 'prototype', 'series2'].join(), name));
+    group('THE MUTATOR\'S THREE (Part 1c, build 2026-11-02j: six till SPARK GENETICIST, SPLICER and CORE SHAPER were retired, 2026-12-11)');
+    const MUT = [['ash_surgeon', 'ASH SURGEON', 'fire'], ['plague_doctor', 'PLAGUE DOCTOR', 'toxic'], ['cryo_geneticist', 'CRYO GENETICIST', 'ice']];
+    await check('three PLAYER cards for the Mutator (and BLOOM\'s HERBALIST), PROTOTYPE and Series 2\'s; their words made from their numbers (SPARK GENETICIST, SPLICER and CORE SHAPER, left with nothing by the clone, were retired on 2026-12-11, the owner: "Remove all of these": tests/nobugs.js)', () => {
+        const r = J(`({ rows: EQUIP_PLAYER_CARDS.slice(12, 15).map(row => { const c = EQUIP_CARDS[row[0]]; return [c.id, c.name, c.kind, c.match, c.kit.el, c.rarity, c.pack].join(); }), texts: EQUIP_PLAYER_CARDS.slice(12, 15).map(row => EQUIP_CARDS[row[0]].text),
+            kinds: EQUIP_PLAYER_CARDS.slice(12, 15).map(row => equipKindLabel(EQUIP_CARDS[row[0]])), gone: ['spark_geneticist', 'splicer', 'core_shaper'].filter(id => !!EQUIP_CARDS[id]).join() })`);
+        same(r.rows.length, 3, 'the roles'); MUT.forEach(([id, name, el], i) => same(r.rows[i], [id, name, 'player', 'mutator', el, 'prototype', 'series2'].join(), name)); same(r.gone, '', 'a retired card');
         same(r.texts[0], "ENEMIES IN YOUR SERUM'S POOL, ON EVERY HEAL BEAT, TO BURN: 3 DAMAGE A SECOND FOR 3 SECONDS", 'ASH SURGEON');
         same(r.texts[1], "ENEMIES IN YOUR SERUM'S POOL, ON EVERY HEAL BEAT, TO POISON: IT HITS 40% WEAKER FOR 4 SECONDS", 'PLAGUE DOCTOR');
-        same(r.texts[2], "NOTHING FOR NOW", 'SPARK GENETICIST');
-        same(r.texts[3], "A FALLEN FOLLOWER COMES BACK AT NO COST TO THE CRYSTAL", 'CRYO GENETICIST');
-        same(r.texts[4], "NOTHING FOR NOW", 'SPLICER');
-        same(r.texts[5], "NOTHING FOR NOW", 'CORE SHAPER');
-        same(r.kinds.join('|'), 'PLAYER · MUTATOR · FIRE|PLAYER · MUTATOR · TOXIC|PLAYER · MUTATOR · ELECTRIC|PLAYER · MUTATOR · ICE|PLAYER · MUTATOR · FLUX|PLAYER · MUTATOR · CORE', 'the kind lines');
+        same(r.texts[2], "A FALLEN FOLLOWER COMES BACK AT NO COST TO THE CRYSTAL", 'CRYO GENETICIST');
+        same(r.kinds.join('|'), 'PLAYER · MUTATOR · FIRE|PLAYER · MUTATOR · TOXIC|PLAYER · MUTATOR · ICE', 'the kind lines');
     });
     await check('ASH SURGEON and PLAGUE DOCTOR: on every heal beat of the serum\'s pool (half a second) every creature in it BURNS / is WEAKENED, renewed on each beat; one 3 tiles off takes nothing (the pool is 2.6); the pool still heals your follower; with no role it only heals', () => {
         const r = J(`(function(){ const o = {}; const pool = role => { __mx(role); serumZones = []; spawnFollowerAtCrystal('fire', 'brawler'); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.x = player.x - 1; f.y = player.y; f.health = f.maxHealth * 0.5; const h0 = f.health;
