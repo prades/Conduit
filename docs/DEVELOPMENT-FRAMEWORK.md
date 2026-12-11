@@ -184,6 +184,7 @@ Use existing documents first; add new ones only with a clear owner.
 | How the forms' second attacks and Ultimates look (the 3-D flare pass; the optimization check's budget for effects); the status looks (§3b: a look for each status on every body the 3D view draws, followers too, and a flash and a word when a combo lands, CONDUCTS ×1.25 and the like; the owner's picks 2026-12-06, built in `2026-11-17hv`, `view3d/statuses.js`) | `EFFECTS.md` |
 | The fire and electric followers' attack redesign | `FOLLOWER-COMBAT-REDESIGN.md` |
 | Facility/core systems | `FACILITY.md` |
+| Switching the players' game to the hexagon floor (the owner, 2026-12-11: "Plan it first"): what `?hexfloor` switches today, the checklist to bring over in order, the owner's decisions flagged, the old opening, old saves, the tests to move, the robots; proposed, the agent's, nothing built | `HEXAGON-SWITCH-PLAN.md` |
 | Followers/recruitment/breeding | `FOLLOWER-PROGRESSION.md` |
 | Water, the water line of followers (named 2026-11-29; the owner, 2026-11-28: "Beginning the water line of followers with the brawler"; the Brawler, HYDRA STONE, named and its 3D look approved 2026-11-29, a whirlpool on the Rift Mimic's body; its wave splash (Crushing) and a pool attack that pulls; its design files `../design/evolutions/water/`; nothing built) | `WATER-LINE.md` |
 | Energy cards (a follower's element and attacks from cards it spends; built in `2026-11-09s`) | `ENERGY-CARDS.md` |

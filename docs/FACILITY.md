@@ -67,6 +67,7 @@ A **rundown facility that used to be a 2010s tech startup's headquarters**. The 
   - **What it does** (`js/npc.js` `HEAL_BAY`; the rules in `COMBAT.md` §10b): a follower of yours standing on it heals a tenth of its max health a second; a hurt one near it walks onto it on its own, out of a fight. Not the cube; not in a card battle.
   - **Tests:** `tests/healbay.js`. **Not playtested; not seen on an iPad.**
 - **Open:** the relays; the doorways' exact widths; the new floor up area 5's stairs; where the stairwells stand.
+- **Making it the players' floor** (the owner, 2026-12-11: "Plan it first"): the checklist, for approval, is `HEXAGON-SWITCH-PLAN.md` (proposed, nothing built).
 
 ## Data (`FACILITY_MAP`)
 - Coordinates are **sketch pixels** (the photo, origin top-left). `scale.px_per_tile` (20) turns them into world tiles: calibrating is one number. The **main hallway round the lab is 6 tiles wide** (120 px), wide enough to fight in: the lab keeps its size and every other room was pushed outward to make room for it (the passage to Teleport Room 1 is 2 tiles wide and 6 long). The sketch grid is not a tile size.
