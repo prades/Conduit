@@ -6,7 +6,7 @@
 //   AHEAD          an enemy you have locked is ahead (the Brawler between you and it); with none, the way you last walked, kept while you stand
 //   THE FIGHT      a Mage with its place shoots from behind you at an enemy ahead, and does not walk up to it; one beyond its reach it leaves to the Brawlers
 //   WALLS          a place in a wall, or out of your sight, comes in toward you
-//   WHO            a posted follower, one on HOLD or a job, a clone and one going home take no place
+//   WHO            a posted follower, one on HOLD or a job and one going home take no place (a clone too, till the clones went)
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
@@ -43,7 +43,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         // the player walks (dx, dy) a tile at a time, at its pace, the squad stepping with it
         globalThis.__walk = (dx, dy, n) => { const L = Math.hypot(dx, dy); for (let i = 0; i < n; i++) { const tx = player.x + dx / L * 0.05, ty = player.y + dy / L * 0.05; if (facilityFloorAt(tx, ty)) __put(tx, ty); __tick(1); } };
         globalThis.__foe = (function (mk) { return (x, y, calm) => { const p = mk(x, y, { exact: true }); p.team = 'red'; p.health = p.maxHealth = 1e6; p.update = () => {};
-            if (calm) { p.state = 'wander'; p.provoked = false; } else { p.provoked = true; p.state = 'hunt'; } actors.push(p); return p; }; })(globalThis.__foe);
+            if (calm) { p.state = 'wander'; p.provoked = false; } else { p.provoked = true; p.state = 'hunt'; } return p; }; })(globalThis.__foe);
         globalThis.__rel = (f) => { const F = formationFront(); const ox = f.x - player.x, oy = f.y - player.y; return { ahead: ox * F.x + oy * F.y, across: -ox * F.y + oy * F.x, dist: Math.hypot(ox, oy) }; };`);
 
     group('THE PLACES (walking east, then standing)');
@@ -122,14 +122,13 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
 
     group('WHO TAKES A PLACE');
-    check('only a follower following you: a posted one, one on HOLD or on a job, a clone and one going home to the Crystal take none', () => {
+    check('only a follower following you: a posted one, one on HOLD or on a job and one going home to the Crystal take none (a clone too, till the clones went, 2026-12-11)', () => {
         const r = J(`(function(){ const [f] = __squad(['brawler']); const o = { following: !!formationSpot(f) }; const keep = { post: f.post, stance: f.stance, job: f.job, isClone: f.isClone, home: f.returningToCrystal };
             f.post = 'arena'; f._fmAt = -1e9; o.post = formationSpot(f); f.post = keep.post;
             f.stance = 'hold'; f._fmAt = -1e9; o.hold = formationSpot(f); f.stance = keep.stance;
             f.job = { type: 'move', target: { x: 1, y: 1 } }; f._fmAt = -1e9; o.job = formationSpot(f); f.job = keep.job;
-            f.isClone = true; f._fmAt = -1e9; o.clone = formationSpot(f); f.isClone = keep.isClone;
             f.returningToCrystal = true; f._fmAt = -1e9; o.home = formationSpot(f); f.returningToCrystal = keep.home; return o; })()`);
-        same(r.following, true, 'a follower following you has no place'); for (const k of ['post', 'hold', 'job', 'clone', 'home']) same(r[k], null, k + ' has a place');
+        same(r.following, true, 'a follower following you has no place'); for (const k of ['post', 'hold', 'job', 'home']) same(r[k], null, k + ' has a place');
     });
     check('the module is loaded with the page, after the followers\' own (js/npc.js), and its numbers are named in one place', () => {
         const H = rd('game.html'); ok(/js\/npc\.js[^\n]*\n<script src="js\/formation\.js/.test(H), 'js/formation.js is not loaded after js/npc.js');

@@ -40,7 +40,7 @@ function ok(c, m) { if (!c) throw new Error(m); }
         player.x = __O.x; player.y = __O.y; player.visualX = __O.x; player.visualY = __O.y; player.targetX = __O.x; player.targetY = __O.y; player.fpPath = null;
         const mk = (x, y, hp) => { const p = __foe(x, y, { exact: true });
             p.team = 'red'; p.speciesName = 'ant'; p.className = 'scout'; p.health = hp; p.maxHealth = 1e6;
-            p.state = 'hunt'; p.provoked = true; p.moveSpeed = 0; p.baseMoveSpeed = 0; actors.push(p); return p; };
+            p.state = 'hunt'; p.provoked = true; p.moveSpeed = 0; p.baseMoveSpeed = 0; return p; };
         const out = {};
         ${setup}
         for (let n = 0; n < ${frames || 1}; n++) { frame++; updateNPC(f); if (typeof fireBombsTick === 'function') fireBombsTick(); }

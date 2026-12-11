@@ -86,9 +86,9 @@ function measure(w, h) {
             player.x = player.targetX = player.visualX = __open[0] - 1; player.y = player.targetY = player.visualY = __open[1]; player.invuln = 0; health = PLAYER_HITS;
             els.forEach((el, i) => { spawnFollowerAtCrystal(el); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 1e9; f.health = f.maxHealth = 400; f.currentWill = 1e5; f.x = __open[0] + (i ? 0.3 * i : 0); f.y = __open[1] + (i ? 0.6 : 0); f.role = i === 0 ? 'camper' : 'brawler'; });
             partyTick(); techAbilityTick(); followers[0]._abReadyAt = frame; return followers.slice(); };
-        globalThis.__step = (n, also) => { for (let i = 0; i < n; i++) { frame++; techAbilityTick(); for (const a of actors.slice()) if (!a.dead && (a.isFollower || (also && also.includes(a)))) updateNPC(a); } };
-        globalThis.__foe = (function (mk) { return (x, y) => { const e = mk(crystal.x, crystal.y, { exact: true }); e.x = x; e.y = y; e.update = () => {}; e.health = e.maxHealth = 5000; e.provoked = true; e.spawnProtection = 0; return e; }; })(globalThis.__foe);
-        globalThis.__walker = (e, tx, ty, sp) => { e.update = function () { const dx = tx - this.x, dy = ty - this.y, d = Math.hypot(dx, dy); if (d > 0.05) { this.x += dx / d * (sp || 0.05); this.y += dy / d * (sp || 0.05); } }; return e; };
+        globalThis.__step = (n, also) => { for (let i = 0; i < n; i++) { frame++; techAbilityTick(); for (const a of actors.slice()) if (!a.dead && (a.isFollower || (also && also.includes(a)))) { if (also && also.includes(a) && a._scripted) { const px = a.x, py = a.y; a.update(); facilityConstrain(a, px, py); techShieldKeep(a, px, py); } else if (!(also && also.includes(a) && a._still)) updateNPC(a); } } };   /* (the test's enemy, a robot's form, moved by its script as a creature's own step moved it, then held as npc.js holds any step; the creatures went 2026-12-11) */
+        globalThis.__foe = (function (mk) { return (x, y) => { const e = mk(crystal.x, crystal.y, { exact: true }); e.x = x; e.y = y; e.update = () => {}; e._scripted = true; e.health = e.maxHealth = 5000; e.provoked = true; e.spawnProtection = 0; return e; }; })(globalThis.__foe);
+        globalThis.__walker = (e, tx, ty, sp) => { e._scripted = true; e.update = function () { const dx = tx - this.x, dy = ty - this.y, d = Math.hypot(dx, dy); if (d > 0.05) { this.x += dx / d * (sp || 0.05); this.y += dy / d * (sp || 0.05); } }; return e; };
         globalThis.__s = (W, a) => _techShieldS(W, a.x, a.y);`);
 
     group('THE PHOTONIC SHIELD (core)');
@@ -124,24 +124,16 @@ function measure(w, h) {
         ok(r.minS >= 0.39, 'it got through, or into it: ' + r.minS); same(r.after, true, 'it never crossed after the shield was gone'); same(r.round, true, 'round an end it is stopped');
         same(r.friend, true, 'a follower is stopped'); same(r.player, true, 'the player is stopped');
     });
-    check('it stops enemies\' attacks across it: a bite at a follower, at the player and at the Crystal on the far side lands nowhere (BLOCKED shows); one on its own side is bitten; an enemy\'s shot stops at it, yours go through; a creature\'s special neither aims at nor reaches the far side', () => {
+    check('it stops enemies\' attacks across it: an enemy\'s shot stops at it, yours go through (what it did to a creature\'s bite and special went with the creatures, 2026-12-11)', () => {
         const r = J(`(function(){ const fs = __fresh(['core', 'fire', 'ice']), t = fs[0], g = fs[1], h = fs[2], o = {}; const e = __foe(t.x + 4.2, t.y); techAbilityUse(t, { enemy: e }); const W = techShields[0];
             g.spawnProtection = 0; h.spawnProtection = 0; e.power = 30;
-            g.x = W.x - 0.45; g.y = W.y; e.x = W.x + 0.45; e.y = W.y; const hp0 = g.health; o.bite = e.bite(g) === g; o.hp = hp0 - g.health; o.said = floatingTexts.some(f => f.text === 'BLOCKED'); o.ripple = W.hits.length > 0;
-            player.x = W.x - 0.4; player.y = W.y + 0.2; const h0 = health; e.bite(player); o.player = h0 - health;
-            const c0 = crystal.health, cx = crystal.x, cy = crystal.y; crystal.x = W.x - 0.5; crystal.y = W.y - 0.2; e.bite(crystal); o.crystal = c0 - crystal.health; crystal.x = cx; crystal.y = cy;
-            h.x = W.x + 1.0; h.y = W.y + 0.3; const hh = h.health; o.sameSide = e.bite(h) === h && h.health < hh;
-            h.y = W.y + 2.5; spawnFollowerProjectile({ x: W.x + 2, y: W.y }, g, '#f00', 10, 4, null); const shot = followerProjectiles[followerProjectiles.length - 1]; shot.targetsGreen = true; o.shotHp = 0; shot.onHit = () => { o.shotHp = 1; };
+            g.x = W.x - 0.45; g.y = W.y; e.x = W.x + 0.45; e.y = W.y; h.x = W.x + 1.0; h.y = W.y + 2.5; spawnFollowerProjectile({ x: W.x + 2, y: W.y }, g, '#f00', 10, 4, null); const shot = followerProjectiles[followerProjectiles.length - 1]; shot.targetsGreen = true; o.shotHp = 0; shot.onHit = () => { o.shotHp = 1; };
             for (let i = 0; i < 40; i++) render(); o.shot = followerProjectiles.includes(shot) ? 1 : 0;
             // (the creature that bit across the shield stands 0.45 beyond it, inside the shot's reach, so it is taken out of the way: what the shot does is then what it does to the one 2.5 tiles beyond. Only the shot's own damage is counted, whatever the squad does meanwhile)
             e.y = W.y + 3; const e2 = __foe(W.x + 2.5, W.y + 0.4), from = { x: W.x - 2, y: W.y, element: 'fire' }; o.ours = 0; const _ad = applyDamage; applyDamage = function (tg, am, src) { if (src === from && tg === e2) o.ours += am; return _ad.apply(this, arguments); };
             try { spawnFollowerProjectile(from, e2, '#f80', 10, 4, null); for (let i = 0; i < 60; i++) render(); } finally { applyDamage = _ad; }
-            e.x = W.x + 0.45; e.y = W.y; g.x = W.x - 0.45; g.y = W.y; h.x = W.x + 1.0; h.y = W.y + 0.3; t.x = W.x - 3; t.y = W.y;
-            o.nearest = _abNearestFoe(e, 5) === h; let reached = []; _abForEachFoeInRadius(e, 3, v => reached.push(v === g ? 'g' : v === h ? 'h' : '?')); o.reached = reached.join(); return o; })()`);
-        same(r.bite, false, 'the bite across landed'); same(r.hp, 0, 'the follower lost health'); same(r.said, true, 'no BLOCKED'); same(r.ripple, true, 'no ripple on the shield');
-        same(r.player, 0, 'the player was bitten across it'); same(r.crystal, 0, 'the Crystal was bitten across it'); same(r.sameSide, true, 'one on its own side was not bitten');
+            return o; })()`);
         same(r.shot, 0, 'the enemy\'s shot went on'); same(r.shotHp, 0, 'the enemy\'s shot hit'); ok(r.ours > 0, 'your shot did not go through');
-        same(r.nearest, true, 'a special aims across it'); same(r.reached, 'h', 'a special reaches across it');
     });
     check('a knock, a pull or a leap does not put an enemy across it either', () => {
         const r = J(`(function(){ const fs = __fresh(['core']), t = fs[0], o = {}; const e = __foe(t.x + 6, t.y); techAbilityUse(t, { enemy: e }); const W = techShields[0];
@@ -161,10 +153,10 @@ function measure(w, h) {
         same(r.still, true, 'it did not hold its spot'); same(r.come, false, 'COME'); same(r.retreat, false, 'RETREAT'); same(r.leash, false, 'the player far off');
         same(r.hidden, 'THE TECHNICIAN CANNOT SEE IT', 'behind a wall'); same(r.cool, 0, 'a cooldown for nothing'); same(r.none, 0, 'a shield for nothing'); same(r.reset, 0, 'a new game');
     });
-    check('the code: every way an enemy moves goes past the shield\'s check (its step, a knock, a pull, a slam); its bite, its shots and its specials ask it; the enemy card picks the creature while aiming; COME ends the hold', () => {
-        const N = rd('js/npc.js'), C = rd('js/combat.js'), E = rd('js/evolution.js'), P = rd('js/predator.js'), A = rd('js/abilities.js'), G = rd('js/game.js'), M = rd('js/mixtool.js'), Y = rd('js/party.js');
+    check('the code: every way an enemy moves goes past the shield\'s check (its step, a knock, a pull); its shots ask it (a creature\'s bite and specials did till they went, 2026-12-11); the enemy card picks the creature while aiming; COME ends the hold', () => {
+        const N = rd('js/npc.js'), C = rd('js/combat.js'), E = rd('js/evolution.js'), G = rd('js/game.js'), M = rd('js/mixtool.js'), Y = rd('js/party.js');
         ok(/techShieldKeep\(actor, _fpx, _fpy\)/.test(N), 'the step'); ok(/techShieldKeep\(actor, _kx, _ky\)/.test(C), 'a knock'); ok((E.match(/techShieldKeep\(a, _px, _py\)/g) || []).length === 2, 'the pulls');
-        ok(/techShieldBlocks\(this, a\)/.test(P) && /techShieldBetween\(this\.x, this\.y, a\.x, a\.y\)/.test(P), 'the bite'); ok(/_abWalled\(pred, a\)/.test(A) && /_over\(/.test(A), 'the specials and the leap'); ok(/techShieldStopsShot\(p\)\) return false;/.test(G), 'the shots');
+        ok(/techShieldStopsShot\(p\)\) return false;/.test(G), 'the shots');
         ok(/techAimNeed\(\) === "enemy"\) \{[^\n]*techAimPickEnemy\(_mtFoeShown\)/.test(M), 'the enemy card'); ok(/a\._shieldHold = null;/.test(Y), 'COME');
     });
 
@@ -175,7 +167,7 @@ function measure(w, h) {
     check('the rubble is map data on the arena\'s south rock, on its straight stretch: its ends and middle on a wall, its work spot on the arena floor in sight of it; the built map validates', () => {
         const r = J(`(function(){ const R = _fp.F.rubble.find(q => q.id === 'rubble_arena_south'); return { n: _fp.F.rubble.length, id: R.id, room: R.room, a: R.a, b: R.b, flat: Math.abs(R.a[1] - R.b[1]) < 1e-6, south: _fp.F.walls.some(w => Math.abs(w.a[1] - w.b[1]) < 1e-6 && Math.abs(w.a[1] - R.a[1]) < 1e-6 && Math.min(w.a[0], w.b[0]) <= R.a[0] && Math.max(w.a[0], w.b[0]) >= R.b[0]),
             work: partyRoomAt(R.work[0], R.work[1]), stand: facilityStandOk(R.work[0], R.work[1]), errs: facilityValidate(_fp.F).errors.filter(e => /rubble/.test(e)), deco: _fp.items.some(i => i.fp === 'wdecor' && i.kind === 'rubble') }; })()`);
-        same(r.n, 6, 'rubble (the Nest\'s cracked rock since build 2026-11-13r; the Nest\'s collapsed tunnel since build 2026-11-12a; the arena\'s, the Sewers\' choke, the rubble in the boss gate\'s place, and the sample bank\'s rock fall: tests/sewerquest.js)'); same(r.id, 'rubble_arena_south', 'its id'); same(r.room, 'arena', 'its room'); same(r.flat && r.south, true, 'not on the south rock\'s straight stretch: ' + JSON.stringify([r.a, r.b]));
+        same(r.n, 4, 'rubble (the Nest\'s cracked rock and its collapsed tunnel went with the Nest, 2026-12-11; the arena\'s, the Sewers\' choke, the rubble in the boss gate\'s place, and the sample bank\'s rock fall: tests/sewerquest.js)'); same(r.id, 'rubble_arena_south', 'its id'); same(r.room, 'arena', 'its room'); same(r.flat && r.south, true, 'not on the south rock\'s straight stretch: ' + JSON.stringify([r.a, r.b]));
         same(r.work, 'arena', 'the work spot'); same(r.stand, true, 'the work spot is not floor'); same(r.errs.length, 0, 'the validator: ' + r.errs); same(r.deco, true, 'it is not drawn on the rock');
     });
     check('a long press on it opens its ring (THERMITE DRILL); with no fire technician in the squad, or one still cooling down, it is refused and says why; with one ready it walks to the rubble and drills it, a hit a second; the cooldown starts at the first hit', () => {

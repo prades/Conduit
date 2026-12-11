@@ -91,39 +91,25 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.six, 6, 'six'); ok(r.moved && r.moved !== 'arena', 'the weakest (level 6, power 5) did not move: ' + r.moved); same(r.arena, 6, 'the arena after'); ok(/THE ARENA IS FULL · .* MOVES TO THE /.test(r.said), 'said ' + r.said);
         same(r.exiled.join(), 'true,6', 'with no room: the weakest (not evolved) is exiled'); ok(/THE ARENA IS FULL · .* IS EXILED/.test(r.said2), 'said ' + r.said2);
     });
-    check('THE ANT NEST AND EACH DOMAIN ARE ONE PLACE TO HOLD (build 2026-11-12o; the owner: "one checkpoint per domain and the nest", "The whole Nest is one", "2, like most rooms"): HOLD in any of the Nest\'s caves holds the Ant Nest, two at most across all of them, a third is refused and said; one holding it walks its round through more than one cave and fights a creature in another cave; the subway is one place too (the electrical domain was, till it was deleted 2026-12-11); the facility\'s rooms are their own', () => {
-        const r = J(`(function(){ const fs = __fresh(3), o = {}; const a = __cell('nest_brood'), b = __cell('nest_stream'), c = __cell('nest_larder');
-            [a, b, c].forEach((p, i) => { fs[i].x = p[0]; fs[i].y = p[1]; }); floatingTexts.length = 0;
-            ccApplyStance(fs, 'hold'); o.posts = fs.map(f => f.post || '-').join(); o.said = floatingTexts.map(t => t.text).join('|'); o.count = partyRoomCount('nest_t1'); o.cap = partyRoomCap('nest_deep'); o.name = partyRoomName(fs[0].post);
-            const ids = _fp.F.rooms.map(q => q.id).filter(id => /^nest_/.test(id)); o.cells = [ids.length, partyRoomCells('nest').length === ids.reduce((n, id) => n + partyRoomCells(id).length, 0)];
-            const f = fs[0], seen = new Set(); for (let i = 0; i < 80; i++) { const s = partyPickStop(f); if (!s) break; f.x = s.x; f.y = s.y; seen.add(partyRoomAt(s.x, s.y)); } o.roams = seen.size;
-            // a creature in the next cave: a pair of floor cells in two of the Nest's rooms, close together
-            let best = null; const A = partyRoomCells('nest_area'), T = partyRoomCells('nest_t1'); for (const p of A) for (const q of T) { const d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d > 1.5 && (!best || d < best.d)) best = { p, q, d }; }
-            o.pair = best ? Math.round(best.d * 10) / 10 : null;
-            if (best) { f.x = best.p[0]; f.y = best.p[1]; f.health = f.maxHealth = 1e6; const ant = __foe(best.q[0], best.q[1], { level: 1, exact: true }); ant.x = best.q[0]; ant.y = best.q[1]; ant.update = () => {}; ant.provoked = true; ant.state = 'hunt'; ant.spawnProtection = 0;
-                for (let i = 0; i < 6; i++) render(); o.fights = [partyRoomAt(f.x, f.y) !== partyRoomAt(ant.x, ant.y), f._nearestEnemy === ant]; ant.dead = true; actors = actors.filter(x => x !== ant); }
-            o.elec = [partyPlaceOf('subway_platform'), partyPlaceOf('subway_tracks'), partyRoomName('subway'), partyRoomCap('subway_platform'), partyPlaceOf('elec_servers'), partyPlaceOf('arena'), partyPlaceOf('sewers'), partyPlaceOf('crystal_chamber')].join();
-            return o; })()`);
-        same(r.posts, 'nest,nest,-', 'two hold the Ant Nest, the third keeps following'); ok(/THE ANT NEST IS FULL · 2 OF 2/.test(r.said), 'said ' + r.said); same(r.count, 2, 'counted as one place'); same(r.cap, 2, 'its cap'); same(r.name, 'Ant Nest', 'its name');
-        ok(r.cells[0] >= 10 && r.cells[1], 'its floor is all its rooms\': ' + r.cells);
-        ok(r.roams >= 3, 'its round stayed in ' + r.roams + ' room(s) of the Nest'); ok(r.pair !== null && r.pair < 6, 'no two caves close together: ' + r.pair); same(r.fights.join(), 'true,true', 'it did not see the creature in the next cave');
-        same(r.elec, 'subway,subway,Subway,2,elec_servers,arena,sewers,crystal_chamber', 'the subway one place, the electrical domain none; the facility\'s rooms their own');
+    check('THE SUBWAY IS ONE PLACE TO HOLD (build 2026-11-12o, the owner: "one checkpoint per domain and the nest"; the Ant Nest, one too, went with the creatures, 2026-12-11, the electrical domain the same day): its rooms are the subway, its cap two; the facility\'s rooms are their own', () => {
+        const r = J(`(function(){ return [partyPlaceOf('subway_platform'), partyPlaceOf('subway_tracks'), partyRoomName('subway'), partyRoomCap('subway_platform'), partyPlaceOf('elec_servers'), partyPlaceOf('nest_brood'), partyPlaceOf('arena'), partyPlaceOf('sewers'), partyPlaceOf('crystal_chamber')].join(); })()`);
+        same(r, 'subway,subway,Subway,2,elec_servers,nest_brood,arena,sewers,crystal_chamber', 'the subway one place, the electrical domain and the Ant Nest none; the facility\'s rooms their own');
     });
-    check('A SWAP IS ONE FOR ONE (REPORTED, 2026-11-12: "It\'s not allowing me to switch my squad inside the Ant arena ... because for a split second the Ant arena would be 3 ... even though I\'m adopting one to my squad"): in the Ant Nest with it full (2 of 2) and every other room full, a squad member swaps with one holding it: the member holds the Nest, the other takes its card, the Nest still two; with the Nest over its two (an older save\'s three) the same; from the Nest with one holding a full room elsewhere, the member takes that room; one that cannot be made says why', () => {
+    check('A SWAP IS ONE FOR ONE (REPORTED, 2026-11-12: "It\'s not allowing me to switch my squad inside the Ant arena ... because for a split second the Ant arena would be 3 ... even though I\'m adopting one to my squad"): in the subway (the Ant Nest till it went, 2026-12-11) with it full (2 of 2) and every other room full, a squad member swaps with one holding it: the member holds the Nest, the other takes its card, the Nest still two; with the Nest over its two (an older save\'s three) the same; from the Nest with one holding a full room elsewhere, the member takes that room; one that cannot be made says why', () => {
         const r = J(`(function(){ const o = {}, at = (fs, room) => { const p = __cell(room); fs.forEach((f, i) => { f.x = p[0] + 0.2 * i; f.y = p[1]; }); }, here = room => { const p = __cell(room); player.x = p[0]; player.y = p[1]; }, posts = fs => fs.map(f => f.post || 'squad').join();
-            let fs = __fresh(5); at(fs, 'nest_brood'); here('nest_brood'); fs.slice(3).forEach(f => partyPost(f, 'nest', true)); partyVacancy = () => null; const slot = fs[0].partySlot; floatingTexts.length = 0;
-            o.full = [partySwap(fs[0], fs[3]), posts(fs), partyRoomCount('nest'), fs[3].partySlot === slot, partyMembers().length, floatingTexts.map(t => t.text).join('|')];
-            fs = __fresh(6); at(fs, 'nest_stream'); here('nest_stream'); fs.slice(3).forEach(f => partyPost(f, 'nest', true)); partyVacancy = () => null; floatingTexts.length = 0;
-            o.over = [partySwap(fs[1], fs[4]), posts(fs), partyRoomCount('nest'), partyMembers().length, floatingTexts.map(t => t.text).join('|')];
-            fs = __fresh(7); at(fs.slice(0, 5), 'nest_larder'); here('nest_larder'); partyPost(fs[3], 'nest', true); partyPost(fs[4], 'nest', true); at(fs.slice(5), 'teleport_room_1'); partyPost(fs[5], 'teleport_room_1', true); partyPost(fs[6], 'teleport_room_1', true);
+            let fs = __fresh(5); at(fs, 'subway_platform'); here('subway_platform'); fs.slice(3).forEach(f => partyPost(f, 'subway', true)); partyVacancy = () => null; const slot = fs[0].partySlot; floatingTexts.length = 0;
+            o.full = [partySwap(fs[0], fs[3]), posts(fs), partyRoomCount('subway'), fs[3].partySlot === slot, partyMembers().length, floatingTexts.map(t => t.text).join('|')];
+            fs = __fresh(6); at(fs, 'subway_tracks'); here('subway_tracks'); fs.slice(3).forEach(f => partyPost(f, 'subway', true)); partyVacancy = () => null; floatingTexts.length = 0;
+            o.over = [partySwap(fs[1], fs[4]), posts(fs), partyRoomCount('subway'), partyMembers().length, floatingTexts.map(t => t.text).join('|')];
+            fs = __fresh(7); at(fs.slice(0, 5), 'subway_platform'); here('subway_platform'); partyPost(fs[3], 'subway', true); partyPost(fs[4], 'subway', true); at(fs.slice(5), 'teleport_room_1'); partyPost(fs[5], 'teleport_room_1', true); partyPost(fs[6], 'teleport_room_1', true);
             partyVacancy = () => null; floatingTexts.length = 0;
-            o.far = [partySwap(fs[2], fs[5]), posts(fs), partyRoomCount('teleport_room_1'), partyRoomCount('nest'), partyMembers().length];
-            fs = __fresh(6); at(fs, 'nest_deep'); here('nest_deep'); fs.slice(3, 5).forEach(f => partyPost(f, 'nest', true)); const away = fs[5]; away.post = null; away.returningToCrystal = true; partyVacancy = () => null; floatingTexts.length = 0;
+            o.far = [partySwap(fs[2], fs[5]), posts(fs), partyRoomCount('teleport_room_1'), partyRoomCount('subway'), partyMembers().length];
+            fs = __fresh(6); at(fs, 'subway_tracks'); here('subway_tracks'); fs.slice(3, 5).forEach(f => partyPost(f, 'subway', true)); const away = fs[5]; away.post = null; away.returningToCrystal = true; partyVacancy = () => null; floatingTexts.length = 0;
             o.none = [partySwap(fs[0], away), posts(fs.slice(0, 3)), floatingTexts.map(t => t.text).join('|')];
             return o; })()`);
-        same(r.full.slice(0, 5).join(), 'true,nest,squad,squad,squad,nest,2,true,3', 'the Nest full: the swap'); ok(/SWAPPED IN/.test(r.full[5]), 'said ' + r.full[5]);
-        same(r.over.slice(0, 4).join(), 'true,squad,nest,squad,nest,squad,nest,3,3', 'the Nest over its two: the swap, its count as it was');
-        same(r.far.join(), 'true,squad,squad,teleport_room_1,nest,nest,squad,teleport_room_1,2,2,3', 'from the full Nest with one from a full room elsewhere: the member takes that room');
+        same(r.full.slice(0, 5).join(), 'true,subway,squad,squad,squad,subway,2,true,3', 'the subway full: the swap'); ok(/SWAPPED IN/.test(r.full[5]), 'said ' + r.full[5]);
+        same(r.over.slice(0, 4).join(), 'true,squad,subway,squad,subway,squad,subway,3,3', 'the subway over its two: the swap, its count as it was');
+        same(r.far.join(), 'true,squad,squad,teleport_room_1,subway,subway,squad,teleport_room_1,2,2,3', 'from the full subway with one from a full room elsewhere: the member takes that room');
         same(r.none.slice(0, 2).join(), 'false,squad,squad,squad', 'one on its way (no room held), every room full: nothing changes'); ok(/EVERY ROOM IS FULL · .* STAYS IN THE SQUAD/.test(r.none[2]), 'said ' + r.none[2]);
     });
     check('the catwalks hold two (posted there); the launcher under them is a lift since build 2026-11-17et, and your squad going up it after you is not posted, so the room\'s two are not what it asks', () => {

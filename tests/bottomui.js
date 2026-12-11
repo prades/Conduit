@@ -43,7 +43,7 @@ const SCRIPT = `<script>${FOE}</script><script>window.addEventListener('load', f
   var box = function(s){ var e = $(s); if (!e) return null; var b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 ? [Math.round(b.left), Math.round(b.top), Math.round(b.right), Math.round(b.bottom)] : null; };   // (where it stands, shown or hidden)
   var snap = function(){ var o = { dock: rect('#topToggles'), bar: rect('#squadBar'), panel: rect('#mixTool .mt-panel'), toolBox: box('#mixTool .mt-panel'), pod: rect('#mixTool .mt-pod'), foe: rect('#mixTool .mt-foe'), fly: rect('#squadFly.on'), hudl: rect('#hudLeft'), hudc: rect('#hudCentre'), core: rect('#coreHud'), coreOn: document.body.classList.contains('core-on'), hudr: rect('#zoneLine'), kit: rect('#kitCards'), pack: rect('#btnPack'), slots: [] };   // (CARDS and the PACK by THE CORE: build 2026-11-12g)
     var sl = document.querySelectorAll('#squadBar .sb-slot'); for (var i = 0; i < sl.length; i++) { var b = sl[i].getBoundingClientRect(); o.slots.push([Math.round(b.left), Math.round(b.top), Math.round(b.right), Math.round(b.bottom)]); }
-    if (!dockHasMenus()) { frameNow(); o.round = [circle(_SETTINGSBTN), circle(_BLOB)]; } return o; };   // (a phone's round buttons: SETTINGS at the right edge, js/settings.js; the DNA button, js/clone.js)
+    if (!dockHasMenus()) { frameNow(); o.round = [circle(_SETTINGSBTN)]; } return o; };   // (a phone's round button: SETTINGS at the right edge, js/settings.js; the DNA button, js/clone.js, went with the clones, 2026-12-11)
   var frameNow = function(){ try { render(); } catch (e) {} };
   try {
     if (!(typeof facilityPlay !== 'undefined' && facilityPlay)) facilityPlayStart(); await wait(300);

@@ -204,7 +204,7 @@ function measure(w, h) {
         same(r.held, 'lab_hallway', 'it held the hallway'); same(r.free, 0, 'the hallway still counts the fallen one');
         same(JSON.stringify(r.back), JSON.stringify([true, true, 'crystal_chamber', 'crystal_chamber', 'held', 'squad', 1, 'WAITING']), 'back at the Crystal, waiting');
         same(r.come.slice(0, 3).join(), 'crystal_chamber,crystal_chamber,1', 'COME called them from afar'); ok(/WAIT AT THE CRYSTAL · GO BACK FOR THEM/.test(r.come[3]), 'COME did not say why: ' + r.come[3]); same(r.add, 'crystal_chamber', 'ADD TO SQUAD called it from afar');
-        same(r.saved.join(), 'squad,crystal_chamber', 'saved'); same(r.loaded.join(), 'squad,crystal_chamber,nest', 'loaded (and a Nest room saved before is the Nest)');
+        same(r.saved.join(), 'squad,crystal_chamber', 'saved'); same(r.loaded.join(), 'squad,crystal_chamber,', 'loaded (and a Nest room saved before is no room: the Nest went, 2026-12-11)');
         same(JSON.stringify(r.home), JSON.stringify([null, null, 'crystal_chamber', null, 2]), 'at the Crystal: the squad\'s one rejoins, the other holds the Crystal Chamber');
     });
 
