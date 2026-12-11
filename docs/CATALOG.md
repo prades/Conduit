@@ -86,6 +86,7 @@ Asked three questions, the owner chose:
 - **Flat bodies:** the ant nymph and the bosses are the game's 2D drawings in the 3D picture. Turning the camera does not turn them.
 - **The pictures** are taken from the stage by `node tools/catalogshots.js`, which takes minutes and needs a browser. It is not part of the stamp. After a form's look changes, run it again.
 - **A lasting attack** (a storm, a field) stays on the stage for its turns. Each tap plays a round, so it wears off over a few taps.
+- **Found 2026-12-11, not fixed: the dummy can turn upside down, under the floor.** After several forms in a row on one stage (seen after the Hammer Slug, the Thermite Burrower, the Blight Spider and the Manta Ray, then the Igloo Skater or the Stonepetal), the dummy's 3D body is mirrored top to bottom about its foot, so only a grey ring shows where it stands; the next form shows it upright again. It happens with the Technicians' new looks (`EFFECTS.md` §3c) removed too, so they are not the cause; no single earlier form causes it alone. The cause is not found (its body's own code turns it only about its upright axis, `view3d/gameview.js` `dummyIn`). Picking a form afresh puts it back.
 
 ## 7. Edge cases
 - A tap beside the creature plays nothing, and the page says to tap the creature itself. A tap while an attack is still playing waits.

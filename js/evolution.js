@@ -1126,7 +1126,9 @@ function bladeRoll(f) {
 function bladeRollTick(e) {   // (js/elements.js updateElementEffects: the ball's place this frame, and whom it slices)
     const f = e.by; if (!f || f.dead) { e.life = 0; return; }
     const d = Math.min(e.len, (e.maxLife - e.life) * ROLL_STEP), x = e.x0 + e.ux * d, y = e.y0 + e.uy * d;
-    f.x = x; f.y = y; f._fpPath = null; e.x = x; e.y = y;
+    e.x = x; e.y = y;
+    if (e._tsRoll) { for (const a of e._tsRoll) if (a && e.hit.indexOf(a) < 0 && Math.hypot(a.x - x, a.y - y) <= ROLL_BAND) e.hit.push(a); return; }   // (BLADE ROLL in a card battle, js/techsecond.js _tsRoll: only its look; its blows were struck as it was played, its Slug is at its end)
+    f.x = x; f.y = y; f._fpPath = null;
     for (const a of _evoFoes(x, y, ROLL_BAND)) { if (e.hit.indexOf(a) >= 0 || !_evoSees(x, y, a)) continue; e.hit.push(a); applyDamage(a, (f.power || 10) * ROLL_MULT, f, "core", false, false, DMG_HIT_ROLL); _evoFx({ type: "impact", x: a.x, y: a.y, color: "#7fffe0", radius: 0.6, life: 16 }); }
 }
 // BRIAR SWEEP (the Thornwhip's): it sweeps its whip in a circle round itself: every enemy within BRIAR_RADIUS that it can see takes BRIAR_MULT x its attack, Slashing, bloom, and is pushed BRIAR_PUSH tiles
