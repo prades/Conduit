@@ -1,0 +1,237 @@
+// GROUND's three creatures, DRAFT 1 (docs/GROUND-LINE.md): DUSTJAW the Brawler, ADOBE the Mage and DUST FEELER the Technician, from the owner's three pencil sketches
+// (owner-sketch-2026-12-11-a/b/c.jpg), interview and notes of 2026-12-11. PICTURES ONLY, not in the game: render.js puts this file into a served copy of dist/view3d.js
+// (the file on disk untouched). NOTHING HERE IS APPROVED: the shapes follow the sketches and the owner's words; the colours, sizes and motion are the agent's proposals.
+// The form numbers 9941 to 9944 and the job ids are the drafts' own, not the game's. A model's front is +X (view3d/gameview.js turns it by -atan2(fy, fx)); the view
+// draws a model at about 0.36 of its own units (the Quillstone stands 0.71 tall there), hence each design's scale.
+// The owner's notes on the first drafts, 2026-12-11: "The mage slides on 4 bricks and should be grey with a glowing core, the feelers on the tech should be black with sandy
+// dirt in the feathers"; "The worm should be smooth and natural looking"; then "Adobe is made of bricks push the others"; "Adobe has no lid, he's square bell shaped too".
+(function () {
+  const GROUND = '#b9925e';   // GROUND's colour on icons and the like: the agent's, provisional (GROUND-LINE.md §6)
+  const GLOW = '#ffdf9a', HALO = '#f0932e';     // ADOBE's core light, and the warmer haze round it: the agent's, provisional
+  let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  const sm = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+
+  // DRY CRACKED DIRT (the owner: "Dry cracked dirt": dusty grey-brown with cracks all over, like a dried-up riverbed). A tiling canvas texture: the plates of a Voronoi
+  // pattern (big plates parted by wide dark cracks of uneven width, each plate paler in its middle), and a finer, fainter web of hairline cracks inside them. It is
+  // the colour and the bump (the cracks sink). The same pattern in grey is ADOBE's block, and paler its bricks.
+  function dirtTex(size, s0, rgb, dark) {
+    seed = s0; const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d'), img = g.createImageData(size, size), d = img.data;
+    const pts = n => { const P = []; for (let i = 0; i < n; i++) P.push([rnd() * size, rnd() * size, 0.95 + 0.1 * rnd()]); return P; }, P1 = pts(20), P2 = pts(110);
+    const edge = (P, x, y) => { let d1 = 1e9, d2 = 1e9, k = 0;
+      for (let i = 0; i < P.length; i++) { let dx = Math.abs(x - P[i][0]), dy = Math.abs(y - P[i][1]); if (dx > size / 2) dx = size - dx; if (dy > size / 2) dy = size - dy; const q = dx * dx + dy * dy; if (q < d1) { d2 = d1; d1 = q; k = i; } else if (q < d2) d2 = q; }
+      return [Math.sqrt(d2) - Math.sqrt(d1), k, Math.sqrt(d1)]; };
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      const [e1, k1, c1] = edge(P1, x, y), [e2] = edge(P2, x, y);
+      const w = size * 0.014 * (0.55 + 0.9 * (0.5 + 0.5 * Math.sin(x * TAU / size * 2 + 1.3) * Math.sin(y * TAU / size * 3 + 0.4)));   // the cracks' width wanders
+      const crack = sm(1 - e1 / w), lip = Math.max(0, 1 - e1 / (w * 5)), hair = 0.42 * sm(1 - e2 / (size * 0.006));
+      const tone = P1[k1][2] * (1.05 - 0.13 * lip - 0.05 * Math.min(1, c1 / (size * 0.16))) * (0.96 + 0.08 * rnd()), m = Math.max(crack, hair), o = (y * size + x) * 4;
+      for (let j = 0; j < 3; j++) d[o + j] = Math.max(0, Math.min(255, rgb[j] * tone * (1 - m) + dark[j] * m));
+      d[o + 3] = 255; }
+    g.putImageData(img, 0, 0);
+    const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 4; return t;
+  }
+  const TEXS = {}, tex = (key, s0, rgb, dark) => TEXS[key] || (TEXS[key] = dirtTex(256, s0, rgb, dark));
+  const matOf = (base, rx, ry, o) => { const t = base.clone(); t.needsUpdate = true; t.repeat.set(rx, ry); o = o || {};
+    const m = new T.MeshStandardMaterial({ color: o.tint || 0xffffff, map: t, bumpMap: t, bumpScale: o.bump === undefined ? 0.03 : o.bump, roughness: 0.97, metalness: 0, flatShading: !!o.flat }); m.envMapIntensity = 0.3; return m; };
+  const dirtMat = (rx, ry, o) => matOf(tex('dirt', 11, [176, 164, 146], [60, 50, 42]), rx, ry, o);
+  const greyMat = (rx, ry, o) => matOf(tex('grey', 11, [143, 145, 148], [52, 54, 58]), rx, ry, o);
+  const brickMat = (rx, ry, o) => matOf(tex('brick', 23, [203, 201, 195], [96, 95, 92]), rx, ry, o);
+  const DARK = () => new T.MeshStandardMaterial({ color: 0x150e09, roughness: 1, metalness: 0 });
+
+  // a clod of dirt: a faceted lump, every corner nudged (by where it is, so the faces stay joined)
+  function clod(r, s0, sq, mat) {
+    const geo = new T.IcosahedronGeometry(r, 1), p = geo.attributes.position;
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + 0.24 * Math.sin(x / r * 5.1 + s0) * Math.sin(y / r * 4.3 + s0 * 1.7) + 0.13 * Math.sin(z / r * 7.7 + s0 * 0.6);
+      p.setXYZ(i, x * k, y * k * (sq || 0.7), z * k); }
+    geo.computeVertexNormals(); return new T.Mesh(geo, mat);
+  }
+  // cracks in the floor round a spot: thin dark wedges running outward, each wandering a little
+  function cracks(n, r0, r1, s0) {
+    seed = s0; const pos = [];
+    for (let k = 0; k < n; k++) { let a = k * TAU / n + 0.5 * (rnd() - 0.5), r = r0, w = 0.02 + 0.012 * rnd(); const L = r1 * (0.7 + 0.45 * rnd()), steps = 5; let px = Math.cos(a) * r, pz = Math.sin(a) * r;
+      for (let i = 0; i < steps; i++) { a += 0.5 * (rnd() - 0.5); const r2 = r + (L - r0) / steps, qx = Math.cos(a) * r2, qz = Math.sin(a) * r2, w2 = w * (1 - (i + 1) / steps), nx = -Math.sin(a), nz = Math.cos(a);
+        pos.push(px - nx * w, 0, pz - nz * w, px + nx * w, 0, pz + nz * w, qx + nx * w2, 0, qz + nz * w2, px - nx * w, 0, pz - nz * w, qx + nx * w2, 0, qz + nz * w2, qx - nx * w2, 0, qz - nz * w2);
+        px = qx; pz = qz; r = r2; w = w2; } }
+    const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.computeVertexNormals();
+    const m = new T.Mesh(geo, new T.MeshBasicMaterial({ color: 0x140d08, side: T.DoubleSide })); m.position.y = 0.006; return m;
+  }
+  // a block with its corners knocked off and its faces a little uneven (hand-made, dried in the sun)
+  function block(w, h, d, r, s0, wob) {
+    const geo = new T.BoxGeometry(w, h, d, 8, 8, 8), p = geo.attributes.position, hx = w / 2 - r, hy = h / 2 - r, hz = d / 2 - r;
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), ix = Math.max(-hx, Math.min(hx, x)), iy = Math.max(-hy, Math.min(hy, y)), iz = Math.max(-hz, Math.min(hz, z));
+      let nx = x - ix, ny = y - iy, nz = z - iz; const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
+      const k = r + (wob || 0) * (Math.sin(x * 9 + s0) * Math.sin(y * 8 + s0 * 1.3) + 0.6 * Math.sin(z * 10 + s0 * 0.7));
+      p.setXYZ(i, ix + nx * k, iy + ny * k, iz + nz * k); }
+    geo.computeVertexNormals(); return geo;
+  }
+
+  // ── DUSTJAW, the GROUND Brawler ("Brawler"; "Always up, as sketched"; "Lunges and bites"; "The worm should be smooth and natural looking") ──
+  // The sketch: a worm's long body rising out of a heap of rubble and bending over at the top, its head a round mouth with jagged teeth; no eyes, no limbs.
+  // Here: one smooth body, a worm's (paler underneath, finely ringed, a paler saddle band low down), out of a dark hole; a ring of rubble and cracked floor round it
+  // (they travel with it: those are the dry cracked dirt); a soft lip and two rings of teeth. kind 1: an earthworm's pink-brown; kind 2: a sandy tan.
+  function dustjaw(kind) {
+    const g = G(), b = G(); g.add(b); b.scale.setScalar(2.3);
+    const K = 84, M2 = 24, L0 = 1.42;
+    const lin = h => new T.Color(h).convertSRGBToLinear();   // (colours written as they should look on screen)
+    const BACK = lin(kind === 2 ? 0xa98f6c : 0xa9705c), BELLY = lin(kind === 2 ? 0xdbc7a2 : 0xdcaa94), BAND = lin(kind === 2 ? 0xcab28a : 0xd09a86);
+    const skin = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.48, metalness: 0 }); skin.envMapIntensity = 0.5;
+    const lipM = new T.MeshStandardMaterial({ color: BACK.clone().multiplyScalar(0.86), roughness: 0.5, metalness: 0 }); lipM.envMapIntensity = 0.5;
+    const lump = dirtMat(1, 1, { flat: true }), dark = DARK();
+    const tooth = new T.MeshStandardMaterial({ color: 0xece2cb, roughness: 0.55, metalness: 0, flatShading: true });
+    const hole = new T.Mesh(new T.CircleGeometry(0.27, 24), dark); hole.rotation.x = -PI / 2; hole.position.y = 0.008; b.add(hole);
+    b.add(cracks(9, 0.3, 0.58, 31));
+    seed = 5;
+    for (let i = 0; i < 11; i++) { const a = i * TAU / 11 + 0.4 * (rnd() - 0.5), r = 0.3 + 0.09 * rnd(), s = 0.075 + 0.07 * rnd(), c = clod(s, 3 + i * 7, 0.62 + 0.25 * rnd(), lump);
+      c.position.set(Math.cos(a) * r, s * 0.34, Math.sin(a) * r); c.rotation.set(rnd() * 0.6, rnd() * TAU, rnd() * 0.6); b.add(c); }
+    for (let i = 0; i < 7; i++) { const a = rnd() * TAU, r = 0.5 + 0.2 * rnd(), s = 0.028 + 0.03 * rnd(), c = clod(s, 90 + i * 5, 0.7, lump); c.position.set(Math.cos(a) * r, s * 0.4, Math.sin(a) * r); c.rotation.y = rnd() * TAU; b.add(c); }
+    // the body: K rings of M2 points along a spine that leans back a little, then curls over forward; moved in place each frame. Smooth: no seam, no plates.
+    const saddle = s => sm((s - 0.25) / 0.03) * (1 - sm((s - 0.35) / 0.03));   // the paler, thicker band a worm has
+    const rad = s => (0.2 - 0.05 * sm(s / 0.78) + 0.03 * sm((s - 0.8) / 0.14) - 0.018 * sm((s - 0.95) / 0.05)) * (1 + 0.04 * saddle(s)) * (1 + 0.011 * Math.cos(TAU * s * 40));   // thick at the hole, slimmer at the neck, a little fuller at the head; fine rings
+    const pos = new Float32Array((K + 1) * M2 * 3), col = new Float32Array((K + 1) * M2 * 3), idx = [], c = new T.Color();
+    for (let i = 0; i <= K; i++) for (let j = 0; j < M2; j++) { const s = i / K, o = (i * M2 + j) * 3;
+      c.copy(BACK).lerp(BELLY, sm(0.5 + 0.62 * Math.cos(j / M2 * TAU))).lerp(BAND, 0.75 * saddle(s)).multiplyScalar(1 - 0.05 * (0.5 - 0.5 * Math.cos(TAU * s * 40)));
+      col[o] = c.r; col[o + 1] = c.g; col[o + 2] = c.b; }
+    for (let i = 0; i < K; i++) for (let j = 0; j < M2; j++) { const a = i * M2 + j, a2 = i * M2 + (j + 1) % M2; idx.push(a, a + M2, a2, a2, a + M2, a2 + M2); }
+    const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('color', new T.BufferAttribute(col, 3)); geo.setIndex(idx);
+    const body = new T.Mesh(geo, skin); body.frustumCulled = false; b.add(body);
+    // the head: a soft lip, the inside of the mouth, an outer ring of teeth on the rim and a smaller ring inside
+    const head = G(); b.add(head);
+    const RL = rad(1), lip = new T.Mesh(new T.TorusGeometry(RL, 0.027, 12, 30), lipM); lip.rotation.x = PI / 2; head.add(lip);
+    const gum = new T.Mesh(new T.CylinderGeometry(RL * 0.99, RL * 0.6, 0.13, 26, 1, true), new T.MeshStandardMaterial({ color: lin(0x5c2c24), roughness: 0.8, metalness: 0, side: T.BackSide })); gum.position.y = -0.065; head.add(gum);
+    const throat = new T.Mesh(new T.CircleGeometry(RL * 0.62, 24), dark); throat.rotation.x = -PI / 2; throat.position.y = -0.125; head.add(throat);
+    const teeth = [];
+    const ring = (n, r, len, wid, y, tilt, off) => { for (let i = 0; i < n; i++) { const a = i * TAU / n + off, piv = G(); piv.position.set(Math.cos(a) * r, y, Math.sin(a) * r); piv.rotation.y = -a;
+        const t = new T.Mesh(new T.ConeGeometry(wid, len, 5), tooth); t.position.y = len / 2; const tip = G(); tip.add(t); tip.rotation.z = tilt; piv.add(tip); head.add(piv); teeth.push({ tip, tilt }); } };
+    ring(11, RL * 0.88, 0.105, 0.03, 0.0, 1.0, 0);          // (rotation.z > 0 leans a tooth in toward the middle of the mouth)
+    ring(7, RL * 0.52, 0.07, 0.022, -0.04, 0.75, 0.3);
+    const UP = new T.Vector3(0, 1, 0), tan = new T.Vector3();
+    function update(t, act) {
+      const ac = act || 0, th0 = -0.26 + 0.6 * ac + 0.045 * Math.sin(1.3 * t), th1 = 2.28 - 0.62 * ac + 0.09 * Math.sin(1.3 * t + 1.1), L = L0 * (1 + 0.12 * ac), ds = L / K;
+      let x = -0.03, y = -0.06, th = th0;
+      for (let i = 0; i <= K; i++) { const s = i / K; th = th0 + (th1 - th0) * sm((s - 0.38) / 0.58);
+        const zz = 0.05 * s * s * Math.sin(0.9 * t + 2 * s), r = rad(s), tx = Math.sin(th), ty = Math.cos(th), nx = Math.cos(th), ny = -Math.sin(th);
+        for (let j = 0; j < M2; j++) { const ph = j / M2 * TAU, cc = Math.cos(ph), sn = Math.sin(ph), o = (i * M2 + j) * 3; pos[o] = x + nx * cc * r; pos[o + 1] = y + ny * cc * r; pos[o + 2] = zz + sn * r; }
+        if (i === K) { head.position.set(x, y, zz); tan.set(tx, ty, 0); head.quaternion.setFromUnitVectors(UP, tan); }
+        x += tx * ds; y += ty * ds; }
+      geo.attributes.position.needsUpdate = true; geo.computeVertexNormals();
+      for (const q of teeth) q.tip.rotation.z = q.tilt - 0.55 * ac + 0.04 * Math.sin(2.1 * t);   // the mouth opens as it lunges
+    }
+    update(0.5, 0);
+    return { g, core: 0.5, update };
+  }
+
+  // ── ADOBE, the GROUND Mage ("Mage"; the mark on its face: "A brick coming out of it"; "Brick erupts where it is aimed";
+  //    "The mage slides on 4 bricks and should be grey with a glowing core") ──
+  // The sketch: a big square block, a flat slab on top, smaller blocks under it, and the brick's outline on its face. It has no face.
+  // Here: a grey block of dried earth on four bricks, one under each corner (it slides on them: nothing steps), a slab on top, a brick sliding out of its front; its
+  // core is inside, and its light shows under the slab all round and in the slot the brick slides in. (The owner's reference to another game's creature is a reference
+  // for a creature built of blocks only: nothing of that creature's look is used.)
+  function adobe() {
+    const g = G(), b = G(); g.add(b); b.scale.setScalar(2.3);
+    const S = 0.7, BRH = 0.12, by = BRH - 0.02 + S / 2;
+    const skin = greyMat(1.5, 1.5), lidM = greyMat(1.7, 1.7, { tint: 0xd2d2d2 }), brickM = brickMat(0.5, 0.3, { bump: 0.015 });
+    const glow = new T.MeshBasicMaterial({ color: new T.Color(GLOW).convertSRGBToLinear(), toneMapped: false });
+    // light spilling on the block's own faces, fading away from where it comes out (never past the block's outline, where it would whiten the floor behind)
+    const fade = (w, h, paint) => { const c = document.createElement('canvas'); c.width = w; c.height = h; paint(c.getContext('2d')); return new T.CanvasTexture(c); };
+    const spillM = map => new T.MeshBasicMaterial({ map, color: new T.Color(HALO).convertSRGBToLinear(), transparent: true, opacity: 0.62, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, side: T.DoubleSide });
+    const downM = spillM(fade(8, 64, x => { const gr = x.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.3, 'rgba(255,255,255,0.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 8, 64); }));
+    const roundM = spillM(fade(128, 128, x => { const gr = x.createRadialGradient(64, 64, 14, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.45, 'rgba(255,255,255,0.4)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); }));
+    const quadX = (x, z0, z1, y0, y1, u0, u1, v0, v1, mat) => { const q = new T.BufferGeometry();   // a flat piece facing the front (+x)
+      q.setAttribute('position', new T.Float32BufferAttribute([x, y0, z0, x, y0, z1, x, y1, z1, x, y1, z0], 3)); q.setAttribute('uv', new T.Float32BufferAttribute([u0, v0, u1, v0, u1, v1, u0, v1], 2));
+      q.setIndex([0, 1, 2, 0, 2, 3]); const m = new T.Mesh(q, mat); m.renderOrder = 3; return m; };
+    const bodyG = G(); b.add(bodyG);
+    const body = new T.Mesh(block(S, S, S, 0.045, 3, 0.006), skin); body.position.y = by; bodyG.add(body);
+    // the four bricks it slides on: one under each corner, lying front to back, a little proud of the block's sides
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const br = new T.Mesh(block(0.3, BRH, 0.2, 0.018, 5 + sx * 2 + sz, 0.003), brickM); br.position.set(sx * 0.22, BRH / 2, sz * 0.3); br.rotation.y = 0.04 * sx * sz; bodyG.add(br); }
+    // the core's light under the slab: a band all round the top of the block, the slab resting above it
+    const SEAM = 0.045, seamY = by + S / 2 + SEAM / 2 - 0.006, seam = new T.Mesh(new T.BoxGeometry(S * 1.03, SEAM, S * 1.03), glow); seam.position.y = seamY; bodyG.add(seam);
+    const spillTop = by + S / 2 - 0.014; for (let k = 0; k < 4; k++) { const sp = G(); sp.rotation.y = k * PI / 2; sp.add(quadX(S / 2 + 0.009, -S / 2 + 0.05, S / 2 - 0.05, spillTop - 0.19, spillTop, 0, 1, 0, 1, downM)); bodyG.add(sp); }
+    // the slab on top: wider than the block and sitting a little askew, as sketched
+    const lidY = seamY + SEAM / 2 + 0.0525 - 0.004, lid = new T.Mesh(block(S * 1.09, 0.105, S * 1.09, 0.03, 9, 0.005), lidM); lid.position.set(-0.02, lidY, 0.01); lid.rotation.set(0.02, 0.09, -0.03); bodyG.add(lid);
+    // the brick coming out of its face: on the front, to the right of the middle as you face it (the sketch), in a slot the core lights
+    const BW = 0.34, BH = 0.17, BL = 0.4, bz = -S * 0.16, byy = by - 0.01;
+    const slot = new T.Mesh(new T.BoxGeometry(0.03, BH + 0.04, BW + 0.04), glow); slot.position.set(S / 2 - 0.006, byy, bz); bodyG.add(slot);
+    { const hw = BW / 2 + 0.2, hh = BH / 2 + 0.2, zA = Math.max(-S / 2 + 0.05, bz - hw), zB = Math.min(S / 2 - 0.05, bz + hw), u = z => 0.5 + (z - bz) / (2 * hw);
+      bodyG.add(quadX(S / 2 + 0.011, zA, zB, byy - hh, byy + hh, u(zA), u(zB), 0, 1, roundM)); }
+    const brick = new T.Mesh(block(BL, BH, BW, 0.018, 21, 0.003), brickM); bodyG.add(brick);
+    function update(t, act) {
+      const ac = act || 0, br = 0.5 + 0.5 * Math.sin(1.4 * t);
+      bodyG.position.x = 0.012 * Math.sin(0.8 * t);   // it slides: a slow drift on its bricks, nothing lifts
+      lid.position.y = lidY + 0.008 * br + 0.09 * ac; lid.rotation.z = -0.03 + 0.015 * Math.sin(1.4 * t + 0.6) - 0.06 * ac;
+      seam.scale.y = 1 + 0.13 * br + 1.5 * ac; seam.position.y = seamY + SEAM / 2 * (seam.scale.y - 1);   // the light swells as it casts
+      brick.position.set(S / 2 - BL / 2 + 0.13 + 0.025 * Math.sin(0.9 * t) + 0.17 * ac, byy, bz);   // the brick slides out as it casts
+    }
+    update(0.5, 0);
+    return { g, core: by, update };
+  }
+
+  // ── DUST FEELER, the GROUND Technician ("A insect but not visible just feelers and attacks with rubble blasts"; "Mounds of dirt"; "And never surfaces";
+  //    "the feelers on the tech should be black with sandy dirt in the feathers") ──
+  // The sketch (upright): two long feelers rising in a V from one spot, mounds of dirt either side. The insect itself is never drawn.
+  // Here: each feeler a black shaft with a row of fine black barbs either side (a feather; the two rows cupped, so it shows from any side), sandy dirt caught in them
+  // (some barbs sandy at the tip, grains lying among them, more low down); soft heaps of dry dirt round the spot.
+  function feeler() {
+    const g = G(), b = G(); g.add(b); b.scale.setScalar(2.2);
+    const lump = dirtMat(1, 1, { flat: true }), heap = dirtMat(2.2, 1.1, { tint: 0xf2ece2, bump: 0.02 }), dark = DARK();
+    const hole = new T.Mesh(new T.CircleGeometry(0.13, 18), dark); hole.rotation.x = -PI / 2; hole.position.y = 0.008; b.add(hole);
+    b.add(cracks(8, 0.16, 0.6, 77));
+    function mound(r, h, s0) { const geo = new T.SphereGeometry(1, 22, 10, 0, TAU, 0, PI / 2), p = geo.attributes.position;
+      for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + 0.13 * Math.sin(x * 4 + s0) * Math.sin(z * 5 + s0 * 1.9) + 0.07 * Math.sin(x * 9 + z * 7 + s0);
+        p.setXYZ(i, x * r * k, Math.pow(Math.max(0, y), 0.8) * h * (1 + 0.2 * Math.sin(x * 3 + s0 * 0.8)), z * r * k); }
+      geo.computeVertexNormals(); return new T.Mesh(geo, heap); }
+    const mounds = [];
+    for (const [a, d, r, h, s0] of [[1.35, 0.33, 0.27, 0.17, 2], [2.75, 0.3, 0.2, 0.11, 9], [4.2, 0.34, 0.29, 0.19, 15], [5.75, 0.3, 0.2, 0.1, 23]]) { const m = mound(r, h, s0); m.position.set(Math.cos(a) * d, 0, Math.sin(a) * d); m.rotation.y = s0; b.add(m); mounds.push(m); }
+    seed = 41; for (let i = 0; i < 9; i++) { const a = rnd() * TAU, r = 0.14 + 0.5 * rnd(), s = 0.03 + 0.035 * rnd(), c = clod(s, 60 + i * 3, 0.7, lump); c.position.set(Math.cos(a) * r, s * 0.4, Math.sin(a) * r); c.rotation.y = rnd() * TAU; b.add(c); }
+    const shaftM = new T.MeshStandardMaterial({ color: 0x0e0e11, roughness: 0.4, metalness: 0.15 }); shaftM.envMapIntensity = 0.7;
+    const vaneM = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0.04, side: T.DoubleSide }); vaneM.envMapIntensity = 0.4;
+    const BLACK = [0.012, 0.012, 0.016], SAND = [0.72, 0.56, 0.33];
+    // a feather: the shaft along a curve that rises steeply and leans out; len its length, az the way it leans (0: forward), e0 and e1 its rise at root and tip
+    function feel(len, az, e0, e1, ph, s0) {
+      const N = 40, M2 = 8, NB = 66, cup = az > 0 ? -1 : 1, fg = G();
+      seed = s0; const barbs = [], grains = [];
+      for (const sd of [-1, 1]) for (let k = 0; k < NB; k++) barbs.push([sd, 0.09 + 0.88 * (k + (sd > 0 ? 0.5 : 0)) / NB, 0.82 + 0.36 * rnd(), rnd() < 0.2 ? 0.45 + 0.4 * rnd() : 0]);   // side, where on the shaft, its length's share, how sandy its tip
+      for (let i = 0; i < 58; i++) grains.push([rnd() < 0.5 ? -1 : 1, 0.1 + 0.72 * Math.pow(rnd(), 1.5), 0.12 + 0.7 * rnd(), 0.011 + 0.014 * rnd(), 0.85 + 0.3 * rnd()]);   // side, along the shaft (more low down), how far out, size, tone
+      const sp = new Float32Array((N + 1) * M2 * 3), si = []; for (let i = 0; i < N; i++) for (let j = 0; j < M2; j++) { const a = i * M2 + j, a2 = i * M2 + (j + 1) % M2; si.push(a, a2, a + M2, a2, a2 + M2, a + M2); }
+      const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.BufferAttribute(sp, 3)); sg.setIndex(si); const shaft = new T.Mesh(sg, shaftM); shaft.frustumCulled = false; fg.add(shaft);
+      const nv = barbs.length * 3 + grains.length * 12, vp = new Float32Array(nv * 3), vc = new Float32Array(nv * 3);
+      let o = 0; const put = (rgb, k) => { vc[o] = rgb[0] * k; vc[o + 1] = rgb[1] * k; vc[o + 2] = rgb[2] * k; o += 3; };
+      for (const bq of barbs) { put(BLACK, 1); put(BLACK, 1); if (bq[3]) put([BLACK[0] + (SAND[0] - BLACK[0]) * bq[3], BLACK[1] + (SAND[1] - BLACK[1]) * bq[3], BLACK[2] + (SAND[2] - BLACK[2]) * bq[3]], 1); else put(BLACK, 1); }
+      for (const gq of grains) for (let i = 0; i < 12; i++) put(SAND, gq[4]);
+      const vg = new T.BufferGeometry(); vg.setAttribute('position', new T.BufferAttribute(vp, 3)); vg.setAttribute('color', new T.BufferAttribute(vc, 3)); const vane = new T.Mesh(vg, vaneM); vane.frustumCulled = false; fg.add(vane);
+      const P = [], D = [], Nn = [], W = []; for (let i = 0; i <= N; i++) { P.push([0, 0, 0]); D.push([0, 0, 0]); Nn.push([0, 0, 0]); W.push([0, 0, 0]); }
+      const prof = s => 0.165 * Math.pow(Math.max(0, Math.sin(PI * Math.pow(s, 0.8))), 0.8);   // the barbs' length along the shaft: short at the root, longest before the middle, none at the tip
+      const A = [0, 0, 0], B = [0, 0, 0], C = [0, 0, 0], E = [0, 0, 0];
+      const at = (s, out, dirOut, sd) => { const f = Math.max(0, Math.min(N - 1e-6, s * N)), i = Math.floor(f), u = f - i;   // the point at s on the shaft, and (for a side) the way a barb runs there
+        for (let k = 0; k < 3; k++) { out[k] = P[i][k] + (P[i + 1][k] - P[i][k]) * u; if (dirOut) dirOut[k] = sd * Nn[i][k] * 0.7 + D[i][k] * 0.52 + cup * W[i][k] * 0.5; }
+        if (dirOut) { const l = Math.hypot(dirOut[0], dirOut[1], dirOut[2]) || 1; dirOut[0] /= l; dirOut[1] /= l; dirOut[2] /= l; } return i; };
+      fg.pose = (t, ac) => { const ds = len / N; let x = 0, y = -0.04, z = 0;
+        const flick = 0.22 * Math.pow(Math.max(0, Math.sin(0.6 * t + ph)), 20) * Math.sin(25 * t);
+        for (let i = 0; i <= N; i++) { const s = i / N, e = e0 + (e1 - e0) * Math.pow(s, 1.25) + (0.07 * Math.sin(1.7 * t + ph) + flick) * s - 0.55 * ac * s, a = az * (1 - 0.45 * ac) + 0.1 * Math.sin(1.1 * t + ph * 1.7) * s;
+          const ce = Math.cos(e), se = Math.sin(e), ca = Math.cos(a), sa = Math.sin(a);
+          P[i][0] = x; P[i][1] = y; P[i][2] = z; D[i][0] = ca * ce; D[i][1] = se; D[i][2] = sa * ce; Nn[i][0] = -ca * se; Nn[i][1] = ce; Nn[i][2] = -sa * se; W[i][0] = -sa; W[i][1] = 0; W[i][2] = ca;
+          const r = 0.017 * (1 - 0.8 * s) + 0.003;
+          for (let j = 0; j < M2; j++) { const q = j / M2 * TAU, cq = Math.cos(q), sq = Math.sin(q), k = (i * M2 + j) * 3; sp[k] = x + (Nn[i][0] * cq + W[i][0] * sq) * r; sp[k + 1] = y + Nn[i][1] * cq * r; sp[k + 2] = z + (Nn[i][2] * cq + W[i][2] * sq) * r; }
+          x += D[i][0] * ds; y += D[i][1] * ds; z += D[i][2] * ds; }
+        let k = 0; const w3 = v => { vp[k] = v[0]; vp[k + 1] = v[1]; vp[k + 2] = v[2]; k += 3; };
+        for (const [sd, s, share] of barbs) { const dsb = 0.011 / len; at(s - dsb, A); at(s + dsb, B); at(s, C, E, sd); const Lb = prof(s) * share; w3(A); w3(B); w3([C[0] + E[0] * Lb, C[1] + E[1] * Lb, C[2] + E[2] * Lb]); }
+        for (const [sd, s, u, size] of grains) { const i = at(s, C, E, sd), Lb = prof(s) * u, cx = C[0] + E[0] * Lb, cy = C[1] + E[1] * Lb, cz = C[2] + E[2] * Lb, d = D[i];
+          const nx = d[1] * E[2] - d[2] * E[1], ny = d[2] * E[0] - d[0] * E[2], nz = d[0] * E[1] - d[1] * E[0];   // the vane's face there: the grain lies on both sides of it
+          for (const f of [-1, 1]) { const ox = cx + nx * 0.004 * f, oy = cy + ny * 0.004 * f, oz = cz + nz * 0.004 * f;
+            const p1 = [ox + E[0] * size, oy + E[1] * size, oz + E[2] * size], p2 = [ox + d[0] * size * 0.8, oy + d[1] * size * 0.8, oz + d[2] * size * 0.8], p3 = [ox - E[0] * size, oy - E[1] * size, oz - E[2] * size], p4 = [ox - d[0] * size * 0.8, oy - d[1] * size * 0.8, oz - d[2] * size * 0.8];
+            w3(p1); w3(p2); w3(p3); w3(p1); w3(p3); w3(p4); } }
+        sg.attributes.position.needsUpdate = true; sg.computeVertexNormals(); vg.attributes.position.needsUpdate = true; vg.computeVertexNormals(); };
+      return fg;
+    }
+    const F = [feel(1.16, 0.95, 1.32, 0.6, 0, 3), feel(0.98, -0.9, 1.44, 0.84, 2.1, 19)];   // a V, as sketched upright: one longer and sweeping out, one shorter and more upright
+    F[0].position.set(0.01, 0, 0.035); F[1].position.set(0, 0, -0.035); F.forEach(m => b.add(m));
+    function update(t, act) { const ac = act || 0; F.forEach(m => m.pose(t, ac)); mounds.forEach((m, i) => { m.scale.y = 1 + 0.035 * Math.sin(1.9 * t + i * 1.7) + 0.12 * ac; }); }
+    update(0.5, 0);
+    return { g, core: 0.25, update };
+  }
+
+  f2(9941, 'DUSTJAW, the GROUND Brawler, draft 1: a smooth worm out of a ring of rubble, a round mouth of teeth; an earthworm\'s pink-brown (pictures only).', () => dustjaw(1));
+  f2(9944, 'DUSTJAW, the GROUND Brawler, draft 1 in a sandy tan (pictures only).', () => dustjaw(2));
+  f2(9942, 'ADOBE, the GROUND Mage, draft 1: a grey block on four bricks, a slab on top, a brick coming out of its face, its core\'s light under the slab (pictures only).', () => adobe());
+  f2(9943, 'DUST FEELER, the GROUND Technician, draft 1: two black feathered feelers with sandy dirt in them, out of mounds of dirt, the insect never seen (pictures only).', () => feeler());
+  for (const [id, no] of [['groundB1', 9941], ['groundB2', 9944], ['groundM1', 9942], ['groundT1', 9943]]) VIEW3D_JOBS[id] = { id, form: no, color: GROUND, idleAct: 0, action: [0.55, 1.0], brightCrystal: true, glowNormal: true };
+})();

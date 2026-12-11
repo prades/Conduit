@@ -218,7 +218,7 @@ const EVOLUTIONS = {
     // pair of long thick trapezoid brackets down its back, static arcing between them. The tread and core move, so its sheet carries its own light.
     // SET ASIDE since build 2026-11-08a (aside: true): the owner, 2026-11-07: "the old electric brawler [...] will now be the magnetic one, but if you just wanna throw him to the side
     // for now". It is kept whole (its moves, its attack types, its subclass, its Ultimate) for a follower already evolved into it, and no longer handed out: an electric brawler evolves
-    // into the ELECTRO SKINK below. When electric gets its conversion it becomes the MAGNETIC Brawler (docs/CONVERSION.md §13).
+    // into the ELECTRO SKINK below. It was to become the MAGNETIC Brawler; MAGNETIC is GROUND since 2026-12-11, and the owner made it METAL's Brawler to be the same day ("Metal"; docs/CONVERSION.md §13).
     staticorb:{ id: "staticorb", aside: true, name: "STATIC ORB", element: "electric", role: "brawler", move: "SONIC ROLL", moves: ["static_rush", "capacitor_discharge"], sheet: "img/evo/staticorb.png",
               cell: 144, anchor: [72, 114.2], core: [72, 80.1], noGlow: true, color: "#ffe033" },
     // The FIRE MAGE ("sniper" in the code): the hooded pyramid with the hovering gems (design No. 391), recoloured for fire. The gems turn, so its sheet carries its own light.
