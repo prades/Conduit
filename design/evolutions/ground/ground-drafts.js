@@ -1,7 +1,7 @@
-// GROUND's three creatures, DRAFT 1 (docs/GROUND-LINE.md): DUSTJAW the Brawler, ADOBE the Mage and DUST FEELER the Technician, from the owner's three pencil sketches
+// GROUND's three creatures, DRAFTS (docs/GROUND-LINE.md §3.4; ADOBE is at draft 2): DUSTJAW the Brawler, ADOBE the Mage and DUST FEELER the Technician, from the owner's three pencil sketches
 // (owner-sketch-2026-12-11-a/b/c.jpg), interview and notes of 2026-12-11. PICTURES ONLY, not in the game: render.js puts this file into a served copy of dist/view3d.js
 // (the file on disk untouched). NOTHING HERE IS APPROVED: the shapes follow the sketches and the owner's words; the colours, sizes and motion are the agent's proposals.
-// The form numbers 9941 to 9944 and the job ids are the drafts' own, not the game's. A model's front is +X (view3d/gameview.js turns it by -atan2(fy, fx)); the view
+// The form numbers 9941 to 9945 and the job ids are the drafts' own, not the game's. A model's front is +X (view3d/gameview.js turns it by -atan2(fy, fx)); the view
 // draws a model at about 0.36 of its own units (the Quillstone stands 0.71 tall there), hence each design's scale.
 // The owner's notes on the first drafts, 2026-12-11: "The mage slides on 4 bricks and should be grey with a glowing core, the feelers on the tech should be black with sandy
 // dirt in the feathers"; "The worm should be smooth and natural looking"; then "Adobe is made of bricks push the others"; "Adobe has no lid, he's square bell shaped too".
@@ -121,48 +121,79 @@
   }
 
   // ── ADOBE, the GROUND Mage ("Mage"; the mark on its face: "A brick coming out of it"; "Brick erupts where it is aimed";
-  //    "The mage slides on 4 bricks and should be grey with a glowing core") ──
-  // The sketch: a big square block, a flat slab on top, smaller blocks under it, and the brick's outline on its face. It has no face.
-  // Here: a grey block of dried earth on four bricks, one under each corner (it slides on them: nothing steps), a slab on top, a brick sliding out of its front; its
-  // core is inside, and its light shows under the slab all round and in the slot the brick slides in. (The owner's reference to another game's creature is a reference
-  // for a creature built of blocks only: nothing of that creature's look is used.)
+  //    "The mage slides on 4 bricks and should be grey with a glowing core"; "Adobe is made of bricks"; "Adobe has no lid, he's square bell shaped too") ──
+  // The sketch: a big block, wider at the bottom than at the top, smaller blocks under its bottom corners and at its top corners, the brick's outline on its face.
+  // DRAFT 2 (draft 1, one block of cracked earth with a slab on top, is in this file's history: the owner, "Adobe has no lid"): a SQUARE BELL built of grey bricks.
+  // Six courses of bricks, each a square ring, the walls leaning in as one surface: a mouth that flares out, a long waist, a shoulder turning in; the top course
+  // is solid (four bricks round a small gap), and nothing lies on it. It is hollow, as a bell is, and its core glows inside: the light shows between the bricks round its middle, round the brick that
+  // slides out of its front, down the gap in its top, and under its rim. It slides on four bricks, one under each corner of the mouth: nothing steps.
+  // (The owner's reference to another game's creature is a reference for a creature built of blocks only: nothing of that creature's look is used.)
   function adobe() {
-    const g = G(), b = G(); g.add(b); b.scale.setScalar(2.3);
-    const S = 0.7, BRH = 0.12, by = BRH - 0.02 + S / 2;
-    const skin = greyMat(1.5, 1.5), lidM = greyMat(1.7, 1.7, { tint: 0xd2d2d2 }), brickM = brickMat(0.5, 0.3, { bump: 0.015 });
-    const glow = new T.MeshBasicMaterial({ color: new T.Color(GLOW).convertSRGBToLinear(), toneMapped: false });
-    // light spilling on the block's own faces, fading away from where it comes out (never past the block's outline, where it would whiten the floor behind)
+    const g = G(), b = G(); g.add(b); b.scale.setScalar(2.1);
+    const bodyG = G(); b.add(bodyG); seed = 41;
+    const FH = 0.11, CH = 0.135, J = 0.02, TH = 0.13, N = 6;   // the feet's height; a course's height; the gap between bricks; a wall's thickness; how many courses
+    // the bell's outline: its half-width at the bottom of each course and at the top of the last (the mouth flaring out, the long waist, the shoulder turning in)
+    const P = [0.5, 0.415, 0.385, 0.365, 0.35, 0.325, 0.265];
+    const LIT = [0.3, 0.55, 1, 0.6, 0.35, 0.3];                // how much of the core's light shows between the bricks of each course (the core is behind the third)
+    const y0 = FH - 0.012, yOf = k => y0 + (k + 0.5) * CH, bh = CH - J, Wm = k => (P[k] + P[k + 1]) / 2;
+    const prof = y => { const u = Math.max(0, Math.min(N - 1e-6, (y - y0) / CH)), k = Math.floor(u); return P[k] + (P[k + 1] - P[k]) * (u - k); };
+    const mats = [greyMat(1, 1, { bump: 0.02 }), greyMat(1, 1, { bump: 0.02, tint: 0xe0e0e0 }), greyMat(1, 1, { bump: 0.02, tint: 0xcdd0d6 })], pale = brickMat(1, 1, { bump: 0.015 });
+    const GL = new T.Color(GLOW).convertSRGBToLinear(), DK = new T.Color('#1b1612').convertSRGBToLinear(), lights = [];
+    const lit = f => { const m = new T.MeshBasicMaterial({ color: DK.clone().lerp(GL, f), toneMapped: false }); lights.push([m, m.color.clone()]); return m; };
+    // one brick: a box with its edges knocked off and its faces a little uneven, showing its own patch of the cracked surface
+    function brick(lx, ly, lz) {
+      const r = 0.017, s0 = 9 * rnd(), geo = new T.BoxGeometry(lx, ly, lz, 3, 3, 3), p = geo.attributes.position, uv = geo.attributes.uv, H = [lx / 2, ly / 2, lz / 2];
+      for (let i = 0; i < p.count; i++) { const v = [p.getX(i), p.getY(i), p.getZ(i)], c = [0, 0, 0], n = [0, 0, 0];
+        for (let a = 0; a < 3; a++) { const h = H[a] - r; if (Math.abs(v[a]) < H[a] - 1e-6) v[a] = Math.sign(v[a]) * h; c[a] = Math.max(-h, Math.min(h, v[a])); n[a] = v[a] - c[a]; }
+        const l = Math.hypot(n[0], n[1], n[2]) || 1, k = r + 0.004 * Math.sin(v[0] * 23 + s0) * Math.sin(v[1] * 19 + s0 * 1.3 + v[2] * 17);
+        p.setXYZ(i, c[0] + n[0] / l * k, c[1] + n[1] / l * k, c[2] + n[2] / l * k); }
+      const ou = rnd(), ov = rnd(); for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 0.36 + ou, uv.getY(i) * 0.26 + ov);
+      geo.computeVertexNormals(); return geo;
+    }
+    const put = (geo, x, y, z, mat) => { const m = new T.Mesh(geo, mat || mats[Math.floor(rnd() * 3) % 3]); m.position.set(x, y, z); m.rotation.y = 0.03 * (rnd() - 0.5); bodyG.add(m); return m; };
+    // a piece of course k takes the bell's slope: its place is baked into its shape, then it is drawn in toward its top as the bell narrows there (so the walls
+    // lean as one surface and the corners still meet)
+    const lay = (m, k) => { m.updateMatrix(); const geo = m.geometry; geo.applyMatrix4(m.matrix); m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.updateMatrix();
+      const q = geo.attributes.position, w = Wm(k); for (let i = 0; i < q.count; i++) { const f = prof(q.getY(i)) / w; q.setXYZ(i, q.getX(i) * f, q.getY(i), q.getZ(i) * f); }
+      geo.computeVertexNormals(); return m; };
+    // the four bricks it slides on: paler, one under each corner of the mouth, lying front to back, proud of the rim
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) put(brick(0.34, FH, 0.2), sx * (P[0] - 0.1), FH / 2, sz * (P[0] - 0.06), pale);
+    // the ring courses: on every other course the walls that run corner to corner are the front and back ones, so the corners lock as laid bricks do
+    let PA = 0, PL = 0;
+    for (let k = 0; k < N - 1; k++) { const w = Wm(k), y = yOf(k), fullX = k % 2 === 1, off = w - TH / 2;
+      for (const s of [-1, 1]) {
+        { const n = 3, L = 2 * w / n; for (let i = 0; i < n; i++) { const a = -w + (i + 0.5) * L, o = s * (off + 0.012 * (rnd() - 0.5)); lay(fullX ? put(brick(TH, bh, L - J), o, y, a) : put(brick(L - J, bh, TH), a, y, o), k); } }
+        { const span = 2 * (w - TH), n = 2, L = span / n; for (let i = 0; i < n; i++) { const a = -span / 2 + (i + 0.5) * L, o = s * (off + 0.012 * (rnd() - 0.5));
+            if (k === 2 && s === 1 && i === 0) { PA = a; PL = L; continue; }   // the brick that slides out: in the third course of the front (+x), right of the middle as you face it (the sketch)
+            lay(fullX ? put(brick(L - J, bh, TH), a, y, o) : put(brick(TH, bh, L - J), o, y, a), k); } }
+      }
+      // what shows between this course's bricks: the dark inside, lit by the core
+      const lh = CH - J / 2 - 0.012, lin = new T.Mesh(new T.BoxGeometry(2 * (w - 0.035), lh, 2 * (w - 0.035)), lit(LIT[k])); lin.position.y = y - CH / 2 + lh / 2; bodyG.add(lin); lay(lin, k);
+    }
+    // the top course: solid, four bricks laid round a small gap (a pinwheel), leaning in as the bell's shoulder; the core's light comes up the gap. Nothing lies on it.
+    { const k = N - 1, w = Wm(k), e = 0.05, y = yOf(k), A = w + e - J, B = w - e - J, c1 = (w - e) / 2, c2 = (w + e) / 2;
+      lay(put(brick(A, bh, B), -c1, y, -c2), k); lay(put(brick(B, bh, A), c2, y, -c1), k); lay(put(brick(A, bh, B), c1, y, c2), k); lay(put(brick(B, bh, A), -c2, y, c1), k);
+      const lh = CH - J / 2 - 0.03, lin = new T.Mesh(new T.BoxGeometry(2 * (w - 0.035), lh, 2 * (w - 0.035)), lit(LIT[k])); lin.position.y = y - CH / 2 + lh / 2; bodyG.add(lin); lay(lin, k);
+      const hole = new T.Mesh(new T.BoxGeometry(2 * e + 0.02, 0.02, 2 * e + 0.02), lit(1)); hole.position.y = y + bh / 2 - 0.03; bodyG.add(hole); }
+    // under the rim: the core's light, well back between the four bricks it slides on
+    { const hgt = y0 + 0.012, hw = P[0] - 0.17, u = new T.Mesh(new T.BoxGeometry(2 * hw, hgt, 2 * hw), lit(0.75)); u.position.y = 0.004 + hgt / 2; bodyG.add(u); }
+    // light spilling on the top bricks round the gap, fading away
     const fade = (w, h, paint) => { const c = document.createElement('canvas'); c.width = w; c.height = h; paint(c.getContext('2d')); return new T.CanvasTexture(c); };
-    const spillM = map => new T.MeshBasicMaterial({ map, color: new T.Color(HALO).convertSRGBToLinear(), transparent: true, opacity: 0.62, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, side: T.DoubleSide });
-    const downM = spillM(fade(8, 64, x => { const gr = x.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.3, 'rgba(255,255,255,0.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 8, 64); }));
-    const roundM = spillM(fade(128, 128, x => { const gr = x.createRadialGradient(64, 64, 14, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.45, 'rgba(255,255,255,0.4)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); }));
-    const quadX = (x, z0, z1, y0, y1, u0, u1, v0, v1, mat) => { const q = new T.BufferGeometry();   // a flat piece facing the front (+x)
-      q.setAttribute('position', new T.Float32BufferAttribute([x, y0, z0, x, y0, z1, x, y1, z1, x, y1, z0], 3)); q.setAttribute('uv', new T.Float32BufferAttribute([u0, v0, u1, v0, u1, v1, u0, v1], 2));
-      q.setIndex([0, 1, 2, 0, 2, 3]); const m = new T.Mesh(q, mat); m.renderOrder = 3; return m; };
-    const bodyG = G(); b.add(bodyG);
-    const body = new T.Mesh(block(S, S, S, 0.045, 3, 0.006), skin); body.position.y = by; bodyG.add(body);
-    // the four bricks it slides on: one under each corner, lying front to back, a little proud of the block's sides
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const br = new T.Mesh(block(0.3, BRH, 0.2, 0.018, 5 + sx * 2 + sz, 0.003), brickM); br.position.set(sx * 0.22, BRH / 2, sz * 0.3); br.rotation.y = 0.04 * sx * sz; bodyG.add(br); }
-    // the core's light under the slab: a band all round the top of the block, the slab resting above it
-    const SEAM = 0.045, seamY = by + S / 2 + SEAM / 2 - 0.006, seam = new T.Mesh(new T.BoxGeometry(S * 1.03, SEAM, S * 1.03), glow); seam.position.y = seamY; bodyG.add(seam);
-    const spillTop = by + S / 2 - 0.014; for (let k = 0; k < 4; k++) { const sp = G(); sp.rotation.y = k * PI / 2; sp.add(quadX(S / 2 + 0.009, -S / 2 + 0.05, S / 2 - 0.05, spillTop - 0.19, spillTop, 0, 1, 0, 1, downM)); bodyG.add(sp); }
-    // the slab on top: wider than the block and sitting a little askew, as sketched
-    const lidY = seamY + SEAM / 2 + 0.0525 - 0.004, lid = new T.Mesh(block(S * 1.09, 0.105, S * 1.09, 0.03, 9, 0.005), lidM); lid.position.set(-0.02, lidY, 0.01); lid.rotation.set(0.02, 0.09, -0.03); bodyG.add(lid);
-    // the brick coming out of its face: on the front, to the right of the middle as you face it (the sketch), in a slot the core lights
-    const BW = 0.34, BH = 0.17, BL = 0.4, bz = -S * 0.16, byy = by - 0.01;
-    const slot = new T.Mesh(new T.BoxGeometry(0.03, BH + 0.04, BW + 0.04), glow); slot.position.set(S / 2 - 0.006, byy, bz); bodyG.add(slot);
-    { const hw = BW / 2 + 0.2, hh = BH / 2 + 0.2, zA = Math.max(-S / 2 + 0.05, bz - hw), zB = Math.min(S / 2 - 0.05, bz + hw), u = z => 0.5 + (z - bz) / (2 * hw);
-      bodyG.add(quadX(S / 2 + 0.011, zA, zB, byy - hh, byy + hh, u(zA), u(zB), 0, 1, roundM)); }
-    const brick = new T.Mesh(block(BL, BH, BW, 0.018, 21, 0.003), brickM); bodyG.add(brick);
+    const roundM = new T.MeshBasicMaterial({ map: fade(128, 128, x => { const gr = x.createRadialGradient(64, 64, 10, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.45, 'rgba(255,255,255,0.4)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); }),
+      color: new T.Color(HALO).convertSRGBToLinear(), transparent: true, opacity: 0.55, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, side: T.DoubleSide });
+    { const y = yOf(N - 1) + bh / 2 + 0.006, r = 0.19, q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute([-r, y, -r, r, y, -r, r, y, r, -r, y, r], 3));
+      q.setAttribute('uv', new T.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2)); q.setIndex([0, 1, 2, 0, 2, 3]); const m = new T.Mesh(q, roundM); m.renderOrder = 3; bodyG.add(m); }
+    // the brick coming out of its face: paler, laid end-on, so it slides out a long way; the gap round it is lit
+    const y2 = yOf(2), BL = 0.4, BH = 0.1, BW = PL - 0.05, pushed = new T.Mesh(brick(BL, BH, BW), pale); bodyG.add(pushed); const PX = Wm(2) + 0.15 - BL / 2;
     function update(t, act) {
-      const ac = act || 0, br = 0.5 + 0.5 * Math.sin(1.4 * t);
-      bodyG.position.x = 0.012 * Math.sin(0.8 * t);   // it slides: a slow drift on its bricks, nothing lifts
-      lid.position.y = lidY + 0.008 * br + 0.09 * ac; lid.rotation.z = -0.03 + 0.015 * Math.sin(1.4 * t + 0.6) - 0.06 * ac;
-      seam.scale.y = 1 + 0.13 * br + 1.5 * ac; seam.position.y = seamY + SEAM / 2 * (seam.scale.y - 1);   // the light swells as it casts
-      brick.position.set(S / 2 - BL / 2 + 0.13 + 0.025 * Math.sin(0.9 * t) + 0.17 * ac, byy, bz);   // the brick slides out as it casts
+      const ac = act || 0, br = 0.5 + 0.5 * Math.sin(1.4 * t), k = 0.92 + 0.1 * br + 0.5 * ac;
+      bodyG.position.x = 0.012 * Math.sin(0.8 * t) - 0.03 * ac;   // it slides: a slow drift on its bricks, nothing lifts; a small recoil as it casts
+      for (const [m, c] of lights) m.color.copy(c).multiplyScalar(k);   // the core's light breathes, and swells as it casts
+      roundM.opacity = Math.min(1, 0.5 + 0.1 * br + 0.4 * ac);
+      pushed.position.set(PX + 0.02 * Math.sin(0.9 * t) + 0.15 * ac, y2, PA);   // the brick slides out as it casts
     }
     update(0.5, 0);
-    return { g, core: by, update };
+    return { g, core: 0.5, update };
   }
 
   // ── DUST FEELER, the GROUND Technician ("A insect but not visible just feelers and attacks with rubble blasts"; "Mounds of dirt"; "And never surfaces";
@@ -231,7 +262,7 @@
 
   f2(9941, 'DUSTJAW, the GROUND Brawler, draft 1: a smooth worm out of a ring of rubble, a round mouth of teeth; an earthworm\'s pink-brown (pictures only).', () => dustjaw(1));
   f2(9944, 'DUSTJAW, the GROUND Brawler, draft 1 in a sandy tan (pictures only).', () => dustjaw(2));
-  f2(9942, 'ADOBE, the GROUND Mage, draft 1: a grey block on four bricks, a slab on top, a brick coming out of its face, its core\'s light under the slab (pictures only).', () => adobe());
+  f2(9945, 'ADOBE, the GROUND Mage, draft 2: a square bell built of grey bricks on four bricks, a brick coming out of its face, its core\'s light between the bricks (pictures only).', () => adobe());
   f2(9943, 'DUST FEELER, the GROUND Technician, draft 1: two black feathered feelers with sandy dirt in them, out of mounds of dirt, the insect never seen (pictures only).', () => feeler());
-  for (const [id, no] of [['groundB1', 9941], ['groundB2', 9944], ['groundM1', 9942], ['groundT1', 9943]]) VIEW3D_JOBS[id] = { id, form: no, color: GROUND, idleAct: 0, action: [0.55, 1.0], brightCrystal: true, glowNormal: true };
+  for (const [id, no] of [['groundB1', 9941], ['groundB2', 9944], ['groundM2', 9945], ['groundT1', 9943]]) VIEW3D_JOBS[id] = { id, form: no, color: GROUND, idleAct: 0, action: [0.55, 1.0], brightCrystal: true, glowNormal: true };
 })();
