@@ -646,6 +646,10 @@ function _fpWallLightRoom(w, a, b, F) {
     for (const t of [0.4, 0.9, 1.5, 2.2, 3.0]) { const r = facilityRoomAt((a[0] + b[0]) / 2 + nx * t, (a[1] + b[1]) / 2 + ny * t, F); if (r) return r.id; }   // (the room that shows its face; the pocket of void behind the arena's rock belongs to the arena)
     return w.room;
 }
+// a prop WALKED ON (js/facility.js FAC_WALK_ON: the healing bay, build 2026-11-17jo) lies on the floor, which is drawn under it as floor: it is drawn WHOLE, once (a tile's column of it at a time
+// would draw the plates and the halo over a body standing on it), after the floor it lies on, as if it stood FP_WALK_DEPTH (of x + y) in front of its middle (its seven hexes reach 1.9 in
+// front of it, the floor tiles they lie on 3); what stands on it is drawn after it (js/game.js drawDepthOf, js/npc.js healBayDepth)
+const FP_WALK_DEPTH = 3.5;
 const FP_DRAWN_SOLIDS = new Set(["pump", "valve"]);   // furniture drawn in code, not from a sprite sheet: the sewer's machinery (js/facilitydecor.js; Milestone Four, build 2026-11-07b). A baked 3D sprite for them is open.
 const FP_SELF_SOLIDS = new Set(["river", "pool", "gate", "boss_gate", "rubble", "cracked_wall", "resin_seal"]);   // (the Nest's cracked wall and resin seal, build 2026-11-12a: js/nestways.js)   // solids that are not furniture: they draw themselves (js/facilitysewers.js; a choke of rubble: js/techabilities.js techDrawRubbleOn), and have no sprite
 // the cells a solid stands on: the tile centres inside its outline ("x,y"; a small round chamber is at least one cell)
@@ -661,6 +665,7 @@ function _fpSolidCells(s) {
 function _fpPropItems(s) {
     if (s.kind === "rubble") return [];   // (a choke of rubble is drawn by the rubble it is the solid of: js/techabilities.js techDrawRubbleOn; no prop piece, no sprite)
     if (FP_SELF_SOLIDS.has(s.kind)) return [];   // (the sewers' water and gates draw themselves: js/facilitysewers.js)
+    if (s.walk) { const cx = (s.bb[0] + s.bb[2]) / 2, cy = (s.bb[1] + s.bb[3]) / 2; return [{ type: "fp", fp: "prop", room: s.room, base: facilityLiftPx(cx, cy), x: cx, y: cy, kind: s.kind, id: s.id, depth: cx + cy + FP_WALK_DEPTH, seed: 0, spriteOnly: true, walk: true }]; }   // (WALKED ON: FP_WALK_DEPTH)
     const cells = _fpSolidCells(s), out = [];
     let whole = null; if (s.tilted) for (const k of cells) { const [x, y] = k.split(",").map(Number); if (!whole || x + y > whole[0] + whole[1]) whole = [x, y]; }   // (a prop lying at an angle: its flat drawing, before its sprite has arrived, is drawn whole from the cell drawn last; its sprite is drawn a tile's column at a time, like any other)
     for (const k of cells) {

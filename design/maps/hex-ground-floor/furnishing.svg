@@ -1430,8 +1430,14 @@
 <text x="517" y="56" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">2</text>
 <polygon points="548.9,57.9 539.0,63.6 529.1,57.9 529.1,46.5 539.0,40.8 548.9,46.5" fill="#7ee08a" stroke="#0b1226" stroke-width="1.5"/>
 <text x="539" y="56" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">3</text>
+<polygon points="878.9,515.2 869.0,520.9 859.1,515.2 859.1,503.7 869.0,498.0 878.9,503.7" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>
 <polygon points="900.9,515.2 891.0,520.9 881.1,515.2 881.1,503.7 891.0,498.0 900.9,503.7" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>
-<text x="891" y="513" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">4</text>
+<polygon points="889.9,534.2 880.0,539.9 870.1,534.2 870.1,522.8 880.0,517.1 889.9,522.8" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>
+<polygon points="867.9,534.2 858.0,539.9 848.1,534.2 848.1,522.8 858.0,517.1 867.9,522.8" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>
+<polygon points="856.9,515.2 847.0,520.9 837.1,515.2 837.1,503.7 847.0,498.0 856.9,503.7" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>
+<polygon points="867.9,496.1 858.0,501.8 848.1,496.1 848.1,484.7 858.0,479.0 867.9,484.7" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>
+<polygon points="889.9,496.1 880.0,501.8 870.1,496.1 870.1,484.7 880.0,479.0 889.9,484.7" fill="#4fb3ff" stroke="#0b1226" stroke-width="1.5"/>
+<text x="869" y="513" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">4</text>
 <polygon points="515.9,458.0 506.0,463.7 496.1,458.0 496.1,446.6 506.0,440.9 515.9,446.6" fill="#7ee08a" stroke="#0b1226" stroke-width="1.5"/>
 <polygon points="537.9,458.0 528.0,463.7 518.1,458.0 518.1,446.6 528.0,440.9 537.9,446.6" fill="#7ee08a" stroke="#0b1226" stroke-width="1.5"/>
 <text x="517" y="456" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" fill="#0b1226">5</text>

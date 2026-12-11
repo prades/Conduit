@@ -503,6 +503,7 @@ function drawCloneRespawnTicker(cx, topY) {
 // One place decides what draws in front of what: depth is x + y (a bigger sum draws lower and in front).
 function drawDepthOf(o) {
     if (VIEW_TURN) return isoDepth(o.x, o.y) + ((o.type === 'fp' || o.type === 'crystal') && o.depth !== undefined ? o.depth - (o.x + o.y) : 0);   // THE VIEW'S TURN (the 3D view's camera, js/config.js): what is in front is the turned view's (an item's own offset kept)
+    if ((o.type === 'npc' || o.type === 'player') && typeof healBayDepth === "function") { const d = healBayDepth(o); if (d !== null) return d; }   // (standing on THE HEALING BAY: drawn after it, js/npc.js)
     if ((o.type === 'fp' || o.type === 'crystal') && o.depth !== undefined) return o.depth;   // facility wall decor sorts just after the wall pieces under it; the crystal after its pad (js/facilitydecor.js)
     if (o.type === 'floor' && typeof battleFloorFirst === "function" && battleFloorFirst(o)) return o.x + o.y + BV_FLOOR0;   // (the battle view: the floor first, so what is written on it lies under all that stands on it: js/battleview.js)
     return o.x + o.y;

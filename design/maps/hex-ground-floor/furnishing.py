@@ -125,7 +125,9 @@ add('front_lobby', 'R', 'junction (the electrical domain\'s door beside it)', [(
 add('front_lobby', 'N', 'stair door down to the electrical domain', [(19.5, 0.9)])
 # (the four diagonal rows in the middle are gone: the owner, 2026-11-28, "All of the computers need to be aligning the walls, not just stacked in the middle of the room")
 # (THE MECH BAY stood here, in the Warehouse, till 2026-12-05: moved to the Experiment Lab's bay, below, when the Warehouse became the card shop: docs/CARD-SHOP.md §1.1)
-add('lab_hallway', 'R', 'charger', [(35.4, 20.9)])
+# THE HEALING BAY in the charging station's place (the owner, 2026-12-11: "the charging station in the middle of the map, the hexagon map, should be redesigned a little bit, and it
+# should be a healing bay"; "Make them occupy a 7 tile space cleanly"; the look picked: "Mend halo", design/props/models/healbay.js): its hex and the six round it, walked on (js/facility.js FAC_WALK_ON)
+add('lab_hallway', 'R', 'healing bay', [(35.4 + dx, 20.9 + dy) for (dx, dy) in ((0, 0), (1, 0), (0.5, H), (-0.5, H), (-1, 0), (-0.5, -H), (0.5, -H))])
 # (the two sentries taken out, the owner, 2026-12-06: "clean up the facility", the hex floor: floodlight towers and sentry turrets)
 # THE LOUNGE (small: laid by hand along its wall): three sofas against the lounge wall, a coffee table before each, the coffee machine and the whiteboard at its ends, plants
 # (the owner, 2026-11-29: "reassemble the lobby to where there's just couches along the wall facing outward, and then put some paintings up"; asked which is the lobby: "The Lounge"): four
@@ -420,7 +422,7 @@ o.append('</svg>'); open(os.path.join(HERE, 'furnishing.svg'), 'w').write('\n'.j
 
 # ═════════ THE GAME'S DATA (furnishing.json; tools/hexfloor.js puts it in js/hexfloormap.js) ═════════
 # what each piece is in the game: a kind with a sheet (js/propsprites.js PS_FAMILY), one prop a hex (a row of racks is so many racks) or one for its hexes together (a sofa, the mech bay);
-# today's pieces with their stations keep today's ids, so the game's stations and what names them hold (the junction opens the electrical domain's door, the mech bay, the charger, the tuning bench)
+# today's pieces with their stations keep today's ids, so the game's stations and what names them hold (the junction opens the electrical domain's door, the mech bay, the tuning bench; the charger's place is the healing bay's, with no station, 2026-12-11)
 KIND = {   # label -> (kind, one prop a hex?, id for a station's prop, station kind)
     'generator': ('generator', 1), 'console': ('console', 1), 'tuning bench (was Teleport Room 1)': ('console', 0, 'console_2', 'tune_bench'), 'sentry': ('sentry', 1),
     'junction (the electrical domain\'s door beside it)': ('junction', 0, 'junction', 'junction'), 'stair door down to the electrical domain': ('hexhatch', 0),
@@ -428,7 +430,7 @@ KIND = {   # label -> (kind, one prop a hex?, id for a station's prop, station k
     'whiteboard': ('whiteboard_stand', 1), 'plant': ('plant', 1), 'pallet racks': ('hexpallet', 1), 'mech bay': ('mech_bay', 0, 'mech_bay', 'mech_bay'),
     'six-sided crates': ('hexcrate', 1), 'six-sided barrels': ('hexbarrel', 1), 'cart': ('cart', 1), 'locker': ('locker', 1),
     'staircase up (barred: the floor above is not built)': ('hexstairs', 0), 'floodlight': ('floodlight', 1), 'six-sided crate stack': ('hexcrate_stack', 1),
-    'charger': ('charger', 0, 'charger_hall', 'charger'), 'vending machine': ('vending', 1), 'cooler': ('cooler', 1), 'bin': ('bin', 1), 'bench': ('hexbench', 0),
+    'healing bay': ('healbay', 0, 'heal_bay'), 'vending machine': ('vending', 1), 'cooler': ('cooler', 1), 'bin': ('bin', 1), 'bench': ('hexbench', 0),
     'railing round the stairwell down': ('hexrail', 1),
     'serum hood': ('fume_hood', 0, 'lab_hood', 'serum_hood'), 'sequencer chamber': ('test_chamber', 0, 'chamber_1', 'sequencer'), 'clone bay chamber': ('test_chamber', 0, 'chamber_2', 'clone_bay'), 'analysis cabinet': ('cabinet', 0, 'cabinet_1', 'analysis_bench'),
 }
@@ -499,6 +501,8 @@ for room, k, label, hs in P:
         if kind in ('hexsofa', 'hexbench'): y0, y1 = (y0 + y1) / 2 - 0.3, (y0 + y1) / 2 + 0.36
         if kind == 'hexsofa' and room == 'lounge': kind = 'hexsofaart'   # (the Lounge's: a painting on the wall over it)
         pr = {'id': kd[2] if len(kd) > 2 else pid(kind), 'room': room, 'shape': 'poly', 'poly': [topx(q) for q in [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]], 'status': 'placed', 'kind': kind}
+        if kind == 'healbay':   # (the healing bay: the outline of its seven hexes, which touch, not their box)
+            fl = unary_union([Polygon(HEXP(x, y, 1 / math.sqrt(3))).buffer(1e-6) for (x, y) in hs]).buffer(-1e-6).simplify(1e-4); pr['poly'] = [topx(q) for q in list(fl.exterior.coords)[:-1]]
         if kind == 'hexsofaart' or label == 'sofa (facing north)': pr['face'] = round(math.pi, 4)   # (its back to the south, looking north)
         props.append(pr)
         if len(kd) > 3: stations.append({'id': 'st_' + kd[3], 'room': room, 'prop': kd[2], 'kind': kd[3]})

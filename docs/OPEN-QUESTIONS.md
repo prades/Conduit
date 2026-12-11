@@ -124,6 +124,12 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
+## The healing bay (2026-12-11, build `2026-11-17jo`; `COMBAT.md` §10b, `FACILITY.md`)
+- **How fast it heals:** a tenth of a follower's max a second (empty to whole in ten seconds) is the agent's stand-in.
+- **When followers go to it on their own:** today, out of a fight, any of yours below its max while you and it are within 10 tiles of the bay; it stays till whole. Should it wait for you to step onto the bay, or only go when badly hurt?
+- **Power:** the charging station needed the hallway relay's power; the bay heals with none. Should it need power (the relays are not on the hexagon floor yet)?
+- **The old floor:** without `?hexfloor` the CHARGING STATION is still there (gun and power cell). Should it become a bay there too, or go when the hexagon floor replaces the old one?
+
 ## The wheel of twelve (2026-12-07, build `2026-11-17jh`; `COMBAT.md` §11)
 - **ICE beats nothing in play.** On the approved wheel ICE beats MAGNETIC and METAL, neither in the game yet, while FIRE (and ROCK, later) beats it. Till they come an ice follower has only a weakness. Keep it so till the four arrive, or move something for now? *Open, the owner's.*
 - **CORE and FIRE have one advantage in play each** (CORE beats FLUX, FIRE beats ICE); the same cause.

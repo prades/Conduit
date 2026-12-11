@@ -8,6 +8,7 @@
 //   B_kiosk   THE MEND KIOSK   the old cabinet kept and reworked (white, a lit PLUS box on its roof, a heartbeat in its bay) on the back hex; two short emitter posts at the flower's left and right edges
 //   C_halo    THE MEND HALO    a ring of light over the whole flower, held out by one curved arm from a pylon at the left hex's far edge; a soft cone of light from it to the plates
 // Baked only by design/props/drafts/bake_draft.js (a copy of the baker in a scratch folder).
+// PICKED (the owner, 2026-12-11): "Mend halo", C. In the game as design/props/models/healbay.js (build 2026-11-17jo); this file stays as the draft that was shown.
 {
   const S = STY, std = S.std, glow = S.glow, col = S.col;
   const at = (m, x, y, z) => { m.position.set(x, y, z); return m; };

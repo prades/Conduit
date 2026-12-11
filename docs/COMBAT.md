@@ -694,6 +694,15 @@ A moved object keeps its kind and its traits. It gives cover, and is seen over, 
 - **Not:** a clone; one of yours in the card battle that is on (its cards place it: `CARD-BATTLES.md`); a follower sent at a creature by an attack order. It comes before the play styles' block and step back (`CARD-BATTLES.md` §2.83).
 - **The agent's, provisional:** "nearby" is its room (or its place: the Nest, a domain) within 12 tiles; it looks again every 15 frames; "in it" is within 60% of the spot's radius; held at a rock's edge already in REEF's reach, it fights from there. `FOLLOWER_HEAL` in `js/npc.js`.
 - **Tests:** `tests/cardbattle.js`, "SEEKING HEALING IN REAL TIME". **Not playtested; not seen on an iPad.**
+- **Since build `2026-11-17jo`** THE HEALING BAY on the hexagon floor is one of the spots too (its middle, 1.5 tiles across; §10b).
+
+### 10b. The healing bay (the owner, 2026-12-11; built in `2026-11-17jo`, `?hexfloor` only)
+- **The ask:** the hexagon map's charging station "should be a healing bay"; asked: **"Stand it to heal, remove the gun or recharge aspect"**, **"Your squad"**, **"Healing only"**; the look **"Mend halo"** on seven floor hexes (`FACILITY.md`, "The hexagon ground floor").
+- **Standing on it:** every second (`HEAL_BAY.every`, 60 frames), each follower of yours (a clone of yours too) standing on any of its seven hexes heals **a tenth of its max health** (`HEAL_BAY.share`), with a green "+n" (`healUnit`), never past its max. **You, the cube, do not** ("Your squad"). An enemy on it does not. **Not while a card battle is on** (its healing is the battle's cards').
+- **It walks there on its own** (the option's words: "Hurt followers would also walk to it on their own"): **out of a fight** (no enemy it has seen), a follower of yours **below its max**, while it and you are both within **10 tiles** of the bay (`HEAL_BAY.reach`), walks onto **its own hex of the bay's ring** (by its place among yours: the camera's side first, `HEAL_BAY.ring`) and stands there **until it is whole**; then it follows you again. Walk more than 10 tiles from the bay and it follows you, healed or not. A follower posted to a room keeps to its round.
+- **In a fight in real time** the bay is one of §10's spots (under half, not RECKLESS, leaves at 80%).
+- **The agent's, provisional:** the tenth a second (empty to whole in ten seconds), the 10 tiles, the ring's order, "out of a fight" read as no enemy seen; the pylon's 0.28. `OPEN-QUESTIONS.md`.
+- **Tests:** `tests/healbay.js`. **Not playtested; not seen on an iPad.**
 
 
 ## 11. The wheel of twelve elements (the owner, 2026-12-07; build `2026-11-17jh`)

@@ -199,6 +199,7 @@ const IMG_MAP = {
     "img/props/crystaltank.png": "img/props/crystaltank.webp?v=3eb79cad",
     "img/props/giftshop.png": "img/props/giftshop.webp?v=97ba6940",
     "img/props/hazard.png": "img/props/hazard.webp?v=f80c76fb",
+    "img/props/healbay.png": "img/props/healbay.webp?v=001efe6d",
     "img/props/hexcargo.png": "img/props/hexcargo.webp?v=7e4f0347",
     "img/props/hexequip.png": "img/props/hexequip.webp?v=90a1113d",
     "img/props/holdtank.png": "img/props/holdtank.webp?v=a6c8c68f",

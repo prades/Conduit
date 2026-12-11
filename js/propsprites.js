@@ -160,6 +160,7 @@ const PS_FAMILY = {
     hexcrate: "hexcargo", hexcrate_stack: "hexcargo", hexbarrel: "hexcargo", hexbarrier: "hexcargo",   // (the cargo FLUX MOVE can move, six-sided: psKind below)
     freezer_bank: "cold", toppled_rack: "cold", plant: "plant", sentry: "sentry", semi_truck: "truck", liquid_reserve: "tank", tank: "tank", bridge: "bridge",
     hazard_explosive: "hazard", hazard_corrosive: "hazard", chest: "chest",
+    healbay: "healbay",   // THE HEALING BAY on its seven hexes, the hexagon ground floor's (build 2026-11-17jo; design/props/models/healbay.js; its rules: js/npc.js HEAL_BAY)
     holding_tank: "holdtank", whiteboard_stand: "whiteboard",   // THE NEW EXPERIMENT LAB's giant holding tanks and THE LOUNGE's whiteboard on its stand (build 2026-11-13a)
     // THE SEWER DUNGEON'S KIT (build 2026-11-17bp; docs/SEWER-PROPS.md §10; design/props/models/_sewer.js, sewer.js): kinds of its own, none of them in the map until the dungeon's builder puts
     // them there (today's Sewers keep their flat rubble, valves and gates: their kinds are rubble, valve, gate). A one-tile kind that faces a way has a _turned kind, a quarter round; a two-tile
@@ -236,7 +237,7 @@ function facilitySpriteDraw(it, whole) {
     if (k === "bridge") return !!_psBlit("bridge", it.variant, it.x, it.y);
     if (!_psImg(fam)) return false;
     const f = typeof frame !== "undefined" ? frame : 0, S = _psSolid(it.id), seed = _psHash(String(it.id));
-    if (!it.spriteOnly && !whole) { _fpFloorUnder(it); if (!S || !S.multi || _psEdgeCell(S, it)) _psShadow(it); }   // (the shadow only on the cells at the prop's edge: the others are under the sprite)   // (a rim cell is ordinary floor, drawn already)
+    if (!it.spriteOnly && !whole && !(typeof FAC_WALK_ON !== "undefined" && FAC_WALK_ON[k])) { _fpFloorUnder(it); if (!S || !S.multi || _psEdgeCell(S, it)) _psShadow(it); }   // (a prop walked on lies on the floor already drawn: no floor of its own, no shadow)   // (the shadow only on the cells at the prop's edge: the others are under the sprite)   // (a rim cell is ordinary floor, drawn already)
     if (k === "plant") { const dead = seed % 3 === 0; return !!_psBlit("plant", dead ? "d" + (seed % 2) : "p" + (seed % 4), it.x, it.y); }
     if (k === "sentry") {
         const on = typeof sentryOn === "function" ? sentryOn(it) : (typeof facilityFeedOn === "function" && facilityFeedOn(it.id)), step = ((Math.round((it.aim || 0) / (Math.PI * 2 / PS.aimSteps)) % PS.aimSteps) + PS.aimSteps) % PS.aimSteps;   // (on: whole and the Crystal has power: js/antraids.js)
@@ -252,7 +253,7 @@ function facilitySpriteDraw(it, whole) {
     if (k === "liquid_reserve" || k === "tank") return !!_psBlit("tank", k === "tank" ? "lab" : "reserve", S.c[0], S.c[1], whole ? null : [it.x, it.y]);
     const state = k === "junction" ? (typeof junctionRepaired === "function" && junctionRepaired() ? "on" : "off") : k === "charger" ? (typeof facilityFeedOn === "function" && facilityFeedOn(it.id) ? "on" : "off") : k === "chest" ? (typeof chestSpriteState === "function" ? chestSpriteState(it.id) : null) : fam === "sewer" ? facilityPropState(it.id) : null;   // (the sewer kit's: as the game last set it, facilityPropStateSet)   // (a chest: shut, opening, emptied: js/chests.js)   // (the main power junction: broken or repaired, js/stations.js)
     const name = _psResolve(fam, k, S.dims, state, seed); if (!name) return false;
-    const ok = !!_psBlit(fam, name, S.c[0], S.c[1], S.multi && !whole ? [it.x, it.y] : null);
+    const ok = !!_psBlit(fam, name, S.c[0], S.c[1], S.multi && !whole && !it.walk ? [it.x, it.y] : null);   // (walk: a prop walked on, drawn whole)
     if (ok && k === "server_rack") facilityRackLeds(it, S, seed);
     return ok;
 }
@@ -288,7 +289,7 @@ function facilitySpriteOnly(it) { return !!it.spriteOnly; }
 function _psRimItems(F, items) {
     const out = [];
     for (const s of F.solids) {
-        const round = s.shape === "circle" && (s.kind === "liquid_reserve" || s.kind === "tank"); if (!round && !(s.tilted && PS_FAMILY[s.kind])) continue;
+        const round = s.shape === "circle" && (s.kind === "liquid_reserve" || s.kind === "tank"); if (s.walk || (!round && !(s.tilted && PS_FAMILY[s.kind]))) continue;   // (walked on: drawn whole, js/facilityplay.js FP_WALK_DEPTH)
         const have = new Set(items.filter(i => i.fp === "prop" && i.id === s.id).map(i => i.x + "," + i.y)), R = round ? s.r + 0.9 : 1.2;
         const near = round ? (x, y) => Math.hypot(x - s.at[0], y - s.at[1]) <= R : (x, y) => _psPolyDist(x, y, s.poly) <= R;
         const x0 = round ? s.at[0] - R : s.bb[0] - R, x1 = round ? s.at[0] + R : s.bb[2] + R, y0 = round ? s.at[1] - R : s.bb[1] - R, y1 = round ? s.at[1] + R : s.bb[3] + R;
