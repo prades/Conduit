@@ -54,7 +54,12 @@ Every quoted answer below is the owner's, picked from the options named or typed
 - **The agent's in the drafts** (ADOBE's are approved with its look; the others are not): the sizes (each stands about as tall as the Quillstone or a little taller), the motion, DUSTJAW's two skin colours, the colour of ADOBE's light (an amber, `#ffdf9a`), where that light shows, the gap in ADOBE's top, the paler colour of the bricks it slides on and of the brick that slides out, GROUND's colour on icons (`#b9925e`, a place-holder the pictures do not show), how many mounds and clods.
 
 ### 3.5 The deep interviews (the owner, 2026-12-11: "Deep interviews about design")
-Asked after ADOBE's look was approved and the other two were left as drafts. *The agent's reading:* before anything is built, each creature and the element are to be gone through in depth by question and answer (the looks still open, how each behaves and fights, its attacks, ability and Ultimate, and the rest of §6). What is decided there is written into §2 and §3 as it comes.
+Asked after ADOBE's look was approved and the other two were left as drafts. Asked what the interviews should cover (more than one allowed), the owner picked **all four**: "Each creature in full" (one creature at a time: its look, how it behaves, its attacks, its ability and its Ultimate; the worm first, then the brick bell, then the feelers), "Looks not approved yet" (what DUSTJAW and DUST FEELER still need), "How they fight", and **"A rule from now on"** (before any new creature is drawn or built, ROCK's and METAL's next, the owner is interviewed in depth first; the rule is in `../AGENTS.md`). What is decided is written into §2 and §3 as it comes; the answers, in order:
+
+**DUSTJAW, round 1 (2026-12-11).**
+- Its skin up close: **"Smooth and bare"** (offered: smooth and bare, as drawn; ringed like a worm; dusty and caked; an armoured back).
+- Its face (offered: a round mouth and no eyes, as sketched; opening like petals; snapping jaws; small eyes added): the owner typed **"The teeth sunken within a wiener tipped head"**. So its head ends in a rounded tip, like the end of a sausage, and the teeth sit sunk inside it; not the flared, open ring of teeth of the draft. How the teeth show when it bites is the next question.
+- Where its crystal or glow is (offered: in its throat; crystal teeth; in its rubble ring; none): the owner typed **"It's feathers, it needs those"**. *Not yet understood, to be asked:* where on the worm the feathers are (the draft has none), and whether they glow.
 
 ## 4. Non-goals (now)
 - ROCK's and METAL's creatures (next, each by its own interview); LIGHT ("No light yet"); WATER stays got by its code.

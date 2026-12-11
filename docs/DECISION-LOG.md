@@ -4621,6 +4621,13 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Affected: `js/circuittutorial.js`, `tests/circuittutorial.js`; `FACILITY-CIRCUIT.md` §0 ("Built so far"), §6.
 - Status: Implemented and verified (`tests/circuittutorial.js` EVOLVED ANOTHER WAY); not playtested. The evolution before the first fight is itself Superseded in design (2026-12-06, "Move it after battle 2", `FACILITY-CIRCUIT.md` §0), not yet in the code.
 
+## DECISION: A new creature starts with a deep interview (2026-12-11, recorded on branch `claude/element-chart`; a way of working, no code)
+- Context: ADOBE's look was approved on its second round; DUSTJAW's and DUST FEELER's draft looks were not ("Not yet"). The owner: "Deep interviews about design".
+- Decision (the owner's, picking every choice offered when asked what the interviews cover): each creature is gone through in full, one at a time (its look, how it behaves, its attacks, its ability and its Ultimate); the looks not yet approved; how they fight; and **"A rule from now on"**: before any new creature is drawn or built (ROCK's and METAL's are next), the owner is interviewed in depth first.
+- The agent's: the wording of the four choices.
+- Affected: `../AGENTS.md` (the collaboration contract), `GROUND-LINE.md` §3.5 (the first such interviews, with every answer).
+- Status: In force.
+
 ## DECISION: GROUND's three creatures: DUSTJAW, ADOBE and DUST FEELER (2026-12-11, recorded on branch `claude/element-chart`; designed in part, nothing built)
 - Context: BLOOM beats none of the elements found; the owner: "We should add all the creatures up to ground this week", "Ground, Rock and Metal", GROUND first, "I'll send notes or sketches". Then three pencil sketches and "Interview me".
 - Decision (the owner's, by interview; the full record with every option offered: `GROUND-LINE.md`): all three sketches are GROUND's. The worm is the **Brawler, DUSTJAW**: "Always up, as sketched", out of a ring of rubble that travels with it; it "Lunges and bites". The block is the **Mage, ADOBE**: the mark on its face is "A brick coming out of it"; "Brick erupts where it is aimed". The third is the **Technician, DUST FEELER**: "A insect but not visible just feelers and attacks with rubble blasts", the shapes round the feelers "Mounds of dirt", "And never surfaces"; its everyday move "A small rubble blast". GROUND is made of "Dry cracked dirt". Its status is "Slowed", on all three's everyday hits.
