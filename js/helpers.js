@@ -235,7 +235,6 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     if (!target._cbBlock || isReflected || typeof DMG_UNBLOCK === "undefined" || !DMG_UNBLOCK.on) _free = 0;
     if (target.untargetable) return;   // underground: nothing reaches it
     if (target._consume && typeof consumeGuard === "function") amount = consumeGuard(target, amount);   // (SUNDEW holding a catch: 75% less, js/elements.js)
-    if (target.curled > 0 && typeof rolyTaken === "function") amount = rolyTaken(target, amount);   // (a roly-poly curled into its wheel: x0.3, js/rolypoly.js; build 2026-11-13aa)
     if (!isReflected && source && target.isFollower === true && typeof cardBattleCover === "function") { const _cv = cardBattleCover(target, source); if (_cv) return applyDamage(_cv, amount, source, element, isReflected, fixed, hit); }   // (COVER, a chance card: the follower beside it takes this hit)
     const _cm = typeof cardBattleMod === "function" ? cardBattleMod(source, target) : null;   // (a CHANCE CARD's twist on this blow: js/cardbattle.js CARD_CHANCE)
     if (source && source.cards && !isReflected && typeof equipTacticOut === "function") amount = equipTacticOut(source, target, amount);   // (the TACTIC cards on a wearer's blow: FLANKER, FOLLOW-UP, SHATTER, BERSERK, GLASS CANNON, GAMBLER)
@@ -304,7 +303,6 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     target.health -= dmg;
     if (target._comboPend && dmg > 0 && typeof statusComboLand === "function") statusComboLand(target, source);   // (A COMBO landed: its word and its flash, js/combat.js)
     if (typeof noteHit === "function") noteHit(target, _before);   // the bar's pale segment shows the hit's size (js/combat.js)
-    if (dmg > 0 && target.speciesName === "rolypoly" && typeof rolyAfterHit === "function") rolyAfterHit(target);   // a hit that leaves a roly-poly under half its health curls it up (js/rolypoly.js)
     if (source && !isReflected && dmg > 0 && source.element === "blossom" && typeof elementMend === "function") elementMend(source);   // BLOOM's MEND: the most hurt of yours nearby is healed a little (js/elements.js)
     if (source) target.lastAttacker = typeof predatorSource === "function" ? predatorSource(source) : source;   // (the player's hit: the player itself, js/predator.js, so a creature turns on the player)
     if (source && !isReflected && dmg > 0 && typeof cardBattleHurt === "function") cardBattleHurt(target, source, dmg);

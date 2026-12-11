@@ -1425,31 +1425,6 @@
    "kind": "junction"
   },
   {
-   "id": "hx_hexhatch_1",
-   "room": "front_lobby",
-   "shape": "poly",
-   "poly": [
-    [
-     380.6,
-     84.92
-    ],
-    [
-     399.4,
-     84.92
-    ],
-    [
-     399.4,
-     102.92
-    ],
-    [
-     380.6,
-     102.92
-    ]
-   ],
-   "status": "placed",
-   "kind": "hexhatch"
-  },
-  {
    "id": "heal_bay",
    "room": "lab_hallway",
    "shape": "poly",
@@ -2997,37 +2972,7 @@
   100.0,
   215.17
  ],
- "portals": [
-  {
-   "id": "portal_lobby_elec",
-   "room": "front_lobby",
-   "rect": [
-    380.0,
-    104.92,
-    400.0,
-    121.92
-   ],
-   "arrive": [
-    390.0,
-    137.92
-   ],
-   "to": "portal_elec_lobby",
-   "label": "ELECTRICAL DOMAIN",
-   "kind": "stairs_down",
-   "needs": "junction",
-   "well": true,
-   "note": "The stair door down to the electrical domain: the hooded hatch in the Server Room beside the junction. Shut until the junction is repaired."
-  }
- ],
- "connections": [
-  {
-   "id": "conn_lobby_elec",
-   "rooms": [
-    "front_lobby",
-    "elec_servers"
-   ],
-   "portal": "portal_lobby_elec"
-  }
- ],
+ "portals": [],
+ "connections": [],
  "cornerKinds": []
 }

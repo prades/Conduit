@@ -243,6 +243,11 @@ Each follower is dealt 3 cards a round from its own deck, MOVE always there; BLO
 - **The robots:** their forms plan and act the same way (`FACILITY-CIRCUIT.md` §4).
 - **Tests:** `tests/cardbattle.js`, BOTH SIDES PLAN, THEN SPEED PLAYS THE ROUND OUT (seven checks); the older checks run with the switch off.
 
+### 2.92 A Mage's basic shot reaches 3 tiles (the owner, 2026-12-11; working tree, not stamped)
+- **The ask:** "Mages should only be able to shoot 3 tiles for their basic."
+- **Implemented:** a Mage's basic attack (and a MODIFY card or a chance card on it) hits a target within **3 tiles** it can see (`CARD_BATTLE.mageReach`, `js/cardbattle.js` `_cbReach`); farther, it walks in first (in the speed round, it walks toward it instead of attacking, §2.91). Before, it reached anything it could see. Its Secondary and Ultimate keep their own reach. The robots' Mage forms the same (one code). *Superseded:* a Mage's basic from any square it sees the target from (the WHO HITS FROM WHERE rule).
+- **Checked:** `tests/cardbattle.js` (a Mage hits from next to it and from 3 tiles, walks in from 6). **Not checked:** an iPad; how far the line-up starts apart now that a Mage must close in (the agent's: unchanged).
+
 ## 3. Must-have requirements
 - Choosing a card is the player's only required decision each turn; it must be quick to read on an iPad (big cards, one tap).
 - Every card shows whose it is, what it does, and whether it is ready (and if not, in how many turns).

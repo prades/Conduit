@@ -4,7 +4,7 @@
 // can meet", "Turn and zoom", and "an attack dummy, like a dummy on a stick".
 // Checked: the page is what the code makes now, lists exactly what the game has (every form, the unevolved followers, every class of every species a spawn table makes, the bosses) with a
 // picture each, and the home page links it; without the stage's flag nothing of the game changes; with it the stage keeps nothing and starts empty; the dummy never falls and takes every type
-// plainly. In a real browser (no Chromium: it says so and passes): a form's, an ant's and a roly-poly's attacks played on the dummy, a tap on the subject plays the one chosen, a drag turns the
+// plainly. In a real browser (no Chromium: it says so and passes): a form's and an ant's attacks played on the dummy, a tap on the subject plays the one chosen, a drag turns the
 // camera and plays nothing, a boss stands and plays nothing; the 3D view draws the dummy; and the page itself lists, shows and chooses.
 const fs = require('fs');
 const vm = require('vm');
@@ -66,7 +66,7 @@ function onePage(page, query, post) {
         same(JSON.stringify(D.entries.filter(e => e.kind === 'form').map(e => e.id)), JSON.stringify(want.forms), 'the forms'); same(want.forms.length, 21, 'the number of forms');
         same(JSON.stringify(D.entries.filter(e => e.kind === 'young').map(e => e.id)), JSON.stringify(want.young), 'the unevolved');
         same(JSON.stringify(D.entries.filter(e => e.kind === 'creature').map(e => e.id).sort()), JSON.stringify(want.met), 'the creatures');
-        same(JSON.stringify(D.entries.filter(e => e.kind === 'boss').map(e => e.id)), JSON.stringify(want.bosses), 'the bosses'); same(D.entries.length, 35, 'how many');
+        same(JSON.stringify(D.entries.filter(e => e.kind === 'boss').map(e => e.id)), JSON.stringify(want.bosses), 'the bosses'); same(D.entries.length, 31, 'how many (35 till the roly-poly\'s three and VOLTWYRM were deleted, 2026-12-11)');
     });
     check('each has its stats, its types (its class among them), and its attacks; a form\'s are its battle cards: its basic attack, every move of its form (a Technician\'s Secondary the one it plays in a card battle, js/techsecond.js), its Ultimate; a creature\'s its bite and its special; a boss\'s its encounter\'s moves, listed', () => {
         const forms = ON.J(`(function(){ const o = {}; for (const id of Object.keys(EVOLUTIONS)) { const d = EVOLUTIONS[id]; if (d.legacy || !d.role) continue; o[id] = { moves: evoMoveIds(d).map(m => typeof techSecondId === 'function' ? techSecondId({ evolved: id }, m) : m), ult: FORM_ULTIMATES[id] ? String(FORM_ULTIMATES[id].name).toUpperCase() : null }; } return o; })()`);
@@ -77,7 +77,7 @@ function onePage(page, query, post) {
             if (e.kind === 'creature') ok(e.plays[0].id === 'bite' && e.plays.every(p => p.play), e.id + ': its bite first, all played');
             if (e.kind === 'boss') ok(e.plays.some(p => !p.play && p.why), e.id + ': its encounter\'s moves listed and not played');
         }
-        ok(D.entries.find(e => e.id === 'creature:ant:striker').plays.map(p => p.name).join() === 'BITE,LEAP STRIKE', 'the ant striker\'s'); ok(D.entries.find(e => e.id === 'creature:rolypoly:tank').plays.map(p => p.id).join() === 'bite,curl', 'the roly-poly\'s');
+        ok(D.entries.find(e => e.id === 'creature:ant:striker').plays.map(p => p.name).join() === 'BITE,LEAP STRIKE', 'the ant striker\'s');
         ok(D.entries.find(e => e.id === 'boss:sewer_cistern').plays.filter(p => p.play).map(p => p.id).join() === 'bite,special', 'the Toxic Ant Queen\'s own bite and special play');
     });
     check('every entry has its picture (img/catalog, taken from the stage by tools/catalogshots.js) and the page shows it', () => {
@@ -136,8 +136,6 @@ function onePage(page, query, post) {
     showcasePick('creature:ant:striker'); until(function () { return showcaseState().id === 'creature:ant:striker' && showcaseState().idle; });
     out.ant = [_sc.subj.speciesName, _sc.subj.className, _sc.subj.level, V.bodyKey(_sc.subj) ? V.bodyKey(_sc.subj).split(':')[0] : null, V.bodyKey(_sc.dummy)].join();
     showcasePlays().forEach(function (p) { out.plays['ant ' + p.id] = play(p.id); });
-    showcasePick('creature:rolypoly:tank'); until(function () { return showcaseState().id === 'creature:rolypoly:tank' && showcaseState().idle; });
-    out.plays['roly bite'] = play('bite'); var okC = showcasePlay('curl'); step(3); out.curl = [okC, _sc.subj.curled > 0].join(); until(function () { return showcaseState().idle && !showcaseState().busy; }, 1500);
     showcasePick('young:sniper', 'toxic'); until(function () { return showcaseState().id === 'young:sniper' && showcaseState().idle; });
     out.young = [_sc.subj.evolved || 'unevolved', _sc.subj.element, _sc.subj.role].join(); out.plays['young basic'] = play('basic');
     showcasePick('boss:nest'); until(function () { return showcaseState().id === 'boss:nest' && showcaseState().idle; });
@@ -163,11 +161,11 @@ function onePage(page, query, post) {
         if (!R || R.none || R.threw) { console.log('       (not run)'); return; }
         same(R.tap, 'true,move:chomp', 'the tap on it'); same(R.tapOff, false, 'a tap beside it played'); same(R.drag, 'true,false', 'the drag (turned, played nothing)'); same(R.zoom, true, 'the zoom');
     });
-    check('a creature\'s attacks are its own turns in the battle: an ant striker\'s BITE and LEAP STRIKE on the dummy (a plain follower); a roly-poly\'s bite, and its CURL; an unevolved toxic Mage\'s shot', () => {
+    check('a creature\'s attacks are its own turns in the battle: an ant striker\'s BITE and LEAP STRIKE on the dummy (a plain follower); an unevolved toxic Mage\'s shot (a roly-poly\'s bite and CURL till it was deleted, 2026-12-11)', () => {
         if (!R || R.none || R.threw) { console.log('       (not run)'); return; }
         same(R.ant, 'ant,striker,5,ant,dummy', 'the ant on the stage');
-        for (const k of ['ant bite', 'ant special', 'roly bite', 'young basic']) same(R.plays[k], 'true,true,true,true,true,true', k);
-        same(R.curl, 'true,true', 'the curl'); same(R.young, 'unevolved,toxic,sniper', 'the unevolved Mage');
+        for (const k of ['ant bite', 'ant special', 'young basic']) same(R.plays[k], 'true,true,true,true,true,true', k);
+        same(R.young, 'unevolved,toxic,sniper', 'the unevolved Mage');
     });
     check('a boss (THE ANT QUEEN) stands at her encounter\'s level, her moves listed and none played; the picture\'s mode draws the subject alone; nothing written to storage', () => {
         if (!R || R.none || R.threw) { console.log('       (not run)'); return; }
@@ -184,17 +182,17 @@ function onePage(page, query, post) {
     Q('.atk[data-play="special"] > button').click(); out.chosen = QA('.atk[aria-current="true"]').map(function (li) { return li.getAttribute('data-play'); }).join();
     Q('.entry[data-id="young:camper"]').click(); out.vars = QA('.vars button').length; Q('.vars button[data-el="ice"]').click(); out.var = [Q('.vars button[aria-pressed="true"]').getAttribute('data-el'), location.hash].join();
     Q('.filter button[data-f="bosses"]').click(); out.shown = QA('.grp').filter(function (s) { return !s.hidden; }).map(function (s) { return s.getAttribute('data-group'); }).join();
-    Q('.entry[data-id="boss:circuitry"]').click(); out.bossAtks = QA('.atk.off').length + '/' + QA('.atk').length;
+    Q('.entry[data-id="boss:nest"]').click(); out.bossAtks = QA('.atk.off').length + '/' + QA('.atk').length;
   } catch (e) { out.threw = String(e && e.stack || e).slice(0, 400); }
   var pre = document.createElement('pre'); pre.id = '__cat'; pre.style.display = 'none'; pre.textContent = JSON.stringify(out); document.body.appendChild(pre);
 })(0);`) : null;
     group('IN A REAL BROWSER: THE PAGE');
-    check('it lists all 35 with the first shown, its frame the stage; a tap on an entry shows it and names it in the address; its first attack chosen, another chosen by a tap; a variant chosen; a filter shows one group; a boss\'s moves are listed, not chosen', () => {
+    check('it lists all 31 with the first shown, its frame the stage; a tap on an entry shows it and names it in the address; its first attack chosen, another chosen by a tap; a variant chosen; a filter shows one group; a boss\'s moves are listed, not chosen', () => {
         if (P === null) { console.log('       (no Chromium here: not run)'); return; }
         ok(!P.none, 'the page left no result'); same(P.threw || '', '', 'it threw');
-        same([P.entries, P.first, P.frame].join(), '35,QUILLSTONE,' + CAT.STAGE, 'the list, the first, the frame');
+        same([P.entries, P.first, P.frame].join(), '31,QUILLSTONE,' + CAT.STAGE, 'the list, the first, the frame');
         same(P.picked, 'ANT TANK,#creature%3Aant%3Atank,creature:ant:tank', 'the tap on the ant tank'); same(P.atks, 'bite:true,special:false', 'its attacks'); same(P.chosen, 'special', 'the attack chosen');
-        same(P.vars, 7, 'the unevolved Technician\'s elements'); same(P.var, 'ice,#young%3Acamper~ice', 'the variant'); same(P.shown, 'bosses', 'the filter'); same(P.bossAtks, '2/2', 'VOLTWYRM\'s moves');
+        same(P.vars, 7, 'the unevolved Technician\'s elements'); same(P.var, 'ice,#young%3Acamper~ice', 'the variant'); same(P.shown, 'bosses', 'the filter'); same(P.bossAtks, '3/3', 'THE ANT QUEEN\'s moves (VOLTWYRM\'s, 2/2, till it was deleted, 2026-12-11)');
     });
 
     console.log(failures ? `\n${failures} FAILING` : '\nall passing');

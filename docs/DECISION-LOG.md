@@ -4678,6 +4678,21 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Affected: `js/cardbattle.js`, `js/helpers.js`, `js/cardicons.js`, `tests/cardbattle.js`, `tests/cardface.js`; `CARD-SET-3-VETTING.md` §7, `OPEN-QUESTIONS.md` §2-set3, `FACILITY-CIRCUIT.md` §4.
 - Status: Implemented and verified (named tests); not played by hand.
 
+## DECISION: The electrical domain is deleted, area and creatures (2026-12-11, recorded on branch `claude/start-game-project-HSh7Z` after build `2026-11-17jp`)
+- Context: the hexagon switch (`HEXAGON-SWITCH-PLAN.md`, "The owner's decisions", item 6 and step 1). The owner: **"Delete the electricity domain"**; asked how much: **"Area and creatures"**.
+- Decision: The Circuitry and the Deep Server Room under the Server Room, their door and stairs on the old ground floor, the stair door and hatch by the junction on the hexagon floor, the roly-poly and the diving beetle larva (VOLTWYRM) go from the game. They are kept only in git history; `ELECTRIC-BREED.md` and `DOMAINS.md` (its electrical part) are marked Removed, not erased.
+- The agent's, provisional: a game saved with a roly-poly clone loads it as a beetle clone of its class and level, its splices a beetle's (its numbers were a beetle's); a game saved standing in the domain loads where the game begins; a follower that held it follows again; the junction stays (it still powers the relays and is a tutorial step) with nothing behind it. The hooded hatch's model stays in the hexequip sheet, placed nowhere.
+- Supersedes: `DOMAINS.md` §2's electrical domain (1, 1a, 6, 14), draft 5; `ELECTRIC-BREED.md` whole.
+- Affected: `js/facilitymap.js`, `design/maps/hex-ground-floor/furnishing.py` (`.json`), `tools/hexfloor.js`, `js/hexfloormap.js`, `js/species.js`, `js/damage.js`, `js/population.js`, `js/facilityspawn.js`, `js/bosses.js`, `js/facilitysave.js`, `js/party.js`, the curl's hooks, `js/rolypoly.js` and `js/larva.js` (deleted), their models, sheets, catalog pictures and Bible pictures (deleted); `catalog.html`, `bible.html`; `tests/elecgone.js` in place of `tests/elecdomain.js`, `tests/rolypoly.js`, `tests/larva.js`.
+- Status: Implemented and verified by tests (`tests/elecgone.js` and the suites it touched); not playtested.
+
+## DECISION: Equip cards that resist an element, the wards (2026-12-11, branch `claude/zen-cerf-3m8mq5`, build `2026-11-17ju`)
+- Context: the owner, 2026-12-11: "there should be equip cards that grant resistances to different elements."
+- Decision (the owner's, three answers): **"One per element"** (a card for each element in the game, not one that covers a follower's weak spots); **"×0.7, stacks"** (the game's own resistance on the element's part of a hit, multiplied with the wheel; not "only cancels a weakness", not a ladder by rarity); **"Both"** (in the packs, and the Circuit challenger of that element's prize).
+- The agent's, provisional: the eight names, Refined in Pack 1, any follower wears one (a new kind, `ward`), WATER's dealt only once something is water, the prize on a robot's first defeat only, kept for good; COVER's symbol.
+- Affected: `js/cards.js`, `js/damage.js`, `js/circuit.js`, `js/cardsui.js`, `js/cardart.js`, `js/cardicons.js`; `tests/wards.js` (new) and the counts of six suites; `WARD-CARDS.md` (new), `FACILITY-CIRCUIT.md` §4, `OPEN-QUESTIONS.md` §2-wards.
+- Status: Implemented and verified (named tests); not played by hand.
+
 ## DECISION: Every creature blocks; the block cards modify the block (2026-12-11, recorded on branch `claude/friendly-thompson-w581x0` after build `2026-11-17jq`)
 - Context: the owner, 2026-12-11: "We're giving blocks to all creatures and more removing regular block cards for modified block cards".
 - Decision (the owner's, a question box): **"Everyone, bosses too"** block (followers, enemies, bosses, the Circuit robots' forms); a follower's own block **"Like the Basic"** (always in its row, free, half damage till its next turn, its action); the plain BLOCK card removed, and PERFECT BLOCK, COUNTER, ELEMENTAL BLOCK and BASTION **"MODIFY the block"** (laid on the block like a MODIFY card on an attack, costs and effects kept). The question whether a modified block gets past the no-block rule for elemental and earthquake blows was skipped: the rule stands; open.

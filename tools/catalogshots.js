@@ -7,12 +7,12 @@ const ROOT = path.join(__dirname, '..'), CAT = require('./catalog.js');
 const SHOTS = {
     size: 240, quality: 82, view: 520, crop: 0.6,                // the picture's px; its JPEG quality; the browser's square window; the middle share of it kept
     yaw: -0.7,                                                   // the camera turned towards its face (radians from the side-on view)
-    zoom: { form: 2.7, young: 3.2, nymph: 4.4, worker: 3.4, scout: 3.2, striker: 3.0, tank: 2.6, rolypoly: 2.7, sewer_cistern: 3.0, nest: 1.25, circuitry: 0.95 },   // how near, by kind (a boss by its encounter)
+    zoom: { form: 2.7, young: 3.2, nymph: 4.4, worker: 3.4, scout: 3.2, striker: 3.0, tank: 2.6, sewer_cistern: 3.0, nest: 1.25 },   // how near, by kind (a boss by its encounter)
 };
 const TYPES = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.json': 'application/json', '.svg': 'image/svg+xml' };
 function serve() { return new Promise(res => { const s = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); const f = path.join(ROOT, p); if (!f.startsWith(ROOT)) { r.writeHead(403); r.end(); return; }
     fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); }); s.listen(0, '127.0.0.1', () => res(s)); }); }
-function zoomOf(e) { const Z = SHOTS.zoom; return e.kind === 'form' ? Z.form : e.kind === 'young' ? Z.young : e.kind === 'boss' ? (Z[e.id.split(':')[1]] || 1.5) : e.species === 'rolypoly' ? Z.rolypoly : (Z[e.id.split(':')[2]] || 2.8); }
+function zoomOf(e) { const Z = SHOTS.zoom; return e.kind === 'form' ? Z.form : e.kind === 'young' ? Z.young : e.kind === 'boss' ? (Z[e.id.split(':')[1]] || 1.5) : (Z[e.id.split(':')[2]] || 2.8); }
 (async () => {
     const { chromium } = require('playwright');
     const D = await CAT.collect(), want = process.argv.slice(2), list = D.entries.filter(e => !want.length || want.includes(e.id));

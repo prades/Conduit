@@ -14,7 +14,30 @@ function facilitySaveLoad() {
     if (typeof attractOn === "function" && attractOn()) return null;   // (the background starts a fresh facility and keeps nothing)
     if (typeof fluxLabOn === "function" && fluxLabOn()) return null;   // (nor does the Flux test room, js/fluxlab.js: a player's own save is not read, nor written over)
     if (typeof testChamberOn === "function" && testChamberOn()) return null;   // (nor the test chamber, js/testchamber.js)
-    try { const d = JSON.parse(localStorage.getItem(FS.key) || "null"); return d && d.v === FS.version ? d : null; } catch (e) { return null; }
+    try { const d = JSON.parse(localStorage.getItem(FS.key) || "null"); return d && d.v === FS.version ? facilitySaveRetired(d) : null; } catch (e) { return null; }
+}
+// THE SPECIES DELETED (2026-12-11, with the electrical domain; the owner: "Delete the electricity domain", "Area and creatures"; docs/ELECTRIC-BREED.md): a game saved with one reads it as the
+// species named here, or drops it (null). A roly-poly clone (a live one, one waiting to come back, the Mutator's, a body, a capsule) comes back a beetle clone of its class and level, its splices
+// a beetle's: its numbers were a beetle's (PROVISIONAL, the agent's: the most that keeps what the player had). The diving beetle larva was a boss and nothing else: no record holds it.
+// (A game saved standing in the domain lands where the game begins, its spot no longer floor: facilitySaveApply; a follower holding the domain is with the squad again: js/party.js partyPlacePosted.)
+const FS_RETIRED_SPECIES = { rolypoly: "beetle", larva: null };
+function facilitySaveRetired(d) {
+    if (!d || typeof d !== "object") return d;
+    const R = FS_RETIRED_SPECIES, gone = sp => typeof sp === "string" && Object.prototype.hasOwnProperty.call(R, sp);
+    const fix = (o, depth) => {   // every record's species (`sp`, `speciesName`), at any depth of the save
+        if (!o || typeof o !== "object" || depth > 8) return;
+        if (Array.isArray(o)) { for (let i = o.length - 1; i >= 0; i--) { const x = o[i]; if (x && typeof x === "object" && !Array.isArray(x) && ((gone(x.sp) && !R[x.sp]) || (gone(x.speciesName) && !R[x.speciesName]))) o.splice(i, 1); else fix(x, depth + 1); } return; }
+        for (const k of ["sp", "speciesName"]) if (gone(o[k])) o[k] = R[o[k]];
+        for (const k of Object.keys(o)) if (o[k] && typeof o[k] === "object") fix(o[k], depth + 1);
+    };
+    fix(d, 0);
+    if (d.classes && d.classes.clone && typeof d.classes.clone === "object" && !d.classes.clone.sp) d.classes.clone = null;   // (the Mutator's clone waiting, of a species dropped)
+    if (d.dna && typeof d.dna === "object" && !Array.isArray(d.dna)) for (const k of Object.keys(d.dna)) {   // the splices, by species and class ("rolypoly_tank"): a beetle's
+        const i = k.indexOf("_"), sp = i > 0 ? k.slice(0, i) : k; if (!gone(sp)) continue;
+        const n = Number(d.dna[k]); delete d.dna[k]; if (!R[sp] || !Number.isFinite(n) || n <= 0) continue;
+        const to = R[sp] + k.slice(sp.length); d.dna[to] = (Number(d.dna[to]) || 0) + n;
+    }
+    return d;
 }
 // the tutorial's step from a save: by its id (since build 2026-11-07qq, when the steps changed), else an older save's index read through the old list of steps (its relay step is the junction now)
 const FS_OLD_STEPS = ["supplies", "relay", "recruit", "position", "gun", "assault", "evolve"];
