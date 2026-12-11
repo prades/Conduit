@@ -1,8 +1,9 @@
-// GROUND's three creatures, DRAFTS (docs/GROUND-LINE.md §3.4): DUSTJAW the Brawler (draft 3), ADOBE the Mage (draft 2, its look APPROVED 2026-12-11: "Yes, that's ADOBE";
-// its brick drawn in since: "The brick is still jutting out too much") and DUST FEELER the Technician (draft 3), from the owner's three pencil sketches (owner-sketch-2026-12-11-a/b/c.jpg), interviews and notes of 2026-12-11.
-// PICTURES ONLY, not in the game: render.js puts this file into a served copy of dist/view3d.js (the file on disk untouched). DUSTJAW's and DUST FEELER's looks are
-// NOT APPROVED: the shapes follow the sketches and the owner's words; the colours, sizes and motion are the agent's proposals.
-// The form numbers 9945 to 9947 and the job ids are the drafts' own, not the game's. Their first drafts (the worm with a ring of teeth, in two skins; the thinner
+// GROUND's three creatures, DRAFTS (docs/GROUND-LINE.md §3.4): DUSTJAW the Brawler (draft 3, its look APPROVED 2026-12-11: "Yes, that's the worm"), ADOBE the Mage (draft 2,
+// its look APPROVED 2026-12-11: "Yes, that's ADOBE"; since then its brick drawn in, "The brick is still jutting out too much", and its base redrawn, "The base is awkward":
+// neither confirmed yet) and DUST FEELER the Technician (draft 4, two readings of the owner's last note, NOT APPROVED), from the owner's three pencil sketches (owner-sketch-2026-12-11-a/b/c.jpg), interviews and notes of 2026-12-11.
+// PICTURES ONLY, not in the game: render.js puts this file into a served copy of dist/view3d.js (the file on disk untouched). The shapes follow the sketches and the
+// owner's words; the colours, sizes and motion are the agent's proposals.
+// The form numbers 9945 to 9948 and the job ids are the drafts' own, not the game's. Their first drafts (the worm with a ring of teeth, in two skins; the thinner
 // feathers; ADOBE as one block with a slab on top) are in this file's history (commit 102c58d). A model's front is +X (view3d/gameview.js turns it by -atan2(fy, fx)); the view
 // draws a model at about 0.36 of its own units (the Quillstone stands 0.71 tall there), hence each design's scale.
 // The owner's notes on the first drafts, 2026-12-11: "The mage slides on 4 bricks and should be grey with a glowing core, the feelers on the tech should be black with sandy
@@ -11,6 +12,7 @@
 // see them"; it "Sways, feeling the air"; it has no feathers and no feelers. DUST FEELER: "Two feelers on its head", "Black with sandy dirt", "Bigger, fuller feathers";
 // at rest "Twitch and test".
 // Of round 3 (2026-12-11): "Worm: show its teeth"; "No sand on the feelers and make them angled forward"; "The brick is still jutting out too much".
+// Of round 4: the worm "Yes, that's the worm" (APPROVED); the feelers "Make them thinner, one forward bristles on each"; ADOBE "The base is awkward".
 // ADOBE at rest: "Bricks keep shifting".
 (function () {
   const GROUND = '#b9925e';   // GROUND's colour on icons and the like: the agent's, provisional (GROUND-LINE.md §6)
@@ -72,31 +74,23 @@
     geo.computeVertexNormals(); return geo;
   }
 
-  // ── A FEATHERED FEELER: DUST FEELER's two, and only DUST FEELER's ("the feelers on the tech should be black [...]"; "Bigger, fuller feathers";
-  //    "No sand on the feelers and make them angled forward") ──
-  // A black shaft along a curve and four rows of soft black barbs round it: two long rows either side, cupped, and two shorter rows filling the other side, so it is
-  // full from any side. Each barb is a ribbon that bends toward the feather's tip and droops a little. Plain black: no sand in them (drafts 1 and 2 had sandy dirt
-  // caught in the barbs, from the owner's first note; the owner, of draft 2: "No sand on the feelers").
-  // o: len its length; az the way it leans (0: forward, +x); e0, e1 its rise at root and tip; ph its phase; s0 its seed; wid its barbs' greatest length; nb barbs a
-  // side in a long row; hb half a barb's width at the shaft; r0 the shaft's radius at the root; tap how far it dips to tap the air ("Twitch and test")
-  function feather(o) {
-    const len = o.len, az = o.az, e0 = o.e0, e1 = o.e1, ph = o.ph, N = 40, M2 = 8, NB = o.nb, WID = o.wid, HB = o.hb, cup = az > 0 ? -1 : 1, fg = G();
-    const BLACK = [0.012, 0.012, 0.016];
-    seed = o.s0; const barbs = [];
-    for (const row of [0, 1]) for (const sd of [-1, 1]) { const n = row ? Math.round(NB * 0.6) : NB;   // row, side, where on the shaft, its length's share, its tone
-      for (let k = 0; k < n; k++) barbs.push([row, sd, 0.07 + 0.9 * (k + (sd > 0 ? 0.5 : 0)) / n, (row ? 0.58 : 1) * (0.82 + 0.36 * rnd()), 0.7 + 1.9 * rnd()]); }
+  // ── A BRISTLED FEELER: DUST FEELER's two (the owner, of the full black feathers of draft 3: "Make them thinner, one forward bristles on each") ──
+  // A thin black shaft along a curve, and rows of short, stiff black bristles along it; each row runs out one way from the shaft, a little toward its tip.
+  // Plain black, no sand. (Drafts 1 to 3 were feathers: thin, then full with sandy dirt, then full and plain black; they are in this file's history.)
+  // o: len its length; az the way it leans (0: forward, +x); e0, e1 its rise at root and tip; ph its phase; s0 its seed; r0 the shaft's radius at the root;
+  // rows: for each row of bristles, the way it runs: [toward the shaft's upper, back side (-1: its forward, under side), to its side, toward its tip];
+  // nb bristles in a row; bl a bristle's length; hb half its width at the shaft; tap how far it dips to tap the air ("Twitch and test")
+  function bristled(o) {
+    const len = o.len, az = o.az, e0 = o.e0, e1 = o.e1, ph = o.ph, N = 40, M2 = 8, HB = o.hb, fg = G();
+    seed = o.s0; const br = [];
+    o.rows.forEach((row, ri) => { for (let k = 0; k < o.nb; k++) br.push([row, 0.08 + 0.88 * (k + 0.5 * (ri % 2)) / o.nb, 0.8 + 0.4 * rnd()]); });   // its row, where on the shaft, its length's share
     const sp = new Float32Array((N + 1) * M2 * 3), si = []; for (let i = 0; i < N; i++) for (let j = 0; j < M2; j++) { const a = i * M2 + j, a2 = i * M2 + (j + 1) % M2; si.push(a, a2, a + M2, a2, a2 + M2, a + M2); }
-    const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.BufferAttribute(sp, 3)); sg.setIndex(si); const shaft = new T.Mesh(sg, FEATHER.shaft()); shaft.frustumCulled = false; fg.add(shaft);
-    const nv = barbs.length * 9, vp = new Float32Array(nv * 3), vc = new Float32Array(nv * 3);
-    let oc = 0; for (const bq of barbs) for (let i = 0; i < 9; i++) { vc[oc] = BLACK[0] * bq[4]; vc[oc + 1] = BLACK[1] * bq[4]; vc[oc + 2] = BLACK[2] * bq[4]; oc += 3; }   // a barb's nine corners, all its own shade of black
-    const vg = new T.BufferGeometry(); vg.setAttribute('position', new T.BufferAttribute(vp, 3)); vg.setAttribute('color', new T.BufferAttribute(vc, 3)); const vane = new T.Mesh(vg, FEATHER.vane()); vane.frustumCulled = false; fg.add(vane);
+    const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.BufferAttribute(sp, 3)); sg.setIndex(si); const shaft = new T.Mesh(sg, BRISTLE.shaft()); shaft.frustumCulled = false; fg.add(shaft);
+    const vp = new Float32Array(br.length * 18), vg = new T.BufferGeometry(); vg.setAttribute('position', new T.BufferAttribute(vp, 3)); const hairs = new T.Mesh(vg, BRISTLE.hair()); hairs.frustumCulled = false; fg.add(hairs);
     const P = [], D = [], Nn = [], W = []; for (let i = 0; i <= N; i++) { P.push([0, 0, 0]); D.push([0, 0, 0]); Nn.push([0, 0, 0]); W.push([0, 0, 0]); }
-    // the barbs' length along the shaft: short at the root, soon full, full nearly to the tip, the tip rounded
-    const prof = s => WID * Math.pow(Math.max(0, Math.sin(PI * Math.pow(s, 0.75))), 0.6) * (0.35 + 0.65 * sm((s - 0.05) / 0.25));
-    const A = [0, 0, 0], B = [0, 0, 0], C = [0, 0, 0], E = [0, 0, 0];
-    const at = (s, out, dirOut, sd, row) => { const f = Math.max(0, Math.min(N - 1e-6, s * N)), i = Math.floor(f), u = f - i;   // the point at s on the shaft, and (for a side and a row) the way a barb runs there
-      for (let k = 0; k < 3; k++) { out[k] = P[i][k] + (P[i + 1][k] - P[i][k]) * u; if (dirOut) dirOut[k] = row ? sd * Nn[i][k] * 0.42 + D[i][k] * 0.5 - cup * W[i][k] * 0.78 : sd * Nn[i][k] * 0.7 + D[i][k] * 0.52 + cup * W[i][k] * 0.5; }
-      if (dirOut) { const l = Math.hypot(dirOut[0], dirOut[1], dirOut[2]) || 1; dirOut[0] /= l; dirOut[1] /= l; dirOut[2] /= l; } return i; };
+    const prof = s => o.bl * (0.35 + 0.65 * sm((s - 0.04) / 0.2)) * (1 - 0.65 * sm((s - 0.7) / 0.3));   // the bristles' length along the shaft: short at the root, soon full, shorter again toward the tip
+    const C = [0, 0, 0];
+    const at = (s, out) => { const f = Math.max(0, Math.min(N - 1e-6, s * N)), i = Math.floor(f), u = f - i; for (let k = 0; k < 3; k++) out[k] = P[i][k] + (P[i + 1][k] - P[i][k]) * u; return i; };
     fg.pose = (t, ac) => { const ds = len / N; let x = 0, y = -0.04, z = 0;
       const flick = 0.22 * Math.pow(Math.max(0, Math.sin(0.6 * t + ph)), 20) * Math.sin(25 * t), tap = (o.tap || 0) * Math.pow(Math.max(0, Math.sin(0.45 * t + ph * 1.3 + 2)), 14);   // a quick tremble now and then; a dip to tap the air (the two at different times)
       for (let i = 0; i <= N; i++) { const s = i / N, e = e0 + (e1 - e0) * Math.pow(s, 1.25) + (0.07 * Math.sin(1.7 * t + ph) + flick - tap) * s - 0.5 * ac * s, a = az * (1 - 0.45 * ac) + 0.1 * Math.sin(1.1 * t + ph * 1.7) * s;
@@ -106,17 +100,18 @@
         for (let j = 0; j < M2; j++) { const q = j / M2 * TAU, cq = Math.cos(q), sq = Math.sin(q), k = (i * M2 + j) * 3; sp[k] = x + (Nn[i][0] * cq + W[i][0] * sq) * r; sp[k + 1] = y + Nn[i][1] * cq * r; sp[k + 2] = z + (Nn[i][2] * cq + W[i][2] * sq) * r; }
         x += D[i][0] * ds; y += D[i][1] * ds; z += D[i][2] * ds; }
       let k = 0; const w3 = (px, py, pz) => { vp[k] = px; vp[k + 1] = py; vp[k + 2] = pz; k += 3; };
-      for (const bq of barbs) { const s = bq[2], dsb = HB / len; at(s - dsb, A); at(s + dsb, B); const i = at(s, C, E, bq[1], bq[0]), Lb = prof(s) * bq[3], d = D[i], hw = HB * 0.62;
-        const mx = C[0] + E[0] * 0.55 * Lb, my = C[1] + E[1] * 0.55 * Lb, mz = C[2] + E[2] * 0.55 * Lb;                                   // the middle of the barb
-        const fx = E[0] + 0.5 * d[0], fy = E[1] + 0.5 * d[1] - 0.2, fz = E[2] + 0.5 * d[2], q = 0.45 * Lb / (Math.hypot(fx, fy, fz) || 1);   // its outer part bends toward the feather's tip and droops
-        const ax = mx - d[0] * hw, ay = my - d[1] * hw, a2 = mz - d[2] * hw, bx = mx + d[0] * hw, by = my + d[1] * hw, bz = mz + d[2] * hw;
-        w3(A[0], A[1], A[2]); w3(B[0], B[1], B[2]); w3(bx, by, bz); w3(A[0], A[1], A[2]); w3(bx, by, bz); w3(ax, ay, a2); w3(ax, ay, a2); w3(bx, by, bz); w3(mx + fx * q, my + fy * q, mz + fz * q); }
+      for (const [row, s, share] of br) { const i = at(s, C), d = D[i], n = Nn[i], w = W[i], L = prof(s) * share;
+        let ex = n[0] * row[0] + w[0] * row[1] + d[0] * row[2], ey = n[1] * row[0] + w[1] * row[1] + d[1] * row[2], ez = n[2] * row[0] + w[2] * row[1] + d[2] * row[2]; const el = Math.hypot(ex, ey, ez) || 1; ex /= el; ey /= el; ez /= el;
+        let cx = d[1] * ez - d[2] * ey, cy = d[2] * ex - d[0] * ez, cz = d[0] * ey - d[1] * ex; const cl = Math.hypot(cx, cy, cz) || 1; cx /= cl; cy /= cl; cz /= cl;   // across the bristle: its second blade, so it shows from any side
+        const tx = C[0] + ex * L, ty = C[1] + ey * L, tz = C[2] + ez * L;
+        w3(C[0] - d[0] * HB, C[1] - d[1] * HB, C[2] - d[2] * HB); w3(C[0] + d[0] * HB, C[1] + d[1] * HB, C[2] + d[2] * HB); w3(tx, ty, tz);
+        w3(C[0] - cx * HB, C[1] - cy * HB, C[2] - cz * HB); w3(C[0] + cx * HB, C[1] + cy * HB, C[2] + cz * HB); w3(tx, ty, tz); }
       sg.attributes.position.needsUpdate = true; sg.computeVertexNormals(); vg.attributes.position.needsUpdate = true; vg.computeVertexNormals(); };
     return fg;
   }
-  const FEATHER = { _s: null, _v: null,
+  const BRISTLE = { _s: null, _h: null,
     shaft() { if (!this._s) { this._s = new T.MeshStandardMaterial({ color: 0x0e0e11, roughness: 0.4, metalness: 0.15 }); this._s.envMapIntensity = 0.7; } return this._s; },
-    vane() { if (!this._v) { this._v = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0.04, side: T.DoubleSide }); this._v.envMapIntensity = 0.4; } return this._v; } };
+    hair() { if (!this._h) { this._h = new T.MeshStandardMaterial({ color: 0x0c0c10, roughness: 0.6, metalness: 0.04, side: T.DoubleSide }); this._h.envMapIntensity = 0.4; } return this._h; } };
 
   // ── DUSTJAW, the GROUND Brawler ("Brawler"; "Always up, as sketched"; "Lunges and bites"; "The worm should be smooth and natural looking") ──
   // The sketch: a worm's long body rising out of a heap of rubble and bending over at the top, its head a round mouth with jagged teeth; no eyes, no limbs.
@@ -193,28 +188,29 @@
   // DRAFT 2 (draft 1, one block of cracked earth with a slab on top, is in this file's history: the owner, "Adobe has no lid"): a SQUARE BELL built of grey bricks.
   // Six courses of bricks, each a square ring, the walls leaning in as one surface: a mouth that flares out, a long waist, a shoulder turning in; the top course
   // is solid (four bricks round a small gap), and nothing lies on it. It is hollow, as a bell is, and its core glows inside: the light shows between the bricks round its middle, round the brick that
-  // slides out of its front, down the gap in its top, and under its rim. It slides on four bricks, one under each corner of the mouth: nothing steps.
+  // slides out of its front, down the gap in its top, and under its mouth. It slides on four big square blocks, one under each corner of the mouth, as the sketch draws
+  // them (the approved draft had four thin pale bricks there; the owner, of round 4: "The base is awkward"): nothing steps.
   // (The owner's reference to another game's creature is a reference for a creature built of blocks only: nothing of that creature's look is used.)
   function adobe() {
     const g = G(), b = G(); g.add(b); b.scale.setScalar(2.1);
     const bodyG = G(); b.add(bodyG); seed = 41;
-    const FH = 0.11, CH = 0.135, J = 0.02, TH = 0.13, N = 6;   // the feet's height; a course's height; the gap between bricks; a wall's thickness; how many courses
+    const FH = 0.25, FW = 0.38, CH = 0.135, J = 0.02, TH = 0.13, N = 6;   // the four blocks' height and width; a course's height; the gap between bricks; a wall's thickness; how many courses
     // the bell's outline: its half-width at the bottom of each course and at the top of the last (the mouth flaring out, the long waist, the shoulder turning in)
     const P = [0.5, 0.415, 0.385, 0.365, 0.35, 0.325, 0.265];
     const LIT = [0.3, 0.55, 1, 0.6, 0.35, 0.3];                // how much of the core's light shows between the bricks of each course (the core is behind the third)
-    const y0 = FH - 0.012, yOf = k => y0 + (k + 0.5) * CH, bh = CH - J, Wm = k => (P[k] + P[k + 1]) / 2;
+    const y0 = FH - 0.03, yOf = k => y0 + (k + 0.5) * CH, bh = CH - J, Wm = k => (P[k] + P[k + 1]) / 2;
     const prof = y => { const u = Math.max(0, Math.min(N - 1e-6, (y - y0) / CH)), k = Math.floor(u); return P[k] + (P[k + 1] - P[k]) * (u - k); };
     const mats = [greyMat(1, 1, { bump: 0.02 }), greyMat(1, 1, { bump: 0.02, tint: 0xe0e0e0 }), greyMat(1, 1, { bump: 0.02, tint: 0xcdd0d6 })], pale = brickMat(1, 1, { bump: 0.015 });
     const GL = new T.Color(GLOW).convertSRGBToLinear(), DK = new T.Color('#1b1612').convertSRGBToLinear(), lights = [];
     const lit = f => { const m = new T.MeshBasicMaterial({ color: DK.clone().lerp(GL, f), toneMapped: false }); lights.push([m, m.color.clone()]); return m; };
     // one brick: a box with its edges knocked off and its faces a little uneven, showing its own patch of the cracked surface
-    function brick(lx, ly, lz) {
+    function brick(lx, ly, lz, ku, kv) {
       const r = 0.017, s0 = 9 * rnd(), geo = new T.BoxGeometry(lx, ly, lz, 3, 3, 3), p = geo.attributes.position, uv = geo.attributes.uv, H = [lx / 2, ly / 2, lz / 2];
       for (let i = 0; i < p.count; i++) { const v = [p.getX(i), p.getY(i), p.getZ(i)], c = [0, 0, 0], n = [0, 0, 0];
         for (let a = 0; a < 3; a++) { const h = H[a] - r; if (Math.abs(v[a]) < H[a] - 1e-6) v[a] = Math.sign(v[a]) * h; c[a] = Math.max(-h, Math.min(h, v[a])); n[a] = v[a] - c[a]; }
         const l = Math.hypot(n[0], n[1], n[2]) || 1, k = r + 0.004 * Math.sin(v[0] * 23 + s0) * Math.sin(v[1] * 19 + s0 * 1.3 + v[2] * 17);
         p.setXYZ(i, c[0] + n[0] / l * k, c[1] + n[1] / l * k, c[2] + n[2] / l * k); }
-      const ou = rnd(), ov = rnd(); for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 0.36 + ou, uv.getY(i) * 0.26 + ov);
+      const ou = rnd(), ov = rnd(); for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (ku || 0.36) + ou, uv.getY(i) * (kv || 0.26) + ov);
       geo.computeVertexNormals(); return geo;
     }
     const put = (geo, x, y, z, mat) => { const m = new T.Mesh(geo, mat || mats[Math.floor(rnd() * 3) % 3]); m.position.set(x, y, z); m.rotation.y = 0.03 * (rnd() - 0.5); bodyG.add(m); return m; };
@@ -223,8 +219,10 @@
     const lay = (m, k) => { m.updateMatrix(); const geo = m.geometry; geo.applyMatrix4(m.matrix); m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.updateMatrix();
       const q = geo.attributes.position, w = Wm(k); for (let i = 0; i < q.count; i++) { const f = prof(q.getY(i)) / w; q.setXYZ(i, q.getX(i) * f, q.getY(i), q.getZ(i) * f); }
       geo.computeVertexNormals(); return m; };
-    // the four bricks it slides on: paler, one under each corner of the mouth, lying front to back, proud of the rim
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) put(brick(0.34, FH, 0.2), sx * (P[0] - 0.1), FH / 2, sz * (P[0] - 0.06), pale);
+    // the four blocks it slides on, as the owner's sketch draws them: big and square, one under each corner of the mouth, standing out past the bell on both sides,
+    // the bell resting on them with open air under it between them (the owner, of the four thin pale bricks of the approved draft: "The base is awkward").
+    // Grey like the bell. (Four pieces, each given its material, so the bell's own bricks are laid exactly as they were approved.)
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) put(brick(FW, FH, FW, 0.62, 0.5), sx * (P[0] + 0.13 - FW / 2), FH / 2, sz * (P[0] + 0.13 - FW / 2), mats[0]);
     // the ring courses: on every other course the walls that run corner to corner are the front and back ones, so the corners lock as laid bricks do
     let PA = 0, PL = 0;
     // at rest its wall bricks keep sliding in and out a little, a few at a time, as if it is rebuilding itself (the owner, 2026-12-11: "Bricks keep shifting").
@@ -245,21 +243,25 @@
       lay(put(brick(A, bh, B), -c1, y, -c2), k); lay(put(brick(B, bh, A), c2, y, -c1), k); lay(put(brick(A, bh, B), c1, y, c2), k); lay(put(brick(B, bh, A), -c2, y, c1), k);
       const lh = CH - J / 2 - 0.03, lin = new T.Mesh(new T.BoxGeometry(2 * (w - 0.035), lh, 2 * (w - 0.035)), lit(LIT[k])); lin.position.y = y - CH / 2 + lh / 2; bodyG.add(lin); lay(lin, k);
       const hole = new T.Mesh(new T.BoxGeometry(2 * e + 0.02, 0.02, 2 * e + 0.02), lit(1)); hole.position.y = y + bh / 2 - 0.03; bodyG.add(hole); }
-    // under the rim: the core's light, well back between the four bricks it slides on
-    { const hgt = y0 + 0.012, hw = P[0] - 0.17, u = new T.Mesh(new T.BoxGeometry(2 * hw, hgt, 2 * hw), lit(0.75)); u.position.y = 0.004 + hgt / 2; bodyG.add(u); }
+    // under the bell: its mouth is open, the core's light shows up inside it and falls on the floor between the four blocks (a warm pool, not a lit slab)
+    { const hw = P[0] - 0.15, u = new T.Mesh(new T.BoxGeometry(2 * hw, 0.03, 2 * hw), lit(0.85)); u.position.y = y0 + 0.05; bodyG.add(u); }
     // light spilling on the top bricks round the gap, fading away
     const fade = (w, h, paint) => { const c = document.createElement('canvas'); c.width = w; c.height = h; paint(c.getContext('2d')); return new T.CanvasTexture(c); };
     const roundM = new T.MeshBasicMaterial({ map: fade(128, 128, x => { const gr = x.createRadialGradient(64, 64, 10, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.45, 'rgba(255,255,255,0.4)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); }),
       color: new T.Color(HALO).convertSRGBToLinear(), transparent: true, opacity: 0.55, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, side: T.DoubleSide });
     { const y = yOf(N - 1) + bh / 2 + 0.006, r = 0.19, q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute([-r, y, -r, r, y, -r, r, y, r, -r, y, r], 3));
       q.setAttribute('uv', new T.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2)); q.setIndex([0, 1, 2, 0, 2, 3]); const m = new T.Mesh(q, roundM); m.renderOrder = 3; bodyG.add(m); }
+    const poolM = new T.MeshBasicMaterial({ map: fade(128, 128, x => { const gr = x.createRadialGradient(64, 64, 6, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.55, 'rgba(255,255,255,0.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); }),
+      color: new T.Color('#f2a53c').convertSRGBToLinear(), transparent: true, opacity: 0.6, depthWrite: false, toneMapped: false });
+    { const r = P[0] - 0.02, q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute([-r, 0.007, -r, r, 0.007, -r, r, 0.007, r, -r, 0.007, r], 3));
+      q.setAttribute('uv', new T.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2)); q.setIndex([0, 2, 1, 0, 3, 2]); const m = new T.Mesh(q, poolM); m.renderOrder = 2; bodyG.add(m); }
     // the brick coming out of its face: paler, laid end-on, so it slides out a long way; the gap round it is lit
     const y2 = yOf(2), BL = 0.4, BH = 0.1, BW = PL - 0.05, pushed = new T.Mesh(brick(BL, BH, BW), pale); bodyG.add(pushed); const PX = Wm(2) + 0.05 - BL / 2;   // (how far it stands out of the wall at rest: 0.05; it was 0.15 in the approved draft, and the owner, of round 3: "The brick is still jutting out too much")
     function update(t, act) {
       const ac = act || 0, br = 0.5 + 0.5 * Math.sin(1.4 * t), k = 0.92 + 0.1 * br + 0.5 * ac;
       bodyG.position.x = 0.012 * Math.sin(0.8 * t) - 0.03 * ac;   // it slides: a slow drift on its bricks, nothing lifts; a small recoil as it casts
       for (const [m, c] of lights) m.color.copy(c).multiplyScalar(k);   // the core's light breathes, and swells as it casts
-      roundM.opacity = Math.min(1, 0.5 + 0.1 * br + 0.4 * ac);
+      roundM.opacity = Math.min(1, 0.5 + 0.1 * br + 0.4 * ac); poolM.opacity = Math.min(1, 0.5 + 0.12 * br + 0.35 * ac);
       pushed.position.set(PX + 0.012 * Math.sin(0.9 * t) + 0.1 * ac, y2, PA);   // the brick slides out as it casts
       for (const q of shifting) { const f = Math.sin(q[4] * t + q[3]), d = f > 0.55 ? 0.03 * sm((f - 0.55) / 0.45) : f < -0.7 ? -0.02 * sm((-f - 0.7) / 0.3) : 0; q[0].position.set(q[1] * d, 0, q[2] * d); }   // out a little, back, in a little, back
     }
@@ -267,13 +269,15 @@
     return { g, core: 0.5, update };
   }
 
-  // ── DUST FEELER, the GROUND Technician ("A insect but not visible just feelers and attacks with rubble blasts"; "Mounds of dirt"; "And never surfaces";
-  //    "the feelers on the tech should be black with sandy dirt in the feathers"; "Bigger, fuller feathers"; "No sand on the feelers and make them angled forward") ──
-  // The sketch (upright): two long feelers rising in a V from one spot, mounds of dirt either side. The insect itself is never drawn.
-  // DRAFT 3 (GROUND-LINE.md §3.4, §3.5): the two feathers long and full (see feather(), above), plain black with no sand in them, both leaning forward; soft heaps of
-  // dry dirt round the spot. (Draft 1: thin feathers in a V; draft 2: fuller, with sandy dirt in them, still in a V.) At rest they "Twitch and test": each trembles now and then and dips to tap the air, one at a time. (When it moves, "A moving molehill":
-  // the mounds heave along the floor with the feelers up; that is for the build, a still cannot show it.)
-  function feeler() {
+  // ── DUST FEELER, the GROUND Technician ("A insect but not visible just feelers and attacks with rubble blasts"; "Mounds of dirt"; "And never surfaces") ──
+  // The sketch (upright): two long thin feelers rising in a V from one spot, mounds of dirt either side. The insect itself is never drawn.
+  // Its feelers' look, the owner's notes in order: "black with sandy dirt in the feathers"; "Bigger, fuller feathers"; "No sand on the feelers and make them angled
+  // forward"; then, of that draft: "Make them thinner, one forward bristles on each". The agent reads the last two ways, and DRAFT 4 draws both, for the owner to say:
+  //   kind 'A': both feelers angled forward (as in draft 3), each a thin stalk with ONE row of bristles, on its forward side;
+  //   kind 'B': ONE feeler angled forward and the other standing up, each a thin stalk with short bristles all round it.
+  // Soft heaps of dry dirt round the spot. At rest they "Twitch and test": each trembles now and then and dips to tap the air, one at a time. (When it moves,
+  // "A moving molehill": the mounds heave along the floor with the feelers up; that is for the build, a still cannot show it.)
+  function feeler(kind) {
     const g = G(), b = G(); g.add(b); b.scale.setScalar(2.2);
     const lump = dirtMat(1, 1, { flat: true }), heap = dirtMat(2.2, 1.1, { tint: 0xf2ece2, bump: 0.02 }), dark = DARK();
     const hole = new T.Mesh(new T.CircleGeometry(0.13, 18), dark); hole.rotation.x = -PI / 2; hole.position.y = 0.008; b.add(hole);
@@ -285,17 +289,21 @@
     const mounds = [];
     for (const [a, d, r, h, s0] of [[1.35, 0.33, 0.27, 0.17, 2], [2.75, 0.3, 0.2, 0.11, 9], [4.2, 0.34, 0.29, 0.19, 15], [5.75, 0.3, 0.2, 0.1, 23]]) { const m = mound(r, h, s0); m.position.set(Math.cos(a) * d, 0, Math.sin(a) * d); m.rotation.y = s0; b.add(m); mounds.push(m); }
     seed = 41; for (let i = 0; i < 9; i++) { const a = rnd() * TAU, r = 0.14 + 0.5 * rnd(), s = 0.03 + 0.035 * rnd(), c = clod(s, 60 + i * 3, 0.7, lump); c.position.set(Math.cos(a) * r, s * 0.4, Math.sin(a) * r); c.rotation.y = rnd() * TAU; b.add(c); }
-    // both angled forward (the owner, of draft 2: "make them angled forward"), a narrow V between them: one longer and reaching further ahead, one shorter and a little more upright
-    const F = [feather({ len: 1.4, az: 0.3, e0: 1.25, e1: 0.62, ph: 0, s0: 3, wid: 0.26, nb: 104, hb: 0.0135, r0: 0.021, tap: 0.3 }),
-      feather({ len: 1.2, az: -0.3, e0: 1.33, e1: 0.78, ph: 2.1, s0: 19, wid: 0.24, nb: 92, hb: 0.0135, r0: 0.02, tap: 0.3 })];
+    const ONE = [[-1, 0, 0.45]], ALL = [[-1, 0, 0.45], [1, 0, 0.45], [0, 1, 0.45], [0, -1, 0.45]];   // one row on the forward side; rows all round
+    const F = kind === 'A'
+      ? [bristled({ len: 1.4, az: 0.3, e0: 1.25, e1: 0.62, ph: 0, s0: 3, r0: 0.022, rows: ONE, nb: 46, bl: 0.115, hb: 0.0052, tap: 0.3 }),      // both angled forward, a narrow V between them
+         bristled({ len: 1.2, az: -0.3, e0: 1.33, e1: 0.78, ph: 2.1, s0: 19, r0: 0.021, rows: ONE, nb: 40, bl: 0.105, hb: 0.0052, tap: 0.3 })]
+      : [bristled({ len: 1.4, az: 0.15, e0: 1.25, e1: 0.55, ph: 0, s0: 3, r0: 0.022, rows: ALL, nb: 30, bl: 0.075, hb: 0.0048, tap: 0.3 }),      // the longer one angled forward
+         bristled({ len: 1.2, az: 2.3, e0: 1.5, e1: 1.2, ph: 2.1, s0: 19, r0: 0.021, rows: ALL, nb: 26, bl: 0.07, hb: 0.0048, tap: 0.3 })];      // the shorter one standing up, leaning a little back and aside
     F[0].position.set(0.01, 0, 0.035); F[1].position.set(0, 0, -0.035); F.forEach(m => b.add(m));
     function update(t, act) { const ac = act || 0; F.forEach(m => m.pose(t, ac)); mounds.forEach((m, i) => { m.scale.y = 1 + 0.035 * Math.sin(1.9 * t + i * 1.7) + 0.12 * ac; }); }
     update(0.5, 0);
     return { g, core: 0.25, update };
   }
 
-  f2(9946, 'DUSTJAW, the GROUND Brawler, draft 3: a smooth, bare pink-brown worm out of a ring of rubble, a rounded tip with a mouth in its end, the teeth set back inside; no feathers, no feelers (pictures only).', () => dustjaw());
-  f2(9945, 'ADOBE, the GROUND Mage, draft 2 (its look approved): a square bell built of grey bricks on four bricks, a brick coming a little way out of its face, its core\'s light between the bricks; its bricks keep shifting (pictures only).', () => adobe());
-  f2(9947, 'DUST FEELER, the GROUND Technician, draft 3: two big, full black feathered feelers, no sand on them, angled forward, out of mounds of dirt, the insect never seen (pictures only).', () => feeler());
-  for (const [id, no] of [['groundB3', 9946], ['groundM2', 9945], ['groundT2', 9947]]) VIEW3D_JOBS[id] = { id, form: no, color: GROUND, idleAct: 0, action: [0.55, 1.0], brightCrystal: true, glowNormal: true };
+  f2(9946, 'DUSTJAW, the GROUND Brawler, draft 3 (its look approved): a smooth, bare pink-brown worm out of a ring of rubble, a rounded tip with a mouth in its end, the teeth set back inside; no feathers, no feelers (pictures only).', () => dustjaw());
+  f2(9945, 'ADOBE, the GROUND Mage, draft 2 with its base redrawn: a square bell built of grey bricks on four big square blocks, a brick coming a little way out of its face, its core\'s light between the bricks; its bricks keep shifting (pictures only).', () => adobe());
+  f2(9947, 'DUST FEELER, the GROUND Technician, draft 4, reading A: two thin black feelers, both angled forward, one row of bristles on the forward side of each, out of mounds of dirt (pictures only).', () => feeler('A'));
+  f2(9948, 'DUST FEELER, the GROUND Technician, draft 4, reading B: two thin black feelers, one angled forward and one standing up, short bristles all round each, out of mounds of dirt (pictures only).', () => feeler('B'));
+  for (const [id, no] of [['groundB3', 9946], ['groundM2', 9945], ['groundT3a', 9947], ['groundT3b', 9948]]) VIEW3D_JOBS[id] = { id, form: no, color: GROUND, idleAct: 0, action: [0.55, 1.0], brightCrystal: true, glowNormal: true };
 })();
