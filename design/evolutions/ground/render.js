@@ -7,7 +7,7 @@
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
 const ROOT = path.join(__dirname, '..', '..', '..'), HERE = __dirname, OUT = path.resolve(process.argv[2] || path.join(HERE, 'raw'));
-const DRAFTS = (process.argv[3] || 'groundB3,groundM2,groundT3a,groundT3b').split(',');
+const DRAFTS = (process.argv[3] || 'groundB3,groundM2,groundT3a').split(',');
 const MIME = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.png': 'image/png', '.webp': 'image/webp', '.json': 'application/json', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const MARK = '/* view3d/gameview.js */';
 // name, time, action (0 idle, 1 its attack pose), distance, elevation, azimuth (0: from the front), the height looked at (and, if given, how far ahead of its middle)

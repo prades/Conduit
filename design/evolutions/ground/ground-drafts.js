@@ -1,9 +1,10 @@
 // GROUND's three creatures, DRAFTS (docs/GROUND-LINE.md §3.4): DUSTJAW the Brawler (draft 3, its look APPROVED 2026-12-11: "Yes, that's the worm"), ADOBE the Mage (draft 2,
-// its look APPROVED 2026-12-11: "Yes, that's ADOBE"; since then its brick drawn in, "The brick is still jutting out too much", and its base redrawn, "The base is awkward":
-// neither confirmed yet) and DUST FEELER the Technician (draft 4, two readings of the owner's last note, NOT APPROVED), from the owner's three pencil sketches (owner-sketch-2026-12-11-a/b/c.jpg), interviews and notes of 2026-12-11.
+// its look APPROVED 2026-12-11: "Yes, that's ADOBE"; then its brick drawn in, "The brick is still jutting out too much", and its base redrawn, "The base is awkward";
+// APPROVED AGAIN as drawn in round 5, "Yes, that's ADOBE") and DUST FEELER the Technician (draft 5: its feelers the owner's pick of round 5, "Feelers A", their thickness
+// "right now"; its look as a whole not yet approved in those words), from the owner's three pencil sketches (owner-sketch-2026-12-11-a/b/c.jpg), interviews and notes of 2026-12-11.
 // PICTURES ONLY, not in the game: render.js puts this file into a served copy of dist/view3d.js (the file on disk untouched). The shapes follow the sketches and the
 // owner's words; the colours, sizes and motion are the agent's proposals.
-// The form numbers 9945 to 9948 and the job ids are the drafts' own, not the game's. Their first drafts (the worm with a ring of teeth, in two skins; the thinner
+// The form numbers 9945 to 9947 and the job ids are the drafts' own, not the game's. Their first drafts (the worm with a ring of teeth, in two skins; the thinner
 // feathers; ADOBE as one block with a slab on top) are in this file's history (commit 102c58d). A model's front is +X (view3d/gameview.js turns it by -atan2(fy, fx)); the view
 // draws a model at about 0.36 of its own units (the Quillstone stands 0.71 tall there), hence each design's scale.
 // The owner's notes on the first drafts, 2026-12-11: "The mage slides on 4 bricks and should be grey with a glowing core, the feelers on the tech should be black with sandy
@@ -13,6 +14,7 @@
 // at rest "Twitch and test".
 // Of round 3 (2026-12-11): "Worm: show its teeth"; "No sand on the feelers and make them angled forward"; "The brick is still jutting out too much".
 // Of round 4: the worm "Yes, that's the worm" (APPROVED); the feelers "Make them thinner, one forward bristles on each"; ADOBE "The base is awkward".
+// Of round 5: the feelers' first thin try "Too skinny"; then, of the sturdier draft drawn two ways: "Feelers A", "Feelers: right now"; ADOBE "Yes, that's ADOBE".
 // ADOBE at rest: "Bricks keep shifting".
 (function () {
   const GROUND = '#b9925e';   // GROUND's colour on icons and the like: the agent's, provisional (GROUND-LINE.md §6)
@@ -277,13 +279,14 @@
   // ── DUST FEELER, the GROUND Technician ("A insect but not visible just feelers and attacks with rubble blasts"; "Mounds of dirt"; "And never surfaces") ──
   // The sketch (upright): two long thin feelers rising in a V from one spot, mounds of dirt either side. The insect itself is never drawn.
   // Its feelers' look, the owner's notes in order: "black with sandy dirt in the feathers"; "Bigger, fuller feathers"; "No sand on the feelers and make them angled
-  // forward"; then, of that draft: "Make them thinner, one forward bristles on each". The agent reads the last two ways, and draws both, for the owner to say:
-  //   kind 'A': both feelers angled forward (as in draft 3), each a stalk with ONE row of bristles, on its forward side;
-  //   kind 'B': ONE feeler angled forward and the other standing up, each a stalk with short bristles all round it.
+  // forward"; then, of that draft: "Make them thinner, one forward bristles on each". The agent read the last two ways and drew both (round 5):
+  //   A: both feelers angled forward (as in draft 3), each a stalk with ONE row of bristles, on its forward side;
+  //   B: ONE feeler angled forward and the other standing up, each a stalk with short bristles all round it.
   // DRAFT 4 drew them as thin wires; the owner, seeing reading A as the agent checked it: "Too skinny". DRAFT 5: sturdier stalks and closer bristles (bristled(), above).
+  // The owner, of draft 5: "Feelers A", and their thickness "Feelers: right now". So this is reading A; reading B is in this file's history (commit 334c487).
   // Soft heaps of dry dirt round the spot. At rest they "Twitch and test": each trembles now and then and dips to tap the air, one at a time. (When it moves,
   // "A moving molehill": the mounds heave along the floor with the feelers up; that is for the build, a still cannot show it.)
-  function feeler(kind) {
+  function feeler() {
     const g = G(), b = G(); g.add(b); b.scale.setScalar(2.2);
     const lump = dirtMat(1, 1, { flat: true }), heap = dirtMat(2.2, 1.1, { tint: 0xf2ece2, bump: 0.02 }), dark = DARK();
     const hole = new T.Mesh(new T.CircleGeometry(0.13, 18), dark); hole.rotation.x = -PI / 2; hole.position.y = 0.008; b.add(hole);
@@ -295,12 +298,9 @@
     const mounds = [];
     for (const [a, d, r, h, s0] of [[1.35, 0.33, 0.27, 0.17, 2], [2.75, 0.3, 0.2, 0.11, 9], [4.2, 0.34, 0.29, 0.19, 15], [5.75, 0.3, 0.2, 0.1, 23]]) { const m = mound(r, h, s0); m.position.set(Math.cos(a) * d, 0, Math.sin(a) * d); m.rotation.y = s0; b.add(m); mounds.push(m); }
     seed = 41; for (let i = 0; i < 9; i++) { const a = rnd() * TAU, r = 0.14 + 0.5 * rnd(), s = 0.03 + 0.035 * rnd(), c = clod(s, 60 + i * 3, 0.7, lump); c.position.set(Math.cos(a) * r, s * 0.4, Math.sin(a) * r); c.rotation.y = rnd() * TAU; b.add(c); }
-    const ONE = [[-1, 0, 0.45]], ALL = [[-1, 0, 0.45], [1, 0, 0.45], [0, 1, 0.45], [0, -1, 0.45]];   // one row on the forward side; rows all round
-    const F = kind === 'A'
-      ? [bristled({ len: 1.4, az: 0.3, e0: 1.25, e1: 0.62, ph: 0, s0: 3, r0: 0.04, rows: ONE, nb: 62, bl: 0.125, hb: 0.0085, tap: 0.3 }),      // both angled forward, a narrow V between them
-         bristled({ len: 1.2, az: -0.3, e0: 1.33, e1: 0.78, ph: 2.1, s0: 19, r0: 0.037, rows: ONE, nb: 54, bl: 0.115, hb: 0.0085, tap: 0.3 })]
-      : [bristled({ len: 1.4, az: 0.15, e0: 1.25, e1: 0.55, ph: 0, s0: 3, r0: 0.04, rows: ALL, nb: 42, bl: 0.075, hb: 0.0075, tap: 0.3 }),      // the longer one angled forward
-         bristled({ len: 1.2, az: 2.3, e0: 1.5, e1: 1.2, ph: 2.1, s0: 19, r0: 0.037, rows: ALL, nb: 36, bl: 0.07, hb: 0.0075, tap: 0.3 })];      // the shorter one standing up, leaning a little back and aside
+    const ONE = [[-1, 0, 0.45]];   // one row of bristles, on the feeler's forward side
+    const F = [bristled({ len: 1.4, az: 0.3, e0: 1.25, e1: 0.62, ph: 0, s0: 3, r0: 0.04, rows: ONE, nb: 62, bl: 0.125, hb: 0.0085, tap: 0.3 }),      // both angled forward, a narrow V between them
+      bristled({ len: 1.2, az: -0.3, e0: 1.33, e1: 0.78, ph: 2.1, s0: 19, r0: 0.037, rows: ONE, nb: 54, bl: 0.115, hb: 0.0085, tap: 0.3 })];
     F[0].position.set(0.01, 0, 0.035); F[1].position.set(0, 0, -0.035); F.forEach(m => b.add(m));
     function update(t, act) { const ac = act || 0; F.forEach(m => m.pose(t, ac)); mounds.forEach((m, i) => { m.scale.y = 1 + 0.035 * Math.sin(1.9 * t + i * 1.7) + 0.12 * ac; }); }
     update(0.5, 0);
@@ -308,8 +308,7 @@
   }
 
   f2(9946, 'DUSTJAW, the GROUND Brawler, draft 3 (its look approved): a smooth, bare pink-brown worm out of a ring of rubble, a rounded tip with a mouth in its end, the teeth set back inside; no feathers, no feelers (pictures only).', () => dustjaw());
-  f2(9945, 'ADOBE, the GROUND Mage, draft 2 with its base redrawn: a square bell built of grey bricks on four big square blocks, a brick coming a little way out of its face, its core\'s light between the bricks; its bricks keep shifting (pictures only).', () => adobe());
-  f2(9947, 'DUST FEELER, the GROUND Technician, draft 5, reading A: two black feelers, sturdier than draft 4\'s wires, both angled forward, one row of bristles on the forward side of each, out of mounds of dirt (pictures only).', () => feeler('A'));
-  f2(9948, 'DUST FEELER, the GROUND Technician, draft 5, reading B: two black feelers, sturdier than draft 4\'s wires, one angled forward and one standing up, short bristles all round each, out of mounds of dirt (pictures only).', () => feeler('B'));
-  for (const [id, no] of [['groundB3', 9946], ['groundM2', 9945], ['groundT3a', 9947], ['groundT3b', 9948]]) VIEW3D_JOBS[id] = { id, form: no, color: GROUND, idleAct: 0, action: [0.55, 1.0], brightCrystal: true, glowNormal: true };
+  f2(9945, 'ADOBE, the GROUND Mage, draft 2 with its base redrawn (its look approved): a square bell built of grey bricks on four big square blocks, a brick coming a little way out of its face, its core\'s light between the bricks; its bricks keep shifting (pictures only).', () => adobe());
+  f2(9947, 'DUST FEELER, the GROUND Technician, draft 5 (the owner\'s pick, "Feelers A"): two black feelers, both angled forward, one row of bristles on the forward side of each, out of mounds of dirt (pictures only).', () => feeler());
+  for (const [id, no] of [['groundB3', 9946], ['groundM2', 9945], ['groundT3a', 9947]]) VIEW3D_JOBS[id] = { id, form: no, color: GROUND, idleAct: 0, action: [0.55, 1.0], brightCrystal: true, glowNormal: true };
 })();
