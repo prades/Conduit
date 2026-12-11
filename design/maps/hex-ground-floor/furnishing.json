@@ -2900,12 +2900,6 @@
    "kind": "sequencer"
   },
   {
-   "id": "st_clone_bay",
-   "room": "hx_lab",
-   "prop": "chamber_2",
-   "kind": "clone_bay"
-  },
-  {
    "id": "st_analysis_bench",
    "room": "hx_lab",
    "prop": "cabinet_1",

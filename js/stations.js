@@ -39,7 +39,7 @@ const STATION_KINDS = {
     purifier_mount: { classes: null, get name() { return _stConvert() ? "PURIFICATION MODULE" : "PURIFIER MOUNT"; }, get build() { return _stConvert() ? 0 : 600; }, get cost() { return _stConvert() ? [] : [["purification_module", 1]]; },
         buildMsg: "MOUNTING THE MODULE… STAY AT THE CONSOLE", verbFn: () => _stConvert() ? convertVerb() : typeof questMountVerb === "function" ? questMountVerb() : "INSTALL",   // (build: the archive's 10 s install)
         canFn: () => _stConvert() ? convertCan() : typeof questMountCan === "function" ? questMountCan() : { ok: false, why: "NO QUEST" }, onStart: () => { if (typeof questMountStart === "function") questMountStart(); },
-        blockFn: () => typeof questMountBlocked === "function" ? questMountBlocked() : null,   // (the install's three, then the queen at the console: the build's progress holds, js/quests.js, js/bosses.js bossInstallBlocked)
+        blockFn: () => typeof questMountBlocked === "function" ? questMountBlocked() : null,   // (nothing holds it now: js/quests.js)
         use: () => _stConvert() ? convertOpen() : typeof questMountUse === "function" ? questMountUse() : { ok: false, why: "NO QUEST" } },
     // SIDE QUEST, the void walker on the Sewers' maintenance platform, met first by the Crystal (js/sidequest.js): a talk, a choice, then his shop; a station made at runtime when he appears (sqPlace), not a prop of the map
     sidequest: { name: "SIDE QUEST", classes: null, verbFn: () => typeof sqVerb === "function" ? sqVerb() : "TALK", canFn: () => typeof sqCan === "function" ? sqCan() : { ok: false, why: "NOBODY HERE" },
@@ -194,7 +194,7 @@ function facilityRelaysStart(F) {
     _fp.relays = {}; _fp.channel = null; _fp.surge = null; _fp.chargerReady = 0;
     for (const r of (F.relays || [])) _fp.relays[r.id] = { id: r.id, online: false };
     for (const it of _fp.items) if (it.fp === "prop" && it.kind === "sentry") { it.cd = 0; it.aim = 0; }
-    if (typeof sentriesStart === "function") sentriesStart();   // (every turret whole: js/antraids.js)
+    if (typeof sentriesStart === "function") sentriesStart();   // (every turret whole: js/sentries.js)
 }
 function relayOnline(id) { return !!(_fp && _fp.relays && _fp.relays[id] && _fp.relays[id].online); }
 // where a relay's node is (tiles): its wall decor's middle, a little into its room (SMOG ENGINEER's and CRYO TECH's reach is measured from it: js/playercards.js)

@@ -1,7 +1,7 @@
 // THE CATALOG (build 2026-11-17fg; docs/CATALOG.md; the owner, 2026-11-30: "I would like to have a page off my homepage that would be a catalog of all the creatures in the game, all the
 // followers, and it would have all of their attacks and their stats, their types, their class, and obviously a picture. And you should be able to move or rotate the creature around and tap
-// it to for it to use the attack that is selected"): `node tools/catalog.js` writes catalog.html, the home page's catalog of every follower and every creature you can meet.
-//   THE ENTRIES   the game's own list (js/showcase.js showcaseSubjects): the 21 evolved forms, the 3 unevolved followers, every class of every species a spawn table makes, the 3 bosses
+// it to for it to use the attack that is selected"): `node tools/catalog.js` writes catalog.html, the home page's catalog of every follower.
+//   THE ENTRIES   the game's own list (js/showcase.js showcaseSubjects): the 21 evolved forms and the 3 unevolved followers (the creatures and bosses went with the creatures on 2026-12-11)
 //   THEIR NUMBERS read from the game's code, each made by the stage's own makers (js/showcase.js) in the game's code run here: its stats at the level shown, its class, element, family,
 //                 damage types, status, what it is weak to and resists, and each attack as the game says it (its battle card's words, its INFO card's rows: js/cardbattle.js, js/unitinfo.js)
 //   THE STAGE     the game itself in a frame (play.html?testchamber&showcase&engine=3d&battles=cards): the chosen one and the practice dummy in 3D; a finger turns it, a pinch zooms, a tap
@@ -61,33 +61,6 @@ async function collect() {
                 if (e.kind === "form") E.notes.push("Level " + e.level + " with the same base stats as every form (the balance page's), and three energy cards of its own element: every attack open.");
                 else E.notes.push("An unevolved follower at the tutorial's follower level. Its element is its energy card: choose one above. Holding one, it evolves into its element's form of its class at level " + (typeof EVOLVE_LEVEL !== "undefined" ? EVOLVE_LEVEL : 8) + ".");
                 drop(f);
-            } else {
-                const c = _scCreature(e, S, e.element); if (!c) continue;
-                _sc.subj = c; _sc.entry = e;
-                const Bz = e.kind === "boss" ? bossEnc(e.boss) : null;
-                E.species = e.species; E.cls = e.kind === "boss" ? "BOSS" : String(e.cls).toUpperCase(); E.speciesLabel = speciesLabel(e.species);
-                E.stats = [["HEALTH", R(c.maxHealth)], [e.kind === "boss" && Bz && Bz.moves ? "POWER" : "BITE", R(c.power)], ["DEFENSE", R(c.def || 0)], ["SPEED", spd(c) + " tiles/s"]];
-                const els = (e.elements || [e.element]).map(x => x ? elLabel(x) : "PLAIN");
-                E.types = [["CLASS", E.cls], ["SPECIES", E.speciesLabel], ["ELEMENT", e.kind === "boss" ? (e.element ? elLabel(e.element) : "NONE") : els.join(" OR ")]];
-                if (!(Bz && Bz.moves)) E.types.push(["BITE TYPE", L(typeof DMG_RACE_BITE !== "undefined" ? DMG_RACE_BITE[e.species] : null) || "—"]);
-                if (c.abilityKey && typeof ABILITY_DEFS !== "undefined" && ABILITY_DEFS[c.abilityKey]) E.types.push(["SPECIAL", ABILITY_DEFS[c.abilityKey].name]);
-                E.weak = row(typeof DMG_RACE !== "undefined" ? DMG_RACE[e.species] : null);
-                const plays = showcasePlays();
-                for (const p of plays) {
-                    let rows = [], fx = p.fx || "", note = "";
-                    if (p.id === "bite") rows = [["DAMAGE", R(c.power) + " (its bite)"], ["TYPE", L(DMG_RACE_BITE[e.species]) || "—"]];
-                    else if (p.id === "special") { const D = ABILITY_DEFS[c.abilityKey] || {}; const K = { windup: ["WIND-UP", v => sec(v)], duration: ["LASTS", v => sec(v)], dmg: ["DAMAGE", v => v + "× its bite (" + R(c.power * v) + ")"], radius: ["RADIUS", v => v + " tiles"], distance: ["DISTANCE", v => v + " tiles"], min: ["FROM", v => v + " tiles"], max: ["UP TO", v => v + " tiles"], trigger: ["WHEN ONE IS WITHIN", v => v + " tiles"], n: ["CALLS", v => v + " of its kind, a level under it"], below: ["WHEN UNDER", v => Math.round(v * 100) + "% health"], escapeBelow: ["WHEN UNDER", v => Math.round(v * 100) + "% health"], slowFactor: ["SLOWS TO", v => Math.round(v * 100) + "% pace"], shred: ["DEFENSE CUT", v => Math.round(v * 100) + "%"] };
-                        for (const k of Object.keys(K)) if (typeof D[k] === "number") rows.push([K[k][0], K[k][1](D[k])]);
-                        if (typeof DMG_ABILITY !== "undefined" && DMG_ABILITY[D.name]) rows.push(["TYPE", L(DMG_ABILITY[D.name])]); }
-                    else if (p.move && Bz) { const M = (Bz.moves && Bz.moves[p.move]) || (Bz.attacks && Bz.attacks[p.move]) || (p.move === "waves" ? Bz.waves : null) || {};
-                        const K = { every: ["EVERY", v => "up to " + sec(v)], windup: ["WIND-UP", v => sec(v)], reach: ["REACH", v => v + " tiles past its body"], radius: ["RADIUS", v => v + " tiles"], range: ["RANGE", v => v + " tiles"], trigger: ["WHEN ONE IS WITHIN", v => v + " tiles"], power: ["DAMAGE", v => v + "× its power (" + R(c.power * v) + ")"], push: ["THROWS BACK", v => v + " tiles"], n: ["CALLS", v => v + " at a time"], cap: ["AT MOST", v => v + " of its brood alive"], first: ["FIRST", v => sec(v) + " after it wakes"] };
-                        for (const k of Object.keys(K)) if (typeof M[k] === "number") rows.push([K[k][0], K[k][1](M[k])]);
-                        if (M.type) rows.push(["TYPE", L(M.type)]); }
-                    E.plays.push({ id: p.id, name: p.name, tag: p.tag, fx, note, rows, play: !p.list, why: p.list ? "This move plays in its own fight, in real time: not on this stage yet." : "" });
-                }
-                if (e.kind === "boss") E.notes.push("Met in its own fight in " + ((Bz && Bz.room && typeof FP_ROOM_TAG !== "undefined" && FP_ROOM_TAG[Bz.room]) || "its lair") + ", at its encounter's level and size. It stands on the stage; " + (plays.some(p => !p.list) ? "its bite and special play there, its encounter's moves are listed." : "its moves are listed, not played there yet."));
-                else E.notes.push("At the highest level it is met at (" + (e.levels ? "levels " + e.levels[0] + " to " + e.levels[1] : "level " + e.level) + ")" + (els.length > 1 ? "; met " + els.join(" and ").toLowerCase() : "") + ".");
-                drop(c);
             }
             out.entries.push(E);
         }
@@ -102,8 +75,6 @@ function render(D) {
     const groups = [
         { id: 'followers', label: 'FOLLOWERS', sub: 'EVOLVED FORMS', list: D.entries.filter(e => e.kind === 'form') },
         { id: 'young', label: 'UNEVOLVED', sub: 'BEFORE THEY EVOLVE', list: D.entries.filter(e => e.kind === 'young') },
-        { id: 'creatures', label: 'CREATURES', sub: 'WHAT YOU MEET', list: D.entries.filter(e => e.kind === 'creature') },
-        { id: 'bosses', label: 'BOSSES', sub: 'THEIR OWN FIGHTS', list: D.entries.filter(e => e.kind === 'boss') },
     ];
     const col = e => (e.element && EL[e.element] ? EL[e.element].color : e.kind === 'creature' || e.kind === 'boss' ? '#ff8a6a' : '#19e6c1');
     const mark = e => '<span class="mk" style="--c:' + col(e) + '">' + esc(e.name.replace(/^(THE|UNEVOLVED) /, '').slice(0, 2)) + '</span>';

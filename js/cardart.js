@@ -29,7 +29,7 @@
 //   A FOLLOWER    of an evolved form with a species (js/cards.js EQUIP_FORM_SUBCLASS) carries that species' texture as a third layer over the element's and the class's, in the species' colour at
 //                 CARD_ART.speciesAlpha, so the element and the class still lead: the crust at half its size (the drawing twice across the band), the others once at their own size (a broad texture laid
 //                 twice across would show a seam). An egg has none until it evolves; a retired form has no species (js/cards.js), so none.
-//   THE EMBLEMS   flat one-colour emblems after Super Smash Bros.' series symbols (the owner: "Just make it like Super Smash Bros."), our own drawings: one for each species, each element and each enemy race.
+//   THE EMBLEMS   flat one-colour emblems after Super Smash Bros.' series symbols (the owner: "Just make it like Super Smash Bros."), our own drawings: one for each species and each element (and each enemy race, till the creatures went on 2026-12-11).
 // HOW: each picture is a small standalone SVG used as a CSS background (a data: URL, made once and kept). It is set through a class this file writes into one <style> (#cardArtCss), each class setting one CSS
 // variable: --tex (a texture or a backdrop), --gem (the crystal or the cube) or --emb (an emblem, with --emc its own colour). The page's CSS lays var(--tex) under its veils (game.html "THE 3D CARDS", "THE
 // FOLLOWERS' BACKDROPS") and var(--emb) as a mask before the text (game.html "THE EMBLEMS"). The crystal and the cube are drawn flat, already turned (the same turns as the canvas's CSS ones), so a card is a
@@ -54,7 +54,6 @@ const CARD_ART = {
 const CARD_ART_ELEMENTS = ["fire", "electric", "ice", "flux", "core", "toxic", "blossom", "water"];   // (water: docs/WATER-LINE.md stage 4, its texture and emblem the agent's, PROVISIONAL)   // (blossom: BLOOM, js/config.js; its texture and emblem since build 2026-11-08i, approved 2026-11-08)
 const CARD_ART_CLASSES = ["brawler", "mage", "technician"];
 const CARD_ART_SPECIES = ["spinelegged", "mollusk", "elemental", "drone", "jelly"];   // js/cards.js EQUIP_SUBCLASSES
-const CARD_ART_RACES = ["ant", "beetle", "scorpion", "spider", "mantis", "moth"];      // the enemy races (js/damage.js DMG_RACE; the roly-poly's emblem from build 2026-11-14h till it was deleted, 2026-12-11)
 
 // ── small helpers ──
 let _caSeed = 1;
@@ -519,42 +518,6 @@ const CARD_ART_EMBLEMS = {
         const hex = (r, cw) => _caPoly([0, 1, 2, 3, 4, 5].map(i => [16 + r * Math.cos((i * 60 - 90) * Math.PI / 180), 16 + r * Math.sin((i * 60 - 90) * Math.PI / 180)]), cw);
         return hex(14, true) + hex(9.6, false) + hex(5.8, true);
     } },
-    // THE ENEMY RACES, in the enemy colour
-    ant: { col: "#ff8a6a", d() {   // head, waist and banded abdomen, bent legs, feelers
-        let d = _caDisc(16, 6.6, 3) + _caEll(16, 13, 2.3, 2.6, true) + _caEll(16, 22.6, 5, 6.5, true);          // head, waist, abdomen
-        d += _caBoth([[14.6, 4.6], [12.2, 1.9], [9.8, 1.6]], 1.4);                                                // the feelers
-        [[[14.2, 12], [9.5, 9.6], [7.4, 6.6]], [[14, 13.2], [8.6, 14], [5.6, 17.6]], [[14.4, 14.6], [10, 19.4], [8.6, 25]]].forEach(l => { d += _caBoth(l, 1.7); });   // the legs
-        return d + _caPoly([[12.2, 21.5], [19.8, 21.5], [19.8, 22.5], [12.2, 22.5]], false) + _caPoly([[12.6, 25.2], [19.4, 25.2], [19.4, 26.2], [12.6, 26.2]], false);   // cut: the abdomen's bands
-    } },
-    beetle: { col: "#ff8a6a", d() {   // a horned beetle: the shell split down its back, the line of the pronotum, six bent legs
-        let d = _caEll(16, 19, 8.5, 10, true) + _caEll(16, 7.5, 4.2, 3.4, true) + _caPoly([[15, 5], [16, .8], [17.6, 1.6], [17, 5.2]], true);
-        [[[9.5, 13.5], [5.5, 11.5], [3.5, 8]], [[8.2, 18.5], [3.8, 19], [2, 22.5]], [[9, 24], [5.5, 27], [5, 30.5]]].forEach(l => { d += _caBoth(l, 1.7); });
-        return d + _caPoly([[10.2, 12.1], [21.8, 12.1], [21.8, 13], [10.2, 13]], false) + _caPoly([[15.55, 13.8], [16.45, 13.8], [16.45, 28], [15.55, 28]], false);   // cuts: the pronotum's line, the split of the shell
-    } },
-    scorpion: { col: "#ff8a6a", d() {   // open pincers, eight short legs, the tail curling up to its sting
-        let d = _caEll(16, 15, 4.6, 6, true) + _caBoth([[13.4, 11], [9.8, 8.6], [8.4, 7.4]], 2) + _caPie(7.5, 5.5, 3.4, -115, 28) + _caPie(24.5, 5.5, 3.4, -65, 28);
-        [[[12, 13], [7.5, 12.5], [5.6, 14.6]], [[11.6, 15.4], [7, 16.2], [5.4, 18.6]], [[11.8, 17.6], [7.6, 19.6], [6.6, 22.2]], [[12.6, 19.6], [9.6, 23], [9.4, 25.6]]].forEach(l => { d += _caBoth(l, 1.4); });
-        [[16, 22.5, 2.9], [16.6, 26, 2.7], [18.6, 28.8, 2.5], [21.8, 29.6, 2.3], [24.6, 27.6, 2.1], [25.6, 24.4, 1.9]].forEach(q => { d += _caDisc(q[0], q[1], q[2]); });   // the tail's segments, overlapping into one curl
-        return d + _caPoly([[24.4, 23.6], [27.2, 22.6], [25.2, 19.4]], true);                                     // the sting
-    } },
-    spider: { col: "#ff8a6a", d() {   // the round abdomen with a mark cut in it, the head, eight long bent legs
-        let d = _caEll(16, 20.5, 6.2, 7, true) + _caEll(16, 10, 4, 3.6, true);
-        [[[13, 9], [8, 4.5], [4.5, 6.5]], [[12.6, 10.4], [6.5, 8.8], [2.6, 12.4]], [[12.6, 11.8], [6.8, 14.4], [3.2, 19.4]], [[13.2, 12.8], [8.6, 18.6], [6.4, 25]]].forEach(l => { d += _caBoth(l, 1.5); });
-        return d + _caPoly([[16, 17.4], [17.6, 20.2], [16, 23], [14.4, 20.2]], false);                            // cut: the mark on its back
-    } },
-    mantis: { col: "#ff8a6a", d() {   // the triangular head with its eyes, the long neck, the folded raptor arms with hooks, a banded abdomen, four legs
-        let d = _caPoly([[11.8, 3.2], [20.2, 3.2], [16, 8]], true) + _caDisc(12, 3.6, 1.6) + _caDisc(20, 3.6, 1.6) + _caBar([[16, 7.6], [16, 15.2]], 2.2) + _caEll(16, 22.6, 3.8, 7.6, true);
-        d += _caBoth([[15, 10.6], [10.2, 7.6], [8.6, 13.6]], 1.9) + _caPoly([[8.2, 13.2], [6.6, 12.4], [8.6, 11.4]], true) + _caPoly([[23.8, 13.2], [25.4, 12.4], [23.4, 11.4]], true);   // the arms and their hooks
-        [[[14.6, 15.6], [9.4, 18.8], [7.6, 24.6]], [[14.4, 18], [10, 23.6], [9.4, 30]]].forEach(l => { d += _caBoth(l, 1.3); });
-        return d + _caPoly([[13.2, 20.6], [18.8, 20.6], [18.8, 21.4], [13.2, 21.4]], false) + _caPoly([[13.4, 24.6], [18.6, 24.6], [18.6, 25.4], [13.4, 25.4]], false);   // cuts: the abdomen's bands
-    } },
-    moth: { col: "#ff8a6a", d() {   // four spread wings with an eyespot cut in each upper one, the body, the head, two feelers
-        let d = _caEll(16, 17, 1.8, 8.5, true) + _caDisc(16, 7.6, 2);
-        d += _caPoly([[14.6, 10], [7.5, 4.5], [2, 6], [2.4, 13.5], [7, 17.5], [14.4, 15.6]], true) + _caPoly([[17.4, 10], [24.5, 4.5], [30, 6], [29.6, 13.5], [25, 17.5], [17.6, 15.6]], true);
-        d += _caPoly([[14.4, 17], [8, 18.5], [4.5, 23.5], [7.5, 28], [12.5, 26.5], [14.8, 21]], true) + _caPoly([[17.6, 17], [24, 18.5], [27.5, 23.5], [24.5, 28], [19.5, 26.5], [17.2, 21]], true);
-        d += _caBoth([[15.2, 6.2], [13, 2.4], [10.2, 1.4]], 1.2);
-        return d + _caEll(7, 10.5, 1.8, 1.8, false) + _caEll(25, 10.5, 1.8, 1.8, false);                          // cuts: the eyespots
-    } },
 };
 const _caEmbMemo = {};
 function cardArtEmblemPath(key) { const E = CARD_ART_EMBLEMS[key]; if (!E) return ""; if (_caEmbMemo[key] === undefined) _caEmbMemo[key] = E.d(); return _caEmbMemo[key]; }
@@ -626,8 +589,6 @@ function cardArtUnitClass(f) {
 function cardArtEmblemClass(key) { const E = CARD_ART_EMBLEMS[key]; return E ? _caRule("cae-" + key, "--emb", cardArtUrl("e:" + key, () => cardArtEmblemSvg(key)), "--emc:" + E.col) : ""; }
 // the emblem before a card's kind line (on its face, its hologram's shadow and its details): a species card's species'; "" for the rest (where the element emblems go is not chosen yet)
 function cardArtKindEmblemClass(c) { return c && c.kind === "subclass" && CARD_ART.species[c.match] ? cardArtEmblemClass(c.match) : ""; }
-// an enemy's race emblem (the enemy card, before its name): its race's (js/damage.js DMG_RACE), "" for a creature of none
-function cardArtRaceEmblemClass(a) { const r = a && a.speciesName; return r && CARD_ART_RACES.indexOf(r) >= 0 ? cardArtEmblemClass(r) : ""; }
 // an order's emblem (the enemy card's ALL, RUN and ATTACK): cao-<key>, drawn before its word as the emblems are (game.html "THE EMBLEMS"); "" for none
 function cardArtOrderClass(key) { const E = CARD_ART_ORDERS[key]; return E ? _caRule("cao-" + key, "--emb", cardArtUrl("o:" + key, () => cardArtOrderSvg(key)), "--emc:" + E.col) : ""; }
 // the class of an equip card's floating object: the cube on a CLASS card, else the crystal, in the card's colour

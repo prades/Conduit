@@ -11,12 +11,6 @@ const ROLE_INFO = {
     sniper:  { label: "MAGE",       text: "Fires from a distance." },
     camper:  { label: "TECHNICIAN", text: "Holds a post." },
 };
-const CLONE_SPECIAL = {
-    scorpion: "STINGER", spider: "WEB SHOT", mantis: "AMBUSH", moth: "DUST",
-};
-const CLONE_SPECIAL_TEXT = {
-    scorpion: "Fires its stinger tail from the rear.", spider: "Spits spinneret venom from the rear.", mantis: "Strikes with its raptorial forelegs at range.", moth: "Blows a cloud of wing-dust powder.",
-};
 const _uiSec = f => Math.round(f / 60 * 100) / 100 + " s";   // (to the hundredth, no trailing zeros: the second attacks' halved times are 2.75 s and the like since build 2026-11-10a)
 const _uiX = n => n + "×";
 
