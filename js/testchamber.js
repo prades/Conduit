@@ -13,11 +13,12 @@
 //   3D, CARDS      what the address gets (js/config.js enginePlan): over the web the plain game is the 3D view with card battles, so ?testchamber alone is that; from a file on disk,
 //                  ?testchamber&engine=3d&battles=cards. The 3D view builds the room (view3d/gamemap.js VIEW3D_ROOMS).
 //   THE PANEL      TEST CHAMBER (a chip at the top of the screen) opens it: THE SQUAD (three places: an element, a role, evolved or not, a level, the energy cards in its slots), YOUR CLASS,
-//                  ENERGY CARDS (the stock filled again). (ENEMIES, a species, a class, an element, a level, how many, and CLEAR, went with the creatures on 2026-12-11: the owner, "Bugs and clones are gone
-//                  in this new game". OPEN, docs/OPEN-QUESTIONS.md: what the chamber's enemies are now.)
+//                  ENEMIES (a robot's side: up to TEST_CHAMBER.foesMax places, each any follower form and a level, sent out by the Circuit robots' own form-maker, js/circuit.js circuitRival;
+//                  and CLEAR), ENERGY CARDS (the stock filled again). (Its enemies were the creatures, a species, a class, an element, a level and how many, till they went on 2026-12-11; the owner, the
+//                  same day: "The test chamber's enemy picker offers robots' creatures".)
 // NOTHING HERE IS A RULE OF THE GAME, AND NO NUMBER IS NEW. A follower is made by the game's own maker (js/helpers.js spawnFollowerAtCrystal), levelled by its own levelling (js/levels.js),
 // evolved into the form the game gives its element and role (js/evolution.js evolutionFor), its energy cards put in its slots as the game holds them (js/energy.js). What the chamber's own
-// numbers are (its size, how many cards in stock) is the agent's, for the owner to change (TEST_CHAMBER).
+// numbers are (its size, how many cards in stock, how many enemies at a press) is the agent's, for the owner to change (TEST_CHAMBER).
 
 const TEST_CHAMBER = {
     flag: /[?&]testchamber\b/,
@@ -30,6 +31,10 @@ const TEST_CHAMBER = {
     // THE SQUAD ASKED FOR: three places, each { element (a real one, "none", or "" for nobody), role, evolved, level (null: the tutorial's follower level), cards (an evolved one's energy
     // cards of its own element in its slots, 0 to 3) }. At first a new game's kind of three. The panel changes it; nothing keeps it past the page.
     squad: [{ element: "electric", role: "brawler", evolved: false, level: null, cards: 3 }, { element: "core", role: "sniper", evolved: false, level: null, cards: 3 }, { element: "fire", role: "camper", evolved: false, level: null, cards: 3 }],
+    // THE ENEMIES ASKED FOR (the owner, 2026-12-11: a robot's creatures, "any follower form and level"): up to foesMax places, each { form (an evolved form's id, "" for nobody), level (null: the tutorial's
+    // follower level) }, sent out together as a robot sends its forms (three, as a Carrier's capsules: the agent's, provisional); they stand at `foes`, the north half, in sight and out of reach
+    foesMax: 3, foes: [8, 3],
+    enemies: [{ form: "quillstone", level: null }, { form: "", level: null }, { form: "", level: null }],
 };
 
 let _tcSearch = null, _tcFlag = false;
@@ -135,6 +140,51 @@ function testChamberSquadSet(list) {
     return out;
 }
 
+// ── THE ENEMIES: A ROBOT'S FORMS (the owner, 2026-12-11) ──
+// the forms the picker offers: every follower form the game has that the Circuit's form-maker makes (js/circuit.js circuitRival: not a legacy form, one with a class), by element then name
+function testChamberForms() {
+    if (typeof EVOLUTIONS === "undefined") return [];
+    const order = typeof ELEMENTS !== "undefined" ? ELEMENTS.map(e => e.id) : [];
+    return Object.values(EVOLUTIONS).filter(d => d && !d.legacy && d.role && d.element).sort((a, b) => (order.indexOf(a.element) - order.indexOf(b.element)) || String(a.name).localeCompare(String(b.name))).map(d => d.id);
+}
+// the chamber's enemies alive now
+function testChamberEnemies() { return typeof actors === "undefined" ? [] : actors.filter(a => a && a.testChamberFoe && !a.dead); }
+// free tiles of the room, nearest the enemies' spot first: on its floor, with nobody on them or beside them
+function _tcSpots(F, n) {
+    const at = testChamberTile(F, TEST_CHAMBER.foes), out = []; if (!at || typeof _fp === "undefined" || !_fp.cellsP || typeof facilityRoomAt !== "function") return out;
+    const cells = []; for (const kv of _fp.cellsP) { const c = kv[1], r = facilityRoomAt(c[0], c[1], F); if (r && r.id === TEST_CHAMBER.room) cells.push(c); }
+    cells.sort((p, q) => Math.hypot(p[0] - at[0], p[1] - at[1]) - Math.hypot(q[0] - at[0], q[1] - at[1]));
+    const busy = [[player.x, player.y, 3]].concat(actors.filter(a => a && !a.dead && a !== player && Number.isFinite(a.x)).map(a => [a.x, a.y, 1.2]));
+    for (const c of cells) { if (out.length >= n) break; if (busy.every(b => Math.hypot(b[0] - c[0], b[1] - c[1]) >= b[2])) { out.push(c); busy.push([c[0], c[1], 1.2]); } }
+    return out;
+}
+// EVERY ENEMY OF THE CHAMBER GONE (a battle under way ended first): taken out, not felled, so nothing is paid. How many went.
+function testChamberClear() {
+    if (!testChamberOn() || typeof actors === "undefined") return 0;
+    if (typeof cardBattleActive === "function" && cardBattleActive() && typeof cardBattleEnd === "function") { try { cardBattleEnd(); } catch (e) {} }
+    const gone = testChamberEnemies(); for (const a of gone) { a.dead = true; a.deathProcessed = true; a._xpGiven = true; a.progressCounted = true; }
+    actors = actors.filter(a => gone.indexOf(a) < 0);
+    for (const a of actors) if (a && gone.indexOf(a.currentTarget) >= 0) a.currentTarget = null;
+    return gone.length;
+}
+// THE ENEMIES SENT OUT, in place of the chamber's last ones: `list`, up to foesMax places ({ form, level }), each made by the Circuit's own form-maker (js/circuit.js circuitRival: a follower of
+// the red side, of that form at that level, its energy cards of its element in its slots), facing you, standing until a battle. A form of an element no player has yet (WATER) gets its cards here, as
+// the squad's does. The enemies made.
+function testChamberEnemySet(list) {
+    const F = _tcF(); if (!testChamberOn() || !F || typeof circuitRival !== "function") return [];
+    testChamberClear();
+    TEST_CHAMBER.enemies = (list || []).slice(0, TEST_CHAMBER.foesMax).map(e => ({ form: e && typeof e.form === "string" ? e.form : "", level: e ? e.level : null }));
+    const forms = testChamberForms(), want = TEST_CHAMBER.enemies.filter(e => forms.indexOf(e.form) >= 0), spots = _tcSpots(F, want.length), out = [];
+    want.forEach((e, i) => {
+        const at = spots[i]; if (!at) return;
+        const f = circuitRival(e.form, _tcLevel(e.level, testChamberFollowerLevel()), at); if (!f) return;
+        if (_tcUnfound(f.element)) { f.testChamber = true; f.energy = (f.energy || [null, null, null]).map(() => f.element); }   // (an element not found yet: its own cards, js/energy.js _energyTestOwn)
+        const dx = player.x - f.x, dy = player.y - f.y, L = Math.hypot(dx, dy) || 1; f.dirX = dx / L; f.dirY = dy / L;
+        f.testChamberFoe = true; out.push(f);
+    });
+    return out;
+}
+
 // YOUR CLASS, by the game's own choosing (js/classes.js classSet): its kit comes with it as in the game. Its own gear that the game hands out elsewhere (the Gunslinger's gun from the
 // Armory's locker, a Mutator's serum from the hood) is still fetched there: up the chamber's stairs.
 // The Crystal's words for the class's stage are not said here (they are the tutorial's, about fetching that gear): marked said, as a loaded game's are (js/tutorial.js _tutSay).
@@ -173,6 +223,13 @@ function _tcSquadRow(i, s) {
         '<span class="tc-l">CARDS</span><select data-k="cards">' + [0, 1, 2, 3].map(n => _tcOpt(n, n, (Number.isFinite(s.cards) ? s.cards : 3) === n)).join("") + "</select>" +
         '<span class="tc-form"></span></div>';
 }
+function _tcFormLabel(id) { const d = typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[id] : null; if (!d) return String(id).toUpperCase(); const e = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === d.element) : null; return d.name + " · " + ((e && e.label) || String(d.element).toUpperCase()) + " " + _tcRoleLabel(d.role === "hybrid" ? "brawler" : d.role); }
+function _tcEnemyRow(i, e) {
+    const lv = e.level === null || e.level === undefined ? testChamberFollowerLevel() : e.level;
+    return '<div class="tc-row" data-enemy="' + i + '"><span class="tc-n">' + (i + 1) + "</span>" +
+        '<select data-k="form">' + _tcOpt("", "NOBODY", !e.form) + testChamberForms().map(id => _tcOpt(id, _tcFormLabel(id), e.form === id)).join("") + "</select>" +
+        '<span class="tc-l">LV</span><button data-step="-1">−</button><input type="number" data-k="level" min="1" max="' + (typeof LEVEL_CAP !== "undefined" ? LEVEL_CAP : 100) + '" value="' + lv + '"><button data-step="1">+</button></div>';
+}
 function _tcHtml() {
     return '<button class="tc-x" data-act="close">CLOSE</button><h2>TEST CHAMBER</h2><p>Nothing here is saved, and your own saved game is not touched. NEW GAME starts the chamber again.</p>' +
         "<h3>THE SQUAD</h3><p>Up to three. An unevolved follower's element is its energy card; with one, it evolves by itself at level " + (typeof EVOLVE_LEVEL !== "undefined" ? EVOLVE_LEVEL : 8) + ". CARDS: an evolved follower's energy cards of its own element (1 its second attack, 2 its extra attack, 3 its Ultimate).</p>" +
@@ -180,6 +237,9 @@ function _tcHtml() {
         '<div class="tc-row"><button class="go" data-act="squad">MAKE THIS SQUAD</button><span class="tc-say" data-say="squad"></span></div>' +
         "<h3>YOUR CLASS</h3>" + '<div class="tc-row" data-classes>' + (typeof CLASSES !== "undefined" ? Object.keys(CLASSES).map(k => '<button data-class="' + k + '">' + (typeof className === "function" ? className(k) : k) + "</button>").join("") : "") + "</div>" +
         "<p>Its own gear is still fetched where the game hands it out (the Gambler's gun at the Armory's locker, a serum at the hood): up the chamber's stairs.</p>" +
+        "<h3>ENEMIES</h3><p>A robot's side: up to " + TEST_CHAMBER.foesMax + " follower forms at the level you pick, sent out at the far end as a Circuit robot sends its own. They stand until you tap one, or its card, and the battle is with all of them.</p>" +
+        TEST_CHAMBER.enemies.concat([{ form: "", level: null }, { form: "", level: null }, { form: "", level: null }]).slice(0, TEST_CHAMBER.foesMax).map((e, i) => _tcEnemyRow(i, e)).join("") +
+        '<div class="tc-row"><button class="go" data-act="enemies">SEND THEM OUT</button><button class="warn" data-act="clear">CLEAR ENEMIES</button><span class="tc-say" data-say="enemies"></span></div>' +
         "<h3>ENERGY CARDS</h3><p>" + TEST_CHAMBER.stock + " of every element are in your stock: put them in a follower's slots on the roster, as any card.</p>" +
         '<div class="tc-row"><button class="go" data-act="energy">FILL THE STOCK AGAIN</button><span class="tc-say" data-say="energy"></span></div>';
 }
@@ -202,6 +262,8 @@ function _tcClick(ev) {
     else if (t.dataset.class) testChamberClass(t.dataset.class);
     else if (t.dataset.act === "close") return testChamberPanel(false);
     else if (t.dataset.act === "squad") { const list = []; P.querySelectorAll("[data-squad]").forEach(row => { const s = _tcRead(row); list.push({ element: s.element, role: s.role, evolved: !!s.evolved, level: _tcLevel(s.level, testChamberFollowerLevel()), cards: Number(s.cards) }); }); const made = testChamberSquadSet(list); _tcSay("squad", made.length + " MADE: " + made.map(f => (f.evolved && typeof EVOLUTIONS !== "undefined" && EVOLUTIONS[f.evolved] ? EVOLUTIONS[f.evolved].name : "UNEVOLVED") + " LV " + f.level).join(", ")); }
+    else if (t.dataset.act === "enemies") { const list = []; P.querySelectorAll("[data-enemy]").forEach(row => { const e = _tcRead(row); list.push({ form: e.form, level: _tcLevel(e.level, testChamberFollowerLevel()) }); }); const made = testChamberEnemySet(list); _tcSay("enemies", made.length ? made.length + " SENT OUT: " + made.map(f => EVOLUTIONS[f.evolved].name + " " + f.level).join(", ") : "NOBODY SENT OUT"); }
+    else if (t.dataset.act === "clear") _tcSay("enemies", testChamberClear() + " CLEARED");
     else if (t.dataset.act === "energy") _tcSay("energy", testChamberEnergy() + " ELEMENTS FILLED TO " + TEST_CHAMBER.stock);
     _tcSync();
 }
