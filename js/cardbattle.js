@@ -326,7 +326,7 @@ function cardBattleRun() {
     if (cardBattleActive() && T) { if (T.who !== "you" || _cb.playing) return false; _cb.ranAt = _cbF(); _cb.mkRan = true; _cbFoesTurn(true); return true; }
     _cb.ranAt = _cbF(); _cb.mkRan = true; return cardBattleEnd();
 }
-// THE CARD MARKET (docs/CARD-MARKET.md; js/cardmarket.js): as a battle ends, its result rates the squad's forms, the cube's class, the cards used and the other side. WON: every enemy of it down; LOST:
+// THE CARD MARKET (docs/CARD-MARKET.md; js/cardmarket.js): as a battle ends, its result rates the squad's forms, the cube's class, the cards used and the other side (its forms, by form, and its robot). WON: every enemy of it down; LOST:
 // your squad down (or you); RUN: logged, nothing moves; ended any other way (walked away, the battle never on), nothing. Not in the test chamber, not on the website's background (nothing kept there).
 function _cbMarketEnd() {
     if (typeof marketBattleEnd !== "function") return null;
@@ -337,7 +337,7 @@ function _cbMarketEnd() {
     if (!result) { marketBattleEnd(null); return null; }
     const robot = foes.map(a => a.circuitRobot).find(Boolean) || null;
     return marketBattleEnd({ result, forms: squad.map(marketFormKey), cls: typeof playerClassKey !== "undefined" ? marketClassKey(playerClassKey) : null, robot: robot ? marketRobotKey(robot) : null,
-        wild: robot ? [] : foes.filter(a => !a.circuitRobot).map(marketWildKey), cards: marketUsed() });
+        foes: foes.map(marketFormKey), cards: marketUsed() });
 }
 function _cbMarketUse(key, n) { if (key && typeof marketUse === "function") marketUse(key, n); }
 // ── STEP 3: THE TURNS (§2.2, §2.4, §2.10, §2.11, §2.12, §2.15, §2.16, §2.17, §2.19, §2.20, §2.21, §2.22, §2.25) ──

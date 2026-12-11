@@ -13,7 +13,8 @@
 //   R2 · THE CHALLENGE      Carriers stand on the hexagon floor (only with ?hexfloor); a tap on one asks CHALLENGE?; challenged, its forms pop out in front of it (its capsules going dark) and
 //                           a card battle begins. WON (every form down): a booster pack opened free, the robot beaten. LOST or RUN: its forms go back into it, nothing lost.
 //                           Its forms take no turn yet (R3: their attacks on your squad): their turn passes, said WAITS.
-//                           THE CARD MARKET (docs/CARD-MARKET.md, js/cardmarket.js): a robot is rated as a side (its forms are not rated apart): its rating and record on its CHALLENGE? card.
+//                           THE CARD MARKET (docs/CARD-MARKET.md, js/cardmarket.js): a robot's side is its forms, rated BY FORM as yours are (the owner, 2026-12-11: "The card market
+//                           rates by form"), and the robot itself: its rating and record on its CHALLENGE? card.
 // Every number, place, form and level here is the agent's, provisional.
 
 const CIRCUIT = {

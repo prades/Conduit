@@ -190,6 +190,7 @@ function followerRecord(a) {
     return {
         element: a.element || "fire", personality: a.personality, combatTrait: a.combatTrait, naturalTrait: a.naturalTrait, perk: a.perk, stats: a.stats, role: a.role,
         uid: a.uid || null, partnerUid: a.partnerUid || null,   // its bond (js/bonds.js)
+        nick: typeof a.nick === "string" && a.nick ? a.nick : undefined,   // its NAME (js/redeem.js unitSetNick; saved since 2026-12-11: an old save's followers have none)
         conv: a.convertedFrom ? { from: a.convertedFrom, at: a.convertedAt || 0 } : undefined,   // converted at the purification module: what it was (js/conversion.js); an old save has none
         base: a.base || undefined, level: a.level, xp: a.xp,   // its level (js/levels.js); one waiting to respawn carries its own
         hp0: Number.isFinite(a.hp0) ? a.hp0 : undefined, bred: a.bred || undefined,   // born of a bonded pair: the hp it was born with and its line (js/breeding.js)
@@ -228,6 +229,7 @@ function followerBuild(entry) {
        
     };
     if (typeof bondRestoreFields === "function") bondRestoreFields(npc, entry);
+    if (typeof entry.nick === "string" && typeof unitSetNick === "function") unitSetNick(npc, entry.nick);   // its name, cleaned as a name is set (js/redeem.js)
     if (entry.evolved && typeof EVOLUTIONS !== "undefined" && EVOLUTIONS[entry.evolved]) npc.evolved = entry.evolved;   // (set before its level, so the evolved stats apply)
     if (entry.evoWait && !npc.evolved) npc._evoOnLevelUp = true;
     if (entry.move) npc.move = entry.move; if (typeof entry.alt === "string") npc.alt = typeof moveAltCarried === "function" ? moveAltCarried(npc, entry.alt) : entry.alt; if (entry.altBoth && npc.alt) npc.altBoth = true;

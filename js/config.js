@@ -320,8 +320,10 @@ let squadMode    = "selected"; // "all" | "selected" (the facility starts it on 
 let selectedRole = null;       // "brawler"|"sniper"|"camper"|null  ("sniper" is shown to the player as MAGE and "camper" as TECHNICIAN: see roleLabel)
 let crystalMenuOpen  = false;      // the battle tool is open (a phone; js/mixtool.js)
 // THE BATTLE CONTROLS (js/mixtool.js): the enemy class your followers go for first (null = whoever is nearest), and how long a RETREAT keeps them out of the fight.
+// BY A ROBOT'S FORM'S CLASS (the owner, 2026-12-11, of FOCUS: it picks "by role or class as robots' forms have them"): Brawler, Mage ("sniper") or Technician ("camper"), its form's
+// (js/npc.js _focusClassOf). The creatures' classes (striker, tank, scout, boss) went with them on 2026-12-11.
 let battleFocus = null;
-const BATTLE_FOCUS_CLASSES = ["striker", "tank", "scout", "boss"];
+const BATTLE_FOCUS_CLASSES = ["brawler", "sniper", "camper"];
 const BATTLE_RETREAT_FRAMES = 360;   // six seconds
 const BATTLE_FOCUS_REACH = 10;        // tiles: a focus target further than this is not chased
 // AN ATTACK ORDER (the enemy card in the battle tool, js/mixtool.js): the picked units go for that ONE creature, whatever is nearer, until it is dead, this long has passed, it is further from you than the leash (you have moved on), or they are given another order.

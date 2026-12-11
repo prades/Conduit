@@ -98,17 +98,19 @@ function measure(w, h) {
     group('THE BATTLE CONTROLS (the game\'s own rules)');
     run(`gameState.running = true; facilityBlackoutSet(false); canvas.width = 1280; canvas.height = 860; innerWidth = 1100; floatingTexts.length = 0;
         globalThis.__open = (() => { const offs = [[2, 1], [-2, 3], [5, 0], [0, 6], [4, 4], [7, 1], [10, 1], [14, 1]]; for (const c of _fp.cellsP.values()) if (offs.every(d => _fpLos(c[0], c[1], c[0] + d[0], c[1] + d[1]) && facilityWalkable(c[0] + d[0], c[1] + d[1], _fp.F))) return c; return null; })();
-        globalThis.__mk = (cls, dx, dy) => { const a = __foe(player.x + dx, player.y + dy, { level: 3, exact: true }); a.className = cls; a.team = 'red'; a.provoked = true; a.moveSpeed = 0; a.baseMoveSpeed = 0; a.health = a.maxHealth = 1e7; return a; };
+        globalThis.__mk = (cls, dx, dy) => { const a = __foe(player.x + dx, player.y + dy, { level: 3, exact: true, role: cls }); a.team = 'red'; a.provoked = true; a.moveSpeed = 0; a.baseMoveSpeed = 0; a.health = a.maxHealth = 1e7; return a; };
         globalThis.__fresh = () => { actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; battleFocus = null; squadMode = 'all'; selectedUnits.clear(); floatingTexts.length = 0;
             player.x = player.targetX = player.visualX = __open[0]; player.y = player.targetY = player.visualY = __open[1];
             spawnFollowerAtCrystal('fire'); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.role = 'brawler'; f.x = player.x + 0.5; f.y = player.y; f.stance = 'follow'; f.health = f.maxHealth = 1e7; f.spawnProtection = 1e9; f.currentWill = 1e5; partyTick(); return f; };`);
     ok(run('!!__open'), 'no open spot in the facility to test in');
     const frames = n => { for (let i = 0; i < n; i++) run('render()'); };
-    check('FOCUS (the rule is still the game\'s, though the tool has no row for it): with a class picked the follower goes for that class when one is in reach, and for the nearest otherwise', () => {
-        run('__fresh(); globalThis.__near = __mk("scout", 2, 0); globalThis.__far = __mk("striker", 6, 0);'); frames(20); same(run('followers[0]._nearestEnemy === __near'), true, 'default: the nearest');
-        run('battleFocus = "striker"; followers[0]._enemyCacheFrame = 0;'); frames(20); same(run('followers[0]._nearestEnemy === __far'), true, 'focus: the striker, though the scout is nearer');
-        run('battleFocus = "boss"; followers[0]._enemyCacheFrame = 0;'); frames(20); same(run('followers[0]._nearestEnemy === __near'), true, 'a class that is not there: the nearest');
-        run('battleFocus = "striker"; __far.x = player.x + BATTLE_FOCUS_REACH + 5; followers[0]._enemyCacheFrame = 0;'); frames(20); same(run('followers[0]._nearestEnemy === __near'), true, 'a focus target past BATTLE_FOCUS_REACH is not chased');
+    check('FOCUS (the rule is still the game\'s, though the tool has no row for it): with a class picked (a robot\'s form\'s: Brawler, Mage, Technician; the owner, 2026-12-11) the follower goes for that class when one is in reach, and for the nearest otherwise', () => {
+        run('__fresh(); globalThis.__near = __mk("brawler", 2, 0); globalThis.__far = __mk("sniper", 6, 0);'); frames(20); same(run('followers[0]._nearestEnemy === __near'), true, 'default: the nearest');
+        run('battleFocus = "sniper"; followers[0]._enemyCacheFrame = 0;'); frames(20); same(run('followers[0]._nearestEnemy === __far'), true, 'focus: the Mage, though the Brawler is nearer');
+        run('battleFocus = "camper"; followers[0]._enemyCacheFrame = 0;'); frames(20); same(run('followers[0]._nearestEnemy === __near'), true, 'a class that is not there: the nearest');
+        same(run('globalThis.__ev = circuitRival("rimestar", 3, [player.x + 5, player.y]); __ev ? _focusClassOf(__ev) : null'), 'sniper', 'an evolved form: its form\'s class (the Rimestar a Mage)'); run('__ev.dead = true; actors = actors.filter(a => a !== __ev);');
+        same(run('mixToolFocus("sniper"); floatingTexts.some(t => /FOCUS: MAGES/.test(t.text))'), true, 'the words: FOCUS: MAGES'); run('battleFocus = "sniper";');
+        run('battleFocus = "sniper"; __far.x = player.x + BATTLE_FOCUS_REACH + 5; followers[0]._enemyCacheFrame = 0;'); frames(20); same(run('followers[0]._nearestEnemy === __near'), true, 'a focus target past BATTLE_FOCUS_REACH is not chased');
         same(run('mixToolFocus("any")'), null, 'ANY lets it go'); ok(!/data-focus="/.test(run('mixToolHTML()')), 'the tool still has a FOCUS row');
     });
     check('RETREAT: the picked units see no enemy and fire nothing for BATTLE_RETREAT_FRAMES, then fight again', () => {

@@ -1270,6 +1270,7 @@ function render() {
                 };
                 // The same person back — same uid — and still bonded (a bond lasts through a fall since build 2026-11-09b).
                 if (typeof bondRestoreFields === "function") bondRestoreFields(npc, { uid: entry.uid, partnerUid: entry.partnerUid });
+                if (typeof entry.nick === "string" && typeof unitSetNick === "function") unitSetNick(npc, entry.nick);   // its name (js/redeem.js; it was carried here and never put back till 2026-12-11)
                 if (entry.playStyle) npc.playStyle = entry.playStyle;   // its play style (js/commandcenter.js)
                 if (entry.move) npc.move = entry.move;   // the signature move it was given (js/moves.js)
                 if (typeof entry.alt === "string") npc.alt = entry.alt;   // the alternate it is locked to (js/moves.js)

@@ -3,7 +3,7 @@
 // shouldn't be only once": a code can be typed as often as the player likes, and nothing on the screen speaks of saving).
 //   a code gives its gift every time, however it is typed; an unknown code gives nothing and says so
 //   the gift was a level 10 (the cap since build 2026-11-17gj; 20 before) mantis tank clone with the name, at the Crystal, till the clones went (2026-12-11): the codes give nothing now and say so
-//   the name is what a unit is called (unitTypeLabel); it is cleaned (24 characters at most, no control characters) (a clone's save kept it; a follower's name is not saved)
+//   the name is what a unit is called (unitTypeLabel); it is cleaned (24 characters at most, no control characters); a follower's is saved with it and comes back from a fall (since 2026-12-11)
 //   the Cards sheet's shop tab has the REDEEM A CODE box, and nothing in it speaks of saving or of once (not a look test: the page is the owner's to judge)
 // Every number read here is the code's own, PROVISIONAL (the agent's reading of the answers, said in js/redeem.js).
 const fs = require('fs');
@@ -51,6 +51,16 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         const r = J(`(function(){ const u = { isFollower: true, element: 'fire', role: 'brawler' }, o = {}; o.a = unitSetNick(u, '  Mr\\u0007 Pinch ' + 'x'.repeat(40)); o.n = u.nick; o.len = u.nick.length; o.lab = unitTypeLabel(u); o.b = unitSetNick(u, '   '); o.gone = u.nick === undefined; o.c = unitSetNick(u, 12); o.kind = unitTypeLabel(u);
             const f = { isFollower: true, element: 'ice', role: 'sniper' }; unitSetNick(f, 'Ember'); o.f = unitTypeLabel(f); return o; })()`);
         ok(r.a, 'set'); ok(r.len <= 24 && !/[\u0000-\u001f]/.test(r.n), 'cleaned: ' + JSON.stringify(r.n)); ok(/^MR PINCH/.test(r.lab), 'the label: ' + r.lab); ok(!r.b && r.gone, 'empty name'); ok(!r.c, 'a non-string'); same(r.kind, 'FIRE BRAWLER', 'its kind again'); same(r.f, 'EMBER', 'a follower\'s name');
+    });
+
+    check('a follower\'s name is saved with it and comes back with it (2026-12-11: only a clone\'s was saved), from a save and from a fall; a save\'s odd name is cleaned or read past', () => {
+        const r = J(`(function(){ spawnFollowerAtCrystal('fire'); const f = followers[followers.length - 1]; unitSetNick(f, 'Ember'); const rec = followerRecord(f), back = followerBuild(JSON.parse(JSON.stringify(rec)));
+            const odd = followerBuild(Object.assign({}, rec, { nick: '  Fi\\u0007zz ' + 'y'.repeat(40) })), num = followerBuild(Object.assign({}, rec, { nick: 7 })), none = followerBuild(Object.assign({}, rec, { nick: undefined }));
+            const o = { rec: rec.nick, back: back.nick, odd: odd.nick, oddLen: (odd.nick || '').length, num: num.nick === undefined, none: none.nick === undefined };
+            f.health = 0; f.dead = true; render(); const q = respawnQueue.find(e => e.uid === f.uid); o.queued = q ? q.nick : null; if (q) { q.timer = 0; q.cbHold = false; q.rtHold = false; q.cbBack = true; } render(); render();
+            const again = followers.find(x => x !== f && x.uid === f.uid && !x.dead); o.again = again ? again.nick : null; return o; })()`);
+        same(r.rec, 'Ember', 'in its record'); same(r.back, 'Ember', 'back from the save'); ok(r.oddLen <= 24 && !/[\u0000-\u001f]/.test(r.odd || ''), 'an odd name cleaned: ' + JSON.stringify(r.odd)); ok(r.num && r.none, 'a name that is not a string, or none: none');
+        same(r.queued, 'Ember', 'carried while it waits'); same(r.again, 'Ember', 'back from the fall');
     });
 
     group('THE WATER CODE (docs/WATER-LINE.md stage 5)');
