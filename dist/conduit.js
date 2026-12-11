@@ -149,14 +149,8 @@ let _lastUltState = '';
 let _lastSiphonOn = null;
 let _lastShardCount = -1;
 let _lastPanelOpen = false;
-let _lastAlarmOn = false;
 let _lastZoneName = null;
 let _zoneEl = null;
-let alertActive = false;
-let alertTimer = 0;
-let alertType = null;
-let alertSource = null;
-const ALERT_DURATION = 600;
 const FX_VIGNETTE = 0.2;
 const FX_CRATER_FRAMES = 300;
 const FX_CRATER_ALPHA = 0.35;
@@ -201,7 +195,6 @@ let commandShiftX = 0, commandShiftY = 0;
 let commandTarget = null;
 let commandEnemyTarget = null;
 let commandFollowerTarget = null;
-let commandBodyTarget = null;
 let commandTechTarget = null;
 let selectedRadialAction = null;
 let commandPendingTap = false;
@@ -213,7 +206,7 @@ let squadMode = "selected";
 let selectedRole = null;
 let crystalMenuOpen = false;
 let battleFocus = null;
-const BATTLE_FOCUS_CLASSES = ["striker", "tank", "scout", "boss"];
+const BATTLE_FOCUS_CLASSES = ["brawler", "sniper", "camper"];
 const BATTLE_RETREAT_FRAMES = 360;
 const BATTLE_FOCUS_REACH = 10;
 const BATTLE_ATTACK_FRAMES = 1800;
@@ -504,7 +497,6 @@ const IMG_MAP = {
     "img/props/pickups.png": "img/props/pickups.webp?v=f9db8c87",
     "img/props/plant.png": "img/props/plant.webp?v=6819e63b",
     "img/props/reef.png": "img/props/reef.webp?v=a7d059a4",
-    "img/props/sentry.png": "img/props/sentry.webp?v=a31e6041",
     "img/props/sewer.png": "img/props/sewer.webp?v=63ffe252",
     "img/props/sewerfinds.png": "img/props/sewerfinds.webp?v=866a1c27",
     "img/props/tank.png": "img/props/tank.webp?v=eae4844d",
@@ -6524,7 +6516,7 @@ function executeCommand() {
         return;
     }
     const isUnitCmd = selectedRadialAction === "roster_card" || selectedRadialAction === "reroll_follower" || selectedRadialAction === "attack_mode" || selectedRadialAction === "stow_weapon"
-        || (selectedRadialAction === "info" && (commandEnemyTarget || commandFollowerTarget)) || /_body$/.test(selectedRadialAction) || /_tech$/.test(selectedRadialAction);
+        || (selectedRadialAction === "info" && (commandEnemyTarget || commandFollowerTarget)) || /_tech$/.test(selectedRadialAction);
     if (!commandTarget && !isUnitCmd) {
         commandMode = false;
         selectedRadialAction = null;
@@ -6564,14 +6556,11 @@ function executeCommand() {
             break;
         }
         default: {
-            if (/_body$/.test(selectedRadialAction) && commandBodyTarget && typeof fallenBodyAct === "function")
-                fallenBodyAct(commandBodyTarget, selectedRadialAction.replace(/_body$/, ""));
             if (/_tech$/.test(selectedRadialAction) && commandTechTarget && typeof techRingAct === "function")
                 techRingAct(commandTechTarget, selectedRadialAction.replace(/_tech$/, ""));
             break;
         }
     }
-    commandBodyTarget = null;
     commandTechTarget = null;
     commandMode = false;
     commandTarget = null;
@@ -7095,7 +7084,7 @@ function updateRTSNPC(actor) {
                         }
                         if (d < 6)
                             _inReach.push(a);
-                        if (_focus && a.className === _focus && d < _focusD) {
+                        if (_focus && _focusClassOf(a) === _focus && d < _focusD) {
                             _focusD = d;
                             _focusBest = a;
                         }
@@ -7238,6 +7227,7 @@ function updateRTSNPC(actor) {
     actor.y += (actor.y + d.y - actor.y) * actor.moveSpeed;
     actor.moveCooldown = 60;
 }
+function _focusClassOf(a) { const d = a && a.evolved && typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[a.evolved] : null, r = (d && d.role) || (a && a.role) || null; return r === "hybrid" ? "brawler" : r; }
 function attackOrderTarget(actor) {
     const o = actor.attackOrder;
     if (!o)
@@ -7649,10 +7639,6 @@ function _radialColour(label) {
         return "#ff4a1c";
     if (/^(RE-ROLL)/.test(label))
         return "#a64dff";
-    if (/^(SALVAGE)/.test(label))
-        return "#c06bff";
-    if (/^(PRESERVE)/.test(label))
-        return "#aeeaff";
     return "#19e6c1";
 }
 function drawRadialButton(x, y, label, active) {
@@ -7734,24 +7720,6 @@ function drawRadialMenu() {
             if (_h)
                 _radialCaption(_h.short, _h.dry ? "#ff7766" : "#ffb070");
         }
-        ctx.restore();
-        return;
-    }
-    if (commandBodyTarget && typeof fallenBodies !== "undefined" && fallenBodies.includes(commandBodyTarget)) {
-        const b = commandBodyTarget, ring = typeof mutatorBodyRing === "function" ? mutatorBodyRing(b) : { up: null };
-        if (ring.up) {
-            const bUp = dist > RADIAL_RADIUS * 0.25 && angle < -Math.PI / 4 && angle > -3 * Math.PI / 4;
-            drawRadialButton(commandX, commandY - RADIAL_RADIUS, ring.up.label, bUp);
-            if (bUp)
-                selectedRadialAction = "salvage_body";
-        }
-        if (ring.right) {
-            const bRight = dist > RADIAL_RADIUS * 0.25 && angle > -Math.PI / 4 && angle < Math.PI / 4;
-            drawRadialButton(commandX + RADIAL_RADIUS, commandY, ring.right.label, bRight);
-            if (bRight)
-                selectedRadialAction = ring.right.act;
-        }
-        _radialCaption(ring.caption || "FALLEN", "#d6b8ff");
         ctx.restore();
         return;
     }
@@ -8820,45 +8788,6 @@ function drawSettingsButton() {
     ctx.textBaseline = "bottom";
     ctx.fillText("SET", x, y + r + 10);
     ctx.restore();
-}
-;
-/* js/alarm.js */
-const ALARM_LABELS = { proximity: "PROXIMITY ALARM", facility: "FACILITY BREACH", assault: "ASSAULT" };
-function alarmLabel(type) { return ALARM_LABELS[type] || "INTRUDER ALERT"; }
-function triggerAlarm(type, sx, sy) {
-    alertActive = true;
-    alertTimer = ALERT_DURATION;
-    alertType = type;
-    alertSource = { x: sx, y: sy };
-    if (typeof floatingTexts !== "undefined" && typeof canvas !== "undefined")
-        floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80, text: "⚠ " + alarmLabel(type) + " ⚠", color: "#ff2200", life: 180, vy: -0.25, size: 16 });
-}
-function clearAlarm() {
-    alertActive = false;
-    alertType = null;
-    alertSource = null;
-}
-function showGameOver(why) {
-    gameState.running = false;
-    if (typeof document === "undefined")
-        return;
-    const overlay = document.getElementById("overlay");
-    if (!overlay)
-        return;
-    const set = (id, v) => { const e = document.getElementById(id); if (e)
-        e.textContent = v; };
-    set("ovr-title", why ? "THE CRYSTAL IS SPENT" : "CRYSTAL DESTROYED");
-    const t = document.getElementById("ovr-title");
-    if (t)
-        t.style.color = "#f22";
-    set("ovr-sub", why ? String(why).charAt(0) + String(why).slice(1).toLowerCase() + "." : "The facility has gone dark.");
-    set("ovr-shards", String(shardCount));
-    set("ovr-btn", "NEW GAME");
-    const b = document.getElementById("ovr-btn");
-    if (b)
-        b.onclick = () => { if (typeof facilityNewGame === "function")
-            facilityNewGame(); };
-    overlay.classList.add("active");
 }
 ;
 /* js/drops.js */
@@ -11896,7 +11825,7 @@ function staticVortexDraw(e, px, py, g) {
 ;
 /* js/cardicons.js */
 const CARD_ICON_CREDIT = "CARD SYMBOLS: GAME-ICONS.NET · CC BY 3.0";
-const CARD_ICON_SOURCE = { "basic": "fist", "block": "bordered-shield", "walk": "footsteps", "heavy_blow": "punch-blast", "guard_break": "cracked-shield", "quick_step": "sprint", "tag_team": "three-friends", "elem_surge": "lightning-trio", "focus": "meditation", "overcharge": "overdrive", "redraw": "card-draw", "perfect_block": "checked-shield", "counter": "shield-reflect", "rally": "rally-the-troops", "cover": "surrounded-shield", "thorns": "thorny-vine", "braced": "biceps", "bulwark": "defensive-wall", "shield_bash": "shield-bash", "flanker": "backstab", "frontliner": "black-knight-helm", "hit_and_run": "dodge", "follow_up": "crossed-slashes", "shatter": "knocked-out-stars", "berserk": "enrage", "glass_cannon": "cannon-shot", "gambler": "dice-six-faces-five", "last_stand": "tower-flag", "finisher": "deadly-strike", "lucky_draw": "clover", "sleight": "poker-hand", "stacked_deck": "stack", "second_wind": "health-increase", "encore": "star-cycle", "showstopper": "theater-curtains", "sapper": "hammer-break", "type:slashing": "quick-slash", "type:piercing": "thrown-spear", "type:projectile": "supersonic-bullet", "type:crushing": "flat-hammer", "type:earthquake": "earth-crack", "type:elemental": "power-lightning", "impact_test": "fist", "stress_tested": "muscle-up", "power_surge": "power-lightning", "core_reinforcement": "stone-tower", "ember_plating": "breastplate", "furnace_heart": "fire-bowl", "cinderbrand": "flame", "venom_gland": "poison-bottle", "corrosive_reservoir": "acid-blob", "mireblight": "biohazard", "static_lock": "lightning-shield", "frost_lining": "snowflake-1", "permafrost_shell": "frozen-block", "rime_snare": "icicles-aura", "flux_cell": "black-hole-bolas", "vortex_core": "vortex", "siphon_field": "tornado", "impact_studs": "spiked-shell", "bedrock_matrix": "stone-wall", "repulsor_pulse": "push", "sap_vein": "vine-leaf", "nectar_heart": "honeypot", "dewburst": "water-splash", "chitin_scale": "scale-mail", "barnacle_bracer": "bracer", "pincer_clamp": "pincers", "tide_shell": "spiral-shell", "mantle_gel": "jelly", "nacre_pearl": "oyster-pearl", "siphon_slime": "gooey-molecule", "regrowth_sac": "sprout", "raw_shard": "crystalize", "focusing_prism": "gems", "attuned_core": "crystal-growth", "storm_heart": "lightning-storm", "hunter_optics": "targeting", "gel_membrane": "bubbles", "stinger_tendril": "tentacle-strike", "nematocyst": "jellyfish", "amorphous_body": "gooey-impact", "crystal_spike_trio": "ice-spear", "seared_charge": "flaming-arrow", "voltage_field": "tesla-coil", "wraithfire": "fire-silhouette", "pressure_spur": "barbed-arrow", "faultline_talon": "claw-slashes", "rupture_fang": "fanged-skull", "incendiary_gunner": "machine-gun", "blight_shooter": "machine-gun", "arc_slinger": "machine-gun", "cryo_marksman": "machine-gun", "rift_runner": "machine-gun", "breach_gunner": "machine-gun", "forgemaster": "gears", "smog_engineer": "gears", "arc_warden": "gears", "cryo_tech": "gears", "gravity_engineer": "gears", "bulwark_engineer": "gears", "ash_surgeon": "dna1", "plague_doctor": "dna1", "spark_geneticist": "dna1", "cryo_geneticist": "dna1", "splicer": "dna1", "core_shaper": "dna1", "seed_gunner": "machine-gun", "grove_engineer": "gears", "herbalist": "dna1", "speed_trial": "stopwatch", "prototype_x": "circuitry", "charged_wiring": "electrical-socket", "arc_capacitor": "battery-100", "servo_oil": "oil-can", "gyro_stabilizer": "gyroscope", "overclock_chip": "processor", "spare_parts_kit": "toolbox", "capacitor_bank": "battery-pack-alt", "field_multitool": "swiss-army-knife", "double_cell": "battery-plus", "kindling_band": "ring", "hearth_sigil": "rune-stone", "inferno_crown": "crown", "spore_band": "ring", "miasma_sigil": "rune-stone", "pestilence_crown": "crown", "ionic_band": "ring", "voltaic_sigil": "rune-stone", "tempest_crown": "crown", "chill_band": "ring", "glacial_sigil": "rune-stone", "winter_crown": "crown", "phase_band": "ring", "warp_sigil": "rune-stone", "eclipse_crown": "crown", "lodestone_band": "ring", "keystone_sigil": "rune-stone", "monolith_crown": "crown", "thorn_band": "ring", "petal_sigil": "rune-stone", "everbloom_crown": "crown" };
+const CARD_ICON_SOURCE = { "basic": "fist", "block": "bordered-shield", "walk": "footsteps", "heavy_blow": "punch-blast", "guard_break": "cracked-shield", "quick_step": "sprint", "tag_team": "three-friends", "elem_surge": "lightning-trio", "focus": "meditation", "overcharge": "overdrive", "redraw": "card-draw", "perfect_block": "checked-shield", "counter": "shield-reflect", "rally": "rally-the-troops", "cover": "surrounded-shield", "thorns": "thorny-vine", "braced": "biceps", "bulwark": "defensive-wall", "shield_bash": "shield-bash", "flanker": "backstab", "frontliner": "black-knight-helm", "hit_and_run": "dodge", "follow_up": "crossed-slashes", "shatter": "knocked-out-stars", "berserk": "enrage", "glass_cannon": "cannon-shot", "gambler": "dice-six-faces-five", "last_stand": "tower-flag", "finisher": "deadly-strike", "lucky_draw": "clover", "sleight": "poker-hand", "stacked_deck": "stack", "second_wind": "health-increase", "encore": "star-cycle", "showstopper": "theater-curtains", "sapper": "hammer-break", "type:slashing": "quick-slash", "type:piercing": "thrown-spear", "type:projectile": "supersonic-bullet", "type:crushing": "flat-hammer", "type:earthquake": "earth-crack", "type:elemental": "power-lightning", "impact_test": "fist", "stress_tested": "muscle-up", "power_surge": "power-lightning", "core_reinforcement": "stone-tower", "ember_plating": "breastplate", "furnace_heart": "fire-bowl", "cinderbrand": "flame", "venom_gland": "poison-bottle", "corrosive_reservoir": "acid-blob", "mireblight": "biohazard", "static_lock": "lightning-shield", "frost_lining": "snowflake-1", "permafrost_shell": "frozen-block", "rime_snare": "icicles-aura", "flux_cell": "black-hole-bolas", "vortex_core": "vortex", "siphon_field": "tornado", "impact_studs": "spiked-shell", "bedrock_matrix": "stone-wall", "repulsor_pulse": "push", "sap_vein": "vine-leaf", "nectar_heart": "honeypot", "dewburst": "water-splash", "chitin_scale": "scale-mail", "barnacle_bracer": "bracer", "pincer_clamp": "pincers", "tide_shell": "spiral-shell", "mantle_gel": "jelly", "nacre_pearl": "oyster-pearl", "siphon_slime": "gooey-molecule", "regrowth_sac": "sprout", "raw_shard": "crystalize", "focusing_prism": "gems", "attuned_core": "crystal-growth", "storm_heart": "lightning-storm", "hunter_optics": "targeting", "gel_membrane": "bubbles", "stinger_tendril": "tentacle-strike", "nematocyst": "jellyfish", "amorphous_body": "gooey-impact", "crystal_spike_trio": "ice-spear", "seared_charge": "flaming-arrow", "voltage_field": "tesla-coil", "wraithfire": "fire-silhouette", "pressure_spur": "barbed-arrow", "faultline_talon": "claw-slashes", "rupture_fang": "fanged-skull", "incendiary_gunner": "machine-gun", "blight_shooter": "machine-gun", "arc_slinger": "machine-gun", "cryo_marksman": "machine-gun", "rift_runner": "machine-gun", "breach_gunner": "machine-gun", "forgemaster": "gears", "smog_engineer": "gears", "arc_warden": "gears", "cryo_tech": "gears", "gravity_engineer": "gears", "bulwark_engineer": "gears", "ash_surgeon": "dna1", "plague_doctor": "dna1", "cryo_geneticist": "dna1", "seed_gunner": "machine-gun", "grove_engineer": "gears", "herbalist": "dna1", "speed_trial": "stopwatch", "prototype_x": "circuitry", "charged_wiring": "electrical-socket", "arc_capacitor": "battery-100", "servo_oil": "oil-can", "gyro_stabilizer": "gyroscope", "overclock_chip": "processor", "spare_parts_kit": "toolbox", "capacitor_bank": "battery-pack-alt", "field_multitool": "swiss-army-knife", "double_cell": "battery-plus", "kindling_band": "ring", "hearth_sigil": "rune-stone", "inferno_crown": "crown", "spore_band": "ring", "miasma_sigil": "rune-stone", "pestilence_crown": "crown", "ionic_band": "ring", "voltaic_sigil": "rune-stone", "tempest_crown": "crown", "chill_band": "ring", "glacial_sigil": "rune-stone", "winter_crown": "crown", "phase_band": "ring", "warp_sigil": "rune-stone", "eclipse_crown": "crown", "lodestone_band": "ring", "keystone_sigil": "rune-stone", "monolith_crown": "crown", "thorn_band": "ring", "petal_sigil": "rune-stone", "everbloom_crown": "crown" };
 const CARD_ICONS = {
     "speed_trial": "<path d=\"M256 91.088c-111.453 0-202.122 88.575-202.122 197.456C53.878 397.426 144.548 486 256 486s202.122-88.574 202.122-197.456S367.452 91.089 256 91.089zm0 375.866c-100.942 0-183.076-80.039-183.076-178.41S155.058 110.134 256 110.134s183.076 80.04 183.076 178.41c0 98.371-82.134 178.41-183.076 178.41m-.571-178.41l128.558 99.55A165.6 165.6 0 0 1 256 447.908c-90.467 0-164.03-71.493-164.03-159.365c0-87.681 73.266-159.055 163.447-159.352v159.352zM256 72.043a224.7 224.7 0 0 0-66.66 10.07V56.354A30.354 30.354 0 0 1 219.694 26h72.695a30.354 30.354 0 0 1 30.27 30.354v25.76A224.7 224.7 0 0 0 256 72.042zm128.939 40.71l20.117-19.748c8.797-8.642 21.272-10.463 27.878-4.083l20.403 19.748c6.594 6.38 4.761 18.558-3.988 27.2l-19.438 19.045a221 221 0 0 0-44.96-42.162zM82.435 154.51l-19.391-19.046c-8.797-8.642-10.713-20.724-4.202-26.985L78.875 89.1c6.476-6.26 18.856-4.344 27.652 4.298l20.046 19.688a221 221 0 0 0-44.138 41.425z\"/>",
     "prototype_x": "<path d=\"M413.72 19.395v98.64l-46.116 46.117l-34.198-34.2l-6.607 6.61l-141.52 141.516l113.513 113.51l-52.775 52.773l.002 50.31h18.687v-42.568l47.3-47.3l21.4 21.4l148.122-148.124l-60.165-60.164l67.447-67.45V19.395h-18.687v123.33L408.148 204.7l-27.332-27.333l51.59-51.59V19.395zM19.36 30.303V48.99h186.607l44.254 44.254a29.6 29.6 0 0 0-4.032 14.947c0 16.422 13.312 29.736 29.732 29.736s29.732-13.314 29.732-29.735s-13.312-29.73-29.732-29.73c-4.143 0-8.088.85-11.672 2.382l-50.54-50.54zm0 55.478v18.69l131.126.003l44.254 44.254a29.6 29.6 0 0 0-4.035 14.947c0 16.42 13.312 29.732 29.732 29.732s29.733-13.312 29.733-29.732s-13.312-29.733-29.732-29.733c-4.144 0-8.088.85-11.672 2.382l-50.54-50.54H19.362zm83.386 55.482l-83.385.002v18.69l75.646-.003l44.254 44.26a29.6 29.6 0 0 0-4.033 14.946c0 16.42 13.312 29.733 29.732 29.733s29.73-13.313 29.73-29.734s-13.31-29.734-29.73-29.734c-4.145 0-8.09.85-11.675 2.383zm230.66 15.12L455.1 278.08L333.406 399.77L211.71 278.08l121.696-121.695zm-1.254 27.388l-94.574 94.574l95.012 95.015l13.215-13.214l-81.797-81.8l81.36-81.362zm-312.79 21.558v51.207l160.13 160.13v78.005h18.69V384.146L19.362 205.328zm346.51 8.397L352.66 226.94l51.48 51.482l-51.77 51.77l13.218 13.214l64.982-64.984l-64.695-64.697zm-29.93 33.16c-17.45 0-31.592 14.147-31.592 31.594c0 17.445 14.143 31.59 31.59 31.59c17.45 0 31.593-14.145 31.593-31.59c0-17.45-14.143-31.595-31.592-31.595zM19.36 295.35v51.207l94.886 94.88v53.233h18.688v-85.75L19.362 295.35zm427.378 73.154c-16.42 0-29.732 13.312-29.732 29.732s13.312 29.735 29.732 29.735c3.994 0 7.802-.794 11.28-2.222l36.62 36.615v-26.427l-22.402-22.4a29.6 29.6 0 0 0 4.237-15.3c0-16.42-13.314-29.732-29.735-29.732zM19.36 386.19v51.21l31.294 31.29l-.002 25.982H69.34l.006-58.496zm371.902 37.796c-16.42 0-29.733 13.312-29.733 29.733s13.31 29.73 29.732 29.73c3.513 0 6.882-.612 10.01-1.73l12.955 12.95h26.43l-24.58-24.578a29.6 29.6 0 0 0 4.917-16.373c0-16.422-13.312-29.734-29.732-29.734z\"/>",
@@ -11991,10 +11920,7 @@ const CARD_ICONS = {
     "bulwark_engineer": "<path d=\"M179.625 22.313L163.22 58.937a88 88 0 0 0-9.72-.624c-10.577-.066-20.857 1.808-30.47 5.28L99.78 31.032L55.75 63.188l24.063 33.657a87.95 87.95 0 0 0-14.5 35.75l-42.72 4.687l5.345 54.25l45.468-5A89.9 89.9 0 0 0 94 213.502l-19.406 43.375l49.375 22.094l19.5-43.564c11.656 1.242 23.08.128 33.75-3l28.124 38.53l31.72-23.186l11.655 20.156A209 209 0 0 0 209.624 307l-49.22-28.344l-25.718 46.72l48.125 27.937a206.7 206.7 0 0 0-14.343 53.812H112.5v53.72h56.22a204.4 204.4 0 0 0 8.03 35.06h169.312c-23.915-10.758-40.562-34.788-40.562-62.717c0-37.964 30.754-68.75 68.72-68.75c37.963 0 68.75 30.786 68.75 68.75c0 27.93-16.67 51.96-40.595 62.718h91.5V200.375l-11.688-6.406L454.594 242A204.3 204.3 0 0 0 401 227.28v-55.53h-53.72v55.47c-18.303 2.377-35.83 7.183-52.31 14.03l-27.126-47.28l-36 20.25l-9.25-12.97a88.7 88.7 0 0 0 15.5-31.72l44.437-4.843l-5.342-54.25l-42.25 4.157A89 89 0 0 0 212.376 81.5L229 44.406zm-27.344 84.25c23.3-.24 42.94 17.827 44.376 41.343c1.48 24.275-17.004 45.144-41.28 46.625c-24.278 1.483-45.145-16.974-46.626-41.25c-1.48-24.274 16.973-45.142 41.25-46.624c.76-.046 1.53-.086 2.28-.094\"/>",
     "ash_surgeon": "<path d=\"M121.844 18.22c-10.248 46.5-5.753 86.598 7.562 121c31.722 35.503 74.78 60.367 119.5 84.405c-15.144-14.727-29.5-29.294-41.97-44.188h72.94c5.318-6.197 10.267-12.425 14.812-18.687H192.5c-4.946-7.035-9.397-14.18-13.25-21.5a177 177 0 0 1-5.656-11.75h140.594c2.73-6.087 5.032-12.27 6.875-18.688h-154.22c-3.453-12.16-5.326-25.127-5.218-39.437h164.25c-.176-5.948-.708-12.168-1.656-18.72H162.843c1.202-10.093 3.29-20.866 6.437-32.436zm216.03 0c10.033 36.836 9.616 65.44 2.47 90.593h-.156c-3.215 13.34-8.158 25.723-14.375 37.53c-15.708 29.833-40.195 56.197-67.094 82.532c12.75 6.806 25.567 13.607 38.25 20.625c26.73-26.167 52.8-54.185 71.03-88.813c20.463-38.87 29.83-85.945 17.375-142.468zm-129 253.81c-20.338 21.212-39.452 44.344-53.936 71.69c-21.326 40.26-31.11 89.958-19.438 149.467h45.625c-5.036-22.15-6.48-42.845-5.03-62c.458-7.468 1.38-14.606 2.75-21.468H179a172 172 0 0 1 4.813-18.69c.024-.07.038-.145.062-.217a170.5 170.5 0 0 1 11.188-26.875c14.96-28.73 35.86-51.34 56.5-71.813c-14.107-6.74-28.446-13.326-42.688-20.094zm47.595 22.47c14.437 14.55 27.88 29.196 39.186 44.563h-61.812c-4.798 5.982-9.337 12.195-13.53 18.687h87.75c1.445 2.45 2.832 4.94 4.155 7.438c4.388 8.287 8.147 16.85 11.155 25.843H203.5c-2.184 5.98-4.007 12.218-5.47 18.69h130.314c2.428 12.173 3.525 25.21 2.937 39.436H194.19c.137 6.05.58 12.28 1.375 18.688h134.062c-1.072 8.062-2.65 16.496-4.75 25.344h46.813c9.533-48.618 4.736-90.682-8.97-126.407c-28.443-31.848-66.276-52.97-106.25-72.28z\"/>",
     "plague_doctor": "<path d=\"M121.844 18.22c-10.248 46.5-5.753 86.598 7.562 121c31.722 35.503 74.78 60.367 119.5 84.405c-15.144-14.727-29.5-29.294-41.97-44.188h72.94c5.318-6.197 10.267-12.425 14.812-18.687H192.5c-4.946-7.035-9.397-14.18-13.25-21.5a177 177 0 0 1-5.656-11.75h140.594c2.73-6.087 5.032-12.27 6.875-18.688h-154.22c-3.453-12.16-5.326-25.127-5.218-39.437h164.25c-.176-5.948-.708-12.168-1.656-18.72H162.843c1.202-10.093 3.29-20.866 6.437-32.436zm216.03 0c10.033 36.836 9.616 65.44 2.47 90.593h-.156c-3.215 13.34-8.158 25.723-14.375 37.53c-15.708 29.833-40.195 56.197-67.094 82.532c12.75 6.806 25.567 13.607 38.25 20.625c26.73-26.167 52.8-54.185 71.03-88.813c20.463-38.87 29.83-85.945 17.375-142.468zm-129 253.81c-20.338 21.212-39.452 44.344-53.936 71.69c-21.326 40.26-31.11 89.958-19.438 149.467h45.625c-5.036-22.15-6.48-42.845-5.03-62c.458-7.468 1.38-14.606 2.75-21.468H179a172 172 0 0 1 4.813-18.69c.024-.07.038-.145.062-.217a170.5 170.5 0 0 1 11.188-26.875c14.96-28.73 35.86-51.34 56.5-71.813c-14.107-6.74-28.446-13.326-42.688-20.094zm47.595 22.47c14.437 14.55 27.88 29.196 39.186 44.563h-61.812c-4.798 5.982-9.337 12.195-13.53 18.687h87.75c1.445 2.45 2.832 4.94 4.155 7.438c4.388 8.287 8.147 16.85 11.155 25.843H203.5c-2.184 5.98-4.007 12.218-5.47 18.69h130.314c2.428 12.173 3.525 25.21 2.937 39.436H194.19c.137 6.05.58 12.28 1.375 18.688h134.062c-1.072 8.062-2.65 16.496-4.75 25.344h46.813c9.533-48.618 4.736-90.682-8.97-126.407c-28.443-31.848-66.276-52.97-106.25-72.28z\"/>",
-    "spark_geneticist": "<path d=\"M121.844 18.22c-10.248 46.5-5.753 86.598 7.562 121c31.722 35.503 74.78 60.367 119.5 84.405c-15.144-14.727-29.5-29.294-41.97-44.188h72.94c5.318-6.197 10.267-12.425 14.812-18.687H192.5c-4.946-7.035-9.397-14.18-13.25-21.5a177 177 0 0 1-5.656-11.75h140.594c2.73-6.087 5.032-12.27 6.875-18.688h-154.22c-3.453-12.16-5.326-25.127-5.218-39.437h164.25c-.176-5.948-.708-12.168-1.656-18.72H162.843c1.202-10.093 3.29-20.866 6.437-32.436zm216.03 0c10.033 36.836 9.616 65.44 2.47 90.593h-.156c-3.215 13.34-8.158 25.723-14.375 37.53c-15.708 29.833-40.195 56.197-67.094 82.532c12.75 6.806 25.567 13.607 38.25 20.625c26.73-26.167 52.8-54.185 71.03-88.813c20.463-38.87 29.83-85.945 17.375-142.468zm-129 253.81c-20.338 21.212-39.452 44.344-53.936 71.69c-21.326 40.26-31.11 89.958-19.438 149.467h45.625c-5.036-22.15-6.48-42.845-5.03-62c.458-7.468 1.38-14.606 2.75-21.468H179a172 172 0 0 1 4.813-18.69c.024-.07.038-.145.062-.217a170.5 170.5 0 0 1 11.188-26.875c14.96-28.73 35.86-51.34 56.5-71.813c-14.107-6.74-28.446-13.326-42.688-20.094zm47.595 22.47c14.437 14.55 27.88 29.196 39.186 44.563h-61.812c-4.798 5.982-9.337 12.195-13.53 18.687h87.75c1.445 2.45 2.832 4.94 4.155 7.438c4.388 8.287 8.147 16.85 11.155 25.843H203.5c-2.184 5.98-4.007 12.218-5.47 18.69h130.314c2.428 12.173 3.525 25.21 2.937 39.436H194.19c.137 6.05.58 12.28 1.375 18.688h134.062c-1.072 8.062-2.65 16.496-4.75 25.344h46.813c9.533-48.618 4.736-90.682-8.97-126.407c-28.443-31.848-66.276-52.97-106.25-72.28z\"/>",
     "cryo_geneticist": "<path d=\"M121.844 18.22c-10.248 46.5-5.753 86.598 7.562 121c31.722 35.503 74.78 60.367 119.5 84.405c-15.144-14.727-29.5-29.294-41.97-44.188h72.94c5.318-6.197 10.267-12.425 14.812-18.687H192.5c-4.946-7.035-9.397-14.18-13.25-21.5a177 177 0 0 1-5.656-11.75h140.594c2.73-6.087 5.032-12.27 6.875-18.688h-154.22c-3.453-12.16-5.326-25.127-5.218-39.437h164.25c-.176-5.948-.708-12.168-1.656-18.72H162.843c1.202-10.093 3.29-20.866 6.437-32.436zm216.03 0c10.033 36.836 9.616 65.44 2.47 90.593h-.156c-3.215 13.34-8.158 25.723-14.375 37.53c-15.708 29.833-40.195 56.197-67.094 82.532c12.75 6.806 25.567 13.607 38.25 20.625c26.73-26.167 52.8-54.185 71.03-88.813c20.463-38.87 29.83-85.945 17.375-142.468zm-129 253.81c-20.338 21.212-39.452 44.344-53.936 71.69c-21.326 40.26-31.11 89.958-19.438 149.467h45.625c-5.036-22.15-6.48-42.845-5.03-62c.458-7.468 1.38-14.606 2.75-21.468H179a172 172 0 0 1 4.813-18.69c.024-.07.038-.145.062-.217a170.5 170.5 0 0 1 11.188-26.875c14.96-28.73 35.86-51.34 56.5-71.813c-14.107-6.74-28.446-13.326-42.688-20.094zm47.595 22.47c14.437 14.55 27.88 29.196 39.186 44.563h-61.812c-4.798 5.982-9.337 12.195-13.53 18.687h87.75c1.445 2.45 2.832 4.94 4.155 7.438c4.388 8.287 8.147 16.85 11.155 25.843H203.5c-2.184 5.98-4.007 12.218-5.47 18.69h130.314c2.428 12.173 3.525 25.21 2.937 39.436H194.19c.137 6.05.58 12.28 1.375 18.688h134.062c-1.072 8.062-2.65 16.496-4.75 25.344h46.813c9.533-48.618 4.736-90.682-8.97-126.407c-28.443-31.848-66.276-52.97-106.25-72.28z\"/>",
-    "splicer": "<path d=\"M121.844 18.22c-10.248 46.5-5.753 86.598 7.562 121c31.722 35.503 74.78 60.367 119.5 84.405c-15.144-14.727-29.5-29.294-41.97-44.188h72.94c5.318-6.197 10.267-12.425 14.812-18.687H192.5c-4.946-7.035-9.397-14.18-13.25-21.5a177 177 0 0 1-5.656-11.75h140.594c2.73-6.087 5.032-12.27 6.875-18.688h-154.22c-3.453-12.16-5.326-25.127-5.218-39.437h164.25c-.176-5.948-.708-12.168-1.656-18.72H162.843c1.202-10.093 3.29-20.866 6.437-32.436zm216.03 0c10.033 36.836 9.616 65.44 2.47 90.593h-.156c-3.215 13.34-8.158 25.723-14.375 37.53c-15.708 29.833-40.195 56.197-67.094 82.532c12.75 6.806 25.567 13.607 38.25 20.625c26.73-26.167 52.8-54.185 71.03-88.813c20.463-38.87 29.83-85.945 17.375-142.468zm-129 253.81c-20.338 21.212-39.452 44.344-53.936 71.69c-21.326 40.26-31.11 89.958-19.438 149.467h45.625c-5.036-22.15-6.48-42.845-5.03-62c.458-7.468 1.38-14.606 2.75-21.468H179a172 172 0 0 1 4.813-18.69c.024-.07.038-.145.062-.217a170.5 170.5 0 0 1 11.188-26.875c14.96-28.73 35.86-51.34 56.5-71.813c-14.107-6.74-28.446-13.326-42.688-20.094zm47.595 22.47c14.437 14.55 27.88 29.196 39.186 44.563h-61.812c-4.798 5.982-9.337 12.195-13.53 18.687h87.75c1.445 2.45 2.832 4.94 4.155 7.438c4.388 8.287 8.147 16.85 11.155 25.843H203.5c-2.184 5.98-4.007 12.218-5.47 18.69h130.314c2.428 12.173 3.525 25.21 2.937 39.436H194.19c.137 6.05.58 12.28 1.375 18.688h134.062c-1.072 8.062-2.65 16.496-4.75 25.344h46.813c9.533-48.618 4.736-90.682-8.97-126.407c-28.443-31.848-66.276-52.97-106.25-72.28z\"/>",
-    "core_shaper": "<path d=\"M121.844 18.22c-10.248 46.5-5.753 86.598 7.562 121c31.722 35.503 74.78 60.367 119.5 84.405c-15.144-14.727-29.5-29.294-41.97-44.188h72.94c5.318-6.197 10.267-12.425 14.812-18.687H192.5c-4.946-7.035-9.397-14.18-13.25-21.5a177 177 0 0 1-5.656-11.75h140.594c2.73-6.087 5.032-12.27 6.875-18.688h-154.22c-3.453-12.16-5.326-25.127-5.218-39.437h164.25c-.176-5.948-.708-12.168-1.656-18.72H162.843c1.202-10.093 3.29-20.866 6.437-32.436zm216.03 0c10.033 36.836 9.616 65.44 2.47 90.593h-.156c-3.215 13.34-8.158 25.723-14.375 37.53c-15.708 29.833-40.195 56.197-67.094 82.532c12.75 6.806 25.567 13.607 38.25 20.625c26.73-26.167 52.8-54.185 71.03-88.813c20.463-38.87 29.83-85.945 17.375-142.468zm-129 253.81c-20.338 21.212-39.452 44.344-53.936 71.69c-21.326 40.26-31.11 89.958-19.438 149.467h45.625c-5.036-22.15-6.48-42.845-5.03-62c.458-7.468 1.38-14.606 2.75-21.468H179a172 172 0 0 1 4.813-18.69c.024-.07.038-.145.062-.217a170.5 170.5 0 0 1 11.188-26.875c14.96-28.73 35.86-51.34 56.5-71.813c-14.107-6.74-28.446-13.326-42.688-20.094zm47.595 22.47c14.437 14.55 27.88 29.196 39.186 44.563h-61.812c-4.798 5.982-9.337 12.195-13.53 18.687h87.75c1.445 2.45 2.832 4.94 4.155 7.438c4.388 8.287 8.147 16.85 11.155 25.843H203.5c-2.184 5.98-4.007 12.218-5.47 18.69h130.314c2.428 12.173 3.525 25.21 2.937 39.436H194.19c.137 6.05.58 12.28 1.375 18.688h134.062c-1.072 8.062-2.65 16.496-4.75 25.344h46.813c9.533-48.618 4.736-90.682-8.97-126.407c-28.443-31.848-66.276-52.97-106.25-72.28z\"/>",
     "seed_gunner": "<path d=\"M201.7 103c.1-3.13 0-6.23-.2-9.23l54.3 65.93c4.1 5.3 6.6 10.7 7.8 16.8c1.3 7.2.5 14.7-2.3 21.5c-1.9 4.6-4.8 8.8-8.3 12.4c-11.7 9.2-20.7 12.6-34 10.3l-83.6-17.1l.5-.3c12.6-5.8 23.9-13.8 33.5-23.8c9.7-10.1 17.6-21.8 23.1-34.7c5.7-13.2 8.9-27.4 9.2-41.8m52.3 25.3l16.1 19.6c6 7.3 10 15.9 11.7 25.2c4.7 26.2-9.3 52.2-33.9 62.6c-5.4 2.2-11 3.6-16.8 4.1c-5.4.4-10.7.3-15.9-.9l-55.7-11.5l-1.3 23.4l128.1-.4l1.3-124.6zm78.6 47.2c-4.9.3-9.7 5.2-11.9 8.7c-2.2 4.2-2.8 9.4.2 13.2c3.2 3.4 7.8 3.6 11.8 1.4c3.1-1.7 5.3-4.4 6.8-7.2c3.4-7.2.5-16.4-6.9-16.1m11.6 41.4q-.9-.6-1.8-.9c-6.2-2.1-12.9 3.5-15.2 8.1c-1.8 4.3-1.9 9.5 1.4 12.9c.8.8 1.7 1.4 2.7 1.9c4.6 2.2 10.2-.3 13.2-3.6c2-2.7 3.5-6 3.7-8.9c.2-3.7-1.7-7.7-4-9.5m20.1-2c5.3-3.7 6.4-12.2 3.6-16.3c-4.5-3.7-10-7.1-14.2-10.1v.1c-1.1 5.9-3.6 11.2-7.3 15.3c6.5 3 12.5 7.5 17.9 11m-19 36.7c-4.8.4-9 4.7-10.7 8.4c-1.6 4.4-.9 9.5 2.6 12.7c4.9 4.3 12 2.9 16-1.8c1-1.2 1.8-2.5 2.3-4c2.2-7.2-1.4-15.9-10.2-15.3m30.7 1.2c.2-.3.5-.5.7-.8c3-3.6 3.3-8.2 1.5-12.2c-.8-1.4-1.9-2.4-3.1-3.3q-7.2-4.35-14.1-8.7c-.6 5-2.1 9.5-4.8 13.3c6.6 4 14 8.4 19.8 11.7m-50.5-2.5c-2.2-1.1-4.3-2.6-6-4.4c-2.3-2.4-4-5.2-5.1-8.3s-1.5-6.4-1.2-9.7c.3-3.2 1.1-6.2 2.4-9.1c1.1-2.4 2.6-4.7 4.4-6.7l-2.8-1.5c-2.3-1.2-4.3-2.9-6-4.9c-2.1-2.6-3.6-5.6-4.4-8.9c-.7-3.2-.8-6.5-.2-9.7c.5-3.1 1.5-6 3-8.8c1.4-2.6 3.1-5 5.2-7.1s4.5-3.9 7.1-5.3c2.8-1.5 5.8-2.5 9-2.9h.6c-9.2-13.9-16.3-24.8-25.3-38.6l-1.4 126c6.2.4 11.7 3.4 17.7 5.8c.8-2.1 1.9-4.3 3-5.9m31.2 38.5c-6-1.9-12.8 3.1-14.4 7.9c-1 3-.7 6.3.6 9c2.9 7.3 14 8.2 19 1.7c.9-1.2 1.9-2.5 2.1-4c1-6.9-1-12.3-7.3-14.6m28.1.5c5.6-3.5 5.1-12 1.4-15.8c-.6-.5-1.2-1-1.9-1.4l-15.3-8.7c-.2 5.3-1.9 10.4-5.1 14.6c7.3 3.8 14.7 8 20.9 11.3m-9.5 35c-3-2.2-6.7-3.9-9.9-3.8c-3 .4-5.7 1.9-7.6 4.3s-2.8 5.5-2.4 8.5c.4 2.3 1.1 3.8 2.4 5.6c4.7 5.8 13.6 6.5 18.3.3c3.5-4.7 2.6-10.7-.8-14.9m18.7 1.6l.2-.2c2.2-1.2 3.9-3.3 4.5-5.8c1.3-4.9-1.2-9.1-5.2-11.6c-5.5-2.9-10.9-5.7-16.3-8.6c0 5.5-1.8 10.8-5.1 15.2c8 3.5 14.5 7.1 21.9 11m-10.3 28.6c-3-.8-6.3-.6-8.9 1c-2.5 1.4-4.4 3.9-5.1 6.7c-.4 4 .2 7.5 2.5 10.2c5.1 7.4 18 5.9 20.1-3.7c1.4-5.8-2.5-12.8-8.6-14.2m29-.1c.5-.9.9-1.8 1.1-2.8c.8-4.8-1.4-9.4-5.7-11.5l-17-8.6c.2 3.9-.6 7.7-2.3 11.2c8.1 3.5 17 8.3 23.9 11.7m-10.5 33.1q-4.8 10.8 0 0c-3.6-1.4-8.3-.9-11.1.7c-5.4 3.6-6 12.3-1.6 16.9c4.9 5.9 18.4 5.2 20.1-4.5c.9-5.3-2.2-10.9-7.4-13.1m26.6-2.4v-.2c.6-3.2-.4-5.9-2.1-8.4c-1.1-1.3-2.5-2.2-3.9-3c-5.8-2.9-11.6-5.7-17.4-8.5q.3 4.95-1.5 9.6c8 2.8 16.6 6.9 24.9 10.5m-5.4 33.8c-4.1-2-9.7-1-12.7 1.3c-1.7 1.4-2.9 3.4-3.4 5.6c-.6 3.8.5 7.3 2.8 10.2c1.5 1.7 3.4 3 5.5 3.7c3.3 1.2 6.9.8 9.8-.8c2.5-1.5 4.3-3.9 4.9-6.8c1.1-5.5-2.7-10.8-6.9-13.2m23.4-2.9c.1-.3.1-.6.2-.9c.6-5.2-2.4-8.9-6.6-11.2l-18.1-7.7c.4 3 .1 6-.7 8.9c9.1 3.2 17.9 7.3 25.2 10.9m8.4 62.2c6.1 2.4 12.1 4.8 18.2 7.2c6 1.3 11.6-.6 13-6.2c.3-5.3-1.9-9.2-5.8-11.5c-5.8-2.8-11.6-5.6-17.5-8.5c.4 7.1-3.3 15-7.9 19m-5.9-22.8c-3.9-6.3-10.8-9-17.1-5.6c-2.5 1.4-4.3 3.9-4.9 6.7c-1 4.7 1.1 9.3 4.8 12.1c3.9 2.8 8.8 3.4 13.1 1c5.3-3.3 6.2-9.1 4.1-14.2m17.9-8.4c.3-4.5-2.8-8.1-6.3-10.1l-17.7-8.5c.1 2.7-.1 5.3-.7 7.6c8.8 3.7 16.5 7 24.7 11M284.7 291.2c-4.7.1-17.4 3.7-18.2 9.5l82.1 165.1c6.1-3 13.2-6.2 18.3-9.5c-16.7-33.3-65.5-131.8-82.2-165.1m-61-.7l-97.6 163.1c5.7 3.4 12.7 7.3 18 10.3c19.5-33.1 77.9-130.2 97.5-163.2c-.9-3.5-12.3-12.6-17.9-10.2m28.5 28.6l22.7 78.3c5.7-1.4 11.5-3.3 16.6-4.7l-37.8-76.1zm-29.3-47.4c3-.3 6.4.2 8.9 1c7.1 2.3 13.9 5.8 19.4 10.5c.8.7 1.6 1.4 2.4 2.2h1.1c7.3-5.9 18.9-12 26.8-12.9c5.7-.2 11.8 1.8 15.4 4.9c2.7 2.1 4 5.1 5.6 8.2c14.7 0 29.4.2 44.1.3c-14-5.7-28-11.4-42.1-17c-49.2 0-98.3.2-147.5.4l48.4 9.1l3.5.6c3.4-4.3 8.5-7 14-7.3M89.96 56.17c-2.09-1.2-4.5-1.72-6.9-1.5q-1.38.15-2.7.6a14.4 14.4 0 0 0-8.2 6.7c-1.88 3.2-2.45 6.99-1.6 10.6c1.49 6.88 8.63 10.93 15.3 8.7c7.24-2.38 11.48-9.87 9.8-17.3c-.72-3.28-2.79-6.11-5.7-7.8m93.24 46.33c-.3 12-2.9 23.9-7.7 34.9c-4.7 10.8-11.3 20.7-19.5 29.2a91.4 91.4 0 0 1-27.8 19.9c-8.3 3.8-17.3 6.2-26.4 7c-1.95.2-3.94.3-5.94.3a69.44 69.44 0 0 1-30.4-6.7a66.5 66.5 0 0 1-22.9-17.9c-6.2-7.6-10.83-16.3-13.6-25.7a84.4 84.4 0 0 1-3.1-31.1c.87-10.8 3.58-21.28 8-31.13a98.5 98.5 0 0 1 17.2-26.1a93.2 93.2 0 0 1 24.3-19a82 82 0 0 1 29.54-9.5l2.2-.2c9.4-.84 18.9.21 27.9 3.1c9.4 3.03 17.9 8.08 25.1 14.8c7.5 7 13.3 15.52 17.2 25c4.2 10.52 6.3 21.81 5.9 33.13M111 56.07l-9.8-8.7c-.4-.33-.6-.56-1-.9c-6.66-5.5-15.71-7.2-23.94-4.5a28.24 28.24 0 0 0-16.2 13.1a28.23 28.23 0 0 0-3 20.7a25.64 25.64 0 0 0 16.1 18.3l14.2 5.5c.23.11.46.21.7.3c3.12 1.03 6.42 1.43 9.7 1.13c8.24-.8 15.54-5.58 19.54-12.83c6.3-11 3.5-25-6.3-32.1\"/>",
     "grove_engineer": "<path d=\"M179.625 22.313L163.22 58.937a88 88 0 0 0-9.72-.624c-10.577-.066-20.857 1.808-30.47 5.28L99.78 31.032L55.75 63.188l24.063 33.657a87.95 87.95 0 0 0-14.5 35.75l-42.72 4.687l5.345 54.25l45.468-5A89.9 89.9 0 0 0 94 213.502l-19.406 43.375l49.375 22.094l19.5-43.564c11.656 1.242 23.08.128 33.75-3l28.124 38.53l31.72-23.186l11.655 20.156A209 209 0 0 0 209.624 307l-49.22-28.344l-25.718 46.72l48.125 27.937a206.7 206.7 0 0 0-14.343 53.812H112.5v53.72h56.22a204.4 204.4 0 0 0 8.03 35.06h169.312c-23.915-10.758-40.562-34.788-40.562-62.717c0-37.964 30.754-68.75 68.72-68.75c37.963 0 68.75 30.786 68.75 68.75c0 27.93-16.67 51.96-40.595 62.718h91.5V200.375l-11.688-6.406L454.594 242A204.3 204.3 0 0 0 401 227.28v-55.53h-53.72v55.47c-18.303 2.377-35.83 7.183-52.31 14.03l-27.126-47.28l-36 20.25l-9.25-12.97a88.7 88.7 0 0 0 15.5-31.72l44.437-4.843l-5.342-54.25l-42.25 4.157A89 89 0 0 0 212.376 81.5L229 44.406zm-27.344 84.25c23.3-.24 42.94 17.827 44.376 41.343c1.48 24.275-17.004 45.144-41.28 46.625c-24.278 1.483-45.145-16.974-46.626-41.25c-1.48-24.274 16.973-45.142 41.25-46.624c.76-.046 1.53-.086 2.28-.094\"/>",
     "herbalist": "<path d=\"M121.844 18.22c-10.248 46.5-5.753 86.598 7.562 121c31.722 35.503 74.78 60.367 119.5 84.405c-15.144-14.727-29.5-29.294-41.97-44.188h72.94c5.318-6.197 10.267-12.425 14.812-18.687H192.5c-4.946-7.035-9.397-14.18-13.25-21.5a177 177 0 0 1-5.656-11.75h140.594c2.73-6.087 5.032-12.27 6.875-18.688h-154.22c-3.453-12.16-5.326-25.127-5.218-39.437h164.25c-.176-5.948-.708-12.168-1.656-18.72H162.843c1.202-10.093 3.29-20.866 6.437-32.436zm216.03 0c10.033 36.836 9.616 65.44 2.47 90.593h-.156c-3.215 13.34-8.158 25.723-14.375 37.53c-15.708 29.833-40.195 56.197-67.094 82.532c12.75 6.806 25.567 13.607 38.25 20.625c26.73-26.167 52.8-54.185 71.03-88.813c20.463-38.87 29.83-85.945 17.375-142.468zm-129 253.81c-20.338 21.212-39.452 44.344-53.936 71.69c-21.326 40.26-31.11 89.958-19.438 149.467h45.625c-5.036-22.15-6.48-42.845-5.03-62c.458-7.468 1.38-14.606 2.75-21.468H179a172 172 0 0 1 4.813-18.69c.024-.07.038-.145.062-.217a170.5 170.5 0 0 1 11.188-26.875c14.96-28.73 35.86-51.34 56.5-71.813c-14.107-6.74-28.446-13.326-42.688-20.094zm47.595 22.47c14.437 14.55 27.88 29.196 39.186 44.563h-61.812c-4.798 5.982-9.337 12.195-13.53 18.687h87.75c1.445 2.45 2.832 4.94 4.155 7.438c4.388 8.287 8.147 16.85 11.155 25.843H203.5c-2.184 5.98-4.007 12.218-5.47 18.69h130.314c2.428 12.173 3.525 25.21 2.937 39.436H194.19c.137 6.05.58 12.28 1.375 18.688h134.062c-1.072 8.062-2.65 16.496-4.75 25.344h46.813c9.533-48.618 4.736-90.682-8.97-126.407c-28.443-31.848-66.276-52.97-106.25-72.28z\"/>",
@@ -12431,7 +12357,7 @@ const EQUIP_PLAYER_CARDS = [
     ["cryo_marksman", "CRYO MARKSMAN", "gunslinger", "ice", { status: true, freeze: { frames: 75, again: 300 }, slower: 0.2 }],
     ["rift_runner", "RIFT RUNNER", "gunslinger", "flux", { pull: 0.22 }],
     ["breach_gunner", "BREACH GUNNER", "gunslinger", "core", { status: true }],
-    ["forgemaster", "FORGEMASTER", "technomancer", "fire", { sentries: true, repair: 0.5 }],
+    ["forgemaster", "FORGEMASTER", "technomancer", "fire", {}],
     ["smog_engineer", "SMOG ENGINEER", "technomancer", "toxic", { relays: { radius: 3 } }],
     ["arc_warden", "ARC WARDEN", "technomancer", "electric", { lamp: { every: 120 } }],
     ["cryo_tech", "CRYO TECH", "technomancer", "ice", { relays: { radius: 3 } }],
@@ -12439,10 +12365,7 @@ const EQUIP_PLAYER_CARDS = [
     ["bulwark_engineer", "BULWARK ENGINEER", "technomancer", "core", { shield: { width: 3, frames: 1200 } }],
     ["ash_surgeon", "ASH SURGEON", "mutator", "fire", { pool: true }],
     ["plague_doctor", "PLAGUE DOCTOR", "mutator", "toxic", { pool: true }],
-    ["spark_geneticist", "SPARK GENETICIST", "mutator", "electric", {}],
     ["cryo_geneticist", "CRYO GENETICIST", "mutator", "ice", { freeRevive: true }],
-    ["splicer", "SPLICER", "mutator", "flux", {}],
-    ["core_shaper", "CORE SHAPER", "mutator", "core", {}],
     ["seed_gunner", "SEED GUNNER", "gunslinger", "blossom", { seedfall: { every: 5, radius: 1, frames: 120, bite: 0.2 } }],
     ["grove_engineer", "GROVE ENGINEER", "technomancer", "blossom", { grove: { radius: 3, share: 0.01, every: 180 } }],
     ["herbalist", "HERBALIST", "mutator", "blossom", { poolHeal: 0.5 }],
@@ -12463,10 +12386,6 @@ function equipPlayerKitText(cls, k) {
         out.push("EVERY HIT PULLS THE TARGET TOWARD YOU (NOT A BOSS)");
     if (k.slower > 0)
         out.push("YOUR GUN FIRES " + _equipPct(k.slower) + " SLOWER");
-    if (k.sentries && st)
-        out.push("EVERY SENTRY HIT TO " + st);
-    if (k.repair > 0 && k.repair < 1)
-        out.push(k.repair === 0.5 ? "YOUR REPAIRS ARE TWICE AS FAST" : "YOUR REPAIRS TAKE " + _equipPct(k.repair) + " OF THE TIME");
     if (k.relays && st)
         out.push("ENEMIES WITHIN " + k.relays.radius + " TILES OF AN ONLINE RELAY, WHILE THEY STAY, TO " + st);
     if (k.lamp && st)
@@ -12580,10 +12499,6 @@ function _equipKitShort(cls, k) {
         out.push("PULL");
     if (k.slower > 0)
         out.push("SLOWER GUN");
-    if (k.sentries && w)
-        out.push("SENTRIES " + w);
-    if (k.repair > 0 && k.repair < 1)
-        out.push("FAST REPAIRS");
     if (k.relays && w)
         out.push("RELAYS " + w);
     if (k.lamp)
@@ -12605,7 +12520,12 @@ function _equipKitShort(cls, k) {
     return _equipElementLabel(k.el) + (hits ? " " + hits : "") + (out.length ? " · " + out.join(", ") : "");
 }
 const EQUIP_CUT = ["knuckle_wraps", "iron_guard", "haymaker_gauntlet", "cleaver_arm", "focus_lens", "channeling_rod", "spellweave_circlet", "chain_conduit"];
-const EQUIP_REFUND_CAP = EQUIP_CUT.length * EQUIP.unlockCost;
+const EQUIP_RETIRED = { spark_geneticist: "prototype", splicer: "prototype", core_shaper: "prototype" };
+function equipRetiredValue(id) { const r = Object.prototype.hasOwnProperty.call(EQUIP_RETIRED, id) ? EQUIP_RETIRED[id] : null; return r && typeof EQUIP_MARKET !== "undefined" ? Math.round((EQUIP_MARKET.values[r] || 0) * EQUIP_MARKET.sell) : 0; }
+let _equipRetiredOwed = null;
+let _equipRetiredPaid = new Set();
+function equipRefundCap() { let n = EQUIP_CUT.length * EQUIP.unlockCost; for (const id in EQUIP_RETIRED)
+    n += equipRetiredValue(id); return n; }
 const EQUIP_TEST_CARDS = {};
 [["test_fire", "TEST · FIRE", "element", "fire", "unrefined"], ["test_ice", "TEST · ICE", "element", "ice", "refined"],
     ["test_brawler", "TEST · BRAWLER", "class", "brawler", "precision"], ["test_mage", "TEST · MAGE", "class", "sniper", "prototype"], ["test_technician", "TEST · TECHNICIAN", "class", "camper", "lustrous"],
@@ -12670,16 +12590,24 @@ function equipOwnedSet() {
             ids = d.owned.filter(x => typeof x === "string");
         if (d && d.v === 1 && Number.isFinite(d.refund) && d.refund > 0)
             owed = Math.floor(d.refund);
+        _equipRetiredPaid = new Set(d && d.v === 1 && Array.isArray(d.paid) ? d.paid.filter(x => typeof x === "string" && Object.prototype.hasOwnProperty.call(EQUIP_RETIRED, x)) : []);
     }
     catch (e) { }
     const set = new Set(ids);
-    let cut = 0;
+    let cut = 0, ret = 0, gone = 0;
     for (const id of EQUIP_CUT)
         if (set.delete(id))
             cut++;
+    for (const id in EQUIP_RETIRED)
+        if (set.delete(id)) {
+            gone++;
+            if (!_equipRetiredPaid.has(id))
+                ret += equipRetiredValue(id);
+            _equipRetiredPaid.add(id);
+        }
     _equipOwned = set;
-    _equipRefund = Math.min(EQUIP_REFUND_CAP, owed + cut * EQUIP.unlockCost);
-    if (cut)
+    _equipRefund = Math.min(equipRefundCap(), owed + cut * EQUIP.unlockCost + ret);
+    if (cut || gone)
         equipWriteOwned();
     return _equipOwned;
 }
@@ -12689,14 +12617,14 @@ function equipRefundTick() {
         return 0;
     if ((typeof attractOn === "function" && attractOn()) || typeof _fp === "undefined" || !_fp || !_fp.saveReady || (typeof gameState !== "undefined" && gameState && gameState.running === false))
         return 0;
-    const r = _equipRefund, n = Math.round(r / EQUIP.unlockCost);
+    const r = _equipRefund, n = Math.round(r / EQUIP.unlockCost), whole = n * EQUIP.unlockCost === r;
     shardCount += r;
     _equipRefund = 0;
     equipWriteOwned();
     if (typeof facilitySaveWrite === "function")
         facilitySaveWrite();
     if (typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas)
-        floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80, text: "◆" + r + " BACK · " + n + (n === 1 ? " SERIES 2 CARD YOU OWNED WAS CUT" : " SERIES 2 CARDS YOU OWNED WERE CUT"), color: "#ffe733", life: 200, vy: -0.2, size: 14 });
+        floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80, text: "◆" + r + " BACK · " + (whole ? n + (n === 1 ? " SERIES 2 CARD YOU OWNED WAS CUT" : " SERIES 2 CARDS YOU OWNED WERE CUT") : "CARDS YOU OWNED WERE RETIRED"), color: "#ffe733", life: 200, vy: -0.2, size: 14 });
     return r;
 }
 function equipOwns(id) { return !!equipCard(id) && (equipDev === "all" || equipOwnedSet().has(id)); }
@@ -12708,6 +12636,8 @@ function equipWriteOwned() {
         const d = { v: 1, owned: [...equipOwnedSet()] };
         if (_equipRefund > 0)
             d.refund = _equipRefund;
+        if (_equipRetiredPaid.size)
+            d.paid = [..._equipRetiredPaid];
         localStorage.setItem(EQUIP.key, JSON.stringify(d));
         return true;
     }
@@ -13689,6 +13619,14 @@ function equipSaveApply(d) {
     if (!d || typeof d !== "object")
         return false;
     const ids = a => (Array.isArray(a) ? a : []).filter((x, i, all) => typeof x === "string" && equipOwns(x) && all.indexOf(x) === i);
+    equipOwnedSet();
+    _equipRetiredOwed = null;
+    for (const x of [].concat(Array.isArray(d.hand) ? d.hand : [], Array.isArray(d.found) ? d.found : []))
+        if (typeof x === "string" && Object.prototype.hasOwnProperty.call(EQUIP_RETIRED, x) && !_equipRetiredPaid.has(x)) {
+            if (!_equipRetiredOwed)
+                _equipRetiredOwed = {};
+            _equipRetiredOwed[x] = equipRetiredValue(x);
+        }
     equipHand = equipDev === "all" ? Object.keys(equipCards()) : ids(d.hand).slice(0, equipHandCap());
     equipFound = (Array.isArray(d.found) ? d.found : []).filter((x, i, all) => typeof x === "string" && !!equipCard(x) && all.indexOf(x) === i);
     if (equipAllForGood()) {
@@ -13708,6 +13646,26 @@ function equipSaveApply(d) {
     (Array.isArray(d.player) ? d.player : []).slice(0, EQUIP.playerSlots).forEach((id, i) => { if (typeof id === "string" && !_equipPlayerWhy(id, i, equipPlayer, true))
         equipPlayer[i] = id; });
     return true;
+}
+function equipRetiredRefund() {
+    const o = _equipRetiredOwed;
+    _equipRetiredOwed = null;
+    if (!o || typeof shardCount !== "number" || equipDev === "all")
+        return 0;
+    let owed = 0;
+    for (const id in o) {
+        if (_equipRetiredPaid.has(id))
+            continue;
+        owed += o[id];
+        _equipRetiredPaid.add(id);
+    }
+    if (!(owed > 0))
+        return 0;
+    shardCount += owed;
+    equipWriteOwned();
+    if (typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas)
+        floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80, text: "CARDS RETIRED · PAID BACK +\u25c6" + owed, color: "#ffe733", life: 300, vy: -0.12, size: 14 });
+    return owed;
 }
 const EQUIP_PACK = {
     id: "pack1", name: "PACK 1", price: 100, size: 4, energy: 4, tactics: true,
@@ -14670,9 +14628,6 @@ function marketAttackKey(f, kind, id) { const fk = marketFormKey(f); if (!fk || 
 function marketTacticKey(id) { return id && id !== "shuffle" ? (typeof deckKeyTactic === "function" ? deckKeyTactic(id) : "tactic:" + id) : null; }
 function marketClassKey(cls) { return cls ? "class:" + cls : null; }
 function marketRobotKey(id) { return id ? "robot:" + id : null; }
-function marketWildKey(a) { if (!a)
-    return null; if (a.bossId)
-    return "wild:boss:" + a.bossId; return "wild:" + (a.speciesName || "creature") + ":" + (a.className || "any"); }
 function marketBattleBegin() { _mk.used = new Map(); }
 function marketUse(key, n) {
     if (!key || !_mk.used)
@@ -14698,13 +14653,13 @@ function marketBattleEnd(b) {
     if (!b || ["win", "loss", "run"].indexOf(b.result) < 0)
         return null;
     const uniq = a => [...new Set((a || []).filter(k => typeof k === "string" && k))];
-    const mine = uniq((b.forms || []).concat(b.cls ? [b.cls] : [])), theirs = b.robot ? [b.robot] : uniq(b.wild), cards = uniq(b.cards);
+    const mine = uniq((b.forms || []).concat(b.cls ? [b.cls] : [])), foes = uniq(b.foes), theirs = uniq(foes.concat(b.robot ? [b.robot] : [])), cards = uniq(b.cards);
     if (!mine.length && !cards.length)
         return null;
     const yours = _mkMean(mine), them = _mkMean(theirs), all = uniq(mine.concat(cards, theirs)), before = {};
     for (const k of all)
         before[k] = marketRating(k);
-    const e = { n: ++_mk.n, t: Date.now ? Date.now() : 0, result: b.result, forms: mine.filter(k => k !== b.cls), cls: b.cls || null, robot: b.robot || null, wild: b.robot ? [] : theirs, cards, yours: _mkRound(yours), theirs: _mkRound(them), before, after: before };
+    const e = { n: ++_mk.n, t: Date.now ? Date.now() : 0, result: b.result, forms: mine.filter(k => k !== b.cls), cls: b.cls || null, robot: b.robot || null, foes, cards, yours: _mkRound(yours), theirs: _mkRound(them), before, after: before };
     if (b.result !== "run") {
         const S = b.result === "win" ? 1 : 0, E = marketExpected(yours, them), d = marketDelta(S, E);
         for (const k of uniq(mine.concat(cards)))
@@ -14757,14 +14712,15 @@ function marketSaveApply(o) {
     if (!o || typeof o !== "object" || o.v !== 1)
         return false;
     const plain = x => !!x && typeof x === "object" && !Array.isArray(x);
+    const gone = k => /^wild:/.test(k);
     if (plain(o.r))
         for (const k in o.r)
-            if (typeof k === "string" && _mkOk(o.r[k]))
+            if (typeof k === "string" && !gone(k) && _mkOk(o.r[k]))
                 _mk.r[k] = o.r[k];
     if (plain(o.rec))
         for (const k in o.rec) {
             const q = o.rec[k];
-            if (!plain(q))
+            if (!plain(q) || gone(k))
                 continue;
             const w = Number.isInteger(q.w) && q.w > 0 ? q.w : 0, l = Number.isInteger(q.l) && q.l > 0 ? q.l : 0;
             if (w || l)
@@ -20814,8 +20770,6 @@ function classSet(id) {
     return true;
 }
 function _classLeave(was) {
-    if (typeof mutatorCancel === "function")
-        mutatorCancel();
     if (typeof playerWeapon !== "undefined")
         classWeapon[was] = playerWeapon;
     if (typeof tutClassStash === "function")
@@ -21075,15 +21029,10 @@ const ITEMS = {
         stats: ["EFFECT  ONE BAR BACK (NOT PAST THREE)", "FROM  CREATURES, SOMETIMES; AND SPOTS IN THE FACILITY THAT FILL AGAIN", "QUICK USE  THE KIT PILL BY THE DIAL, OR H"],
         use: () => typeof playerKitUse === "function" ? playerKitUse() : { ok: false, why: "NOT NOW" } },
     healing_serum: { id: "healing_serum", name: "HEALING SERUM", cat: "sample", type: "consumable", stack: 5, col: "#7dffb0", icon: "vial", classes: ["mutator"],
-        desc: "A green serum. Splashed on the ground, it makes a pool that heals your followers and clones standing in it.",
+        desc: "A green serum. Splashed on the ground, it makes a pool that heals your followers standing in it.",
         lore: "Brewed under the fume hood from whatever the Mutator has learned. It smells of cut grass and copper.",
         stats: ["EFFECT  A HEALING POOL WHERE YOU STAND", "MADE AT  THE SERUM HOOD, EXPERIMENT LAB", "QUICK USE  THE SERUM PILL, OR Q"],
         use: () => typeof serumUse === "function" ? serumUse() : { ok: false, why: "NO SERUM HERE" } },
-    specimen_capsule: { id: "specimen_capsule", name: "SPECIMEN CAPSULE", cat: "sample", type: "tool", stack: 3, col: "#aeeaff", icon: "fuel", classes: null,
-        desc: "A fallen ally, frozen by an Ice Mage and sealed in a containment capsule. Use it at the Resurrection Zone (the Crystal) to bring it back.",
-        lore: "Frost on the inside of the glass, and something very still behind it. The seal hums. It is lighter than it should be.",
-        stats: ["HOLDS  ONE PRESERVED SPECIMEN", "USED AT  THE RESURRECTION ZONE: THE CRYSTAL", "IT COMES BACK AS IT WAS"],
-        use: () => typeof specimenUseItem === "function" ? specimenUseItem() : { ok: false, why: "TAKE IT TO THE CRYSTAL" } },
     rock: { id: "rock", name: "ROCK", cat: "part", type: "component", stack: 9, col: "#c2a888", icon: "rock", classes: null,
         desc: "A lump of rock from behind the rubble in the arena's south wall. It has no use yet.",
         lore: "Scorched on one side where the thermite went through. Something has been scratching at the other.",
@@ -21120,7 +21069,7 @@ const ITEMS = {
         get stats() { const P = typeof POTION !== "undefined" ? POTION : null; return P ? ["EFFECT  SLEEP, " + (Math.round(P.sleep * P.copyFactor) / 60).toFixed(2).replace(/\.?0+$/, "") + " S (A QUARTER OF THE ORIGINAL), " + P.radius + " TILES", "SPARES  YOU AND YOURS: ENEMIES ONLY", "THROWN BY  THE POTION PILL, OR " + P.key.toUpperCase() + ", ONCE EQUIPPED", "MADE AT  THE ANALYSIS BENCH, ◆" + P.copyPrice + ", WITH THE ORIGINAL IN YOUR PACK"] : []; },
         verb: () => typeof potionVerb === "function" ? potionVerb("sleeping_potion_copy") : "EQUIP", use: () => typeof potionUse === "function" ? potionUse("sleeping_potion_copy") : { ok: false, why: "NO POTION HERE" } },
 };
-const ITEM_ORDER = ["ammo_pack", "repair_kit", "flare", "power_cell", "mutagen_sample", "power_module", "mech_leg", "mech_core", "scrap_metal", "healing_serum", "specimen_capsule", "rock", "toxic_sample", "sewer_sample", "purification_module", "sleeping_potion", "sleeping_potion_copy"];
+const ITEM_ORDER = ["ammo_pack", "repair_kit", "flare", "power_cell", "mutagen_sample", "power_module", "mech_leg", "mech_core", "scrap_metal", "healing_serum", "rock", "toxic_sample", "sewer_sample", "purification_module", "sleeping_potion", "sleeping_potion_copy"];
 let playerInv = {};
 let invPanelOpen = false, _invCat = "all", _invSel = null, _invInspect = false, _invMsg = null;
 function itemDef(id) { return ITEMS[id] || null; }
@@ -22069,177 +22018,6 @@ try {
 }
 catch (e) { }
 ;
-/* js/mutator.js */
-const MUTATOR = {
-    body: { life: 0, near: 2.4, reach: 2.2 },
-    level: { thresholds: [0, 10, 25, 45, 70, 100, 140, 190, 250, 320] },
-};
-let mutatorXp = 0;
-function mutatorLevel() { const T = MUTATOR.level.thresholds; let L = 1; for (let i = 1; i < T.length; i++)
-    if (mutatorXp >= T[i])
-        L = i + 1; return L; }
-function mutatorNextAt() { const T = MUTATOR.level.thresholds, L = mutatorLevel(); return L < T.length ? T[L] : null; }
-function mutatorGainXp(n) {
-    if (!(n > 0) || typeof playerClassKey === "undefined" || playerClassKey !== "mutator")
-        return 0;
-    const was = mutatorLevel();
-    mutatorXp += n;
-    const now = mutatorLevel();
-    if (now > was && typeof floatingTexts !== "undefined" && typeof canvas !== "undefined")
-        floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 150, text: "MUTATOR ▲ LEVEL " + now + " — THE LAB MAKES MORE SERUM", color: "#c06bff", life: 220, vy: -0.05, size: 16 });
-    return now - was;
-}
-function _mxSay(text, col) { if (typeof floatingTexts !== "undefined" && typeof canvas !== "undefined")
-    floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80, text, color: col || "#c06bff", life: 110, vy: -0.22, size: 13 }); }
-function _mxFrame() { return typeof frame !== "undefined" ? frame : 0; }
-function mutatorCancel() { if (typeof _bodyGoal !== "undefined")
-    _bodyGoal = null; }
-function _mxScr(x, y) { return [isoSX(x, y) + canvas.width / 2, isoSY(x, y) + canvas.height / 2 - (typeof facilityLiftRel === "function" ? facilityLiftRel(x, y) : 0)]; }
-let fallenBodies = [];
-let _bodyN = 0;
-let _bodyGoal = null;
-function fallenBodyNear(b) { return !!b && Math.hypot(b.x - player.x, b.y - player.y) <= MUTATOR.body.reach; }
-function fallenBodyWalk(b, act) {
-    mutatorCancel();
-    _bodyGoal = { id: b.id, act };
-    if (typeof facilityWalkTo === "function" && !facilityWalkTo(Math.round(b.x), Math.round(b.y))) {
-        const c = typeof _fpNearestCell === "function" ? _fpNearestCell(b.x, b.y) : null;
-        if (c)
-            facilityWalkTo(c[0], c[1]);
-    }
-    return null;
-}
-function mutatorBodiesTick() {
-    if (_bodyGoal) {
-        const b = fallenBodies.find(x => x.id === _bodyGoal.id);
-        if (!b)
-            _bodyGoal = null;
-        else if (fallenBodyNear(b)) {
-            const act = _bodyGoal.act;
-            _bodyGoal = null;
-            if (typeof fallenBodyAct === "function")
-                fallenBodyAct(b, act);
-        }
-        else if (!player.fpPath || !player.fpPath.length)
-            _bodyGoal = null;
-    }
-    const L = MUTATOR.body.life;
-    if (!(L > 0) || !fallenBodies.length)
-        return;
-    const f = _mxFrame();
-    fallenBodies = fallenBodies.filter(b => f - b.t0 < L);
-}
-function mutatorBodyRing(b) {
-    const ring = { up: null, right: null, caption: (typeof specimenName === "function" ? specimenName(b) : "FALLEN") + " · FALLEN · LV " + (b.level || "?") };
-    if (typeof fallenBodyRingMore === "function")
-        fallenBodyRingMore(b, ring);
-    return ring;
-}
-function _bodyPickPoint(b) { const [x, y] = _mxScr(b.x, b.y); return { x, y: y - 16 }; }
-function fallenBodyAtScreen(ex, ey) {
-    if (typeof bvUnzoom === "function")
-        [ex, ey] = bvUnzoom(ex, ey);
-    let best = null, bd = typeof PICK_RADIUS === "number" ? PICK_RADIUS : 45;
-    for (const b of fallenBodies) {
-        const p = _bodyPickPoint(b), d = Math.hypot(ex - p.x, ey - p.y);
-        if (d < bd) {
-            bd = d;
-            best = b;
-        }
-    }
-    return best ? { body: best, d: bd } : null;
-}
-function fallenBodiesDrawItems(drawList) {
-    if (!fallenBodies.length || typeof visibleForDraw !== "function")
-        return;
-    for (const b of fallenBodies)
-        if (visibleForDraw(b.x, b.y))
-            drawList.push({ type: "body", x: b.x, y: b.y, body: b });
-}
-function drawFallenBody(b, px, py) {
-    if (!b || typeof ctx === "undefined")
-        return;
-    const f = _mxFrame(), col = "#aeeaff", pul = 0.55 + 0.45 * Math.sin(f * 0.06 + b.id);
-    ctx.save();
-    ctx.translate(px, py + TILE_H);
-    ctx.scale(1, TILE_H / TILE_W);
-    ctx.globalAlpha = 0.18 + 0.12 * pul;
-    ctx.fillStyle = col;
-    ctx.beginPath();
-    ctx.arc(0, 0, 34, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalAlpha = 0.55 + 0.35 * pul;
-    ctx.strokeStyle = col;
-    ctx.lineWidth = 3;
-    ctx.setLineDash([9, 6]);
-    ctx.beginPath();
-    ctx.arc(0, 0, 34, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.restore();
-    const a = b.actor || (b._stand = b._stand || (typeof followerBuild === "function" ? followerBuild(b.rec || {}) : null));
-    if (a && typeof drawNPC === "function") {
-        a.dirX = b.dirX;
-        a.dirY = b.dirY;
-        a.walkCycle = 0;
-        a.state = "idle";
-        a.attackAnim = 0;
-        a.hitFlash = 0;
-        a.convertFlash = 0;
-        const keep = [drawHealthBar, typeof drawUnitTag === "function" ? drawUnitTag : null];
-        drawHealthBar = () => { };
-        if (keep[1])
-            drawUnitTag = () => { };
-        ctx.save();
-        ctx.globalAlpha = b.frozen ? 0.75 : 0.5;
-        try {
-            drawNPC(a, px, py, ctx);
-        }
-        catch (e) { }
-        finally {
-            ctx.restore();
-            drawHealthBar = keep[0];
-            if (keep[1])
-                drawUnitTag = keep[1];
-        }
-    }
-    if (b.frozen && typeof drawSpecimenCapsule === "function")
-        drawSpecimenCapsule(b, px, py);
-    const near = typeof player !== "undefined" && Math.hypot(b.x - player.x, b.y - player.y) <= MUTATOR.body.near, who = typeof specimenName === "function" ? specimenName(b) : "FALLEN";
-    ctx.save();
-    ctx.font = "bold 11px monospace";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    const name = b.frozen ? "SPECIMEN CAPSULE · " + who : who + " · FALLEN FOR GOOD", w = ctx.measureText(name).width + 14, y = py - (b.frozen ? 74 : 54);
-    ctx.globalAlpha = 0.9;
-    ctx.fillStyle = "rgba(10,6,20,0.82)";
-    ctx.fillRect(px - w / 2, y - 9, w, 18);
-    ctx.strokeStyle = col;
-    ctx.lineWidth = 1.2;
-    ctx.strokeRect(px - w / 2 + 0.5, y - 8.5, w - 1, 17);
-    ctx.fillStyle = "#ead9ff";
-    ctx.fillText(name, px, y + 0.5);
-    if (near) {
-        ctx.font = "10px monospace";
-        ctx.fillStyle = "#c8b6e6";
-        ctx.fillText("LV " + (b.level || "?") + " · " + (b.frozen ? "WALK OVER IT TO TAKE IT" : "HOLD ON IT: PRESERVE (AN ICE MAGE)"), px, y + 17);
-    }
-    ctx.restore();
-}
-function fallenBodiesSnapshot() { return fallenBodies.map(b => ({ k: "f", rec: b.rec, fz: b.frozen ? 1 : undefined, level: b.level, x: Math.round(b.x * 100) / 100, y: Math.round(b.y * 100) / 100, dx: Math.round((b.dirX || 1) * 100) / 100, dy: Math.round((b.dirY || 0) * 100) / 100 })); }
-function fallenBodiesApply(list) {
-    fallenBodies = [];
-    if (!Array.isArray(list))
-        return 0;
-    for (const s of list) {
-        if (!s || s.k !== "f" || !s.rec || typeof s.rec !== "object" || !Number.isFinite(s.x) || !Number.isFinite(s.y))
-            continue;
-        fallenBodies.push({ id: ++_bodyN, kind: "follower", rec: s.rec, level: s.level, x: s.x, y: s.y, dirX: Number.isFinite(s.dx) ? s.dx : 1, dirY: Number.isFinite(s.dy) ? s.dy : 0, t0: _mxFrame(), frozen: !!s.fz });
-    }
-    return fallenBodies.length;
-}
-function mutatorReset() { fallenBodies = []; _bodyGoal = null; mutatorXp = 0; }
-;
 /* js/redeem.js */
 const REDEEM_CODES = { kylie: "emotional_support", frommatt: "emotional_support", water: "water_egg" };
 const REDEEM_GIFTS = {
@@ -22286,329 +22064,11 @@ function redeemTry(code) {
     return { ok: false, why: "THE GIFT COULD NOT BE MADE" };
 }
 ;
-/* js/specimen.js */
-const SPECIMEN = {
-    mage: { element: "ice", role: "sniper", range: 14 },
-    freeze: { frames: 120, near: 2.0, replan: 30 },
-    capsule: { item: "specimen_capsule", pick: 0.9 },
-    zone: { radius: 2.6 },
-};
-let specimenCarried = [];
-let _pres = null;
-function _spFrame() { return typeof frame !== "undefined" ? frame : 0; }
-function _spSay(text, col, big) { if (typeof floatingTexts !== "undefined" && typeof canvas !== "undefined")
-    floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80, text, color: col || "#aeeaff", life: big ? 200 : 120, vy: -0.2, size: big ? 15 : 13 }); }
-function specimenReset() { specimenCarried = []; _pres = null; }
-function specimenName(b) {
-    if (!b)
-        return "SPECIMEN";
-    {
-        const r = b.rec || {};
-        return r.evolved && typeof EVOLUTIONS !== "undefined" && EVOLUTIONS[r.evolved] ? EVOLUTIONS[r.evolved].name : ((typeof elementWord === "function" ? elementWord(r.element) : String(r.element || "").toUpperCase()) + " " + (typeof roleLabel === "function" ? roleLabel(r.role) : String(r.role || "").toUpperCase())).trim();
-    }
-}
-function specimenIsMage(f) {
-    if (!f || f.dead || f.team !== "green" || f.isFollower !== true || f.returningToCrystal)
-        return false;
-    const evo = f.evolved && typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[f.evolved] : null, el = evo && evo.element ? evo.element : f.element, role = evo && evo.role ? evo.role : f.role;
-    return el === SPECIMEN.mage.element && role === SPECIMEN.mage.role;
-}
-function specimenMage(b) {
-    let best = null, bd = SPECIMEN.mage.range;
-    if (!b || typeof followers === "undefined")
-        return null;
-    for (const f of followers) {
-        if (!specimenIsMage(f))
-            continue;
-        const d = Math.hypot(f.x - b.x, f.y - b.y);
-        if (d <= bd) {
-            bd = d;
-            best = f;
-        }
-    }
-    return best;
-}
-function specimenFollowerFell(a) {
-    if (!a || typeof fallenBodies === "undefined")
-        return null;
-    const rec = typeof followerRecord === "function" ? followerRecord(a) : { element: a.element, role: a.role, level: a.level };
-    delete rec.cards;
-    delete rec.special;
-    if (typeof equipClear === "function")
-        equipClear(a);
-    const b = { id: ++_bodyN, kind: "follower", rec, actor: a, x: a.x, y: a.y, dirX: a.dirX || 1, dirY: a.dirY || 0, t0: _spFrame(), level: a.level };
-    fallenBodies.push(b);
-    _spSay(specimenName(b) + " HAS FALLEN FOR GOOD — AN ICE MAGE CAN PRESERVE ITS BODY", "#aeeaff", true);
-    return b;
-}
-function fallenBodyRingMore(b, ring) {
-    ring.up = null;
-    ring.caption = specimenName(b) + " · FALLEN FOR GOOD · LV " + (b.level || "?");
-    if (b.frozen) {
-        ring.up = null;
-        ring.right = null;
-        ring.caption = "SPECIMEN CAPSULE · " + specimenName(b) + " · WALK OVER IT TO TAKE IT";
-        return ring;
-    }
-    const m = specimenMage(b);
-    ring.right = { label: m ? "PRESERVE" : "PRESERVE · NO ICE MAGE", act: "preserve_body" };
-    return ring;
-}
-function fallenBodyAct(b, act) {
-    if (act !== "preserve" || !b || !fallenBodies.includes(b))
-        return false;
-    if (b.frozen) {
-        _spSay("IT IS PRESERVED — WALK OVER THE CAPSULE TO TAKE IT");
-        return false;
-    }
-    if (_pres && _pres.body === b)
-        return true;
-    if (!fallenBodyNear(b)) {
-        fallenBodyWalk(b, "preserve");
-        return null;
-    }
-    const m = specimenMage(b);
-    if (!m) {
-        _spSay("AN ICE MAGE IS NEEDED TO PRESERVE IT: A FOLLOWER OF ICE THAT IS A MAGE, WITHIN " + SPECIMEN.mage.range + " TILES", "#ff9c8a", true);
-        return false;
-    }
-    _pres = { body: b, mage: m, phase: "walk", t: 0, setAt: -1e9 };
-    _spSay("THE ICE MAGE IS COMING TO PRESERVE THE " + specimenName(b), "#aeeaff");
-    return true;
-}
-function _presStop(say) {
-    const P = _pres;
-    _pres = null;
-    if (!P)
-        return;
-    if (P.mage && P.mage.job && P.mage.job.specimen)
-        P.mage.job = null;
-    if (say)
-        _spSay(say, "#ff9c8a");
-}
-function specimenTick() {
-    if (typeof fallenBodies === "undefined")
-        return;
-    const f = _spFrame(), P = _pres;
-    if (P) {
-        const b = P.body, m = P.mage;
-        if (!fallenBodies.includes(b) || b.frozen)
-            _presStop(null);
-        else if (!m || m.dead || !specimenIsMage(m))
-            _presStop("THE ICE MAGE IS GONE — THE BODY WAS NOT PRESERVED");
-        else {
-            const d = Math.hypot(m.x - b.x, m.y - b.y);
-            if (P.phase === "walk") {
-                if (d <= SPECIMEN.freeze.near) {
-                    P.phase = "cast";
-                    P.t = 0;
-                    m.job = { type: "move", target: { x: m.x, y: m.y }, specimen: true };
-                }
-                else if (f - P.setAt >= SPECIMEN.freeze.replan || !m.job || !m.job.specimen) {
-                    P.setAt = f;
-                    const k = Math.max(0, d - SPECIMEN.freeze.near * 0.6) / (d || 1);
-                    m.job = { type: "move", target: { x: m.x + (b.x - m.x) * k, y: m.y + (b.y - m.y) * k }, specimen: true };
-                }
-            }
-            else {
-                if (d > SPECIMEN.freeze.near + 1) {
-                    P.phase = "walk";
-                    P.setAt = -1e9;
-                }
-                else if (++P.t >= SPECIMEN.freeze.frames) {
-                    b.frozen = true;
-                    b.frozenAt = f;
-                    _presStop(null);
-                    if (typeof elementEffects !== "undefined")
-                        elementEffects.push({ type: "impact", x: b.x, y: b.y, color: "#aeeaff", radius: 1.0, life: 30 });
-                    _spSay("PRESERVED — TAKE THE CAPSULE TO THE RESURRECTION ZONE: THE CRYSTAL", "#aeeaff", true);
-                }
-            }
-        }
-    }
-    for (const b of fallenBodies) {
-        if (!b.frozen || Math.hypot(b.x - player.x, b.y - player.y) > SPECIMEN.capsule.pick)
-            continue;
-        if (typeof invRoom === "function" && invRoom(SPECIMEN.capsule.item) <= 0) {
-            if (!b._fullSaid || f - b._fullSaid > 240) {
-                b._fullSaid = f;
-                _spSay("NO ROOM IN YOUR PACK FOR ANOTHER CAPSULE", "#ff9c8a");
-            }
-            continue;
-        }
-        if (typeof invAdd === "function")
-            invAdd(SPECIMEN.capsule.item, 1);
-        specimenCarried.push(_spRecord(b));
-        fallenBodies = fallenBodies.filter(x => x !== b);
-        _spSay("SPECIMEN CAPSULE TAKEN: " + specimenName(b) + " — TO THE RESURRECTION ZONE (THE CRYSTAL)", "#aeeaff", true);
-        break;
-    }
-}
-function _spRecord(b) { return { kind: "follower", rec: b.rec, level: b.level }; }
-function specimenInZone() { return typeof crystal !== "undefined" && crystal && Math.hypot(player.x - crystal.x, player.y - crystal.y) <= SPECIMEN.zone.radius; }
-function specimenReady() { return specimenCarried.length > 0 && specimenInZone(); }
-function specimenRestore() {
-    if (!specimenCarried.length) {
-        _spSay("NO SPECIMEN CAPSULE IN YOUR PACK", "#ff9c8a");
-        return null;
-    }
-    if (!specimenInZone()) {
-        _spSay("TAKE IT TO THE RESURRECTION ZONE: THE CRYSTAL", "#ff9c8a");
-        return null;
-    }
-    const s = specimenCarried[0];
-    let u = null;
-    if (s.kind === "follower" && typeof spawnFollowerFromSave === "function") {
-        u = spawnFollowerFromSave(s.rec);
-        u.returningToCrystal = false;
-        u.health = u.maxHealth;
-    }
-    if (!u)
-        return null;
-    specimenCarried.shift();
-    if (typeof invRemove === "function")
-        invRemove(SPECIMEN.capsule.item, 1);
-    if (typeof elementEffects !== "undefined")
-        elementEffects.push({ type: "impact", x: crystal.x, y: crystal.y, color: "#aeeaff", radius: 1.6, life: 40 });
-    _spSay("THE SPECIMEN IS RESTORED: " + specimenName({ kind: "follower", rec: s.rec }), "#9dffb6", true);
-    return u;
-}
-function specimenUseItem() { const u = specimenRestore(); return u ? { ok: true, msg: "RESTORED" } : { ok: false, why: specimenCarried.length ? (specimenInZone() ? "IT COULD NOT COME BACK NOW" : "TAKE IT TO THE RESURRECTION ZONE: THE CRYSTAL") : "NO SPECIMEN IN IT" }; }
-function _spScr(x, y) { return [isoSX(x, y) + canvas.width / 2, isoSY(x, y) + canvas.height / 2 - (typeof facilityLiftRel === "function" ? facilityLiftRel(x, y) : 0)]; }
-function drawSpecimenCapsule(b, px, py) {
-    const f = _spFrame(), w = 46, h = 64, x = px - w / 2, y = py - h + 8, pul = 0.6 + 0.4 * Math.sin(f * 0.07 + b.id);
-    ctx.save();
-    ctx.globalAlpha = 0.42;
-    ctx.fillStyle = "#bfeaff";
-    ctx.beginPath();
-    if (ctx.roundRect)
-        ctx.roundRect(x, y, w, h, 14);
-    else
-        ctx.rect(x, y, w, h);
-    ctx.fill();
-    ctx.globalAlpha = 0.85;
-    ctx.strokeStyle = "#e9f8ff";
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ctx.globalAlpha = 0.35 * pul;
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(x + 8, y + 8, 5, h - 16);
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = "#5d6b80";
-    ctx.fillRect(x - 3, y - 4, w + 6, 8);
-    ctx.fillRect(x - 3, y + h - 4, w + 6, 8);
-    ctx.fillStyle = "#aeeaff";
-    ctx.fillRect(x + w / 2 - 5, y - 2, 10, 3);
-    ctx.restore();
-}
-function drawSpecimenOverlay() {
-    if (typeof ctx === "undefined" || typeof canvas === "undefined")
-        return;
-    const f = _spFrame();
-    ctx.save();
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    const P = _pres;
-    if (P && P.body && P.mage) {
-        const [bx, by] = _spScr(P.body.x, P.body.y), [mx, my] = _spScr(P.mage.x, P.mage.y), k = P.phase === "cast" ? Math.min(1, P.t / SPECIMEN.freeze.frames) : 0;
-        if (P.phase === "cast") {
-            ctx.globalAlpha = 0.5 + 0.3 * Math.sin(f * 0.5);
-            ctx.strokeStyle = "#bfeaff";
-            ctx.lineWidth = 6;
-            ctx.lineCap = "round";
-            ctx.beginPath();
-            ctx.moveTo(mx, my - 40);
-            ctx.lineTo(bx, by - 12);
-            ctx.stroke();
-            ctx.globalAlpha = 1;
-            ctx.strokeStyle = "#ffffff";
-            ctx.lineWidth = 2;
-            ctx.stroke();
-            for (let i = 0; i < 4; i++) {
-                const t = ((f * 0.04 + i / 4) % 1), sx = mx + (bx - mx) * t, sy = my - 40 + (by - 12 - (my - 40)) * t;
-                ctx.fillStyle = "#e9f8ff";
-                ctx.beginPath();
-                ctx.arc(sx, sy, 2.5, 0, Math.PI * 2);
-                ctx.fill();
-            }
-        }
-        ctx.globalAlpha = 0.9;
-        ctx.lineWidth = 5;
-        ctx.strokeStyle = "rgba(10,20,40,0.8)";
-        ctx.beginPath();
-        ctx.arc(bx, by - 30, 22, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.strokeStyle = "#aeeaff";
-        ctx.beginPath();
-        ctx.arc(bx, by - 30, 22, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2);
-        ctx.stroke();
-        ctx.font = "bold 10px monospace";
-        ctx.textAlign = "center";
-        ctx.fillStyle = "#e9f8ff";
-        ctx.fillText(P.phase === "cast" ? "PRESERVING" : "ICE MAGE COMING", bx, by - 60);
-    }
-    if (specimenCarried.length && typeof crystal !== "undefined" && crystal) {
-        const [cx, cy] = _spScr(crystal.x, crystal.y), pul = 0.6 + 0.4 * Math.sin(f * 0.06);
-        ctx.save();
-        ctx.translate(cx, cy + TILE_H);
-        ctx.scale(1, TILE_H / TILE_W);
-        ctx.globalAlpha = 0.25 + 0.2 * pul;
-        ctx.strokeStyle = "#aeeaff";
-        ctx.lineWidth = 6;
-        ctx.setLineDash([16, 10]);
-        ctx.beginPath();
-        ctx.arc(0, 0, SPECIMEN.zone.radius * TILE_W * Math.SQRT2, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.restore();
-        ctx.globalAlpha = 0.9;
-        ctx.font = "bold 11px monospace";
-        ctx.textAlign = "center";
-        ctx.fillStyle = "#aeeaff";
-        ctx.fillText("RESURRECTION ZONE", cx, cy + TILE_H + SPECIMEN.zone.radius * TILE_H + 22);
-        ctx.globalAlpha = 1;
-        if (specimenInZone() && typeof uiButton === "function") {
-            const r = _spPlate();
-            uiButton(r, "RESTORE: " + specimenName({ kind: "follower", rec: specimenCarried[0].rec }), "#aeeaff", false, 15, "TAP OR PRESS E · " + specimenCarried.length + " CAPSULE" + (specimenCarried.length > 1 ? "S" : ""));
-        }
-    }
-    ctx.restore();
-}
-function _spPlate() { const W = canvas.width, H = canvas.height; return { x: Math.round(W / 2 - 200), y: Math.round(H / 2 + 140), w: 400, h: 56 }; }
-function specimenTap(ex, ey) {
-    if (typeof bvUnzoom === "function")
-        [ex, ey] = bvUnzoom(ex, ey);
-    if (!specimenReady())
-        return false;
-    const r = _spPlate();
-    if (ex < r.x || ex > r.x + r.w || ey < r.y || ey > r.y + r.h)
-        return false;
-    specimenRestore();
-    return true;
-}
-try {
-    if (typeof window !== "undefined" && window.addEventListener)
-        window.addEventListener("keydown", e => { if (e && !e.repeat && (e.key === "e" || e.key === "E") && typeof facilityPlay !== "undefined" && facilityPlay && specimenReady() && !(typeof _fp !== "undefined" && _fp && _fp.stationNear) && !(e.target && /INPUT|TEXTAREA/.test(e.target.tagName || "")))
-            specimenRestore(); });
-}
-catch (e) { }
-function specimenSnapshot() { return specimenCarried.map(s => Object.assign({}, s)); }
-function specimenApply(list) {
-    specimenCarried = Array.isArray(list) ? list.filter(s => s && s.kind === "follower" && s.rec && typeof s.rec === "object").map(s => Object.assign({}, s)) : [];
-    if (typeof playerInv !== "undefined") {
-        if (specimenCarried.length)
-            playerInv[SPECIMEN.capsule.item] = specimenCarried.length;
-        else
-            delete playerInv[SPECIMEN.capsule.item];
-    }
-    return specimenCarried.length;
-}
-;
 /* js/serum.js */
 const SERUM = {
     item: "healing_serum",
     splash: { radius: 2.6, frames: 300, every: 30, pct: 0.06 },
-    lab: { every: 3600, base: 1, perLevel: 0.25, cap: 5 },
-    craft: { dna: 5 },
+    lab: { every: 3600, base: 1, cap: 5 },
 };
 let serumZones = [];
 const serumLab = { stock: 0, frac: 0, nextAt: 0 };
@@ -22651,7 +22111,7 @@ function serumUse() {
     serumSplash(player.x, player.y);
     return { ok: true, msg: "SERUM SPLASHED — ALLIES IN THE POOL ARE HEALED" };
 }
-function serumLabYield(level) { const L = Number.isFinite(level) ? level : (typeof mutatorLevel === "function" ? mutatorLevel() : 1); return SERUM.lab.base + SERUM.lab.perLevel * Math.max(0, L - 1); }
+function serumLabYield() { return SERUM.lab.base; }
 function serumTick() {
     const f = _srFrame();
     if (serumZones.length) {
@@ -22817,7 +22277,7 @@ function serumChipTap(ex, ey) {
     if (typeof invUse === "function" && typeof invCount === "function" && invCount(SERUM.item) > 0)
         invUse(SERUM.item);
     else
-        _srSay("NO SERUM: COLLECT OR CRAFT IT AT THE SERUM HOOD (THE EXPERIMENT LAB)", "#ff9c8a");
+        _srSay("NO SERUM: COLLECT IT AT THE SERUM HOOD (THE EXPERIMENT LAB)", "#ff9c8a");
     return true;
 }
 try {
@@ -24833,7 +24293,7 @@ function _cbMarketEnd() {
     }
     const robot = foes.map(a => a.circuitRobot).find(Boolean) || null;
     return marketBattleEnd({ result, forms: squad.map(marketFormKey), cls: typeof playerClassKey !== "undefined" ? marketClassKey(playerClassKey) : null, robot: robot ? marketRobotKey(robot) : null,
-        wild: robot ? [] : foes.filter(a => !a.circuitRobot).map(marketWildKey), cards: marketUsed() });
+        foes: foes.map(marketFormKey), cards: marketUsed() });
 }
 function _cbMarketUse(key, n) { if (key && typeof marketUse === "function")
     marketUse(key, n); }
@@ -35769,8 +35229,9 @@ function technoTick() { if (_tc.fx.length) {
     _tc.fx = _tc.fx.filter(z => f - z.t0 < TECHNO.arc.fx);
 } }
 function _tcHash(n) { n = (n ^ 61) ^ (n >>> 16); n = (n + (n << 3)) | 0; n ^= n >>> 4; n = Math.imul(n, 0x27d4eb2d); n ^= n >>> 15; return ((n >>> 0) % 1000) / 1000; }
+function _tcScr(x, y) { return [isoSX(x, y) + canvas.width / 2, isoSY(x, y) + canvas.height / 2 - (typeof facilityLiftRel === "function" ? facilityLiftRel(x, y) : 0)]; }
 function drawTechnoFx() {
-    if (!_tc.fx.length || typeof ctx === "undefined" || typeof canvas === "undefined" || typeof _mxScr !== "function")
+    if (!_tc.fx.length || typeof ctx === "undefined" || typeof canvas === "undefined")
         return;
     const f = _tcFrame();
     ctx.save();
@@ -35780,7 +35241,7 @@ function drawTechnoFx() {
     ctx.lineJoin = "round";
     for (const z of _tc.fx) {
         const age = f - z.t0, k = Math.max(0, 1 - age / TECHNO.arc.fx), flick = Math.floor(f / 2);
-        const P = z.pts.map((p, i) => { const s = _mxScr(p[0], p[1]); return [s[0], s[1] - (i === 0 && !z.low ? 46 : 30)]; });
+        const P = z.pts.map((p, i) => { const s = _tcScr(p[0], p[1]); return [s[0], s[1] - (i === 0 && !z.low ? 46 : 30)]; });
         for (let i = 0; i + 1 < P.length; i++) {
             const [x0, y0] = P[i], [x1, y1] = P[i + 1], dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, n = Math.max(3, Math.min(9, Math.round(L / 22)));
             const path = [[x0, y0]];
@@ -35880,9 +35341,6 @@ function _pcSay(text, col) { if (typeof floatingTexts !== "undefined" && typeof 
 function playerTechRole() { const r = playerRole(); return r && r.match === "technomancer" && r.kit ? r : null; }
 const _PC_HIT_CLASS = { gun: "gunslinger", arc: "technomancer" };
 function playerHitElement(kind, base) { const r = playerRole(); return r && r.kit && r.kit.el && r.match === _PC_HIT_CLASS[kind] ? r.kit.el : base; }
-function playerSentryHit(src) { const r = playerTechRole(); return r && r.kit.sentries ? (t => { if (t && !t.dead && typeof equipElementStatus === "function")
-    equipElementStatus(src, t, r.kit.el); }) : null; }
-function playerRepairShare() { const r = playerTechRole(); return r && r.kit.repair > 0 && r.kit.repair < 1 ? r.kit.repair : 1; }
 function playerRolesTick() {
     const r = playerTechRole();
     if (r && r.kit.relays)
@@ -35985,8 +35443,6 @@ function playerSwap(f) {
     if (why)
         return { ok: false, why };
     const r = playerTechRole(), px = player.x, py = player.y, fx = f.x, fy = f.y;
-    if (typeof mutatorCancel === "function")
-        mutatorCancel();
     player.x = player.targetX = player.visualX = fx;
     player.y = player.targetY = player.visualY = fy;
     player.fpPath = null;
@@ -36063,9 +35519,6 @@ const STATION_KINDS = {
     junction: { name: "MAIN POWER JUNCTION", classes: null, build: 600, cost: [["power_module", 1]], buildMsg: "INSTALLING THE POWER MODULE… STAY AT THE JUNCTION", verbFn: () => "INSTALL THE POWER MODULE",
         doneFn: () => junctionRepaired(), doneWhy: "POWER RESTORED", needWhy: "IT NEEDS A POWER MODULE: ONE IS UP ON THE CATWALKS OVER THE ARENA",
         use: () => facilityJunctionRepair() },
-    sentry_repair: { name: "TURRET", classes: null, cost: [], buildMsg: "REPAIRING THE TURRET… STAY BY IT", get build() { return Math.round((typeof SENTRY !== "undefined" ? SENTRY.repair : 600) * (typeof playerRepairShare === "function" ? playerRepairShare() : 1)); },
-        verbFn: () => "REPAIR THE TURRET", canFn: s => typeof sentryRepairCan === "function" ? sentryRepairCan(s) : { ok: false, why: "NOTHING TO REPAIR" },
-        use: s => typeof sentryRepairDone === "function" ? sentryRepairDone(s) : { ok: false, why: "NOTHING TO REPAIR" } },
     card_shop: { name: "THE CARD SHOP", verb: "SHOP AT THE COUNTER", classes: null,
         use: () => typeof cardShopOpen === "function" && cardShopOpen() ? { ok: true, msg: "", quiet: true } : { ok: false, why: "THE SHOP IS SHUT" } },
     charger: { name: "CHARGING STATION", verb: "RECHARGE", classes: null, cooldown: 5400, powered: true,
@@ -36329,13 +35782,6 @@ function facilityRelaysStart(F) {
     _fp.chargerReady = 0;
     for (const r of (F.relays || []))
         _fp.relays[r.id] = { id: r.id, online: false };
-    for (const it of _fp.items)
-        if (it.fp === "prop" && it.kind === "sentry") {
-            it.cd = 0;
-            it.aim = 0;
-        }
-    if (typeof sentriesStart === "function")
-        sentriesStart();
 }
 function relayOnline(id) { return !!(_fp && _fp.relays && _fp.relays[id] && _fp.relays[id].online); }
 function facilityRelayAt(id) {
@@ -36402,44 +35848,6 @@ function facilityRelayTick() {
             }
             else if (frame - c.t0 >= c.frames)
                 buildComplete(c);
-        }
-    }
-    facilitySentryTick();
-}
-const SENTRY_RANGE = 9, SENTRY_CD = 50, SENTRY_DAMAGE = 8;
-function facilitySentryTick() {
-    for (const it of _fp.items) {
-        if (it.fp !== "prop" || it.kind !== "sentry")
-            continue;
-        it.on = typeof sentryOn === "function" ? sentryOn(it) : facilityFeedOn(it.id);
-        if (it.flash > 0)
-            it.flash--;
-        if (!it.on)
-            continue;
-        if (it.cd > 0) {
-            it.cd -= typeof cardBattleClock === "function" ? cardBattleClock() : 1;
-            continue;
-        }
-        let best = null, bd = SENTRY_RANGE;
-        for (const a of actors) {
-            if (!a || a.dead || a.team !== "red" || a.isRival || (typeof isHostileTarget === "function" && !isHostileTarget(a)) || (typeof cardBattleHolds === "function" && cardBattleHolds(a)))
-                continue;
-            const d = Math.hypot(a.x - it.x, a.y - it.y);
-            if (d < bd && (typeof facilityShotClear !== "function" || facilityShotClear(it.x, it.y, a.x, a.y))) {
-                bd = d;
-                best = a;
-            }
-        }
-        if (!best)
-            continue;
-        if (typeof crystalDraw === "function" && !crystalDraw("shot"))
-            continue;
-        it.aim = Math.atan2(best.y - it.y, best.x - it.x);
-        it.cd = SENTRY_CD;
-        it.flash = 6;
-        if (typeof spawnFollowerProjectile === "function") {
-            const src = { x: it.x, y: it.y, element: "electric" };
-            spawnFollowerProjectile(src, best, "#7ff2ff", SENTRY_DAMAGE, 5, typeof playerSentryHit === "function" ? playerSentryHit(src) : null, DMG_HIT_GUN);
         }
     }
 }
@@ -36804,8 +36212,6 @@ function facilityDrawPortals() {
 /* js/tutorial.js */
 const TUT = {
     followerLevel: 7,
-    countdown: 1200,
-    waves: [{ at: 0 }, { at: 1500 }],
     reward: 400,
     holdNeeded: 2,
     holdRange: 9,
@@ -36822,8 +36228,7 @@ const TUT_STEPS = [
     { id: "recruit", title: "RECRUIT A FOLLOWER", text: () => "OPEN THE ROSTER (BOTTOM BAR) AND PRESS + RECRUIT: " + (typeof recruitFreeNow === "function" && recruitFreeNow() ? "YOUR FIRST IS FREE." : (typeof RECRUIT_COST !== "undefined" ? RECRUIT_COST : 200) + " SHARDS."),
         hint: () => "EVERY ELEMENT IS ONLINE FROM THE START. YOU CANNOT CHANGE WHAT A FOLLOWER IS: EVOLVE IT TO MAKE IT BETTER. YOUR SQUAD HOLDS THREE: A NEW FOLLOWER ONLY FOLLOWS YOU WHILE IT HAS ROOM, OTHERWISE IT HOLDS THE ROOM IT IS IN.", done: () => followers.filter(f => f && !f.dead).length > _fp.tut.script.baseFollowers },
     { id: "position", title: "POST YOUR FOLLOWERS", text: () => "POST TWO FOLLOWERS NEAR THE CRYSTAL: SELECT THEM AND PRESS HOLD.",
-        hint: () => "HOLD POSTS A FOLLOWER IN THE ROOM IT IS IN: IT PATROLS THE ROOM AND FIGHTS ANYTHING THAT COMES IN. COME CALLS IT BACK TO YOUR SQUAD (THREE AT A TIME).", done: () => tutHeld() >= TUT.holdNeeded },
-    { id: "assault", title: "DEFEND THE CRYSTAL", text: () => tutAssaultText(), hint: () => "FOLLOWERS FIGHT AND GAIN LEVELS (LEVEL " + EVOLVE_LEVEL + ": EVOLUTION). THE SENTRIES HELP: THEY RUN ON THE CRYSTAL'S POWER.", done: () => !!_fp.tut.script.assault && _fp.tut.script.assault.over },
+        hint: () => "HOLD POSTS A FOLLOWER IN THE ROOM IT IS IN: IT PATROLS THE ROOM AND FIGHTS ANYTHING THAT COMES IN. COME CALLS IT BACK TO YOUR SQUAD (THREE AT A TIME).", done: () => tutHeld() >= TUT.holdNeeded, onDone: () => tutReward() },
     { id: "evolve", title: "EVOLVE A FOLLOWER", text: () => tutEvolveText(), hint: () => "KEEP IT FIGHTING. THE BAR UNDER ITS HEALTH IS ITS XP." + (tutSacrifice() ? " AT LEVEL " + EVOLVE_LEVEL + ", EVOLVE IT FROM THE ROSTER OR ITS SQUAD CARD." : ""), done: () => followers.some(f => f && f.evolved) },
 ];
 function tutSacrifice() { return typeof energySacrificeOn === "function" && energySacrificeOn(); }
@@ -36923,18 +36328,10 @@ function tutModuleGot() { return (typeof invHas === "function" && invHas("power_
 function tutHeld() { let n = 0; for (const f of followers)
     if (f && !f.dead && f.stance === "hold" && Math.hypot(f.x - crystal.x, f.y - crystal.y) <= TUT.holdRange)
         n++; return n; }
-function tutAssaultText() {
-    const A = _fp.tut.script.assault, now = frame;
-    if (!A)
-        return "";
-    if (now < A.t0)
-        return "ENEMIES INBOUND IN " + Math.ceil((A.t0 - now) / 60) + ". TAKE YOUR POSTS.";
-    return "THE WAVE IS DOWN. HOLD.";
-}
 function facilityDirectorStart(loaded) {
     if (!_fp || !_fp.tut)
         return;
-    _fp.tut.script = { step: 0, baseFollowers: followers.length, assault: null, doneAt: 0, said: {}, kills: 0, levelled: new Set(loaded ? followers : []) };
+    _fp.tut.script = { step: 0, baseFollowers: followers.length, doneAt: 0, said: {}, kills: 0, levelled: new Set(loaded ? followers : []) };
     tutLevelFollowers();
 }
 function tutLevelFollowers() {
@@ -36953,10 +36350,6 @@ function tutLevelFollowers() {
         }
     }
 }
-function tutAssaultStart() {
-    const S = _fp.tut.script;
-    S.assault = { t0: frame + TUT.countdown, wave: 0, over: false, tries: (S.assault ? S.assault.tries : 0) + 1 };
-}
 function tutReward() { for (const f of followers)
     if (f && !f.dead)
         gainXp(f, TUT.reward); }
@@ -36973,28 +36366,16 @@ function facilityDirectorTick() {
     tutLevelFollowers();
     if (!S.jseen && _fp.stationNear && _fp.stationNear.kind === "junction")
         S.jseen = 1;
-    while (S.step < TUT_STEPS.length && TUT_STEPS[S.step].id !== "assault" && TUT_STEPS[S.step].done())
+    while (S.step < TUT_STEPS.length && TUT_STEPS[S.step].done()) {
+        const d = TUT_STEPS[S.step];
         S.step++;
+        if (d.onDone)
+            d.onDone();
+    }
     const st = TUT_STEPS[S.step];
     if (st && !(S.step === 0 && _fp.tut.blackout && !_fp.tut.said))
         _tutSay("step:" + st.id, [st.text(), st.hint()]);
-    if (st && st.id === "assault") {
-        if (!S.assault)
-            tutAssaultStart();
-        const A = S.assault;
-        if (!A.over) {
-            while (A.wave < TUT.waves.length && frame >= A.t0 + TUT.waves[A.wave].at)
-                A.wave++;
-            if (A.wave >= TUT.waves.length) {
-                A.over = true;
-                tutReward();
-                _tutSay("won", "◈ THE ASSAULT IS BEATEN", "#9dffb6");
-            }
-        }
-        if (A.over)
-            S.step++;
-    }
-    else if (st && st.id === "evolve") {
+    if (st && st.id === "evolve") {
         tutEvolveReadyTick();
     }
     if (S.step >= TUT_STEPS.length && !S.doneAt) {
@@ -37028,7 +36409,7 @@ function objectiveCurrent() {
         const st = tutClassStage(), i = tutClassCurrent(), c = st[i];
         return { key: c.id === "perk" ? "perk" : "c:" + c.id, title: pc.name + "  ·  " + (i + 1) + "/" + st.length + "  ·  " + c.title, body: c.text(), hint: c.hint(), col };
     }
-    return { key: "done", title: pc.name + "  ·  RANK " + classRank(), body: "YOU RESTORED POWER, RAISED AN ARMY AND HELD THE CRYSTAL. YOUR CLASS IS YOURS.", hint: "", col: "#9dffb6" };
+    return { key: "done", title: pc.name + "  ·  RANK " + classRank(), body: "YOU RESTORED POWER AND RAISED AN ARMY. YOUR CLASS IS YOURS.", hint: "", col: "#9dffb6" };
 }
 function objectiveUnread() { const S = _fp && _fp.tut && _fp.tut.script; return !!S && !!S.objKey && S.objSeen !== S.objKey; }
 function facilityDrawObjective() {
@@ -38478,8 +37859,6 @@ const FACILITY_MAP = {
         { id: "wh_lockers", room: "show_room", shape: "rect", rect: [970, 580, 1050, 600], status: "placed", kind: "locker" },
         { id: "wh_barrel_1", room: "show_room", shape: "rect", rect: [1050, 580, 1070, 600], status: "placed", kind: "barrel" },
         { id: "wh_barrel_2", room: "show_room", shape: "rect", rect: [1070, 560, 1090, 580], status: "placed", kind: "barrel" },
-        { id: "sentry_chamber_1", room: "crystal_chamber", shape: "rect", rect: [330, 425.69, 350, 445.69], status: "placed", kind: "sentry", note: "An automatic sentry guarding the chamber's door." },
-        { id: "sentry_hall", room: "lab_hallway", shape: "rect", rect: [740, 492.29, 760, 512.29], status: "placed", kind: "sentry", note: "A sentry on the hallway's north-east corner." },
         { id: "charger_hall", room: "lab_hallway", shape: "rect", rect: [390, 630, 410, 650], status: "placed", kind: "charger", note: "A charging station: it refills your ammunition once the hallway has power." },
         { id: "armory_terminal", room: "armory", shape: "rect", rect: [190, 1030, 210, 1070], status: "placed", kind: "computer_desk", note: "The inventory terminal." },
         { id: "armory_bench", room: "armory", shape: "rect", rect: [230, 1030, 290, 1050], status: "placed", kind: "desk", note: "The workbench." },
@@ -39897,7 +39276,7 @@ function _facSegHit(a, b, c, d) {
 }
 const FAC_WALK_ON = { healbay: { post: [-1.36, 0.05], r: 0.28 } };
 const FAC_COVER = new Set(["barrier", "crate", "crate_stack", "barrel", "desk", "computer_desk", "reception_desk", "console", "lab_bench", "pump", "valve", "hazard_explosive", "hazard_corrosive", "chest", "boulder"]);
-const FAC_LOW = new Set(["barrier", "crate", "barrel", "pump", "valve", "hazard_explosive", "hazard_corrosive", "desk", "computer_desk", "reception_desk", "lab_bench", "cart", "table", "couch", "sentry", "river", "pool", "gate", "boss_gate", "chest", "boulder"]);
+const FAC_LOW = new Set(["barrier", "crate", "barrel", "pump", "valve", "hazard_explosive", "hazard_corrosive", "desk", "computer_desk", "reception_desk", "lab_bench", "cart", "table", "couch", "river", "pool", "gate", "boss_gate", "chest", "boulder"]);
 function _facWallCrossed(x0, y0, x1, y1, F) {
     const ix = _facIndex(F), B = FAC_BUCKET, a = [x0, y0], b = [x1, y1], seen = new Set();
     for (let by = Math.floor(Math.min(y0, y1) / B), y2 = Math.floor(Math.max(y0, y1) / B); by <= y2; by++)
@@ -41121,24 +40500,32 @@ function facilitySaveRetired(d) {
     delete d.bosses;
     delete d.nestWays;
     delete d.raid;
+    delete d.sentries;
     if (d.classes && typeof d.classes === "object")
         d.classes.clone = null;
-    if (Array.isArray(d.bodies))
-        d.bodies = d.bodies.filter(b => b && typeof b === "object" && b.k === "f");
-    if (Array.isArray(d.capsules))
-        d.capsules = d.capsules.filter(s => s && typeof s === "object" && s.kind === "follower");
+    delete d.bodies;
+    delete d.capsules;
+    delete d.mxp;
     return d;
 }
 const FS_OLD_STEPS = ["supplies", "relay", "recruit", "position", "gun", "assault", "evolve"];
-function facilitySaveStep(sc) {
-    const N = TUT_STEPS.length, at = id => { if (id === "gun")
-        id = "assault"; const i = TUT_STEPS.findIndex(t => t.id === id); return i < 0 ? N : i; };
-    if (sc.sid)
-        return sc.sid === "done" ? N : at(sc.sid);
+const FS_CUT_STEPS = { gun: "evolve", assault: "evolve" };
+function facilitySaveStepId(sc) {
+    if (!sc || typeof sc !== "object")
+        return null;
+    if (typeof sc.sid === "string" && sc.sid)
+        return sc.sid;
     const i = Math.max(0, sc.step | 0);
     if (i >= FS_OLD_STEPS.length)
+        return "done";
+    return FS_OLD_STEPS[i] === "relay" ? "junction" : FS_OLD_STEPS[i];
+}
+function facilitySaveStep(sc) {
+    const N = TUT_STEPS.length, was = facilitySaveStepId(sc), id = FS_CUT_STEPS[was] || was;
+    if (!id || id === "done")
         return N;
-    return at(FS_OLD_STEPS[i] === "relay" ? "junction" : FS_OLD_STEPS[i]);
+    const i = TUT_STEPS.findIndex(t => t.id === id);
+    return i < 0 ? N : i;
 }
 const FS_OLD_CSTAGES = { technomancer: ["perk", "punch", "arc"], mutator: ["perk", "clone", "upgrade", "lash", "serum"], gunslinger: ["perk", "cctv", "flare", "hunt"] };
 const FS_V2_CSTAGES = { gunslinger: ["perk", "cctv", "flare", "hunt"], mutator: ["perk", "clone", "upgrade", "serum"] };
@@ -41169,10 +40556,7 @@ function facilitySaveCollect() {
         energy: typeof energySaveCollect === "function" ? energySaveCollect() : undefined,
         decks: typeof deckSaveCollect === "function" ? deckSaveCollect() : undefined,
         market: typeof marketSaveCollect === "function" ? marketSaveCollect() : undefined,
-        bodies: typeof fallenBodiesSnapshot === "function" ? fallenBodiesSnapshot() : [],
-        capsules: typeof specimenSnapshot === "function" ? specimenSnapshot() : [],
         serum: typeof serumSnapshot === "function" ? serumSnapshot() : null,
-        mxp: typeof mutatorXp !== "undefined" ? mutatorXp : 0,
         launchers: typeof techLaunchersSnapshot === "function" ? techLaunchersSnapshot() : [],
         underground: typeof undergroundSnapshot === "function" ? undergroundSnapshot() : undefined,
         pipes: typeof facilityPortalsSnapshot === "function" ? facilityPortalsSnapshot() : [],
@@ -41190,7 +40574,6 @@ function facilitySaveCollect() {
         pult: typeof playerUltimate === "number" && playerUltimate > 0 ? Math.floor(playerUltimate * 10) / 10 : undefined,
         shards: shardCount, kills: lifetimeKills,
         crystal: crystal.health, at: [Math.round(player.x * 100) / 100, Math.round(player.y * 100) / 100],
-        sentries: typeof sentrySnapshot === "function" ? sentrySnapshot() : undefined,
         moved: typeof fluxSnapshot === "function" ? fluxSnapshot() : undefined,
         ctut: typeof circuitTutorialSave === "function" ? circuitTutorialSave() : undefined,
     };
@@ -41303,6 +40686,8 @@ function facilitySaveApply(d) {
             it.taken = true;
     if (S && d.script) {
         S.step = facilitySaveStep(d.script);
+        if (facilitySaveStepId(d.script) === "assault" && typeof tutReward === "function")
+            tutReward();
         S.jseen = d.script.jseen ? 1 : 0;
         S.baseFollowers = Number.isFinite(d.script.baseFollowers) ? d.script.baseFollowers : S.baseFollowers;
         if (!d.script.sid && (d.script.step | 0) >= 2 && typeof facilityJunctionRepair === "function")
@@ -41346,14 +40731,8 @@ function facilitySaveApply(d) {
         deckSaveApply(d.decks);
     if (typeof equipSaveApply === "function")
         equipSaveApply(d.cards);
-    if (Array.isArray(d.bodies) && typeof fallenBodiesApply === "function")
-        fallenBodiesApply(d.bodies);
-    if (typeof specimenApply === "function")
-        specimenApply(d.capsules);
     if (typeof serumApply === "function")
         serumApply(d.serum);
-    if (Number.isFinite(d.mxp) && typeof mutatorXp !== "undefined")
-        mutatorXp = Math.max(0, d.mxp);
     if (Number.isFinite(d.pult) && typeof playerUltimate !== "undefined") {
         playerUltimate = Math.max(0, Math.min(typeof PLAYER_ULT_MAX === "number" ? PLAYER_ULT_MAX : 100, d.pult));
         if (typeof _lastUltInt !== "undefined")
@@ -41367,10 +40746,10 @@ function facilitySaveApply(d) {
         itemRetiredSweep();
     if (typeof deckCutRefund === "function")
         deckCutRefund();
+    if (typeof equipRetiredRefund === "function")
+        equipRetiredRefund();
     if (Number.isFinite(d.crystal) && crystal.maxHealth)
         crystal.health = Math.max(1, Math.min(crystal.maxHealth, d.crystal));
-    if (typeof sentryApply === "function")
-        sentryApply(d.sentries);
     if (typeof facilityPortalsApply === "function")
         facilityPortalsApply(d.pipes);
     if (typeof techBridgesApply === "function")
@@ -41414,6 +40793,7 @@ function followerRecord(a) {
     return {
         element: a.element || "fire", personality: a.personality, combatTrait: a.combatTrait, naturalTrait: a.naturalTrait, perk: a.perk, stats: a.stats, role: a.role,
         uid: a.uid || null, partnerUid: a.partnerUid || null,
+        nick: typeof a.nick === "string" && a.nick ? a.nick : undefined,
         conv: a.convertedFrom ? { from: a.convertedFrom, at: a.convertedAt || 0 } : undefined,
         base: a.base || undefined, level: a.level, xp: a.xp,
         hp0: Number.isFinite(a.hp0) ? a.hp0 : undefined, bred: a.bred || undefined,
@@ -41454,6 +40834,8 @@ function followerBuild(entry) {
     };
     if (typeof bondRestoreFields === "function")
         bondRestoreFields(npc, entry);
+    if (typeof entry.nick === "string" && typeof unitSetNick === "function")
+        unitSetNick(npc, entry.nick);
     if (entry.evolved && typeof EVOLUTIONS !== "undefined" && EVOLUTIONS[entry.evolved])
         npc.evolved = entry.evolved;
     if (entry.evoWait && !npc.evolved)
@@ -42527,10 +41909,6 @@ function facilityResetState() {
     floatingTexts = [];
     followerProjectiles = [];
     respawnQueue = [];
-    if (typeof mutatorReset === "function")
-        mutatorReset();
-    if (typeof specimenReset === "function")
-        specimenReset();
     if (typeof equipReset === "function")
         equipReset();
     if (typeof activeFireEruption !== "undefined")
@@ -42565,10 +41943,6 @@ function facilityResetState() {
     crystal = { x: 0, y: 2, health: 300, maxHealth: 300, radius: 0.8 };
     player = { x: 2, y: 1, visualX: 2, visualY: 1, targetX: 2, targetY: 1, rotY: Math.PI * 0.75, baseRot: Math.PI * 0.75, angryTimer: 0, selectedElement: "fire", siphonHold: 0, attackCooldown: 0, invuln: 0 };
     gameState = { running: true };
-    alertActive = false;
-    alertTimer = 0;
-    alertType = null;
-    alertSource = null;
     crystalMenuOpen = false;
     infoPanelOpen = false;
     infoPanelTarget = null;
@@ -42580,7 +41954,6 @@ function facilityResetState() {
     selectedRadialAction = null;
     commandEnemyTarget = null;
     commandFollowerTarget = null;
-    commandBodyTarget = null;
     if (typeof commandTechTarget !== "undefined")
         commandTechTarget = null;
     playerAttackMode = false;
@@ -45652,7 +45025,7 @@ const FP_WALL_KINDS = {
 };
 function _fpDrawWDecor(it) { const fn = (facilityStyleRoom(it.room) && FP_STYLE_WALL[it.kind]) || FP_WALL_KINDS[it.kind]; if (fn)
     fn(it, _fpFrame()); }
-const FP_SMALL_PROPS = new Set(["sentry", "plant", "cooler", "bin", "barrel", "beanbag", "telescope", "floodlight", "cart", "teleporter", "table", "pingpong", "rail", "spool", "toolbox", "chair", "toppled_rack"]);
+const FP_SMALL_PROPS = new Set(["plant", "cooler", "bin", "barrel", "beanbag", "telescope", "floodlight", "cart", "teleporter", "table", "pingpong", "rail", "spool", "toolbox", "chair", "toppled_rack"]);
 function _fpFloorUnder(it) {
     const x = it.x, y = it.y, c = _fpP(x, y, 0);
     ctx.fillStyle = "#0d1424";
@@ -47337,10 +46710,10 @@ function circuitTutorialObjective() {
 function circuitTutorialSave() { return _ct.beat ? { beat: _ct.beat, el: _ct.el || null, uid: (_ct.picked && _ct.picked.uid) || _ct.uid || null } : undefined; }
 ;
 /* js/propatlas.js */
-const PROP_ATLAS = { "bridge": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [411, 156], "cells": { "mid": { "x": 0, "y": 0, "w": 137, "h": 138, "ax": 69, "ay": 242, "marks": { "deck": [69, 72] }, "edge": false }, "tank": { "x": 137, "y": 0, "w": 137, "h": 156, "ax": 69, "ay": 260, "marks": { "deck": [69, 90] }, "edge": false }, "deck": { "x": 274, "y": 0, "w": 137, "h": 138, "ax": 69, "ay": 242, "marks": { "deck": [69, 72] }, "edge": false } } }, "cargo": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [1432, 996], "cells": { "crate.s0": { "x": 0, "y": 0, "w": 108, "h": 93, "ax": 54, "ay": 66, "marks": {}, "edge": false }, "crate.s1": { "x": 108, "y": 0, "w": 108, "h": 97, "ax": 54, "ay": 70, "marks": {}, "edge": false }, "crate.s2": { "x": 216, "y": 0, "w": 108, "h": 89, "ax": 54, "ay": 62, "marks": {}, "edge": false }, "crate.s3": { "x": 324, "y": 0, "w": 108, "h": 99, "ax": 54, "ay": 72, "marks": {}, "edge": false }, "crate_stack.s0": { "x": 432, "y": 0, "w": 120, "h": 120, "ax": 60, "ay": 90, "marks": {}, "edge": false }, "crate_stack.s1": { "x": 552, "y": 0, "w": 120, "h": 113, "ax": 60, "ay": 83, "marks": {}, "edge": false }, "barrel.s0": { "x": 672, "y": 0, "w": 68, "h": 73, "ax": 34, "ay": 57, "marks": {}, "edge": false }, "barrel.s1": { "x": 740, "y": 0, "w": 68, "h": 73, "ax": 34, "ay": 57, "marks": {}, "edge": false }, "barrel.s2": { "x": 808, "y": 0, "w": 68, "h": 73, "ax": 34, "ay": 57, "marks": {}, "edge": false }, "barrel.s3": { "x": 876, "y": 0, "w": 68, "h": 73, "ax": 34, "ay": 57, "marks": {}, "edge": false }, "floodlight": { "x": 944, "y": 0, "w": 110, "h": 186, "ax": 55, "ay": 157, "marks": {}, "edge": false }, "barrier": { "x": 1054, "y": 0, "w": 154, "h": 114, "ax": 77, "ay": 73, "marks": {}, "edge": false }, "barrier.1x2": { "x": 1208, "y": 0, "w": 154, "h": 114, "ax": 77, "ay": 73, "marks": {}, "edge": false }, "case": { "x": 1362, "y": 0, "w": 70, "h": 62, "ax": 35, "ay": 44, "marks": {}, "edge": false }, "case.s1": { "x": 0, "y": 186, "w": 70, "h": 62, "ax": 35, "ay": 44, "marks": {}, "edge": false }, "pallet_rack.1x3.s0": { "x": 70, "y": 186, "w": 238, "h": 230, "ax": 119, "ay": 169, "marks": {}, "edge": false }, "pallet_rack.1x3.s1": { "x": 308, "y": 186, "w": 238, "h": 230, "ax": 119, "ay": 169, "marks": {}, "edge": false }, "pallet_rack.1x4.s0": { "x": 546, "y": 186, "w": 298, "h": 260, "ax": 149, "ay": 184, "marks": {}, "edge": false }, "pallet_rack.1x4.s1": { "x": 844, "y": 186, "w": 298, "h": 260, "ax": 149, "ay": 184, "marks": {}, "edge": false }, "pallet_rack.1x5.s0": { "x": 0, "y": 446, "w": 358, "h": 290, "ax": 179, "ay": 199, "marks": {}, "edge": false }, "pallet_rack.1x5.s1": { "x": 358, "y": 446, "w": 358, "h": 290, "ax": 179, "ay": 199, "marks": {}, "edge": false }, "pallet_rack.3x1.s0": { "x": 716, "y": 446, "w": 238, "h": 230, "ax": 119, "ay": 169, "marks": {}, "edge": false }, "pallet_rack.3x1.s1": { "x": 954, "y": 446, "w": 238, "h": 230, "ax": 119, "ay": 169, "marks": {}, "edge": false }, "pallet_rack.4x1.s0": { "x": 0, "y": 736, "w": 298, "h": 260, "ax": 149, "ay": 184, "marks": {}, "edge": false }, "pallet_rack.4x1.s1": { "x": 298, "y": 736, "w": 298, "h": 260, "ax": 149, "ay": 184, "marks": {}, "edge": false } } }, "chest": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [240, 81], "cells": { "chest": { "x": 0, "y": 0, "w": 80, "h": 57, "ax": 40, "ay": 38, "marks": { "lamp": [40, 38.3] }, "edge": false }, "chest.open": { "x": 80, "y": 0, "w": 80, "h": 81, "ax": 40, "ay": 62, "marks": { "lamp": [40, 62.3] }, "edge": false }, "chest.empty": { "x": 160, "y": 0, "w": 80, "h": 62, "ax": 40, "ay": 43, "marks": { "lamp": [40, 43.3] }, "edge": false } } }, "cold": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [1497, 484], "cells": { "freezer_bank.10x3": { "x": 0, "y": 0, "w": 769, "h": 484, "ax": 379, "ay": 296, "marks": {}, "edge": false }, "toppled_rack.s0": { "x": 769, "y": 0, "w": 364, "h": 180, "ax": 182, "ay": 102, "marks": {}, "edge": false }, "toppled_rack.s1": { "x": 1133, "y": 0, "w": 364, "h": 173, "ax": 182, "ay": 102, "marks": {}, "edge": false } } }, "crystalpad": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [662, 633], "cells": { "pad": { "x": 0, "y": 0, "w": 402, "h": 156, "ax": 201, "ay": 90, "marks": { "well": [201, 67], "tip": [201, 14] }, "edge": false }, "rig": { "x": 402, "y": 0, "w": 260, "h": 633, "ax": 130, "ay": 672, "marks": { "core": [130, 417] }, "edge": false } } }, "crystaltank": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [200, 198], "cells": { "back": { "x": 0, "y": 0, "w": 100, "h": 198, "ax": 50, "ay": 198, "marks": { "top": [50, 6], "mid": [50, 89] }, "edge": false }, "front": { "x": 100, "y": 0, "w": 100, "h": 178, "ax": 50, "ay": 198, "marks": { "top": [50, 6], "mid": [50, 89] }, "edge": false } } }, "giftshop": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [2638, 902], "cells": { "display_shelf.1x1": { "x": 0, "y": 0, "w": 121, "h": 148, "ax": 61, "ay": 118, "marks": {}, "edge": false }, "display_shelf.2x1": { "x": 121, "y": 0, "w": 181, "h": 178, "ax": 91, "ay": 133, "marks": {}, "edge": false }, "display_shelf.3x1": { "x": 302, "y": 0, "w": 241, "h": 208, "ax": 121, "ay": 148, "marks": {}, "edge": false }, "display_shelf.4x1": { "x": 543, "y": 0, "w": 301, "h": 238, "ax": 151, "ay": 163, "marks": {}, "edge": false }, "display_shelf.5x1": { "x": 844, "y": 0, "w": 361, "h": 268, "ax": 181, "ay": 178, "marks": {}, "edge": false }, "display_shelf.6x1": { "x": 1205, "y": 0, "w": 421, "h": 298, "ax": 211, "ay": 193, "marks": {}, "edge": false }, "display_shelf.7x1": { "x": 1626, "y": 0, "w": 481, "h": 328, "ax": 241, "ay": 208, "marks": {}, "edge": false }, "display_shelf.8x1": { "x": 0, "y": 328, "w": 541, "h": 358, "ax": 271, "ay": 223, "marks": {}, "edge": false }, "display_shelf.9x1": { "x": 541, "y": 328, "w": 601, "h": 388, "ax": 301, "ay": 238, "marks": {}, "edge": false }, "display_shelf.10x1": { "x": 1142, "y": 328, "w": 661, "h": 418, "ax": 331, "ay": 253, "marks": {}, "edge": false }, "display_gondola.4x1": { "x": 1803, "y": 328, "w": 298, "h": 207, "ax": 149, "ay": 132, "marks": {}, "edge": false }, "display_gondola.3x1": { "x": 2101, "y": 328, "w": 238, "h": 177, "ax": 119, "ay": 117, "marks": {}, "edge": false }, "pay_kiosk.2x1": { "x": 2339, "y": 328, "w": 175, "h": 149, "ax": 86, "ay": 107, "marks": {}, "edge": false }, "feature_display": { "x": 2514, "y": 328, "w": 124, "h": 130, "ax": 62, "ay": 98, "marks": {}, "edge": false }, "box_sealed": { "x": 0, "y": 746, "w": 80, "h": 71, "ax": 39, "ay": 47, "marks": {}, "edge": false }, "box_counter": { "x": 80, "y": 746, "w": 54, "h": 120, "ax": 27, "ay": 105, "marks": {}, "edge": false }, "box_case": { "x": 134, "y": 746, "w": 72, "h": 71, "ax": 36, "ay": 52, "marks": {}, "edge": false }, "cutout": { "x": 206, "y": 746, "w": 49, "h": 93, "ax": 23, "ay": 90, "marks": {}, "edge": false }, "stocker": { "x": 255, "y": 746, "w": 52, "h": 108, "ax": 28, "ay": 95, "marks": {}, "edge": false }, "display_corner.r60": { "x": 307, "y": 746, "w": 136, "h": 156, "ax": 5, "ay": 90, "marks": {}, "edge": false }, "display_corner.r90": { "x": 443, "y": 746, "w": 85, "h": 131, "ax": 5, "ay": 90, "marks": {}, "edge": false }, "display_corner.r120": { "x": 528, "y": 746, "w": 82, "h": 129, "ax": 16, "ay": 95, "marks": {}, "edge": false }, "display_corner.r150": { "x": 610, "y": 746, "w": 74, "h": 126, "ax": 15, "ay": 95, "marks": {}, "edge": false } } }, "hazard": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [128, 87], "cells": { "hazard_explosive": { "x": 0, "y": 0, "w": 64, "h": 87, "ax": 32, "ay": 72, "marks": { "lamp": [32, 5.5], "glass": [32, 48] }, "edge": false }, "hazard_corrosive": { "x": 64, "y": 0, "w": 64, "h": 87, "ax": 32, "ay": 72, "marks": { "lamp": [32, 5.5], "glass": [32, 48] }, "edge": false } } }, "healbay": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [266, 248], "cells": { "healbay": { "x": 0, "y": 0, "w": 266, "h": 248, "ax": 133, "ay": 181, "marks": { "lamp": [133, 65] }, "edge": false } } }, "hexcargo": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [590, 220], "cells": { "hexcrate.s0": { "x": 0, "y": 0, "w": 92, "h": 84, "ax": 46, "ay": 61, "marks": {}, "edge": false }, "hexcrate.s1": { "x": 92, "y": 0, "w": 92, "h": 88, "ax": 46, "ay": 65, "marks": {}, "edge": false }, "hexcrate.s2": { "x": 184, "y": 0, "w": 92, "h": 80, "ax": 46, "ay": 57, "marks": {}, "edge": false }, "hexcrate.s3": { "x": 276, "y": 0, "w": 92, "h": 90, "ax": 46, "ay": 67, "marks": {}, "edge": false }, "hexbarrel.s0": { "x": 368, "y": 0, "w": 74, "h": 79, "ax": 37, "ay": 60, "marks": {}, "edge": false }, "hexbarrel.s1": { "x": 442, "y": 0, "w": 74, "h": 79, "ax": 37, "ay": 60, "marks": {}, "edge": false }, "hexbarrel.s2": { "x": 516, "y": 0, "w": 74, "h": 79, "ax": 37, "ay": 60, "marks": {}, "edge": false }, "hexbarrel.s3": { "x": 0, "y": 90, "w": 74, "h": 79, "ax": 37, "ay": 60, "marks": {}, "edge": false }, "hexcrate_stack.s0": { "x": 74, "y": 90, "w": 94, "h": 110, "ax": 47, "ay": 86, "marks": {}, "edge": false }, "hexcrate_stack.s1": { "x": 168, "y": 90, "w": 94, "h": 106, "ax": 47, "ay": 82, "marks": {}, "edge": false }, "hexbarrier": { "x": 262, "y": 90, "w": 156, "h": 130, "ax": 78, "ay": 90, "marks": {}, "edge": false }, "hexbarrier.1x2": { "x": 418, "y": 90, "w": 156, "h": 130, "ax": 78, "ay": 90, "marks": {}, "edge": false } } }, "hexequip": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [3340, 1407], "cells": { "hexrack": { "x": 0, "y": 0, "w": 92, "h": 125, "ax": 46, "ay": 101, "marks": {}, "edge": false }, "hexpallet": { "x": 92, "y": 0, "w": 92, "h": 128, "ax": 46, "ay": 104, "marks": {}, "edge": false }, "hextable": { "x": 184, "y": 0, "w": 80, "h": 44, "ax": 40, "ay": 32, "marks": {}, "edge": false }, "hexcoffee": { "x": 264, "y": 0, "w": 92, "h": 97, "ax": 46, "ay": 74, "marks": {}, "edge": false }, "hexrail": { "x": 356, "y": 0, "w": 74, "h": 66, "ax": 37, "ay": 47, "marks": {}, "edge": false }, "hexhatch": { "x": 430, "y": 0, "w": 88, "h": 89, "ax": 44, "ay": 66, "marks": {}, "edge": false }, "hexfountain": { "x": 518, "y": 0, "w": 97, "h": 180, "ax": 45, "ay": 157, "marks": {}, "edge": false }, "grandstair": { "x": 615, "y": 0, "w": 1071, "h": 715, "ax": 650, "ay": 479, "marks": {}, "edge": false }, "hexsofa.2x1": { "x": 1686, "y": 0, "w": 168, "h": 115, "ax": 86, "ay": 72, "marks": {}, "edge": false }, "hexbench.2x1": { "x": 1854, "y": 0, "w": 152, "h": 83, "ax": 76, "ay": 52, "marks": {}, "edge": false }, "hexstairs": { "x": 2006, "y": 0, "w": 206, "h": 175, "ax": 104, "ay": 122, "marks": {}, "edge": false }, "hexsofaart.s0": { "x": 2212, "y": 0, "w": 168, "h": 195, "ax": 86, "ay": 152, "marks": {}, "edge": false }, "hexsofaart.s1": { "x": 2380, "y": 0, "w": 168, "h": 195, "ax": 86, "ay": 152, "marks": {}, "edge": false }, "hexsofaart.s2": { "x": 2548, "y": 0, "w": 168, "h": 195, "ax": 86, "ay": 152, "marks": {}, "edge": false }, "cascadewall.10x1": { "x": 2716, "y": 0, "w": 624, "h": 422, "ax": 306, "ay": 274, "marks": {}, "edge": false }, "cascadewall.19x1": { "x": 0, "y": 715, "w": 1164, "h": 692, "ax": 576, "ay": 409, "marks": {}, "edge": false }, "hexcool120r3": { "x": 1164, "y": 715, "w": 99, "h": 110, "ax": 50, "ay": 84, "marks": {}, "edge": false }, "hexcool120r7": { "x": 1263, "y": 715, "w": 134, "h": 100, "ax": 67, "ay": 79, "marks": {}, "edge": false } } }, "holdtank": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [174, 278], "cells": { "holding_tank": { "x": 0, "y": 0, "w": 174, "h": 278, "ax": 88, "ay": 234, "marks": { "top": [88, 40], "mid": [88, 138.4] }, "edge": false } } }, "itemicons": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [1505, 831], "cells": { "ammo_pack": { "x": 0, "y": 0, "w": 280, "h": 231, "ax": 135.4, "ay": 164.8, "marks": {}, "edge": false }, "repair_kit": { "x": 280, "y": 0, "w": 286, "h": 227, "ax": 143, "ay": 154.8, "marks": {}, "edge": false }, "flare": { "x": 566, "y": 0, "w": 303, "h": 235, "ax": 156.8, "ay": 174.7, "marks": {}, "edge": false }, "power_cell": { "x": 869, "y": 0, "w": 164, "h": 260, "ax": 82, "ay": 218.1, "marks": {}, "edge": false }, "mutagen_sample": { "x": 1033, "y": 0, "w": 192, "h": 262, "ax": 96, "ay": 213.3, "marks": {}, "edge": false }, "power_module": { "x": 1225, "y": 0, "w": 255, "h": 234, "ax": 124.7, "ay": 169.7, "marks": {}, "edge": false }, "mech_leg": { "x": 0, "y": 262, "w": 255, "h": 121, "ax": 113.6, "ay": 70.2, "marks": {}, "edge": false }, "mech_core": { "x": 255, "y": 262, "w": 314, "h": 203, "ax": 157, "ay": 124, "marks": {}, "edge": false }, "scrap_metal": { "x": 569, "y": 262, "w": 270, "h": 163, "ax": 134.4, "ay": 95.4, "marks": {}, "edge": false }, "fuel_cell": { "x": 839, "y": 262, "w": 210, "h": 261, "ax": 105, "ay": 207.5, "marks": {}, "edge": false }, "healing_serum": { "x": 1049, "y": 262, "w": 202, "h": 270, "ax": 101, "ay": 218.6, "marks": {}, "edge": false }, "specimen_capsule": { "x": 1251, "y": 262, "w": 254, "h": 175, "ax": 127, "ay": 112.6, "marks": {}, "edge": false }, "rock": { "x": 0, "y": 532, "w": 385, "h": 265, "ax": 200.9, "ay": 173.7, "marks": {}, "edge": false }, "toxic_sample": { "x": 385, "y": 532, "w": 193, "h": 283, "ax": 98, "ay": 235.1, "marks": {}, "edge": false }, "sewer_sample": { "x": 578, "y": 532, "w": 193, "h": 283, "ax": 98, "ay": 235.1, "marks": {}, "edge": false }, "purification_module": { "x": 771, "y": 532, "w": 206, "h": 265, "ax": 106.1, "ay": 212.4, "marks": {}, "edge": false }, "sleeping_potion": { "x": 977, "y": 532, "w": 230, "h": 299, "ax": 115, "ay": 240.6, "marks": {}, "edge": false }, "sleeping_potion_copy": { "x": 1207, "y": 532, "w": 230, "h": 299, "ax": 115, "ay": 240.6, "marks": {}, "edge": false } } }, "lab": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [2362, 612], "cells": { "lab_bench.8x2.s0": { "x": 0, "y": 0, "w": 604, "h": 350, "ax": 302, "ay": 202, "marks": {}, "edge": false }, "lab_bench.8x2.s1": { "x": 604, "y": 0, "w": 604, "h": 351, "ax": 302, "ay": 203, "marks": {}, "edge": false }, "fume_hood": { "x": 1208, "y": 0, "w": 294, "h": 235, "ax": 147, "ay": 163, "marks": {}, "edge": false }, "test_chamber.r85": { "x": 1502, "y": 0, "w": 148, "h": 186, "ax": 74, "ay": 127, "marks": { "top": [74, 33] }, "edge": false }, "test_chamber.r75": { "x": 1650, "y": 0, "w": 132, "h": 177, "ax": 66, "ay": 123, "marks": { "top": [66, 29] }, "edge": false }, "cart.1x1": { "x": 1782, "y": 0, "w": 111, "h": 105, "ax": 60, "ay": 77, "marks": {}, "edge": false }, "cart.2x1": { "x": 1893, "y": 0, "w": 171, "h": 135, "ax": 90, "ay": 92, "marks": {}, "edge": false }, "generator.1x2": { "x": 2064, "y": 0, "w": 174, "h": 165, "ax": 86, "ay": 121, "marks": {}, "edge": false }, "generator.1x1": { "x": 2238, "y": 0, "w": 124, "h": 149, "ax": 69, "ay": 119, "marks": {}, "edge": false }, "toolbox": { "x": 0, "y": 351, "w": 94, "h": 96, "ax": 47, "ay": 75, "marks": {}, "edge": false }, "speaker": { "x": 94, "y": 351, "w": 85, "h": 169, "ax": 42, "ay": 146, "marks": {}, "edge": false }, "spool": { "x": 179, "y": 351, "w": 109, "h": 111, "ax": 61, "ay": 80, "marks": {}, "edge": false }, "lab_bench.5x2": { "x": 288, "y": 351, "w": 424, "h": 261, "ax": 212, "ay": 158, "marks": {}, "edge": false } } }, "lounge": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [1359, 339], "cells": { "couch.3x1.s0": { "x": 0, "y": 0, "w": 238, "h": 153, "ax": 119, "ay": 98, "marks": {}, "edge": false }, "couch.3x1.s1": { "x": 238, "y": 0, "w": 238, "h": 153, "ax": 119, "ay": 98, "marks": {}, "edge": false }, "couch.1x3.s0": { "x": 476, "y": 0, "w": 238, "h": 153, "ax": 119, "ay": 98, "marks": {}, "edge": false }, "couch.1x3.s1": { "x": 714, "y": 0, "w": 238, "h": 153, "ax": 119, "ay": 98, "marks": {}, "edge": false }, "table": { "x": 952, "y": 0, "w": 172, "h": 105, "ax": 86, "ay": 65, "marks": {}, "edge": false }, "beanbag.s0": { "x": 1124, "y": 0, "w": 79, "h": 59, "ax": 40, "ay": 47, "marks": {}, "edge": false }, "beanbag.s1": { "x": 1203, "y": 0, "w": 77, "h": 59, "ax": 41, "ay": 47, "marks": {}, "edge": false }, "beanbag.s2": { "x": 1280, "y": 0, "w": 79, "h": 59, "ax": 40, "ay": 47, "marks": {}, "edge": false }, "beanbag.s3": { "x": 0, "y": 153, "w": 78, "h": 59, "ax": 37, "ay": 47, "marks": {}, "edge": false }, "pingpong": { "x": 78, "y": 153, "w": 346, "h": 186, "ax": 173, "ay": 113, "marks": {}, "edge": false }, "vending.1x1.s0": { "x": 424, "y": 153, "w": 109, "h": 124, "ax": 57, "ay": 101, "marks": {}, "edge": false }, "vending.1x1.s1": { "x": 533, "y": 153, "w": 109, "h": 124, "ax": 57, "ay": 101, "marks": {}, "edge": false }, "vending.1x1.s2": { "x": 642, "y": 153, "w": 109, "h": 124, "ax": 57, "ay": 101, "marks": {}, "edge": false }, "vending.2x1": { "x": 751, "y": 153, "w": 171, "h": 155, "ax": 88, "ay": 116, "marks": {}, "edge": false }, "cooler": { "x": 922, "y": 153, "w": 71, "h": 94, "ax": 38, "ay": 77, "marks": {}, "edge": false }, "bin.s0": { "x": 993, "y": 153, "w": 77, "h": 76, "ax": 40, "ay": 57, "marks": {}, "edge": false }, "bin.s1": { "x": 1070, "y": 153, "w": 77, "h": 76, "ax": 40, "ay": 57, "marks": {}, "edge": false }, "chair": { "x": 1147, "y": 153, "w": 69, "h": 75, "ax": 35, "ay": 60, "marks": {}, "edge": false } } }, "office": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [3839, 817], "cells": { "reception_desk": { "x": 0, "y": 0, "w": 996, "h": 547, "ax": 493, "ay": 296, "marks": {}, "edge": false }, "computer_desk.5x1.s0": { "x": 996, "y": 0, "w": 356, "h": 210, "ax": 178, "ay": 121, "marks": {}, "edge": false }, "computer_desk.5x1.s1": { "x": 1352, "y": 0, "w": 356, "h": 210, "ax": 178, "ay": 121, "marks": {}, "edge": false }, "computer_desk.6x1": { "x": 1708, "y": 0, "w": 416, "h": 240, "ax": 208, "ay": 136, "marks": {}, "edge": false }, "computer_desk.4x1": { "x": 2124, "y": 0, "w": 296, "h": 180, "ax": 148, "ay": 106, "marks": {}, "edge": false }, "computer_desk.1x2": { "x": 2420, "y": 0, "w": 175, "h": 150, "ax": 87, "ay": 106, "marks": {}, "edge": false }, "desk": { "x": 2595, "y": 0, "w": 236, "h": 195, "ax": 118, "ay": 138, "marks": {}, "edge": false }, "console.1x3": { "x": 2831, "y": 0, "w": 237, "h": 235, "ax": 118, "ay": 175, "marks": {}, "edge": false }, "console.3x1.s0": { "x": 3068, "y": 0, "w": 237, "h": 177, "ax": 119, "ay": 117, "marks": {}, "edge": false }, "console.3x1.s1": { "x": 3305, "y": 0, "w": 237, "h": 177, "ax": 119, "ay": 117, "marks": {}, "edge": false }, "console.4x1": { "x": 3542, "y": 0, "w": 297, "h": 206, "ax": 149, "ay": 131, "marks": {}, "edge": false }, "server_rack.1x5": { "x": 0, "y": 547, "w": 362, "h": 270, "ax": 181, "ay": 178, "marks": {}, "edge": false }, "server_rack.2x3": { "x": 362, "y": 547, "w": 269, "h": 262, "ax": 118, "ay": 185, "marks": {}, "edge": false } } }, "pickups": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [185, 103], "cells": { "ammo_pack": { "x": 0, "y": 0, "w": 34, "h": 29, "ax": 17, "ay": 21, "marks": {}, "edge": false }, "repair_kit": { "x": 34, "y": 0, "w": 32, "h": 28, "ax": 16, "ay": 19, "marks": {}, "edge": false }, "flare": { "x": 66, "y": 0, "w": 38, "h": 32, "ax": 19, "ay": 25, "marks": {}, "edge": false }, "power_cell": { "x": 104, "y": 0, "w": 20, "h": 34, "ax": 10, "ay": 28, "marks": {}, "edge": false }, "mutagen_sample": { "x": 124, "y": 0, "w": 24, "h": 33, "ax": 12, "ay": 26, "marks": {}, "edge": false }, "power_module": { "x": 148, "y": 0, "w": 37, "h": 33, "ax": 18, "ay": 24, "marks": {}, "edge": false }, "mech_leg": { "x": 0, "y": 34, "w": 49, "h": 17, "ax": 22, "ay": 12, "marks": {}, "edge": false }, "mech_core": { "x": 49, "y": 34, "w": 34, "h": 25, "ax": 17, "ay": 16, "marks": {}, "edge": false }, "scrap_metal": { "x": 83, "y": 34, "w": 47, "h": 30, "ax": 25, "ay": 18, "marks": {}, "edge": false }, "fuel_cell": { "x": 130, "y": 34, "w": 26, "h": 33, "ax": 13, "ay": 26, "marks": {}, "edge": false }, "healing_serum": { "x": 156, "y": 34, "w": 20, "h": 33, "ax": 10, "ay": 27, "marks": {}, "edge": false }, "specimen_capsule": { "x": 0, "y": 67, "w": 40, "h": 24, "ax": 20, "ay": 18, "marks": {}, "edge": false }, "rock": { "x": 40, "y": 67, "w": 23, "h": 19, "ax": 12, "ay": 15, "marks": {}, "edge": false }, "toxic_sample": { "x": 63, "y": 67, "w": 16, "h": 30, "ax": 8, "ay": 26, "marks": {}, "edge": false }, "sewer_sample": { "x": 79, "y": 67, "w": 16, "h": 30, "ax": 8, "ay": 26, "marks": {}, "edge": false }, "purification_module": { "x": 95, "y": 67, "w": 25, "h": 36, "ax": 13, "ay": 29, "marks": {}, "edge": false }, "sleeping_potion": { "x": 120, "y": 67, "w": 22, "h": 31, "ax": 11, "ay": 27, "marks": {}, "edge": false }, "sleeping_potion_copy": { "x": 142, "y": 67, "w": 22, "h": 31, "ax": 11, "ay": 27, "marks": {}, "edge": false } } }, "plant": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [296, 184], "cells": { "p0": { "x": 0, "y": 0, "w": 86, "h": 89, "ax": 41, "ay": 79, "marks": {}, "edge": false }, "p1": { "x": 86, "y": 0, "w": 68, "h": 98, "ax": 34, "ay": 81, "marks": {}, "edge": false }, "p2": { "x": 154, "y": 0, "w": 64, "h": 105, "ax": 32, "ay": 89, "marks": {}, "edge": false }, "p3": { "x": 218, "y": 0, "w": 78, "h": 111, "ax": 40, "ay": 97, "marks": {}, "edge": false }, "d0": { "x": 0, "y": 111, "w": 75, "h": 54, "ax": 32, "ay": 39, "marks": {}, "edge": false }, "d1": { "x": 75, "y": 111, "w": 86, "h": 73, "ax": 34, "ay": 57, "marks": {}, "edge": false } } }, "reef": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [1275, 974], "cells": { "s18": { "x": 0, "y": 0, "w": 220, "h": 198, "ax": 172, "ay": 100, "marks": { "lip": [172, 38.8], "toe": [45, 163.5] }, "edge": false }, "w18": { "x": 220, "y": 0, "w": 249, "h": 142, "ax": 194, "ay": 118, "marks": { "lip": [194, 56.8], "toe": [67, 54.5] }, "edge": false }, "e18": { "x": 469, "y": 0, "w": 249, "h": 183, "ax": 55, "ay": 96, "marks": { "lip": [55, 34.8], "toe": [182, 159.5] }, "edge": false }, "n18": { "x": 718, "y": 0, "w": 220, "h": 149, "ax": 48, "ay": 119, "marks": { "lip": [48, 57.8], "toe": [175, 55.5] }, "edge": false }, "s34": { "x": 938, "y": 0, "w": 296, "h": 278, "ax": 245, "ay": 147, "marks": { "lip": [245, 31.4], "toe": [69.2, 234.9] }, "edge": false }, "w34": { "x": 0, "y": 278, "w": 317, "h": 203, "ax": 260, "ay": 182, "marks": { "lip": [260, 66.4], "toe": [84.2, 94.1] }, "edge": false }, "e34": { "x": 317, "y": 278, "w": 317, "h": 268, "ax": 57, "ay": 144, "marks": { "lip": [57, 28.4], "toe": [232.8, 231.9] }, "edge": false }, "n34": { "x": 634, "y": 278, "w": 296, "h": 197, "ax": 51, "ay": 166, "marks": { "lip": [51, 50.4], "toe": [226.8, 78.1] }, "edge": false }, "s50": { "x": 930, "y": 278, "w": 345, "h": 350, "ax": 294, "ay": 195, "marks": { "lip": [294, 25], "toe": [69.3, 307.3] }, "edge": false }, "w50": { "x": 0, "y": 628, "w": 362, "h": 239, "ax": 309, "ay": 210, "marks": { "lip": [309, 40], "toe": [84.3, 97.7] }, "edge": false }, "e50": { "x": 362, "y": 628, "w": 362, "h": 346, "ax": 53, "ay": 198, "marks": { "lip": [53, 28], "toe": [277.7, 310.3] }, "edge": false }, "n50": { "x": 724, "y": 628, "w": 345, "h": 257, "ax": 51, "ay": 226, "marks": { "lip": [51, 56], "toe": [275.7, 113.7] }, "edge": false } } }, "sentry": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [327, 393], "cells": { "a00": { "x": 0, "y": 0, "w": 71, "h": 94, "ax": 29, "ay": 78, "marks": { "lamp": [19.4, 3.6], "muzzle": [65.7, 38.4] }, "edge": false }, "a01": { "x": 71, "y": 0, "w": 58, "h": 96, "ax": 29, "ay": 80, "marks": { "lamp": [23.8, 4.1], "muzzle": [48.9, 46] }, "edge": false }, "a02": { "x": 129, "y": 0, "w": 58, "h": 96, "ax": 29, "ay": 80, "marks": { "lamp": [29, 3.6], "muzzle": [29, 48] }, "edge": false }, "a03": { "x": 187, "y": 0, "w": 58, "h": 96, "ax": 29, "ay": 80, "marks": { "lamp": [34.2, 4.1], "muzzle": [9.1, 46] }, "edge": false }, "a04": { "x": 245, "y": 0, "w": 71, "h": 94, "ax": 42, "ay": 78, "marks": { "lamp": [51.6, 3.6], "muzzle": [5.3, 38.4] }, "edge": false }, "a05": { "x": 0, "y": 96, "w": 82, "h": 92, "ax": 52, "ay": 76, "marks": { "lamp": [64.5, 3.8], "muzzle": [4, 27.9] }, "edge": false }, "a06": { "x": 82, "y": 96, "w": 85, "h": 90, "ax": 54, "ay": 74, "marks": { "lamp": [67.6, 4.4], "muzzle": [2.1, 16] }, "edge": false }, "a07": { "x": 167, "y": 96, "w": 82, "h": 93, "ax": 52, "ay": 77, "marks": { "lamp": [64.5, 10], "muzzle": [4, 9.1] }, "edge": false }, "a08": { "x": 249, "y": 96, "w": 71, "h": 99, "ax": 42, "ay": 83, "marks": { "lamp": [51.6, 18.2], "muzzle": [5.3, 6.6] }, "edge": false }, "a09": { "x": 0, "y": 195, "w": 58, "h": 104, "ax": 29, "ay": 88, "marks": { "lamp": [34.2, 24.7], "muzzle": [9.1, 6] }, "edge": false }, "a10": { "x": 58, "y": 195, "w": 58, "h": 106, "ax": 29, "ay": 90, "marks": { "lamp": [29, 27.2], "muzzle": [29, 6] }, "edge": false }, "a11": { "x": 116, "y": 195, "w": 58, "h": 104, "ax": 29, "ay": 88, "marks": { "lamp": [23.8, 24.7], "muzzle": [48.9, 6] }, "edge": false }, "a12": { "x": 174, "y": 195, "w": 71, "h": 99, "ax": 29, "ay": 83, "marks": { "lamp": [19.4, 18.2], "muzzle": [65.7, 6.6] }, "edge": false }, "a13": { "x": 245, "y": 195, "w": 82, "h": 93, "ax": 30, "ay": 77, "marks": { "lamp": [17.5, 10], "muzzle": [78, 9.1] }, "edge": false }, "a14": { "x": 0, "y": 301, "w": 85, "h": 90, "ax": 31, "ay": 74, "marks": { "lamp": [17.4, 4.4], "muzzle": [82.9, 16] }, "edge": false }, "a15": { "x": 85, "y": 301, "w": 82, "h": 92, "ax": 30, "ay": 76, "marks": { "lamp": [17.5, 3.8], "muzzle": [78, 27.9] }, "edge": false } } }, "sewer": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [723, 1083], "cells": { "drain_valve.shut": { "x": 0, "y": 0, "w": 80, "h": 84, "ax": 36, "ay": 68, "marks": {}, "edge": false }, "drain_valve.open": { "x": 80, "y": 0, "w": 80, "h": 84, "ax": 36, "ay": 68, "marks": {}, "edge": false }, "drain_valve_turned.shut": { "x": 160, "y": 0, "w": 80, "h": 83, "ax": 44, "ay": 68, "marks": {}, "edge": false }, "drain_valve_turned.open": { "x": 240, "y": 0, "w": 80, "h": 83, "ax": 44, "ay": 68, "marks": {}, "edge": false }, "sluice_gate.2x1.open": { "x": 320, "y": 0, "w": 140, "h": 191, "ax": 70, "ay": 155, "marks": {}, "edge": false }, "sluice_gate.2x1.shut": { "x": 460, "y": 0, "w": 140, "h": 162, "ax": 70, "ay": 126, "marks": {}, "edge": false }, "sluice_gate.1x2.open": { "x": 0, "y": 191, "w": 140, "h": 191, "ax": 70, "ay": 155, "marks": {}, "edge": false }, "sluice_gate.1x2.shut": { "x": 140, "y": 191, "w": 140, "h": 162, "ax": 70, "ay": 126, "marks": {}, "edge": false }, "sluice_switch.up": { "x": 280, "y": 191, "w": 47, "h": 150, "ax": 3, "ay": 155, "marks": {}, "edge": false }, "sluice_switch.thrown": { "x": 327, "y": 191, "w": 47, "h": 150, "ax": 3, "ay": 155, "marks": {}, "edge": false }, "sluice_switch_turned.up": { "x": 374, "y": 191, "w": 48, "h": 144, "ax": 45, "ay": 155, "marks": {}, "edge": false }, "sluice_switch_turned.thrown": { "x": 422, "y": 191, "w": 48, "h": 144, "ax": 45, "ay": 155, "marks": {}, "edge": false }, "floor_drain": { "x": 470, "y": 191, "w": 114, "h": 63, "ax": 57, "ay": 33, "marks": {}, "edge": false }, "subway_door.2x1.locked": { "x": 584, "y": 191, "w": 139, "h": 149, "ax": 47, "ay": 125, "marks": {}, "edge": false }, "subway_door.2x1.open": { "x": 0, "y": 382, "w": 139, "h": 149, "ax": 47, "ay": 125, "marks": {}, "edge": false }, "subway_door.1x2.locked": { "x": 139, "y": 382, "w": 139, "h": 149, "ax": 92, "ay": 125, "marks": {}, "edge": false }, "subway_door.1x2.open": { "x": 278, "y": 382, "w": 139, "h": 149, "ax": 92, "ay": 125, "marks": {}, "edge": false }, "shortcut_door.2x1.far": { "x": 417, "y": 382, "w": 139, "h": 145, "ax": 47, "ay": 121, "marks": {}, "edge": false }, "shortcut_door.2x1.near": { "x": 556, "y": 382, "w": 139, "h": 145, "ax": 47, "ay": 121, "marks": {}, "edge": false }, "shortcut_door.2x1.open": { "x": 0, "y": 531, "w": 171, "h": 161, "ax": 79, "ay": 121, "marks": {}, "edge": false }, "shortcut_door.1x2.far": { "x": 171, "y": 531, "w": 139, "h": 145, "ax": 92, "ay": 121, "marks": {}, "edge": false }, "shortcut_door.1x2.near": { "x": 310, "y": 531, "w": 139, "h": 145, "ax": 92, "ay": 121, "marks": {}, "edge": false }, "shortcut_door.1x2.open": { "x": 449, "y": 531, "w": 182, "h": 161, "ax": 92, "ay": 121, "marks": {}, "edge": false }, "rubble_heap.2x1.whole": { "x": 0, "y": 692, "w": 111, "h": 94, "ax": 53, "ay": 57, "marks": {}, "edge": false }, "rubble_heap.2x1.cleared": { "x": 111, "y": 692, "w": 146, "h": 90, "ax": 76, "ay": 58, "marks": {}, "edge": false }, "rubble_heap.1x2.whole": { "x": 257, "y": 692, "w": 137, "h": 82, "ax": 66, "ay": 54, "marks": {}, "edge": false }, "rubble_heap.1x2.cleared": { "x": 394, "y": 692, "w": 146, "h": 92, "ax": 80, "ay": 56, "marks": {}, "edge": false }, "secret_door.2x1.hidden": { "x": 540, "y": 692, "w": 139, "h": 145, "ax": 47, "ay": 121, "marks": {}, "edge": false }, "secret_door.2x1.open": { "x": 0, "y": 837, "w": 139, "h": 145, "ax": 47, "ay": 121, "marks": {}, "edge": false }, "secret_door.1x2.hidden": { "x": 139, "y": 837, "w": 139, "h": 145, "ax": 92, "ay": 121, "marks": {}, "edge": false }, "secret_door.1x2.open": { "x": 278, "y": 837, "w": 139, "h": 145, "ax": 92, "ay": 121, "marks": {}, "edge": false }, "loose_slab.2x1": { "x": 417, "y": 837, "w": 162, "h": 102, "ax": 80, "ay": 60, "marks": {}, "edge": false }, "loose_slab.1x2": { "x": 0, "y": 982, "w": 163, "h": 101, "ax": 80, "ay": 60, "marks": {}, "edge": false } } }, "sewerfinds": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [130, 95], "cells": { "subway_key": { "x": 0, "y": 0, "w": 18, "h": 33, "ax": 3, "ay": 29, "marks": {}, "edge": false }, "module_canister": { "x": 18, "y": 0, "w": 28, "h": 35, "ax": 11, "ay": 28, "marks": {}, "edge": false }, "module_membranes": { "x": 46, "y": 0, "w": 23, "h": 28, "ax": 9, "ay": 22, "marks": {}, "edge": false }, "module_pump": { "x": 69, "y": 0, "w": 21, "h": 26, "ax": 8, "ay": 20, "marks": {}, "edge": false }, "battery_pack": { "x": 90, "y": 0, "w": 34, "h": 32, "ax": 15, "ay": 23, "marks": {}, "edge": false }, "energy_card.unknown": { "x": 0, "y": 35, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.fire": { "x": 26, "y": 35, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.electric": { "x": 52, "y": 35, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.ice": { "x": 78, "y": 35, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.flux": { "x": 104, "y": 35, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.core": { "x": 0, "y": 65, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.toxic": { "x": 26, "y": 65, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.blossom": { "x": 52, "y": 65, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false } } }, "tank": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [594, 398], "cells": { "reserve": { "x": 0, "y": 0, "w": 382, "h": 398, "ax": 191, "ay": 298, "marks": { "top": [191, 128] }, "edge": false }, "lab": { "x": 382, "y": 0, "w": 212, "h": 182, "ax": 104, "ay": 129, "marks": { "top": [104, 49] }, "edge": false } } }, "tech": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [958, 740], "cells": { "teleporter.s0": { "x": 0, "y": 0, "w": 90, "h": 126, "ax": 45, "ay": 102, "marks": {}, "edge": false }, "teleporter.s1": { "x": 90, "y": 0, "w": 90, "h": 126, "ax": 45, "ay": 102, "marks": {}, "edge": false }, "charger.on": { "x": 180, "y": 0, "w": 90, "h": 116, "ax": 45, "ay": 93, "marks": {}, "edge": false }, "charger.off": { "x": 270, "y": 0, "w": 90, "h": 116, "ax": 45, "ay": 93, "marks": {}, "edge": false }, "relay.on": { "x": 360, "y": 0, "w": 89, "h": 133, "ax": 46, "ay": 111, "marks": {}, "edge": false }, "relay.off": { "x": 449, "y": 0, "w": 95, "h": 133, "ax": 52, "ay": 111, "marks": {}, "edge": false }, "mech_bay": { "x": 544, "y": 0, "w": 236, "h": 258, "ax": 118, "ay": 198, "marks": {}, "edge": false }, "locker.1x1.s0": { "x": 780, "y": 0, "w": 88, "h": 123, "ax": 44, "ay": 101, "marks": {}, "edge": false }, "locker.1x1.s1": { "x": 868, "y": 0, "w": 90, "h": 125, "ax": 45, "ay": 102, "marks": {}, "edge": false }, "locker.4x1": { "x": 0, "y": 258, "w": 274, "h": 216, "ax": 137, "ay": 147, "marks": {}, "edge": false }, "cabinet.1x1": { "x": 274, "y": 258, "w": 96, "h": 102, "ax": 48, "ay": 77, "marks": {}, "edge": false }, "cabinet.1x2": { "x": 370, "y": 258, "w": 170, "h": 170, "ax": 85, "ay": 127, "marks": {}, "edge": false }, "display_case.s0": { "x": 540, "y": 258, "w": 96, "h": 129, "ax": 48, "ay": 104, "marks": {}, "edge": false }, "display_case.s1": { "x": 636, "y": 258, "w": 96, "h": 129, "ax": 48, "ay": 104, "marks": {}, "edge": false }, "display_case.s2": { "x": 732, "y": 258, "w": 96, "h": 129, "ax": 48, "ay": 104, "marks": {}, "edge": false }, "telescope": { "x": 828, "y": 258, "w": 84, "h": 111, "ax": 38, "ay": 91, "marks": {}, "edge": false }, "junction.2x2.off": { "x": 0, "y": 474, "w": 210, "h": 266, "ax": 93, "ay": 208, "marks": { "lamp": [139.2, 123.6], "slot": [85.4, 169.8] }, "edge": false }, "junction.2x2.on": { "x": 210, "y": 474, "w": 210, "h": 266, "ax": 93, "ay": 208, "marks": { "lamp": [139.2, 123.6], "slot": [85.4, 169.8] }, "edge": false } } }, "truck": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [962, 588], "cells": { "truck": { "x": 0, "y": 0, "w": 962, "h": 588, "ax": 481, "ay": 347, "marks": {}, "edge": false } } }, "whiteboard": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [206, 132], "cells": { "whiteboard_stand": { "x": 0, "y": 0, "w": 206, "h": 132, "ax": 103, "ay": 102, "marks": { "top": [103, 14] }, "edge": false } } } };
+const PROP_ATLAS = { "bridge": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [411, 156], "cells": { "mid": { "x": 0, "y": 0, "w": 137, "h": 138, "ax": 69, "ay": 242, "marks": { "deck": [69, 72] }, "edge": false }, "tank": { "x": 137, "y": 0, "w": 137, "h": 156, "ax": 69, "ay": 260, "marks": { "deck": [69, 90] }, "edge": false }, "deck": { "x": 274, "y": 0, "w": 137, "h": 138, "ax": 69, "ay": 242, "marks": { "deck": [69, 72] }, "edge": false } } }, "cargo": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [1432, 996], "cells": { "crate.s0": { "x": 0, "y": 0, "w": 108, "h": 93, "ax": 54, "ay": 66, "marks": {}, "edge": false }, "crate.s1": { "x": 108, "y": 0, "w": 108, "h": 97, "ax": 54, "ay": 70, "marks": {}, "edge": false }, "crate.s2": { "x": 216, "y": 0, "w": 108, "h": 89, "ax": 54, "ay": 62, "marks": {}, "edge": false }, "crate.s3": { "x": 324, "y": 0, "w": 108, "h": 99, "ax": 54, "ay": 72, "marks": {}, "edge": false }, "crate_stack.s0": { "x": 432, "y": 0, "w": 120, "h": 120, "ax": 60, "ay": 90, "marks": {}, "edge": false }, "crate_stack.s1": { "x": 552, "y": 0, "w": 120, "h": 113, "ax": 60, "ay": 83, "marks": {}, "edge": false }, "barrel.s0": { "x": 672, "y": 0, "w": 68, "h": 73, "ax": 34, "ay": 57, "marks": {}, "edge": false }, "barrel.s1": { "x": 740, "y": 0, "w": 68, "h": 73, "ax": 34, "ay": 57, "marks": {}, "edge": false }, "barrel.s2": { "x": 808, "y": 0, "w": 68, "h": 73, "ax": 34, "ay": 57, "marks": {}, "edge": false }, "barrel.s3": { "x": 876, "y": 0, "w": 68, "h": 73, "ax": 34, "ay": 57, "marks": {}, "edge": false }, "floodlight": { "x": 944, "y": 0, "w": 110, "h": 186, "ax": 55, "ay": 157, "marks": {}, "edge": false }, "barrier": { "x": 1054, "y": 0, "w": 154, "h": 114, "ax": 77, "ay": 73, "marks": {}, "edge": false }, "barrier.1x2": { "x": 1208, "y": 0, "w": 154, "h": 114, "ax": 77, "ay": 73, "marks": {}, "edge": false }, "case": { "x": 1362, "y": 0, "w": 70, "h": 62, "ax": 35, "ay": 44, "marks": {}, "edge": false }, "case.s1": { "x": 0, "y": 186, "w": 70, "h": 62, "ax": 35, "ay": 44, "marks": {}, "edge": false }, "pallet_rack.1x3.s0": { "x": 70, "y": 186, "w": 238, "h": 230, "ax": 119, "ay": 169, "marks": {}, "edge": false }, "pallet_rack.1x3.s1": { "x": 308, "y": 186, "w": 238, "h": 230, "ax": 119, "ay": 169, "marks": {}, "edge": false }, "pallet_rack.1x4.s0": { "x": 546, "y": 186, "w": 298, "h": 260, "ax": 149, "ay": 184, "marks": {}, "edge": false }, "pallet_rack.1x4.s1": { "x": 844, "y": 186, "w": 298, "h": 260, "ax": 149, "ay": 184, "marks": {}, "edge": false }, "pallet_rack.1x5.s0": { "x": 0, "y": 446, "w": 358, "h": 290, "ax": 179, "ay": 199, "marks": {}, "edge": false }, "pallet_rack.1x5.s1": { "x": 358, "y": 446, "w": 358, "h": 290, "ax": 179, "ay": 199, "marks": {}, "edge": false }, "pallet_rack.3x1.s0": { "x": 716, "y": 446, "w": 238, "h": 230, "ax": 119, "ay": 169, "marks": {}, "edge": false }, "pallet_rack.3x1.s1": { "x": 954, "y": 446, "w": 238, "h": 230, "ax": 119, "ay": 169, "marks": {}, "edge": false }, "pallet_rack.4x1.s0": { "x": 0, "y": 736, "w": 298, "h": 260, "ax": 149, "ay": 184, "marks": {}, "edge": false }, "pallet_rack.4x1.s1": { "x": 298, "y": 736, "w": 298, "h": 260, "ax": 149, "ay": 184, "marks": {}, "edge": false } } }, "chest": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [240, 81], "cells": { "chest": { "x": 0, "y": 0, "w": 80, "h": 57, "ax": 40, "ay": 38, "marks": { "lamp": [40, 38.3] }, "edge": false }, "chest.open": { "x": 80, "y": 0, "w": 80, "h": 81, "ax": 40, "ay": 62, "marks": { "lamp": [40, 62.3] }, "edge": false }, "chest.empty": { "x": 160, "y": 0, "w": 80, "h": 62, "ax": 40, "ay": 43, "marks": { "lamp": [40, 43.3] }, "edge": false } } }, "cold": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [1497, 484], "cells": { "freezer_bank.10x3": { "x": 0, "y": 0, "w": 769, "h": 484, "ax": 379, "ay": 296, "marks": {}, "edge": false }, "toppled_rack.s0": { "x": 769, "y": 0, "w": 364, "h": 180, "ax": 182, "ay": 102, "marks": {}, "edge": false }, "toppled_rack.s1": { "x": 1133, "y": 0, "w": 364, "h": 173, "ax": 182, "ay": 102, "marks": {}, "edge": false } } }, "crystalpad": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [662, 633], "cells": { "pad": { "x": 0, "y": 0, "w": 402, "h": 156, "ax": 201, "ay": 90, "marks": { "well": [201, 67], "tip": [201, 14] }, "edge": false }, "rig": { "x": 402, "y": 0, "w": 260, "h": 633, "ax": 130, "ay": 672, "marks": { "core": [130, 417] }, "edge": false } } }, "crystaltank": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [200, 198], "cells": { "back": { "x": 0, "y": 0, "w": 100, "h": 198, "ax": 50, "ay": 198, "marks": { "top": [50, 6], "mid": [50, 89] }, "edge": false }, "front": { "x": 100, "y": 0, "w": 100, "h": 178, "ax": 50, "ay": 198, "marks": { "top": [50, 6], "mid": [50, 89] }, "edge": false } } }, "giftshop": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [2638, 902], "cells": { "display_shelf.1x1": { "x": 0, "y": 0, "w": 121, "h": 148, "ax": 61, "ay": 118, "marks": {}, "edge": false }, "display_shelf.2x1": { "x": 121, "y": 0, "w": 181, "h": 178, "ax": 91, "ay": 133, "marks": {}, "edge": false }, "display_shelf.3x1": { "x": 302, "y": 0, "w": 241, "h": 208, "ax": 121, "ay": 148, "marks": {}, "edge": false }, "display_shelf.4x1": { "x": 543, "y": 0, "w": 301, "h": 238, "ax": 151, "ay": 163, "marks": {}, "edge": false }, "display_shelf.5x1": { "x": 844, "y": 0, "w": 361, "h": 268, "ax": 181, "ay": 178, "marks": {}, "edge": false }, "display_shelf.6x1": { "x": 1205, "y": 0, "w": 421, "h": 298, "ax": 211, "ay": 193, "marks": {}, "edge": false }, "display_shelf.7x1": { "x": 1626, "y": 0, "w": 481, "h": 328, "ax": 241, "ay": 208, "marks": {}, "edge": false }, "display_shelf.8x1": { "x": 0, "y": 328, "w": 541, "h": 358, "ax": 271, "ay": 223, "marks": {}, "edge": false }, "display_shelf.9x1": { "x": 541, "y": 328, "w": 601, "h": 388, "ax": 301, "ay": 238, "marks": {}, "edge": false }, "display_shelf.10x1": { "x": 1142, "y": 328, "w": 661, "h": 418, "ax": 331, "ay": 253, "marks": {}, "edge": false }, "display_gondola.4x1": { "x": 1803, "y": 328, "w": 298, "h": 207, "ax": 149, "ay": 132, "marks": {}, "edge": false }, "display_gondola.3x1": { "x": 2101, "y": 328, "w": 238, "h": 177, "ax": 119, "ay": 117, "marks": {}, "edge": false }, "pay_kiosk.2x1": { "x": 2339, "y": 328, "w": 175, "h": 149, "ax": 86, "ay": 107, "marks": {}, "edge": false }, "feature_display": { "x": 2514, "y": 328, "w": 124, "h": 130, "ax": 62, "ay": 98, "marks": {}, "edge": false }, "box_sealed": { "x": 0, "y": 746, "w": 80, "h": 71, "ax": 39, "ay": 47, "marks": {}, "edge": false }, "box_counter": { "x": 80, "y": 746, "w": 54, "h": 120, "ax": 27, "ay": 105, "marks": {}, "edge": false }, "box_case": { "x": 134, "y": 746, "w": 72, "h": 71, "ax": 36, "ay": 52, "marks": {}, "edge": false }, "cutout": { "x": 206, "y": 746, "w": 49, "h": 93, "ax": 23, "ay": 90, "marks": {}, "edge": false }, "stocker": { "x": 255, "y": 746, "w": 52, "h": 108, "ax": 28, "ay": 95, "marks": {}, "edge": false }, "display_corner.r60": { "x": 307, "y": 746, "w": 136, "h": 156, "ax": 5, "ay": 90, "marks": {}, "edge": false }, "display_corner.r90": { "x": 443, "y": 746, "w": 85, "h": 131, "ax": 5, "ay": 90, "marks": {}, "edge": false }, "display_corner.r120": { "x": 528, "y": 746, "w": 82, "h": 129, "ax": 16, "ay": 95, "marks": {}, "edge": false }, "display_corner.r150": { "x": 610, "y": 746, "w": 74, "h": 126, "ax": 15, "ay": 95, "marks": {}, "edge": false } } }, "hazard": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [128, 87], "cells": { "hazard_explosive": { "x": 0, "y": 0, "w": 64, "h": 87, "ax": 32, "ay": 72, "marks": { "lamp": [32, 5.5], "glass": [32, 48] }, "edge": false }, "hazard_corrosive": { "x": 64, "y": 0, "w": 64, "h": 87, "ax": 32, "ay": 72, "marks": { "lamp": [32, 5.5], "glass": [32, 48] }, "edge": false } } }, "healbay": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [266, 248], "cells": { "healbay": { "x": 0, "y": 0, "w": 266, "h": 248, "ax": 133, "ay": 181, "marks": { "lamp": [133, 65] }, "edge": false } } }, "hexcargo": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [590, 220], "cells": { "hexcrate.s0": { "x": 0, "y": 0, "w": 92, "h": 84, "ax": 46, "ay": 61, "marks": {}, "edge": false }, "hexcrate.s1": { "x": 92, "y": 0, "w": 92, "h": 88, "ax": 46, "ay": 65, "marks": {}, "edge": false }, "hexcrate.s2": { "x": 184, "y": 0, "w": 92, "h": 80, "ax": 46, "ay": 57, "marks": {}, "edge": false }, "hexcrate.s3": { "x": 276, "y": 0, "w": 92, "h": 90, "ax": 46, "ay": 67, "marks": {}, "edge": false }, "hexbarrel.s0": { "x": 368, "y": 0, "w": 74, "h": 79, "ax": 37, "ay": 60, "marks": {}, "edge": false }, "hexbarrel.s1": { "x": 442, "y": 0, "w": 74, "h": 79, "ax": 37, "ay": 60, "marks": {}, "edge": false }, "hexbarrel.s2": { "x": 516, "y": 0, "w": 74, "h": 79, "ax": 37, "ay": 60, "marks": {}, "edge": false }, "hexbarrel.s3": { "x": 0, "y": 90, "w": 74, "h": 79, "ax": 37, "ay": 60, "marks": {}, "edge": false }, "hexcrate_stack.s0": { "x": 74, "y": 90, "w": 94, "h": 110, "ax": 47, "ay": 86, "marks": {}, "edge": false }, "hexcrate_stack.s1": { "x": 168, "y": 90, "w": 94, "h": 106, "ax": 47, "ay": 82, "marks": {}, "edge": false }, "hexbarrier": { "x": 262, "y": 90, "w": 156, "h": 130, "ax": 78, "ay": 90, "marks": {}, "edge": false }, "hexbarrier.1x2": { "x": 418, "y": 90, "w": 156, "h": 130, "ax": 78, "ay": 90, "marks": {}, "edge": false } } }, "hexequip": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [3340, 1407], "cells": { "hexrack": { "x": 0, "y": 0, "w": 92, "h": 125, "ax": 46, "ay": 101, "marks": {}, "edge": false }, "hexpallet": { "x": 92, "y": 0, "w": 92, "h": 128, "ax": 46, "ay": 104, "marks": {}, "edge": false }, "hextable": { "x": 184, "y": 0, "w": 80, "h": 44, "ax": 40, "ay": 32, "marks": {}, "edge": false }, "hexcoffee": { "x": 264, "y": 0, "w": 92, "h": 97, "ax": 46, "ay": 74, "marks": {}, "edge": false }, "hexrail": { "x": 356, "y": 0, "w": 74, "h": 66, "ax": 37, "ay": 47, "marks": {}, "edge": false }, "hexhatch": { "x": 430, "y": 0, "w": 88, "h": 89, "ax": 44, "ay": 66, "marks": {}, "edge": false }, "hexfountain": { "x": 518, "y": 0, "w": 97, "h": 180, "ax": 45, "ay": 157, "marks": {}, "edge": false }, "grandstair": { "x": 615, "y": 0, "w": 1071, "h": 715, "ax": 650, "ay": 479, "marks": {}, "edge": false }, "hexsofa.2x1": { "x": 1686, "y": 0, "w": 168, "h": 115, "ax": 86, "ay": 72, "marks": {}, "edge": false }, "hexbench.2x1": { "x": 1854, "y": 0, "w": 152, "h": 83, "ax": 76, "ay": 52, "marks": {}, "edge": false }, "hexstairs": { "x": 2006, "y": 0, "w": 206, "h": 175, "ax": 104, "ay": 122, "marks": {}, "edge": false }, "hexsofaart.s0": { "x": 2212, "y": 0, "w": 168, "h": 195, "ax": 86, "ay": 152, "marks": {}, "edge": false }, "hexsofaart.s1": { "x": 2380, "y": 0, "w": 168, "h": 195, "ax": 86, "ay": 152, "marks": {}, "edge": false }, "hexsofaart.s2": { "x": 2548, "y": 0, "w": 168, "h": 195, "ax": 86, "ay": 152, "marks": {}, "edge": false }, "cascadewall.10x1": { "x": 2716, "y": 0, "w": 624, "h": 422, "ax": 306, "ay": 274, "marks": {}, "edge": false }, "cascadewall.19x1": { "x": 0, "y": 715, "w": 1164, "h": 692, "ax": 576, "ay": 409, "marks": {}, "edge": false }, "hexcool120r3": { "x": 1164, "y": 715, "w": 99, "h": 110, "ax": 50, "ay": 84, "marks": {}, "edge": false }, "hexcool120r7": { "x": 1263, "y": 715, "w": 134, "h": 100, "ax": 67, "ay": 79, "marks": {}, "edge": false } } }, "holdtank": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [174, 278], "cells": { "holding_tank": { "x": 0, "y": 0, "w": 174, "h": 278, "ax": 88, "ay": 234, "marks": { "top": [88, 40], "mid": [88, 138.4] }, "edge": false } } }, "itemicons": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [1505, 831], "cells": { "ammo_pack": { "x": 0, "y": 0, "w": 280, "h": 231, "ax": 135.4, "ay": 164.8, "marks": {}, "edge": false }, "repair_kit": { "x": 280, "y": 0, "w": 286, "h": 227, "ax": 143, "ay": 154.8, "marks": {}, "edge": false }, "flare": { "x": 566, "y": 0, "w": 303, "h": 235, "ax": 156.8, "ay": 174.7, "marks": {}, "edge": false }, "power_cell": { "x": 869, "y": 0, "w": 164, "h": 260, "ax": 82, "ay": 218.1, "marks": {}, "edge": false }, "mutagen_sample": { "x": 1033, "y": 0, "w": 192, "h": 262, "ax": 96, "ay": 213.3, "marks": {}, "edge": false }, "power_module": { "x": 1225, "y": 0, "w": 255, "h": 234, "ax": 124.7, "ay": 169.7, "marks": {}, "edge": false }, "mech_leg": { "x": 0, "y": 262, "w": 255, "h": 121, "ax": 113.6, "ay": 70.2, "marks": {}, "edge": false }, "mech_core": { "x": 255, "y": 262, "w": 314, "h": 203, "ax": 157, "ay": 124, "marks": {}, "edge": false }, "scrap_metal": { "x": 569, "y": 262, "w": 270, "h": 163, "ax": 134.4, "ay": 95.4, "marks": {}, "edge": false }, "fuel_cell": { "x": 839, "y": 262, "w": 210, "h": 261, "ax": 105, "ay": 207.5, "marks": {}, "edge": false }, "healing_serum": { "x": 1049, "y": 262, "w": 202, "h": 270, "ax": 101, "ay": 218.6, "marks": {}, "edge": false }, "specimen_capsule": { "x": 1251, "y": 262, "w": 254, "h": 175, "ax": 127, "ay": 112.6, "marks": {}, "edge": false }, "rock": { "x": 0, "y": 532, "w": 385, "h": 265, "ax": 200.9, "ay": 173.7, "marks": {}, "edge": false }, "toxic_sample": { "x": 385, "y": 532, "w": 193, "h": 283, "ax": 98, "ay": 235.1, "marks": {}, "edge": false }, "sewer_sample": { "x": 578, "y": 532, "w": 193, "h": 283, "ax": 98, "ay": 235.1, "marks": {}, "edge": false }, "purification_module": { "x": 771, "y": 532, "w": 206, "h": 265, "ax": 106.1, "ay": 212.4, "marks": {}, "edge": false }, "sleeping_potion": { "x": 977, "y": 532, "w": 230, "h": 299, "ax": 115, "ay": 240.6, "marks": {}, "edge": false }, "sleeping_potion_copy": { "x": 1207, "y": 532, "w": 230, "h": 299, "ax": 115, "ay": 240.6, "marks": {}, "edge": false } } }, "lab": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [2362, 612], "cells": { "lab_bench.8x2.s0": { "x": 0, "y": 0, "w": 604, "h": 350, "ax": 302, "ay": 202, "marks": {}, "edge": false }, "lab_bench.8x2.s1": { "x": 604, "y": 0, "w": 604, "h": 351, "ax": 302, "ay": 203, "marks": {}, "edge": false }, "fume_hood": { "x": 1208, "y": 0, "w": 294, "h": 235, "ax": 147, "ay": 163, "marks": {}, "edge": false }, "test_chamber.r85": { "x": 1502, "y": 0, "w": 148, "h": 186, "ax": 74, "ay": 127, "marks": { "top": [74, 33] }, "edge": false }, "test_chamber.r75": { "x": 1650, "y": 0, "w": 132, "h": 177, "ax": 66, "ay": 123, "marks": { "top": [66, 29] }, "edge": false }, "cart.1x1": { "x": 1782, "y": 0, "w": 111, "h": 105, "ax": 60, "ay": 77, "marks": {}, "edge": false }, "cart.2x1": { "x": 1893, "y": 0, "w": 171, "h": 135, "ax": 90, "ay": 92, "marks": {}, "edge": false }, "generator.1x2": { "x": 2064, "y": 0, "w": 174, "h": 165, "ax": 86, "ay": 121, "marks": {}, "edge": false }, "generator.1x1": { "x": 2238, "y": 0, "w": 124, "h": 149, "ax": 69, "ay": 119, "marks": {}, "edge": false }, "toolbox": { "x": 0, "y": 351, "w": 94, "h": 96, "ax": 47, "ay": 75, "marks": {}, "edge": false }, "speaker": { "x": 94, "y": 351, "w": 85, "h": 169, "ax": 42, "ay": 146, "marks": {}, "edge": false }, "spool": { "x": 179, "y": 351, "w": 109, "h": 111, "ax": 61, "ay": 80, "marks": {}, "edge": false }, "lab_bench.5x2": { "x": 288, "y": 351, "w": 424, "h": 261, "ax": 212, "ay": 158, "marks": {}, "edge": false } } }, "lounge": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [1359, 339], "cells": { "couch.3x1.s0": { "x": 0, "y": 0, "w": 238, "h": 153, "ax": 119, "ay": 98, "marks": {}, "edge": false }, "couch.3x1.s1": { "x": 238, "y": 0, "w": 238, "h": 153, "ax": 119, "ay": 98, "marks": {}, "edge": false }, "couch.1x3.s0": { "x": 476, "y": 0, "w": 238, "h": 153, "ax": 119, "ay": 98, "marks": {}, "edge": false }, "couch.1x3.s1": { "x": 714, "y": 0, "w": 238, "h": 153, "ax": 119, "ay": 98, "marks": {}, "edge": false }, "table": { "x": 952, "y": 0, "w": 172, "h": 105, "ax": 86, "ay": 65, "marks": {}, "edge": false }, "beanbag.s0": { "x": 1124, "y": 0, "w": 79, "h": 59, "ax": 40, "ay": 47, "marks": {}, "edge": false }, "beanbag.s1": { "x": 1203, "y": 0, "w": 77, "h": 59, "ax": 41, "ay": 47, "marks": {}, "edge": false }, "beanbag.s2": { "x": 1280, "y": 0, "w": 79, "h": 59, "ax": 40, "ay": 47, "marks": {}, "edge": false }, "beanbag.s3": { "x": 0, "y": 153, "w": 78, "h": 59, "ax": 37, "ay": 47, "marks": {}, "edge": false }, "pingpong": { "x": 78, "y": 153, "w": 346, "h": 186, "ax": 173, "ay": 113, "marks": {}, "edge": false }, "vending.1x1.s0": { "x": 424, "y": 153, "w": 109, "h": 124, "ax": 57, "ay": 101, "marks": {}, "edge": false }, "vending.1x1.s1": { "x": 533, "y": 153, "w": 109, "h": 124, "ax": 57, "ay": 101, "marks": {}, "edge": false }, "vending.1x1.s2": { "x": 642, "y": 153, "w": 109, "h": 124, "ax": 57, "ay": 101, "marks": {}, "edge": false }, "vending.2x1": { "x": 751, "y": 153, "w": 171, "h": 155, "ax": 88, "ay": 116, "marks": {}, "edge": false }, "cooler": { "x": 922, "y": 153, "w": 71, "h": 94, "ax": 38, "ay": 77, "marks": {}, "edge": false }, "bin.s0": { "x": 993, "y": 153, "w": 77, "h": 76, "ax": 40, "ay": 57, "marks": {}, "edge": false }, "bin.s1": { "x": 1070, "y": 153, "w": 77, "h": 76, "ax": 40, "ay": 57, "marks": {}, "edge": false }, "chair": { "x": 1147, "y": 153, "w": 69, "h": 75, "ax": 35, "ay": 60, "marks": {}, "edge": false } } }, "office": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [3839, 817], "cells": { "reception_desk": { "x": 0, "y": 0, "w": 996, "h": 547, "ax": 493, "ay": 296, "marks": {}, "edge": false }, "computer_desk.5x1.s0": { "x": 996, "y": 0, "w": 356, "h": 210, "ax": 178, "ay": 121, "marks": {}, "edge": false }, "computer_desk.5x1.s1": { "x": 1352, "y": 0, "w": 356, "h": 210, "ax": 178, "ay": 121, "marks": {}, "edge": false }, "computer_desk.6x1": { "x": 1708, "y": 0, "w": 416, "h": 240, "ax": 208, "ay": 136, "marks": {}, "edge": false }, "computer_desk.4x1": { "x": 2124, "y": 0, "w": 296, "h": 180, "ax": 148, "ay": 106, "marks": {}, "edge": false }, "computer_desk.1x2": { "x": 2420, "y": 0, "w": 175, "h": 150, "ax": 87, "ay": 106, "marks": {}, "edge": false }, "desk": { "x": 2595, "y": 0, "w": 236, "h": 195, "ax": 118, "ay": 138, "marks": {}, "edge": false }, "console.1x3": { "x": 2831, "y": 0, "w": 237, "h": 235, "ax": 118, "ay": 175, "marks": {}, "edge": false }, "console.3x1.s0": { "x": 3068, "y": 0, "w": 237, "h": 177, "ax": 119, "ay": 117, "marks": {}, "edge": false }, "console.3x1.s1": { "x": 3305, "y": 0, "w": 237, "h": 177, "ax": 119, "ay": 117, "marks": {}, "edge": false }, "console.4x1": { "x": 3542, "y": 0, "w": 297, "h": 206, "ax": 149, "ay": 131, "marks": {}, "edge": false }, "server_rack.1x5": { "x": 0, "y": 547, "w": 362, "h": 270, "ax": 181, "ay": 178, "marks": {}, "edge": false }, "server_rack.2x3": { "x": 362, "y": 547, "w": 269, "h": 262, "ax": 118, "ay": 185, "marks": {}, "edge": false } } }, "pickups": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [185, 103], "cells": { "ammo_pack": { "x": 0, "y": 0, "w": 34, "h": 29, "ax": 17, "ay": 21, "marks": {}, "edge": false }, "repair_kit": { "x": 34, "y": 0, "w": 32, "h": 28, "ax": 16, "ay": 19, "marks": {}, "edge": false }, "flare": { "x": 66, "y": 0, "w": 38, "h": 32, "ax": 19, "ay": 25, "marks": {}, "edge": false }, "power_cell": { "x": 104, "y": 0, "w": 20, "h": 34, "ax": 10, "ay": 28, "marks": {}, "edge": false }, "mutagen_sample": { "x": 124, "y": 0, "w": 24, "h": 33, "ax": 12, "ay": 26, "marks": {}, "edge": false }, "power_module": { "x": 148, "y": 0, "w": 37, "h": 33, "ax": 18, "ay": 24, "marks": {}, "edge": false }, "mech_leg": { "x": 0, "y": 34, "w": 49, "h": 17, "ax": 22, "ay": 12, "marks": {}, "edge": false }, "mech_core": { "x": 49, "y": 34, "w": 34, "h": 25, "ax": 17, "ay": 16, "marks": {}, "edge": false }, "scrap_metal": { "x": 83, "y": 34, "w": 47, "h": 30, "ax": 25, "ay": 18, "marks": {}, "edge": false }, "fuel_cell": { "x": 130, "y": 34, "w": 26, "h": 33, "ax": 13, "ay": 26, "marks": {}, "edge": false }, "healing_serum": { "x": 156, "y": 34, "w": 20, "h": 33, "ax": 10, "ay": 27, "marks": {}, "edge": false }, "specimen_capsule": { "x": 0, "y": 67, "w": 40, "h": 24, "ax": 20, "ay": 18, "marks": {}, "edge": false }, "rock": { "x": 40, "y": 67, "w": 23, "h": 19, "ax": 12, "ay": 15, "marks": {}, "edge": false }, "toxic_sample": { "x": 63, "y": 67, "w": 16, "h": 30, "ax": 8, "ay": 26, "marks": {}, "edge": false }, "sewer_sample": { "x": 79, "y": 67, "w": 16, "h": 30, "ax": 8, "ay": 26, "marks": {}, "edge": false }, "purification_module": { "x": 95, "y": 67, "w": 25, "h": 36, "ax": 13, "ay": 29, "marks": {}, "edge": false }, "sleeping_potion": { "x": 120, "y": 67, "w": 22, "h": 31, "ax": 11, "ay": 27, "marks": {}, "edge": false }, "sleeping_potion_copy": { "x": 142, "y": 67, "w": 22, "h": 31, "ax": 11, "ay": 27, "marks": {}, "edge": false } } }, "plant": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [296, 184], "cells": { "p0": { "x": 0, "y": 0, "w": 86, "h": 89, "ax": 41, "ay": 79, "marks": {}, "edge": false }, "p1": { "x": 86, "y": 0, "w": 68, "h": 98, "ax": 34, "ay": 81, "marks": {}, "edge": false }, "p2": { "x": 154, "y": 0, "w": 64, "h": 105, "ax": 32, "ay": 89, "marks": {}, "edge": false }, "p3": { "x": 218, "y": 0, "w": 78, "h": 111, "ax": 40, "ay": 97, "marks": {}, "edge": false }, "d0": { "x": 0, "y": 111, "w": 75, "h": 54, "ax": 32, "ay": 39, "marks": {}, "edge": false }, "d1": { "x": 75, "y": 111, "w": 86, "h": 73, "ax": 34, "ay": 57, "marks": {}, "edge": false } } }, "reef": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [1275, 974], "cells": { "s18": { "x": 0, "y": 0, "w": 220, "h": 198, "ax": 172, "ay": 100, "marks": { "lip": [172, 38.8], "toe": [45, 163.5] }, "edge": false }, "w18": { "x": 220, "y": 0, "w": 249, "h": 142, "ax": 194, "ay": 118, "marks": { "lip": [194, 56.8], "toe": [67, 54.5] }, "edge": false }, "e18": { "x": 469, "y": 0, "w": 249, "h": 183, "ax": 55, "ay": 96, "marks": { "lip": [55, 34.8], "toe": [182, 159.5] }, "edge": false }, "n18": { "x": 718, "y": 0, "w": 220, "h": 149, "ax": 48, "ay": 119, "marks": { "lip": [48, 57.8], "toe": [175, 55.5] }, "edge": false }, "s34": { "x": 938, "y": 0, "w": 296, "h": 278, "ax": 245, "ay": 147, "marks": { "lip": [245, 31.4], "toe": [69.2, 234.9] }, "edge": false }, "w34": { "x": 0, "y": 278, "w": 317, "h": 203, "ax": 260, "ay": 182, "marks": { "lip": [260, 66.4], "toe": [84.2, 94.1] }, "edge": false }, "e34": { "x": 317, "y": 278, "w": 317, "h": 268, "ax": 57, "ay": 144, "marks": { "lip": [57, 28.4], "toe": [232.8, 231.9] }, "edge": false }, "n34": { "x": 634, "y": 278, "w": 296, "h": 197, "ax": 51, "ay": 166, "marks": { "lip": [51, 50.4], "toe": [226.8, 78.1] }, "edge": false }, "s50": { "x": 930, "y": 278, "w": 345, "h": 350, "ax": 294, "ay": 195, "marks": { "lip": [294, 25], "toe": [69.3, 307.3] }, "edge": false }, "w50": { "x": 0, "y": 628, "w": 362, "h": 239, "ax": 309, "ay": 210, "marks": { "lip": [309, 40], "toe": [84.3, 97.7] }, "edge": false }, "e50": { "x": 362, "y": 628, "w": 362, "h": 346, "ax": 53, "ay": 198, "marks": { "lip": [53, 28], "toe": [277.7, 310.3] }, "edge": false }, "n50": { "x": 724, "y": 628, "w": 345, "h": 257, "ax": 51, "ay": 226, "marks": { "lip": [51, 56], "toe": [275.7, 113.7] }, "edge": false } } }, "sewer": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [723, 1083], "cells": { "drain_valve.shut": { "x": 0, "y": 0, "w": 80, "h": 84, "ax": 36, "ay": 68, "marks": {}, "edge": false }, "drain_valve.open": { "x": 80, "y": 0, "w": 80, "h": 84, "ax": 36, "ay": 68, "marks": {}, "edge": false }, "drain_valve_turned.shut": { "x": 160, "y": 0, "w": 80, "h": 83, "ax": 44, "ay": 68, "marks": {}, "edge": false }, "drain_valve_turned.open": { "x": 240, "y": 0, "w": 80, "h": 83, "ax": 44, "ay": 68, "marks": {}, "edge": false }, "sluice_gate.2x1.open": { "x": 320, "y": 0, "w": 140, "h": 191, "ax": 70, "ay": 155, "marks": {}, "edge": false }, "sluice_gate.2x1.shut": { "x": 460, "y": 0, "w": 140, "h": 162, "ax": 70, "ay": 126, "marks": {}, "edge": false }, "sluice_gate.1x2.open": { "x": 0, "y": 191, "w": 140, "h": 191, "ax": 70, "ay": 155, "marks": {}, "edge": false }, "sluice_gate.1x2.shut": { "x": 140, "y": 191, "w": 140, "h": 162, "ax": 70, "ay": 126, "marks": {}, "edge": false }, "sluice_switch.up": { "x": 280, "y": 191, "w": 47, "h": 150, "ax": 3, "ay": 155, "marks": {}, "edge": false }, "sluice_switch.thrown": { "x": 327, "y": 191, "w": 47, "h": 150, "ax": 3, "ay": 155, "marks": {}, "edge": false }, "sluice_switch_turned.up": { "x": 374, "y": 191, "w": 48, "h": 144, "ax": 45, "ay": 155, "marks": {}, "edge": false }, "sluice_switch_turned.thrown": { "x": 422, "y": 191, "w": 48, "h": 144, "ax": 45, "ay": 155, "marks": {}, "edge": false }, "floor_drain": { "x": 470, "y": 191, "w": 114, "h": 63, "ax": 57, "ay": 33, "marks": {}, "edge": false }, "subway_door.2x1.locked": { "x": 584, "y": 191, "w": 139, "h": 149, "ax": 47, "ay": 125, "marks": {}, "edge": false }, "subway_door.2x1.open": { "x": 0, "y": 382, "w": 139, "h": 149, "ax": 47, "ay": 125, "marks": {}, "edge": false }, "subway_door.1x2.locked": { "x": 139, "y": 382, "w": 139, "h": 149, "ax": 92, "ay": 125, "marks": {}, "edge": false }, "subway_door.1x2.open": { "x": 278, "y": 382, "w": 139, "h": 149, "ax": 92, "ay": 125, "marks": {}, "edge": false }, "shortcut_door.2x1.far": { "x": 417, "y": 382, "w": 139, "h": 145, "ax": 47, "ay": 121, "marks": {}, "edge": false }, "shortcut_door.2x1.near": { "x": 556, "y": 382, "w": 139, "h": 145, "ax": 47, "ay": 121, "marks": {}, "edge": false }, "shortcut_door.2x1.open": { "x": 0, "y": 531, "w": 171, "h": 161, "ax": 79, "ay": 121, "marks": {}, "edge": false }, "shortcut_door.1x2.far": { "x": 171, "y": 531, "w": 139, "h": 145, "ax": 92, "ay": 121, "marks": {}, "edge": false }, "shortcut_door.1x2.near": { "x": 310, "y": 531, "w": 139, "h": 145, "ax": 92, "ay": 121, "marks": {}, "edge": false }, "shortcut_door.1x2.open": { "x": 449, "y": 531, "w": 182, "h": 161, "ax": 92, "ay": 121, "marks": {}, "edge": false }, "rubble_heap.2x1.whole": { "x": 0, "y": 692, "w": 111, "h": 94, "ax": 53, "ay": 57, "marks": {}, "edge": false }, "rubble_heap.2x1.cleared": { "x": 111, "y": 692, "w": 146, "h": 90, "ax": 76, "ay": 58, "marks": {}, "edge": false }, "rubble_heap.1x2.whole": { "x": 257, "y": 692, "w": 137, "h": 82, "ax": 66, "ay": 54, "marks": {}, "edge": false }, "rubble_heap.1x2.cleared": { "x": 394, "y": 692, "w": 146, "h": 92, "ax": 80, "ay": 56, "marks": {}, "edge": false }, "secret_door.2x1.hidden": { "x": 540, "y": 692, "w": 139, "h": 145, "ax": 47, "ay": 121, "marks": {}, "edge": false }, "secret_door.2x1.open": { "x": 0, "y": 837, "w": 139, "h": 145, "ax": 47, "ay": 121, "marks": {}, "edge": false }, "secret_door.1x2.hidden": { "x": 139, "y": 837, "w": 139, "h": 145, "ax": 92, "ay": 121, "marks": {}, "edge": false }, "secret_door.1x2.open": { "x": 278, "y": 837, "w": 139, "h": 145, "ax": 92, "ay": 121, "marks": {}, "edge": false }, "loose_slab.2x1": { "x": 417, "y": 837, "w": 162, "h": 102, "ax": 80, "ay": 60, "marks": {}, "edge": false }, "loose_slab.1x2": { "x": 0, "y": 982, "w": 163, "h": 101, "ax": 80, "ay": 60, "marks": {}, "edge": false } } }, "sewerfinds": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [130, 95], "cells": { "subway_key": { "x": 0, "y": 0, "w": 18, "h": 33, "ax": 3, "ay": 29, "marks": {}, "edge": false }, "module_canister": { "x": 18, "y": 0, "w": 28, "h": 35, "ax": 11, "ay": 28, "marks": {}, "edge": false }, "module_membranes": { "x": 46, "y": 0, "w": 23, "h": 28, "ax": 9, "ay": 22, "marks": {}, "edge": false }, "module_pump": { "x": 69, "y": 0, "w": 21, "h": 26, "ax": 8, "ay": 20, "marks": {}, "edge": false }, "battery_pack": { "x": 90, "y": 0, "w": 34, "h": 32, "ax": 15, "ay": 23, "marks": {}, "edge": false }, "energy_card.unknown": { "x": 0, "y": 35, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.fire": { "x": 26, "y": 35, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.electric": { "x": 52, "y": 35, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.ice": { "x": 78, "y": 35, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.flux": { "x": 104, "y": 35, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.core": { "x": 0, "y": 65, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.toxic": { "x": 26, "y": 65, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.blossom": { "x": 52, "y": 65, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false } } }, "tank": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [594, 398], "cells": { "reserve": { "x": 0, "y": 0, "w": 382, "h": 398, "ax": 191, "ay": 298, "marks": { "top": [191, 128] }, "edge": false }, "lab": { "x": 382, "y": 0, "w": 212, "h": 182, "ax": 104, "ay": 129, "marks": { "top": [104, 49] }, "edge": false } } }, "tech": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [958, 740], "cells": { "teleporter.s0": { "x": 0, "y": 0, "w": 90, "h": 126, "ax": 45, "ay": 102, "marks": {}, "edge": false }, "teleporter.s1": { "x": 90, "y": 0, "w": 90, "h": 126, "ax": 45, "ay": 102, "marks": {}, "edge": false }, "charger.on": { "x": 180, "y": 0, "w": 90, "h": 116, "ax": 45, "ay": 93, "marks": {}, "edge": false }, "charger.off": { "x": 270, "y": 0, "w": 90, "h": 116, "ax": 45, "ay": 93, "marks": {}, "edge": false }, "relay.on": { "x": 360, "y": 0, "w": 89, "h": 133, "ax": 46, "ay": 111, "marks": {}, "edge": false }, "relay.off": { "x": 449, "y": 0, "w": 95, "h": 133, "ax": 52, "ay": 111, "marks": {}, "edge": false }, "mech_bay": { "x": 544, "y": 0, "w": 236, "h": 258, "ax": 118, "ay": 198, "marks": {}, "edge": false }, "locker.1x1.s0": { "x": 780, "y": 0, "w": 88, "h": 123, "ax": 44, "ay": 101, "marks": {}, "edge": false }, "locker.1x1.s1": { "x": 868, "y": 0, "w": 90, "h": 125, "ax": 45, "ay": 102, "marks": {}, "edge": false }, "locker.4x1": { "x": 0, "y": 258, "w": 274, "h": 216, "ax": 137, "ay": 147, "marks": {}, "edge": false }, "cabinet.1x1": { "x": 274, "y": 258, "w": 96, "h": 102, "ax": 48, "ay": 77, "marks": {}, "edge": false }, "cabinet.1x2": { "x": 370, "y": 258, "w": 170, "h": 170, "ax": 85, "ay": 127, "marks": {}, "edge": false }, "display_case.s0": { "x": 540, "y": 258, "w": 96, "h": 129, "ax": 48, "ay": 104, "marks": {}, "edge": false }, "display_case.s1": { "x": 636, "y": 258, "w": 96, "h": 129, "ax": 48, "ay": 104, "marks": {}, "edge": false }, "display_case.s2": { "x": 732, "y": 258, "w": 96, "h": 129, "ax": 48, "ay": 104, "marks": {}, "edge": false }, "telescope": { "x": 828, "y": 258, "w": 84, "h": 111, "ax": 38, "ay": 91, "marks": {}, "edge": false }, "junction.2x2.off": { "x": 0, "y": 474, "w": 210, "h": 266, "ax": 93, "ay": 208, "marks": { "lamp": [139.2, 123.6], "slot": [85.4, 169.8] }, "edge": false }, "junction.2x2.on": { "x": 210, "y": 474, "w": 210, "h": 266, "ax": 93, "ay": 208, "marks": { "lamp": [139.2, 123.6], "slot": [85.4, 169.8] }, "edge": false } } }, "truck": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [962, 588], "cells": { "truck": { "x": 0, "y": 0, "w": 962, "h": 588, "ax": 481, "ay": 347, "marks": {}, "edge": false } } }, "whiteboard": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [206, 132], "cells": { "whiteboard_stand": { "x": 0, "y": 0, "w": 206, "h": 132, "ax": 103, "ay": 102, "marks": { "top": [103, 14] }, "edge": false } } } };
 ;
 /* js/propsprites.js */
-const PS = { dark: "#060b16", aimSteps: 16 };
+const PS = { dark: "#060b16" };
 const _psImgs = {};
 function _psImg(fam) {
     if (_psImgs[fam] !== undefined) {
@@ -47607,7 +46980,7 @@ const PS_FAMILY = {
     teleporter: "tech", charger: "tech", relay: "tech", mech_bay: "tech", locker: "tech", cabinet: "tech", display_case: "tech", telescope: "tech", junction: "tech",
     crate: "cargo", crate_stack: "cargo", barrel: "cargo", floodlight: "cargo", barrier: "cargo", pallet_rack: "cargo",
     hexcrate: "hexcargo", hexcrate_stack: "hexcargo", hexbarrel: "hexcargo", hexbarrier: "hexcargo",
-    freezer_bank: "cold", toppled_rack: "cold", plant: "plant", sentry: "sentry", semi_truck: "truck", liquid_reserve: "tank", tank: "tank", bridge: "bridge",
+    freezer_bank: "cold", toppled_rack: "cold", plant: "plant", semi_truck: "truck", liquid_reserve: "tank", tank: "tank", bridge: "bridge",
     hazard_explosive: "hazard", hazard_corrosive: "hazard", chest: "chest",
     healbay: "healbay",
     holding_tank: "holdtank", whiteboard_stand: "whiteboard",
@@ -47732,27 +47105,6 @@ function facilitySpriteDraw(it, whole) {
     if (k === "plant") {
         const dead = seed % 3 === 0;
         return !!_psBlit("plant", dead ? "d" + (seed % 2) : "p" + (seed % 4), it.x, it.y);
-    }
-    if (k === "sentry") {
-        const on = typeof sentryOn === "function" ? sentryOn(it) : (typeof facilityFeedOn === "function" && facilityFeedOn(it.id)), step = ((Math.round((it.aim || 0) / (Math.PI * 2 / PS.aimSteps)) % PS.aimSteps) + PS.aimSteps) % PS.aimSteps;
-        const r = _psBlit("sentry", "a" + String(step).padStart(2, "0"), it.x, it.y);
-        if (!r)
-            return false;
-        const c = r[2], lamp = c.marks && c.marks.lamp, mz = c.marks && c.marks.muzzle;
-        if (lamp) {
-            const lx = r[0] + lamp[0], ly = r[1] + lamp[1];
-            ctx.fillStyle = on ? "#31e8ff" : ((Math.floor(f / 30) + seed) % 3 ? "#3a1410" : "#ff4a3a");
-            ctx.beginPath();
-            ctx.arc(lx, ly, 3.2, 0, 6.2832);
-            ctx.fill();
-            if (on && typeof _fpGlow === "function")
-                _fpGlow(lx, ly, 22, "#31e8ff", 0.16);
-        }
-        if (mz && it.flash > 0 && typeof _fpGlow === "function")
-            _fpGlow(r[0] + mz[0], r[1] + mz[1], 28, "#7ff2ff", 0.8);
-        if (typeof drawSentryWear === "function")
-            drawSentryWear(it, r[0] + (lamp ? lamp[0] : 0), r[1] + (lamp ? lamp[1] : 0));
-        return true;
     }
     if (!S)
         return false;
@@ -49772,43 +49124,6 @@ function _fpStylePropMore(it) {
             const g = P(x, y, 60);
             _fpGlow(g[0], g[1], 44, "#43e0a8", 0.26 + 0.08 * Math.sin(f * 0.06));
         }
-    }
-    else if (k === "sentry") {
-        const on = typeof sentryOn === "function" ? sentryOn(it) : (typeof facilityFeedOn === "function" && facilityFeedOn(it.id)), ang = it.aim || 0, c0 = P(x, y, 0), c1 = P(x, y, 30), hd = P(x, y, 40);
-        _fpStyleCyl(x, y, 0.3, 0, 8, A.tealDark, A.teal, A.tealLit, 3);
-        ctx.strokeStyle = A.ink;
-        ctx.lineWidth = 8;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(c0[0], c0[1] - 6);
-        ctx.lineTo(c1[0], c1[1]);
-        ctx.stroke();
-        ctx.strokeStyle = A.tealLit;
-        ctx.lineWidth = 4;
-        ctx.stroke();
-        const bx = P(x + Math.cos(ang) * 0.62, y + Math.sin(ang) * 0.62, 40);
-        ctx.strokeStyle = A.ink;
-        ctx.lineWidth = 8;
-        ctx.beginPath();
-        ctx.moveTo(hd[0], hd[1]);
-        ctx.lineTo(bx[0], bx[1]);
-        ctx.stroke();
-        ctx.strokeStyle = A.caseLit;
-        ctx.lineWidth = 3.5;
-        ctx.stroke();
-        ctx.lineCap = "butt";
-        _fpBlob(hd[0], hd[1] - 2, 13, 11, A.caseLit, 3);
-        ctx.fillStyle = on ? "#31e8ff" : ((Math.floor(f / 30) + seed) % 3 ? "#3a1410" : "#ff4a3a");
-        ctx.beginPath();
-        ctx.arc(hd[0] - 3, hd[1] - 4, 3, 0, 6.2832);
-        ctx.fill();
-        if (it.flash > 0) {
-            _fpGlow(bx[0], bx[1], 28, "#7ff2ff", 0.8);
-        }
-        else if (on)
-            _fpGlow(hd[0], hd[1], 22, "#31e8ff", 0.14);
-        if (typeof drawSentryWear === "function")
-            drawSentryWear(it, hd[0], hd[1] - 4);
     }
     else if (k === "charger") {
         const on = typeof facilityFeedOn === "function" && facilityFeedOn(it.id);
@@ -52233,7 +51548,7 @@ function facilityNetTap(tx, ty) {
 /* js/crystalpower.js */
 const CRYSTAL_POWER = {
     reserve: 0.10,
-    cost: { shot: 0.001, follower: 0.03, player: 0.05 },
+    cost: { follower: 0.03, player: 0.05 },
     refill: { fullFrames: 18000, idleAfter: 180 },
     charge: { price: 50, amount: 0.75 },
     fallen: [0.05, 0.10],
@@ -52242,10 +51557,6 @@ let _crystalDrawnAt = -1e9;
 CRYSTAL_POWER.sliver = 0.01;
 function crystalNoEnd() { return typeof decksInGame === "function" && decksInGame(); }
 function crystalSafe() { return crystalNoEnd(); }
-CRYSTAL_POWER.clear = 8;
-function crystalFightNear() {
-    return typeof alertActive !== "undefined" && !!alertActive;
-}
 function crystalFloor() { return crystalNoEnd() && typeof crystal !== "undefined" && crystal && crystal.maxHealth ? crystal.maxHealth * CRYSTAL_POWER.sliver : 0; }
 function _cpFrame() { return typeof frame !== "undefined" ? frame : 0; }
 function _cpSay(text, col) { if (typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas)
@@ -52269,8 +51580,6 @@ function crystalFallenCost(rec) {
 }
 function crystalRefillTick() {
     if (typeof crystal === "undefined" || !crystal || !crystal.maxHealth || crystal.health <= 0 || crystal.health >= crystal.maxHealth)
-        return;
-    if (typeof alertActive !== "undefined" && alertActive)
         return;
     const r = typeof cardBattleClock === "function" ? cardBattleClock() : 1;
     if (_cpFrame() - _crystalDrawnAt < CRYSTAL_POWER.refill.idleAfter) {
@@ -52304,106 +51613,27 @@ function crystalBuyCharge() {
         elementEffects.push({ type: "impact", x: crystal.x, y: crystal.y, color: "#9fe8ff", radius: 2.2, life: 40 });
     return { ok: true };
 }
-;
-/* js/sentries.js */
-const SENTRY = { hp: 500, repair: 600 };
-function _snFrame() { return typeof frame !== "undefined" ? frame : 0; }
-function _snSay(text, col) { if (typeof floatingTexts !== "undefined" && typeof canvas !== "undefined" && canvas)
-    floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80, text, color: col || "#ff2200", life: 180, vy: -0.25, size: 16 }); }
-function sentryItems() { return (typeof _fp !== "undefined" && _fp && _fp.items || []).filter(i => i.fp === "prop" && i.kind === "sentry"); }
-function sentryName(it) { const r = it && typeof FP_ROOM_TAG !== "undefined" ? FP_ROOM_TAG[it.room] : null; return ((r || "THE") + " TURRET").toUpperCase(); }
-function sentriesStart() { for (const it of sentryItems()) {
-    it.sentry = true;
-    it.maxHp = SENTRY.hp;
-    it.hp = SENTRY.hp;
-    it.broken = false;
-} if (typeof _fp !== "undefined" && _fp && _fp.stations)
-    _fp.stations = _fp.stations.filter(s => s.kind !== "sentry_repair"); if (typeof _fp !== "undefined" && _fp && _fp.items)
-    _fp.items = _fp.items.filter(i => !(i.fp === "station" && i.kind === "sentry_repair")); }
-function sentryOn(it) { if (!it || it.broken)
-    return false; return typeof crystalPowerOn === "function" && crystalPowerOn() ? crystalCanDraw() : true; }
-function sentryDamage(it, n, by) {
-    if (!it || it.broken || !(n > 0))
-        return false;
-    if (!Number.isFinite(it.hp)) {
-        it.maxHp = SENTRY.hp;
-        it.hp = SENTRY.hp;
-    }
-    it.hp = Math.max(0, it.hp - n);
-    it.hitAt = _snFrame();
-    if (it.hp <= 0)
-        sentryBreak(it);
-    return true;
-}
-function _sentryStationId(it) { return "st_repair_" + it.id; }
-function sentryBreak(it, quiet) {
-    it.broken = true;
-    it.hp = 0;
-    if (typeof _fp === "undefined" || !_fp || !_fp.stations)
+function showGameOver(why) {
+    gameState.running = false;
+    if (typeof document === "undefined")
         return;
-    const id = _sentryStationId(it);
-    if (_fp.stations.some(s => s.id === id))
+    const overlay = document.getElementById("overlay");
+    if (!overlay)
         return;
-    const bb = [it.x - 0.6, it.y - 0.6, it.x + 0.6, it.y + 0.6], st = { id, kind: "sentry_repair", room: it.room, prop: it.id, bb, x: it.x, y: it.y, sentry: it.id };
-    _fp.stations.push(st);
-    _fp.items.push({ type: "fp", fp: "station", id, kind: "sentry_repair", room: it.room, bb: bb.slice(), x: it.x, y: it.y, depth: bb[2] + bb[3] - 0.45, base: it.base || 0, seed: 1 });
-    if (!quiet) {
-        _snSay("◈ " + sentryName(it) + " IS WRECKED — STAND BY IT TO REPAIR IT", "#ffb347");
-        if (typeof elementEffects !== "undefined")
-            elementEffects.push({ type: "impact", x: it.x, y: it.y, color: "#ffb347", radius: 1.6, life: 36 });
-    }
-}
-function sentryRepairCan(s) { const it = s && sentryItems().find(i => i.id === s.sentry); return it && it.broken ? { ok: true } : { ok: false, why: "THE TURRET IS WHOLE" }; }
-function sentryRepairDone(s) {
-    const it = s && sentryItems().find(i => i.id === s.sentry);
-    if (!it)
-        return { ok: false, why: "NO TURRET HERE" };
-    it.broken = false;
-    it.hp = it.maxHp || SENTRY.hp;
-    it.cd = 0;
-    _fp.stations = _fp.stations.filter(q => q.id !== s.id);
-    _fp.items = _fp.items.filter(i => !(i.fp === "station" && i.id === s.id));
-    return { ok: true, msg: sentryName(it) + " IS REPAIRED" };
-}
-function sentrySnapshot() { const o = {}; for (const it of sentryItems())
-    if (Number.isFinite(it.hp) && it.hp < (it.maxHp || SENTRY.hp))
-        o[it.id] = Math.max(0, Math.round(it.hp)); return o; }
-function sentryApply(d) {
-    sentriesStart();
-    if (!d || typeof d !== "object")
-        return;
-    for (const it of sentryItems())
-        if (Number.isFinite(d[it.id])) {
-            it.hp = Math.max(0, Math.min(it.maxHp, d[it.id]));
-            if (it.hp <= 0)
-                sentryBreak(it, true);
-        }
-}
-function drawSentryWear(it, hx, hy) {
-    if (!it || typeof ctx === "undefined" || !Number.isFinite(it.hp))
-        return;
-    const max = it.maxHp || SENTRY.hp, f = _snFrame();
-    if (it.broken) {
-        for (let i = 0; i < 3; i++) {
-            const t = ((f * 0.6 + i * 37) % 90) / 90, x = hx + Math.sin((f + i * 50) * 0.03) * 5 + (i - 1) * 4, y = hy - 6 - t * 26;
-            ctx.fillStyle = "rgba(40,40,46," + (0.42 * (1 - t)).toFixed(3) + ")";
-            ctx.beginPath();
-            ctx.arc(x, y, 4 + t * 7, 0, 6.2832);
-            ctx.fill();
-        }
-        if ((f + (it.x | 0) * 7) % 47 < 3) {
-            ctx.fillStyle = "#ffd36b";
-            ctx.fillRect(hx - 1 + ((f * 13) % 9) - 4, hy - 2 - ((f * 7) % 6), 2, 2);
-        }
-        return;
-    }
-    if (it.hp >= max)
-        return;
-    const w = 30, h = 4, k = Math.max(0, Math.min(1, it.hp / max)), x = hx - w / 2, y = hy - 20;
-    ctx.fillStyle = "rgba(6,8,14,0.8)";
-    ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
-    ctx.fillStyle = k > 0.5 ? "#5fe0c8" : k > 0.25 ? "#ffd34d" : "#ff6a4a";
-    ctx.fillRect(x, y, w * k, h);
+    const set = (id, v) => { const e = document.getElementById(id); if (e)
+        e.textContent = v; };
+    set("ovr-title", why ? "THE CRYSTAL IS SPENT" : "CRYSTAL DESTROYED");
+    const t = document.getElementById("ovr-title");
+    if (t)
+        t.style.color = "#f22";
+    set("ovr-sub", why ? String(why).charAt(0) + String(why).slice(1).toLowerCase() + "." : "The facility has gone dark.");
+    set("ovr-shards", String(shardCount));
+    set("ovr-btn", "NEW GAME");
+    const b = document.getElementById("ovr-btn");
+    if (b)
+        b.onclick = () => { if (typeof facilityNewGame === "function")
+            facilityNewGame(); };
+    overlay.classList.add("active");
 }
 ;
 /* js/breeding.js */
@@ -58086,10 +57316,6 @@ function fluxKept() {
     for (const it of ((_fp && _fp.items) || []))
         if (it.fp === "pickup" && !it.taken)
             put(it.x, it.y, "NOT ON AN ITEM");
-    if (typeof fallenBodies !== "undefined")
-        for (const b of fallenBodies)
-            if (b)
-                put(b.x, b.y, "NOT ON A BODY OR A CAPSULE");
     if (typeof crystal !== "undefined" && crystal)
         for (let dx = -1; dx <= 1; dx++)
             for (let dy = -1; dy <= 1; dy++)
@@ -58743,6 +57969,8 @@ const TEST_CHAMBER = {
     stock: 9,
     roles: ["brawler", "sniper", "camper"],
     squad: [{ element: "electric", role: "brawler", evolved: false, level: null, cards: 3 }, { element: "core", role: "sniper", evolved: false, level: null, cards: 3 }, { element: "fire", role: "camper", evolved: false, level: null, cards: 3 }],
+    foesMax: 3, foes: [8, 3],
+    enemies: [{ form: "quillstone", level: null }, { form: "", level: null }, { form: "", level: null }],
 };
 let _tcSearch = null, _tcFlag = false;
 function testChamberRefresh() {
@@ -58929,6 +58157,83 @@ function testChamberSquadSet(list) {
     }
     return out;
 }
+function testChamberForms() {
+    if (typeof EVOLUTIONS === "undefined")
+        return [];
+    const order = typeof ELEMENTS !== "undefined" ? ELEMENTS.map(e => e.id) : [];
+    return Object.values(EVOLUTIONS).filter(d => d && !d.legacy && d.role && d.element).sort((a, b) => (order.indexOf(a.element) - order.indexOf(b.element)) || String(a.name).localeCompare(String(b.name))).map(d => d.id);
+}
+function testChamberEnemies() { return typeof actors === "undefined" ? [] : actors.filter(a => a && a.testChamberFoe && !a.dead); }
+function _tcSpots(F, n) {
+    const at = testChamberTile(F, TEST_CHAMBER.foes), out = [];
+    if (!at || typeof _fp === "undefined" || !_fp.cellsP || typeof facilityRoomAt !== "function")
+        return out;
+    const cells = [];
+    for (const kv of _fp.cellsP) {
+        const c = kv[1], r = facilityRoomAt(c[0], c[1], F);
+        if (r && r.id === TEST_CHAMBER.room)
+            cells.push(c);
+    }
+    cells.sort((p, q) => Math.hypot(p[0] - at[0], p[1] - at[1]) - Math.hypot(q[0] - at[0], q[1] - at[1]));
+    const busy = [[player.x, player.y, 3]].concat(actors.filter(a => a && !a.dead && a !== player && Number.isFinite(a.x)).map(a => [a.x, a.y, 1.2]));
+    for (const c of cells) {
+        if (out.length >= n)
+            break;
+        if (busy.every(b => Math.hypot(b[0] - c[0], b[1] - c[1]) >= b[2])) {
+            out.push(c);
+            busy.push([c[0], c[1], 1.2]);
+        }
+    }
+    return out;
+}
+function testChamberClear() {
+    if (!testChamberOn() || typeof actors === "undefined")
+        return 0;
+    if (typeof cardBattleActive === "function" && cardBattleActive() && typeof cardBattleEnd === "function") {
+        try {
+            cardBattleEnd();
+        }
+        catch (e) { }
+    }
+    const gone = testChamberEnemies();
+    for (const a of gone) {
+        a.dead = true;
+        a.deathProcessed = true;
+        a._xpGiven = true;
+        a.progressCounted = true;
+    }
+    actors = actors.filter(a => gone.indexOf(a) < 0);
+    for (const a of actors)
+        if (a && gone.indexOf(a.currentTarget) >= 0)
+            a.currentTarget = null;
+    return gone.length;
+}
+function testChamberEnemySet(list) {
+    const F = _tcF();
+    if (!testChamberOn() || !F || typeof circuitRival !== "function")
+        return [];
+    testChamberClear();
+    TEST_CHAMBER.enemies = (list || []).slice(0, TEST_CHAMBER.foesMax).map(e => ({ form: e && typeof e.form === "string" ? e.form : "", level: e ? e.level : null }));
+    const forms = testChamberForms(), want = TEST_CHAMBER.enemies.filter(e => forms.indexOf(e.form) >= 0), spots = _tcSpots(F, want.length), out = [];
+    want.forEach((e, i) => {
+        const at = spots[i];
+        if (!at)
+            return;
+        const f = circuitRival(e.form, _tcLevel(e.level, testChamberFollowerLevel()), at);
+        if (!f)
+            return;
+        if (_tcUnfound(f.element)) {
+            f.testChamber = true;
+            f.energy = (f.energy || [null, null, null]).map(() => f.element);
+        }
+        const dx = player.x - f.x, dy = player.y - f.y, L = Math.hypot(dx, dy) || 1;
+        f.dirX = dx / L;
+        f.dirY = dy / L;
+        f.testChamberFoe = true;
+        out.push(f);
+    });
+    return out;
+}
 function testChamberClass(id) {
     if (!testChamberOn() || typeof classSet !== "function" || typeof CLASSES === "undefined" || !CLASSES[id])
         return false;
@@ -58966,6 +58271,14 @@ function _tcSquadRow(i, s) {
         '<span class="tc-l">CARDS</span><select data-k="cards">' + [0, 1, 2, 3].map(n => _tcOpt(n, n, (Number.isFinite(s.cards) ? s.cards : 3) === n)).join("") + "</select>" +
         '<span class="tc-form"></span></div>';
 }
+function _tcFormLabel(id) { const d = typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[id] : null; if (!d)
+    return String(id).toUpperCase(); const e = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === d.element) : null; return d.name + " · " + ((e && e.label) || String(d.element).toUpperCase()) + " " + _tcRoleLabel(d.role === "hybrid" ? "brawler" : d.role); }
+function _tcEnemyRow(i, e) {
+    const lv = e.level === null || e.level === undefined ? testChamberFollowerLevel() : e.level;
+    return '<div class="tc-row" data-enemy="' + i + '"><span class="tc-n">' + (i + 1) + "</span>" +
+        '<select data-k="form">' + _tcOpt("", "NOBODY", !e.form) + testChamberForms().map(id => _tcOpt(id, _tcFormLabel(id), e.form === id)).join("") + "</select>" +
+        '<span class="tc-l">LV</span><button data-step="-1">−</button><input type="number" data-k="level" min="1" max="' + (typeof LEVEL_CAP !== "undefined" ? LEVEL_CAP : 100) + '" value="' + lv + '"><button data-step="1">+</button></div>';
+}
 function _tcHtml() {
     return '<button class="tc-x" data-act="close">CLOSE</button><h2>TEST CHAMBER</h2><p>Nothing here is saved, and your own saved game is not touched. NEW GAME starts the chamber again.</p>' +
         "<h3>THE SQUAD</h3><p>Up to three. An unevolved follower's element is its energy card; with one, it evolves by itself at level " + (typeof EVOLVE_LEVEL !== "undefined" ? EVOLVE_LEVEL : 8) + ". CARDS: an evolved follower's energy cards of its own element (1 its second attack, 2 its extra attack, 3 its Ultimate).</p>" +
@@ -58973,6 +58286,9 @@ function _tcHtml() {
         '<div class="tc-row"><button class="go" data-act="squad">MAKE THIS SQUAD</button><span class="tc-say" data-say="squad"></span></div>' +
         "<h3>YOUR CLASS</h3>" + '<div class="tc-row" data-classes>' + (typeof CLASSES !== "undefined" ? Object.keys(CLASSES).map(k => '<button data-class="' + k + '">' + (typeof className === "function" ? className(k) : k) + "</button>").join("") : "") + "</div>" +
         "<p>Its own gear is still fetched where the game hands it out (the Gambler's gun at the Armory's locker, a serum at the hood): up the chamber's stairs.</p>" +
+        "<h3>ENEMIES</h3><p>A robot's side: up to " + TEST_CHAMBER.foesMax + " follower forms at the level you pick, sent out at the far end as a Circuit robot sends its own. They stand until you tap one, or its card, and the battle is with all of them.</p>" +
+        TEST_CHAMBER.enemies.concat([{ form: "", level: null }, { form: "", level: null }, { form: "", level: null }]).slice(0, TEST_CHAMBER.foesMax).map((e, i) => _tcEnemyRow(i, e)).join("") +
+        '<div class="tc-row"><button class="go" data-act="enemies">SEND THEM OUT</button><button class="warn" data-act="clear">CLEAR ENEMIES</button><span class="tc-say" data-say="enemies"></span></div>' +
         "<h3>ENERGY CARDS</h3><p>" + TEST_CHAMBER.stock + " of every element are in your stock: put them in a follower's slots on the roster, as any card.</p>" +
         '<div class="tc-row"><button class="go" data-act="energy">FILL THE STOCK AGAIN</button><span class="tc-say" data-say="energy"></span></div>';
 }
@@ -59017,6 +58333,14 @@ function _tcClick(ev) {
         const made = testChamberSquadSet(list);
         _tcSay("squad", made.length + " MADE: " + made.map(f => (f.evolved && typeof EVOLUTIONS !== "undefined" && EVOLUTIONS[f.evolved] ? EVOLUTIONS[f.evolved].name : "UNEVOLVED") + " LV " + f.level).join(", "));
     }
+    else if (t.dataset.act === "enemies") {
+        const list = [];
+        P.querySelectorAll("[data-enemy]").forEach(row => { const e = _tcRead(row); list.push({ form: e.form, level: _tcLevel(e.level, testChamberFollowerLevel()) }); });
+        const made = testChamberEnemySet(list);
+        _tcSay("enemies", made.length ? made.length + " SENT OUT: " + made.map(f => EVOLUTIONS[f.evolved].name + " " + f.level).join(", ") : "NOBODY SENT OUT");
+    }
+    else if (t.dataset.act === "clear")
+        _tcSay("enemies", testChamberClear() + " CLEARED");
     else if (t.dataset.act === "energy")
         _tcSay("energy", testChamberEnergy() + " ELEMENTS FILLED TO " + TEST_CHAMBER.stock);
     _tcSync();
@@ -61305,8 +60629,7 @@ function gunTargetAt(ex, ey) {
     return null;
 }
 function gunLock(enemy) { playerLockTarget = _gunLive(enemy) ? enemy : null; }
-function gunStow() { playerLockTarget = null; gunHold = null; if (typeof mutatorCancel === "function")
-    mutatorCancel(); }
+function gunStow() { playerLockTarget = null; gunHold = null; }
 function gunPress(ex, ey) {
     if (!playerAttackMode)
         return false;
@@ -62157,7 +61480,7 @@ function mixToolRetreat() {
 }
 function mixToolFocus(c) {
     battleFocus = c === "any" || battleFocus === c || BATTLE_FOCUS_CLASSES.indexOf(c) < 0 ? null : c;
-    mixToolSay(battleFocus ? "FOCUS: " + battleFocus.toUpperCase() + "S" : "TARGET: WHOEVER IS NEAREST", battleFocus ? "#ff8a5c" : "#8aa0c8");
+    mixToolSay(battleFocus ? "FOCUS: " + (typeof roleLabel === "function" ? roleLabel(battleFocus) : battleFocus.toUpperCase()) + "S" : "TARGET: WHOEVER IS NEAREST", battleFocus ? "#ff8a5c" : "#8aa0c8");
     mixToolRender(true);
     return battleFocus;
 }
@@ -62918,8 +62241,6 @@ const handleInput = (ex, ey) => {
         crystalMenuOpen = true;
         return;
     }
-    if (typeof specimenTap === "function" && specimenTap(ex, ey))
-        return;
     if (typeof sqTap === "function" && sqTap(ex, ey))
         return;
     if (typeof facilityStationTap === "function" && facilityStationTap(ex, ey))
@@ -62963,8 +62284,6 @@ const handleInput = (ex, ey) => {
             facilityTapRefused(ex, ey);
         return;
     }
-    if (typeof mutatorCancel === "function")
-        mutatorCancel();
     const _hx = typeof hexWalkOn === "function" && hexWalkOn() && typeof cardHexStand === "function" ? cardHexStand(_wx, _wy, 1.2) : null;
     if (_hx)
         facilityWalkTo(_hx[0], _hx[1], true);
@@ -63024,11 +62343,9 @@ function handleLongHold(ex, ey) {
     commandTarget = (t && !t.type.includes("wall")) ? t : null;
     const _eD = enemyPickDistance(ex, ey);
     const _fD = followerPickDistance(ex, ey);
-    const _bp = typeof fallenBodyAtScreen === "function" ? fallenBodyAtScreen(ex, ey) : null;
-    commandBodyTarget = _bp && _bp.d < _eD && _bp.d < _fD ? _bp.body : null;
-    const _rp = !commandBodyTarget && typeof techRubbleAtScreen === "function" ? techRubbleAtScreen(ex, ey) : null;
+    const _rp = typeof techRubbleAtScreen === "function" ? techRubbleAtScreen(ex, ey) : null;
     commandTechTarget = _rp && _rp.d < _eD && _rp.d < _fD ? _rp.r : null;
-    if (commandBodyTarget || commandTechTarget) {
+    if (commandTechTarget) {
         commandFollowerTarget = null;
         commandEnemyTarget = null;
     }
@@ -63265,18 +62582,6 @@ canvas.addEventListener('pointerup', e => {
             const relAngle = Math.atan2(relY, relX);
             const _ringReach = 250 * (typeof _radialK === "function" ? _radialK() : 1);
             if (relDist > 18 && relDist <= _ringReach) {
-                if (commandBodyTarget) {
-                    const _ring = typeof mutatorBodyRing === "function" ? mutatorBodyRing(commandBodyTarget) : { up: true, right: null };
-                    if (relAngle < -Math.PI / 4 && relAngle > -3 * Math.PI / 4 && _ring.up)
-                        selectedRadialAction = "salvage_body";
-                    else if (relAngle > -Math.PI / 4 && relAngle < Math.PI / 4 && _ring.right)
-                        selectedRadialAction = _ring.right.act;
-                    commandPendingTap = false;
-                    executeCommand();
-                    commandTarget = null;
-                    isPressing = false;
-                    return;
-                }
                 if (commandTechTarget) {
                     const _ring = typeof techRingFor === "function" ? techRingFor(commandTechTarget) : null;
                     if (relAngle < -Math.PI / 4 && relAngle > -3 * Math.PI / 4 && _ring && _ring.up)
@@ -64373,10 +63678,6 @@ function render() {
         player.attackCooldown--;
     if (typeof gunTick === "function")
         gunTick();
-    if (typeof mutatorBodiesTick === "function")
-        mutatorBodiesTick();
-    if (typeof specimenTick === "function")
-        specimenTick();
     if (typeof techAbilityTick === "function")
         techAbilityTick();
     if (typeof serumTick === "function")
@@ -64391,12 +63692,6 @@ function render() {
     }
     if (typeof coreTick === "function")
         coreTick();
-    const _alarmOn = !!alertActive;
-    if (_alarmOn !== _lastAlarmOn) {
-        _lastAlarmOn = _alarmOn;
-        if (document.body && document.body.classList)
-            document.body.classList.toggle("alarm-on", _alarmOn);
-    }
     const _panelOpen = !!(settingsPanelOpen || infoPanelOpen || (typeof invPanelOpen !== "undefined" && invPanelOpen) || (typeof armoryPanelOpen !== "undefined" && armoryPanelOpen) || (typeof classPickerOpen !== "undefined" && classPickerOpen) || (typeof questBoxOpen !== "undefined" && questBoxOpen));
     if (document.body && document.body.classList && document.body.classList.contains("info-open") !== !!infoPanelOpen)
         document.body.classList.toggle("info-open", !!infoPanelOpen);
@@ -64427,11 +63722,6 @@ function render() {
     }
     if (typeof crystalRefillTick === "function")
         crystalRefillTick();
-    if (alertActive) {
-        alertTimer--;
-        if (alertTimer <= 0)
-            clearAlarm();
-    }
     clearFrame();
     if (typeof view3dWorldBegin === "function")
         view3dWorldBegin();
@@ -64539,8 +63829,6 @@ function render() {
     if (!_simGhost)
         actors.forEach(a => { if (!a._swallowedBy && visibleForDraw(a.x, a.y) && (typeof facilityShowsActor !== "function" || facilityShowsActor(a)))
             drawList.push({ type: 'npc', x: a.x, y: a.y, actor: a }); });
-    if (!_simGhost && typeof fallenBodiesDrawItems === "function")
-        fallenBodiesDrawItems(drawList);
     if (!_simGhost && typeof rotSpikeDrawItems === "function")
         rotSpikeDrawItems(drawList);
     if (!_simGhost && typeof techDrawItems === "function")
@@ -64604,10 +63892,6 @@ function render() {
             else if (obj.type === 'tech') {
                 if (typeof techDrawItem === "function")
                     techDrawItem(obj, px, py);
-            }
-            else if (obj.type === 'body') {
-                if (typeof drawFallenBody === "function")
-                    drawFallenBody(obj.body, px, py);
             }
             else if (obj.type === 'crystal') {
                 const hpR = Math.max(0, Math.min(1, crystal.health / crystal.maxHealth));
@@ -64801,7 +64085,7 @@ function render() {
             entry.timer = 0;
         }
         else if (entry.rtHold) {
-            if ((typeof cardBattleActive === "function" && cardBattleActive()) || (typeof crystalFightNear === "function" && crystalFightNear()))
+            if (typeof cardBattleActive === "function" && cardBattleActive())
                 continue;
             entry.rtHold = false;
             entry.cbBack = true;
@@ -64842,6 +64126,8 @@ function render() {
                 };
                 if (typeof bondRestoreFields === "function")
                     bondRestoreFields(npc, { uid: entry.uid, partnerUid: entry.partnerUid });
+                if (typeof entry.nick === "string" && typeof unitSetNick === "function")
+                    unitSetNick(npc, entry.nick);
                 if (entry.playStyle)
                     npc.playStyle = entry.playStyle;
                 if (entry.move)
@@ -64991,8 +64277,6 @@ function render() {
         drawPlayerCombatFx();
     if (typeof drawTechnoFx === "function")
         drawTechnoFx();
-    if (typeof drawSpecimenOverlay === "function")
-        drawSpecimenOverlay();
     if (typeof drawSerumOverlay === "function")
         drawSerumOverlay();
     if (typeof drawPotionOverlay === "function")
@@ -65570,7 +64854,6 @@ function _v3takePress() {
         selectedRadialAction = null;
         commandEnemyTarget = null;
         commandFollowerTarget = null;
-        commandBodyTarget = null;
         if (typeof commandTechTarget !== "undefined")
             commandTechTarget = null;
     }

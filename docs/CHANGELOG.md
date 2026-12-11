@@ -4,6 +4,25 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-11
 
+### Build (unstamped) · branch `claude/start-game-project-HSh7Z` (over main's `jw`) · THE REMOVAL'S QUESTIONS ANSWERED: NO TURRETS, NO ALARMS, NO SPECIMENS; ROBOTS' FORMS IN THE TEST CHAMBER AND THE MARKET
+- **The ask** (the owner, 2026-12-11): answers to the nine questions `jw` left (`OPEN-QUESTIONS.md`, each with the owner's words; `DECISION-LOG.md`).
+- **Shards and cards come from Circuit wins only:** a robot's forms give XP and nothing else (no drop code was left to remove); a first win still pays its pack and ward (checked).
+- **DEFEND THE CRYSTAL cut** from the old tutorial (seven steps now): its reward, 400 XP to each follower, is paid as POST YOUR FOLLOWERS is done; a game saved at it loads at EVOLVE A FOLLOWER, the reward paid then, once. The closing line reads "YOU RESTORED POWER AND RAISED AN ARMY" (*the agent's, provisional*).
+- **Removed:**
+  - the Specimens (`js/specimen.js`; the bodies, PRESERVE, the SPECIMEN CAPSULE item, the Resurrection Zone);
+  - the Mutator's level and the serum hood's CRAFT (`js/mutator.js` deleted): the hood makes 1 serum a round, its old level-1 yield;
+  - the cards SPARK GENETICIST, SPLICER and CORE SHAPER: a copy held (the collection, a run's hand or found cards) is paid back at its sale value, 35 shards, once;
+  - the turrets (`js/sentries.js`, the old floor's two, their repair, sheet and model) and the alarms (`js/alarm.js`, the triangle; `showGameOver` moved to `js/crystalpower.js`).
+  Old saves holding any of these load without them.
+- **The test chamber's ENEMIES** are a robot's forms: three places (*the agent's, provisional*), any form and level, made by the Circuit's `circuitRival`; SEND THEM OUT and CLEAR.
+- **The card market rates by form:** the other side is its forms (`form:<id>`) and its robot (*the robot kept, the agent's, provisional*); no `wild:` players (an old save's read past).
+- **Robots' forms:** FOCUS picks by their class; ROTTEN DECOY draws them (it did; checked); ABSOLUTE ZERO and CONSUME draw them in 3D as they are pulled in.
+- **A follower's name is saved**, and comes back from a fall.
+- **Checked:** a real robot's form strikes only in its own turn of a card battle; `jw`'s "real-time hit" was the enemy's own turn. Nothing to fix.
+- **Open** (`OPEN-QUESTIONS.md`): FORGEMASTER has nothing now (its kit was the turrets'); whether a Circuit win pays shards of its own; the in-game index's stale "HOW A GAME GOES"; the Mutator's class words naming DNA.
+- **Verified:** new checks in `tests/nobugs.js`, `tests/circuit.js`, `tests/testchamber.js`, `tests/crystalpower.js`, `tests/serum.js`, `tests/redeem.js`, `tests/mixtool.js`, `tests/cardmarket.js`; `tests/specimen.js` deleted; counts updated in the card suites; `tests/view3d.js` now expects the pulled-in form drawn. The full run: below in this entry's verification.
+- **Not verified:** a game played by a person; an iPad.
+
 ### Build `2026-11-17jw` · branch `claude/start-game-project-HSh7Z` (over main's `jv`) · NO BUGS, NO CLONES, NO WILD CREATURES
 - **The ask** (the owner, 2026-12-11): "Bugs and clones are gone in this new game. No predators." Answers: the insect creatures, the ants too; "The whole clone system"; "Now, everywhere"; the Mutator "Keep, no clone"; "Only robots" to fight. Roaming insects to become prize bots ("Roaming robots to battle"), not built.
 - **Removed:** every insect and ant creature (`Predator` and its six species), both Ant Queens, the Ant Nest (14 rooms), the ant raids, every spawner, the whole clone system, their pictures and catalog entries; ten scripts deleted. The turrets kept in `js/sentries.js`, recruiting in `js/recruit.js`; breeding, the roster, the Circuit robots and the Mutator class (serum, lab, cards) stay.

@@ -25265,61 +25265,6 @@ const STY = (function () {
     };
 }
 ;
-/* design/props/models/sentry.js */
-(function () {
-    const S = STY.mat, shell = STY.std('#e8f2f5', 0.08, 0.32), shellDk = STY.std('#b9ccd3', 0.1, 0.4), keel = STY.std('#20252d', 0.75, 0.38), emit = STY.std('#262c35', 0.85, 0.3);
-    const lens = STY.glow('#7ff7ff', 1.25), lensRing = STY.glow('#31e8ff', 1.0), slit = STY.glow('#31e8ff', 0.9), socket = STY.std('#05080b', 0.4, 0.5);
-    const at = (m, x, y, z) => { m.position.set(x, y, z); return m; };
-    const flat = (m) => { m.rotation.x = PI / 2; return m; };
-    const along = (m) => { m.rotation.z = PI / 2; return m; };
-    const pod = (len, r, mat, sy) => { const g = G(); g.add(along(cyl(r, r, len, mat, 28))); for (const sx of [-1, 1]) {
-        const s = new T.Mesh(new T.SphereGeometry(r, 28, 18, 0, TAU, 0, PI / 2), mat);
-        s.rotation.z = -sx * PI / 2;
-        s.position.x = sx * len / 2;
-        g.add(s);
-    } g.scale.y = sy || 1; return g; };
-    PROPS.sentry = { variants: Array.from({ length: 16 }, (_, i) => 'a' + String(i).padStart(2, '0')), canvas: [360, 360], exposure: 0.9, build(name) {
-            const a = parseInt(name.slice(1), 10) * PI / 8, g = G();
-            g.add(at(cyl(0.3, 0.32, px(3), keel, 36), 0, px(1.5), 0));
-            g.add(at(cyl(0.25, 0.28, px(7), shell, 36), 0, px(6.5), 0));
-            g.add(at(flat(torus(0.252, 0.008, lensRing, 40)), 0, px(10.1), 0));
-            g.add(at(cyl(0.2, 0.25, px(2), shellDk, 36), 0, px(11), 0));
-            g.add(at(cyl(0.1, 0.125, px(4), keel, 20), 0, px(14), 0));
-            g.add(at(cyl(0.085, 0.1, px(26), shell, 20), 0, px(29), 0));
-            for (const y of [20, 30])
-                g.add(at(flat(torus(0.093, 0.006, shellDk, 24)), 0, px(y), 0));
-            g.add(at(cyl(0.11, 0.1, px(3), keel, 24), 0, px(43.5), 0));
-            g.add(at(flat(torus(0.112, 0.01, lensRing, 28)), 0, px(45.2), 0));
-            const head = G();
-            head.position.y = px(47);
-            head.rotation.y = -a;
-            g.add(head);
-            head.add(at(cyl(0.07, 0.09, px(4), keel, 20), 0, px(2), 0));
-            head.add(at(pod(0.42, 0.15, shell, 0.82), 0.02, px(12), 0));
-            head.add(at(pod(0.34, 0.115, keel, 0.55), 0.0, px(6.6), 0));
-            const band = new T.Mesh(new T.CylinderGeometry(0.153, 0.153, 0.05, 32, 1, true, 0, TAU), slit);
-            band.rotation.z = PI / 2;
-            band.scale.z = 1;
-            band.scale.y = 1;
-            head.add(at(band, 0.16, px(12), 0));
-            head.add(at(cbox(0.3, px(1.2), 0.03, 0.004, shellDk), -0.04, px(12), 0.124));
-            head.add(at(along(cyl(0.048, 0.058, 0.3, emit, 18)), 0.4, px(11), 0));
-            for (const x of [0.34, 0.46]) {
-                const fr = torus(0.058, 0.008, lensRing, 24);
-                fr.rotation.y = PI / 2;
-                head.add(at(fr, x, px(11), 0));
-            }
-            const cap = along(cyl(0.064, 0.056, 0.055, emit, 18));
-            head.add(at(cap, 0.575, px(11), 0));
-            const ln = along(cyl(0.05, 0.05, 0.014, lens, 20));
-            head.add(at(ln, 0.605, px(11), 0));
-            head.add(at(cbox(0.13, px(4), 0.03, 0.01, shellDk), -0.13, px(18.5), 0));
-            head.add(at(cyl(0.034, 0.038, px(2.4), socket, 14), -0.16, px(21.2), 0));
-            const ca = Math.cos(a), sa = Math.sin(a), w = (lx, ly, lz) => [lx * ca - lz * sa, px(47) + ly, lx * sa + lz * ca];
-            return { g, marks: { lamp: w(-0.16, px(22.6), 0), muzzle: w(0.612, px(11), 0) } };
-        } };
-})();
-;
 /* design/props/models/sewer.js */
 {
     const names = [];
@@ -27101,8 +27046,6 @@ function view3dRoomRecord(F, R, lab, live) {
         let variant = null;
         if (s.kind === 'plant')
             variant = seed % 3 === 0 ? 'd' + (seed % 2) : 'p' + (seed % 4);
-        else if (s.kind === 'sentry')
-            variant = 'a00';
         else if (fam)
             variant = G.psResolve(fam, dk, dims, s.kind === 'relay' || s.kind === 'charger' ? 'on' : null, seed);
         const sts = fam === 'sewer' ? G.psStates(fam, s.kind, dims) : [], state = sts.length ? (sts.indexOf(G.propState(s.id)) >= 0 ? G.propState(s.id) : sts[0]) : null;
@@ -44432,9 +44375,9 @@ const GAMEVIEW = (function () {
         stand(b, pl.visualX, pl.visualY, GM.flightLift(pl), SC_PLAYER);
         shown.add(pl);
     }
-    function follower(f, f0, dt) {
+    function follower(f, f0, dt, hp) {
         try {
-            return followerIn(f, f0, dt);
+            return followerIn(f, f0, dt, hp);
         }
         catch (e) {
             const d = f.evolved ? GM.evolvedDef(f) : null, key = d ? d.id : GM.eggSheet(f), b = live.get(f);
@@ -44449,7 +44392,7 @@ const GAMEVIEW = (function () {
             return false;
         }
     }
-    function followerIn(f, f0, dt) {
+    function followerIn(f, f0, dt, hp) {
         const d = f.evolved ? GM.evolvedDef(f) : null;
         if (f.ghostphageLife || (f.smokeForm > 0 && !(d && ATT.smokes(d.id))))
             return false;
@@ -44467,6 +44410,11 @@ const GAMEVIEW = (function () {
                 return false;
             turn(b, faceOf(fr.row), dt);
             pose(b, fr.col, fr.col < 8 && fr.col === Math.floor(f0 / 7) % 8 ? (f0 / 7) % 8 : undefined);
+            if (hp) {
+                b.ang = faceOf(fr.row) + hp.spin;
+                stand(b, hp.x, hp.y, hp.up, SC_EVO * hp.k);
+                return true;
+            }
             stand(b, f.x, f.y, GM.flightLift(f), SC_EVO * (0.6 + 0.4 * fr.rise));
             ATT.body(f, d.id, b, f0);
             shown.add(f);
@@ -44484,6 +44432,11 @@ const GAMEVIEW = (function () {
             return false;
         turn(b, faceOf(row), dt);
         pose(b, walking ? 8 + (t0 / 4) % 8 : 0, (t0 / 7) % 8);
+        if (hp) {
+            b.ang = faceOf(row) + hp.spin;
+            stand(b, hp.x, hp.y, hp.up, SC_EGG * hp.k);
+            return true;
+        }
         stand(b, f.x, f.y, GM.flightLift(f), SC_EGG);
         shown.add(f);
         return true;
@@ -44649,9 +44602,13 @@ const GAMEVIEW = (function () {
             cube(f0, dt);
         for (const a of GM.actors) {
             if (a._swallowedBy) {
-                const hp = GM.dummy(a) ? ATT.held(a) : null;
-                if (hp)
-                    dummy(a, f0, hp);
+                const hp = ATT.held(a);
+                if (hp) {
+                    if (GM.dummy(a))
+                        dummy(a, f0, hp);
+                    else
+                        follower(a, f0, dt, hp);
+                }
                 continue;
             }
             if (!GM.visible(a.x, a.y) || !onWorld(a.x, a.y) || !GM.shows(a))
