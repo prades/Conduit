@@ -11,7 +11,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The owner on the attack types** (asked what the new block cards should be): "Earth must be slow and wide low damage no blocks elemental is acute and long distance should be mild." Recorded (`TECHNICIAN-SECONDARIES.md` §3); no number changed for it yet.
 - **Hooks** (`js/cardbattle.js`, `js/cardshapes.js`): the cards, costs, reach, pace (rooted, a phase field, an orb), walls on the floor, sight cut by a wall or murk, steps and pushes onto a zone, a rooted enemy's lost turn, an enemy striking a wall it cannot pass, the zones on the battle's clock, their hexes lit on the floor. `game.html` loads `js/techsecond.js` after `js/cardults.js`.
 - **Robots** (`FACILITY-CIRCUIT.md` §4): their Technicians play no Secondary yet (R3); the block rule and the zones act on their forms already.
-- **Verified:** `tests/techsecond.js` (new, 17 checks, all passing); the older checks of today's Secondaries in `tests/cardbattle.js` run with `TECH_SECOND.on` off. The full run: see below.
+- **Verified:** `tests/techsecond.js` (new, 18 checks, all passing); the older checks of today's Secondaries in `tests/cardbattle.js` run with `TECH_SECOND.on` off. The full run: see below.
 - **Not verified:** a battle played by a person with the new moves; the look on an iPad; the INFO screen and the catalog still name today's Secondaries; each new card shows today's Secondary's picture.
 
 ### Build `2026-11-17jp` · branch `claude/zen-cerf-3m8mq5` (over main's `jo`) · BACKLASH, the first card of the Dec 9–10 set
