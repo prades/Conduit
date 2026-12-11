@@ -1,7 +1,7 @@
 // GROUND's three creatures, DRAFTS (docs/GROUND-LINE.md §3.4): DUSTJAW the Brawler (draft 3, its look APPROVED 2026-12-11: "Yes, that's the worm"), ADOBE the Mage (draft 2,
 // its look APPROVED 2026-12-11: "Yes, that's ADOBE"; then its brick drawn in, "The brick is still jutting out too much", and its base redrawn, "The base is awkward";
 // APPROVED AGAIN as drawn in round 5, "Yes, that's ADOBE") and DUST FEELER the Technician (draft 5: its feelers the owner's pick of round 5, "Feelers A", their thickness
-// "right now"; its look as a whole not yet approved in those words), from the owner's three pencil sketches (owner-sketch-2026-12-11-a/b/c.jpg), interviews and notes of 2026-12-11.
+// "right now"; its look APPROVED 2026-12-11: "Yes, that's DUST FEELER"), from the owner's three pencil sketches (owner-sketch-2026-12-11-a/b/c.jpg), interviews and notes of 2026-12-11.
 // PICTURES ONLY, not in the game: render.js puts this file into a served copy of dist/view3d.js (the file on disk untouched). The shapes follow the sketches and the
 // owner's words; the colours, sizes and motion are the agent's proposals.
 // The form numbers 9945 to 9947 and the job ids are the drafts' own, not the game's. Their first drafts (the worm with a ring of teeth, in two skins; the thinner
@@ -309,6 +309,6 @@
 
   f2(9946, 'DUSTJAW, the GROUND Brawler, draft 3 (its look approved): a smooth, bare pink-brown worm out of a ring of rubble, a rounded tip with a mouth in its end, the teeth set back inside; no feathers, no feelers (pictures only).', () => dustjaw());
   f2(9945, 'ADOBE, the GROUND Mage, draft 2 with its base redrawn (its look approved): a square bell built of grey bricks on four big square blocks, a brick coming a little way out of its face, its core\'s light between the bricks; its bricks keep shifting (pictures only).', () => adobe());
-  f2(9947, 'DUST FEELER, the GROUND Technician, draft 5 (the owner\'s pick, "Feelers A"): two black feelers, both angled forward, one row of bristles on the forward side of each, out of mounds of dirt (pictures only).', () => feeler());
+  f2(9947, 'DUST FEELER, the GROUND Technician, draft 5 (its look approved; the owner\'s pick, "Feelers A"): two black feelers, both angled forward, one row of bristles on the forward side of each, out of mounds of dirt (pictures only).', () => feeler());
   for (const [id, no] of [['groundB3', 9946], ['groundM2', 9945], ['groundT3a', 9947]]) VIEW3D_JOBS[id] = { id, form: no, color: GROUND, idleAct: 0, action: [0.55, 1.0], brightCrystal: true, glowNormal: true };
 })();
