@@ -161,6 +161,37 @@ function toPick(G, rnd) {
         same(JSON.stringify([r.beat, r.feed, r.lines.length, r.hint, r.forms.join()]), '["carrier",false,0,"CHALLENGE THE FIRE CARRIER IN THE SERVER ROOM","true"]', 'the beat, the box, the lines, the hint, the follower');
     });
 
+    group('WALKED AWAY FROM THE CRYSTAL (the owner, 2026-12-11: "If you walk away from somebody for a quest, it should close [...] whenever you go back the quest for the dialog box comes back up")');
+    const W = await boot('?hexfloor&engine=3d&battles=cards&instinct');
+    toPick(W, [0.4, 0.9, 0.2, 0.6]);
+    W.run(`globalThis.__feed = function () { const F = [_dlgCur].concat(_dlgQueue).find(l => l && l.key === 'ctut:feed'); return F ? F.choices.map(c => c.label).join() : null; };
+        globalThis.__dC = function () { return Math.hypot(player.x - crystal.x, player.y - crystal.y); };
+        globalThis.__ob = function () { const o = objectiveCurrent(); return [o.key, o.body, o.hint].join(' / '); };`);
+    const w0 = W.J(`({ beat: circuitTutorialBeat(), feed: __feed(), d: __dC(), C: [CIRCUIT_TUTORIAL.talk, CIRCUIT_TUTORIAL.talkBack], ob: __ob() })`);
+    check('by the Crystal at the ring: its box with FEED IT is up, the quest box says to feed it or use a pack\'s card', () => {
+        same(JSON.stringify([w0.beat, w0.feed]), '["evolve","FEED IT"]', 'the beat, the box'); ok(w0.d < w0.C[0] - w0.C[1], 'the ring is ' + w0.d.toFixed(2) + ' tiles from the Crystal, past its talk range');
+        same(w0.ob, "ct:evolve / FEED IT THE CRYSTAL'S CARD, OR A CARD FROM A PACK. / TAP FEED IT, OR BUY A PACK AT THE CARD SHOP.", 'the quest box');
+    });
+    const w1 = W.J(`(function(){ const h = hexFloorHallSpot(); __at(h); __tick(1); const a = { d: __dC(), feed: __feed(), ob: __ob(), beat: circuitTutorialBeat() }; __tick(30); a.still = __feed();
+        const C = CIRCUIT_TUTORIAL, u = circuitTutorialSpots().dir; __at([crystal.x + u[0] * (C.talk - C.talkBack / 2), crystal.y + u[1] * (C.talk - C.talkBack / 2)]); __tick(1); a.edge = __feed();
+        const fl = floatingTexts.length; __at(circuitTutorialSpots().stage); __tick(1); a.back = __feed(); a.obBack = __ob();
+        for (let i = 0; i < 6 && !(_dlgCur && _dlgCur.key === 'ctut:feed'); i++) { dialogueTick(); if (_dlgCur && _dlgCur.key !== 'ctut:feed') { _dlgCur.shown = 999; dialogueAdvance(); dialogueAdvance(); } }   // (the line before it read, as a player would)
+        a.cur = dialogueCurrent() && dialogueCurrent().key; a.drop = floatingTexts.length - fl; return a; })()`);
+    check('walked away (the Main Hallway): the box closes at once and stays closed; the quest box says GO TALK TO THE CRYSTAL (or a pack\'s card); the beat still the evolve', () => {
+        ok(w1.d > w0.C[0], 'the Main Hallway is only ' + w1.d.toFixed(2) + ' tiles from the Crystal');
+        same(JSON.stringify([w1.feed, w1.still, w1.beat]), '[null,null,"evolve"]', 'the box, a moment later, the beat');
+        same(w1.ob, 'ct:evolve:talk / GO TALK TO THE CRYSTAL: IT HAS A CARD FOR YOUR FOLLOWER. / OR EVOLVE IT WITH A CARD FROM A PACK, AT THE CARD SHOP.', 'the quest box');
+    });
+    check('coming back: just inside the range the box stays closed (the margin, no flicker on the edge); back at the ring it comes up again with FEED IT, the quest box as before, the card not dropped again', () => {
+        same(w1.edge, null, 'at the edge, within the margin'); same(JSON.stringify([w1.back, w1.cur, w1.drop]), '["FEED IT","ctut:feed",0]', 'the box back, showing, no second drop');
+        same(w1.obBack, w0.ob, 'the quest box');
+    });
+    const w2 = W.J(`(function(){ const f = circuitTutorialPicked(), F = [_dlgCur].concat(_dlgQueue).find(l => l && l.key === 'ctut:feed'); const fed = F.choices[0].fn(); __tick(1);
+        __at(hexFloorHallSpot()); __tick(1); __at(circuitTutorialSpots().stage); __tick(1); return { fed, form: !!f.evolved, beat: circuitTutorialBeat(), feed: __feed(), ob: objectiveCurrent().key }; })()`);
+    check('FEED IT after coming back evolves it as ever; past the evolve, walking away and back brings no box', () => {
+        same(JSON.stringify([w2.fed, w2.form, w2.beat, w2.feed, w2.ob]), '[true,true,"carrier",null,"ct:carrier"]', 'fed, evolved, the beat, the box, the quest box');
+    });
+
     group('SAVED AND LOADED');
     const E = await boot('?hexfloor&engine=3d&battles=cards&instinct');
     toPick(E, [0.2, 0.6, 0.95, 0.4]);

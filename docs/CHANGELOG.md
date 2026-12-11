@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-11
 
+### Build `2026-11-17jm` · branch `claude/friendly-thompson-w581x0` (after `jl`, over main's `jk`) · walk away from a quest's talk and it closes; back, it comes up again
+- **The ask** (the owner, 2026-12-11): "If you walk away from somebody for a quest, it should close and then in the quest line or the quest log it says go talk to whoever and whenever you go back the quest for the dialog box comes back up."
+- **The rule** (every quest giver; `TUTORIAL.md`, "The Crystal speaks"; `DECISION-LOG.md`): a quest's line that waits for you closes when you leave its speaker, the quest box says to go and talk to them, and it comes up again when you return. Side Quest's talk already did so (`js/sidequest.js`).
+- **What changes** (`?hexfloor` only; `js/circuittutorial.js`): in the Circuit's tutorial, more than 7 tiles from the Crystal its "Feed it this." box with FEED IT closes and the quest box reads **GO TALK TO THE CRYSTAL: IT HAS A CARD FOR YOUR FOLLOWER.** / **OR EVOLVE IT WITH A CARD FROM A PACK, AT THE CARD SHOP.**; back within 6.4 tiles the box comes up again (the energy card is not dropped twice). Distances and words the agent's, provisional. Before, the box stayed up wherever you went.
+- **Verified:** `tests/circuittutorial.js` (WALKED AWAY FROM THE CRYSTAL: at the ring, away in the Main Hallway, the margin at the edge, back at the ring, FEED IT after coming back, nothing past the evolve), `tests/dialogue.js`, `tests/sidequest.js`, `tests/bundle.js`. **Not playtested; not seen on an iPad.**
+
 ### Build `2026-11-17jl` · branch `claude/friendly-thompson-w581x0` (over main's `jk`) · the Circuit tutorial's quest box gives both ways to evolve
 - **Why:** after `ji` (the owner, 2026-12-07: "You don't need to do that. You can run to the shop and buy a pack and then involve [evolve] your follower that way"), the quest box at the evolve beat still said only to feed the Crystal's card.
 - **What changes** (`?hexfloor` only; `js/circuittutorial.js`): the quest box reads **FEED IT THE CRYSTAL'S CARD, OR A CARD FROM A PACK.**, its hint **TAP FEED IT, OR BUY A PACK AT THE CARD SHOP.** (the agent's words, provisional). Also, in `FACILITY-CIRCUIT.md` §0, the Fire Carrier's place brought up to date: the Server Room since `2026-11-17hl`, not the Main Hallway.

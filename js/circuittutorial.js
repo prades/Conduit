@@ -10,6 +10,9 @@
 //                          The Crystal gives you an energy card and you evolve it, quick: a tap on FEED IT, a flash, done. Its lines approved word for word (the owner: "Yes lines good").
 //                          Feeding it is not a must (the owner, 2026-12-07: "You don't need to do that. You can run to the shop and buy a pack and then involve [evolve] your follower that way, and that
 //                          text bubble should go away."): evolved any way, by a card from a pack included, the beat is passed, the Crystal's box with FEED IT goes and its card is never given.
+//                          WALKED AWAY FROM, IT CLOSES (the owner, 2026-12-11: "If you walk away from somebody for a quest, it should close and then in the quest line or the quest log it says
+//                          go talk to whoever and whenever you go back the quest for the dialog box comes back up"): further than CIRCUIT_TUTORIAL.talk tiles from the Crystal its box goes and the
+//                          quest box says GO TALK TO THE CRYSTAL; back within it, the box with FEED IT comes up again (Side Quest's talk has done the same since it was built: js/sidequest.js).
 //                          Then it sends you to the Fire Carrier (the first match, as the Circuit's challenge is built today: §4 R2, R3).
 // NOT BUILT YET (the next beats, §0): the scripted first match (two Quillstones, COUNTER lent, the finish by Instinct), the first pack with Blaze, the begging scene, formations at the board,
 // the Ultimate's pop-up. Nothing of the old facility story runs here: no blackout, no old tutorial, no class picker, no three starting followers, no cards screen on a fresh run.
@@ -21,6 +24,7 @@ const CIRCUIT_TUTORIAL = {
     start: 6.7, stage: 4.4, row: 2.8, apart: 1.3,   // tiles from the Crystal that way: where you start, the lit ring you walk to, the three's row (off its platform); a creature from the next
     clear: 0.8,                     // tiles a spot keeps from any piece of furniture
     reach: 1.2,                     // how near the ring counts as there (tiles)
+    talk: 7, talkBack: 0.6,         // tiles from the Crystal its box with FEED IT shows: further and it closes; back within talk - talkBack and it comes up again (the margin: no flicker on the edge). The agent's, PROVISIONAL
     popEvery: 18, hop: 22, peak: 24, hopLen: 1.7, near: 1.3, pickAfter: 75,   // frames between the three hopping out; a hop's frames, height (px) and longest reach (tiles); how near it lands by you; frames they stand before one picks
     ringEvery: 26, ringR: 1.5,      // frames between the lit ring's ripples, and how far each spreads (tiles)
     col: "#19e6c1",
@@ -42,7 +46,7 @@ const CIRCUIT_TUTORIAL = {
     beats: ["open", "three", "evolve", "carrier", "won"],   // in order, saved by name (a later build adds its beats after "won")
     rnd: null,                      // the dice (Math.random unless a test sets them)
 };
-const _ct = { beat: null, t: 0, spots: null, arrived: false, made: 0, three: [], picker: null, land: null, order: null, leaving: [], picked: null, uid: null, el: null, dropped: false, ringAt: -1e9, hintEl: null, hintNow: "" };
+const _ct = { beat: null, t: 0, spots: null, arrived: false, made: 0, three: [], picker: null, land: null, order: null, leaving: [], picked: null, uid: null, el: null, dropped: false, away: false, ringAt: -1e9, hintEl: null, hintNow: "" };
 function _ctF() { return typeof frame !== "undefined" ? frame : 0; }
 function _ctRnd() { return (CIRCUIT_TUTORIAL.rnd || Math.random)(); }
 function _ctSkip() { return /[?&]tutorial=skip\b/.test((typeof window !== "undefined" && window.location && window.location.search) || ""); }
@@ -85,7 +89,7 @@ function circuitTutorialStart(F, saved) {
 }
 function _ctReset() {
     for (const a of _ct.three.concat(_ct.leaving)) if (a && a._ctShow) _ctRemove(a);
-    Object.assign(_ct, { beat: null, t: 0, spots: null, arrived: false, made: 0, three: [], picker: null, land: null, order: null, leaving: [], picked: null, uid: null, el: null, dropped: false, ringAt: -1e9 });
+    Object.assign(_ct, { beat: null, t: 0, spots: null, arrived: false, made: 0, three: [], picker: null, land: null, order: null, leaving: [], picked: null, uid: null, el: null, dropped: false, away: false, ringAt: -1e9 });
     _ctHint("");
 }
 // THE HALL'S SPOTS: on a line from the Crystal (CIRCUIT_TUTORIAL.toward), each on the nearest hex's middle you can stand on, clear of the furniture
@@ -118,13 +122,15 @@ function _ctGo(beat, loaded) {
         for (let i = 1; i < L.open.length; i++) _ctSay(L.open[i]);
         _ctHint(C.hints.walk);
     } else if (beat === "three") { _ctHint(""); _ctSay(L.three); }
-    else if (beat === "evolve") { _ctHint(""); _ct.dropped = false; if (!loaded) _ctSay(L.picked); _ctFeedLine(); }
+    else if (beat === "evolve") { _ctHint(""); _ct.dropped = false; if (!loaded) _ctSay(L.picked); _ct.away = _ctAway(false); if (!_ct.away) _ctFeedLine(); }
     else if (beat === "carrier") { _ctHint(C.hints.carrier); if (!loaded) { _ctSay(L.better); _ctSay(L.go); } }
     else _ctHint("");
     if (!loaded && typeof facilitySaveWrite === "function" && beat !== "open" && beat !== "three") facilitySaveWrite();
 }
 function _ctSay(text) { if (typeof dialogueSay === "function") dialogueSay("crystal", text, { key: "ctut:" + text.slice(0, 24), group: "ctut" }); }
 function _ctTalking() { return typeof dialogueLines === "function" && dialogueLines().some(l => l.group === "ctut"); }
+// are you away from the Crystal (its box with FEED IT closed)? `was`: whether you were (the margin)
+function _ctAway(was) { if (typeof player === "undefined" || !player || typeof crystal === "undefined" || !crystal) return false; const C = CIRCUIT_TUTORIAL, d = Math.hypot(player.x - crystal.x, player.y - crystal.y); return d > (was ? C.talk - C.talkBack : C.talk); }
 // "Feed it this." with its button: the card is the Crystal's gift; a tap gives it up and the follower evolves
 function _ctFeedLine() {
     if (typeof dialogueSay !== "function" || !_ct.el) return;
@@ -158,6 +164,8 @@ function circuitTutorialTick() {
             else _ctPicked(p);
         }
     } else if (_ct.beat === "evolve") {
+        const away = _ctAway(_ct.away);
+        if (away !== _ct.away) { _ct.away = away; if (away) { if (typeof dialogueDismiss === "function") dialogueDismiss("ctut:feed"); } else _ctFeedLine(); }   // (walked away: its box closes; back: it comes up again)
         const cur = typeof dialogueCurrent === "function" ? dialogueCurrent() : null;
         if (!_ct.dropped && cur && cur.key === "ctut:feed" && _ct.picked) {   // (an energy card drops)
             _ct.dropped = true; const col = typeof energyColor === "function" ? energyColor(_ct.el) : C.col;
@@ -259,6 +267,7 @@ function circuitTutorialObjective() {
     const col = CIRCUIT_TUTORIAL.col, b = _ct.beat, T = "THE CIRCUIT · ";
     if (b === "open") return { key: "ct:open", title: T + "STEP INTO THE LIGHT", body: "WALK TO THE LIT RING IN FRONT OF THE CRYSTAL.", hint: CIRCUIT_TUTORIAL.hints.walk, col };
     if (b === "three") return { key: "ct:three", title: T + "YOUR FIRST FOLLOWER", body: "HOLD STILL. ONE OF THE CRYSTAL'S CREATURES WILL PICK YOU.", hint: "", col };
+    if (b === "evolve" && _ct.away) return { key: "ct:evolve:talk", title: T + "EVOLVE IT", body: "GO TALK TO THE CRYSTAL: IT HAS A CARD FOR YOUR FOLLOWER.", hint: "OR EVOLVE IT WITH A CARD FROM A PACK, AT THE CARD SHOP.", col };   // (walked away from it: the owner, 2026-12-11)
     if (b === "evolve") return { key: "ct:evolve", title: T + "EVOLVE IT", body: "FEED IT THE CRYSTAL'S CARD, OR A CARD FROM A PACK.", hint: "TAP FEED IT, OR BUY A PACK AT THE CARD SHOP.", col };   // (either way: the owner, 2026-12-07, "You don't need to do that")
     if (b === "carrier") return { key: "ct:carrier", title: T + "YOUR FIRST MATCH", body: "CHALLENGE THE FIRE CARRIER IN THE SERVER ROOM.", hint: "WALK UP TO IT AND TAP IT.", col };
     return null;

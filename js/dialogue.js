@@ -7,6 +7,9 @@
 // on the box, Enter or Space ends the typing, else turns the page, else lets the line go. A HELD line (Side Quest at his station, js/sidequest.js) stays until its sayer replaces or dismisses it (a tap on it asks the sayer:
 // onTap, his NEXT), with its CHOICE buttons in the box when there is a choice to make (I PROMISE / NO PROMISES). While a panel is open (the pack, the class picker, the roster, SETTINGS, the quest box...) the box is not drawn
 // and the line waits. Nothing here is saved: whoever says a thing once keeps the record (js/tutorial.js S.said, which the save keeps).
+// WALKED AWAY FROM (the owner, 2026-12-11: "If you walk away from somebody for a quest, it should close and then in the quest line or the quest log it says go talk to whoever and whenever you
+// go back the quest for the dialog box comes back up"): a quest's held line is its sayer's to close when you leave them and say again when you come back (dialogueDismiss, then dialogueSay with
+// the same key), its quest box saying to go and talk to them: Side Quest (js/sidequest.js _sqNear), the Crystal's FEED IT (js/circuittutorial.js CIRCUIT_TUTORIAL.talk). docs/TUTORIAL.md, "The Crystal speaks".
 // WHO SPEAKS: the Crystal gives the tutorial and the class's stage (js/tutorial.js), the player notes the quest line's turns (js/quests.js), Side Quest talks at his station (js/sidequest.js). Fight feedback (hits, numbers,
 // the queen's calls) stays as floating text in the world: it is not talk.
 // WHERE: on a tablet or a desktop (THE CORNERS, js/party.js hudCorners) at the top left, under QUESTS, since build 2026-11-12g (the owner: "put the quest information stuff at the top left"; it stood at the foot,
