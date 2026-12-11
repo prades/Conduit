@@ -145,6 +145,35 @@ function equipEffectText(fx) {
     return st ? _equipPct(p.chance) + " PER HIT TO " + st : "";
 }
 EQUIP_PACK1.forEach(([id, name, element, rarity, fx]) => { EQUIP_CARDS[id] = Object.assign({ id, name, kind: "element", match: element, rarity, text: equipEffectText(fx), pack: "pack1" }, fx); });
+// THE WARDS, the resistance cards (build 2026-11-17jq; the owner, 2026-12-11: "there should be equip cards that grant resistances to different elements"; asked, "One per element", "×0.7, stacks",
+// and of where they come from, "Both": in the packs, and a Circuit challenger's prize, the ward of its own element, docs/WARD-CARDS.md). A new kind, "ward": ANY follower wears one, whatever its
+// element, class or form (a fire ward is for an ice follower as much as a fire one); `match` is the element it resists. The ELEMENT'S PART of a hit of that element on its wearer is ×DMG_RESIST
+// (js/damage.js dmgApply, the game's own resistance, ×0.7), on top of the wheel (an ice follower hit by fire: ×1.75 × 0.7 ≈ ×1.2), in a card battle and in real time alike; its word is the
+// game's (FIRE RESIST). Two wards of different elements on one follower each count; one card cannot be worn twice. Dealt by Pack 1 with its element cards, at Refined; an element nothing in the
+// game is yet (WATER: `unfound`, js/config.js ELEMENTS) has its ward dealt and sold only once something is of it (equipWardReady), and BLOOM's, as BLOOM's cards are (equipBloomReady). THE AGENT'S,
+// PROVISIONAL: the names, the rarity, the symbol.
+const EQUIP_WARDS = [
+    ["ward_fire",     "HEAT SHIELD",     "fire"],
+    ["ward_electric", "GROUNDING STRAP", "electric"],
+    ["ward_ice",      "INSULATED HIDE",  "ice"],
+    ["ward_flux",     "PHASE ANCHOR",    "flux"],
+    ["ward_core",     "SHOCK PADDING",   "core"],
+    ["ward_toxic",    "FILTER MASK",     "toxic"],
+    ["ward_blossom",  "WEED BARRIER",    "blossom"],
+    ["ward_water",    "SEALANT COAT",    "water"],
+];
+const EQUIP_WARD = { rarity: "refined" };
+function _equipWardCut() { return 1 - (typeof DMG_RESIST === "number" ? DMG_RESIST : 0.7); }   // (the share a ward takes off: js/damage.js is read after this file, so it is asked when the words are)
+function equipWardText(el) { const L = _equipElementLabel(el); return "RESISTS " + L + ": THE " + L + " PART OF A HIT ON IT DOES " + _equipPct(_equipWardCut()) + " LESS"; }
+EQUIP_WARDS.forEach(([id, name, el]) => { EQUIP_CARDS[id] = { id, name, kind: "ward", match: el, ward: el, rarity: EQUIP_WARD.rarity, pack: "pack1" }; Object.defineProperty(EQUIP_CARDS[id], "text", { get: () => equipWardText(el), enumerable: true, configurable: true }); });
+// is the ward's element in the game yet (not WATER while nothing is of it)? Every other card: true
+function equipWardReady(c) { if (!c || c.kind !== "ward") return true; const e = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === c.match) : null; return !!e && !e.unfound && !e.none; }
+// the multiplier a follower's wards put on the element's part of a hit of element `el` on it: DMG_RESIST for each ward of that element it wears that fits (one card a follower: so one), else 1
+function equipWardMult(f, el) {
+    const c = f && f.cards; if (!el || !Array.isArray(c) || f.isClone || f.isFollower !== true) return 1;
+    for (let i = 0; i < EQUIP.followerSlots; i++) { const id = c[i]; if (!id || c.indexOf(id) !== i) continue; const card = equipCard(id); if (card && card.kind === "ward" && card.ward === el && !equipFit(f, card)) return typeof DMG_RESIST === "number" ? DMG_RESIST : 0.7; }
+    return 1;
+}
 // EACH ELEMENT'S OWN STATUS: the one Pack 1's Precision card of that element sets, with its numbers (fire burns, toxic poisons, electric glitches, ice slows, flux siphons, core knocks back). ATTUNED CORE (Series 2) and the Prototype Mage auras set it.
 const _EQUIP_ATTUNED = { fire: "cinderbrand", toxic: "mireblight", electric: "static_lock", ice: "rime_snare", flux: "siphon_field", core: "repulsor_pulse", blossom: "dewburst" };   // (BLOOM's: DEWBURST, a MEND three times as big: the owner, 2026-11-09)
 const _EQUIP_STATUS_WORDS = { burn: "BURN", poison: "POISON", glitch: "GLITCH", slow: "SLOW", siphon: "SIPHON", knockback: "KNOCK BACK", dewburst: "DEWBURST" };
@@ -412,6 +441,7 @@ function equipShortText(c) {
 function _equipShort(c) {
     const sec = n => (Math.round(n * 10) / 10) + " S";
     if (c.kit) return _equipKitShort(c.match, c.kit);
+    if (c.ward) return "RESISTS " + _equipElementLabel(c.ward) + " (\u2212" + _equipPct(_equipWardCut()) + ")";   // (a WARD)
     if (c.bonus) return Object.keys(c.bonus).map(k => (k === "cooldown" ? "−" : "+") + _equipPct(c.bonus[k]) + " " + (_EQUIP_SHORT_STAT[k] || String(k).toUpperCase())).join(" · ");
     const a = c.ability;
     if (a) {
@@ -523,6 +553,7 @@ function equipKindLabel(c) {
     if (c.kind === "tactic" && c.ctype === "team") return "TEAM · PLAYED BY YOU";   // (a TEAM card: the cube's, never a follower's, docs/TEAM-CARDS.md)
     if (c.kind === "tactic") return "TACTIC · " + (c.deck && c.role && c.classCard ? (typeof roleLabel === "function" ? roleLabel(c.role) : String(c.role).toUpperCase()) + " CLASS · ANY FOLLOWER" : c.deck && c.role ? (typeof roleLabel === "function" ? roleLabel(c.role) : String(c.role).toUpperCase()) + "S" : c.deck && c.elOnly ? _equipElementLabel(c.elOnly) + " FOLLOWERS" : "ANY FOLLOWER");   // (a deck's tactic card with a class, or of one element: step 5)
     if (c.kind === "form") return "SPECIAL ATTACK · " + _equipFormName(c.match);
+    if (c.kind === "ward") return "RESISTANCE · " + _equipElementLabel(c.match);   // (a WARD: the element it resists; any follower wears it)
     if (c.kind === "energy") return "ENERGY · " + _equipElementLabel(c.el);   // (an ENERGY CARD's face, js/energy.js energyCardOf)
     return "";
 }
@@ -632,6 +663,7 @@ function equipFit(f, c) {
     if (c.kind === "subclass") { const s = equipSubclassOf(f); return s === c.match ? null : "FOR " + _equipPlural(equipSubclassLabel(c.match)) + (s ? "" : " · EVOLVE FIRST"); }
     if (c.kind === "player") return "FOR THE PLAYER";
     if (c.kind === "tactic") return null;   // (any follower: equipWhyNot keeps it to followers)
+    if (c.kind === "ward") return null;   // (a WARD: any follower, as a tactic card)
     if (c.kind === "form") return f && f.evolved === c.match ? null : "FOR A " + _equipFormName(c.match) + " ONLY";   // (a card attack: its own form)
     return "NOT A CARD";
 }
@@ -1172,7 +1204,7 @@ const EQUIP_PACK = {
                                                                // STEP 5 OF THE INSTINCT BATTLES (build 2026-11-17fw; the owner, 2026-12-04, docs/INSTINCT-BATTLES.md §2.1 rule 4: "Booster packs hold 8 cards: 4 energy cards and 4 others, at double today's
                                                                // price; the 4 others mix tactic cards and the older equip cards by the pack's odds"): ◆100, 4 ENERGY CARDS and 4 others, one of them the guaranteed PRECISION, each rolled by weight over
                                                                // its equip cards AND the TACTIC CARDS of the deck (js/decks.js tacticRarity: by cost, up to Precision here; `tactics`), as one pool
-    kinds: ["element"],
+    kinds: ["element", "ward"],                                // (its element cards and, since build 2026-11-17jq, the WARDS: EQUIP_WARDS)
     rarities: { unrefined: 60, refined: 30, precision: 10 },   // the weight of each eligible rarity for a slot that is rolled
     guaranteed: { rarity: "precision", count: 1 },             // the slots reserved for a rarity, filled first
     keep: "run",                                               // what a dealt card becomes: "run" (FOUND: worn at once, this run only) or "forever" (owned for good at once)
@@ -1224,7 +1256,7 @@ function equipRng(seed) {
 }
 // BLOOM'S CARDS (build 2026-11-09a; docs/CONVERSION.md §2) are dealt by no pack and sold by no shop until the purification module is installed and has run (js/conversion.js convertReady)
 function equipIsBloom(c) { return !!c && (c.match === "blossom" || !!(c.aura && c.aura.el === "blossom") || !!(c.kit && c.kit.el === "blossom")); }
-function equipBloomReady(c) { return !equipIsBloom(c) || (typeof convertReady === "function" && convertReady()); }
+function equipBloomReady(c) { return (!equipIsBloom(c) || (typeof convertReady === "function" && convertReady())) && equipWardReady(c); }   // (and a WARD of an element not in the game yet: not dealt, not sold, equipWardReady)
 // DEWBURST (BLOOM's Pack 1 Precision card), worn and fitting: the multiplier its chance gives one of its wearer's MENDs (js/elements.js elementMend): `mult` on a roll under its chance, else 1
 function equipDewburst(f) {
     const c = f && f.cards; if (!Array.isArray(c)) return 1;

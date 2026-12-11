@@ -240,7 +240,17 @@ function circuitReward(r) {
     const ids = equipPackOpen(undefined, pack, true); let shown = false;
     if (ids && typeof cardsRevealFound === "function") try { shown = cardsRevealFound(); } catch (e) { shown = false; }
     if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: r.x, y: r.y, text: shown ? "A BOOSTER PACK!" : "A BOOSTER PACK", color: "#d9b8ff", life: 110, vy: -0.03 });
+    circuitWardPrize(r);
     return !!ids;
+}
+// AND ITS ELEMENT'S WARD (build 2026-11-17jq; the owner, 2026-12-11, of the resistance cards' source: "Both", the packs and the challenger of that element; docs/WARD-CARDS.md): kept for good at once
+// (js/cards.js equipGrant, as a card bought), said over the robot. The id of the ward given, or null (a style with no ward, or a ward of an element not in the game yet)
+function circuitWardPrize(r) {
+    const id = r && r.def ? "ward_" + r.def.style : null, c = id && typeof equipCard === "function" ? equipCard(id) : null;
+    if (!c || (typeof equipWardReady === "function" && !equipWardReady(c)) || typeof equipGrant !== "function") return null;
+    equipGrant(id);
+    if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: r.x, y: r.y + 0.6, text: "AND " + c.name + "!", color: circuitColour(r.def.style), life: 130, vy: -0.03 });
+    return id;
 }
 // ── R3 · A ROBOT'S FORM FIGHTS BACK (the owner, 2026-12-04: "Real forms, properly"; "Next step") ──
 // Its turn in a card battle is an enemy's turn (js/cardbattle.js _cbNextFoe): the battle picks whom it goes for (the one in front of it, as for any creature), walks it into reach if it must,

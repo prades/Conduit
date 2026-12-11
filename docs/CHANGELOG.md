@@ -4,6 +4,23 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-11
 
+### Build `2026-11-17jq` · branch `claude/zen-cerf-3m8mq5` (over main's `jp`) · the wards, equip cards that resist an element
+- **The ask** (the owner, 2026-12-11): "there should be equip cards that grant resistances to different elements." Asked three things: "One per element", "×0.7, stacks", and of where they come from, "Both" (the packs, and the Circuit challenger of that element).
+- **What changes (eight new equip cards, a new kind):** HEAT SHIELD (fire), GROUNDING STRAP (electric), INSULATED HIDE (ice), PHASE ANCHOR (flux), SHOCK PADDING (core), FILTER MASK (toxic), WEED BARRIER (BLOOM), SEALANT COAT (water).
+  - Any follower wears one, in either equip slot.
+  - A hit of its element on the wearer has its elemental part ×0.7, multiplied with the wheel. Example: a fire creature's hit on a toxic follower, 20 → 17.
+  - The word over the follower: FIRE RESIST. In card battles and in real time alike.
+- **Where they come from:**
+  - Pack 1 deals them at Refined, and the card shop sells them. WATER's is held back until something is water.
+  - A Circuit robot's first defeat also gives its element's ward, kept for good: the FIRE CARRIER HEAT SHIELD, the ICE CARRIER INSULATED HIDE.
+- **The agent's, provisional:** the names, Refined, the symbol (COVER's), the prize on the first defeat only.
+- **The robots:** their forms wear no equip cards, so no wards; the gap is in `FACILITY-CIRCUIT.md` §4.
+- **Verified:**
+  - `tests/wards.js` (new: the cards, the fit, the cut and its stacking, the word, the packs, the prize).
+  - The counts in `tests/cards.js`, `tests/packs.js`, `tests/series2.js`, `tests/bloomcards.js`, `tests/cardart.js` and `tests/cardbattle.js`.
+  - Also passing: `tests/classcards.js`, `tests/forgood.js`, `tests/playercards.js`, `tests/circuit.js`, `tests/cardface.js`, `tests/market.js`, `tests/damage.js`, `tests/squadfly.js`, `tests/speciesart.js`, `tests/deckfit.js` and `tests/equipnow.js`.
+- **Docs:** `WARD-CARDS.md` (new), `COMBAT.md` §7, `FACILITY-CIRCUIT.md` §4, `OPEN-QUESTIONS.md` §2-wards, `DECISION-LOG.md`, the map. Picture: `design/cards/wards/wards-draft1.png`.
+
 ### Build `2026-11-17jp` · branch `claude/zen-cerf-3m8mq5` (over main's `jo`) · BACKLASH, the first card of the Dec 9–10 set
 - **The ask** (the owner, 2026-12-11): the Notion set vetted card by card ("Interview me abt each one"), its names approved ("I like them all"), then "Go for it" for the agent's suggestion to build BACKLASH (the page's AVALANCHE, its simulation's clear winner) first.
 - **What changes (a new card):** BACKLASH, an ice MODIFY card, any follower's, cost 1, Unrefined: "That attack: ×2 damage if it was hit this round or the last." In Pack 1 and Series 2, the card shop and the card market like every tactic card. A run can now own 68 tactic cards (was 67).
