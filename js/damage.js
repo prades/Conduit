@@ -151,9 +151,14 @@ function dmgNorm(f, stat, w) {
 
 // ── A HIT ─────────────────────────────────────────────────
 // The amount after its two parts meet the target (called by applyDamage before defense; a set amount and a reflected hit never come here).
+// ELEMENTAL AND EARTHQUAKE ATTACKS CANNOT BE BLOCKED (the owner, 2026-12-11: "Every elemental attack", "Rule now"; docs/TECHNICIAN-SECONDARIES.md §3): the last hit's share that no block of a
+// card battle touches (js/helpers.js applyDamage: BLOCK, the guard cards, a block's Instinct): the whole of an Elemental attack (a Mage's), the elemental part of a mixed one, the physical part of an
+// Earthquake one. A hit of no element (an unevolved follower without an energy card) is plain and blockable. Both sides' blocks
+const DMG_UNBLOCK = { on: true };
+let dmgFreeShare = 0;
 let dmgBaseShare = 1;   // THE BONUS IN A HIT (docs/BATTLE-LOOK.md §2, 11): the last hit's share with no weakness, advantage or Opportunity in it (resistances kept); the battle view lands the rest second
 function dmgApply(target, amount, source, element, hit) {
-    let phys, elem, ptype, el, player = false;
+    let phys, elem, ptype, el, player = false, elType = false;
     if (source && source.isFollower && hit.which) {
         ptype = hit.type || dmgFormType(source, hit.which);
         const _cmw = source && (source._cbMod || source._cbModsOn) && typeof cardBattleMod === "function" ? cardBattleMod(source, target) : null, _cw = _cmw ? _cmw.w : undefined;   // (CARD TYPES: the MODIFY cards on the attack, js/cardbattle.js _cbModsMerge)   // (a chance card: HEAVY BLOW all physical, ELEMENTAL SURGE all elemental, js/cardbattle.js)
@@ -163,7 +168,7 @@ function dmgApply(target, amount, source, element, hit) {
         phys = k * (1 - w) * A; elem = k * w * S;
         if (hit.which !== "special" && typeof energyPower === "function") elem *= energyPower(source);
         if (typeof cardBattleEnergyBoost === "function") { const b = cardBattleEnergyBoost(source, hit); if (b !== 1) { phys *= b; elem *= b; } }   // ENERGY IN THE HAND (js/cardbattle.js, build 2026-11-17fs): each matching energy on it, +10% to its Secondary and, in its turn, its Ultimate   // ENERGY (js/energy.js, build 2026-11-13y): an evolved follower's cards of its own element scale the elemental part of its everyday hits and moves (not an Ultimate's or a special's)
-        if (ptype === "elemental") ptype = null;   // an Elemental attack's physical quarter has no type
+        if (ptype === "elemental") { ptype = null; elType = true; }   // an Elemental attack's physical quarter has no type
         const _ce = _cw !== undefined && source._cbMod && source._cbMod.elem ? source._cbMod.elem : null;   // (INFERNO LASH: all fire, js/cardbattle.js)
         el = _ce || element || source.element || null;
         if (el === "none") el = null;
@@ -172,7 +177,7 @@ function dmgApply(target, amount, source, element, hit) {
         el = hit.element || element || (source && source.element) || null;
         if (el === "none") el = null;   // NO ELEMENT (js/config.js; an unevolved follower without an energy card, docs/ENERGY-CARDS.md): its hit is plain, ×1 against everything
         let w = 0;
-        if (ptype === "elemental") { w = 1; ptype = null; }
+        if (ptype === "elemental") { w = 1; ptype = null; elType = true; }
         else if (el && !player) w = 0.5;           // an enemy with an element: half and half
         phys = amount * (1 - w); elem = amount * w;
     }
@@ -209,6 +214,8 @@ function dmgApply(target, amount, source, element, hit) {
     { const sk = typeof soakedMult === "function" ? soakedMult(target, el) : 1; if (sk !== 1) { if (elem > 0 && !bare) em *= sk; if (player && phys > 0) whole *= sk; if (((elem > 0 && !bare) || (player && phys > 0)) && typeof statusComboNote === "function") statusComboNote(target, STATUS_COMBO_SOAK[el]); } }
     const total = Math.min((phys * pm + elem * em) * whole, (phys + elem) * DMG_ADV_CAP) * opp, base = (phys * Math.min(pm, 1) + elem * emBase) * wholeBase;
     dmgBaseShare = total > 1e-9 && base < total - 1e-9 ? Math.max(0, base / total) : 1;
+    { const raw = phys * pm + elem * em, free = bare ? (ptype === "earthquake" ? phys * pm : 0) : elType ? raw : (ptype === "earthquake" ? phys * pm : 0) + elem * em;   // (THE BLOCK RULE: its share no block touches)
+      dmgFreeShare = raw > 1e-9 ? Math.max(0, Math.min(1, free / raw)) : (elType && !bare ? 1 : 0); }
     return total;
 }
 // A word for each part that met a weakness or a resistance; one set a target every 12 frames, so a flurry does not stack them

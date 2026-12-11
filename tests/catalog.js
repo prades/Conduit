@@ -67,8 +67,8 @@ function onePage(page, query, post) {
         same(JSON.stringify(D.entries.filter(e => e.kind === 'young').map(e => e.id)), JSON.stringify(want.young), 'the unevolved');
         same(D.entries.filter(e => e.kind !== 'form' && e.kind !== 'young').map(e => e.id).join(), '', 'a creature or a boss'); same(D.entries.length, 24, 'how many (31 till the creatures and the bosses went, 2026-12-11)');
     });
-    check('each has its stats, its types (its class among them), and its attacks; a form\'s are its battle cards: its basic attack, every move of its form, its Ultimate', () => {
-        const forms = ON.J(`(function(){ const o = {}; for (const id of Object.keys(EVOLUTIONS)) { const d = EVOLUTIONS[id]; if (d.legacy || !d.role) continue; o[id] = { moves: evoMoveIds(d), ult: FORM_ULTIMATES[id] ? String(FORM_ULTIMATES[id].name).toUpperCase() : null }; } return o; })()`);
+    check('each has its stats, its types (its class among them), and its attacks; a form\'s are its battle cards: its basic attack, every move of its form (a Technician\'s Secondary the one it plays in a card battle, js/techsecond.js), its Ultimate', () => {
+        const forms = ON.J(`(function(){ const o = {}; for (const id of Object.keys(EVOLUTIONS)) { const d = EVOLUTIONS[id]; if (d.legacy || !d.role) continue; o[id] = { moves: evoMoveIds(d).map(m => typeof techSecondId === 'function' ? techSecondId({ evolved: id }, m) : m), ult: FORM_ULTIMATES[id] ? String(FORM_ULTIMATES[id].name).toUpperCase() : null }; } return o; })()`);
         for (const e of D.entries) {
             ok(e.stats.length >= 4 && e.stats.every(s => s[1] !== null && s[1] !== '' && !/NaN|undefined/.test(String(s[1]))), e.id + ': its stats ' + JSON.stringify(e.stats));
             ok(e.types.some(t => t[0] === 'CLASS'), e.id + ': no class'); ok(e.plays.length > 0, e.id + ': no attack');

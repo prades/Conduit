@@ -127,13 +127,14 @@ function _cfOwnModel(s, f) {
     const ico = kind === "option" ? "option:" + id : kind === "basic" ? "basic" : kind === "block" ? "block" : null, has = typeof cardIconHas === "function";
     const cost = s.dataset.cost !== undefined && s.dataset.cost !== "" ? +s.dataset.cost : kind === "basic" ? 0 : null, mods = q(".cb-mods");
     const F = /^(basic|move|ult)$/.test(kind) && typeof cardShapeFace === "function" ? cardShapeFace(f, kind, id || null) : null;   // (step 5: its target, shape and words in the face's markup, js/cardshapes.js)
-    return { type: tt || "action", cost, target: F ? F.target : "", shape: F ? F.shape : null, kind: CF_KIND[kind] ? CF_KIND[kind] + (lab ? " \u00b7 " + lab : "") : q(".cb-tag"), col: (s.style && s.style.getPropertyValue("--k")) || null,
-        name: q(".cb-nm"), who: kind === "option" ? "The cube's option" : you ? "Yours" : "Its own", fx: F ? F.fx || (kind === "basic" ? "Its everyday hit." : "") : q(".cb-fx"), pic, typ: pic ? typ : null, sym: pic ? null : ico && has && cardIconHas(ico) ? ico : typ && has && cardIconHas("type:" + typ) ? "type:" + typ : null,
+    const B = kind === "block" && typeof TACTIC_BLOCK !== "undefined" ? TACTIC_BLOCK : null;   // (ITS OWN BLOCK, every follower's like its basic attack since 2026-12-11, docs/INSTINCT-BATTLES.md §9.33: BLOCK's own words)
+    return { type: tt || "action", cost, target: F ? F.target : B ? B.tgt : "", shape: F ? F.shape : B ? B.shape : null, kind: CF_KIND[kind] ? CF_KIND[kind] + (lab ? " \u00b7 " + lab : "") : q(".cb-tag"), col: (s.style && s.style.getPropertyValue("--k")) || null,
+        name: q(".cb-nm"), who: kind === "option" ? "The cube's option" : you ? "Yours" : "Its own", fx: F ? F.fx || (kind === "basic" ? "Its everyday hit." : "") : B ? B.face : q(".cb-fx"), pic, typ: pic ? typ : null, sym: pic ? null : ico && has && cardIconHas(ico) ? ico : typ && has && cardIconHas("type:" + typ) ? "type:" + typ : null,
         footL: q(".cb-rc").toLowerCase().replace(/^./, c => c.toUpperCase()).replace(/(\d+)/g, "<b>$1</b>"), footR: mods ? mods.replace(/^\+\s*/, "+ ") : "" };
 }
 function _cfFace(d, f) {
     if (typeof cardFaceHTML !== "function" || !d.querySelector || d.dataset.kind === "option") return false;   // (the cube's options keep the look of their own: the owner, 2026-12-05, "A look of their own")
-    const kind = d.dataset.kind || "", o = (kind === "chance" || kind === "block") && d.dataset.id !== undefined ? _cfCardOf(kind, d.dataset.id) : null;
+    const kind = d.dataset.kind || "", o = kind === "chance" && d.dataset.id !== undefined ? _cfCardOf(kind, d.dataset.id) : null;   // (a BLOCK is a follower's own since 2026-12-11, drawn as its attacks are; it was a card of the hand)
     let face = null; if (o && typeof _cdCard === "function") face = _cdCard(o, ""); else { face = document.createElement("div"); face.className = "cd-card cd-fcard"; const a = document.createElement("div"); a.className = "cd-art"; a.innerHTML = cardFaceHTML(_cfOwnModel(d, f)); face.appendChild(a); }
     face.classList.add("cf-face"); d.appendChild(face); d.classList.add("cf-faced");
     const st = d.querySelector(".cb-st"); if (st && st.textContent && !/^(FREE|READY|\d+ ENERGY)$/.test(st.textContent.trim())) { const r = document.createElement("i"); r.className = "cf-st"; r.textContent = st.textContent; if (r.textContent.length > 16) r.classList.add("cf-long"); d.appendChild(r); }   // (what it costs is the gem's: a tab only for what the gem does not say)

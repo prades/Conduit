@@ -45,12 +45,12 @@ const SCRIPT = `<script>${FOE}</script><script>window.addEventListener('load', f
     if (!(typeof facilityPlay !== 'undefined' && facilityPlay) && typeof facilityPlayStart === 'function') facilityPlayStart(); await wait(200);
     gameState.running = true; facilityBlackoutSet(false); if (typeof classPickerClose === 'function') classPickerClose(); classPickerOpen = false; await wait(100); gameState.running = false;
     marketReset(); shardCount = 3000;
-    var mk = function(){ return $('#cardsRoot .cd-shop .cd-card[data-key="tactic:heavy_blow"] .cd-mkt'); }, mk2 = function(){ return $('#cardsRoot .cd-shop .cd-card[data-key="tactic:block"] .cd-mkt'); };
+    var mk = function(){ return $('#cardsRoot .cd-shop .cd-card[data-key="tactic:heavy_blow"] .cd-mkt'); }, mk2 = function(){ return $('#cardsRoot .cd-shop .cd-card[data-key="tactic:guard_break"] .cd-mkt'); };   /* (GUARD BREAK, Unrefined as BLOCK was: no BLOCK card since 2026-12-11) */
     _cdShopTab = 'singles'; _cdShopKind = 'tactic'; _cdShopRar = 'all'; cardsOpenShop(); await wait(150);
     out.first = { open: cardsPanelOpen, cards: document.querySelectorAll('#cardsRoot .cd-shop .cd-card').length, arrow: !!mk(), price: shopValue('tactic:heavy_blow') };
     cardsClose(); out.seen = marketSeenPrice('tactic:heavy_blow');
     for (var i = 0; i < 20; i++) marketBattleEnd({ result: 'win', forms: ['form:quillstone'], wild: ['wild:ant:scout'], cards: ['tactic:heavy_blow'] });
-    for (var j = 0; j < 20; j++) marketBattleEnd({ result: 'loss', forms: ['form:quillstone'], wild: ['wild:ant:scout'], cards: ['tactic:block'] });
+    for (var j = 0; j < 20; j++) marketBattleEnd({ result: 'loss', forms: ['form:quillstone'], wild: ['wild:ant:scout'], cards: ['tactic:guard_break'] });
     _cdShopTab = 'singles'; _cdShopKind = 'tactic'; cardsOpenShop(); await wait(150);
     var a = mk(), b = mk2(); out.after = { price: shopValue('tactic:heavy_blow'), up: a ? a.className + '|' + a.textContent : null, down: b ? b.className + '|' + b.textContent : null, btn: ($('#cardsRoot .cd-shop .cd-card[data-key="tactic:heavy_blow"] .cd-btn .cd-bl') || {}).textContent,
       eq: !!document.querySelector('#cardsRoot .cd-shop .cd-card:not([data-key^="tactic:"]) .cd-mkt'), w: a ? Math.round(a.getBoundingClientRect().width) : 0, cardW: Math.round($('#cardsRoot .cd-shop .cd-card[data-key="tactic:heavy_blow"]').getBoundingClientRect().width) };
@@ -200,7 +200,7 @@ function realShop() {
     check('(real browser, 1024 × 768) the shop: no arrow on a first visit; the prices seen kept as it closes; after battles the price that rose has a green ▲ and the one that fell a red ▼, the price and what it was; an equip card none; the next visit none', () => {
         if (S === null) { console.log('       (no browser here: not checked)'); return; }
         ok(S && !S.err, 'the page: ' + (S && S.err)); same(S.first.open, true, 'the shop open'); ok(S.first.cards > 0, 'its cards'); same(S.first.arrow, false, 'an arrow on a first visit'); same(S.seen, 150, 'the price seen');
-        ok(S.after.price > 150, 'the price rose: ' + S.after.price); same(S.after.up, 'cd-mkt up|▲ ◆' + S.after.price + ' · WAS ◆150', 'its arrow'); ok(/^cd-mkt down\|▼ ◆\d+ · WAS ◆90$/.test(S.after.down || ''), 'BLOCK\'s arrow: ' + S.after.down);
+        ok(S.after.price > 150, 'the price rose: ' + S.after.price); same(S.after.up, 'cd-mkt up|▲ ◆' + S.after.price + ' · WAS ◆150', 'its arrow'); ok(/^cd-mkt down\|▼ ◆\d+ · WAS ◆90$/.test(S.after.down || ''), 'GUARD BREAK\'s arrow: ' + S.after.down);
         same(S.after.btn, 'BUY ◆' + S.after.price, 'its button'); same(S.after.eq, false, 'an arrow on another kind'); ok(S.after.w > 0 && S.after.w <= S.after.cardW + 1, 'the arrow\'s line fits its card: ' + S.after.w + ' of ' + S.after.cardW); same(S.again, false, 'an arrow on the next visit');
     });
 

@@ -90,9 +90,10 @@ const C7 = [[0, 0], [1, 0], [0.5, 0.866], [-0.5, 0.866], [-1, 0], [-0.5, -0.866]
             __put(player, B.x + 3.5, B.y + 2.6); mine.forEach((q, i) => { __put(q, B.x + 3.5 + (i + 1) * 0.6, B.y + 3.2); q.health = q.maxHealth; q._nearestEnemy = null; q._enemyCacheFrame = frame; });
             a.health = a.maxHealth * 0.3; const spot = healBaySpot(a), want = [B.x + HEAL_BAY.ring[0][0], B.y + HEAL_BAY.ring[0][1]];
             let arrived = -1, whole = -1; for (let i = 0; i < 1500; i++) { __tick(1, true); if (arrived < 0 && Math.hypot(a.x - want[0], a.y - want[1]) < 0.15) arrived = i; if (whole < 0 && a.health >= a.maxHealth) whole = i; if (whole >= 0 && i > whole + 300) break; }
-            return { spot: spot && [+(spot[0] - B.x).toFixed(3), +(spot[1] - B.y).toFixed(3)].join(), arrived, whole, back: +Math.hypot(a.x - player.x, a.y - player.y).toFixed(2), others: mine.slice(1).every(q => !healBayAt(q.x, q.y)) }; })()`);
+            return { spot: spot && [+(spot[0] - B.x).toFixed(3), +(spot[1] - B.y).toFixed(3)].join(), arrived, whole, back: +Math.hypot(a.x - player.x, a.y - player.y).toFixed(2), home: (() => { const s = formationSpot(a); return s ? +Math.hypot(a.x - s[0], a.y - s[1]).toFixed(2) : -1; })(), onBay: !!healBayAt(a.x, a.y), most: FORMATION.back + FORMATION.loneWolf + 0.6, others: mine.slice(1).every(q => !healBayAt(q.x, q.y)) }; })()`);
         same(r.spot, '0.5,0.866', 'its hex (the first of the ring)'); ok(r.arrived >= 0 && r.arrived < 400, 'it never got to its hex: ' + r.arrived); ok(r.whole > r.arrived, 'it was not made whole there: ' + r.whole);
-        ok(r.back < 3, 'it did not come back to you: ' + r.back + ' tiles off'); same(r.others, true, 'the whole ones went to the bay');
+        // (back to its own place round you, js/formation.js formationSpot: a Mage's is FORMATION.back behind you, a LONE WOLF's farther, on a hex's middle; "< 3 tiles" failed 1 run in 5 at 3.07)
+        same(r.onBay, false, 'it stayed on the bay'); ok(r.home >= 0 && r.home < 0.6, 'it did not come back to its place by you: ' + r.home + ' off it, ' + r.back + ' tiles off you'); ok(r.back < r.most, 'too far from you: ' + r.back); same(r.others, true, 'the whole ones went to the bay');
     });
     check('none goes: a whole one, one with you 12 tiles off the bay, one that has seen an enemy, one posted to a room; your second follower takes the ring\'s second hex', () => {
         const r = G.J(`(() => { const B = __B, mine = followers.filter(a => a.team === 'green' && !a.dead), a = mine[0], b = mine[1];

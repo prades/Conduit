@@ -124,6 +124,22 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
+## The Technicians' Secondaries and the block rule (2026-12-11; `TECHNICIAN-SECONDARIES.md`)
+- *Built in `2026-11-17jq` with the agent's readings below (`TECHNICIAN-SECONDARIES.md` §7); each is the owner's to confirm or change.*
+- **The new class of block cards** (the owner: "We need a new class of block cards"): what answers an elemental or earthquake attack, which nothing can block now (the rule is in: "Rule now"). To draft for the owner.
+- **The owner's words on the attack types** ("Earth must be slow and wide low damage no blocks elemental is acute and long distance should be mild"): what they change in numbers. Nothing changed yet.
+- **The real-time fights:** today's Secondaries or the new ones there? (built: card battles only). The INFO screen still names today's (the catalog shows the new ones).
+- **ION ORB's "+1 speed"** in a card battle (built: a hex more on a MOVE that round), and whom its basic hit's electric energy goes to (built: the Manta Ray).
+- **The details** the page left open (built as the agent read them): TOXIC THREAD's trail on the blob's path, its poison 2 turns; GLACIER WALL losing health to an enemy that cannot walk past and stands beside it; BLADE ROLL's goo picked up by stepping or standing on it, 2 turns, shields 30 and 10, gone with the battle; a rooted enemy not pushed either.
+- **SHELL GUARD and SHIELD WALL under the block rule** (built: not blocks, unchanged); **ELEMENTAL BLOCK** (built: held to the rule).
+
+## Every creature blocks; the block cards modify the block (2026-12-11, built in `2026-11-17jv`; `INSTINCT-BATTLES.md` §9.33)
+- ~~**Elemental and earthquake blows**: does a modified block card get past the rule that nothing blocks them?~~ **Answered (the owner, 2026-12-11): "None for now"**; the rule stands for every block, and a new kind of block card answers them later (`TECHNICIAN-SECONDARIES.md` §3).
+- **The agent's readings** (§9.33, provisional): BRACE modifies the block with the four; a block card dropped on the follower gives the block order; bosses and the big-bodied block by their class's chance (else 0.12); a save's BLOCK cards paid back in shards.
+- **How often bosses should block** (built: the same chance as the rest, a big-bodied tank 0.35), and whether a boss's block should look or work differently.
+- ~~**The block cards' new words** ("Its block:"): keep them?~~ **Kept (the owner, 2026-12-11: "Yes").**
+- ~~**WARP FIELD** no longer cheapens the five block cards: is that wanted?~~ **Kept as it is (the owner, 2026-12-11: "Yes").**
+
 ## No bugs, no clones, no wild creatures: what the removal left for the owner (2026-12-11, branch `claude/start-game-project-HSh7Z` over build `2026-11-17jt`; not stamped; `HEXAGON-SWITCH-PLAN.md`)
 Every creature, the Ant Nest, the queens, the raids and the clone system are removed (the owner, 2026-12-11: "Bugs and clones are gone in this new game. No predators"). The agent stopped on these; each needs the owner's word:
 1. **What drops shards and cards now.** A kill paid shards on the spot, DNA splices and a case of scrap (the Armory terminal's ammunition and the machine gun's upgrades), sometimes a repair kit. Nothing is killed now but a robot's form, which pays its XP only. Options: (A) a robot's form pays shards when it falls, as a creature did; (B) a Circuit win pays shards with its pack; (C) only packs and chests (scrap then from chests alone, as now); (D) the prize bots' prizes, when they are designed.
