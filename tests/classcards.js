@@ -205,8 +205,8 @@ async function boot(search, store) {
     check('a hit that exploits no weakness is unchanged (a Quillstone\'s piercing bite on an ant with no element: the ant is not weak to piercing and resists Elemental)', () => {
         ok(close(J(`__ratio('quillstone', 'pressure_spur', 'ant', null)`), 1, 1e-9), 'the ratio');
     });
-    check('each opening alone adds the card\'s +20%: a race weak to the hit\'s physical type (a spider, to piercing); a race weak to Elemental (a scorpion); an element match-up (fire on a flux target); a stunned target; a sleeping one', () => {
-        const r = J(`[__ratio('quillstone', 'pressure_spur', 'spider', null), __ratio('quillstone', 'pressure_spur', 'scorpion', null), __ratio('quillstone', 'pressure_spur', 'ant', t => { t.element = 'flux'; }),
+    check('each opening alone adds the card\'s +20%: a race weak to the hit\'s physical type (a spider, to piercing); a race weak to Elemental (a scorpion); an element match-up (fire on an ice target, the wheel of twelve); a stunned target; a sleeping one', () => {
+        const r = J(`[__ratio('quillstone', 'pressure_spur', 'spider', null), __ratio('quillstone', 'pressure_spur', 'scorpion', null), __ratio('quillstone', 'pressure_spur', 'ant', t => { t.element = 'ice'; }),
             __ratio('quillstone', 'pressure_spur', 'ant', t => { t.stunned = 120; }), __ratio('quillstone', 'pressure_spur', 'ant', t => { t.asleep = 120; t.stunned = 0; })]`);
         ['physical type', 'Elemental', 'element match-up', 'stunned', 'asleep'].forEach((w, i) => ok(close(r[i], 1.2, 1e-9), w + ': ' + r[i]));
     });
@@ -214,8 +214,8 @@ async function boot(search, store) {
         const r = J(`[__ratio('quillstone', 'pressure_spur', 'ant', t => { t.glitched = 120; }), __ratio('staticorb', 'pressure_spur', 'mantis', null), __ratio('staticorb', 'pressure_spur', 'mantis', t => { t.element = 'ice'; })]`);
         ok(close(r[0], 1, 1e-9), 'glitched: ' + r[0]); ok(close(r[1], 1, 1e-9), 'a mantis: ' + r[1]); ok(close(r[2], 1, 1e-9), 'electric on ice: ' + r[2]);
     });
-    check('openings add up: two (a spider, stunned) +40%; all four on one hit with RUPTURE FANG (a Quillstone\'s PROJECTILE signature move on a stunned flux moth, weak to projectile and to Elemental) +160%; FAULTLINE TALON, one opening, +30%', () => {
-        const r = J(`[__ratio('quillstone', 'pressure_spur', 'spider', t => { t.stunned = 120; }), __ratio('quillstone', 'rupture_fang', 'moth', t => { t.element = 'flux'; t.stunned = 120; }, DMG_HIT_ALT), __ratio('quillstone', 'faultline_talon', 'spider', null)]`);
+    check('openings add up: two (a spider, stunned) +40%; all four on one hit with RUPTURE FANG (a Quillstone\'s PROJECTILE signature move on a stunned ice moth, weak to projectile and to Elemental) +160%; FAULTLINE TALON, one opening, +30%', () => {
+        const r = J(`[__ratio('quillstone', 'pressure_spur', 'spider', t => { t.stunned = 120; }), __ratio('quillstone', 'rupture_fang', 'moth', t => { t.element = 'ice'; t.stunned = 120; }, DMG_HIT_ALT), __ratio('quillstone', 'faultline_talon', 'spider', null)]`);
         ok(close(r[0], 1.4, 1e-9), 'two openings: ' + r[0]); ok(close(r[1], 2.6, 1e-9), 'four openings: ' + r[1]); ok(close(r[2], 1.3, 1e-9), 'Precision: ' + r[2]);
     });
     check('ice on core: the elemental part does nothing and is no opening; on a stunned core target the +20% falls on the physical part that lands (an ice Maw)', () => {

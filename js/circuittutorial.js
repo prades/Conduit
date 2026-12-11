@@ -8,6 +8,8 @@
 //                          Moving is taught by a small hint on screen only, no talk about it: you walk to the lit ring in front of the Crystal.
 //   BEAT 2 · THE PICK      the Crystal shows three creatures, random each game, that hop out of it; one hops over and picks you; it is yours, at level 8 (the owner: so evolving's rule holds).
 //                          The Crystal gives you an energy card and you evolve it, quick: a tap on FEED IT, a flash, done. Its lines approved word for word (the owner: "Yes lines good").
+//                          Feeding it is not a must (the owner, 2026-12-07: "You don't need to do that. You can run to the shop and buy a pack and then involve [evolve] your follower that way, and that
+//                          text bubble should go away."): evolved any way, by a card from a pack included, the beat is passed, the Crystal's box with FEED IT goes and its card is never given.
 //                          Then it sends you to the Fire Carrier (the first match, as the Circuit's challenge is built today: §4 R2, R3).
 // NOT BUILT YET (the next beats, §0): the scripted first match (two Quillstones, COUNTER lent, the finish by Instinct), the first pack with Blaze, the begging scene, formations at the board,
 // the Ultimate's pop-up. Nothing of the old facility story runs here: no blackout, no old tutorial, no class picker, no three starting followers, no cards screen on a fresh run.
@@ -69,6 +71,7 @@ function circuitTutorialStart(F, saved) {
     else if (beat === "open" || beat === "three") beat = "evolve";
     if (beat === "evolve") {
         _ct.picked = (d && d.uid && mine.find(f => f.uid === d.uid)) || mine.find(f => !f.evolved) || null;
+        if (_ct.picked && _ct.picked.evolved) _ct.picked = null;   // (saved after it evolved another way, before the beat moved on: passed)
         if (!_ct.picked) beat = "carrier";
         else { _ct.uid = _ct.picked.uid || null; _ct.el = d && _ctElOk(_ct.picked, d.el) ? d.el : _ctElFor(_ct.picked); if (!_ct.el) beat = "carrier"; }
     }
@@ -109,6 +112,7 @@ function _ctClear(x, y) {
 // ── THE BEATS ──
 function _ctGo(beat, loaded) {
     const C = CIRCUIT_TUTORIAL, L = C.lines; _ct.beat = beat; _ct.t = _ctF();
+    if (beat !== "evolve" && typeof dialogueDismiss === "function") dialogueDismiss("ctut:feed");   // (past the evolve, however it was passed: the Crystal's box with FEED IT goes)
     if (beat === "open") {
         _ctSay(L.open[0]); if (typeof dialogueSay === "function") dialogueSay("player", L.you, { key: "ctut:you", group: "ctut" });
         for (let i = 1; i < L.open.length; i++) _ctSay(L.open[i]);
@@ -160,7 +164,7 @@ function circuitTutorialTick() {
             if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: _ct.picked.x, y: _ct.picked.y, text: "◆ " + (typeof energyLabel === "function" ? energyLabel(_ct.el) : _ct.el) + " ENERGY CARD", color: col, size: 14, life: 110, vy: -0.025 });
             _ctRing(_ct.picked.x, _ct.picked.y, col, 0.8);
         }
-        if (!_ct.picked || _ct.picked.dead) _ctGo("carrier");
+        if (!_ct.picked || _ct.picked.dead || _ct.picked.evolved) _ctGo("carrier");   // (evolved without FEED IT, by a card of your own from a pack: passed all the same)
     } else if (_ct.beat === "carrier") {
         const r = typeof circuitRobots === "function" ? circuitRobots().find(q => q.id === "carrier_fire") : null;
         if (r && r.beaten) _ctGo("won");   // the first match won: the beats after it are not built yet
@@ -200,8 +204,7 @@ function circuitTutorialFeed() {
     if (!done) { const why = typeof energyEvolveWhyNot === "function" ? energyEvolveWhyNot(f, el) : null; if (why && typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: f.x, y: f.y, text: why, color: "#ff8a6a", size: 12, life: 80, vy: -0.03 }); return false; }
     const col = typeof energyColor === "function" ? energyColor(el) : CIRCUIT_TUTORIAL.col;
     _ctRing(f.x, f.y, col, 1.2); _ctPuff(f.x, f.y, col);   // a quick flash
-    if (typeof dialogueDismiss === "function") dialogueDismiss("ctut:feed");
-    _ctGo("carrier");
+    _ctGo("carrier");   // (the box with FEED IT goes there)
     return true;
 }
 

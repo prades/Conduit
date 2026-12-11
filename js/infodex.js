@@ -107,44 +107,45 @@ function infoEntries() {
 
     // ── ELEMENTS ──
     const mult = (a, d) => typeof getElementMultiplier === "function" ? getElementMultiplier(a, d) : 1;
-    const strong = typeof ELEMENT_STRONG_AGAINST !== "undefined" ? ELEMENT_STRONG_AGAINST : { fire: "flux", flux: "toxic", toxic: "fire", electric: "core", core: "ice", ice: "electric" };
-    const weak = typeof ELEMENT_WEAK_TO !== "undefined" ? ELEMENT_WEAK_TO : { fire: "toxic", flux: "fire", toxic: "flux", electric: "ice", core: "electric", ice: "core" };
-    add("wheel", "elements", "THE WHEEL", UI_GOLD, "Two triangles, on every hit",
-        ["FIRE beats FLUX, FLUX beats TOXIC, TOXIC beats FIRE. ELECTRIC beats CORE, CORE beats ICE, ICE beats ELECTRIC. A hit of the element that beats its target's does ×" + mult("fire", "flux") + "; the one it is beaten by does ×" + mult("flux", "fire") + "; ice does " + (mult("ice", "core") === 0 ? "nothing" : "×" + mult("ice", "core")) + " to core." +
-            " Outside the triangles, WATER beats FIRE and is beaten by ELECTRIC and BLOOM.",
+    // THE TWELVE-ELEMENT WHEEL (js/elements.js; the owner, 2026-12-07): each element's two it beats and two it is beaten by; ROCK, METAL, MAGNETIC and LIGHT are not in the game yet (named, no colour of their own)
+    const beats = id => (typeof ELEMENT_BEATS !== "undefined" && ELEMENT_BEATS[id]) || [], beatenBy = id => (typeof ELEMENT_BEATEN_BY !== "undefined" && ELEMENT_BEATEN_BY[id]) || [];
+    const elCol = id => (ELEMENTS.find(x => x.id === id) || {}).color || "#8890a0", elNames = l => l.map(_ipElName).join(" and ");
+    const wheelRows = id => beats(id).map(e => ["BEATS", _ipElName(e), elCol(e)]).concat(beatenBy(id).map(e => ["WEAK TO", _ipElName(e), elCol(e)]));
+    add("wheel", "elements", "THE WHEEL", UI_GOLD, "Twelve elements, on every hit",
+        ["One wheel of twelve: " + (typeof ELEMENT_WHEEL !== "undefined" ? ELEMENT_WHEEL.concat(ELEMENT_WHEEL[0]).map(_ipElName).join(" > ") : "") + ". Round it each element beats the next two: a hit of the element that beats its target's does ×" + mult("fire", "ice") + "; the other way round ×" + mult("ice", "fire") + "; any other pair is even.",
+         "ROCK, METAL, MAGNETIC and LIGHT are not in the game yet: their places on the wheel wait for them.",
          "It runs on every hit, your followers' and the creatures' alike, against anything that has an element. A follower's element comes from the energy card it holds (ENERGY CARDS); one with none is NEUTRAL, and its hits are plain."],
-        [["BEATS", "×" + mult("fire", "flux"), "#7fffb0"], ["BEATEN BY", "×" + mult("flux", "fire"), "#ff8a7a"], ["ICE ON CORE", mult("ice", "core") === 0 ? "no damage" : "×" + mult("ice", "core"), "#99ddff"]]);
+        [["BEATS", "×" + mult("fire", "flux"), "#7fffb0"], ["BEATEN BY", "×" + mult("flux", "fire"), "#ff8a7a"], ["ELEMENTS", "12 · 4 not in the game yet", UI_GOLD]]);
     ELEMENTS.forEach(el => {
         if (el.none) return;   // (NO ELEMENT is no element: the ENERGY CARDS entry, below, says what it is)
         const a = _IP_ATTACKS[el.id] || {}, proc = typeof ELEMENT_PROC_CHANCE !== "undefined" ? ELEMENT_PROC_CHANCE[el.id] : undefined;
-        const more = typeof ELEMENT_MATCHUPS_EXTRA !== "undefined" ? ELEMENT_MATCHUPS_EXTRA[el.id] : null;
-        if (more) {   // WATER (docs/WATER-LINE.md, stage 1): outside the two triangles, with match-ups of its own (js/elements.js); its status SOAKED; nothing makes it yet
+        const more = el.id === "water" ? { beats: beats(el.id), beatenBy: beatenBy(el.id) } : null;
+        if (more) {   // WATER (docs/WATER-LINE.md, stage 1): on the wheel (js/elements.js); its status SOAKED; nothing makes it yet
             const S = typeof SOAKED !== "undefined" ? SOAKED : { frames: 180, extra: 1.25, elements: ["electric", "toxic", "ice"], turnChance: 0.25 }, names = l => l.map(_ipElName).join(" and "), L = el.label.toUpperCase();
             add("el_" + el.id, "elements", L, el.color, "Beats " + names(more.beats).toLowerCase() + ", weak to " + names(more.beatenBy).toLowerCase(),
-                ["A " + L + " follower stands outside the two triangles: it hits " + names(more.beats) + " for ×" + mult(el.id, more.beats[0]) + " and " + names(more.beatenBy) + " for ×" + mult(el.id, more.beatenBy[0]) +
+                ["A " + L + " follower hits " + names(more.beats) + " for ×" + mult(el.id, more.beats[0]) + " and " + names(more.beatenBy) + " for ×" + mult(el.id, more.beatenBy[0]) +
                  "; " + names(more.beats) + " hits it for ×" + mult(more.beats[0], el.id) + ", and " + names(more.beatenBy) + " for ×" + mult(more.beatenBy[0], el.id) + ".",
                  "Its status is SOAKED: for " + sec(S.frames) + " the electric, toxic and ice parts of a hit on a soaked unit, and its poison, do ×" + S.extra + "; in a card battle it has a " + Math.round(S.turnChance * 100) + "% chance each turn to lose that turn.",
                  "No follower, egg, creature or energy card is " + L + " yet: its forms are not in the game."],
-                [["BEATS", _ipElName(more.beats[0]), (ELEMENTS.find(x => x.id === more.beats[0]) || {}).color]].concat(more.beatenBy.map(w => ["WEAK TO", _ipElName(w), (ELEMENTS.find(x => x.id === w) || {}).color]))
+                wheelRows(el.id)
                     .concat([["SOAKED", "electric · toxic · ice ×" + S.extra + " · " + Math.round(S.turnChance * 100) + "% lose a turn · " + sec(S.frames), el.color], ["FOUND", "not yet", UI_GOLD]]));
             return;
         }
-        if (!strong[el.id]) {   // BLOOM (build 2026-11-08i; docs/CONVERSION.md): outside the two triangles, made only by conversion, its hits MEND
+        if (el.id === "blossom") {   // BLOOM (build 2026-11-08i; docs/CONVERSION.md): made only by conversion, its hits MEND; on the wheel since the twelve (it was ×1 against all)
             const M = typeof ELEMENT_MEND !== "undefined" ? ELEMENT_MEND : { radius: 4, share: 0.02 };
-            add("el_" + el.id, "elements", el.label.toUpperCase(), el.color, "Outside the triangles; its hits mend",
-                ["A " + el.label.toUpperCase() + " follower stands outside the two triangles: it hits every element for ×" + mult(el.id, "fire") + ", and every element hits it for ×" + mult("fire", el.id) + ".",
+            add("el_" + el.id, "elements", el.label.toUpperCase(), el.color, "Beats " + elNames(beats(el.id)).toLowerCase() + "; its hits mend",
+                ["A " + el.label.toUpperCase() + " follower hits " + elNames(beats(el.id)) + " for ×" + mult(el.id, beats(el.id)[0]) + " and " + elNames(beatenBy(el.id)) + " for ×" + mult(el.id, beatenBy(el.id)[0]) + "; every other element, and every other element it, ×1.",
                  "It is never found: no recruit, egg or creature is " + el.label.toUpperCase() + ". The purification module in the Sewers, once it has run, converts a toxic follower into one (its level, XP, bond and stats stay).",
                  "Its hits MEND: each heals the most hurt of your followers within " + M.radius + " tiles by " + Math.round(M.share * 100) + "% of its maximum health. Its evolved Brawler and Technician hit for " + (typeof ELEMENT_ATTACKS !== "undefined" && ELEMENT_ATTACKS.blossom ? ELEMENT_ATTACKS.blossom.mult : 0.45) + " × their attack (SUNDEW's sting " + (typeof ELEMENT_ATTACKS !== "undefined" && ELEMENT_ATTACKS.blossom ? ELEMENT_ATTACKS.blossom.sting : 0.63) + " ×; 1 WILL); before it evolves a follower makes a plain hit (a Mage shoots). Its Ultimates are its forms' own.",
                  (() => { const fs = typeof EVOLUTIONS !== "undefined" ? Object.values(EVOLUTIONS).filter(d => d.element === el.id && !d.legacy && !d.aside) : [];   // (its forms in the game: the THORNWHIP since build 2026-11-08j)
                    return fs.length ? "Its forms: " + fs.map(d => "a " + el.label.toUpperCase() + " " + roleLabel(d.role) + " evolves at level " + (typeof EVOLVE_LEVEL !== "undefined" ? EVOLVE_LEVEL : 10) + " into the " + d.name + (d.shot ? " (" + d.shot + (d.move ? "; " + d.move : "") + ")" : "")).join("; ") + ". The others are not in the game yet." : "Its forms are not in the game yet."; })()],
-                [["AGAINST ALL", "×" + mult(el.id, "fire")], ["MEND", Math.round(M.share * 100) + "% · " + M.radius + " tiles", el.color], ["FOUND", "never: converted", UI_GOLD]]);
+                wheelRows(el.id).concat([["MEND", Math.round(M.share * 100) + "% · " + M.radius + " tiles", el.color], ["FOUND", "never: converted", UI_GOLD]]));
             return;
         }
-        add("el_" + el.id, "elements", el.label.toUpperCase(), el.color, "Beats " + _ipElName(strong[el.id]).toLowerCase() + ", weak to " + _ipElName(weak[el.id]).toLowerCase(),
-            ["A " + el.label.toUpperCase() + " follower hits " + _ipElName(strong[el.id]) + " for ×" + mult(el.id, strong[el.id]) + " and " + _ipElName(weak[el.id]) + " for ×" + mult(el.id, weak[el.id]) + (el.id === "ice" ? ", and does nothing to CORE" : "") + ".",
+        add("el_" + el.id, "elements", el.label.toUpperCase(), el.color, "Beats " + elNames(beats(el.id)).toLowerCase() + ", weak to " + elNames(beatenBy(el.id)).toLowerCase(),
+            ["A " + el.label.toUpperCase() + " follower hits " + elNames(beats(el.id)) + " for ×" + mult(el.id, beats(el.id)[0]) + " and " + elNames(beatenBy(el.id)) + " for ×" + mult(el.id, beatenBy(el.id)[0]) + "; they hit it the other way round.",
              "Its move, " + (a.physical || "—") + " (1 WILL), is the everyday hit of its evolved Brawlers and Technicians; before it evolves a follower makes a plain hit (a Mage shoots). No element has an ultimate: each evolved form has its own. Its hits can " + (a.proc || "proc") + " the target. (Elements have no special attack: a follower's attacks are its primary, an alternate, a card's special attack and its ultimate.)"],
-            [["BEATS", _ipElName(strong[el.id]), ELEMENTS.find(x => x.id === strong[el.id]).color], ["WEAK TO", _ipElName(weak[el.id]), ELEMENTS.find(x => x.id === weak[el.id]).color],
-             ["EVOLVED HIT", a.physical || "—"], ["PROC", (proc !== undefined ? Math.round(proc * 100) + "% " : "") + (a.proc || "")]]);
+            wheelRows(el.id).concat([["EVOLVED HIT", a.physical || "—"], ["PROC", (proc !== undefined ? Math.round(proc * 100) + "% " : "") + (a.proc || "")]]));
     });
 
     // ── RULES ──

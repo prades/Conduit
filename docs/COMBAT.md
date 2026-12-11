@@ -396,7 +396,7 @@ The owner asked for a draft of the enemy side and approved it as drafted; the re
 |---|---|---|
 | Spine-legged (the Crustacean, renamed in build `2026-11-08h`) | Crushing, Earthquake | Slashing, Piercing |
 | Mollusk | Slashing, Piercing | Crushing, Earthquake |
-| Elemental | Earthquake, Projectile | Slashing, Elemental |
+| Elemental | Earthquake, Projectile | Slashing, Piercing (Slashing, Elemental till the wheel of twelve, 2026-12-07: §11) |
 | Drone | Crushing, Elemental | Piercing, Projectile |
 | Jelly | Slashing, Elemental | Crushing, Projectile |
 
@@ -695,3 +695,30 @@ A moved object keeps its kind and its traits. It gives cover, and is seen over, 
 - **The agent's, provisional:** "nearby" is its room (or its place: the Nest, a domain) within 12 tiles; it looks again every 15 frames; "in it" is within 60% of the spot's radius; held at a rock's edge already in REEF's reach, it fights from there. `FOLLOWER_HEAL` in `js/npc.js`.
 - **Tests:** `tests/cardbattle.js`, "SEEKING HEALING IN REAL TIME". **Not playtested; not seen on an iPad.**
 
+
+## 11. The wheel of twelve elements (the owner, 2026-12-07; build `2026-11-17jh`)
+
+- **The ask** (the owner, 2026-12-07): "Can we look at the weakness and resistance wheel of all the creatures and elements and see if we should remix any of these? I think we should. I know that fire should be good against ice." Asked how big a remix: **"Full redraw"**. Shown an eight-element draft (`../design/elements/wheel-draft.png`): "I also had a few more elements in the mix, including magnetic rock, light, and metal" (the four conversions, `DEALT-CARDS.md` §30). Shown the twelve (`../design/elements/wheel-draft2.png`): **"Build 12 now"**.
+- **The rule** (`js/elements.js` `ELEMENT_WHEEL`, `getElementMultiplier`): one wheel, in this order: **BLOOM → ELECTRIC → WATER → ROCK → FIRE → ICE → MAGNETIC → METAL → CORE → LIGHT → FLUX → TOXIC →** (back to BLOOM). Each element **beats the next two** (its hit ×1.75) and is **beaten by the two before it** (its hit on them ×0.7); with the other seven it is even (×1). NEUTRAL and anything off the wheel are ×1.
+
+| Element | Beats (×1.75) | Weak to | The reason drawn |
+|---|---|---|---|
+| BLOOM | Electric, Water | Flux, Toxic | roots ground the charge and drink the water |
+| ELECTRIC | Water, Rock | Toxic, Bloom | shocks through water, splits stone |
+| WATER | Rock, Fire | Bloom, Electric | wears stone, puts out flame |
+| ROCK *(not in the game)* | Fire, Ice | Electric, Water | smothers fire, crushes ice |
+| FIRE | Ice, Magnetic | Water, Rock | melts ice; heat ends magnetism |
+| ICE | Magnetic, Metal | Rock, Fire | freezes, makes metal brittle |
+| MAGNETIC *(not in the game)* | Metal, Core | Fire, Ice | pulls metal and the iron core |
+| METAL *(not in the game)* | Core, Light | Ice, Magnetic | drills core, mirrors light |
+| CORE | Light, Flux | Magnetic, Metal | blocks light, anchors flux |
+| LIGHT *(not in the game)* | Flux, Toxic | Metal, Core | shines through crystal, burns off poison |
+| FLUX | Toxic, Bloom | Core, Light | warps them |
+| TOXIC | Bloom, Electric | Flux, Light | poisons plants, eats circuits |
+
+- **Kept from before:** WATER beats FIRE and is beaten by ELECTRIC and BLOOM (`WATER-LINE.md`, the owner, 2026-11-29); FLUX beats TOXIC. **New:** FIRE beats ICE (the owner's ask). **Gone (superseded):** the two triangles (Fire > Flux > Toxic > Fire, Electric > Core > Ice > Electric), ice on core's ×0.5 (×0 before build `2026-11-17dd`), BLOOM's ×1 against every element but water (`CONVERSION.md`).
+- **The agent's, approved as drawn:** the order of the wheel (so every pair but the owner's). The ×1.75 and ×0.7 are the numbers that were already the game's.
+- **The four not in the game:** ROCK, METAL, MAGNETIC and LIGHT have their places, so an element beside one has fewer match-ups in play till it comes. Today: FIRE beats only ICE; CORE only FLUX; FLUX and TOXIC are beaten by one each; and **ICE beats nothing in play** (it beats MAGNETIC and METAL) while FIRE beats it: an open question for the owner (`OPEN-QUESTIONS.md`). Nothing makes the four; they have no colour, icon or energy card.
+- **The Elemental body** (the owner, "Fix Elemental", then "Slashing + piercing"): the Elemental subclass resists **Slashing and Piercing** (it resisted Slashing and Elemental), so the seven Elemental forms (the Maw, Ember Hood, Thunderhead, Rotshard, Thornwhip, Hydra Stone, Igloo) take elemental hits plainly. Weak to Earthquake and Projectile as before (§7.8).
+- **The robots** (`FACILITY-CIRCUIT.md` §4): their hits meet the same function, so they play by the wheel with no change.
+- **Tests:** `tests/damage.js`, `tests/infodex.js`, `tests/index.js`, `tests/conversion.js` (updated to the wheel). **Not playtested; not seen on an iPad.**
