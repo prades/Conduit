@@ -382,7 +382,7 @@ function measure(w, h, query, seed) {
         same(r.evolved, 'quillstone', 'the form'); same(r.role, 'brawler', 'the form\'s role');
     });
     await check('falling for good: the slots are empty, the preserved body keeps none, and a body restored later has empty slots', () => {
-        const r = J(`(function(){ const f = __wear(__fresh(1)[0]); __fall(f, true); const body = cloneBodies.filter(b => b.kind === 'follower')[0]; const o = { body: !!body, recCards: body ? body.rec.cards : 'no body', worn: equipWorn(f), queued: respawnQueue.filter(e => !e.isClone).length };
+        const r = J(`(function(){ const f = __wear(__fresh(1)[0]); __fall(f, true); const body = fallenBodies.filter(b => b.kind === 'follower')[0]; const o = { body: !!body, recCards: body ? body.rec.cards : 'no body', worn: equipWorn(f), queued: respawnQueue.filter(e => !e.isClone).length };
             const back = spawnFollowerFromSave(body.rec); o.restored = equipSlots(back).join('|'); o.restoredField = back.cards === undefined; return o; })()`);
         same(r.body, true, 'no body'); same(r.recCards, undefined, 'the body kept its cards'); same(r.worn, 0, 'the fallen one still wears them'); same(r.queued, 0, 'it was queued to come back'); same(r.restored, '|', 'the restored body\'s slots'); same(r.restoredField, true, 'a field was left');
     });

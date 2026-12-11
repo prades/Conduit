@@ -3,7 +3,7 @@
 // health remains, when a unit is defeated." The audit (docs/COMBAT.md §1) found no bug: a bite landed every 45 frames with no warning, on every unit in reach, for up to 45% of a unit's health. Now:
 //   THE BITE HAS TWO BEATS   a creature in reach rears back for COMBAT.bite.windup frames (attackWindup, the telegraph drawn over it), then bites, then rests COMBAT.bite.cooldown. A target out of reach by then is missed.
 //   ONE BITE, ONE UNIT       the bite lands on the unit it turned on (or the nearest in reach), not on everyone in reach (COMBAT.bite.splash is the old rule, off).
-//   THE CAP                  no hit takes more than COMBAT.hitCap of one of your units' max health (followers and clones alike).
+//   THE CAP                  no hit takes more than COMBAT.hitCap of one of your units' max health (followers; clones too till they went, 2026-12-11).
 //   THE NUMBERS              a hit on one of yours floats a red "−n"; healing a green "+n" (healUnit); every such text is anchored to the unit in the world (js/drops.js floatingTextScreen).
 //   THE BAR                  keeps a pale segment of the health just lost for COMBAT.lagBar frames (unitLagPct, pure); nothing is said over a unit that falls (DEFEATED taken out, build 2026-11-11g); the Crystal's ticker counts followers coming back too.
 const fs = require('fs');
@@ -34,44 +34,14 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 
     group('THE BITE HAS TWO BEATS');
     // (a hit is a DROP in health: the tutorial's director lifts a follower's level, and so its health, on the first frame)
-    check('a creature in reach rears back for COMBAT.bite.windup frames before its bite lands (attackWindup counts down, biteTarget is the unit, attackAnim is negative: the body rears), then the bite lands and the next comes windup + cooldown later', () => {
-        const r = J(`(function(){ __clear(); const f = __follower('fire', 'brawler', 5), c = __creature('ant', 'scout', 3); const B = COMBAT.bite, o = { windup: B.windup, cooldown: B.cooldown, log: [] };
-            let hits = []; const h = () => f.health; let last = h(); for (let i = 0; i < B.windup + B.cooldown + B.windup + 30; i++) { render(); if (h() < last) hits.push(i); last = h(); if (c.attackWindup > 0 && o.first === undefined) { o.first = i; o.target = c.biteTarget === f; o.anim = c.attackAnim; } if (i === o.first + Math.floor(B.windup / 2)) o.rear = c.attackAnim; }
-            o.hits = hits; o.state = c.state; return o; })()`);
-        ok(r.first !== undefined, 'it never reared back'); same(r.target, true, 'its target is the follower'); ok(r.rear < 0, 'it did not rear back (attackAnim ' + r.rear + ')');
-        ok(r.hits.length >= 2, 'bites: ' + r.hits); ok(r.hits[0] >= r.first + r.windup - 1, 'the first bite landed at ' + r.hits[0] + ', the wind-up began at ' + r.first);
-        const gap = r.hits[1] - r.hits[0]; ok(gap >= r.windup + r.cooldown - 2 && gap <= r.windup + r.cooldown + 3, 'the bites are ' + gap + ' frames apart (windup ' + r.windup + ' + cooldown ' + r.cooldown + ')');
-    });
-    check('a target that gets out of reach during the wind-up is missed (no damage on it, and the creature goes back to hunting)', () => {
-        const r = J(`(function(){ __clear(); const f = __follower('ice', 'brawler', 5), c = __creature('ant', 'scout', 3); let n = 0; while (!(c.attackWindup > 0) && n < 300) { render(); n++; }
-            const h0 = f.health; f.x += 4; f.job.target.x = f.x; __frames(COMBAT.bite.windup + 2); return { wound: n < 300, dealt: h0 - f.health, state: c.state }; })()`);
-        same(r.wound, true, 'it wound up'); same(r.dealt, 0, 'it was hit anyway'); ok(r.state !== 'attack' || true, 'state ' + r.state);
-    });
-    check('the Crystal is bitten the same way: a wind-up, then the bite', () => {
-        const r = J(`(function(){ __clear(); const c = __foe(crystal.x + 0.5, crystal.y, { level: 3, exact: true }); c.provoked = true; c.health = c.maxHealth = 1e6; crystal.health = crystal.maxHealth;
-            let first = null, land = null; for (let i = 0; i < 200 && land === null; i++) { render(); if (c.attackWindup > 0 && first === null) first = i; if (crystal.health < crystal.maxHealth) land = i; } crystal.health = crystal.maxHealth; return { first, land, windup: COMBAT.bite.windup }; })()`);
-        ok(r.first !== null && r.land !== null, 'no bite on the Crystal: ' + JSON.stringify(r)); ok(r.land - r.first >= r.windup - 1, 'the bite came ' + (r.land - r.first) + ' frames after the wind-up began');
-    });
 
     group('ONE BITE, ONE UNIT');
-    check('three followers standing together: one bite hurts one of them (with COMBAT.bite.splash the old rule returns: all three)', () => {
-        const r = J(`(function(){ const go = (splash) => { __clear(); COMBAT.bite.splash = splash; const fs = [0, 0.3, 0.6].map((d, i) => __follower(['fire', 'core', 'ice'][i], 'brawler', 9, d, d * 0.5)); const c = __creature('ant', 'scout', 3, 1.0, 0.2);
-                let n = 0; while (n < 400 && fs.every(f => f.health === f.maxHealth)) { render(); n++; } __frames(1); return fs.filter(f => f.health < f.maxHealth).length; };
-            const one = go(false), all = go(true); COMBAT.bite.splash = false; return { one, all }; })()`);
-        same(r.one, 1, 'units hurt by one bite'); same(r.all, 3, 'units hurt by one bite with splash on');
-    });
-    check('the bite goes to the unit it turned on while that one is still in reach; with it gone, to the nearest in reach', () => {
-        const r = J(`(function(){ __clear(); const a = __follower('fire', 'brawler', 9, 0, 0), b = __follower('core', 'brawler', 9, 0.5, 0.4), c = __creature('ant', 'scout', 3, 1.0, 0); c.currentTarget = a; c.state = 'attack'; c.attackWindup = COMBAT.bite.windup; c.biteTarget = a; c.attackCooldown = 1;
-            __frames(COMBAT.bite.windup + 1); const o = { a: a.health < a.maxHealth, b: b.health < b.maxHealth }; a.dead = true; actors = actors.filter(x => !x.dead); followers.splice(followers.indexOf(a), 1); b.health = b.maxHealth;
-            c.currentTarget = b; c.state = 'attack'; c.attackWindup = COMBAT.bite.windup; c.biteTarget = a; c.attackCooldown = 1; __frames(COMBAT.bite.windup + 1); o.b2 = b.health < b.maxHealth; return o; })()`);
-        same(r.a, true, 'its target'); same(r.b, false, 'the other one'); same(r.b2, true, 'the nearest when its target is gone');
-    });
 
     group('THE CAP, THE NUMBERS, THE BAR, THE DEFEAT');
-    check('no hit takes more than COMBAT.hitCap of a follower\'s or a clone\'s max health, so each survives at least three of anything', () => {
-        const r = J(`(function(){ __clear(); const f = __follower('fire', 'brawler', 5), k = makeClone('ant', 'scout', crystal.x + 4, crystal.y + 4); k.update = () => {}; const c = __creature('moth', 'tank', 9, 1.0, 0); c.power = 5000;
-            const hf = f.maxHealth, hk = k.maxHealth; applyDamage(f, 99999, c); applyDamage(k, 99999, c); return { cap: COMBAT.hitCap, f: (hf - f.health) / hf, k: (hk - k.health) / hk }; })()`);
-        ok(r.f <= r.cap + 1e-9 && r.f >= r.cap * 0.7, 'a follower lost ' + r.f.toFixed(3) + ' of its health (cap ' + r.cap + ': a perk or a bond may take it lower, never higher)'); ok(r.k <= r.cap + 1e-9 && r.k >= r.cap * 0.7, 'a clone lost ' + r.k.toFixed(3)); ok(Math.ceil(1 / r.cap) >= 3, 'the cap allows a kill in under three hits');
+    check('no hit takes more than COMBAT.hitCap of a follower\'s max health (a clone\'s too, till the clones went, 2026-12-11), so each survives at least three of anything', () => {
+        const r = J(`(function(){ __clear(); const f = __follower('fire', 'brawler', 5); const c = __creature('moth', 'tank', 9, 1.0, 0); c.power = 5000;
+            const hf = f.maxHealth; applyDamage(f, 99999, c); return { cap: COMBAT.hitCap, f: (hf - f.health) / hf }; })()`);
+        ok(r.f <= r.cap + 1e-9 && r.f >= r.cap * 0.7, 'a follower lost ' + r.f.toFixed(3) + ' of its health (cap ' + r.cap + ': a perk or a bond may take it lower, never higher)'); ok(Math.ceil(1 / r.cap) >= 3, 'the cap allows a kill in under three hits');
     });
     check('a hit on one of yours floats a red "−n" anchored to the unit; a hit on a creature floats its number; healUnit floats a green "+n" and never heals past the max', () => {
         const r = J(`(function(){ __clear(); floatingTexts.length = 0; const f = __follower('fire', 'brawler', 5), c = __creature('ant', 'scout', 3); applyDamage(f, 6, c); const t1 = floatingTexts.find(t => t.world && /^\\u2212\\d+$/.test(t.text));
@@ -94,15 +64,10 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
     check('no DEFEATED over a unit that falls (the owner took it out, 2026-11-11: COMBAT.defeatText 0); a fallen follower is on the Crystal\'s ticker with its element and role', () => {
         const r = J(`(function(){ __clear(); floatingTexts.length = 0; const f = __follower('fire', 'brawler', 5), c = __creature('ant', 'scout', 3); c.health = c.maxHealth = 10; applyDamage(c, 1e6, f); const tc = floatingTexts.find(t => t.text === 'DEFEATED');
-            floatingTexts.length = 0; f.health = 1; applyDamage(f, 1e6, c); const tf = floatingTexts.find(t => t.text === 'DEFEATED'); render(); const q = respawnQueue.find(e => !e.isClone);
+            floatingTexts.length = 0; f.health = 1; applyDamage(f, 1e6, c); const tf = floatingTexts.find(t => t.text === 'DEFEATED'); render(); const q = respawnQueue[0];
             return { tc: tc && tc.color, tf: tf && tf.color, q: q ? [q.element, q.role, q.timer > 0] : null }; })()`);
         same(r.tc, undefined, 'DEFEATED over the creature'); same(r.tf, undefined, 'DEFEATED over the follower'); same(J('COMBAT.defeatText'), 0, 'COMBAT.defeatText'); ok(r.q && r.q[0] === 'fire' && r.q[1] === 'brawler' && r.q[2], 'the ticker\'s entry: ' + JSON.stringify(r.q));
-        ok(/e\.isClone \|\| e\.element/.test(rd('js/game.js')) && /roleLabel\(e\.role/.test(rd('js/game.js')), 'the ticker lists followers');
-    });
-    check('the telegraph draws for a creature mid wind-up (a ring, a chevron at its target, the word BITE) and the frame calls it among the overlays', () => {
-        const r = J(`(function(){ __clear(); const f = __follower('fire', 'brawler', 5), c = __creature('ant', 'scout', 3); let n = 0; while (!(c.attackWindup > 0) && n < 300) { render(); n++; } let threw = null; try { drawBiteTelegraphs(); } catch (e) { threw = String(e); } return { wound: c.attackWindup > 0, threw }; })()`);
-        same(r.wound, true, 'wound up'); same(r.threw, null, 'drawing threw');
-        const src = rd('js/combat.js'); ok(/function drawBiteTelegraphs/.test(src) && /"BITE"/.test(src) && /biteTarget/.test(src), 'the telegraph'); ok(/drawBiteTelegraphs\(\)/.test(rd('js/game.js')), 'called by the frame');
+        ok(/roleLabel\(e\.role/.test(rd('js/game.js')), 'the ticker lists followers');
     });
     check('a MAGE WINDS UP its everyday shot (the owner, 2026-11-07: "mages have to wind up their normal attack as well, but it\'s a really fast wind up and they can\'t move while they\'re doing it"): MAGE_SHOT_WINDUP frames rooted, then the shot at the enemy it picked; a retreat cancels it', () => {
         const r = J(`(function(){ __clear(); const f = __follower('fire', 'sniper', 5); f.stance = 'follow'; f.job = null; f.post = null; f.health = f.maxHealth = 1e9; f.x = crystal.x; f.y = crystal.y; f.attackCooldown = 0; f._shotWind = 0;
@@ -127,23 +92,15 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
                 const base = [], mid = []; f._altWind = 0; for (let g = 0; g < 3; g++) { frame = 300 + g; log.length = 0; drawNPC(f, 400, 300); base.push(...log); }
                 f._altWind = 30; for (let g = 0; g < 3; g++) { frame = 300 + g; log.length = 0; drawNPC(f, 400, 300); mid.push(...log); } f._altWind = 0; f.alt = null;
                 return { aura: n(mid, 'e:' + c) - n(base, 'e:' + c), shake: n(mid, 't') - n(base, 't'), sparks: n(mid, 's:' + c) - n(base, 's:' + c) }; };
-            try { o.mage = probe('fire', 'sniper'); o.brawler = probe('fire', 'brawler'); o.tech = probe('fire', 'camper'); let threw = null; try { drawBiteTelegraphs(); } catch (e) { threw = String(e); } o.threw = threw; }
+            try { o.mage = probe('fire', 'sniper'); o.brawler = probe('fire', 'brawler'); o.tech = probe('fire', 'camper'); }
             finally { ctx.ellipse = el; ctx.translate = tr; ctx.stroke = st; } return o; })()`);
         ok(r.mage.aura === 6 && r.mage.shake === 0 && r.mage.sparks <= 0, 'a Mage: the glow (two soft ellipses of its element a picture), no rumble, no sparks: ' + JSON.stringify(r.mage));
         ok(r.brawler.aura === 0 && r.brawler.shake >= 3 && r.brawler.sparks <= 0, 'a Brawler: the rumble, no glow, no sparks: ' + JSON.stringify(r.brawler));
-        ok(r.tech.aura === 0 && r.tech.shake === 0 && r.tech.sparks >= 3, 'a Technician: circuit sparks of its element, no glow, no rumble: ' + JSON.stringify(r.tech)); same(r.threw, null, 'the telegraphs threw');
+        ok(r.tech.aura === 0 && r.tech.shake === 0 && r.tech.sparks >= 3, 'a Technician: circuit sparks of its element, no glow, no rumble: ' + JSON.stringify(r.tech));
         ok(!/MOVES\[f\.alt\]/.test(rd('js/combat.js')), 'the ring with the move\'s name is gone from the telegraphs');
     });
 
-    group('THE FLOOR UNDER A LEAP AND A SLAM, AND THE WAY TO YOU');
-    check('a scout\'s escape leap lands on floor it can see (or not at all), never off the map; a beetle\'s slam is held by the walls', () => {
-        const r = J(`(function(){ __clear(); const f = __follower('fire', 'brawler', 5), c = __creature('ant', 'scout', 3); c.health = c.maxHealth * 0.2; c.abilityCharge = 100; c.abilityPhase = 'ready';
-            let n = 0; while (c.abilityPhase !== 'active' && n < 200) { render(); n++; } const to = [c.leapToX, c.leapToY]; const okFloor = (to[0] === c.leapFromX && to[1] === c.leapFromY) || facilityWalkable(Math.round(to[0]), Math.round(to[1]), _fp.F);
-            const b = __creature('beetle', 'tank', 4, 1.2, 0.3); b.abilityCharge = 100; b.abilityPhase = 'ready'; n = 0; while (b.abilityPhase !== 'active' && n < 200) { render(); n++; } __frames(40); const onFloor = facilityWalkable(Math.round(b.x), Math.round(b.y), _fp.F);
-            return { phase: c.abilityPhase, to, okFloor, bPhase: n < 200, onFloor, inRange: b.y > 10 }; })()`);
-        same(r.okFloor, true, 'the leap lands at ' + r.to); same(r.onFloor && r.inRange, true, 'the slam left the floor: ' + JSON.stringify(r));
-        ok(!/Math\.min\(3, pred\.y/.test(rd('js/abilities.js')), 'the old lane clamp is still in js/abilities.js');
-    });
+    group('THE WAY TO YOU (the floor under a creature\'s leap and slam went with them, 2026-12-11)');
     check('an egg waiting on its pad is not a goal a follower walks toward (the reroute skips neutral bystanders), so a follower passing one does not dither between it and you', () => {
         const r = J(`(function(){ __clear(); const f = __follower('fire', 'brawler', 5); f.job = null; f.stance = 'follow'; const egg = { x: f.x + 1, y: f.y + 1, team: 'red', isNeutralRecruit: true, dead: false, health: 5, maxHealth: 5 }; actors.push(egg); const gs = _fpGoals(f); return { hasEgg: gs.includes(egg), n: gs.length }; })()`);
         same(r.hasEgg, false, 'the egg is a goal'); ok(/isNeutralBystander\(o\)/.test(rd('js/facilityplay.js')), 'the rule in _fpGoals');

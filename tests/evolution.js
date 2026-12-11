@@ -95,7 +95,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     check('THE ASK: the ranged role is a MAGE and the post-holding role a TECHNICIAN on screen (their ids stay "sniper" and "camper")', () => {
         same(run('roleLabel("sniper")'), 'MAGE', 'sniper'); same(run('roleLabel("brawler")'), 'BRAWLER', 'brawler'); same(run('roleLabel("camper")'), 'TECHNICIAN', 'camper'); same(run('roleLabel("hybrid")'), 'HYBRID', 'hybrid'); same(run('roleLabel(null)'), '', 'none');
         mk('flux', 'sniper', 5); same(run('unitTypeLabel(__f)'), 'FLUX MAGE', 'the tag over a unit');
-        ok(!/Snipers/.test(fs.readFileSync(path.join(ROOT, 'js/clone.js'), 'utf8')), 'the colony status still says Snipers');
+        
         const HTML = fs.readFileSync(path.join(ROOT, 'game.html'), 'utf8');
         ok(!/<strong>Sniper<\/strong>/.test(HTML) && /<strong>Mage<\/strong>/.test(HTML), 'the index still describes a Sniper');
     });
@@ -240,7 +240,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     check('THE ASK: GRAVITY SLAM — it flattens and slams: hits, shoves and slows everything close; a beetle is too heavy to shove', () => {
         const r = run(`(function(){ actors = actors.filter(a => !(!!a && !!a.isRival)); followers.length = 0;
             spawnFollowerAtCrystal('flux'); const f = followers[0]; f.role = 'brawler'; f.evolved = 'mimic'; f._moltAt = -1e9; f.level = 20; _applyFollowerLevel(f, true); f.x = 20; f.y = 2;
-            const mkP = (sp, x, y) => { const p = __foe(x, y, { exact: true }); p.speciesName = sp; p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; return p; };
+            const mkP = (sp, x, y) => { const p = __foe(x, y, { exact: true }); p.speciesName = sp; if (sp === 'beetle') p.isBoss = true; p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; return p; };
             const a = mkP('ant', 21.2, 2), b = mkP('ant', 20, 3.4), beetle = mkP('beetle', 18.8, 2), far = mkP('ant', 25, 2);
             const a0 = Math.hypot(a.x - f.x, a.y - f.y), beetle0 = beetle.x;
             frame++; __arm(f); evolutionTick();   // a new frame: the unit index is rebuilt per frame
@@ -329,7 +329,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     check('the VOIDSTAR (the void mage) fires MAELSTROM (build 2026-11-12r; the owner: "Make like a little maelstrom AoE effect that throws like purple crystals everywhere and does damage and disorients them"; it replaced SINGULARITY SHOT): a swirl opens on the nearest enemy it can see, everything in it is bitten and BLINDED (a boss is bitten, not blinded), the beat comes round every MAEL_TICK frames, what is outside is not touched, it ends, and it waits its wind-up', () => {
         const r = run(`(function(){ actors = actors.filter(a => !(!!a && !!a.isRival));
             spawnFollowerAtCrystal('flux'); const f = followers[followers.length - 1]; f.role = 'sniper'; f.evolved = 'voidstar'; f._moltAt = -1e9; f.level = 20; _applyFollowerLevel(f, true); f.x = 20; f.y = 2;
-            const mkP = (sp, x, y) => { const p = __foe(x, y, { exact: true }); p.speciesName = sp; p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; return p; };
+            const mkP = (sp, x, y) => { const p = __foe(x, y, { exact: true }); p.speciesName = sp; if (sp === 'beetle') p.isBoss = true; p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; return p; };
             const tgt = mkP('ant', 25, 2), mate = mkP('ant', 26.2, 2.4), boss = mkP('ant', 25.6, 1.3), apart = mkP('ant', 29, 2), tooFar = mkP('ant', 40, 2); boss.isBoss = true;
             frame++; __arm(f); evolutionTick();   // a new frame: the unit index is rebuilt per frame
             const d = p => 1e6 - p.health, e = elementEffects.find(q => q.type === 'maelstrom');
@@ -425,15 +425,14 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(r.boss.hit, 'the icicles did not reach the boss'); same(r.boss.stun, 0, 'an icicle froze a boss'); ok(r.boss.slow > 0, 'no icicle slowed the boss (it is slowed, not frozen: the icicles themselves reached it)');
     });
 
-    check('BLIND is a lower chance of hitting (build 2026-11-13h; the owner: "Blinded doesn\'t mean that they don\'t hit. It means that they have a lower chance of hitting"; chosen: change blind everywhere, 50%): a blinded creature keeps its target and still attacks, each hit it deals misses about half the time, a hit that is reflected never misses, an unblinded creature never misses', () => {
+    check('BLIND is a lower chance of hitting (build 2026-11-13h; the owner: "Blinded doesn\'t mean that they don\'t hit. It means that they have a lower chance of hitting"; chosen: change blind everywhere, 50%): each hit a blinded enemy deals misses about half the time, a hit that is reflected never misses, an unblinded creature never misses', () => {
         const r = run(`(function(){ actors = actors.filter(a => !(!!a && !!a.isRival));
             const mkP = (x, y) => { const p = __foe(x, y, { exact: true }); p.speciesName = 'ant'; p.team = 'red'; p.health = p.maxHealth = 1e9; p.update = () => {}; return p; };
-            const src = mkP(10, 10), tgt = mkP(11, 10); tgt.team = 'green'; tgt.isClone = true;
+            const src = mkP(10, 10), tgt = mkP(11, 10); tgt.team = 'green';
             const hits = (blind, reflected) => { src.blinded = blind; let n = 0; for (let i = 0; i < 1000; i++) { const h0 = tgt.health; applyDamage(tgt, 5, src, null, !!reflected, true); if (tgt.health < h0) n++; tgt.health = tgt.maxHealth; } return n; };
             const out = { clear: hits(0), blind: hits(100), refl: hits(100, true), k: BLIND_MISS };
-            src.blinded = 60; src.currentTarget = tgt; src.state = 'attack'; const before = src.currentTarget; Predator.prototype.update.call(src); out.keeps = src.currentTarget === before; out.left = src.blinded;
             [src, tgt].forEach(p => p.dead = true); return out; })()`);
-        same(r.k, 0.5, 'BLIND_MISS'); same(r.clear, 1000, 'an unblinded creature missed'); same(r.refl, 1000, 'a reflected hit missed'); ok(r.blind > 420 && r.blind < 580, 'a blinded creature hit ' + r.blind + ' of 1000'); same(r.keeps, true, 'blind took its target'); same(r.left, 59, 'the blind did not run down');
+        same(r.k, 0.5, 'BLIND_MISS'); same(r.clear, 1000, 'an unblinded creature missed'); same(r.refl, 1000, 'a reflected hit missed'); ok(r.blind > 420 && r.blind < 580, 'a blinded creature hit ' + r.blind + ' of 1000');
     });
 
     check('a Voidstar saved locked on SINGULARITY SHOT comes back locked on MAELSTROM, and the legacy Serpent keeps SINGULARITY SHOT', () => {
@@ -445,7 +444,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     check('the legacy SERPENT still fires SINGULARITY SHOT for a follower already evolved into it', () => {
         const r = run(`(function(){ actors = actors.filter(a => !(!!a && !!a.isRival));
             spawnFollowerAtCrystal('flux'); const f = followers[followers.length - 1]; f.role = 'sniper'; f.evolved = 'serpent'; f._moltAt = -1e9; f.level = 20; _applyFollowerLevel(f, true); f.x = 20; f.y = 2;
-            const mkP = (sp, x, y) => { const p = __foe(x, y, { exact: true }); p.speciesName = sp; p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; return p; };
+            const mkP = (sp, x, y) => { const p = __foe(x, y, { exact: true }); p.speciesName = sp; if (sp === 'beetle') p.isBoss = true; p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; return p; };
             const tgt = mkP('ant', 25, 2), mate = mkP('ant', 26.5, 2.5), beetle = mkP('beetle', 25.5, 1.2), apart = mkP('ant', 29, 2), tooFar = mkP('ant', 40, 2);
             const m0 = Math.hypot(mate.x - tgt.x, mate.y - tgt.y), b0 = Math.hypot(beetle.x - tgt.x, beetle.y - tgt.y);
             frame++; __arm(f); evolutionTick();   // a new frame: the unit index is rebuilt per frame

@@ -28,7 +28,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         if (typeof facilitySpawnTick === 'function') facilitySpawnTick = () => {};   // (no arena spawner)
         globalThis.__frames = n => { for (let i = 0; i < n; i++) render(); };
         // a fresh run with the tutorial over (no class yet)
-        globalThis.__fresh = () => { facilityTutorialStart(_fp.F); facilityTutorialClass(); actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone); respawnQueue.length = 0; floatingTexts.length = 0; mutatorReset(); dnaApply({});
+        globalThis.__fresh = () => { facilityTutorialStart(_fp.F); facilityTutorialClass(); actors = actors.filter(a => !(!!a && !!a.isRival)); respawnQueue.length = 0; floatingTexts.length = 0; mutatorReset();
             const S = _fp.tut.script; S.step = TUT_STEPS.length; S.doneAt = 1; S.said = { complete: true }; classPickerOpen = false; classConfirm = null;
             player.x = player.targetX = player.visualX = crystal.x - 2; player.y = player.targetY = player.visualY = crystal.y + 5; player.fpPath = null; return S; };
         globalThis.__tap = r => _handleClassPickerTap(r.x + r.w / 2, r.y + r.h / 2);
@@ -92,37 +92,29 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.mut.join(), 'false,false,false,,0', 'as a Mutator: still armed, or the Gambler\'s gun taken'); same(r.tech.join(), 'false,false,,0', 'as a Technomancer: the Gambler\'s gun taken'); same(r.mine, true, 'back to the Gambler: the machine gun is not in hand');
     });
     check('each class\'s stage is its own: the one you leave is put away as far as it got (its step, what it counted, and only the kills made while you were it), the one you come back to carries on; the picker shows each one\'s rank and objectives', () => {
-        const r = J(`(function(){ const S = __fresh(), o = {}; classChoose('gunslinger', true); __frames(2); classGrant('machinegun'); tutTally('flare'); lifetimeKills += 2; __frames(2); o.g = [S.cstep, tutClassKills(), tutCount('flare')];
-            classChoose('technomancer', true); __frames(2); o.t = [S.cstep, tutCount('flare')]; lifetimeKills += 5; __frames(2); o.tk = tutClassKills();
-            classChoose('gunslinger', true); __frames(2); o.back = [tutClassKills(), tutCount('flare'), tutClassProgress('gunslinger').join('/'), tutClassProgress('technomancer').join('/'), tutClassProgress('mutator').join('/')];
+        const r = J(`(function(){ const S = __fresh(), o = {}; classChoose('gunslinger', true); __frames(2); classGrant('machinegun'); tutTally('flare'); lifetimeKills += 2; __frames(2); o.g = [S.cstep, (lifetimeKills - S.ck0), tutCount('flare')];
+            classChoose('technomancer', true); __frames(2); o.t = [S.cstep, tutCount('flare')]; lifetimeKills += 5; __frames(2); o.tk = (lifetimeKills - S.ck0);
+            classChoose('gunslinger', true); __frames(2); o.back = [(lifetimeKills - S.ck0), tutCount('flare'), tutClassProgress('gunslinger').join('/'), tutClassProgress('technomancer').join('/'), tutClassProgress('mutator').join('/')];
             o.said = Object.keys(S.said).filter(k => /^c:/.test(k)).sort().join(); return o; })()`);
         ok(r.g[0] >= 1 && r.g[1] === 2 && r.g[2] === 1, 'the Gambler\'s stage: ' + r.g); same(r.t.join(), '0,0', 'the Technomancer\'s stage began afresh'); same(r.tk, 5, 'the Technomancer\'s kills');
-        same(r.back[0], 2, 'the Gambler\'s kills counted the Technomancer\'s too'); same(r.back[1], 1, 'its tally'); same(r.back[2], '1/4', 'the Gambler\'s objectives (in order: its gear is done; the cameras are next, the flare already lit counts when they are)'); same(r.back[3], '0/1', 'the Technomancer\'s (one step, its gear: its relay step went with the relay repairs, build 2026-11-07qq, its punch and its arc with the gauntlet, build 2026-11-17at)'); same(r.back[4], '0/4', 'the Mutator\'s (never been: four steps, its lash went in build 2026-11-17at)');
+        same(r.back[0], 2, 'the Gambler\'s kills counted the Technomancer\'s too'); same(r.back[1], 1, 'its tally'); same(r.back[2], '1/3', 'the Gambler\'s objectives (in order: its gear is done; the cameras are next, the flare already lit counts when they are)'); same(r.back[3], '0/1', 'the Technomancer\'s (one step, its gear: its relay step went with the relay repairs, build 2026-11-07qq, its punch and its arc with the gauntlet, build 2026-11-17at)'); same(r.back[4], '0/2', 'the Mutator\'s (never been: two steps, its lash went in build 2026-11-17at, its clone and its upgrade on 2026-12-11)');
         ok(/c:gunslinger:perk/.test(r.said), 'each class says its own steps: ' + r.said);
-    });
-    check('the Mutator\'s clone waits for it: switching away takes it out of the fight with no body and nothing recovered; switching back puts it beside you with its kind, level, upgrades and hurt (not healed)', () => {
-        const r = J(`(function(){ __fresh(); const o = {}; classChoose('mutator', true); const c = makeClone('ant', 'scout', player.x + 1, player.y, 'wander', { level: 3, xp: 0 }); mutatorCloneMade(c, { needed: 4 }); c.upgrades = { armor: 1 }; cloneApplyUpgrades(c); c.health = Math.round(c.maxHealth * 0.5);
-            const dna0 = dnaTotal(), bodies0 = cloneBodies.length; classChoose('technomancer', true); __frames(3);
-            o.away = [!!mutatorClone(), actors.filter(a => a.isClone && !a.dead).length, cloneBodies.length - bodies0, dnaTotal() - dna0, !!classWaitingClone];
-            classChoose('mutator', true); __frames(2); const k = mutatorClone(); o.back = k ? [k.speciesName, k.level, JSON.stringify(k.upgrades), Math.round(k.health / k.maxHealth * 100), Math.round(Math.hypot(k.x - player.x, k.y - player.y) * 10) / 10 < 2, !!classWaitingClone] : null; return o; })()`);
-        same(r.away.join(), 'false,0,0,0,true', 'away: gone, no body, nothing recovered, waiting'); ok(r.back, 'the clone did not come back');
-        same(r.back.join(), 'ant,3,{"armor":1},50,true,false', 'back: its kind, level, upgrades, hurt, beside you');
     });
 
     group('SAVED UNTIL THE CRYSTAL FALLS');
-    check('the save keeps every class\'s progress (the classes you have been, each one\'s stage, the weapon each last held, the clone waiting) and a reload puts it back; a game saved before classes switched comes back with its one class; a new game (the Crystal destroyed) begins every class afresh', () => {
+    check('the save keeps every class\'s progress (the classes you have been, each one\'s stage, the weapon each last held; the clone waiting too, till the clones went, 2026-12-11) and a reload puts it back; a game saved before classes switched comes back with its one class; a new game (the Crystal destroyed) begins every class afresh', () => {
         const r = J(`(function(){ __fresh(); const o = {}; classChoose('gunslinger', true); classGrant('machinegun'); weaponEquip('machinegun'); tutTally('flare'); lifetimeKills += 1; __frames(2);
-            classChoose('mutator', true); const c = makeClone('ant', 'scout', player.x + 1, player.y, 'wander', { level: 2, xp: 0 }); mutatorCloneMade(c, { needed: 2 }); classChoose('technomancer', true); __frames(2);
-            const d = JSON.parse(JSON.stringify(facilitySaveCollect())); o.saved = [d.cls, d.classes.seen.join(), d.classes.weapon.gunslinger, !!d.classes.clone, Object.keys(d.script.cstages).sort().join()];
-            __fresh(); o.wiped = [classSeen.size, classPerks.size, !!classWaitingClone, playerClassKey];
-            facilitySaveApply(d); o.back = [playerClassKey, Array.from(classSeen).sort().join(), classWeapon.gunslinger, !!classWaitingClone, classRankOf('gunslinger')];
-            classChoose('gunslinger', true); __frames(2); o.again = [playerWeapon, tutCount('flare'), invCount('flare')]; classChoose('mutator', true); o.clone = !!mutatorClone();
-            const old = JSON.parse(JSON.stringify(d)); delete old.classes; old.script.cstages = undefined; old.cls = 'technomancer'; __fresh(); facilitySaveApply(old); o.old = [playerClassKey, Array.from(classSeen).join(), !!classWaitingClone];
+            classChoose('mutator', true); classChoose('technomancer', true); __frames(2);
+            const d = JSON.parse(JSON.stringify(facilitySaveCollect())); o.saved = [d.cls, d.classes.seen.join(), d.classes.weapon.gunslinger, 'clone' in d.classes, Object.keys(d.script.cstages).sort().join()];
+            __fresh(); o.wiped = [classSeen.size, classPerks.size, playerClassKey];
+            facilitySaveApply(d); o.back = [playerClassKey, Array.from(classSeen).sort().join(), classWeapon.gunslinger, classRankOf('gunslinger')];
+            classChoose('gunslinger', true); __frames(2); o.again = [playerWeapon, tutCount('flare'), invCount('flare')];
+            const old = JSON.parse(JSON.stringify(d)); delete old.classes; old.script.cstages = undefined; old.cls = 'technomancer'; __fresh(); facilitySaveApply(old); o.old = [playerClassKey, Array.from(classSeen).join()];
             o.newGame = /facilitySaveClear\\(\\)/.test(String(facilityNewGame)) && /facilityNewGame/.test(String(showGameOver)); return o; })()`);
-        same(r.saved.join(), 'technomancer,gunslinger,mutator,technomancer,machinegun,true,gunslinger,mutator', 'saved');
-        same(r.wiped.join(), '0,0,false,', 'a fresh run kept something'); same(r.back.join(), 'technomancer,gunslinger,mutator,technomancer,machinegun,true,2', 'restored');
-        same(r.again.join(), 'machinegun,1,1', 'back to the Gambler after the reload: its weapon, its count, no second kit'); same(r.clone, true, 'the clone came back after the reload');
-        same(r.old.join(), 'technomancer,technomancer,false', 'an old save'); same(r.newGame, true, 'the Crystal destroyed is NEW GAME, which throws the save away');
+        same(r.saved.join(), 'technomancer,gunslinger,mutator,technomancer,machinegun,false,gunslinger,mutator', 'saved (no clone waiting)');
+        same(r.wiped.join(), '0,0,', 'a fresh run kept something'); same(r.back.join(), 'technomancer,gunslinger,mutator,technomancer,machinegun,2', 'restored');
+        same(r.again.join(), 'machinegun,1,1', 'back to the Gambler after the reload: its weapon, its count, no second kit');
+        same(r.old.join(), 'technomancer,technomancer', 'an old save'); same(r.newGame, true, 'the Crystal destroyed is NEW GAME, which throws the save away');
     });
 
     console.log(failures ? `\n${failures} FAILING` : '\nall passing');

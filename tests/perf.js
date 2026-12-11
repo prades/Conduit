@@ -100,14 +100,7 @@ const SCENE = `(function(){
         spawnFollowerAtCrystal(ELEMENTS[k % ELEMENTS.length].id);
         const f = followers[followers.length - 1]; f.returningToCrystal = false; f.x = O.x - 4 + (k % 5) * 2; f.y = O.y - 1 + Math.floor(k / 5) * 2; if (f.post) f.post = 'arena';
     }
-    let preds = 0;
-    for (const sp of Object.keys(SPECIES)) {
-        for (const cls of ['scout','striker']) {
-            if (preds >= 12) break;
-            __foe(O.x - 6 + preds, O.y + 1, { exact: true }); preds++;
-        }
-        if (preds >= 12) break;
-    }
+    for (let i = 0; i < 12; i++) __foe(O.x - 6 + i, O.y + 1, { exact: true, walk: true });   // (twelve enemies: robots' forms, the twelve creatures of six species they were gone since 2026-12-11)
     return { tiles: world.length, actors: actors.length };
 })()`;
 

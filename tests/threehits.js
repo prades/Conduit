@@ -72,45 +72,14 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(Math.abs(r.d - r.d0) < 1, 'it moved you to the Crystal after two hits');
     });
 
-    console.log('\nTHE CREATURES');
-    // A calm creature facing mostly away from the player (an exact about-face would leave one half-turn at dirX = cos(90°) ≈ 0).
-    const biter = `(function(){ actors = actors.filter(a => !(!!a && !!a.isRival));
-        const foe = __foe(__O.x, __O.y, { exact: true });
-        foe.entryDelay = 0; foe.health = foe.maxHealth = 1e9; foe.moveSpeed = 0; foe.dirX = -0.6; foe.dirY = 0.8;
-        return foe; })()`;
-    // (it bites in the bite's two beats now, the telegraph first: docs/COMBAT.md, COMBAT.prey; it bit on the instant of the touch)
-    check('THE ASK: brush up against a creature and it turns and bites — one hit (after its wind-up: the telegraph first)', () => {
-        const r = run(`(function(){ ${fresh} const foe = ${biter};
-            ${put('__O.x + 0.6', '__O.y')}
-            foe.update(); const turned = foe.currentTarget === player, reared = []; for (let i = 0; i < COMBAT.bite.windup + 12 && health === PLAYER_HITS; i++) { reared.push(foe.attackWindup); player.x = player.targetX = player.visualX = __O.x + 0.6; player.y = player.targetY = player.visualY = __O.y; foe.update(); }
-            const out = { hp: health, dx: foe.dirX, turned, reared: reared.some(w => w > 0) }; foe.dead = true; return out; })()`);
-        same(r.hp, 2, 'hits left after brushing a creature');
-        same(r.turned, true, 'it did not turn on you'); same(r.reared, true, 'it bit without rearing back first');
-        ok(r.dx > 0, 'it did not turn toward you (dirX ' + r.dx + ')');
-    });
-    check('THE ASK: …and you are knocked back a little, away from it', () => {
-        const r = run(`(function(){ ${fresh} const foe = ${biter};
-            ${put('__O.x + 0.6', '__O.y')}
-            for (let i = 0; i < COMBAT.bite.windup + 12 && health === PLAYER_HITS; i++) { player.x = player.targetX = player.visualX = __O.x + 0.6; player.y = player.targetY = player.visualY = __O.y; foe.update(); }
-            foe.dead = true; return { x: player.x - __O.x, tx: player.targetX - __O.x, y: player.y - __O.y }; })()`);
-        const kb = run('PLAYER_KNOCKBACK');
-        ok(Math.abs(r.x - (0.6 + kb)) < 1e-6 && Math.abs(r.tx - (0.6 + kb)) < 1e-6, 'pushed to ' + r.x + ' (walk target ' + r.tx + ')');
-        ok(kb > 0.3 && kb <= 1, 'a little: ' + kb + ' tiles');
-        same(r.y, 0, 'y');
-    });
-    check('a step away, a calm one leaves a healthy player alone (it turns on you if you touch it, hit it, or are down to your last hit: COMBAT.prey)', () => {
-        const r = run(`(function(){ ${fresh} const foe = ${biter};
-            ${put('__O.x + 1.5', '__O.y')}
-            for (let i = 0; i < 300; i++) { foe.x = __O.x; foe.y = __O.y; foe.update(); }
-            foe.dead = true; return health; })()`);
-        same(r, 3, 'hits left standing 1.5 tiles from a creature for five seconds');
-    });
-    check('standing on one: one bite per PLAYER_HIT_GRACE — not every frame', () => {
-        const r = run(`(function(){ ${fresh} const foe = ${biter}; let bites = 0;
-            for (let i = 0; i < 120; i++) { player.x = __O.x + 0.3; player.y = __O.y; foe.x = __O.x; foe.y = __O.y;
-                if (player.invuln > 0) player.invuln--; const h = health; foe.update(); if (health < h) bites++; if (health === 0) health = PLAYER_HITS; }
-            foe.dead = true; return bites; })()`);
-        ok(r >= 1 && r <= 2, r + ' bites in two seconds');
+    console.log('\nTHE ENEMIES');
+    // (the creatures that bit you went on 2026-12-11, the owner: "Bugs and clones are gone in this new game. No predators"; the only enemies are the Circuit's robots' forms, which never go for you: js/circuit.js circuitFoePrey)
+    check('a robot\'s form beside you never bites you: you keep all three', () => {
+        const r = run(`(function(){ ${fresh} actors = actors.filter(a => !(!!a && !!a.isRival));
+            const foe = __foe(__O.x, __O.y, { exact: true, walk: true }); foe.health = foe.maxHealth = 1e9;
+            ${put('__O.x + 0.3', '__O.y')}
+            for (let i = 0; i < 300; i++) render(); foe.dead = true; return health; })()`);
+        same(r, 3, 'hits left beside a robot\'s form');
     });
     check('THE ASK: they do not shoot you — a creature\'s round passes you by', () => {
         const r = run(`(function(){ ${fresh} actors = actors.filter(a => !(!!a && !!a.isRival));
@@ -118,12 +87,6 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             followerProjectiles.push({ x: __O.x, y: __O.y, vx: 0, vy: 0, life: 5, damage: 50, targetsGreen: true, element: 'fire', color: '#f00', size: 3 });
             render(); return health; })()`);
         same(r, 3, 'hits left after a creature\'s round sat on you');
-    });
-    check('a clone never bites you', () => {
-        const r = run(`(function(){ ${fresh} const c = makeClone('ant', 'scout', __O.x, __O.y);
-            ${put('__O.x + 0.3', '__O.y')}
-            for (let i = 0; i < 60; i++) { c.x = __O.x; c.y = __O.y; c.update(); } c.dead = true; return health; })()`);
-        same(r, 3, 'hits left beside a clone');
     });
     check('THE ASK: still three at the high levels — a level-90 boss takes one hit, not more', () => {
         const r = run(`(function(){ ${fresh}

@@ -420,10 +420,10 @@ function page(w, h, query) {
     });
     await check('CRYO GENETICIST: your clone, when it falls, is preserved at once with no Ice Mage: its body is a capsule with its upgrades kept, taken by walking over it; with no role its body lies as before, its upgrades lost', () => {
         const r = J(`(function(){ const o = {}; const fall = role => { __mx(role); const c = __mclone(); c.upgrades = { armor: 2 }; cloneApplyUpgrades(c); floatingTexts.length = 0; c.health = 0; c.dead = true; render();
-                const b = cloneBodies[cloneBodies.length - 1]; return { b, info: b ? [b.frozen === true, JSON.stringify(b.upgrades)].join() : null, said: floatingTexts.map(t => t.text).join(' | ') }; };
+                const b = fallenBodies[fallenBodies.length - 1]; return { b, info: b ? [b.frozen === true, JSON.stringify(b.upgrades)].join() : null, said: floatingTexts.map(t => t.text).join(' | ') }; };
             const a = fall('cryo_geneticist'); o.cryo = [a.info, /PRESERVED AT ONCE, ITS 2 UPGRADES KEPT/.test(a.said), /UPGRADES ARE LOST/.test(a.said)].join('|');
-            player.x = player.targetX = player.visualX = a.b.x; player.y = player.targetY = player.visualY = a.b.y; player.fpPath = null; render(); o.taken = [specimenCarried.length, specimenCarried.length ? JSON.stringify(specimenCarried[0].upgrades) : null, cloneBodies.length].join('|');
-            specimenReset(); const n = fall(null); o.none = [n.info, /UPGRADES ARE LOST/.test(n.said)].join('|'); cloneBodies = []; return o; })()`);
+            player.x = player.targetX = player.visualX = a.b.x; player.y = player.targetY = player.visualY = a.b.y; player.fpPath = null; render(); o.taken = [specimenCarried.length, specimenCarried.length ? JSON.stringify(specimenCarried[0].upgrades) : null, fallenBodies.length].join('|');
+            specimenReset(); const n = fall(null); o.none = [n.info, /UPGRADES ARE LOST/.test(n.said)].join('|'); fallenBodies = []; return o; })()`);
         same(r.cryo, 'true,{"armor":2}|true|false', 'with CRYO GENETICIST (a capsule, its upgrades; what is said)'); same(r.taken, '1|{"armor":2}|0', 'the capsule taken by walking over it');
         same(r.none, 'false,{"armor":2}|true', 'with no role');
     });

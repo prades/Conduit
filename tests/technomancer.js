@@ -72,16 +72,6 @@ function near(a, b, tol, m) { if (!(Math.abs(a - b) <= tol)) throw new Error(`${
             return { dealt: h0 - e.health, want: technoArcDamage() * defenseMult(e, { x: player.x, y: player.y }) * dmgRowMult(dmgRow(e), 'elemental'), hit: DMG_HIT_ARC.type + ':' + DMG_HIT_ARC.element + ':' + DMG_HIT_ARC.player }; })()`);
         near(r.dealt, r.want, 1.5, 'the zap took'); same(r.hit, 'elemental:electric:true', 'its kind of hit');
     });
-    check('IT CUTS A BITE SHORT: a creature rearing back to bite (the telegraph) that it hits loses the bite (INTERRUPTED over it) and cannot rear back for TECHNO.arc.stagger frames; the same bite without it lands', () => {
-        const r = J(`(function(){ const stage = (zap) => { __tc(); const f = followers[0]; const e = __creature('ant', 'scout', 4, 4, 0); e.health = e.maxHealth = 1e6; f.x = e.x + 1; f.y = e.y; f.job = { type: 'move', target: { x: f.x, y: f.y } }; f.attackCooldown = 1e6; f.currentWill = 0;
-                let bites = 0; const b0 = e.bite; e.bite = function () { bites++; return b0.apply(this, arguments); }; let n = 0; for (; n < 300 && !(e.attackWindup > 0); n++) render(); const o = { reared: e.attackWindup > 0, n };
-                if (zap) { _tcZap(e, technoArcDamage()); o.cut = e.attackWindup; o.said = floatingTexts.some(t => t.text === 'INTERRUPTED'); o.rest = e.attackCooldown; __frames(TECHNO.arc.stagger - 2); o.bites = bites; o.again = e.attackWindup; }
-                else { __frames(COMBAT.bite.windup + 2); o.bites = bites; } e.dead = true; __frames(1); return o; };
-            return { zap: stage(true), none: stage(false) }; })()`);
-        same(r.none.reared, true, 'the creature never reared back (' + r.none.n + ' frames)'); ok(r.none.bites >= 1, 'without the zap the bite did not land');
-        same(r.zap.reared, true, 'the creature never reared back'); same(r.zap.cut, 0, 'the wind-up after the zap'); same(r.zap.said, true, 'no INTERRUPTED'); ok(r.zap.rest >= TECHNO_STAGGER, 'its rest after the zap: ' + r.zap.rest);
-        same(r.zap.bites, 0, 'it bit in the frames after the zap'); same(r.zap.again, 0, 'it reared back again within the stagger');
-    });
 
     group('THE BOLT, WHAT THE PLAYER SEES, AND THE SAVE');
     check('a bolt is drawn from point to point and fades (TECHNO.arc.fx frames); drawing it changes nothing', () => {

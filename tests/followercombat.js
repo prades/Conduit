@@ -111,7 +111,7 @@ function measure(w, h) {
         globalThis.__C = [best[0] + 0.5, best[1] + 0.5]; player.x = player.visualX = __C[0] - 8; player.y = player.visualY = __C[1]; })();
         globalThis.__pinOn = () => { if (!globalThis.__soMoves) globalThis.__soMoves = EVOLUTIONS.staticorb.moves.slice(); EVOLUTIONS.staticorb.moves = ['static_rush', 'pinball']; };   // (PINBALL is superseded by CAPACITOR DISCHARGE since build 2026-11-07ss: its checks turn it back on for themselves, as its code is kept)
         globalThis.__clear = () => { if (globalThis.__soMoves) { EVOLUTIONS.staticorb.moves = globalThis.__soMoves; globalThis.__soMoves = null; } actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k] = []; followerProjectiles.length = 0; elementEffects.length = 0; floatingTexts.length = 0; frame++; };
-        globalThis.__foe = ((mk) => (x, y) => { const p = mk(x, y, { exact: true }); p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; return p; })(globalThis.__foe);   // (a robot's form of no element, standing and unkillable: tests/testfoe.js; the ant it was is gone, 2026-12-11)
+        globalThis.__foe = ((mk) => (x, y, sp) => { const p = mk(x, y, { exact: true }); if (sp === 'beetle') p.isBoss = true; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; return p; })(globalThis.__foe);   // (a robot's form of no element, standing and unkillable: tests/testfoe.js; the ant it was is gone, 2026-12-11)
         globalThis.__fol = (el, role, evo) => { spawnFollowerAtCrystal(el); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.role = role; f.evolved = evo || undefined; if (evo) energyFill(f); f._moltAt = -1e9; f.level = 20; _applyFollowerLevel(f, true); f.stance = 'hold'; f.x = __C[0]; f.y = __C[1]; return f; };
         globalThis.__off = f => { actors = actors.filter(a => a !== f); followers = followers.filter(a => a !== f); };   // (out of the world: its own AI and melee add nothing; its shots and fields keep it as their source)
         globalThis.__dmg = p => 1e6 - p.health;
@@ -685,12 +685,11 @@ function measure(w, h) {
             const rs = __fol('toxic', 'sniper', 'rotshard'); rs.move = 'rotten_decoy'; const t = __foe(rs.x + 5, rs.y), far = __foe(rs.x + 14, rs.y);
             o.moves = EVOLUTIONS.rotshard.moves.join(); __fire(rs); const d = rotDecoys[0];
             o.set = [rotDecoys.length, !!d && Math.round(Math.hypot(d.x - t.x, d.y - t.y) * 10) / 10, !!d && d.x < t.x, !!d && Math.round(d.maxHealth / rs.maxHealth * 10) / 10, rs._sigCd, !!d && Math.round(Math.abs(d.y - t.y) * 10) / 10];
-            o.lure = [predatorPickPrey(t) === d, predatorPickPrey(far) === d]; t.bossName = 'TEST'; o.boss = predatorPickPrey(t) === d; t.bossName = undefined;
             const m = __foe(d.x + 0.5, d.y); for (let i = 0; i < 31; i++) { frame++; evolutionTick(); } o.mist = m.toxicWeakened > 0;
             for (let i = 0; i < 340; i++) { frame++; evolutionTick(); } o.gone = rotDecoys.length; o.info = !!MOVE_INFO['ROTTEN DECOY'];
             return o; })()`);
         same(r.moves, 'rotten_decoy', 'its moves (CORRODE SHOT its everyday shot since build 2026-11-07ss)'); same(r.set.join(), '1,2.5,true,0.5,165,1.5', 'set 2 tiles from the enemy toward the Rotshard and 1.5 out to the side of that line (open floor: the nearer side) (its time halved in build 2026-11-10a: 840 frames before); half its max HP; 2.75 s to the next (7 s until build 2026-11-14c: the owner, "The rotten decoy cast time is too long")');
-        same(r.lure.join(), 'true,false', 'the near enemy goes for it, the far one not'); same(r.boss, false, 'a boss goes for it'); same(r.mist, true, 'the mist poisons'); same(r.gone, 0, 'gone after 6 s'); same(r.info, true, 'INFO has its rows');
+        same(r.mist, true, 'the mist poisons'); same(r.gone, 0, 'gone after 6 s'); same(r.info, true, 'INFO has its rows');
     });
     check('ROTTEN DECOY goes out to the SIDE where there is less clutter (build 2026-11-12u; the owner: "the rotten decoy shouldn\'t go directly towards the enemy. It should go kind of out to the side where there\'s less clutter"): not on the line to the enemy; on the side with no creatures crowding it; with one side crowded it takes the other (and the nearer spot of that side)', () => {
         const r = J(`(function(){ const out = {}; for (const crowd of [0, 1, -1]) { __clear(); rotDecoys = [];
@@ -840,7 +839,7 @@ function measure(w, h) {
     });
     check('SOAKS ATTACKERS: an enemy whose hit on the Hydra Stone lands, up close or a shot, is SOAKED; on another form nothing; a hit that does nothing soaks nothing', () => {
         const r = J(`(function(){ __clear(); const f = __wat('hydrastone'), g = __wat('tidestrider'), a = __foe(f.x + 1, f.y), b = __foe(f.x + 1, f.y + 1), c = __foe(f.x - 1, f.y); f.health = f.maxHealth = g.health = g.maxHealth = 1e6;
-            applyDamage(f, 5, a, null, false, false, DMG_HIT_ENEMY.slashing); applyDamage(g, 5, b, null, false, false, DMG_HIT_ENEMY.slashing); f.invulnerable = 10; applyDamage(f, 5, c, null, false, false, DMG_HIT_ENEMY.slashing); f.invulnerable = 0;
+            applyDamage(f, 5, a, null, false, false, { type: 'slashing' }); applyDamage(g, 5, b, null, false, false, { type: 'slashing' }); f.invulnerable = 10; applyDamage(f, 5, c, null, false, false, { type: 'slashing' }); f.invulnerable = 0;
             return { a: a.soaked, b: b.soaked || 0, c: c.soaked || 0, slow: a.slowed > 0, look: elementEffects.filter(e => e.type === 'soakback' && e.on === a).length }; })()`);
         same(JSON.stringify(r), JSON.stringify({ a: J('SOAKED.frames'), b: 0, c: 0, slow: false, look: 1 }), 'soaked (not slowed: the owner, 2026-12-04): the one that hit it');
     });

@@ -1,6 +1,6 @@
 // ONLY THE ROOM YOU ARE IN SHOWS ITS CREATURES (the owner, 2026-11-17: "Shouldn't be able to see enemies in other rooms. Only the rooms that you're in."; js/facilityplay.js facilityShowsActor).
 // A creature not of yours in another room is not drawn (2D and the 3D view), cannot be tapped, and is not locked by the gun; one in your room is; yours always are; a creature a card battle is
-// walking you to is; the Nest's tunnels and caves are one place; a card battle takes in only the creatures of its creature's room. The game logic, in the sandbox.
+// walking you to is; a card battle takes in only the creatures of its creature's room. The game logic, in the sandbox.
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
@@ -20,7 +20,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     const J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run('gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); facilityBlackoutSet(false); canvas.width = 1280; canvas.height = 860;');
     // two rooms that share a doorway, the player in the middle of the first
-    run(`globalThis.__pair = (() => { for (const o of _fp.F.openings || []) if (o && o.rooms && o.rooms.length === 2 && o.rooms[0] !== o.rooms[1] && !FP_NEST_ROOMS.has(o.rooms[0]) && partyRoomCells(o.rooms[0]).length > 20 && partyRoomCells(o.rooms[1]).length > 20) return o.rooms; return null; })();
+    run(`globalThis.__pair = (() => { for (const o of _fp.F.openings || []) if (o && o.rooms && o.rooms.length === 2 && o.rooms[0] !== o.rooms[1] && partyRoomCells(o.rooms[0]).length > 20 && partyRoomCells(o.rooms[1]).length > 20) return o.rooms; return null; })();
         globalThis.__mid = room => { const cs = partyRoomCells(room); return cs[Math.floor(cs.length / 2)]; };
         globalThis.__fresh = () => { cardBattleReset(); actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; frame = 2000;
             const c = __mid(__pair[0]); player.x = player.targetX = player.visualX = c[0]; player.y = player.targetY = player.visualY = c[1]; player.fpPath = null; };
@@ -43,11 +43,6 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             const tapped = findEnemyAtScreen(ex, ey) === there; const saved = TARGET.range; TARGET.range = 99; const locked = targetNearest() === there; TARGET.range = saved;
             return { tapped, locked }; })()`);
         same(r.tapped, false, 'tapped'); same(r.locked, false, 'locked');
-    });
-    check('the Nest\'s tunnels and caves are one place', () => {
-        const r = J(`(function(){ const ns = [...FP_NEST_ROOMS].filter(id => partyRoomCells(id).length > 5); if (ns.length < 2) return { skip: true }; __fresh();
-            const c = __mid(ns[0]); player.x = c[0]; player.y = c[1]; const a = __ant(ns[1]); a.x = __mid(ns[1])[0]; a.y = __mid(ns[1])[1]; frame++; return { shown: facilityShowsActor(a) }; })()`);
-        if (!r.skip) same(r.shown, true, 'a creature in another part of the Nest');
     });
     check('a card battle: the creature it walks you to shows even in another room; a battle takes in only its creature\'s room', () => {
         const r = J(`(function(){ __fresh(); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const there = __ant(__pair[1]); frame++;

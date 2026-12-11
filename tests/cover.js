@@ -149,7 +149,7 @@ async function boot(search) {
     });
     check('A CREATURE\'S SHOT (either side\'s cover): at a follower behind the crate, from three tiles off, it stops at the crate and the follower is unhurt; from right behind the crate it passes over and hits', () => {
         const r = J(`(function(){ __wild(); const o = {}, T = __T, f = followers[0], h0 = f.health = f.maxHealth; const t = T([6, 0]); f.x = t[0]; f.y = t[1];
-            const fire = from => { const s = T(from), p = spawnFollowerProjectile({ x: s[0], y: s[1], stats: { specialAttack: 30 } }, f, '#88ff44', 30, 4, null, DMG_HIT_ENEMY.projectile); p.targetsGreen = true; __fly(); };
+            const fire = from => { const s = T(from), p = spawnFollowerProjectile({ x: s[0], y: s[1], stats: { specialAttack: 30 } }, f, '#88ff44', 30, 4, null, { type: 'projectile' }); p.targetsGreen = true; __fly(); };
             fire([6, 5]); o.far = f.health === h0; o.spark = __sparks().length; f.health = h0; elementEffects.length = 0; fire([6, 3]); o.near = f.health < h0; __bench(); __wild(); f.health = f.maxHealth; return o; })()`);
         same(r.far, true, 'the follower was hurt through the crate'); same(r.spark, 1, 'no spark at the crate'); same(r.near, true, 'the shot from right behind the crate did not hit');
     });

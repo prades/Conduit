@@ -955,7 +955,7 @@ function render() {
         // A kill, once: XP to whoever killed it and those fighting near it (js/levels.js).
         // isEnemyUnit, NOT isHostileTarget: the latter refuses anything dead. What is being asked here is whose side the corpse was on.
         if (a.dead && isEnemyUnit(a) && !a.progressCounted) {
-            a.progressCounted = true;
+            a.progressCounted = true; lifetimeKills++;   // (the kill count: a creature's death counted it till the creatures went, 2026-12-11; an enemy's now, a robot's form)
             if (typeof awardKillXp === "function") awardKillXp(a);
         }
     });

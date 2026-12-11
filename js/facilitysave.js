@@ -39,7 +39,7 @@ function facilitySaveStep(sc) {
 }
 // THE CLASS STAGES LOST STEPS in build 2026-11-17at (the Technomancer's punch and arc, the Mutator's lash: js/tutorial.js), and a stage is saved by its step's number. A game saved before then (no `cv`) is
 // read through the old lists: it is at the first step from where it was that is still a step (a Mutator at its lash or its serum: the serum; a Technomancer past its gear: finished).
-const FS_OLD_CSTAGES = { technomancer: ["perk", "punch", "arc"], mutator: ["perk", "clone", "upgrade", "lash", "serum"] };
+const FS_OLD_CSTAGES = { technomancer: ["perk", "punch", "arc"], mutator: ["perk", "clone", "upgrade", "lash", "serum"], gunslinger: ["perk", "cctv", "flare", "hunt"] };   // (the Gunslinger's since 2026-12-11: its HUNT went then, below)
 // AND AGAIN ON 2026-12-11 (cv 2 to 3), with the creatures and the clones: the Gunslinger's HUNT IN THE ARENA, the Mutator's GROW YOUR CLONE and UPGRADE YOUR CLONE (a Gunslinger at its hunt: finished;
 // a Mutator at its clone or its upgrade: its serum)
 const FS_V2_CSTAGES = { gunslinger: ["perk", "cctv", "flare", "hunt"], mutator: ["perk", "clone", "upgrade", "serum"] };

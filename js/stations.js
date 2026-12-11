@@ -26,8 +26,8 @@ const STATION_KINDS = {
     // the mech bay (the warehouse, the show room until build 2026-11-07qq): the Technomancer builds the spider mech here from four legs and a core. A BUILD takes seven seconds at the pad (a progress bar; walk away and it stops, nothing is spent), and the mech is theirs for good.
     mech_bay: { name: "MECH BAY", verb: "BUILD THE SPIDER MECH", classes: ["technomancer"], perk: "mech", once: true, cost: [["mech_leg", 4], ["mech_core", 1]], build: 420,
         use: () => ({ ok: true, msg: "THE SPIDER MECH IS BUILT" }) },
-    // the Mutator's LABORATORY (the Experiment Lab's fume hood: js/serum.js): COLLECT the serum it has made, or with none waiting CRAFT one for DNA. Its words and whether it can are the serum's (verbFn, canFn).
-    serum_hood: { name: "SERUM HOOD", verb: "COLLECT OR CRAFT SERUM", classes: ["mutator"],
+    // the Mutator's LABORATORY (the Experiment Lab's fume hood: js/serum.js): COLLECT the serum it has made (its CRAFT for DNA went with the DNA, 2026-12-11). Its words and whether it can are the serum's (verbFn, canFn).
+    serum_hood: { name: "SERUM HOOD", verb: "COLLECT SERUM", classes: ["mutator"],
         verbFn: () => typeof serumHoodVerb === "function" ? serumHoodVerb() : "SERUM", canFn: () => typeof serumHoodCan === "function" ? serumHoodCan() : { ok: false, why: "NO LAB" },
         use: () => typeof serumHoodUse === "function" ? serumHoodUse() : { ok: false, why: "NO LAB" } },
     // THE SEWER PURIFICATION QUEST (js/quests.js; docs/SEWER-QUEST.md), for any class: the ANALYSIS BENCH takes the four samples and then sells the module; the BOSS GATE's seal breaks for the module; the PURIFIER MOUNT
