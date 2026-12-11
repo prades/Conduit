@@ -1,6 +1,6 @@
 # Switching the players' game to the hexagon floor: the checklist
 
-- **Status:** **Decided in part (the owner, 2026-12-11, three question boxes; below, "The owner's decisions")**; nothing built. The order and sizes are the agent's.
+- **Status:** **Decided in part (the owner, 2026-12-11, three question boxes; below, "The owner's decisions")**; step 1 (the electrical domain deleted) built and verified 2026-12-11; the rest not built. The order and sizes are the agent's.
 - **Asked** (the owner, 2026-12-11): whether the game players reach from the website uses the hexagon map. It does not. Asked when to switch, the owner chose **"Plan it first"**: a short checklist of everything to bring over, in order, to approve before anything is built.
 - **Checked on:** branch `claude/start-game-project-HSh7Z`, merged with main at build `2026-11-17jo`. Read from the code (the source of truth) and from `FACILITY.md` ("The hexagon ground floor"), `FACILITY-CIRCUIT.md` (§0, §4), `STORY-AND-IDEAS.md`, `UNDERGROUND-STORY.md` and `OPEN-QUESTIONS.md`.
 - Everything below that is a plan, an order, a size or an option is **the agent's**. Where something is missing, it is marked **Decision:** for the owner. No mechanic, number or story is proposed here.
@@ -17,7 +17,7 @@
 - **The robots: "Before the switch"** (section f): the Circuit's robots play by the full rules (deck, energy, tactic cards, Secondary, Ultimate; Mages paying) before the switch.
 
 ### The order that follows (the agent's)
-1. **Delete the electrical domain** (area, door, roly-poly, larva boss; tests and docs).
+1. ~~**Delete the electrical domain** (area, door, roly-poly, larva boss; tests and docs).~~ **Done 2026-12-11** (branch `claude/start-game-project-HSh7Z` after build `2026-11-17jp`; not stamped): implemented and verified by `tests/elecgone.js` and the full run (148 suites). Gone from both floors and the game; `ELECTRIC-BREED.md` and `DOMAINS.md` marked Removed. Old saves (the agent's, provisional, in the spirit of "Keep everything"): a roly-poly clone loads as a beetle clone of its class and level; a spot in the domain lands where the game begins; a follower that held it follows again. The junction stays, with nothing behind it (it goes with the old opening at the switch).
 2. **The Carriers' eggs** (followers 2 and 3; their open details asked first, `FACILITY-CIRCUIT.md` §0).
 3. **The robots by the full rules** (`FACILITY-CIRCUIT.md` §4, stage RI).
 4. **The switch:** the floor on for every address, the old opening retired, no class for a new game, Side Quest off upstairs, old saves kept, the leftover references (item 11), where a load starts (item 8), the tests moved (section e), an iPad check.
@@ -95,5 +95,5 @@ Both floors use the same save (`conduit_fp_save`). Today, with `?hexfloor`, an o
 ## (f) The robots
 The switch changes no battle rule, so it adds nothing for the robots to match (`AGENTS.md`). It does put the Carriers in front of every player for the first time, along with the gaps still open on their side (`FACILITY-CIRCUIT.md` §4, stage RI): a robot's forms have no deck, no energy, no tactic cards, no Secondary or Ultimate, and its Mages attack for free. **Decision:** whether any of those gaps must close before the switch, or the Carriers go live as they are. If any item above changes a battle rule (item 4's class cards, for example), the robots' side is built to match in the same work, or the gap is written in §4 RI.
 
-## A conflict found
+## A conflict found (moot since 2026-12-11: the door and the domain removed)
 `FACILITY.md` says the electrical domain's door in the new Server Room is "Not built yet". The code (`js/hexfloormap.js` `portal_lobby_elec`) and `tests/hexfloor.js` ("the electrical domain is reached by its door by the junction") show the door is built and shut until the junction is repaired. The line in `FACILITY.md` is out of date.
