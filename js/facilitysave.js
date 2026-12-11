@@ -23,7 +23,7 @@ function facilitySaveLoad() {
 // holding a room of the Nest is with the squad again (js/party.js partyPlacePosted). Nothing of a creature was ever saved: the wild ones were made again on a load.
 function facilitySaveRetired(d) {
     if (!d || typeof d !== "object") return d;
-    delete d.clones; delete d.dna; delete d.bosses; delete d.nestWays; delete d.raid;
+    delete d.clones; delete d.dna; delete d.bosses; delete d.nestWays; delete d.raid; delete d.sentries;   // (the turrets' wear: gone with them, 2026-12-11)
     if (d.classes && typeof d.classes === "object") d.classes.clone = null;
     if (Array.isArray(d.bodies)) d.bodies = d.bodies.filter(b => b && typeof b === "object" && b.k === "f");   // (a fallen follower's body stays: only a clone's goes)
     if (Array.isArray(d.capsules)) d.capsules = d.capsules.filter(s => s && typeof s === "object" && s.kind === "follower");
@@ -91,7 +91,6 @@ function facilitySaveCollect() {
         pult: typeof playerUltimate === "number" && playerUltimate > 0 ? Math.floor(playerUltimate * 10) / 10 : undefined,   // your ULTIMATE bar (js/helpers.js; the owner, 2026-11-14: "Refreshing the game resets my followers' ultimates": it emptied too, build 2026-11-14t)
         shards: shardCount, kills: lifetimeKills,   // the crystals, and how many kills
         crystal: crystal.health, at: [Math.round(player.x * 100) / 100, Math.round(player.y * 100) / 100],
-        sentries: typeof sentrySnapshot === "function" ? sentrySnapshot() : undefined,   // the turrets' wear (js/sentries.js)
         moved: typeof fluxSnapshot === "function" ? fluxSnapshot() : undefined,         // the objects a flux technician's FLUX MOVE has moved: each one's place and turn (js/fluxmove.js)
         ctut: typeof circuitTutorialSave === "function" ? circuitTutorialSave() : undefined,   // THE CIRCUIT'S TUTORIAL on the hexagon floor: its beat, the card's element, who picked you (js/circuittutorial.js; a game saved without it has it passed)
     };
@@ -170,7 +169,7 @@ function facilitySaveApply(d) {
     if (typeof itemRetiredSweep === "function") itemRetiredSweep();   // a retired item in the save sold off, after the shards are back (js/inventory.js)
     if (typeof deckCutRefund === "function") deckCutRefund();   // the tactic cards cut (2026-12-06) that the save still held, paid back at their sale value, after the shards are back (js/decks.js)
     if (Number.isFinite(d.crystal) && crystal.maxHealth) crystal.health = Math.max(1, Math.min(crystal.maxHealth, d.crystal));
-    if (typeof sentryApply === "function") sentryApply(d.sentries);   // the turrets' wear, a wrecked one with its repair station (js/sentries.js)
+    // (d.sentries, the turrets' wear, in a save from before 2026-12-11: the turrets went then, so it is read past and dropped at the next save: facilitySaveRetired)
     if (typeof facilityPortalsApply === "function") facilityPortalsApply(d.pipes);   // (a game saved before has none open)
     if (typeof techBridgesApply === "function") techBridgesApply(d.bridges);   // the ice bridges (before the player's spot: one saved on the ice loads on it)
     if (typeof techClimbsApply === "function") techClimbsApply(d.climbs);

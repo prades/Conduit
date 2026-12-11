@@ -87,10 +87,9 @@ function boot(counts) {
     return { run: e => vm.runInContext(e, ctx), sandbox };
 }
 
-// A busy moment in the arena: the camera among a squad of ten and a dozen hunting creatures, the alarm up, the facility lit.
+// A busy moment in the arena: the camera among a squad of ten and a dozen hunting creatures, the facility lit (the alarm up too, till the alarms went, 2026-12-11).
 const SCENE = `(function(){
     gameState.running = true; facilityBlackoutSet(false);
-    alertActive = true; alertTimer = 99999; alertSource = { x: crystal.x, y: crystal.y };
     unlockedElements = new Set(ELEMENTS.map(e => e.id));
     shardCount = 500;
     const O = { x: 34, y: 50 };   // open arena floor: x 26..48 at y 49..52 (js/facilitymap.js)

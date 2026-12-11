@@ -2,7 +2,7 @@
 //  CONFIG  —  the constants and the shared state every file reads
 // ============================================================
 // The game is THE FACILITY (js/facilityplay.js boots it; docs/FACILITY.md, docs/TUTORIAL.md). What is here is what more than one file needs: the elements, the canvas, the tile size, the lists of
-// everything alive, the alarm, the Crystal, the player, the input and command state, the player's ultimate, the settings. A constant that one file alone uses lives in that file.
+// everything alive, the Crystal, the player, the input and command state, the player's ultimate, the settings. A constant that one file alone uses lives in that file.
 
 // The build this file belongs to — the same as window.__PAGE_BUILD and the
 // ?v= on every script tag in game.html (the boot check compares them).
@@ -189,7 +189,7 @@ const RADIAL_RADIUS = 60;
 const FOLLOW_STOP  = 2.0;
 
 // ── GAME STATE ────────────────────────────────────────────
-// running: false once the Crystal has fallen (js/alarm.js showGameOver); NEW GAME reloads the page (js/facilitysave.js).
+// running: false once the Crystal has fallen (js/crystalpower.js showGameOver); NEW GAME reloads the page (js/facilitysave.js).
 let gameState = { running: true };
 
 // ── WORLD / ACTOR LISTS ───────────────────────────────────
@@ -207,16 +207,10 @@ let _lastUltState   = '';    // last ready/surging class written
 let _lastSiphonOn   = null;  // last siphon state written to siphonBtn
 let _lastShardCount = -1;    // last shard count written to shardUI
 let _lastPanelOpen  = false;  // a canvas panel (Clone Bay, Settings, the pack, the INFO panel) is up
-let _lastAlarmOn    = false;  // the alarm triangle's state (game.js)
 let _lastZoneName   = null;  // the room name last written to the room tag (js/facilitynet.js)
 let _zoneEl         = null;  // cached zoneInfo element (fetched once on first use)
 
-// ── THE ALARM (js/alarm.js) ───────────────────────────────
-let alertActive = false;   // true while alarm is sounding
-let alertTimer  = 0;       // frames remaining in current alarm
-let alertType   = null;    // null | "proximity" | "facility"
-let alertSource = null;    // { x, y } where alarm was triggered
-const ALERT_DURATION = 600; // 10 seconds at 60fps
+// (THE ALARM, its state and the red triangle, went on 2026-12-11 with the turrets: the owner, "Remove the turrets and the alarms entirely".)
 
 // ── THE EFFECTS PLAN ─────────────────────────────────────
 // REPORTED: "the graphics and the atmospheric effects get way too crazy ...

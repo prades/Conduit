@@ -27,27 +27,23 @@ function ok(c, m) { if (!c) throw new Error(m); }
     ok(run('world.length') > 100, 'fixture: the facility did not build');
     run('gameState.running = true; facilityBlackoutSet(false);');
 
-    group('the crystal heals between alarms');
+    group('the crystal heals when left alone (between alarms, till the alarms went, 2026-12-11)');
 
     const after = (alarm, frames) => run(`(function(){
-        actors.length = 0; alertActive = ${alarm}; crystal.health = 100;
-        for (let i = 0; i < ${frames}; i++) { alertActive = ${alarm}; render(); }
+        actors.length = 0; crystal.health = 100;
+        for (let i = 0; i < ${frames}; i++) { render(); }
         return crystal.health; })()`);
 
-    await check('it heals while no alarm is up', () => {
+    await check('it heals when left alone', () => {
         const h = after(false, 600);
         const rate = run('crystal.maxHealth / CRYSTAL_POWER.refill.fullFrames'), idle = run('CRYSTAL_POWER.refill.idleAfter');
         ok(h > 100 + (600 - idle) * rate * 0.9, 'it only reached ' + h);
     });
-    await check('it does NOT heal during an alarm', () => {
-        // The render loop ends an alarm by itself when nothing is left to fight,
-        // so a live alarm cannot be held for a frame from outside; the guard is
-        // read from the source instead.
-        ok(/if \(typeof alertActive !== "undefined" && alertActive\) return;/.test(rd('js/crystalpower.js')) && /crystalRefillTick\(\)/.test(rd('js/game.js')),
-           'the refill is not gated on there being no alarm');
+    await check('no alarm holds it back now (the alarms went, 2026-12-11)', () => {
+        ok(!/alertActive/.test(rd('js/crystalpower.js')) && /crystalRefillTick\(\)/.test(rd('js/game.js')), 'the refill still asks for an alarm, or is not called');
     });
     await check('it never heals past its maximum', () => {
-        run('crystal.health = crystal.maxHealth - 0.001; alertActive = false; for (let i = 0; i < 50; i++) render();');
+        run('crystal.health = crystal.maxHealth - 0.001; for (let i = 0; i < 50; i++) render();');
         ok(run('crystal.health <= crystal.maxHealth'), 'it overflowed');
     });
     await check('the rate is slow: minutes from empty, not seconds', () => {

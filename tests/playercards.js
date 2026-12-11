@@ -36,7 +36,7 @@ async function boot(search, store) {
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) { /* the page's own boot check says */ } } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
-    run(`facilityBlackoutSet(false); gameState.running = true; alertActive = false; globalThis.__sentries = _fp.items.filter(i => i.fp === 'prop' && i.kind === 'sentry'); _fp.items = _fp.items.filter(i => !(i.fp === 'prop' && i.kind === 'sentry'));   // (no sentries: they would shoot the creatures; FORGEMASTER's check puts one back)
+    run(`facilityBlackoutSet(false); gameState.running = true; globalThis.__sentries = _fp.items.filter(i => i.fp === 'prop' && i.kind === 'sentry'); _fp.items = _fp.items.filter(i => !(i.fp === 'prop' && i.kind === 'sentry'));   // (no sentries: they would shoot the creatures; FORGEMASTER's check puts one back)
         if (typeof facilitySpawnTick === 'function') facilitySpawnTick = () => {};
         // staged in the lower half of the Crystal Chamber, as tests/technomancer.js: open floor all round
         globalThis.__home = () => { player.x = player.targetX = player.visualX = crystal.x - 2; player.y = player.targetY = player.visualY = crystal.y + 5; player.fpPath = null; player.attackCooldown = 0; health = PLAYER_HITS; player.invuln = 0; };
@@ -289,13 +289,13 @@ function page(w, h, query) {
 
     group('THE TECHNOMANCER\'S SIX (Part 1b, build 2026-11-02i)');
     const TECH = [['forgemaster', 'FORGEMASTER', 'fire'], ['smog_engineer', 'SMOG ENGINEER', 'toxic'], ['arc_warden', 'ARC WARDEN', 'electric'], ['cryo_tech', 'CRYO TECH', 'ice'], ['gravity_engineer', 'GRAVITY ENGINEER', 'flux'], ['bulwark_engineer', 'BULWARK ENGINEER', 'core']];
-    await check('six PLAYER cards for the Technomancer, one per element, PROTOTYPE and Series 2\'s; their numbers are the game\'s own (the relays\' area the sleeping potion\'s, the lamp\'s beat 2 s (the grid\'s charge beat, when the gauntlet had a grid: its own since build 2026-11-17at), the swap\'s wait and the shield the core technician\'s; repairs at half the time); their words made from them, beginning with the kit (the Technomancer has no hit of its own to name: its punch and arc went)', () => {
+    await check('six PLAYER cards for the Technomancer, one per element, PROTOTYPE and Series 2\'s; their numbers are the game\'s own (the relays\' area the sleeping potion\'s, the lamp\'s beat 2 s (the grid\'s charge beat, when the gauntlet had a grid: its own since build 2026-11-17at), the swap\'s wait and the shield the core technician\'s); their words made from them, beginning with the kit (the Technomancer has no hit of its own to name: its punch and arc went); FORGEMASTER\'s kit was the turrets\', gone with them (2026-12-11): NOTHING FOR NOW', () => {
         const r = J(`({ rows: EQUIP_PLAYER_CARDS.slice(6, 12).map(row => { const c = EQUIP_CARDS[row[0]]; return [c.id, c.name, c.kind, c.match, c.kit.el, c.rarity, c.pack].join(); }), texts: EQUIP_PLAYER_CARDS.slice(6, 12).map(row => EQUIP_CARDS[row[0]].text),
             nums: [EQUIP_CARDS.smog_engineer.kit.relays.radius, EQUIP_CARDS.cryo_tech.kit.relays.radius, POTION.radius, EQUIP_CARDS.arc_warden.kit.lamp.every, EQUIP_CARDS.gravity_engineer.kit.swap.every, TECH_AB.shield.cooldown,
-                EQUIP_CARDS.bulwark_engineer.kit.shield.width, TECH_AB.shield.width, EQUIP_CARDS.bulwark_engineer.kit.shield.frames, TECH_AB.shield.life, EQUIP_CARDS.forgemaster.kit.repair], kinds: EQUIP_PLAYER_CARDS.slice(6, 12).map(row => equipKindLabel(EQUIP_CARDS[row[0]])) })`);
+                EQUIP_CARDS.bulwark_engineer.kit.shield.width, TECH_AB.shield.width, EQUIP_CARDS.bulwark_engineer.kit.shield.frames, TECH_AB.shield.life, Object.keys(EQUIP_CARDS.forgemaster.kit).join()], kinds: EQUIP_PLAYER_CARDS.slice(6, 12).map(row => equipKindLabel(EQUIP_CARDS[row[0]])) })`);
         same(r.rows.length, 6, 'the roles'); TECH.forEach(([id, name, el], i) => same(r.rows[i], [id, name, 'player', 'technomancer', el, 'prototype', 'series2'].join(), name));
-        const n = r.nums; same([n[0], n[1]].join(), [n[2], n[2]].join(), 'the relays\' area against the potion\'s'); same(n[3], 120, 'the lamp\'s beat (2 s)'); same(n[4], n[5], 'the swap\'s wait against the technicians\''); same(n[6] + ',' + n[8], n[7] + ',' + n[9], 'the shield against the core technician\'s'); same(n[10], 0.5, 'the repairs');
-        same(r.texts[0], 'EVERY SENTRY HIT TO BURN: 3 DAMAGE A SECOND FOR 3 SECONDS · YOUR REPAIRS ARE TWICE AS FAST', 'FORGEMASTER');
+        const n = r.nums; same([n[0], n[1]].join(), [n[2], n[2]].join(), 'the relays\' area against the potion\'s'); same(n[3], 120, 'the lamp\'s beat (2 s)'); same(n[4], n[5], 'the swap\'s wait against the technicians\''); same(n[6] + ',' + n[8], n[7] + ',' + n[9], 'the shield against the core technician\'s'); same(n[10], 'el', 'FORGEMASTER\'s kit (its element alone)');
+        same(r.texts[0], 'NOTHING FOR NOW', 'FORGEMASTER (its turrets went, 2026-12-11: OPEN)');
         same(r.texts[1], 'ENEMIES WITHIN 3 TILES OF AN ONLINE RELAY, WHILE THEY STAY, TO POISON: IT HITS 40% WEAKER FOR 4 SECONDS', 'SMOG ENGINEER');
         same(r.texts[2], 'WHILE YOUR LAMP IS OVERCHARGED, EVERY 2 SECONDS: AN ELECTRIC ZAP ON EVERY ENEMY IN ITS LIGHT, AND GLITCH: ITS WIND-UPS FAIL FOR 0.5 SECONDS', 'ARC WARDEN');
         same(r.texts[3], 'ENEMIES WITHIN 3 TILES OF AN ONLINE RELAY, WHILE THEY STAY, TO SLOW BY 25% FOR 2 SECONDS', 'CRYO TECH');
@@ -315,15 +315,7 @@ function page(w, h, query) {
         near(r.zap[4], r.zap[0], 1e-6, 'ARC WARDEN\'s zap on a flux creature (electric, as with no role)'); near(r.zap[5], r.zap[2], 1e-6, 'ARC WARDEN\'s zap on a creature with no element');
         same(r.own.join('|'), '|false|false|0|0|0', 'the Technomancer\'s own shot at a creature a tile away (no weapon in hand; nothing armed, fired, flown, spent or lost)');
     });
-    await check('FORGEMASTER: the sentries\' rounds BURN (a sentry fires, its round lands: 3 a second for 3 s); your repairs take half the time (a sentry 600 → 300 frames; no relay is repaired since build 2026-11-07qq); with no role, as before', () => {
-        const r = J(`(function(){ const o = {}; const shoot = role => { __tm(role); const it = __sentries[0]; _fp.items.push(it); it.cd = 0; it.broken = false; it.hp = it.maxHp || 500; const e = { x: 0, y: 0, team: 'red', dead: false, health: 1e6, maxHealth: 1e6, moveSpeed: 0, update: () => {} }; actors.push(e); const dd = [[-3, 0], [3, 0], [0, 3], [0, -3], [2, 2], [-2, 2], [2, -2], [-2, -2]].find(d => facilityStandOk(it.x + d[0], it.y + d[1]) && facilityShotClear(it.x, it.y, it.x + d[0], it.y + d[1])); e.x = it.x + dd[0]; e.y = it.y + dd[1]; e.team = 'red';   // (where it has a clear shot: a turret fires only so, since build 2026-11-06h)
-                const n0 = followerProjectiles.length; facilitySentryTick(); const p = followerProjectiles[n0] || null; let k = 0; while (p && followerProjectiles.indexOf(p) >= 0 && k < 90) { render(); k++; }
-                const res = [!!p, !!(p && p.onHit), e.burning || 0]; _fp.items = _fp.items.filter(x => x !== it); e.dead = true; actors = actors.filter(x => x !== e); return res; };
-            o.with = shoot('forgemaster'); o.without = shoot(null);
-            __tm('forgemaster'); o.times = [STATION_KINDS.sentry_repair.build, playerRepairShare()]; __tm(null); o.before = [STATION_KINDS.sentry_repair.build, playerRepairShare()]; return o; })()`);
-        same(r.with.join(), 'true,true,180', 'a sentry\'s round with FORGEMASTER (fired, carries the burn, the creature burns)'); same(r.without.join(), 'true,false,0', 'with no role');
-        same(r.times.join(), '300,0.5', 'the repairs with FORGEMASTER'); same(r.before.join(), '600,1', 'the repairs with no role');
-    });
+    // (FORGEMASTER's turrets' BURN and its repairs at half the time were checked here till the turrets went, 2026-12-11: the owner, "Remove the turrets and the alarms entirely")
     await check('SMOG ENGINEER and CRYO TECH: an online relay WEAKENS / SLOWS every creature within 3 tiles of it on the card tick (40% for 4 s; 25% for 2 s), not one 3.5 tiles off, and nothing while the relay is down', () => {
         const r = J(`(function(){ const o = {}; const s = __relay(); const at = (dx) => { const e = __dummy(0, 0); e.x = s.x + dx; e.y = s.y; return e; };
             for (const [role, key] of [['smog_engineer', 'smog'], ['cryo_tech', 'cryo']]) {

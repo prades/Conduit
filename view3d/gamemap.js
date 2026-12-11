@@ -104,7 +104,6 @@ function view3dRoomRecord(F, R, lab, live) {
     const dk = G.psKind(s), fam = G.psFamily[dk] || null, seed = G.psHash(String(s.id)), dims = circle ? 'r' + Math.round(s.r * 100) : s.size || (Math.round(s.bb[2] - s.bb[0]) + 'x' + Math.round(s.bb[3] - s.bb[1]));   // (size: a turned piece's own, js/facility.js)
     let variant = null;
     if (s.kind === 'plant') variant = seed % 3 === 0 ? 'd' + (seed % 2) : 'p' + (seed % 4);
-    else if (s.kind === 'sentry') variant = 'a00';
     else if (fam) variant = G.psResolve(fam, dk, dims, s.kind === 'relay' || s.kind === 'charger' ? 'on' : null, seed);   // (dk: the kind it is drawn as, six-sided for the cargo FLUX MOVE can move)
     // (a prop of THE SEWER KIT that has states: every state's model is built, and the one the game last set is the one shown: design/style-evolution/round2/chamber.js, view3d/gameview.js propState)
     const sts = fam === 'sewer' ? G.psStates(fam, s.kind, dims) : [], state = sts.length ? (sts.indexOf(G.propState(s.id)) >= 0 ? G.propState(s.id) : sts[0]) : null; if (state) variant = G.psResolve(fam, s.kind, dims, state, seed);

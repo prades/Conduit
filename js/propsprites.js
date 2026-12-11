@@ -1,12 +1,11 @@
 // ─────────────────────────────────────────────────────────
 //  THE FACILITY'S 3D PROPS (docs/TUTORIAL.md, "3D props")
 // ─────────────────────────────────────────────────────────
-// The sentry turrets, the potted plants, the arena's missile truck and liquid tanks, the lab's tank and the catwalk bridges are modelled in 3D (design/props/models/*.js) and baked to sprite sheets
+// The potted plants, the arena's missile truck and liquid tanks, the lab's tank and the catwalk bridges are modelled in 3D (design/props/models/*.js) and baked to sprite sheets
 // (design/props/bake_props.js -> img/props/<family>.png, with where everything is in js/propatlas.js) in the game's own iso projection and scale: one world unit of the model is one tile, so a sprite is simply
 // placed with the model's origin (the middle of its footprint, on the floor) at the prop's centre. This file draws them; a prop whose sheet has not arrived is drawn the old, flat way (nothing is ever missing).
 //   (every other kind of prop is a sprite too: see PS_FAMILY for the sheets and the variant names.)
 //   plant        one tile. Healthy (p0..p3, by the prop's seed) or dead and brown (d0, d1: the old rule, a third of them).
-//   sentry       one tile. 16 variants a00..a15 for where the head aims (the old `aim`, rounded to 22.5 degrees); the status lamp (cyan when fed, a blinking red when not) and the muzzle flash are painted on its marks.
 //   truck, tank  big. The prop is a set of one-tile CELLS (the items the game sorts by depth); each cell draws the whole sprite clipped to its own tile's column, so a unit walking round them goes in front of the
 //                parts that are behind it and behind the parts in front. The round tanks add the cells round the rim that the circle only grazes, so its edge is not cut square.
 //   crystalpad   THE CRYSTAL'S PAD (not a prop of the map: js/facilitystyle.js _fpStyleRigPad draws it): `pad` on the floor under the crystal (the sheet's `rig`, the crown in the ceiling with its posts, is not
@@ -19,7 +18,7 @@
 //                ammo_pack, power_cell, power_module, fuel_cell, flare, mech_leg, mech_core, mutagen_sample, toxic_sample, sewer_sample); an item with no model is still the supply case.
 //   bridge       a footbridge from each tank's top to the catwalks' deck: `bridges` in js/facilitymap.js, drawn as a row of one-tile pieces (mid, with a tank-end and a deck-end) at the deck's height.
 // The light: a prop in the dark is dimmed by drawing its silhouette in the dark navy the flat drawing fades to, and the lit sprite over it at the room's light level (as the dimmed pen does for colours).
-const PS = { dark: "#060b16", aimSteps: 16 };
+const PS = { dark: "#060b16" };
 const _psImgs = {};
 function _psImg(fam) {
     if (_psImgs[fam] !== undefined) { const e = _psImgs[fam]; if (e && e.complete && e.naturalWidth) return e; if (e && typeof startupWant === "function") startupWant(e); return null; }   // (a sheet that has not arrived: the start screen is told, while it is still finding out which sheets the first picture wants: js/init.js)
@@ -148,7 +147,7 @@ function _psCentre(id) {
 // ── which sheet a kind of prop is on, and which variant of it a given prop is ──
 // The sheets (design/props/models/<family>.js): office (the desks, consoles, server racks), lounge (the sofas, tables, vending machines...), lab (benches, the fume hood, test chambers, the generator...), tech (teleporters,
 // relays, the charger, the mech bay, lockers, cabinets, display cases, the telescope, the main power junction), cargo (crates, barrels, floodlights, barriers, the warehouse's pallet racks, the supply case), cold (the Cold
-// Storage's freezers and toppled racks), plant, sentry, truck, tank, bridge, holdtank (the Experiment Lab's giant holding tanks), whiteboard (the Lounge's, on its stand).
+// Storage's freezers and toppled racks), plant, truck, tank, bridge, holdtank (the Experiment Lab's giant holding tanks), whiteboard (the Lounge's, on its stand).
 // A variant is named  kind[.WxH|.rNN][.on|.off][.sN]  : the size of the prop in tiles (WxH along x and y; rNN a round prop's radius in hundredths), its state (a relay or the charger: online or not), and a look (s0, s1...:
 // a prop picks one by its id, so a row of crates is not a row of the same crate). The most specific variant that exists is used: a kind with one model for every size is just `kind`.
 const PS_FAMILY = {
@@ -158,7 +157,7 @@ const PS_FAMILY = {
     teleporter: "tech", charger: "tech", relay: "tech", mech_bay: "tech", locker: "tech", cabinet: "tech", display_case: "tech", telescope: "tech", junction: "tech",
     crate: "cargo", crate_stack: "cargo", barrel: "cargo", floodlight: "cargo", barrier: "cargo", pallet_rack: "cargo",
     hexcrate: "hexcargo", hexcrate_stack: "hexcargo", hexbarrel: "hexcargo", hexbarrier: "hexcargo",   // (the cargo FLUX MOVE can move, six-sided: psKind below)
-    freezer_bank: "cold", toppled_rack: "cold", plant: "plant", sentry: "sentry", semi_truck: "truck", liquid_reserve: "tank", tank: "tank", bridge: "bridge",
+    freezer_bank: "cold", toppled_rack: "cold", plant: "plant", semi_truck: "truck", liquid_reserve: "tank", tank: "tank", bridge: "bridge",
     hazard_explosive: "hazard", hazard_corrosive: "hazard", chest: "chest",
     healbay: "healbay",   // THE HEALING BAY on its seven hexes, the hexagon ground floor's (build 2026-11-17jo; design/props/models/healbay.js; its rules: js/npc.js HEAL_BAY)
     holding_tank: "holdtank", whiteboard_stand: "whiteboard",   // THE NEW EXPERIMENT LAB's giant holding tanks and THE LOUNGE's whiteboard on its stand (build 2026-11-13a)
@@ -239,15 +238,6 @@ function facilitySpriteDraw(it, whole) {
     const f = typeof frame !== "undefined" ? frame : 0, S = _psSolid(it.id), seed = _psHash(String(it.id));
     if (!it.spriteOnly && !whole && !(typeof FAC_WALK_ON !== "undefined" && FAC_WALK_ON[k])) { _fpFloorUnder(it); if (!S || !S.multi || _psEdgeCell(S, it)) _psShadow(it); }   // (a prop walked on lies on the floor already drawn: no floor of its own, no shadow)   // (the shadow only on the cells at the prop's edge: the others are under the sprite)   // (a rim cell is ordinary floor, drawn already)
     if (k === "plant") { const dead = seed % 3 === 0; return !!_psBlit("plant", dead ? "d" + (seed % 2) : "p" + (seed % 4), it.x, it.y); }
-    if (k === "sentry") {
-        const on = typeof sentryOn === "function" ? sentryOn(it) : (typeof facilityFeedOn === "function" && facilityFeedOn(it.id)), step = ((Math.round((it.aim || 0) / (Math.PI * 2 / PS.aimSteps)) % PS.aimSteps) + PS.aimSteps) % PS.aimSteps;   // (on: whole and the Crystal has power: js/antraids.js)
-        const r = _psBlit("sentry", "a" + String(step).padStart(2, "0"), it.x, it.y); if (!r) return false;
-        const c = r[2], lamp = c.marks && c.marks.lamp, mz = c.marks && c.marks.muzzle;
-        if (lamp) { const lx = r[0] + lamp[0], ly = r[1] + lamp[1]; ctx.fillStyle = on ? "#31e8ff" : ((Math.floor(f / 30) + seed) % 3 ? "#3a1410" : "#ff4a3a"); ctx.beginPath(); ctx.arc(lx, ly, 3.2, 0, 6.2832); ctx.fill(); if (on && typeof _fpGlow === "function") _fpGlow(lx, ly, 22, "#31e8ff", 0.16); }
-        if (mz && it.flash > 0 && typeof _fpGlow === "function") _fpGlow(r[0] + mz[0], r[1] + mz[1], 28, "#7ff2ff", 0.8);
-        if (typeof drawSentryWear === "function") drawSentryWear(it, r[0] + (lamp ? lamp[0] : 0), r[1] + (lamp ? lamp[1] : 0));   // (its wear: a bar when hurt, smoke and sparks when wrecked: js/sentries.js)
-        return true;
-    }
     if (!S) return false;
     if (k === "semi_truck") return !!_psBlit("truck", "truck", S.c[0], S.c[1], whole ? null : [it.x, it.y]);
     if (k === "liquid_reserve" || k === "tank") return !!_psBlit("tank", k === "tank" ? "lab" : "reserve", S.c[0], S.c[1], whole ? null : [it.x, it.y]);

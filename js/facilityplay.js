@@ -518,7 +518,6 @@ function facilityResetState() {
     crystal = { x: 0, y: 2, health: 300, maxHealth: 300, radius: 0.8 };
     player = { x: 2, y: 1, visualX: 2, visualY: 1, targetX: 2, targetY: 1, rotY: Math.PI * 0.75, baseRot: Math.PI * 0.75, angryTimer: 0, selectedElement: "fire", siphonHold: 0, attackCooldown: 0, invuln: 0 };
     gameState = { running: true };
-    alertActive = false; alertTimer = 0; alertType = null; alertSource = null;
     crystalMenuOpen = false; infoPanelOpen = false; infoPanelTarget = null; infoPanelPage = null; infoPanelSubject = null;
     commandMode = false; commandPendingTap = false; commandTarget = null; selectedRadialAction = null; commandEnemyTarget = null; commandFollowerTarget = null; commandBodyTarget = null; if (typeof commandTechTarget !== "undefined") commandTechTarget = null;
     playerAttackMode = false; if (typeof gunStow === "function") gunStow();

@@ -44,7 +44,7 @@ async function boot(search, store) {
     const ctx = vm.createContext(sb);
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), ctx, { filename: rel }); } catch (e) { /* the page's own boot check says */ } } try { vm.runInContext(FOE, ctx); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
-    vm.runInContext(`gameState.running = true; facilityBlackoutSet(false); alertActive = false; canvas.width = 1280; canvas.height = 860;
+    vm.runInContext(`gameState.running = true; facilityBlackoutSet(false); canvas.width = 1280; canvas.height = 860;
         globalThis.__fresh = n => { actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; respawnQueue.length = 0; selectedUnits.clear(); floatingTexts.length = 0; shardCount = 5000;
             for (let i = 0; i < n; i++) recruitFollower(); for (const f of followers) { f.returningToCrystal = false; f.spawnProtection = 1e9; } partyTick(); return followers.slice(); };
         globalThis.__mk = (el, role) => { spawnFollowerAtCrystal(el, role); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 1e9; f.role = role; return f; };

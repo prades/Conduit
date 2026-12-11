@@ -214,7 +214,7 @@ function cardBattleNoFight(a) { return cardBattleOn() && !cardBattleActive() && 
 function cardBattleNoWind(a) { if (!cardBattleOn() || !a || !_cbMine(a) || (typeof player !== "undefined" && a === player)) return false; const T = _cb.turn; return !(T && T.who === "act" && T.f === a); }
 // THE CLOCK AT HALF (§2.30, on §2.28's world that goes on while you battle; the owner, 2026-11-17: "the game clock slows down so that you ... don't automatically lose if you're stalling in a fight, but it still is risky stalling in a fight
 // because things are still happening behind you, like the crystal being destroyed in half speed"; of three offered, "Clock only"): while a battle is on, every countdown of the world runs at
-// CARD_BATTLE.clock (the raids' clock, the spawns', the Crystal's idle refill, a turret's shots, a creature's rest between its bites), and everyone still walks and moves at full speed.
+// CARD_BATTLE.clock (the Crystal's idle refill; the raids' clock, the spawns', a turret's shots and a creature's rest between its bites till they went, 2026-12-11), and everyone still walks and moves at full speed.
 // `a`, a creature: one in the battle, or your squad's own (the Mutator's clone), keeps its own pace (the fight in the battle is unchanged). 1 out of a battle.
 function cardBattleClock(a) {
     if (!cardBattleActive()) return 1;
@@ -782,7 +782,7 @@ function cardBattleTouches(src, a) {
     const who = hitSource(src);
     if (_cbMine(who)) { if (_cb.foes.indexOf(a) < 0) return false; const T = _cb.turn; return !(T && T.who === "act" && T.shape && T.f === who && !T.shape.maskSet.has(a)); }
     if (_cb.foes.indexOf(who) >= 0) return _cbMine(a) || !!a.isDecoy;
-    return !(_cb.foes.indexOf(a) >= 0 || _cbMine(a));   // (the world's, a sentry's shot: none on a fighter of the battle; outside it, as ever)
+    return !(_cb.foes.indexOf(a) >= 0 || _cbMine(a));   // (the world's shot (a turret's was, till they went, 2026-12-11): none on a fighter of the battle; outside it, as ever)
 }
 // js/helpers.js applyDamage: a blow of yours (or of a shot or a field of yours) on a creature outside the battle, while one is on, does not land (§2.52: an Ultimate's splash reached them)
 function cardBattleOutside(t, src) {

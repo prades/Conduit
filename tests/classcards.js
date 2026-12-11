@@ -34,7 +34,7 @@ async function boot(search, store) {
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) { /* the page's own boot check says */ } } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
-    run(`facilityBlackoutSet(false); gameState.running = true; alertActive = false; canvas.width = 1280; canvas.height = 860; if (typeof facilitySpawnTick === 'function') facilitySpawnTick = () => {};
+    run(`facilityBlackoutSet(false); gameState.running = true; canvas.width = 1280; canvas.height = 860; if (typeof facilitySpawnTick === 'function') facilitySpawnTick = () => {};
         globalThis.__fresh = () => { actors = actors.filter(a => !a.isFollower && !(!!a && !!a.isRival)); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); equipReset(); floatingTexts.length = 0; };
         // A SPOT: a point whose 13 × 13 tiles round it are all one room (the arena, as the map is today), so every unit below is in the Mage's room unless a check puts it in another (an aura stays in its room)
         globalThis.__P = (function(){ const F = _fp.F; for (const r of F.rooms) for (let x = Math.ceil(r.bb[0]); x <= r.bb[2]; x++) for (let y = Math.ceil(r.bb[1]); y <= r.bb[3]; y++) { let ok = true;

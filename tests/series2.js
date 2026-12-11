@@ -29,7 +29,7 @@ function near(a, b, m, tol) { if (Math.abs(a - b) > (tol || 1e-6)) throw new Err
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
-    run(`facilityBlackoutSet(false); gameState.running = true; alertActive = false; canvas.width = 1280; canvas.height = 860; innerWidth = 1100; if (typeof facilitySpawnTick === 'function') facilitySpawnTick = () => {};
+    run(`facilityBlackoutSet(false); gameState.running = true; canvas.width = 1280; canvas.height = 860; innerWidth = 1100; if (typeof facilitySpawnTick === 'function') facilitySpawnTick = () => {};
         globalThis.__mk = (el, role) => { spawnFollowerAtCrystal(el, role); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 1e9; f.role = role; return f; };
         globalThis.__form = (f, id) => { f.evolved = id; f.element = EVOLUTIONS[id].element; f.role = EVOLUTIONS[id].role; initFollowerLevel(f, { level: 5 }); return f; };
         globalThis.__fresh = () => { actors = actors.filter(a => !a.isFollower && !(!!a && !!a.isRival)); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); equipReset(); };

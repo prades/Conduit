@@ -53,10 +53,7 @@ const STATION_KINDS = {
     junction: { name: "MAIN POWER JUNCTION", classes: null, build: 600, cost: [["power_module", 1]], buildMsg: "INSTALLING THE POWER MODULE… STAY AT THE JUNCTION", verbFn: () => "INSTALL THE POWER MODULE",
         doneFn: () => junctionRepaired(), doneWhy: "POWER RESTORED", needWhy: "IT NEEDS A POWER MODULE: ONE IS UP ON THE CATWALKS OVER THE ARENA",
         use: () => facilityJunctionRepair() },
-    // A BROKEN TURRET (js/sentries.js): a station made on it when it is wrecked; the repair is a BUILD (stand by it, the progress bar; walk away and it stops), FREE (the owner, 2026-11-01: "Free, takes time", ten seconds)
-    sentry_repair: { name: "TURRET", classes: null, cost: [], buildMsg: "REPAIRING THE TURRET… STAY BY IT", get build() { return Math.round((typeof SENTRY !== "undefined" ? SENTRY.repair : 600) * (typeof playerRepairShare === "function" ? playerRepairShare() : 1)); },   // (FORGEMASTER halves it: js/playercards.js)
-        verbFn: () => "REPAIR THE TURRET", canFn: s => typeof sentryRepairCan === "function" ? sentryRepairCan(s) : { ok: false, why: "NOTHING TO REPAIR" },
-        use: s => typeof sentryRepairDone === "function" ? sentryRepairDone(s) : { ok: false, why: "NOTHING TO REPAIR" } },
+    // (A BROKEN TURRET's repair station went with the turrets on 2026-12-11: the owner, "Remove the turrets and the alarms entirely".)
     // (THE CLONE BAY, the Experiment Lab's second glass test chamber, opened the clone bay: gone with the clones on 2026-12-11; the chamber stands)
     // THE CARD SHOP'S COUNTER (docs/CARD-SHOP.md, stage 2; ?hexfloor only: the station is the hexagon floor's, js/facilitygrow.js hexFloorApply): the kiosk with the Stocker behind it; walk up and press E, or tap it, and
     // THE CARD SHOP's sheet opens (js/cardsui.js cardShopOpen: PACKS, SINGLES, SELL). Anyone, any time; nothing is spent at the counter itself.
@@ -187,14 +184,12 @@ try { if (typeof window !== "undefined" && window.addEventListener) window.addEv
 // F.relays (js/facilitymap.js) are the network's NODES, small boxes on the walls (decor of kind relay_node: js/facilitydecor.js draws them), every one dead at the start. Since build 2026-11-07qq (the owner: "there's
 // no relay stations that need to be repaired. It's just one spot on the map that needs to be repaired"; "Make them smaller wall nodes") no relay is repaired: the MAIN POWER JUNCTION in the server room is (a station,
 // STATION_KINDS.junction: the power module goes in), and when it is every relay comes on at once (facilityJunctionRepair). When a relay is online: the rooms it `powers` have power (the blackout lifts there: lights,
-// door pools), what it `feeds` (a sentry, the charging station) works, its node's lamp shows green, and what waited for it (the server room's fuel cells) arrives. (Before, each relay was a box the player spliced
+// door pools), what it `feeds` (the charging station) works, its node's lamp shows green, and what waited for it (the server room's fuel cells) arrives. (Before, each relay was a box the player spliced
 // with a relay kit and two power cells, or a Technomancer with one: the relay kit is gone.)
 function _relayDef(id) { return _fp.F.relays.find(r => r.id === id) || null; }
 function facilityRelaysStart(F) {
     _fp.relays = {}; _fp.channel = null; _fp.surge = null; _fp.chargerReady = 0;
     for (const r of (F.relays || [])) _fp.relays[r.id] = { id: r.id, online: false };
-    for (const it of _fp.items) if (it.fp === "prop" && it.kind === "sentry") { it.cd = 0; it.aim = 0; }
-    if (typeof sentriesStart === "function") sentriesStart();   // (every turret whole: js/sentries.js)
 }
 function relayOnline(id) { return !!(_fp && _fp.relays && _fp.relays[id] && _fp.relays[id].online); }
 // where a relay's node is (tiles): its wall decor's middle, a little into its room (SMOG ENGINEER's and CRYO TECH's reach is measured from it: js/playercards.js)
@@ -202,7 +197,7 @@ function facilityRelayAt(id) {
     const d = _relayDef(id), n = d && (_fp.F.decor || []).find(x => x.id === d.node); if (!n || !n.a || !n.b) return null;
     const x = (n.a[0] + n.b[0]) / 2, y = (n.a[1] + n.b[1]) / 2, c = typeof _fpNearestCell === "function" ? _fpNearestCell(x, y) : null; return c ? { x: c[0], y: c[1] } : { x, y };
 }
-// is a prop that a relay feeds (a sentry, the charging station) working? it is when its relay is online, or once the blackout is over
+// is a prop that a relay feeds (the charging station) working? it is when its relay is online, or once the blackout is over
 function facilityFeedOn(propId) {
     if (typeof facilityBlackout === "function" && !facilityBlackout()) return true;
     for (const r of (_fp.F.relays || [])) if (r.feeds.includes(propId)) return relayOnline(r.id);
@@ -226,7 +221,7 @@ function facilityJunctionRepair(quiet) {
     }
     return { ok: true, msg: "THE JUNCTION IS REPAIRED — THE FACILITY HAS POWER", relays: n };
 }
-// each frame: a build runs (and stops if the player leaves), the sentries fire
+// each frame: a build runs (and stops if the player leaves)
 function facilityRelayTick() {
     if (!_fp || !_fp.relays) return;
     const c = _fp.channel;
@@ -243,26 +238,8 @@ function facilityRelayTick() {
             else if (frame - c.t0 >= c.frames) buildComplete(c);
         }
     }
-    facilitySentryTick();
 }
-// a TURRET (an automatic sentry) runs on the CRYSTAL'S POWER alone (the owner, 2026-11-01: "Crystal only"; it ran off its relay): whole, and the Crystal above its reserve, it fires at the nearest enemy in
-// range, each shot paid from the Crystal (js/crystalpower.js, js/antraids.js sentryOn); wrecked by a raid it does nothing until it is repaired.
-// It aims only at what its shot can hit (js/helpers.js isHostileTarget, the shot's own test in js/game.js): never at a neutral recruit (as a RECRUIT WAITING AT ITS POST was, js/followerspots.js, until the posts were removed 2026-11-24), whom the shot passes through. (The
-// hallway turret is 7 tiles from the Experiment Lab's post, through the wall: it fired at that recruit every 50 frames for as long as it waited, and since every shot is paid that drained the Crystal and kept
-// its idle refill from ever starting; found measuring build 2026-11-01h.)
-const SENTRY_RANGE = 9, SENTRY_CD = 50, SENTRY_DAMAGE = 8;
-function facilitySentryTick() {
-    for (const it of _fp.items) {
-        if (it.fp !== "prop" || it.kind !== "sentry") continue;
-        it.on = typeof sentryOn === "function" ? sentryOn(it) : facilityFeedOn(it.id); if (it.flash > 0) it.flash--; if (!it.on) continue;
-        if (it.cd > 0) { it.cd -= typeof cardBattleClock === "function" ? cardBattleClock() : 1; continue; }   // (in a card battle the clock runs at half: js/cardbattle.js)
-        let best = null, bd = SENTRY_RANGE; for (const a of actors) { if (!a || a.dead || a.team !== "red" || a.isRival || (typeof isHostileTarget === "function" && !isHostileTarget(a)) || (typeof cardBattleHolds === "function" && cardBattleHolds(a))) continue; /* (CARD BATTLES' turns: a creature in your battle is the battle's, not the sentry's: js/cardbattle.js) */ const d = Math.hypot(a.x - it.x, a.y - it.y); if (d < bd && (typeof facilityShotClear !== "function" || facilityShotClear(it.x, it.y, a.x, a.y))) { bd = d; best = a; } }   // (only with a clear shot: a wall or cover would stop it, and every shot is paid from the Crystal: Milestone Two)
-        if (!best) continue;
-        if (typeof crystalDraw === "function" && !crystalDraw("shot")) continue;   // (the shot is paid from the Crystal)
-        it.aim = Math.atan2(best.y - it.y, best.x - it.x); it.cd = SENTRY_CD; it.flash = 6;
-        if (typeof spawnFollowerProjectile === "function") { const src = { x: it.x, y: it.y, element: "electric" }; spawnFollowerProjectile(src, best, "#7ff2ff", SENTRY_DAMAGE, 5, typeof playerSentryHit === "function" ? playerSentryHit(src) : null, DMG_HIT_GUN); }   // (a turret's shot: Projectile, js/damage.js; FORGEMASTER's rounds burn: js/playercards.js)
-    }
-}
+// (THE TURRETS, two automatic sentries on the Crystal's power, and their repair went on 2026-12-11: the owner, "Remove the turrets and the alarms entirely". In git history.)
 // over the scene: the progress bar of a build, the ring of light from the junction (or a station's build) just done
 function facilityDrawRelays() {
     if (!_fp || !_fp.relays) return;

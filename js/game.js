@@ -858,9 +858,6 @@ function render() {
     // The crystals, at the top left: only the change touches the page.
     if (shardCount !== _lastShardCount) { _lastShardCount = shardCount; shardUI.textContent = String(shardCount); }
     if (typeof coreTick === "function") coreTick();   // THE CORE: your cube in the bottom-right corner, its face, its bars, shards and surge (js/corehud.js; the corners layout)
-    // The ALARM is a red triangle beside the room tag (css: body.alarm-on). Only the change touches the page.
-    const _alarmOn = !!alertActive;
-    if (_alarmOn !== _lastAlarmOn) { _lastAlarmOn = _alarmOn; if (document.body && document.body.classList) document.body.classList.toggle("alarm-on", _alarmOn); }
     const _panelOpen = !!(settingsPanelOpen || infoPanelOpen || (typeof invPanelOpen !== "undefined" && invPanelOpen) || (typeof armoryPanelOpen !== "undefined" && armoryPanelOpen) || (typeof classPickerOpen !== "undefined" && classPickerOpen) || (typeof questBoxOpen !== "undefined" && questBoxOpen));
     if (document.body && document.body.classList && document.body.classList.contains("info-open") !== !!infoPanelOpen) document.body.classList.toggle("info-open", !!infoPanelOpen);
     if (_panelOpen !== _lastPanelOpen) { _lastPanelOpen = _panelOpen; if (document.body && document.body.classList) document.body.classList.toggle("panel-open", _panelOpen); }
@@ -872,11 +869,9 @@ function render() {
 
     // ── CRYSTAL DEATH CHECK ──
     if (crystal.health<=0) { if (typeof crystalNoEnd === "function" && crystalNoEnd()) crystal.health = Math.max(1, crystalFloor()); else { showGameOver(); return; } }   // (the new game: it cannot be destroyed, js/crystalpower.js)
-    // THE IDLE REFILL: no alarm up and nothing drawn on it for a while, it refills whole in five minutes (js/crystalpower.js; it was CRYSTAL_REGEN while no alarm was up)
+    // THE IDLE REFILL: nothing drawn on it for a while, it refills whole in five minutes (js/crystalpower.js; it was CRYSTAL_REGEN while no alarm was up; the alarms went on 2026-12-11)
     if (typeof crystalRefillTick === "function") crystalRefillTick();
 
-    // ── THE ALARM runs down, unless something keeps feeding it (the tutorial's assault does: js/tutorial.js) ──
-    if (alertActive) { alertTimer--; if (alertTimer <= 0) clearAlarm(); }
 
     // ── CLEAR SCREEN ──
     clearFrame();
@@ -943,7 +938,7 @@ function render() {
             // (it stays in the Crystal Chamber); in the facility the place it held is let go at once (it kept it while it came back).
             const keptHp = a.base?.hp ?? a.stats?.hp ?? 1, _inFacility = typeof partyOn === "function" && partyOn(), _fell = a.fell === "squad" || (a.isFollower === true && !a.post && !a.returningToCrystal) ? "squad" : "held";   // (one that falls again while it waits keeps its mark)
             const _respawnFrames = 180, _cbHold = typeof cardBattleHoldsFallen === "function" && cardBattleHoldsFallen(a);   // (the new game: back at the fight's end, js/cardbattle.js)
-            const _rtHold = !_cbHold && typeof crystalNoEnd === "function" && crystalNoEnd() && a.isFollower === true && !a.post && !a.returningToCrystal;   // (the new game, a squad member falling outside a card battle: back when no fight is near, js/crystalpower.js)
+            const _rtHold = !_cbHold && typeof crystalNoEnd === "function" && crystalNoEnd() && a.isFollower === true && !a.post && !a.returningToCrystal;   // (the new game, a squad member falling outside a card battle: back once no card battle is on, js/crystalpower.js)
             respawnQueue.push({ cbHold:_cbHold||undefined, rtHold:_rtHold||undefined, element:a.element, role:a.role, combatTrait:a.combatTrait, naturalTrait:a.naturalTrait, perk:a.perk, personality:a.personality, timer:_respawnFrames, totalTimer:_respawnFrames, nick:a.nick||undefined, hpStat:Math.max(1,keptHp), uid:a.uid, partnerUid:a.partnerUid||null, cards: typeof equipRecord === "function" ? equipRecord(a) : undefined, special: typeof equipSpecialRecord === "function" ? equipSpecialRecord(a) : undefined,   // (its equip cards come back with it: js/cards.js)
                 energy: typeof energyRecord === "function" ? energyRecord(a) : undefined,   // (and its energy cards: js/energy.js)
                 // Its level and its XP come back with it, all of them.
@@ -1234,7 +1229,7 @@ function render() {
         const entry=respawnQueue[i];
         // HELD FOR THE FIGHT'S END (the new game, js/cardbattle.js cardBattleHoldsFallen): it waits while the battle is on; then at once, free, beside you, at full health
         if (entry.cbHold) { if (typeof cardBattleActive === "function" && cardBattleActive()) continue; entry.cbHold = false; entry.cbBack = true; entry.timer = 0; }
-        else if (entry.rtHold) { if ((typeof cardBattleActive === "function" && cardBattleActive()) || (typeof crystalFightNear === "function" && crystalFightNear())) continue; entry.rtHold = false; entry.cbBack = true; entry.timer = 0; }   // (outside a card battle: when no fight is near)
+        else if (entry.rtHold) { if (typeof cardBattleActive === "function" && cardBattleActive()) continue; entry.rtHold = false; entry.cbBack = true; entry.timer = 0; }   // (outside a card battle: once none is on)
         entry.timer--;
         // ITS RETURN IS PAID FROM THE CRYSTAL (js/crystalpower.js): a follower's 5% to 10% of its charge by the energy cards it had (build 2026-11-12o, crystalFallenCost); at or below the reserve it
         // WAITS until there is power for it (the owner, 2026-11-01; kept 2026-11-12: "Keep the 10% floor")

@@ -354,8 +354,7 @@ EQUIP_OPPORTUNITY.forEach(([id, name, rarity, fx]) => { EQUIP_CARDS[id] = Object
 //   freeze       { frames, again }: a hit on a creature ALREADY slowed freezes it, a stun of `frames` (the Frost Maw's bite: js/evolution.js MAW_STUN), and not again on that creature for `again` frames (new, approved)
 //   slower       the share of the gun's rate of fire taken off (new, approved): its wait between shots is divided by (1 − slower)
 //   pull         the push of a knockback, reversed: the creature hit is pulled toward you (js/helpers.js vortexPullImmune: a beetle or a boss is not)
-//   sentries     true: the facility's sentries' rounds set the role element's status (the Technomancer places no sentries of its own: the kits' reading, approved)
-//   repair       the share of the time your repairs take: a sentry's (js/antraids.js SENTRY.repair). (A relay's too, until build 2026-11-07qq: no relay is repaired now.)
+//   (sentries and repair were FORGEMASTER's, the turrets' rounds' status and their repairs' time: gone with the turrets on 2026-12-11)
 //   relays       { radius }: every ONLINE relay sets the role element's status on every creature within `radius` tiles of it, on every card tick while it stays (the sleeping potion's area: js/potion.js POTION.radius)
 //   lamp         { every }: while your lamp is overcharged (a POWER CELL), every `every` frames every creature in its light, in sight, takes an electric zap (js/technomancer.js _tcZap: the arc's, kept
 //                for this card when the arc itself went) and the role element's status
@@ -372,7 +371,7 @@ const EQUIP_PLAYER_CARDS = [
     ["rift_runner",       "RIFT RUNNER",       "gunslinger", "flux",     { pull: 0.22 }],
     ["breach_gunner",     "BREACH GUNNER",     "gunslinger", "core",     { status: true }],
     // THE TECHNOMANCER'S SIX (the following update's Part 1b): the kit (its punch and its arc, which took the role's element, went in build 2026-11-17at)
-    ["forgemaster",       "FORGEMASTER",       "technomancer", "fire",     { sentries: true, repair: 0.5 }],
+    ["forgemaster",       "FORGEMASTER",       "technomancer", "fire",     {}],   // (its turrets' kit went with them, 2026-12-11: NOTHING FOR NOW, OPEN)
     ["smog_engineer",     "SMOG ENGINEER",     "technomancer", "toxic",    { relays: { radius: 3 } }],
     ["arc_warden",        "ARC WARDEN",        "technomancer", "electric", { lamp: { every: 120 } }],
     ["cryo_tech",         "CRYO TECH",         "technomancer", "ice",      { relays: { radius: 3 } }],
@@ -405,8 +404,6 @@ function equipPlayerKitText(cls, k) {
     if (k.freeze) out.push("A HIT ON AN ENEMY ALREADY SLOWED FREEZES IT FOR " + sec2(k.freeze.frames / EQUIP_FPS) + ", ONCE IN " + sec2(k.freeze.again / EQUIP_FPS));
     if (k.pull > 0) out.push("EVERY HIT PULLS THE TARGET TOWARD YOU (NOT A BOSS)");
     if (k.slower > 0) out.push("YOUR GUN FIRES " + _equipPct(k.slower) + " SLOWER");
-    if (k.sentries && st) out.push("EVERY SENTRY HIT TO " + st);
-    if (k.repair > 0 && k.repair < 1) out.push(k.repair === 0.5 ? "YOUR REPAIRS ARE TWICE AS FAST" : "YOUR REPAIRS TAKE " + _equipPct(k.repair) + " OF THE TIME");
     if (k.relays && st) out.push("ENEMIES WITHIN " + k.relays.radius + " TILES OF AN ONLINE RELAY, WHILE THEY STAY, TO " + st);
     if (k.lamp && st) out.push("WHILE YOUR LAMP IS OVERCHARGED, EVERY " + sec2(k.lamp.every / EQUIP_FPS) + ": AN ELECTRIC ZAP ON EVERY ENEMY IN ITS LIGHT, AND " + st);
     if (k.swap) out.push("SWAP: TRADE PLACES WITH A SQUAD MEMBER FROM ITS CARD, ONCE IN " + sec2(k.swap.every / EQUIP_FPS));
@@ -479,8 +476,6 @@ function _equipKitShort(cls, k) {
     if (k.freeze) out.push("FREEZE");
     if (k.pull > 0) out.push("PULL");
     if (k.slower > 0) out.push("SLOWER GUN");
-    if (k.sentries && w) out.push("SENTRIES " + w);
-    if (k.repair > 0 && k.repair < 1) out.push("FAST REPAIRS");
     if (k.relays && w) out.push("RELAYS " + w);
     if (k.lamp) out.push("LAMP ZAPS");
     if (k.swap) out.push("SWAP PLACES");
