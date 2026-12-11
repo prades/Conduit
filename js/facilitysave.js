@@ -6,7 +6,7 @@
 // WHAT IS SAVED: the class and its perks (and, as classes switch, every class you have been: its perks, its stage, the weapon it last held), the pack and the ammunition, which supply cases have been taken, the weapon in hand (the Gunslinger's machine gun, or none: js/weapons.js) and its level, which relays are online (their rooms have power again), how far through the tutorial the player is
 // (the director's step and what it has already said; the class's stage and what it has counted), the followers (the roster record: level, XP, evolution, traits, equip cards, the Ultimate's charge), your ULTIMATE bar, the run's hand of equip cards and the player's two slots (js/cards.js; the COLLECTION of unlocked cards is its own key, "conduit_fp_cards", which NEW GAME keeps), the clones (live, or waiting to come back), the crystals and the kill count, the Crystal's health and where the player stands;
 // the technicians' work that lasts (js/techabilities.js): the launchers set up, the rubble drilled (and its rocks not yet taken), the play clock and the Blight Spider's pools on it; the objects FLUX MOVE has moved (js/fluxmove.js).
-// WHAT IS NOT: the enemies (an assault in progress starts again with its countdown), a repair or a build in progress (it is begun again), cooldowns, the lamp's overcharge.
+// WHAT IS NOT: a battle under way (the first assault, DEFEND THE CRYSTAL, was cut 2026-12-11), a repair or a build in progress (it is begun again), cooldowns, the lamp's overcharge.
 // It is written every few seconds while the game is running, and when the page is hidden or closed. NEW GAME (a chip, with a confirmation) throws it away and starts again.
 const FS = { key: "conduit_fp_save", version: 1, every: 180 };
 
@@ -31,11 +31,18 @@ function facilitySaveRetired(d) {
 }
 // the tutorial's step from a save: by its id (since build 2026-11-07qq, when the steps changed), else an older save's index read through the old list of steps (its relay step is the junction now)
 const FS_OLD_STEPS = ["supplies", "relay", "recruit", "position", "gun", "assault", "evolve"];
+// STEPS CUT, read as the next real step: the gun lesson (build 2026-11-17at) and DEFEND THE CRYSTAL (the owner, 2026-12-11: "Cut DEFEND THE CRYSTAL from the old tutorial"), both at EVOLVE A FOLLOWER
+const FS_CUT_STEPS = { gun: "evolve", assault: "evolve" };
+function facilitySaveStepId(sc) {   // the id of the step the save was at, as it was saved ("done": over), or null
+    if (!sc || typeof sc !== "object") return null;
+    if (typeof sc.sid === "string" && sc.sid) return sc.sid;
+    const i = Math.max(0, sc.step | 0); if (i >= FS_OLD_STEPS.length) return "done";
+    return FS_OLD_STEPS[i] === "relay" ? "junction" : FS_OLD_STEPS[i];
+}
 function facilitySaveStep(sc) {
-    const N = TUT_STEPS.length, at = id => { if (id === "gun") id = "assault"; const i = TUT_STEPS.findIndex(t => t.id === id); return i < 0 ? N : i; };   // (the gun lesson went in build 2026-11-17at: a game saved in it is at the step after it)
-    if (sc.sid) return sc.sid === "done" ? N : at(sc.sid);
-    const i = Math.max(0, sc.step | 0); if (i >= FS_OLD_STEPS.length) return N;
-    return at(FS_OLD_STEPS[i] === "relay" ? "junction" : FS_OLD_STEPS[i]);
+    const N = TUT_STEPS.length, was = facilitySaveStepId(sc), id = FS_CUT_STEPS[was] || was;
+    if (!id || id === "done") return N;
+    const i = TUT_STEPS.findIndex(t => t.id === id); return i < 0 ? N : i;
 }
 // THE CLASS STAGES LOST STEPS in build 2026-11-17at (the Technomancer's punch and arc, the Mutator's lash: js/tutorial.js), and a stage is saved by its step's number. A game saved before then (no `cv`) is
 // read through the old lists: it is at the first step from where it was that is still a step (a Mutator at its lash or its serum: the serum; a Technomancer past its gear: finished).
@@ -132,7 +139,9 @@ function facilitySaveApply(d) {
     const taken = new Set(d.taken || []); for (const it of _fp.items) if (it.fp === "pickup" && taken.has(it.id)) it.taken = true;
     // the tutorial: where it had got to (an assault in progress begins again; the followers that are back are not levelled again)
     if (S && d.script) {
-        S.step = facilitySaveStep(d.script); S.jseen = d.script.jseen ? 1 : 0; S.baseFollowers = Number.isFinite(d.script.baseFollowers) ? d.script.baseFollowers : S.baseFollowers;
+        S.step = facilitySaveStep(d.script);
+        if (facilitySaveStepId(d.script) === "assault" && typeof tutReward === "function") tutReward();   // (saved at DEFEND THE CRYSTAL, cut 2026-12-11: its reward, never paid, paid now; once, as the game saved from here is at EVOLVE)
+        S.jseen = d.script.jseen ? 1 : 0; S.baseFollowers = Number.isFinite(d.script.baseFollowers) ? d.script.baseFollowers : S.baseFollowers;
         if (!d.script.sid && (d.script.step | 0) >= 2 && typeof facilityJunctionRepair === "function") facilityJunctionRepair(true);   // (a save from before build 2026-11-07qq past its relay step: the junction counts as repaired, every relay on)
         S.freeUsed = d.script.fr === 1 || d.script.fr === true;   // (the tutorial's free first recruit used, js/recruit.js recruitFreeNow; a save from before 2026-11-24 has none: not used)
         S.doneAt = d.script.done ? 1 : 0; S.said = d.script.said || {}; S.kills = d.script.kills || 0; S.assault = null;

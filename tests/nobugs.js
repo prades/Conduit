@@ -10,7 +10,7 @@
 //                  of it and a Mutator at its clone step loads with no error: the clones and the DNA are gone, a follower's body and capsule kept, the player where the game begins, the follower with
 //                  the squad again, the Mutator at its serum step
 //   THE CODES      "Kylie" and "frommatt" give nothing now and say so; "water" still gives its egg
-//   THE TUTORIAL   the old tutorial's DEFEND THE CRYSTAL passes with no enemies, its reward paid (the agent's bridge, provisional)
+//   THE TUTORIAL   the old tutorial's DEFEND THE CRYSTAL is cut (the owner, 2026-12-11): its reward paid as POST YOUR FOLLOWERS is done; a game saved at it loads at EVOLVE, paid once
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
 const { FOE } = require('./testfoe.js');
@@ -135,12 +135,27 @@ const PLAY = n => `(function(){ let err = ''; const odd = new Set();
         const r = L.J(`(function(){ gameState.running = true; const n0 = followers.length, a = redeemTry('Kylie'), b = redeemTry(' frommatt '), w = redeemTry('WATER'); return { a: a.ok + ':' + a.why, b: b.ok, w: w.ok, more: followers.length - n0, clone: actors.some(x => x && x.isClone) }; })()`);
         same(r.a, 'false:THIS CODE GIVES NOTHING FOR NOW', 'Kylie'); same(r.b, false, 'frommatt'); same(r.w, true, 'water'); same(r.more, 1, 'followers made'); same(r.clone, false, 'a clone made');
     });
-    check('the old tutorial\'s DEFEND THE CRYSTAL: nothing comes; once its waves\' times have passed it is over and its reward is paid (the agent\'s bridge, provisional)', () => {
+    check('the old tutorial\'s DEFEND THE CRYSTAL is cut (the owner, 2026-12-11): no such step; POST YOUR FOLLOWERS done pays its reward and EVOLVE A FOLLOWER is next (here the reward evolves them at once, in the old game, and the tutorial is over)', () => {
         const g = game(''); g.run('facilityBlackoutSet(false)');
-        const r = g.J(`(function(){ const S = _fp.tut.script, ai = TUT_STEPS.findIndex(s => s.id === 'assault'); S.step = ai; const f = followers[0], xp0 = f.xp;
-            let spawned = 0, i = 0; for (; i < TUT.countdown + TUT.waves[TUT.waves.length - 1].at + 10 && S.step === ai; i++) { frame++; facilityDirectorTick(); spawned = Math.max(spawned, actors.filter(a => a && !a.isFollower && a !== player).length); }
-            return { passed: S.step > ai, spawned, paid: f.xp - xp0 >= TUT.reward - 1e-6 }; })()`);
-        same(r.passed, true, 'the step passed'); same(r.spawned, 0, 'enemies'); same(r.paid, true, 'its reward');
+        const r = g.J(`(function(){ const S = _fp.tut.script, pi = TUT_STEPS.findIndex(s => s.id === 'position'); S.step = pi; const xp0 = new Map(followers.map(f => [f, f.xp])), c = followers.filter(f => !f.dead);
+            facilityDirectorTick(); const before = S.step; for (let i = 0; i < 2; i++) { c[i].stance = 'hold'; c[i].x = crystal.x + 1; c[i].y = crystal.y + 1; } facilityDirectorTick();
+            return { ids: TUT_STEPS.map(s => s.id).join(), before: before === pi, past: S.step > pi, next: TUT_STEPS[pi + 1].id, paid: followers.filter(f => !f.dead).every(f => f.xp - xp0.get(f) >= TUT.reward - 1e-6), gone: [typeof tutAssaultStart, typeof tutAssaultText, 'waves' in TUT, 'countdown' in TUT].join() }; })()`);
+        same(r.ids, 'supplies,junction,module,repair,recruit,position,evolve', 'the steps'); same(r.before, true, 'POST passed before two were posted'); same(r.past, true, 'POST not passed'); same(r.next, 'evolve', 'the step after POST');
+        same(r.paid, true, 'the reward paid as POST is done'); same(r.gone, 'undefined,undefined,false,false', 'the assault\'s code');
+    });
+    check('a game saved at DEFEND THE CRYSTAL (its id, or an older save\'s index) loads at EVOLVE A FOLLOWER (or past it, the reward evolving them) with its reward paid then, once; one saved at POST YOUR FOLLOWERS is not paid on loading', () => {
+        const b = game(''); b.run(`facilityBlackoutSet(false); _fp.saveReady = true; for (const f of followers) { f.level = 7; f.xp = xpForLevel(7); }`);
+        const sv = b.J('facilitySaveCollect()'), xp = sv.followers.map(f => f.xp), mk = sc => JSON.stringify(Object.assign({}, sv, { script: Object.assign({}, sv.script, sc) }));
+        const out = {};
+        for (const [k, sc] of [['sid', { sid: 'assault' }], ['index', { sid: undefined, step: 5 }], ['post', { sid: 'position' }]]) {
+            const g = game('', { conduit_fp_save: mk(sc) });
+            out[k] = g.J(`(function(){ const S = _fp.tut.script; const a = { step: (TUT_STEPS[S.step] || {}).id || 'done', xp: followers.map(f => f.xp) }; facilitySaveWrite(); const d = facilitySaveLoad(); a.saved = d.script.sid; return a; })()`);
+            out[k].errs = g.errs.join(' | ');
+        }
+        same(out.sid.errs + out.index.errs + out.post.errs, '', 'scripts that threw');
+        ok(out.sid.step === 'evolve' || out.sid.step === 'done', 'saved at its id: the step: ' + out.sid.step); ok(out.sid.xp.length === xp.length && out.sid.xp.every((v, i) => v - xp[i] >= 400 - 1e-6), 'saved at its id: the reward: ' + out.sid.xp + ' from ' + xp); ok(out.sid.saved === 'evolve' || out.sid.saved === 'done', 'written back at EVOLVE or past it, so paid once: ' + out.sid.saved);
+        ok(out.index.step === 'evolve' || out.index.step === 'done', 'an older save, by index: the step: ' + out.index.step); ok(out.index.xp.every((v, i) => v - xp[i] >= 400 - 1e-6), 'an older save, by index: the reward');
+        same(out.post.step, 'position', 'saved at POST'); ok(out.post.xp.every((v, i) => v === xp[i]), 'saved at POST: nothing paid on loading');
     });
 
     console.log(failures ? `\n${failures} FAILING` : '\nall passing');
