@@ -7,11 +7,12 @@
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
 const ROOT = path.join(__dirname, '..', '..', '..'), HERE = __dirname, OUT = path.resolve(process.argv[2] || path.join(HERE, 'raw'));
-const DRAFTS = (process.argv[3] || 'groundB1,groundB2,groundM2,groundT1').split(',');
+const DRAFTS = (process.argv[3] || 'groundB3,groundM2,groundT2').split(',');
 const MIME = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.png': 'image/png', '.webp': 'image/webp', '.json': 'application/json', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const MARK = '/* view3d/gameview.js */';
-// name, time, action (0 idle, 1 its attack pose), distance, elevation, azimuth (0: from the front), the height looked at
+// name, time, action (0 idle, 1 its attack pose), distance, elevation, azimuth (0: from the front), the height looked at (and, if given, how far ahead of its middle)
 const SHOTS = [['front', 0.5, 0, 2.7, 0.3, 0.62, 0.4], ['side', 0.5, 0, 2.7, 0.16, 1.5, 0.4], ['above', 0.5, 0, 2.9, 0.95, 0.9, 0.22], ['act', 0.5, 1, 3.0, 0.2, 1.25, 0.4]];
+const EXTRA = { groundB3: [['head', 0.5, 0, 1.5, 0.2, 0.7, 0.8, 0.3]], groundT2: [['close', 0.5, 0, 1.9, 0.22, 0.75, 0.55, 0]] };   // a draft's own close pictures (DUSTJAW's head and feelers; DUST FEELER's feathers)
 const srv = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(ROOT, u === '/' ? 'game.html' : u);
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
@@ -68,8 +69,8 @@ const srv = http.createServer((q, r) => {
     window.__hideHud = () => { canvas.style.visibility = 'hidden'; const cv0 = document.getElementById('view3dCanvas'); for (const el of document.querySelectorAll('body *')) if (el !== cv0 && !el.contains(cv0)) el.style.visibility = 'hidden'; };
     window.__showHud = () => { canvas.style.visibility = ''; for (const el of document.querySelectorAll('body *')) el.style.visibility = ''; };
     // one body alone, turned to face +X, its form posed, photographed
-    window.__shot = (which, t, act, dist, elev, az, cy) => { __solo(null); const h = __holderOf(__sq[which]); if (!h) return false; __solo([h]); const r0 = h.rotation.y; h.rotation.y = 0;
-      try { h.userData.form.B.update(t, act); } catch (e) {} __look(h.position.x, h.position.y + cy, h.position.z, dist, elev, az); h.rotation.y = r0; return true; };
+    window.__shot = (which, t, act, dist, elev, az, cy, cx) => { __solo(null); const h = __holderOf(__sq[which]); if (!h) return false; __solo([h]); const r0 = h.rotation.y; h.rotation.y = 0;
+      try { h.userData.form.B.update(t, act); } catch (e) {} __look(h.position.x + (cx || 0), h.position.y + cy, h.position.z, dist, elev, az); h.rotation.y = r0; return true; };
   });
   const cv = await p.$('#view3dCanvas');
   let ref = false;
@@ -83,8 +84,8 @@ const srv = http.createServer((q, r) => {
     await p.screenshot({ path: path.join(OUT, id + '-battle.png') });
     await p.evaluate(() => { __hideHud(); __hold(); render(); });
     await cv.screenshot({ path: path.join(OUT, id + '-battlecam.png') });   // the battle camera's own frame, nothing over it
-    for (const [name, t, act, dist, elev, az, cy] of SHOTS) {
-      const ok = await p.evaluate(a => __shot(1, a[0], a[1], a[2], a[3], a[4], a[5]), [t, act, dist, elev, az, cy]);
+    for (const [name, t, act, dist, elev, az, cy, cx] of SHOTS.concat(EXTRA[id] || [])) {
+      const ok = await p.evaluate(a => __shot(1, a[0], a[1], a[2], a[3], a[4], a[5], a[6]), [t, act, dist, elev, az, cy, cx || 0]);
       if (ok) await cv.screenshot({ path: path.join(OUT, id + '-' + name + '.png') });
     }
     if (!ref) { const [, t, act, dist, elev, az, cy] = SHOTS[0]; if (await p.evaluate(a => __shot(0, a[0], a[1], a[2], a[3], a[4], a[5]), [t, act, dist, elev, az, cy])) { await cv.screenshot({ path: path.join(OUT, 'quillstone-front.png') }); ref = true; } }
