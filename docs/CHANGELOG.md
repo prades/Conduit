@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-11
 
+### Build `2026-11-17jr` · branch `claude/start-game-project-HSh7Z` (over main's `jp`) · THE ELECTRICAL DOMAIN REMOVED; A MAGE'S BASIC SHOT REACHES 3 TILES
+- **The electrical domain removed, area and creatures** (the owner, 2026-12-11, planning the switch to the hexagon floor, `HEXAGON-SWITCH-PLAN.md`: "Delete the electricity domain"; "Area and creatures"): The Circuitry and the Deep Server Room under the Server Room, their door and stairs on both floors (the old floor's alcove walled up), the roly-poly and the diving beetle larva (VOLTWYRM) with their spawns, boss encounter, models, catalog entries (31 now) and Bible pictures. Kept in git history; `ELECTRIC-BREED.md`, `DOMAINS.md` and the rest marked Removed; `DECISION-LOG.md`.
+- **Old saves:** a roly-poly clone loads as a beetle clone of the same class and level (*the agent's, provisional*); a game saved inside the domain loads at the start; a follower holding the domain follows again; a saved VOLTWYRM encounter is ignored (`tests/elecgone.js`).
+- **A Mage's basic shot reaches 3 tiles in a card battle** (the owner, 2026-12-11: "Mages should only be able to shoot 3 tiles for their basic"; `CARD-BATTLES.md` §2.92): farther, it walks in; its Secondary and Ultimate keep their reach; the robots' Mage forms the same.
+- **Verified:** the full run before the Mage change (147 of 148, the one a count since fixed), `tests/cardbattle.js` with the Mage change; then the full run of this build. **Not verified:** an iPad.
+
 ### Build `2026-11-17jp` · branch `claude/zen-cerf-3m8mq5` (over main's `jo`) · BACKLASH, the first card of the Dec 9–10 set
 - **The ask** (the owner, 2026-12-11): the Notion set vetted card by card ("Interview me abt each one"), its names approved ("I like them all"), then "Go for it" for the agent's suggestion to build BACKLASH (the page's AVALANCHE, its simulation's clear winner) first.
 - **What changes (a new card):** BACKLASH, an ice MODIFY card, any follower's, cost 1, Unrefined: "That attack: ×2 damage if it was hit this round or the last." In Pack 1 and Series 2, the card shop and the card market like every tactic card. A run can now own 68 tactic cards (was 67).
