@@ -129,7 +129,7 @@ const pngSize = f => { const b = fs.readFileSync(path.join(ROOT, f)); return [b.
     check('its sheet is the size the atlas says, every picture inside it; the model is the walls\' rock (their brown and their lights)', () => {
         const A = J('CAVE_RUBBLE'); same(A.sheet, 'img/cave/rubble.png', 'the sheet'); same(pngSize(A.sheet).join('x'), A.w + 'x' + A.h, 'its size'); ok(A.w <= 4096 && A.h <= 4096, 'too big for a tablet\'s texture');
         let n = 0, bad = 0; for (const P of Object.values(A.items)) for (const [k, e] of Object.entries(P)) { if (k === 'ends') continue; n++; if (e[1] < 0 || e[2] < 0 || e[1] + e[3] > A.w || e[2] + e[4] > A.h || e[3] < 1 || e[4] < 1) bad++; }
-        same(n, 42, 'pictures'); same(bad, 0, 'pictures outside the sheet');   // (35 since build 2026-11-12a: the Nest's collapsed tunnel's; 42 since 2026-11-13r: its cracked rock's. The check that none is outside the sheet sat inside this comment until build 2026-11-13r)
+        same(n, 28, 'pictures'); same(bad, 0, 'pictures outside the sheet');   // (35 since build 2026-11-12a: the Nest's collapsed tunnel's; 42 since 2026-11-13r: its cracked rock's; 28 since the Nest went, 2026-12-11, its two with it, the bake made with the old Sewers' three, as the suite reads them. The check that none is outside the sheet sat inside this comment until build 2026-11-13r)
         const b = rd('design/cave/bake_rubble.js'), w = rd('design/cave/bake_walls.js'), lights = s => (s.match(/new T\.(HemisphereLight|DirectionalLight)\([^)]*\)/g) || []).join();
         ok(/base = lin\(0x4a3f37\), dark = lin\(0x1d1714\), light = lin\(0x7a6a5c\)/.test(b), 'not the walls\' brown'); ok(lights(b).length > 40 && lights(b) === lights(w), 'not the walls\' lights');
     });

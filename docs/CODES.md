@@ -1,5 +1,7 @@
 # Code cards: redeeming a code, and names
 
+> **2026-12-11: the gift clone is gone** (the owner, 2026-12-11: "Bugs and clones are gone in this new game. No predators"; "the whole clone system goes", the code card's gift clone with it; branch `claude/start-game-project-HSh7Z` over build `2026-11-17jt`; not stamped). "Kylie" and "frommatt" are still codes and give nothing for now; typed, they say THIS CODE GIVES NOTHING FOR NOW. **Open** (`OPEN-QUESTIONS.md`): what they give instead (the owner's to say). "WATER" still gives its egg. The naming system (`unitSetNick`) stays, with nothing naming a unit now.
+
 > Status: **Implemented** (build `2026-11-12e`, branch `claude/code-card`; the once-per-save rule built first, then taken out); **not playtested**, not tried on an iPad. Spec of the owner's ask and the agent's readings, with what is still open.
 
 ## The ask (the owner, 2026-11-12)
