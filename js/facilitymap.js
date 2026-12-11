@@ -13,7 +13,7 @@
 //   - a room's outline is an explicit polygon; every edge of it is a wall unless a CONFIRMED opening is cut into it;
 //   - `openings` and `connections` hold ONLY what is confirmed (see the lists below). Everything the sketch merely suggests is in
 //     `candidates` with the evidence, and does nothing until it is moved into `openings` + `connections` by hand;
-//   - the nest area is one open room; the long lines round it are its outside edges (walls). Nothing outside every room is walkable;
+//   - nothing outside every room is walkable;
 //   - the arena's perimeter is solid wall / rock and blocks movement;
 //   - nothing here is a ramp or a shortcut unless it is in `ramps` (also empty).
 // `status` says how sure the tracing is: "traced" (read straight off the sketch), "approximate" (drawn loosely), "unconfirmed" (a guess about what it is).
@@ -34,7 +34,7 @@ const FACILITY_MAP = {
     // (the floor, walls and units rise and fall with them); movement is still flat, and the only way between two heights is a ramp below.
     levels: [
         ...(typeof SEWER_DUNGEON_MAP !== "undefined" && SEWER_DUNGEON_ON ? SEWER_DUNGEON_MAP.levels : []),   // THE SEWER DUNGEON's own heights: short flights, not storeys (tools/sewerdungeon.js)
-        { id: -2, label: "deep", height: -3.0 },     // (the Nest's way down and the subway's track bed; the electrical domain's circuitry till it was deleted, 2026-12-11)
+        { id: -2, label: "deep", height: -3.0 },     // (the subway's track bed; the Ant Nest's way down and the electrical domain's circuitry till they were deleted, 2026-12-11)
         { id: -1, label: "sunken", height: -1.8 },
         { id: 0, label: "ground", height: 0 },
         { id: 1, label: "raised", height: 1.6 },
@@ -154,70 +154,6 @@ const FACILITY_MAP = {
                     [1060, 800], [1360, 800], [1360, 860], [1360, 1120], [1060, 1120], [1060, 1080], [640, 1080], [640, 1140], [600, 1140], [600, 1080], [300, 1080], [280, 1080], [280, 1040], [300, 1040], [300, 900], [280, 900]],
           // (the Nest's two edges on the camera's side where the moat runs, east and south, are a low SPILL lip, not a wall: the moat is seen over it, and over the east one the water pours: the waterfall)
           edge_kinds: ["wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "spill", "spill", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall"] },
-        { id: "nest_area", label: "Ant Nest", level: -1, status: "placed", wall_material: "solid", interior: true,
-          note: "THE ANT NEST (docs/NEST.md; the owner, 2026-11-07: \"the nest would be in the against the wall of the arena that the southernmost wall and it is beyond the rubble in a new room\"; \"Big egg cavern\"): an INTERIOR beyond the arena's south rock, reached through the hole a fire technician drills in the arena's south rubble (`rubble_arena_south`: the portal there is shut until it is drilled), and back up through a tunnel mouth in its north wall. A big egg cavern of packed dirt and resin, sixteen tiles across and twelve deep, the colony's eggs and brood holes round its edge and its middle open: the ground to test squads and moves against THE ANT QUEEN (step B). It replaces the sketch's open 'Nest area' south of the arena (an unreachable outline, its bottom wall a guess).",
-          // drawn just beyond the arena's south rock, under the rubble: the TUNNEL MOUTH is an alcove in the north wall (x 570 to 610, one tile deep), right below the rubble's hole. The cave's corners are cut on slopes of
-          // two tiles to one (a piece at 45 degrees running north-west to south-east would be seen side-on and show no rock); the north-west one at 45 degrees the other way, which the camera sees face on.
-          polygon: [[480, 1180], [570, 1180], [570, 1160], [610, 1160], [610, 1180], [720, 1180], [760, 1200], [760, 1360], [740, 1400], [700, 1420], [500, 1420], [460, 1400], [440, 1360], [440, 1220]],
-          edge_kinds: ["rock", "rock", "rock", "rock", "rock", "rock", "rock", "rock", "rock", "rock", "rock", "rock", "rock_low", "rock"] },   // (its west wall, where the tunnels leave, a low rim since build 2026-11-12a: a tall back wall would hide the tunnel behind it)
-        // THE ANT NEST GROWN OUT (docs/DOMAINS.md §2, 10 and 11; the owner, 2026-11-12: "I like the nest. Just make a spot for the volcanic layer to be included in the nest"): rooms of the Nest's one
-        //   interior round the queen's cavern (`nest: true`), joined to it and each other by open mouths (`openings`); 3-tile tunnels, nests and side caves; the sloping tunnel down to the volcanic layer's spot.
-        { id: "nest_t1", label: "Ant Nest", level: -1, status: "placed", wall_material: "solid", interior: true, nest: true,
-          note: "The tunnel west out of the queen's cavern to the brood chamber; a collapsed stretch in it (a choke) is drilled through by a fire technician.",
-          polygon: [[260, 1260], [440, 1260], [440, 1320], [260, 1320]],
-          edge_kinds: ["rock_low", "rock_low", "rock_low", "rock_low"] },
-        { id: "nest_brood", label: "Brood Chamber", level: -1, status: "placed", wall_material: "solid", interior: true, nest: true,
-          note: "A nest chamber of eggs and brood holes west of the cavern; the shelf's cliff rises over its north side.",
-          polygon: [[20, 1220], [60, 1180], [200, 1180], [220, 1180], [260, 1200], [260, 1340], [220, 1380], [60, 1380], [20, 1360]],
-          edge_kinds: ["rock_low", "cliff", "rock_low", "rock_low", "rock_low", "rock_low", "rock_low", "rock_low", "rock_low"] },   // (its north side under the shelf: a cliff a REEF climb goes up)
-        { id: "nest_shelf", label: "Shelf", tag: "The Shelf", level: 1, status: "placed", wall_material: "solid", interior: true, nest: true,
-          note: "High ground over the brood chamber's north side, reached by a REEF climb up its cliff (or down from it).",
-          polygon: [[0, 1100], [40, 1060], [160, 1060], [200, 1080], [200, 1180], [60, 1180], [20, 1160], [0, 1120]],
-          edge_kinds: ["rock_low", "rock_low", "rock_low", "rock_low", "open", "rock_low", "rock_low", "rock_low"] },   // (its lip over the brood chamber: open, the cliff below it is the brood chamber's)
-        { id: "nest_t3", label: "Ant Nest", level: -1, status: "placed", wall_material: "solid", interior: true, nest: true,
-          note: "The tunnel south from the brood chamber to the deep brood: a cracked wall across it, and a hollow beside it where the ants left a flask; the stream's tunnel goes east out of it.",
-          polygon: [[110, 1380], [170, 1380], [170, 1560], [210, 1560], [210, 1600], [170, 1600], [170, 1660], [110, 1660]],
-          edge_kinds: ["rock_low", "rock_low", "rock_low", "rock_low", "rock_low", "rock_low", "rock_low", "rock_low"] },
-        { id: "nest_t4", label: "Ant Nest", level: -1, status: "placed", wall_material: "solid", interior: true, nest: true,
-          note: "The tunnel east to the stream cave, an underground stream across it (an ice bridge crosses it).",
-          polygon: [[170, 1480], [350, 1480], [350, 1540], [170, 1540]],
-          edge_kinds: ["rock_low", "rock_low", "rock_low", "rock_low"] },
-        { id: "nest_stream", label: "Stream Cave", level: -1, status: "placed", wall_material: "solid", interior: true, nest: true,
-          note: "A side cave beyond the stream.",
-          polygon: [[350, 1480], [390, 1440], [430, 1440], [470, 1460], [470, 1560], [430, 1600], [390, 1600], [350, 1580]],
-          edge_kinds: ["rock_low", "rock_low", "rock_low", "rock_low", "rock_low", "rock_low", "rock_low", "rock_low"] },
-        { id: "nest_t6", label: "Ant Nest", level: -1, status: "placed", wall_material: "solid", interior: true, nest: true,
-          note: "The tunnel south out of the queen's cavern to the old burrow; it narrows to two tiles for three (the boulder blocks the middle row), a two-tile hollow beside that row (FLUX MOVE moves the boulder into it).",
-          polygon: [[510, 1420], [570, 1420], [570, 1450], [550, 1450], [550, 1470], [590, 1470], [590, 1490], [550, 1490], [550, 1510], [570, 1510], [570, 1540], [510, 1540]],
-          edge_kinds: ["rock_low", "rock_low", "rock_low", "rock_low", "rock_low", "rock_low", "rock_low", "rock_low", "rock_low", "rock_low", "rock_low", "rock_low"] },
-        { id: "nest_burrow", label: "The Old Burrow", level: -1, status: "placed", wall_material: "solid", interior: true, nest: true,
-          note: "A side cave south of the queen's cavern, beyond the boulder.",
-          polygon: [[480, 1560], [500, 1540], [620, 1540], [660, 1560], [660, 1640], [620, 1680], [520, 1680], [480, 1660]],
-          edge_kinds: ["rock_low", "rock_low", "rock_low", "rock_low", "rock_low", "rock_low", "rock_low", "rock_low"] },
-        { id: "nest_deep", label: "The Deep Brood", level: -1, status: "placed", wall_material: "solid", interior: true, nest: true,
-          note: "The big nest chamber at the foot of the main way, eggs and brood holes round it; the larder's tunnel goes east out of it and the way down south-west.",
-          polygon: [[20, 1700], [60, 1660], [380, 1660], [420, 1680], [420, 1860], [380, 1900], [20, 1900]],
-          edge_kinds: ["rock_low", "rock_low", "rock_low", "rock_low", "rock_low", "rock_low", "rock_low"] },
-        { id: "nest_t7", label: "Ant Nest", level: -1, status: "placed", wall_material: "solid", interior: true, nest: true,
-          note: "The short tunnel east from the deep brood to the larder, sealed with resin (an acid flask's pool eats it).",
-          polygon: [[420, 1760], [520, 1760], [520, 1820], [420, 1820]],
-          edge_kinds: ["rock_low", "rock_low", "rock_low", "rock_low"] },
-        { id: "nest_larder", label: "The Larder", level: -1, status: "placed", wall_material: "solid", interior: true, nest: true,
-          note: "A side cave behind the resin seal.",
-          polygon: [[520, 1720], [540, 1700], [620, 1700], [660, 1720], [660, 1820], [620, 1860], [560, 1860], [520, 1840]],
-          edge_kinds: ["rock_low", "rock_low", "rock_low", "rock_low", "rock_low", "rock_low", "rock_low", "rock_low"] },
-        { id: "nest_down", label: "The Way Down", level: -1, status: "placed", wall_material: "solid", interior: true, nest: true,
-          note: "The sloping tunnel down from the deep brood (no stairs, no fade: docs/DOMAINS.md §2, 5), its upper half.",
-          polygon: [[20, 1900], [80, 1900], [80, 2020], [20, 2020]],
-          edge_kinds: ["rock_low", "rock_low", "rock_low", "rock_low"] },
-        { id: "nest_down_low", label: "The Way Down", level: -2, status: "placed", wall_material: "solid", interior: true, nest: true,
-          note: "The sloping tunnel's lower half, at the volcanic layer's level; it ends where the volcanic layer will begin (its spot kept: docs/DOMAINS.md §2, 11).",
-          polygon: [[20, 2020], [80, 2020], [80, 2140], [20, 2140]],
-          edge_kinds: ["rock_low", "rock_low", "rock_low", "rock_low"] },
-        // THE SUBWAY (the owner, 2026-11-15: "I want a subway system to connect from the sewer system. Just go ahead and put it in there, and then I'll use that to jog my memory for later updates"): an
-        //   INTERIOR of two rooms, drawn here under the Sewers' south side, reached by a door at the end of the Sewers' side passage off the south ledge (its gate taken away). A long PLATFORM, and a level
-        //   down beside it the TRACK BED, its rails running into tunnels sealed at both ends (for later); steps down from the platform's east end. Empty: no creatures, no trains. Every size,
-        //   name and look the agent's, provisional (docs/FACILITY.md, "The subway").
         { id: "subway_platform", label: "Subway Platform", level: -1, status: "placed", wall_material: "solid", interior: true,
           note: "The subway's platform: 30 tiles long and 5 deep, the stairs back up to the Sewers in an alcove in its north wall, its south edge a drop to the tracks with a rail along it, steps down to them at its east end.",
           polygon: [[300, 1200], [380, 1200], [380, 1180], [420, 1180], [420, 1200], [900, 1200], [900, 1300], [300, 1300]],
@@ -237,20 +173,6 @@ const FACILITY_MAP = {
         { id: "cold_storage", under: "experiment_lab", offset: [-1920, 0] },   // (96 tiles WEST: east of the building is the armory's, and a room as big as this one there would be in sight of it on a wide screen; out here
                                                                                 //  nothing is within sight of it. It was 64 tiles west until build 2026-11-13a, when the new Experiment Lab west of Teleport Room 1 came within sight of it)
         { id: "sewers", under: "arena", offset: [-1280, 1280] },               // (64 tiles west and 64 south: the west is the Cold Storage's and the south the nest area's; down here nothing is in sight of it)
-        { id: "nest_area", under: "arena", offset: [0, 2240] },                 // THE ANT NEST (112 tiles south since build 2026-11-12a, 96 before: the nest area's part of the map, far enough below the Sewers that neither is in sight of the other, its new caves too)
-        { id: "nest_t1", under: "arena", offset: [0, 2240] },   // (the Nest grown out: one interior with it)
-        { id: "nest_brood", under: "arena", offset: [0, 2240] },
-        { id: "nest_shelf", under: "arena", offset: [0, 2240] },
-        { id: "nest_t3", under: "arena", offset: [0, 2240] },
-        { id: "nest_t4", under: "arena", offset: [0, 2240] },
-        { id: "nest_stream", under: "arena", offset: [0, 2240] },
-        { id: "nest_t6", under: "arena", offset: [0, 2240] },
-        { id: "nest_burrow", under: "arena", offset: [0, 2240] },
-        { id: "nest_deep", under: "arena", offset: [0, 2240] },
-        { id: "nest_t7", under: "arena", offset: [0, 2240] },
-        { id: "nest_larder", under: "arena", offset: [0, 2240] },
-        { id: "nest_down", under: "arena", offset: [0, 2240] },
-        { id: "nest_down_low", under: "arena", offset: [0, 2240] },
         { id: "subway_platform", under: "sewers", offset: [-2560, 2560] },      // THE SUBWAY (128 tiles west and 128 south of where it is drawn: 65 tiles and more from the Sewers and the Ant Nest, nothing in sight of it);
         { id: "subway_tracks", under: "sewers", offset: [-2560, 2560] },        //   its two rooms share one offset, so the steps between them are one interior
         { id: "cold_tunnel", under: "experiment_lab", offset: [-1920, 0] },   // (the Cold Storage grown out, build 2026-11-17h: one interior with it; at the end, so the others keep their places)
@@ -287,13 +209,6 @@ const FACILITY_MAP = {
           note: "A drain pipe's mouth in the sample bank's west wall (the end wall): it runs under the river and comes out on the north ledge." },
         { id: "portal_sewer_pipe_out", room: "sewers", rect: [300, 840, 340, 860], arrive: [320, 885], to: "portal_sewer_pipe_in", label: "PIPE", kind: "door", within: true, shut: true,
           note: "The drain pipe's other end, in the north ledge's wall beside the arena culvert: its grate opens only from inside." },
-        // THE ANT NEST (docs/NEST.md): the way in is the HOLE drilled through the arena's south rubble. `rubble`: the doorway is shut until that rubble is drilled through (js/facilityportals.js facilityPortalShut), and the
-        //   rubble draws it (the hole); `rect` is the floor in front of the hole, the last row of floor under the rock. Drilled rubble stays drilled (saved), so the way stays open.
-        { id: "portal_arena_nest", room: "arena", rect: [570, 1170, 610, 1190], arrive: [590, 1140], to: "portal_nest_arena", label: "ANT NEST", kind: "stairs_down", rubble: "rubble_arena_south",
-          note: "The hole a fire technician drills through the arena's south rubble: a tunnel down to the Ant Nest. Shut until the rubble is drilled through." },
-        { id: "portal_nest_arena", room: "nest_area", rect: [570, 1160, 610, 1180], arrive: [590, 1210], to: "portal_arena_nest", label: "ARENA", kind: "stairs_up",
-          note: "The tunnel mouth back up to the arena, in an alcove in the Ant Nest's north wall." },
-        // THE SUBWAY (docs/FACILITY.md, "The subway"): a stairwell door in the west wall at the end of the side passage off the Sewers' south ledge (the passage's gate taken away), down to the platform.
         { id: "portal_sewers_subway", room: "sewers", rect: [600, 1100, 620, 1140], arrive: [630, 1110], to: "portal_subway_sewers", label: "SUBWAY", kind: "stairs_down",
           note: "The way down to the subway: a stairwell door in the west wall at the end of the south ledge's side passage." },
         { id: "portal_subway_sewers", room: "subway_platform", rect: [380, 1180, 420, 1200], arrive: [400, 1222], to: "portal_sewers_subway", label: "SEWERS", kind: "stairs_up",
@@ -519,19 +434,6 @@ const FACILITY_MAP = {
         { id: "sewer_choke", room: "sewers", shape: "poly", poly: [[820, 852], [940, 852], [940, 858], [820, 858]], status: "placed", kind: "rubble", note: "The collapsed tunnel's mouth, choked along its whole width with broken concrete and rock: the way in on foot, once a fire technician has drilled it through from the ledge." },
         // THE PURIFIER MOUNT: a console on the trash dam, at the reservoir's edge below the big barred arch where the water comes in, where the purification module is installed (a station, js/quests.js; the
         // boss encounter's pressure, js/bosses.js: the queen's post is beside it)
-        // THE ANT NEST GROWN OUT (docs/DOMAINS.md §2, 10; build 2026-11-12a): its ways through and its chests. Polys are slivers across a tunnel (they block a step across them, like the Sewers' choke);
-        //   rects are whole tiles (a tile is [20k - 10, 20k + 10] sketch px).
-        { id: "nest_choke", room: "nest_t1", shape: "poly", poly: [[337, 1260], [343, 1260], [343, 1320], [337, 1320]], status: "placed", kind: "rubble", note: "① THE COLLAPSED TUNNEL in the tunnel west of the queen's cavern: a fire technician's THERMITE DRILL opens it (rubble_nest_choke), from the cavern's side." },
-        { id: "nest_cracked", room: "nest_t3", shape: "poly", poly: [[100, 1617], [160, 1617], [160, 1623], [100, 1623]], status: "placed", kind: "cracked_wall", note: "② A CRACKED WALL across the tunnel south to the deep brood: an explosive flask's blast within its reach breaks it, for good (js/hazards.js; saved)." },
-        { id: "hazard_x3", room: "nest_t3", shape: "rect", rect: [170, 1590, 190, 1610], status: "placed", kind: "hazard_explosive", flux: { range: 2 }, note: "THE FLASK THE ANTS DRAGGED DOWN, in a hollow beside the cracked wall: shoot it and its blast breaks the wall (stand back: it hurts everyone within 2 tiles)." },
-        { id: "nest_stream_water", room: "nest_t4", shape: "poly", poly: [[220, 1480], [280, 1480], [280, 1540], [220, 1540]], status: "placed", kind: "pool", note: "THE UNDERGROUND STREAM across the tunnel to the stream cave: three tiles of water an ice technician's ICE BRIDGE crosses." },
-        { id: "nest_boulder", room: "nest_t6", shape: "rect", rect: [510, 1470, 550, 1490], status: "placed", kind: "boulder", flux: { range: 2 }, note: "A BOULDER filling the tunnel's narrow middle row south of the queen's cavern: FLUX MOVE it two tiles east into the hollow beside it, and the way to the old burrow is open (it cannot go back: FLUX MOVE never shuts a way)." },
-        { id: "hazard_c2", room: "nest_t7", shape: "rect", rect: [440, 1785.68, 460, 1805.68], status: "placed", kind: "hazard_corrosive", flux: { range: 2 }, note: "AN ACID FLASK right in front of the resin seal: shoot it and its pool eats the seal away (the owner approved it with the Nest's layout, 2026-11-12; the idea was the agent's)." },
-        { id: "nest_resin_seal", room: "nest_t7", shape: "poly", poly: [[461, 1760], [467, 1760], [467, 1820], [461, 1820]], status: "placed", kind: "resin_seal", note: "A RESIN SEAL across the tunnel to the larder: an acid pool that touches it eats it away, for good (js/hazards.js; saved)." },
-        { id: "chest_nest_a", room: "nest_shelf", shape: "rect", rect: [70, 1110, 90, 1130], status: "placed", kind: "chest", note: "A CHEST on the shelf (A: a REEF climb up its cliff)." },
-        { id: "chest_nest_b", room: "nest_stream", shape: "rect", rect: [400, 1508.55, 420, 1528.55], status: "placed", kind: "chest", note: "A CHEST in the stream cave (B: an ice bridge over the stream)." },
-        { id: "chest_nest_c", room: "nest_burrow", shape: "rect", rect: [560, 1612.47, 580, 1632.47], status: "placed", kind: "chest", note: "A CHEST in the old burrow (C: FLUX MOVE the boulder)." },
-        { id: "chest_nest_d", room: "nest_larder", shape: "rect", rect: [590, 1768.36, 610, 1788.36], status: "placed", kind: "chest", note: "A CHEST in the larder (D: the acid flask eats the resin seal)." },
         { id: "chest_spur", room: "catwalk_spur", shape: "rect", rect: [950, 801.38, 970, 821.38], status: "placed", kind: "chest", note: "A CHEST on the Catwalk Spur (a REEF climb up its face)." },
         // THE SUBWAY's platform and track bed (build 2026-11-15c; the agent's, provisional): vending machines and bins along the platform's back wall, crates left at its west end, a work light and drums
         //   on the tracks by the sealed tunnels (no floodlight: a floodlight is an emergency light in a blackout), a road barrier across the track before the east one
@@ -627,8 +529,6 @@ const FACILITY_MAP = {
     ledges: [
         { id: "ledge_catwalks", room: "catwalks", toRoom: "arena", label: "Catwalk ledge", at: [1020, 1120], to: [940, 1120],
           note: "The catwalks' west edge over the arena floor, just south of the power module's spot (where the owner's yellow line goes down, 2026-11-07): hazard paint on the lip, a gap in the railing, arrows pointing down. You land four tiles out, over the crates, where the camera sees you come down (the floor right under the edge is hidden behind the raised deck)." },
-        { id: "ledge_nest_shelf", room: "nest_shelf", toRoom: "nest_brood", label: "Shelf ledge", at: [130, 1170], to: [130, 1250],
-          note: "THE ANT NEST's shelf (docs/DOMAINS.md §2, 10): the one way down from it without a climb, into the brood chamber (up is a REEF climb)." },
     ],
 
     // RUBBLE (the fire technician's Thermite Drill, js/techabilities.js; docs/TECHNICIANS.md): a pile of broken rock in a room's edge that a fire technician can drill through. ASKED: "Place a distinctive rubble patch at the midpoint
@@ -636,15 +536,8 @@ const FACILITY_MAP = {
     // `a`-`b`: the stretch of the room's edge it covers (drawn on the edge's face, like a wall's decor); `work`: where the technician stands to drill it (the middle of a tile, out from under the rock's overhang so it is seen).
     // Drilled through it leaves a dark hole in the rock, sealed for now: nothing walks in (no wall changes).
     rubble: [
-        { id: "rubble_nest_choke", room: "nest_t1", label: "Collapsed tunnel", a: [345, 1260], b: [345, 1320], work: [380, 1300], solid: "nest_choke",
-          note: "THE ANT NEST's collapsed tunnel (docs/DOMAINS.md §2, 10: the main way's first step, fire the Nest's key): drilled from the queen's cavern's side." },
-        { id: "rubble_nest_cracked", room: "nest_t3", label: "Cracked rock", a: [100, 1625], b: [160, 1625], work: [140, 1600], solid: "nest_cracked",   // (its ends a quarter tile off the solid's raw line, as the collapsed tunnel's are: on its choke's line raw and snapped)
-          tag: "CRACKED ROCK · SHOOT THE FLASK",
-          say: "CRACKED ROCK ACROSS THE TUNNEL · A BLAST BREAKS IT: SHOOT THE FLASK BESIDE IT (TAP IT), AND STAND BACK · OR A FIRE TECHNICIAN CAN DRILL IT THROUGH: PRESS AND HOLD IT",
-          opened: "THE CRACKED ROCK IS BROKEN THROUGH · THE WAY TO THE DEEP BROOD IS OPEN",
-          note: "THE ANT NEST's cracked rock across the tunnel south to the deep brood (the owner, 2026-11-13, of the flat cracked wall: \"3D rock, blast or drill\"; build 2026-11-13r): the cave's rock modelled as the rubble is (design/cave/bake_rubble.js); an explosive flask's blast breaks it (js/nestways.js), or a fire technician drills it from the north, the brood chamber's side." },
         { id: "rubble_arena_south", room: "arena", label: "Rubble", a: [570, 1190], b: [610, 1190], work: [590, 1140],
-          note: "In the arena's south rock (straight since build 2026-11-16e), west of its middle, the red banner (banner_4) beside it to the east. Behind it: the tunnel down to the Ant Nest (since build 2026-11-07ll: the hole it leaves is the doorway `portal_arena_nest`)." },
+          note: "In the arena's south rock (straight since build 2026-11-16e), west of its middle, the red banner (banner_4) beside it to the east. Behind it was the tunnel down to the Ant Nest (build 2026-11-07ll to 2026-12-11, its doorway `portal_arena_nest`): the Nest went with the creatures, and the hole leads nowhere again." },
         // A CHOKE (`solid`): rubble that fills a passage's mouth instead of lying against a wall: the solid named is in the way until the rubble is drilled through, then it is open for good (the tunnel is walked into). Its work spot
         //   is on the LEDGE, in front of the pile's middle: a fire technician in the squad drills it from there, with nothing else needed (an `inside: true` choke, with its work spot behind it, would be drilled from the far side
         //   instead, and the order from outside refused: js/techabilities.js _techCanReach; none is so now).
@@ -675,10 +568,6 @@ const FACILITY_MAP = {
         { id: "st_mech_bay", room: "show_room", prop: "mech_bay", kind: "mech_bay" },
         { id: "st_junction", room: "front_lobby", prop: "junction", kind: "junction" },   // the main power junction: the tutorial's one repair (js/stations.js, js/tutorial.js)
         { id: "st_armory_terminal", room: "armory", prop: "armory_terminal", kind: "armory_terminal" },
-        { id: "st_chest_nest_a", room: "nest_shelf", prop: "chest_nest_a", kind: "chest" },   // THE DEFAULT CHEST (docs/CHESTS.md; js/chests.js): open once, a booster pack and two items
-        { id: "st_chest_nest_b", room: "nest_stream", prop: "chest_nest_b", kind: "chest" },
-        { id: "st_chest_nest_c", room: "nest_burrow", prop: "chest_nest_c", kind: "chest" },
-        { id: "st_chest_nest_d", room: "nest_larder", prop: "chest_nest_d", kind: "chest" },
         { id: "st_chest_spur", room: "catwalk_spur", prop: "chest_spur", kind: "chest" },
         // THE SEWER PURIFICATION QUEST (js/quests.js, docs/SEWER-QUEST.md): the samples are analysed and the module bought at the cabinet at the Experiment Lab's west end (cabinet_1: away from the sequencer and the serum hood, whose station plate a bench beside them would take over); the boss gate's seal is broken with the module in hand; the module is installed at the cistern's console
         { id: "st_analysis_bench", room: "experiment_lab", prop: "cabinet_1", kind: "analysis_bench" },
@@ -694,7 +583,7 @@ const FACILITY_MAP = {
         { id: "relay_lobby", name: "SERVER ROOM RELAY", room: "front_lobby", node: "relay_node_lobby", powers: ["front_lobby", "security_room"], feeds: [] },   // (and the electrical domain under it till 2026-12-11, when the domain was deleted: docs/DOMAINS.md)
         { id: "relay_lab", name: "LAB RELAY", room: "lab_passage", node: "relay_node_lab", powers: ["experiment_lab", "lab_passage", "teleport_room_1", "teleport_room_2", "cold_storage", "cold_tunnel", "cold_annex"], feeds: [] },   // (and the Cold Storage, its ice tunnel and its intact part)
         { id: "relay_show", name: "WAREHOUSE RELAY", room: "show_room", node: "relay_node_show", powers: ["show_room"], feeds: [] },
-        { id: "relay_armory", name: "ARMORY RELAY", room: "armory", node: "relay_node_armory", powers: ["armory", "arena", "observation_deck", "catwalks", "catwalk_spur", "nest_area", "nest_t1", "nest_brood", "nest_shelf", "nest_t3", "nest_t4", "nest_stream", "nest_t6", "nest_burrow", "nest_deep", "nest_t7", "nest_larder", "nest_down", "nest_down_low", "sewers", "subway_platform", "subway_tracks"], feeds: [] },   // (and the Sewers under the arena, and the subway off them)
+        { id: "relay_armory", name: "ARMORY RELAY", room: "armory", node: "relay_node_armory", powers: ["armory", "arena", "observation_deck", "catwalks", "catwalk_spur", "sewers", "subway_platform", "subway_tracks"], feeds: [] },   // (and the Sewers under the arena, and the subway off them)
     ],
 
     // FLOORS: each room's floor covering (js/facilitydecor.js draws it over the tile). Styles: carpet, plate, tile, labtile, concrete, grate, polished, wood, sand.
@@ -719,20 +608,6 @@ const FACILITY_MAP = {
         { room: "cold_storage", style: "plate", colour: "#cfe6f0" },
         { room: "cold_tunnel", style: "sand", colour: "#b8cfda" },   // (icy rock underfoot)
         { room: "cold_annex", style: "plate", colour: "#c5d1d7" },
-        { room: "nest_area", style: "sand", colour: "#3b2e22" },   // (packed dirt: the room's own style, FP_ROOM_STYLE.nest_area, colours it)
-        { room: "nest_t1", style: "sand", colour: "#3b2e22" },
-        { room: "nest_brood", style: "sand", colour: "#3b2e22" },
-        { room: "nest_shelf", style: "sand", colour: "#3b2e22" },
-        { room: "nest_t3", style: "sand", colour: "#3b2e22" },
-        { room: "nest_t4", style: "sand", colour: "#3b2e22" },
-        { room: "nest_stream", style: "sand", colour: "#3b2e22" },
-        { room: "nest_t6", style: "sand", colour: "#3b2e22" },
-        { room: "nest_burrow", style: "sand", colour: "#3b2e22" },
-        { room: "nest_deep", style: "sand", colour: "#3b2e22" },
-        { room: "nest_t7", style: "sand", colour: "#3b2e22" },
-        { room: "nest_larder", style: "sand", colour: "#3b2e22" },
-        { room: "nest_down", style: "sand", colour: "#3b2e22" },
-        { room: "nest_down_low", style: "sand", colour: "#3b2e22" },
         { room: "subway_platform", style: "tile" },     // THE SUBWAY: the platform's tiles, the track bed's concrete (their room styles darken them: js/facilitystyleall.js)
         { room: "subway_tracks", style: "concrete" },
         { room: "sewers", style: "concrete", colour: "#272d2c" },   // (darker since build 2026-11-07a: Milestone Four, docs/NEXT-PHASE-ROADMAP.md §5.1; it was #3e4744)
@@ -1142,95 +1017,6 @@ const FACILITY_MAP = {
         { id: "nest_light_brood", room: "sewers", kind: "light", at: [1290, 840], radius: 120, colour: "#8cff5a", a: 0.12, flicker: true },
         { id: "nest_light_arch", room: "sewers", kind: "light", at: [1100, 830], radius: 100, colour: "#b07aff", a: 0.12 },
         { id: "nest_light_falls", room: "sewers", kind: "light", at: [1300, 1000], radius: 110, colour: "#a64dff", a: 0.1 },
-        // ── THE ANT NEST (docs/NEST.md), the big egg cavern beyond the arena's south rock: the tunnel mouth back up (a portal door, `burrow`: a rough hole in the packed dirt ringed with resin), the colony's
-        //    brood holes and resin on the two walls the camera sees (north and west), its eggs in clusters round the edge, the middle left open, a dim warm light and the brood's green glow
-        { id: "nest_tunnel_up", room: "nest_area", kind: "portal_door", a: [570, 1160], b: [610, 1160], colour: "#ffb347", burrow: true, up: true },
-        { id: "antnest_brood_1", room: "nest_area", kind: "brood_hole", a: [500, 1180], b: [520, 1180] },
-        { id: "antnest_brood_2", room: "nest_area", kind: "brood_hole", a: [660, 1180], b: [680, 1180] },
-        { id: "antnest_brood_3", room: "nest_area", kind: "brood_hole", a: [440, 1232], b: [440, 1252] },   // (moved 2026-11-12 for the west mouth to the tunnels)
-        { id: "antnest_brood_4", room: "nest_area", kind: "brood_hole", a: [440, 1340], b: [440, 1360] },
-        { id: "antnest_resin_1", room: "nest_area", kind: "resin", a: [525, 1180], b: [565, 1180] },
-        { id: "antnest_resin_2", room: "nest_area", kind: "resin", a: [615, 1180], b: [655, 1180] },
-        { id: "antnest_resin_3", room: "nest_area", kind: "resin", a: [685, 1180], b: [720, 1180] },
-        { id: "antnest_eggs_1", room: "nest_area", kind: "egg_cluster", at: [722, 1222], radius: 28, n: 12 },
-        { id: "antnest_eggs_2", room: "nest_area", kind: "egg_cluster", at: [740, 1300], radius: 16, n: 6 },
-        { id: "antnest_eggs_3", room: "nest_area", kind: "egg_cluster", at: [705, 1385], radius: 26, n: 10 },
-        { id: "antnest_eggs_4", room: "nest_area", kind: "egg_cluster", at: [600, 1404], radius: 16, n: 6 },
-        { id: "antnest_eggs_5", room: "nest_area", kind: "egg_cluster", at: [486, 1384], radius: 24, n: 9 },
-        { id: "antnest_eggs_6", room: "nest_area", kind: "egg_cluster", at: [460, 1300], radius: 14, n: 5 },
-        { id: "antnest_eggs_7", room: "nest_area", kind: "egg_cluster", at: [492, 1214], radius: 16, n: 6 },
-        { id: "antnest_resin_pool_1", room: "nest_area", kind: "puddle", at: [672, 1252], radius: 14, colour: "#6fbf3a" },
-        { id: "antnest_resin_pool_2", room: "nest_area", kind: "puddle", at: [520, 1330], radius: 12, colour: "#6fbf3a" },
-        { id: "antnest_light", room: "nest_area", kind: "light", at: [600, 1300], radius: 170, colour: "#d9a860", a: 0.16 },
-        { id: "antnest_light_brood_n", room: "nest_area", kind: "light", at: [670, 1210], radius: 90, colour: "#8cff5a", a: 0.12, flicker: true },
-        { id: "antnest_light_brood_w", room: "nest_area", kind: "light", at: [470, 1300], radius: 90, colour: "#8cff5a", a: 0.12, flicker: true },
-        // THE ANT NEST GROWN OUT (build 2026-11-12a): the eggs, brood holes and resin of the cavern carried through its nests, a dim light in each tunnel, the stream's cool light, and at the way down's foot the warmth of the volcanic layer below
-        { id: "antnest_eggs_b1", room: "nest_brood", kind: "egg_cluster", at: [74, 1214], radius: 22, n: 9 },
-        { id: "antnest_eggs_b2", room: "nest_brood", kind: "egg_cluster", at: [206, 1336], radius: 18, n: 6 },
-        { id: "antnest_eggs_b3", room: "nest_brood", kind: "egg_cluster", at: [58, 1338], radius: 15, n: 5 },
-        { id: "antnest_brood_b1", room: "nest_brood", kind: "brood_hole", a: [20, 1250], b: [20, 1270] },
-        { id: "antnest_resin_b1", room: "nest_brood", kind: "resin", a: [20, 1290], b: [20, 1330] },
-        { id: "antnest_light_b", room: "nest_brood", kind: "light", at: [140, 1280], radius: 120, colour: "#d9a860", a: 0.14 },
-        { id: "antnest_light_b_green", room: "nest_brood", kind: "light", at: [50, 1250], radius: 70, colour: "#8cff5a", a: 0.10, flicker: true },
-        { id: "antnest_eggs_s1", room: "nest_shelf", kind: "egg_cluster", at: [150, 1092], radius: 14, n: 5 },
-        { id: "antnest_light_s", room: "nest_shelf", kind: "light", at: [100, 1120], radius: 90, colour: "#d9a860", a: 0.12 },
-        { id: "antnest_light_t1", room: "nest_t1", kind: "light", at: [350, 1290], radius: 70, colour: "#d9a860", a: 0.10 },
-        { id: "antnest_light_t3", room: "nest_t3", kind: "light", at: [140, 1470], radius: 70, colour: "#d9a860", a: 0.10 },
-        { id: "antnest_light_t4", room: "nest_t4", kind: "light", at: [270, 1510], radius: 70, colour: "#5fd0ff", a: 0.12, flicker: true },
-        { id: "antnest_light_stream", room: "nest_stream", kind: "light", at: [420, 1520], radius: 80, colour: "#5fd0ff", a: 0.10 },
-        { id: "antnest_light_t6", room: "nest_t6", kind: "light", at: [540, 1440], radius: 60, colour: "#d9a860", a: 0.10 },
-        { id: "antnest_eggs_o1", room: "nest_burrow", kind: "egg_cluster", at: [520, 1650], radius: 16, n: 6 },
-        { id: "antnest_light_burrow", room: "nest_burrow", kind: "light", at: [570, 1610], radius: 80, colour: "#d9a860", a: 0.10 },
-        { id: "antnest_eggs_d1", room: "nest_deep", kind: "egg_cluster", at: [82, 1722], radius: 26, n: 10 },
-        { id: "antnest_eggs_d2", room: "nest_deep", kind: "egg_cluster", at: [356, 1704], radius: 20, n: 8 },
-        { id: "antnest_eggs_d3", room: "nest_deep", kind: "egg_cluster", at: [330, 1862], radius: 24, n: 9 },
-        { id: "antnest_eggs_d4", room: "nest_deep", kind: "egg_cluster", at: [140, 1866], radius: 18, n: 6 },
-        { id: "antnest_brood_d1", room: "nest_deep", kind: "brood_hole", a: [220, 1660], b: [240, 1660] },
-        { id: "antnest_brood_d2", room: "nest_deep", kind: "brood_hole", a: [300, 1660], b: [320, 1660] },
-        { id: "antnest_brood_d3", room: "nest_deep", kind: "brood_hole", a: [20, 1760], b: [20, 1780] },
-        { id: "antnest_resin_d1", room: "nest_deep", kind: "resin", a: [250, 1660], b: [290, 1660] },
-        { id: "antnest_resin_d2", room: "nest_deep", kind: "resin", a: [20, 1800], b: [20, 1840] },
-        { id: "antnest_pool_d1", room: "nest_deep", kind: "puddle", at: [210, 1800], radius: 14, colour: "#6fbf3a" },
-        { id: "antnest_light_d", room: "nest_deep", kind: "light", at: [220, 1780], radius: 170, colour: "#d9a860", a: 0.14 },
-        { id: "antnest_light_d_green", room: "nest_deep", kind: "light", at: [260, 1690], radius: 90, colour: "#8cff5a", a: 0.10, flicker: true },
-        { id: "antnest_light_t7", room: "nest_t7", kind: "light", at: [480, 1790], radius: 60, colour: "#d9a860", a: 0.10 },
-        { id: "antnest_light_larder", room: "nest_larder", kind: "light", at: [590, 1780], radius: 80, colour: "#d9a860", a: 0.10 },
-        { id: "antnest_light_down", room: "nest_down", kind: "light", at: [50, 1950], radius: 60, colour: "#d9a860", a: 0.10 },
-        { id: "antnest_light_volcanic", room: "nest_down_low", kind: "light", at: [50, 2120], radius: 80, colour: "#ff6a2a", a: 0.22, flicker: true },
-        // (and a little more of the colony's eggs and resin pools along its tunnels and side caves)
-        { id: "antnest_dress_t1_1", room: "nest_t1", kind: "egg_cluster", at: [300, 1282], radius: 10, n: 3 },
-        { id: "antnest_dress_t1_2", room: "nest_t1", kind: "puddle", at: [350, 1298], radius: 9, colour: "#6fbf3a" },
-        { id: "antnest_dress_t1_3", room: "nest_t1", kind: "egg_cluster", at: [400, 1282], radius: 14, n: 5 },
-        { id: "antnest_dress_shelf_1", room: "nest_shelf", kind: "egg_cluster", at: [44, 1112], radius: 10, n: 3 },
-        { id: "antnest_dress_shelf_2", room: "nest_shelf", kind: "puddle", at: [100, 1128], radius: 9, colour: "#6fbf3a" },
-        { id: "antnest_dress_t3_1", room: "nest_t3", kind: "egg_cluster", at: [152, 1442], radius: 10, n: 3 },
-        { id: "antnest_dress_t3_2", room: "nest_t3", kind: "puddle", at: [168, 1520], radius: 9, colour: "#6fbf3a" },
-        { id: "antnest_dress_t3_3", room: "nest_t3", kind: "egg_cluster", at: [152, 1598], radius: 14, n: 5 },
-        { id: "antnest_dress_t4_1", room: "nest_t4", kind: "egg_cluster", at: [210, 1502], radius: 10, n: 3 },
-        { id: "antnest_dress_t4_2", room: "nest_t4", kind: "puddle", at: [310, 1518], radius: 9, colour: "#6fbf3a" },
-        { id: "antnest_dress_t4_3", room: "nest_t4", kind: "egg_cluster", at: [285, 1502], radius: 14, n: 5 },
-        { id: "antnest_dress_stream_1", room: "nest_stream", kind: "egg_cluster", at: [402, 1475], radius: 10, n: 3 },
-        { id: "antnest_dress_stream_2", room: "nest_stream", kind: "puddle", at: [418, 1520], radius: 9, colour: "#6fbf3a" },
-        { id: "antnest_dress_stream_3", room: "nest_stream", kind: "egg_cluster", at: [402, 1565], radius: 14, n: 5 },
-        { id: "antnest_dress_t6_1", room: "nest_t6", kind: "egg_cluster", at: [542, 1446], radius: 10, n: 3 },
-        { id: "antnest_dress_t6_2", room: "nest_t6", kind: "puddle", at: [558, 1480], radius: 9, colour: "#6fbf3a" },
-        { id: "antnest_dress_t6_3", room: "nest_t6", kind: "egg_cluster", at: [542, 1514], radius: 14, n: 5 },
-        { id: "antnest_dress_burrow_1", room: "nest_burrow", kind: "egg_cluster", at: [520, 1602], radius: 10, n: 3 },
-        { id: "antnest_dress_burrow_2", room: "nest_burrow", kind: "puddle", at: [570, 1618], radius: 9, colour: "#6fbf3a" },
-        { id: "antnest_dress_t7_1", room: "nest_t7", kind: "egg_cluster", at: [442, 1782], radius: 10, n: 3 },
-        { id: "antnest_dress_t7_2", room: "nest_t7", kind: "puddle", at: [470, 1798], radius: 9, colour: "#6fbf3a" },
-        { id: "antnest_dress_t7_3", room: "nest_t7", kind: "egg_cluster", at: [498, 1782], radius: 14, n: 5 },
-        { id: "antnest_dress_larder_1", room: "nest_larder", kind: "egg_cluster", at: [582, 1735], radius: 10, n: 3 },
-        { id: "antnest_dress_larder_2", room: "nest_larder", kind: "puddle", at: [598, 1780], radius: 9, colour: "#6fbf3a" },
-        { id: "antnest_dress_larder_3", room: "nest_larder", kind: "egg_cluster", at: [582, 1825], radius: 14, n: 5 },
-        { id: "antnest_dress_down_1", room: "nest_down", kind: "egg_cluster", at: [42, 1926], radius: 10, n: 3 },
-        { id: "antnest_dress_down_2", room: "nest_down", kind: "puddle", at: [58, 1960], radius: 9, colour: "#6fbf3a" },
-        { id: "antnest_dress_down_3", room: "nest_down", kind: "egg_cluster", at: [42, 1994], radius: 14, n: 5 },
-        { id: "antnest_dress_down_low_1", room: "nest_down_low", kind: "egg_cluster", at: [42, 2046], radius: 10, n: 3 },
-        { id: "antnest_dress_down_low_2", room: "nest_down_low", kind: "puddle", at: [58, 2080], radius: 9, colour: "#6fbf3a" },
-        { id: "antnest_dress_down_low_3", room: "nest_down_low", kind: "egg_cluster", at: [42, 2114], radius: 14, n: 5 },
-        // THE SUBWAY (build 2026-11-15c; the agent's, provisional): the doors at both ends of the way down, the track (`rails`: js/facilitydecor.js), the platform's yellow edge (`platform_edge`),
-        //   the platform's lamps (one stutters) and a red signal by each sealed tunnel
         { id: "sewer_subway_door", room: "sewers", kind: "portal_door", a: [600, 1100], b: [600, 1140], colour: "#ffcc33" },
         { id: "subway_stairs_door", room: "subway_platform", kind: "portal_door", a: [380, 1180], b: [420, 1180], colour: "#ffcc33", up: true },
         { id: "subway_rails", room: "subway_tracks", kind: "rails", rect: [220, 1320, 980, 1360] },
@@ -1245,7 +1031,6 @@ const FACILITY_MAP = {
         { id: "subway_debris_2", room: "subway_tracks", kind: "debris", at: [960, 1310], radius: 16, n: 4 },
         { id: "subway_stain_1", room: "subway_tracks", kind: "stain", at: [620, 1330], radius: 18, colour: "#0c0b0a" },
         { id: "subway_papers", room: "subway_platform", kind: "papers", at: [640, 1260], radius: 20, n: 5 },
-        { id: "antnest_light_eggs", room: "nest_area", kind: "light", at: [705, 1370], radius: 80, colour: "#ffe9a0", a: 0.1 },
         { id: "armory_sign_in", room: "armory", kind: "hazard_sign", a: [190, 950], b: [190, 970] },
         { id: "gun_rack_3", room: "armory", kind: "gun_rack", a: [190, 970], b: [190, 1030] },
         { id: "gun_rack_4", room: "armory", kind: "gun_rack", a: [190, 1070], b: [190, 1130] },
@@ -1258,7 +1043,7 @@ const FACILITY_MAP = {
         ...(typeof SEWER_DUNGEON_MAP !== "undefined" && SEWER_DUNGEON_ON && SEWER_DUNGEON_MAP.decor ? SEWER_DUNGEON_MAP.decor : []),   // THE SEWER DUNGEON's lamps (docs/SEWER-DUNGEON.md): made with its map, js/sewerdungeonmap.js
     ],
 
-    // (There is no separate outer path: the long lines round the nest area are that room's outside edges, drawn as its walls. Anything outside every room is not walkable.)
+    // (There is no separate outer path: anything outside every room is not walkable.)
     outer_path: null,
 
     // WINDOWS: a stretch of wall that is glass. See-through (a debug/render feature), SOLID to movement exactly like a wall. (The old lab was windowed off from the hallway round it; The Lounge, its room, is open onto the
@@ -1317,21 +1102,8 @@ const FACILITY_MAP = {
           note: "The open foot of the curved staircase, onto the hallway. No door." },
         { id: "door_stair_teleport_2", a: [945, 660], b: [945, 700], rooms: ["teleport_stair_room", "teleport_room_2"], position_status: "approximate",
           note: "A sliding access door between the stair room and Teleport Room 2." },
-        // THE ANT NEST GROWN OUT (docs/DOMAINS.md §2, 10): its open mouths, no doors
-        { id: "open_nest_t1", a: [440, 1260], b: [440, 1320], rooms: ["nest_area", "nest_t1"], door: null, cave: true, position_status: "approximate", note: "THE ANT NEST: the queen's cavern's west mouth." },
-        { id: "open_nest_t1_brood", a: [260, 1260], b: [260, 1320], rooms: ["nest_t1", "nest_brood"], door: null, cave: true, position_status: "approximate", note: "THE ANT NEST: into the brood chamber." },
-        { id: "open_nest_brood_t3", a: [110, 1380], b: [170, 1380], rooms: ["nest_brood", "nest_t3"], door: null, cave: true, position_status: "approximate", note: "THE ANT NEST: the brood chamber's south mouth." },
-        { id: "open_nest_t3_t4", a: [170, 1480], b: [170, 1540], rooms: ["nest_t3", "nest_t4"], door: null, cave: true, position_status: "approximate", note: "THE ANT NEST: the stream's tunnel." },
-        { id: "open_nest_t4_stream", a: [350, 1480], b: [350, 1540], rooms: ["nest_t4", "nest_stream"], door: null, cave: true, position_status: "approximate", note: "THE ANT NEST: into the stream cave." },
         { id: "open_cold_tunnel", a: [800, 780], b: [800, 820], rooms: ["cold_storage", "cold_tunnel"], door: null, cave: true, position_status: "approximate", note: "THE COLD STORAGE: the ice cave's east edge opens into the ice tunnel (build 2026-11-17h)." },
         { id: "open_cold_annex", a: [940, 780], b: [940, 820], rooms: ["cold_tunnel", "cold_annex"], door: null, position_status: "approximate", note: "THE COLD STORAGE: the doorway at the ice tunnel's east end, in the west wall of the intact part (build 2026-11-17h)." },
-        { id: "open_nest_t3_deep", a: [110, 1660], b: [170, 1660], rooms: ["nest_t3", "nest_deep"], door: null, cave: true, position_status: "approximate", note: "THE ANT NEST: into the deep brood." },
-        { id: "open_nest_t6", a: [510, 1420], b: [570, 1420], rooms: ["nest_area", "nest_t6"], door: null, cave: true, position_status: "approximate", note: "THE ANT NEST: the queen's cavern's south mouth." },
-        { id: "open_nest_t6_burrow", a: [510, 1540], b: [570, 1540], rooms: ["nest_t6", "nest_burrow"], door: null, cave: true, position_status: "approximate", note: "THE ANT NEST: into the old burrow." },
-        { id: "open_nest_deep_t7", a: [420, 1760], b: [420, 1820], rooms: ["nest_deep", "nest_t7"], door: null, cave: true, position_status: "approximate", note: "THE ANT NEST: the larder's tunnel." },
-        { id: "open_nest_t7_larder", a: [520, 1760], b: [520, 1820], rooms: ["nest_t7", "nest_larder"], door: null, cave: true, position_status: "approximate", note: "THE ANT NEST: into the larder." },
-        { id: "open_nest_deep_down", a: [20, 1900], b: [80, 1900], rooms: ["nest_deep", "nest_down"], door: null, cave: true, position_status: "approximate", note: "THE ANT NEST: the way down's mouth." },
-        { id: "open_nest_down", a: [20, 2020], b: [80, 2020], rooms: ["nest_down", "nest_down_low"], door: null, cave: true, position_status: "approximate", note: "THE ANT NEST: the way down, half way." },
         { id: "open_subway_steps", a: [840, 1300], b: [900, 1300], rooms: ["subway_platform", "subway_tracks"], door: null, position_status: "approximate",
           note: "THE SUBWAY: the steps down from the platform's east end to the track bed (three tiles across), an open mouth with no door." },
     ],
@@ -1358,23 +1130,10 @@ const FACILITY_MAP = {
         { id: "conn_arena_cold", rooms: ["arena", "cold_storage"], portal: "portal_arena_cold" },
         { id: "conn_lab_cold", rooms: ["experiment_lab", "cold_annex"], portal: "portal_lab_cold" },   // (to the cold storage's intact part since build 2026-11-17h)
         { id: "conn_arena_sewers", rooms: ["arena", "sewers"], portal: "portal_arena_sewers" },
-        { id: "conn_arena_nest", rooms: ["arena", "nest_area"], portal: "portal_arena_nest" },   // (the sketch's candidate c_arena_nest, made real: through the drilled rubble)
         { id: "conn_sewers_subway", rooms: ["sewers", "subway_platform"], portal: "portal_sewers_subway" },
         { id: "conn_subway_steps", rooms: ["subway_platform", "subway_tracks"], opening: "open_subway_steps", ramp: "r_subway_steps" },
-        { id: "conn_nest_t1", rooms: ["nest_area", "nest_t1"], opening: "open_nest_t1" },
-        { id: "conn_nest_t1_brood", rooms: ["nest_t1", "nest_brood"], opening: "open_nest_t1_brood" },
-        { id: "conn_nest_brood_t3", rooms: ["nest_brood", "nest_t3"], opening: "open_nest_brood_t3" },
-        { id: "conn_nest_t3_t4", rooms: ["nest_t3", "nest_t4"], opening: "open_nest_t3_t4" },
-        { id: "conn_nest_t4_stream", rooms: ["nest_t4", "nest_stream"], opening: "open_nest_t4_stream" },
         { id: "conn_cold_tunnel", rooms: ["cold_storage", "cold_tunnel"], opening: "open_cold_tunnel" },
         { id: "conn_cold_annex", rooms: ["cold_tunnel", "cold_annex"], opening: "open_cold_annex" },
-        { id: "conn_nest_t3_deep", rooms: ["nest_t3", "nest_deep"], opening: "open_nest_t3_deep" },
-        { id: "conn_nest_t6", rooms: ["nest_area", "nest_t6"], opening: "open_nest_t6" },
-        { id: "conn_nest_t6_burrow", rooms: ["nest_t6", "nest_burrow"], opening: "open_nest_t6_burrow" },
-        { id: "conn_nest_deep_t7", rooms: ["nest_deep", "nest_t7"], opening: "open_nest_deep_t7" },
-        { id: "conn_nest_t7_larder", rooms: ["nest_t7", "nest_larder"], opening: "open_nest_t7_larder" },
-        { id: "conn_nest_deep_down", rooms: ["nest_deep", "nest_down"], opening: "open_nest_deep_down" },
-        { id: "conn_nest_down", rooms: ["nest_down", "nest_down_low"], opening: "open_nest_down", ramp: "r_nest_down" },
     ],
     ramps: [
         ...(typeof SEWER_DUNGEON_MAP !== "undefined" && SEWER_DUNGEON_ON ? SEWER_DUNGEON_MAP.ramps : []),   // THE SEWER DUNGEON (docs/SEWER-DUNGEON.md): made from its trace, js/sewerdungeonmap.js
@@ -1392,9 +1151,6 @@ const FACILITY_MAP = {
         { id: "r_subway_steps", rooms: ["subway_platform", "subway_tracks"], shape: "steps", between_levels: [-1, -2], descends_toward: "subway_tracks", position_status: "placed",
           zone: { rect: [840, 1260, 900, 1340], axis: "y", c0: 1270, c1: 1330, steps: 3 },
           note: "THE SUBWAY: three steps down from the platform's east end to the track bed." },
-        { id: "r_nest_down", rooms: ["nest_down", "nest_down_low"], shape: "slope", between_levels: [-1, -2], descends_toward: "nest_down_low", position_status: "placed",
-          zone: { rect: [20, 1920, 80, 2120], axis: "y", c0: 1930, c1: 2110 },
-          note: "THE ANT NEST: the way down, a sloping tunnel you walk straight down (the owner: 'I want the nests to descend without stairs'; 'Sloping tunnels'): no steps, a slope of dirt over nine tiles, to the volcanic layer's level (a zone without `steps` is a slope: js/facility.js)." },
         { id: "r_lab_stair", rooms: ["teleport_room_1", "experiment_lab"], shape: "steps", between_levels: [0, -1], descends_toward: "experiment_lab", position_status: "placed",
           zone: { rect: [65, 625, 175, 695], axis: "x", c0: 165, c1: 65, steps: 5 },
           note: "THE EXPERIMENT LAB'S STAIRCASE (build 2026-11-13a; the owner: \"a little ... slope staircase droop into the experiment lab\"): five steps down from Teleport Room 1's west wall into the lab, three tiles wide, to the arena's level. Its zone is given where it stands in the built map (the building pass does not move it)." },
@@ -1419,7 +1175,6 @@ const FACILITY_MAP = {
         { id: "further_dungeons", at: [1100, 975], room: "catwalks", status: "indicated_by_arrow", walkable: false, note: "an arrow leaves the catwalks to the east" },
         { id: "blocked_path", at: [1100, 1060], room: "catwalks", status: "traced", blocked: true, note: "labelled BLOCKED PATH" },
         { id: "front_entrance", at: [300, 250], room: "front_lobby", status: "indicated_by_arrow", walkable: false, note: "an arrow points in at the top-left" },
-        { id: "further_nests", at: [470, 1380], room: "nest_area", status: "indicated_by_arrow", walkable: false, note: "an arrow points down into the nest area" },
     ],
 
     unresolved: [
@@ -1434,10 +1189,6 @@ const FACILITY_MAP = {
     ],
 };
 
-// THE ANT NEST'S ROOMS (docs/DOMAINS.md §2, 10): the queen's cavern and every room of the Nest grown out (`nest: true`), one place: the tables that colour, name and light a room, the Nest's console and
-// the arming of THE ANT QUEEN take them all (THE ANT QUEEN herself keeps to her cavern, `nest_area`).
-const FP_NEST_ROOMS = new Set(FACILITY_MAP.rooms.filter(r => r.id === "nest_area" || r.nest).map(r => r.id));
-const FP_NEST_TAGS = Object.fromEntries(FACILITY_MAP.rooms.filter(r => r.nest).map(r => [r.id, r.tag || r.label]));   // (the zone tag of each: js/facilitynet.js FP_ROOM_TAG)
 
 // ─────────────────────────────────────────────────────────
 //  THE FLUX TEST ROOM (docs/FLUX-MOVEMENT.md §9.1, Build 2; the owner, 2026-11-06: "Test room + arena"): a room of its own for proving FLUX MOVE, in the map ONLY when the address carries ?fluxlab

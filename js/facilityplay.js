@@ -22,8 +22,7 @@ const FP_WALL_H = 122;            // px: how tall a wall stands on screen (a doo
 const FP_DOOR_H = 108;            // px: how tall a door is
 const FP_WALL_X = FP_WALL_H - 74;
 const FP_WALL_T = 1.0;            // tiles: a wall's thickness = the gap the building was spaced out by (js/facilitygrow.js) // px: how much taller the walls are than when the decor was laid out
-const FP_ROOM_COL = { crystal_chamber: "#2b6a8a", teleport_room_1: "#5a3a8a", teleport_room_2: "#5a3a8a", front_lobby: "#8a6a2a", security_room: "#2a7a6a", show_room: "#3a8aa0", lab_hallway: "#2a4a8a", experiment_lab: "#2a8a7a", lounge: "#8a4a6a", lab_passage: "#2a8a7a", observation_deck: "#6a5a3a", armory: "#6a5a2a", arena: "#8a3a2a", catwalks: "#7a6a2a", catwalk_spur: "#7a6a2a", nest_area: "#6a2a4a", teleport_stair_room: "#6a4a9a", cold_storage: "#3a7a9a", cold_tunnel: "#3a7a9a", cold_annex: "#3a7a9a", sewers: "#4a3a6a", subway_platform: "#6a6233", subway_tracks: "#4a3f2a" };
-for (const id of FP_NEST_ROOMS) if (!FP_ROOM_COL[id]) FP_ROOM_COL[id] = FP_ROOM_COL.nest_area;   // (the Nest grown out: its rooms the cavern's colour on the map)
+const FP_ROOM_COL = { crystal_chamber: "#2b6a8a", teleport_room_1: "#5a3a8a", teleport_room_2: "#5a3a8a", front_lobby: "#8a6a2a", security_room: "#2a7a6a", show_room: "#3a8aa0", lab_hallway: "#2a4a8a", experiment_lab: "#2a8a7a", lounge: "#8a4a6a", lab_passage: "#2a8a7a", observation_deck: "#6a5a3a", armory: "#6a5a2a", arena: "#8a3a2a", catwalks: "#7a6a2a", catwalk_spur: "#7a6a2a", teleport_stair_room: "#6a4a9a", cold_storage: "#3a7a9a", cold_tunnel: "#3a7a9a", cold_annex: "#3a7a9a", sewers: "#4a3a6a", subway_platform: "#6a6233", subway_tracks: "#4a3f2a" };
 
 // ── the world ──
 function _fpFloorTile(x, y, room) { return { x, y, type: "floor", facility: true, room }; }
@@ -401,8 +400,7 @@ function facilityShowsActor(a) {
     if (_fpSeen.f !== f || _fpSeen.x !== player.x || _fpSeen.y !== player.y) { _fpSeen.f = f; _fpSeen.x = player.x; _fpSeen.y = player.y; _fpSeen.room = facilityRoomIdAt(player.x, player.y); }
     const here = _fpSeen.room; if (!here) return true;
     if (typeof cardBattleHas === "function" && cardBattleHas(a)) return true;
-    const there = facilityRoomIdAt(a.x, a.y); if (!there || there === here) return true;
-    return typeof FP_NEST_ROOMS !== "undefined" && FP_NEST_ROOMS.has(here) && FP_NEST_ROOMS.has(there);
+    const there = facilityRoomIdAt(a.x, a.y); return !there || there === here;
 }
 // NEXT-DOOR ROOMS (the owner, 2026-11-27: "You need to make it to where you can walk into other rooms [...] right now it blocks you from walking into other rooms"; asked how far a tap should reach:
 // "Next-door rooms"; superseding 2026-11-01's "a little way into the next", FP_MOVE.doorReach): a tap anywhere in a room that shares a doorway with the room you are in walks you there; a room farther off
@@ -417,7 +415,6 @@ function facilityTapAllowed(gx, gy) {
     const c = _fpNearestCell(gx, gy); if (!c || Math.hypot(c[0] - gx, c[1] - gy) > 1.6) return true;
     const here = facilityRoomIdAt(player.x, player.y), there = facilityRoomIdAt(c[0], c[1]);
     if (!here || !there || here === there) return true;
-    if (typeof FP_NEST_ROOMS !== "undefined" && FP_NEST_ROOMS.has(here) && FP_NEST_ROOMS.has(there)) return true;   // (the Nest grown out, build 2026-11-12a: its tunnels and caves are one place, a tap reaches across them)
     return facilityNextDoor(here, there);   // (anywhere in a room next door: 2026-11-27)
 }
 // a refused tap: a small ✕ where it landed (now and then, not for every tap of a flurry)

@@ -31,7 +31,7 @@ function view3dCoreForms(K) {
   const haze = (x, y, z, s, c, a) => put(SMOKE, x, y, z, c[0], c[1], c[2], a, -s);                                 // (a soft haze)
   const lump = (x, y, z, s, c, a) => put(SMOKE, x, Math.max(y, floorY(x, z) + s * 0.4), z, c[0], c[1], c[2], a, s); // (a lump of goo or dust with a darker rim, never half in the floor)
   const drop = (x, y, z, s, c, a) => put(PUFF, x, Math.max(y, floorY(x, z) + s * 0.3), z, c[0], c[1], c[2], a, s); // (a drop of jelly or water, its cold blue rim)
-  const isFoe = a => !!a && !a.dead && GM.isCreature(a) && !a._swallowedBy && a.team !== 'green' && !(a.health <= 0);
+  const isFoe = a => !!a && !a.dead && GM.isFoe(a) && !a._swallowedBy && a.team !== 'green' && !(a.health <= 0);
   const NEAR = [];
   function foesNear(x, z, r, n) { NEAR.length = 0; const L = GM.actors || []; for (let i = 0; i < L.length && NEAR.length < n; i++) { const a = L[i]; if (isFoe(a) && Math.hypot(a.x - x, a.y - z) <= r) NEAR.push(a); } return NEAR; }
   // a body's height (units), measured once from its meshes only (glow sprites give none)
