@@ -103,18 +103,18 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r, 'end', 'phase');
     });
 
-    check('THE CLOCK AT HALF (§2.30; the owner, 2026-11-17: "time slows down to about half ... like the crystal being destroyed in half speed"; "Clock only"): in a battle every countdown of the world runs at half, the Crystal\'s idle refill and a turret\'s shots (the raids\', the spawns\' and the creatures\' bites went with them, 2026-12-11); one in it at its own pace; out of a battle all as ever', () => {
+    check('THE CLOCK AT HALF (§2.30; the owner, 2026-11-17: "time slows down to about half ... like the crystal being destroyed in half speed"; "Clock only"): in a battle every countdown of the world runs at half, the Crystal\'s idle refill (the raids\', the spawns\', the creatures\' bites and the turrets\' shots went, 2026-12-11); one in it at its own pace; out of a battle all as ever', () => {
         const r = J(`(function(){ __fresh(3); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true;
-            const a = __ant(player.x + 2, player.y), out = __ant(player.x - 6, player.y + 1), it = sentryItems()[0];
-            const clocks = (n) => { crystal.health = crystal.maxHealth / 2; _crystalDrawnAt = -1e9; const h0 = crystal.health; if (it) it.cd = 50;
-                for (let i = 0; i < n; i++) { frame++; crystalRefillTick(); facilitySentryTick(); }
-                return { refill: Math.round((crystal.health - h0) / crystal.maxHealth * CRYSTAL_POWER.refill.fullFrames * 1000) / 1000, turret: it ? it.cd : null }; };
+            const a = __ant(player.x + 2, player.y), out = __ant(player.x - 6, player.y + 1);
+            const clocks = (n) => { crystal.health = crystal.maxHealth / 2; _crystalDrawnAt = -1e9; const h0 = crystal.health;
+                for (let i = 0; i < n; i++) { frame++; crystalRefillTick(); }
+                return { refill: Math.round((crystal.health - h0) / crystal.maxHealth * CRYSTAL_POWER.refill.fullFrames * 1000) / 1000 }; };
             const o = { outside: { clocks: clocks(40), clock: cardBattleClock() } };
             cardBattleChoose(a); o.phase = cardBattlePhase();
             o.inside = { clocks: clocks(40), clock: [cardBattleClock(), cardBattleClock(out), cardBattleClock(a)] };
             cardBattleRun(); o.after = cardBattleClock(out); return o; })()`);
-        same(r.phase, 'on', 'the battle'); same(JSON.stringify(r.outside.clocks), JSON.stringify({ refill: 40, turret: 10 }), 'out of a battle, after 40 frames: 40 frames of refill, the turret 10 frames from its shot');
-        same(JSON.stringify(r.inside.clocks), JSON.stringify({ refill: 20, turret: 30 }), 'in a battle, after 40 frames: half as far on');
+        same(r.phase, 'on', 'the battle'); same(JSON.stringify(r.outside.clocks), JSON.stringify({ refill: 40 }), 'out of a battle, after 40 frames: 40 frames of refill');
+        same(JSON.stringify(r.inside.clocks), JSON.stringify({ refill: 20 }), 'in a battle, after 40 frames: half as far on');
         same(JSON.stringify(r.inside.clock), JSON.stringify([0.5, 0.5, 1]), 'the clock in a battle: the world\'s, one outside it, one in it'); same(r.outside.clock, 1, 'out of a battle'); same(r.after, 1, 'after RUN');
     });
 
@@ -1528,7 +1528,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(/cardBattleHit\(target, source\)\) return;/.test(rd('js/helpers.js')) && /cardBattleHit\(player, source\)\) return false;/.test(rd('js/helpers.js')) && /cardBattleNoFight\(\)\) return;/.test(rd('js/input.js')) && /_noFight/.test(rd('js/evolution.js')) && /cardBattleNoFight\(f\)\) return false;/.test(rd('js/elements.js')) && /cardBattleNoFight\(\) && typeof cardBattleChoose/.test(rd('js/mixtool.js')), 'either a battle or none (§2.35): the blow, the gun, the second attack, the Ultimate, ATTACK (the clone\'s special went with it, 2026-12-11)');
         ok(/cardBattleHurt\(target, source, dmg\);/.test(rd('js/helpers.js')) && !/cardBattleDamageMult|tankHit/.test(rd('js/helpers.js') + rd('js/cardbattle.js')), 'the focus (§2.46): js/helpers.js tells the battle each blow; no damage share for a play style; no taunt left in js/abilities.js');
         ok(/cardBattleStands\(actor\)/.test(rd('js/npc.js')) && /cardBattleOverLow\(ox, oy\)/.test(rd('js/facility.js')) && /cardBattleReticles\(\)\) return;/.test(rd('js/gunfire.js')) && /cardBattleAiming\(\)\)\) \{ const k = age/.test(rd('js/targeting.js')) && /screenNow\(x, y, hPx\) \{ const v = SCR\.set/.test(rd('view3d/gameview.js')), 'the reticles, the shots over low objects, the moves (§2.37 to §2.39): the gun\'s corners and its locking-on, the 3D view\'s point, the cover rule, the Mage\'s stand');
-        ok(/cardBattleClock\(\)/.test(rd('js/crystalpower.js')) && /cardBattleClock\(\)/.test(rd('js/stations.js')), 'the countdowns ask the clock (§2.30): the raids, the two spawns (three till the electrical domain\'s was removed, 2026-12-11), the refill, the turrets, the bites');
+        ok(/cardBattleClock\(\)/.test(rd('js/crystalpower.js')), 'the countdowns ask the clock (§2.30): the refill (the raids, the spawns, the turrets and the bites did too, till they went, 2026-12-11)');
     });
 
     group('BLOCK (§2.83; the owner, 2026-11-27: "the block option would put them in a withdrawal state [...] they wouldn\'t move, but they would take half damage until next turn")');
