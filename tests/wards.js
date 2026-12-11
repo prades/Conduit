@@ -34,10 +34,10 @@ const WARDS = [['ward_fire', 'HEAT SHIELD', 'fire'], ['ward_electric', 'GROUNDIN
          globalThis.__drop = (f) => { followers.splice(followers.indexOf(f), 1); actors = actors.filter(a => a !== f); };`);
 
     group('THE CARDS (js/cards.js EQUIP_WARDS)');
-    check('eight wards, one for each element in the game\'s list but NEUTRAL (WATER\'s too), the WARD kind, Refined, dealt by Pack 1, with the agent\'s names', () => {
+    check('eight wards, one for each element in the game\'s list but NEUTRAL (WATER\'s too; GROUND\'s comes with its cards, docs/GROUND-LINE.md §5 stage 4), the WARD kind, Refined, dealt by Pack 1, with the agent\'s names', () => {
         const cs = J('Object.values(EQUIP_CARDS).filter(function(c){ return c.kind === "ward"; }).map(function(c){ return [c.id, c.name, c.match, c.ward, c.rarity, c.pack]; })');
         same(cs.length, 8, 'the wards'); for (const [id, name, el] of WARDS) { const c = cs.find(x => x[0] === id); ok(c, id + ' is missing'); same(c.slice(1).join(), [name, el, el, 'refined', 'pack1'].join(), id); }
-        same(J('ELEMENTS.filter(function(e){ return !e.none; }).map(function(e){ return e.id; }).sort().join()'), WARDS.map(w => w[2]).sort().join(), 'an element of the list without a ward, or a ward of none');
+        same(J('ELEMENTS.filter(function(e){ return !e.none && !e.nocard; }).map(function(e){ return e.id; }).sort().join()'), WARDS.map(w => w[2]).sort().join(), 'an element of the list without a ward, or a ward of none');   // (GROUND: in the list since its stage 1, `nocard`: its ward owed with its cards, docs/GROUND-LINE.md §5 stage 4)
     });
     check('their words come from the game\'s own resistance (DMG_RESIST, 0.7: 30% less), full and short; the kind line says the element; each has a symbol, coloured by its element', () => {
         same(J('DMG_RESIST'), 0.7, 'the game\'s resistance');

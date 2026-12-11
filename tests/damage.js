@@ -294,6 +294,33 @@ function sameJSON(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw 
         sameJSON(r.out, { hydrastone: 2, tidestrider: 2, divepod: 2 }, 'soaked on the draws under 25% (2 of 8)'); sameJSON(r.n, [0.55, 0.45, 0.25], 'the numbers');
     });
 
+    group('GROUND, THE NINTH ELEMENT (docs/GROUND-LINE.md §5, stage 1; the owner, 2026-12-11: "Start building")');
+    check('GROUND is in the list, a dusty tan (the agent\'s, provisional), with its word and its icon, and nothing makes it yet: not found, not one of yours, never a recruit\'s draw (even with every element online) nor the Crystal\'s (300 made)', () => {
+        const r = J(`(function(){ const e = ELEMENTS.find(x => x.id === 'ground'), keep = unlockedElements; unlockedElements = new Set(ELEMENTS.map(x => x.id)); const pool = recruitElementPool();
+            let made = 0; for (let i = 0; i < 300; i++) { spawnFollowerAtCrystal(); const f = followers.pop(); if (f && f.element === 'ground') made++; const k = actors.indexOf(f); if (k >= 0) actors.splice(k, 1); for (const el in followerByElement) { const q = followerByElement[el].indexOf(f); if (q >= 0) followerByElement[el].splice(q, 1); } }
+            unlockedElements = keep;
+            return { label: e && e.label, col: e && e.color, unfound: e && e.unfound, found: elementsFound().includes('ground'), owned: elementsOwned().includes('ground'), pool: pool.includes('ground'), made, word: elementWord('ground'), icon: ELEMENT_ICON.ground, drawn: typeof ICONS.ground === 'function' && /<path/.test(ICONS.ground('#b9925e')) }; })()`);
+        sameJSON(r, { label: 'GROUND', col: '#b9925e', unfound: true, found: false, owned: false, pool: false, made: 0, word: 'GROUND', icon: 'ground', drawn: true }, 'GROUND');
+    });
+    check('GROUND\'s match-ups, as the owner picked them (docs/COMBAT.md §11): it beats ELECTRIC, FIRE and METAL; WATER, ICE, TOXIC and BLOOM beat it; ×1.75 and ×0.7 both ways; ×1 with the rest and with itself', () => {
+        const m = (a, d) => run(`getElementMultiplier(${JSON.stringify(a)}, ${JSON.stringify(d)})`);
+        for (const e of ['electric', 'fire', 'metal']) { near(m('ground', e), 1.75, 'ground on ' + e); near(m(e, 'ground'), 0.7, e + ' on ground'); }
+        for (const e of ['water', 'ice', 'toxic', 'blossom']) { near(m(e, 'ground'), 1.75, e + ' on ground'); near(m('ground', e), 0.7, 'ground on ' + e); }
+        for (const e of ['flux', 'core', 'rock', 'light', 'ground', 'none']) { near(m('ground', e), 1, 'ground on ' + e); near(m(e, 'ground'), 1, e + ' on ground'); }
+    });
+    check('the INFO panel has GROUND\'s entry: what it beats and what beats it, its status SLOWED with the game\'s own numbers (25% of hits, ×0.6 speed, 2 s), and that it is not found yet', () => {
+        const e = J(`(function(){ const x = infoEntries().find(q => q.id === 'el_ground'); return x ? { title: x.title || x.name, rows: (x.rows || []).map(r => r.slice(0, 2).join(' ')), text: JSON.stringify(x) } : null; })()`);
+        ok(e, 'no entry'); for (const w of ['BEATS ELECTRIC', 'BEATS FIRE', 'BEATS METAL', 'WEAK TO WATER', 'WEAK TO ICE', 'WEAK TO TOXIC', 'WEAK TO BLOOM']) ok(e.rows.some(r => r.indexOf(w) === 0), 'its rows lack ' + w + ': ' + e.rows.join(' | '));
+        ok(e.rows.some(r => /^SLOWED 25% of hits · ×0\.6 speed · 2/.test(r)), 'its SLOWED row: ' + e.rows.join(' | ')); ok(e.rows.some(r => r === 'FOUND not yet'), 'not found yet'); ok(/its forms are not in the game/.test(e.text), 'its forms');
+    });
+    check('GROUND has no card yet (`nocard`, js/config.js: its energy card, ward and texture come at stage 4): none can be added, held, dealt by a pack, priced or read from a save (a save that names one drops it); every other element\'s can, as before', () => {
+        const r = J(`(function(){ const keep = JSON.stringify(energySaveCollect()); const o = { ok: energyElementOk('ground'), card: energyCardOk('ground'), add: energyAdd('ground', 1), n: energyCount('ground'), held: energyHeld().includes('ground'),
+            pool: energyPackPool().includes('ground'), price: typeof shopBaseValue === 'function' ? shopBaseValue('energy:ground') : 0, ward: EQUIP_WARDS.some(w => w[2] === 'ground'), saved: (function(){ energySaveApply({ ground: 3, fire: 2 }); return energyCount('ground') + '/' + energyCount('fire'); })(),
+            others: ELEMENTS.filter(e => !e.none && e.id !== 'ground').every(e => energyElementOk(e.id)), flag: ELEMENTS.filter(e => e.nocard).map(e => e.id).join() };
+            energySaveApply(JSON.parse(keep)); return o; })()`);
+        sameJSON(r, { ok: false, card: false, add: false, n: 0, held: false, pool: false, price: 0, ward: false, saved: '0/2', others: true, flag: 'ground' }, 'GROUND\'s card');
+    });
+
     console.log(failures ? `\n${failures} failing` : '\nall passing');
     process.exit(failures ? 1 : 0);
 })();

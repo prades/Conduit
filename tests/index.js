@@ -110,7 +110,8 @@ const menu = HTML.slice(HTML.indexOf('<div id="controlsMenu">'), HTML.indexOf('<
             const ids = h => (h || '').split(', ').map(nameOf).filter(Boolean).sort().join();
             ok(ids(seg[1]) === run(`ELEMENT_BEATS[${JSON.stringify(e)}].slice().sort().join()`), e + ' beats ' + ids(seg[1]) + ' on its card, not what the game plays');
             ok(ids(seg[2]) === run(`ELEMENT_BEATEN_BY[${JSON.stringify(e)}].slice().sort().join()`), e + ' is weak to ' + ids(seg[2]) + ' on its card, not what the game plays');
-            for (const part of [seg[1], seg[2]]) for (const it of (part || '').split(', ')) { const inList = run(`ELEMENTS.some(x => x.id === ${JSON.stringify(nameOf(it))})`); ok(/data-icon=/.test(it) === inList && /\(not yet\)/.test(it) === !inList, e + ': ' + nameOf(it) + ' is marked wrongly'); }
+            for (const part of [seg[1], seg[2]]) for (const it of (part || '').split(', ')) { const inList = run(`ELEMENTS.some(x => x.id === ${JSON.stringify(nameOf(it))} && x.id !== 'ground')`);   // (GROUND: in the list since docs/GROUND-LINE.md stage 1, but nothing of it can be got yet, stage 5: the page still says (not yet))
+                ok(/data-icon=/.test(it) === inList && /\(not yet\)/.test(it) === !inList, e + ': ' + nameOf(it) + ' is marked wrongly'); }
             ok(/<b>Squad<\/b>/.test(card), e + ' has no squad line');
         }
         // and the detail's twelve lines, each "X beats A, B and C."

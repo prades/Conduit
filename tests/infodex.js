@@ -37,13 +37,13 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(new Set(E.map(e => e.id)).size, E.length, 'duplicate ids');
         for (const e of E) { ok(e.name && e.sub && e.text.length && e.text.every(t => t.length > 20), e.id + ' is thin'); ok(cats.includes(e.cat), e.id + ' has category ' + e.cat); }
     });
-    check('three tabs — ALLIES, ELEMENTS, RULES (ENEMIES went with the creatures, 2026-12-11) — and every one has something in it; the elements tab lists the wheel and the eight (the six of the triangles, BLOOM, build 2026-11-08i, and WATER, docs/WATER-LINE.md stage 1)', () => {
+    check('three tabs — ALLIES, ELEMENTS, RULES (ENEMIES went with the creatures, 2026-12-11) — and every one has something in it; the elements tab lists the chart and the nine (the six, BLOOM, build 2026-11-08i, WATER, docs/WATER-LINE.md stage 1, and GROUND, docs/GROUND-LINE.md stage 1)', () => {
         same(J('INFO_CATS.map(c => c.id)').join(), 'allies,elements,rules', 'the tabs');
         const E = J('infoEntries()');
         for (const c of ['allies', 'elements', 'rules']) ok(E.some(e => e.cat === c), c + ' is empty');
         openIndex(); run(`_infoCat = 'elements'`);
         let navs = 0; for (let n = 0; n < 8; n++) { run(`_infoPageNo = ${n}`); const L = J('_ipLayout()'); if (n >= L.pages) break; navs += L.placed.filter(p => p.it.k === 'nav').length; }   // (the list may run to a second page on a phone)
-        same(navs, 9, 'the wheel and the eight elements');
+        same(navs, 10, 'the chart and the nine elements');
         for (const id of J('ELEMENTS.filter(e => !e.none).map(e => e.id)')) ok(E.some(e => e.id === 'el_' + id && e.cat === 'elements'), 'no entry for ' + id);   // (NO ELEMENT is no element: the ENERGY CARDS entry says what it is, build 2026-11-09s)
         run('closeInfoPanel(); _infoPageNo = 0');
     });

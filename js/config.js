@@ -31,13 +31,18 @@ const ELEMENTS = [
     // `unfound`: nothing makes it yet: no recruit, egg, creature, energy card or form is WATER (elementsFound, below; js/energy.js energyElementOk) until the line's later stages are built. Its colour,
     // the water's light of its approved models (design/evolutions/water/), is the agent's, PROVISIONAL.
     { id:"water",    label:"WATER",    color:"#2f8cff", unfound: true },
+    // GROUND, the ninth (docs/GROUND-LINE.md; the owner, 2026-12-11: "Start building"; stage 1: on the element chart since build 2026-11-17jn, js/elements.js; its status is the game's SLOWED).
+    // `unfound`, as WATER: nothing makes it: no recruit, egg, creature or pack card is GROUND; its three forms (stage 2) are made only in the test chamber. Its colour, a dusty tan, is the agent's, PROVISIONAL.
+    // `nocard`: its cards are not made yet (stage 4: its energy card, ward and card texture), so no GROUND energy card can be held, decked, dealt, priced or saved (js/energy.js energyElementOk), as WATER's could
+    // not before its own stage 4. The flag goes when the cards come.
+    { id:"ground",   label:"GROUND",   color:"#b9925e", unfound: true, nocard: true },
     // NO ELEMENT (docs/ENERGY-CARDS.md; build 2026-11-09s): an unevolved follower without an energy card in its slot (js/energy.js ENERGY_NONE). `none`: it is no element at all: never found, never dealt as a card,
     // never a creature's; its egg is the clear, unlit crystal (js/hdsprites.js); its hits are plain, ×1 against everything (js/damage.js); its name is its role alone (js/levels.js unitTypeLabel).
     // NEUTRAL since the owner's answers of 2026-12-07 (docs/INSTINCT-BATTLES.md §9.31: "Yes, and call them NEUTRAL"): its word is NEUTRAL, and it has an energy card of its own, NEUTRAL ENERGY
     // (js/energy.js energyCardOk), dealt as a card in the Instinct game; still never found and never a creature's. Its grey is NO ELEMENT's (the agent's, provisional).
     { id:"none",     label:"NEUTRAL", color:"#b4bcc8", none: true }
 ];
-// the elements a follower or a creature can be found or made with (every one but BLOOM, WATER and NO ELEMENT): the pool of every random pick (js/helpers.js, js/npc.js, js/clone.js modulationPick)
+// the elements a follower or a creature can be found or made with (every one but BLOOM, WATER, GROUND and NO ELEMENT): the pool of every random pick (js/helpers.js, js/npc.js, js/clone.js modulationPick)
 function elementsFound() { return ELEMENTS.filter(e => !e.converted && !e.unfound && !e.none).map(e => e.id); }
 // an element's word in a follower's name ("FIRE" of "FIRE BRAWLER"; BLOOM's id is "blossom"); NO ELEMENT's is none: such a follower is named by its role alone
 function elementWord(id) { const e = ELEMENTS.find(x => x.id === id); return e ? (e.none ? "" : e.label) : String(id || "").toUpperCase(); }

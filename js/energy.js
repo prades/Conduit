@@ -43,8 +43,8 @@ function energySacrificeOn() { return ENERGY.sacrifice === true; }
 
 // what its energy row shows (the roster draws it again when this changes: js/commandcenter.js _ccSideSigNow)
 function energySig(f) { return energyFor(f) ? energySlots(f).join() + "/" + energyHeld().map(el => el + energyCount(el)).join() : ""; }
-// an element an energy card can be of: a real one (not "none")
-function energyElementOk(el) { return typeof el === "string" && el !== ENERGY_NONE && typeof ELEMENTS !== "undefined" && ELEMENTS.some(e => e.id === el && !e.none); }   // (WATER, `unfound`, has its card since stage 4, docs/WATER-LINE.md: it can be held, slotted and saved, but none is dealt: energyPackRoll's pool is elementsFound, which leaves it out, till stage 5 gives a way to get it)
+// an element an energy card can be of: a real one (not "none") whose card is made (not `nocard`: GROUND's comes at its stage 4, docs/GROUND-LINE.md §5; js/config.js)
+function energyElementOk(el) { return typeof el === "string" && el !== ENERGY_NONE && typeof ELEMENTS !== "undefined" && ELEMENTS.some(e => e.id === el && !e.none && !e.nocard); }   // (WATER, `unfound`, has its card since stage 4, docs/WATER-LINE.md: it can be held, slotted and saved, but none is dealt: energyPackRoll's pool is elementsFound, which leaves it out, till stage 5 gives a way to get it)
 // NEUTRAL ENERGY (the owner, 2026-12-07; docs/INSTINCT-BATTLES.md §9.31): a card of NO ELEMENT ("none", called NEUTRAL). It can be held, put in a deck and dealt, and pays any cost but an element's
 // own card (the cost-3 rule); it never evolves a follower, never goes in a slot, and is no element's for anything else (energyElementOk stays false for it). A follower with no element has it as
 // its own in a battle (js/cardbattle.js: kept on it, the +10%). A new game starts with ENERGY_NEUTRAL.start of them, a saved game gets them once (energyNeutralStart); no pack or shop sells one.

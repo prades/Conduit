@@ -122,7 +122,7 @@ function measure(w, h) {
 
     group('THE TEXTURES: one for each element and each class, drawn the same on every load');
     await check('every element of the game has a texture, and every class (a follower\'s role) has one: brawler impact cracks, mage facets, technician circuit traces', () => {
-        same(J('CARD_ART_ELEMENTS.slice().sort().join()'), J('ELEMENTS.filter(e => !e.none).map(e => e.id).sort().join()'), 'the elements (NO ELEMENT has no texture: no element, no colour, build 2026-11-09s; WATER\'s since stage 4, docs/WATER-LINE.md)');
+        same(J('CARD_ART_ELEMENTS.slice().sort().join()'), J('ELEMENTS.filter(e => !e.none && !e.nocard).map(e => e.id).sort().join()'), 'the elements (NO ELEMENT has no texture: no element, no colour, build 2026-11-09s; WATER\'s since stage 4, docs/WATER-LINE.md; GROUND\'s comes with its cards, `nocard` till then: docs/GROUND-LINE.md §5 stage 4)');
         same(J('CARD_ART_CLASSES.join()'), 'brawler,mage,technician', 'the classes');
         for (const k of J('CARD_ART_ELEMENTS.concat(CARD_ART_CLASSES)')) ok(J(`cardArtTexture(${JSON.stringify(k)}).length`) > 300, k + ' has no drawing');
         same(J('[cardArtClassOfRole("brawler"), cardArtClassOfRole("sniper"), cardArtClassOfRole("camper"), cardArtClassOfRole("hybrid"), cardArtClassOfRole("boss")].join()'), 'brawler,mage,technician,brawler,', 'a role\'s class (sniper is the MAGE, camper the TECHNICIAN, a hybrid a brawler)');

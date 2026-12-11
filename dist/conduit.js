@@ -11,6 +11,7 @@ const ELEMENTS = [
     { id: "toxic", label: "TOXIC", color: "#66ff66" },
     { id: "blossom", label: "BLOOM", color: "#ff7ab8", converted: true },
     { id: "water", label: "WATER", color: "#2f8cff", unfound: true },
+    { id: "ground", label: "GROUND", color: "#b9925e", unfound: true, nocard: true },
     { id: "none", label: "NEUTRAL", color: "#b4bcc8", none: true }
 ];
 function elementsFound() { return ELEMENTS.filter(e => !e.converted && !e.unfound && !e.none).map(e => e.id); }
@@ -557,6 +558,11 @@ const ICONS = {
         <path d="M2 17.2 Q4.5 15 7 17.2 T12 17.2 T17 17.2 T22 17.2" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/>
         <path d="M2 21.4 Q4.5 19.2 7 21.4 T12 21.4 T17 21.4 T22 21.4" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
         <path d="M6 9.6 Q8.4 6.4 12 6" fill="none" stroke="#fff" stroke-width="1.2" opacity="0.8"/>`,
+    ground: c => `
+        <path d="M2 19.5 Q3.2 11.2 8.4 8.6 Q12.2 6.8 15.8 8.8 Q20.8 11.6 22 19.5 Z" fill="${c}"/>
+        <path d="M11.6 7.9 L12.9 11.2 L10.9 13.4 L12.6 16 L11.4 19.5" fill="none" stroke="#1b1612" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" opacity="0.75"/>
+        <path d="M10.9 13.4 L7.4 15.2 M12.6 16 L16.6 14.4 L18.4 16.2" fill="none" stroke="#1b1612" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.6"/>
+        <path d="M2 21.6 H22" stroke="${c}" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>`,
     crystal: c => `
         <path d="M12 1.6 L18.4 8.4 L12 22.4 L5.6 8.4 Z" fill="${c}"/>
         <path d="M12 1.6 L12 22.4 L5.6 8.4 Z" fill="#fff" opacity="0.25"/>
@@ -597,7 +603,7 @@ const ICONS = {
         <circle cx="13.2" cy="4.2" r="3.6" fill="none" stroke="${c}" stroke-width="1" opacity="0.6"/>`,
 };
 const ICON_IDS = Object.keys(ICONS);
-const ELEMENT_ICON = { fire: "fire", electric: "electric", ice: "ice", flux: "flux", core: "core", toxic: "toxic", blossom: "bloom", water: "water" };
+const ELEMENT_ICON = { fire: "fire", electric: "electric", ice: "ice", flux: "flux", core: "core", toxic: "toxic", blossom: "bloom", water: "water", ground: "ground" };
 function iconSVG(id, colour, size, title) {
     const f = ICONS[id];
     if (!f)
@@ -14068,7 +14074,7 @@ let energyStock = {};
 ENERGY.sacrifice = typeof ENGINE_PLAN !== "undefined" && !!ENGINE_PLAN && ENGINE_PLAN.instinct === true;
 function energySacrificeOn() { return ENERGY.sacrifice === true; }
 function energySig(f) { return energyFor(f) ? energySlots(f).join() + "/" + energyHeld().map(el => el + energyCount(el)).join() : ""; }
-function energyElementOk(el) { return typeof el === "string" && el !== ENERGY_NONE && typeof ELEMENTS !== "undefined" && ELEMENTS.some(e => e.id === el && !e.none); }
+function energyElementOk(el) { return typeof el === "string" && el !== ENERGY_NONE && typeof ELEMENTS !== "undefined" && ELEMENTS.some(e => e.id === el && !e.none && !e.nocard); }
 const ENERGY_NEUTRAL = { start: 10 };
 let energyNeutralGiven = false;
 function energyCardOk(el) { return energyElementOk(el) || el === ENERGY_NONE; }
@@ -20493,6 +20499,14 @@ function infoEntries() {
                 "Its status is SOAKED: for " + sec(S.frames) + " the electric, toxic and ice parts of a hit on a soaked unit, and its poison, do ×" + S.extra + "; in a card battle it has a " + Math.round(S.turnChance * 100) + "% chance each turn to lose that turn.",
                 "No follower, egg, creature or energy card is " + L + " yet: its forms are not in the game."], wheelRows(el.id)
                 .concat([["SOAKED", "electric · toxic · ice ×" + S.extra + " · " + Math.round(S.turnChance * 100) + "% lose a turn · " + sec(S.frames), el.color], ["FOUND", "not yet", UI_GOLD]]));
+            return;
+        }
+        if (el.id === "ground") {
+            const L = el.label.toUpperCase(), b = beats(el.id), w = beatenBy(el.id), S = typeof PRIMARY_STATUS_FX !== "undefined" && PRIMARY_STATUS_FX.slow ? PRIMARY_STATUS_FX.slow : { frames: 120, factor: 0.6 };
+            const chance = typeof PRIMARY_STATUS_CHANCE === "number" ? Math.round(PRIMARY_STATUS_CHANCE * 100) + "%" : "25%";
+            add("el_" + el.id, "elements", L, el.color, "Beats " + elNames(b).toLowerCase() + ", weak to " + elNames(w).toLowerCase(), ["A " + L + " follower hits " + elNames(b) + " for ×" + mult(el.id, b[0]) + " and " + elNames(w) + " for ×" + mult(el.id, w[0]) + "; " + elNames(b) + " hit it for ×" + mult(b[0], el.id) + ", and " + elNames(w) + " for ×" + mult(w[0], el.id) + ".",
+                "Its status is SLOWED: the everyday hits of its forms slow the target on " + chance + " of hits, to ×" + S.factor + " of its speed for " + sec(S.frames) + ".",
+                "No follower, egg or energy card is " + L + " yet: its forms are not in the game."], wheelRows(el.id).concat([["SLOWED", chance + " of hits · ×" + S.factor + " speed · " + sec(S.frames), el.color], ["FOUND", "not yet", UI_GOLD]]));
             return;
         }
         if (el.id === "blossom") {
@@ -58788,7 +58802,7 @@ function testChamberTile(F, p) {
 }
 function _tcF() { return typeof _fp !== "undefined" && _fp && _fp.F ? _fp.F : null; }
 function _tcElementOk(el) { return typeof energyElementOk === "function" ? energyElementOk(el) : typeof el === "string" && !!el && el !== "none"; }
-function _tcUnfound(el) { return typeof ELEMENTS !== "undefined" && ELEMENTS.some(e => e.id === el && e.unfound && !e.none); }
+function _tcUnfound(el) { return typeof ELEMENTS !== "undefined" && ELEMENTS.some(e => e.id === el && e.unfound && !e.none) && typeof EVOLUTIONS !== "undefined" && Object.keys(EVOLUTIONS).some(k => EVOLUTIONS[k].element === el && !EVOLUTIONS[k].legacy && !EVOLUTIONS[k].aside); }
 function _tcSquadElementOk(el) { return _tcElementOk(el) || _tcUnfound(el); }
 function _tcLevel(v, dflt) { const cap = typeof LEVEL_CAP !== "undefined" ? LEVEL_CAP : 100, n = Math.round(Number(v)); return Number.isFinite(n) && v !== null && v !== "" ? Math.max(1, Math.min(cap, n)) : dflt; }
 function testChamberFollowerLevel() { return typeof TUT !== "undefined" && Number.isFinite(TUT.followerLevel) ? TUT.followerLevel : typeof LEVEL_START !== "undefined" ? LEVEL_START : 5; }

@@ -59,7 +59,8 @@ function _tcF() { return typeof _fp !== "undefined" && _fp && _fp.F ? _fp.F : nu
 function _tcElementOk(el) { return typeof energyElementOk === "function" ? energyElementOk(el) : typeof el === "string" && !!el && el !== "none"; }
 // AN ELEMENT NOT FOUND YET (WATER: js/config.js `unfound`; docs/WATER-LINE.md stage 2): no player can have it, but the squad maker makes its forms here, so they can be seen and tried in a fight. Only
 // EVOLVED (it has no egg yet), its energy slots filled with its own element's cards (js/energy.js energySlots lets a test chamber follower hold them; there are none in your stock).
-function _tcUnfound(el) { return typeof ELEMENTS !== "undefined" && ELEMENTS.some(e => e.id === el && e.unfound && !e.none); }
+// Only an element that has a form: one on the list with none yet (GROUND at its stage 1, docs/GROUND-LINE.md §5) is not offered.
+function _tcUnfound(el) { return typeof ELEMENTS !== "undefined" && ELEMENTS.some(e => e.id === el && e.unfound && !e.none) && typeof EVOLUTIONS !== "undefined" && Object.keys(EVOLUTIONS).some(k => EVOLUTIONS[k].element === el && !EVOLUTIONS[k].legacy && !EVOLUTIONS[k].aside); }
 function _tcSquadElementOk(el) { return _tcElementOk(el) || _tcUnfound(el); }
 function _tcLevel(v, dflt) { const cap = typeof LEVEL_CAP !== "undefined" ? LEVEL_CAP : 100, n = Math.round(Number(v)); return Number.isFinite(n) && v !== null && v !== "" ? Math.max(1, Math.min(cap, n)) : dflt; }
 // the level asked for when none is: the tutorial's follower level
