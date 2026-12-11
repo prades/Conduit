@@ -125,10 +125,13 @@ The first version of this file listed fifteen choices I had made that the briefs
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
 ## The Technicians' Secondaries and the block rule (2026-12-11; `TECHNICIAN-SECONDARIES.md`)
-- **The new class of block cards** (the owner: "We need a new class of block cards"): what answers an elemental or earthquake attack, which nothing can block any more. To draft for the owner.
-- **The real-time fights:** today's Secondaries or the new ones there? (the agent's reading: card battles only).
-- **ION ORB's "+1 speed"** in a card battle, and whom its basic hit's electric energy goes to.
-- **The details** the page left open: TOXIC THREAD's trail and its poison's turns; GLACIER WALL losing its health; BLADE ROLL's goo (how it is picked up, how long it stays, the shields' numbers, the agent's 30 and 10).
+- *Built in `2026-11-17jq` with the agent's readings below (`TECHNICIAN-SECONDARIES.md` §7); each is the owner's to confirm or change.*
+- **The new class of block cards** (the owner: "We need a new class of block cards"): what answers an elemental or earthquake attack, which nothing can block now (the rule is in: "Rule now"). To draft for the owner.
+- **The owner's words on the attack types** ("Earth must be slow and wide low damage no blocks elemental is acute and long distance should be mild"): what they change in numbers. Nothing changed yet.
+- **The real-time fights:** today's Secondaries or the new ones there? (built: card battles only). The INFO screen and the catalog still name today's.
+- **ION ORB's "+1 speed"** in a card battle (built: a hex more on a MOVE that round), and whom its basic hit's electric energy goes to (built: the Manta Ray).
+- **The details** the page left open (built as the agent read them): TOXIC THREAD's trail on the blob's path, its poison 2 turns; GLACIER WALL losing health to an enemy that cannot walk past and stands beside it; BLADE ROLL's goo picked up by stepping or standing on it, 2 turns, shields 30 and 10, gone with the battle; a rooted enemy not pushed either.
+- **SHELL GUARD and SHIELD WALL under the block rule** (built: not blocks, unchanged); **ELEMENTAL BLOCK** (built: held to the rule).
 
 ## The healing bay (2026-12-11, build `2026-11-17jo`; `COMBAT.md` §10b, `FACILITY.md`)
 - **How fast it heals:** a tenth of a follower's max a second (empty to whole in ten seconds) is the agent's stand-in.
