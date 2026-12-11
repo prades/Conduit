@@ -6,6 +6,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
 let failures = 0;
@@ -19,7 +20,7 @@ const CB = rd('tests/cardbattle.js');
 function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw new Error('tests/cardbattle.js: no helper block starting ' + start); const j = CB.indexOf("`);", i); return CB.slice(i + 5, j); }
 
 (async () => {
-    const context = vm.createContext(makeBrowserSandbox({}));
+    const context = vm.createContext(makeBrowserSandbox({})); vm.runInContext(FOE, context);   // (the tests' enemy, a robot's form: tests/testfoe.js)
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context);

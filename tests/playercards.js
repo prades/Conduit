@@ -16,6 +16,7 @@ const path = require('path');
 const os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
@@ -32,21 +33,21 @@ const SIX = [['incendiary_gunner', 'INCENDIARY GUNNER', 'fire'], ['blight_shoote
 async function boot(search, store) {
     const sb = makeBrowserSandbox(store || {}); sb.location.search = (search || '') + ((search || '') ? '&' : '?') + 'oldsewers';   /* (THE OLD SEWERS' purification gates these checks: since 2026-12-07 what it opened is open from the start, tests/underground.js; the gate is held here with the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */
     const context = vm.createContext(sb);
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) { /* the page's own boot check says */ } }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) { /* the page's own boot check says */ } } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run(`facilityBlackoutSet(false); gameState.running = true; alertActive = false; globalThis.__sentries = _fp.items.filter(i => i.fp === 'prop' && i.kind === 'sentry'); _fp.items = _fp.items.filter(i => !(i.fp === 'prop' && i.kind === 'sentry'));   // (no sentries: they would shoot the creatures; FORGEMASTER's check puts one back)
         if (typeof facilitySpawnTick === 'function') facilitySpawnTick = () => {};
         // staged in the lower half of the Crystal Chamber, as tests/technomancer.js: open floor all round
         globalThis.__home = () => { player.x = player.targetX = player.visualX = crystal.x - 2; player.y = player.targetY = player.visualY = crystal.y + 5; player.fpPath = null; player.attackCooldown = 0; health = PLAYER_HITS; player.invuln = 0; };
-        globalThis.__clear = () => { actors = actors.filter(a => !(a instanceof Predator) && !a.isClone && !a.isNeutralRecruit); for (const f of followers) { f.x = crystal.x - 30; f.y = crystal.y; f.stance = 'hold'; f.job = { type: 'move', target: { x: f.x, y: f.y } }; }
+        globalThis.__clear = () => { actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isNeutralRecruit); for (const f of followers) { f.x = crystal.x - 30; f.y = crystal.y; f.stance = 'hold'; f.job = { type: 'move', target: { x: f.x, y: f.y } }; }
             respawnQueue.length = 0; floatingTexts.length = 0; followerProjectiles.length = 0; elementEffects.length = 0; _tc.fx.length = 0; mutatorReset(); playerAttackMode = false; gunHold = null; playerLockTarget = null; __home(); };
         globalThis.__class = id => { invReset(); playerClassKey = null; classPerks = new Set(); weaponReset(); if (id) classSet(id); };
         // a Gunslinger, the selector on ICE (so a round's element is seen to be the role's), and these roles found for the run, the first worn: __gs0 before the Armory's weapon locker (no weapon in hand), __gs with
         // the locker's perk and its MACHINE GUN in hand (the one gun there is: js/weapons.js)
         globalThis.__gs0 = (...ids) => { __clear(); __class('gunslinger'); equipReset(); for (const id of ids) equipFound.push(id); if (ids[0]) equipPlayerPut(0, ids[0]); playerAmmo = 99; player.selectedElement = 'ice'; return equipPlayer.slice(); };
         globalThis.__gs = (...ids) => { const slots = __gs0(...ids); classGrant('machinegun'); weaponEquip('machinegun'); return slots; };
-        globalThis.__creature = (sp, cl, dx, dy) => { const p = spawnCreature({ species: sp, className: cl, level: 3, x: player.x + dx, y: player.y + dy, state: 'hunt' }); p.provoked = true; p.element = null; p.spawnProtection = 0; p.update = () => {}; p.health = p.maxHealth = 1e6; return p; };
+        globalThis.__creature = (sp, cl, dx, dy) => { const p = __foe(player.x + dx, player.y + dy, { level: 3, exact: true }); p.provoked = true; p.element = null; p.spawnProtection = 0; p.update = () => {}; p.health = p.maxHealth = 1e6; return p; };
         globalThis.__dummy = (dx, dy) => __creature('ant', 'scout', dx, dy);
         globalThis.__frames = n => { for (let i = 0; i < n; i++) render(); };
         // fire at a creature and step the game until the round has landed (the round flies at 0.18 tiles a frame): the health it took, the round (its element and damage), and the frames it flew
@@ -76,7 +77,7 @@ function findChromium() {
     for (const p of ['/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome']) if (fs.existsSync(p)) return p;
     return null;
 }
-const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(async function(){
+const SCRIPT = `<script>${FOE}</script><script>window.addEventListener('load', function(){ setTimeout(async function(){
   var out = {}, wait = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }, $ = function(s){ return document.querySelector(s); }, $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
   var click = function(el){ if (el) el.dispatchEvent(new MouseEvent('click', { bubbles: true })); if (el && el.closest && el.closest('#squadBar') && document.querySelector('#squadBar .sb-slot.peek')) el.dispatchEvent(new MouseEvent('click', { bubbles: true })); };   // (a card on the strip: the first tap lights it, the second opens it since build 2026-11-13j; this taps through)
   try {
@@ -144,7 +145,7 @@ function page(w, h, query) {
         same(r.t[1], 'YOUR ROUNDS ARE TOXIC · EVERY HIT TO POISON: IT HITS 40% WEAKER FOR 4 SECONDS', 'BLIGHT SHOOTER');
         same(r.t[2], 'YOUR ROUNDS ARE ELECTRIC · EACH SHOT JUMPS TO ONE MORE ENEMY WITHIN 2.6 TILES FOR 60%', 'ARC SLINGER');
         same(r.t[3], 'YOUR ROUNDS ARE ICE · EVERY HIT TO SLOW BY 25% FOR 2 SECONDS · A HIT ON AN ENEMY ALREADY SLOWED FREEZES IT FOR 1.25 SECONDS, ONCE IN 5 SECONDS · YOUR GUN FIRES 20% SLOWER', 'CRYO MARKSMAN');
-        same(r.t[4], 'YOUR ROUNDS ARE FLUX · EVERY HIT PULLS THE TARGET TOWARD YOU (NOT A BEETLE OR A BOSS)', 'RIFT RUNNER');
+        same(r.t[4], 'YOUR ROUNDS ARE FLUX · EVERY HIT PULLS THE TARGET TOWARD YOU (NOT A BOSS)', 'RIFT RUNNER');
         same(r.t[5], 'YOUR ROUNDS ARE CORE · EVERY HIT TO KNOCK THE TARGET BACK', 'BREACH GUNNER');
         same(r.k.join('|'), 'PLAYER · GAMBLER · FIRE|PLAYER · GAMBLER · TOXIC|PLAYER · GAMBLER · ELECTRIC|PLAYER · GAMBLER · ICE|PLAYER · GAMBLER · FLUX|PLAYER · GAMBLER · CORE', 'the kind lines'); same(r.test, 'PLAYER', 'a test card');
         same(r.p1.join('|'), ['15% PER HIT TO BURN: 3 DAMAGE A SECOND FOR 3 SECONDS', '15% PER HIT TO POISON: IT HITS 40% WEAKER FOR 4 SECONDS', '10% PER HIT TO GLITCH: ITS WIND-UPS FAIL FOR 0.5 SECONDS', '20% PER HIT TO SLOW BY 25% FOR 2 SECONDS',
@@ -315,7 +316,7 @@ function page(w, h, query) {
         same(r.own.join('|'), '|false|false|0|0|0', 'the Technomancer\'s own shot at a creature a tile away (no weapon in hand; nothing armed, fired, flown, spent or lost)');
     });
     await check('FORGEMASTER: the sentries\' rounds BURN (a sentry fires, its round lands: 3 a second for 3 s); your repairs take half the time (a sentry 600 → 300 frames; no relay is repaired since build 2026-11-07qq); with no role, as before', () => {
-        const r = J(`(function(){ const o = {}; const shoot = role => { __tm(role); const it = __sentries[0]; _fp.items.push(it); it.cd = 0; it.broken = false; it.hp = it.maxHp || 500; const e = __creature('ant', 'scout', 0, 0); const dd = [[-3, 0], [3, 0], [0, 3], [0, -3], [2, 2], [-2, 2], [2, -2], [-2, -2]].find(d => facilityStandOk(it.x + d[0], it.y + d[1]) && facilityShotClear(it.x, it.y, it.x + d[0], it.y + d[1])); e.x = it.x + dd[0]; e.y = it.y + dd[1]; e.team = 'red';   // (where it has a clear shot: a turret fires only so, since build 2026-11-06h)
+        const r = J(`(function(){ const o = {}; const shoot = role => { __tm(role); const it = __sentries[0]; _fp.items.push(it); it.cd = 0; it.broken = false; it.hp = it.maxHp || 500; const e = { x: 0, y: 0, team: 'red', dead: false, health: 1e6, maxHealth: 1e6, moveSpeed: 0, update: () => {} }; actors.push(e); const dd = [[-3, 0], [3, 0], [0, 3], [0, -3], [2, 2], [-2, 2], [2, -2], [-2, -2]].find(d => facilityStandOk(it.x + d[0], it.y + d[1]) && facilityShotClear(it.x, it.y, it.x + d[0], it.y + d[1])); e.x = it.x + dd[0]; e.y = it.y + dd[1]; e.team = 'red';   // (where it has a clear shot: a turret fires only so, since build 2026-11-06h)
                 const n0 = followerProjectiles.length; facilitySentryTick(); const p = followerProjectiles[n0] || null; let k = 0; while (p && followerProjectiles.indexOf(p) >= 0 && k < 90) { render(); k++; }
                 const res = [!!p, !!(p && p.onHit), e.burning || 0]; _fp.items = _fp.items.filter(x => x !== it); e.dead = true; actors = actors.filter(x => x !== e); return res; };
             o.with = shoot('forgemaster'); o.without = shoot(null);
@@ -364,41 +365,17 @@ function page(w, h, query) {
 
     group('THE MUTATOR\'S SIX (Part 1c, build 2026-11-02j)');
     const MUT = [['ash_surgeon', 'ASH SURGEON', 'fire'], ['plague_doctor', 'PLAGUE DOCTOR', 'toxic'], ['spark_geneticist', 'SPARK GENETICIST', 'electric'], ['cryo_geneticist', 'CRYO GENETICIST', 'ice'], ['splicer', 'SPLICER', 'flux'], ['core_shaper', 'CORE SHAPER', 'core']];
-    await check('six PLAYER cards for the Mutator, one per element, PROTOTYPE and Series 2\'s; their numbers are the game\'s own (CORE SHAPER\'s +50% health is two ranks of ARMOR PLATING; its 20% slower is new, approved); their words made from them, naming the clone\'s bites (the lash went in build 2026-11-17at; SPLICER\'s begin with its kit)', () => {
+    await check('six PLAYER cards for the Mutator, one per element, PROTOTYPE and Series 2\'s; their words made from their numbers (what they gave the clone went with it, 2026-12-11: SPARK GENETICIST, SPLICER and CORE SHAPER have nothing left and say NOTHING FOR NOW; what they give now is open, docs/OPEN-QUESTIONS.md)', () => {
         const r = J(`({ rows: EQUIP_PLAYER_CARDS.slice(12, 18).map(row => { const c = EQUIP_CARDS[row[0]]; return [c.id, c.name, c.kind, c.match, c.kit.el, c.rarity, c.pack].join(); }), texts: EQUIP_PLAYER_CARDS.slice(12, 18).map(row => EQUIP_CARDS[row[0]].text),
-            tank: EQUIP_CARDS.core_shaper.kit.tank, armor: CLONE_UPGRADES.armor.stat.health.mul, kinds: EQUIP_PLAYER_CARDS.slice(12, 18).map(row => equipKindLabel(EQUIP_CARDS[row[0]])) })`);
+            kinds: EQUIP_PLAYER_CARDS.slice(12, 18).map(row => equipKindLabel(EQUIP_CARDS[row[0]])) })`);
         same(r.rows.length, 6, 'the roles'); MUT.forEach(([id, name, el], i) => same(r.rows[i], [id, name, 'player', 'mutator', el, 'prototype', 'series2'].join(), name));
-        same(r.tank.health, r.armor * 2, 'CORE SHAPER\'s health against two ranks of ARMOR'); same(r.tank.slower, 0.2, 'its pace');
-        same(r.texts[0], "YOUR CLONE'S BITES ARE FIRE · ENEMIES IN YOUR SERUM'S POOL, ON EVERY HEAL BEAT, TO BURN: 3 DAMAGE A SECOND FOR 3 SECONDS", 'ASH SURGEON');
-        same(r.texts[1], "YOUR CLONE'S BITES ARE TOXIC · EVERY BITE OF YOUR CLONE TO POISON: IT HITS 40% WEAKER FOR 4 SECONDS · ENEMIES IN YOUR SERUM'S POOL, ON EVERY HEAL BEAT, TO POISON: IT HITS 40% WEAKER FOR 4 SECONDS", 'PLAGUE DOCTOR');
-        same(r.texts[2], "YOUR CLONE'S BITES ARE ELECTRIC · EVERY BITE OF YOUR CLONE TO GLITCH: ITS WIND-UPS FAIL FOR 0.5 SECONDS", 'SPARK GENETICIST');
-        same(r.texts[3], "YOUR CLONE'S BITES ARE ICE · A FALLEN FOLLOWER COMES BACK AT NO COST TO THE CRYSTAL · IF YOUR CLONE FALLS, IT IS PRESERVED AT ONCE (NO ICE MAGE), ITS UPGRADES KEPT", 'CRYO GENETICIST');
-        same(r.texts[4], "YOUR CLONE'S BITES TAKE THE ELEMENT OF THE LAST ENEMY IT KILLED, AND THAT ELEMENT'S STATUS, UNTIL ITS NEXT KILL", 'SPLICER');
-        same(r.texts[5], "YOUR CLONE'S BITES ARE CORE · EVERY BITE OF YOUR CLONE TO KNOCK THE TARGET BACK · YOUR CLONE HAS 50% MORE HEALTH AND MOVES 20% SLOWER", 'CORE SHAPER');
+        same(r.texts[0], "ENEMIES IN YOUR SERUM'S POOL, ON EVERY HEAL BEAT, TO BURN: 3 DAMAGE A SECOND FOR 3 SECONDS", 'ASH SURGEON');
+        same(r.texts[1], "ENEMIES IN YOUR SERUM'S POOL, ON EVERY HEAL BEAT, TO POISON: IT HITS 40% WEAKER FOR 4 SECONDS", 'PLAGUE DOCTOR');
+        same(r.texts[2], "NOTHING FOR NOW", 'SPARK GENETICIST');
+        same(r.texts[3], "A FALLEN FOLLOWER COMES BACK AT NO COST TO THE CRYSTAL", 'CRYO GENETICIST');
+        same(r.texts[4], "NOTHING FOR NOW", 'SPLICER');
+        same(r.texts[5], "NOTHING FOR NOW", 'CORE SHAPER');
         same(r.kinds.join('|'), 'PLAYER · MUTATOR · FIRE|PLAYER · MUTATOR · TOXIC|PLAYER · MUTATOR · ELECTRIC|PLAYER · MUTATOR · ICE|PLAYER · MUTATOR · FLUX|PLAYER · MUTATOR · CORE', 'the kind lines');
-    });
-    await check('rule 2 for the Mutator, whose lash went in build 2026-11-17at: with ASH SURGEON the clone\'s bite is fire, for the triangle only: ×1.3 on a flux creature, and on a creature with no element the same as without a role; the bite stays Piercing, all physical; with no role, or from a clone not the Mutator\'s own, as before (no element); the Mutator itself strikes nothing (no weapon in hand)', () => {
-        const r = J(`(function(){ const o = {}; const bite = (role, flux) => { __mx(role); const c = __mclone(), e = __byClone(c); if (flux) e.element = 'ice'; const h = e.health; c.bite(e); const d = h - e.health; e.dead = true; actors = actors.filter(x => x !== e); return d; };
-            o.bite = [bite(null, true), bite('ash_surgeon', true), bite(null, false), bite('ash_surgeon', false)];
-            __mx('ash_surgeon'); const c = __mclone(), h = dmgBiteHit(c); o.hit = [h.type, h.element, h.player, dmgAbilityHit(c) === DMG_HIT_CLONE]; o.notMine = dmgBiteHit({ isClone: true }) === DMG_HIT_CLONE;
-            __mx(); const c0 = __mclone(); o.none = dmgBiteHit(c0) === DMG_HIT_CLONE;
-            __mx('ash_surgeon'); const e = __dummy(1, 0), a0 = playerAmmo = 99, p0 = followerProjectiles.length; setPlayerAttackMode(true, true); const s = __shoot(e); o.own = [playerWeapon, playerAttackMode, s.fired, followerProjectiles.length - p0, a0 - playerAmmo, s.lost]; return o; })()`);
-        same(r.hit.join(), 'piercing,fire,true,true', 'the bite\'s hit, the clone\'s special (no element)'); same(r.none, true, 'the bite with no role'); same(r.notMine, true, 'a clone that is not the Mutator\'s own');
-        ok(r.bite[0] > 0, 'a bite took nothing: ' + JSON.stringify(r)); near(r.bite[1] / r.bite[0], 1.75, 1e-6, 'the bite on a flux creature'); near(r.bite[3], r.bite[2], 1e-6, 'the bite on a creature with no element');
-        same(r.own.join('|'), '|false|false|0|0|0', 'the Mutator\'s own strike at a creature a tile away (no weapon in hand; nothing armed, fired, flown, spent or lost)');
-    });
-    await check('the clone\'s bites: PLAGUE DOCTOR\'s WEAKEN (40% for 4 s), SPARK GENETICIST\'s GLITCH (0.5 s), CORE SHAPER\'s KNOCK the creature BACK, away from the clone (0.22); ASH SURGEON\'s and CRYO GENETICIST\'s set nothing (their element only); no role, nothing; a bite that kills sets nothing', () => {
-        const r = J(`(function(){ const o = {}; const bite = role => { __mx(role); const c = __mclone(), e = __byClone(c), h = e.health; c.bite(e); const away = (e.kbVX || 0) * (e.x - c.x) + (e.kbVY || 0) * (e.y - c.y) > 0;
-                return [h - e.health > 0, e.toxicWeakened || 0, e.glitched || 0, Math.round(Math.hypot(e.kbVX || 0, e.kbVY || 0) * 1000) / 1000, away, e.burning || 0, e.slowed || 0].join(); };
-            for (const role of [null, 'plague_doctor', 'spark_geneticist', 'core_shaper', 'ash_surgeon', 'cryo_geneticist']) o[role || 'none'] = bite(role);
-            __mx('plague_doctor'); const c = __mclone(), k = __byClone(c); k.health = 1; c.bite(k); o.kill = [k.dead === true, k.toxicWeakened || 0].join(); return o; })()`);
-        same(r.none, 'true,0,0,0,false,0,0', 'no role'); same(r.plague_doctor, 'true,240,0,0,false,0,0', 'PLAGUE DOCTOR'); same(r.spark_geneticist, 'true,0,30,0,false,0,0', 'SPARK GENETICIST');
-        same(r.core_shaper, 'true,0,0,0.22,true,0,0', 'CORE SHAPER'); same(r.ash_surgeon, 'true,0,0,0,false,0,0', 'ASH SURGEON'); same(r.cryo_geneticist, 'true,0,0,0,false,0,0', 'CRYO GENETICIST'); same(r.kill, 'true,0', 'a killing bite');
-    });
-    await check('in the real game loop: the clone, left to fight a creature by itself, bites it, and with PLAGUE DOCTOR the creature it bit is WEAKENED; its POUNCE\'s bite as it lands is a bite too', () => {
-        const r = J(`(function(){ __mx('plague_doctor'); const c = __mclone(), e = __dummy(2.1, 0); let k = 0; const h = e.health; for (; k < 300 && h - e.health < 1; k++) render(); const o = { frames: k, bit: h - e.health > 0, weak: e.toxicWeakened || 0 };
-            __mx('plague_doctor'); const p = __mclone(), t = __dummy(5, 0); p.pounce = { phase: 'air', t: MUTATOR.pounce.air - 1, fx: p.x, fy: p.y, tx: t.x - 1, ty: t.y, target: t }; const h2 = t.health; clonePounceTick(p); o.pounce = [h2 - t.health > 0, t.toxicWeakened || 0].join(); return o; })()`);
-        same(r.bit, true, 'the clone never bit (' + r.frames + ' frames)'); ok(r.weak >= 235, 'the creature it bit is not weakened: ' + r.weak); same(r.pounce, 'true,240', 'the pounce\'s bite');
     });
     await check('ASH SURGEON and PLAGUE DOCTOR: on every heal beat of the serum\'s pool (half a second) every creature in it BURNS / is WEAKENED, renewed on each beat; one 3 tiles off takes nothing (the pool is 2.6); the pool still heals your follower; with no role it only heals', () => {
         const r = J(`(function(){ const o = {}; const pool = role => { __mx(role); serumZones = []; spawnFollowerAtCrystal('fire', 'brawler'); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.x = player.x - 1; f.y = player.y; f.health = f.maxHealth * 0.5; const h0 = f.health;
@@ -417,42 +394,11 @@ function page(w, h, query) {
             o.cryo = fall('cryo_geneticist'); o.none = fall(null); _fp.tut.script.doneAt = dn; crystal.maxHealth = cm; crystal.health = ch; respawnQueue.length = 0; return o; })()`);
         same(r.cryo, 'true,false,true,true', 'with CRYO GENETICIST (back; not waiting; nothing drawn; free)'); same(r.none, 'false,true,true,false', 'with no role (it waits at the reserve; nothing drawn)');
     });
-    await check('CRYO GENETICIST: your clone, when it falls, is preserved at once with no Ice Mage: its body is a capsule with its upgrades kept, taken by walking over it; with no role its body lies as before, its upgrades lost', () => {
-        const r = J(`(function(){ const o = {}; const fall = role => { __mx(role); const c = __mclone(); c.upgrades = { armor: 2 }; cloneApplyUpgrades(c); floatingTexts.length = 0; c.health = 0; c.dead = true; render();
-                const b = cloneBodies[cloneBodies.length - 1]; return { b, info: b ? [b.frozen === true, JSON.stringify(b.upgrades)].join() : null, said: floatingTexts.map(t => t.text).join(' | ') }; };
-            const a = fall('cryo_geneticist'); o.cryo = [a.info, /PRESERVED AT ONCE, ITS 2 UPGRADES KEPT/.test(a.said), /UPGRADES ARE LOST/.test(a.said)].join('|');
-            player.x = player.targetX = player.visualX = a.b.x; player.y = player.targetY = player.visualY = a.b.y; player.fpPath = null; render(); o.taken = [specimenCarried.length, specimenCarried.length ? JSON.stringify(specimenCarried[0].upgrades) : null, cloneBodies.length].join('|');
-            specimenReset(); const n = fall(null); o.none = [n.info, /UPGRADES ARE LOST/.test(n.said)].join('|'); cloneBodies = []; return o; })()`);
-        same(r.cryo, 'true,{"armor":2}|true|false', 'with CRYO GENETICIST (a capsule, its upgrades; what is said)'); same(r.taken, '1|{"armor":2}|0', 'the capsule taken by walking over it');
-        same(r.none, 'false,{"armor":2}|true', 'with no role');
-    });
-    await check('SPLICER: the clone\'s bites take the element of the last creature it killed, with that element\'s status (a toxic ant: POISON), until its next kill; before any such kill, none; a creature with no element leaves it as it was; with another role awake a kill gives nothing', () => {
-        const r = J(`(function(){ const o = {}; __mx('splicer'); const c = __mclone(); o.before = [dmgBiteHit(c) === DMG_HIT_CLONE, playerCloneElement(c)];
-            const e0 = __byClone(c); c.bite(e0); o.before.push(e0.toxicWeakened || 0, e0.glitched || 0); o.before = o.before.join(); e0.dead = true; actors = actors.filter(x => x !== e0);
-            const t = __byClone(c); t.element = 'toxic'; t.health = 1; floatingTexts.length = 0; c.bite(t); render(); o.kill = [t.dead === true, c._pcSplice, floatingTexts.some(x => x.text === 'SPLICED: TOXIC')].join();
-            const e1 = __byClone(c); c.bite(e1); const h = dmgBiteHit(c); o.after = [h.type, h.element, h.player, e1.toxicWeakened || 0].join(); e1.dead = true; actors = actors.filter(x => x !== e1);
-            const p = __byClone(c); p.health = 1; c.bite(p); render(); o.plain = [p.dead === true, c._pcSplice].join();
-            const f = __byClone(c); f.element = 'fire'; f.health = 1; c.bite(f); render(); o.fire = c._pcSplice;
-            __mx('plague_doctor'); const c2 = __mclone(), t2 = __byClone(c2); t2.element = 'toxic'; t2.health = 1; c2.bite(t2); render(); o.other = [t2.dead === true, c2._pcSplice || null].join(); return o; })()`);
-        same(r.before, 'true,,0,0', 'before any kill (no element, nothing set)');
-        same(r.kill, 'true,toxic,true', 'a toxic ant killed'); same(r.after, 'piercing,toxic,true,240', 'its next bite: toxic, and the weakness');
-        same(r.plain, 'true,toxic', 'a creature with no element killed'); same(r.fire, 'fire', 'the next kill with an element'); same(r.other, 'true,', 'a kill with PLAGUE DOCTOR awake');
-    });
-    await check('CORE SHAPER: the clone has 50% more health (added as two more ranks of ARMOR: with two bought, ×1.5 becomes ×2), its share of health kept (wearing it heals nothing), and moves 20% slower (a slow on it still slows it); taken off, both as before', () => {
-        const r = J(`(function(){ const o = {}; __mx(); equipFound.push('core_shaper'); const c = __mclone(); equipTick(true); const base = c.maxHealth, sp = c.baseMoveSpeed; c.health = base / 2; c.state = 'hunt';
-            equipPlayerPut(0, 'core_shaper'); equipTick(true); tickSlowSpeed(c); o.on = [c.maxHealth / base, c.health / c.maxHealth, c.moveSpeed / sp, c.paceMult];
-            applySlow(c, 60, 0.75); tickSlowSpeed(c); o.slowed = c.moveSpeed / sp; c.slowed = 0; tickSlowSpeed(c);
-            equipPlayerPut(0, null); equipTick(true); tickSlowSpeed(c); o.off = [c.maxHealth === base, c.health / c.maxHealth, c.moveSpeed / sp, c.paceMult === undefined];
-            c.upgrades = { armor: 2 }; cloneApplyUpgrades(c); const a2 = c.maxHealth; equipPlayerPut(0, 'core_shaper'); equipTick(true); o.armor = [a2 / base, c.maxHealth / base]; return o; })()`);
-        near(r.on[0], 1.5, 0.02, 'its health worn'); near(r.on[1], 0.5, 1e-9, 'its share of health worn'); near(r.on[2], 0.8, 1e-9, 'its pace worn'); same(r.on[3], 0.8, 'its pace');
-        near(r.slowed, 0.6, 1e-9, 'slowed by 25% on top'); same(r.off[0], true, 'its health taken off'); near(r.off[1], 0.5, 1e-9, 'its share taken off'); near(r.off[2], 1, 1e-9, 'its pace taken off'); same(r.off[3], true, 'no pace left on it');
-        near(r.armor[0], 1.5, 0.02, 'two ranks of ARMOR'); near(r.armor[1], 2, 0.02, 'two ranks of ARMOR and CORE SHAPER');
-    });
-    await check('a Mutator role asleep (you are another class) does nothing: the pool sets nothing, a follower\'s return is paid, a fallen clone is not preserved', () => {
+    await check('a Mutator role asleep (you are another class) does nothing: the pool sets nothing, a follower\'s return is paid', () => {
         const r = J(`(function(){ __mx('plague_doctor'); classSet('gunslinger'); equipTick(true); serumZones = []; const a = __dummy(1, 0); serumSplash(player.x, player.y); serumTick();
-            const o = [equipPlayer.join(), equipPlayerAwake('plague_doctor'), playerMutRole(), a.toxicWeakened || 0, playerReviveFree(), playerClonePreserved()].join(); serumZones = [];
-            __mx('cryo_geneticist'); classSet('technomancer'); const o2 = [playerReviveFree(), playerClonePreserved()].join(); return [o, o2]; })()`);
-        same(r[0], 'plague_doctor,,false,,0,false,false', 'PLAGUE DOCTOR asleep'); same(r[1], 'false,false', 'CRYO GENETICIST asleep');
+            const o = [equipPlayer.join(), equipPlayerAwake('plague_doctor'), playerMutRole(), a.toxicWeakened || 0, playerReviveFree()].join(); serumZones = [];
+            __mx('cryo_geneticist'); classSet('technomancer'); const o2 = [playerReviveFree()].join(); return [o, o2]; })()`);
+        same(r[0], 'plague_doctor,,false,,0,false', 'PLAGUE DOCTOR asleep'); same(r[1], 'false', 'CRYO GENETICIST asleep');
     });
 
     group('THE ROSTER, IN THE REAL PAGE: a role asleep is greyed, marked ASLEEP, and says when it wakes');

@@ -16,6 +16,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
@@ -26,7 +27,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}, '?oldsewers')   /* (THE OLD SEWERS, gone from the game since 2026-12-07: THE UNDERGROUND in their place, tests/underground.js; their code is held here with the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */);
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run(`facilityBlackoutSet(false); gameState.running = true; alertActive = false; crystal.health = crystal.maxHealth = 1e7; canvas.width = 1280; canvas.height = 860; innerWidth = 1100; health = 1e6;
@@ -41,7 +42,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         globalThis.__sewers = () => { const p = _fp.portals.find(q => q.room === 'sewers'); __put(p.ax, p.ay); };
         globalThis.__gone = () => { _fp.items = _fp.items.filter(i => !(i.fp === 'sidequest' || (i.fp === 'station' && i.id === 'st_sidequest'))); _fp.stations = _fp.stations.filter(s => s.id !== 'st_sidequest'); _fp.sidequest = null; _fp._sqSpot = null; _fp.quests = {}; _fp.potion = null; invReset(); playerClassKey = 'gunslinger'; floatingTexts.length = 0; };   // (a test's reset: the game never takes him away)
         globalThis.__gate = () => _fp.F.solids.find(q => q.id === 'sewer_gate_n2');
-        globalThis.__reload = (sv) => { const F = _fp.F; actors = actors.filter(a => !(a instanceof Predator)); facilityTutorialStart(F); invReset(); facilitySaveApply(sv); _fp.tut.script.step = TUT_STEPS.length; _fp.tut.script.doneAt = 3; };
+        globalThis.__reload = (sv) => { const F = _fp.F; actors = actors.filter(a => !(!!a && !!a.isRival)); facilityTutorialStart(F); invReset(); facilitySaveApply(sv); _fp.tut.script.step = TUT_STEPS.length; _fp.tut.script.doneAt = 3; };
         globalThis.__dlg = () => { for (let i = 0; i < 600; i++) dialogueTick(); dialogueDraw(); };   // (his line in the dialogue box, typed to its end and drawn: its choice buttons stand, js/dialogue.js)`);
 
     group('WHEN HE APPEARS (sqUnlocked, sqPlace, js/quests.js questAntKilled)');
@@ -54,17 +55,10 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             const S = __S(); S.talk = SIDEQUEST.lines.talk.length; S.promised = 1; __tick(2); o.stillThere = sqAtCrystal();   // (in the chamber still: he stays)
             __sewers(); __tick(2); const sp = sqSpot(), st = __st('st_sidequest'), it = _fp.items.find(i => i.fp === 'sidequest'), cx = (g.bb[0] + g.bb[2]) / 2, cy = (g.bb[1] + g.bb[3]) / 2;
             o.appeared = [sqPresent(), sqAtCrystal(), facilitySolidIsOpen('sewer_gate_n2'), !!st, st && st.kind, !!it, partyRoomAt(sp[0], sp[1]), facilityStandOk(sp[0], sp[1]), sp[1] < cy, Math.hypot(sp[0] - cx, sp[1] - cy) <= 3.2, !!facilityPath(player.x, player.y, sp[0], sp[1]), dialogueLines().some(l => /GONE BACK DOWN TO HIS MAINTENANCE PLATFORM/.test(l.text) && l.who === 'player'), sqWhereSaid()];
-            let near = 0; for (let i = 0; i < 150; i++) { const c = facilitySpawnSpot(FP_SPAWN_SEWERS); if (c && Math.hypot(c[0] - sp[0], c[1] - sp[1]) < 3) near++; } o.broodOff = near;
             S.talk = 0; S.promised = 0; S.calledAt = 0; S.metAt = 0; dialogueClear(); return o; })()`);   // (the talk and the call put back: the next checks have them on his platform)
         same(JSON.stringify(r.before), JSON.stringify([false, false, false, null, false]), 'before'); same(r.oldWay.join(), 'false,false', 'the turn-in and ten kills still bring him');
         same(r.crystal.join('|'), 'true|true|true|true|crystal_chamber|crystal_chamber|true|true|false|true|true|BY THE CRYSTAL', 'he is not waiting by the Crystal: ' + r.crystal.join('|')); same(r.stillThere, true, 'he left while you were still in the chamber');
-        same(r.appeared.join('|'), 'true|false|true|true|sidequest|true|sewers|true|true|true|true|true|ON THE MAINTENANCE PLATFORM OFF THE NORTH LEDGE', 'he is not back on his platform: ' + r.appeared.join('|')); same(r.broodOff, 0, 'the brood came up beside him');
-    });
-    check('the count: a brood ant\'s death counts toward him; the queen\'s does not, nor an arena creature\'s; the brood thinned quietly does not die (no count)', () => {
-        const r = J(`(function(){ const o = {}; const Q = __Q(); Q.antKills = 0; __sewers(); const a = facilitySpawnCreature(null, null, FP_SPAWN_SEWERS); o.brood = !!a && a.sewerBrood; __kill(a); o.one = Q.antKills;
-            const b = facilitySpawnCreature(null, null, FP_SPAWN_SEWERS); b.bossId = 'sewer_cistern'; __kill(b); o.queen = Q.antKills; const c = spawnCreature({ species: 'ant', className: 'scout', x: player.x + 2, y: player.y, level: 2, state: 'wander' }); c.fpCreature = true; c.homeRoom = 'arena'; __kill(c); o.arena = Q.antKills;
-            for (let i = 0; i < 3; i++) facilitySpawnCreature(null, null, FP_SPAWN_SEWERS); Q.purifiedAt = 1; const gone = facilityBroodThin(); Q.purifiedAt = 0; o.thinned = [gone > 0, Q.antKills]; return o; })()`);
-        same(r.brood, true, 'no brood ant'); same(r.one, 1, 'one kill'); same(r.queen, 1, 'the queen counted'); same(r.arena, 1, 'an arena creature counted'); same(r.thinned.join(), 'true,1', 'the thinning counted');
+        same(r.appeared.join('|'), 'true|false|true|true|sidequest|true|sewers|true|true|true|true|true|ON THE MAINTENANCE PLATFORM OFF THE NORTH LEDGE', 'he is not back on his platform: ' + r.appeared.join('|'));
     });
 
     group('THE CALL, THE TALK, THE CHOICE, THE SHOP (sqTick, sqUse, sqChoose, js/stations.js STATION_KINDS.sidequest)');
@@ -185,7 +179,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         const r = J(`(function(){ const o = {}; const S = __S(); S.talk = 4; S.promised = -1; const sv = facilitySaveCollect(); o.saved = sv.sidequest; const sp = sqSpot(); __reload(sv); const S2 = __S(), st = __st('st_sidequest'), sp2 = sqSpot();
             o.back = [sqPresent(), S2.appearedAt === sv.sidequest.at, S2.talk, S2.promised, S2.calledAt > 0, facilitySolidIsOpen('sewer_gate_n2'), !!st, sp2 && sp2[0] === sp[0] && sp2[1] === sp[1], _fp.items.filter(i => i.fp === 'sidequest').length, __Q().turnedInAt > 0, __Q().antKills];
             const sv2 = facilitySaveCollect(); sv2.sidequest = null; __reload(sv2); o.none = [sqPresent(), !!__st('st_sidequest'), _fp.items.filter(i => i.fp === 'sidequest').length]; return o; })()`);
-        ok(r.saved && r.saved.at > 0 && r.saved.talk === 4 && r.saved.promised === -1 && r.saved.called > 0, 'the record: ' + JSON.stringify(r.saved)); same(r.back.join('|'), 'true|true|4|-1|true|true|true|true|1|true|1', 'the load'); same(r.none.join(), 'false,false,0', 'a save from before him');
+        ok(r.saved && r.saved.at > 0 && r.saved.talk === 4 && r.saved.promised === -1 && r.saved.called > 0, 'the record: ' + JSON.stringify(r.saved)); same(r.back.join('|'), 'true|true|4|-1|true|true|true|true|1|true|10', 'the load (its count of brood kills as the first check set it: the brood went with the creatures, 2026-12-11)'); same(r.none.join(), 'false,false,0', 'a save from before him');
     });
     check('where he is is saved (build 2026-11-09tt): by the Crystal, a load puts him back by the Crystal; a record from before (no `w`) puts him on his platform, the gate open', () => {
         const r = J(`(function(){ const o = {}; const S = __S(); S.where = 'crystal'; _fp._sqSpot = null; sqPlace(false); const sv = facilitySaveCollect(); o.saved = sv.sidequest.w; __reload(sv);

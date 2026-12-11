@@ -6,6 +6,7 @@
 const fs = require('fs'), path = require('path'), os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
 function group(n) { console.log('\n' + n); }
@@ -22,13 +23,12 @@ function findChromium() {
     return null;
 }
 // THE REAL PAGE: the Main Hallway by the Lounge (where the owner's readout was taken) and the arena, graphics LOW as on the owner's iPad; each frame drawn the new way and the old way
-const SCRIPT = `<script>window.__errs = []; window.addEventListener('error', function(e){ window.__errs.push(String(e.message)); });
+const SCRIPT = `<script>${FOE}</script><script>window.__errs = []; window.addEventListener('error', function(e){ window.__errs.push(String(e.message)); });
 window.addEventListener('load', function(){ setTimeout(function(){
   var out = { rooms: [] };
   try {
-    raidsOn = function(){ return false; }; /* (no raid in the frames: the raids, open from the start since THE UNDERGROUND, are not what this suite checks) */
     facilityPlayStart(); facilityBlackoutSet(false); gameState.running = true; _fp.tut.script.step = TUT_STEPS.length; _fp.tut.script.doneAt = 3; if (typeof dialogueClear === 'function') dialogueClear();
-    actors = actors.filter(function(a){ return !(a instanceof Predator); }); _bossTestEntry = function(){}; bossReset(); battleViewReset(); gfxLow = true;
+    actors = actors.filter(function(a){ return !(!!a && !!a.isRival); }); battleViewReset(); gfxLow = true;
     var P = CanvasRenderingContext2D.prototype, dI = P.drawImage, fill = P.fill, real = ctx, n = { own: 0, lit: 0 }, own = new Set(), inFill = false, fillTile = window._fpDrawFillTile;
     window._fpDrawFillTile = function (it) { inFill = true; try { return fillTile(it); } finally { inFill = false; } };   // (the fill cells under the walls keep the game's tile under theirs: not counted)
     P.drawImage = function (img) { if (this === real && !inFill && own.has(img)) n.own++; return dI.apply(this, arguments); };

@@ -9,6 +9,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
@@ -20,11 +21,11 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}));
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context);
     run(`gameState.running = true; facilityBlackoutSet(false); globalThis.__O = { x: 34, y: 50 };   // open arena floor: x 26..48 at y 49..52
-        globalThis.__fresh = () => { actors = actors.filter(a => !(a instanceof Predator) && !a.isClone && !a.isFollower); followers.length = 0; ELEMENTS.forEach(e => { followerByElement[e.id] = []; }); squadMode = 'all'; if (typeof ccClearSelection === 'function') ccClearSelection();
+        globalThis.__fresh = () => { actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; ELEMENTS.forEach(e => { followerByElement[e.id] = []; }); squadMode = 'all'; if (typeof ccClearSelection === 'function') ccClearSelection();
             player.x = player.targetX = player.visualX = __O.x; player.y = player.targetY = player.visualY = __O.y; player.fpPath = null;
             ['fire', 'ice', 'electric'].forEach((el, i) => { spawnFollowerAtCrystal(el); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.role = 'brawler'; f.x = __O.x - 1 + i * 0.6; f.y = __O.y; f._fpPath = null; }); render(); };
         __fresh();`);
@@ -65,9 +66,8 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(one('followers[0].role="camper";'), 'FOLLOWING', 'technician');
         same(one('followers[0].attackOrder = { target: { x: __O.x + 3, y: __O.y, dead: false }, until: frame + 100 };'), 'ATTACKING', 'an attack order');
     });
-    check('a unit with an enemy close says FIGHTING; a clone has a status like a follower', () => {
+    check('a unit with an enemy close says FIGHTING (a clone had a status like a follower, till the clones went, 2026-12-11)', () => {
         same(one('followers[0]._nearestEnemy = { x: followers[0].x + 2, y: followers[0].y, dead: false };'), 'FIGHTING', 'fighting');
-        same(J('(function(){ const c = makeClone("ant", "scout", __O.x + 2, __O.y); return unitStatus(c).text; })()'), 'FOLLOWING', 'a clone');
     });
     check('an enemy, the dead and the neutral have no status (only your own units)', () => { run('__fresh();'); same(run('unitStatus({ team: "red", isFollower: false })'), null, 'enemy'); run('followers[0].dead = true;'); same(run('unitStatus(followers[0])'), null, 'dead'); });
     check('the status colours are the game\'s palette (teal following, ice holding, red fighting)', () => { for (const [k, v] of Object.entries({ follow: '#19e6c1', hold: '#8fe3ff', fight: '#ff4a1c' })) same(run(`STATUS_COL.${k}`), v, k); });
@@ -76,7 +76,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     check('THE ASK: a unit\'s plate has the level, the name AND a status chip over it (drawPlate called twice for your own units, once for an enemy)', () => {
         const r = J(`(function(){ __fresh(); const calls = []; const keep = drawPlate; drawPlate = (t, col, x, y, chip) => { calls.push([t, !!chip, y]); return true; };
             const f = followers[0]; f.level = 6; f.stance = 'hold'; f.job = { type: 'move', target: { x: f.x, y: f.y } }; drawUnitTag(f, 0, 100, ctx);   // (plain FOLLOWING has no chip any more: it is the usual state)
-            const e = spawnCreature({ species: 'ant', className: 'scout', x: __O.x + 4, y: __O.y }); const n0 = calls.length; drawUnitTag(e, 0, 100, ctx); drawPlate = keep; e.dead = true; return { calls, n0, nEnemy: calls.length - n0 }; })()`);
+            const e = __foe(__O.x + 4, __O.y, { exact: true }); const n0 = calls.length; drawUnitTag(e, 0, 100, ctx); drawPlate = keep; e.dead = true; return { calls, n0, nEnemy: calls.length - n0 }; })()`);
         same(r.calls[0][1], false, 'the name plate first'); ok(/^Lv 6 /.test(r.calls[0][0]), r.calls[0][0]); same(r.calls[1][1], true, 'a status chip'); ok(r.calls[1][2] < r.calls[0][2], 'the chip is above the plate'); same(r.nEnemy, 1, 'an enemy gets no status chip');
     });
     check('the status bar is a slanted slab in the new style (a polygon with a hi-vis outline, not a flat rect), teal for yours, red-edged for an enemy', () => {

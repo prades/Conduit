@@ -30,7 +30,7 @@ const WARDS = [['ward_fire', 'HEAT SHIELD', 'fire'], ['ward_electric', 'GROUNDIN
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     // a follower of yours to be hit (an unevolved one: no subclass row, so only the wheel and the ward act), and a creature of an element that hits it, its hit half physical and half elemental
     run(`globalThis.__mine = (el) => { spawnFollowerAtCrystal(el, 'brawler'); const f = followers[followers.length - 1]; f.cards = [null, null]; return f; };
-         globalThis.__foe = (el) => { const S = SPECIES.ant, p = new Predator('scout', Object.assign({}, S.scout, { color: S.color }), 5, 5); p.speciesName = 'ant'; p.team = 'red'; p.element = el; return p; };
+         globalThis.__foe = (el) => ({ x: 5, y: 5, team: 'red', element: el, dead: false });   // (an enemy that hits with an element: the ant it was went with the creatures, 2026-12-11; a robot's form wears no cards either)
          globalThis.__drop = (f) => { followers.splice(followers.indexOf(f), 1); actors = actors.filter(a => a !== f); };`);
 
     group('THE CARDS (js/cards.js EQUIP_WARDS)');
@@ -70,11 +70,11 @@ const WARDS = [['ward_fire', 'HEAT SHIELD', 'fire'], ['ward_electric', 'GROUNDIN
             __drop(f); return o; })()`);
         same(r.wheel, 1.75, 'the wheel: fire on ice'); near(r.none, 10 + 10 * 1.75, 'with no ward'); near(r.worn, 10 + 10 * 1.75 * 0.7, 'with HEAT SHIELD'); near(r.elecWorn, r.elecNone, 'an electric hit under HEAT SHIELD'); near(r.wrong, r.none, 'the ICE ward against fire');
     });
-    check('two wards of different elements each count against their own element; a follower that wears none, and a creature (which wears no cards), are untouched', () => {
+    check('two wards of different elements each count against their own element; a follower that wears none, and an enemy that is no follower of yours (it wears no cards), are untouched', () => {
         const r = J(`(function(){ const f = __mine('toxic'), g = __mine('toxic'); f.cards = ['ward_fire', 'ward_core']; const o = {};
             o.fire = dmgApply(f, 20, __foe('fire'), 'fire', {}); o.core = dmgApply(f, 20, __foe('core'), 'core', {}); o.other = dmgApply(g, 20, __foe('fire'), 'fire', {});
             const ant = __foe('toxic'); ant.cards = ['ward_fire', null]; o.creature = equipWardMult(ant, 'fire'); __drop(f); __drop(g); return o; })()`);
-        near(r.fire, 17, 'fire on HEAT SHIELD and SHOCK PADDING'); near(r.core, 10 + 10 * 0.7 * 1, 'core on them'); near(r.other, 20, 'a follower with none'); same(r.creature, 1, 'a creature');
+        near(r.fire, 17, 'fire on HEAT SHIELD and SHOCK PADDING'); near(r.core, 10 + 10 * 0.7 * 1, 'core on them'); near(r.other, 20, 'a follower with none'); same(r.creature, 1, 'an enemy');
     });
     check('the word over the follower is the game\'s: FIRE RESIST', () => {
         const r = J(`(function(){ floatingTexts.length = 0; const f = __mine('toxic'); f.cards = ['ward_fire', null]; f._dmgWordAt = undefined; dmgApply(f, 20, __foe('fire'), 'fire', {}); __drop(f); return floatingTexts.map(function(t){ return t.text; }); })()`);

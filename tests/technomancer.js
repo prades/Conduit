@@ -8,6 +8,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
@@ -19,7 +20,7 @@ function near(a, b, tol, m) { if (!(Math.abs(a - b) <= tol)) throw new Error(`${
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}));
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run(`facilityBlackoutSet(false); gameState.running = true; alertActive = false; _fp.items = _fp.items.filter(i => !(i.fp === 'prop' && i.kind === 'sentry'));   // (no sentries: the chamber's would shoot the creatures)
@@ -27,10 +28,10 @@ function near(a, b, tol, m) { if (!(Math.abs(a - b) <= tol)) throw new Error(`${
         globalThis.__home = () => { player.x = player.targetX = player.visualX = crystal.x - 2; player.y = player.targetY = player.visualY = crystal.y + 5; player.fpPath = null; player.attackCooldown = 0; health = PLAYER_HITS; player.invuln = 0; };
         // a hit is a DROP of more than a point (a creature loses nothing on its own: js/game.js)
         globalThis.__hits = (u, n) => { const at = []; let h = u.health; for (let i = 0; i < n; i++) { render(); if (h - u.health > 1) at.push(i); h = u.health; } return at; };
-        globalThis.__clear = () => { actors = actors.filter(a => !(a instanceof Predator) && !a.isClone && !a.isNeutralRecruit); for (const f of followers) { f.x = crystal.x - 30; f.y = crystal.y; f.stance = 'hold'; f.job = { type: 'move', target: { x: f.x, y: f.y } }; }
+        globalThis.__clear = () => { actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isNeutralRecruit); for (const f of followers) { f.x = crystal.x - 30; f.y = crystal.y; f.stance = 'hold'; f.job = { type: 'move', target: { x: f.x, y: f.y } }; }
             respawnQueue.length = 0; floatingTexts.length = 0; followerProjectiles.length = 0; mutatorReset(); playerAttackMode = false; gunHold = null; playerLockTarget = null; __home(); };
         globalThis.__class = id => { invReset(); playerClassKey = null; classPerks = new Set(); weaponReset(); if (id) classSet(id); };
-        globalThis.__creature = (sp, cl, lv, dx, dy, still) => { const p = spawnCreature({ species: sp, className: cl, level: lv || 3, x: player.x + (dx === undefined ? 3 : dx), y: player.y + (dy || 0), state: 'hunt' }); p.provoked = true; p.element = null; if (still) p.update = () => {}; return p; };
+        globalThis.__creature = (sp, cl, lv, dx, dy, still) => { const p = __foe(player.x + (dx === undefined ? 3 : dx), player.y + (dy || 0), { level: lv || 3, exact: true }); p.provoked = true; p.element = null; if (still) p.update = () => {}; return p; };
         globalThis.__dummy = (dx, dy) => { const p = __creature('ant', 'scout', 4, dx, dy, true); p.health = p.maxHealth = 1e6; return p; };
         globalThis.__frames = n => { for (let i = 0; i < n; i++) render(); };
         globalThis.__tc = () => { __clear(); __class('technomancer'); technoReset(); };`);
@@ -70,16 +71,6 @@ function near(a, b, tol, m) { if (!(Math.abs(a - b) <= tol)) throw new Error(`${
         const r = J(`(function(){ __tc(); const e = __dummy(4, 0), h0 = e.health; _tcZap(e, technoArcDamage());
             return { dealt: h0 - e.health, want: technoArcDamage() * defenseMult(e, { x: player.x, y: player.y }) * dmgRowMult(dmgRow(e), 'elemental'), hit: DMG_HIT_ARC.type + ':' + DMG_HIT_ARC.element + ':' + DMG_HIT_ARC.player }; })()`);
         near(r.dealt, r.want, 1.5, 'the zap took'); same(r.hit, 'elemental:electric:true', 'its kind of hit');
-    });
-    check('IT CUTS A BITE SHORT: a creature rearing back to bite (the telegraph) that it hits loses the bite (INTERRUPTED over it) and cannot rear back for TECHNO.arc.stagger frames; the same bite without it lands', () => {
-        const r = J(`(function(){ const stage = (zap) => { __tc(); const f = followers[0]; const e = __creature('ant', 'scout', 4, 4, 0); e.health = e.maxHealth = 1e6; f.x = e.x + 1; f.y = e.y; f.job = { type: 'move', target: { x: f.x, y: f.y } }; f.attackCooldown = 1e6; f.currentWill = 0;
-                let bites = 0; const b0 = e.bite; e.bite = function () { bites++; return b0.apply(this, arguments); }; let n = 0; for (; n < 300 && !(e.attackWindup > 0); n++) render(); const o = { reared: e.attackWindup > 0, n };
-                if (zap) { _tcZap(e, technoArcDamage()); o.cut = e.attackWindup; o.said = floatingTexts.some(t => t.text === 'INTERRUPTED'); o.rest = e.attackCooldown; __frames(TECHNO.arc.stagger - 2); o.bites = bites; o.again = e.attackWindup; }
-                else { __frames(COMBAT.bite.windup + 2); o.bites = bites; } e.dead = true; __frames(1); return o; };
-            return { zap: stage(true), none: stage(false) }; })()`);
-        same(r.none.reared, true, 'the creature never reared back (' + r.none.n + ' frames)'); ok(r.none.bites >= 1, 'without the zap the bite did not land');
-        same(r.zap.reared, true, 'the creature never reared back'); same(r.zap.cut, 0, 'the wind-up after the zap'); same(r.zap.said, true, 'no INTERRUPTED'); ok(r.zap.rest >= TECHNO_STAGGER, 'its rest after the zap: ' + r.zap.rest);
-        same(r.zap.bites, 0, 'it bit in the frames after the zap'); same(r.zap.again, 0, 'it reared back again within the stagger');
     });
 
     group('THE BOLT, WHAT THE PLAYER SEES, AND THE SAVE');

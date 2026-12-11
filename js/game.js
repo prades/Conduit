@@ -459,11 +459,11 @@ function _floorTileSprite(dq) {
     return cv;
 }
 
-// THE RESPAWN TICKER, over the Crystal: every unit of yours that is coming back, soonest first, with its wait. A clone takes CLONE_RESPAWN_FRAMES (twenty seconds), a follower three;
+// THE RESPAWN TICKER, over the Crystal: every unit of yours that is coming back, soonest first, with its wait. A follower takes three seconds;
 // without this the player has no way to know whether one is coming or whether it is gone for good (docs/COMBAT.md: a defeat is said, and so is the return).
-function drawCloneRespawnTicker(cx, topY) {
+function drawRespawnTicker(cx, topY) {
     if (typeof respawnQueue === "undefined") return;
-    const waiting = respawnQueue.filter(e => e && (e.isClone || e.element));
+    const waiting = respawnQueue.filter(e => e && e.element);
     if (waiting.length === 0) return;
     // Soonest first, so the top line is the one about to land.
     waiting.sort((a, b) => a.timer - b.timer);
@@ -477,9 +477,9 @@ function drawCloneRespawnTicker(cx, topY) {
     let y = topY - (waiting.length - 1) * rowH;
     for (const e of waiting) {
         const secs  = Math.max(0, Math.ceil(e.timer / 60));   // (0, with e.waitPower: it waits for the Crystal's power, js/crystalpower.js)
-        const total = e.totalTimer || CLONE_RESPAWN_FRAMES;
+        const total = e.totalTimer || 180;
         const done  = Math.max(0, Math.min(1, 1 - e.timer / total));
-        const name  = e.isClone ? ((typeof speciesLabel === "function" ? speciesLabel((e.speciesName || "clone")) : String((e.speciesName || "clone") || "").toUpperCase()) + " " + String(e.className || "").toUpperCase()).trim() : ((typeof elementWord === "function" ? elementWord(e.element) : String(e.element || "")) + " " + (typeof roleLabel === "function" ? roleLabel(e.role || "brawler") : "")).toUpperCase().trim(), col = e.isClone ? "#22ff88" : "#19e6c1";
+        const name  = ((typeof elementWord === "function" ? elementWord(e.element) : String(e.element || "")) + " " + (typeof roleLabel === "function" ? roleLabel(e.role || "brawler") : "")).toUpperCase().trim(), col = "#19e6c1";
 
         // A bar that fills as it comes back, so the wait is legible at a glance
         // and the number is the detail rather than the whole message.
@@ -849,7 +849,7 @@ function render() {
     // ── PLAYER ATTACK COOLDOWN ──
     if (player.attackCooldown > 0) player.attackCooldown--;
     if (typeof gunTick === "function") gunTick();   // click or hold to fire: js/gunfire.js
-    if (typeof mutatorBodiesTick === "function") mutatorBodiesTick();   // a fallen clone's body (js/mutator.js)
+    if (typeof mutatorBodiesTick === "function") mutatorBodiesTick();   // a fallen follower's body (js/mutator.js)
     if (typeof specimenTick === "function") specimenTick();   // the Ice Mage preserving a body; the capsule taken (js/specimen.js)
     if (typeof techAbilityTick === "function") techAbilityTick();   // the technicians' abilities: throws, launchers, broken sections (js/techabilities.js)
     if (typeof serumTick === "function") serumTick();   // the serum's pools heal; the Mutator's laboratory makes serum (js/serum.js)
@@ -859,9 +859,9 @@ function render() {
     if (shardCount !== _lastShardCount) { _lastShardCount = shardCount; shardUI.textContent = String(shardCount); }
     if (typeof coreTick === "function") coreTick();   // THE CORE: your cube in the bottom-right corner, its face, its bars, shards and surge (js/corehud.js; the corners layout)
     // The ALARM is a red triangle beside the room tag (css: body.alarm-on). Only the change touches the page.
-    const _alarmOn = !!alertActive || (typeof raidActive === "function" && raidActive());   // (an ANT RAID shows it too: js/antraids.js)
+    const _alarmOn = !!alertActive;
     if (_alarmOn !== _lastAlarmOn) { _lastAlarmOn = _alarmOn; if (document.body && document.body.classList) document.body.classList.toggle("alarm-on", _alarmOn); }
-    const _panelOpen = !!(cloneMenuOpen || settingsPanelOpen || infoPanelOpen || (typeof invPanelOpen !== "undefined" && invPanelOpen) || (typeof armoryPanelOpen !== "undefined" && armoryPanelOpen) || (typeof classPickerOpen !== "undefined" && classPickerOpen) || (typeof questBoxOpen !== "undefined" && questBoxOpen));
+    const _panelOpen = !!(settingsPanelOpen || infoPanelOpen || (typeof invPanelOpen !== "undefined" && invPanelOpen) || (typeof armoryPanelOpen !== "undefined" && armoryPanelOpen) || (typeof classPickerOpen !== "undefined" && classPickerOpen) || (typeof questBoxOpen !== "undefined" && questBoxOpen));
     if (document.body && document.body.classList && document.body.classList.contains("info-open") !== !!infoPanelOpen) document.body.classList.toggle("info-open", !!infoPanelOpen);
     if (_panelOpen !== _lastPanelOpen) { _lastPanelOpen = _panelOpen; if (document.body && document.body.classList) document.body.classList.toggle("panel-open", _panelOpen); }
     if (typeof questBoxBadgeTick === "function") questBoxBadgeTick();   // the QUESTS button's "!" for a new objective (js/questbox.js)
@@ -936,42 +936,30 @@ function render() {
         if (a.dead&&a.team==="green"&&!a.queuedForRespawn&&!a.sacrificed) {
             a.queuedForRespawn=true;
             // (A bond lasts through a fall since build 2026-11-09b, the owner: "Bond survives": the partner neither rages nor loses it; the respawn below brings the bond back: js/bonds.js.)
-            // A clone DISMISSED at the Clone Bay is gone: it does not come back (it did, 20 seconds later, and filled the slot DISMISS had just freed).
-            if (a.isClone && a.dismissed) return;
-            // The Mutator's clone does not come back by itself: its body stays where it fell (js/mutator.js).
-            if (a.isClone && a.primary) { if (typeof cloneFallen === "function") cloneFallen(a); return; }
             // A DEATH COSTS IT NOTHING (the owner, 2026-11-01: "remove the feature [...] where the followers lose HP every time they get revived. They need to be revived with the same amount of HP"; and asked about
             // its XP: "Remove it"): it comes back with its HP stat and its XP as they were. (Each death took 1 off its HP stat, the BASE one, and at 0 it fell for good for an Ice Mage to preserve; and a quarter of
             // its progress toward the next level.) Its return is paid from the Crystal's power (js/crystalpower.js), in the queue below.
             // IT COMES BACK TO THE CRYSTAL AND WAITS THERE (build 2026-11-12o, js/party.js partyFallenBack): `fell` says whether it fell from the squad (it rejoins when you come to the Crystal) or holding a place
             // (it stays in the Crystal Chamber); in the facility the place it held is let go at once (it kept it while it came back).
-            const keptHp = a.base?.hp ?? a.stats?.hp ?? 1, _inFacility = typeof partyOn === "function" && partyOn(), _fell = a.fell === "squad" || (a.isFollower === true && !a.isClone && !a.post && !a.returningToCrystal) ? "squad" : "held";   // (one that falls again while it waits keeps its mark)
-            // A clone takes far longer to come back than a follower: it is
-            // worth three times as much in a fight and cost crystals and DNA, so
-            // losing one has to be felt. The Crystal shows the countdown.
-            const _respawnFrames = a.isClone ? CLONE_RESPAWN_FRAMES : 180, _cbHold = typeof cardBattleHoldsFallen === "function" && cardBattleHoldsFallen(a);   // (the new game: back at the fight's end, js/cardbattle.js)
-            const _rtHold = !_cbHold && typeof crystalNoEnd === "function" && crystalNoEnd() && a.isFollower === true && !a.isClone && !a.post && !a.returningToCrystal;   // (the new game, a squad member falling outside a card battle: back when no fight is near, js/crystalpower.js)
-            respawnQueue.push({ cbHold:_cbHold||undefined, rtHold:_rtHold||undefined, element:a.element, role:a.role, combatTrait:a.combatTrait, naturalTrait:a.naturalTrait, perk:a.perk, personality:a.personality, timer:_respawnFrames, totalTimer:_respawnFrames, isClone:a.isClone||false, speciesName:a.speciesName, className:a.className, nick:a.nick||undefined, hpStat:Math.max(1,keptHp), uid:a.uid, partnerUid:a.partnerUid||null, cards: typeof equipRecord === "function" ? equipRecord(a) : undefined, special: typeof equipSpecialRecord === "function" ? equipSpecialRecord(a) : undefined,   // (its equip cards come back with it: js/cards.js)
+            const keptHp = a.base?.hp ?? a.stats?.hp ?? 1, _inFacility = typeof partyOn === "function" && partyOn(), _fell = a.fell === "squad" || (a.isFollower === true && !a.post && !a.returningToCrystal) ? "squad" : "held";   // (one that falls again while it waits keeps its mark)
+            const _respawnFrames = 180, _cbHold = typeof cardBattleHoldsFallen === "function" && cardBattleHoldsFallen(a);   // (the new game: back at the fight's end, js/cardbattle.js)
+            const _rtHold = !_cbHold && typeof crystalNoEnd === "function" && crystalNoEnd() && a.isFollower === true && !a.post && !a.returningToCrystal;   // (the new game, a squad member falling outside a card battle: back when no fight is near, js/crystalpower.js)
+            respawnQueue.push({ cbHold:_cbHold||undefined, rtHold:_rtHold||undefined, element:a.element, role:a.role, combatTrait:a.combatTrait, naturalTrait:a.naturalTrait, perk:a.perk, personality:a.personality, timer:_respawnFrames, totalTimer:_respawnFrames, nick:a.nick||undefined, hpStat:Math.max(1,keptHp), uid:a.uid, partnerUid:a.partnerUid||null, cards: typeof equipRecord === "function" ? equipRecord(a) : undefined, special: typeof equipSpecialRecord === "function" ? equipSpecialRecord(a) : undefined,   // (its equip cards come back with it: js/cards.js)
                 energy: typeof energyRecord === "function" ? energyRecord(a) : undefined,   // (and its energy cards: js/energy.js)
                 // Its level and its XP come back with it, all of them.
                 base: a.base ? Object.assign({}, a.base) : undefined,
                 hp0: Number.isFinite(a.hp0) ? a.hp0 : undefined, bred: a.bred || undefined,   // its birth (js/breeding.js)
                 level: a.level, xp: a.xp,
-                evolved: a.evolved || undefined, evoWait: a._evoOnLevelUp || undefined, post: !_inFacility && a.post || undefined, fell: !a.isClone && _inFacility ? _fell : undefined, playStyle: a.playStyle || undefined, move: a.move || undefined, alt: a.alt || undefined, altBoth: a.altBoth || undefined });
+                evolved: a.evolved || undefined, evoWait: a._evoOnLevelUp || undefined, post: !_inFacility && a.post || undefined, fell: _inFacility ? _fell : undefined, playStyle: a.playStyle || undefined, move: a.move || undefined, alt: a.alt || undefined, altBoth: a.altBoth || undefined });
         }
         // A kill, once: XP to whoever killed it and those fighting near it (js/levels.js).
         // isEnemyUnit, NOT isHostileTarget: the latter refuses anything dead. What is being asked here is whose side the corpse was on.
         if (a.dead && isEnemyUnit(a) && !a.progressCounted) {
-            a.progressCounted = true;
+            a.progressCounted = true; lifetimeKills++;   // (the kill count: a creature's death counted it till the creatures went, 2026-12-11; an enemy's now, a robot's form)
             if (typeof awardKillXp === "function") awardKillXp(a);
-            if (typeof playerCloneKill === "function") playerCloneKill(a);   // SPLICER (a Player card: js/playercards.js): a kill of your clone's gives it the creature's element
         }
     });
 
-    // Every dead creature exactly once: what it leaves (js/drops.js)
-    actors.forEach(a => {
-        if (a instanceof Predator && a.dead && !a.deathProcessed && a.team !== "green") { a.deathProcessed = true; lifetimeKills++; onPredatorDeath(a); }
-    });
     actors=actors.filter(a=>!a.dead);
     const _prevFL=followers.length;
     followers=followers.filter(a=>!a.dead&&a.team==="green");
@@ -994,54 +982,6 @@ function render() {
         });
     }
 
-    // ── TANK SHIELD PULSE — tanks pulse 1 shield to nearby allies every 3s ──
-    // ── BOSS SHIELD AURA — bosses continuously shield all nearby allies ──
-    actors.forEach(actor => {
-        if (actor.dead || actor.team === "green" || actor.isClone) return;
-        const isTank = actor.className === "tank";
-        const isBoss = actor.isBoss;
-        if (!isTank && !isBoss) return;
-
-        // Tank: pulse shield every 180 frames to 1 nearby ally
-        if (isTank) {
-            if (!actor.shieldPulseTimer) actor.shieldPulseTimer = 0;
-            actor.shieldPulseTimer++;
-            if (actor.shieldPulseTimer >= 180) {
-                actor.shieldPulseTimer = 0;
-                // Find nearest ally (red team, not self)
-                let nearest = null, bd = Infinity;
-                actors.forEach(a => {
-                    if (a === actor || a.dead || a.team !== "red") return;
-                    const d = Math.hypot(a.x - actor.x, a.y - actor.y);
-                    if (d < 4 && d < bd) { bd = d; nearest = a; }
-                });
-                if (nearest) {
-                    nearest.shielded = true;
-                    nearest.shieldAmount = (nearest.shieldAmount||0) + 1;
-                    nearest._shieldMax = Math.max(nearest._shieldMax || 0, nearest.shieldAmount);   // (the most it has held, for its bar: kept here, in the step, not where the bar is drawn)
-                }
-            }
-        }
-
-        // Boss: continuously shield all nearby allies
-        if (isBoss) {
-            if (!actor.shieldAuraPulse) actor.shieldAuraPulse = 0;
-            actor.shieldAuraPulse++;
-            if (actor.shieldAuraPulse >= 60) { // every 1s
-                actor.shieldAuraPulse = 0;
-                actors.forEach(a => {
-                    if (a === actor || a.dead || a.team !== "red") return;
-                    const d = Math.hypot(a.x - actor.x, a.y - actor.y);
-                    if (d < (actor.shieldAuraRadius || 5)) {
-                        a.shielded = true;
-                        a.shieldAmount = Math.min((a.shieldAmount||0) + 3, 15);
-                        a._shieldMax = Math.max(a._shieldMax || 0, a.shieldAmount);
-                    }
-                });
-            }
-        }
-    });
-
     // ── BUILD DRAW LIST ──
 
     // Culled in SCREEN space by visibleForDraw — see its comment for why the
@@ -1062,7 +1002,7 @@ function render() {
     // nothing — so its units are not even laid out: the predators' body maths
     // was the biggest share of a step with no picture.
     if (!_simGhost) actors.forEach(a=>{ if(!a._swallowedBy && visibleForDraw(a.x,a.y) && (typeof facilityShowsActor !== "function" || facilityShowsActor(a))) drawList.push({type:'npc',x:a.x,y:a.y,actor:a}); });   // (one swallowed by ABSOLUTE ZERO is inside the Frost Maw: js/elements.js)
-    if (!_simGhost && typeof cloneBodiesDrawItems === "function") cloneBodiesDrawItems(drawList);   // a fallen clone's body (js/mutator.js)
+    if (!_simGhost && typeof fallenBodiesDrawItems === "function") fallenBodiesDrawItems(drawList);   // a fallen follower's body (js/mutator.js)
     if (!_simGhost && typeof rotSpikeDrawItems === "function") rotSpikeDrawItems(drawList);   // TOXIC PUDDLE's modelled black spikes, among the units they burst up round (js/elements.js)
     if (!_simGhost && typeof techDrawItems === "function") techDrawItems(drawList);   // a Kinetic Launcher set up at a site, and the broken section the site's room is left by (js/techabilities.js)
     drawList.push({type:'crystal',x:crystal.x,y:crystal.y});
@@ -1105,7 +1045,7 @@ function render() {
             if (typeof techDrawItem === "function") techDrawItem(obj, px, py);
         }
         else if (obj.type==='body') {
-            if (typeof drawCloneBody === "function") drawCloneBody(obj.body, px, py);
+            if (typeof drawFallenBody === "function") drawFallenBody(obj.body, px, py);
         }
         else if (obj.type==='crystal') {
             // ── FLOATING GEM ──
@@ -1239,7 +1179,7 @@ function render() {
 
             const barY = tank ? py + TILE_H - tank.z1 - 16 : py - 118 + bob;   // (over the tank's top, not in it)
             drawHealthBar(px - 25, barY, 50, 7, crystal.health, crystal.maxHealth);
-            drawCloneRespawnTicker(px, barY - 12);
+            drawRespawnTicker(px, barY - 12);
             if (hpR < 0.3 && frame % 30 < 15) {
                 ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
                 ctx.fillStyle = "rgba(255,0,0,0.08)";
@@ -1296,21 +1236,16 @@ function render() {
         if (entry.cbHold) { if (typeof cardBattleActive === "function" && cardBattleActive()) continue; entry.cbHold = false; entry.cbBack = true; entry.timer = 0; }
         else if (entry.rtHold) { if ((typeof cardBattleActive === "function" && cardBattleActive()) || (typeof crystalFightNear === "function" && crystalFightNear())) continue; entry.rtHold = false; entry.cbBack = true; entry.timer = 0; }   // (outside a card battle: when no fight is near)
         entry.timer--;
-        // ITS RETURN IS PAID FROM THE CRYSTAL (js/crystalpower.js): a follower's 5% to 10% of its charge by the energy cards it had (build 2026-11-12o, crystalFallenCost), a clone's 3%; at or below the reserve it
+        // ITS RETURN IS PAID FROM THE CRYSTAL (js/crystalpower.js): a follower's 5% to 10% of its charge by the energy cards it had (build 2026-11-12o, crystalFallenCost); at or below the reserve it
         // WAITS until there is power for it (the owner, 2026-11-01; kept 2026-11-12: "Keep the 10% floor")
         // (CRYO GENETICIST, a Player card: a follower's return costs the Crystal nothing while it is awake, js/playercards.js playerReviveFree)
         if (entry.timer <= 0 && typeof crystalDraw === "function" && !entry.cbBack) {
-            const free = !entry.isClone && typeof playerReviveFree === "function" && playerReviveFree(), cost = !entry.isClone && typeof crystalFallenCost === "function" ? crystalFallenCost(entry) : undefined;
+            const free = typeof playerReviveFree === "function" && playerReviveFree(), cost = typeof crystalFallenCost === "function" ? crystalFallenCost(entry) : undefined;
             if (!free && !crystalDraw("follower", cost)) { entry.timer = 0; entry.waitPower = true; continue; }
             entry.waitPower = false; entry.paid = !free && typeof crystalPowerOn === "function" && crystalPowerOn() ? (Number.isFinite(cost) ? cost : CRYSTAL_POWER.cost.follower) : 0;
         }
         if(entry.timer<=0){
-            if (entry.isClone && entry.speciesName) {
-                // Respawn as clone: makeClone, so a respawned clone is the same thing the summon built.
-                const clone = makeClone(entry.speciesName, entry.className, crystal.x, crystal.y, undefined, { level: entry.level, xp: entry.xp });
-                if (!clone) { respawnQueue.splice(i,1); continue; }
-                if (entry.nick && typeof unitSetNick === "function") unitSetNick(clone, entry.nick);   // (a named clone comes back named: js/redeem.js)
-            } else {
+            {
                 // Respawn as a follower: as it fell (a death costs it nothing since 2026-11-01)
                 const def         = NPC_TYPES["virus"];
                 const personality = entry.personality || PERSONALITY_KEYS[Math.floor(Math.random()*PERSONALITY_KEYS.length)];
@@ -1429,24 +1364,18 @@ function render() {
     if (!gfxLow) drawSiphonWisps();
     if (typeof drawSelectedUnitRings === "function") drawSelectedUnitRings();   // the units picked in the Command Center
     if (typeof drawBonds === "function") drawBonds();
-    if (typeof drawBiteTelegraphs === "function") drawBiteTelegraphs();   // a creature rearing back to bite, and whom (js/combat.js)
     if (typeof drawPlayerCombatFx === "function") drawPlayerCombatFx();   // your guard's reach, your stun dive's streak (js/playercombat.js)
     if (typeof drawTechnoFx === "function") drawTechnoFx();   // the Player cards' bolts (ARC WARDEN's zap, ARC SLINGER's jump: js/technomancer.js)
     if (typeof drawSpecimenOverlay === "function") drawSpecimenOverlay();   // the Ice Mage's beam; the Resurrection Zone and its plate (js/specimen.js)
     if (typeof drawSerumOverlay === "function") drawSerumOverlay();   // the allies a serum's pool is healing (js/serum.js)
     if (typeof drawPotionOverlay === "function") drawPotionOverlay();   // a Sleeping Potion in the air, where one shattered, the z z z over the sleepers (js/potion.js)
     if (typeof drawFollowerPoisonMarks === "function") drawFollowerPoisonMarks();   // green bubbles over a poisoned follower (js/combat.js)
-    if (typeof bossDrawOverlay === "function") bossDrawOverlay();       // the queen's wind-up ring and her shots in the air (js/bosses.js)
     if (typeof techDrawOverlay === "function") techDrawOverlay();   // a launcher site's highlight and label, the arc a launcher throws on, the aim's rings, a flyer's shadow (js/techabilities.js)
     if (typeof view3dWorldEnd === "function" && view3dWorldEnd()) drawFacilityNetworkHUD();   // THE 3D VIEW: the zoom off; while it swings round a turn the 2D over it is wiped (it lines up only at a quarter turn); the network panel, held back from the world pass, unzoomed (js/view3d.js)
     if (typeof battleViewPost === "function") battleViewPost();   if (typeof cardBattlePost === "function") cardBattlePost();   // CARD BATTLES: the 3D picture's edges blurred and darkened (js/cardbattle.js)
     drawFloatingTexts();
     if (typeof showcaseOn === "function" && showcaseOn()) { perfFrameEnd(); return; }   // THE CATALOG'S STAGE: the picture and its numbers, no panel or button over it (js/showcase.js)
     if (typeof dialogueDraw === "function") dialogueDraw();   // the dialogue box: who is talking, their picture, what they said (js/dialogue.js); the panels below draw over it
-    // The clone bay first, then its button over it, so the button that
-    // opened the bay (and closes it) is never dimmed by the bay's backdrop.
-    drawCloneMenu();
-    if (!dockHasMenus()) drawClonesBlob();
     drawRadialMenu();
     drawInfoPanel();
     if (typeof drawInvPanel === "function") { drawInvPanel(); drawClassPicker(); if (typeof drawArmoryPanel === "function") drawArmoryPanel(); }   // the pack and the class picker (js/inventory.js, js/classes.js)

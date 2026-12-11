@@ -1,7 +1,7 @@
 // THE GAME INDEX AND THE ICONS (game.html #controlsMenu; js/icons.js) — "rewrite the information to be
 // as relevant as possible, giving rough information on the different systems. Make the information more
 // intuitive [...] Make more icons for all the elements." The index is the facility's: five tabs (START,
-// CONTROLS, ELEMENTS, SQUAD, ENEMIES), each opening with a short overview and folding the full reference
+// CONTROLS, ELEMENTS, SQUAD; ENEMIES went with the creatures, 2026-12-11), each opening with a short overview and folding the full reference
 // under "In detail", with an icon on every tab and card. (The strip game's PYLONS / POWER / WORLD tabs,
 // its drawn pictures (js/indexart.js) and the pylon icons went with it.)
 const fs = require('fs');
@@ -69,8 +69,8 @@ const menu = HTML.slice(HTML.indexOf('<div id="controlsMenu">'), HTML.indexOf('<
 
     const tabs = [...menu.matchAll(/<button class="cm-tab[^"]*" data-tab="([^"]+)"[^>]*>([\s\S]*?)<\/button>/g)].map(m => ({ id: m[1], label: m[2].replace(/<[^>]+>/g, '').trim() }));
     const section = id => { const i = menu.indexOf('id="' + id + '" class="cm-section'); ok(i > -1, 'no section ' + id); const j = menu.indexOf('class="cm-section', i + 40); return menu.slice(i, j > -1 ? j : menu.indexOf('<!-- .cm-body -->')); };
-    await check('THE ASK: one tab per system, each with its icon: START, CONTROLS, ELEMENTS, SQUAD, ENEMIES (no PYLONS, POWER or WORLD: the facility has none)', () => {
-        ok(JSON.stringify(tabs.map(t => t.label)) === JSON.stringify(['START', 'CONTROLS', 'ELEMENTS', 'SQUAD', 'ENEMIES']), JSON.stringify(tabs));
+    await check('THE ASK: one tab per system, each with its icon: START, CONTROLS, ELEMENTS, SQUAD (no PYLONS, POWER or WORLD: the facility has none; no ENEMIES since the creatures went, 2026-12-11)', () => {
+        ok(JSON.stringify(tabs.map(t => t.label)) === JSON.stringify(['START', 'CONTROLS', 'ELEMENTS', 'SQUAD']), JSON.stringify(tabs));
         for (const t of tabs) ok(new RegExp('id="' + t.id + '" class="cm-section').test(menu), 'no section for ' + t.id);
         const btns = [...menu.matchAll(/<button class="cm-tab[\s\S]*?<\/button>/g)].map(m => m[0]);
         ok(btns.every(b => /class="ix-i" data-icon=/.test(b)), 'a tab has no icon');
@@ -117,14 +117,10 @@ const menu = HTML.slice(HTML.indexOf('<div id="controlsMenu">'), HTML.indexOf('<
         const c = section('cmControls');
         ok(/THE HUD/.test(c), 'no HUD section');
         for (const w of ['room tag', 'network panel', 'alarm triangle', 'ULTIMATE', 'squad bar', 'enemy card', 'round dial']) ok(c.includes(w), 'the HUD section does not mention the ' + w);
-        for (const b of ['ROSTER', 'CLONES', 'SETTINGS', 'PACK', 'MAP', '?']) ok(new RegExp('<span class="cm-build-label">' + b.replace('?', '\\?') + '</span>').test(c), 'the dock description has no ' + b);
+        for (const b of ['ROSTER', 'SETTINGS', 'PACK', 'MAP', '?']) ok(new RegExp('<span class="cm-build-label">' + b.replace('?', '\\?') + '</span>').test(c), 'the dock description has no ' + b);
         // The alarm names the index promises are the ones the game can raise (js/alarm.js).
         const A = rd('js/alarm.js');
-        for (const kind of ['PROXIMITY ALARM', 'FACILITY BREACH']) ok(menu.includes(kind) && A.includes(kind), kind + ': the index and js/alarm.js disagree');
-    });
-    await check('the clone prices are built from CLONE_COSTS at runtime, not retyped', () => {
-        ok(/<div id="cmCloneCosts"><\/div>/.test(menu), 'no slot for the clone prices');
-        ok(/function renderCloneCostIndex/.test(rd('js/clone.js')) && /renderCloneCostIndex\(\)/.test(rd('js/init.js')), 'the prices are not rendered at boot');
+        for (const kind of ['PROXIMITY ALARM', 'FACILITY BREACH']) ok(!menu.includes(kind) || A.includes(kind), kind + ': the index and js/alarm.js disagree');   // (the index named both in its ENEMIES tab till the creatures went, 2026-12-11: nothing raises an alarm now)
     });
     await check('reference rows flow as text (they were flex rows that broke sentences into columns)', () => {
         ok(/#controlsMenu \.ctrl-row, #controlsMenu \.cm-build-row \{ display: flow-root;/.test(HTML), 'rows are still flex');

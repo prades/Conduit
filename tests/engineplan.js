@@ -9,6 +9,7 @@
 //   in a room the view has not built the fights are in real time; and ?engine=2d: nothing of the view is fetched and no battle starts.
 const fs = require('fs'), path = require('path'), os = require('os');
 const { execFileSync } = require('child_process');
+const { FOE } = require('./testfoe.js');
 const ROOT = path.join(__dirname, '..'), rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
 function group(n) { console.log('\n' + n); }
@@ -29,7 +30,7 @@ function realPage(query, post) { const r = onePage(query, post); return r && r.n
 function onePage(query, post) {
     const bin = findChromium(); if (!bin) return null;
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ep-')), file = path.join(dir, 'game.html'), prof = path.join(dir, 'profile');
-    fs.writeFileSync(file, rd('game.html').replace(/<head>/i, '<head><base href="file://' + ROOT + '/">').replace(/<\/body>/i, () => '<script>' + post + '</script></body>')); let dom = '';
+    fs.writeFileSync(file, rd('game.html').replace(/<head>/i, '<head><base href="file://' + ROOT + '/">').replace(/<\/body>/i, () => '<script>' + FOE + '</script><script>' + post + '</script></body>')); let dom = '';
     try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--allow-file-access-from-files', '--user-data-dir=' + prof, '--window-size=1180,820', '--virtual-time-budget=60000', '--dump-dom', 'file://' + file + '?' + query], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 480000, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = String(e.stdout || ''); }
     try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}
     const m = dom.match(/<pre id="__ep"[^>]*>([\s\S]*?)<\/pre>/); return m ? JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')) : { none: true };
@@ -91,7 +92,7 @@ const PAGE = `window.__errs = []; window.addEventListener('error', function (e) 
     out.fetched = Array.prototype.some.call(document.scripts, function (s) { return /three\\.min\\.js|dist\\/view3d\\.js/.test(s.src || ''); }); out.canvas3d = !!document.getElementById('view3dCanvas');
     out.testCards = typeof equipDev !== 'undefined' ? equipDev : 'none'; out.switch = CARD_BATTLE.on;
     step(3); out.showing = view3dShowing(); out.on = cardBattleOn(); out.room = (facilityRoomAt(player.x, player.y, _fp.F) || {}).id || null;
-    var a = spawnCreature({ species: 'ant', className: 'worker', x: player.x + 2, y: player.y, level: 2, state: 'wander' });
+    var a = __foe(player.x + 2, player.y, { level: 2, exact: true });
     out.chose = cardBattleChoose(a); step(2); out.battle = cardBattleActive(); out.foes = typeof cardBattleFoes === 'function' ? cardBattleFoes().length : -1;
     if (out.battle && typeof cardBattleEnd === 'function') { cardBattleEnd(); step(2); } a.dead = true; a.deathProcessed = true; out.over = !cardBattleActive();
     // the rooms the view has not built: there the frame is the 2D game's and the fights are in real time

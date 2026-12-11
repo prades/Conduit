@@ -42,6 +42,7 @@
 // What no test here can say: how it looks to the owner, or how fast it is on an iPad.
 const fs = require('fs'), path = require('path'), os = require('os'), crypto = require('crypto');
 const { execFileSync } = require('child_process');
+const { FOE } = require('./testfoe.js');
 const ROOT = path.join(__dirname, '..');
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
@@ -94,7 +95,7 @@ function realPage(query, post, pre) { const r = onePage(query, post, pre); retur
 function onePage(query, post, pre) {
     const bin = findChromium(); if (!bin) return null;
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'v3-')), file = path.join(dir, 'game.html'), prof = path.join(dir, 'profile');
-    let html = rd('game.html').replace(/<head>/i, '<head><base href="file://' + ROOT + '/">').replace(/<\/body>/i, () => '<script>' + post + '</script></body>');
+    let html = rd('game.html').replace(/<head>/i, '<head><base href="file://' + ROOT + '/">').replace(/<\/body>/i, () => '<script>' + FOE + '</script><script>' + post + '</script></body>');
     if (pre) html = html.replace(/<script src="js\/init\.js/, () => '<script>' + pre + '</script><script src="js/init.js');
     fs.writeFileSync(file, html); let dom = '';
     try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--allow-file-access-from-files', '--user-data-dir=' + prof, '--window-size=1180,820', '--virtual-time-budget=60000', '--dump-dom', 'file://' + file + '?' + query], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 480000, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = String(e.stdout || ''); }   /* (six minutes for a hung browser: in a full run, four suites at a time, the page took over four on 2026-11-16) */
@@ -159,7 +160,7 @@ const ON = realPage('dev&engine=3d&oldsewers', RUN(SETUP + `var V = VIEW3D.view,
   // turns the room with it (the camera itself, while the game's drawing over it waits); let go, it settles on a quarter turn: the next one past VIEW3D_CAM.settle degrees, or flicked, else back.
   // Not a short drag, not up and down, not a press that is something's (here a creature's lock); two fingers only zoom (a pinch with a twist in it does not turn)
   var camAng = function () { var v = new THREE.Vector3(); V.camera.getWorldDirection(v); return Math.atan2(v.z, v.x) * 180 / Math.PI; };
-  var press = function (own) { isPressing = true; longHoldFired = false; touchMoved = false; commandMode = false; commandPendingTap = false; _gunPressed = false; _dlgPressed = false; _techAimPressed = false; _cloneDrag = null; _targetPressed = !!own; };
+  var press = function (own) { isPressing = true; longHoldFired = false; touchMoved = false; commandMode = false; commandPendingTap = false; _gunPressed = false; _dlgPressed = false; _techAimPressed = false; _targetPressed = !!own; };
   var sw = function (dx, dy, n, ms, own) { var a0 = camAng(), took = 0; press(own); _v3swipeDown(7, 500, 400, 1000);
     for (var i = 1; i <= n; i++) if (_v3swipeMove(7, 500 + dx * i / n, 400 + dy * i / n, 1000 + ms * i)) took++;
     if (!_v3swipe.on) isPressing = false; step(1);   // (a press the swipe did not take is let go before a frame: no hold from it)
@@ -183,12 +184,11 @@ const ON = realPage('dev&engine=3d&oldsewers', RUN(SETUP + `var V = VIEW3D.view,
     var b = V.core.scene.children.filter(function (o) { return o.visible && o.userData && o.userData.form; }).map(function (o) { return Math.abs(o.position.y - h / 73.48469228349533) < 1e-3 && Math.abs(o.position.x - player.visualX) < 1e-6 ? 1 : 0; }).reduce(function (a, v) { return a + v; }, 0);
     return { id: id, showing: VIEW3D.showing, err: worst, cam: _fpCam, h: h, cube: V.has(player) ? b : -1 }; });
   // the bodies
-  put(13, 19); step(2); actors = actors.filter(function (a) { return !(a instanceof Predator); });
-  var ant = spawnCreature({ species: 'ant', className: 'striker', x: 11, y: 18, level: 4 }); ant.x = 11; ant.y = 18; ant.update = function () {}; ant.spawnProtection = 0;
-  var bee = spawnCreature({ species: 'beetle', x: 11, y: 21, level: 4 }); bee.x = 11; bee.y = 21; bee.update = function () {}; bee.spawnProtection = 0;
-  // YOUR CLONE (the owner, 2026-11-23: "C teal mint"): an ant scout clone, beside an enemy ant scout; its body the view's, tinted teal with teal eyes, the enemy's not
-  var cln = makeClone('ant', 'scout', 12, 19, 'wander', { level: 4, xp: 0 }); cln.update = function () {}; cln.spawnProtection = 0;
-  var foeS = spawnCreature({ species: 'ant', className: 'scout', x: 12, y: 20, level: 4 }); foeS.x = 12; foeS.y = 20; foeS.update = function () {}; foeS.spawnProtection = 0;
+  put(13, 19); step(2); actors = actors.filter(function (a) { return !(!!a && !!a.isRival); });
+  var ant = __foe(11, 18, { level: 4, exact: true }); ant.x = 11; ant.y = 18; ant.update = function () {}; ant.spawnProtection = 0;
+  var bee = __foe(11, 21, { level: 4, exact: true }); bee.x = 11; bee.y = 21; bee.update = function () {}; bee.spawnProtection = 0;
+  // (YOUR CLONE, tinted teal beside an enemy ant scout, went with the clones, 2026-12-11)
+  var foeS = __foe(12, 20, { level: 4, exact: true }); foeS.x = 12; foeS.y = 20; foeS.update = function () {}; foeS.spawnProtection = 0;
   // a body's look: its armour's colours (each vertex's, averaged over the pose shown) and its eyes' colour (its glowing parts)
   var lookOf = function (u) { var h = V.bodyOf(u); if (!h) return null; var r = 0, g = 0, b = 0, n = 0, eyes = [];
     h.traverse(function (o) { if (!o.isMesh || !o.visible) return; for (var q = o; q && q !== h; q = q.parent) if (!q.visible) return; var m = [].concat(o.material)[0], c = o.geometry.attributes.color;
@@ -197,7 +197,7 @@ const ON = realPage('dev&engine=3d&oldsewers', RUN(SETUP + `var V = VIEW3D.view,
   var evo = followers[1]; if (evo) { evo.evolved = 'jellyram'; evo._moltAt = -9999; }
   var seen2 = []; var keepDraw = drawNPC; drawNPC = function (a, px, py) { if (a === ant || a === followers[0]) seen2.push([a === ant ? 'ant' : 'egg', Math.round(py - ((a.x - player.visualX + (a.y - player.visualY)) * TILE_H + canvas.height / 2))]); return keepDraw.apply(this, arguments); };
   step(2); drawNPC = keepDraw;
-  out.clone = { has: V.has(cln), foeHas: V.has(foeS), mine: lookOf(cln), foe: lookOf(foeS), teal: '#' + new THREE.Color('#19e6c1').convertSRGBToLinear().getHexString() }; actors = actors.filter(function (a) { return a !== cln && a !== foeS; });
+actors = actors.filter(function (a) { return a !== foeS; });
   out.has = { cube: V.has(player), egg: V.has(followers[0]), evolved: evo ? V.has(evo) : null, ant: V.has(ant), beetle: V.has(bee) }; out.antTop = V.top(ant); out.drawnAt = seen2.slice(0, 2); out.feet = view3dFeet(); out.bodies = V.stats.bodies;
   // the doors, the light, the floor's marks, the items kept
   var door = V.world.doors.filter(function (q) { return q.id === 'door_crystal_hallway'; })[0], st = _fp.items.filter(function (i) { return i.fp === 'door' && i.id === 'door_crystal_hallway'; })[0].st;
@@ -296,16 +296,9 @@ else {
         same(ON.covers.join(' '), 'true true true true', 'built');
         for (const f of ON.floors) { same(f.showing, true, f.id + ': showing'); ok(f.err < 1, f.id + ': off by ' + f.err + ' px'); ok(Math.abs(f.cam - f.h) < 1e-6 && Math.abs(f.h) > 50, f.id + ': the camera does not ride its floor (' + f.cam + ', ' + f.h + ')'); same(f.cube, 1, f.id + ': the cube on its floor'); }
     });
-    check('THE BODIES: the cube, an egg, an evolved form and an ant are the view\'s; a beetle is the game\'s; what is drawn over a unit goes down with its body', () => {
-        same(JSON.stringify(ON.has), JSON.stringify({ cube: true, egg: true, evolved: true, ant: true, beetle: false }), 'whose bodies'); same(ON.antTop, 28, 'a striker\'s bars, as the game\'s drawing has them (its width)');
+    check('THE BODIES: the cube, an egg, an evolved form and two enemies (robots\' forms: an ant was the view\'s and a beetle the game\'s, till the creatures went, 2026-12-11) are the view\'s; what is drawn over a unit goes down with its body', () => {
+        same(JSON.stringify(ON.has), JSON.stringify({ cube: true, egg: true, evolved: true, ant: true, beetle: true }), 'whose bodies'); ok(ON.antTop > 0, 'an enemy\'s bars: ' + ON.antTop);
         same(ON.feet, 30, 'the bodies\' offset'); ok(ON.drawnAt.length === 2 && ON.drawnAt.every(q => q[1] === 30), 'units drawn at ' + JSON.stringify(ON.drawnAt)); ok(ON.bodies >= 5, 'bodies in the picture: ' + ON.bodies);
-    });
-    check('YOUR CLONE (the owner, 2026-11-23, of the clone\'s mark: "C teal mint"): an ant scout clone is the view\'s body, a body of its own, its armour tinted teal and its eyes teal; an enemy ant scout beside it is the view\'s too, untinted, its eyes its own colour', () => {
-        const C = ON.clone; same(JSON.stringify([C.has, C.foeHas]), '[true,true]', 'both drawn by the view'); ok(C.mine && C.foe, 'bodies: ' + JSON.stringify(C));
-        same(C.mine.key, 'ant:scout:0.5:C', 'the clone\'s body, by its own key'); ok(C.foe.key && !/:C$/.test(C.foe.key), 'the enemy\'s body: ' + C.foe.key);
-        const [r, g, b] = C.mine.armour, [fr, fg, fb] = C.foe.armour; ok(g > r * 1.5 && b > r * 1.2, 'the clone\'s armour teal (green and blue over red): ' + JSON.stringify(C.mine.armour)); ok(fr > fg && fg > fb, 'the enemy\'s armour rust and sand (red over green over blue): ' + JSON.stringify(C.foe.armour));
-        const near = (a, b) => { const p = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)); const x = p(a), y = p(b); return x.every((v, i) => Math.abs(v - y[i]) <= 3); };
-        ok(C.mine.eyes.length === 1 && near(C.mine.eyes[0], C.teal), 'the clone\'s eyes teal (' + C.teal + '): ' + C.mine.eyes); ok(C.foe.eyes.length === 1 && !near(C.foe.eyes[0], C.teal), 'the enemy\'s eyes its own: ' + C.foe.eyes);
     });
     check('THE WORLD: a door as open as the game\'s; the room you are in at full light, one you are not in as dark as the game\'s lit room (the owner: "the facilities should be more lit up"; before, "Definitely liking the dark mode more"); a blackout darkens it; the floor\'s marks laid on; the items it does not build left to the game, in its rooms, but for the wall\'s things with no 3D model yet', () => {
         same(ON.doorShut, 0, 'the door shut'); same(ON.doorOpen, 1, 'the door open'); ok(Math.abs(ON.lightHere - ON.wantHere) < 0.006, 'the room you are in, at full light (' + ON.wantHere + '): ' + ON.lightHere); ok(Math.abs(ON.lightAway - ON.wantAway) < 0.006, 'a room you are not in, as dark as the game\'s lit room (' + ON.wantAway + '): ' + ON.lightAway); ok(ON.lightBlack > 0.3, 'the blackout, the chamber\'s darkest tile: ' + ON.lightBlack);
@@ -325,7 +318,7 @@ group('STAGE 5, THE ATTACKS IN 3D (the owner, 2026-11-18: "I need to begin work 
 const ATK = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.attacks; gfxLow = false; _fp.gfxSaved = 'high'; put(13, 19); step(3);   // (HIGH graphics held: a slow test browser would set LOW by itself, js/propsprites.js)
   var m = followers[0]; if (!m) { spawnFollowerAtCrystal('ice'); m = followers[followers.length - 1]; }
   m.element = 'ice'; m.role = 'brawler'; m.evolved = 'maw'; m._moltAt = -9999; m.level = 20; _applyFollowerLevel(m, true); if (typeof energyFill === 'function') energyFill(m); m.x = 14; m.y = 19.5; m.returningToCrystal = false; m.update = function () {}; m.currentWill = 999;
-  var ant = spawnCreature({ species: 'ant', className: 'scout' }); ant.x = 15.1; ant.y = 19.5; ant.update = function () {}; ant.health = ant.maxHealth = 1e6; ant.spawnProtection = 0;
+  var ant = __foe(crystal.x, crystal.y, { exact: true }); ant.x = 15.1; ant.y = 19.5; ant.update = function () {}; ant.health = ant.maxHealth = 1e6; ant.spawnProtection = 0;
   var stop = function (u) { u.update = function () {}; }; actors.forEach(function (u) { if (u !== player) stop(u); }); step(3);
   out.types = A.types(); out.hasMaw = V.has(m);
   var snap = function () { var keep = function (o) { var r = {}; Object.keys(o).forEach(function (k) { var v = o[k]; if (/^_(evo|hd)/.test(k)) return; if (v === null || typeof v !== 'object' && typeof v !== 'function') r[k] = v; }); return r; };
@@ -365,8 +358,8 @@ if (ATK !== null) {
         ok(C.st.ice >= 6 && C.st.rings >= 1 && C.st.puff >= 10, 'at the slam: ' + JSON.stringify(C.st)); ok(C.st.puff <= ATK.cap.puff && C.st.glint <= ATK.cap.glint && C.st.ice <= ATK.cap.ice, 'over the budget');
         ok(C.low.puff <= ATK.cap.puff / 2 && C.low.ice <= ATK.cap.ice / 2 && C.low.puff < C.st.puff, 'LOW graphics: ' + JSON.stringify(C.low)); same(C.after, 0, 'CHOMP\'s memo left after it');
     });
-    check('ABSOLUTE ZERO: the one swallowed is drawn by the view as it is pulled into his mouth, then not (inside him); his swirl, crystals and frost drawn; the game\'s 2D left out; let go at its end', () => {
-        const Z = ATK.zero; same(JSON.stringify([Z.fired, Z.inside, Z.owned]), JSON.stringify([true, true, true]), 'fired, the ant inside him, the view\'s'); same(Z.held, 1, 'pulled in, drawn'); same(Z.heldLater, 0, 'held inside, not drawn');
+    check('ABSOLUTE ZERO: the one swallowed is not drawn once it is inside him (drawn as it was pulled into his mouth while it was an ant, till the creatures went, 2026-12-11); his swirl, crystals and frost drawn; the game\'s 2D left out; let go at its end', () => {
+        const Z = ATK.zero; same(JSON.stringify([Z.fired, Z.inside, Z.owned]), JSON.stringify([true, true, true]), 'fired, the ant inside him, the view\'s'); same(Z.held, 0, 'pulled in: a robot\'s form is not drawn as it is pulled in (an ant was, till the creatures went, 2026-12-11)'); same(Z.heldLater, 0, 'held inside, not drawn');
         ok(Z.st.puff >= 10 && Z.st.ice >= 6, 'drawn in 3D: ' + JSON.stringify(Z.st)); same(Z.saves, 0, '2D drawn'); same(Z.out, true, 'let go');
     });
     check('DRAWING WRITES NOTHING: five more drawings of the same frame (the bite, the slam, the hold) leave every unit and effect of the game as it was', () => {
@@ -386,8 +379,8 @@ const FIRE = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.a
   var mk = function (ev, role, x) { spawnFollowerAtCrystal('fire'); var f = followers[followers.length - 1]; f.element = 'fire'; f.role = role; f.evolved = ev; f._moltAt = -9999; f.level = 20; _applyFollowerLevel(f, true); if (typeof energyFill === 'function') energyFill(f);
     f.x = x; f.y = 19.5; f.returningToCrystal = false; f.update = function () {}; f.currentWill = 999; return f; };
   var q = mk('quillstone', 'brawler', 13.2), h = mk('embercowl', 'sniper', 12.4), t = mk('thermite', 'camper', 13.6); t.y = 18.6;
-  var ant = spawnCreature({ species: 'ant', className: 'scout' }); ant.x = 14.4; ant.y = 19.5; ant.health = ant.maxHealth = 1e6; ant.spawnProtection = 0;
-  var ant2 = spawnCreature({ species: 'ant', className: 'scout' }); ant2.x = 15.4; ant2.y = 18.9; ant2.health = ant2.maxHealth = 1e6; ant2.spawnProtection = 0;
+  var ant = __foe(crystal.x, crystal.y, { exact: true }); ant.x = 14.4; ant.y = 19.5; ant.health = ant.maxHealth = 1e6; ant.spawnProtection = 0;
+  var ant2 = __foe(crystal.x, crystal.y, { exact: true }); ant2.x = 15.4; ant2.y = 18.9; ant2.health = ant2.maxHealth = 1e6; ant2.spawnProtection = 0;
   actors.forEach(function (u) { if (u !== player) u.update = function () {}; }); step(3);
   out.types = A.types(); out.bodies = [V.has(q), V.has(h), V.has(t)];
   var snap = function () { var keep = function (o) { var r = {}; Object.keys(o).forEach(function (k) { var v = o[k]; if (/^_(evo|hd)/.test(k)) return; if (v === null || typeof v !== 'object' && typeof v !== 'function') r[k] = v; }); return r; };
@@ -460,8 +453,8 @@ const ICE = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.at
   var mk = function (ev, role, x) { spawnFollowerAtCrystal('ice'); var f = followers[followers.length - 1]; f.element = 'ice'; f.role = role; f.evolved = ev; f._moltAt = -9999; f.level = 20; _applyFollowerLevel(f, true); if (typeof energyFill === 'function') energyFill(f);
     f.x = x; f.y = 19.5; f.returningToCrystal = false; f.update = function () {}; f.currentWill = 999; return f; };
   var g = mk('igloo', 'camper', 13.4), r = mk('rimestar', 'sniper', 12.4); r.y = 18.6;
-  var ant = spawnCreature({ species: 'ant', className: 'scout' }); ant.x = 14.5; ant.y = 19.5; ant.health = ant.maxHealth = 1e6; ant.spawnProtection = 0;
-  var ant2 = spawnCreature({ species: 'ant', className: 'scout' }); ant2.x = 15.6; ant2.y = 19.0; ant2.health = ant2.maxHealth = 1e6; ant2.spawnProtection = 0;
+  var ant = __foe(crystal.x, crystal.y, { exact: true }); ant.x = 14.5; ant.y = 19.5; ant.health = ant.maxHealth = 1e6; ant.spawnProtection = 0;
+  var ant2 = __foe(crystal.x, crystal.y, { exact: true }); ant2.x = 15.6; ant2.y = 19.0; ant2.health = ant2.maxHealth = 1e6; ant2.spawnProtection = 0;
   actors.forEach(function (u) { if (u !== player) u.update = function () {}; }); step(3);
   out.types = A.types(); out.bodies = [V.has(g), V.has(r)];
   var snap = function () { var keep = function (o) { var q = {}; Object.keys(o).forEach(function (k) { var v = o[k]; if (/^_(evo|hd)/.test(k)) return; if (v === null || typeof v !== 'object' && typeof v !== 'function') q[k] = v; }); return q; };
@@ -520,9 +513,9 @@ const ELEC = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.a
   var mk = function (ev, role, x, y) { spawnFollowerAtCrystal('electric'); var f = followers[followers.length - 1]; f.element = 'electric'; f.role = role; f.evolved = ev; f._moltAt = -9999; f.level = 20; _applyFollowerLevel(f, true); if (typeof energyFill === 'function') energyFill(f);
     f.x = x; f.y = y; f.returningToCrystal = false; f.update = function () {}; f.currentWill = 999; f.attackCooldown = 1e6; return f; };   // (attackCooldown: no everyday hit of its own; each attack here is fired by the test)
   var th = mk('thunderhead', 'sniper', 12.0, 18.6), sk = mk('electroskink', 'brawler', 13.0, 20.3), o = mk('staticorb', 'brawler', 13.4, 19.5), hv = mk('hovershell', 'camper', 12.6, 19.4);
-  var ant = spawnCreature({ species: 'ant', className: 'scout' }); ant.x = 14.5; ant.y = 19.5; ant.health = ant.maxHealth = 1e6; ant.spawnProtection = 0;
-  var ant2 = spawnCreature({ species: 'ant', className: 'scout' }); ant2.x = 15.5; ant2.y = 19.0; ant2.health = ant2.maxHealth = 1e6; ant2.spawnProtection = 0;
-  var ant3 = spawnCreature({ species: 'ant', className: 'scout' }); ant3.x = 15.3; ant3.y = 20.2; ant3.health = ant3.maxHealth = 1e6; ant3.spawnProtection = 0;
+  var ant = __foe(crystal.x, crystal.y, { exact: true }); ant.x = 14.5; ant.y = 19.5; ant.health = ant.maxHealth = 1e6; ant.spawnProtection = 0;
+  var ant2 = __foe(crystal.x, crystal.y, { exact: true }); ant2.x = 15.5; ant2.y = 19.0; ant2.health = ant2.maxHealth = 1e6; ant2.spawnProtection = 0;
+  var ant3 = __foe(crystal.x, crystal.y, { exact: true }); ant3.x = 15.3; ant3.y = 20.2; ant3.health = ant3.maxHealth = 1e6; ant3.spawnProtection = 0;
   actors.forEach(function (u) { if (u !== player) u.update = function () {}; }); step(3);
   var ants = function () { ant.x = 14.5; ant.y = 19.5; ant2.x = 15.5; ant2.y = 19.0; ant3.x = 15.3; ant3.y = 20.2; [ant, ant2, ant3].forEach(function (a) { a.kbVX = a.kbVY = 0; a.stunned = 0; }); [th, sk, o, hv].forEach(function (f) { f.attackCooldown = 1e6; }); };
   out.types = A.types(); out.bodies = [V.has(th), V.has(sk), V.has(o), V.has(hv)];
@@ -607,9 +600,9 @@ const TOX = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.at
   var mk = function (ev, role, x, y) { spawnFollowerAtCrystal('toxic'); var f = followers[followers.length - 1]; f.element = 'toxic'; f.role = role; f.evolved = ev; f._moltAt = -9999; f.level = 20; _applyFollowerLevel(f, true); if (typeof energyFill === 'function') energyFill(f);
     f.x = x; f.y = y; f.returningToCrystal = false; f.update = function () {}; f.currentWill = 999; f.attackCooldown = 1e6; return f; };
   var sp = mk('blightspider', 'camper', 12.6, 19.4), se = mk('seeper', 'brawler', 13.4, 19.5), ro = mk('rotshard', 'sniper', 12.0, 18.6);
-  var ant = spawnCreature({ species: 'ant', className: 'scout' }); ant.x = 14.5; ant.y = 19.5; ant.health = ant.maxHealth = 1e6; ant.spawnProtection = 0;
-  var ant2 = spawnCreature({ species: 'ant', className: 'scout' }); ant2.x = 15.5; ant2.y = 19.0; ant2.health = ant2.maxHealth = 1e6; ant2.spawnProtection = 0;
-  var ant3 = spawnCreature({ species: 'ant', className: 'scout' }); ant3.x = 15.3; ant3.y = 20.2; ant3.health = ant3.maxHealth = 1e6; ant3.spawnProtection = 0;
+  var ant = __foe(crystal.x, crystal.y, { exact: true }); ant.x = 14.5; ant.y = 19.5; ant.health = ant.maxHealth = 1e6; ant.spawnProtection = 0;
+  var ant2 = __foe(crystal.x, crystal.y, { exact: true }); ant2.x = 15.5; ant2.y = 19.0; ant2.health = ant2.maxHealth = 1e6; ant2.spawnProtection = 0;
+  var ant3 = __foe(crystal.x, crystal.y, { exact: true }); ant3.x = 15.3; ant3.y = 20.2; ant3.health = ant3.maxHealth = 1e6; ant3.spawnProtection = 0;
   actors.forEach(function (u) { if (u !== player) u.update = function () {}; }); step(3);
   var ants = function () { ant.x = 14.5; ant.y = 19.5; ant2.x = 15.5; ant2.y = 19.0; ant3.x = 15.3; ant3.y = 20.2; [ant, ant2, ant3].forEach(function (a) { a.kbVX = a.kbVY = 0; a.stunned = 0; }); [sp, se, ro].forEach(function (f) { f.attackCooldown = 1e6; f.smokeForm = 0; }); };
   out.types = A.types(); out.bodies = [V.has(sp), V.has(se), V.has(ro)];
@@ -683,9 +676,9 @@ const FLX = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.at
   var mk = function (ev, role, x, y) { spawnFollowerAtCrystal('flux'); var f = followers[followers.length - 1]; f.element = 'flux'; f.role = role; f.evolved = ev; f._moltAt = -9999; f.level = 20; _applyFollowerLevel(f, true); if (typeof energyFill === 'function') energyFill(f);
     f.x = x; f.y = y; f.returningToCrystal = false; f.update = function () {}; f.currentWill = 999; f.attackCooldown = 1e6; return f; };
   var vs = mk('voidstar', 'sniper', 12.0, 18.6), gp = mk('gooproxy', 'camper', 12.6, 19.4), mi = mk('mimic', 'brawler', 13.4, 19.5);
-  var ant = spawnCreature({ species: 'ant', className: 'scout' }); ant.x = 14.5; ant.y = 19.5; ant.health = ant.maxHealth = 1e6; ant.spawnProtection = 0;
-  var ant2 = spawnCreature({ species: 'ant', className: 'scout' }); ant2.x = 15.5; ant2.y = 19.0; ant2.health = ant2.maxHealth = 1e6; ant2.spawnProtection = 0;
-  var ant3 = spawnCreature({ species: 'ant', className: 'scout' }); ant3.x = 15.3; ant3.y = 20.2; ant3.health = ant3.maxHealth = 1e6; ant3.spawnProtection = 0;
+  var ant = __foe(crystal.x, crystal.y, { exact: true }); ant.x = 14.5; ant.y = 19.5; ant.health = ant.maxHealth = 1e6; ant.spawnProtection = 0;
+  var ant2 = __foe(crystal.x, crystal.y, { exact: true }); ant2.x = 15.5; ant2.y = 19.0; ant2.health = ant2.maxHealth = 1e6; ant2.spawnProtection = 0;
+  var ant3 = __foe(crystal.x, crystal.y, { exact: true }); ant3.x = 15.3; ant3.y = 20.2; ant3.health = ant3.maxHealth = 1e6; ant3.spawnProtection = 0;
   actors.forEach(function (u) { if (u !== player) u.update = function () {}; }); step(3);
   var ants = function () { ant.x = 14.5; ant.y = 19.5; ant2.x = 15.5; ant2.y = 19.0; ant3.x = 15.3; ant3.y = 20.2; [ant, ant2, ant3].forEach(function (a) { a.kbVX = a.kbVY = 0; a.stunned = 0; }); [vs, gp, mi].forEach(function (f) { f.attackCooldown = 1e6; f.fluxAura = 0; }); };
   var home = function (u, x, y) { u.x = x; u.y = y; u.state = 'idle'; u._fpPath = null; u._fxHideUntil = 0; };
@@ -756,9 +749,9 @@ const COR = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.at
   var mk = function (ev, role, x, y) { spawnFollowerAtCrystal('core'); var f = followers[followers.length - 1]; f.element = 'core'; f.role = role; f.evolved = ev; f._moltAt = -9999; f.level = 20; _applyFollowerLevel(f, true); if (typeof energyFill === 'function') energyFill(f);
     f.x = x; f.y = y; f.returningToCrystal = false; f.update = function () {}; f.currentWill = 999; f.attackCooldown = 1e6; return f; };
   var hs = mk('hammerslug', 'camper', 12.6, 19.4), jr = mk('jellyram', 'brawler', 13.4, 19.5), hn = mk('hornshell', 'sniper', 12.0, 18.6);
-  var ant = spawnCreature({ species: 'ant', className: 'scout' }); ant.health = ant.maxHealth = 1e6; ant.spawnProtection = 0;
-  var ant2 = spawnCreature({ species: 'ant', className: 'scout' }); ant2.health = ant2.maxHealth = 1e6; ant2.spawnProtection = 0;
-  var ant3 = spawnCreature({ species: 'ant', className: 'scout' }); ant3.health = ant3.maxHealth = 1e6; ant3.spawnProtection = 0;
+  var ant = __foe(crystal.x, crystal.y, { exact: true }); ant.health = ant.maxHealth = 1e6; ant.spawnProtection = 0;
+  var ant2 = __foe(crystal.x, crystal.y, { exact: true }); ant2.health = ant2.maxHealth = 1e6; ant2.spawnProtection = 0;
+  var ant3 = __foe(crystal.x, crystal.y, { exact: true }); ant3.health = ant3.maxHealth = 1e6; ant3.spawnProtection = 0;
   actors.forEach(function (u) { if (u !== player) u.update = function () {}; });
   var ants = function () { ant.x = 14.5; ant.y = 19.5; ant2.x = 15.5; ant2.y = 19.0; ant3.x = 15.3; ant3.y = 20.2; [ant, ant2, ant3].forEach(function (a) { a.kbVX = a.kbVY = 0; a.stunned = 0; a.health = a.maxHealth; }); [hs, jr, hn].forEach(function (f) { f.attackCooldown = 1e6; f.corePulse = 0; }); };
   var home = function (u, x, y) { u.x = x; u.y = y; u.state = 'idle'; u._fpPath = null; u._fxHideUntil = 0; };
@@ -827,9 +820,9 @@ const BLM = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.at
   var mk = function (ev, role, x, y) { spawnFollowerAtCrystal('blossom'); var f = followers[followers.length - 1]; f.element = 'blossom'; f.role = role; f.evolved = ev; f._moltAt = -9999; f.level = 20; _applyFollowerLevel(f, true); if (typeof energyFill === 'function') energyFill(f);
     f.x = x; f.y = y; f.returningToCrystal = false; f.update = function () {}; f.currentWill = 999; f.attackCooldown = 1e6; return f; };
   var tw = mk('shrub', 'sniper', 12.0, 18.6), sd = mk('sundew', 'brawler', 13.4, 19.5), cc = mk('coralcrab', 'camper', 12.6, 19.4);
-  var ant = spawnCreature({ species: 'ant', className: 'scout' }); ant.health = ant.maxHealth = 1e6; ant.spawnProtection = 0;
-  var ant2 = spawnCreature({ species: 'ant', className: 'scout' }); ant2.health = ant2.maxHealth = 1e6; ant2.spawnProtection = 0;
-  var ant3 = spawnCreature({ species: 'ant', className: 'scout' }); ant3.health = ant3.maxHealth = 1e6; ant3.spawnProtection = 0;
+  var ant = __foe(crystal.x, crystal.y, { exact: true }); ant.health = ant.maxHealth = 1e6; ant.spawnProtection = 0;
+  var ant2 = __foe(crystal.x, crystal.y, { exact: true }); ant2.health = ant2.maxHealth = 1e6; ant2.spawnProtection = 0;
+  var ant3 = __foe(crystal.x, crystal.y, { exact: true }); ant3.health = ant3.maxHealth = 1e6; ant3.spawnProtection = 0;
   actors.forEach(function (u) { if (u !== player) u.update = function () {}; });
   var ants = function () { ant.x = 14.5; ant.y = 19.5; ant2.x = 15.5; ant2.y = 19.0; ant3.x = 15.3; ant3.y = 20.2; [ant, ant2, ant3].forEach(function (a) { a.kbVX = a.kbVY = 0; a.stunned = 0; a.health = a.maxHealth; a._scentBy = null; }); [tw, sd, cc].forEach(function (f) { f.attackCooldown = 1e6; f.state = 'idle'; f.attackAnim = 0; }); };
   ants(); step(3); out.types = A.types(); out.bodies = [V.has(tw), V.has(sd), V.has(cc)];
@@ -876,7 +869,7 @@ if (BLM !== null) {
         const R = BLM.r; same(JSON.stringify([R.sting.owned, R.sting.body, R.sting.st.beams > 0]), '[true,true,true]', 'the sting: ' + JSON.stringify(R.sting));
         same(JSON.stringify([R.puff.fired, R.puff.lured > 0, R.puff.owned]), '[true,true,true]', 'the puff: ' + JSON.stringify(R.puff)); ok(R.puff.st.smoke > 4 && R.puff.low.smoke < R.puff.st.smoke, 'its scent, and LOW: ' + JSON.stringify(R.puff.st) + ' / ' + JSON.stringify(R.puff.low));
         same(JSON.stringify([R.heal.fired, R.heal.owned, R.heal.st.beams > 0]), '[true,true,true]', 'the heal: ' + JSON.stringify(R.heal));
-        same(JSON.stringify([R.consume.fired, R.consume.pulled > 0, R.consume.owned, R.consume.out]), '[true,true,true,true]', 'CONSUME: ' + JSON.stringify(R.consume)); ok(R.consume.low.puff <= R.consume.st.puff, 'LOW: ' + JSON.stringify(R.consume.low) + ' of ' + JSON.stringify(R.consume.st));
+        same(JSON.stringify([R.consume.fired, R.consume.pulled > 0, R.consume.owned, R.consume.out]), '[true,false,true,true]',   /* (the one swallowed, a robot's form, is not drawn pulled in: an ant was, till the creatures went, 2026-12-11) */ 'CONSUME: ' + JSON.stringify(R.consume)); ok(R.consume.low.puff <= R.consume.st.puff, 'LOW: ' + JSON.stringify(R.consume.low) + ' of ' + JSON.stringify(R.consume.st));
     });
     check('THE STONEPETAL: its hit, STAKE RING (its ring and its spikes, the 2D\'s left out) and REEF PILLAR (its shards, its outcrop of three, the 2D\'s left out; it crumbles when taken away): each the view\'s, drawn in 3D; LOW graphics halves them', () => {
         const R = BLM.r; same(JSON.stringify([R.hit.owned, R.hit.body, R.hit.st.solids > 0]), '[true,true,true]', 'the hit: ' + JSON.stringify(R.hit));
@@ -902,7 +895,7 @@ const WTR = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.at
   var mk = function (ev, role, x, y) { spawnFollowerAtCrystal('water'); var f = followers[followers.length - 1]; f.element = 'water'; f.role = role; f.evolved = ev; f._moltAt = -9999; f.level = 20; f.testChamber = true; f.energy = ['water', 'water', 'water']; _applyFollowerLevel(f, true);
     f.x = x; f.y = y; f.returningToCrystal = false; f.update = function () {}; f.currentWill = 999; f.attackCooldown = 1e6; return f; };
   var hs = mk('hydrastone', 'brawler', 13.4, 19.5), ts = mk('tidestrider', 'sniper', 12.0, 18.6), dp = mk('divepod', 'camper', 12.6, 19.4);
-  var ant = spawnCreature({ species: 'ant', className: 'scout' }); ant.health = ant.maxHealth = 1e6; ant.spawnProtection = 0;
+  var ant = __foe(crystal.x, crystal.y, { exact: true }); ant.health = ant.maxHealth = 1e6; ant.spawnProtection = 0;
   actors.forEach(function (u) { if (u !== player) u.update = function () {}; });
   var ants = function () { ant.x = 14.5; ant.y = 19.5; ant.kbVX = ant.kbVY = 0; ant.health = ant.maxHealth; ant.soaked = 0; [hs, ts, dp].forEach(function (f) { f.attackCooldown = 1e6; f.state = 'idle'; f.attackAnim = 0; }); };
   ants(); step(3); out.types = A.types(); out.bodies = [V.has(hs), V.has(ts), V.has(dp)];
@@ -950,154 +943,16 @@ if (WTR !== null) {
 }
 
 
-group('STAGE 5, THE ENEMIES IN 3D (the owner, 2026-11-27: "Start enemy attacks"): the wild ants, worker, scout, striker and tank (the enemies the view has bodies for)');
-// Four enemy ants beside two followers in the Crystal Chamber (their own updates stopped, so each attack is only what the game's own function makes: js/predator.js _biteTick, js/abilities.js abilityTick).
-const ENM = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.attacks; gfxLow = false; _fp.gfxSaved = 'high'; put(13, 19); step(3);
-  var mk = function (ev, el, role, x, y) { spawnFollowerAtCrystal(el); var f = followers[followers.length - 1]; f.element = el; f.role = role; f.evolved = ev; f._moltAt = -9999; f.level = 20; _applyFollowerLevel(f, true);
-    f.x = x; f.y = y; f.returningToCrystal = false; f.update = function () {}; f.health = f.maxHealth = 1e6; f.attackCooldown = 1e6; return f; };
-  var mw = mk('maw', 'ice', 'brawler', 13.4, 19.5), tw = mk('shrub', 'blossom', 'sniper', 12.2, 18.4);
-  var ant = function (c) { var a = spawnCreature({ species: 'ant', className: c }); a.health = a.maxHealth = 1e6; a.spawnProtection = 0; a.provoked = true; return a; };
-  var wk = ant('worker'), sc = ant('scout'), st2 = ant('striker'), tk = ant('tank'), ants = [wk, sc, st2, tk];
-  actors.forEach(function (u) { if (u !== player) u.update = function () {}; });
-  var home = function () { wk.x = 14.4; wk.y = 19.5; sc.x = 15.4; sc.y = 20.6; st2.x = 16.4; st2.y = 18.4; tk.x = 15.2; tk.y = 18.6; ants.forEach(function (a) { a.attackWindup = 0; a.attackAnim = 0; a.state = 'attack'; a.abilityPhase = 'charging'; a.abilityCharge = 0; a.leapLift = 0; a.health = a.maxHealth; a.dirX = -1; a.dirY = 0; });
-    mw.health = mw.maxHealth; tw.health = tw.maxHealth; };
-  home(); step(3); out.types = A.types(); out.bodies = ants.map(function (a) { return V.has(a); }); out.kids = ants.map(function (a) { return A.kid(a); });
-  var snap = function () { var keep = function (q) { var r = {}; Object.keys(q).forEach(function (k) { var v = q[k]; if (/^_(evo|hd)/.test(k)) return; if (v === null || typeof v !== 'object' && typeof v !== 'function') r[k] = v; }); return r; };
-    return JSON.stringify({ a: actors.map(keep), e: elementEffects.map(keep) }); };
-  var same = function () { var s1 = snap(); for (var i = 0; i < 4; i++) V.draw(null); return snap() === s1; };
-  var st = function () { return JSON.parse(JSON.stringify(A.stats)); }, peak = { beams: 0, smoke: 0, puff: 0, glint: 0, fire: 0, solids: 0, flats: 0, ribbons: 0 }, pk = function () { for (var k in peak) peak[k] = Math.max(peak[k], A.stats[k] || 0); };
-  var low = function (o) { gfxLow = true; V.draw(null); o.low = st(); gfxLow = false; V.draw(null); };
-  var col = function (type, c, r) { return elementEffects.filter(function (e) { return e.type === type && e.color === c && (r === undefined || Math.abs(e.radius - r) < 1e-6); }); }, R = out.r = {};
-  var run = function (a, fn, n) { for (var i = 0; i < n; i++) { fn(); if (V.dry) V.dry(i < n - 1); render(); } if (V.dry) V.dry(false); };
-  var rz = function (a) { var h = V.bodyOf(a); return h ? +h.rotation.z.toFixed(3) : null; };
-  // THE BITE (the worker's, on the Frost Maw): its rear-back, the landing (the snap, the cuts on the one hit); the same bite with no one in reach (the snap alone)
-  wk.update = function () { this._biteTick(mw); }; wk.attackCooldown = 0; var h0 = mw.health; run(wk, function () {}, 12); R.bite = { rear: rz(wk), wind: wk.attackWindup };
-  for (var i = 0; i < 12 && !(wk.attackAnim > 0); i++) step(1); R.bite.hurt = mw.health < h0; step(2); R.bite.st = st(); R.bite.lunge = rz(wk); R.bite.same = same(); pk(); low(R.bite); step(30);
-  wk.update = function () {}; home(); wk.x = 17.5; wk.y = 21.5; step(2); wk.update = function () { this._biteTick(mw); }; wk.attackCooldown = 0; for (var i = 0; i < 40 && !(wk.attackAnim > 0); i++) step(1); step(2); R.miss = { st: st() }; wk.update = function () {}; step(30); home(); step(2);
-  // GROUND SLAM (the tank, the Frost Maw within its trigger): its wind-up (its reach marked: the 2D's mark the view's), its flare, the slam's ring and its five puffs
-  tk.x = 14.3; tk.y = 19.4; tk.abilityCharge = 100; tk.update = function () { abilityTick(this); }; step(3); R.slam = { phase: tk.abilityPhase, mark: view3dOwnsFx(tk, 'abilityMark'), fl: col('impact', '#ffb347', 0.5).some(function (e) { return view3dOwnsFx(e); }) };
-  step(20); R.slam.rear = rz(tk); for (var i = 0; i < 40 && tk.abilityPhase === 'winding'; i++) step(1); var rg = col('ring', '#ffb347', ABILITY_DEFS.GROUND_SLAM.radius)[0], du = col('impact', '#c9a060', 0.7); step(5);
-  R.slam.ring = !!rg && view3dOwnsFx(rg); R.slam.dust = du.length; R.slam.dustOwned = du.filter(function (e) { return view3dOwnsFx(e); }).length; R.slam.st = st(); R.slam.same = same(); pk(); low(R.slam); tk.update = function () {}; step(40); elementEffects.length = 0; home(); step(2);
-  // LEAP STRIKE (the striker, at the Thornwhip, a Mage 2 to 4 tiles off): crouched with its landing marked, in the air, its landing (the game's impacts) and the cuts on the one it reached
-  st2.x = 15.3; st2.y = 18.4; st2.abilityCharge = 100; st2.update = function () { tw.x = 12.2; tw.y = 18.4; tw.kbVX = tw.kbVY = 0; abilityTick(this); };   /* (the Thornwhip held where it stands: it was moved off, and missed) */ step(3); R.leap = { phase: st2.abilityPhase, target: st2.strikeTarget === tw, mark: view3dOwnsFx(st2, 'abilityMark') }; step(16); R.leap.crouch = rz(st2);
-  for (var i = 0; i < 30 && st2.abilityPhase !== 'active'; i++) step(1); step(8); R.leap.air = { lift: st2.leapLift, st: st() }; var h1 = tw.health; for (var i = 0; i < 30 && st2.abilityPhase === 'active'; i++) step(1); var ld = col('impact', '#ff6a4a', 0.45); step(3);
-  R.leap.hurt = tw.health < h1; R.leap.d = +Math.hypot(st2.x - tw.x, st2.y - tw.y).toFixed(2); R.leap.to = [+st2.leapToX.toFixed(2), +st2.leapToY.toFixed(2)]; R.leap.land = ld.length; R.leap.landOwned = ld.filter(function (e) { return view3dOwnsFx(e); }).length; R.leap.st = st(); R.leap.same = same(); pk(); low(R.leap); st2.update = function () {}; step(30); elementEffects.length = 0; home(); step(2);
-  // CALL FOR BACKUP (the scout, under half its health): its calling, its flare, the two that answer coming up (the game's impacts at each)
-  sc.health = sc.maxHealth * 0.3; sc.abilityCharge = 100; sc.update = function () { abilityTick(this); }; var na = actors.length; step(3); R.call = { phase: sc.abilityPhase, fl: col('impact', '#ffb347', 0.5).some(function (e) { return view3dOwnsFx(e); }) }; step(12); R.call.rear = rz(sc); R.call.st0 = st();
-  for (var i = 0; i < 30 && sc.abilityPhase === 'winding'; i++) step(1); var ri = col('impact', '#ffb347', 0.4); step(3); R.call.came = actors.length - na; R.call.rise = ri.length; R.call.riseOwned = ri.filter(function (e) { return view3dOwnsFx(e); }).length; R.call.st = st(); R.call.same = same(); pk(); low(R.call);
-  sc.update = function () {}; actors.forEach(function (u) { if (u.backup) { u.update = function () {}; u.dead = true; } }); step(30); elementEffects.length = 0; home(); step(2);
-  out.peak = peak; out.cap = A.CAP;
-  // A CLONE (one of yours) is no enemy here: its kind is none, and the view draws its attacks as before
-  var cl = spawnCreature({ species: 'ant', className: 'striker' }); cl.isClone = true; cl.team = 'green'; out.clone = A.kid(cl); cl.dead = true;   /* (a clone is drawn by its own entry: below, YOUR ANT CLONES IN 3D) */
-  // A FAULT: the tank's entry made to fail: its slam is the game's 2D drawing again, the view and the other ants go on
-  tk.x = 14.3; tk.y = 19.4; tk.abilityCharge = 100; tk.update = function () { abilityTick(this); }; for (var i = 0; i < 60 && tk.abilityPhase !== 'charging' || i < 3; i++) step(1); var rg2 = col('ring', '#ffb347', ABILITY_DEFS.GROUND_SLAM.radius)[0]; A.breakFor('ant_tank'); step(2);
-  out.fault = { bad: A.bad(), owned: !!rg2 && view3dOwnsFx(rg2), state: VIEW3D.state, showing: VIEW3D.showing, body: V.has(tk), others: V.has(wk) }; A.mend('ant_tank'); tk.update = function () {}; step(2);`));
-if (ENM !== null) {
-    check('the registry: the enemy ants\' entries (worker, scout, striker, tank), their effects; their bodies the view\'s', () => {
-        ok(!ENM.none, 'the page left no result'); ok(!ENM.threw, ENM.threw); same(ENM.errs.join(' | '), '', 'errors'); same(ENM.state, 'ready', 'the view');
-        same(JSON.stringify([ENM.types.ant_worker, ENM.types.ant_scout, ENM.types.ant_striker, ENM.types.ant_tank]), JSON.stringify(new Array(4).fill(['impact', 'ring'])), 'what each draws');
-        same(JSON.stringify(ENM.bodies), '[true,true,true,true]', 'their bodies the view\'s'); same(JSON.stringify(ENM.kids), JSON.stringify(['ant_worker', 'ant_scout', 'ant_striker', 'ant_tank']), 'their kinds');
-    });
-    check('THE BITE: reared back as it winds up, thrown forward as it lands; its snap, and the cuts on the one it hit (a bite that hits no one: the snap alone); LOW graphics halves it', () => {
-        const R = ENM.r; ok(R.bite.wind > 0 && R.bite.rear > 0.1, 'the rear-back: ' + JSON.stringify(R.bite)); ok(R.bite.hurt, 'the game\'s bite did not land'); ok(R.bite.lunge < 0, 'the lunge: ' + R.bite.lunge);
-        ok(R.bite.st.beams > R.miss.st.beams && R.miss.st.beams > 0, 'the cuts on the one hit (' + R.bite.st.beams + ' strips) and the snap alone (' + R.miss.st.beams + ')'); ok(R.bite.low.beams < R.bite.st.beams, 'LOW: ' + JSON.stringify(R.bite.low));
-    });
-    check('GROUND SLAM: reared up, its reach marked on the floor (the 2D\'s mark left out), its flare; the slam\'s ring and its five puffs the view\'s (stones, dust, cracks); LOW graphics halves it', () => {
-        const R = ENM.r.slam; same(JSON.stringify([R.phase, R.mark, R.fl, R.rear > 0.2]), '["winding",true,true,true]', 'the wind-up: ' + JSON.stringify(R));
-        same(JSON.stringify([R.ring, R.dust, R.dustOwned]), '[true,5,5]', 'the slam'); ok(R.st.solids >= 5 && R.st.ribbons >= 3 && R.st.smoke > 10 && R.low.smoke < R.st.smoke, 'its stones, cracks and dust, and LOW: ' + JSON.stringify(R.st) + ' / ' + JSON.stringify(R.low));
-    });
-    check('LEAP STRIKE: crouched, its landing marked (the 2D\'s mark left out); in the air on the game\'s arc; its landing\'s impacts the view\'s, and the cuts on the one it reached; LOW graphics halves it', () => {
-        const R = ENM.r.leap; same(JSON.stringify([R.phase, R.target, R.mark, R.crouch < 0]), '["winding",true,true,true]', 'the crouch: ' + JSON.stringify(R));
-        ok(R.air.lift > 5 && R.air.st.beams > 0, 'in the air: ' + JSON.stringify(R.air)); same(JSON.stringify([R.hurt, R.land, R.landOwned]), '[true,3,3]', 'the landing: ' + JSON.stringify(R)); ok(R.st.beams > 0 && R.low.smoke <= R.st.smoke, 'its cuts and dust, and LOW: ' + JSON.stringify(R.st) + ' / ' + JSON.stringify(R.low));
-    });
-    check('CALL FOR BACKUP: its head up, calling (its calls drawn), its flare; the two that answer come up out of the floor (the game\'s impacts at each, the view\'s); LOW graphics halves it', () => {
-        const R = ENM.r.call; same(JSON.stringify([R.phase, R.fl, R.rear > 0.1, R.st0.beams > 0]), '["winding",true,true,true]', 'the call: ' + JSON.stringify(R));
-        ok(R.came >= 1 && R.rise === R.came * 2 && R.riseOwned === R.rise, 'those who came: ' + JSON.stringify(R)); ok(R.st.smoke > 4 && R.low.smoke < R.st.smoke, 'their earth, and LOW: ' + JSON.stringify(R.st) + ' / ' + JSON.stringify(R.low));
-    });
-    check('THE BUDGET: at their busiest within it; DRAWING WRITES NOTHING (four more drawings of the same frame leave every unit and effect as it was); a clone of yours is not an enemy here (its kind its own)', () => {
-        const P = ENM.peak, C = ENM.cap; ok(P.beams <= C.beam && P.smoke <= C.smoke && P.puff <= C.puff && P.glint <= C.glint && P.fire <= C.fire && P.flats <= C.flat, 'over the budget: ' + JSON.stringify(P));
-        const R = ENM.r; same(JSON.stringify([R.bite.same, R.slam.same, R.leap.same, R.call.same]), '[true,true,true,true]', 'unchanged'); same(ENM.clone, 'clone_ant_striker', 'a clone\'s kind (its own, not an enemy\'s)');
-    });
-    check('A FAULT in one enemy class\'s 3D drawing: its effects go back to the game\'s 2D drawing, the view and the other bodies go on', () => {
-        const F = ENM.fault; same(JSON.stringify([F.bad, F.owned, F.state, F.showing, F.body, F.others]), JSON.stringify([['ant_tank'], false, 'ready', true, true, true]), 'after the fault');
-    });
-    check('the game\'s side: the 2D marks of GROUND SLAM\'s reach and LEAP STRIKE\'s landing ask the view first (js/abilities.js drawAbilityCharge)', () => {
-        ok(/view3dOwnsFx\(actor, 'abilityMark'\)/.test(rd('js/abilities.js')), 'js/abilities.js');
-    });
-}
-
-group('STAGE 5, YOUR ANT CLONES IN 3D (the owner, 2026-11-27: "Push then clones"): the bite, MANDIBLE FRENZY, the scout\'s LEAP and POUNCE, in your side\'s colours');
-// Your ant clones (mark C) beside two enemy ants in the Crystal Chamber (their own updates stopped, so each attack is only what the game's own function makes: js/predator.js _biteTick,
-// js/abilities.js abilityTick, js/mutator.js clonePounceTick).
-const CLN = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.attacks; gfxLow = false; _fp.gfxSaved = 'high'; put(13, 19); step(3);
-  var foe = function (c, x, y) { var a = spawnCreature({ species: 'ant', className: c }); a.health = a.maxHealth = 1e6; a.spawnProtection = 0; a.x = x; a.y = y; return a; };
-  var e1 = foe('scout', 15.4, 19.5), e2 = foe('scout', 15.0, 20.6);
-  var cl = function (c, x, y) { var a = makeClone('ant', c, x, y, 'hunt', { level: 6, xp: 0 }); a.health = a.maxHealth = 1e6; a.spawnProtection = 0; a.x = x; a.y = y; a.update = function () {}; return a; };
-  var cw = cl('worker', 14.4, 19.5), cs = cl('striker', 14.2, 20.1), cc = cl('scout', 13.2, 18.4);
-  actors.forEach(function (u) { if (u !== player) u.update = function () {}; });
-  var home = function () { cw.x = 14.4; cw.y = 19.5; cs.x = 14.2; cs.y = 20.1; cc.x = 13.2; cc.y = 18.4; e1.x = 15.4; e1.y = 19.5; e2.x = 15.0; e2.y = 20.6; [cw, cs, cc, e1, e2].forEach(function (a) { a.attackWindup = 0; a.attackAnim = 0; a.abilityPhase = 'charging'; a.abilityCharge = 0; a.leapLift = 0; a.health = a.maxHealth; a.update = function () {}; }); };
-  home(); step(3); out.kids = [A.kid(cw), A.kid(cs), A.kid(cc), A.kid(e1)]; out.bodies = [V.has(cw), V.has(cs), V.has(cc)]; out.keys = [cw.abilityKey || null, cs.abilityKey, cc.abilityKey];
-  var snap = function () { var keep = function (q) { var r = {}; Object.keys(q).forEach(function (k) { var v = q[k]; if (/^_(evo|hd)/.test(k)) return; if (v === null || typeof v !== 'object' && typeof v !== 'function') r[k] = v; }); return r; };
-    return JSON.stringify({ a: actors.map(keep), e: elementEffects.map(keep) }); };
-  var same = function () { var s1 = snap(); for (var i = 0; i < 4; i++) V.draw(null); return snap() === s1; };
-  var st = function () { return JSON.parse(JSON.stringify(A.stats)); }, peak = { beams: 0, smoke: 0, puff: 0, glint: 0, fire: 0, solids: 0, flats: 0 }, pk = function () { for (var k in peak) peak[k] = Math.max(peak[k], A.stats[k] || 0); };
-  var low = function (o) { gfxLow = true; V.draw(null); o.low = st(); gfxLow = false; V.draw(null); };
-  var col = function (type, c, r) { return elementEffects.filter(function (e) { return e.type === type && e.color === c && (r === undefined || Math.abs(e.radius - r) < 1e-6); }); }, R = out.r = {};
-  var rz = function (a) { var h = V.bodyOf(a); return h ? +h.rotation.z.toFixed(3) : null; };
-  // THE BITE (the worker clone's, at an enemy scout: the game's bite lands on one of the two in its reach): its rear-back, its snap and the cuts on the one it hurt
-  cw.update = function () { this._biteTick(e1); }; cw.attackCooldown = 0; var h0 = e1.health, h2 = e2.health; for (var i = 0; i < 40 && !(cw.attackWindup > 0 && cw.attackWindup <= 3); i++) step(1); R.bite = { rear: rz(cw), wind: cw.attackWindup };
-  for (var i = 0; i < 12 && !(cw.attackAnim > 0); i++) step(1); R.bite.hurt = e1.health < h0 || e2.health < h2; step(2); R.bite.st = st(); R.bite.same = same(); pk(); low(R.bite); cw.update = function () {}; step(30); home(); step(2);
-  // MANDIBLE FRENZY (the striker clone, both enemies within its reach): its wind-up and flare, its strikes (the game's impacts the view's) and the cuts on those hurt
-  cs.abilityCharge = 100; cs.update = function () { abilityTick(this); }; step(3); R.fz = { phase: cs.abilityPhase, fl: col('impact', '#aa55ff', 0.5).some(function (e) { return view3dOwnsFx(e); }) }; step(14); R.fz.rear = rz(cs);
-  for (var i = 0; i < 30 && cs.abilityPhase === 'winding'; i++) step(1); var ha = e1.health, hb = e2.health, sk = [], sto = 0; for (var i = 0; i < 40; i++) { step(1); col('impact', '#aa55ff', 0.45).forEach(function (e) { if (sk.indexOf(e) < 0) sk.push(e); }); sto += sk.filter(function (e) { return e.life > 0 && view3dOwnsFx(e); }).length > 0 ? 1 : 0; if (i === 13) { R.fz.st = st(); R.fz.same = same(); pk(); low(R.fz); } }
-  R.fz.hurt = (e1.health < ha ? 1 : 0) + (e2.health < hb ? 1 : 0); R.fz.strikes = sk.length; R.fz.owned = sto; cs.update = function () {}; for (var i = 0; i < 60 && cs.abilityPhase !== 'charging'; i++) step(1); step(20); elementEffects.length = 0; home(); step(2);
-  // LEAP (the scout clone, under 40% of its health, an enemy near): its crouch, its flare, its arc away, its landing (the game's impacts the view's)
-  cc.x = 14.3; cc.y = 19.2; cc.health = cc.maxHealth * 0.3; cc.abilityCharge = 100; cc.update = function () { abilityTick(this); }; step(3); R.lp = { phase: cc.abilityPhase, fl: col('impact', '#ffdd44', 0.5).some(function (e) { return view3dOwnsFx(e); }) }; step(12); R.lp.crouch = rz(cc);
-  for (var i = 0; i < 30 && cc.abilityPhase !== 'active'; i++) step(1); step(10); R.lp.air = { lift: cc.leapLift, st: st() }; for (var i = 0; i < 30 && cc.abilityPhase === 'active'; i++) step(1); var ld = col('impact', '#ffdd44', 0.4); step(2);
-  R.lp.land = ld.length; R.lp.landOwned = ld.filter(function (e) { return view3dOwnsFx(e); }).length; R.lp.st = st(); R.lp.same = same(); pk(); low(R.lp); cc.update = function () {}; step(20); elementEffects.length = 0; home(); step(2);
-  // POUNCE (the worker clone with the upgrade, an enemy past its reach): crouched, in the air, landed: its bite's cuts, the game's impact the view's
-  cw.x = 12.6; cw.y = 19.5; cw.pounceRange = 4; cw.pounceReady = 0; cw._nearestEnemy = e1; cw.update = function () { this._nearestEnemy = e1; clonePounceTick(this); }; step(2); R.po = { started: !!cw.pounce }; step(8); R.po.wind = rz(cw);
-  for (var i = 0; i < 30 && cw.pounce && cw.pounce.phase !== 'air'; i++) step(1); step(10); R.po.air = { lift: cw.leapLift, st: st() }; var hp0 = e1.health; for (var i = 0; i < 30 && cw.pounce; i++) step(1); var pi = elementEffects.filter(function (e) { return e.type === 'impact' && Math.abs(e.radius - 0.8) < 1e-6; }); step(3);
-  R.po.hurt = e1.health < hp0; R.po.imp = pi.length; R.po.impOwned = pi.filter(function (e) { return view3dOwnsFx(e); }).length; R.po.st = st(); R.po.same = same(); pk(); low(R.po); cw.update = function () {}; step(20); elementEffects.length = 0; home(); step(2);
-  out.peak = peak; out.cap = A.CAP;
-  // A FAULT: the striker clone's entry made to fail: its frenzy's strikes are the game's 2D drawing again; the enemies' entries and the view go on
-  cs.abilityCharge = 100; cs.update = function () { abilityTick(this); }; for (var i = 0; i < 40 && cs.abilityPhase !== 'active'; i++) step(1); step(13); var fi = col('impact', '#aa55ff', 0.45).filter(function (e) { return e.life > 0; })[0]; A.breakFor('clone_ant_striker'); step(1);
-  out.fault = { bad: A.bad(), owned: !!fi && view3dOwnsFx(fi), state: VIEW3D.state, showing: VIEW3D.showing, body: V.has(cs), others: V.has(e1), enemy: A.covers('ant_striker') }; A.mend('clone_ant_striker'); cs.update = function () {}; step(2);`));
-if (CLN !== null) {
-    check('the registry: your ant clones\' entries (worker, striker, scout), apart from the enemies\'; their specials the game\'s own (none, MANDIBLE FRENZY, LEAP); their bodies the view\'s', () => {
-        ok(!CLN.none, 'the page left no result'); ok(!CLN.threw, CLN.threw); same(CLN.errs.join(' | '), '', 'errors'); same(CLN.state, 'ready', 'the view');
-        same(JSON.stringify(CLN.kids), JSON.stringify(['clone_ant_worker', 'clone_ant_striker', 'clone_ant_scout', 'ant_scout']), 'their kinds'); same(JSON.stringify(CLN.keys), JSON.stringify([null, 'MANDIBLE_FRENZY', 'LEAP']), 'their specials');
-        same(JSON.stringify(CLN.bodies), '[true,true,true]', 'their bodies the view\'s');
-    });
-    check('YOUR CLONE\'S BITE: reared back, its snap and the cuts on the creature it hurt (in your side\'s teal); LOW graphics halves it', () => {
-        const R = CLN.r.bite; ok(R.wind > 0 && R.rear > 0.1 && R.hurt, 'the rear-back and the bite: ' + JSON.stringify(R)); ok(R.st.beams > 4 && R.low.beams < R.st.beams, 'the snap and cuts, and LOW: ' + JSON.stringify(R.st) + ' / ' + JSON.stringify(R.low));
-    });
-    check('MANDIBLE FRENZY (your striker clone): its wind-up and flare; its strikes the view\'s, the cuts on both enemies in its reach; LOW graphics halves it', () => {
-        const R = CLN.r.fz; same(JSON.stringify([R.phase, R.fl, R.rear > 0.1]), '["winding",true,true]', 'the wind-up: ' + JSON.stringify(R));
-        ok(R.strikes >= 3 && R.owned > 0 && R.hurt === 2, 'its strikes: ' + JSON.stringify(R)); ok(R.st.beams > 8 && R.low.beams < R.st.beams, 'its cuts and ring, and LOW: ' + JSON.stringify(R.st) + ' / ' + JSON.stringify(R.low));
-    });
-    check('LEAP (your scout clone\'s escape): crouched, its flare, its arc on the game\'s lift, its landing\'s impacts the view\'s', () => {
-        const R = CLN.r.lp; same(JSON.stringify([R.phase, R.fl, R.crouch < 0]), '["winding",true,true]', 'the crouch: ' + JSON.stringify(R));
-        ok(R.air.lift > 5 && R.air.st.beams > 0, 'in the air: ' + JSON.stringify(R.air)); same(JSON.stringify([R.land, R.landOwned]), '[2,2]', 'the landing: ' + JSON.stringify(R));
-    });
-    check('POUNCE (your clone with the upgrade): crouched, in the air, its bite as it lands (the cuts; the game\'s impact the view\'s)', () => {
-        const R = CLN.r.po; same(JSON.stringify([R.started, R.air.lift > 5, R.hurt, R.imp, R.impOwned]), '[true,true,true,1,1]', 'POUNCE: ' + JSON.stringify(R)); ok(R.st.beams > 4, 'its cuts: ' + JSON.stringify(R.st));
-    });
-    check('THE BUDGET within it; DRAWING WRITES NOTHING; A FAULT in one clone\'s entry sends its effects back to the 2D, the enemies\' entries and the view going on', () => {
-        const P = CLN.peak, C = CLN.cap; ok(P.beams <= C.beam && P.smoke <= C.smoke && P.puff <= C.puff && P.glint <= C.glint && P.fire <= C.fire && P.flats <= C.flat, 'over the budget: ' + JSON.stringify(P));
-        const R = CLN.r; same(JSON.stringify([R.bite.same, R.fz.same, R.lp.same, R.po.same]), '[true,true,true,true]', 'unchanged');
-        const F = CLN.fault; same(JSON.stringify([F.bad, F.owned, F.state, F.showing, F.body, F.others, F.enemy]), JSON.stringify([['clone_ant_striker'], false, 'ready', true, true, true, true]), 'after the fault: ' + JSON.stringify(F.dbg));
-    });
-}
-
+// STAGE 5, THE ENEMIES IN 3D (the wild ants' bite, GROUND SLAM, LEAP STRIKE, CALL FOR BACKUP) and YOUR ANT CLONES IN 3D: removed with the creatures and the clones, 2026-12-11
+// (view3d/attacks_enemy.js deleted; tests/nobugs.js holds that they are gone)
 group('APPROVED LOOKS WIN (the owner, 2026-11-21): in a card battle an Ultimate the attacks\' registry draws is not drawn again by the battle\'s fields (view3d/fields.js); one it does not draw still is');
 const WON = realPage('dev&cards&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.attacks; window.requestAnimationFrame = function () { return 0; }; gfxLow = false; _fp.gfxSaved = 'high'; classPickerOpen = false; crystalMenuOpen = false; selectedUnits.clear();
-  actors = actors.filter(function (a) { return !(a instanceof Predator) && !a.isClone && !a.isFollower; }); followers.length = 0; for (var k in followerByElement) followerByElement[k].length = 0;
+  actors = actors.filter(function (a) { return !(!!a && !!a.isRival) && !a.isClone && !a.isFollower; }); followers.length = 0; for (var k in followerByElement) followerByElement[k].length = 0;
   var cells = partyRoomCells('crystal_chamber'), c0 = cells[Math.floor(cells.length * 0.5)]; put(c0[0], c0[1]);
   var mk = function (ev, dx) { var D = EVOLUTIONS[ev]; spawnFollowerAtCrystal(D.element); var f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 0; f.x = player.x + dx; f.y = player.y + 0.6;
     f.element = D.element; f.role = D.role; f.evolved = ev; f._moltAt = -1e9; f.level = 20; _applyFollowerLevel(f, true); if (typeof energyFill === 'function') energyFill(f); f.health = f.maxHealth = 1e6; f.currentWill = 999; return f; };
   var th = mk('thunderhead', 0.5), vs = mk('voidstar', 1.0), tw = mk('shrub', 1.5); partyTick();
-  var foe = function (x, y) { var e = spawnCreature({ species: 'ant', className: 'scout' }), q = _fpNearestCellOpen(x, y); e.x = q[0]; e.y = q[1]; e.health = e.maxHealth = 1e6; e.provoked = false; e.state = 'wander'; return e; };
+  var foe = function (x, y) { var e = __foe(crystal.x, crystal.y, { exact: true }), q = _fpNearestCellOpen(x, y); e.x = q[0]; e.y = q[1]; e.health = e.maxHealth = 1e6; e.provoked = false; e.state = 'wander'; return e; };
   var foes = [foe(player.x + 3, player.y + 0.2), foe(player.x + 3.6, player.y + 1.3), foe(player.x + 3.4, player.y - 1)];
   var tick = function (n, dry) { for (var i = 0; i < n; i++) { foes.forEach(function (a) { a.health = a.maxHealth; }); th.health = th.maxHealth; vs.health = vs.maxHealth; tw.health = tw.maxHealth; player.health = player.maxHealth; if (V.dry) V.dry(!!dry || i < n - 1); render(); } if (V.dry) V.dry(false); };   /* (of n frames only the last is drawn, and none with dry: the battle's walk to the Thornwhip's turn took some 450 drawn frames, over the page's time under load: 'the page left no result', 2026-11-27) */
   tick(4); CARD_BATTLE.speedFast = Infinity; CARD_BATTLE.dealt = false; CARD_BATTLE.showAll = false; CARD_BATTLE.instinct = false; CARD_BATTLE.plan = false; CARD_BATTLE.energy = false; CARD_BATTLE.deck = false; CARD_BATTLE.foeBlock.on = false; out.chose = cardBattleChoose(foes[0]); var R = out.won = {}, storm = null, hole = null, thicket = null;
@@ -1122,38 +977,7 @@ if (WON !== null) check('THUNDERSTORM and EVENT HORIZON (the Thunderhead\'s and 
     ok(/battleFieldsMake\(scene, [^\n]*ATT\.owns\(e\)[^\n]*ATT\.covers\(f\.evolved\)/.test(rd('view3d/gameview.js')) && /if \(!mk \|\| \(left && left\(e\)\)\) continue;/.test(rd('view3d/fields.js')), 'the fields ask the registry');
 });
 
-group('EVERYONE IN A CARD BATTLE IS SEEN (the owner, 2026-11-23: "I don\'t see the ants in the card battle viewer", then "I\'m talking about the clones"): the 2D over the battle\'s picture is wiped, so a fighter the view has no body for is drawn there by the game\'s 2D (js/view3d.js _view3dBattle2D)');
-// The players' game (?engine=3d&battles=cards, as the plain address is over the web). Your clone grown at the Clone Bay as its menu grows one (getCloneOptions, executeClone: a Mutator's ant scout),
-// then the code gift (redeemTry: the level 20 mantis tank, Emotional Support), each in a card battle with a nymph, a worker and a scout. Each frame records whom the game's 2D drew after the wipe.
-const SEEN = realPage('dev&engine=3d&battles=cards', RUN(SETUP + `var V = VIEW3D.view; window.requestAnimationFrame = function () { return 0; }; classPickerOpen = false; crystalMenuOpen = false; selectedUnits.clear(); playerClassKey = 'mutator';
-  actors = actors.filter(function (a) { return !(a instanceof Predator) && !a.isClone; });
-  var cells = partyRoomCells('crystal_chamber'), c0 = cells[Math.floor(cells.length * 0.5)]; put(c0[0], c0[1]);
-  var drawn = new Set(), after = false, keepEnd = view3dWorldEnd, keepNPC = drawNPC;
-  view3dWorldEnd = function () { after = true; try { return keepEnd.apply(this, arguments); } finally { after = false; } };
-  drawNPC = function (a) { if (after) drawn.add(a); return keepNPC.apply(this, arguments); };
-  var frames = function (n) { for (var i = 0; i < n; i++) { drawn.clear(); render(); } };
-  var foe = function (cls, dx, dy) { var e = spawnCreature({ species: 'ant', className: cls, level: 2 }), q = _fpNearestCellOpen(player.x + dx, player.y + dy); e.x = q[0]; e.y = q[1]; e.moveSpeed = e.baseMoveSpeed = 0; e.health = e.maxHealth = 1e6; e.provoked = false; e.state = 'wander'; return e; };
-  var name = function (u) { return u === player ? 'you' : u.isClone ? 'clone ' + u.speciesName : u.isFollower ? 'follower ' + (u.evolved || u.element) : (u.isNymph ? 'nymph' : u.className); };
-  var battle = function (c) { CARD_BATTLE.dealt = false; CARD_BATTLE.showAll = false; CARD_BATTLE.instinct = false; CARD_BATTLE.plan = false; CARD_BATTLE.energy = false; CARD_BATTLE.deck = false; CARD_BATTLE.foeBlock.on = false; var foes = [foe('worker', 2.6, 0), foe('nymph', 3.2, 1.1), foe('scout', 3.2, -1.1)], o = { chose: cardBattleChoose(foes[0]) }; frames(70);
-    o.phase = cardBattlePhase(); o.cloneIn = cardBattleFighters().indexOf(c) >= 0; o.band = _cbEls && _cbEls.scr ? String(_cbEls.scr.textContent || '').replace(/\\s+/g, ' ').slice(0, 400) : ''; o.tab = /CLONE|EMOTIONAL/i.test(o.band);
-    o.fighters = cardBattleFighters().filter(function (u) { return u !== player; }).map(function (u) { return name(u) + ':' + (V.has(u) ? '3d' : drawn.has(u) && view3dDrawn2D(u) ? '2d' : 'unseen'); });
-    o.cloneKey = V.bodyKey(c); cardBattleEnd(); frames(50); foes.forEach(function (a) { a.dead = true; a.deathProcessed = true; }); actors = actors.filter(function (a) { return !a.dead; }); frames(2); return o; };
-  dnaInventory.ant_scout = CLONE_COSTS.ant.splicesNeeded; shardCount = 999; var opt = getCloneOptions().filter(function (q) { return q.key === 'ant_scout'; })[0]; out.bayReady = !!(opt && opt.ready); executeClone(opt);
-  var ant = partyClone(); out.ant = ant ? battle(ant) : null; if (ant) { ant.dead = true; actors = actors.filter(function (a) { return a !== ant; }); }
-  out.gift = redeemTry('frommatt'); var man = partyClone(); out.mantis = man ? battle(man) : null; out.mantisSp = man && [man.speciesName, man.className, man.level];
-  view3dWorldEnd = keepEnd; drawNPC = keepNPC;`));
-if (SEEN !== null) check('your ant clone from the Clone Bay is in the battle as the view\'s body (mark C); the code\'s mantis clone (no 3D body) is drawn in 2D over the picture; a nymph (no 3D body) is drawn in 2D, a worker and a scout are the view\'s: no fighter unseen', () => {
-    ok(!SEEN.none, 'the page left no result'); ok(!SEEN.threw, SEEN.threw); same(SEEN.errs.join(' | '), '', 'errors'); same(SEEN.state, 'ready', 'the view'); same(SEEN.bayReady, true, 'the Clone Bay could not grow the ant');
-    ok(SEEN.ant && SEEN.mantis, 'no clone in the squad: ' + JSON.stringify([SEEN.ant, SEEN.gift])); same(JSON.stringify(SEEN.mantisSp), '["mantis","tank",10]', 'the code\'s gift (level 10, the cap, since build 2026-11-17gj)');
-    for (const [k, B] of [['the ant clone', SEEN.ant], ['the mantis clone', SEEN.mantis]]) {
-        same(B.chose && B.phase, 'on', k + ': the battle'); same(B.cloneIn, true, k + ' is not in the battle'); same(B.tab, true, k + ': no tab of its own in the battle\'s band: ' + B.band);
-        ok(!B.fighters.some(f => /unseen$/.test(f)), k + ': fighters drawn by no one: ' + B.fighters.join(', '));
-        for (const w of ['worker:3d', 'scout:3d', 'nymph:2d']) ok(B.fighters.indexOf(w) >= 0, k + ': ' + w + ' not in ' + B.fighters.join(', '));
-    }
-    ok(SEEN.ant.fighters.indexOf('clone ant:3d') >= 0 && SEEN.ant.cloneKey === 'ant:scout:0.5:C', 'the ant clone is not the view\'s mark C body: ' + SEEN.ant.fighters.join(', ') + ' ' + SEEN.ant.cloneKey);
-    ok(SEEN.mantis.fighters.indexOf('clone mantis:2d') >= 0, 'the mantis clone is not drawn in 2D: ' + SEEN.mantis.fighters.join(', '));
-});
-
+// EVERYONE IN A CARD BATTLE IS SEEN (your clone and the code's gift clone in a battle with ants): removed with the clones and the creatures, 2026-12-11
 group('THE LOW CAMERA, behind its switch ?cam=low (the owner, 2026-11-23: "B", the low follow camera and the rolling-world curve; view3d/lowcam.js, docs/VIEW-3D.md §8)');
 // (its pictures and costs: node design/cozy-camera/built.js. Without the switch every check above is the game's own camera, unchanged)
 const LOWP = realPage('dev&cards&engine=3d&cam=low', RUN(SETUP + `var V = VIEW3D.view, L = function () { return V.lowInfo(); }; window.requestAnimationFrame = function () { return 0; }; out.cam = VIEW3D.cam;
@@ -1170,7 +994,7 @@ const LOWP = realPage('dev&cards&engine=3d&cam=low', RUN(SETUP + `var V = VIEW3D
   var inPic = function () { var h = facilityLiftPx(player.visualX, player.visualY), f = view3dToScreen(player.visualX, player.visualY, h), m = view3dToScreen(player.visualX, player.visualY, h + 44); return [+(f[1] / canvas.height).toFixed(3), +(m[1] / canvas.height).toFixed(3), +(f[0] / canvas.width).toFixed(3)]; };
   VIEW3D.turn = 0; VIEW3D.zoom = 1.8; V.show(true); step(30); out.zoomD = +L().focusD.toFixed(4); out.zoomIn = inPic(); VIEW3D.zoom = 0.6; V.show(true); step(30); out.zoomOut = inPic(); VIEW3D.zoom = 1; V.show(true); step(30); out.zoom1 = +L().focusD.toFixed(4); out.zoom1Pic = inPic();
   // THE CARD BATTLE'S CAMERA, today's (OPEN-QUESTIONS.md: its angle is not decided): in a battle the camera eases to it (the curve gone, a long lens looking as the battle's camera looks), and back after
-  put(13, 19); step(3); var foe = function (cls, x, y) { var e = spawnCreature({ species: 'ant', className: cls }), q = _fpNearestCellOpen(x, y); e.x = q[0]; e.y = q[1]; e.provoked = false; e.state = 'wander'; e.moveSpeed = e.baseMoveSpeed = 0; return e; };
+  put(13, 19); step(3); var foe = function (cls, x, y) { var e = __foe(crystal.x, crystal.y, { exact: true }), q = _fpNearestCellOpen(x, y); e.x = q[0]; e.y = q[1]; e.provoked = false; e.state = 'wander'; e.moveSpeed = e.baseMoveSpeed = 0; return e; };
   var foes = [foe('scout', 16, 19.2), foe('striker', 16.4, 20.4)]; CARD_BATTLE.dealt = false; CARD_BATTLE.showAll = false; CARD_BATTLE.instinct = false; CARD_BATTLE.plan = false; CARD_BATTLE.energy = false; CARD_BATTLE.deck = false; CARD_BATTLE.foeBlock.on = false; out.chose = cardBattleChoose(foes[0]); V.dry(true); for (var j = 0; j < 150; j++) render(); V.dry(false); render();
   var B = cardBattleCam(), ib = L(); out.inBattle = { phase: cardBattlePhase(), bk: B ? +B.k.toFixed(3) : null, k: ib.k, fov: +ib.fov.toFixed(3) };
   var dv = new THREE.Vector3(); V.camera.getWorldDirection(dv); out.inBattle.pitch = +(Math.asin(-dv.y) - B.pitch).toFixed(4);
@@ -1306,10 +1130,9 @@ if (LOWP !== null) {
         ok(ON && ON.isoCam === true, 'without ?cam=low ISO_CAM is not null'); ok(/function isoSX\(x, y\) \{ if \(ISO_CAM !== null && ISO_CAM\.on\(\)\) return ISO_CAM\.sx\(x, y\); const dx = x - player\.visualX, dy = y - player\.visualY; return \(viewTU\(dx, dy\) - viewTV\(dx, dy\)\) \* TILE_W; \}/.test(rd('js/config.js')), 'js/config.js isoSX is not the old maths behind the camera\'s hook');
         ok(/if \(VIEW3D\.cam === "low"\) ISO_CAM = /.test(rd('js/view3d.js')), 'js/view3d.js sets ISO_CAM other than with the low camera');
     });
-    check('STAGE 2: a pickup, a station and the stairwell are drawn where the camera has them, at its scale there; in a card battle a fighter with no 3D body (a nymph) is drawn in 2D where the camera has it and at a tile\'s size there, at the battle\'s camera and on the way out', () => {
+    check('STAGE 2: a pickup, a station and the stairwell are drawn where the camera has them, at its scale there; and a card battle begins under it (a fighter with no 3D body drawn in 2D there: none is left since the creatures went, 2026-12-11)', () => {
         for (const k of ['pickup', 'station', 'stairwell']) { const I = LOWP.items && LOWP.items[k]; ok(I && !I.missing, k + ': not drawn through the camera: ' + JSON.stringify(I)); ok(I.off < 1, k + ' off its place by ' + I.off + ' px'); ok(Math.abs(I.k - I.want) < 0.01 && I.k > 0.2, k + ' scaled ' + I.k + ', the camera\'s ' + I.want); }
-        same(LOWP.chose2, true, 'the battle'); for (const [n, B] of [['at the battle\'s camera', LOWP.b2d], ['easing out', LOWP.b2dEase]]) { ok(B && B.drawn === true, n + ': the nymph not drawn in 2D: ' + JSON.stringify(B)); ok(B.off < 1.5, n + ': off its place by ' + B.off + ' px'); ok(Math.abs(B.k - B.want) < 0.02 * B.want, n + ': scaled ' + B.k + ', a tile there is ' + B.want); }
-        ok(LOWP.b2dEase.bk > 0.15 && LOWP.b2dEase.bk < 0.75 && LOWP.b2dEase.fov > 0.05 && LOWP.b2dEase.fov < 40, 'not caught on the way out: ' + JSON.stringify(LOWP.b2dEase));
+        same(LOWP.chose2, true, 'the battle');   // (a fighter with no 3D body, a nymph, drawn in 2D there: every fighter has a body since the creatures went, 2026-12-11, a robot's form a follower's, so none is left to try)
     });
     check('STAGE 3, THE WALLS THAT SINK, both cameras (the game\'s own: "nothing standing hides anyone", above): under the low camera, in each of its four turns, on every floor tile of every room no wall or rock left standing covers your body from the camera; nor you or the squad as it runs', () => {
         const H = LOWP.lowHides; ok(H && H.rooms >= 12 && H.cells > 4000 && H.tris > 10000, 'not measured: ' + JSON.stringify(H)); same(H.n, 0, 'tiles where something standing covers a body (' + H.where.join(' | ') + ')');

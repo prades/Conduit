@@ -3,7 +3,7 @@
 // ─────────────────────────────────────────────────────────
 // A tap on the floor walks the player there (js/facilityplay.js facilityWalkTo); a tap on a creature while armed fires at it (js/gunfire.js takes a press on an enemy first); a press and hold opens the
 // LONG-PRESS RING (js/draw.js drawRadialMenu, js/commands.js executeCommand): on a follower its ROSTER CARD and RE-ROLL, on a creature ATTACK / STOW and INFO, on the ground POSITION and INFO. The
-// panels drawn on the canvas (the pack, the class picker, the Armory's terminal, the INFO panel, SETTINGS: js/settings.js handleOverlayPanelTap; the Clone Bay: js/clone.js) take their taps first.
+// panels drawn on the canvas (the pack, the class picker, the Armory's terminal, the INFO panel, SETTINGS: js/settings.js handleOverlayPanelTap) take their taps first.
 
 // Convert a pointer event's clientX/clientY to canvas pixel coordinates.
 // This accounts for any CSS scaling between the canvas's displayed size
@@ -28,12 +28,12 @@ function toCanvas(cx, cy) {
 const PICK_RADIUS = 45;
 
 // Where a unit is TAPPED. Most stand about 55px above their projected point,
-// which is where a follower's body is drawn; a clone is a creature's body: low and long.
+// which is where a follower's body is drawn.
 function followerPickPoint(f) {
     const px = isoSX(f.x, f.y) + canvas.width/2;
     const py = isoSY(f.x, f.y) + canvas.height/2 - facilityLiftRel(f.x, f.y) + (typeof view3dFeet === "function" ? view3dFeet() : 0);   // (THE 3D VIEW stands it half a tile lower: js/view3d.js)
-    const _lp = typeof view3dPick === "function" ? view3dPick(f.x, f.y, f.isClone ? 22 : 55) : null; if (_lp) return { x: _lp[0], y: _lp[1] };   // (THE LOW CAMERA: through its projection, js/view3d.js)
-    const q = typeof bvZoomPt === "function" ? bvZoomPt(px, py - (f.isClone ? 22 : 55)) : [px, py - (f.isClone ? 22 : 55)];   // (where it is on the screen, the battle view's zoom too: js/battleview.js)
+    const _lp = typeof view3dPick === "function" ? view3dPick(f.x, f.y, 55) : null; if (_lp) return { x: _lp[0], y: _lp[1] };   // (THE LOW CAMERA: through its projection, js/view3d.js)
+    const q = typeof bvZoomPt === "function" ? bvZoomPt(px, py - 55) : [px, py - 55];   // (where it is on the screen, the battle view's zoom too: js/battleview.js)
     return { x: q[0], y: q[1] };
 }
 
@@ -42,7 +42,7 @@ function followerPickPoint(f) {
 function findEnemyAtScreen(ex, ey) {
     let best = null, bestD = PICK_RADIUS;
     for (const a of actors) {
-        if (!(a instanceof Predator || (typeof isRivalFollower === "function" && isRivalFollower(a))) || a.dead || a.team === "green" || a.isClone || (typeof facilityShowsActor === "function" && !facilityShowsActor(a))) continue;   // (a robot's form too: js/circuit.js)   // (one in another room is not shown: js/facilityplay.js facilityShowsActor)
+        if (!(typeof isRivalFollower === "function" && isRivalFollower(a)) || a.dead || a.team === "green" || (typeof facilityShowsActor === "function" && !facilityShowsActor(a))) continue;   // (a robot's form: js/circuit.js)   // (one in another room is not shown: js/facilityplay.js facilityShowsActor)
         const apx = isoSX(a.x, a.y) + canvas.width/2;
         const apy = isoSY(a.x, a.y) + canvas.height/2 + TILE_H - facilityLiftRel(a.x, a.y);
         const _q = (typeof view3dPick === "function" && view3dPick(a.x, a.y, 55)) || (typeof bvZoomPt === "function" ? bvZoomPt(apx, apy - 55) : [apx, apy - 55]), d = Math.max(0, Math.hypot(ex - _q[0], ey - _q[1]) - (a.bodyR || 0) * TILE_W);   // (the battle view's zoom: js/battleview.js; a huge body, a boss's bodyR, is tapped anywhere on it: js/bosses.js)
@@ -53,7 +53,7 @@ function findEnemyAtScreen(ex, ey) {
 function enemyPickDistance(ex, ey) {
     let bestD = Infinity;
     for (const a of actors) {
-        if (!(a instanceof Predator || (typeof isRivalFollower === "function" && isRivalFollower(a))) || a.dead || a.team === "green" || a.isClone) continue;
+        if (!(typeof isRivalFollower === "function" && isRivalFollower(a)) || a.dead || a.team === "green") continue;
         const apx = isoSX(a.x, a.y) + canvas.width/2;
         const apy = isoSY(a.x, a.y) + canvas.height/2 + TILE_H - facilityLiftRel(a.x, a.y);
         const _q = (typeof view3dPick === "function" && view3dPick(a.x, a.y, 55)) || (typeof bvZoomPt === "function" ? bvZoomPt(apx, apy - 55) : [apx, apy - 55]), d = Math.max(0, Math.hypot(ex - _q[0], ey - _q[1]) - (a.bodyR || 0) * TILE_W);   // (the battle view's zoom: js/battleview.js; a huge body, a boss's bodyR, is tapped anywhere on it: js/bosses.js)
@@ -64,12 +64,8 @@ function enemyPickDistance(ex, ey) {
 
 // The follower under a screen point. Same radius as the enemy test, so the two
 // feel identical to aim.
-// Your followers and your clones: a long press on either opens its ring.
-function _pickableAllies() {
-    const out = followers.slice();
-    for (const a of actors) if (a && a.isClone && a.team === "green" && !a.dead) out.push(a);
-    return out;
-}
+// Your followers: a long press on one opens its ring.
+function _pickableAllies() { return followers.slice(); }
 function findFollowerAtScreen(ex, ey) {
     let best = null, bestD = PICK_RADIUS;
     for (const f of _pickableAllies()) {
@@ -105,7 +101,7 @@ function firePlayerShot(foe) {
     // A GUNSLINGER ROLE awake (a Player card, js/playercards.js): the round is the role's element (for the triangle only), and its kit acts on what it hits. With none, the element selector's, as before.
     const role = typeof playerGunRole === "function" ? playerGunRole() : null, el = role ? role.kit.el : player.selectedElement;
     const elDef = ELEMENTS.find(e => e.id === el), dmg = typeof weaponDamage === "function" ? weaponDamage() : 10;
-    const src = { x: player.x, y: player.y, element: el, isPlayer: true };   // (isPlayer: the creature it hits turns on the player, js/predator.js predatorSource)
+    const src = { x: player.x, y: player.y, element: el, isPlayer: true };   // (isPlayer: the hit is the player's, js/helpers.js hitSource)
     spawnFollowerProjectile(
         src, foe,
         elDef ? elDef.color : "#ffffff",
@@ -163,7 +159,7 @@ const handleInput=(ex,ey)=>{
     // Only the room you are in and the rooms next door, sharing a doorway with it (js/facilityplay.js facilityTapAllowed, facilityNextDoor: 2026-11-27): a tap anywhere else is ignored, so a stray tap never sends you running across the map.
     if (typeof partyFlyMoveArmed === "function" && partyFlyMoveArmed()) { const _mt = getTile(gx, gy); if (_mt && !_mt.type.includes("wall") && partyFlyMoveTap(_mt)) return; }   /* (THE FOLLOWER'S CLOSE-UP: MOVE TO's spot, js/squadfly.js) */
     if (typeof facilityTapAllowed === "function" && !facilityTapAllowed(gx, gy)) { if (typeof facilityTapRefused === "function") facilityTapRefused(ex, ey); return; }
-    if (typeof mutatorCancel === "function") mutatorCancel();   // (a walk order calls off a walk to a fallen clone's body: js/mutator.js)
+    if (typeof mutatorCancel === "function") mutatorCancel();   // (a walk order calls off a walk to a fallen follower's body: js/mutator.js)
     // THE HEXES OUT OF A BATTLE (js/cardbattle.js hexWalkOn, cardHexStand; docs/CARD-BATTLES.md §2.85): in the 3D game the walk ends on the middle of the battle's hex under the finger (the
     // nearest of its room's, when that one is not floor a body can stand on); else, or none near, on the middle of the floor's square as before
     const _hx = typeof hexWalkOn === "function" && hexWalkOn() && typeof cardHexStand === "function" ? cardHexStand(_wx, _wy, 1.2) : null;
@@ -220,7 +216,7 @@ function handleLongHold(ex,ey) {
     const _eD = enemyPickDistance(ex, ey);
     const _fD = followerPickDistance(ex, ey);
     // A FALLEN CLONE'S BODY (js/mutator.js), when it is nearer the finger than any unit: its own ring (SALVAGE DNA)
-    const _bp = typeof cloneBodyAtScreen === "function" ? cloneBodyAtScreen(ex, ey) : null;
+    const _bp = typeof fallenBodyAtScreen === "function" ? fallenBodyAtScreen(ex, ey) : null;
     commandBodyTarget = _bp && _bp.d < _eD && _bp.d < _fD ? _bp.body : null;
     // RUBBLE a fire technician can drill (js/techabilities.js), when it is nearer the finger than any unit: its own ring (THERMITE DRILL)
     const _rp = !commandBodyTarget && typeof techRubbleAtScreen === "function" ? techRubbleAtScreen(ex, ey) : null;
@@ -240,7 +236,6 @@ let _gunPressed = false;   // the press began on an enemy while armed: it is the
 let _dlgPressed = false;   // the press began on the dialogue box (its words, or a choice button): it is the box's (js/dialogue.js)
 let _techAimPressed = false;   // the press began while a technician's ability was being aimed: it is the aim's (js/techabilities.js)
 const _aimIgnored = new Set(); // fingers (pointer ids) that came down while an aim's press was held: each is ignored, its moves and its lift, until it lifts
-let _cloneDrag = null;     // a press that began on the clone card strip: { x0, s0, moved } (it slides the strip; a drag never presses a card)
 canvas.addEventListener('pointerdown', e=>{
     if (!gameState.running) return;
     // ANOTHER FINGER while an aim's press is held (FAULTLINE's stroke being drawn, js/techabilities.js): ignored until it lifts. The canvas keeps one press, so this finger would
@@ -251,12 +246,6 @@ canvas.addEventListener('pointerdown', e=>{
     isPressing=true; longHoldFired=false; touchMoved=false;
     [pressX,pressY]=toCanvas(e.clientX,e.clientY); pressStartTime=performance.now();
 
-    // The clone card strip (js/clone.js): a press on it can become a slide.
-    _cloneDrag = null;
-    if (cloneMenuOpen && window._cloneTabBounds && window._cloneTabBounds.listW) {
-        const cb = window._cloneTabBounds;
-        if (pressX >= cb.listX && pressX <= cb.listX + cb.listW && pressY >= cb.listY && pressY <= cb.listY + cb.listH) { _cloneDrag = { x0: pressX, s0: _crystalScrollX, moved: false }; return; }
-    }
     // Canvas overlay panels — absorb pointerdown so no game action triggers
     if (infoPanelOpen || settingsPanelOpen || (typeof questBoxOpen !== "undefined" && questBoxOpen)
         || (typeof classPickerOpen !== "undefined" && classPickerOpen) || (typeof invPanelOpen !== "undefined" && invPanelOpen) || (typeof armoryPanelOpen !== "undefined" && armoryPanelOpen)) return;
@@ -294,7 +283,6 @@ canvas.addEventListener('pointermove', e=>{
     if (_techAimPressed) { if (typeof techAimPathMove === "function") { const [_mx, _my] = toCanvas(e.clientX, e.clientY); techAimPathMove(_mx, _my); } return; }   // FAULTLINE's path, drawn while the press is down (js/techabilities.js); any other aim ignores a move
     if (!isPressing) { if (typeof techAimHover === "function" && typeof techAimActive === "function" && techAimActive()) { const [_hx, _hy] = toCanvas(e.clientX, e.clientY); techAimHover(_hx, _hy); } return; }   // (a mouse over the floor while REEF is aimed: its ghost follows, js/techabilities.js)
     [pointerX,pointerY]=toCanvas(e.clientX,e.clientY);
-    if (_cloneDrag) { const dx = pointerX - _cloneDrag.x0; if (Math.abs(dx) > 8) _cloneDrag.moved = true; if (_cloneDrag.moved) _crystalScrollX = Math.max(0, _cloneDrag.s0 - dx); return; }
 
     // From the press point while the first hold is down; from the drawn ring
     // once it is open and being tapped.
@@ -313,8 +301,6 @@ canvas.addEventListener('pointerup', e=>{
     if (_dlgPressed) { _dlgPressed = false; const [_dx, _dy] = toCanvas(e.clientX, e.clientY); if (typeof dialogueTap === "function") dialogueTap(_dx, _dy); isPressing = false; return; }   // the dialogue box's press ends here: the typing finishes, the page turns, a choice is made (js/dialogue.js)
     if (!gameState.running) { isPressing=false; return; } // no canvas input on the game-over screen
     const [upX,upY]=toCanvas(e.clientX,e.clientY);
-    // A slide on the clone card strip is not a tap on a card.
-    if (_cloneDrag) { const moved = _cloneDrag.moved; _cloneDrag = null; if (moved) { isPressing = false; return; } }
     // The battle tool is open on a phone: a tap on the world puts it away (its own buttons are page elements and never reach here)
     if (crystalMenuOpen && !(typeof mixToolWide === "function" && mixToolWide())) {
         crystalMenuOpen=false;
@@ -339,16 +325,8 @@ canvas.addEventListener('pointerup', e=>{
         setPlayerAttackMode(false); isPressing=false; return;
     }
 
-    // Blob button — tap opens clone menu (a phone only: the dock has it elsewhere)
-    if (!touchMoved && !dockHasMenus()) {
-        const b=_BLOB;
-        if (b && Math.hypot(upX-b.x, upY-b.y)<b.r+8) {
-            cloneMenuOpen=!cloneMenuOpen; crystalMenuOpen=false; isPressing=false; return;
-        }
-    }
 
     if (handleOverlayPanelTap(upX, upY)) { isPressing=false; return; }
-    if (handleCloneMenuTap(upX, upY)) { isPressing=false; return; }
     // SETTINGS button tap (a phone only: js/settings.js drawSettingsButton)
     if (!touchMoved && !dockHasMenus() && Math.hypot(upX-_SETTINGSBTN.x, upY-_SETTINGSBTN.y) < _SETTINGSBTN.r+8) {
         settingsPanelOpen=!settingsPanelOpen; settingsResetConfirm=false; isPressing=false; return;
@@ -399,7 +377,7 @@ canvas.addEventListener('pointerup', e=>{
             const relAngle = Math.atan2(relY, relX);
             const _ringReach = 250 * (typeof _radialK === "function" ? _radialK() : 1);   // the slabs reach about 220 px from the middle (js/draw.js radialMargins): a tap further out is on none of them, so the ring closes and nothing is done (a tap anywhere left of an open follower ring used to RE-ROLL it)
             if (relDist > 18 && relDist <= _ringReach) {
-                // A fallen clone's body (mirrors its branch in drawRadialMenu): UP is SALVAGE DNA, RIGHT is the body's second order (js/mutator.js mutatorBodyRing)
+                // A fallen follower's body (mirrors its branch in drawRadialMenu): RIGHT is the body's order (js/mutator.js mutatorBodyRing)
                 if (commandBodyTarget) {
                     const _ring = typeof mutatorBodyRing === "function" ? mutatorBodyRing(commandBodyTarget) : { up: true, right: null };
                     if (relAngle < -Math.PI/4 && relAngle > -3*Math.PI/4 && _ring.up) selectedRadialAction = "salvage_body";
@@ -448,8 +426,3 @@ canvas.addEventListener('pointercancel', e=>{
     if (typeof techAimPathCancel === "function") techAimPathCancel();
 });
 
-// The wheel slides the clone card strip sideways (a vertical roll too).
-canvas.addEventListener('wheel', e => {
-    if (!cloneMenuOpen || !window._cloneTabBounds || !window._cloneTabBounds.listW) return;
-    e.preventDefault(); _crystalScrollX = Math.max(0, _crystalScrollX + (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY));
-}, { passive: false });

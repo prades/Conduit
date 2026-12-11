@@ -9,6 +9,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
 let failures = 0;
@@ -20,7 +21,7 @@ async function check(name, fn) {
 function ok(c, m) { if (!c) throw new Error(m); }
 
 (async () => {
-    const ctx = vm.createContext(makeBrowserSandbox({}));
+    const ctx = vm.createContext(makeBrowserSandbox({})); vm.runInContext(FOE, ctx);
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), ctx, { filename: rel }); } catch (e) {} }
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = e => vm.runInContext(e, ctx);
@@ -37,9 +38,9 @@ function ok(c, m) { if (!c) throw new Error(m); }
         f.currentWill = 100; f.combatTrait = null; f.naturalTrait = null; f.perk = null; f.role = 'brawler';
         f.preferGroup = false; f.wanderRadius = 0; f.damageMultiplier = 1;
         player.x = __O.x; player.y = __O.y; player.visualX = __O.x; player.visualY = __O.y; player.targetX = __O.x; player.targetY = __O.y; player.fpPath = null;
-        const mk = (x, y, hp) => { const p = new Predator('scout', Object.assign({}, SPECIES['ant'].scout, { color: SPECIES['ant'].color }), x, y);
+        const mk = (x, y, hp) => { const p = __foe(x, y, { exact: true });
             p.team = 'red'; p.speciesName = 'ant'; p.className = 'scout'; p.health = hp; p.maxHealth = 1e6;
-            p.state = 'hunt'; p.provoked = true; p.moveSpeed = 0; p.baseMoveSpeed = 0; actors.push(p); return p; };
+            p.state = 'hunt'; p.provoked = true; p.moveSpeed = 0; p.baseMoveSpeed = 0; return p; };
         const out = {};
         ${setup}
         for (let n = 0; n < ${frames || 1}; n++) { frame++; updateNPC(f); if (typeof fireBombsTick === 'function') fireBombsTick(); }
@@ -52,7 +53,7 @@ function ok(c, m) { if (!c) throw new Error(m); }
             spawnFollowerAtCrystal('fire', 'brawler'); const f = followers[followers.length - 1]; o.fresh = f.perk === null || f.perk === undefined;
             o.load = typeof followerBuild === 'function' ? (function(){ const e = { element: 'fire', personality: 'aggressive', role: 'brawler', perk: 'siphon', stats: Object.assign({}, f.stats) }; const g = followerBuild(e); return g ? (g.perk === null || g.perk === undefined) : 'none'; })() : 'no followerBuild';
             f.perk = 'iron_will'; f.spawnProtection = 0; f.health = f.maxHealth = 1000; applyDamage(f, 10, null, null, false, true); o.took = 1000 - f.health;
-            f.perk = 'siphon'; f.health = 500; const S = SPECIES.ant, p = new Predator('scout', Object.assign({}, S.scout, { color: S.color }), f.x + 0.5, f.y); p.team = 'red'; p.health = p.maxHealth = 1e6; p.update = () => {}; actors.push(p);
+            f.perk = 'siphon'; f.health = 500; const p = __foe(f.x + 0.5, f.y, { exact: true }); p.team = 'red'; p.health = p.maxHealth = 1e6; p.update = () => {};
             for (let i = 0; i < 5; i++) { f.attackCooldown = 0; followerAttack(f, p); } o.healed = f.health - 500; p.dead = true; followers.splice(followers.indexOf(f), 1); actors = actors.filter(a => a !== f && a !== p); return o; })())`));
         ok(r.n === 0, 'perks left: ' + r.n); ok(r.fresh === true, 'a new follower drew a perk'); ok(r.load === true, 'a saved perk came back: ' + r.load); ok(r.took === 10, 'IRON WILL still cut a hit: took ' + r.took); ok(r.healed <= 0, 'SIPHON still healed: ' + r.healed);
     });

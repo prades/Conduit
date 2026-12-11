@@ -1533,8 +1533,8 @@ function pressureJet(f) {
 }
 // SOAKS ATTACKERS (js/helpers.js applyDamage, a hit on a Hydra Stone that landed): the enemy whose hit it was is SOAKED, a splash on it
 function soakAttackers(target, source) {
-    const a = typeof predatorSource === "function" ? predatorSource(source) : source;
-    if (!target || target.dead || target.evolved !== "hydrastone" || !a || a.dead || a === target || a.team === "green" || a.isPlayer || a.isClone || typeof applySoak !== "function") return false;
+    const a = hitSource(source);
+    if (!target || target.dead || target.evolved !== "hydrastone" || !a || a.dead || a === target || a.team === "green" || a.isPlayer || typeof applySoak !== "function") return false;
     if (typeof isHostileTarget === "function" && !isHostileTarget(a)) return false;
     applySoak(a, SOAKED.frames);
     const f0 = typeof frame !== "undefined" ? frame : 0;

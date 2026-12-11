@@ -12,6 +12,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
@@ -22,23 +23,23 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}, '?oldsewers')   /* (THE OLD SEWERS, gone from the game since 2026-12-07: THE UNDERGROUND in their place, tests/underground.js; their code is held here with the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */);
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run(`facilityBlackoutSet(false); gameState.running = true; alertActive = false; crystal.health = crystal.maxHealth = 1e7; canvas.width = 1280; canvas.height = 860; innerWidth = 1100; health = 1e6;
         _fp.tut.script.step = TUT_STEPS.length; _fp.tut.script.doneAt = 3; classPickerOpen = false; playerClassKey = 'gunslinger';
         globalThis.__put = (x, y) => { player.x = player.targetX = player.visualX = x; player.y = player.targetY = player.visualY = y; player.fpPath = null; };
         globalThis.__clearSquad = () => { actors = actors.filter(a => !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); };
-        globalThis.__clear = () => { actors = actors.filter(a => !(a instanceof Predator) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); floatingTexts.length = 0; invReset(); playerClassKey = 'gunslinger'; _fp.potion = null; potionFlights = []; potionSplashes = []; health = 1e6; player.invuln = 0; player.poisonUntil = 0; targetDrop(); };
+        globalThis.__clear = () => { actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); floatingTexts.length = 0; invReset(); playerClassKey = 'gunslinger'; _fp.potion = null; potionFlights = []; potionSplashes = []; health = 1e6; player.invuln = 0; player.poisonUntil = 0; targetDrop(); };
         globalThis.__tick = (n) => { for (let i = 0; i < n; i++) { frame++; if (player.invuln > 0) player.invuln--; techAbilityTick(); facilityTutorialTick(); for (const a of actors.slice()) if (!a.dead) updateNPC(a); updateStatusEffects(); actors = actors.filter(a => !a.dead || a.isFollower); } };   // (the whole facility tick; the hit grace runs down as js/game.js runs it)
         // a creature of the arena's kinds near the player, on floor, wandering: species, class, where (an offset from the player)
-        globalThis.__creature = (sp, cls, dx, dy) => { const p = spawnCreature({ species: sp, className: cls, x: player.x + dx, y: player.y + dy, level: 3, state: 'wander' }); p.fpCreature = true; p.homeRoom = partyRoomAt(p.x, p.y) || 'arena'; p.spawnProtection = 0; p.health = p.maxHealth = 1e6; return p; };
+        globalThis.__creature = (sp, cls, dx, dy) => { const p = __foe(player.x + dx, player.y + dy, { level: 3, exact: true }); p.fpCreature = true; p.homeRoom = partyRoomAt(p.x, p.y) || 'arena'; p.spawnProtection = 0; p.health = p.maxHealth = 1e6; return p; };
         globalThis.__fresh = (els) => { __clearSquad(); els.forEach((el, i) => { spawnFollowerAtCrystal(el); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 1e9; f.health = f.maxHealth = 400; f.currentWill = 1e5; f.x = player.x - 1 - 0.3 * i; f.y = player.y + (i ? 0.3 : 0); }); partyTick(); return followers.slice(); };
         globalThis.__st = (id) => _fp.stations.find(s => s.id === id);
         globalThis.__near = (s) => { const g = _stApproach(s) || [s.x, s.y + 1.5]; __put(g[0], g[1]); return stationDist(s) <= STATION_RANGE; };
-        globalThis.__reload = (sv) => { const F = _fp.F; actors = actors.filter(a => !(a instanceof Predator)); facilityTutorialStart(F); invReset(); facilitySaveApply(sv); _fp.tut.script.step = TUT_STEPS.length; _fp.tut.script.doneAt = 3; };
+        globalThis.__reload = (sv) => { const F = _fp.F; actors = actors.filter(a => !(!!a && !!a.isRival)); facilityTutorialStart(F); invReset(); facilitySaveApply(sv); _fp.tut.script.step = TUT_STEPS.length; _fp.tut.script.doneAt = 3; };
         // open floor in the arena for the fights (the arena's spawner's cells)
-        globalThis.__open = () => { const cells = _fsArenaCells(); let best = null, bs = -1; for (const c of cells) { let d = 99; for (const s of _fp.F.solids) if (s.room === 'arena' && s.bb) d = Math.min(d, Math.hypot(Math.max(s.bb[0] - c[0], 0, c[0] - s.bb[2]), Math.max(s.bb[1] - c[1], 0, c[1] - s.bb[3]))); if (d > bs) { bs = d; best = c; } } return best; };`);
+        globalThis.__open = () => { const cells = partyRoomCells('arena'); let best = null, bs = -1; for (const c of cells) { let d = 99; for (const s of _fp.F.solids) if (s.room === 'arena' && s.bb) d = Math.min(d, Math.hypot(Math.max(s.bb[0] - c[0], 0, c[0] - s.bb[2]), Math.max(s.bb[1] - c[1], 0, c[1] - s.bb[3]))); if (d > bs) { bs = d; best = c; } } return best; };`);
 
     group('THE ITEMS AND THE EQUIP (js/inventory.js, js/potion.js)');
     check('two rows of the pack (the original: one at a time; the copy: two), tools with the potion icon and no class rule; the pack\'s button EQUIPS (verb) and puts away; one kind in hand at a time; gone from the pack, nothing is in hand', () => {
@@ -60,28 +61,23 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     group('THE THROW AND THE SLEEP (js/potion.js potionThrow, potionSplash; js/combat.js applySleep)');
     check('thrown with nothing locked it lands at your feet after its flight and is taken from the pack; a creature within the radius SLEEPS for the sleep\'s length: it takes no step and bites nothing, then wakes; a locked creature within reach is where it lands; one beyond reach is not', () => {
         const r = J(`(function(){ const o = {}; __clear(); const c = __open(); __put(c[0], c[1]); const a = __creature('ant', 'tank', 2, 0); const ax = a.x, ay = a.y; invAdd('sleeping_potion', 1); potionEquip('sleeping_potion');
-            const t = potionThrow(); o.throw = [t.ok, t.id, t.at[0] === player.x && t.at[1] === player.y, invCount('sleeping_potion'), potionEquipped(), potionFlights.length]; __tick(POTION.flight - 2); o.inAir = [potionFlights.length, a.asleep > 0]; __tick(3); o.landed = [potionFlights.length, a.asleep >= POTION.sleep - 3, a.stunned === a.asleep, bossControlled(a), potionSplashes.length];
-            a.provoked = true; a.currentTarget = player; a.state = 'attack'; a.attackCooldown = 0; const h0 = health, ax2 = a.x, ay2 = a.y; let moved = 0, bit = 0; for (let i = 0; i < POTION.sleep - 10; i++) { __tick(1); if (Math.hypot(a.x - ax2, a.y - ay2) > 0.05) moved++; if (health < h0) bit++; } o.slept = [moved, bit, a.asleep > 0, a.attackWindup, Math.hypot(a.x - ax, a.y - ay) < 3];
-            __tick(20); o.woke = [a.asleep, a.stunned, a.dead];
+            const t = potionThrow(); o.throw = [t.ok, t.id, t.at[0] === player.x && t.at[1] === player.y, invCount('sleeping_potion'), potionEquipped(), potionFlights.length]; __tick(POTION.flight - 2); o.inAir = [potionFlights.length, a.asleep > 0]; __tick(3); o.landed = [potionFlights.length, a.asleep >= POTION.sleep - 3, potionSplashes.length];
+            a.provoked = true; a.currentTarget = player; a.state = 'attack'; a.attackCooldown = 0; const h0 = health, ax2 = a.x, ay2 = a.y; let moved = 0, bit = 0; for (let i = 0; i < POTION.sleep - 10; i++) { __tick(1); if (Math.hypot(a.x - ax2, a.y - ay2) > 0.05) moved++; if (health < h0) bit++; } o.slept = [moved, bit, a.asleep > 0, a.attackWindup || 0, Math.hypot(a.x - ax, a.y - ay) < 3];
+            __tick(20); o.woke = [a.asleep, a.stunned || 0, a.dead];
             __clear(); __put(c[0], c[1]); const b = __creature('beetle', 'tank', 3, 0); invAdd('sleeping_potion', 1); potionEquip('sleeping_potion'); o.lock = targetSet(b, true); const t2 = potionThrow(); o.atLocked = [Math.abs(t2.at[0] - b.x) < 0.01, Math.abs(t2.at[1] - b.y) < 0.01]; __tick(POTION.flight + 2); o.lockedSleeps = b.asleep > 0; targetDrop();
             __clear(); __put(c[0], c[1]); const d = __creature('beetle', 'tank', POTION.reach + 2, 0); invAdd('sleeping_potion', 1); potionEquip('sleeping_potion'); targetSet(d, true); const t3 = potionThrow(); o.tooFar = [t3.at[0] === player.x, Math.hypot(d.x - player.x, d.y - player.y) > POTION.radius]; __tick(POTION.flight + 2); o.farAwake = !(d.asleep > 0); targetDrop(); return o; })()`);
-        same(r.throw.join(), 'true,sleeping_potion,true,0,,1', 'the throw'); same(r.inAir.join(), '1,false', 'in the air'); same(r.landed.join(), '0,true,true,true,1', 'the landing');
+        same(r.throw.join(), 'true,sleeping_potion,true,0,,1', 'the throw'); same(r.inAir.join(), '1,false', 'in the air'); same(r.landed.join(), '0,true,1', 'the landing (a creature\'s sleep was its stun too; a robot\'s form\'s is its sleep alone, 2026-12-11)');
         same(r.slept.join(), '0,0,true,0,true', 'asleep: it moved or bit'); same(r.woke.join(), '0,0,false', 'it did not wake'); same(r.lock && r.atLocked.join(), 'true,true', 'the toss did not reach the locked creature'); same(r.lockedSleeps, true, 'the locked creature did not sleep');
         same(r.tooFar.join(), 'true,true', 'a creature beyond reach: the toss went to it'); same(r.farAwake, true, 'the far creature slept');
     });
-    check('THE INTERRUPT: a bite being wound up at you is cancelled by the sleep and never lands (a creature left alone lands it); an ability winding up is cancelled; a sleeper hit does not wake (your followers can hold it)', () => {
+    check('a sleeper hit does not wake (your followers can hold it); the player is never put to sleep (what the sleep cut short, a creature\'s bite and ability wind-ups, went with the creatures, 2026-12-11)', () => {
         const r = J(`(function(){ const o = {}; __clear(); const c = __open(); __put(c[0], c[1]);
-            const a = __creature('ant', 'tank', 0.6, 0); a.provoked = true; a.currentTarget = player; a.state = 'attack'; a.attackCooldown = 1; let n = 0; for (; n < 60 && !(a.attackWindup > 0); n++) __tick(1); o.winding = [a.attackWindup > 0, a.biteTarget === player, n < 60];
-            const h0 = health; const slept = applySleep(a, 120); o.cancelled = [slept, a.attackWindup, a.biteTarget, a.attackCooldown >= 120]; __tick(COMBAT.bite.windup + 30); o.noBite = h0 - health;
-            const b = __creature('ant', 'tank', -0.6, 0); b.provoked = true; b.currentTarget = player; b.state = 'attack'; b.attackCooldown = 1; player.invuln = 0; const h1 = health; for (n = 0; n < 120 && health === h1; n++) __tick(1); o.control = [h1 - health, n < 120];
-            const s = __creature('scorpion', 'striker', 3, 0); s.abilityPhase = 'winding'; s.abilityTimer = 20; s.abilityCharge = 100; applySleep(s, 60); o.ability = [s.abilityPhase, s.abilityCharge, s.abilityTimer];
-            applyDamage(a, 5, player); __tick(1); o.hitAsleep = [a.asleep > 0, a.stunned > 0]; o.player = applySleep(player, 60); return o; })()`);
-        same(r.winding.join(), 'true,true,true', 'the creature did not wind up a bite'); same(r.cancelled.join(), 'true,0,,true', 'the wind-up was not cancelled'); same(r.noBite, 0, 'the cancelled bite landed'); same(r.control.join(), '1,true', 'the control: a bite left alone did not land');
-        same(r.ability.join(), 'charging,0,0', 'the ability\'s wind-up'); same(r.hitAsleep.join(), 'true,true', 'a hit woke it'); same(r.player, false, 'the player can be put to sleep');
+            const a = __creature('ant', 'tank', 0.6, 0); o.slept = applySleep(a, 120); applyDamage(a, 5, player); __tick(1); o.hitAsleep = [a.asleep > 0]; o.player = applySleep(player, 60); return o; })()`);
+        same(r.slept, true, 'it did not sleep'); same(r.hitAsleep.join(), 'true', 'a hit woke it'); same(r.player, false, 'the player can be put to sleep');
     });
     check('the ORIGINAL sleeps your followers within the radius too, never you; the COPY sleeps enemies only, for a quarter of the time; a bystander recruit is nobody\'s', () => {
         const r = J(`(function(){ const o = {}; __clear(); const c = __open(); __put(c[0], c[1]); const fs = __fresh(['fire']), f = fs[0]; f.x = player.x - 1.5; f.y = player.y; const a = __creature('ant', 'tank', 1.5, 0.5);
-            potionSplash('sleeping_potion', player.x, player.y); o.orig = [a.asleep, f.asleep, f.stunned || 0, player.asleep || 0];
+            potionSplash('sleeping_potion', player.x, player.y); o.orig = [a.asleep, f.asleep, f.stunned || 0, player.asleep || 0]; a.dead = true; actors = actors.filter(x => x !== a);   /* (the enemy out of the way: a robot's form near it would hold the follower to the fight once it woke) */
             __put(player.x + 6, player.y); __tick(1); const fx = f.x, fy = f.y; __tick(59); o.followerStill = [Math.hypot(f.x - fx, f.y - fy) < 0.05, f.asleep > 0]; __tick(POTION.sleep); o.followerMoves = [Math.hypot(f.x - fx, f.y - fy) > 0.5, f.asleep];
             __put(c[0], c[1]); f.x = player.x - 1.5; f.y = player.y; const b = __creature('beetle', 'tank', 1.5, 0); potionSplash('sleeping_potion_copy', player.x, player.y); o.copy = [b.asleep, f.asleep, Math.round(POTION.sleep * POTION.copyFactor)];
             const n = __creature('ant', 'scout', 0, 1.5); n.isNeutralRecruit = true; potionSplash('sleeping_potion', player.x, player.y); o.recruit = n.asleep || 0; return o; })()`);

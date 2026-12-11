@@ -10,6 +10,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
@@ -22,7 +23,7 @@ const near = (a, b, tol, m) => { if (!(Math.abs(a - b) <= tol)) throw new Error(
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}));
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context);
     const J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
@@ -31,14 +32,14 @@ const near = (a, b, tol, m) => { if (!(Math.abs(a - b) <= tol)) throw new Error(
     run(`globalThis.__open = (() => { const need = [[7.5, 0], [-4, 0], [0, 3], [0, -3], [4, 3], [4, -3], [6, 2.5], [-1, 2], [-1, -2], [-4, 3]], cs = partyRoomCells('arena');
             const good = cs.filter(c => need.every(d => facilityLosFrom(c[0], c[1], c[0] + d[0], c[1] + d[1]) && facilitySeesFrom(c[0], c[1], c[0] + d[0], c[1] + d[1]))); return good[Math.floor(good.length / 2)] || cs[Math.floor(cs.length / 2)]; })();
         globalThis.__edgeX = Math.min(..._fp.F.byId.get('catwalks').poly.map(p => p[0]));   // (the catwalks' west edge, in tiles, as the game has it: snapped)
-        globalThis.__calm = () => { actors = actors.filter(a => !a.isFollower); };   // (the squad out of the world's steps: nothing of yours fights the test's creatures; they are still followers, and REEF still mends them)
-        globalThis.__fresh = (els, at) => { actors = actors.filter(a => !(a instanceof Predator) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); floatingTexts.length = 0; techReset(); followerProjectiles = [];
+        globalThis.__calm = () => { actors = actors.filter(a => !a.isFollower || a.isRival); };   // (the squad out of the world's steps: nothing of yours fights the test's creatures; they are still followers, and REEF still mends them)
+        globalThis.__fresh = (els, at) => { actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); floatingTexts.length = 0; techReset(); followerProjectiles = [];
             const o = at || __open; player.x = player.targetX = player.visualX = o[0] - 1; player.y = player.targetY = player.visualY = o[1]; player.fpPath = null; player._flight = null; player._climbGo = null; player._climbHold = false; player.invuln = 0; health = PLAYER_HITS;
             els.forEach((el, i) => { spawnFollowerAtCrystal(el); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 1e9; f.health = f.maxHealth = 400; f.currentWill = 1e5; f.x = o[0] + (i ? 0.3 * i : 0); f.y = o[1] + (i ? 0.6 : 0); f.role = i === 0 ? 'camper' : 'brawler'; });
             partyTick(); techAbilityTick(); followers[0]._abReadyAt = frame; return followers.slice(); };
-        globalThis.__step = (n, also) => { for (let i = 0; i < n; i++) { frame++; techAbilityTick(); facilityPlayerStep(); for (const a of actors.slice()) if (!a.dead && (a.isFollower || (also && also.includes(a)))) updateNPC(a); } };
-        globalThis.__foe = (x, y) => { const e = spawnCreature({ species: 'ant', className: 'tank' }); e.x = x; e.y = y; e.update = () => {}; e.health = e.maxHealth = 5000; e.provoked = true; e.spawnProtection = 0; return e; };
-        globalThis.__walker = (e, tx, ty, sp) => { e.update = function () { const dx = tx - this.x, dy = ty - this.y, d = Math.hypot(dx, dy); if (d > 0.05) { this.x += dx / d * (sp || 0.05); this.y += dy / d * (sp || 0.05); } }; return e; };
+        globalThis.__step = (n, also) => { for (let i = 0; i < n; i++) { frame++; techAbilityTick(); facilityPlayerStep(); for (const a of actors.slice()) if (!a.dead && (a.isFollower || (also && also.includes(a)))) { if (also && also.includes(a) && a._scripted) { const px = a.x, py = a.y; a.update(); facilityConstrain(a, px, py); techShieldKeep(a, px, py); } else if (!(also && also.includes(a) && a._still)) updateNPC(a); } } };   /* (the test's enemy, a robot's form, moved by its script as a creature's own step moved it, then held as npc.js holds any step; the creatures went 2026-12-11) */
+        globalThis.__foe = (function (mk) { return (x, y) => { const e = mk(crystal.x, crystal.y, { exact: true }); e.x = x; e.y = y; e.update = () => {}; e._scripted = true; e.health = e.maxHealth = 5000; e.provoked = true; e.spawnProtection = 0; return e; }; })(globalThis.__foe);
+        globalThis.__walker = (e, tx, ty, sp) => { e._scripted = true; e.update = function () { const dx = tx - this.x, dy = ty - this.y, d = Math.hypot(dx, dy); if (d > 0.05) { this.x += dx / d * (sp || 0.05); this.y += dy / d * (sp || 0.05); } }; return e; };
         globalThis.__room = (x, y) => (facilityRoomAt(x, y, _fp.F) || {}).id || null;
         globalThis.__rock = (t, x, y) => { const P = TECH_AB.pillar; return _techReefGrow(t, [{ x, y, r: P.core }], { life: P.life, mend: P.mend, mendReach: P.mendReach, every: P.every, pillar: true }); };   // (one REEF PILLAR spike where the check wants it)
         globalThis.__heals = [];
@@ -132,7 +133,7 @@ const near = (a, b, tol, m) => { if (!(Math.abs(a - b) <= tol)) throw new Error(
         same(r.ok, true, 'refused: ' + r.why); same(r.footRoom, 'arena', 'its foot'); same(r.topRoom, 'catwalks', 'its top'); same(r.apart, true, 'the two floors one stretch');
         near(r.edge[0], r.edgeX, 0.01, 'on the catwalks\' edge'); same(r.foot[0], Math.round(r.edgeX - 0.5) - 3, 'its foot 3 tiles out from the arena\'s last floor'); same(r.top[0], Math.round(r.edgeX + 0.5), 'its top on the catwalks\' first tile'); same(r.wait, 3600, 'the wait');
     });
-    check('the map has high ground over floor in three places today: the catwalks\' west edge over the arena (about 17 tiles), the Catwalk Spur\'s west and south faces (since build 2026-11-12v) and the Nest\'s shelf; the walled-in edges by Teleport Room 2 are not climbs (no open face)', () => {
+    check('the map has high ground over floor in two places today: the catwalks\' west edge over the arena (about 17 tiles) and the Catwalk Spur\'s west and south faces (since build 2026-11-12v) (the Nest\'s shelf went with the Nest, 2026-12-11); the walled-in edges by Teleport Room 2 are not climbs (no open face)', () => {
         const r = J(`(function(){ const F = _fp.F, hits = {}; let n = 0;
             for (const w of F.walls) { const dx = w.b[0] - w.a[0], dy = w.b[1] - w.a[1], L = Math.hypot(dx, dy); if (L < 0.2 || w.window) continue; const nx = -dy / L, ny = dx / L;
                 for (let t = 0.25; t < L; t += 0.5) { const qx = w.a[0] + dx / L * t, qy = w.a[1] + dy / L * t, side = [];
@@ -140,7 +141,7 @@ const near = (a, b, tol, m) => { if (!(Math.abs(a - b) <= tol)) throw new Error(
                     if (!side[0] || !side[1]) continue; const ca = _pComp(side[0][0], side[0][1]), cb = _pComp(side[1][0], side[1][1]); if (ca === cb) continue;
                     const e = _techReefEdgeAt(w, qx, qy, ca, cb); if (!e) continue; n++; const k = __room(e.foot[0], e.foot[1]) + '>' + __room(e.top[0], e.top[1]); hits[k] = (hits[k] || 0) + 1; } }
             return { hits, n }; })()`);
-        same(Object.keys(r.hits).sort().join(), 'arena>catwalk_spur,arena>catwalks,nest_brood>nest_shelf', 'where it can climb (the Nest\'s shelf since build 2026-11-12a, the Catwalk Spur since build 2026-11-12v): ' + JSON.stringify(r.hits)); ok(r.hits['arena>catwalks'] >= 54 && r.hits['arena>catwalks'] <= 80, 'samples along the catwalks\' edge (half a tile apart, both rooms\' pieces): ' + r.hits['arena>catwalks']); ok(r.hits['arena>catwalk_spur'] >= 30, 'samples along the Catwalk Spur\'s two faces: ' + r.hits['arena>catwalk_spur']); ok(r.hits['nest_brood>nest_shelf'] >= 20, 'samples along the Nest\'s shelf (since build 2026-11-12a): ' + r.hits['nest_brood>nest_shelf']);
+        same(Object.keys(r.hits).sort().join(), 'arena>catwalk_spur,arena>catwalks', 'where it can climb (the Nest\'s shelf from build 2026-11-12a till the Nest went, 2026-12-11; the Catwalk Spur since build 2026-11-12v): ' + JSON.stringify(r.hits)); ok(r.hits['arena>catwalks'] >= 54 && r.hits['arena>catwalks'] <= 80, 'samples along the catwalks\' edge (half a tile apart, both rooms\' pieces): ' + r.hits['arena>catwalks']); ok(r.hits['arena>catwalk_spur'] >= 30, 'samples along the Catwalk Spur\'s two faces: ' + r.hits['arena>catwalk_spur']);
     });
     check('glass stops it ("No, the glass stops it"), a plain wall too, and an ice bridge is not floor to climb from ("No"); out of its sight it is refused', () => {
         const r = J(`(function(){ const at = [Math.floor(__edgeX) - 4, 51], fs = __fresh(['blossom'], at), t = fs[0], o = {}; t.x = at[0]; t.y = at[1]; const F = _fp.F, spot = { x: __edgeX + 2.5, y: 51 };

@@ -1,5 +1,7 @@
 # The test chamber (`?testchamber`)
 
+> **2026-12-11: the ENEMIES part of the panel is removed** with every creature (the owner, 2026-12-11: "Bugs and clones are gone in this new game. No predators"; branch `claude/start-game-project-HSh7Z` over build `2026-11-17jt`; not stamped): no species, class or level of creature to make. **Open** (`OPEN-QUESTIONS.md`): what the chamber's enemies are now (a robot's forms of any form and level, as the Circuit makes them, would fit its "any type of enemy and level"; or none). The squad, your class and the energy cards are as they were.
+
 - **Status:** **Implemented** in build `2026-11-17da` on `claude/friendly-thompson-w581x0`; verified by `tests/testchamber.js` (the game's logic, and the real page in a browser with its panel worked) and by pictures of the real 3D game. **Not seen on an iPad.**
 - **Owner:** User (creative direction); agent (implementation)
 - **Last updated:** 2026-11-23

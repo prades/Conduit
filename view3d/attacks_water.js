@@ -124,7 +124,7 @@ function view3dWaterForms(K) {
   };
 
   // ════════ STAGE 3: THE SECOND ATTACKS, ABILITIES AND ULTIMATES (docs/WATER-LINE.md §13.4) ════════
-  const isFoe = a => !!a && !a.dead && GM.isCreature && GM.isCreature(a) && a.team !== 'green' && !(a.health <= 0);
+  const isFoe = a => !!a && !a.dead && GM.isFoe(a) && a.team !== 'green' && !(a.health <= 0);
   const NEAR = [];
   function foesNear(x, z, r, n) { NEAR.length = 0; const L = GM.actors || []; for (let i = 0; i < L.length && NEAR.length < n; i++) { const a = L[i]; if (isFoe(a) && Math.hypot(a.x - x, a.y - z) <= r) NEAR.push(a); } return NEAR; }
   // a burst of water over (X, Z) at height Y0: drops thrown up and out, falling, n of them

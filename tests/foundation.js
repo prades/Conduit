@@ -2,12 +2,13 @@
 // generators, all of that stuff from the old system needs to go away, including the tunnel. We need to completely make this game our foundation.")
 //   NOTHING OF THE OLD STRIP GAME IS LEFT: not its files, not its names, not its page chrome, not its saves.
 //   THE PAGE BOOTS THE FACILITY: the squad of three in the Crystal Chamber, every element online, the one save key.
-//   THE NEW RULES: a kill pays its crystals on the spot (and its DNA, and counts); every creature is made by spawnCreature; the arena's level is what a clone and a recruit are made to;
-//   a follower's ultimate works within its reach, not a zone; fire bombs stop at the facility's walls; the settings are kept under the facility's own keys.
+//   THE NEW RULES: a kill counts and pays XP (the crystals and DNA a creature paid on the spot went with the creatures on 2026-12-11, the owner: "Bugs and clones are gone in this new game");
+//   a recruit is made at LEVEL_START; a follower's ultimate works within its reach, not a zone; fire bombs stop at the facility's walls; the settings are kept under the facility's own keys.
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
@@ -31,6 +32,7 @@ const OLD_NAMES = ['spawnPredatorForZone', 'generateSegment', 'ensureWorldTo', '
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) { loadErrors.push(rel + ': ' + e.message.split('\n')[0]); } }
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
+    run(FOE);   // (the tests' enemy: a robot's form, tests/testfoe.js)
 
     group('NOTHING OF THE OLD STRIP GAME IS LEFT');
     check('none of its files exists, and game.html loads no file that does not exist', () => {
@@ -65,10 +67,10 @@ const OLD_NAMES = ['spawnPredatorForZone', 'generateSegment', 'ensureWorldTo', '
     });
 
     group('THE PAGE BOOTS THE FACILITY');
-    check('the facility is up when the files have loaded: the squad of three beside the Crystal in its chamber, every element online, the starting crystals, and the arena\'s creatures out', () => {
-        const r = J(`(function(){ return { fp: facilityPlay, n: followers.length, room: facilityZoneName(), els: [...unlockedElements].sort().join(), shards: shardCount, start: STARTING_SHARDS, creatures: actors.filter(a => a.team !== 'green' && a.speciesName && !a.dead).length, cap: FP_SPAWN.cap, near: followers.every(f => Math.hypot(f.x - crystal.x, f.y - crystal.y) < 6) }; })()`);
+    check('the facility is up when the files have loaded: the squad of three beside the Crystal in its chamber, every element online, the starting crystals, and no creature out (none since 2026-12-11)', () => {
+        const r = J(`(function(){ return { fp: facilityPlay, n: followers.length, room: facilityZoneName(), els: [...unlockedElements].sort().join(), shards: shardCount, start: STARTING_SHARDS, creatures: actors.filter(a => a.team !== 'green' && !a.isFollower && !a.dead).length, near: followers.every(f => Math.hypot(f.x - crystal.x, f.y - crystal.y) < 6) }; })()`);
         same(r.fp, true, 'facilityPlay'); same(r.n, 3, 'the squad'); same(r.room, 'Crystal Chamber', 'the room'); same(r.els, 'core,electric,fire,flux,ice,toxic', 'every element'); same(r.shards, r.start, 'the starting crystals');
-        ok(r.creatures >= 1 && r.creatures <= r.cap, r.creatures + ' creatures (cap ' + r.cap + ')'); same(r.near, true, 'the squad is at the Crystal');
+        same(r.creatures, 0, 'creatures'); same(r.near, true, 'the squad is at the Crystal');
     });
     check('it writes only its own keys: conduit_fp_*; the save carries the crystals and the kill count, and puts them back', () => {
         run('toggleGfxLow(); togglePerfReadout(); toggleGfxLow(); togglePerfReadout(); shardCount = 137; lifetimeKills = 4; _fp.saveReady = true; facilitySaveWrite();');
@@ -79,56 +81,28 @@ const OLD_NAMES = ['spawnPredatorForZone', 'generateSegment', 'ensureWorldTo', '
         run('shardCount = STARTING_SHARDS; lifetimeKills = 0;');
     });
 
-    group('A KILL PAYS ON THE SPOT');
+    group('A KILL');
     run('facilityBlackoutSet(false); alertActive = false;');
-    check('spawnCreature makes a creature of the species and class asked for: on the red side, worth its class\'s crystals and DNA, with its ability, at the arena\'s level, where it was put, wandering while no alarm is up', () => {
-        const r = J(`(function(){ const n = actors.length, p = spawnCreature({ species: 'beetle', className: 'tank', x: crystal.x + 3, y: crystal.y + 1 }); const d = SPECIES.beetle.tank;
-            return { made: !!p, inActors: actors.includes(p), added: actors.length - n, team: p.team, sp: p.speciesName, cls: p.className, worth: [p.shardDrop, d.shardDrop], dna: [p.dnaDrops, d.dnaDrops], ability: p.abilityKey, level: [p.level, creatureLevel()], at: [p.x, p.y, crystal.x + 3, crystal.y + 1], state: p.state, base: p.baseMoveSpeed === p.moveSpeed, hp: p.health === p.maxHealth && p.maxHealth > 0 }; })()`);
-        same(r.made && r.inActors, true, 'made'); same(r.added, 1, 'one creature'); same(r.team, 'red', 'team'); same(r.sp + ' ' + r.cls, 'beetle tank', 'what it is'); same(r.worth[0], r.worth[1], 'crystals'); same(r.dna[0], r.dna[1], 'DNA');
-        same(r.ability, 'CARAPACE_SLAM', 'its special'); same(r.level[0], r.level[1], 'the arena\'s level'); same(r.at[0], r.at[2], 'x'); same(r.at[1], r.at[3], 'y'); same(r.state, 'wander', 'calm'); same(r.base && r.hp, true, 'its base speed and full health');
-    });
-    check('it refuses what the table does not have (an unknown species, an unknown class) and makes nothing; a level and a state asked for are honoured; an alarm makes it hunt', () => {
-        const r = J(`(function(){ const n = actors.length, o = {}; o.noSp = spawnCreature({ species: 'XV-09', className: 'scout' }); o.noCls = spawnCreature({ species: 'ant', className: 'nope' }); o.added = actors.length - n;
-            const p = spawnCreature({ species: 'ant', className: 'scout', level: 12, state: 'hunt' }); o.lv = p.level; o.st = p.state; p.dead = true;
-            alertActive = true; const q = spawnCreature({ species: 'ant', className: 'scout' }); o.alarm = q.state; q.dead = true; alertActive = false; actors = actors.filter(a => !a.dead); return o; })()`);
-        same(r.noSp, null, 'an unknown species'); same(r.noCls, null, 'an unknown class'); same(r.added, 0, 'nothing added'); same(r.lv, 12, 'the level asked for'); same(r.st, 'hunt', 'the state asked for'); same(r.alarm, 'hunt', 'hunting under an alarm');
-    });
-    check('THE ASK ("kills pay directly"): the creature a follower kills pays its crystals at once, says so over itself, drops its DNA under species_class, counts, and pays XP to the killer', () => {
-        const r = J(`(function(){ const f = followers.find(x => !x.dead), c = actors.find(a => a.speciesName === 'beetle' && a.className === 'tank' && !a.dead); const o = { before: shardCount, worth: c.shardDrop, kills0: lifetimeKills, xp0: f.xp, dna0: getDNA()['beetle_tank'] || 0, dnaDrops: c.dnaDrops };
+    check('a robot\'s form a follower kills counts and pays XP to the killer, and no crystals (a creature paid them on the spot till 2026-12-11: what pays shards now is open, docs/OPEN-QUESTIONS.md)', () => {
+        const r = J(`(function(){ const f = followers.find(x => !x.dead), c = __foe(crystal.x + 3, crystal.y + 1); const o = { before: shardCount, kills0: lifetimeKills, xp0: f.xp };
             floatingTexts.length = 0; c.lastAttacker = f; applyDamage(c, 1e6, f); render(); render();
-            o.after = shardCount; o.dead = c.dead; o.gone = !actors.includes(c); o.kills = lifetimeKills; o.xp = f.xp; o.dna = getDNA()['beetle_tank'] || 0; o.text = floatingTexts.map(t => t.text).join('|'); return o; })()`);
-        same(r.after - r.before, r.worth, 'the crystals'); same(r.dead && r.gone, true, 'dead and swept'); same(r.kills - r.kills0, 1, 'counted'); ok(r.xp > r.xp0, 'XP to the killer'); same(r.dna - r.dna0, r.dnaDrops, 'its DNA'); ok(new RegExp('◆ ' + r.worth).test(r.text), 'it says: ' + r.text);
+            o.after = shardCount; o.dead = c.dead; o.gone = !actors.includes(c); o.xp = f.xp; o.text = floatingTexts.map(t => t.text).join('|'); return o; })()`);
+        same(r.after - r.before, 0, 'the crystals'); same(r.dead && r.gone, true, 'dead and swept'); ok(r.xp > r.xp0, 'XP to the killer'); ok(!/◆/.test(r.text), 'it said: ' + r.text);
     });
-    check('a nymph pays nothing (its DNA is an ant scout\'s)', () => {
-        const r = J(`(function(){ const f = followers.find(x => !x.dead), c = spawnCreature({ species: 'ant', className: 'nymph', x: crystal.x + 2, y: crystal.y + 2 }); const before = shardCount, dna0 = getDNA()['ant_scout'] || 0; floatingTexts.length = 0; c.lastAttacker = f; applyDamage(c, 1e6, f); render();
-            return { paid: shardCount - before, dna: (getDNA()['ant_scout'] || 0) - dna0, text: floatingTexts.map(t => t.text).join('|') }; })()`);
-        same(r.paid, 0, 'crystals'); ok(r.dna >= 1, 'its DNA'); ok(!/◆/.test(r.text), 'it said: ' + r.text);
-    });
-
-    group('THE ARENA\'S LEVEL');
-    check('creatureLevel is the top of the arena spawner\'s band, never under LEVEL_START; a recruit comes out RECRUIT_BEHIND under it; a clone comes out at it (or with its own)', () => {
-        const r = J(`(function(){ const o = { lv: creatureLevel(), band: FP_SPAWN.levels, start: LEVEL_START, recruit: recruitLevel(), behind: RECRUIT_BEHIND };
-            const c = makeClone('ant', 'scout', crystal.x + 1, crystal.y + 1); o.clone = c ? c.level : null; o.cloneSide = c && c.team; o.cloneIs = c && c.isClone; c.dead = true;
-            const k = makeClone('beetle', 'striker', crystal.x + 1, crystal.y + 1, 'wander', { level: 9, xp: 1000 }); o.own = k ? [k.level, k.xp] : null; k.dead = true; o.none = makeClone('XV-09', 'scout', 1, 1); actors = actors.filter(a => !a.dead); return o; })()`);
-        same(r.lv, Math.max(r.start, r.band[1]), 'creatureLevel'); ok(r.lv >= r.start, 'under LEVEL_START'); same(r.recruit, Math.max(r.start, r.lv - r.behind), 'recruitLevel'); same(r.clone, r.lv, 'a new clone'); same(r.cloneSide, 'green', 'on your side'); same(r.cloneIs, true, 'a clone');
-        same(r.own && r.own[0], 9, 'a clone with its own level'); ok(r.own && r.own[1] >= 1000, 'and its own xp'); same(r.none, null, 'a species the table does not have');
-    });
-    check('the arena spawner makes its creatures in the band, wandering, of the arena, through spawnCreature', () => {
-        const r = J(`(function(){ const p = facilitySpawnCreature('mantis'); return p ? { lv: p.level, band: FP_SPAWN.levels, st: p.state, room: p.homeRoom, fp: p.fpCreature, sp: p.speciesName, inArena: facilityRoomAt(p.x, p.y, _fp.F) && facilityRoomAt(p.x, p.y, _fp.F).id } : null; })()`);
-        ok(r, 'nothing was made'); ok(r.lv >= r.band[0] && r.lv <= r.band[1], 'level ' + r.lv); same(r.st, 'wander', 'wandering'); same(r.room, 'arena', 'its home'); same(r.fp, true, 'the arena\'s'); same(r.sp, 'mantis', 'the species asked'); same(r.inArena, 'arena', 'in the arena');
-        ok(/spawnCreature\(/.test(rd('js/facilityspawn.js')) && /spawnCreature\(/.test(rd('js/tutorial.js')), 'the spawner and the tutorial use spawnCreature');
+    check('a recruit is made at LEVEL_START (it was the arena\'s level less RECRUIT_BEHIND, never under LEVEL_START: the same)', () => {
+        same(J('recruitLevel() === LEVEL_START'), true, 'recruitLevel');
     });
 
     group('AN ULTIMATE WORKS WITHIN ITS REACH');
-    run(`globalThis.__foes = (f) => { actors = actors.filter(a => !(a.speciesName) || a.isClone); const near = spawnCreature({ species: 'ant', className: 'scout', x: f.x + 4, y: f.y }), far = spawnCreature({ species: 'ant', className: 'scout', x: f.x + 40, y: f.y }); for (const c of [near, far]) { c.shielded = true; c.shieldAmount = 5; c._shieldMax = 5; c.moveSpeed = 0; } return [near, far]; };`);
+    run(`globalThis.__foes = (f) => { __clearFoes(); const near = __foe(f.x + 4, f.y, { exact: true }), far = __foe(f.x + 40, f.y, { exact: true }); for (const c of [near, far]) { c.shielded = true; c.shieldAmount = 5; c._shieldMax = 5; c.moveSpeed = 0; } return [near, far]; };`);
     check('ULT_REACH is twelve tiles: the Ember Hood\'s METEOR RAIN (VOLCANIC ERUPTION until build 2026-11-15i) goes for the biggest enemy within it (never one out of it). The element Ultimates (the toxic smoke, the flux disorient, the EMP, the blizzard) are gone since build 2026-11-09b, and so are their effects and what only they set', () => {
-        const r = J(`(function(){ const f = followers.find(x => !x.dead), o = { reach: ULT_REACH }; let [near, far] = __foes(f); const big = spawnCreature({ species: 'beetle', className: 'tank', x: f.x + 6, y: f.y + 1 }); far.health = far.maxHealth = 1e6; big.health = big.maxHealth = 500; near.health = 10;
+        const r = J(`(function(){ const f = followers.find(x => !x.dead), o = { reach: ULT_REACH }; let [near, far] = __foes(f); const big = __foe(f.x + 6, f.y + 1, { exact: true }); far.health = far.maxHealth = 1e6; big.health = big.maxHealth = 500; near.health = 10;
             o.pick = ultBiggestFoe(f) === big; o.notFar = ultBiggestFoe(f) !== far; o.erupt = FORM_ULTIMATES.embercowl === ULT_METEOR_RAIN;
             o.gone = ['FOLLOWER_ULTIMATES', 'SMOKE_SCREEN_REACH', 'activeEmpEffect', 'FX_EMP_FRAMES', 'FX_FROST_ALPHA'].filter(k => (function(){ try { return eval('typeof ' + k) !== 'undefined'; } catch (e) { return false; } })());
             actors = actors.filter(a => a !== big); return o; })()`);
         same(r.reach, 12, 'ULT_REACH'); same(r.pick && r.notFar, true, 'the rain\'s target'); same(r.erupt, true, 'the Ember Hood\'s own');
         same(r.gone.join(), '', 'still defined');
-        for (const [file, re] of [['js/elements.js', /blizzardField|smokeScreen|empGlow|_empBoost|disorientFF/], ['js/game.js', /smokeScreen|SMOKE_SCREEN/], ['js/predator.js', /disorientFF|disorientPowerFactor/], ['js/npc.js', /_empBoost/], ['js/combat.js', /empGlow/]]) ok(!re.test(rd(file)), file + ' still has ' + re);
+        for (const [file, re] of [['js/elements.js', /blizzardField|smokeScreen|empGlow|_empBoost|disorientFF/], ['js/game.js', /smokeScreen|SMOKE_SCREEN/], ['js/npc.js', /_empBoost/], ['js/combat.js', /empGlow/]]) ok(!re.test(rd(file)), file + ' still has ' + re);
     });
 
     group('FIRE BOMBS STOP AT THE WALLS');
@@ -139,19 +113,14 @@ const OLD_NAMES = ['spawnPredatorForZone', 'generateSegment', 'ensureWorldTo', '
         run('fireTiles.clear();');
     });
     check('a fire follower\'s special lobs two bombs at its target, and the fire forms\' move three; the bombs are the only fire that flies (no turret throws one)', () => {
-        const r = J(`(function(){ const f = followers.find(x => !x.dead), c = spawnCreature({ species: 'ant', className: 'scout', x: f.x + 3, y: f.y }); fireBombs.length = 0; const n = throwFireBombsAt(f, c, 2, 0.16, 10); return { n, bombs: fireBombs.length, src: fireBombs.every(b => b.src === f), nest: fireBombs.some(b => 'nestDmg' in b) }; })()`);
+        const r = J(`(function(){ const f = followers.find(x => !x.dead), c = __foe(f.x + 3, f.y, { exact: true }); fireBombs.length = 0; const n = throwFireBombsAt(f, c, 2, 0.16, 10); return { n, bombs: fireBombs.length, src: fireBombs.every(b => b.src === f), nest: fireBombs.some(b => 'nestDmg' in b) }; })()`);
         same(r.n, 2, 'two bombs'); same(r.bombs, 2, 'in flight'); same(r.src, true, 'thrown by the follower'); same(r.nest, false, 'no nest damage on a bomb');
         const src = rd('js/firebombs.js'); ok(!/fireTurretThrow|fireAimTap|FIRE_LANE_|fireOnPylonDestroyed/.test(src), 'the turrets are gone from the fire bombs');
-        run('fireBombs.length = 0; actors = actors.filter(a => !a.speciesName || a.isClone);');
+        run('fireBombs.length = 0; __clearFoes();');
     });
 
     group('WHAT IS KEPT');
-    check('the Clone Bay still prices the species from CLONE_COSTS (no synthetic entries; the roly-poly from build 2026-11-13aa till it was deleted, 2026-12-11), and the clone index cards are drawn from it', () => {
-        same(J('Object.keys(CLONE_COSTS).sort()').join(), 'ant,beetle,mantis,moth,scorpion,spider', 'the species'); ok(/function renderCloneCostIndex/.test(rd('js/clone.js')) && /cmCloneCosts/.test(rd('game.html')), 'the clone index');
-        // a clone is a better version of its species: four times the health (an earlier ask), and more power (1.5 since a clone bites with it at all: docs/MUTATOR.md §2.1, a knob)
-        const m = J('[CLONE_POWER_MULT, CLONE_HEALTH_MULT, MAX_CLONES > 0]'); ok(m[0] > 1, 'a clone\'s power is not over its species\': ' + m[0]); same(m[1], 4, 'a clone\'s health'); same(m[2], true, 'MAX_CLONES');
-    });
-    check('the Crystal heals while no alarm is up; a creature within bite range costs the player one hit and a knockback (no stun)', () => {
+    check('the Crystal heals while no alarm is up; a hit on the player costs it one hit and a knockback (no stun)', () => {
         const r = J(`(function(){ const o = {}; crystal.health = 100; alertActive = false; render(); o.healed = crystal.health > 100; alertActive = true; const h = crystal.health; render(); o.notInAlarm = crystal.health === h; alertActive = false;
             health = PLAYER_HITS; player.invuln = 0; const px = player.x; hurtPlayer(4, 0); o.hits = [PLAYER_HITS, health, player.invuln > 0]; o.stun = typeof playerStun; return o; })()`);
         same(r.healed, true, 'heals'); same(r.notInAlarm, true, 'not in an alarm'); same(r.hits[1], r.hits[0] - 1, 'one hit'); same(r.stun, 'undefined', 'no stun');

@@ -19,7 +19,7 @@ function view3dIceForms(K) {
   const fog = (x, y, z, s, c, a) => put(PUFF, x, y, z, c[0], c[1], c[2], a, -s);                                             // a soft haze, no rim
   const glint = (x, y, z, s, a) => put(GLINT, x, y, z, GLOW[0], GLOW[1], GLOW[2], a, s);
   const shard = (x, y, z, dx, dy, dz, len, wid) => crystal(x, y, z, dx, dy, dz, len, wid, 0.88, 0.96, 1);
-  const isFoe = a => !!a && !a.dead && GM.isCreature(a) && !a._swallowedBy && a.team !== 'green' && !(a.health <= 0);
+  const isFoe = a => !!a && !a.dead && GM.isFoe(a) && !a._swallowedBy && a.team !== 'green' && !(a.health <= 0);
   // shards of ice thrown out all round from (X, Y up, Z), a frames in, tumbling and falling to the floor at Y0; n of them (halved on LOW), `big` their size and throw
   function shatter(X, Y, Z, Y0, a, s, n, big) { if (a < 0 || a > 28) return; const nn = low() ? n >> 1 : n, t = Math.min(a, 24), k = a < 12 ? 1 : Math.max(0, 1 - (a - 12) / 16);
     for (let i = 0; i < nn; i++) { const an = H(i, s, 21) * TAU, v = (0.03 + 0.03 * H(i, s, 22)) * big, vy = 0.03 + 0.035 * H(i, s, 23), y = Math.max(Y0 + 0.03, Y + vy * t - 0.0032 * t * t), sp = H(i, s, 24) * TAU + a * 0.35;

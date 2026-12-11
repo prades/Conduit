@@ -9,6 +9,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
 let failures = 0;
@@ -20,7 +21,7 @@ async function check(name, fn) {
 function ok(c, m) { if (!c) throw new Error(m); }
 
 (async () => {
-    const ctx = vm.createContext(makeBrowserSandbox({}));
+    const ctx = vm.createContext(makeBrowserSandbox({})); vm.runInContext(FOE, ctx);
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), ctx, { filename: rel }); } catch (e) {} }
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = e => vm.runInContext(e, ctx);
@@ -94,7 +95,7 @@ function ok(c, m) { if (!c) throw new Error(m); }
 
     await check('no bonus in a fight: a bonded follower beside its partner hits as hard as apart, and takes as much; no rage, no DUO (their code and numbers are gone)', () => {
         pair(1, true, run('BOND_POINTS'));
-        const r = run(`(function(){ const S = SPECIES.ant; const q = new Predator('scout', Object.assign({}, S.scout, { color: S.color }), 7, 2);
+        const r = run(`(function(){ const q = __foe(7, 2, { exact: true });
             q.health = q.maxHealth = 1000; q.team = 'red'; applyDamage(q, 100, __a); const together = 1000 - q.health;
             q.health = 1000; __b.x = 20; applyDamage(q, 100, __a); const apart = 1000 - q.health; __b.x = __a.x + 1;
             __a.health = __a.maxHealth; applyDamage(__a, 10, q); const took = __a.maxHealth - __a.health; __a.health = __a.maxHealth; __b.x = 20; applyDamage(__a, 10, q); const tookApart = __a.maxHealth - __a.health;

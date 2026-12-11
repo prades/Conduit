@@ -9,6 +9,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 
 let failures = 0;
@@ -21,7 +22,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 
 (async () => {
     const sb = makeBrowserSandbox({});
-    const context = vm.createContext(sb);
+    const context = vm.createContext(sb); vm.runInContext(FOE, context);
     for (const rel of scriptOrder()) {
         try { vm.runInContext(fs.readFileSync(path.join(ROOT, rel), 'utf8'), context, { filename: rel }); } catch (e) {}
     }
@@ -94,7 +95,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     check('THE ASK: the ranged role is a MAGE and the post-holding role a TECHNICIAN on screen (their ids stay "sniper" and "camper")', () => {
         same(run('roleLabel("sniper")'), 'MAGE', 'sniper'); same(run('roleLabel("brawler")'), 'BRAWLER', 'brawler'); same(run('roleLabel("camper")'), 'TECHNICIAN', 'camper'); same(run('roleLabel("hybrid")'), 'HYBRID', 'hybrid'); same(run('roleLabel(null)'), '', 'none');
         mk('flux', 'sniper', 5); same(run('unitTypeLabel(__f)'), 'FLUX MAGE', 'the tag over a unit');
-        ok(!/Snipers/.test(fs.readFileSync(path.join(ROOT, 'js/clone.js'), 'utf8')), 'the colony status still says Snipers');
+        
         const HTML = fs.readFileSync(path.join(ROOT, 'game.html'), 'utf8');
         ok(!/<strong>Sniper<\/strong>/.test(HTML) && /<strong>Mage<\/strong>/.test(HTML), 'the index still describes a Sniper');
     });
@@ -156,9 +157,9 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(Math.abs(r.r2.hp - M) < 0.05 && Math.abs(r.r2.pw - M * (1 - run('DMG_LEAN_STEP') * r.r1.lean)) < 0.1 && r.r2.lv[1] === run('LEVEL_CAP'), 'after a level-up: ' + JSON.stringify(r.r2));
     });
     check('THE ASK: PETAL BLAZE — a ring of fire that hits and burns everything close, then waits', () => {
-        const r = run(`(function(){ actors = actors.filter(a => !(a instanceof Predator));
+        const r = run(`(function(){ actors = actors.filter(a => !(!!a && !!a.isRival));
             spawnFollowerAtCrystal('fire'); const f = followers[followers.length - 1]; f.role = 'brawler'; f.evolved = 'bloom'; f._moltAt = -1e9; f.level = 20; _applyFollowerLevel(f, true); f.x = 20; f.y = 2;
-            const S = SPECIES.ant, mkP = (x) => { const p = new Predator('scout', Object.assign({}, S.scout, { color: S.color }), x, 2); p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; actors.push(p); return p; };
+            const mkP = (x) => { const p = __foe(x, 2, { exact: true }); p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; return p; };
             const near = mkP(21), far = mkP(24);
             frame++; __arm(f); evolutionTick();   // a new frame: the unit index is rebuilt per frame
             const out = { near: 1e6 - near.health, burn: near.burning > 0, far: 1e6 - far.health, cd: f._sigCd };
@@ -171,10 +172,10 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     // QUILL BURST: the roll-and-splash volley (2026-10-30) is SUPERSEDED by the owner's follower combat brief (2026-11-02): five quills at once, each stopping at its first enemy, no
     // splash, no roll (docs/FOLLOWER-COMBAT-REDESIGN.md). The quills' own checks are in tests/followercombat.js; here, that the Quillstone fires it and the Bunker Bloom keeps its own move.
     check('QUILL BURST (the redesign): the Quillstone turns and fires five quills at once (QUILL_FIRE frames after the cast) at the nearest enemy in reach, then waits; the Bunker Bloom keeps its ring of fire (PETAL BLAZE)', () => {
-        const r = run(`(function(){ actors = actors.filter(a => !(a instanceof Predator)); followers.length = 0; followerProjectiles.length = 0;
+        const r = run(`(function(){ actors = actors.filter(a => !(!!a && !!a.isRival)); followers.length = 0; followerProjectiles.length = 0;
             const c = [..._fp.cellsP.values()].find(q => _fp.cellsP.has((q[0] + 5) + ',' + q[1]) && facilitySeesFrom(q[0], q[1], q[0] + 5, q[1]));   // (on the floor, in sight: a move that flies is aimed only at what the follower sees, Milestone Two)
             spawnFollowerAtCrystal('fire'); const f = followers[0]; f.role = 'brawler'; f.evolved = 'quillstone'; f._moltAt = -1e9; f.level = 20; _applyFollowerLevel(f, true); f.x = c[0]; f.y = c[1]; f.stance = 'hold';
-            const S = SPECIES.ant, p = new Predator('scout', Object.assign({}, S.scout, { color: S.color }), c[0] + 3, c[1]); p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; actors.push(p);
+            const p = __foe(c[0] + 3, c[1], { exact: true }); p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {};
             frame++; __arm(f); evolutionTick(); for (let i = 0; i < QUILL_FIRE; i++) { frame++; evolutionTick(); }   // (it turns, and its quills leave QUILL_FIRE frames after: build 2026-11-11n)
             const q = followerProjectiles.filter(x => x.kind === 'quill'), out = { n: q.length, cd: f._sigCd, src: q.every(x => x.source === f) };
             followerProjectiles.length = 0; p.dead = true; return out; })()`);
@@ -184,9 +185,9 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     // ARC VOLLEY (the charged arc that jumps to the ones beside it) left the THUNDERHEAD with the redesign (the owner, 2026-11-02, "Its everyday shot": CHAIN LIGHTNING is its shot, STATIC VORTEX
     // its move; tests/followercombat.js). The REAVER keeps it, checked next.
     check('the THUNDERHEAD (the electric mage) fires STATIC VORTEX now, not ARC VOLLEY', () => {
-        const r = run(`(function(){ actors = actors.filter(a => !(a instanceof Predator)); elementEffects.length = 0;
+        const r = run(`(function(){ actors = actors.filter(a => !(!!a && !!a.isRival)); elementEffects.length = 0;
             spawnFollowerAtCrystal('electric'); const f = followers[followers.length - 1]; f.role = 'sniper'; f.evolved = 'thunderhead'; f._moltAt = -1e9; f.level = 20; _applyFollowerLevel(f, true); f.x = 20; f.y = 2;
-            const S = SPECIES.ant, p = new Predator('scout', Object.assign({}, S.scout, { color: S.color }), 24, 2); p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; actors.push(p);
+            const p = __foe(24, 2, { exact: true }); p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {};
             frame++; __arm(f); evolutionTick();
             const out = { vortex: elementEffects.filter(e => e.type === 'staticVortex').length, move: evoMoveOf(f).id, cd: f._sigCd };
             p.dead = true; elementEffects.length = 0; return out; })()`);
@@ -194,9 +195,9 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
 
     check('the legacy REAVER still fires ARC VOLLEY for a follower already evolved into it', () => {
-        const r = run(`(function(){ actors = actors.filter(a => !(a instanceof Predator));
+        const r = run(`(function(){ actors = actors.filter(a => !(!!a && !!a.isRival));
             spawnFollowerAtCrystal('electric'); const f = followers[followers.length - 1]; f.role = 'sniper'; f.evolved = 'reaver'; f._moltAt = -1e9; f.level = 20; _applyFollowerLevel(f, true); f.x = 20; f.y = 2;
-            const S = SPECIES.ant, mkP = (x, y) => { const p = new Predator('scout', Object.assign({}, S.scout, { color: S.color }), x, y); p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; actors.push(p); return p; };
+            const mkP = (x, y) => { const p = __foe(x, y, { exact: true }); p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; return p; };
             const a = mkP(24, 2), b = mkP(25.5, 2.5), c = mkP(26.8, 1.5), lone = mkP(32, 2), tooFar = mkP(20, 40);
             frame++; __arm(f); evolutionTick();   // a new frame: the unit index is rebuilt per frame
             const d = p => 1e6 - p.health, out = { a: d(a), b: d(b), c: d(c), lone: d(lone), arcs: (f._arcPts || []).length };
@@ -210,10 +211,10 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     // enemies only (tests/followercombat.js). Here, that the Ember Hood and the retired Cinder Halo (which shares its replacement's move) both fire it.
     check('HEXFIRE (the redesign; since build 2026-11-12h no shot: the owner, "it barely hits the enemy when they\'re rushing towards you", "no projectile"): the Ember Hood and the retired Cinder Halo open one burning circle at once under the nearest enemy in reach, then wait', () => {
         const r = run(`(function(){ const out = {};
-            for (const evo of ['embercowl', 'halo']) { actors = actors.filter(a => !(a instanceof Predator)); followers.length = 0; followerProjectiles.length = 0;
+            for (const evo of ['embercowl', 'halo']) { actors = actors.filter(a => !(!!a && !!a.isRival)); followers.length = 0; followerProjectiles.length = 0;
                 const c = [..._fp.cellsP.values()].find(q => _fp.cellsP.has((q[0] + 5) + ',' + q[1]) && facilitySeesFrom(q[0], q[1], q[0] + 5, q[1]));   // (on the floor, in sight: Milestone Two)
                 spawnFollowerAtCrystal('fire'); const f = followers[0]; f.role = 'sniper'; f.evolved = evo; f._moltAt = -1e9; f.level = 20; _applyFollowerLevel(f, true); f.x = c[0]; f.y = c[1];
-                const S = SPECIES.ant, p = new Predator('scout', Object.assign({}, S.scout, { color: S.color }), c[0] + 5, c[1]); p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; actors.push(p);
+                const p = __foe(c[0] + 5, c[1], { exact: true }); p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {};
                 frame++; __arm(f); evolutionTick();
                 const h = elementEffects.filter(x => x.type === 'hexfire' && x.by === f); out[evo] = { n: h.length, shots: followerProjectiles.filter(x => x.kind === 'hex').length, under: h.length && Math.hypot(h[0].x - p.x, h[0].y - p.y) < 1e-9, cd: f._sigCd };
                 followerProjectiles.length = 0; elementEffects.length = 0; p.dead = true; }
@@ -223,9 +224,9 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 
     check('THE ASK: CORRODE SHOT eats the armour of the enemy it hits, with a weaker corrosion splashed over its neighbours; since build 2026-11-07ss it is the Rotshard\'s EVERYDAY SHOT (the design notes\' primary), ROTTEN DECOY its second attack', () => {
         same(run('EVOLUTIONS.rotshard.shot'), 'CORRODE SHOT', 'its everyday shot'); same(run('JSON.stringify(evoMoveIds(EVOLUTIONS.rotshard))'), '["rotten_decoy"]', 'its second attack');
-        const r = run(`(function(){ actors = actors.filter(a => !(a instanceof Predator)); followers.length = 0;
+        const r = run(`(function(){ actors = actors.filter(a => !(!!a && !!a.isRival)); followers.length = 0;
             spawnFollowerAtCrystal('toxic'); const f = followers[0]; f.role = 'sniper'; f.evolved = 'rotshard'; f._moltAt = -1e9; f.level = 20; _applyFollowerLevel(f, true); f.x = 20; f.y = 2;
-            const S = SPECIES.ant, mkP = (x, y) => { const p = new Predator('scout', Object.assign({}, S.scout, { color: S.color }), x, y); p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; actors.push(p); return p; };
+            const mkP = (x, y) => { const p = __foe(x, y, { exact: true }); p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; return p; };
             const a = mkP(24, 2), b = mkP(25, 2.8), far = mkP(40, 2), apart = mkP(24, 7);
             frame++; const hook = evoShotOnHit(f, 5); if (hook) hook(a);   // (its shot lands on a: what the shot does where it lands)
             const out = { hook: typeof hook, sa: [a.defenseShredded, a.defenseShredFactor], sb: [b.defenseShredded, b.defenseShredFactor], sfar: far.defenseShredded || 0, sapart: apart.defenseShredded || 0 };
@@ -237,9 +238,9 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
 
     check('THE ASK: GRAVITY SLAM — it flattens and slams: hits, shoves and slows everything close; a beetle is too heavy to shove', () => {
-        const r = run(`(function(){ actors = actors.filter(a => !(a instanceof Predator)); followers.length = 0;
+        const r = run(`(function(){ actors = actors.filter(a => !(!!a && !!a.isRival)); followers.length = 0;
             spawnFollowerAtCrystal('flux'); const f = followers[0]; f.role = 'brawler'; f.evolved = 'mimic'; f._moltAt = -1e9; f.level = 20; _applyFollowerLevel(f, true); f.x = 20; f.y = 2;
-            const mkP = (sp, x, y) => { const S = SPECIES[sp], p = new Predator('scout', Object.assign({}, S.scout, { color: S.color }), x, y); p.speciesName = sp; p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; actors.push(p); return p; };
+            const mkP = (sp, x, y) => { const p = __foe(x, y, { exact: true }); p.speciesName = sp; if (sp === 'beetle') p.isBoss = true; p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; return p; };
             const a = mkP('ant', 21.2, 2), b = mkP('ant', 20, 3.4), beetle = mkP('beetle', 18.8, 2), far = mkP('ant', 25, 2);
             const a0 = Math.hypot(a.x - f.x, a.y - f.y), beetle0 = beetle.x;
             frame++; __arm(f); evolutionTick();   // a new frame: the unit index is rebuilt per frame
@@ -251,14 +252,14 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
 
     check('REPORTED ("Remove the bubble shield from the followers and all relevant abilities"): nothing puts a shield on a follower now. The core forms (the Jelly Ram, the Hornshell, the Hammer Slug, the old Aegis Warden and Petal Aegis) have no move and cast nothing with an enemy and a hurt ally in reach; core has no special (a core follower\'s attacks are its physical, Shield Bash) and no ultimate; a creature\'s shield still soaks a hit', () => {
-        const r = run(`(function(){ actors = actors.filter(a => !(a instanceof Predator)); followers.length = 0; const o = {};
+        const r = run(`(function(){ actors = actors.filter(a => !(!!a && !!a.isRival)); followers.length = 0; const o = {};
             o.moves = ['jellyram', 'hornshell', 'hammerslug', 'warden', 'petal'].filter(id => evoMoveOf({ evolved: id }, EVOLUTIONS[id])).join();
             o.left = ['aegisBurst', 'aegisBloom'].filter(n => typeof globalThis[n] === 'function').join() + (typeof WARDEN_SHIELD !== 'undefined' || typeof PETAL_SHIELD !== 'undefined' ? ',constants' : '');
             o.special = typeof ELEMENT_ATTACKS.core.special; o.ult = typeof FOLLOWER_ULTIMATES; o.otherUlts = typeof ELEMENT_ATTACKS.core.physical;   // (no element has an ultimate since build 2026-11-09b: each evolved form has its own)
-            const S = SPECIES.ant, mkP = (x) => { const p = new Predator('scout', Object.assign({}, S.scout, { color: S.color }), x, 2); p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; actors.push(p); return p; };
+            const mkP = (x) => { const p = __foe(x, 2, { exact: true }); p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; return p; };
             o.cast = [];
             for (const id of ['jellyram', 'hornshell', 'hammerslug', 'warden', 'petal']) {
-                followers.length = 0; actors = actors.filter(a => !(a instanceof Predator));
+                followers.length = 0; actors = actors.filter(a => !(!!a && !!a.isRival));
                 spawnFollowerAtCrystal('core'); const f = followers[0]; f.role = EVOLUTIONS[id].role; f.evolved = id; f._moltAt = -1e9; f.level = 20; _applyFollowerLevel(f, true); f.x = 20; f.y = 2;
                 spawnFollowerAtCrystal('fire'); const al = followers[1]; al.returningToCrystal = false; al.x = 21; al.y = 2; al.health = Math.round(al.maxHealth * 0.3); al.shielded = false; al.shieldAmount = 0;
                 const p = mkP(21.4); for (let k = 0; k < 3; k++) { frame++; __arm(f); evolutionTick(); }
@@ -266,7 +267,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
                 p.dead = true;
             }
             // a core follower's attacks, many of them, with a hurt ally beside it: Shield Bash every time, never a shield on anyone
-            followers.length = 0; actors = actors.filter(a => !(a instanceof Predator));
+            followers.length = 0; actors = actors.filter(a => !(!!a && !!a.isRival));
             spawnFollowerAtCrystal('core'); const c = followers[0]; c.returningToCrystal = false; c.role = 'hybrid'; c.x = 20; c.y = 2;
             spawnFollowerAtCrystal('fire'); const al2 = followers[1]; al2.returningToCrystal = false; al2.x = 20.5; al2.y = 2.5; al2.shielded = false;
             const tgt = mkP(21); let bashes = 0;
@@ -284,9 +285,9 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(/isFollower && typeof actor\.ultimateCharge === "number" && typeof followerUltimate === "function" && followerUltimate\(actor\)/.test(draw), 'the bar is not drawn only for a follower with an Ultimate (its form\'s own or its element\'s: a core form without its own has none)');
     });
     check('THE ASK: ERUPTION — the crater bursts over everything close: toxic damage and eaten armour', () => {
-        const r = run(`(function(){ actors = actors.filter(a => !(a instanceof Predator)); followers.length = 0;
+        const r = run(`(function(){ actors = actors.filter(a => !(!!a && !!a.isRival)); followers.length = 0;
             spawnFollowerAtCrystal('toxic'); const f = followers[0]; f.role = 'brawler'; f.evolved = 'seeper'; f._moltAt = -1e9; f.level = 20; _applyFollowerLevel(f, true); f.x = 20; f.y = 2;
-            const S = SPECIES.ant, mkP = (x, y) => { const p = new Predator('scout', Object.assign({}, S.scout, { color: S.color }), x, y); p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; actors.push(p); return p; };
+            const mkP = (x, y) => { const p = __foe(x, y, { exact: true }); p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; return p; };
             const a = mkP(21.2, 2), b = mkP(20, 3.5), far = mkP(24, 2);
             frame++; __arm(f); evolutionTick();   // a new frame: the unit index is rebuilt per frame
             const d = p => 1e6 - p.health, out = { a: d(a), b: d(b), far: d(far), sa: [a.defenseShredded, a.defenseShredFactor], sb: [b.defenseShredded, b.defenseShredFactor], sfar: far.defenseShredded || 0, cd: f._sigCd };
@@ -298,9 +299,9 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
 
     check('the legacy CALDERA still erupts for a follower already evolved into it', () => {
-        const r = run(`(function(){ actors = actors.filter(a => !(a instanceof Predator)); followers.length = 0;
+        const r = run(`(function(){ actors = actors.filter(a => !(!!a && !!a.isRival)); followers.length = 0;
             spawnFollowerAtCrystal('toxic'); const f = followers[0]; f.role = 'brawler'; f.evolved = 'caldera'; f._moltAt = -1e9; f.level = 20; _applyFollowerLevel(f, true); f.x = 20; f.y = 2;
-            const S = SPECIES.ant, mkP = (x, y) => { const p = new Predator('scout', Object.assign({}, S.scout, { color: S.color }), x, y); p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; actors.push(p); return p; };
+            const mkP = (x, y) => { const p = __foe(x, y, { exact: true }); p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; return p; };
             const a = mkP(21.2, 2), b = mkP(20, 3.5), far = mkP(24, 2);
             frame++; __arm(f); evolutionTick();   // a new frame: the unit index is rebuilt per frame
             const d = p => 1e6 - p.health, out = { a: d(a), b: d(b), far: d(far), sa: [a.defenseShredded, a.defenseShredFactor], sb: [b.defenseShredded, b.defenseShredFactor], sfar: far.defenseShredded || 0, cd: f._sigCd };
@@ -312,9 +313,9 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
 
     check('THE ASK: CHOMP — the fangs slam down on the nearest enemy: ice damage, frozen stiff; the ones beside it slowed', () => {
-        const r = run(`(function(){ let out0; actors = actors.filter(a => !(a instanceof Predator)); followers.length = 0;
+        const r = run(`(function(){ let out0; actors = actors.filter(a => !(!!a && !!a.isRival)); followers.length = 0;
             spawnFollowerAtCrystal('ice'); const f = followers[0]; f.role = 'brawler'; f.evolved = 'maw'; f._moltAt = -1e9; f.level = 20; _applyFollowerLevel(f, true); f.x = 20; f.y = 2;
-            const S = SPECIES.ant, mkP = (x, y) => { const p = new Predator('scout', Object.assign({}, S.scout, { color: S.color }), x, y); p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; actors.push(p); return p; };
+            const mkP = (x, y) => { const p = __foe(x, y, { exact: true }); p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; return p; };
             const a = mkP(21.2, 2), b = mkP(21.9, 2.8), far = mkP(24, 2), apart = mkP(21.2, 5);
             frame++; __arm(f); evolutionTick();   // a new frame: the unit index is rebuilt per frame
             out0 = { early: 1e6 - a.health, jaws: elementEffects.some(e => e.type === 'mawchomp') }; for (let i = 0; i < MAW_CHOMP.snap + 12; i++) updateElementEffects();   // (the bite lands as the jaws shut)
@@ -326,9 +327,9 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
 
     check('the VOIDSTAR (the void mage) fires MAELSTROM (build 2026-11-12r; the owner: "Make like a little maelstrom AoE effect that throws like purple crystals everywhere and does damage and disorients them"; it replaced SINGULARITY SHOT): a swirl opens on the nearest enemy it can see, everything in it is bitten and BLINDED (a boss is bitten, not blinded), the beat comes round every MAEL_TICK frames, what is outside is not touched, it ends, and it waits its wind-up', () => {
-        const r = run(`(function(){ actors = actors.filter(a => !(a instanceof Predator));
+        const r = run(`(function(){ actors = actors.filter(a => !(!!a && !!a.isRival));
             spawnFollowerAtCrystal('flux'); const f = followers[followers.length - 1]; f.role = 'sniper'; f.evolved = 'voidstar'; f._moltAt = -1e9; f.level = 20; _applyFollowerLevel(f, true); f.x = 20; f.y = 2;
-            const mkP = (sp, x, y) => { const S = SPECIES[sp], p = new Predator('scout', Object.assign({}, S.scout, { color: S.color }), x, y); p.speciesName = sp; p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; actors.push(p); return p; };
+            const mkP = (sp, x, y) => { const p = __foe(x, y, { exact: true }); p.speciesName = sp; if (sp === 'beetle') p.isBoss = true; p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; return p; };
             const tgt = mkP('ant', 25, 2), mate = mkP('ant', 26.2, 2.4), boss = mkP('ant', 25.6, 1.3), apart = mkP('ant', 29, 2), tooFar = mkP('ant', 40, 2); boss.isBoss = true;
             frame++; __arm(f); evolutionTick();   // a new frame: the unit index is rebuilt per frame
             const d = p => 1e6 - p.health, e = elementEffects.find(q => q.type === 'maelstrom');
@@ -343,8 +344,8 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
 
     check('A PRIMARY ATTACK CARRIES A STATUS (build 2026-11-13j; the owner, 2026-11-13: "the primary attacks should add stuff like stun, slow, poisoned, and blinded, and perhaps burning"; approved the table, 25% a hit): the fifteen forms with a primary attack each add theirs on about a quarter of their plain hits; a move\'s hit, a technician and a hit that is not a follower\'s add none; a boss is not stunned or blinded', () => {
-        const r = run(`(function(){ actors = actors.filter(a => !(a instanceof Predator)); const out = { forms: {}, alt: 0, camper: 0, boss: 0, bossSlow: 0, k: PRIMARY_STATUS_CHANCE };
-            const mkP = (x, y) => { const S = SPECIES.ant, p = new Predator('scout', Object.assign({}, S.scout, { color: S.color }), x, y); p.speciesName = 'ant'; p.team = 'red'; p.health = p.maxHealth = 1e9; p.update = () => {}; actors.push(p); return p; };
+        const r = run(`(function(){ actors = actors.filter(a => !(!!a && !!a.isRival)); const out = { forms: {}, alt: 0, camper: 0, boss: 0, bossSlow: 0, k: PRIMARY_STATUS_CHANCE };
+            const mkP = (x, y) => { const p = __foe(x, y, { exact: true }); p.speciesName = 'ant'; p.team = 'red'; p.health = p.maxHealth = 1e9; p.update = () => {}; return p; };
             const mk = (id, role, el) => { spawnFollowerAtCrystal(el); const f = followers[followers.length - 1]; f.role = role; f.evolved = id; f._moltAt = -1e9; f.level = 20; _applyFollowerLevel(f, true); return f; };
             const flag = { soak: t => t.soaked > 0, stun: t => t.stunned > 0, slow: t => t.slowed > 0, poison: t => t.toxicWeakened > 0, blind: t => t.blinded > 0, burn: t => t.burning > 0, glitch: t => t.glitched > 0 }; out.odds = PRIMARY_STATUS_ODDS;
             const clear = t => { t.soaked = t.stunned = t.slowed = t.toxicWeakened = t.blinded = t.burning = t.glitched = 0; t.health = t.maxHealth; };
@@ -353,7 +354,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
                 let a = 0; for (let i = 0; i < 200; i++) { clear(t); applyDamage(t, 5, f, null, false, false, DMG_HIT_ALT); if (flag[PRIMARY_STATUS[id]](t)) a++; } out.alt += a; }
             const c = mk('hammerslug', 'camper', 'core'); for (let i = 0; i < 200; i++) { clear(t); applyDamage(t, 5, c, null, false, false, DMG_HIT_MAIN); if (Object.values(flag).some(g => g(t))) out.camper++; }
             const th = mk('thunderhead', 'sniper', 'electric'), mf = mk('maw', 'brawler', 'ice'); for (let i = 0; i < 200; i++) { clear(boss); applyDamage(boss, 5, th, null, false, false, DMG_HIT_SHOT); if (boss.stunned > 0 || boss.blinded > 0) out.boss++; clear(boss); applyDamage(boss, 5, mf, null, false, false, DMG_HIT_MAIN); if (boss.slowed > 0) out.bossSlow++; }
-            actors.forEach(a => { if (a instanceof Predator) a.dead = true; }); return out; })()`);
+            actors.forEach(a => { if (!!a && !!a.isRival) a.dead = true; }); return out; })()`);
         same(Object.keys(r.forms).length, 18, 'eighteen forms (the three water forms soak: docs/WATER-LINE.md stage 2)'); same(r.k, 0.25, 'PRIMARY_STATUS_CHANCE');
         for (const id in r.forms) { const odds = r.odds[id] !== undefined ? r.odds[id] : 0.25, want = 400 * odds; ok(odds === 1 ? r.forms[id][1] === 400 : Math.abs(r.forms[id][1] - want) < 35 + want * 0.05, id + ' (' + r.forms[id][0] + ', ' + odds * 100 + '%) landed ' + r.forms[id][1] + ' of 400'); }
         same(JSON.stringify(r.odds), JSON.stringify({ sundew: 1, maw: 0.5 }), 'the forms with a chance of their own (build 2026-11-14o, the status buffs: SUNDEW\'s sting poisons every hit, the Frost Maw\'s bite slows half the time)'); same([r.forms.hornshell[0], r.forms.sundew[0], r.forms.maw[0]].join(), 'glitch,poison,slow', 'the Hornshell\'s shot glitches, SUNDEW\'s sting poisons, the Maw\'s bite slows');
@@ -361,8 +362,8 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
 
     check('CHOMP COOLS DOWN (build 2026-11-13x): a Frost Maw locked on CHOMP that has to walk in first bites once, then waits its 2.5 s after the bite is over before the next (until then its cooldown never started when it walked in, and it bit again every 15 frames: 79 bites in 20 seconds where 7 were meant)', () => {
-        const r = run(`(function(){ actors = actors.filter(a => !(a instanceof Predator));
-            const S = SPECIES.ant, p = new Predator('scout', Object.assign({}, S.scout, { color: S.color }), 21.5, 2); p.speciesName = 'ant'; p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; actors.push(p);
+        const r = run(`(function(){ actors = actors.filter(a => !(!!a && !!a.isRival));
+            const p = __foe(21.5, 2, { exact: true }); p.speciesName = 'ant'; p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {};
             spawnFollowerAtCrystal('ice'); const f = followers[followers.length - 1]; f.role = 'brawler'; f.evolved = 'maw'; f._moltAt = -1e9; f.level = 20; _applyFollowerLevel(f, true); f.x = 20; f.y = 2; f.energy = ['ice', 'ice', 'ice']; f.alt = 'chomp'; f.altBoth = false; f._altReadyAt = 0; f._altLive = null;
             const keepB = mawBite, at = []; mawBite = function (who) { if (who === f) at.push(frame); return keepB.apply(this, arguments); };   /* (its own bites: an earlier check's Maw may still stand here) */
             const f00 = frame; try { for (let i = 0; i < 600; i++) { frame++; evolutionTick(); updateElementEffects(); p.x = 21.5; p.y = 2; p.stunned = 0; } } finally { mawBite = keepB; }
@@ -371,10 +372,10 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
 
     check('THE FOUR EXTRA ATTACKS (build 2026-11-13v; the owner, 2026-11-13: an extra attack on certain followers fills the coverage grid, open with 2 energy cards): EMBER SLASH (Quillstone: one enemy, Slashing, left burning), RIFT IMPALE (Rift Mimic: it pops up under the enemy, Piercing), BLADE ROLL (Hammer Slug: every enemy on its line, Slashing), BRIAR SWEEP (Thornwhip: every enemy round it, Slashing, pushed out); each is its form\'s second move, locked with one card and open with two', () => {
-        const r = run(`(function(){ actors = actors.filter(a => !(a instanceof Predator)); const out = {};
-            const mkP = (x, y) => { const S = SPECIES.ant, p = new Predator('scout', Object.assign({}, S.scout, { color: S.color }), x, y); p.speciesName = 'ant'; p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; actors.push(p); return p; };
+        const r = run(`(function(){ actors = actors.filter(a => !(!!a && !!a.isRival)); const out = {};
+            const mkP = (x, y) => { const p = __foe(x, y, { exact: true }); p.speciesName = 'ant'; p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; return p; };
             const mk = (id) => { const d = EVOLUTIONS[id]; spawnFollowerAtCrystal(d.element); const f = followers[followers.length - 1]; f.role = d.role; f.evolved = id; f._moltAt = -1e9; f.level = 20; _applyFollowerLevel(f, true); f.x = 20; f.y = 2; f.energy = [d.element, null, null]; return f; };
-            const d = p => Math.round((1e6 - p.health) * 100) / 100, clear = () => actors.forEach(a => { if (a instanceof Predator) a.dead = true; });
+            const d = p => Math.round((1e6 - p.health) * 100) / 100, clear = () => actors.forEach(a => { if (!!a && !!a.isRival) a.dead = true; });
             const keepStand = typeof facilityStandOk === 'function' ? facilityStandOk : null; if (keepStand) facilityStandOk = () => true;   // (the check's open floor: RIFT IMPALE asks for a spot one can stand on)
             try { for (const [id, mv] of [['quillstone', 'ember_slash'], ['mimic', 'rift_impale'], ['hammerslug', 'blade_roll'], ['shrub', 'briar_sweep'], ['seeper', 'toxic_stomp']]) {
                 const f = mk(id), def = evolvedDef(f), o = out[mv] = { second: evoMoveIds(def)[1], one: evoMoveAllowed(f, def, mv), first: evoMoveAllowed(f, def, evoMoveIds(def)[0]) };
@@ -392,8 +393,8 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
 
     check('SWEET SCENT POISONS (build 2026-11-13k; the owner, 2026-11-13: SWEET SCENT Elemental, "have it poison"): the puff that lures the enemies in reach also poisons them (a boss is lured by nothing and poisoned by nothing); its type is Elemental', () => {
-        const r = run(`(function(){ actors = actors.filter(a => !(a instanceof Predator));
-            const mkP = (x, y) => { const S = SPECIES.ant, p = new Predator('scout', Object.assign({}, S.scout, { color: S.color }), x, y); p.speciesName = 'ant'; p.team = 'red'; p.health = p.maxHealth = 1e9; p.update = () => {}; actors.push(p); return p; };
+        const r = run(`(function(){ actors = actors.filter(a => !(!!a && !!a.isRival));
+            const mkP = (x, y) => { const p = __foe(x, y, { exact: true }); p.speciesName = 'ant'; p.team = 'red'; p.health = p.maxHealth = 1e9; p.update = () => {}; return p; };
             spawnFollowerAtCrystal('blossom'); const f = followers[followers.length - 1]; f.role = 'brawler'; f.evolved = 'sundew'; f._moltAt = -1e9; f.level = 20; _applyFollowerLevel(f, true); f.x = 32; f.y = 51; f._nectar = 0;   /* (on open floor: round (40, 40) is the sewer culvert's alcove and its rock since build 2026-11-16e) */
             const a = mkP(34, 51), b = mkP(35, 51), boss = mkP(33.5, 51.5); boss.isBoss = true; const far = mkP(60, 40);
             frame++; const ok = sweetScent(f); const o = { ok, a: a.toxicWeakened || 0, f: a.toxicWeakenFactor, b: b.toxicWeakened || 0, boss: boss.toxicWeakened || 0, far: far.toxicWeakened || 0, stun: a.stunned || 0, bossStun: boss.stunned || 0, lured: !!a._scentBy, type: DMG_FORM.sundew.alt, k: [SCENT_POISON_FRAMES, SCENT_POISON_FACTOR].join() };
@@ -402,10 +403,10 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
 
     check('THE STATUS BUFFS ON THREE MOVES (build 2026-11-14o; the owner, 2026-11-14: "make status the buff", and a pick for each): PHASE SWAP glitches the enemy it swaps with (1.5 s); SHOCK ZAP arcs to the nearest other enemy within 2.5 tiles of its target, glitched too and not hurt, and not to one farther; an icicle freezes what it hits, never a boss', () => {
-        const r = run(`(function(){ actors = actors.filter(a => !(a instanceof Predator)); const out = {};
-            const mkP = (x, y) => { const S = SPECIES.ant, p = new Predator('scout', Object.assign({}, S.scout, { color: S.color }), x, y); p.speciesName = 'ant'; p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; actors.push(p); return p; };
+        const r = run(`(function(){ actors = actors.filter(a => !(!!a && !!a.isRival)); const out = {};
+            const mkP = (x, y) => { const p = __foe(x, y, { exact: true }); p.speciesName = 'ant'; p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; return p; };
             const mk = (id) => { const d = EVOLUTIONS[id]; spawnFollowerAtCrystal(d.element); const f = followers[followers.length - 1]; f.role = d.role; f.evolved = id; f._moltAt = -1e9; f.level = 20; _applyFollowerLevel(f, true); f.x = 20; f.y = 2; f.energy = [d.element, d.element, d.element]; return f; };
-            const d = p => 1e6 - p.health, clear = () => actors.forEach(a => { if (a instanceof Predator) a.dead = true; }), gone = f => { followers.splice(followers.indexOf(f), 1); actors = actors.filter(x => x !== f); };
+            const d = p => 1e6 - p.health, clear = () => actors.forEach(a => { if (!!a && !!a.isRival) a.dead = true; }), gone = f => { followers.splice(followers.indexOf(f), 1); actors = actors.filter(x => x !== f); };
             const keepStand = typeof facilityStandOk === 'function' ? facilityStandOk : null; if (keepStand) facilityStandOk = () => true;
             try {
                 { const f = mk('gooproxy'), a = mkP(22, 2), b = mkP(26, 2); frame++; out.swap = { fired: phaseSwap(f), a: a.glitched || 0, b: b.glitched || 0, k: SWAP_GLITCH }; clear(); gone(f); }
@@ -424,15 +425,14 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(r.boss.hit, 'the icicles did not reach the boss'); same(r.boss.stun, 0, 'an icicle froze a boss'); ok(r.boss.slow > 0, 'no icicle slowed the boss (it is slowed, not frozen: the icicles themselves reached it)');
     });
 
-    check('BLIND is a lower chance of hitting (build 2026-11-13h; the owner: "Blinded doesn\'t mean that they don\'t hit. It means that they have a lower chance of hitting"; chosen: change blind everywhere, 50%): a blinded creature keeps its target and still attacks, each hit it deals misses about half the time, a hit that is reflected never misses, an unblinded creature never misses', () => {
-        const r = run(`(function(){ actors = actors.filter(a => !(a instanceof Predator));
-            const mkP = (x, y) => { const S = SPECIES.ant, p = new Predator('scout', Object.assign({}, S.scout, { color: S.color }), x, y); p.speciesName = 'ant'; p.team = 'red'; p.health = p.maxHealth = 1e9; p.update = () => {}; actors.push(p); return p; };
-            const src = mkP(10, 10), tgt = mkP(11, 10); tgt.team = 'green'; tgt.isClone = true;
+    check('BLIND is a lower chance of hitting (build 2026-11-13h; the owner: "Blinded doesn\'t mean that they don\'t hit. It means that they have a lower chance of hitting"; chosen: change blind everywhere, 50%): each hit a blinded enemy deals misses about half the time, a hit that is reflected never misses, an unblinded creature never misses', () => {
+        const r = run(`(function(){ actors = actors.filter(a => !(!!a && !!a.isRival));
+            const mkP = (x, y) => { const p = __foe(x, y, { exact: true }); p.speciesName = 'ant'; p.team = 'red'; p.health = p.maxHealth = 1e9; p.update = () => {}; return p; };
+            const src = mkP(10, 10), tgt = mkP(11, 10); tgt.team = 'green';
             const hits = (blind, reflected) => { src.blinded = blind; let n = 0; for (let i = 0; i < 1000; i++) { const h0 = tgt.health; applyDamage(tgt, 5, src, null, !!reflected, true); if (tgt.health < h0) n++; tgt.health = tgt.maxHealth; } return n; };
             const out = { clear: hits(0), blind: hits(100), refl: hits(100, true), k: BLIND_MISS };
-            src.blinded = 60; src.currentTarget = tgt; src.state = 'attack'; const before = src.currentTarget; Predator.prototype.update.call(src); out.keeps = src.currentTarget === before; out.left = src.blinded;
             [src, tgt].forEach(p => p.dead = true); return out; })()`);
-        same(r.k, 0.5, 'BLIND_MISS'); same(r.clear, 1000, 'an unblinded creature missed'); same(r.refl, 1000, 'a reflected hit missed'); ok(r.blind > 420 && r.blind < 580, 'a blinded creature hit ' + r.blind + ' of 1000'); same(r.keeps, true, 'blind took its target'); same(r.left, 59, 'the blind did not run down');
+        same(r.k, 0.5, 'BLIND_MISS'); same(r.clear, 1000, 'an unblinded creature missed'); same(r.refl, 1000, 'a reflected hit missed'); ok(r.blind > 420 && r.blind < 580, 'a blinded creature hit ' + r.blind + ' of 1000');
     });
 
     check('a Voidstar saved locked on SINGULARITY SHOT comes back locked on MAELSTROM, and the legacy Serpent keeps SINGULARITY SHOT', () => {
@@ -442,9 +442,9 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
 
     check('the legacy SERPENT still fires SINGULARITY SHOT for a follower already evolved into it', () => {
-        const r = run(`(function(){ actors = actors.filter(a => !(a instanceof Predator));
+        const r = run(`(function(){ actors = actors.filter(a => !(!!a && !!a.isRival));
             spawnFollowerAtCrystal('flux'); const f = followers[followers.length - 1]; f.role = 'sniper'; f.evolved = 'serpent'; f._moltAt = -1e9; f.level = 20; _applyFollowerLevel(f, true); f.x = 20; f.y = 2;
-            const mkP = (sp, x, y) => { const S = SPECIES[sp], p = new Predator('scout', Object.assign({}, S.scout, { color: S.color }), x, y); p.speciesName = sp; p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; actors.push(p); return p; };
+            const mkP = (sp, x, y) => { const p = __foe(x, y, { exact: true }); p.speciesName = sp; if (sp === 'beetle') p.isBoss = true; p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; return p; };
             const tgt = mkP('ant', 25, 2), mate = mkP('ant', 26.5, 2.5), beetle = mkP('beetle', 25.5, 1.2), apart = mkP('ant', 29, 2), tooFar = mkP('ant', 40, 2);
             const m0 = Math.hypot(mate.x - tgt.x, mate.y - tgt.y), b0 = Math.hypot(beetle.x - tgt.x, beetle.y - tgt.y);
             frame++; __arm(f); evolutionTick();   // a new frame: the unit index is rebuilt per frame
@@ -459,15 +459,15 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
 
     check('the HAMMER SLUG (the core technician now): one evolved while it was the core brawler is a technician now', () => {
-        const r = run(`(function(){ actors = actors.filter(a => !(a instanceof Predator)); followers.length = 0;
+        const r = run(`(function(){ actors = actors.filter(a => !(!!a && !!a.isRival)); followers.length = 0;
             spawnFollowerAtCrystal('core'); const f = followers[0]; f.role = 'brawler'; f.evolved = 'hammerslug'; f._moltAt = -1e9; f.level = 20; _applyFollowerLevel(f, true); f.x = 20; f.y = 2;
             frame++; evolutionTick(); return { role: f.role }; })()`);
         same(r.role, 'camper', 'a hammer slug evolved as a brawler is not a technician now');
     });
     check('THE ASK: SONIC ROLL (it was STATIC RUSH, renamed and kept as it is) — it dashes to the nearest enemy, hits it, shocks two more, and stuns them all', () => {
-        const r = run(`(function(){ actors = actors.filter(a => !(a instanceof Predator)); followers.length = 0;
+        const r = run(`(function(){ actors = actors.filter(a => !(!!a && !!a.isRival)); followers.length = 0;
             spawnFollowerAtCrystal('electric'); const f = followers[0]; f.role = 'brawler'; f.evolved = 'manta'; f._moltAt = -1e9; f.level = 20; _applyFollowerLevel(f, true); f.x = 20; f.y = 2;
-            const S = SPECIES.ant, mkP = (x, y) => { const p = new Predator('scout', Object.assign({}, S.scout, { color: S.color }), x, y); p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; actors.push(p); return p; };
+            const mkP = (x, y) => { const p = __foe(x, y, { exact: true }); p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; return p; };
             const a = mkP(23, 2), b = mkP(24.5, 2.4), c = mkP(25.8, 1.6), far = mkP(24, 8);
             frame++; __arm(f); evolutionTick();   // a new frame: the unit index is rebuilt per frame
             const d = p => 1e6 - p.health, out = { dist: Math.hypot(a.x - f.x, a.y - f.y), a: d(a), b: d(b), c: d(c), far: d(far), stun: [a, b, c].every(p => p.hitStun >= MANTA_STUN), real: [a, b, c].every(p => p.stunned > 0), cd: f._sigCd };
@@ -476,25 +476,25 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.far, 0, 'damage to one out of reach'); ok(r.stun, 'not all stunned'); ok(r.real, 'not all really stunned (js/combat.js applyStun)'); ok(r.cd > 125, 'it did not wait');
     });
     check('the PRISM HOOD runs the same SONIC ROLL (dash, shock, stun) as the Storm Manta did', () => {
-        const r = run(`(function(){ actors = actors.filter(a => !(a instanceof Predator)); followers.length = 0;
+        const r = run(`(function(){ actors = actors.filter(a => !(!!a && !!a.isRival)); followers.length = 0;
             spawnFollowerAtCrystal('electric'); const f = followers[0]; f.role = 'brawler'; f.evolved = 'prism'; f._moltAt = -1e9; f.level = 20; _applyFollowerLevel(f, true); f.x = 20; f.y = 2;
-            const S = SPECIES.ant, p = new Predator('scout', Object.assign({}, S.scout, { color: S.color }), 23, 2); p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; actors.push(p);
+            const p = __foe(23, 2, { exact: true }); p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {};
             frame++; __arm(f); evolutionTick(); const out = { dist: Math.hypot(p.x - f.x, p.y - f.y), dmg: 1e6 - p.health, stun: p.hitStun >= MANTA_STUN }; p.dead = true; return out; })()`);
         ok(r.dist < 1 && r.dmg > 0 && r.stun, 'the prism hood did not rush: ' + JSON.stringify(r));
     });
 
     check('the STATIC ORB (the electric brawler) runs SONIC ROLL by default: dash, shock, stun', () => {
-        const r = run(`(function(){ actors = actors.filter(a => !(a instanceof Predator)); followers.length = 0;
+        const r = run(`(function(){ actors = actors.filter(a => !(!!a && !!a.isRival)); followers.length = 0;
             spawnFollowerAtCrystal('electric'); const f = followers[0]; f.role = 'brawler'; f.evolved = 'staticorb'; f._moltAt = -1e9; f.level = 20; _applyFollowerLevel(f, true); f.x = 20; f.y = 2;
-            const S = SPECIES.ant, p = new Predator('scout', Object.assign({}, S.scout, { color: S.color }), 23, 2); p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; actors.push(p);
+            const p = __foe(23, 2, { exact: true }); p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {};
             frame++; __arm(f); evolutionTick(); const out = { dist: Math.hypot(p.x - f.x, p.y - f.y), dmg: 1e6 - p.health, stun: p.hitStun >= MANTA_STUN }; p.dead = true; return out; })()`);
         ok(r.dist < 1 && r.dmg > 0 && r.stun, 'the prism hood did not rush: ' + JSON.stringify(r));
     });
 
     check('the legacy VOLT RING still runs SONIC ROLL', () => {
-        const r = run(`(function(){ actors = actors.filter(a => !(a instanceof Predator)); followers.length = 0;
+        const r = run(`(function(){ actors = actors.filter(a => !(!!a && !!a.isRival)); followers.length = 0;
             spawnFollowerAtCrystal('electric'); const f = followers[0]; f.role = 'brawler'; f.evolved = 'voltring'; f._moltAt = -1e9; f.level = 20; _applyFollowerLevel(f, true); f.x = 20; f.y = 2;
-            const S = SPECIES.ant, p = new Predator('scout', Object.assign({}, S.scout, { color: S.color }), 23, 2); p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {}; actors.push(p);
+            const p = __foe(23, 2, { exact: true }); p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = () => {};
             frame++; __arm(f); evolutionTick(); const out = { dist: Math.hypot(p.x - f.x, p.y - f.y), dmg: 1e6 - p.health, stun: p.hitStun >= MANTA_STUN }; p.dead = true; return out; })()`);
         ok(r.dist < 1 && r.dmg > 0 && r.stun, 'the prism hood did not rush: ' + JSON.stringify(r));
     });

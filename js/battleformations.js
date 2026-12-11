@@ -27,7 +27,7 @@ function formationApply(o) {   // a run saved before formations, or an odd recor
     if (Number.isInteger(o.use) && o.use >= 0 && o.use < 3) formationInUse = o.use;
 }
 function _fmnUid(f) { return typeof followerUid === "function" ? followerUid(f) : f && f.uid; }
-function _fmnSquad() { return typeof _cbSquadNow === "function" ? _cbSquadNow().filter(f => f && !f.isClone) : []; }
+function _fmnSquad() { return typeof _cbSquadNow === "function" ? _cbSquadNow().filter(f => f) : []; }
 // who is on a hex of a formation (one that has left the squad: nobody there)
 function formationAt(i, d, s) { const set = formationSets[i], c = set && set.find(x => x.d === d && x.s === s); return c ? _fmnSquad().find(f => _fmnUid(f) === c.u) || null : null; }
 function _fmnCellOf(i, f) { const set = formationSets[i]; return set && f ? set.find(c => c.u === _fmnUid(f)) || null : null; }

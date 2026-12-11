@@ -11,10 +11,11 @@
 // SOAKED as turns, not the extra electric, toxic or ice damage it draws; SHREDDED as turns (+25% on every hit). The numbers it proposes are the agent's reading of the table, provisional until a playtest.
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require(path.join(__dirname, '..', 'tests', 'domstub.js'));
+const { FOE } = require(path.join(__dirname, '..', 'tests', 'testfoe.js'));   // (the enemy: a robot's form, the wild creatures gone 2026-12-11)
 process.on('unhandledRejection', () => {});
 const rd = rel => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 (async () => {
-    const context = vm.createContext(makeBrowserSandbox({}));
+    const context = vm.createContext(makeBrowserSandbox({})); vm.runInContext(FOE, context);
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
@@ -22,10 +23,10 @@ const rd = rel => fs.readFileSync(path.join(ROOT, rel), 'utf8');
     // the battle's helpers, as tests/cardbattle.js has them
     run(`globalThis.__cell = (room, k) => { const cs = partyRoomCells(room); return cs[Math.floor(cs.length * (k === undefined ? 0.5 : k))]; };
         globalThis.__fresh = (n) => { CARD_BATTLE.byClass = false; CARD_BATTLE.showAll = false; CARD_BATTLE.foeBlock.on = false; CARD_BATTLE.deal.rnd = null; CARD_BATTLE.conduit.on = false; CARD_BATTLE.deal.chance = 2; cardBattleReset();
-            actors = actors.filter(a => !(a instanceof Predator) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); frame = 1000;
+            actors = actors.filter(a => !a.isRival && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); frame = 1000;
             const c = __cell('arena'); player.x = player.targetX = player.visualX = c[0]; player.y = player.targetY = player.visualY = c[1]; player.fpPath = null;
             for (let i = 0; i < n; i++) { spawnFollowerAtCrystal(['fire', 'electric', 'core'][i % 3]); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 0; f.x = player.x + 0.5 + i * 0.2; f.y = player.y + 0.5; } partyTick(); return followers.slice(); };
-        globalThis.__ant = (x, y) => { const e = spawnCreature({ species: 'ant', className: 'scout' }); const c = _fpNearestCellOpen(x, y); e.x = c[0]; e.y = c[1]; e.moveSpeed = 0; e.baseMoveSpeed = 0; e.provoked = false; e.state = 'wander'; return e; };
+        globalThis.__ant = (x, y) => { const e = __foe(x, y); e.provoked = false; e.state = 'wander'; return e; };   // (a robot's form of no element, standing: tests/testfoe.js; the neutral ants it was are gone, 2026-12-11)
         globalThis.__ticks = (n) => { for (let i = 0; i < n; i++) { frame++; cardBattleTick(); } };
         globalThis.__live = (n) => { for (let i = 0; i < n; i++) _simStep(false); };
         globalThis.__walker = (x, y) => { const e = __ant(x, y); e.moveSpeed = e.baseMoveSpeed = 0.04; e.health = e.maxHealth = 1e6; e.canAct = false; return e; };

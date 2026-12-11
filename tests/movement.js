@@ -8,6 +8,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
@@ -19,7 +20,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}));
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context);
     const J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
@@ -29,9 +30,9 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         globalThis.__tap = (gx, gy) => { const a = gx - player.visualX, b = gy - player.visualY, ex = (a - b) * TILE_W + canvas.width / 2, ey = (a + b) * TILE_H + canvas.height / 2 + TILE_H; floatingTexts.length = 0; _fp.tapNoAt = 0; handleInput(ex, ey); };   // (each tap a fresh one: the ✕ is held back only within a flurry of taps)
         globalThis.__route = () => { const p = player.fpPath; if (!p || !p.length) return 0; let x = player.x, y = player.y, n = 0; for (const q of p) { n += Math.hypot(q[0] - x, q[1] - y); x = q[0]; y = q[1]; } return n; };
         globalThis.__cells = room => partyRoomCells(room);
-        globalThis.__noFoes = () => { actors = actors.filter(a => !(a instanceof Predator) || a.isClone || a.team === 'green'); };
-        globalThis.__foe = (x, y, hunting) => { const a = spawnCreature({ species: 'ant', className: 'scout' }); a.x = x; a.y = y; a.team = 'red'; a.dead = false; a.moveSpeed = 0; a.baseMoveSpeed = 0; a.health = a.maxHealth = 1e7; a.update = () => {};
-            if (hunting) { a.provoked = true; a.state = 'attack'; a.currentTarget = player; } else { a.provoked = false; a.state = 'wander'; } return a; };
+        globalThis.__noFoes = () => { actors = actors.filter(a => !(!!a && !!a.isRival) || a.isClone || a.team === 'green'); };
+        globalThis.__foe = (function (mk) { return (x, y, hunting) => { const a = mk(crystal.x, crystal.y, { exact: true }); a.x = x; a.y = y; a.team = 'red'; a.dead = false; a.moveSpeed = 0; a.baseMoveSpeed = 0; a.health = a.maxHealth = 1e7; a.update = () => {};
+            if (hunting) { a.provoked = true; a.state = 'attack'; a.currentTarget = player; } else { a.provoked = false; a.state = 'wander'; } return a; }; })(globalThis.__foe);
         globalThis.__room = (x, y) => facilityRoomIdAt(x, y);`);
     // the places: the hallway's two far ends (one room, a C round the lab), a cell of the Crystal Chamber, the doorway between them
     const P = J(`(function(){ const H = __cells('lab_hallway'), C = __cells('crystal_chamber'); const o = _fp.F.openings.find(q => q.rooms.indexOf('crystal_chamber') >= 0 && q.rooms.indexOf('lab_hallway') >= 0);
@@ -95,13 +96,13 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             o.running = __steps(2000); o.there = Math.hypot(player.x - ${P.hallFar[0]}, player.y - ${P.hallFar[1]}) < 0.01; __noFoes(); return o; })()`);
         same(r.pressure, false, 'a creature in another room counts as near'); ok(r.len > 8, 'the route is cut: ' + r.len.toFixed(2)); same(r.free, true, 'not a free run'); same(r.running, false, 'still running'); same(r.there, true, 'the run did not get there');
     });
-    check('AN ENEMY NEAR: any creature not of yours within FP_MOVE.near tiles and in sight (wandering or not), or one after you within FP_MOVE.chase; not one further off, out of sight behind a wall, a sleeping or calm boss, or one of yours', () => {
+    check('AN ENEMY NEAR: any creature not of yours within FP_MOVE.near tiles and in sight (wandering or not), or one after you within FP_MOVE.chase; not one further off, out of sight behind a wall, or one of yours (a sleeping or calm boss neither, till the bosses went, 2026-12-11)', () => {
         const r = J(`(function(){ const o = {}; __noFoes(); __stand(${P.hallDoor[0]}, ${P.hallDoor[1]}); const at = (c, hunting, f) => { __noFoes(); if (!c) return 'no cell'; const a = __foe(c[0], c[1], hunting); if (f) f(a); const v = facilityUnderPressure(); __noFoes(); return v; };
             o.wanderNear = at(__seen(3, FP_MOVE.near - 0.5), false); o.wanderFar = at(__seen(FP_MOVE.near + 1, FP_MOVE.near + 3), false); o.huntFar = at(__seen(FP_MOVE.near + 1, FP_MOVE.chase - 0.5), true);
             o.huntBeyond = at([player.x + FP_MOVE.chase + 2, player.y], true); o.unseen = at(__unseen(FP_MOVE.near - 0.5), false);
-            o.asleep = at(__seen(2, 4), true, a => { a.bossAsleep = true; }); o.calm = at(__seen(2, 4), true, a => { a.bossCalm = true; }); o.ours = at(__seen(2, 4), false, a => { a.team = 'green'; }); o.who = (() => { const c = __seen(2, 4), a = __foe(c[0], c[1], false), n = facilityEnemyNear() === a; __noFoes(); return n; })(); return o; })()`);
+            o.ours = at(__seen(2, 4), false, a => { a.team = 'green'; }); o.who = (() => { const c = __seen(2, 4), a = __foe(c[0], c[1], false), n = facilityEnemyNear() === a; __noFoes(); return n; })(); return o; })()`);
         same(r.wanderNear, true, 'a wandering creature near and in sight'); same(r.wanderFar, false, 'a wandering one further off than FP_MOVE.near'); same(r.huntFar, true, 'one after you within FP_MOVE.chase');
-        same(r.huntBeyond, false, 'one after you beyond FP_MOVE.chase'); same(r.unseen, false, 'one behind a wall'); same(r.asleep, false, 'a sleeping boss'); same(r.calm, false, 'a calm boss'); same(r.ours, false, 'one of yours'); same(r.who, true, 'facilityEnemyNear names it');
+        same(r.huntBeyond, false, 'one after you beyond FP_MOVE.chase'); same(r.unseen, false, 'one behind a wall'); same(r.ours, false, 'one of yours'); same(r.who, true, 'facilityEnemyNear names it');
     });
     check('WITH ONE NEAR a tap takes you FP_MOVE.capTiles tiles (three) along its route at most, ending on the floor; once none is near, a tap goes the whole way again', () => {
         const r = J(`(function(){ __noFoes(); __stand(${P.hallDoor[0]}, ${P.hallDoor[1]}); const c = __seen(2, 4); const a = __foe(c[0], c[1], false); __tap(${P.hallFar[0]}, ${P.hallFar[1]});

@@ -65,7 +65,7 @@ function followerNextTo(a, e, d) {
 }
 function followerBlocking(a) { return !!a && (!!a._cbBlock || a._blockUntil > (typeof frame !== "undefined" ? frame : 0)); }
 function followerBlockCut(t, amount) { return followerBlocking(t) ? amount * (1 - FOLLOWER_BLOCK.cut) : amount; }
-function _tacticOk(a) { return !!a && a.isFollower === true && !a.isClone && a.team === "green" && !a.dead && !(typeof cardBattleSquadHeld === "function" && cardBattleSquadHeld(a)); }
+function _tacticOk(a) { return !!a && a.isFollower === true && a.team === "green" && !a.dead && !(typeof cardBattleSquadHeld === "function" && cardBattleSquadHeld(a)); }
 // THE CHOICE, each frame its enemy is known (updateRTSNPC's follow branch): true when this frame is taken (a block begun, a step back under way)
 function followerTactic(actor, foe, d) {
     if (!_tacticOk(actor)) return false;
@@ -199,8 +199,7 @@ function updateRTSNPC(actor) {
         else { if (--actor._shotWind <= 0) _mageShotFire(actor); return; }
     }
     if (actor.isFollower && actor._blockUntil > 0 && _blockTick(actor)) return;   // BLOCKING (followerTactic above): rooted, half damage, nothing else till its time is out
-    if (actor.asleep > 0) return;   // ASLEEP (the Sleeping Potion's original takes your followers and clones too: js/combat.js applySleep): it does nothing until the sleep's timer, which updateStatusEffects runs down, is out
-    if (actor.isClone && typeof cloneTick === "function" && cloneTick(actor)) return;   // a clone's special and its abdomen shot (js/clone.js): a special that is winding up or under way has the step
+    if (actor.asleep > 0) return;   // ASLEEP (the Sleeping Potion's original takes your followers too: js/combat.js applySleep): it does nothing until the sleep's timer, which updateStatusEffects runs down, is out
     if (actor.isFollower && actor.state === "attack") {
         actor.attackAnim = (actor.attackAnim||0) + 0.18;
         if (actor.attackAnim >= Math.PI) { actor.attackAnim = 0; actor.state = "idle"; }
@@ -241,7 +240,7 @@ function updateRTSNPC(actor) {
                 // virus, so the personality's speed did nothing.
                 actor.baseMoveSpeed = actor.moveSpeed; actor.slowed = 0; actor.slowFactor = 1;
             }
-            // Its LEVEL (js/levels.js recruitLevel): a little behind the arena's creatures.
+            // Its LEVEL (js/levels.js recruitLevel).
             if (!Number.isFinite(actor.level) && typeof initFollowerLevel === "function") initFollowerLevel(actor, { level: recruitLevel() });
             // A follower that is made again keeps its element (js/helpers.js startFollowerReroll); one that is found or recruited takes an even draw of the six (its element in the world is stale and irrelevant).
             if (actor.keepElement) { actor.element = actor.keepElement; actor.keepElement = null; }
@@ -282,12 +281,10 @@ function updateRTSNPC(actor) {
                 // by is "not green" too, and a follower on a move order locked
                 // onto one it could never hurt and stood there for good.
                 actor._guardEnemy=null; let bd2=20.25; // 4.5²
-                actors.forEach(a=>{ if(isHostileTarget(a)&&!(typeof bossPassive==="function"&&bossPassive(a))){const dx=a.x-actor.x,dy=a.y-actor.y,d2=dx*dx+dy*dy;if(d2<bd2){bd2=d2;actor._guardEnemy=a;}} });   // (nor a boss asleep or calm in its lair: js/bosses.js)
+                actors.forEach(a=>{ if(isHostileTarget(a)){const dx=a.x-actor.x,dy=a.y-actor.y,d2=dx*dx+dy*dy;if(d2<bd2){bd2=d2;actor._guardEnemy=a;}} });
                 actor._guardCacheFrame=frame;
             }
             const enemy=actor._guardEnemy&&!actor._guardEnemy.dead?actor._guardEnemy:null;
-            if (enemy && actor.isClone && typeof cloneFight === "function") { cloneFight(actor, enemy); return; }   // a clone bites as its species does (js/clone.js)
-            if (actor.isClone && typeof cloneCalm === "function") cloneCalm(actor);
             if (enemy) {
                 // Engage enemy — move toward it and attack
                 const ed=Math.hypot(enemy.x-actor.x,enemy.y-actor.y);
@@ -336,7 +333,7 @@ function updateRTSNPC(actor) {
     const dxM=actor.x-(actor.lastX??actor.x), dyM=actor.y-(actor.lastY??actor.y);
     if (Math.abs(dxM)>0.001||Math.abs(dyM)>0.001) actor.walkCycle+=0.25;
     if (!(Math.abs(actor.kbVX || 0) + Math.abs(actor.kbVY || 0) > 0.002)) {
-        const T = actor.isFollower && !actor.isClone ? actor._nearestEnemy : null, tD = T && !T.dead && Number.isFinite(T.x) ? Math.hypot(T.x - actor.x, T.y - actor.y) : Infinity, dlen = Math.hypot(dxM, dyM);
+        const T = actor.isFollower ? actor._nearestEnemy : null, tD = T && !T.dead && Number.isFinite(T.x) ? Math.hypot(T.x - actor.x, T.y - actor.y) : Infinity, dlen = Math.hypot(dxM, dyM);
         if (T && tD > 1e-6 && tD - (T.bodyR || 0) < NPC_FACE.foe) { actor.dirX = (T.x - actor.x) / tD; actor.dirY = (T.y - actor.y) / tD; }
         else if (dlen > 0.001 && dlen >= (actor.moveSpeed || 0.02) * NPC_FACE.step) { actor.dirX = dxM / dlen; actor.dirY = dyM / dlen; }
     }
@@ -365,8 +362,8 @@ function updateRTSNPC(actor) {
             let _focusBest = null, _focusD = Infinity;
             const _room = actor.post || null;   // a POSTED follower (js/party.js) fights what is in its room, and nothing outside it
             if (!_retreating) actors.forEach(a => {
-                if (((a instanceof Predator && a.team !== "green" && !a.isClone) || (typeof isRivalFollower === "function" && isRivalFollower(a))) && !a.dead && !a.untargetable) {   // (and a robot's form: js/circuit.js)
-                    // Skip predators that are wandering and haven't been provoked
+                if (typeof isRivalFollower === "function" && isRivalFollower(a) && !a.dead && !a.untargetable) {   // a robot's form (js/circuit.js; the wild creatures went on 2026-12-11)
+                    // Skip one that is wandering and hasn't been provoked
                     if (a.state === "wander" && !a.provoked) return;
                     if (typeof cardBattleMayTarget === "function" && !cardBattleMayTarget(a, actor)) return;   // CARD BATTLES: in a battle, only the creatures in it (js/cardbattle.js)
                     if (_room && (typeof partyPlaceOf === "function" ? partyPlaceOf(partyRoomAt(a.x, a.y)) : partyRoomAt(a.x, a.y)) !== _room) return;   // (its place: the Nest or a domain is all one, build 2026-11-12o)
@@ -394,11 +391,6 @@ function updateRTSNPC(actor) {
 
         // ── BRAWLER: chase nearest enemy aggressively, stand and strike when in range ──
         if (role === "brawler") {
-            if (actor.isClone && typeof cloneFight === "function") {   // a clone: its species' bite, in two beats (js/clone.js), else it walks with you
-                if (nearestEnemy && nearestEnemyDist < 6 * _reach) cloneFight(actor, nearestEnemy);
-                else { if (typeof cloneCalm === "function") cloneCalm(actor); followPlayer(actor); }
-                return;
-            }
             if (nearestEnemy && nearestEnemyDist < 6 * _reach) {
                 const dx=nearestEnemy.x-actor.x, dy=nearestEnemy.y-actor.y;
                 // Floored: standing exactly on the target makes dist 0, and a
@@ -577,9 +569,7 @@ function _updateNPCStep(actor) {
     if (actor._consume && typeof consumeHoldStep === "function" && consumeHoldStep(actor)) return;   // SUNDEW digesting its CONSUME catch (js/elements.js): it stands still, its petals shut
     if (actor._fault && typeof techFaultStep === "function" && techFaultStep(actor)) return;   // its FAULTLINE under way (js/techabilities.js): it follows the drawn path under the floor
     const _fpx = actor.x, _fpy = actor.y;   // for the facility's walls (js/facilityplay.js)
-    if (actor instanceof Predator && actor.team !== "green") {
-        actor.update();
-    } else {
+    {
         const _prevX = actor.x, _prevY = actor.y;
         if (actor.isRival && typeof sideAct === "function") sideAct("red", () => updateRTSNPC(actor));   // (A ROBOT'S FORM, js/circuit.js: everything it does, its shot's wind-up included, as the robots' side)
         else updateRTSNPC(actor);
@@ -592,11 +582,6 @@ function _updateNPCStep(actor) {
         if (!Number.isFinite(actor.x) || !Number.isFinite(actor.y)) {
             actor.x = Number.isFinite(_prevX) ? _prevX : (crystal ? crystal.x : 0);
             actor.y = Number.isFinite(_prevY) ? _prevY : (crystal ? crystal.y : 2);
-        }
-        // Tick walk cycle for clones based on actual movement
-        if (actor.isClone) {
-            const _moved = Math.hypot(actor.x - _prevX, actor.y - _prevY);
-            if (_moved > 0.001) actor.walkCycle = (actor.walkCycle||0) + actor.moveSpeed * 40;
         }
     }
     { const _ix = actor.x, _iy = actor.y; facilityReroute(actor, _fpx, _fpy); facilityCatchUp(actor, _fpx, _fpy); facilityConstrain(actor, _fpx, _fpy); _fpUnstick(actor, _fpx, _fpy, Math.hypot(_ix - _fpx, _iy - _fpy)); if (actor._fpPortalGoal && typeof facilityPortalActorTick === "function") facilityPortalActorTick(actor); }   // route round the facility's walls (js/facilityplay.js); through a doorway it was walking to (js/facilityportals.js)

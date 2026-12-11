@@ -9,7 +9,6 @@ const VIEW3D_GAME = (0, eval)(`({
   get fp() { return typeof _fp !== "undefined" ? _fp : null; }, get player() { return player; }, get actors() { return actors; }, get crystal() { return crystal; }, get frame() { return typeof frame !== "undefined" ? frame : 0; },
   get canvas() { return canvas; }, get TILE_W() { return TILE_W; }, get TILE_H() { return TILE_H; }, get wallH() { return FP_WALL_H; }, get wallT() { return typeof FP_WALL_T !== "undefined" ? FP_WALL_T : 1; },
   get pal() { return typeof FP_PAL !== "undefined" ? FP_PAL : null; }, get tank() { return typeof FP_TANK !== "undefined" ? FP_TANK : null; }, get roomStyle() { return typeof FP_ROOM_STYLE !== "undefined" ? FP_ROOM_STYLE : {}; },
-  get antColour() { return typeof SPECIES !== "undefined" && SPECIES.ant ? SPECIES.ant.color : null; }, get species() { return typeof SPECIES !== "undefined" ? SPECIES : {}; },
   get psFamily() { return PS_FAMILY; }, psKind(s) { return typeof psKind === "function" ? psKind(s) : s.kind; }, psHash(s) { return _psHash(s); }, psResolve(fam, kind, dims, st, seed) { return _psResolve(fam, kind, dims, st, seed); },
   psStates(fam, kind, dims) { return typeof _psStates === "function" ? _psStates(fam, kind, dims) : []; }, propState(id) { return typeof facilityPropState === "function" ? facilityPropState(id) : null; },   // THE SEWER KIT's states (js/propsprites.js; docs/SEWER-PROPS.md §10)
   roomAt(x, y, F) { return facilityRoomAt(x, y, F); }, wallOut(w, F) { return _fpWallOut(w, w.a, w.b, F); }, heightAt(x, y, F) { return typeof facilityHeightAt === "function" ? facilityHeightAt(x, y, F) : 0; },
@@ -17,7 +16,7 @@ const VIEW3D_GAME = (0, eval)(`({
   evolvedDef(f) { return typeof evolvedDef === "function" ? evolvedDef(f) : null; }, evoFrame(f, d, f0) { return _evoFrame(f, d, f0); }, eggSheet(f) { return typeof hdEggSheet === "function" ? hdEggSheet(f) : null; },
   playerState() { return typeof hdPlayerState === "function" ? hdPlayerState() : { row: 1, walking: false, f0: 0 }; }, playerGear(w) { return typeof playerGearSheet === "function" ? playerGearSheet(w) : null; },
   gearFacing(r) { return typeof playerGearFacing === "function" ? playerGearFacing(r) : r; },
-  bugStyle(a) { return typeof bugBodyStyle === "function" ? bugBodyStyle(a) : null; }, walking(a) { return typeof creatureWalking === "function" ? creatureWalking(a) : false; }, isCreature(a) { return typeof Predator !== "undefined" && a instanceof Predator; },
+  isFoe(a) { return typeof isRivalFollower === "function" && isRivalFollower(a); },   // (an enemy: a robot's form, js/circuit.js; the creatures were, till 2026-12-11)
   get EVO_MOLT() { return typeof EVO_MOLT !== "undefined" ? EVO_MOLT : 120; }, get EVO_SCALE() { return typeof EVO_SCALE !== "undefined" ? EVO_SCALE : 96 / 144; },
   get HD_UNIT() { return typeof HD_PX_PER_UNIT !== "undefined" ? HD_PX_PER_UNIT : 144 / 3.4; }, get HD_PLAYER() { return typeof HD_PLAYER_SCALE !== "undefined" ? HD_PLAYER_SCALE : 0.82; }, get HD_EGG() { return typeof HD_EGG_SCALE !== "undefined" ? HD_EGG_SCALE : 1; },
   burrowDepth(f) { return typeof burrowerDepth === "function" ? burrowerDepth(f) : null; }, swirling(f) { return typeof skinkSwirling === "function" && skinkSwirling(f); },
@@ -81,11 +80,6 @@ const VIEW3D_GAME = (0, eval)(`({
     return { budR: v("BUD_RADIUS", 1.5), budTick: v("BUD_TICK", 30), briarR: v("BRIAR_RADIUS", 2), scentR: v("SCENT_RADIUS", 5), scentHealR: v("SCENT_HEAL_R", 3), scentStun: v("SCENT_STUN", 60), stakeR: v("STAKE_RADIUS", 1.8),
       thicket: v("ULT_THICKET", null), consume: v("ULT_CONSUME", null), pillar: v("TECH_AB", null) ? TECH_AB.pillar : null, reefShards: v("TECH_AB", null) ? TECH_AB.reef.shards : 16, quillArc: v("QUILL_ARC", 16) }; },
   get spikes() { return typeof techSpikes !== "undefined" ? techSpikes : null; }, get reefs() { return typeof techReefs !== "undefined" ? techReefs : null; },
-  // the enemy line's (view3d/attacks_enemy.js): the measures its looks follow (read once: the game's own constants: a creature's bite, the wild ants' specials, js/combat.js COMBAT.bite and
-  // js/abilities.js ABILITY_DEFS), and where a striker's LEAP STRIKE will land (js/abilities.js _abStrikeLanding, read: the game's own rule, as its 2D mark has it)
-  get enemyMeasures() { const v = (n, d) => { try { const x = (0, eval)(n); return x === undefined ? d : x; } catch (e) { return d; } }, A = v("ABILITY_DEFS", null) || {}, C = v("COMBAT", null);
-    return { bite: C && C.bite ? C.bite : null, backup: A.BACKUP_CALL || null, leap: A.LEAP_STRIKE || null, slam: A.GROUND_SLAM || null, frenzy: A.MANDIBLE_FRENZY || null, escape: A.LEAP || null, pounce: v("MUTATOR", null) ? MUTATOR.pounce : null }; },   // (frenzy, escape, pounce: your ant clone's specials, js/abilities.js, and the POUNCE upgrade's leap, js/mutator.js)
-  strikeLanding(a) { if (!a || typeof _abStrikeLanding !== "function" || typeof ABILITY_DEFS === "undefined") return null; const t = a.strikeTarget; if (!t || t.dead) return null; return _abStrikeLanding(a, t, ABILITY_DEFS.LEAP_STRIKE); }
 })`);
 
 // the lab's ground floor: the eight rooms on the Crystal Chamber's level (the test page's, and the game's 3D view's first, docs/VIEW-3D.md stage 1)

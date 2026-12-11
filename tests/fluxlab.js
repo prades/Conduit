@@ -99,19 +99,19 @@ async function boot(search, store) {
     return { run, J, store: sb.localStorage };
 }
 let ARENA9 = null;   // what moves in the game without the flag: the map's own movable objects (the arena's nine, the Sewers' machinery, the hazard containers), read from the map by the first check below (FLUX MOVE's own list of them is tests/fluxmove.js's)
-const ROOMS = 'arena,armory,catwalk_spur,catwalks,cold_annex,cold_storage,cold_tunnel,crystal_chamber,experiment_lab,front_lobby,lab_hallway,lab_passage,lounge,nest_area,nest_brood,nest_burrow,nest_deep,nest_down,nest_down_low,nest_larder,nest_shelf,nest_stream,nest_t1,nest_t3,nest_t4,nest_t6,nest_t7,observation_deck,security_room,sewers,show_room,subway_platform,subway_tracks,teleport_room_1,teleport_room_2,teleport_stair_room';   // (the subway's two since build 2026-11-15c)
+const ROOMS = 'arena,armory,catwalk_spur,catwalks,cold_annex,cold_storage,cold_tunnel,crystal_chamber,experiment_lab,front_lobby,lab_hallway,lab_passage,lounge,observation_deck,security_room,sewers,show_room,subway_platform,subway_tracks,teleport_room_1,teleport_room_2,teleport_stair_room';   // (the subway's two since build 2026-11-15c; the Ant Nest's fourteen went with the Nest, 2026-12-11)
 //   // (the electrical domain's two rooms from build 2026-11-11d till it was deleted, 2026-12-11; the Catwalk Spur since build 2026-11-12v)
 
 (async () => {
     group('WITHOUT THE FLAG: THE GAME AS IT WAS');
     {
         const { J } = await boot('');
-        check('without ?fluxlab nothing changes: the map\'s 19 rooms, 16 doorways and 171 props, no test room and no stairwell to it; the arena\'s nine objects, the Sewers\' machinery and the three hazard containers are the only ones that move; the facility\'s tables are as they were; a new game starts as it always did (the three followers, the Crystal Chamber, the tutorial at its first step, the save on)', () => {
+        check('without ?fluxlab nothing changes: the map\'s rooms, 14 doorways and 171 props, no test room and no stairwell to it; the arena\'s nine objects, the Sewers\' machinery and the three hazard containers are the only ones that move; the facility\'s tables are as they were; a new game starts as it always did (the three followers, the Crystal Chamber, the tutorial at its first step, the save on)', () => {
             const r = J(`(function(){ const M = FACILITY_MAP; return { rooms: M.rooms.map(r => r.id).sort().join(), portals: M.portals.length, props: M.props.length, flag: !!M._fluxLab, lab: fluxLabOn(), stair: M.decor.some(d => d.id === 'crystal_lab_stairwell'),
                 moves: fluxObjects().map(s => s.id).sort().join(), mapMoves: M.props.filter(s => s.flux && s.shape === 'rect').map(s => s.id).sort().join(), styled: FP_STYLE_ROOMS.size, tag: 'flux_lab' in FP_ROOM_TAG, look: 'flux_lab' in FP_ROOM_STYLE, squad: followers.map(f => f.element).sort().join(),
                 room: __room(player.x, player.y), step: _fp.tut.script.step, save: !!_fp.saveReady, mode: !!_fp.fluxLab, spy: (render(), facilitySaveWrite(), __opened.concat(__writes).join()) }; })()`);
-            same(r.rooms, ROOMS, 'the rooms'); same(r.portals, 16, 'the doorways');   /* (16 since 2026-12-11: the electrical domain's two gone; 18 since build 2026-11-15c: the subway's two) */   /* 165 props since 2026-11-07nn: the Ant Nest's console */   // (12 since build 2026-11-07bb: the drain pipe's two ends; 14 since 2026-11-07ll: the Ant Nest's two) same(r.props, 165, 'the props'); same(r.flag || r.lab || r.stair || r.mode, false, 'something of the test room is there');
-            ARENA9 = r.mapMoves; same(r.moves, r.mapMoves, 'what moves: the map\'s own movable objects'); ok(r.moves && !/lab_/.test(r.moves), 'nothing moves, or something of the test room does'); same(r.styled, 36, 'the styled rooms (the electrical domain\'s two gone 2026-12-11) (33 since build 2026-11-12v: the Catwalk Spur; 34 since build 2026-11-13a: the new Experiment Lab; 36 since build 2026-11-15c: the subway; 38 since build 2026-11-17h: the Cold Storage\'s ice tunnel and intact part) (and the Ant Nest\'s thirteen since build 2026-11-12a)'); same(r.tag || r.look, false, 'the room\'s look or name is in the tables');
+            same(r.rooms, ROOMS, 'the rooms'); same(r.portals, 14, 'the doorways');   /* (14 since 2026-12-11: the electrical domain's two and the Ant Nest's two gone; 18 since build 2026-11-15c: the subway's two) */   /* 165 props since 2026-11-07nn: the Ant Nest's console */   // (12 since build 2026-11-07bb: the drain pipe's two ends; 14 since 2026-11-07ll: the Ant Nest's two) same(r.props, 165, 'the props'); same(r.flag || r.lab || r.stair || r.mode, false, 'something of the test room is there');
+            ARENA9 = r.mapMoves; same(r.moves, r.mapMoves, 'what moves: the map\'s own movable objects'); ok(r.moves && !/lab_/.test(r.moves), 'nothing moves, or something of the test room does'); same(r.styled, 22, 'the styled rooms (the Ant Nest\'s fourteen gone 2026-12-11; the electrical domain\'s two gone 2026-12-11) (33 since build 2026-11-12v: the Catwalk Spur; 34 since build 2026-11-13a: the new Experiment Lab; 36 since build 2026-11-15c: the subway; 38 since build 2026-11-17h: the Cold Storage\'s ice tunnel and intact part) (and the Ant Nest\'s thirteen since build 2026-11-12a)'); same(r.tag || r.look, false, 'the room\'s look or name is in the tables');
             same(r.squad, 'core,electric,fire', 'the squad'); same(r.room, 'crystal_chamber', 'the start'); same(r.step, 0, 'the tutorial'); same(r.save, true, 'the save');
             ok(/^run start(,set conduit_fp_save)+$/.test(r.spy), 'the spies on the start\'s cards screen and on storage (used below) do not see a new game\'s: ' + r.spy);
         });
@@ -181,15 +181,6 @@ const ROOMS = 'arena,armory,catwalk_spur,catwalks,cold_annex,cold_storage,cold_t
         ok(/fluxLabOn\(\)/.test(rd('js/facilityplay.js').match(/const ok = k => [^\n]*/)[0]), 'the storage filter does not refuse the test room\'s writes');
         ok(/u\.searchParams\.delete\("classic"\); u\.searchParams\.delete\("facilityplay"\);/.test(rd('js/facilitysave.js')) && !/searchParams\.delete\("fluxlab"\)/.test(rd('js/facilitysave.js')), 'NEW GAME drops the flag');
     });
-    check('ITS CREATURES: three ants of the room (of its own spawner, not the arena\'s), calm, that wander in it and never leave it (a minute of play)', () => {
-        const r = J(`(function(){ const o = {}, mine = () => actors.filter(a => a.fpCreature && a.homeRoom === 'flux_lab' && !a.dead); o.n = mine().length; o.what = [...new Set(mine().map(a => a.speciesName + ':' + a.level))].join(); o.cls = mine().every(a => a.className === 'worker' || a.className === 'scout');
-            o.state = mine().map(a => a.state).join(); o.arena = facilityCreatures('arena').some(a => a.homeRoom === 'flux_lab'); const p0 = mine().map(a => [a.x, a.y]);
-            __put(...__lt([4, 1])); followers.forEach(f => { f.stance = 'hold'; f.x = player.x; f.y = player.y; });
-            for (let i = 0; i < 3600; i++) { _simStep(false); if (i % 60 === 0 && mine().some(a => __room(a.x, a.y) !== 'flux_lab')) { o.left = frame; break; } }   /* (a minute of play with no picture, as above) */
-            o.moved = mine().some((a, i) => p0[i] && Math.hypot(a.x - p0[i][0], a.y - p0[i][1]) > 1); o.alive = mine().length; return o; })()`);
-        same(r.n, 3, 'the creatures'); same(r.what, 'ant:2', 'what they are'); same(r.cls, true, 'their classes'); same(r.state, 'wander,wander,wander', 'calm'); same(r.arena, false, 'the arena\'s spawner counts them');
-        same(r.left, undefined, 'one left the room'); same(r.moved, true, 'they do not wander');
-    });
 
     group('FLUX MOVE IN THE ROOM');
     check('the crate set in the narrow passage (the floor stays one stretch: the way round is open), and a route from the far side then goes round by the wide way; the barrier set in the wide way (one tile of it left); the barrel that would shut that last tile is refused: IT WOULD SHUT A WAY THROUGH', () => {
@@ -226,10 +217,10 @@ const ROOMS = 'arena,armory,catwalk_spur,catwalks,cold_annex,cold_storage,cold_t
     for (const [w, h, name] of [[1180, 820, 'a tablet'], [390, 844, 'a phone']]) {
         const m = measure(w, h);
         if (m === null) { check('the real page on ' + name + ': no Chromium here (not run)', () => {}); continue; }
-        check('on ' + name + ' (' + w + ' × ' + h + '): it starts in the room with no errors, the tag says Flux Test Room, NEW GAME is there, the squad a flux technician whose chip reads ✦ MOVE and is ready; the three ants; no tutorial; a player\'s own save neither read nor written over, and no key written or removed; NEW GAME asks to start the test room again and says the save is not touched', () => {
+        check('on ' + name + ' (' + w + ' × ' + h + '): it starts in the room with no errors, the tag says Flux Test Room, NEW GAME is there, the squad a flux technician whose chip reads ✦ MOVE and is ready; no creature (its three ants went, 2026-12-11); no tutorial; a player\'s own save neither read nor written over, and no key written or removed; NEW GAME asks to start the test room again and says the save is not touched', () => {
             ok(m, 'no result from the page'); same(m.err, undefined, 'the page threw: ' + m.err); same((m.errs || []).length, 0, 'errors: ' + (m.errs || []).join(' | '));
             same(m.start.lab && m.start.room, 'flux_lab', 'the start'); same(m.start.squad, 'flux:camper', 'the squad'); ok(/Flux Test Room/.test(m.start.tag), 'the tag: ' + m.start.tag); same(m.start.newGame, true, 'NEW GAME');
-            same(m.start.creatures, 3, 'the creatures'); same(m.start.picker || m.start.saveReady, false, 'the class picker or the save');
+            same(m.start.creatures, 0, 'the creatures (its three ants went with the creatures, 2026-12-11)'); same(m.start.picker || m.start.saveReady, false, 'the class picker or the save');
             same(m.store.save, MINE, 'the player\'s own save'); same(m.store.probe, null, 'a key was written'); same(m.store.keys, 'conduit_fp_save', 'the keys in storage');
             same(m.chip, '✦ MOVE', 'the chip'); same(m.ready, 0, 'the chip waits'); same(m.newGameAsk, 'Start the test room again? (Your own saved game is not touched.)', 'NEW GAME\'s question');
         });

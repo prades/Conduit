@@ -27,19 +27,19 @@ let _tgDial = null;             // where the dial was drawn: { x, y, r, ix, iy, 
 const _tgPortraits = {};
 let _tgSlot = null;               // the enemy card's slot in the page (the dial stands over it in the corners layout)
 
-function targetLive(a) { return !!a && !a.dead && a.team !== "green" && !a.isClone; }
+function targetLive(a) { return !!a && !a.dead && a.team !== "green"; }
 function targetOn() { return typeof facilityPlay !== "undefined" && facilityPlay; }
 function targetCurrent() { return typeof playerLockTarget !== "undefined" && targetLive(playerLockTarget) ? playerLockTarget : null; }
 function _tgDist(a) { return Math.hypot(a.x - player.x, a.y - player.y); }
 function _tgSees(a) { return typeof facilitySeesFrom === "function" ? facilitySeesFrom(player.visualX, player.visualY, a.x, a.y) : true; }   // (sight, which sees over low objects: js/facilityplay.js facilitySeesFrom)
-function targetName(a) { if (a && a.isHazardTarget && typeof hazardTargetName === "function") return hazardTargetName(a); return typeof unitTypeLabel === "function" ? unitTypeLabel(a) : String(a.speciesName || "ENEMY").toUpperCase(); }   // (a flask locked as a target: js/hazards.js)
+function targetName(a) { if (a && a.isHazardTarget && typeof hazardTargetName === "function") return hazardTargetName(a); return typeof unitTypeLabel === "function" ? unitTypeLabel(a) : "ENEMY"; }   // (a flask locked as a target: js/hazards.js)
 function _tgColour(a) { if (a && a.isHazardTarget) return a.color; const el = a.element && typeof ELEMENTS !== "undefined" ? ELEMENTS.find(e => e.id === a.element) : null; return el ? el.color : "#ff8a6a"; }
 
-// the nearest creature in range that can be seen
+// the nearest enemy in range that can be seen (a robot's form: the wild creatures went on 2026-12-11)
 // show: for the enemy card (_tgIndexUpdate), which in the card-battle game also shows a creature a battle can be started with (js/cardbattle.js cardBattleCanChoose), though nobody may go for it out of a battle
 function targetNearest(show) {
     let best = null, bd = TARGET.range;
-    for (const a of actors) { if (!(a instanceof Predator) || !targetLive(a) || (typeof spiderLurking === "function" && spiderLurking(a)) || (typeof bossPassive === "function" && bossPassive(a)) || (typeof cardBattleMayTarget === "function" && !cardBattleMayTarget(a) && !(show && typeof cardBattleCanChoose === "function" && cardBattleCanChoose(a))) || (typeof facilityShowsActor === "function" && !facilityShowsActor(a))) continue; const d = _tgDist(a); if (d < bd && _tgSees(a)) { bd = d; best = a; } }   // (a spider lurking at cover is passed by: js/facilityspawn.js; so is a boss asleep or calm in its lair: a tap still locks it, js/bosses.js)
+    for (const a of actors) { if (!(typeof isRivalFollower === "function" && isRivalFollower(a)) || !targetLive(a) || (typeof cardBattleMayTarget === "function" && !cardBattleMayTarget(a) && !(show && typeof cardBattleCanChoose === "function" && cardBattleCanChoose(a))) || (typeof facilityShowsActor === "function" && !facilityShowsActor(a))) continue; const d = _tgDist(a); if (d < bd && _tgSees(a)) { bd = d; best = a; } }   // (a spider lurking at cover is passed by: js/facilityspawn.js; so is a boss asleep or calm in its lair: a tap still locks it, js/bosses.js)
     return best;
 }
 function targetSet(foe, manual) {
@@ -118,27 +118,11 @@ function targetRelease(ex, ey) {
     if (b.kind === "info" && _tgOnInfo(ex, ey)) infoOpen = !infoOpen;
 }
 
-// ── the creature's picture ──
-// the square it is first drawn into at its own size, and where its ground point is: 260 px (THE ANT QUEEN's fits), more for a bigger one
-function _tgBox(a) { const n = Math.max(260, 2 * Math.ceil(1.3 * ((a && a.dimensions && a.dimensions.width) || 26))); return { n, ox: n / 2, oy: Math.round(n * 150 / 260) }; }
-// Drawn once per kind with the game's own creature drawing (js/bugs3d.js) into a small canvas, fitted to the box whatever its size.
+// ── the target's picture ──
+// A flask's own sprite (below). The creatures' were drawn with the game's creature drawing (js/bugs3d.js), gone with them on 2026-12-11: anything else has none (null), and the card shows its colour.
 function targetPortrait(a) {
     if (a && a.isHazardTarget) return _tgHazardPic(a, 96, false);   // (a flask: its own sprite, js/hazards.js)
-    if (!a) return null; const key = [a.speciesName, a.className, a.color, a.element].join("|"); if (_tgPortraits[key] !== undefined) return _tgPortraits[key];
-    let c = null;
-    try {
-        c = document.createElement("canvas"); c.width = c.height = 96; const g = c.getContext("2d"), col = _tgColour(a);
-        const bg = g.createRadialGradient(48, 50, 4, 48, 50, 62); bg.addColorStop(0, "rgba(86,104,160,0.95)"); bg.addColorStop(1, "rgba(14,20,44,0.95)"); g.fillStyle = bg; g.fillRect(0, 0, 96, 96);
-        const halo = g.createRadialGradient(48, 56, 2, 48, 56, 44); halo.addColorStop(0, col); halo.addColorStop(1, "rgba(0,0,0,0)"); g.globalAlpha = 0.28; g.fillStyle = halo; g.fillRect(0, 0, 96, 96); g.globalAlpha = 1;
-        const dx = a.dirX, dy = a.dirY; a.dirX = 0.35; a.dirY = 1;   // (facing the camera's left, as drawn in play: put back below)
-        try {
-            const B = _tgBox(a), t = document.createElement("canvas"); t.width = t.height = B.n; const tg = t.getContext("2d"); tg.translate(B.ox, B.oy); if (typeof drawBug3D === "function") drawBug3D(a, 0, 0, tg);
-            const d = tg.getImageData(0, 0, B.n, B.n).data; let x0 = B.n, y0 = B.n, x1 = -1, y1 = -1;
-            for (let y = 0; y < B.n; y++) for (let x = 0; x < B.n; x++) if (d[(y * B.n + x) * 4 + 3] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-            if (x1 >= 0) { const w = x1 - x0 + 1, h = y1 - y0 + 1, sc = Math.min(5, 76 / Math.max(w, h)); g.imageSmoothingEnabled = true; g.drawImage(t, x0, y0, w, h, 48 - w * sc / 2, 50 - h * sc / 2, w * sc, h * sc); }
-        } finally { a.dirX = dx; a.dirY = dy; }
-    } catch (e) { c = null; }
-    return (_tgPortraits[key] = c);
+    return null;
 }
 
 // A FLASK'S PICTURE (build 2026-11-13r): the container's own sprite (js/hazards.js hazardTargetPicture), fitted to a square of `size`, on the portrait's ground (`bare`: on a clear ground, the card's full
@@ -160,27 +144,15 @@ function _tgHazardPic(a, size, bare) {
 // the same picture as a data URL, for the enemy card in the page (js/mixtool.js)
 const _tgPortraitURLs = {};
 function targetPortraitURL(a) {
-    const c = targetPortrait(a); if (!c) return ""; const key = [a.speciesName, a.className, a.color, a.element].join("|");
+    const c = targetPortrait(a); if (!c) return ""; const key = a.solid.kind;
     if (_tgPortraitURLs[key] === undefined) { try { _tgPortraitURLs[key] = c.toDataURL("image/png"); } catch (e) { _tgPortraitURLs[key] = ""; } }
     return _tgPortraitURLs[key];
 }
-// THE BIG PORTRAIT (the enemy card's full art at the left, build 2026-11-11o): the creature as the portrait draws it, but on a clear ground and drawn at the size it is shown
-// (it is drawn in shapes, so it stays sharp), centred in a square, 94% of it; "" where it cannot be drawn (the card then takes the small portrait). Made once per kind.
+// THE BIG PORTRAIT (the enemy card's full art at the left, build 2026-11-11o): a flask's sprite, large; "" for anything else (the card then takes the small portrait)
 const _tgBigURLs = {}, TG_BIG = 300;
 function targetBigPortraitURL(a) {
     if (a && a.isHazardTarget) { const k = a.solid.kind; if (_tgBigURLs[k]) return _tgBigURLs[k]; const c = _tgHazardPic(a, TG_BIG, true); return c ? (_tgBigURLs[k] = c.toDataURL("image/png")) : ""; }   // (a flask: its own sprite, large: js/hazards.js)
-    if (!a || typeof drawBug3D !== "function") return ""; const key = [a.speciesName, a.className, a.color, a.element].join("|"); if (_tgBigURLs[key] !== undefined) return _tgBigURLs[key];
-    let url = ""; const dx = a.dirX, dy = a.dirY; a.dirX = 0.35; a.dirY = 1;   // (facing the camera's left, as the portrait: put back below)
-    try {
-        const B = _tgBox(a), t = document.createElement("canvas"); t.width = t.height = B.n; const tg = t.getContext("2d"); tg.translate(B.ox, B.oy); drawBug3D(a, 0, 0, tg);   // where it is: drawn once at its own size
-        const d = tg.getImageData(0, 0, B.n, B.n).data; let x0 = B.n, y0 = B.n, x1 = -1, y1 = -1;
-        for (let y = 0; y < B.n; y++) for (let x = 0; x < B.n; x++) if (d[(y * B.n + x) * 4 + 3] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-        if (x1 >= 0) {
-            const w = x1 - x0 + 1, h = y1 - y0 + 1, sc = TG_BIG * 0.94 / Math.max(w, h), c = document.createElement("canvas"); c.width = c.height = TG_BIG; const g = c.getContext("2d");
-            g.translate(TG_BIG / 2, TG_BIG / 2); g.scale(sc, sc); g.translate(-(x0 + w / 2 - B.ox), -(y0 + h / 2 - B.oy)); drawBug3D(a, 0, 0, g); url = c.toDataURL("image/png");
-        }
-    } catch (e) { url = ""; } finally { a.dirX = dx; a.dirY = dy; }
-    return (_tgBigURLs[key] = url);
+    return "";
 }
 
 // ── drawing ──
@@ -267,7 +239,7 @@ function _tgPill(i, x, y, alpha) {
     if (i === 0) { if (typeof drawSerumChip !== "function") return 0; drawSerumChip(x, y, alpha); return typeof _SERUMCHIP !== "undefined" && _SERUMCHIP.w ? _SERUMCHIP.w + 4 : 0; }   // the Mutator's serum (js/serum.js)
     if (i === 1) return typeof drawPotionChip === "function" ? drawPotionChip(x, y, alpha) || 0 : 0;   // the Sleeping Potion in hand, for every class (js/potion.js)
     if (i === 2) return typeof drawKitChip === "function" ? drawKitChip(x, y, alpha) || 0 : 0;         // the repair kits you carry (js/playercombat.js)
-    return typeof drawPoisonChip === "function" ? drawPoisonChip(x, y, alpha) || 0 : 0;                 // POISONED, while a nymph's bite lasts (js/combat.js)
+    return 0;   // (the POISONED pill, while a toxic nymph's bite lasted, went with the creatures on 2026-12-11)
 }
 // THE CORE holds the pill row in its box (js/corehud.js corePills: the owner, 2026-11-11, "the new little box should include the ammo and the equipped item with it"), and hides it as it hides; else it is by the dial
 function _tgPillsInCore() {
@@ -313,30 +285,22 @@ function _tgDialDraw(a, f) {
     if (infoOpen) _tgInfo(a, x, y, R, col);
 }
 // the INFO card beside the dial: what it is and its numbers
-const TARGET_NOTES = {
-    species: { ant: "A colony animal: it swarms; workers carry.", beetle: "Armoured and slow: hits hard up close.", spider: "Spits webs and venom from a distance.", scorpion: "Strikes with a stinger tail from behind.", mantis: "Ambushes with its raptorial forelegs.", moth: "Blows dust clouds that dull the senses." },
-    cls: { scout: "Fast and fragile.", worker: "Middling at everything.", striker: "Hits hard, tougher than a scout.", tank: "Slow, with a great deal of health.", boss: "Very dangerous." },
-};
 function targetInfoLines(a) {
     if (a && a.isHazardTarget && typeof hazardTargetLines === "function") return hazardTargetLines(a);   // (a flask: what it does, js/hazards.js)
     const mx = Math.ceil(a.maxHealth || a.health || 0), hp = Math.ceil(Math.max(0, a.health)), pw = Number.isFinite(a.power) ? Math.round(a.power * 10) / 10 : "?", sp = Number.isFinite(a.moveSpeed) ? Math.round(a.moveSpeed * 1000) / 10 : "?";
     return [
         "LEVEL " + (Number.isFinite(a.level) ? a.level : "?") + "  ·  " + String(a.className || "").toUpperCase() + "  ·  " + (a.element ? String(a.element).toUpperCase() : "NO ELEMENT"),
-        "HEALTH " + hp + " / " + mx + "   " + _tgBiteLabel(a) + " " + (Number.isFinite(a.power) ? Math.round(a.power * _tgBiteK(a) * 10) / 10 : pw) + "   SPEED " + sp,
-        TARGET_NOTES.species[a.speciesName] || "", TARGET_NOTES.cls[a.className] || "",
+        "HEALTH " + hp + " / " + mx + "   " + _tgBiteLabel(a) + " " + (Number.isFinite(a.power) ? Math.round(a.power * 10) / 10 : pw) + "   SPEED " + sp,
     ].filter(Boolean);
 }
-// a creature with no plain bite (THE ANT QUEEN: her MANDIBLE CRUSH is her bite, js/bosses.js) shows her crush instead
-function _tgCrush(a) { const E = a && a.noBite && a.bossId && typeof bossEnc === "function" ? bossEnc(a.bossId) : null; return E && E.moves && E.moves.crush ? E.moves.crush : null; }
-function _tgBiteK(a) { const c = _tgCrush(a); return c ? c.power : 1; }
-function _tgBiteLabel(a) { if (a && a.isHazardTarget) return a.solid && a.solid.kind === "hazard_corrosive" ? "ACID" : "BLAST"; const c = _tgCrush(a); return c ? (c.card || "CRUSH") : "BITE"; }   // (a flask: its blast, or its acid's bite; a boss's crush by its own word: the larva's SNAP)
+function _tgBiteLabel(a) { if (a && a.isHazardTarget) return a.solid && a.solid.kind === "hazard_corrosive" ? "ACID" : "BLAST"; return "HIT"; }   // (a flask: its blast, or its acid's bite)
 // what the enemy card shows (js/mixtool.js): its name (and the shorter title for the card) and colour, level and class, health and the two numbers that matter
 function targetCardInfo(a) {
     const hp = Math.ceil(Math.max(0, a.health || 0)), mx = Math.max(1, Math.ceil(a.maxHealth || a.health || 1)), el = a.element && typeof ELEMENTS !== "undefined" ? ELEMENTS.find(e => e.id === a.element) : null;
     return {
-        name: targetName(a), title: a.bossName ? a.bossName : a.speciesName ? ((typeof speciesLabel === "function" ? speciesLabel(a.speciesName) : String(a.speciesName || "").toUpperCase()) + " " + String(a.className || "").toUpperCase()).trim() : targetName(a),   // (a boss is named: js/bosses.js)   // (the card's name line: the kind, without the element, which is on the line under it in its colour)
+        name: targetName(a), title: targetName(a),
         col: _tgColour(a), level: Number.isFinite(a.level) ? a.level : null, cls: String(a.className || "").toUpperCase(), element: el ? el.label.toUpperCase() : "", hp, max: mx, frac: Math.max(0, Math.min(1, hp / mx)),
-        bite: Number.isFinite(a.power) ? Math.round(a.power * _tgBiteK(a) * 10) / 10 : null, biteLabel: _tgBiteLabel(a), speed: Number.isFinite(a.moveSpeed) ? Math.round(a.moveSpeed * 1000) / 10 : null,
+        bite: Number.isFinite(a.power) ? Math.round(a.power * 10) / 10 : null, biteLabel: _tgBiteLabel(a), speed: Number.isFinite(a.moveSpeed) ? Math.round(a.moveSpeed * 1000) / 10 : null,
     };
 }
 function _tgInfo(a, x, y, R, col) {

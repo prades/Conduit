@@ -27,6 +27,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 
 const SRC = {
     game:   fs.readFileSync(path.join(ROOT, 'js/game.js'),     'utf8'),
@@ -78,7 +79,7 @@ function boot(counts) {
     const sd = sandbox.document;
     sandbox.document = Object.assign({}, sd, { getElementById: () => el(), createElement: () => el() });
     sandbox.window = sandbox; sandbox.globalThis = sandbox;
-    const ctx = vm.createContext(sandbox);
+    const ctx = vm.createContext(sandbox); vm.runInContext(FOE, ctx);
     for (const rel of scriptOrder()) {
         try { vm.runInContext(fs.readFileSync(path.join(ROOT, rel), 'utf8'), ctx, { filename: rel }); }
         catch (e) { /* DOM-heavy init is noisy under stubs */ }
@@ -94,19 +95,12 @@ const SCENE = `(function(){
     shardCount = 500;
     const O = { x: 34, y: 50 };   // open arena floor: x 26..48 at y 49..52 (js/facilitymap.js)
     player.x = player.targetX = player.visualX = O.x; player.y = player.targetY = player.visualY = O.y; player.fpPath = null;
-    actors = actors.filter(a => !(a instanceof Predator)); followers.length = 0; ELEMENTS.forEach(e => { followerByElement[e.id] = []; });
+    actors = actors.filter(a => !(!!a && !!a.isRival)); followers.length = 0; ELEMENTS.forEach(e => { followerByElement[e.id] = []; });
     for (let k = 0; k < 10; k++) {
         spawnFollowerAtCrystal(ELEMENTS[k % ELEMENTS.length].id);
         const f = followers[followers.length - 1]; f.returningToCrystal = false; f.x = O.x - 4 + (k % 5) * 2; f.y = O.y - 1 + Math.floor(k / 5) * 2; if (f.post) f.post = 'arena';
     }
-    let preds = 0;
-    for (const sp of Object.keys(SPECIES)) {
-        for (const cls of ['scout','striker']) {
-            if (preds >= 12) break;
-            spawnCreature({ species: sp, className: cls, x: O.x - 6 + preds, y: O.y + 1, state: 'hunt' }); preds++;
-        }
-        if (preds >= 12) break;
-    }
+    for (let i = 0; i < 12; i++) __foe(O.x - 6 + i, O.y + 1, { exact: true, walk: true });   // (twelve enemies: robots' forms, the twelve creatures of six species they were gone since 2026-12-11)
     return { tiles: world.length, actors: actors.length };
 })()`;
 

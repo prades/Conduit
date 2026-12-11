@@ -33,12 +33,12 @@ function _brNow() { return typeof performance !== "undefined" && performance.now
 
 // the partner it would breed with: its bond partner, alive and a follower
 function breedPartner(f) {
-    if (!f || f.isFollower !== true || f.isClone || f.dead || typeof bondPartner !== "function") return null;
-    const p = bondPartner(f); return p && !p.dead && p.isFollower === true && !p.isClone ? p : null;
+    if (!f || f.isFollower !== true || f.dead || typeof bondPartner !== "function") return null;
+    const p = bondPartner(f); return p && !p.dead && p.isFollower === true ? p : null;
 }
 // can it breed now? { ok, partner } or { ok: false, why }
 function breedCan(f) {
-    if (!f || f.isFollower !== true || f.isClone || f.dead) return { ok: false, why: "ONLY A FOLLOWER BREEDS" };
+    if (!f || f.isFollower !== true || f.dead) return { ok: false, why: "ONLY A FOLLOWER BREEDS" };
     const p = breedPartner(f); if (!p) return { ok: false, why: "NO BOND YET: TWO FOLLOWERS BOND FIGHTING SIDE BY SIDE" };
     if (f.returningToCrystal || p.returningToCrystal) return { ok: false, why: "NOT WHILE ONE OF THEM IS BEING MADE AGAIN" };
     if (typeof partyPickBusy === "function" && partyPickBusy()) return { ok: false, why: "ANSWER THE QUESTION FIRST" };

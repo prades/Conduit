@@ -27,11 +27,11 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 
 const SRC = {
     config:   fs.readFileSync(path.join(ROOT, 'js/config.js'),    'utf8'),
     helpers:  fs.readFileSync(path.join(ROOT, 'js/helpers.js'),   'utf8'),
-    predator: fs.readFileSync(path.join(ROOT, 'js/predator.js'),  'utf8'),
     abilities:fs.readFileSync(path.join(ROOT, 'js/abilities.js'), 'utf8'),
     elements: fs.readFileSync(path.join(ROOT, 'js/elements.js'),  'utf8'),
     game:     fs.readFileSync(path.join(ROOT, 'js/game.js'),      'utf8'),
@@ -49,7 +49,7 @@ function ok(c, m) { if (!c) throw new Error(m); }
 
 async function ready(store) {
     const sandbox = makeBrowserSandbox(store || {});
-    const ctx = vm.createContext(sandbox);
+    const ctx = vm.createContext(sandbox); vm.runInContext(FOE, ctx);
     for (const rel of scriptOrder()) {
         try { vm.runInContext(fs.readFileSync(path.join(ROOT, rel), 'utf8'), ctx, { filename: rel }); }
         catch (e) { /* DOM-heavy init is noisy under stubs */ }
@@ -62,7 +62,7 @@ async function ready(store) {
 }
 
 // A fight with everything in it: recruits waiting in their eggs (eight, put down round the Crystal as the posts' eggs were
-// on their pads before the posts were removed, 2026-11-24), followers, clones of our own, a hostile creature on top of the
+// on their pads before the posts were removed, 2026-11-24), followers (and clones of our own till they went, 2026-12-11), an enemy (a robot's form) on top of the
 // squad at the Crystal, and the player standing beside an egg.
 // Damage is tallied by victim kind from inside applyDamage.
 const SCENE = `(function(){
@@ -73,18 +73,17 @@ const SCENE = `(function(){
         if (target && target.isNeutralRecruit) {
             note('recruit by ' + (!source ? 'hazard'
                 : source.isClone ? 'clone'
-                : source instanceof Predator ? 'predator'
+                : (!!source && !!source.isRival) ? 'predator'
                 : source.isFollower ? 'follower' : 'other'));
         }
         if (target && target.isFollower) note('follower');
-        if (target instanceof Predator && target.team !== 'green') note('enemy');
+        if ((!!target && !!target.isRival) && target.team !== 'green') note('enemy');
         return origAD.apply(this, arguments);
     };
     const origHP = hurtPlayer;
     hurtPlayer = function() { note('player'); return origHP.apply(this, arguments); };
 
     for (let k = 0; k < 6; k++) spawnFollowerAtCrystal('fire');
-    for (const sp of ['ant', 'spider']) { const c = makeClone(sp, 'striker', crystal.x + 2, crystal.y + 2, 'wander'); c.entryDelay = 0; }
     // the recruits: still eggs of the virus type, team "red", as js/followerspots.js's _fpSpotEgg made them (a tile or more apart, 4 to 7 tiles from the Crystal)
     for (let k = 0; k < 8; k++) { const ang = k * Math.PI / 4, d = 4 + (k % 4), c = _fpNearestCell(crystal.x + Math.cos(ang) * d, crystal.y + Math.sin(ang) * d); if (!c || actors.some(a => a.isNeutralRecruit && Math.hypot(a.x - c[0], a.y - c[1]) < 1)) continue;
         actors.push({ x: c[0], y: c[1], type: 'virus', team: 'red', isNeutralRecruit: true, dead: false, health: 60, maxHealth: 60, moveSpeed: 0, stance: 'follow', isFollower: false, update: () => {} }); }
@@ -92,7 +91,7 @@ const SCENE = `(function(){
     const r = actors.filter(a => a.isNeutralRecruit && !a.dead)[0];
     if (r) { const c = _fpNearestCell(r.x + 2.5, r.y + 2.5); if (c) { player.x = player.targetX = player.visualX = c[0]; player.y = player.targetY = player.visualY = c[1]; player.fpPath = null; } }
     triggerAlarm('facility', crystal.x, crystal.y);
-    const foe = spawnCreature({ species: 'ant', className: 'striker', x: crystal.x + 1, y: crystal.y + 1, state: 'hunt' });
+    const foe = __foe(crystal.x + 1, crystal.y + 1, { exact: true });
     foe.entryDelay = 0; foe.provoked = true; foe.health = 1e6; foe.maxHealth = 1e6;
     return actors.filter(a => a.isNeutralRecruit && !a.dead).length;
 })()`;
@@ -153,74 +152,9 @@ const SCENE = `(function(){
     // "the player is not touched" passing, and ungating the clone melee left
     // every check passing. These put the two units in contact on purpose.
 
-    check('THE ASK (three hits): a creature mauling a follower turns on the player who stands on it, and bites — one hit per grace (COMBAT.prey: it bites what it is after, in two beats)', () => {
-        const hp = C1.run(`(function(){
-            actors = []; followers = []; health = PLAYER_HITS; player.invuln = 0;
-            player.x = __O.x; player.y = __O.y; player.visualX = __O.x; player.visualY = __O.y; player.fpPath = null;
-            // A follower for it to be attacking, so it is in its melee branch
-            // at all — and the swipe at the player is collateral to that.
-            const f = { x: __O.x + 0.2, y: __O.y, type: 'virus', team: 'green', isFollower: true,
-                        dead: false, element: 'fire', health: 1e9, maxHealth: 1e9,
-                        power: 1, stats: { hp: 1e9, attack: 1, specialAttack: 1, will: 20 },
-                        currentWill: 20, moveSpeed: 0, update: () => {} };
-            actors.push(f); followers.push(f);
-            const foe = spawnCreature({ species: 'ant', className: 'striker', x: __O.x, y: __O.y, state: 'hunt' });
-            foe.entryDelay = 0; foe.provoked = true; foe.health = 1e9; foe.maxHealth = 1e9;
-            foe.state = 'attack'; foe.currentTarget = f;
-            // first the player is away (5 tiles): it mauls the follower; then the player stands on it
-            for (let i = 0; i < 160; i++) { foe.x = __O.x; foe.y = __O.y; player.x = __O.x + 5; player.y = __O.y; foe.update(); }
-            for (let i = 0; i < 600; i++) {
-                foe.x = __O.x; foe.y = __O.y;            // pinned on the player
-                player.x = __O.x; player.y = __O.y;
-                if (player.invuln > 0) player.invuln--;   // as the game loop does
-                foe.update();
-            }
-            return health;
-        })()`);
-        // Ten seconds on top of it: all three hits gone (the knockdown that
-        // refills them is the game loop's, not run here).
-        same(hp, 0, 'hits left after ten seconds under a creature');
-    });
 
-    check('and the same creature mauled the follower before the player stood on it', () => {
-        // Which proves the contact was real and the melee branch ran.
-        ok(C1.run('followers[0].health < followers[0].maxHealth'),
-           'the follower took no damage either — the creature never attacked at all');
-    });
 
-    check('THE ASK: a clone standing on a recruit does not bite it', () => {
-        const r = C2.run(`(function(){
-            actors = []; followers = [];
-            const recruit = { x: __O.x, y: __O.y, type: 'virus', team: 'red', isNeutralRecruit: true,
-                              dead: false, health: 500, maxHealth: 500, moveSpeed: 0,
-                              update: () => {} };
-            actors.push(recruit);
-            const c = makeClone('ant', 'striker', __O.x, __O.y, 'hunt');
-            c.entryDelay = 0; c.health = 1e9; c.maxHealth = 1e9;
-            for (let i = 0; i < 600; i++) {
-                c.x = __O.x; c.y = __O.y; recruit.x = __O.x; recruit.y = __O.y;
-                c.update();
-            }
-            return { health: recruit.health, target: c.currentTarget === recruit };
-        })()`);
-        same(r.health, 500, 'a clone chewed on a recruit waiting in its egg');
-        same(r.target, false, 'and it should not even have acquired it as a target');
-    });
 
-    check('but the same clone DOES bite an ordinary red unit', () => {
-        // So the clone is not simply inert.
-        const hp = C3.run(`(function(){
-            actors = []; followers = [];
-            const foe = { x: __O.x, y: __O.y, type: 'virus', team: 'red', dead: false,
-                          health: 500, maxHealth: 500, moveSpeed: 0, update: () => {} };
-            actors.push(foe);
-            const c = makeClone('ant', 'striker', __O.x, __O.y, 'hunt');
-            c.entryDelay = 0; c.health = 1e9; c.maxHealth = 1e9;
-            for (let i = 0; i < 600; i++) { c.x = __O.x; c.y = __O.y; foe.x = __O.x; foe.y = __O.y; c.update(); }
-            return foe.health;
-        })()`);
-        ok(hp < 500, 'the clone did not attack an ordinary red unit either');
-    });
 
     // ─────────────────────────────────────────────────────
     group('the two predicates');
@@ -240,14 +174,12 @@ const SCENE = `(function(){
 
     check('isHostileTarget spares bystanders and nothing else', () => {
         const r = E.run(`(function(){
-            const S = SPECIES['ant'];
             const mk = over => Object.assign(
-                new Predator('striker', Object.assign({}, S.striker, {color:S.color}), 0, 0), over);
+                __foe(0, 0, { exact: true }), over);
             return {
                 bystander: isHostileTarget({ team: 'red', isNeutralRecruit: true }),
                 red:       isHostileTarget({ team: 'red' }),
                 foe:       isHostileTarget(mk({ team: 'red', dead: false })),
-                clone:     isHostileTarget(mk({ team: 'green', isClone: true, dead: false })),
                 dead:      isHostileTarget({ team: 'red', dead: true }),
                 nothing:   isHostileTarget(null),
                 follower:  isHostileTarget({ team: 'green', isFollower: true }),
@@ -256,7 +188,6 @@ const SCENE = `(function(){
         same(r.bystander, false, 'a recruit waiting in its egg must not be a target');
         same(r.red, true, 'an ordinary red unit is');
         same(r.foe, true, 'so is a hostile creature');
-        same(r.clone, false, 'your own clone is not');
         same(r.dead, false, 'nor is a corpse');
         same(r.nothing, false, 'nor is nothing at all');
         same(r.follower, false, 'nor is one of your followers');
@@ -276,7 +207,7 @@ const SCENE = `(function(){
             // directly above the predicate that replaced them, so the file that
             // fixed the bug matched the pattern for it.
             const src = raw.split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
-            ok(!/a\.team\s*===?\s*"red"\s*\|\|\s*\(a instanceof Predator/.test(src),
+            ok(!/a\.team\s*===?\s*"red"\s*\|\|\s*\((!!a && !!a.isRival)/.test(src),
                f + ' still spells the hostile test out for itself');
             if (/isHostileTarget\(/.test(raw)) users++;
         }
@@ -327,7 +258,7 @@ const SCENE = `(function(){
         // check on correct code.
         const code = s => s.split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
         for (const [name, src] of [['game.js', SRC.game], ['elements.js', SRC.elements],
-                                   ['predator.js', SRC.predator], ['helpers.js', SRC.helpers]]) {
+                                   ['helpers.js', SRC.helpers]]) {
             const bad = code(src).match(/\w+\.dead\s*&&\s*isHostileTarget\s*\(/g);
             ok(!bad, name + ' has a condition that can never be true: ' + (bad || []).join(', '));
         }
@@ -348,7 +279,7 @@ const SCENE = `(function(){
 
     check('killing an ordinary enemy counts as a kill, once the sweep has seen the corpse', () => {
         const r = killScene(
-            `const p = spawnCreature({ species: 'ant', className: 'striker', x: __O.x, y: __O.y, state: 'hunt' });
+            `const p = __foe(__O.x, __O.y, { exact: true });
              render();
              p.health = 0; p.dead = true;
              for (let f = 0; f < 5; f++) render();
@@ -370,7 +301,7 @@ const SCENE = `(function(){
         // retaining bodies — for a death animation, say — the flags become
         // load-bearing and this check starts testing them for real.
         const r = killScene(
-            `const p = spawnCreature({ species: 'ant', className: 'striker', x: __O.x, y: __O.y, state: 'hunt' });
+            `const p = __foe(__O.x, __O.y, { exact: true });
              render();
              p.health = 0; p.dead = true;
              let lingered = 0;
@@ -394,18 +325,9 @@ const SCENE = `(function(){
         same(r.kills, 0, 'a dead recruit should not count as a kill');
     });
 
-    check('and neither is one of your own clones dying', () => {
-        const r = killScene(
-            `const p = makeClone('ant', 'striker', __O.x, __O.y);
-             render();
-             p.health = 0; p.dead = true;
-             for (let f = 0; f < 5; f++) render();
-             return { kills: lifetimeKills };`);
-        same(r.kills, 0, 'losing a clone should not count as a kill');
-    });
 
     check('chain lightning no longer jumps to your own clone', () => {
-        // One of the four forms was `a.team==="red" || (a instanceof Predator)`
+        // One of the four forms was `a.team==="red" || (!!a && !!a.isRival)`
         // with no clone check, so the electric chain could earth itself on a
         // clone of yours. Unifying closed it.
         // Sliced to the electric physical attack, not a character count: the
@@ -416,32 +338,12 @@ const SCENE = `(function(){
         const end = SRC.elements.indexOf('special(', at);
         const body = SRC.elements.slice(at, end > at ? end : at + 2000);
         ok(/isHostileTarget\(/.test(body), 'the chain does not use the predicate');
-        ok(!/a instanceof Predator\)\)/.test(body), 'the unguarded form is still there');
+        ok(!/(!!a && !!a.isRival)\)\)/.test(body), 'the unguarded form is still there');
     });
 
     // ─────────────────────────────────────────────────────
-    group('creatures attack the player (three hits, js/config.js PLAYER_HITS)');
+    // creatures attack the player: removed with the creatures, 2026-12-11 (the owner: "Bugs and clones are gone in this new game. No predators")
 
-    check('the flag is ON, and it is a named constant', () => {
-        ok(/const PREDATORS_ATTACK_PLAYER = true/.test(SRC.config),
-           'the rule is not a named constant set to true');
-        same(E.run('predatorMayHurtPlayer()'), true, 'the predicate should say yes');
-    });
-
-    check('only the bite consults it: shots and specials never touch the player', () => {
-        // "They should turn to hit you if you're super close, and they won't
-        // shoot at you." The up-close bite is the one path (tests/threehits.js
-        // drives it); the ability radius helper and the abdomen shot have none.
-        ok(/!this\.isClone && !this\.untargetable && typeof predatorMayHurtPlayer === \"function\" && predatorMayHurtPlayer\(\)/.test(SRC.predator),
-           'the bite is not gated');
-        ok(!/predatorMayHurtPlayer|hurtPlayer/.test(SRC.abilities), 'a special can still hurt the player');
-        const at = SRC.game.indexOf('followerProjectiles = followerProjectiles.filter(');
-        ok(at > -1, 'fixture: the projectile filter');
-        const end = SRC.game.indexOf('return !hit && p.life > 0', at);
-        ok(end > at && !/hurtPlayer/.test(SRC.game.slice(at, end)), 'a creature\'s shot can still hurt the player');
-        same((SRC.helpers.match(/function predatorMayHurtPlayer/g) || []).length, 1,
-             'the predicate is defined more than once');
-    });
 
     // ─────────────────────────────────────────────────────
     group('hazards still hurt — they are not predators');
@@ -475,7 +377,7 @@ const SCENE = `(function(){
             const recruit = { x: player.x + 1, y: player.y, team: 'red', isNeutralRecruit: true, dead: false };
             actors.push(recruit); const [sx, sy] = sc(recruit);
             const a = findEnemyAtScreen(sx, sy);
-            const foe = spawnCreature({ species: 'ant', className: 'scout', x: recruit.x, y: recruit.y });      // a real foe
+            const foe = __foe(recruit.x, recruit.y, { exact: true });      // a real foe
             const b = findEnemyAtScreen(sx, sy);
             return { onlyRecruit: a === null, withFoe: b === foe };
         })()`);

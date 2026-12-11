@@ -111,7 +111,7 @@ function _hdGlowStamp(el, col) {
 // A follower that has not evolved (and is not a clone), or a wild recruit that has not been converted yet (the same egg with a grey crystal, sheet egg_neutral): its row from the way it faces,
 // walking while its walk cycle moves.
 function hdEggSheet(f) {
-    if (!f || f.isClone || f.evolved) return null;
+    if (!f || f.evolved) return null;
     if (f.isFollower && HD_ELEMENTS.indexOf(f.element) >= 0) return "egg_" + f.element;
     if (f.isFollower && HD_EGG_TINT[f.element]) return "egg_neutral";   // (tinted when drawn: above)
     if (f.isNeutralRecruit && !f.isFollower) return "egg_neutral";

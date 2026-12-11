@@ -1,9 +1,9 @@
 // THE ELECTRICAL DOMAIN DELETED, area and creatures (2026-12-11; the owner: "Delete the electricity domain"; asked how much: "Area and creatures"; docs/HEXAGON-SWITCH-PLAN.md step 1,
 // docs/DOMAINS.md, docs/ELECTRIC-BREED.md). It was tests/elecdomain.js, tests/rolypoly.js and tests/larva.js; they are in git history.
 //   THE MAP        no room, doorway, stairs, prop, light or relay of it on the old ground floor or the hexagon floor (with ?hexfloor); no place to hold; no door or hatch by the junction
-//   THE CREATURES  no roly-poly or diving beetle larva: no species, clone price, damage row, spawn table or spawner, boss encounter, emblem, sheet or script; none in the catalog
-//   OLD SAVES      a game saved standing in the domain loads on floor outside it; a roly-poly clone (live, waiting, the Mutator's) comes back a beetle clone of its class and level, its splices a
-//                  beetle's; a follower holding the domain is with the squad again; the larva's encounter is let go; nothing throws, then or as the game runs
+//   THE CREATURES  no roly-poly or diving beetle larva: no sheet or script of theirs; none in the catalog (every creature went the same day: tests/nobugs.js)
+//   OLD SAVES      a game saved standing in the domain loads on floor outside it; a follower holding the domain is with the squad again; its clones are dropped (a roly-poly clone came back a
+//                  beetle clone, till every clone went the same day: tests/nobugs.js); nothing throws, then or as the game runs
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
 process.on('unhandledRejection', () => {});
@@ -50,20 +50,16 @@ const LEFT = `(function(F, M){ const ids = [], re = ${ELEC.toString()};
     });
 
     group('THE CREATURES: no roly-poly, no diving beetle larva');
-    check('no species, clone price, damage row or bite, spawn table, race or spawner; no boss encounter; no emblem; no sheet in the atlas or the pictures; no script of theirs on the page', () => {
-        const r = old.J(`({ sp: ['rolypoly', 'larva'].filter(s => SPECIES[s]).join(), clone: !!CLONE_COSTS.rolypoly, dmg: !!DMG_RACE.rolypoly || 'rolypoly' in DMG_RACE_BITE, tables: Object.keys(SPAWN_TABLES).filter(t => t === 'electrical' || SPAWN_TABLES[t].some(s => s.races.includes('rolypoly'))).join(),
-            race: !!ENEMY_RACES.rolypoly, spawner: typeof FP_SPAWN_ELEC + typeof facilityElecTick, boss: Object.keys(BOSS_ENCOUNTERS).filter(k => k === 'circuitry' || BOSS_ENCOUNTERS[k].species === 'larva').join(),
-            emblem: !!CARD_ART_EMBLEMS.rolypoly || CARD_ART_RACES.includes('rolypoly'), atlas: ['rolypoly', 'larva'].filter(k => PROP_ATLAS[k]).join(), pics: Object.keys(IMG_MAP || {}).filter(k => /props\\/(rolypoly|larva)\\./.test(k)).join(),
-            fns: ['drawRolyPoly', 'rolyAfterHit', 'rolyTick', 'drawLarva', 'larvaCell'].filter(f => typeof globalThis[f] === 'function').join() })`);
-        same(r.sp, '', 'species'); same(r.clone, false, 'clone price'); same(r.dmg, false, 'damage row'); same(r.tables, '', 'spawn tables'); same(r.race, false, 'race'); same(r.spawner, 'undefinedundefined', 'the domain\'s spawner');
-        same(r.boss, '', 'the boss encounter'); same(r.emblem, false, 'the emblem'); same(r.atlas, '', 'the sheets in the atlas'); same(r.pics, '', 'the sheets in the pictures'); same(r.fns, '', 'their functions');
+    check('no sheet in the atlas or the pictures, no function or script of theirs on the page (and no creature at all: tests/nobugs.js)', () => {
+        const r = old.J(`({ atlas: ['rolypoly', 'larva'].filter(k => PROP_ATLAS[k]).join(), pics: Object.keys(IMG_MAP || {}).filter(k => /props\\/(rolypoly|larva)\\./.test(k)).join(),
+            fns: ['drawRolyPoly', 'rolyAfterHit', 'rolyTick', 'drawLarva', 'larvaCell'].filter(f => typeof globalThis[f] === 'function').join(), species: typeof SPECIES })`);
+        same(r.atlas, '', 'the sheets in the atlas'); same(r.pics, '', 'the sheets in the pictures'); same(r.fns, '', 'their functions'); same(r.species, 'undefined', 'the species table');
         const order = scriptOrder(); same(order.filter(f => /rolypoly|larva/.test(f)).join(), '', 'their scripts on the page');
         for (const f of ['js/rolypoly.js', 'js/larva.js', 'img/props/rolypoly.png', 'img/props/larva.png', 'design/props/models/rolypoly.js', 'design/props/models/larva.js']) ok(!fs.existsSync(path.join(ROOT, f)), f + ' is still there');
         ok(!/img\/props\/(rolypoly|larva)\./.test(rd('game.html')), 'game.html preloads their sheets');
     });
-    check('none in the catalog (catalog.html) or the test chamber\'s species', () => {
+    check('none in the catalog (catalog.html)', () => {
         const html = rd('catalog.html'); ok(!/rolypoly|boss:circuitry|VOLTWYRM|ROLY-POLY|DIVING BEETLE LARVA/.test(html), 'in the catalog');
-        same(old.J('testChamberSpecies().filter(s => s === "rolypoly" || s === "larva").length'), 0, 'in the test chamber');
     });
 
     group('OLD SAVES: a game saved in the domain, or holding a roly-poly, loads without an error');
@@ -72,7 +68,7 @@ const LEFT = `(function(F, M){ const ids = [], re = ${ELEC.toString()};
     const base = game('');
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     base.run(`facilityBlackoutSet(false); _fp.tut.script.step = TUT_STEPS.length; _fp.tut.script.doneAt = 3; classPickerOpen = false; playerClassKey = 'mutator'; _fp.saveReady = true;
-        actors = actors.filter(a => !(a instanceof Predator) && !a.isClone); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; spawnFollowerAtCrystal('fire'); followers[0].post = 'electrical'; followers[0].stance = 'hold';`);
+        actors = actors.filter(a => a === player); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; spawnFollowerAtCrystal('fire'); followers[0].post = 'electrical'; followers[0].stance = 'hold';`);
     const saved = base.J('facilitySaveCollect()');
     saved.at = [158, 21];
     saved.clones = [{ sp: 'rolypoly', cls: 'tank', level: 6, xp: 3 }, { sp: 'rolypoly', cls: 'scout', level: 4, xp: 0, wait: 600 }, { sp: 'larva', cls: 'boss', level: 12 }, { sp: 'ant', cls: 'scout', level: 3, xp: 0 }];
@@ -90,20 +86,13 @@ const LEFT = `(function(F, M){ const ids = [], re = ${ELEC.toString()};
         same(r.applied, true, 'applied when the game started'); same(r.stand, true, 'on floor'); ok(r.room && !ELEC.test(r.room), 'in the room ' + r.room); same(r.far, false, 'out where the domain was');
         same(r.posts, '-:follow', 'the follower that held the domain');
     });
-    check('the roly-poly clones come back beetle clones of their class and level (the one waiting still waits), the larva\'s record is dropped, the ant is as it was; the splices are a beetle\'s; the Mutator\'s waiting clone a beetle; VOLTWYRM\'s encounter is let go', () => {
-        const r = L.J(`({ live: actors.filter(a => a.isClone && !a.dead).map(a => a.speciesName + ':' + a.className + ':' + a.level).sort().join(), waiting: respawnQueue.filter(e => e.isClone).map(e => e.speciesName + ':' + e.className).join(),
-            dna: JSON.stringify(getDNA()), waitClone: classWaitingClone ? classWaitingClone.sp + ':' + classWaitingClone.cls : null, bosses: Object.keys(_fp.bosses || {}).join() })`);
-        same(r.live, 'ant:scout:3,beetle:tank:6', 'the live clones'); same(r.waiting, 'beetle:scout', 'the clone waiting to come back');
-        ok(!/rolypoly/.test(r.dna) && /"beetle_tank":4/.test(r.dna), 'the splices: ' + r.dna); same(r.waitClone, 'beetle:striker', 'the Mutator\'s clone waiting'); ok(!/circuitry/.test(r.bosses), 'the larva\'s encounter: ' + r.bosses);
+    check('its clones are dropped (every clone went the same day: tests/nobugs.js), and no creature\'s or boss\'s record is written again', () => {
+        const r = L.J(`({ live: actors.filter(a => a && a.isClone).length, waiting: respawnQueue.filter(e => e && (e.isClone || e.speciesName)).length, kept: Object.keys(facilitySaveCollect()).filter(k => k === 'clones' || k === 'dna' || k === 'bosses').join() })`);
+        same(r.live, 0, 'live clones'); same(r.waiting, 0, 'clones waiting'); same(r.kept, '', 'written again');
     });
-    check('the game runs on from it with nothing thrown (a few seconds of play: spawns, the squad, the bosses)', () => {
-        const r = L.J(`(function(){ let err = ''; try { facilityBlackoutSet(false); gameState.running = true; for (let i = 0; i < 240; i++) { frame++; facilitySpawnTick(); if (typeof bossTick === 'function') bossTick(); for (const a of actors.slice()) if (!a.dead) updateNPC(a); } } catch (e) { err = String(e && e.stack || e).slice(0, 300); } return err; })()`);
+    check('the game runs on from it with nothing thrown (a few seconds of play)', () => {
+        const r = L.J(`(function(){ let err = ''; try { facilityBlackoutSet(false); gameState.running = true; for (let i = 0; i < 240; i++) { frame++; facilityTutorialTick(); for (const a of actors.slice()) if (!a.dead) updateNPC(a); } } catch (e) { err = String(e && e.stack || e).slice(0, 300); } return err; })()`);
         same(r, '', 'thrown');
-    });
-    check('a save is read through the same mapping however deep its records are, and a broken one is left alone', () => {
-        const r = L.J(`(function(){ const d = facilitySaveRetired({ v: 1, bodies: [{ sp: 'rolypoly', cls: 'tank' }, { sp: 'larva', cls: 'boss' }], capsules: [{ kind: 'clone', sp: 'rolypoly', cls: 'scout' }], dna: { rolypoly_scout: 2, larva_boss: 1 }, classes: { clone: { sp: 'larva' } } });
-            return { bodies: d.bodies.map(b => b.sp).join(), caps: d.capsules.map(b => b.sp).join(), dna: JSON.stringify(d.dna), wait: d.classes.clone, junk: [facilitySaveRetired(null), facilitySaveRetired('x'), JSON.stringify(facilitySaveRetired({ dna: [1] }))].join() }; })()`);
-        same(r.bodies, 'beetle', 'the bodies'); same(r.caps, 'beetle', 'the capsules'); same(r.dna, '{"beetle_scout":2}', 'the splices'); same(r.wait, null, 'a waiting clone of a species dropped'); same(r.junk, ',x,{"dna":[1]}', 'broken records');
     });
 
     console.log(failures ? `\n${failures} FAILING` : '\nall passing');

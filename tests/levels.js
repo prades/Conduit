@@ -15,6 +15,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 
 let failures = 0;
@@ -28,7 +29,7 @@ const near = (a, b, e) => Math.abs(a - b) <= (e || 1e-9);
 
 async function boot(store) {
     const sb = makeBrowserSandbox(store || {});
-    const context = vm.createContext(sb);
+    const context = vm.createContext(sb); vm.runInContext(FOE, context);
     for (const rel of scriptOrder()) {
         try { vm.runInContext(fs.readFileSync(path.join(ROOT, rel), 'utf8'), context, { filename: rel }); } catch (e) { console.log('  (load ' + rel + ': ' + e.message + ')'); }
     }
@@ -93,32 +94,32 @@ async function boot(store) {
 
     console.log('\nCREATURES (their level is the arena\'s)');
     const lvAt = (n) => run(`(function(){ const out = [];
-        for (let i = 0; i < ${n || 20}; i++) { const p = spawnCreature({ species: 'ant', className: 'scout', x: __O.x, y: __O.y }); out.push(p.level); p.dead = true; }
+        for (let i = 0; i < ${n || 20}; i++) { const p = __foe(__O.x, __O.y, { exact: true }); out.push(p.level); p.dead = true; }
         actors = actors.filter(a => !a.dead); return out; })()`);
     check('THE ASK: a creature made with no level of its own is at the arena\'s level (creatureLevel), every time', () => {
         const want = run('creatureLevel()');
         ok(lvAt(20).every(L => L === want), 'levels ' + lvAt(20) + ' (creatureLevel ' + want + ')');
     });
     check('its numbers are its base numbers (its level-10 numbers) × its level\'s factor', () => {
-        const r = run(`(function(){ const p = spawnCreature({ species: 'ant', className: 'scout', x: __O.x, y: __O.y, level: 17 }); p.dead = true;
+        const r = run(`(function(){ const p = __foe(__O.x, __O.y, { level: 17, exact: true }); p.dead = true;
             return { lv: p.level, hp: p.maxHealth, pw: p.power, base: p.base }; })()`);
         same(r.lv, 17, 'the level it was given');
         same(r.hp, Math.round(r.base.hp * run(`levelFactor(${r.lv})`)), 'health');
         same(r.pw, Math.round(r.base.attack * run(`levelFactor(${r.lv})`)), 'power');
     });
     check('armour by class: a tank and a beetle have DEF; a scout has none', () => {
-        const r = run(`(function(){ const mk = (sp, cl) => { const p = spawnCreature({ species: sp, className: cl, x: __O.x, y: __O.y }); p.dead = true; return p.def; };
+        const r = run(`(function(){ const mk = (sp, cl) => { const p = __foe(__O.x, __O.y, { exact: true }); p.dead = true; return p.def; };
             return { scout: mk('ant', 'scout'), tank: mk('ant', 'tank'), beetle: mk('beetle', 'scout') }; })()`);
         same(r.scout, 0, 'ant scout'); ok(r.tank > 0, 'ant tank DEF ' + r.tank); ok(r.beetle > 0, 'beetle DEF ' + r.beetle);
     });
     check('a creature can be set past the followers\' cap (the number shown is still its real level)', () => {
-        const r = run(`(function(){ const p = spawnCreature({ species: 'ant', className: 'scout', x: __O.x, y: __O.y, level: 150 }); p.dead = true; return { lv: p.level, cap: LEVEL_CAP }; })()`);
+        const r = run(`(function(){ const p = __foe(__O.x, __O.y, { level: 150, exact: true }); p.dead = true; return { lv: p.level, cap: LEVEL_CAP }; })()`);
         ok(r.lv === 150 && r.lv > r.cap, 'level ' + r.lv + ' against the followers\' cap of ' + r.cap);
     });
 
     console.log('\nDEFENSE (every unit now)');
     check('a level-5 follower against a level-5 bite: the same ×0.625 it always took (its defense 10 at the base is 7.5 at level 5, and the bite\'s reference scales with it)', () => {
-        const r = run(`(function(){ const f = ${FOL('', 2, 0)}; f.stats.defense = 10 * levelFactor(5); const p = spawnCreature({ species: 'ant', className: 'scout', x: __O.x, y: __O.y }); p.level = 5; p.dead = true;
+        const r = run(`(function(){ const f = ${FOL('', 2, 0)}; f.stats.defense = 10 * levelFactor(5); const p = __foe(__O.x, __O.y, { exact: true }); p.level = 5; p.dead = true;
             return defenseMult(f, p); })()`);
         ok(near(r, 10 / 16), 'mult ' + r);
     });
@@ -127,15 +128,15 @@ async function boot(store) {
         ok(r[1] > r[0], 'level 40 ' + r[1] + ' vs level 5 ' + r[0]);
     });
     check('a creature\'s armour now cuts your damage too', () => {
-        const r = run(`(function(){ const p = spawnCreature({ species: 'ant', className: 'tank', x: __O.x, y: __O.y }); p.dead = false; p.health = p.maxHealth = 1e6;
+        const r = run(`(function(){ const p = __foe(__O.x, __O.y, { exact: true }); p.dead = false; p.health = p.maxHealth = 1e6;
             const f = ${FOL('', 2, 0)}; const h0 = p.health; applyDamage(p, 100, f); const took = h0 - p.health; p.dead = true; return { took, mult: defenseMult(p, f) }; })()`);
         ok(r.mult < 1 && Math.abs(r.took - 100 * r.mult) < 1.5, JSON.stringify(r));
     });
 
     console.log('\nXP FROM KILLS');
-    const KILL = (cls, setup) => run(`(function(){ actors = actors.filter(a => !(a instanceof Predator) && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k] = [];
+    const KILL = (cls, setup) => run(`(function(){ actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k] = [];
         const killer = ${FOL('', 0, 0)}, ally = ${FOL('', 1, 1)}, far = ${FOL('', 15, 0)};
-        const p = spawnCreature({ species: 'ant', className: '${cls}', x: __O.x + 0.5, y: __O.y + 0.5 }); p.update = () => {};
+        const p = __foe(__O.x + 0.5, __O.y + 0.5, { exact: true }); p.update = () => {};
         p.lastAttacker = killer; ${setup || ''}
         const x0 = [killer.xp, ally.xp, far.xp]; p.health = 0; p.dead = true; render();
         return { worth: killXp(p), lv: p.level, k: killer.xp - x0[0], a: ally.xp - x0[1], f: far.xp - x0[2] }; })()`);
@@ -219,8 +220,8 @@ async function boot(store) {
         ok(new Set([r.soon0[1], r.soon1[1]]).size === 2 && [r.soon0[1], r.soon1[1]].includes(r.col[1]), 'a follower one level from evolving breathes: ' + r.soon0 + ' / ' + r.soon1);
     });
     check('…it is drawn over every follower that is on show, and over nothing else: not an enemy, not a clone (nor an egg waiting on its pad, until the recruitment posts were removed, 2026-11-24)', () => {
-        const r = run(`(function(){ actors = actors.filter(a => !(a instanceof Predator)); canvas.width = 1280; canvas.height = 860; const fs = [${FOL('', 3, 1)}, ${FOL('', 4, 1)}]; fs.forEach((f, i) => { f.x = player.x + 1 + i; f.y = player.y + 1; });
-            const foe = spawnCreature({ species: 'ant', className: 'scout' }); foe.x = player.x - 1; foe.y = player.y - 1; foe.update = () => {};
+        const r = run(`(function(){ actors = actors.filter(a => !(!!a && !!a.isRival)); canvas.width = 1280; canvas.height = 860; const fs = [${FOL('', 3, 1)}, ${FOL('', 4, 1)}]; fs.forEach((f, i) => { f.x = player.x + 1 + i; f.y = player.y + 1; });
+            const foe = __foe(crystal.x, crystal.y, { exact: true }); foe.x = player.x - 1; foe.y = player.y - 1; foe.update = () => {};
             const seen = []; const was = drawXpBar; drawXpBar = (x, y, w, h, u) => seen.push(u); try { render(); } finally { drawXpBar = was; }
             const o = { mine: fs.every(f => seen.includes(f)), foe: seen.includes(foe), only: seen.every(u => u.isFollower && u.team === 'green') }; fs.forEach(f => f.dead = true); foe.dead = true; return o; })()`);
         same(r.mine, true, 'a follower has its bar'); same(r.foe, false, 'an enemy has none'); same(r.only, true, 'only followers');
@@ -234,8 +235,8 @@ async function boot(store) {
         same(r.hp, Math.round(r.base * r.k), 'health');
     });
     check('…it gains XP from its kills and levels up', () => {
-        const r = run(`(function(){ actors = actors.filter(a => !(a instanceof Predator)); const c = makeClone('ant', 'scout', __O.x, __O.y); c.update = () => {};
-            const p = spawnCreature({ species: 'ant', className: 'scout', x: __O.x + 0.4, y: __O.y }); p.update = () => {}; p.lastAttacker = c;
+        const r = run(`(function(){ actors = actors.filter(a => !(!!a && !!a.isRival)); const c = makeClone('ant', 'scout', __O.x, __O.y); c.update = () => {};
+            const p = __foe(__O.x + 0.4, __O.y, { exact: true }); p.update = () => {}; p.lastAttacker = c;
             const x0 = c.xp; p.health = 0; p.dead = true; render();
             const l0 = c.level, hp0 = c.maxHealth;
             gainXp(c, xpForLevel(c.level + 3) - c.xp);
@@ -255,7 +256,7 @@ async function boot(store) {
 
     console.log('\nTHE LABEL');
     check('THE ASK: level and kind over the bar — "Lv 5 FIRE BRAWLER", "Lv n ANT SCOUT", "Lv n ANT CLONE"', () => {
-        const r = run(`(function(){ const f = ${FOL('aggressive', 2, 0)}; const p = spawnCreature({ species: 'ant', className: 'scout', x: __O.x, y: __O.y }); p.dead = true;
+        const r = run(`(function(){ const f = ${FOL('aggressive', 2, 0)}; const p = __foe(__O.x, __O.y, { exact: true }); p.dead = true;
             const c = makeClone('ant', 'scout', __O.x, __O.y); c.dead = true;
             const said = []; const keep = drawPlate; drawPlate = (t, col, x, y, chip) => { if (!chip) said.push(t); return true; };
             drawUnitTag(f, 0, 0, ctx); drawUnitTag(p, 0, 0, ctx); drawUnitTag(c, 0, 0, ctx); drawPlate = keep;

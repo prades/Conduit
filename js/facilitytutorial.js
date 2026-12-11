@@ -103,15 +103,12 @@ function facilityTutorialTick() {
     if (typeof facilityDirectorTick === "function") facilityDirectorTick();
     if (typeof puzzleTick === "function") puzzleTick();   // the puzzles' records: a solve, and how (js/puzzles.js)
     if (typeof questTick === "function") questTick();   // the Sewer purification: the reading, the samples, the module's cycle (js/quests.js)
-    if (typeof bossTick === "function") bossTick();
-    if (typeof convertTick === "function") convertTick();   // the conversion panel closes when you leave the Sewers (js/conversion.js)     // the boss encounters: a death, a hit on a sleeper, the queen's attacks, waves and frantic turn, the leash (js/bosses.js)
-    if (typeof raidTick === "function") raidTick();     // the ant raids out of the arena, once the Sewers are found (js/antraids.js)
+    if (typeof convertTick === "function") convertTick();   // the conversion panel closes when you leave the Sewers (js/conversion.js)
     if (typeof potionTick === "function") potionTick(); // the Sleeping Potions in the air land (js/potion.js)
     if (typeof sqTick === "function") sqTick();         // Side Quest appears when he may, and calls you over (js/sidequest.js)
     if (typeof dialogueTick === "function") dialogueTick();   // the dialogue box: the next line comes up, the words type, a typed page turns (js/dialogue.js)
     if (typeof facilityGearTick === "function") facilityGearTick();
     if (typeof facilitySaveTick === "function") facilitySaveTick();
-    if (typeof facilitySpawnTick === "function") facilitySpawnTick();
     if (typeof healBayTick === "function") healBayTick();   // THE HEALING BAY: your followers on it heal (js/npc.js; only on the hexagon floor)
     if (typeof circuitTick === "function") circuitTick();   // THE CIRCUIT: a robot's challenge, its forms, a win's pack (js/circuit.js; only on the hexagon floor)
     if (typeof circuitTutorialTick === "function") circuitTutorialTick();   // THE CIRCUIT'S TUTORIAL: the Crystal's hall, the first follower, its evolving (js/circuittutorial.js; a new game on the hexagon floor)
@@ -123,7 +120,7 @@ function facilityTutorialTick() {
 
 // a hostile glow under an enemy that is standing in the dark: a soft ember-red pool and a pulse, fainter the more light there is where it stands. Drawn under the unit, never over it.
 function facilityEnemyGlow(a, px, py) {
-    if (!facilityBlackout() || !a || a.dead || a.team !== "red" || a.isNeutralRecruit || typeof ctx === "undefined" || (typeof spiderLurking === "function" && spiderLurking(a))) return;   // (nor a spider lurking at cover: js/facilityspawn.js)   // (a neutral recruit is nobody's enemy)
+    if (!facilityBlackout() || !a || a.dead || a.team !== "red" || a.isNeutralRecruit || typeof ctx === "undefined") return;   // (a neutral recruit is nobody's enemy)
     const lit = _fpTileLight(Math.round(a.x), Math.round(a.y), _fpRoomKeyAt(a.x, a.y));   // how lit the floor under it is (the lamp, an emergency light, a lit room)
     const k = 1 - Math.min(1, lit * 2); if (k < 0.05) return;   // (gone where there is half light or more)
     const f = typeof frame !== "undefined" ? frame : 0, pul = 0.75 + 0.25 * Math.sin(f * 0.09 + (a.x * 3 + a.y * 5)), cy = py + TILE_H;

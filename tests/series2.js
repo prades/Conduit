@@ -14,6 +14,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
@@ -25,13 +26,13 @@ function near(a, b, m, tol) { if (Math.abs(a - b) > (tol || 1e-6)) throw new Err
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}, '?oldsewers'));   /* (THE OLD SEWERS' purification gates these checks: since 2026-12-07 what it opened is open from the start, tests/underground.js; the gate is held here with the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run(`facilityBlackoutSet(false); gameState.running = true; alertActive = false; canvas.width = 1280; canvas.height = 860; innerWidth = 1100; if (typeof facilitySpawnTick === 'function') facilitySpawnTick = () => {};
         globalThis.__mk = (el, role) => { spawnFollowerAtCrystal(el, role); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 1e9; f.role = role; return f; };
         globalThis.__form = (f, id) => { f.evolved = id; f.element = EVOLUTIONS[id].element; f.role = EVOLUTIONS[id].role; initFollowerLevel(f, { level: 5 }); return f; };
-        globalThis.__fresh = () => { actors = actors.filter(a => !a.isFollower && !(a instanceof Predator)); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); equipReset(); };
+        globalThis.__fresh = () => { actors = actors.filter(a => !a.isFollower && !(!!a && !!a.isRival)); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); equipReset(); };
         // THE FIXTURE CARDS: Series 2 rows (species and class), made here and taken out at the end; never a card of the game's own
         globalThis.__FX = [
             ['fx_jelly_u', 'FIXTURE · JELLY U', 'subclass', 'jelly', 'unrefined', { bonus: { attack: 0.10 } }],
@@ -48,7 +49,7 @@ function near(a, b, m, tol) { if (Math.abs(a - b) > (tol || 1e-6)) throw new Err
         globalThis.__fxOut = () => { __FX.forEach(([id]) => { delete EQUIP_CARDS[id]; }); _equipReg = null; equipReset(); };
         globalThis.__P2 = { price: EQUIP_PACK2.price, rarities: EQUIP_PACK2.rarities, eligible: EQUIP_PACK2.eligible };   // (the game's own numbers, put back after a test that takes them away)
         globalThis.__onSale = (on) => { if (on) { EQUIP_PACK2.price = __P2.price; EQUIP_PACK2.rarities = __P2.rarities; EQUIP_PACK2.eligible = __P2.eligible; } else { EQUIP_PACK2.price = null; EQUIP_PACK2.rarities = null; } };   // (the price and the odds the archive has not given; its guarantee and its unlock are the shipped ones)
-        globalThis.__resolved = (yes) => { _fp.bosses = {}; if (yes) { const S = bossState('sewer_cistern'); S.state = 'resolved'; S.outcome = 'calm'; } };   // (the first boss encounter resolved, calm)
+        globalThis.__resolved = (yes) => { _fp.bosses = {}; };   // (the first boss encounter resolved: the boss went with the creatures, 2026-12-11, and its record with it; the purification alone is what unlocks)
         globalThis.__purified = (yes) => { questState('purify').purifiedAt = yes ? 1 : 0; };   // (the Sewers' water clean: what unlocks Series 2, the owner's rule since 2026-11-01)`);
 
     group('THE PACK: SERIES 2 IN THE LIST, WITH NO NUMBERS');

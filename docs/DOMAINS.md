@@ -18,7 +18,7 @@ The owner, later on 2026-11-12, of drafts 5 to 9: "I like the sea chess and I li
 
 Three new places:
 1. **The electrical domain**, down a staircase from the Server Room: a deeper server room whose racks lie tossed and strewn the further in you go, then ~~a big open area with circuitry everywhere~~ (the big open area **superseded 2026-11-12**: §2, 7; the circuitry stays, in passages and rooms).
-2. **The volcanic layer** (the fire domain), below the Ant Nest, which is developed further and leads down to it.
+2. **The volcanic layer** (the fire domain), below the Ant Nest, which is developed further and leads down to it. *(The Ant Nest is Removed, 2026-12-11, with every creature: the volcanic layer has no way down now; its place is open.)*
 3. **The crystalline area** (the flux domain), reached across the volcanic layer's lava, turned to stone to make a path.
 
 ## 2. Approved design (2026-11-11, chosen from options)

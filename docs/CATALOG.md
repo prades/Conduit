@@ -1,5 +1,7 @@
 # The catalog (`catalog.html`) and its stage (`?testchamber&showcase`)
 
+> **2026-12-11: the creatures and the bosses are removed from the catalog** (the owner, 2026-12-11: "Bugs and clones are gone in this new game. No predators"; branch `claude/start-game-project-HSh7Z` over build `2026-11-17jt`; not stamped): the page lists the 21 evolved forms and the 3 unevolved followers; their pictures (`img/catalog/creature-*`, `boss-*`) are deleted. The stage's practice dummy, which stood in for an enemy as a worker ant, is a plain follower of the robots' side (as a robot's form is made, `js/circuit.js`).
+
 - **Status:** **Implemented** in build `2026-11-17fg` on `claude/friendly-thompson-w581x0`. **Verified** by `tests/catalog.js`, which checks the page and the game's code and drives the stage and the page in a real browser, and by screenshots at iPad size (1180 × 820). **Not seen on a real iPad.**
 - **Owner:** User (creative direction); agent (implementation)
 - **Last updated:** 2026-11-30

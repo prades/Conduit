@@ -160,8 +160,8 @@ function _techName(f) { return typeof unitTypeLabel === "function" ? unitTypeLab
 function _techMember(f) { return typeof partyIsMember === "function" ? partyIsMember(f) : !!f && !f.dead; }
 
 // ── who has which ability, and when it can be used ──
-function techAbilityOf(f) { return f && f.isFollower && !f.isClone && f.role === "camper" ? TECH_ABILITIES[f.element] || null : null; }
-function techAbility2Of(f) { return f && f.isFollower && !f.isClone && f.role === "camper" && f.evolved && TECH_ABILITY2[f.evolved] ? TECH_ABILITY2[f.evolved] : null; }   // (the evolved Thermite Burrower's FAULTLINE)
+function techAbilityOf(f) { return f && f.isFollower && f.role === "camper" ? TECH_ABILITIES[f.element] || null : null; }
+function techAbility2Of(f) { return f && f.isFollower && f.role === "camper" && f.evolved && TECH_ABILITY2[f.evolved] ? TECH_ABILITY2[f.evolved] : null; }   // (the evolved Thermite Burrower's FAULTLINE)
 function techReady2In(f) { return Math.max(0, ((f && f._ab2ReadyAt) || 0) - _techFrame()); }
 function techReadyIn(f) { return Math.max(0, ((f && f._abReadyAt) || 0) - _techFrame()); }   // frames until it can use its ability again
 // a technician's cooldown after its equip cards (js/cards.js EQUIP_STATS.cooldown: the share the cards it wears take off it, added over them; never more than nine tenths off). Every place a cooldown is set goes through here.
@@ -221,8 +221,8 @@ function _techSiteBusy(s) {
 function _techSettingUp(s) { return typeof followers !== "undefined" && followers.some(a => a && !a.dead && a._siteWork && a._siteWork.site === s.id); }
 
 // ── COMBAT: throw a follower at an enemy ──
-function _techThrowable(g, by) { return !!g && !g.dead && g.isFollower === true && !g.isClone && g.team === "green" && g !== by && !g._flight && !g._launchLoad && !g._siteWork && !g.returningToCrystal; }
-function _techFoeOk(foe) { return !!foe && !foe.dead && foe.team !== "green" && !foe.isClone && !(typeof isHostileTarget === "function" && !isHostileTarget(foe)); }
+function _techThrowable(g, by) { return !!g && !g.dead && g.isFollower === true && g.team === "green" && g !== by && !g._flight && !g._launchLoad && !g._siteWork && !g.returningToCrystal; }
+function _techFoeOk(foe) { return !!foe && !foe.dead && foe.team !== "green" && !(typeof isHostileTarget === "function" && !isHostileTarget(foe)); }
 // REMOVED (build 2026-11-17et; the owner, 2026-11-28, of throwing a follower at an enemy for damage: "Remove it"; the Notion note of 2026-11-20: "Combat mode [...] is removed entirely"): the launcher
 // is a way up only. The call is kept so nothing that asks it breaks: it refuses, and says so. (A new combat ability for the electric technician is open: docs/TECHNICIANS.md.)
 function techLaunchAt(tech, who, foe) {
@@ -351,7 +351,7 @@ function _techRiderTick(f0) {
 //   THE TECHNICIAN holds its spot behind the shield (it fights back only what comes up to it) until the shield is gone, it is given an order (COME, RETREAT, an attack), it leaves the squad, or you go `leash` tiles away.
 let techShields = [];   // the shields that are up: { id, by, x, y, nx, ny (the line's normal, from the technician's side), u0, u1 (its ends along the line), t0, until, hits }
 let _techShieldN = 0;
-function _techStops(a) { return !!a && !a.dead && (typeof isEnemyUnit === "function" ? isEnemyUnit(a) : a.team !== "green" && !a.isClone); }
+function _techStops(a) { return !!a && !a.dead && (typeof isEnemyUnit === "function" ? isEnemyUnit(a) : a.team !== "green"); }
 // where it goes: its middle, its normal, how far it reaches either way, and where the technician holds
 function _techShieldPlace(tech, foe) {
     const S = TECH_AB.shield, dx = foe.x - tech.x, dy = foe.y - tech.y, D = Math.hypot(dx, dy) || 1e-6, nx = dx / D, ny = dy / D;
@@ -475,7 +475,7 @@ function _techRubbles() { return (typeof _fp !== "undefined" && _fp && _fp.F && 
 function _techRubble(id) { return _techRubbles().find(r => r.id === id) || null; }
 function _techRubbleHits() { if (!_fp.rubbleHits) _fp.rubbleHits = {}; return _fp.rubbleHits; }
 function techRubbleLeft(r) { return r ? Math.max(0, TECH_AB.drill.hits - (_techRubbleHits()[r.id] || 0)) : 0; }
-function techRubbleOpen(r) { return !!r && (techRubbleLeft(r) <= 0 || (!!r.solid && typeof nestWayOpen === "function" && nestWayOpen(r.solid))); }   // drilled through: the hole (or, the Nest's cracked rock, broken by a blast: js/nestways.js)
+function techRubbleOpen(r) { return !!r && techRubbleLeft(r) <= 0; }   // drilled through: the hole (the Nest's cracked rock, broken by a blast, went with the Nest on 2026-12-11)
 function techRubbleSnapshot() { if (typeof _fp === "undefined" || !_fp) return {}; const o = {}, H = _techRubbleHits(); for (const k in H) if (H[k] > 0 && _techRubble(k)) o[k] = Math.min(TECH_AB.drill.hits, H[k] | 0); return o; }
 // a saved game's rubble: the hits it had taken; one drilled through has its hole, and its rocks (the save's `taken` then puts away the ones that were picked up: js/facilitysave.js runs this first)
 function techRubbleApply(o) {
@@ -687,7 +687,7 @@ function _techFrostTick(f0) {
     for (const a of actors) {
         if (!a || a.dead || a._flight || !techOnFrost(a)) continue;
         if (_techStops(a)) { if (!(a.slowed > 0 && a.slowFactor < T.slow)) applySlow(a, 4, T.slow); }   // an enemy: held at half its pace (a stronger slow it has, a web, is kept)
-        else if (a.team === "green" && (a.isFollower || a.isClone) && !(a.slowed > 0 && a.slowFactor < 1)) applySlow(a, 4, T.boost);   // yours: faster across it (a slow on it is kept)
+        else if (a.team === "green" && a.isFollower && !(a.slowed > 0 && a.slowFactor < 1)) applySlow(a, 4, T.boost);   // yours: faster across it (a slow on it is kept)
     }
 }
 
@@ -1362,7 +1362,7 @@ function _techDropScan() {
     const sites = _techSites(), ledges = _techLedges(); if (!sites.length && !ledges.length && !techClimbs.length) return;
     const pc = _techComp(player.x, player.y);
     for (const f of followers) {
-        if (!f || f.dead || f.isClone || f._flight || f._launchLoad || f._siteWork) continue;
+        if (!f || f.dead || f._flight || f._launchLoad || f._siteWork) continue;
         const fc = _techComp(f.x, f.y); f._dropSite = null; f._climbGo = null; let freed = false;
         for (const s of sites) {
             const sc = _techComp(s.land[0], s.land[1]); if (sc === undefined) continue;
@@ -1473,7 +1473,7 @@ function techAimTap(x, y) {
     if (!techAim) return false;
     const need = techAimNeed();
     if (need === "follower") {
-        const g = typeof findFollowerAtScreen === "function" ? findFollowerAtScreen(x, y) : null; if (g && !g.isClone) return techAimPickFollower(g);
+        const g = typeof findFollowerAtScreen === "function" ? findFollowerAtScreen(x, y) : null; if (g) return techAimPickFollower(g);
         if (techAim.mode === "site") { const s = _techSite(techAim.site); techAimCancel(true); if (s && s.rider && _techOnLabel(s.id, x, y)) { const r = techSiteRide(s); if (!r.ok) _techSay(r.why, "#ff8a6a"); return true; } return false; }   // (the launcher's aim never holds you: a tap elsewhere puts it away and walks, js/input.js; its own tag again: you ride it)
         _techSay("TAP A FOLLOWER", "#8aa0c8"); return true;
     }

@@ -22,7 +22,7 @@ const _fmGroups = { at: -1, brawler: [], sniper: [], camper: [] };
 function formationRole(f) { const r = f && f.role; return r === "sniper" || r === "camper" ? r : "brawler"; }
 // whether it takes a place now: a follower following you, nothing else
 function formationFollowing(f) {
-    return !!f && !f.dead && f.isFollower === true && !f.isClone && f.team === "green" && !f.returningToCrystal && !f.post && !f.job && (f.stance || "follow") === "follow";
+    return !!f && !f.dead && f.isFollower === true && f.team === "green" && !f.returningToCrystal && !f.post && !f.job && (f.stance || "follow") === "follow";
 }
 // the way ahead (a unit vector): toward the locked enemy, else the way you last walked
 function formationFront() {
@@ -95,7 +95,7 @@ const HEX_SETTLE = { still: 0.002, look: 1.2, every: 15, body: 0.6, keepOff: 2.5
 // how near its enemy it must be to fight it, as js/npc.js has each role walk in: a Mage shoots from mageFar, a Technician strikes from techReach, a Brawler (and the rest) from 1.4; a huge body from its edge
 function _hexReach(a, foe) { const edge = (foe && foe.bodyR || 0) + 0.2; return a.role === "sniper" ? HEX_SETTLE.mageFar : a.role === "camper" ? Math.max(HEX_SETTLE.techReach, edge) : Math.max(1.4, edge); }   // (techReach: in the 3D game a Technician strikes from this near, the hex next to its enemy, as a Brawler does: js/npc.js)   // (a Mage shoots from between keepOff and mageFar of its enemy, js/npc.js SNIPER_MIN and SNIPER_PREFERRED: a hex nearer it would back off from, one farther it would walk in from)
 function hexSettle(a, x0, y0) {
-    if (!a || a.dead || !a.isFollower || a.isClone || a.team !== "green" || typeof hexWalkOn !== "function" || !hexWalkOn() || typeof cardHexStand !== "function") return;
+    if (!a || a.dead || !a.isFollower || a.team !== "green" || typeof hexWalkOn !== "function" || !hexWalkOn() || typeof cardHexStand !== "function") return;
     const f0 = typeof frame !== "undefined" ? frame : 0;
     if (a._hexOwn === f0 || a._flight || a._pinball || a._burrow || a._consume || a._fault || a._wraith || a._shotWind > 0 || (a._blockUntil || 0) > f0) { a._settle = null; return; }
     if (typeof cardBattleActive === "function" && cardBattleActive() && typeof partyIsMember === "function" && partyIsMember(a)) { a._settle = null; return; }   // (the battle places its own)

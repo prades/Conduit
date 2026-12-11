@@ -14,7 +14,7 @@
 // A near one, or one that hit you, starts where you stand.
 // IN A BATTLE (§2.6, §2.26): the 3D camera eases to the middle of the fight, lower (CARD_BATTLE.pitch), turned to the side (yaw) and nearer (zoom) (view3d/gameview.js reads
 // cardBattleCam through the view's bridge, view3d/gamemap.js battleCam); the 2D drawn over the picture waits (as while the camera swings: js/view3d.js view3dWorldEnd), and the edges
-// darken and blur (cardBattlePost, from the 3D picture). Creatures not in it walk past: they pick no prey among you and yours (js/predator.js predatorPreyOk), and your squad
+// darken and blur (cardBattlePost, from the 3D picture). (The wild creatures not in it walked past: gone with them on 2026-12-11.) Your squad
 // and your gun go only for the creatures in it (js/npc.js, js/targeting.js targetNearest).
 // IT ENDS when every creature in it is down or gone, when your squad is all down (§2.23: the game's own fall as now), or with RUN (§2.12; step 1's stand-in button: the enemies'
 // last hit, §2.16, comes with the turns). The camera eases back.
@@ -36,10 +36,7 @@ const CARD_BATTLE = {
     intro: { frames: 110, pitch: 9, zoom: 3.4, bars: 0.11 },   /* THE ATTACK'S MOMENT (the owner, 2026-11-23: "a dramatic cutscene or whatever whenever a creature or predator attacks the player"; of four offered: "Battle intro"): when an enemy's blow starts the battle, before the first turn: frames it lasts, how low the camera looks at the attacker (degrees down: from the ground), how near, the dark bars' height (of the screen's). Its first try, a white flash and a red edge, was not it: the owner, the same day: "I was not imagining a red flash at all. I was more imagining a 3D view of the predator as a camera would be like on the ground looking at the predator itself". The agent's numbers, provisional */
     leave: 14,                  // tiles: you walking this far from the fight ends it
     calm: 240,                  // frames after a battle ends (RUN, or it is over) in which the creatures that were in it go for nobody and start nothing (4 s)
-    // THE ANTS' LIMIT (§2.84; the owner, 2026-11-27: "The player can only be attacked by a group of ants in the card battles. And then it will reset if they go into another room, like the sewers
-    // or the ant nests, or 5 minutes passes", "Only attacked twice this is just to keep from the player, endlessly being attacked"): the battles an ant's blow may start (most); then the ants
-    // leave you and yours be until you go into another place (_cbAntPlace), or `reset` frames (5 minutes) after the last of those battles ended. A battle you start yourself counts for nothing.
-    ants: { most: 2, reset: 5 * 60 * 60 },
+    // (THE ANTS' LIMIT, §2.84: the battles an ant's blow could start, two, then a rest of 5 minutes or another place: gone with the ants on 2026-12-11)
     turnSec: 2,                 // seconds of today's wait times a turn (§2.21, the owner's: "2 seconds = 1 turn"); a part of a turn counts as a whole one (the agent's, open: §11.6)
     every: 15,                  // frames between two refreshes of the battle screen (4 a second)
     lineGap: 2,                 // tiles from the middle of the line to the first of each side (lined up: the agent's)
@@ -90,28 +87,6 @@ const CARD_BATTLE = {
 const _cb = { phase: "off", foes: [], k: 0, t: 0, cx: 0, cy: 0, target: null, black: 0, ranAt: -1e9, calm: [], calmUntil: -1e9 };   // calm: the creatures of the battle just ended, quiet until calmUntil   // phase: off, walk, black, on, end
 
 function _cbF() { return typeof frame !== "undefined" ? frame : 0; }
-// THE ANTS' LIMIT (CARD_BATTLE.ants, §2.84): n, the battles an ant's blow has started; at, when the last of them ended (or began, while it is on); place, where you were when it ended. Not saved:
-// a game loaded starts at none. An ant is one of the ant species that is not a boss (THE ANT QUEEN's fights are her own).
-const _cbAnts = { n: 0, at: -1e9, place: null };
-function _cbIsAnt(a) { return !!a && a.speciesName === "ant" && !a.bossId; }
-function _cbAntsCapped(a) { const L = CARD_BATTLE.ants; return !!L && _cbAnts.n >= L.most && _cbIsAnt(a) && cardBattleOn(); }
-// the place you are in, for the limit: your room; the Ant Nest's chambers one place, the sewer dungeon's rooms one place; a named part of a room (the Sewers' Nest) a place of its own
-function _cbAntPlace() {
-    if (typeof player === "undefined" || typeof facilityRoomIdAt !== "function") return null;
-    const id = facilityRoomIdAt(player.x, player.y); if (!id) return null;
-    if (typeof FP_NEST_ROOMS !== "undefined" && FP_NEST_ROOMS.has(id)) return "nest";
-    if (/^sd_/.test(id)) return "sewer_dungeon";
-    const ar = typeof facilityAreaAt === "function" ? facilityAreaAt(player.x, player.y, id) : null;
-    return ar ? id + ":" + (ar.id || ar.label) : id;
-}
-// out of a battle, a quarter of a second at a time while there is a count: another place, or the 5 minutes run, and it starts again at none
-function _cbAntsTick(f) {
-    if (!_cbAnts.n || cardBattleActive() || f % 15 !== 0) return;
-    const L = CARD_BATTLE.ants, p = _cbAntPlace();
-    if (!_cbAnts.place) _cbAnts.place = p;
-    if ((p && _cbAnts.place && p !== _cbAnts.place) || (L && f - _cbAnts.at >= L.reset)) { _cbAnts.n = 0; _cbAnts.place = null; }
-}
-function cardBattleAnts() { return { n: _cbAnts.n, at: _cbAnts.at, place: _cbAnts.place, capped: !!CARD_BATTLE.ants && _cbAnts.n >= CARD_BATTLE.ants.most }; }
 function _cbSmooth(k) { return k * k * (3 - 2 * k); }
 // is the switch on, with the 3D view drawing the room?
 // THE MODE BUTTON (the owner, 2026-11-23: "two different modes. One where you can use the card battles and it's turn-based, or if it's too slow for you, you can turn off the card battles and followers
@@ -138,17 +113,17 @@ function cardBattleShown() { return cardBattleActive() && _cb.phase !== "walk" &
 function cardBattleHas(a) { return _cb.phase !== 'off' && _cb.foes.indexOf(a) >= 0; }   // (from the walk on: one you are walking to is shown, even in another room)
 function cardBattleIn(a) { return cardBattleActive() && _cb.foes.indexOf(a) >= 0; }
 function _cbFoeIn(a) { return _cbFoeOk(a) || (typeof cardUltHeldFoe === "function" && cardUltHeldFoe(a)); }   // (still in the battle: one that can be struck, or one held inside one of yours for now, js/cardults.js)
-function _cbFoeOk(a) { return !!a && !a.dead && !a.isClone && a.team !== "green" && !a.untargetable && !(a.health <= 0) && (typeof Predator === "undefined" || a instanceof Predator || (typeof isRivalFollower === "function" && isRivalFollower(a))); }   // (a robot's form too: js/circuit.js)
-// THE BATTLE'S OWN SIDE: you, your squad's members and the Mutator's clone. Followers holding a room (HOLD) are not in it: the rest of the world goes on in real time while you battle, and they
+function _cbFoeOk(a) { return !!a && !a.dead && a.team !== "green" && !a.untargetable && !(a.health <= 0) && typeof isRivalFollower === "function" && isRivalFollower(a); }   // (a robot's form: js/circuit.js; the wild creatures went on 2026-12-11)
+// THE BATTLE'S OWN SIDE: you and your squad's members. Followers holding a room (HOLD) are not in it: the rest of the world goes on in real time while you battle, and they
 // hold the fort (§2.28, the owner: "Both at once")
-function _cbMine(a) { if (!a) return false; if (typeof player !== "undefined" && a === player) return true; if (typeof partyIsMember === "function" && partyIsMember(a)) return true; const c = typeof partyClone === "function" ? partyClone() : null; return !!c && a === c; }
-function _cbSquadNow() { const m = typeof partyMembers === "function" ? partyMembers().filter(f => f && !f.dead) : []; const c = typeof partyClone === "function" ? partyClone() : null; if (c && !c.dead) m.push(c); return m; }
+function _cbMine(a) { if (!a) return false; if (typeof player !== "undefined" && a === player) return true; return typeof partyIsMember === "function" && partyIsMember(a); }
+function _cbSquadNow() { return typeof partyMembers === "function" ? partyMembers().filter(f => f && !f.dead) : []; }
 // THE BATTLE'S SQUAD (the owner, 2026-11-17: "when all my creatures are destroyed, the battle concludes"): the members it began with. One that goes down is out of it until it ends (§2.22), even
 // if the game brings it back meanwhile (in the Crystal Chamber the fallen rejoin the squad at once: js/party.js partyFallenTick); none left standing, the battle is over (§2.23).
 // BACK AT THE FIGHT'S END (the owner, 2026-12-06, asked what happens instead of a game over: "when the followers are knocked out during a fight, they just come back full health at the end of the
 // fight"): in the new game (js/decks.js decksInGame) a follower of the battle's squad that falls in it is held (js/game.js, the respawn queue's `cbHold`): it does not go back to the Crystal, costs it
-// nothing, and comes back at full health beside you, in the squad, as the battle ends (won, lost or run from; the last to fall, the fall that ends it, too). A clone comes back as before. The 2D game, as before.
-function cardBattleHoldsFallen(a) { return typeof decksInGame === "function" && decksInGame() && (cardBattleActive() || _cb.phase === "end") && !!a && a.isFollower === true && !a.isClone && Array.isArray(_cb.squad) && _cb.squad.indexOf(a) >= 0; }
+// nothing, and comes back at full health beside you, in the squad, as the battle ends (won, lost or run from; the last to fall, the fall that ends it, too). The 2D game, as before.
+function cardBattleHoldsFallen(a) { return typeof decksInGame === "function" && decksInGame() && (cardBattleActive() || _cb.phase === "end") && !!a && a.isFollower === true && Array.isArray(_cb.squad) && _cb.squad.indexOf(a) >= 0; }
 function _cbAlive(f) { return !!f && !f.dead && f.health > 0 && !_cb.out.has(f); }
 // HEALTH AS A NUMBER, NEVER 0 WHILE ALIVE (build 2026-11-17ge; the owner, 2026-12-05: "I'm looking at an enemy right now who has 0 HP in a card battle"): damage is not whole, so a blow can leave a sliver
 // under half a point, which rounded to the nearest showed 0 on one still standing (a.health > 0 keeps it in the fight, _cbFoeOk, _cbAlive). Health shown rounds UP: anyone alive shows at least 1; 0 is down.
@@ -171,7 +146,7 @@ function _cbCentre() {
 // those not in the battle stop going for you and yours; those in it are set on (a creature in a battle fights it)
 function _cbSettle() {
     for (const a of (typeof actors !== "undefined" ? actors : [])) {
-        if (!a || a.dead || !(typeof Predator === "undefined" || a instanceof Predator || (typeof isRivalFollower === "function" && isRivalFollower(a))) || a.team === "green") continue;
+        if (!a || a.dead || !(typeof isRivalFollower === "function" && isRivalFollower(a))) continue;
         if (_cb.foes.indexOf(a) >= 0) { a.provoked = true; if (a.state === "wander") a.state = "hunt"; continue; }
         const t = a.currentTarget; if (t && _cbMine(t)) { a.currentTarget = null; a.biteTarget = null; }   // (one going for a follower holding a room keeps at it: §2.28)
     }
@@ -181,7 +156,7 @@ function _cbBegin(foe, far) {
     _cb.mkRan = false; if (typeof marketBattleBegin === "function") marketBattleBegin();   // (THE CARD MARKET: what this battle uses, from nothing: js/cardmarket.js)
     _cb.res = null; _cb.inst = _cbInstFresh(); _cb.orders = []; _cb.playing = false; _cb.playLoop = false; _cb.popPick = null; _cbEnBegin(); _cbTcPlacedClear();   // (INSTINCT: every battle from nothing, §6.4.9; the planned turn's orders too)
     _cbBlockClear(); _cbFocusClear(); _cbFoeBlockClear(); if (_cb.decks) _cb.decks.clear(); _cb.squad = _cbSquadNow(); _cb.out = new Set(); _cb.slots = new Map(); _cb.lay = null; _cb.snap = false; _cb.grudge = new Map(); _cb.pushQ = [];
-    _cb.foes = _cbGroup(foe); _cb.target = foe; _cb.t = _cbF(); _cb.startHit = false; _cb.antStart = false; _cbCentre(); _cbSettle();
+    _cb.foes = _cbGroup(foe); _cb.target = foe; _cb.t = _cbF(); _cb.startHit = false; _cbCentre(); _cbSettle();
     if (typeof battleViewDrop === "function") battleViewDrop();
     if (far) { _cb.phase = "walk"; if (typeof facilityWalkTo === "function") facilityWalkTo(foe.x, foe.y); }
     else _cb.phase = "on";
@@ -206,7 +181,7 @@ function cardBattleChoose(foe) {
 // A HIT ON YOU OR YOURS (js/helpers.js applyDamage): out of a battle, the creature that struck starts one where you stand.
 function cardBattleHit(target, source) {
     if (cardBattleActive() && _cb.turn && target && source) {   // (a battle on: a blow landed by the one whose turn it is ends its turn, _cbTurnTick)
-        const T = _cb.turn, src = typeof predatorSource === "function" ? predatorSource(source) : source, f0 = _cbF();
+        const T = _cb.turn, src = hitSource(source), f0 = _cbF();
         if (T.who === "act" && src === T.f && _cb.foes.indexOf(target) >= 0 && !T.hit) T.hit = f0;
         else if (T.who === "foe" && src === T.a && (_cbMine(target) || !!target.isDecoy) && !T.hit) T.hit = f0;   // (a ROTTEN DECOY it was drawn to too, §2.48)
         return false;
@@ -214,18 +189,14 @@ function cardBattleHit(target, source) {
     // EITHER A BATTLE OR NONE (§2.35, the owner: "no intermediary fighting with my squad. It's either battle or no battle"): the blow that starts a battle does not land (true: the caller,
     // js/helpers.js applyDamage and hurtPlayer, lets it fall), nor does the rest of that same blow this frame (a slam's other victims)
     if (!cardBattleOn() || !target || !source) return false;
-    const src = typeof predatorSource === "function" ? predatorSource(source) : source;
+    const src = hitSource(source);
     const ours = _cbMine(target);   // (you or your squad: a follower holding a room fights its own fight, §2.28)
     if (cardBattleActive()) return !!(ours && _cb.startHit && src === _cb.target && _cb.t === _cbF());
     if (!ours || !_cbFoeOk(src)) return false;
     if (_cbF() < _cb.calmUntil && _cb.calm.indexOf(src) >= 0) return false;   // (the battle just ended: its creatures' last blows start nothing)
-    if (_cbAntsCapped(src)) return true;   // (THE ANTS' LIMIT, §2.84: the ants have had their battles; a stray blow of theirs starts none and does not land: either a battle or none, §2.35)
-    const ant = _cbIsAnt(src) && !!CARD_BATTLE.ants;
-    _cbBegin(src, false); if (ant) { _cbAnts.n++; _cbAnts.at = _cbF(); _cbAnts.place = null; } _cb.antStart = ant; _cb.startHit = true;_cb.intro = { foe: src, t0: _cbF(), name: typeof targetName === "function" ? String(targetName(src) || "") : "" };   /* (the attack's moment: cardBattleIntro) */
+    _cbBegin(src, false); _cb.startHit = true;_cb.intro = { foe: src, t0: _cbF(), name: typeof targetName === "function" ? String(targetName(src) || "") : "" };   /* (the attack's moment: cardBattleIntro) */
     return true;
 }
-// is `a` (a creature) shut out of going for you and yours? (js/predator.js predatorPreyOk): in a battle, every creature not in it
-function cardBattleBars(p, a) { if (a !== undefined && !_cbMine(a)) return false; return (cardBattleActive() && _cb.foes.indexOf(p) < 0) || (_cbF() < _cb.calmUntil && _cb.calm.indexOf(p) >= 0) || (!cardBattleActive() && _cbAntsCapped(p)); }   // (and out of a battle, an ant once the ants have had theirs: §2.84)   // (`a`, its prey: only you and your squad are kept out of reach; followers holding rooms stay in the world's real-time fights, §2.28)
 // may your squad or your gun go for this creature? (js/npc.js, js/targeting.js): in a battle, only those in it
 function cardBattleMayTarget(a, who) { if (who !== undefined && who !== null && !_cbMine(who)) return true; if (!cardBattleActive()) return !cardBattleOn();   /* (out of a battle your squad and your gun go for nothing: §2.35) */ if (_cb.foes.indexOf(a) < 0) return false;
     const T = _cb.turn; if (!T) return true; return T.who === "act" && who === T.f && T.kind !== "ult" && T.kind !== "flask" && (a === T.target || T.kind !== "basic"); }   /* (an Ultimate's turn is its Ultimate alone: no everyday hit goes with it, §2.64) */   // (the turns: only the one doing its card, at its target; the gun holds its fire, §2.10)   // (`who`, the one choosing: a follower holding a room goes for what is in its room, battle or not, §2.28)
@@ -249,12 +220,6 @@ function cardBattleClock(a) {
     if (!cardBattleActive()) return 1;
     if (a && (_cb.foes.indexOf(a) >= 0 || _cbMine(a))) return 1;
     return CARD_BATTLE.clock;
-}
-// a creature's rest between bites at the clock's pace, so that its bites come at the clock's rate while its rear-back and lunge stay at full speed (js/predator.js _biteTick)
-function cardBattleRest(a) {
-    const r = cardBattleClock(a); if (r >= 1) return 1;
-    const c = typeof COMBAT !== "undefined" ? COMBAT.bite.cooldown : 45, w = typeof COMBAT !== "undefined" ? COMBAT.bite.windup : 18;
-    return c / ((c + w) / r - w);   // (a bite every (c + w) / r frames: the rest counts down this much a frame)
 }
 
 // THE MOVE IN THE BLACK: you in front of the creature, your squad round you
@@ -282,7 +247,6 @@ function _cbLand() {
 function cardBattleTick() {
     const f = _cbF(), el = f - _cb.t;
     if (f % 15 === 0) _cbModeButton();   /* (THE MODE BUTTON: shown, its word) */
-    _cbAntsTick(f);   // (THE ANTS' LIMIT, §2.84: another place, or the 5 minutes run)
     if (_cb.phase !== "off") {
         _cbKillText();   // (a creature of the battle down: its +N XP rises from it)
         const live = _cb.foes.some(_cbFoeIn);   // (one held inside one of yours is still in it: §2.64)
@@ -321,7 +285,7 @@ function _cbKeepAtIt() {
             if (_cb.calm.indexOf(a) < 0) _cb.calm.push(a); _cb.calmUntil = Math.max(_cb.calmUntil, _cbF() + CARD_BATTLE.calm); continue;
         }
         a.provoked = true; if (a.state === "wander") a.state = "hunt";
-        const ct = a.currentTarget, ok = t => t && !t.dead && !(t.health <= 0) && (typeof predatorPreyOk !== "function" || predatorPreyOk(a, t));
+        const ct = a.currentTarget, ok = t => t && !t.dead && !(t.health <= 0);
         if (ok(ct)) continue;
         let best = null, bd = Infinity; for (const t of ours) { if (!ok(t)) continue; const d = Math.hypot(t.x - a.x, t.y - a.y); if (d < bd) { bd = d; best = t; } }
         if (best) { a.currentTarget = best; a._prey = best; a.biteTarget = null; a.attackWindup = 0; if (a.state === "wander") a.state = "hunt"; }
@@ -350,7 +314,6 @@ function cardBattleSquadDownHome() {
     return true;
 }
 function cardBattleEnd() { if (_cb.phase === "off" || _cb.phase === "end") return false; _cbMarketEnd(); _cb.res = null; _cb.fights = (_cb.fights || 0) + 1; _cb.intro = null; _cbBlockClear(); _cbFocusClear(); _cbFoeBlockClear();   // (_cb.fights: the battles over, for SOAKED's roll, _cbSoakLoses)
-    if (_cb.antStart) { _cb.antStart = false; _cbAnts.at = _cbF(); _cbAnts.place = _cbAntPlace(); }   // (THE ANTS' LIMIT, §2.84: its 5 minutes from here, and the place it left you in)
     _cbKillText();   // (the last kill's experience, as the battle ends)
     if (typeof cardShapeStays === "function") cardShapeStays("end");   // (the areas that stay close, and the draws and bracing end: §2.48)
     if (typeof cardUltEnd === "function") cardUltEnd();   // (and what the Ultimates left: §2.64)
@@ -368,7 +331,7 @@ function cardBattleRun() {
 function _cbMarketEnd() {
     if (typeof marketBattleEnd !== "function") return null;
     if (_cb.phase !== "on" || (typeof testChamberOn === "function" && testChamberOn()) || (typeof attractOn === "function" && attractOn())) { marketBattleEnd(null); return null; }
-    const down = a => !!a && (a.dead || !(a.health > 0)), foes = _cb.foes.filter(Boolean), squad = (_cb.squad || []).filter(f => f && !f.isClone && f.isFollower);
+    const down = a => !!a && (a.dead || !(a.health > 0)), foes = _cb.foes.filter(Boolean), squad = (_cb.squad || []).filter(f => f && f.isFollower);
     const youDown = typeof player !== "undefined" && !!player && (player.dead || player.health <= 0);
     const result = _cb.mkRan ? "run" : foes.length && !foes.some(_cbFoeIn) && foes.some(down) ? "win" : !_cbSquad().length || youDown ? "loss" : null;
     if (!result) { marketBattleEnd(null); return null; }
@@ -461,9 +424,9 @@ function _cbLayout() {
 // aggressive play style should be upfront maybe two spaces"): a TANK or a RECKLESS follower (_cbUpFront) starts up front, CARD_BATTLE.upFront squares ahead of the line (the row they share,
 // a TANK first); BALANCED (and a clone, which has no play style) in its role's place; a CAUTIOUS one at the back of the squad, before you.
 const _CB_RANK = { brawler: 0, camper: 1, sniper: 2 };
-function _cbUpFront(f) { return !!f && !f.isClone && (f.playStyle === "tank" || f.playStyle === "aggressive"); }
+function _cbUpFront(f) { return !!f && (f.playStyle === "tank" || f.playStyle === "aggressive"); }
 function _cbFrontFirst(list) {
-    const group = f => _cbUpFront(f) ? 0 : f && !f.isClone && f.playStyle === "defensive" ? 2 : 1;
+    const group = f => _cbUpFront(f) ? 0 : f && f.playStyle === "defensive" ? 2 : 1;
     const rank = f => group(f) * 10 + (_cbTank(f) ? -1 : _CB_RANK[typeof formationRole === "function" ? formationRole(f) : f && (f.role === "sniper" || f.role === "camper") ? f.role : "brawler"]);
     return list.map((f, i) => [f, i]).sort((p, q) => rank(p[0]) - rank(q[0]) || p[1] - q[1]).map(p => p[0]);
 }
@@ -517,7 +480,7 @@ function _cbTiles0(u) {   // (its lasting pace: its base speed and its form's ow
 // `points`: for its action points this round (STUNNED LOSES THE WHOLE TURN, SLOWED ONE POINT: the owner, 2026-12-06, "Stunned yes slowed no"): a slow is spent as one point lost (_cbHeldSpend, the enemies'
 // held go), so it does not also take a FAST one's second point away; its pace for the hexes (_cbTiles) and the tier shown are still slowed
 function cardBattleFast(u, points) {
-    if (!u || u.isClone || (typeof player !== "undefined" && u === player)) return false;
+    if (!u || (typeof player !== "undefined" && u === player)) return false;
     const fd = u.evolved && typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[u.evolved] : null, slow = !points && u.slowed > 0 && u.slowFactor >= 0 && u.slowFactor < 1 ? u.slowFactor : 1;
     return (u.baseMoveSpeed || u.moveSpeed || 0) * (u.paceMult > 0 ? u.paceMult : 1) * (fd && fd.pace > 0 ? fd.pace : 1) * slow >= CARD_BATTLE.speedFast;
 }
@@ -527,7 +490,7 @@ function cardBattleSpeedTier(u) {
     if (typeof player !== "undefined" && u === player) return "NORMAL";
     const fd = u.evolved && typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[u.evolved] : null;
     const s = (u.baseMoveSpeed || u.moveSpeed || 0) * (u.paceMult > 0 ? u.paceMult : 1) * (fd && fd.pace > 0 ? fd.pace : 1);
-    return s >= CARD_BATTLE.speedFast && !u.isClone ? "FAST" : s >= CARD_BATTLE.tiles[1][0] ? "NORMAL" : "SLOW";
+    return s >= CARD_BATTLE.speedFast ? "FAST" : s >= CARD_BATTLE.tiles[1][0] ? "NORMAL" : "SLOW";
 }
 // THE BATTLE LOG (the owner, 2026-12-06: "some sort of battle log [...] somewhere that is viewable"; of the drafts, "A · Right, under END TURN", then "that battle log is in the way of a lot of
 // stuff, and it doesn't have a bottom [...] buttons on the bottom to hide it"; design/battle/battle-log-a2.png): under END TURN, the last CB_LOG.show things that happened, see-through, and a bar at its
@@ -560,7 +523,7 @@ function cardBattleLogShow(how) {   // "hide", "show", "full", "close"
 function cardBattleLogHit(target, source, dmg) {   // (js/helpers.js applyDamage: every hit in a battle, on an enemy or on one of yours)
     if (!cardBattleActive() || !(dmg > 0) || !target || !source) return;
     const onFoe = _cb.foes.indexOf(target) >= 0; if (!onFoe && !_cbMine(target)) return;
-    const src = typeof predatorSource === "function" ? predatorSource(source) || source : source, L = _cb.log || (_cb.log = []), last = L[L.length - 1];
+    const src = hitSource(source), L = _cb.log || (_cb.log = []), last = L[L.length - 1];
     const e = last && last.kind === "hit" && last.src === src && last.tgt === target && _cbF() - last.at < CB_LOG.merge ? last : _cbLogAdd("", "hit", { src, tgt: target, dmg: 0, bad: !onFoe });
     e.dmg += dmg; e.at = _cbF(); e.text = _cbLogName(src) + " → " + _cbLogName(target) + " −" + Math.max(1, Math.round(e.dmg)) + (target.health <= 0 ? " · DOWN" : ""); _cbRefresh();
 }
@@ -616,7 +579,6 @@ function _cbReach(u, t, kind, id) {
     if (kind === "smash") return edge;   // (the Gunslinger's SMASH, §2.69: close up, the squares next to it)
     if (kind === "move" && id && typeof techSecondReach === "function" && techSecondReach(id) !== undefined) return techSecondReach(id);   // (a Technician's new Secondary: js/techsecond.js)
     if (kind === "move" && id && typeof moveReach === "function") return moveReach(id);
-    if (u.isClone || (_cb.foes.indexOf(u) >= 0 && !u.isRival)) return Math.max(edge, u.biteReach || (typeof COMBAT !== "undefined" ? COMBAT.bite.reach : 1.5));   // (a bite: a boss's reaches from her body)
     const sp = typeof equipSpecial === "function" ? equipSpecial(u) : null; if (sp && sp.attack && sp.attack.reach > 0) return sp.attack.reach;   // (a card attack set: js/cards.js cardAttackTry)
     if (u.role === "sniper") return kind === "basic" || kind === "chance" ? CARD_BATTLE.mageReach : Infinity;   // (a Mage's basic shot: 3 tiles, the owner, 2026-12-11; its other attacks as before; a robot's form too: a follower's reach, js/circuit.js)
     return edge;
@@ -732,8 +694,7 @@ function _cbStepPath(f, x, y) { const R = _cbReachable(f), k = cardHexKey(x, y);
 // THE FRONT LINE (§2.40; the owner, 2026-11-17: "make it to where the predators typically attack who's in front of them, unless they have some sort of ranged attack or pounce attack that allows
 // them to move ... a few spaces over for their attack ... I guess certain types can do those range attacks, and we'll keep it that way. But I want to make it to where we can have tanks in the game.
 // We can have characters absorb damage in front lines"): of yours (`list`), the one a creature reaches first over the floor (every taken square stands in its way, its own side's too), so the
-// one in front of it; of those, the nearest, and the one straight ahead of it first. One it can bite from its square is reached at once. A special that reaches from where it stands (the
-// striker's LEAP STRIKE, its own pick) is its own (_cbSpecialNow). Null when the list is empty.
+// one in front of it; of those, the nearest, and the one straight ahead of it first. One it can bite from its square is reached at once. Null when the list is empty.
 const _CB_TIE = 1e-6;   // (two distances this close are a tie)
 // the floor's steps from `a`'s square to every square it can walk to (_cbGrid: never through a taken square); null without the floor
 function _cbDistFrom(a) {
@@ -771,7 +732,7 @@ function _cbFront(a, list) {
 //   hurt it most (_cbGrudge), if it can reach it (a way over the floor, your squad standing in the way); the next most, else; none, whoever is in front (§2.40). Its special keeps its own pick.
 //   THE TANK: a follower whose PLAY STYLE is TANK (js/commandcenter.js) no longer draws them; no play style changes damage (the owner: "Don't change the damage numbers on any of the roles"). A
 //   technician's one hit on a creature can top that creature's tally where a Brawler's blows spread over many: that is the player's to play. RUN's last hits pick as before.
-function _cbTank(f) { return !!f && !f.isClone && f.playStyle === "tank"; }
+function _cbTank(f) { return !!f && f.playStyle === "tank"; }
 // BLOCK (§2.83; the owner, 2026-11-27: "a block action alongside their attacks and their moves move option, and the block option would put them in a withdrawal state, and they can't [...] move,
 // but they would take half damage until next turn"; asked: "Always ready"): every follower's card, beside MOVE. Played, its turn is over; it stays on its square (a push or pull does not move it)
 // and every blow on it does half (js/npc.js followerBlockCut, asked by js/helpers.js applyDamage; not on top of SHELL GUARD's half) until its next turn begins (_cbYourTurn). The battle over, it ends.
@@ -785,7 +746,7 @@ CARD_BATTLE.foeBlock = { on: true, chance: { tank: 0.35, striker: 0.15, scout: 0
 function _cbFoeBlockP(a) { const B = CARD_BATTLE.foeBlock; if (!B.on || !a) return 0; return (B.chance[a.className] !== undefined ? B.chance[a.className] : B.other) - (typeof cubeFoeRollCut === "function" ? cubeFoeRollCut(a) : 0); }   // (its odds now: HOUSE EDGE, the Gambler's option, cuts them this round, js/cubeoptions.js)
 function _cbFoeBlocks(a) { const p = _cbFoeBlockP(a); return p > 0 && _cbRnd() < p; }
 function _cbFoeBlockClear() { for (const a of _cb.foes || []) if (a) a._cbBlock = false; }
-function _cbBlockClear(round) { if (typeof followers === "undefined" || !followers) return; for (const f of followers) if (f) { const braced = !!round && f._cbBraceUntil > _cb.round; if (f._cbBlock && !braced) f._cbBlock = false; if (!braced) f._cbBraceUntil = 0; f._cbBast = false; f._cbBastN = 0; f._cbTeamShield = false; f._cbIntercept = 0; f._cbHalf = 0; f._cbSmoke = false; f._cbFirm = false; f._cbPerfect = false; f._cbBrand = false; f._cbCounter = false; f._cbCover = false; f._cbExtra = 0; f._cbFree2 = 0; f._cbStunLost = false; if (!f._cbModHold) f._cbMod = null; } const c = typeof partyClone === "function" ? partyClone() : null; if (c) { c._cbBlock = false; c._cbTeamShield = false; } }   // (a tactic attack card placed and not yet struck with stays, step 5; a second action point and DOUBLE TIME's free second order end with the round)
+function _cbBlockClear(round) { if (typeof followers === "undefined" || !followers) return; for (const f of followers) if (f) { const braced = !!round && f._cbBraceUntil > _cb.round; if (f._cbBlock && !braced) f._cbBlock = false; if (!braced) f._cbBraceUntil = 0; f._cbBast = false; f._cbBastN = 0; f._cbTeamShield = false; f._cbIntercept = 0; f._cbHalf = 0; f._cbSmoke = false; f._cbFirm = false; f._cbPerfect = false; f._cbBrand = false; f._cbCounter = false; f._cbCover = false; f._cbExtra = 0; f._cbFree2 = 0; f._cbStunLost = false; if (!f._cbModHold) f._cbMod = null; } }   // (a tactic attack card placed and not yet struck with stays, step 5; a second action point and DOUBLE TIME's free second order end with the round)
 // is `a` one of yours in the card battle that is on (the battle plays its turns: the real-time tactics, js/npc.js followerTactic, leave it alone)?
 function cardBattleSquadHeld(a) { return cardBattleActive() && _cbMine(a); }
 // DRAWN (§2.48: the owner kept SWEET SCENT's, SHELL GUARD's and ROTTEN DECOY's draws as their cards' own): a creature a card of yours drew (`_scentBy`, for the draw's time in turns, §2.52) goes
@@ -818,7 +779,7 @@ function _cbStatusTurn(ended) {
 // only that card's shape's); its creatures touch only you, your squad and a ROTTEN DECOY. Anything else, as ever (the world goes on, §2.28).
 function cardBattleTouches(src, a) {
     if (_cb.phase !== "on" || !src || !a) return true;
-    const who = typeof predatorSource === "function" ? predatorSource(src) : src;
+    const who = hitSource(src);
     if (_cbMine(who)) { if (_cb.foes.indexOf(a) < 0) return false; const T = _cb.turn; return !(T && T.who === "act" && T.shape && T.f === who && !T.shape.maskSet.has(a)); }
     if (_cb.foes.indexOf(who) >= 0) return _cbMine(a) || !!a.isDecoy;
     return !(_cb.foes.indexOf(a) >= 0 || _cbMine(a));   // (the world's, a sentry's shot: none on a fighter of the battle; outside it, as ever)
@@ -826,7 +787,7 @@ function cardBattleTouches(src, a) {
 // js/helpers.js applyDamage: a blow of yours (or of a shot or a field of yours) on a creature outside the battle, while one is on, does not land (§2.52: an Ultimate's splash reached them)
 function cardBattleOutside(t, src) {
     if (_cb.phase !== "on" || !t || !src || _cb.foes.indexOf(t) >= 0 || !(typeof isEnemyUnit === "function" ? isEnemyUnit(t) : t.team === "red")) return false;
-    const s = src.by && !src.isFollower ? src.by : src; return _cbMine(typeof predatorSource === "function" ? predatorSource(s) : s);
+    const s = src.by && !src.isFollower ? src.by : src; return _cbMine(hitSource(s));
 }
 // js/combat.js and js/abilities.js, the statuses' own functions: on a card's turn, none on a creature of the battle off its shape (whatever puts it there: only that follower is acting)
 function cardBattleStatusOk(t, push) {
@@ -865,9 +826,9 @@ function cardBattleSpreadAmt(f) {
 // js/helpers.js applyDamage: a follower's basic hit is noted (its number and stat); in a spread Secondary's turn its first blow on each enemy of the battle is the spread's, any other on it none
 function cardBattleSpread(target, amount, source, hit) {
     if (_cb.spreadBlow) return null;
-    if (hit && hit.which === "main" && source && source.isFollower === true && !source.isClone) { source._cbBasicRaw = amount; source._cbBasicHit = hit; if (typeof techSecondBasic === "function") techSecondBasic(source, target); }   // (the Manta Ray's: 1 electric energy, js/techsecond.js)
+    if (hit && hit.which === "main" && source && source.isFollower === true) { source._cbBasicRaw = amount; source._cbBasicHit = hit; if (typeof techSecondBasic === "function") techSecondBasic(source, target); }   // (the Manta Ray's: 1 electric energy, js/techsecond.js)
     const T = _cbSpreadT(); if (!T || !target || !source || _cb.foes.indexOf(target) < 0) return null;
-    const who = typeof predatorSource === "function" ? predatorSource(source.by || source) : (source.by || source); if (who !== T.f) return null;
+    const who = hitSource(source.by || source); if (who !== T.f) return null;
     if (T.spread.has(target)) return _CB_SPREAD_SKIP;
     T.spread.add(target); return cardBattleSpreadAmt(T.f);
 }
@@ -890,7 +851,7 @@ function _cbLure(a, live) {
 // a blow landed on `target` by `source`, `dmg` of its health (js/helpers.js applyDamage, after every cut): in a battle, a creature of it hurt by one of yours remembers how much
 function cardBattleHurt(target, source, dmg) {
     if (!cardBattleActive() || !(dmg > 0) || _cb.foes.indexOf(target) < 0) return;
-    const src = typeof predatorSource === "function" ? predatorSource(source) : source; if (!_cbMine(src)) return;
+    const src = hitSource(source); if (!_cbMine(src)) return;
     let m = _cb.grudge.get(target); if (!m) { m = new Map(); _cb.grudge.set(target, m); } m.set(src, (m.get(src) || 0) + dmg);
 }
 // the one of yours (`live`) that has hurt `a` most and that it can reach, or null (none has, or it can reach none of them)
@@ -974,11 +935,6 @@ function _cbPushes() {
             const T = _cb.turn; if (T && (T.f === t || T.a === t) && T.anc) T.anc = [nx, ny];   // (in its own turn, a biter thrown off a jelly shield: held by its new square from now)
         }
     }
-}
-// a creature's special, ready, that would go off from where it stands (the striker's LEAP STRIKE at range; not a call for backup or an escape leap, which hit nobody): its turn is that, not a walk
-function _cbSpecialNow(a) {
-    if (!a || a.abilityPhase !== "ready" || !a.abilityDef || a.abilityKey === "BACKUP_CALL" || a.abilityKey === "LEAP") return false;
-    try { return typeof _abShouldFire === "function" && !!_abShouldFire(a, a.abilityDef); } catch (e) { return false; }
 }
 // is `a` doing its card on its turn, from its square? (js/npc.js: a Mage then shoots from there, near or far, and never backs off or walks in)
 function cardBattleStands(a) { const T = _cb.turn; return !!T && !!a && _cb.phase === "on" && !!_cb.lay && T.who === "act" && T.f === a && !T.walk; }
@@ -1377,7 +1333,7 @@ function _cbRole(f) { const d = f && f.evolved && typeof evolvedDef === "functio
 function cardBattleFlask(f, t) {
     if (!t || !t.isHazardTarget || t.dead || !t.solid || t.solid.kind !== "hazard_explosive" || !cardBattleActive() || !_cb.lay) return false;
     if (_cb.lay.room && typeof facilityRoomIdAt === "function" && facilityRoomIdAt(t.x, t.y) !== _cb.lay.room) return false;
-    return !!f && !(typeof player !== "undefined" && f === player) && !f.isClone && _cbRole(f) === "sniper" && _cbSquad().indexOf(f) >= 0;
+    return !!f && !(typeof player !== "undefined" && f === player) && _cbRole(f) === "sniper" && _cbSquad().indexOf(f) >= 0;
 }
 // the explosive flasks of the battle's room, as targets (the auras, the tests)
 function cardBattleFlasks() {
@@ -1595,8 +1551,7 @@ function _cbNextFoe() {
             _cbLose(T, "BLOCKS"); return; }
         // MOVE NOW, ATTACK LATER (§2.39): it bites the one in front if it can from its square, or its special goes off from there; else its turn is a walk towards that one
         if (!T.run && _cb.lay && !_cbCanHit(a, prey, "basic")) {
-            if (!glitch && _cbSpecialNow(a)) T.sp = true;
-            else { const walk = _cbWalkPath(a, prey, "basic"); if (!walk) { if (glitch) { _cbLose(T, "GLITCHED"); return; } if (typeof techSecondWallBite === "function" && techSecondWallBite(a)) { _cbLose(T, "STRIKES THE WALL"); return; } if (a._tsRoot) { _cbLose(T, "ROOTED"); return; } continue; } T.walk = walk; _cbLogAdd(_cbLogName(a) + " \u00b7 MOVES", "foe"); }   // (GLACIER WALL, TAPROOT: js/techsecond.js)
+            { const walk = _cbWalkPath(a, prey, "basic"); if (!walk) { if (glitch) { _cbLose(T, "GLITCHED"); return; } if (typeof techSecondWallBite === "function" && techSecondWallBite(a)) { _cbLose(T, "STRIKES THE WALL"); return; } if (a._tsRoot) { _cbLose(T, "ROOTED"); return; } continue; } T.walk = walk; _cbLogAdd(_cbLogName(a) + " \u00b7 MOVES", "foe"); }   // (GLACIER WALL, TAPROOT: js/techsecond.js)
         } else if (glitch) { _cbLose(T, "GLITCHED"); return; }
         if (!T.walk) a._cbAtkRound = _cb.round;   // (SPEED: it attacks this turn: a FAST one's second go will not attack again)
         if (T.speed && !T.walk && !T.sp && _cbMovedSince(prey) && !(_cbRnd() < CARD_BATTLE.speedHit)) { _cb.miss = { by: a, t: prey, said: false }; T.miss = true; }   // (A MOVED TARGET: its bite at one that left its hex since the play-out began, still in reach: 75%)
@@ -1685,7 +1640,7 @@ function _cbTurnTick() {
         if (T.lost) { if (f0 - T.lost >= C.beat * 2) _cbNextFoe(); return; }   // (its turn lost to a status: the banner says so a moment, §2.52)
         if (T.walk) { if (_cbWalkTick(T, a)) _cbNextFoe(); return; }
         if (a && !T.run && _cb.lay) _cbTether(T, a);
-        if (T.sp && a) { const busy = a.abilityPhase === "winding" || a.abilityPhase === "active"; if (busy) T.spOn = true; else if (!T.spEnd && (T.spOn || f0 - T.t0 > 30)) T.spEnd = f0; }   // (a turn for its special: over once it has gone off and missed)
+        // (a turn for a creature's special, T.sp: gone with the creatures on 2026-12-11)   // (a turn for its special: over once it has gone off and missed)
         if (!a || !_cbFoeOk(a) || (T.hit && f0 - T.hit >= C.beat) || f0 - T.t0 >= C.foeMax || (T.spEnd && !T.hit && f0 - T.spEnd >= C.beat)) { if (a && !T.run) _cbResquare(a); _cbNextFoe(); }
     }
 }
@@ -2290,7 +2245,7 @@ function cardBattleSpeedRound() { return _cbSpeedOn(); }
 function cardBattleSpeedOf(u) { if (!u) return 0; const fd = u.evolved && typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[u.evolved] : null; return (u.baseMoveSpeed || u.moveSpeed || 0) * (u.paceMult > 0 ? u.paceMult : 1) * (fd && fd.pace > 0 ? fd.pace : 1); }   // (its lasting pace: cardBattleSpeedTier's)
 function cardBattleSpeedOrder() { return _cb.sqAll.map(s => ({ n: s.n, u: s.u, side: s.side, now: s === _cb.slot, done: !!s.done, word: s.word || null })); }   // (the round's order, shown only while it plays out)
 function _cbSpeedClear() { _cb.foePlan = new Map(); _cb.sq = []; _cb.sqAll = []; _cb.slot = null; _cb.sq0 = null; _cb.miss = null; _cb.ticked = new Set(); }
-function _cbFoePreyOk(a, t) { return !!t && !t.dead && !(t.health <= 0) && (typeof predatorPreyOk !== "function" || predatorPreyOk(a, t)) && (typeof circuitFoePrey !== "function" || circuitFoePrey(a, t)) && _cbSmokeOk(a, t); }
+function _cbFoePreyOk(a, t) { return !!t && !t.dead && !(t.health <= 0) && (typeof circuitFoePrey !== "function" || circuitFoePrey(a, t)) && _cbSmokeOk(a, t); }
 function _cbFoePlan() {   // THE PLAN: each enemy's, unseen
     _cb.foePlan = new Map(); const ours = _cbSquad(); if (typeof player !== "undefined" && player && !player.dead && !(typeof hudSlim === "function" && hudSlim())) ours.push(player);
     for (const a of _cb.foes) { if (!_cbFoeOk(a) || a.showcaseDummy) continue;
@@ -2301,7 +2256,7 @@ function _cbMovedSince(t) { const M = _cb.sq0; if (!M || !t || !M.has(t)) return
 // a blow on `t` from the one that missed it (js/helpers.js applyDamage, after BLIND's): it lands nothing; MISS said once
 function cardBattleMissed(t, source) {
     const M = _cb.miss; if (!M || _cb.phase !== "on" || !t || M.t !== t || !source) return false;
-    const s = source.by && !source.isFollower ? source.by : source, who = typeof predatorSource === "function" ? predatorSource(s) : s; if (who !== M.by) return false;
+    const s = source.by && !source.isFollower ? source.by : source, who = hitSource(s); if (who !== M.by) return false;
     _cbMissSay(); return true;
 }
 function _cbMissSay() {
@@ -2623,7 +2578,7 @@ function _cbRally(f, C) {   // RALLY: its nearest allies of the squad mended (al
     for (const g of near) { if (typeof healUnit === "function") healUnit(g, g.maxHealth * C.rally, f); if (typeof elementEffects !== "undefined") elementEffects.push({ type: "ring", x: g.x, y: g.y, radius: 0.7, color: "#7dff9a", life: 30 }); }
     return near.length;
 }
-function _cbChanceIds(f) { if (!CARD_BATTLE.chance || !f || f.isClone) return []; const r = _cbRole(f); return Object.keys(CARD_CHANCE).filter(id => CARD_CHANCE[id].role === r && !CARD_CHANCE[id].tc); }   // (a card of THE DECK alone, `tc`, is never dealt the old way)
+function _cbChanceIds(f) { if (!CARD_BATTLE.chance || !f) return []; const r = _cbRole(f); return Object.keys(CARD_CHANCE).filter(id => CARD_CHANCE[id].role === r && !CARD_CHANCE[id].tc); }   // (a card of THE DECK alone, `tc`, is never dealt the old way)
 function _cbChanceCard(f, id, acted) { const C = CARD_CHANCE[id]; return C ? { kind: "chance", id, tag: "TACTIC", name: C.name, fx: C.fx, ready: !acted, done: !!acted, turns: 0, col: _cbCol(f), chargeT: 0, recharge: 0 } : null; }
 // (js/helpers.js applyDamage asks these: a chance card's twist on its follower's blow, and a guard card's on the blow it takes)
 function cardBattleMod(source, target, hit) {
@@ -3208,7 +3163,7 @@ function _cbDragAlly(ev) {
     let best = null, bd = 1.2; if (typeof screenToWorld === "function") { const w = screenToWorld(p[0], p[1]); if (w) for (const a of mine) { const d = Math.hypot(a.x - (w.x !== undefined ? w.x : w[0]), a.y - (w.y !== undefined ? w.y : w[1])); if (d < bd) { bd = d; best = a; } } }
     return best;
 }
-function _cbCol(f) { const e = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === f.element) : null; return f.isClone && typeof PARTY_CLONE_COL !== "undefined" ? PARTY_CLONE_COL : e ? e.color : "#19e6c1"; }
+function _cbCol(f) { const e = typeof ELEMENTS !== "undefined" ? ELEMENTS.find(x => x.id === f.element) : null; return e ? e.color : "#19e6c1"; }
 const _cbEsc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 // A FOLLOWER'S CARDS IN A ROW: its BLOCK and MOVE cards share one slot, stacked, each half as tall, their words left out (§2.83: the agent's, so a follower's attack cards keep their size with
 // a sixth card; what each does is said as it is dragged, cardBattlePreview)
@@ -3481,4 +3436,4 @@ function _cbYouThumb(cv, col) {
     g.fillStyle = "#3dffb0"; g.fillRect(w * 0.28, h * 0.42, w * 0.16, h * 0.07); g.fillRect(w * 0.56, h * 0.42, w * 0.16, h * 0.07);   // (its two eyes)
     g.fillStyle = col || "#ffb347"; g.fillRect(w * 0.4, h * 0.78, w * 0.2, h * 0.08);   // (its neck)
 }
-function cardBattleReset() { _cbSpeedClear(); _cb.res = null; _cb.fights = (_cb.fights || 0) + 1; _cb.conduitPick = null; _cbBlockClear(); _cbFocusClear(); _cbFoeBlockClear(); if (_cb.decks) _cb.decks.clear(); _cb.intro = null; _cb.antStart = false; _cbAnts.n = 0; _cbAnts.at = -1e9; _cbAnts.place = null; _cb.youActed = false; _cb.shooting = false; _cb.serums = []; _cb.snap = false; if (typeof cardShapeStays === "function") cardShapeStays("end"); if (typeof cardUltEnd === "function") cardUltEnd(); _cbActEnd(); _cb.turn = null; _cb.pushQ = []; _cb.grudge = new Map(); _cb.cd.clear(); _cb.round = 0; if (_cb.acted) _cb.acted.clear(); if (_cb.charge) _cb.charge.clear(); _cb.slots = new Map(); _cb.lay = null; _cb.squad = null; _cb.out = new Set(); _cb.phase = "off"; _cb.foes = []; _cb.k = 0; _cb.black = 0; _cb.target = null; _cbDom(); }
+function cardBattleReset() { _cbSpeedClear(); _cb.res = null; _cb.fights = (_cb.fights || 0) + 1; _cb.conduitPick = null; _cbBlockClear(); _cbFocusClear(); _cbFoeBlockClear(); if (_cb.decks) _cb.decks.clear(); _cb.intro = null; _cb.youActed = false; _cb.shooting = false; _cb.serums = []; _cb.snap = false; if (typeof cardShapeStays === "function") cardShapeStays("end"); if (typeof cardUltEnd === "function") cardUltEnd(); _cbActEnd(); _cb.turn = null; _cb.pushQ = []; _cb.grudge = new Map(); _cb.cd.clear(); _cb.round = 0; if (_cb.acted) _cb.acted.clear(); if (_cb.charge) _cb.charge.clear(); _cb.slots = new Map(); _cb.lay = null; _cb.squad = null; _cb.out = new Set(); _cb.phase = "off"; _cb.foes = []; _cb.k = 0; _cb.black = 0; _cb.target = null; _cbDom(); }

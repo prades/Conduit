@@ -49,7 +49,7 @@ function fluxKept() {
     for (const l of (F.ledges || [])) for (const q of [l.at, l.to]) put(q[0], q[1], "NOT ON THE LEDGE");
     for (const r of (F.rubble || [])) if (r.work) put(r.work[0], r.work[1], "NOT ON THE RUBBLE'S WORK SPOT");
     for (const it of ((_fp && _fp.items) || [])) if (it.fp === "pickup" && !it.taken) put(it.x, it.y, "NOT ON AN ITEM");
-    if (typeof cloneBodies !== "undefined") for (const b of cloneBodies) if (b) put(b.x, b.y, "NOT ON A BODY OR A CAPSULE");
+    if (typeof fallenBodies !== "undefined") for (const b of fallenBodies) if (b) put(b.x, b.y, "NOT ON A BODY OR A CAPSULE");
     if (typeof crystal !== "undefined" && crystal) for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) put(crystal.x + dx, crystal.y + dy, "NOT ON THE CRYSTAL");
     return out;
 }

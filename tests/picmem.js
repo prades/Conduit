@@ -7,6 +7,7 @@
 const fs = require('fs'), path = require('path'), os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
 function group(n) { console.log('\n' + n); }
@@ -23,13 +24,13 @@ function findChromium() {
     return null;
 }
 // THE REAL PAGE: the arena (the busiest room: the truck and the tanks, cut into slices, in a dim light), then every room
-const SCRIPT = `<script>window.__errs = []; window.addEventListener('error', function(e){ window.__errs.push(String(e.message)); });
+const SCRIPT = `<script>${FOE}</script><script>window.__errs = []; window.addEventListener('error', function(e){ window.__errs.push(String(e.message)); });
 window.addEventListener('load', function(){ setTimeout(function(){
   var out = {};
   try {
     facilityPlayStart(); facilityBlackoutSet(false); gameState.running = true; _fp.tut.script.step = TUT_STEPS.length; _fp.tut.script.doneAt = 3; if (typeof dialogueClear === 'function') dialogueClear();
-    actors = actors.filter(function(a){ return !(a instanceof Predator); }); _bossTestEntry = function(){}; bossReset(); battleViewReset();
-    var go = function(id){ actors = actors.filter(function(a){ return !(a instanceof Predator); }); var R = _fp.F.byId.get(id), c = _fpNearestCell((R.bb[0] + R.bb[2]) / 2, (R.bb[1] + R.bb[3]) / 2); if (!c) { for (var kv of _fp.cellsP) { var rr = facilityRoomAt(kv[1][0], kv[1][1], _fp.F); if (rr && rr.id === id) { c = kv[1]; break; } } } if (!c) return false; /* (a room with no floor as found: THE UNDERGROUND's water at HIGH) */ player.x = player.targetX = player.visualX = c[0]; player.y = player.targetY = player.visualY = c[1]; player.fpPath = null; };
+    actors = actors.filter(function(a){ return !(!!a && !!a.isRival); }); battleViewReset();
+    var go = function(id){ actors = actors.filter(function(a){ return !(!!a && !!a.isRival); }); var R = _fp.F.byId.get(id), c = _fpNearestCell((R.bb[0] + R.bb[2]) / 2, (R.bb[1] + R.bb[3]) / 2); if (!c) { for (var kv of _fp.cellsP) { var rr = facilityRoomAt(kv[1][0], kv[1][1], _fp.F); if (rr && rr.id === id) { c = kv[1]; break; } } } if (!c) return false; /* (a room with no floor as found: THE UNDERGROUND's water at HIGH) */ player.x = player.targetX = player.visualX = c[0]; player.y = player.targetY = player.visualY = c[1]; player.fpPath = null; };
     var px = function(c){ return c ? c.width * c.height : 0; };
     var floorSum = function(){ var s = 0; _fp.spr.forEach(function(c){ s += px(c); }); return s; };
     var propSum = function(){ var s = 0; _psHeld.all.forEach(function(h){ s += px(h.cv); if (h.dim) for (var b in h.dim) s += px(h.dim[b]); }); return s; };

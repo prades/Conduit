@@ -11,10 +11,9 @@
 const FP_ROOM_TAG = {
     crystal_chamber: "Crystal Chamber", teleport_room_1: "Teleport Room 1", front_lobby: "Server Room", security_room: "Security Room", show_room: "Warehouse", lab_hallway: "Main Hallway",
     experiment_lab: "Experiment Lab", lounge: "The Lounge", lab_passage: "Lab Passage", teleport_stair_room: "Stair Room", teleport_room_2: "Teleport Room 2", observation_deck: "Observation Deck", armory: "Armory",
-    catwalks: "Catwalks", catwalk_spur: "Catwalk Spur", arena: "Arena", nest_area: "Ant Nest", cold_storage: "Cold Storage", cold_tunnel: "Ice Tunnel", cold_annex: "Cold Storage", sewers: "Sewers",
+    catwalks: "Catwalks", catwalk_spur: "Catwalk Spur", arena: "Arena", cold_storage: "Cold Storage", cold_tunnel: "Ice Tunnel", cold_annex: "Cold Storage", sewers: "Sewers",
     subway_platform: "Subway Platform", subway_tracks: "Subway Tracks",   // (the subway off the Sewers, build 2026-11-15c: docs/FACILITY.md; the names provisional)
 };
-if (typeof FP_NEST_TAGS !== "undefined") for (const id in FP_NEST_TAGS) if (!FP_ROOM_TAG[id]) FP_ROOM_TAG[id] = FP_NEST_TAGS[id];   // (the Nest grown out, build 2026-11-12a: its tunnels read Ant Nest, its caves their names)
 
 const FP_NET_STATES = {
     offline: { label: "OFFLINE", col: "#6a7aa0" },

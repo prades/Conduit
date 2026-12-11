@@ -30,9 +30,9 @@ function partyRoomOf(f) {
 // of your squad so like if you take the nest, you can just have followers down there roaming even though they'll die typically if they're not strong enough"; then "The whole Nest is one", "2, like most rooms"): each domain
 // and the Ant Nest is one place, its rooms together. A follower posted there holds all of it: it roams every room of it (partyPickStop) and fights what it meets in any (js/npc.js), and the place's count and cap are
 // one (two). The electrical domain was one till it was deleted (2026-12-11); the volcanic layer and the crystalline area will be one each when they are built.
-const PARTY_PLACES = [{ id: "nest", name: "Ant Nest", match: /^nest_/ }, { id: "subway", name: "Subway", match: /^subway_/ }, { id: "underground", name: "The Underground", match: /^sd_/ }];   /* (THE UNDERGROUND, the sewer dungeon's fifty pieces, one place: docs/SEWER-DUNGEON.md, 2026-12-07) */   // (the subway's platform and track bed one place, as the electrical domain's two rooms: build 2026-11-15c)
+const PARTY_PLACES = [{ id: "subway", name: "Subway", match: /^subway_/ }, { id: "underground", name: "The Underground", match: /^sd_/ }];   /* (THE UNDERGROUND, the sewer dungeon's fifty pieces, one place: docs/SEWER-DUNGEON.md, 2026-12-07) */   // (the subway's platform and track bed one place, as the electrical domain's two rooms: build 2026-11-15c)
 function partyPlaceDef(id) { for (const p of PARTY_PLACES) if (p.id === id) return p; return null; }
-// the place a room belongs to: its domain's or the Nest's, else the room itself
+// the place a room belongs to: its place's (the subway's, the Underground's), else the room itself (the Ant Nest, one place till it was removed 2026-12-11, is no place now)
 function partyPlaceOf(room) { if (!room) return room; for (const p of PARTY_PLACES) if (p.match.test(room)) return p.id; return room; }
 function partyRoomName(id) { const pl = partyPlaceDef(id); if (pl) return pl.name; return typeof facilityRoomName === "function" ? facilityRoomName(id) : String(id || "").replace(/_/g, " "); }
 // the floor cells of a room, or of a place (all its rooms'), (the planning copy's: clear of the walls), made once
@@ -118,22 +118,14 @@ function partyExileTap(list) {
 }
 
 // ── who is in the squad ──
-function partyIsMember(f) { return !!f && !f.dead && f.isFollower === true && !f.isClone && f.team === "green" && !f.post && !f.returningToCrystal; }
+function partyIsMember(f) { return !!f && !f.dead && f.isFollower === true && f.team === "green" && !f.post && !f.returningToCrystal; }
 function partyMembers() { return typeof followers === "undefined" ? [] : followers.filter(partyIsMember); }
-function partyPosted() { return typeof followers === "undefined" ? [] : followers.filter(f => f && !f.dead && f.isFollower === true && !f.isClone && f.team === "green" && !!f.post); }
+function partyPosted() { return typeof followers === "undefined" ? [] : followers.filter(f => f && !f.dead && f.isFollower === true && f.team === "green" && !!f.post); }
 // the followers holding a room, the one held last first (COME calls them back in that order)
 function partyHeld() { return partyPosted().sort((a, b) => (b.postAt || 0) - (a.postAt || 0)); }
 function partyFull(except) { return partyMembers().filter(m => m !== except).length >= PARTY.max; }
-// THE MUTATOR'S CLONE IN THE SQUAD. ASKED (2026-11-01): "The active clone needs to become a full member of the player's squad [...] Display the clone alongside other squad members [...] Allow the player to select the
-// clone individually [...] participate in squad-wide commands [...] Include the clone in attack selections and other applicable group actions." It is not a follower (no element, role, cards or room to hold) and it does
-// not take one of the three places: it stands with the squad as a card of its own after theirs (_partyCloneCard), a tap on it picks it alone, the orders reach it as they reach the squad (js/helpers.js getCommandPool:
-// RETREAT, HOLD, COME, ALL, the enemy card's ATTACK), it shares the squad's kill XP (js/levels.js awardKillXp) and comes through a doorway with it (js/facilityportals.js _pCarries). Its own life is the Mutator's
-// (js/mutator.js): grown at the Clone Bay, upgraded with DNA, it does not come back when it falls.
-const PARTY_CLONE_COL = "#c06bff";   // the Mutator's colour (js/classes.js)
-function partyClone() { if (!partyOn() || typeof mutatorClone !== "function") return null; const c = mutatorClone(); return c && !c.dead && c.team === "green" ? c : null; }
-// the squad and the clone, in card order (the cards, the counts the battle tool says)
-function partyUnits() { const c = partyClone(); return c ? partyOrdered().concat([c]) : partyOrdered(); }
-function partySquadHas(u) { return !!u && (partyIsMember(u) || u === partyClone()); }
+// (THE MUTATOR'S CLONE IN THE SQUAD, a card of its own after the three, went with the clones on 2026-12-11: the owner, "Bugs and clones are gone in this new game". The squad is the three.)
+function partySquadHas(u) { return partyIsMember(u); }
 function _partySay(text, col, big) { if (typeof floatingTexts !== "undefined" && typeof canvas !== "undefined") floatingTexts.push({ x: canvas.width / 2, y: canvas.height / 2 - 80, text, color: col || "#19e6c1", life: big ? 150 : 100, vy: -0.25, size: big ? 16 : 12 }); }   // (big: a refusal the player must not miss)
 
 // Every member has a slot (0 to max - 1) that it keeps while it is in the squad, so the three cards on the squad bar do not shuffle. A member that finds no free slot (the squad is full: it is new, or the squad was made over-full some other way)
@@ -162,7 +154,7 @@ function partyAdmit(f) { if (partyOn() && f) partySync(true); }
 // ── posts ──
 // `quiet`: no message (the caller says it)
 function partyPost(f, room, quiet) {
-    if (!f || f.dead || f.isClone || !f.isFollower) return false;
+    if (!f || f.dead || !f.isFollower) return false;
     room = partyPlaceOf(room || partyRoomOf(f)); if (!room) return false;   // (a room of the Nest or a domain: that place)
     f.post = room; f.postAt = typeof frame !== "undefined" ? frame : 0; f.stance = "hold"; f.job = null; f.attackOrder = null; f._patrol = null; f._nearestEnemy = null; f._enemyCacheFrame = 0; f.partySlot = undefined; f._fpPath = null;
     if (!quiet) _partySay("HOLDING · " + partyRoomName(room).toUpperCase(), "#8fe3ff");
@@ -170,7 +162,7 @@ function partyPost(f, room, quiet) {
 }
 // back to the squad, if it has room (it stays posted when it has none)
 function partyCall(f, quiet) {
-    if (!f || f.dead || f.isClone) return false;
+    if (!f || f.dead) return false;
     if (!f.post) return true;
     if (f.fell && !partyAtCrystal()) { if (!quiet) _partySay(_partyName(f) + " WAITS AT THE CRYSTAL · GO BACK FOR IT", "#ff8a6a", true); return false; }   // (fallen: only you, at the Crystal, take it back: build 2026-11-12o)
     if (partyFull(f)) { if (!quiet) _partySay("SQUAD FULL · " + PARTY.max + " OF " + PARTY.max, "#ff8a6a"); return false; }
@@ -186,7 +178,7 @@ function partyApplyStance(units, stance) {
     let n = 0; const rooms = new Set(), clones = [], posted = [], called = [], kept = [], full = [], waiting = [], nm = _partyName;
     for (const a of units) {
         if (!a || a.dead) continue;
-        if (a.isClone || !a.isFollower) { clones.push(a); continue; }
+        if (!a.isFollower) { clones.push(a); continue; }
         if (stance === "hold") { const room = partyRoomOf(a); if (!room) continue; if (room !== "arena" && !partyRoomFree(room, a)) { full.push(partyPlaceOf(room)); continue; } if (partyPlace(a, room, true)) { n++; rooms.add(a.post); posted.push(a); } }   // (a full room takes nobody else: the arena takes one more and moves its weakest out)
         else if (stance === "follow") {
             a.attackOrder = null; a._shieldHold = null; if (a.job && a.job.type === "move") a.job = null;   // (COME ends an attack order, and a core technician's hold behind its shield: js/techabilities.js)
@@ -433,14 +425,14 @@ function partySlotHealth(el, f) {
     const now = typeof battleBarHealth === "function" ? battleBarHealth(f) : (f.health || 0), hp = el._sbHpU || (el._sbHpU = el.querySelector(".sb-hp u")), hpn = el._sbHpN || (el._sbHpN = el.querySelector(".sb-hpn"));
     const frac = Math.max(0, Math.min(1, now / (f.maxHealth || 1))), w = Math.round(frac * 100) + "%", cls = frac > 0.5 ? "" : frac > 0.25 ? "mid" : "low";
     if (hp) { if (hp.style.width !== w) hp.style.width = w; if (hp.className !== cls) hp.className = cls; }
-    if (hpn) _sbSet(hpn, "textContent", Math.max(0, Math.round(now)) + "/" + Math.max(1, Math.round(f.maxHealth || 1)));
+    if (hpn) _sbSet(hpn, "textContent", (typeof _cbHpShown === "function" ? _cbHpShown(now) : Math.max(0, Math.round(now))) + "/" + Math.max(1, Math.round(f.maxHealth || 1)));   // (never 0 while alive: js/cardbattle.js _cbHpShown; the clone's card had it, and went with the clones on 2026-12-11)
 }
 function partyBarRender(force) {
     const root = partyBarEl(); if (!root) return;
     const on = partyOn(); if (root.classList) root.classList.toggle("on", on);
     if (typeof document !== "undefined" && document.body && document.body.classList) { document.body.classList.toggle("squad-bar", on); document.body.classList.toggle("corners", hudCorners()); }   // (a phone moves the battle tool up for the bar; a tablet or a desktop puts every group of the HUD in its corner: game.html)
     if (!on) { if (typeof partyFlyRender === "function") partyFlyRender(); return; }
-    const E = partyBarBuild(root); partySlotsUpdate(E); _partyCloneCard(E); E.joinable = true;
+    const E = partyBarBuild(root); partySlotsUpdate(E); E.joinable = true;
     _partyStripTab(E);
     if (typeof partyFlyRender === "function") partyFlyRender();
 }
@@ -449,43 +441,9 @@ function _partyStripTab(E) {
     const tucked = partyStripTucked(), b = typeof document !== "undefined" && document.body && document.body.classList ? document.body.classList : null;
     if (b && b.contains("squad-tucked") !== tucked) b.toggle("squad-tucked", tucked);
     const tab = E.tuck; if (!tab) return;
-    const n = E.slots.filter(el => el._unit || (el.classList && el.classList.contains && el.classList.contains("call"))).length + (E.clone ? 1 : 0), i = tab.querySelector("i"), c = tab.querySelector("b");
+    const n = E.slots.filter(el => el._unit || (el.classList && el.classList.contains && el.classList.contains("call"))).length, i = tab.querySelector("i"), c = tab.querySelector("b");
     if (i) _sbSet(i, "textContent", tucked ? "▸" : "◂"); if (c) _sbSet(c, "textContent", String(n));
     _sbSet(tab, "title", tucked ? "Slide the squad out" : "Slide the squad in"); if (tab.setAttribute) tab.setAttribute("aria-label", tucked ? "Slide the squad out (" + n + ")" : "Slide the squad in");
-}
-// THE CLONE'S CARD on the bar, after the squad's three: made while the Mutator's clone is alive and taken away when it is not (the bar's own three are always three). The same card as a member's (the picture, the
-// name, LV and how it is, its health with the numbers, its XP), in the Mutator's purple, its picture the creature itself; no ability chip and no REMOVE (it is not a follower: it is released at the Clone Bay).
-// A tap picks it alone (js/party.js partyBarClick, as for a member), its i is its INFO (the creature's index, js/unitinfo.js cloneInfo).
-function _partyCloneCard(E) {
-    const c = partyClone(), body = typeof document !== "undefined" && document.body ? document.body : null;
-    if (body && body.classList) body.classList.toggle("has-clone", !!c);   // (a phone makes room for it: game.html)
-    if (!c) { if (E.clone) { if (E.clone.parentNode) E.clone.parentNode.removeChild(E.clone); E.clone = null; } return; }
-    if (!E.clone || E.clone.parentNode !== E.root) {
-        const el = document.createElement("div"); el.className = "sb-slot sb-clone"; el.setAttribute("data-slot", "clone");
-        el.innerHTML = '<canvas class="sb-thumb" width="52" height="52"></canvas><span class="sb-txt"><b class="sb-name"></b><span class="sb-row"><i class="sb-sub"></i></span><span class="sb-hp"><u></u><i class="sb-hpl">HP</i><em class="sb-hpn"></em></span><span class="sb-xp"><u></u></span></span><button class="sb-info" aria-label="Info">i</button><span class="sb-ctag">CLONE</span><button class="sb-peek" type="button" aria-label="Equipment and strategy">EQUIPMENT / STRATEGY<i>\u25b2</i></button>';   // (its EQUIPMENT / STRATEGY face: partyPeekTap)
-        if (el.style && typeof el.style.setProperty === "function") el.style.setProperty("--c", PARTY_CLONE_COL);
-        if (E.joinable && el.classList) el.classList.add("sb-join");   // (it joins the strip as a member does)
-        E.root.appendChild(el); E.clone = el;
-    }
-    const el = E.clone, st = typeof unitStatus === "function" ? unitStatus(c) : null;
-    if (el._unit !== c) { el._unit = c; el._thumbKey = null; }
-    el.classList.toggle("sel", typeof selectedUnits !== "undefined" && selectedUnits.has(c));
-    el.classList.toggle("peek", _sbPeek === c);   // (picked and waiting: its card the button, as a member's)
-    const nm = el.querySelector(".sb-name"), sb = el.querySelector(".sb-sub"), hp = el.querySelector(".sb-hp u"), hpn = el.querySelector(".sb-hpn");
-    _sbSet(nm, "textContent", typeof unitTypeLabel === "function" ? unitTypeLabel(c) : "CLONE");
-    _sbSet(sb, "textContent", "LV " + (c.level || 1) + " · " + (st ? st.text : "FOLLOWING")); if (st && sb.style) sb.style.color = st.col;
-    const frac = Math.max(0, Math.min(1, (c.health || 0) / (c.maxHealth || 1))), w = Math.round(frac * 100) + "%", cls = frac > 0.5 ? "" : frac > 0.25 ? "mid" : "low";
-    if (hp && hp.style.width !== w) hp.style.width = w; if (hp && hp.className !== cls) hp.className = cls;
-    if (hpn) _sbSet(hpn, "textContent", (typeof _cbHpShown === "function" ? _cbHpShown(c.health) : Math.max(0, Math.round(c.health || 0))) + "/" + Math.max(1, Math.round(c.maxHealth || 1)));   // (never 0 while alive: js/cardbattle.js _cbHpShown, build 2026-11-17ge)
-    _partyXpBar(el, c);
-    const key = c.speciesName + "|" + c.className;
-    if (el._thumbKey !== key) { el._thumbKey = key; partyCloneThumb(el.querySelector(".sb-thumb"), c); }
-}
-// the clone's picture on a small canvas: the creature itself (js/clone.js drawCloneArt), not a coloured blob
-function partyCloneThumb(cv, c) {
-    const g = cv && cv.getContext ? cv.getContext("2d") : null; if (!g || !c) return;
-    g.clearRect(0, 0, cv.width, cv.height);
-    if (typeof drawCloneArt === "function") drawCloneArt(g, { key: c.speciesName + "_" + (c.className || "scout"), speciesName: c.speciesName, className: c.className || "scout", ready: true }, cv.width / 2, cv.height * 0.66, cv.width / 64);
 }
 // THE SQUAD BOX (the Command Center's roster, the facility): a tap on a card selects that follower (the side panel then offers REMOVE FROM SQUAD); the i is its INFO; an open slot lists the followers that could fill it (the roster's NOT IN SQUAD)
 // In the carousel (js/commandcenter.js ccCarousel) a tap on a member's card puts that member in view, and its ✕ REMOVE takes it out of the squad (it holds the room it is in); on a phone the card picks the follower, as it does on the bar.
@@ -517,7 +475,7 @@ function partyCrystalRoom() { return typeof crystal !== "undefined" && crystal ?
 function partyAtCrystal() { return typeof player !== "undefined" && !!player && partyRoomAt(player.x, player.y) === partyCrystalRoom(); }
 // the respawn queue's follower is in the world: it waits at the Crystal. False outside the facility (the squad takes it as before).
 function partyFallenBack(f, entry) {
-    if (!partyOn() || !f || f.isClone || !f.isFollower) return false;
+    if (!partyOn() || !f || !f.isFollower) return false;
     f.post = partyCrystalRoom(); f.postAt = typeof frame !== "undefined" ? frame : 0; f.stance = "hold"; f.partySlot = undefined; f.job = null; f._patrol = null; f._fpPath = null;
     f.fell = entry && entry.fell === "squad" ? "squad" : "held";
     const paid = entry && entry.paid > 0 ? Math.round(entry.paid * 100) : 0;
@@ -592,7 +550,7 @@ function _ppClick(ev) {
 // ── ADD, REMOVE, SWAP, DISBAND: the squad's buttons (the Command Center's side panel and its YOUR SQUAD window, js/commandcenter.js; the phone's roster and SQUAD petal, js/radialmenu.js) ──
 // ASKED: "when you click the creature on the roster, it should show on the side add to party or add to squad [...] And here you can disband them." A follower is in the squad or it holds a room: ADD calls the followers that hold a room back into the
 // squad while it has room, REMOVE posts them in the rooms they are in, SWAP does both at once (the card keeps its slot), DISBAND removes the whole squad. Each says what it did, and the bars follow at once.
-function _partyFollower(f) { return !!f && !f.dead && f.isFollower === true && !f.isClone && f.team === "green"; }
+function _partyFollower(f) { return !!f && !f.dead && f.isFollower === true && f.team === "green"; }
 // The followers a button has dealt with LEAVE THE SELECTION (REPORTED: "whenever I try to add a different follower to the squad, it ends up adding the same follower that was previously on the squad back": the one just removed stayed selected, the next tap
 // was added to it, and ADD 1 TO SQUAD took the first of the two). The panel moves on to whoever is tapped next, and the orders in the world go to the squad again, not to a follower that has just been taken out of it.
 function _partyDone(list) { if (typeof selectedUnits !== "undefined") for (const f of list) selectedUnits.delete(f); }

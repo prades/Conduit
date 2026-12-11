@@ -71,7 +71,7 @@ function dialogueOn() { return !!_dlgCur && !dialoguePaused(); }
 // a panel is open: the box is not drawn and the line waits (the website's background shows nothing either: js/attract.js)
 function dialoguePaused() {
     return !!((typeof classPickerOpen !== "undefined" && classPickerOpen) || (typeof invPanelOpen !== "undefined" && invPanelOpen) || (typeof settingsPanelOpen !== "undefined" && settingsPanelOpen)
-        || (typeof cloneMenuOpen !== "undefined" && cloneMenuOpen) || (typeof infoPanelOpen !== "undefined" && infoPanelOpen) || (typeof armoryPanelOpen !== "undefined" && armoryPanelOpen)
+        || (typeof infoPanelOpen !== "undefined" && infoPanelOpen) || (typeof armoryPanelOpen !== "undefined" && armoryPanelOpen)
         || (typeof cardsPanelOpen !== "undefined" && cardsPanelOpen) || (typeof ccOpenTab !== "undefined" && ccOpenTab) || (typeof questBoxOpen !== "undefined" && questBoxOpen)
         || (typeof attractOn === "function" && attractOn()));
 }

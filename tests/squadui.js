@@ -9,6 +9,7 @@ const path = require('path');
 const os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const { FOE } = require('./testfoe.js');
 process.on('unhandledRejection', () => {});
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
@@ -127,14 +128,14 @@ function measure(w, h) {
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}));
-    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context);
     const J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run('gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); facilityBlackoutSet(false); canvas.width = 1280; canvas.height = 860;');   // (the page boots the facility: the start returns early; only the tutorial's blackout is lifted)
     // fixtures: a clean squad of the given size in the Crystal Chamber, a floor cell in a named room
     run(`globalThis.__cell = (room, k) => { const cs = partyRoomCells(room); return cs[Math.floor(cs.length * (k === undefined ? 0.5 : k))]; };
-        globalThis.__fresh = (n) => { actors = actors.filter(a => !(a instanceof Predator) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); squadMode = 'all'; floatingTexts.length = 0; const c = __cell('crystal_chamber'); player.x = player.targetX = player.visualX = c[0]; player.y = player.targetY = player.visualY = c[1];
+        globalThis.__fresh = (n) => { actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); squadMode = 'all'; floatingTexts.length = 0; const c = __cell('crystal_chamber'); player.x = player.targetX = player.visualX = c[0]; player.y = player.targetY = player.visualY = c[1];
             for (let i = 0; i < n; i++) { spawnFollowerAtCrystal(['electric', 'core', 'fire', 'ice', 'toxic', 'flux'][i % 6]); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 1e9; f.health = f.maxHealth = 1e7; f.x = player.x + 0.5 + i * 0.2; f.y = player.y + 0.5; }
             partyTick(); return followers.slice(); };`);
 
@@ -194,7 +195,7 @@ function measure(w, h) {
         const phone = w <= 700;
         check(w + ': the roster has the squad at the top (three cards, "YOUR SQUAD · 3 / 3", above the filters, the same as the bar over the dock); its summary and filters say nothing of working; the squad\'s cards carry SQUAD, no roster-squad letter, no WORK', () => {
             same(r.start.members, 3, 'the squad'); same(r.start.posted, 3, 'followers holding rooms'); same(r.box.shown !== 'none', true, 'the box is not shown'); same(r.box.count, 'YOUR SQUAD · 3 / 3', 'the count'); same(r.box.names.join(), r.box.bar.join(), 'the box and the bar show different squads'); ok(r.box.names.every(n => n !== '-' && n.length > 4), 'names ' + r.box.names);
-            same(r.box.aboveFilters, true, 'the box is not over the filters'); ok(/^SQUAD 3\/3 · 3 POSTED · 6 UNITS$/.test(r.box.summary), 'summary ' + r.box.summary); ok(!/WORK/i.test(r.box.summary), 'the summary says WORKING'); ok(!r.box.filters.some(f => /WORK|FIGHT/.test(f)), 'filters ' + r.box.filters); ok(r.box.filters.includes('ALL') && r.box.filters.includes('CLONES'), 'the filters are gone ' + r.box.filters);
+            same(r.box.aboveFilters, true, 'the box is not over the filters'); ok(/^SQUAD 3\/3 · 3 POSTED · 6 UNITS$/.test(r.box.summary), 'summary ' + r.box.summary); ok(!/WORK/i.test(r.box.summary), 'the summary says WORKING'); ok(!r.box.filters.some(f => /WORK|FIGHT/.test(f)), 'filters ' + r.box.filters); ok(r.box.filters.includes('ALL') && !r.box.filters.includes('CLONES'), 'the filters are gone ' + r.box.filters);
             same(r.box.squadTags, 3, 'SQUAD tags'); same(r.box.workTags, 0, 'WORK tags'); same(r.box.sqTags, 0, 'roster-squad tags');
         });
         check(w + ': a tap on a card in the box selects that follower; the side panel says SQUAD · 3 OF 3 and offers REMOVE FROM SQUAD (no STANCE, no DUTY); REMOVE posts it: its card slot opens in the box and on the bar, the summary and the card follow, and the follower LEAVES THE SELECTION (nothing is selected after it)', () => {
