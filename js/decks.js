@@ -9,14 +9,16 @@
 // Pack 1 up to Precision, Series 2 up to Prototype), one more owned each time one is dealt (tacticAdd). A dealt tactic card is a card to look at (tacticCardOf: the sheet's slab).
 //   A DECK          { name, cards: { "energy:fire": 2, "tactic:heavy_blow": 1, ... } }: counts of card keys. A deck may name more than the run owns (energy spent, a card gone): a battle takes only
 //                   what is owned (deckBattleCards), and the builder says so.
-//   TACTIC CARDS    the chance cards (js/cardbattle.js CARD_CHANCE) and BLOCK, as cards a run OWNS (tacticStock, by id); SHUFFLE is nobody's: it comes by itself (js/cardbattle.js).
+//   TACTIC CARDS    the chance cards (js/cardbattle.js CARD_CHANCE), as cards a run OWNS (BLOCK was one till 2026-12-11) (tacticStock, by id); SHUFFLE is nobody's: it comes by itself (js/cardbattle.js).
 //   THE SCREEN      the DECKS menu of the CARDS screen (js/cardsui.js _cdDecksBox): the decks, the one in use, a builder with + and − for each card owned.
 const DECKS = { most: 5, size: 30, least: 8 };   // decks a run may hold; the cards a deck may hold; the fewest a battle needs to be dealt from it (fewer: the builder says so; the battle still deals what there is)
-const TACTIC_START = { block: 3, heavy_blow: 1, guard_break: 1, quick_step: 1, tag_team: 1, elem_surge: 1, focus: 1, overcharge: 1, perfect_block: 1, counter: 1, cover: 1, rally: 1, res_warp_field: 1 };   // (RESONANCE, the owner, 2026-12-07: "Starter deck + packs": one in the starting deck, WARP FIELD the agent's pick, provisional, as it helps any squad: js/cardbattle.js RESONANCE)
+const TACTIC_START = { heavy_blow: 1, guard_break: 1, quick_step: 1, tag_team: 1, elem_surge: 1, focus: 1, overcharge: 1, perfect_block: 1, counter: 1, cover: 1, rally: 1, res_warp_field: 1 };   // (RESONANCE, the owner, 2026-12-07: "Starter deck + packs": one in the starting deck, WARP FIELD the agent's pick, provisional, as it helps any squad: js/cardbattle.js RESONANCE)
 const TACTIC_COSTS = { guard_break: 1, quick_step: 1, heavy_blow: 2, tag_team: 2, focus: 0, elem_surge: 2, overcharge: 3, cover: 1, perfect_block: 1, counter: 2, rally: 2, block: 0, shuffle: 0 };   // (the LISTED costs: a card's rarity is by these; a class card's cost on a follower is tacticCostFor)
 // THE CARDS CUT (the owner, 2026-12-06, docs/TACTIC-VETTING.md: REDRAW, DRENCH and BACKWASH "Cut"), each with the rarity it had: a save that still holds one has it taken out and paid back in shards at its
 // sale value, once (deckSaveApply reads them, deckCutRefund pays after the save's shards are back: js/facilitysave.js); the shop prices them by this rarity (js/cards.js shopBaseValue) for that alone
-const TACTIC_CUT = { redraw: "unrefined", drench: "unrefined", backwash: "refined" };
+// EVERY CREATURE BLOCKS (the owner, 2026-12-11, docs/INSTINCT-BATTLES.md §9.33: "removing regular block cards for modified block cards"): BLOCK is no longer a card a run owns (every follower
+// has its own, js/cardbattle.js _cbDeckCards), so a save's BLOCK cards are paid back as the cut cards are; the agent's, provisional
+const TACTIC_CUT = { redraw: "unrefined", drench: "unrefined", backwash: "refined", block: "unrefined" };
 let deckCutOwed = null;   // { id: how many } read from a save, until deckCutRefund pays them
 const TACTIC_OWN_AT = 3;   // a cost this high asks one card of the card's own element among it (§2.6: "only a really powerful card asks for its own element, and then only 1")
 const TACTIC_BLOCK = { name: "BLOCK", tag: "BLOCK", self: true, block: true, tgt: "Itself", shape: "self", face: "[[BLOCK]] till its next turn: every hit on it does {{half}} damage." };
@@ -26,17 +28,19 @@ let tacticStock = {};   // the run's: tactic card id -> how many it owns
 let decks = [];         // the run's decks
 let deckInUse = 0;      // which of them a battle draws from
 function decksInGame() { return typeof CARD_BATTLE !== "undefined" && !!CARD_BATTLE && CARD_BATTLE.deck === true; }
-function tacticIds() { const ids = Object.keys(TACTIC_START); return typeof CARD_CHANCE !== "undefined" ? ["block"].concat(Object.keys(CARD_CHANCE)) : ids; }   // (BLOCK first, then the chance cards in the game's order, step 5's among them)
+function tacticIds() { const ids = Object.keys(TACTIC_START); return typeof CARD_CHANCE !== "undefined" ? Object.keys(CARD_CHANCE) : ids; }   // (the chance cards in the game's order, step 5's among them; BLOCK is every follower's own since 2026-12-11, not a card)
 // CARD TYPES (the owner, 2026-12-06, docs/INSTINCT-BATTLES.md §9.23: "modify cards will modify one of the attacks, while action will take a whole action point"; the sort approved, "Yes, use this sort"):
 // MODIFY, an attack card's twist, goes on one of a follower's attacks (any, you pick; they stack); ACTION is the follower's one thing that turn (BLOCK and the blocks too); ACT TWICE (QUICK STEP,
 // ADRENALINE, DOUBLE TIME) gives it a second turn ("Keep them as rare 'act twice'"). The words and colours the agent's, provisional.
+// THE BLOCK CARDS MODIFY THE BLOCK (the owner, 2026-12-11, docs/INSTINCT-BATTLES.md §9.33: "MODIFY the block"): PERFECT BLOCK, COUNTER, ELEMENTAL BLOCK, BASTION and BRACE are MODIFY cards
+// on a follower's own block, which is its action; they are no longer ACTION cards of their own.
 // RESONANCE (the owner, 2026-12-06/07, docs/FIELD-SPELLS-DRAFT.md: "RESONANCE", "I want resonance now"): a card whose effect lasts the whole battle (js/cardbattle.js RESONANCE); its band crystal cyan
 // TEAM (the owner, 2026-12-07, docs/TEAM-CARDS.md: "a team card [...] would affect the entire team"): the cube plays it from the hand, on every follower at once (js/cardbattle.js cardBattleTeam)
 const TACTIC_TYPE_WORDS = { modify: "MODIFY", action: "ACTION", twice: "ACT TWICE", resonance: "RESONANCE", team: "TEAM" };
-function tacticType(id) { const d = tacticDef(id); if (!d || id === "shuffle") return null; return d.team ? "team" : d.res ? "resonance" : d.attack ? "modify" : d.twice || d.ap ? "twice" : "action"; }
+function tacticType(id) { const d = tacticDef(id); if (!d || id === "shuffle") return null; return d.team ? "team" : d.res ? "resonance" : d.attack || d.guard ? "modify" : d.twice || d.ap ? "twice" : "action"; }   // (a block card MODIFIES its follower's own block, §9.33)
 function tacticTeam(id) { const d = tacticDef(id); return !!d && !!d.team; }   // (a TEAM card: the cube's, paid by any energy in the hand, docs/TEAM-CARDS.md)
 function tacticDef(id) { if (id === "block") return TACTIC_BLOCK; if (id === "shuffle") return TACTIC_SHUFFLE; return typeof CARD_CHANCE !== "undefined" && CARD_CHANCE[id] ? CARD_CHANCE[id] : null; }
-function tacticIs(id) { return id === "block" || (typeof CARD_CHANCE !== "undefined" && !!CARD_CHANCE[id]); }   // (a card a run can own: BLOCK or a chance card; never SHUFFLE)
+function tacticIs(id) { return typeof CARD_CHANCE !== "undefined" && !!CARD_CHANCE[id]; }   // (a card a run can own: a chance card; never SHUFFLE, nor BLOCK since 2026-12-11)
 function tacticOwned(id) { return tacticIs(id) ? Math.max(0, tacticStock[id] | 0) : 0; }
 function tacticAdd(id, n) { if (!tacticIs(id)) return false; tacticStock[id] = Math.max(0, tacticOwned(id) + (n | 0)); return true; }
 function tacticCost(id) { if (id in TACTIC_COSTS) return TACTIC_COSTS[id]; const d = tacticDef(id); return d && d.cost > 0 ? d.cost : 0; }   // (the table's, else the card's own: step 5)
