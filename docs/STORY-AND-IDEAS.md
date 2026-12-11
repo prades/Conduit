@@ -68,7 +68,7 @@
 Three robots banned from the Crystal's Circuit for the trick they still fight with; rivals of each other.
 - **SNARE (Gunslinger):** a squat trapper under a camouflage tarp, quiet, never looks at you; banned for rigging the arena floor; trick TRIPWIRE; forever the runner-up; wants "to win chips" (the Underground's word for the cards bet).
 - **SURGE (Technomancer):** jittery and loud, a coil on its head; banned for overloading the floor; trick LIVE WIRE; the arena's electrician once; wants the crowd's love (lights flicker, its coil crackles when excited).
-- **GRAFT (Mutator):** a patchwork robot of grafted creature parts, gleeful; collects pieces of beaten followers; banned for splicing a follower mid-match; trick SPLICE; once bred followers for other contestants; wants the perfect creature, keeps offering to "improve" yours.
+- **GRAFT (Mutator):** a patchwork robot of grafted creature parts, gleeful; collects pieces of beaten followers; banned for splicing a follower mid-match; trick SPLICE; once bred followers for other contestants; wants the perfect creature, keeps offering to "improve" yours. **Has a lab in the sewers** (the owner, 2026-12-11; nothing designed).
 
 ### The shopkeepers
 - **THE STOCKER** (look **chosen**: C, *"I like the stalker the most"*): the card shop's frantic keeper, *"a frantic store shop owner who always seems like he's got too much going on"*: a boxy robot on treads bent under a tower of booster boxes, three camera eyes looking three ways, a headset, arms full of packs (**Built** as a figure behind the counter; its name and lines **Open**).

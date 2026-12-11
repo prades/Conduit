@@ -4601,3 +4601,6 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 ## 2026-12-11 · The trick card FLOOD renamed FLUSH (branch `claude/sharp-meitner-whvn59`)
 - The owner: "The flood card is calls flush". The Underground's dirty trick card (a follower sacrificed at the levee; the battlefield floods a turn after it is played) is **FLUSH**. Only the name changes; its rules stay as approved (`FACILITY-CIRCUIT.md` §0). Earlier entries keep the old name as history. Not built.
 - Renamed in the living docs: `FACILITY-CIRCUIT.md`, `OPEN-QUESTIONS.md`, `SEWER-DUNGEON.md`, `STORY-AND-IDEAS.md`, `STORY-PLAN.md`. A few code comments and test labels (`js/facilityplay.js`, `tools/sewerdungeon.js`, `tests/underground.js`) still say "the FLOOD story"; they change with the card's build.
+
+## 2026-12-11 · GRAFT's lab (branch `claude/sharp-meitner-whvn59`)
+- The owner: "And graft has a lab in the sewers". GRAFT, The Underground's Mutator holder, has a lab of its own in the sewers. Where, what it does and when you can go there: open (`OPEN-QUESTIONS.md` §2-graftlab). Not designed or built.

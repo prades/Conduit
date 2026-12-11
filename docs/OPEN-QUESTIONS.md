@@ -724,6 +724,12 @@ Nothing market-related is open: the eight questions above were all answered. (Wh
 7. **The +10%** (decision rule 3): a matching energy's +10% (§2.11) is for an evolved follower's Secondary and Ultimate, and a follower with no element is never evolved, so NEUTRAL kept on it gives no +10% today (it pays its costs). Give such a follower +10% on its basic attack for each NEUTRAL kept on it, or leave it?
 8. **FITS MY DECK** (§9.27): a deck's element is read from its element cards; NEUTRAL is left out of that count, so a deck of only NEUTRAL has no element. Keep?
 
+### 2-graftlab. GRAFT's lab (the owner, 2026-12-11: "And graft has a lab in the sewers"; `FACILITY-CIRCUIT.md` §0, The Underground): decided, not designed
+1. **Where:** which room of The Underground's sewer map (`SEWER-DUNGEON.md`), or a new room?
+2. **What it is for:** GRAFT "improving" your followers (splicing), the place you fight GRAFT, a quest of its own, or something else?
+3. **When:** open to you before you beat GRAFT, only after, or both in different ways?
+4. **Its look** and what is in it (tanks, grafted parts, beaten followers' pieces GRAFT collects?).
+
 ### 2-trick. Trick cards (the owner's idea, 2026-12-06; `FACILITY-CIRCUIT.md` §0, The Underground, TRICK CARDS): noted, not designed
 1. **Where:** which junctions take a follower (the water valve is the owner's example); only in The Underground's sewer map, or upstairs too?
 2. **Which tricks,** and what each costs in Instinct (0 to 3); is each junction's trick its own, or does it depend on the follower left there (its element, its class)?
