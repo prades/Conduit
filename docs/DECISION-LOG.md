@@ -4701,3 +4701,11 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Affected: `INSTINCT-BATTLES.md` §9.33, `OPEN-QUESTIONS.md`, `FACILITY-CIRCUIT.md` §4; `js/cardbattle.js`, `js/decks.js`, `js/cardfan.js`; `tests/ownblock.js` (new) and the checks of five suites that used the BLOCK card.
 - Answered after the build (the owner, 2026-12-11): the block cards' "Its block:" words and WARP FIELD no longer cheapening them, **"Yes"** (kept); whether a block card gets past the no-block rule for elemental and earthquake blows, **"None for now"** (a new kind of block card later, `TECHNICIAN-SECONDARIES.md` §3).
 - Status: Implemented and verified (named tests) in build `2026-11-17jv`; not played by hand.
+
+## DECISION: The wards kept; the Dec 9–10 set's open questions answered (2026-12-11, recorded on branch `claude/zen-cerf-3m8mq5` over main's `2026-11-17jv`)
+- **Context:** the owner: "Interview me". Asked in question boxes, round by round.
+- **The wards** (`WARD-CARDS.md` §6): the names, Refined and the symbol kept; the Circuit prize on the first win only; the robots wear no wards yet.
+- **The Dec 9–10 set** (`CARD-SET-3-VETTING.md` §8): BACKLASH "this round or the last" kept; UPHEAVAL's weaker hit is POISONED; the class cards follow the class-card rule; DEAD MAN'S SWITCH a card of the deck at 0 energy and 3 Instinct, it and FINAL DRAIN armed until the follower's next turn, no boss exception; HANDOFF one step ("I don't like extra steps": on an attack, the nearest ally beside the target adds its basic hit, free); RAW POWER ×1.5; AMPED +25% on 3 basics; HONED EDGE ×1.5 on Slashing; ON A ROLL +25% a knockout; FOR THE FALLEN +25% a fallen follower; SWELL its basic hit to each beside; TREMOR STEP 2 hexes, SLOWED 2, FAST 1; SEED MINE HOLD THE LINE's shield and the basic hit to each beside when it breaks; SPIKED PLATING 25% of every close hit back; OVERCLOCK one electric card; found as BACKLASH is.
+- **Alternatives not taken:** HANDOFF cut or kept two-step; UPHEAVAL a word of its own; the class cards at their plain cost; DEAD MAN'S SWITCH a real trick card got at a junction.
+- **Next:** the owner: "Record, then build some" (the cards that do not wait for GROUND or WATER).
+- **Status:** Decided; building.

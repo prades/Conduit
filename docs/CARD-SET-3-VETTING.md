@@ -83,13 +83,10 @@ Each kept card gets a name of Conduit's own, in the style of the cards that exis
 | PURSUIT | PURSUIT (kept), or **HOMING** | decided Dec 10; "Pursuit" is also a Pokémon move, a common word |
 
 ## 5. Open (`OPEN-QUESTIONS.md` §2-set3)
-- Every amount the page left as "more" (HELPING HAND, SHEER FORCE, HYPER CHARGE, SHARPNESS, MOXIE, SUPREME OVERLORD), SURF's damage, SEISMIC SHARD's reach and turns, TRIGGERSEED's shield and blast, ROUGH SKIN's share, DESTINY BOND's Instinct cost.
-- TAILWIND's electric: all of its cost, or one card of it.
-- EARTH POWER's weaker hit: POISONED, or a word of its own.
-- Whether this set's four "class" cards follow the class-card rule (free for its class, +1 for another) or are any follower's at their cost (§1, 1).
-- How long DESTINY BOND and GRUDGE wait (this round, or until the follower's next turn), and whether a boss can be felled by DESTINY BOND.
-- Where each card is found (Pack 1, Series 2, the shop) and its rarity.
+- ~~Every amount the page left as "more", SURF's damage, SEISMIC SHARD's reach and turns, TRIGGERSEED's shield and blast, ROUGH SKIN's share, DESTINY BOND's Instinct cost.~~ **Answered 2026-12-11** (§8).
+- ~~TAILWIND's electric.~~ ~~EARTH POWER's weaker hit.~~ ~~The four "class" cards.~~ ~~How long DESTINY BOND and GRUDGE wait; bosses.~~ ~~Where each is found and its rarity.~~ **Answered 2026-12-11** (§8).
 - ~~The names (§4).~~ Approved 2026-12-11.
+- Still open: the card element (its look) of the cards the page homed in rock or metal (RAW POWER, HONED EDGE, SPIKED PLATING), which are any follower's (§1, 1).
 
 ## 7. As built: BACKLASH (build `2026-11-17jp`)
 - **The card** (`js/cardbattle.js` `CARD_CHANCE.backlash`): BACKLASH, ice, **any follower's** (§1, 1), **cost 1**, a **MODIFY** card ("One of its attacks"), so its rarity is **Unrefined** (by its cost); a card of the deck alone, in **Pack 1 and Series 2** with the other tactic cards, sold as a single and rated by the card market as they are. Its symbol borrows COUNTER's (a shield sending the blow back; the agent's pick, `js/cardicons.js`).
@@ -101,3 +98,23 @@ Each kept card gets a name of Conduit's own, in the style of the cards that exis
 
 ## 6. The robots
 Nothing is built. When any of these is built, the robots' side follows the owner's rule (`FACILITY-CIRCUIT.md` §4, stage RI): a robot's forms may play the follower cards by your rules, and the TEAM cards need a robot cube's side, which does not exist yet.
+
+## 8. The owner's answers, the second interview (2026-12-11)
+The owner: "Interview me"; then, question by question in question boxes (each card by its new name, §4; the page's name in brackets):
+- **BACKLASH** (AVALANCHE): **"This round or the last"** (kept as built, §7).
+- **UPHEAVAL** (EARTH POWER): the target's weaker next hit is **POISONED** (the game's word for a weakened enemy: its hits 40% weaker, `CARD-READABILITY.md`), not a word of its own. Still waits for GROUND.
+- **The class cards** (TREMOR STEP, SEED MINE, WARP STEP): **the class-card rule** (free for its class, +1 energy for another; `TACTIC-VETTING.md`).
+- **DEAD MAN'S SWITCH** (DESTINY BOND): the owner first answered "Trick card"; asked whether that meant a real trick card (got at a junction, played by the cube) or a card of the deck paid as a trick is, **"Deck card, paid like a trick"**: a card of the deck any follower plays, **0 energy and 3 Instinct** ("3, the most"). It and **FINAL DRAIN** (GRUDGE) stay armed **until the follower's next turn**. Bosses: **"No bosses planned currently, all apply"**: it fells any enemy, no exception.
+- **HANDOFF** (HELPING HAND): the owner, of the two-step card (played now, paying off on another follower's later attack): **"I don't like extra steps"**; then **"One step: on an attack"**: a MODIFY card, cost 1. That attack lands, and at once **the nearest of your followers beside the target adds its own basic hit, free** (it costs that ally nothing and it keeps its own turn); with no ally beside the target, no extra hit.
+- **RAW POWER** (SHEER FORCE): **×1.5**, no status.
+- **AMPED** (HYPER CHARGE): its next 3 basic attacks **+25% each**.
+- **HONED EDGE** (SHARPNESS): **×1.5** if the attack is Slashing.
+- **ON A ROLL** (MOXIE): **+25% per knockout**, for the rest of the battle.
+- **FOR THE FALLEN** (SUPREME OVERLORD): **+25% per fallen follower** of yours, this round.
+- **SWELL** (SURF): **its basic hit to each** enemy on the 6 hexes round it. Still waits for WATER.
+- **TREMOR STEP** (SEISMIC SHARD): **an enemy within 2 hexes SLOWED 2 turns; this follower FAST 1 turn**. Still waits for GROUND.
+- **SEED MINE** (TRIGGERSEED): the shield as HOLD THE LINE's (the next enemy hit on it does nothing, until your next turn); when it breaks, **every enemy beside the shielded follower takes the card player's basic hit**.
+- **SPIKED PLATING** (ROUGH SKIN): **25% of every close (melee) hit** on the wearer goes back to the attacker, blocked or not (THORNS: 50%, only a blocked hit).
+- **OVERCLOCK** (TAILWIND): **1 electric**: its one energy must be an electric card; if its cost rises later, only one of them must be.
+- **Found:** **"Same as BACKLASH"**: every card of the set in **Pack 1 and Series 2** with the other tactic cards, its rarity by its cost, sold as a single; SPIKED PLATING a **Refined** equip card as THORNS is; the TEAM cards as HOLD THE LINE and POWER SHARE are.
+- **Next:** **"Record, then build some"**: the cards that do not wait for GROUND or WATER are to be built.

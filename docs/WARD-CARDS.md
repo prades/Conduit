@@ -57,10 +57,11 @@ The owner, 2026-12-11: *"there should be equip cards that grant resistances to d
 
 A robot's forms wear **no equip cards at all** today (`js/circuit.js` `circuitRival`), so they wear no wards either. That gap is written in `FACILITY-CIRCUIT.md` §4.
 
-## 6. Open (the owner's to decide)
+## 6. Answered (the owner, 2026-12-11, "Interview me")
 
-- The eight names, the rarity (Refined), the symbol.
-- Whether a Circuit prize should also come on a later win, or only the first.
+- The eight names, the rarity (Refined), the symbol: **kept** ("Keep all eight", "Refined").
+- The Circuit prize: **the first win only** (as built).
+- The robots' squads wearing wards: **not yet**; when the robots get equip cards at all (§5).
 
 ## 7. Files
 
