@@ -844,7 +844,7 @@ The frame of §5d and all eighteen options, in the Instinct game (the deck and t
 - **The robots** (`FACILITY-CIRCUIT.md` §4): they have no Instinct yet, so nothing on their side; your followers earn it for blocking a robot's forms' blows as any enemy's.
 - **The rest of SPINE-LEGGED's trait** (a stronger block, off-element energy kept while blocking) is still not built.
 
-### 9.33 Every creature blocks; the block cards modify the block (decided 2026-12-11; not yet built)
+### 9.33 Every creature blocks; the block cards modify the block (decided 2026-12-11; built in `2026-11-17jv`)
 - **The ask** (the owner, 2026-12-11): "We're giving blocks to all creatures and more removing regular block cards for modified block cards".
 - **Decided** (a question box the same day, of the agent's options):
   1. **Who blocks: everyone, bosses too** ("Everyone, bosses too"): your followers, every enemy, the bosses and the Circuit robots' forms.
@@ -859,6 +859,14 @@ The frame of §5d and all eighteen options, in the Instinct game (the deck and t
   - **A save's BLOCK cards** are taken out and paid back in shards at their sale value, once, as the three cut cards were (§9.18).
   - **The old deal** (a battle without the deck) keeps its BLOCK in the row, as it was.
 - **The robots** (`FACILITY-CIRCUIT.md` §4): their forms already block by chance, and bosses-too adds nothing for them; they play no tactic cards, so no modified block on their side yet.
+- **As built** (`2026-11-17jv`, branch `claude/friendly-thompson-w581x0`; `js/cardbattle.js`, `js/decks.js`, `js/cardfan.js`):
+  - **Each follower's BLOCK** is in its row with its attacks (`_cbDeckCards`), free, ready while it has not acted; it takes nothing from the hand and is that follower's one action. In the fan it is drawn like its attacks (kind BLOCK, "Its own"). No BLOCK is owned, sold, dealt from a pack or put in a deck: `tacticIds()` is the chance cards alone (67), `TACTIC_START` has no BLOCK (12 tactic cards in the first deck).
+  - **The five block cards are MODIFY cards** (`tacticType` "modify"; target "Its block"). Their faces lead with what they modify, as an attack's MODIFY cards lead with "That attack:" (the agent's wording, the effects unchanged): PERFECT BLOCK "*Its block:* the first hit on it does nothing", COUNTER "*Its block:* it hits back the first enemy to hit it", ELEMENTAL BLOCK "*Its block:* the first hit does nothing, and the striker takes its status", BRACE "*Its block:* it lasts till the end of the next round, not just its next turn", BASTION "*Its block:* the first 2 hits do nothing. Strikers: SHREDDED 1 turn".
+  - **Played:** on the follower (or its BLOCK card) with no order, a block card gives the block and is that follower's action; on a follower whose order is already its block, it goes on that block, the plain order removed, with no second action ("PERFECT BLOCK · ON ITS BLOCK"). A second block card on the same block **stacks** (perfect, counter, brand and bastion together; the longest brace); refused while the follower's order is an attack. Taken back newest first; the follower's action comes back with the last.
+  - **Enemies:** `_cbFoeBlockP` no longer leaves out a boss or a big body: each blocks by its class's chance (a tank 0.35), else `other` (0.12).
+  - **A save's BLOCK cards** (`TACTIC_CUT.block`, Unrefined): taken out of the stock and its decks and paid back at the SELL tab's price, once, with the cut cards' line.
+  - **A consequence:** WARP FIELD (ACTION cards cost 1 less) no longer cheapens the five, which are MODIFY cards now.
+  - **Tests:** `tests/ownblock.js` (new, 7 checks); the checks of `tests/cardbattle.js`, `cardface.js`, `cardfan.js`, `cardmarket.js` and `market.js` that used the BLOCK card now use another card or the own block.
 
 ## 10. Verification record
 | Check | Result | Evidence / notes |

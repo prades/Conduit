@@ -133,10 +133,12 @@ The first version of this file listed fifteen choices I had made that the briefs
 - **The details** the page left open (built as the agent read them): TOXIC THREAD's trail on the blob's path, its poison 2 turns; GLACIER WALL losing health to an enemy that cannot walk past and stands beside it; BLADE ROLL's goo picked up by stepping or standing on it, 2 turns, shields 30 and 10, gone with the battle; a rooted enemy not pushed either.
 - **SHELL GUARD and SHIELD WALL under the block rule** (built: not blocks, unchanged); **ELEMENTAL BLOCK** (built: held to the rule).
 
-## Every creature blocks; the block cards modify the block (2026-12-11; `INSTINCT-BATTLES.md` §9.33)
+## Every creature blocks; the block cards modify the block (2026-12-11, built in `2026-11-17jv`; `INSTINCT-BATTLES.md` §9.33)
 - **Elemental and earthquake blows** (the question was skipped): does a modified block card get past the rule that nothing blocks them (ELEMENTAL BLOCK alone, every modified block, or none yet)? Until answered, the rule stands for every block.
 - **The agent's readings** (§9.33, provisional): BRACE modifies the block with the four; a block card dropped on the follower gives the block order; bosses and the big-bodied block by their class's chance (else 0.12); a save's BLOCK cards paid back in shards.
-- **How often bosses should block** (to be built: the same chance as the rest), and whether a boss's block should look or work differently.
+- **How often bosses should block** (built: the same chance as the rest, a big-bodied tank 0.35), and whether a boss's block should look or work differently.
+- **The block cards' new words** (the agent's): each now leads with "Its block:", as an attack's MODIFY card leads with "That attack:" (§9.33, as built). Keep them?
+- **WARP FIELD** (ACTION cards cost 1 less) no longer cheapens the five block cards, which are MODIFY cards now. Is that wanted?
 
 ## The healing bay (2026-12-11, build `2026-11-17jo`; `COMBAT.md` §10b, `FACILITY.md`)
 - **How fast it heals:** a tenth of a follower's max a second (empty to whole in ten seconds) is the agent's stand-in.

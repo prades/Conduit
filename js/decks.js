@@ -2,7 +2,7 @@
 // "builds decks over time", "can have several", a deck of ENERGY CARDS and TACTIC CARDS, the hand drawn from the deck brought to the battle, the opening hand one energy card and one tactic card,
 // the SHUFFLE card the only way the used cards come back). THE RUN'S: its decks and the tactic cards it owns are saved with the run (js/facilitysave.js) and begin again at NEW GAME, as the energy
 // stock does (deck-building across runs is not established: §4). THE AGENT'S, PROVISIONAL, for the owner to tune: the sizes (8 to 30 cards, 5 decks), the tactic cards a run owns from the start
-// (TACTIC_START: BLOCK ×3 and one of each of the eleven chance cards (twelve until REDRAW was cut, 2026-12-06), until the packs of step 5 bring more), the first deck built for a run that has none (every tactic card owned, then energy
+// (TACTIC_START: one of each of the eleven chance cards (twelve until REDRAW was cut, 2026-12-06; BLOCK ×3 as well until each follower had its own, 2026-12-11), until the packs of step 5 bring more), the first deck built for a run that has none (every tactic card owned, then energy
 // from the stock up to half the deck, the elements most held first), and the costs (TACTIC_COSTS: §2.6's table; a cost of 3 asks one card of the card's own element, §2.6).
 // STEP 5 (build 2026-11-17fw; §2.6b, §2.1 rule 4): the seventeen new cards (js/cardbattle.js CARD_CHANCE, `tc: 5`) carry their own cost, element and own-element ask (`cost`, `el`, `own`); every tactic
 // card has a RARITY by its cost (tacticRarity: 0 and 1 UNREFINED, 2 REFINED, 3 PRECISION; the two second-action cards PROTOTYPE) and comes in THE PACKS with the equip cards (js/cards.js equipPackRoll:

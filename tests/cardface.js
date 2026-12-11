@@ -106,20 +106,21 @@ const SAMPLES = {
         same(run(`cardShapeSays({ evolved: 'quillstone', role: 'sniper', element: 'fire' }, 'move', 'quill_burst')`), '5 shots in a fan \u00b7 Each enemy hit: 60% of its basic hit. PUSH 1 hex back.', 'the pop-up\'s line, the same words plain');
         same(run(`cardShapeSays({ evolved: 'quillstone', role: 'sniper', element: 'fire' }, 'move', 'ember_slash')`), 'Each enemy hit: 60% of its basic hit. PUSH 1 hex aside. It ends past them.', 'past the pop-up card\'s 82 letters, its effect alone');
     });
-    check('every tactic card a run can own (68 with BLOCK; the seven RESONANCE cards and the two TEAM cards, 2026-12-07; BACKLASH, 2026-12-11) has its face: a type, the words in the face\'s markup, a target and a shape the face draws; WHO said once; its symbol', () => {
-        const ids = Object.keys(REAL); same(ids.length, 68, 'how many');
+    check('every tactic card a run can own (67: 68 with BLOCK till it was no card, 2026-12-11; the seven RESONANCE cards and the two TEAM cards, 2026-12-07; BACKLASH, 2026-12-11) has its face: a type, the words in the face\'s markup, a target and a shape the face draws; WHO said once; its symbol', () => {
+        const ids = Object.keys(REAL); same(ids.length, 67, 'how many');
         const shapes = J('Object.keys(CARD_FACE_SHAPES)'), bad = [];
         for (const k of ids) { const m = REAL[k]; if (!m.type || !m.fx || !m.target || shapes.indexOf(m.shape) < 0 || !m.who || !m.sym || !(m.rarity >= 1)) bad.push(k); }
         same(bad.join(), '', 'cards missing a part of the face');
         same(J(`tacticIds().filter(id => !run_has(id))`.replace('run_has(id)', 'cardIconHas(id)')).join(), '', 'each has its symbol');
     });
-    check('the words: every [[KEYWORD]] one the face colours (a status, an element, PUSH, PULL, BLOCK), the markup closed; a MODIFY card leads with the attack it is on (or the enemy it pays off on); the plain words (`fx`) the same without the markup (and a foot of its own after them)', () => {
+    check('the words: every [[KEYWORD]] one the face colours (a status, an element, PUSH, PULL, BLOCK), the markup closed; a MODIFY card leads with the attack it is on (or the enemy it pays off on), a block card with the block (2026-12-11); the plain words (`fx`) the same without the markup (and a foot of its own after them)', () => {
         const known = J('Object.keys(CARD_FACE_STATUS)').concat(['PUSH', 'PULL', 'BLOCK']).concat(J('ELEMENTS.map(e => e.id.toUpperCase())')), bad = [];
         for (const k in REAL) { const t = REAL[k].fx; for (const w of (t.match(/\[\[([^\]]+)\]\]/g) || [])) if (known.indexOf(w.slice(2, -2)) < 0) bad.push(k + ' ' + w);
             const left = t.replace(/\[\[[^\]]+\]\]/g, '').replace(/\{\{[^}]+\}\}/g, '').replace(/<<.+?>>/g, ''); if (/[\[\]{}<>]/.test(left)) bad.push(k + ' unclosed'); }
         same(bad.join(' / '), '', 'words the face would not colour, or markup left open');
         const mods = Object.keys(REAL).filter(k => REAL[k].type === 'modify'); ok(mods.length >= 20, 'the MODIFY cards: ' + mods.length);
-        same(mods.filter(k => !/^<<((After )?[Tt]hat attack[,:]|On an? \[\[[A-Z]+\]\] enemy:)/.test(REAL[k].fx) || REAL[k].target !== 'One of its attacks' || REAL[k].shape !== 'attack').join(), '', 'MODIFY cards that do not say the attack they are on');
+        same(mods.filter(k => /^<<Its block:>>/.test(REAL[k].fx) ? REAL[k].target !== 'Its block' : (!/^<<((After )?[Tt]hat attack[,:]|On an? \[\[[A-Z]+\]\] enemy:)/.test(REAL[k].fx) || REAL[k].target !== 'One of its attacks' || REAL[k].shape !== 'attack')).join(), '', 'MODIFY cards that do not say the attack (or the block) they are on');
+        same(mods.filter(k => /^<<Its block:>>/.test(REAL[k].fx)).sort().join(), 't-bastion,t-brace,t-counter,t-elem_block,t-perfect_block', 'the five that modify the block (2026-12-11)');
         same(J(`tacticIds().filter(id => /[\[\]{}<>]/.test(tacticDef(id).fx) || tacticDef(id).fx !== cardFacePlain(tacticDef(id).face) + (tacticDef(id).foot ? ' ' + tacticDef(id).foot.replace(/<\\/?b>/g, '') + '.' : ''))`).join(), '', 'plain words with markup, or not the face\'s');
         same(run(`tacticDef('seep').fx`), 'That attack: each enemy hit is POISONED 2 turns.', 'SEEP plain');
     });
@@ -128,7 +129,7 @@ const SAMPLES = {
         same([h.cost, h.who, h.footL, h.role].join('|'), '0|BRAWLER class card|Other classes pay <b>3 energy</b>|brawler', 'HEAVY BLOW');
         same([t.cost, t.own, t.footL, t.type, t.target, t.shape].join('|'), '2|water|1 of the 2 must be <b>WATER</b>|action|Line of 4 hexes|line', 'TIDAL SURGE');
         same([r.who, r.footL].join('|'), 'BRAWLERs only|', 'RIPTIDE'); same(n.who, 'TOXIC followers only', 'NOXIOUS CLOUD'); same([s.who, s.cost, s.kind, s.rarity].join('|'), 'Any follower|1|TACTIC \u00b7 TOXIC|1', 'SEEP');
-        same(REAL['t-block'].fx, '[[BLOCK]] till its next turn: every hit on it does {{half}} damage.', 'BLOCK');
+        same(run('TACTIC_BLOCK.face'), '[[BLOCK]] till its next turn: every hit on it does {{half}} damage.', 'BLOCK, each follower\'s own (no card since 2026-12-11)');
     });
     check('in the battle\'s hand a tactic card is a TACTIC card (never the old CHANCE tag)', () => {
         ok(!/tag: "CHANCE"|\|\| "CHANCE"/.test(rd('js/cardbattle.js')), 'a CHANCE tag left');
@@ -168,7 +169,7 @@ const SAMPLES = {
             ok(R, 'the page did not report'); const bad = Object.keys(SAMPLES).filter(k => !R[k] || R[k].bad.length).map(k => k + ': ' + (R[k] ? R[k].bad.join(', ') : 'missing'));
             same(bad.join(' / '), '', 'cards that do not fit');
         });
-        check('every tactic card a run can own (68 with BLOCK; the seven RESONANCE cards and the two TEAM cards, 2026-12-07; BACKLASH, 2026-12-11), drawn from its own model (tacticFaceModel): 225 x 315, nothing outside it, its name, who, target and band whole, its effect whole in three lines at most', () => {
+        check('every tactic card a run can own (67; the seven RESONANCE cards and the two TEAM cards, 2026-12-07; BACKLASH, 2026-12-11; BLOCK no card, 2026-12-11), drawn from its own model (tacticFaceModel): 225 x 315, nothing outside it, its name, who, target and band whole, its effect whole in three lines at most', () => {
             ok(R, 'the page did not report'); const bad = Object.keys(REAL).filter(k => !R[k] || R[k].bad.length).map(k => k + ': ' + (R[k] ? R[k].bad.join(', ') : 'missing'));
             same(bad.join(' / '), '', 'tactic cards that do not fit');
         });
