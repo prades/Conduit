@@ -18640,7 +18640,7 @@ const HEX_STAIR = { "w": 2.4, "flights": [{ "a": [-4.9, 5.896], "b": [0.4167, 5.
 ;
 /* design/props/models/_items.js */
 const ITEM_3D_IDS = ["ammo_pack", "repair_kit", "flare", "power_cell", "mutagen_sample", "power_module", "mech_leg", "mech_core", "scrap_metal", "fuel_cell",
-    "healing_serum", "specimen_capsule", "rock", "toxic_sample", "sewer_sample", "purification_module", "sleeping_potion", "sleeping_potion_copy"];
+    "healing_serum", "rock", "toxic_sample", "sewer_sample", "purification_module", "sleeping_potion", "sleeping_potion_copy"];
 const ITEMS3D = (function () {
     let B = null;
     return function (id) { if (!B)
@@ -18923,33 +18923,6 @@ const ITEMS3D = (function () {
                 const label = tex(256, 160, (c, w, h) => { c.fillStyle = '#f4f6f2'; c.fillRect(0, 0, w, h); c.fillStyle = '#2bd679'; c.fillRect(w / 2 - 22, 22, 44, 116); c.fillRect(w / 2 - 58, h / 2 - 22, 116, 44); });
                 const lb = new T.Mesh(new T.CylinderGeometry(0.0945, 0.0945, px(5.6), 28, 1, true, -0.85, 1.7), new T.MeshStandardMaterial({ map: label, metalness: 0, roughness: 0.7 }));
                 s.add(at(lb, 0, px(5), 0));
-                return g;
-            },
-            specimen_capsule() {
-                const g = G(), s = G();
-                s.rotation.y = 0.4;
-                g.add(s);
-                const ice = '#aeeaff', L = 0.3, R = 0.068, y0 = 0.085;
-                for (const x of [-0.09, 0.09]) {
-                    s.add(at(cbox(0.03, px(3.2), 0.11, 0.006, steelDk), x, px(1.6), 0));
-                }
-                const body = G();
-                body.position.y = y0;
-                s.add(body);
-                const inner = G();
-                inner.add(at(new T.Mesh(new T.SphereGeometry(0.038, 16, 12), STY.std('#20262e', 0.2, 0.7)), 0, -0.006, 0));
-                inner.children[0].scale.set(1.5, 0.75, 0.9);
-                for (const [x, z, a] of [[0.035, 0.03, 0.6], [-0.03, 0.032, -0.5], [0.02, -0.03, 2.4], [-0.025, -0.028, -2.3]])
-                    inner.add(at(rot(cyl(0.005, 0.004, 0.05, STY.std('#20262e', 0.2, 0.7), 6), PI / 2, a, 0.3), x, -0.016, z));
-                body.add(inner);
-                body.add(rot(cyl(R, R, L, frost, 28, 1, true), 0, 0, PI / 2));
-                body.add(rot(cyl(R * 1.01, R * 1.01, L, glass, 28), 0, 0, PI / 2));
-                for (const sg of [-1, 1]) {
-                    body.add(at(rot(cyl(R * 1.12, R * 1.12, 0.05, steel, 28), 0, 0, PI / 2), sg * (L / 2 + 0.02), 0, 0));
-                    body.add(at(rot(ring(R * 1.13, 0.008, STY.glow(ice, 1.2), 28), 0, 0, 0), sg * (L / 2 - 0.004), 0, 0));
-                    body.children[body.children.length - 1].rotation.set(0, PI / 2, 0);
-                    body.add(at(rot(cyl(R * 0.6, R * 0.6, 0.012, steelDk, 20), 0, 0, PI / 2), sg * (L / 2 + 0.05), 0, 0));
-                }
                 return g;
             },
             rock() {
