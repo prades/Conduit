@@ -230,7 +230,7 @@ async function boot(search, store) {
     group('SERIES 2 RESHAPED');
     check('the pack deals 63 cards: the 20 species cards, the Technician\'s 4, the 18 auras, the 3 opportunity cards and, since the following update\'s Part 1d, the 18 Player cards (Unrefined 6, Refined 13, Precision 13, Prototype 31); its price halved (◆75 since build 2026-11-09s; it was ◆150) and its odds unchanged (50 / 30 / 15 / 5, one Precision or better)', () => {
         const r = J(`(function(){ const pool = equipPackPool(EQUIP_PACK2), by = {}; pool.forEach(c => by[c.rarity] = (by[c.rarity] || 0) + 1); return { n: pool.length, sub: pool.filter(c => c.kind === 'subclass').length, tech: pool.filter(c => c.match === 'camper').length, aura: pool.filter(c => c.aura).length, opp: pool.filter(c => c.opportunity).length, player: pool.filter(c => c.kind === 'player').length, by, price: EQUIP_PACK2.price, odds: EQUIP_PACK2.rarities, g: EQUIP_PACK2.guaranteed }; })()`);
-        same(r.n, 88, 'its cards (and the 4 card attacks since builds 2026-11-06q and r)'); same([r.sub, r.tech, r.aura, r.opp, r.player].join(), '20,4,18,3,18', 'species, Technician, auras, opportunity, Player cards'); same(JSON.stringify(r.by), '{"unrefined":8,"refined":23,"precision":20,"prototype":37}', 'by rarity');
+        same(r.n, 89, 'its cards (and the 4 card attacks since builds 2026-11-06q and r)'); same([r.sub, r.tech, r.aura, r.opp, r.player].join(), '20,4,18,3,18', 'species, Technician, auras, opportunity, Player cards'); same(JSON.stringify(r.by), '{"unrefined":8,"refined":24,"precision":20,"prototype":37}', 'by rarity');
         same(r.price, 150, 'its price (◆150 for 4 of its own and 4 energy cards since step 5 of the Instinct battles; ◆75 for 2 + 2 from build 2026-11-09s)'); same(JSON.stringify(r.odds), '{"unrefined":50,"refined":30,"precision":15,"prototype":5}', 'its odds'); same(JSON.stringify(r.g), '{"rarity":"precision","count":1,"orHigher":true}', 'its guarantee');
     });
     check('20,000 seeded packs (once purified) never deal a cut card, deal every one of the 63 (the 18 Player cards among them), each pack two different cards of its own with one Precision or better; the card shop never sells a cut card as a single', () => {
@@ -239,7 +239,7 @@ async function boot(search, store) {
                     if (new Set(ids).size !== 4 || !ids.some(id => ['precision', 'prototype'].indexOf(equipPackCard(id).rarity) >= 0)) bad++; }
                 const shelfCut = shopSinglesKeys().filter(id => EQUIP_CUT.indexOf(id) >= 0).length + EQUIP_CUT.filter(id => !shopBuyWhyNot(id)).length;   // (the card shop's singles: stage 2; the market's shelf before it)
                 return { n, bad, cut, seen: [...seen].filter(id => !!EQUIP_CARDS[id]).length, players: [...seen].filter(id => EQUIP_CARDS[id] && EQUIP_CARDS[id].kind === 'player').length, shelfCut }; } finally { questDone = keep; } })()`);
-        same(r.n, 20000, 'packs made'); same(r.bad, 0, 'bad packs'); same(r.cut, 0, 'cut cards dealt'); same(r.seen, 88, 'cards ever dealt'); same(r.players, 18, 'Player cards ever dealt'); same(r.shelfCut, 0, 'a cut card on sale');
+        same(r.n, 20000, 'packs made'); same(r.bad, 0, 'bad packs'); same(r.cut, 0, 'cut cards dealt'); same(r.seen, 89, 'cards ever dealt'); same(r.players, 18, 'Player cards ever dealt'); same(r.shelfCut, 0, 'a cut card on sale');
     });
 
     group('THE OLD SAVES\' CLEAN-UP AND THE REFUND (paid once)');

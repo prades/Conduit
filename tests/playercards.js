@@ -160,7 +160,7 @@ function page(w, h, query) {
             o.dealt = dealt.size; o.shelf = shelf; o.why = equipUnlockWhyNot('incendiary_gunner'); equipFound.push('incendiary_gunner'); o.whyFound = equipUnlockWhyNot('incendiary_gunner'); o.unlock = equipUnlock('incendiary_gunner'); o.owned = equipOwns('incendiary_gunner'); o.shards = shardCount;
             questDone = keepQD; equipDevSet('all'); o.all = EQUIP_PLAYER_CARDS.filter(r => equipInHand(r[0])).length + '/' + EQUIP_PLAYER_CARDS.length; equipDevSet(''); return o; })()`);
         same(JSON.stringify(r.locked), '[null,0]', 'before the purification: a roll, or a Player card sold as a single');
-        same(r.pool, 88, 'Series 2\'s pool (and the 4 card attacks since builds 2026-11-06q and r)'); same(r.poolPlayer, 18, 'Player cards in its pool'); same(r.dealt, 18, 'Player cards ever dealt in 2,000 packs'); same(r.shelf, 18, 'the Player cards sold as singles once Series 2 is open');
+        same(r.pool, 89, 'Series 2\'s pool (and the 4 card attacks since builds 2026-11-06q and r)'); same(r.poolPlayer, 18, 'Player cards in its pool'); same(r.dealt, 18, 'Player cards ever dealt in 2,000 packs'); same(r.shelf, 18, 'the Player cards sold as singles once Series 2 is open');
         same(r.why, 'FIND IT IN A PACK FIRST', 'an outright unlock'); same(r.whyFound, null, 'the unlock once found'); same(r.unlock, true, 'kept for good'); same(r.owned, true, 'owned'); same(r.shards, 4000, 'the shards after');
         same(r.all, '21/21', 'every Player card in the hand with ?cards=all');
     });
