@@ -1169,4 +1169,4 @@ The line is called Water and the water Brawler HYDRA STONE (the owner, 2026-11-2
 - The set's four "class" cards: the class-card rule (free for its class, +1 for another), or any follower's at their cost.
 - How long DESTINY BOND and GRUDGE wait; whether DESTINY BOND can fell a boss.
 - Where each is found and its rarity.
-- The names: the agent's draft (§4 there), to approve.
+- ~~The names: the agent's draft (§4 there), to approve.~~ **Approved 2026-12-11** (the owner: "I like them all"); PURSUIT keeps its name.

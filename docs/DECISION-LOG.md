@@ -4645,3 +4645,10 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - The agent's, provisional: the tenth a second; the 10 tiles; each follower's hex of the ring; "out of a fight" as no enemy seen; the pylon solid, 0.28 across; the bay not needing power (the charger did).
 - Affected: `design/props/models/healbay.js`, `img/props/healbay.png`, `js/propatlas.js`, `js/propsprites.js`, `design/maps/hex-ground-floor/furnishing.py` (`.json`), `js/hexfloormap.js`, `js/facility.js` (`FAC_WALK_ON`), `js/npc.js` (`HEAL_BAY`), `js/facilitytutorial.js`, `js/facilityplay.js`, `js/facilitydecor.js`, `js/game.js`, `js/stations.js`; `tests/healbay.js`, `tests/hexfloor.js`, `tests/facilityplay.js`; `FACILITY.md`, `COMBAT.md` §10b.
 - Status: Implemented and verified (`tests/healbay.js`, in the sandbox and in a real browser in the 3D view); not playtested; not seen on an iPad.
+
+## DECISION: The Dec 9–10 set's new names approved (2026-12-11, recorded on branch `claude/zen-cerf-3m8mq5` over main's `2026-11-17jo`; nothing built)
+- Context: the agent's draft of names of the game's own for the 21 kept cards (`CARD-SET-3-VETTING.md` §4), in place of the Pokémon and League of Legends names.
+- Decision (the owner's): "I like them all". HANDOFF, OVERCLOCK, UPHEAVAL, BLAST SHIELD, TRANSPOSE, BACKLASH, SWELL, AFFINITY, ON A ROLL, SPIKED PLATING, RAW POWER, AMPED, HONED EDGE, FOR THE FALLEN, TREMOR STEP, SEED MINE, WARP STEP, DEAD MAN'S SWITCH, FINAL DRAIN; DOUBLE WIDE and PURSUIT keep theirs.
+- The agent's reading: PURSUIT keeps its name (HOMING was offered beside it, not chosen).
+- Affected: `CARD-SET-3-VETTING.md` §4, `TEAM-CARDS.md`, `OPEN-QUESTIONS.md` §2-set3.
+- Status: Decided; nothing built.

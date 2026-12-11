@@ -1,6 +1,6 @@
 # The Dec 9–10 card set vetted (the owner, 2026-12-11)
 
-**Status: Decided** (each card the owner's answer, card by card); **nothing built**. The names in §4 are the agent's draft, **to approve**.
+**Status: Decided** (each card the owner's answer, card by card); **nothing built**. The names in §4 **approved** (the owner, 2026-12-11: "I like them all").
 **Source:** the Notion page "Conduit — Card Designs (Dec 9–10, 2026)" (the owner, 2026-12-11: "We made some cards on notion"; then "Interview me abt each one, maybe a few get through"). It held a set of 25 cards (its decisions 47–71: 11 tactics, 8 MODIFY, 4 class, 2 trick), DOUBLE WIDE (its decision 46) and PURSUIT (its decision 72, proposed), a code-grounded review of Dec 9 and a hex-simulation test of Dec 10. The page says its source files are in a local repository's `design/`; **they are not on GitHub** (checked 2026-12-11: no branch has them), so this page is the GitHub record. Its numbers were all provisional, and the effects below are its words unless the owner changed them.
 **Checked against:** branch `claude/zen-cerf-3m8mq5` over main's build `2026-11-17jk`; the cards that exist are `CARD_CHANCE` (`js/cardbattle.js`) and the TEAM cards (`TEAM-CARDS.md`).
 
@@ -52,7 +52,9 @@
 - Its homes of rock and metal: moved (§1, 3).
 - TAILWIND's variants B (+1 electric energy) and C (enemies SLOWED): not taken; it became a TEAM card instead.
 
-## 4. Names (the agent's draft, to approve)
+## 4. Names (the agent's draft, **approved**: the owner, 2026-12-11, "I like them all")
+
+From here on each card is called by its new name; the page's names in §2 are history. *The agent's reading:* PURSUIT keeps its name (the one decided Dec 10; HOMING was offered beside it and not chosen).
 
 Each kept card gets a name of Conduit's own, in the style of the cards that exist (FLASHPOINT, SMOKE STEP, HOLD THE LINE, POWER SHARE). None repeats a card in the game.
 
@@ -87,7 +89,7 @@ Each kept card gets a name of Conduit's own, in the style of the cards that exis
 - Whether this set's four "class" cards follow the class-card rule (free for its class, +1 for another) or are any follower's at their cost (§1, 1).
 - How long DESTINY BOND and GRUDGE wait (this round, or until the follower's next turn), and whether a boss can be felled by DESTINY BOND.
 - Where each card is found (Pack 1, Series 2, the shop) and its rarity.
-- The names (§4).
+- ~~The names (§4).~~ Approved 2026-12-11.
 
 ## 6. The robots
 Nothing is built. When any of these is built, the robots' side follows the owner's rule (`FACILITY-CIRCUIT.md` §4, stage RI): a robot's forms may play the follower cards by your rules, and the TEAM cards need a robot cube's side, which does not exist yet.
