@@ -83,7 +83,7 @@ const QUEST_STEPS = {
         { id: "module", title: "BUY THE PURIFICATION MODULE", text: Q => "AT THE ANALYSIS BENCH: ◆" + QUEST_PURIFY.modulePrice + ". YOU HAVE ◆" + (typeof shardCount === "number" ? shardCount : 0) + ".", hint: Q => "KILLS PAY SHARDS. THE MODULE GOES IN YOUR PACK.", done: Q => !!Q.moduleAt },
         { id: "install", title: "INSTALL THE MODULE IN THE NEST",
           text: Q => "MOUNT THE MODULE ON THE CONSOLE ON THE TRASH DAM, BELOW THE BIG BARRED ARCH, AND STAY AT IT: " + Math.round(QUEST_PURIFY.install / 60) + " SECONDS." + (Q.gateAt ? "" : " THE WAY ONTO THE DAM: DRILL THROUGH THE RUBBLE AT THE EAST END OF THE SOUTH LEDGE (A FIRE TECHNICIAN), OR FREEZE A BRIDGE ACROSS THE WATER (AN ICE TECHNICIAN)."),
-          hint: Q => "STAY AT THE CONSOLE UNTIL THE MODULE IS IN: WALKING AWAY STOPS IT, AND IT STARTS AGAIN.", done: Q => !!Q.installedAt },   // (his name, not "THE DRONE": the owner, 2026-11-02, "Say SIDE QUEST", once he was drawn as the void walker)
+          hint: Q => "STAY AT THE CONSOLE UNTIL THE MODULE IS IN: WALKING AWAY STOPS IT, AND IT STARTS AGAIN." + (typeof sqWhereSaid === "function" && sqWhereSaid() ? " SIDE QUEST, " + sqWhereSaid() + ", SELLS A SLEEPING POTION." : ""), done: Q => !!Q.installedAt },   // (his name, not "THE DRONE": the owner, 2026-11-02, "Say SIDE QUEST", once he was drawn as the void walker)
         { id: "purify", title: "THE WATER CLEARS", text: Q => "THE MODULE IS RUNNING: " + Math.ceil((Q.cycleLeft || 0) / 60) + " S. THE RIVER CLEARS AS IT GOES.", hint: Q => "", done: Q => !!Q.purifiedAt },
     ],
 };
