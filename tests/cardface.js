@@ -106,8 +106,8 @@ const SAMPLES = {
         same(run(`cardShapeSays({ evolved: 'quillstone', role: 'sniper', element: 'fire' }, 'move', 'quill_burst')`), '5 shots in a fan \u00b7 Each enemy hit: 60% of its basic hit. PUSH 1 hex back.', 'the pop-up\'s line, the same words plain');
         same(run(`cardShapeSays({ evolved: 'quillstone', role: 'sniper', element: 'fire' }, 'move', 'ember_slash')`), 'Each enemy hit: 60% of its basic hit. PUSH 1 hex aside. It ends past them.', 'past the pop-up card\'s 82 letters, its effect alone');
     });
-    check('every tactic card a run can own (67 with BLOCK; the seven RESONANCE cards and the two TEAM cards, 2026-12-07) has its face: a type, the words in the face\'s markup, a target and a shape the face draws; WHO said once; its symbol', () => {
-        const ids = Object.keys(REAL); same(ids.length, 67, 'how many');
+    check('every tactic card a run can own (68 with BLOCK; the seven RESONANCE cards and the two TEAM cards, 2026-12-07; BACKLASH, 2026-12-11) has its face: a type, the words in the face\'s markup, a target and a shape the face draws; WHO said once; its symbol', () => {
+        const ids = Object.keys(REAL); same(ids.length, 68, 'how many');
         const shapes = J('Object.keys(CARD_FACE_SHAPES)'), bad = [];
         for (const k of ids) { const m = REAL[k]; if (!m.type || !m.fx || !m.target || shapes.indexOf(m.shape) < 0 || !m.who || !m.sym || !(m.rarity >= 1)) bad.push(k); }
         same(bad.join(), '', 'cards missing a part of the face');
@@ -168,7 +168,7 @@ const SAMPLES = {
             ok(R, 'the page did not report'); const bad = Object.keys(SAMPLES).filter(k => !R[k] || R[k].bad.length).map(k => k + ': ' + (R[k] ? R[k].bad.join(', ') : 'missing'));
             same(bad.join(' / '), '', 'cards that do not fit');
         });
-        check('every tactic card a run can own (67 with BLOCK; the seven RESONANCE cards and the two TEAM cards, 2026-12-07), drawn from its own model (tacticFaceModel): 225 x 315, nothing outside it, its name, who, target and band whole, its effect whole in three lines at most', () => {
+        check('every tactic card a run can own (68 with BLOCK; the seven RESONANCE cards and the two TEAM cards, 2026-12-07; BACKLASH, 2026-12-11), drawn from its own model (tacticFaceModel): 225 x 315, nothing outside it, its name, who, target and band whole, its effect whole in three lines at most', () => {
             ok(R, 'the page did not report'); const bad = Object.keys(REAL).filter(k => !R[k] || R[k].bad.length).map(k => k + ': ' + (R[k] ? R[k].bad.join(', ') : 'missing'));
             same(bad.join(' / '), '', 'tactic cards that do not fit');
         });

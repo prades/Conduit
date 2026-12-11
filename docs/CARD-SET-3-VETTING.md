@@ -1,6 +1,6 @@
 # The Dec 9–10 card set vetted (the owner, 2026-12-11)
 
-**Status: Decided** (each card the owner's answer, card by card); **nothing built**. The names in §4 **approved** (the owner, 2026-12-11: "I like them all").
+**Status: Decided** (each card the owner's answer, card by card). **BACKLASH implemented in build `2026-11-17jp`** (the owner, 2026-12-11: "Go for it"; §7); the rest not built. The names in §4 **approved** (the owner, 2026-12-11: "I like them all").
 **Source:** the Notion page "Conduit — Card Designs (Dec 9–10, 2026)" (the owner, 2026-12-11: "We made some cards on notion"; then "Interview me abt each one, maybe a few get through"). It held a set of 25 cards (its decisions 47–71: 11 tactics, 8 MODIFY, 4 class, 2 trick), DOUBLE WIDE (its decision 46) and PURSUIT (its decision 72, proposed), a code-grounded review of Dec 9 and a hex-simulation test of Dec 10. The page says its source files are in a local repository's `design/`; **they are not on GitHub** (checked 2026-12-11: no branch has them), so this page is the GitHub record. Its numbers were all provisional, and the effects below are its words unless the owner changed them.
 **Checked against:** branch `claude/zen-cerf-3m8mq5` over main's build `2026-11-17jk`; the cards that exist are `CARD_CHANCE` (`js/cardbattle.js`) and the TEAM cards (`TEAM-CARDS.md`).
 
@@ -90,6 +90,14 @@ Each kept card gets a name of Conduit's own, in the style of the cards that exis
 - How long DESTINY BOND and GRUDGE wait (this round, or until the follower's next turn), and whether a boss can be felled by DESTINY BOND.
 - Where each card is found (Pack 1, Series 2, the shop) and its rarity.
 - ~~The names (§4).~~ Approved 2026-12-11.
+
+## 7. As built: BACKLASH (build `2026-11-17jp`)
+- **The card** (`js/cardbattle.js` `CARD_CHANCE.backlash`): BACKLASH, ice, **any follower's** (§1, 1), **cost 1**, a **MODIFY** card ("One of its attacks"), so its rarity is **Unrefined** (by its cost); a card of the deck alone, in **Pack 1 and Series 2** with the other tactic cards, sold as a single and rated by the card market as they are. Its symbol borrows COUNTER's (a shield sending the blow back; the agent's pick, `js/cardicons.js`).
+- **Its words:** "That attack: ×2 damage if it was hit this round or the last."
+- **Was hit** (`cardBattleStruck`, asked by `js/helpers.js` `applyDamage`): an enemy of the battle's blow reached the follower, blocked or not, a shield's too; not a miss, not a burn's or a poison's tick (nobody strikes it), not a blow from your own side. The round it happened is kept (`_cbHitRound`), cleared with every battle.
+- *The agent's reading, provisional:* **"this round or the last"**, where the page said "this round". Since `2026-11-17jk` a round plays out by speed with both sides mixed, so a follower faster than the one that hits it acts first; with "this round" alone its card would wait on being slower. CHARGE's "moved" was read the same way after the playtest (`TACTIC-PLAYTEST.md`). Open: `OPEN-QUESTIONS.md` §2-set3.
+- **Verified:** `tests/cardbattle.js` (the fire and ice attack cards: plain when not hit, ×2 hit this round, ×2 hit the round before, plain two rounds before; a tick with no striker or a blow from your own side does not count; its element, cost, type and rarity), the counts of tactic cards in `tests/cardbattle.js` and `tests/cardface.js` (67 to 68; its face fits at 225 × 315 in a real browser), `tests/market.js`, `tests/cards.js`, `tests/packs.js`, `tests/deckfit.js`, `tests/cardfan.js`. Not played by hand; not seen on an iPad.
+- **The robots:** they play no tactic cards yet (`FACILITY-CIRCUIT.md` §4); a blow of a robot's form on your follower counts as a hit for BACKLASH.
 
 ## 6. The robots
 Nothing is built. When any of these is built, the robots' side follows the owner's rule (`FACILITY-CIRCUIT.md` §4, stage RI): a robot's forms may play the follower cards by your rules, and the TEAM cards need a robot cube's side, which does not exist yet.
