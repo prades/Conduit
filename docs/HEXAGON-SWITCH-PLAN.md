@@ -16,6 +16,14 @@
 - **Side Quest: "Not upstairs yet"** (item 7): no Side Quest upstairs until his recruit scene is built.
 - **The robots: "Before the switch"** (section f): the Circuit's robots play by the full rules (deck, energy, tactic cards, Secondary, Ultimate; Mages paying) before the switch.
 
+### No bugs, no clones, no wild creatures (the owner, 2026-12-11, two question boxes)
+- **The owner:** "Bugs and clones are gone in this new game. No predators." Then: **every insect goes, the ants too** ("The insect creatures, The ants too, Only insect clones"); **the whole clone system goes** (cloning, clone followers, the clone menu and cards, the Mutator's clone, the code card's gift clone; old saves' clones dropped); **"I don't like the idea of insects roaming the facility let's make them into prize bots"**; **removed now, everywhere** ("Now, everywhere"), knowing the old floor then has no fights until the switch ("Now anyway").
+- **Prize bots** (the idea; nothing designed): **roaming robots to battle** in the wild creatures' place: beat one in a card battle for a prize. Its look, prizes, numbers and where they roam: to design with the owner.
+- **Until prize bots exist, the only fights are the robots** ("Only robots"): the Circuit's (and later The Underground's).
+- **The Mutator keeps its class without its clone** ("Keep, no clone"): its serum and class cards stay.
+- **The ants' places go too** ("All of it goes"): the Ant Nest (its map area), THE ANT QUEEN and THE TOXIC ANT QUEEN, the ant raids, every ant spawn.
+- *Superseded:* the roly-poly clones' conversion to beetle clones in old saves (the clones are dropped now).
+
 ### The order that follows (the agent's)
 1. ~~**Delete the electrical domain** (area, door, roly-poly, larva boss; tests and docs).~~ **Done 2026-12-11** (branch `claude/start-game-project-HSh7Z` after build `2026-11-17jp`; not stamped): implemented and verified by `tests/elecgone.js` and the full run (148 suites). Gone from both floors and the game; `ELECTRIC-BREED.md` and `DOMAINS.md` marked Removed. Old saves (the agent's, provisional, in the spirit of "Keep everything"): a roly-poly clone loads as a beetle clone of its class and level; a spot in the domain lands where the game begins; a follower that held it follows again. The junction stays, with nothing behind it (it goes with the old opening at the switch).
 2. **The Carriers' eggs** (followers 2 and 3; their open details asked first, `FACILITY-CIRCUIT.md` §0).
