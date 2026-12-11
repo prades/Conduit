@@ -2631,7 +2631,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.pierce, '1:true:true:true:true', 'PIERCE: through the block as if none (a plain hit on it is halved), the block still up, SLOWED a turn');
         same(r.shatterNo, '1:false', 'SHATTER on one not slowed: a plain hit'); same(r.shatter, '1:0:' + 2 * r.N, 'SHATTER on a slowed one: twice, the slow spent, SHREDDED 2 turns'); same(r.spent, 'true:true', 'the twist spent by the hit');
     });
-    group('THE DEC 9-10 SET, ITS FIRST PART BUILT (docs/CARD-SET-3-VETTING.md §8, §9; the owner, 2026-12-11: "Interview me", each amount his; "Record, then build some")');
+    group('THE DEC 9-10 SET, ITS FIRST PART BUILT (docs/CARD-SET-3-VETTING.md §8, §9; the owner, 2026-12-11: "Interview me", each amount the owner\'s; "Record, then build some")');
     run(`globalThis.__hitM = (f, a, ids, pre, hit, amt) => { const T0 = _cb.turn; for (const k of _CB_HARM) a[k] = 0; a.frozen = false; a.slowFactor = 1; a.toxicWeakenFactor = 1; a.health = a.maxHealth = 1e6; a._cbBlock = false; if (pre) pre(a);
             const L = ids.map(id => CARD_CHANCE[id]); const T = { who: 'act', f, kind: 'basic', mods: L.length ? L : undefined }; _cb.turn = T; f._cbMod = null; f._cbModHold = false; f._cbModsOn = L.length ? L : null;
             const h0 = a.health; applyDamage(a, amt || 100, f, null, false, false, hit || DMG_HIT_MAIN); const d = h0 - a.health; f._cbModsOn = null; _cb.turn = T0; return d; };`);

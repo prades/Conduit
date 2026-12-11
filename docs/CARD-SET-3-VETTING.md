@@ -118,3 +118,35 @@ The owner: "Interview me"; then, question by question in question boxes (each ca
 - **OVERCLOCK** (TAILWIND): **1 electric**: its one energy must be an electric card; if its cost rises later, only one of them must be.
 - **Found:** **"Same as BACKLASH"**: every card of the set in **Pack 1 and Series 2** with the other tactic cards, its rarity by its cost, sold as a single; SPIKED PLATING a **Refined** equip card as THORNS is; the TEAM cards as HOLD THE LINE and POWER SHARE are.
 - **Next:** **"Record, then build some"**: the cards that do not wait for GROUND or WATER are to be built.
+
+## 9. As built: the first part (build `2026-11-17jx`)
+The owner: "Record, then build some". Built: the cards that wait for no new element and need no new way to pick. **Ten tactic cards and one equip card.** Each a card of the deck alone (`tc:5`), in **Pack 1 and Series 2** with the other tactic cards, its rarity by its cost, sold as a single and rated by the card market (§8, "Same as BACKLASH"); its symbol borrowed from an existing card's (`js/cardicons.js`, the agent's picks).
+
+| Card | Kind, cost | Its words on the face | Where |
+|---|---|---|---|
+| **RAW POWER** | MODIFY, 1, any follower's | That attack: ×1.5 damage. It puts on no status. | `CARD_CHANCE.raw_power`; `cardBattleStatusOk` refuses a status (not a push or pull); `_cbModHitOne` takes the status, flash and splash off the hit |
+| **HONED EDGE** | MODIFY, 1, any follower's | That attack: ×1.5 damage if it is Slashing. | `_CB_COND.slash` (the hit's own type, else the form's) |
+| **AFFINITY** | MODIFY, 1, electric | That attack: each energy of its own element on it adds 20%, not 10%. | `cardBattleEnergyBoost` doubles the boost |
+| **AMPED** | MODIFY, 1, electric | That attack: +25% damage, and its next 2 basic hits too. | `cardBattleSet3Mult`, `_cbAmp` |
+| **HANDOFF** | MODIFY, 1, blossom | That attack: the nearest ally beside the enemy hits it too, its basic hit, free. | `_cbHandoff` (once a turn; the ally keeps its own turn) |
+| **ON A ROLL** | ACTION, 1, fire | No attack this turn. Each knockout: its attacks +25%, all battle. | `_cbRoll`, counted by `cardBattleFelled` |
+| **DEAD MAN'S SWITCH** | ACTION, 0 energy and 3 Instinct, flux | No attack this turn. Till its next turn, the enemy that knocks it out falls too. | `_cbDms`, `cardBattleFelled`; refused under 3 Instinct; the Instinct given back when it is taken back |
+| **OVERCLOCK** | TEAM, 1 (one electric) | Each walks 1 hex farther, for 2 turns. | `cardBattleTeam` (`teamFast`), `_cbTiles`; refused with no electric card in the hand |
+| **BLAST SHIELD** | TEAM, 1 | This round, an enemy's spread hit does nothing to them. | `cardBattleBlastShield` (in `applyDamage`), refused when already up this round |
+| **FOR THE FALLEN** | TEAM, 1 | This round, their attacks +25% for each of yours that has fallen. | `cardBattleSet3Mult`, `_cbFallenN`; refused when none has fallen |
+| **SPIKED PLATING** | equip card, Refined | UP CLOSE: HITS BACK 25% | `EQUIP_TACTICS` (`js/cards.js`), `equipTacticSpiked` in `applyDamage` |
+
+**The agent's readings, provisional (each the owner's to change):**
+- **RAW POWER, HONED EDGE and SPIKED PLATING have no element** (any follower's; the page's rock and metal are not in the game): their look is the open question of §5.
+- **AMPED's "next 3 basic attacks"**: as a MODIFY card it goes on an attack, so that attack is the first of the three and its follower's next **2** basic hits are the rest (one counted a turn).
+- **OVERCLOCK's "+1 speed"**: the battle's speed is how far a follower walks, so **1 hex farther** for 2 turns (its own and the next); its order by speed in a round is not changed.
+- **BLAST SHIELD's "spread hit"**: a Secondary's hit (the spread attacks, `SECONDARY-SPREAD-DRAFT.md`) or an earthquake blow; an Ultimate is not counted.
+- **DEAD MAN'S SWITCH's "3 Instinct"**: 3 of the Instinct meter's levels, spent when it is placed (it can be played only at 3 or more).
+- **SPIKED PLATING's "close"**: the attacker beside the wearer (on a hex next to it) when the hit lands; 25% of the hit as it landed, at least 1, after a block (so a blocked hit still sends some back).
+- **HANDOFF** with no ally beside the enemy: no extra hit, the card spent all the same.
+
+**Not built yet (the rest of the set, `OPEN-QUESTIONS.md` §2-set3):** FINAL DRAIN (the game's enemies hold no energy), TRANSPOSE (a TEAM card that picks two followers: the fan picks none today), WARP STEP (its class, the page's "Trickster", is not one of the game's), SEED MINE (a class card of a class the game's class-card rule does not list yet), DOUBLE WIDE and PURSUIT (each a larger piece of work), and UPHEAVAL, TREMOR STEP and SWELL (they wait for GROUND and WATER).
+
+**Verified:** `tests/cardbattle.js`, "THE DEC 9-10 SET, ITS FIRST PART BUILT" (the eleven cards' table; each MODIFY card's effect against a plain hit; HANDOFF's ally's basic hit; ON A ROLL's knockouts and DEAD MAN'S SWITCH's killer felled, its Instinct paid and refused; the three TEAM cards played and refused; SPIKED PLATING's 25% back and not from afar), and the counts in `tests/cardface.js` (77 tactic cards a run can own, each face fitting 225 × 315 in a real browser), `tests/cards.js`, `tests/packs.js`, `tests/series2.js`, `tests/classcards.js`, `tests/playercards.js`, `tests/market.js`, `tests/deckfit.js`, `tests/cardfan.js`. **Not played by hand; not seen on an iPad; the tactic trial not re-run.**
+
+**The robots:** they play no tactic, TEAM or equip cards yet (`FACILITY-CIRCUIT.md` §4, stage RI). A blow of a robot's form counts for ON A ROLL, DEAD MAN'S SWITCH, BLAST SHIELD and SPIKED PLATING as any enemy's does.

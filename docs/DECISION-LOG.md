@@ -4718,3 +4718,12 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - **Alternatives not taken:** HANDOFF cut or kept two-step; UPHEAVAL a word of its own; the class cards at their plain cost; DEAD MAN'S SWITCH a real trick card got at a junction.
 - **Next:** the owner: "Record, then build some" (the cards that do not wait for GROUND or WATER).
 - **Status:** Decided; building.
+
+## DECISION: The Dec 9–10 set's first part built (2026-12-11, branch `claude/zen-cerf-3m8mq5`, build `2026-11-17jx`)
+- Context: the owner's answers of the second interview (`CARD-SET-3-VETTING.md` §8), then "Record, then build some".
+- Built as answered: RAW POWER, HONED EDGE, AFFINITY, AMPED, HANDOFF (MODIFY); ON A ROLL, DEAD MAN'S SWITCH (ACTION; the latter 0 energy and 3 Instinct); OVERCLOCK, BLAST SHIELD, FOR THE FALLEN (TEAM); SPIKED PLATING (a Refined equip card). Found as BACKLASH is.
+- The agent's readings, provisional: AMPED's three basics counting the attack it is on; OVERCLOCK as 1 hex farther; BLAST SHIELD's spread hit a Secondary or earthquake blow; SPIKED PLATING's close hit a blow from beside, 25% of it as landed; no element for RAW POWER, HONED EDGE and SPIKED PLATING; the symbols borrowed.
+- Not built: FINAL DRAIN, TRANSPOSE, WARP STEP, SEED MINE, DOUBLE WIDE, PURSUIT (questions in `OPEN-QUESTIONS.md` §2-set3, or larger work); UPHEAVAL, TREMOR STEP, SWELL (wait for GROUND and WATER).
+- The robots: a gap (`FACILITY-CIRCUIT.md` §4, stage RI).
+- Affected: `js/cardbattle.js`, `js/helpers.js`, `js/cards.js`, `js/cardicons.js`, `js/decks.js`; tests `cardbattle`, `cardface`, `cards`, `packs`, `series2`, `classcards`, `playercards`; `CARD-SET-3-VETTING.md` §9, `TEAM-CARDS.md` §7, `OPEN-QUESTIONS.md` §2-set3, `FACILITY-CIRCUIT.md` §4.
+- Status: Implemented and verified (named tests); not played by hand.

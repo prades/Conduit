@@ -4,6 +4,16 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-11
 
+### Build `2026-11-17jx` · branch `claude/zen-cerf-3m8mq5` (over main's `jw`) · THE DEC 9–10 SET, FIRST PART: TEN TACTIC CARDS AND SPIKED PLATING
+- **The ask** (the owner, 2026-12-11): "Interview me", the set's amounts answered card by card (`CARD-SET-3-VETTING.md` §8), then "Record, then build some".
+- **Seven tactic cards of a follower's:** RAW POWER (×1.5, no status), HONED EDGE (×1.5 if Slashing), AFFINITY (matching energy 20%, not 10%), AMPED (+25%, and its next 2 basic hits), HANDOFF (the nearest ally beside the enemy adds its basic hit, free), ON A ROLL (+25% a knockout, all battle), DEAD MAN'S SWITCH (0 energy and 3 Instinct: till its next turn, the enemy that knocks it out falls too).
+- **Three TEAM cards your cube plays:** OVERCLOCK (one electric: every follower walks 1 hex farther for 2 turns), BLAST SHIELD (this round no enemy spread hit hurts them), FOR THE FALLEN (this round +25% for each of yours that has fallen).
+- **An equip card:** SPIKED PLATING (Refined): an enemy that hits it from beside takes 25% of that hit back, blocked or not.
+- **Found** in Pack 1 and Series 2, sold as singles, rated by the card market; 77 tactic cards a run can own (was 67).
+- **The agent's readings, provisional:** `CARD-SET-3-VETTING.md` §9. **Open:** the rest of the set's questions (`OPEN-QUESTIONS.md` §2-set3).
+- **The robots:** a gap (`FACILITY-CIRCUIT.md` §4, stage RI).
+- **Verified:** `tests/cardbattle.js` "THE DEC 9-10 SET, ITS FIRST PART BUILT" (six new checks) and the counts and faces in `cardface`, `cards`, `packs`, `series2`, `classcards`, `playercards`, `market`, `deckfit`, `cardfan`. **Not verified:** a battle played by a person; the look on an iPad; the tactic trial not re-run.
+
 ### Build `2026-11-17jw` · branch `claude/start-game-project-HSh7Z` (over main's `jv`) · NO BUGS, NO CLONES, NO WILD CREATURES
 - **The ask** (the owner, 2026-12-11): "Bugs and clones are gone in this new game. No predators." Answers: the insect creatures, the ants too; "The whole clone system"; "Now, everywhere"; the Mutator "Keep, no clone"; "Only robots" to fight. Roaming insects to become prize bots ("Roaming robots to battle"), not built.
 - **Removed:** every insect and ant creature (`Predator` and its six species), both Ant Queens, the Ant Nest (14 rooms), the ant raids, every spawner, the whole clone system, their pictures and catalog entries; ten scripts deleted. The turrets kept in `js/sentries.js`, recruiting in `js/recruit.js`; breeding, the roster, the Circuit robots and the Mutator class (serum, lab, cards) stay.
