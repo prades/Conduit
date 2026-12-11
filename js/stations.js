@@ -66,7 +66,7 @@ const STATION_KINDS = {
     // THE CARD SHOP's sheet opens (js/cardsui.js cardShopOpen: PACKS, SINGLES, SELL). Anyone, any time; nothing is spent at the counter itself.
     card_shop: { name: "THE CARD SHOP", verb: "SHOP AT THE COUNTER", classes: null,
         use: () => typeof cardShopOpen === "function" && cardShopOpen() ? { ok: true, msg: "", quiet: true } : { ok: false, why: "THE SHOP IS SHUT" } },
-    charger: { name: "CHARGING STATION", classes: null, cooldown: 5400, powered: true,
+    charger: { name: "CHARGING STATION", verb: "RECHARGE", classes: null, cooldown: 5400, powered: true,   // (the old floor's; the hexagon floor has THE HEALING BAY in its place, js/npc.js HEAL_BAY. verb: build 2026-11-17jo, its button read "undefined")
         use: () => {   // (the rounds go into a gun in hand: with none, js/weapons.js, there is nothing to fill; a Technomancer still gets its cell)
             const gun = typeof weaponInHand !== "function" || weaponInHand(), was = playerAmmo; let cell = 0; if (playerClassKey === "technomancer") cell = invAdd("power_cell", 1);
             if (!gun && !cell) return { ok: false, why: "NOTHING OF YOURS TO CHARGE" };

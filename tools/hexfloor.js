@@ -36,9 +36,9 @@ const keep = ['door_arena_hallway', 'conn_arena_hallway', 'r_arena_steps', 'door
 // the Experiment Lab is in the floor's way (drawn where areas 7 and 8 are): it goes to a part of the map of its own, reached by its stairs (192 tiles west: nothing else is out there)
 const interiors = [];   // (the Experiment Lab is a bay of the floor: no part of the map of its own)
 // THE FURNISHING (approved 2026-11-28; design/maps/hex-ground-floor/furnishing.py writes furnishing.json in the game's own frame): its pieces, the stations of today's pieces it brings back
-// (the junction, the mech bay (in the Experiment Lab's bay since 2026-12-05), the charger, the tuning bench, by today's ids), the electrical domain's door beside the junction (and with it the domain), and the Crystal on its hex
+// (the junction, the mech bay (in the Experiment Lab's bay since 2026-12-05), the charger, the tuning bench, by today's ids) and the Crystal on its hex (the electrical domain's door beside the junction went with the domain, 2026-12-11: docs/DOMAINS.md)
 const FUR = JSON.parse(fs.readFileSync(path.join(ROOT, 'design/maps/hex-ground-floor/furnishing.json'), 'utf8'));
-const one = o => { const q = Object.assign({}, o); if (q.room) q.room = ONE; if (q.rooms) q.rooms = q.rooms.map(r => r === 'elec_servers' ? r : ONE); delete q.corner; return q; };   // (the furnishing's zones are the one floor)
+const one = o => { const q = Object.assign({}, o); if (q.room) q.room = ONE; if (q.rooms) q.rooms = q.rooms.map(() => ONE); delete q.corner; return q; };   // (the furnishing's zones are the one floor)
 const props = (FUR.pools || []).map(one).concat(FUR.props.map(one)), stations = FUR.stations.map(one), pickups = (FUR.pickups || []).map(one);   // (pickups: the mech's legs and core by the mech bay in the Experiment Lab's bay, 2026-12-05: docs/CARD-SHOP.md §1.1)   // (the pools first: water, kind pool, walkable only where frozen)
 portals.push(...FUR.portals.map(one)); connections.push(...FUR.connections.map(one));
 if (FUR.crystal) ch.objects[0].at = FUR.crystal.map(v => Math.round(v));

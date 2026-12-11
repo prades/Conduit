@@ -120,6 +120,7 @@ function followerHealSpots() {   // { x, y, r, by } each (by: the follower a BLO
         const role = playerTechRole(), k = role && role.kit && role.kit.grove;
         if (k) for (const R of (_fp.F.relays || [])) { if (!relayOnline(R.id)) continue; const s = facilityRelayAt(R.id); if (s) out.push({ x: s.x, y: s.y, r: k.radius }); }
     }
+    for (const b of healBays()) out.push({ x: b.x, y: b.y, r: HEAL_BAY.spot });   // (THE HEALING BAY, below)
     if (typeof followers !== "undefined" && typeof ELEMENT_MEND !== "undefined") for (const m of followers) if (m && !m.dead && m.team === "green" && m.element === "blossom" && !m.returningToCrystal) out.push({ x: m.x, y: m.y, r: ELEMENT_MEND.radius, by: m });
     return out;
 }
@@ -151,6 +152,42 @@ function followerSeekHeal(actor, foe) {
     return true;   // (in it: it holds still while it mends)
 }
 
+// THE HEALING BAY (build 2026-11-17jo; the owner, 2026-12-11: "the charging station in the middle of the map, the hexagon map, should be redesigned a little bit, and it should be a healing bay";
+// asked: "Stand it to heal, remove the gun or recharge aspect", "Your squad", "Healing only"; its look, of three drafts: "Mend halo", design/props/models/healbay.js). The hexagon ground floor's
+// (?hexfloor): seven hexes of the floor in the charging station's place (design/maps/hex-ground-floor/furnishing.py), walked on but for its pylon (js/facility.js FAC_WALK_ON). No station, no tap.
+//  - STANDING ON IT: every HEAL_BAY.every frames, a follower of yours (your squad; a clone of yours too) standing on any of its seven hexes heals HEAL_BAY.share of its max health (healUnit:
+//    a green "+n" over it). You, the cube, do not. Not while a card battle is on (the battle has its own healing).
+//  - IT WALKS THERE ON ITS OWN: out of a fight (no enemy it has seen), a follower of yours that is hurt, while it and you are both within HEAL_BAY.reach tiles of the bay, walks onto a hex of the
+//    bay's ring (its own, by its place among yours: HEAL_BAY.ring) and stands there until it is whole; then it follows you as before. One that is posted to a room keeps to its round.
+//  - IN A FIGHT in real time the bay is one of the healing spots (followerHealSpots above: a follower that is not RECKLESS goes under half and leaves at 80%, COMBAT.md §10).
+// The share, the beat, the reach and the spot's size: the agent's (provisional; docs/OPEN-QUESTIONS.md).
+const HEAL_BAY = { share: 0.1, every: 60, reach: 10, spot: 1.5, ring: [[0.5, 0.866], [-0.5, 0.866], [1, 0], [-1, 0], [0.5, -0.866], [-0.5, -0.866]] };   // (ring: the hexes round the middle, the camera's side first)
+function healBays() {   // the bays in the map: [{ s: its solid, x, y: its middle hex }], kept for the map they were read from
+    const F = typeof _fp !== "undefined" && _fp ? _fp.F : null; if (!F || !F.solids) return [];
+    if (F._healBays) return F._healBays;
+    const out = F.solids.filter(s => s.kind === "healbay" && s.bb && s.poly).map(s => ({ s, x: (s.bb[0] + s.bb[2]) / 2, y: (s.bb[1] + s.bb[3]) / 2 }));
+    Object.defineProperty(F, "_healBays", { value: out, enumerable: false, writable: true }); return out;
+}
+function healBayAt(x, y) { for (const b of healBays()) if (!b.s.open && x >= b.s.bb[0] && x <= b.s.bb[2] && y >= b.s.bb[1] && y <= b.s.bb[3] && facilityPointInPoly(x, y, b.s.poly)) return b; return null; }   // the bay whose seven hexes (x, y) is on
+// the 2D game's draw depth of a body standing on a bay: after the bay (drawn whole, js/facilityplay.js FP_WALK_DEPTH), in the order of x + y among those on it; null for one that is not on one
+function healBayDepth(o) { if (!o || !Number.isFinite(o.x)) return null; const b = healBayAt(o.x, o.y); return b && typeof FP_WALK_DEPTH !== "undefined" ? b.x + b.y + FP_WALK_DEPTH + 0.01 + (o.x + o.y - b.x - b.y + 3) * 1e-3 : null; }
+function _healBayMine(a) { return !!a && !a.dead && a.team === "green" && a.maxHealth > 0 && a !== (typeof player !== "undefined" ? player : null); }
+function healBayTick() {
+    const f0 = typeof frame !== "undefined" ? frame : 0; if (f0 % HEAL_BAY.every || typeof followers === "undefined" || !healBays().length) return;
+    if (typeof cardBattleActive === "function" && cardBattleActive()) return;
+    for (const a of followers) if (_healBayMine(a) && a.health < a.maxHealth && healBayAt(a.x, a.y) && typeof healUnit === "function") healUnit(a, a.maxHealth * HEAL_BAY.share, "healbay");
+}
+// where a hurt follower of yours goes, out of a fight (followPlayer below): its hex of the nearest bay's ring, or null to follow you as before
+function healBaySpot(a) {
+    if (!_healBayMine(a) || !(a.health < a.maxHealth) || a.post || (a._nearestEnemy && !a._nearestEnemy.dead) || typeof player === "undefined" || !player) return null;
+    if (typeof cardBattleActive === "function" && cardBattleActive()) return null;
+    let best = null, bd = HEAL_BAY.reach;
+    for (const b of healBays()) { const d = Math.hypot(b.x - a.x, b.y - a.y); if (d <= bd && Math.hypot(b.x - player.x, b.y - player.y) <= HEAL_BAY.reach) { bd = d; best = b; } }
+    if (!best) return null;
+    const mine = followers.filter(_healBayMine), k = Math.max(0, mine.indexOf(a)) % HEAL_BAY.ring.length, o = HEAL_BAY.ring[k];
+    return [best.x + o[0], best.y + o[1]];
+}
+
 function updateRTSNPC(actor) {
     if (actor.spawnProtection===undefined) actor.spawnProtection=0;
     if (actor.dead) return;
@@ -161,7 +198,6 @@ function updateRTSNPC(actor) {
         if (actor.retreatUntil > (typeof frame !== "undefined" ? frame : 0)) { actor._shotWind = 0; actor._shotTarget = null; }   // (a retreat cancels it)
         else { if (--actor._shotWind <= 0) _mageShotFire(actor); return; }
     }
-    if (actor.curled > 0) return;   // CURLED UP (a roly-poly clone, js/rolypoly.js): in its wheel it does nothing until its timer is out
     if (actor.isFollower && actor._blockUntil > 0 && _blockTick(actor)) return;   // BLOCKING (followerTactic above): rooted, half damage, nothing else till its time is out
     if (actor.asleep > 0) return;   // ASLEEP (the Sleeping Potion's original takes your followers and clones too: js/combat.js applySleep): it does nothing until the sleep's timer, which updateStatusEffects runs down, is out
     if (actor.isClone && typeof cloneTick === "function" && cloneTick(actor)) return;   // a clone's special and its abdomen shot (js/clone.js): a special that is winding up or under way has the step
@@ -494,9 +530,11 @@ function followPlayer(actor) {
     const nt = actor.naturalTrait && NATURAL_TRAITS[actor.naturalTrait];
     if (nt && nt.onIdle) nt.onIdle(actor);
     let tx = player.x, ty = player.y, stop = actor.wanderRadius || FOLLOW_STOP;
+    // THE HEALING BAY (healBaySpot above): hurt, with the bay near, it goes to its hex of the bay's ring and stands there till it is whole
+    const bay = healBaySpot(actor); if (bay) { tx = bay[0]; ty = bay[1]; stop = 0.04; }
     // THE FORMATION (js/formation.js, build 2026-11-10b): its place round you, not just near you. Its trait nudges the place: a LONE WOLF's is FORMATION.loneWolf tiles farther out (where that is
     // floor you can see), an EMPATHETIC one's FORMATION.empathetic of the way nearer you, the squad's middle.
-    const spot = typeof formationSpot === "function" ? formationSpot(actor) : null;
+    const spot = !bay && typeof formationSpot === "function" ? formationSpot(actor) : null;
     if (spot) {
         tx = spot[0]; ty = spot[1]; stop = spot.hex ? 1e-6 : FORMATION.stop;   // (a hex's middle, its nudge in it already, is walked onto: js/formation.js _fmHex, §2.85)
         const ox = tx - player.x, oy = ty - player.y, L = Math.hypot(ox, oy);
@@ -504,7 +542,7 @@ function followPlayer(actor) {
         else if (!spot.hex && actor.preferGroup) { tx = player.x + ox * (1 - FORMATION.empathetic); ty = player.y + oy * (1 - FORMATION.empathetic); }
     }
     const baseX = tx, baseY = ty;
-    if (actor.preferGroup && !spot) {
+    if (actor.preferGroup && !spot && !bay) {
         let sx = 0, sy = 0, n = 0;
         for (const o of followers) {
             if (o === actor || o.dead || !o.isFollower) continue;

@@ -1,6 +1,6 @@
 # THE HEXAGON GROUND FLOOR'S FURNISHING (docs/FACILITY.md, "The hexagon ground floor"; the layout approved 2026-11-28, "Good to go"; the new pieces' drafts approved, "Sure"): every piece on
 # hexes of the game's floor grid (js/cardbattle.js THE HEXES), in the game's own frame: the rooms' corners as the game snaps them (js/facility.js _facP), so nothing drifts off its hex or into a wall.
-# Writes furnishing.json (the props, stations and the electrical domain's door, in sketch px, for tools/hexfloor.js) and furnishing.png (the plan, drawn from the same data). Run: python3 furnishing.py
+# Writes furnishing.json (the props and stations, in sketch px, for tools/hexfloor.js) and furnishing.png (the plan, drawn from the same data). Run: python3 furnishing.py
 import json, math, os
 from shapely.geometry import Polygon, Point, LineString
 from shapely.ops import unary_union
@@ -121,11 +121,13 @@ for kind, poly, f in STAIRS:   # nothing else stands on it or right beside it
 print('staircase: flights', [round(v, 2) for v in _len], 'heights', [round(v, 2) for v in _h])
 # THE STATIONS AND ANCHORS (draft-tile hints, as approved)
 add('crystal_chamber', 'R', 'Crystal in its tank', [(5.4, 6.6)])
-add('front_lobby', 'R', 'junction (the electrical domain\'s door beside it)', [(18.5, 0.9)])
-add('front_lobby', 'N', 'stair door down to the electrical domain', [(19.5, 0.9)])
+add('front_lobby', 'R', 'junction', [(18.5, 0.9)])
+# (the stair door down to the electrical domain stood beside it, at (19.5, 0.9), till 2026-12-11: the domain deleted, the owner, "Delete the electricity domain", "Area and creatures": docs/DOMAINS.md)
 # (the four diagonal rows in the middle are gone: the owner, 2026-11-28, "All of the computers need to be aligning the walls, not just stacked in the middle of the room")
 # (THE MECH BAY stood here, in the Warehouse, till 2026-12-05: moved to the Experiment Lab's bay, below, when the Warehouse became the card shop: docs/CARD-SHOP.md §1.1)
-add('lab_hallway', 'R', 'charger', [(35.4, 20.9)])
+# THE HEALING BAY in the charging station's place (the owner, 2026-12-11: "the charging station in the middle of the map, the hexagon map, should be redesigned a little bit, and it
+# should be a healing bay"; "Make them occupy a 7 tile space cleanly"; the look picked: "Mend halo", design/props/models/healbay.js): its hex and the six round it, walked on (js/facility.js FAC_WALK_ON)
+add('lab_hallway', 'R', 'healing bay', [(35.4 + dx, 20.9 + dy) for (dx, dy) in ((0, 0), (1, 0), (0.5, H), (-0.5, H), (-1, 0), (-0.5, -H), (0.5, -H))])
 # (the two sentries taken out, the owner, 2026-12-06: "clean up the facility", the hex floor: floodlight towers and sentry turrets)
 # THE LOUNGE (small: laid by hand along its wall): three sofas against the lounge wall, a coffee table before each, the coffee machine and the whiteboard at its ends, plants
 # (the owner, 2026-11-29: "reassemble the lobby to where there's just couches along the wall facing outward, and then put some paintings up"; asked which is the lobby: "The Lounge"): four
@@ -420,15 +422,15 @@ o.append('</svg>'); open(os.path.join(HERE, 'furnishing.svg'), 'w').write('\n'.j
 
 # ═════════ THE GAME'S DATA (furnishing.json; tools/hexfloor.js puts it in js/hexfloormap.js) ═════════
 # what each piece is in the game: a kind with a sheet (js/propsprites.js PS_FAMILY), one prop a hex (a row of racks is so many racks) or one for its hexes together (a sofa, the mech bay);
-# today's pieces with their stations keep today's ids, so the game's stations and what names them hold (the junction opens the electrical domain's door, the mech bay, the charger, the tuning bench)
+# today's pieces with their stations keep today's ids, so the game's stations and what names them hold (the junction, the mech bay, the tuning bench; the charger's place is the healing bay's, with no station, 2026-12-11)
 KIND = {   # label -> (kind, one prop a hex?, id for a station's prop, station kind)
     'generator': ('generator', 1), 'console': ('console', 1), 'tuning bench (was Teleport Room 1)': ('console', 0, 'console_2', 'tune_bench'), 'sentry': ('sentry', 1),
-    'junction (the electrical domain\'s door beside it)': ('junction', 0, 'junction', 'junction'), 'stair door down to the electrical domain': ('hexhatch', 0),
+    'junction': ('junction', 0, 'junction', 'junction'),
     'server racks (a diagonal row)': ('hexrack', 1), 'server racks (a row in the middle)': ('hexrack', 1), 'sofa': ('hexsofa', 0), 'sofa (facing north)': ('hexsofa', 0), 'telescope': ('telescope', 1), 'coffee table': ('hextable', 1), 'beanbags': ('beanbag', 1), 'coffee machine': ('hexcoffee', 1),
     'whiteboard': ('whiteboard_stand', 1), 'plant': ('plant', 1), 'pallet racks': ('hexpallet', 1), 'mech bay': ('mech_bay', 0, 'mech_bay', 'mech_bay'),
     'six-sided crates': ('hexcrate', 1), 'six-sided barrels': ('hexbarrel', 1), 'cart': ('cart', 1), 'locker': ('locker', 1),
     'staircase up (barred: the floor above is not built)': ('hexstairs', 0), 'floodlight': ('floodlight', 1), 'six-sided crate stack': ('hexcrate_stack', 1),
-    'charger': ('charger', 0, 'charger_hall', 'charger'), 'vending machine': ('vending', 1), 'cooler': ('cooler', 1), 'bin': ('bin', 1), 'bench': ('hexbench', 0),
+    'healing bay': ('healbay', 0, 'heal_bay'), 'vending machine': ('vending', 1), 'cooler': ('cooler', 1), 'bin': ('bin', 1), 'bench': ('hexbench', 0),
     'railing round the stairwell down': ('hexrail', 1),
     'serum hood': ('fume_hood', 0, 'lab_hood', 'serum_hood'), 'sequencer chamber': ('test_chamber', 0, 'chamber_1', 'sequencer'), 'clone bay chamber': ('test_chamber', 0, 'chamber_2', 'clone_bay'), 'analysis cabinet': ('cabinet', 0, 'cabinet_1', 'analysis_bench'),
 }
@@ -499,16 +501,14 @@ for room, k, label, hs in P:
         if kind in ('hexsofa', 'hexbench'): y0, y1 = (y0 + y1) / 2 - 0.3, (y0 + y1) / 2 + 0.36
         if kind == 'hexsofa' and room == 'lounge': kind = 'hexsofaart'   # (the Lounge's: a painting on the wall over it)
         pr = {'id': kd[2] if len(kd) > 2 else pid(kind), 'room': room, 'shape': 'poly', 'poly': [topx(q) for q in [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]], 'status': 'placed', 'kind': kind}
+        if kind == 'healbay':   # (the healing bay: the outline of its seven hexes, which touch, not their box)
+            fl = unary_union([Polygon(HEXP(x, y, 1 / math.sqrt(3))).buffer(1e-6) for (x, y) in hs]).buffer(-1e-6).simplify(1e-4); pr['poly'] = [topx(q) for q in list(fl.exterior.coords)[:-1]]
         if kind == 'hexsofaart' or label == 'sofa (facing north)': pr['face'] = round(math.pi, 4)   # (its back to the south, looking north)
         props.append(pr)
         if len(kd) > 3: stations.append({'id': 'st_' + kd[3], 'room': room, 'prop': kd[2], 'kind': kd[3]})
-# the electrical domain's door: in front of the hatch, shut until the junction is repaired (as today's, js/facilityportals.js)
-hatch = next(p for p in props if p['kind'] == 'hexhatch'); hx0 = sum(q[0] for q in hatch['poly']) / 4 / 20 + 0.5; hy0 = sum(q[1] for q in hatch['poly']) / 4 / 20 + 0.5
-door = {'id': 'portal_lobby_elec', 'room': 'front_lobby', 'rect': [topx((hx0 - 0.5, hy0 + 0.55))[0], topx((hx0 - 0.5, hy0 + 0.55))[1], topx((hx0 + 0.5, hy0 + 1.4))[0], topx((hx0 + 0.5, hy0 + 1.4))[1]],
-        'arrive': topx((hx0, hy0 + 2.2)), 'to': 'portal_elec_lobby', 'label': 'ELECTRICAL DOMAIN', 'kind': 'stairs_down', 'needs': 'junction', 'well': True,
-        'note': 'The stair door down to the electrical domain: the hooded hatch in the Server Room beside the junction. Shut until the junction is repaired.'}
 pickups = [{'id': i, 'room': 'hx_lab', 'at': topx(at), 'items': it, 'class': 'technomancer', 'note': n} for (i, at, it, n) in PICKUPS]   # (the mech's parts by the mech bay)
-json.dump({'pools': POOL_PROPS, 'props': props, 'stations': stations, 'pickups': pickups, 'crystal': crystal, 'portals': [door], 'connections': [{'id': 'conn_lobby_elec', 'rooms': ['front_lobby', 'elec_servers'], 'portal': 'portal_lobby_elec'}], 'cornerKinds': sorted(used)},
+json.dump({'pools': POOL_PROPS, 'props': props, 'stations': stations, 'pickups': pickups, 'crystal': crystal, 'portals': [], 'connections': [],   # (the electrical domain's door and its connection went with the domain, 2026-12-11)
+           'cornerKinds': sorted(used)},
           open(os.path.join(HERE, 'furnishing.json'), 'w'), indent=1)
 print(len(props), 'props,', len(stations), 'stations; corner kinds:', ' '.join(sorted(used)))
 

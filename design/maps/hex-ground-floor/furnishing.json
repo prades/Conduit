@@ -1425,54 +1425,85 @@
    "kind": "junction"
   },
   {
-   "id": "hx_hexhatch_1",
-   "room": "front_lobby",
-   "shape": "poly",
-   "poly": [
-    [
-     380.6,
-     84.92
-    ],
-    [
-     399.4,
-     84.92
-    ],
-    [
-     399.4,
-     102.92
-    ],
-    [
-     380.6,
-     102.92
-    ]
-   ],
-   "status": "placed",
-   "kind": "hexhatch"
-  },
-  {
-   "id": "charger_hall",
+   "id": "heal_bay",
    "room": "lab_hallway",
    "shape": "poly",
    "poly": [
     [
-     700.6,
-     500.62
+     660.0,
+     503.84
     ],
     [
-     719.4,
-     500.62
+     660.0,
+     515.39
     ],
     [
-     719.4,
-     518.62
+     670.0,
+     521.16
     ],
     [
-     700.6,
-     518.62
+     670.0,
+     532.71
+    ],
+    [
+     680.0,
+     538.48
+    ],
+    [
+     690.0,
+     532.71
+    ],
+    [
+     700.0,
+     538.48
+    ],
+    [
+     710.0,
+     532.71
+    ],
+    [
+     710.0,
+     521.16
+    ],
+    [
+     720.0,
+     515.39
+    ],
+    [
+     720.0,
+     503.84
+    ],
+    [
+     710.0,
+     498.07
+    ],
+    [
+     710.0,
+     486.52
+    ],
+    [
+     700.0,
+     480.75
+    ],
+    [
+     690.0,
+     486.52
+    ],
+    [
+     680.0,
+     480.75
+    ],
+    [
+     670.0,
+     486.52
+    ],
+    [
+     670.0,
+     498.07
     ]
    ],
    "status": "placed",
-   "kind": "charger"
+   "kind": "healbay"
   },
   {
    "id": "hx_hexsofaart_1",
@@ -2863,12 +2894,6 @@
    "kind": "junction"
   },
   {
-   "id": "st_charger",
-   "room": "lab_hallway",
-   "prop": "charger_hall",
-   "kind": "charger"
-  },
-  {
    "id": "st_sequencer",
    "room": "hx_lab",
    "prop": "chamber_1",
@@ -2947,37 +2972,7 @@
   100.0,
   215.17
  ],
- "portals": [
-  {
-   "id": "portal_lobby_elec",
-   "room": "front_lobby",
-   "rect": [
-    380.0,
-    104.92,
-    400.0,
-    121.92
-   ],
-   "arrive": [
-    390.0,
-    137.92
-   ],
-   "to": "portal_elec_lobby",
-   "label": "ELECTRICAL DOMAIN",
-   "kind": "stairs_down",
-   "needs": "junction",
-   "well": true,
-   "note": "The stair door down to the electrical domain: the hooded hatch in the Server Room beside the junction. Shut until the junction is repaired."
-  }
- ],
- "connections": [
-  {
-   "id": "conn_lobby_elec",
-   "rooms": [
-    "front_lobby",
-    "elec_servers"
-   ],
-   "portal": "portal_lobby_elec"
-  }
- ],
+ "portals": [],
+ "connections": [],
  "cornerKinds": []
 }

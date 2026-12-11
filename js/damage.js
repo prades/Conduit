@@ -27,7 +27,7 @@ const DMG_SHORT = { slashing: "SLASH", piercing: "PIERCE", projectile: "SHOT", c
 // ADVANTAGES COUNT FOR MORE, AND NOTHING DOES NOTHING (the owner, 2026-11-23: "if the player has an advantage it can go all the way up to 3 times that, but I don't like it how the player seemingly
 // attacks creatures at the low level game and does no damage because of the resistances"; asked: advantages "Stack up to x3", resistances "Mild, never zero"). A weakness is ×1.75 (1.3 till build
 // 2026-11-17dc), as an element's match-up is (js/elements.js); they multiply, and a hit is never more than DMG_ADV_CAP times what it would be with none. A resistance is ×0.7 as it was. What was
-// IMMUNE (the roly-poly to Crushing and Slashing; ice against core) is a strong resistance, DMG_IMMUNE, and never nothing. 1.75 and 0.5 are the agent's, PROVISIONAL.
+// IMMUNE (ice against core; the roly-poly to Crushing and Slashing till it was deleted, 2026-12-11) is a strong resistance, DMG_IMMUNE, and never nothing. 1.75 and 0.5 are the agent's, PROVISIONAL.
 const DMG_WEAK = 1.75, DMG_RESIST = 0.7, DMG_IMMUNE = 0.5, DMG_ADV_CAP = 3;
 const DMG_PHYSICAL_W = 0.5, DMG_ELEMENTAL_W = 0.75;   // the elemental share of a follower's attack: half and half; an Elemental attack a quarter and three quarters
 const DMG_LEAN_STEP = 0.1;                           // a form's lean: each step moves 10% between ATK and SP.ATK (docs/COMBAT.md §7.7)
@@ -40,9 +40,7 @@ const DMG_RACE = {
     spider:   { weak: ["slashing", "piercing", "projectile"],   resist: ["elemental"] },
     mantis:   { weak: ["slashing", "piercing", "projectile"],   resist: ["crushing", "earthquake"] },
     moth:     { weak: ["elemental", "projectile"],              resist: ["crushing", "earthquake"] },
-    // the roly-poly (docs/ELECTRIC-BREED.md; the owner, 2026-11-13): IMMUNE to Crushing and Slashing (their physical part does 0; the elemental part lands) and resists
-    // Piercing; weak to Earthquake and Projectile (the agent's, approved with "Build it")
-    rolypoly: { weak: ["earthquake", "projectile"],             resist: ["piercing"], immune: ["crushing", "slashing"] },
+    // (a row may name types it is `immune` to as well: the roly-poly's did, till it was deleted with the electrical domain, 2026-12-11)
 };
 // What each follower subclass is weak to and resists (docs/COMBAT.md §7.8)
 const DMG_SUBCLASS = {
@@ -92,7 +90,7 @@ const DMG_RETIRED_ALT = { bloom: "elemental" };
 // An egg hits with its scythe legs; an egg Mage's shot is a shot.
 const DMG_EGG = "slashing", DMG_EGG_SHOT = "projectile";
 // The enemies' attacks (docs/COMBAT.md §7.8): each race's bite and its special; a clone (the Mutator's) bites with Piercing
-const DMG_RACE_BITE = { ant: "slashing", beetle: "crushing", scorpion: "piercing", spider: "piercing", mantis: "slashing", moth: "crushing", rolypoly: "crushing" };
+const DMG_RACE_BITE = { ant: "slashing", beetle: "crushing", scorpion: "piercing", spider: "piercing", mantis: "slashing", moth: "crushing" };
 const DMG_ABILITY = { "MANDIBLE FRENZY": "slashing", "CARAPACE SLAM": "earthquake", "VENOM LANCE": "piercing", "BLADE FLURRY": "slashing", "LEAP STRIKE": "slashing", "GROUND SLAM": "earthquake" };   // (the wild ants' LEAP STRIKE and GROUND SLAM, js/abilities.js: the agent's, provisional)
 
 // The hits, made once (an attack passes one of these; nothing is allocated per hit)
@@ -144,7 +142,7 @@ function dmgRow(t) {
     if (t.speciesName && DMG_RACE[t.speciesName]) return DMG_RACE[t.speciesName];
     return null;
 }
-function dmgRowMult(row, type) { return !row || !type ? 1 : row.immune && row.immune.indexOf(type) >= 0 ? DMG_IMMUNE : row.weak.indexOf(type) >= 0 ? DMG_WEAK : row.resist.indexOf(type) >= 0 ? DMG_RESIST : 1; }   // (an immune type: ×0, the roly-poly's)
+function dmgRowMult(row, type) { return !row || !type ? 1 : row.immune && row.immune.indexOf(type) >= 0 ? DMG_IMMUNE : row.weak.indexOf(type) >= 0 ? DMG_WEAK : row.resist.indexOf(type) >= 0 ? DMG_RESIST : 1; }   // (an immune type: DMG_IMMUNE)
 // A form's lean (docs/COMBAT.md §7.7): Elemental species +1, spine-legged (the Crustacean's, renamed) and mollusk −1, a main attack typed Elemental +1 more; an egg none
 function dmgLean(f) {
     const id = dmgFormId(f); if (!id) return 0;
@@ -180,9 +178,14 @@ function dmgNorm(f, stat, w) {
 
 // ── A HIT ─────────────────────────────────────────────────
 // The amount after its two parts meet the target (called by applyDamage before defense; a set amount and a reflected hit never come here).
+// ELEMENTAL AND EARTHQUAKE ATTACKS CANNOT BE BLOCKED (the owner, 2026-12-11: "Every elemental attack", "Rule now"; docs/TECHNICIAN-SECONDARIES.md §3): the last hit's share that no block of a
+// card battle touches (js/helpers.js applyDamage: BLOCK, the guard cards, a block's Instinct): the whole of an Elemental attack (a Mage's), the elemental part of a mixed one, the physical part of an
+// Earthquake one. A hit of no element (an unevolved follower without an energy card) is plain and blockable. Both sides' blocks
+const DMG_UNBLOCK = { on: true };
+let dmgFreeShare = 0;
 let dmgBaseShare = 1;   // THE BONUS IN A HIT (docs/BATTLE-LOOK.md §2, 11): the last hit's share with no weakness, advantage or Opportunity in it (resistances kept); the battle view lands the rest second
 function dmgApply(target, amount, source, element, hit) {
-    let phys, elem, ptype, el, player = false;
+    let phys, elem, ptype, el, player = false, elType = false;
     if (source && source.isFollower && !source.isClone && hit.which) {
         ptype = hit.type || dmgFormType(source, hit.which);
         const _cmw = source && (source._cbMod || source._cbModsOn) && typeof cardBattleMod === "function" ? cardBattleMod(source, target) : null, _cw = _cmw ? _cmw.w : undefined;   // (CARD TYPES: the MODIFY cards on the attack, js/cardbattle.js _cbModsMerge)   // (a chance card: HEAVY BLOW all physical, ELEMENTAL SURGE all elemental, js/cardbattle.js)
@@ -192,7 +195,7 @@ function dmgApply(target, amount, source, element, hit) {
         phys = k * (1 - w) * A; elem = k * w * S;
         if (hit.which !== "special" && typeof energyPower === "function") elem *= energyPower(source);
         if (typeof cardBattleEnergyBoost === "function") { const b = cardBattleEnergyBoost(source, hit); if (b !== 1) { phys *= b; elem *= b; } }   // ENERGY IN THE HAND (js/cardbattle.js, build 2026-11-17fs): each matching energy on it, +10% to its Secondary and, in its turn, its Ultimate   // ENERGY (js/energy.js, build 2026-11-13y): an evolved follower's cards of its own element scale the elemental part of its everyday hits and moves (not an Ultimate's or a special's)
-        if (ptype === "elemental") ptype = null;   // an Elemental attack's physical quarter has no type
+        if (ptype === "elemental") { ptype = null; elType = true; }   // an Elemental attack's physical quarter has no type
         const _ce = _cw !== undefined && source._cbMod && source._cbMod.elem ? source._cbMod.elem : null;   // (INFERNO LASH: all fire, js/cardbattle.js)
         el = _ce || element || source.element || null;
         if (el === "none") el = null;
@@ -201,7 +204,7 @@ function dmgApply(target, amount, source, element, hit) {
         el = hit.element || element || (source && source.element) || null;
         if (el === "none") el = null;   // NO ELEMENT (js/config.js; an unevolved follower without an energy card, docs/ENERGY-CARDS.md): its hit is plain, ×1 against everything
         let w = 0;
-        if (ptype === "elemental") { w = 1; ptype = null; }
+        if (ptype === "elemental") { w = 1; ptype = null; elType = true; }
         else if (el && !player) w = 0.5;           // an enemy with an element: half and half
         phys = amount * (1 - w); elem = amount * w;
     }
@@ -211,6 +214,8 @@ function dmgApply(target, amount, source, element, hit) {
     const bare = !el && !!source && source.element === "none";
     let em = 1, emBase = 1;   // (emBase: the same with no weakness or advantage in it, only what resists: dmgBaseShare)
     if (elem > 0 && !bare) { em = dmgRowMult(row, "elemental"); emBase = Math.min(em, 1); if (el && target.element && typeof getElementMultiplier === "function") { const g = getElementMultiplier(el, target.element); em *= g; emBase *= Math.min(g, 1); } }
+    // A WARD (js/cards.js EQUIP_WARDS, build 2026-11-17ju): a follower wearing the ward of the hit's element takes its element's part ×DMG_RESIST, on top of the wheel (the owner, 2026-12-11: "×0.7, stacks")
+    if (elem > 0 && !bare && el && target.isFollower && typeof equipWardMult === "function") { const wm = equipWardMult(target, el); if (wm !== 1) { em *= wm; emBase *= wm; } }
     // a player's weapon with an element (the gun's round in the selected element, or a role's) still sets the triangle on the whole hit, as it did
     let whole = 1, opp = 1;   /* (opp: an Opportunity card's share, on top of the cap: the cap is on the advantages themselves) */
     if (player && phys > 0 && el && target.element && typeof getElementMultiplier === "function") whole = getElementMultiplier(el, target.element);
@@ -236,6 +241,8 @@ function dmgApply(target, amount, source, element, hit) {
     { const sk = typeof soakedMult === "function" ? soakedMult(target, el) : 1; if (sk !== 1) { if (elem > 0 && !bare) em *= sk; if (player && phys > 0) whole *= sk; if (((elem > 0 && !bare) || (player && phys > 0)) && typeof statusComboNote === "function") statusComboNote(target, STATUS_COMBO_SOAK[el]); } }
     const total = Math.min((phys * pm + elem * em) * whole, (phys + elem) * DMG_ADV_CAP) * opp, base = (phys * Math.min(pm, 1) + elem * emBase) * wholeBase;
     dmgBaseShare = total > 1e-9 && base < total - 1e-9 ? Math.max(0, base / total) : 1;
+    { const raw = phys * pm + elem * em, free = bare ? (ptype === "earthquake" ? phys * pm : 0) : elType ? raw : (ptype === "earthquake" ? phys * pm : 0) + elem * em;   // (THE BLOCK RULE: its share no block touches)
+      dmgFreeShare = raw > 1e-9 ? Math.max(0, Math.min(1, free / raw)) : (elType && !bare ? 1 : 0); }
     return total;
 }
 // A word for each part that met a weakness or a resistance; one set a target every 12 frames, so a flurry does not stack them

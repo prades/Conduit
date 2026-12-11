@@ -3,6 +3,7 @@
 - **Status:** **Implemented and verified** in build `2026-11-17iw` (the owner, 2026-12-07: "Build team cards"): the TEAM type, HOLD THE LINE and POWER SHARE, played from the hand in a card battle (§6). The rules and the first two cards are the owner's (three question boxes, 2026-12-07); the readings of §3 are the agent's, provisional. **Not built:** the robots' side (§5).
 - **The ask** (the owner, 2026-12-07): "Okay, so I thought about a new type of card. It would be called like a team card, and it would affect the entire team."
 - **Branch:** recorded on `claude/friendly-thompson-w581x0` over main's `2026-11-17it`; built there over main's `2026-11-17iu`.
+- **Four more TEAM cards decided, not built** (the owner, 2026-12-11, vetting the Notion set: `CARD-SET-3-VETTING.md` §2): OVERCLOCK (was TAILWIND: the squad +1 speed for 2 turns; needs electric), BLAST SHIELD (was WIDE GUARD: no damage from spread hits this round), TRANSPOSE (was ALLY SWITCH: any two of yours trade hexes), FOR THE FALLEN (was SUPREME OVERLORD: the squad hits harder this round for each of yours fallen); names approved 2026-12-11 (§4 there).
 - **Related docs:** `INSTINCT-BATTLES.md` §9.23 (the card types MODIFY, ACTION, ACT TWICE), §9.24 and `FIELD-SPELLS-DRAFT.md` (RESONANCE), §9.10 (the cube's options), §9.13 (the hand pays); `FACILITY-CIRCUIT.md` §4 (the robots); `OPEN-QUESTIONS.md` §2-team.
 
 ## 1. The rules (the owner's answers)

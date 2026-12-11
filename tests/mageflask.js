@@ -106,7 +106,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
     check('dragged over it, a Mage\'s basic card says what letting go does (SETS IT OFF, the blast\'s reach, YOURS TOO); a Brawler\'s says nothing; the auras light it for the Mage\'s card', () => {
         ok(inb.preview && inb.preview.ok === 'now' && /SETS IT OFF/.test(inb.preview.text) && /2 TILES, YOURS TOO/.test(inb.preview.text), 'the Mage\'s: ' + JSON.stringify(inb.preview));
-        same(inb.previewB, null, 'the Brawler\'s'); same(JSON.stringify(inb.aura), '["hazard_x1","hazard_x2"]', 'the auras');
+        same(inb.previewB, null, 'the Brawler\'s'); same(JSON.stringify(inb.aura), '["hazard_x1"]', 'the auras (the flask within the Mage\'s basic reach, 3 tiles since 2026-12-11; the other farther)');
     });
     check('a Brawler\'s card on it is not played; the Mage\'s is its order, held on the flask (the planned turn)', () => {
         same(inb.wrongCard, false, 'the Brawler\'s played'); same(inb.order, true, 'the Mage\'s refused'); same(JSON.stringify(inb.orders), '["basic:hazard_x1"]', 'the orders');

@@ -84,7 +84,7 @@ const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(a
       click($('#cardsRoot .cd-tab[data-shop="sell"]')); await wait(120); click($('#cardsRoot .cd-shopbar [data-kind="equip"]')); await wait(80);
       out.sellRead = read('ember_plating'); var s2 = shardCount; click(btn('ember_plating')); await wait(60); click(btn('ember_plating')); await wait(120);
       out.sold = { got: shardCount - s2, owns: equipOwns('ember_plating'), found: equipIsFound('ember_plating'), shown: !!slab('ember_plating') };
-      click($('#cardsRoot .cd-shopbar [data-kind="tactic"]')); await wait(100); out.blockRead = read('tactic:block'); var b0 = tacticOwned('block'); click(btn('tactic:block')); await wait(60); click(btn('tactic:block')); await wait(60); out.blockKept = tacticOwned('block') === b0;
+      click($('#cardsRoot .cd-shopbar [data-kind="tactic"]')); await wait(100); out.blockRead = read('tactic:rally'); var b0 = tacticOwned('rally'); click(btn('tactic:rally')); await wait(60); click(btn('tactic:rally')); await wait(60); out.blockKept = tacticOwned('rally') === b0;   /* (RALLY in BLOCK's place: no BLOCK card since 2026-12-11) */
       // BROWSE and THE BIG VIEW (CARD-SHOP.md §4, 2b; the owner, 2026-12-06: "a browse feature separate to where you can just look at them [...] a big view where you can look at the cards one by one"): no price
       // to tap in BROWSE; a tap on a card opens it big, ◀ ▶ step (and wrap round), ✕ BACK shuts it; in SINGLES the big view's BUY takes the same two taps
       var big = function(){ var v = $('#cardsRoot .cd-bigview'); if (!v) return null; var bb = v.querySelector('.cd-bigbtn'); return { n: v.querySelector('.cd-bign').textContent, mode: v.querySelector('.cd-bigmode').textContent, name: v.querySelector('.cd-bigname').textContent, kind: v.querySelector('.cd-bigkind').textContent, text: v.querySelector('.cd-bigtext').textContent,
@@ -245,7 +245,7 @@ function measure(w, h, query) {
             });
             await check('SELL: a card\'s sale price on it, SELL then a second tap pays 10% and it is gone; a tactic card in a deck says to take it out first and cannot be sold', () => {
                 sameJ(H.sellRead, { label: 'SELL +◆9', sub: 'IT LEAVES YOUR COLLECTION', off: false, line: 'YOURS' }, 'EMBER PLATING for sale'); sameJ(H.sold, { got: 9, owns: false, found: false, shown: false }, 'sold');
-                same(H.blockRead.off, true, 'BLOCK (all three in the first deck) for sale'); same(H.blockRead.sub, 'IN A DECK · TAKE IT OUT FIRST', 'what it says'); ok(/IN A DECK$/.test(H.blockRead.line), 'its line: ' + H.blockRead.line); same(H.blockKept, true, 'BLOCK sold');
+                same(H.blockRead.off, true, 'RALLY (in the first deck) for sale'); same(H.blockRead.sub, 'IN A DECK · TAKE IT OUT FIRST', 'what it says'); ok(/IN A DECK$/.test(H.blockRead.line), 'its line: ' + H.blockRead.line); same(H.blockKept, true, 'RALLY sold');
             });
             await check('BROWSE and THE BIG VIEW (CARD-SHOP.md §4, 2b): every card to look at with no price to tap; a tap on one opens it big (its kind, name, words, what you hold and its price in SINGLES); ◀ ▶ step through and wrap round; ✕ BACK shuts it; in SINGLES the big view\'s BUY takes two taps as the tag does', () => {
                 const B = H.browse; same(B.tabs, 'PACKS|BROWSE|SINGLES|SELL', 'the tabs'); same(B.secs[0], 'BROWSE', 'its section'); same(B.cards, B.keys, 'every equip card shown'); same(B.prices, 0, 'price tags in BROWSE');

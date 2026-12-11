@@ -160,7 +160,7 @@ Slashing, Piercing and Projectile (the owner's category 1); Crushing and Earthqu
 
 ### 7.3 What each race is weak to and resists
 
-Weak: ×1.75. Resists: ×0.7. What was immune (the roly-poly's Crushing and Slashing): ×0.5. Anything else: ×1. **(Build `2026-11-17dd`; the owner, 2026-11-23: "if the player has an advantage it can go all the way up to 3 times that, but I don't like it how the player seemingly attacks creatures at the low level game and does no damage because of the resistances"; asked: advantages "Stack up to x3", resistances "Mild, never zero". Till then: weak ×1.3, immune ×0, and the element triangle ×1.3 with ice on core ×0. Now the triangle's strong side is ×1.75 too, ice on core ×0.5, the advantages multiply, and a hit is never more than 3 times what it would be with none; an Opportunity card's share is on top of that. This supersedes the roly-poly's immunity, approved 2026-11-13. 1.75 and 0.5 are the agent's, provisional.)** Every form of a race, nymph to boss, uses its race's row.
+Weak: ×1.75. Resists: ×0.7. What was immune (the roly-poly's Crushing and Slashing, till the roly-poly was deleted 2026-12-11): ×0.5. Anything else: ×1. **(Build `2026-11-17dd`; the owner, 2026-11-23: "if the player has an advantage it can go all the way up to 3 times that, but I don't like it how the player seemingly attacks creatures at the low level game and does no damage because of the resistances"; asked: advantages "Stack up to x3", resistances "Mild, never zero". Till then: weak ×1.3, immune ×0, and the element triangle ×1.3 with ice on core ×0. Now the triangle's strong side is ×1.75 too, ice on core ×0.5, the advantages multiply, and a hit is never more than 3 times what it would be with none; an Opportunity card's share is on top of that. This supersedes the roly-poly's immunity, approved 2026-11-13. 1.75 and 0.5 are the agent's, provisional.)** Every form of a race, nymph to boss, uses its race's row.
 
 **About a quarter a hit (build `2026-11-17dj`; the owner, 2026-11-23: "most attacks do about a quarter HP damage"; the numbers the agent proposed, approved: "All that stuff").** A fair hit from a starting follower took 38% off an ant worker but only 8% off a tank, so the ants' scout, striker and tank have less health: 51, 65 and 92 (they were 60, 100 and 180); the worker (45) is as it was, and so is every ant's bite. At level 3 that is 39, 44, 56 and 80, and a level 7 follower's ordinary hit takes about 28–38%, 25–34%, 18–24% and 11–15% off them (measured in a real browser, before weaknesses). Only the ants changed; the other races' rows are as they were. An ant clone of yours has its class's health too, so an ant scout, striker or tank clone has less than before. The numbers are the agent's, provisional; not playtested.
 
@@ -172,11 +172,10 @@ Weak: ×1.75. Resists: ×0.7. What was immune (the roly-poly's Crushing and Slas
 | Spider | Slashing, Piercing, Projectile | Elemental | |
 | Mantis | Slashing, Piercing, Projectile | Crushing, Earthquake | |
 | Moth | Elemental, Projectile ✦ | Crushing, Earthquake | |
-| Roly-poly ◆ | Earthquake, Projectile | Piercing | Crushing, Slashing |
 
 ✦ Added when the three categories became six: drills and spikes crack a beetle's shell; a moth is shot out of the air.
 
-◆ The electric breed (`ELECTRIC-BREED.md`; build `2026-11-13aa`). The owner, 2026-11-13: "immune to crushing, immune to slashing, and resistant to piercing"; asked how a hit's two parts meet it: "Physical half does 0": **the physical part of a Crushing or Slashing hit does nothing; its elemental part lands** (the word CRUSHING IMMUNE or SLASHING IMMUNE beside it). Its weaknesses are the agent's, approved with "Build it". The player's hits have no elemental part, so the Mutator's lash (Slashing) and the Technomancer's gauntlet (Crushing) do nothing to it.
+◆ **Removed 2026-12-11** (the owner: "Delete the electricity domain"; asked how much: "Area and creatures"): the roly-poly's row stood in the table (weak to Earthquake and Projectile, resists Piercing, immune to Crushing and Slashing); the race and its row are gone from the game (`js/damage.js` keeps the `immune` field for a row that may name one). History: the electric breed (`ELECTRIC-BREED.md`; build `2026-11-13aa`). The owner, 2026-11-13: "immune to crushing, immune to slashing, and resistant to piercing"; asked how a hit's two parts meet it: "Physical half does 0": **the physical part of a Crushing or Slashing hit does nothing; its elemental part lands** (the word CRUSHING IMMUNE or SLASHING IMMUNE beside it). Its weaknesses are the agent's, approved with "Build it". The player's hits have no elemental part, so the Mutator's lash (Slashing) and the Technomancer's gauntlet (Crushing) do nothing to it.
 
 ### 7.4 The followers' attacks
 
@@ -432,6 +431,8 @@ PETAL BLAZE, the one move of their own, is Elemental.
 - It sits outside the two triangles: ×1 against every element, and every element ×1 against it.
 - Its hits set MEND: the most hurt ally nearby is healed a little.
 - A BLOOM follower's hits split like any follower's, the elemental part in BLOOM. Its forms' subclasses and leans come with their designs.
+
+**A follower's ward** (built in `2026-11-17ju`, the owner, 2026-12-11; `WARD-CARDS.md`): an equip card that resists one element. A hit of that element on the follower that wears it has its elemental part ×0.7 (`DMG_RESIST`), on top of the wheel's match-up and the follower's subclass row. Its word is the element's RESIST.
 
 ### 7.9 Not covered yet (open)
 
@@ -694,6 +695,15 @@ A moved object keeps its kind and its traits. It gives cover, and is seen over, 
 - **Not:** a clone; one of yours in the card battle that is on (its cards place it: `CARD-BATTLES.md`); a follower sent at a creature by an attack order. It comes before the play styles' block and step back (`CARD-BATTLES.md` §2.83).
 - **The agent's, provisional:** "nearby" is its room (or its place: the Nest, a domain) within 12 tiles; it looks again every 15 frames; "in it" is within 60% of the spot's radius; held at a rock's edge already in REEF's reach, it fights from there. `FOLLOWER_HEAL` in `js/npc.js`.
 - **Tests:** `tests/cardbattle.js`, "SEEKING HEALING IN REAL TIME". **Not playtested; not seen on an iPad.**
+- **Since build `2026-11-17jo`** THE HEALING BAY on the hexagon floor is one of the spots too (its middle, 1.5 tiles across; §10b).
+
+### 10b. The healing bay (the owner, 2026-12-11; built in `2026-11-17jo`, `?hexfloor` only)
+- **The ask:** the hexagon map's charging station "should be a healing bay"; asked: **"Stand it to heal, remove the gun or recharge aspect"**, **"Your squad"**, **"Healing only"**; the look **"Mend halo"** on seven floor hexes (`FACILITY.md`, "The hexagon ground floor").
+- **Standing on it:** every second (`HEAL_BAY.every`, 60 frames), each follower of yours (a clone of yours too) standing on any of its seven hexes heals **a tenth of its max health** (`HEAL_BAY.share`), with a green "+n" (`healUnit`), never past its max. **You, the cube, do not** ("Your squad"). An enemy on it does not. **Not while a card battle is on** (its healing is the battle's cards').
+- **It walks there on its own** (the option's words: "Hurt followers would also walk to it on their own"): **out of a fight** (no enemy it has seen), a follower of yours **below its max**, while it and you are both within **10 tiles** of the bay (`HEAL_BAY.reach`), walks onto **its own hex of the bay's ring** (by its place among yours: the camera's side first, `HEAL_BAY.ring`) and stands there **until it is whole**; then it follows you again. Walk more than 10 tiles from the bay and it follows you, healed or not. A follower posted to a room keeps to its round.
+- **In a fight in real time** the bay is one of §10's spots (under half, not RECKLESS, leaves at 80%).
+- **The agent's, provisional:** the tenth a second (empty to whole in ten seconds), the 10 tiles, the ring's order, "out of a fight" read as no enemy seen; the pylon's 0.28. `OPEN-QUESTIONS.md`.
+- **Tests:** `tests/healbay.js`. **Not playtested; not seen on an iPad.**
 
 
 ## 11. The element chart (the owner, 2026-12-11; build `2026-11-17jn`)

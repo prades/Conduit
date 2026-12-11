@@ -101,7 +101,6 @@ const SPECIES_ABILITY = {
 const ANT_ABILITY = { scout: 'BACKUP_CALL', striker: 'LEAP_STRIKE', tank: 'GROUND_SLAM' };
 function resolveAbilityKey(speciesName, className, clone) {
     if (className === 'worker' || className === 'nymph') return null;
-    if (speciesName === 'rolypoly') return null;   // its one special is the CURL, every class's (js/rolypoly.js; docs/ELECTRIC-BREED.md): no LEAP for its scout
     if (speciesName === 'ant' && !clone && ANT_ABILITY[className]) return ANT_ABILITY[className];
     if (className === 'scout') return 'LEAP';
     return SPECIES_ABILITY[speciesName] || null;

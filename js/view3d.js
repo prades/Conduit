@@ -122,7 +122,7 @@ function view3dWorldEnd() {
     return true;
 }
 // IN A CARD BATTLE the 2D over the picture is wiped (above: the battle's camera is not the game's), so a fighter whose body the view does not draw (one it has no model for: a nymph, THE ANT
-// QUEEN, a mantis or roly-poly clone, a species with no 3D body; a form whose body failed) would be drawn by no one (the owner, 2026-11-23: "I don't see the ants in the card battle viewer").
+// QUEEN, a mantis clone, a species with no 3D body; a form whose body failed) would be drawn by no one (the owner, 2026-11-23: "I don't see the ants in the card battle viewer").
 // Each such one is drawn here by the game's own 2D drawing (js/draw.js drawNPC: its body and its bars), where the battle's camera has it and at the size a tile is there; the view's bodies are
 // untouched. Its look is the 2D's: a 3D body for it is a look the owner approves (docs/VIEW-3D.md "Still the game's 2D drawing").
 const _v3b2d = new Set();   // (the ones drawn so this frame: view3dDrawn2D)

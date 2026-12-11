@@ -147,6 +147,7 @@ function _facilityBuild(ex) {
     for (const r of rooms) r.bb = bbox(r.poly);
     for (const w of walls) w.bb = bbox([w.a, w.b]);
     for (const so of solids) so.bb = so.shape === "circle" ? [so.at[0] - so.r, so.at[1] - so.r, so.at[0] + so.r, so.at[1] + so.r] : bbox(so.poly);
+    for (const so of solids) { const w = FAC_WALK_ON[so.kind]; if (w) { so.walk = true; so.post = { at: [(so.bb[0] + so.bb[2]) / 2 + w.post[0], (so.bb[1] + so.bb[3]) / 2 + w.post[1]], r: w.r }; } }   // (WALKED ON: FAC_WALK_ON below)
     if (outer) outer.bb = bbox(outer.poly);
     const b = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
     for (const poly of rooms.map(r => r.poly).concat(outer ? [outer.poly] : [])) for (const q of poly) { b.minX = Math.min(b.minX, q[0]); b.minY = Math.min(b.minY, q[1]); b.maxX = Math.max(b.maxX, q[0]); b.maxY = Math.max(b.maxY, q[1]); }
@@ -182,7 +183,7 @@ function facilityRoomAt(x, y, F) {
 }
 function facilitySolidAt(x, y, F) {
     F = F || facilityGet();
-    const ix = _facIndex(F); for (const s of _facNear(ix.solids, ix, x, y)) if (!s.open && !(s.water && facilityIced(F, x, y)) && _facIn(x, y, s.bb) && (s.shape === "circle" ? Math.hypot(x - s.at[0], y - s.at[1]) < s.r : facilityPointInPoly(x, y, s.poly))) return s;   // (open: a gate or a choke taken away in play, js/facilityplay.js facilitySolidOpen: no longer in the way)
+    const ix = _facIndex(F); for (const s of _facNear(ix.solids, ix, x, y)) if (!s.open && !(s.water && facilityIced(F, x, y)) && (s.walk ? Math.hypot(x - s.post.at[0], y - s.post.at[1]) < s.post.r : _facIn(x, y, s.bb) && (s.shape === "circle" ? Math.hypot(x - s.at[0], y - s.at[1]) < s.r : facilityPointInPoly(x, y, s.poly)))) return s;   // (open: a gate or a choke taken away in play, js/facilityplay.js facilitySolidOpen: no longer in the way)
     return null;
 }
 // Walkable: inside a room, outside every solid, and not ON a wall (a body exactly on a wall line could slip along it into the next room).
@@ -211,6 +212,7 @@ function facilityCanStep(x0, y0, x1, y1, F) {
             if (walls) for (const w of walls) if (near(w.bb) && facilitySegmentsCross(a, b, w.a, w.b)) return false;
             if (solids) for (const s of solids) {
                 if (s.open || !near(s.bb)) continue;   // (open: taken away in play, js/facilityplay.js facilitySolidOpen)
+                if (s.walk) { if (_facSegPointDist(a, b, s.post.at[0], s.post.at[1]) < s.post.r) return false; continue; }   // (walked on: only its post stops a step, FAC_WALK_ON)
                 if (s.shape === "circle") { if (_facSegPointDist(a, b, s.at[0], s.at[1]) < s.r) return false; }
                 else for (let i = 0; i < s.poly.length; i++) {
                     const c = s.poly[i], d = s.poly[(i + 1) % s.poly.length]; if (!facilitySegmentsCross(a, b, c, d)) continue;
@@ -236,6 +238,10 @@ function _facSegHit(a, b, c, d) {   // where segment ab crosses segment cd, or n
 //          a teleporter, a rubble pile) stops a shot too ("Yes, they stop shots"), and it is nobody's own cover. A low object that gives no cover (a table, a cart, water, a barred gate) is passed over.
 //   LOW    sight passes over it ("See over low ones"): waist high or less by its 3D model (design/props/models; the player is about 70 px tall), a barred gate (seen through) or water (seen across).
 //          Everything else blocks sight as it always did, the middle heights too (a crate stack, a console's screens, a generator). The heights are a reading: docs/OPEN-QUESTIONS.md §1x.
+// WALKED ON (build 2026-11-17jo; the owner, 2026-12-11, of the healing bay: "Stand it to heal"): a prop of these kinds is drawn like any other, but bodies walk on it and sight and shots pass
+// over it; only its POST is solid, a round spot `r` tiles across from `post` (tiles from the middle of the prop's box; the prop turned by no face): THE HEALING BAY's pylon, at the left hex's far
+// edge (design/props/models/healbay.js PYLON; move the two together). r the agent's: the pylon's foot is 0.2 across, and a body's middle keeps off it by its own size.
+const FAC_WALK_ON = { healbay: { post: [-1.36, 0.05], r: 0.28 } };
 const FAC_COVER = new Set(["barrier", "crate", "crate_stack", "barrel", "desk", "computer_desk", "reception_desk", "console", "lab_bench", "pump", "valve", "hazard_explosive", "hazard_corrosive", "chest", "boulder"]);   // (the Nest's chest and boulder, build 2026-11-12a: cover, and seen over;) (a pump: the sewer's machinery, Milestone Four; the hazard containers, build 2026-11-09yy: a shot stops on one and sets it off, js/hazards.js)
 const FAC_LOW = new Set(["barrier", "crate", "barrel", "pump", "valve", "hazard_explosive", "hazard_corrosive", "desk", "computer_desk", "reception_desk", "lab_bench", "cart", "table", "couch", "sentry", "river", "pool", "gate", "boss_gate", "chest", "boulder"]);
 // the first wall line the segment (x0,y0)-(x1,y1) crosses, or null: the walls are every room's outline but its openings, so this is a band between rooms and a thin wall (glass) alike
@@ -253,7 +259,7 @@ function facilitySees(x0, y0, x1, y1, F) {
     for (let i = 1; i < n; i++) {
         const t = i / n, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t;
         if (!facilityRoomAt(x, y, F)) return false;   // (a wall's band, or outside the building)
-        const so = facilitySolidAt(x, y, F); if (so && !so.low && so !== e0 && so !== e1) return false;
+        const so = facilitySolidAt(x, y, F); if (so && !so.low && !so.walk && so !== e0 && so !== e1) return false;
     }
     return !_facWallCrossed(x0, y0, x1, y1, F);
 }
@@ -268,7 +274,7 @@ function facilityShotStop(x0, y0, x1, y1, ox, oy, F) {
     const ix = _facIndex(F), a = [x0, y0], b = [x1, y1], seen = new Set(), own = so => { const dx = Math.max(so.bb[0] - ox, 0, ox - so.bb[2]), dy = Math.max(so.bb[1] - oy, 0, oy - so.bb[3]); return Math.hypot(dx, dy) <= FAC_SHOT.own; };
     const over = typeof cardBattleOverLow === "function" && cardBattleOverLow(ox, oy);   // (a shot fired in a card battle passes over every LOW object, cover too: js/cardbattle.js)
     for (const q of [[x0, y0], [x1, y1]]) for (const so of _facNear(ix.solids, ix, q[0], q[1])) {
-        if (seen.has(so)) continue; seen.add(so); if (so.open || !(so.cover || !so.low) || (so.cover && own(so)) || (over && so.low)) continue;
+        if (seen.has(so)) continue; seen.add(so); if (so.open || so.walk || !(so.cover || !so.low) || (so.cover && own(so)) || (over && so.low)) continue;
         if (facilitySolidAt(x1, y1, F) === so) return { x: x1, y: y1, solid: so };
         if (so.shape !== "circle") for (let i = 0; i < so.poly.length; i++) if (facilitySegmentsCross(a, b, so.poly[i], so.poly[(i + 1) % so.poly.length])) return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, solid: so };
     }
@@ -510,7 +516,7 @@ function facilityValidate(F) {
     }
     for (const i of F.interiors) {
         const room = F.byId.get(i.id); if (!room) { errors.push("interior " + i.id + " is not a room"); continue; }
-        // (an interior of several rooms, the electrical domain's: they share one offset; a door or steps may join them to each other, never to a room outside, and a doorway into any of them does for all)
+        // (an interior of several rooms, the subway's: they share one offset; a door or steps may join them to each other, never to a room outside, and a doorway into any of them does for all)
         const mine = F.interiors.filter(j => j.offset[0] === i.offset[0] && j.offset[1] === i.offset[1]).map(j => j.id);
         if (F.openings.some(o => (o.rooms || []).includes(i.id) && (o.rooms || []).some(r => !mine.includes(r)))) errors.push("interior " + i.id + " has a door onto another room: it is reached through its portal only");
         if (!F.portals.some(p => mine.includes(p.room))) errors.push("interior " + i.id + " has no portal");

@@ -37,14 +37,14 @@ function findChromium() {
 
 const SPECIES = ['spinelegged', 'mollusk', 'elemental', 'drone', 'jelly'];   // (spinelegged: the Crustacean, renamed in build 2026-11-08h)
 const COLOURS = { spinelegged: '#e7ad78', mollusk: '#e3d6ff', elemental: '#f2f7ff', drone: '#b6c4d6', jelly: '#e39cff' };   // CHITIN AMBER, NACRE, PRISM WHITE, GUNMETAL, GEL ORCHID (docs/UI-STYLE.md)
-const RACES = ['ant', 'beetle', 'scorpion', 'spider', 'mantis', 'moth', 'rolypoly'];   // (the roly-poly: build 2026-11-13aa, docs/ELECTRIC-BREED.md)
-const EMBLEM_RACES = RACES.slice();   // the races with an emblem: every one (the roly-poly's since build 2026-11-14h, the owner's pick of the drafts: "C")
+const RACES = ['ant', 'beetle', 'scorpion', 'spider', 'mantis', 'moth'];   // (and the roly-poly from build 2026-11-13aa till it was deleted, 2026-12-11: docs/ELECTRIC-BREED.md)
+const EMBLEM_RACES = RACES.slice();   // the races with an emblem: every one
 const SHORT = { slashing: 'SLASH', piercing: 'PIERCE', projectile: 'SHOT', crushing: 'CRUSH', earthquake: 'QUAKE', elemental: 'ELEM' };   // approved: "Short words"
 const CARDS = { spinelegged: 'tide_shell', mollusk: 'nacre_pearl', elemental: 'focusing_prism', drone: 'overclock_chip', jelly: 'gel_membrane' };   // the cards the mockups showed
 const FORMS = [['quillstone', 'fire', 'brawler'], ['voidstar', 'flux', 'sniper'], ['maw', 'ice', 'brawler'], ['rimestar', 'ice', 'sniper'], ['jellyram', 'core', 'brawler']];   // a form of each species
 const rgb = h => 'rgb(' + [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(', ') + ')';
 
-// docs/COMBAT.md §7.3, the race table itself: { ant: { weak: [...], resist: [...] }, ... } in the damage system's words; a race immune to something (the roly-poly) has `immune` too
+// docs/COMBAT.md §7.3, the race table itself: { ant: { weak: [...], resist: [...] }, ... } in the damage system's words; a race immune to something has `immune` too (the roly-poly's did)
 function combatTable() {
     const doc = rd('docs/COMBAT.md'), sec = doc.split(/^### 7\.3 /m)[1].split(/^### /m)[0], out = {};
     for (const line of sec.split('\n')) {
@@ -215,12 +215,10 @@ function measure(w, h) {
     });
 
     group('THE EMBLEMS (js/cardart.js CARD_ART_EMBLEMS)');
-    await check('twenty: the five species\', the eight elements\' (WATER\'s since stage 4) and the seven enemy races\' (js/damage.js DMG_RACE), each the approved drawing in its approved colour; BLOOM\'s (build 2026-11-08i, approved 2026-11-08) in its pink; the roly-poly\'s (build 2026-11-14h) the drafts\' C, the owner\'s pick', () => {
-        same(J('Object.keys(CARD_ART_EMBLEMS).sort().join()'), J('CARD_ART_SPECIES.concat(CARD_ART_ELEMENTS, CARD_ART_RACES).sort().join()'), 'the emblems'); same(J('Object.keys(CARD_ART_EMBLEMS)').length, 20, 'how many (WATER\'s since stage 4, docs/WATER-LINE.md: the agent\'s, provisional)'); same(J('CARD_ART_EMBLEMS.blossom.col'), '#ff7ab8', 'BLOOM\'s colour'); same(J('CARD_ART_EMBLEMS.water.col'), '#2f8cff', 'WATER\'s colour');
+    await check('nineteen: the five species\', the eight elements\' (WATER\'s since stage 4) and the six enemy races\' (js/damage.js DMG_RACE), each the approved drawing in its approved colour; BLOOM\'s (build 2026-11-08i, approved 2026-11-08) in its pink (the roly-poly\'s, build 2026-11-14h, deleted with it 2026-12-11)', () => {
+        same(J('Object.keys(CARD_ART_EMBLEMS).sort().join()'), J('CARD_ART_SPECIES.concat(CARD_ART_ELEMENTS, CARD_ART_RACES).sort().join()'), 'the emblems'); same(J('Object.keys(CARD_ART_EMBLEMS)').length, 19, 'how many (WATER\'s since stage 4, docs/WATER-LINE.md: the agent\'s, provisional)'); same(J('CARD_ART_EMBLEMS.blossom.col'), '#ff7ab8', 'BLOOM\'s colour'); same(J('CARD_ART_EMBLEMS.water.col'), '#2f8cff', 'WATER\'s colour');
         same(J('CARD_ART_RACES.slice().sort().join()'), EMBLEM_RACES.slice().sort().join(), 'the races'); same(J('Object.keys(DMG_RACE).sort().join()'), RACES.slice().sort().join(), 'the races of the damage table'); same(J('CARD_ART_ELEMENTS.slice().sort().join()'), J('ELEMENTS.filter(e => !e.none).map(e => e.id).sort().join()'), 'the elements (NO ELEMENT has none: build 2026-11-09s)');
-        for (const k of J('Object.keys(CARD_ART_EMBLEMS)').filter(k => k !== 'blossom' && k !== 'rolypoly' && k !== 'water')) { same(J(`cardArtEmblemPath(${JSON.stringify(k)}) === __P2.ICONS[${JSON.stringify(k)}].d`), true, k + ' is not the approved drawing'); same(J(`CARD_ART_EMBLEMS[${JSON.stringify(k)}].col`), J(`__P2.ICONS[${JSON.stringify(k)}].col`), k + '\'s colour'); }
-        const drafts = (rd('design/cards/rolypoly-emblem-drafts.js').match(/const DRAFT_SRC = String\.raw`([\s\S]*?)`;/) || [])[1]; ok(drafts, 'the roly-poly\'s drafts are not found'); run(drafts);
-        same(J('cardArtEmblemPath("rolypoly") === window.__rpEmblems().C'), true, 'the roly-poly\'s is not the drafts\' C (the owner\'s pick, 2026-11-14)');
+        for (const k of J('Object.keys(CARD_ART_EMBLEMS)').filter(k => k !== 'blossom' && k !== 'water')) { same(J(`cardArtEmblemPath(${JSON.stringify(k)}) === __P2.ICONS[${JSON.stringify(k)}].d`), true, k + ' is not the approved drawing'); same(J(`CARD_ART_EMBLEMS[${JSON.stringify(k)}].col`), J(`__P2.ICONS[${JSON.stringify(k)}].col`), k + '\'s colour'); }
         for (const sp of SPECIES) same(J(`CARD_ART_EMBLEMS[${JSON.stringify(sp)}].col`), COLOURS[sp], sp + ' is not in its species\' colour'); for (const r of EMBLEM_RACES) same(J(`CARD_ART_EMBLEMS[${JSON.stringify(r)}].col`), '#ff8a6a', r + ' is not in the enemy colour');
     });
     await check('each is one flat shape on a 32-unit square: one path, every number of it inside the square, in one colour (its cut-outs are wound against it, so the ordinary fill leaves them open)', () => {
@@ -247,13 +245,13 @@ function measure(w, h) {
         }
         same(J('(s => (s.match(/M/g) || []).length)(cardArtOrderSvg("all"))'), 3, 'ALL: three cards'); same(J('(s => (s.match(/M/g) || []).length)(cardArtOrderSvg("run"))'), 2, 'RUN: two chevrons'); same(J('(s => (s.match(/M/g) || []).length)(cardArtOrderSvg("attack"))'), 3, 'ATTACK: three slashes'); same(J('(s => (s.match(/M/g) || []).length)(cardArtOrderSvg("come"))'), 13, 'COME: four chevrons (two bars and a knee each) round a dot'); same(J('(s => (s.match(/M/g) || []).length)(cardArtOrderSvg("hold"))'), 3, 'HOLD: a flag, its pole and its base'); same(J('(s => (s.match(/M/g) || []).length)(cardArtOrderSvg("roster"))'), 4, 'ROSTER: four cards');
         same(J('[cardArtOrderClass("all"), cardArtOrderClass("run"), cardArtOrderClass("attack"), cardArtOrderClass("come"), cardArtOrderClass("hold"), cardArtOrderClass("roster"), cardArtOrderClass("nothing"), cardArtOrderSvg("nothing")].join()'), 'cao-all,cao-run,cao-attack,cao-come,cao-hold,cao-roster,,', 'the classes');
-        same(J('Object.keys(CARD_ART_EMBLEMS).length'), 20, 'the twenty are as they were (the roly-poly\'s since build 2026-11-14h)');
+        same(J('Object.keys(CARD_ART_EMBLEMS).length'), 19, 'the nineteen are as they were (the roly-poly\'s from build 2026-11-14h till 2026-12-11)');
         const mt = rd('js/mixtool.js'); ok(/ord\("all"\)/.test(mt) && /ord\("run"\)/.test(mt) && /ord\("attack"\)/.test(mt) && /ord\("come"\)/.test(mt) && /ord\("hold"\)/.test(mt) && /ord\("roster"\)/.test(mt), 'js/mixtool.js: the card at the left and the command card');
     });
 
     group('THE ENEMY CARD\'S ROW (js/mixtool.js mixToolFoeRow, mixToolFoeHTML)');
     const table = combatTable();
-    await check('docs/COMBAT.md §7.3\'s table is read: the seven races (the roly-poly immune to some types too), each weak to some types and resisting some, and the game\'s table (js/damage.js DMG_RACE) is the same', () => {
+    await check('docs/COMBAT.md §7.3\'s table is read: the six races (the roly-poly, immune to some types, deleted 2026-12-11), each weak to some types and resisting some, and the game\'s table (js/damage.js DMG_RACE) is the same', () => {
         same(Object.keys(table).sort().join(), RACES.slice().sort().join(), 'the races in the document'); for (const r of RACES) { ok(table[r].weak.length && table[r].resist.length, r + '\'s row'); same(JSON.stringify(J(`DMG_RACE.${r}`)), JSON.stringify(table[r]), r + ': the game and the document differ'); }
     });
     await check('each race\'s row is WEAK and its types in green chips, then RESISTS and its types in grey ones, as §7.3 has them and in the approved short words (SLASH, PIERCE, SHOT, CRUSH, QUAKE, ELEM)', () => {
@@ -281,7 +279,7 @@ function measure(w, h) {
         await check('it ran', () => { ok(T, 'no result'); ok(!T.err, T.err); same((T.errs || []).length, 0, 'page errors: ' + JSON.stringify(T.errs)); });
         if (!T || T.err) continue;
         await check('every new picture is one the browser can draw: the five species card faces (300 x 420), a backdrop of each species (300 x 175), the seventeen emblems (32 x 32); the emblems\' rules set their picture and their colour', () => {
-            same(T.images.length, 5 + 5 + 20, 'pictures (the twenty emblems: WATER\'s since stage 4)');
+            same(T.images.length, 5 + 5 + 19, 'pictures (the nineteen emblems: WATER\'s since stage 4; the roly-poly\'s gone 2026-12-11)');
             for (const [k, s] of T.images) { ok(s && s[0] > 0, k + ' did not load'); same(s.join('x'), /^c:/.test(k) ? '300x420' : /^f:/.test(k) ? '300x175' : '32x32', k); }
             for (const sp of SPECIES) ok(new RegExp('\\.cae-' + sp + '\\{--emb:url\\("data:image/svg\\+xml,[^"]+"\\);--emc:' + COLOURS[sp] + '\\}').test(T.css), 'the rule for ' + sp + '\'s emblem');
         });
@@ -311,11 +309,11 @@ function measure(w, h) {
             } else if (T.radial) { ok(T.radial.length >= 5, 'a phone\'s roster cards: ' + T.radial.length); for (const sp of SPECIES) ok(T.radial.some(a => new RegExp('-' + sp + '$').test(a)), 'no phone roster card wears ' + sp + '\'s layer: ' + T.radial.join(' ')); }
         });
         await check('the enemy card for each race carries the race\'s emblem before its name, in the name\'s colour, and under its numbers WEAK and RESISTS with the race\'s types from §7.3 (green and grey), inside the card and on the screen; a boss carries the ant\'s', () => {
-            same(T.foes.length, 8, 'the cards shown');
+            same(T.foes.length, 7, 'the cards shown');   // (8 till the roly-poly was removed, 2026-12-11)
             for (const f of T.foes) {
                 ok(!f.err, f.race + ': ' + f.err); same(f.cls, 'mt-foe-name cae-' + f.race, f.race + '\'s name'); ok(f.emb && f.emb.mask && Math.round(f.emb.w) === 16, f.race + '\'s emblem: ' + JSON.stringify(f.emb)); same(f.emb.bg, f.emb.col, f.race + '\'s emblem is not in its name\'s colour');
                 if (f.boss) same(f.name, 'THE TOXIC QUEEN', 'the boss\'s name');
-                same(f.labels.join(), 'WEAK,RESISTS' + (table[f.race].immune && table[f.race].immune.length ? ',IMMUNE' : ''), f.race + '\'s labels');   // (the roly-poly's IMMUNE after them: build 2026-11-13aa) same(f.wk.join(), table[f.race].weak.map(t => SHORT[t]).join(), f.race + ' is weak to'); same(f.rs.join(), table[f.race].resist.map(t => SHORT[t]).join(), f.race + ' resists');
+                same(f.labels.join(), 'WEAK,RESISTS' + (table[f.race].immune && table[f.race].immune.length ? ',IMMUNE' : ''), f.race + '\'s labels');   // (a race's IMMUNE after them: the roly-poly's, build 2026-11-13aa, till 2026-12-11) same(f.wk.join(), table[f.race].weak.map(t => SHORT[t]).join(), f.race + ' is weak to'); same(f.rs.join(), table[f.race].resist.map(t => SHORT[t]).join(), f.race + ' resists');
                 same(f.wkCol, 'rgb(157, 255, 196)', f.race + '\'s WEAK chips are not green'); same(f.rsCol, 'rgb(169, 180, 204)', f.race + '\'s RESISTS chips are not grey');
                 same(f.rowIn, true, f.race + '\'s row runs out of its card'); same(f.under, true, f.race + '\'s row is not under its numbers'); same(f.onScreen, true, f.race + '\'s card is off the screen');
             }

@@ -7,12 +7,10 @@ const HEX_FLOOR_MAP = {
     interiors: [],
     openings: [],
     connections: [
-        {"id":"conn_lab_cold","rooms":["lab_hallway","cold_annex"],"portal":"portal_lab_cold"},
-        {"id":"conn_lobby_elec","rooms":["lab_hallway","elec_servers"],"portal":"portal_lobby_elec"}
+        {"id":"conn_lab_cold","rooms":["lab_hallway","cold_annex"],"portal":"portal_lab_cold"}
     ],
     portals: [
-        {"id":"portal_lab_cold","room":"lab_hallway","rect":[-30,412.48,-2,436.48],"arrive":[32,424.48],"to":"portal_cold_lab","label":"COLD STORAGE","kind":"stairs_down","well":true,"note":"The stairwell down to the Cold Storage, in the Experiment Lab's bay off the stairs hallway."},
-        {"id":"portal_lobby_elec","room":"lab_hallway","rect":[380,104.92,400,121.92],"arrive":[390,137.92],"to":"portal_elec_lobby","label":"ELECTRICAL DOMAIN","kind":"stairs_down","needs":"junction","well":true,"note":"The stair door down to the electrical domain: the hooded hatch in the Server Room beside the junction. Shut until the junction is repaired."}
+        {"id":"portal_lab_cold","room":"lab_hallway","rect":[-30,412.48,-2,436.48],"arrive":[32,424.48],"to":"portal_cold_lab","label":"COLD STORAGE","kind":"stairs_down","well":true,"note":"The stairwell down to the Cold Storage, in the Experiment Lab's bay off the stairs hallway."}
     ],
     props: [
         {"id":"hx_pool_a","room":"lab_hallway","shape":"poly","poly":[[397.4,345.28],[687,345.28],[732.6,266.48],[352,266.48]],"status":"placed","kind":"pool","note":"A pool of the fancy floor: water, not walkable; walkable where it is frozen (js/facility.js facilityIced)."},
@@ -50,8 +48,7 @@ const HEX_FLOOR_MAP = {
         {"id":"hx_cascadewall_1","room":"lab_hallway","shape":"poly","poly":[[352,266.48],[732.6,266.48],[732.6,274.48],[352,274.48]],"status":"placed","kind":"cascadewall","size":"19x1","face":0,"stretch":1.0016},
         {"id":"hx_cascadewall_2","room":"lab_hallway","shape":"poly","poly":[[330.4,501.48],[218.4,674.88],[225.12,679.22],[337.12,505.82]],"status":"placed","kind":"cascadewall","size":"10x1","face":0.9973,"stretch":1.0321},
         {"id":"junction","room":"lab_hallway","shape":"poly","poly":[[360.6,84.92],[379.4,84.92],[379.4,102.92],[360.6,102.92]],"status":"placed","kind":"junction"},
-        {"id":"hx_hexhatch_1","room":"lab_hallway","shape":"poly","poly":[[380.6,84.92],[399.4,84.92],[399.4,102.92],[380.6,102.92]],"status":"placed","kind":"hexhatch"},
-        {"id":"charger_hall","room":"lab_hallway","shape":"poly","poly":[[700.6,500.62],[719.4,500.62],[719.4,518.62],[700.6,518.62]],"status":"placed","kind":"charger"},
+        {"id":"heal_bay","room":"lab_hallway","shape":"poly","poly":[[660,503.84],[660,515.39],[670,521.16],[670,532.71],[680,538.48],[690,532.71],[700,538.48],[710,532.71],[710,521.16],[720,515.39],[720,503.84],[710,498.07],[710,486.52],[700,480.75],[690,486.52],[680,480.75],[670,486.52],[670,498.07]],"status":"placed","kind":"healbay"},
         {"id":"hx_hexsofaart_1","room":"lab_hallway","shape":"poly","poly":[[350.6,451.65],[389.4,451.65],[389.4,464.85],[350.6,464.85]],"status":"placed","kind":"hexsofaart","face":3.1416},
         {"id":"hx_hexsofaart_2","room":"lab_hallway","shape":"poly","poly":[[410.6,451.65],[449.4,451.65],[449.4,464.85],[410.6,464.85]],"status":"placed","kind":"hexsofaart","face":3.1416},
         {"id":"hx_hexsofaart_3","room":"lab_hallway","shape":"poly","poly":[[470.6,451.65],[509.4,451.65],[509.4,464.85],[470.6,464.85]],"status":"placed","kind":"hexsofaart","face":3.1416},
@@ -100,7 +97,6 @@ const HEX_FLOOR_MAP = {
         {"id":"st_tune_bench","room":"lab_hallway","prop":"console_2","kind":"tune_bench"},
         {"id":"st_serum_hood","room":"lab_hallway","prop":"lab_hood","kind":"serum_hood"},
         {"id":"st_junction","room":"lab_hallway","prop":"junction","kind":"junction"},
-        {"id":"st_charger","room":"lab_hallway","prop":"charger_hall","kind":"charger"},
         {"id":"st_sequencer","room":"lab_hallway","prop":"chamber_1","kind":"sequencer"},
         {"id":"st_clone_bay","room":"lab_hallway","prop":"chamber_2","kind":"clone_bay"},
         {"id":"st_analysis_bench","room":"lab_hallway","prop":"cabinet_1","kind":"analysis_bench"},
