@@ -49,7 +49,7 @@ function near(a, b, m, tol) { if (Math.abs(a - b) > (tol || 1e-6)) throw new Err
         globalThis.__fxOut = () => { __FX.forEach(([id]) => { delete EQUIP_CARDS[id]; }); _equipReg = null; equipReset(); };
         globalThis.__P2 = { price: EQUIP_PACK2.price, rarities: EQUIP_PACK2.rarities, eligible: EQUIP_PACK2.eligible };   // (the game's own numbers, put back after a test that takes them away)
         globalThis.__onSale = (on) => { if (on) { EQUIP_PACK2.price = __P2.price; EQUIP_PACK2.rarities = __P2.rarities; EQUIP_PACK2.eligible = __P2.eligible; } else { EQUIP_PACK2.price = null; EQUIP_PACK2.rarities = null; } };   // (the price and the odds the archive has not given; its guarantee and its unlock are the shipped ones)
-        globalThis.__resolved = (yes) => { _fp.bosses = {}; if (yes) { const S = bossState('sewer_cistern'); S.state = 'resolved'; S.outcome = 'calm'; } };   // (the first boss encounter resolved, calm)
+        globalThis.__resolved = (yes) => { _fp.bosses = {}; };   // (the first boss encounter resolved: the boss went with the creatures, 2026-12-11, and its record with it; the purification alone is what unlocks)
         globalThis.__purified = (yes) => { questState('purify').purifiedAt = yes ? 1 : 0; };   // (the Sewers' water clean: what unlocks Series 2, the owner's rule since 2026-11-01)`);
 
     group('THE PACK: SERIES 2 IN THE LIST, WITH NO NUMBERS');

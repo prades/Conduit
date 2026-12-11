@@ -54,7 +54,6 @@ async function boot(search, store) {
         // a follower at half health (the one a MEND finds: the most hurt), and the share of its maximum health a deed gave it
         globalThis.__hurt = (form, x, y) => { const f = __wear(form, null, x, y); f.update = () => {}; f.perk = null; f.health = f.maxHealth * 0.5; return f; };   // (no perk: SIPHON, js/traits.js, would heal it on its own hits)
         globalThis.__mend = (f, fn) => { const h = f.health; fn(); return Math.round((f.health - h) / f.maxHealth * 1e6) / 1e6; };
-        globalThis.__clone = (x, y) => { const c = makeClone('ant', 'scout', __P[0] + x, __P[1] + y); c.health = c.maxHealth; return c; };
         globalThis.__foe = (function (mk) { return (species, x, y) => { const p = mk(__P[0] + x, __P[1] + y, { level: 5, exact: true }); p.fpCreature = true; p.homeRoom = 'arena'; p.spawnProtection = 0; p.health = p.maxHealth = 50000; p.element = null; p.reflectDamage = false; p.update = () => {}; return p; }; })(globalThis.__foe);
         // THE PLAYER'S SIDE (as tests/playercards.js): staged in the lower half of the Crystal Chamber, open floor all round; a class with these roles found for the run, the first worn
         globalThis.__home = () => { player.x = player.targetX = player.visualX = crystal.x - 2; player.y = player.targetY = player.visualY = crystal.y + 5; player.fpPath = null; player.attackCooldown = 0; health = PLAYER_HITS; player.invuln = 0; };
@@ -62,7 +61,7 @@ async function boot(search, store) {
         globalThis.__class = id => { invReset(); playerClassKey = null; classPerks = new Set(); weaponReset(); if (id) classSet(id); };
         globalThis.__role = (cls, ...ids) => { __clear(); __class(cls); if (cls === 'gunslinger') { classGrant('machinegun'); weaponEquip('machinegun'); }   // (a Gunslinger with the weapon locker's machine gun in hand: the one gun there is, js/weapons.js; the other two classes have no weapon)
             equipReset(); for (const id of ids) if (id) equipFound.push(id); if (ids[0]) equipPlayerPut(0, ids[0]); playerAmmo = 99; player.selectedElement = 'ice'; return equipPlayer.slice(); };
-        globalThis.__dummy = (dx, dy) => { const p = __foe(player.x + dx, player.y + dy, { level: 3, exact: true }); p.provoked = true; p.element = null; p.spawnProtection = 0; p.update = () => {}; p.health = p.maxHealth = 1e6; return p; };
+        globalThis.__dummy = (dx, dy) => { const p = __foe(null, player.x + dx - __P[0], player.y + dy - __P[1]); p.provoked = true; p.element = null; p.spawnProtection = 0; p.update = () => {}; p.health = p.maxHealth = 1e6; return p; };
         // a follower of yours at half health that stays where it is put (level 10, and already lifted by the tutorial, whose director would bring a new one in at its level with its health full; no perk)
         globalThis.__ally = (x, y) => { spawnFollowerAtCrystal('fire', 'brawler'); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 0; f.update = () => {}; initFollowerLevel(f, { level: 10 });
             if (_fp.tut && _fp.tut.script && _fp.tut.script.levelled) _fp.tut.script.levelled.add(f); f.perk = null; f.x = x; f.y = y; f.health = f.maxHealth * 0.5; return f; };   // (no perk: SIPHON would heal it when it hits)
@@ -72,7 +71,6 @@ async function boot(search, store) {
         // fire at a creature and step the game until the round has landed (the health it took)
         globalThis.__shoot = foe => { player.attackCooldown = 0; const h = foe.health, n0 = followerProjectiles.length; firePlayerShot(foe); const p = followerProjectiles.length > n0 ? followerProjectiles[followerProjectiles.length - 1] : null;
             let k = 0; while (p && followerProjectiles.indexOf(p) >= 0 && k < 120) { render(); k++; } return h - foe.health; };
-        globalThis.__mclone = () => { const c = makeClone('ant', 'scout', player.x + 1, player.y, 'hunt'); c.primary = true; c.upgrades = {}; c.invested = 0; cloneApplyUpgrades(c); c.health = c.maxHealth; c.attackCooldown = 0; return c; };
         globalThis.__byClone = c => { const e = __dummy(0, 0); e.x = c.x + 1; e.y = c.y; return e; };
         globalThis.__gone = (...es) => { for (const e of es) if (e) e.dead = true; actors = actors.filter(x => !x.dead); };`);
     return { run, J };
@@ -88,23 +86,23 @@ async function boot(search, store) {
         const r = J(`${JSON.stringify(NINE.map(n => n[0]))}.map(id => { const c = EQUIP_CARDS[id]; return c ? [c.id, c.name, c.kind, c.match, c.rarity, c.pack, c.kind === 'element' ? c.match : c.aura ? c.aura.el : c.kit ? c.kit.el : null].join() : id + ': none'; })`);
         NINE.forEach((n, i) => same(r[i], n.join(), n[1]));
     });
-    await check('their numbers: +25% and +50% to what MEND heals; DEWBURST 15% a hit, 3 times as much; the auras +5%, +7.5% and +10% ATTACK, EVERBLOOM CROWN 10% a hit to MEND; SEED GUNNER every 5th hit, 1 tile, 120 frames, 0.2 of the gun; GROVE ENGINEER 3 tiles, 1%, every 180 frames; HERBALIST\'s bites MEND, the pool +50%', () => {
+    await check('their numbers: +25% and +50% to what MEND heals; DEWBURST 15% a hit, 3 times as much; the auras +5%, +7.5% and +10% ATTACK, EVERBLOOM CROWN 10% a hit to MEND; SEED GUNNER every 5th hit, 1 tile, 120 frames, 0.2 of the gun; GROVE ENGINEER 3 tiles, 1%, every 180 frames; HERBALIST\'s pool +50% (its clone\'s bites MENDed till the clones went, 2026-12-11)', () => {
         const r = J(`({ sap: EQUIP_CARDS.sap_vein.bonus, nectar: EQUIP_CARDS.nectar_heart.bonus, dew: EQUIP_CARDS.dewburst.proc, band: EQUIP_CARDS.thorn_band.aura, sigil: EQUIP_CARDS.petal_sigil.aura, crown: EQUIP_CARDS.everbloom_crown.aura,
-            seed: EQUIP_CARDS.seed_gunner.kit.seedfall, grove: EQUIP_CARDS.grove_engineer.kit.grove, herb: [EQUIP_CARDS.herbalist.kit.biteMend, EQUIP_CARDS.herbalist.kit.poolHeal], mend: ELEMENT_MEND, att: _EQUIP_ATTUNED.blossom })`);
+            seed: EQUIP_CARDS.seed_gunner.kit.seedfall, grove: EQUIP_CARDS.grove_engineer.kit.grove, herb: [!!EQUIP_CARDS.herbalist.kit.biteMend, EQUIP_CARDS.herbalist.kit.poolHeal], mend: ELEMENT_MEND, att: _EQUIP_ATTUNED.blossom })`);
         same(JSON.stringify(r.sap), '{"mend":0.25}', 'SAP VEIN'); same(JSON.stringify(r.nectar), '{"mend":0.5}', 'NECTAR HEART'); same([r.dew.kind, r.dew.chance, r.dew.mult].join(), 'dewburst,0.15,3', 'DEWBURST');
         same([r.band.attack, r.band.status || 0, r.band.el].join(), '0.05,0,blossom', 'THORN BAND'); same([r.sigil.attack, r.sigil.status || 0, r.sigil.el].join(), '0.075,0,blossom', 'PETAL SIGIL'); same([r.crown.attack, r.crown.status, r.crown.el].join(), '0.1,0.1,blossom', 'EVERBLOOM CROWN');
-        same([r.seed.every, r.seed.radius, r.seed.frames, r.seed.bite].join(), '5,1,120,0.2', 'SEED GUNNER'); same([r.grove.radius, r.grove.share, r.grove.every].join(), '3,0.01,180', 'GROVE ENGINEER'); same(r.herb.join(), 'true,0.5', 'HERBALIST');
+        same([r.seed.every, r.seed.radius, r.seed.frames, r.seed.bite].join(), '5,1,120,0.2', 'SEED GUNNER'); same([r.grove.radius, r.grove.share, r.grove.every].join(), '3,0.01,180', 'GROVE ENGINEER'); same(r.herb.join(), 'false,0.5', 'HERBALIST');
         same([r.mend.radius, r.mend.share].join(), '4,0.02', 'BLOOM\'s MEND (as before)'); same(r.att, 'dewburst', 'BLOOM\'s status for ATTUNED CORE');
     });
     await check('their words are made from their numbers, and their kind lines name BLOOM', () => {
         const r = J(`${JSON.stringify(NINE.map(n => n[0]))}.map(id => [EQUIP_CARDS[id].text, equipKindLabel(EQUIP_CARDS[id])])`);
         const W = [
             ['+25% TO WHAT ITS MEND HEALS', 'ELEMENT · BLOOM'], ['+50% TO WHAT ITS MEND HEALS', 'ELEMENT · BLOOM'], ['15% PER HIT TO DEWBURST: ITS MEND HEALS 3 TIMES AS MUCH', 'ELEMENT · BLOOM'],
-            ['AURA: +5% ATTACK TO EVERY FOLLOWER WITHIN 4 TILES IN ITS ROOM, AND THE CLONE', 'CLASS · BLOOM MAGE'], ['AURA: +7.5% ATTACK TO EVERY FOLLOWER WITHIN 4 TILES IN ITS ROOM, AND THE CLONE', 'CLASS · BLOOM MAGE'],
-            ['AURA: +10% ATTACK TO EVERY FOLLOWER WITHIN 4 TILES IN ITS ROOM, AND THE CLONE · EACH OF THEIR HITS: 10% TO MEND', 'CLASS · BLOOM MAGE'],
+            ['AURA: +5% ATTACK TO EVERY FOLLOWER WITHIN 4 TILES IN ITS ROOM', 'CLASS · BLOOM MAGE'], ['AURA: +7.5% ATTACK TO EVERY FOLLOWER WITHIN 4 TILES IN ITS ROOM', 'CLASS · BLOOM MAGE'],
+            ['AURA: +10% ATTACK TO EVERY FOLLOWER WITHIN 4 TILES IN ITS ROOM · EACH OF THEIR HITS: 10% TO MEND', 'CLASS · BLOOM MAGE'],
             ['YOUR ROUNDS ARE BLOOM · EVERY 5TH SHOT THAT HITS PLANTS A SMALL SEEDFALL WHERE IT HITS, 1 TILE ROUND FOR 2 SECONDS: ENEMIES IN IT BITTEN, YOUR FOLLOWERS IN IT MENDED', 'PLAYER · GAMBLER · BLOOM'],
             ['EVERY ONLINE RELAY MENDS YOUR FOLLOWERS WITHIN 3 TILES OF IT 1% OF THEIR HEALTH EVERY 3 SECONDS', 'PLAYER · TECHNOMANCER · BLOOM'],   // (a Technomancer's card begins with its kit: it has no hit of its own since build 2026-11-17at)
-            ["YOUR CLONE'S BITES ARE BLOOM · EVERY BITE OF YOUR CLONE MENDS: THE MOST HURT FOLLOWER WITHIN 4 TILES OF IT HEALS · YOUR SERUM'S POOL HEALS 50% MORE", 'PLAYER · MUTATOR · BLOOM'],
+            ["YOUR SERUM'S POOL HEALS 50% MORE", 'PLAYER · MUTATOR · BLOOM'],   // (its clone's bites went with the clones, 2026-12-11)
         ];
         W.forEach((w, i) => { same(r[i][0], w[0], NINE[i][1] + '\'s words'); same(r[i][1], w[1], NINE[i][1] + '\'s kind line'); });
     });
@@ -138,12 +136,12 @@ async function boot(search, store) {
     });
 
     group('EVERBLOOM CROWN (BLOOM\'s Prototype aura: "Approve as drafted"; its extra a MEND)');
-    await check('a follower in its reach, of any element, MENDs on a winning roll (10%): the most hurt of yours within 4 tiles of it 2%; not on a losing roll; one out of its reach never; the clone in its reach does; under THORN BAND or PETAL SIGIL never (their ATTACK only)', () => {
-        const r = J(`(function(){ const keep = Math.random; try { const one = (card, roll, who) => { __fresh(); __wear('shrub', card, 0, 0); const far = who === 'far', a = who === 'clone' ? __clone(1, 1) : __wear('maw', null, far ? 6 : 2, 0), h = __hurt('maw', far ? 6.5 : 2.5, 1), t = __foe('ant', a.x - __P[0] + 0.5, a.y - __P[1]); equipTick(true);
-                Math.random = () => roll; const got = __mend(h, () => applyDamage(t, 10, a, null, false, false, who === 'clone' ? DMG_HIT_CLONE : DMG_HIT_MAIN)); Math.random = keep; return [got, !!a._aura]; };
-            return { win: one('everbloom_crown', 0.099), lose: one('everbloom_crown', 0.101), far: one('everbloom_crown', 0.05, 'far'), clone: one('everbloom_crown', 0.099, 'clone'), band: one('thorn_band', 0.05), sigil: one('petal_sigil', 0.05) }; } finally { Math.random = keep; } })()`);
+    await check('a follower in its reach, of any element, MENDs on a winning roll (10%): the most hurt of yours within 4 tiles of it 2%; not on a losing roll; one out of its reach never (the clone in its reach did, till the clones went, 2026-12-11); under THORN BAND or PETAL SIGIL never (their ATTACK only)', () => {
+        const r = J(`(function(){ const keep = Math.random; try { const one = (card, roll, who) => { __fresh(); __wear('shrub', card, 0, 0); const far = who === 'far', a = __wear('maw', null, far ? 6 : 2, 0), h = __hurt('maw', far ? 6.5 : 2.5, 1), t = __foe('ant', a.x - __P[0] + 0.5, a.y - __P[1]); equipTick(true);
+                Math.random = () => roll; const got = __mend(h, () => applyDamage(t, 10, a, null, false, false, DMG_HIT_MAIN)); Math.random = keep; return [got, !!a._aura]; };
+            return { win: one('everbloom_crown', 0.099), lose: one('everbloom_crown', 0.101), far: one('everbloom_crown', 0.05, 'far'), band: one('thorn_band', 0.05), sigil: one('petal_sigil', 0.05) }; } finally { Math.random = keep; } })()`);
         same(r.win.join(), '0.02,true', 'a winning roll (the hit is a fire Brawler\'s: no MEND of its own)'); same(r.lose.join(), '0,true', 'a losing roll'); same(r.far.join(), '0,false', 'out of its reach');
-        same(r.clone.join(), '0.02,true', 'the clone in its reach'); same(r.band.join(), '0,true', 'under THORN BAND'); same(r.sigil.join(), '0,true', 'under PETAL SIGIL');
+        same(r.band.join(), '0,true', 'under THORN BAND'); same(r.sigil.join(), '0,true', 'under PETAL SIGIL');
     });
 
     group('BLOOM\'S THREE ROLES (Player cards: "SEED GUNNER: seedfall", "GROVE ENGINEER: relays", "HERBALIST: bites and pool")');
@@ -174,14 +172,6 @@ async function boot(search, store) {
             _fp.relays[R.id].online = false; frame += 180; equipTick(true); o.down = __share(a); _fp.relays[R.id].online = true; equipPlayerPut(0, null); frame += 180; equipTick(true); o.off = __share(a);
             _fp.relays[R.id].online = false; return o; })()`);
         same(r.first.join(), '0.01,0', 'the first tick (3 tiles off: 2.5; 3.5)'); same(r.again, 0.01, 'at once again'); same(r.later, 0.02, '180 frames later'); same(r.down, 0.02, 'with the relay down'); same(r.off, 0.02, 'with the role off');
-    });
-    await check('HERBALIST: every bite of your clone that lands MENDs (the most hurt follower within 4 tiles of it heals 2%), one that dealt nothing does not; the serum\'s pool heals 1.5 times as much (9% a beat, not 6%); with no role, a bite mends nothing and the pool heals as before', () => {
-        const r = J(`(function(){ const o = {}; const bite = role => { __role('mutator', role); const c = __mclone(), e = __byClone(c), f = __ally(c.x - 1, c.y + 0.5), h = e.health; c.bite(e); const res = [h - e.health > 0, __share(f)]; __gone(e, c); return res; };
-            const pool = role => { __role('mutator', role); serumZones = []; const f = __ally(player.x - 1, player.y); serumSplash(player.x, player.y); serumTick(); const got = __share(f); serumZones = []; return got; };
-            o.herb = bite('herbalist'); o.none = bite(null); o.pool = [pool('herbalist'), pool(null)]; __role('mutator', 'herbalist'); o.mult = [playerSerumHealMult()]; equipPlayerPut(0, null); o.mult.push(playerSerumHealMult());
-            __role('mutator', 'herbalist'); const c = __mclone(), e = __byClone(c), f = __ally(c.x - 1, c.y + 0.5); playerCloneBit(c, e, 0); o.nothing = __share(f); __gone(e, c); return o; })()`);
-        same(r.herb.join(), 'true,0.02', 'a bite with HERBALIST (it bit, the follower mended)'); same(r.none.join(), 'true,0', 'a bite with no role'); same(r.nothing, 0, 'a bite that dealt nothing');
-        near(r.pool[0], 0.09, 1e-6, 'the pool\'s beat with HERBALIST'); near(r.pool[1], 0.06, 1e-6, 'the pool\'s beat with no role'); same(r.mult.join(), '1.5,1', 'the pool\'s multiple');
     });
     await check('the player\'s own hits in a BLOOM role\'s element MEND nothing by themselves (what a role mends is what its kit says): SEED GUNNER\'s rounds, and the zap under GROVE ENGINEER (js/technomancer.js _tcZap: the one hit of the Technomancer\'s left since its punch and arc, and the Mutator\'s lash, went in build 2026-11-17at; a role makes it its element; thrown by hand here, as only ARC WARDEN throws it in the game); a BLOOM hit from the same spot that is not the player\'s does MEND the follower staged here', () => {
         const r = J(`(function(){ const o = {}; const go = (cls, role, dx, fn) => { __role(cls, role); _pc.groveAt = 1e9; _pc.seedHits = 1; const f = __ally(player.x - 1, player.y + 0.5), e = __dummy(dx, 0), lost = fn(e); const res = [lost > 0, __share(f)]; __gone(e); _pc.groveAt = 0; return res; };

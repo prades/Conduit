@@ -43,8 +43,7 @@ async function boot(search, store) {
         // a follower of a form at (x, y) from the spot, level 10, wearing up to two cards (found for the run, so the tick keeps them on)
         globalThis.__wear = (form, cards, x, y) => { const E = EVOLUTIONS[form]; spawnFollowerAtCrystal(E.element, E.role); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 0; f.role = E.role; f.evolved = form; f.element = E.element;
             initFollowerLevel(f, { level: 10 }); __at(f, x, y); const cs = (Array.isArray(cards) ? cards : [cards]).filter(Boolean); if (cs.length) { for (const c of cs) if (equipFound.indexOf(c) < 0) equipFound.push(c); f.cards = [cs[0], cs[1] || null]; equipRefresh(f); } f.health = f.maxHealth; return f; };
-        globalThis.__clone = (x, y) => { const c = makeClone('ant', 'scout', __P[0] + x, __P[1] + y); c.health = c.maxHealth; return c; };
-        globalThis.__foe = (function (mk) { return (species, x, y) => { const p = mk(__P[0] + x, __P[1] + y, { level: 5, exact: true }); p.fpCreature = true; p.homeRoom = 'arena'; p.spawnProtection = 0; p.health = p.maxHealth = 50000; p.element = null; p.reflectDamage = false; return p; }; })(globalThis.__foe);
+        globalThis.__foe = (function (mk) { return (species, x, y) => { const p = mk(__P[0] + x, __P[1] + y, { level: 5, exact: true }); p.fpCreature = true; p.homeRoom = 'arena'; p.spawnProtection = 0; p.health = p.maxHealth = 50000; p.element = null; p.reflectDamage = false; const as = { spider: 'voidstar', scorpion: 'staticorb', mantis: 'voidstar', moth: 'thunderhead' }[species]; if (as) p.evolved = as; return p; }; })(globalThis.__foe);   /* (an enemy: a robot's form; the creatures' race rows went with them, 2026-12-11, so a 'species' asked for is a form whose subclass row weighs the same here: spider and mantis a VOIDSTAR, a mollusk, weak to Piercing and resisting Crushing; scorpion a STATIC ORB, a drone, weak to Elemental; moth a THUNDERHEAD, weak to Projectile; ant, an unevolved one, no row) */
         globalThis.__lost = (t, fn) => { const h = t.health; fn(); const d = h - t.health; t.health = t.maxHealth; return d; };
         globalThis.__said = w => floatingTexts.some(t => t.text === w);`);
     return { run, J, store: sb.localStorage, sb };
@@ -70,8 +69,8 @@ async function boot(search, store) {
     });
     check('their words are made from their numbers: an aura names its share, its reach and (at Prototype) its status; an opportunity card its share and the four openings; an aura\'s kind reads CLASS · FIRE MAGE', () => {
         const r = J(`[EQUIP_CARDS.kindling_band.text, EQUIP_CARDS.inferno_crown.text, EQUIP_CARDS.eclipse_crown.text, EQUIP_CARDS.monolith_crown.text, EQUIP_CARDS.faultline_talon.text, equipKindLabel(EQUIP_CARDS.kindling_band), equipKindLabel(EQUIP_CARDS.pressure_spur)]`);
-        same(r[0], 'AURA: +5% ATTACK TO EVERY FOLLOWER WITHIN 4 TILES IN ITS ROOM, AND THE CLONE', 'a Refined aura');
-        same(r[1], 'AURA: +10% ATTACK TO EVERY FOLLOWER WITHIN 4 TILES IN ITS ROOM, AND THE CLONE · EACH OF THEIR HITS: 10% TO BURN', 'the fire Prototype');
+        same(r[0], 'AURA: +5% ATTACK TO EVERY FOLLOWER WITHIN 4 TILES IN ITS ROOM', 'a Refined aura (AND THE CLONE till the clones went, 2026-12-11)');
+        same(r[1], 'AURA: +10% ATTACK TO EVERY FOLLOWER WITHIN 4 TILES IN ITS ROOM · EACH OF THEIR HITS: 10% TO BURN', 'the fire Prototype');
         ok(/ 10% TO SIPHON$/.test(r[2]) && / 10% TO KNOCK BACK$/.test(r[3]), 'the flux and core Prototypes: ' + r[2] + ' / ' + r[3]);
         ok(/^OPPORTUNITY: \+30% ON A HIT FOR EACH WEAKNESS IT EXPLOITS/.test(r[4]) && /ELEMENT MATCH-UP/.test(r[4]) && /STUNNED OR SLEEPING/.test(r[4]), 'the opportunity words: ' + r[4]);
         same(r[5], 'CLASS · FIRE MAGE', 'an aura\'s kind'); same(r[6], 'CLASS · BRAWLER', 'an opportunity card\'s kind');
@@ -134,22 +133,14 @@ async function boot(search, store) {
             m.dead = true; equipTick(true); o.fell = a.stats.attack; m.dead = false; equipTick(true); o.up = a.stats.attack; equipPut(m, 0, null); equipTick(true); o.off = [a.stats.attack, a._aura, m.stats.attack === m.__atk0 || !m.__atk0]; o.base = a.__atk0; o.want = __atkWith(a, 1.05); return o; })()`);
         same(r.in, r.want, 'in reach'); same(r.out, r.base, 'out of reach'); same(r.back, r.want, 'back in (twice ticked)'); same(r.fell, r.base, 'with its Mage down'); same(r.up, r.want, 'its Mage back'); same(r.off[0], r.base, 'the card taken off'); same(r.off[1], null, 'the aura it held');
     });
-    check('the Mutator\'s clone in reach gets it: its hits do +5% (+10% under a Prototype aura) against the same hit out of reach; an enemy in reach never gets an aura', () => {
-        const r = J(`(function(){ __fresh(); __wear('embercowl', 'kindling_band', 0, 0); const c = __clone(2, 0), t = __foe('ant', 2.5, 0.5), e = __foe('beetle', 1, 1); equipTick(true);
-            const hit = () => __lost(t, () => applyDamage(t, 20, c, null, false, false, DMG_HIT_CLONE)); const o = { held: c._aura && c._aura.attack, foe: e._aura || null }; o.in = hit(); __at(c, 6.4, 0); equipTick(true); o.out = hit(); o.gone = c._aura;
-            __fresh(); __wear('embercowl', 'inferno_crown', 0, 0); const c2 = __clone(1, 0), t2 = __foe('ant', 1.5, 0.5); equipTick(true); o.proto = __lost(t2, () => applyDamage(t2, 20, c2, null, false, false, DMG_HIT_CLONE)); return o; })()`);
-        same(r.held, 0.05, 'the clone\'s aura'); same(r.foe, null, 'an enemy holds an aura'); same(r.gone, null, 'the clone kept it out of reach'); ok(r.out > 0 && close(r.in / r.out, 1.05, 1e-9), 'the clone\'s hit in reach / out: ' + r.in + ' / ' + r.out);
-        ok(close(r.proto / r.out, 1.1, 1e-9), 'under a Prototype aura: ' + r.proto + ' / ' + r.out);
-    });
-    check('a Prototype aura\'s status: a follower in reach of INFERNO CROWN burns what it hits on a winning roll (10%), not on a losing one; one out of reach, and one under KINDLING BAND, never; the clone in reach does', () => {
-        const r = J(`(function(){ const keep = Math.random; try { __fresh(); __wear('embercowl', 'inferno_crown', 0, 0); const a = __wear('maw', null, 2, 0), far = __wear('maw', null, 6, 0), c = __clone(1, 1); equipTick(true);
-                const t = __foe('ant', 2.5, 0), t2 = __foe('ant', 6.4, 0), t3 = __foe('ant', 1.5, 1), o = {};
+    check('a Prototype aura\'s status: a follower in reach of INFERNO CROWN burns what it hits on a winning roll (10%), not on a losing one; one out of reach, and one under KINDLING BAND, never (the clone in reach did, till the clones went, 2026-12-11)', () => {
+        const r = J(`(function(){ const keep = Math.random; try { __fresh(); __wear('embercowl', 'inferno_crown', 0, 0); const a = __wear('maw', null, 2, 0), far = __wear('maw', null, 6, 0); equipTick(true);
+                const t = __foe('ant', 2.5, 0), t2 = __foe('ant', 6.4, 0), o = {};
                 Math.random = () => 0.099; applyDamage(t, 10, a, null, false, false, DMG_HIT_MAIN); o.win = t.burning > 0 || __said('BURN'); applyDamage(t2, 10, far, null, false, false, DMG_HIT_MAIN); o.far = t2.burning > 0;
-                applyDamage(t3, 10, c, null, false, false, DMG_HIT_CLONE); o.clone = t3.burning > 0;
                 Math.random = () => 0.101; const t4 = __foe('ant', 2.4, 0.4); applyDamage(t4, 10, a, null, false, false, DMG_HIT_MAIN); o.lose = t4.burning > 0;
                 __fresh(); __wear('embercowl', 'kindling_band', 0, 0); const b = __wear('maw', null, 2, 0); equipTick(true); const t5 = __foe('ant', 2.5, 0); Math.random = () => 0; applyDamage(t5, 10, b, null, false, false, DMG_HIT_MAIN); o.refined = t5.burning > 0; return o;
             } finally { Math.random = keep; } })()`);
-        same(r.win, true, 'no burn on a winning roll'); same(r.lose, false, 'a burn on a losing roll'); same(r.far, false, 'a burn out of reach'); same(r.clone, true, 'the clone did not burn'); same(r.refined, false, 'a Refined aura burned');
+        same(r.win, true, 'no burn on a winning roll'); same(r.lose, false, 'a burn on a losing roll'); same(r.far, false, 'a burn out of reach'); same(r.refined, false, 'a Refined aura burned');
     });
     check('each element\'s Prototype sets its own status, with its Pack 1 Precision card\'s numbers: toxic poisons, electric glitches, ice slows, flux siphons (heals the hitter), core knocks back', () => {
         const r = J(`(function(){ const keep = Math.random; try { Math.random = () => 0; const o = {};
@@ -180,21 +171,21 @@ async function boot(search, store) {
         same(r.off, 0, 'a tile the ring does not cross drew it'); same(r.turned, true, 'it does not turn');
         same(r.overlay.ellipses, 0, 'the overlay still draws a ring (over the walls)'); same(r.overlay.glints, 2, 'the glints (two units)');
     });
-    check('AN AURA STAYS IN ITS ROOM (the owner, 2026-11-02: "It shouldn\'t be displayed or affected in other rooms"): a follower and the clone 3 tiles from the Mage but through a wall, in the next room, get nothing; one in its room as far gets it', () => {
+    check('AN AURA STAYS IN ITS ROOM (the owner, 2026-11-02: "It shouldn\'t be displayed or affected in other rooms"): a follower 3 tiles from the Mage but through a wall, in the next room, gets nothing (the clone neither, till the clones went, 2026-12-11); one in its room as far gets it', () => {
         const r = J(`(function(){ const F = _fp.F; let pair = null;   // a point in one room and one within 3 tiles in another (both rooms real)
             for (const ra of F.rooms) { if (pair) break; for (let x = Math.ceil(ra.bb[0]) + 1; x < ra.bb[2] && !pair; x++) for (let y = Math.ceil(ra.bb[1]) + 1; y < ra.bb[3] && !pair; y++) { if (facilityRoomAt(x, y, F) !== ra) continue;
                 let other = null, same = null; for (let a = 0; a < 16; a++) { const qx = x + Math.cos(a * Math.PI / 8) * 3, qy = y + Math.sin(a * Math.PI / 8) * 3, q = facilityRoomAt(qx, qy, F); if (q && q !== ra && !other) other = [qx, qy, q.id]; if (q === ra && !same) same = [qx, qy]; }
                 if (other && same) pair = { p: [x, y, ra.id], other, same }; } }
             if (!pair) return { none: true };
             __fresh(); const m = __wear('embercowl', 'kindling_band', 0, 0); m.x = pair.p[0]; m.y = pair.p[1]; const out = __wear('maw', null, 0, 0); out.x = pair.other[0]; out.y = pair.other[1]; const inn = __wear('quillstone', null, 0, 0); inn.x = pair.same[0]; inn.y = pair.same[1];
-            const c = __clone(0, 0); c.x = pair.other[0]; c.y = pair.other[1]; equipTick(true);
+            equipTick(true);
             // the ring's tiles round the Mage: one in the next room draws nothing, one in its own room draws its piece
             let tOther = null, tSame = null; for (let a = 0; a < 64; a++) { const tx = Math.round(m.x + Math.cos(a * Math.PI / 32) * 4), ty = Math.round(m.y + Math.sin(a * Math.PI / 32) * 4), q = facilityRoomAt(tx, ty, F);
                 if (q && q !== facilityRoomAt(m.x, m.y, F) && !tOther) tOther = [tx, ty]; if (q === facilityRoomAt(m.x, m.y, F) && !tSame) tSame = [tx, ty]; }
             const R = __rec(); let ring = null; try { if (tOther) equipAuraOnTile(tOther[0], tOther[1], 500, 300); const o = R.calls.length; R.clear(); if (tSame) equipAuraOnTile(tSame[0], tSame[1], 500, 300); ring = { other: tOther ? o : null, same: tSame ? R.calls.length : null }; } finally { R.done(); }
-            return { rooms: [pair.p[2], pair.other[2]], out: out._aura || null, clone: c._aura || null, inn: inn._aura && inn._aura.attack, mage: m._aura && m._aura.attack, ring }; })()`);
+            return { rooms: [pair.p[2], pair.other[2]], out: out._aura || null, inn: inn._aura && inn._aura.attack, mage: m._aura && m._aura.attack, ring }; })()`);
         ok(!r.none, 'no two rooms within 3 tiles of each other were found');
-        same(r.out, null, 'a follower in the next room (' + r.rooms.join(' / ') + ') got the aura'); same(r.clone, null, 'the clone in the next room got it'); same(r.inn, 0.05, 'a follower in its room 3 tiles off'); same(r.mage, 0.05, 'the Mage');
+        same(r.out, null, 'a follower in the next room (' + r.rooms.join(' / ') + ') got the aura'); same(r.inn, 0.05, 'a follower in its room 3 tiles off'); same(r.mage, 0.05, 'the Mage');
         ok(r.ring && r.ring.other !== null, 'no tile of the next room on the ring was found'); same(r.ring.other, 0, 'the ring was drawn on a tile of the next room'); ok(r.ring.same === null || r.ring.same > 0, 'the ring was not drawn on a tile of its own room');
     });
 
@@ -206,7 +197,7 @@ async function boot(search, store) {
     check('a hit that exploits no weakness is unchanged (a Quillstone\'s piercing bite on an ant with no element: the ant is not weak to piercing and resists Elemental)', () => {
         ok(close(J(`__ratio('quillstone', 'pressure_spur', 'ant', null)`), 1, 1e-9), 'the ratio');
     });
-    check('each opening alone adds the card\'s +20%: a race weak to the hit\'s physical type (a spider, to piercing); a race weak to Elemental (a scorpion); an element match-up (fire on an ice target, the wheel of twelve); a stunned target; a sleeping one', () => {
+    check('each opening alone adds the card\'s +20%: a race weak to the hit\'s physical type (a VOIDSTAR, to piercing: a spider\'s till the creatures went, 2026-12-11); a row weak to Elemental (a STATIC ORB: a scorpion\'s); an element match-up (fire on an ice target, the wheel of twelve); a stunned target; a sleeping one', () => {
         const r = J(`[__ratio('quillstone', 'pressure_spur', 'spider', null), __ratio('quillstone', 'pressure_spur', 'scorpion', null), __ratio('quillstone', 'pressure_spur', 'ant', t => { t.element = 'ice'; }),
             __ratio('quillstone', 'pressure_spur', 'ant', t => { t.stunned = 120; }), __ratio('quillstone', 'pressure_spur', 'ant', t => { t.asleep = 120; t.stunned = 0; })]`);
         ['physical type', 'Elemental', 'element match-up', 'stunned', 'asleep'].forEach((w, i) => ok(close(r[i], 1.2, 1e-9), w + ': ' + r[i]));
@@ -215,9 +206,9 @@ async function boot(search, store) {
         const r = J(`[__ratio('quillstone', 'pressure_spur', 'ant', t => { t.glitched = 120; }), __ratio('staticorb', 'pressure_spur', 'mantis', null), __ratio('staticorb', 'pressure_spur', 'mantis', t => { t.element = 'ice'; })]`);
         ok(close(r[0], 1, 1e-9), 'glitched: ' + r[0]); ok(close(r[1], 1, 1e-9), 'a mantis: ' + r[1]); ok(close(r[2], 1, 1e-9), 'electric on ice: ' + r[2]);
     });
-    check('openings add up: two (a spider, stunned) +40%; all four on one hit with RUPTURE FANG (a Quillstone\'s PROJECTILE signature move on a stunned ice moth, weak to projectile and to Elemental) +160%; FAULTLINE TALON, one opening, +30%', () => {
+    check('openings add up: two (a spider, stunned) +40%; three on one hit with RUPTURE FANG (a Quillstone\'s PROJECTILE signature move on a stunned ice THUNDERHEAD, weak to projectile) +120% (all four, +160%, on a moth weak to Elemental too, till the creatures went, 2026-12-11); FAULTLINE TALON, one opening, +30%', () => {
         const r = J(`[__ratio('quillstone', 'pressure_spur', 'spider', t => { t.stunned = 120; }), __ratio('quillstone', 'rupture_fang', 'moth', t => { t.element = 'ice'; t.stunned = 120; }, DMG_HIT_ALT), __ratio('quillstone', 'faultline_talon', 'spider', null)]`);
-        ok(close(r[0], 1.4, 1e-9), 'two openings: ' + r[0]); ok(close(r[1], 2.6, 1e-9), 'four openings: ' + r[1]); ok(close(r[2], 1.3, 1e-9), 'Precision: ' + r[2]);
+        ok(close(r[0], 1.4, 1e-9), 'two openings: ' + r[0]); ok(close(r[1], 2.2, 1e-9), 'three openings: ' + r[1]); ok(close(r[2], 1.3, 1e-9), 'Precision: ' + r[2]);
     });
     check('ice on core: the elemental part does nothing and is no opening; on a stunned core target the +20% falls on the physical part that lands (an ice Maw)', () => {
         const r = J(`[__ratio('maw', 'pressure_spur', 'ant', t => { t.element = 'core'; }), __ratio('maw', 'pressure_spur', 'ant', t => { t.element = 'core'; t.stunned = 120; })]`);
@@ -279,9 +270,9 @@ async function boot(search, store) {
     });
 
     group('THE PAGE');
-    check('the hooks are where the game makes the numbers: the overlays draw the auras; applyDamage gives the clone its aura and lets the aura\'s holders reach equipOnHit; dmgApply asks equipOpportunity; the card tick works out the auras and pays the refund', () => {
+    check('the hooks are where the game makes the numbers: the overlays draw the auras; applyDamage lets the aura\'s holders reach equipOnHit (the clone\'s aura went with the clones, 2026-12-11); dmgApply asks equipOpportunity; the card tick works out the auras and pays the refund', () => {
         ok(/equipAuraDraw\(\)/.test(rd('js/game.js')), 'the overlays (the glints)'); ok(/obj\.type==='floor'[\s\S]{0,1800}drawFloorTileMarks\(obj, px, py, false\)/.test(rd('js/game.js')) && /function drawFloorTileMarks[\s\S]{0,2400}equipAuraOnTile\(obj\.x, obj\.y, px, py\)/.test(rd('js/game.js')), 'the floor pass does not draw the ring');   // (build 2026-11-16a: the floor's play marks are one function, drawFloorTileMarks, which the 3D view's floor uses too) ok(/source\.isClone && source\.team === "green" && source\._aura/.test(rd('js/helpers.js')), 'the clone\'s aura');
-        ok(/\(source\.isFollower && \(source\.cards \|\| source\._aura\)\) \|\| \(source\.isClone && source\._aura\)/.test(rd('js/helpers.js')), 'equipOnHit\'s door (a follower with cards or an aura; the clone with an aura only)'); ok(/equipOpportunity\(source\)/.test(rd('js/damage.js')), 'dmgApply');
+        ok(/source\.isFollower && \(source\.cards \|\| source\._aura\)/.test(rd('js/helpers.js')) && !/source\.isClone/.test(rd('js/helpers.js')), 'equipOnHit\'s door (a follower with cards or an aura)'); ok(/equipOpportunity\(source\)/.test(rd('js/damage.js')), 'dmgApply');
         ok(/_equipAuraTick\(\);[\s\S]{0,120}equipRefundTick\(\);/.test(rd('js/cards.js')), 'the tick');
     });
 
