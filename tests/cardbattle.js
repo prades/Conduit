@@ -433,14 +433,15 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(JSON.stringify([r.hurt, r.ready, r.next]), '[0,true,"foe"]', 'nothing hurt, its card still ready, the enemies\' turn');
         same(JSON.stringify([r.can1, r.played2, r.walk2]), '[true,true,0]', 'next turn: next to it, the card is its attack'); ok(r.hurt2 > 0, 'the enemy not hurt by it');
     });
-    check('a Mage hits from its square, near or far, when it sees the enemy: from next to it (no backing off) and from six tiles (no walking in), and is on its square after', () => {
+    check('a Mage hits from its square, near or as far as its basic reaches (3 tiles, the owner, 2026-12-11), when it sees the enemy: from next to it (no backing off) and from three tiles (no walking in), and is on its square after; from six tiles it walks in', () => {
         const r = J(`(function(){ const one = far => { __fresh(1); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const f = followers[0]; f.role = 'sniper'; f.health = f.maxHealth = 1e5; const a = __ant(player.x + 2, player.y); a.health = a.maxHealth = 9999; cardBattleChoose(a); __ticks(1);
-                if (far) { const s = _cbSq(a), taken = new Set([..._cb.slots.values()].map(q => q.x + ',' + q.y)), c = cardHexRoom().cells.filter(c => !taken.has(c[0] + ',' + c[1]) && Math.abs(Math.hypot(c[0] - s[0], c[1] - s[1]) - 6) < 0.6 && facilitySeesFrom(c[0], c[1], s[0], s[1]))[0]; if (!c) return null; _cb.slots.set(f, { x: c[0], y: c[1] }); f.x = c[0]; f.y = c[1]; }
+                if (far) { const s = _cbSq(a), taken = new Set([..._cb.slots.values()].map(q => q.x + ',' + q.y)), c = cardHexRoom().cells.filter(c => !taken.has(c[0] + ',' + c[1]) && Math.abs(Math.hypot(c[0] - s[0], c[1] - s[1]) - (far === 6 ? 6 : 2.9)) < (far === 6 ? 0.6 : 0.15) && facilitySeesFrom(c[0], c[1], s[0], s[1]))[0]; if (!c) return null; _cb.slots.set(f, { x: c[0], y: c[1] }); f.x = c[0]; f.y = c[1]; }
                 else __nextTo(f, a);
                 const s = _cb.slots.get(f), d = Math.hypot(s.x - _cbSq(a)[0], s.y - _cbSq(a)[1]), h0 = a.health, played = cardBattlePlay(f, 'basic', null, a), walk = cardBattleTurnInfo().walk; let left = 0;
                 for (let i = 0; i < 900 && cardBattleTurnInfo() && cardBattleTurnInfo().who === 'act'; i++) { __live(1); left = Math.max(left, Math.hypot(f.x - s.x, f.y - s.y)); }
                 return { d: +d.toFixed(2), played, walk, left: +left.toFixed(2), hurt: h0 - a.health > 0, back: +Math.hypot(f.x - s.x, f.y - s.y).toFixed(2) }; };
-            return { near: one(false), far: one(true) }; })()`);
+            return { near: one(false), far: one(3), six: one(6) }; })()`);
+        ok(r.six && r.six.walk > 0 && !r.six.hurt, 'from six tiles it walks in and does not hit this turn: ' + JSON.stringify(r.six));
         for (const k of ['near', 'far']) { const o = r[k]; ok(o, 'no square six tiles off in sight to try'); same(JSON.stringify([o.played, o.walk, o.hurt]), '[true,0,true]', k + ' (' + o.d + ' tiles): played, no walk, the enemy hurt'); ok(o.left < 0.3 && o.back < 0.3, k + ': it moved off its square (' + o.left + ', ' + o.back + ')'); }
     });
     check('one that cannot see the enemy from its square (a wall or a tall object in the way) walks to the nearest square it can, the fewest steps', () => {
@@ -717,7 +718,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.join(), '12,18,18,18,60,13,7,7,19', 'the squares');
     });
     check('one target: a Brawler\'s everyday hit hurts only the enemy it is dropped on, not the one beside it; a Mage\'s shot only the one it is dropped on, not one in front of it', () => {
-        const r = J(`(function(){ const A = __shaped('jellyram', [[1, 0], [1, 1]]), B = A && __card(A.f, 'basic', null, A.foes[0], A.foes), C = __shaped('rimestar', [[2, 0], [4, 0]]), D = C && __card(C.f, 'basic', null, C.foes[1], C.foes); return [B, D]; })()`);
+        const r = J(`(function(){ const A = __shaped('jellyram', [[1, 0], [1, 1]]), B = A && __card(A.f, 'basic', null, A.foes[0], A.foes), C = __shaped('rimestar', [[1, 0], [3, 0]])   /* (its target within a Mage's basic reach, 3 tiles, 2026-12-11) */, D = C && __card(C.f, 'basic', null, C.foes[1], C.foes); return [B, D]; })()`);
         ok(r[0] && r[1], 'no room to set it up'); same(JSON.stringify([r[0].played, r[0].hurt]), '[true,"10"]', 'the Brawler'); same(JSON.stringify([r[1].played, r[1].hurt]), '[true,"01"]', 'the Mage');
     });
     check('a ring round itself (WOBBLE SLAM, played anywhere): the enemies on its squares are hurt, one a square beyond it is not; with none on them it is not played, the card still ready', () => {
