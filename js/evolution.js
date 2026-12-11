@@ -368,7 +368,7 @@ function evoApply(f, d) {
 // Once a step, from render(): evolve anyone due, and run the signature moves.
 // ROTTEN DECOY (the Rotshard's second move, picked on its INFO; the owner, 2026-11-07: "Short lure", "A second move to pick"; docs/NEXT-PHASE-ROADMAP.md §12.3 item 11): a black crystal copy in a constant green
 // mist, set on the floor DECOY_SET tiles from the nearest enemy the Rotshard can see (toward the Rotshard). For DECOY_LIFE frames, or until broken (its HP is DECOY_HP of the Rotshard's maximum), every enemy
-// within DECOY_DRAW tiles goes for it (js/predator.js predatorPickPrey asks decoyLure); a boss does not. Its mist poisons the enemies within DECOY_MIST tiles. Ready again its wind-up (MOVES.rotten_decoy.windup) after it is set.
+// within DECOY_DRAW tiles goes for it (in a card battle, a robot's form: js/cardbattle.js _cbLure asks decoyLure; the wild creatures' predatorPickPrey asked it till they went, 2026-12-11); a boss does not. Its mist poisons the enemies within DECOY_MIST tiles. Ready again its wind-up (MOVES.rotten_decoy.windup) after it is set.
 // The decoy is not an actor: it lives in rotDecoys, takes hits through applyDamage, and is drawn as an element effect; broken, its black shards keep the green haze a moment.
 // WHERE IT GOES (build 2026-11-12u; the owner, 2026-11-12, of the decoy the Rotshard's crystal makes: "the rotten decoy shouldn't go directly towards the enemy. It should go kind of out to the side where there's less clutter"):
 // not on the line from the enemy to the Rotshard but out to one side of it, on whichever of the spots DECOY_SIDE tiles to either side of the old spot is the least cluttered (walls and objects round it, and creatures

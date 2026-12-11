@@ -358,8 +358,8 @@ if (ATK !== null) {
         ok(C.st.ice >= 6 && C.st.rings >= 1 && C.st.puff >= 10, 'at the slam: ' + JSON.stringify(C.st)); ok(C.st.puff <= ATK.cap.puff && C.st.glint <= ATK.cap.glint && C.st.ice <= ATK.cap.ice, 'over the budget');
         ok(C.low.puff <= ATK.cap.puff / 2 && C.low.ice <= ATK.cap.ice / 2 && C.low.puff < C.st.puff, 'LOW graphics: ' + JSON.stringify(C.low)); same(C.after, 0, 'CHOMP\'s memo left after it');
     });
-    check('ABSOLUTE ZERO: the one swallowed is not drawn once it is inside him (drawn as it was pulled into his mouth while it was an ant, till the creatures went, 2026-12-11); his swirl, crystals and frost drawn; the game\'s 2D left out; let go at its end', () => {
-        const Z = ATK.zero; same(JSON.stringify([Z.fired, Z.inside, Z.owned]), JSON.stringify([true, true, true]), 'fired, the ant inside him, the view\'s'); same(Z.held, 0, 'pulled in: a robot\'s form is not drawn as it is pulled in (an ant was, till the creatures went, 2026-12-11)'); same(Z.heldLater, 0, 'held inside, not drawn');
+    check('ABSOLUTE ZERO: the one swallowed, a robot\'s form, drawn as it is pulled into his mouth (the owner, 2026-12-11; an ant was till the creatures went), not drawn once it is inside him; his swirl, crystals and frost drawn; the game\'s 2D left out; let go at its end', () => {
+        const Z = ATK.zero; same(JSON.stringify([Z.fired, Z.inside, Z.owned]), JSON.stringify([true, true, true]), 'fired, the robot\'s form inside him, the view\'s'); ok(Z.held > 0, 'pulled in: drawn on its way (' + Z.held + ')'); same(Z.heldLater, 0, 'held inside, not drawn');
         ok(Z.st.puff >= 10 && Z.st.ice >= 6, 'drawn in 3D: ' + JSON.stringify(Z.st)); same(Z.saves, 0, '2D drawn'); same(Z.out, true, 'let go');
     });
     check('DRAWING WRITES NOTHING: five more drawings of the same frame (the bite, the slam, the hold) leave every unit and effect of the game as it was', () => {
@@ -869,7 +869,7 @@ if (BLM !== null) {
         const R = BLM.r; same(JSON.stringify([R.sting.owned, R.sting.body, R.sting.st.beams > 0]), '[true,true,true]', 'the sting: ' + JSON.stringify(R.sting));
         same(JSON.stringify([R.puff.fired, R.puff.lured > 0, R.puff.owned]), '[true,true,true]', 'the puff: ' + JSON.stringify(R.puff)); ok(R.puff.st.smoke > 4 && R.puff.low.smoke < R.puff.st.smoke, 'its scent, and LOW: ' + JSON.stringify(R.puff.st) + ' / ' + JSON.stringify(R.puff.low));
         same(JSON.stringify([R.heal.fired, R.heal.owned, R.heal.st.beams > 0]), '[true,true,true]', 'the heal: ' + JSON.stringify(R.heal));
-        same(JSON.stringify([R.consume.fired, R.consume.pulled > 0, R.consume.owned, R.consume.out]), '[true,false,true,true]',   /* (the one swallowed, a robot's form, is not drawn pulled in: an ant was, till the creatures went, 2026-12-11) */ 'CONSUME: ' + JSON.stringify(R.consume)); ok(R.consume.low.puff <= R.consume.st.puff, 'LOW: ' + JSON.stringify(R.consume.low) + ' of ' + JSON.stringify(R.consume.st));
+        same(JSON.stringify([R.consume.fired, R.consume.pulled > 0, R.consume.owned, R.consume.out]), '[true,true,true,true]',   /* (the one swallowed, a robot's form, drawn as it is pulled in: the owner, 2026-12-11) */ 'CONSUME: ' + JSON.stringify(R.consume)); ok(R.consume.low.puff <= R.consume.st.puff, 'LOW: ' + JSON.stringify(R.consume.low) + ' of ' + JSON.stringify(R.consume.st));
     });
     check('THE STONEPETAL: its hit, STAKE RING (its ring and its spikes, the 2D\'s left out) and REEF PILLAR (its shards, its outcrop of three, the 2D\'s left out; it crumbles when taken away): each the view\'s, drawn in 3D; LOW graphics halves them', () => {
         const R = BLM.r; same(JSON.stringify([R.hit.owned, R.hit.body, R.hit.st.solids > 0]), '[true,true,true]', 'the hit: ' + JSON.stringify(R.hit));

@@ -159,6 +159,31 @@ function onePage(query, post) {
   } catch (e) { out.threw = String(e && e.stack || e).slice(0, 600); }
   out.errs = window.__errs.slice(0, 6); var pre = document.createElement('pre'); pre.id = '__ci'; pre.style.display = 'none'; pre.textContent = JSON.stringify(out); document.body.appendChild(pre);
 })(0);`);
+    group('NO REAL-TIME HITS IN A CARD BATTLE (2026-12-11: checked for a real robot\'s form)');
+    check('a robot\'s forms in a card battle strike yours only in their own turn: every form of the game (a third of them, two at a time, Brawlers, Mages and Technicians), the player\'s turn left idle, then rounds of basic hits and END TURN; no blow of theirs lands outside their turn', () => {
+        const r = OFF.J(`(function(){ CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const bad = [], roles = new Set(); let hits = 0; const ad = applyDamage;
+            applyDamage = function (t, amt, src) { if (src && src.isRival && t && t.team === 'green') { hits++; const T = cardBattleTurnInfo(); if (!T || T.who !== 'foe' || T.actor !== src) bad.push((src.evolved || src.role) + ' in ' + (T ? T.who : 'no turn') + ' (' + cardBattlePhase() + ')'); } return ad.apply(this, arguments); };
+            try { const forms = Object.keys(EVOLUTIONS).filter(k => !EVOLUTIONS[k].legacy && EVOLUTIONS[k].role);
+                for (let n = 0; n < forms.length; n += 3) { const id = forms[n], id2 = forms[(n + 7) % forms.length];
+                    cardBattleReset(); actors = actors.filter(a => !a.isRival && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0;
+                    const cs = partyRoomCells('crystal_chamber'), c = cs[Math.floor(cs.length / 2)]; player.x = player.targetX = player.visualX = c[0]; player.y = player.targetY = player.visualY = c[1]; player.fpPath = null;
+                    const mine = [['fire', 'brawler', 0.5], ['core', 'sniper', -0.5]].map(([el, ro, dx]) => { spawnFollowerAtCrystal(el, ro); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 0; f.x = player.x + dx; f.y = player.y + 0.5; f.health = f.maxHealth = 1e6; return f; }); partyTick();
+                    const e = circuitRival(id, 10, [mine[0].x + 1, mine[0].y]), e2 = circuitRival(id2, 10, [mine[0].x + 1, mine[0].y + 1]); for (const q of [e, e2]) if (q) { q.health = q.maxHealth = 1e6; roles.add(EVOLUTIONS[q.evolved].role); }
+                    cardBattleChoose(e); for (let i = 0; i < 300; i++) _simStep(false);
+                    for (let k = 0; k < 4 && cardBattleActive(); k++) { for (const m of mine) { try { cardBattlePlay(m, 'basic', null, e); } catch (x) {} } try { cardBattleEndTurn(); } catch (x) {} for (let i = 0; i < 700; i++) _simStep(false); }
+                    cardBattleEnd(); }
+            } finally { applyDamage = ad; cardBattleReset(); actors = actors.filter(a => !a.isRival); }
+            return { hits, bad: bad.slice(0, 8), roles: [...roles].sort().join() }; })()`);
+        same(r.roles, 'brawler,camper,sniper', 'every class of form tried'); ok(r.hits > 0, 'none of their blows landed: nothing was checked'); same(r.bad.join(' | '), '', 'a blow outside its own turn');
+    });
+    check('ROTTEN DECOY draws a robot\'s form (an evolved one, the Frost Maw) in a card battle: within its draw the decoy is the one it goes for', () => {
+        const r = OFF.J(`(function(){ CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; cardBattleReset(); actors = actors.filter(a => !a.isRival && !a.isFollower); followers.length = 0; rotDecoys.length = 0;
+            const cs = partyRoomCells('crystal_chamber'), c = cs[Math.floor(cs.length / 2)]; player.x = player.targetX = c[0]; player.y = player.targetY = c[1]; spawnFollowerAtCrystal('fire', 'brawler'); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.x = player.x + 0.5; f.y = player.y + 0.5; partyTick();
+            const e = circuitRival('maw', 10, [f.x + 2, f.y]); cardBattleChoose(e); const d = { isDecoy: true, team: 'green', x: e.x - 1, y: e.y, health: 5, maxHealth: 5, by: f, until: frame + 1e5, dead: false, name: 'ROTTEN DECOY' }; rotDecoys.push(d);
+            const o = { near: _cbLure(e, [f]) === d }; d.x = e.x + DECOY_DRAW + 3; o.far = _cbLure(e, [f]) === null; cardBattleEnd(); cardBattleReset(); rotDecoys.length = 0; actors = actors.filter(a => !a.isRival); return o; })()`);
+        same(JSON.stringify(r), '{"near":true,"far":true}', 'drawn within its reach, not beyond it');
+    });
+
     group('IN A REAL BROWSER: THE HEXAGON FLOOR IN THE 3D VIEW WITH CARD BATTLES');
     check('it starts with no error, the view ready, the two Carriers placed', () => {
         if (R === null) { console.log('       (no Chromium here: not run)'); return; }

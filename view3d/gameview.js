@@ -268,20 +268,24 @@ const GAMEVIEW = (function () {
   // False: the game draws it as ever (a form still cracking out of its egg, one under the floor, a ghost, one in smoke form, one with no model)
   // A FOLLOWER WHOSE BODY FAILS to build or pose is drawn by the game in 2D (its form not tried again), the view going on: one form's fault never stops the view. (It did: a Thunderhead in the
   // squad turned the 3D view off for good, 2026-11-17, the owner: "it only switches back when I have a certain follower, and it doesn't switch back to 3D now that I have the follower")
-  function follower(f, f0, dt) { try { return followerIn(f, f0, dt); } catch (e) {
+  // hp: where it is drawn while it is pulled in (ABSOLUTE ZERO, CONSUME: view3d/attacks.js held): a robot's form, as the dummy is (the owner, 2026-12-11: "ABSOLUTE ZERO and CONSUME draw a
+  // robot's form as it is pulled in"), shrinking and spinning into the mouth
+  function follower(f, f0, dt, hp) { try { return followerIn(f, f0, dt, hp); } catch (e) {
       const d = f.evolved ? GM.evolvedDef(f) : null, key = d ? d.id : GM.eggSheet(f), b = live.get(f); if (key) bad.add(key); if (b) { b.holder.visible = false; live.delete(f); }
       if (typeof console !== 'undefined' && console.warn) console.warn('the 3D view draws ' + key + ' in 2D: ' + ((e && e.message) || e)); return false; } }
-  function followerIn(f, f0, dt) { const d = f.evolved ? GM.evolvedDef(f) : null; if (f.ghostphageLife || (f.smokeForm > 0 && !(d && ATT.smokes(d.id)))) return false;   // (in smoke form: the game's 2D, but a form whose see-through body the view draws, view3d/attacks.js smokes)
+  function followerIn(f, f0, dt, hp) { const d = f.evolved ? GM.evolvedDef(f) : null; if (f.ghostphageLife || (f.smokeForm > 0 && !(d && ATT.smokes(d.id)))) return false;   // (in smoke form: the game's 2D, but a form whose see-through body the view draws, view3d/attacks.js smokes)
     if (d) { if (!JOBS[d.id] || bad.has(d.id)) return false;
       if (f0 - (f._moltAt === undefined ? -1e9 : f._moltAt) < GM.EVO_MOLT * 0.3 || (GM.burrowDepth(f) !== null && !ATT.burrows(d.id))) return false;   // (under the floor: the game's 2D, but a form whose dive and mound the view draws, view3d/attacks.js burrows)
       if ((f._fxHideUntil || 0) > f0 || (f.evolved === 'electroskink' && GM.swirling(f))) { shown.add(f); return true; }   // (out of sight for a moment: drawn by no one)
       const fr = GM.evoFrame(f, d, f0), b = bodyFor(f, d.id, () => formBody(d.id)); if (!b) return false;
       turn(b, faceOf(fr.row), dt); pose(b, fr.col, fr.col < 8 && fr.col === Math.floor(f0 / 7) % 8 ? (f0 / 7) % 8 : undefined);
+      if (hp) { b.ang = faceOf(fr.row) + hp.spin; stand(b, hp.x, hp.y, hp.up, SC_EVO * hp.k); return true; }   // (pulled in: no attack of its own, not counted shown)
       stand(b, f.x, f.y, GM.flightLift(f), SC_EVO * (0.6 + 0.4 * fr.rise)); ATT.body(f, d.id, b, f0); shown.add(f); return true; }   // (ATT.body: its attack's own motion, view3d/attacks.js)
     const key = GM.eggSheet(f); if (!key || !JOBS[key] || bad.has(key)) return false;
     const wc = f.walkCycle || 0; if (f._hdWc !== undefined && Math.abs(wc - f._hdWc) > 1e-4) f._hdMoveAt = f0; f._hdWc = wc;   // (the drawing's own memory, as drawHdEgg keeps it: walking while its walk cycle moved in the last 6 frames)
     const walking = f._hdMoveAt !== undefined && f0 - f._hdMoveAt < 6, row = f.dirX || f.dirY ? hdRowOf(f.dirX || 0, f.dirY || 0) : 1, t0 = f0 + ((f.x || 0) * 13 | 0), b = bodyFor(f, key, () => formBody(key)); if (!b) return false;
-    turn(b, faceOf(row), dt); pose(b, walking ? 8 + (t0 / 4) % 8 : 0, (t0 / 7) % 8); stand(b, f.x, f.y, GM.flightLift(f), SC_EGG); shown.add(f); return true; }
+    turn(b, faceOf(row), dt); pose(b, walking ? 8 + (t0 / 4) % 8 : 0, (t0 / 7) % 8); if (hp) { b.ang = faceOf(row) + hp.spin; stand(b, hp.x, hp.y, hp.up, SC_EGG * hp.k); return true; }
+    stand(b, f.x, f.y, GM.flightLift(f), SC_EGG); shown.add(f); return true; }
   // (AN ANT, the wild ants' bodies and your ant clone's, went with the creatures on 2026-12-11: the owner, "Bugs and clones are gone in this new game". A robot's form is a follower.)
   // THE CATALOG'S PRACTICE DUMMY (js/showcase.js; its model view3d/dummy.js): drawn in place of the unit the stage made it of (a plain follower), facing whom it faces, and
   // rocking back on its foot when it is hit (a spring's swing, dying away: the agent's, provisional). hp: where it is drawn while it is pulled in (ABSOLUTE ZERO)
@@ -328,7 +332,7 @@ const GAMEVIEW = (function () {
     try { fluxSync(); } catch (e) {} try { hazardSync(); } catch (e) {} fit(f0); place(dt); seeThrough(f0); lights(); doors(); crystal(f0); if (world.sewer && world.sewer.tick) world.sewer.tick(f0, SEWER_GM);   // (the sewers' water and falls: their colours and their current)
     const pr = GM.roomAt(GM.player.visualX, GM.player.visualY, GM.fp.F), room = pr && world.rooms[pr.id] ? pr.id : roomWas; if (LOW) LOW.room(room); if (room) { CORE.openRoom(world, room, dt, (((GM.viewTurn || 0) + Math.round(twist() / (Math.PI / 2))) % 4 + 4) % 4, LOW ? lowSinks(f0, room) : undefined); roomWas = room; }   // (twisted: the walls in front from the quarter turn it is nearest)
     ATT.begin(f0); shown.clear(); if (!GM.hidePlayer) cube(f0, dt);   // (the catalog's stage hides the cube: js/showcase.js)
-    for (const a of GM.actors) { if (a._swallowedBy) { const hp = GM.dummy(a) ? ATT.held(a) : null; if (hp) dummy(a, f0, hp); continue; }   // (swallowed: drawn only while it is pulled in)
+    for (const a of GM.actors) { if (a._swallowedBy) { const hp = ATT.held(a); if (hp) { if (GM.dummy(a)) dummy(a, f0, hp); else follower(a, f0, dt, hp); } continue; }   // (swallowed: drawn only while it is pulled in, a robot's form too, since 2026-12-11)
       if (!GM.visible(a.x, a.y) || !onWorld(a.x, a.y) || !GM.shows(a)) continue; if (GM.dummy(a)) dummy(a, f0); else follower(a, f0, dt); }
     { const RB = GM.robots; if (RB) for (const r of RB) if (onWorld(r.x, r.y)) robot(r); }   // THE CIRCUIT's robots (js/circuit.js)
     ATT.draw(f0, shown);   // (the attacks' effects of the forms drawn here: before the bodies not used this frame are put away, so their places are still known)
