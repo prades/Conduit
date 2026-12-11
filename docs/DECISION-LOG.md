@@ -4621,6 +4621,14 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Affected: `js/circuittutorial.js`, `tests/circuittutorial.js`; `FACILITY-CIRCUIT.md` §0 ("Built so far"), §6.
 - Status: Implemented and verified (`tests/circuittutorial.js` EVOLVED ANOTHER WAY); not playtested. The evolution before the first fight is itself Superseded in design (2026-12-06, "Move it after battle 2", `FACILITY-CIRCUIT.md` §0), not yet in the code.
 
+## DECISION: The Dec 9–10 card set from Notion vetted card by card (2026-12-11, recorded on branch `claude/zen-cerf-3m8mq5` over main's `2026-11-17jk`; nothing built)
+- Context: the owner, 2026-12-11: "We made some cards on notion"; then "Interview me abt each one, maybe a few get through". The Notion page "Conduit — Card Designs (Dec 9–10, 2026)" held 25 cards, DOUBLE WIDE and PURSUIT; none of it was on GitHub.
+- Decision (the owner's, nine question boxes): **21 kept, 6 cut** (FOLLOW ME, YAWN, ROCKET GRAB, NOXIAN GUILLOTINE, ENDURE, SPIRIT'S REFUGE). TAILWIND, WIDE GUARD, ALLY SWITCH and SUPREME OVERLORD become **TEAM cards** (TAILWIND needs electric); ROUGH SKIN an **equip card**; MOXIE an **ACTION** card; ADAPTABILITY's matching bonus **20%**; SHEER FORCE and SHARPNESS **any element**; EARTH POWER and SEISMIC SHARD **ground** (the element chart's GROUND, not yet on main); DESTINY BOND **paid with Instinct**, GRUDGE a plain tactic; DOUBLE WIDE **2 energy**; PURSUIT **as drafted**; the rest as written.
+- Rules from it: **no card is exclusive** unless the owner says ("none should be, I'll suggest it if so"); **the Brawler's RESONANCE (a lasting self-buff) is removed** ("Those hidden buffs are ancient, remove please"; the worn STYLE cards stay); **the cards get names of the game's own** (most were Pokémon's or League of Legends'), the agent drafting.
+- The agent's, provisional: the names (`CARD-SET-3-VETTING.md` §4).
+- Affected: `CARD-SET-3-VETTING.md` (new), `FIELD-SPELLS-DRAFT.md` (the Brawler RESONANCE removed), `TEAM-CARDS.md`, `OPEN-QUESTIONS.md` §2-set3, the map in `DEVELOPMENT-FRAMEWORK.md`.
+- Status: Decided; nothing built.
+
 ## DECISION: Walk away from a quest's talk and it closes; the quest box says go talk to them; back, it comes up again (2026-12-11, recorded on branch `claude/friendly-thompson-w581x0`; built for the Crystal in `2026-11-17jm`)
 - Context: in the Circuit's tutorial the Crystal's "Feed it this." box with FEED IT stayed up wherever you went (after `2026-11-17ji`, evolving another way passes it; until then, it waited). The agent asked whether it should fold away when you walk off.
 - Decision (the owner's): "If you walk away from somebody for a quest, it should close and then in the quest line or the quest log it says go talk to whoever and whenever you go back the quest for the dialog box comes back up."
