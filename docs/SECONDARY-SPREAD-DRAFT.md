@@ -50,7 +50,7 @@
 | TIDESTRIDER (water) | BOLT BARRAGE | 3 bolts, all at one enemy | **the 3 bolts split over up to 3 enemies in a fan** | **each pushed 1 hex back** | none |
 
 ### Technicians
-*Superseded in a card battle since build `2026-11-17jq` (the owner, 2026-12-11, `TECHNICIAN-SECONDARIES.md`): each Technician's Secondary is a support move there (half a basic hit where it hurts, not 60% to each); the rows below are today's real-time Secondaries. SHELL GUARD stays as below.*
+*Superseded in a card battle since build `2026-11-17jr` (the owner, 2026-12-11, `TECHNICIAN-SECONDARIES.md`): each Technician's Secondary is a support move there (half a basic hit where it hurts, not 60% to each); the rows below are today's real-time Secondaries. SHELL GUARD stays as below.*
 
 | Form (element) | Secondary | Today | Draft: shape | Draft: moves | Off |
 |---|---|---|---|---|---|
