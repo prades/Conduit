@@ -74,10 +74,14 @@
     geo.computeVertexNormals(); return geo;
   }
 
-  // ── A BRISTLED FEELER: DUST FEELER's two (the owner, of the full black feathers of draft 3: "Make them thinner, one forward bristles on each") ──
-  // A thin black shaft along a curve, and rows of short, stiff black bristles along it; each row runs out one way from the shaft, a little toward its tip.
+  // ── A BRISTLED FEELER: DUST FEELER's two (the owner, of the full black feathers of draft 3: "Make them thinner, one forward bristles on each"; then, of
+  //    draft 4, a thin wire of a stalk with a sparse comb of hairs: "Too skinny") ──
+  // A black stalk along a curve, and rows of short, stiff black bristles along it; each row runs out one way from the stalk, a little toward its tip.
+  // DRAFT 5: the stalk is a sturdy one, about twice as thick as draft 4's wire, shaped like the blades of the owner's sketch (a little waisted at the root,
+  // fullest a third of the way up, to a point at the tip); the bristles stand closer together, each a little broader, and start at the stalk's surface.
+  // With its bristles a feeler is about a sixth as wide as it is long, as the sketch draws them (draft 3's feathers were over a third; draft 4 a wire).
   // Plain black, no sand. (Drafts 1 to 3 were feathers: thin, then full with sandy dirt, then full and plain black; they are in this file's history.)
-  // o: len its length; az the way it leans (0: forward, +x); e0, e1 its rise at root and tip; ph its phase; s0 its seed; r0 the shaft's radius at the root;
+  // o: len its length; az the way it leans (0: forward, +x); e0, e1 its rise at root and tip; ph its phase; s0 its seed; r0 the stalk's radius where it is fullest;
   // rows: for each row of bristles, the way it runs: [toward the shaft's upper, back side (-1: its forward, under side), to its side, toward its tip];
   // nb bristles in a row; bl a bristle's length; hb half its width at the shaft; tap how far it dips to tap the air ("Twitch and test")
   function bristled(o) {
@@ -89,6 +93,7 @@
     const vp = new Float32Array(br.length * 18), vg = new T.BufferGeometry(); vg.setAttribute('position', new T.BufferAttribute(vp, 3)); const hairs = new T.Mesh(vg, BRISTLE.hair()); hairs.frustumCulled = false; fg.add(hairs);
     const P = [], D = [], Nn = [], W = []; for (let i = 0; i <= N; i++) { P.push([0, 0, 0]); D.push([0, 0, 0]); Nn.push([0, 0, 0]); W.push([0, 0, 0]); }
     const prof = s => o.bl * (0.35 + 0.65 * sm((s - 0.04) / 0.2)) * (1 - 0.65 * sm((s - 0.7) / 0.3));   // the bristles' length along the shaft: short at the root, soon full, shorter again toward the tip
+    const rad = s => o.r0 * (0.72 + 0.28 * sm(s / 0.3)) * (1 - 0.7 * sm((s - 0.35) / 0.65)) * (1 - 0.55 * sm((s - 0.9) / 0.1)) + 0.004;   // the stalk's radius along it: waisted at the root, fullest a third of the way up, to a point
     const C = [0, 0, 0];
     const at = (s, out) => { const f = Math.max(0, Math.min(N - 1e-6, s * N)), i = Math.floor(f), u = f - i; for (let k = 0; k < 3; k++) out[k] = P[i][k] + (P[i + 1][k] - P[i][k]) * u; return i; };
     fg.pose = (t, ac) => { const ds = len / N; let x = 0, y = -0.04, z = 0;
@@ -96,16 +101,16 @@
       for (let i = 0; i <= N; i++) { const s = i / N, e = e0 + (e1 - e0) * Math.pow(s, 1.25) + (0.07 * Math.sin(1.7 * t + ph) + flick - tap) * s - 0.5 * ac * s, a = az * (1 - 0.45 * ac) + 0.1 * Math.sin(1.1 * t + ph * 1.7) * s;
         const ce = Math.cos(e), se = Math.sin(e), ca = Math.cos(a), sa = Math.sin(a);
         P[i][0] = x; P[i][1] = y; P[i][2] = z; D[i][0] = ca * ce; D[i][1] = se; D[i][2] = sa * ce; Nn[i][0] = -ca * se; Nn[i][1] = ce; Nn[i][2] = -sa * se; W[i][0] = -sa; W[i][1] = 0; W[i][2] = ca;
-        const r = o.r0 * (1 - 0.8 * s) + 0.003;
+        const r = rad(s);
         for (let j = 0; j < M2; j++) { const q = j / M2 * TAU, cq = Math.cos(q), sq = Math.sin(q), k = (i * M2 + j) * 3; sp[k] = x + (Nn[i][0] * cq + W[i][0] * sq) * r; sp[k + 1] = y + Nn[i][1] * cq * r; sp[k + 2] = z + (Nn[i][2] * cq + W[i][2] * sq) * r; }
         x += D[i][0] * ds; y += D[i][1] * ds; z += D[i][2] * ds; }
       let k = 0; const w3 = (px, py, pz) => { vp[k] = px; vp[k + 1] = py; vp[k + 2] = pz; k += 3; };
-      for (const [row, s, share] of br) { const i = at(s, C), d = D[i], n = Nn[i], w = W[i], L = prof(s) * share;
+      for (const [row, s, share] of br) { const i = at(s, C), d = D[i], n = Nn[i], w = W[i], rs = rad(s), L = 1.05 * rs + prof(s) * share;   // a bristle's length is counted from the stalk's surface
         let ex = n[0] * row[0] + w[0] * row[1] + d[0] * row[2], ey = n[1] * row[0] + w[1] * row[1] + d[1] * row[2], ez = n[2] * row[0] + w[2] * row[1] + d[2] * row[2]; const el = Math.hypot(ex, ey, ez) || 1; ex /= el; ey /= el; ez /= el;
         let cx = d[1] * ez - d[2] * ey, cy = d[2] * ex - d[0] * ez, cz = d[0] * ey - d[1] * ex; const cl = Math.hypot(cx, cy, cz) || 1; cx /= cl; cy /= cl; cz /= cl;   // across the bristle: its second blade, so it shows from any side
-        const tx = C[0] + ex * L, ty = C[1] + ey * L, tz = C[2] + ez * L;
-        w3(C[0] - d[0] * HB, C[1] - d[1] * HB, C[2] - d[2] * HB); w3(C[0] + d[0] * HB, C[1] + d[1] * HB, C[2] + d[2] * HB); w3(tx, ty, tz);
-        w3(C[0] - cx * HB, C[1] - cy * HB, C[2] - cz * HB); w3(C[0] + cx * HB, C[1] + cy * HB, C[2] + cz * HB); w3(tx, ty, tz); }
+        const tx = C[0] + ex * L, ty = C[1] + ey * L, tz = C[2] + ez * L, b0 = 0.8 * rs, bx = C[0] + ex * b0, by = C[1] + ey * b0, bz = C[2] + ez * b0;   // its root, just under the stalk's surface
+        w3(bx - d[0] * HB, by - d[1] * HB, bz - d[2] * HB); w3(bx + d[0] * HB, by + d[1] * HB, bz + d[2] * HB); w3(tx, ty, tz);
+        w3(bx - cx * HB, by - cy * HB, bz - cz * HB); w3(bx + cx * HB, by + cy * HB, bz + cz * HB); w3(tx, ty, tz); }
       sg.attributes.position.needsUpdate = true; sg.computeVertexNormals(); vg.attributes.position.needsUpdate = true; vg.computeVertexNormals(); };
     return fg;
   }
@@ -272,9 +277,10 @@
   // ── DUST FEELER, the GROUND Technician ("A insect but not visible just feelers and attacks with rubble blasts"; "Mounds of dirt"; "And never surfaces") ──
   // The sketch (upright): two long thin feelers rising in a V from one spot, mounds of dirt either side. The insect itself is never drawn.
   // Its feelers' look, the owner's notes in order: "black with sandy dirt in the feathers"; "Bigger, fuller feathers"; "No sand on the feelers and make them angled
-  // forward"; then, of that draft: "Make them thinner, one forward bristles on each". The agent reads the last two ways, and DRAFT 4 draws both, for the owner to say:
-  //   kind 'A': both feelers angled forward (as in draft 3), each a thin stalk with ONE row of bristles, on its forward side;
-  //   kind 'B': ONE feeler angled forward and the other standing up, each a thin stalk with short bristles all round it.
+  // forward"; then, of that draft: "Make them thinner, one forward bristles on each". The agent reads the last two ways, and draws both, for the owner to say:
+  //   kind 'A': both feelers angled forward (as in draft 3), each a stalk with ONE row of bristles, on its forward side;
+  //   kind 'B': ONE feeler angled forward and the other standing up, each a stalk with short bristles all round it.
+  // DRAFT 4 drew them as thin wires; the owner, seeing reading A as the agent checked it: "Too skinny". DRAFT 5: sturdier stalks and closer bristles (bristled(), above).
   // Soft heaps of dry dirt round the spot. At rest they "Twitch and test": each trembles now and then and dips to tap the air, one at a time. (When it moves,
   // "A moving molehill": the mounds heave along the floor with the feelers up; that is for the build, a still cannot show it.)
   function feeler(kind) {
@@ -291,10 +297,10 @@
     seed = 41; for (let i = 0; i < 9; i++) { const a = rnd() * TAU, r = 0.14 + 0.5 * rnd(), s = 0.03 + 0.035 * rnd(), c = clod(s, 60 + i * 3, 0.7, lump); c.position.set(Math.cos(a) * r, s * 0.4, Math.sin(a) * r); c.rotation.y = rnd() * TAU; b.add(c); }
     const ONE = [[-1, 0, 0.45]], ALL = [[-1, 0, 0.45], [1, 0, 0.45], [0, 1, 0.45], [0, -1, 0.45]];   // one row on the forward side; rows all round
     const F = kind === 'A'
-      ? [bristled({ len: 1.4, az: 0.3, e0: 1.25, e1: 0.62, ph: 0, s0: 3, r0: 0.022, rows: ONE, nb: 46, bl: 0.115, hb: 0.0052, tap: 0.3 }),      // both angled forward, a narrow V between them
-         bristled({ len: 1.2, az: -0.3, e0: 1.33, e1: 0.78, ph: 2.1, s0: 19, r0: 0.021, rows: ONE, nb: 40, bl: 0.105, hb: 0.0052, tap: 0.3 })]
-      : [bristled({ len: 1.4, az: 0.15, e0: 1.25, e1: 0.55, ph: 0, s0: 3, r0: 0.022, rows: ALL, nb: 30, bl: 0.075, hb: 0.0048, tap: 0.3 }),      // the longer one angled forward
-         bristled({ len: 1.2, az: 2.3, e0: 1.5, e1: 1.2, ph: 2.1, s0: 19, r0: 0.021, rows: ALL, nb: 26, bl: 0.07, hb: 0.0048, tap: 0.3 })];      // the shorter one standing up, leaning a little back and aside
+      ? [bristled({ len: 1.4, az: 0.3, e0: 1.25, e1: 0.62, ph: 0, s0: 3, r0: 0.04, rows: ONE, nb: 62, bl: 0.125, hb: 0.0085, tap: 0.3 }),      // both angled forward, a narrow V between them
+         bristled({ len: 1.2, az: -0.3, e0: 1.33, e1: 0.78, ph: 2.1, s0: 19, r0: 0.037, rows: ONE, nb: 54, bl: 0.115, hb: 0.0085, tap: 0.3 })]
+      : [bristled({ len: 1.4, az: 0.15, e0: 1.25, e1: 0.55, ph: 0, s0: 3, r0: 0.04, rows: ALL, nb: 42, bl: 0.075, hb: 0.0075, tap: 0.3 }),      // the longer one angled forward
+         bristled({ len: 1.2, az: 2.3, e0: 1.5, e1: 1.2, ph: 2.1, s0: 19, r0: 0.037, rows: ALL, nb: 36, bl: 0.07, hb: 0.0075, tap: 0.3 })];      // the shorter one standing up, leaning a little back and aside
     F[0].position.set(0.01, 0, 0.035); F[1].position.set(0, 0, -0.035); F.forEach(m => b.add(m));
     function update(t, act) { const ac = act || 0; F.forEach(m => m.pose(t, ac)); mounds.forEach((m, i) => { m.scale.y = 1 + 0.035 * Math.sin(1.9 * t + i * 1.7) + 0.12 * ac; }); }
     update(0.5, 0);
@@ -303,7 +309,7 @@
 
   f2(9946, 'DUSTJAW, the GROUND Brawler, draft 3 (its look approved): a smooth, bare pink-brown worm out of a ring of rubble, a rounded tip with a mouth in its end, the teeth set back inside; no feathers, no feelers (pictures only).', () => dustjaw());
   f2(9945, 'ADOBE, the GROUND Mage, draft 2 with its base redrawn: a square bell built of grey bricks on four big square blocks, a brick coming a little way out of its face, its core\'s light between the bricks; its bricks keep shifting (pictures only).', () => adobe());
-  f2(9947, 'DUST FEELER, the GROUND Technician, draft 4, reading A: two thin black feelers, both angled forward, one row of bristles on the forward side of each, out of mounds of dirt (pictures only).', () => feeler('A'));
-  f2(9948, 'DUST FEELER, the GROUND Technician, draft 4, reading B: two thin black feelers, one angled forward and one standing up, short bristles all round each, out of mounds of dirt (pictures only).', () => feeler('B'));
+  f2(9947, 'DUST FEELER, the GROUND Technician, draft 5, reading A: two black feelers, sturdier than draft 4\'s wires, both angled forward, one row of bristles on the forward side of each, out of mounds of dirt (pictures only).', () => feeler('A'));
+  f2(9948, 'DUST FEELER, the GROUND Technician, draft 5, reading B: two black feelers, sturdier than draft 4\'s wires, one angled forward and one standing up, short bristles all round each, out of mounds of dirt (pictures only).', () => feeler('B'));
   for (const [id, no] of [['groundB3', 9946], ['groundM2', 9945], ['groundT3a', 9947], ['groundT3b', 9948]]) VIEW3D_JOBS[id] = { id, form: no, color: GROUND, idleAct: 0, action: [0.55, 1.0], brightCrystal: true, glowNormal: true };
 })();
