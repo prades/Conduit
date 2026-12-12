@@ -52172,6 +52172,106 @@ function _fnDial(cx, cy, N, S) {
     _netText(Math.round(ch * 100) + "%", cx, cy - 3, 17, ch > rv ? "#fff" : "#ff6a4a", "center");
     _netText("CRYSTAL", cx, cy + 12, 8, "#9fb4d8", "center", true);
 }
+function deckGaugeState() {
+    const d = typeof deckActive === "function" ? deckActive() : null, els = [], start = typeof CARD_MARKET !== "undefined" ? CARD_MARKET.start : 1000;
+    let energy = 0, tactic = 0, rSum = 0;
+    if (d && d.cards)
+        for (const key in d.cards) {
+            const n = Math.max(0, d.cards[key] | 0), k = deckKeyKind(key);
+            if (!n)
+                continue;
+            if (k === "energy") {
+                energy += n;
+                const el = deckKeyId(key), e = els.find(q => q.el === el);
+                if (e)
+                    e.n += n;
+                else
+                    els.push({ el, n });
+            }
+            else if (k === "tactic") {
+                tactic += n;
+                rSum += n * (typeof marketRating === "function" ? marketRating(key) : start);
+            }
+        }
+    els.sort((a, b) => b.n - a.n || (a.el < b.el ? -1 : 1));
+    const win = tactic ? 1 / (1 + Math.pow(10, (start - rSum / tactic) / 400)) : null;
+    return { name: d ? d.name : "NO DECK", count: energy + tactic, energy, tactic, els, win };
+}
+function _fnDeckDial(cx, cy, W) {
+    const D = deckGaugeState(), TAU = Math.PI * 2, top = -Math.PI / 2, R1 = 40, R2 = 28;
+    const g = ctx.createRadialGradient(cx, cy, R2 * 0.4, cx, cy, R1 + 18);
+    g.addColorStop(0, "rgba(4,6,14,0.62)");
+    g.addColorStop(0.75, "rgba(4,6,14,0.38)");
+    g.addColorStop(1, "rgba(4,6,14,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R1 + 18, 0, TAU);
+    ctx.fill();
+    ctx.lineCap = "butt";
+    ctx.lineWidth = 9;
+    ctx.strokeStyle = "rgba(14,22,46,0.85)";
+    ctx.beginPath();
+    ctx.arc(cx, cy, R1, 0, TAU);
+    ctx.stroke();
+    if (D.energy) {
+        let a = top;
+        const gap = D.els.length > 1 ? 0.04 : 0;
+        for (const e of D.els) {
+            const sw = TAU * e.n / D.energy;
+            ctx.strokeStyle = e.el === ENERGY_NONE ? "#cfd8e3" : energyColor(e.el);
+            ctx.beginPath();
+            ctx.arc(cx, cy, R1, a + gap / 2, a + sw - gap / 2);
+            ctx.stroke();
+            a += sw;
+        }
+    }
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = "rgba(14,22,46,0.85)";
+    ctx.beginPath();
+    ctx.arc(cx, cy, R2, 0, TAU);
+    ctx.stroke();
+    if (D.count) {
+        const ef = D.energy / D.count;
+        if (ef > 0) {
+            ctx.strokeStyle = "#5fe0c8";
+            ctx.beginPath();
+            ctx.arc(cx, cy, R2, top, top + ef * TAU);
+            ctx.stroke();
+        }
+        if (ef < 1) {
+            ctx.strokeStyle = "#ffd34d";
+            ctx.beginPath();
+            ctx.arc(cx, cy, R2, top + ef * TAU, top + TAU);
+            ctx.stroke();
+        }
+    }
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "#5fe0c8";
+    ctx.globalAlpha = 0.55;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R1 + 6.5, 0, TAU);
+    ctx.stroke();
+    ctx.globalAlpha = 0.35;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R2 - 5, 0, TAU);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    _netText(String(D.count), cx, cy - 3, 17, "#fff", "center");
+    _netText("CARDS", cx, cy + 12, 8, "#9fb4d8", "center", true);
+    const by = cy + W / 2 + 4;
+    _netTextFit(D.name, cx, by, 12, "#cfe0ff", "center", W - 4, true);
+    _netText(D.win === null ? "WIN —" : "WIN " + Math.round(D.win * 100) + "%", cx, by + 15, 11, D.win === null ? "#8a93a8" : D.win >= 0.5 ? "#9dffb6" : "#ff9a4a", "center", true);
+    _netText(D.energy + " ENERGY · " + D.tactic + " TACTIC", cx, by - 0, 0.001, "rgba(0,0,0,0)", "center", true);
+}
+function deckGaugeOpen() {
+    if (typeof cardsOpen !== "function" || typeof deckActive !== "function" || !deckActive())
+        return false;
+    if (typeof decksInGame === "function" && decksInGame()) {
+        _cdTab = "decks";
+        _cdDeckEdit = deckInUseIndex();
+    }
+    return cardsOpen();
+}
 let _fnBottom = 0;
 let _fnRect = null;
 function drawFacilityNetworkHUD() {
@@ -52182,12 +52282,12 @@ function drawFacilityNetworkHUD() {
     _fnBottom = 0;
     const N = facilityNetState(), S = FP_NET_STATES[N.state], narrow = canvas.width < 600;
     if (typeof HEX_FLOOR_ON !== "undefined" && HEX_FLOOR_ON) {
-        const W = 112, zr = narrow ? null : _netZoneRect(), X = zr ? Math.max(8, Math.round(zr.right - W)) : canvas.width - W - 10, Y = zr ? Math.round(zr.bottom - 2) : uiTopSafe();
-        _fnBottom = Y + W;
-        _fnRect = { x: X, y: Y, w: W, h: W };
+        const W = 112, H = W + 30, zr = narrow ? null : _netZoneRect(), X = zr ? Math.max(8, Math.round(zr.right - W)) : canvas.width - W - 10, Y = zr ? Math.round(zr.bottom - 2) : uiTopSafe();
+        _fnBottom = Y + H;
+        _fnRect = { x: X, y: Y, w: W, h: H };
         ctx.save();
         ctx.setTransform(1, 0, 0, 1, 0, 0);
-        _fnDial(X + W / 2, Y + W / 2, Object.assign({}, N, { rooms: 0 }), S);
+        _fnDeckDial(X + W / 2, Y + W / 2, W);
         ctx.restore();
         return;
     }
@@ -52228,6 +52328,10 @@ function facilityNetTap(tx, ty) {
         return false;
     if (tx < r.x || tx > r.x + r.w || ty < r.y || ty > r.y + r.h)
         return false;
+    if (typeof HEX_FLOOR_ON !== "undefined" && HEX_FLOOR_ON) {
+        deckGaugeOpen();
+        return true;
+    }
     crystalBuyCharge();
     return true;
 }
