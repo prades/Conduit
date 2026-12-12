@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-12
 
-### Build `2026-11-17ka` · branch `claude/start-game-project-HSh7Z` (over `2026-11-17jz`) · THE HEXAGON FLOOR FOR EVERY ADDRESS: THE SWITCH
+### Build `2026-11-17ka` · branch `claude/start-game-project-HSh7Z` (over `2026-11-17jz`, merged with main's `kb`) · THE HEXAGON FLOOR FOR EVERY ADDRESS: THE SWITCH
 - **After the switch, the owner's answers (2026-12-12):** the class stages move to a new lab in The Underground, with no Security Room down there; until it is built they wait upstairs, kept as far as they got (`js/tutorial.js` `tutClassStage`; the pause *the agent's, provisional*). The network panel is the Crystal's dial alone on the floor ("Remove it", `js/facilitynet.js`). The area names kept; a save with no follower restarts the Circuit's tutorial ("Yes, restart it"). Checked by `tests/hexfloor.js` (a new check) and the suites that touch the stages and the panel (12, passing).
 - **The ask** (the owner, 2026-12-12, on the website): "I wanted to update to the new hex floor layout. I noticed that you changed the hex floor design, but not the architecture." Then **"Switch now"**, overriding "eggs first" and "robots first" (they come after, on the live game). The checklist and every decision: `HEXAGON-SWITCH-PLAN.md`; `DECISION-LOG.md`.
 - **Every address gets the hexagon floor:** the players' 3D game, `?engine=2d`, the plain address off the web (the tests, a file on disk) and the website's background (`?attract`) (`js/config.js` `enginePlan`'s `hexfloor`, read by `js/facilitymap.js` `HEX_FLOOR_ON`). **`?hexfloor=off`** is the old floor, a way back for testing (*the agent's, provisional*).
