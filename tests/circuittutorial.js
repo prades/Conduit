@@ -236,6 +236,19 @@ function toPick(G, rnd) {
         same(JSON.stringify([r.ev, r.b0, r.egg, r.beat, r.n]), '[true,"carrier",true,"done",2]', 'evolved, the beat after it, the egg, the end, your followers'); ok(!r.lines.some(l => /Feed it this|Better/.test(l)), 'the lines: ' + r.lines.join(' | '));
     });
 
+    group('BATTLE 2 PLAYED OUT: ROUND 1 FOUGHT, THE EGG EVOLVES AS ROUND 2 BEGINS');
+    const RB = await boot('?hexfloor&engine=3d&battles=cards&instinct');
+    toPick(RB, [0.3, 0.5, 0.1, 0.9]);
+    const rb = RB.J(`(function(){ dialogueClear(); _ctGo('egg1'); circuitTutorialEgg('sniper'); __tick(60, true); const q = __challenge('carrier_ice'); for (let i = 0; i < 3000 && _cb.phase !== 'on'; i++) _simStep(false);
+        const o = { beat: circuitTutorialBeat(), round0: _cb.round, foes: _cb.foes.length, squad: _cbSquad().filter(u => u && u.isFollower).length }; let k = 0;
+        for (; k < 6000 && _cb.round < 2 && cardBattleActive(); k++) { if (cardBattleTurn() === 'you' && !_cb.playing) { const e = _cb.foes.find(_cbFoeOk); for (const m of _cbSquad()) if (m && m.isFollower) { try { cardBattlePlay(m, 'basic', null, e); } catch (x) {} } if (!cardBattleEndTurn()) { for (const m of _cbSquad()) if (m && m.isFollower) { try { cardBattlePlay(m, 'block'); } catch (x) {} } cardBattleEndTurn(); } } _simStep(false); }
+        o.k = k; o.round = _cb.round; o.forms = q.forms.map(a => a.evolved || 'egg').join(); o.log = _cb.log.map(L => L.text).filter(t => /EVOLVES INTO/.test(t)); o.te = circuitTutorialRobotEvolve(); o.hp = q.forms.every(a => a.health > 0 && a.health <= a.maxHealth); return o; })()`);
+    check('a real round 1 (your two followers strike, its two eggs act by its plan), then as round 2 begins the Ice Carrier gives up an ice card and its first egg still standing evolves (FROST MAW, or RIMESTAR if the Brawler egg fell), said once in the log', () => {
+        same(JSON.stringify([rb.beat, rb.round0, rb.foes, rb.squad]), '["next",1,2,2]', 'the beat, round 1, its eggs, your followers'); ok(rb.round === 2, 'round 2 never began (' + rb.k + ' steps, round ' + rb.round + ')');
+        ok(/^(maw,egg|egg,rimestar)$/.test(rb.forms), 'its eggs at round 2 (the first still standing evolved): ' + rb.forms); same(rb.log.length, 1, 'the log: ' + JSON.stringify(rb.log)); ok(/^ICE CARRIER · ICE ENERGY CARD · ICE (BRAWLER|MAGE) EVOLVES INTO (FROST MAW|RIMESTAR)$/.test(rb.log[0] || ''), 'its words: ' + rb.log[0]);
+        same(JSON.stringify([rb.te && rb.te.round, rb.hp]), '[2,true]', 'the record, its health');
+    });
+
     group('SAVED AND LOADED AT EACH BEAT');
     const T = { carrier: storeCarrier, egg1: storeEgg1, next: storeNext, egg2: storeEgg2, choose: storeChoose, done: storeDone }, LD = {};
     for (const k of Object.keys(T)) LD[k] = await boot('?hexfloor&engine=3d&battles=cards&instinct', T[k]);
