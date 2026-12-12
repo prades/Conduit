@@ -187,7 +187,7 @@ async function boot(search, store) {
             o.bloom = Object.values(equipCards()).filter(c => !c.test && equipIsBloom(c)).map(c => c.id).sort();
             const pools = () => EQUIP_PACKS.map(p => equipPackPool(p).filter(c => equipIsBloom(c)).map(c => c.id).sort().join()), ready = () => o.bloom.filter(id => equipBloomReady(EQUIP_CARDS[id])).length;
             Q.installedAt = 0; Q.purifiedAt = 0; o.before = [pools(), ready()]; Q.installedAt = 1; o.running = [pools(), ready()]; Q.purifiedAt = 2; o.after = [pools(), ready()];
-            o.others = Object.values(equipCards()).filter(c => !c.test && !equipIsBloom(c) && c.match !== 'water').every(c => equipBloomReady(c));   /* (WATER's ward waits for water: tests/wards.js) */
+            o.others = Object.values(equipCards()).filter(c => !c.test && !equipIsBloom(c) && c.match !== 'water' && c.match !== 'ground').every(c => equipBloomReady(c));   /* (WATER's ward waits for water, and GROUND's for GROUND since its stage 4: tests/wards.js) */
             Q.installedAt = keep[0]; Q.purifiedAt = keep[1]; return o; })()`);
         same(r.bloom.join(), 'dewburst,everbloom_crown,grove_engineer,herbalist,nectar_heart,petal_sigil,sap_vein,seed_gunner,thorn_band,ward_blossom', 'the BLOOM cards (and BLOOM\'s ward, WEED BARRIER, since build 2026-11-17ju)');
         same(JSON.stringify(r.before), JSON.stringify([['', ''], 0]), 'before the module'); same(JSON.stringify(r.running), JSON.stringify([['', ''], 0]), 'installed, still running');
