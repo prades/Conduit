@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-12
 
-### Build `2026-11-17jz` · branch `claude/zen-cerf-3m8mq5` (over main's `jy`) · THE ROBOTS PLAY CARDS
+### Build `2026-11-17kb` · branch `claude/zen-cerf-3m8mq5` (over main's `jz`; first stamped `jz` on the branch, that letter taken on main by the removal's answers) · THE ROBOTS PLAY CARDS
 - **The ask** (the owner, 2026-12-12): "I'm tired of hearing the robot doesn't do something. Create Robot cards battles with all instincts and class cards just no class users now."
 - **A Circuit robot's side in a card battle** (`js/circuitcards.js`, new; hooks in `js/cardbattle.js` that act only in a robot's battle): its own deck (the Fire Carrier's and the Ice Carrier's, the agent's), a hand drawn each round, energy on its forms that pays for its cards (a Mage form's basic hit costs 1, as yours), class cards by the class-card rule, MODIFY cards on its forms' hits, ACTION cards (MARK, ON A ROLL) as a form's turn, HOLD THE LINE played by the robot itself, and an Instinct meter of its own whose levels give it more cards a round. It chooses in its style (VANGUARD never blocks and stacks its damage cards; HUNTER goes for the slowed or weakest). Its plays are planned unseen and said as they happen (the log, the card over the form).
 - **Not given:** a robot has no class, so none of the Challengers' own options ("no class users now").
