@@ -28084,8 +28084,6 @@ function _cbPlanClash(w) { const k = cardHexKey(w.target.x, w.target.y); for (co
 function cardBattleEndTurn() {
     if (!planOn() || _cb.playing || !_cb.turn || _cb.turn.who !== "you" || (!_cb.orders.length && !_cb.guarded && !_cb.kindled))
         return false;
-    if (typeof circuitTutorialLessonFrozen === "function" && circuitTutorialLessonFrozen())
-        return false;
     if (_cbSpeedOn())
         return _cbSpeedStart();
     _cbEnAuto();
@@ -28486,8 +28484,7 @@ function _cbSpeedEnd() {
     }
     _cbSpeedFinish();
 }
-function _cbSpeedFinish() { _cb.sqAll = []; _cb.slot = null; if (typeof circuitTutorialLessonRoundEnd === "function")
-    circuitTutorialLessonRoundEnd(); if (instinctPickDue()) {
+function _cbSpeedFinish() { _cb.sqAll = []; _cb.slot = null; if (instinctPickDue()) {
     _cbInstPickTurn();
     _cbRefresh();
     return;
@@ -28547,8 +28544,6 @@ function cardBattleAttach(el, f) {
         return false;
     const E = _cb.en, i = E.hand.indexOf(el);
     if (i < 0)
-        return false;
-    if (typeof circuitTutorialLessonFrozen === "function" && circuitTutorialLessonFrozen() && !_cb.playing)
         return false;
     E.hand.splice(i, 1);
     let a = E.on.get(f);
@@ -28637,8 +28632,6 @@ function cardBattleCost(f, kind, id) {
         return 0;
     const c = f.evolved && ENERGY_COSTS[f.evolved];
     if (kind !== "chance" && _cbFree2Now(f))
-        return 0;
-    if (kind === "chance" && typeof circuitTutorialLentFree === "function" && circuitTutorialLentFree(id))
         return 0;
     const n = kind === "basic" ? (f.role === "sniper" && f.team !== "red" ? MAGE_BASIC_COST : 0)
         : kind === "move" ? (c ? Math.max(0, (typeof techSecondCost === "function" && techSecondCost(id) !== undefined ? techSecondCost(id) : c[0]) - (f._cbCap > 0 ? 1 : 0)) : 0) : kind === "ult" ? (c ? c[1] : 0) : kind === "chance" && cardBattleDeckOn() && typeof tacticCostFor === "function" ? tacticCostFor(id, _cbRole(f)) : 0;
@@ -47106,15 +47099,6 @@ function _ccDraw() {
         R.en.hand.push(R.en.pool.pop());
     for (let i = 0; i < CIRCUIT_CARDS.draw.tactic + R.tc.draw && R.tc.hand.length < CIRCUIT_CARDS.max && R.tc.pool.length; i++)
         R.tc.hand.push(R.tc.pool.pop());
-    const S = typeof circuitTutorialRobotScript === "function" ? circuitTutorialRobotScript(R) : null;
-    if (S && S.stack && R.tc.hand.indexOf(S.stack) < 0)
-        for (const L of [R.tc.pool, R.tc.used]) {
-            const i = L.indexOf(S.stack);
-            if (i >= 0) {
-                R.tc.hand.push(L.splice(i, 1)[0]);
-                break;
-            }
-        }
 }
 function _ccHunt(yours) {
     const slowed = yours.filter(t => t.slowed > 0 && !(t.slowFactor >= 1));
@@ -47272,8 +47256,6 @@ function circuitCardsSlot(a, prey, glitch) {
             _ccInstCard(a, m.id);
         }
         play.mods = [];
-        if (typeof circuitTutorialRobotBig === "function")
-            circuitTutorialRobotBig(a, prey);
     }
     return null;
 }
@@ -47357,26 +47339,20 @@ const CIRCUIT_TUTORIAL = {
     holdWhy: "NOT YET · THE CRYSTAL SAYS WHEN",
     lessons: {
         lines: {
-            move: "Lesson one: my floor is hexes. Drag MOVE onto a lit hex and step toward that egg. Then END TURN.",
+            move: "Lesson one: drag MOVE onto a lit hex and step toward that egg. Then END TURN.",
             attack: "Closer! Now drag its BASIC ATTACK onto the egg. Every follower does one thing a turn: move, attack or play a card.",
-            energy: "See that card in your hand? That's energy. Drag it onto your follower. Energy pays for attacks, and the strong ones cost more.",
+            energy: "See that card in your hand? That's energy. Drag it onto your follower, or at the end of your turn it goes on its own to a follower that can use it. Energy pays for attacks, and the strong ones cost more.",
             energyThen: "Now drag {SECOND} onto the egg.",
             free: "Move, attack, energy: that's a match! Now finish it, the crowd is waiting.",
             plan: "Two followers, two orders. Give each one a card, then END TURN: they play out in the order you gave them.",
-            counter: "FREEZE! That was a big hit. Here, borrow my COUNTER. Drag it onto your {NAME}: it blocks, and hits back the first one to strike it.",
-            counterBack: "And I'll take my COUNTER back now. Our little secret.",
-            instinct: "Feel that? Pressing forward fills your squad's Instinct. Choose an upgrade: it lasts the whole match.",
             finish: "Now finish the match! Give my crowd a knockout!",
-            coach: "Hold it! Nobody falls in my first lessons. Drag BLOCK onto your {NAME}: a block halves the next hit.",
         },
         hints: { move: "DRAG MOVE ONTO A LIT HEX · END TURN", attack: "DRAG BASIC ATTACK ONTO THE EGG", energy: "DRAG THE ENERGY CARD ONTO YOUR FOLLOWER", energyThen: "NOW DRAG {SECOND} ONTO THE EGG",
-            plan: "AN ORDER FOR EACH FOLLOWER · END TURN", wait: "PLAN YOUR TURN · AN ORDER FOR EACH", counter: "DRAG COUNTER ONTO {NAME}", instinct: "CHOOSE AN INSTINCT UPGRADE",
-            finish: "KNOCK OUT THE CARRIER'S EGGS", coach: "DRAG BLOCK ONTO {NAME}" },
-        buttons: { counter: { label: "TAKE COUNTER", sub: "◆ LENT BY THE CRYSTAL · FREE THIS ROUND" }, coach: { label: "GOT IT", sub: "◆ BLOCK HALVES THE NEXT HIT" } },
-        beeps: { start: "BEEP BOOP · CHALLENGER DETECTED", evolve: "BZZT · ◆ ENERGY CARD · EVOLVE", big: "WHIRR · FULL POWER", freeze: "BEEP?", coach: "...BEEP?", lost: "BWOOOP" },
+            plan: "AN ORDER FOR EACH FOLLOWER · END TURN", wait: "PLAN YOUR TURN · AN ORDER FOR EACH",
+            finish: "KNOCK OUT THE CARRIER'S EGGS" },
+        beeps: { start: "BEEP BOOP · CHALLENGER DETECTED", evolve: "BZZT · ◆ ENERGY CARD · EVOLVE", lost: "BWOOOP" },
         refuse: "\u25c6 FIRST: ",
-        counterBy: 4,
-        bigCard: "elem_surge",
+        finishBy: 4,
     },
     hints: { walk: "TAP THE FLOOR TO WALK", carrier: "CHALLENGE THE FIRE CARRIER IN THE SERVER ROOM", next: "CHALLENGE THE ICE CARRIER IN THE EXPERIMENT LAB", back: "GO BACK TO THE CRYSTAL" },
     types: ["brawler", "sniper", "camper"],
@@ -47554,7 +47530,7 @@ function circuitTutorialRobotLost(r, U) { const M = _ctMatch(_ct.beat); if (M &&
     return true;
 } return false; }
 function circuitTutorialRobotEvolved(R, a) { if (_ct.beat !== "next" || !a)
-    return; _ct.robotEvolved = { robot: R.id, form: a.evolved, round: typeof _cb !== "undefined" ? _cb.round : 0 }; if (typeof dialogueSay === "function")
+    return; _ctLEvolved(); _ct.robotEvolved = { robot: R.id, form: a.evolved, round: typeof _cb !== "undefined" ? _cb.round : 0 }; if (typeof dialogueSay === "function")
     dialogueSay("crystal", CIRCUIT_TUTORIAL.lines.evolving, { key: "ctut:evolving", group: "ctut", now: true }); }
 function circuitTutorialHoldsRobot(r) { const M = _ctEggMatch(_ct.beat); return !!M && !!r && r.id === M.robot; }
 function _ctGiftLine() {
@@ -47924,7 +47900,7 @@ function circuitTutorialObjective() {
 }
 function circuitTutorialSave() { return _ct.beat ? { beat: _ct.beat, uid: (_ct.picked && _ct.picked.uid) || _ct.uid || null } : undefined; }
 function _ctLX() { return CIRCUIT_TUTORIAL.lessons; }
-function circuitTutorialLesson() { const L = _ct.lesson; return L ? { match: L.match, step: L.step, round: L.round, frozen: L.frozen || null, lent: L.lent ? { round: L.lent.round, given: !!L.lent.given, played: !!L.lent.played, back: !!L.lent.back, name: _ctLName(L.lent.f) } : null, big: L.big ? { round: L.big.round } : null, coach: L.coached.slice(), done: L.done.slice(), released: !!L.released, hint: L.hint, beeps: L.beeps.slice() } : null; }
+function circuitTutorialLesson() { const L = _ct.lesson; return L ? { match: L.match, step: L.step, round: L.round, evolved: L.evolved || 0, done: L.done.slice(), released: !!L.released, hint: L.hint, beeps: L.beeps.slice() } : null; }
 function circuitTutorialLessonHint() { return _ct.lesson ? _ct.lesson.hint : ""; }
 function _ctLName(f) { return typeof unitTypeLabel === "function" && f ? String(unitTypeLabel(f)) : "FOLLOWER"; }
 function _ctLFill(t, f) { const sq = _ctLSquad(), g = f || sq[0], sec = g && typeof cardBattleCards === "function" ? (cardBattleCards(g).find(c => c.kind === "move") || {}).name : null; return String(t).replace(/\{NAME\}/g, _ctLName(g)).replace(/\{SECOND\}/g, sec || "ITS SECOND ATTACK"); }
@@ -47943,7 +47919,7 @@ function circuitTutorialLessonBegin(robotId) {
         _ct.lesson = null;
         return null;
     }
-    _ct.lesson = { match: _ct.beat, robot: robotId, step: null, round: 0, i: -1, frozen: null, lent: null, big: null, coach: null, coached: [], coachedF: [], done: [], beeps: [], released: false, hint: "", want: null, attached: false };
+    _ct.lesson = { match: _ct.beat, robot: robotId, step: null, round: 0, i: -1, evolved: 0, done: [], beeps: [], released: false, hint: "", want: null, attached: false };
     _ctBeep("start");
     return _ct.lesson;
 }
@@ -47952,12 +47928,8 @@ function circuitTutorialLessonEnd() {
     if (!L)
         return;
     _ct.lesson = null;
-    if (typeof dialogueDismiss === "function") {
+    if (typeof dialogueDismiss === "function")
         dialogueDismiss("ctut:lesson");
-        dialogueDismiss("ctut:freeze");
-    }
-    if (L.lent && !L.lent.back)
-        _ctLTakeBack(L, true);
 }
 function _ctLNext(L) {
     if (L.match === "carrier") {
@@ -47969,18 +47941,16 @@ function _ctLNext(L) {
     }
     if (L.step === "finish")
         return "finish";
-    if (L.step === "instinct")
-        return "finish";
-    if (L.step === "counter")
-        return L.done.indexOf("instinct") >= 0 ? "finish" : "instinct";
     if (!L.step)
         return "plan";
-    if (L.big && L.big.round < L.round || L.round >= _ctLX().counterBy)
-        return "counter";
+    if (L.evolved && L.evolved < L.round || L.round >= _ctLX().finishBy)
+        return "finish";
     return "wait";
 }
 function _ctLDone(k) { const L = _ct.lesson; if (L && L.done.indexOf(k) < 0)
     L.done.push(k); }
+function _ctLEvolved() { const L = _ct.lesson; if (L && L.match === "next" && !L.evolved && typeof _cb !== "undefined")
+    L.evolved = _cb.round || 1; }
 function circuitTutorialLessonRound() {
     const L = _ct.lesson;
     if (!L || typeof _cb === "undefined")
@@ -47988,10 +47958,8 @@ function circuitTutorialLessonRound() {
     L.round = _cb.round;
     L.attached = false;
     L.want = null;
-    _ctLRoundEnd(L, false);
     const step = _ctLNext(L);
     L.step = step;
-    const LX = _ctLX();
     if (L.match === "carrier") {
         if (step === "free") {
             if (!L.released) {
@@ -48022,13 +47990,6 @@ function circuitTutorialLessonRound() {
         }
         else if (step === "wait")
             _ctLHint("wait");
-        else if (step === "counter")
-            _ctLLend(L);
-        else if (step === "instinct") {
-            _ctLDone("instinct");
-            L.step = "finish";
-            _ctLFinish(L);
-        }
         else if (step === "finish") {
             if (!L.released)
                 _ctLFinish(L);
@@ -48036,8 +47997,6 @@ function circuitTutorialLessonRound() {
                 _ctLHint("finish");
         }
     }
-    if (L.coach)
-        _ctLCoach(L);
 }
 function _ctLFinish(L) { L.released = true; _ctLSay("finish"); _ctLHint("finish"); }
 function _ctLCan(want) {
@@ -48048,104 +48007,15 @@ function _ctLCan(want) {
         return typeof cardBattleEnergyHand === "function" && cardBattleEnergyHand().length > 0;
     return sq.some(f => typeof cardBattleCards === "function" && cardBattleCards(f).some(c => c.kind === want && c.ready));
 }
-function _ctLLend(L) {
-    const sq = _ctLSquad(), f = (L.big && L.big.prey && sq.indexOf(L.big.prey) >= 0 && L.big.prey) || sq.slice().sort((p, q) => p.health / p.maxHealth - q.health / q.maxHealth)[0] || null;
-    L.lent = { f, round: L.round, given: false, back: false };
-    L.frozen = "counter";
-    _ctBeep("freeze");
-    L.hint = "FROZEN · TAP " + _ctLX().buttons.counter.label;
-    if (typeof dialogueDismiss === "function")
-        dialogueDismiss("ctut:lesson");
-    const B = _ctLX().buttons.counter;
-    if (typeof dialogueSay === "function")
-        dialogueSay("crystal", _ctLFill(_ctLX().lines.counter, f), { key: "ctut:freeze:counter", group: "ctut:freeze", hold: true, now: true, choices: [{ label: B.label, sub: B.sub, col: CIRCUIT_TUTORIAL.col, fn: () => circuitTutorialLessonTake() }] });
-}
-function circuitTutorialLessonTake() {
-    const L = _ct.lesson;
-    if (!L || !L.frozen)
-        return false;
-    const was = L.frozen;
-    L.frozen = null;
-    if (typeof dialogueDismiss === "function")
-        dialogueDismiss("ctut:freeze");
-    if (was === "counter" && L.lent && !L.lent.given && typeof _cb !== "undefined" && _cb.tc) {
-        _cb.tc.hand.push("counter");
-        L.lent.given = true;
-        _ctLHint("counter", L.lent.f);
-        L.want = "counter";
-        _ctLDone("counter");
-        if (typeof _cbRefresh === "function")
-            _cbRefresh();
-    }
-    if (was === "coach") {
-        const f = L.coach;
-        L.coach = null;
-        _ctLHint("coach", f);
-        L.coachF = f;
-    }
-    return true;
-}
-function circuitTutorialLentFree(id) { const L = _ct.lesson; return !!L && id === "counter" && !!L.lent && L.lent.given && !L.lent.back && !L.lent.played; }
-function _ctLTakeBack(L, quiet) {
-    const T = typeof _cb !== "undefined" ? _cb.tc : null;
-    L.lent.back = true;
-    if (!T || !L.lent.given)
-        return;
-    for (const pile of [T.used, T.hand, T.pool]) {
-        const i = pile.lastIndexOf("counter");
-        if (i >= 0) {
-            pile.splice(i, 1);
-            break;
-        }
-    }
-    if (!quiet) {
-        _ctLSay("counterBack");
-        if (typeof floatingTexts !== "undefined" && typeof player !== "undefined" && player)
-            floatingTexts.push({ world: true, x: player.x, y: player.y, text: "COUNTER RETURNED ;)", color: CIRCUIT_TUTORIAL.col, size: 12, life: 100, vy: -0.03 });
-    }
-}
-function circuitTutorialLessonRoundEnd() { const L = _ct.lesson; if (L)
-    _ctLRoundEnd(L, true); }
-function _ctLRoundEnd(L, atEnd) {
-    if (typeof _cb === "undefined")
-        return;
-    const back = !!L.lent && L.lent.given && !L.lent.back && (atEnd ? L.lent.round <= _cb.round : L.lent.round < _cb.round);
-    if (back)
-        _ctLTakeBack(L, false);
-    if (!atEnd || L.match !== "next" || typeof instinctOn !== "function" || !instinctOn() || !_cb.inst || L.done.indexOf("instinct") >= 0)
-        return;
-    const I = _cb.inst;
-    if (back && !(I.pending > 0) && I.level < INSTINCT.top)
-        instinctTick(Math.max(0.5, INSTINCT.perLevel - I.ticks));
-    if (I.pending > 0) {
-        _ctLDone("instinct");
-        if (back)
-            L.step = "instinct";
-        _ctLSay("instinct", null, true);
-        _ctLHint("instinct");
-    }
-}
 function circuitTutorialLessonGate(f, kind, id) {
     const L = _ct.lesson;
     if (!L)
         return null;
-    if (L.frozen)
-        return _ctLX().refuse + "TAP " + (L.frozen === "counter" ? _ctLX().buttons.counter.label : _ctLX().buttons.coach.label);
     if (kind === "attach")
-        return null;
-    if (kind === "block" && L.coachF === f)
         return null;
     const W = L.want;
     if (!W || W === "attach" && L.attached)
         return null;
-    if (W === "counter") {
-        if (!L.lent || f !== L.lent.f || L.lent.played)
-            return null;
-        if (kind === "chance" && id === "counter")
-            return null;
-        const c = typeof cardBattleCards === "function" ? cardBattleCards(f).find(q => q.kind === "chance" && q.id === "counter") : null;
-        return c && c.ready ? _ctLX().refuse + L.hint : null;
-    }
     if (W === "attach")
         return _ctLX().refuse + L.hint;
     if (kind === W)
@@ -48169,15 +48039,6 @@ function circuitTutorialLessonOrdered(f, kind, id) {
         L.want = null;
         _ctLHint("");
     }
-    else if (L.want === "counter" && kind === "chance" && id === "counter" && L.lent) {
-        L.lent.played = true;
-        L.want = null;
-        _ctLHint("");
-    }
-    else if (kind === "block" && L.coachF === f) {
-        L.coachF = null;
-        _ctLHint(L.want === "counter" && L.lent ? "counter" : L.step && _ctLX().hints[L.step] && L.want ? L.step : "", L.lent && L.lent.f);
-    }
 }
 function circuitTutorialLessonAttached(el, f) {
     const L = _ct.lesson;
@@ -48189,32 +48050,15 @@ function circuitTutorialLessonAttached(el, f) {
     _ctLSay("energyThen", f, true);
     _ctLHint("energyThen", f);
 }
-function circuitTutorialLessonFrozen() { return !!(_ct.lesson && _ct.lesson.frozen); }
 function circuitTutorialSpare(t, dmg) {
     const L = _ct.lesson;
     if (!L || !t || !(dmg > 0) || typeof _cb === "undefined" || _cb.phase !== "on" || !(t.health > 0) || dmg < t.health)
         return dmg;
-    if (t.isFollower && t.team === "green" && _cb.squad && _cb.squad.indexOf(t) >= 0) {
-        if (!L.coach && L.coachedF.indexOf(t) < 0)
-            L.coach = t;
+    if (t.isFollower && t.team === "green" && _cb.squad && _cb.squad.indexOf(t) >= 0)
         return Math.max(0, t.health - 1);
-    }
     if (t.isRival && !L.released && _cb.foes.indexOf(t) >= 0 && !_cb.foes.some(a => a !== t && !a.dead && a.health > 0))
         return Math.max(0, t.health - 1);
     return dmg;
-}
-function _ctLCoach(L) {
-    const f = L.coach;
-    if (!f || f.dead || L.frozen)
-        return;
-    L.coached.push(L.round);
-    L.coachedF.push(f);
-    L.frozen = "coach";
-    _ctBeep("coach");
-    L.hint = "FROZEN · TAP " + _ctLX().buttons.coach.label;
-    const B = _ctLX().buttons.coach;
-    if (typeof dialogueSay === "function")
-        dialogueSay("crystal", _ctLFill(_ctLX().lines.coach, f), { key: "ctut:freeze:coach:" + L.round, group: "ctut:freeze", hold: true, now: true, choices: [{ label: B.label, sub: B.sub, col: CIRCUIT_TUTORIAL.col, fn: () => circuitTutorialLessonTake() }] });
 }
 function circuitTutorialRobotScript(R) {
     const L = _ct.lesson;
@@ -48222,14 +48066,7 @@ function circuitTutorialRobotScript(R) {
         return null;
     if (L.match === "carrier")
         return { calm: !L.released };
-    return { stack: !L.big ? _ctLX().bigCard : null };
-}
-function circuitTutorialRobotBig(a, prey) {
-    const L = _ct.lesson;
-    if (!L || L.match !== "next" || L.big || typeof _cb === "undefined")
-        return;
-    L.big = { round: _cb.round, prey: prey || null, by: a || null };
-    _ctBeep("big");
+    return null;
 }
 function circuitTutorialRobotBeep(k) { if (_ct.lesson)
     _ctBeep(k); }

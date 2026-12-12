@@ -104,8 +104,6 @@ function _ccDraw() {
     if (!R.tc.pool.length && !R.tc.hand.length && (R.tc.used.length || R.en.used.length)) { R.en.pool = _cbShuffle(R.en.pool.concat(R.en.used)); R.en.used = []; R.tc.pool = _cbShuffle(R.tc.pool.concat(R.tc.used)); R.tc.used = []; _cbLogAdd(R.name + " · SHUFFLE", "foe"); }   // (SHUFFLE, as yours: only with no tactic card in its hand)
     for (let i = 0; i < CIRCUIT_CARDS.draw.energy + R.en.draw && R.en.hand.length < CIRCUIT_CARDS.max && R.en.pool.length; i++) R.en.hand.push(R.en.pool.pop());
     for (let i = 0; i < CIRCUIT_CARDS.draw.tactic + R.tc.draw && R.tc.hand.length < CIRCUIT_CARDS.max && R.tc.pool.length; i++) R.tc.hand.push(R.tc.pool.pop());
-    const S = typeof circuitTutorialRobotScript === "function" ? circuitTutorialRobotScript(R) : null;   // (THE CIRCUIT'S TUTORIAL'S SCRIPT: the card kept in its hand for its big hit, from its own deck: js/circuittutorial.js)
-    if (S && S.stack && R.tc.hand.indexOf(S.stack) < 0) for (const L of [R.tc.pool, R.tc.used]) { const i = L.indexOf(S.stack); if (i >= 0) { R.tc.hand.push(L.splice(i, 1)[0]); break; } }
 }
 function _ccHunt(yours) {   // HUNTER's prey: a slowed one of yours, else the one with least health (a tie: the nearer to its forms)
     const slowed = yours.filter(t => t.slowed > 0 && !(t.slowFactor >= 1)); const L = slowed.length ? slowed : yours;
@@ -156,8 +154,7 @@ function circuitCardsSlot(a, prey, glitch) {
         _ccTell(a, id, what); _ccInstCard(a, id); return C.name; }
     const can = !glitch && prey && _cbCanHit(a, prey, "basic"); if (!can) { a._cbModsOn = null; return null; }   // (it walks: its cards are gone with the round, as yours)
     if (a.role === "sniper" && typeof MAGE_BASIC_COST !== "undefined") { const p = _ccPay(a, MAGE_BASIC_COST, null); if (!p) return "NO ENERGY"; }   // (A MAGE'S PRIMARY ATTACK COSTS ENERGY, its as yours)
-    if (play.mods.length) { a._cbModsOn = play.mods.map(m => m.C); for (const m of play.mods) { _ccTell(a, m.id, "ON ITS HIT"); _ccInstCard(a, m.id); } play.mods = [];
-        if (typeof circuitTutorialRobotBig === "function") circuitTutorialRobotBig(a, prey); }   // (THE CIRCUIT'S TUTORIAL: battle 2's big hit, the Crystal's COUNTER next: js/circuittutorial.js)
+    if (play.mods.length) { a._cbModsOn = play.mods.map(m => m.C); for (const m of play.mods) { _ccTell(a, m.id, "ON ITS HIT"); _ccInstCard(a, m.id); } play.mods = []; }
     return null;
 }
 function circuitCardsSlotEnd() { if (!_ccRob()) return; for (const a of _cb.foes) if (a && a._cbModsOn) a._cbModsOn = null; }

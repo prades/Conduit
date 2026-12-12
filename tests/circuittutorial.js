@@ -269,7 +269,7 @@ function toPick(G, rnd) {
     const LB = await boot('?hexfloor&engine=3d&battles=cards&instinct');
     toPick(LB, [0.3, 0.5, 0.1, 0.9]);
     LB.run(`globalThis.__you = function () { for (let i = 0; i < 6000 && cardBattleActive() && !(_cb.turn && (_cb.turn.who === 'pick' || (_cb.turn.who === 'you' && !_cb.playing))); i++) _simStep(false); };
-        globalThis.__ls = function () { const L = circuitTutorialLesson(); return { round: _cb.round, turn: _cb.turn && _cb.turn.who, step: L && L.step, done: L ? L.done.join() : '', frozen: L && L.frozen, hint: L ? L.hint : '', shown: (function () { try { _cbEls.at = -1e9; cardBattleScreen(); return _cbEls.turn ? String(_cbEls.turn._t || '') : 'none'; } catch (e) { return 'err ' + e.message; } })(), lines: dialogueLines().filter(l => /^ctut:(lesson|freeze)/.test(l.group || '')).map(l => l.text) }; };
+        globalThis.__ls = function () { const L = circuitTutorialLesson(); return { round: _cb.round, turn: _cb.turn && _cb.turn.who, step: L && L.step, done: L ? L.done.join() : '', hint: L ? L.hint : '', shown: (function () { try { _cbEls.at = -1e9; cardBattleScreen(); return _cbEls.turn ? String(_cbEls.turn._t || '') : 'none'; } catch (e) { return 'err ' + e.message; } })(), lines: dialogueLines().filter(l => /^ctut:(lesson|freeze)/.test(l.group || '')).map(l => l.text) }; };
         Object.defineProperty(globalThis, '__beeps', { get: () => (circuitTutorialLesson() || { beeps: [] }).beeps, configurable: true });`);
     group('THE LESSONS · BATTLE 1, THE FIRE CARRIER: MOVING, ATTACKING, ENERGY (one a round, the Crystal naming the card)');
     const l1 = LB.J(`(function(){ __challenge('carrier_fire'); __you(); for (let i = 0; i < 40; i++) { frame++; facilityTutorialTick(); } const f = circuitTutorialPicked(), o = { r1: __ls(), beeps: __beeps.slice() };
@@ -294,49 +294,39 @@ function toPick(G, rnd) {
     check('the robot\'s script: no tactic card in rounds 1 to 3 (its egg\'s plain hit), its egg kept at 1 health till round 4 (the lesson always comes), then neither', () => {
         same(JSON.stringify([l1.calm, l1.calm2, l1.calm3, l1.egg, l1.robotScript]), '[0,0,0,1,"{\\"calm\\":false}"]', 'its cards played, the egg kept, the script at round 4'); ok(l1.egg4 <= 0, 'round 4: the egg falls: ' + l1.egg4);
     });
-    const l1c = LB.J(`(function(){ const f = circuitTutorialPicked(), e = _cb.foes.find(_cbFoeOk); f.health = 3; applyDamage(f, 9999, e); const o = { hp: f.health }; dialogueClear(); _cbOrder(f, 'basic', null, e) || _cbOrder(f, 'block'); cardBattleEndTurn(); __you();
-        o.r = __ls(); o.ord = [_cbOrder(f, 'basic', null, e), _cb.say && _cb.say.text]; o.end = cardBattleEndTurn(); o.beep = __beeps.indexOf(CIRCUIT_TUTORIAL.lessons.beeps.coach) >= 0; const B = [_dlgCur].concat(_dlgQueue).find(l => l && /^ctut:freeze:coach/.test(l.key || ''));
-        o.btn = B && B.choices.map(c => c.label).join(); B.choices[0].fn(); o.after = __ls(); f.health = 2; applyDamage(f, 9999, e); o.again = f.health; o.coachAgain = !!circuitTutorialLesson() && circuitTutorialLesson().coach.length; __win(circuitRobots().find(q => q.id === 'carrier_fire')); o.gone = circuitTutorialLesson(); o.beat = circuitTutorialBeat(); return o; })()`);
-    check('YOU CANNOT LOSE: a blow that would fell your follower leaves it at 1; as your next round begins the Crystal pauses the fight (no order, no END TURN; its readout) and names BLOCK; GOT IT, and the hint names BLOCK on it; spared again, not coached again; the match won, the lesson over', () => {
-        same(l1c.hp, 1, 'spared at 1 health'); same(JSON.stringify([l1c.r.frozen, l1c.r.lines[0]]), JSON.stringify(['coach', LX.lines.coach.replace('{NAME}', 'TECHNICIAN').replace('{NAME}', 'TECHNICIAN')].map(x => x)).replace(/TECHNICIAN/g, l1c.r.lines[0] ? l1c.r.lines[0].match(/your (\w+):/)[1] : 'TECHNICIAN'), 'the Crystal\'s pause');
-        same(JSON.stringify([l1c.ord[0], l1c.ord[1], l1c.end, l1c.beep, l1c.btn]), JSON.stringify([false, LX.refuse + 'TAP ' + LX.buttons.coach.label, false, true, LX.buttons.coach.label]), 'frozen: an order, END TURN, the readout, its button');
-        ok(/^DRAG BLOCK ONTO \w+/.test(l1c.after.hint) && !l1c.after.frozen, 'GOT IT: ' + JSON.stringify(l1c.after)); same(l1c.again, 1, 'spared again'); same(JSON.stringify([l1c.gone, l1c.beat]), '[null,"egg1"]', 'the lesson over, the egg beat');
+    const l1c = LB.J(`(function(){ const f = circuitTutorialPicked(), e = _cb.foes.find(_cbFoeOk); f.health = 3; applyDamage(f, 9999, e); const o = { hp: f.health, beeps0: __beeps.length }; dialogueClear(); _cbOrder(f, 'basic', null, e) || _cbOrder(f, 'block'); o.end0 = cardBattleEndTurn(); __you();
+        o.r = __ls(); o.ord = _cbOrder(f, 'block') || _cbOrder(f, 'basic', null, e); o.end = cardBattleEndTurn(); o.beeps = __beeps.slice(o.beeps0); o.box = [_dlgCur].concat(_dlgQueue).some(l => l && (l.choices || []).length && /^ctut/.test(l.key || ''));
+        f.health = 2; applyDamage(f, 9999, e); o.again = f.health; __win(circuitRobots().find(q => q.id === 'carrier_fire')); o.gone = circuitTutorialLesson(); o.beat = circuitTutorialBeat(); return o; })()`);
+    check('YOU CANNOT LOSE, NO PAUSE (the owner, 2026-12-12: "Cut", "No pause; the follower just can\'t fall"): a blow that would fell your follower leaves it at 1; as your next round begins no pause, no box, no line, no readout: an order and END TURN as ever; spared again; the match won, the lesson over', () => {
+        same(l1c.hp, 1, 'spared at 1 health'); same(JSON.stringify([l1c.r.step, l1c.r.hint, l1c.r.lines]), JSON.stringify(['free', '', []]), 'the next round: no pause, no line');
+        same(JSON.stringify([l1c.end0, l1c.ord, l1c.end, l1c.box, l1c.beeps]), JSON.stringify([true, true, true, false, []]), 'an order, END TURN, no box, no readout');
+        same(l1c.again, 1, 'spared again'); same(JSON.stringify([l1c.gone, l1c.beat]), '[null,"egg1"]', 'the lesson over, the egg beat');
     });
 
-    group('THE LESSONS · BATTLE 2, THE ICE CARRIER: PLANNING A TURN, ITS EGG EVOLVING, COUNTER LENT AT ITS BIG HIT, INSTINCT, THE FINISH');
-    const l2 = LB.J(`(function(){ dialogueClear(); circuitTutorialEgg('sniper'); __tick(60, true); for (const f of followers) f.health = f.maxHealth; const q = __challenge('carrier_ice'); __you(); const sq = () => _cbSquad().filter(f => f && f.isFollower); const o = { r1: __ls(), stack: _cb.rob.tc.hand.indexOf(CIRCUIT_TUTORIAL.lessons.bigCard) >= 0 };
-        const all = () => { for (const f of sq()) _cbOrder(f, 'basic', null, _cb.foes.find(_cbFoeOk)) || _cbOrder(f, 'block'); dialogueClear(); cardBattleEndTurn(); __you(); };
+    group('THE LESSONS · BATTLE 2, THE ICE CARRIER: PLANNING A TURN, ITS EGG EVOLVING, THE FINISH (no freeze, no lent COUNTER, no Instinct step: the owner, 2026-12-12)');
+    const l2 = LB.J(`(function(){ dialogueClear(); circuitTutorialEgg('sniper'); __tick(60, true); for (const f of followers) f.health = f.maxHealth; const q = __challenge('carrier_ice'); __you(); const sq = () => _cbSquad().filter(f => f && f.isFollower);
+        const cnt = () => [_cb.tc.hand, _cb.tc.used, _cb.tc.pool].reduce((n, p) => n + p.filter(x => x === 'counter').length, 0); const o = { r1: __ls(), script: JSON.stringify(circuitTutorialRobotScript(_cb.rob)), n0: cnt(), ends: [], said: [], picks: 0 };
+        const all = () => { for (const f of sq()) _cbOrder(f, 'basic', null, _cb.foes.find(_cbFoeOk)) || _cbOrder(f, 'block'); dialogueClear(); o.ends.push(cardBattleEndTurn()); __you(); o.said = o.said.concat(__ls().lines); };
         all(); o.r2 = __ls(); o.ev = q.forms.map(a => a.evolved || 'egg').join(); o.evLine = dialogueLines().some(l => l.text === CIRCUIT_TUTORIAL.lines.evolving); o.evBeep = __beeps.indexOf(CIRCUIT_TUTORIAL.lessons.beeps.evolve) >= 0;
-        for (let k = 0; k < 8 && !(circuitTutorialLesson().frozen === 'counter'); k++) { if (circuitTutorialLesson().frozen === 'coach') { circuitTutorialLessonTake(); o.coached = true; } if (_cb.turn.who === 'pick') { o.natural = __ls(); instinctPick('energy'); __you(); continue; } all(); }
-        const L = circuitTutorialLesson(); globalThis.__dbg = __ls(); o.big = L.big; o.bigBeep = __beeps.indexOf(CIRCUIT_TUTORIAL.lessons.beeps.big) >= 0; o.fr = __ls(); const f0 = sq()[0];
-        o.n0 = [_cb.tc.hand, _cb.tc.used, _cb.tc.pool].reduce((n, p) => n + p.filter(x => x === 'counter').length, 0);
-        o.ordF = _cbOrder(f0, 'basic', null, _cb.foes.find(_cbFoeOk)); o.endF = cardBattleEndTurn(); const B = [_dlgCur].concat(_dlgQueue).find(l => l && l.key === 'ctut:freeze:counter'); if (!B) throw new Error('no freeze box: ' + JSON.stringify(__dbg)); o.btn = B.choices.map(c => c.label + '|' + c.sub).join(); B.choices[0].fn();
-        const who = _cbSquad().find(f => f && unitTypeLabel(f) === circuitTutorialLesson().lent.name); o.taken = __ls(); o.inHand = _cb.tc.hand.indexOf('counter') >= 0; o.cost = cardBattleCost(who, 'chance', 'counter'); o.listed = tacticCostFor('counter', who.role);
-        o.refused = [_cbOrder(who, 'basic', null, _cb.foes.find(_cbFoeOk)), _cb.say && _cb.say.text]; o.played = _cbOrder(who, 'chance', 'counter', who);
-        for (const f of sq()) if (f !== who) _cbOrder(f, 'basic', null, _cb.foes.find(_cbFoeOk)) || _cbOrder(f, 'block'); dialogueClear(); cardBattleEndTurn(); __you();
-        o.back = __ls(); o.n1 = [_cb.tc.hand, _cb.tc.used, _cb.tc.pool].reduce((n, p) => n + p.filter(x => x === 'counter').length, 0); o.free = circuitTutorialLentFree('counter'); o.inst = cardBattleInstinct();
-        if (_cb.turn.who === 'pick') { instinctPick('tactic'); __you(); } o.fin = __ls(); o.released = circuitTutorialLesson().released; return o; })()`);
-    check('round 1 · PLANNING: the Crystal\'s line, the hint; round 2 · its egg evolves (its line, approved; its readout); the card for its big hit kept in its hand (its own deck\'s ELEMENTAL SURGE)', () => {
-        same(JSON.stringify([l2.r1.step, l2.r1.lines.join(), l2.r1.hint, l2.stack]), JSON.stringify(['plan', LX.lines.plan, LX.hints.plan, true]), 'round 1');
+        const f1 = sq()[0]; f1.health = 2; applyDamage(f1, 9999, _cb.foes.find(_cbFoeOk)); o.spared = f1.health;
+        for (let k = 0; k < 6 && circuitTutorialLesson().step !== 'finish'; k++) { if (_cb.turn.who === 'pick') { o.picks++; instinctPick('energy'); __you(); o.said = o.said.concat(__ls().lines); continue; } all(); }
+        o.fin = __ls(); const L = circuitTutorialLesson(); o.evolved = L.evolved; o.released = L.released; o.n1 = cnt(); o.beeps = __beeps.slice(); o.boxes = [_dlgCur].concat(_dlgQueue).filter(l => l && (l.choices || []).length && /^ctut/.test(l.key || '')).length; return o; })()`);
+    check('round 1 · PLANNING: the Crystal\'s line, the hint; round 2 · its egg evolves (its line, approved; its readout); the robot plays its deck by its style (no script in battle 2: no card kept for a big hit)', () => {
+        same(JSON.stringify([l2.r1.step, l2.r1.lines.join(), l2.r1.hint, l2.script]), JSON.stringify(['plan', LX.lines.plan, LX.hints.plan, 'null']), 'round 1');
         same(JSON.stringify([l2.r2.round, l2.r2.step, l2.r2.hint, l2.evLine, l2.evBeep]), JSON.stringify([2, 'wait', LX.hints.wait, true, true]), 'round 2'); ok(/maw|rimestar/.test(l2.ev), 'an egg evolved: ' + l2.ev);
     });
-    check('ITS BIG HIT (a MODIFY card on its hit; its readout), then as your next round begins the Crystal FREEZES the fight (no order, no END TURN) and lends COUNTER: TAKE COUNTER', () => {
-        same(l2.fr.frozen, 'counter', 'frozen');
-        if (l2.big) { same(l2.bigBeep, true, 'its readout'); ok(l2.fr.round === l2.big.round + 1, 'the round after its big hit (' + l2.big.round + '): ' + l2.fr.round); }
-        else ok(l2.fr.round === LX.counterBy, 'no big hit (the dice): lent at round ' + LX.counterBy + ' all the same: ' + l2.fr.round);
-        ok(/^FREEZE! That was a big hit\. Here, borrow my COUNTER\. Drag it onto your \w+: it blocks, and hits back the first one to strike it\.$/.test(l2.fr.lines[0] || ''), 'the line: ' + l2.fr.lines[0]);
-        same(JSON.stringify([l2.ordF, l2.endF, l2.btn]), JSON.stringify([false, false, LX.buttons.counter.label + '|' + LX.buttons.counter.sub]), 'an order, END TURN, the button');
+    check('THE FINISH the round after its egg evolved: its line and hint; no freeze (END TURN taken every round, no box), no COUNTER lent (your deck\'s copies as before), no Instinct line, no readout but the start and the evolve; a follower spared at 1 without a pause', () => {
+        same(JSON.stringify([l2.fin.step, l2.released, l2.fin.round, l2.evolved + 1]), JSON.stringify(['finish', true, l2.evolved + 1, l2.fin.round]), 'the finish, the round after the evolve (' + l2.evolved + ')');
+        same(l2.fin.hint, LX.hints.finish, 'its hint'); ok(l2.fin.lines.indexOf(LX.lines.finish) >= 0, 'its line: ' + JSON.stringify(l2.fin.lines));
+        same(JSON.stringify([l2.ends.every(Boolean), l2.boxes, l2.n1]), JSON.stringify([true, 0, l2.n0]), 'END TURN every round, no box, COUNTER\'s copies as before (' + l2.n0 + ')');
+        ok(!l2.said.some(t => /instinct|COUNTER|FREEZE|Hold it/i.test(t)), 'no Instinct, COUNTER or coaching line: ' + JSON.stringify(l2.said));
+        ok(l2.beeps.every(b => b === LX.beeps.start || b === LX.beeps.evolve), 'the readouts: ' + JSON.stringify(l2.beeps)); same(l2.spared, 1, 'a follower spared at 1');
+        same(JSON.stringify(['counter', 'counterBack', 'instinct', 'coach'].filter(k => LX.lines[k]).concat(['big', 'freeze', 'coach'].filter(k => LX.beeps[k]), LX.buttons ? ['buttons'] : [])), '[]', 'no line, readout or button of the cut steps left');
     });
-    check('COUNTER in your hand, free this round on the follower it names (listed: its class card\'s cost); another card on that follower refused; COUNTER played; the round over, taken back with a wink (your deck as it was) and Instinct\'s choice comes, the Crystal saying what it is; chosen, the finish', () => {
-        same(JSON.stringify([l2.taken.frozen, l2.inHand, l2.cost]), '[null,true,0]', 'taken: in your hand, free'); ok(l2.listed >= 0, 'its listed cost: ' + l2.listed); ok(/^DRAG COUNTER ONTO \w+/.test(l2.taken.hint), 'the hint: ' + l2.taken.hint);
-        same(JSON.stringify([l2.refused[0], l2.refused[1] && l2.refused[1].indexOf(LX.refuse) === 0, l2.played]), '[false,true,true]', 'another refused, COUNTER played');
-        same(l2.n1, l2.n0, 'COUNTER taken back: your deck\'s copies as before (' + l2.n0 + ')'); same(l2.free, false, 'no longer free'); ok(l2.back.lines.indexOf(LX.lines.counterBack) >= 0 || /counter/i.test(JSON.stringify(l2.back.lines)), 'the wink: ' + JSON.stringify(l2.back.lines));
-        ok(l2.natural ? l2.natural.lines.indexOf(LX.lines.instinct) >= 0 : (l2.back.turn === 'pick' && l2.back.lines.indexOf(LX.lines.instinct) >= 0 && l2.back.hint === LX.hints.instinct), 'Instinct\'s choice and the line: ' + JSON.stringify([l2.natural, l2.back]));
-        same(JSON.stringify([l2.fin.step, l2.released]), JSON.stringify(['finish', true]), 'the finish'); ok(l2.fin.hint === LX.hints.finish || /^FROZEN · TAP GOT IT$/.test(l2.fin.hint), 'its hint (or the Crystal coaching first): ' + l2.fin.hint); ok(l2.fin.lines.indexOf(LX.lines.finish) >= 0, 'its line: ' + JSON.stringify(l2.fin.lines));
-    });
-    check('COUNTER comes by round ' + LX.counterBy + ' at the latest, if the robot has landed no big hit; after it Instinct, unless its choice came already', () => {
-        const r = LB.J(`(function(){ const L = { match: 'next', step: 'wait', round: CIRCUIT_TUTORIAL.lessons.counterBy - 1, big: null, done: ['plan'] }, a = _ctLNext(L); L.round++; const b = _ctLNext(L); L.step = 'counter'; const c = _ctLNext(L); L.done.push('instinct'); const d = _ctLNext(L); return [a, b, c, d]; })()`);
-        same(r.join(), 'wait,counter,instinct,finish', 'the steps');
+    check('the steps of battle 2: plan, wait till the round after its egg evolved, then the finish; by round ' + LX.finishBy + ' at the latest if no egg has evolved', () => {
+        const r = LB.J(`(function(){ const n = CIRCUIT_TUTORIAL.lessons.finishBy; const L = { match: 'next', step: null, round: 1, evolved: 0, done: [] }, a = _ctLNext(L); L.step = a; L.round = 2; L.evolved = 2; const b = _ctLNext(L); L.round = 3; const c = _ctLNext(L);
+            const M = { match: 'next', step: 'wait', round: n - 1, evolved: 0, done: ['plan'] }, d = _ctLNext(M); M.round = n; const e = _ctLNext(M); M.step = 'finish'; const g = _ctLNext(M); return [a, b, c, d, e, g]; })()`);
+        same(r.join(), 'plan,wait,finish,wait,finish,finish', 'the steps');
     });
 
     group('SAVED AND LOADED AT EACH BEAT');
