@@ -4610,3 +4610,4 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Answered the same day: the roulette table and slot machines are **scenery for now** (games maybe later); the slot machine owner and Side Quest are **business partners**, splitting the take.
 - The character interview the same day: **JACKPOT**, hot-tempered, fast and loud, bolted behind the counter (coins spill, bulbs flash), angry at lost money and Side Quest's cut, dollar signs at profit, laughing at others' trouble, his reel always honest; he gives jobs (debts, fixed fights, fetching, rivals) for a mix of pay; you meet him by wandering in.
 - JACKPOT's first-meeting scene approved word for word the same day (draft B, "temper first"; `FACILITY-CIRCUIT.md` §0).
+- JACKPOT's first job decided the same day: collect a debt from **IOU**, a nervous small-time gambler robot hiding by the levee, tracked down then battled (Carrier-style); it pays a sealed pack.
