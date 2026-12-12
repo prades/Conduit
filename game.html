@@ -1146,6 +1146,25 @@
     #shardGems { display: block; width: 60px; height: 60px; filter: drop-shadow(0 0 7px rgba(255,214,60,0.5)); } #shardGems svg { display: block; width: 100%; height: 100%; overflow: visible; }
     #shardCount { color: #fff; font-family: var(--neo-font); font-style: italic; font-weight: 900; font-size: 36px; letter-spacing: 0.5px; text-shadow: 0 0 14px var(--neo-gold), 0 2px 0 rgba(0,0,0,0.6); }
     #zoneLine { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+    @media (min-width: 700px) {
+        /* THE DECK GAUGE at the top right (js/facilitynet.js, the hexagon floor), and at the top left ONE SLAB, as THE CORE's at the bottom right holds the shards, PACK and CARDS: the room's name in
+           it, then QUESTS, MAP and SETTINGS as its little boxes (the owner, 2026-12-12: "have The location title in the box and then that box is shared with the icon for quest and the icon for map and
+           the icon for Settings just like the shards is in the same box as the pack and the cards icon"). Its sizes are the agent's. The camera's buttons stand under it (js/view3d.js _v3btnTop). */
+        body.corners.deckgauge #zoneLine { position: fixed; left: 14px; top: 10px; width: 470px; height: 54px; display: block; }
+        body.corners.deckgauge #zoneLine::before { content: ""; position: absolute; inset: 0; z-index: -1; transform: skewX(-12deg); background: linear-gradient(180deg, #121a34, #05070f); border: 2px solid #19e6c1; box-shadow: 0 0 14px #19e6c1, inset 0 0 12px rgba(0,0,0,0.6); }
+        body.corners.deckgauge #zoneLine::after { content: ""; position: absolute; left: 8px; top: 9px; bottom: 9px; width: 4px; transform: skewX(-12deg); background: #19e6c1; box-shadow: 0 0 8px #19e6c1; }
+        body.corners.deckgauge #zoneInfo { position: absolute; left: 20px; top: 0; height: 54px; width: 226px; box-sizing: border-box; display: flex; align-items: center; font-size: 19px !important; padding: 0 6px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        body.corners.deckgauge #zoneInfo::before { display: none !important; }
+        body.corners.deckgauge :is(#topToggles #btnQuests, #topToggles #btnSettings, #zoneMap) { position: fixed; top: 15px; display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 64px; height: 44px; min-width: 0; margin: 0; padding: 0; border: 0; background: none; isolation: isolate; color: #e8f0ff; cursor: pointer; z-index: 2; }
+        body.corners.deckgauge #topToggles #btnQuests { left: 264px; } body.corners.deckgauge #zoneMap { left: 336px; } body.corners.deckgauge #topToggles #btnSettings { left: 408px; }
+        body.corners.deckgauge :is(#topToggles #btnQuests, #topToggles #btnSettings, #zoneMap)::before { content: ""; display: block !important; position: absolute; inset: 0; z-index: -1; transform: skewX(-12deg); border-radius: 0; background: linear-gradient(180deg, rgba(14,22,46,0.96), rgba(5,8,18,0.98)); border: 2px solid #19e6c1; box-shadow: 0 0 8px rgba(25,230,193,0.3), inset 0 0 10px rgba(0,0,0,0.55); }
+        body.corners.deckgauge #zoneLine #zoneMap::before { border-color: #ffe733; box-shadow: 0 0 8px rgba(255,231,51,0.3), inset 0 0 10px rgba(0,0,0,0.55); }
+        body.corners.deckgauge #topToggles #btnSettings .cog-ico, body.corners.deckgauge #zoneMap .hud-ico { display: none !important; }
+        body.corners.deckgauge :is(#topToggles #btnQuests > svg, #topToggles #btnSettings > svg, #zoneMap .zm-svg) { display: block !important; flex: none; width: 20px; height: 20px; fill: none; stroke-width: 2.4; stroke: #19e6c1; filter: drop-shadow(0 0 4px rgba(25,230,193,0.6)); }
+        body.corners.deckgauge #zoneLine #zoneMap .zm-svg { stroke: #ffe733; filter: drop-shadow(0 0 4px rgba(255,231,51,0.6)); }
+        body.corners.deckgauge :is(#topToggles #btnQuests .top-tag, #topToggles #btnSettings .top-tag, #zoneMap .zm-t) { display: block !important; font: italic 900 10px/1 var(--neo-font) !important; letter-spacing: 0.04em; color: #e8f0ff; text-shadow: none; }
+        body.corners.deckgauge :is(#topToggles #btnQuests, #topToggles #btnSettings, #zoneMap):hover::before { background: linear-gradient(180deg, rgba(20,58,68,0.95), rgba(8,20,28,0.97)); } body.corners.deckgauge :is(#btnQuests, #btnSettings, #zoneMap):active { filter: brightness(1.2); }
+    }
     body.info-open #radialRoot { display: none !important; }   /* the INFO panel is full height on a phone: nothing floats over it */
     @media (max-height: 600px) { body.panel-open #topHud, body.panel-open #topToggles { display: none !important; } }   /* a short screen gives the panel the whole height */
     @media (max-width: 900px) { #shardGems { width: 46px; height: 46px; } #shardCount { font-size: 26px; } }
@@ -2144,7 +2163,7 @@
     body.corners #topToggles #btnSettings { position: fixed; left: calc(14px + 168px + 10px); top: 8px; width: 52px; height: 52px; min-width: 0; padding: 0; justify-content: center; z-index: 1; }
     body.corners #topToggles #btnSettings::before { display: none; }   /* (no slab: just the cog) */
     body.corners #topToggles #btnSettings > svg, body.corners #topToggles #btnSettings .top-tag { display: none !important; }
-    .hud-ico { display: none; } #zoneMap { display: none; }
+    .hud-ico { display: none; } #zoneMap { display: none; } .zm-svg, .zm-t { display: none; }
     body.corners #topToggles #btnSettings .cog-ico { display: block; width: 52px; height: 52px; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.7)); transition: transform 0.2s ease; }
     body.corners #zoneMap { display: block; flex: none; width: 54px; height: 54px; margin: -8px 0; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }   /* MAP, left of the room's name: the name and the network stay at the right edge */
     body.corners #zoneMap .hud-ico { display: block; width: 54px; height: 54px; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.75)); transition: transform 0.2s ease; }
@@ -2435,7 +2454,7 @@
       <div id="ultWrap" onclick="fireArmySurge()"><div id="ult"></div><span id="ultLabel">ULTIMATE</span><button id="siphonBtn" onclick="event.stopPropagation();toggleSiphon()" title="Draw charge from your followers">⌁</button></div>
     </div>
     <div id="hudRight">
-      <div id="zoneLine"><button id="zoneMap" type="button" onclick="facilityInspectToggle()" title="Facility map: look the facility over" aria-label="Facility map"><img class="hud-ico" data-ico="img/hud/icon_map.png" alt="" aria-hidden="true"></button><div id="zoneInfo" title="The room you are in" style="color:#0f8;font-size:13px;font-weight:bold;background:rgba(0,0,0,0.8);padding:2px 8px;border-radius:4px;">Crystal Chamber</div></div>
+      <div id="zoneLine"><button id="zoneMap" type="button" onclick="facilityInspectToggle()" title="Facility map: look the facility over" aria-label="Facility map"><img class="hud-ico" data-ico="img/hud/icon_map.png" alt="" aria-hidden="true"><svg class="zm-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5l5.5-2.5 7 2.5 5.5-2.5v13.5l-5.5 2.5-7-2.5-5.5 2.5z"/><path d="M8.5 4v13.5M15.5 6.5V20"/></svg><b class="zm-t">MAP</b></button><div id="zoneInfo" title="The room you are in" style="color:#0f8;font-size:13px;font-weight:bold;background:rgba(0,0,0,0.8);padding:2px 8px;border-radius:4px;">Crystal Chamber</div></div>
     </div>
   </div>
   <div id="topToggles">
@@ -3035,7 +3054,7 @@ if (!CanvasRenderingContext2D.prototype.roundRect) {
                  "js/commands.js": "openInfoPanel", "js/draw.js": "drawNPC", "js/view3d.js": "VIEW3D", "js/levels.js": "levelFactor", "js/evopack.js": "EVO_PACK", "js/evolution.js": "evolutionTick",
                  "js/battleview.js": "BATTLE_VIEW", "js/cardbattle.js": "CARD_BATTLE", "js/cardshapes.js": "CARD_SHAPES", "js/cardults.js": "CARD_ULTS", "js/sewerdungeonmap.js": "SEWER_DUNGEON_MAP", "js/hexfloormap.js": "HEX_FLOOR_MAP", "js/redeem.js": "redeemTry", "js/commandcenter.js": "ccOpen", "js/cards.js": "EQUIP", "js/energy.js": "ENERGY", "js/energygem.js": "ENERGY_WORLD", "js/cardart.js": "CARD_ART", "js/fx3d.js": "FX3D", "js/caveatlas.js": "CAVE_ATLAS", "js/caverubble.js": "CAVE_RUBBLE", "js/cavewalls.js": "caveWallDraw", "js/cardsui.js": "cardsOpen", "js/infodex.js": "infoEntries", "js/classes.js": "CLASSES", "js/inventory.js": "invToggle", "js/weapons.js": "WEAPONS", "js/serum.js": "SERUM", "js/playercombat.js": "PLAYER_COMBAT", "js/technomancer.js": "TECHNO", "js/playercards.js": "playerRoundHit",
                  "js/chests.js": "CHESTS", "js/conversion.js": "convertOpen", "js/stations.js": "facilityStationsStart", "js/tutorial.js": "TUT", "js/dialogue.js": "DIALOGUE", "js/questbox.js": "QUESTBOX", "js/facilitymap.js": "FACILITY_MAP", "js/facility.js": "facilityValidate", "js/facilityplay.js": "facilityPlayStart",
-                 "js/facilitynet.js": "facilityNetState", "js/crystalpower.js": "CRYSTAL_POWER", "js/party.js": "PARTY", "js/techabilities.js": "TECH_AB", "js/fluxmove.js": "FLUX", "js/fluxlab.js": "FLUX_LAB", "js/circuit.js": "CIRCUIT", "js/circuitcards.js": "CIRCUIT_CARDS", "js/circuittutorial.js": "CIRCUIT_TUTORIAL", "js/testchamber.js": "TEST_CHAMBER", "js/showcase.js": "SHOWCASE", "js/puzzles.js": "PUZZLES", "js/quests.js": "QUEST_PURIFY", "js/potion.js": "POTION", "js/sidequest.js": "SIDEQUEST", "js/breeding.js": "BREED", "js/mixtool.js": "mixToolRender", "js/targeting.js": "TARGET", "js/game.js": "render" };
+                 "js/facilitynet.js": "facilityNetState", "js/crystalpower.js": "CRYSTAL_POWER", "js/party.js": "PARTY", "js/techabilities.js": "TECH_AB", "js/fluxmove.js": "FLUX", "js/fluxlab.js": "FLUX_LAB", "js/circuit.js": "CIRCUIT", "js/circuittutorial.js": "CIRCUIT_TUTORIAL", "js/testchamber.js": "TEST_CHAMBER", "js/showcase.js": "SHOWCASE", "js/puzzles.js": "PUZZLES", "js/quests.js": "QUEST_PURIFY", "js/potion.js": "POTION", "js/sidequest.js": "SIDEQUEST", "js/breeding.js": "BREED", "js/mixtool.js": "mixToolRender", "js/targeting.js": "TARGET", "js/game.js": "render" };
     var missing = (window.__bootFailed || []).slice();
     // A stale cached copy of config.js (from another build) is as good as missing.
     try { if ((0, eval)("BUILD_VERSION") !== window.__PAGE_BUILD) missing.push("js/config.js (an old copy from another build)"); }

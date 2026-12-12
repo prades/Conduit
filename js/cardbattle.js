@@ -99,7 +99,7 @@ function cardBattleModeSet(on) { if (cardBattleActive()) return false; CARD_BATT
 let _cbModeEl = null, _cbModeSig = "";
 function _cbModeButton(force) {
     if (typeof document === "undefined" || !document.body || typeof document.createElement !== "function") return;
-    const show = typeof view3dShowing === "function" && view3dShowing() && !(typeof attractOn === "function" && attractOn()), busy = cardBattleActive();
+    const show = false, busy = cardBattleActive();   // (NEVER SHOWN since 2026-12-12: the switch is in SETTINGS, js/settings.js; the owner: "Remove the card battles switch, maybe put in settings")
     if (!_cbModeEl) { if (!show) return; const b = document.createElement("button"); b.id = "cbMode"; b.type = "button"; b.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); cardBattleModeSet(!CARD_BATTLE.on); }); document.body.appendChild(b); _cbModeEl = b; }
     const sig = (show ? 1 : 0) + "|" + (CARD_BATTLE.on ? 1 : 0) + "|" + (busy ? 1 : 0); if (!force && sig === _cbModeSig) return; _cbModeSig = sig;
     const b = _cbModeEl; b.style.display = show ? "block" : "none"; b.disabled = busy; b.textContent = "CARD BATTLES · " + (CARD_BATTLE.on ? "ON" : "OFF"); b.classList.toggle("on", !!CARD_BATTLE.on);

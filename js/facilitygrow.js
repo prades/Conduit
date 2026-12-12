@@ -31,7 +31,7 @@ function hexFloorApply(M, H) {
     if (M.props.some(p => p.id === "hx_pay_kiosk_1") && !M.stations.some(s => s.id === "st_card_shop")) M.stations.push({ id: "st_card_shop", room: "lab_hallway", prop: "hx_pay_kiosk_1", kind: "card_shop" });
     // (and what named what went: a station of a prop that is gone, a doorway whose other end is gone, a connection of an opening, a portal or a ramp that is gone)
     const props = new Set(M.props.map(p => p.id)), ports = new Set(M.portals.map(p => p.id));
-    M.stations = M.stations.filter(s => !s.prop || props.has(s.prop));
+    M.stations = M.stations.filter(s => (!s.prop || props.has(s.prop)) && s.kind !== "junction");   /* (THE MAIN POWER JUNCTION is decoration for now: the floor is powered from the start, the switch of 2026-12-12; its prop stays, lit) */
     M.portals = M.portals.filter(p => ports.has(p.to));
     const ops = new Set(M.openings.map(o => o.id)), ramps = new Set(M.ramps.map(r => r.id)); ports.clear(); for (const p of M.portals) ports.add(p.id);
     M.connections = M.connections.filter(c => (!c.opening || ops.has(c.opening)) && (!c.portal || ports.has(c.portal)) && (!c.ramp || ramps.has(c.ramp)));

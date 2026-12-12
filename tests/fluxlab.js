@@ -4,6 +4,8 @@
 // (build 2026-11-06h): the room's crates, barrel, barriers, desk and consoles (tests/cover.js). What is a reading (the layout, the squad, the creatures, no join wait, nothing kept): docs/OPEN-QUESTIONS.md §1w.
 // Without the flag nothing of the game changes; with it the room is in the map, the game starts in it, and nothing is read from or written to storage. FLUX MOVE's rules are its own (tests/fluxmove.js): here they are
 // played out on the room's layout. The real page on a tablet and a phone (no Chromium: it says so and passes).
+// 2026-12-12, THE SWITCH TO THE HEXAGON FLOOR (docs/HEXAGON-SWITCH-PLAN.md §(e)): every address's floor is the hexagon floor now. This suite tests the OLD ground floor (its rooms, doorways,
+// relays, old tutorial or old Sewers), so it runs with ?hexfloor=off, the way back that still has it; what it holds is the old floor's, not what players get.
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
@@ -77,13 +79,13 @@ function measure(w, h) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fl-')), file = path.join(dir, 'game.html'), prof = path.join(dir, 'profile');
     fs.writeFileSync(file, rd('game.html').replace(/<head>/i, () => HEAD).replace(/<\/body>/i, () => SCRIPT));
     let dom = '';
-    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--user-data-dir=' + prof, '--window-size=' + w + ',' + h, '--virtual-time-budget=30000', '--dump-dom', 'file://' + file + '?fluxlab'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 180000, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = (e && e.stdout) || ''; }
+    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--user-data-dir=' + prof, '--window-size=' + w + ',' + h, '--virtual-time-budget=30000', '--dump-dom', require('./domstub.js').oldFloorPage('file://' + file + '?fluxlab')], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 180000, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = (e && e.stdout) || ''; }
     try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}
     const m = dom.match(/<pre id="__fl">([\s\S]*?)<\/pre>/); return m ? JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')) : undefined;
 }
 
 async function boot(search, store) {
-    const sb = makeBrowserSandbox(store || {}); sb.location.search = (search || '') + ((search || '') ? '&' : '?') + 'oldsewers';   /* (THE OLD SEWERS, for the map's counts and their machinery: gone from the game since 2026-12-07, THE UNDERGROUND in their place; the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */
+    const sb = makeBrowserSandbox(store || {}, '?hexfloor=off'); sb.location.search = (search || '') + ((search || '') ? '&' : '?') + 'oldsewers&hexfloor=off';   /* (THE OLD SEWERS, for the map's counts and their machinery: gone from the game since 2026-12-07, THE UNDERGROUND in their place; the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */
     const context = vm.createContext(sb);
     const run = s => vm.runInContext(s, context);
     const J = s => JSON.parse(run('JSON.stringify(' + s + ')'));

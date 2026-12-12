@@ -75,7 +75,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             player.x = player.visualX = s.bb[0] - 1; player.y = player.visualY = (s.bb[1] + s.bb[3]) / 2; const near = stationDist(s);
             serumLab.stock = 3; serumLab.nextAt = frame + 600; o.verb1 = STATION_KINDS.serum_hood.verbFn(); stationUse(s); o.collect = [invCount('healing_serum'), serumLab.stock];
             o.verb2 = STATION_KINDS.serum_hood.verbFn(); stationUse(s); o.after = invCount('healing_serum'); o.why = stationCan(s).why; o.near = near; return o; })()`);
-        same(r.st, true, 'no serum hood'); same(r.room, 'experiment_lab', 'its room'); same(r.prop, 'lab_hood', 'its prop'); same(JSON.stringify(r.classes), '["mutator"]', 'its class');
+        same(r.st, true, 'no serum hood'); same(r.room, 'lab_hallway', 'its room (the Experiment Lab is a bay of the hexagon floor since the switch, 2026-12-12)'); same(r.prop, 'lab_hood', 'its prop'); same(JSON.stringify(r.classes), '["mutator"]', 'its class');
         ok(/COLLECT 3 SERUMS/.test(r.verb1), 'the verb with serum waiting: ' + r.verb1); same(r.collect.join(), '3,0', 'COLLECT left serum'); same(r.verb2, 'NO SERUM READY', 'the verb with none waiting');
         same(r.after, 3, 'a second use made one'); ok(/NONE READY \(NEXT IN \d+ S\)/.test(r.why), 'with none waiting: ' + r.why);
     });

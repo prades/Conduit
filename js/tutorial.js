@@ -74,7 +74,7 @@ const TUT_CLASS_STAGES = {
         { id: "serum", title: "SPLASH A SERUM", text: () => "TAKE A SERUM FROM THE SERUM HOOD (THE EXPERIMENT LAB) AND SPLASH IT: Q OR THE PILL.",
             hint: () => "ITS POOL HEALS ALLIES IN IT. THE HOOD MAKES ONE A MINUTE.", done: () => tutCount("serum") >= 1 } ],
 };
-function tutClassStage() { return typeof playerClassKey !== "undefined" && playerClassKey ? TUT_CLASS_STAGES[playerClassKey] || null : null; }
+function tutClassStage() { if (typeof HEX_FLOOR_ON !== "undefined" && HEX_FLOOR_ON) return null; return typeof playerClassKey !== "undefined" && playerClassKey ? TUT_CLASS_STAGES[playerClassKey] || null : null; }   // (on the hexagon floor the class stages wait, paused, kept as far as they got: they move to a lab in The Underground, the owner, 2026-12-12; the pause the agent's, provisional)
 // has a class's stage been finished: the one you are, or one put away when you changed class? (js/population.js spawnProgress: the arena's tanks come then; never taken back)
 function tutClassStageDone() { return Object.keys(TUT_CLASS_STAGES).some(c => { const p = tutClassProgress(c); return !!p && p[0] >= p[1]; }); }
 // the class's code says what the player did (counted only once the tutorial is over and a class is chosen)

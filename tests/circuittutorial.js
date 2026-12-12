@@ -49,7 +49,7 @@ function toPick(G, rnd) {
     const L = (await boot('')).J('CIRCUIT_TUTORIAL.lines');
 
     group('WITHOUT ?hexfloor, AND WITH &tutorial=skip: THE GAME AS IT WAS');
-    const OFF = await boot('');
+    const OFF = await boot('?hexfloor=off');   // (the old floor, the way back since the switch, 2026-12-12)
     check('without ?hexfloor: no beat, not wanted for a new game, the three starting followers, the old tutorial in its blackout, no hint, the quest box the old tutorial\'s', () => {
         const r = OFF.J(`({ beat: circuitTutorialBeat(), want: circuitTutorialWanted(null), n: followers.length, dark: facilityBlackout(), hint: circuitTutorialHint(), obj: (objectiveCurrent() || {}).key || null, save: facilitySaveCollect().ctut === undefined })`);
         same(JSON.stringify([r.beat, r.want, r.n, r.dark, r.hint, r.save]), '[null,false,3,true,"",true]', 'beat, wanted, followers, blackout, hint, saved'); ok(!/^ct:/.test(r.obj || ''), 'the quest box is the Circuit\'s: ' + r.obj);

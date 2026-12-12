@@ -30,7 +30,11 @@ const unesc = s => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt
 // THE OLD SEWERS (gone from the game since 2026-12-07, THE UNDERGROUND in their place: docs/SEWER-DUNGEON.md §7): the page's numbers about them are read from the game with the old Sewers put back
 // (?oldsewers, the suites' switch); every other number from the game as players have it
 const OLD_SEWERS_KEY = /'sewers'|SewerMeasures|portal_sewers_|sewer_|_sewers'/;
-function ctxFor(k, context, old) { return old && OLD_SEWERS_KEY.test(k) ? old : context; }
+// THE OLD GROUND FLOOR (every address's floor is the hexagon floor since 2026-12-12: docs/HEXAGON-SWITCH-PLAN.md): the page's numbers about the old floor's rooms (its rooms table, the main
+// building's size) are read from the game on the old floor (?hexfloor=off, the way back), with the old Sewers put back as above; every other number from the game as players have it
+// (and the old opening's: the relays, the supply cases and power cells, the blackout's lights, where it starts you, the Technomancer's grid; and the old floor's doors)
+const OLD_FLOOR_KEY = /'(crystal_chamber|teleport_room_1|teleport_room_2|teleport_stair_room|front_lobby|security_room|show_room|experiment_lab|lounge|lab_passage|lab_hallway)'|relay|pickups|'pk_|_fp\.tut|floodlight|exit_sign|technoArc|TECHNO\.arc|facilityNetState|player\.[xy] - crystal|facilityZoneName|door_showroom|open_stair_mouth|stations\.length|'door'|s\.cover/;
+function ctxFor(k, context, old) { return old && OLD_SEWERS_KEY.test(k) ? old : old && old.floor && OLD_FLOOR_KEY.test(k) ? old.floor : context; }
 function fixNumbers(page, context, old) {
     const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'), changed = [];
     const out = page.replace(/<span class="n" data-k="([^"]+)"( data-f="([^"]+)")?>([^<]*)<\/span>/g, (all, kRaw, fAttr, f, t) => {
@@ -85,8 +89,11 @@ function measure(w, h) {
     group('THE NUMBERS (each one against the code)');
     const context = vm.createContext(makeBrowserSandbox({}));
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
-    const oldCtx = vm.createContext(makeBrowserSandbox({}, '?oldsewers'));
+    const oldCtx = vm.createContext(makeBrowserSandbox({}, '?oldsewers&hexfloor=off'));   // (the old Sewers, on the old ground floor as they were: the numbers that name them, ctxFor)
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), oldCtx, { filename: rel }); } catch (e) {} }
+    const floorCtx = vm.createContext(makeBrowserSandbox({}, '?hexfloor=off'));   // (the old ground floor and its opening: the numbers that name them, ctxFor)
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), floorCtx, { filename: rel }); } catch (e) {} }
+    Object.defineProperty(oldCtx, 'floor', { value: floorCtx, enumerable: false });
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     if (process.argv.includes('--fix')) { const r = fixNumbers(page, context, oldCtx); if (r.changed.length) { page = r.page; fs.writeFileSync(path.join(ROOT, 'bible.html'), page); }
         console.log('  --fix: ' + r.changed.length + ' number(s) written' + (r.changed.length ? ':\n        ' + r.changed.join('\n        ') : '')); }

@@ -32,7 +32,7 @@ const LEFT = `(function(F, M){ const ids = [], re = ${ELEC.toString()};
 
 (async () => {
     group('THE MAP: nothing of the domain on either floor');
-    const old = game('');
+    const old = game('?hexfloor=off');   // (the old floor: the way back since the switch, 2026-12-12)
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     check('the old ground floor: no room, doorway, stairs, prop, light, decor or relay of it; the Server Room has no alcove; no place to hold called the Electrical Domain', () => {
         same(old.J(`${LEFT}(_fp.F, FACILITY_MAP).join()`), '', 'left in the map');
@@ -46,7 +46,7 @@ const LEFT = `(function(F, M){ const ids = [], re = ${ELEC.toString()};
         same(hex.J(`${LEFT}(facilityBuild({ snap: true }), FACILITY_MAP).join()`), '', 'left in the map');
         same(hex.J('HEX_FLOOR_MAP.props.filter(p => p.kind === "hexhatch").length + HEX_FLOOR_MAP.portals.filter(p => /elec/.test(p.id)).length + HEX_FLOOR_MAP.connections.filter(c => /elec/.test(c.id)).length'), 0, 'its door, hatch or connection');
         same(hex.J('JSON.stringify(FACILITY_MAP._hexCut || [])'), '[]', 'left out');
-        ok(hex.J('!!facilityBuild({ snap: true }).stations.find(s => s.id === "st_junction")'), 'the junction is still there');
+        ok(hex.J('!!facilityBuild({ snap: true }).solids.find(s => s.id === "junction")'), 'the junction is still there');   // (its prop: no station since the switch, 2026-12-12, the floor powered from the start)
     });
 
     group('THE CREATURES: no roly-poly, no diving beetle larva');

@@ -159,11 +159,19 @@ Every creature, the Ant Nest, the queens, the raids and the clone system are rem
 - **The in-game index's "HOW A GAME GOES"** (game.html) still tells of hunting the arena, DNA, the Clone Bay and "An alarm sends the creatures hunting" (stale since `jw`); `tests/index.js` holds its steps. Rewrite it for the robots' game?
 - **The Mutator's class words** (`js/classes.js`): its tagline "Biological samples, DNA and creature evolution." and "Works with samples, DNA and experimentation." name the DNA that is gone. New words?
 
+## The switch to the hexagon floor: what it left open (2026-12-12, branch `claude/start-game-project-HSh7Z` over `2026-11-17jz`; not stamped; `HEXAGON-SWITCH-PLAN.md`)
+- ~~**The class stages of an old save.**~~ **Answered (the owner, 2026-12-12):** "the security room and the class stages will be moved to the underground. There shouldn't be too much from the old game to replace anymore"; then "we'll put another lab down there no security room". **The class stages move to a new lab in The Underground; there is no Security Room down there.** Until that lab is built, the stages wait upstairs: none shows or counts, each kept as far as it got (`js/tutorial.js` `tutClassStage`; *the pause the agent's, provisional*). The lab is not designed (`UNDERGROUND-STORY.md` §7).
+- ~~**The network panel.**~~ **Answered: "Remove it".** On the hexagon floor no NETWORK, ROOMS, RELAYS or room's power; in its place the deck gauge (the owner, 2026-12-12: "show deck details in the same sort of radial format"; `CHANGELOG.md`, build `ka`). *Open:* the win chance's formula (the gauge's is the agent's, provisional: `CARD-MARKET.md` §2d).
+- ~~**The room tag's names.**~~ **Answered: "Keep them"** (Crystal Chamber, Server Room, Card Shop, Main Hallway, Lounge, Experiment Lab, Stairs Hallway, Way to the Observation Deck, Stairs Up).
+- **The in-game index** (`js/infodex.js`) still tells of the Crystal Chamber, the relays and the junction's repair. Rewrite for the new floor?
+- **A saved game with no follower** (all lost, or saved before any) starts the Circuit's tutorial again, as a new game does (`circuitTutorialWanted`). **Answered: "Yes, restart it"** (the owner, 2026-12-12).
+- **`?hexfloor=off`** (the way back, *the agent's*): keep it, or remove the old floor with the old tutorial's code later?
+
 ## The healing bay (2026-12-11, build `2026-11-17jo`; `COMBAT.md` §10b, `FACILITY.md`)
 - **How fast it heals:** a tenth of a follower's max a second (empty to whole in ten seconds) is the agent's stand-in.
 - **When followers go to it on their own:** today, out of a fight, any of yours below its max while you and it are within 10 tiles of the bay; it stays till whole. Should it wait for you to step onto the bay, or only go when badly hurt?
-- **Power:** the charging station needed the hallway relay's power; the bay heals with none. Should it need power (the relays are not on the hexagon floor yet)?
-- **The old floor:** without `?hexfloor` the CHARGING STATION is still there (gun and power cell). Should it become a bay there too, or go when the hexagon floor replaces the old one?
+- ~~**Power:** the charging station needed the hallway relay's power; the bay heals with none. Should it need power (the relays are not on the hexagon floor yet)?~~ **Answered 2026-12-12** (the owner, with the switch): **the healing bay always works, with no power needed** (as built; the floor is powered from the start anyway).
+- ~~**The old floor:** without `?hexfloor` the CHARGING STATION is still there (gun and power cell). Should it become a bay there too, or go when the hexagon floor replaces the old one?~~ **Answered 2026-12-12** with the switch (`HEXAGON-SWITCH-PLAN.md`): the hexagon floor is every address's, so no player meets the old charger; it stays as it was only on the old floor behind `?hexfloor=off`, a way back for testing (*the agent's reading*).
 
 ## The wheel of twelve (2026-12-07, build `2026-11-17jh`; `COMBAT.md` §11)
 - **ICE beats nothing in play.** On the approved wheel ICE beats MAGNETIC and METAL, neither in the game yet, while FIRE (and ROCK, later) beats it. Till they come an ice follower has only a weakness. Keep it so till the four arrive, or move something for now? *Open, the owner's.*

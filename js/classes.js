@@ -3,20 +3,21 @@
 // ─────────────────────────────────────────────────────────
 // The tutorial has three classes. They are data: the class picker, the pack window's "requires" chips and every restriction are generated from this table, so a fourth class is one more row.
 //   id / name / colour / tagline   what the picker and the pack show
-//   rooms                          the facility rooms the class's gear is found in (the tutorial's pickups; docs/TUTORIAL.md)
+//   rooms                          the facility rooms the class's gear is found in (the tutorial's pickups; docs/TUTORIAL.md). Since the hexagon floor became every address's (2026-12-12): the Armory, and
+//                                  the one floor (lab_hallway: the Experiment Lab is a bay of it, the mech bay there); the Security Room, Teleport Room 1, the Lab Passage and the Crystal Chamber went with the old floor
 //   startKit                       [[item id, how many], ...] the player carries on the first day
 //   skills                         what the class can do that the others cannot (the tutorial's design rules read these, never the class's name)
 // Restrictions are configurable in CLASS_RULES: any class may CARRY another class's gear, but may not USE it (a flare in a Mutator's pack is a flare they cannot light). A rule, not an accident: change the rule, not the items.
 const CLASSES = {
     gunslinger: { id: "gunslinger", name: "GAMBLER", colour: "#ffb347", tagline: "Luck, nerve and a stacked deck.",
-        blurb: ["Finds weapons, ammunition and tactical equipment.", "Fights from the Security Room and the Armory.", "Cannot use the Technomancer's tech or the Mutator's samples."],
-        rooms: ["armory", "security_room"], startKit: [["flare", 1]], skills: ["tactical"] },
+        blurb: ["Finds weapons, ammunition and tactical equipment.", "Fights from the Armory.", "Cannot use the Technomancer's tech or the Mutator's samples."],
+        rooms: ["armory"], startKit: [["flare", 1]], skills: ["tactical"] },
     technomancer: { id: "technomancer", name: "TECHNOMANCER", colour: "#31e8ff", tagline: "Electrical infrastructure and technology.",
-        blurb: ["Works with the facility's power, its lamp and its machines.", "Builds a spider mech in the Warehouse and tunes its monitor lamp.", "Cannot use the Gambler's gear or the Mutator's samples."],
-        rooms: ["experiment_lab", "teleport_room_1", "lab_passage"], startKit: [["power_cell", 1]], skills: ["repair", "tech"] },
+        blurb: ["Works with the facility's power, its lamp and its machines.", "Builds a spider mech in the Experiment Lab and tunes its monitor lamp.", "Cannot use the Gambler's gear or the Mutator's samples."],
+        rooms: ["lab_hallway"], startKit: [["power_cell", 1]], skills: ["repair", "tech"] },
     mutator: { id: "mutator", name: "MUTATOR", colour: "#c06bff", tagline: "Biological samples, DNA and creature evolution.",
         blurb: ["Mends its side with serum.", "Works with samples, DNA and experimentation.", "Cannot use the Gambler's gear or the Technomancer's tech."],
-        rooms: ["experiment_lab", "crystal_chamber"], startKit: [["mutagen_sample", 1]], skills: ["bio"] },
+        rooms: ["lab_hallway"], startKit: [["mutagen_sample", 1]], skills: ["bio"] },
 };
 // NO CLASS STARTS WITH A WEAPON (build 2026-11-17at; the owner, 2026-11-20): the only personal weapon is the Gunslinger's MACHINE GUN, from the Armory's weapon locker (js/weapons.js, js/stations.js). The
 // Technomancer's ARC GAUNTLET and the Mutator's TENTACLE LASH (a class row's `weapon`) went, and so did the service gun a class with none kept.

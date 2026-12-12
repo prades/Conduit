@@ -25,7 +25,8 @@ function enginePlan(protocol, search) {
     const view3d = eng === "3d" || plain;
     const cam = view3d && !/[?&]cam=iso(?:&|$)/.test(s) && (plain || /[?&]cam=low(?:&|$)/.test(s)) ? "low" : null;
     const instinct = !/[?&]instinct=off(?:&|$)/.test(s) && (plain || /[?&]instinct\b/.test(s));
-    return { view3d, cards: view3d && (bat ? bat === "cards" : plain || /[?&]cards\b/.test(s)), plain, cam, instinct };
+    const hexfloor = !/[?&]hexfloor=off(?:&|$)/.test(s);
+    return { view3d, cards: view3d && (bat ? bat === "cards" : plain || /[?&]cards\b/.test(s)), plain, cam, instinct, hexfloor };
 }
 const ENGINE_PLAN = enginePlan(typeof location !== "undefined" && location ? location.protocol : "", typeof location !== "undefined" && location ? location.search : "");
 try {
@@ -8704,6 +8705,7 @@ function _spLayout() {
         : [{ id: "gfx", label: "GRAPHICS: " + (gfxLow ? "LOW" : "HIGH"), col: UI_GOLD, on: gfxLow },
             { id: "perf", label: "PERFORMANCE: " + (perfReadout ? "ON" : "OFF"), col: UI_ICE, on: perfReadout },
             ...(typeof FP_MOVE !== "undefined" ? [{ id: "step", label: "COMBAT STEP: " + (FP_MOVE.cap ? FP_MOVE.capTiles + " TILES" : "OFF"), sub: "an enemy near stops a run; then a tap goes this far", col: UI_TEAL, on: FP_MOVE.cap }] : []),
+            ...(typeof cardBattleModeSet === "function" && typeof view3dShowing === "function" && view3dShowing() ? [{ id: "cards", label: "CARD BATTLES: " + (CARD_BATTLE.on ? "ON" : "OFF"), sub: cardBattleActive() ? "not while a battle is on" : "fights as card battles, or in real time", col: UI_GOLD, on: !!CARD_BATTLE.on }] : []),
             { id: "guide", label: "? GAME INDEX", sub: "the controls, the squad, the facility", col: UI_ICE },
             { id: "reset", label: "NEW GAME", sub: "starts the facility again", col: UI_RED },
             { id: "close", label: "CLOSE", col: "#6a7aa0" }];
@@ -8742,6 +8744,9 @@ function _handleSettingsPanelTap(tx, ty) {
             break;
         case "perf":
             togglePerfReadout();
+            break;
+        case "cards":
+            cardBattleModeSet(!CARD_BATTLE.on);
             break;
         case "step":
             if (typeof facilityCombatStepToggle === "function")
@@ -20741,14 +20746,14 @@ function _handleInfoPanelTap(tx, ty) {
 /* js/classes.js */
 const CLASSES = {
     gunslinger: { id: "gunslinger", name: "GAMBLER", colour: "#ffb347", tagline: "Luck, nerve and a stacked deck.",
-        blurb: ["Finds weapons, ammunition and tactical equipment.", "Fights from the Security Room and the Armory.", "Cannot use the Technomancer's tech or the Mutator's samples."],
-        rooms: ["armory", "security_room"], startKit: [["flare", 1]], skills: ["tactical"] },
+        blurb: ["Finds weapons, ammunition and tactical equipment.", "Fights from the Armory.", "Cannot use the Technomancer's tech or the Mutator's samples."],
+        rooms: ["armory"], startKit: [["flare", 1]], skills: ["tactical"] },
     technomancer: { id: "technomancer", name: "TECHNOMANCER", colour: "#31e8ff", tagline: "Electrical infrastructure and technology.",
-        blurb: ["Works with the facility's power, its lamp and its machines.", "Builds a spider mech in the Warehouse and tunes its monitor lamp.", "Cannot use the Gambler's gear or the Mutator's samples."],
-        rooms: ["experiment_lab", "teleport_room_1", "lab_passage"], startKit: [["power_cell", 1]], skills: ["repair", "tech"] },
+        blurb: ["Works with the facility's power, its lamp and its machines.", "Builds a spider mech in the Experiment Lab and tunes its monitor lamp.", "Cannot use the Gambler's gear or the Mutator's samples."],
+        rooms: ["lab_hallway"], startKit: [["power_cell", 1]], skills: ["repair", "tech"] },
     mutator: { id: "mutator", name: "MUTATOR", colour: "#c06bff", tagline: "Biological samples, DNA and creature evolution.",
         blurb: ["Mends its side with serum.", "Works with samples, DNA and experimentation.", "Cannot use the Gambler's gear or the Technomancer's tech."],
-        rooms: ["experiment_lab", "crystal_chamber"], startKit: [["mutagen_sample", 1]], skills: ["bio"] },
+        rooms: ["lab_hallway"], startKit: [["mutagen_sample", 1]], skills: ["bio"] },
 };
 const CLASS_ORDER = ["gunslinger", "technomancer", "mutator"];
 const CLASS_RULES = { carryOthers: true, useOthers: false };
@@ -20991,6 +20996,16 @@ function playerGearFacing(row) {
 function facilityGearTick() {
     if (typeof playerClassKey === "undefined" || playerClassKey !== "mutator" || classHas("labcoat"))
         return;
+    if (typeof HEX_FLOOR_ON !== "undefined" && HEX_FLOOR_ON && typeof _ciZone === "function" && typeof _ciIn === "function") {
+        const Z = _fp.gearLab || (_fp.gearLab = _ciZone("hx_lab"));
+        if (Z) {
+            if (_ciIn(Z, player.visualX, player.visualY)) {
+                classGrant("labcoat");
+                facilityGearSay();
+            }
+            return;
+        }
+    }
     const T = _fp.gearTrail = _fp.gearTrail || { i: 0 };
     const here = typeof facilityRoomAt === "function" && _fp && _fp.F ? facilityRoomAt(player.visualX, player.visualY, _fp.F) : null;
     if (!here)
@@ -23871,7 +23886,7 @@ let _cbModeEl = null, _cbModeSig = "";
 function _cbModeButton(force) {
     if (typeof document === "undefined" || !document.body || typeof document.createElement !== "function")
         return;
-    const show = typeof view3dShowing === "function" && view3dShowing() && !(typeof attractOn === "function" && attractOn()), busy = cardBattleActive();
+    const show = false, busy = cardBattleActive();
     if (!_cbModeEl) {
         if (!show)
             return;
@@ -36570,7 +36585,8 @@ const TUT_CLASS_STAGES = {
         { id: "serum", title: "SPLASH A SERUM", text: () => "TAKE A SERUM FROM THE SERUM HOOD (THE EXPERIMENT LAB) AND SPLASH IT: Q OR THE PILL.",
             hint: () => "ITS POOL HEALS ALLIES IN IT. THE HOOD MAKES ONE A MINUTE.", done: () => tutCount("serum") >= 1 }],
 };
-function tutClassStage() { return typeof playerClassKey !== "undefined" && playerClassKey ? TUT_CLASS_STAGES[playerClassKey] || null : null; }
+function tutClassStage() { if (typeof HEX_FLOOR_ON !== "undefined" && HEX_FLOOR_ON)
+    return null; return typeof playerClassKey !== "undefined" && playerClassKey ? TUT_CLASS_STAGES[playerClassKey] || null : null; }
 function tutClassStageDone() { return Object.keys(TUT_CLASS_STAGES).some(c => { const p = tutClassProgress(c); return !!p && p[0] >= p[1]; }); }
 function tutTally(key, n) { const S = _fp && _fp.tut && _fp.tut.script; if (!S || S.step < TUT_STEPS.length || typeof playerClassKey === "undefined" || !playerClassKey)
     return; S.tally = S.tally || {}; S.tally[key] = (S.tally[key] || 0) + (n || 1); }
@@ -37779,7 +37795,7 @@ const SEWER_DUNGEON_MAP = {
 const HEX_FLOOR_MAP = {
     place: [0, 86.48000000000002],
     rooms: [
-        { "id": "lab_hallway", "label": "Facility", "level": 0, "status": "placed", "wall_material": "solid", "hex_floor": true, "polygon": [[79.36, 510.94], [37.06, 584.22], [0.56, 647.42], [57.92, 746.78], [154.56, 746.78], [146.4, 760.88], [245.12, 761.08], [154.56, 604.22], [166.1, 584.22], [271.26, 402.08], [265.12, 402.08], [212, 310.08], [232.02, 310.08], [285.1, 402.08], [330.5, 480.68], [608.6, 480.68], [608.6, 500.68], [318.96, 500.68], [241.5, 634.82], [313.88, 760], [466.26, 760], [518.04, 670.3], [727.86, 670.3], [767.76, 739.42], [925.74, 739.42], [996.2, 617.4], [917.26, 480.68], [912.92, 473.16], [1005.62, 312.58], [927.68, 177.6], [875.92, 86.48], [741.74, 86.48], [685.62, 183.68], [733, 265.74], [536, 266.48], [352, 266.48], [352, 246.48], [532.94, 246.48], [569.2, 183.68], [513.08, 86.48], [238.64, 86.48], [175.8, 195.32], [135.88, 126.18], [42.7, 126.18], [0, 200.14], [63.48, 310.08], [79.34, 337.66], [-20.6, 337.66], [-70.6, 424.26], [-20.6, 510.88]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall"], "hangout": [[330.5, 480.68], [218.4, 674.82], [267.6, 760], [466.26, 760], [518.04, 670.3], [727.86, 670.3], [727.86, 480.68], [608.6, 480.68]], "zones": { "front_lobby": [[687.06, 345.3], [567.76, 345.3], [521.82, 265.74], [569.2, 183.68], [513.08, 86.48], [238.64, 86.48], [175.8, 195.32], [232, 310.08], [278.18, 390.08], [330.5, 480.68], [342.18, 480.68], [342.18, 406.48], [600.6, 406.48], [600.6, 480.68], [608.6, 480.68], [687.06, 480.68]], "hx_lab": [[129.4, 424.26], [79.4, 337.66], [-20.6, 337.66], [-70.6, 424.26], [-20.6, 510.88], [79.4, 510.88]] }, "objects": [{ "id": "crystal", "type": "objective", "at": [100, 215], "radius": 40, "status": "placed" }] }
+        { "id": "lab_hallway", "label": "Facility", "level": 0, "status": "placed", "wall_material": "solid", "hex_floor": true, "polygon": [[79.36, 510.94], [37.06, 584.22], [0.56, 647.42], [57.92, 746.78], [154.56, 746.78], [146.4, 760.88], [245.12, 761.08], [154.56, 604.22], [166.1, 584.22], [271.26, 402.08], [265.12, 402.08], [212, 310.08], [232.02, 310.08], [285.1, 402.08], [330.5, 480.68], [608.6, 480.68], [608.6, 500.68], [318.96, 500.68], [241.5, 634.82], [313.88, 760], [466.26, 760], [518.04, 670.3], [727.86, 670.3], [767.76, 739.42], [925.74, 739.42], [996.2, 617.4], [917.26, 480.68], [912.92, 473.16], [1005.62, 312.58], [927.68, 177.6], [875.92, 86.48], [741.74, 86.48], [685.62, 183.68], [733, 265.74], [536, 266.48], [352, 266.48], [352, 246.48], [532.94, 246.48], [569.2, 183.68], [513.08, 86.48], [238.64, 86.48], [175.8, 195.32], [135.88, 126.18], [42.7, 126.18], [0, 200.14], [63.48, 310.08], [79.34, 337.66], [-20.6, 337.66], [-70.6, 424.26], [-20.6, 510.88]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall"], "hangout": [[330.5, 480.68], [218.4, 674.82], [267.6, 760], [466.26, 760], [518.04, 670.3], [727.86, 670.3], [727.86, 480.68], [608.6, 480.68]], "zones": { "front_lobby": [[687.06, 345.3], [567.76, 345.3], [521.82, 265.74], [569.2, 183.68], [513.08, 86.48], [238.64, 86.48], [175.8, 195.32], [232, 310.08], [278.18, 390.08], [330.5, 480.68], [342.18, 480.68], [342.18, 406.48], [600.6, 406.48], [600.6, 480.68], [608.6, 480.68], [687.06, 480.68]], "hx_lab": [[129.4, 424.26], [79.4, 337.66], [-20.6, 337.66], [-70.6, 424.26], [-20.6, 510.88], [79.4, 510.88]] }, "areas": [{ "id": "crystal_chamber", "label": "Crystal Chamber", "poly": [[175.8, 195.32], [135.88, 126.18], [42.7, 126.18], [0, 200.14], [63.48, 310.08], [232, 310.08]] }, { "id": "front_lobby", "label": "Server Room", "poly": [[687.06, 345.3], [567.76, 345.3], [521.82, 265.74], [569.2, 183.68], [513.08, 86.48], [238.64, 86.48], [175.8, 195.32], [232, 310.08], [278.18, 390.08], [330.5, 480.68], [342.18, 480.68], [342.18, 406.48], [600.6, 406.48], [600.6, 480.68], [608.6, 480.68], [687.06, 480.68]] }, { "id": "show_room", "label": "Card Shop", "poly": [[917.26, 480.68], [912.92, 473.16], [1005.62, 312.58], [927.68, 177.6], [875.92, 86.48], [741.74, 86.48], [685.62, 183.68], [733, 265.74], [687.06, 345.3], [687.06, 480.68]] }, { "id": "hx_stairs_up", "label": "Stairs Up", "poly": [[727.86, 670.3], [767.76, 739.42], [925.74, 739.42], [996.2, 617.4], [917.26, 480.68], [727.86, 480.68]] }, { "id": "lab_hallway", "label": "Main Hallway", "poly": [[330.5, 480.68], [218.4, 674.82], [267.6, 760], [466.26, 760], [518.04, 670.3], [727.86, 670.3], [727.86, 480.68], [608.6, 480.68]] }, { "id": "hx_observation_way", "label": "Way to the Observation Deck", "poly": [[37.06, 584.22], [0.56, 647.42], [57.92, 746.78], [154.56, 746.78], [207.24, 655.5], [166.1, 584.22]] }, { "id": "hx_stairs_hallway", "label": "Stairs Hallway", "poly": [[166.1, 584.22], [278.18, 390.08], [232, 310.08], [63.48, 310.08], [129.4, 424.26], [37.06, 584.22]] }, { "id": "lounge", "label": "Lounge", "poly": [[342.18, 480.68], [600.6, 480.68], [600.6, 406.48], [342.18, 406.48]] }, { "id": "hx_lab", "label": "Experiment Lab", "poly": [[129.4, 424.26], [79.4, 337.66], [-20.6, 337.66], [-70.6, 424.26], [-20.6, 510.88], [79.4, 510.88]] }], "objects": [{ "id": "crystal", "type": "objective", "at": [100, 215], "radius": 40, "status": "placed" }] }
     ],
     interiors: [],
     openings: [],
@@ -37891,7 +37907,7 @@ const HEX_FLOOR_MAP = {
 };
 ;
 /* js/facilitymap.js */
-const HEX_FLOOR_ON = typeof location !== "undefined" && /[?&]hexfloor\b/.test(location.search || "");
+const HEX_FLOOR_ON = typeof ENGINE_PLAN !== "undefined" && ENGINE_PLAN ? ENGINE_PLAN.hexfloor !== false : !(typeof location !== "undefined" && location && /[?&]hexfloor=off(?:&|$)/.test(location.search || ""));
 const OLD_SEWERS_ON = typeof location !== "undefined" && /[?&]oldsewers\b/.test(location.search || "");
 const SEWER_DUNGEON_ON = !OLD_SEWERS_ON;
 const FACILITY_MAP = {
@@ -38947,7 +38963,7 @@ function hexFloorApply(M, H) {
     if (M.props.some(p => p.id === "hx_pay_kiosk_1") && !M.stations.some(s => s.id === "st_card_shop"))
         M.stations.push({ id: "st_card_shop", room: "lab_hallway", prop: "hx_pay_kiosk_1", kind: "card_shop" });
     const props = new Set(M.props.map(p => p.id)), ports = new Set(M.portals.map(p => p.id));
-    M.stations = M.stations.filter(s => !s.prop || props.has(s.prop));
+    M.stations = M.stations.filter(s => (!s.prop || props.has(s.prop)) && s.kind !== "junction");
     M.portals = M.portals.filter(p => ports.has(p.to));
     const ops = new Set(M.openings.map(o => o.id)), ramps = new Set(M.ramps.map(r => r.id));
     ports.clear();
@@ -41081,6 +41097,7 @@ function facilitySaveApply(d) {
         player.x = player.targetX = player.visualX = at[0];
         player.y = player.targetY = player.visualY = at[1];
         player.fpPath = null;
+        _fp.loadedAt = true;
     }
     for (const f of followers) {
         f.x = player.x + (Math.random() - 0.5) * 1.2;
@@ -43068,8 +43085,14 @@ function hexFloorStart(F) {
     const S = _fp.tut && _fp.tut.script;
     if (S && typeof TUT_STEPS !== "undefined") {
         S.step = TUT_STEPS.length;
-        S.doneAt = Math.max(1, typeof frame !== "undefined" ? frame : 1);
+        S.doneAt = S.doneAt || Math.max(1, typeof frame !== "undefined" ? frame : 1);
     }
+    if (typeof classPickerOpen !== "undefined" && typeof classPickerMode !== "undefined" && classPickerMode !== "switch")
+        classPickerOpen = false;
+    if (_fp.relays && typeof facilityJunctionRepair === "function" && !(typeof junctionRepaired === "function" && junctionRepaired()))
+        facilityJunctionRepair(true);
+    if (_fp.loadedAt || (typeof testChamberOn === "function" && testChamberOn()) || (typeof fluxLabOn === "function" && fluxLabOn()))
+        return true;
     const cs = partyRoomCells("lab_hallway"), s = hexFloorHallSpot();
     if (!cs.length || !s)
         return false;
@@ -52065,7 +52088,19 @@ function facilityZoneName() {
     if (r)
         _fp.zoneRoom = r.id;
     const area = _fp.zoneRoom ? facilityAreaAt(player.visualX, player.visualY, _fp.zoneRoom) : null;
-    return area ? area.label : _fp.zoneRoom ? facilityRoomName(_fp.zoneRoom) : null;
+    const hx = !area && _fp.zoneRoom ? facilityHexAreaAt(player.visualX, player.visualY, _fp.zoneRoom) : null;
+    return area ? area.label : hx ? hx : _fp.zoneRoom ? facilityRoomName(_fp.zoneRoom) : null;
+}
+function facilityHexAreaAt(x, y, room) {
+    const r = _fp && _fp.F && _fp.F.byId ? _fp.F.byId.get(room) : null, A = r && r.raw && r.raw.hex_floor && Array.isArray(r.raw.areas) ? r.raw.areas : null;
+    if (!A || typeof facilityScale !== "function")
+        return null;
+    if (!r._hexAreas)
+        Object.defineProperty(r, "_hexAreas", { value: A.map(a => ({ label: a.label, poly: a.poly.map(q => [q[0] / facilityScale() + 0.5, q[1] / facilityScale() + 0.5]) })), enumerable: false });
+    for (const a of r._hexAreas)
+        if (facilityPointInPoly(x, y, a.poly))
+            return a.label;
+    return null;
 }
 function facilityAreaAt(x, y, room) {
     if (!_fp || !_fp.F)
@@ -52143,6 +52178,126 @@ function _fnDial(cx, cy, N, S) {
     _netText(Math.round(ch * 100) + "%", cx, cy - 3, 17, ch > rv ? "#fff" : "#ff6a4a", "center");
     _netText("CRYSTAL", cx, cy + 12, 8, "#9fb4d8", "center", true);
 }
+function deckGaugeState() {
+    const d = typeof deckActive === "function" ? deckActive() : null, els = [], start = typeof CARD_MARKET !== "undefined" ? CARD_MARKET.start : 1000;
+    let energy = 0, tactic = 0, rSum = 0;
+    if (d && d.cards)
+        for (const key in d.cards) {
+            const n = Math.max(0, d.cards[key] | 0), k = deckKeyKind(key);
+            if (!n)
+                continue;
+            if (k === "energy") {
+                energy += n;
+                const el = deckKeyId(key), e = els.find(q => q.el === el);
+                if (e)
+                    e.n += n;
+                else
+                    els.push({ el, n });
+            }
+            else if (k === "tactic") {
+                tactic += n;
+                rSum += n * (typeof marketRating === "function" ? marketRating(key) : start);
+            }
+        }
+    els.sort((a, b) => b.n - a.n || (a.el < b.el ? -1 : 1));
+    const win = tactic ? 1 / (1 + Math.pow(10, (start - rSum / tactic) / 400)) : null;
+    return { name: d ? d.name : "NO DECK", count: energy + tactic, energy, tactic, els, win };
+}
+function _fnDeckDial(cx, cy, W) {
+    const D = deckGaugeState(), TAU = Math.PI * 2, top = -Math.PI / 2, R1 = 40, R2 = 28;
+    const g = ctx.createRadialGradient(cx, cy, R2 * 0.4, cx, cy, R1 + 18);
+    g.addColorStop(0, "rgba(4,6,14,0.62)");
+    g.addColorStop(0.75, "rgba(4,6,14,0.38)");
+    g.addColorStop(1, "rgba(4,6,14,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R1 + 18, 0, TAU);
+    ctx.fill();
+    ctx.lineCap = "butt";
+    ctx.lineWidth = 9;
+    ctx.strokeStyle = "rgba(14,22,46,0.85)";
+    ctx.beginPath();
+    ctx.arc(cx, cy, R1, 0, TAU);
+    ctx.stroke();
+    if (D.energy) {
+        let a = top;
+        const gap = D.els.length > 1 ? 0.04 : 0;
+        for (const e of D.els) {
+            const sw = TAU * e.n / D.energy;
+            ctx.strokeStyle = e.el === ENERGY_NONE ? "#cfd8e3" : energyColor(e.el);
+            ctx.beginPath();
+            ctx.arc(cx, cy, R1, a + gap / 2, a + sw - gap / 2);
+            ctx.stroke();
+            a += sw;
+        }
+    }
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = "rgba(14,22,46,0.85)";
+    ctx.beginPath();
+    ctx.arc(cx, cy, R2, 0, TAU);
+    ctx.stroke();
+    if (D.count) {
+        const ef = D.energy / D.count;
+        if (ef > 0) {
+            ctx.strokeStyle = "#5fe0c8";
+            ctx.beginPath();
+            ctx.arc(cx, cy, R2, top, top + ef * TAU);
+            ctx.stroke();
+        }
+        if (ef < 1) {
+            ctx.strokeStyle = "#ffd34d";
+            ctx.beginPath();
+            ctx.arc(cx, cy, R2, top + ef * TAU, top + TAU);
+            ctx.stroke();
+        }
+    }
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "#5fe0c8";
+    ctx.globalAlpha = 0.55;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R1 + 6.5, 0, TAU);
+    ctx.stroke();
+    ctx.globalAlpha = 0.35;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R2 - 5, 0, TAU);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    _netText(String(D.count), cx, cy - 3, 17, "#fff", "center");
+    _netText("CARDS", cx, cy + 12, 8, "#9fb4d8", "center", true);
+    if (D.energy) {
+        let a = top;
+        for (const e of D.els) {
+            const sw = TAU * e.n / D.energy, m = a + sw / 2, lx = cx + Math.cos(m) * (R1 + 12), ly = cy + Math.sin(m) * (R1 + 12), right = Math.cos(m) >= 0;
+            _netText((e.el === ENERGY_NONE ? "NEUTRAL" : String(e.el).toUpperCase()) + " " + e.n, lx + (right ? 2 : -2), ly, 9, e.el === ENERGY_NONE ? "#cfd8e3" : energyColor(e.el), Math.abs(Math.cos(m)) < 0.2 ? "center" : right ? "left" : "right", true);
+            a += sw;
+        }
+    }
+    else
+        _netText("NO ENERGY", cx, cy - R1 - 12, 9, "#8a93a8", "center", true);
+    const by = cy + R1 + 20;
+    _netTextFit(D.name, cx, by, 12, "#cfe0ff", "center", W - 4, true);
+    const eT = D.energy + " ENERGY", tT = D.tactic + " TACTIC", sep = " \u00b7 ";
+    ctx.save();
+    ctx.font = uiMono(10);
+    const we = ctx.measureText(eT).width, ws = ctx.measureText(sep).width, wt = ctx.measureText(tT).width;
+    ctx.restore();
+    const lx0 = cx - (we + ws + wt) / 2;
+    _netText(eT, lx0, by + 14, 10, "#5fe0c8", "left", true);
+    _netText(sep, lx0 + we, by + 14, 10, "#8a93a8", "left", true);
+    _netText(tT, lx0 + we + ws, by + 14, 10, "#ffd34d", "left", true);
+    _netText(D.win === null ? "WIN CHANCE \u2014" : "WIN CHANCE " + Math.round(D.win * 100) + "%", cx, by + 28, 10, D.win === null ? "#8a93a8" : D.win >= 0.5 ? "#9dffb6" : "#ff9a4a", "center", true);
+}
+function deckGaugeOpen() {
+    if (typeof cardsOpen !== "function" || typeof deckActive !== "function" || !deckActive())
+        return false;
+    if (typeof decksInGame === "function" && decksInGame()) {
+        _cdTab = "decks";
+        _cdDeckEdit = deckInUseIndex();
+    }
+    return cardsOpen();
+}
+function _fnGaugeTop() { return 10; }
+let _fnGaugeBody = false;
 let _fnBottom = 0;
 let _fnRect = null;
 function drawFacilityNetworkHUD() {
@@ -52152,6 +52307,20 @@ function drawFacilityNetworkHUD() {
         return;
     _fnBottom = 0;
     const N = facilityNetState(), S = FP_NET_STATES[N.state], narrow = canvas.width < 600;
+    if (typeof HEX_FLOOR_ON !== "undefined" && HEX_FLOOR_ON) {
+        const W = 172, H = 176, wide = canvas.width >= 700, zr = wide ? null : _netZoneRect(), X = zr ? Math.max(8, Math.round(zr.right - W)) : canvas.width - W - 10, Y = zr ? Math.round(zr.bottom - 2) : _fnGaugeTop();
+        if (!_fnGaugeBody && document.body) {
+            document.body.classList.add("deckgauge");
+            _fnGaugeBody = true;
+        }
+        _fnBottom = Y + H;
+        _fnRect = { x: X, y: Y, w: W, h: H };
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        _fnDeckDial(X + W / 2, Y + 70, W - 20);
+        ctx.restore();
+        return;
+    }
     const W = narrow ? Math.min(canvas.width - 16, 230) : 236, IW = W - 8, DIAL = 104, H = DIAL + 24;
     const zr = narrow ? null : _netZoneRect(), X = zr ? Math.max(8, Math.round(zr.right - W)) : canvas.width - W - 10, Y = zr ? Math.round(zr.bottom - 2) : uiTopSafe(), mx = X + 4, right = X + W - 4;
     _fnBottom = Y + H;
@@ -52189,6 +52358,10 @@ function facilityNetTap(tx, ty) {
         return false;
     if (tx < r.x || tx > r.x + r.w || ty < r.y || ty > r.y + r.h)
         return false;
+    if (typeof HEX_FLOOR_ON !== "undefined" && HEX_FLOOR_ON) {
+        deckGaugeOpen();
+        return true;
+    }
     crystalBuyCharge();
     return true;
 }
@@ -60221,6 +60394,8 @@ function sqSpot() {
 }
 function _sqStation() { return typeof _fp !== "undefined" && _fp && _fp.stations ? _fp.stations.find(s => s.id === "st_sidequest") || null : null; }
 function sqPlace(announce) {
+    if (sqHereNot())
+        return false;
     const S = sqState();
     if (!S || typeof _fp === "undefined" || !_fp || !_fp.items || !_fp.stations)
         return false;
@@ -60245,7 +60420,10 @@ function sqPlace(announce) {
         dialogueSay("player", atC ? "◈ SIDE QUEST IS WAITING BY THE CRYSTAL" : atL ? SIDEQUEST.lines.moved : SIDEQUEST.lines.gone, { key: atC ? "sq:crystal" : atL ? "sq:lounge" : "sq:opened" });
     return true;
 }
+function sqHereNot() { return typeof HEX_FLOOR_ON !== "undefined" && !!HEX_FLOOR_ON; }
 function sqTick() {
+    if (sqHereNot())
+        return;
     sqTutTick();
     const S = sqState();
     if (!S)
@@ -65375,11 +65553,19 @@ function view3dTop(a) { return VIEW3D.view.top(a); }
 function view3dOwnsFx(o, k) { return VIEW3D.showing && !!o && !!VIEW3D.view && typeof VIEW3D.view.owns === "function" && VIEW3D.view.owns(o, k); }
 const _V3BTN = { r: 17, y0: 80, y: 80, xs: [28, 70, 122, 164], acts: [() => view3dTurnBy(-1), () => view3dTurnBy(1), () => view3dZoomBy(-1), () => view3dZoomBy(1)], shown: false };
 function _v3panelUp() { return (typeof _lastPanelOpen !== "undefined" && _lastPanelOpen) || (typeof infoPanelOpen !== "undefined" && infoPanelOpen) || (typeof settingsPanelOpen !== "undefined" && settingsPanelOpen); }
+function _v3btnTop() { try {
+    if (document.body && document.body.classList.contains("deckgauge")) {
+        const z = document.getElementById("zoneLine"), r = z && z.getBoundingClientRect();
+        if (r && r.height > 0)
+            return Math.round(r.bottom) + 8 + _V3BTN.r;
+    }
+}
+catch (e) { } return _V3BTN.y0; }
 function view3dDrawButtons() {
     _V3BTN.shown = false;
     if (!VIEW3D.showing || _v3panelUp() || (typeof showcaseOn === "function" && showcaseOn()))
         return;
-    const B = typeof _dlgBox !== "undefined" ? _dlgBox : null, R = _V3BTN.r, Y = _V3BTN.y0;
+    const B = typeof _dlgBox !== "undefined" ? _dlgBox : null, R = _V3BTN.r, Y = _v3btnTop();
     _V3BTN.y = B && B.w > 0 && B.x < _V3BTN.xs[_V3BTN.xs.length - 1] + R && B.y < Y + R && B.y + B.h > Y - R ? Math.round(B.y + B.h) + 8 + R : Y;
     _V3BTN.shown = true;
     const { r, y, xs } = _V3BTN, sw = view3dSwinging();

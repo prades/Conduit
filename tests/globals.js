@@ -198,10 +198,10 @@ async function passC() {
                 p.provoked = true; made.push(p);
             });
             did.push('creatures');
-            for (let f = 0; f < 300; f++) render();
+            const engaged = new Set(); for (let f = 0; f < 300; f++) { render(); for (const m of squad) if (m._nearestEnemy) engaged.add(m); }   // (who engaged at any frame: on the hexagon floor, 2026-12-12, the squad can kill all three before the 300th frame, unhurt, and look at nobody by then)
             did.push('frames');
             const hurt = made.filter(p => p.dead || p.health < p.maxHealth).length;
-            const fought = squad.filter(f => f._nearestEnemy || f.dead || f.health < f.maxHealth).length;
+            const fought = squad.filter(f => engaged.has(f) || f._nearestEnemy || f.dead || f.health < f.maxHealth).length;
             // Persistence is part of the gameplay path: it runs on a timer in
             // the real game, so nothing else here would exercise it.
             const wrote = facilitySaveWrite();
