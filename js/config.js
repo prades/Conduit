@@ -55,7 +55,7 @@ const canvas  = document.getElementById('cavernCanvas');
 // owner, 2026-11-16: "The real game in 3D", js/view3d.js, docs/VIEW-3D.md; ?cards with it, js/cardbattle.js, docs/CARD-BATTLES.md) and the plain address was the 2D game with its fights
 // in real time. WHAT AN ADDRESS GETS is decided here, once (enginePlan), and the two read its answers (VIEW3D_ON; ENGINE_PLAN.cards):
 //   - the plain address OVER THE WEB (https, as game.html's own send-on to play.html has "the web"): the 3D view and card battles. That is the game players get.
-//   - ?engine=2d: the game as it was, drawn in 2D, its fights in real time (the way back, to compare or if a device cannot run the view).
+//   - ?engine=2d: the game as it was, drawn in 2D, its fights in real time. Over the web since 2026-12-12 it is sent to THE CAPSULE (below; capsule/README.md); off the web it is read here as before.
 //   - ?engine=3d: the 3D view; its fights card battles only with ?cards (which also brings the test cards, js/cards.js) or ?battles=cards. What is spelled out is what you get, as before.
 //   - ?battles=cards, ?battles=live: the fights, said outright. Card battles need the 3D view: with ?engine=2d there are none.
 //   - the website's background (?attract) and anything OFF THE WEB (the tests, a file on disk, a local server) with no word in the address: 2D, as before. (?engine=3d&battles=cards is the
@@ -74,12 +74,19 @@ function enginePlan(protocol, search) {
     // them anywhere (?engine=3d&battles=cards&instinct is the players' game off the web), and ?instinct=off is the card battles as they were, the way back.
     const instinct = !/[?&]instinct=off(?:&|$)/.test(s) && (plain || /[?&]instinct\b/.test(s));
     // THE HEXAGON GROUND FLOOR (docs/FACILITY.md, "The hexagon ground floor"; docs/HEXAGON-SWITCH-PLAN.md): EVERY ADDRESS GETS IT since the switch (the owner, 2026-12-11: "Yes, everything"; 2026-12-12:
-    // "Switch now"): the players' 3D game, ?engine=2d, the plain address off the web and the website's background (?attract). ?hexfloor=off is the old ground floor, the way back for testing (the
-    // agent's, PROVISIONAL). js/facilitymap.js HEX_FLOOR_ON reads it from here. (?hexfloor, its builder's switch until then, still names it and changes nothing.)
+    // "Switch now"): the players' 3D game, ?engine=2d, the plain address off the web and the website's background (?attract). ?hexfloor=off is the old ground floor: over the web since 2026-12-12
+    // it is sent to THE CAPSULE (below); off the web it is still read here, for the tests that remain (the agent's, PROVISIONAL). js/facilitymap.js HEX_FLOOR_ON reads it from here. (?hexfloor, its builder's switch until then, still names it and changes nothing.)
     const hexfloor = !/[?&]hexfloor=off(?:&|$)/.test(s);
-    return { view3d, cards: view3d && (bat ? bat === "cards" : plain || /[?&]cards\b/.test(s)), plain, cam, instinct, hexfloor };
+    // THE CAPSULE (capsule/README.md; the owner, 2026-12-12: "Save the game as a capsule for now. We can't afford usage on its future development along side the circuit/underground story";
+    // which: "Both", the 2D game and the old ground floor; how: "Separate copy"): OVER THE WEB, ?engine=2d and ?hexfloor=off are sent to the capsule, a frozen copy of build 2026-11-17ke
+    // (capsule/play.html, the same words after it, so each means there what it meant). Off the web (the tests, a file on disk, a local server) and for the website's background (?attract)
+    // they are read here as before: the 2D frame stays the 3D view's fallback and the tests' engine. (Which addresses go, and that ?attract stays, the agent's, PROVISIONAL.)
+    const capsule = protocol === "https:" && !/[?&]attract\b/.test(s) && (eng === "2d" || !hexfloor);
+    return { view3d, cards: view3d && (bat ? bat === "cards" : plain || /[?&]cards\b/.test(s)), plain, cam, instinct, hexfloor, capsule };
 }
 const ENGINE_PLAN = enginePlan(typeof location !== "undefined" && location ? location.protocol : "", typeof location !== "undefined" && location ? location.search : "");
+// the send-on to the capsule (beside this page: game.html and play.html sit at the site's top, capsule/ under it); js/init.js starts nothing while it goes (window.__toCapsule)
+if (ENGINE_PLAN.capsule) try { window.__toCapsule = true; location.replace(location.pathname.replace(/[^/]*$/, "") + "capsule/play.html" + location.search + location.hash); } catch (e) {}
 // THE MODE BUTTON's choice (js/cardbattle.js cardBattleModeSet; the owner, 2026-11-23: "HUD button"), kept on this device: it wins over the plain address, not over one that names the fights (?battles=, ?cards)
 try { if (ENGINE_PLAN.view3d && typeof location !== "undefined" && location && !/[?&](battles=|cards(?:&|$))/.test(location.search || "")) { const v = localStorage.getItem("conduit_fp_card_battles"); if (v === "on" || v === "off") ENGINE_PLAN.cards = v === "on"; } } catch (e) {}
 const VIEW3D_ON = ENGINE_PLAN.view3d;

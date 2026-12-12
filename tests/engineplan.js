@@ -7,7 +7,8 @@
 //   the rule's answers for a table of addresses, and that the view and the card battles read them from the one place;
 //   that the test cards (js/cards.js, ?cards) do not come with the players' game;
 //   in a real browser, the players' game as it is spelled off the web (?engine=3d&battles=cards): it starts with no error, the view shows, a creature you choose starts a card battle, and
-//   in a room the view has not built the fights are in real time; and ?engine=2d: nothing of the view is fetched and no battle starts.
+//   in a room the view has not built the fights are in real time. Since 2026-12-12 ?engine=2d and ?hexfloor=off over the web go to the capsule (capsule/README.md); the 2D game in a
+//   real browser is no longer checked here.
 const fs = require('fs'), path = require('path'), os = require('os');
 const { execFileSync } = require('child_process');
 const { FOE } = require('./testfoe.js');
@@ -45,7 +46,7 @@ check('the plain address over the web is the 3D view with card battles (and with
     for (const s of ['', '?dev', '?sewerdungeon', '?anydevice', '?lit=0.6', '?dev&sewerdungeon']) same(T('https:', s), '3d+cards', 'https ' + (s || '(plain)'));
     same(plan('https:', '').plain, true, 'the plain address is not marked as the players\' game');
 });
-check('?engine=2d is the game as it was, whatever else is said: 2D, its fights in real time (card battles need the view)', () => {
+check('?engine=2d is the game as it was, whatever else is said: 2D, its fights in real time (card battles need the view); over the web the page then goes to the capsule (below)', () => {
     for (const s of ['?engine=2d', '?dev&engine=2d', '?engine=2d&cards', '?engine=2d&battles=cards', '?cards&engine=2d']) for (const p of ['https:', 'file:', 'http:']) same(T(p, s), '2d+live', p + ' ' + s);
 });
 check('what is spelled out means what it meant: ?engine=3d alone is the view with its fights in real time; with ?cards, or ?battles=cards, card battles; ?battles=live turns them off', () => {
@@ -69,7 +70,7 @@ check('INSTINCT (docs/INSTINCT-BATTLES.md §9) is the game\'s battles since 2026
     same(plan('https:', '?attract').instinct, false, 'the website\'s background'); same(plan('file:', '?instinctive').instinct, false, 'a word that is not the switch');
     for (const k of ['instinct', 'plan', 'energy', 'deck']) ok(new RegExp('CARD_BATTLE\\.' + k + ' = typeof ENGINE_PLAN !== "undefined" && !!ENGINE_PLAN && ENGINE_PLAN\\.instinct === true;').test(rd('js/cardbattle.js')), 'CARD_BATTLE.' + k + ' does not read the rule');
 });
-check('THE HEXAGON GROUND FLOOR is every address\'s since the switch (the owner, 2026-12-11: "Yes, everything"; 2026-12-12: "Switch now"; docs/HEXAGON-SWITCH-PLAN.md): the players\' 3D game, ?engine=2d, the plain address off the web and the website\'s background; ?hexfloor=off is the old floor (the way back for testing, the agent\'s, provisional); js/facilitymap.js HEX_FLOOR_ON reads the rule', () => {
+check('THE HEXAGON GROUND FLOOR is every address\'s since the switch (the owner, 2026-12-11: "Yes, everything"; 2026-12-12: "Switch now"; docs/HEXAGON-SWITCH-PLAN.md): the players\' 3D game, ?engine=2d, the plain address off the web and the website\'s background; ?hexfloor=off is the old floor (off the web, for the tests that remain; over the web the capsule); js/facilitymap.js HEX_FLOOR_ON reads the rule', () => {
     for (const p of ['https:', 'file:', 'http:', '', undefined]) for (const s of ['', '?engine=2d', '?attract', '?engine=3d&battles=cards', '?dev', '?hexfloor', '?tutorial=skip', '?testchamber']) same(plan(p, s).hexfloor, true, String(p) + ' ' + (s || '(plain)'));
     for (const p of ['https:', 'file:', 'http:']) for (const s of ['?hexfloor=off', '?engine=2d&hexfloor=off', '?attract&hexfloor=off', '?dev&hexfloor=off&cards']) same(plan(p, s).hexfloor, false, p + ' ' + s);
     same(plan('https:', '?hexfloor=offx').hexfloor, true, 'a word that is not the way back');
@@ -81,6 +82,14 @@ check('one place decides: the view\'s switch and the card battles\' are the rule
     ok(/on: typeof ENGINE_PLAN !== "undefined" && ENGINE_PLAN\.cards === true,/.test(rd('js/cardbattle.js')), 'the card battles do not read the rule');
     ok(!/location\.search/.test(rd('js/cardbattle.js').split('\n').filter(l => !/^\s*\/\//.test(l)).join('\n')), 'js/cardbattle.js reads the address itself');
     ok(/protocol === "https:"/.test(cfg) && /location\.protocol === "https:"/.test(rd('game.html')), 'the two do not mean the same by "the web"');
+});
+check('THE CAPSULE (the owner, 2026-12-12: "Save the game as a capsule for now", "Both", "Separate copy"; capsule/README.md): over the web ?engine=2d and ?hexfloor=off are sent to it, the website\'s background is not; off the web nothing is sent', () => {
+    for (const s of ['?engine=2d', '?dev&engine=2d', '?engine=2d&cards', '?hexfloor=off', '?engine=3d&battles=cards&hexfloor=off', '?dev&hexfloor=off&cards', '?engine=2d&hexfloor=off']) same(plan('https:', s).capsule, true, 'https ' + s);
+    for (const s of ['', '?dev', '?engine=3d', '?engine=3d&battles=cards', '?attract', '?attract&hexfloor=off', '?attract&engine=2d', '?hexfloor', '?hexfloor=offx', '?engine=2dx', '?testchamber']) same(plan('https:', s).capsule, false, 'https ' + (s || '(plain)'));
+    for (const p of ['file:', 'http:', '', undefined]) for (const s of ['', '?engine=2d', '?hexfloor=off', '?engine=2d&hexfloor=off']) same(plan(p, s).capsule, false, String(p) + ' ' + (s || '(plain)'));
+    ok(/if \(ENGINE_PLAN\.capsule\) try \{ window\.__toCapsule = true; location\.replace\(location\.pathname\.replace\(\/\[\^\/\]\*\$\/, ""\) \+ "capsule\/play\.html" \+ location\.search \+ location\.hash\);/.test(cfg), 'js/config.js does not send the page to the capsule');
+    ok(/window\.__toCapsule\) return STARTUP;/.test(rd('js/init.js')), 'js/init.js starts the game while the page goes to the capsule');
+    ok(fs.existsSync(path.join(ROOT, 'capsule/play.html')) && /play\.html\?engine=2d&hexfloor=off/.test(rd('capsule/index.html')), 'the capsule is not there, or its front door opens something else');
 });
 check('the test cards (js/cards.js) come only with ?cards, as before: the players\' game brings none', () => {
     ok(/return \/\[\?&\]cards=all\\b\/\.test\(s\) \? "all" : \/\[\?&\]cards\\b\/\.test\(s\) \? "on" : "";/.test(rd('js/cards.js')), 'js/cards.js reads another switch');
@@ -130,13 +139,7 @@ check('in a room the view has not built the frame is the 2D game\'s and the figh
     if (!P.unbuilt.length) return; ok(P.there, 'no floor found in ' + P.unbuilt[0]); same(P.there.room, P.unbuilt[0], 'the cube is not in it'); same(P.there.showing, false, 'the view shows there'); same(P.there.on, false, 'card battles are on there');
 });
 
-const Q = realPage('dev&engine=2d', PAGE);
-group('IN A REAL BROWSER: ?engine=2d, THE GAME AS IT WAS');
-check('nothing of the 3D view is fetched or made, the game starts, and a creature you choose starts no battle', () => {
-    if (Q === null) { console.log('       (no Chromium here: not run)'); return; }
-    ok(!Q.none, 'the page left no result'); same((Q.errs || []).join(), '', 'page errors'); same(Q.start, 'done', 'the start'); same(JSON.stringify([Q.plan.view3d, Q.plan.cards]), '[false,false]', 'the rule\'s answers');
-    same(Q.view, 'off', 'the view'); same(Q.fetched || Q.canvas3d, false, 'something of the view is in the page'); same(Q.switch, false, 'the card battles\' switch'); same(!!Q.showing, false, 'the view shows'); same(!!Q.chose || !!Q.battle, false, 'a battle started');
-});
+// (?engine=2d in a real browser, the game as it was, was checked here until 2026-12-12: that game is the capsule's now, frozen, and no longer tested.)
 
 console.log(failures ? `\n${failures} FAILING` : '\nall passing');
 process.exit(failures ? 1 : 0);
