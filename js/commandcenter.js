@@ -678,6 +678,7 @@ function _ccDrawSettings(side) {
     const one = _ccFocus; if (!one) { _ccDD = null; return; }
     if (one === CC_YOU) { _ccDrawYouSettings(side); return; }
     const sel = [one], S = ccSelectionSummary(sel);
+    _ccDrawTeamPos(side, one);
     _ccDrawStyles(side, S, sel, true);
     if (typeof equipRosterDraw === "function") equipRosterDraw(side, one);   // its two equip card slots (js/cardsui.js)
     const row = _ccEl("div", "cc-row"); side.appendChild(row);
@@ -688,6 +689,16 @@ function _ccDrawSettings(side) {
         if (breedPartner(one)) { const bl = breedLabel(one), brow = _ccEl("div", "cc-row"); side.appendChild(brow); brow.appendChild(_ccBtn(bl.text, "#ff7ab8", breedArmed(one), () => { breedTap(one); ccRender(); }, "wide cc-breed", bl.sub)); }
         else side.appendChild(_ccEl("div", "cc-note", "BREED ◆" + BREED.price + ": BONDS FIRST · TWO FOLLOWERS THAT FIGHT SIDE BY SIDE BECOME A PAIR"));
     }
+}
+// TEAM POSITION (the owner, 2026-12-12: "the play style right under that needs to be the team position. And you can select A, B, or C for that follower within your formations"; "You choose
+// which position he is in the formation a b or c"): its spot, A, B or C, in the formation in use (js/battleformations.js formationPick), at the top of the column, PLAY STYLE under it. A
+// follower out of the squad has none (the formations are the squad's). Only where the formations are (the card battles with a deck: formationsInGame).
+function _ccDrawTeamPos(side, f) {
+    if (!f || f.isFollower !== true || typeof formationsInGame !== "function" || !formationsInGame() || typeof formationPick !== "function") return;
+    const inSq = typeof partyIsMember === "function" && partyIsMember(f), k = inSq ? formationPos(f) : null, nm = u => typeof unitTypeLabel === "function" ? unitTypeLabel(u) : "FOLLOWER";
+    const opts = FORMATION_SPOTS.letters.map((L, j) => { const g = formationAtSpot(j); return { label: L, col: "#ffe733", on: k === j, sub: formationSpotWhere(j) + " · " + (g === f ? "HERE NOW" : g ? nm(g) + " IS HERE: " + (k === null ? "IT MOVES TO A FREE SPOT" : "THE TWO TRADE PLACES") : "EMPTY"), fn: () => formationPick(f, j) }; });
+    opts.push({ label: "NONE", col: "#8aa0c8", on: inSq && k === null, sub: "OFF THE FORMATION: IT STANDS WHERE THE BATTLE PUTS IT", fn: () => formationPick(f, null) });
+    _ccDropdown(side, "pos", "TEAM POSITION · " + FORMATIONS.names[formationInUse], k === null ? "NONE" : FORMATION_SPOTS.letters[k] + " · " + formationSpotWhere(k), "#ffe733", opts, inSq ? null : "IN THE SQUAD ONLY");
 }
 // the settings column for the player's card (CC_YOU): YOUR SLOT 1 and YOUR SLOT 2 (js/cardsui.js), then what the player is (its class, its rank, its health)
 function _ccDrawYouSettings(side) {
@@ -776,7 +787,7 @@ function _ccSideSigNow() {
         const f = _ccFocus; if (!f) return "F-";
         if (f === CC_YOU) return "Y|" + (typeof equipPlayerSig === "function" ? equipPlayerSig() : "") + "|" + _ccDD + "|" + (typeof playerClassId === "function" ? playerClassId() : "") + "|" + (typeof classRank === "function" ? classRank() : "") + "|" + _ccYouHits().hp + "|" + (typeof partyMembers === "function" ? partyMembers().length : 0);   // (the player's card: its slots, the hand, its class, its health)
         return "F" + _ccUid(f) + "|" + [f.level, Math.round((f.health || 0) / 5), f.evolved, f.element, f.role, f.playStyle, f.partySlot, f.post, f.stance, f.isFollower].join() + "|" + JSON.stringify(ccSelectionSummary([f])) + "|" + _ccDD + "|" + ccRerollArmed + "|" + partyExileArmed([f]) + "|" + (typeof equipSig === "function" ? equipSig(f) : "") + "|" + (typeof energySig === "function" ? energySig(f) : "")
-            + "|" + (f.partnerUid || "") + "|" + (typeof breedArmed === "function" ? breedArmed(f) : "") + "|" + (typeof BREED !== "undefined" && typeof shardCount === "number" ? shardCount >= BREED.price : "");   // (the BREED button: its partner, its two taps, whether it can pay: js/breeding.js)
+            + "|" + (f.partnerUid || "") + "|" + (typeof formationSig === "function" ? formationSig() : "") + "|" + (typeof breedArmed === "function" ? breedArmed(f) : "") + "|" + (typeof BREED !== "undefined" && typeof shardCount === "number" ? shardCount >= BREED.price : "");   // (the BREED button: its partner, its two taps, whether it can pay: js/breeding.js)
     }
     const pool = typeof getCommandPool === "function" ? getCommandPool().filter(f => !f.dead).length : 0;
     const one = ccSelectionList().length === 1 ? ccSelectionList()[0] : null, snap = one ? [one.level, Math.round((one.health || 0) / 5), one.evolved, one.element, typeof energySig === "function" ? energySig(one) : ""].join() : "";

@@ -2038,6 +2038,34 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.back, true, 'saved with the decks and read back'); same(r.old, true, 'a run saved with the three places (build gv): FRONT, MIDDLE on their hexes'); same(r.tankBack, true, 'a TANK the formation places at the back stands at the back, not up front');
         same(r.dupe, true, 'a record with two on one hex, or a hex off the grid: only the first kept'); same(r.odd, true, 'an odd record: empty, the first in use'); same(r.names, 'OFFENSIVE,DEFENSIVE,BALANCED', 'the names');
     });
+    check('FORMATIONS: THE TEAM POSITIONS, A, B AND C (the owner, 2026-12-12: "You choose which position he is in the formation a b or c"): three spots on each grid; picked, a follower goes onto its spot (one there trades places, or moves to a free spot); dragged onto an empty hex, its letter goes with it; saved, and a run saved before them takes them from where its followers stand', () => {
+        const r = J(`(function(){ const o = {}; __plan(3); const sq = _cbFrontFirst(_cbSquad()); o.n = sq.length; if (sq.length < 3) return o;
+            const U = f => followerUid(f), at = f => { const c = formationSets[0].find(c => c.u === U(f)); return c ? c.d + ':' + c.s : '-'; }, L = () => sq.map(f => formationLetter(formationPos(f)) || '-').join(''), sp = i => formationSpots[i].map(c => c.d + ':' + c.s).join(' ');
+            formationReset(); formationUse(0); o.start = sp(0);
+            formationPick(sq[0], 1); o.p1 = L() + ' ' + at(sq[0]);
+            formationPick(sq[1], 1); o.p2 = L();
+            formationPick(sq[0], 1); o.p3 = L();
+            formationPick(sq[2], 2); o.p4 = L() + ' ' + at(sq[2]);
+            formationPlace(0, 3, 0, sq[2]); o.drag = L() + ' ' + sp(0);
+            formationPlace(0, 1, -1, sq[2]); o.dragSwap = L() + ' ' + at(sq[0]) + ' ' + at(sq[2]);
+            formationPick(sq[1], null); o.none = L() + ' ' + sp(0);
+            formationPlace(0, 4, 1, sq[1]); o.fromList = L() + ' ' + sp(0);
+            o.again = formationPick(sq[1], 2) && L();
+            const saved = JSON.parse(JSON.stringify(deckSaveCollect())); formationReset(); deckSaveApply(saved); o.back = L() + ' ' + sp(0);
+            formationApply({ use: 0, sets: [[{ u: U(sq[0]), d: 3, s: 1 }, { u: U(sq[1]), d: 2, s: 0 }], [], []] }); o.old = L() + ' ' + sp(0) + ' | ' + sp(1);
+            formationApply({ use: 0, sets: [[], [], []], spots: [[{ d: 0, s: 0 }, { d: 0, s: 0 }, { d: 1, s: 1 }], 'x', [{ d: 2, s: 0 }, { d: 3, s: 0 }, { d: 4, s: 0 }]] }); o.odd = sp(0) + ' | ' + sp(1) + ' | ' + sp(2);
+            spawnFollowerAtCrystal('fire'); const out = followers[followers.length - 1]; o.outside = sq.indexOf(out) < 0 && _fmnSquad().indexOf(out) < 0 ? formationPick(out, 0) : 'in the squad'; followers.pop(); actors = actors.filter(a => a !== out);
+            formationReset(); return o; })()`);
+        same(r.n, 3, 'three in the line'); same(r.start, '0:0 1:-1 1:1', 'A at the front in the middle, B and C behind it');
+        same(r.p1, 'B-- 1:-1', 'B picked: onto B'); same(r.p2, 'AB-', 'B for one off the grid: the one on B moves to a free spot (A)'); same(r.p3, 'BA-', 'B for one on A: the two trade places');
+        same(r.p4, 'BAC 1:1', 'C'); same(r.drag, 'BAC 0:0 1:-1 3:0', 'dragged onto an empty hex: its letter (C) goes with it'); same(r.dragSwap, 'CAB 3:0 1:-1', 'dragged onto another: they swap hexes and letters');
+        same(r.none, 'C-B 0:0 1:-1 3:0', 'NONE: off the formation, its spot stays'); same(r.fromList, 'CAB 4:1 1:-1 3:0', 'from off the grid onto an empty hex: the free letter (A) comes there');
+        same(r.again, 'ACB', 'C for the one on A: it takes C, the one there takes A');
+        same(r.back, 'ACB 4:1 1:-1 3:0', 'saved with the decks and read back, the spots where they were');
+        same(r.old, 'BA- 2:0 3:1 0:0 | 0:0 1:-1 1:1', 'a run saved before the letters: its placed ones, front to back, are A and B; the empty one its starting spots');
+        same(r.odd, '0:0 1:-1 1:1 | 0:0 1:-1 1:1 | 2:0 3:0 4:0', 'odd spots (two on one hex, not a list) read as the starting ones; three good ones kept');
+        same(r.outside, false, 'one out of the squad is given no position');
+    });
     check('(THE OLD RULE, CARD_BATTLE.noPoints off) STUNNED LOSES THE WHOLE TURN, SLOWED ONE POINT (the owner, 2026-12-06: "Stunned yes slowed no"): a FAST one of yours stunned loses both its points (its moment, then the next one up), slowed or soaked only its first (its moment, then it is still up with its second, no second moment); a FAST enemy the same', () => {
         const r = J(`(function(){ const o = {}; const { f, a } = __plan(3); CARD_BATTLE.noPoints = false; CARD_BATTLE.speedFast = __SPEED.fast; CARD_BATTLE.tiles = __SPEED.tiles.map(t => t.slice()); CARD_BATTLE.showAll = true; const keepSoak = SOAKED.turnChance; SOAKED.turnChance = 1;
             const one = (set) => { for (const u of followers) { u.stunned = 0; u.slowed = 0; u.soaked = 0; } f.baseMoveSpeed = f.moveSpeed = 0.03; set(f); _cb.turn = { who: 'you', t0: _cbF() }; _cbYourTurn(); const fast = !!f._cbSpeedPt; const beats = [];

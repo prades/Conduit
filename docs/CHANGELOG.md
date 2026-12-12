@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-12
 
-### Build `2026-11-17kf` · branch `claude/friendly-thompson-w581x0` (over main's `kd`) · THE 2D BATTLE'S TEXT AND HEALTH BARS IN THE CARD BATTLES
+### Build `2026-11-17kf` · branch `claude/friendly-thompson-w581x0` (over main's `ke`) · THE 2D BATTLE'S TEXT AND HEALTH BARS IN THE CARD BATTLES
 - **The ask** (the owner, 2026-12-12, of a picture of the 2D game's fight): "I want this in the players game", "It's the text and health bars" ("Text").
 - **The card battles now draw the 2D battle's look** (`CARD-BATTLES.md` §2.93; `js/cardbattle.js`, `js/battleview.js`):
   - Each enemy's health is a bar lying on the floor in front of it, with `LV` and its level and its element's tag (in place of the floating callout).
@@ -13,6 +13,15 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
   - The old look stays behind `CARD_BATTLE.look = "callout"` (the agent's, a way back).
 - **Not changed:** the 2D game's own look (it now draws through the same shared functions), the combo flash, a kill's +N XP; no rule.
 - **Checked:** `tests/cardbattle.js` (a new check for the floor bar; the callout check run behind its switch), `battlelook`, `statuslooks`, `cardfan`, `techsecond`, `dialogue`; pictures of the test chamber's battle. **Not checked:** an iPad.
+
+### Build `2026-11-17ke` · branch `claude/zen-cerf-3m8mq5` (over main's `kd`) · TEAM POSITIONS: A, B AND C IN EACH FORMATION, PICKED IN THE COMMAND CENTER
+- **The ask** (the owner, 2026-12-12): "the play style right under that needs to be the team position. And you can select A, B, or C for that follower within your formations"; then, asked what A, B and C are: "You choose which position he is in the formation a b or c."
+- **Each formation has three spots, A, B and C** (`js/battleformations.js`): each a hex of its grid, lettered on the Cards sheet's FORMATIONS tab. A new grid starts A at the front in the middle and B and C one column back, top and bottom (the agent's, provisional).
+- **The Command Center** (`js/commandcenter.js` `_ccDrawTeamPos`): **TEAM POSITION · (the formation in use)** at the top of a squad member's settings column, PLAY STYLE under it. A, B, C or NONE. A pick puts it on that spot; one there trades places, or moves to a free spot when the picker had none. Only in the game with card battles and decks, where formations are.
+- **The FORMATIONS tab:** dragging works as before. A follower dropped on an empty hex carries its letter there (or takes a free one). Two that swap hexes swap letters. Each row in the list says its letter.
+- **Saves:** the spots are saved with the decks (`formations.spots`, added; older code ignores it). A run saved before them takes its letters from where its followers stand, front to back.
+- **Not changed:** where a battle starts each follower (the hex it stands on, as before); the robots' side (they have no formations).
+- **Verified:** `tests/cardbattle.js` (new: picks, trades, a free spot, NONE, drags carrying letters, save and read back, old and odd records, one out of the squad), `tests/formationgrid.js` (new: the lettered hexes and the Command Center's picker in a real browser). 25 suites touching formations or the Command Center passing. Not played on an iPad.
 
 ### Build `2026-11-17kd` · branch `claude/zen-cerf-3m8mq5` (over main's `kc`) · THE COMMAND CENTER'S CREATURE IN VIEW: EVERY STAT ON ITS CARD, ITS INFO ON ITS NAME, NO ATTACK TO PICK, NO RE-ROLL
 - **The ask** (the owner, 2026-12-12): "whenever you go into the command center, a few things need to change here. You can no longer select the attack, and all the stats need to be consolidated into the middle section. No longer on the right side. The subclass needs to be only depicted on the icon roster image, and the reroll needs to go away. The info can go in the box that says electroskink or the follower's name [...], and the play style right under that needs to be the team position. And you can select A, B, or C for that follower within your formations." Asked: INFO "Tap the name"; PLAY STYLE "Keep, move lower"; what A, B and C are, not answered.
