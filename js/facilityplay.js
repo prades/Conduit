@@ -562,8 +562,8 @@ function facilityPlayStart() {
     if (saved && typeof facilitySaveApply === "function") { try { facilitySaveApply(saved); } catch (e) { console.error("the saved game could not be put back", e); } }   // (the pack, class, cases, relays, tutorial and place it was left in)
     if (chamber && typeof testChamberStart === "function") testChamberStart(F);   // the test chamber: the tutorial over, the player and the squad in the room, every energy card in stock (js/testchamber.js)
     if (lab && typeof fluxLabStart === "function") fluxLabStart(F);   // the test room: the tutorial over, the player and the squad in the room (js/fluxlab.js)
-    if (typeof hexFloorStart === "function") hexFloorStart(F);
-    if (typeof circuitPlace === "function") circuitPlace(F);   // THE CIRCUIT's robots on the hexagon floor (js/circuit.js; nothing without ?hexfloor)   // the hexagon ground floor while it is built (?hexfloor): you start in its Main Hallway (hexFloorStart, below)
+    if (typeof hexFloorStart === "function") hexFloorStart(F);   // THE HEXAGON GROUND FLOOR: the old opening retired, the power on, where you start (below)
+    if (typeof circuitPlace === "function") circuitPlace(F);   // THE CIRCUIT's robots on the hexagon floor (js/circuit.js; nothing with ?hexfloor=off)
     if (ctut && typeof circuitTutorialStart === "function") circuitTutorialStart(F, saved);   // THE CIRCUIT'S TUTORIAL: you by the Crystal in its hall, its opening (or the beat a game was saved at)
     if (away) attractStart(F);                       // the background: the camera, and the searchers that come now and again (js/attract.js)   (the arena's creatures came here, till 2026-12-11)
     if (chamber && typeof showcaseStart === "function") showcaseStart(F);   // the catalog's stage (?testchamber&showcase, js/showcase.js): nothing of the facility's in the way
@@ -907,12 +907,20 @@ function initFacilityPlay() {
 }
 try { initFacilityPlay(); } catch (e) { /* no page (the test sandbox) */ }
 
-// THE HEXAGON GROUND FLOOR, WHILE IT IS BUILT (docs/FACILITY.md, "The hexagon ground floor"): with ?hexfloor in the address its rooms are in the map (js/facilitymap.js HEX_FLOOR_ON) and the game starts you
-//   in the middle of its Main Hallway, with the tutorial passed, as the sewer dungeon's start does. Stage 1: walls and floor only; its stairs go down to the Experiment Lab and up to the Observation Deck.
+// THE HEXAGON GROUND FLOOR (docs/FACILITY.md, "The hexagon ground floor"): every address's since the switch (2026-12-12; js/config.js enginePlan, js/facilitymap.js HEX_FLOOR_ON; ?hexfloor=off the
+// old floor). Each start on it (docs/HEXAGON-SWITCH-PLAN.md, the owner's decisions of 2026-12-11 and 2026-12-12):
+//   THE OLD OPENING IS RETIRED ("Retire it"): no blackout, the old tutorial counted as passed (it never runs: its steps, the relays' repair, the junction's), and no class picker (a new game has
+//     no class: "No class yet"; a saved game keeps the class it had: "Keep everything"). The Circuit's tutorial is the opening (js/circuittutorial.js).
+//   THE FLOOR IS POWERED FROM THE START: every relay online, quietly; the MAIN POWER JUNCTION is decoration for now (no station: js/facilitygrow.js hexFloorApply).
+//   WHERE YOU START: a loaded game where it was saved, when that spot is floor (js/facilitysave.js puts you there and says so, _fp.loadedAt); otherwise the middle of the Main Hallway. (Until the
+//     switch every load landed in the Main Hallway.) The test chamber and the Flux test room keep their own starts.
 function hexFloorStart(F) {
     if (typeof HEX_FLOOR_ON === "undefined" || !HEX_FLOOR_ON || !_fp || !F || !F.byId || !(F.byId.get("lab_hallway") && F.byId.get("lab_hallway").raw && F.byId.get("lab_hallway").raw.hex_floor) || typeof partyRoomCells !== "function") return false;
     if (typeof facilityBlackoutSet === "function") facilityBlackoutSet(false);
-    const S = _fp.tut && _fp.tut.script; if (S && typeof TUT_STEPS !== "undefined") { S.step = TUT_STEPS.length; S.doneAt = Math.max(1, typeof frame !== "undefined" ? frame : 1); }
+    const S = _fp.tut && _fp.tut.script; if (S && typeof TUT_STEPS !== "undefined") { S.step = TUT_STEPS.length; S.doneAt = S.doneAt || Math.max(1, typeof frame !== "undefined" ? frame : 1); }
+    if (typeof classPickerOpen !== "undefined" && typeof classPickerMode !== "undefined" && classPickerMode !== "switch") classPickerOpen = false;   // (a save left with the old picker open: no class until The Underground's holders)
+    if (_fp.relays && typeof facilityJunctionRepair === "function" && !(typeof junctionRepaired === "function" && junctionRepaired())) facilityJunctionRepair(true);
+    if (_fp.loadedAt || (typeof testChamberOn === "function" && testChamberOn()) || (typeof fluxLabOn === "function" && fluxLabOn())) return true;   // (a loaded game where it was saved; a test room in its room)
     const cs = partyRoomCells("lab_hallway"), s = hexFloorHallSpot(); if (!cs.length || !s) return false;
     player.x = player.targetX = player.visualX = s[0]; player.y = player.targetY = player.visualY = s[1]; player.fpPath = null;
     followers.forEach((f, i) => { const c = cs.find(q => Math.hypot(q[0] - s[0] - 1 - i, q[1] - s[1]) < 0.6) || s; f.x = c[0]; f.y = c[1]; f.returningToCrystal = false; f._fpPath = null; f._fpGoalAt = null; f._fpStuck = 0; });
