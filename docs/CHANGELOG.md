@@ -14,6 +14,17 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **Kept as they were** (they test shared rules, their set-ups laid out on the old floor, re-pointing not cheap): the suites `HEXAGON-SWITCH-PLAN.md` §(e) lists as run with `?hexfloor=off` (`facility`, `facilityplay`, `view3d`, `cardbattle`, `ownblock`, `techsecond` and the rest), and the real pages of `cards`, `equipnow`, `packs`, `cardmarket`, `deckfit`, `cardart` (`OPEN-QUESTIONS.md`, "The capsule").
 - **Fail loud** (`tests/failloud.js`, the pattern `tests/levels.js` set): the 95 suites that began `process.on('unhandledRejection', () => {})` now print a FAIL and exit non-zero on an unhandled rejection or an uncaught error, catch their main block's throw, and exit non-zero when anything failed.
 - **New checks:** `tests/engineplan.js` THE CAPSULE (the rule's answers over the web, off it and for `?attract`; the send-on and the held start; the capsule's front door).
+
+### Build `2026-11-17kf` · branch `claude/friendly-thompson-w581x0` (over main's `ke`) · THE 2D BATTLE'S TEXT AND HEALTH BARS IN THE CARD BATTLES
+- **The ask** (the owner, 2026-12-12, of a picture of the 2D game's fight): "I want this in the players game", "It's the text and health bars" ("Text").
+- **The card battles now draw the 2D battle's look** (`CARD-BATTLES.md` §2.93; `js/cardbattle.js`, `js/battleview.js`):
+  - Each enemy's health is a bar lying on the floor in front of it, with `LV` and its level and its element's tag (in place of the floating callout).
+  - A hit's number is in its damage type's face, knocked off the creature, then glides into the bar and lies flat as the bar is cut.
+  - WEAK! and STUNNED are written on the floor; a status (ROOTED...) is in the pixel face.
+  - The old look stays behind `CARD_BATTLE.look = "callout"` (the agent's, a way back).
+- **Not changed:** the 2D game's own look (it now draws through the same shared functions), the combo flash, a kill's +N XP; no rule.
+- **Checked:** `tests/cardbattle.js` (a new check for the floor bar; the callout check run behind its switch), `battlelook`, `statuslooks`, `cardfan`, `techsecond`, `dialogue`; pictures of the test chamber's battle. **Not checked:** an iPad.
+
 ### Build `2026-11-17ke` · branch `claude/zen-cerf-3m8mq5` (over main's `kd`) · TEAM POSITIONS: A, B AND C IN EACH FORMATION, PICKED IN THE COMMAND CENTER
 - **The ask** (the owner, 2026-12-12): "the play style right under that needs to be the team position. And you can select A, B, or C for that follower within your formations"; then, asked what A, B and C are: "You choose which position he is in the formation a b or c."
 - **Each formation has three spots, A, B and C** (`js/battleformations.js`): each a hex of its grid, lettered on the Cards sheet's FORMATIONS tab. A new grid starts A at the front in the middle and B and C one column back, top and bottom (the agent's, provisional).

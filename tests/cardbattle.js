@@ -603,19 +603,34 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(r.n > 0, 'no start square to try'); same(r.better, 0, 'RECKLESS in your squad went into a bigger crowd than BALANCED (' + r.n + ' starts)'); same(r.never, true, 'RECKLESS stood next to fewer enemies than BALANCED');
     });
 
-    check('each enemy\'s health, a callout (the owner, 2026-11-18): a raised bar floating up and to the side of it, a line from a dot on the creature to it, its health from the left, its numbers', () => {
+    check('each enemy\'s health, a callout (the owner, 2026-11-18): a raised bar floating up and to the side of it, a line from a dot on the creature to it, its health from the left, its numbers (CARD_BATTLE.look "callout" since build 2026-11-17kf, the way back)', () => {
         const r = J(`(function(){ const ops = []; let path = [], fs = null; const saved = ctx;
             const fake = { save(){}, restore(){}, beginPath(){ path = []; }, closePath(){}, moveTo(x, y){ path.push(['m', x, y]); }, lineTo(x, y){ path.push(['l', x, y]); }, arc(x, y){ path.push(['a', x, y]); },
                 fill(){ ops.push({ op: 'fill', style: this.fillStyle, path: path.slice() }); }, stroke(){ ops.push({ op: 'stroke', path: path.slice() }); }, createLinearGradient(){ return { addColorStop(){}, grad: true }; },
                 strokeText(){}, fillText(s){ ops.push({ op: 'text', s }); } };
-            ctx = fake; const V = { screenNow: (x, y, h) => [x * 40, y * 30 - h], top: () => 20 };
-            try { _cbGroundBar(V, { x: 25, y: 10, health: 30, maxHealth: 60 }); } finally { ctx = saved; }
+            ctx = fake; const V = { screenNow: (x, y, h) => [x * 40, y * 30 - h], top: () => 20 }, look0 = CARD_BATTLE.look; CARD_BATTLE.look = 'callout';   /* (the look before build 2026-11-17kf, kept as a way back) */
+            try { _cbGroundBar(V, { x: 25, y: 10, health: 30, maxHealth: 60 }); } finally { ctx = saved; CARD_BATTLE.look = look0; }
             const cx = 25 * 40, cy = 10 * 30 - 20 * 0.55, fills = ops.filter(o => o.op === 'fill' && o.path.length === 4), face = fills[1], hp = fills.find(o => o.style && o.style.grad);
             const lineFrom = ops.find(o => o.op === 'stroke' && o.path.length === 3);
             return { lineStarts: lineFrom && Math.hypot(lineFrom.path[0][1] - cx, lineFrom.path[0][2] - cy) < 1e-6, above: face && Math.max(...face.path.map(q => q[2])) < cy - 20,
                 aside: face && (Math.min(...face.path.map(q => q[1])) > cx || Math.max(...face.path.map(q => q[1])) < cx), half: hp && +((hp.path[1][1] - hp.path[0][1]) / (face.path[1][1] - face.path[0][1])).toFixed(2), text: (ops.find(o => o.op === 'text') || {}).s }; })()`);
         same(r.lineStarts, true, 'the line starts on the creature'); same(r.above, true, 'the bar above it'); same(r.aside, true, 'to its side'); same(r.half, 0.5, 'half its health, half the bar'); same(r.text, '30/60', 'its numbers');
         same(/if \(V\) _cbGroundBar\(V, a\);/.test(rd('js/cardbattle.js')), true, 'drawn with each enemy\'s corners');
+    });
+    check('THE 2D BATTLE\'S BAR ON THE FLOOR (build 2026-11-17kf; the owner, 2026-12-12, of a picture of the 2D game\'s fight: "I want this in the players game", "It\'s the text and health bars"): each enemy\'s health a bar lying on the floor in front of it, its health from the left, its level and its element\'s tag at its left end', () => {
+        const r = J(`(function(){ const rects = [], texts = [], mats = []; const saved = ctx; let M = [1, 0, 0, 1, 0, 0];
+            const fake = { save(){}, restore(){}, setTransform(a, b, c, d, e, f){ M = [a, b, c, d, e, f]; mats.push(M); }, translate(){}, fillRect(x, y, w, h){ rects.push({ style: this.fillStyle, x, y, w, h, M }); }, strokeRect(){}, strokeText(){},
+                fillText(s, x, y){ texts.push({ s, M }); }, measureText(s){ return { width: String(s).length * 7 }; }, drawImage(){} };
+            ctx = fake; const V = { screenNow: (x, y, h) => [x * 40 - y * 40, (x + y) * 20 - (h || 0)], top: () => 20 };   /* (a 2:1 floor, as the 2D's, seen from the camera) */
+            const a = { x: 25, y: 10, health: 30, maxHealth: 60, level: 7, element: 'fire' };
+            try { _cbGroundBar(V, a); } finally { ctx = saved; }
+            const bar = rects.filter(q => q.style === '#e8443a'), back = rects.find(q => String(q.style).indexOf('rgba(5,7,14') === 0), feet = V.screenNow(a.x, a.y, 0);
+            return { look: CARD_BATTLE.look, half: bar.length && back ? +(bar[0].w / (back.w - 4)).toFixed(2) : null, lv: texts.map(t => t.s), ahead: mats.length ? mats[mats.length - 1][5] > feet[1] : null,
+                flat: mats.length ? +(mats[mats.length - 1][1] / mats[mats.length - 1][0]).toFixed(2) : null }; })()`);
+        same(r.look, 'floor', 'the players\' look'); same(r.half, 0.5, 'half its health, half the bar'); same(r.lv.join(), 'LV7', 'its level at the bar\'s end'); same(r.ahead, true, 'on the floor in front of it (nearer the camera)');
+        same(r.flat, -0.5, 'lying on the floor, running up and to the right as the 2D\'s');
+        same(/function _cbGroundBar\(V, a\) \{\n    if \(CARD_BATTLE\.look !== "callout"\) \{ _cbFloorBar\(V, a\); return; \}/.test(rd('js/cardbattle.js')), true, 'the floor bar in the callout\'s place');
+        same(/battleFloorBar\(a, f, 0, \(\) =>/.test(rd('js/battleview.js')), true, 'the 2D\'s own bar drawn by the same hand (js/battleview.js battleFloorBar)');
     });
 
     group('ROUND EVERYONE, NEVER THROUGH (the owner, 2026-11-18: "Whenever creatures have to pass through other creatures for their attack, the game freezes up. Make sure that they avoid interactions with their teammates")');
@@ -1049,7 +1064,9 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             const drawn = [], sizes = {}, saved = ctx, V0 = VIEW3D.view, S0 = VIEW3D.showing; let err = '';
             const fake = { save(){}, restore(){}, setTransform(){}, strokeText(){}, fillText(s){ drawn.push(String(s)); sizes[String(s)] = parseInt((this.font.match(/(\\d+)px/) || [0, 0])[1], 10); }, beginPath(){}, moveTo(){}, lineTo(){}, closePath(){}, fill(){}, stroke(){}, arc(){}, createLinearGradient(){ return { addColorStop(){} }; } };
             VIEW3D.view = { screenNow: (x, y, h) => [x * 40, y * 30 - (h || 0)], top: () => 20 }; VIEW3D.showing = true; ctx = fake;
-            try { for (let i = 0; i < 12; i++) cardBattleNumbers(); } catch (e) { err = String(e && e.message || e); } finally { ctx = saved; VIEW3D.view = V0; VIEW3D.showing = S0; }
+            Object.assign(fake, { translate(){}, scale(){}, transform(){}, drawImage(){}, measureText(s){ return { width: String(s).length * 7 }; }, fillRect(){}, strokeRect(){}, rotate(){} });
+            const bvText = _bvText; _bvText = (s, font) => { drawn.push(String(s)); sizes[String(s)] = parseInt((String(font).match(/(\\d+)px/) || [0, 0])[1], 10); };   /* (the 2D battle's faces: build 2026-11-17kf) */
+            try { for (let i = 0; i < 12; i++) cardBattleNumbers(); } catch (e) { err = String(e && e.message || e); } finally { ctx = saved; VIEW3D.view = V0; VIEW3D.showing = S0; _bvText = bvText; }
             return { err, num: drawn.indexOf('7') >= 0, word: drawn.indexOf('MISS') >= 0, big: drawn.indexOf('+40 XP') >= 0, bigger: sizes['+40 XP'] >= sizes['MISS'] && sizes['MISS'] > 11 }; })()`);
         same(r.err, '', 'it threw'); same(r.num, true, 'the hit\'s number'); same(r.word, true, 'the word'); same(r.big, true, 'the kill\'s experience'); same(r.bigger, true, 'large: MISS drawn larger than its written 11 points, and a kill\'s experience no smaller than it (build 2026-11-17cx: MISS is large too; before, the experience was to be more than twice a word)');
     });

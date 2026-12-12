@@ -248,3 +248,4 @@ The drafts (2026-11-11) were made in the real game in a test browser. The look w
 - The same day, four choices from options: real-time with a JRPG look; the view when a creature engages; a face per damage type and one for statuses; new attack frames per form.
 - Then the first drafts. The owner added objects becoming invisible in the battle phase, and chose from options: only those that hide a fighter, still counting, with a faint outline. The zoom was approved as drafted.
 - Decision record: `DECISION-LOG.md`, "The battle look".
+- 2026-12-12 (build `2026-11-17kf`): the owner, of a picture of this look: "I want this in the players game", "It's the text and health bars". The card battles in the 3D view now draw its floor bar (with the level and the element's tag), its number faces and its floor words, through the same functions (`js/battleview.js` `battleFloorBar`, `battleFloorText`): `CARD-BATTLES.md` §2.93.

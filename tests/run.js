@@ -139,6 +139,7 @@ const SUITES = [
     ['one card face (docs/CARD-READABILITY.md step 1; the owner, 2026-12-07: "Start it"): every card drawn from one model, the type band, the cost gem, the name, who, the target, the effect in three lines, the foot; ten sample cards measured in a real browser at 225 x 315', 'cardface.js'],
     ['formations as a grid on the Cards sheet (the owner, 2026-12-05: "move the tiles around in a grid"): a follower dragged onto a hex is placed there, onto a taken one the two swap, off the grid it comes off; a tap then a tap still places', 'formationgrid.js'],
     ['the species\' looks (the following update\'s Part 2): each species\' texture as approved on its cards and as a third layer on its followers, the seventeen emblems where the mockups put them, the enemy card\'s race emblem and its WEAK / RESISTS row from COMBAT.md §7.3', 'speciesart.js'],
+    ['the battle look: the battle view when a creature engages (1.25x, the edges blurred on HIGH, darkened on LOW), taps through the zoom, the floor first and written on (lit tiles, a creature\'s bar with its level and element, WEAK! and STUNNED), no names, RESIST off like nothing, objects in front of a fighter as ghosts; the faces; the real page', 'battlelook.js'],
     ['facility play',            'facilityplay.js'],
     ['facility map',             'facility.js'],
     ['attract screen (website background)', 'attract.js'],

@@ -46,6 +46,11 @@ const CARD_BATTLE = {
     raise: 0.75,                // lined up: the camera's aim moved to put the fight above the cards (1: by half the band), a little less so the far side clears the panels at the top    // lined up: the line takes at most this much of the screen's width; the camera never further out than this
     killText: { size: 30, life: 110 },   // a kill's +N XP rising from where the creature fell: its size (screen points) and how long it lasts (frames)
     hpBar: { w: 84, h: 11, depth: 5, slant: 6, out: 34, up: 50, run: 10, font: 13 },
+    /* THE 2D BATTLE'S WORDS AND BARS (build 2026-11-17kf; the owner, 2026-12-12, of a picture of the 2D game's fight: "I want this in the players game", "It's the text and health bars"): "floor", each
+       enemy's health a bar lying on the floor in front of it with its level, the numbers and words in the 2D battle's faces (_cbFloorBar, cardBattleNumbers); "callout", the look before (§2.50, §2.51),
+       kept as a way back (the agent's). ahead: tiles from the creature to its bar's middle, towards the camera; word: tiles to where WEAK! and STUNNED are written; size: the numbers and words against
+       the 2D's at the same scale of floor (the agent's, provisional). */
+    look: "floor", floorLook: { ahead: 0.62, word: 1.15, size: 1 },
     num: { pop: 32, glide: 28, rise: 34, chip: 26, foe: 30, mine: 26, word: 1.7, miss: 30, edge: 5 },   /* (foe, mine: a hit's number on an enemy and on one of yours, screen points, 20 and 17 till build 2026-11-17cx; word: how much larger a word, a status or WEAK!, is than it was written; miss: MISS's own size; edge: the dark line round them. The owner, 2026-11-23: "need to make these numbers or words bigger". The agent's sizes, provisional) */   // frames: a hit's number popping at the creature, flying into its bar, rising off one of yours; the piece lost flashing   // screen points: an enemy's health callout (the bar's width, height, underside, slant; how far out and up from the creature; the line's run under it; its numbers)
     byClass: true,              // the charge and the cooldown by class (the owner, 2026-11-18); off, every attack at once and every second attack cooling (the tests of other things turn it off)
     tileCard: 56,
@@ -1056,6 +1061,7 @@ function _cbShown(a) {
     return { v: S.v, chip: S.chipT > 0 ? S.chipFrom : 0 };
 }
 function _cbGroundBar(V, a) {
+    if (CARD_BATTLE.look !== "callout") { _cbFloorBar(V, a); return; }   // (the 2D battle's bar on the floor: build 2026-11-17kf)
     const G = _cbBarGeom(V, a); if (!G) return;
     const { B, k, p, side, w, h, d, sk, ex, ey, x0, y0 } = G, mx = a.maxHealth || 1, sh = _cbShown(a), k1 = Math.max(0, Math.min(1, sh.v / mx)), kc = Math.max(k1, Math.min(1, sh.chip / mx));
     const face = (x, y, ww, hh) => { ctx.beginPath(); ctx.moveTo(x + sk, y); ctx.lineTo(x + ww + sk, y); ctx.lineTo(x + ww, y + hh); ctx.lineTo(x, y + hh); ctx.closePath(); };
@@ -1076,6 +1082,78 @@ function _cbGroundBar(V, a) {
     const tx = side > 0 ? x0 + sk : x0 + w + sk, ty = y0 - 2 * k, txt = Math.max(0, Math.round(sh.v)) + "/" + Math.round(a.maxHealth || 0);
     ctx.lineWidth = 3 * k; ctx.strokeStyle = "rgba(5,8,16,0.9)"; ctx.strokeText(txt, tx, ty); ctx.fillStyle = "#fff"; ctx.fillText(txt, tx, ty);
     ctx.restore();
+}
+// ── THE 2D BATTLE'S WORDS AND BARS ON THE 3D FLOOR (build 2026-11-17kf; CARD_BATTLE.look "floor") ──
+// The floor's own frame at (x, y) where the 3D view draws it: the 2D's floor writing (js/battleview.js: local x running up and to the right on the screen, along the floor; local y across it, towards the
+// camera; a unit 1/60 of a tile) answered by the camera. P: the point on the screen; ju, jv: the screen's step for one unit of local x, of local y; dn: the floor's direction (a tile long) that runs down
+// the screen, towards the camera; s: the floor's scale against the 2D's (a tile 67 px along its side there). Null where the camera cannot say.
+function _cbFloor(V, x, y) {
+    const L = cardBattleLift(x, y), P = V.screenNow(x, y, L), X = V.screenNow(x + 1, y, L), Y = V.screenNow(x, y + 1, L);
+    if (!P || !X || !Y || !Number.isFinite(P[0] + P[1] + X[0] + X[1] + Y[0] + Y[1])) return null;
+    const a = X[0] - P[0], b = X[1] - P[1], c = Y[0] - P[0], d = Y[1] - P[1], det = a * d - b * c; if (Math.abs(det) < 1e-6) return null;
+    const dir = (sx, sy) => { const wx = (d * sx - c * sy) / det, wy = (a * sy - b * sx) / det, n = Math.hypot(wx, wy) || 1; return [wx / n, wy / n]; };   // the floor's way whose picture runs along (sx, sy)
+    const J = w => [a * w[0] + c * w[1], b * w[0] + d * w[1]], u = dir(1, -0.5), ju = J(u); let jv = J([-u[1], u[0]]);
+    if (ju[0] * jv[1] - ju[1] * jv[0] < 0) jv = [-jv[0], -jv[1]];   // (across it the way that does not mirror it)
+    const W = typeof TILE_W !== "undefined" ? TILE_W : 60, H = typeof TILE_H !== "undefined" ? TILE_H : 30;
+    return { P, ju: [ju[0] / W, ju[1] / W], jv: [jv[0] / W, jv[1] / W], dn: dir(0, 1), s: Math.hypot(ju[0], ju[1]) / Math.hypot(W, H) };
+}
+function _cbOnFloor(F, at, fn) { ctx.save(); ctx.setTransform(F.ju[0], F.ju[1], F.jv[0], F.jv[1], at[0], at[1]); try { fn(); } finally { ctx.restore(); } }
+// a point `ahead` tiles in front of (x, y), towards the camera, and the floor's frame there
+function _cbAhead(V, x, y, ahead) { const F0 = _cbFloor(V, x, y); if (!F0) return null; const F = _cbFloor(V, x + F0.dn[0] * ahead, y + F0.dn[1] * ahead); return F; }
+// AN ENEMY'S HEALTH, ON THE FLOOR IN FRONT OF IT (the 2D battle's, js/battleview.js battleFloorBar): what its numbers have brought it to as they land (_cbShown), the piece just lost pale; a number
+// landing shakes it a little
+function _cbFloorBar(V, a) {
+    const F = _cbAhead(V, a.x, a.y, CARD_BATTLE.floorLook.ahead); if (!F || typeof battleFloorBar !== "function") return;
+    const mx = a.maxHealth || 1, sh = _cbShown(a), f = Math.max(0, Math.min(1, sh.v / mx)), chip = Math.max(f, Math.min(1, sh.chip / mx)), S = _cbHp.get(a), j = S && S.hitAt ? _cbF() - S.hitAt : 1e9, K = typeof BATTLE_VIEW !== "undefined" ? BATTLE_VIEW.num.shake : 6;
+    _cbOnFloor(F, F.P, () => { if (j >= 0 && j < K) ctx.translate(Math.sin(j * 2.6) * 1.2 * (1 - j / K), 0); ctx.globalAlpha = 0.95; battleFloorBar(a, f, chip, null); });
+}
+// where an enemy's bar will be cut once a number of `val` lands: on the screen, and the floor's frame there
+function _cbCut(V, u, val) {
+    const F = _cbAhead(V, u.x, u.y, CARD_BATTLE.floorLook.ahead); if (!F) return null;
+    const S = _cbHp.get(u), L = BATTLE_VIEW.bar.len, cut = Math.max(0, Math.min(1, ((S ? S.want : u.health) - val) / (u.maxHealth || 1))), lx = -L / 2 + L * cut;
+    return { F, at: [F.P[0] + F.ju[0] * lx, F.P[1] + F.ju[1] * lx] };
+}
+// A HIT'S NUMBER, the 2D battle's way (js/battleview.js _bvNumPart): in its damage type's face (BV_FACES), knocked off the way the blow went; on an enemy it then goes back into its bar to where it is cut,
+// fitting itself to the floor as it comes, lies there flat and goes (the bar is cut as it lands: _cbNumLand); on one of yours, "−N", it just goes. `base`: where it starts on the screen.
+function _cbNumFloor(V, t, n, base, f0) {
+    const N = BATTLE_VIEW.num, u = n.unit, age = f0 - n.t0, h = typeof _bvDraw !== "undefined" ? _bvDraw.hits.get(t) : null, kind = h && h.kind ? h.kind : "status", d = h && h.dir ? h.dir : [0.8, -0.6];
+    const F0 = _cbFloor(V, u.x, u.y), s = (F0 ? F0.s : 1) * CARD_BATTLE.floorLook.size, end = n.foe ? N.glide + N.gone : N.knock + N.fade;
+    if (age >= end) { if (n.foe && !n.landed) _cbNumLand(n); return; }
+    const K0 = [base[0] + d[0] * N.push * s, base[1] + d[1] * N.push * s - 8 * s];
+    let x, y, fit = 0, sc = 1, alpha = 1, M = null;
+    if (age < N.knock) { const e = 1 - Math.pow(1 - age / N.knock, 3); x = base[0] + (K0[0] - base[0]) * e; y = base[1] + (K0[1] - base[1]) * e; sc = 0.7 + 0.3 * e; }   // knocked off
+    else if (!n.foe) { x = K0[0]; y = K0[1]; alpha = Math.max(0, 1 - (age - N.knock) / N.fade); }   // one of yours: it just goes
+    else {
+        const C = _cbCut(V, u, n.val); if (!C) { if (!n.landed) _cbNumLand(n); return; }
+        const W = Math.hypot(C.F.ju[0], C.F.ju[1]) / 1.118 || 1; M = [C.F.ju[0] / W, C.F.ju[1] / W, C.F.jv[0] / W, C.F.jv[1] / W];   // (the floor's frame, at the 2D's size: to lie in it)
+        if (age < N.glide) { const q = (age - N.knock) / (N.glide - N.knock), e = q < 0.5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2; x = K0[0] + (C.at[0] - K0[0]) * e; y = K0[1] + (C.at[1] - K0[1]) * e; fit = Math.max(0, (q - 0.5) / 0.5); sc = 1 - 0.15 * fit; }   // back to its bar, fitting in
+        else { x = C.at[0]; y = C.at[1]; fit = 1; sc = 0.85; alpha = Math.max(0, 1 - (age - N.glide) / N.gone); if (!n.landed) _cbNumLand(n); }   // lying flat in the cut, then gone
+    }
+    const px = Math.round((t.size || 13) * N.scale), text = (n.foe ? "" : "\u2212") + Math.round(n.val);
+    ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.scale(sc * s, sc * s);
+    if (M && fit > 0) ctx.transform(1 - fit + fit * M[0], fit * M[1], fit * M[2], 1 - fit + fit * M[3], 0, 0);
+    _bvText(text, battleFace(kind, px), t.color || (n.foe ? "#fff1c8" : "#ff6a5a"), px, "center"); ctx.restore();
+}
+// THE OTHER WORDS (ROOTED, a status, MISS), the 2D battle's way (js/battleview.js battleDrawWords): in the status face, a little larger, swelling as it comes, kept apart (the newest moves up a line until
+// it is clear). WEAK! and STUNNED are written on the floor in front of the one hit instead, shaking; RESIST floats off small and pale, like nothing.
+function _cbWordsFloor(V, list, k) {
+    const items = [], placed = [];
+    for (const w of list) {
+        const t = w.t, age = (t._cbAge = (t._cbAge || 0) + 1), F = _cbFloor(V, t.x, t.y), s = (F ? F.s : 1) * CARD_BATTLE.floorLook.size;
+        if (/WEAK/.test(t.text) || t.text === "STUNNED") {
+            const G = _cbAhead(V, t.x, t.y, CARD_BATTLE.floorLook.word); if (!G) continue;
+            _cbOnFloor(G, G.P, () => battleFloorText(/WEAK/.test(t.text) ? "WEAK!" : "STUNNED", /WEAK/.test(t.text) ? "#ff4d3a" : "#ffe14d", age < 30 ? 3 : 1.4, Math.min(1, t.life / 25))); continue;
+        }
+        if (/RESIST/i.test(t.text)) { ctx.save(); ctx.globalAlpha = Math.max(0, 1 - age / 26) * 0.85; ctx.font = "bold " + Math.round(11 * s) + "px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineWidth = 2.5 * s;
+            ctx.strokeStyle = "rgba(5,6,12,0.8)"; const x = w.x + age * 0.7 * s, y = w.y - age * 1.6 * s; ctx.strokeText("resist", x, y); ctx.fillStyle = "#aab6c8"; ctx.fillText("resist", x, y); ctx.restore(); continue; }
+        const miss = t.text === "MISS", pop = age < 8 ? 1 + 0.45 * (1 - age / 8) : 1, px = Math.round((miss ? CARD_BATTLE.num.miss * k / Math.max(0.01, s) : (t.size || 13) * BATTLE_VIEW.num.word) * pop * s);
+        ctx.font = battleFace("status", px); items.push({ t, x: w.x, y: w.y - age * 0.3 * k, px, w: ((ctx.measureText ? ctx.measureText(String(t.text)) : null) || {}).width || String(t.text).length * px * 0.6, age, miss });
+    }
+    items.sort((a, b) => b.age - a.age);   // (the oldest keeps its place)
+    for (const it of items) {
+        for (let j = 0; j < 6; j++) { if (!placed.some(q => Math.abs(q.x - it.x) < (q.w + it.w) / 2 + 4 && Math.abs(q.y - it.y) < (q.px + it.px) / 2 * 0.95)) break; it.y -= Math.round(it.px * 0.9); }
+        placed.push(it); ctx.save(); ctx.globalAlpha = Math.min(1, it.t.life / 30); ctx.translate(it.x, it.y); _bvText(String(it.t.text), battleFace("status", it.px), it.miss ? "#ffffff" : it.t.color || "#ffffff", it.px, "center"); ctx.restore();
+    }
 }
 // THE NUMBERS (the owner, 2026-11-18: "bring back all of the numbers that have the animation after they hit and then they affect the health bar"): in a battle the game's own words and numbers wait
 // (the 2D's reckoning is not the battle's camera: js/drops.js); here they are drawn where the 3D view draws the fight. A hit's number pops at the creature (rising, swelling then settling: `pop`
@@ -1109,6 +1187,7 @@ function cardBattleNumbers() {
     const r = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null, k = r && r.width ? canvas.width / r.width : 1;
     for (const t of _cbNums.keys()) if (floatingTexts.indexOf(t) < 0) { const n = _cbNums.get(t); if (n.foe && !n.landed) _cbNumLand(n); _cbNums.delete(t); }
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round";
+    const floor = !!V && CARD_BATTLE.look !== "callout" && typeof _bvText === "function" && typeof BATTLE_VIEW !== "undefined", words = [];
     for (const t of floatingTexts) {
         if (t._waiting) continue;
         const n = _cbNums.get(t);
@@ -1116,6 +1195,7 @@ function cardBattleNumbers() {
         if (!V) continue;
         const u = n ? n.unit : null, top = u && typeof V.top === "function" ? V.top(u) : 22, ux = u ? u.x : t.x, uy = u ? u.y : t.y, base = V.screenNow(ux, uy, cardBattleLift(ux, uy) + top * 0.8);
         if (!Number.isFinite(base[0]) || !Number.isFinite(base[1])) continue;
+        if (floor && !t._cbBig) { if (n) _cbNumFloor(V, t, n, base, f0); else words.push({ t, x: base[0], y: base[1] }); continue; }   // (the 2D battle's words and numbers: build 2026-11-17kf)
         if (!n) {   // a word: it rises from where it was said and fades
             const age = (t._cbAge = (t._cbAge || 0) + 1); ctx.globalAlpha = Math.min(1, t.life / 30);
             if (t._cbBig) { const sw = age < 8 ? 0.5 + age * 0.09 : age < 14 ? 1.22 - (age - 8) * 0.037 : 1, by = base[1] - (t._combo ? 86 : 20) * k - age * 0.45 * k - (t._comboRow || 0) * t.size * 1.9 * k; _cbText(t.text, base[0], by, t.size * k * sw, t.color, k); if (t.sub) _cbText(t.sub, base[0], by + t.size * 1.0 * k * sw, t.size * 0.6 * k * sw, "#ffffff", k); continue; }   // (A COMBO's word, over its creature's bar: under it, which status met what: js/combat.js statusComboSay)   /* (a kill's experience: large, swelling as it comes out of the fallen one) */
@@ -1133,10 +1213,11 @@ function cardBattleNumbers() {
         if (e >= 1) { if (!n.landed) _cbNumLand(n); continue; }
         ctx.globalAlpha = 1 - e * 0.3; _cbText(Math.round(n.val), px + (tx - px) * ee, py + (ty - py) * ee - Math.sin(e * Math.PI) * 26 * k, size * (1 - 0.45 * ee), col, k);
     }
+    if (words.length) { ctx.textAlign = "center"; ctx.textBaseline = "middle"; _cbWordsFloor(V, words, k); }
     ctx.restore(); return true;
 }
 function _cbNumLand(n) {   // a number arrives: its creature's bar is cut by it, the piece lost flashing pale
-    n.landed = true; const S = _cbHp.get(n.unit); if (!S) return;
+    n.landed = true; const S = _cbHp.get(n.unit); if (!S) return; S.hitAt = _cbF();
     S.chipFrom = Math.max(S.chipFrom && S.chipT > 0 ? S.chipFrom : 0, S.v); S.chipT = CARD_BATTLE.num.chip; S.want = Math.max(Math.max(0, n.unit.health), S.want - n.val);
 }
 function _cbText(txt, x, y, size, col, k) { ctx.font = "italic 900 " + Math.round(size) + "px system-ui, sans-serif"; ctx.lineWidth = CARD_BATTLE.num.edge * k; ctx.strokeStyle = "rgba(5,8,16,0.9)"; ctx.strokeText(String(txt), x, y); ctx.fillStyle = col; ctx.fillText(String(txt), x, y); }
