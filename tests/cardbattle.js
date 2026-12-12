@@ -47,27 +47,33 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
 
     group('A BATTLE STARTS');
-    check('a near creature chosen: the battle is on where you stand, with the creatures round it (3.5 tiles, at most 4); you are not moved', () => {
+    check('a near creature chosen: the battle is on at once, with the creatures round it (3.5 tiles, at most 4), cut away to THE BATTLE STAGE (2026-12-12; tests/battlestage.js), and you are back where you stood after it', () => {
         const r = J(`(function(){ __fresh(3); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const x0 = player.x, y0 = player.y;
             const a = __ant(player.x + 2.5, player.y), b = __ant(a.x + 1, a.y + 1), c = __ant(a.x - 1, a.y + 1.5), d = __ant(a.x + 2, a.y - 1), e = __ant(a.x + 1, a.y - 1.6), far = __ant(a.x + 9, a.y);
-            const chose = cardBattleChoose(a); const foes = cardBattleFoes(); return { chose, phase: cardBattlePhase(), n: foes.length, hasA: foes.indexOf(a) >= 0, hasFar: foes.indexOf(far) >= 0, moved: Math.hypot(player.x - x0, player.y - y0) }; })()`);
-        same(r.chose, true, 'chose'); same(r.phase, 'on', 'phase'); same(r.n, 4, 'at most four in it'); same(r.hasA, true, 'the one chosen'); same(r.hasFar, false, 'one far off'); same(r.moved, 0, 'you were moved');
+            const chose = cardBattleChoose(a); const foes = cardBattleFoes(), o = { chose, phase: cardBattlePhase(), n: foes.length, hasA: foes.indexOf(a) >= 0, hasFar: foes.indexOf(far) >= 0, stage: facilityRoomIdAt(player.x, player.y) };
+            cardBattleRun(); o.back = +Math.hypot(player.x - x0, player.y - y0).toFixed(3); for (const q of [a, b, c, d, e, far]) { q.dead = true; } actors = actors.filter(q => !q.dead); __ticks(CARD_BATTLE.easeOut + 2); return o; })()`);
+        same(r.chose, true, 'chose'); same(r.phase, 'on', 'phase'); same(r.n, 4, 'at most four in it'); same(r.hasA, true, 'the one chosen'); same(r.hasFar, false, 'one far off'); same(r.stage, 'battle_stage', 'cut away to the stage'); same(r.back, 0, 'back where you stood');
     });
-    check('a far creature chosen (§2.27): you walk towards it, then the black, then you and your squad land in front of it (in its room, in its sight), then the battle is on and the camera eases in', () => {
-        const r = J(`(function(){ __fresh(3); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const a = __ant(player.x + 10, player.y - 1.5), x0 = player.x, y0 = player.y;   /* (10 tiles off: 7.5 on the old floor, where the line laid out round the middle put you more than 3 tiles on; 2026-12-12) */
+    check('ON THE STAGE a far creature chosen is not walked to: the battle is on at once on the stage, everyone on a hex of its field, and the camera eases in (THE BATTLE STAGE, 2026-12-12: "Quick flash cut"; §2.27\'s walk and black are the map\'s)', () => {
+        const r = J(`(function(){ __fresh(3); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const a = __ant(player.x + 10, player.y - 1.5), o = { chose: cardBattleChoose(a), p0: cardBattlePhase(), room: facilityRoomIdAt(player.x, player.y), walking: !!(player.fpPath && player.fpPath.length) };
+            const H = cardHexRoom(); o.onField = [..._cb.slots].every(([u, q]) => Math.hypot(u.x - q.x, u.y - q.y) < 1e-6 && H.keys.has(cardHexKey(q.x, q.y))); __ticks(CARD_BATTLE.easeIn + 2); const cam = cardBattleCam(); o.k = cam ? +cam.k.toFixed(2) : 0; cardBattleReset(); return o; })()`);
+        same(r.chose, true, 'chose'); same(r.p0, 'on', 'on at once'); same(r.room, 'battle_stage', 'on the stage'); same(r.walking, false, 'not walking'); same(r.onField, true, 'everyone on a hex of the field'); same(r.k, 1, 'the camera in');
+    });
+    check('(THE MAP\'S, where the stage cannot be used: the old floor) a far creature chosen (§2.27): you walk towards it, then the black, then you and your squad land in front of it (in its room, in its sight), then the battle is on and the camera eases in', () => {
+        const r = J(`(function(){ BATTLE_STAGE.on = false; try { __fresh(3); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const a = __ant(player.x + 10, player.y - 1.5), x0 = player.x, y0 = player.y;   /* (10 tiles off: 7.5 on the old floor, where the line laid out round the middle put you more than 3 tiles on; 2026-12-12) */
             const o = { chose: cardBattleChoose(a), p0: cardBattlePhase(), walking: !!(player.fpPath && player.fpPath.length) };
             __ticks(CARD_BATTLE.walk); o.p1 = cardBattlePhase(); __ticks(CARD_BATTLE.blackIn); o.p2 = cardBattlePhase(); o.black = cardBattleBlack();
             o.dist = Math.hypot(player.x - a.x, player.y - a.y); o.sees = facilitySeesFrom(player.x, player.y, a.x, a.y); o.room = facilityRoomAt(player.x, player.y, _fp.F).id === facilityRoomAt(a.x, a.y, _fp.F).id;
             o.squad = partyMembers().map(f => +Math.hypot(f.x - player.x, f.y - player.y).toFixed(1)); o.moved = Math.hypot(player.x - x0, player.y - y0) > 3; o.onSquares = _cb.slots.size > 0 && [..._cb.slots].every(([x, s]) => Math.hypot(x.x - s.x, x.y - s.y) < 1e-6 && facilityRoomAt(s.x, s.y, _fp.F).id === facilityRoomAt(a.x, a.y, _fp.F).id);
             __ticks(CARD_BATTLE.blackHold + 1); o.p3 = cardBattlePhase(); __ticks(CARD_BATTLE.easeIn + 2); const cam = cardBattleCam(); o.k = cam ? +cam.k.toFixed(2) : 0; o.zoom = cam && cam.zoom; o.pitch = cam && cam.pitch > Math.PI / 4;
-            return o; })()`);
+            cardBattleReset(); return o; } finally { BATTLE_STAGE.on = true; } })()`);
         same(r.chose, true, 'chose'); same(r.p0, 'walk', 'first'); same(r.walking, true, 'you are not walking towards it'); same(r.p1, 'black', 'after the walk'); same(r.p2, 'black', 'in the black'); ok(r.black > 0.9, 'the black: ' + r.black);
         same(r.moved, true, 'not moved'); same(r.room, true, 'in its room'); same(r.onSquares, true, 'everyone on its square in its room, in the same black (the line-up, §2.31)');
         same(r.p3, 'on', 'then'); same(r.k, 1, 'the camera in'); ok(r.zoom > 1, 'nearer'); same(r.pitch, true, 'nearly top down (over 45°; the owner, 2026-11-17: the tiles nearly square)');
     });
-    check('a creature hitting you or your squad starts one where you stand (§2.5)', () => {
-        const r = J(`(function(){ __fresh(3); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const a = __ant(player.x + 1.5, player.y); const x0 = player.x; applyDamage(followers[0], 1, a); return { phase: cardBattlePhase(), has: cardBattleFoes().indexOf(a) >= 0, moved: player.x !== x0 }; })()`);
-        same(r.phase, 'on', 'phase'); same(r.has, true, 'the one that struck'); same(r.moved, false, 'moved');
+    check('a creature hitting you or your squad starts one at once (§2.5), cut away to THE BATTLE STAGE (2026-12-12)', () => {
+        const r = J(`(function(){ __fresh(3); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const a = __ant(player.x + 1.5, player.y); const x0 = player.x; applyDamage(followers[0], 1, a); const o = { phase: cardBattlePhase(), has: cardBattleFoes().indexOf(a) >= 0, room: facilityRoomIdAt(player.x, player.y) }; cardBattleReset(); o.back = player.x === x0; return o; })()`);
+        same(r.phase, 'on', 'phase'); same(r.has, true, 'the one that struck'); same(r.room, 'battle_stage', 'on the stage'); same(r.back, true, 'back where you stood');
     });
 
     group('IN A BATTLE');
@@ -92,13 +98,19 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.ran, true, 'ran'); same(r.p, 'end', 'phase'); same(r.after, 'end', 'its last blow started one again');
         same(r.off, 'off', 'phase, after the camera is out'); same(r.cam, null, 'the camera');
     });
-    check('one far from you all the same is let go: out of the battle, and the camera no longer takes it in; the last one let go ends the battle and the camera comes back', () => {
+    check('ON THE STAGE none is let go: an enemy put far from you stays in the battle (THE BATTLE STAGE, 2026-12-12: nothing is ever "away" there)', () => {
         const r = J(`(function(){ __fresh(2); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const a = __ant(player.x + 2, player.y), b = __ant(player.x + 2.5, player.y + 1); cardBattleChoose(a);
+            for (let i = 0; i < 200 && !(cardBattleTurnInfo() && cardBattleTurnInfo().who === 'you'); i++) { frame++; cardBattleTick(); }
+            a.x = player.x + CARD_BATTLE.leave + 2; player.x -= CARD_BATTLE.leave + 2; __ticks(10); const o = { n: cardBattleFoes().length, phase: cardBattlePhase() }; cardBattleReset(); return o; })()`);
+        same(r.n, 2, 'both still in it'); same(r.phase, 'on', 'the battle on');
+    });
+    check('(THE MAP\'S, where the stage cannot be used: the old floor) one far from you all the same is let go: out of the battle, and the camera no longer takes it in; the last one let go ends the battle and the camera comes back', () => {
+        const r = J(`(function(){ BATTLE_STAGE.on = false; try { __fresh(2); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const a = __ant(player.x + 2, player.y), b = __ant(player.x + 2.5, player.y + 1); cardBattleChoose(a);
             for (let i = 0; i < 200 && !(cardBattleTurnInfo() && cardBattleTurnInfo().who === 'you'); i++) { frame++; cardBattleTick(); }   /* (the turns begun, lined up) */
             const o = { both: cardBattleFoes().length }; a.x = player.x + CARD_BATTLE.leave + 2; __ticks(10);
             o.left = cardBattleFoes().indexOf(a) < 0; o.still = cardBattlePhase();
             b.x = player.x - CARD_BATTLE.leave - 2; b.y = player.y; __ticks(10); o.end = cardBattlePhase(); __ticks(CARD_BATTLE.easeOut + 5); o.cam = cardBattleCam(); o.off = cardBattlePhase();
-            return o; })()`);
+            return o; } finally { BATTLE_STAGE.on = true; } })()`);
         same(r.both, 2, 'both in it'); same(r.left, true, 'the far one let go'); same(r.still, 'on', 'the battle with the other');
         same(r.end, 'end', 'the last one let go'); same(r.cam, null, 'the camera'); same(r.off, 'off', 'then');
     });
@@ -318,8 +330,8 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(/Math\.sin\(a\); DIR\.set\(Math\.cos\(elv\) \* ca/.test(v), true, 'the camera\'s direction still set after the battle\'s turn (a comment once swallowed it)');
     });
 
-    check('a battle by a doorway is fought in one room (the owner, 2026-11-17): you and your squad in the next room are brought, in a black, onto squares in the enemies\' room, and you see them', () => {
-        const r = J(`(function(){ __fresh(2); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true;
+    check('(THE MAP\'S, where the stage cannot be used: the old floor; on the hexagon floor every battle is on THE BATTLE STAGE, tests/battlestage.js) a battle by a doorway is fought in one room (the owner, 2026-11-17): you and your squad in the next room are brought, in a black, onto squares in the enemies\' room, and you see them', () => {
+        const r = J(`(function(){ BATTLE_STAGE.on = false; try { __fresh(2); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true;
             let door = null; for (const o of _fp.F.openings || []) if (o && o.rooms && o.rooms.length === 2 && o.a && o.b && partyRoomCells(o.rooms[0]).length > 30 && partyRoomCells(o.rooms[1]).length > 30) { door = o; break; }
             if (!door) return { none: true };
             const mx = (door.a[0] + door.b[0]) / 2, my = (door.a[1] + door.b[1]) / 2, near = (room, k) => { let b = null, bd = Infinity; for (const c of partyRoomCells(room)) { const d = Math.hypot(c[0] - mx, c[1] - my); if (d < bd && d > k) { bd = d; b = c; } } return b; };
@@ -328,7 +340,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             const o = { split: facilityRoomIdAt(player.x, player.y) !== facilityRoomIdAt(a.x, a.y), chose: cardBattleChoose(a) };
             let black = false; for (let i = 0; i < 200 && !(cardBattleTurnInfo() && cardBattleTurnInfo().who === 'you'); i++) { frame++; cardBattleTick(); if (cardBattlePhase() === 'black') black = true; }
             const room = facilityRoomIdAt(a.x, a.y); o.black = black; o.who = cardBattleTurnInfo() && cardBattleTurnInfo().who;
-            o.allIn = [player].concat(followers).every(x => facilityRoomIdAt(x.x, x.y) === room); o.squares = [..._cb.slots.values()].every(s => facilityRoomIdAt(s.x, s.y) === room); o.seen = facilityShowsActor(a); return o; })()`);
+            o.allIn = [player].concat(followers).every(x => facilityRoomIdAt(x.x, x.y) === room); o.squares = [..._cb.slots.values()].every(s => facilityRoomIdAt(s.x, s.y) === room); o.seen = facilityShowsActor(a); cardBattleReset(); return o; } finally { BATTLE_STAGE.on = true; } })()`);
         same(!!r.none, false, 'no doorway to try'); same(r.split, true, 'the setup: you and it in two rooms'); same(r.chose, true, 'chose');
         same(r.black, true, 'the black'); same(r.who, 'you', 'then your turn'); same(r.squares, true, 'every square in its room'); same(r.allIn, true, 'all of yours in its room'); same(r.seen, true, 'it is seen');
     });
@@ -388,8 +400,8 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
 
     group('OVER LOW OBJECTS (§2.38; the owner: "ranged attacks can go over objects if, you know, they don\'t exceed a certain height"; "Card battles only")');
-    check('in a battle\'s room a shot passes over a low object that gives cover (a crate, a barrel, a desk); a tall one still stops it; out of the battle, or fired from another room, the cover rule as ever', () => {
-        const r = J(`(function(){ __fresh(1); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const F = _fp.F;
+    check('(THE MAP\'S, where the stage cannot be used: the old floor; THE BATTLE STAGE\'s field has no cover, "Clear field only") in a battle\'s room a shot passes over a low object that gives cover (a crate, a barrel, a desk); a tall one still stops it; out of the battle, or fired from another room, the cover rule as ever', () => {
+        const r = J(`(function(){ BATTLE_STAGE.on = false; try { __fresh(1); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const F = _fp.F;
             const across = so => { if (so.open || so.shape === 'circle' || !so.bb) return null; const cx = (so.bb[0] + so.bb[2]) / 2, cy = (so.bb[1] + so.bb[3]) / 2, w = so.bb[2] - so.bb[0] + 2.8, h = so.bb[3] - so.bb[1] + 2.8;
                 for (const [dx, dy] of [[w / 2, 0], [0, h / 2]]) { const p = [cx - dx, cy - dy], q = [cx + dx, cy + dy], rm = facilityRoomIdAt(p[0], p[1]);
                     if (rm && rm === facilityRoomIdAt(q[0], q[1]) && facilityWalkable(p[0], p[1], F) && facilityWalkable(q[0], q[1], F) && partyRoomCells(rm).length > 20 && facilityShotStop(p[0], p[1], q[0], q[1], p[0], p[1], F)) return { p, q, room: rm, kind: so.kind }; } return null; };
@@ -398,7 +410,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             const stop = (s, o) => !!facilityShotStop(s.p[0], s.p[1], s.q[0], s.q[1], o[0], o[1], F), other = partyRoomCells(L.room === partyCrystalRoom() ? 'arena' : partyCrystalRoom())[0];
             const o = { low: L.kind, tall: H.kind, before: stop(L, L.p) };
             const c = __cell(L.room, 0.4); player.x = player.targetX = player.visualX = c[0]; player.y = player.targetY = player.visualY = c[1]; const a = __ant(c[0] + 2, c[1]); cardBattleChoose(a); for (let i = 0; i < 200 && !(cardBattleTurnInfo() && cardBattleTurnInfo().who === 'you'); i++) __ticks(1);   /* (your squad brought in, in a black: then the turns) */
-            o.room = _cb.lay && _cb.lay.room === L.room; o.inBattle = stop(L, L.p); o.fromOther = stop(L, other); o.tallIn = stop(H, L.p); cardBattleReset(); o.after = stop(L, L.p); return o; })()`);
+            o.room = _cb.lay && _cb.lay.room === L.room; o.inBattle = stop(L, L.p); o.fromOther = stop(L, other); o.tallIn = stop(H, L.p); cardBattleReset(); o.after = stop(L, L.p); return o; } finally { BATTLE_STAGE.on = true; } })()`);
         same(JSON.stringify(r.none || null), 'null', 'no low cover object or tall one with floor round it to try (found: ' + JSON.stringify(r.none) + ')');
         same(JSON.stringify([r.before, r.room, r.inBattle, r.fromOther, r.tallIn, r.after]), '[true,true,false,true,true,true]', 'a ' + r.low + ' stops it before; the battle in its room; over it in the battle; fired from another room; a ' + r.tall + ' in the battle; after it');
     });
@@ -430,13 +442,13 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
     check('a Mage hits from its square, near or as far as its basic reaches (3 tiles, the owner, 2026-12-11), when it sees the enemy: from next to it (no backing off) and from three tiles (no walking in), and is on its square after; from six tiles it walks in', () => {
         const r = J(`(function(){ const one = far => { __fresh(1); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const f = followers[0]; f.role = 'sniper'; f.health = f.maxHealth = 1e5; const a = __ant(player.x + 2, player.y); a.health = a.maxHealth = 9999; cardBattleChoose(a); __ticks(1);
-                if (far) { const s = _cbSq(a), taken = new Set([..._cb.slots.values()].map(q => q.x + ',' + q.y)), c = cardHexRoom().cells.filter(c => !taken.has(c[0] + ',' + c[1]) && Math.abs(Math.hypot(c[0] - s[0], c[1] - s[1]) - (far === 6 ? 6 : 2.9)) < (far === 6 ? 0.6 : 0.15) && facilitySeesFrom(c[0], c[1], s[0], s[1]))[0]; if (!c) return null; _cb.slots.set(f, { x: c[0], y: c[1] }); f.x = c[0]; f.y = c[1]; }
+                if (far) { const s = _cbSq(a), taken = new Set([..._cb.slots.values()].map(q => q.x + ',' + q.y)), c = far === 6 ? cardHexRoom().cells.filter(c => !taken.has(c[0] + ',' + c[1]) && Math.hypot(c[0] - s[0], c[1] - s[1]) >= 4.4 && facilitySeesFrom(c[0], c[1], s[0], s[1])).sort((p, q) => Math.hypot(q[0] - s[0], q[1] - s[1]) - Math.hypot(p[0] - s[0], p[1] - s[1]))[0] : cardHexRoom().cells.filter(c => !taken.has(c[0] + ',' + c[1]) && Math.abs(Math.hypot(c[0] - s[0], c[1] - s[1]) - 2.9) < 0.15 && facilitySeesFrom(c[0], c[1], s[0], s[1]))[0]; if (!c) return null;   /* (THE BATTLE STAGE, 2026-12-12: its field is nine hexes across, so "six tiles" is the farthest hex from the enemy, over 4.4: past its reach all the same) */ _cb.slots.set(f, { x: c[0], y: c[1] }); f.x = c[0]; f.y = c[1]; }
                 else __nextTo(f, a);
                 const s = _cb.slots.get(f), d = Math.hypot(s.x - _cbSq(a)[0], s.y - _cbSq(a)[1]), h0 = a.health, played = cardBattlePlay(f, 'basic', null, a), walk = cardBattleTurnInfo().walk; let left = 0;
                 for (let i = 0; i < 900 && cardBattleTurnInfo() && cardBattleTurnInfo().who === 'act'; i++) { __live(1); left = Math.max(left, Math.hypot(f.x - s.x, f.y - s.y)); }
                 return { d: +d.toFixed(2), played, walk, left: +left.toFixed(2), hurt: h0 - a.health > 0, back: +Math.hypot(f.x - s.x, f.y - s.y).toFixed(2) }; };
             return { near: one(false), far: one(3), six: one(6) }; })()`);
-        ok(r.six && r.six.walk > 0 && !r.six.hurt, 'from six tiles it walks in and does not hit this turn: ' + JSON.stringify(r.six));
+        ok(r.six && r.six.walk > 0 && !r.six.hurt, 'from past its reach (the field\'s farthest hex, over 4.4 tiles) it walks in and does not hit this turn: ' + JSON.stringify(r.six));
         for (const k of ['near', 'far']) { const o = r[k]; ok(o, 'no square six tiles off in sight to try'); same(JSON.stringify([o.played, o.walk, o.hurt]), '[true,0,true]', k + ' (' + o.d + ' tiles): played, no walk, the enemy hurt'); ok(o.left < 0.3 && o.back < 0.3, k + ': it moved off its square (' + o.left + ', ' + o.back + ')'); }
     });
     check('one that cannot see the enemy from its square (a wall or a tall object in the way) walks to the nearest square it can, the fewest steps', () => {
@@ -1367,7 +1379,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     check('fewer rounds than the burst: it fires what it has; with none left SHOOT is not ready (NO AMMO on its foot) and a drop of it plays nothing, though the cube still has its turn, for SMASH (§2.69); an enemy that falls ends the burst and the rounds not fired are kept', () => {
         const r = J(`(function(){ const o = {}, keep = Math.random; try { Math.random = () => 0.99; let g = __gs(2); __gsUp(g.f); const s0 = playerShotsFired; const r0 = _cb.round; cardBattlePlay(player, 'shoot', null, g.a); __gsBurst(); o.few = [playerShotsFired - s0, playerAmmo, cardBattleTurnInfo().who === 'foe' || _cb.round > r0].join();
                 __toYou(); o.next = [_cbYouTurn(), __gsUp(g.f), cardBattleCards(player)[0].ready, /NO AMMO</.test(_cbCardHTML(cardBattleCards(player)[0])), cardBattlePlay(player, 'shoot', null, g.a), _cb.say && _cb.say.text, cardBattleCards(player)[1].ready].join(); __gsOff();
-                g = __gs(20, 3); const b = __ant(player.x + 2, player.y + 1); b.health = b.maxHealth = 9999; _cb.foes.push(b); __gsUp(g.f); const s1 = playerShotsFired; cardBattlePlay(player, 'shoot', null, g.a); __gsBurst(); o.kill = [g.a.dead || g.a.health <= 0, playerShotsFired - s1 < 5, playerAmmo === 20 - (playerShotsFired - s1), b.health].join(); __gsOff();
+                g = __gs(20, 3); const ux = g.a.x - player.x, uy = g.a.y - player.y, ud = Math.hypot(ux, uy) || 1, b = __ant(player.x - uy / ud * 2.5, player.y + ux / ud * 2.5); b.health = b.maxHealth = 9999; _cb.foes.push(b);   /* (off the line of fire: on THE BATTLE STAGE, 2026-12-12, the spot two tiles on and one over from you was in it) */ __gsUp(g.f); const s1 = playerShotsFired; cardBattlePlay(player, 'shoot', null, g.a); __gsBurst(); o.kill = [g.a.dead || g.a.health <= 0, playerShotsFired - s1 < 5, playerAmmo === 20 - (playerShotsFired - s1), b.health].join(); __gsOff();
             } finally { Math.random = keep; } return o; })()`);
         same(r.few, '2,0,true', 'two rounds left (fired, left, the enemies\' turn after)'); same(r.next, 'true,true,false,true,false,YOU · NO AMMO,true', 'the next round with none (its turn, up after its follower, SHOOT ready, NO AMMO on its foot, SHOOT played, what the banner says, SMASH ready)'); same(r.kill, 'true,true,true,9999', 'an enemy that falls (down, the burst cut short, only the rounds fired spent, the other enemy unhurt)');
     });
@@ -1926,8 +1938,8 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         globalThis.__toPick = () => { for (let i = 0; i < 6000 && cardBattleActive() && !(cardBattleTurnInfo() && (cardBattleTurnInfo().who === 'pick' || (cardBattleTurnInfo().who === 'you' && _cb.round > 1))); i++) __live(1); };`);
     check('off (the default): no ticks, no strip, the turn as before; on: a follower whose walk ends nearer an enemy earns 1 tick, one whose walk ends no nearer none; the strip under the banner reads the level and the pips', () => {
         const r = J(`(function(){ const o = {}; { const { f, a } = __deal(2); o.off = CARD_BATTLE.instinct; __stand(f, a, 3); const nb = cardHexNb(f.x, f.y).sort((p, q) => Math.hypot(p[0] - a.x, p[1] - a.y) - Math.hypot(q[0] - a.x, q[1] - a.y))[0]; __walkTo(f, nb); const I = cardBattleInstinct(); o.offTicks = I.ticks; o.offOn = I.on; cardBattleScreen(); o.offStrip = (document.querySelector('#cbScreen .cb-inst') || {}).textContent || ''; }
-            const { f, a } = __inst(2); const g = followers[1]; __stand(f, a, 3); __stand(g, a, 2); g.x += 0; const taken = [..._cb.slots.values()].map(q => cardHexKey(q.x, q.y)); const near = cardHexNb(f.x, f.y).filter(c => taken.indexOf(cardHexKey(c[0], c[1])) < 0).sort((p, q) => Math.hypot(p[0] - a.x, p[1] - a.y) - Math.hypot(q[0] - a.x, q[1] - a.y)); o.walked = __walkTo(f, near[0]); o.why = (_cb.say || {}).text; o.near = JSON.stringify([f.x, f.y, near[0], a.x, a.y, _cbReachable(f) ? _cbReachable(f).ends.length : -1]); o.one = cardBattleInstinct().ticks;
-            const far = cardHexNb(g.x, g.y).filter(c => !(Math.abs(c[0] - f.x) < 0.1 && Math.abs(c[1] - f.y) < 0.1)).sort((p, q) => Math.hypot(q[0] - a.x, q[1] - a.y) - Math.hypot(p[0] - a.x, p[1] - a.y)); o.away = __walkTo(g, far[0]); o.still = cardBattleInstinct().ticks; cardBattleScreen(); o.strip = (document.querySelector('#cbScreen .cb-inst') || {}).textContent || ''; o.level = cardBattleInstinct().level; return o; })()`);
+            const { f, a } = __inst(2); const g = followers[1]; __stand(f, a, 3); __stand(g, a, 2); g.x += 0; const taken = [..._cb.slots.values()].map(q => cardHexKey(q.x, q.y)); const near = cardHexNb(f.x, f.y).filter(c => taken.indexOf(cardHexKey(c[0], c[1])) < 0 && cardHexRoom().keys.has(cardHexKey(c[0], c[1]))).sort((p, q) => Math.hypot(p[0] - a.x, p[1] - a.y) - Math.hypot(q[0] - a.x, q[1] - a.y)); o.walked = __walkTo(f, near[0]); o.why = (_cb.say || {}).text; o.near = JSON.stringify([f.x, f.y, near[0], a.x, a.y, _cbReachable(f) ? _cbReachable(f).ends.length : -1]); o.one = cardBattleInstinct().ticks;
+            const far = cardHexNb(g.x, g.y).filter(c => !(Math.abs(c[0] - f.x) < 0.1 && Math.abs(c[1] - f.y) < 0.1) && cardHexRoom().keys.has(cardHexKey(c[0], c[1]))).sort((p, q) => Math.hypot(q[0] - a.x, q[1] - a.y) - Math.hypot(p[0] - a.x, p[1] - a.y)); o.away = __walkTo(g, far[0]); o.still = cardBattleInstinct().ticks; cardBattleScreen(); o.strip = (document.querySelector('#cbScreen .cb-inst') || {}).textContent || ''; o.level = cardBattleInstinct().level; return o; })()`);
         same(r.off, false, 'off by default'); same(r.offTicks, 0, 'off: no ticks'); same(r.offOn, false, 'off: not on'); same(r.offStrip, '', 'off: no strip'); same(r.walked, true, 'the walk toward: ' + r.why + ' ' + r.near); same(r.one, 1, 'a tick for moving closer'); same(r.away, true, 'the walk away'); same(r.still, 1, 'none for moving away'); same(r.level, 0, 'no level yet'); /* (the strip's words: a real browser, design/battle/instinct-strip.png; the DOM stub has no text) */
     });
     check('same-element actions: two attacks of one element in your round earn 1 tick, a third 1 more; another element counts on its own; a chance card counts its archetype\'s element (a Brawler\'s fire); the counts start over next round', () => {
@@ -2128,8 +2140,8 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.end, true, 'END TURN'); same(r.fAt, true, 'the first ends where it was sent'); same(r.gAt, true, 'the second on the hex the first left');
     });
     check('a held attack whose target is gone when its turn comes goes to the nearest enemy in reach; none in reach, it is lost; a held MOVE walks where it was dropped; a BLOCK order holds; the turn\'s camera is drawn toward the one acting', () => {
-        const r = J(`(function(){ const o = {}; const { f, a } = __plan(3); const g = followers[1], h = followers[2]; const b = __walker(a.x + 5, a.y); b.health = b.maxHealth = 1e6; b.canAct = false; a.canAct = false; _cb.foes.push(b); _cb.slots.set(b, { x: b.x, y: b.y }); __nextTo(f, a); __nextTo(g, a); __stand(h, a, 3);
-            const near = cardHexNb(_cbSq(h)[0], _cbSq(h)[1])[0]; cardBattlePlay(f, 'basic', null, a, true); cardBattlePlay(g, 'basic', null, a, true); o.walk = cardBattlePlay(h, 'walk', null, { x: near[0], y: near[1], tile: true });
+        const r = J(`(function(){ const o = {}; const { f, a } = __plan(3); const g = followers[1], h = followers[2]; const b = __walker(a.x + 5, a.y); b.health = b.maxHealth = 1e6; b.canAct = false; a.canAct = false; _cb.foes.push(b); _cb.slots.set(b, { x: b.x, y: b.y }); __nextTo(f, a); __nextTo(g, a); { const tk = new Set([..._cb.slots.entries()].filter(e => e[0] !== h).map(e => cardHexKey(e[1].x, e[1].y))), c3 = cardHexRoom().cells.filter(c => !tk.has(cardHexKey(c[0], c[1])) && Math.abs(Math.hypot(c[0] - a.x, c[1] - a.y) - 3) < 0.4 && cardHexNb(c[0], c[1]).some(n => cardHexRoom().keys.has(cardHexKey(n[0], n[1])) && !tk.has(cardHexKey(n[0], n[1]))))[0]; h.x = h.targetX = h.visualX = c3[0]; h.y = h.targetY = h.visualY = c3[1]; _cb.slots.set(h, { x: c3[0], y: c3[1] }); }   /* (three tiles off on a hex of THE BATTLE STAGE's field with a free one beside it, 2026-12-12) */
+            const near = cardHexNb(_cbSq(h)[0], _cbSq(h)[1]).filter(c => cardHexRoom().keys.has(cardHexKey(c[0], c[1])) && ![..._cb.slots.values()].some(q => cardHexKey(q.x, q.y) === cardHexKey(c[0], c[1])))[0]; cardBattlePlay(f, 'basic', null, a, true);   /* (a hex of the field: THE BATTLE STAGE's, 2026-12-12) */ cardBattlePlay(g, 'basic', null, a, true); o.walk = cardBattlePlay(h, 'walk', null, { x: near[0], y: near[1], tile: true });
             o.inReach = _cb.orders.map(x => x.inReach).join(); a.health = 0; a.dead = true;   /* (the target gone before END TURN) */
             o.canHitB = _cbCanHit(f, b, 'basic', null) + ':' + _cbCanHit(g, b, 'basic', null); const bHp = b.health; cardBattleEndTurn(); let camMax = 0; for (let i = 0; i < 3000 && cardBattlePlaying(); i++) { const c = cardBattleCam(); if (c && c.zoom > camMax) camMax = c.zoom; __live(1); }
             o.bHit = b.health < bHp; o.lost = _cb.say ? _cb.say.text : ''; o.hAt = cardHexKey(_cbSq(h)[0], _cbSq(h)[1]) === cardHexKey(near[0], near[1]); o.camIn = camMax > CARD_BATTLE.zoom + 1e-6; o.after = (cardBattlePlaying() ? 'playing' : cardBattleTurnInfo().who === 'foe' ? 'foe' : _cb.round === 2 ? 'foe' : cardBattleTurnInfo().who) + ':' + cardBattleOrders().length;
@@ -2376,7 +2388,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             o.reset = cardBattleResetUnit(g); sync(); o.r1 = [sh(), q(), _cb.acted.has(g), _cbHasBack(g), _cb.en.hand.slice().sort().join() === hand].join('|'); o.say = _cb.say && _cb.say.text;
             cardBattlePlay(g, 'basic', null, a); o.q2 = q(); o.nobody = cardBattleResetUnit(null) + ':' + cardBattleResetUnit(player);
             _cb.playing = true; o.whilePlaying = cardBattleResetUnit(h); _cb.playing = false;
-            cardBattleEndTurn(); o.seq = __playOut().join(' '); __toPick();
+            o.dbg = JSON.stringify({ orders: cardBattleOrders().map(x => [followers.indexOf(x.f), x.kind, x.inReach]), pos: followers.map(u => _cbSq(u).map(v => +v.toFixed(2))), a: _cbSq(a).map(v => +v.toFixed(2)) }); cardBattleEndTurn(); o.seq = __playOut().join(' '); __toPick();
             for (const u of followers) { __nextTo(u, a); u._cbExtra = 0; u._cbSpeedPt = false; __enSet(u, [u.element, u.element, u.element, u.element, u.element]); } _cb.tc.hand = ['heavy_blow', 'double_time', 'block']; const tc0 = _cb.tc.hand.slice().sort().join();
             _cb.popPick = f; sync(); o.b = [];
             o.hb = cardBattlePlay(f, 'chance', 'heavy_blow', a); sync(); o.b.push(sh());   /* (its own order: onward) */
@@ -2392,7 +2404,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.q1, '1 2 0', 'the queue as given');
         same(r.reset, true, 'RESET'); same(r.r1, '1|2 0|false|false|true', 'the first one reset: shown, its order out of the queue, its action point its own, nothing left to take back, the hand as it was'); ok(/RESET/.test(r.say || ''), 'said: ' + r.say);
         same(r.q2, '2 0 1', 'ordered again: the queue\'s last'); same(r.nobody, 'false:false', 'nobody, or the cube: nothing'); same(r.whilePlaying, false, 'not while the orders play out');
-        same(r.seq, '2 0 1', 'END TURN: played in the order given');
+        same(r.seq, '2 0 1', 'END TURN: played in the order given ' + r.dbg);
         same(r.hb, true, 'HEAVY BLOW on an enemy (its basic order with it)'); same(r.dt, true, 'DOUBLE TIME on the Mage');
         same(r.b, '1 1 2 1 2', 'a tactic card\'s order moves on, a card with none does not, a second point waits while another has no order, then is shown; an order to another leaves the one shown');
         same(r.q3, '0 1 2 1', 'the queue');

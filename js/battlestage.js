@@ -18,7 +18,7 @@
 //     plain floor (it is the view's fallback, and a card battle needs the view).
 //   - "AWAY" CANNOT HAPPEN: everyone of the battle is on the field, far from nothing; RUN still works (js/cardbattle.js cardBattleRun).
 //   - AFTER IT you are put back exactly where you stood, your squad round you where each stood, and the enemies (fallen or not) where they stood; then the battle's own end runs as before (the
-//     fallen of your squad back beside you, a robot's forms back into it...). The camera is back on you at once, under the flash.
+//     fallen of your squad back beside you, a robot's forms back into it...). The battle's camera eases back to the game's where you stand, under the flash.
 //   - A SAVE made while on the stage is a save where you stood (battleStageSaveAt, js/facilitysave.js); a battle is not saved mid-fight, as before.
 // THE CROWD (BATTLE-STAGE.md §2: a ring of robots that reacts) waits on the owner's designs ("Empty for now"): nothing is drawn for it.
 // Every number here is the agent's, PROVISIONAL.
@@ -134,14 +134,14 @@ function battleStageEnter() {
     _bs.flash = 1;
     return true;
 }
-// THE CUT BACK (js/cardbattle.js cardBattleEnd, cardBattleReset): everyone where they stood, the robots too (js/circuit.js circuitStageBack), the battle's camera off at once (it would glide back
-// over the gap), the flash. quiet: no flash (a cut that did not happen). True when there was a stage to leave.
+// THE CUT BACK (js/cardbattle.js cardBattleEnd, cardBattleReset): everyone where they stood, the robots too (js/circuit.js circuitStageBack), the battle's camera easing back from where you stand
+// (not gliding over the gap), the flash. quiet: no flash (a cut that did not happen). True when there was a stage to leave.
 function battleStageLeave(quiet) {
     const B = _bs.back; if (!B) return false; _bs.back = null;
     for (const [a, p] of B.units) if (a && Number.isFinite(p[0])) _bsPut(a, p[0], p[1]);
     if (typeof player !== "undefined" && player) { _bsPut(player, B.x, B.y); if (Number.isFinite(B.dirX)) { player.dirX = B.dirX; player.dirY = B.dirY; } player._tapRun = null; }
     if (typeof circuitStageBack === "function") circuitStageBack();
-    if (typeof _cb !== "undefined") _cb.k = 0;
+    if (typeof _cb !== "undefined") { _cb.cx = B.x; _cb.cy = B.y; }   // (the battle's camera eases back where you stand, under the flash: not over the gap)
     if (!quiet) _bs.flash = 1;
     return true;
 }
