@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-12
 
-### Build (unstamped) · branch `claude/start-game-project-HSh7Z` (over `2026-11-17ki`) · THE BATTLE STAGE: EVERY CARD BATTLE CUT AWAY TO A FIELD OF ITS OWN
+### Build `2026-11-17kj` · branch `claude/start-game-project-HSh7Z` (over `2026-11-17ki`) · THE BATTLE STAGE: EVERY CARD BATTLE CUT AWAY TO A FIELD OF ITS OWN
 - **The ask** (the owner, 2026-12-12): every battle on a stage ("Cut away to it", "One size for all", "Edges only, looks"); then "little instance rooms or battlefields that are created within a room that use hex tiles and furnishings from the room it happens in"; "Same size everywhere", "Hexagon, 9 across", "Quick flash cut", "Empty for now", "Clear field only". All of it: `BATTLE-STAGE.md`.
 - **The stage** (`js/battlestage.js`, new; `js/facilitymap.js` `BATTLE_STAGE_MAP`, put in the map by `js/facilitygrow.js` with the hexagon floor; the validator accepts it with no doorway, `js/facility.js`): a room of its own off the map; its field 61 hexes, nine across, the battle's only floor (`js/cardbattle.js` `_cbHexesOf`).
 - **The cut** (`_cbBegin`, `cardBattleEnd`, `cardBattleReset`): every card battle on the hexagon floor (a creature chosen, a hit, a Carrier's challenge, the tutorial's matches, the test chamber) cuts to the stage at once with a flash, everyone on a hex by the battle's own line-up (the line's middle may move a hex on the field, `_cbLayout`); never "away"; RUN as ever; after it you, your squad and the enemies back where you stood, a flash, the camera easing back where you stand. A far enemy is no longer walked to first.
