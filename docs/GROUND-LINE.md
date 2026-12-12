@@ -178,6 +178,17 @@ Asked after ADOBE's look was approved and the other two were left as drafts. Ask
 - The looks: the holes of heaped dirt, the line of churned earth with its hump, the floor heaving open where a follower comes up, the network's six lines. (Offered: looks right; change them.) The owner: **"DUST FEELER: looks right"**.
 - What next. (Offered: DUST FEELER's map ability, an interview then its build; stage 4; Merge; pause.) The owner: **"DUST FEELER's map ability (Recommended)"**.
 
+**DUST FEELER, its map ability "Feels what is hidden" (2026-12-12, by question box, each question and option naming DUST FEELER; told first that the game's only hidden things were the Underground's secret door into the Northwest Wing and the Kinetic Launcher's secret spots, and that nothing buried existed).**
+- What its feelers sense outside battles (pick any). (Offered: secret ways; Circuit robots waiting out of sight; buried things, "new: things buried in the floor that only DUST FEELER finds (like energy cards or packs)".) The owner: **"DUST FEELER: buried things"** (only).
+- How far. (Offered: 6 hexes, "the same as its tunnel's reach. (My number.)"; 3 hexes; the whole room.) The owner: **"DUST FEELER: 6 hexes (Recommended)"**.
+- How it shows. (Offered: feelers point, "DUST FEELER's two feelers swing to point at the hidden thing, and the hex it's on glows softly"; a word pops up; both.) The owner: **"DUST FEELER: feelers point (Recommended)"**.
+- What it costs. (Offered: always on, free, "Whenever DUST FEELER is in your squad, it senses on its own. Nothing to tap, nothing spent"; tap to use; a utility charge.) The owner: **"DUST FEELER: always on, free (Recommended)"**.
+- What is buried. (Offered: energy cards, "Each buried spot DUST FEELER finds holds one or two energy cards"; booster packs; a mix; the hex cache, `CHESTS.md`.) The owner: **"DUST FEELER: energy cards (Recommended)"**.
+- How it is dug up. (Offered: DUST FEELER digs it, "You tap the glowing hex; DUST FEELER burrows over, digs, and the find pops out"; the cube rolling onto it; any follower.) The owner: **"DUST FEELER digs it (Recommended)"**.
+- Where, and how many. (Offered: a few, placed, "A handful of buried spots for DUST FEELER, placed by hand in chosen rooms. I'd show you where before building"; random; one per room.) The owner: **"DUST FEELER: a few, placed (Recommended)"**.
+- Whether it comes back. (Offered: once only, "Each buried thing DUST FEELER digs up is gone for good in that save"; refills daily; refills each visit.) The owner: **"DUST FEELER: once only (Recommended)"**.
+- *The agent's in these:* every option's wording; the 6 hexes; "one or two" energy cards. *Still open:* where the spots are (to be shown to the owner before building, as promised in the option), which element's energy cards each holds, and the dig's look. *Not built.*
+
 ## 4. Non-goals (now)
 - ROCK's and METAL's creatures (next, each by its own interview); LIGHT ("No light yet"); WATER stays got by its code.
 - No change to the element chart.
@@ -462,6 +473,7 @@ Built after DUST FEELER's own short interview (§3.5, "DUST FEELER, before its b
    - ~~**The doorway (the agent's reading):** a follower goes in at an end from the end's hex or a hex touching it, since DUST FEELER stands on its near end.~~ *Approved 2026-12-12: "DUST FEELER: touching is fine" (§3.5).* Still the agent's: the near end stays where it was dug when DUST FEELER moves.
    - ~~**The tunnel charges by class.**~~ *Answered 2026-12-12: "DUST FEELER: open at once" (§3.5); built.*
    - ~~**The looks.**~~ *Approved 2026-12-12: "DUST FEELER: looks right" (§3.5).*
+   - **Its map ability, "Feels what is hidden"** (answered 2026-12-12, §3.5; not built): buried spots that only DUST FEELER finds, within 6 hexes, always on and free; its feelers point and the hex glows; you tap it and DUST FEELER digs it up; each holds energy cards (one or two, the agent's), a few placed by hand, once only per save. *Open:* where the spots are (to show the owner first), which element's cards, the dig's look.
    - **In real time (the agent's readings):** the far end opens beside the nearest enemy; your followers near an end whose enemy is nearer the other end go through by themselves; the network brings a Brawler up beside its enemy and the others 3 tiles off.
    - **BURIED's "next to it" in real time** (within 1.6 tiles), and that it is the whole hit.
    - **The three names** (TUNNEL, BURIED, TUNNEL NETWORK are place-holders) and **the numbers** in §5.6's table.
