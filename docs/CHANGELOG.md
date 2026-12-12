@@ -2,6 +2,22 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
+## 2026-12-12
+
+### Build (unstamped) · branch `claude/start-game-project-HSh7Z` (over `2026-11-17jz`) · THE HEXAGON FLOOR FOR EVERY ADDRESS: THE SWITCH
+- **The ask** (the owner, 2026-12-12, on the website): "I wanted to update to the new hex floor layout. I noticed that you changed the hex floor design, but not the architecture." Then **"Switch now"**, overriding "eggs first" and "robots first" (they come after, on the live game). The checklist and every decision: `HEXAGON-SWITCH-PLAN.md`; `DECISION-LOG.md`.
+- **Every address gets the hexagon floor:** the players' 3D game, `?engine=2d`, the plain address off the web (the tests, a file on disk) and the website's background (`?attract`) (`js/config.js` `enginePlan`'s `hexfloor`, read by `js/facilitymap.js` `HEX_FLOOR_ON`). **`?hexfloor=off`** is the old floor, a way back for testing (*the agent's, provisional*).
+- **The old opening is retired:** no blackout, no old tutorial, no relays' or junction's repair, no class picker; the Circuit's tutorial is the opening. (Its code stays, reached only with `?hexfloor=off`.)
+- **A new game has no class. Old saves keep everything** (followers, cards, class), and **a loaded game starts where it was saved** when that spot is floor, else in the Main Hallway (was: always the Main Hallway).
+- **The floor is powered from the start**; the MAIN POWER JUNCTION is decoration (its prop lit, no station). **The healing bay always works**, no power (`OPEN-QUESTIONS.md`: both its questions answered).
+- **No Side Quest upstairs** until his recruit scene is built.
+- **Names of removed rooms:** the room tag names the floor's areas (the Crystal Chamber, the Server Room, the Card Shop, the Main Hallway, the Lounge, the Experiment Lab...; *the agent's, provisional*); the class rows and two class lines name the Armory and the Experiment Lab; the Mutator's coat is put on in the Experiment Lab's bay (*the agent's, provisional*).
+- **The robots:** the Carriers go live as they are; no battle rule changed; their gaps stay in `FACILITY-CIRCUIT.md` §4 RI.
+- **Code:** `js/config.js`, `js/facilitymap.js`, `js/facilityplay.js` (`hexFloorStart`), `js/facilitysave.js`, `js/facilitygrow.js`, `js/facilitynet.js`, `js/sidequest.js`, `js/classes.js`, `js/playergear.js`, `tools/hexfloor.js` (and `js/hexfloormap.js` made by it); `play.html` and `dist/conduit.js` rebuilt.
+- **Tests:** the whole run with the floor on first failed 59 of 141 suites; each was moved to the new floor or, where it tests the old floor's rooms, relays or old tutorial, run with `?hexfloor=off` with a dated note (the list: `HEXAGON-SWITCH-PLAN.md` §(e)). A suite with no address now gets `?tutorial=skip` (`tests/domstub.js`). New checks: `tests/hexfloor.js` THE SWITCH, `tests/foundation.js` (a new game at the plain address), `tests/engineplan.js` (the rule). `tests/levels.js` fails 11 checks before and after this work (found, not caused: `HEXAGON-SWITCH-PLAN.md` §(e)).
+- **Docs:** `FACILITY.md`, `../AGENTS.md`, `VIEW-3D.md`, `TUTORIAL.md`, `HEXAGON-SWITCH-PLAN.md`, `OPEN-QUESTIONS.md`, `DECISION-LOG.md`; the Bible's numbers (`node tests/bible.js --fix`).
+- **Not verified:** an iPad; a game played by hand.
+
 ## 2026-12-11
 
 ### Build `2026-11-17jz` · branch `claude/start-game-project-HSh7Z` (over main's `jw`, merged with `jx` and `jy`) · THE REMOVAL'S QUESTIONS ANSWERED: NO TURRETS, NO ALARMS, NO SPECIMENS; ROBOTS' FORMS IN THE TEST CHAMBER AND THE MARKET
