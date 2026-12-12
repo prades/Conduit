@@ -4607,3 +4607,4 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 
 ## 2026-12-12 · The Underground's casino and its slot machine owner (branch `claude/sharp-meitner-whvn59`)
 - The owner: a little casino off to the side in one of The Underground's rooms, a roulette table and maybe slot machines on the wall, run by a robot who is a slot machine himself: his reel spins as he talks and lands on a mood when a sentence ends (happy, angry, dollar signs, laughing). Words in `FACILITY-CIRCUIT.md` §0. Open: `OPEN-QUESTIONS.md` §2-casino. Not designed or built.
+- Answered the same day: the roulette table and slot machines are **scenery for now** (games maybe later); the slot machine owner and Side Quest are **business partners**, splitting the take.

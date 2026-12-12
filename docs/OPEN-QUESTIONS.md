@@ -731,9 +731,9 @@ Nothing market-related is open: the eight questions above were all answered. (Wh
 4. **Its look** and what is in it (tanks, grafted parts, beaten followers' pieces GRAFT collects?).
 
 ### 2-casino. The Underground's casino and its slot machine owner (the owner, 2026-12-12; `FACILITY-CIRCUIT.md` §0, The Underground): decided, not designed
-1. **Who he is:** his name; owner, manager or ringleader; how he stands with Side Quest (who runs the fight club for his cut of the bets) and with the High Rollers Club's gang boss upstairs.
+1. **Who he is:** his name; owner, manager or ringleader; how he stands with Side Quest (who runs the fight club for his cut of the bets) and with the High Rollers Club's gang boss upstairs. **Answered 2026-12-12: he and Side Quest are business partners**, splitting the take (fights in the ring, games in the casino).
 2. **Where:** which room of The Underground's sewer map, off to the side.
-3. **What is played:** the roulette table and the slot machines (the owner's "maybe"): games you play, or the room's look? What is bet: chips (the Underground's word for the cards bet), money, something else? What can be won?
+3. **What is played:** the roulette table and the slot machines (the owner's "maybe"): games you play, or the room's look? What is bet: chips (the Underground's word for the cards bet), money, something else? What can be won? **Answered 2026-12-12: scenery for now**, games maybe later. Still open: what the casino is for in play meanwhile (talk, a quest, a shop?).
 4. **His face:** the reel spins as he talks and lands on a mood when a sentence ends (HAPPY, ANGRY, DOLLAR SIGNS, LAUGHING). Is the reel his talking-box portrait, his 3D body's face, or both? Any moods beyond the four?
 5. **His lines:** from the character interview, each with the mood it lands on.
 
