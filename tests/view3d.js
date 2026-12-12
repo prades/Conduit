@@ -945,7 +945,7 @@ if (WTR !== null) {
     });
 }
 
-group('THE GROUND LINE IN 3D (docs/GROUND-LINE.md §5.2, stage 2; the owner, 2026-12-11: "Start building"): DUSTJAW, ADOBE and DUST FEELER, their approved models and their everyday attacks; and, since stage 3, DUSTJAW\'s FROM UNDER and SINKHOLE (§5.4) (the attacks\' looks the agent\'s, provisional)');
+group('THE GROUND LINE IN 3D (docs/GROUND-LINE.md §5.2, stage 2; the owner, 2026-12-11: "Start building"): DUSTJAW, ADOBE and DUST FEELER, their approved models and their everyday attacks; and, since stage 3, DUSTJAW\'s FROM UNDER and SINKHOLE (§5.4) and ADOBE\'s BOULDER and FORT (§5.5) (the attacks\' looks the agent\'s, provisional)');
 // The three ground forms beside a foe in the Crystal Chamber (their own updates stopped); each everyday attack fired by the game's own code (ELEMENT_ATTACKS.ground, the Mages' shot with ADOBE's own landing).
 const GRD = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.attacks; gfxLow = false; _fp.gfxSaved = 'high'; put(13, 19); step(3);
   var mk = function (ev, role, x, y) { spawnFollowerAtCrystal('ground'); var f = followers[followers.length - 1]; f.element = 'ground'; f.role = role; f.evolved = ev; f._moltAt = -9999; f.level = 20; f.testChamber = true; f.energy = ['ground', 'ground', 'ground']; _applyFollowerLevel(f, true);
