@@ -129,6 +129,8 @@ function deckGaugeOpen() {
     if (typeof decksInGame === "function" && decksInGame()) { _cdTab = "decks"; _cdDeckEdit = deckInUseIndex(); }   // (no DECKS tab without the decks: the sheet as it opens)
     return cardsOpen();
 }
+function _fnGaugeTop() { return 10; }   // (at the top, level with the HUD's top row)
+let _fnGaugeBody = false;   // (the page told the gauge is up: game.html's room tag makes room for it)
 let _fnBottom = 0;   // where the panel ends on screen (0: not drawn): on a phone the round button (js/targeting.js) goes under it
 let _fnRect = null;   // the panel on screen, for a tap (facilityNetTap)
 function drawFacilityNetworkHUD() {
@@ -137,7 +139,8 @@ function drawFacilityNetworkHUD() {
     _fnBottom = 0;
     const N = facilityNetState(), S = FP_NET_STATES[N.state], narrow = canvas.width < 600;
     if (typeof HEX_FLOOR_ON !== "undefined" && HEX_FLOOR_ON) {   // THE HEXAGON FLOOR: always powered, so no ROOMS, RELAYS or NETWORK (the owner, 2026-12-12: "Remove it"); the dial is THE DECK's (below)
-        const W = 172, H = 176, zr = narrow ? null : _netZoneRect(), X = zr ? Math.max(8, Math.round(zr.right - W)) : canvas.width - W - 10, Y = zr ? Math.round(zr.bottom - 2) : uiTopSafe();
+        const W = 172, H = 176, X = canvas.width - W - 10, Y = _fnGaugeTop();   // (at the top right, the map and the room tag moved to the left of the screen: the owner, 2026-12-12: "Move it up to the top and move the map and location title box to the left neatly", "Left side of the screen"; game.html body.deckgauge)
+        if (!_fnGaugeBody && document.body) { document.body.classList.add("deckgauge"); _fnGaugeBody = true; }
         _fnBottom = Y + H; _fnRect = { x: X, y: Y, w: W, h: H };
         ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); _fnDeckDial(X + W / 2, Y + 70, W - 20); ctx.restore();
         return;

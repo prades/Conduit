@@ -52290,6 +52290,8 @@ function deckGaugeOpen() {
     }
     return cardsOpen();
 }
+function _fnGaugeTop() { return 10; }
+let _fnGaugeBody = false;
 let _fnBottom = 0;
 let _fnRect = null;
 function drawFacilityNetworkHUD() {
@@ -52300,7 +52302,11 @@ function drawFacilityNetworkHUD() {
     _fnBottom = 0;
     const N = facilityNetState(), S = FP_NET_STATES[N.state], narrow = canvas.width < 600;
     if (typeof HEX_FLOOR_ON !== "undefined" && HEX_FLOOR_ON) {
-        const W = 172, H = 176, zr = narrow ? null : _netZoneRect(), X = zr ? Math.max(8, Math.round(zr.right - W)) : canvas.width - W - 10, Y = zr ? Math.round(zr.bottom - 2) : uiTopSafe();
+        const W = 172, H = 176, X = canvas.width - W - 10, Y = _fnGaugeTop();
+        if (!_fnGaugeBody && document.body) {
+            document.body.classList.add("deckgauge");
+            _fnGaugeBody = true;
+        }
         _fnBottom = Y + H;
         _fnRect = { x: X, y: Y, w: W, h: H };
         ctx.save();
@@ -65540,11 +65546,19 @@ function view3dTop(a) { return VIEW3D.view.top(a); }
 function view3dOwnsFx(o, k) { return VIEW3D.showing && !!o && !!VIEW3D.view && typeof VIEW3D.view.owns === "function" && VIEW3D.view.owns(o, k); }
 const _V3BTN = { r: 17, y0: 80, y: 80, xs: [28, 70, 122, 164], acts: [() => view3dTurnBy(-1), () => view3dTurnBy(1), () => view3dZoomBy(-1), () => view3dZoomBy(1)], shown: false };
 function _v3panelUp() { return (typeof _lastPanelOpen !== "undefined" && _lastPanelOpen) || (typeof infoPanelOpen !== "undefined" && infoPanelOpen) || (typeof settingsPanelOpen !== "undefined" && settingsPanelOpen); }
+function _v3btnTop() { try {
+    if (document.body && document.body.classList.contains("deckgauge")) {
+        const z = document.getElementById("zoneLine"), r = z && z.getBoundingClientRect();
+        if (r && r.height > 0)
+            return Math.round(r.bottom) + 8 + _V3BTN.r;
+    }
+}
+catch (e) { } return _V3BTN.y0; }
 function view3dDrawButtons() {
     _V3BTN.shown = false;
     if (!VIEW3D.showing || _v3panelUp() || (typeof showcaseOn === "function" && showcaseOn()))
         return;
-    const B = typeof _dlgBox !== "undefined" ? _dlgBox : null, R = _V3BTN.r, Y = _V3BTN.y0;
+    const B = typeof _dlgBox !== "undefined" ? _dlgBox : null, R = _V3BTN.r, Y = _v3btnTop();
     _V3BTN.y = B && B.w > 0 && B.x < _V3BTN.xs[_V3BTN.xs.length - 1] + R && B.y < Y + R && B.y + B.h > Y - R ? Math.round(B.y + B.h) + 8 + R : Y;
     _V3BTN.shown = true;
     const { r, y, xs } = _V3BTN, sw = view3dSwinging();
