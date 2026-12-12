@@ -164,7 +164,11 @@ function _cbBegin(foe, far) {
     _cb.foes = _cbGroup(foe); _cb.target = foe; _cb.t = _cbF(); _cb.startHit = false; _cbCentre(); _cbSettle();
     if (typeof circuitCardsBegin === "function") circuitCardsBegin();   // (A CIRCUIT ROBOT'S CARDS: its deck, hand and Instinct, js/circuitcards.js)
     if (typeof battleViewDrop === "function") battleViewDrop();
-    if (far) { _cb.phase = "walk"; if (typeof facilityWalkTo === "function") facilityWalkTo(foe.x, foe.y); }
+    // THE BATTLE STAGE (js/battlestage.js; docs/BATTLE-STAGE.md; the owner, 2026-12-12: "Cut away to it", "Quick flash cut"): on the hexagon floor every battle cuts away to the stage at once, with
+    // everyone on their starting hexes there; a far enemy is not walked to first (the walk and the black, §2.27, are for a battle laid out on the map: the old floor's). Where the stage cannot be
+    // used, as before.
+    const staged = typeof battleStageEnter === "function" && battleStageEnter();
+    if (far && !staged) { _cb.phase = "walk"; if (typeof facilityWalkTo === "function") facilityWalkTo(foe.x, foe.y); }
     else _cb.phase = "on";
     _cbButtons();
     return true;
@@ -253,11 +257,12 @@ function _cbLand() {
 function cardBattleTick() {
     const f = _cbF(), el = f - _cb.t;
     if (f % 15 === 0) _cbModeButton();   /* (THE MODE BUTTON: shown, its word) */
+    if (typeof battleStageTick === "function") battleStageTick();   /* (THE BATTLE STAGE's flash fading: js/battlestage.js) */
     if (_cb.phase !== "off") {
         _cbKillText();   // (a creature of the battle down: its +N XP rises from it)
         const live = _cb.foes.some(_cbFoeIn);   // (one held inside one of yours is still in it: §2.64)
         if (cardBattleActive()) {
-            const squad = _cbSquad(), away = typeof player !== "undefined" && Math.hypot(player.x - _cb.cx, player.y - _cb.cy) > CARD_BATTLE.leave;
+            const squad = _cbSquad(), away = typeof player !== "undefined" && !(typeof battleStageOn === "function" && battleStageOn()) && Math.hypot(player.x - _cb.cx, player.y - _cb.cy) > CARD_BATTLE.leave;   // (on THE BATTLE STAGE nobody is ever away: js/battlestage.js)
             if (!live || !cardBattleOn() || (typeof player !== "undefined" && (player.dead || player.health <= 0)) || (_cb.phase === "on" && (!squad.length || away))) { const down = live && _cb.phase === "on" && !squad.length; cardBattleEnd(); if (down) cardBattleSquadDownHome(); }
         }
         if (_cb.phase === "walk" && el >= CARD_BATTLE.walk) { _cb.phase = "black"; _cb.t = f; }
@@ -286,7 +291,7 @@ function _cbKeepAtIt() {
     const ours = _cbSquad(); ours.push(player);
     for (const a of _cb.foes.slice()) {
         if (!_cbFoeOk(a)) continue;
-        if (Math.hypot(a.x - player.x, a.y - player.y) > CARD_BATTLE.leave) {
+        if (Math.hypot(a.x - player.x, a.y - player.y) > CARD_BATTLE.leave && !(typeof battleStageOn === "function" && battleStageOn())) {   // (on THE BATTLE STAGE none is let go)
             _cb.foes.splice(_cb.foes.indexOf(a), 1); a.provoked = false; a.state = "wander"; a.currentTarget = null; a.biteTarget = null; a._prey = null;
             if (_cb.calm.indexOf(a) < 0) _cb.calm.push(a); _cb.calmUntil = Math.max(_cb.calmUntil, _cbF() + CARD_BATTLE.calm); continue;
         }
@@ -325,7 +330,9 @@ function cardBattleEnd() { if (_cb.phase === "off" || _cb.phase === "end") retur
     if (typeof cardUltEnd === "function") cardUltEnd();   // (and what the Ultimates left: §2.64)
     _cbActEnd(); _cb.turn = null; _cb.grudge = new Map(); _cb.cd.clear(); _cb.round = 0; if (_cb.acted) _cb.acted.clear(); if (_cb.charge) _cb.charge.clear(); _cb.slots = new Map(); _cb.lay = null; _cb.pushQ = []; _cbSpeedClear();
     _cb.calm = _cb.foes.concat(_cbF() < _cb.calmUntil ? _cb.calm.filter(a => _cb.foes.indexOf(a) < 0) : []); _cb.calmUntil = _cbF() + CARD_BATTLE.calm;   // (with those let go during it: _cbKeepAtIt)
-    for (const a of _cb.calm) if (a && !a.dead) { a.provoked = false; if (a.state !== "wander") a.state = "wander"; a.currentTarget = null; a.biteTarget = null; } if (_cb.phase === "walk" && typeof player !== "undefined") { player.fpPath = null; player.targetX = player.x; player.targetY = player.y; } _cb.phase = "end"; _cb.t = _cbF(); _cbButtons(); return true; }
+    for (const a of _cb.calm) if (a && !a.dead) { a.provoked = false; if (a.state !== "wander") a.state = "wander"; a.currentTarget = null; a.biteTarget = null; } if (_cb.phase === "walk" && typeof player !== "undefined") { player.fpPath = null; player.targetX = player.x; player.targetY = player.y; }
+    if (typeof battleStageLeave === "function") battleStageLeave();   // (THE BATTLE STAGE: everyone back where they stood, after what the battle left on the field is gone; js/battlestage.js)
+    _cb.phase = "end"; _cb.t = _cbF(); _cbButtons(); return true; }
 // RUN (§2.12, §2.16): on your turn it uses the turn: each enemy gets its last hit (fastest first), then you are out. Before the turns begin (the walk, the black), it ends the battle as it is.
 function cardBattleRun() {
     const T = _cb.turn;
@@ -614,11 +621,21 @@ function cardHexDisc(cx, cy, r, skip) { const qr = cardHexQR(cx, cy), c = cardHe
 // a hex's 6 corners on the floor (k: drawn that much smaller)
 function cardHexCorners(x, y, k) { const R = (1 - (k || 0) * 2) / Math.sqrt(3), out = []; for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; out.push([x + Math.cos(a) * R, y + Math.sin(a) * R]); } return out; }
 // the battle's hexes in a room (made once a room): their middles and keys; without a room, those of the walkable floor near (x, y)
+// THE WHOLE ROOM (2026-12-12, OPEN-QUESTIONS.md "The capsule" item 6): a room's walkable tiles, all of them (_cbRoomTiles). They were js/party.js partyRoomCells's, which on the hexagon floor (one
+// room) are only the Main Hallway's area, where the followers keep to: so a hex out of a battle (cardHexStand) was found only there, and a battle started elsewhere laid its line out in the Main
+// Hallway and ended at once ("away"). A battle is fought on THE BATTLE STAGE now (js/battlestage.js); out of one, every area of the floor has its hexes.
 const _cbHexRooms = new Map();
+let _cbRoomTileMap = null, _cbRoomTilesOf = null;
+function _cbRoomTiles(room) {
+    if (typeof _fp === "undefined" || !_fp || !_fp.cellsP || typeof facilityRoomIdAt !== "function") return [];
+    if (_cbRoomTilesOf !== _fp.cellsP) { _cbRoomTilesOf = _fp.cellsP; _cbRoomTileMap = new Map(); for (const c of _fp.cellsP.values()) { const id = facilityRoomIdAt(c[0], c[1]); if (!id) continue; if (!_cbRoomTileMap.has(id)) _cbRoomTileMap.set(id, []); _cbRoomTileMap.get(id).push(c); } }
+    return _cbRoomTileMap.get(room) || [];
+}
 function _cbHexesOf(room, x, y) {
     if (typeof _fp === "undefined" || !_fp || !_fp.cellsP) return null;
+    if (room && typeof BATTLE_STAGE !== "undefined" && room === BATTLE_STAGE.room && typeof battleStageHexes === "function") return battleStageHexes();   // (THE BATTLE STAGE: its field, the 61 hexes: js/battlestage.js)
     const key = room || ("@" + Math.round(x) + "," + Math.round(y)); let H = _cbHexRooms.get(key); if (H && H.cp === _fp.cellsP) return H;
-    const tiles = room && typeof partyRoomCells === "function" ? partyRoomCells(room) || [] : null, T = tiles ? new Set(tiles.map(c => Math.round(c[0]) + "," + Math.round(c[1]))) : null, P = _fp.cellsP;
+    const tiles = room ? _cbRoomTiles(room) : null, T = tiles ? new Set(tiles.map(c => Math.round(c[0]) + "," + Math.round(c[1]))) : null, P = _fp.cellsP;
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; if (tiles && tiles.length) for (const c of tiles) { x0 = Math.min(x0, c[0]); x1 = Math.max(x1, c[0]); y0 = Math.min(y0, c[1]); y1 = Math.max(y1, c[1]); } else { x0 = x - 12; x1 = x + 12; y0 = y - 12; y1 = y + 12; }
     const ok = (a, b) => { const k = Math.round(a) + "," + Math.round(b); return P.has(k) && (!T || T.has(k)); }, cells = [], keys = new Set();
     for (let r = Math.floor(y0 / CB_HEX_H) - 1; r <= Math.ceil(y1 / CB_HEX_H) + 1; r++) for (let q = Math.floor(x0) - 1; q <= Math.ceil(x1) + 1; q++) { const c = cardHexAt(q, r); if (ok(c[0], c[1]) && ok(c[0] - 0.2, c[1]) && ok(c[0] + 0.2, c[1]) && (typeof facilityLosFrom !== "function" || facilityLosFrom(c[0], c[1], c[0], c[1]))) { cells.push(c); keys.add(q + "," + r); } }
@@ -1744,7 +1761,7 @@ function cardBattleFighters() { if (_cb.phase === "off") return []; const out = 
 function cardBattleCam() {
     if (_cb.k <= 0.0001) return null;
     { const SC = typeof showcaseCam === "function" ? showcaseCam() : null; if (SC) return { k: _cbSmooth(_cb.k), x: SC.x, y: SC.y, pitch: SC.pitch, yaw: CARD_BATTLE.yaw, zoom: SC.zoom, dir: SC.dir, side: true }; }   // (THE CATALOG'S STAGE: on the two, turned and zoomed by the finger, js/showcase.js)
-    if (_cb.intro && _cb.intro.foe && !_cb.lay) { const a = _cb.intro.foe; const P = typeof player !== "undefined" && player ? player : a; return { k: _cbSmooth(_cb.k), x: a.x, y: a.y, pitch: CARD_BATTLE.intro.pitch * Math.PI / 180, yaw: CARD_BATTLE.yaw, zoom: CARD_BATTLE.intro.zoom, dir: Math.atan2(P.y - a.y, P.x - a.x) + 0.35, side: true }; }   /* (the attack's moment: a camera down on the ground, near, on the side the attacker came at you from, looking up at it) */
+    if (_cb.intro && _cb.intro.foe && (!_cb.lay || (typeof battleStageOn === "function" && battleStageOn()))) {   /* (THE BATTLE STAGE: lined up at the cut, the attack's moment still first) */ const a = _cb.intro.foe; const P = typeof player !== "undefined" && player ? player : a; return { k: _cbSmooth(_cb.k), x: a.x, y: a.y, pitch: CARD_BATTLE.intro.pitch * Math.PI / 180, yaw: CARD_BATTLE.yaw, zoom: CARD_BATTLE.intro.zoom, dir: Math.atan2(P.y - a.y, P.x - a.x) + 0.35, side: true }; }   /* (the attack's moment: a camera down on the ground, near, on the side the attacker came at you from, looking up at it) */
     const L = _cb.lay;   // (lined up: it looks across the line, from one side or the other, whichever is the nearer turn: view3d/gameview.js)
     let x = _cb.cx, y = _cb.cy;
     if (L) {   // (the fight in the middle of the screen above the cards: the camera's aim moved towards it by half the band's height, on the floor)
@@ -1812,7 +1829,9 @@ function _cbMake() {
 }
 function _cbButtons() { _cbMake(); _cbDom(); }
 function _cbDom() {
-    const E = _cbEls || (_cb.phase !== "off" ? _cbMake() : null); if (!E) return; const o = _cb.black.toFixed(3); if (E.black.style.opacity !== o) E.black.style.opacity = o;
+    const E = _cbEls || (_cb.phase !== "off" || (typeof battleStageFlash === "function" && battleStageFlash() > 0) ? _cbMake() : null); if (!E) return;
+    const fl = typeof battleStageFlash === "function" ? battleStageFlash() : 0, bg = fl > _cb.black ? BATTLE_STAGE.flashCol : "#000", o = Math.max(_cb.black, fl).toFixed(3);   // (THE BATTLE STAGE's flash, the cut each way: the black's layer, its colour the flash's: js/battlestage.js)
+    if (E.black.style.opacity !== o) E.black.style.opacity = o; if (E.black.style.background !== bg) E.black.style.background = bg;
     const on = cardBattleShown(), body = typeof document !== "undefined" && document.body;
     if (body && body.classList && body.classList.contains("cb-on") !== on) body.classList.toggle("cb-on", on);   // (game.html: the battle screen shown, the rest of the HUD out of the way)
     if (on && _cbF() - E.at >= CARD_BATTLE.every) { E.at = _cbF(); cardBattleScreen(); _cbLogDom(E); } if (_cbPops.length) _cbPopsFollow();
@@ -3536,4 +3555,4 @@ function _cbYouThumb(cv, col) {
     g.fillStyle = "#3dffb0"; g.fillRect(w * 0.28, h * 0.42, w * 0.16, h * 0.07); g.fillRect(w * 0.56, h * 0.42, w * 0.16, h * 0.07);   // (its two eyes)
     g.fillStyle = col || "#ffb347"; g.fillRect(w * 0.4, h * 0.78, w * 0.2, h * 0.08);   // (its neck)
 }
-function cardBattleReset() { _cbSpeedClear(); _cb.res = null; _cb.fights = (_cb.fights || 0) + 1; _cb.conduitPick = null; _cbBlockClear(); _cbFocusClear(); _cbFoeBlockClear(); if (_cb.decks) _cb.decks.clear(); _cb.intro = null; _cb.youActed = false; _cb.shooting = false; _cb.serums = []; _cb.snap = false; if (typeof cardShapeStays === "function") cardShapeStays("end"); if (typeof cardUltEnd === "function") cardUltEnd(); _cbActEnd(); _cb.turn = null; _cb.pushQ = []; _cb.grudge = new Map(); _cb.cd.clear(); _cb.round = 0; if (_cb.acted) _cb.acted.clear(); if (_cb.charge) _cb.charge.clear(); _cb.slots = new Map(); _cb.lay = null; _cb.squad = null; _cb.out = new Set(); _cb.phase = "off"; _cb.foes = []; _cb.k = 0; _cb.black = 0; _cb.target = null; _cbDom(); }
+function cardBattleReset() { if (typeof battleStageLeave === "function") battleStageLeave(true); _cbSpeedClear(); _cb.res = null; _cb.fights = (_cb.fights || 0) + 1; _cb.conduitPick = null; _cbBlockClear(); _cbFocusClear(); _cbFoeBlockClear(); if (_cb.decks) _cb.decks.clear(); _cb.intro = null; _cb.youActed = false; _cb.shooting = false; _cb.serums = []; _cb.snap = false; if (typeof cardShapeStays === "function") cardShapeStays("end"); if (typeof cardUltEnd === "function") cardUltEnd(); _cbActEnd(); _cb.turn = null; _cb.pushQ = []; _cb.grudge = new Map(); _cb.cd.clear(); _cb.round = 0; if (_cb.acted) _cb.acted.clear(); if (_cb.charge) _cb.charge.clear(); _cb.slots = new Map(); _cb.lay = null; _cb.squad = null; _cb.out = new Set(); _cb.phase = "off"; _cb.foes = []; _cb.k = 0; _cb.black = 0; _cb.target = null; _cbDom(); }

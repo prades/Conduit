@@ -26961,6 +26961,7 @@ const VIEW3D_GAME = (0, eval)(`({
   ultHidden(e) { return !!e && !!e._cbUlt && typeof cardUltShown === "function" && !cardUltShown(e); },   // CARD BATTLES: an Ultimate's field not seen now, outside its caster's turn (docs/CARD-BATTLES.md §2.68): the attacks' registry leaves it out then, as view3d/fields.js does
   get focusCam() { return typeof view3dFocusCam === "function" ? view3dFocusCam() : null; },   // THE FOLLOWER'S CLOSE-UP (js/view3d.js): the camera on a squad member, or null
   get battleCam() { return typeof cardBattleCam === "function" ? cardBattleCam() : null; },   // CARD BATTLES (js/cardbattle.js): the battle's camera, or null
+  get stage() { return typeof battleStageView === "function" ? battleStageView() : null; }, get stageRoom() { return typeof BATTLE_STAGE !== "undefined" ? BATTLE_STAGE.room : 'battle_stage'; },   // THE BATTLE STAGE (js/battlestage.js): its look and furniture while a battle is on it, or null
   solidOpen(id) { const F = typeof _fp !== "undefined" && _fp ? _fp.F : null; if (!F || !F.solids) return false; if (this._solF !== F) { this._solF = F; this._sol = new Map(F.solids.map(q => [q.id, q])); } const s = this._sol.get(id); return !!(s && s.open); },   // A SOLID TAKEN OFF ITS TILE (js/facilityplay.js facilitySolidSet): a flask that went off, till it comes back (view3d/gameview.js hazardSync)
   rubble(id) { const r = typeof _techRubble === "function" ? _techRubble(id) : null; return r ? { room: r.room, open: typeof techRubbleOpen === "function" && techRubbleOpen(r) } : null; },   // A RUBBLE PATCH (js/techabilities.js): its room, and whether it is drilled through (the Sewers' rubble in 3D: view3d/gameview.js)
   get lightOn() { return typeof _fp !== "undefined" && !!_fp && !!_fp.light; },
@@ -27009,7 +27010,8 @@ const VIEW3D_LAB = ['crystal_chamber', 'teleport_room_1', 'front_lobby', 'securi
 const VIEW3D_ROOMS = VIEW3D_LAB.concat(['experiment_lab', 'teleport_stair_room', 'teleport_room_2', 'observation_deck', 'arena', 'catwalks', 'catwalk_spur', 'cold_storage', 'cold_tunnel', 'cold_annex', 'sewers'])
     .concat((VIEW3D_GAME.fp && VIEW3D_GAME.fp.F ? VIEW3D_GAME.fp.F.rooms : []).filter(r => r.id.slice(0, 3) === 'sd_').map(r => r.id))
     .concat((VIEW3D_GAME.fp && VIEW3D_GAME.fp.F ? VIEW3D_GAME.fp.F.rooms : []).filter(r => r.id.slice(0, 3) === 'hx_').map(r => r.id))
-    .concat((VIEW3D_GAME.fp && VIEW3D_GAME.fp.F ? VIEW3D_GAME.fp.F.rooms : []).filter(r => r.id === 'test_chamber').map(r => r.id));
+    .concat((VIEW3D_GAME.fp && VIEW3D_GAME.fp.F ? VIEW3D_GAME.fp.F.rooms : []).filter(r => r.id === 'test_chamber').map(r => r.id))
+    .concat((VIEW3D_GAME.fp && VIEW3D_GAME.fp.F ? VIEW3D_GAME.fp.F.rooms : []).filter(r => r.id === 'battle_stage').map(r => r.id));
 function view3dRoomRecord(F, R, lab, live) {
     const G = VIEW3D_GAME, room = F.rooms.find(r => r.id === R);
     const strip = o => JSON.parse(JSON.stringify(o, (k, v) => k === 'raw' || k === 'note' ? undefined : v));
@@ -44519,6 +44521,154 @@ const GAMEVIEW = (function () {
             patched.add(m);
             m.onBeforeCompile = lightPatch;
         } });
+    const STAGE = { floor: null, mats: new Map(), sets: new Map(), seen: -1, set: null, solids: null, broke: null, look: null };
+    function stageSolid(id) { if (!STAGE.solids) {
+        STAGE.solids = new Map();
+        for (const r of map.lab.rooms)
+            for (const s of r.solids || [])
+                STAGE.solids.set(s.id, s);
+    } return STAGE.solids.get(id) || null; }
+    function stageMat(L, dark) {
+        const key = L.key + (dark ? '|apron' : '');
+        let m = STAGE.mats.get(key);
+        if (m)
+            return m;
+        const tex = L.kind === 'wood' ? plankTexture(L.fa, L.fb) : L.kind === 'grate' ? grateTexture(L.fa, L.fb) : hexFloorTexture();
+        if (L.kind !== 'plate') {
+            tex.wrapS = tex.wrapT = T.RepeatWrapping;
+            tex.repeat.set(1, Math.sqrt(3));
+        }
+        const raw = new T.MeshStandardMaterial({ map: tex, roughness: L.kind === 'plate' ? 0.42 : 0.5, metalness: L.kind === 'plate' ? 0.08 : 0.05 });
+        if (L.kind === 'plate') {
+            const base = lin(L.colour || hexMix(L.fa, L.fb, 0.4)), F0 = lin('#c9dce1');
+            raw.color.setRGB(base.r / F0.r, base.g / F0.g, base.b / F0.b);
+        }
+        if (dark)
+            raw.color.multiplyScalar(STAGE_APRON);
+        const hold = new T.Mesh(new T.BufferGeometry(), raw);
+        toonify(hold, look.grad);
+        m = hold.material;
+        m.onBeforeCompile = lightPatch;
+        STAGE.mats.set(key, m);
+        return m;
+    }
+    const STAGE_APRON = 0.6;
+    function stageFloor(S) {
+        if (STAGE.floor)
+            return STAGE.floor;
+        const rm = world.rooms[GM.stageRoom];
+        if (!rm || !rm.rec.cells.length || !S.cells || !S.cells.length)
+            return null;
+        let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+        for (const c of rm.rec.cells) {
+            x0 = Math.min(x0, c[0] - 0.5);
+            x1 = Math.max(x1, c[0] + 0.5);
+            z0 = Math.min(z0, c[1] - 0.5);
+            z1 = Math.max(z1, c[1] + 0.5);
+        }
+        const y = GM.liftPx((x0 + x1) / 2, (z0 + z1) / 2) / UPX, H3 = Math.sqrt(3), mesh = (pos, lift, mat) => {
+            const uv = [], nor = [];
+            for (let i = 0; i < pos.length; i += 3) {
+                pos[i + 1] = y + lift;
+                uv.push(pos[i], pos[i + 2] / H3);
+                nor.push(0, 1, 0);
+            }
+            const g = new T.BufferGeometry();
+            g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+            g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
+            g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+            const m = new T.Mesh(g, mat);
+            m.receiveShadow = true;
+            m.userData.inkKey = 'floor';
+            tagInk(m);
+            scene.add(m);
+            return m;
+        };
+        const P = [[x0, z1], [x1, z1], [x1, z0], [x0, z0]], ap = [];
+        for (const i of [0, 1, 2, 0, 2, 3])
+            ap.push(P[i][0], 0, P[i][1]);
+        const fp = [], R = 1 / H3;
+        for (const c of S.cells)
+            for (let i = 0; i < 6; i++) {
+                const a0 = Math.PI / 6 + i * Math.PI / 3, a1 = a0 + Math.PI / 3;
+                fp.push(c[0], 0, c[1], c[0] + Math.cos(a1) * R, 0, c[1] + Math.sin(a1) * R, c[0] + Math.cos(a0) * R, 0, c[1] + Math.sin(a0) * R);
+            }
+        const L0 = { key: 'stage', kind: 'plate', fa: '#d6e0e3', fb: '#b2c2c8' };
+        STAGE.floor = { apron: mesh(ap, 0.004, stageMat(L0, true)), field: mesh(fp, 0.008, stageMat(L0)) };
+        return STAGE.floor;
+    }
+    function stageSet(S) {
+        const key = S.furniture.map(p => p.id + '@' + p.x.toFixed(2) + ',' + p.y.toFixed(2)).join(';');
+        let G = STAGE.sets.get(key);
+        if (G)
+            return G;
+        G = new T.Group();
+        G.userData.stageSet = key;
+        G.visible = false;
+        for (const p of S.furniture) {
+            const s = stageSolid(p.id), fam = s && PROPS[s.fam];
+            if (!fam)
+                continue;
+            try {
+                const B = fam.build(s.variant);
+                B.g.traverse(o => { if (o.isSprite)
+                    o.visible = false; if (o.isMesh) {
+                    o.castShadow = true;
+                    o.receiveShadow = true;
+                } });
+                if (typeof s.stretch === 'number')
+                    B.g.scale.x = s.stretch;
+                const H = new T.Group();
+                H.add(B.g);
+                H.position.set(p.x, GM.liftPx(p.x, p.y) / UPX, p.y);
+                H.rotation.y = p.face;
+                H.userData.inkGroup = true;
+                H.userData.stagePiece = p.id;
+                toonify(H, look.grad);
+                tagInk(H);
+                H.traverse(o => { if (o.isMesh)
+                    for (const mm of [].concat(o.material))
+                        if (mm && !mm.isShaderMaterial)
+                            mm.onBeforeCompile = lightPatch; });
+                G.add(H);
+            }
+            catch (e) { }
+        }
+        scene.add(G);
+        STAGE.sets.set(key, G);
+        return G;
+    }
+    function stageTick() {
+        if (STAGE.broke)
+            return;
+        try {
+            const S = GM.stage, stamp = S ? S.stamp : -1;
+            if (stamp === STAGE.seen)
+                return;
+            STAGE.seen = stamp;
+            if (STAGE.set) {
+                STAGE.set.visible = false;
+                STAGE.set = null;
+            }
+            STAGE.look = null;
+            if (!S)
+                return;
+            const F = stageFloor(S);
+            if (F) {
+                F.field.material = stageMat(S.look);
+                F.apron.material = stageMat(S.look, true);
+            }
+            STAGE.look = S.look.key;
+            STAGE.set = stageSet(S);
+            STAGE.set.visible = true;
+            seeList = null;
+        }
+        catch (e) {
+            STAGE.broke = String((e && e.stack) || e);
+            if (typeof console !== 'undefined' && console.warn)
+                console.warn('the battle stage\'s look is off: ' + STAGE.broke);
+        }
+    }
     let doorItems = null;
     const doorSt = new Map();
     function doors() {
@@ -44895,6 +45045,7 @@ const GAMEVIEW = (function () {
             hazardSync();
         }
         catch (e) { }
+        stageTick();
         fit(f0);
         place(dt);
         seeThrough(f0);
@@ -45197,6 +45348,7 @@ const GAMEVIEW = (function () {
             return null; const o = {}; for (const k of Object.keys(p.states))
             o[k] = p.states[k].visible; return o; },
         seeingThrough() { return faded.size + cut.size; },
+        stageInfo() { stageTick(); const F = STAGE.floor, G = STAGE.set; return { look: STAGE.look, floor: !!F, fieldHexes: F ? F.field.geometry.attributes.position.count / 18 : 0, floorMat: F ? F.field.material.uuid : null, floorColor: F ? F.field.material.color.getHexString() : null, apronColor: F ? F.apron.material.color.getHexString() : null, pieces: G ? G.children.length : 0, shown: G ? G.visible : false, sets: STAGE.sets.size, broke: STAGE.broke, at: G ? G.children.map(h => [h.userData.stagePiece, +h.position.x.toFixed(2), +h.position.z.toFixed(2)]) : [] }; },
         fainting() { return faints.length; },
         seeDebug() { return { broke: seeBroke, faded: faded.size, cut: cut.size, list: seeList ? seeList.length : 0, boxes: seeBoxes ? seeBoxes.length : 0, sets: seeSets ? seeSets.map(S => S.boxes.length) : [] }; },
         screenOf(x, y, hPx) { place(); if (LOW)

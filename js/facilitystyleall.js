@@ -17,6 +17,7 @@ const FP_ROOM_STYLE = {
     armory:              { acc: FP_ACC.amber,  wain: "#7a7048", fa: "#cbc6b2", fb: "#aca691" },
     show_room:           { acc: FP_ACC.violet, wain: "#7a62c0", fa: "#e4e2f2", fb: "#c6c3de" },
     lab_hallway:         { acc: FP_ACC.cyan,   wain: "#3d93a0", fa: "#d6e0e3", fb: "#b2c2c8" },
+    battle_stage:        { acc: FP_ACC.cyan,   wain: "#3d93a0", fa: "#d6e0e3", fb: "#b2c2c8" },   // THE BATTLE STAGE (js/battlestage.js): the hallway's walls; its floor each battle in the look of the place the battle started (the agent's, provisional)
     experiment_lab:      { acc: FP_ACC.mint,   wain: "#2fa383", fa: "#dff0ea", fb: "#b9d9cd" },
     lounge:              { acc: FP_ACC.amber,  wain: "#a0606e", fa: "#efe3da", fb: "#d9c6b8" },   // THE LOUNGE (build 2026-11-13a, the old lab's room): warm, a rosy wainscot, amber light
     lab_passage:         { acc: FP_ACC.cyan,   wain: "#3d93a0", fa: "#cfdadd", fb: "#a9bcc2" },

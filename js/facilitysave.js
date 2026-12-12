@@ -89,7 +89,7 @@ function facilitySaveCollect() {
         weapon: typeof weaponSnapshot === "function" ? weaponSnapshot() : null,
         pult: typeof playerUltimate === "number" && playerUltimate > 0 ? Math.floor(playerUltimate * 10) / 10 : undefined,   // your ULTIMATE bar (js/helpers.js; the owner, 2026-11-14: "Refreshing the game resets my followers' ultimates": it emptied too, build 2026-11-14t)
         shards: shardCount, kills: lifetimeKills,   // the crystals, and how many kills
-        crystal: crystal.health, at: [Math.round(player.x * 100) / 100, Math.round(player.y * 100) / 100],
+        crystal: crystal.health, at: (function () { const b = typeof battleStageSaveAt === "function" ? battleStageSaveAt() : null, x = b ? b[0] : player.x, y = b ? b[1] : player.y; return [Math.round(x * 100) / 100, Math.round(y * 100) / 100]; })(),   // (on THE BATTLE STAGE: where you stood, js/battlestage.js)
         moved: typeof fluxSnapshot === "function" ? fluxSnapshot() : undefined,         // the objects a flux technician's FLUX MOVE has moved: each one's place and turn (js/fluxmove.js)
         ctut: typeof circuitTutorialSave === "function" ? circuitTutorialSave() : undefined,   // THE CIRCUIT'S TUTORIAL on the hexagon floor: its beat and who picked you (js/circuittutorial.js; a game saved without it has it passed)
     };
@@ -175,6 +175,7 @@ function facilitySaveApply(d) {
     if (typeof fluxApply === "function") fluxApply(d.moved);   // the moved objects where they were put (before the player's spot: one cannot be put back on top of it; js/fluxmove.js)
     // where the player stood (if that is still floor), and the followers with them
     let at = d.at; if (at && Number.isFinite(at[0]) && Number.isFinite(at[1]) && !facilityStandOk(at[0], at[1]) && typeof undergroundSaveLanding === "function") at = undergroundSaveLanding(at) || at;   // (a game saved standing in the old Sewers, gone since THE UNDERGROUND took their place: in the arena by the way down)
+    if (at && Number.isFinite(at[0]) && Number.isFinite(at[1]) && typeof battleStageIn === "function" && battleStageIn(at[0], at[1])) at = null;   // (a spot on THE BATTLE STAGE is no place to come back to: the floor's start instead; js/battlestage.js)
     if (at && Number.isFinite(at[0]) && Number.isFinite(at[1]) && facilityStandOk(at[0], at[1])) { player.x = player.targetX = player.visualX = at[0]; player.y = player.targetY = player.visualY = at[1]; player.fpPath = null; _fp.loadedAt = true; }   // (loadedAt: the hexagon floor keeps you here, js/facilityplay.js hexFloorStart)
     for (const f of followers) { f.x = player.x + (Math.random() - 0.5) * 1.2; f.y = player.y + (Math.random() - 0.5) * 1.2; f.returningToCrystal = false; }
     if (typeof partyPlacePosted === "function") partyPlacePosted();   // the followers that held rooms are in them again (js/party.js)

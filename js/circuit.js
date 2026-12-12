@@ -181,7 +181,7 @@ function _ciFightSpot(r) {   // the way to its fight spot (its old place in the 
 function circuitChallenge(id, led) {
     const r = _ci.robots.find(q => q.id === id); if (!r || _ci.active || !circuitOn() || r.lead) return false;
     if (!led && Math.hypot(player.x - r.x, player.y - r.y) > CIRCUIT.reach) { _ciSay(r, "COME CLOSER TO CHALLENGE IT"); return false; }
-    if (!led && r.zone && _ciSettle(r.zone) < CIRCUIT.fightRoom) { const way = _ciFightSpot(r); if (way) { circuitPrompt(null); r.walk = { pts: way, i: 0 }; r.lead = true; _ciSay(r, "NOT IN HERE! FOLLOW ME"); return true; } }   // (NOT IN HERE: it leads the way out, the battle at the end of it: circuitTick)
+    if (!led && r.zone && !(typeof battleStageReady === "function" && battleStageReady()) && _ciSettle(r.zone) < CIRCUIT.fightRoom) { const way = _ciFightSpot(r); if (way) { circuitPrompt(null); r.walk = { pts: way, i: 0 }; r.lead = true; _ciSay(r, "NOT IN HERE! FOLLOW ME"); return true; } }   // (NOT IN HERE: it leads the way out, the battle at the end of it: circuitTick)
     circuitPrompt(null); r.walk = null;   /* (it stops strolling for the challenge) */
     const lineup = circuitLineup(r);
     const ux = Math.cos(r.dir), uy = Math.sin(r.dir), px = -uy, py = ux, n = lineup.forms.length, spots = [];
@@ -224,7 +224,9 @@ function circuitTick() {
         }
         return;
     }
-    if (!A.behind && typeof _cb !== "undefined" && _cb.lay && _cb.slots) { A.behind = true; r.goal = _ciBehind(r); }   // (the battle laid out: it steps back behind its forms)
+    if (!A.behind && typeof _cb !== "undefined" && _cb.lay && _cb.slots) { A.behind = true; r.goal = _ciBehind(r);   // (the battle laid out: it steps back behind its forms)
+        if (r.goal && typeof battleStageOn === "function" && battleStageOn()) { r._stageBack = { x: r.x, y: r.y, dir: r.dir }; r.x = r.goal.x; r.y = r.goal.y; r.dir = r.goal.dir; }   // (on THE BATTLE STAGE it is put there in the cut, behind its forms off the field, and back where it stood after: circuitStageBack)
+    }
     const up = r.forms.filter(f => !f.dead && f.health > 0), on = typeof cardBattleActive === "function" && cardBattleActive();
     if (!up.length) {   // WON: every form of it down
         const first = !r.beaten; r.beaten = true; r.wins++; r.forms = []; r.full = 0; _ci.active = null; r.goal = null;
@@ -236,6 +238,8 @@ function circuitTick() {
     if (!on && f0 - A.started > 30) { const beat = typeof partyMembers === "function" && !partyMembers().some(f => f && !f.dead && f.health > 0) || (typeof player !== "undefined" && player && player.dead);   // (your squad all down: it won; else you ran)
         _ciRecall(r); _ci.active = null; r.goal = null; _ciSay(r, "ITS FORMS GO BACK IN"); if (beat) { r.losses = (r.losses || 0) + 1; _ciTalk(r, "win"); } }   // LOST or RUN: nothing lost
 }
+// THE BATTLE STAGE (js/battlestage.js battleStageLeave): each robot put on the stage for its battle back where it stood (it walks home from there as after any battle)
+function circuitStageBack() { for (const r of _ci.robots) if (r._stageBack) { r.x = r._stageBack.x; r.y = r._stageBack.y; r.dir = r._stageBack.dir; r._stageBack = null; if (r.goal && typeof battleStageIn === "function" && battleStageIn(r.goal.x, r.goal.y)) r.goal = null; } }
 // IN THE BATTLE IT STANDS BACK (the owner, 2026-12-04: "move the robot back behind the fire brawler"): once the battle has laid its fighters out on the squares, the robot walks to a free
 // square behind its own forms, on the line's far side from yours, facing the fight; when the battle is over it walks home and turns back. (The robot has no health and takes no part: it commands.)
 function _ciBehind(r) {

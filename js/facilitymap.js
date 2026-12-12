@@ -1276,3 +1276,26 @@ const TEST_CHAMBER_MAP = {
         { id: "chamber_light_2", room: "test_chamber", kind: "light", at: [440, 460], radius: 140, colour: "#c8f0ff", a: 0.2 },
     ],
 };
+
+// ─────────────────────────────────────────────────────────
+//  THE BATTLE STAGE (docs/BATTLE-STAGE.md; the owner, 2026-12-12: "Every single instance of a battle will take place in a predefined space"; "Cut away to it"; "One size for all";
+//  "Edges only, looks"; then "Same size everywhere", "Hexagon, 9 across", "Quick flash cut", "Empty for now", "Clear field only"): the room every card battle is fought in, on the hexagon floor
+// ─────────────────────────────────────────────────────────
+// Not part of FACILITY_MAP: js/facilitygrow.js adds it, before the building pass, when the hexagon floor is on (every address since 2026-12-12; the old floor, the capsule's, keeps its battles on
+// the map). js/battlestage.js is the stage: a card battle cuts away to it, its field the 61 hexes of a hexagon nine across in the room's middle (js/cardbattle.js _cbHexesOf), its floor in the look of
+// the place the battle started and that place's furniture round the field's edge, for looks only (drawn by the 3D view, view3d/gameview.js stage); after it you are back where you stood. No door:
+// nobody walks in or out, the cut carries everyone. The room is plain open floor, sixteen tiles across and fifteen deep, so the field and a ring of furniture round it fit with room to spare.
+// Drawn here from (0, 0) and carried to a part of the map of its own (offset: 24 tiles east and 100 south of the drawing's origin, below the arena, where no room is; inside the 3D view's
+// world, so its light map does not grow). Its size and place are the agent's, PROVISIONAL.
+const BATTLE_STAGE_MAP = {
+    room: { id: "battle_stage", label: "Battle Stage", level: 0, status: "placed", wall_material: "solid", interior: true,
+            note: "The battle stage (js/battlestage.js): every card battle on the hexagon floor is fought here, cut away to and back. No doorway; nothing in it is saved.",
+            polygon: [[0, 0], [320, 0], [320, 300], [0, 300]] },
+    interior: { id: "battle_stage", under: "lab_hallway", offset: [480, 2000] },
+    portals: [], connections: [], props: [], pickups: [],
+    floors: [{ room: "battle_stage", style: "plate" }],
+    decor: [
+        { id: "stage_light_1", room: "battle_stage", kind: "light", at: [110, 110], radius: 160, colour: "#c8f0ff", a: 0.2 },
+        { id: "stage_light_2", room: "battle_stage", kind: "light", at: [210, 190], radius: 160, colour: "#c8f0ff", a: 0.2 },
+    ],
+};

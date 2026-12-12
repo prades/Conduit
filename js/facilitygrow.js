@@ -93,6 +93,14 @@ function undergroundApply(M) {
         M._testChamber = true;
     }
 
+    // THE BATTLE STAGE (js/facilitymap.js BATTLE_STAGE_MAP; js/battlestage.js is the stage): put in the map with the hexagon floor (every address since 2026-12-12), before anything below carries it
+    // to its own part of the map. The old floor (?hexfloor=off, the capsule's) keeps its battles on the map, as it was.
+    if (typeof BATTLE_STAGE_MAP !== "undefined" && M._hexFloor && M._hexFloor.size) {
+        const L = BATTLE_STAGE_MAP; M.rooms.push(Object.assign({}, L.room, { polygon: L.room.polygon.map(q => q.slice()) })); M.interiors.push(Object.assign({}, L.interior));
+        for (const k of ["portals", "connections", "props", "pickups", "floors", "decor"]) for (const e of L[k]) M[k].push(Object.assign({}, e, e.at ? { at: e.at.slice() } : {}));
+        M._battleStage = true;
+    }
+
     // how far each room slides, in tiles: [x, y]. The hallway, the Lounge (the old lab's room) and the passage hold their ground (the hub); the others move away from them. The Experiment Lab (build 2026-11-13a),
     // drawn touching Teleport Room 1's west wall, slides two tiles west: one with Teleport Room 1, one for the band of wall between them.
     const SHIFT = {

@@ -201,6 +201,43 @@ const GAMEVIEW = (function () {
 
   const patched = new Set(); world.g.traverse(o => { if (!o.isMesh) return; for (const m of [].concat(o.material)) if (m && !m.isShaderMaterial && !patched.has(m)) { patched.add(m); m.onBeforeCompile = lightPatch; } });
 
+  // ── THE BATTLE STAGE (js/battlestage.js; docs/BATTLE-STAGE.md; the owner, 2026-12-12: "the tiles of the floor that the battle started, and some cosmetic items and furniture of the suiting
+  // environment"; "Edges only, looks"): while a battle is on the stage (GM.stage), its floor is laid in the look of the place the battle started, and that place's furniture stands round the field.
+  // ONE FLOOR MESH over the stage room's floor, its material the look's (the floor's own hex plate tinted as the room's floor is, or its planks or grating), made once a look; THE FURNITURE the
+  // game picked (battleStageFurniture), each piece built from the game's own model as the room's is (its family and variant: view3d/gamemap.js), a set made once a stage and kept, shown while it is
+  // that stage. Nothing is made or freed in a frame but the one a cut lands in; a failure here leaves the stage plain and never stops the view.
+  const STAGE = { floor: null, mats: new Map(), sets: new Map(), seen: -1, set: null, solids: null, broke: null, look: null };
+  function stageSolid(id) { if (!STAGE.solids) { STAGE.solids = new Map(); for (const r of map.lab.rooms) for (const s of r.solids || []) STAGE.solids.set(s.id, s); } return STAGE.solids.get(id) || null; }
+  function stageMat(L, dark) { const key = L.key + (dark ? '|apron' : ''); let m = STAGE.mats.get(key); if (m) return m;
+    const tex = L.kind === 'wood' ? plankTexture(L.fa, L.fb) : L.kind === 'grate' ? grateTexture(L.fa, L.fb) : hexFloorTexture(); if (L.kind !== 'plate') { tex.wrapS = tex.wrapT = T.RepeatWrapping; tex.repeat.set(1, Math.sqrt(3)); }
+    const raw = new T.MeshStandardMaterial({ map: tex, roughness: L.kind === 'plate' ? 0.42 : 0.5, metalness: L.kind === 'plate' ? 0.08 : 0.05 });
+    if (L.kind === 'plate') { const base = lin(L.colour || hexMix(L.fa, L.fb, 0.4)), F0 = lin('#c9dce1'); raw.color.setRGB(base.r / F0.r, base.g / F0.g, base.b / F0.b); }   // (as the room's floor is tinted: design/style-evolution/live/floor.js)
+    if (dark) raw.color.multiplyScalar(STAGE_APRON);   // (the floor round the field, where the furniture stands: darker, so the field's edge reads)
+    const hold = new T.Mesh(new T.BufferGeometry(), raw); toonify(hold, look.grad); m = hold.material; m.onBeforeCompile = lightPatch; STAGE.mats.set(key, m); return m; }
+  const STAGE_APRON = 0.6;   // (how dark the floor round the field is against the field's: the agent's, provisional)
+  // the stage's two floor meshes, made once: THE APRON, one quad over the room's floor; THE FIELD, its 61 hexes as one mesh just above it (uv laid by the world's x and y, as the floor's hexes
+  // are, hexFloorUV, so the picture's hexes lie on the battle's own)
+  function stageFloor(S) { if (STAGE.floor) return STAGE.floor; const rm = world.rooms[GM.stageRoom]; if (!rm || !rm.rec.cells.length || !S.cells || !S.cells.length) return null;
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity; for (const c of rm.rec.cells) { x0 = Math.min(x0, c[0] - 0.5); x1 = Math.max(x1, c[0] + 0.5); z0 = Math.min(z0, c[1] - 0.5); z1 = Math.max(z1, c[1] + 0.5); }
+    const y = GM.liftPx((x0 + x1) / 2, (z0 + z1) / 2) / UPX, H3 = Math.sqrt(3), mesh = (pos, lift, mat) => { const uv = [], nor = []; for (let i = 0; i < pos.length; i += 3) { pos[i + 1] = y + lift; uv.push(pos[i], pos[i + 2] / H3); nor.push(0, 1, 0); }
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+      const m = new T.Mesh(g, mat); m.receiveShadow = true; m.userData.inkKey = 'floor'; tagInk(m); scene.add(m); return m; };
+    const P = [[x0, z1], [x1, z1], [x1, z0], [x0, z0]], ap = []; for (const i of [0, 1, 2, 0, 2, 3]) ap.push(P[i][0], 0, P[i][1]);
+    const fp = [], R = 1 / H3; for (const c of S.cells) for (let i = 0; i < 6; i++) { const a0 = Math.PI / 6 + i * Math.PI / 3, a1 = a0 + Math.PI / 3; fp.push(c[0], 0, c[1], c[0] + Math.cos(a1) * R, 0, c[1] + Math.sin(a1) * R, c[0] + Math.cos(a0) * R, 0, c[1] + Math.sin(a0) * R); }   // (a hex's corners as the battle's: js/cardbattle.js cardHexCorners)
+    const L0 = { key: 'stage', kind: 'plate', fa: '#d6e0e3', fb: '#b2c2c8' };
+    STAGE.floor = { apron: mesh(ap, 0.004, stageMat(L0, true)), field: mesh(fp, 0.008, stageMat(L0)) }; return STAGE.floor; }
+  function stageSet(S) { const key = S.furniture.map(p => p.id + '@' + p.x.toFixed(2) + ',' + p.y.toFixed(2)).join(';'); let G = STAGE.sets.get(key); if (G) return G;
+    G = new T.Group(); G.userData.stageSet = key; G.visible = false;
+    for (const p of S.furniture) { const s = stageSolid(p.id), fam = s && PROPS[s.fam]; if (!fam) continue;
+      try { const B = fam.build(s.variant); B.g.traverse(o => { if (o.isSprite) o.visible = false; if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); if (typeof s.stretch === 'number') B.g.scale.x = s.stretch;
+        const H = new T.Group(); H.add(B.g); H.position.set(p.x, GM.liftPx(p.x, p.y) / UPX, p.y); H.rotation.y = p.face; H.userData.inkGroup = true; H.userData.stagePiece = p.id; toonify(H, look.grad); tagInk(H);
+        H.traverse(o => { if (o.isMesh) for (const mm of [].concat(o.material)) if (mm && !mm.isShaderMaterial) mm.onBeforeCompile = lightPatch; }); G.add(H); } catch (e) { /* one piece that will not build is left out */ } }
+    scene.add(G); STAGE.sets.set(key, G); return G; }
+  function stageTick() { if (STAGE.broke) return; try { const S = GM.stage, stamp = S ? S.stamp : -1; if (stamp === STAGE.seen) return; STAGE.seen = stamp;
+      if (STAGE.set) { STAGE.set.visible = false; STAGE.set = null; } STAGE.look = null; if (!S) return;
+      const F = stageFloor(S); if (F) { F.field.material = stageMat(S.look); F.apron.material = stageMat(S.look, true); } STAGE.look = S.look.key; STAGE.set = stageSet(S); STAGE.set.visible = true; seeList = null; }
+    catch (e) { STAGE.broke = String((e && e.stack) || e); if (typeof console !== 'undefined' && console.warn) console.warn('the battle stage\'s look is off: ' + STAGE.broke); } }
+
   // ── THE DOORS: each as open as the game's (js/facilitystyle.js facilityDoorsTick eases them) ──
   let doorItems = null; const doorSt = new Map();
   function doors() { const fp = GM.fp; if (!fp || !fp.items) return; if (doorItems !== fp.items) { doorItems = fp.items; doorSt.clear(); for (const it of fp.items) if (it.fp === 'door' && it.st) doorSt.set(it.id, it.st); }
@@ -329,7 +366,7 @@ const GAMEVIEW = (function () {
   const SEWER_GM = { col: h => GM.sewerCol(h), tone: (a, b) => GM.sewerTone(a, b), nest: f => GM.nestTone(f), culvert: id => GM.culvertShut(id), waterLow: id => GM.waterLow(id) };   // (the sewers' colours as the 2D has them, as the purification runs, and the Nest's state: js/facilitysewers.js)
   // ONE FRAME: the world and everyone where the game's step left them, drawn. floorMarks(g): the game's own marks on the floor, drawn into g
   function draw(floorMarks) { const t0 = performance.now(), f0 = GM.frame, dt = snap || lastF === null ? 0 : Math.min(0.1, Math.max(0, (f0 - lastF) / 60)); lastF = f0; stamp++; rubbleTick();   // (dt: of the game's own clock, its steps of a sixtieth, as its animations go)
-    try { fluxSync(); } catch (e) {} try { hazardSync(); } catch (e) {} fit(f0); place(dt); seeThrough(f0); lights(); doors(); crystal(f0); if (world.sewer && world.sewer.tick) world.sewer.tick(f0, SEWER_GM);   // (the sewers' water and falls: their colours and their current)
+    try { fluxSync(); } catch (e) {} try { hazardSync(); } catch (e) {} stageTick(); fit(f0); place(dt); seeThrough(f0); lights(); doors(); crystal(f0); if (world.sewer && world.sewer.tick) world.sewer.tick(f0, SEWER_GM);   // (the sewers' water and falls: their colours and their current)
     const pr = GM.roomAt(GM.player.visualX, GM.player.visualY, GM.fp.F), room = pr && world.rooms[pr.id] ? pr.id : roomWas; if (LOW) LOW.room(room); if (room) { CORE.openRoom(world, room, dt, (((GM.viewTurn || 0) + Math.round(twist() / (Math.PI / 2))) % 4 + 4) % 4, LOW ? lowSinks(f0, room) : undefined); roomWas = room; }   // (twisted: the walls in front from the quarter turn it is nearest)
     ATT.begin(f0); shown.clear(); if (!GM.hidePlayer) cube(f0, dt);   // (the catalog's stage hides the cube: js/showcase.js)
     for (const a of GM.actors) { if (a._swallowedBy) { const hp = ATT.held(a); if (hp) { if (GM.dummy(a)) dummy(a, f0, hp); else follower(a, f0, dt, hp); } continue; }   // (swallowed: drawn only while it is pulled in, a robot's form too, since 2026-12-11)
@@ -423,6 +460,7 @@ const GAMEVIEW = (function () {
     shown(id) { const p = world.props && world.props[id]; return p ? !!p.g.visible : null; },   // (whether a prop is drawn: a flask gone off is not, hazardSync; for the tests)
     props(id) { const p = world.props && world.props[id]; if (!p || !p.states) return null; const o = {}; for (const k of Object.keys(p.states)) o[k] = p.states[k].visible; return o; },   // (which of a prop's states is shown: for the tests)
     seeingThrough() { return faded.size + cut.size; },
+    stageInfo() { stageTick(); const F = STAGE.floor, G = STAGE.set; return { look: STAGE.look, floor: !!F, fieldHexes: F ? F.field.geometry.attributes.position.count / 18 : 0, floorMat: F ? F.field.material.uuid : null, floorColor: F ? F.field.material.color.getHexString() : null, apronColor: F ? F.apron.material.color.getHexString() : null, pieces: G ? G.children.length : 0, shown: G ? G.visible : false, sets: STAGE.sets.size, broke: STAGE.broke, at: G ? G.children.map(h => [h.userData.stagePiece, +h.position.x.toFixed(2), +h.position.z.toFixed(2)]) : [] }; },   // (THE BATTLE STAGE's look: for the tests)
     fainting() { return faints.length; },   // (how many bodies are fainting now: for the tests)
     seeDebug() { return { broke: seeBroke, faded: faded.size, cut: cut.size, list: seeList ? seeList.length : 0, boxes: seeBoxes ? seeBoxes.length : 0, sets: seeSets ? seeSets.map(S => S.boxes.length) : [] }; },   // (for the tests)
     screenOf(x, y, hPx) { place(); if (LOW) return LOW.toScreen(cam, x, (hPx || 0) / UPX, y, game.width, game.height).slice(0, 2); const v = new T.Vector3(x, (hPx || 0) / UPX, y).project(cam); return [(v.x + 1) / 2 * game.width, (1 - v.y) / 2 * game.height]; },
