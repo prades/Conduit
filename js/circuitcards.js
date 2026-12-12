@@ -51,6 +51,7 @@ function circuitCardsBegin() {
     const U = typeof circuitActiveLineup === "function" ? circuitActiveLineup(def.id) : null;   // (what the Circuit's tutorial asked of it: an egg to evolve mid-fight, js/circuit.js circuitLineup)
     _cb.rob = { id: def.id, name: def.name, style, P: CIRCUIT_PLAY[style] || CIRCUIT_PLAY.other, en: { pool: _cbShuffle(D.energy), used: [], hand: [], on: new Map(), draw: 0 }, tc: { pool: _cbShuffle(D.tactics), used: [], hand: [], draw: 0 },
         inst: { ticks: 0, level: 0, el: {}, picks: [] }, plays: new Map(), played: [], shield: false, round: 0, evolve: U && U.evolve ? { round: U.evolve.round, done: null } : null };
+    if (U && U.tut && typeof circuitTutorialLessonBegin === "function") circuitTutorialLessonBegin(def.id);   // (THE CIRCUIT'S TUTORIAL: the match's scripted lesson, js/circuittutorial.js)
 }
 // ── ITS EGG EVOLVES (the owner, 2026-12-06: "one of his eggs evolves mid-fight"; "It spends an energy card": as you evolve yours, by giving up an energy card of its element; FACILITY-CIRCUIT.md §0).
 // As its round begins, from the round the tutorial named on (R.evolve.round: the agent's, PROVISIONAL), the first of its eggs still standing (its line's order: the agent's, PROVISIONAL) is given an
@@ -67,9 +68,10 @@ function _ccEvolve(R) {
     _cbLogAdd(R.name + " · " + (typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase()) + " ENERGY CARD · " + name + " EVOLVES INTO " + EVOLUTIONS[a.evolved].name, "foe");
     if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: a.x, y: a.y + 0.5, text: "◆ " + (typeof energyLabel === "function" ? energyLabel(el) : el) + " ENERGY CARD", color: typeof circuitColour === "function" ? circuitColour(el) : "#7fd8ff", size: 13, life: 110, vy: -0.03 });
     if (typeof circuitTutorialRobotEvolved === "function") circuitTutorialRobotEvolved(R, a);   // (the Crystal says so: js/circuittutorial.js)
+    if (typeof circuitTutorialRobotBeep === "function") circuitTutorialRobotBeep("evolve");   // (and its readout over it: BZZT)
     return a;
 }
-function circuitCardsEnd() { const R = _ccRob(); if (!R) return; for (const a of _cb.foes || []) if (a) { a._cbModsOn = null; a._cbTeamShield = false; a._cbRoll = 0; a._cbRollN = 0; a._cbHitRound = 0; } _cb.rob = null; }
+function circuitCardsEnd() { if (typeof circuitTutorialLessonEnd === "function") circuitTutorialLessonEnd(); const R = _ccRob(); if (!R) return; for (const a of _cb.foes || []) if (a) { a._cbModsOn = null; a._cbTeamShield = false; a._cbRoll = 0; a._cbRollN = 0; a._cbHitRound = 0; } _cb.rob = null; }
 
 // ── ITS ENERGY: on a form, in the hand; paying as yours pays (its energy first, another element's before its own; then the hand, the needed element first) ──
 function circuitEnergyOf(a) { const R = _ccRob(); const L = R && R.en.on.get(a); return L && !a.dead ? L.slice() : []; }
@@ -102,6 +104,8 @@ function _ccDraw() {
     if (!R.tc.pool.length && !R.tc.hand.length && (R.tc.used.length || R.en.used.length)) { R.en.pool = _cbShuffle(R.en.pool.concat(R.en.used)); R.en.used = []; R.tc.pool = _cbShuffle(R.tc.pool.concat(R.tc.used)); R.tc.used = []; _cbLogAdd(R.name + " · SHUFFLE", "foe"); }   // (SHUFFLE, as yours: only with no tactic card in its hand)
     for (let i = 0; i < CIRCUIT_CARDS.draw.energy + R.en.draw && R.en.hand.length < CIRCUIT_CARDS.max && R.en.pool.length; i++) R.en.hand.push(R.en.pool.pop());
     for (let i = 0; i < CIRCUIT_CARDS.draw.tactic + R.tc.draw && R.tc.hand.length < CIRCUIT_CARDS.max && R.tc.pool.length; i++) R.tc.hand.push(R.tc.pool.pop());
+    const S = typeof circuitTutorialRobotScript === "function" ? circuitTutorialRobotScript(R) : null;   // (THE CIRCUIT'S TUTORIAL'S SCRIPT: the card kept in its hand for its big hit, from its own deck: js/circuittutorial.js)
+    if (S && S.stack && R.tc.hand.indexOf(S.stack) < 0) for (const L of [R.tc.pool, R.tc.used]) { const i = L.indexOf(S.stack); if (i >= 0) { R.tc.hand.push(L.splice(i, 1)[0]); break; } }
 }
 function _ccHunt(yours) {   // HUNTER's prey: a slowed one of yours, else the one with least health (a tie: the nearer to its forms)
     const slowed = yours.filter(t => t.slowed > 0 && !(t.slowFactor >= 1)); const L = slowed.length ? slowed : yours;
@@ -116,6 +120,7 @@ function circuitCardsPlan() {
     // whom it goes for (its style), and whether its forms block
     const hunt = R.P.prey === "hunt" ? _ccHunt(yours.filter(t => typeof _cbFoePreyOk !== "function" || _cbFoePreyOk(forms[0], t))) : null;
     for (const a of forms) { const P = _cb.foePlan && _cb.foePlan.get(a); if (!P) continue; if (hunt) P.prey = hunt; if (!R.P.blocks) P.u = 1; }   // (P.u 1: no block roll can come up)
+    { const S = typeof circuitTutorialRobotScript === "function" ? circuitTutorialRobotScript(R) : null; if (S && S.calm) return; }   // (THE CIRCUIT'S TUTORIAL'S SCRIPT: battle 1's Carrier plays no card while the Crystal teaches; its egg's plain hit, VANGUARD's: js/circuittutorial.js)
     // a TEAM card: the robot plays it itself, paid from its hand alone (HOLD THE LINE: every form shielded till its next round)
     for (const id of R.tc.hand.slice()) { const C = CARD_CHANCE[id]; if (!C || !C.team) continue; const n = typeof tacticCost === "function" ? tacticCost(id) : C.cost || 0; if (R.en.hand.length < n || (C.teamEl && R.en.hand.indexOf(C.teamEl) < 0)) continue;
         if (C.teamShield) { const L = forms.filter(a => !a._cbTeamShield); if (!L.length) continue; _ccUse(id); for (let k = 0; k < n; k++) { const i = C.teamEl && k === 0 ? R.en.hand.indexOf(C.teamEl) : 0; R.en.used.push(R.en.hand.splice(i, 1)[0]); } for (const a of L) a._cbTeamShield = true; R.shield = true; _ccTell(null, id, L.length + (L.length === 1 ? " FORM" : " FORMS") + " SHIELDED"); for (const a of L) if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: a.x, y: a.y, text: C.name, color: "#ff4a5a", size: 13, life: 60, vy: -0.04 }); }
@@ -151,7 +156,8 @@ function circuitCardsSlot(a, prey, glitch) {
         _ccTell(a, id, what); _ccInstCard(a, id); return C.name; }
     const can = !glitch && prey && _cbCanHit(a, prey, "basic"); if (!can) { a._cbModsOn = null; return null; }   // (it walks: its cards are gone with the round, as yours)
     if (a.role === "sniper" && typeof MAGE_BASIC_COST !== "undefined") { const p = _ccPay(a, MAGE_BASIC_COST, null); if (!p) return "NO ENERGY"; }   // (A MAGE'S PRIMARY ATTACK COSTS ENERGY, its as yours)
-    if (play.mods.length) { a._cbModsOn = play.mods.map(m => m.C); for (const m of play.mods) { _ccTell(a, m.id, "ON ITS HIT"); _ccInstCard(a, m.id); } play.mods = []; }
+    if (play.mods.length) { a._cbModsOn = play.mods.map(m => m.C); for (const m of play.mods) { _ccTell(a, m.id, "ON ITS HIT"); _ccInstCard(a, m.id); } play.mods = [];
+        if (typeof circuitTutorialRobotBig === "function") circuitTutorialRobotBig(a, prey); }   // (THE CIRCUIT'S TUTORIAL: battle 2's big hit, the Crystal's COUNTER next: js/circuittutorial.js)
     return null;
 }
 function circuitCardsSlotEnd() { if (!_ccRob()) return; for (const a of _cb.foes) if (a && a._cbModsOn) a._cbModsOn = null; }

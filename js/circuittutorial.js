@@ -51,8 +51,9 @@ const CIRCUIT_TUTORIAL = {
         three: "Three of my creations, fresh out of the Crystal. Hold still. You don't choose them. They choose you.",
         go: "Your first match is waiting in the Server Room: the Fire Carrier. Walk up and challenge it. Give my crowd a show!",
         // THE AGENT'S DRAFTS, 2026-12-12 (the Carriers' eggs; listed for the owner line by line in FACILITY-CIRCUIT.md §0)
-        picked: "It picked you. Good instinct.",   // (the approved line's first two sentences; its third, "But nobody walks onto my stage in their first form.", no longer fits here: the evolve moved after battle 2)
-        next: "Two followers! The Ice Carrier is waiting in the Experiment Lab. Two against two this time.",
+        // APPROVED word for word (the owner, 2026-12-12: lines 1, 2, 4, 5, 6 and 7 of FACILITY-CIRCUIT.md §0's draft lines; line 1 "Keep all 3 sentences"). Line 3 (the Crystal after the fire egg)
+        // and line 10 (the refusing Crystal) were CUT the same day: after the fire egg no line, the quest box points the way
+        picked: "It picked you. Good instinct. But nobody walks onto my stage in their first form.",
         evolving: "Watch that egg! One energy card, and it evolves. Your turn comes after this match.",
         back: "Three followers! Now come back to my hall. Your first one has waited long enough.",
         ready: "Two Carriers down. And nobody goes far in my Circuit in their first form.",
@@ -62,6 +63,38 @@ const CIRCUIT_TUTORIAL = {
         feed: "Feed it this.",
         better: "Better. Now you look like a contestant.",
     },
+    // HOLD UNTIL THE BEAT (the owner, 2026-12-12: "Hold until the beat"): in these beats no follower can be evolved, by any card or way, until the Crystal's evolve beat after battle 2 (circuitTutorialEvolveHold);
+    // where you would try, this reason (the agent's words, PROVISIONAL)
+    holdBeats: { open: 1, three: 1, carrier: 1, egg1: 1, next: 1, egg2: 1 },
+    holdWhy: "NOT YET · THE CRYSTAL SAYS WHEN",
+    // THE SCRIPTED LESSONS inside the two Carrier matches (the owner, 2026-12-05 and 06; FACILITY-CIRCUIT.md §0: the five-turn lesson "Split across both": battle 1 teaches moving, attacking and energy;
+    // battle 2 planning a turn, COUNTER lent at the robot's big hit, Instinct, and shows the Carrier's egg evolving). The approved lines of the five turns (2026-12-05, "Looks good") are not written in any
+    // document the agent can read (FACILITY-CIRCUIT.md §0, "A gap in this document"), so EVERY LINE BELOW IS THE AGENT'S DRAFT, PROVISIONAL, for the owner's line-by-line vetting; {SECOND} is the
+    // follower's second attack's name, {NAME} the follower's. The hints (the strip at the top in a battle) and the beeps (the robot's readouts over its head: the owner, 2026-12-05, "the robot speaks
+    // only in beeps and short readouts") are the agent's too.
+    lessons: {
+        lines: {
+            move: "Lesson one: my floor is hexes. Drag MOVE onto a lit hex and step toward that egg. Then END TURN.",
+            attack: "Closer! Now drag its BASIC ATTACK onto the egg. Every follower does one thing a turn: move, attack or play a card.",
+            energy: "See that card in your hand? That's energy. Drag it onto your follower. Energy pays for attacks, and the strong ones cost more.",
+            energyThen: "Now drag {SECOND} onto the egg.",
+            free: "Move, attack, energy: that's a match! Now finish it, the crowd is waiting.",
+            plan: "Two followers, two orders. Give each one a card, then END TURN: they play out in the order you gave them.",
+            counter: "FREEZE! That was a big hit. Here, borrow my COUNTER. Drag it onto your {NAME}: it blocks, and hits back the first one to strike it.",
+            counterBack: "And I'll take my COUNTER back now. Our little secret.",
+            instinct: "Feel that? Pressing forward fills your squad's Instinct. Choose an upgrade: it lasts the whole match.",
+            finish: "Now finish the match! Give my crowd a knockout!",
+            coach: "Hold it! Nobody falls in my first lessons. Drag BLOCK onto your {NAME}: a block halves the next hit.",
+        },
+        hints: { move: "DRAG MOVE ONTO A LIT HEX, THEN END TURN", attack: "DRAG BASIC ATTACK ONTO THE EGG", energy: "DRAG THE ENERGY CARD ONTO YOUR FOLLOWER", energyThen: "NOW DRAG {SECOND} ONTO THE EGG",
+            plan: "GIVE EACH FOLLOWER AN ORDER, THEN END TURN", wait: "PLAN YOUR TURN: AN ORDER FOR EACH FOLLOWER", counter: "DRAG COUNTER ONTO {NAME}", instinct: "CHOOSE AN INSTINCT UPGRADE",
+            finish: "KNOCK OUT THE CARRIER'S EGGS", coach: "DRAG BLOCK ONTO {NAME}" },
+        buttons: { counter: { label: "TAKE COUNTER", sub: "◆ LENT BY THE CRYSTAL · FREE THIS ROUND" }, coach: { label: "GOT IT", sub: "◆ BLOCK HALVES THE NEXT HIT" } },
+        beeps: { start: "BEEP BOOP · CHALLENGER DETECTED", evolve: "BZZT · ◆ ENERGY CARD · EVOLVE", big: "WHIRR · FULL POWER", freeze: "BEEP?", coach: "...BEEP?", lost: "BWOOOP" },
+        refuse: "THE CRYSTAL SAYS: ",   // (an order the lesson does not want this turn: the banner says so, with the step's hint)
+        counterBy: 4,                   // battle 2: the round COUNTER is lent at the latest, if the robot has landed no big hit by then (the agent's, PROVISIONAL)
+        bigCard: "elem_surge",          // battle 2: the card kept in the Ice Carrier's hand till its big hit lands (its own deck's; ELEMENTAL SURGE ×1.5: the agent's, PROVISIONAL)
+    },
     hints: { walk: "TAP THE FLOOR TO WALK", carrier: "CHALLENGE THE FIRE CARRIER IN THE SERVER ROOM", next: "CHALLENGE THE ICE CARRIER IN THE EXPERIMENT LAB", back: "GO BACK TO THE CRYSTAL" },
     types: ["brawler", "sniper", "camper"],   // the three: one of each class, in a random order
     // in order, saved by name. "evolve" (FEED IT before the first match) is SUPERSEDED: a game saved at it comes back on the way to the Fire Carrier. "won" was the end of the part built until
@@ -69,7 +102,7 @@ const CIRCUIT_TUTORIAL = {
     beats: ["open", "three", "evolve", "carrier", "won", "egg1", "next", "egg2", "choose", "done"],
     rnd: null,                      // the dice (Math.random unless a test sets them)
 };
-const _ct = { beat: null, t: 0, spots: null, arrived: false, made: 0, three: [], picker: null, land: null, order: null, leaving: [], picked: null, uid: null, away: false, ringAt: -1e9, hintEl: null, hintNow: "", hops: [], robotEvolved: null };
+const _ct = { lesson: null, beat: null, t: 0, spots: null, arrived: false, made: 0, three: [], picker: null, land: null, order: null, leaving: [], picked: null, uid: null, away: false, ringAt: -1e9, hintEl: null, hintNow: "", hops: [], robotEvolved: null };
 function _ctF() { return typeof frame !== "undefined" ? frame : 0; }
 function _ctRnd() { return (CIRCUIT_TUTORIAL.rnd || Math.random)(); }
 function _ctSkip() { return /[?&]tutorial=skip\b/.test((typeof window !== "undefined" && window.location && window.location.search) || ""); }
@@ -78,7 +111,10 @@ function circuitTutorialBeat() { return _ct.beat; }
 function circuitTutorialPicked() { return _ct.picked; }
 function circuitTutorialSpots() { return _ct.spots; }
 function circuitTutorialHint() { return _ct.hintNow; }
-function circuitTutorialRobotEvolve() { return _ct.robotEvolved; }   // (the Carrier's egg evolved mid-fight: { robot, form, round }, or null)
+function circuitTutorialRobotEvolve() { return _ct.robotEvolved; }
+// HOLD UNTIL THE BEAT (the owner, 2026-12-12): in the tutorial's beats before the Crystal's evolve beat, a reason no follower of yours can be evolved (js/energy.js energyEvolveWhyNot, js/evolution.js
+// evoCheck, js/squadfly.js's picture); null when it may (from the evolve beat on, a game past the tutorial, or not one of yours)
+function circuitTutorialEvolveHold(f) { if (!_ct.beat || !CIRCUIT_TUTORIAL.holdBeats[_ct.beat] || !f || f.team === "red" || f.isRival) return null; return CIRCUIT_TUTORIAL.holdWhy; }   // (the Carrier's egg evolved mid-fight: { robot, form, round }, or null)
 
 // WHETHER A GAME BEGINS WITH IT (js/facilityplay.js facilityPlayStart, before anyone is made): on the hexagon floor, a new game (no follower saved) or one saved during it. A game saved without it
 // (the old facility's, or one begun with &tutorial=skip) has it passed: it starts as the hexagon floor always has.
@@ -109,7 +145,8 @@ function circuitTutorialStart(F, saved) {
 function _ctReset() {
     for (const a of _ct.three.concat(_ct.leaving)) if (a && a._ctShow) _ctRemove(a);
     for (const a of _ct.hops) if (a) { delete a._ctHop; a._flight = null; }
-    Object.assign(_ct, { beat: null, t: 0, spots: null, arrived: false, made: 0, three: [], picker: null, land: null, order: null, leaving: [], picked: null, uid: null, away: false, ringAt: -1e9, hops: [], robotEvolved: null });
+    if (_ct.lesson) circuitTutorialLessonEnd();
+    Object.assign(_ct, { lesson: null, beat: null, t: 0, spots: null, arrived: false, made: 0, three: [], picker: null, land: null, order: null, leaving: [], picked: null, uid: null, away: false, ringAt: -1e9, hops: [], robotEvolved: null });
     _ctHint("");
 }
 // THE HALL'S SPOTS: on a line from the Crystal (CIRCUIT_TUTORIAL.toward), each on the nearest hex's middle you can stand on, clear of the furniture
@@ -145,7 +182,7 @@ function _ctGo(beat, loaded) {
     } else if (beat === "three") { _ctHint(""); _ctSay(L.three); }
     else if (beat === "carrier") { _ctHint(C.hints.carrier); if (!loaded) _ctSay(L.go); }
     else if (beat === "egg1" || beat === "egg2") { _ctHint(""); const r = _ctGiver(); _ct.away = r ? _ctAwayFrom(r, false) : true; if (!_ct.away) _ctGiftLine(); }
-    else if (beat === "next") { _ctHint(C.hints.next); if (!loaded) _ctSay(L.next); }
+    else if (beat === "next") _ctHint(C.hints.next);   // (no line: the Crystal's line 3 was cut, the owner, 2026-12-12; the quest box points the way)
     else if (beat === "choose") { if (!loaded) { _ctSay(L.back); _ctSay(L.ready); } _ct.away = _ctAway(false); _ctHint(_ct.away ? C.hints.back : ""); if (!_ct.away) _ctFeedLine(); }
     else _ctHint("");
     if (!loaded && typeof facilitySaveWrite === "function" && beat !== "open" && beat !== "three") facilitySaveWrite();
@@ -209,7 +246,8 @@ function circuitTutorialTick() {
     for (const a of _ct.leaving.slice()) { if (a._flight) _ctStep(a); if (!a._flight) { _ctPuff(a.x, a.y, C.col); _ctRemove(a); _ct.leaving.splice(_ct.leaving.indexOf(a), 1); } }   // (back into the Crystal: gone)
     for (const a of _ct.hops.slice()) { if (a._flight) _ctStep(a); if (!a._flight || a.dead) { delete a._ctHop; _ct.hops.splice(_ct.hops.indexOf(a), 1); _ctFace(a, player.x, player.y); _ctPuff(a.x, a.y, C.col); } }   // (an egg landed by you: one of yours)
     const battle = typeof cardBattleActive === "function" && cardBattleActive();
-    if (_ct.hintEl) { const want = battle ? "" : _ct.hintNow; if (_ct.hintEl.textContent !== want || (want ? _ct.hintEl.style.display !== "block" : _ct.hintEl.style.display !== "none")) { _ct.hintEl.textContent = want; _ct.hintEl.style.display = want ? "block" : "none"; } }
+    { const want = battle ? (_ct.lesson ? _ct.lesson.hint : "") : _ct.hintNow; if (want && !_ct.hintEl) _ctHintMake(); }   // (in a Carrier's match, the lesson's hint in its place: THE SCRIPTED LESSONS, below)
+    if (_ct.hintEl) { const want = battle ? (_ct.lesson ? _ct.lesson.hint : "") : _ct.hintNow; if (_ct.hintEl.textContent !== want || (want ? _ct.hintEl.style.display !== "block" : _ct.hintEl.style.display !== "none")) { _ct.hintEl.textContent = want; _ct.hintEl.style.display = want ? "block" : "none"; } }
     if (_ct.beat === "open") {
         if (f0 - _ct.ringAt >= C.ringEvery) { _ct.ringAt = f0; _ctRing(S.stage[0], S.stage[1], C.col, C.ringR, 40); }   // the lit ring where you are to stand: ripples spreading from it
         if (Math.hypot(player.x - S.stage[0], player.y - S.stage[1]) <= C.reach) { if (!_ct.arrived) _ctHint(""); _ct.arrived = true; }
@@ -324,10 +362,11 @@ function _ctPuff(x, y, color) { if (typeof elementEffects !== "undefined") eleme
 // ── THE HINT: a small line at the top of the screen (the owner: moving "taught by a small hint on screen only") ──
 const _CT_CSS = "#ctHint{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:45;display:none;padding:8px 16px;background:rgba(7,13,31,.86);border:1px solid #19e6c1;color:#bff7ec;" +
     "font:italic 900 14px var(--neo-font,monospace);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;pointer-events:none}";
+function _ctHintMake() { if (_ct.hintEl || typeof document === "undefined" || !document.createElement || !document.body) return; const st = document.createElement("style"); st.textContent = _CT_CSS; (document.head || document.body).appendChild(st); const el = document.createElement("div"); el.id = "ctHint"; document.body.appendChild(el); _ct.hintEl = el; }
 function _ctHint(text) {
     _ct.hintNow = text || "";
     if (typeof document === "undefined" || !document.createElement || !document.body) return;
-    if (!_ct.hintEl) { if (!_ct.hintNow) return; const st = document.createElement("style"); st.textContent = _CT_CSS; (document.head || document.body).appendChild(st); const el = document.createElement("div"); el.id = "ctHint"; document.body.appendChild(el); _ct.hintEl = el; }
+    if (!_ct.hintEl) { if (!_ct.hintNow) return; _ctHintMake(); }
     _ct.hintEl.textContent = _ct.hintNow; _ct.hintEl.style.display = _ct.hintNow ? "block" : "none";
 }
 
@@ -350,3 +389,157 @@ function circuitTutorialObjective() {
 }
 // THE SAVE (js/facilitysave.js): the beat and who picked you; nothing when it is not running (a game without it has it passed)
 function circuitTutorialSave() { return _ct.beat ? { beat: _ct.beat, uid: (_ct.picked && _ct.picked.uid) || _ct.uid || null } : undefined; }
+
+// ─────────────────────────────────────────────────────────
+//  THE SCRIPTED LESSONS inside the two Carrier matches (FACILITY-CIRCUIT.md §0: the five-turn lesson of 2026-12-05, "Split across both", 2026-12-06; built 2026-12-12, the owner: "Scripted lessons")
+// ─────────────────────────────────────────────────────────
+// BATTLE 1 (the Fire Carrier, eggs 1 against 1): MOVING, ATTACKING, ENERGY, one a round, the Crystal naming the card (the approved beat: "fully scripted (the Crystal says which card to play each turn)"):
+//   round 1 MOVE onto a lit hex · round 2 BASIC ATTACK on the egg · round 3 the energy card attached, then its second attack · round 4 on, free: "finish it".
+// BATTLE 2 (the Ice Carrier, eggs 2 against 2): PLANNING A TURN (round 1: an order for each, END TURN), the Carrier's egg evolving (round 2, js/circuitcards.js _ccEvolve, its line approved), the
+//   ROBOT'S BIG HIT (its ELEMENTAL SURGE kept in its hand till it lands it), then the Crystal FREEZES the fight and LENDS COUNTER (free that round; taken back with a wink as the round ends), then
+//   INSTINCT (the squad's meter topped up to its next level as that round ends, if pressing forward has not filled it: the choice comes up, the Crystal says what it is), then the finish.
+// YOU CANNOT LOSE (the approved beat: "if you would, the Crystal pauses the fight and coaches you, showing the card that saves you"; the agent's reading, PROVISIONAL, for both matches): no follower of
+//   yours falls in a lesson match (a blow that would fell it leaves it at 1 health), and as your next round begins the Crystal pauses it (its box with GOT IT; no order, no END TURN till then) and
+//   names BLOCK on that follower. THE ROBOT'S EGGS STAY UP TILL THE LESSON IS TAUGHT (the agent's, PROVISIONAL): not below 1 health until battle 1's round 4 and battle 2's finish, so every lesson comes.
+// A STEP'S CARD ONLY (the agent's, PROVISIONAL): while a step names a card, an order of another is refused with the step's hint (BLOCK always allowed after the Crystal's coaching); a step whose card cannot be
+//   played now is passed. The robot's side in a lesson match: battle 1's Carrier plays no tactic card till round 4 (its egg's plain hit: VANGUARD's); battle 2's plays its deck by its style, ELEMENTAL SURGE kept
+//   for the big hit. NOT HERE: your cube's part (no class on the hexagon floor: nothing of the cube's to teach), tactic cards of your own deck (no step names one), the Ultimate (its own pop-up, not built).
+function _ctLX() { return CIRCUIT_TUTORIAL.lessons; }
+function circuitTutorialLesson() { const L = _ct.lesson; return L ? { match: L.match, step: L.step, round: L.round, frozen: L.frozen || null, lent: L.lent ? { round: L.lent.round, given: !!L.lent.given, played: !!L.lent.played, back: !!L.lent.back, name: _ctLName(L.lent.f) } : null, big: L.big ? { round: L.big.round } : null, coach: L.coached.slice(), done: L.done.slice(), released: !!L.released, hint: L.hint, beeps: L.beeps.slice() } : null; }
+function circuitTutorialLessonHint() { return _ct.lesson ? _ct.lesson.hint : ""; }
+function _ctLName(f) { return typeof unitTypeLabel === "function" && f ? String(unitTypeLabel(f)) : "FOLLOWER"; }
+function _ctLFill(t, f) { const sq = _ctLSquad(), g = f || sq[0], sec = g && typeof cardBattleCards === "function" ? (cardBattleCards(g).find(c => c.kind === "move") || {}).name : null; return String(t).replace(/\{NAME\}/g, _ctLName(g)).replace(/\{SECOND\}/g, sec || "ITS SECOND ATTACK"); }
+function _ctLSquad() { return typeof _cbSquad === "function" ? _cbSquad().filter(f => f && f.isFollower && !f.dead && f.health > 0) : []; }
+function _ctLRobot() { const L = _ct.lesson; return L ? _ctRobot(L.robot) : null; }
+function _ctBeep(k) { const r = _ctLRobot(), t = _ctLX().beeps[k]; if (_ct.lesson && t) _ct.lesson.beeps.push(t); if (!r || !t || typeof floatingTexts === "undefined") return; floatingTexts.push({ world: true, x: r.x, y: r.y, text: t, color: r.col || "#ffe733", size: 13, life: 110, vy: -0.03 }); }
+function _ctLSay(k, f, now) { const t = _ctLFill(_ctLX().lines[k], f); if (typeof dialogueSay === "function") dialogueSay("crystal", t, { key: "ctut:lesson:" + k + ":" + (_ct.lesson ? _ct.lesson.round : 0), group: "ctut:lesson", now: !!now }); return t; }
+function _ctLHint(k, f) { const L = _ct.lesson; if (!L) return; L.hint = k ? _ctLFill(_ctLX().hints[k], f) : ""; }
+// a Carrier's match begins with its cards (js/circuitcards.js circuitCardsBegin, a tutorial line-up): the lesson of that match
+function circuitTutorialLessonBegin(robotId) {
+    const M = _ctMatch(_ct.beat); if (!M || M.robot !== robotId) { _ct.lesson = null; return null; }
+    _ct.lesson = { match: _ct.beat, robot: robotId, step: null, round: 0, i: -1, frozen: null, lent: null, big: null, coach: null, coached: [], coachedF: [], done: [], beeps: [], released: false, hint: "", want: null, attached: false };
+    _ctBeep("start"); return _ct.lesson;
+}
+function circuitTutorialLessonEnd() {
+    const L = _ct.lesson; if (!L) return; _ct.lesson = null;
+    if (typeof dialogueDismiss === "function") { dialogueDismiss("ctut:lesson"); dialogueDismiss("ctut:freeze"); }
+    if (L.lent && !L.lent.back) _ctLTakeBack(L, true);   // (the battle over with COUNTER still lent: back to the Crystal, no line)
+}
+// THE STEPS, in order: battle 1's by its rounds; battle 2's by what has happened
+function _ctLNext(L) {
+    if (L.match === "carrier") { const order = ["move", "attack", "energy", "free"]; const k = order.indexOf(L.step); if (L.step && L.step !== "free" && L.done.indexOf(L.step) < 0) return L.step; return order[Math.min(order.length - 1, k + 1)]; }
+    if (L.step === "finish") return "finish";
+    if (L.step === "instinct") return "finish";
+    if (L.step === "counter") return L.done.indexOf("instinct") >= 0 ? "finish" : "instinct";
+    if (!L.step) return "plan";
+    if (L.big && L.big.round < L.round || L.round >= _ctLX().counterBy) return "counter";
+    return "wait";
+}
+function _ctLDone(k) { const L = _ct.lesson; if (L && L.done.indexOf(k) < 0) L.done.push(k); }
+// YOUR ROUND BEGINS (js/cardbattle.js _cbYourTurn, last): the coaching first if one of yours was spared, then the step's line and hint
+function circuitTutorialLessonRound() {
+    const L = _ct.lesson; if (!L || typeof _cb === "undefined") return;
+    L.round = _cb.round; L.attached = false; L.want = null;
+    _ctLRoundEnd(L, false);   // (what the last round's end owes, where the game has no round's end of its own: COUNTER back, Instinct)
+    const step = _ctLNext(L); L.step = step; const LX = _ctLX();
+    if (L.match === "carrier") {
+        if (step === "free") { if (!L.released) { L.released = true; _ctLSay("free"); } _ctLHint(""); }
+        else { if (L.saidAt !== step) { L.saidAt = step; _ctLSay(step); } _ctLHint(step); L.want = step === "move" ? "walk" : step === "attack" ? "basic" : "attach";
+            if (!_ctLCan(L.want)) { _ctLDone(step); L.want = null; _ctLHint(""); } }   // (its card cannot be played now: the step is passed)
+    } else {
+        if (step === "plan") { _ctLSay("plan"); _ctLHint("plan"); _ctLDone("plan"); }
+        else if (step === "wait") _ctLHint("wait");
+        else if (step === "counter") _ctLLend(L);
+        else if (step === "instinct") { _ctLDone("instinct"); L.step = "finish"; _ctLFinish(L); }   // (no Instinct in this game: on to the finish)
+        else if (step === "finish") { if (!L.released) _ctLFinish(L); else _ctLHint("finish"); }
+    }
+    if (L.coach) _ctLCoach(L);
+}
+function _ctLFinish(L) { L.released = true; _ctLSay("finish"); _ctLHint("finish"); }
+function _ctLCan(want) {   // can the step's card be played by one of yours now?
+    const sq = _ctLSquad(); if (!sq.length) return false;
+    if (want === "attach") return typeof cardBattleEnergyHand === "function" && cardBattleEnergyHand().length > 0;
+    return sq.some(f => typeof cardBattleCards === "function" && cardBattleCards(f).some(c => c.kind === want && c.ready));
+}
+// COUNTER LENT (the owner, 2026-12-05: "The Crystal lends COUNTER" at the robot's big hit; "the Crystal freezes the fight and lends you a tactic card, taking it back after with a wink"): the fight
+// frozen (no order, no END TURN) till you take it; then it is in your hand, free this round, and the hint names the follower the big hit landed on
+function _ctLLend(L) {
+    const sq = _ctLSquad(), f = (L.big && L.big.prey && sq.indexOf(L.big.prey) >= 0 && L.big.prey) || sq.slice().sort((p, q) => p.health / p.maxHealth - q.health / q.maxHealth)[0] || null;
+    L.lent = { f, round: L.round, given: false, back: false }; L.frozen = "counter"; _ctBeep("freeze"); _ctLHint("");
+    const B = _ctLX().buttons.counter;
+    if (typeof dialogueSay === "function") dialogueSay("crystal", _ctLFill(_ctLX().lines.counter, f), { key: "ctut:freeze:counter", group: "ctut:freeze", hold: true, now: true, choices: [{ label: B.label, sub: B.sub, col: CIRCUIT_TUTORIAL.col, fn: () => circuitTutorialLessonTake() }] });
+}
+function circuitTutorialLessonTake() {   // TAKE COUNTER (the Crystal's box), or GOT IT (its coaching): the fight goes on
+    const L = _ct.lesson; if (!L || !L.frozen) return false; const was = L.frozen; L.frozen = null;
+    if (typeof dialogueDismiss === "function") dialogueDismiss("ctut:freeze");
+    if (was === "counter" && L.lent && !L.lent.given && typeof _cb !== "undefined" && _cb.tc) { _cb.tc.hand.push("counter"); L.lent.given = true; _ctLHint("counter", L.lent.f); L.want = "counter"; _ctLDone("counter"); if (typeof _cbRefresh === "function") _cbRefresh(); }
+    if (was === "coach") { const f = L.coach; L.coach = null; _ctLHint("coach", f); L.coachF = f; }
+    return true;
+}
+// a lent COUNTER costs nothing while lent (js/cardbattle.js cardBattleCost)
+function circuitTutorialLentFree(id) { const L = _ct.lesson; return !!L && id === "counter" && !!L.lent && L.lent.given && !L.lent.back && !L.lent.played; }
+function _ctLTakeBack(L, quiet) {   // its copy out of your deck again: the used pile first (played, or the hand discarded), then the hand, then the pool
+    const T = typeof _cb !== "undefined" ? _cb.tc : null; L.lent.back = true; if (!T || !L.lent.given) return;
+    for (const pile of [T.used, T.hand, T.pool]) { const i = pile.lastIndexOf("counter"); if (i >= 0) { pile.splice(i, 1); break; } }
+    if (!quiet) { _ctLSay("counterBack"); if (typeof floatingTexts !== "undefined" && typeof player !== "undefined" && player) floatingTexts.push({ world: true, x: player.x, y: player.y, text: "COUNTER · BACK TO THE CRYSTAL ;)", color: CIRCUIT_TUTORIAL.col, size: 12, life: 100, vy: -0.03 }); }
+}
+// THE ROUND ENDS (js/cardbattle.js _cbSpeedFinish, before Instinct's choice): COUNTER back; after the COUNTER round, Instinct topped up to its next level so the choice comes now, the Crystal saying what it is
+function circuitTutorialLessonRoundEnd() { const L = _ct.lesson; if (L) _ctLRoundEnd(L, true); }
+function _ctLRoundEnd(L, atEnd) {   // atEnd: the round that ended is _cb.round (else, called as the next begins, the one before it)
+    if (typeof _cb === "undefined") return;
+    const back = !!L.lent && L.lent.given && !L.lent.back && (atEnd ? L.lent.round <= _cb.round : L.lent.round < _cb.round);
+    if (back) _ctLTakeBack(L, false);
+    if (!atEnd || L.match !== "next" || typeof instinctOn !== "function" || !instinctOn() || !_cb.inst || L.done.indexOf("instinct") >= 0) return;
+    const I = _cb.inst;
+    if (back && !(I.pending > 0) && I.level < INSTINCT.top) instinctTick(Math.max(0.5, INSTINCT.perLevel - I.ticks));   // (after COUNTER, the meter topped up to its next level: the choice comes now)
+    if (I.pending > 0) { _ctLDone("instinct"); if (back) L.step = "instinct"; _ctLSay("instinct", null, true); _ctLHint("instinct"); }   // (the choice up, by pressing forward or topped up: the Crystal says what it is, once)
+}
+// AN ORDER GIVEN IN A LESSON (js/cardbattle.js _cbOrder): why it is refused, or null
+function circuitTutorialLessonGate(f, kind, id) {
+    const L = _ct.lesson; if (!L) return null;
+    if (L.frozen) return _ctLX().refuse + "TAP " + (L.frozen === "counter" ? _ctLX().buttons.counter.label : _ctLX().buttons.coach.label);
+    if (kind === "attach") return null;   // (an energy card attached: never refused but while frozen)
+    if (kind === "block" && L.coachF === f) return null;   // (BLOCK, where the Crystal has just named it)
+    const W = L.want; if (!W || W === "attach" && L.attached) return null;
+    if (W === "counter") { if (!L.lent || f !== L.lent.f || L.lent.played) return null; if (kind === "chance" && id === "counter") return null; const c = typeof cardBattleCards === "function" ? cardBattleCards(f).find(q => q.kind === "chance" && q.id === "counter") : null; return c && c.ready ? _ctLX().refuse + L.hint : null; }
+    if (W === "attach") return _ctLX().refuse + L.hint;
+    if (kind === W) return null;
+    const c = typeof cardBattleCards === "function" ? cardBattleCards(f).find(q => q.kind === W) : null; if (!c || !c.ready) return null;   // (its card cannot be played: no gate)
+    return _ctLX().refuse + L.hint;
+}
+function circuitTutorialLessonOrdered(f, kind, id) {   // an order given (js/cardbattle.js _cbOrder): the step done
+    const L = _ct.lesson; if (!L) return;
+    if (L.want === "walk" && kind === "walk") { _ctLDone("move"); L.want = null; _ctLHint(""); }
+    else if (L.want === "basic" && kind === "basic") { _ctLDone("attack"); L.want = null; _ctLHint(""); }
+    else if (L.want === "counter" && kind === "chance" && id === "counter" && L.lent) { L.lent.played = true; L.want = null; _ctLHint(""); }
+    else if (kind === "block" && L.coachF === f) { L.coachF = null; _ctLHint(L.want === "counter" && L.lent ? "counter" : L.step && _ctLX().hints[L.step] && L.want ? L.step : "", L.lent && L.lent.f); }
+}
+function circuitTutorialLessonAttached(el, f) {   // an energy card attached (js/cardbattle.js cardBattleAttach): battle 1's energy step, then its second attack named
+    const L = _ct.lesson; if (!L || L.want !== "attach" || L.attached) return;
+    L.attached = true; _ctLDone("energy"); L.want = null; _ctLSay("energyThen", f, true); _ctLHint("energyThen", f);
+}
+function circuitTutorialLessonFrozen() { return !!(_ct.lesson && _ct.lesson.frozen); }   // (js/cardbattle.js cardBattleEndTurn: no END TURN while the Crystal has the fight frozen)
+// YOU CANNOT LOSE (js/helpers.js applyDamage): a blow that would fell one of yours in a lesson match leaves it at 1 health (the Crystal coaches you as your next round begins); a blow that would fell
+// the robot's last egg before its lesson is taught leaves that at 1 too. The damage to take
+function circuitTutorialSpare(t, dmg) {
+    const L = _ct.lesson; if (!L || !t || !(dmg > 0) || typeof _cb === "undefined" || _cb.phase !== "on" || !(t.health > 0) || dmg < t.health) return dmg;
+    if (t.isFollower && t.team === "green" && _cb.squad && _cb.squad.indexOf(t) >= 0) { if (!L.coach && L.coachedF.indexOf(t) < 0) L.coach = t; return Math.max(0, t.health - 1); }   // (the coaching once a follower a match; it is spared every time)
+    if (t.isRival && !L.released && _cb.foes.indexOf(t) >= 0 && !_cb.foes.some(a => a !== t && !a.dead && a.health > 0)) return Math.max(0, t.health - 1);
+    return dmg;
+}
+function _ctLCoach(L) {   // the Crystal pauses the fight and names the card that saves you
+    const f = L.coach; if (!f || f.dead || L.frozen) return; L.coached.push(L.round); L.coachedF.push(f); L.frozen = "coach"; _ctBeep("coach");
+    const B = _ctLX().buttons.coach;
+    if (typeof dialogueSay === "function") dialogueSay("crystal", _ctLFill(_ctLX().lines.coach, f), { key: "ctut:freeze:coach:" + L.round, group: "ctut:freeze", hold: true, now: true, choices: [{ label: B.label, sub: B.sub, col: CIRCUIT_TUTORIAL.col, fn: () => circuitTutorialLessonTake() }] });
+}
+// THE ROBOT'S SCRIPT in a lesson match (js/circuitcards.js): calm (no tactic card: battle 1 till its round 4), the card kept in its hand for the big hit (battle 2), the big hit landed
+function circuitTutorialRobotScript(R) {
+    const L = _ct.lesson; if (!L || !R || R.id !== L.robot) return null;
+    if (L.match === "carrier") return { calm: !L.released };
+    return { stack: !L.big ? _ctLX().bigCard : null };
+}
+function circuitTutorialRobotBig(a, prey) {   // one of its forms strikes with a MODIFY card on its hit (js/circuitcards.js circuitCardsSlot): battle 2's big hit
+    const L = _ct.lesson; if (!L || L.match !== "next" || L.big || typeof _cb === "undefined") return;
+    L.big = { round: _cb.round, prey: prey || null, by: a || null }; _ctBeep("big");
+}
+function circuitTutorialRobotBeep(k) { if (_ct.lesson) _ctBeep(k); }

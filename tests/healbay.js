@@ -131,6 +131,31 @@ const C7 = [[0, 0], [1, 0], [0.5, 0.866], [-0.5, 0.866], [-1, 0], [-0.5, -0.866]
   } catch (e) { out.threw = String(e && e.stack || e).slice(0, 600); }
   out.errs = window.__errs.slice(0, 6); var pre = document.createElement('pre'); pre.id = '__ci'; pre.style.display = 'none'; pre.textContent = JSON.stringify(out); document.body.appendChild(pre);
 })(0);`);
+    group('NO ROBOT ON IT (the owner, 2026-12-12: keep the Carriers, and any robot, from stopping or standing on the bay\'s seven hexes; js/circuit.js circuitOnBay)');
+    const RB = await boot('?hexfloor&tutorial=skip');
+    check('its seven hexes are the bay\'s for the robots (circuitOnBay), the hexes round them not; no robot is placed on one (the Ice Carrier strolls the Experiment Lab, where the bay stands)', () => {
+        const r = RB.J(`(function(){ const C7 = ${JSON.stringify(C7)}; return { on: C7.map(c => circuitOnBay(__B.x + c[0], __B.y + c[1])), off: [[2, 0], [-2, 0], [0, 1.732 * 1.15]].map(c => circuitOnBay(__B.x + c[0], __B.y + c[1])), homes: circuitRobots().map(q => q.id + ':' + circuitOnBay(q.homeX, q.homeY)), ice: !!circuitRobots().find(q => q.id === 'carrier_ice' && q.zone) }; })()`);
+        same(r.on.join(), 'true,true,true,true,true,true,true', 'the seven'); same(r.off.join(), 'false,false,false', 'round them'); same(r.homes.join(), 'carrier_fire:false,carrier_ice:false', 'the homes'); same(r.ice, true, 'the Ice Carrier strolls its area');
+    });
+    check('strolling its area for two minutes, with you near it and far off, the Ice Carrier never stops on the bay, and no spot it settles on is the bay\'s', () => {
+        const r = RB.J(`(function(){ const q = circuitRobots().find(x => x.id === 'carrier_ice'); let stopped = 0, settled = 0, moves = 0, px = q.x, py = q.y; const far = [q.x + 30, q.y + 30];
+            for (let i = 0; i < 7200; i++) { if (i % 1200 === 0) { const near = (i / 1200) % 2 === 1; player.x = player.targetX = player.visualX = near ? q.x + 2.5 : far[0]; player.y = player.targetY = player.visualY = near ? q.y : far[1]; }
+                frame++; circuitTick(); const still = q.x === px && q.y === py; if (!still) moves++; if (still && circuitOnBay(q.x, q.y)) stopped++; if (circuitOnBay(q.homeX, q.homeY)) settled++; px = q.x; py = q.y; }
+            return { stopped, settled, moves }; })()`);
+        same(JSON.stringify([r.stopped, r.settled]), '[0,0]', 'frames stopped on the bay, homes on it'); ok(r.moves > 100, 'it strolled: ' + r.moves + ' frames moving');
+    });
+    check('crossing the bay with you beside it, a robot walks on (it pauses for you only off the bay); one waiting for you in the tutorial, found on the bay, walks off it (toward its spot) before it waits; in a battle it never steps back onto the bay', () => {
+        const r = RB.J(`(function(){ const q = circuitRobots().find(x => x.id === 'carrier_ice'), o = {}; q.x = __B.x - 1.5; q.y = __B.y; q.walk = { pts: [[__B.x, __B.y], [__B.x + 2.5, __B.y]], i: 0 }; q.goal = null; q.lead = false; q.rest = frame + 1e6;
+            player.x = player.targetX = player.visualX = __B.x; player.y = player.targetY = player.visualY = __B.y + 2; let still = 0, px = q.x, py = q.y;
+            for (let i = 0; i < 400 && q.walk; i++) { frame++; circuitTick(); if (q.x === px && q.y === py && circuitOnBay(q.x, q.y)) still++; px = q.x; py = q.y; } o.cross = [still, circuitOnBay(q.x, q.y), Math.hypot(q.x - __B.x, q.y - __B.y) > 1.5];
+            const held = circuitTutorialHoldsRobot; circuitTutorialHoldsRobot = r => r === q; q.x = __B.x; q.y = __B.y; q.walk = null; for (let i = 0; i < 600; i++) { frame++; circuitTick(); } o.held = [circuitOnBay(q.x, q.y), Math.hypot(q.x - __B.x, q.y - __B.y) > 1];
+            const hx = q.x, hy = q.y; for (let i = 0; i < 300; i++) { frame++; circuitTick(); } o.stays = q.x === hx && q.y === hy; circuitTutorialHoldsRobot = held;
+            const lay0 = _cb.lay, sl0 = _cb.slots, f0 = q.forms; _cb.lay = { mx: __B.x - 1.6, my: __B.y, ux: 1, uy: 0 }; _cb.slots = new Map(); q.forms = []; const b = _ciBehind(q); _cb.lay = lay0; _cb.slots = sl0; q.forms = f0;
+            o.behind = b ? circuitOnBay(b.x, b.y) : 'none'; return o; })()`);
+        same(JSON.stringify(r.cross), '[0,false,true]', 'crossing: frames paused on it, where it paused for you (off the bay, past it)'); same(JSON.stringify([r.held, r.stays]), '[[false,true],true]', 'held: walked off the bay (toward its spot), then waiting there');
+        same(r.behind, false, 'its step back in a battle');
+    });
+
     group('IN A REAL BROWSER: THE HEXAGON FLOOR IN THE 3D VIEW WITH CARD BATTLES');
     check('it starts with no error, the view ready and showing; the view draws the bay; a follower on it heals', () => {
         if (R === null) { console.log('       (no Chromium here: not run)'); return; }

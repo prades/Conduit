@@ -346,6 +346,7 @@ function evolvedDef(f) { return f && f.evolved ? EVOLUTIONS[f.evolved] || null :
 // Evolve it now if it is due. True when it did.
 function evoCheck(f) {
     if (!f || f.dead || !f.isFollower || f.evolved || f.noEvolve || f.team !== "green" || !((f.level || 0) >= EVOLVE_LEVEL)) return false;   // (noEvolve: one that must stay unevolved; the Ant Nest's test console set it, removed in build 2026-11-12d)
+    if (typeof circuitTutorialEvolveHold === "function" && circuitTutorialEvolveHold(f)) return false;   // THE CIRCUIT'S TUTORIAL: no evolving till the Crystal's beat after battle 2 (the owner, 2026-12-12: "Hold until the beat"; js/circuittutorial.js)
     if (typeof energySacrificeOn === "function" && energySacrificeOn() && energyFor(f)) return false;   // EVOLVING BY SACRIFICE (js/energy.js energyEvolve): you evolve it, giving up a card of the element you choose; nothing evolves on its own
     if (typeof energySlots === "function" && energyFor(f) && !energySlots(f)[0]) return false;   // ENERGY CARDS (js/energy.js): it evolves only with an energy card in its slot; its element is the card's
     const d = evolutionFor(f);

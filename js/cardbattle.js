@@ -1385,6 +1385,7 @@ function _cbYourTurn() {
     _cb.sqAll = []; _cb.slot = null; _cb.miss = null;
     if (_cbSpeedOn()) { _cbFoeBlockClear(); _cbFoePlan(); }   // (BOTH SIDES PLAN: last round's enemy blocks are down; the enemies pick now, unseen, before you plan)
     _cb.turn = { who: "you", t0: _cbF() };
+    if (typeof circuitTutorialLessonRound === "function") circuitTutorialLessonRound();   // (THE CIRCUIT'S TUTORIAL: a Carrier match's scripted lesson for this round, js/circuittutorial.js)
 }
 // PLAY A CARD (the drag, §2.17; the tests call it too): `f` a member of the squad still up, `kind` "basic", "move" (with its `id`) or "ult", `target` the enemy it was dropped on (another
 // place: the nearest enemy to it; the agent's, for a move with no single target, §11.4). False when it cannot be played now.
@@ -2203,6 +2204,7 @@ function _cbOrder(f, kind, id, target) {   // a card dropped in your round: held
     if (!f || f.dead || !(f.health > 0) || _cbSquad().indexOf(f) < 0) return false;
     if (kind === "shuffle" && cardBattleDeckOn()) return cardBattleShuffle();   // (SHUFFLE: nobody's card, played at once)
     if ((kind === "team" || (kind === "chance" && CARD_CHANCE[id] && CARD_CHANCE[id].team)) && cardBattleDeckOn()) return cardBattleTeam(id);   // (A TEAM CARD: the cube's, played at once)
+    { const g = typeof circuitTutorialLessonGate === "function" ? circuitTutorialLessonGate(f, kind, id) : null; if (g) { _cb.say = { text: g, until: _cbF() + 150 }; _cbRefresh(); return false; } }   // (THE CIRCUIT'S TUTORIAL: the card the Crystal names this turn, js/circuittutorial.js)
     if (_cb.acted.has(f) && f._cbSpeedPt && _cbIsAttack(kind) && !(f._cbExtra > 1) && !(_cb.instAp > 0) && _cb.orders.some(o => o.f === f && _cbIsAttack(o.kind))) return say("ONE ATTACK A TURN \u00b7 ITS SECOND POINT MOVES, BLOCKS OR PLAYS A TACTIC CARD");   // (SPEED: a FAST one's second point is never a second attack)
     if (_cb.acted.has(f)) { if (!_cbSecondOk(f)) return say(_cbTurnSay(f)); }   // (FOCUS IS ITS TURN: the playtest, docs/TACTIC-PLAYTEST.md) (one action point a turn, §2.15; a second one, ADRENALINE or DOUBLE TIME, step 5: spent as the order is given, below)
     if (CARD_BATTLE.typed && kind !== "shuffle") { const W = _cbModsWaiting(f), k = Object.keys(W).find(q => q !== kind); if (k && !W[kind] && _cbLastThing(f)) return say(_cbModsSay(W, k)); }   // (THE PLAYTEST: its last thing would leave the MODIFY cards on another attack to waste)
@@ -2219,7 +2221,9 @@ function _cbOrder(f, kind, id, target) {   // a card dropped in your round: held
     const lock = _cbSpeedOn() && aimK === "tile" && foe && !fl ? (() => { const q = _cbSq(foe), h = cardHex(q[0], q[1]); return { x: h[0], y: h[1], tile: true }; })() : null;   // (BY SPEED, HITS WHO'S THERE: a blast dropped on an enemy keeps the hex it stands on now)
     _cb.orders.push({ f, kind, id: kind === "move" || kind === "chance" ? id : null, target: kind === "walk" ? target : (lock || fl || foe || (aimK === "tile" && target && target.tile ? target : null)), aimK, inReach, paid, tc, free2, at: ++_cbSeq });
     if (free2) f._cbFree2--;   // (DOUBLE TIME's free order: spent by this one)
-    if (_cb.acted.has(f)) _cbSecondUse(f); _cb.acted.add(f); _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 ORDER " + _cb.orders.length + " \u00b7 " + card.name, until: _cbF() + 90 }; _cbAdvance(f); _cbRefresh(); return true;
+    if (_cb.acted.has(f)) _cbSecondUse(f); _cb.acted.add(f); _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 ORDER " + _cb.orders.length + " \u00b7 " + card.name, until: _cbF() + 90 }; _cbAdvance(f);
+    if (typeof circuitTutorialLessonOrdered === "function") circuitTutorialLessonOrdered(f, kind, id);   // (THE CIRCUIT'S TUTORIAL: the lesson's step done)
+    _cbRefresh(); return true;
 }
 // THE NEXT ONE (the owner, 2026-12-06: "when you've selected a move for a creature, it should automatically go to the next creature who's waiting for an order"): an order given to the one
 // shown, the fan shows the next of the squad after it with no order yet (round to the top); when every one has its order, one with an action point still its own (a FAST one's second, DOUBLE
@@ -2272,6 +2276,7 @@ function _cbDropOrder(o) {   // an order taken out of the plan: its energy and i
 function _cbPlanClash(w) { const k = cardHexKey(w.target.x, w.target.y); for (const [a] of _cb.slots) { if (!a || a === w.f || a.dead || _cb.out.has(a)) continue; const q = _cbSq(a); if (cardHexKey(q[0], q[1]) === k) return true; } return false; }
 function cardBattleEndTurn() {   // END TURN: the orders play out, in the order given
     if (!planOn() || _cb.playing || !_cb.turn || _cb.turn.who !== "you" || (!_cb.orders.length && !_cb.guarded && !_cb.kindled)) return false;   // (nothing ordered: nothing to play out; a turn is not skipped)
+    if (typeof circuitTutorialLessonFrozen === "function" && circuitTutorialLessonFrozen()) return false;   // (THE CIRCUIT'S TUTORIAL: the Crystal has the fight frozen, js/circuittutorial.js)
     if (_cbSpeedOn()) return _cbSpeedStart();   // (BOTH SIDES PLAN: cards first, then both sides by speed)
     _cbEnAuto(); _cbTcPlacedClear();   // (ENERGY IN THE HAND: nothing placed, the first card to the highest level, §2.9; a placed tactic card can no longer be taken back)
     _cb.playing = true; for (const f of _cbSquad()) if (f) _cb.acted.add(f); _cb.popPick = null; _cbNextOrder(); return true;
@@ -2453,7 +2458,7 @@ function _cbSpeedEnd() {   // THE ROUND'S END: what began and ended the enemies'
     if (typeof cardUltWindow === "function" && cardUltWindow()) { _cb.turn = { who: "foe", a: null, t0: _cbF(), hit: 0, queue: [], run: false, speed: true, end: true, field: _cbF() }; _cbRefresh(); return; }   // (an Ultimate's field, its turn's worth)
     _cbSpeedFinish();
 }
-function _cbSpeedFinish() { _cb.sqAll = []; _cb.slot = null; if (instinctPickDue()) { _cbInstPickTurn(); _cbRefresh(); return; } _cbYourTurn(); _cbRefresh(); }
+function _cbSpeedFinish() { _cb.sqAll = []; _cb.slot = null; if (typeof circuitTutorialLessonRoundEnd === "function") circuitTutorialLessonRoundEnd();   /* (THE CIRCUIT'S TUTORIAL: COUNTER given back, Instinct's lesson: js/circuittutorial.js) */ if (instinctPickDue()) { _cbInstPickTurn(); _cbRefresh(); return; } _cbYourTurn(); _cbRefresh(); }
 // ENERGY IN THE HAND, STEP 3 (build 2026-11-17fs; docs/INSTINCT-BATTLES.md §2.2, §2.3, §2.7a, §9 step 3; the owner, 2026-12-04: "Step 3"). With CARD_BATTLE.energy (the same ?instinct switch):
 //   THE HAND     a shared hand of energy cards, one drawn at the start of each of your rounds (one more for each ENERGY upgrade of Instinct), from THE POOL: the run's energy stock and the energy
 //                cards the squad wears, as copies (nothing is consumed; the deck the player builds is step 4; an empty pool takes the used cards back, in place of step 4's SHUFFLE card).
@@ -2491,10 +2496,12 @@ function _cbEnMatching(f) { return f ? cardBattleEnergyOf(f).filter(el => el ===
 function cardBattleAttach(el, f) {   // an energy card of the hand placed on one of yours: no action point
     if (!cardBattleEnergyOn() || !_cb.turn || _cb.turn.who !== "you" || _cb.playing || !f || !_cbConduitOk(f)) return false;
     const E = _cb.en, i = E.hand.indexOf(el); if (i < 0) return false;
+    if (typeof circuitTutorialLessonFrozen === "function" && circuitTutorialLessonFrozen() && !_cb.playing) return false;   // (THE CIRCUIT'S TUTORIAL: frozen by the Crystal)
     E.hand.splice(i, 1); let a = E.on.get(f); if (!a) { a = []; E.on.set(f, a); } a.push(el); E.placed = true;
     const kept = el === f.element, lab = typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase();
     _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " · +" + lab + " ENERGY · " + (kept ? "KEPT" : "THIS ROUND ONLY"), until: _cbF() + 120 };
     if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: f.x, y: f.y, text: "+" + lab, color: typeof energyColor === "function" ? energyColor(el) : "#fff", size: 12, life: 50, vy: -0.03 });
+    if (typeof circuitTutorialLessonAttached === "function") circuitTutorialLessonAttached(el, f);   // (THE CIRCUIT'S TUTORIAL: battle 1's energy lesson)
     _cbRefresh(); return true;
 }
 // THE ONE WITH THE LEAST ENERGY (the owner, 2026-12-05, asked whether every unplaced energy card or only one goes to the highest-level creature: "The one with the least ener[gy]"): an energy card
@@ -2521,6 +2528,7 @@ const MAGE_BASIC_COST = 1;
 function cardBattleCost(f, kind, id) {   // what a card costs its follower, in energy
     if (!cardBattleEnergyOn() || !f) return 0; const c = f.evolved && ENERGY_COSTS[f.evolved];
     if (kind !== "chance" && _cbFree2Now(f)) return 0;   // (DOUBLE TIME: its second order paid nothing)
+    if (kind === "chance" && typeof circuitTutorialLentFree === "function" && circuitTutorialLentFree(id)) return 0;   // (THE CIRCUIT'S TUTORIAL: COUNTER lent by the Crystal, free while lent)
     const n = kind === "basic" ? (f.role === "sniper" && f.team !== "red" ? MAGE_BASIC_COST : 0)   // (A MAGE'S PRIMARY ATTACK: yours; a robot's forms pay nothing yet, docs/FACILITY-CIRCUIT.md §4)
         : kind === "move" ? (c ? Math.max(0, (typeof techSecondCost === "function" && techSecondCost(id) !== undefined ? techSecondCost(id) : c[0]) - (f._cbCap > 0 ? 1 : 0)) : 0) : kind === "ult" ? (c ? c[1] : 0) : kind === "chance" && cardBattleDeckOn() && typeof tacticCostFor === "function" ? tacticCostFor(id, _cbRole(f)) : 0;   // (THE DECK: a tactic card's, §2.6; a CLASS CARD free on its class and one more on any other, js/decks.js tacticCostFor)
     return n > 0 ? Math.max(0, n - _cbResCut(kind, id)) : n;   // (RESONANCE: the field's discount, never below 0)

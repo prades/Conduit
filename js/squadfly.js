@@ -208,7 +208,7 @@ function _sfMovesDraw(E, f) {
 function _sfEnergyDraw(E, f) {
     const box = E.energy; if (!box) return;
     const on = typeof energyFor === "function" && energyFor(f), held = on ? (typeof energySacrificeOn === "function" && energySacrificeOn() ? energyHeldElements() : energyHeld()) : [], sac = on && typeof energySacrificeOn === "function" && energySacrificeOn();
-    const sig = on ? [energySig(f), f.element, !!f.evolved, _sfDD, f.uid || f.id || "", sac ? "S" + f.level + (energyEvolveReady(f) ? "r" : "") + (_sfDD === "evo" ? _sfEvoImgs(f, held) : "") : ""].join("|") : "";
+    const sig = on ? [energySig(f), f.element, !!f.evolved, _sfDD, f.uid || f.id || "", sac ? "S" + f.level + (energyEvolveReady(f) ? "r" : "") + (_sfDD === "evo" ? _sfEvoImgs(f, held) : "") + (typeof circuitTutorialEvolveHold === "function" && circuitTutorialEvolveHold(f) ? "h" : "") : ""].join("|") : "";
     if (sig === E.enSig) return;
     E.enSig = sig; box.textContent = ""; const under = E.unl || box, tw = E.trayw || box; if (E.unl) E.unl.textContent = ""; if (E.trayw) E.trayw.textContent = "";
     for (const el of [box, E.unl]) if (el && el.style) el.style.display = on ? "" : "none";
@@ -248,10 +248,10 @@ function _sfEvolveOpts(f, held) {   // (and THE CRYSTAL'S CARDS in the Circuit's
     return gift.concat(held.filter(el => gift.indexOf(el) < 0)).map(el => ({ el, gift: gift.indexOf(el) >= 0, d: typeof evolutionForElement === "function" ? evolutionForElement(f, el) : null })).filter(o => o.d && !energyEvolveWhyNot(f, o.gift ? null : o.el));
 }
 function _sfEvoImgs(f, held) { return _sfEvolveOpts(f, held).map(o => typeof _evoImg === "function" && _evoImg(o.d) ? 1 : 0).join(""); }   // (a form's picture that has not arrived: drawn again when it has)
-function _sfPicEvolve(E, state) {   // the picture's EVOLVE NOW: "now" lit, "wait" dim (ready, no card), null nothing
+function _sfPicEvolve(E, state, why) {   // the picture's EVOLVE NOW: "now" lit, "wait" dim (ready, no card), "hold" dim with `why` (the Circuit's tutorial holds it), null nothing
     const pic = E.pic; if (!pic || !pic.classList) return;
-    pic.classList.toggle("evo-now", state === "now"); pic.classList.toggle("evo-wait", state === "wait"); pic.classList.toggle("evo-open", state === "now" && _sfDD === "evo");
-    const lab = pic.querySelector ? pic.querySelector(".sf-evnow") : null; if (lab) _sfSet(lab, "textContent", state === "now" ? "EVOLVE NOW" : state === "wait" ? "READY TO EVOLVE \u00b7 NEEDS AN ENERGY CARD" : "");
+    pic.classList.toggle("evo-now", state === "now"); pic.classList.toggle("evo-wait", state === "wait" || state === "hold"); pic.classList.toggle("evo-open", state === "now" && _sfDD === "evo");
+    const lab = pic.querySelector ? pic.querySelector(".sf-evnow") : null; if (lab) _sfSet(lab, "textContent", state === "now" ? "EVOLVE NOW" : state === "wait" ? "READY TO EVOLVE \u00b7 NEEDS AN ENERGY CARD" : state === "hold" ? String(why || "") : "");
     if (typeof pic.setAttribute === "function" && typeof pic.removeAttribute === "function") { if (state === "now") { pic.setAttribute("role", "button"); pic.setAttribute("aria-label", "EVOLVE NOW: CHOOSE ITS EVOLUTION"); } else { pic.removeAttribute("role"); pic.removeAttribute("aria-label"); } }
 }
 function _sfEvolveDraw(E, f, held, mk, box, under, tw) {
@@ -259,7 +259,8 @@ function _sfEvolveDraw(E, f, held, mk, box, under, tw) {
     const pill = (lit, k, txt) => under.appendChild(mk("span", lit ? "on" : "", gl(k, "sf-en-pg") + txt));
     if (f.evolved) { _sfPicEvolve(E, null); pill(true, "open", "ITS ATTACKS ARE PAID IN ENERGY FROM YOUR HAND IN A BATTLE"); return; }
     if (_sfDD === "evo" && !can) _sfDD = null;
-    _sfPicEvolve(E, can ? "now" : ready ? "wait" : null);
+    const hold = !can && typeof circuitTutorialEvolveHold === "function" ? circuitTutorialEvolveHold(f) : null;   // (THE CIRCUIT'S TUTORIAL holds evolving till the Crystal's beat: its reason on the picture, where EVOLVE NOW would be, once it is of the level)
+    _sfPicEvolve(E, can ? "now" : ready ? "wait" : hold && (f.level || 0) >= (typeof ENERGY !== "undefined" ? ENERGY.evolveLevel : 8) ? "hold" : null, hold);
     if (_sfDD === "evo") {   // CHOOSE ITS EVOLUTION: one card for each form it can take
         const tray = mk("div", "sf-en-tray sf-evc"), hd = mk("div", "sf-evc-hd");
         hd.appendChild(mk("span", "sf-evc-t", "CHOOSE ITS EVOLUTION<small>GIVE UP 1 ENERGY CARD OF ITS NEW ELEMENT \u00b7 FOR GOOD</small>"));

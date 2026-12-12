@@ -137,6 +137,7 @@ function energyEvolveWhyNot(f, el) {
     if (!energyFor(f) || f.dead || f.team !== "green") return "FOLLOWERS ONLY";
     if (f.evolved) return "EVOLVED ALREADY";
     if (typeof cardBattleActive === "function" && cardBattleActive()) return "NOT IN A BATTLE";   // (a battle under way, js/cardbattle.js; cardBattleOn is the game's rule, not a battle)
+    { const hold = typeof circuitTutorialEvolveHold === "function" ? circuitTutorialEvolveHold(f) : null; if (hold) return hold; }   // (THE CIRCUIT'S TUTORIAL: no evolving till the Crystal's beat after battle 2, the owner, 2026-12-12: "Hold until the beat"; js/circuittutorial.js)
     if (!((f.level || 0) >= ENERGY.evolveLevel)) return "LV " + ENERGY.evolveLevel + " FIRST · LV " + (f.level || 1) + " NOW";
     if (el == null) return null;   // (asked only whether it is ready)
     if (!energyElementOk(el)) return "NO SUCH CARD";

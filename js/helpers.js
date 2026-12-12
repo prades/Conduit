@@ -278,7 +278,8 @@ function applyDamage(target, amount, source=null, element=null, isReflected=fals
     if (!fixed && target.isFollower && target.team === "green" && target.cards && typeof equipOnHurt === "function") dmg = equipOnHurt(target, dmg, source);
     if (target.jellyShield && dmg > 0 && typeof jellyShieldTake === "function") dmg = jellyShieldTake(target, dmg, source);   // the Jelly Ram's shield takes it first (js/elements.js)
     if (target._cbFirm && typeof cardBattleFirm === "function") dmg = cardBattleFirm(target, dmg);   // (STAND FIRM: not below 1)
-    if (target.isFollower === true && typeof cubeInsured === "function") dmg = cubeInsured(target, dmg);   // (INSURANCE, the Gambler's option: this round it is left at 1 health instead of falling: js/cubeoptions.js)
+    if (target.isFollower === true && typeof cubeInsured === "function") dmg = cubeInsured(target, dmg);
+    if (typeof circuitTutorialSpare === "function") dmg = circuitTutorialSpare(target, dmg);   // (THE CIRCUIT'S TUTORIAL: nobody of yours falls in a Carrier's lesson match, nor its last egg before the lesson is taught: js/circuittutorial.js)   // (INSURANCE, the Gambler's option: this round it is left at 1 health instead of falling: js/cubeoptions.js)
     const _before = target.health;
     target.health -= dmg;
     if (target._comboPend && dmg > 0 && typeof statusComboLand === "function") statusComboLand(target, source);   // (A COMBO landed: its word and its flash, js/combat.js)
