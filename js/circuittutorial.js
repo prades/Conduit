@@ -74,9 +74,9 @@ const CIRCUIT_TUTORIAL = {
     // only in beeps and short readouts") are the agent's too.
     lessons: {
         lines: {
-            move: "Lesson one: my floor is hexes. Drag MOVE onto a lit hex and step toward that egg. Then END TURN.",
+            move: "Lesson one: drag MOVE onto a lit hex and step toward that egg. Then END TURN.",
             attack: "Closer! Now drag its BASIC ATTACK onto the egg. Every follower does one thing a turn: move, attack or play a card.",
-            energy: "See that card in your hand? That's energy. Drag it onto your follower. Energy pays for attacks, and the strong ones cost more.",
+            energy: "See that card in your hand? That's energy. Drag it onto your follower, or at the end of your turn it goes on its own to a follower that can use it. Energy pays for attacks, and the strong ones cost more.",
             energyThen: "Now drag {SECOND} onto the egg.",
             free: "Move, attack, energy: that's a match! Now finish it, the crowd is waiting.",
             plan: "Two followers, two orders. Give each one a card, then END TURN: they play out in the order you gave them.",
