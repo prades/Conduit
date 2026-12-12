@@ -4773,3 +4773,9 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - **Open:** the team position, A, B or C within the formations: what the letters stand for was asked and not answered (`OPEN-QUESTIONS.md`).
 - **Docs:** `UI-STYLE.md` (the roster), `CHANGELOG.md`.
 
+## DECISION: Team positions A, B and C in each formation (2026-12-12, branch `claude/zen-cerf-3m8mq5`, build `2026-11-17ke`)
+- **Context:** the owner, 2026-12-12: "the play style right under that needs to be the team position. And you can select A, B, or C for that follower within your formations"; asked what A, B and C are: "You choose which position he is in the formation a b or c."
+- **Decided:** three spots per formation, lettered hexes of its grid; a squad member's TEAM POSITION picked at the top of the Command Center's settings column, PLAY STYLE under it.
+- **The agent's, provisional:** where the spots start (A front middle, B and C a column back); a pick onto a taken spot trades places (or moves the one there to a free spot); a drag onto an empty hex carries the letter.
+- **Docs:** `FACILITY-CIRCUIT.md` §0 (THE TEAM POSITIONS), `UI-STYLE.md`, `CHANGELOG.md`.
+
