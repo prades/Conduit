@@ -16,7 +16,7 @@
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
 const { FOE } = require('./testfoe.js');
-process.on('unhandledRejection', () => {});
+const { failLoud, failLoudCatch, failLoudExit } = require('./failloud.js'); failLoud();   // a throw outside a check fails the suite (tests/failloud.js)
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
 function group(n) { console.log('\n' + n); }
@@ -180,5 +180,5 @@ const PLAY = n => `(function(){ let err = ''; const odd = new Set();
     // (Retired 2026-12-12: the old ground floor is the capsule's, frozen (capsule/README.md); its two checks of the old tutorial's DEFEND THE CRYSTAL are gone with it; and the 2D game's run above, the capsule's too.)
 
     console.log(failures ? `\n${failures} FAILING` : '\nall passing');
-    process.exit(failures ? 1 : 0);
-})();
+    failLoudExit(failures);
+})().catch(failLoudCatch);

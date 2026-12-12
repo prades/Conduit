@@ -26,9 +26,16 @@ function enginePlan(protocol, search) {
     const cam = view3d && !/[?&]cam=iso(?:&|$)/.test(s) && (plain || /[?&]cam=low(?:&|$)/.test(s)) ? "low" : null;
     const instinct = !/[?&]instinct=off(?:&|$)/.test(s) && (plain || /[?&]instinct\b/.test(s));
     const hexfloor = !/[?&]hexfloor=off(?:&|$)/.test(s);
-    return { view3d, cards: view3d && (bat ? bat === "cards" : plain || /[?&]cards\b/.test(s)), plain, cam, instinct, hexfloor };
+    const capsule = protocol === "https:" && !/[?&]attract\b/.test(s) && (eng === "2d" || !hexfloor);
+    return { view3d, cards: view3d && (bat ? bat === "cards" : plain || /[?&]cards\b/.test(s)), plain, cam, instinct, hexfloor, capsule };
 }
 const ENGINE_PLAN = enginePlan(typeof location !== "undefined" && location ? location.protocol : "", typeof location !== "undefined" && location ? location.search : "");
+if (ENGINE_PLAN.capsule)
+    try {
+        window.__toCapsule = true;
+        location.replace(location.pathname.replace(/[^/]*$/, "") + "capsule/play.html" + location.search + location.hash);
+    }
+    catch (e) { }
 try {
     if (ENGINE_PLAN.view3d && typeof location !== "undefined" && location && !/[?&](battles=|cards(?:&|$))/.test(location.search || "")) {
         const v = localStorage.getItem("conduit_fp_card_battles");

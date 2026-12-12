@@ -12,7 +12,7 @@ const vm = require('vm');
 const path = require('path');
 const ROOT = process.env.CONDUIT_ROOT ? path.resolve(process.env.CONDUIT_ROOT) : path.resolve(__dirname, '..');
 const { scriptOrder, makeBrowserSandbox } = require(path.join(ROOT, 'tests', 'domstub.js'));
-process.on('unhandledRejection', () => {});
+const { failLoud, failLoudCatch, failLoudExit } = require('./failloud.js'); failLoud();   // a throw outside a check fails the suite (tests/failloud.js)
 
 const STEPS = +process.env.STEPS || 600;            // game steps per run (a multiple of 4: LOOP mode compares after every refresh of four)
 const EVERY = +process.env.EVERY || 30;            // a deep snapshot every this many steps (a multiple of 4)
@@ -303,5 +303,5 @@ async function lockstep(scnName, mode, selftest) {
     } finally { Math.random = hostRandom; }
     const bad = results.filter(r => r.fail);
     console.log(bad.length ? `\n${bad.length} of ${results.length} runs FAILED: ${bad.map(r => r.scn + '/' + r.mode).join(', ')}` : `\nall ${results.length} runs equivalent`);
-    process.exit(process.env.GHOST_SELFTEST ? (bad.length ? 0 : 1) : (bad.length ? 1 : 0));   // (the self-test passes when the broken ghost step is CAUGHT)
-})();
+    process.exit(process.env.GHOST_SELFTEST ? (bad.length ? 0 : 1) : (bad.length || process.exitCode ? 1 : 0));   // (the self-test passes when the broken ghost step is CAUGHT)
+})().catch(failLoudCatch);

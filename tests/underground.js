@@ -14,7 +14,7 @@
 const fs = require('fs'), vm = require('vm'), path = require('path'), os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
-process.on('unhandledRejection', () => {});
+const { failLoud, failLoudCatch, failLoudExit } = require('./failloud.js'); failLoud();   // a throw outside a check fails the suite (tests/failloud.js)
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
 function group(n) { console.log('\n' + n); }
@@ -194,8 +194,8 @@ async function boot(store, search) {
     });
 
     console.log('\n' + (failures ? failures + ' FAILING' : 'all passed'));
-    process.exitCode = failures ? 1 : 0;
-})();
+    failLoudExit(failures);
+})().catch(failLoudCatch);
 
 // the game's page in a real browser (software WebGL), as tests/engineplan.js runs it; its result is a hidden block (run once more if it left none: a loaded run's clock)
 function findChromium() {
