@@ -46866,7 +46866,7 @@ function circuitChallenge(id, led) {
         _ciSay(r, "COME CLOSER TO CHALLENGE IT");
         return false;
     }
-    if (!led && r.zone && _ciSettle(r.zone) < CIRCUIT.fightRoom) {
+    if (!led && r.zone && !(typeof battleStageReady === "function" && battleStageReady()) && _ciSettle(r.zone) < CIRCUIT.fightRoom) {
         const way = _ciFightSpot(r);
         if (way) {
             circuitPrompt(null);

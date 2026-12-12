@@ -213,7 +213,7 @@ function onePage(query, post) {
     });
     check('the ice Carrier challenged sends out both its forms; RUN on your turn sends them back in: nothing lost, nothing paid, it is not beaten and walks home', () => {
         if (!R || R.none || R.threw) { console.log('       (not run)'); return; }
-        same(JSON.stringify([R.chose2, R.n2, R.ran]), '[true,2,true]', 'the challenge, its forms, RUN'); same(R.led2, true, 'NOT IN HERE: challenged in the Experiment Lab\'s bay, too small for a battle, the Ice Carrier leads the way out first (kept with THE BATTLE STAGE, 2026-12-12: the owner\'s "Hangs out, fights outside"; whether it is still wanted is open, OPEN-QUESTIONS.md)'); ok(R.waited2 < 1500 && R.back < 1500, 'the battle or the way back never came');
+        same(JSON.stringify([R.chose2, R.n2, R.ran]), '[true,2,true]', 'the challenge, its forms, RUN'); same(R.led2, false, 'no walk-out: challenged in the Experiment Lab\'s bay, the battle goes straight to THE BATTLE STAGE (the owner, 2026-12-12, of the Ice Carrier leading you out first: "Drop it"; "Hangs out, fights outside" Superseded)'); ok(R.waited2 < 1500 && R.back < 1500, 'the battle or the way back never came');
         same(R.after2, 'false,true,0,true,1', 'beaten, its capsules lit again, its forms left in the world (' + R.left2 + '), the shards, the packs paid');
     });
 

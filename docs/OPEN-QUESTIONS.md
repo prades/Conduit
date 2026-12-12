@@ -161,11 +161,11 @@ The owner chose "Both" and "Separate copy". The agent's choices, provisional, to
 
 ## The battle stage (2026-12-12, branch `claude/start-game-project-HSh7Z` after `2026-11-17ki`, not stamped; `BATTLE-STAGE.md` §6 and §8)
 Built with the owner's answers ("Same size everywhere", "Hexagon, 9 across", "Quick flash cut", "Empty for now", "Clear field only"). Open:
-1. **The floor's look on the hexagon floor.** The floor is one room, so every area has the same tiles (the hallway's hex plate) and the stages of its areas share that floor, told apart by their furniture. Should each area's stage have a look of its own (the old rooms' tints, say), though it would then differ from the floor the battle started on?
-2. **NOT IN HERE.** The Ice Carrier still leads you out of the Experiment Lab's bay before its battle (the owner's "Hangs out, fights outside"), though the battle is now on the stage, which has room. Keep the walk or drop it?
-3. **The arena's flasks, cover and the set pieces** (SURGE's mines, FLOOD): none is on the clear field, so a Mage cannot set off a flask in a battle now (`CARD-BATTLES.md` §2.89). Should some come onto the stage, and how?
+1. **The floor's look on the hexagon floor.** The floor is one room, so every area has the same tiles (the hallway's hex plate) and the stages of its areas share that floor, told apart by their furniture. Should each area's stage have a look of its own (the old rooms' tints, say), though it would then differ from the floor the battle started on? **Answered: "Same as the floor".**
+2. **NOT IN HERE.** The Ice Carrier still leads you out of the Experiment Lab's bay before its battle (the owner's "Hangs out, fights outside"), though the battle is now on the stage, which has room. Keep the walk or drop it? **Answered: "Drop it"** (built: no walk-out with the stage).
+3. **The arena's flasks, cover and the set pieces** (SURGE's mines, FLOOD): none is on the clear field, so a Mage cannot set off a flask in a battle now (`CARD-BATTLES.md` §2.89). Should some come onto the stage, and how? **Answered: "Per fight, scripted"** (only special fights bring their own).
 4. **A formation five deep on a field nine across:** with a follower on the grid's back column and three or four enemies, no hex is left behind your squad for you; you stand on the nearest free hex.
-5. **The cut's look:** the flash at full as the stage appears, fading in 0.3 s, both ways (the agent's reading of "Quick flash cut"); a wipe, a rising flash or a sound are open.
+5. **The cut's look:** the flash at full as the stage appears, fading in 0.3 s, both ways (the agent's reading of "Quick flash cut"); a wipe, a rising flash or a sound are open. **Answered: "Keep the flash".**
 6. **The agent's other choices** (`BATTLE-STAGE.md` §6): the stage's size and place, the darker floor round the field, the look taken where you stood, no walk to a far enemy, the furniture's rules (eight pieces, a kind each in turn, facing the field), the line's middle moving a hex on the field.
 7. **The crowd** (waiting on the owner's robot designs).
 
