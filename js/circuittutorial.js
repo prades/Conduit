@@ -86,12 +86,12 @@ const CIRCUIT_TUTORIAL = {
             finish: "Now finish the match! Give my crowd a knockout!",
             coach: "Hold it! Nobody falls in my first lessons. Drag BLOCK onto your {NAME}: a block halves the next hit.",
         },
-        hints: { move: "DRAG MOVE ONTO A LIT HEX, THEN END TURN", attack: "DRAG BASIC ATTACK ONTO THE EGG", energy: "DRAG THE ENERGY CARD ONTO YOUR FOLLOWER", energyThen: "NOW DRAG {SECOND} ONTO THE EGG",
-            plan: "GIVE EACH FOLLOWER AN ORDER, THEN END TURN", wait: "PLAN YOUR TURN: AN ORDER FOR EACH FOLLOWER", counter: "DRAG COUNTER ONTO {NAME}", instinct: "CHOOSE AN INSTINCT UPGRADE",
+        hints: { move: "DRAG MOVE ONTO A LIT HEX · END TURN", attack: "DRAG BASIC ATTACK ONTO THE EGG", energy: "DRAG THE ENERGY CARD ONTO YOUR FOLLOWER", energyThen: "NOW DRAG {SECOND} ONTO THE EGG",
+            plan: "AN ORDER FOR EACH FOLLOWER · END TURN", wait: "PLAN YOUR TURN · AN ORDER FOR EACH", counter: "DRAG COUNTER ONTO {NAME}", instinct: "CHOOSE AN INSTINCT UPGRADE",
             finish: "KNOCK OUT THE CARRIER'S EGGS", coach: "DRAG BLOCK ONTO {NAME}" },
         buttons: { counter: { label: "TAKE COUNTER", sub: "◆ LENT BY THE CRYSTAL · FREE THIS ROUND" }, coach: { label: "GOT IT", sub: "◆ BLOCK HALVES THE NEXT HIT" } },
         beeps: { start: "BEEP BOOP · CHALLENGER DETECTED", evolve: "BZZT · ◆ ENERGY CARD · EVOLVE", big: "WHIRR · FULL POWER", freeze: "BEEP?", coach: "...BEEP?", lost: "BWOOOP" },
-        refuse: "THE CRYSTAL SAYS: ",   // (an order the lesson does not want this turn: the banner says so, with the step's hint)
+        refuse: "\u25c6 FIRST: ",   // (an order the lesson does not want this turn: the banner says so, with the step's hint)
         counterBy: 4,                   // battle 2: the round COUNTER is lent at the latest, if the robot has landed no big hit by then (the agent's, PROVISIONAL)
         bigCard: "elem_surge",          // battle 2: the card kept in the Ice Carrier's hand till its big hit lands (its own deck's; ELEMENTAL SURGE ×1.5: the agent's, PROVISIONAL)
     },
@@ -246,8 +246,7 @@ function circuitTutorialTick() {
     for (const a of _ct.leaving.slice()) { if (a._flight) _ctStep(a); if (!a._flight) { _ctPuff(a.x, a.y, C.col); _ctRemove(a); _ct.leaving.splice(_ct.leaving.indexOf(a), 1); } }   // (back into the Crystal: gone)
     for (const a of _ct.hops.slice()) { if (a._flight) _ctStep(a); if (!a._flight || a.dead) { delete a._ctHop; _ct.hops.splice(_ct.hops.indexOf(a), 1); _ctFace(a, player.x, player.y); _ctPuff(a.x, a.y, C.col); } }   // (an egg landed by you: one of yours)
     const battle = typeof cardBattleActive === "function" && cardBattleActive();
-    { const want = battle ? (_ct.lesson ? _ct.lesson.hint : "") : _ct.hintNow; if (want && !_ct.hintEl) _ctHintMake(); }   // (in a Carrier's match, the lesson's hint in its place: THE SCRIPTED LESSONS, below)
-    if (_ct.hintEl) { const want = battle ? (_ct.lesson ? _ct.lesson.hint : "") : _ct.hintNow; if (_ct.hintEl.textContent !== want || (want ? _ct.hintEl.style.display !== "block" : _ct.hintEl.style.display !== "none")) { _ct.hintEl.textContent = want; _ct.hintEl.style.display = want ? "block" : "none"; } }
+    if (_ct.hintEl) { const want = battle ? "" : _ct.hintNow; if (_ct.hintEl.textContent !== want || (want ? _ct.hintEl.style.display !== "block" : _ct.hintEl.style.display !== "none")) { _ct.hintEl.textContent = want; _ct.hintEl.style.display = want ? "block" : "none"; } }   // (in a battle the strip is hidden: a lesson's hint is in the battle's own banner, js/cardbattle.js)
     if (_ct.beat === "open") {
         if (f0 - _ct.ringAt >= C.ringEvery) { _ct.ringAt = f0; _ctRing(S.stage[0], S.stage[1], C.col, C.ringR, 40); }   // the lit ring where you are to stand: ripples spreading from it
         if (Math.hypot(player.x - S.stage[0], player.y - S.stage[1]) <= C.reach) { if (!_ct.arrived) _ctHint(""); _ct.arrived = true; }
@@ -465,7 +464,7 @@ function _ctLCan(want) {   // can the step's card be played by one of yours now?
 // frozen (no order, no END TURN) till you take it; then it is in your hand, free this round, and the hint names the follower the big hit landed on
 function _ctLLend(L) {
     const sq = _ctLSquad(), f = (L.big && L.big.prey && sq.indexOf(L.big.prey) >= 0 && L.big.prey) || sq.slice().sort((p, q) => p.health / p.maxHealth - q.health / q.maxHealth)[0] || null;
-    L.lent = { f, round: L.round, given: false, back: false }; L.frozen = "counter"; _ctBeep("freeze"); _ctLHint("");
+    L.lent = { f, round: L.round, given: false, back: false }; L.frozen = "counter"; _ctBeep("freeze"); L.hint = "FROZEN · TAP " + _ctLX().buttons.counter.label; if (typeof dialogueDismiss === "function") dialogueDismiss("ctut:lesson");   // (the lesson's older lines go: the freeze is what matters now)
     const B = _ctLX().buttons.counter;
     if (typeof dialogueSay === "function") dialogueSay("crystal", _ctLFill(_ctLX().lines.counter, f), { key: "ctut:freeze:counter", group: "ctut:freeze", hold: true, now: true, choices: [{ label: B.label, sub: B.sub, col: CIRCUIT_TUTORIAL.col, fn: () => circuitTutorialLessonTake() }] });
 }
@@ -473,7 +472,7 @@ function circuitTutorialLessonTake() {   // TAKE COUNTER (the Crystal's box), or
     const L = _ct.lesson; if (!L || !L.frozen) return false; const was = L.frozen; L.frozen = null;
     if (typeof dialogueDismiss === "function") dialogueDismiss("ctut:freeze");
     if (was === "counter" && L.lent && !L.lent.given && typeof _cb !== "undefined" && _cb.tc) { _cb.tc.hand.push("counter"); L.lent.given = true; _ctLHint("counter", L.lent.f); L.want = "counter"; _ctLDone("counter"); if (typeof _cbRefresh === "function") _cbRefresh(); }
-    if (was === "coach") { const f = L.coach; L.coach = null; _ctLHint("coach", f); L.coachF = f; }
+    if (was === "coach") { const f = L.coach; L.coach = null; _ctLHint("coach", f); L.coachF = f; if (L.want && L.want !== "counter" && _ctLX().lines[L.step]) _ctLSay(L.step); }   // (the round's lesson line again, after the coaching)
     return true;
 }
 // a lent COUNTER costs nothing while lent (js/cardbattle.js cardBattleCost)
@@ -481,7 +480,7 @@ function circuitTutorialLentFree(id) { const L = _ct.lesson; return !!L && id ==
 function _ctLTakeBack(L, quiet) {   // its copy out of your deck again: the used pile first (played, or the hand discarded), then the hand, then the pool
     const T = typeof _cb !== "undefined" ? _cb.tc : null; L.lent.back = true; if (!T || !L.lent.given) return;
     for (const pile of [T.used, T.hand, T.pool]) { const i = pile.lastIndexOf("counter"); if (i >= 0) { pile.splice(i, 1); break; } }
-    if (!quiet) { _ctLSay("counterBack"); if (typeof floatingTexts !== "undefined" && typeof player !== "undefined" && player) floatingTexts.push({ world: true, x: player.x, y: player.y, text: "COUNTER · BACK TO THE CRYSTAL ;)", color: CIRCUIT_TUTORIAL.col, size: 12, life: 100, vy: -0.03 }); }
+    if (!quiet) { _ctLSay("counterBack"); if (typeof floatingTexts !== "undefined" && typeof player !== "undefined" && player) floatingTexts.push({ world: true, x: player.x, y: player.y, text: "COUNTER RETURNED ;)", color: CIRCUIT_TUTORIAL.col, size: 12, life: 100, vy: -0.03 }); }
 }
 // THE ROUND ENDS (js/cardbattle.js _cbSpeedFinish, before Instinct's choice): COUNTER back; after the COUNTER round, Instinct topped up to its next level so the choice comes now, the Crystal saying what it is
 function circuitTutorialLessonRoundEnd() { const L = _ct.lesson; if (L) _ctLRoundEnd(L, true); }
@@ -528,7 +527,7 @@ function circuitTutorialSpare(t, dmg) {
     return dmg;
 }
 function _ctLCoach(L) {   // the Crystal pauses the fight and names the card that saves you
-    const f = L.coach; if (!f || f.dead || L.frozen) return; L.coached.push(L.round); L.coachedF.push(f); L.frozen = "coach"; _ctBeep("coach");
+    const f = L.coach; if (!f || f.dead || L.frozen) return; L.coached.push(L.round); L.coachedF.push(f); L.frozen = "coach"; _ctBeep("coach"); L.hint = "FROZEN · TAP " + _ctLX().buttons.coach.label; if (typeof dialogueDismiss === "function") dialogueDismiss("ctut:lesson");
     const B = _ctLX().buttons.coach;
     if (typeof dialogueSay === "function") dialogueSay("crystal", _ctLFill(_ctLX().lines.coach, f), { key: "ctut:freeze:coach:" + L.round, group: "ctut:freeze", hold: true, now: true, choices: [{ label: B.label, sub: B.sub, col: CIRCUIT_TUTORIAL.col, fn: () => circuitTutorialLessonTake() }] });
 }

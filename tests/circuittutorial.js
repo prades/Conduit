@@ -269,7 +269,7 @@ function toPick(G, rnd) {
     const LB = await boot('?hexfloor&engine=3d&battles=cards&instinct');
     toPick(LB, [0.3, 0.5, 0.1, 0.9]);
     LB.run(`globalThis.__you = function () { for (let i = 0; i < 6000 && cardBattleActive() && !(_cb.turn && (_cb.turn.who === 'pick' || (_cb.turn.who === 'you' && !_cb.playing))); i++) _simStep(false); };
-        globalThis.__ls = function () { const L = circuitTutorialLesson(); return { round: _cb.round, turn: _cb.turn && _cb.turn.who, step: L && L.step, done: L ? L.done.join() : '', frozen: L && L.frozen, hint: L ? L.hint : '', shown: _ct.hintEl ? _ct.hintEl.textContent : '', lines: dialogueLines().filter(l => /^ctut:(lesson|freeze)/.test(l.group || '')).map(l => l.text) }; };
+        globalThis.__ls = function () { const L = circuitTutorialLesson(); return { round: _cb.round, turn: _cb.turn && _cb.turn.who, step: L && L.step, done: L ? L.done.join() : '', frozen: L && L.frozen, hint: L ? L.hint : '', shown: (function () { try { _cbEls.at = -1e9; cardBattleScreen(); return _cbEls.turn ? String(_cbEls.turn._t || '') : 'none'; } catch (e) { return 'err ' + e.message; } })(), lines: dialogueLines().filter(l => /^ctut:(lesson|freeze)/.test(l.group || '')).map(l => l.text) }; };
         Object.defineProperty(globalThis, '__beeps', { get: () => (circuitTutorialLesson() || { beeps: [] }).beeps, configurable: true });`);
     group('THE LESSONS · BATTLE 1, THE FIRE CARRIER: MOVING, ATTACKING, ENERGY (one a round, the Crystal naming the card)');
     const l1 = LB.J(`(function(){ __challenge('carrier_fire'); __you(); for (let i = 0; i < 40; i++) { frame++; facilityTutorialTick(); } const f = circuitTutorialPicked(), o = { r1: __ls(), beeps: __beeps.slice() };
@@ -282,7 +282,7 @@ function toPick(G, rnd) {
         o.egg4 = (function () { const g = _cb.foes[0], hp = g.health; applyDamage(g, 9999, f); const left = g.health; g.health = hp; g.dead = false; return left; })();
         o.robotScript = JSON.stringify(circuitTutorialRobotScript(_cb.rob)); return o; })()`);
     check('round 1 · MOVE: the Crystal\'s line and the hint (on the page in the battle); the Carrier\'s readout as it begins; an attack refused (the step\'s card only), MOVE taken; the step done', () => {
-        same(l1.r1.lines.join(' | '), LX.lines.move, 'the line'); same(JSON.stringify([l1.r1.round, l1.r1.step, l1.r1.hint, l1.r1.shown]), JSON.stringify([1, 'move', LX.hints.move, LX.hints.move]), 'the round, the step, the hint, on the page');
+        same(l1.r1.lines.join(' | '), LX.lines.move, 'the line'); same(JSON.stringify([l1.r1.round, l1.r1.step, l1.r1.hint, l1.r1.shown]), JSON.stringify([1, 'move', LX.hints.move, '◆ ' + LX.hints.move]), 'the round, the step, the hint, in the battle\'s banner');
         ok(l1.beeps.indexOf(LX.beeps.start) >= 0, 'the readout: ' + JSON.stringify(l1.beeps)); same(JSON.stringify(l1.att), JSON.stringify([false, LX.refuse + LX.hints.move]), 'an attack refused'); same(JSON.stringify([l1.walk, l1.after.done, l1.after.hint]), '[true,"move",""]', 'MOVE taken');
     });
     check('round 2 · BASIC ATTACK on the egg; round 3 · the energy card: an attack refused till it is attached, then the Crystal names its second attack; round 4 · free ("finish it"), the egg no longer kept up', () => {
