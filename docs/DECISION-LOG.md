@@ -4734,3 +4734,13 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - The agent's, provisional (`EFFECTS.md` §3c): every shape, colour, size and timing of the six new looks; a look held while its zone lasts and faded over 24 frames as it ends; MURK built from the flux line's cartoon clouds; the roll's ball moving alone (the Slug already at its end, hidden while it rolls).
 - Affected: `EFFECTS.md` §3c, `TECHNICIAN-SECONDARIES.md` §7, `FACILITY-CIRCUIT.md` §4; `js/techsecond.js`, `js/cardshapes.js`, `js/evolution.js`, `view3d/attacks_tech.js` (new), `view3d/attacks.js`, `view3d/attacks_flux.js`, `tools/view3d.js`; `tests/techsecond.js`, `tests/view3d.js`.
 - Status: Implemented and verified (named tests, pictures in the showcase) in build `2026-11-17jy`; the looks not yet approved by the owner; not seen on an iPad.
+
+## DECISION: The robots play cards (2026-12-12, branch `claude/zen-cerf-3m8mq5`, build `2026-11-17jz`)
+- Context: asked what FINAL DRAIN should take while a robot's forms hold no energy, the owner: "I'm tired of hearing the robot doesn't do something. Create Robot cards battles with all instincts and class cards just no class users now."
+- Decision: stage RI of `FACILITY-CIRCUIT.md` §4 built in part: a robot's deck, hand, energy, Instinct, tactic cards, class cards (by the class-card rule) and TEAM cards, by its style (§2.8).
+- The agent's reading: "no class users" means a robot has no class of its own, so the Challengers' own options (§2.11) are not given; its forms' class cards are.
+- The agent's, provisional: the two decks; how each style chooses; the Instinct picks' order; HOLD THE LINE played whenever it is paid for.
+- Next: its forms' Secondaries and Ultimates (R4), paid with its energy; FINAL DRAIN can then drain a robot side's energy (recorded, not built).
+- Affected: `js/circuitcards.js` (new), `js/cardbattle.js`, `game.html`; `tests/cardbattle.js`; `FACILITY-CIRCUIT.md` §4, `CARD-SET-3-VETTING.md` §10, `OPEN-QUESTIONS.md`.
+- Status: Implemented and verified (named tests); not played by hand.
+

@@ -1196,6 +1196,11 @@ The line is called Water and the water Brawler HYDRA STONE (the owner, 2026-11-2
 - ~~The Circuit's prize: first defeat only, or every win?~~ **First win only** (the owner, 2026-12-11).
 - ~~Should the robots' squads wear them?~~ **Not yet** (the owner, 2026-12-11): when the robots get equip cards at all (`FACILITY-CIRCUIT.md` §4).
 
+## §2-robotcards · The robots' cards (built 2026-12-12, `FACILITY-CIRCUIT.md` §4)
+- The two robots' decks and how each style chooses are the agent's: the owner's to change (`js/circuitcards.js` `CIRCUIT_DECKS`, `CIRCUIT_PLAY`).
+- "Just no class users now": read as a robot having no class of its own (no Challengers' options, §2.11). To confirm.
+- Whether a robot's played cards should show bigger than a log line and the card over its form (yours show in the fan).
+
 ## §2-set3 · The Dec 9–10 card set (vetted 2026-12-11; `CARD-SET-3-VETTING.md` §5)
 - ~~The amounts left as "more"; SURF's damage; SEISMIC SHARD's reach and turns; TRIGGERSEED's shield and blast; ROUGH SKIN's share; DESTINY BOND's Instinct cost.~~ **Answered** (the owner, 2026-12-11; `CARD-SET-3-VETTING.md` §8).
 - ~~BACKLASH: "this round or the last"?~~ **Kept** (the owner, 2026-12-11).

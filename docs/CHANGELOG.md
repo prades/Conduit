@@ -2,6 +2,16 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
+## 2026-12-12
+
+### Build `2026-11-17jz` · branch `claude/zen-cerf-3m8mq5` (over main's `jy`) · THE ROBOTS PLAY CARDS
+- **The ask** (the owner, 2026-12-12): "I'm tired of hearing the robot doesn't do something. Create Robot cards battles with all instincts and class cards just no class users now."
+- **A Circuit robot's side in a card battle** (`js/circuitcards.js`, new; hooks in `js/cardbattle.js` that act only in a robot's battle): its own deck (the Fire Carrier's and the Ice Carrier's, the agent's), a hand drawn each round, energy on its forms that pays for its cards (a Mage form's basic hit costs 1, as yours), class cards by the class-card rule, MODIFY cards on its forms' hits, ACTION cards (MARK, ON A ROLL) as a form's turn, HOLD THE LINE played by the robot itself, and an Instinct meter of its own whose levels give it more cards a round. It chooses in its style (VANGUARD never blocks and stacks its damage cards; HUNTER goes for the slowed or weakest). Its plays are planned unseen and said as they happen (the log, the card over the form).
+- **Not given:** a robot has no class, so none of the Challengers' own options ("no class users now").
+- **Still to come:** its forms' Secondaries and Ultimates (next); the cards no robot's deck holds yet (`FACILITY-CIRCUIT.md` §4).
+- **Also recorded** (the third interview, `CARD-SET-3-VETTING.md` §10): TRANSPOSE dropped on one follower, a tap on the other; WARP STEP and SEED MINE Technicians' class cards; nothing of them built ("Record only").
+- **Verified:** `tests/cardbattle.js`, THE ROBOTS' CARDS (8 new checks) and the suites it touches. **Not verified:** a battle against a robot played by a person; the look on an iPad.
+
 ## 2026-12-11
 
 ### Build `2026-11-17jy` · branch `claude/friendly-thompson-w581x0` (over main's `jx`) · THE TECHNICIANS' SECONDARIES ANIMATED IN 3D
