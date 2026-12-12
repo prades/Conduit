@@ -33324,7 +33324,7 @@ function battleStageLook(x, y) {
     const ar = room ? _bsArea(room, x, y) : null, label = ar ? ar.label : room && typeof facilityRoomName === "function" ? facilityRoomName(room) : room;
     return { key: [room, kind, st.fa, st.fb, colour || ""].join("|"), room, area: ar ? ar.id : null, label: label || null, kind, fa: st.fa, fb: st.fb, colour };
 }
-function battleStageFurniture(look) {
+function battleStageFurniture(look, turn) {
     const H = battleStageHexes(), F = _fp && _fp.F, R = F && F.byId ? F.byId.get(BATTLE_STAGE.room) : null;
     if (!H || !R || !look || !look.room)
         return [];
@@ -33357,7 +33357,7 @@ function battleStageFurniture(look) {
             break;
         const z = size(s), r = Math.hypot(z[0], z[1]) / 2;
         for (let tries = 0; tries < slots.length - slot; tries++) {
-            const a = slots[slot + tries], ux = Math.cos(a), uy = Math.sin(a);
+            const a = slots[slot + tries] + (turn || 0), ux = Math.cos(a), uy = Math.sin(a);
             let put = null;
             for (let d = BATTLE_STAGE.fieldR + BATTLE_STAGE.gap + r * 0.6; d <= 9; d += 0.25) {
                 const x = c[0] + ux * d, y = c[1] + uy * d;
@@ -33417,7 +33417,7 @@ function battleStageEnter() {
             units.set(a, [a.x, a.y]);
     _bs.back = { x: player.x, y: player.y, dirX: player.dirX, dirY: player.dirY, units, robots: [] };
     _bs.look = look;
-    _bs.furn = battleStageFurniture(look);
+    _bs.furn = [];
     _bs.stamp++;
     _bs.fights++;
     const c = H.centre, sq = (_cb.squad || []).filter(f => f && !f.dead), fo = (_cb.foes || []).filter(a => a && !a.dead);
@@ -33432,6 +33432,7 @@ function battleStageEnter() {
     }
     if (typeof _cbSnap === "function")
         _cbSnap();
+    _bs.furn = battleStageFurniture(look, Math.atan2(_cb.lay.uy, _cb.lay.ux));
     _bs.flash = 1;
     return true;
 }

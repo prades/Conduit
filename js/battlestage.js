@@ -33,7 +33,7 @@ const BATTLE_STAGE = {
     fieldR: 4.6,                 // tiles from the field's middle to its outermost edge (the corner hexes' middles at 4, and half a hex past them)
     big: 3.4,                    // tiles: a piece longer than this is not brought (the grand stair, a wall of shelving)
     skip: /^(grandstair|cascadewall|river|pool|gate|boss_gate|hazard_|crystal|test_chamber|healbay|mech_bay)/,   // kinds never brought: the floor's set pieces and water, a flask that goes off, the machines with a station
-    slots: [38, 90, 142, 218, 270, 322, 62, 118, 242, 298].map(d => d * Math.PI / 180),   // the angles round the field a piece may stand at, in the order filled: none on the line's two ends (0 and 180), where the sides stand
+    slots: [38, 90, 142, 218, 270, 322, 62, 118, 242, 298].map(d => d * Math.PI / 180),   // the angles round the field a piece may stand at, from the battle's line, in the order filled: none at the line's two ends (0 and 180), where the sides stand and a robot behind its forms
 };
 const _bs = { hex: null, back: null, look: null, furn: [], flash: 0, stamp: 0, fights: 0 };
 
@@ -86,7 +86,7 @@ function battleStageLook(x, y) {
 // THE FURNITURE: pieces of the place's own furniture (the props standing in its area of the room, else in its room) round the field, for looks only. Each kind in turn (the area's most varied
 // first), a piece no longer than BATTLE_STAGE.big; each at one of the slots round the field (BATTLE_STAGE.slots), as near the field as it may be with BATTLE_STAGE.gap of floor between, inside the
 // room, its front to the field's middle. [{ id (the piece it copies), kind, x, y, face (radians, as the 3D view turns a piece), r (its outline's radius) }]
-function battleStageFurniture(look) {
+function battleStageFurniture(look, turn) {   // (turn: radians the slots are turned by, so none is at the ends of the battle's line: its way, js/cardbattle.js _cbLayout)
     const H = battleStageHexes(), F = _fp && _fp.F, R = F && F.byId ? F.byId.get(BATTLE_STAGE.room) : null; if (!H || !R || !look || !look.room) return [];
     if (look.area) _bsArea(look.room, NaN, NaN);   // (the room's areas made, if they were not)
     const src = F.byId.get(look.room), polys = look.area && src && src._bsAreas ? src._bsAreas.find(a => a.id === look.area) : null;
@@ -103,7 +103,7 @@ function battleStageFurniture(look) {
         if (out.length >= BATTLE_STAGE.pieces || slot >= slots.length) break;
         const z = size(s), r = Math.hypot(z[0], z[1]) / 2;
         for (let tries = 0; tries < slots.length - slot; tries++) {
-            const a = slots[slot + tries], ux = Math.cos(a), uy = Math.sin(a); let put = null;
+            const a = slots[slot + tries] + (turn || 0), ux = Math.cos(a), uy = Math.sin(a); let put = null;
             for (let d = BATTLE_STAGE.fieldR + BATTLE_STAGE.gap + r * 0.6; d <= 9; d += 0.25) { const x = c[0] + ux * d, y = c[1] + uy * d; if (x - r < bx0 || x + r > bx1 || y - r < by0 || y + r > by1) break; if (clearOfField(x, y, r) && clearOfOthers(x, y, r)) { put = [x, y]; break; } }
             if (!put) continue;
             if (tries) { const t = slots[slot + tries]; slots.splice(slot + tries, 1); slots.splice(slot, 0, t); }   // (the slot used goes first: the next piece tries the rest)
@@ -126,12 +126,13 @@ function battleStageEnter() {
     const look = battleStageLook(player.x, player.y), units = new Map();
     for (const f of (_cb.squad || [])) if (f) units.set(f, [f.x, f.y]);
     for (const a of (_cb.foes || [])) if (a) units.set(a, [a.x, a.y]);
-    _bs.back = { x: player.x, y: player.y, dirX: player.dirX, dirY: player.dirY, units, robots: [] }; _bs.look = look; _bs.furn = battleStageFurniture(look); _bs.stamp++; _bs.fights++;
+    _bs.back = { x: player.x, y: player.y, dirX: player.dirX, dirY: player.dirY, units, robots: [] }; _bs.look = look; _bs.furn = []; _bs.stamp++; _bs.fights++;
     const c = H.centre, sq = (_cb.squad || []).filter(f => f && !f.dead), fo = (_cb.foes || []).filter(a => a && !a.dead);
     _bsPut(player, c[0] - 3, c[1]); sq.forEach((f, i) => _bsPut(f, c[0] - 2, c[1] + (i - (sq.length - 1) / 2) * 1.2)); fo.forEach((a, i) => _bsPut(a, c[0] + 2 + (i % 2), c[1] + (i - (fo.length - 1) / 2) * 1.2));   // (the two sides apart along the field: the line-up turns to face across)
     if (typeof _cbLayout === "function") _cbLayout();
     if (!_cb.lay) { battleStageLeave(true); return false; }
     if (typeof _cbSnap === "function") _cbSnap();
+    _bs.furn = battleStageFurniture(look, Math.atan2(_cb.lay.uy, _cb.lay.ux));   // (the furniture once the line is laid out: none at its two ends, where a robot stands behind its forms)
     _bs.flash = 1;
     return true;
 }

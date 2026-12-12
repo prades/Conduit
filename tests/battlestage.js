@@ -135,11 +135,12 @@ async function boot(search, pre) {
             const ch = circuitChallenge(R.id, true); const o = { ch, lead: !!R.lead };
             for (let i = 0; i < 3000 && !(_ci.active && _ci.active.battle); i++) { frame++; facilityTutorialTick(); cardBattleTick(); } for (let i = 0; i < 30; i++) { frame++; facilityTutorialTick(); cardBattleTick(); }
             const H = cardHexRoom(); o.on = cardBattlePhase(); o.room = facilityRoomIdAt(player.x, player.y); o.forms = R.forms.map(f => facilityRoomIdAt(f.x, f.y)).join(); o.robot = facilityRoomIdAt(R.x, R.y); o.robotOff = !!H && !H.keys.has(cardHexKey(R.x, R.y));
+            o.clearOfFurniture = battleStageState().furniture.every(p => Math.hypot(p.x - R.x, p.y - R.y) >= p.r + 0.4);
             o.behind = !!_cb.lay && R.forms.every(f => ((R.x - _cb.lay.mx) * _cb.lay.ux + (R.y - _cb.lay.my) * _cb.lay.uy) > ((f.x - _cb.lay.mx) * _cb.lay.ux + (f.y - _cb.lay.my) * _cb.lay.uy));
             R.forms.forEach(f => { f.health = 0; f.dead = true; }); for (let i = 0; i < 10; i++) { frame++; facilityTutorialTick(); cardBattleTick(); }
             o.beaten = R.beaten; o.end = cardBattlePhase(); o.robotBack = Math.hypot(R.x - x0, R.y - y0) < 0.2 || facilityRoomIdAt(R.x, R.y) === 'lab_hallway'; o.robotRoom = facilityRoomIdAt(R.x, R.y); o.youBack = facilityRoomIdAt(player.x, player.y); return o; })()`);
         same(JSON.stringify([r.ch, r.lead]), '[true,false]', 'challenged where it stands'); same(JSON.stringify([r.on, r.room, r.robot, r.robotOff, r.behind]), '["on","battle_stage","battle_stage",true,true]', 'the battle on the stage, the robot there behind its forms, off the field');
-        ok(r.forms.split(',').every(x => x === 'battle_stage'), 'its forms on the stage: ' + r.forms); same(JSON.stringify([r.beaten, r.robotRoom, r.youBack]), '[true,"lab_hallway","lab_hallway"]', 'won: the robot and you back on the floor');
+        ok(r.forms.split(',').every(x => x === 'battle_stage'), 'its forms on the stage: ' + r.forms); same(r.clearOfFurniture, true, 'the robot clear of the furniture (none at the line\'s ends)'); same(JSON.stringify([r.beaten, r.robotRoom, r.youBack]), '[true,"lab_hallway","lab_hallway"]', 'won: the robot and you back on the floor');
     });
     const T = await boot('?hexfloor&engine=3d&battles=cards&instinct');
     T.run(`CIRCUIT_TUTORIAL.rnd = (function () { const q = [0.3, 0.5, 0.1, 0.9]; let i = 0; return function () { return q[i++ % q.length]; }; })();
