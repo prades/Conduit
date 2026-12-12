@@ -1,7 +1,8 @@
 // THE HEALING BAY (build 2026-11-17jo; js/npc.js HEAL_BAY, js/facility.js FAC_WALK_ON, design/props/models/healbay.js; docs/FACILITY.md, "The hexagon ground floor"). ASKED (the owner,
 // 2026-12-11): "the charging station in the middle of the map, the hexagon map, should be redesigned a little bit, and it should be a healing bay"; "Stand it to heal, remove the gun or recharge
 // aspect", "Your squad", "Healing only"; "Make them occupy a 7 tile space cleanly"; of the three drafts: "Mend halo".
-// Checked: without ?hexfloor the old charging station as it was. On the hexagon floor: the bay in its place, on seven floor hexes (its outline, its middle on a floor hex), no charging station
+// MOVED (the owner, 2026-12-12): "Move the healing pad to the experiment lab. Made room for it, remove stairs to cold storage": in the Experiment Lab's bay where the stairwell was.
+// Checked: without ?hexfloor the old charging station as it was (retired with the capsule). On the hexagon floor: the bay in the Experiment Lab's bay (in the charging station's place before), on seven floor hexes (its outline, its middle on a floor hex), no charging station
 // and no station of it; its seven hexes walked on, its pylon not; a step across it, sight and a shot over it. A follower of yours on it heals a tenth of its max a second, to its max and no
 // further; one off it, the cube, an enemy, and anyone in a card battle do not. A hurt follower near it, the cube near too, walks to its hex of the ring, heals and comes back; a whole one does not
 // go, nor one with you far off, one with an enemy, one posted to a room. Its model and its sheet are in (the 2D drawing: whole, under what stands on it). In a real browser, in the 3D view with card
@@ -39,13 +40,15 @@ const C7 = [[0, 0], [1, 0], [0.5, 0.866], [-0.5, 0.866], [-1, 0], [-0.5, -0.866]
 (async () => {
     // (Retired 2026-12-12: the old ground floor is the capsule's, frozen (capsule/README.md); the old charging station's check is gone with it.)
 
-    group('THE HEXAGON FLOOR: THE BAY IN THE CHARGING STATION\'S PLACE, ON SEVEN FLOOR HEXES');
+    group('THE HEXAGON FLOOR: THE BAY IN THE EXPERIMENT LAB\'S BAY (MOVED 2026-12-12; IN THE CHARGING STATION\'S PLACE BEFORE), ON SEVEN FLOOR HEXES');
     const G = await boot('?hexfloor&tutorial=skip');
     check('one bay, heal_bay, of kind healbay; no charging station, no station of it; its outline the seven hexes\' (18 corners, 3 by 2.89), its middle on a floor hex', () => {
         const r = G.J(`({ n: healBays().length, id: __B && __B.s.id, kind: __B && __B.s.kind, ch: _fp.F.solids.filter(s => s.kind === 'charger').length, st: _fp.F.stations.filter(s => s.id === 'st_charger' || s.prop === 'heal_bay').length,
-            corners: __B.s.poly.length, w: +(__B.s.bb[2] - __B.s.bb[0]).toFixed(3), h: +(__B.s.bb[3] - __B.s.bb[1]).toFixed(2), x: __B.x, y: __B.y, room: __B.s.room })`);
+            corners: __B.s.poly.length, w: +(__B.s.bb[2] - __B.s.bb[0]).toFixed(3), h: +(__B.s.bb[3] - __B.s.bb[1]).toFixed(2), x: __B.x, y: __B.y, room: __B.s.room,
+            area: ${JSON.stringify(C7)}.map(d => facilityHexAreaAt(__B.x + d[0], __B.y + d[1], 'lab_hallway')).join(), hall: _fp.F.solids.filter(s => s.kind === 'healbay' && facilityHexAreaAt((s.bb[0] + s.bb[2]) / 2, (s.bb[1] + s.bb[3]) / 2, 'lab_hallway') === 'Main Hallway').length })`);
         same([r.n, r.id, r.kind, r.ch, r.st].join(), '1,heal_bay,healbay,0,0', 'the bay, the charger, the stations');
         same(r.corners + ':' + r.w + 'x' + r.h, '18:3x2.89', 'its outline'); same(r.room, 'lab_hallway', 'its room (the floor)');
+        same(r.area, Array(7).fill('Experiment Lab').join(), 'every hex of it in the Experiment Lab\'s bay (the owner, 2026-12-12: "Move the healing pad to the experiment lab")'); same(r.hall, 0, 'a bay left in the Main Hallway');
         const row = r.y / (Math.sqrt(3) / 2), k = Math.round(row); ok(Math.abs(row - k) < 1e-3, 'its middle is not on a row of hexes: y ' + r.y);
         ok(Math.abs((r.x - (k % 2) * 0.5) - Math.round(r.x - (k % 2) * 0.5)) < 1e-3, 'its middle is not on a hex of its row: x ' + r.x);
     });
@@ -80,9 +83,9 @@ const C7 = [[0, 0], [1, 0], [0.5, 0.866], [-0.5, 0.866], [-1, 0], [-0.5, -0.866]
     });
 
     group('IT WALKS THERE ON ITS OWN: A HURT FOLLOWER, THE BAY AND YOU NEAR, GOES TO ITS HEX OF THE RING, HEALS, COMES BACK');
-    check('the cube 4 tiles off, a follower at 30% beside you: it walks to its hex, stands there till whole, then comes back to you', () => {
+    check('the cube 3.5 tiles off (east of it in the Experiment Lab\'s bay since 2026-12-12: the mech bay is south-east of it), a follower at 30% beside you: it walks to its hex, stands there till whole, then comes back to you', () => {
         const r = G.J(`(() => { const B = __B, mine = followers.filter(a => a.team === 'green' && !a.dead), a = mine[0];
-            __put(player, B.x + 3.5, B.y + 2.6); mine.forEach((q, i) => { __put(q, B.x + 3.5 + (i + 1) * 0.6, B.y + 3.2); q.health = q.maxHealth; q._nearestEnemy = null; q._enemyCacheFrame = frame; });
+            __put(player, B.x + 3.5, B.y - 0.4); mine.forEach((q, i) => { __put(q, B.x + 3.5 + (i + 1) * 0.5, B.y + 0.4); q.health = q.maxHealth; q._nearestEnemy = null; q._enemyCacheFrame = frame; });
             a.health = a.maxHealth * 0.3; const spot = healBaySpot(a), want = [B.x + HEAL_BAY.ring[0][0], B.y + HEAL_BAY.ring[0][1]];
             let arrived = -1, whole = -1; for (let i = 0; i < 1500; i++) { __tick(1, true); if (arrived < 0 && Math.hypot(a.x - want[0], a.y - want[1]) < 0.15) arrived = i; if (whole < 0 && a.health >= a.maxHealth) whole = i; if (whole >= 0 && i > whole + 300) break; }
             return { spot: spot && [+(spot[0] - B.x).toFixed(3), +(spot[1] - B.y).toFixed(3)].join(), arrived, whole, back: +Math.hypot(a.x - player.x, a.y - player.y).toFixed(2), home: (() => { const s = formationSpot(a); return s ? +Math.hypot(a.x - s[0], a.y - s[1]).toFixed(2) : -1; })(), onBay: !!healBayAt(a.x, a.y), most: FORMATION.back + FORMATION.loneWolf + 0.6, others: mine.slice(1).every(q => !healBayAt(q.x, q.y)) }; })()`);
