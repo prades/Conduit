@@ -124,6 +124,11 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
+## The Command Center's team position (2026-12-12, build `2026-11-17kd`; `UI-STYLE.md`, the roster)
+The owner, 2026-12-12: "the play style right under that needs to be the team position. And you can select A, B, or C for that follower within your formations." Built so far: the rest of that ask (the creature in view's stats on its card, its INFO on its name, no ATTACK or RE-ROLL). Not built, waiting on:
+- **What A, B and C are.** The agent's readings, none chosen: three named spots on each formation's grid (picking B puts this follower on spot B of the formation in use, swapping with whoever stood there); the three formations themselves (OFFENSIVE, DEFENSIVE, BALANCED, renamed A, B, C); or the squad's three slots (numbered 1, 2, 3 today). Asked 2026-12-12; not answered.
+- PLAY STYLE stays, and moves under the team position once it is built (the owner: "Keep, move lower").
+
 ## The Technicians' Secondaries and the block rule (2026-12-11; `TECHNICIAN-SECONDARIES.md`)
 - *Built in `2026-11-17jq` with the agent's readings below (`TECHNICIAN-SECONDARIES.md` §7); each is the owner's to confirm or change.*
 - **The new class of block cards** (the owner: "We need a new class of block cards"): what answers an elemental or earthquake attack, which nothing can block now (the rule is in: "Rule now"). To draft for the owner.

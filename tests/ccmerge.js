@@ -95,15 +95,15 @@ else for (const [w, h] of [[1200, 780], [600, 800]]) {
         if (wide) { same(r.recruitTop, 'none', 'the carousel has a recruit button at the top'); same(r.recruitTile, true, 'the carousel\'s strip has no RECRUIT tile'); ok(!r.filters.includes('SELECT SHOWN'), 'the carousel picks one at a time: no SELECT SHOWN'); }
         else { ok(r.recruitTop !== 'none', 'a phone has no + RECRUIT at the top'); ok(r.filters.includes('SELECT SHOWN') && r.filters.includes('CLEAR'), 'a phone has no SELECT SHOWN / CLEAR: ' + r.filters); }
     });
-    check(w + ': the command panel beside the cards carries the orders: ATTACK STYLE and PLAY STYLE as drop-downs (one open at a time, a pick folds it shut), RE-ROLL; no STANCE or DUTY row', () => {
+    check(w + ': the command panel beside the cards carries the orders: ATTACK STYLE and PLAY STYLE as drop-downs (one open at a time, a pick folds it shut), RE-ROLL on a phone (none on the carousel since 2026-12-12); no STANCE or DUTY row', () => {
         same(r.sideShown, 'flex', 'no side panel');
         const dds = wide ? r.dds : r.dds2; for (const k of ['ATTACK STYLE', 'PLAY STYLE']) ok(dds.includes(k), k + ' is not a drop-down row: ' + dds);
         ok(!dds.includes('STANCE') && !dds.includes('DUTY'), 'a STANCE or DUTY row: ' + dds);
         same(r.ddClosed, 0, 'the choices are showing before a row is tapped'); same(r.ddOpen, 1, 'tapping a row did not open its choices'); same(r.ddOne, 1, 'two drop-downs open at once'); same(r.aggr, true, 'no AGGRESSIVE choice'); same(r.ddAfter, 0, 'picking did not fold it shut');
-        const btns = wide ? r.sideBtns : r.sideBtns2; ok(btns.some(b => /RE-ROLL/.test(b)), 'no RE-ROLL: ' + btns); ok(!btns.some(b => /ALL TO WORK|ALL TO FIGHT|SELECT SHOWN|PICK AN ELEMENT/.test(b)), 'a strip-game order in the panel: ' + btns);
+        const btns = wide ? r.sideBtns : r.sideBtns2; ok(btns.some(b => /RE-ROLL/.test(b)) === !wide, (wide ? 'a RE-ROLL on the carousel (gone, the owner, 2026-12-12): ' : 'no RE-ROLL: ') + btns); ok(!btns.some(b => /ALL TO WORK|ALL TO FIGHT|SELECT SHOWN|PICK AN ELEMENT/.test(b)), 'a strip-game order in the panel: ' + btns);
     });
-    if (wide) check(w + ': the carousel: the settings are the creature in view\'s (its name and stat bars in the middle, INFO ▸ beside), and the bar at the foot says what it can do about the squad', () => {
-        same(r.focusSide.title, r.focusName, 'the creature in view'); ok(r.focusSide.bars >= 3, 'stat bars ' + r.focusSide.bars); ok(r.sideBtns.some(b => /INFO/.test(b)), 'no INFO: ' + r.sideBtns);
+    if (wide) check(w + ': the carousel: the settings are the creature in view\'s (its name and stat bars in the middle, its INFO a tap on its name, not a button beside: 2026-12-12), and the bar at the foot says what it can do about the squad', () => {
+        same(r.focusSide.title, r.focusName, 'the creature in view'); ok(r.focusSide.bars >= 3, 'stat bars ' + r.focusSide.bars); ok(!r.sideBtns.some(b => /INFO/.test(b)), 'an INFO button beside: ' + r.sideBtns);
         same(r.styles[0], 'aggressive', 'the pick did not set the creature in view'); same(r.styles[1], 0, 'the pick set someone else'); ok(/IS IN THE SQUAD|ADD TO SQUAD|SWAP/.test(r.swap), 'the foot bar: ' + r.swap);
     });
     else check(w + ': a phone: nothing selected is a hint; SELECT SHOWN selects every card shown and a pick sets them all; one creature shows its name, a stat index and its play style as the current value; CLEAR SELECTION empties it', () => {

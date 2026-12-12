@@ -4,6 +4,20 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-12
 
+### Build `2026-11-17kd` · branch `claude/zen-cerf-3m8mq5` (over main's `kc`) · THE COMMAND CENTER'S CREATURE IN VIEW: EVERY STAT ON ITS CARD, ITS INFO ON ITS NAME, NO ATTACK TO PICK, NO RE-ROLL
+- **The ask** (the owner, 2026-12-12): "whenever you go into the command center, a few things need to change here. You can no longer select the attack, and all the stats need to be consolidated into the middle section. No longer on the right side. The subclass needs to be only depicted on the icon roster image, and the reroll needs to go away. The info can go in the box that says electroskink or the follower's name [...], and the play style right under that needs to be the team position. And you can select A, B, or C for that follower within your formations." Asked: INFO "Tap the name"; PLAY STYLE "Keep, move lower"; what A, B and C are, not answered.
+- **The carousel (a tablet or a computer)** (`js/commandcenter.js` `_ccDrawSettings`, `_ccDrawStyles`, `_ccFocusStats`, `_ccFocusBuild`; `game.html`):
+  - **No ATTACK picker** (NORMAL ATTACK or an alternate) in the settings column. A follower keeps the choice it had; nothing in a save changes.
+  - **No RE-ROLL** button.
+  - **No INFO button:** a tap on the follower's name on the card in the middle opens its INFO (a ▸ after the name says so).
+  - **No SUBCLASS row** in the column: the subclass is the tag on its picture alone (`js/cardsui.js` `equipSubclassRow` removed).
+  - **No stat list** in the column: the card in the middle shows SP. ATTACK, ACCURACY and WILL as bars after DEFENSE and ATTACK (each against the best of your roster, like the others). TRAITS and the market lines, which the list also had, are on the INFO sheet.
+  - The column now holds ATTACK STYLE (before it evolves), PLAY STYLE, CARD 1, CARD 2 (and SPECIAL ATTACK where a form has one), EXILE and BREED.
+  - On a smaller iPad (1024 × 768, and 820 wide upright) the card's rows sit closer so all ten fit; upright the card is 296 px tall (was 270).
+- **Not changed:** PLAY STYLE stays in the game and in the column (the owner: "Keep, move lower"). The phone's grid and side panel keep RE-ROLL, ATTACK and their stat list (phones are not supported). The INFO sheet itself.
+- **Open:** the TEAM POSITION (A, B or C for a follower within your formations) is not built; what A, B and C stand for is asked (`OPEN-QUESTIONS.md`, "The Command Center's team position"). PLAY STYLE moves under it once it is.
+- **Verified:** `tests/carousel.js` (the card's ten numbers, the column without ATTACK, RE-ROLL, INFO, SUBCLASS and stats, the name opening INFO and not covered, at 1180, 1024 and 820 wide), `tests/ccmerge.js`, `tests/unitinfo.js` and `tests/cards.js` updated to the column; `cards carousel ccmerge commandcenter crystalline exile followerprog followertypes infodex packs party playercards squadfly squadui unitinfo energycards equipnow` all passing. Pictures taken at 1180 × 820, 1024 × 768 and 820 × 1180 with an evolved Electro Skink. Not seen on a real iPad.
+
 ### Build `2026-11-17kc` · branch `claude/friendly-thompson-w581x0` (over main's `kb`, then merged with main's `ka`: the hexagon floor for every address) · NO ULTIMATE METER ON THE SQUAD CARDS WHERE ENERGY PAYS FOR IT
 - **The ask** (the owner, 2026-12-12): "Need to remove the ultimate at the bottom on the roster menu thing that doesn't charge idly anymore."
 - **In the players' game** (card battles with energy): the ULT bar is gone from every squad card in the Command Center (the roster menu), and the Ultimate's tab no longer rises behind a card on the field's strip. A follower's INFO card says "In a card battle it is paid in energy: play its ULTIMATE card." with no CHARGE. `?instinct=off` and `?engine=2d` keep the meter and tab (`js/party.js` `partyUltShown`, `js/unitinfo.js`; `UI-STYLE.md`).

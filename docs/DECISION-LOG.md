@@ -4766,3 +4766,10 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - The agent's reading, provisional: both the roster menu's meter and the field strip's tab are "the ultimate ... that doesn't charge idly"; the rule is "where energy pays for it", not "only in a battle". The charge itself is not touched (no rule changed).
 - Affected: `js/party.js` (`partyUltShown`), `js/unitinfo.js`; `tests/secondattacks.js`; `UI-STYLE.md`, `FACILITY-CIRCUIT.md` §4.
 - Status: Implemented and verified (named tests, before-and-after pictures); not seen on an iPad.
+
+## DECISION: The Command Center's creature in view: every stat on its card, its INFO on its name (2026-12-12, branch `claude/zen-cerf-3m8mq5`, build `2026-11-17kd`)
+- **Context:** the owner, 2026-12-12: "You can no longer select the attack, and all the stats need to be consolidated into the middle section. No longer on the right side. The subclass needs to be only depicted on the icon roster image, and the reroll needs to go away. The info can go in the box that says electroskink or the follower's name [...], and the play style right under that needs to be the team position. And you can select A, B, or C for that follower within your formations."
+- **Decided:** on the carousel, no ATTACK picker, no RE-ROLL, no SUBCLASS row and no stat list in the settings column; every base stat on the card in the middle; INFO by a tap on the name (asked: "Tap the name"); PLAY STYLE kept in the game, to stand under the team position (asked: "Keep, move lower").
+- **Open:** the team position, A, B or C within the formations: what the letters stand for was asked and not answered (`OPEN-QUESTIONS.md`).
+- **Docs:** `UI-STYLE.md` (the roster), `CHANGELOG.md`.
+
