@@ -1,7 +1,7 @@
 // THE TECHNICIANS' UTILITY SECONDARIES and THE BLOCK RULE (js/techsecond.js, js/damage.js DMG_UNBLOCK; docs/TECHNICIAN-SECONDARIES.md; the owner, 2026-12-11: "Write up, then build", "Rule now").
 // In a card battle each of the eight Technicians plays its new Secondary in place of today's: TOXIC THREAD, THERMAL VENT, ION ORB, GLACIER WALL, BLADE ROLL (with shield goo), PHASE FIELD, TAPROOT,
 // MURK; and no elemental or earthquake attack is blocked. The game logic, in the sandbox, on the battle tests' own set-up (tests/cardbattle.js: its helpers are read from it, so the two build a fight
-// the same way). The look (hexes lit on the floor) is not checked here.
+// the same way). The look: its hexes lit on the floor (drawn without an error), and the effect each card leaves for the 3D view (its kind, held and faded on its zone's clock).
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
@@ -181,6 +181,62 @@ function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw
             for (const k of ['trail', 'vent', 'orb', 'wall', 'goo', 'field', 'murk']) _tsZone(k, hx, A.f, 2, { hp: new Map([[cardHexKey(at[0], at[1]), 12]]) }); A.foes[0]._tsRoot = true; _ts.rooted.add(A.foes[0]);
             let n = 0; const V = { screenNow: (x, y, l) => { n++; return [x * 10, y * 10]; } }; let err = null; try { techSecondDraw(V); } catch (e) { err = String(e && e.message); } techSecondClear(); return { err, n }; })()`);
         ok(r, 'no room'); same(r.err, null, 'an error'); same(r.n, 48, 'the corners drawn: 7 zones and a root, 6 each');
+    });
+
+    group('THE LOOK IN 3D: each card leaves an effect the 3D view draws (view3d/attacks_tech.js; the owner, 2026-12-11: "The secondary have animations", "Reuse + new")');
+    run(`globalThis.__looks = () => elementEffects.filter(e => e._ts).map(e => ({ type: e.type, by: e.by && e.by.evolved, held: !!e._tsHeld, life: e.life, n: (e.hexes || []).length, keys: (e.keys || []).length, on: !!e.on,
+            cb: !!e._cbHeld, burst: e.burstAt, fly: e.fly, hp0: e.hp0, near: e.near, roll: !!e._tsRoll, pop: e._pop || 0 }));
+        globalThis.__tile = (form, id, off, foes, free) => { elementEffects.length = 0; const A = __tech(form, foes, free); if (!A) return null; const at = __hex(A.P, off);
+            A.ok = techSecondFire(A.f, id, cardShapeFor(A.f, 'move', id, { x: at[0], y: at[1], tile: true })); A.at = at; return A; };
+        globalThis.__RING = [[1, 0], [2, 0], [3, 0], [2, 1], [2, -1], [1, 1], [1, -1], [-1, 0], [-2, 0], [3, 1], [3, -1]];`);
+    check('its kind, by its Technician; a zone\'s look held while the zone lasts (its life out of reach) with the zone\'s hexes; TAPROOT\'s on its enemy; THERMAL VENT is MAGMA VENT\'s look (held, none of its own bites, no burst as it opens)', () => {
+        const r = J(`(function(){ const o = {}; let A;
+            A = __tile('thermite', 'thermal_vent', [2, 0], [[4, 0]], [[1, 0], [2, 0]]); o.vent = A && A.ok && __looks();
+            A = __tile('hovershell', 'ion_orb', [1, 0], [[3, 0]], [[1, 0], [0, 1]]); o.orb = A && A.ok && __looks();
+            A = __tile('igloo', 'glacier_wall', [2, 0], [[4, 0]], __RING); o.wall = A && A.ok && __looks();
+            A = __tile('gooproxy', 'phase_field', [2, 0], [[5, 0]], __RING); o.field = A && A.ok && __looks();
+            A = __tile('divepod', 'murk', [2, 0], [[5, 0]], __RING); o.murk = A && A.ok && __looks();
+            elementEffects.length = 0; A = __tech('blightspider', [[2, 0], [3, 0]]); if (!A) return null; o.threadPlayed = __card(A.f, 'move', 'toxic_thread', A.foes[1], A.foes).played; o.thread = __looks();
+            elementEffects.length = 0; A = __tech('coralcrab', [[2, 0]]); if (!A) return null; o.rootPlayed = __card(A.f, 'move', 'taproot', A.foes[0], A.foes).played; o.root = __looks();
+            techSecondClear(); return o; })()`);
+        ok(r, 'no room');
+        const one = (k, type, by) => { ok(r[k] && r[k].length === 1, k + ': one look, got ' + JSON.stringify(r[k])); same(r[k][0].type, type, k + ': its kind'); same(r[k][0].by, by, k + ': its Technician\'s'); return r[k][0]; };
+        let L = one('vent', 'magmavent', 'thermite'); same(L.held, true, 'the vent held'); ok(L.life > 1000, 'its life out of reach: ' + L.life); same(L.cb, true, 'the vent: none of MAGMA VENT\'s own bites (_cbHeld)'); ok(L.burst < -1000, 'no burst as it opens');
+        L = one('orb', 'tsorb', 'hovershell'); same(L.held, true, 'the orb held'); same(L.near, 1, 'its reach drawn: 1 hex');
+        L = one('wall', 'tswall', 'igloo'); same(JSON.stringify([L.held, L.n, L.keys, L.hp0]), '[true,2,2,12]', 'the wall: held, its 2 hexes, 12 health a hex');
+        L = one('field', 'tsfield', 'gooproxy'); same(JSON.stringify([L.held, L.n]), '[true,7]', 'the field: held, its 7 hexes');
+        L = one('murk', 'tsmurk', 'divepod'); same(JSON.stringify([L.held, L.n]), '[true,7]', 'the murk: held, its 7 hexes');
+        same(r.threadPlayed, true, 'TOXIC THREAD played'); L = one('thread', 'tsthread', 'blightspider'); same(JSON.stringify([L.held, L.n]), '[true,1]', 'the thread: held, its trail\'s 1 hex'); ok(L.fly >= 8 && L.fly <= 20, 'the blob\'s flight in frames: ' + L.fly);
+        same(r.rootPlayed, true, 'TAPROOT played'); L = one('root', 'tsroot', 'coralcrab'); same(JSON.stringify([L.held, L.on]), '[true,true]', 'the roots: held, on their enemy');
+    });
+    check('a look fades out (life 24 or less) when its zone ends: its turns spent, an orb popped (an enemy\'s fizzle the bigger), its enemy free of the roots; a card battle\'s own end of turn does not cut it short', () => {
+        const r = J(`(function(){ const o = {}, gone = () => __looks().map(L => L.held ? 'held' : (L.life <= 24 ? 'fades' : 'LIVE ' + L.life)).join();
+            let A = __tile('gooproxy', 'phase_field', [2, 0], [[5, 0]], __RING); if (!A) return null; cardShapeStays('you'); o.field1 = gone(); cardShapeStays('you'); o.field2 = gone(); o.list = _ts.fx.length;
+            A = __tile('hovershell', 'ion_orb', [1, 0], [[2, 0], [-2, 0]], [[1, 0], [0, 1]]); __put(A.foes[1], A.at); techSecondStep(A.foes[1], A.at); o.fizzle = [gone(), __looks()[0].pop];
+            A = __tile('hovershell', 'ion_orb', [1, 0], [[2, 0], [-2, 0]], [[1, 0], [0, 1]]); __put(A.f, A.at); techSecondStep(A.f, A.at); o.popped = [gone(), __looks()[0].pop];
+            A = __tile('thermite', 'thermal_vent', [2, 0], [[2, 0], [4, 0]], [[1, 0]]); cardShapeStays('foes'); o.bite = __looks()[0].burst; cardShapeStays('you'); o.vent1 = gone(); cardShapeStays('you'); o.vent2 = gone();
+            elementEffects.length = 0; A = __tech('coralcrab', [[2, 0]]); __card(A.f, 'move', 'taproot', A.foes[0], A.foes); o.root1 = gone(); techSecondUnroot([A.foes[0]]); o.root2 = gone();
+            techSecondClear(); return o; })()`);
+        ok(r, 'no room');
+        same(r.field1, 'held', 'the field after its first of your turns: held'); same(r.field2, 'fades', 'after its second, its turns spent: it fades'); same(r.list, 0, 'none left to watch');
+        same(JSON.stringify(r.fizzle), '["fades",2]', 'an enemy steps on the orb: it fizzles, the bigger burst'); same(JSON.stringify(r.popped), '["fades",1]', 'one of yours steps on it: it pops');
+        ok(r.bite >= 0, 'the enemy on the vent as the enemies\' turn begins: its look bursts (' + r.bite + ')'); same(r.vent1, 'held', 'the vent after one of your turns: held (the battle\'s own end of turn leaves it be)'); same(r.vent2, 'fades', 'after its second: it fades');
+        same(r.root1, 'held', 'the roots held on their enemy'); same(r.root2, 'fades', 'the enemy free: the roots fade');
+    });
+    check('the battle\'s end fades every look', () => {
+        const r = J(`(function(){ let A = __tile('divepod', 'murk', [2, 0], [[5, 0]], __RING); if (!A) return null; const at = __hex(A.P, [-1, 0]); techSecondFire(A.f, 'phase_field', cardShapeFor(A.f, 'move', 'phase_field', { x: at[0], y: at[1], tile: true }));
+            const n = __looks().length; cardBattleEnd(); return { n, after: __looks().filter(L => L.held || L.life > 24).length, list: _ts.fx.length }; })()`);
+        ok(r, 'no room'); ok(r.n >= 1, 'looks made: ' + r.n); same(r.after, 0, 'none held or live after the battle'); same(r.list, 0, 'none left to watch');
+    });
+    check('BLADE ROLL: the Hammer Slug\'s own roll, from where it stood to where it ends; the ball rolls alone (the Slug already there, hidden while it rolls), slices no one again (no damage), and marks those it passes', () => {
+        const r = J(`(function(){ elementEffects.length = 0; const A = __tech('hammerslug', [[1, 0], [2, 0]], [[3, 0], [0, 1], [1, 1], [2, 1], [3, 1]]); if (!A) return null; for (const q of A.foes) q.attackCooldown = 1e9;
+            const S = cardShapeFor(A.f, 'move', 'goo_roll', A.foes[1]), p0 = [A.f.x, A.f.y]; const fired = techSecondFire(A.f, 'goo_roll', S); const end = [A.f.x, A.f.y], hurt = JSON.stringify(__lost(A.foes));
+            const e = elementEffects.find(x => x._ts && x.type === 'bladeroll'); if (!e) return { fired, e: null }; const o = { fired, from: Math.hypot(e.x0 - p0[0], e.y0 - p0[1]), len: +e.len.toFixed(3), far: +Math.hypot(end[0] - p0[0], end[1] - p0[1]).toFixed(3), hidden: A.f._fxHideUntil > frame, held: !!e._tsHeld };
+            for (let i = 0; e.life > 0 && i < 500; i++) { e.life--; bladeRollTick(e); }
+            o.still = A.f.x === end[0] && A.f.y === end[1]; o.ball = +Math.hypot(e.x - end[0], e.y - end[1]).toFixed(3); o.hit = e.hit.length; o.same = JSON.stringify(__lost(A.foes)) === hurt; techSecondClear(); return o; })()`);
+        ok(r, 'no room'); same(r.fired, true, 'played'); ok(r.from < 1e-6, 'from where it stood'); same(r.len, r.far, 'its length: from there to where it ends'); same(r.held, false, 'not held: a roll once');
+        same(r.hidden, true, 'the Slug hidden while its ball rolls'); same(r.still, true, 'the Slug not moved by its look'); ok(r.ball < 0.01, 'the ball ends where the Slug is: ' + r.ball);
+        same(r.hit, 2, 'the two it passed marked'); same(r.same, true, 'no damage from the look');
     });
 
     group('THE BLOCK RULE: no elemental or earthquake attack is blocked (the owner: "Every elemental attack", "Rule now")');

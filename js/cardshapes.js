@@ -450,7 +450,7 @@ function cardShapeStays(at) {
     if (typeof techSecondTurn === "function") techSecondTurn(at);   // (the Technicians' zones on the battle's clock: js/techsecond.js)
     const f0 = _cbF();
     if (typeof elementEffects !== "undefined") for (const e of elementEffects) {
-        if (!e._cbHeld) continue;
+        if (!e._cbHeld || e._ts) continue;   // (_ts: a Technician's Secondary's look, on its zone's clock: js/techsecond.js)
         if (e.type === "rotdecoy" && e.on && e.on.dead) e._cbTurns = 0;   // (its decoy broken: it closes)
         if (at === "foes" && e._cbTurns > 0) { try { _CS_STAYS[e.type](e); } catch (err) {} e._cbTurns--; }
         else if (e.type === "buds") { if (at === "end" && e._cbLeft > 0) { e._cbHeld = false; e.life = e._cbLeft; e.maxLife = e._cbMax; } }   // (the battle over, the buds left heal on in real time)
