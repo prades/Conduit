@@ -2,6 +2,9 @@
 // (a near one where you stand; a far one after a walk, a black screen and a landing in front of it, in its room and in its sight) or when a creature hits you or yours; it takes in the creatures
 // round it; those outside it go for nobody of yours and your squad goes only for those in it; the camera eases to the fight (lower, turned, nearer); RUN ends it, and the creatures of a battle
 // just ended start nothing for a while. The game logic, in the sandbox (the 3D view itself is checked by tests/view3d.js; the picture was seen in a real browser, not here).
+// 2026-12-12, THE SWITCH TO THE HEXAGON FLOOR (docs/HEXAGON-SWITCH-PLAN.md §(e)): the battles' RULES are checked here in the old floor's open Crystal Chamber, with ?hexfloor=off: its
+// set-ups (a squad and enemies placed round you on the cells of one room) were laid out for that room, and on the hexagon floor its furniture crowds them. The rules are the same on both floors;
+// card battles on the hexagon floor itself are checked by tests/circuit.js (the Carriers), tests/healbay.js and tests/engineplan.js (the players' page).
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
@@ -16,7 +19,7 @@ function ok(c, m) { if (!c) throw new Error(m); }
 function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`); }
 
 (async () => {
-    const context = vm.createContext(makeBrowserSandbox({}));
+    const context = vm.createContext(makeBrowserSandbox({}, '?hexfloor=off'));
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context);
@@ -25,7 +28,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     run(`globalThis.__cell = (room, k) => { const cs = partyRoomCells(room); return cs[Math.floor(cs.length * (k === undefined ? 0.5 : k))]; };
         globalThis.__SPEED = globalThis.__SPEED || { fast: CARD_BATTLE.speedFast, tiles: CARD_BATTLE.tiles.map(t => t.slice()) };   /* (SPEED, 2026-12-05: the game's own; the older checks run with one action point each and the old reach, __fresh) */
         globalThis.__fresh = (n) => { if (typeof TECH_SECOND !== "undefined") TECH_SECOND.on = false; /* (THE TECHNICIANS' SECONDARIES: the checks here are of today's; tests/techsecond.js checks the new ones, js/techsecond.js) */ CARD_BATTLE.noPoints = true; CARD_BATTLE.typed = true; CARD_BATTLE.spread = true; CARD_BATTLE.chances.ult = 1; /* (the checks of what an Ultimate does: each of its effects lands; THE EFFECT CHANCES' own check rolls 25%) */ CARD_BATTLE.speedFast = Infinity; CARD_BATTLE.tiles = [[0.026, 3], [0.016, 2], [0, 1]]; CARD_BATTLE.byClass = false; CARD_BATTLE.instinct = false; CARD_BATTLE.plan = false; CARD_BATTLE.speedRound = false; /* (BOTH SIDES PLAN, BY SPEED: its own checks; the older ones play your round, then the enemies') */ CARD_BATTLE.energy = false; CARD_BATTLE.deck = false; CARD_BATTLE.cubeOptions = false; CARD_BATTLE.showAll = false; CARD_BATTLE.dealt = false; CARD_BATTLE.foeBlock.on = false; CARD_BATTLE.deal.rnd = null; CARD_BATTLE.chance = false; CARD_BATTLE.conduit.on = false; CARD_BATTLE.deal.chance = 2;   /* (THE DEAL and the enemies' block have checks of their own: docs/DEALT-CARDS.md) */ cardBattleReset();   /* (each check of something else, at once; the charge and the cooldown by class have checks of their own) */ actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); frame = 1000;
-            const c = __cell('crystal_chamber'); player.x = player.targetX = player.visualX = c[0]; player.y = player.targetY = player.visualY = c[1]; player.fpPath = null;
+            const c = __cell(partyCrystalRoom()); player.x = player.targetX = player.visualX = c[0]; player.y = player.targetY = player.visualY = c[1]; player.fpPath = null;
             for (let i = 0; i < n; i++) { spawnFollowerAtCrystal(['electric', 'core', 'fire'][i % 3]); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 0; f.x = player.x + 0.5 + i * 0.2; f.y = player.y + 0.5; } partyTick(); return followers.slice(); };
         globalThis.__ant = (x, y) => { const e = __foe(crystal.x, crystal.y, { exact: true }); const c = _fpNearestCellOpen(x, y); e.x = c[0]; e.y = c[1]; e.moveSpeed = 0; e.baseMoveSpeed = 0; e.provoked = false; e.state = 'wander'; return e; };
         globalThis.__ticks = (n) => { for (let i = 0; i < n; i++) { frame++; cardBattleTick(); } };
@@ -257,7 +260,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             const a = __ant(f.x + 4, f.y); a.provoked = true; a.state = 'hunt'; a.noBite = true; a.health = a.maxHealth = 1e6;   /* (the switch on but the view not showing, a room it does not draw: the fight is in real time, and it winds up) */
             let n = 0; while (!(f._altWind > 0) && n < 600) { __live(1); n++; } o.wound = f._altWind > 0;
             CARD_BATTLE.force3d = true; a.dead = true; a.health = 0; actors = actors.filter(x => x !== a);   /* (the view comes on: the switch, no battle) */
-            const c = __cell('crystal_chamber', 0.2); player.x = player.targetX = player.visualX = c[0]; player.y = player.targetY = player.visualY = c[1]; player.fpPath = null; const d0 = Math.hypot(f.x - player.x, f.y - player.y);
+            const c = __cell(partyCrystalRoom(), 0.2); player.x = player.targetX = player.visualX = c[0]; player.y = player.targetY = player.visualY = c[1]; player.fpPath = null; const d0 = Math.hypot(f.x - player.x, f.y - player.y);
             __live(400); o.windAfter = f._altWind; o.nearer = +(d0 - Math.hypot(f.x - player.x, f.y - player.y)).toFixed(1);
             /* a battle it never has a turn in: it winds up nothing while the fight lines up, and is free when the battle is over */
             __fresh(2); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const g = partyMembers()[0]; g.evolved = 'thunderhead'; g.element = 'electric'; g.role = 'sniper'; g._moltAt = -9999; energyFill(g); g.alt = 'static_vortex';
@@ -391,7 +394,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
                     if (rm && rm === facilityRoomIdAt(q[0], q[1]) && facilityWalkable(p[0], p[1], F) && facilityWalkable(q[0], q[1], F) && partyRoomCells(rm).length > 20 && facilityShotStop(p[0], p[1], q[0], q[1], p[0], p[1], F)) return { p, q, room: rm, kind: so.kind }; } return null; };
             let L = null, H = null; for (const so of F.solids) { if (!L && so.cover && so.low) L = across(so); if (!H && !so.low && !so.cover) H = across(so); if (L && H) break; }
             if (!L || !H) return { none: [!!L, !!H] };
-            const stop = (s, o) => !!facilityShotStop(s.p[0], s.p[1], s.q[0], s.q[1], o[0], o[1], F), other = partyRoomCells(L.room === 'crystal_chamber' ? 'arena' : 'crystal_chamber')[0];
+            const stop = (s, o) => !!facilityShotStop(s.p[0], s.p[1], s.q[0], s.q[1], o[0], o[1], F), other = partyRoomCells(L.room === partyCrystalRoom() ? 'arena' : partyCrystalRoom())[0];
             const o = { low: L.kind, tall: H.kind, before: stop(L, L.p) };
             const c = __cell(L.room, 0.4); player.x = player.targetX = player.visualX = c[0]; player.y = player.targetY = player.visualY = c[1]; const a = __ant(c[0] + 2, c[1]); cardBattleChoose(a); for (let i = 0; i < 200 && !(cardBattleTurnInfo() && cardBattleTurnInfo().who === 'you'); i++) __ticks(1);   /* (your squad brought in, in a black: then the turns) */
             o.room = _cb.lay && _cb.lay.room === L.room; o.inBattle = stop(L, L.p); o.fromOther = stop(L, other); o.tallIn = stop(H, L.p); cardBattleReset(); o.after = stop(L, L.p); return o; })()`);
@@ -1446,10 +1449,10 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         globalThis.__tapW = (wx, wy) => { const ex = isoSX(wx, wy) + canvas.width / 2, ey = isoSY(wx, wy) + canvas.height / 2 + TILE_H; floatingTexts.length = 0; _fp.tapNoAt = 0; handleInput(ex, ey); };   // (a real tap on a point of the floor, as a finger's)
         globalThis.__onHex = (x, y) => { const h = cardHex(x, y); return Math.hypot(h[0] - x, h[1] - y) < 1e-6 && !!_cbHexesOf(facilityRoomIdAt(x, y), x, y).keys.has(cardHexKey(x, y)); };
         globalThis.__arrive = (n) => { for (let i = 0; i < n && player.fpPath && player.fpPath.length; i++) _simStep(false); };
-        globalThis.__spot = (d0, d1) => partyRoomCells('crystal_chamber').find(q => { const d = Math.hypot(q[0] - player.x, q[1] - player.y); return d > d0 && d < d1 && Math.hypot(q[0] - crystal.x, q[1] - crystal.y) > 3 && !followers.some(f => Math.hypot(f.x - q[0], f.y - q[1]) < 1.5); });`);
+        globalThis.__spot = (d0, d1) => partyRoomCells(partyCrystalRoom()).find(q => { const d = Math.hypot(q[0] - player.x, q[1] - player.y); return d > d0 && d < d1 && Math.hypot(q[0] - crystal.x, q[1] - crystal.y) > 3 && !followers.some(f => Math.hypot(f.x - q[0], f.y - q[1]) < 1.5); });`);
     check('a tap off a square\'s middle: you walk to the middle of the battle\'s hex under it, and stand exactly there; your squad, following, comes to rest each on the middle of a hex of its own, none on yours', () => {
         const r = J(`(function(){ __fresh(3); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; playerAttackMode = false; player.lastHitAt = 0; const o = { on: hexWalkOn(), pressed: facilityUnderPressure() };
-            const c = __spot(4, 7), wx = c[0] + 0.32, wy = c[1] - 0.27, h = cardHex(wx, wy); o.tapHex = _cbHexesOf('crystal_chamber').keys.has(cardHexKey(wx, wy));
+            const c = __spot(4, 7), wx = c[0] + 0.32, wy = c[1] - 0.27, h = cardHex(wx, wy); o.tapHex = _cbHexesOf(partyCrystalRoom()).keys.has(cardHexKey(wx, wy));
             __tapW(wx, wy); o.target = [player.targetX, player.targetY].map(v => +v.toFixed(4)).join(); o.hex = h.map(v => +v.toFixed(4)).join(); o.hexWalk = !!player._hexWalk;
             __arrive(900); o.arrived = !(player.fpPath && player.fpPath.length); o.at = __onHex(player.x, player.y);
             for (let i = 0; i < 480; i++) _simStep(false);
@@ -1485,7 +1488,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     check('followers fighting in real time (holding a room, outside your battles) stand on a hex\'s middle as they strike or shoot, still in reach (a Technician from the hex next to its enemy: "Let them operate"); one patrolling the room it holds rests on one (the owner, asked: "Yes")', () => {
         const r = J(`(function(){ __fresh(3); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; playerAttackMode = false; player.lastHitAt = 0; const o = {};
             const [b, s, t] = followers; b.role = 'brawler'; s.role = 'sniper'; t.role = 'camper'; partyApplyStance([b, s, t], 'hold'); o.posted = [!!b.post, !!s.post, !!t.post, partyIsMember(b), partyIsMember(s), partyIsMember(t)].join();
-            const H = _cbHexesOf('crystal_chamber'), cs = partyRoomCells('crystal_chamber'), open = cs.find(q => Math.hypot(q[0] - crystal.x, q[1] - crystal.y) > 4 && cardHexDisc(q[0], q[1], 2.1).every(c => H.keys.has(cardHexKey(c[0], c[1]))));
+            const H = _cbHexesOf(partyCrystalRoom()), cs = partyRoomCells(partyCrystalRoom()), open = cs.find(q => Math.hypot(q[0] - crystal.x, q[1] - crystal.y) > 4 && cardHexDisc(q[0], q[1], 2.1).every(c => H.keys.has(cardHexKey(c[0], c[1]))));
             const far = cs.filter(q => Math.hypot(q[0] - open[0], q[1] - open[1]) > 7)[0]; player.x = player.targetX = player.visualX = far[0]; player.y = player.targetY = player.visualY = far[1];
             [b, s, t].forEach((f, i) => { const c = _fpNearestCellOpen(open[0] + [-3, 0, 3][i], open[1] + [0, -3, 0][i]); f.x = c[0]; f.y = c[1]; f._patrol = null; });
             const a = __ant(open[0] + 0.2, open[1] + 0.1); a.noBite = true; a.health = a.maxHealth = 1e6; a.abdomenAttack = false; a.rangeDamage = 0; a.stunned = 1e6; a.provoked = true; a.state = 'hunt';   /* (a robot's form after you: a calm one is left alone, as a calm creature was) */   /* (it calls no backup, leaps at no one) */
@@ -1505,7 +1508,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
     check('in the 2D game a Technician fighting in real time still closes to 0.8 tiles to strike, as before', () => {
         const r = J(`(function(){ __fresh(1); CARD_BATTLE.on = false; CARD_BATTLE.force3d = false; playerAttackMode = false; player.lastHitAt = 0; const t = followers[0]; t.role = 'camper'; partyApplyStance([t], 'hold');
-            const far = partyRoomCells('crystal_chamber').filter(q => Math.hypot(q[0] - player.x, q[1] - player.y) > 6 && Math.hypot(q[0] - crystal.x, q[1] - crystal.y) > 3)[0]; player.x = player.targetX = player.visualX = far[0]; player.y = player.targetY = player.visualY = far[1];
+            const far = partyRoomCells(partyCrystalRoom()).filter(q => Math.hypot(q[0] - player.x, q[1] - player.y) > 6 && Math.hypot(q[0] - crystal.x, q[1] - crystal.y) > 3)[0]; player.x = player.targetX = player.visualX = far[0]; player.y = player.targetY = player.visualY = far[1];
             const a = __ant(t.x + 2.6, t.y + 0.4); a.noBite = true; a.health = a.maxHealth = 1e6; a.abdomenAttack = false; a.rangeDamage = 0; a.stunned = 1e6; a.provoked = true; a.state = 'hunt';   /* (a robot's form after you: a calm one is left alone, as a calm creature was) */
             for (let i = 0; i < 600; i++) _simStep(false); const d = Math.hypot(t.x - a.x, t.y - a.y), o = { on: hexWalkOn(), d: +d.toFixed(3), hurt: a.health < 1e6 }; a.dead = true; a.health = 0; CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; return o; })()`);
         same(r.on, false, 'off'); ok(r.d <= 0.85, 'within 0.8 of its enemy: ' + r.d); same(r.hurt, true, 'striking it');

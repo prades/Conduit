@@ -29,8 +29,8 @@ check('js/hexfloormap.js is what tools/hexfloor.js makes from rooms.json (run th
 });
 check('the game page loads it before the map', () => { const o = scriptOrder(); ok(o.indexOf('js/hexfloormap.js') >= 0 && o.indexOf('js/hexfloormap.js') < o.indexOf('js/facilitymap.js'), 'order'); });
 
-group('without ?hexfloor');
-const off = game('');
+group('with ?hexfloor=off (the old floor: the way back since the hexagon floor became every address\'s, 2026-12-12)');
+const off = game('?hexfloor=off');   // (the old floor, the way back since the switch, 2026-12-12)
 check('none of its rooms, doorways or stairs are in the map', () => {
     same(off('FACILITY_MAP.rooms.filter(r => r.id.slice(0, 3) === "hx_" || r.hex_floor).length'), 0, 'rooms');
     same(off('FACILITY_MAP.portals.filter(p => /hx/.test(p.id)).length + FACILITY_MAP.openings.filter(o => /hx_/.test(o.id)).length'), 0, 'ways');
@@ -72,9 +72,9 @@ check('its stairs come in pairs that lead to each other, each on floor', () => {
     same(r.length, 2, 'stair ends (the Cold Storage stairwell and its other end; the observatory is area 7 of the floor, no stairs)'); for (const p of r) { ok(p.back, p.id + ' leads back'); ok(p.on, p.id + ' on floor'); }
 });
 check('nothing of the map is left out (the electrical domain, reached by its door by the junction, deleted 2026-12-11)', () => { same(on('JSON.stringify(FACILITY_MAP._hexCut || [])'), '[]', 'left out'); });
-check('its furnishing is in (approved 2026-11-28): every piece a kind with a sheet; the junction, mech bay and tuning bench back with their stations (the charger\'s place THE HEALING BAY\'s, with none, 2026-12-11: tests/healbay.js); no door to the electrical domain by the junction (deleted 2026-12-11), nor its hatch', () => {
+check('its furnishing is in (approved 2026-11-28): every piece a kind with a sheet; the mech bay and tuning bench back with their stations, the junction a prop with none (decoration since the switch, 2026-12-12: the floor powered from the start) (the charger\'s place THE HEALING BAY\'s, with none, 2026-12-11: tests/healbay.js); no door to the electrical domain by the junction (deleted 2026-12-11), nor its hatch', () => {
     const r = JSON.parse(on(`(() => { const F = facilityBuild({ snap: true }), fur = HEX_FLOOR_MAP.props.map(p => p.id), S = F.solids.filter(s => fur.includes(s.id));
-        return JSON.stringify({ n: fur.length, built: S.length, nosheet: S.filter(s => !PS_FAMILY[s.kind] && s.kind !== 'pool').map(s => s.kind), st: ['st_junction', 'st_mech_bay', 'st_tune_bench', 'st_sequencer', 'st_serum_hood', 'st_analysis_bench'].filter(id => !F.stations.some(x => x.id === id)),
+        return JSON.stringify({ n: fur.length, built: S.length, nosheet: S.filter(s => !PS_FAMILY[s.kind] && s.kind !== 'pool').map(s => s.kind), st: ['st_mech_bay', 'st_tune_bench', 'st_sequencer', 'st_serum_hood', 'st_analysis_bench'].filter(id => !F.stations.some(x => x.id === id)),
             door: (F.portals.find(p => p.id === 'portal_lobby_elec') || {}).needs || null, hatch: S.filter(s => s.kind === 'hexhatch').length, turned: S.filter(s => typeof s.face === 'number').length, domain: !!F.byId.get('elec_servers') && !(FACILITY_MAP._hexCut || []).length }); })()`));
     ok(r.n >= 60, 'pieces: ' + r.n);   /* (60 since the Gift Shop, 2026-11-29: its eleven long pieces in place of the Warehouse's one-hex racks, crates, barrels, cart, locker and shelving; 80 before) */ ok(r.turned >= 20, 'pieces turned to their wall: ' + r.turned); same(r.built, r.n, 'pieces in the built map'); same(r.nosheet.join(), '', 'kinds with no sheet'); same(r.st.join(), '', 'stations missing'); same(r.door, null, 'the domain\'s door'); same(r.hatch, 0, 'the domain\'s hatch'); ok(!r.domain, 'the domain');
 });

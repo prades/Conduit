@@ -67,10 +67,10 @@ const OLD_NAMES = ['spawnPredatorForZone', 'generateSegment', 'ensureWorldTo', '
     });
 
     group('THE PAGE BOOTS THE FACILITY');
-    check('the facility is up when the files have loaded: the squad of three beside the Crystal in its chamber, every element online, the starting crystals, and no creature out (none since 2026-12-11)', () => {
-        const r = J(`(function(){ return { fp: facilityPlay, n: followers.length, room: facilityZoneName(), els: [...unlockedElements].sort().join(), shards: shardCount, start: STARTING_SHARDS, creatures: actors.filter(a => a.team !== 'green' && !a.isFollower && !a.dead).length, near: followers.every(f => Math.hypot(f.x - crystal.x, f.y - crystal.y) < 6) }; })()`);
-        same(r.fp, true, 'facilityPlay'); same(r.n, 3, 'the squad'); same(r.room, 'Crystal Chamber', 'the room'); same(r.els, 'core,electric,fire,flux,ice,toxic', 'every element'); same(r.shards, r.start, 'the starting crystals');
-        same(r.creatures, 0, 'creatures'); same(r.near, true, 'the squad is at the Crystal');
+    check('the facility is up when the files have loaded (the tests\' own game, ?tutorial=skip, since the hexagon floor became every address\'s, 2026-12-12): the squad of three by the Crystal in the Main Hallway, every element online, the starting crystals, and no creature out (none since 2026-12-11)', () => {
+        const r = J(`(function(){ return { fp: facilityPlay, n: followers.length, room: facilityZoneName(), els: [...unlockedElements].sort().join(), shards: shardCount, start: STARTING_SHARDS, creatures: actors.filter(a => a.team !== 'green' && !a.isFollower && !a.dead).length, near: followers.every(f => Math.hypot(f.x - player.x, f.y - player.y) < 6) }; })()`);
+        same(r.fp, true, 'facilityPlay'); same(r.n, 3, 'the squad'); same(r.room, 'Main Hallway', 'the area of the floor'); same(r.els, 'core,electric,fire,flux,ice,toxic', 'every element'); same(r.shards, r.start, 'the starting crystals');
+        same(r.creatures, 0, 'creatures'); same(r.near, true, 'the squad is beside you');
     });
     check('it writes only its own keys: conduit_fp_*; the save carries the crystals and the kill count, and puts them back', () => {
         run('toggleGfxLow(); togglePerfReadout(); toggleGfxLow(); togglePerfReadout(); shardCount = 137; lifetimeKills = 4; _fp.saveReady = true; facilitySaveWrite();');
@@ -80,6 +80,19 @@ const OLD_NAMES = ['spawnPredatorForZone', 'generateSegment', 'ensureWorldTo', '
         const r = J('(function(){ shardCount = 5; lifetimeKills = 0; facilitySaveApply(JSON.parse(localStorage.getItem("conduit_fp_save"))); return [shardCount, lifetimeKills]; })()'); same(r.join(), '137,4', 'put back');
         run('shardCount = STARTING_SHARDS; lifetimeKills = 0;');
     });
+
+    group('A NEW GAME AT THE PLAIN ADDRESS (the hexagon floor for every address since 2026-12-12: docs/HEXAGON-SWITCH-PLAN.md)');
+    {
+        const ctx2 = vm.createContext(makeBrowserSandbox({}, ''));
+        for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), ctx2, { filename: rel }); } catch (e) {} }
+        for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
+        const P = JSON.parse(vm.runInContext(`JSON.stringify({ hex: HEX_FLOOR_ON, fp: facilityPlay, n: followers.length, beat: circuitTutorialBeat(), cls: playerClassKey, picker: classPickerOpen, dark: facilityBlackout(), power: junctionRepaired(), oldTut: _fp.tut.script.step >= TUT_STEPS.length, junction: _fp.stations.some(s => s.kind === "junction"), sq: _fp.stations.some(s => s.id === "st_sidequest"), room: facilityZoneName() })`, ctx2));
+        check('the plain address (off the web too) is the hexagon floor, and a new game is the Circuit\'s tutorial: no follower until one picks you, no class, no class picker, no blackout, the old tutorial passed and never run, the floor powered (the junction no station), no Side Quest', () => {
+            same(P.hex, true, 'HEX_FLOOR_ON'); same(P.fp, true, 'facilityPlay'); same(P.n, 0, 'followers'); same(P.beat, 'open', 'the Circuit\'s tutorial');
+            same(P.cls, null, 'a class'); same(P.picker, false, 'the class picker'); same(P.dark, false, 'the blackout'); same(P.oldTut, true, 'the old tutorial passed'); same(P.power, true, 'powered'); same(P.junction, false, 'the junction a station'); same(P.sq, false, 'Side Quest');
+            ok(typeof P.room === 'string' && P.room !== 'Facility' && P.room.length > 0, 'the room tag names no area of the floor: ' + P.room);
+        });
+    }
 
     group('A KILL');
     run('facilityBlackoutSet(false);');

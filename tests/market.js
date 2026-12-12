@@ -229,7 +229,7 @@ function measure(w, h, query) {
     });
 
     group('7. THE SCREENS (real browser)');
-    const H = measure(1024, 768, '?hexfloor&tutorial=skip'), P = H === null ? null : measure(1024, 768, '');
+    const H = measure(1024, 768, '?hexfloor&tutorial=skip'), P = H === null ? null : measure(1024, 768, '?hexfloor=off');   // (P: the old floor, the way back since the switch, 2026-12-12)
     if (H === null) console.log('  (no Chromium here: skipped)');
     else {
         await check('the instruments ran (an iPad\'s 1024 × 768, with and without ?hexfloor): no page error', () => { ok(H && P, 'a probe produced nothing'); same(H.err, undefined, 'the ?hexfloor probe threw'); same(P.err, undefined, 'the plain probe threw'); sameJ(H.errors, [], 'page errors (?hexfloor)'); sameJ(P.errors, [], 'page errors'); });

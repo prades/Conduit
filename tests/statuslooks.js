@@ -119,7 +119,7 @@ function onePage(query, post) {
   try { facilityBlackoutSet(false); gameState.running = true; if (_fp.tut && _fp.tut.script) { _fp.tut.script.step = TUT_STEPS.length; _fp.tut.script.doneAt = 3; } if (typeof dialogueClear === 'function') dialogueClear();
     var V = VIEW3D.view, L = V.looks;
     actors = actors.filter(function (a) { return !(!!a && !!a.isRival) && !a.isClone && !a.isFollower; }); followers.length = 0; for (var k in followerByElement) followerByElement[k].length = 0; respawnQueue.length = 0;
-    var cs = partyRoomCells('crystal_chamber'), c = cs[Math.floor(cs.length / 2)]; player.x = player.targetX = player.visualX = c[0]; player.y = player.targetY = player.visualY = c[1]; player.fpPath = null;
+    var cs = partyRoomCells(partyCrystalRoom()), c = cs[Math.floor(cs.length / 2)]; player.x = player.targetX = player.visualX = c[0]; player.y = player.targetY = player.visualY = c[1]; player.fpPath = null;
     spawnFollowerAtCrystal('electric'); var f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 0; f.x = player.x + 0.4; f.y = player.y + 0.4; partyTick();
     var ants = [[2.2, 0], [2.4, 1.2]].map(function (d) { var e = __foe(crystal.x, crystal.y, { exact: true }); var q = _fpNearestCellOpen(player.x + d[0], player.y + d[1]); e.x = q[0]; e.y = q[1]; e.moveSpeed = 0; e.baseMoveSpeed = 0; e.provoked = false; e.state = 'wander'; e.spawnProtection = 0; return e; });
     var A = ants[0], B = ants[1], hold = function () { f.x = player.x + 0.4; f.y = player.y + 0.4; };

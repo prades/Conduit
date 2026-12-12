@@ -186,11 +186,11 @@ const PLAY = n => `(function(){ let err = ''; const odd = new Set();
         same(r.paid, true, 'the reward paid as POST is done'); same(r.gone, 'undefined,undefined,false,false', 'the assault\'s code');
     });
     check('a game saved at DEFEND THE CRYSTAL (its id, or an older save\'s index) loads at EVOLVE A FOLLOWER (or past it, the reward evolving them) with its reward paid then, once; one saved at POST YOUR FOLLOWERS is not paid on loading', () => {
-        const b = game(''); b.run(`facilityBlackoutSet(false); _fp.saveReady = true; for (const f of followers) { f.level = 7; f.xp = xpForLevel(7); }`);
+        const b = game('?hexfloor=off');   // (the old tutorial: on the old floor only since the switch, 2026-12-12; on the hexagon floor it never runs) b.run(`facilityBlackoutSet(false); _fp.saveReady = true; for (const f of followers) { f.level = 7; f.xp = xpForLevel(7); }`);
         const sv = b.J('facilitySaveCollect()'), xp = sv.followers.map(f => f.xp), mk = sc => JSON.stringify(Object.assign({}, sv, { script: Object.assign({}, sv.script, sc) }));
         const out = {};
         for (const [k, sc] of [['sid', { sid: 'assault' }], ['index', { sid: undefined, step: 5 }], ['post', { sid: 'position' }]]) {
-            const g = game('', { conduit_fp_save: mk(sc) });
+            const g = game('?hexfloor=off', { conduit_fp_save: mk(sc) });
             out[k] = g.J(`(function(){ const S = _fp.tut.script; const a = { step: (TUT_STEPS[S.step] || {}).id || 'done', xp: followers.map(f => f.xp) }; facilitySaveWrite(); const d = facilitySaveLoad(); a.saved = d.script.sid; return a; })()`);
             out[k].errs = g.errs.join(' | ');
         }
