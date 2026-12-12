@@ -112,10 +112,16 @@ function _fnDeckDial(cx, cy, W) {
     if (D.count) { const ef = D.energy / D.count; if (ef > 0) { ctx.strokeStyle = "#5fe0c8"; ctx.beginPath(); ctx.arc(cx, cy, R2, top, top + ef * TAU); ctx.stroke(); } if (ef < 1) { ctx.strokeStyle = "#ffd34d"; ctx.beginPath(); ctx.arc(cx, cy, R2, top + ef * TAU, top + TAU); ctx.stroke(); } }
     ctx.lineWidth = 1.5; ctx.strokeStyle = "#5fe0c8"; ctx.globalAlpha = 0.55; ctx.beginPath(); ctx.arc(cx, cy, R1 + 6.5, 0, TAU); ctx.stroke(); ctx.globalAlpha = 0.35; ctx.beginPath(); ctx.arc(cx, cy, R2 - 5, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1;
     _netText(String(D.count), cx, cy - 3, 17, "#fff", "center"); _netText("CARDS", cx, cy + 12, 8, "#9fb4d8", "center", true);
-    const by = cy + W / 2 + 4;
+    // THE LABELS (the owner, 2026-12-12: "Identify the different parts", "Labels on the gauge"): each element's segment named with its count beside it, outside the ring; the inner ring's two
+    // colours read under the name in their own colours; an empty outer ring says NO ENERGY
+    if (D.energy) { let a = top; for (const e of D.els) { const sw = TAU * e.n / D.energy, m = a + sw / 2, lx = cx + Math.cos(m) * (R1 + 12), ly = cy + Math.sin(m) * (R1 + 12), right = Math.cos(m) >= 0;
+        _netText((e.el === ENERGY_NONE ? "NEUTRAL" : String(e.el).toUpperCase()) + " " + e.n, lx + (right ? 2 : -2), ly, 9, e.el === ENERGY_NONE ? "#cfd8e3" : energyColor(e.el), Math.abs(Math.cos(m)) < 0.2 ? "center" : right ? "left" : "right", true); a += sw; } }
+    else _netText("NO ENERGY", cx, cy - R1 - 12, 9, "#8a93a8", "center", true);
+    const by = cy + R1 + 20;
     _netTextFit(D.name, cx, by, 12, "#cfe0ff", "center", W - 4, true);
-    _netText(D.win === null ? "WIN —" : "WIN " + Math.round(D.win * 100) + "%", cx, by + 15, 11, D.win === null ? "#8a93a8" : D.win >= 0.5 ? "#9dffb6" : "#ff9a4a", "center", true);
-    _netText(D.energy + " ENERGY · " + D.tactic + " TACTIC", cx, by - 0, 0.001, "rgba(0,0,0,0)", "center", true);
+    const eT = D.energy + " ENERGY", tT = D.tactic + " TACTIC", sep = " \u00b7 "; ctx.save(); ctx.font = uiMono(10); const we = ctx.measureText(eT).width, ws = ctx.measureText(sep).width, wt = ctx.measureText(tT).width; ctx.restore();
+    const lx0 = cx - (we + ws + wt) / 2; _netText(eT, lx0, by + 14, 10, "#5fe0c8", "left", true); _netText(sep, lx0 + we, by + 14, 10, "#8a93a8", "left", true); _netText(tT, lx0 + we + ws, by + 14, 10, "#ffd34d", "left", true);
+    _netText(D.win === null ? "WIN CHANCE \u2014" : "WIN CHANCE " + Math.round(D.win * 100) + "%", cx, by + 28, 10, D.win === null ? "#8a93a8" : D.win >= 0.5 ? "#9dffb6" : "#ff9a4a", "center", true);
 }
 // a tap on the deck gauge: the CARDS sheet open on the deck in use, in its builder (the owner: "Open current equipped deck")
 function deckGaugeOpen() {
@@ -131,9 +137,9 @@ function drawFacilityNetworkHUD() {
     _fnBottom = 0;
     const N = facilityNetState(), S = FP_NET_STATES[N.state], narrow = canvas.width < 600;
     if (typeof HEX_FLOOR_ON !== "undefined" && HEX_FLOOR_ON) {   // THE HEXAGON FLOOR: always powered, so no ROOMS, RELAYS or NETWORK (the owner, 2026-12-12: "Remove it"); the dial is THE DECK's (below)
-        const W = 112, H = W + 30, zr = narrow ? null : _netZoneRect(), X = zr ? Math.max(8, Math.round(zr.right - W)) : canvas.width - W - 10, Y = zr ? Math.round(zr.bottom - 2) : uiTopSafe();
+        const W = 172, H = 176, zr = narrow ? null : _netZoneRect(), X = zr ? Math.max(8, Math.round(zr.right - W)) : canvas.width - W - 10, Y = zr ? Math.round(zr.bottom - 2) : uiTopSafe();
         _fnBottom = Y + H; _fnRect = { x: X, y: Y, w: W, h: H };
-        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); _fnDeckDial(X + W / 2, Y + W / 2, W); ctx.restore();
+        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); _fnDeckDial(X + W / 2, Y + 70, W - 20); ctx.restore();
         return;
     }
     const W = narrow ? Math.min(canvas.width - 16, 230) : 236, IW = W - 8, DIAL = 104, H = DIAL + 24;
