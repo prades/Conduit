@@ -4,7 +4,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-12
 
-### Build (unstamped) · branch `claude/start-game-project-HSh7Z` (over `2026-11-17jz`) · THE HEXAGON FLOOR FOR EVERY ADDRESS: THE SWITCH
+### Build `2026-11-17ka` · branch `claude/start-game-project-HSh7Z` (over `2026-11-17jz`) · THE HEXAGON FLOOR FOR EVERY ADDRESS: THE SWITCH
 - **The ask** (the owner, 2026-12-12, on the website): "I wanted to update to the new hex floor layout. I noticed that you changed the hex floor design, but not the architecture." Then **"Switch now"**, overriding "eggs first" and "robots first" (they come after, on the live game). The checklist and every decision: `HEXAGON-SWITCH-PLAN.md`; `DECISION-LOG.md`.
 - **Every address gets the hexagon floor:** the players' 3D game, `?engine=2d`, the plain address off the web (the tests, a file on disk) and the website's background (`?attract`) (`js/config.js` `enginePlan`'s `hexfloor`, read by `js/facilitymap.js` `HEX_FLOOR_ON`). **`?hexfloor=off`** is the old floor, a way back for testing (*the agent's, provisional*).
 - **The old opening is retired:** no blackout, no old tutorial, no relays' or junction's repair, no class picker; the Circuit's tutorial is the opening. (Its code stays, reached only with `?hexfloor=off`.)
