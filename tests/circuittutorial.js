@@ -48,12 +48,8 @@ function toPick(G, rnd) {
 (async () => {
     const L = (await boot('')).J('CIRCUIT_TUTORIAL.lines');
 
-    group('WITHOUT ?hexfloor, AND WITH &tutorial=skip: THE GAME AS IT WAS');
-    const OFF = await boot('?hexfloor=off');   // (the old floor, the way back since the switch, 2026-12-12)
-    check('without ?hexfloor: no beat, not wanted for a new game, the three starting followers, the old tutorial in its blackout, no hint, the quest box the old tutorial\'s', () => {
-        const r = OFF.J(`({ beat: circuitTutorialBeat(), want: circuitTutorialWanted(null), n: followers.length, dark: facilityBlackout(), hint: circuitTutorialHint(), obj: (objectiveCurrent() || {}).key || null, save: facilitySaveCollect().ctut === undefined })`);
-        same(JSON.stringify([r.beat, r.want, r.n, r.dark, r.hint, r.save]), '[null,false,3,true,"",true]', 'beat, wanted, followers, blackout, hint, saved'); ok(!/^ct:/.test(r.obj || ''), 'the quest box is the Circuit\'s: ' + r.obj);
-    });
+    group('WITH &tutorial=skip: THE GAME AS IT WAS');
+    // (Retired 2026-12-12: the old ground floor is the capsule's, frozen (capsule/README.md); the check that the old floor has no beat and its old tutorial is gone with it.)
     const SKIP = await boot('?hexfloor&tutorial=skip');
     check('?hexfloor&tutorial=skip (a builder\'s switch): the hexagon floor as it was before: three followers, you in the Main Hallway\'s middle, no beat, no hint', () => {
         const r = SKIP.J(`(function(){ const s = hexFloorHallSpot(); return { beat: circuitTutorialBeat(), n: followers.length, at: !!s && Math.hypot(player.x - s[0], player.y - s[1]) < 0.01, hint: circuitTutorialHint(), dark: facilityBlackout() }; })()`);

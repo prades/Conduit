@@ -31,15 +31,8 @@ const LEFT = `(function(F, M){ const ids = [], re = ${ELEC.toString()};
     return ids; })`;
 
 (async () => {
-    group('THE MAP: nothing of the domain on either floor');
-    const old = game('?hexfloor=off');   // (the old floor: the way back since the switch, 2026-12-12)
-    for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
-    check('the old ground floor: no room, doorway, stairs, prop, light, decor or relay of it; the Server Room has no alcove; no place to hold called the Electrical Domain', () => {
-        same(old.J(`${LEFT}(_fp.F, FACILITY_MAP).join()`), '', 'left in the map');
-        same(old.J('PARTY_PLACES.map(p => p.id).filter(id => id === "electrical").length'), 0, 'its place to hold');
-        ok(!/\[680, 202\], \[720, 202\]/.test(rd('js/facilitymap.js')), 'the Server Room\'s alcove (the door) is still in its outline');
-        same(old.J('typeof FP_ROOM_TAG.elec_servers + typeof FP_ROOM_TAG.elec_circuitry'), 'undefinedundefined', 'its zone names');
-    });
+    group('THE MAP: nothing of the domain on the hexagon floor');
+    // (Retired 2026-12-12: the old ground floor is the capsule's, frozen (capsule/README.md); the check of its map is gone with it.)
     const hex = game('?hexfloor');
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     check('the hexagon floor (?hexfloor): no stair door or hooded hatch by the junction, no connection to it, and nothing left out', () => {
@@ -51,7 +44,7 @@ const LEFT = `(function(F, M){ const ids = [], re = ${ELEC.toString()};
 
     group('THE CREATURES: no roly-poly, no diving beetle larva');
     check('no sheet in the atlas or the pictures, no function or script of theirs on the page (and no creature at all: tests/nobugs.js)', () => {
-        const r = old.J(`({ atlas: ['rolypoly', 'larva'].filter(k => PROP_ATLAS[k]).join(), pics: Object.keys(IMG_MAP || {}).filter(k => /props\\/(rolypoly|larva)\\./.test(k)).join(),
+        const r = hex.J(`({ atlas: ['rolypoly', 'larva'].filter(k => PROP_ATLAS[k]).join(), pics: Object.keys(IMG_MAP || {}).filter(k => /props\\/(rolypoly|larva)\\./.test(k)).join(),
             fns: ['drawRolyPoly', 'rolyAfterHit', 'rolyTick', 'drawLarva', 'larvaCell'].filter(f => typeof globalThis[f] === 'function').join(), species: typeof SPECIES })`);
         same(r.atlas, '', 'the sheets in the atlas'); same(r.pics, '', 'the sheets in the pictures'); same(r.fns, '', 'their functions'); same(r.species, 'undefined', 'the species table');
         const order = scriptOrder(); same(order.filter(f => /rolypoly|larva/.test(f)).join(), '', 'their scripts on the page');

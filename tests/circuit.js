@@ -52,11 +52,7 @@ function onePage(query, post) {
 
 (async () => {
     const OFF = await boot('?hexfloor=off'), HEX = await boot('?hexfloor&tutorial=skip');   // (OFF: the old floor, the way back since the hexagon floor became every address's, 2026-12-12)
-    group('WITHOUT ?hexfloor: THE GAME AS IT WAS');
-    check('the Circuit is off: no robot placed after frames of the game, nothing to challenge, its form-maker\'s forms never in your lists', () => {
-        const r = OFF.J(`(function(){ for (let i = 0; i < 5; i++) circuitTick(); return { on: circuitOn(), n: circuitRobots().length, ch: circuitChallenge('carrier_fire'), tap: circuitTap(100, 100) }; })()`);
-        same(JSON.stringify(r), '{"on":false,"n":0,"ch":false,"tap":false}', 'the Circuit without its map');
-    });
+    // (Retired 2026-12-12: the old ground floor is the capsule's, frozen (capsule/README.md); its check that the Circuit is off there is gone with it. OFF stays for the battle rule checks below, whose set-ups were laid out on it.)
 
     group('WITH ?hexfloor: THE ROBOTS AND THEIR FORMS');
     check('two Carriers stand on the floor\'s walkable ground, each in its style\'s colour (fire orange, ice blue), its three capsules\' count its forms\', and no health (the owner: "they are just comrades")', () => {

@@ -229,11 +229,11 @@ function measure(w, h, query) {
     });
 
     group('7. THE SCREENS (real browser)');
-    const H = measure(1024, 768, '?hexfloor&tutorial=skip'), P = H === null ? null : measure(1024, 768, '?hexfloor=off');   // (P: the old floor, the way back since the switch, 2026-12-12)
+    const H = measure(1024, 768, '?hexfloor&tutorial=skip');   // (the old floor's probe, P, retired 2026-12-12 with the floor: the capsule's)
     if (H === null) console.log('  (no Chromium here: skipped)');
     else {
-        await check('the instruments ran (an iPad\'s 1024 × 768, with and without ?hexfloor): no page error', () => { ok(H && P, 'a probe produced nothing'); same(H.err, undefined, 'the ?hexfloor probe threw'); same(P.err, undefined, 'the plain probe threw'); sameJ(H.errors, [], 'page errors (?hexfloor)'); sameJ(P.errors, [], 'page errors'); });
-        if (H && !H.err && P && !P.err) {
+        await check('the instruments ran (an iPad\'s 1024 × 768, on ?hexfloor): no page error', () => { ok(H, 'a probe produced nothing'); same(H.err, undefined, 'the ?hexfloor probe threw'); sameJ(H.errors, [], 'page errors (?hexfloor)'); });
+        if (H && !H.err) {
             await check('on ?hexfloor the counter (the kiosk the Stocker stands behind) is a station; walking up and pressing E opens THE CARD SHOP: PACKS (each pack and its box, ◆500 and ◆750), BROWSE, SINGLES and SELL', () => {
                 same(H.hex, true, 'the hexagon floor'); sameJ(H.station, { kind: 'card_shop', prop: 'hx_pay_kiosk_1' }, 'the station'); same(H.near, 'st_card_shop', 'the station in reach'); same(H.can.ok, true, 'it can be used: ' + JSON.stringify(H.can));
                 same(H.opened.shop, true, 'the shop opened'); same(H.opened.title, 'THE CARD SHOP', 'its title'); same(H.opened.tabs, 'PACKS|BROWSE|SINGLES|SELL', 'its tabs'); sameJ(H.opened.secs, ['BOOSTER PACK', 'BOOSTER PACK · SERIES 2'], 'PACKS');
@@ -265,11 +265,7 @@ function measure(w, h, query) {
                 ok(H.sheet.tabs.split('|').indexOf('SHOP') < 0 && H.sheet.tabs.split('|')[0] === 'CARDS', 'the tabs: ' + H.sheet.tabs); sameJ(H.sheet.secs, ['THE COLLECTION', 'REDEEM A CODE'], 'its parts'); same(H.sheet.redeem, true, 'the code box');
                 sameJ(H.shardTap, { open: true, shop: false, tab: 'cards' }, 'the shard count');
             });
-            await check('without ?hexfloor there is no counter, and the CARDS sheet keeps its SHOP tab, in shards: PACKS · BROWSE · SINGLES · SELL, the packs and their boxes, REDEEM A CODE; a pack bought in two taps for ◆100; every card as a single', () => {
-                same(P.station, false, 'a counter without the hexagon floor'); ok(P.sheet.tabs.split('|').indexOf('SHOP') > 0, 'the tabs: ' + P.sheet.tabs); sameJ(P.shopTab.secs, ['BOOSTER PACK', 'BOOSTER PACK · SERIES 2', 'REDEEM A CODE'], 'the SHOP\'s parts');
-                same(P.shopTab.sub, 'PACKS|BROWSE|SINGLES|SELL', 'its panels'); sameJ(P.shopTab.packBtns, ['OPEN A PACK ◆100', 'OPEN A BOX ◆500', 'OPEN A PACK ◆150', 'OPEN A BOX ◆750'], 'its buttons'); same(P.shopTab.header, 0, 'credits in the header');
-                same(P.packSpent, 100, 'a pack bought'); same(P.reveal, true, 'its reveal'); ok(P.singlesHere > 50, 'SINGLES there: ' + P.singlesHere);
-            });
+            // (Retired 2026-12-12: the old ground floor is the capsule's, frozen (capsule/README.md); the check of the CARDS sheet's SHOP tab without ?hexfloor is gone with it.)
         }
     }
 

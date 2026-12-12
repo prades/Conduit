@@ -29,12 +29,7 @@ check('js/hexfloormap.js is what tools/hexfloor.js makes from rooms.json (run th
 });
 check('the game page loads it before the map', () => { const o = scriptOrder(); ok(o.indexOf('js/hexfloormap.js') >= 0 && o.indexOf('js/hexfloormap.js') < o.indexOf('js/facilitymap.js'), 'order'); });
 
-group('with ?hexfloor=off (the old floor: the way back since the hexagon floor became every address\'s, 2026-12-12)');
-const off = game('?hexfloor=off');   // (the old floor, the way back since the switch, 2026-12-12)
-check('none of its rooms, doorways or stairs are in the map', () => {
-    same(off('FACILITY_MAP.rooms.filter(r => r.id.slice(0, 3) === "hx_" || r.hex_floor).length'), 0, 'rooms');
-    same(off('FACILITY_MAP.portals.filter(p => /hx/.test(p.id)).length + FACILITY_MAP.openings.filter(o => /hx_/.test(o.id)).length'), 0, 'ways');
-});
+// (Retired 2026-12-12: the old ground floor is the capsule's, frozen (capsule/README.md); its group, none of the floor's rooms or ways in the old map, is gone with it.)
 
 group('with ?hexfloor');
 const on = game('?hexfloor');
@@ -43,7 +38,6 @@ check('the floor is ONE room in the map in place of today\'s ground floor, every
     ok(on('FACILITY_MAP.rooms.filter(r => r.hex_floor).every(r => r.level === 0 && r.edge_kinds.every(k => k === "wall") && !FACILITY_MAP.interiors.some(i => i.id === r.id))'), 'level 0, all walls, in place');
     same(on(`FACILITY_MAP.rooms.filter(r => ${JSON.stringify(GONE)}.includes(r.id)).length`), 0, 'today\'s rooms');
     ok(on('!FACILITY_MAP.interiors.some(i => i.id === "experiment_lab") && FACILITY_MAP.portals.some(p => p.id === "portal_lab_cold" && p.room === "lab_hallway")'), 'the Experiment Lab a bay of the floor, its stairwell down to the Cold Storage on it');
-    ok(off('FACILITY_MAP.rooms.some(r => r.id === "teleport_room_1") && FACILITY_MAP.rooms.some(r => r.id === "crystal_chamber") && !FACILITY_MAP.interiors.some(i => i.id === "experiment_lab")'), 'without the switch today\'s map');
 });
 check('the hallway\'s door and steps down into the arena are kept, the Crystal stands on the floor', () => {
     ok(on('FACILITY_MAP.connections.some(c => c.id === "conn_arena_hallway") && FACILITY_MAP.ramps.some(r => r.id === "r_arena_steps")'), 'the arena door and steps');
