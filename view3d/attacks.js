@@ -308,6 +308,9 @@ function view3dAttacks(env) {
   if (typeof view3dBloomForms === 'function') { const nh = KIT.hooks.length; try { Object.assign(FORMS, view3dBloomForms(KIT)); } catch (x) { KIT.hooks.length = nh; lastErr = String((x && x.message) || x); if (typeof console !== 'undefined' && console.warn) console.warn('the 3D view draws the bloom line\'s attacks in 2D: ' + lastErr); } }
   // THE WATER LINE (view3d/attacks_water.js; docs/WATER-LINE.md stage 2): the Hydra Stone, the Tidestrider and the Divepod's everyday attacks, from the same kit and the flux line's strips of light. Made apart, as the ice line
   if (typeof view3dWaterForms === 'function') { const nh = KIT.hooks.length; try { Object.assign(FORMS, view3dWaterForms(KIT)); } catch (x) { KIT.hooks.length = nh; lastErr = String((x && x.message) || x); if (typeof console !== 'undefined' && console.warn) console.warn('the 3D view draws the water line\'s attacks in 2D: ' + lastErr); } }
+  // THE TECHNICIANS' NEW SECONDARIES (view3d/attacks_tech.js; docs/TECHNICIAN-SECONDARIES.md): six new looks added to their Technicians' entries above (BLADE ROLL and THERMAL VENT play the Hammer
+  // Slug's roll and the Thermite Burrower's vent, their own). Made apart, as the ice line: a fault in making them leaves those six to the hexes lit on the floor, the rest going on
+  if (typeof view3dTechMoves === 'function') { const nh = KIT.hooks.length; try { view3dTechMoves(KIT, FORMS); } catch (x) { KIT.hooks.length = nh; lastErr = String((x && x.message) || x); if (typeof console !== 'undefined' && console.warn) console.warn('the 3D view draws no looks for the Technicians\' new Secondaries: ' + lastErr); } }
   const hook = k => { for (const h of KIT.hooks) if (h[k]) h[k](); };
 
   // ── EACH FRAME ──
