@@ -159,6 +159,14 @@ Every creature, the Ant Nest, the queens, the raids and the clone system are rem
 - **The in-game index's "HOW A GAME GOES"** (game.html) still tells of hunting the arena, DNA, the Clone Bay and "An alarm sends the creatures hunting" (stale since `jw`); `tests/index.js` holds its steps. Rewrite it for the robots' game?
 - **The Mutator's class words** (`js/classes.js`): its tagline "Biological samples, DNA and creature evolution." and "Works with samples, DNA and experimentation." name the DNA that is gone. New words?
 
+## The switch to the hexagon floor: what it left open (2026-12-12, branch `claude/start-game-project-HSh7Z` over `2026-11-17jz`; not stamped; `HEXAGON-SWITCH-PLAN.md`)
+- **The class stages of an old save.** An old save keeps its class, and its class's own stage still runs; some steps name places the floor no longer has (the Gambler's CCTV sweep at the Security Room's console; the Mutator's walk, now the Experiment Lab's bay, *the agent's*). Retire the class stages with the old opening, or move each step to the new floor?
+- **The network panel** (top right) still reads the old power grid: ROOMS and RELAYS (the floor powered from the start shows ONLINE, 1 relay). Keep it, or show only the Crystal's charge?
+- **The room tag's names** for the floor's areas (Crystal Chamber, Server Room, Card Shop, Main Hallway, Lounge, Experiment Lab, Stairs Hallway, Way to the Observation Deck, Stairs Up) are the draft's, the Warehouse's as the Card Shop: *the agent's, provisional*.
+- **The in-game index** (`js/infodex.js`) still tells of the Crystal Chamber, the relays and the junction's repair. Rewrite for the new floor?
+- **A saved game with no follower** (all lost, or saved before any) starts the Circuit's tutorial again, as a new game does (`circuitTutorialWanted`): as meant?
+- **`?hexfloor=off`** (the way back, *the agent's*): keep it, or remove the old floor with the old tutorial's code later?
+
 ## The healing bay (2026-12-11, build `2026-11-17jo`; `COMBAT.md` §10b, `FACILITY.md`)
 - **How fast it heals:** a tenth of a follower's max a second (empty to whole in ten seconds) is the agent's stand-in.
 - **When followers go to it on their own:** today, out of a fight, any of yours below its max while you and it are within 10 tiles of the bay; it stays till whole. Should it wait for you to step onto the bay, or only go when badly hurt?
