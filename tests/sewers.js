@@ -26,7 +26,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
-    run(`facilityBlackoutSet(false); gameState.running = true; alertActive = false; crystal.health = crystal.maxHealth = 1e7; canvas.width = 1280; canvas.height = 860;
+    run(`facilityBlackoutSet(false); gameState.running = true; crystal.health = crystal.maxHealth = 1e7; canvas.width = 1280; canvas.height = 860;
         if (typeof facilitySpawnTick === 'function') facilitySpawnTick = () => {};   // (no arena spawner)
         actors = actors.filter(a => !(!!a && !!a.isRival));
         // the sewers' places on the built grid: a cell of each ledge, the bridge, the river, each gated passage, the cistern

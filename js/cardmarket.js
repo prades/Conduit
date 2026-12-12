@@ -4,13 +4,15 @@
 // The owner, 2026-12-06: "every time a battle takes place, if a certain card is used and the battle is won, then that card gets a bump. And the same way, other way around"; "an open stock market in
 // the game, where the cards trade for more if they are effective". The agent's draft, approved ("Build as drafted"), with RUN counting for nothing ("Doesn't count"). Built here:
 //   RATINGS    as in chess (Elo): everyone starts at 1000. Rated: each card USED in a battle (a tactic card by its deck key, "tactic:<id>"; a follower's attack card, "atk:<form>:basic",
-//              "atk:<form>:move:<move id>", "atk:<form>:ult"), each follower FORM ("form:<evolved id>"; one not evolved, "form:base:<element>:<role>"), each CUBE CLASS ("class:<id>"), each
-//              Circuit ROBOT ("robot:<id>"), each WILD CREATURE KIND ("wild:<species>:<class>", a boss "wild:boss:<id>").
+//              "atk:<form>:move:<move id>", "atk:<form>:ult"), each follower FORM ("form:<evolved id>"; one not evolved, "form:base:<element>:<role>"), each CUBE CLASS ("class:<id>") and each
+//              Circuit ROBOT ("robot:<id>"). BY FORM (the owner, 2026-12-11: "The card market rates by form"): a robot's forms are rated as yours are, by the same keys, so a battle against a robot's
+//              QUILLSTONE counts against "form:quillstone". (The WILD CREATURE KINDS, "wild:<species>:<class>", went with the creatures; a save's are read past: marketSaveApply.)
 //   USED       the tactic cards played and the attack cards played (basic, second, Ultimate) by your side; not energy cards, not worn equip cards; a card used several times in a battle counts once
 //              (js/cardbattle.js tells marketUse; a tactic card taken back is taken off again).
 //   A BATTLE   ends WON (every enemy down: S 1), LOST (your squad down: S 0) or RUN (nothing moves; logged). Your side = the mean of the squad's forms' ratings and the cube's class's; theirs =
-//              the robot's in a Circuit battle (its forms are not rated apart: the robot is the player), else the mean of the wild kinds' ratings. E = 1 / (1 + 10^((theirs - yours) / 400)).
-//              Every rating on your side (each form, the class) and every card used moves by K × (S − E); theirs (the robot, or each wild kind) by the opposite.
+//              the mean of the forms it sent out and its robot's (a battle with no robot: its forms alone), as yours is your forms and your class (the agent's, provisional).
+//              E = 1 / (1 + 10^((theirs - yours) / 400)). Every rating on your side (each form, the class) and every card used moves by K × (S − E); theirs (each of its forms, the robot) by the
+//              opposite. A form on both sides (your QUILLSTONE against theirs) moves as yours only.
 //   THE PRICE  a card's price of the day = its base value (js/cards.js shopBaseValue) × rating / 1000, rounded, held between half and double the base. Only a card that is used moves: the tactic
 //              cards (equip and energy cards are never used, so stay at base). A sale pays EQUIP_MARKET.sell of the day's price.
 //   KEPT       in the save (js/facilitysave.js, its `market` block): the ratings, the records (wins and losses), the prices you last saw in the shop, and a log of the last LOG battles (who, the
@@ -43,7 +45,6 @@ function marketAttackKey(f, kind, id) { const fk = marketFormKey(f); if (!fk || 
 function marketTacticKey(id) { return id && id !== "shuffle" ? (typeof deckKeyTactic === "function" ? deckKeyTactic(id) : "tactic:" + id) : null; }
 function marketClassKey(cls) { return cls ? "class:" + cls : null; }
 function marketRobotKey(id) { return id ? "robot:" + id : null; }
-function marketWildKey(a) { if (!a) return null; if (a.bossId) return "wild:boss:" + a.bossId; return "wild:" + (a.speciesName || "creature") + ":" + (a.className || "any"); }
 
 // ── A BATTLE: what was used ──
 function marketBattleBegin() { _mk.used = new Map(); }
@@ -56,15 +57,15 @@ function _mkMove(key, d, S) {
     _mk.r[key] = _mkRound(marketRating(key) + d);
     const o = marketRecord(key); if (S === 1) o.w++; else if (S === 0) o.l++; _mk.rec[key] = o;
 }
-// THE BATTLE'S END. b: { result: "win" | "loss" | "run", forms: [keys], cls: key or null, robot: key or null, wild: [keys], cards: [keys] }. Returns the log's entry (null: nothing to rate).
+// THE BATTLE'S END. b: { result: "win" | "loss" | "run", forms: [keys], cls: key or null, robot: key or null, foes: [their forms' keys], cards: [keys] }. Returns the log's entry (null: nothing to rate).
 function marketBattleEnd(b) {
     _mk.used = null; if (!b || ["win", "loss", "run"].indexOf(b.result) < 0) return null;
     const uniq = a => [...new Set((a || []).filter(k => typeof k === "string" && k))];
-    const mine = uniq((b.forms || []).concat(b.cls ? [b.cls] : [])), theirs = b.robot ? [b.robot] : uniq(b.wild), cards = uniq(b.cards);
+    const mine = uniq((b.forms || []).concat(b.cls ? [b.cls] : [])), foes = uniq(b.foes), theirs = uniq(foes.concat(b.robot ? [b.robot] : [])), cards = uniq(b.cards);
     if (!mine.length && !cards.length) return null;
     const yours = _mkMean(mine), them = _mkMean(theirs), all = uniq(mine.concat(cards, theirs)), before = {};
     for (const k of all) before[k] = marketRating(k);
-    const e = { n: ++_mk.n, t: Date.now ? Date.now() : 0, result: b.result, forms: mine.filter(k => k !== b.cls), cls: b.cls || null, robot: b.robot || null, wild: b.robot ? [] : theirs, cards, yours: _mkRound(yours), theirs: _mkRound(them), before, after: before };
+    const e = { n: ++_mk.n, t: Date.now ? Date.now() : 0, result: b.result, forms: mine.filter(k => k !== b.cls), cls: b.cls || null, robot: b.robot || null, foes, cards, yours: _mkRound(yours), theirs: _mkRound(them), before, after: before };
     if (b.result !== "run") {
         const S = b.result === "win" ? 1 : 0, E = marketExpected(yours, them), d = marketDelta(S, E);
         for (const k of uniq(mine.concat(cards))) _mkMove(k, d, S);
@@ -100,8 +101,9 @@ function marketSaveCollect() { return { v: 1, r: Object.assign({}, _mk.r), rec: 
 function marketSaveApply(o) {   // anything odd is read past: a rating not a number is the start
     marketReset(); if (!o || typeof o !== "object" || o.v !== 1) return false;
     const plain = x => !!x && typeof x === "object" && !Array.isArray(x);
-    if (plain(o.r)) for (const k in o.r) if (typeof k === "string" && _mkOk(o.r[k])) _mk.r[k] = o.r[k];
-    if (plain(o.rec)) for (const k in o.rec) { const q = o.rec[k]; if (!plain(q)) continue; const w = Number.isInteger(q.w) && q.w > 0 ? q.w : 0, l = Number.isInteger(q.l) && q.l > 0 ? q.l : 0; if (w || l) _mk.rec[k] = { w, l }; }
+    const gone = k => /^wild:/.test(k);   // (the wild creatures' kinds, rated till the creatures went on 2026-12-11: read past)
+    if (plain(o.r)) for (const k in o.r) if (typeof k === "string" && !gone(k) && _mkOk(o.r[k])) _mk.r[k] = o.r[k];
+    if (plain(o.rec)) for (const k in o.rec) { const q = o.rec[k]; if (!plain(q) || gone(k)) continue; const w = Number.isInteger(q.w) && q.w > 0 ? q.w : 0, l = Number.isInteger(q.l) && q.l > 0 ? q.l : 0; if (w || l) _mk.rec[k] = { w, l }; }
     if (Array.isArray(o.log)) _mk.log = o.log.filter(plain).slice(-CARD_MARKET.log);
     if (plain(o.seen)) { _mk.seen = {}; for (const k in o.seen) if (o.seen[k] > 0 && Number.isFinite(o.seen[k])) _mk.seen[k] = o.seen[k]; }
     _mk.n = Number.isInteger(o.n) && o.n > 0 ? o.n : _mk.log.length;

@@ -192,7 +192,7 @@ function realPage() {
         same((I.match(/const \[_ux, _uy\] = typeof bvUnzoom === "function" \? bvUnzoom\((ex, ey|pressX, pressY)\) : \[(ex, ey|pressX, pressY)\];/g) || []).length, 3, 'the three tile picks in js/input.js (a tap, a hold, a press)');
     });
     check('every picker that works out the world from a tap takes the tap back through the zoom first, once (FLUX MOVE\'s tile through the technicians\' own)', () => {
-        for (const [f, fn] of [['js/techabilities.js', 'techScreenToWorld'], ['js/techabilities.js', 'techRubbleAtScreen'], ['js/techabilities.js', 'techSiteTap'], ['js/fluxmove.js', 'fluxPropAtScreen'], ['js/mutator.js', 'fallenBodyAtScreen'], ['js/stations.js', 'facilityStationTap'], ['js/specimen.js', 'specimenTap']])
+        for (const [f, fn] of [['js/techabilities.js', 'techScreenToWorld'], ['js/techabilities.js', 'techRubbleAtScreen'], ['js/techabilities.js', 'techSiteTap'], ['js/fluxmove.js', 'fluxPropAtScreen'], ['js/stations.js', 'facilityStationTap']]   /* (and js/mutator.js fallenBodyAtScreen and js/specimen.js specimenTap, till the Specimens went, 2026-12-11) */)
             ok(new RegExp('function ' + fn + '\\(ex, ey\\) \\{\\n\\s*if \\(typeof bvUnzoom === "function"\\) \\[ex, ey\\] = bvUnzoom\\(ex, ey\\);').test(rd(f)), fn + ' (' + f + ') does not take the tap back through the zoom');
         ok(/function fluxTileAtScreen\(ex, ey\) \{ if \(typeof techScreenToWorld !== "function"\) return null; const p = techScreenToWorld\(ex, ey\);/.test(rd('js/fluxmove.js')), 'FLUX MOVE\'s tile');
         ok(!/bvUnzoom/.test(rd('js/fluxmove.js').match(/function fluxTileAtScreen[^\n]*/)[0]), 'FLUX MOVE\'s tile goes through the zoom twice');

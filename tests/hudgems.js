@@ -1,9 +1,8 @@
-// THE SHARD GEMS AND THE ALARM TRIANGLE (js/hudgems.js; js/alarm.js; js/game.js; the css in game.html).
+// THE SHARD GEMS (js/hudgems.js; js/game.js; the css in game.html). THE ALARM TRIANGLE beside the room tag went with the alarms on 2026-12-11 (the owner: "Remove the turrets and the alarms
+// entirely"): checked here that it is gone.
 //
 // REPORTED: "the shards count at the top could be a rotating series of crystals that has a number near or around it. The alarm could just be an
-// exclamation triangle symbol next to the zone, no box there at all." The crystals are one still SVG beside the bare number; an alarm (js/alarm.js
-// triggerAlarm) puts body.alarm-on on the page and the red triangle shows beside the ROOM TAG (#zoneInfo: the room you are in). The strip game's
-// objective banner (#waveInfo) is gone from the page altogether.
+// exclamation triangle symbol next to the zone, no box there at all." The crystals are one still SVG beside the bare number. The strip game's objective banner (#waveInfo) is gone from the page altogether.
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
@@ -37,14 +36,8 @@ const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(a
   try {
   if (!(typeof facilityPlay !== 'undefined' && facilityPlay)) facilityPlayStart(); await wait(300); gameState.running = true;
   out.polys = document.querySelectorAll('#shardGems polygon').length; out.anims = document.querySelectorAll('#shardGems animate').length;
-  out.calm = { cls: b.classList.contains('alarm-on'), icon: cs('alarmIcon'), banner: cs('waveInfo'), alert: alertActive };
+  out.calm = { cls: b.classList.contains('alarm-on'), icon: cs('alarmIcon'), banner: cs('waveInfo'), alert: typeof alertActive };
   shardCount = 1250; await wait(300); out.count = document.getElementById('shardCount').textContent;
-  triggerAlarm('proximity', player.x, player.y); await wait(500);
-  out.alarm = { cls: b.classList.contains('alarm-on'), icon: cs('alarmIcon'), banner: cs('waveInfo'), alert: alertActive, label: alarmLabel(alertType) };
-  var boxed = getComputedStyle(document.getElementById('alarmIcon')); out.iconBox = { bg: boxed.backgroundColor, border: boxed.borderTopWidth };
-  var ic = document.getElementById('alarmIcon').getBoundingClientRect(), zn = document.getElementById('zoneInfo').getBoundingClientRect(); out.beside = { gap: Math.round(zn.left - ic.right), sameRow: Math.abs((ic.top + ic.bottom) / 2 - (zn.top + zn.bottom) / 2) < 24, tag: document.getElementById('zoneInfo').textContent, room: facilityZoneName() };
-  clearAlarm(); await wait(500);
-  out.cleared = { cls: b.classList.contains('alarm-on'), icon: cs('alarmIcon'), alert: alertActive };
   } catch (e) { out.err = String(e && e.stack || e); }
   var pre = document.createElement('pre'); pre.id = '__hg'; pre.textContent = JSON.stringify(out); b.appendChild(pre);
 }, 1500); });</script></body>`;
@@ -60,21 +53,19 @@ function measure() {
 
 (async () => {
     console.log('\nTHE SOURCE');
-    check('the shards plate is crystals and a number, and the alarm is a triangle beside the room tag (no banner anywhere in the page)', () => {
+    check('the shards plate is crystals and a number; no alarm triangle (gone with the alarms, 2026-12-11) and no banner anywhere in the page', () => {
         ok(/<div id="shards"[^>]*><span id="shardGems"><\/span><span id="shardCount">0<\/span><\/div>/.test(HTML), 'the shard counter is not gems + a number');
-        ok(/<div id="zoneLine">(<button id="zoneMap"[\s\S]{0,400}?<\/button>)?<span id="alarmIcon"[\s\S]{0,700}<div id="zoneInfo"/.test(HTML), 'the alarm triangle is not beside the room tag (MAP may stand before it: build 2026-11-12i)');
-        ok(/body\.alarm-on #alarmIcon \{ display: block; \}/.test(HTML), 'the alarm does not show the triangle');
+        ok(!/alarmIcon|alarm-on/.test(HTML), 'the alarm triangle or its css is still in the page');
         ok(!/id="waveInfo"/.test(HTML) && !/#waveInfo/.test(HTML), 'the objective banner is still in the page');
         ok(/#shards::before \{ display: none !important; \}/.test(HTML), 'the shards still sit in a box');
         ok(/js\/hudgems\.js/.test(HTML), 'hudgems.js is not loaded');
         ok(!/id="zoneInfo"[^>]*onclick=/.test(HTML) && /id="zoneInfo" title="The room you are in"/.test(HTML), 'the room tag is still a button (it names the room you are in)');
     });
-    check('the game writes the bare NUMBER into the counter, not "Shards: N", and toggles body.alarm-on only when the alarm changes', () => {
+    check('the game writes the bare NUMBER into the counter, not "Shards: N"; nothing sets body.alarm-on and js/alarm.js is gone', () => {
         const game = fs.readFileSync(path.join(ROOT, 'js/game.js'), 'utf8'), cfg = fs.readFileSync(path.join(ROOT, 'js/config.js'), 'utf8');
         ok(/shardUI\.textContent = String\(shardCount\);/.test(game) && !/Shards: /.test(game), 'a write still says "Shards:"');
         ok(/const shardUI = document\.getElementById\('shardCount'\);/.test(cfg), 'shardUI is not the number element');
-        ok(/if \(_alarmOn !== _lastAlarmOn\) \{ _lastAlarmOn = _alarmOn;[^\n]*classList\.toggle\("alarm-on", _alarmOn\)/.test(game), 'the alarm class is not toggled on a change');
-        ok(/function triggerAlarm\(type, sx, sy\)/.test(fs.readFileSync(path.join(ROOT, 'js/alarm.js'), 'utf8')) && /function clearAlarm\(\)/.test(fs.readFileSync(path.join(ROOT, 'js/alarm.js'), 'utf8')), 'the alarm is not js/alarm.js');
+        ok(!/alarm-on|_lastAlarmOn|alertActive/.test(game), 'the game still toggles an alarm'); ok(!fs.existsSync(path.join(ROOT, 'js/alarm.js')), 'js/alarm.js is still there');
     });
 
     console.log('\nTHE ICON');
@@ -95,13 +86,7 @@ function measure() {
         check('the instrument ran', () => { ok(r, 'the probe produced nothing'); same(r.err, undefined, 'the probe threw'); });
         if (r && !r.err) {
             check('THE ASK: the icon is built (still, no animations) and the number is just the count', () => { same(r.polys, 13, 'polygons'); same(r.anims, 0, 'animations'); same(r.count, '1250', 'the count'); });
-            check('THE ASK: a calm HUD shows no alarm triangle, and there is no objective banner in the page at all', () => { same(r.calm.alert, false, 'an alarm at the start'); same(r.calm.cls, false, 'class'); same(r.calm.icon, 'none', 'triangle'); same(r.calm.banner, 'missing', 'banner'); });
-            check('THE ASK: an alarm shows a triangle next to the room tag and NO banner box', () => { same(r.alarm.alert, true, 'alertActive'); same(r.alarm.label, 'PROXIMITY ALARM', 'its name'); same(r.alarm.cls, true, 'class'); same(r.alarm.icon, 'block', 'triangle shown'); same(r.alarm.banner, 'missing', 'a banner'); });
-            check('the triangle has no box round it, and sits on the room tag\'s row just left of it (the tag names the room you are in)', () => {
-                ok(r.iconBox.bg === 'rgba(0, 0, 0, 0)' && r.iconBox.border === '0px', JSON.stringify(r.iconBox));
-                same(r.beside.sameRow, true, 'not on the same row'); ok(r.beside.gap >= 0 && r.beside.gap <= 40, 'the gap to the tag is ' + r.beside.gap + 'px'); same(r.beside.tag, r.beside.room, 'the tag does not name the room');
-            });
-            check('and clearing the alarm removes the triangle', () => { same(r.cleared.alert, false, 'alertActive'); same(r.cleared.cls, false, 'class'); same(r.cleared.icon, 'none', 'triangle'); });
+            check('the HUD has no alarm triangle (the alarms went, 2026-12-11), no alarm state and no objective banner in the page at all', () => { same(r.calm.alert, 'undefined', 'the alarm\'s state'); same(r.calm.cls, false, 'class'); same(r.calm.icon, 'missing', 'triangle'); same(r.calm.banner, 'missing', 'banner'); });
         }
     }
     console.log(failures ? `\n${failures} FAILING\n` : '\nall passing\n');

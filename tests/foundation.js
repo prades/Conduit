@@ -82,7 +82,7 @@ const OLD_NAMES = ['spawnPredatorForZone', 'generateSegment', 'ensureWorldTo', '
     });
 
     group('A KILL');
-    run('facilityBlackoutSet(false); alertActive = false;');
+    run('facilityBlackoutSet(false);');
     check('a robot\'s form a follower kills counts and pays XP to the killer, and no crystals (a creature paid them on the spot till 2026-12-11: what pays shards now is open, docs/OPEN-QUESTIONS.md)', () => {
         const r = J(`(function(){ const f = followers.find(x => !x.dead), c = __foe(crystal.x + 3, crystal.y + 1); const o = { before: shardCount, kills0: lifetimeKills, xp0: f.xp };
             floatingTexts.length = 0; c.lastAttacker = f; applyDamage(c, 1e6, f); render(); render();
@@ -120,10 +120,10 @@ const OLD_NAMES = ['spawnPredatorForZone', 'generateSegment', 'ensureWorldTo', '
     });
 
     group('WHAT IS KEPT');
-    check('the Crystal heals while no alarm is up; a hit on the player costs it one hit and a knockback (no stun)', () => {
-        const r = J(`(function(){ const o = {}; crystal.health = 100; alertActive = false; render(); o.healed = crystal.health > 100; alertActive = true; const h = crystal.health; render(); o.notInAlarm = crystal.health === h; alertActive = false;
+    check('the Crystal heals when left alone (no alarm holds it back: the alarms went, 2026-12-11); a hit on the player costs it one hit and a knockback (no stun)', () => {
+        const r = J(`(function(){ const o = {}; crystal.health = 100; render(); o.healed = crystal.health > 100;
             health = PLAYER_HITS; player.invuln = 0; const px = player.x; hurtPlayer(4, 0); o.hits = [PLAYER_HITS, health, player.invuln > 0]; o.stun = typeof playerStun; return o; })()`);
-        same(r.healed, true, 'heals'); same(r.notInAlarm, true, 'not in an alarm'); same(r.hits[1], r.hits[0] - 1, 'one hit'); same(r.stun, 'undefined', 'no stun');
+        same(r.healed, true, 'heals'); same(r.hits[1], r.hits[0] - 1, 'one hit'); same(r.stun, 'undefined', 'no stun');
     });
 
     console.log(failures ? `\n${failures} FAILING` : '\nall passing');

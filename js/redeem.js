@@ -6,10 +6,11 @@
 // "The code is "Kylie" or "frommatt" and the creatures name is emotional support, add a naming system".
 // FIRST "Once per save" was chosen; then the owner took it back: "It shouldn't mention anything upon save, and it shouldn't be only once." A code can be typed as often as the player likes, nothing is kept of it, and
 // nothing on the screen speaks of saving.
-// THE CLONE IS GONE (the owner, 2026-12-11: "the whole clone system goes", the code card's gift clone with it; docs/HEXAGON-SWITCH-PLAN.md): "Kylie" and "frommatt" are still codes, and give nothing
-// until the owner says what they give instead (OPEN, docs/OPEN-QUESTIONS.md); typed, they say so. (The level 10 mantis tank clone named Emotional Support is in git history.)
+// THE CLONE IS GONE (the owner, 2026-12-11: "the whole clone system goes", the code card's gift clone with it; docs/HEXAGON-SWITCH-PLAN.md): "Kylie" and "frommatt" are still codes, and give
+// "Nothing for now" (the owner, 2026-12-11); typed, they say so. (The level 10 mantis tank clone named Emotional Support is in git history.)
 // THE NAME (the naming system): any unit may carry `nick`, a short name (unitSetNick: trimmed, 24 characters at most, no control characters); unitTypeLabel (js/levels.js) gives it everywhere a unit's name is
-// shown instead of its kind. No screen lets a player rename a unit yet, and since the clone went no code names one.
+// shown instead of its kind. No screen lets a player rename a unit yet, and since the clone went no code names one. A follower's name is SAVED with it (js/facilitysave.js followerRecord: since
+// 2026-12-11; till then only a clone's was) and comes back with it from a fall (js/game.js, the respawn queue).
 
 // THE WATER EGG (the owner, 2026-11-29: the first water followers come from a code card that gives a water egg, its word "WATER": "Water is good"; 2026-11-30: "Next merge"; docs/WATER-LINE.md §13.6, stage 5).
 // The egg is a follower made at the Crystal as any bred egg or starting follower is (js/helpers.js spawnFollowerAtCrystal: its role, stats and level as theirs, a WATER energy card in its slot, free), so it

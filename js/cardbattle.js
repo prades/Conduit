@@ -215,7 +215,7 @@ function cardBattleNoFight(a) { return cardBattleOn() && !cardBattleActive() && 
 function cardBattleNoWind(a) { if (!cardBattleOn() || !a || !_cbMine(a) || (typeof player !== "undefined" && a === player)) return false; const T = _cb.turn; return !(T && T.who === "act" && T.f === a); }
 // THE CLOCK AT HALF (§2.30, on §2.28's world that goes on while you battle; the owner, 2026-11-17: "the game clock slows down so that you ... don't automatically lose if you're stalling in a fight, but it still is risky stalling in a fight
 // because things are still happening behind you, like the crystal being destroyed in half speed"; of three offered, "Clock only"): while a battle is on, every countdown of the world runs at
-// CARD_BATTLE.clock (the raids' clock, the spawns', the Crystal's idle refill, a turret's shots, a creature's rest between its bites), and everyone still walks and moves at full speed.
+// CARD_BATTLE.clock (the Crystal's idle refill; the raids' clock, the spawns', a turret's shots and a creature's rest between its bites till they went, 2026-12-11), and everyone still walks and moves at full speed.
 // `a`, a creature: one in the battle, or your squad's own (the Mutator's clone), keeps its own pace (the fight in the battle is unchanged). 1 out of a battle.
 function cardBattleClock(a) {
     if (!cardBattleActive()) return 1;
@@ -327,7 +327,7 @@ function cardBattleRun() {
     if (cardBattleActive() && T) { if (T.who !== "you" || _cb.playing) return false; _cb.ranAt = _cbF(); _cb.mkRan = true; _cbFoesTurn(true); return true; }
     _cb.ranAt = _cbF(); _cb.mkRan = true; return cardBattleEnd();
 }
-// THE CARD MARKET (docs/CARD-MARKET.md; js/cardmarket.js): as a battle ends, its result rates the squad's forms, the cube's class, the cards used and the other side. WON: every enemy of it down; LOST:
+// THE CARD MARKET (docs/CARD-MARKET.md; js/cardmarket.js): as a battle ends, its result rates the squad's forms, the cube's class, the cards used and the other side (its forms, by form, and its robot). WON: every enemy of it down; LOST:
 // your squad down (or you); RUN: logged, nothing moves; ended any other way (walked away, the battle never on), nothing. Not in the test chamber, not on the website's background (nothing kept there).
 function _cbMarketEnd() {
     if (typeof marketBattleEnd !== "function") return null;
@@ -338,7 +338,7 @@ function _cbMarketEnd() {
     if (!result) { marketBattleEnd(null); return null; }
     const robot = foes.map(a => a.circuitRobot).find(Boolean) || null;
     return marketBattleEnd({ result, forms: squad.map(marketFormKey), cls: typeof playerClassKey !== "undefined" ? marketClassKey(playerClassKey) : null, robot: robot ? marketRobotKey(robot) : null,
-        wild: robot ? [] : foes.filter(a => !a.circuitRobot).map(marketWildKey), cards: marketUsed() });
+        foes: foes.map(marketFormKey), cards: marketUsed() });
 }
 function _cbMarketUse(key, n) { if (key && typeof marketUse === "function") marketUse(key, n); }
 // ── STEP 3: THE TURNS (§2.2, §2.4, §2.10, §2.11, §2.12, §2.15, §2.16, §2.17, §2.19, §2.20, §2.21, §2.22, §2.25) ──
@@ -783,7 +783,7 @@ function cardBattleTouches(src, a) {
     const who = hitSource(src);
     if (_cbMine(who)) { if (_cb.foes.indexOf(a) < 0) return false; const T = _cb.turn; return !(T && T.who === "act" && T.shape && T.f === who && !T.shape.maskSet.has(a)); }
     if (_cb.foes.indexOf(who) >= 0) return _cbMine(a) || !!a.isDecoy;
-    return !(_cb.foes.indexOf(a) >= 0 || _cbMine(a));   // (the world's, a sentry's shot: none on a fighter of the battle; outside it, as ever)
+    return !(_cb.foes.indexOf(a) >= 0 || _cbMine(a));   // (the world's shot (a turret's was, till they went, 2026-12-11): none on a fighter of the battle; outside it, as ever)
 }
 // js/helpers.js applyDamage: a blow of yours (or of a shot or a field of yours) on a creature outside the battle, while one is on, does not land (§2.52: an Ultimate's splash reached them)
 function cardBattleOutside(t, src) {

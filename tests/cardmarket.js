@@ -2,7 +2,8 @@
 //   THE SUMS      an even win moves a card used +5, a loss −5 (K 10); an underdog's (E 0.25) win +7.5, its loss −2.5; a card used twice in a battle counts once; RUN moves nothing (logged)
 //   THE PRICE     base × rating / 1000, rounded, held between half and double; a sale pays 10% of the day's price; equip and energy cards stay at base
 //   THE SAVE      the ratings, the records and the log (the last 200) round-trip through the facility's save; anything odd reads as 1000
-//   THE BATTLES   a real card battle won moves the played tactic card, the attack card, the squad's forms and the cube's class up and the wild kind down; a Circuit battle moves the robot
+//   THE BATTLES   a real card battle won moves the played tactic card, the attack card, the squad's forms and the cube's class up and the enemy's forms down (by form: the owner, 2026-12-11); a Circuit battle
+//                 moves the robot and its forms
 //   THE SHOP      (real browser) a price that moved since your last visit has its arrow
 const fs = require('fs');
 const vm = require('vm');
@@ -49,8 +50,8 @@ const SCRIPT = `<script>${FOE}</script><script>window.addEventListener('load', f
     _cdShopTab = 'singles'; _cdShopKind = 'tactic'; _cdShopRar = 'all'; cardsOpenShop(); await wait(150);
     out.first = { open: cardsPanelOpen, cards: document.querySelectorAll('#cardsRoot .cd-shop .cd-card').length, arrow: !!mk(), price: shopValue('tactic:heavy_blow') };
     cardsClose(); out.seen = marketSeenPrice('tactic:heavy_blow');
-    for (var i = 0; i < 20; i++) marketBattleEnd({ result: 'win', forms: ['form:quillstone'], wild: ['wild:ant:scout'], cards: ['tactic:heavy_blow'] });
-    for (var j = 0; j < 20; j++) marketBattleEnd({ result: 'loss', forms: ['form:quillstone'], wild: ['wild:ant:scout'], cards: ['tactic:guard_break'] });
+    for (var i = 0; i < 20; i++) marketBattleEnd({ result: 'win', forms: ['form:quillstone'], foes: ['form:x1'], cards: ['tactic:heavy_blow'] });
+    for (var j = 0; j < 20; j++) marketBattleEnd({ result: 'loss', forms: ['form:quillstone'], foes: ['form:x1'], cards: ['tactic:guard_break'] });
     _cdShopTab = 'singles'; _cdShopKind = 'tactic'; cardsOpenShop(); await wait(150);
     var a = mk(), b = mk2(); out.after = { price: shopValue('tactic:heavy_blow'), up: a ? a.className + '|' + a.textContent : null, down: b ? b.className + '|' + b.textContent : null, btn: ($('#cardsRoot .cd-shop .cd-card[data-key="tactic:heavy_blow"] .cd-btn .cd-bl') || {}).textContent,
       eq: !!document.querySelector('#cardsRoot .cd-shop .cd-card:not([data-key^="tactic:"]) .cd-mkt'), w: a ? Math.round(a.getBoundingClientRect().width) : 0, cardW: Math.round($('#cardsRoot .cd-shop .cd-card[data-key="tactic:heavy_blow"]').getBoundingClientRect().width) };
@@ -79,22 +80,22 @@ function realShop() {
     });
     check('a battle: everything on your side and every card used moves by K × (S − E), the other side the opposite; the records count; an underdog\'s card moves +7.5 or −2.5', () => {
         const r = J(`(function(){ marketReset(); const o = {};
-            marketBattleEnd({ result: 'win', forms: ['form:a', 'form:b'], cls: 'class:gunslinger', wild: ['wild:ant:scout', 'wild:ant:tank'], cards: ['tactic:focus', 'atk:a:basic'] });
-            o.win = ['form:a', 'form:b', 'class:gunslinger', 'tactic:focus', 'atk:a:basic', 'wild:ant:scout', 'wild:ant:tank'].map(marketRating); o.rec = [marketRecord('tactic:focus'), marketRecord('wild:ant:scout')];
-            marketReset(); marketBattleEnd({ result: 'loss', forms: ['form:a'], wild: ['wild:x'], cards: ['tactic:focus'] }); o.loss = ['form:a', 'tactic:focus', 'wild:x'].map(marketRating);
-            const U = 1000 + 400 * Math.log10(3); marketReset(); _mk.r['wild:big'] = U; marketBattleEnd({ result: 'win', forms: ['form:a'], wild: ['wild:big'], cards: ['tactic:focus'] }); o.under = [marketRating('tactic:focus'), marketRating('wild:big') - U];
-            marketReset(); _mk.r['wild:big'] = U; marketBattleEnd({ result: 'loss', forms: ['form:a'], wild: ['wild:big'], cards: ['tactic:focus'] }); o.underL = marketRating('tactic:focus');
+            marketBattleEnd({ result: 'win', forms: ['form:a', 'form:b'], cls: 'class:gunslinger', foes: ['form:x1', 'form:x2'], cards: ['tactic:focus', 'atk:a:basic'] });
+            o.win = ['form:a', 'form:b', 'class:gunslinger', 'tactic:focus', 'atk:a:basic', 'form:x1', 'form:x2'].map(marketRating); o.rec = [marketRecord('tactic:focus'), marketRecord('form:x1')];
+            marketReset(); marketBattleEnd({ result: 'loss', forms: ['form:a'], foes: ['form:x'], cards: ['tactic:focus'] }); o.loss = ['form:a', 'tactic:focus', 'form:x'].map(marketRating);
+            const U = 1000 + 400 * Math.log10(3); marketReset(); _mk.r['form:big'] = U; marketBattleEnd({ result: 'win', forms: ['form:a'], foes: ['form:big'], cards: ['tactic:focus'] }); o.under = [marketRating('tactic:focus'), marketRating('form:big') - U];
+            marketReset(); _mk.r['form:big'] = U; marketBattleEnd({ result: 'loss', forms: ['form:a'], foes: ['form:big'], cards: ['tactic:focus'] }); o.underL = marketRating('tactic:focus');
             marketReset(); return o; })()`);
         sameJ(r.win, [1005, 1005, 1005, 1005, 1005, 995, 995], 'an even win'); sameJ(r.rec, [{ w: 1, l: 0 }, { w: 0, l: 1 }], 'the records'); sameJ(r.loss, [995, 995, 1005], 'an even loss');
         near(r.under[0], 1007.5, "the underdog's card, won"); ok(Math.abs(r.under[1] + 7.5) < 0.01, 'the favourite, beaten (kept to the hundredth): ' + r.under[1]); near(r.underL, 997.5, "the underdog's card, lost");
     });
     check('a card used several times in a battle counts once (and one taken back is not used)', () => {
         const r = J(`(function(){ marketReset(); marketBattleBegin(); marketUse('tactic:focus'); marketUse('tactic:focus'); marketUse('tactic:focus'); marketUse('tactic:rally'); marketUse('tactic:rally', -1);
-            const used = marketUsed(); marketBattleEnd({ result: 'win', forms: ['form:a'], wild: ['wild:x'], cards: used.concat(['tactic:focus']) }); const o = { used, r: marketRating('tactic:focus'), rally: marketRated('tactic:rally'), rec: marketRecord('tactic:focus') }; marketReset(); return o; })()`);
+            const used = marketUsed(); marketBattleEnd({ result: 'win', forms: ['form:a'], foes: ['form:x'], cards: used.concat(['tactic:focus']) }); const o = { used, r: marketRating('tactic:focus'), rally: marketRated('tactic:rally'), rec: marketRecord('tactic:focus') }; marketReset(); return o; })()`);
         sameJ(r.used, ['tactic:focus'], 'used'); same(r.r, 1005, 'moved once'); same(r.rally, false, 'taken back'); sameJ(r.rec, { w: 1, l: 0 }, 'one win');
     });
     check('RUN moves nothing (it is logged, before and after the same)', () => {
-        const r = J(`(function(){ marketReset(); const e = marketBattleEnd({ result: 'run', forms: ['form:a'], cls: 'class:mutator', wild: ['wild:x'], cards: ['tactic:focus'] }); const o = { e: [e.result, JSON.stringify(e.before) === JSON.stringify(e.after)], r: ['form:a', 'class:mutator', 'wild:x', 'tactic:focus'].map(marketRated), rec: marketRecord('tactic:focus'), log: marketLog().length, none: marketBattleEnd(null) }; marketReset(); return o; })()`);
+        const r = J(`(function(){ marketReset(); const e = marketBattleEnd({ result: 'run', forms: ['form:a'], cls: 'class:mutator', foes: ['form:x'], cards: ['tactic:focus'] }); const o = { e: [e.result, JSON.stringify(e.before) === JSON.stringify(e.after)], r: ['form:a', 'class:mutator', 'form:x', 'tactic:focus'].map(marketRated), rec: marketRecord('tactic:focus'), log: marketLog().length, none: marketBattleEnd(null) }; marketReset(); return o; })()`);
         sameJ(r.e, ['run', true], 'its log entry'); sameJ(r.r, [false, false, false, false], 'nothing rated'); sameJ(r.rec, { w: 0, l: 0 }, 'no record'); same(r.log, 1, 'logged'); same(r.none, null, 'no battle, no entry');
     });
 
@@ -117,7 +118,7 @@ function realShop() {
 
     group('3. THE SAVE');
     check('the ratings, records, prices seen and the log round-trip through the facility\'s save; the log keeps the last 200', () => {
-        const r = J(`(function(){ marketReset(); for (let i = 0; i < 230; i++) marketBattleEnd({ result: i % 3 ? 'win' : 'loss', forms: ['form:quillstone'], cls: 'class:technomancer', wild: ['wild:ant:scout'], cards: ['tactic:focus'] });
+        const r = J(`(function(){ marketReset(); for (let i = 0; i < 230; i++) marketBattleEnd({ result: i % 3 ? 'win' : 'loss', forms: ['form:quillstone'], cls: 'class:technomancer', foes: ['form:x1'], cards: ['tactic:focus'] });
             _mk.seen = { 'tactic:focus': 90 }; const before = { r: marketRating('tactic:focus'), rec: marketRecord('tactic:focus'), log: marketLog().length, last: marketLog()[199].n };
             const d = JSON.parse(JSON.stringify(facilitySaveCollect())); const has = !!d.market; marketReset(); const cleared = marketRating('tactic:focus');
             marketSaveApply(d.market); const after = { r: marketRating('tactic:focus'), rec: marketRecord('tactic:focus'), log: marketLog().length, last: marketLog()[199].n, first: marketLog()[0].n, seen: marketSeenPrice('tactic:focus') };
@@ -126,12 +127,14 @@ function realShop() {
         same(r.after.r, r.before.r, 'the rating'); sameJ(r.after.rec, r.before.rec, 'the record'); same(r.after.log, 200, 'the log'); same(r.after.last, 230, 'the last entry'); same(r.after.first, 31, 'the first kept'); same(r.after.seen, 90, 'the price seen');
     });
     check('a save with no market, or a malformed one, reads as everyone at 1000 (and anything odd in one is read past)', () => {
-        const r = J(`(function(){ const o = []; const probe = () => ['tactic:focus', 'form:a', 'wild:x'].map(marketRating).join();
-            for (const bad of [undefined, null, 'junk', 7, [], { v: 2, r: { 'tactic:focus': 1200 } }, { v: 1, r: 'x', rec: 5, log: 'x', seen: 3 }, { v: 1, r: { 'tactic:focus': 'x', 'form:a': -5, 'wild:x': 1e9 }, rec: { 'tactic:focus': { w: 'x', l: -1 }, 'form:a': 3 }, log: [1, null, 'x'] }]) { _mk.r['tactic:focus'] = 1300; marketSaveApply(bad); o.push(probe() + '|' + JSON.stringify(marketRecord('tactic:focus')) + '|' + marketLog().length); }
+        const r = J(`(function(){ const o = []; const probe = () => ['tactic:focus', 'form:a', 'form:x'].map(marketRating).join();
+            for (const bad of [undefined, null, 'junk', 7, [], { v: 2, r: { 'tactic:focus': 1200 } }, { v: 1, r: 'x', rec: 5, log: 'x', seen: 3 }, { v: 1, r: { 'tactic:focus': 'x', 'form:a': -5, 'form:x': 1e9 }, rec: { 'tactic:focus': { w: 'x', l: -1 }, 'form:a': 3 }, log: [1, null, 'x'] }]) { _mk.r['tactic:focus'] = 1300; marketSaveApply(bad); o.push(probe() + '|' + JSON.stringify(marketRecord('tactic:focus')) + '|' + marketLog().length); }
             marketSaveApply({ v: 1, r: { 'tactic:focus': 1100, 'form:a': NaN }, rec: { 'tactic:focus': { w: 2, l: 1 } } }); o.push(probe() + '|' + JSON.stringify(marketRecord('tactic:focus')));
+            marketSaveApply({ v: 1, r: { 'wild:ant:scout': 1200, 'form:x': 1050 }, rec: { 'wild:ant:scout': { w: 3, l: 0 } } }); o.push(Object.keys(_mk.r).join() + '|' + Object.keys(_mk.rec).join());
             marketReset(); return o; })()`);
         for (let i = 0; i < 8; i++) same(r[i], '1000,1000,1000|{"w":0,"l":0}|0', 'save ' + i);
         same(r[8], '1100,1000,1000|{"w":2,"l":1}', 'a good rating kept, a bad one read past');
+        same(r[9], 'form:x|', 'an old save\'s wild creatures\' kinds read past (the creatures went, 2026-12-11)');
     });
 
     group('4. A REAL CARD BATTLE (THE DECK, the Instinct game)');
@@ -150,22 +153,22 @@ function realShop() {
             const forms = ['quillstone', 'thunderhead', 'jellyram']; followers.forEach((u, i) => { u.evolved = forms[i] || null; if (u.evolved) { u.element = EVOLUTIONS[u.evolved].element; u.role = EVOLUTIONS[u.evolved].role; u._moltAt = -9999; energyFill(u); } u.health = u.maxHealth = 1e6; u.level = 5 + i; });
             energyReset(); energyAdd('fire', 4); energyAdd('electric', 3); energyAdd('ice', 2); deckReset(); const a = __walker(player.x + 2, player.y); a.health = a.maxHealth = 1e6; a.canAct = false; cardBattleChoose(a); __ticks(1); for (const u of followers) __nextTo(u, a); return a; };
         globalThis.__playOut = () => { for (let i = 0; i < 3000 && cardBattleActive() && (cardBattlePlaying() || (cardBattleTurnInfo() && cardBattleTurnInfo().who === 'act')); i++) __live(1); for (let i = 0; i < 60 && cardBattleActive(); i++) __live(1); };`);
-    check('won: the tactic card played (HEAVY BLOW) and the attack card it rode on move up, as do the squad\'s three forms and the cube\'s class; the enemy\'s kind moves down (a robot\'s form with no robot behind it: wild:creature:any; the wild ant\'s till the creatures went, 2026-12-11); logged', () => {
+    check('won: the tactic card played (HEAVY BLOW) and the attack card it rode on move up, as do the squad\'s three forms and the cube\'s class; the enemy\'s form moves down (by form, the owner, 2026-12-11: a robot\'s form with no robot behind it; the wild ant\'s kind till the creatures went); logged', () => {
         const r = J(`(function(){ marketReset(); playerClassKey = 'technomancer'; const a = __deck(3), B = followers.find(u => _cbRole(u) === 'brawler'); if (!B) return { err: 'no brawler' };
             _cb.tc.hand = ['heavy_blow']; _cb.tc.pool = []; _cb.en.on.set(B, [B.element, B.element, B.element, B.element]); a.health = 1;
             const o = { placed: cardBattlePlay(B, 'chance', 'heavy_blow', a), used0: marketUsed() }; cardBattleEndTurn(); __playOut();
-            o.phase = cardBattlePhase(); o.dead = !!a.dead || !(a.health > 0); const L = marketLog(), e = L[L.length - 1]; o.e = e ? { result: e.result, forms: e.forms, cls: e.cls, wild: e.wild, cards: e.cards.slice().sort() } : null;
-            o.r = { tactic: marketRating('tactic:heavy_blow'), forms: followers.map(f => marketRating(marketFormKey(f))), cls: marketRating('class:technomancer'), wild: marketRating('wild:creature:any'), basic: marketRating(marketAttackKey(B, 'basic', null)), bkey: marketAttackKey(B, 'basic', null) };
+            o.phase = cardBattlePhase(); o.dead = !!a.dead || !(a.health > 0); const L = marketLog(), e = L[L.length - 1]; o.e = e ? { result: e.result, forms: e.forms, cls: e.cls, foes: e.foes, cards: e.cards.slice().sort() } : null; o.fkey = marketFormKey(a);
+            o.r = { tactic: marketRating('tactic:heavy_blow'), forms: followers.map(f => marketRating(marketFormKey(f))), cls: marketRating('class:technomancer'), foe: marketRating(marketFormKey(a)), basic: marketRating(marketAttackKey(B, 'basic', null)), bkey: marketAttackKey(B, 'basic', null) };
             o.rec = marketRecord('tactic:heavy_blow'); playerClassKey = null; return o; })()`);
         ok(!r.err, r.err); same(r.placed, true, 'HEAVY BLOW placed'); sameJ(r.used0, ['tactic:heavy_blow'], 'used as it was placed'); same(r.dead, true, 'the ant down'); ok(r.phase === 'end' || r.phase === 'off', 'the battle over: ' + r.phase);
-        ok(r.e, 'no log entry'); same(r.e.result, 'win', 'a win'); sameJ(r.e.forms, ['form:quillstone', 'form:thunderhead', 'form:jellyram'], 'the squad\'s forms'); same(r.e.cls, 'class:technomancer', 'the class'); sameJ(r.e.wild, ['wild:creature:any'], 'the wild kind');
+        ok(r.e, 'no log entry'); same(r.e.result, 'win', 'a win'); sameJ(r.e.forms, ['form:quillstone', 'form:thunderhead', 'form:jellyram'], 'the squad\'s forms'); same(r.e.cls, 'class:technomancer', 'the class'); sameJ(r.e.foes, [r.fkey], 'the enemy\'s form');
         ok(r.e.cards.indexOf('tactic:heavy_blow') >= 0 && r.e.cards.indexOf(r.r.bkey) >= 0, 'the cards used: ' + r.e.cards.join());
-        same(r.r.tactic, 1005, 'HEAVY BLOW'); sameJ(r.r.forms, [1005, 1005, 1005], 'the forms'); same(r.r.cls, 1005, 'the class'); same(r.r.wild, 995, 'the ant'); same(r.r.basic, 1005, 'the basic attack card'); sameJ(r.rec, { w: 1, l: 0 }, 'its record');
+        same(r.r.tactic, 1005, 'HEAVY BLOW'); sameJ(r.r.forms, [1005, 1005, 1005], 'the forms'); same(r.r.cls, 1005, 'the class'); same(r.r.foe, 995, 'the enemy\'s form'); same(r.r.basic, 1005, 'the basic attack card'); sameJ(r.rec, { w: 1, l: 0 }, 'its record');
     });
     check('a tactic card placed and taken back is not used; RUN moves nothing; a real-time fight (no card battle) never rates', () => {
         const r = J(`(function(){ marketReset(); const a = __deck(3), B = followers.find(u => _cbRole(u) === 'brawler'); _cb.tc.hand = ['heavy_blow']; _cb.en.on.set(B, [B.element, B.element, B.element, B.element]);
             const o = {}; cardBattlePlay(B, 'chance', 'heavy_blow', a); o.placed = marketUsed().join(); o.back = typeof cardBattleTcRefund === 'function' ? cardBattleTcRefund(B, 'heavy_blow') : 'none'; o.after = marketUsed().join();
-            o.ran = cardBattleRun(); for (let i = 0; i < 3000 && cardBattlePhase() === 'on'; i++) { frame++; cardBattleTick(); } const L = marketLog(); o.result = L.length ? L[L.length - 1].result : null; o.rated = ['tactic:heavy_blow', 'form:quillstone', 'wild:creature:any'].map(marketRated);
+            o.ran = cardBattleRun(); for (let i = 0; i < 3000 && cardBattlePhase() === 'on'; i++) { frame++; cardBattleTick(); } const L = marketLog(); o.result = L.length ? L[L.length - 1].result : null; o.rated = ['tactic:heavy_blow', 'form:quillstone', marketFormKey(a)].map(marketRated);
             marketReset(); __fresh(1); CARD_BATTLE.on = false; const b = __ant(player.x + 2, player.y); b.health = 1; applyDamage(b, 10, followers[0]); for (let i = 0; i < 30; i++) __live(1); o.realTime = marketLog().length; return o; })()`);
         same(r.placed, 'tactic:heavy_blow', 'placed: used'); if (r.back !== 'none') same(r.after, '', 'taken back: not used');
         same(r.result, 'run', 'RUN logged'); sameJ(r.rated, [false, false, false], 'nothing moved'); same(r.realTime, 0, 'a real-time fight');
@@ -173,16 +176,16 @@ function realShop() {
 
     group('5. A CIRCUIT BATTLE (?hexfloor)');
     const HEX = await boot('?hexfloor&tutorial=skip');
-    check('a Circuit battle won: the robot is the other side (its rating down, its forms\' kinds not rated), the squad up; its CHALLENGE? card shows its rating and record', () => {
+    check('a Circuit battle won: the other side is its forms, by form, and the robot (the owner, 2026-12-11: "The card market rates by form"): their ratings down, the squad up; its CHALLENGE? card shows the robot\'s rating and record', () => {
         const r = HEX.J(`(function(){ marketReset(); CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; CARD_BATTLE.foeBlock.on = false; circuitTick(); const R = circuitRobots()[0]; if (!R) return { err: 'no robot' };
             player.x = player.targetX = R.x - 2.5; player.y = player.targetY = R.y; player.fpPath = null; partyMembers().forEach((f, i) => { f.x = player.x - 1; f.y = player.y + 0.6 * (i - 1); f.health = f.maxHealth = 1e6; });
             const o = { squad: partyMembers().length, chose: circuitChallenge(R.id) };
             for (let i = 0; i < 400 && !(cardBattleActive() && cardBattlePhase() === 'on'); i++) { frame++; circuitTick(); cardBattleTick(); } o.on = cardBattlePhase();
             R.forms.slice().forEach(q => applyDamage(q, q.health + 100, null, null, false, true)); for (let i = 0; i < 400 && cardBattleActive(); i++) { frame++; circuitTick(); cardBattleTick(); }
-            const L = marketLog(), e = L[L.length - 1]; o.e = e ? { result: e.result, robot: e.robot, wild: e.wild } : null; o.robot = marketRating('robot:' + R.id); o.forms = partyMembers().map(f => marketRating(marketFormKey(f)));
-            o.formKinds = Object.keys(_mk.r).filter(k => k.indexOf('wild:') === 0); o.card = marketLine(marketRobotKey(R.id)); return o; })()`);
+            const L = marketLog(), e = L[L.length - 1]; o.e = e ? { result: e.result, robot: e.robot, foes: e.foes } : null; const mine = partyMembers().map(marketFormKey); o.theirs = R.def.forms.map(id => 'form:' + id).filter(k => mine.indexOf(k) < 0).map(marketRating); o.keys = R.def.forms.map(id => 'form:' + id); o.robot = marketRating('robot:' + R.id); o.forms = partyMembers().map(f => marketRating(marketFormKey(f)));
+            o.wild = Object.keys(_mk.r).filter(k => k.indexOf('wild:') === 0); o.card = marketLine(marketRobotKey(R.id)); return o; })()`);
         ok(!r.err, r.err); same(r.chose, true, 'challenged'); same(r.on, 'on', 'the battle on'); ok(r.e, 'no log entry');
-        same(r.e.result, 'win', 'won'); same(r.e.robot, 'robot:carrier_fire', 'the robot'); sameJ(r.e.wild, [], 'no wild kind'); same(r.robot, 995, 'the robot\'s rating'); ok(r.forms.length && r.forms.every(v => v === 1005), 'the squad\'s forms: ' + r.forms); sameJ(r.formKinds, [], 'its forms\' kinds');
+        same(r.e.result, 'win', 'won'); same(r.e.robot, 'robot:carrier_fire', 'the robot'); sameJ(r.e.foes, r.keys, 'its forms, by form'); same(r.robot, 995, 'the robot\'s rating'); ok(r.forms.length && r.forms.every(v => v === 1005), 'the squad\'s forms: ' + r.forms); ok(r.theirs.every(v => v === 995), 'its forms\' ratings down: ' + r.theirs); sameJ(r.wild, [], 'no wild kind');
         same(r.card, 'RATED 995 · 0-1', 'its line'); ok(/marketLine\(marketRobotKey\(r\.id\)\)/.test(rd('js/circuit.js').split('function circuitPrompt')[1] || ''), 'its CHALLENGE? card says it');
     });
 

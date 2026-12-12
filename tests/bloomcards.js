@@ -42,7 +42,7 @@ async function boot(search, store) {
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) { /* the page's own boot check says */ } } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
-    run(`facilityBlackoutSet(false); gameState.running = true; alertActive = false; canvas.width = 1280; canvas.height = 860; if (typeof facilitySpawnTick === 'function') facilitySpawnTick = () => {};
+    run(`facilityBlackoutSet(false); gameState.running = true; canvas.width = 1280; canvas.height = 860; if (typeof facilitySpawnTick === 'function') facilitySpawnTick = () => {};
         _fp.items = _fp.items.filter(i => !(i.fp === 'prop' && i.kind === 'sentry'));   // (no sentries: they would shoot the creatures)
         // THE FOLLOWERS' SIDE (as tests/classcards.js): a spot whose 13 × 13 tiles round it are all one room, a follower of a form there wearing up to two cards, an enemy that does not die
         globalThis.__fresh = () => { actors = actors.filter(a => !a.isFollower && !(!!a && !!a.isRival) && !a.isClone); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); equipReset(); floatingTexts.length = 0; elementEffects.length = 0; };
@@ -57,7 +57,7 @@ async function boot(search, store) {
         globalThis.__foe = (function (mk) { return (species, x, y) => { const p = mk(__P[0] + x, __P[1] + y, { level: 5, exact: true }); p.fpCreature = true; p.homeRoom = 'arena'; p.spawnProtection = 0; p.health = p.maxHealth = 50000; p.element = null; p.reflectDamage = false; p.update = () => {}; return p; }; })(globalThis.__foe);
         // THE PLAYER'S SIDE (as tests/playercards.js): staged in the lower half of the Crystal Chamber, open floor all round; a class with these roles found for the run, the first worn
         globalThis.__home = () => { player.x = player.targetX = player.visualX = crystal.x - 2; player.y = player.targetY = player.visualY = crystal.y + 5; player.fpPath = null; player.attackCooldown = 0; health = PLAYER_HITS; player.invuln = 0; };
-        globalThis.__clear = () => { __fresh(); respawnQueue.length = 0; followerProjectiles.length = 0; _tc.fx.length = 0; mutatorReset(); playerAttackMode = false; gunHold = null; playerLockTarget = null; __home(); };
+        globalThis.__clear = () => { __fresh(); respawnQueue.length = 0; followerProjectiles.length = 0; _tc.fx.length = 0; playerAttackMode = false; gunHold = null; playerLockTarget = null; __home(); };
         globalThis.__class = id => { invReset(); playerClassKey = null; classPerks = new Set(); weaponReset(); if (id) classSet(id); };
         globalThis.__role = (cls, ...ids) => { __clear(); __class(cls); if (cls === 'gunslinger') { classGrant('machinegun'); weaponEquip('machinegun'); }   // (a Gunslinger with the weapon locker's machine gun in hand: the one gun there is, js/weapons.js; the other two classes have no weapon)
             equipReset(); for (const id of ids) if (id) equipFound.push(id); if (ids[0]) equipPlayerPut(0, ids[0]); playerAmmo = 99; player.selectedElement = 'ice'; return equipPlayer.slice(); };

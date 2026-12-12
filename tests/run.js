@@ -66,7 +66,6 @@ const SUITES = [
     ['combat readability: the cap, the numbers, the bar; no DEFEATED (taken out, build 2026-11-11g); the creatures\' bite went with them, 2026-12-11', 'combat.js'],
     ['the damage system: six types, subclass rows (the races\' went with the creatures, 2026-12-11), the physical/elemental split, the triangle on the elemental part, leans, the words', 'damage.js'],
     ['the Mutator without its clone (2026-12-11): no lash, no weapon, only the Gambler\'s machine gun fires', 'mutator.js'],
-    ['the Ice Mage preserves a fallen ally; the player carries its capsule to the Resurrection Zone (nothing leaves a body since the clone went, 2026-12-11)', 'specimen.js'],
     ['the Mutator\'s healing serum: a pool that heals, the laboratory (its craft for DNA went with the clones, 2026-12-11)', 'serum.js'],
     ['the Technomancer: the arc gauntlet punches in reach and stores charge, the arc spends it out of reach, jumps on and cuts a bite short; the grid charges it', 'technomancer.js'],
     ['each class\'s own stage after the tutorial, and its loop played through (the Gambler, the Technomancer, the Mutator)', 'classstage.js'],

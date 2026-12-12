@@ -90,7 +90,7 @@ const SCENE = `(function(){
     // beside an egg, not on it
     const r = actors.filter(a => a.isNeutralRecruit && !a.dead)[0];
     if (r) { const c = _fpNearestCell(r.x + 2.5, r.y + 2.5); if (c) { player.x = player.targetX = player.visualX = c[0]; player.y = player.targetY = player.visualY = c[1]; player.fpPath = null; } }
-    triggerAlarm('facility', crystal.x, crystal.y);
+    // (an alarm was raised here till the alarms went, 2026-12-11)
     const foe = __foe(crystal.x + 1, crystal.y + 1, { exact: true });
     foe.entryDelay = 0; foe.provoked = true; foe.health = 1e6; foe.maxHealth = 1e6;
     return actors.filter(a => a.isNeutralRecruit && !a.dead).length;
@@ -104,10 +104,10 @@ const SCENE = `(function(){
     const C3 = await ready();   // the same clone on a real foe
     const K  = await ready();   // kill counting, reset between checks
     const startRecruits = W.run(SCENE);
-    // Ninety seconds of the alarm. The Crystal is kept whole: an unkillable creature chewing it would end
+    // Ninety seconds of play (of the alarm, till the alarms went, 2026-12-11). The Crystal is kept whole: an unkillable creature chewing it would end
     // the game (and the frames) long before the ninety seconds are up, and this scene is about who ATTACKS.
     W.run(`for (let i = 0; i < 60 * 90; i++) {
-        alertTimer = 99999; crystal.health = crystal.maxHealth;
+        crystal.health = crystal.maxHealth;
         render();
     }`);
     const tally = W.run('JSON.parse(JSON.stringify(__tally))');
@@ -273,7 +273,6 @@ const SCENE = `(function(){
         gameState.running = true;
         actors.length = 0; followers.length = 0;
         lifetimeKills = 0;
-        alertActive = true; alertTimer = 99999; alertSource = { x: __O.x, y: __O.y };
         ${body}
     })()`);
 

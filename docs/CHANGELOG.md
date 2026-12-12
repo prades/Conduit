@@ -14,6 +14,24 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-11
 
+### Build `2026-11-17jz` · branch `claude/start-game-project-HSh7Z` (over main's `jw`, merged with `jx` and `jy`) · THE REMOVAL'S QUESTIONS ANSWERED: NO TURRETS, NO ALARMS, NO SPECIMENS; ROBOTS' FORMS IN THE TEST CHAMBER AND THE MARKET
+- **The ask** (the owner, 2026-12-11): answers to the nine questions `jw` left (`OPEN-QUESTIONS.md`, each with the owner's words; `DECISION-LOG.md`).
+- **Shards and cards come from Circuit wins only:** a robot's forms give XP and nothing else (no drop code was left to remove); a first win still pays its pack and ward (checked).
+- **DEFEND THE CRYSTAL cut** from the old tutorial (seven steps now): its reward, 400 XP to each follower, is paid as POST YOUR FOLLOWERS is done; a game saved at it loads at EVOLVE A FOLLOWER, the reward paid then, once. The closing line reads "YOU RESTORED POWER AND RAISED AN ARMY" (*the agent's, provisional*).
+- **Removed:**
+  - the Specimens (`js/specimen.js`; the bodies, PRESERVE, the SPECIMEN CAPSULE item, the Resurrection Zone);
+  - the Mutator's level and the serum hood's CRAFT (`js/mutator.js` deleted): the hood makes 1 serum a round, its old level-1 yield;
+  - the cards SPARK GENETICIST, SPLICER and CORE SHAPER: a copy held (the collection, a run's hand or found cards) is paid back at its sale value, 35 shards, once;
+  - the turrets (`js/sentries.js`, the old floor's two, their repair, sheet and model) and the alarms (`js/alarm.js`, the triangle; `showGameOver` moved to `js/crystalpower.js`).
+  Old saves holding any of these load without them.
+- **The test chamber's ENEMIES** are a robot's forms: three places (*the agent's, provisional*), any form and level, made by the Circuit's `circuitRival`; SEND THEM OUT and CLEAR.
+- **The card market rates by form:** the other side is its forms (`form:<id>`) and its robot (*the robot kept, the agent's, provisional*); no `wild:` players (an old save's read past).
+- **Robots' forms:** FOCUS picks by their class; ROTTEN DECOY draws them (it did; checked); ABSOLUTE ZERO and CONSUME draw them in 3D as they are pulled in.
+- **A follower's name is saved**, and comes back from a fall.
+- **Checked:** a real robot's form strikes only in its own turn of a card battle; `jw`'s "real-time hit" was the enemy's own turn. Nothing to fix.
+- **Open** (`OPEN-QUESTIONS.md`): FORGEMASTER has nothing now (its kit was the turrets'); whether a Circuit win pays shards of its own; the in-game index's stale "HOW A GAME GOES"; the Mutator's class words naming DNA.
+- **Verified:** new checks in `tests/nobugs.js`, `tests/circuit.js`, `tests/testchamber.js`, `tests/crystalpower.js`, `tests/serum.js`, `tests/redeem.js`, `tests/mixtool.js`, `tests/cardmarket.js`; `tests/specimen.js` deleted; counts updated in the card suites; `tests/view3d.js` now expects the pulled-in form drawn. **The full run after merging main's `jx`** (`node tests/run.js`, 141 suites, 10.5 minutes): **141 of 141 passing**. Before the merge: 140 of 141 at first, the one the Bible's count of prop cells (fixed with `tests/bible.js --fix`); the flaky ones (`circuit`, `healbay`, `globals`) passing alone; `view3d` passing in the run. An earlier run found nine suites to update (counts of seven steps and eighteen Player cards, the specimen suite still in the run's list, the capsule on the item sheets' data), all fixed. `tests/levels.js` prints failing checks of the creatures and clones it still asks for (`makeClone`, `creatureLevel`) but exits passing: so at `jw` too, not this work's.
+- **Not verified:** a game played by a person; an iPad.
 ### Build `2026-11-17jy` · branch `claude/friendly-thompson-w581x0` (over main's `jx`) · THE TECHNICIANS' SECONDARIES ANIMATED IN 3D
 - **The ask** (the owner, 2026-12-11): "The secondary have animations". Asked how: **"Reuse + new (Recommended)"**: BLADE ROLL plays the Hammer Slug's old roll, THERMAL VENT plays MAGMA VENT's vent, and the other six get simple new 3D effects, shown in pictures.
 - **In a card battle, where the 3D view draws the room** (`EFFECTS.md` §3c): TOXIC THREAD a blob of goo lobbed to the enemy and a bubbling puddle on each hex of its trail; THERMAL VENT MAGMA VENT's vent, bursting when it bites; ION ORB a glowing, crackling ball of light that bursts when it pops; GLACIER WALL ice crystals bursting up on its hexes, shattering when a hex breaks; BLADE ROLL the old roll, the ball rolling to where the Slug ends; PHASE FIELD a purple shimmer; TAPROOT roots bursting up and curling over the enemy; MURK a dark cloud of the flux line's cartoon clouds. Each held while its zone lasts and faded as it ends. **The looks are the agent's, provisional.** No rule changed.

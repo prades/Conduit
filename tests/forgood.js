@@ -25,7 +25,7 @@ async function boot(search, store) {
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), ctx, { filename: rel }); } catch (e) { /* the page's own boot check says */ } } try { vm.runInContext(FOE, ctx); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, ctx), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
-    run(`gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); facilityBlackoutSet(false); canvas.width = 1280; canvas.height = 860; alertActive = false; health = PLAYER_HITS;
+    run(`gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); facilityBlackoutSet(false); canvas.width = 1280; canvas.height = 860; health = PLAYER_HITS;
         if (_fp.tut && _fp.tut.script) { _fp.tut.script.step = TUT_STEPS.length; _fp.tut.script.doneAt = 3; } classPickerOpen = false;
         globalThis.__crystal = (h, max) => { crystal.maxHealth = max || 300; crystal.health = h; _crystalDrawnAt = -1e9; };
         globalThis.__pack = () => EQUIP_PACKS.find(p => p.keep !== 'forever' && !p.unlockNeedsFind) || EQUIP_PACK;
@@ -143,19 +143,12 @@ async function boot(search, store) {
             crystalDraw = _cd; CARD_BATTLE.on = false; CARD_BATTLE.force3d = false; return { back: back.join(), paid: draws.filter(k => k === 'follower').length, q: respawnQueue.length, home: Math.hypot(player.x - crystal.x, player.y - crystal.y) < 4 }; })()`);
         same(r.home, true, 'not sent to the Crystal'); same(r.back, 'true:true:false:true,true:true:false:true', 'each one: full health, in the squad, not waiting, beside you'); same(r.paid, 0, 'the Crystal paid'); same(r.q, 0, 'still queued');
     });
-    check('A REAL-TIME FALL (no card battle): a squad member that falls waits while a fight is near (a creature after someone within ' + NEW.J('CRYSTAL_POWER.clear') + ' tiles, or an alarm), then comes back free, at full health, beside you, in the squad', () => {
-        const r = NEW.J(`(function(){ __crystal(300); const fs = __squad(2); CARD_BATTLE.on = false; alertActive = true; alertTimer = 1e6;   /* (the fight near: an alarm up, which nothing in the step takes down; a creature's own rule is the next check) */
+    check('A REAL-TIME FALL (no card battle on): a squad member that falls comes back free, at full health, beside you, in the squad, with nothing to wait for (it waited while a fight was near: an alarm up, or a creature after someone, till the creatures and the alarms went, 2026-12-11)', () => {
+        const r = NEW.J(`(function(){ __crystal(300); const fs = __squad(2); CARD_BATTLE.on = false;
             const draws = [], _cd = crystalDraw; crystalDraw = (k, c) => { draws.push(k); return _cd(k, c); }; const f = fs[0], uid = followerUid(f); f.health = 0; f.dead = true;
-            const o = {}; for (let i = 0; i < 300; i++) _simStep(false);
-            o.held = respawnQueue.filter(e => e.rtHold).length; o.backEarly = followers.some(x => followerUid(x) === uid && !x.dead);
-            alertActive = false; alertTimer = 0; let near = null; for (let i = 0; i < 60 && near === null; i++) { _simStep(false); const g = followers.find(x => followerUid(x) === uid && !x.dead); if (g) near = Math.hypot(g.x - player.x, g.y - player.y); }
+            const o = { gone: typeof crystalFightNear }; let near = null; for (let i = 0; i < 300 && near === null; i++) { _simStep(false); const g = followers.find(x => followerUid(x) === uid && !x.dead); if (g) near = Math.hypot(g.x - player.x, g.y - player.y); }
             const g = followers.find(x => followerUid(x) === uid && !x.dead); o.after = g ? [g.health === g.maxHealth, partyMembers().indexOf(g) >= 0, !!g.fell, near <= 2.6].join() : 'none'; o.paid = draws.filter(k => k === 'follower').length; o.q = respawnQueue.length; crystalDraw = _cd; return o; })()`);
-        same(r.held, 1, 'not held while the fight was near'); same(r.backEarly, false, 'back during the fight'); same(r.after, 'true,true,false,true', 'back: full health, in the squad, not waiting, beside you'); same(r.paid, 0, 'the Crystal paid'); same(r.q, 0, 'still queued');
-    });
-    check('a fight is near (crystalFightNear) while an alarm is up (a creature after someone within the distance was one too, till the creatures went, 2026-12-11: a robot\'s form is not, whatever it is doing)', () => {
-        const r = NEW.J(`(function(){ __squad(0); alertActive = false; const D = CRYSTAL_POWER.clear; const a = __ant(player.x + 3, player.y); const o = {}; o.wander = crystalFightNear(); a.provoked = true; a.state = 'attack'; o.attack = crystalFightNear(); a.provoked = false; a.state = 'hunt'; o.hunt = crystalFightNear();
-            a.state = 'attack'; a.provoked = true; a.x = player.x + D + 1; o.far = crystalFightNear(); a.x = player.x + 3; a.dead = true; o.dead = crystalFightNear(); a.dead = false; a.state = 'wander'; a.provoked = false; alertActive = true; o.alarm = crystalFightNear(); alertActive = false; actors = actors.filter(x => x !== a); return [o.wander, o.attack, o.hunt, o.far, o.dead, o.alarm].join(); })()`);
-        same(r, 'false,false,false,false,false,true', 'wandering, attacking, hunting, beyond, dead, the alarm');
+        same(r.gone, 'undefined', 'crystalFightNear'); same(r.after, 'true,true,false,true', 'back: full health, in the squad, not waiting, beside you'); same(r.paid, 0, 'the Crystal paid'); same(r.q, 0, 'still queued');
     });
     check('a follower holding a room (posted) that falls is not held: its return as before', () => {
         same(NEW.J(`(function(){ const fs = __squad(1); const f = fs[0]; f.post = 'arena'; const uid = followerUid(f); f.health = 0; f.dead = true; _simStep(false); const e = respawnQueue.find(q => q.uid === uid) || respawnQueue[0]; const r = e ? !!e.rtHold + ':' + !!e.cbHold : 'none'; respawnQueue.length = 0; return r; })()`), 'false:false', 'a posted follower held');

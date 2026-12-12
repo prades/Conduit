@@ -364,7 +364,7 @@ const FACILITY_MAP = {
         { id: "floodlight_arena_3", room: "arena", shape: "rect", rect: [370, 974.59, 390, 994.59], status: "placed", kind: "floodlight" },
         { id: "floodlight_arena_4", room: "arena", shape: "rect", rect: [970, 1009.23, 990, 1029.23], status: "placed", kind: "floodlight" },
         { id: "floodlight_arena_5", room: "arena", shape: "rect", rect: [370, 870.67, 390, 890.67], status: "placed", kind: "floodlight" },
-        // ── THE ELECTRICAL NETWORK (docs/TUTORIAL.md, phase 5): the sentries and the charging station. (The relays are small nodes on the walls since build 2026-11-07qq: decor `relay_node`, below.) ──
+        // ── THE ELECTRICAL NETWORK (docs/TUTORIAL.md, phase 5): the charging station (the sentries went on 2026-12-11). (The relays are small nodes on the walls since build 2026-11-07qq: decor `relay_node`, below.) ──
         { id: "mech_bay", room: "show_room", shape: "rect", rect: [970, 390, 1010, 430], status: "placed", kind: "mech_bay", note: "The mech bay: a build pad in the warehouse where the Technomancer assembles the four-legged spider mech." },
         // ── THE WAREHOUSE (the owner, 2026-11-07: "convert that into a little warehouse"; it was the show room): pallet racks along the walls and down the middle, crate stacks, barrels, a cart and a run of lockers.
         //    The mech bay, the supply case, the mech core's case and the ice mage's egg keep their places; the door onto the hallway stays clear.
@@ -380,9 +380,7 @@ const FACILITY_MAP = {
         { id: "wh_lockers", room: "show_room", shape: "rect", rect: [970, 580, 1050, 600], status: "placed", kind: "locker" },
         { id: "wh_barrel_1", room: "show_room", shape: "rect", rect: [1050, 580, 1070, 600], status: "placed", kind: "barrel" },
         { id: "wh_barrel_2", room: "show_room", shape: "rect", rect: [1070, 560, 1090, 580], status: "placed", kind: "barrel" },
-        { id: "sentry_chamber_1", room: "crystal_chamber", shape: "rect", rect: [330, 425.69, 350, 445.69], status: "placed", kind: "sentry", note: "An automatic sentry guarding the chamber's door." },
-        // (sentry_chamber_2, by the chamber's south wall, is gone: the owner, 2026-11-10, "I don't like how there's two inside of the crystal room. So maybe we can make one of those disappear"; build 2026-11-09ww)
-        { id: "sentry_hall", room: "lab_hallway", shape: "rect", rect: [740, 492.29, 760, 512.29], status: "placed", kind: "sentry", note: "A sentry on the hallway's north-east corner." },
+        // (THE SENTRY TURRETS, sentry_chamber_1 by the chamber's door and sentry_hall on the hallway's north-east corner, went on 2026-12-11: the owner, "Remove the turrets and the alarms entirely")
         { id: "charger_hall", room: "lab_hallway", shape: "rect", rect: [390, 630, 410, 650], status: "placed", kind: "charger", note: "A charging station: it refills your ammunition once the hallway has power." },
         // ── THE ARMORY (x 190-350, y 950-1150): a terminal and a workbench in the middle, crates in the corners, lockers and barrels along the south wall; the door's landing (x 310-350, y 1070-1110) stays clear ──
         { id: "armory_terminal", room: "armory", shape: "rect", rect: [190, 1030, 210, 1070], status: "placed", kind: "computer_desk", note: "The inventory terminal." },
@@ -576,10 +574,10 @@ const FACILITY_MAP = {
 
     // RELAYS: the electrical network (docs/TUTORIAL.md, phase 5). Since build 2026-11-07qq (the owner: "there's no relay stations that need to be repaired"; "Make them smaller wall nodes") each is a small NODE on a wall
     // (`node`: a decor of kind relay_node), not a box to repair: every one comes on when the MAIN POWER JUNCTION in the server room is repaired (js/stations.js facilityJunctionRepair). When one is online the rooms it
-    // `powers` have power (the blackout lifts there), and what it `feeds` (props: sentries, the charging station) works.
+    // `powers` have power (the blackout lifts there), and what it `feeds` (props: the charging station) works.
     relays: [
-        { id: "relay_chamber", name: "CRYSTAL CHAMBER RELAY", room: "crystal_chamber", node: "relay_node_chamber", powers: ["crystal_chamber"], feeds: [] },   // (its two sentries run on the Crystal's power since 2026-11-01: js/crystalpower.js)
-        { id: "relay_hall", name: "HALLWAY RELAY", room: "lab_hallway", node: "relay_node_hall", powers: ["lab_hallway", "teleport_stair_room", "lounge"], feeds: ["charger_hall"] },   // (the Lounge since build 2026-11-13g: open onto the hallway, lit with it, as the Stair Room is)   // (its sentry runs on the Crystal's power since 2026-11-01)
+        { id: "relay_chamber", name: "CRYSTAL CHAMBER RELAY", room: "crystal_chamber", node: "relay_node_chamber", powers: ["crystal_chamber"], feeds: [] },
+        { id: "relay_hall", name: "HALLWAY RELAY", room: "lab_hallway", node: "relay_node_hall", powers: ["lab_hallway", "teleport_stair_room", "lounge"], feeds: ["charger_hall"] },   // (the Lounge since build 2026-11-13g: open onto the hallway, lit with it, as the Stair Room is)
         { id: "relay_lobby", name: "SERVER ROOM RELAY", room: "front_lobby", node: "relay_node_lobby", powers: ["front_lobby", "security_room"], feeds: [] },   // (and the electrical domain under it till 2026-12-11, when the domain was deleted: docs/DOMAINS.md)
         { id: "relay_lab", name: "LAB RELAY", room: "lab_passage", node: "relay_node_lab", powers: ["experiment_lab", "lab_passage", "teleport_room_1", "teleport_room_2", "cold_storage", "cold_tunnel", "cold_annex"], feeds: [] },   // (and the Cold Storage, its ice tunnel and its intact part)
         { id: "relay_show", name: "WAREHOUSE RELAY", room: "show_room", node: "relay_node_show", powers: ["show_room"], feeds: [] },

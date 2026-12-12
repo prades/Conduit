@@ -2,6 +2,8 @@
 
 (This document began as the Universal cards' specification; its file name is kept so links stay whole.)
 
+> **2026-12-11** (the owner; branch `claude/start-game-project-HSh7Z` over build `2026-11-17jw`; not stamped): **SPARK GENETICIST, SPLICER and CORE SHAPER are retired** ("Remove all of these"; they were the Mutator's clone's, left with nothing when the clone went): no longer cards, in no pack, the card shop, the market, the catalog or the Bible; a copy held (the collection, or a run's hand or found cards) is taken out and paid back in shards at its SELL price (35, a Prototype's 350 × 10%), once, as the tactic cards cut on 2026-12-06 were (`js/cards.js` `EQUIP_RETIRED`; `tests/nobugs.js`). Series 2 deals 60 of its own (it was 63), 15 Player cards among them. **FORGEMASTER has nothing now:** its kit was the turrets' (their rounds BURN, their repairs twice as fast), and the turrets went the same day ("Remove the turrets and the alarms entirely"); it reads NOTHING FOR NOW (open, `OPEN-QUESTIONS.md`). The rows below for these four are history.
+
 - **Status:**
   - **Implemented in build `2026-11-02c` (Build B, on the branch), and tested** (tests/classcards.js and the updated card suites; section 10). Not playtested.
     - The three class families: the 18 Mage auras, the 3 Brawler opportunity cards, and the Technician's cooldown cards (Series 2's four, unchanged).

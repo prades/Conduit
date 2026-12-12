@@ -128,13 +128,13 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             return { role: f.role, texts: floatingTexts.length - t0, fx: elementEffects.length - fx0, sig: f._sigAt === undefined }; })()`);
         same(r.role, 'camper', 'its role'); same(r.texts, 0, 'a move was announced'); same(r.fx, 0, 'a move went off'); ok(r.sig, 'a move was marked as fired');
     });
-    check('THE ASK ("do the Jelly Ram and Ice Mage now"): a CORE BRAWLER becomes the JELLY RAM (design No. 860), with no move (its AEGIS BURST went with the followers\' shield); an ICE MAGE becomes the RIMESTAR (No. 861), with no move, and is still an Ice Mage to the specimens', () => {
+    check('THE ASK ("do the Jelly Ram and Ice Mage now"): a CORE BRAWLER becomes the JELLY RAM (design No. 860), with no move (its AEGIS BURST went with the followers\' shield); an ICE MAGE becomes the RIMESTAR (No. 861), with no move (it was still an Ice Mage to the specimens, till the Specimens went, 2026-12-11)', () => {
         mk('core', 'brawler', 20); run(lvlUp);
         let r = run('({ evo: __f.evolved, tag: unitTypeLabel(__f), role: __f.role, move: evoMoveOf(__f) && evoMoveOf(__f).id })');
         same(r.evo, 'jellyram', 'core brawler'); same(r.tag, 'JELLY RAM', 'its tag'); same(r.role, 'brawler', 'its role'); same(r.move, null, 'its move');
         mk('ice', 'sniper', 20); run(lvlUp);
-        r = run('({ evo: __f.evolved, tag: unitTypeLabel(__f), role: __f.role, move: evoMoveOf(__f), mage: specimenIsMage(__f) })');
-        same(r.evo, 'rimestar', 'ice mage'); same(r.tag, 'RIMESTAR', 'its tag'); same(r.role, 'sniper', 'its role'); same(r.move, null, 'its move'); same(r.mage, true, 'an Ice Mage to the specimens');
+        r = run('({ evo: __f.evolved, tag: unitTypeLabel(__f), role: __f.role, move: evoMoveOf(__f) })');
+        same(r.evo, 'rimestar', 'ice mage'); same(r.tag, 'RIMESTAR', 'its tag'); same(r.role, 'sniper', 'its role'); same(r.move, null, 'its move');
         same(run('Object.values(EVOLUTIONS).filter(d => !d.legacy && d.role === "brawler" && d.element === "core").map(d => d.id).join()'), 'jellyram', 'the core brawler\'s forms');
     });
     check('a follower already past level 20 (an old save) evolves on the next tick', () => {

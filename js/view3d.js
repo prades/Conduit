@@ -325,7 +325,7 @@ function _v3takePress() {
     if (typeof _targetPressed !== "undefined") _targetPressed = false;
     if (typeof _dlgPressed !== "undefined") _dlgPressed = false;
     if (typeof commandMode !== "undefined" && (commandMode || commandPendingTap)) {
-        commandMode = false; commandPendingTap = false; commandTarget = null; selectedRadialAction = null; commandEnemyTarget = null; commandFollowerTarget = null; commandBodyTarget = null;
+        commandMode = false; commandPendingTap = false; commandTarget = null; selectedRadialAction = null; commandEnemyTarget = null; commandFollowerTarget = null;
         if (typeof commandTechTarget !== "undefined") commandTechTarget = null;
     }
 }

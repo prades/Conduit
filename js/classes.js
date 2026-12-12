@@ -81,7 +81,6 @@ function classSet(id) {
     return true;
 }
 function _classLeave(was) {
-    if (typeof mutatorCancel === "function") mutatorCancel();   // (a walk to a fallen follower's body is let go)
     if (typeof playerWeapon !== "undefined") classWeapon[was] = playerWeapon;
     if (typeof tutClassStash === "function") tutClassStash(was);
 }

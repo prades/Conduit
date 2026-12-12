@@ -2,7 +2,7 @@
 //  CONFIG  —  the constants and the shared state every file reads
 // ============================================================
 // The game is THE FACILITY (js/facilityplay.js boots it; docs/FACILITY.md, docs/TUTORIAL.md). What is here is what more than one file needs: the elements, the canvas, the tile size, the lists of
-// everything alive, the alarm, the Crystal, the player, the input and command state, the player's ultimate, the settings. A constant that one file alone uses lives in that file.
+// everything alive, the Crystal, the player, the input and command state, the player's ultimate, the settings. A constant that one file alone uses lives in that file.
 
 // The build this file belongs to — the same as window.__PAGE_BUILD and the
 // ?v= on every script tag in game.html (the boot check compares them).
@@ -189,7 +189,7 @@ const RADIAL_RADIUS = 60;
 const FOLLOW_STOP  = 2.0;
 
 // ── GAME STATE ────────────────────────────────────────────
-// running: false once the Crystal has fallen (js/alarm.js showGameOver); NEW GAME reloads the page (js/facilitysave.js).
+// running: false once the Crystal has fallen (js/crystalpower.js showGameOver); NEW GAME reloads the page (js/facilitysave.js).
 let gameState = { running: true };
 
 // ── WORLD / ACTOR LISTS ───────────────────────────────────
@@ -207,16 +207,10 @@ let _lastUltState   = '';    // last ready/surging class written
 let _lastSiphonOn   = null;  // last siphon state written to siphonBtn
 let _lastShardCount = -1;    // last shard count written to shardUI
 let _lastPanelOpen  = false;  // a canvas panel (Clone Bay, Settings, the pack, the INFO panel) is up
-let _lastAlarmOn    = false;  // the alarm triangle's state (game.js)
 let _lastZoneName   = null;  // the room name last written to the room tag (js/facilitynet.js)
 let _zoneEl         = null;  // cached zoneInfo element (fetched once on first use)
 
-// ── THE ALARM (js/alarm.js) ───────────────────────────────
-let alertActive = false;   // true while alarm is sounding
-let alertTimer  = 0;       // frames remaining in current alarm
-let alertType   = null;    // null | "proximity" | "facility"
-let alertSource = null;    // { x, y } where alarm was triggered
-const ALERT_DURATION = 600; // 10 seconds at 60fps
+// (THE ALARM, its state and the red triangle, went on 2026-12-11 with the turrets: the owner, "Remove the turrets and the alarms entirely".)
 
 // ── THE EFFECTS PLAN ─────────────────────────────────────
 // REPORTED: "the graphics and the atmospheric effects get way too crazy ...
@@ -304,7 +298,6 @@ let commandShiftX = 0, commandShiftY = 0;
 let commandTarget = null;
 let commandEnemyTarget = null;  // creature under a long press, if any
 let commandFollowerTarget = null;  // own follower under a long press, if any
-let commandBodyTarget = null;  // a fallen follower's body under a long press, if any (js/mutator.js)
 let commandTechTarget = null;  // rubble a fire technician can drill under a long press, if any (js/techabilities.js)
 let selectedRadialAction = null;
 let commandPendingTap    = false;  // true = menu open, waiting for button tap
@@ -320,8 +313,10 @@ let squadMode    = "selected"; // "all" | "selected" (the facility starts it on 
 let selectedRole = null;       // "brawler"|"sniper"|"camper"|null  ("sniper" is shown to the player as MAGE and "camper" as TECHNICIAN: see roleLabel)
 let crystalMenuOpen  = false;      // the battle tool is open (a phone; js/mixtool.js)
 // THE BATTLE CONTROLS (js/mixtool.js): the enemy class your followers go for first (null = whoever is nearest), and how long a RETREAT keeps them out of the fight.
+// BY A ROBOT'S FORM'S CLASS (the owner, 2026-12-11, of FOCUS: it picks "by role or class as robots' forms have them"): Brawler, Mage ("sniper") or Technician ("camper"), its form's
+// (js/npc.js _focusClassOf). The creatures' classes (striker, tank, scout, boss) went with them on 2026-12-11.
 let battleFocus = null;
-const BATTLE_FOCUS_CLASSES = ["striker", "tank", "scout", "boss"];
+const BATTLE_FOCUS_CLASSES = ["brawler", "sniper", "camper"];
 const BATTLE_RETREAT_FRAMES = 360;   // six seconds
 const BATTLE_FOCUS_REACH = 10;        // tiles: a focus target further than this is not chased
 // AN ATTACK ORDER (the enemy card in the battle tool, js/mixtool.js): the picked units go for that ONE creature, whatever is nearer, until it is dead, this long has passed, it is further from you than the leash (you have moved on), or they are given another order.

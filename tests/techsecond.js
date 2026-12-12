@@ -118,7 +118,7 @@ function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw
 
     group('BLADE ROLL with shield goo (the Hammer Slug)');
     check('it rolls through the enemies on its 3 hexes, half a basic hit to each, and ends past them shielded (10); goo on its path and the row beside; one of yours that steps on the goo is shielded (30); the shields go with the battle', () => {
-        const r = J(`(function(){ const A = __tech('hammerslug', [[1, 0], [2, 0]], [[3, 0], [0, 1], [1, 1], [2, 1], [3, 1]]); if (!A) return null; for (const q of A.foes) q.attackCooldown = 1e9;   /* (the enemies, robots' forms, strike nothing while it rolls: a Brawler beside it struck it in real time, the ants it was against did not) */ const o = __card(A.f, 'move', 'goo_roll', A.foes[1], A.foes);
+        const r = J(`(function(){ const A = __tech('hammerslug', [[1, 0], [2, 0]], [[3, 0], [0, 1], [1, 1], [2, 1], [3, 1]]); if (!A) return null; for (const q of A.foes) q.attackCooldown = 1e9;   /* (the enemies, robots' forms, strike nothing in the enemies' turn that follows the roll: a Brawler beside it struck it then, in its own turn, as it should (checked 2026-12-11, tests/circuit.js NO REAL-TIME HITS); the ants it was against did not) */ const o = __card(A.f, 'move', 'goo_roll', A.foes[1], A.foes);
             const s = _cbSq(A.f); o.moved = Math.hypot(s[0] - A.P[0], s[1] - A.P[1]); o.self = A.f.shieldAmount; const Z = _ts.zones.find(z => z.k === 'goo'); o.goo = Z ? Z.hexes.length : 0;
             cardBattleEnd(); o.after = A.f.shieldAmount || 0; o.lost = __lost(A.foes); return o; })()`);
         ok(r, 'no room'); same(r.played, true, 'played'); same(r.hurt, '11', 'each enemy on its line hurt');

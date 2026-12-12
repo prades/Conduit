@@ -1,16 +1,16 @@
 // ─────────────────────────────────────────────────────────
-//  THE TUTORIAL DIRECTOR — what to do, in order, and the first assault (docs/TUTORIAL.md, phase 6)
+//  THE TUTORIAL DIRECTOR — what to do, in order (the first assault, DEFEND THE CRYSTAL, cut 2026-12-11) (docs/TUTORIAL.md, phase 6)
 // ─────────────────────────────────────────────────────────
 // A short list of objectives (TUT_STEPS) that teaches the loop the earlier phases built, WITHOUT CLASSES: find supplies in the dark, find the broken MAIN POWER JUNCTION in the server room, get its POWER MODULE (up on the
 // catwalks over the arena: SIDE QUEST, who can fly, brings it down: js/sidequest.js) and install it, which turns every relay on (build 2026-11-07qq, the owner: "there's no relay stations that need to be repaired. It's just
 // one spot on the map that needs to be repaired, and you need to obtain a module to repair it somewhere on the map. And you have to get the help of a NPC like side quest to retrieve the item"), RECRUIT a follower, POSITION
-// followers, then DEFEND THE CRYSTAL against a first assault, in which followers fight, gain levels and EVOLVE. Only when that is finished are the classes given: the class picker opens, and once a class is chosen the cases for that
+// followers (the tutorial's reward, TUT.reward XP to each, paid as that is done), and EVOLVE one. Only when that is finished are the classes given: the class picker opens, and once a class is chosen the cases for that
 // class enter the facility (facilityClassItemsEnter) and the class's own STAGE follows (TUT_CLASS_STAGES: its gear at its station, then its loop). A step is done when its `done()` says so (a step already done when it comes up is skipped). Nothing here is a new system:
 //   recruiting is recruitFollower (js/recruit.js), positioning is the roster's HOLD (a.stance, js/commandcenter.js), levels and evolution are gainXp and evolutionTick (js/levels.js, js/evolution.js).
-// NO CREATURES SINCE 2026-12-11 (the owner: "Bugs and clones are gone in this new game. No predators"; "Now anyway", knowing the old floor has no fights until the hexagon switch): the assault's ants
-//   (nymphs, then workers) are gone, and nothing comes. PROVISIONAL, the agent's, until the owner decides the old tutorial's DEFEND THE CRYSTAL (docs/OPEN-QUESTIONS.md): the step still counts down
-//   and its waves' times still pass; then it is over as a routed assault was, and its reward (TUT.reward XP to every follower) is paid, so the old tutorial can still be finished and EVOLVE reached.
-// Levels: while the tutorial is being played, its followers (the three you start with and every recruit) are level TUT.followerLevel, so the assault's reward is enough to take a follower
+// DEFEND THE CRYSTAL IS CUT (the owner, 2026-12-11: "Cut DEFEND THE CRYSTAL from the old tutorial"; its ants went with every creature that day): the step after POST YOUR FOLLOWERS was a first
+//   assault on the Crystal, its reward TUT.reward XP to every follower. Its reward is now paid as POST YOUR FOLLOWERS is done (the step before: its `onDone`), so EVOLVE can still be reached. A game
+//   saved at DEFEND THE CRYSTAL loads at EVOLVE A FOLLOWER with the reward paid then, once (js/facilitysave.js facilitySaveStep).
+// Levels: while the tutorial is being played, its followers (the three you start with and every recruit) are level TUT.followerLevel, so the tutorial's reward is enough to take a follower
 // to the evolution level. When the tutorial is finished that stops: a recruit comes at its own level (js/levels.js recruitLevel) and gains its levels from kills, and a game that is loaded is not lifted at all (its followers come back as they were saved).
 // NO GUN IN THE TUTORIAL (build 2026-11-17at; the owner, 2026-11-20: "I want to get rid of all guns except for the gun given to the gunslinger whenever the tutorial is finished. That means removing the
 // tutorial gun", and of its lesson: "Remove it altogether"): the FIRE YOUR GUN step, its training rounds and its stray ant are gone, and the assault's hint no longer says you can shoot. The only weapon is
@@ -19,9 +19,7 @@
 
 const TUT = {
     followerLevel: 7,                // one level under the evolution level (EVOLVE_LEVEL, js/evolution.js): 8 since energy cards (build 2026-11-09s; docs/ENERGY-CARDS.md)
-    countdown: 1200,                 // frames between the objective coming up and the first wave (20 s)
-    waves: [{ at: 0 }, { at: 1500 }],   // the assault's waves' times (frames after the countdown): its ants went on 2026-12-11 (four nymphs, then three workers), and nothing comes now
-    reward: 400,                     // XP each living follower is paid as the assault is over (gainXp: the same levelling a kill gives; enough to evolve one)
+    reward: 400,                     // XP each living follower is paid as POST YOUR FOLLOWERS is done (gainXp: the same levelling a kill gives; enough to evolve one). It was DEFEND THE CRYSTAL's, cut 2026-12-11
     holdNeeded: 2,                   // followers posted (HOLD) near the Crystal for the POSITION objective
     holdRange: 9,
 };
@@ -38,8 +36,7 @@ const TUT_STEPS = [
     { id: "recruit", title: "RECRUIT A FOLLOWER", text: () => "OPEN THE ROSTER (BOTTOM BAR) AND PRESS + RECRUIT: " + (typeof recruitFreeNow === "function" && recruitFreeNow() ? "YOUR FIRST IS FREE." : (typeof RECRUIT_COST !== "undefined" ? RECRUIT_COST : 200) + " SHARDS."),   // (the first is free: the owner, 2026-11-24, "First recruit free"; js/clone.js recruitFreeNow)
         hint: () => "EVERY ELEMENT IS ONLINE FROM THE START. YOU CANNOT CHANGE WHAT A FOLLOWER IS: EVOLVE IT TO MAKE IT BETTER. YOUR SQUAD HOLDS THREE: A NEW FOLLOWER ONLY FOLLOWS YOU WHILE IT HAS ROOM, OTHERWISE IT HOLDS THE ROOM IT IS IN.", done: () => followers.filter(f => f && !f.dead).length > _fp.tut.script.baseFollowers },
     { id: "position", title: "POST YOUR FOLLOWERS", text: () => "POST TWO FOLLOWERS NEAR THE CRYSTAL: SELECT THEM AND PRESS HOLD.",
-        hint: () => "HOLD POSTS A FOLLOWER IN THE ROOM IT IS IN: IT PATROLS THE ROOM AND FIGHTS ANYTHING THAT COMES IN. COME CALLS IT BACK TO YOUR SQUAD (THREE AT A TIME).", done: () => tutHeld() >= TUT.holdNeeded },
-    { id: "assault", title: "DEFEND THE CRYSTAL", text: () => tutAssaultText(), hint: () => "FOLLOWERS FIGHT AND GAIN LEVELS (LEVEL " + EVOLVE_LEVEL + ": EVOLUTION). THE SENTRIES HELP: THEY RUN ON THE CRYSTAL'S POWER.", done: () => !!_fp.tut.script.assault && _fp.tut.script.assault.over },
+        hint: () => "HOLD POSTS A FOLLOWER IN THE ROOM IT IS IN: IT PATROLS THE ROOM AND FIGHTS ANYTHING THAT COMES IN. COME CALLS IT BACK TO YOUR SQUAD (THREE AT A TIME).", done: () => tutHeld() >= TUT.holdNeeded, onDone: () => tutReward() },   // (the reward DEFEND THE CRYSTAL paid, cut 2026-12-11)
     { id: "evolve", title: "EVOLVE A FOLLOWER", text: () => tutEvolveText(), hint: () => "KEEP IT FIGHTING. THE BAR UNDER ITS HEALTH IS ITS XP." + (tutSacrifice() ? " AT LEVEL " + EVOLVE_LEVEL + ", EVOLVE IT FROM THE ROSTER OR ITS SQUAD CARD." : ""), done: () => followers.some(f => f && f.evolved) },
 ];
 // EVOLVING BY SACRIFICE (build 2026-11-17ga; the owner, 2026-12-05: "Add a line when one is ready"): in the Instinct game nothing evolves on its own (js/energy.js energyEvolve: at level 8 or above you give up an
@@ -120,17 +117,11 @@ function tutTaken() { return _fp.items.filter(i => i.fp === "pickup" && i.taken 
 function tutJunctionSeen() { const S = _fp && _fp.tut && _fp.tut.script; return !!(S && S.jseen) || tutModuleGot(); }
 function tutModuleGot() { return (typeof invHas === "function" && invHas("power_module")) || (typeof junctionRepaired === "function" && junctionRepaired()); }
 function tutHeld() { let n = 0; for (const f of followers) if (f && !f.dead && f.stance === "hold" && Math.hypot(f.x - crystal.x, f.y - crystal.y) <= TUT.holdRange) n++; return n; }
-function tutAssaultText() {
-    const A = _fp.tut.script.assault, now = frame;
-    if (!A) return "";
-    if (now < A.t0) return "ENEMIES INBOUND IN " + Math.ceil((A.t0 - now) / 60) + ". TAKE YOUR POSTS.";
-    return "THE WAVE IS DOWN. HOLD.";
-}
 
 // `loaded`: a saved game's followers are already here (js/facilityplay.js), and they are left as they were saved: the tutorial's progress is not back yet, so nothing says whether it is over
 function facilityDirectorStart(loaded) {
     if (!_fp || !_fp.tut) return;
-    _fp.tut.script = { step: 0, baseFollowers: followers.length, assault: null, doneAt: 0, said: {}, kills: 0, levelled: new Set(loaded ? followers : []) };
+    _fp.tut.script = { step: 0, baseFollowers: followers.length, doneAt: 0, said: {}, kills: 0, levelled: new Set(loaded ? followers : []) };
     tutLevelFollowers();
 }
 // the tutorial's followers come in at TUT.followerLevel (the first three, and each recruit as it arrives), for as long as the tutorial lasts
@@ -141,10 +132,8 @@ function tutLevelFollowers() {
         S.levelled.add(f); if (f.level < TUT.followerLevel) { f.level = TUT.followerLevel; f.xp = xpForLevel(TUT.followerLevel); if (typeof _applyFollowerLevel === "function") _applyFollowerLevel(f, true); }
     }
 }
-function tutAssaultStart() {
-    const S = _fp.tut.script; S.assault = { t0: frame + TUT.countdown, wave: 0, over: false, tries: (S.assault ? S.assault.tries : 0) + 1 };
-}
-// the assault's reward: XP to every living follower (js/levels.js gainXp; a follower that reaches the evolution level evolves in evolutionTick as it always does)
+// the tutorial's reward: XP to every living follower (js/levels.js gainXp; a follower that reaches the evolution level evolves in evolutionTick as it always does). DEFEND THE CRYSTAL's till it was cut
+// (2026-12-11); paid as POST YOUR FOLLOWERS is done, or as a game saved at the cut step loads (js/facilitysave.js)
 function tutReward() { for (const f of followers) if (f && !f.dead) gainXp(f, TUT.reward); }
 // the Crystal says a thing once (S.said is saved: a loaded game is not told again), through the dialogue box (js/dialogue.js): a step's words as one page and its hint as the next. (col was the floating text's colour; the box is the Crystal's.)
 function _tutSay(key, text, col) { const S = _fp.tut.script; if (S.said[key]) return false; S.said[key] = true; if (typeof dialogueSay === "function") dialogueSay("crystal", text, { key: "tut:" + key }); return true; }
@@ -156,25 +145,17 @@ function facilityDirectorTick() {
     const S = _fp && _fp.tut && _fp.tut.script; if (!S) return;
     tutLevelFollowers();
     if (!S.jseen && _fp.stationNear && _fp.stationNear.kind === "junction") S.jseen = 1;   // (the junction found: its station in range)
-    while (S.step < TUT_STEPS.length && TUT_STEPS[S.step].id !== "assault" && TUT_STEPS[S.step].done()) S.step++;
+    while (S.step < TUT_STEPS.length && TUT_STEPS[S.step].done()) { const d = TUT_STEPS[S.step]; S.step++; if (d.onDone) d.onDone(); }   // (a step done: passed, and what it pays paid)
     const st = TUT_STEPS[S.step];
     if (st && !(S.step === 0 && _fp.tut.blackout && !_fp.tut.said)) _tutSay("step:" + st.id, [st.text(), st.hint()]);   // the Crystal gives the step as it comes up (the first one after its blackout words: js/facilitytutorial.js)
-    if (st && st.id === "assault") {
-        if (!S.assault) tutAssaultStart();
-        const A = S.assault;
-        if (!A.over) {
-            while (A.wave < TUT.waves.length && frame >= A.t0 + TUT.waves[A.wave].at) A.wave++;   // (its waves' times pass: nothing comes since 2026-12-11)
-            if (A.wave >= TUT.waves.length) { A.over = true; tutReward(); _tutSay("won", "◈ THE ASSAULT IS BEATEN", "#9dffb6"); }
-        }
-        if (A.over) S.step++;
-    } else if (st && st.id === "evolve") { tutEvolveReadyTick(); /* waits for an evolution: yours, in the Instinct game */ }
+    if (st && st.id === "evolve") { tutEvolveReadyTick(); /* waits for an evolution: yours, in the Instinct game */ }
     if (S.step >= TUT_STEPS.length && !S.doneAt) {   // the tutorial is finished: now, and only now, the classes are given
         S.doneAt = frame; _tutSay("complete", "◈ TUTORIAL COMPLETE", "#9dffb6");
         if (!playerClassKey && typeof classPickerOpenNow === "function" && !classPickerOpen) classPickerOpenNow();   // (the first choice: it cannot be closed, and it asks before it is made)
     }
     if (S.doneAt && playerClassKey) tutClassTick();   // then the class's own stage
 }
-// THE OBJECTIVE, KEPT BUT NOT DRAWN (the owner, 2026-11-01: "still have the objective thing, but hide it. Make a little quest box on the menu"): the tutorial's eight steps (seven until build 2026-11-07qq, nine until the gun lesson went, build 2026-11-17at); then (once a class is chosen) the class's own; then
+// THE OBJECTIVE, KEPT BUT NOT DRAWN (the owner, 2026-11-01: "still have the objective thing, but hide it. Make a little quest box on the menu"): the tutorial's seven steps (seven until build 2026-11-07qq, nine until the gun lesson went, build 2026-11-17at, eight until DEFEND THE CRYSTAL was cut, 2026-12-11); then (once a class is chosen) the class's own; then
 // a closing line; a quest under way (js/quests.js) between the tutorial and the class's stage. objectiveCurrent says which it is now ({ key, title, body, hint, col }); the QUEST BOX shows it (js/questbox.js: QUESTS on the dock,
 // a round button on a phone), and the Crystal says each as it comes up (facilityDirectorTick, through js/dialogue.js). The plate it used to be (top left; under the network panel in THE CORNERS; a mailbox on a phone, 2026-10)
 // is gone: facilityDrawObjective keeps its name (js/facilitytutorial.js calls it each frame) and keeps only the record: which objective is up (S.objKey, S.objNewAt) and whether it has been opened (S.objSeen: the quest box
@@ -189,7 +170,7 @@ function objectiveCurrent() {
     if (q) return { key: "q:" + q.key, title: q.title, body: q.body, hint: q.hint || "", col: q.col || col };
     if (!pc) return null;
     if (tutClassCurrent() >= 0 && tutClassCurrent() < tutClassStage().length) { const st = tutClassStage(), i = tutClassCurrent(), c = st[i]; return { key: c.id === "perk" ? "perk" : "c:" + c.id, title: pc.name + "  ·  " + (i + 1) + "/" + st.length + "  ·  " + c.title, body: c.text(), hint: c.hint(), col }; }   // the class's stage
-    return { key: "done", title: pc.name + "  ·  RANK " + classRank(), body: "YOU RESTORED POWER, RAISED AN ARMY AND HELD THE CRYSTAL. YOUR CLASS IS YOURS.", hint: "", col: "#9dffb6" };
+    return { key: "done", title: pc.name + "  ·  RANK " + classRank(), body: "YOU RESTORED POWER AND RAISED AN ARMY. YOUR CLASS IS YOURS.", hint: "", col: "#9dffb6" };
 }
 // is the objective one the player has not opened the quest box on? (the "!" on the QUESTS button: js/questbox.js)
 function objectiveUnread() { const S = _fp && _fp.tut && _fp.tut.script; return !!S && !!S.objKey && S.objSeen !== S.objKey; }

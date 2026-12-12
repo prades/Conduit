@@ -1,5 +1,5 @@
-// Bakes the facility's PROP sprites from 3D models: the sentry turret, the plants, the arena's missile truck, its liquid tanks and the catwalk bridges (docs/TUTORIAL.md, "3D props").
-//   node design/props/bake_props.js <three-dir> <family[,family...]|all>      e.g.  node design/props/bake_props.js /tmp/threepkg sentry,plant
+// Bakes the facility's PROP sprites from 3D models: the plants, the arena's missile truck, its liquid tanks and the catwalk bridges (docs/TUTORIAL.md, "3D props").
+//   node design/props/bake_props.js <three-dir> <family[,family...]|all>      e.g.  node design/props/bake_props.js /tmp/threepkg plant,truck
 // <three-dir>: an unpacked three@0.128.0 npm package (its package/build/three.min.js), as for design/evolutions/bake.js.
 // A family is a file design/props/models/<family>.js that registers `PROPS.<family> = { variants: [name, ...], canvas: [w, h], build(name) -> { g, marks } }` using the helpers of design/evolutions/forms-core.js
 // (T = three, M = materials, G(), cbox(), cyl(), torus(), V(), PI, TAU ...) and the constants below. `g` is a THREE.Group with the model's footprint centre at the origin and the ground at y = 0, +x is the
