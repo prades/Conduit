@@ -5650,7 +5650,7 @@ function xpProgress(u) {
     const out = { level: L, xp, into, ask, toNext: maxed ? 0 : Math.max(0, Math.ceil(xpForLevel(L + 1) - xp)), frac: maxed ? 1 : into / ask, max: maxed, evo: null };
     if (u.isFollower && !u.evolved && u.team === "green" && typeof energySacrificeOn === "function" && energySacrificeOn()) {
         const goal = Math.min(LEVEL_CAP, typeof EVOLVE_LEVEL === "number" ? EVOLVE_LEVEL : 10), need = xpForLevel(goal), from = xpForLevel(LEVEL_START);
-        out.evo = { level: goal, levels: Math.max(0, goal - L), toGo: L >= goal ? 0 : Math.max(0, Math.ceil(need - xp)), next: false, sacrifice: true, frac: L >= goal ? 1 : need > from ? Math.max(0, Math.min(1, (xp - from) / (need - from))) : 1 };
+        out.evo = { level: goal, levels: Math.max(0, goal - L), toGo: L >= goal ? 0 : Math.max(0, Math.ceil(need - xp)), next: false, sacrifice: true, hold: typeof circuitTutorialEvolveHold === "function" ? circuitTutorialEvolveHold(u) : null, frac: L >= goal ? 1 : need > from ? Math.max(0, Math.min(1, (xp - from) / (need - from))) : 1 };
     }
     else if (u.isFollower && !u.evolved && typeof evolutionFor === "function" && evolutionFor(u)) {
         const next = !!u._evoOnLevelUp && !maxed, goal = next ? L + 1 : Math.min(LEVEL_CAP, typeof EVOLVE_LEVEL === "number" ? EVOLVE_LEVEL : 10), need = xpForLevel(goal), from = xpForLevel(LEVEL_START);
@@ -5664,7 +5664,7 @@ function xpEvoText(p) {
         return "";
     const e = p.evo;
     if (e.sacrifice)
-        return e.toGo <= 0 ? "READY TO EVOLVE · GIVE UP AN ENERGY CARD" : "EVOLVES AT LV " + e.level + " FOR AN ENERGY CARD · " + e.toGo + " XP TO GO";
+        return e.toGo <= 0 ? (e.hold ? "LV " + e.level + " · " + e.hold : "READY TO EVOLVE · GIVE UP AN ENERGY CARD") : "EVOLVES AT LV " + e.level + " FOR AN ENERGY CARD · " + e.toGo + " XP TO GO";
     return e.next ? "EVOLVES ON ITS NEXT LEVEL · " + e.toGo + " XP TO GO" : e.toGo <= 0 ? "EVOLVES NOW" : "EVOLVES AT LV " + e.level + " · " + e.levels + (e.levels === 1 ? " LEVEL" : " LEVELS") + " · " + e.toGo + " XP TO GO";
 }
 function unitTypeLabel(a) {
@@ -6074,6 +6074,8 @@ function applyDamage(target, amount, source = null, element = null, isReflected 
         dmg = cardBattleFirm(target, dmg);
     if (target.isFollower === true && typeof cubeInsured === "function")
         dmg = cubeInsured(target, dmg);
+    if (typeof circuitTutorialSpare === "function")
+        dmg = circuitTutorialSpare(target, dmg);
     const _before = target.health;
     target.health -= dmg;
     if (target._comboPend && dmg > 0 && typeof statusComboLand === "function")
@@ -9244,6 +9246,8 @@ function evolutionForElement(f, element) {
 function evolvedDef(f) { return f && f.evolved ? EVOLUTIONS[f.evolved] || null : null; }
 function evoCheck(f) {
     if (!f || f.dead || !f.isFollower || f.evolved || f.noEvolve || f.team !== "green" || !((f.level || 0) >= EVOLVE_LEVEL))
+        return false;
+    if (typeof circuitTutorialEvolveHold === "function" && circuitTutorialEvolveHold(f))
         return false;
     if (typeof energySacrificeOn === "function" && energySacrificeOn() && energyFor(f))
         return false;
@@ -14187,6 +14191,11 @@ function energyEvolveWhyNot(f, el) {
         return "EVOLVED ALREADY";
     if (typeof cardBattleActive === "function" && cardBattleActive())
         return "NOT IN A BATTLE";
+    {
+        const hold = typeof circuitTutorialEvolveHold === "function" ? circuitTutorialEvolveHold(f) : null;
+        if (hold)
+            return hold;
+    }
     if (!((f.level || 0) >= ENERGY.evolveLevel))
         return "LV " + ENERGY.evolveLevel + " FIRST · LV " + (f.level || 1) + " NOW";
     if (el == null)
@@ -26436,6 +26445,8 @@ function _cbYourTurn() {
         _cbFoePlan();
     }
     _cb.turn = { who: "you", t0: _cbF() };
+    if (typeof circuitTutorialLessonRound === "function")
+        circuitTutorialLessonRound();
 }
 _cb.charge = new Map();
 _cb.serums = [];
@@ -27896,6 +27907,14 @@ function _cbOrder(f, kind, id, target) {
         return cardBattleShuffle();
     if ((kind === "team" || (kind === "chance" && CARD_CHANCE[id] && CARD_CHANCE[id].team)) && cardBattleDeckOn())
         return cardBattleTeam(id);
+    {
+        const g = typeof circuitTutorialLessonGate === "function" ? circuitTutorialLessonGate(f, kind, id) : null;
+        if (g) {
+            _cb.say = { text: g, until: _cbF() + 150 };
+            _cbRefresh();
+            return false;
+        }
+    }
     if (_cb.acted.has(f) && f._cbSpeedPt && _cbIsAttack(kind) && !(f._cbExtra > 1) && !(_cb.instAp > 0) && _cb.orders.some(o => o.f === f && _cbIsAttack(o.kind)))
         return say("ONE ATTACK A TURN \u00b7 ITS SECOND POINT MOVES, BLOCKS OR PLAYS A TACTIC CARD");
     if (_cb.acted.has(f)) {
@@ -27947,6 +27966,8 @@ function _cbOrder(f, kind, id, target) {
     _cb.acted.add(f);
     _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " \u00b7 ORDER " + _cb.orders.length + " \u00b7 " + card.name, until: _cbF() + 90 };
     _cbAdvance(f);
+    if (typeof circuitTutorialLessonOrdered === "function")
+        circuitTutorialLessonOrdered(f, kind, id);
     _cbRefresh();
     return true;
 }
@@ -28062,6 +28083,8 @@ function _cbPlanClash(w) { const k = cardHexKey(w.target.x, w.target.y); for (co
 } return false; }
 function cardBattleEndTurn() {
     if (!planOn() || _cb.playing || !_cb.turn || _cb.turn.who !== "you" || (!_cb.orders.length && !_cb.guarded && !_cb.kindled))
+        return false;
+    if (typeof circuitTutorialLessonFrozen === "function" && circuitTutorialLessonFrozen())
         return false;
     if (_cbSpeedOn())
         return _cbSpeedStart();
@@ -28463,7 +28486,8 @@ function _cbSpeedEnd() {
     }
     _cbSpeedFinish();
 }
-function _cbSpeedFinish() { _cb.sqAll = []; _cb.slot = null; if (instinctPickDue()) {
+function _cbSpeedFinish() { _cb.sqAll = []; _cb.slot = null; if (typeof circuitTutorialLessonRoundEnd === "function")
+    circuitTutorialLessonRoundEnd(); if (instinctPickDue()) {
     _cbInstPickTurn();
     _cbRefresh();
     return;
@@ -28524,6 +28548,8 @@ function cardBattleAttach(el, f) {
     const E = _cb.en, i = E.hand.indexOf(el);
     if (i < 0)
         return false;
+    if (typeof circuitTutorialLessonFrozen === "function" && circuitTutorialLessonFrozen() && !_cb.playing)
+        return false;
     E.hand.splice(i, 1);
     let a = E.on.get(f);
     if (!a) {
@@ -28536,6 +28562,8 @@ function cardBattleAttach(el, f) {
     _cb.say = { text: (typeof unitTypeLabel === "function" ? unitTypeLabel(f) : "IT") + " · +" + lab + " ENERGY · " + (kept ? "KEPT" : "THIS ROUND ONLY"), until: _cbF() + 120 };
     if (typeof floatingTexts !== "undefined")
         floatingTexts.push({ world: true, x: f.x, y: f.y, text: "+" + lab, color: typeof energyColor === "function" ? energyColor(el) : "#fff", size: 12, life: 50, vy: -0.03 });
+    if (typeof circuitTutorialLessonAttached === "function")
+        circuitTutorialLessonAttached(el, f);
     _cbRefresh();
     return true;
 }
@@ -28609,6 +28637,8 @@ function cardBattleCost(f, kind, id) {
         return 0;
     const c = f.evolved && ENERGY_COSTS[f.evolved];
     if (kind !== "chance" && _cbFree2Now(f))
+        return 0;
+    if (kind === "chance" && typeof circuitTutorialLentFree === "function" && circuitTutorialLentFree(id))
         return 0;
     const n = kind === "basic" ? (f.role === "sniper" && f.team !== "red" ? MAGE_BASIC_COST : 0)
         : kind === "move" ? (c ? Math.max(0, (typeof techSecondCost === "function" && techSecondCost(id) !== undefined ? techSecondCost(id) : c[0]) - (f._cbCap > 0 ? 1 : 0)) : 0) : kind === "ult" ? (c ? c[1] : 0) : kind === "chance" && cardBattleDeckOn() && typeof tacticCostFor === "function" ? tacticCostFor(id, _cbRole(f)) : 0;
@@ -30466,7 +30496,8 @@ function cardBattleScreen() {
     {
         const T = _cb.turn, nm = a => a ? (a === player ? "YOU" : typeof unitTypeLabel === "function" && _cbMine(a) ? unitTypeLabel(a) : typeof targetName === "function" ? targetName(a) : "") : "";
         const mv = T && T.lost ? " · " + T.lostWord : T && T.walk ? " · MOVES " + T.walk.length + (T.walk.length === 1 ? " TILE" : " TILES") : "";
-        const txt = !T ? "" : T.who === "you" ? (_cb.say && _cbF() < _cb.say.until ? _cb.say.text : planOn() && !_cb.playing && E.popF && E.popF !== you && !_cbSpent(E.popF) && cardBattleChargedLine(E.popF) ? (typeof unitTypeLabel === "function" ? unitTypeLabel(E.popF) + " \u00b7 " : "") + cardBattleChargedLine(E.popF) : "YOUR TURN · " + (() => { const n = _cbSquad().filter(f => !_cbSpent(f)).length + (_cbYouTurn() ? 1 : 0); return n > 1 ? n + " TO PLAY" : "DRAG A CARD ONTO THE FIGHT"; })()) : T.who === "act" ? nm(T.f) + (mv || " · " + (T.kind === "shoot" ? "SHOOT" : T.kind === "smash" ? "SMASH" : T.kind === "serum" ? "HEALING SERUM" : T.kind === "conduit" && CARD_CONDUIT[T.id] ? CARD_CONDUIT[T.id].name : (T.chance ? T.chance : T.kind === "ult" ? "ULTIMATE" : T.kind === "move" && typeof MOVES !== "undefined" && MOVES[T.id] ? MOVES[T.id].name : "BASIC ATTACK") + (T.focused ? " \u00b7 FOCUSED \u00d7" + T.focused : ""))) : T.run ? "RUNNING · " + nm(T.a) + "'S LAST HIT" : T.field && typeof cardUltBanner === "function" ? cardUltBanner() : T.who === "pick" ? "INSTINCT \u00b7 LEVEL " + _cb.inst.level + " \u00b7 CHOOSE" : "ENEMY TURN · " + nm(T.a) + mv;
+        const lesson = typeof circuitTutorialLessonHint === "function" ? circuitTutorialLessonHint() : "";
+        const txt = !T ? "" : T.who === "you" ? (_cb.say && _cbF() < _cb.say.until ? _cb.say.text : lesson && !_cb.playing ? "\u25c6 " + lesson : planOn() && !_cb.playing && E.popF && E.popF !== you && !_cbSpent(E.popF) && cardBattleChargedLine(E.popF) ? (typeof unitTypeLabel === "function" ? unitTypeLabel(E.popF) + " \u00b7 " : "") + cardBattleChargedLine(E.popF) : "YOUR TURN · " + (() => { const n = _cbSquad().filter(f => !_cbSpent(f)).length + (_cbYouTurn() ? 1 : 0); return n > 1 ? n + " TO PLAY" : "DRAG A CARD ONTO THE FIGHT"; })()) : T.who === "act" ? nm(T.f) + (mv || " · " + (T.kind === "shoot" ? "SHOOT" : T.kind === "smash" ? "SMASH" : T.kind === "serum" ? "HEALING SERUM" : T.kind === "conduit" && CARD_CONDUIT[T.id] ? CARD_CONDUIT[T.id].name : (T.chance ? T.chance : T.kind === "ult" ? "ULTIMATE" : T.kind === "move" && typeof MOVES !== "undefined" && MOVES[T.id] ? MOVES[T.id].name : "BASIC ATTACK") + (T.focused ? " \u00b7 FOCUSED \u00d7" + T.focused : ""))) : T.run ? "RUNNING · " + nm(T.a) + "'S LAST HIT" : T.field && typeof cardUltBanner === "function" ? cardUltBanner() : T.who === "pick" ? "INSTINCT \u00b7 LEVEL " + _cb.inst.level + " \u00b7 CHOOSE" : "ENEMY TURN · " + nm(T.a) + mv;
         if (E.turn && E.turn._t !== txt) {
             E.turn._t = txt;
             E.turn.textContent = txt;
@@ -37093,7 +37124,7 @@ function dialoguePlace(force) {
         left = at ? Math.round(at.left) : DIALOGUE.margin;
         top = (at ? Math.round(qb) + DIALOGUE.above : DIALOGUE.margin) + DIALOGUE.rise;
         const net = typeof _fnRect !== "undefined" && _fnRect && _fnRect.w > 0 ? { left: _fnRect.x, top: _fnRect.y, width: _fnRect.w } : null, low = top + DIALOGUE.h + 2 * (DIALOGUE.choiceH + 10);
-        for (const r of [_dlgRect("hudRight"), net])
+        for (const r of [_dlgRect("hudRight"), net, _dlgSel("body.cb-on #cbScreen .cb-foes")])
             if (r && r.width > 0 && r.left > W / 2 && r.top < low)
                 right = Math.min(right, Math.round(r.left) - DIALOGUE.gap);
         bottom = top + DIALOGUE.h + DIALOGUE.above;
@@ -46454,6 +46485,15 @@ function _ciClear(x, y) { return !(typeof _fp !== "undefined" && _fp && _fp.port
 function _ciSettle(Z) { if (!Z)
     return CIRCUIT.room; if (Z._settle)
     return Z._settle; Z._settle = _ciCells(Z).some(c => _ciClear(c[0], c[1]) && _ciOpen(c[0], c[1], CIRCUIT.fightRoom)) ? CIRCUIT.fightRoom : CIRCUIT.room; return Z._settle; }
+function _ciBayKeys() { if (typeof healBays !== "function" || typeof cardHexKey !== "function")
+    return new Set(); const B = healBays(); if (B._ciKeys)
+    return B._ciKeys; const out = new Set(); Object.defineProperty(B, "_ciKeys", { value: out, enumerable: false, writable: true }); for (const b of B) {
+    out.add(cardHexKey(b.x, b.y));
+    for (const o of (typeof HEAL_BAY !== "undefined" ? HEAL_BAY.ring : []))
+        out.add(cardHexKey(b.x + o[0], b.y + o[1]));
+} return out; }
+function circuitOnBay(x, y) { if (typeof healBayAt === "function" && healBayAt(x, y))
+    return true; const K = _ciBayKeys(); return K.size > 0 && K.has(cardHexKey(x, y)); }
 function _ciMid(Z) { let x = 0, y = 0; for (const q of Z) {
     x += q[0];
     y += q[1];
@@ -46483,6 +46523,8 @@ function circuitPlace(F) {
             fight = cardHex(fight[0], fight[1]);
         let best = null, bd = Infinity;
         for (const c of (Z ? _ciCells(Z).filter(c => _ciClear(c[0], c[1]) && _ciOpen(c[0], c[1], _ciSettle(Z))) : cs)) {
+            if (circuitOnBay(c[0], c[1]) || (typeof cardHex === "function" && circuitOnBay(...cardHex(c[0], c[1]))))
+                continue;
             const d = Math.hypot(c[0] - wx, c[1] - wy);
             if (d >= bd || taken.some(t => Math.hypot(t[0] - c[0], t[1] - c[1]) < 4))
                 continue;
@@ -46685,6 +46727,8 @@ function _ciBehind(r) {
                 continue;
             if (typeof facilityStandOk === "function" && !facilityStandOk(h[0], h[1]))
                 continue;
+            if (circuitOnBay(h[0], h[1]))
+                continue;
             return { x: h[0], y: h[1], dir: Math.atan2(-uy, -ux) };
         }
     return null;
@@ -46698,7 +46742,7 @@ function _ciStroll(r) {
     if (typeof player !== "undefined" && player && Math.hypot(player.x - r.x, player.y - r.y) <= S.stopNear)
         return;
     const cs = _ciCells(r.zone);
-    const ok = cs.filter(c => { const d = Math.hypot(c[0] - r.x, c[1] - r.y); return d >= S.near && d <= S.far && _ciClear(c[0], c[1]) && _ciOpen(c[0], c[1], _ciSettle(r.zone)) && (typeof facilitySolidAt !== "function" || !facilitySolidAt(c[0], c[1], _fp.F)) && !_ci.robots.some(q => q !== r && Math.hypot(q.homeX - c[0], q.homeY - c[1]) < 3); });
+    const ok = cs.filter(c => { const d = Math.hypot(c[0] - r.x, c[1] - r.y); return d >= S.near && d <= S.far && _ciClear(c[0], c[1]) && _ciOpen(c[0], c[1], _ciSettle(r.zone)) && (typeof facilitySolidAt !== "function" || !facilitySolidAt(c[0], c[1], _fp.F)) && !_ci.robots.some(q => q !== r && Math.hypot(q.homeX - c[0], q.homeY - c[1]) < 3) && !circuitOnBay(c[0], c[1]) && !(typeof cardHex === "function" && circuitOnBay(...cardHex(c[0], c[1]))); });
     r.rest = f0 + S.waitMin + _ciPick(r, S.waitMax - S.waitMin);
     if (!ok.length)
         return;
@@ -46709,7 +46753,7 @@ function _ciStroll(r) {
     r.walk = { pts: way, i: 0 };
 }
 function _ciGlide(r) {
-    if (!_ci.active && typeof circuitTutorialHoldsRobot === "function" && circuitTutorialHoldsRobot(r)) {
+    if (!_ci.active && typeof circuitTutorialHoldsRobot === "function" && circuitTutorialHoldsRobot(r) && !circuitOnBay(r.x, r.y)) {
         r.walk = null;
         r.goal = null;
         if (typeof player !== "undefined" && player)
@@ -46736,7 +46780,7 @@ function _ciGlide(r) {
             r.dir = Math.atan2(dy, dx);
             return;
         }
-        if (_ci.active || (typeof player !== "undefined" && player && Math.hypot(player.x - r.x, player.y - r.y) <= CIRCUIT.stroll.stopNear)) {
+        if (!circuitOnBay(r.x, r.y) && (_ci.active || (typeof player !== "undefined" && player && Math.hypot(player.x - r.x, player.y - r.y) <= CIRCUIT.stroll.stopNear))) {
             if (typeof player !== "undefined" && player)
                 r.dir = Math.atan2(player.y - r.y, player.x - r.x);
             if (_ci.active)
@@ -46912,6 +46956,8 @@ function circuitCardsBegin() {
     const U = typeof circuitActiveLineup === "function" ? circuitActiveLineup(def.id) : null;
     _cb.rob = { id: def.id, name: def.name, style, P: CIRCUIT_PLAY[style] || CIRCUIT_PLAY.other, en: { pool: _cbShuffle(D.energy), used: [], hand: [], on: new Map(), draw: 0 }, tc: { pool: _cbShuffle(D.tactics), used: [], hand: [], draw: 0 },
         inst: { ticks: 0, level: 0, el: {}, picks: [] }, plays: new Map(), played: [], shield: false, round: 0, evolve: U && U.evolve ? { round: U.evolve.round, done: null } : null };
+    if (U && U.tut && typeof circuitTutorialLessonBegin === "function")
+        circuitTutorialLessonBegin(def.id);
 }
 function _ccEvolve(R) {
     const E = R.evolve;
@@ -46956,9 +47002,12 @@ function _ccEvolve(R) {
         floatingTexts.push({ world: true, x: a.x, y: a.y + 0.5, text: "◆ " + (typeof energyLabel === "function" ? energyLabel(el) : el) + " ENERGY CARD", color: typeof circuitColour === "function" ? circuitColour(el) : "#7fd8ff", size: 13, life: 110, vy: -0.03 });
     if (typeof circuitTutorialRobotEvolved === "function")
         circuitTutorialRobotEvolved(R, a);
+    if (typeof circuitTutorialRobotBeep === "function")
+        circuitTutorialRobotBeep("evolve");
     return a;
 }
-function circuitCardsEnd() { const R = _ccRob(); if (!R)
+function circuitCardsEnd() { if (typeof circuitTutorialLessonEnd === "function")
+    circuitTutorialLessonEnd(); const R = _ccRob(); if (!R)
     return; for (const a of _cb.foes || [])
     if (a) {
         a._cbModsOn = null;
@@ -47057,6 +47106,15 @@ function _ccDraw() {
         R.en.hand.push(R.en.pool.pop());
     for (let i = 0; i < CIRCUIT_CARDS.draw.tactic + R.tc.draw && R.tc.hand.length < CIRCUIT_CARDS.max && R.tc.pool.length; i++)
         R.tc.hand.push(R.tc.pool.pop());
+    const S = typeof circuitTutorialRobotScript === "function" ? circuitTutorialRobotScript(R) : null;
+    if (S && S.stack && R.tc.hand.indexOf(S.stack) < 0)
+        for (const L of [R.tc.pool, R.tc.used]) {
+            const i = L.indexOf(S.stack);
+            if (i >= 0) {
+                R.tc.hand.push(L.splice(i, 1)[0]);
+                break;
+            }
+        }
 }
 function _ccHunt(yours) {
     const slowed = yours.filter(t => t.slowed > 0 && !(t.slowFactor >= 1));
@@ -47091,6 +47149,11 @@ function circuitCardsPlan() {
             P.prey = hunt;
         if (!R.P.blocks)
             P.u = 1;
+    }
+    {
+        const S = typeof circuitTutorialRobotScript === "function" ? circuitTutorialRobotScript(R) : null;
+        if (S && S.calm)
+            return;
     }
     for (const id of R.tc.hand.slice()) {
         const C = CARD_CHANCE[id];
@@ -47209,6 +47272,8 @@ function circuitCardsSlot(a, prey, glitch) {
             _ccInstCard(a, m.id);
         }
         play.mods = [];
+        if (typeof circuitTutorialRobotBig === "function")
+            circuitTutorialRobotBig(a, prey);
     }
     return null;
 }
@@ -47279,8 +47344,7 @@ const CIRCUIT_TUTORIAL = {
         you: "?",
         three: "Three of my creations, fresh out of the Crystal. Hold still. You don't choose them. They choose you.",
         go: "Your first match is waiting in the Server Room: the Fire Carrier. Walk up and challenge it. Give my crowd a show!",
-        picked: "It picked you. Good instinct.",
-        next: "Two followers! The Ice Carrier is waiting in the Experiment Lab. Two against two this time.",
+        picked: "It picked you. Good instinct. But nobody walks onto my stage in their first form.",
         evolving: "Watch that egg! One energy card, and it evolves. Your turn comes after this match.",
         back: "Three followers! Now come back to my hall. Your first one has waited long enough.",
         ready: "Two Carriers down. And nobody goes far in my Circuit in their first form.",
@@ -47289,12 +47353,37 @@ const CIRCUIT_TUTORIAL = {
         feed: "Feed it this.",
         better: "Better. Now you look like a contestant.",
     },
+    holdBeats: { open: 1, three: 1, carrier: 1, egg1: 1, next: 1, egg2: 1 },
+    holdWhy: "NOT YET · THE CRYSTAL SAYS WHEN",
+    lessons: {
+        lines: {
+            move: "Lesson one: my floor is hexes. Drag MOVE onto a lit hex and step toward that egg. Then END TURN.",
+            attack: "Closer! Now drag its BASIC ATTACK onto the egg. Every follower does one thing a turn: move, attack or play a card.",
+            energy: "See that card in your hand? That's energy. Drag it onto your follower. Energy pays for attacks, and the strong ones cost more.",
+            energyThen: "Now drag {SECOND} onto the egg.",
+            free: "Move, attack, energy: that's a match! Now finish it, the crowd is waiting.",
+            plan: "Two followers, two orders. Give each one a card, then END TURN: they play out in the order you gave them.",
+            counter: "FREEZE! That was a big hit. Here, borrow my COUNTER. Drag it onto your {NAME}: it blocks, and hits back the first one to strike it.",
+            counterBack: "And I'll take my COUNTER back now. Our little secret.",
+            instinct: "Feel that? Pressing forward fills your squad's Instinct. Choose an upgrade: it lasts the whole match.",
+            finish: "Now finish the match! Give my crowd a knockout!",
+            coach: "Hold it! Nobody falls in my first lessons. Drag BLOCK onto your {NAME}: a block halves the next hit.",
+        },
+        hints: { move: "DRAG MOVE ONTO A LIT HEX · END TURN", attack: "DRAG BASIC ATTACK ONTO THE EGG", energy: "DRAG THE ENERGY CARD ONTO YOUR FOLLOWER", energyThen: "NOW DRAG {SECOND} ONTO THE EGG",
+            plan: "AN ORDER FOR EACH FOLLOWER · END TURN", wait: "PLAN YOUR TURN · AN ORDER FOR EACH", counter: "DRAG COUNTER ONTO {NAME}", instinct: "CHOOSE AN INSTINCT UPGRADE",
+            finish: "KNOCK OUT THE CARRIER'S EGGS", coach: "DRAG BLOCK ONTO {NAME}" },
+        buttons: { counter: { label: "TAKE COUNTER", sub: "◆ LENT BY THE CRYSTAL · FREE THIS ROUND" }, coach: { label: "GOT IT", sub: "◆ BLOCK HALVES THE NEXT HIT" } },
+        beeps: { start: "BEEP BOOP · CHALLENGER DETECTED", evolve: "BZZT · ◆ ENERGY CARD · EVOLVE", big: "WHIRR · FULL POWER", freeze: "BEEP?", coach: "...BEEP?", lost: "BWOOOP" },
+        refuse: "\u25c6 FIRST: ",
+        counterBy: 4,
+        bigCard: "elem_surge",
+    },
     hints: { walk: "TAP THE FLOOR TO WALK", carrier: "CHALLENGE THE FIRE CARRIER IN THE SERVER ROOM", next: "CHALLENGE THE ICE CARRIER IN THE EXPERIMENT LAB", back: "GO BACK TO THE CRYSTAL" },
     types: ["brawler", "sniper", "camper"],
     beats: ["open", "three", "evolve", "carrier", "won", "egg1", "next", "egg2", "choose", "done"],
     rnd: null,
 };
-const _ct = { beat: null, t: 0, spots: null, arrived: false, made: 0, three: [], picker: null, land: null, order: null, leaving: [], picked: null, uid: null, away: false, ringAt: -1e9, hintEl: null, hintNow: "", hops: [], robotEvolved: null };
+const _ct = { lesson: null, beat: null, t: 0, spots: null, arrived: false, made: 0, three: [], picker: null, land: null, order: null, leaving: [], picked: null, uid: null, away: false, ringAt: -1e9, hintEl: null, hintNow: "", hops: [], robotEvolved: null };
 function _ctF() { return typeof frame !== "undefined" ? frame : 0; }
 function _ctRnd() { return (CIRCUIT_TUTORIAL.rnd || Math.random)(); }
 function _ctSkip() { return /[?&]tutorial=skip\b/.test((typeof window !== "undefined" && window.location && window.location.search) || ""); }
@@ -47304,6 +47393,8 @@ function circuitTutorialPicked() { return _ct.picked; }
 function circuitTutorialSpots() { return _ct.spots; }
 function circuitTutorialHint() { return _ct.hintNow; }
 function circuitTutorialRobotEvolve() { return _ct.robotEvolved; }
+function circuitTutorialEvolveHold(f) { if (!_ct.beat || !CIRCUIT_TUTORIAL.holdBeats[_ct.beat] || !f || f.team === "red" || f.isRival)
+    return null; return CIRCUIT_TUTORIAL.holdWhy; }
 function circuitTutorialWanted(saved) {
     if (typeof HEX_FLOOR_ON === "undefined" || !HEX_FLOOR_ON || _ctSkip())
         return false;
@@ -47347,7 +47438,9 @@ function _ctReset() {
             delete a._ctHop;
             a._flight = null;
         }
-    Object.assign(_ct, { beat: null, t: 0, spots: null, arrived: false, made: 0, three: [], picker: null, land: null, order: null, leaving: [], picked: null, uid: null, away: false, ringAt: -1e9, hops: [], robotEvolved: null });
+    if (_ct.lesson)
+        circuitTutorialLessonEnd();
+    Object.assign(_ct, { lesson: null, beat: null, t: 0, spots: null, arrived: false, made: 0, three: [], picker: null, land: null, order: null, leaving: [], picked: null, uid: null, away: false, ringAt: -1e9, hops: [], robotEvolved: null });
     _ctHint("");
 }
 function _ctSpots() {
@@ -47414,11 +47507,8 @@ function _ctGo(beat, loaded) {
         if (!_ct.away)
             _ctGiftLine();
     }
-    else if (beat === "next") {
+    else if (beat === "next")
         _ctHint(C.hints.next);
-        if (!loaded)
-            _ctSay(L.next);
-    }
     else if (beat === "choose") {
         if (!loaded) {
             _ctSay(L.back);
@@ -47794,6 +47884,8 @@ function _ctPuff(x, y, color) { if (typeof elementEffects !== "undefined")
     elementEffects.push({ type: "impact", x, y, color, radius: 0.8, life: 22 }); }
 const _CT_CSS = "#ctHint{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:45;display:none;padding:8px 16px;background:rgba(7,13,31,.86);border:1px solid #19e6c1;color:#bff7ec;" +
     "font:italic 900 14px var(--neo-font,monospace);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;pointer-events:none}";
+function _ctHintMake() { if (_ct.hintEl || typeof document === "undefined" || !document.createElement || !document.body)
+    return; const st = document.createElement("style"); st.textContent = _CT_CSS; (document.head || document.body).appendChild(st); const el = document.createElement("div"); el.id = "ctHint"; document.body.appendChild(el); _ct.hintEl = el; }
 function _ctHint(text) {
     _ct.hintNow = text || "";
     if (typeof document === "undefined" || !document.createElement || !document.body)
@@ -47801,13 +47893,7 @@ function _ctHint(text) {
     if (!_ct.hintEl) {
         if (!_ct.hintNow)
             return;
-        const st = document.createElement("style");
-        st.textContent = _CT_CSS;
-        (document.head || document.body).appendChild(st);
-        const el = document.createElement("div");
-        el.id = "ctHint";
-        document.body.appendChild(el);
-        _ct.hintEl = el;
+        _ctHintMake();
     }
     _ct.hintEl.textContent = _ct.hintNow;
     _ct.hintEl.style.display = _ct.hintNow ? "block" : "none";
@@ -47837,6 +47923,320 @@ function circuitTutorialObjective() {
     return null;
 }
 function circuitTutorialSave() { return _ct.beat ? { beat: _ct.beat, uid: (_ct.picked && _ct.picked.uid) || _ct.uid || null } : undefined; }
+function _ctLX() { return CIRCUIT_TUTORIAL.lessons; }
+function circuitTutorialLesson() { const L = _ct.lesson; return L ? { match: L.match, step: L.step, round: L.round, frozen: L.frozen || null, lent: L.lent ? { round: L.lent.round, given: !!L.lent.given, played: !!L.lent.played, back: !!L.lent.back, name: _ctLName(L.lent.f) } : null, big: L.big ? { round: L.big.round } : null, coach: L.coached.slice(), done: L.done.slice(), released: !!L.released, hint: L.hint, beeps: L.beeps.slice() } : null; }
+function circuitTutorialLessonHint() { return _ct.lesson ? _ct.lesson.hint : ""; }
+function _ctLName(f) { return typeof unitTypeLabel === "function" && f ? String(unitTypeLabel(f)) : "FOLLOWER"; }
+function _ctLFill(t, f) { const sq = _ctLSquad(), g = f || sq[0], sec = g && typeof cardBattleCards === "function" ? (cardBattleCards(g).find(c => c.kind === "move") || {}).name : null; return String(t).replace(/\{NAME\}/g, _ctLName(g)).replace(/\{SECOND\}/g, sec || "ITS SECOND ATTACK"); }
+function _ctLSquad() { return typeof _cbSquad === "function" ? _cbSquad().filter(f => f && f.isFollower && !f.dead && f.health > 0) : []; }
+function _ctLRobot() { const L = _ct.lesson; return L ? _ctRobot(L.robot) : null; }
+function _ctBeep(k) { const r = _ctLRobot(), t = _ctLX().beeps[k]; if (_ct.lesson && t)
+    _ct.lesson.beeps.push(t); if (!r || !t || typeof floatingTexts === "undefined")
+    return; floatingTexts.push({ world: true, x: r.x, y: r.y, text: t, color: r.col || "#ffe733", size: 13, life: 110, vy: -0.03 }); }
+function _ctLSay(k, f, now) { const t = _ctLFill(_ctLX().lines[k], f); if (typeof dialogueSay === "function")
+    dialogueSay("crystal", t, { key: "ctut:lesson:" + k + ":" + (_ct.lesson ? _ct.lesson.round : 0), group: "ctut:lesson", now: !!now }); return t; }
+function _ctLHint(k, f) { const L = _ct.lesson; if (!L)
+    return; L.hint = k ? _ctLFill(_ctLX().hints[k], f) : ""; }
+function circuitTutorialLessonBegin(robotId) {
+    const M = _ctMatch(_ct.beat);
+    if (!M || M.robot !== robotId) {
+        _ct.lesson = null;
+        return null;
+    }
+    _ct.lesson = { match: _ct.beat, robot: robotId, step: null, round: 0, i: -1, frozen: null, lent: null, big: null, coach: null, coached: [], coachedF: [], done: [], beeps: [], released: false, hint: "", want: null, attached: false };
+    _ctBeep("start");
+    return _ct.lesson;
+}
+function circuitTutorialLessonEnd() {
+    const L = _ct.lesson;
+    if (!L)
+        return;
+    _ct.lesson = null;
+    if (typeof dialogueDismiss === "function") {
+        dialogueDismiss("ctut:lesson");
+        dialogueDismiss("ctut:freeze");
+    }
+    if (L.lent && !L.lent.back)
+        _ctLTakeBack(L, true);
+}
+function _ctLNext(L) {
+    if (L.match === "carrier") {
+        const order = ["move", "attack", "energy", "free"];
+        const k = order.indexOf(L.step);
+        if (L.step && L.step !== "free" && L.done.indexOf(L.step) < 0)
+            return L.step;
+        return order[Math.min(order.length - 1, k + 1)];
+    }
+    if (L.step === "finish")
+        return "finish";
+    if (L.step === "instinct")
+        return "finish";
+    if (L.step === "counter")
+        return L.done.indexOf("instinct") >= 0 ? "finish" : "instinct";
+    if (!L.step)
+        return "plan";
+    if (L.big && L.big.round < L.round || L.round >= _ctLX().counterBy)
+        return "counter";
+    return "wait";
+}
+function _ctLDone(k) { const L = _ct.lesson; if (L && L.done.indexOf(k) < 0)
+    L.done.push(k); }
+function circuitTutorialLessonRound() {
+    const L = _ct.lesson;
+    if (!L || typeof _cb === "undefined")
+        return;
+    L.round = _cb.round;
+    L.attached = false;
+    L.want = null;
+    _ctLRoundEnd(L, false);
+    const step = _ctLNext(L);
+    L.step = step;
+    const LX = _ctLX();
+    if (L.match === "carrier") {
+        if (step === "free") {
+            if (!L.released) {
+                L.released = true;
+                _ctLSay("free");
+            }
+            _ctLHint("");
+        }
+        else {
+            if (L.saidAt !== step) {
+                L.saidAt = step;
+                _ctLSay(step);
+            }
+            _ctLHint(step);
+            L.want = step === "move" ? "walk" : step === "attack" ? "basic" : "attach";
+            if (!_ctLCan(L.want)) {
+                _ctLDone(step);
+                L.want = null;
+                _ctLHint("");
+            }
+        }
+    }
+    else {
+        if (step === "plan") {
+            _ctLSay("plan");
+            _ctLHint("plan");
+            _ctLDone("plan");
+        }
+        else if (step === "wait")
+            _ctLHint("wait");
+        else if (step === "counter")
+            _ctLLend(L);
+        else if (step === "instinct") {
+            _ctLDone("instinct");
+            L.step = "finish";
+            _ctLFinish(L);
+        }
+        else if (step === "finish") {
+            if (!L.released)
+                _ctLFinish(L);
+            else
+                _ctLHint("finish");
+        }
+    }
+    if (L.coach)
+        _ctLCoach(L);
+}
+function _ctLFinish(L) { L.released = true; _ctLSay("finish"); _ctLHint("finish"); }
+function _ctLCan(want) {
+    const sq = _ctLSquad();
+    if (!sq.length)
+        return false;
+    if (want === "attach")
+        return typeof cardBattleEnergyHand === "function" && cardBattleEnergyHand().length > 0;
+    return sq.some(f => typeof cardBattleCards === "function" && cardBattleCards(f).some(c => c.kind === want && c.ready));
+}
+function _ctLLend(L) {
+    const sq = _ctLSquad(), f = (L.big && L.big.prey && sq.indexOf(L.big.prey) >= 0 && L.big.prey) || sq.slice().sort((p, q) => p.health / p.maxHealth - q.health / q.maxHealth)[0] || null;
+    L.lent = { f, round: L.round, given: false, back: false };
+    L.frozen = "counter";
+    _ctBeep("freeze");
+    L.hint = "FROZEN · TAP " + _ctLX().buttons.counter.label;
+    if (typeof dialogueDismiss === "function")
+        dialogueDismiss("ctut:lesson");
+    const B = _ctLX().buttons.counter;
+    if (typeof dialogueSay === "function")
+        dialogueSay("crystal", _ctLFill(_ctLX().lines.counter, f), { key: "ctut:freeze:counter", group: "ctut:freeze", hold: true, now: true, choices: [{ label: B.label, sub: B.sub, col: CIRCUIT_TUTORIAL.col, fn: () => circuitTutorialLessonTake() }] });
+}
+function circuitTutorialLessonTake() {
+    const L = _ct.lesson;
+    if (!L || !L.frozen)
+        return false;
+    const was = L.frozen;
+    L.frozen = null;
+    if (typeof dialogueDismiss === "function")
+        dialogueDismiss("ctut:freeze");
+    if (was === "counter" && L.lent && !L.lent.given && typeof _cb !== "undefined" && _cb.tc) {
+        _cb.tc.hand.push("counter");
+        L.lent.given = true;
+        _ctLHint("counter", L.lent.f);
+        L.want = "counter";
+        _ctLDone("counter");
+        if (typeof _cbRefresh === "function")
+            _cbRefresh();
+    }
+    if (was === "coach") {
+        const f = L.coach;
+        L.coach = null;
+        _ctLHint("coach", f);
+        L.coachF = f;
+        if (L.want && L.want !== "counter" && _ctLX().lines[L.step])
+            _ctLSay(L.step);
+    }
+    return true;
+}
+function circuitTutorialLentFree(id) { const L = _ct.lesson; return !!L && id === "counter" && !!L.lent && L.lent.given && !L.lent.back && !L.lent.played; }
+function _ctLTakeBack(L, quiet) {
+    const T = typeof _cb !== "undefined" ? _cb.tc : null;
+    L.lent.back = true;
+    if (!T || !L.lent.given)
+        return;
+    for (const pile of [T.used, T.hand, T.pool]) {
+        const i = pile.lastIndexOf("counter");
+        if (i >= 0) {
+            pile.splice(i, 1);
+            break;
+        }
+    }
+    if (!quiet) {
+        _ctLSay("counterBack");
+        if (typeof floatingTexts !== "undefined" && typeof player !== "undefined" && player)
+            floatingTexts.push({ world: true, x: player.x, y: player.y, text: "COUNTER RETURNED ;)", color: CIRCUIT_TUTORIAL.col, size: 12, life: 100, vy: -0.03 });
+    }
+}
+function circuitTutorialLessonRoundEnd() { const L = _ct.lesson; if (L)
+    _ctLRoundEnd(L, true); }
+function _ctLRoundEnd(L, atEnd) {
+    if (typeof _cb === "undefined")
+        return;
+    const back = !!L.lent && L.lent.given && !L.lent.back && (atEnd ? L.lent.round <= _cb.round : L.lent.round < _cb.round);
+    if (back)
+        _ctLTakeBack(L, false);
+    if (!atEnd || L.match !== "next" || typeof instinctOn !== "function" || !instinctOn() || !_cb.inst || L.done.indexOf("instinct") >= 0)
+        return;
+    const I = _cb.inst;
+    if (back && !(I.pending > 0) && I.level < INSTINCT.top)
+        instinctTick(Math.max(0.5, INSTINCT.perLevel - I.ticks));
+    if (I.pending > 0) {
+        _ctLDone("instinct");
+        if (back)
+            L.step = "instinct";
+        _ctLSay("instinct", null, true);
+        _ctLHint("instinct");
+    }
+}
+function circuitTutorialLessonGate(f, kind, id) {
+    const L = _ct.lesson;
+    if (!L)
+        return null;
+    if (L.frozen)
+        return _ctLX().refuse + "TAP " + (L.frozen === "counter" ? _ctLX().buttons.counter.label : _ctLX().buttons.coach.label);
+    if (kind === "attach")
+        return null;
+    if (kind === "block" && L.coachF === f)
+        return null;
+    const W = L.want;
+    if (!W || W === "attach" && L.attached)
+        return null;
+    if (W === "counter") {
+        if (!L.lent || f !== L.lent.f || L.lent.played)
+            return null;
+        if (kind === "chance" && id === "counter")
+            return null;
+        const c = typeof cardBattleCards === "function" ? cardBattleCards(f).find(q => q.kind === "chance" && q.id === "counter") : null;
+        return c && c.ready ? _ctLX().refuse + L.hint : null;
+    }
+    if (W === "attach")
+        return _ctLX().refuse + L.hint;
+    if (kind === W)
+        return null;
+    const c = typeof cardBattleCards === "function" ? cardBattleCards(f).find(q => q.kind === W) : null;
+    if (!c || !c.ready)
+        return null;
+    return _ctLX().refuse + L.hint;
+}
+function circuitTutorialLessonOrdered(f, kind, id) {
+    const L = _ct.lesson;
+    if (!L)
+        return;
+    if (L.want === "walk" && kind === "walk") {
+        _ctLDone("move");
+        L.want = null;
+        _ctLHint("");
+    }
+    else if (L.want === "basic" && kind === "basic") {
+        _ctLDone("attack");
+        L.want = null;
+        _ctLHint("");
+    }
+    else if (L.want === "counter" && kind === "chance" && id === "counter" && L.lent) {
+        L.lent.played = true;
+        L.want = null;
+        _ctLHint("");
+    }
+    else if (kind === "block" && L.coachF === f) {
+        L.coachF = null;
+        _ctLHint(L.want === "counter" && L.lent ? "counter" : L.step && _ctLX().hints[L.step] && L.want ? L.step : "", L.lent && L.lent.f);
+    }
+}
+function circuitTutorialLessonAttached(el, f) {
+    const L = _ct.lesson;
+    if (!L || L.want !== "attach" || L.attached)
+        return;
+    L.attached = true;
+    _ctLDone("energy");
+    L.want = null;
+    _ctLSay("energyThen", f, true);
+    _ctLHint("energyThen", f);
+}
+function circuitTutorialLessonFrozen() { return !!(_ct.lesson && _ct.lesson.frozen); }
+function circuitTutorialSpare(t, dmg) {
+    const L = _ct.lesson;
+    if (!L || !t || !(dmg > 0) || typeof _cb === "undefined" || _cb.phase !== "on" || !(t.health > 0) || dmg < t.health)
+        return dmg;
+    if (t.isFollower && t.team === "green" && _cb.squad && _cb.squad.indexOf(t) >= 0) {
+        if (!L.coach && L.coachedF.indexOf(t) < 0)
+            L.coach = t;
+        return Math.max(0, t.health - 1);
+    }
+    if (t.isRival && !L.released && _cb.foes.indexOf(t) >= 0 && !_cb.foes.some(a => a !== t && !a.dead && a.health > 0))
+        return Math.max(0, t.health - 1);
+    return dmg;
+}
+function _ctLCoach(L) {
+    const f = L.coach;
+    if (!f || f.dead || L.frozen)
+        return;
+    L.coached.push(L.round);
+    L.coachedF.push(f);
+    L.frozen = "coach";
+    _ctBeep("coach");
+    L.hint = "FROZEN · TAP " + _ctLX().buttons.coach.label;
+    if (typeof dialogueDismiss === "function")
+        dialogueDismiss("ctut:lesson");
+    const B = _ctLX().buttons.coach;
+    if (typeof dialogueSay === "function")
+        dialogueSay("crystal", _ctLFill(_ctLX().lines.coach, f), { key: "ctut:freeze:coach:" + L.round, group: "ctut:freeze", hold: true, now: true, choices: [{ label: B.label, sub: B.sub, col: CIRCUIT_TUTORIAL.col, fn: () => circuitTutorialLessonTake() }] });
+}
+function circuitTutorialRobotScript(R) {
+    const L = _ct.lesson;
+    if (!L || !R || R.id !== L.robot)
+        return null;
+    if (L.match === "carrier")
+        return { calm: !L.released };
+    return { stack: !L.big ? _ctLX().bigCard : null };
+}
+function circuitTutorialRobotBig(a, prey) {
+    const L = _ct.lesson;
+    if (!L || L.match !== "next" || L.big || typeof _cb === "undefined")
+        return;
+    L.big = { round: _cb.round, prey: prey || null, by: a || null };
+    _ctBeep("big");
+}
+function circuitTutorialRobotBeep(k) { if (_ct.lesson)
+    _ctBeep(k); }
 ;
 /* js/propatlas.js */
 const PROP_ATLAS = { "bridge": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [411, 156], "cells": { "mid": { "x": 0, "y": 0, "w": 137, "h": 138, "ax": 69, "ay": 242, "marks": { "deck": [69, 72] }, "edge": false }, "tank": { "x": 137, "y": 0, "w": 137, "h": 156, "ax": 69, "ay": 260, "marks": { "deck": [69, 90] }, "edge": false }, "deck": { "x": 274, "y": 0, "w": 137, "h": 138, "ax": 69, "ay": 242, "marks": { "deck": [69, 72] }, "edge": false } } }, "cargo": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [1432, 996], "cells": { "crate.s0": { "x": 0, "y": 0, "w": 108, "h": 93, "ax": 54, "ay": 66, "marks": {}, "edge": false }, "crate.s1": { "x": 108, "y": 0, "w": 108, "h": 97, "ax": 54, "ay": 70, "marks": {}, "edge": false }, "crate.s2": { "x": 216, "y": 0, "w": 108, "h": 89, "ax": 54, "ay": 62, "marks": {}, "edge": false }, "crate.s3": { "x": 324, "y": 0, "w": 108, "h": 99, "ax": 54, "ay": 72, "marks": {}, "edge": false }, "crate_stack.s0": { "x": 432, "y": 0, "w": 120, "h": 120, "ax": 60, "ay": 90, "marks": {}, "edge": false }, "crate_stack.s1": { "x": 552, "y": 0, "w": 120, "h": 113, "ax": 60, "ay": 83, "marks": {}, "edge": false }, "barrel.s0": { "x": 672, "y": 0, "w": 68, "h": 73, "ax": 34, "ay": 57, "marks": {}, "edge": false }, "barrel.s1": { "x": 740, "y": 0, "w": 68, "h": 73, "ax": 34, "ay": 57, "marks": {}, "edge": false }, "barrel.s2": { "x": 808, "y": 0, "w": 68, "h": 73, "ax": 34, "ay": 57, "marks": {}, "edge": false }, "barrel.s3": { "x": 876, "y": 0, "w": 68, "h": 73, "ax": 34, "ay": 57, "marks": {}, "edge": false }, "floodlight": { "x": 944, "y": 0, "w": 110, "h": 186, "ax": 55, "ay": 157, "marks": {}, "edge": false }, "barrier": { "x": 1054, "y": 0, "w": 154, "h": 114, "ax": 77, "ay": 73, "marks": {}, "edge": false }, "barrier.1x2": { "x": 1208, "y": 0, "w": 154, "h": 114, "ax": 77, "ay": 73, "marks": {}, "edge": false }, "case": { "x": 1362, "y": 0, "w": 70, "h": 62, "ax": 35, "ay": 44, "marks": {}, "edge": false }, "case.s1": { "x": 0, "y": 186, "w": 70, "h": 62, "ax": 35, "ay": 44, "marks": {}, "edge": false }, "pallet_rack.1x3.s0": { "x": 70, "y": 186, "w": 238, "h": 230, "ax": 119, "ay": 169, "marks": {}, "edge": false }, "pallet_rack.1x3.s1": { "x": 308, "y": 186, "w": 238, "h": 230, "ax": 119, "ay": 169, "marks": {}, "edge": false }, "pallet_rack.1x4.s0": { "x": 546, "y": 186, "w": 298, "h": 260, "ax": 149, "ay": 184, "marks": {}, "edge": false }, "pallet_rack.1x4.s1": { "x": 844, "y": 186, "w": 298, "h": 260, "ax": 149, "ay": 184, "marks": {}, "edge": false }, "pallet_rack.1x5.s0": { "x": 0, "y": 446, "w": 358, "h": 290, "ax": 179, "ay": 199, "marks": {}, "edge": false }, "pallet_rack.1x5.s1": { "x": 358, "y": 446, "w": 358, "h": 290, "ax": 179, "ay": 199, "marks": {}, "edge": false }, "pallet_rack.3x1.s0": { "x": 716, "y": 446, "w": 238, "h": 230, "ax": 119, "ay": 169, "marks": {}, "edge": false }, "pallet_rack.3x1.s1": { "x": 954, "y": 446, "w": 238, "h": 230, "ax": 119, "ay": 169, "marks": {}, "edge": false }, "pallet_rack.4x1.s0": { "x": 0, "y": 736, "w": 298, "h": 260, "ax": 149, "ay": 184, "marks": {}, "edge": false }, "pallet_rack.4x1.s1": { "x": 298, "y": 736, "w": 298, "h": 260, "ax": 149, "ay": 184, "marks": {}, "edge": false } } }, "chest": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [240, 81], "cells": { "chest": { "x": 0, "y": 0, "w": 80, "h": 57, "ax": 40, "ay": 38, "marks": { "lamp": [40, 38.3] }, "edge": false }, "chest.open": { "x": 80, "y": 0, "w": 80, "h": 81, "ax": 40, "ay": 62, "marks": { "lamp": [40, 62.3] }, "edge": false }, "chest.empty": { "x": 160, "y": 0, "w": 80, "h": 62, "ax": 40, "ay": 43, "marks": { "lamp": [40, 43.3] }, "edge": false } } }, "cold": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [1497, 484], "cells": { "freezer_bank.10x3": { "x": 0, "y": 0, "w": 769, "h": 484, "ax": 379, "ay": 296, "marks": {}, "edge": false }, "toppled_rack.s0": { "x": 769, "y": 0, "w": 364, "h": 180, "ax": 182, "ay": 102, "marks": {}, "edge": false }, "toppled_rack.s1": { "x": 1133, "y": 0, "w": 364, "h": 173, "ax": 182, "ay": 102, "marks": {}, "edge": false } } }, "crystalpad": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [662, 633], "cells": { "pad": { "x": 0, "y": 0, "w": 402, "h": 156, "ax": 201, "ay": 90, "marks": { "well": [201, 67], "tip": [201, 14] }, "edge": false }, "rig": { "x": 402, "y": 0, "w": 260, "h": 633, "ax": 130, "ay": 672, "marks": { "core": [130, 417] }, "edge": false } } }, "crystaltank": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [200, 198], "cells": { "back": { "x": 0, "y": 0, "w": 100, "h": 198, "ax": 50, "ay": 198, "marks": { "top": [50, 6], "mid": [50, 89] }, "edge": false }, "front": { "x": 100, "y": 0, "w": 100, "h": 178, "ax": 50, "ay": 198, "marks": { "top": [50, 6], "mid": [50, 89] }, "edge": false } } }, "giftshop": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [2638, 902], "cells": { "display_shelf.1x1": { "x": 0, "y": 0, "w": 121, "h": 148, "ax": 61, "ay": 118, "marks": {}, "edge": false }, "display_shelf.2x1": { "x": 121, "y": 0, "w": 181, "h": 178, "ax": 91, "ay": 133, "marks": {}, "edge": false }, "display_shelf.3x1": { "x": 302, "y": 0, "w": 241, "h": 208, "ax": 121, "ay": 148, "marks": {}, "edge": false }, "display_shelf.4x1": { "x": 543, "y": 0, "w": 301, "h": 238, "ax": 151, "ay": 163, "marks": {}, "edge": false }, "display_shelf.5x1": { "x": 844, "y": 0, "w": 361, "h": 268, "ax": 181, "ay": 178, "marks": {}, "edge": false }, "display_shelf.6x1": { "x": 1205, "y": 0, "w": 421, "h": 298, "ax": 211, "ay": 193, "marks": {}, "edge": false }, "display_shelf.7x1": { "x": 1626, "y": 0, "w": 481, "h": 328, "ax": 241, "ay": 208, "marks": {}, "edge": false }, "display_shelf.8x1": { "x": 0, "y": 328, "w": 541, "h": 358, "ax": 271, "ay": 223, "marks": {}, "edge": false }, "display_shelf.9x1": { "x": 541, "y": 328, "w": 601, "h": 388, "ax": 301, "ay": 238, "marks": {}, "edge": false }, "display_shelf.10x1": { "x": 1142, "y": 328, "w": 661, "h": 418, "ax": 331, "ay": 253, "marks": {}, "edge": false }, "display_gondola.4x1": { "x": 1803, "y": 328, "w": 298, "h": 207, "ax": 149, "ay": 132, "marks": {}, "edge": false }, "display_gondola.3x1": { "x": 2101, "y": 328, "w": 238, "h": 177, "ax": 119, "ay": 117, "marks": {}, "edge": false }, "pay_kiosk.2x1": { "x": 2339, "y": 328, "w": 175, "h": 149, "ax": 86, "ay": 107, "marks": {}, "edge": false }, "feature_display": { "x": 2514, "y": 328, "w": 124, "h": 130, "ax": 62, "ay": 98, "marks": {}, "edge": false }, "box_sealed": { "x": 0, "y": 746, "w": 80, "h": 71, "ax": 39, "ay": 47, "marks": {}, "edge": false }, "box_counter": { "x": 80, "y": 746, "w": 54, "h": 120, "ax": 27, "ay": 105, "marks": {}, "edge": false }, "box_case": { "x": 134, "y": 746, "w": 72, "h": 71, "ax": 36, "ay": 52, "marks": {}, "edge": false }, "cutout": { "x": 206, "y": 746, "w": 49, "h": 93, "ax": 23, "ay": 90, "marks": {}, "edge": false }, "stocker": { "x": 255, "y": 746, "w": 52, "h": 108, "ax": 28, "ay": 95, "marks": {}, "edge": false }, "display_corner.r60": { "x": 307, "y": 746, "w": 136, "h": 156, "ax": 5, "ay": 90, "marks": {}, "edge": false }, "display_corner.r90": { "x": 443, "y": 746, "w": 85, "h": 131, "ax": 5, "ay": 90, "marks": {}, "edge": false }, "display_corner.r120": { "x": 528, "y": 746, "w": 82, "h": 129, "ax": 16, "ay": 95, "marks": {}, "edge": false }, "display_corner.r150": { "x": 610, "y": 746, "w": 74, "h": 126, "ax": 15, "ay": 95, "marks": {}, "edge": false } } }, "hazard": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [128, 87], "cells": { "hazard_explosive": { "x": 0, "y": 0, "w": 64, "h": 87, "ax": 32, "ay": 72, "marks": { "lamp": [32, 5.5], "glass": [32, 48] }, "edge": false }, "hazard_corrosive": { "x": 64, "y": 0, "w": 64, "h": 87, "ax": 32, "ay": 72, "marks": { "lamp": [32, 5.5], "glass": [32, 48] }, "edge": false } } }, "healbay": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [266, 248], "cells": { "healbay": { "x": 0, "y": 0, "w": 266, "h": 248, "ax": 133, "ay": 181, "marks": { "lamp": [133, 65] }, "edge": false } } }, "hexcargo": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [590, 220], "cells": { "hexcrate.s0": { "x": 0, "y": 0, "w": 92, "h": 84, "ax": 46, "ay": 61, "marks": {}, "edge": false }, "hexcrate.s1": { "x": 92, "y": 0, "w": 92, "h": 88, "ax": 46, "ay": 65, "marks": {}, "edge": false }, "hexcrate.s2": { "x": 184, "y": 0, "w": 92, "h": 80, "ax": 46, "ay": 57, "marks": {}, "edge": false }, "hexcrate.s3": { "x": 276, "y": 0, "w": 92, "h": 90, "ax": 46, "ay": 67, "marks": {}, "edge": false }, "hexbarrel.s0": { "x": 368, "y": 0, "w": 74, "h": 79, "ax": 37, "ay": 60, "marks": {}, "edge": false }, "hexbarrel.s1": { "x": 442, "y": 0, "w": 74, "h": 79, "ax": 37, "ay": 60, "marks": {}, "edge": false }, "hexbarrel.s2": { "x": 516, "y": 0, "w": 74, "h": 79, "ax": 37, "ay": 60, "marks": {}, "edge": false }, "hexbarrel.s3": { "x": 0, "y": 90, "w": 74, "h": 79, "ax": 37, "ay": 60, "marks": {}, "edge": false }, "hexcrate_stack.s0": { "x": 74, "y": 90, "w": 94, "h": 110, "ax": 47, "ay": 86, "marks": {}, "edge": false }, "hexcrate_stack.s1": { "x": 168, "y": 90, "w": 94, "h": 106, "ax": 47, "ay": 82, "marks": {}, "edge": false }, "hexbarrier": { "x": 262, "y": 90, "w": 156, "h": 130, "ax": 78, "ay": 90, "marks": {}, "edge": false }, "hexbarrier.1x2": { "x": 418, "y": 90, "w": 156, "h": 130, "ax": 78, "ay": 90, "marks": {}, "edge": false } } }, "hexequip": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [3340, 1407], "cells": { "hexrack": { "x": 0, "y": 0, "w": 92, "h": 125, "ax": 46, "ay": 101, "marks": {}, "edge": false }, "hexpallet": { "x": 92, "y": 0, "w": 92, "h": 128, "ax": 46, "ay": 104, "marks": {}, "edge": false }, "hextable": { "x": 184, "y": 0, "w": 80, "h": 44, "ax": 40, "ay": 32, "marks": {}, "edge": false }, "hexcoffee": { "x": 264, "y": 0, "w": 92, "h": 97, "ax": 46, "ay": 74, "marks": {}, "edge": false }, "hexrail": { "x": 356, "y": 0, "w": 74, "h": 66, "ax": 37, "ay": 47, "marks": {}, "edge": false }, "hexhatch": { "x": 430, "y": 0, "w": 88, "h": 89, "ax": 44, "ay": 66, "marks": {}, "edge": false }, "hexfountain": { "x": 518, "y": 0, "w": 97, "h": 180, "ax": 45, "ay": 157, "marks": {}, "edge": false }, "grandstair": { "x": 615, "y": 0, "w": 1071, "h": 715, "ax": 650, "ay": 479, "marks": {}, "edge": false }, "hexsofa.2x1": { "x": 1686, "y": 0, "w": 168, "h": 115, "ax": 86, "ay": 72, "marks": {}, "edge": false }, "hexbench.2x1": { "x": 1854, "y": 0, "w": 152, "h": 83, "ax": 76, "ay": 52, "marks": {}, "edge": false }, "hexstairs": { "x": 2006, "y": 0, "w": 206, "h": 175, "ax": 104, "ay": 122, "marks": {}, "edge": false }, "hexsofaart.s0": { "x": 2212, "y": 0, "w": 168, "h": 195, "ax": 86, "ay": 152, "marks": {}, "edge": false }, "hexsofaart.s1": { "x": 2380, "y": 0, "w": 168, "h": 195, "ax": 86, "ay": 152, "marks": {}, "edge": false }, "hexsofaart.s2": { "x": 2548, "y": 0, "w": 168, "h": 195, "ax": 86, "ay": 152, "marks": {}, "edge": false }, "cascadewall.10x1": { "x": 2716, "y": 0, "w": 624, "h": 422, "ax": 306, "ay": 274, "marks": {}, "edge": false }, "cascadewall.19x1": { "x": 0, "y": 715, "w": 1164, "h": 692, "ax": 576, "ay": 409, "marks": {}, "edge": false }, "hexcool120r3": { "x": 1164, "y": 715, "w": 99, "h": 110, "ax": 50, "ay": 84, "marks": {}, "edge": false }, "hexcool120r7": { "x": 1263, "y": 715, "w": 134, "h": 100, "ax": 67, "ay": 79, "marks": {}, "edge": false } } }, "holdtank": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [174, 278], "cells": { "holding_tank": { "x": 0, "y": 0, "w": 174, "h": 278, "ax": 88, "ay": 234, "marks": { "top": [88, 40], "mid": [88, 138.4] }, "edge": false } } }, "itemicons": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [1505, 831], "cells": { "ammo_pack": { "x": 0, "y": 0, "w": 280, "h": 231, "ax": 135.4, "ay": 164.8, "marks": {}, "edge": false }, "repair_kit": { "x": 280, "y": 0, "w": 286, "h": 227, "ax": 143, "ay": 154.8, "marks": {}, "edge": false }, "flare": { "x": 566, "y": 0, "w": 303, "h": 235, "ax": 156.8, "ay": 174.7, "marks": {}, "edge": false }, "power_cell": { "x": 869, "y": 0, "w": 164, "h": 260, "ax": 82, "ay": 218.1, "marks": {}, "edge": false }, "mutagen_sample": { "x": 1033, "y": 0, "w": 192, "h": 262, "ax": 96, "ay": 213.3, "marks": {}, "edge": false }, "power_module": { "x": 1225, "y": 0, "w": 255, "h": 234, "ax": 124.7, "ay": 169.7, "marks": {}, "edge": false }, "mech_leg": { "x": 0, "y": 262, "w": 255, "h": 121, "ax": 113.6, "ay": 70.2, "marks": {}, "edge": false }, "mech_core": { "x": 255, "y": 262, "w": 314, "h": 203, "ax": 157, "ay": 124, "marks": {}, "edge": false }, "scrap_metal": { "x": 569, "y": 262, "w": 270, "h": 163, "ax": 134.4, "ay": 95.4, "marks": {}, "edge": false }, "fuel_cell": { "x": 839, "y": 262, "w": 210, "h": 261, "ax": 105, "ay": 207.5, "marks": {}, "edge": false }, "healing_serum": { "x": 1049, "y": 262, "w": 202, "h": 270, "ax": 101, "ay": 218.6, "marks": {}, "edge": false }, "rock": { "x": 0, "y": 532, "w": 385, "h": 265, "ax": 200.9, "ay": 173.7, "marks": {}, "edge": false }, "toxic_sample": { "x": 385, "y": 532, "w": 193, "h": 283, "ax": 98, "ay": 235.1, "marks": {}, "edge": false }, "sewer_sample": { "x": 578, "y": 532, "w": 193, "h": 283, "ax": 98, "ay": 235.1, "marks": {}, "edge": false }, "purification_module": { "x": 771, "y": 532, "w": 206, "h": 265, "ax": 106.1, "ay": 212.4, "marks": {}, "edge": false }, "sleeping_potion": { "x": 977, "y": 532, "w": 230, "h": 299, "ax": 115, "ay": 240.6, "marks": {}, "edge": false }, "sleeping_potion_copy": { "x": 1207, "y": 532, "w": 230, "h": 299, "ax": 115, "ay": 240.6, "marks": {}, "edge": false } } }, "lab": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [2362, 612], "cells": { "lab_bench.8x2.s0": { "x": 0, "y": 0, "w": 604, "h": 350, "ax": 302, "ay": 202, "marks": {}, "edge": false }, "lab_bench.8x2.s1": { "x": 604, "y": 0, "w": 604, "h": 351, "ax": 302, "ay": 203, "marks": {}, "edge": false }, "fume_hood": { "x": 1208, "y": 0, "w": 294, "h": 235, "ax": 147, "ay": 163, "marks": {}, "edge": false }, "test_chamber.r85": { "x": 1502, "y": 0, "w": 148, "h": 186, "ax": 74, "ay": 127, "marks": { "top": [74, 33] }, "edge": false }, "test_chamber.r75": { "x": 1650, "y": 0, "w": 132, "h": 177, "ax": 66, "ay": 123, "marks": { "top": [66, 29] }, "edge": false }, "cart.1x1": { "x": 1782, "y": 0, "w": 111, "h": 105, "ax": 60, "ay": 77, "marks": {}, "edge": false }, "cart.2x1": { "x": 1893, "y": 0, "w": 171, "h": 135, "ax": 90, "ay": 92, "marks": {}, "edge": false }, "generator.1x2": { "x": 2064, "y": 0, "w": 174, "h": 165, "ax": 86, "ay": 121, "marks": {}, "edge": false }, "generator.1x1": { "x": 2238, "y": 0, "w": 124, "h": 149, "ax": 69, "ay": 119, "marks": {}, "edge": false }, "toolbox": { "x": 0, "y": 351, "w": 94, "h": 96, "ax": 47, "ay": 75, "marks": {}, "edge": false }, "speaker": { "x": 94, "y": 351, "w": 85, "h": 169, "ax": 42, "ay": 146, "marks": {}, "edge": false }, "spool": { "x": 179, "y": 351, "w": 109, "h": 111, "ax": 61, "ay": 80, "marks": {}, "edge": false }, "lab_bench.5x2": { "x": 288, "y": 351, "w": 424, "h": 261, "ax": 212, "ay": 158, "marks": {}, "edge": false } } }, "lounge": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [1359, 339], "cells": { "couch.3x1.s0": { "x": 0, "y": 0, "w": 238, "h": 153, "ax": 119, "ay": 98, "marks": {}, "edge": false }, "couch.3x1.s1": { "x": 238, "y": 0, "w": 238, "h": 153, "ax": 119, "ay": 98, "marks": {}, "edge": false }, "couch.1x3.s0": { "x": 476, "y": 0, "w": 238, "h": 153, "ax": 119, "ay": 98, "marks": {}, "edge": false }, "couch.1x3.s1": { "x": 714, "y": 0, "w": 238, "h": 153, "ax": 119, "ay": 98, "marks": {}, "edge": false }, "table": { "x": 952, "y": 0, "w": 172, "h": 105, "ax": 86, "ay": 65, "marks": {}, "edge": false }, "beanbag.s0": { "x": 1124, "y": 0, "w": 79, "h": 59, "ax": 40, "ay": 47, "marks": {}, "edge": false }, "beanbag.s1": { "x": 1203, "y": 0, "w": 77, "h": 59, "ax": 41, "ay": 47, "marks": {}, "edge": false }, "beanbag.s2": { "x": 1280, "y": 0, "w": 79, "h": 59, "ax": 40, "ay": 47, "marks": {}, "edge": false }, "beanbag.s3": { "x": 0, "y": 153, "w": 78, "h": 59, "ax": 37, "ay": 47, "marks": {}, "edge": false }, "pingpong": { "x": 78, "y": 153, "w": 346, "h": 186, "ax": 173, "ay": 113, "marks": {}, "edge": false }, "vending.1x1.s0": { "x": 424, "y": 153, "w": 109, "h": 124, "ax": 57, "ay": 101, "marks": {}, "edge": false }, "vending.1x1.s1": { "x": 533, "y": 153, "w": 109, "h": 124, "ax": 57, "ay": 101, "marks": {}, "edge": false }, "vending.1x1.s2": { "x": 642, "y": 153, "w": 109, "h": 124, "ax": 57, "ay": 101, "marks": {}, "edge": false }, "vending.2x1": { "x": 751, "y": 153, "w": 171, "h": 155, "ax": 88, "ay": 116, "marks": {}, "edge": false }, "cooler": { "x": 922, "y": 153, "w": 71, "h": 94, "ax": 38, "ay": 77, "marks": {}, "edge": false }, "bin.s0": { "x": 993, "y": 153, "w": 77, "h": 76, "ax": 40, "ay": 57, "marks": {}, "edge": false }, "bin.s1": { "x": 1070, "y": 153, "w": 77, "h": 76, "ax": 40, "ay": 57, "marks": {}, "edge": false }, "chair": { "x": 1147, "y": 153, "w": 69, "h": 75, "ax": 35, "ay": 60, "marks": {}, "edge": false } } }, "office": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [3839, 817], "cells": { "reception_desk": { "x": 0, "y": 0, "w": 996, "h": 547, "ax": 493, "ay": 296, "marks": {}, "edge": false }, "computer_desk.5x1.s0": { "x": 996, "y": 0, "w": 356, "h": 210, "ax": 178, "ay": 121, "marks": {}, "edge": false }, "computer_desk.5x1.s1": { "x": 1352, "y": 0, "w": 356, "h": 210, "ax": 178, "ay": 121, "marks": {}, "edge": false }, "computer_desk.6x1": { "x": 1708, "y": 0, "w": 416, "h": 240, "ax": 208, "ay": 136, "marks": {}, "edge": false }, "computer_desk.4x1": { "x": 2124, "y": 0, "w": 296, "h": 180, "ax": 148, "ay": 106, "marks": {}, "edge": false }, "computer_desk.1x2": { "x": 2420, "y": 0, "w": 175, "h": 150, "ax": 87, "ay": 106, "marks": {}, "edge": false }, "desk": { "x": 2595, "y": 0, "w": 236, "h": 195, "ax": 118, "ay": 138, "marks": {}, "edge": false }, "console.1x3": { "x": 2831, "y": 0, "w": 237, "h": 235, "ax": 118, "ay": 175, "marks": {}, "edge": false }, "console.3x1.s0": { "x": 3068, "y": 0, "w": 237, "h": 177, "ax": 119, "ay": 117, "marks": {}, "edge": false }, "console.3x1.s1": { "x": 3305, "y": 0, "w": 237, "h": 177, "ax": 119, "ay": 117, "marks": {}, "edge": false }, "console.4x1": { "x": 3542, "y": 0, "w": 297, "h": 206, "ax": 149, "ay": 131, "marks": {}, "edge": false }, "server_rack.1x5": { "x": 0, "y": 547, "w": 362, "h": 270, "ax": 181, "ay": 178, "marks": {}, "edge": false }, "server_rack.2x3": { "x": 362, "y": 547, "w": 269, "h": 262, "ax": 118, "ay": 185, "marks": {}, "edge": false } } }, "pickups": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [185, 103], "cells": { "ammo_pack": { "x": 0, "y": 0, "w": 34, "h": 29, "ax": 17, "ay": 21, "marks": {}, "edge": false }, "repair_kit": { "x": 34, "y": 0, "w": 32, "h": 28, "ax": 16, "ay": 19, "marks": {}, "edge": false }, "flare": { "x": 66, "y": 0, "w": 38, "h": 32, "ax": 19, "ay": 25, "marks": {}, "edge": false }, "power_cell": { "x": 104, "y": 0, "w": 20, "h": 34, "ax": 10, "ay": 28, "marks": {}, "edge": false }, "mutagen_sample": { "x": 124, "y": 0, "w": 24, "h": 33, "ax": 12, "ay": 26, "marks": {}, "edge": false }, "power_module": { "x": 148, "y": 0, "w": 37, "h": 33, "ax": 18, "ay": 24, "marks": {}, "edge": false }, "mech_leg": { "x": 0, "y": 34, "w": 49, "h": 17, "ax": 22, "ay": 12, "marks": {}, "edge": false }, "mech_core": { "x": 49, "y": 34, "w": 34, "h": 25, "ax": 17, "ay": 16, "marks": {}, "edge": false }, "scrap_metal": { "x": 83, "y": 34, "w": 47, "h": 30, "ax": 25, "ay": 18, "marks": {}, "edge": false }, "fuel_cell": { "x": 130, "y": 34, "w": 26, "h": 33, "ax": 13, "ay": 26, "marks": {}, "edge": false }, "healing_serum": { "x": 156, "y": 34, "w": 20, "h": 33, "ax": 10, "ay": 27, "marks": {}, "edge": false }, "rock": { "x": 40, "y": 67, "w": 23, "h": 19, "ax": 12, "ay": 15, "marks": {}, "edge": false }, "toxic_sample": { "x": 63, "y": 67, "w": 16, "h": 30, "ax": 8, "ay": 26, "marks": {}, "edge": false }, "sewer_sample": { "x": 79, "y": 67, "w": 16, "h": 30, "ax": 8, "ay": 26, "marks": {}, "edge": false }, "purification_module": { "x": 95, "y": 67, "w": 25, "h": 36, "ax": 13, "ay": 29, "marks": {}, "edge": false }, "sleeping_potion": { "x": 120, "y": 67, "w": 22, "h": 31, "ax": 11, "ay": 27, "marks": {}, "edge": false }, "sleeping_potion_copy": { "x": 142, "y": 67, "w": 22, "h": 31, "ax": 11, "ay": 27, "marks": {}, "edge": false } } }, "plant": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [296, 184], "cells": { "p0": { "x": 0, "y": 0, "w": 86, "h": 89, "ax": 41, "ay": 79, "marks": {}, "edge": false }, "p1": { "x": 86, "y": 0, "w": 68, "h": 98, "ax": 34, "ay": 81, "marks": {}, "edge": false }, "p2": { "x": 154, "y": 0, "w": 64, "h": 105, "ax": 32, "ay": 89, "marks": {}, "edge": false }, "p3": { "x": 218, "y": 0, "w": 78, "h": 111, "ax": 40, "ay": 97, "marks": {}, "edge": false }, "d0": { "x": 0, "y": 111, "w": 75, "h": 54, "ax": 32, "ay": 39, "marks": {}, "edge": false }, "d1": { "x": 75, "y": 111, "w": 86, "h": 73, "ax": 34, "ay": 57, "marks": {}, "edge": false } } }, "reef": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [1275, 974], "cells": { "s18": { "x": 0, "y": 0, "w": 220, "h": 198, "ax": 172, "ay": 100, "marks": { "lip": [172, 38.8], "toe": [45, 163.5] }, "edge": false }, "w18": { "x": 220, "y": 0, "w": 249, "h": 142, "ax": 194, "ay": 118, "marks": { "lip": [194, 56.8], "toe": [67, 54.5] }, "edge": false }, "e18": { "x": 469, "y": 0, "w": 249, "h": 183, "ax": 55, "ay": 96, "marks": { "lip": [55, 34.8], "toe": [182, 159.5] }, "edge": false }, "n18": { "x": 718, "y": 0, "w": 220, "h": 149, "ax": 48, "ay": 119, "marks": { "lip": [48, 57.8], "toe": [175, 55.5] }, "edge": false }, "s34": { "x": 938, "y": 0, "w": 296, "h": 278, "ax": 245, "ay": 147, "marks": { "lip": [245, 31.4], "toe": [69.2, 234.9] }, "edge": false }, "w34": { "x": 0, "y": 278, "w": 317, "h": 203, "ax": 260, "ay": 182, "marks": { "lip": [260, 66.4], "toe": [84.2, 94.1] }, "edge": false }, "e34": { "x": 317, "y": 278, "w": 317, "h": 268, "ax": 57, "ay": 144, "marks": { "lip": [57, 28.4], "toe": [232.8, 231.9] }, "edge": false }, "n34": { "x": 634, "y": 278, "w": 296, "h": 197, "ax": 51, "ay": 166, "marks": { "lip": [51, 50.4], "toe": [226.8, 78.1] }, "edge": false }, "s50": { "x": 930, "y": 278, "w": 345, "h": 350, "ax": 294, "ay": 195, "marks": { "lip": [294, 25], "toe": [69.3, 307.3] }, "edge": false }, "w50": { "x": 0, "y": 628, "w": 362, "h": 239, "ax": 309, "ay": 210, "marks": { "lip": [309, 40], "toe": [84.3, 97.7] }, "edge": false }, "e50": { "x": 362, "y": 628, "w": 362, "h": 346, "ax": 53, "ay": 198, "marks": { "lip": [53, 28], "toe": [277.7, 310.3] }, "edge": false }, "n50": { "x": 724, "y": 628, "w": 345, "h": 257, "ax": 51, "ay": 226, "marks": { "lip": [51, 56], "toe": [275.7, 113.7] }, "edge": false } } }, "sewer": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [723, 1083], "cells": { "drain_valve.shut": { "x": 0, "y": 0, "w": 80, "h": 84, "ax": 36, "ay": 68, "marks": {}, "edge": false }, "drain_valve.open": { "x": 80, "y": 0, "w": 80, "h": 84, "ax": 36, "ay": 68, "marks": {}, "edge": false }, "drain_valve_turned.shut": { "x": 160, "y": 0, "w": 80, "h": 83, "ax": 44, "ay": 68, "marks": {}, "edge": false }, "drain_valve_turned.open": { "x": 240, "y": 0, "w": 80, "h": 83, "ax": 44, "ay": 68, "marks": {}, "edge": false }, "sluice_gate.2x1.open": { "x": 320, "y": 0, "w": 140, "h": 191, "ax": 70, "ay": 155, "marks": {}, "edge": false }, "sluice_gate.2x1.shut": { "x": 460, "y": 0, "w": 140, "h": 162, "ax": 70, "ay": 126, "marks": {}, "edge": false }, "sluice_gate.1x2.open": { "x": 0, "y": 191, "w": 140, "h": 191, "ax": 70, "ay": 155, "marks": {}, "edge": false }, "sluice_gate.1x2.shut": { "x": 140, "y": 191, "w": 140, "h": 162, "ax": 70, "ay": 126, "marks": {}, "edge": false }, "sluice_switch.up": { "x": 280, "y": 191, "w": 47, "h": 150, "ax": 3, "ay": 155, "marks": {}, "edge": false }, "sluice_switch.thrown": { "x": 327, "y": 191, "w": 47, "h": 150, "ax": 3, "ay": 155, "marks": {}, "edge": false }, "sluice_switch_turned.up": { "x": 374, "y": 191, "w": 48, "h": 144, "ax": 45, "ay": 155, "marks": {}, "edge": false }, "sluice_switch_turned.thrown": { "x": 422, "y": 191, "w": 48, "h": 144, "ax": 45, "ay": 155, "marks": {}, "edge": false }, "floor_drain": { "x": 470, "y": 191, "w": 114, "h": 63, "ax": 57, "ay": 33, "marks": {}, "edge": false }, "subway_door.2x1.locked": { "x": 584, "y": 191, "w": 139, "h": 149, "ax": 47, "ay": 125, "marks": {}, "edge": false }, "subway_door.2x1.open": { "x": 0, "y": 382, "w": 139, "h": 149, "ax": 47, "ay": 125, "marks": {}, "edge": false }, "subway_door.1x2.locked": { "x": 139, "y": 382, "w": 139, "h": 149, "ax": 92, "ay": 125, "marks": {}, "edge": false }, "subway_door.1x2.open": { "x": 278, "y": 382, "w": 139, "h": 149, "ax": 92, "ay": 125, "marks": {}, "edge": false }, "shortcut_door.2x1.far": { "x": 417, "y": 382, "w": 139, "h": 145, "ax": 47, "ay": 121, "marks": {}, "edge": false }, "shortcut_door.2x1.near": { "x": 556, "y": 382, "w": 139, "h": 145, "ax": 47, "ay": 121, "marks": {}, "edge": false }, "shortcut_door.2x1.open": { "x": 0, "y": 531, "w": 171, "h": 161, "ax": 79, "ay": 121, "marks": {}, "edge": false }, "shortcut_door.1x2.far": { "x": 171, "y": 531, "w": 139, "h": 145, "ax": 92, "ay": 121, "marks": {}, "edge": false }, "shortcut_door.1x2.near": { "x": 310, "y": 531, "w": 139, "h": 145, "ax": 92, "ay": 121, "marks": {}, "edge": false }, "shortcut_door.1x2.open": { "x": 449, "y": 531, "w": 182, "h": 161, "ax": 92, "ay": 121, "marks": {}, "edge": false }, "rubble_heap.2x1.whole": { "x": 0, "y": 692, "w": 111, "h": 94, "ax": 53, "ay": 57, "marks": {}, "edge": false }, "rubble_heap.2x1.cleared": { "x": 111, "y": 692, "w": 146, "h": 90, "ax": 76, "ay": 58, "marks": {}, "edge": false }, "rubble_heap.1x2.whole": { "x": 257, "y": 692, "w": 137, "h": 82, "ax": 66, "ay": 54, "marks": {}, "edge": false }, "rubble_heap.1x2.cleared": { "x": 394, "y": 692, "w": 146, "h": 92, "ax": 80, "ay": 56, "marks": {}, "edge": false }, "secret_door.2x1.hidden": { "x": 540, "y": 692, "w": 139, "h": 145, "ax": 47, "ay": 121, "marks": {}, "edge": false }, "secret_door.2x1.open": { "x": 0, "y": 837, "w": 139, "h": 145, "ax": 47, "ay": 121, "marks": {}, "edge": false }, "secret_door.1x2.hidden": { "x": 139, "y": 837, "w": 139, "h": 145, "ax": 92, "ay": 121, "marks": {}, "edge": false }, "secret_door.1x2.open": { "x": 278, "y": 837, "w": 139, "h": 145, "ax": 92, "ay": 121, "marks": {}, "edge": false }, "loose_slab.2x1": { "x": 417, "y": 837, "w": 162, "h": 102, "ax": 80, "ay": 60, "marks": {}, "edge": false }, "loose_slab.1x2": { "x": 0, "y": 982, "w": 163, "h": 101, "ax": 80, "ay": 60, "marks": {}, "edge": false } } }, "sewerfinds": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [130, 95], "cells": { "subway_key": { "x": 0, "y": 0, "w": 18, "h": 33, "ax": 3, "ay": 29, "marks": {}, "edge": false }, "module_canister": { "x": 18, "y": 0, "w": 28, "h": 35, "ax": 11, "ay": 28, "marks": {}, "edge": false }, "module_membranes": { "x": 46, "y": 0, "w": 23, "h": 28, "ax": 9, "ay": 22, "marks": {}, "edge": false }, "module_pump": { "x": 69, "y": 0, "w": 21, "h": 26, "ax": 8, "ay": 20, "marks": {}, "edge": false }, "battery_pack": { "x": 90, "y": 0, "w": 34, "h": 32, "ax": 15, "ay": 23, "marks": {}, "edge": false }, "energy_card.unknown": { "x": 0, "y": 35, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.fire": { "x": 26, "y": 35, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.electric": { "x": 52, "y": 35, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.ice": { "x": 78, "y": 35, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.flux": { "x": 104, "y": 35, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.core": { "x": 0, "y": 65, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.toxic": { "x": 26, "y": 65, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.blossom": { "x": 52, "y": 65, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false } } }, "tank": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [594, 398], "cells": { "reserve": { "x": 0, "y": 0, "w": 382, "h": 398, "ax": 191, "ay": 298, "marks": { "top": [191, 128] }, "edge": false }, "lab": { "x": 382, "y": 0, "w": 212, "h": 182, "ax": 104, "ay": 129, "marks": { "top": [104, 49] }, "edge": false } } }, "tech": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [958, 740], "cells": { "teleporter.s0": { "x": 0, "y": 0, "w": 90, "h": 126, "ax": 45, "ay": 102, "marks": {}, "edge": false }, "teleporter.s1": { "x": 90, "y": 0, "w": 90, "h": 126, "ax": 45, "ay": 102, "marks": {}, "edge": false }, "charger.on": { "x": 180, "y": 0, "w": 90, "h": 116, "ax": 45, "ay": 93, "marks": {}, "edge": false }, "charger.off": { "x": 270, "y": 0, "w": 90, "h": 116, "ax": 45, "ay": 93, "marks": {}, "edge": false }, "relay.on": { "x": 360, "y": 0, "w": 89, "h": 133, "ax": 46, "ay": 111, "marks": {}, "edge": false }, "relay.off": { "x": 449, "y": 0, "w": 95, "h": 133, "ax": 52, "ay": 111, "marks": {}, "edge": false }, "mech_bay": { "x": 544, "y": 0, "w": 236, "h": 258, "ax": 118, "ay": 198, "marks": {}, "edge": false }, "locker.1x1.s0": { "x": 780, "y": 0, "w": 88, "h": 123, "ax": 44, "ay": 101, "marks": {}, "edge": false }, "locker.1x1.s1": { "x": 868, "y": 0, "w": 90, "h": 125, "ax": 45, "ay": 102, "marks": {}, "edge": false }, "locker.4x1": { "x": 0, "y": 258, "w": 274, "h": 216, "ax": 137, "ay": 147, "marks": {}, "edge": false }, "cabinet.1x1": { "x": 274, "y": 258, "w": 96, "h": 102, "ax": 48, "ay": 77, "marks": {}, "edge": false }, "cabinet.1x2": { "x": 370, "y": 258, "w": 170, "h": 170, "ax": 85, "ay": 127, "marks": {}, "edge": false }, "display_case.s0": { "x": 540, "y": 258, "w": 96, "h": 129, "ax": 48, "ay": 104, "marks": {}, "edge": false }, "display_case.s1": { "x": 636, "y": 258, "w": 96, "h": 129, "ax": 48, "ay": 104, "marks": {}, "edge": false }, "display_case.s2": { "x": 732, "y": 258, "w": 96, "h": 129, "ax": 48, "ay": 104, "marks": {}, "edge": false }, "telescope": { "x": 828, "y": 258, "w": 84, "h": 111, "ax": 38, "ay": 91, "marks": {}, "edge": false }, "junction.2x2.off": { "x": 0, "y": 474, "w": 210, "h": 266, "ax": 93, "ay": 208, "marks": { "lamp": [139.2, 123.6], "slot": [85.4, 169.8] }, "edge": false }, "junction.2x2.on": { "x": 210, "y": 474, "w": 210, "h": 266, "ax": 93, "ay": 208, "marks": { "lamp": [139.2, 123.6], "slot": [85.4, 169.8] }, "edge": false } } }, "truck": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [962, 588], "cells": { "truck": { "x": 0, "y": 0, "w": 962, "h": 588, "ax": 481, "ay": 347, "marks": {}, "edge": false } } }, "whiteboard": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [206, 132], "cells": { "whiteboard_stand": { "x": 0, "y": 0, "w": 206, "h": 132, "ax": 103, "ay": 102, "marks": { "top": [103, 14] }, "edge": false } } } };
@@ -54545,7 +54945,7 @@ function _sfEnergyDraw(E, f) {
     if (!box)
         return;
     const on = typeof energyFor === "function" && energyFor(f), held = on ? (typeof energySacrificeOn === "function" && energySacrificeOn() ? energyHeldElements() : energyHeld()) : [], sac = on && typeof energySacrificeOn === "function" && energySacrificeOn();
-    const sig = on ? [energySig(f), f.element, !!f.evolved, _sfDD, f.uid || f.id || "", sac ? "S" + f.level + (energyEvolveReady(f) ? "r" : "") + (_sfDD === "evo" ? _sfEvoImgs(f, held) : "") : ""].join("|") : "";
+    const sig = on ? [energySig(f), f.element, !!f.evolved, _sfDD, f.uid || f.id || "", sac ? "S" + f.level + (energyEvolveReady(f) ? "r" : "") + (_sfDD === "evo" ? _sfEvoImgs(f, held) : "") + (typeof circuitTutorialEvolveHold === "function" && circuitTutorialEvolveHold(f) ? "h" : "") : ""].join("|") : "";
     if (sig === E.enSig)
         return;
     E.enSig = sig;
@@ -54615,16 +55015,16 @@ function _sfEvolveOpts(f, held) {
     return gift.concat(held.filter(el => gift.indexOf(el) < 0)).map(el => ({ el, gift: gift.indexOf(el) >= 0, d: typeof evolutionForElement === "function" ? evolutionForElement(f, el) : null })).filter(o => o.d && !energyEvolveWhyNot(f, o.gift ? null : o.el));
 }
 function _sfEvoImgs(f, held) { return _sfEvolveOpts(f, held).map(o => typeof _evoImg === "function" && _evoImg(o.d) ? 1 : 0).join(""); }
-function _sfPicEvolve(E, state) {
+function _sfPicEvolve(E, state, why) {
     const pic = E.pic;
     if (!pic || !pic.classList)
         return;
     pic.classList.toggle("evo-now", state === "now");
-    pic.classList.toggle("evo-wait", state === "wait");
+    pic.classList.toggle("evo-wait", state === "wait" || state === "hold");
     pic.classList.toggle("evo-open", state === "now" && _sfDD === "evo");
     const lab = pic.querySelector ? pic.querySelector(".sf-evnow") : null;
     if (lab)
-        _sfSet(lab, "textContent", state === "now" ? "EVOLVE NOW" : state === "wait" ? "READY TO EVOLVE \u00b7 NEEDS AN ENERGY CARD" : "");
+        _sfSet(lab, "textContent", state === "now" ? "EVOLVE NOW" : state === "wait" ? "READY TO EVOLVE \u00b7 NEEDS AN ENERGY CARD" : state === "hold" ? String(why || "") : "");
     if (typeof pic.setAttribute === "function" && typeof pic.removeAttribute === "function") {
         if (state === "now") {
             pic.setAttribute("role", "button");
@@ -54646,7 +55046,8 @@ function _sfEvolveDraw(E, f, held, mk, box, under, tw) {
     }
     if (_sfDD === "evo" && !can)
         _sfDD = null;
-    _sfPicEvolve(E, can ? "now" : ready ? "wait" : null);
+    const hold = !can && typeof circuitTutorialEvolveHold === "function" ? circuitTutorialEvolveHold(f) : null;
+    _sfPicEvolve(E, can ? "now" : ready ? "wait" : hold && (f.level || 0) >= (typeof ENERGY !== "undefined" ? ENERGY.evolveLevel : 8) ? "hold" : null, hold);
     if (_sfDD === "evo") {
         const tray = mk("div", "sf-en-tray sf-evc"), hd = mk("div", "sf-evc-hd");
         hd.appendChild(mk("span", "sf-evc-t", "CHOOSE ITS EVOLUTION<small>GIVE UP 1 ENERGY CARD OF ITS NEW ELEMENT \u00b7 FOR GOOD</small>"));
