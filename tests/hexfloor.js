@@ -174,6 +174,10 @@ async function booted(search, store) {
         const r = L1.J(`(function(){ const before = JSON.stringify(sqState()); _fp.sidequest = Object.assign(sqState(), { appearedAt: 5, where: 'lounge' }); for (let i = 0; i < 5; i++) sqTick(); const placed = _fp.stations.some(s => s.id === 'st_sidequest') || _fp.items.some(i => i.fp === 'sidequest'); return { placed, kept: _fp.sidequest.where, place: sqPlace(true) }; })()`);
         same(JSON.stringify(r), JSON.stringify({ placed: false, kept: 'lounge', place: false }), 'Side Quest');
     });
+    check('the class stages wait (the owner, 2026-12-12: they move to a lab in The Underground; paused, the agent\'s) and the network panel is the Crystal\'s dial alone ("Remove it")', () => {
+        const r = L1.J(`(function(){ classChoose('gambler', true); const S = _fp.tut.script, was = S.cstep | 0; tutClassTick(); drawFacilityNetworkHUD(); return { stage: tutClassStage(), cur: tutClassCurrent(), kept: (S.cstep | 0) === was, panel: _fnRect && _fnRect.w === _fnRect.h }; })()`);
+        same(JSON.stringify(r), JSON.stringify({ stage: null, cur: -1, kept: true, panel: true }), 'paused, the dial alone');
+    });
     check('the Mutator\'s coat (the agent\'s, provisional): walking into the Experiment Lab\'s bay puts it on (Teleport Room 1, the trail\'s start, is gone)', () => {
         const r = A.J(`(function(){ classChoose('mutator', true); const Z = _ciZone('hx_lab'), c = Array.from(_fp.cellsP.values()).find(q => _ciIn(Z, q[0], q[1])); const before = classHas('labcoat'); player.visualX = player.x = c[0]; player.visualY = player.y = c[1]; facilityGearTick(); return [before, classHas('labcoat')]; })()`);
         same(JSON.stringify(r), '[false,true]', 'the coat');

@@ -90,6 +90,12 @@ function drawFacilityNetworkHUD() {
     if ((typeof attractOn === "function" && attractOn()) || (typeof showcaseOn === "function" && showcaseOn())) return;   // (and the catalog's stage, js/showcase.js) (the website's background, js/attract.js: no HUD over the picture; it showed through the home page, build 2026-11-15d)
     _fnBottom = 0;
     const N = facilityNetState(), S = FP_NET_STATES[N.state], narrow = canvas.width < 600;
+    if (typeof HEX_FLOOR_ON !== "undefined" && HEX_FLOOR_ON) {   // THE HEXAGON FLOOR: always powered, so no ROOMS, RELAYS or NETWORK; the Crystal's dial alone (the owner, 2026-12-12: "Remove it")
+        const W = 112, zr = narrow ? null : _netZoneRect(), X = zr ? Math.max(8, Math.round(zr.right - W)) : canvas.width - W - 10, Y = zr ? Math.round(zr.bottom - 2) : uiTopSafe();
+        _fnBottom = Y + W; _fnRect = { x: X, y: Y, w: W, h: W };
+        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); _fnDial(X + W / 2, Y + W / 2, Object.assign({}, N, { rooms: 0 }), S); ctx.restore();
+        return;
+    }
     const W = narrow ? Math.min(canvas.width - 16, 230) : 236, IW = W - 8, DIAL = 104, H = DIAL + 24;
     const zr = narrow ? null : _netZoneRect(), X = zr ? Math.max(8, Math.round(zr.right - W)) : canvas.width - W - 10, Y = zr ? Math.round(zr.bottom - 2) : uiTopSafe(), mx = X + 4, right = X + W - 4;
     _fnBottom = Y + H; _fnRect = { x: X, y: Y, w: W, h: H };

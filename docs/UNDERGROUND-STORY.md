@@ -71,6 +71,7 @@ The club's robots, hanging off pipes and ledges. *(The sewer's wild creatures in
 - **FALSE SWIPE**, an Underground trick card from an **optional side quest**: a hit that **cannot finish its target** (it stops at 1 HP) and **takes every status off it**. It is what you need to **finish the rigged fight** (bring them to the brink, then lose).
 
 ## 7. What is not decided yet
+- **A lab in The Underground for the class stages** (the owner, 2026-12-12: the class stages "will be moved to the underground"; "we'll put another lab down there no security room"). Where it stands, its look and each class's steps down there: open. There is no Security Room in The Underground.
 - **Lines:** Side Quest's and the holders' words (beyond SURGE's announcement), from a character development interview.
 - **The holders in numbers:** their tricks' costs, turns and hexes; the mines' damage, how many, and whether the flood clears them; the holders' looks drawn.
 - **FLOOD:** the flood's damage, how long the map stays flooded, whether FLOOD is used once, what coming back for the guarding follower takes. **It needs a water follower, and the water line of followers is not built yet** (`WATER-LINE.md`).

@@ -160,11 +160,11 @@ Every creature, the Ant Nest, the queens, the raids and the clone system are rem
 - **The Mutator's class words** (`js/classes.js`): its tagline "Biological samples, DNA and creature evolution." and "Works with samples, DNA and experimentation." name the DNA that is gone. New words?
 
 ## The switch to the hexagon floor: what it left open (2026-12-12, branch `claude/start-game-project-HSh7Z` over `2026-11-17jz`; not stamped; `HEXAGON-SWITCH-PLAN.md`)
-- **The class stages of an old save.** An old save keeps its class, and its class's own stage still runs; some steps name places the floor no longer has (the Gambler's CCTV sweep at the Security Room's console; the Mutator's walk, now the Experiment Lab's bay, *the agent's*). Retire the class stages with the old opening, or move each step to the new floor?
-- **The network panel** (top right) still reads the old power grid: ROOMS and RELAYS (the floor powered from the start shows ONLINE, 1 relay). Keep it, or show only the Crystal's charge?
-- **The room tag's names** for the floor's areas (Crystal Chamber, Server Room, Card Shop, Main Hallway, Lounge, Experiment Lab, Stairs Hallway, Way to the Observation Deck, Stairs Up) are the draft's, the Warehouse's as the Card Shop: *the agent's, provisional*.
+- ~~**The class stages of an old save.**~~ **Answered (the owner, 2026-12-12):** "the security room and the class stages will be moved to the underground. There shouldn't be too much from the old game to replace anymore"; then "we'll put another lab down there no security room". **The class stages move to a new lab in The Underground; there is no Security Room down there.** Until that lab is built, the stages wait upstairs: none shows or counts, each kept as far as it got (`js/tutorial.js` `tutClassStage`; *the pause the agent's, provisional*). The lab is not designed (`UNDERGROUND-STORY.md` §7).
+- ~~**The network panel.**~~ **Answered: "Remove it".** On the hexagon floor the panel is the Crystal's dial alone, no NETWORK, ROOMS, RELAYS or room's power (`js/facilitynet.js`); a tap still charges the Crystal.
+- ~~**The room tag's names.**~~ **Answered: "Keep them"** (Crystal Chamber, Server Room, Card Shop, Main Hallway, Lounge, Experiment Lab, Stairs Hallway, Way to the Observation Deck, Stairs Up).
 - **The in-game index** (`js/infodex.js`) still tells of the Crystal Chamber, the relays and the junction's repair. Rewrite for the new floor?
-- **A saved game with no follower** (all lost, or saved before any) starts the Circuit's tutorial again, as a new game does (`circuitTutorialWanted`): as meant?
+- **A saved game with no follower** (all lost, or saved before any) starts the Circuit's tutorial again, as a new game does (`circuitTutorialWanted`). **Answered: "Yes, restart it"** (the owner, 2026-12-12).
 - **`?hexfloor=off`** (the way back, *the agent's*): keep it, or remove the old floor with the old tutorial's code later?
 
 ## The healing bay (2026-12-11, build `2026-11-17jo`; `COMBAT.md` §10b, `FACILITY.md`)

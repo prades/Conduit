@@ -36516,7 +36516,8 @@ const TUT_CLASS_STAGES = {
         { id: "serum", title: "SPLASH A SERUM", text: () => "TAKE A SERUM FROM THE SERUM HOOD (THE EXPERIMENT LAB) AND SPLASH IT: Q OR THE PILL.",
             hint: () => "ITS POOL HEALS ALLIES IN IT. THE HOOD MAKES ONE A MINUTE.", done: () => tutCount("serum") >= 1 }],
 };
-function tutClassStage() { return typeof playerClassKey !== "undefined" && playerClassKey ? TUT_CLASS_STAGES[playerClassKey] || null : null; }
+function tutClassStage() { if (typeof HEX_FLOOR_ON !== "undefined" && HEX_FLOOR_ON)
+    return null; return typeof playerClassKey !== "undefined" && playerClassKey ? TUT_CLASS_STAGES[playerClassKey] || null : null; }
 function tutClassStageDone() { return Object.keys(TUT_CLASS_STAGES).some(c => { const p = tutClassProgress(c); return !!p && p[0] >= p[1]; }); }
 function tutTally(key, n) { const S = _fp && _fp.tut && _fp.tut.script; if (!S || S.step < TUT_STEPS.length || typeof playerClassKey === "undefined" || !playerClassKey)
     return; S.tally = S.tally || {}; S.tally[key] = (S.tally[key] || 0) + (n || 1); }
@@ -51781,6 +51782,16 @@ function drawFacilityNetworkHUD() {
         return;
     _fnBottom = 0;
     const N = facilityNetState(), S = FP_NET_STATES[N.state], narrow = canvas.width < 600;
+    if (typeof HEX_FLOOR_ON !== "undefined" && HEX_FLOOR_ON) {
+        const W = 112, zr = narrow ? null : _netZoneRect(), X = zr ? Math.max(8, Math.round(zr.right - W)) : canvas.width - W - 10, Y = zr ? Math.round(zr.bottom - 2) : uiTopSafe();
+        _fnBottom = Y + W;
+        _fnRect = { x: X, y: Y, w: W, h: W };
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        _fnDial(X + W / 2, Y + W / 2, Object.assign({}, N, { rooms: 0 }), S);
+        ctx.restore();
+        return;
+    }
     const W = narrow ? Math.min(canvas.width - 16, 230) : 236, IW = W - 8, DIAL = 104, H = DIAL + 24;
     const zr = narrow ? null : _netZoneRect(), X = zr ? Math.max(8, Math.round(zr.right - W)) : canvas.width - W - 10, Y = zr ? Math.round(zr.bottom - 2) : uiTopSafe(), mx = X + 4, right = X + W - 4;
     _fnBottom = Y + H;
