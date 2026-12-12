@@ -134,5 +134,50 @@ check('THE CARD SHOP\'S STAGE 1 (the owner, 2026-12-05, docs/CARD-SHOP.md ยง1, ย
 });
 check('hexFloorStart is there', () => { ok(on('typeof hexFloorStart') === 'function', 'hexFloorStart'); });
 
-console.log(failures ? `\n${failures} failure(s)` : '\nall checks passed');
-process.exit(failures ? 1 : 0);
+// THE SWITCH (2026-12-12; the owner: "Switch now"; docs/HEXAGON-SWITCH-PLAN.md, "The owner's decisions"): the floor is every address's; a loaded game starts where it was saved when that spot is
+// floor, else in the Main Hallway; the floor powered from the start (the junction decoration); the old opening never runs (no blackout, no class picker); an old save keeps its class; no Side
+// Quest upstairs; the room tag names the floor's areas; the Mutator's coat in the Experiment Lab's bay.
+async function booted(search, store) {
+    const sb = makeBrowserSandbox(store || {}, search); const context = vm.createContext(sb);
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
+    return { run: code => vm.runInContext(code, context), J: code => JSON.parse(vm.runInContext('JSON.stringify(' + code + ')', context)) };
+}
+(async () => {
+    group('THE SWITCH (2026-12-12): every address, where a load starts, the power, the old opening, old saves, Side Quest, the names');
+    const A = await booted('?tutorial=skip');
+    const hall = A.J('[player.x, player.y]'), shop = A.J(`(function(){ const r = _fp.F.byId.get('lab_hallway'); let best = null; for (const c of _fp.cellsP.values()) if (facilityHexAreaAt(c[0], c[1], 'lab_hallway') === 'Card Shop' && !facilityPortalAt(c[0], c[1])) { best = c; break; } return best; })()`);
+    check('the plain run of the tests (?tutorial=skip) is on the floor: powered from the start (every relay online, quietly), no blackout, the old tutorial passed, no class picker, the junction no station, you in the Main Hallway', () => {
+        const r = A.J(`({ hex: HEX_FLOOR_ON, power: junctionRepaired(), dark: facilityBlackout(), tut: _fp.tut.script.step === TUT_STEPS.length, picker: classPickerOpen, junction: _fp.stations.some(s => s.kind === 'junction'), solid: _fp.F.solids.some(s => s.kind === 'junction'), room: facilityZoneName(), cls: playerClassKey })`);
+        same(JSON.stringify(r), JSON.stringify({ hex: true, power: true, dark: false, tut: true, picker: false, junction: false, solid: true, room: 'Main Hallway', cls: null }), 'the start');
+    });
+    check('the room tag names the floor\'s areas (the agent\'s, provisional): the Card Shop where the Warehouse was', () => { ok(shop, 'no floor in the Card Shop\'s area'); same(A.J(`(function(){ player.visualX = ${shop[0]}; player.visualY = ${shop[1]}; return facilityZoneName(); })()`), 'Card Shop', 'the tag'); });
+    // an old save: made on the old floor (?hexfloor=off), a Technomancer with three followers, the old tutorial over; saved at a spot that is floor on the new floor, then at one that is not
+    const O = await booted('?hexfloor=off&class=technomancer&power=on');
+    O.run(`facilityBlackoutSet(false); _fp.tut.script.step = TUT_STEPS.length; _fp.tut.script.doneAt = 3; classPickerOpen = false; _fp.saveReady = true;`);
+    const both = shop;   // (a spot on the floor: the save's own spot is set below)
+    const sv = O.J('facilitySaveCollect()');
+    const wall = A.J(`(function(){ for (let y = -40; y < 60; y++) for (let x = -40; x < 80; x++) if (!facilityStandOk(x, y)) { const c = _fpNearestCell(x, y); if (c && Math.hypot(c[0] - x, c[1] - y) < 3) return [x, y]; } return null; })()`);
+    const L1 = await booted('?tutorial=skip', { conduit_fp_save: JSON.stringify(Object.assign({}, sv, { at: both })) });
+    const L2 = await booted('?tutorial=skip', { conduit_fp_save: JSON.stringify(Object.assign({}, sv, { at: wall })) });
+    const L3 = await booted('', { conduit_fp_save: JSON.stringify(Object.assign({}, sv, { at: both, cls: null, perks: [] })) });
+    check('an old save keeps everything (followers, class) and starts where it was saved when that spot is floor; a spot that is not floor on this floor starts in the Main Hallway', () => {
+        const q = `({ at: [player.x, player.y], n: followers.length, cls: playerClassKey, dark: facilityBlackout(), power: junctionRepaired(), picker: classPickerOpen, room: facilityZoneName(), ctut: circuitTutorialBeat() })`, r1 = L1.J(q), r2 = L2.J(q);
+        same(JSON.stringify(r1.at), JSON.stringify(both), 'where it was saved'); same(r1.n, 3, 'its followers'); same(r1.cls, 'technomancer', 'its class'); same(r1.dark + ',' + r1.power + ',' + r1.picker, 'false,true,false', 'lit, powered, no picker');
+        ok(wall, 'no spot off the floor found'); same(r2.room, 'Main Hallway', 'a spot off the map: the Main Hallway (' + JSON.stringify(wall) + ')'); same(JSON.stringify(r2.at), JSON.stringify(hall), 'the Main Hallway\'s middle'); same(r2.n, 3, 'its followers');
+    });
+    check('at the plain address too: an old save with no class (the old tutorial over, its picker due) gets none and no picker, and the Circuit\'s tutorial does not start for it', () => {
+        const r = L3.J(`({ cls: playerClassKey, picker: classPickerOpen, ctut: circuitTutorialBeat(), n: followers.length, at: [player.x, player.y] })`);
+        same(JSON.stringify(r), JSON.stringify({ cls: null, picker: false, ctut: null, n: 3, at: both }), 'loaded');
+    });
+    check('no Side Quest upstairs (the owner: "Not upstairs yet"): a save where he had appeared by the Crystal or in the Lounge places nothing, says nothing; his record is kept', () => {
+        const r = L1.J(`(function(){ const before = JSON.stringify(sqState()); _fp.sidequest = Object.assign(sqState(), { appearedAt: 5, where: 'lounge' }); for (let i = 0; i < 5; i++) sqTick(); const placed = _fp.stations.some(s => s.id === 'st_sidequest') || _fp.items.some(i => i.fp === 'sidequest'); return { placed, kept: _fp.sidequest.where, place: sqPlace(true) }; })()`);
+        same(JSON.stringify(r), JSON.stringify({ placed: false, kept: 'lounge', place: false }), 'Side Quest');
+    });
+    check('the Mutator\'s coat (the agent\'s, provisional): walking into the Experiment Lab\'s bay puts it on (Teleport Room 1, the trail\'s start, is gone)', () => {
+        const r = A.J(`(function(){ classChoose('mutator', true); const Z = _ciZone('hx_lab'), c = Array.from(_fp.cellsP.values()).find(q => _ciIn(Z, q[0], q[1])); const before = classHas('labcoat'); player.visualX = player.x = c[0]; player.visualY = player.y = c[1]; facilityGearTick(); return [before, classHas('labcoat')]; })()`);
+        same(JSON.stringify(r), '[false,true]', 'the coat');
+    });
+    console.log(failures ? `\n${failures} failure(s)` : '\nall checks passed');
+    process.exit(failures ? 1 : 0);
+})();

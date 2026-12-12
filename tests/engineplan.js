@@ -2,7 +2,8 @@
 // ASKED (the owner, 2026-11-23): "I'd like to make the cards and the 3D the actual game now." Until then both sat behind switches (?engine=3d, and ?cards with it) and the plain address was
 // the 2D game with its fights in real time.
 // So: the plain address over the web (https) is the 3D view with card battles; ?engine=2d is the game as it was; what is spelled out in the address means what it meant; the website's
-// background (?attract) and anything off the web (these tests, a file on disk) with no word in the address stay 2D. This suite holds:
+// background (?attract) and anything off the web (these tests, a file on disk) with no word in the address stay 2D. Since 2026-12-12 every address's floor is the hexagon floor (?hexfloor=off
+// the old one). This suite holds:
 //   the rule's answers for a table of addresses, and that the view and the card battles read them from the one place;
 //   that the test cards (js/cards.js, ?cards) do not come with the players' game;
 //   in a real browser, the players' game as it is spelled off the web (?engine=3d&battles=cards): it starts with no error, the view shows, a creature you choose starts a card battle, and
@@ -67,6 +68,12 @@ check('INSTINCT (docs/INSTINCT-BATTLES.md §9) is the game\'s battles since 2026
     for (const p of ['file:', 'http:', '']) { same(plan(p, '').instinct, false, p + ' plain, off the web'); same(plan(p, '?engine=3d&battles=cards').instinct, false, p + ' the old players\' game off the web'); same(plan(p, '?engine=3d&battles=cards&instinct').instinct, true, p + ' named off the web'); same(plan(p, '?instinct').instinct, true, p + ' ?instinct'); }
     same(plan('https:', '?attract').instinct, false, 'the website\'s background'); same(plan('file:', '?instinctive').instinct, false, 'a word that is not the switch');
     for (const k of ['instinct', 'plan', 'energy', 'deck']) ok(new RegExp('CARD_BATTLE\\.' + k + ' = typeof ENGINE_PLAN !== "undefined" && !!ENGINE_PLAN && ENGINE_PLAN\\.instinct === true;').test(rd('js/cardbattle.js')), 'CARD_BATTLE.' + k + ' does not read the rule');
+});
+check('THE HEXAGON GROUND FLOOR is every address\'s since the switch (the owner, 2026-12-11: "Yes, everything"; 2026-12-12: "Switch now"; docs/HEXAGON-SWITCH-PLAN.md): the players\' 3D game, ?engine=2d, the plain address off the web and the website\'s background; ?hexfloor=off is the old floor (the way back for testing, the agent\'s, provisional); js/facilitymap.js HEX_FLOOR_ON reads the rule', () => {
+    for (const p of ['https:', 'file:', 'http:', '', undefined]) for (const s of ['', '?engine=2d', '?attract', '?engine=3d&battles=cards', '?dev', '?hexfloor', '?tutorial=skip', '?testchamber']) same(plan(p, s).hexfloor, true, String(p) + ' ' + (s || '(plain)'));
+    for (const p of ['https:', 'file:', 'http:']) for (const s of ['?hexfloor=off', '?engine=2d&hexfloor=off', '?attract&hexfloor=off', '?dev&hexfloor=off&cards']) same(plan(p, s).hexfloor, false, p + ' ' + s);
+    same(plan('https:', '?hexfloor=offx').hexfloor, true, 'a word that is not the way back');
+    ok(/const HEX_FLOOR_ON = typeof ENGINE_PLAN !== "undefined" && ENGINE_PLAN \? ENGINE_PLAN\.hexfloor !== false/.test(rd('js/facilitymap.js')), 'HEX_FLOOR_ON does not read the rule');
 });
 check('one place decides: the view\'s switch and the card battles\' are the rule\'s two answers, read from the page\'s own address; "the web" is https, as the page\'s send-on to play.html has it', () => {
     ok(/const ENGINE_PLAN = enginePlan\(typeof location !== "undefined" && location \? location\.protocol : "", typeof location !== "undefined" && location \? location\.search : ""\);/.test(cfg), 'ENGINE_PLAN is not made from the address');
