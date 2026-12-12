@@ -2,8 +2,9 @@
 // ASKED: "Category 1 rooms: two followers. Main Hallway Level 2: three followers. Arena Level 2: six followers. These room capacities are separate from the three active squad slots", the hallway and the arena "automatically a level 2 just
 // because of the amount of space", every other room Category 1; "When recruiting a follower requires replacing an existing follower, let the player select which follower to replace", the replaced one "has option to go to a vacancy in the
 // rooms but if not confirm retirement"; the arena over its six removes its weakest by "Roster order" to a "free room, else retired". (Retiring is called EXILE now: tests/exile.js.)
-// 2026-12-12, THE SWITCH TO THE HEXAGON FLOOR (docs/HEXAGON-SWITCH-PLAN.md §(e)): every address's floor is the hexagon floor now. This suite tests the OLD ground floor (its rooms, doorways,
-// relays, old tutorial or old Sewers), so it runs with ?hexfloor=off, the way back that still has it; what it holds is the old floor's, not what players get.
+// 2026-12-12, MOVED TO THE HEXAGON FLOOR (the owner, asked whether to move the suites still set up on the old ground floor: "Now"; docs/OPEN-QUESTIONS.md, "The capsule", item 3): from the
+// switch until then this suite ran on the old floor, the way back; it runs on the tests' own game now, the hexagon floor ('?tutorial=skip'), its set-ups on the floor's rooms and areas. What
+// only the old floor had is retired where it was checked, each with a dated note; a check that changed for the floor says so where it is.
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
@@ -19,7 +20,7 @@ function ok(c, m) { if (!c) throw new Error(m); }
 function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`); }
 
 (async () => {
-    const context = vm.createContext(makeBrowserSandbox({}, '?hexfloor=off'));
+    const context = vm.createContext(makeBrowserSandbox({}));
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context);
@@ -28,7 +29,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     run(`globalThis.__cell = (room, k) => { const cs = partyRoomCells(room); return cs[Math.floor(cs.length * (k === undefined ? 0.5 : k))]; };
         globalThis.__keepVac = partyVacancy;
         globalThis.__fresh = (n) => { partyVacancy = __keepVac; if (partyPickBusy()) partyPickChoose('cancel'); actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; respawnQueue.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); floatingTexts.length = 0;
-            const c = __cell('crystal_chamber'); player.x = player.targetX = player.visualX = c[0]; player.y = player.targetY = player.visualY = c[1];
+            const c = __cell('lab_hallway'); player.x = player.targetX = player.visualX = c[0]; player.y = player.targetY = player.visualY = c[1];
             for (let i = 0; i < n; i++) { spawnFollowerAtCrystal(['electric', 'core', 'fire', 'ice', 'toxic', 'flux'][i % 6]); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 1e9; f.x = c[0] + 0.3 * (i % 4); f.y = c[1] + 0.3 * Math.floor(i / 4); }
             partyTick(); return followers.slice(); };
         globalThis.__sweep = () => { actors = actors.filter(a => !a.dead); followers = followers.filter(a => !a.dead && a.team === 'green'); };`);
@@ -36,17 +37,17 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     group('THE CAPS');
     check('every room holds two, the Main Hallway three, the Arena six, the Crystal Chamber any number (build 2026-11-12o: "the crystal chamber, which has no limit now"); the squad is not counted, and one on its way back from the dead has let its place go (build 2026-11-12o: it waits at the Crystal)', () => {
         const r = J(`(function(){ const o = {}; o.caps = _fp.F.rooms.map(r => r.id + ':' + partyRoomCap(r.id)); const fs = __fresh(3);
-            o.squadCounted = partyRoomCount('crystal_chamber'); respawnQueue.push({ post: 'crystal_chamber', isClone: false }); o.dead = partyRoomCount('crystal_chamber'); respawnQueue.length = 0; return o; })()`);
-        for (const c of r.caps) { const [id, n] = c.split(':'); same(+n, id === 'lab_hallway' ? 3 : id === 'arena' ? 6 : id === 'crystal_chamber' ? Infinity : 2, id); }
+            o.squadCounted = partyRoomCount('lab_hallway'); respawnQueue.push({ post: 'lab_hallway', isClone: false }); o.dead = partyRoomCount('lab_hallway'); respawnQueue.length = 0; return o; })()`);
+        for (const c of r.caps) { const [id, n] = c.split(':'); same(+n, id === 'lab_hallway' ? Infinity : id === 'arena' ? 6 : 2, id); }   /* (on the hexagon floor its one room, lab_hallway, holds the Crystal: no cap, as the Crystal Chamber had none (js/party.js partyRoomCap). The Main Hallway's three, a room of the old floor, retired 2026-12-12) */
         same(r.squadCounted, 0, 'the squad counted in its room'); same(r.dead, 0, 'one coming back from the dead still counted');
     });
     check('HOLD in a full room: it keeps following and the player is told; REMOVE in a full room goes to the nearest room with a place; a fourth and fifth follower with the squad full hold the Crystal Chamber (it has no cap since build 2026-11-12o)', () => {
-        const r = J(`(function(){ const fs = __fresh(3), o = {}; const t = __cell('teleport_room_1'); fs.forEach((f, i) => { f.x = t[0] + 0.3 * i; f.y = t[1]; }); ccApplyStance(fs, 'hold'); o.held = fs.filter(f => f.post).map(f => f.post).join(); o.kept = fs.filter(f => !f.post).length; o.said = floatingTexts.map(t => t.text).join('|');
-            const m = fs.find(f => !f.post); partyRemove([m]); o.removedTo = m.post; o.inRoom = partyRoomCount('teleport_room_1');
+        const r = J(`(function(){ const fs = __fresh(3), o = {}; const t = __cell('observation_deck'); fs.forEach((f, i) => { f.x = t[0] + 0.3 * i; f.y = t[1]; }); ccApplyStance(fs, 'hold'); o.held = fs.filter(f => f.post).map(f => f.post).join(); o.kept = fs.filter(f => !f.post).length; o.said = floatingTexts.map(t => t.text).join('|');
+            const m = fs.find(f => !f.post); partyRemove([m]); o.removedTo = m.post; o.inRoom = partyRoomCount('observation_deck');
             ccApplyStance(fs, 'follow'); const g = __fresh(5); o.fourth = g.filter(f => f.post).map(f => f.post); return o; })()`);
-        same(r.held, 'teleport_room_1,teleport_room_1', 'two hold the Teleport Room'); same(r.kept, 1, 'the third'); ok(/THE TELEPORT ROOM 1 IS FULL · 2 OF 2/i.test(r.said), 'said ' + r.said);
-        ok(r.removedTo && r.removedTo !== 'teleport_room_1', 'the removed one: ' + r.removedTo); same(r.inRoom, 2, 'the Teleport Room after');
-        same(r.fourth.join(), 'crystal_chamber,crystal_chamber', 'the 4th and 5th');
+        same(r.held, 'observation_deck,observation_deck', 'two hold the Observation Deck (the old floor\'s Teleport Room 1 till 2026-12-12)'); same(r.kept, 1, 'the third'); ok(/THE OBSERVATION DECK IS FULL · 2 OF 2/i.test(r.said), 'said ' + r.said);
+        ok(r.removedTo && r.removedTo !== 'observation_deck', 'the removed one: ' + r.removedTo); same(r.inRoom, 2, 'the Observation Deck after');
+        same(r.fourth.join(), 'lab_hallway,lab_hallway', 'the 4th and 5th');
     });
 
     group('WHO MAKES ROOM (a recruit or an egg with the squad full)');
@@ -94,8 +95,8 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.exiled.join(), 'true,6', 'with no room: the weakest (not evolved) is exiled'); ok(/THE ARENA IS FULL · .* IS EXILED/.test(r.said2), 'said ' + r.said2);
     });
     check('THE SUBWAY IS ONE PLACE TO HOLD (build 2026-11-12o, the owner: "one checkpoint per domain and the nest"; the Ant Nest, one too, went with the creatures, 2026-12-11, the electrical domain the same day): its rooms are the subway, its cap two; the facility\'s rooms are their own', () => {
-        const r = J(`(function(){ return [partyPlaceOf('subway_platform'), partyPlaceOf('subway_tracks'), partyRoomName('subway'), partyRoomCap('subway_platform'), partyPlaceOf('elec_servers'), partyPlaceOf('nest_brood'), partyPlaceOf('arena'), partyPlaceOf('sewers'), partyPlaceOf('crystal_chamber')].join(); })()`);
-        same(r, 'subway,subway,Subway,2,elec_servers,nest_brood,arena,sewers,crystal_chamber', 'the subway one place, the electrical domain and the Ant Nest none; the facility\'s rooms their own');
+        const r = J(`(function(){ return [partyPlaceOf('subway_platform'), partyPlaceOf('subway_tracks'), partyRoomName('subway'), partyRoomCap('subway_platform'), partyPlaceOf('elec_servers'), partyPlaceOf('nest_brood'), partyPlaceOf('arena'), partyPlaceOf('sewers'), partyPlaceOf('lab_hallway')].join(); })()`);
+        same(r, 'subway,subway,Subway,2,elec_servers,nest_brood,arena,sewers,lab_hallway', 'the subway one place, the electrical domain and the Ant Nest none; the facility\'s rooms their own');
     });
     check('A SWAP IS ONE FOR ONE (REPORTED, 2026-11-12: "It\'s not allowing me to switch my squad inside the Ant arena ... because for a split second the Ant arena would be 3 ... even though I\'m adopting one to my squad"): in the subway (the Ant Nest till it went, 2026-12-11) with it full (2 of 2) and every other room full, a squad member swaps with one holding it: the member holds the Nest, the other takes its card, the Nest still two; with the Nest over its two (an older save\'s three) the same; from the Nest with one holding a full room elsewhere, the member takes that room; one that cannot be made says why', () => {
         const r = J(`(function(){ const o = {}, at = (fs, room) => { const p = __cell(room); fs.forEach((f, i) => { f.x = p[0] + 0.2 * i; f.y = p[1]; }); }, here = room => { const p = __cell(room); player.x = p[0]; player.y = p[1]; }, posts = fs => fs.map(f => f.post || 'squad').join();
@@ -103,15 +104,15 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             o.full = [partySwap(fs[0], fs[3]), posts(fs), partyRoomCount('subway'), fs[3].partySlot === slot, partyMembers().length, floatingTexts.map(t => t.text).join('|')];
             fs = __fresh(6); at(fs, 'subway_tracks'); here('subway_tracks'); fs.slice(3).forEach(f => partyPost(f, 'subway', true)); partyVacancy = () => null; floatingTexts.length = 0;
             o.over = [partySwap(fs[1], fs[4]), posts(fs), partyRoomCount('subway'), partyMembers().length, floatingTexts.map(t => t.text).join('|')];
-            fs = __fresh(7); at(fs.slice(0, 5), 'subway_platform'); here('subway_platform'); partyPost(fs[3], 'subway', true); partyPost(fs[4], 'subway', true); at(fs.slice(5), 'teleport_room_1'); partyPost(fs[5], 'teleport_room_1', true); partyPost(fs[6], 'teleport_room_1', true);
+            fs = __fresh(7); at(fs.slice(0, 5), 'subway_platform'); here('subway_platform'); partyPost(fs[3], 'subway', true); partyPost(fs[4], 'subway', true); at(fs.slice(5), 'observation_deck'); partyPost(fs[5], 'observation_deck', true); partyPost(fs[6], 'observation_deck', true);
             partyVacancy = () => null; floatingTexts.length = 0;
-            o.far = [partySwap(fs[2], fs[5]), posts(fs), partyRoomCount('teleport_room_1'), partyRoomCount('subway'), partyMembers().length];
+            o.far = [partySwap(fs[2], fs[5]), posts(fs), partyRoomCount('observation_deck'), partyRoomCount('subway'), partyMembers().length];
             fs = __fresh(6); at(fs, 'subway_tracks'); here('subway_tracks'); fs.slice(3, 5).forEach(f => partyPost(f, 'subway', true)); const away = fs[5]; away.post = null; away.returningToCrystal = true; partyVacancy = () => null; floatingTexts.length = 0;
             o.none = [partySwap(fs[0], away), posts(fs.slice(0, 3)), floatingTexts.map(t => t.text).join('|')];
             return o; })()`);
         same(r.full.slice(0, 5).join(), 'true,subway,squad,squad,squad,subway,2,true,3', 'the subway full: the swap'); ok(/SWAPPED IN/.test(r.full[5]), 'said ' + r.full[5]);
         same(r.over.slice(0, 4).join(), 'true,squad,subway,squad,subway,squad,subway,3,3', 'the subway over its two: the swap, its count as it was');
-        same(r.far.join(), 'true,squad,squad,teleport_room_1,subway,subway,squad,teleport_room_1,2,2,3', 'from the full subway with one from a full room elsewhere: the member takes that room');
+        same(r.far.join(), 'true,squad,squad,observation_deck,subway,subway,squad,observation_deck,2,2,3', 'from the full subway with one from a full room elsewhere: the member takes that room');
         same(r.none.slice(0, 2).join(), 'false,squad,squad,squad', 'one on its way (no room held), every room full: nothing changes'); ok(/EVERY ROOM IS FULL · .* STAYS IN THE SQUAD/.test(r.none[2]), 'said ' + r.none[2]);
     });
     check('the catwalks hold two (posted there); the launcher under them is a lift since build 2026-11-17et, and your squad going up it after you is not posted, so the room\'s two are not what it asks', () => {

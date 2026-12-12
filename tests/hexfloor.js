@@ -146,8 +146,9 @@ async function booted(search, store) {
         same(JSON.stringify(r), JSON.stringify({ hex: true, power: true, dark: false, tut: true, picker: false, junction: false, solid: true, room: 'Main Hallway', cls: null }), 'the start');
     });
     check('the room tag names the floor\'s areas (the agent\'s, provisional): the Card Shop where the Warehouse was', () => { ok(shop, 'no floor in the Card Shop\'s area'); same(A.J(`(function(){ player.visualX = ${shop[0]}; player.visualY = ${shop[1]}; return facilityZoneName(); })()`), 'Card Shop', 'the tag'); });
-    // an old save: made on the old floor (?hexfloor=off), a Technomancer with three followers, the old tutorial over; saved at a spot that is floor on the new floor, then at one that is not
-    const O = await booted('?hexfloor=off&class=technomancer&power=on');
+    // an old save: a Technomancer with three followers, the old tutorial over, as the old floor saved one (the save is the same on either floor); saved at a spot that is floor on the new floor,
+    // then at one that is not. (Made on the old floor itself, the way back, from the switch till 2026-12-12, when no suite's checks were left set up there but the address rule's and the Circuit's.)
+    const O = await booted('?tutorial=skip&class=technomancer&power=on');
     O.run(`facilityBlackoutSet(false); _fp.tut.script.step = TUT_STEPS.length; _fp.tut.script.doneAt = 3; classPickerOpen = false; _fp.saveReady = true;`);
     const both = shop;   // (a spot on the floor: the save's own spot is set below)
     const sv = O.J('facilitySaveCollect()');

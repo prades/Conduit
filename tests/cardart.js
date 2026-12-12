@@ -8,8 +8,9 @@
 // every picture an image the browser can draw, and the backdrop on each follower card (the roster's strip, the card in view, the squad's slots, the card on the fly, the INFO, a phone's roster).
 // THE FOLLOWING UPDATE'S PART 2 (build 2026-11-06d) gave a species card its species' texture and an evolved form's backdrop its species' layer: this suite follows them where they meet its checks (the ids across every
 // texture, a species card's class, a backdrop's class name); tests/speciesart.js checks the species looks, the emblems and the enemy card's row themselves.
-// 2026-12-12, THE SWITCH TO THE HEXAGON FLOOR (docs/HEXAGON-SWITCH-PLAN.md §(e)): on the hexagon floor, every address's now, the CARDS sheet has no SHOP tab (the shop's panels open from
-// the Card Shop's counter: tests/market.js). This suite's real page reads the SHOP tab, so it runs on the old floor (?hexfloor=off), where the tab is; the panels are the same code.
+// 2026-12-12, MOVED TO THE HEXAGON FLOOR (the owner: "Now"; docs/OPEN-QUESTIONS.md, "The capsule", item 3): on the hexagon floor the CARDS sheet has no SHOP tab (the shop opens from the
+// Card Shop's counter: tests/market.js), so this suite's real page opens it there (cardShopOpen) and finds REDEEM A CODE on the CARDS sheet; until then it ran on the old floor, the way back,
+// for the tab. The panels are the same code.
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
@@ -89,7 +90,7 @@ const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(a
     for (var pi = 0; pi < picks.length; pi++) { if (await pickMini(picks[pi])) { out.picked.push(picks[pi]); out.cards = out.cards.concat(measureCards()); } }
     out.slabs = $$('#cardsRoot .cd-slab').length;   // (no tilted slab on the cards screens since step 3 of the readability plan; the battle's fan keeps it till step 4)
     var body = $('#cardsRoot .cd-body'); out.overflow = { sw: body.scrollWidth, cw: body.clientWidth };
-    click($$('#cardsRoot .cd-tab').filter(function(b){ return b.textContent.indexOf('SHOP') === 0; })[0]); await wait(200);
+    if (cardShopHere()) { cardsClose(); _cdShopTab = 'packs'; cardShopOpen(); await wait(200); } else { click($$('#cardsRoot .cd-tab').filter(function(b){ return b.textContent.indexOf('SHOP') === 0; })[0]); await wait(200); }   // (on the hexagon floor the shop is the Card Shop's counter's sheet: the CARDS sheet has no SHOP there, 2026-12-12)
     out.shopCards = measureCards().length; out.cards = out.cards.concat(measureCards()); body = $('#cardsRoot .cd-body'); out.overflowShop = { sw: body.scrollWidth, cw: body.clientWidth };
     _cdReveal = { pack: equipPackLast.pack, ids: equipPackLast.ids.slice(), fresh: equipPackLast.fresh.slice(), energy: (equipPackLast.energy || []).slice() }; cardsRender(true); await wait(200);   // a pack's reveal: its cards are cards too (its two and, since build 2026-11-09s, its two energy cards)
     var rc = measureCards('#cardsRoot .cr-overlay .cd-card'); out.revealCards = rc.length; out.cards = out.cards.concat(rc);
@@ -110,7 +111,7 @@ function measure(w, h) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ca-')), file = path.join(dir, 'game.html');
     fs.writeFileSync(file, rd('game.html').replace(/<head>/i, '<head><base href="file://' + ROOT + '/"><script>window.__errs = []; window.addEventListener("error", function(e){ window.__errs.push(String(e.message)); });</script>').replace(/<\/body>/i, () => SCRIPT));
     let dom = '';
-    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--window-size=' + w + ',' + h, '--virtual-time-budget=40000', '--dump-dom', require('./domstub.js').oldFloorPage('file://' + file + '?cards=all')], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 180000 }); } catch (e) { dom = String(e.stdout || ''); }
+    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--window-size=' + w + ',' + h, '--virtual-time-budget=40000', '--dump-dom', require('./domstub.js').testPage('file://' + file + '?cards=all')], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 180000 }); } catch (e) { dom = String(e.stdout || ''); }
     try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}
     const m = dom.match(/<pre id="__ca">([\s\S]*?)<\/pre>/); return m ? JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')) : undefined;
 }

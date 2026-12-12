@@ -12,8 +12,9 @@
 //   SAVING         the found cards and the cards worn survive; NEW GAME keeps the collection; no new save key
 //   THE GAME RUNS  a fight with every card worn: no error, no NaN, every status over at the end
 //   THE SCREENS    (real browser) the pack, the found cards, the roster, no page error
-// 2026-12-12, THE SWITCH TO THE HEXAGON FLOOR (docs/HEXAGON-SWITCH-PLAN.md §(e)): on the hexagon floor, every address's now, the CARDS sheet has no SHOP tab (the shop's panels open from
-// the Card Shop's counter: tests/market.js). This suite's real page reads the SHOP tab, so it runs on the old floor (?hexfloor=off), where the tab is; the panels are the same code.
+// 2026-12-12, MOVED TO THE HEXAGON FLOOR (the owner: "Now"; docs/OPEN-QUESTIONS.md, "The capsule", item 3): on the hexagon floor the CARDS sheet has no SHOP tab (the shop opens from the
+// Card Shop's counter: tests/market.js), so this suite's real page opens it there (cardShopOpen) and finds REDEEM A CODE on the CARDS sheet; until then it ran on the old floor, the way back,
+// for the tab. The panels are the same code.
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
@@ -115,7 +116,7 @@ const SCRIPT = `<script>${FOE}</script><script>window.addEventListener('load', f
     cardsOpen(); await wait(120);
     var secs = function(){ return $$('#cardsRoot .cd-sec').map(function(e){ return e.childNodes[0].textContent; }); }, tab = function(t){ click(byText('#cardsRoot .cd-tab', t)); return wait(100); };
     var minis = function(){ return $$('#cardsRoot .cd-rail .cd-mini'); }, rv = function(){ return $('#cardsRoot .cr-overlay'); };
-    out.cardsSecs0 = secs(); await tab('SHOP');   // (the packs are in the SHOP: build l)
+    out.cardsSecs0 = secs(); if (cardShopHere()) { cardsClose(); _cdShopTab = 'packs'; cardShopOpen(); await wait(150); } else await tab('SHOP');   // (the packs are in the SHOP: build l; on the hexagon floor the Card Shop's counter's sheet, the CARDS sheet having no SHOP there, 2026-12-12)
     var pk = function(){ return $('#cardsRoot .cd-pack > .cd-btn'); };
     out.sections = secs(); out.packBtn0 = pk().textContent; var s0 = shardCount;
     click(pk()); await wait(80); out.armed = pk().querySelector('.cd-bl').textContent; out.armedSpent = s0 - shardCount; out.revealArmed = !!rv();
@@ -134,7 +135,7 @@ const SCRIPT = `<script>${FOE}</script><script>window.addEventListener('load', f
     out.slabs = $$('#cardsRoot .cd-pack .cd-card').map(function(s){ var ch = s.querySelector('.fc-rar'), rn = ch ? (ch.getAttribute('aria-label') || '').match(/^RARITY · (.+) · \\d+ OF 6$/) : null; return [s.querySelector('.fc-name').textContent, rn ? rn[1] : '', ch ? ch.querySelectorAll('i.on').length + '/' + ch.querySelectorAll('i').length : '', s.querySelector('.fc-kind').textContent, s.querySelector('.fc-fx').textContent, (function(n){ var c = Object.values(equipCards()).filter(function(x){ return x.name === n; })[0]; return c ? equipShortText(c) : ''; })(s.querySelector('.fc-name').textContent)]; });   // (the flat card face since step 3 of the readability plan)
     out.summary = ($('#cardsRoot .cd-summary') || {}).textContent; out.packBtn1 = pk().textContent + '|' + pk().disabled; out.shopSecs = secs();
     // THE FOUND CARDS are on the collection's rail, in OWNED (the CARDS menu), marked found
-    await tab('CARDS'); out.foundSecs = secs(); out.views = $$('#cardsRoot .cd-view').map(function(b){ return b.textContent + (b.classList.contains('on') ? '*' : ''); }).join('|');
+    if (cardShopHere()) { cardsClose(); cardsOpen(); await wait(150); out.summary = ($('#cardsRoot .cd-summary') || {}).textContent; } else await tab('CARDS'); out.foundSecs = secs(); out.views = $$('#cardsRoot .cd-view').map(function(b){ return b.textContent + (b.classList.contains('on') ? '*' : ''); }).join('|');   // (the count found is the collection's summary: the counter's sheet says its own, on the hexagon floor)
     out.foundMinis = minis().map(function(m){ return [m.querySelector('.cd-mn').textContent, m.classList.contains('found')]; });
     // a found card is unlocked for good for ◆1,000, in two taps, from the stage; the one that is not found cannot be
     var first = equipFound[0], nm = equipCard(first).name; shardCount = 1500; cardsRender(true); await wait(100);
@@ -167,7 +168,7 @@ function measure(w, h, query, seed) {
     const pre = seed ? '<script>try { ' + Object.keys(seed).map(k => 'localStorage.setItem(' + JSON.stringify(k) + ', ' + JSON.stringify(seed[k]) + ');').join(' ') + ' } catch (e) {}</script>' : '';
     fs.writeFileSync(file, rd('game.html').replace(/<head>/i, '<head><base href="file://' + ROOT + '/">' + pre).replace(/<\/body>/i, () => SCRIPT));
     let dom = '';
-    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--window-size=' + w + ',' + h, '--virtual-time-budget=60000', '--dump-dom', require('./domstub.js').oldFloorPage('file://' + file + (query || ''))], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 120000, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = String(e.stdout || ''); }
+    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--window-size=' + w + ',' + h, '--virtual-time-budget=60000', '--dump-dom', require('./domstub.js').testPage('file://' + file + (query || ''))], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 120000, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = String(e.stdout || ''); }
     try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}
     const m = dom.match(/<pre id="__cd">([\s\S]*?)<\/pre>/); return m ? JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')) : undefined;
 }
@@ -497,11 +498,11 @@ function measure(w, h, query, seed) {
         if (P && !P.err) {
             const own = P.slabs.filter(s => !/ ENERGY$/.test(s[0]) && !/^(TACTIC|TEAM) · /.test(s[3])), tactics = P.slabs.filter(s => /^(TACTIC|TEAM) · /.test(s[3])), energy = P.slabs.filter(s => / ENERGY$/.test(s[0]));   // (the slabs under the pack: its equip cards, its tactic cards, its energy cards)
             await check('the SHOP has the BOOSTER PACK (◆100, two taps: the first arms and spends nothing, the second pays ◆100 and deals its 4 cards, each with its rarity chip, its element and its words, a tactic card among them tagged for the decks, and 4 energy cards); its equip cards are found, on the collection\'s rail in OWNED, and none is kept for good', () => {
-                same(P.cardsSecs0.join('|'), 'THE COLLECTION', 'the CARDS menu (the packs are in the SHOP: build l)'); same(P.sections.join('|'), 'BOOSTER PACK|BOOSTER PACK · SERIES 2|REDEEM A CODE', 'the SHOP before a pack (Series 2\'s box too: its button says when it opens)');
+                same(P.cardsSecs0.join('|'), 'THE COLLECTION|REDEEM A CODE', 'the CARDS menu (the packs are the Card Shop\'s counter\'s on the hexagon floor, REDEEM A CODE on this sheet there, since 2026-12-12)'); same(P.sections.join('|'), 'BOOSTER PACK|BOOSTER PACK · SERIES 2', 'the shop before a pack (Series 2\'s box too: its button says when it opens)');
                 ok(/OPEN A PACK ◆100/.test(P.packBtn0), 'the button: ' + P.packBtn0); same(P.armed, 'TAP AGAIN TO OPEN', 'the first tap'); same(P.armedSpent, 0, 'the first tap spent shards'); same(P.revealArmed, false, 'the first tap opened the reveal'); same(P.spent, 100, 'the second tap\'s price');
                 same(P.found.length, own.length, 'found (the equip cards dealt)'); ok(own.length >= 1, 'no equip card in the pack shown: ' + JSON.stringify(P.slabs)); same(P.owned, 0, 'a card was owned'); same(own.length + tactics.length, 4, 'the pack\'s own cards shown under it'); same(energy.length, 4, 'its energy cards shown under it: ' + JSON.stringify(P.slabs)); for (const s of own) { const c = PACK1.concat(PACK1_BLOOM).find(x => x[1] === s[0]); ok(c, s[0] + ' is not a card of Pack 1'); same(s[1], c[3].toUpperCase(), s[0] + '\'s rarity'); same(s[2], (1 + RARITY3.indexOf(c[3])) + '/6', s[0] + '\'s bars'); same(s[3], 'ELEMENT · ' + (c[2] === 'blossom' ? 'BLOOM' : c[2].toUpperCase()), s[0] + '\'s element'); same(s[4], s[5], s[0] + '\'s words (its short text on the flat face since step 3 of the readability plan)'); }   // (BLOOM's cards, dealt from the start since THE UNDERGROUND, 2026-12-07: the element blossom is called BLOOM)
-                ok(P.slabs.some(s => s[1] === 'PRECISION'), 'no Precision in the pack shown'); same(P.shopSecs.join('|'), 'BOOSTER PACK|BOOSTER PACK · SERIES 2|REDEEM A CODE', 'the SHOP after'); ok(new RegExp(own.length + ' FOUND').test(P.summary), 'the summary: ' + P.summary);
-                same(P.foundSecs.join('|'), 'THE COLLECTION', 'the CARDS menu after'); same(P.views, 'OWNED ' + own.length + '*|ALL 127', 'OWNED: the found are the player\'s for this run (ALL: the 100 real cards since build 2026-11-09a, BLOOM\'s nine among them)');
+                ok(P.slabs.some(s => s[1] === 'PRECISION'), 'no Precision in the pack shown'); same(P.shopSecs.join('|'), 'BOOSTER PACK|BOOSTER PACK · SERIES 2', 'the shop after'); ok(new RegExp(own.length + ' FOUND').test(P.summary), 'the summary: ' + P.summary);
+                same(P.foundSecs.join('|'), 'THE COLLECTION|REDEEM A CODE', 'the CARDS menu after'); same(P.views, 'OWNED ' + own.length + '*|ALL 127', 'OWNED: the found are the player\'s for this run (ALL: the 100 real cards since build 2026-11-09a, BLOOM\'s nine among them)');
                 sameJ(P.foundMinis.map(m => m[0]).sort(), P.found.map(id => PACK1.concat(PACK1_BLOOM).find(x => x[0] === id)[1]).sort(), 'the rail in OWNED: the found cards'); same(P.foundMinis.every(m => m[1]), true, 'a found card on the rail not marked found');
             });
             await check('THE REVEAL (build l; the owner: "a new transparent menu pop up where the cards come up out of the pack one by one to fill the screen in a straight row with the rarest card ... illuminated from the back"): the pack\'s eight cards in a row as dealt (its four and its four energy cards, step 5), each equip card tagged NEW and each tactic card for the decks, the rarest lit from behind (every card of the pack\'s highest rarity, and no other), the pack, CONTINUE; not drawn again by the sheet\'s timer; Escape closes it and not the sheet; CONTINUE closes it too', () => {

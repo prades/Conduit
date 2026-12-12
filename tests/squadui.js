@@ -3,8 +3,9 @@
 // add to party or add to squad. Then when you go at the top to squads, it should already show all three creatures in your squad. So you should be able to see your whole squad up top without having to click to another menu. But if you do click
 // on that squad button at the top [...] this should also show all three of the creatures, followers, a little roster card of each of them. And here you can disband them. And we're also going to remove working. There is no more working."
 // The logic runs in the sandbox, the roster, the SQUADS window and the phone's menu in the real browser (no Chromium: it says so and passes).
-// 2026-12-12, THE SWITCH TO THE HEXAGON FLOOR (docs/HEXAGON-SWITCH-PLAN.md §(e)): every address's floor is the hexagon floor now. This suite tests the OLD ground floor (its rooms, doorways,
-// relays, old tutorial or old Sewers), so it runs with ?hexfloor=off, the way back that still has it; what it holds is the old floor's, not what players get.
+// 2026-12-12, MOVED TO THE HEXAGON FLOOR (the owner, asked whether to move the suites still set up on the old ground floor: "Now"; docs/OPEN-QUESTIONS.md, "The capsule", item 3): from the
+// switch until then this suite ran on the old floor, the way back; it runs on the tests' own game now, the hexagon floor ('?tutorial=skip'), its set-ups on the floor's rooms and areas. What
+// only the old floor had is retired where it was checked, each with a dated note; a check that changed for the floor says so where it is.
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
@@ -123,13 +124,13 @@ function measure(w, h) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sq-')), file = path.join(dir, 'game.html');
     fs.writeFileSync(file, rd('game.html').replace(/<head>/i, '<head><base href="file://' + ROOT + '/">').replace(/<\/body>/i, () => SCRIPT));
     let dom = '';
-    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--window-size=' + w + ',' + h, '--virtual-time-budget=20000', '--dump-dom', require('./domstub.js').oldFloorPage('file://' + file)], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 100000, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = (e && e.stdout) || ''; }
+    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--window-size=' + w + ',' + h, '--virtual-time-budget=20000', '--dump-dom', require('./domstub.js').testPage('file://' + file)], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 100000, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = (e && e.stdout) || ''; }
     try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}
     const m = dom.match(/<pre id="__sq">([\s\S]*?)<\/pre>/); return m ? JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')) : undefined;
 }
 
 (async () => {
-    const context = vm.createContext(makeBrowserSandbox({}, '?hexfloor=off'));
+    const context = vm.createContext(makeBrowserSandbox({}));
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context);
@@ -137,31 +138,31 @@ function measure(w, h) {
     run('gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); facilityBlackoutSet(false); canvas.width = 1280; canvas.height = 860;');   // (the page boots the facility: the start returns early; only the tutorial's blackout is lifted)
     // fixtures: a clean squad of the given size in the Crystal Chamber, a floor cell in a named room
     run(`globalThis.__cell = (room, k) => { const cs = partyRoomCells(room); return cs[Math.floor(cs.length * (k === undefined ? 0.5 : k))]; };
-        globalThis.__fresh = (n) => { actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); squadMode = 'all'; floatingTexts.length = 0; const c = __cell('crystal_chamber'); player.x = player.targetX = player.visualX = c[0]; player.y = player.targetY = player.visualY = c[1];
+        globalThis.__fresh = (n) => { actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); squadMode = 'all'; floatingTexts.length = 0; const c = __cell('lab_hallway'); player.x = player.targetX = player.visualX = c[0]; player.y = player.targetY = player.visualY = c[1];
             for (let i = 0; i < n; i++) { spawnFollowerAtCrystal(['electric', 'core', 'fire', 'ice', 'toxic', 'flux'][i % 6]); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 1e9; f.health = f.maxHealth = 1e7; f.x = player.x + 0.5 + i * 0.2; f.y = player.y + 0.5; }
             partyTick(); return followers.slice(); };`);
 
     group('THE SQUAD\'S BUTTONS (js/party.js)');
     check('REMOVE posts a squad member in the room it is in (the squad shrinks, the card slot is free); it ignores a follower that is not in the squad; ADD puts a follower holding a room back in the lowest free card slot, as far as the squad has room', () => {
         const r = J(`(function(){ const fs = __fresh(4), o = {}; const posted = fs.find(f => f.post), mem = fs.filter(f => !f.post); o.start = [partyMembers().length, partyPosted().length];
-            const h = __cell('lab_hallway'); mem[1].x = h[0]; mem[1].y = h[1]; const slot1 = mem[1].partySlot; floatingTexts.length = 0;
+            const h = __cell('arena'); mem[1].x = h[0]; mem[1].y = h[1]; const slot1 = mem[1].partySlot; floatingTexts.length = 0;
             o.rm = [partyRemove([mem[1]]), mem[1].post, mem[1].stance, partyMembers().length, mem[1].partySlot, partyRemove([posted]), floatingTexts.map(t => t.text).join('|')];
             o.free = partyOrdered().map(f => f.partySlot).join(); floatingTexts.length = 0; o.add = [partyAdd([mem[1]]), partyIsMember(mem[1]), mem[1].partySlot === slot1, partyMembers().length, floatingTexts.map(t => t.text).join('|')];
             floatingTexts.length = 0; o.full = [partyAdd([posted]), !!posted.post, partyMembers().length, floatingTexts.map(t => t.text).join('|')];
             partyRemove([mem[0], mem[1]]); const p2 = fs.filter(f => f.post); floatingTexts.length = 0; o.two = [partyAdd(p2.slice(0, 3)), partyMembers().length, p2.filter(f => !!f.post).length, p2.length]; o.slots = partyOrdered().map(f => f.partySlot).join(); return o; })()`);
-        same(r.start.join(), '3,1', 'the start'); same(r.rm[0], 1, 'removed'); same(r.rm[1], 'lab_hallway', 'it holds the room it is in'); same(r.rm[2], 'hold', 'stance'); same(r.rm[3], 2, 'the squad'); same(r.rm[4], null, 'its card slot'); same(r.rm[5], 0, 'a follower that was not in the squad'); ok(/REMOVED FROM THE SQUAD/.test(r.rm[6]) && /MAIN HALLWAY/.test(r.rm[6]), 'said ' + r.rm[6]);
+        same(r.start.join(), '3,1', 'the start'); same(r.rm[0], 1, 'removed'); same(r.rm[1], 'arena', 'it holds the room it is in'); same(r.rm[2], 'hold', 'stance'); same(r.rm[3], 2, 'the squad'); same(r.rm[4], null, 'its card slot'); same(r.rm[5], 0, 'a follower that was not in the squad'); ok(/REMOVED FROM THE SQUAD/.test(r.rm[6]) && /ARENA/.test(r.rm[6]), 'said ' + r.rm[6]);
         same(r.add[0], 1, 'added'); same(r.add[1], true, 'in the squad'); same(r.add[2], true, 'the same card slot'); same(r.add[3], 3, 'the squad'); ok(/ADDED TO THE SQUAD · 3 OF 3/.test(r.add[4]), 'said ' + r.add[4]);
         same(r.full[0], 0, 'added to a full squad'); same(r.full[1], true, 'it stayed posted'); same(r.full[2], 3, 'the squad'); ok(/SQUAD FULL/.test(r.full[3]), 'said ' + r.full[3]);
         same(r.two[0], 2, 'two slots, three offered: two come'); same(r.two[1], 3, 'the squad'); same(r.two[2], 1, 'the one that did not fit keeps holding'); same(r.two[3], 3, 'the ones holding rooms'); same(r.slots, '0,1,2', 'the slots');
     });
     check('SWAP puts a follower that holds a room in the card of a squad member, who holds the room it is in; it refuses what is not a swap; DISBAND posts the whole squad, each in its own room, once', () => {
-        const r = J(`(function(){ const fs = __fresh(4), o = {}; const posted = fs.find(f => f.post), mem = fs.filter(f => !f.post); const h = __cell('lab_hallway'); mem[2].x = h[0]; mem[2].y = h[1]; const slot = mem[2].partySlot; floatingTexts.length = 0;
+        const r = J(`(function(){ const fs = __fresh(4), o = {}; const posted = fs.find(f => f.post), mem = fs.filter(f => !f.post); const h = __cell('arena'); mem[2].x = h[0]; mem[2].y = h[1]; const slot = mem[2].partySlot; floatingTexts.length = 0;
             o.swap = [partySwap(mem[2], posted), partyIsMember(posted), posted.partySlot === slot, mem[2].post, partyMembers().length, floatingTexts.map(t => t.text).join('|')];
             o.bad = [partySwap(mem[2], posted), partySwap(mem[0], mem[1]), partySwap(mem[0], null), partyMembers().length];
             const rooms = partyMembers().map(f => partyRoomOf(f)); floatingTexts.length = 0; const n = partyDisband(); o.disband = [n, partyMembers().length, partyPosted().length, partyPosted().every(f => f.stance === 'hold' && !!f.post), floatingTexts.map(t => t.text).join('|'), partyDisband()];
-            const g = __fresh(2); const h2 = __cell('lab_hallway'), c2 = __cell('crystal_chamber'); g[0].x = h2[0]; g[0].y = h2[1]; g[1].x = c2[0]; g[1].y = c2[1]; partyDisband(); o.rooms = g.map(f => f.post).join(); return o; })()`);
-        same(r.swap[0], true, 'swapped'); same(r.swap[1], true, 'the new one is in the squad'); same(r.swap[2], true, 'in the same card'); same(r.swap[3], 'lab_hallway', 'the old one holds its room'); same(r.swap[4], 3, 'the squad is still three'); ok(/SWAPPED IN/.test(r.swap[5]), 'said ' + r.swap[5]);
-        same(r.bad.join(), 'false,false,false,3', 'swaps that are not swaps'); same(r.disband[0], 3, 'disbanded'); same(r.disband[1], 0, 'the squad'); same(r.disband[2], 4, 'holding rooms'); same(r.disband[3], true, 'all posted'); ok(/SQUAD DISBANDED · 3/.test(r.disband[4]), 'said ' + r.disband[4]); same(r.disband[5], 0, 'a second DISBAND'); same(r.rooms, 'lab_hallway,crystal_chamber', 'each holds its own room');
+            const g = __fresh(2); const h2 = __cell('arena'), c2 = __cell('lab_hallway'); g[0].x = h2[0]; g[0].y = h2[1]; g[1].x = c2[0]; g[1].y = c2[1]; partyDisband(); o.rooms = g.map(f => f.post).join(); return o; })()`);
+        same(r.swap[0], true, 'swapped'); same(r.swap[1], true, 'the new one is in the squad'); same(r.swap[2], true, 'in the same card'); same(r.swap[3], 'arena', 'the old one holds its room'); same(r.swap[4], 3, 'the squad is still three'); ok(/SWAPPED IN/.test(r.swap[5]), 'said ' + r.swap[5]);
+        same(r.bad.join(), 'false,false,false,3', 'swaps that are not swaps'); same(r.disband[0], 3, 'disbanded'); same(r.disband[1], 0, 'the squad'); same(r.disband[2], 4, 'holding rooms'); same(r.disband[3], true, 'all posted'); ok(/SQUAD DISBANDED · 3/.test(r.disband[4]), 'said ' + r.disband[4]); same(r.disband[5], 0, 'a second DISBAND'); same(r.rooms, 'arena,lab_hallway', 'each holds its own room');
     });
 
     check('THE REPORTED BUG: the followers a squad button has dealt with leave the selection, so after REMOVE the next follower tapped is the only one selected and ADD takes exactly that one (it used to take the FIRST selected: the one just removed, back again); the same for SWAP and DISBAND', () => {
@@ -180,7 +181,7 @@ function measure(w, h) {
             o.duty = [f.duty || null, fs.filter(x => x.duty === 'worker').length]; o.info = JSON.stringify(unitInfo(f).jobs); ccApplyStance([fs[1]], 'hold'); o.held = JSON.stringify(unitInfo(fs[1]).jobs);
             o.fields = Object.keys(ccRow(f)).join() + '|' + Object.keys(ccSelectionSummary([f])).join() + '|' + Object.keys(ccFilter).join(); return o; })()`);
         same(r.gone, Array(12).fill('undefined').join(), 'work or roster-squad code is still there'); same(r.duty.join(), ',0', 'a duty'); ok(!/DUTY|WORKING|FIGHTING|WORK/.test(r.info), 'the INFO card talks of work: ' + r.info); ok(/STANCE/.test(r.info) && /IN THE SQUAD/.test(r.info), 'the INFO card does not say it is in the squad: ' + r.info);
-        ok(/HOLDING THE CRYSTAL CHAMBER/.test(r.held) && !/WORK/.test(r.held), 'the INFO card does not say which room it holds: ' + r.held); ok(!/duty|canWork|work|squadId/i.test(r.fields), 'a row, a summary or a filter still has a work or roster-squad field: ' + r.fields);
+        ok(/HOLDING THE FACILITY/.test(r.held) && !/WORK/.test(r.held), 'the INFO card does not say which room it holds: ' + r.held); ok(!/duty|canWork|work|squadId/i.test(r.fields), 'a row, a summary or a filter still has a work or roster-squad field: ' + r.fields);
     });
     check('the roster does not offer work or roster squads: no WORKING / FIGHTING filter, no WORK tag, no DUTY drop-down, no ALL TO WORK / ALL TO FIGHT, no MAKE SQUAD, and the phone\'s menu has none of them either; both keep SWITCH ROLES; the work and roster-squad files are gone', () => {
         const c = rd('js/commandcenter.js'), m = rd('js/radialmenu.js'), code = s => s.replace(/\/\/[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');

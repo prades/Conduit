@@ -43,6 +43,9 @@
 // 2026-12-12, THE SWITCH TO THE HEXAGON FLOOR (docs/HEXAGON-SWITCH-PLAN.md §(e)): every address's floor is the hexagon floor now. These checks were written over the old ground floor's
 // rooms (the camera on its stairs and walls, every room built, the walls that sink in each, the bodies placed in its rooms), so the page runs with ?hexfloor=off, the way back. The view on the
 // hexagon floor is drawn in tests/healbay.js, tests/circuit.js and tests/circuittutorial.js (their real pages, ?engine=3d) and tests/hexfloor.js (its rooms read by view3d/gamemap.js).
+// NOT YET MOVED (2026-12-12, the owner: "Now", of moving the suites set up on the old floor; docs/OPEN-QUESTIONS.md, "The capsule", item 3): tried on the hexagon floor it failed 48 of its
+// checks, nearly all because its fifteen pages are laid out round the old Crystal Chamber's spot (13, 19) and its rooms (an attack's path from there runs into the floor's furniture, the
+// Experiment Lab's and the stair rooms' floors are gone, the old Sewers' look is reached through them). Re-pointing every page to the floor's own spots is its own piece of work, still open.
 const fs = require('fs'), path = require('path'), os = require('os'), crypto = require('crypto');
 const { execFileSync } = require('child_process');
 const { FOE } = require('./testfoe.js');
@@ -101,7 +104,7 @@ function onePage(query, post, pre) {
     let html = rd('game.html').replace(/<head>/i, '<head><base href="file://' + ROOT + '/">').replace(/<\/body>/i, () => '<script>' + FOE + '</script><script>' + post + '</script></body>');
     if (pre) html = html.replace(/<script src="js\/init\.js/, () => '<script>' + pre + '</script><script src="js/init.js');
     fs.writeFileSync(file, html); let dom = '';
-    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--allow-file-access-from-files', '--user-data-dir=' + prof, '--window-size=1180,820', '--virtual-time-budget=60000', '--dump-dom', require('./domstub.js').oldFloorPage('file://' + file + '?' + query)], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 480000, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = String(e.stdout || ''); }   /* (six minutes for a hung browser: in a full run, four suites at a time, the page took over four on 2026-11-16) */
+    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--allow-file-access-from-files', '--user-data-dir=' + prof, '--window-size=1180,820', '--virtual-time-budget=60000', '--dump-dom', 'file://' + file + '?' + query + '&hexfloor=off'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 480000, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = String(e.stdout || ''); }   /* (six minutes for a hung browser: in a full run, four suites at a time, the page took over four on 2026-11-16) */
     try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}
     const m = dom.match(/<pre id="__v3"[^>]*>([\s\S]*?)<\/pre>/); return m ? JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')) : { none: true };
 }

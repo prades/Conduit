@@ -4,8 +4,9 @@
 // gone, that a Technomancer fights with nothing in hand, and what is kept for the Player cards:
 //   THE ZAP     ARC WARDEN's (js/playercards.js): electric damage, more with every relay online, cutting short a bite being wound up
 //   THE BOLT    how the zap, and ARC SLINGER's jump, are drawn
-// 2026-12-12, THE SWITCH TO THE HEXAGON FLOOR (docs/HEXAGON-SWITCH-PLAN.md §(e)): this suite's set-ups stand on the old ground floor's places (its coordinates, relays or the old tutorial's
-// objectives), so it runs on the old floor with ?hexfloor=off, the way back; what it checks is the same code on either floor unless its own lines say otherwise.
+// 2026-12-12, MOVED TO THE HEXAGON FLOOR (the owner, asked whether to move the suites still set up on the old ground floor: "Now"; docs/OPEN-QUESTIONS.md, "The capsule", item 3): from the
+// switch until then this suite ran on the old floor, the way back; it runs on the tests' own game now, the hexagon floor ('?tutorial=skip'), its set-ups on the floor's rooms and areas. What
+// only the old floor had is retired where it was checked, each with a dated note; a check that changed for the floor says so where it is.
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
@@ -21,7 +22,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 function near(a, b, tol, m) { if (!(Math.abs(a - b) <= tol)) throw new Error(`${m}: expected about ${b}, got ${a}`); }
 
 (async () => {
-    const context = vm.createContext(makeBrowserSandbox({}, '?hexfloor=off'));
+    const context = vm.createContext(makeBrowserSandbox({}));
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
@@ -65,9 +66,9 @@ function near(a, b, tol, m) { if (!(Math.abs(a - b) <= tol)) throw new Error(`${
     group('THE ZAP, kept for ARC WARDEN (a Player card): electric damage, a bite cut short');
     check('the zap is the arc\'s number as it was: 14 × 1.3, and TECHNO.arc.perRelay more for every relay online', () => {
         const r = J(`(function(){ __tc(); const ids = Object.keys(_fp.relays), was = ids.map(id => _fp.relays[id].online); ids.forEach(id => { _fp.relays[id].online = false; });
-            const o = { n: ids.length, d0: technoArcDamage(), r0: technoRelays() }; ids.slice(0, 3).forEach(id => { _fp.relays[id].online = true; }); o.d3 = technoArcDamage(); o.r3 = technoRelays();
+            const o = { n: ids.length, d0: technoArcDamage(), r0: technoRelays() }; o.k = Math.min(3, ids.length); ids.slice(0, o.k).forEach(id => { _fp.relays[id].online = true; }); o.d3 = technoArcDamage(); o.r3 = technoRelays();
             ids.forEach((id, i) => { _fp.relays[id].online = was[i]; }); o.base = TECHNO.arc.base * TECHNO.arc.mult; return o; })()`);
-        ok(r.n >= 3, 'relays: ' + r.n); same(r.r0, 0, 'relays online at first'); same(r.r3, 3, 'relays online'); near(r.base, 18.2, 0.001, '14 × 1.3'); near(r.d0, r.base, 0.06, 'the zap with none online'); near(r.d3, r.base * (1 + 3 * TECHNO_PER_RELAY), 0.06, 'the zap with three online');
+        ok(r.n >= 1, 'relays: ' + r.n); same(r.r0, 0, 'relays online at first'); same(r.r3, r.k, 'relays online'); near(r.base, 18.2, 0.001, '14 × 1.3'); near(r.d0, r.base, 0.06, 'the zap with none online'); near(r.d3, r.base * (1 + r.k * TECHNO_PER_RELAY), 0.06, 'the zap with ' + r.k + ' online');   // (the hexagon floor has fewer relays than the old floor's three or more: as many as it has, up to three, since 2026-12-12)
     });
     check('it lands at once, Elemental (an ant resists it), and is the player\'s hit', () => {
         const r = J(`(function(){ __tc(); const e = __dummy(4, 0), h0 = e.health; _tcZap(e, technoArcDamage());
