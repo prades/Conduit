@@ -49,7 +49,13 @@ const stubCtx = () => new Proxy({}, {
 // `store` is handed in so a test can seed localStorage before the page boots,
 // which is the only way to exercise the restore-from-save paths.
 // `search`: the page's address after the ?, for a suite that needs a switch at boot (the old Sewers' suites: '?oldsewers', js/facilitymap.js OLD_SEWERS_ON).
-function makeBrowserSandbox(store = {}, search = '') {
+// THE TESTS' OWN GAME SINCE THE HEXAGON FLOOR BECAME EVERY ADDRESS'S (2026-12-12; docs/HEXAGON-SWITCH-PLAN.md §(e)): with no address given, a suite gets '?tutorial=skip', the hexagon floor
+// with the old three followers (electric, core, fire) and the Circuit's tutorial passed, the game most suites test their fights, cards and followers in. Until the switch it was the old floor's
+// plain address. A suite that means the plain address (a new game: no follower until one picks you) says so with '' (tests/foundation.js, tests/circuittutorial.js), and one that tests the old
+// floor says '?hexfloor=off'.
+const TESTS_DEFAULT_SEARCH = '?tutorial=skip';
+function makeBrowserSandbox(store = {}, search) {
+    if (search === undefined) search = TESTS_DEFAULT_SEARCH;
     const sandbox = {
         console,
         Math, JSON, Date, Object, Array, String, Number, Boolean, Map, Set, WeakMap, Symbol,

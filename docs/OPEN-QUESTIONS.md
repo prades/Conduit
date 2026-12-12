@@ -162,8 +162,8 @@ Every creature, the Ant Nest, the queens, the raids and the clone system are rem
 ## The healing bay (2026-12-11, build `2026-11-17jo`; `COMBAT.md` §10b, `FACILITY.md`)
 - **How fast it heals:** a tenth of a follower's max a second (empty to whole in ten seconds) is the agent's stand-in.
 - **When followers go to it on their own:** today, out of a fight, any of yours below its max while you and it are within 10 tiles of the bay; it stays till whole. Should it wait for you to step onto the bay, or only go when badly hurt?
-- **Power:** the charging station needed the hallway relay's power; the bay heals with none. Should it need power (the relays are not on the hexagon floor yet)?
-- **The old floor:** without `?hexfloor` the CHARGING STATION is still there (gun and power cell). Should it become a bay there too, or go when the hexagon floor replaces the old one?
+- ~~**Power:** the charging station needed the hallway relay's power; the bay heals with none. Should it need power (the relays are not on the hexagon floor yet)?~~ **Answered 2026-12-12** (the owner, with the switch): **the healing bay always works, with no power needed** (as built; the floor is powered from the start anyway).
+- ~~**The old floor:** without `?hexfloor` the CHARGING STATION is still there (gun and power cell). Should it become a bay there too, or go when the hexagon floor replaces the old one?~~ **Answered 2026-12-12** with the switch (`HEXAGON-SWITCH-PLAN.md`): the hexagon floor is every address's, so no player meets the old charger; it stays as it was only on the old floor behind `?hexfloor=off`, a way back for testing (*the agent's reading*).
 
 ## The wheel of twelve (2026-12-07, build `2026-11-17jh`; `COMBAT.md` §11)
 - **ICE beats nothing in play.** On the approved wheel ICE beats MAGNETIC and METAL, neither in the game yet, while FIRE (and ROCK, later) beats it. Till they come an ice follower has only a weakness. Keep it so till the four arrive, or move something for now? *Open, the owner's.*

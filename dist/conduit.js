@@ -25,7 +25,8 @@ function enginePlan(protocol, search) {
     const view3d = eng === "3d" || plain;
     const cam = view3d && !/[?&]cam=iso(?:&|$)/.test(s) && (plain || /[?&]cam=low(?:&|$)/.test(s)) ? "low" : null;
     const instinct = !/[?&]instinct=off(?:&|$)/.test(s) && (plain || /[?&]instinct\b/.test(s));
-    return { view3d, cards: view3d && (bat ? bat === "cards" : plain || /[?&]cards\b/.test(s)), plain, cam, instinct };
+    const hexfloor = !/[?&]hexfloor=off(?:&|$)/.test(s);
+    return { view3d, cards: view3d && (bat ? bat === "cards" : plain || /[?&]cards\b/.test(s)), plain, cam, instinct, hexfloor };
 }
 const ENGINE_PLAN = enginePlan(typeof location !== "undefined" && location ? location.protocol : "", typeof location !== "undefined" && location ? location.search : "");
 try {
@@ -20739,14 +20740,14 @@ function _handleInfoPanelTap(tx, ty) {
 /* js/classes.js */
 const CLASSES = {
     gunslinger: { id: "gunslinger", name: "GAMBLER", colour: "#ffb347", tagline: "Luck, nerve and a stacked deck.",
-        blurb: ["Finds weapons, ammunition and tactical equipment.", "Fights from the Security Room and the Armory.", "Cannot use the Technomancer's tech or the Mutator's samples."],
-        rooms: ["armory", "security_room"], startKit: [["flare", 1]], skills: ["tactical"] },
+        blurb: ["Finds weapons, ammunition and tactical equipment.", "Fights from the Armory.", "Cannot use the Technomancer's tech or the Mutator's samples."],
+        rooms: ["armory"], startKit: [["flare", 1]], skills: ["tactical"] },
     technomancer: { id: "technomancer", name: "TECHNOMANCER", colour: "#31e8ff", tagline: "Electrical infrastructure and technology.",
-        blurb: ["Works with the facility's power, its lamp and its machines.", "Builds a spider mech in the Warehouse and tunes its monitor lamp.", "Cannot use the Gambler's gear or the Mutator's samples."],
-        rooms: ["experiment_lab", "teleport_room_1", "lab_passage"], startKit: [["power_cell", 1]], skills: ["repair", "tech"] },
+        blurb: ["Works with the facility's power, its lamp and its machines.", "Builds a spider mech in the Experiment Lab and tunes its monitor lamp.", "Cannot use the Gambler's gear or the Mutator's samples."],
+        rooms: ["lab_hallway"], startKit: [["power_cell", 1]], skills: ["repair", "tech"] },
     mutator: { id: "mutator", name: "MUTATOR", colour: "#c06bff", tagline: "Biological samples, DNA and creature evolution.",
         blurb: ["Mends its side with serum.", "Works with samples, DNA and experimentation.", "Cannot use the Gambler's gear or the Technomancer's tech."],
-        rooms: ["experiment_lab", "crystal_chamber"], startKit: [["mutagen_sample", 1]], skills: ["bio"] },
+        rooms: ["lab_hallway"], startKit: [["mutagen_sample", 1]], skills: ["bio"] },
 };
 const CLASS_ORDER = ["gunslinger", "technomancer", "mutator"];
 const CLASS_RULES = { carryOthers: true, useOthers: false };
@@ -20989,6 +20990,16 @@ function playerGearFacing(row) {
 function facilityGearTick() {
     if (typeof playerClassKey === "undefined" || playerClassKey !== "mutator" || classHas("labcoat"))
         return;
+    if (typeof HEX_FLOOR_ON !== "undefined" && HEX_FLOOR_ON && typeof _ciZone === "function" && typeof _ciIn === "function") {
+        const Z = _fp.gearLab || (_fp.gearLab = _ciZone("hx_lab"));
+        if (Z) {
+            if (_ciIn(Z, player.visualX, player.visualY)) {
+                classGrant("labcoat");
+                facilityGearSay();
+            }
+            return;
+        }
+    }
     const T = _fp.gearTrail = _fp.gearTrail || { i: 0 };
     const here = typeof facilityRoomAt === "function" && _fp && _fp.F ? facilityRoomAt(player.visualX, player.visualY, _fp.F) : null;
     if (!here)
@@ -37714,7 +37725,7 @@ const SEWER_DUNGEON_MAP = {
 const HEX_FLOOR_MAP = {
     place: [0, 86.48000000000002],
     rooms: [
-        { "id": "lab_hallway", "label": "Facility", "level": 0, "status": "placed", "wall_material": "solid", "hex_floor": true, "polygon": [[79.36, 510.94], [37.06, 584.22], [0.56, 647.42], [57.92, 746.78], [154.56, 746.78], [146.4, 760.88], [245.12, 761.08], [154.56, 604.22], [166.1, 584.22], [271.26, 402.08], [265.12, 402.08], [212, 310.08], [232.02, 310.08], [285.1, 402.08], [330.5, 480.68], [608.6, 480.68], [608.6, 500.68], [318.96, 500.68], [241.5, 634.82], [313.88, 760], [466.26, 760], [518.04, 670.3], [727.86, 670.3], [767.76, 739.42], [925.74, 739.42], [996.2, 617.4], [917.26, 480.68], [912.92, 473.16], [1005.62, 312.58], [927.68, 177.6], [875.92, 86.48], [741.74, 86.48], [685.62, 183.68], [733, 265.74], [536, 266.48], [352, 266.48], [352, 246.48], [532.94, 246.48], [569.2, 183.68], [513.08, 86.48], [238.64, 86.48], [175.8, 195.32], [135.88, 126.18], [42.7, 126.18], [0, 200.14], [63.48, 310.08], [79.34, 337.66], [-20.6, 337.66], [-70.6, 424.26], [-20.6, 510.88]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall"], "hangout": [[330.5, 480.68], [218.4, 674.82], [267.6, 760], [466.26, 760], [518.04, 670.3], [727.86, 670.3], [727.86, 480.68], [608.6, 480.68]], "zones": { "front_lobby": [[687.06, 345.3], [567.76, 345.3], [521.82, 265.74], [569.2, 183.68], [513.08, 86.48], [238.64, 86.48], [175.8, 195.32], [232, 310.08], [278.18, 390.08], [330.5, 480.68], [342.18, 480.68], [342.18, 406.48], [600.6, 406.48], [600.6, 480.68], [608.6, 480.68], [687.06, 480.68]], "hx_lab": [[129.4, 424.26], [79.4, 337.66], [-20.6, 337.66], [-70.6, 424.26], [-20.6, 510.88], [79.4, 510.88]] }, "objects": [{ "id": "crystal", "type": "objective", "at": [100, 215], "radius": 40, "status": "placed" }] }
+        { "id": "lab_hallway", "label": "Facility", "level": 0, "status": "placed", "wall_material": "solid", "hex_floor": true, "polygon": [[79.36, 510.94], [37.06, 584.22], [0.56, 647.42], [57.92, 746.78], [154.56, 746.78], [146.4, 760.88], [245.12, 761.08], [154.56, 604.22], [166.1, 584.22], [271.26, 402.08], [265.12, 402.08], [212, 310.08], [232.02, 310.08], [285.1, 402.08], [330.5, 480.68], [608.6, 480.68], [608.6, 500.68], [318.96, 500.68], [241.5, 634.82], [313.88, 760], [466.26, 760], [518.04, 670.3], [727.86, 670.3], [767.76, 739.42], [925.74, 739.42], [996.2, 617.4], [917.26, 480.68], [912.92, 473.16], [1005.62, 312.58], [927.68, 177.6], [875.92, 86.48], [741.74, 86.48], [685.62, 183.68], [733, 265.74], [536, 266.48], [352, 266.48], [352, 246.48], [532.94, 246.48], [569.2, 183.68], [513.08, 86.48], [238.64, 86.48], [175.8, 195.32], [135.88, 126.18], [42.7, 126.18], [0, 200.14], [63.48, 310.08], [79.34, 337.66], [-20.6, 337.66], [-70.6, 424.26], [-20.6, 510.88]], "edge_kinds": ["wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall", "wall"], "hangout": [[330.5, 480.68], [218.4, 674.82], [267.6, 760], [466.26, 760], [518.04, 670.3], [727.86, 670.3], [727.86, 480.68], [608.6, 480.68]], "zones": { "front_lobby": [[687.06, 345.3], [567.76, 345.3], [521.82, 265.74], [569.2, 183.68], [513.08, 86.48], [238.64, 86.48], [175.8, 195.32], [232, 310.08], [278.18, 390.08], [330.5, 480.68], [342.18, 480.68], [342.18, 406.48], [600.6, 406.48], [600.6, 480.68], [608.6, 480.68], [687.06, 480.68]], "hx_lab": [[129.4, 424.26], [79.4, 337.66], [-20.6, 337.66], [-70.6, 424.26], [-20.6, 510.88], [79.4, 510.88]] }, "areas": [{ "id": "crystal_chamber", "label": "Crystal Chamber", "poly": [[175.8, 195.32], [135.88, 126.18], [42.7, 126.18], [0, 200.14], [63.48, 310.08], [232, 310.08]] }, { "id": "front_lobby", "label": "Server Room", "poly": [[687.06, 345.3], [567.76, 345.3], [521.82, 265.74], [569.2, 183.68], [513.08, 86.48], [238.64, 86.48], [175.8, 195.32], [232, 310.08], [278.18, 390.08], [330.5, 480.68], [342.18, 480.68], [342.18, 406.48], [600.6, 406.48], [600.6, 480.68], [608.6, 480.68], [687.06, 480.68]] }, { "id": "show_room", "label": "Card Shop", "poly": [[917.26, 480.68], [912.92, 473.16], [1005.62, 312.58], [927.68, 177.6], [875.92, 86.48], [741.74, 86.48], [685.62, 183.68], [733, 265.74], [687.06, 345.3], [687.06, 480.68]] }, { "id": "hx_stairs_up", "label": "Stairs Up", "poly": [[727.86, 670.3], [767.76, 739.42], [925.74, 739.42], [996.2, 617.4], [917.26, 480.68], [727.86, 480.68]] }, { "id": "lab_hallway", "label": "Main Hallway", "poly": [[330.5, 480.68], [218.4, 674.82], [267.6, 760], [466.26, 760], [518.04, 670.3], [727.86, 670.3], [727.86, 480.68], [608.6, 480.68]] }, { "id": "hx_observation_way", "label": "Way to the Observation Deck", "poly": [[37.06, 584.22], [0.56, 647.42], [57.92, 746.78], [154.56, 746.78], [207.24, 655.5], [166.1, 584.22]] }, { "id": "hx_stairs_hallway", "label": "Stairs Hallway", "poly": [[166.1, 584.22], [278.18, 390.08], [232, 310.08], [63.48, 310.08], [129.4, 424.26], [37.06, 584.22]] }, { "id": "lounge", "label": "Lounge", "poly": [[342.18, 480.68], [600.6, 480.68], [600.6, 406.48], [342.18, 406.48]] }, { "id": "hx_lab", "label": "Experiment Lab", "poly": [[129.4, 424.26], [79.4, 337.66], [-20.6, 337.66], [-70.6, 424.26], [-20.6, 510.88], [79.4, 510.88]] }], "objects": [{ "id": "crystal", "type": "objective", "at": [100, 215], "radius": 40, "status": "placed" }] }
     ],
     interiors: [],
     openings: [],
@@ -37826,7 +37837,7 @@ const HEX_FLOOR_MAP = {
 };
 ;
 /* js/facilitymap.js */
-const HEX_FLOOR_ON = typeof location !== "undefined" && /[?&]hexfloor\b/.test(location.search || "");
+const HEX_FLOOR_ON = typeof ENGINE_PLAN !== "undefined" && ENGINE_PLAN ? ENGINE_PLAN.hexfloor !== false : !(typeof location !== "undefined" && location && /[?&]hexfloor=off(?:&|$)/.test(location.search || ""));
 const OLD_SEWERS_ON = typeof location !== "undefined" && /[?&]oldsewers\b/.test(location.search || "");
 const SEWER_DUNGEON_ON = !OLD_SEWERS_ON;
 const FACILITY_MAP = {
@@ -38882,7 +38893,7 @@ function hexFloorApply(M, H) {
     if (M.props.some(p => p.id === "hx_pay_kiosk_1") && !M.stations.some(s => s.id === "st_card_shop"))
         M.stations.push({ id: "st_card_shop", room: "lab_hallway", prop: "hx_pay_kiosk_1", kind: "card_shop" });
     const props = new Set(M.props.map(p => p.id)), ports = new Set(M.portals.map(p => p.id));
-    M.stations = M.stations.filter(s => !s.prop || props.has(s.prop));
+    M.stations = M.stations.filter(s => (!s.prop || props.has(s.prop)) && s.kind !== "junction");
     M.portals = M.portals.filter(p => ports.has(p.to));
     const ops = new Set(M.openings.map(o => o.id)), ramps = new Set(M.ramps.map(r => r.id));
     ports.clear();
@@ -41016,6 +41027,7 @@ function facilitySaveApply(d) {
         player.x = player.targetX = player.visualX = at[0];
         player.y = player.targetY = player.visualY = at[1];
         player.fpPath = null;
+        _fp.loadedAt = true;
     }
     for (const f of followers) {
         f.x = player.x + (Math.random() - 0.5) * 1.2;
@@ -43003,8 +43015,14 @@ function hexFloorStart(F) {
     const S = _fp.tut && _fp.tut.script;
     if (S && typeof TUT_STEPS !== "undefined") {
         S.step = TUT_STEPS.length;
-        S.doneAt = Math.max(1, typeof frame !== "undefined" ? frame : 1);
+        S.doneAt = S.doneAt || Math.max(1, typeof frame !== "undefined" ? frame : 1);
     }
+    if (typeof classPickerOpen !== "undefined" && typeof classPickerMode !== "undefined" && classPickerMode !== "switch")
+        classPickerOpen = false;
+    if (_fp.relays && typeof facilityJunctionRepair === "function" && !(typeof junctionRepaired === "function" && junctionRepaired()))
+        facilityJunctionRepair(true);
+    if (_fp.loadedAt || (typeof testChamberOn === "function" && testChamberOn()) || (typeof fluxLabOn === "function" && fluxLabOn()))
+        return true;
     const cs = partyRoomCells("lab_hallway"), s = hexFloorHallSpot();
     if (!cs.length || !s)
         return false;
@@ -51664,7 +51682,19 @@ function facilityZoneName() {
     if (r)
         _fp.zoneRoom = r.id;
     const area = _fp.zoneRoom ? facilityAreaAt(player.visualX, player.visualY, _fp.zoneRoom) : null;
-    return area ? area.label : _fp.zoneRoom ? facilityRoomName(_fp.zoneRoom) : null;
+    const hx = !area && _fp.zoneRoom ? facilityHexAreaAt(player.visualX, player.visualY, _fp.zoneRoom) : null;
+    return area ? area.label : hx ? hx : _fp.zoneRoom ? facilityRoomName(_fp.zoneRoom) : null;
+}
+function facilityHexAreaAt(x, y, room) {
+    const r = _fp && _fp.F && _fp.F.byId ? _fp.F.byId.get(room) : null, A = r && r.raw && r.raw.hex_floor && Array.isArray(r.raw.areas) ? r.raw.areas : null;
+    if (!A || typeof facilityScale !== "function")
+        return null;
+    if (!r._hexAreas)
+        Object.defineProperty(r, "_hexAreas", { value: A.map(a => ({ label: a.label, poly: a.poly.map(q => [q[0] / facilityScale() + 0.5, q[1] / facilityScale() + 0.5]) })), enumerable: false });
+    for (const a of r._hexAreas)
+        if (facilityPointInPoly(x, y, a.poly))
+            return a.label;
+    return null;
 }
 function facilityAreaAt(x, y, room) {
     if (!_fp || !_fp.F)
@@ -59819,6 +59849,8 @@ function sqSpot() {
 }
 function _sqStation() { return typeof _fp !== "undefined" && _fp && _fp.stations ? _fp.stations.find(s => s.id === "st_sidequest") || null : null; }
 function sqPlace(announce) {
+    if (sqHereNot())
+        return false;
     const S = sqState();
     if (!S || typeof _fp === "undefined" || !_fp || !_fp.items || !_fp.stations)
         return false;
@@ -59843,7 +59875,10 @@ function sqPlace(announce) {
         dialogueSay("player", atC ? "◈ SIDE QUEST IS WAITING BY THE CRYSTAL" : atL ? SIDEQUEST.lines.moved : SIDEQUEST.lines.gone, { key: atC ? "sq:crystal" : atL ? "sq:lounge" : "sq:opened" });
     return true;
 }
+function sqHereNot() { return typeof HEX_FLOOR_ON !== "undefined" && !!HEX_FLOOR_ON; }
 function sqTick() {
+    if (sqHereNot())
+        return;
     sqTutTick();
     const S = sqState();
     if (!S)
