@@ -163,6 +163,15 @@ Asked after ADOBE's look was approved and the other two were left as drafts. Ask
 - "ADOBE is built. What should come next for the GROUND line after ADOBE?" (Offered: DUST FEELER: interview, "Before building DUST FEELER's tunnel, buried ability and tunnel network, I ask you a few short questions about DUST FEELER: how far apart a tunnel's two ends can be, what a trip through one costs, how much 'buried' protects DUST FEELER. Then I build DUST FEELER."; DUST FEELER: build, mark guesses; Merge DUSTJAW and ADOBE.) The owner: **"DUST FEELER: interview (Recommended)"**.
 - *The agent's in these:* the wording of every option.
 
+**DUST FEELER, before its build: six answers (2026-12-12, by question box, each question and option naming DUST FEELER).**
+- Where the two ends of DUST FEELER's tunnel go. (Offered: from itself, "One end of DUST FEELER's tunnel opens under DUST FEELER itself. You drag the card to choose where the other end comes up, up to 6 hexes away (my number, you can change it)."; you pick both, within 6 hexes of DUST FEELER; anywhere in the room, any distance.) The owner: **"DUST FEELER: from itself (Recommended)"**.
+- What a trip through DUST FEELER's tunnel costs a follower. (Offered: one step of its MOVE, "keep walking if it has steps left"; the whole move, "it comes up at the other end and stops there"; free, at once, "pops out of the other end immediately, costing nothing".) The owner: **"DUST FEELER: the whole move"**.
+- How much BURIED takes off, and what counts as far away. (Offered: ×0.7 from an enemy not on a hex right beside DUST FEELER, "the same size as ADOBE's brick armour"; half from one not beside it; ×0.7 from 3 or more hexes away only.) The owner: **"DUST FEELER: ×0.7, not next (Recommended)"**.
+- Whether DUST FEELER's tunnel goes under a wall (ADOBE's fort, another card's wall). (Offered: yes, under walls, "your followers can pass under ADOBE's fort and come up behind it"; walls block it.) The owner: **"DUST FEELER: yes, under walls (Recommended)"**.
+- How the TUNNEL NETWORK works, given a trip costs the whole move. (Offered: any hex, 3 turns, "any of your followers can spend its move to come up on any empty hex of the battle floor, near or far, under walls too"; the same for 2 turns; free trips for 3 turns, one step each.) The owner: **"DUST FEELER: any hex, 3 turns (Recommended)"**.
+- How long one tunnel stays open ("a few turns"). (Offered: 3 turns, "DUST FEELER's card recharges meanwhile, so usually one DUST FEELER tunnel at a time"; 2 turns; until DUST FEELER falls or opens a new one.) The owner: **"DUST FEELER: 2 turns"**.
+- *The agent's in these:* the wording of every option; the 6 hexes of the tunnel's reach (named in the option as the agent's number).
+
 ## 4. Non-goals (now)
 - ROCK's and METAL's creatures (next, each by its own interview); LIGHT ("No light yet"); WATER stays got by its code.
 - No change to the element chart.
