@@ -1,5 +1,5 @@
-// THE GROUND LINE'S BIGGER MOVES (docs/GROUND-LINE.md §3.5 the owner's answers, §5.4 as built; stage 3 of five). The owner, 2026-12-11, the deep interviews ("Interview me"), and 2026-12-12,
-// question boxes that named each creature. Stage 3 is built one creature at a time: DUSTJAW's here (3a); ADOBE's and DUST FEELER's follow.
+// THE GROUND LINE'S BIGGER MOVES (docs/GROUND-LINE.md §3.5 the owner's answers, §5.4 to §5.6 as built; stage 3 of five). The owner, 2026-12-11, the deep interviews ("Interview me"), and 2026-12-12,
+// question boxes that named each creature. Stage 3 is built one creature at a time: DUSTJAW's (3a), ADOBE's (3b), DUST FEELER's (3c).
 // BOTH KINDS OF FIGHT (the owner, 2026-12-12, asked whether card battles alone are right: "DUSTJAW: real-time fights too"): a GROUND form's second attack and its Ultimate work in a CARD BATTLE
 // (cards, on hexes, counted in turns: the rules below "IN A CARD BATTLE") and in a FIGHT IN REAL TIME (the game as it was: its second attack a row of js/moves.js MOVES, chosen on its INFO as
 // every form's; its Ultimate js/elements.js FORM_ULTIMATES, fired from its squad card; tiles and frames: "IN A FIGHT IN REAL TIME"). Its ABILITY is always on, everywhere, on either side.
@@ -30,9 +30,15 @@
 //                        its hexes or is pushed there, no line crosses them, an enemy with no way strikes it); in real time a row of brick blocks (groundFortKeep, groundFortStops).
 //                        THE CUBE (the owner, 2026-12-12: "Cubes should be out of the fight they should roll. Robots should be on the sidelines may be visible, but not interfere"): the boulder
 //                        never hurts it and the fort does not hold it; that direction itself is docs/BATTLE-STAGE.md §5's, not built here.
-// THE NAMES ARE PLACE-HOLDERS: FROM UNDER, ANCHORED, SINKHOLE, BOULDER, BRICK ARMOUR and FORT are labels from the owner's words and the options ("Rooted" is a state's name already, so the
+//   DUST FEELER TUNNEL   its second attack, no damage. The owner: a tunnel between two spots, "Only your squad", then 2026-12-12 "DUST FEELER: from itself" (near end under it, far end where
+//                        the card is dropped, up to 6 hexes: the 6 the agent's), "DUST FEELER: the whole move" (a trip is a follower's whole MOVE), "DUST FEELER: yes, under walls", "DUST FEELER:
+//                        2 turns" (open). In a card battle the far end is a square of the follower's MOVE (groundTunnelReach, js/cardbattle.js _cbReachable/_cbWalkTick); in real time your
+//                        followers near an end whose enemy is nearer the other go through by themselves (groundTunnelTick; the agent's reading).
+//            BURIED      its ability. The owner: "attacks from far away hurt it less"; "DUST FEELER: ×0.7, not next": the whole hit ×0.7 from a striker not next to it (groundBuriedMult).
+//            TUNNEL NETWORK its Ultimate. The owner: the whole squad comes up anywhere; "DUST FEELER: any hex, 3 turns": a MOVE can come up on any free hex, under walls too.
+// THE NAMES ARE PLACE-HOLDERS: FROM UNDER, ANCHORED, SINKHOLE, BOULDER, BRICK ARMOUR, FORT, TUNNEL, BURIED and TUNNEL NETWORK are labels from the owner's words and the options ("Rooted" is a state's name already, so the
 // ability has another). The owner names them.
-// THE AGENT'S, PROVISIONAL (docs/GROUND-LINE.md §5.4):
+// THE AGENT'S, PROVISIONAL (docs/GROUND-LINE.md §5.4; ADOBE's §5.5, DUST FEELER's §5.6):
 //   - every number the owner did not give. In a card battle: FROM UNDER's recharge (2 turns, from its 2.5 s) and its 2 energy; the slow's chance and length (the everyday hit's own in a battle:
 //     15%, 1 turn); SINKHOLE's reach (6 hexes), its damage (×2 its power) and its 8 energy. In real time: the same counted in tiles and frames (a row 3 tiles long and a hex wide; the slow as its
 //     everyday hit slows; the hole the enemy picked and those within 1.2 tiles of it; ROOTED a turn's time, 2 s: it cannot walk, no push and no pull moves it, and it still attacks);
@@ -51,26 +57,33 @@
 // THE LOOKS (the agent's, for the owner to see): the card's hexes lit as it is dragged; an effect each ('fromunder', 'sinkhole', 'boulder', 'fortwall') drawn by view3d/attacks_ground.js in the
 // 3D view and by js/elements.js in the 2D frame.
 const GROUND_MOVES = {
-    moves: { from_under: true, boulder: true },      // the ground line's second attacks (their rows: js/moves.js MOVES): in a card battle each plays by this file's rules, not as a spread attack
+    moves: { from_under: true, boulder: true, tunnel: true },   // the ground line's second attacks (their rows: js/moves.js MOVES): in a card battle each plays by this file's rules, not as a spread attack
     under: { len: 3, wide: 0.5, slow: 1 },           // FROM UNDER: its row's hexes (the owner's), tiles in real time; half the row's width in real time (a hex's); the slow's turns in a battle
     anchored: { dustjaw: 1 },                        // the forms nothing pushes or pulls
     armour: { adobe: 1 },                            // the forms physical hits hurt less (BRICK ARMOUR)
     shotUnder: { adobe: 1 },                         // the forms whose everyday shot runs under walls and cover (GRAVEL)
-    ult: { dustjaw: "sinkhole", adobe: "fort" },     // form: its Ultimate
+    buried: { dustfeeler: 1 },                       // the forms a hit from afar hurts less (BURIED)
+    buriedNear: { cb: 1.2, rt: 1.6 },                // BURIED: "next to it": in a card battle a striker on one of the 6 hexes round it (middles under 1.2 apart, the owner's "not next"); in real time within 1.6 tiles (the agent's)
+    ult: { dustjaw: "sinkhole", adobe: "fort", dustfeeler: "network" },   // form: its Ultimate
     boulder: { reach: 7, r: 1, wait: 2, turns: 2, onto: 0.5, near: 1.2, flee: 0.85 },   // hexes (tiles in real time) to where it is aimed; the ring's hexes round where it lands; rounds till it lands in a card battle (it lands as the round `wait` after the one it was played in begins); real time: its wait in turns, the tiles from the mark a body is defeated in, the tiles the ring reaches, the tiles a body walks off it to
     fort: { turns: 3, hp: 12, at: [0.5, 0.4, 0.6, 0.3, 0.7], far: 12, step: 0.25, rt: { r: 0.5, gap: 0.9, len: 6, reach: 8, press: 0.55, bite: 60, body: 0.3 } },   // turns it stands; health a hex (a block in real time); where along the line between the sides its line may cross (halfway first); hexes it runs each way at most; the step its line is laid by; real time: a block's size and spacing, tiles each way, the tiles it looks for enemies in, how near an enemy strikes a block and how often (frames), a body's size
+    tunnel: { reach: 6, turns: 2, rt: { reach: 6, near: 1, door: 1.5, gain: 2, rest: 1, far: 12 } },   // TUNNEL: hexes to its far end (the agent's 6, named in the owner's question); turns it stays open (the owner's "2 turns"); real time: tiles to the enemy its far end opens by, how near that enemy, how near an end a follower goes in, how much nearer its enemy the trip must bring it, turns before it travels again, tiles an enemy is looked for in
+    net: { turns: 3, rt: { far: 12, beside: 1, back: 3, gap: 2 } },   // TUNNEL NETWORK: turns (the owner's "any hex, 3 turns"); real time: tiles an enemy is looked for in, where it comes up (a Brawler beside its enemy, the others 3 tiles off it), the tiles further than that before it travels
     sink: { reach: 6, r: 1, near: 1.2, mult: 2, turns: 1, under: true, dip: 22 },   // hexes (tiles in real time) to the enemy picked; the hexes round its own; in real time, the tiles round it; × its power; ROOTED's turns (the owner's: "One turn"); under: in a card battle DUSTJAW stays under the ground while it holds them (the look); dip: how far a body it holds sinks in the 2D frame, px
     life: { under: 34, sink: 70, dive: 22, close: 16, fall: 10, land: 46, fade: 24 },   // frames: the looks; DUSTJAW's dive (its body's motion in the 3D view); the pit closing; the boulder's fall, and its landing's look after it touches; a fort's fading
-    col: { dirt: "#b9925e", dark: "#5c4733", dust: "#dcc8a6", tooth: "#efe6d2", brick: "#a39d94", shade: "#2b2119" },
+    col: { dirt: "#b9925e", dark: "#5c4733", dust: "#dcc8a6", tooth: "#efe6d2", brick: "#a39d94", shade: "#2b2119", hole: "#1e1611" },
     rnd: null,                                       // (a test's draw for the slow)
 };
-const _gm = { drops: [], forts: [] };                // a card battle's boulders still to land { by, x, y, key, ring, round, fx }; real time's forts { by, parts, cx, cy, nx, ny, until, fx }
+const _gm = { drops: [], forts: [], tunnels: [], net: null };   // a card battle's boulders still to land { by, x, y, key, ring, round, fx }; real time's forts { by, parts, cx, cy, nx, ny, until, fx }; a card battle's tunnels { by, a, b, ka, kb, left, fx } and its network { by, left, fx }
 // BOULDER's ring blow in real time: a second attack's share of its shot, typed Earthquake (the owner's), read from its special attack as a Mage's shot is
 const DMG_HIT_BOULDER = Object.freeze({ which: "alt", stat: "sp", type: "earthquake" });
 // SINKHOLE's damage: an Ultimate's blow (`special`: no energy card scales it), typed Earthquake (the owner's), read from its attack as a physical blow is
 const DMG_HIT_SINKHOLE = Object.freeze({ which: "special", stat: "atk", type: "earthquake" });
 function groundMoveIs(id) { return !!id && GROUND_MOVES.moves[id] === true; }
-function groundMoveReach(id) { return id === "from_under" ? GROUND_MOVES.under.len : id === "boulder" ? GROUND_MOVES.boulder.reach : undefined; }
+function groundMoveReach(id) { return id === "from_under" ? GROUND_MOVES.under.len : id === "boulder" ? GROUND_MOVES.boulder.reach : id === "tunnel" ? GROUND_MOVES.tunnel.reach : undefined; }
+// DUST FEELER'S TUNNEL GOES UNDER WALLS (the owner, 2026-12-12: "DUST FEELER: yes, under walls"): its far end is aimed at a hex in reach whatever stands between (the room's walls and cover, a wall a
+// card raises, MURK: js/cardbattle.js _cbHitsFrom)
+function groundUnderAll(kind, id) { return kind === "move" && id === "tunnel"; }
 // BOULDER'S OWN CLOCK in a card battle (THE AGENT'S READING, for the owner): it lands at the end of the next round (the owner's), so it never charges as a Mage's cards do (js/cardbattle.js
 // _cbChargeTurns: a charge would land it a round or two later still); it recharges instead, as a Brawler's second attack does (_cbCools: RECHARGE 2 TURNS), so one boulder falls at a time
 function groundOwnClock(id) { return id === "boulder"; }
@@ -120,7 +133,22 @@ CARD_SHAPES.boulder = { kind: "blast", r: () => GROUND_MOVES.boulder.r, ground: 
 // FORT: dropped anywhere (`self`: js/cardshapes.js cardShapeAim); its hexes are the game's to place (groundUltShape, through js/cardults.js cardUltShape)
 CARD_ULTS.adobe = { kind: "fort", self: true, ground: true, ult: true };
 if (typeof _CU_FACE_ICON !== "undefined") _CU_FACE_ICON.fort = "line";
+// TUNNEL: its near end under DUST FEELER (the owner: "DUST FEELER: from itself"), its far end the hex the card is dropped on, within its reach, under walls too (groundMoveShape)
+CARD_SHAPES.tunnel = { kind: "tunnel", aim: "tile", ground: true };
+if (typeof _CS_FACE_ICON !== "undefined") _CS_FACE_ICON.tunnel = "line";
+// TUNNEL NETWORK: dropped anywhere; it is the whole squad's (`self`)
+CARD_ULTS.dustfeeler = { kind: "network", self: true, ground: true, ult: true };
+if (typeof _CU_FACE_ICON !== "undefined") _CU_FACE_ICON.network = "all";
+function groundMoveShape(def, S, C) {
+    if (!def || def.kind !== "tunnel") return null;
+    const T = C.T, A = C.A; if (!T) return C.bad("NO HEX");
+    if (T[0] === A[0] && T[1] === A[1]) return C.bad("ITS OWN HEX");
+    if (Math.hypot(T[0] - A[0], T[1] - A[1]) > C.V(GROUND_MOVES.tunnel.reach) + 0.05) return C.bad("OUT OF ITS REACH");
+    if (!_csFloor(T[0], T[1])) return C.bad("NOT THE FLOOR");
+    S.tile = T; S.hit = [[A[0], A[1]], [T[0], T[1]]]; S.mask = []; S.aim = [{ x: T[0], y: T[1], _csTile: true }]; S.maskSet = new Set(); return S;
+}
 function groundUltShape(def, S, C) {
+    if (def && def.kind === "network") { S.hit = []; S.wall = null; S.mask = []; S.aim = []; S.maskSet = new Set(); return S; }   // (TUNNEL NETWORK: no hexes of its own)
     if (!def || def.kind !== "fort") return null;
     const hexes = _gmFortHexes(C.f); if (!hexes || !hexes.length) return C.bad("NO ROOM FOR ITS WALL");
     S.hit = hexes; S.wall = hexes; S.mask = []; S.aim = []; S.maskSet = new Set(); return S;
@@ -175,15 +203,22 @@ function groundMoveFire(f, id, S) {
         _gm.drops.push(D); _gmWord({ x: T[0], y: T[1] }, "BOULDER", GROUND_MOVES.col.dust);
         return true;
     }
+    if (id === "tunnel") return _gmTunnelDig(f, S);
     return false;
 }
 
 // ── IN A CARD BATTLE: THE BOULDER ON THE BATTLE'S CLOCK (js/cardshapes.js cardShapeStays: "you" as your round begins, "end" with the battle) ──
 // "End of next round": played in round N, it lands as round N + GROUND_MOVES.boulder.wait begins, so through the rest of round N and the whole of the next its shadow is there to step off.
 function groundTurn(at) {
-    if (typeof _cb === "undefined" || !_gm.drops.length) return;
-    if (at === "end") { for (const D of _gm.drops) if (D.fx) D.fx.life = Math.min(D.fx.life, GROUND_MOVES.life.fade); _gm.drops = []; return; }
+    if (typeof _cb === "undefined") return;
+    const fade = e => { if (e) e.life = Math.min(e.life, GROUND_MOVES.life.fade); };
+    if (at === "end") { for (const D of _gm.drops) fade(D.fx); _gm.drops = []; for (const N of _gm.tunnels) fade(N.fx); _gm.tunnels = []; if (_gm.net) fade(_gm.net.fx); _gm.net = null; return; }
     if (at !== "you") return;
+    // DUST FEELER's tunnels and its network count down as your round begins (as the Technicians' zones: js/techsecond.js techSecondTurn), so one dug in round N is open through round N + turns - 1
+    for (const N of _gm.tunnels) if (--N.left <= 0) fade(N.fx);
+    _gm.tunnels = _gm.tunnels.filter(N => N.left > 0);
+    if (_gm.net && --_gm.net.left <= 0) { fade(_gm.net.fx); _gm.net = null; }
+    if (!_gm.drops.length) return;
     const due = _gm.drops.filter(D => _cb.round >= D.round + GROUND_MOVES.boulder.wait); if (!due.length) return;
     _gm.drops = _gm.drops.filter(D => due.indexOf(D) < 0);
     for (const D of due) _gmLand(D);
@@ -235,6 +270,7 @@ function groundShadowTrim(walk) {
 function groundUltFire(f, S) {
     if (!f || !S || !S.ok || typeof _cb === "undefined" || !(f.ultimateCharge >= 100) || !groundUltIs(f)) return false;
     if (GROUND_MOVES.ult[f.evolved] === "fort") return _gmFortFire(f, S);
+    if (GROUND_MOVES.ult[f.evolved] === "network") return _gmNetFire(f);
     const C = GROUND_MOVES.sink, hit = S.mask.filter(_gmFoe); if (!hit.length) return false;
     f.ultimateCharge = 0;
     const amt = (f.power || 10) * C.mult, held = [];
@@ -440,15 +476,145 @@ function groundFortTick(e) {
     if (!e.goneAt) { e.goneAt = f0; e.life = Math.min(e.life, GROUND_MOVES.life.fade); }
 }
 
+// ── DUST FEELER (docs/GROUND-LINE.md §3.5; the owner, 2026-12-11: a tunnel between two spots that your followers travel through, "Only your squad", "A few turns"; Buried, "attacks from far away
+// hurt it less"; a tunnel network, "for a few turns the whole squad travels through its tunnels and comes up anywhere"; 2026-12-12: "DUST FEELER: from itself", "DUST FEELER: the whole move",
+// "DUST FEELER: ×0.7, not next", "DUST FEELER: yes, under walls", "DUST FEELER: any hex, 3 turns", "DUST FEELER: 2 turns") ──
+// IN A CARD BATTLE: TUNNEL dug (its card, js/cardshapes.js cardShapeFire). Its near end the hex DUST FEELER stands on as it goes off, its far end the hex its card was dropped on; open
+// GROUND_MOVES.tunnel.turns turns (groundTurn). True when dug.
+function _gmTunnelDig(f, S) {
+    const T = S.tile, A = _cbSq(f); if (!T || !A) return false;
+    const a = cardHex(A[0], A[1]), b = [T[0], T[1]], hold = typeof TS_FX !== "undefined" ? TS_FX.hold : 1e5;
+    const N = { by: f, a, b, ka: cardHexKey(a[0], a[1]), kb: cardHexKey(b[0], b[1]), left: GROUND_MOVES.tunnel.turns, fx: null };
+    N.fx = _gmFx({ type: "tunnel", by: f, x: a[0], y: a[1], a, b, cb: true, life: hold, maxLife: hold, element: "ground" });
+    _gm.tunnels.push(N); _gmWord({ x: b[0], y: b[1] }, "TUNNEL", GROUND_MOVES.col.dust);
+    if (typeof _cbLogAdd === "function") _cbLogAdd("TUNNEL · " + _gmTurnsWord(N.left), "you");
+    return true;
+}
+// IN A CARD BATTLE: TUNNEL NETWORK (its card): GROUND_MOVES.net.turns turns. True when it went off (its meter spent).
+function _gmNetFire(f) {
+    const hold = typeof TS_FX !== "undefined" ? TS_FX.hold : 1e5; f.ultimateCharge = 0;
+    if (_gm.net && _gm.net.fx) _gm.net.fx.life = Math.min(_gm.net.fx.life, GROUND_MOVES.life.fade);
+    _gm.net = { by: f, left: GROUND_MOVES.net.turns, fx: _gmFx({ type: "tunnelnet", by: f, x: f.x, y: f.y, cb: true, life: hold, maxLife: hold, element: "ground" }) };
+    if (typeof _cbLogAdd === "function") _cbLogAdd("TUNNEL NETWORK · " + _gmTurnsWord(GROUND_MOVES.net.turns), "you");
+    if (typeof _ultSay === "function") _ultSay(f, "TUNNEL NETWORK", GROUND_MOVES.col.dust);
+    return true;
+}
+// THE TRIPS IN A CARD BATTLE (js/cardbattle.js _cbReachable: the hexes a MOVE can end on). Only your squad's followers (the owner: "Only your squad"; not the cube, not the enemy's).
+// A TRIP USES ITS WHOLE MOVE (the owner: "DUST FEELER: the whole move"): it comes up at the other end and stops there. It goes in at an end from the end's own hex or one touching it (THE AGENT'S
+// READING: the near end is under DUST FEELER, which stands on it, so "DUST FEELER is the doorway", as the owner's option said), reached by its walk this turn or where it stands; it comes up on
+// the other end if no one stands there. Either end goes to the other. THE NETWORK: every free hex of the room it cannot walk to is a trip (the owner: "any of your followers can spend its move
+// to come up on any empty hex of the battle floor, near or far, under walls too"). A trip's last square is marked `tunnel`: the walk pops it there at once (_cbWalkTick: groundTunnelPop).
+function groundTunnelMine(u) { return !!u && u.isFollower === true && u.team === "green" && !(typeof player !== "undefined" && u === player) && typeof _cbSquad === "function" && _cbSquad().indexOf(u) >= 0; }
+function groundTunnelReach(u, R) {
+    if ((!_gm.tunnels.length && !_gm.net) || !R || !groundTunnelMine(u)) return;
+    const G = R.G, K = G.K, H = typeof cardHexRoom === "function" ? cardHexRoom() : null, room = H ? H.keys : null;
+    const add = (c, from, by) => { const k = K(c[0], c[1]); if (R.steps.has(k) || G.taken.has(k) || (room && !room.has(k))) return; const cc = [c[0], c[1]]; cc.tunnel = true; cc.by = by; R.at.set(k, cc); R.steps.set(k, R.n); R.prev.set(k, from); R.order.push(k); R.ends.push(k); };
+    const walked = R.order.slice();   // (what it can walk to, its own hex first, the fewest steps first)
+    for (const N of _gm.tunnels) for (const [E, X] of [[N.a, N.b], [N.b, N.a]]) {
+        const door = new Set([K(E[0], E[1])]); for (const c of cardHexNb(E[0], E[1])) door.add(K(c[0], c[1]));
+        const from = walked.find(k => door.has(k)); if (from !== undefined) add(X, from, N.by);
+    }
+    if (_gm.net && H) for (const c of H.cells) add(c, G.k0, _gm.net.by);
+}
+// a trip's last square reached (js/cardbattle.js _cbWalkTick; `c.by` the DUST FEELER whose tunnel or network it is, the look's maker): dust where it went down and where it comes up
+function groundTunnelPop(u, c, by, later) {
+    if (!u || !c) return;
+    const e = { type: "tunnelpop", by: by || c.by || u, who: u, x: c[0], y: c[1], fx0: u.x, fy0: u.y, color: GROUND_MOVES.col.dust, radius: 0.5, life: 26, maxLife: 26, element: "ground", _gm: true };
+    if (later && typeof fxLater === "function") fxLater(e); else _gmFx(e);   // (later: made while the effects are being updated, real time's ticks: js/elements.js fxLater)
+    _gmWord({ x: c[0], y: c[1] }, "UP", GROUND_MOVES.col.dust);
+}
+// BURIED (DUST FEELER's ability, everywhere, either side; the owner: "attacks from far away hurt it less"; "DUST FEELER: ×0.7, not next"): a hit on it from a striker that is not next to it
+// ×DMG_RESIST (js/damage.js dmgApply), the whole hit. In a card battle "next to it" is one of the 6 hexes round it; in real time within GROUND_MOVES.buriedNear.rt tiles (the agent's).
+function groundBuried(a) { return !!a && a.isFollower === true && !!GROUND_MOVES.buried[_gmForm(a)]; }
+function groundBuriedMult(t, source) {
+    if (!source || !groundBuried(t)) return 1;
+    const s = typeof hitSource === "function" ? hitSource(source.by || source) : source; if (!s || s === t || !Number.isFinite(s.x) || !Number.isFinite(t.x)) return 1;
+    const R = typeof DMG_RESIST !== "undefined" ? DMG_RESIST : 0.7, cb = typeof cardBattleActive === "function" && cardBattleActive() && typeof _cbSq === "function";
+    if (cb) { const p = _cbSq(s), q = _cbSq(t); return Math.hypot(p[0] - q[0], p[1] - q[1]) >= GROUND_MOVES.buriedNear.cb ? R : 1; }
+    return Math.hypot(s.x - t.x, s.y - t.y) > GROUND_MOVES.buriedNear.rt ? R : 1;
+}
+// IN A FIGHT IN REAL TIME: TUNNEL (js/moves.js MOVES.tunnel; a Technician's wind-up, then it goes off). Its near end where DUST FEELER is, its far end beside the nearest enemy within
+// GROUND_MOVES.tunnel.rt.reach tiles (under walls too: no sight needed), on its side; open GROUND_MOVES.tunnel.turns turns' time. True when dug.
+function tunnelDig(f) {
+    if (!f || typeof _evoFoes !== "function" || (typeof cardBattleActive === "function" && cardBattleActive())) return false;
+    const C = GROUND_MOVES.tunnel, t = _evoNearest(f.x, f.y, _evoFoes(f.x, f.y, C.rt.reach)); if (!t) return false;
+    const b = _gmBeside(t, f, C.rt.near); if (!b) return false;
+    const f0 = _gmF(), until = f0 + _gmTurnFrames(C.turns), life = until - f0 + GROUND_MOVES.life.fade;
+    _gmFx({ type: "tunnel", rt: true, by: f, x: f.x, y: f.y, a: [f.x, f.y], b, until, life, maxLife: life, element: "ground" });
+    f._sigAt = f0; f._sigCd = moveWindupFrames("tunnel"); f.state = "attack"; f.attackAnim = 0;
+    if (typeof _evoSay === "function") _evoSay(f, "TUNNEL", GROUND_MOVES.col.dust);
+    return true;
+}
+// a spot `d` tiles from `t` toward `from` that a body can stand on (a little nearer or further if not); null if none
+function _gmBeside(t, from, d) {
+    const dx = from.x - t.x, dy = from.y - t.y, L = Math.hypot(dx, dy) || 1, ok = (x, y) => typeof facilityStandOk !== "function" || facilityStandOk(x, y);
+    for (const k of [d, d + 0.5, d - 0.4, d + 1]) { if (!(k > 0.2)) continue; const x = t.x + dx / L * k, y = t.y + dy / L * k; if (ok(x, y)) return [x, y]; }
+    return null;
+}
+// a follower comes up somewhere in real time: it is put there, its path dropped (as a card battle's walk puts it: js/cardbattle.js _cbWalkTick)
+function _gmPutUp(g, x, y, by) { groundTunnelPop(g, [x, y], by, true); g.x = x; g.y = y; g._fpPath = null; if (Number.isFinite(g.visualX)) { g.visualX = x; g.visualY = y; } }
+function _gmTripOk(g, f0, at) { return !!g && !g.dead && g.team === "green" && g.isFollower === true && !g.frozen && !(g.stunned > 0) && !(g.asleep > 0) && !(g._gmHeldUntil > f0) && f0 - (g[at] || -1e9) >= _gmTurnFrames(GROUND_MOVES.tunnel.rt.rest); }
+// THE TUNNEL IN REAL TIME, each frame of a 'tunnel' (js/elements.js updateElementEffects): each of your followers (not DUST FEELER itself, which keeps its place) within
+// GROUND_MOVES.tunnel.rt.door tiles of an end, whose nearest enemy is GROUND_MOVES.tunnel.rt.gain tiles or more nearer the other end than it, goes through and comes up there (its whole move:
+// THE AGENT'S READING in real time, it travels again only a turn's time later). A card battle begun meanwhile: it closes.
+function groundTunnelTick(e) {
+    if (!e || !e.rt || e.goneAt !== undefined) return;
+    const C = GROUND_MOVES.tunnel.rt, f0 = _gmF();
+    if (f0 >= e.until || (typeof cardBattleActive === "function" && cardBattleActive())) { e.goneAt = f0; e.life = Math.min(e.life, GROUND_MOVES.life.fade); return; }
+    for (const g of (typeof followers !== "undefined" ? followers : [])) {
+        if (g === e.by || !_gmTripOk(g, f0, "_gmTripAt")) continue;
+        const t = _evoNearest(g.x, g.y, _evoFoes(g.x, g.y, C.far)); if (!t) continue;
+        for (const [P, Q] of [[e.a, e.b], [e.b, e.a]]) {
+            if (Math.hypot(g.x - P[0], g.y - P[1]) > C.door) continue;
+            if (Math.hypot(t.x - Q[0], t.y - Q[1]) + C.gain > Math.hypot(t.x - g.x, t.y - g.y)) continue;
+            g._gmTripAt = f0; _gmPutUp(g, Q[0], Q[1], e.by); break;
+        }
+    }
+}
+// TUNNEL NETWORK in real time (js/elements.js FORM_ULTIMATES.dustfeeler: its squad card's ULTIMATE): GROUND_MOVES.net.turns turns' time in which each of your followers whose nearest enemy is
+// further than where it would strike from comes up there, once a turn's time (THE AGENT'S READING of "comes up anywhere" where nothing is played by hand: a Brawler beside its enemy, the others
+// GROUND_MOVES.net.rt.back tiles off it). None in reach: nothing, and its charge is kept. In a card battle it is the card's (groundUltFire).
+function networkFire(f) {
+    if (!f || !(f.ultimateCharge >= 100) || typeof _evoFoes !== "function" || (typeof cardBattleActive === "function" && cardBattleActive())) return false;
+    if (!_evoFoes(f.x, f.y, GROUND_MOVES.net.rt.far).length) return false;
+    const f0 = _gmF(), until = f0 + _gmTurnFrames(GROUND_MOVES.net.turns), life = until - f0 + GROUND_MOVES.life.fade;
+    f.ultimateCharge = 0;
+    _gmFx({ type: "tunnelnet", rt: true, by: f, x: f.x, y: f.y, until, life, maxLife: life, element: "ground" });
+    if (typeof _ultSay === "function") _ultSay(f, "TUNNEL NETWORK", GROUND_MOVES.col.dust);
+    return true;
+}
+function groundNetTick(e) {
+    if (!e || !e.rt || e.goneAt !== undefined) return;
+    const C = GROUND_MOVES.net.rt, f0 = _gmF();
+    if (f0 >= e.until || (typeof cardBattleActive === "function" && cardBattleActive())) { e.goneAt = f0; e.life = Math.min(e.life, GROUND_MOVES.life.fade); return; }
+    for (const g of (typeof followers !== "undefined" ? followers : [])) {
+        if (!_gmTripOk(g, f0, "_gmNetAt")) continue;
+        const t = _evoNearest(g.x, g.y, _evoFoes(g.x, g.y, C.far)); if (!t) continue;
+        const want = g.role === "brawler" ? C.beside : C.back; if (Math.hypot(t.x - g.x, t.y - g.y) <= want + C.gap) continue;
+        const p = _gmBeside(t, g, want); if (!p) continue;
+        g._gmNetAt = f0; _gmPutUp(g, p[0], p[1], e.by);
+    }
+}
+
 // ── THE CARDS' WORDS (js/cardshapes.js CARD_SAYS, js/cardults.js CARD_ULT_SAYS, in the card face's markup: [[keyword]], {{number}}, <<when>>) ──
 CARD_SAYS.from_under = f => "<<Each enemy hit:>> " + _csN(Math.round(_gmShare() * 100) + "%") + " of its basic hit. " + _csN(Math.round(_gmSlowOdds(f) * 100) + "%") + " chance " + _csKw("SLOWED") + " " + _csN(_gmTurnsWord(GROUND_MOVES.under.slow)) + ".";
 CARD_ULT_SAYS.dustjaw = () => "1 enemy in " + GROUND_MOVES.sink.reach + " hexes · It + the " + _csSquares(GROUND_MOVES.sink.r, true) + " round it hurt and " + _cuK("ROOTED") + " " + _cuN(_gmTurnsWord(GROUND_MOVES.sink.turns)) + ": no MOVE.";
 CARD_SAYS.boulder = () => "<<End of next round:>> its hex " + _csKw("DEFEATED") + ", yours too. Round it: " + _csN(Math.round(_gmShare() * 100) + "%") + " of its basic hit.";   // (three lines on the card's face, tests/cardface.js: that the ring hurts only enemies is on its INFO card)
 CARD_ULT_SAYS.adobe = () => "Across the field · A brick wall, " + _cuN(GROUND_MOVES.fort.hp) + " health a hex, " + _cuN(_gmTurnsWord(GROUND_MOVES.fort.turns)) + ". Nothing walks or attacks through it.";   // (short: the card's face has one line of 198 px for where it goes and three for what it does, tests/cardface.js; the pop-up's line 82 letters or fewer, js/cardults.js cardUltSays)
 
+CARD_SAYS.tunnel = () => "From its hex. " + _csKw("ONLY YOURS") + " go through: a trip is a whole MOVE. Open " + _csN(_gmTurnsWord(GROUND_MOVES.tunnel.turns)) + ".";
+CARD_ULT_SAYS.dustfeeler = () => "Your whole squad · " + _cuN(_gmTurnsWord(GROUND_MOVES.net.turns)) + ": a follower's MOVE can come up on any empty hex, under walls too.";
+
 // ── ITS INFO (js/unitinfo.js followerInfo): its second attack's rows (MOVE_INFO, as every move's), its ability, its Ultimate's numbers ──
 // FROM UNDER's rows: in a fight in real time, and what its card does in a card battle
 function groundMoveRows(id) {
+    if (id === "tunnel") {
+        const N = GROUND_MOVES.tunnel, R = N.rt, sec = _gmTurnFrames(N.turns) / 60;
+        return [["REACH", "from where it is to beside the nearest enemy within " + R.reach + " tiles, under walls too"], ["WIND-UP", (typeof _uiSec === "function" ? _uiSec(moveWindupFrames(id)) : "2.5 s")],
+            ["OPEN", sec + " s; each of your followers within " + R.door + " tiles of an end, whose enemy is nearer the other end, goes through and comes up there (once a turn's time)"],
+            ["IN A CARD BATTLE", "from its own hex to a hex within " + N.reach + ", under walls too, open " + _gmTurnsWord(N.turns) + ": only your followers go through, in at an end or a hex touching it; a trip is a whole MOVE"],
+            ["EFFECT", "It digs a tunnel between two spots. Only your squad travels through it"]];
+    }
     if (id === "boulder") {
         const B = GROUND_MOVES.boulder, pc = Math.round(_gmShare() * 100), sec = _gmTurnFrames(B.turns) / 60;
         return [["REACH", "where the nearest enemy it can see within " + B.reach + " tiles stands"], ["WIND-UP", (typeof _uiSec === "function" ? _uiSec(moveWindupFrames(id)) : "2.5 s")],
@@ -466,6 +632,7 @@ function groundMoveRows(id) {
         ["EFFECT", "It dives and tunnels straight ahead: every enemy on the row is hit from underneath. Nobody is pushed or pulled, and it comes back up where it stood"]];
 }
 function groundAbilityInfo(a) {
+    if (groundBuried(a)) return { h: "ABILITY · BURIED", note: "Always on: it never surfaces, so an attack from far away hurts it less.", rows: [["FROM FAR", "×" + (typeof DMG_RESIST !== "undefined" ? DMG_RESIST : 0.7) + " the whole hit from a striker not next to it (in a card battle: not on one of the 6 hexes round it; in real time: more than " + GROUND_MOVES.buriedNear.rt + " tiles off)"]] };
     if (groundArmoured(a)) return { h: "ABILITY · BRICK ARMOUR", note: "Always on: it is built of bricks, so a physical hit hurts it less.", rows: [["SLASHING, PIERCING, CRUSHING", "×" + (typeof DMG_RESIST !== "undefined" ? DMG_RESIST : 0.7) + " the physical part of the hit, on top of its species' own resistance"]] };
     if (!groundAnchored(a)) return null;
     return { h: "ABILITY · ANCHORED", note: "Always on: it stands in the ground, so nothing can push or pull it. Its own steps are its own: MOVE, and a card that steps it, still work.", rows: [["PUSHES AND PULLS", "none moves it: a blow's knock, a throw, a vortex, a whirlpool"]] };
@@ -474,6 +641,12 @@ function groundAbilityInfo(a) {
 function groundUltRows(a) {
     if (!groundUltIs(a)) return null;
     const C = GROUND_MOVES.sink, cost = typeof ENERGY_COSTS !== "undefined" && ENERGY_COSTS[a.evolved] ? ENERGY_COSTS[a.evolved][1] : null;
+    if (GROUND_MOVES.ult[a.evolved] === "network") {
+        const N = GROUND_MOVES.net;
+        return [["LASTS", _gmTurnsWord(N.turns) + " (" + (_gmTurnFrames(N.turns) / 60) + " s in real time)"],
+            ["IN A CARD BATTLE", "each of your followers' MOVE can end on any empty hex of the battle floor, near or far, under walls too: the trip is its whole MOVE"],
+            ["IN REAL TIME", "each of your followers comes up where it strikes from, once a turn's time: a Brawler beside its enemy, the others " + N.rt.back + " tiles off it"]].concat(cost !== null ? [["ENERGY", cost + " in a card battle"]] : []);
+    }
     if (GROUND_MOVES.ult[a.evolved] === "fort") {
         const F = GROUND_MOVES.fort, R = F.rt;
         return [["WHERE", "the game places it: across the field, halfway between your side and the enemy's, out to the walls (in real time with an enemy it can see within " + R.reach + " tiles, up to " + R.len + " tiles each way)"],

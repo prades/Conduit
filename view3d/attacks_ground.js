@@ -249,7 +249,34 @@ function view3dGroundForms(K) {
     },
   };
 
-  // ════════ DUST FEELER (id dustfeeler) ════════
+  // ── DUST FEELER, STAGE 3 (docs/GROUND-LINE.md §5.6; js/groundmoves.js; the agent's look, provisional) ──
+  // how far a card battle's or real time's lasting look has gone: 1 standing, down to 0 as it closes
+  const closing = (o, f0) => o.rt ? (o.goneAt !== undefined ? 1 - clamp((f0 - o.goneAt) / 24, 0, 1) : 1) : ((o.life || 0) <= 24 ? clamp((o.life || 0) / 24, 0, 1) : 1);
+  // a hole in the floor at (X, Z): a ring of heaped dirt, a dark mouth, a clod or two on its rim; k its size
+  const pit = (X, Z, k, a, s, f0) => { const Yf = floorY(X, Z); flat(DISCF, X, Yf + 0.005, Z, 0.42 * k, DIRT[0], DIRT[1], DIRT[2], 0.85 * a); flat(DISCF, X, Yf + 0.008, Z, 0.24 * k, 0.12, 0.09, 0.07, 0.95 * a); flat(RINGF, X, Yf + 0.01, Z, 0.4 * k, DARK[0], DARK[1], DARK[2], 0.6 * a);
+    for (let i = 0; i < (low() ? 3 : 6); i++) { const an = (i + H(i, s, 1)) / 6 * TAU, r = 0.33 * k; chip(X + Math.cos(an) * r, Yf + 0.03 + 0.02 * Math.sin(f0 * 0.05 + i), Z + Math.sin(an) * r, (0.07 + 0.05 * H(i, s, 2)) * k * a, i + s, i % 2 ? DIRT : DARK); } };
+  // TUNNEL: a hole at each end, and between them a line of churned earth humped over it, a hump running along it from end to end every second or so
+  const TUNNEL = Object.assign({}, own, {
+    draw(m, age, f0) { const o = m.o, s = m.seed, A = o.a, B = o.b; if (!A || !B) return; const k = closing(o, f0), up = outC(clamp(age / 14, 0, 1)) * k; if (!(up > 0)) return;
+      pit(A[0], A[1], up, 1, s, f0); pit(B[0], B[1], up, 1, s + 3, f0);
+      const dx = B[0] - A[0], dz = B[1] - A[1], L = Math.hypot(dx, dz) || 1, n = Math.max(2, Math.floor(L / 0.45)), run = (f0 * 0.02 + H(1, s, 9)) % 1;
+      for (let i = 1; i < n; i++) { const t = i / n, X = A[0] + dx * t, Z = A[1] + dz * t, Yf = floorY(X, Z), hump = Math.max(0, 1 - Math.abs(t - run) * 6);
+        chip(X + (H(i, s, 4) - 0.5) * 0.1, Yf + 0.02 + 0.06 * hump * up, Z + (H(i, s, 5) - 0.5) * 0.1, (0.09 + 0.05 * hump) * up, i + s, i % 3 ? DIRT : DARK);
+        if (hump > 0.6 && i % 2 === 0) dust(X, Yf + 0.1, Z, 0.16, DUSTC, 0.4 * hump * up); } } });
+  // TUNNEL NETWORK: from DUST FEELER, six lines of churned earth out across the floor, a hole opening and closing at the end of each in turn
+  const NETWORK = Object.assign({}, own, {
+    draw(m, age, f0) { const o = m.o, s = m.seed, X0 = o.x, Z0 = o.y, k = closing(o, f0), up = outC(clamp(age / 20, 0, 1)) * k; if (!(up > 0)) return;
+      for (let j = 0; j < 6; j++) { const an = j / 6 * TAU + H(j, s, 1) * 0.4, len = 2.2 + 1.2 * H(j, s, 2), ux = Math.cos(an), uz = Math.sin(an), n = low() ? 4 : 7;
+        for (let i = 1; i <= n; i++) { const t = i / n * len * up, X = X0 + ux * t, Z = Z0 + uz * t; chip(X, floorY(X, Z) + 0.02, Z, 0.08 * up, i + j * 9 + s, i % 3 ? DIRT : DARK); }
+        const op = 0.5 + 0.5 * Math.sin(f0 * 0.06 + j * 1.3); pit(X0 + ux * len * up, Z0 + uz * len * up, (0.5 + 0.5 * op) * up, up, s + j, f0); } } });
+  // A TRIP: where it comes up, the floor heaves and breaks open, a burst of clods and a puff of dust; a hole left a moment, closing
+  const POPUP = Object.assign({}, own, {
+    draw(m, age) { const o = m.o, s = m.seed, X = o.x, Z = o.y, Yf = floorY(X, Z), u = clamp(age / 26, 0, 1);
+      pit(X, Z, 1 - u * 0.6, 1 - u, s, age);
+      for (let i = 0; i < (low() ? 4 : 8); i++) { const an = H(i, s, 3) * TAU, v = 0.02 + 0.02 * H(i, s, 4), y = Yf + 0.05 + 0.08 * age - 0.005 * age * age; if (y > Yf + 0.01) chip(X + Math.cos(an) * v * age, y, Z + Math.sin(an) * v * age, 0.07, age * 0.4 + i, i % 2 ? DIRT : DARK); }
+      if (age < 20) dust(X, Yf + 0.15 + 0.25 * u, Z, 0.25 + 0.3 * u, DUSTC, 0.75 * (1 - u)); } });
+
+  // ════════ DUST FEELER (id dustfeeler) ════════  // ════════ DUST FEELER (id dustfeeler) ════════
   const FLY = 7;   // (frames a chunk of rubble is in the air)
   const FEEL = {
     // ITS BODY. RUBBLE BLAST: over the attack's 18 frames its feelers dip forward and its mounds heave, and come back
@@ -266,6 +293,10 @@ function view3dGroundForms(K) {
             const g = t - FLY, an = H(i, s, 6) * TAU, y = Y1 + 0.32 + 0.03 * g - 0.006 * g * g; if (g < 12 && y > Y1 + 0.02) chip(D.tx + Math.cos(an) * 0.03 * g, y, D.tz + Math.sin(an) * 0.03 * g, size * 0.8, t * 0.6 + i * 2.3, c);
             if (g < 9 && i % 2 === 0) dust(D.tx + Math.cos(an) * 0.12, Y1 + 0.26 + 0.02 * g, D.tz + Math.sin(an) * 0.12, 0.18 + 0.03 * g, DUSTC, 0.7 * (1 - g / 9)); } } },
       impact: IMPACT,
+      // stage 3: its TUNNEL, its trips and its TUNNEL NETWORK (above)
+      tunnel: Object.assign({ pre(e) { return e.type === 'tunnel'; } }, TUNNEL),
+      tunnelnet: Object.assign({ pre(e) { return e.type === 'tunnelnet'; } }, NETWORK),
+      tunnelpop: Object.assign({ pre(e) { return e.type === 'tunnelpop'; } }, POPUP),
     },
   };
   return { dustjaw: JAW, adobe: ADO, dustfeeler: FEEL };

@@ -223,7 +223,8 @@ function dmgApply(target, amount, source, element, hit) {
     // ×BURN_PHYSICAL.mult; SOAKED, the electric, toxic or ice part ×SOAKED.extra (js/combat.js soakedMult; a player's weapon of one of them: the whole hit, as the triangle is). Inside the cap; a bonus to the battle view (dmgBaseShare).
     if (phys > 0 && target.burning > 0 && typeof BURN_PHYSICAL !== "undefined" && BURN_PHYSICAL.types.indexOf(ptype) >= 0) { pm *= BURN_PHYSICAL.mult; if (typeof statusComboNote === "function") statusComboNote(target, "sears"); }   // (A COMBO: said if the hit lands, js/combat.js)
     { const sk = typeof soakedMult === "function" ? soakedMult(target, el) : 1; if (sk !== 1) { if (elem > 0 && !bare) em *= sk; if (player && phys > 0) whole *= sk; if (((elem > 0 && !bare) || (player && phys > 0)) && typeof statusComboNote === "function") statusComboNote(target, STATUS_COMBO_SOAK[el]); } }
-    const total = Math.min((phys * pm + elem * em) * whole, (phys + elem) * DMG_ADV_CAP) * opp, base = (phys * Math.min(pm, 1) + elem * emBase) * wholeBase;
+    const bur = typeof groundBuriedMult === "function" ? groundBuriedMult(target, source) : 1;   // BURIED (DUST FEELER's ability: js/groundmoves.js): the whole hit ×DMG_RESIST from a striker not next to it
+    const total = Math.min((phys * pm + elem * em) * whole, (phys + elem) * DMG_ADV_CAP) * opp * bur, base = (phys * Math.min(pm, 1) + elem * emBase) * wholeBase * bur;
     dmgBaseShare = total > 1e-9 && base < total - 1e-9 ? Math.max(0, base / total) : 1;
     { const raw = phys * pm + elem * em, free = bare ? (ptype === "earthquake" ? phys * pm : 0) : elType ? raw : (ptype === "earthquake" ? phys * pm : 0) + elem * em;   // (THE BLOCK RULE: its share no block touches)
       dmgFreeShare = raw > 1e-9 ? Math.max(0, Math.min(1, free / raw)) : (elType && !bare ? 1 : 0); }

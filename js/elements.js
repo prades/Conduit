@@ -880,6 +880,9 @@ const FORM_ULTIMATES = {
     dustjaw: { name: "Sinkhole", desc: "The ground caves in under an enemy and those touching it: they sink into the pit, hurt, with its teeth round them, and are held there for a turn, able to attack but not to move", execute(actor) { if (typeof sinkholeFire === "function") sinkholeFire(actor); } },
     // ADOBE'S FORT (docs/GROUND-LINE.md §3.5, §5.5; the owner, 2026-12-11: "Builds a fort", "Across the field", "Everything, both ways", "Whichever comes first"; 2026-12-12: "ADOBE: the game places it";
     // the name a place-holder). In a fight in real time: fortFire (js/groundmoves.js). In a card battle it is the card's (groundUltFire), so this does nothing there and keeps its charge.
+    // DUST FEELER'S TUNNEL NETWORK (docs/GROUND-LINE.md §3.5, §5.6; the owner, 2026-12-11: "for a few turns the whole squad travels through its tunnels and comes up anywhere"; 2026-12-12: "DUST FEELER:
+    // any hex, 3 turns"; the name a place-holder). In a fight in real time: networkFire (js/groundmoves.js). In a card battle it is the card's (groundUltFire), so this does nothing there.
+    dustfeeler: { name: "Tunnel Network", desc: "For a few turns your whole squad travels under the ground through its tunnels and comes up where it wants, under walls too", execute(actor) { if (typeof networkFire === "function") networkFire(actor); } },
     adobe: { name: "Fort", desc: "A long wall of bricks rises across the field, halfway between your side and the enemy's: nobody walks through it and no attack passes it, from either side, until it is knocked down or crumbles", execute(actor) { if (typeof fortFire === "function") fortFire(actor); } },
 };
 // The Ultimate a follower fires: its form's own (null: an unevolved follower, a form without its own)
@@ -955,7 +958,7 @@ function fxLater(effect) { _fxLater.push({ ...effect, currentRadius: 0 }); }
 // long area effects are kept.
 const FX_MAX = 80;
 const FX_CLOUD_MAX = 12;
-const FX_LONG = { circuit: 1, meteorrain: 1, flameCrater: 1, hexfire: 1, maelstrom: 1, buds: 1, staticVortex: 1, faultTrace: 1, seedfall: 1, thicket: 1, whirlpool: 1, rainstorm: 1, bubbleflood: 1, sinkhole: 1, boulder: 1, fortwall: 1 };   // (HEXFIRE's circle and STATIC VORTEX are play, not show; FAULTLINE's path is its telegraph: never dropped for the budget; DUSTJAW's SINKHOLE holds what is in it; ADOBE's BOULDER lands by its effect and its FORT's clock runs on its effect: js/groundmoves.js)
+const FX_LONG = { circuit: 1, meteorrain: 1, flameCrater: 1, hexfire: 1, maelstrom: 1, buds: 1, staticVortex: 1, faultTrace: 1, seedfall: 1, thicket: 1, whirlpool: 1, rainstorm: 1, bubbleflood: 1, sinkhole: 1, boulder: 1, fortwall: 1, tunnel: 1, tunnelnet: 1 };   // (HEXFIRE's circle and STATIC VORTEX are play, not show; FAULTLINE's path is its telegraph: never dropped for the budget; DUSTJAW's SINKHOLE holds what is in it; ADOBE's BOULDER lands by its effect and its FORT's clock runs on its effect: js/groundmoves.js)
 function fxTidy() {
     if (!elementEffects.length) return;
     const keep = [], clouds = [];
@@ -1069,6 +1072,8 @@ function elementEffectStep(e) {
         if (e.type === "sinkhole" && typeof groundSinkTick === "function") groundSinkTick(e);   // (DUSTJAW's SINKHOLE: its pit stays open while it holds an enemy, js/groundmoves.js)
         if (e.type === "boulder" && e.rt && typeof groundBoulderTick === "function") groundBoulderTick(e);   // (ADOBE's BOULDER in real time: its shadow, then it lands, js/groundmoves.js)
         if (e.type === "fortwall" && e.rt && typeof groundFortTick === "function") groundFortTick(e);   // (ADOBE's FORT in real time: struck, down, gone)
+        if (e.type === "tunnel" && e.rt && typeof groundTunnelTick === "function") groundTunnelTick(e);   // (DUST FEELER's TUNNEL in real time: your followers through it, js/groundmoves.js)
+        if (e.type === "tunnelnet" && e.rt && typeof groundNetTick === "function") groundNetTick(e);   // (DUST FEELER's TUNNEL NETWORK in real time)
         if (e.type === "whirlpool" && typeof whirlpoolTick === "function") whirlpoolTick(e);   // (the Hydra Stone's WHIRLPOOL: js/evolution.js; held in a battle, it only follows it)   // (_cbHeld: held in a battle of turns, it bites at the start of the enemies' turns instead)
         if (e.type === "buds" && !e._cbHeld) { const age = e.maxLife - e.life; if (age > 0 && e.life > 0 && age % BUD_TICK === 0 && typeof budsBeat === "function") budsBeat(e); }   // (the Thornwhip's SEEDFALL buds: js/evolution.js)
         if (e.type === "maelstrom" && !e._cbHeld) { const age = e.maxLife - e.life; if (age > 0 && e.life > 0 && age % MAEL_TICK === 0 && typeof maelstromBeat === "function") maelstromBeat(e); }   // (the Voidstar's MAELSTROM: js/evolution.js)
@@ -1584,6 +1589,17 @@ function drawElementEffects() {
             // battle breathing while it waits), a faint ring over the ground round it; the boulder falling onto it; as it lands a crack ring, a ring of dust and stones thrown; it sits, then sinks.
             // One a card battle cut short: its shadow fades. FORT: each block (a card battle's each hex) a stack of ADOBE's grey bricks, its top ones gone as it is struck; one knocked down: rubble;
             // its time out: it sinks.
+            // DUST FEELER's (docs/GROUND-LINE.md §5.6; js/groundmoves.js; the agent's look, provisional). TUNNEL: a mound of dirt with a dark hole at each end, a dashed line of churned earth
+            // between them, fading as it closes. TUNNEL NETWORK: the same holes opening and closing in turn round each of your followers while it lasts. A trip: a puff of dust where it comes up.
+            case "tunnel": case "tunnelnet": case "tunnelpop": {
+                const end = e.type === "tunnelpop" ? 1 : e.rt ? (e.goneAt !== undefined ? Math.max(0, 1 - (frame - e.goneAt) / 24) : 1) : (e.life <= 24 ? Math.max(0, e.life / 24) : 1), sx = (x, y) => isoSX(x, y) + canvas.width / 2, sy = (x, y) => isoSY(x, y) + canvas.height / 2 + TILE_H * 0.6;
+                const hole = (x, y, k) => { const qx = sx(x, y), qy = sy(x, y), w = TILE_W * 0.3 * k; ctx.globalAlpha = alpha * end; ctx.fillStyle = "#b9925e"; ctx.beginPath(); ctx.ellipse(qx, qy, w * 1.35, w * 0.7, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#1e1611"; ctx.beginPath(); ctx.ellipse(qx, qy, w * 0.8, w * 0.4, 0, 0, Math.PI * 2); ctx.fill(); };
+                ctx.save();
+                if (e.type === "tunnel" && e.a && e.b) { ctx.globalAlpha = alpha * 0.6 * end; ctx.strokeStyle = "#5c4733"; ctx.lineWidth = 3; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.moveTo(sx(e.a[0], e.a[1]), sy(e.a[0], e.a[1])); ctx.lineTo(sx(e.b[0], e.b[1]), sy(e.b[0], e.b[1])); ctx.stroke(); ctx.setLineDash([]); hole(e.a[0], e.a[1], 1); hole(e.b[0], e.b[1], 1); }
+                else if (e.type === "tunnelnet") { const L = typeof followers !== "undefined" ? followers.filter(g => g && !g.dead && g.team === "green") : []; for (let i = 0; i < L.length; i++) { const k = 0.6 + 0.4 * Math.sin(frame * 0.08 + i * 1.7); hole(L[i].x, L[i].y, k); } }
+                else { const age = (e.maxLife || 26) - e.life, u = Math.min(1, age / 26); ctx.globalAlpha = alpha * 0.7 * (1 - u); ctx.fillStyle = "#dcc8a6"; for (let i = 0; i < 8; i++) { const an = i * 0.785, d = TILE_W * (0.15 + 0.35 * u); ctx.beginPath(); ctx.arc(px + Math.cos(an) * d, py + TILE_H * 0.6 + Math.sin(an) * d * 0.5, 6 + 6 * u, 0, Math.PI * 2); ctx.fill(); } }
+                ctx.restore(); break;
+            }
             case "boulder": {
                 const FALL = 10, hitAt = e.rt ? e.landAt : e.landed !== undefined && e.landed >= 0 ? e.landed + FALL : Infinity, g = frame - hitAt, cut = e.landed === -1 || (!e.rt && e.landed === undefined && e.life <= 24), fade = cut ? Math.max(0, e.life / 24) : 1;
                 const cy = py + TILE_H * 0.6, R = (e.radius || 1.5) * TILE_W * 0.5, rb = TILE_W * 0.42, rock = (x, y, r, a) => { ctx.globalAlpha = a; ctx.fillStyle = "#8c8a85"; ctx.strokeStyle = "#3d3a36"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#a8a6a0"; ctx.beginPath(); ctx.arc(x - r * 0.3, y - r * 0.35, r * 0.35, 0, Math.PI * 2); ctx.fill(); };

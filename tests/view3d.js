@@ -945,7 +945,7 @@ if (WTR !== null) {
     });
 }
 
-group('THE GROUND LINE IN 3D (docs/GROUND-LINE.md §5.2, stage 2; the owner, 2026-12-11: "Start building"): DUSTJAW, ADOBE and DUST FEELER, their approved models and their everyday attacks; and, since stage 3, DUSTJAW\'s FROM UNDER and SINKHOLE (§5.4) and ADOBE\'s BOULDER and FORT (§5.5) (the attacks\' looks the agent\'s, provisional)');
+group('THE GROUND LINE IN 3D (docs/GROUND-LINE.md §5.2, stage 2; the owner, 2026-12-11: "Start building"): DUSTJAW, ADOBE and DUST FEELER, their approved models and their everyday attacks; and, since stage 3, DUSTJAW\'s FROM UNDER and SINKHOLE (§5.4) and ADOBE\'s BOULDER and FORT (§5.5) and DUST FEELER\'s TUNNEL and TUNNEL NETWORK (§5.6) (the attacks\' looks the agent\'s, provisional)');
 // The three ground forms beside a foe in the Crystal Chamber (their own updates stopped); each everyday attack fired by the game's own code (ELEMENT_ATTACKS.ground, the Mages' shot with ADOBE's own landing).
 const GRD = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.attacks; gfxLow = false; _fp.gfxSaved = 'high'; put(13, 19); step(3);
   var mk = function (ev, role, x, y) { spawnFollowerAtCrystal('ground'); var f = followers[followers.length - 1]; f.element = 'ground'; f.role = role; f.evolved = ev; f._moltAt = -9999; f.level = 20; f.testChamber = true; f.energy = ['ground', 'ground', 'ground']; _applyFollowerLevel(f, true);
@@ -996,6 +996,16 @@ const GRD = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.at
   var O = { by: ad, parts: [-1, 0, 1].map(function (k) { return { x: ant.x + 2.2, y: ant.y + k * 0.9, r: GROUND_MOVES.fort.rt.r, hp: GROUND_MOVES.fort.hp }; }), cx: ant.x + 2.2, cy: ant.y, nx: 1, ny: 0, until: frame + 40, fx: null }; _gm.forts.push(O);
   var fr = O.fx = { type: 'fortwall', rt: true, by: ad, x: O.cx, y: O.cy, fort: O, parts: O.parts, hp0: GROUND_MOVES.fort.hp, life: 40 + GL.fade, maxLife: 40 + GL.fade, element: 'ground', _gm: true }; elementEffects.push(fr); step(20);
   R.rtFort = { owned: view3dOwnsFx(fr), st: st(), same: same() }; O.parts[2].hp = 0; O.parts[2].downAt = frame; step(10); R.rtFort.down = st(); step(60); R.rtFort.gone = [elementEffects.indexOf(fr) < 0, _gm.forts.indexOf(O) < 0]; elementEffects.length = 0; ants(); step(2);
+  // TUNNEL, a trip and TUNNEL NETWORK (stage 3, DUST FEELER's): the look each leaves, with the fields js/groundmoves.js gives it, away from every body. A card battle's tunnel and network held
+  // till faded; one in real time on its own clock (its until; the game's own tick: groundTunnelTick, groundNetTick); a trip's puff where a follower came up
+  var tn = { type: 'tunnel', by: df, x: ant.x + 2, y: ant.y - 1, a: [ant.x + 2, ant.y - 1], b: [ant.x + 4, ant.y + 1], cb: true, life: 1e5, maxLife: 1e5, element: 'ground', _gm: true }; elementEffects.push(tn); step(20);
+  R.tunnel = { owned: view3dOwnsFx(tn), st: st(), same: same() }; tn.life = 24; step(30); R.tunnel.gone = elementEffects.indexOf(tn) < 0; elementEffects.length = 0; ants(); step(2);
+  var tr = { type: 'tunnel', rt: true, by: df, x: ant.x + 2, y: ant.y - 1, a: [ant.x + 2, ant.y - 1], b: [ant.x + 4, ant.y + 1], until: frame + 30, life: 30 + GL.fade, maxLife: 30 + GL.fade, element: 'ground', _gm: true }; elementEffects.push(tr); step(10);
+  R.rtTunnel = { owned: view3dOwnsFx(tr), st: st(), same: same() }; step(70); R.rtTunnel.gone = elementEffects.indexOf(tr) < 0; elementEffects.length = 0; ants(); step(2);
+  var tq = { type: 'tunnelnet', by: df, x: df.x, y: df.y, cb: true, life: 1e5, maxLife: 1e5, element: 'ground', _gm: true }; elementEffects.push(tq); step(24);
+  R.net = { owned: view3dOwnsFx(tq), st: st(), same: same() }; tq.life = 24; step(30); R.net.gone = elementEffects.indexOf(tq) < 0; elementEffects.length = 0; ants(); step(2);
+  var tp = { type: 'tunnelpop', by: df, who: dj, x: ant.x + 3, y: ant.y + 2, fx0: dj.x, fy0: dj.y, color: GROUND_MOVES.col.dust, radius: 0.5, life: 26, maxLife: 26, element: 'ground', _gm: true }; elementEffects.push(tp); step(6);
+  R.pop = { owned: view3dOwnsFx(tp), st: st(), same: same() }; step(30); R.pop.gone = elementEffects.indexOf(tp) < 0; elementEffects.length = 0; ants(); step(2);
   // LOW graphics: fewer chips and puffs, never more
   gfxLow = true; _fp.gfxSaved = 'low'; df.state = 'attack'; df.attackAnim = 0; ELEMENT_ATTACKS.ground.physical(df, ant); step(6); R.low = st(); gfxLow = false; _fp.gfxSaved = 'high'; step(30); elementEffects.length = 0; ants(); step(2);
   // A FAULT in one form's drawing: that form's attacks go back to the 2D frame's, its body and the others stay the view's
@@ -1006,7 +1016,7 @@ if (GRD !== null) {
     check('their models build in the view (the approved designs, Nos. 952-954) and the registry has their entries: the bite, the gravel, the blast', () => {
         ok(!GRD.none, 'the page left no result'); ok(!GRD.threw, GRD.threw); same(GRD.errs.join(' | '), '', 'errors'); same(GRD.state, 'ready', 'the view');
         same(JSON.stringify(GRD.bodies), '[true,true,true]', 'their bodies the view\'s'); same(JSON.stringify(GRD.bodyBad), '[]', 'a body the view cannot build');
-        same(JSON.stringify([GRD.types.dustjaw, GRD.types.adobe, GRD.types.dustfeeler]), JSON.stringify([['fromunder', 'sinkhole', 'dustbite', 'impact'], ['gravelburst', 'boulder', 'fortwall', 'shot:gravel'], ['rubbleblast', 'impact']]), 'what each draws (the everyday attacks; DUSTJAW\'s two cards and ADOBE\'s since their turns of stage 3)');
+        same(JSON.stringify([GRD.types.dustjaw, GRD.types.adobe, GRD.types.dustfeeler]), JSON.stringify([['fromunder', 'sinkhole', 'dustbite', 'impact'], ['gravelburst', 'boulder', 'fortwall', 'shot:gravel'], ['rubbleblast', 'impact', 'tunnel', 'tunnelnet', 'tunnelpop']]), 'what each draws (the everyday attacks; DUSTJAW\'s two cards and ADOBE\'s since their turns of stage 3)');
         same(JSON.stringify(GRD.bad), '[]', 'an entry failed: ' + GRD.err);
     });
     check('BITE, GRAVEL and RUBBLE BLAST: each the view\'s (the earth\'s impact with the bite and the blast too), drawn in 3D (chips of earth and stone, dust, a crack ring on the floor), fewer on LOW', () => {
@@ -1020,6 +1030,14 @@ if (GRD !== null) {
     check('at rest and through each attack, drawing writes nothing of the game\'s (the models\' slow motion runs on the view\'s own clock)', () => {
         const R = GRD.r; same(JSON.stringify([R.rest.same, R.bite.same, R.blast.same, R.gravel.same, R.burst.same, R.under.same, R.sink.same]), '[true,true,true,true,true,true,true]', 'unchanged');
         same(JSON.stringify([R.boulder.same, R.boulder.same2, R.rtBoulder.same, R.fort.same, R.fort.same2, R.rtFort.same]), '[true,true,true,true,true,true]', 'unchanged by ADOBE\'s BOULDER and FORT (stage 3)');
+        same(JSON.stringify([R.tunnel.same, R.rtTunnel.same, R.net.same, R.pop.same]), '[true,true,true,true]', 'unchanged by DUST FEELER\'s TUNNEL, its trips and TUNNEL NETWORK (stage 3)');
+    });
+    check('TUNNEL, a trip and TUNNEL NETWORK (DUST FEELER\'s, stage 3): each the view\'s, drawn in 3D (holes in the floor, the churned earth between them, the burst where one comes up), each gone at its end', () => {
+        const R = GRD.r; same(JSON.stringify([R.tunnel.owned, R.rtTunnel.owned, R.net.owned, R.pop.owned]), '[true,true,true,true]', 'claimed: ' + JSON.stringify([R.tunnel, R.rtTunnel, R.net, R.pop]));
+        ok(R.tunnel.st.flats >= 4 && R.tunnel.st.solids >= 6, 'TUNNEL: its two holes and the earth between: ' + JSON.stringify(R.tunnel.st));
+        ok(R.rtTunnel.st.flats >= 4 && R.net.st.flats >= 6 && R.net.st.solids >= 12, 'in real time; THE NETWORK\'s lines and holes: ' + JSON.stringify([R.rtTunnel.st, R.net.st]));
+        ok(R.pop.st.solids >= 3 && R.pop.st.smoke >= 1, 'A TRIP: its clods and dust: ' + JSON.stringify(R.pop.st));
+        same(JSON.stringify([R.tunnel.gone, R.rtTunnel.gone, R.net.gone, R.pop.gone]), '[true,true,true,true]', 'gone at their ends');
     });
     check('FROM UNDER and SINKHOLE (DUSTJAW\'s, stage 3): each the view\'s, drawn in 3D (the hump of dust and chips on its cracked track; the pit, its gums and throat, its rim, its teeth, clods and dust); DUSTJAW drops under the floor for its dive and is back where it stood after', () => {
         const R = GRD.r; same(JSON.stringify([R.under.owned, R.sink.owned]), '[true,true]', 'claimed: ' + JSON.stringify([R.under, R.sink]));

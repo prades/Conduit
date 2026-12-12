@@ -53,11 +53,12 @@ function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw
             if (!P) return { f, foes: [], seen: false };
             const foes = P.map(q => { const e = __foe(q[0], q[1], { exact: true }); e.health = e.maxHealth = 9999; e.moveSpeed = e.baseMoveSpeed = 0; return e; });
             return { f, foes, seen: true }; };
+        globalThis.__until = (fn) => { let n = 0; for (; n < 300 && !fn(); n++) __live(1); _cb.turn = { who: "you", t0: frame }; _cb.acted.clear(); return n < 300; };   /* (a card's turn till what it does is done, then your turn again for the next card) */
         globalThis.__fxTicks = (n) => { for (let i = 0; i < n; i++) { frame++; updateElementEffects(); } };
         globalThis.__types = (fn) => { const rec = [], o = applyDamage; applyDamage = function (t, amt, src, el, a, b, hit) { rec.push([hit ? (hit.type || dmgFormType(src, hit.which)) : null, hit && hit.which || null, el || null]); return o.apply(this, arguments); }; try { fn(); } finally { applyDamage = o; } return rec; };`);
 
     group('THE CARDS: DUSTJAW\'s second attack and its Ultimate, cards of the card battles');
-    check('DUSTJAW\'s cards in a battle: its BASIC ATTACK, FROM UNDER (an ATTACK card, Earthquake, RECHARGE 2 turns), SINKHOLE (its ULTIMATE), BLOCK and MOVE; FROM UNDER is not a spread attack by the table (it strikes the share itself); ADOBE has its own since stage 3b (below), DUST FEELER none yet; with no energy card DUSTJAW has no second attack card, as every form', () => {
+    check('DUSTJAW\'s cards in a battle: its BASIC ATTACK, FROM UNDER (an ATTACK card, Earthquake, RECHARGE 2 turns), SINKHOLE (its ULTIMATE), BLOCK and MOVE; FROM UNDER is not a spread attack by the table (it strikes the share itself); ADOBE and DUST FEELER have their own since stages 3b and 3c (below); with no energy card DUSTJAW has no second attack card, as every form', () => {
         const r = J(`(function(){ const o = {}; for (const id of ['dustjaw', 'adobe', 'dustfeeler']) { const A = __gm(id, [[2, 0]]); if (!A) return null; const cs = cardBattleCards(A.f);
                 o[id] = cs.map(c => c.kind + (c.id ? ':' + c.id : '') + '=' + c.name).join(','); if (id !== 'dustjaw') continue;
                 const m = cs.find(c => c.kind === 'move'), u = cs.find(c => c.kind === 'ult'); o.move = m && [m.tag, m.dtype, m.recharge, m.ready]; o.ult = u && [u.tag, u.name]; o.spread = cardBattleSpreadOn(A.f, 'from_under');
@@ -68,7 +69,7 @@ function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw
         same(JSON.stringify(r.move), JSON.stringify(['ATTACK', 'earthquake', 2, true]), 'FROM UNDER\'s card (its tag, its kind of damage, its recharge in turns, ready)');
         same(JSON.stringify(r.ult), JSON.stringify(['ULTIMATE', 'SINKHOLE']), 'SINKHOLE\'s card');
         same(r.spread, false, 'FROM UNDER a spread attack by the table');
-        same(r.adobe, 'basic=GRAVEL,move:boulder=BOULDER,ult=FORT,block=BLOCK,walk=MOVE', 'ADOBE\'s cards (its stage 3b: below)'); same(r.dustfeeler, 'basic=RUBBLE BLAST,block=BLOCK,walk=MOVE', 'DUST FEELER\'s cards (its stage 3c is not built)');
+        same(r.adobe, 'basic=GRAVEL,move:boulder=BOULDER,ult=FORT,block=BLOCK,walk=MOVE', 'ADOBE\'s cards (its stage 3b: below)'); same(r.dustfeeler, 'basic=RUBBLE BLAST,move:tunnel=TUNNEL,ult=TUNNEL NETWORK,block=BLOCK,walk=MOVE', 'DUST FEELER\'s cards (its stage 3c: below)');
         same(r.off, 'basic,block,walk', 'with no energy card: no second attack card and no Ultimate card (js/energy.js: one card opens the first, three the second)');
     });
     check('their costs in energy (2 and 8: the agent\'s, provisional), FROM UNDER\'s reach (its row\'s 3 hexes) and the cards\' words in the battle', () => {
@@ -447,8 +448,140 @@ function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw
             'where the nearest enemy it can see within 7 tiles stands', '60% of its shot to each enemy within 1.2 tiles of it, earthquake', '×0.7 the physical part of the hit, on top of its species\' own resistance', '3 turns (6 s in real time), or until it is knocked down', '12 a hex (a block in real time); an enemy that cannot get round it strikes it', '8 in a card battle']), 'its numbers');
         same(r.locked, 'SECOND ATTACK · BOULDER · LOCKED | ULTIMATE · FORT · LOCKED', 'with no energy card: both locked, as every form\'s'); same(r.icon, true, 'the Ultimate\'s symbol');
     });
+    group('DUST FEELER (stage 3c): TUNNEL, BURIED and TUNNEL NETWORK, cards of the card battles');
+    check('DUST FEELER\'s cards in a battle: its BASIC ATTACK, TUNNEL (dropped on a hex), TUNNEL NETWORK (its ULTIMATE, dropped anywhere), BLOCK and MOVE; their costs 2 and 8 (the agent\'s, provisional); TUNNEL\'s reach 6 hexes, not a spread attack; the cards\' words', () => {
+        const r = J(`(function(){ const A = __gm('dustfeeler', [[0, 3]]); if (!A) return null; const cs = cardBattleCards(A.f), m = cs.find(c => c.kind === 'move'), u = cs.find(c => c.kind === 'ult');
+            CARD_BATTLE.energy = true; const F = cardShapeFace(A.f, 'move', 'tunnel'), U = cardShapeFace(A.f, 'ult', null);
+            const o = { cards: cs.map(c => c.kind + (c.id ? ':' + c.id : '') + '=' + c.name).join(','), ult: u && [u.tag, u.name], cost: [cardBattleCost(A.f, 'move', 'tunnel'), cardBattleCost(A.f, 'ult', null)],
+                reach: _cbReach(A.f, A.foes[0], 'move', 'tunnel'), aim: [cardShapeAim(cardShapeDef(A.f, 'move', 'tunnel')), cardShapeAim(cardShapeDef(A.f, 'ult', null))], spread: cardBattleSpreadOn(A.f, 'tunnel'),
+                mface: F && (F.target + ' · ' + cardFacePlain(F.fx)), mshape: F && F.shape, uface: U && (U.target + ' · ' + cardFacePlain(U.fx)), ushape: U && U.shape, says: cardShapeSays(A.f, 'move', 'tunnel'), hand: cardUltSays(A.f) };
+            CARD_BATTLE.energy = false; return o; })()`);
+        ok(r, 'no room');
+        same(r.cards, 'basic=RUBBLE BLAST,move:tunnel=TUNNEL,ult=TUNNEL NETWORK,block=BLOCK,walk=MOVE', 'DUST FEELER\'s cards'); same(JSON.stringify(r.ult), JSON.stringify(['ULTIMATE', 'TUNNEL NETWORK']), 'its Ultimate\'s card');
+        same(JSON.stringify(r.cost), '[2,8]', 'the costs'); same(r.reach, 6, 'TUNNEL\'s reach'); same(JSON.stringify(r.aim), '["tile","any"]', 'where each is dropped'); same(r.spread, false, 'TUNNEL a spread attack by the table');
+        same(r.mface, 'A hex in 6, walls too · From its hex. ONLY YOURS go through: a trip is a whole MOVE. Open 2 turns.', 'TUNNEL\'s words'); same(r.mshape, 'line', 'its face\'s shape');
+        same(r.uface, 'Your whole squad · 3 turns: a follower\'s MOVE can come up on any empty hex, under walls too.', 'TUNNEL NETWORK\'s words'); same(r.ushape, 'all', 'its face\'s shape');
+        ok(r.says && r.says.length <= 120, 'the pop-up\'s line: ' + r.says); ok(r.hand && r.hand.length <= 82, 'the Ultimate\'s pop-up line: ' + r.hand);
+    });
+    check('TUNNEL dug ("DUST FEELER: from itself", "yes, under walls"): dropped on a hex 5 off with the room\'s sight cut, its near end is the hex it stands on and its far end that hex; its own hex and one 7 off are refused; then its MOVE can end on the far end (a trip from where it stands: its whole MOVE), and played it comes up there at once, a puff where it came up', () => {
+        const r = J(`(function(){ const A = __gm('dustfeeler', [[0, 3]], [[5, 0], [7, 0], [1, 0]]); if (!A) return null; const f = A.f, o = {}, keep = facilitySeesFrom, b = __hex(A.P, [5, 0]), far = __hex(A.P, [7, 0]);
+            o.pace = _cbTiles(f); o.walk0 = cardBattleWalkSquares(f).some(c => c[0] === b[0] && c[1] === b[1]);
+            o.own = cardShapeFor(f, 'move', 'tunnel', { x: A.P[0], y: A.P[1], tile: true }).why; o.far = cardShapeFor(f, 'move', 'tunnel', { x: far[0], y: far[1], tile: true }).why;
+            facilitySeesFrom = () => false; try { o.hits = _cbCanHit(f, { x: b[0], y: b[1], tile: true }, 'move', 'tunnel'); o.played = cardBattlePlay(f, 'move', 'tunnel', { x: b[0], y: b[1], tile: true }); __until(() => _gm.tunnels.length); } finally { facilitySeesFrom = keep; } const N = _gm.tunnels[0], e = elementEffects.find(x => x.type === 'tunnel');
+            o.dug = N && [N.ka === cardHexKey(A.P[0], A.P[1]), N.kb === cardHexKey(b[0], b[1]), N.left, N.by === f, !!e && e.cb === true && e.by === f];
+            const p = _cbStepPath(f, b[0], b[1]); o.path = p && [p.length, p[p.length - 1].tunnel === true, p[p.length - 1].by === f];
+            o.walk = cardBattleWalkSquares(f).some(c => c[0] === b[0] && c[1] === b[1]);
+            o.cube = groundTunnelMine(player); o.foe = (_cbReachable(A.foes[0]) || { ends: [] }).ends.indexOf(cardHexKey(b[0], b[1])) >= 0;
+            const g = A.foes[0], q0 = _cb.slots.get(g); _cb.slots.set(g, { x: b[0], y: b[1] }); o.taken = cardBattleWalkSquares(f).some(c => c[0] === b[0] && c[1] === b[1]); _cb.slots.set(g, q0);
+            o.go = cardBattlePlay(f, 'walk', null, { x: b[0], y: b[1], tile: true }); let n = 0; for (; n < 200 && _cb.turn && !_cb.turn.arrived; n++) __live(1);
+            const s = _cb.slots.get(f); o.there = [Math.hypot(f.x - b[0], f.y - b[1]) < 1e-6, !!s && cardHexKey(s.x, s.y) === cardHexKey(b[0], b[1]), n < 5, !!elementEffects.find(x => x.type === 'tunnelpop' && x.by === f)];
+            o.back = cardBattleWalkSquares(f).some(c => c[0] === A.P[0] && c[1] === A.P[1]) || _cbStepPath(f, A.P[0], A.P[1]) !== null;
+            return o; })()`);
+        ok(r, 'no room'); ok(r.pace >= 1 && r.pace <= 3 && r.walk0 === false, 'its pace does not reach 5 hexes: ' + JSON.stringify([r.pace, r.walk0]));
+        same(JSON.stringify([r.own, r.far]), JSON.stringify(['ITS OWN HEX', 'OUT OF ITS REACH']), 'its own hex, one 7 off');
+        same(JSON.stringify([r.hits, r.played]), '[true,true]', 'with the room\'s sight cut: in reach and played (under walls)');
+        same(JSON.stringify(r.dug), JSON.stringify([true, true, 2, true, true]), 'its ends (where it stood, where it was dropped), open 2 turns, its own, its look');
+        same(JSON.stringify(r.path), JSON.stringify([1, true, true]), 'its MOVE to the far end: one square, a trip, its tunnel\'s'); same(r.walk, true, 'the far end among its MOVE\'s hexes');
+        same(JSON.stringify([r.cube, r.foe, r.taken]), '[false,false,false]', 'not the cube\'s, not an enemy\'s; not with someone standing on the far end');
+        same(r.go, true, 'its MOVE played'); same(JSON.stringify(r.there), '[true,true,true,true]', 'it came up there at once (its hex in the battle too), a puff where it came up');
+        same(r.back, true, 'either end goes to the other');
+    });
+    check('in at an end from a hex touching it (THE AGENT\'S READING: DUST FEELER, standing on its near end, is the doorway): one of yours beside it can go through; the tunnel is open 2 turns ("DUST FEELER: 2 turns"): still open after one of your rounds begins, gone after the second, its look fading; the battle\'s end closes it', () => {
+        const r = J(`(function(){ const A = __gm('dustfeeler', [[0, 3]], [[5, 0], [1, 0], [2, 0]]); if (!A) return null; const f = A.f, o = {}, b = __hex(A.P, [5, 0]), nb = __hex(A.P, [1, 0]);
+            cardBattlePlay(f, 'move', 'tunnel', { x: b[0], y: b[1], tile: true }); __until(() => _gm.tunnels.length); const N = _gm.tunnels[0], e = elementEffects.find(x => x.type === 'tunnel'); const g = A.foes[0]; /* (one of yours beside the doorway: the test's own follower, moved to a hex touching the near end, the near end taken by an enemy) */
+            const q0 = _cb.slots.get(g); _cb.slots.set(g, { x: A.P[0], y: A.P[1] }); _cb.slots.set(f, { x: nb[0], y: nb[1] }); f.x = nb[0]; f.y = nb[1];
+            o.side = _cbStepPath(f, b[0], b[1]); o.side = o.side && [o.side.length, o.side[o.side.length - 1].tunnel === true];
+            _cb.slots.set(g, q0); _cb.slots.set(f, { x: A.P[0], y: A.P[1] }); f.x = A.P[0]; f.y = A.P[1];
+            groundTurn('you'); o.one = [_gm.tunnels.length, N.left, e.life > 24]; groundTurn('you'); o.two = [_gm.tunnels.length, e.life <= 24, _cbStepPath(f, b[0], b[1]) === null];
+            const B = __gm('dustfeeler', [[0, 3]], [[5, 0]]); const b2 = __hex(B.P, [5, 0]); cardBattlePlay(B.f, 'move', 'tunnel', { x: b2[0], y: b2[1], tile: true }); __until(() => _gm.tunnels.length); groundTurn('end'); o.end = _gm.tunnels.length;
+            return o; })()`);
+        ok(r, 'no room');
+        same(JSON.stringify(r.side), JSON.stringify([1, true]), 'from a hex touching the near end (someone standing on it): a trip to the far end');
+        same(JSON.stringify(r.one), JSON.stringify([1, 1, true]), 'after one of your rounds begins: open, 1 turn left'); same(JSON.stringify(r.two), JSON.stringify([0, true, true]), 'after the second: gone, its look fading, no trip');
+        same(r.end, 0, 'the battle\'s end: closed');
+    });
+    check('TUNNEL NETWORK ("DUST FEELER: any hex, 3 turns"): played with its meter full, for 3 turns a MOVE of yours can end on any empty hex of the battle floor, near or far (a trip, its whole MOVE); not the cube\'s, not an enemy\'s; gone after 3 of your rounds begin', () => {
+        const r = J(`(function(){ const A = __gm('dustfeeler', [[0, 3]], [[6, 0]]); if (!A) return null; const f = A.f, o = {}, b = __hex(A.P, [6, 0]);
+            o.before = _cbStepPath(f, b[0], b[1]) === null; f.ultimateCharge = 100; o.played = cardBattlePlay(f, 'ult', null, null); __until(() => _gm.net);
+            o.net = !!_gm.net && [_gm.net.left, _gm.net.by === f, f.ultimateCharge, !!elementEffects.find(x => x.type === 'tunnelnet')];
+            const p = _cbStepPath(f, b[0], b[1]); o.path = p && [p.length, p[0].tunnel === true]; const H = cardHexRoom(), all = cardBattleWalkSquares(f).length;
+            o.most = all >= H.cells.length - 3 - 2; o.foe = (_cbReachable(A.foes[0]) || { ends: [] }).ends.indexOf(cardHexKey(b[0], b[1])) >= 0;
+            groundTurn('you'); groundTurn('you'); o.two = !!_gm.net; groundTurn('you'); o.three = [!!_gm.net, _cbStepPath(f, b[0], b[1]) === null];
+            return o; })()`);
+        ok(r, 'no room'); same(r.before, true, 'before it: 6 hexes off is beyond its MOVE');
+        same(r.played, true, 'played'); same(JSON.stringify(r.net), JSON.stringify([3, true, 0, true]), '3 turns, its own, its meter spent, its look');
+        same(JSON.stringify(r.path), JSON.stringify([1, true]), 'a MOVE 6 hexes off: one trip'); same(r.most, true, 'every free hex of the floor among its MOVE\'s hexes'); same(r.foe, false, 'not an enemy\'s');
+        same(r.two, true, 'after two of your rounds begin: still on'); same(JSON.stringify(r.three), '[false,true]', 'after the third: gone');
+    });
+    check('BURIED ("DUST FEELER: ×0.7, not next"): a hit on it from a striker not on one of the 6 hexes round it ×0.7, the whole hit; from one beside it, the whole; another form takes the whole either way; out of a card battle, beyond 1.6 tiles ×0.7', () => {
+        const r = J(`(function(){ const A = __gm('dustfeeler', [[1, 0], [3, 0]]); if (!A) return null; const f = A.f, near = A.foes[0], far = A.foes[1], H = { type: 'piercing' }, o = {};
+            const hit = (t, s) => dmgApply(t, 10, s, 'fire', H);
+            o.cb = [hit(f, near), hit(f, far)]; f.evolved = 'adobe'; o.other = [hit(f, near), hit(f, far)]; f.evolved = 'dustfeeler';
+            cardBattleReset(); CARD_BATTLE.on = false; f.x = 0; f.y = 0; const s = { x: 1.5, y: 0 }, t = { x: 3, y: 0 }; o.rt = [dmgApply(f, 10, s, 'fire', H), dmgApply(f, 10, t, 'fire', H)];
+            o.mult = [groundBuriedMult(f, null), groundBuriedMult(f, f), groundBuriedMult({ isFollower: true, evolved: 'dustjaw', x: 0, y: 0 }, t)];
+            return o; })()`);
+        ok(r, 'no room');
+        near(r.cb[1] / r.cb[0], 0.7, 'in a battle: 3 hexes off against beside it'); near(r.other[1] / r.other[0], 1, 'another form (ADOBE): the same either way'); near(r.rt[1] / r.rt[0], 0.7, 'out of a battle: 3 tiles off against 1.5');
+        same(JSON.stringify(r.mult), '[1,1,1]', 'no striker, itself, another form');
+    });
+    check('TUNNEL in real time (a move of js/moves.js): its far end beside the nearest enemy within 6 tiles; one of yours near its near end, whose enemy is nearer the far end, comes up there (not DUST FEELER itself); not again within a turn\'s time; it closes after 2 turns\' time; no enemy within 6 tiles: nothing; none in a card battle', () => {
+        const r = J(`(function(){ const T = __rt([[4, 0]]); if (!T.seen) return null; const f = T.f, e = T.foes[0], o = {}; f.evolved = 'dustfeeler'; f.role = 'camper';
+            spawnFollowerAtCrystal('ground'); const g = followers[followers.length - 1]; g.update = function () {}; g.x = f.x + (f.x - e.x) * 0.1; g.y = f.y + (f.y - e.y) * 0.1; g.team = 'green';
+            const fx0 = [f.x, f.y], dug = tunnelDig(f), t = elementEffects.find(x => x.type === 'tunnel');
+            o.dug = [dug, !!t && t.rt === true, !!t && Math.abs(Math.hypot(t.b[0] - e.x, t.b[1] - e.y) - 1) < 0.6, !!t && t.until === frame + 240];
+            __fxTicks(1); o.trip = [Math.hypot(g.x - t.b[0], g.y - t.b[1]) < 1e-6, Math.hypot(f.x - fx0[0], f.y - fx0[1]) < 1e-9, !!elementEffects.find(x => x.type === 'tunnelpop' && x.who === g && x.by === f)];
+            g.x = t.a[0]; g.y = t.a[1]; __fxTicks(1); o.again = Math.hypot(g.x - t.a[0], g.y - t.a[1]) < 1e-6;
+            __fxTicks(240); o.closed = t.goneAt !== undefined; __fxTicks(30); o.gone = elementEffects.indexOf(t) < 0;
+            { const T2 = __rt([[7, 0]]); if (!T2.seen) return null; T2.f.evolved = 'dustfeeler'; T2.f.role = 'camper'; o.none = [tunnelDig(T2.f), elementEffects.length]; }
+            { const A = __gm('dustfeeler', [[2, 0]]); if (!A) return null; o.cb = [tunnelDig(A.f), elementEffects.filter(x => x.type === 'tunnel').length]; }
+            return o; })()`);
+        ok(r, 'the enemy is not in sight of it');
+        same(JSON.stringify(r.dug), '[true,true,true,true]', 'dug (its far end about a tile from the enemy, open 4 s)'); same(JSON.stringify(r.trip), '[true,true,true]', 'one of yours came up at the far end; DUST FEELER kept its place; a puff, its look');
+        same(r.again, true, 'not again within a turn\'s time'); same(JSON.stringify([r.closed, r.gone]), '[true,true]', 'closed after its time, its look gone');
+        same(JSON.stringify(r.none), '[false,0]', 'an enemy 7 tiles off'); same(JSON.stringify(r.cb), '[false,0]', 'in a card battle (the card\'s)');
+    });
+    check('TUNNEL NETWORK in real time (its squad card\'s ULTIMATE): 3 turns\' time in which a Brawler of yours far from its enemy comes up beside it, once a turn\'s time; a Technician 4 tiles off stays (3 tiles off is where it strikes from); no enemy within 12 tiles: nothing, its charge kept', () => {
+        const r = J(`(function(){ const T = __rt([[4, 0]]); if (!T.seen) return null; const f = T.f, e = T.foes[0], o = {}; f.evolved = 'dustfeeler'; f.role = 'camper';
+            spawnFollowerAtCrystal('ground'); const g = followers[followers.length - 1]; g.update = function () {}; g.team = 'green'; g.role = 'brawler'; g.x = f.x + (f.x - e.x) * 0.25; g.y = f.y + (f.y - e.y) * 0.25;
+            const f0 = [f.x, f.y]; f.ultimateCharge = 100; const fired = followerUltFire(f), t = elementEffects.find(x => x.type === 'tunnelnet');
+            o.fired = [!!t && t.rt === true, f.ultimateCharge, !!t && t.until === frame + 360];
+            __fxTicks(1); o.up = [Math.hypot(g.x - e.x, g.y - e.y) < 1.6, Math.hypot(f.x - f0[0], f.y - f0[1]) < 1e-9];
+            __fxTicks(400); o.gone = elementEffects.indexOf(t) < 0;
+            { const T2 = __rt([[4, 0]]); if (!T2.seen) return null; T2.f.evolved = 'dustfeeler'; T2.f.role = 'camper'; T2.foes[0].x += 20; T2.f.ultimateCharge = 100; o.none = [networkFire(T2.f), T2.f.ultimateCharge]; }
+            return o; })()`);
+        ok(r, 'the enemy is not in sight of it');
+        same(JSON.stringify(r.fired), '[true,0,true]', 'its look, its meter spent, 6 s'); same(JSON.stringify(r.up), '[true,true]', 'the Brawler came up beside its enemy; DUST FEELER, 4 tiles off, stayed');
+        same(r.gone, true, 'its look gone at its end'); same(JSON.stringify(r.none), '[false,100]', 'no enemy within 12 tiles');
+    });
+    check('DUST FEELER\'s INFO card: ALTERNATE · TUNNEL, ABILITY · BURIED and ULTIMATE · TUNNEL NETWORK with their numbers, the same in a battle and out of one; the Ultimate\'s button has its symbol', () => {
+        const r = J(`(function(){ const A = __gm('dustfeeler', [[2, 0]]); if (!A) return null; const f = A.f, o = {}, S = () => unitInfo(f).attacks;
+            const heads = () => S().map(s => s.h).filter(h => /ALTERNATE|^ATTACK$|SECOND ATTACK|ABILITY|ULTIMATE|SIGNATURE/.test(h)).join(' | ');
+            o.heads = heads(); o.keys = S().find(x => x.h === 'ALTERNATE · TUNNEL').rows.map(x => x[0]).join(); o.ukeys = S().find(x => x.h === 'ULTIMATE · TUNNEL NETWORK').rows.map(x => x[0]).join();
+            o.ab = S().find(x => x.h === 'ABILITY · BURIED').rows[0][1];
+            cardBattleReset(); CARD_BATTLE.on = false; o.out = heads(); o.icon = !!ULT_ICONS.dustfeeler && ultIconSvg('dustfeeler').indexOf(ULT_ICONS.dustfeeler) > 0; return o; })()`);
+        ok(r, 'no room');
+        same(r.heads, 'ALTERNATE · TUNNEL | ATTACK | ABILITY · BURIED | ULTIMATE · TUNNEL NETWORK', 'its sections in a battle'); same(r.out, r.heads, 'and out of one');
+        same(r.keys, 'REACH,WIND-UP,OPEN,IN A CARD BATTLE,EFFECT', 'TUNNEL\'s rows'); same(r.ukeys, 'LASTS,IN A CARD BATTLE,IN REAL TIME,ENERGY,CHARGE', 'TUNNEL NETWORK\'s rows');
+        ok(/×0\.7/.test(r.ab) && /6 hexes/.test(r.ab) && /1\.6 tiles/.test(r.ab), 'BURIED\'s row: ' + r.ab); same(r.icon, true, 'the Ultimate\'s symbol');
+    });
+    check('the 2D frame draws DUST FEELER\'s looks without an error, through their whole lives (js/elements.js): TUNNEL, a trip\'s puff and TUNNEL NETWORK, in a card battle and in a fight in real time', () => {
+        const r = J(`(function(){ let err = null, ph = 'cb'; const seen = new Set();
+            const B = () => { try { drawElementEffects(); } catch (e) { err = String(e && e.message); } for (const e of elementEffects) if (/^tunnel/.test(e.type)) seen.add(e.type + ':' + ph); };
+            const A = __gm('dustfeeler', [[0, 3]], [[4, 0]]); if (!A) return null; const b = __hex(A.P, [4, 0]); cardBattlePlay(A.f, 'move', 'tunnel', { x: b[0], y: b[1], tile: true }); __until(() => _gm.tunnels.length);
+            for (let i = 0; i < 20 && !err; i++) { B(); __fxTicks(1); }
+            cardBattlePlay(A.f, 'walk', null, { x: b[0], y: b[1], tile: true }); for (let i = 0; i < 6 && !err; i++) { __live(1); B(); } _cb.turn = { who: 'you', t0: frame }; _cb.acted.clear();
+            A.f.ultimateCharge = 100; cardBattlePlay(A.f, 'ult', null, null); __until(() => _gm.net); for (let i = 0; i < 20 && !err; i++) { B(); __fxTicks(1); }
+            groundTurn('end'); for (let i = 0; i < 40 && !err; i++) { B(); __fxTicks(1); } const o = { left: elementEffects.filter(x => /^tunnel/.test(x.type)).length };
+            ph = 'rt'; const T = __rt([[4, 0]]); if (!T.seen) return null; const f = T.f; f.evolved = 'dustfeeler'; f.role = 'camper';
+            spawnFollowerAtCrystal('ground'); const g = followers[followers.length - 1]; g.update = function () {}; g.team = 'green'; g.role = 'brawler'; g.x = f.x; g.y = f.y;
+            tunnelDig(f); for (let i = 0; i < 300 && !err; i++) { B(); __fxTicks(1); } f.ultimateCharge = 100; followerUltFire(f); for (let i = 0; i < 420 && !err; i++) { B(); __fxTicks(1); }
+            o.err = err; o.seen = [...seen].sort().join(); return o; })()`);
+        ok(r, 'no room'); same(r.err, null, 'an error drawing');
+        same(r.seen, 'tunnel:cb,tunnel:rt,tunnelnet:cb,tunnelnet:rt,tunnelpop:cb,tunnelpop:rt', 'each look was there to draw, in both kinds of fight'); same(r.left, 0, 'the card battle\'s gone after its end');
+    });
+
     group('ITS INFO and THE LOOKS');
-    check('DUSTJAW\'s INFO card: ALTERNATE · FROM UNDER (a move, as every form\'s: its rows, a COOLDOWN, and the choice of attack), ABILITY · ANCHORED and ULTIMATE · SINKHOLE with their numbers, the same in a battle and out of one; ADOBE\'s its own (its rows: above), DUST FEELER\'s still say no signature move and no Ultimate designed; the Ultimate\'s button has its symbol', () => {
+    check('DUSTJAW\'s INFO card: ALTERNATE · FROM UNDER (a move, as every form\'s: its rows, a COOLDOWN, and the choice of attack), ABILITY · ANCHORED and ULTIMATE · SINKHOLE with their numbers, the same in a battle and out of one; ADOBE\'s and DUST FEELER\'s their own (their rows: above); the Ultimate\'s button has its symbol', () => {
         const r = J(`(function(){ const o = {}; const heads = f => unitInfo(f).attacks.map(s => s.h);
             for (const id of ['dustjaw', 'adobe', 'dustfeeler']) { const A = __gm(id, [[2, 0]]); if (!A) return null; const f = A.f; o[id] = heads(f).filter(h => /ALTERNATE|^ATTACK$|SECOND ATTACK|ABILITY|ULTIMATE|SIGNATURE/.test(h)).join(' | ');
                 if (id === 'dustjaw') { const S = unitInfo(f).attacks, row = (h, k) => { const s = S.find(x => x.h === h), r = s && s.rows.find(x => x[0] === k); return r ? r[1] : null; };
@@ -465,7 +598,7 @@ function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw
             'an enemy it can see within 6 tiles (in a card battle: the enemy its card is dropped on, within 6 hexes) and the 6 hexes touching its own', '×2 its power to each enemy on them, earthquake', 'each enemy hit, every time, through its next turn (2 s in real time): it cannot move and nothing pushes or pulls it, but it still attacks', '8 in a card battle']), 'its numbers');
         ok(/sink into the pit/.test(r.note) && /teeth/.test(r.note) && /tap ULTIMATE on its squad card/.test(r.note), 'its Ultimate\'s words (they sink, its teeth; fired from its squad card, as every Ultimate): "' + r.note + '"');
         same(r.locked, 'SECOND ATTACK · FROM UNDER · LOCKED | ULTIMATE · SINKHOLE · LOCKED', 'with no energy card: both locked, as every form\'s');
-        same(r.adobe, 'ALTERNATE · BOULDER | ATTACK | ABILITY · BRICK ARMOUR | ULTIMATE · FORT', 'ADOBE\'s'); same(r.dustfeeler, 'SIGNATURE | ULTIMATE · NOT DESIGNED YET', 'DUST FEELER\'s');
+        same(r.adobe, 'ALTERNATE · BOULDER | ATTACK | ABILITY · BRICK ARMOUR | ULTIMATE · FORT', 'ADOBE\'s'); same(r.dustfeeler, 'ALTERNATE · TUNNEL | ATTACK | ABILITY · BURIED | ULTIMATE · TUNNEL NETWORK', 'DUST FEELER\'s (its own: above)');
         same(r.icon, true, 'the Ultimate\'s symbol');
     });
     check('the 2D frame draws both looks without an error, through their whole lives (the pit while it holds them, and as it closes); a body in the pit is drawn sunk and DUSTJAW under the ground as a hole in the floor, each by its mark of this frame (js/evolution.js drawEvolvedFollower), and neither once the mark is old; the pit draws the bodies it holds again over itself, between its far teeth and its near ones (drawSunkBody)', () => {
