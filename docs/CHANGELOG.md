@@ -10,7 +10,7 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 - **The four tiles** are the agent's, open floor near each area's middle (the Lounge's seats fill it, so its spot is in the Main Hallway beside it; the Underground's is in Southwest Storage). **The looks** are the agent's (`design/evolutions/ground/stage3d-buried.jpg`).
 - **Changed in main's files:** `js/game.js` (the feel each frame), `js/input.js` (the tap, before the walk), `js/facilitysave.js` (`caches`), `js/facilityplay.js` (a new start), `js/elements.js` (the 2D glow), `view3d/attacks_ground.js` (the 3D glow).
 - **Tests:** `tests/groundmoves.js` (6 new checks), `tests/view3d.js` (the glow among DUST FEELER's looks).
-- **Verified:** `node tests/groundmoves.js` passes (its 6 new checks among them); the full run (`node tests/run.js`) was going as this was saved, its result in the next commit.
+- **Verified:** the full run on this tree (`node tests/run.js`): **142 suites, 13.5 minutes, 140 passing**; two failed on counts that had not caught up with the save's new field (`caches`), both in the tests, not the game: `crystalline` (its count of the save's fields, now 39) and `bible` (the page's count of them: `node tests/bible.js --fix` wrote 39, its words unchanged). Both re-run after the fix: passing, with `groundmoves`.
 - **Not verified:** played by a person; on an iPad (a spot 6 tiles off may sit at the screen's edge); a tap near a real-time fight; the Underground's spot not pictured. **Not on main.**
 
 ### No build of its own · branch `claude/element-chart` · GROUND, DUST FEELER's report answered: the tunnel opens at once
