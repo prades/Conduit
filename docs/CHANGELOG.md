@@ -4,6 +4,16 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-12
 
+### Build `2026-11-17kf` · branch `claude/friendly-thompson-w581x0` (over main's `kd`) · THE 2D BATTLE'S TEXT AND HEALTH BARS IN THE CARD BATTLES
+- **The ask** (the owner, 2026-12-12, of a picture of the 2D game's fight): "I want this in the players game", "It's the text and health bars" ("Text").
+- **The card battles now draw the 2D battle's look** (`CARD-BATTLES.md` §2.93; `js/cardbattle.js`, `js/battleview.js`):
+  - Each enemy's health is a bar lying on the floor in front of it, with `LV` and its level and its element's tag (in place of the floating callout).
+  - A hit's number is in its damage type's face, knocked off the creature, then glides into the bar and lies flat as the bar is cut.
+  - WEAK! and STUNNED are written on the floor; a status (ROOTED...) is in the pixel face.
+  - The old look stays behind `CARD_BATTLE.look = "callout"` (the agent's, a way back).
+- **Not changed:** the 2D game's own look (it now draws through the same shared functions), the combo flash, a kill's +N XP; no rule.
+- **Checked:** `tests/cardbattle.js` (a new check for the floor bar; the callout check run behind its switch), `battlelook`, `statuslooks`, `cardfan`, `techsecond`, `dialogue`; pictures of the test chamber's battle. **Not checked:** an iPad.
+
 ### Build `2026-11-17kd` · branch `claude/zen-cerf-3m8mq5` (over main's `kc`) · THE COMMAND CENTER'S CREATURE IN VIEW: EVERY STAT ON ITS CARD, ITS INFO ON ITS NAME, NO ATTACK TO PICK, NO RE-ROLL
 - **The ask** (the owner, 2026-12-12): "whenever you go into the command center, a few things need to change here. You can no longer select the attack, and all the stats need to be consolidated into the middle section. No longer on the right side. The subclass needs to be only depicted on the icon roster image, and the reroll needs to go away. The info can go in the box that says electroskink or the follower's name [...], and the play style right under that needs to be the team position. And you can select A, B, or C for that follower within your formations." Asked: INFO "Tap the name"; PLAY STYLE "Keep, move lower"; what A, B and C are, not answered.
 - **The carousel (a tablet or a computer)** (`js/commandcenter.js` `_ccDrawSettings`, `_ccDrawStyles`, `_ccFocusStats`, `_ccFocusBuild`; `game.html`):
