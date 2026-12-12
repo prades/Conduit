@@ -5,6 +5,8 @@
 //               nothing changes when it cannot go on; a Player card goes on you, a card attack in a SPECIAL ATTACK slot
 //   THE SCREEN  in the real page: EQUIP NOW under the card on the collection's stage and under each card of a pack's reveal; the pop-out lists only the followers the card fits, each with its slots (EQUIP HERE,
 //               SWITCH, WORN ✓, or why not); it stays open after a card goes on and says what changed; Escape closes it first (then the reveal, then the sheet); the reveal under it is never drawn again
+// 2026-12-12, THE SWITCH TO THE HEXAGON FLOOR (docs/HEXAGON-SWITCH-PLAN.md §(e)): on the hexagon floor, every address's now, the CARDS sheet has no SHOP tab (the shop's panels open from
+// the Card Shop's counter: tests/market.js). This suite's real page reads the SHOP tab, so it runs on the old floor (?hexfloor=off), where the tab is; the panels are the same code.
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
@@ -125,7 +127,7 @@ function measure(w, h, query, seed) {
     const pre = seed ? '<script>try { ' + Object.keys(seed).map(k => 'localStorage.setItem(' + JSON.stringify(k) + ', ' + JSON.stringify(seed[k]) + ');').join(' ') + ' } catch (e) {}</script>' : '';
     fs.writeFileSync(file, rd('game.html').replace(/<head>/i, '<head><base href="file://' + ROOT + '/">' + pre).replace(/<\/body>/i, () => SCRIPT));
     let dom = '';
-    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--window-size=' + w + ',' + h, '--virtual-time-budget=60000', '--dump-dom', require('./domstub.js').testPage('file://' + file + query)], { encoding: 'utf8', timeout: 120000, maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = e.stdout || ''; }
+    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--window-size=' + w + ',' + h, '--virtual-time-budget=60000', '--dump-dom', require('./domstub.js').oldFloorPage('file://' + file + query)], { encoding: 'utf8', timeout: 120000, maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = e.stdout || ''; }
     try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}
     const m = dom.match(/<pre id="__en">([\s\S]*?)<\/pre>/); return m ? JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')) : undefined;
 }

@@ -4,6 +4,8 @@
 // gone, that a Technomancer fights with nothing in hand, and what is kept for the Player cards:
 //   THE ZAP     ARC WARDEN's (js/playercards.js): electric damage, more with every relay online, cutting short a bite being wound up
 //   THE BOLT    how the zap, and ARC SLINGER's jump, are drawn
+// 2026-12-12, THE SWITCH TO THE HEXAGON FLOOR (docs/HEXAGON-SWITCH-PLAN.md §(e)): this suite's set-ups stand on the old ground floor's places (its coordinates, relays or the old tutorial's
+// objectives), so it runs on the old floor with ?hexfloor=off, the way back; what it checks is the same code on either floor unless its own lines say otherwise.
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
@@ -19,7 +21,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 function near(a, b, tol, m) { if (!(Math.abs(a - b) <= tol)) throw new Error(`${m}: expected about ${b}, got ${a}`); }
 
 (async () => {
-    const context = vm.createContext(makeBrowserSandbox({}));
+    const context = vm.createContext(makeBrowserSandbox({}, '?hexfloor=off'));
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));

@@ -22,7 +22,7 @@ function check(name, fn) { try { fn(); console.log('  ok   ' + name); } catch (e
 function ok(c, m) { if (!c) throw new Error(m); }
 function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`); }
 async function boot(store, search) {
-    const sb = makeBrowserSandbox(store || {}, search || ''), errs = []; sb.console = Object.assign({}, console, { error: (...a) => errs.push(a.map(String).join(' ')) });
+    const sb = makeBrowserSandbox(store || {}, search || undefined), errs = []; sb.console = Object.assign({}, console, { error: (...a) => errs.push(a.map(String).join(' ')) });
     const context = vm.createContext(sb);
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) { errs.push(rel + ': ' + e.message); } }
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));

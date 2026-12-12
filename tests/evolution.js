@@ -5,6 +5,8 @@
 // and the Reaver an evolution of the electric sniper." Asked: automatically at
 // a level; a stat boost and a signature move.
 // The page boots the facility (js/init.js); its tutorial director would level every follower to TUT.followerLevel, which is switched off here (the levels are the fixture's).
+// 2026-12-12, THE SWITCH TO THE HEXAGON FLOOR (docs/HEXAGON-SWITCH-PLAN.md §(e)): this suite's set-ups stand on the old ground floor's places (its coordinates, relays or the old tutorial's
+// objectives), so it runs on the old floor with ?hexfloor=off, the way back; what it checks is the same code on either floor unless its own lines say otherwise.
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
@@ -21,7 +23,7 @@ function ok(c, m) { if (!c) throw new Error(m); }
 function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`); }
 
 (async () => {
-    const sb = makeBrowserSandbox({});
+    const sb = makeBrowserSandbox({}, '?hexfloor=off');
     const context = vm.createContext(sb); vm.runInContext(FOE, context);
     for (const rel of scriptOrder()) {
         try { vm.runInContext(fs.readFileSync(path.join(ROOT, rel), 'utf8'), context, { filename: rel }); } catch (e) {}
