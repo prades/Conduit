@@ -4468,7 +4468,7 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Context: the owner's story of the Carriers' eggs (the decision above); four questions asked as a question box.
 - Decision (the owner's): "Move it after battle 2"; "Split across both"; "Beat a Carrier, get its egg"; "It spends an energy card". The full reading is `FACILITY-CIRCUIT.md` §0, "The Carriers give you followers".
 - Supersedes: the Crystal's "Feed it this." before the first fight (built in `2026-11-17ha`, beat 2); the first match as one five-turn lesson against two Quillstones; the begging scene's gift of a follower each time (the Crystal now refuses).
-- Status: Decided; not built. The Circuit tutorial's session was told.
+- Status: Decided; *"not built" superseded*: **implemented in the working tree after build `2026-11-17kh`, not stamped** (2026-12-12, the owner: "Let's build out the tutorial more the carriers reward followers"; `FACILITY-CIRCUIT.md` §0, "Built: the Carriers' eggs"). The Circuit tutorial's session was told.
 
 ## DECISION: Stunned costs a FAST follower its whole turn; slowed only one action point (2026-12-06, build `2026-11-17hk`, branch `claude/zen-cerf-3m8mq5`)
 - Context: the full run after `2026-11-17hi` showed a FAST follower stunned kept its second point while a FAST enemy stunned lost both; the agent asked.
