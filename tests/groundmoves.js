@@ -42,6 +42,7 @@ function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw
         globalThis.__lost = (foes) => foes.map(a => +(9999 - a.health).toFixed(3));
         globalThis.__sq = (a) => { const s = _cb.slots.get(a); return s ? cardHexKey(s.x, s.y) : null; };
         globalThis.__turnOut = () => { let n = 0; for (; n < 900 && cardBattleTurnInfo() && cardBattleTurnInfo().who === 'act'; n++) __live(1); return n; };
+        globalThis.__toYou = (r) => { let n = 0; for (; n < 4000 && !(_cb.round >= r && cardBattleTurnInfo() && cardBattleTurnInfo().who === 'you') && !_cb.foes.every(a => a.dead); n++) __live(1); return n; };   /* (on till round r's turn of yours: the game waits there for your card) */
         /* a fight in real time: DUSTJAW (its three energy cards, as the test chamber gives them) at the chamber's middle, no card battle; enemies stood at offsets in tiles [along, across],
            the whole set turned to the first of sixteen ways in which every one stands on open floor in sight of it (seen: false when none does). A frame of its own each time: the game keeps
            its list of who is near by the frame (js/helpers.js _unitColumns) */
@@ -56,7 +57,7 @@ function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw
         globalThis.__types = (fn) => { const rec = [], o = applyDamage; applyDamage = function (t, amt, src, el, a, b, hit) { rec.push([hit ? (hit.type || dmgFormType(src, hit.which)) : null, hit && hit.which || null, el || null]); return o.apply(this, arguments); }; try { fn(); } finally { applyDamage = o; } return rec; };`);
 
     group('THE CARDS: DUSTJAW\'s second attack and its Ultimate, cards of the card battles');
-    check('DUSTJAW\'s cards in a battle: its BASIC ATTACK, FROM UNDER (an ATTACK card, Earthquake, RECHARGE 2 turns), SINKHOLE (its ULTIMATE), BLOCK and MOVE; FROM UNDER is not a spread attack by the table (it strikes the share itself); ADOBE and DUST FEELER have no second attack and no Ultimate yet; with no energy card DUSTJAW has no second attack card, as every form', () => {
+    check('DUSTJAW\'s cards in a battle: its BASIC ATTACK, FROM UNDER (an ATTACK card, Earthquake, RECHARGE 2 turns), SINKHOLE (its ULTIMATE), BLOCK and MOVE; FROM UNDER is not a spread attack by the table (it strikes the share itself); ADOBE has its own since stage 3b (below), DUST FEELER none yet; with no energy card DUSTJAW has no second attack card, as every form', () => {
         const r = J(`(function(){ const o = {}; for (const id of ['dustjaw', 'adobe', 'dustfeeler']) { const A = __gm(id, [[2, 0]]); if (!A) return null; const cs = cardBattleCards(A.f);
                 o[id] = cs.map(c => c.kind + (c.id ? ':' + c.id : '') + '=' + c.name).join(','); if (id !== 'dustjaw') continue;
                 const m = cs.find(c => c.kind === 'move'), u = cs.find(c => c.kind === 'ult'); o.move = m && [m.tag, m.dtype, m.recharge, m.ready]; o.ult = u && [u.tag, u.name]; o.spread = cardBattleSpreadOn(A.f, 'from_under');
@@ -67,7 +68,7 @@ function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw
         same(JSON.stringify(r.move), JSON.stringify(['ATTACK', 'earthquake', 2, true]), 'FROM UNDER\'s card (its tag, its kind of damage, its recharge in turns, ready)');
         same(JSON.stringify(r.ult), JSON.stringify(['ULTIMATE', 'SINKHOLE']), 'SINKHOLE\'s card');
         same(r.spread, false, 'FROM UNDER a spread attack by the table');
-        same(r.adobe, 'basic=GRAVEL,block=BLOCK,walk=MOVE', 'ADOBE\'s cards (its stage 3b is not built)'); same(r.dustfeeler, 'basic=RUBBLE BLAST,block=BLOCK,walk=MOVE', 'DUST FEELER\'s cards (its stage 3c is not built)');
+        same(r.adobe, 'basic=GRAVEL,move:boulder=BOULDER,ult=FORT,block=BLOCK,walk=MOVE', 'ADOBE\'s cards (its stage 3b: below)'); same(r.dustfeeler, 'basic=RUBBLE BLAST,block=BLOCK,walk=MOVE', 'DUST FEELER\'s cards (its stage 3c is not built)');
         same(r.off, 'basic,block,walk', 'with no energy card: no second attack card and no Ultimate card (js/energy.js: one card opens the first, three the second)');
     });
     check('their costs in energy (2 and 8: the agent\'s, provisional), FROM UNDER\'s reach (its row\'s 3 hexes) and the cards\' words in the battle', () => {
@@ -252,8 +253,202 @@ function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw
         same(JSON.stringify(r.none), JSON.stringify([false, 100, 0, 0]), 'an enemy 6.6 tiles off (not fired, its charge kept, nothing made, nothing struck)');
     });
 
+    group('ADOBE (stage 3b): GRAVEL under walls, BOULDER, BRICK ARMOUR and FORT, cards of the card battles');
+    check('ADOBE\'s cards in a battle: its BASIC ATTACK, BOULDER (an ATTACK card, Earthquake, dropped on a hex), FORT (its ULTIMATE, dropped anywhere), BLOCK and MOVE; their costs 2 and 8 (the agent\'s, provisional); BOULDER\'s reach 7 hexes, not a spread attack by the table; the cards\' words', () => {
+        const r = J(`(function(){ const A = __gm('adobe', [[2, 0]]); if (!A) return null; const cs = cardBattleCards(A.f), m = cs.find(c => c.kind === 'move'), u = cs.find(c => c.kind === 'ult');
+            CARD_BATTLE.energy = true; const F = cardShapeFace(A.f, 'move', 'boulder'), U = cardShapeFace(A.f, 'ult', null);
+            const o = { cards: cs.map(c => c.kind + (c.id ? ':' + c.id : '') + '=' + c.name).join(','), move: m && [m.tag, m.dtype, m.ready], ult: u && [u.tag, u.name], cost: [cardBattleCost(A.f, 'move', 'boulder'), cardBattleCost(A.f, 'ult', null)],
+                reach: _cbReach(A.f, A.foes[0], 'move', 'boulder'), aim: [cardShapeAim(cardShapeDef(A.f, 'move', 'boulder')), cardShapeAim(cardShapeDef(A.f, 'ult', null))], spread: cardBattleSpreadOn(A.f, 'boulder'),
+                mface: F.target + ' · ' + cardFacePlain(F.fx), mshape: F.shape, uface: U.target + ' · ' + cardFacePlain(U.fx), ushape: U.shape, says: cardShapeSays(A.f, 'move', 'boulder'), hand: cardUltSays(A.f) };
+            CARD_BATTLE.energy = false; return o; })()`);
+        ok(r, 'no room');
+        same(r.cards, 'basic=GRAVEL,move:boulder=BOULDER,ult=FORT,block=BLOCK,walk=MOVE', 'ADOBE\'s cards');
+        same(JSON.stringify(r.move), JSON.stringify(['ATTACK', 'earthquake', true]), 'BOULDER\'s card (its tag, its kind of damage, ready)'); same(JSON.stringify(r.ult), JSON.stringify(['ULTIMATE', 'FORT']), 'FORT\'s card');
+        same(JSON.stringify(r.cost), '[2,8]', 'the costs'); same(r.reach, 7, 'BOULDER\'s reach'); same(JSON.stringify(r.aim), '["tile","any"]', 'where each is dropped'); same(r.spread, false, 'BOULDER a spread attack by the table');
+        same(r.mface, 'A hex and 6 round it · End of next round: its hex DEFEATED, yours too. Round it: 60% of its basic hit.', 'BOULDER\'s words'); same(r.mshape, 'area', 'its face\'s shape');
+        same(r.uface, 'Across the field · A brick wall, 12 health a hex, 3 turns. Nothing walks or attacks through it.', 'FORT\'s words'); same(r.ushape, 'line', 'its face\'s shape');
+        ok(r.says && r.says.length <= 120, 'the pop-up\'s line: ' + r.says); ok(r.hand && r.hand.length <= 82, 'the Ultimate\'s pop-up line: ' + r.hand);
+    });
+    check('BOULDER\'s own clock in a battle with the charge by class on (THE AGENT\'S READING, for the owner): it never charges as a Mage\'s cards do (it lands at the end of the next round), it recharges 2 turns instead, so one boulder falls at a time; its tell says when it lands; another Mage\'s second attack still charges and does not recharge', () => {
+        const r = J(`(function(){ const A = __gm('adobe', [[3, 0]]); if (!A) return null; const by = CARD_BATTLE.byClass; CARD_BATTLE.byClass = true;
+            try { const m = cardBattleCards(A.f).find(c => c.kind === 'move'), h = __hex(A.P, [3, 0]), P = cardBattlePreview(A.f, 'move', 'boulder', { x: h[0], y: h[1], tile: true });
+                return { card: m && [m.chargeT, m.recharge], tell: P && P.text, other: [_cbChargeTurns(A.f, 'move', 'petal_blaze'), _cbCools(A.f, 'move', 'petal_blaze')] }; } finally { CARD_BATTLE.byClass = by; } })()`);
+        ok(r, 'no room');
+        same(JSON.stringify(r.card), '[0,2]', 'BOULDER\'s card: no charge, RECHARGE 2 TURNS'); same(r.tell, 'LANDS AT THE END OF NEXT ROUND', 'its tell');
+        ok(r.other[0] > 0 && r.other[1] === false, 'another Mage\'s second attack (PETAL BLAZE) charges and does not recharge: ' + JSON.stringify(r.other));
+    });
+    check('GRAVEL passes under the room\'s walls and cover ("ADOBE: it passes under them"): with the room\'s sight cut, ADOBE\'s basic hit (and a tactic attack card\'s) still reaches an enemy 2 hexes off, its BOULDER does not, another Mage\'s basic hit does not; a wall a card raised (GLACIER WALL\'s kind) or MURK still cuts it; beyond its 3 hexes it does not reach; in flight only its own shot passes', () => {
+        const r = J(`(function(){ const o = {}; const A = __gm('adobe', [[2, 0]]); if (!A) return null; const f = A.f, e = A.foes[0], keep = facilitySeesFrom;
+            o.seen = [_cbCanHit(f, e, 'basic'), _cbCanHit(f, e, 'chance'), _cbCanHit(f, e, 'move', 'boulder')];
+            const B = __gm('adobe', [[4, 0]]); o.far = B ? _cbCanHit(B.f, B.foes[0], 'basic') : null;
+            const C = __gm('adobe', [[2, 0]]); const g = C.f, t = C.foes[0], mid = __hex(C.P, [1, 0]);
+            facilitySeesFrom = () => false;
+            try { o.wall = [_cbCanHit(g, t, 'basic'), _cbCanHit(g, t, 'chance'), _cbCanHit(g, t, 'move', 'boulder')];
+                g.evolved = 'rimestar'; g.element = 'ice'; o.other = _cbCanHit(g, t, 'basic'); g.evolved = 'adobe'; g.element = 'ground';
+                _tsZone('wall', [mid], g, 3, { hp: new Map([[cardHexKey(mid[0], mid[1]), 12]]) }); o.raised = _cbCanHit(g, t, 'basic'); techSecondClear();
+                _tsZone('murk', [mid], g, 2); o.murk = _cbCanHit(g, t, 'basic'); techSecondClear();
+            } finally { facilitySeesFrom = keep; }
+            o.pass = [groundShotPasses({ kind: 'gravel', source: g }), groundShotPasses({ kind: 'iceball', source: g }), groundShotPasses({ kind: 'gravel', source: { isFollower: true, evolved: 'rimestar' } }), groundShotPasses({ kind: 'gravel', source: { isFollower: true, team: 'red', evolved: 'adobe' } })];
+            return o; })()`);
+        ok(r, 'no room');
+        same(JSON.stringify(r.seen), '[true,true,true]', 'in sight: all three'); same(r.far, false, '4 hexes off: beyond its basic hit\'s 3');
+        same(JSON.stringify(r.wall), '[true,true,false]', 'the room\'s sight cut (its basic hit, a tactic attack card\'s, BOULDER)'); same(r.other, false, 'another Mage\'s basic hit');
+        same(r.raised, false, 'a wall a card raised on the hex between'); same(r.murk, false, 'murk on the hex between');
+        same(JSON.stringify(r.pass), '[true,false,false,true]', 'in flight: its gravel passes; its other shots, another form\'s gravel do not; a robot\'s ADOBE\'s does');
+    });
+    check('GRAVEL in play: with the room\'s sight cut, ADOBE\'s basic card on an enemy 2 hexes off is played from where it stands and the enemy is hurt; another Mage walks instead and hurts nothing', () => {
+        const r = J(`(function(){ const o = {}; const keep = facilitySeesFrom;
+            for (const id of ['adobe', 'rimestar']) { const A = __gm(id, [[2, 0]]); if (!A) return null; facilitySeesFrom = () => false;
+                try { const c = __card(A.f, 'basic', null, A.foes[0], A.foes); o[id] = [c.played, c.walk, c.hurt]; } finally { facilitySeesFrom = keep; } }
+            return o; })()`);
+        ok(r, 'no room');
+        same(JSON.stringify(r.adobe), JSON.stringify([true, false, '1']), 'ADOBE (played, no walk, the enemy hurt)'); same(JSON.stringify(r.rimestar), JSON.stringify([true, true, '0']), 'the Rimestar (played as a walk towards it, nothing hurt)');
+    });
+    check('BOULDER played: dropped on a hex 3 off (here the one an enemy stands on), its shadow is left there and nobody is hurt; through the next round it waits; as the round after that begins it lands: the enemy on its hex is defeated outright, each enemy on the 6 hexes round it takes the same blow (a second attack\'s share of its basic hit, Earthquake, of GROUND), one 2 hexes off nothing', () => {
+        const r = J(`(function(){ const A = __gm('adobe', [[3, 0], [4, 0], [3, 1], [5, 0]]); if (!A) return null; const f = A.f, e0 = A.foes[0], q = _cb.slots.get(e0), aim = { x: q.x, y: q.y, tile: true };
+            const r0 = _cb.round, S = cardShapeFor(f, 'move', 'boulder', aim), played = cardBattlePlay(f, 'move', 'boulder', aim), fx = elementEffects.find(x => x.type === 'boulder'), lost0 = __lost(A.foes), D = _gm.drops[0], n = __turnOut(), m = __toYou(r0 + 1);
+            const o = { shape: S && [S.ok, S.hit.length, S.mask.length], played, drops: _gm.drops.length, fx: fx && [fx.cb === true, fx.landed === undefined, Math.hypot(fx.x - q.x, fx.y - q.y) < 1e-6, fx.ring.length, fx.by === f], lost0, turn: n > 0 && n < 900 && m < 4000, round: !!D && D.round === r0 };
+            o.next = [_cb.round === r0 + 1, _gm.drops.length, fx.landed === undefined, __lost(A.foes)];
+            const rec = __types(() => { _cb.round = r0 + 2; groundTurn('you'); });
+            const L = __lost(A.foes); o.land = [_gm.drops.length, fx.landed === frame, A.foes.map(a => a.dead ? 1 : 0).join(''), e0.health, L[1] > 0 && L[1] === L[2], L[3], rec, f.dead, fx.crushed, fx.hits.length];
+            return o; })()`);
+        ok(r, 'no room');
+        same(JSON.stringify([r.shape, r.played, r.drops]), JSON.stringify([[true, 7, 3], true, 1]), 'its shape (playable, 7 hexes, 3 enemies on them), played, one boulder waiting');
+        same(JSON.stringify(r.fx), JSON.stringify([true, true, true, 6, true]), 'its shadow (a card battle\'s, not landed, on the hex, 6 hexes round it, its own)'); same(JSON.stringify(r.lost0), '[0,0,0,0]', 'nobody hurt as it is played'); same(r.turn, true, 'its turn and the enemies\' ran and ended'); same(r.round, true, 'the round it was played in noted');
+        same(JSON.stringify(r.next), JSON.stringify([true, 1, true, [0, 0, 0, 0]]), 'the enemies\' turn over and the next round begun: still waiting, nothing hurt');
+        same(JSON.stringify(r.land.slice(0, 6)), JSON.stringify([0, true, '1000', 0, true, 0]), 'as the round after begins: landed (none waiting, its frame noted), the one on its hex defeated (health 0), the two round it hurt the same, the one 2 off nothing');
+        same(JSON.stringify(r.land[6]), JSON.stringify([['earthquake', 'alt', 'ground'], ['earthquake', 'alt', 'ground']]), 'two blows, each a second attack\'s, Earthquake, of GROUND (the hex\'s defeat is no blow)');
+        same(JSON.stringify(r.land.slice(7)), JSON.stringify([false, 1, 2]), 'ADOBE itself untouched; the look told one defeated and two hurt');
+    });
+    check('"Defeated outright", "Yes, anything": on the hex as it lands, a boss with a huge shield and a block is defeated, and so is one of yours (ADOBE itself); the cube never (it walks off unharmed); the battle\'s end before it lands: it never lands and its look fades', () => {
+        const r = J(`(function(){ const o = {}; { const A = __gm('adobe', [[3, 0]], [[2, 0]]); if (!A) return null; const f = A.f, e = A.foes[0], q = _cb.slots.get(e);
+                e.isBoss = true; e.health = e.maxHealth = 1e6; e.shielded = true; e.shieldAmount = 1e6; e._cbBlock = true;
+                cardBattlePlay(f, 'move', 'boulder', { x: q.x, y: q.y, tile: true }); __turnOut(); _cb.round += 2; groundTurn('you'); o.boss = [e.dead, e.health]; }
+            { const A = __gm('adobe', [[3, 0]], [[2, 0]]); const f = A.f, k = __hex(A.P, [2, 0]); cardBattlePlay(f, 'move', 'boulder', { x: k[0], y: k[1], tile: true }); __turnOut();
+                _cb.slots.set(f, { x: k[0], y: k[1] }); f.x = k[0]; f.y = k[1]; const ph = [player.x, player.y], pd = player.dead; _cb.round += 2; groundTurn('you'); o.yours = [f.dead, A.foes[0].dead, player.dead === pd]; }
+            { const A = __gm('adobe', [[3, 0]], [[2, 0]]); const f = A.f, k = __hex(A.P, [2, 0]); cardBattlePlay(f, 'move', 'boulder', { x: k[0], y: k[1], tile: true }); __turnOut();
+                const s = _cb.slots.get(player); if (s) { s.x = k[0]; s.y = k[1]; } player.x = k[0]; player.y = k[1]; const h0 = player.health, d0 = !!player.dead; _cb.round += 2; groundTurn('you'); o.cube = [!!player.dead === d0, player.health === h0, f.dead]; }
+            { const A = __gm('adobe', [[3, 0]]); const f = A.f, q = _cb.slots.get(A.foes[0]); cardBattlePlay(f, 'move', 'boulder', { x: q.x, y: q.y, tile: true }); __turnOut(); const fx = elementEffects.find(x => x.type === 'boulder');
+                groundTurn('end'); o.end = [_gm.drops.length, fx.landed === undefined, fx.life <= GROUND_MOVES.life.fade]; _cb.round += 2; groundTurn('you'); o.endAfter = A.foes[0].dead; }
+            return o; })()`);
+        ok(r, 'no room');
+        same(JSON.stringify(r.boss), JSON.stringify([true, 0]), 'a boss with a shield of 1e6 and a block, on its hex: defeated');
+        same(JSON.stringify(r.yours), JSON.stringify([true, false, true]), 'ADOBE on its hex: defeated (the enemy elsewhere not; the cube untouched)');
+        same(JSON.stringify(r.cube), JSON.stringify([true, true, false]), 'the cube on its hex: untouched');
+        same(JSON.stringify(r.end), JSON.stringify([0, true, true]), 'the battle over: none waiting, never landed, its look fading'); same(r.endAfter, false, 'and nothing lands later');
+    });
+    check('"ADOBE: enemies step off if they can": an enemy standing on the shadow walks off it in its own turn (to a free hex off every shadow; the log says so) rather than attack or block, and is not there when it lands; one that cannot walk (no pace, ROOTED) stays and is defeated; a walk that would end on a shadow stops short of it', () => {
+        const r = J(`(function(){ const o = {}; const go = (pace, root) => { const A = __gm('adobe', [[3, 0], [5, 1]]); if (!A) return null; const f = A.f, e = A.foes[0], q = _cb.slots.get(e), k0 = __sq(e);
+                e.moveSpeed = e.baseMoveSpeed = pace; if (root) techSecondRoot(e); const r0 = _cb.round, log0 = (_cb.log || []).length;
+                cardBattlePlay(f, 'move', 'boulder', { x: q.x, y: q.y, tile: true }); __turnOut(); __toYou(r0 + 1); if (root) techSecondRoot(e);   /* (ROOTED again: it lasts through one turn of its) */
+                const words = (_cb.log || []).slice(log0).map(x => x.text).join(' | '); const row = { round: _cb.round === r0 + 1, off: __sq(e) !== k0, said: /STEPS OFF THE SHADOW/.test(words), flees: groundShadowFlees(e) };
+                _cb.round = r0 + 2; groundTurn('you'); row.dead = e.dead; return row; };
+            o.walks = go(0.03, false); o.still = go(0, false); o.rooted = go(0.03, true);
+            { const A = __gm('adobe', [[3, 0]]); const q = _cb.slots.get(A.foes[0]); cardBattlePlay(A.f, 'move', 'boulder', { x: q.x, y: q.y, tile: true }); __turnOut(); const a = __hex(A.P, [1, 0]), b = __hex(A.P, [2, 0]);
+                o.trim = [JSON.stringify(groundShadowTrim([a, b, [q.x, q.y]])) === JSON.stringify([a, b]), groundShadowTrim([[q.x, q.y]]), JSON.stringify(groundShadowTrim([a, b])) === JSON.stringify([a, b])]; }
+            return o; })()`);
+        ok(r && r.walks && r.still && r.rooted, 'no room');
+        same(JSON.stringify(r.walks), JSON.stringify({ round: true, off: true, said: true, flees: false, dead: false }), 'one that can walk (off its hex, the log\'s words, off the shadow now, alive when it lands)');
+        same(JSON.stringify(r.still), JSON.stringify({ round: true, off: false, said: false, flees: false, dead: true }), 'one with no pace (still there, defeated)');
+        same(JSON.stringify(r.rooted), JSON.stringify({ round: true, off: false, said: false, flees: false, dead: true }), 'one ROOTED (still there, defeated)');
+        same(JSON.stringify(r.trim), JSON.stringify([true, null, true]), 'a walk ending on the shadow stops a hex short; one that is only the shadow is no walk; one that does not reach it is as it was');
+    });
+    check('BRICK ARMOUR ("Brick armour"): a Slashing, Piercing or Crushing hit\'s physical part on ADOBE ×0.7 more, on top of its species row (an Elemental resists Slashing and Piercing already); an Earthquake or Projectile hit, an Elemental one, and other forms as before; a robot\'s ADOBE too', () => {
+        const r = J(`(function(){ const o = {}; const A = __gm('adobe', [[2, 0]]); if (!A) return null; const t = A.f, src = { isFollower: true, team: 'red', element: 'none', stats: { attack: 10, specialAttack: 10 }, level: 5 };
+            const hit = ty => dmgApply(t, 10, src, null, { which: 'main', stat: 'atk', type: ty });
+            const off = {}, on = {}; GROUND_MOVES.armour.adobe = 0; for (const ty of ['slashing', 'piercing', 'crushing', 'earthquake', 'projectile']) off[ty] = hit(ty); GROUND_MOVES.armour.adobe = 1; for (const ty of ['slashing', 'piercing', 'crushing', 'earthquake', 'projectile']) on[ty] = hit(ty);
+            o.ratio = Object.keys(on).map(k => +(on[k] / off[k]).toFixed(4)); o.mult = [groundArmourMult(t, 'slashing'), groundArmourMult(t, 'crushing'), groundArmourMult(t, 'earthquake'), groundArmourMult(t, 'elemental'), groundArmourMult(t, null)];
+            o.forms = [groundArmoured({ isFollower: true, evolved: 'adobe', team: 'red' }), groundArmoured({ isFollower: true, evolved: 'dustjaw' }), groundArmoured({ evolved: 'adobe' })];
+            return o; })()`);
+        ok(r, 'no room');
+        same(JSON.stringify(r.mult), JSON.stringify([0.7, 0.7, 1, 1, 1]), 'its multiplier by kind');
+        same(JSON.stringify(r.ratio), JSON.stringify([+((0.49 + 1) / (0.7 + 1)).toFixed(4), +((0.49 + 1) / (0.7 + 1)).toFixed(4), +((0.7 + 1) / 2).toFixed(4), 1, 1]), 'the whole hit, half physical and half of no element (Slashing and Piercing: 0.49 + 1 against 0.7 + 1; Crushing: 0.7 + 1 against 1 + 1; Earthquake and Projectile the same)');
+        same(JSON.stringify(r.forms), '[true,false,false]', 'a robot\'s ADOBE armoured; DUSTJAW not; a body that is no follower not');
+    });
+    check('FORT ("Builds a fort", "Across the field", "Everything, both ways", "Whichever comes first", "ADOBE: the game places it"): dropped anywhere, a wall of hexes rises square to the line between the sides, halfway, across the room; nobody stands on it, no line crosses it (ADOBE\'s gravel neither), an enemy with no way strikes it (12 health a hex); it stands 3 turns; its look in GROUND\'s colours; its meter spent', () => {
+        const r = J(`(function(){ const A = __gm('adobe', [[3, 0], [3, 1], [4, 0]]); if (!A) return null; const f = A.f, e = A.foes[0]; f.ultimateCharge = 100;
+            const S = cardShapeFor(f, 'ult', null, null), played = cardBattlePlay(f, 'ult', null, null), Z = _ts.zones[_ts.zones.length - 1], fx = elementEffects.find(x => x.type === 'fortwall');
+            const M = _cbSq(f), E = A.foes.map(_cbSq).reduce((s, q) => [s[0] + q[0] / 3, s[1] + q[1] / 3], [0, 0]), dx = E[0] - M[0], dy = E[1] - M[1], L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
+            const along = S.hit.map(h => ((h[0] - M[0]) * ux + (h[1] - M[1]) * uy) / L), taken = [f].concat(A.foes).map(__sq);
+            const o = { shape: S && [S.ok, S.hit.length >= 3], played, zone: Z && [Z.k, Z.left, Z.col === GROUND_MOVES.col.brick, Z.hexes.length === S.hit.length, Z.by === f], halfway: along.every(t => t > 0.2 && t < 0.8), open: S.hit.every(h => taken.indexOf(cardHexKey(h[0], h[1])) < 0), walls: techSecondWalls().length === S.hit.length,
+                cut: [_cbCanHit(f, e, 'basic'), techSecondBlocks(M[0], M[1], _cbSq(e)[0], _cbSq(e)[1])], fx: fx && [fx._tsHeld === true, fx.hexes.length === S.hit.length, fx.hp0], meter: f.ultimateCharge };
+            const R = _cbReachable(e); o.through = !!R && R.ends.some(k => { const c = R.at.get(k); return ((c[0] - M[0]) * ux + (c[1] - M[1]) * uy) / L < Math.min.apply(null, along) - 0.3; });
+            const h = Z.hexes[0], g = A.foes[1]; _cb.slots.set(g, { x: h[0] + 1, y: h[1] }); g.x = h[0] + 1; g.y = h[1]; g.power = 5; const hp0 = Z.hp.get(cardHexKey(h[0], h[1])); const bit = techSecondWallBite(g);
+            o.bite = [bit, hp0, Z.hp.get(cardHexKey(h[0], h[1]))];
+            for (let i = 0; i < 2; i++) techSecondTurn('you'); o.two = [_ts.zones.indexOf(Z) >= 0, Z.left]; techSecondTurn('you'); o.three = [_ts.zones.indexOf(Z) >= 0, techSecondWalls().length];
+            return o; })()`);
+        ok(r, 'no room');
+        same(JSON.stringify([r.shape, r.played]), JSON.stringify([[true, true], true]), 'its shape (playable, 3 hexes or more), played');
+        same(JSON.stringify(r.zone), JSON.stringify(['wall', 3, true, true, true]), 'a wall of the Technicians\' kind (3 turns, GROUND\'s colour, its hexes, its own)');
+        same(r.halfway, true, 'its hexes between the middle of your side and the middle of the enemies, about halfway'); same(r.open, true, 'none on a fighter\'s hex'); same(r.walls, true, 'its hexes taken (nobody walks or is pushed onto them)');
+        same(JSON.stringify(r.cut), '[false,true]', 'no line crosses it (ADOBE\'s gravel at an enemy beyond it; a line from ADOBE to it)'); same(r.through, false, 'an enemy cannot walk round it to your side this turn');
+        same(JSON.stringify(r.fx), JSON.stringify([true, true, 12]), 'its look, held while it stands'); same(r.meter, 0, 'its meter spent');
+        same(JSON.stringify(r.bite), JSON.stringify([true, 12, 7]), 'an enemy beside it with no way through strikes a hex for its power (12 to 7)');
+        same(JSON.stringify(r.two), JSON.stringify([true, 1]), 'two of your rounds on: still standing'); same(JSON.stringify(r.three), JSON.stringify([false, 0]), 'the third: gone');
+    });
+    check('BOULDER in real time (a move of js/moves.js): at the nearest enemy it sees within 7 tiles its shadow is left, nobody hurt; through its 2 turns\' time (4 s) each body on the shadow that can move walks off it at its own pace, yours too (one stunned stays); then it lands: the stunned one on its mark defeated outright (ADOBE\'s Ultimate charged for the knockout), each enemy it sees within 1.2 tiles hurt the same (a second attack\'s share of its shot, Earthquake, of GROUND), one further nothing; with no enemy in reach it does not fire; in a card battle it is the card\'s', () => {
+        const r = J(`(function(){ const T = __rt([[4, 0], [4.3, 0.1], [4, 1], [6.5, 0]]); if (!T.seen) return null; const f = T.f, F = T.foes, o = {}; f.evolved = 'adobe'; f.role = 'mage'; f.stats.specialAttack = 40; f.ultimateCharge = 0;
+            F[0].stunned = 9999; F[1].moveSpeed = F[1].baseMoveSpeed = 0.03;
+            const fired = boulderDrop(f), e = elementEffects.find(x => x.type === 'boulder'), mark = e && [e.x, e.y];
+            o.fired = [fired, !!e && e.rt === true, !!e && Math.hypot(e.x - F[0].x, e.y - F[0].y) < 1e-9, !!e && e.landAt === frame + 240, f._sigAt === frame, __lost(F).join()];
+            const g = { x: mark[0] - 0.2, y: mark[1] }; f.x = g.x; f.y = g.y;   /* (ADOBE itself steps under it: one of yours) */
+            __fxTicks(239); const off = a => { const d = Math.hypot(a.x - mark[0], a.y - mark[1]); return d >= 0.85 && d < 0.85 + (a.moveSpeed || 0) + 1e-9; };   /* (walked off to 0.85 tiles, within its last step past it) */
+            o.wait = [e.landed === undefined, __lost(F).join(), off(F[1]), off(f), Math.hypot(F[0].x - mark[0], F[0].y - mark[1]) < 1e-9];
+            const rec = __types(() => __fxTicks(1)); const L = __lost(F);
+            o.land = [e.landed === frame, F.map(a => a.dead ? 1 : 0).join(''), L[1] > 0 && L[1] === L[2], L[3], f.dead, f.ultimateCharge, e.crushed, e.hits.length]; o.rec = rec;
+            { const T2 = __rt([[7.6, 0]]); if (!T2.seen) return null; T2.f.evolved = 'adobe'; T2.f.role = 'mage'; o.none = [boulderDrop(T2.f), elementEffects.length]; }
+            { const A = __gm('adobe', [[2, 0]]); if (!A) return null; o.cb = [boulderDrop(A.f), _gm.drops.length, elementEffects.filter(x => x.type === 'boulder').length]; }
+            return o; })()`);
+        ok(r, 'the enemies are not all in sight of it');
+        same(JSON.stringify(r.fired), JSON.stringify([true, true, true, true, true, '0,0,0,0']), 'fired (its shadow, real time\'s, on the nearest enemy, landing 240 frames on; its move\'s signal; nobody hurt)');
+        same(JSON.stringify(r.wait), JSON.stringify([true, '0,0,0,0', true, true, true]), 'a frame before it lands (not landed; nobody hurt; the one with a pace and ADOBE walked off to 0.85 tiles; the stunned one still on its mark)');
+        same(JSON.stringify(r.land), JSON.stringify([true, '1000', true, 0, false, 26, 1, 2]), 'it lands (the stunned one defeated; the two within 1.2 tiles hurt the same; the one 2.5 tiles off nothing; ADOBE alive; its charge 26: 20 for the knockout and 3 for each hit, as any blow\'s; the look told one defeated, two hurt)');
+        same(JSON.stringify(r.rec), JSON.stringify([['earthquake', 'alt', 'ground'], ['earthquake', 'alt', 'ground']]), 'two blows, each a second attack\'s, Earthquake, of GROUND');
+        same(JSON.stringify(r.none), JSON.stringify([false, 0]), 'an enemy 7.6 tiles off (not fired, nothing made)'); same(JSON.stringify(r.cb), '[false,0,0]', 'in a card battle the move does nothing (the card plays it)');
+    });
+    check('FORT in real time (its squad card\'s ULTIMATE, js/elements.js followerUltFire): with an enemy it sees within 8 tiles, a row of brick blocks rises across the line from your side to the enemies, halfway, square to it; no blow crosses it (an enemy\'s on yours, yours on an enemy), a shot stops at it, a body walking into it is held on its own side; an enemy pressed to a block strikes it for its power once a second; it stands its 3 turns\' time (6 s) and is gone; with no enemy in reach nothing rises and its charge is kept', () => {
+        const r = J(`(function(){ const T = __rt([[4, 0], [4, 0.6]]); if (!T.seen) return null; const f = T.f, F = T.foes, o = {}; f.evolved = 'adobe'; f.role = 'mage'; f.ultimateCharge = 100;
+            o.is = [!!followerUltimate(f), followerUltCharges(f), followerUltLocked(f), followerUltPending(f)];
+            const fired = followerUltFire(f), O = _gm.forts[_gm.forts.length - 1], e = elementEffects.find(x => x.type === 'fortwall');
+            o.fired = [fired, f.ultimateCharge, !!O, !!e && e.fort === O, !!O && O.until === frame + 360];
+            const E = [(F[0].x + F[1].x) / 2, (F[0].y + F[1].y) / 2], dx = E[0] - f.x, dy = E[1] - f.y, L2 = dx * dx + dy * dy;
+            o.mid = +(((O.cx - f.x) * dx + (O.cy - f.y) * dy) / L2).toFixed(2); o.square = O.parts.every(c => Math.abs((c.x - O.cx) * dx + (c.y - O.cy) * dy) < 1e-6); o.parts = O.parts.length >= 3;
+            const h0 = f.health, g0 = F[0].health; applyDamage(f, 5, F[0]); applyDamage(F[0], 5, f); o.blows = [f.health === h0, F[0].health === g0];
+            o.stops = [groundFortStops(f, F[0]), groundFortStops(F[0], f), groundFortStops(F[1], F[0])]; o.shot = !!groundFortShotStop(f.x, f.y, F[0].x, F[0].y);
+            { const a = F[1], px = a.x, py = a.y; a.x = O.cx - O.nx * 0.05; a.y = O.cy - O.ny * 0.05; techShieldKeep(a, O.cx + O.nx * 0.6, O.cy + O.ny * 0.6); o.keep = ((a.x - O.cx) * O.nx + (a.y - O.cy) * O.ny) > 0; a.x = px; a.y = py; }
+            { const c = O.parts[0], a = F[0]; a.x = c.x + O.nx * (c.r + 0.3); a.y = c.y + O.ny * (c.r + 0.3); a.power = 5; F[1].x = O.cx + O.nx * 5; F[1].y = O.cy + O.ny * 5;
+              __fxTicks(1); const one = c.hp; __fxTicks(59); const still = c.hp; __fxTicks(1); o.bite = [one, still, c.hp]; a.x = O.cx + O.nx * 5; a.y = O.cy + O.ny * 5 + 1; }
+            __fxTicks(360 - 61 - 1); o.last = [_gm.forts.indexOf(O) >= 0, e.goneAt === undefined]; __fxTicks(1); o.gone = [_gm.forts.indexOf(O) < 0, e.goneAt === frame, groundFortStops(f, F[0])];
+            { const T2 = __rt([[8.6, 0]]); if (!T2.seen) return null; T2.f.evolved = 'adobe'; T2.f.role = 'mage'; T2.f.ultimateCharge = 100; o.none = [followerUltFire(T2.f), T2.f.ultimateCharge, _gm.forts.length, elementEffects.length]; }
+            return o; })()`);
+        ok(r, 'the enemies are not all in sight of it');
+        same(JSON.stringify(r.is), JSON.stringify([true, true, false, false]), 'out of a card battle it is its Ultimate (its meter fills; neither "locked" nor "not designed")');
+        same(JSON.stringify(r.fired), JSON.stringify([true, 0, true, true, true]), 'fired (its charge spent, the fort and its look, standing 360 frames)');
+        same(r.mid, 0.5, 'its middle halfway from ADOBE to the enemies\' middle'); same(r.square, true, 'its blocks in a row square to that line'); same(r.parts, true, '3 blocks or more');
+        same(JSON.stringify(r.blows), '[true,true]', 'no blow crosses it (an enemy\'s on ADOBE, ADOBE\'s on an enemy)'); same(JSON.stringify(r.stops), '[true,true,false]', 'across it: stopped; two enemies on one side: not');
+        same(r.shot, true, 'a shot across it stops at it'); same(r.keep, true, 'an enemy walking into it is held on its own side');
+        same(JSON.stringify(r.bite), JSON.stringify([7, 7, 2]), 'an enemy pressed to a block strikes it for its power (5): at once, then a second later');
+        same(JSON.stringify(r.last), '[true,true]', 'a frame before its 6 s: standing'); same(JSON.stringify(r.gone), '[true,true,false]', 'at its 6 s: gone, its look fading, blows cross again');
+        same(JSON.stringify(r.none), JSON.stringify([false, 100, 0, 0]), 'an enemy 8.6 tiles off (nothing rises, its charge kept)');
+    });
+    check('ADOBE\'s INFO card: GRAVEL\'s row says it runs under walls; ALTERNATE · BOULDER, ABILITY · BRICK ARMOUR and ULTIMATE · FORT with their numbers, the same in a battle and out of one; with no energy card both locked; the Ultimate\'s button has its symbol', () => {
+        const r = J(`(function(){ const A = __gm('adobe', [[2, 0]]); if (!A) return null; const f = A.f, o = {}, S = () => unitInfo(f).attacks, row = (h, k) => { const s = S().find(x => x.h === h), r = s && s.rows.find(x => x[0] === k); return r ? r[1] : null; };
+            const heads = () => S().map(s => s.h).filter(h => /ALTERNATE|^ATTACK$|SECOND ATTACK|ABILITY|ULTIMATE|SIGNATURE/.test(h)).join(' | ');
+            o.heads = heads(); o.keys = S().find(x => x.h === 'ALTERNATE · BOULDER').rows.map(x => x[0]).join(); o.ukeys = S().find(x => x.h === 'ULTIMATE · FORT').rows.map(x => x[0]).join();
+            o.rows = [row('MAIN ATTACK · GRAVEL', 'EFFECT'), row('ALTERNATE · BOULDER', 'REACH'), row('ALTERNATE · BOULDER', 'DAMAGE'), row('ABILITY · BRICK ARMOUR', 'SLASHING, PIERCING, CRUSHING'), row('ULTIMATE · FORT', 'LASTS'), row('ULTIMATE · FORT', 'HEALTH'), row('ULTIMATE · FORT', 'ENERGY')];
+            o.choices = S().find(x => x.h === 'ATTACK').choices.map(c => c.label).join();
+            cardBattleReset(); CARD_BATTLE.on = false; o.out = heads(); const en = f.energy; f.energy = [null, null, null]; o.locked = S().map(s => s.h).filter(h => /LOCKED/.test(h)).join(' | '); f.energy = en;
+            o.icon = !!ULT_ICONS.adobe && ultIconSvg('adobe').indexOf(ULT_ICONS.adobe) > 0; return o; })()`);
+        ok(r, 'no room');
+        same(r.heads, 'ALTERNATE · BOULDER | ATTACK | ABILITY · BRICK ARMOUR | ULTIMATE · FORT', 'its sections in a battle'); same(r.out, r.heads, 'and out of one');
+        same(r.keys, 'REACH,WIND-UP,LANDS,DAMAGE,IN A CARD BATTLE,EFFECT', 'BOULDER\'s rows (a Mage\'s time is a wind-up)'); same(r.ukeys, 'WHERE,LASTS,HEALTH,EFFECT,ENERGY,CHARGE', 'FORT\'s rows');
+        same(r.choices, 'NORMAL ATTACK,BOULDER,BOTH · BOULDER', 'the choice of attack');
+        same(JSON.stringify(r.rows), JSON.stringify(['Its brick slides out, a tremor runs along the floor, and gravel bursts up under the nearest enemy: a direct hit. It runs under the room\'s walls and cover (a wall a card raises still stops it)',
+            'where the nearest enemy it can see within 7 tiles stands', '60% of its shot to each enemy within 1.2 tiles of it, earthquake', '×0.7 the physical part of the hit, on top of its species\' own resistance', '3 turns (6 s in real time), or until it is knocked down', '12 a hex (a block in real time); an enemy that cannot get round it strikes it', '8 in a card battle']), 'its numbers');
+        same(r.locked, 'SECOND ATTACK · BOULDER · LOCKED | ULTIMATE · FORT · LOCKED', 'with no energy card: both locked, as every form\'s'); same(r.icon, true, 'the Ultimate\'s symbol');
+    });
     group('ITS INFO and THE LOOKS');
-    check('DUSTJAW\'s INFO card: ALTERNATE · FROM UNDER (a move, as every form\'s: its rows, a COOLDOWN, and the choice of attack), ABILITY · ANCHORED and ULTIMATE · SINKHOLE with their numbers, the same in a battle and out of one; ADOBE\'s and DUST FEELER\'s still say no signature move and no Ultimate designed; the Ultimate\'s button has its symbol', () => {
+    check('DUSTJAW\'s INFO card: ALTERNATE · FROM UNDER (a move, as every form\'s: its rows, a COOLDOWN, and the choice of attack), ABILITY · ANCHORED and ULTIMATE · SINKHOLE with their numbers, the same in a battle and out of one; ADOBE\'s its own (its rows: above), DUST FEELER\'s still say no signature move and no Ultimate designed; the Ultimate\'s button has its symbol', () => {
         const r = J(`(function(){ const o = {}; const heads = f => unitInfo(f).attacks.map(s => s.h);
             for (const id of ['dustjaw', 'adobe', 'dustfeeler']) { const A = __gm(id, [[2, 0]]); if (!A) return null; const f = A.f; o[id] = heads(f).filter(h => /ALTERNATE|^ATTACK$|SECOND ATTACK|ABILITY|ULTIMATE|SIGNATURE/.test(h)).join(' | ');
                 if (id === 'dustjaw') { const S = unitInfo(f).attacks, row = (h, k) => { const s = S.find(x => x.h === h), r = s && s.rows.find(x => x[0] === k); return r ? r[1] : null; };
@@ -270,7 +465,7 @@ function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw
             'an enemy it can see within 6 tiles (in a card battle: the enemy its card is dropped on, within 6 hexes) and the 6 hexes touching its own', '×2 its power to each enemy on them, earthquake', 'each enemy hit, every time, through its next turn (2 s in real time): it cannot move and nothing pushes or pulls it, but it still attacks', '8 in a card battle']), 'its numbers');
         ok(/sink into the pit/.test(r.note) && /teeth/.test(r.note) && /tap ULTIMATE on its squad card/.test(r.note), 'its Ultimate\'s words (they sink, its teeth; fired from its squad card, as every Ultimate): "' + r.note + '"');
         same(r.locked, 'SECOND ATTACK · FROM UNDER · LOCKED | ULTIMATE · SINKHOLE · LOCKED', 'with no energy card: both locked, as every form\'s');
-        same(r.adobe, 'SIGNATURE | ULTIMATE · NOT DESIGNED YET', 'ADOBE\'s'); same(r.dustfeeler, 'SIGNATURE | ULTIMATE · NOT DESIGNED YET', 'DUST FEELER\'s');
+        same(r.adobe, 'ALTERNATE · BOULDER | ATTACK | ABILITY · BRICK ARMOUR | ULTIMATE · FORT', 'ADOBE\'s'); same(r.dustfeeler, 'SIGNATURE | ULTIMATE · NOT DESIGNED YET', 'DUST FEELER\'s');
         same(r.icon, true, 'the Ultimate\'s symbol');
     });
     check('the 2D frame draws both looks without an error, through their whole lives (the pit while it holds them, and as it closes); a body in the pit is drawn sunk and DUSTJAW under the ground as a hole in the floor, each by its mark of this frame (js/evolution.js drawEvolvedFollower), and neither once the mark is old; the pit draws the bodies it holds again over itself, between its far teeth and its near ones (drawSunkBody)', () => {
@@ -293,6 +488,29 @@ function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw
         same(JSON.stringify([r.redrawn, r.over, r.overNone]), JSON.stringify(['[[true,1]]', true, true]), 'the pit\'s drawing draws the body it holds again over itself, at its full depth (js/evolution.js drawSunkBody: cut off at the floor and lowered; nothing at depth 0)');
         same(JSON.stringify([r.under, r.hole, r.sunk, r.old]), JSON.stringify([true, true, true, true]), 'DUSTJAW under the ground (drawn as a hole, its body left out); the body in the pit clipped and moved down; five frames after the last mark it is drawn as ever');
         same(r.gone, true, 'let go: the pit closed and went');
+    });
+    check('the 2D frame draws ADOBE\'s looks without an error, through their whole lives (js/elements.js): BOULDER\'s shadow, its landing and its end, and FORT\'s wall rising, bitten, losing a hex and sinking, in a card battle and in a fight in real time', () => {
+        const r = J(`(function(){ let err = null, ph = 'cb'; const seen = new Set();
+            const B = () => { try { drawElementEffects(); } catch (e) { err = String(e && e.message); } for (const e of elementEffects) if (e.type === 'boulder' || e.type === 'fortwall') seen.add(e.type + ':' + ph); };
+            const A = __gm('adobe', [[3, 0], [3, 1], [5, 0]]); if (!A) return null; const q = _cb.slots.get(A.foes[0]), r0 = _cb.round;
+            cardBattlePlay(A.f, 'move', 'boulder', { x: q.x, y: q.y, tile: true }); const b = elementEffects.find(x => x.type === 'boulder');
+            for (let i = 0; i < 30 && !err; i++) { B(); __fxTicks(1); }
+            _cb.round = r0 + 2; groundTurn('you'); for (let i = 0; i < 150 && !err; i++) { B(); __fxTicks(1); }
+            const o = { b: !!b && elementEffects.indexOf(b) < 0 };
+            const A2 = __gm('adobe', [[3, 0], [3, 1], [4, 0]]); A2.f.ultimateCharge = 100; cardBattlePlay(A2.f, 'ult', null, null); const Z = _ts.zones[_ts.zones.length - 1], w = elementEffects.find(x => x.type === 'fortwall');
+            for (let i = 0; i < 40 && !err; i++) { B(); __fxTicks(1); }
+            const h = Z.hexes[0], g = A2.foes[1]; _cb.slots.set(g, { x: h[0] + 1, y: h[1] }); g.x = h[0] + 1; g.y = h[1]; g.power = 5; techSecondWallBite(g); for (let i = 0; i < 20 && !err; i++) { B(); __fxTicks(1); }
+            g.power = 99; techSecondWallBite(g); for (let i = 0; i < 40 && !err; i++) { B(); __fxTicks(1); }
+            for (let i = 0; i < 3; i++) techSecondTurn('you'); for (let i = 0; i < 60 && !err; i++) { B(); __fxTicks(1); }
+            o.w = !!w && elementEffects.indexOf(w) < 0;
+            ph = 'rt'; const T = __rt([[4, 0], [4, 0.6]]); if (!T.seen) return null; const f = T.f; f.evolved = 'adobe'; f.role = 'mage'; f.stats.specialAttack = 40; T.foes[0].stunned = 9999;
+            boulderDrop(f); for (let i = 0; i < 330 && !err; i++) { B(); __fxTicks(1); }
+            f.ultimateCharge = 100; followerUltFire(f); const O = _gm.forts[_gm.forts.length - 1]; for (let i = 0; i < 60 && !err; i++) { B(); __fxTicks(1); }
+            if (O && O.parts && O.parts[0]) { O.parts[0].hp = 0; O.parts[0].downAt = frame; } for (let i = 0; i < 420 && !err; i++) { B(); __fxTicks(1); }
+            o.err = err; o.seen = [...seen].sort().join(); return o; })()`);
+        ok(r, 'no room'); same(r.err, null, 'an error drawing');
+        same(r.seen, 'boulder:cb,boulder:rt,fortwall:cb,fortwall:rt', 'each look was there to draw, in both kinds of fight');
+        same(JSON.stringify([r.b, r.w]), '[true,true]', 'the card battle\'s boulder and wall gone at the end of their lives');
     });
 
     console.log(failures ? `\n${failures} failed` : '\nall passed');

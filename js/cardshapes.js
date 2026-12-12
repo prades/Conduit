@@ -449,6 +449,7 @@ function cardShapeBuds(n) {
 function cardShapeStays(at) {
     if (typeof _cb === "undefined") return;
     if (typeof techSecondTurn === "function") techSecondTurn(at);   // (the Technicians' zones on the battle's clock: js/techsecond.js)
+    if (typeof groundTurn === "function") groundTurn(at);   // (ADOBE's BOULDER: it lands as the round after next begins: js/groundmoves.js)
     const f0 = _cbF();
     if (typeof elementEffects !== "undefined") for (const e of elementEffects) {
         if (!e._cbHeld || e._ts) continue;   // (_ts: a Technician's Secondary's look, on its zone's clock: js/techsecond.js)

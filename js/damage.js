@@ -77,7 +77,7 @@ const DMG_FORM = {
     // yet (an alt reads as the main until stage 3 gives their second attacks: the owner's types for them are Earthquake for DUSTJAW's and round ADOBE's boulder). GROUND has no Slashing and
     // no Crushing attack: the owner's choice, an exception to "every element has the four" (docs/DECISION-LOG.md).
     dustjaw:    { main: "piercing", alt: "earthquake" },   // (FROM UNDER, its second attack: "Damages enemies from under", Earthquake: the owner, 2026-12-11; js/groundmoves.js)
-    adobe:      { main: "elemental" },
+    adobe:      { main: "elemental", alt: "earthquake" },   // (BOULDER, its second attack: "earthquake damage to tiles around it", the owner, 2026-12-11; js/groundmoves.js)
     dustfeeler: { main: "projectile" },
 };
 // THE FOUR TYPES PER ELEMENT (the owner, 2026-11-13: every element has Slashing, Piercing, Crushing and Elemental among its forms' attacks) has one exception, the owner's own (2026-12-11, asked with
@@ -193,6 +193,7 @@ function dmgApply(target, amount, source, element, hit) {
     }
     const row = dmgRow(target);
     let pm = dmgRowMult(row, ptype);
+    if (phys > 0 && typeof groundArmourMult === "function") pm *= groundArmourMult(target, ptype);   // BRICK ARMOUR (ADOBE's ability: js/groundmoves.js): a Slashing, Piercing or Crushing part ×DMG_RESIST more
     // a hit of NO ELEMENT: its elemental part meets nothing (no race's Elemental row, no triangle, no word): plain, ×1 against everything (docs/ENERGY-CARDS.md §11, the agent's reading)
     const bare = !el && !!source && source.element === "none";
     let em = 1, emBase = 1;   // (emBase: the same with no weakness or advantage in it, only what resists: dmgBaseShare)

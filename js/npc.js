@@ -428,7 +428,7 @@ function updateRTSNPC(actor) {
                 const dist=Math.max(NPC_MIN_DIST, Math.sqrt(dx*dx+dy*dy));
                 // SIGHT (Milestone Two: a wall or a tall object stops its shot, docs/COMBAT.md): an enemy it cannot see it walks toward, as one too far off, until it can; the navigation layer
                 // takes that step round the wall (js/facilityplay.js facilityReroute). It fires only at one it sees (cover it sees over may still stop the shot).
-                const seen = typeof facilitySeesFrom !== "function" || facilitySeesFrom(actor.x, actor.y, nearestEnemy.x, nearestEnemy.y);
+                const seen = typeof facilitySeesFrom !== "function" || facilitySeesFrom(actor.x, actor.y, nearestEnemy.x, nearestEnemy.y) || (_cbStand && typeof groundShotUnder === "function" && groundShotUnder(actor, "basic"));   // (ADOBE's GRAVEL in a card battle's turn: its card is on that enemy, the shot runs under the wall: js/groundmoves.js)
                 if (typeof cardAttackTry === "function" && cardAttackTry(actor, nearestEnemy)) return;   // its card attack, when set and ready (cardAttackTry)
                 const _close = typeof followerAltCloseReach === "function" ? followerAltCloseReach(actor) : 0;   // locked on a close move (BASH, build 2026-11-07ss): it walks in to use it, as a Brawler does (js/moves.js)
                 if (_close > 0) { if (!seen || dist > _close - 0.3) { actor.x += (dx/dist)*actor.moveSpeed*0.8; actor.y += (dy/dist)*actor.moveSpeed*0.8; } return; }

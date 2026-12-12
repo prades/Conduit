@@ -878,6 +878,9 @@ const FORM_ULTIMATES = {
     // too"). In a fight in real time: sinkholeFire (js/groundmoves.js), under the nearest enemy it can see. In a card battle it is the card's (groundUltFire, from the card's shape: js/cardults.js
     // cardUltFire), so this does nothing there and keeps its charge.
     dustjaw: { name: "Sinkhole", desc: "The ground caves in under an enemy and those touching it: they sink into the pit, hurt, with its teeth round them, and are held there for a turn, able to attack but not to move", execute(actor) { if (typeof sinkholeFire === "function") sinkholeFire(actor); } },
+    // ADOBE'S FORT (docs/GROUND-LINE.md §3.5, §5.5; the owner, 2026-12-11: "Builds a fort", "Across the field", "Everything, both ways", "Whichever comes first"; 2026-12-12: "ADOBE: the game places it";
+    // the name a place-holder). In a fight in real time: fortFire (js/groundmoves.js). In a card battle it is the card's (groundUltFire), so this does nothing there and keeps its charge.
+    adobe: { name: "Fort", desc: "A long wall of bricks rises across the field, halfway between your side and the enemy's: nobody walks through it and no attack passes it, from either side, until it is knocked down or crumbles", execute(actor) { if (typeof fortFire === "function") fortFire(actor); } },
 };
 // The Ultimate a follower fires: its form's own (null: an unevolved follower, a form without its own)
 // BLOOM's MEND (docs/CONVERSION.md §2, "Its status, MEND"; build 2026-11-08i): every hit a BLOOM follower lands heals the most hurt of your followers within 4 tiles by 2% of that one's maximum
@@ -952,7 +955,7 @@ function fxLater(effect) { _fxLater.push({ ...effect, currentRadius: 0 }); }
 // long area effects are kept.
 const FX_MAX = 80;
 const FX_CLOUD_MAX = 12;
-const FX_LONG = { circuit: 1, meteorrain: 1, flameCrater: 1, hexfire: 1, maelstrom: 1, buds: 1, staticVortex: 1, faultTrace: 1, seedfall: 1, thicket: 1, whirlpool: 1, rainstorm: 1, bubbleflood: 1, sinkhole: 1 };   // (HEXFIRE's circle and STATIC VORTEX are play, not show; FAULTLINE's path is its telegraph: never dropped for the budget; DUSTJAW's SINKHOLE holds what is in it: js/groundmoves.js)
+const FX_LONG = { circuit: 1, meteorrain: 1, flameCrater: 1, hexfire: 1, maelstrom: 1, buds: 1, staticVortex: 1, faultTrace: 1, seedfall: 1, thicket: 1, whirlpool: 1, rainstorm: 1, bubbleflood: 1, sinkhole: 1, boulder: 1, fortwall: 1 };   // (HEXFIRE's circle and STATIC VORTEX are play, not show; FAULTLINE's path is its telegraph: never dropped for the budget; DUSTJAW's SINKHOLE holds what is in it; ADOBE's BOULDER lands by its effect and its FORT's clock runs on its effect: js/groundmoves.js)
 function fxTidy() {
     if (!elementEffects.length) return;
     const keep = [], clouds = [];
@@ -1064,6 +1067,8 @@ function elementEffectStep(e) {
         if (e.type === "magmavent" && !e._cbHeld) { const age = e.maxLife - e.life; if (age > 0 && e.life > 0 && age % MAGMA_TICK === 0 && typeof fieldBite === "function") { fieldBite(e, "fire"); e.burstAt = age; } }   // (a burst a second: js/evolution.js magmaVent)
         if (e.type === "staticVortex" && !e._cbHeld && typeof staticVortexTick === "function") staticVortexTick(e);
         if (e.type === "sinkhole" && typeof groundSinkTick === "function") groundSinkTick(e);   // (DUSTJAW's SINKHOLE: its pit stays open while it holds an enemy, js/groundmoves.js)
+        if (e.type === "boulder" && e.rt && typeof groundBoulderTick === "function") groundBoulderTick(e);   // (ADOBE's BOULDER in real time: its shadow, then it lands, js/groundmoves.js)
+        if (e.type === "fortwall" && e.rt && typeof groundFortTick === "function") groundFortTick(e);   // (ADOBE's FORT in real time: struck, down, gone)
         if (e.type === "whirlpool" && typeof whirlpoolTick === "function") whirlpoolTick(e);   // (the Hydra Stone's WHIRLPOOL: js/evolution.js; held in a battle, it only follows it)   // (_cbHeld: held in a battle of turns, it bites at the start of the enemies' turns instead)
         if (e.type === "buds" && !e._cbHeld) { const age = e.maxLife - e.life; if (age > 0 && e.life > 0 && age % BUD_TICK === 0 && typeof budsBeat === "function") budsBeat(e); }   // (the Thornwhip's SEEDFALL buds: js/evolution.js)
         if (e.type === "maelstrom" && !e._cbHeld) { const age = e.maxLife - e.life; if (age > 0 && e.life > 0 && age % MAEL_TICK === 0 && typeof maelstromBeat === "function") maelstromBeat(e); }   // (the Voidstar's MAELSTROM: js/evolution.js)
@@ -1573,6 +1578,42 @@ function drawElementEffects() {
                     teeth(true); }
                 for (let i = 0; i < 10; i++) { const an = i * 0.63 + 0.2, k = Math.min(1, ep / 0.6), d = R * (1 - 0.55 * k); ctx.globalAlpha = alpha * (1 - k) * fade; ctx.fillStyle = i % 2 ? "#b9925e" : "#5c4733"; ctx.fillRect(px + Math.cos(an) * d - 2, cy + Math.sin(an) * d * 0.5 - 2 + 8 * k, 4, 4); }   // (clods sliding in)
                 ctx.fillStyle = "#dcc8a6"; for (let i = 0; i < 8; i++) { const an = i * 0.79 + 0.4, k = Math.min(1, ep / 0.7); ctx.globalAlpha = alpha * 0.55 * (1 - k); ctx.beginPath(); ctx.arc(px + Math.cos(an) * Ro, cy + Math.sin(an) * Ro * 0.5 - 10 * k, 6 + 7 * k, 0, Math.PI * 2); ctx.fill(); }   // (dust off its rim)
+                ctx.restore(); break;
+            }
+            // ADOBE'S STAGE 3 IN 2D (docs/GROUND-LINE.md §5.5; js/groundmoves.js; the looks THE AGENT'S, PROVISIONAL; flat shapes only). BOULDER: its shadow, darker and wider as it nears (in a card
+            // battle breathing while it waits), a faint ring over the ground round it; the boulder falling onto it; as it lands a crack ring, a ring of dust and stones thrown; it sits, then sinks.
+            // One a card battle cut short: its shadow fades. FORT: each block (a card battle's each hex) a stack of ADOBE's grey bricks, its top ones gone as it is struck; one knocked down: rubble;
+            // its time out: it sinks.
+            case "boulder": {
+                const FALL = 10, hitAt = e.rt ? e.landAt : e.landed !== undefined && e.landed >= 0 ? e.landed + FALL : Infinity, g = frame - hitAt, cut = e.landed === -1 || (!e.rt && e.landed === undefined && e.life <= 24), fade = cut ? Math.max(0, e.life / 24) : 1;
+                const cy = py + TILE_H * 0.6, R = (e.radius || 1.5) * TILE_W * 0.5, rb = TILE_W * 0.42, rock = (x, y, r, a) => { ctx.globalAlpha = a; ctx.fillStyle = "#8c8a85"; ctx.strokeStyle = "#3d3a36"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#a8a6a0"; ctx.beginPath(); ctx.arc(x - r * 0.3, y - r * 0.35, r * 0.35, 0, Math.PI * 2); ctx.fill(); };
+                ctx.save();
+                if (g < 0 || cut) {
+                    const fall = g >= -FALL && !cut ? 1 + g / FALL : 0, near = e.rt ? Math.max(0, Math.min(1, (frame - e.t0) / Math.max(1, e.landAt - FALL - e.t0))) : 0.65 + 0.12 * Math.sin(frame * 0.09), k = Math.max(near, fall), r = TILE_W * (0.3 + 0.2 * k);
+                    ctx.globalAlpha = alpha * (0.3 + 0.45 * k) * fade; ctx.fillStyle = "#2b2119"; ctx.beginPath(); ctx.ellipse(px, cy, r, r * 0.5, 0, 0, Math.PI * 2); ctx.fill();   // (its shadow)
+                    ctx.globalAlpha = alpha * 0.3 * fade; ctx.strokeStyle = "#2b2119"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(px, cy, R, R * 0.5, 0, 0, Math.PI * 2); ctx.stroke();   // (the ground round it it will hurt)
+                    if (fall > 0) rock(px, cy - rb - 260 * (1 - fall * fall), rb, alpha);   // (falling out of the sky)
+                } else if (g <= 56) {
+                    const out = g > 30 ? Math.min(1, (g - 30) / 16) : 0;
+                    if (g < 16) { const u = g / 16; ctx.globalAlpha = alpha * 0.75 * (1 - u); ctx.strokeStyle = "#5c4733"; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(px, cy, R * (0.3 + 0.8 * u), R * (0.15 + 0.4 * u), 0, 0, Math.PI * 2); ctx.stroke(); }   // (the crack ring)
+                    ctx.globalAlpha = alpha * 0.8 * (1 - out); ctx.fillStyle = "#1e1611"; ctx.beginPath(); ctx.ellipse(px, cy, rb * 1.2, rb * 0.6, 0, 0, Math.PI * 2); ctx.fill();   // (its crater)
+                    if (out < 1) rock(px, cy - rb * 0.75 + 14 * out, rb * (1 - 0.5 * out), alpha * (1 - out));   // (sitting in it, then sinking)
+                    if (g < 24) { for (let i = 0; i < 10; i++) { const t = g, an = i * 0.63 + 0.3, d = rb * 0.8 + 2.2 * t, h = (2.6 + Math.sin(i * 2.1)) * t - 0.13 * t * t; if (h < 0) continue; ctx.globalAlpha = alpha; ctx.fillStyle = i % 3 ? "#9c9c98" : "#6a6a68"; ctx.fillRect(px + Math.cos(an) * d - 2.5, cy + Math.sin(an) * d * 0.5 - h - 2.5, 5, 5); } }   // (stones thrown)
+                    if (g < 22) { const u = g / 22; ctx.fillStyle = "#dcc8a6"; for (let i = 0; i < 10; i++) { const an = i * 0.63, d = R * (0.4 + 0.7 * u); ctx.globalAlpha = alpha * 0.6 * (1 - u); ctx.beginPath(); ctx.arc(px + Math.cos(an) * d, cy + Math.sin(an) * d * 0.5 - 6 * u, 6 + 6 * u, 0, Math.PI * 2); ctx.fill(); } }   // (the ring of dust)
+                }
+                ctx.restore(); break;
+            }
+            case "fortwall": {
+                const O = e.fort, Z = e._tsZ || null, end = e.rt ? (e.goneAt !== undefined ? frame - e.goneAt : -1) : (!e._tsHeld && e.life <= 24 ? 24 - e.life : -1), sink = end < 0 ? 1 : Math.max(0, 1 - end / 20), rise = Math.min(1, (e.maxLife - e.life) / 12);
+                const parts = e.rt ? (O ? O.parts.map(c => ({ x: c.x, y: c.y, k: c.hp / (e.hp0 || 12), down: !(c.hp > 0) })) : []) : (e.hexes || []).map((h, i) => ({ x: h[0], y: h[1], k: Z && Z.hp && e.keys ? (Z.hp.get(e.keys[i]) || 0) / (e.hp0 || 12) : 1, down: !!Z && end < 0 && Z.hexes.indexOf(h) < 0 }));
+                const w = TILE_W * 0.4, h = 9 * Math.min(rise, sink);
+                ctx.save(); ctx.lineWidth = 1;
+                for (const c of parts) { const qx = isoSX(c.x, c.y) + canvas.width / 2, qy = isoSY(c.x, c.y) + canvas.height / 2 + TILE_H * 0.6;
+                    if (c.down) { for (let i = 0; i < 5; i++) { ctx.globalAlpha = alpha * 0.85 * sink; ctx.fillStyle = i % 2 ? "#8f8a82" : "#a39d94"; ctx.fillRect(qx - w + i * w * 0.42, qy - 3 + (i % 2) * 4, 9, 5); } continue; }   // (rubble)
+                    const rows = Math.ceil(3 * Math.max(0, Math.min(1, c.k)) - 1e-6);
+                    for (let r = 0; r < rows; r++) { const y = qy - (r + 1) * h; ctx.globalAlpha = alpha; ctx.fillStyle = r % 2 ? "#8f8a82" : "#a39d94"; ctx.fillRect(qx - w, y, w * 2, h - 1); ctx.strokeStyle = "#4a4540"; ctx.strokeRect(qx - w, y, w * 2, h - 1);
+                        ctx.beginPath(); for (const j of (r % 2 ? [-0.5, 0.5] : [-0.33, 0.33])) { ctx.moveTo(qx + j * w * 2 * (r % 2 ? 0.5 : 1), y); ctx.lineTo(qx + j * w * 2 * (r % 2 ? 0.5 : 1), y + h - 1); } ctx.stroke(); }   // (a course, its joints)
+                    if (end >= 0) { ctx.globalAlpha = alpha * 0.5 * (1 - end / 24); ctx.fillStyle = "#dcc8a6"; ctx.beginPath(); ctx.arc(qx, qy - 10, 10 + end * 0.6, 0, Math.PI * 2); ctx.fill(); } }   // (dust as it sinks)
                 ctx.restore(); break;
             }
             // THE WATER LINE'S STAGE 3 IN 2D (docs/WATER-LINE.md §13.4; the looks THE AGENT'S, PROVISIONAL; flat shapes only, the effects plan): WHIRLPOOL a turning disc of water round the Hydra Stone,

@@ -1785,6 +1785,8 @@ const FORM_ULTIMATES = {
         } },
     dustjaw: { name: "Sinkhole", desc: "The ground caves in under an enemy and those touching it: they sink into the pit, hurt, with its teeth round them, and are held there for a turn, able to attack but not to move", execute(actor) { if (typeof sinkholeFire === "function")
             sinkholeFire(actor); } },
+    adobe: { name: "Fort", desc: "A long wall of bricks rises across the field, halfway between your side and the enemy's: nobody walks through it and no attack passes it, from either side, until it is knocked down or crumbles", execute(actor) { if (typeof fortFire === "function")
+            fortFire(actor); } },
 };
 const ELEMENT_MEND = { radius: 4, share: 0.02 };
 function elementMend(src, opts) {
@@ -1855,7 +1857,7 @@ let _fxLater = [];
 function fxLater(effect) { _fxLater.push({ ...effect, currentRadius: 0 }); }
 const FX_MAX = 80;
 const FX_CLOUD_MAX = 12;
-const FX_LONG = { circuit: 1, meteorrain: 1, flameCrater: 1, hexfire: 1, maelstrom: 1, buds: 1, staticVortex: 1, faultTrace: 1, seedfall: 1, thicket: 1, whirlpool: 1, rainstorm: 1, bubbleflood: 1, sinkhole: 1 };
+const FX_LONG = { circuit: 1, meteorrain: 1, flameCrater: 1, hexfire: 1, maelstrom: 1, buds: 1, staticVortex: 1, faultTrace: 1, seedfall: 1, thicket: 1, whirlpool: 1, rainstorm: 1, bubbleflood: 1, sinkhole: 1, boulder: 1, fortwall: 1 };
 function fxTidy() {
     if (!elementEffects.length)
         return;
@@ -1999,6 +2001,10 @@ function elementEffectStep(e) {
         staticVortexTick(e);
     if (e.type === "sinkhole" && typeof groundSinkTick === "function")
         groundSinkTick(e);
+    if (e.type === "boulder" && e.rt && typeof groundBoulderTick === "function")
+        groundBoulderTick(e);
+    if (e.type === "fortwall" && e.rt && typeof groundFortTick === "function")
+        groundFortTick(e);
     if (e.type === "whirlpool" && typeof whirlpoolTick === "function")
         whirlpoolTick(e);
     if (e.type === "buds" && !e._cbHeld) {
@@ -2902,6 +2908,111 @@ function drawElementEffects() {
                     ctx.beginPath();
                     ctx.arc(px + Math.cos(an) * Ro, cy + Math.sin(an) * Ro * 0.5 - 10 * k, 6 + 7 * k, 0, Math.PI * 2);
                     ctx.fill();
+                }
+                ctx.restore();
+                break;
+            }
+            case "boulder": {
+                const FALL = 10, hitAt = e.rt ? e.landAt : e.landed !== undefined && e.landed >= 0 ? e.landed + FALL : Infinity, g = frame - hitAt, cut = e.landed === -1 || (!e.rt && e.landed === undefined && e.life <= 24), fade = cut ? Math.max(0, e.life / 24) : 1;
+                const cy = py + TILE_H * 0.6, R = (e.radius || 1.5) * TILE_W * 0.5, rb = TILE_W * 0.42, rock = (x, y, r, a) => { ctx.globalAlpha = a; ctx.fillStyle = "#8c8a85"; ctx.strokeStyle = "#3d3a36"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#a8a6a0"; ctx.beginPath(); ctx.arc(x - r * 0.3, y - r * 0.35, r * 0.35, 0, Math.PI * 2); ctx.fill(); };
+                ctx.save();
+                if (g < 0 || cut) {
+                    const fall = g >= -FALL && !cut ? 1 + g / FALL : 0, near = e.rt ? Math.max(0, Math.min(1, (frame - e.t0) / Math.max(1, e.landAt - FALL - e.t0))) : 0.65 + 0.12 * Math.sin(frame * 0.09), k = Math.max(near, fall), r = TILE_W * (0.3 + 0.2 * k);
+                    ctx.globalAlpha = alpha * (0.3 + 0.45 * k) * fade;
+                    ctx.fillStyle = "#2b2119";
+                    ctx.beginPath();
+                    ctx.ellipse(px, cy, r, r * 0.5, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.globalAlpha = alpha * 0.3 * fade;
+                    ctx.strokeStyle = "#2b2119";
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.ellipse(px, cy, R, R * 0.5, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                    if (fall > 0)
+                        rock(px, cy - rb - 260 * (1 - fall * fall), rb, alpha);
+                }
+                else if (g <= 56) {
+                    const out = g > 30 ? Math.min(1, (g - 30) / 16) : 0;
+                    if (g < 16) {
+                        const u = g / 16;
+                        ctx.globalAlpha = alpha * 0.75 * (1 - u);
+                        ctx.strokeStyle = "#5c4733";
+                        ctx.lineWidth = 3;
+                        ctx.beginPath();
+                        ctx.ellipse(px, cy, R * (0.3 + 0.8 * u), R * (0.15 + 0.4 * u), 0, 0, Math.PI * 2);
+                        ctx.stroke();
+                    }
+                    ctx.globalAlpha = alpha * 0.8 * (1 - out);
+                    ctx.fillStyle = "#1e1611";
+                    ctx.beginPath();
+                    ctx.ellipse(px, cy, rb * 1.2, rb * 0.6, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    if (out < 1)
+                        rock(px, cy - rb * 0.75 + 14 * out, rb * (1 - 0.5 * out), alpha * (1 - out));
+                    if (g < 24) {
+                        for (let i = 0; i < 10; i++) {
+                            const t = g, an = i * 0.63 + 0.3, d = rb * 0.8 + 2.2 * t, h = (2.6 + Math.sin(i * 2.1)) * t - 0.13 * t * t;
+                            if (h < 0)
+                                continue;
+                            ctx.globalAlpha = alpha;
+                            ctx.fillStyle = i % 3 ? "#9c9c98" : "#6a6a68";
+                            ctx.fillRect(px + Math.cos(an) * d - 2.5, cy + Math.sin(an) * d * 0.5 - h - 2.5, 5, 5);
+                        }
+                    }
+                    if (g < 22) {
+                        const u = g / 22;
+                        ctx.fillStyle = "#dcc8a6";
+                        for (let i = 0; i < 10; i++) {
+                            const an = i * 0.63, d = R * (0.4 + 0.7 * u);
+                            ctx.globalAlpha = alpha * 0.6 * (1 - u);
+                            ctx.beginPath();
+                            ctx.arc(px + Math.cos(an) * d, cy + Math.sin(an) * d * 0.5 - 6 * u, 6 + 6 * u, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                    }
+                }
+                ctx.restore();
+                break;
+            }
+            case "fortwall": {
+                const O = e.fort, Z = e._tsZ || null, end = e.rt ? (e.goneAt !== undefined ? frame - e.goneAt : -1) : (!e._tsHeld && e.life <= 24 ? 24 - e.life : -1), sink = end < 0 ? 1 : Math.max(0, 1 - end / 20), rise = Math.min(1, (e.maxLife - e.life) / 12);
+                const parts = e.rt ? (O ? O.parts.map(c => ({ x: c.x, y: c.y, k: c.hp / (e.hp0 || 12), down: !(c.hp > 0) })) : []) : (e.hexes || []).map((h, i) => ({ x: h[0], y: h[1], k: Z && Z.hp && e.keys ? (Z.hp.get(e.keys[i]) || 0) / (e.hp0 || 12) : 1, down: !!Z && end < 0 && Z.hexes.indexOf(h) < 0 }));
+                const w = TILE_W * 0.4, h = 9 * Math.min(rise, sink);
+                ctx.save();
+                ctx.lineWidth = 1;
+                for (const c of parts) {
+                    const qx = isoSX(c.x, c.y) + canvas.width / 2, qy = isoSY(c.x, c.y) + canvas.height / 2 + TILE_H * 0.6;
+                    if (c.down) {
+                        for (let i = 0; i < 5; i++) {
+                            ctx.globalAlpha = alpha * 0.85 * sink;
+                            ctx.fillStyle = i % 2 ? "#8f8a82" : "#a39d94";
+                            ctx.fillRect(qx - w + i * w * 0.42, qy - 3 + (i % 2) * 4, 9, 5);
+                        }
+                        continue;
+                    }
+                    const rows = Math.ceil(3 * Math.max(0, Math.min(1, c.k)) - 1e-6);
+                    for (let r = 0; r < rows; r++) {
+                        const y = qy - (r + 1) * h;
+                        ctx.globalAlpha = alpha;
+                        ctx.fillStyle = r % 2 ? "#8f8a82" : "#a39d94";
+                        ctx.fillRect(qx - w, y, w * 2, h - 1);
+                        ctx.strokeStyle = "#4a4540";
+                        ctx.strokeRect(qx - w, y, w * 2, h - 1);
+                        ctx.beginPath();
+                        for (const j of (r % 2 ? [-0.5, 0.5] : [-0.33, 0.33])) {
+                            ctx.moveTo(qx + j * w * 2 * (r % 2 ? 0.5 : 1), y);
+                            ctx.lineTo(qx + j * w * 2 * (r % 2 ? 0.5 : 1), y + h - 1);
+                        }
+                        ctx.stroke();
+                    }
+                    if (end >= 0) {
+                        ctx.globalAlpha = alpha * 0.5 * (1 - end / 24);
+                        ctx.fillStyle = "#dcc8a6";
+                        ctx.beginPath();
+                        ctx.arc(qx, qy - 10, 10 + end * 0.6, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
                 }
                 ctx.restore();
                 break;
@@ -4915,7 +5026,7 @@ const DMG_FORM = {
     tidestrider: { main: "projectile", alt: "elemental" },
     divepod: { main: "crushing", alt: "piercing" },
     dustjaw: { main: "piercing", alt: "earthquake" },
-    adobe: { main: "elemental" },
+    adobe: { main: "elemental", alt: "earthquake" },
     dustfeeler: { main: "projectile" },
 };
 const DMG_NO_TYPE = { ground: ["slashing", "crushing"] };
@@ -5042,6 +5153,8 @@ function dmgApply(target, amount, source, element, hit) {
     }
     const row = dmgRow(target);
     let pm = dmgRowMult(row, ptype);
+    if (phys > 0 && typeof groundArmourMult === "function")
+        pm *= groundArmourMult(target, ptype);
     const bare = !el && !!source && source.element === "none";
     let em = 1, emBase = 1;
     if (elem > 0 && !bare) {
@@ -6117,6 +6230,8 @@ function applyDamage(target, amount, source = null, element = null, isReflected 
     if (typeof cardBattleHit === "function" && cardBattleHit(target, source))
         return;
     if (!target || target.dead)
+        return;
+    if (typeof groundFortStops === "function" && groundFortStops(target, source))
         return;
     if (typeof cardBattleSpread === "function") {
         const _sp = cardBattleSpread(target, amount, source, hit);
@@ -7402,7 +7517,7 @@ function updateRTSNPC(actor) {
             if (nearestEnemy && (nearestEnemyDist < 10 * _reach || _cbStand)) {
                 const dx = nearestEnemy.x - actor.x, dy = nearestEnemy.y - actor.y;
                 const dist = Math.max(NPC_MIN_DIST, Math.sqrt(dx * dx + dy * dy));
-                const seen = typeof facilitySeesFrom !== "function" || facilitySeesFrom(actor.x, actor.y, nearestEnemy.x, nearestEnemy.y);
+                const seen = typeof facilitySeesFrom !== "function" || facilitySeesFrom(actor.x, actor.y, nearestEnemy.x, nearestEnemy.y) || (_cbStand && typeof groundShotUnder === "function" && groundShotUnder(actor, "basic"));
                 if (typeof cardAttackTry === "function" && cardAttackTry(actor, nearestEnemy))
                     return;
                 const _close = typeof followerAltCloseReach === "function" ? followerAltCloseReach(actor) : 0;
@@ -9476,7 +9591,7 @@ const EVOLUTIONS = {
         cell: 192, anchor: [96, 138.2], core: [96, 123.5], noGlow: true, color: "#2f8cff" },
     dustjaw: { id: "dustjaw", name: "DUSTJAW", element: "ground", role: "brawler", hit: "BITE", move: "FROM UNDER", moves: ["from_under"], sheet: "img/evo/dustjaw.png",
         cell: 192, anchor: [96, 138.2], core: [96, 119.8], noGlow: true, color: "#b9925e" },
-    adobe: { id: "adobe", name: "ADOBE", element: "ground", role: "sniper", shot: "GRAVEL", sheet: "img/evo/adobe.png",
+    adobe: { id: "adobe", name: "ADOBE", element: "ground", role: "sniper", shot: "GRAVEL", move: "BOULDER", moves: ["boulder"], sheet: "img/evo/adobe.png",
         cell: 192, anchor: [96, 138.2], core: [96, 119.8], noGlow: true, color: "#b9925e" },
     dustfeeler: { id: "dustfeeler", name: "DUST FEELER", element: "ground", role: "camper", hit: "RUBBLE BLAST", sheet: "img/evo/dustfeeler.png",
         cell: 192, anchor: [96, 138.2], core: [96, 129], noGlow: true, color: "#b9925e" },
@@ -16784,6 +16899,7 @@ const MOVES = {
     bolt_barrage: { id: "bolt_barrage", name: "BOLT BARRAGE", windup: 2.5, fn: f => boltBarrage(f) },
     pressure_jet: { id: "pressure_jet", name: "PRESSURE JET", windup: 2.5, fn: f => pressureJet(f) },
     from_under: { id: "from_under", name: "FROM UNDER", windup: 2.5, fn: f => fromUnder(f) },
+    boulder: { id: "boulder", name: "BOULDER", windup: 2.5, fn: f => boulderDrop(f) },
     capacitor_discharge: { id: "capacitor_discharge", name: "CAPACITOR DISCHARGE", windup: 0.75, manual: true, fn: f => capacitorRelease(f) },
 };
 function moveWindupFrames(id) { const m = MOVES[id]; return Math.round((m && m.windup > 0 ? m.windup : 2.5) * 60); }
@@ -16873,7 +16989,7 @@ const MOVE_REACH = { petal_blaze: () => BLOOM_RADIUS, quill_burst: () => QUILL_R
     static_vortex: () => VORTEX_RANGE, magma_vent: () => MAGMA_RANGE, rotten_decoy: () => ROT_RANGE, seedfall: () => SEEDFALL_RANGE, bash: () => BASH_RANGE, stake_ring: () => STAKE_RADIUS, zigzag_dash: () => ZIG_RANGE, wobble_slam: () => WOBBLE_RADIUS, icicle_volley: () => ICICLE_RANGE, echo_pulse: () => ECHO_RADIUS,
     shell_guard: () => GUARD_LURE, phase_swap: () => SWAP_RANGE, venom_bite: () => VENOM_RANGE, shock_zap: () => ZAP_RANGE, skate_charge: () => SKATE_RANGE, sweet_scent: () => SCENT_RADIUS, capacitor_discharge: () => CAP_REACH,
     ember_slash: () => EMBER_RANGE, rift_impale: () => RIFT_RANGE, blade_roll: () => ROLL_RANGE, briar_sweep: () => BRIAR_RADIUS, toxic_stomp: () => STOMP_RADIUS,
-    whirlpool: () => WHIRL.radius, bolt_barrage: () => BARRAGE.range, pressure_jet: () => PJET.range, from_under: () => GROUND_MOVES.under.len };
+    whirlpool: () => WHIRL.radius, bolt_barrage: () => BARRAGE.range, pressure_jet: () => PJET.range, from_under: () => GROUND_MOVES.under.len, boulder: () => GROUND_MOVES.boulder.reach };
 function moveReach(id) { try {
     const r = MOVE_REACH[id] ? MOVE_REACH[id]() : 0;
     return r > 0 ? r : 5;
@@ -20476,6 +20592,7 @@ const MOVE_INFO = {
     "BOLT BARRAGE": () => [["REACH", BARRAGE.range + " tiles, an enemy it can see"], ["WIND-UP", _uiSec(moveWindupFrames("bolt_barrage"))], ["DAMAGE", BARRAGE.count + " bolts, each its shot (" + _uiX(typeof MAGE_SHOT_MULT !== "undefined" ? MAGE_SHOT_MULT : 0.5) + " special attack), elemental, water"], ["EFFECT", "Three water bolts in a quick burst at the nearest enemy, " + _uiSec(BARRAGE.gap) + " apart"]],
     "PRESSURE JET": () => [["REACH", PJET.range + " tiles, an enemy it can see"], ["WIND-UP", _uiSec(moveWindupFrames("pressure_jet"))], ["DAMAGE", _uiX(PJET.mult) + " power, piercing, water"], ["EFFECT", "A strong jet from its bubble hole at the nearest enemy: it is pushed back " + PJET.push + " tiles"]],
     "FROM UNDER": () => (typeof groundMoveRows === "function" ? groundMoveRows("from_under") : []),
+    "BOULDER": () => (typeof groundMoveRows === "function" ? groundMoveRows("boulder") : []),
     "BASH": () => [["REACH", BASH_RANGE + " tiles (it steps in to ram)"], ["WIND-UP", _uiSec(moveWindupFrames("bash"))], ["DAMAGE", _uiX(BASH_MULT) + " power, crushing"], ["EFFECT", "Rams the nearest enemy: pushed " + BASH_PUSH + " tile, stunned " + _uiSec(BASH_STUN)]],
     "CAPACITOR DISCHARGE": () => [["WIND-UP", "none: you release it (its squad card's ⚡ chip, or here)"], ["CHARGES", "1 every " + _uiSec(moveWindupFrames("capacitor_discharge")) + ", up to " + CAP_MAX + ", standing still"], ["REACH", CAP_REACH + " tiles, then it chains " + CAP_HOP + " tiles at a time"], ["DAMAGE", _uiX(CAP_MULT) + " power a charge, to each of 1 + the charges enemies"]],
     "CHOMP": () => [["REACH", MAW_RANGE + " tiles"], ["WIND-UP", _uiSec(moveWindupFrames("chomp"))], ["DAMAGE", _uiX(MAW_MULT) + " power"], ["EFFECT", "The fangs slam down: the target is frozen stiff for " + _uiSec(MAW_STUN) + " and everything within " + MAW_SLOW_R + " tiles of it is slowed"]],
@@ -20490,7 +20607,7 @@ const SHOT_INFO = {
     "WATER BOLT": () => [["DAMAGE", _uiX(MAGE_SHOT_MULT) + " special attack, projectile"], ["WIND-UP", _uiSec(MAGE_SHOT_WINDUP) + ", standing still"], ["EVERY", _uiSec(MAGE_SHOT_REST) + " after it (less with attack-speed cards)"], ["SOAKED", Math.round(PRIMARY_STATUS_CHANCE * 100) + "% of hits: electric, toxic and ice hits on it ×" + SOAKED.extra + ", and a " + Math.round(SOAKED.turnChance * 100) + "% chance a turn to lose it, for " + _uiSec(SOAKED.frames)], ["EFFECT", "It flings a ball of water at the nearest enemy: a direct hit"]],
     "WATER JET": () => [["DAMAGE", _uiX(typeof ELEMENT_ATTACKS !== "undefined" && ELEMENT_ATTACKS.water ? ELEMENT_ATTACKS.water.jet : 0.45) + " its attack, crushing (1 WILL; without WILL a quarter)"], ["SOAKED", Math.round(PRIMARY_STATUS_CHANCE * 100) + "% of hits: electric, toxic and ice hits on it ×" + SOAKED.extra + ", and a " + Math.round(SOAKED.turnChance * 100) + "% chance a turn to lose it, for " + _uiSec(SOAKED.frames)], ["EFFECT", "It squirts a jet of water from its bubble hole at the enemy"]],
     "BITE": () => [["DAMAGE", _uiX(typeof ELEMENT_ATTACKS !== "undefined" && ELEMENT_ATTACKS.ground ? ELEMENT_ATTACKS.ground.bite : 0.55) + " its attack, piercing (1 WILL; without WILL a quarter)"], ["SLOWED", Math.round(PRIMARY_STATUS_CHANCE * 100) + "% of hits: ×" + PRIMARY_STATUS_FX.slow.factor + " speed for " + _uiSec(PRIMARY_STATUS_FX.slow.frames)], ["EFFECT", "It lunges out of its ring of rubble and bites the enemy beside it"]],
-    "GRAVEL": () => [["DAMAGE", _uiX(MAGE_SHOT_MULT) + " special attack, elemental"], ["WIND-UP", _uiSec(MAGE_SHOT_WINDUP) + ", standing still"], ["EVERY", _uiSec(MAGE_SHOT_REST) + " after it (less with attack-speed cards)"], ["SLOWED", Math.round(PRIMARY_STATUS_CHANCE * 100) + "% of hits: ×" + PRIMARY_STATUS_FX.slow.factor + " speed for " + _uiSec(PRIMARY_STATUS_FX.slow.frames)], ["EFFECT", "Its brick slides out, a tremor runs along the floor, and gravel bursts up under the nearest enemy: a direct hit"]],
+    "GRAVEL": () => [["DAMAGE", _uiX(MAGE_SHOT_MULT) + " special attack, elemental"], ["WIND-UP", _uiSec(MAGE_SHOT_WINDUP) + ", standing still"], ["EVERY", _uiSec(MAGE_SHOT_REST) + " after it (less with attack-speed cards)"], ["SLOWED", Math.round(PRIMARY_STATUS_CHANCE * 100) + "% of hits: ×" + PRIMARY_STATUS_FX.slow.factor + " speed for " + _uiSec(PRIMARY_STATUS_FX.slow.frames)], ["EFFECT", "Its brick slides out, a tremor runs along the floor, and gravel bursts up under the nearest enemy: a direct hit. It runs under the room's walls and cover (a wall a card raises still stops it)"]],
     "RUBBLE BLAST": () => [["DAMAGE", _uiX(typeof ELEMENT_ATTACKS !== "undefined" && ELEMENT_ATTACKS.ground ? ELEMENT_ATTACKS.ground.blast : 0.45) + " its attack, projectile (1 WILL; without WILL a quarter)"], ["SLOWED", Math.round(PRIMARY_STATUS_CHANCE * 100) + "% of hits: ×" + PRIMARY_STATUS_FX.slow.factor + " speed for " + _uiSec(PRIMARY_STATUS_FX.slow.frames)], ["EFFECT", "It kicks a small blast of rubble from under its mounds at the enemy"]],
     "CHAIN LIGHTNING": () => [["DAMAGE", _uiX(MAGE_SHOT_MULT) + " special attack on the first enemy"], ["WIND-UP", _uiSec(MAGE_SHOT_WINDUP) + ", standing still"], ["EVERY", _uiSec(MAGE_SHOT_REST) + " after it (less with attack-speed cards)"], ["JUMPS", "On to the nearest enemy not yet struck within " + CHAIN_HOP + " tiles, each " + Math.round(CHAIN_SHARE * 100) + "% of the one before, while one is that near"], ["EFFECT", "A close cluster carries it far; a gap breaks it"]],
 };
@@ -25086,7 +25203,7 @@ function _cbHitsFrom(x, y, u, t, kind, id) {
         return false;
     if (typeof techSecondBlocks === "function" && techSecondBlocks(x, y, q[0], q[1]))
         return false;
-    return typeof facilitySeesFrom !== "function" || facilitySeesFrom(x, y, q[0], q[1]);
+    return typeof facilitySeesFrom !== "function" || facilitySeesFrom(x, y, q[0], q[1]) || (typeof groundShotUnder === "function" && groundShotUnder(u, kind));
 }
 function _cbCanHit(u, t, kind, id) { if (!u || !t)
     return false; const s = _cbSq(u); return _cbHitsFrom(s[0], s[1], u, t, kind, id); }
@@ -26601,6 +26718,8 @@ _cb.serums = [];
 function _cbChargeTurns(f, kind, id) {
     if (!f || kind === "ult" || !CARD_BATTLE.byClass || cardBattleEnergyOn())
         return 0;
+    if (kind === "move" && typeof groundOwnClock === "function" && groundOwnClock(id))
+        return 0;
     const m = kind === "move" ? _cbMv(id) : null, t = m ? _cbTurns(m.windup) : 1;
     const role = _cbRole(f);
     if (role === "sniper")
@@ -26610,7 +26729,7 @@ function _cbChargeTurns(f, kind, id) {
     return 0;
 }
 function _cbMv(id) { return (typeof techSecondMove === "function" && techSecondMove(id)) || (typeof MOVES !== "undefined" && MOVES[id]) || null; }
-function _cbCools(f, kind) { return kind === "move" && !!f && (!CARD_BATTLE.byClass || _cbRole(f) !== "sniper"); }
+function _cbCools(f, kind, id) { return kind === "move" && !!f && (!CARD_BATTLE.byClass || _cbRole(f) !== "sniper" || (typeof groundOwnClock === "function" && groundOwnClock(id))); }
 function _cbRole(f) { const d = f && f.evolved && typeof evolvedDef === "function" ? evolvedDef(f) : null; return (d && d.role) || (f && f.role); }
 function cardBattleFlask(f, t) {
     if (!t || !t.isHazardTarget || t.dead || !t.solid || t.solid.kind !== "hazard_explosive" || !cardBattleActive() || !_cb.lay)
@@ -26897,7 +27016,7 @@ function cardBattlePlay(f, kind, id, target, fire) {
         f._altReadyAt = 0;
         f._altRest = false;
         f._altTurn = false;
-        if (_cbCools(f, kind)) {
+        if (_cbCools(f, kind, id)) {
             let m = _cb.cd.get(f);
             if (!m) {
                 m = {};
@@ -27112,16 +27231,22 @@ function _cbNextFoe() {
                 return;
             }
         }
-        if (!T.run && !T.speed && !second && !glitch && _cbFoeBlocks(a)) {
+        const off = !T.run && _cb.lay && typeof groundShadowStep === "function" ? groundShadowStep(a, prey) : null;
+        if (!off && !T.run && !T.speed && !second && !glitch && _cbFoeBlocks(a)) {
             a._cbBlock = true;
             if (typeof elementEffects !== "undefined")
                 elementEffects.push({ type: "ring", x: a.x, y: a.y, radius: 0.8, color: CARD_BATTLE_BLOCK.col, life: 30 });
             _cbLose(T, "BLOCKS");
             return;
         }
-        if (!T.run && _cb.lay && !_cbCanHit(a, prey, "basic")) {
+        if (off) {
+            T.walk = off;
+            instinctWalkStart(T, a);
+            _cbLogAdd(_cbLogName(a) + " \u00b7 STEPS OFF THE SHADOW", "foe");
+        }
+        else if (!T.run && _cb.lay && !_cbCanHit(a, prey, "basic")) {
             {
-                const walk = _cbWalkPath(a, prey, "basic");
+                const walk = typeof groundShadowTrim === "function" ? groundShadowTrim(_cbWalkPath(a, prey, "basic")) : _cbWalkPath(a, prey, "basic");
                 if (!walk) {
                     if (glitch) {
                         _cbLose(T, "GLITCHED");
@@ -28393,7 +28518,7 @@ function _cbSpeedStart() {
         }
     }
     for (const [a, P] of _cb.foePlan) {
-        if (!_cbFoeOk(a) || a.frozen || a.asleep > 0 || a.stunned > 0 || a.glitched > 0)
+        if (!_cbFoeOk(a) || a.frozen || a.asleep > 0 || a.stunned > 0 || a.glitched > 0 || (typeof groundShadowFlees === "function" && groundShadowFlees(a)))
             continue;
         const p = _cbFoeBlockP(a);
         if (!(p > 0 && P.u < p))
@@ -28630,7 +28755,7 @@ function _cbSpeedFinish() { _cb.sqAll = []; _cb.slot = null; if (instinctPickDue
 CARD_BATTLE.energy = typeof ENGINE_PLAN !== "undefined" && !!ENGINE_PLAN && ENGINE_PLAN.instinct === true;
 const ENERGY_HAND = { draw: 1, max: 6, boost: 0.1 };
 const ENERGY_COSTS = { quillstone: [2, 8], embercowl: [1, 9], thermite: [1, 7], electroskink: [2, 8], staticorb: [3, 7], thunderhead: [2, 8], hovershell: [1, 6], maw: [2, 9], rimestar: [2, 8], igloo: [2, 7], mimic: [3, 8], voidstar: [2, 9], gooproxy: [1, 6], jellyram: [2, 6], hornshell: [2, 7], hammerslug: [1, 7], seeper: [3, 8], rotshard: [1, 7], blightspider: [1, 7], sundew: [1, 7], shrub: [2, 6], coralcrab: [2, 5], hydrastone: [2, 9], tidestrider: [2, 7], divepod: [2, 7],
-    dustjaw: [2, 8] };
+    dustjaw: [2, 8], adobe: [2, 8] };
 function _cbEnFresh() { return { pool: [], used: [], hand: [], on: new Map(), placed: false, draw: 0, made: {} }; }
 _cb.en = _cbEnFresh();
 function cardBattleEnergyOn() { return CARD_BATTLE.energy === true && _cb.phase === "on"; }
@@ -30345,7 +30470,7 @@ function _cbAllCards(f) {
                 c.dtype = dmgFormType(f, c.kind === "basic" ? "main" : "alt");
     for (const c of out) {
         c.chargeT = _cbChargeTurns(f, c.kind, c.id);
-        if (c.kind === "move" && !_cbCools(f, "move"))
+        if (c.kind === "move" && !_cbCools(f, "move", c.id))
             c.recharge = 0;
     }
     if (cardBattleEnergyOn()) {
@@ -31100,6 +31225,8 @@ function cardBattlePreview(f, kind, id, target) {
     const S = def && _cb.lay && typeof cardShapeFor === "function" ? cardShapeFor(f, kind, id, aimK === "any" ? null : aim) : null;
     if (S && !S.ok)
         return { text: S.why || "NOTHING TO HIT", ok: "no" };
+    if (kind === "move" && typeof groundOwnClock === "function" && groundOwnClock(id))
+        return { text: "LANDS AT THE END OF NEXT ROUND", ok: "later" };
     const ct = chanceP ? 0 : _cbChargeTurns(f, kind, id);
     if (ct > 0)
         return { text: "CHARGES \u00b7 LANDS IN " + ct + (ct === 1 ? " TURN" : " TURNS"), ok: "later" };
@@ -31978,6 +32105,8 @@ function cardShapeStays(at) {
         return;
     if (typeof techSecondTurn === "function")
         techSecondTurn(at);
+    if (typeof groundTurn === "function")
+        groundTurn(at);
     const f0 = _cbF();
     if (typeof elementEffects !== "undefined")
         for (const e of elementEffects) {
@@ -32363,7 +32492,7 @@ function cardUltShape(def, S, C) {
             S.aim = [E];
             break;
         }
-        default: return null;
+        default: return def.ground && typeof groundUltShape === "function" ? groundUltShape(def, S, C) : null;
     }
     S.maskSet = new Set(S.mask);
     return S;
@@ -33279,7 +33408,7 @@ function techSecondWallBite(a) {
             if (!Z.hexes.length)
                 Z.left = 0;
         }
-        _tsWord({ x: h[0], y: h[1] }, left > 0 ? "WALL " + Math.ceil(left) : "WALL BROKEN", TECH_SECOND.col.wall);
+        _tsWord({ x: h[0], y: h[1] }, left > 0 ? "WALL " + Math.ceil(left) : "WALL BROKEN", Z.col || TECH_SECOND.col.wall);
         _tsFxSync();
         return true;
     }
@@ -33315,7 +33444,7 @@ function techSecondDraw(V) {
     for (const Z of _ts.zones) {
         if (!(Z.left > 0))
             continue;
-        const col = C[Z.k] || "#ffffff", fill = Z.k === "wall" ? 0.55 : Z.k === "murk" ? 0.45 : 0.24, k = Z.k === "orb" ? 0.28 : 0.06;
+        const col = Z.col || C[Z.k] || "#ffffff", fill = Z.k === "wall" ? 0.55 : Z.k === "murk" ? 0.45 : 0.24, k = Z.k === "orb" ? 0.28 : 0.06;
         ctx.fillStyle = ctx.strokeStyle = col;
         for (const c of Z.hexes) {
             hex(c[0], c[1], k);
@@ -33351,18 +33480,31 @@ function techSecondDraw(V) {
 ;
 /* js/groundmoves.js */
 const GROUND_MOVES = {
-    moves: { from_under: true },
+    moves: { from_under: true, boulder: true },
     under: { len: 3, wide: 0.5, slow: 1 },
     anchored: { dustjaw: 1 },
-    ult: { dustjaw: "sinkhole" },
+    armour: { adobe: 1 },
+    shotUnder: { adobe: 1 },
+    ult: { dustjaw: "sinkhole", adobe: "fort" },
+    boulder: { reach: 7, r: 1, wait: 2, turns: 2, onto: 0.5, near: 1.2, flee: 0.85 },
+    fort: { turns: 3, hp: 12, at: [0.5, 0.4, 0.6, 0.3, 0.7], far: 12, step: 0.25, rt: { r: 0.5, gap: 0.9, len: 6, reach: 8, press: 0.55, bite: 60, body: 0.3 } },
     sink: { reach: 6, r: 1, near: 1.2, mult: 2, turns: 1, under: true, dip: 22 },
-    life: { under: 34, sink: 70, dive: 22, close: 16 },
-    col: { dirt: "#b9925e", dark: "#5c4733", dust: "#dcc8a6", tooth: "#efe6d2" },
+    life: { under: 34, sink: 70, dive: 22, close: 16, fall: 10, land: 46, fade: 24 },
+    col: { dirt: "#b9925e", dark: "#5c4733", dust: "#dcc8a6", tooth: "#efe6d2", brick: "#a39d94", shade: "#2b2119" },
     rnd: null,
 };
+const _gm = { drops: [], forts: [] };
+const DMG_HIT_BOULDER = Object.freeze({ which: "alt", stat: "sp", type: "earthquake" });
 const DMG_HIT_SINKHOLE = Object.freeze({ which: "special", stat: "atk", type: "earthquake" });
 function groundMoveIs(id) { return !!id && GROUND_MOVES.moves[id] === true; }
-function groundMoveReach(id) { return id === "from_under" ? GROUND_MOVES.under.len : undefined; }
+function groundMoveReach(id) { return id === "from_under" ? GROUND_MOVES.under.len : id === "boulder" ? GROUND_MOVES.boulder.reach : undefined; }
+function groundOwnClock(id) { return id === "boulder"; }
+function _gmForm(a) { return a && a.evolved ? (typeof dmgFormId === "function" ? dmgFormId(a) : a.evolved) : null; }
+const _GM_PHYS = { slashing: 1, piercing: 1, crushing: 1 };
+function groundArmoured(a) { return !!a && a.isFollower === true && !!GROUND_MOVES.armour[_gmForm(a)]; }
+function groundArmourMult(t, ptype) { return ptype && _GM_PHYS[ptype] && groundArmoured(t) ? (typeof DMG_RESIST !== "undefined" ? DMG_RESIST : 0.7) : 1; }
+function groundShotUnder(u, kind) { return (kind === "basic" || kind === "chance") && !!u && u.isFollower === true && !!GROUND_MOVES.shotUnder[_gmForm(u)]; }
+function groundShotPasses(p) { return !!p && p.kind === "gravel" && groundShotUnder(p.source, "basic"); }
 function groundAnchored(a) { if (!a || !a.evolved || a.isFollower !== true)
     return false; const id = typeof dmgFormId === "function" ? dmgFormId(a) : a.evolved; return !!GROUND_MOVES.anchored[id]; }
 function groundUltIs(f) { return !!(f && f.evolved && GROUND_MOVES.ult[f.evolved]); }
@@ -33387,6 +33529,67 @@ function _gmPit(f, x, y, hexes, held, until, under) {
 }
 CARD_SHAPES.from_under = { kind: "line", len: () => GROUND_MOVES.under.len, toWall: true, ground: true };
 CARD_ULTS.dustjaw = { kind: "seed", reach: () => GROUND_MOVES.sink.reach, r: () => GROUND_MOVES.sink.r, ground: true, ult: true };
+CARD_SHAPES.boulder = { kind: "blast", r: () => GROUND_MOVES.boulder.r, ground: true };
+CARD_ULTS.adobe = { kind: "fort", self: true, ground: true, ult: true };
+if (typeof _CU_FACE_ICON !== "undefined")
+    _CU_FACE_ICON.fort = "line";
+function groundUltShape(def, S, C) {
+    if (!def || def.kind !== "fort")
+        return null;
+    const hexes = _gmFortHexes(C.f);
+    if (!hexes || !hexes.length)
+        return C.bad("NO ROOM FOR ITS WALL");
+    S.hit = hexes;
+    S.wall = hexes;
+    S.mask = [];
+    S.aim = [];
+    S.maskSet = new Set();
+    return S;
+}
+function _gmFortHexes(f) {
+    if (typeof _cb === "undefined" || !_cb.lay || !f)
+        return null;
+    const mine = (typeof _cbSquad === "function" ? _cbSquad() : []).filter(g => g && !g.dead), foes = _cb.foes.filter(_gmFoe);
+    if (!foes.length)
+        return null;
+    const mid = L => { let x = 0, y = 0; for (const a of L) {
+        const s = _cbSq(a);
+        x += s[0];
+        y += s[1];
+    } return [x / L.length, y / L.length]; };
+    let M = mid(mine.length ? mine : [f]), E = mid(foes);
+    if (Math.hypot(E[0] - M[0], E[1] - M[1]) < 0.75) {
+        M = _cbSq(f);
+        E = _cbSq(_csNearest(foes, M));
+    }
+    const dx = E[0] - M[0], dy = E[1] - M[1], L = Math.hypot(dx, dy);
+    if (!(L > 0.5))
+        return null;
+    const C = GROUND_MOVES.fort, vx = -dy / L, vy = dx / L, taken = new Set([...(typeof _tsTaken === "function" ? _tsTaken(null) : []), ...(typeof _cuTaken === "function" ? _cuTaken(null) : [])]);
+    let best = null;
+    for (const t of C.at) {
+        const cx = M[0] + dx * t, cy = M[1] + dy * t, c0 = cardHex(cx, cy);
+        if (!_csFloor(c0[0], c0[1]))
+            continue;
+        const keys = new Set(), out = [];
+        for (const sg of [1, -1])
+            for (let s = sg > 0 ? 0 : C.step; s <= C.far; s += C.step) {
+                const x = cx + vx * s * sg, y = cy + vy * s * sg, h = cardHex(x, y), k = cardHexKey(h[0], h[1]);
+                if (!_csFloor(h[0], h[1]) || !_csWalks(cx, cy, x, y))
+                    break;
+                if (!keys.has(k)) {
+                    keys.add(k);
+                    out.push(h);
+                }
+            }
+        const open = out.filter(h => !taken.has(cardHexKey(h[0], h[1]))), gaps = out.length - open.length;
+        if (open.length && (!best || gaps < best.gaps || (gaps === best.gaps && open.length > best.hexes.length)))
+            best = { hexes: open, gaps };
+        if (best && !best.gaps)
+            break;
+    }
+    return best ? best.hexes : null;
+}
 function groundMoveFire(f, id, S) {
     if (!f || !S || !S.ok || typeof _cb === "undefined")
         return false;
@@ -33408,11 +33611,112 @@ function groundMoveFire(f, id, S) {
         _gmFx({ type: "fromunder", by: f, x: f.x, y: f.y, hexes: S.hit.map(c => [c[0], c[1]]), hits: hit.map(a => [a.x, a.y]), color: C.col.dirt, radius: 0.5, life: C.life.under, maxLife: C.life.under, element: "ground" });
         return true;
     }
+    if (id === "boulder") {
+        const T = S.tile;
+        if (!T)
+            return false;
+        const k = cardHexKey(T[0], T[1]), ring = S.hit.filter(c => cardHexKey(c[0], c[1]) !== k).map(c => [c[0], c[1]]), hold = typeof TS_FX !== "undefined" ? TS_FX.hold : 1e5;
+        const D = { by: f, x: T[0], y: T[1], key: k, ring, round: _cb.round, fx: null };
+        D.fx = _gmFx({ type: "boulder", by: f, x: T[0], y: T[1], ring, cb: true, landed: undefined, color: GROUND_MOVES.col.shade, radius: GROUND_MOVES.boulder.r + 0.5, life: hold, maxLife: hold, element: "ground" });
+        _gm.drops.push(D);
+        _gmWord({ x: T[0], y: T[1] }, "BOULDER", GROUND_MOVES.col.dust);
+        return true;
+    }
     return false;
+}
+function groundTurn(at) {
+    if (typeof _cb === "undefined" || !_gm.drops.length)
+        return;
+    if (at === "end") {
+        for (const D of _gm.drops)
+            if (D.fx)
+                D.fx.life = Math.min(D.fx.life, GROUND_MOVES.life.fade);
+        _gm.drops = [];
+        return;
+    }
+    if (at !== "you")
+        return;
+    const due = _gm.drops.filter(D => _cb.round >= D.round + GROUND_MOVES.boulder.wait);
+    if (!due.length)
+        return;
+    _gm.drops = _gm.drops.filter(D => due.indexOf(D) < 0);
+    for (const D of due)
+        _gmLand(D);
+}
+function _gmLand(D) {
+    const f = D.by, f0 = _gmF(), foes = _cb.foes.filter(_gmFoe), on = a => { const s = _cbSq(a); return cardHexKey(s[0], s[1]); };
+    const crushed = foes.concat(typeof _cbSquad === "function" ? _cbSquad() : []).filter(a => on(a) === D.key), ring = new Set(D.ring.map(c => cardHexKey(c[0], c[1]))), hurt = [];
+    for (const a of crushed)
+        _gmCrush(a, f);
+    for (const a of foes)
+        if (!a.dead && ring.has(on(a))) {
+            hurt.push(a);
+            cardBattleSpreadBlow(a, f, "ground");
+        }
+    if (typeof _cbLogAdd === "function")
+        _cbLogAdd("BOULDER LANDS" + (crushed.length ? " · " + crushed.map(a => _cbLogName(a)).join(", ") + " DEFEATED" : ""), "you");
+    if (typeof shake !== "undefined")
+        shake = Math.max(shake, 6);
+    if (D.fx) {
+        D.fx.landed = f0;
+        D.fx.life = D.fx.maxLife = GROUND_MOVES.life.fall + GROUND_MOVES.life.land;
+        D.fx.crushed = crushed.length;
+        D.fx.hits = hurt.map(a => [a.x, a.y]);
+    }
+}
+function _gmCrush(a, by) {
+    if (!a || a.dead || a.showcaseDummy || (typeof player !== "undefined" && a === player))
+        return false;
+    a.health = 0;
+    a.dead = true;
+    if (by)
+        a.lastAttacker = typeof hitSource === "function" ? hitSource(by) : by;
+    if (by && typeof cardBattleFelled === "function")
+        cardBattleFelled(a, by);
+    const src = by && (typeof hitSource === "function" ? hitSource(by) : by);
+    if (src && src.isFollower && src.team === "green" && a.team !== "green" && (typeof followerUltCharges !== "function" || followerUltCharges(src)))
+        src.ultimateCharge = Math.min(100, (+src.ultimateCharge || 0) + 20);
+    _gmWord(a, "CRUSHED", a.team === "green" ? "#19e6c1" : "#ff8a6a");
+    return true;
+}
+function _gmShadowKeys() { const s = new Set(); for (const D of _gm.drops)
+    s.add(D.key); return s; }
+function groundShadowOn(a) { if (!_gm.drops.length || !a || typeof _cbSq !== "function")
+    return false; const s = _cbSq(a), k = cardHexKey(s[0], s[1]); return _gm.drops.some(D => D.key === k); }
+function groundShadowFlees(a) { return groundShadowOn(a) && typeof _cbTiles === "function" && _cbTiles(a) > 0; }
+function groundShadowStep(a, prey) {
+    if (!groundShadowOn(a) || typeof _cbReachable !== "function")
+        return null;
+    const R = _cbReachable(a);
+    if (!R)
+        return null;
+    const bad = _gmShadowKeys(), q = prey ? _cbSq(prey) : null;
+    let best = null, bs = -Infinity;
+    for (const k of R.ends) {
+        if (bad.has(k))
+            continue;
+        const c = R.at.get(k), can = prey && _cbHitsFrom(c[0], c[1], a, prey, "basic") ? 1 : 0, d = q ? Math.hypot(c[0] - q[0], c[1] - q[1]) : 0, s = can * 1e4 - d * 10 - R.steps.get(k);
+        if (s > bs) {
+            bs = s;
+            best = k;
+        }
+    }
+    return best ? _cbPathTo(R, best) : null;
+}
+function groundShadowTrim(walk) {
+    if (!walk || !_gm.drops.length)
+        return walk;
+    const bad = _gmShadowKeys();
+    let n = walk.length;
+    while (n > 0 && bad.has(cardHexKey(walk[n - 1][0], walk[n - 1][1])))
+        n--;
+    return n ? walk.slice(0, n) : null;
 }
 function groundUltFire(f, S) {
     if (!f || !S || !S.ok || typeof _cb === "undefined" || !(f.ultimateCharge >= 100) || !groundUltIs(f))
         return false;
+    if (GROUND_MOVES.ult[f.evolved] === "fort")
+        return _gmFortFire(f, S);
     const C = GROUND_MOVES.sink, hit = S.mask.filter(_gmFoe);
     if (!hit.length)
         return false;
@@ -33434,6 +33738,21 @@ function groundUltFire(f, S) {
     _gmPit(f, q[0], q[1], S.hit.map(c => [c[0], c[1]]), held, 0, C.under);
     if (typeof _ultSay === "function")
         _ultSay(f, "SINKHOLE", GROUND_MOVES.col.dust);
+    return true;
+}
+function _gmFortFire(f, S) {
+    const C = GROUND_MOVES.fort, hexes = (S.wall || S.hit || []).map(c => [c[0], c[1]]);
+    if (!hexes.length || typeof _tsZone !== "function")
+        return false;
+    f.ultimateCharge = 0;
+    const Z = _tsZone("wall", hexes, f, C.turns, { hp: new Map(hexes.map(c => [cardHexKey(c[0], c[1]), C.hp])), col: GROUND_MOVES.col.brick, fort: true });
+    const m = hexes[Math.floor(hexes.length / 2)];
+    if (typeof _tsFx === "function")
+        _tsFx({ type: "fortwall", by: f, x: m[0], y: m[1], hexes: Z.hexes.slice(), keys: Z.hexes.map(c => cardHexKey(c[0], c[1])), hp0: C.hp, element: "ground" }, Z);
+    if (typeof _cbLogAdd === "function")
+        _cbLogAdd("FORT · " + hexes.length + " HEXES", "you");
+    if (typeof _ultSay === "function")
+        _ultSay(f, "FORT", GROUND_MOVES.col.dust);
     return true;
 }
 function fromUnder(f) {
@@ -33545,9 +33864,266 @@ function groundSinkTick(e) {
     }
 }
 function groundSinkDepth(e) { const C = GROUND_MOVES.life, age = (e.maxLife || C.sink) - e.life; return Math.max(0, Math.min(1, (age - 2) / 12)) * Math.max(0, Math.min(1, e.life / C.close)); }
+function boulderDrop(f) {
+    if (!f || typeof _evoFoesSeen !== "function" || (typeof cardBattleActive === "function" && cardBattleActive()))
+        return false;
+    const C = GROUND_MOVES.boulder, t = _evoNearest(f.x, f.y, _evoFoesSeen(f.x, f.y, C.reach));
+    if (!t)
+        return false;
+    const f0 = _gmF(), wait = _gmTurnFrames(C.turns), L = GROUND_MOVES.life, life = wait + L.fall + L.land;
+    _gmFx({ type: "boulder", by: f, x: t.x, y: t.y, rt: true, t0: f0, landAt: f0 + wait, landed: undefined, color: GROUND_MOVES.col.shade, radius: C.near + 0.3, life, maxLife: life, element: "ground" });
+    {
+        const dx = t.x - f.x, dy = t.y - f.y, d = Math.hypot(dx, dy) || 1;
+        f.dirX = dx / d;
+        f.dirY = dy / d;
+    }
+    f._sigAt = f0;
+    f._sigCd = moveWindupFrames("boulder");
+    f.state = "attack";
+    f.attackAnim = 0;
+    if (typeof _evoSay === "function")
+        _evoSay(f, "BOULDER", GROUND_MOVES.col.dust);
+    return true;
+}
+function groundBoulderTick(e) {
+    if (!e || !e.rt || e.landed !== undefined)
+        return;
+    const C = GROUND_MOVES.boulder, f0 = _gmF();
+    if (typeof cardBattleActive === "function" && cardBattleActive()) {
+        e.landed = -1;
+        e.life = Math.min(e.life, GROUND_MOVES.life.fade);
+        return;
+    }
+    const bodies = (typeof followers !== "undefined" ? followers.filter(g => g && !g.dead && g.team === "green") : []).concat(_evoFoes(e.x, e.y, C.flee + 1));
+    if (f0 < e.landAt) {
+        for (const a of bodies)
+            _gmStepOff(a, e, C.flee);
+        return;
+    }
+    e.landed = f0;
+    e.life = Math.min(e.life, GROUND_MOVES.life.fall + GROUND_MOVES.life.land);
+    let n = 0;
+    for (const a of bodies)
+        if (Math.hypot(a.x - e.x, a.y - e.y) <= C.onto && _gmCrush(a, e.by))
+            n++;
+    const by = e.by, amt = ((by && by.stats && by.stats.specialAttack > 0 ? by.stats.specialAttack : 10) * (typeof MAGE_SHOT_MULT !== "undefined" ? MAGE_SHOT_MULT : 0.5)) * _gmShare(), hits = [];
+    if (typeof applyDamage === "function")
+        for (const a of _evoFoesSeen(e.x, e.y, C.near))
+            if (!a.dead) {
+                hits.push([a.x, a.y]);
+                applyDamage(a, amt, by, "ground", false, false, DMG_HIT_BOULDER);
+            }
+    e.crushed = n;
+    e.hits = hits;
+    if (typeof shake !== "undefined")
+        shake = Math.max(shake, 6);
+}
+const _GM_TURNS = [0, 0.785, -0.785, 1.571, -1.571];
+function _gmStepOff(a, e, R) {
+    if (!a || a.dead || (typeof player !== "undefined" && a === player) || a.showcaseDummy)
+        return;
+    const dx = a.x - e.x, dy = a.y - e.y, d = Math.hypot(dx, dy);
+    if (d >= R)
+        return;
+    if (a.frozen || a.stunned > 0 || a.asleep > 0 || a._gmHeldUntil > _gmF())
+        return;
+    const sp = (a.moveSpeed || 0) * (a.slowed > 0 && a.slowFactor >= 0 && a.slowFactor < 1 ? a.slowFactor : 1);
+    if (!(sp > 0))
+        return;
+    let ux = dx, uy = dy;
+    if (d <= 1e-4) {
+        const b = e.by;
+        ux = b ? e.x - b.x : 1;
+        uy = b ? e.y - b.y : 0;
+    }
+    const L = Math.hypot(ux, uy) || 1;
+    ux /= L;
+    uy /= L;
+    for (const t of _GM_TURNS) {
+        const c = Math.cos(t), s = Math.sin(t), nx = a.x + (ux * c - uy * s) * sp, ny = a.y + (ux * s + uy * c) * sp;
+        if (typeof facilityStandOk === "function" && !facilityStandOk(nx, ny))
+            continue;
+        a.x = nx;
+        a.y = ny;
+        return;
+    }
+}
+function fortFire(f) {
+    if (!f || !(f.ultimateCharge >= 100) || typeof _evoFoesSeen !== "function" || (typeof cardBattleActive === "function" && cardBattleActive()))
+        return false;
+    const C = GROUND_MOVES.fort.rt, foes = _evoFoesSeen(f.x, f.y, C.reach);
+    if (!foes.length)
+        return false;
+    const mine = (typeof followers !== "undefined" ? followers : []).filter(g => g && !g.dead && g.team === "green" && Math.hypot(g.x - f.x, g.y - f.y) <= C.reach);
+    const mid = L => [L.reduce((s, a) => s + a.x, 0) / L.length, L.reduce((s, a) => s + a.y, 0) / L.length];
+    let M = mid(mine.length ? mine : [f]), E = mid(foes);
+    if (Math.hypot(E[0] - M[0], E[1] - M[1]) < 0.75) {
+        M = [f.x, f.y];
+        const t = _evoNearest(f.x, f.y, foes);
+        E = [t.x, t.y];
+    }
+    const dx = E[0] - M[0], dy = E[1] - M[1], L = Math.hypot(dx, dy);
+    if (!(L > 0.3))
+        return false;
+    const ok = (x, y) => typeof facilityStandOk !== "function" || facilityStandOk(x, y), sees = (x0, y0, x1, y1) => typeof facilityLosFrom !== "function" || facilityLosFrom(x0, y0, x1, y1);
+    let cx = null, cy = null;
+    for (const t of GROUND_MOVES.fort.at) {
+        const x = M[0] + dx * t, y = M[1] + dy * t;
+        if (ok(x, y)) {
+            cx = x;
+            cy = y;
+            break;
+        }
+    }
+    if (cx === null)
+        return false;
+    const vx = -dy / L, vy = dx / L, parts = [{ x: cx, y: cy, r: C.r, hp: GROUND_MOVES.fort.hp }];
+    for (const sg of [1, -1])
+        for (let s = C.gap; s <= C.len + 1e-9; s += C.gap) {
+            const x = cx + vx * s * sg, y = cy + vy * s * sg;
+            if (!ok(x, y) || !sees(cx, cy, x, y))
+                break;
+            parts.push({ x, y, r: C.r, hp: GROUND_MOVES.fort.hp });
+        }
+    const f0 = _gmF(), until = f0 + _gmTurnFrames(GROUND_MOVES.fort.turns);
+    f.ultimateCharge = 0;
+    _gm.forts = _gm.forts.filter(O => O.until > f0);
+    const O = { by: f, parts, cx, cy, nx: dx / L, ny: dy / L, until, fx: null };
+    _gm.forts.push(O);
+    O.fx = _gmFx({ type: "fortwall", rt: true, by: f, x: cx, y: cy, fort: O, parts, hp0: GROUND_MOVES.fort.hp, life: until - f0 + GROUND_MOVES.life.fade, maxLife: until - f0 + GROUND_MOVES.life.fade, element: "ground" });
+    for (const a of (typeof followers !== "undefined" ? followers : []).concat(_evoFoes(cx, cy, C.len + 1))) {
+        if (!a || a.dead)
+            continue;
+        const sg = Math.sign((a.x - cx) * O.nx + (a.y - cy) * O.ny) || (a.team === "green" ? -1 : 1);
+        groundFortKeep(a, a.x + O.nx * 0.01 * sg, a.y + O.ny * 0.01 * sg);
+    }
+    if (typeof _ultSay === "function")
+        _ultSay(f, "FORT", GROUND_MOVES.col.dust);
+    return true;
+}
+function _gmFortOn(O, f0) { return !!O && O.until > f0 && O.parts.some(c => c.hp > 0); }
+function groundFortKeep(a, px, py) {
+    if (!_gm.forts.length || !a || (typeof player !== "undefined" && a === player))
+        return;
+    const f0 = _gmF(), B = GROUND_MOVES.fort.rt.body;
+    for (const O of _gm.forts) {
+        if (!_gmFortOn(O, f0))
+            continue;
+        for (const c of O.parts) {
+            if (!(c.hp > 0))
+                continue;
+            const need = c.r + B, dx = a.x - c.x, dy = a.y - c.y, d = Math.hypot(dx, dy);
+            if (d >= need)
+                continue;
+            let ux, uy;
+            if (d > 1e-6) {
+                ux = dx / d;
+                uy = dy / d;
+            }
+            else {
+                const ex = px - c.x, ey = py - c.y, e = Math.hypot(ex, ey) || 1;
+                ux = ex / e;
+                uy = ey / e;
+            }
+            const side = (px - O.cx) * O.nx + (py - O.cy) * O.ny, now = ux * O.nx + uy * O.ny;
+            if (side * now < 0) {
+                ux -= 2 * now * O.nx;
+                uy -= 2 * now * O.ny;
+            }
+            a.x = c.x + ux * need;
+            a.y = c.y + uy * need;
+            if (typeof facilityConstrain === "function")
+                facilityConstrain(a, px, py);
+        }
+    }
+}
+function groundFortStops(target, source) {
+    if (!_gm.forts.length || !target || !source || typeof _techSegCircle !== "function")
+        return false;
+    const s = typeof hitSource === "function" ? hitSource(source.by || source) : source;
+    if (!s || s === target || !Number.isFinite(s.x) || !Number.isFinite(target.x))
+        return false;
+    const f0 = _gmF();
+    for (const O of _gm.forts) {
+        if (!_gmFortOn(O, f0))
+            continue;
+        const a = (s.x - O.cx) * O.nx + (s.y - O.cy) * O.ny, b = (target.x - O.cx) * O.nx + (target.y - O.cy) * O.ny;
+        if (a * b > 0)
+            continue;
+        for (const c of O.parts)
+            if (c.hp > 0 && _techSegCircle(s.x, s.y, target.x, target.y, c.x, c.y, c.r) !== null)
+                return true;
+    }
+    return false;
+}
+function groundFortShotStop(x0, y0, x1, y1) {
+    if (!_gm.forts.length || typeof _techSegCircle !== "function")
+        return null;
+    const f0 = _gmF();
+    let best = null, bt = Infinity;
+    for (const O of _gm.forts) {
+        if (!_gmFortOn(O, f0))
+            continue;
+        for (const c of O.parts) {
+            if (!(c.hp > 0))
+                continue;
+            const t = _techSegCircle(x0, y0, x1, y1, c.x, c.y, c.r);
+            if (t === null || t >= bt)
+                continue;
+            bt = t;
+            best = { x: x0 + (x1 - x0) * t, y: y0 + (y1 - y0) * t, fort: O };
+        }
+    }
+    return best;
+}
+function groundFortTick(e) {
+    const O = e && e.fort;
+    if (!O)
+        return;
+    const C = GROUND_MOVES.fort.rt, f0 = _gmF();
+    if (typeof cardBattleActive === "function" && cardBattleActive())
+        O.until = Math.min(O.until, f0);
+    if (_gmFortOn(O, f0)) {
+        for (const c of O.parts) {
+            if (!(c.hp > 0))
+                continue;
+            for (const a of _evoFoes(c.x, c.y, c.r + C.press)) {
+                if (f0 - (a._gmFortHitAt || -1e9) < C.bite)
+                    continue;
+                a._gmFortHitAt = f0;
+                c.hp -= Math.max(1, a.power || 1);
+                c.hitAt = f0;
+                if (c.hp <= 0) {
+                    c.hp = 0;
+                    c.downAt = f0;
+                }
+            }
+        }
+        if (_gmFortOn(O, f0))
+            return;
+        O.until = Math.min(O.until, f0);
+    }
+    const i = _gm.forts.indexOf(O);
+    if (i >= 0)
+        _gm.forts.splice(i, 1);
+    if (!e.goneAt) {
+        e.goneAt = f0;
+        e.life = Math.min(e.life, GROUND_MOVES.life.fade);
+    }
+}
 CARD_SAYS.from_under = f => "<<Each enemy hit:>> " + _csN(Math.round(_gmShare() * 100) + "%") + " of its basic hit. " + _csN(Math.round(_gmSlowOdds(f) * 100) + "%") + " chance " + _csKw("SLOWED") + " " + _csN(_gmTurnsWord(GROUND_MOVES.under.slow)) + ".";
 CARD_ULT_SAYS.dustjaw = () => "1 enemy in " + GROUND_MOVES.sink.reach + " hexes · It + the " + _csSquares(GROUND_MOVES.sink.r, true) + " round it hurt and " + _cuK("ROOTED") + " " + _cuN(_gmTurnsWord(GROUND_MOVES.sink.turns)) + ": no MOVE.";
+CARD_SAYS.boulder = () => "<<End of next round:>> its hex " + _csKw("DEFEATED") + ", yours too. Round it: " + _csN(Math.round(_gmShare() * 100) + "%") + " of its basic hit.";
+CARD_ULT_SAYS.adobe = () => "Across the field · A brick wall, " + _cuN(GROUND_MOVES.fort.hp) + " health a hex, " + _cuN(_gmTurnsWord(GROUND_MOVES.fort.turns)) + ". Nothing walks or attacks through it.";
 function groundMoveRows(id) {
+    if (id === "boulder") {
+        const B = GROUND_MOVES.boulder, pc = Math.round(_gmShare() * 100), sec = _gmTurnFrames(B.turns) / 60;
+        return [["REACH", "where the nearest enemy it can see within " + B.reach + " tiles stands"], ["WIND-UP", (typeof _uiSec === "function" ? _uiSec(moveWindupFrames(id)) : "2.5 s")],
+            ["LANDS", sec + " s later: within " + B.onto + " tiles of its shadow, defeated outright, yours too (never your cube); every body on the shadow that can move walks off it"],
+            ["DAMAGE", pc + "% of its shot to each enemy within " + B.near + " tiles of it, earthquake"],
+            ["IN A CARD BATTLE", "a hex within " + B.reach + ": at the end of next round whoever is on it is defeated, yours too; each enemy on the " + (typeof _csSquares === "function" ? _csSquares(B.r, true) : 6) + " hexes round it " + pc + "% of its basic hit; an enemy on its shadow steps off it if it can"],
+            ["EFFECT", "A boulder drops from the sky. Its shadow is there first, so a body that can move gets out from under it"]];
+    }
     if (id !== "from_under")
         return [];
     const U = GROUND_MOVES.under, pc = Math.round(_gmShare() * 100), odds = typeof PRIMARY_STATUS_CHANCE !== "undefined" ? PRIMARY_STATUS_CHANCE : 0.25;
@@ -33558,6 +34134,8 @@ function groundMoveRows(id) {
         ["EFFECT", "It dives and tunnels straight ahead: every enemy on the row is hit from underneath. Nobody is pushed or pulled, and it comes back up where it stood"]];
 }
 function groundAbilityInfo(a) {
+    if (groundArmoured(a))
+        return { h: "ABILITY · BRICK ARMOUR", note: "Always on: it is built of bricks, so a physical hit hurts it less.", rows: [["SLASHING, PIERCING, CRUSHING", "×" + (typeof DMG_RESIST !== "undefined" ? DMG_RESIST : 0.7) + " the physical part of the hit, on top of its species' own resistance"]] };
     if (!groundAnchored(a))
         return null;
     return { h: "ABILITY · ANCHORED", note: "Always on: it stands in the ground, so nothing can push or pull it. Its own steps are its own: MOVE, and a card that steps it, still work.", rows: [["PUSHES AND PULLS", "none moves it: a blow's knock, a throw, a vortex, a whirlpool"]] };
@@ -33566,6 +34144,13 @@ function groundUltRows(a) {
     if (!groundUltIs(a))
         return null;
     const C = GROUND_MOVES.sink, cost = typeof ENERGY_COSTS !== "undefined" && ENERGY_COSTS[a.evolved] ? ENERGY_COSTS[a.evolved][1] : null;
+    if (GROUND_MOVES.ult[a.evolved] === "fort") {
+        const F = GROUND_MOVES.fort, R = F.rt;
+        return [["WHERE", "the game places it: across the field, halfway between your side and the enemy's, out to the walls (in real time with an enemy it can see within " + R.reach + " tiles, up to " + R.len + " tiles each way)"],
+            ["LASTS", _gmTurnsWord(F.turns) + " (" + (_gmTurnFrames(F.turns) / 60) + " s in real time), or until it is knocked down"],
+            ["HEALTH", F.hp + " a hex (a block in real time); an enemy that cannot get round it strikes it"],
+            ["EFFECT", "nobody walks through it and no attack passes it, from either side"]].concat(cost !== null ? [["ENERGY", cost + " in a card battle"]] : []);
+    }
     return [["WHERE", "an enemy it can see within " + C.reach + " tiles (in a card battle: the enemy its card is dropped on, within " + C.reach + " hexes) and the " + (typeof _csSquares === "function" ? _csSquares(C.r, true) : 6) + " hexes touching its own"],
         ["DAMAGE", "×" + C.mult + " its power to each enemy on them, earthquake"],
         ["ROOTED", "each enemy hit, every time, through its next turn (" + (_gmTurnFrames(C.turns) / 60) + " s in real time): it cannot move and nothing pushes or pulls it, but it still attacks"]].concat(cost !== null ? [["ENERGY", cost + " in a card battle"]] : []);
@@ -53802,7 +54387,8 @@ const ULT_ICONS = {
     hydrastone: '<path d="M2 21h20" /><path d="M3 18c1-7 5-13 12-13 4 0 6 3 4.5 5.5-1.4 2.2-4.5 1.5-4.5-1" fill="none"/><path d="M3 18c4 0 6-2 9-5" />',
     tidestrider: '<path d="M6.5 11a4 4 0 0 1-.3-8A5.5 5.5 0 0 1 16.8 4 3.6 3.6 0 0 1 17.5 11z" fill="currentColor"/><path d="M7 14l-1.5 3M12 14l-1.5 3M17 14l-1.5 3M9.5 19l-1 2.5M14.5 19l-1 2.5"/>',
     divepod: '<circle cx="7" cy="16" r="3.5"/><circle cx="15.5" cy="12" r="2.6"/><circle cx="11" cy="6" r="2"/><circle cx="18.5" cy="4.5" r="1.3" fill="currentColor"/><path d="M2 21h20"/>',
-    dustjaw: '<ellipse cx="12" cy="16" rx="9.5" ry="4.5" fill="currentColor"/><path d="M12 3v6M9.5 7l2.5 2.5L14.5 7M4 9l2 2.5M20 9l-2 2.5"/>'
+    dustjaw: '<ellipse cx="12" cy="16" rx="9.5" ry="4.5" fill="currentColor"/><path d="M12 3v6M9.5 7l2.5 2.5L14.5 7M4 9l2 2.5M20 9l-2 2.5"/>',
+    adobe: '<path d="M2 9h20v11H2z"/><path d="M2 14.5h20M8 9v5.5M16 9v5.5M5 14.5V20M12 14.5V20M19 14.5V20"/><path d="M5 9V5h3v4M16 9V5h3v4" fill="currentColor"/>'
 };
 function ultIconSvg(formId) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ULT_ICONS[formId] || ULT_ICON_ANY) + '</svg>'; }
 function _partyUltBall(el, f) {
@@ -55488,6 +56074,8 @@ function _techShieldOut(W, a) {
     }
 }
 function techShieldKeep(a, px, py) {
+    if (typeof groundFortKeep === "function")
+        groundFortKeep(a, px, py);
     if ((!techShields.length && !techReefs.length) || !_techStops(a))
         return;
     if (techReefs.length)
@@ -65585,7 +66173,7 @@ function render() {
         if ((p.targetsGreen || _red) && typeof techShieldStopsShot === "function" && techShieldStopsShot(p))
             return false;
         if (!p.arcData && !p.noHitDetect && typeof facilityShotStopAt === "function") {
-            const st = facilityShotStopAt(p.x - p.vx, p.y - p.vy, p.x, p.y, p.ox, p.oy) || (typeof techReefShotStop === "function" ? techReefShotStop(p.x - p.vx, p.y - p.vy, p.x, p.y, p.ox, p.oy) : null);
+            const st = (typeof groundShotPasses === "function" && groundShotPasses(p) ? null : facilityShotStopAt(p.x - p.vx, p.y - p.vy, p.x, p.y, p.ox, p.oy)) || (typeof techReefShotStop === "function" ? techReefShotStop(p.x - p.vx, p.y - p.vy, p.x, p.y, p.ox, p.oy) : null) || (typeof groundFortShotStop === "function" ? groundFortShotStop(p.x - p.vx, p.y - p.vy, p.x, p.y) : null);
             if (st) {
                 p.x -= p.vx;
                 p.y -= p.vy;

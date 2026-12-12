@@ -127,7 +127,7 @@ function cardUltShape(def, S, C) {
         S.wall = wall; S.hit = wall.slice(); for (const w of wall) for (const c of _csDisc(w[0], w[1], P.mendReach, true)) { const key = _csK(c[0], c[1]); if (!set.has(key) && _csFloor(c[0], c[1])) { set.add(key); S.eff.push(c); } }
         S.main = E; S.mask = []; S.aim = [E];
         break; }
-    default: return null;
+    default: return def.ground && typeof groundUltShape === "function" ? groundUltShape(def, S, C) : null;   // (a GROUND form's own: ADOBE's FORT, js/groundmoves.js)
     }
     S.maskSet = new Set(S.mask);
     return S;

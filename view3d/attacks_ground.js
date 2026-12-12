@@ -25,6 +25,17 @@
 //                HOLDS THEM IN A CARD BATTLE DUSTJAW IS UNDER THE GROUND (the effect's `under`, kept fresh each frame by the game: js/groundmoves.js groundSinkTick): its body goes down as
 //                the pit opens and is not drawn, a hole in the floor where it stands; it comes back up when the pit lets go (`upAt`), and it shows for a bite of its own. The pit closes over
 //                in its last 16 frames, the enemies rising back out of it. THE AGENT'S READING of the owner's words, for the owner to see.
+// STAGE 3, ADOBE's (docs/GROUND-LINE.md §5.5; js/groundmoves.js):
+//   BOULDER      (the game's 'boulder' on the hex or the spot it is dropped on; the owner: "A bolder drops from the sky and k/os anything", "End of next round"): ITS SHADOW FIRST, a dark round
+//                shadow on the floor with a faint ring over the ground round it that it will hurt, and grit trickling down onto it from above; darker and wider as it nears (in real time on
+//                its own clock; in a card battle it waits, breathing, till the round it lands). Then the boulder, a big grey lumpy rock, falls out of the sky onto it (FALL frames: in real
+//                time before it lands, in a card battle as the game lands it), the floor cracks and caves round it, a ring of dust bursts out, clods are thrown, and the ground jumps under each
+//                enemy it hurt; it sits in its crater, then cracks and sinks back into the floor. One in real time that a card battle cut short: its shadow fades, nothing falls.
+//   FORT         (the game's 'fortwall': a card battle's wall of hexes, its zone's own health a hex; in real time its row of blocks, js/groundmoves.js fortFire; the owner: "Builds a fort", "A
+//                long wall of bricks"): one wall of ADOBE's grey bricks through the middles of its hexes (its blocks), from each to the next, so a line slanting across the hexes is still one
+//                wall: three courses, the joints staggered, a capstone on each hex; it rises out of the floor from its middle out, dust at its foot; as a hex is struck its top courses go, a
+//                burst of grit off it each blow; a hex knocked down: its bricks tumble out and lie on the floor, a gap in the wall; its time out: it sinks back into the floor in a cloud of dust.
+//                LOW graphics: a course is one brick.
 // In scope (dist/view3d.js): T. Called once by view3dAttacks (view3d/attacks.js) with its kit K (after the other lines); returns the three forms' entries.
 function view3dGroundForms(K) {
   const { env, TAU, clamp, ease, outC, lerp, H, low, floorY, put, FIRE, SMOKE, solid, flat, RINGF, DISCF, CAP, solidKind } = K;
@@ -127,6 +138,88 @@ function view3dGroundForms(K) {
   };
 
   // ════════ ADOBE (id adobe) ════════
+  // STAGE 3 (js/groundmoves.js GROUND_MOVES.life: the boulder's fall and its landing; the game's fade of a look whose time is over); the bricks #a39d94 and the boulder's grey; its shadow #2b2119
+  const FALL = 10, LAND = 46, BRICK = [0.56, 0.53, 0.49], BRICKD = [0.43, 0.41, 0.38], BRICKL = [0.66, 0.63, 0.58], ROCK = [0.55, 0.54, 0.52], SHADE = [0.17, 0.13, 0.1];
+  // a brick: a box (its own kind: one draw for them all, none when there are none), with the look's ink line; drawn along its length, so `len` is its length and `wid` its height and depth
+  const BRICKS = (() => { const g = new T.BoxGeometry(1, 1, 1); return solidKind('groundbrick', g, (CAP && CAP.brick) || 300, () => 0, true); })();
+  // one brick, its middle at (x, y, z), its length along (dx, dy, dz)
+  const brick = (x, y, z, dx, dy, dz, len, wid, c) => solid(BRICKS, x, y, z, dx, dy, dz, 0, len, wid, c[0], c[1], c[2], 0, 0, 0);
+  // the boulder: a big lumpy rock (its own kind), with the look's ink line; its foot at y = 0, a unit across
+  const BOULDERS = (() => { const g = new T.IcosahedronGeometry(0.5, 1), P = g.attributes.position;
+    for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), k = 0.84 + 0.3 * H(Math.round(x * 9), Math.round(y * 9), Math.round(z * 9) + 5); P.setXYZ(i, x * k, y * k * 0.86 + 0.43, z * k); }
+    return solidKind('groundboulder', g, (CAP && CAP.boulder) || 8, () => 0, true); })();
+  const own = { claim(e, f) { return e.by === f; }, span(m) { return m.age + 1; }, bodyless: true };   // (drawn while the game has it, its maker's body seen or out of sight for a moment)
+  // THE FORT'S WALL runs through the middles of its hexes (its blocks in real time), from each to the next along its line, so a line slanting across the hexes is still one wall: each hex draws
+  // the half of the wall from its middle toward each neighbour on the line, and a capstone on its middle. Three courses of bricks, every other one in two (the joints staggered); LOW graphics one
+  // brick a course. k of it standing: its top courses go as it is struck; up: how far it has risen out of the floor (the floor hides what is under it).
+  const CH = 0.26, ROWS = 3;   // (a course's height, the bricks' depth too; how many)
+  const colOf = (j, r, s) => { const q = H(j + 3, r, s); return q < 0.3 ? BRICKD : q > 0.78 ? BRICKL : BRICK; };
+  function half(X, Yf, Z, ux, uz, h, n, up, s) { const dy = -(1 - up) * (ROWS * CH + 0.1), w = CH - 0.03, b = w / 2, L = h + b;   // (from b behind its middle: the corners of a turn in the wall closed)
+    for (let r = 0; r < n; r++) { const y = Yf + dy + CH * (r + 0.5), x0 = X - ux * b, z0 = Z - uz * b;
+      if (low() || r % 2 === 0) brick(x0 + ux * L / 2, y, z0 + uz * L / 2, ux, 0, uz, L - 0.03, w, colOf(0, r, s));
+      else { brick(x0 + ux * L / 4, y, z0 + uz * L / 4, ux, 0, uz, L / 2 - 0.03, w, colOf(1, r, s)); brick(x0 + ux * L * 0.75, y, z0 + uz * L * 0.75, ux, 0, uz, L / 2 - 0.03, w, colOf(2, r, s)); } } }
+  function cap(X, Yf, Z, ax, az, n, up, s) { if (n < ROWS) return; const dy = -(1 - up) * (ROWS * CH + 0.1); solid(BRICKS, X, Yf + dy + CH * n + 0.04, Z, 0, 1, 0, Math.atan2(-az, ax), 0.08, CH + 0.1, BRICKL[0], BRICKL[1], BRICKL[2], 0, 0, 0); }
+  // a hex of it knocked down, a frames ago: its bricks tumble out to either side, bounce and lie on the floor, sinking into it at the end; a puff of dust
+  function tumble(X, Yf, Z, ax, az, S, a, s) { if (a > 46) return; const nx = -az, nz = ax, n = low() ? 3 : 7, t = Math.min(a, 18), sink = a > 30 ? (a - 30) / 16 : 0;
+    for (let j = 0; j < n; j++) { const side = H(j, s, 1) < 0.5 ? -1 : 1, along = (H(j, s, 2) - 0.5) * S * 0.85, v = 0.02 + 0.025 * H(j, s, 3), y0 = Yf + 0.12 + 0.55 * H(j, s, 4), d = v * t, rest = Yf + CH * 0.45 - 0.3 * sink;
+      const y = Math.max(rest, y0 + 0.03 * t - 0.0042 * t * t), rot = Math.min(t, 14) * (0.12 + 0.1 * H(j, s, 5)) * side;
+      brick(X + ax * along + nx * side * d, y, Z + az * along + nz * side * d, ax * Math.cos(rot) + nx * 0.3 * Math.sin(rot), Math.sin(rot) * 0.8, az * Math.cos(rot) + nz * 0.3 * Math.sin(rot), j % 3 ? 0.42 : 0.24, CH - 0.03, j % 2 ? BRICKD : BRICK); }
+    if (a < 18) { const u = a / 18; for (let i = 0; i < (low() ? 3 : 6); i++) { const an = H(i, s, 6) * TAU, dd = 0.15 + 0.5 * outC(u); dust(X + Math.cos(an) * dd, Yf + 0.2 + 0.35 * u, Z + Math.sin(an) * dd, 0.26 + 0.3 * u, DUSTC, 0.8 * (1 - u)); } } }
+  // a blow on it, g frames ago: grit and a puff of dust off its top
+  function struck(X, Yf, Z, top, g, s) { if (g < 0 || g > 14) return; const u = g / 14;
+    for (let i = 0; i < (low() ? 2 : 4); i++) { const an = H(i, s, 8) * TAU, v = 0.015 + 0.012 * H(i, s, 9), y = top + 0.05 + 0.03 * g - 0.003 * g * g; if (y > Yf) chip(X + Math.cos(an) * v * g, y, Z + Math.sin(an) * v * g, 0.06, g * 0.5 + i, i % 2 ? GREY : GREYD); }
+    dust(X, top + 0.08 + 0.15 * u, Z, 0.22 + 0.2 * u, DUSTC, 0.7 * (1 - u)); }
+  // the wall's line through a card battle's hexes: the two furthest apart (none: along the floor's x)
+  function lineOf(hx) { let best = 0, ax = 1, az = 0; for (let i = 0; i < hx.length; i++) for (let j = i + 1; j < hx.length; j++) { const dx = hx[j][0] - hx[i][0], dz = hx[j][1] - hx[i][1], d = dx * dx + dz * dz; if (d > best) { best = d; ax = dx; az = dz; } }
+    const L = Math.hypot(ax, az) || 1; return [ax / L, az / L]; }
+  // its places in order along its line, and each one's neighbours on it (the next one either way, when it touches: a fighter's hex left open is a gap)
+  function chainOf(at, ax, az) { const t = at.map(c => (c[0] - at[0][0]) * ax + (c[1] - at[0][1]) * az), ord = at.map((c, i) => i).sort((i, j) => t[i] - t[j]), nb = at.map(() => []);
+    for (let q = 0; q + 1 < ord.length; q++) { const i = ord[q], j = ord[q + 1]; if (Math.hypot(at[j][0] - at[i][0], at[j][1] - at[i][1]) < 1.45) { nb[i].push(j); nb[j].push(i); } }
+    return { t, nb }; }
+  const FORT = Object.assign({}, own, {
+    draw(m, age, f0) { const o = m.o, s = m.seed, rt = !!o.rt, O = rt ? o.fort : null, Z0 = rt ? null : o._tsZ || null;
+      if (!m.data) { const at = rt ? (O ? O.parts.map(c => [c.x, c.y]) : []) : (o.hexes || []).map(c => [c[0], c[1]]), dir = rt && O ? [-O.ny, O.nx] : lineOf(at), C = at.length ? chainOf(at, dir[0], dir[1]) : { t: [], nb: [] };
+        m.data = { at, Y: at.map(c => floorY(c[0], c[1])), ax: dir[0], az: dir[1], t: C.t, nb: C.nb, last: at.map(() => 1), hit: at.map(() => -99), br: at.map(() => -1) }; }
+      const D = m.data, end = rt ? (o.goneAt !== undefined ? f0 - o.goneAt : -1) : (!o._tsHeld && (o.life || 0) <= 24 ? 24 - Math.max(0, o.life || 0) : -1), sink = end < 0 ? 1 : 1 - ease(clamp(end / 20, 0, 1));
+      for (let i = 0; i < D.at.length; i++) { const X = D.at[i][0], Z = D.at[i][1], Yf = D.Y[i], up = clamp((age - Math.abs(D.t[i]) * 1.5) / 12, 0, 1), rise = outC(up) * sink;   // (rising from its middle out)
+        // its health now: a card battle's from its zone's own (a hex gone from the zone is down: js/techsecond.js techSecondWallBite), real time's from its block
+        let k = 1, down = false; if (rt && O) { const c = O.parts[i]; k = clamp(c.hp / (o.hp0 || 12), 0, 1); down = !(c.hp > 0); }
+        else if (Z0) { const h = o.hexes[i]; down = end < 0 && Z0.hexes.indexOf(h) < 0; k = Z0.hp && o.keys ? clamp((Z0.hp.get(o.keys[i]) || 0) / (o.hp0 || 12), 0, 1) : 1; }
+        if (down && D.br[i] < 0) D.br[i] = f0; if (k < D.last[i] - 1e-6) D.hit[i] = f0; D.last[i] = k;
+        if (D.br[i] >= 0) { tumble(X, Yf, Z, D.ax, D.az, 1.0, f0 - D.br[i], s + i * 7); continue; }
+        if (!(rise > 0)) continue; const n = Math.ceil(ROWS * k - 1e-6);
+        if (D.nb[i].length) for (const j of D.nb[i]) { const dx = D.at[j][0] - X, dz = D.at[j][1] - Z, d = Math.hypot(dx, dz) || 1; half(X, Yf, Z, dx / d, dz / d, d / 2, n, rise, s + i * 3 + j); }
+        else { half(X, Yf, Z, D.ax, D.az, 0.45, n, rise, s + i * 3); half(X, Yf, Z, -D.ax, -D.az, 0.45, n, rise, s + i * 3 + 1); }   // (one alone: a stretch of its own)
+        cap(X, Yf, Z, D.ax, D.az, n, rise, s + i);
+        struck(X, Yf, Z, Yf + CH * n, f0 - D.hit[i], s + i * 5);
+        if (age < 18 + Math.abs(D.t[i]) * 1.5 && up > 0 && up < 1) { const u = up; for (let j = 0; j < (low() ? 2 : 3); j++) { const sd = j % 2 ? 1 : -1, al = (H(j, s, i + 3) - 0.5) * 0.8; dust(X + D.ax * al - D.az * sd * 0.32, Yf + 0.08 + 0.2 * u, Z + D.az * al + D.ax * sd * 0.32, 0.2 + 0.2 * u, DUSTC, 0.75 * (1 - u)); } }   // (dust at its foot as it rises)
+        if (end >= 0 && end < 20) { const u = end / 20; dust(X, Yf + 0.15 + 0.3 * u, Z, 0.36 + 0.3 * u, DUSTC, 0.7 * (1 - u)); if (i % 2 === 0) haze(X, Yf + 0.3, Z, 0.8, DUSTC, 0.25 * (1 - u)); }   // (sinking back into the floor)
+      } } });
+  const BOULDER = Object.assign({}, own, {
+    draw(m, age, f0) { const o = m.o, s = m.seed, X = o.x, Z = o.y, Yf = floorY(X, Z), R = o.radius || 1.5;
+      // when it strikes: real time's on its own clock (o.landAt; it falls the FALL frames before), a card battle's as the game lands it (o.landed, the frame; it falls the FALL frames after)
+      const hitAt = o.rt ? o.landAt : o.landed !== undefined && o.landed >= 0 ? o.landed + FALL : Infinity, g = f0 - hitAt, cut = o.landed === -1 || (!o.rt && o.landed === undefined && (o.life || 0) <= 24), fade = cut ? clamp((o.life || 0) / 24, 0, 1) : 1;
+      if (g < 0 || cut) {   // ITS SHADOW: darker and wider as it nears (real time), breathing while it waits (a card battle); a faint ring over the ground round it; grit trickling down onto it
+        const fall = g >= -FALL && !cut ? 1 + g / FALL : 0, near = o.rt ? clamp((f0 - (o.t0 || f0)) / Math.max(1, (o.landAt || f0) - FALL - (o.t0 || f0)), 0, 1) : 0.65 + 0.12 * Math.sin(f0 * 0.09), k = Math.max(near, fall);
+        flat(DISCF, X, Yf + 0.004, Z, (0.34 + 0.24 * k) * (1 - 0.15 * fall), SHADE[0], SHADE[1], SHADE[2], (0.35 + 0.45 * k) * fade);
+        flat(RINGF, X, Yf + 0.006, Z, R * 0.92, SHADE[0], SHADE[1], SHADE[2], (0.18 + 0.1 * Math.sin(f0 * 0.09)) * fade);
+        if (!cut) for (let i = 0; i < (low() ? 2 : 4); i++) { const q = (f0 * 0.022 + H(i, s, 1)) % 1, an = H(i, s, 2) * TAU, r = 0.28 * H(i, s, 3); chip(X + Math.cos(an) * r, Yf + 0.05 + 3.2 * (1 - q * q), Z + Math.sin(an) * r, 0.05 + 0.03 * H(i, s, 4), f0 * 0.2 + i, i % 2 ? GREY : GREYD); }
+        if (fall > 0) { const y = Yf + 7 * (1 - fall * fall); solid(BOULDERS, X, y, Z, Math.sin(s) * 0.3, 1, Math.cos(s) * 0.3, f0 * 0.15, 1.3, 1.3, ROCK[0], ROCK[1], ROCK[2], 0, 0, 0);   // (the boulder falling out of the sky)
+          haze(X, y + 1.2, Z, 0.7, DUSTC, 0.3 * fall); }
+        return; }
+      // IT LANDS: the crater and the crack running out, a ring of dust bursting out over its reach, clods thrown; it settles, then cracks and sinks back into the floor
+      if (g > LAND + FALL) return; const out = g > LAND - 16 ? ease(clamp((g - (LAND - 16)) / 16, 0, 1)) : 0, bob = g < 6 ? 0.1 * Math.sin(PI * g / 6) : 0;
+      flat(DISCF, X, Yf + 0.004, Z, 0.75, 0.12, 0.09, 0.07, 0.9 * (1 - out)); flat(RINGF, X, Yf + 0.007, Z, 0.8, DARK[0], DARK[1], DARK[2], 0.8 * (1 - out));
+      if (g < 16) { const u = g / 16; flat(RINGF, X, Yf + 0.003, Z, 0.4 + (R - 0.3) * outC(u), DARK[0], DARK[1], DARK[2], 0.75 * (1 - u)); }   // (the crack running out over its reach)
+      if (out < 1) solid(BOULDERS, X, Yf - 0.12 + bob - 1.4 * out, Z, Math.sin(s) * 0.3 * (1 - out) + 0.25 * out, 1, Math.cos(s) * 0.3, s, 1.3, 1.3, ROCK[0], ROCK[1], ROCK[2], 0, 0, 0);   // (it sits in its crater; then sinks, cracking)
+      if (g < 22) { const u = g / 22, n = low() ? 6 : 12; for (let i = 0; i < n; i++) { const an = (i + H(i, s, 5)) / n * TAU, d = 0.5 + (R - 0.2) * outC(u); dust(X + Math.cos(an) * d, Yf + 0.15 + 0.3 * u, Z + Math.sin(an) * d, 0.28 + 0.32 * u, DUSTC, 0.8 * (1 - u)); } }   // (the ring of dust)
+      { const n = low() ? 6 : 12; for (let i = 0; i < n; i++) { const t = Math.min(g, 24), an = H(i, s, 6) * TAU, v = 0.02 + 0.03 * H(i, s, 7), y = Yf + 0.3 + (0.06 + 0.04 * H(i, s, 8)) * t - 0.0042 * t * t; if (g > 30 || y < Yf + 0.02) continue;
+        chip(X + Math.cos(an) * (0.45 + v * t), y, Z + Math.sin(an) * (0.45 + v * t), 0.08 + 0.07 * H(i, s, 9), t * 0.4 + i * 1.7, i % 3 ? GREY : DIRT); } }   // (clods and stones thrown)
+      const hits = o.hits || []; for (let q = 0; q < hits.length; q++) { const p = hits[q], h = g - 2; if (h < 0 || h > 20) continue; const Yp = floorY(p[0], p[1]), u = h / 20;   // (the ground jumping under each enemy it hurt)
+        if (h < 12) flat(RINGF, p[0], Yp, p[1], 0.15 + 0.45 * outC(h / 12), DARK[0], DARK[1], DARK[2], 0.7 * (1 - h / 12));
+        for (let i = 0; i < (low() ? 3 : 6); i++) { const an = H(i, s, q * 7 + 11) * TAU, y = Yp + 0.05 + 0.07 * h - 0.0045 * h * h; if (y > Yp + 0.01) chip(p[0] + Math.cos(an) * (0.06 + 0.015 * h), y, p[1] + Math.sin(an) * (0.06 + 0.015 * h), 0.07, h * 0.4 + i, i % 2 ? DIRT : DARK); }
+        dust(p[0], Yp + 0.15 + 0.2 * u, p[1], 0.24 + 0.2 * u, DUSTC, 0.7 * (1 - u)); }
+      if (g < 26) haze(X, Yf + 0.4, Z, R * 1.5, DUSTC, 0.3 * (1 - g / 26)); } });
   const ADO = {
     // ITS BODY. GRAVEL (js/npc.js MAGE_SHOT_WINDUP, 12 frames rooted, f._shotWind of f._shotWind0; then the shot goes, f._shotFiredAt): over the wind-up its brick slides out and its light
     // swells; as the shot goes they settle back over 16 frames.
@@ -142,6 +235,9 @@ function view3dGroundForms(K) {
           for (let i = 0; i < n; i++) { const t = g - H(i, s, 4) * 3; if (t < 0) continue; const an = H(i, s, 1) * TAU, v = 0.005 + 0.015 * H(i, s, 2), y = Yf + 0.03 + (0.06 + 0.045 * H(i, s, 3)) * t - 0.0035 * t * t; if (y < Yf + 0.01) continue;
             chip(X + Math.cos(an) * (0.07 + v * t), y, Z + Math.sin(an) * (0.07 + v * t), 0.06 + 0.06 * H(i, s, 5), t * 0.45 + i * 1.7, i % 3 === 0 ? GREYD : GREY); }
           if (g < 18) { const u = g / 18, nd = low() ? 3 : 5; for (let i = 0; i < nd; i++) { const an = H(i, s, 6) * TAU, d = 0.1 + 0.36 * outC(u); dust(X + Math.cos(an) * d, Yf + 0.1 + 0.2 * u, Z + Math.sin(an) * d, 0.2 + 0.22 * u, DUSTC, 0.75 * (1 - u)); } } } },
+      // stage 3: its BOULDER and its FORT (above)
+      boulder: Object.assign({ pre(e) { return e.type === 'boulder'; } }, BOULDER),
+      fortwall: Object.assign({ pre(e) { return e.type === 'fortwall'; } }, FORT),
     },
     shots: {
       // GRAVEL on its way: nothing flies; a tremor runs along the floor to where it is aimed (a small hump of dust, a pebble or two hopping). Where it lands: 'gravelburst', above

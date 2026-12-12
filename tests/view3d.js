@@ -981,6 +981,21 @@ const GRD = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.at
   dj.state = 'attack'; dj.attackAnim = 0.5; step(1); R.sink.bite = V.bodyOf(dj).visible; dj.state = 'idle'; dj.attackAnim = 0; step(1); R.sink.back = !V.bodyOf(dj).visible;
   ant._tsRoot = false; step(3); R.sink.up = [sk.held, sk.under, sk.upAt !== undefined, V.bodyOf(dj).visible]; step(40);
   R.sink.after = [elementEffects.indexOf(sk) < 0, Math.abs(V.bodyOf(ant).position.y - ay0) < 1e-6, Math.abs(V.bodyOf(dj).position.y - dy0) < 1e-6, V.bodyOf(dj).visible]; elementEffects.length = 0; ants(); step(2);
+  // BOULDER and FORT (stage 3, ADOBE's): the look each leaves, with the fields js/groundmoves.js gives it, away from every body (nothing is struck). The boulder's shadow, then its fall and landing:
+  // a card battle's on the battle's clock (its landed, the frame it landed), one in real time on its own (its landAt, the game's own tick); the fort's wall of bricks through its hexes, a card battle's
+  // a wall zone of js/techsecond.js (a hex down when it leaves the zone), and its blocks in real time (the game's own tick: groundFortTick); each gone at its end
+  var GL = GROUND_MOVES.life, bd = { type: 'boulder', by: ad, x: ant.x + 2, y: ant.y, ring: [[ant.x + 3, ant.y], [ant.x + 1, ant.y]], cb: true, landed: undefined, color: GROUND_MOVES.col.shade, radius: GROUND_MOVES.boulder.r + 0.5, life: 1e5, maxLife: 1e5, element: 'ground', _gm: true }; elementEffects.push(bd); step(8);
+  R.boulder = { owned: view3dOwnsFx(bd), st: st(), same: same() }; bd.landed = frame; bd.crushed = 1; bd.hits = [[ant.x + 3, ant.y]]; bd.life = bd.maxLife = GL.fall + GL.land; step(GL.fall + 4);
+  R.boulder.land = st(); R.boulder.same2 = same(); step(60); R.boulder.gone = elementEffects.indexOf(bd) < 0; elementEffects.length = 0; ants(); step(2);
+  var br = { type: 'boulder', by: ad, x: ant.x + 2, y: ant.y + 1, rt: true, t0: frame, landAt: frame + 20, landed: undefined, color: GROUND_MOVES.col.shade, radius: GROUND_MOVES.boulder.near + 0.3, life: 20 + GL.fall + GL.land, maxLife: 20 + GL.fall + GL.land, element: 'ground', _gm: true }; elementEffects.push(br); step(16);
+  R.rtBoulder = { owned: view3dOwnsFx(br), fall: st() }; step(10); R.rtBoulder.land = st(); R.rtBoulder.landed = br.landed !== undefined; R.rtBoulder.same = same(); step(60); R.rtBoulder.gone = elementEffects.indexOf(br) < 0; elementEffects.length = 0; ants(); step(2);
+  var hx = [-1, 0, 1].map(function (k) { return cardHex(ant.x + 2.2, ant.y + k * 0.95); }), Zw = _tsZone('wall', hx, ad, 3, { hp: new Map(hx.map(function (c) { return [cardHexKey(c[0], c[1]), GROUND_MOVES.fort.hp]; })), col: GROUND_MOVES.col.brick, fort: true });
+  var fw = _tsFx({ type: 'fortwall', by: ad, x: hx[1][0], y: hx[1][1], hexes: hx.slice(), keys: hx.map(function (c) { return cardHexKey(c[0], c[1]); }), hp0: GROUND_MOVES.fort.hp, element: 'ground', _gm: true }, Zw); step(30);
+  R.fort = { hexes: new Set(fw.keys).size, owned: view3dOwnsFx(fw), st: st(), same: same() }; Zw.hp.set(fw.keys[0], 4); Zw.hexes = Zw.hexes.filter(function (c) { return c !== hx[2]; }); step(12); R.fort.hit = st(); R.fort.same2 = same();
+  techSecondClear(); step(50); R.fort.gone = elementEffects.indexOf(fw) < 0; elementEffects.length = 0; ants(); step(2);
+  var O = { by: ad, parts: [-1, 0, 1].map(function (k) { return { x: ant.x + 2.2, y: ant.y + k * 0.9, r: GROUND_MOVES.fort.rt.r, hp: GROUND_MOVES.fort.hp }; }), cx: ant.x + 2.2, cy: ant.y, nx: 1, ny: 0, until: frame + 40, fx: null }; _gm.forts.push(O);
+  var fr = O.fx = { type: 'fortwall', rt: true, by: ad, x: O.cx, y: O.cy, fort: O, parts: O.parts, hp0: GROUND_MOVES.fort.hp, life: 40 + GL.fade, maxLife: 40 + GL.fade, element: 'ground', _gm: true }; elementEffects.push(fr); step(20);
+  R.rtFort = { owned: view3dOwnsFx(fr), st: st(), same: same() }; O.parts[2].hp = 0; O.parts[2].downAt = frame; step(10); R.rtFort.down = st(); step(60); R.rtFort.gone = [elementEffects.indexOf(fr) < 0, _gm.forts.indexOf(O) < 0]; elementEffects.length = 0; ants(); step(2);
   // LOW graphics: fewer chips and puffs, never more
   gfxLow = true; _fp.gfxSaved = 'low'; df.state = 'attack'; df.attackAnim = 0; ELEMENT_ATTACKS.ground.physical(df, ant); step(6); R.low = st(); gfxLow = false; _fp.gfxSaved = 'high'; step(30); elementEffects.length = 0; ants(); step(2);
   // A FAULT in one form's drawing: that form's attacks go back to the 2D frame's, its body and the others stay the view's
@@ -991,7 +1006,7 @@ if (GRD !== null) {
     check('their models build in the view (the approved designs, Nos. 952-954) and the registry has their entries: the bite, the gravel, the blast', () => {
         ok(!GRD.none, 'the page left no result'); ok(!GRD.threw, GRD.threw); same(GRD.errs.join(' | '), '', 'errors'); same(GRD.state, 'ready', 'the view');
         same(JSON.stringify(GRD.bodies), '[true,true,true]', 'their bodies the view\'s'); same(JSON.stringify(GRD.bodyBad), '[]', 'a body the view cannot build');
-        same(JSON.stringify([GRD.types.dustjaw, GRD.types.adobe, GRD.types.dustfeeler]), JSON.stringify([['fromunder', 'sinkhole', 'dustbite', 'impact'], ['gravelburst', 'shot:gravel'], ['rubbleblast', 'impact']]), 'what each draws (the everyday attacks; DUSTJAW\'s two cards since its turn of stage 3)');
+        same(JSON.stringify([GRD.types.dustjaw, GRD.types.adobe, GRD.types.dustfeeler]), JSON.stringify([['fromunder', 'sinkhole', 'dustbite', 'impact'], ['gravelburst', 'boulder', 'fortwall', 'shot:gravel'], ['rubbleblast', 'impact']]), 'what each draws (the everyday attacks; DUSTJAW\'s two cards and ADOBE\'s since their turns of stage 3)');
         same(JSON.stringify(GRD.bad), '[]', 'an entry failed: ' + GRD.err);
     });
     check('BITE, GRAVEL and RUBBLE BLAST: each the view\'s (the earth\'s impact with the bite and the blast too), drawn in 3D (chips of earth and stone, dust, a crack ring on the floor), fewer on LOW', () => {
@@ -1004,6 +1019,7 @@ if (GRD !== null) {
     });
     check('at rest and through each attack, drawing writes nothing of the game\'s (the models\' slow motion runs on the view\'s own clock)', () => {
         const R = GRD.r; same(JSON.stringify([R.rest.same, R.bite.same, R.blast.same, R.gravel.same, R.burst.same, R.under.same, R.sink.same]), '[true,true,true,true,true,true,true]', 'unchanged');
+        same(JSON.stringify([R.boulder.same, R.boulder.same2, R.rtBoulder.same, R.fort.same, R.fort.same2, R.rtFort.same]), '[true,true,true,true,true,true]', 'unchanged by ADOBE\'s BOULDER and FORT (stage 3)');
     });
     check('FROM UNDER and SINKHOLE (DUSTJAW\'s, stage 3): each the view\'s, drawn in 3D (the hump of dust and chips on its cracked track; the pit, its gums and throat, its rim, its teeth, clods and dust); DUSTJAW drops under the floor for its dive and is back where it stood after', () => {
         const R = GRD.r; same(JSON.stringify([R.under.owned, R.sink.owned]), '[true,true]', 'claimed: ' + JSON.stringify([R.under, R.sink]));
@@ -1018,6 +1034,14 @@ if (GRD !== null) {
         same(JSON.stringify([S.bite, S.back]), '[true,true]', 'a bite of its own: drawn for it, and under again after');
         same(JSON.stringify(S.up), '[0,false,true,true]', 'let go: none held, no longer under, the frame it came up noted, DUSTJAW drawn again');
         same(JSON.stringify(S.after), '[true,true,true,true]', '40 frames on: the pit gone, the enemy and DUSTJAW where they stood, DUSTJAW drawn');
+    });
+    check('BOULDER and FORT (ADOBE\'s, stage 3): each the view\'s, drawn in 3D: the boulder\'s shadow, then the rock falling and its landing (crater, crack, dust, clods), a card battle\'s on the battle\'s clock and one in real time on its own; the fort\'s wall of bricks through its hexes (a card battle\'s) and its blocks in real time, one knocked down; each gone at its end', () => {
+        const R = GRD.r; same(JSON.stringify([R.boulder.owned, R.rtBoulder.owned, R.fort.owned, R.rtFort.owned]), '[true,true,true,true]', 'claimed: ' + JSON.stringify([R.boulder, R.rtBoulder, R.fort, R.rtFort]));
+        ok(R.boulder.st.flats >= 1, 'a card battle\'s, waiting: its shadow: ' + JSON.stringify(R.boulder.st)); ok(R.boulder.land.solids >= 3 && R.boulder.land.smoke >= 1 && R.boulder.land.flats >= 1, 'landed: ' + JSON.stringify(R.boulder.land));
+        ok(R.rtBoulder.fall.solids >= 1 && R.rtBoulder.fall.flats >= 1, 'in real time, falling onto its shadow: ' + JSON.stringify(R.rtBoulder.fall)); ok(R.rtBoulder.landed && R.rtBoulder.land.solids >= 3 && R.rtBoulder.land.smoke >= 1, 'in real time, landed (the game\'s own tick): ' + JSON.stringify(R.rtBoulder.land));
+        same(R.fort.hexes, 3, 'the wall\'s three hexes'); ok(R.fort.st.solids >= 12, 'a card battle\'s wall, its bricks: ' + JSON.stringify(R.fort.st)); ok(R.fort.hit.solids >= 6, 'a hex knocked down: ' + JSON.stringify(R.fort.hit));
+        ok(R.rtFort.st.solids >= 12 && R.rtFort.down.solids >= 6, 'in real time, its blocks, and one knocked down: ' + JSON.stringify([R.rtFort.st, R.rtFort.down]));
+        same(JSON.stringify([R.boulder.gone, R.rtBoulder.gone, R.fort.gone, R.rtFort.gone]), JSON.stringify([true, true, true, [true, true]]), 'each gone at its end');
     });
     check('a fault in DUSTJAW\'s drawing: its attacks go back to the 2D frame\'s; its body, ADOBE and DUST FEELER stay the view\'s and the view stays on', () => {
         const F = GRD.fault; same(JSON.stringify([F.bad, F.owned, F.state, F.showing, F.body, F.others]), JSON.stringify([['dustjaw'], false, 'ready', true, true, true]), 'after the fault');

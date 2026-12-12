@@ -341,7 +341,7 @@ const EVOLUTIONS = {
     dustjaw: { id: "dustjaw", name: "DUSTJAW", element: "ground", role: "brawler", hit: "BITE", move: "FROM UNDER", moves: ["from_under"], sheet: "img/evo/dustjaw.png",
               cell: 192, anchor: [96, 138.2], core: [96, 119.8], noGlow: true, color: "#b9925e" },   // (a 192 px cell: room for its ring of rubble and its lunge)
     // ADOBE, the ground MAGE ("sniper" in the code; No. 953: a square bell built of grey bricks on four big square blocks, a pale brick a little way out of its face, its core's light between the bricks).
-    adobe: { id: "adobe", name: "ADOBE", element: "ground", role: "sniper", shot: "GRAVEL", sheet: "img/evo/adobe.png",
+    adobe: { id: "adobe", name: "ADOBE", element: "ground", role: "sniper", shot: "GRAVEL", move: "BOULDER", moves: ["boulder"], sheet: "img/evo/adobe.png",
               cell: 192, anchor: [96, 138.2], core: [96, 119.8], noGlow: true, color: "#b9925e" },   // (a 192 px cell: room for its blocks and the light on the floor)
     // DUST FEELER, the ground TECHNICIAN ("camper" in the code; No. 954: two black feelers angled forward out of mounds of dry dirt; the insect is never seen).
     dustfeeler: { id: "dustfeeler", name: "DUST FEELER", element: "ground", role: "camper", hit: "RUBBLE BLAST", sheet: "img/evo/dustfeeler.png",

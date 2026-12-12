@@ -436,6 +436,7 @@ function _techShieldOut(W, a) {
 }
 // AN ENEMY'S STEP (js/npc.js updateNPC, after the walls; a knock, a pull): from (px,py) to where it is now. Across a shield (or into it), it is held on its own side and slides along it; round an end is free.
 function techShieldKeep(a, px, py) {
+    if (typeof groundFortKeep === "function") groundFortKeep(a, px, py);   // (nor across ADOBE's FORT, either side's: js/groundmoves.js)
     if ((!techShields.length && !techReefs.length) || !_techStops(a)) return;
     if (techReefs.length) _techReefKeep(a, px, py);   // (nor into REEF's rock and crystal: below)
     const B = TECH_AB.shield.band;

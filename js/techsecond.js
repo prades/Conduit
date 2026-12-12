@@ -244,7 +244,7 @@ function techSecondWallBite(a) {
         const h = Z.hexes.find(c => Math.hypot(c[0] - s[0], c[1] - s[1]) <= 1.05); if (!h) continue;
         const k = _tsKey(h), left = (Z.hp.get(k) || 0) - Math.max(1, (a.power || 1) * (a.toxicWeakened > 0 ? (a.toxicWeakenFactor || 0.6) : 1));
         if (left > 0) Z.hp.set(k, left); else { Z.hp.delete(k); Z.hexes = Z.hexes.filter(c => _tsKey(c) !== k); Z.keys.delete(k); if (!Z.hexes.length) Z.left = 0; }
-        _tsWord({ x: h[0], y: h[1] }, left > 0 ? "WALL " + Math.ceil(left) : "WALL BROKEN", TECH_SECOND.col.wall); _tsFxSync(); return true; }
+        _tsWord({ x: h[0], y: h[1] }, left > 0 ? "WALL " + Math.ceil(left) : "WALL BROKEN", Z.col || TECH_SECOND.col.wall); _tsFxSync(); return true; }   // (Z.col: a wall in another line's colours, ADOBE's FORT: js/groundmoves.js)
     return false;
 }
 // THE MANTA RAY'S BASIC HIT (js/cardbattle.js cardBattleSpread): on an enemy of the battle, 1 electric energy to it, once a turn
@@ -259,7 +259,7 @@ function techSecondDraw(V) {
     if (!V || typeof ctx === "undefined" || (!_ts.zones.length && !_ts.rooted.size)) return;
     const C = TECH_SECOND.col, hex = (x, y, k) => { const L = typeof cardBattleLift === "function" ? cardBattleLift(x, y) : 0, P = cardHexCorners(x, y, k); ctx.beginPath(); for (let i = 0; i < P.length; i++) { const q = V.screenNow(P[i][0], P[i][1], L); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); } ctx.closePath(); };
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.lineWidth = 2;
-    for (const Z of _ts.zones) { if (!(Z.left > 0)) continue; const col = C[Z.k] || "#ffffff", fill = Z.k === "wall" ? 0.55 : Z.k === "murk" ? 0.45 : 0.24, k = Z.k === "orb" ? 0.28 : 0.06;
+    for (const Z of _ts.zones) { if (!(Z.left > 0)) continue; const col = Z.col || C[Z.k] || "#ffffff", fill = Z.k === "wall" ? 0.55 : Z.k === "murk" ? 0.45 : 0.24, k = Z.k === "orb" ? 0.28 : 0.06;
         ctx.fillStyle = ctx.strokeStyle = col; for (const c of Z.hexes) { hex(c[0], c[1], k); ctx.globalAlpha = fill; ctx.fill(); ctx.globalAlpha = 0.85; ctx.stroke(); } }
     ctx.strokeStyle = C.root; ctx.globalAlpha = 0.9; for (const a of _ts.rooted) if (a && a._tsRoot && !a.dead) { const s = _cbSq(a); hex(s[0], s[1], 0.12); ctx.stroke(); }
     ctx.restore();

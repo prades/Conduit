@@ -41960,6 +41960,213 @@ function view3dGroundForms(K) {
             impact: IMPACT,
         },
     };
+    const FALL = 10, LAND = 46, BRICK = [0.56, 0.53, 0.49], BRICKD = [0.43, 0.41, 0.38], BRICKL = [0.66, 0.63, 0.58], ROCK = [0.55, 0.54, 0.52], SHADE = [0.17, 0.13, 0.1];
+    const BRICKS = (() => { const g = new T.BoxGeometry(1, 1, 1); return solidKind('groundbrick', g, (CAP && CAP.brick) || 300, () => 0, true); })();
+    const brick = (x, y, z, dx, dy, dz, len, wid, c) => solid(BRICKS, x, y, z, dx, dy, dz, 0, len, wid, c[0], c[1], c[2], 0, 0, 0);
+    const BOULDERS = (() => {
+        const g = new T.IcosahedronGeometry(0.5, 1), P = g.attributes.position;
+        for (let i = 0; i < P.count; i++) {
+            const x = P.getX(i), y = P.getY(i), z = P.getZ(i), k = 0.84 + 0.3 * H(Math.round(x * 9), Math.round(y * 9), Math.round(z * 9) + 5);
+            P.setXYZ(i, x * k, y * k * 0.86 + 0.43, z * k);
+        }
+        return solidKind('groundboulder', g, (CAP && CAP.boulder) || 8, () => 0, true);
+    })();
+    const own = { claim(e, f) { return e.by === f; }, span(m) { return m.age + 1; }, bodyless: true };
+    const CH = 0.26, ROWS = 3;
+    const colOf = (j, r, s) => { const q = H(j + 3, r, s); return q < 0.3 ? BRICKD : q > 0.78 ? BRICKL : BRICK; };
+    function half(X, Yf, Z, ux, uz, h, n, up, s) {
+        const dy = -(1 - up) * (ROWS * CH + 0.1), w = CH - 0.03, b = w / 2, L = h + b;
+        for (let r = 0; r < n; r++) {
+            const y = Yf + dy + CH * (r + 0.5), x0 = X - ux * b, z0 = Z - uz * b;
+            if (low() || r % 2 === 0)
+                brick(x0 + ux * L / 2, y, z0 + uz * L / 2, ux, 0, uz, L - 0.03, w, colOf(0, r, s));
+            else {
+                brick(x0 + ux * L / 4, y, z0 + uz * L / 4, ux, 0, uz, L / 2 - 0.03, w, colOf(1, r, s));
+                brick(x0 + ux * L * 0.75, y, z0 + uz * L * 0.75, ux, 0, uz, L / 2 - 0.03, w, colOf(2, r, s));
+            }
+        }
+    }
+    function cap(X, Yf, Z, ax, az, n, up, s) { if (n < ROWS)
+        return; const dy = -(1 - up) * (ROWS * CH + 0.1); solid(BRICKS, X, Yf + dy + CH * n + 0.04, Z, 0, 1, 0, Math.atan2(-az, ax), 0.08, CH + 0.1, BRICKL[0], BRICKL[1], BRICKL[2], 0, 0, 0); }
+    function tumble(X, Yf, Z, ax, az, S, a, s) {
+        if (a > 46)
+            return;
+        const nx = -az, nz = ax, n = low() ? 3 : 7, t = Math.min(a, 18), sink = a > 30 ? (a - 30) / 16 : 0;
+        for (let j = 0; j < n; j++) {
+            const side = H(j, s, 1) < 0.5 ? -1 : 1, along = (H(j, s, 2) - 0.5) * S * 0.85, v = 0.02 + 0.025 * H(j, s, 3), y0 = Yf + 0.12 + 0.55 * H(j, s, 4), d = v * t, rest = Yf + CH * 0.45 - 0.3 * sink;
+            const y = Math.max(rest, y0 + 0.03 * t - 0.0042 * t * t), rot = Math.min(t, 14) * (0.12 + 0.1 * H(j, s, 5)) * side;
+            brick(X + ax * along + nx * side * d, y, Z + az * along + nz * side * d, ax * Math.cos(rot) + nx * 0.3 * Math.sin(rot), Math.sin(rot) * 0.8, az * Math.cos(rot) + nz * 0.3 * Math.sin(rot), j % 3 ? 0.42 : 0.24, CH - 0.03, j % 2 ? BRICKD : BRICK);
+        }
+        if (a < 18) {
+            const u = a / 18;
+            for (let i = 0; i < (low() ? 3 : 6); i++) {
+                const an = H(i, s, 6) * TAU, dd = 0.15 + 0.5 * outC(u);
+                dust(X + Math.cos(an) * dd, Yf + 0.2 + 0.35 * u, Z + Math.sin(an) * dd, 0.26 + 0.3 * u, DUSTC, 0.8 * (1 - u));
+            }
+        }
+    }
+    function struck(X, Yf, Z, top, g, s) {
+        if (g < 0 || g > 14)
+            return;
+        const u = g / 14;
+        for (let i = 0; i < (low() ? 2 : 4); i++) {
+            const an = H(i, s, 8) * TAU, v = 0.015 + 0.012 * H(i, s, 9), y = top + 0.05 + 0.03 * g - 0.003 * g * g;
+            if (y > Yf)
+                chip(X + Math.cos(an) * v * g, y, Z + Math.sin(an) * v * g, 0.06, g * 0.5 + i, i % 2 ? GREY : GREYD);
+        }
+        dust(X, top + 0.08 + 0.15 * u, Z, 0.22 + 0.2 * u, DUSTC, 0.7 * (1 - u));
+    }
+    function lineOf(hx) {
+        let best = 0, ax = 1, az = 0;
+        for (let i = 0; i < hx.length; i++)
+            for (let j = i + 1; j < hx.length; j++) {
+                const dx = hx[j][0] - hx[i][0], dz = hx[j][1] - hx[i][1], d = dx * dx + dz * dz;
+                if (d > best) {
+                    best = d;
+                    ax = dx;
+                    az = dz;
+                }
+            }
+        const L = Math.hypot(ax, az) || 1;
+        return [ax / L, az / L];
+    }
+    function chainOf(at, ax, az) {
+        const t = at.map(c => (c[0] - at[0][0]) * ax + (c[1] - at[0][1]) * az), ord = at.map((c, i) => i).sort((i, j) => t[i] - t[j]), nb = at.map(() => []);
+        for (let q = 0; q + 1 < ord.length; q++) {
+            const i = ord[q], j = ord[q + 1];
+            if (Math.hypot(at[j][0] - at[i][0], at[j][1] - at[i][1]) < 1.45) {
+                nb[i].push(j);
+                nb[j].push(i);
+            }
+        }
+        return { t, nb };
+    }
+    const FORT = Object.assign({}, own, {
+        draw(m, age, f0) {
+            const o = m.o, s = m.seed, rt = !!o.rt, O = rt ? o.fort : null, Z0 = rt ? null : o._tsZ || null;
+            if (!m.data) {
+                const at = rt ? (O ? O.parts.map(c => [c.x, c.y]) : []) : (o.hexes || []).map(c => [c[0], c[1]]), dir = rt && O ? [-O.ny, O.nx] : lineOf(at), C = at.length ? chainOf(at, dir[0], dir[1]) : { t: [], nb: [] };
+                m.data = { at, Y: at.map(c => floorY(c[0], c[1])), ax: dir[0], az: dir[1], t: C.t, nb: C.nb, last: at.map(() => 1), hit: at.map(() => -99), br: at.map(() => -1) };
+            }
+            const D = m.data, end = rt ? (o.goneAt !== undefined ? f0 - o.goneAt : -1) : (!o._tsHeld && (o.life || 0) <= 24 ? 24 - Math.max(0, o.life || 0) : -1), sink = end < 0 ? 1 : 1 - ease(clamp(end / 20, 0, 1));
+            for (let i = 0; i < D.at.length; i++) {
+                const X = D.at[i][0], Z = D.at[i][1], Yf = D.Y[i], up = clamp((age - Math.abs(D.t[i]) * 1.5) / 12, 0, 1), rise = outC(up) * sink;
+                let k = 1, down = false;
+                if (rt && O) {
+                    const c = O.parts[i];
+                    k = clamp(c.hp / (o.hp0 || 12), 0, 1);
+                    down = !(c.hp > 0);
+                }
+                else if (Z0) {
+                    const h = o.hexes[i];
+                    down = end < 0 && Z0.hexes.indexOf(h) < 0;
+                    k = Z0.hp && o.keys ? clamp((Z0.hp.get(o.keys[i]) || 0) / (o.hp0 || 12), 0, 1) : 1;
+                }
+                if (down && D.br[i] < 0)
+                    D.br[i] = f0;
+                if (k < D.last[i] - 1e-6)
+                    D.hit[i] = f0;
+                D.last[i] = k;
+                if (D.br[i] >= 0) {
+                    tumble(X, Yf, Z, D.ax, D.az, 1.0, f0 - D.br[i], s + i * 7);
+                    continue;
+                }
+                if (!(rise > 0))
+                    continue;
+                const n = Math.ceil(ROWS * k - 1e-6);
+                if (D.nb[i].length)
+                    for (const j of D.nb[i]) {
+                        const dx = D.at[j][0] - X, dz = D.at[j][1] - Z, d = Math.hypot(dx, dz) || 1;
+                        half(X, Yf, Z, dx / d, dz / d, d / 2, n, rise, s + i * 3 + j);
+                    }
+                else {
+                    half(X, Yf, Z, D.ax, D.az, 0.45, n, rise, s + i * 3);
+                    half(X, Yf, Z, -D.ax, -D.az, 0.45, n, rise, s + i * 3 + 1);
+                }
+                cap(X, Yf, Z, D.ax, D.az, n, rise, s + i);
+                struck(X, Yf, Z, Yf + CH * n, f0 - D.hit[i], s + i * 5);
+                if (age < 18 + Math.abs(D.t[i]) * 1.5 && up > 0 && up < 1) {
+                    const u = up;
+                    for (let j = 0; j < (low() ? 2 : 3); j++) {
+                        const sd = j % 2 ? 1 : -1, al = (H(j, s, i + 3) - 0.5) * 0.8;
+                        dust(X + D.ax * al - D.az * sd * 0.32, Yf + 0.08 + 0.2 * u, Z + D.az * al + D.ax * sd * 0.32, 0.2 + 0.2 * u, DUSTC, 0.75 * (1 - u));
+                    }
+                }
+                if (end >= 0 && end < 20) {
+                    const u = end / 20;
+                    dust(X, Yf + 0.15 + 0.3 * u, Z, 0.36 + 0.3 * u, DUSTC, 0.7 * (1 - u));
+                    if (i % 2 === 0)
+                        haze(X, Yf + 0.3, Z, 0.8, DUSTC, 0.25 * (1 - u));
+                }
+            }
+        }
+    });
+    const BOULDER = Object.assign({}, own, {
+        draw(m, age, f0) {
+            const o = m.o, s = m.seed, X = o.x, Z = o.y, Yf = floorY(X, Z), R = o.radius || 1.5;
+            const hitAt = o.rt ? o.landAt : o.landed !== undefined && o.landed >= 0 ? o.landed + FALL : Infinity, g = f0 - hitAt, cut = o.landed === -1 || (!o.rt && o.landed === undefined && (o.life || 0) <= 24), fade = cut ? clamp((o.life || 0) / 24, 0, 1) : 1;
+            if (g < 0 || cut) {
+                const fall = g >= -FALL && !cut ? 1 + g / FALL : 0, near = o.rt ? clamp((f0 - (o.t0 || f0)) / Math.max(1, (o.landAt || f0) - FALL - (o.t0 || f0)), 0, 1) : 0.65 + 0.12 * Math.sin(f0 * 0.09), k = Math.max(near, fall);
+                flat(DISCF, X, Yf + 0.004, Z, (0.34 + 0.24 * k) * (1 - 0.15 * fall), SHADE[0], SHADE[1], SHADE[2], (0.35 + 0.45 * k) * fade);
+                flat(RINGF, X, Yf + 0.006, Z, R * 0.92, SHADE[0], SHADE[1], SHADE[2], (0.18 + 0.1 * Math.sin(f0 * 0.09)) * fade);
+                if (!cut)
+                    for (let i = 0; i < (low() ? 2 : 4); i++) {
+                        const q = (f0 * 0.022 + H(i, s, 1)) % 1, an = H(i, s, 2) * TAU, r = 0.28 * H(i, s, 3);
+                        chip(X + Math.cos(an) * r, Yf + 0.05 + 3.2 * (1 - q * q), Z + Math.sin(an) * r, 0.05 + 0.03 * H(i, s, 4), f0 * 0.2 + i, i % 2 ? GREY : GREYD);
+                    }
+                if (fall > 0) {
+                    const y = Yf + 7 * (1 - fall * fall);
+                    solid(BOULDERS, X, y, Z, Math.sin(s) * 0.3, 1, Math.cos(s) * 0.3, f0 * 0.15, 1.3, 1.3, ROCK[0], ROCK[1], ROCK[2], 0, 0, 0);
+                    haze(X, y + 1.2, Z, 0.7, DUSTC, 0.3 * fall);
+                }
+                return;
+            }
+            if (g > LAND + FALL)
+                return;
+            const out = g > LAND - 16 ? ease(clamp((g - (LAND - 16)) / 16, 0, 1)) : 0, bob = g < 6 ? 0.1 * Math.sin(PI * g / 6) : 0;
+            flat(DISCF, X, Yf + 0.004, Z, 0.75, 0.12, 0.09, 0.07, 0.9 * (1 - out));
+            flat(RINGF, X, Yf + 0.007, Z, 0.8, DARK[0], DARK[1], DARK[2], 0.8 * (1 - out));
+            if (g < 16) {
+                const u = g / 16;
+                flat(RINGF, X, Yf + 0.003, Z, 0.4 + (R - 0.3) * outC(u), DARK[0], DARK[1], DARK[2], 0.75 * (1 - u));
+            }
+            if (out < 1)
+                solid(BOULDERS, X, Yf - 0.12 + bob - 1.4 * out, Z, Math.sin(s) * 0.3 * (1 - out) + 0.25 * out, 1, Math.cos(s) * 0.3, s, 1.3, 1.3, ROCK[0], ROCK[1], ROCK[2], 0, 0, 0);
+            if (g < 22) {
+                const u = g / 22, n = low() ? 6 : 12;
+                for (let i = 0; i < n; i++) {
+                    const an = (i + H(i, s, 5)) / n * TAU, d = 0.5 + (R - 0.2) * outC(u);
+                    dust(X + Math.cos(an) * d, Yf + 0.15 + 0.3 * u, Z + Math.sin(an) * d, 0.28 + 0.32 * u, DUSTC, 0.8 * (1 - u));
+                }
+            }
+            {
+                const n = low() ? 6 : 12;
+                for (let i = 0; i < n; i++) {
+                    const t = Math.min(g, 24), an = H(i, s, 6) * TAU, v = 0.02 + 0.03 * H(i, s, 7), y = Yf + 0.3 + (0.06 + 0.04 * H(i, s, 8)) * t - 0.0042 * t * t;
+                    if (g > 30 || y < Yf + 0.02)
+                        continue;
+                    chip(X + Math.cos(an) * (0.45 + v * t), y, Z + Math.sin(an) * (0.45 + v * t), 0.08 + 0.07 * H(i, s, 9), t * 0.4 + i * 1.7, i % 3 ? GREY : DIRT);
+                }
+            }
+            const hits = o.hits || [];
+            for (let q = 0; q < hits.length; q++) {
+                const p = hits[q], h = g - 2;
+                if (h < 0 || h > 20)
+                    continue;
+                const Yp = floorY(p[0], p[1]), u = h / 20;
+                if (h < 12)
+                    flat(RINGF, p[0], Yp, p[1], 0.15 + 0.45 * outC(h / 12), DARK[0], DARK[1], DARK[2], 0.7 * (1 - h / 12));
+                for (let i = 0; i < (low() ? 3 : 6); i++) {
+                    const an = H(i, s, q * 7 + 11) * TAU, y = Yp + 0.05 + 0.07 * h - 0.0045 * h * h;
+                    if (y > Yp + 0.01)
+                        chip(p[0] + Math.cos(an) * (0.06 + 0.015 * h), y, p[1] + Math.sin(an) * (0.06 + 0.015 * h), 0.07, h * 0.4 + i, i % 2 ? DIRT : DARK);
+                }
+                dust(p[0], Yp + 0.15 + 0.2 * u, p[1], 0.24 + 0.2 * u, DUSTC, 0.7 * (1 - u));
+            }
+            if (g < 26)
+                haze(X, Yf + 0.4, Z, R * 1.5, DUSTC, 0.3 * (1 - g / 26));
+        }
+    });
     const ADO = {
         body(f, b, f0) {
             clock(b, f0);
@@ -41996,6 +42203,8 @@ function view3dGroundForms(K) {
                         }
                     }
                 } },
+            boulder: Object.assign({ pre(e) { return e.type === 'boulder'; } }, BOULDER),
+            fortwall: Object.assign({ pre(e) { return e.type === 'fortwall'; } }, FORT),
         },
         shots: {
             gravel: { span(m) { return m.age; },
@@ -42389,7 +42598,7 @@ function view3dAttacks(env) {
     const { scene, GM, UPX } = env, TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v, ease = k => k * k * (3 - 2 * k), outC = k => 1 - (1 - k) * (1 - k) * (1 - k);
     const H = (i, s, k) => { const x = Math.sin(i * 12.9898 + s * 78.233 + k * 37.719) * 43758.5453; return x - Math.floor(x); };
     const low = () => !!GM.gfxLow, floorY = (x, y) => GM.liftPx(x, y) / UPX;
-    const CAP = { puff: 140, glint: 90, ice: 64, fire: 160, smoke: 90, solid: 40, flat: 40, bolt: 420, strand: 260, beam: 300, gem: 48, blade: 24, slab: 40, coregem: 40, coremodel: 10, petal: 90, thorn: 48, bgem: 48, bud: 24, stem: 120, stone: 32, grit: 40, chip: 48, tooth: 48 };
+    const CAP = { puff: 140, glint: 90, ice: 64, fire: 160, smoke: 90, solid: 40, flat: 40, bolt: 420, strand: 260, beam: 300, gem: 48, blade: 24, slab: 40, coregem: 40, coremodel: 10, petal: 90, thorn: 48, bgem: 48, bud: 24, stem: 120, stone: 32, grit: 40, chip: 48, tooth: 48, brick: 300, boulder: 8 };
     const VS = 'attribute vec4 aCol; attribute float aSize; uniform float uScale; varying vec4 vCol; varying float vRim; void main() { vCol = aCol; vRim = aSize < 0.0 ? 0.0 : 1.0; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = max(1.0, abs(aSize) * uScale); }';
     const FS_PUFF = 'varying vec4 vCol; varying float vRim; void main() { float d = length(gl_PointCoord - 0.5) * 2.0; float body = 1.0 - smoothstep(mix(0.3, 0.88, vRim), mix(1.0, 0.96, vRim), d); float rim = vRim * smoothstep(0.7, 0.86, d) * body; float a = vCol.a * body; if (a < 0.01) discard; gl_FragColor = vec4(mix(vCol.rgb, vCol.rgb * vec3(0.5, 0.7, 0.9), rim), a); }';
     const FS_GLINT = 'varying vec4 vCol; void main() { vec2 p = abs(gl_PointCoord - 0.5) * 2.0; float s = max(0.0, 1.0 - p.x * 7.0 - p.y * 0.9) + max(0.0, 1.0 - p.y * 7.0 - p.x * 0.9) + (1.0 - smoothstep(0.0, 0.45, length(p))); float a = vCol.a * clamp(s, 0.0, 1.0); if (a < 0.01) discard; gl_FragColor = vec4(vCol.rgb * a, a); }';
