@@ -15,8 +15,8 @@
 // THE AGENT'S, PROVISIONAL (the doc's §5): every number the owner did not give (the poison's turns, the shields' 30 and 10, the goo's 2 turns, the vent's cost read as 1 energy); the trail along
 // the blob's path; "+1 speed" read as a hex more a MOVE this round; the orb's energy to the ally by it, its basic hit's to the Manta Ray; walking onto the orb pops it as a bump does; a wall's health
 // lost to an enemy that cannot walk anywhere and stands beside it; a rooted enemy not pushed either; murk and a wall cut a line through their hexes, not a line that only starts or ends on one;
-// the goo's shields gone with the battle. Card battles only: the real-time fights keep today's Secondaries. The look: hexes lit on the floor in the element's colour (no models yet); the card's
-// picture is today's Secondary's until its own is made.
+// the goo's shields gone with the battle. Card battles only: the real-time fights keep today's Secondaries. The look: hexes lit on the floor in the element's colour, and in the 3D view each its
+// own animation (the owner, 2026-12-11: "The secondary have animations", "Reuse + new": THE LOOK IN 3D below); the card's picture is today's Secondary's until its own is made.
 const TECH_SECOND = {
     on: true,
     half: 0.5,   // where one hurts: half a basic hit (the basic hit as it was last struck, js/cardbattle.js cardBattleSpreadAmt)
@@ -34,7 +34,7 @@ const TECH_SECOND = {
     murk: { turns: 2, r: 1 },
     col: { trail: "#8dff4a", vent: "#ff7a2a", orb: "#ffe733", wall: "#9fe8ff", goo: "#ffcf73", field: "#c98bff", murk: "#3a8fb0", root: "#ff8fc8" },
 };
-const _ts = { zones: [], rooted: new Set(), shielded: new Set() };   // the battle's: each zone { k, hexes, keys, by, left, amt, hit, hp }
+const _ts = { zones: [], rooted: new Set(), shielded: new Set(), fx: [] };   // the battle's: each zone { k, hexes, keys, by, left, amt, hit, hp, fx }; fx: the looks held (THE LOOK IN 3D)
 function techSecondOn() { return !!TECH_SECOND.on; }
 // the move a form plays in a card battle in place of `id` (its own id when it has none)
 function techSecondId(f, id) { const p = f && f.evolved && TECH_SECOND.of[f.evolved]; return TECH_SECOND.on && p && p[0] === id ? p[1] : id; }
@@ -119,23 +119,62 @@ function techSecondFire(f, id, S) {
     case "toxic_thread": {
         const t = S.main; if (!_tsFoe(t)) return false;
         _cbTcStatus(t, "poison", C.thread.poison, f); _tsWord(t, "POISONED", col.trail);
-        if (S.eff.length) _tsZone("trail", S.eff.slice(), f, C.thread.trail);
+        const Z = S.eff.length ? _tsZone("trail", S.eff.slice(), f, C.thread.trail) : null, fly = _tsFly(f, t);
+        _tsFx({ type: "tsthread", by: f, on: t, x: t.x, y: t.y, x0: f.x, y0: f.y, fly, hexes: Z ? Z.hexes.slice() : [], life: fly + 30, maxLife: fly + 30, element: "toxic" }, Z);
         return true; }
-    case "thermal_vent": { const h = _tsHalf(f); _tsZone("vent", [S.tile], f, C.vent.turns, { amt: h.amount, hit: h.hit }); _tsWord({ x: S.tile[0], y: S.tile[1] }, "THERMAL VENT", col.vent); return true; }
-    case "ion_orb": { const h = _tsHalf(f); _tsZone("orb", [S.tile], f, C.orb.turns, { amt: h.amount, hit: h.hit }); _tsWord({ x: S.tile[0], y: S.tile[1] }, "ION ORB", col.orb); return true; }
-    case "glacier_wall": { const hp = new Map(S.hit.map(c => [_tsKey(c), C.wall.hp])); _tsZone("wall", S.hit.slice(), f, C.wall.turns, { hp }); _tsWord({ x: S.tile[0], y: S.tile[1] }, "GLACIER WALL", col.wall); return true; }
+    case "thermal_vent": { const h = _tsHalf(f), Z = _tsZone("vent", [S.tile], f, C.vent.turns, { amt: h.amount, hit: h.hit });
+        _tsFx({ type: "magmavent", by: f, x: S.tile[0], y: S.tile[1], radius: TS_FX.ventR, bite: 0, burstAt: -1e9, element: "fire", _cbHeld: true }, Z);   // (_cbHeld: none of MAGMA VENT's own bites, js/elements.js; burstAt: no burst as it opens, "Only while on it")
+        _tsWord({ x: S.tile[0], y: S.tile[1] }, "THERMAL VENT", col.vent); return true; }
+    case "ion_orb": { const h = _tsHalf(f), Z = _tsZone("orb", [S.tile], f, C.orb.turns, { amt: h.amount, hit: h.hit });
+        _tsFx({ type: "tsorb", by: f, x: S.tile[0], y: S.tile[1], near: C.orb.near, element: "electric" }, Z); _tsWord({ x: S.tile[0], y: S.tile[1] }, "ION ORB", col.orb); return true; }
+    case "glacier_wall": { const hp = new Map(S.hit.map(c => [_tsKey(c), C.wall.hp])), Z = _tsZone("wall", S.hit.slice(), f, C.wall.turns, { hp });
+        _tsFx({ type: "tswall", by: f, x: S.tile[0], y: S.tile[1], hexes: Z.hexes.slice(), keys: Z.hexes.map(_tsKey), hp0: C.wall.hp, element: "ice" }, Z); _tsWord({ x: S.tile[0], y: S.tile[1] }, "GLACIER WALL", col.wall); return true; }
     case "goo_roll": {
-        const h = _tsHalf(f); for (const a of S.mask) if (_tsFoe(a)) _tsHurt(a, f, h.amount, h.hit);
+        const h = _tsHalf(f), cut = S.mask.filter(_tsFoe), x0 = f.x, y0 = f.y; for (const a of cut) _tsHurt(a, f, h.amount, h.hit);
         _csDashEnd(f, S);   // (it ends past them: on the farthest free hex of its line)
+        _tsRoll(f, x0, y0, cut);   // (the Hammer Slug's roll, from where it stood to there: only its look)
         const goo = S.hit.concat(S.eff).filter(c => _tsKey(c) !== _tsAt(f)); if (goo.length) _tsZone("goo", goo, f, C.roll.goo);
         _tsShield(f, C.roll.self); return true; }
-    case "phase_field": _tsZone("field", S.eff.slice(), f, C.field.turns); _tsWord({ x: S.tile[0], y: S.tile[1] }, "PHASE FIELD", col.field); return true;
-    case "murk": _tsZone("murk", S.eff.slice(), f, C.murk.turns); _tsWord({ x: S.tile[0], y: S.tile[1] }, "MURK", col.murk); return true;
-    case "taproot": { const t = S.main; if (!_tsFoe(t)) return false; t._tsRoot = true; _ts.rooted.add(t); _tsWord(t, "ROOTED", col.root); if (typeof _cbLogAdd === "function") _cbLogAdd(_cbLogName(t) + " · ROOTED", "you"); return true; }
+    case "phase_field": { const Z = _tsZone("field", S.eff.slice(), f, C.field.turns); _tsFx({ type: "tsfield", by: f, x: S.tile[0], y: S.tile[1], hexes: Z.hexes.slice(), element: "flux" }, Z);
+        _tsWord({ x: S.tile[0], y: S.tile[1] }, "PHASE FIELD", col.field); return true; }
+    case "murk": { const Z = _tsZone("murk", S.eff.slice(), f, C.murk.turns); _tsFx({ type: "tsmurk", by: f, x: S.tile[0], y: S.tile[1], hexes: Z.hexes.slice(), element: "water" }, Z);
+        _tsWord({ x: S.tile[0], y: S.tile[1] }, "MURK", col.murk); return true; }
+    case "taproot": { const t = S.main; if (!_tsFoe(t)) return false; t._tsRoot = true; _ts.rooted.add(t); _tsFx({ type: "tsroot", by: f, on: t, x: t.x, y: t.y, element: "blossom" }, null, t);
+        _tsWord(t, "ROOTED", col.root); if (typeof _cbLogAdd === "function") _cbLogAdd(_cbLogName(t) + " · ROOTED", "you"); return true; }
     }
     return false;
 }
 function _tsShield(a, n) { if (!a || !(n > 0)) return; a.shielded = true; a.shieldAmount = Math.max(a.shieldAmount || 0, n); a._shieldMax = Math.max(a._shieldMax || 0, a.shieldAmount); _ts.shielded.add(a); _tsWord(a, "SHIELDED", TECH_SECOND.col.goo); }
+
+// ── THE LOOK IN 3D (docs/EFFECTS.md §3c; the owner, 2026-12-11: "The secondary have animations", and of how, "Reuse + new"): each move leaves an effect of the game's own (elementEffects) that
+// its Technician's entry in the 3D view draws: BLADE ROLL the Hammer Slug's roll ("bladeroll": only its look, its blows struck as it is played; the Slug out of sight while it rolls), THERMAL VENT the
+// Thermite Burrower's vent ("magmavent", none of its own bites: _cbHeld; a burst each time it bites an enemy), and six new looks (view3d/attacks_tech.js: tsthread, tsorb, tswall, tsfield, tsroot,
+// tsmurk). A look of a zone is held while the zone lasts (its life out of reach, its age kept) and fades out over TS_FX.fade frames as the zone ends: its turns spent, its hexes gone (an orb popped, a
+// wall's hexes broken), ROOTED over, the battle over. Nothing in them hurts, moves or holds anyone: the rules are the zones'. The hexes lit on the floor stay (techSecondDraw).
+const TS_FX = { hold: 1e5, fade: 24, ventR: 0.5, fly: [8, 20], flyStep: 0.22 };   // (the vent's reach drawn on its one hex; the blob's flight: frames, the fewest and most, and tiles a frame)
+function _tsFly(a, b) { const d = Math.hypot(b.x - a.x, b.y - a.y); return Math.max(TS_FX.fly[0], Math.min(TS_FX.fly[1], Math.round(d / TS_FX.flyStep))); }
+// a look made: held while zone Z (or ROOTED on `on`) lasts; else for its own life
+function _tsFx(e, Z, on) {
+    if (typeof elementEffects === "undefined") return null;
+    e._ts = true; e.currentRadius = 0;
+    if (Z || on) { e.life = e.maxLife = TS_FX.hold; e._tsHeld = true; e._tsZ = Z || null; e._tsOn = on || null; if (Z) Z.fx = e; _ts.fx.push(e); }
+    elementEffects.push(e); return e;
+}
+// the looks whose zone is over fade out (`all`: every one, the battle over)
+function _tsFxSync(all) {
+    if (!_ts.fx.length) return;
+    _ts.fx = _ts.fx.filter(e => {
+        const Z = e._tsZ, t = e._tsOn, over = !!all || !(e.life > TS_FX.fade) || (Z ? !(Z.left > 0) || !Z.hexes.length || _ts.zones.indexOf(Z) < 0 : !t || !t._tsRoot || !!t.dead);
+        if (over) { e._tsHeld = false; e.life = Math.min(e.life, TS_FX.fade); }
+        return !over; });
+}
+// BLADE ROLL's ball, from where the Slug stood (x0, y0) to where it ends, at the roll's own pace (js/evolution.js ROLL_STEP); `cut`: the enemies its blows struck, sliced in the look as it reaches them
+function _tsRoll(f, x0, y0, cut) {
+    const dx = f.x - x0, dy = f.y - y0, L = Math.hypot(dx, dy); if (!(L > 0.05)) return null;
+    const step = typeof ROLL_STEP !== "undefined" ? ROLL_STEP : 0.08, life = Math.ceil(L / step) + 1, f0 = typeof frame !== "undefined" ? frame : 0;
+    f._fxHideUntil = f0 + life;   // (rolled up: its body out of sight while the ball rolls, as in real time; it is at its end already)
+    return _tsFx({ type: "bladeroll", by: f, x0, y0, ux: dx / L, uy: dy / L, len: L, hit: [], x: x0, y: y0, life, maxLife: life, element: "core", _tsRoll: cut.slice() });
+}
 
 // ── ON THE BATTLE'S CLOCK (js/cardshapes.js cardShapeStays): "foes" as the enemies' turn begins (BY SPEED, the round played out), "you" as your round begins, "end" with the battle ──
 function techSecondTurn(at) {
@@ -143,7 +182,7 @@ function techSecondTurn(at) {
     if (at === "end") { techSecondClear(); return; }
     const C = TECH_SECOND, foes = _cb.foes.filter(_tsFoe), mine = typeof _cbSquad === "function" ? _cbSquad().filter(_tsMine) : [];
     if (at === "foes") {
-        for (const Z of _tsOn("vent")) for (const a of foes) if (Z.keys.has(_tsAt(a))) { _tsHurt(a, Z.by, Z.amt, Z.hit); _tsWord(a, "VENT", C.col.vent); }   // (an enemy standing on it: half a basic hit)
+        for (const Z of _tsOn("vent")) for (const a of foes) if (Z.keys.has(_tsAt(a))) { _tsHurt(a, Z.by, Z.amt, Z.hit); _tsWord(a, "VENT", C.col.vent); if (Z.fx) Z.fx.burstAt = Z.fx.maxLife - Z.fx.life; }   // (an enemy standing on it: half a basic hit; its look bursts)
         for (const Z of _tsOn("trail")) for (const a of foes) if (Z.keys.has(_tsAt(a))) { _cbTcStatus(a, "poison", C.thread.poison, Z.by); }
         return;
     }
@@ -154,15 +193,16 @@ function techSecondTurn(at) {
         for (const g of mine) _tsStep(g, cardHex(..._cbSq(g)), true);   // (goo under one of yours as its turn begins: picked up)
         for (const Z of _ts.zones) Z.left--;
         _ts.zones = _ts.zones.filter(Z => Z.left > 0 && Z.hexes.length);
+        _tsFxSync();
     }
 }
 function techSecondClear() {
-    _ts.zones = []; for (const a of _ts.rooted) if (a) a._tsRoot = false; _ts.rooted.clear();
+    _tsFxSync(true); _ts.zones = []; for (const a of _ts.rooted) if (a) a._tsRoot = false; _ts.rooted.clear();
     for (const a of _ts.shielded) if (a && a.shielded) { a.shieldAmount = 0; a.shielded = false; a._shieldMax = 0; } _ts.shielded.clear();   // (the goo's shields: the battle's only)
 }
 // ROOTED (TAPROOT): it holds its hex through its next turn (js/cardbattle.js _cbStatusTick, "act": its turn is over)
 function techSecondRooted(a) { return !!a && !!a._tsRoot; }
-function techSecondUnroot(list) { for (const a of list) if (a && a._tsRoot) { a._tsRoot = false; _ts.rooted.delete(a); } }
+function techSecondUnroot(list) { let n = 0; for (const a of list) if (a && a._tsRoot) { a._tsRoot = false; _ts.rooted.delete(a); n++; } if (n) _tsFxSync(); }
 // ITS PACE (js/cardbattle.js _cbTiles): rooted, none; in a PHASE FIELD, 1; by an ION ORB this round, a hex more
 function techSecondTiles(u, n) {
     if (!u || !(n > 0) || typeof _cb === "undefined" || _cb.phase !== "on") return n;
@@ -191,7 +231,7 @@ function _tsStep(u, c, standing) {
     for (const Z of _ts.zones) {
         if (!(Z.left > 0) || !Z.keys.has(k)) continue;
         if (Z.k === "trail" && foe && !standing) _cbTcStatus(u, "poison", TECH_SECOND.thread.poison, Z.by);
-        else if (Z.k === "orb" && !standing) { Z.left = 0; Z.hexes = []; Z.keys = new Set(); if (foe) { _tsHurt(u, Z.by, Z.amt, Z.hit); _tsWord(u, "ION ORB", TECH_SECOND.col.orb); } else _tsWord(u, "POP", TECH_SECOND.col.orb); }
+        else if (Z.k === "orb" && !standing) { Z.left = 0; Z.hexes = []; Z.keys = new Set(); if (Z.fx) Z.fx._pop = foe ? 2 : 1; if (foe) { _tsHurt(u, Z.by, Z.amt, Z.hit); _tsWord(u, "ION ORB", TECH_SECOND.col.orb); } else _tsWord(u, "POP", TECH_SECOND.col.orb); _tsFxSync(); }   // (_pop: its look bursts, an enemy's fizzle the bigger)
         else if (Z.k === "goo" && mine && u !== Z.by) { _tsShield(u, TECH_SECOND.roll.ally); Z.hexes = Z.hexes.filter(h => _tsKey(h) !== k); Z.keys.delete(k); }
     }
 }
@@ -202,7 +242,7 @@ function techSecondWallBite(a) {
         const h = Z.hexes.find(c => Math.hypot(c[0] - s[0], c[1] - s[1]) <= 1.05); if (!h) continue;
         const k = _tsKey(h), left = (Z.hp.get(k) || 0) - Math.max(1, (a.power || 1) * (a.toxicWeakened > 0 ? (a.toxicWeakenFactor || 0.6) : 1));
         if (left > 0) Z.hp.set(k, left); else { Z.hp.delete(k); Z.hexes = Z.hexes.filter(c => _tsKey(c) !== k); Z.keys.delete(k); if (!Z.hexes.length) Z.left = 0; }
-        _tsWord({ x: h[0], y: h[1] }, left > 0 ? "WALL " + Math.ceil(left) : "WALL BROKEN", TECH_SECOND.col.wall); return true; }
+        _tsWord({ x: h[0], y: h[1] }, left > 0 ? "WALL " + Math.ceil(left) : "WALL BROKEN", TECH_SECOND.col.wall); _tsFxSync(); return true; }
     return false;
 }
 // THE MANTA RAY'S BASIC HIT (js/cardbattle.js cardBattleSpread): on an enemy of the battle, 1 electric energy to it, once a turn

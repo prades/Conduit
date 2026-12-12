@@ -482,7 +482,7 @@ const ICE = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.at
 if (ICE !== null) {
     check('the registry: the ice line\'s entries (the Igloo Skater, the Rimestar), their effects and shots; their bodies the view\'s', () => {
         ok(!ICE.none, 'the page left no result'); ok(!ICE.threw, ICE.threw); same(ICE.errs.join(' | '), '', 'errors'); same(ICE.state, 'ready', 'the view');
-        same(JSON.stringify([ICE.types.igloo, ICE.types.rimestar]), JSON.stringify([['icicle', 'impact', 'icerink'], ['whiteout', 'shot:iceball', 'shot:icicle']]), 'what each draws');
+        same(JSON.stringify([ICE.types.igloo, ICE.types.rimestar]), JSON.stringify([['icicle', 'impact', 'icerink', 'tswall'], ['whiteout', 'shot:iceball', 'shot:icicle']]), 'what each draws');
         same(JSON.stringify(ICE.bodies), '[true,true]', 'their bodies the view\'s');
     });
     check('THE IGLOO SKATER: its hit and its icicles, SKATE CHARGE\'s line (every one of its small hits), ICE RINK: each the view\'s, drawn in 3D; LOW graphics halves them', () => {
@@ -557,7 +557,7 @@ const ELEC = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.a
 if (ELEC !== null) {
     check('the registry: the electric line\'s entries (the Thunderhead, the Electro Skink, the Static Orb, the Hover Shell), their effects and shots; their bodies the view\'s', () => {
         ok(!ELEC.none, 'the page left no result'); ok(!ELEC.threw, ELEC.threw); same(ELEC.errs.join(' | '), '', 'errors'); same(ELEC.state, 'ready', 'the view');
-        same(JSON.stringify([ELEC.types.thunderhead, ELEC.types.electroskink, ELEC.types.staticorb, ELEC.types.hovershell]), JSON.stringify([['chainBolt', 'staticVortex', 'thunderstorm', 'shot:bolt'], ['skinkswirl', 'impact', 'skinkloop', 'circuit'], ['chain', 'impact', 'ring'], ['chain', 'impact', 'hoverdrift']]), 'what each draws');
+        same(JSON.stringify([ELEC.types.thunderhead, ELEC.types.electroskink, ELEC.types.staticorb, ELEC.types.hovershell]), JSON.stringify([['chainBolt', 'staticVortex', 'thunderstorm', 'shot:bolt'], ['skinkswirl', 'impact', 'skinkloop', 'circuit'], ['chain', 'impact', 'ring'], ['chain', 'impact', 'hoverdrift', 'tsorb']]), 'what each draws');
         same(JSON.stringify(ELEC.bodies), '[true,true,true,true]', 'their bodies the view\'s');
     });
     check('THE THUNDERHEAD: its bolt shot, CHAIN LIGHTNING\'s hops, STATIC VORTEX (the approved storm, its model) and THUNDERSTORM: each the view\'s, drawn in 3D; LOW graphics halves them', () => {
@@ -638,7 +638,7 @@ const TOX = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.at
 if (TOX !== null) {
     check('the registry: the toxic line\'s entries (the Blight Spider, the Seeper, the Rotshard), their effects and shots; their bodies the view\'s', () => {
         ok(!TOX.none, 'the page left no result'); ok(!TOX.threw, TOX.threw); same(TOX.errs.join(' | '), '', 'errors'); same(TOX.state, 'ready', 'the view');
-        same(JSON.stringify([TOX.types.blightspider, TOX.types.seeper, TOX.types.rotshard]), JSON.stringify([['smoke', 'impact', 'toxicnet'], ['smoke', 'toxicstomp', 'ring', 'impact'], ['soulsplat', 'decoylob', 'rotdecoy', 'rotshards', 'toxicpuddle', 'shot:soulblob']]), 'what each draws');
+        same(JSON.stringify([TOX.types.blightspider, TOX.types.seeper, TOX.types.rotshard]), JSON.stringify([['smoke', 'impact', 'toxicnet', 'tsthread'], ['smoke', 'toxicstomp', 'ring', 'impact'], ['soulsplat', 'decoylob', 'rotdecoy', 'rotshards', 'toxicpuddle', 'shot:soulblob']]), 'what each draws');
         same(JSON.stringify(TOX.bodies), '[true,true,true]', 'their bodies the view\'s');
     });
     check('THE BLIGHT SPIDER: its hit (its smoke form, its body still the view\'s, see-through), VENOM BITE and CONTAMINATION NETWORK (strands, pods): each the view\'s, drawn in 3D; LOW graphics halves them', () => {
@@ -712,7 +712,7 @@ const FLX = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.at
 if (FLX !== null) {
     check('the registry: the flux line\'s entries (the Voidstar, the Goo Proxy, the Rift Mimic), their effects and shots; their bodies the view\'s', () => {
         ok(!FLX.none, 'the page left no result'); ok(!FLX.threw, FLX.threw); same(FLX.errs.join(' | '), '', 'errors'); same(FLX.state, 'ready', 'the view');
-        same(JSON.stringify([FLX.types.voidstar, FLX.types.gooproxy, FLX.types.mimic]), JSON.stringify([['tendrilslap', 'maelstrom', 'eventhorizon', 'shot:tendril'], ['impact', 'ring', 'gooproxy'], ['mimicshot', 'impact', 'ring', 'riftglitch', 'shardvortex']]), 'what each draws');
+        same(JSON.stringify([FLX.types.voidstar, FLX.types.gooproxy, FLX.types.mimic]), JSON.stringify([['tendrilslap', 'maelstrom', 'eventhorizon', 'shot:tendril'], ['impact', 'ring', 'gooproxy', 'tsfield'], ['mimicshot', 'impact', 'ring', 'riftglitch', 'shardvortex']]), 'what each draws');
         same(JSON.stringify(FLX.bodies), '[true,true,true]', 'their bodies the view\'s');
     });
     check('THE VOIDSTAR: its shot and its slap (the approved tentacles), MAELSTROM (its crystals) and EVENT HORIZON: each the view\'s, drawn in 3D; LOW graphics halves them', () => {
@@ -856,7 +856,7 @@ const BLM = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.at
 if (BLM !== null) {
     check('the registry: the bloom line\'s entries (the Thornwhip, the Sundew, the Stonepetal), their effects and shots; their bodies the view\'s', () => {
         ok(!BLM.none, 'the page left no result'); ok(!BLM.threw, BLM.threw); same(BLM.errs.join(' | '), '', 'errors'); same(BLM.state, 'ready', 'the view');
-        same(JSON.stringify([BLM.types.shrub, BLM.types.sundew, BLM.types.coralcrab]), JSON.stringify([['buds', 'briarburst', 'thicket', 'shot:plain', 'shot:bigseed'], ['impact', 'ring', 'consume'], ['impact', 'ring']]), 'what each draws');
+        same(JSON.stringify([BLM.types.shrub, BLM.types.sundew, BLM.types.coralcrab]), JSON.stringify([['buds', 'briarburst', 'thicket', 'shot:plain', 'shot:bigseed'], ['impact', 'ring', 'consume'], ['impact', 'ring', 'tsroot']]), 'what each draws');
         same(JSON.stringify(BLM.bodies), '[true,true,true]', 'their bodies the view\'s');
     });
     check('THE THORNWHIP: SEED SHOT (its seed, its burst), SEEDFALL (its buds), BRIAR SWEEP and PINK THICKET (its big seed, its thicket): each the view\'s, drawn in 3D; LOW graphics halves them', () => {
@@ -926,7 +926,7 @@ if (WTR !== null) {
     check('their models build in the view (the approved designs, Nos. 949-951) and the registry has their entries: the splash, the jet, the bolt', () => {
         ok(!WTR.none, 'the page left no result'); ok(!WTR.threw, WTR.threw); same(WTR.errs.join(' | '), '', 'errors'); same(WTR.state, 'ready', 'the view');
         same(JSON.stringify(WTR.bodies), '[true,true,true]', 'their bodies the view\'s');
-        same(JSON.stringify([WTR.types.hydrastone, WTR.types.tidestrider, WTR.types.divepod]), JSON.stringify([['wavesplash', 'impact', 'whirlpool', 'tidalwave', 'soakback'], ['impact', 'rainstorm', 'raindance', 'shot:waterbolt', 'shot:barragebolt'], ['waterjet', 'impact', 'pressurejet', 'sonarping', 'bubbleflood']]), 'what each draws (stage 3\'s since stage 3)');
+        same(JSON.stringify([WTR.types.hydrastone, WTR.types.tidestrider, WTR.types.divepod]), JSON.stringify([['wavesplash', 'impact', 'whirlpool', 'tidalwave', 'soakback'], ['impact', 'rainstorm', 'raindance', 'shot:waterbolt', 'shot:barragebolt'], ['waterjet', 'impact', 'pressurejet', 'sonarping', 'bubbleflood', 'tsmurk']]), 'what each draws (stage 3\'s since stage 3)');
         same(JSON.stringify(WTR.bad), '[]', 'an entry failed: ' + WTR.err);
     });
     check('WAVE SPLASH, WATER JET and WATER BOLT: each the view\'s, drawn in 3D (points and strips of light), and drawing writes nothing of the game\'s', () => {

@@ -4727,3 +4727,10 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - The robots: a gap (`FACILITY-CIRCUIT.md` §4, stage RI).
 - Affected: `js/cardbattle.js`, `js/helpers.js`, `js/cards.js`, `js/cardicons.js`, `js/decks.js`; tests `cardbattle`, `cardface`, `cards`, `packs`, `series2`, `classcards`, `playercards`; `CARD-SET-3-VETTING.md` §9, `TEAM-CARDS.md` §7, `OPEN-QUESTIONS.md` §2-set3, `FACILITY-CIRCUIT.md` §4.
 - Status: Implemented and verified (named tests); not played by hand.
+
+## DECISION: The Technicians' Secondaries get 3D animations, reused and new (2026-12-11, branch `claude/friendly-thompson-w581x0`, build `2026-11-17jy`)
+- Context: the owner, 2026-12-11: "The secondary have animations" (the eight new Secondaries of build `2026-11-17jq` showed only lit hexes on the floor).
+- Decision (the owner's, a question box): **"Reuse + new (Recommended)"**: BLADE ROLL plays the Hammer Slug's old roll, THERMAL VENT plays MAGMA VENT's vent; the other six get simple new 3D effects (TOXIC THREAD a goo blob flying, ION ORB a glowing orb, GLACIER WALL an ice wall rising, PHASE FIELD a purple shimmer, TAPROOT roots, MURK a dark cloud), built and shown in pictures.
+- The agent's, provisional (`EFFECTS.md` §3c): every shape, colour, size and timing of the six new looks; a look held while its zone lasts and faded over 24 frames as it ends; MURK built from the flux line's cartoon clouds; the roll's ball moving alone (the Slug already at its end, hidden while it rolls).
+- Affected: `EFFECTS.md` §3c, `TECHNICIAN-SECONDARIES.md` §7, `FACILITY-CIRCUIT.md` §4; `js/techsecond.js`, `js/cardshapes.js`, `js/evolution.js`, `view3d/attacks_tech.js` (new), `view3d/attacks.js`, `view3d/attacks_flux.js`, `tools/view3d.js`; `tests/techsecond.js`, `tests/view3d.js`.
+- Status: Implemented and verified (named tests, pictures in the showcase) in build `2026-11-17jy`; the looks not yet approved by the owner; not seen on an iPad.
