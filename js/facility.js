@@ -519,7 +519,7 @@ function facilityValidate(F) {
         // (an interior of several rooms, the subway's: they share one offset; a door or steps may join them to each other, never to a room outside, and a doorway into any of them does for all)
         const mine = F.interiors.filter(j => j.offset[0] === i.offset[0] && j.offset[1] === i.offset[1]).map(j => j.id);
         if (F.openings.some(o => (o.rooms || []).includes(i.id) && (o.rooms || []).some(r => !mine.includes(r)))) errors.push("interior " + i.id + " has a door onto another room: it is reached through its portal only");
-        if (!F.portals.some(p => mine.includes(p.room))) errors.push("interior " + i.id + " has no portal");
+        if (!F.portals.some(p => mine.includes(p.room)) && !(room.raw && room.raw.stage)) errors.push("interior " + i.id + " has no portal");   // (THE BATTLE STAGE has none: the battle's cut carries everyone there and back, js/battlestage.js)
         if (i.under && !F.byId.has(i.under)) errors.push("interior " + i.id + " is under a room that does not exist");
     }
     for (const r of F.ramps) if (!r.between_levels || r.between_levels[0] === r.between_levels[1]) errors.push("ramp " + r.id + " does not join two different levels");

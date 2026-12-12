@@ -86,6 +86,15 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     check('with no Mage in the squad, nobody is sent', () => same(out.none, 0, 'someone was sent'));
 
     group('3. A FLASK IN A BATTLE: a Mage\'s basic attack card on it');
+    // THE BATTLE STAGE (2026-12-12; js/battlestage.js, docs/BATTLE-STAGE.md): every battle on the hexagon floor is fought on the stage, whose field is clear (the owner: "Clear field only"), so no
+    // flask stands in a battle there: what is checked first. The flask in a battle is the map's rule, kept for a battle laid out on the map (where the stage cannot be used): groups 3 and 4 run with
+    // the stage off. Whether the arena's flasks come onto the stage is open (BATTLE-STAGE.md).
+    check('ON THE STAGE no flask is a battle\'s target: the battle by the arena\'s flask is on the stage, and its flasks are not in it', () => {
+        const r = J(`(function(){ __fresh(); const s = __flask('hazard_x1'), c = hazardCentre(s); __put(c[0] + 4, c[1]); __squad([['electric', 'sniper']]); const ant = __ant(c[0] - 1.2, c[1]); cardBattleChoose(ant);
+            const o = { room: facilityRoomIdAt(player.x, player.y), flasks: cardBattleFlasks().length }; cardBattleReset(); return o; })()`);
+        same(JSON.stringify(r), '{"room":"battle_stage","flasks":0}', 'on the stage, no flask');
+    });
+    run('BATTLE_STAGE.on = false;');
     const inb = J(`(function(){ __fresh(); const s = __flask('hazard_x1'), c = hazardCentre(s); __put(c[0] + 4, c[1]); const fs = __squad([['electric', 'sniper'], ['fire', 'brawler']]); const mage = fs[0], brawler = fs[1];
         const ant = __ant(c[0] - 1.2, c[1]), ant2 = __ant(c[0] - 1.0, c[1] + 1.4); const o = { chose: cardBattleChoose(ant) }; o.round = __yourRound();
         const t = hazardTarget(s), acid = hazardTarget(__flask('hazard_c1'));
@@ -160,6 +169,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(o.room, 'arena', 'the battle\'s room'); same(o.has, true, 'no Sewers flask'); same(o.ok, false, 'the Sewers\' flask a target');
     });
 
+    run('BATTLE_STAGE.on = true;');
     group('5. THE 3D VIEW AND THE ROBOTS (the code and the docs: no 3D in the sandbox; checked in a real browser at the build)');
     check('the view hides a flask that went off (its solid off its tile) and draws its blast in a battle after the 2D over the picture is wiped, where the battle\'s camera has it', () => {
         ok(/function hazardSync\(\)[\s\S]{0,400}GM\.solidOpen\(id\)/.test(rd('view3d/gameview.js')) && /try \{ hazardSync\(\); \} catch/.test(rd('view3d/gameview.js')), 'view3d/gameview.js hazardSync');

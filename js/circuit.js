@@ -181,7 +181,7 @@ function _ciFightSpot(r) {   // the way to its fight spot (its old place in the 
 function circuitChallenge(id, led) {
     const r = _ci.robots.find(q => q.id === id); if (!r || _ci.active || !circuitOn() || r.lead) return false;
     if (!led && Math.hypot(player.x - r.x, player.y - r.y) > CIRCUIT.reach) { _ciSay(r, "COME CLOSER TO CHALLENGE IT"); return false; }
-    if (!led && r.zone && !(typeof battleStageReady === "function" && battleStageReady()) && _ciSettle(r.zone) < CIRCUIT.fightRoom) { const way = _ciFightSpot(r); if (way) { circuitPrompt(null); r.walk = { pts: way, i: 0 }; r.lead = true; _ciSay(r, "NOT IN HERE! FOLLOW ME"); return true; } }   // (NOT IN HERE: it leads the way out, the battle at the end of it: circuitTick)
+    if (!led && r.zone && _ciSettle(r.zone) < CIRCUIT.fightRoom) { const way = _ciFightSpot(r); if (way) { circuitPrompt(null); r.walk = { pts: way, i: 0 }; r.lead = true; _ciSay(r, "NOT IN HERE! FOLLOW ME"); return true; } }   // (NOT IN HERE: it leads the way out, the battle at the end of it: circuitTick)
     circuitPrompt(null); r.walk = null;   /* (it stops strolling for the challenge) */
     const lineup = circuitLineup(r);
     const ux = Math.cos(r.dir), uy = Math.sin(r.dir), px = -uy, py = ux, n = lineup.forms.length, spots = [];

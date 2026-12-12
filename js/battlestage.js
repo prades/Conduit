@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────
-//  THE BATTLE STAGE (docs/BATTLE-STAGE.md; docs/CARD-BATTLES.md §2.90)
+//  THE BATTLE STAGE (docs/BATTLE-STAGE.md; docs/CARD-BATTLES.md §2.94)
 // ─────────────────────────────────────────────────────────
 // The owner, 2026-12-12: "Every single instance of a battle will take place in a predefined space that has elements including the tiles of the floor that the battle started, and some cosmetic
 // items and furniture of the suiting environment"; asked how: "Cut away to it", "One size for all", "Edges only, looks". Then, the same day, asked about a battle that laid out in the Main Hallway

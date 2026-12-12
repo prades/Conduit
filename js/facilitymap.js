@@ -1288,7 +1288,7 @@ const TEST_CHAMBER_MAP = {
 // Drawn here from (0, 0) and carried to a part of the map of its own (offset: 24 tiles east and 100 south of the drawing's origin, below the arena, where no room is; inside the 3D view's
 // world, so its light map does not grow). Its size and place are the agent's, PROVISIONAL.
 const BATTLE_STAGE_MAP = {
-    room: { id: "battle_stage", label: "Battle Stage", level: 0, status: "placed", wall_material: "solid", interior: true,
+    room: { id: "battle_stage", label: "Battle Stage", level: 0, status: "placed", wall_material: "solid", interior: true, stage: true,
             note: "The battle stage (js/battlestage.js): every card battle on the hexagon floor is fought here, cut away to and back. No doorway; nothing in it is saved.",
             polygon: [[0, 0], [320, 0], [320, 300], [0, 300]] },
     interior: { id: "battle_stage", under: "lab_hallway", offset: [480, 2000] },

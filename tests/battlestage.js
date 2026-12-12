@@ -1,4 +1,4 @@
-// THE BATTLE STAGE (js/battlestage.js; docs/BATTLE-STAGE.md; docs/CARD-BATTLES.md §2.90). The owner, 2026-12-12: "Every single instance of a battle will take place in a predefined space"; "Cut
+// THE BATTLE STAGE (js/battlestage.js; docs/BATTLE-STAGE.md; docs/CARD-BATTLES.md §2.94). The owner, 2026-12-12: "Every single instance of a battle will take place in a predefined space"; "Cut
 // away to it"; "One size for all"; "Edges only, looks"; then, of a battle that laid out in the Main Hallway from near the Crystal and ended at once: "I wanted to make little instance rooms or
 // battlefields that are created within a room that use hex tiles and furnishings from the room it happens in"; "Same size everywhere", "Hexagon, 9 across", "Quick flash cut", "Empty for now",
 // "Clear field only".
@@ -11,7 +11,7 @@
 //   THE BUG        (OPEN-QUESTIONS.md, "The capsule", item 6) the new game's spot by the Crystal: a battle there is on the stage and does not end on the next step; out of a battle every area
 //                  of the floor has its hexes to stand on (js/cardbattle.js cardHexStand: they were only the Main Hallway's)
 //   SAVES          a save made on the stage is a save where you stood; a save that names the stage comes back at the floor's start
-//   THE ROBOTS     a Carrier's match is on the stage, the robot behind its forms off the field, no "NOT IN HERE"; a win sends it back where it stood. The Circuit's tutorial: the Fire Carrier's
+//   THE ROBOTS     a Carrier's match is on the stage, the robot behind its forms off the field; a win sends it back where it stood. The Circuit's tutorial: the Fire Carrier's
 //                  match on the stage, its lesson's first step (MOVE onto a lit hex) taken on the field
 const fs = require('fs');
 const vm = require('vm');
@@ -130,15 +130,15 @@ async function boot(search, pre) {
 
     group('THE ROBOTS: a Carrier\'s match on the stage, the robot behind its forms');
     const C = await boot('?hexfloor&tutorial=skip');
-    check('a Carrier challenged where its area is tight (no "NOT IN HERE": the stage has room): its forms pop out on the floor, then the battle on the stage with them; the robot stands behind them off the field; won, it is back where it stood', () => {
-        const r = C.J(`(function(){ const R = circuitRobots()[0], x0 = R.x, y0 = R.y; __at(cardHexStand(R.x - 1.5, R.y + 0.5, 1.5) || [R.x - 1.5, R.y]); const tight = !!R.zone && _ciSettle(R.zone) < CIRCUIT.fightRoom; const lead0 = CIRCUIT.fightRoom; CIRCUIT.fightRoom = 99;
-            const ch = circuitChallenge(R.id); CIRCUIT.fightRoom = lead0; const o = { ch, lead: !!R.lead };
+    check('a Carrier challenged: its forms pop out on the floor, then the battle on the stage with them; the robot stands behind them off the field; won, it is back where it stood', () => {
+        const r = C.J(`(function(){ const R = circuitRobots()[0], x0 = R.x, y0 = R.y; __at(cardHexStand(R.x - 1.5, R.y + 0.5, 1.5) || [R.x - 1.5, R.y]);
+            const ch = circuitChallenge(R.id, true); const o = { ch, lead: !!R.lead };
             for (let i = 0; i < 3000 && !(_ci.active && _ci.active.battle); i++) { frame++; facilityTutorialTick(); cardBattleTick(); } for (let i = 0; i < 30; i++) { frame++; facilityTutorialTick(); cardBattleTick(); }
             const H = cardHexRoom(); o.on = cardBattlePhase(); o.room = facilityRoomIdAt(player.x, player.y); o.forms = R.forms.map(f => facilityRoomIdAt(f.x, f.y)).join(); o.robot = facilityRoomIdAt(R.x, R.y); o.robotOff = !!H && !H.keys.has(cardHexKey(R.x, R.y));
             o.behind = !!_cb.lay && R.forms.every(f => ((R.x - _cb.lay.mx) * _cb.lay.ux + (R.y - _cb.lay.my) * _cb.lay.uy) > ((f.x - _cb.lay.mx) * _cb.lay.ux + (f.y - _cb.lay.my) * _cb.lay.uy));
             R.forms.forEach(f => { f.health = 0; f.dead = true; }); for (let i = 0; i < 10; i++) { frame++; facilityTutorialTick(); cardBattleTick(); }
             o.beaten = R.beaten; o.end = cardBattlePhase(); o.robotBack = Math.hypot(R.x - x0, R.y - y0) < 0.2 || facilityRoomIdAt(R.x, R.y) === 'lab_hallway'; o.robotRoom = facilityRoomIdAt(R.x, R.y); o.youBack = facilityRoomIdAt(player.x, player.y); return o; })()`);
-        same(JSON.stringify([r.ch, r.lead]), '[true,false]', 'challenged where it stands, no lead out'); same(JSON.stringify([r.on, r.room, r.robot, r.robotOff, r.behind]), '["on","battle_stage","battle_stage",true,true]', 'the battle on the stage, the robot there behind its forms, off the field');
+        same(JSON.stringify([r.ch, r.lead]), '[true,false]', 'challenged where it stands'); same(JSON.stringify([r.on, r.room, r.robot, r.robotOff, r.behind]), '["on","battle_stage","battle_stage",true,true]', 'the battle on the stage, the robot there behind its forms, off the field');
         ok(r.forms.split(',').every(x => x === 'battle_stage'), 'its forms on the stage: ' + r.forms); same(JSON.stringify([r.beaten, r.robotRoom, r.youBack]), '[true,"lab_hallway","lab_hallway"]', 'won: the robot and you back on the floor');
     });
     const T = await boot('?hexfloor&engine=3d&battles=cards&instinct');

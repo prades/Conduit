@@ -24400,10 +24400,21 @@ function _cbLayout() {
     }
     if (!mc)
         return;
-    const cx = mc[0], cy = mc[1];
+    let cx = mc[0], cy = mc[1];
     const cellOf = f => typeof formationCell === "function" ? formationCell(f) : null;
-    const place = (ux, uy, gap, sg) => {
+    const place = (ux, uy, gap, sg, sh) => {
         const vx = -uy, vy = ux, want = [], used = new Set(), cols = new Set(), out = [];
+        if (sh) {
+            const c = _cbHexNear(room, mc[0] + ux * sh, mc[1] + uy * sh * CB_HEX_H);
+            if (!c)
+                return { cost: 1e9, ux, uy, out, gap, cx, cy };
+            cx = c[0];
+            cy = c[1];
+        }
+        else {
+            cx = mc[0];
+            cy = mc[1];
+        }
         const up = () => false, grid = squad.filter(cellOf), fwd = squad.filter(up), rest = squad.filter(f => !up(f) && !cellOf(f)), side = i => i === 1 ? 1 : i === 2 ? -1 : i === 3 ? 2 : i === 4 ? -2 : 0;
         const front = Math.max(0, gap - CARD_BATTLE.upFront);
         let back = gap + rest.length;
@@ -24435,20 +24446,24 @@ function _cbLayout() {
             out.push([a, got[0][0], got[0][1]]);
         }
         cost += (1 - (ux * wx + uy * wy) / L) * 2;
-        return { cost, ux, uy, out, gap };
+        return { cost, ux, uy, out, gap, cx, cy, sh: sh || 0 };
     };
     let best = null;
+    const staged = typeof battleStageOn === "function" && battleStageOn() && room === BATTLE_STAGE.room;
     for (const gap of [CARD_BATTLE.lineGap, 1]) {
         if (best && best.cost < 99)
             break;
-        for (const [ux, uy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-            const b = place(ux, uy, gap, 1);
-            if (!best || b.cost < best.cost)
-                best = b;
-        }
+        for (const [ux, uy] of [[1, 0], [-1, 0], [0, 1], [0, -1]])
+            for (const sh of staged ? [0, 1, -1] : [0]) {
+                const b = place(ux, uy, gap, 1, sh);
+                if (!best || b.cost < best.cost)
+                    best = b;
+            }
     }
     if (!best)
         return;
+    cx = best.cx;
+    cy = best.cy;
     let camSg = 0;
     const camF = typeof facilitySolidAt === "function" && typeof _fp !== "undefined" && _fp && _fp.F ? _fp.F : null;
     if (camF) {
@@ -24463,9 +24478,11 @@ function _cbLayout() {
             camSg = a < b ? 1 : -1;
     }
     if (camSg === -1 && squad.some(f => { const c = cellOf(f); return c && c.s; })) {
-        const b = place(best.ux, best.uy, best.gap, -1);
+        const b = place(best.ux, best.uy, best.gap, -1, best.sh);
         if (b.cost < 99 || best.cost >= 99)
             best = b;
+        cx = best.cx;
+        cy = best.cy;
     }
     for (const [a, x, y] of best.out)
         _cb.slots.set(a, { x, y });
@@ -32028,221 +32045,6 @@ function cardShapeTileAt(px, py, V) {
     return bd <= w * 0.75 ? { x: best[0], y: best[1], tile: true } : null;
 }
 ;
-/* js/battlestage.js */
-const BATTLE_STAGE = {
-    on: true,
-    room: "battle_stage",
-    rings: 4,
-    flashOut: 18,
-    flashCol: "#eaf9ff",
-    pieces: 8,
-    gap: 0.7,
-    fieldR: 4.6,
-    big: 3.4,
-    skip: /^(grandstair|cascadewall|river|pool|gate|boss_gate|hazard_|crystal|test_chamber|healbay|mech_bay)/,
-    slots: [38, 90, 142, 218, 270, 322, 62, 118, 242, 298].map(d => d * Math.PI / 180),
-};
-const _bs = { hex: null, back: null, look: null, furn: [], flash: 0, stamp: 0, fights: 0 };
-function _bsF() { return typeof frame !== "undefined" ? frame : 0; }
-function battleStageReady() {
-    if (!BATTLE_STAGE.on || typeof _fp === "undefined" || !_fp || !_fp.F || !_fp.F.byId || !_fp.F.byId.has(BATTLE_STAGE.room) || !_fp.cellsP)
-        return false;
-    if (typeof VIEW3D !== "undefined" && VIEW3D.showing && VIEW3D.view && typeof VIEW3D.view.covers === "function" && !VIEW3D.view.covers(BATTLE_STAGE.room))
-        return false;
-    return true;
-}
-function battleStageOn() { return !!_bs.back; }
-function battleStageIn(x, y) { return typeof facilityRoomIdAt === "function" && facilityRoomIdAt(x, y) === BATTLE_STAGE.room; }
-function _bsOdd(r) { return ((r % 2) + 2) % 2; }
-function _bsCube(q, r) { const x = q - (r - _bsOdd(r)) / 2; return [x, -x - r, r]; }
-function battleStageHexes() {
-    if (typeof _fp === "undefined" || !_fp || !_fp.cellsP || !_fp.F || !_fp.F.byId)
-        return null;
-    if (_bs.hex && _bs.hex.cp === _fp.cellsP)
-        return _bs.hex;
-    const R = _fp.F.byId.get(BATTLE_STAGE.room);
-    if (!R || !R.bb || typeof cardHexQR !== "function")
-        return null;
-    const mx = (R.bb[0] + R.bb[2]) / 2, my = (R.bb[1] + R.bb[3]) / 2, c0 = cardHexQR(mx, my), k0 = _bsCube(c0[0], c0[1]), N = BATTLE_STAGE.rings, cells = [], keys = new Set();
-    for (let dr = -N; dr <= N; dr++)
-        for (let dq = -N - 1; dq <= N + 1; dq++) {
-            const q = c0[0] + dq, r = c0[1] + dr, k = _bsCube(q, r), d = Math.max(Math.abs(k[0] - k0[0]), Math.abs(k[1] - k0[1]), Math.abs(k[2] - k0[2]));
-            if (d > N)
-                continue;
-            const c = cardHexAt(q, r);
-            if (!_fp.cellsP.has(Math.round(c[0]) + "," + Math.round(c[1])))
-                continue;
-            cells.push(c);
-            keys.add(q + "," + r);
-        }
-    _bs.hex = { cp: _fp.cellsP, cells, keys, centre: cardHexAt(c0[0], c0[1]), room: BATTLE_STAGE.room };
-    return _bs.hex;
-}
-function _bsArea(room, x, y) {
-    const r = _fp && _fp.F && _fp.F.byId ? _fp.F.byId.get(room) : null, A = r && r.raw && Array.isArray(r.raw.areas) ? r.raw.areas : null;
-    if (!A || typeof facilityScale !== "function" || typeof facilityPointInPoly !== "function")
-        return null;
-    if (!r._bsAreas)
-        Object.defineProperty(r, "_bsAreas", { value: A.map(a => ({ id: a.id, label: a.label, poly: a.poly.map(q => [q[0] / facilityScale() + 0.5, q[1] / facilityScale() + 0.5]) })), enumerable: false });
-    for (const a of r._bsAreas)
-        if (facilityPointInPoly(x, y, a.poly))
-            return a;
-    return null;
-}
-function battleStageLook(x, y) {
-    const room = typeof facilityRoomIdAt === "function" ? facilityRoomIdAt(x, y) : null, F = _fp && _fp.F, S = typeof FP_ROOM_STYLE !== "undefined" ? FP_ROOM_STYLE : {};
-    const st = (room && S[room]) || (room && room.slice(0, 3) === "sd_" ? S.sewers : room && room.slice(0, 3) === "hx_" ? S[room.slice(3)] || S.lab_hallway : null) || S.lab_hallway || { fa: "#d6e0e3", fb: "#b2c2c8" };
-    const fl = F && F.floors ? F.floors.find(f => f.room === room) : null, kind = fl && (fl.style === "wood" || fl.style === "grate") ? fl.style : "plate", colour = room && room.slice(0, 3) === "sd_" && fl && fl.colour ? fl.colour : null;
-    const ar = room ? _bsArea(room, x, y) : null, label = ar ? ar.label : room && typeof facilityRoomName === "function" ? facilityRoomName(room) : room;
-    return { key: [room, kind, st.fa, st.fb, colour || ""].join("|"), room, area: ar ? ar.id : null, label: label || null, kind, fa: st.fa, fb: st.fb, colour };
-}
-function battleStageFurniture(look) {
-    const H = battleStageHexes(), F = _fp && _fp.F, R = F && F.byId ? F.byId.get(BATTLE_STAGE.room) : null;
-    if (!H || !R || !look || !look.room)
-        return [];
-    if (look.area)
-        _bsArea(look.room, NaN, NaN);
-    const src = F.byId.get(look.room), polys = look.area && src && src._bsAreas ? src._bsAreas.find(a => a.id === look.area) : null;
-    const mid = s => s.shape === "circle" && s.at ? [s.at[0], s.at[1]] : s.bb ? [(s.bb[0] + s.bb[2]) / 2, (s.bb[1] + s.bb[3]) / 2] : null;
-    const size = s => s.shape === "circle" ? [2 * (s.r || 0.5), 2 * (s.r || 0.5)] : s.bb ? [s.bb[2] - s.bb[0], s.bb[3] - s.bb[1]] : [1, 1];
-    const pool = (F.solids || []).filter(s => { if (!s || s.room !== look.room || !s.kind || BATTLE_STAGE.skip.test(s.kind))
-        return false; const m = mid(s), z = size(s); if (!m || Math.max(z[0], z[1]) > BATTLE_STAGE.big)
-        return false; return !polys || facilityPointInPoly(m[0], m[1], polys.poly); });
-    const byKind = new Map();
-    for (const s of pool.slice().sort((a, b) => String(a.id) < String(b.id) ? -1 : 1)) {
-        if (!byKind.has(s.kind))
-            byKind.set(s.kind, []);
-        byKind.get(s.kind).push(s);
-    }
-    const order = [], lists = [...byKind.values()];
-    for (let i = 0; order.length < BATTLE_STAGE.pieces * 2 && lists.some(l => l.length > i); i++)
-        for (const l of lists)
-            if (l[i])
-                order.push(l[i]);
-    const c = H.centre, bx0 = R.bb[0] + 0.1, by0 = R.bb[1] + 0.1, bx1 = R.bb[2] - 0.1, by1 = R.bb[3] - 0.1, out = [];
-    const clearOfField = (x, y, r) => H.cells.every(h => Math.hypot(h[0] - x, h[1] - y) >= r + 0.5 + BATTLE_STAGE.gap - 1e-6);
-    const clearOfOthers = (x, y, r) => out.every(p => Math.hypot(p.x - x, p.y - y) >= p.r + r + 0.2);
-    const slots = BATTLE_STAGE.slots.slice();
-    let slot = 0;
-    for (const s of order) {
-        if (out.length >= BATTLE_STAGE.pieces || slot >= slots.length)
-            break;
-        const z = size(s), r = Math.hypot(z[0], z[1]) / 2;
-        for (let tries = 0; tries < slots.length - slot; tries++) {
-            const a = slots[slot + tries], ux = Math.cos(a), uy = Math.sin(a);
-            let put = null;
-            for (let d = BATTLE_STAGE.fieldR + BATTLE_STAGE.gap + r * 0.6; d <= 9; d += 0.25) {
-                const x = c[0] + ux * d, y = c[1] + uy * d;
-                if (x - r < bx0 || x + r > bx1 || y - r < by0 || y + r > by1)
-                    break;
-                if (clearOfField(x, y, r) && clearOfOthers(x, y, r)) {
-                    put = [x, y];
-                    break;
-                }
-            }
-            if (!put)
-                continue;
-            if (tries) {
-                const t = slots[slot + tries];
-                slots.splice(slot + tries, 1);
-                slots.splice(slot, 0, t);
-            }
-            out.push({ id: s.id, kind: s.kind, x: put[0], y: put[1], face: Math.atan2(c[0] - put[0], c[1] - put[1]), r });
-            slot++;
-            break;
-        }
-    }
-    return out;
-}
-function _bsPut(a, x, y) {
-    if (!a)
-        return;
-    a.x = x;
-    a.y = y;
-    a.targetX = x;
-    a.targetY = y;
-    if ("visualX" in a || (typeof player !== "undefined" && a === player)) {
-        a.visualX = x;
-        a.visualY = y;
-    }
-    a.lastX = x;
-    a.lastY = y;
-    a.fpPath = null;
-    a._fpPath = null;
-    a._fpGoalAt = null;
-    a._fpStuck = 0;
-    if (a.job && a.job.type === "move")
-        a.job = null;
-}
-function battleStageEnter() {
-    if (_bs.back || !battleStageReady() || typeof player === "undefined" || !player || typeof _cb === "undefined")
-        return false;
-    const H = battleStageHexes();
-    if (!H || H.cells.length < 1 + 3 * BATTLE_STAGE.rings * (BATTLE_STAGE.rings + 1))
-        return false;
-    const look = battleStageLook(player.x, player.y), units = new Map();
-    for (const f of (_cb.squad || []))
-        if (f)
-            units.set(f, [f.x, f.y]);
-    for (const a of (_cb.foes || []))
-        if (a)
-            units.set(a, [a.x, a.y]);
-    _bs.back = { x: player.x, y: player.y, dirX: player.dirX, dirY: player.dirY, units, robots: [] };
-    _bs.look = look;
-    _bs.furn = battleStageFurniture(look);
-    _bs.stamp++;
-    _bs.fights++;
-    const c = H.centre, sq = (_cb.squad || []).filter(f => f && !f.dead), fo = (_cb.foes || []).filter(a => a && !a.dead);
-    _bsPut(player, c[0] - 3, c[1]);
-    sq.forEach((f, i) => _bsPut(f, c[0] - 2, c[1] + (i - (sq.length - 1) / 2) * 1.2));
-    fo.forEach((a, i) => _bsPut(a, c[0] + 2 + (i % 2), c[1] + (i - (fo.length - 1) / 2) * 1.2));
-    if (typeof _cbLayout === "function")
-        _cbLayout();
-    if (!_cb.lay) {
-        battleStageLeave(true);
-        return false;
-    }
-    if (typeof _cbSnap === "function")
-        _cbSnap();
-    _bs.flash = 1;
-    return true;
-}
-function battleStageLeave(quiet) {
-    const B = _bs.back;
-    if (!B)
-        return false;
-    _bs.back = null;
-    for (const [a, p] of B.units)
-        if (a && Number.isFinite(p[0]))
-            _bsPut(a, p[0], p[1]);
-    if (typeof player !== "undefined" && player) {
-        _bsPut(player, B.x, B.y);
-        if (Number.isFinite(B.dirX)) {
-            player.dirX = B.dirX;
-            player.dirY = B.dirY;
-        }
-        player._tapRun = null;
-    }
-    if (typeof circuitStageBack === "function")
-        circuitStageBack();
-    if (typeof _cb !== "undefined")
-        _cb.k = 0;
-    if (!quiet)
-        _bs.flash = 1;
-    return true;
-}
-function battleStageSaveAt() { return _bs.back ? [_bs.back.x, _bs.back.y] : null; }
-function battleStageFlash() { return _bs.flash; }
-function battleStageTick() { if (_bs.flash > 0)
-    _bs.flash = Math.max(0, _bs.flash - 1 / BATTLE_STAGE.flashOut); }
-function battleStageView() {
-    if (!_bs.back || !_bs.look)
-        return null;
-    const H = battleStageHexes();
-    return { stamp: _bs.stamp, look: _bs.look, furniture: _bs.furn, centre: H ? H.centre : null, room: BATTLE_STAGE.room };
-}
-function battleStageState() { return { on: !!_bs.back, look: _bs.look, furniture: _bs.furn.slice(), flash: _bs.flash, back: _bs.back ? [_bs.back.x, _bs.back.y] : null, fights: _bs.fights, field: battleStageHexes() ? battleStageHexes().cells.length : 0 }; }
-;
 /* js/cardults.js */
 const CARD_ULTS = {
     quillstone: { kind: "fan", all: () => ULT_QUILLSTORM.count, len: () => ULT_QUILLSTORM.reach },
@@ -33451,6 +33253,223 @@ function techSecondDraw(V) {
         murk: () => t(C.murk.turns) + ": no ranged attack passes through it, yours too. Walking still works.",
     });
 }
+;
+/* js/battlestage.js */
+const BATTLE_STAGE = {
+    on: true,
+    room: "battle_stage",
+    rings: 4,
+    flashOut: 18,
+    flashCol: "#eaf9ff",
+    pieces: 8,
+    gap: 0.7,
+    fieldR: 4.6,
+    big: 3.4,
+    skip: /^(grandstair|cascadewall|river|pool|gate|boss_gate|hazard_|crystal|test_chamber|healbay|mech_bay)/,
+    slots: [38, 90, 142, 218, 270, 322, 62, 118, 242, 298].map(d => d * Math.PI / 180),
+};
+const _bs = { hex: null, back: null, look: null, furn: [], flash: 0, stamp: 0, fights: 0 };
+function _bsF() { return typeof frame !== "undefined" ? frame : 0; }
+function battleStageReady() {
+    if (!BATTLE_STAGE.on || typeof _fp === "undefined" || !_fp || !_fp.F || !_fp.F.byId || !_fp.F.byId.has(BATTLE_STAGE.room) || !_fp.cellsP)
+        return false;
+    if (typeof VIEW3D !== "undefined" && VIEW3D.showing && VIEW3D.view && typeof VIEW3D.view.covers === "function" && !VIEW3D.view.covers(BATTLE_STAGE.room))
+        return false;
+    return true;
+}
+function battleStageOn() { return !!_bs.back; }
+function battleStageIn(x, y) { return typeof facilityRoomIdAt === "function" && facilityRoomIdAt(x, y) === BATTLE_STAGE.room; }
+function _bsOdd(r) { return ((r % 2) + 2) % 2; }
+function _bsCube(q, r) { const x = q - (r - _bsOdd(r)) / 2; return [x, -x - r, r]; }
+function battleStageHexes() {
+    if (typeof _fp === "undefined" || !_fp || !_fp.cellsP || !_fp.F || !_fp.F.byId)
+        return null;
+    if (_bs.hex && _bs.hex.cp === _fp.cellsP)
+        return _bs.hex;
+    const R = _fp.F.byId.get(BATTLE_STAGE.room);
+    if (!R || !R.bb || typeof cardHexQR !== "function")
+        return null;
+    const mx = (R.bb[0] + R.bb[2]) / 2, my = (R.bb[1] + R.bb[3]) / 2, c0 = cardHexQR(mx, my), k0 = _bsCube(c0[0], c0[1]), N = BATTLE_STAGE.rings, cells = [], keys = new Set();
+    for (let dr = -N; dr <= N; dr++)
+        for (let dq = -N - 1; dq <= N + 1; dq++) {
+            const q = c0[0] + dq, r = c0[1] + dr, k = _bsCube(q, r), d = Math.max(Math.abs(k[0] - k0[0]), Math.abs(k[1] - k0[1]), Math.abs(k[2] - k0[2]));
+            if (d > N)
+                continue;
+            const c = cardHexAt(q, r);
+            if (!_fp.cellsP.has(Math.round(c[0]) + "," + Math.round(c[1])))
+                continue;
+            cells.push(c);
+            keys.add(q + "," + r);
+        }
+    _bs.hex = { cp: _fp.cellsP, cells, keys, centre: cardHexAt(c0[0], c0[1]), room: BATTLE_STAGE.room };
+    return _bs.hex;
+}
+function _bsArea(room, x, y) {
+    const r = _fp && _fp.F && _fp.F.byId ? _fp.F.byId.get(room) : null, A = r && r.raw && Array.isArray(r.raw.areas) ? r.raw.areas : null;
+    if (!A || typeof facilityScale !== "function" || typeof facilityPointInPoly !== "function")
+        return null;
+    if (!r._bsAreas)
+        Object.defineProperty(r, "_bsAreas", { value: A.map(a => ({ id: a.id, label: a.label, poly: a.poly.map(q => [q[0] / facilityScale() + 0.5, q[1] / facilityScale() + 0.5]) })), enumerable: false });
+    for (const a of r._bsAreas)
+        if (facilityPointInPoly(x, y, a.poly))
+            return a;
+    return null;
+}
+function battleStageLook(x, y) {
+    const room = typeof facilityRoomIdAt === "function" ? facilityRoomIdAt(x, y) : null, F = _fp && _fp.F, S = typeof FP_ROOM_STYLE !== "undefined" ? FP_ROOM_STYLE : {};
+    const st = (room && S[room]) || (room && room.slice(0, 3) === "sd_" ? S.sewers : room && room.slice(0, 3) === "hx_" ? S[room.slice(3)] || S.lab_hallway : null) || S.lab_hallway || { fa: "#d6e0e3", fb: "#b2c2c8" };
+    const fl = F && F.floors ? F.floors.find(f => f.room === room) : null, kind = fl && (fl.style === "wood" || fl.style === "grate") ? fl.style : "plate", colour = room && room.slice(0, 3) === "sd_" && fl && fl.colour ? fl.colour : null;
+    const ar = room ? _bsArea(room, x, y) : null, label = ar ? ar.label : room && typeof facilityRoomName === "function" ? facilityRoomName(room) : room;
+    return { key: [room, kind, st.fa, st.fb, colour || ""].join("|"), room, area: ar ? ar.id : null, label: label || null, kind, fa: st.fa, fb: st.fb, colour };
+}
+function battleStageFurniture(look) {
+    const H = battleStageHexes(), F = _fp && _fp.F, R = F && F.byId ? F.byId.get(BATTLE_STAGE.room) : null;
+    if (!H || !R || !look || !look.room)
+        return [];
+    if (look.area)
+        _bsArea(look.room, NaN, NaN);
+    const src = F.byId.get(look.room), polys = look.area && src && src._bsAreas ? src._bsAreas.find(a => a.id === look.area) : null;
+    const mid = s => s.shape === "circle" && s.at ? [s.at[0], s.at[1]] : s.bb ? [(s.bb[0] + s.bb[2]) / 2, (s.bb[1] + s.bb[3]) / 2] : null;
+    const size = s => s.shape === "circle" ? [2 * (s.r || 0.5), 2 * (s.r || 0.5)] : s.bb ? [s.bb[2] - s.bb[0], s.bb[3] - s.bb[1]] : [1, 1];
+    const pool = (F.solids || []).filter(s => { if (!s || s.room !== look.room || !s.kind || BATTLE_STAGE.skip.test(s.kind))
+        return false; const m = mid(s), z = size(s); if (!m || Math.max(z[0], z[1]) > BATTLE_STAGE.big)
+        return false; return !polys || facilityPointInPoly(m[0], m[1], polys.poly); });
+    const byKind = new Map();
+    for (const s of pool.slice().sort((a, b) => String(a.id) < String(b.id) ? -1 : 1)) {
+        if (!byKind.has(s.kind))
+            byKind.set(s.kind, []);
+        byKind.get(s.kind).push(s);
+    }
+    const order = [], lists = [...byKind.values()];
+    for (let i = 0; order.length < BATTLE_STAGE.pieces * 2 && lists.some(l => l.length > i); i++)
+        for (const l of lists)
+            if (l[i])
+                order.push(l[i]);
+    const c = H.centre, bx0 = R.bb[0] + 0.1, by0 = R.bb[1] + 0.1, bx1 = R.bb[2] - 0.1, by1 = R.bb[3] - 0.1, out = [];
+    const clearOfField = (x, y, r) => H.cells.every(h => Math.hypot(h[0] - x, h[1] - y) >= r + 0.5 + BATTLE_STAGE.gap - 1e-6);
+    const clearOfOthers = (x, y, r) => out.every(p => Math.hypot(p.x - x, p.y - y) >= p.r + r + 0.2);
+    const slots = BATTLE_STAGE.slots.slice();
+    let slot = 0;
+    for (const s of order) {
+        if (out.length >= BATTLE_STAGE.pieces || slot >= slots.length)
+            break;
+        const z = size(s), r = Math.hypot(z[0], z[1]) / 2;
+        for (let tries = 0; tries < slots.length - slot; tries++) {
+            const a = slots[slot + tries], ux = Math.cos(a), uy = Math.sin(a);
+            let put = null;
+            for (let d = BATTLE_STAGE.fieldR + BATTLE_STAGE.gap + r * 0.6; d <= 9; d += 0.25) {
+                const x = c[0] + ux * d, y = c[1] + uy * d;
+                if (x - r < bx0 || x + r > bx1 || y - r < by0 || y + r > by1)
+                    break;
+                if (clearOfField(x, y, r) && clearOfOthers(x, y, r)) {
+                    put = [x, y];
+                    break;
+                }
+            }
+            if (!put)
+                continue;
+            if (tries) {
+                const t = slots[slot + tries];
+                slots.splice(slot + tries, 1);
+                slots.splice(slot, 0, t);
+            }
+            out.push({ id: s.id, kind: s.kind, x: put[0], y: put[1], face: Math.atan2(c[0] - put[0], c[1] - put[1]), r });
+            slot++;
+            break;
+        }
+    }
+    return out;
+}
+function _bsPut(a, x, y) {
+    if (!a)
+        return;
+    a.x = x;
+    a.y = y;
+    a.targetX = x;
+    a.targetY = y;
+    if ("visualX" in a || (typeof player !== "undefined" && a === player)) {
+        a.visualX = x;
+        a.visualY = y;
+    }
+    a.lastX = x;
+    a.lastY = y;
+    a.fpPath = null;
+    a._fpPath = null;
+    a._fpGoalAt = null;
+    a._fpStuck = 0;
+    if (a.job && a.job.type === "move")
+        a.job = null;
+}
+function battleStageEnter() {
+    if (_bs.back || !battleStageReady() || typeof player === "undefined" || !player || typeof _cb === "undefined")
+        return false;
+    const H = battleStageHexes();
+    if (!H || H.cells.length < 1 + 3 * BATTLE_STAGE.rings * (BATTLE_STAGE.rings + 1))
+        return false;
+    const look = battleStageLook(player.x, player.y), units = new Map();
+    for (const f of (_cb.squad || []))
+        if (f)
+            units.set(f, [f.x, f.y]);
+    for (const a of (_cb.foes || []))
+        if (a)
+            units.set(a, [a.x, a.y]);
+    _bs.back = { x: player.x, y: player.y, dirX: player.dirX, dirY: player.dirY, units, robots: [] };
+    _bs.look = look;
+    _bs.furn = battleStageFurniture(look);
+    _bs.stamp++;
+    _bs.fights++;
+    const c = H.centre, sq = (_cb.squad || []).filter(f => f && !f.dead), fo = (_cb.foes || []).filter(a => a && !a.dead);
+    _bsPut(player, c[0] - 3, c[1]);
+    sq.forEach((f, i) => _bsPut(f, c[0] - 2, c[1] + (i - (sq.length - 1) / 2) * 1.2));
+    fo.forEach((a, i) => _bsPut(a, c[0] + 2 + (i % 2), c[1] + (i - (fo.length - 1) / 2) * 1.2));
+    if (typeof _cbLayout === "function")
+        _cbLayout();
+    if (!_cb.lay) {
+        battleStageLeave(true);
+        return false;
+    }
+    if (typeof _cbSnap === "function")
+        _cbSnap();
+    _bs.flash = 1;
+    return true;
+}
+function battleStageLeave(quiet) {
+    const B = _bs.back;
+    if (!B)
+        return false;
+    _bs.back = null;
+    for (const [a, p] of B.units)
+        if (a && Number.isFinite(p[0]))
+            _bsPut(a, p[0], p[1]);
+    if (typeof player !== "undefined" && player) {
+        _bsPut(player, B.x, B.y);
+        if (Number.isFinite(B.dirX)) {
+            player.dirX = B.dirX;
+            player.dirY = B.dirY;
+        }
+        player._tapRun = null;
+    }
+    if (typeof circuitStageBack === "function")
+        circuitStageBack();
+    if (typeof _cb !== "undefined") {
+        _cb.cx = B.x;
+        _cb.cy = B.y;
+    }
+    if (!quiet)
+        _bs.flash = 1;
+    return true;
+}
+function battleStageSaveAt() { return _bs.back ? [_bs.back.x, _bs.back.y] : null; }
+function battleStageFlash() { return _bs.flash; }
+function battleStageTick() { if (_bs.flash > 0)
+    _bs.flash = Math.max(0, _bs.flash - 1 / BATTLE_STAGE.flashOut); }
+function battleStageView() {
+    if (!_bs.back || !_bs.look)
+        return null;
+    const H = battleStageHexes();
+    return { stamp: _bs.stamp, look: _bs.look, furniture: _bs.furn, centre: H ? H.centre : null, cells: H ? H.cells : null, room: BATTLE_STAGE.room };
+}
+function battleStageState() { return { on: !!_bs.back, look: _bs.look, furniture: _bs.furn.slice(), flash: _bs.flash, back: _bs.back ? [_bs.back.x, _bs.back.y] : null, fights: _bs.fights, field: battleStageHexes() ? battleStageHexes().cells.length : 0 }; }
 ;
 /* js/cubeoptions.js */
 const CUBE_POWER = 3;
@@ -39414,7 +39433,7 @@ const TEST_CHAMBER_MAP = {
     ],
 };
 const BATTLE_STAGE_MAP = {
-    room: { id: "battle_stage", label: "Battle Stage", level: 0, status: "placed", wall_material: "solid", interior: true,
+    room: { id: "battle_stage", label: "Battle Stage", level: 0, status: "placed", wall_material: "solid", interior: true, stage: true,
         note: "The battle stage (js/battlestage.js): every card battle on the hexagon floor is fought here, cut away to and back. No doorway; nothing in it is saved.",
         polygon: [[0, 0], [320, 0], [320, 300], [0, 300]] },
     interior: { id: "battle_stage", under: "lab_hallway", offset: [480, 2000] },
@@ -40623,7 +40642,7 @@ function facilityValidate(F) {
         const mine = F.interiors.filter(j => j.offset[0] === i.offset[0] && j.offset[1] === i.offset[1]).map(j => j.id);
         if (F.openings.some(o => (o.rooms || []).includes(i.id) && (o.rooms || []).some(r => !mine.includes(r))))
             errors.push("interior " + i.id + " has a door onto another room: it is reached through its portal only");
-        if (!F.portals.some(p => mine.includes(p.room)))
+        if (!F.portals.some(p => mine.includes(p.room)) && !(room.raw && room.raw.stage))
             errors.push("interior " + i.id + " has no portal");
         if (i.under && !F.byId.has(i.under))
             errors.push("interior " + i.id + " is under a room that does not exist");
@@ -46844,7 +46863,7 @@ function circuitChallenge(id, led) {
         _ciSay(r, "COME CLOSER TO CHALLENGE IT");
         return false;
     }
-    if (!led && r.zone && !(typeof battleStageReady === "function" && battleStageReady()) && _ciSettle(r.zone) < CIRCUIT.fightRoom) {
+    if (!led && r.zone && _ciSettle(r.zone) < CIRCUIT.fightRoom) {
         const way = _ciFightSpot(r);
         if (way) {
             circuitPrompt(null);
@@ -53011,6 +53030,7 @@ const FP_ROOM_TAG = {
     experiment_lab: "Experiment Lab", lounge: "The Lounge", lab_passage: "Lab Passage", teleport_stair_room: "Stair Room", teleport_room_2: "Teleport Room 2", observation_deck: "Observation Deck", armory: "Armory",
     catwalks: "Catwalks", catwalk_spur: "Catwalk Spur", arena: "Arena", cold_storage: "Cold Storage", cold_tunnel: "Ice Tunnel", cold_annex: "Cold Storage", sewers: "Sewers",
     subway_platform: "Subway Platform", subway_tracks: "Subway Tracks",
+    battle_stage: "Battle Stage",
 };
 const FP_NET_STATES = {
     offline: { label: "OFFLINE", col: "#6a7aa0" },

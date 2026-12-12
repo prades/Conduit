@@ -13,6 +13,7 @@ const FP_ROOM_TAG = {
     experiment_lab: "Experiment Lab", lounge: "The Lounge", lab_passage: "Lab Passage", teleport_stair_room: "Stair Room", teleport_room_2: "Teleport Room 2", observation_deck: "Observation Deck", armory: "Armory",
     catwalks: "Catwalks", catwalk_spur: "Catwalk Spur", arena: "Arena", cold_storage: "Cold Storage", cold_tunnel: "Ice Tunnel", cold_annex: "Cold Storage", sewers: "Sewers",
     subway_platform: "Subway Platform", subway_tracks: "Subway Tracks",   // (the subway off the Sewers, build 2026-11-15c: docs/FACILITY.md; the names provisional)
+    battle_stage: "Battle Stage",   // (THE BATTLE STAGE, js/battlestage.js: its tag is hidden in a battle with the rest of the HUD; the name the agent's, provisional)
 };
 
 const FP_NET_STATES = {

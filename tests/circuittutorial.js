@@ -166,7 +166,7 @@ function toPick(G, rnd) {
     group('BATTLE 2 · THE ICE CARRIER: EGGS, 2 AGAINST 2, ONE EVOLVED MID-FIGHT BY AN ENERGY CARD (the owner: "It spends an energy card")');
     const b2 = G.J(`(function(){ const q = circuitRobots().find(r => r.id === 'carrier_ice'), U = circuitLineup(q); __challenge('carrier_ice');
         const o = { U: [U.forms.join(), U.eggs, U.level, JSON.stringify(U.evolve)].join('|'), on: cardBattleActive(), foes: _cb.foes.map(a => [a.evolved || null, a.level, a.element, a.role, a.circuitEggOf].join()), squad: _cbSquad().filter(u => u && u.isFollower).length, ev: JSON.stringify(_cb.rob && _cb.rob.evolve) };
-        for (let i = 0; i < 3000 && _cb.phase !== 'on'; i++) _simStep(false); o.phase = _cb.phase; o.round = _cb.round; o.r1 = q.forms.map(a => a.evolved || null).join();
+        for (let i = 0; i < 3000 && !(_cb.phase === 'on' && _cb.round >= 1); i++) _simStep(false);   /* (the turns begun: on THE BATTLE STAGE the battle is on at the cut, 2026-12-12) */ o.phase = _cb.phase; o.round = _cb.round; o.r1 = q.forms.map(a => a.evolved || null).join();
         const R = _cb.rob; R.en.hand = ['ice']; o.early = (_cb.round = 1, circuitCardsPlan(), q.forms.map(a => a.evolved || null).join());
         q.forms[0].health = Math.round(q.forms[0].maxHealth / 2); const u0 = R.en.used.length; R.en.hand = ['ice']; _cb.round = 2; circuitCardsPlan();
         o.r2 = q.forms.map(a => a.evolved || null).join(); o.hp = q.forms[0].health / q.forms[0].maxHealth; o.paid = R.en.used.length - u0; o.log = _cb.log.some(L => /ICE CARRIER · ICE ENERGY CARD · .* EVOLVES INTO FROST MAW/.test(L.text));
@@ -181,7 +181,7 @@ function toPick(G, rnd) {
         same(b2.r2, 'maw,', 'round 2: the first egg evolved'); same(b2.paid, 1, 'one card paid (to its used pile)'); ok(Math.abs(b2.hp - 0.5) < 0.05, 'its share of health: ' + b2.hp);
         same(JSON.stringify([b2.log, b2.said, b2.te && b2.te.form, b2.te && b2.te.round]), '[true,true,"maw",2]', 'the log, the Crystal\'s line, the record'); same(b2.r3, 'maw,', 'round 3: no second');
     });
-    const w2 = G.J(`(function(){ const q = circuitRobots().find(r => r.id === 'carrier_ice'); __win(q); const B = [_dlgCur].concat(_dlgQueue).find(l => l && l.key === 'ctut:gift:carrier_ice'); return { beat: circuitTutorialBeat(), ch: B && B.choices.map(c => c.label + '|' + c.sub).join(), who: B && B.name, obj: __ob(), save: JSON.parse(localStorage.getItem('${SAVE}')).ctut.beat }; })()`);
+    const w2 = G.J(`(function(){ const q = circuitRobots().find(r => r.id === 'carrier_ice'); __win(q); __at(_ctStand(q.x + 1.5, q.y)); __tick(3);   /* (THE BATTLE STAGE, 2026-12-12: after it you are back where you stood, in the lab's bay, not landed by the robot it led out: you walk up to it, as a player does) */ const B = [_dlgCur].concat(_dlgQueue).find(l => l && l.key === 'ctut:gift:carrier_ice'); return { beat: circuitTutorialBeat(), ch: B && B.choices.map(c => c.label + '|' + c.sub).join(), who: B && B.name, obj: __ob(), save: JSON.parse(localStorage.getItem('${SAVE}')).ctut.beat }; })()`);
     const storeEgg2 = { [SAVE]: G.store.getItem(SAVE) };
     check('won: on to its egg; the Ice Carrier\'s box with the three classes, each an ice egg at level 8; saved at the beat', () => {
         same(JSON.stringify([w2.beat, w2.save, w2.who]), '["egg2","egg2","ICE CARRIER"]', 'the beat, the save, its speaker');
@@ -254,7 +254,7 @@ function toPick(G, rnd) {
     group('BATTLE 2 PLAYED OUT: ROUND 1 FOUGHT, THE EGG EVOLVES AS ROUND 2 BEGINS');
     const RB = await boot('?hexfloor&engine=3d&battles=cards&instinct');
     toPick(RB, [0.3, 0.5, 0.1, 0.9]);
-    const rb = RB.J(`(function(){ dialogueClear(); _ctGo('egg1'); circuitTutorialEgg('sniper'); __tick(60, true); const q = __challenge('carrier_ice'); for (let i = 0; i < 3000 && _cb.phase !== 'on'; i++) _simStep(false);
+    const rb = RB.J(`(function(){ dialogueClear(); _ctGo('egg1'); circuitTutorialEgg('sniper'); __tick(60, true); const q = __challenge('carrier_ice'); for (let i = 0; i < 3000 && !(_cb.phase === 'on' && _cb.round >= 1); i++) _simStep(false);   /* (the turns begun: THE BATTLE STAGE, 2026-12-12) */
         const o = { beat: circuitTutorialBeat(), round0: _cb.round, foes: _cb.foes.length, squad: _cbSquad().filter(u => u && u.isFollower).length }; let k = 0;
         for (; k < 6000 && _cb.round < 2 && cardBattleActive(); k++) { if (cardBattleTurn() === 'you' && !_cb.playing) { const e = _cb.foes.find(_cbFoeOk); for (const m of _cbSquad()) if (m && m.isFollower) { try { cardBattlePlay(m, 'basic', null, e); } catch (x) {} } if (!cardBattleEndTurn()) { for (const m of _cbSquad()) if (m && m.isFollower) { try { cardBattlePlay(m, 'block'); } catch (x) {} } cardBattleEndTurn(); } } _simStep(false); }
         o.k = k; o.round = _cb.round; o.forms = q.forms.map(a => a.evolved || 'egg').join(); o.log = _cb.log.map(L => L.text).filter(t => /EVOLVES INTO/.test(t)); o.te = circuitTutorialRobotEvolve(); o.hp = q.forms.every(a => a.health > 0 && a.health <= a.maxHealth); return o; })()`);
