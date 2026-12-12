@@ -958,7 +958,7 @@ function fxLater(effect) { _fxLater.push({ ...effect, currentRadius: 0 }); }
 // long area effects are kept.
 const FX_MAX = 80;
 const FX_CLOUD_MAX = 12;
-const FX_LONG = { circuit: 1, meteorrain: 1, flameCrater: 1, hexfire: 1, maelstrom: 1, buds: 1, staticVortex: 1, faultTrace: 1, seedfall: 1, thicket: 1, whirlpool: 1, rainstorm: 1, bubbleflood: 1, sinkhole: 1, boulder: 1, fortwall: 1, tunnel: 1, tunnelnet: 1 };   // (HEXFIRE's circle and STATIC VORTEX are play, not show; FAULTLINE's path is its telegraph: never dropped for the budget; DUSTJAW's SINKHOLE holds what is in it; ADOBE's BOULDER lands by its effect and its FORT's clock runs on its effect: js/groundmoves.js)
+const FX_LONG = { circuit: 1, meteorrain: 1, flameCrater: 1, hexfire: 1, maelstrom: 1, buds: 1, staticVortex: 1, faultTrace: 1, seedfall: 1, thicket: 1, whirlpool: 1, rainstorm: 1, bubbleflood: 1, sinkhole: 1, boulder: 1, fortwall: 1, tunnel: 1, tunnelnet: 1, feelglow: 1 };   // (HEXFIRE's circle and STATIC VORTEX are play, not show; FAULTLINE's path is its telegraph: never dropped for the budget; DUSTJAW's SINKHOLE holds what is in it; ADOBE's BOULDER lands by its effect and its FORT's clock runs on its effect: js/groundmoves.js)
 function fxTidy() {
     if (!elementEffects.length) return;
     const keep = [], clouds = [];
@@ -1591,6 +1591,13 @@ function drawElementEffects() {
             // its time out: it sinks.
             // DUST FEELER's (docs/GROUND-LINE.md §5.6; js/groundmoves.js; the agent's look, provisional). TUNNEL: a mound of dirt with a dark hole at each end, a dashed line of churned earth
             // between them, fading as it closes. TUNNEL NETWORK: the same holes opening and closing in turn round each of your followers while it lasts. A trip: a puff of dust where it comes up.
+            case "feelglow": {   // A BURIED SPOT DUST FEELER FEELS (js/groundmoves.js groundFeelTick): the hex glows softly, a little heap of dirt on it
+                const qx = isoSX(e.x, e.y) + canvas.width / 2, qy = isoSY(e.x, e.y) + canvas.height / 2 + TILE_H * 0.6, k = 0.75 + 0.25 * Math.sin(frame * 0.09), w = TILE_W * 0.5;
+                ctx.save(); ctx.globalAlpha = 0.5 * k; ctx.fillStyle = "#f5a838"; ctx.beginPath(); ctx.ellipse(qx, qy, w, w * 0.5, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.globalAlpha = 0.95 * k; ctx.strokeStyle = "#ffc24d"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(qx, qy, w * 0.8, w * 0.4, 0, 0, Math.PI * 2); ctx.stroke();
+                ctx.globalAlpha = 0.9; ctx.fillStyle = "#b9925e"; ctx.beginPath(); ctx.ellipse(qx, qy - 2, w * 0.28, w * 0.14, 0, Math.PI, 0); ctx.fill(); ctx.restore();
+                break;
+            }
             case "tunnel": case "tunnelnet": case "tunnelpop": {
                 const end = e.type === "tunnelpop" ? 1 : e.rt ? (e.goneAt !== undefined ? Math.max(0, 1 - (frame - e.goneAt) / 24) : 1) : (e.life <= 24 ? Math.max(0, e.life / 24) : 1), sx = (x, y) => isoSX(x, y) + canvas.width / 2, sy = (x, y) => isoSY(x, y) + canvas.height / 2 + TILE_H * 0.6;
                 const hole = (x, y, k) => { const qx = sx(x, y), qy = sy(x, y), w = TILE_W * 0.3 * k; ctx.globalAlpha = alpha * end; ctx.fillStyle = "#b9925e"; ctx.beginPath(); ctx.ellipse(qx, qy, w * 1.35, w * 0.7, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#1e1611"; ctx.beginPath(); ctx.ellipse(qx, qy, w * 0.8, w * 0.4, 0, 0, Math.PI * 2); ctx.fill(); };

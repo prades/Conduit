@@ -857,6 +857,7 @@ function render() {
     if (player.attackCooldown > 0) player.attackCooldown--;
     if (typeof gunTick === "function") gunTick();   // click or hold to fire: js/gunfire.js
     if (typeof techAbilityTick === "function") techAbilityTick();   // the technicians' abilities: throws, launchers, broken sections (js/techabilities.js)
+    if (typeof groundFeelTick === "function") groundFeelTick();   // DUST FEELER feels a buried spot near it (js/groundmoves.js)
     if (typeof serumTick === "function") serumTick();   // the serum's pools heal; the Mutator's laboratory makes serum (js/serum.js)
     if (typeof technoTick === "function") technoTick();   // the Player cards' bolts fade (ARC WARDEN, ARC SLINGER: js/technomancer.js)
     if (typeof targetTick === "function") targetTick();   // the aim meter and the selection: js/targeting.js

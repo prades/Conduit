@@ -1859,7 +1859,7 @@ let _fxLater = [];
 function fxLater(effect) { _fxLater.push({ ...effect, currentRadius: 0 }); }
 const FX_MAX = 80;
 const FX_CLOUD_MAX = 12;
-const FX_LONG = { circuit: 1, meteorrain: 1, flameCrater: 1, hexfire: 1, maelstrom: 1, buds: 1, staticVortex: 1, faultTrace: 1, seedfall: 1, thicket: 1, whirlpool: 1, rainstorm: 1, bubbleflood: 1, sinkhole: 1, boulder: 1, fortwall: 1, tunnel: 1, tunnelnet: 1 };
+const FX_LONG = { circuit: 1, meteorrain: 1, flameCrater: 1, hexfire: 1, maelstrom: 1, buds: 1, staticVortex: 1, faultTrace: 1, seedfall: 1, thicket: 1, whirlpool: 1, rainstorm: 1, bubbleflood: 1, sinkhole: 1, boulder: 1, fortwall: 1, tunnel: 1, tunnelnet: 1, feelglow: 1 };
 function fxTidy() {
     if (!elementEffects.length)
         return;
@@ -2915,6 +2915,28 @@ function drawElementEffects() {
                     ctx.arc(px + Math.cos(an) * Ro, cy + Math.sin(an) * Ro * 0.5 - 10 * k, 6 + 7 * k, 0, Math.PI * 2);
                     ctx.fill();
                 }
+                ctx.restore();
+                break;
+            }
+            case "feelglow": {
+                const qx = isoSX(e.x, e.y) + canvas.width / 2, qy = isoSY(e.x, e.y) + canvas.height / 2 + TILE_H * 0.6, k = 0.75 + 0.25 * Math.sin(frame * 0.09), w = TILE_W * 0.5;
+                ctx.save();
+                ctx.globalAlpha = 0.5 * k;
+                ctx.fillStyle = "#f5a838";
+                ctx.beginPath();
+                ctx.ellipse(qx, qy, w, w * 0.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.globalAlpha = 0.95 * k;
+                ctx.strokeStyle = "#ffc24d";
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.ellipse(qx, qy, w * 0.8, w * 0.4, 0, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.globalAlpha = 0.9;
+                ctx.fillStyle = "#b9925e";
+                ctx.beginPath();
+                ctx.ellipse(qx, qy - 2, w * 0.28, w * 0.14, 0, Math.PI, 0);
+                ctx.fill();
                 ctx.restore();
                 break;
             }
@@ -34462,6 +34484,113 @@ function groundUltRows(a) {
         ["DAMAGE", "×" + C.mult + " its power to each enemy on them, earthquake"],
         ["ROOTED", "each enemy hit, every time, through its next turn (" + (_gmTurnFrames(C.turns) / 60) + " s in real time): it cannot move and nothing pushes or pulls it, but it still attacks"]].concat(cost !== null ? [["ENERGY", cost + " in a card battle"]] : []);
 }
+const GROUND_CACHES = {
+    reach: 6,
+    cards: [1, 2],
+    tap: 1.0,
+    every: 10,
+    spots: [
+        { id: "bur_crystal", room: "lab_hallway", area: "Crystal Chamber", at: [7, 14] },
+        { id: "bur_server", room: "lab_hallway", area: "Server Room", at: [23, 19] },
+        { id: "bur_lounge", room: "lab_hallway", area: "Main Hallway, by the Lounge", at: [24, 29] },
+        { id: "bur_underground", room: "sd_sw_storage", area: "the Underground: Southwest Storage", at: [-232, 293] },
+    ],
+    rnd: null,
+};
+let _gmCaches = { dug: new Set(), felt: null, glow: null };
+function groundCachesReset() { _gmCaches = { dug: new Set(), felt: null, glow: null }; }
+function groundCachesSnapshot() { return Array.from(_gmCaches.dug); }
+function groundCachesApply(a) { _gmCaches.dug = new Set((Array.isArray(a) ? a : []).filter(id => GROUND_CACHES.spots.some(s => s.id === id))); _gmCaches.felt = null; }
+function groundCacheDug(id) { return _gmCaches.dug.has(id); }
+function _gmFeelers() { if (typeof followers === "undefined")
+    return []; return followers.filter(f => f && !f.dead && f.isFollower !== false && f.team !== "red" && _gmForm(f) === "dustfeeler" && (typeof partyIsMember !== "function" || partyIsMember(f))); }
+function _gmCacheOff() { return typeof facilityPlay === "undefined" || !facilityPlay || (typeof cardBattleActive === "function" && cardBattleActive()); }
+function groundFeelTick() {
+    const f0 = typeof frame !== "undefined" ? frame : 0;
+    if (f0 % GROUND_CACHES.every) {
+        _gmFace(_gmCaches.felt);
+        return _gmCaches.felt;
+    }
+    let best = null, bd = Infinity, by = null;
+    if (!_gmCacheOff())
+        for (const f of _gmFeelers())
+            for (const s of GROUND_CACHES.spots) {
+                if (_gmCaches.dug.has(s.id))
+                    continue;
+                const d = Math.hypot(s.at[0] - f.x, s.at[1] - f.y);
+                if (d <= GROUND_CACHES.reach && d < bd) {
+                    bd = d;
+                    best = s;
+                    by = f;
+                }
+            }
+    _gmCaches.felt = best ? { spot: best, by } : null;
+    if (best) {
+        _gmFace(_gmCaches.felt);
+        let g = _gmCaches.glow;
+        if (!g || typeof elementEffects === "undefined" || elementEffects.indexOf(g) < 0)
+            g = _gmCaches.glow = _gmFx({ type: "feelglow", by, x: best.at[0], y: best.at[1], color: GROUND_MOVES.col.dust, radius: 0.5, life: GROUND_CACHES.every * 3, maxLife: GROUND_CACHES.every * 3, element: "ground", id: best.id });
+        if (g) {
+            g.by = by;
+            g.x = best.at[0];
+            g.y = best.at[1];
+            g.id = best.id;
+            g.life = g.maxLife;
+        }
+    }
+    return _gmCaches.felt;
+}
+function _gmFace(F) {
+    const by = F && F.by;
+    if (!by || by.dead)
+        return;
+    const dx = F.spot.at[0] - by.x, dy = F.spot.at[1] - by.y, L = Math.hypot(dx, dy);
+    if (L > 0.3 && Math.abs(by.x - (by.lastX ?? by.x)) + Math.abs(by.y - (by.lastY ?? by.y)) < 0.002) {
+        by.dirX = dx / L;
+        by.dirY = dy / L;
+    }
+}
+function groundCacheTap(wx, wy) {
+    const F = _gmCaches.felt;
+    if (!F || _gmCacheOff())
+        return false;
+    const s = F.spot, f = F.by;
+    if (!f || f.dead || _gmCaches.dug.has(s.id) || Math.hypot(wx - s.at[0], wy - s.at[1]) > GROUND_CACHES.tap)
+        return false;
+    if (Math.hypot(s.at[0] - f.x, s.at[1] - f.y) > GROUND_CACHES.reach)
+        return false;
+    return groundCacheDig(s, f);
+}
+function groundCacheDig(s, f) {
+    const rnd = GROUND_CACHES.rnd || Math.random, pool = (typeof elementsFound === "function" ? elementsFound() : []).filter(el => typeof energyElementOk !== "function" || energyElementOk(el));
+    if (!pool.length || typeof energyAdd !== "function")
+        return false;
+    const el = pool[Math.floor(rnd() * pool.length) % pool.length], [lo, hi] = GROUND_CACHES.cards, n = lo + Math.floor(rnd() * (hi - lo + 1)) % (hi - lo + 1);
+    if (!energyAdd(el, n))
+        return false;
+    const x0 = f.x, y0 = f.y, dx = x0 - s.at[0], dy = y0 - s.at[1], L = Math.hypot(dx, dy) || 1, bx = s.at[0] + dx / L * 0.8, by = s.at[1] + dy / L * 0.8;
+    _gmFx({ type: "tunnelpop", by: f, who: f, x: x0, y: y0, color: GROUND_MOVES.col.dust, radius: 0.5, life: 26, maxLife: 26, element: "ground" });
+    f.x = bx;
+    f.y = by;
+    if ("visualX" in f) {
+        f.visualX = bx;
+        f.visualY = by;
+    }
+    f.dirX = -dx / L;
+    f.dirY = -dy / L;
+    _gmFx({ type: "tunnelpop", by: f, who: f, x: s.at[0], y: s.at[1], color: GROUND_MOVES.col.dust, radius: 0.5, life: 26, maxLife: 26, element: "ground" });
+    _gmCaches.dug.add(s.id);
+    _gmCaches.felt = null;
+    if (_gmCaches.glow) {
+        _gmCaches.glow.life = 0;
+        _gmCaches.glow = null;
+    }
+    const lab = typeof energyLabel === "function" ? energyLabel(el) : el, col = typeof energyColor === "function" ? energyColor(el) : GROUND_MOVES.col.dust;
+    _gmWord({ x: s.at[0], y: s.at[1] }, "DUG UP: +" + n + " " + lab + " ENERGY", col);
+    if (typeof facilitySaveWrite === "function")
+        facilitySaveWrite();
+    return true;
+}
 ;
 /* js/cubeoptions.js */
 const CUBE_POWER = 3;
@@ -42324,6 +42453,7 @@ function facilitySaveCollect() {
         climbs: typeof techClimbsSnapshot === "function" ? techClimbsSnapshot() : [],
         reefTip: typeof techReefTipSeen !== "undefined" && techReefTipSeen ? 1 : 0,
         rubble: typeof techRubbleSnapshot === "function" ? techRubbleSnapshot() : {},
+        caches: typeof groundCachesSnapshot === "function" ? groundCachesSnapshot() : undefined,
         chests: typeof chestsSnapshot === "function" ? chestsSnapshot() : [],
         blight: typeof techBlightSnapshot === "function" ? techBlightSnapshot() : null,
         quests: typeof questSnapshot === "function" ? questSnapshot() : null,
@@ -42438,6 +42568,8 @@ function facilitySaveApply(d) {
             _fp.items.push(_fpPickupItem(p));
     if (typeof techRubbleApply === "function")
         techRubbleApply(d.rubble);
+    if (typeof groundCachesApply === "function")
+        groundCachesApply(d.caches);
     if (typeof chestsApply === "function")
         chestsApply(d.chests);
     const taken = new Set(d.taken || []);
@@ -43680,6 +43812,8 @@ function facilityResetState() {
     }
     if (typeof hazardsReset === "function")
         hazardsReset();
+    if (typeof groundCachesReset === "function")
+        groundCachesReset();
     if (typeof chestsReset === "function")
         chestsReset();
     frame = 0;
@@ -64538,6 +64672,8 @@ const handleInput = (ex, ey) => {
     const _wx = _lw ? _lw.x : _bk[0] + player.visualX, _wy = _lw ? _lw.y : _bk[1] + player.visualY;
     const gx = Math.round(_wx);
     const gy = Math.round(_wy);
+    if (typeof groundCacheTap === "function" && groundCacheTap(_wx, _wy))
+        return;
     if (typeof partyFlyMoveArmed === "function" && partyFlyMoveArmed()) {
         const _mt = getTile(gx, gy);
         if (_mt && !_mt.type.includes("wall") && partyFlyMoveTap(_mt))
@@ -65960,6 +66096,8 @@ function render() {
         gunTick();
     if (typeof techAbilityTick === "function")
         techAbilityTick();
+    if (typeof groundFeelTick === "function")
+        groundFeelTick();
     if (typeof serumTick === "function")
         serumTick();
     if (typeof technoTick === "function")

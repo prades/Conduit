@@ -4,6 +4,15 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-12
 
+### No build of its own · branch `claude/element-chart` (over main's `2026-11-17kd`) · GROUND, DUST FEELER's map ability: buried spots it feels and digs up
+- **The owner's answers** (2026-12-12, two rounds of question boxes, each naming DUST FEELER; `GROUND-LINE.md` §3.5): it feels **buried things** only, **within 6 hexes**, **always on and free**, its **feelers point**; a spot holds **energy cards**, **DUST FEELER digs it** when you tap it, **a few placed** (one each in the **Crystal Chamber, the Server Room, the Lounge along the Main Hallway and the Underground**), **once only**, of a **random element** you have found.
+- **What it is** (`GROUND-LINE.md` §5.7; `js/groundmoves.js`): out of a battle, a DUST FEELER of your squad feels the nearest spot not dug within 6 tiles, turns to face it while it stands, and the hex glows amber; a tap on the glow sends it under and up beside the spot, and 1 or 2 energy cards (the agent's) pop out, the words over it (DUG UP: +2 FIRE ENERGY). A dug spot stays dug; the save keeps them (`caches`); a game saved before has none dug.
+- **The four tiles** are the agent's, open floor near each area's middle (the Lounge's seats fill it, so its spot is in the Main Hallway beside it; the Underground's is in Southwest Storage). **The looks** are the agent's (`design/evolutions/ground/stage3d-buried.jpg`).
+- **Changed in main's files:** `js/game.js` (the feel each frame), `js/input.js` (the tap, before the walk), `js/facilitysave.js` (`caches`), `js/facilityplay.js` (a new start), `js/elements.js` (the 2D glow), `view3d/attacks_ground.js` (the 3D glow).
+- **Tests:** `tests/groundmoves.js` (6 new checks), `tests/view3d.js` (the glow among DUST FEELER's looks).
+- **Verified:** `node tests/groundmoves.js` passes (its 6 new checks among them); the full run (`node tests/run.js`) was going as this was saved, its result in the next commit.
+- **Not verified:** played by a person; on an iPad (a spot 6 tiles off may sit at the screen's edge); a tap near a real-time fight; the Underground's spot not pictured. **Not on main.**
+
 ### No build of its own · branch `claude/element-chart` · GROUND, DUST FEELER's report answered: the tunnel opens at once
 - **The owner's answers** (2026-12-12, by question box with the picture sheet, each naming DUST FEELER; `GROUND-LINE.md` §3.5): **"DUST FEELER: open at once"** (the tunnel no longer waits 2 turns by class: it opens as it is played and recharges 2 turns, as ADOBE's boulder; its tell over the floor says OPENS NOW), **"DUST FEELER: touching is fine"** (the doorway as built), **"DUST FEELER: looks right"**, and next **"DUST FEELER's map ability"** (an interview, then its build).
 - **Changed:** `js/groundmoves.js` (`groundOwnClock` takes the tunnel, `groundClockTell`, the INFO row), `js/cardbattle.js` (the tell read from `groundClockTell`).

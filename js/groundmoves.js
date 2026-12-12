@@ -661,3 +661,73 @@ function groundUltRows(a) {
         ["DAMAGE", "×" + C.mult + " its power to each enemy on them, earthquake"],
         ["ROOTED", "each enemy hit, every time, through its next turn (" + (_gmTurnFrames(C.turns) / 60) + " s in real time): it cannot move and nothing pushes or pulls it, but it still attacks"]].concat(cost !== null ? [["ENERGY", cost + " in a card battle"]] : []);
 }
+
+// ─────────────────────────────────────────────────────────
+//  DUST FEELER'S MAP ABILITY, "FEELS WHAT IS HIDDEN": BURIED SPOTS (docs/GROUND-LINE.md §3.5, §5.7; the owner, 2026-12-12, by question box, each naming DUST FEELER)
+// ─────────────────────────────────────────────────────────
+// "DUST FEELER: buried things" (only: not secret ways, not robots); "DUST FEELER: 6 hexes" (how far it feels: tiles out of a battle, the agent's number, approved); "DUST FEELER: feelers point" (its
+// two feelers swing to point at it: its body turns to face the spot, its feelers being angled forward; and the hex glows softly); "DUST FEELER: always on, free" (in your squad, out of a battle,
+// nothing tapped or spent); "DUST FEELER: energy cards" (one or two, the agent's); "DUST FEELER digs it" (you tap the glowing hex; DUST FEELER burrows over, digs, the find pops out);
+// "DUST FEELER: a few, placed" (one in each area the owner picked: the Crystal Chamber, the Server Room, the Lounge along the Main Hallway, the Underground; the exact tiles the agent's, chosen
+// as open floor near each area's middle, to show the owner); "DUST FEELER: once only" (a save keeps the ones dug: `caches`, js/facilitysave.js); "DUST FEELER: random element" (of the found
+// elements whose energy cards can be held: js/energy.js energyElementOk; GROUND has none yet).
+const GROUND_CACHES = {
+    reach: 6,               // tiles DUST FEELER feels a buried spot from (the owner's "6 hexes")
+    cards: [1, 2],          // energy cards in one, fewest and most (the agent's)
+    tap: 1.0,               // tiles from a spot's middle a tap still finds it (the agent's)
+    every: 10,              // frames between feels (the agent's: cheap)
+    spots: [                // (the agent's tiles, provisional: open floor, nothing standing on it or touching it, nearest each area's middle)
+        { id: "bur_crystal", room: "lab_hallway", area: "Crystal Chamber", at: [7, 14] },
+        { id: "bur_server", room: "lab_hallway", area: "Server Room", at: [23, 19] },
+        { id: "bur_lounge", room: "lab_hallway", area: "Main Hallway, by the Lounge", at: [24, 29] },
+        { id: "bur_underground", room: "sd_sw_storage", area: "the Underground: Southwest Storage", at: [-232, 293] },
+    ],
+    rnd: null,              // (the tests' dice: a function giving [0, 1), else Math.random)
+};
+let _gmCaches = { dug: new Set(), felt: null, glow: null };
+function groundCachesReset() { _gmCaches = { dug: new Set(), felt: null, glow: null }; }
+function groundCachesSnapshot() { return Array.from(_gmCaches.dug); }
+function groundCachesApply(a) { _gmCaches.dug = new Set((Array.isArray(a) ? a : []).filter(id => GROUND_CACHES.spots.some(s => s.id === id))); _gmCaches.felt = null; }   // (an id no spot has: dropped)
+function groundCacheDug(id) { return _gmCaches.dug.has(id); }
+// one of your squad's DUST FEELERs, standing, in the squad (js/party.js partyIsMember)
+function _gmFeelers() { if (typeof followers === "undefined") return []; return followers.filter(f => f && !f.dead && f.isFollower !== false && f.team !== "red" && _gmForm(f) === "dustfeeler" && (typeof partyIsMember !== "function" || partyIsMember(f))); }
+function _gmCacheOff() { return typeof facilityPlay === "undefined" || !facilityPlay || (typeof cardBattleActive === "function" && cardBattleActive()); }
+// the spot a DUST FEELER feels now (the nearest not dug within reach of one), or null; each feel turns that DUST FEELER to face it and keeps its glow lit
+function groundFeelTick() {
+    const f0 = typeof frame !== "undefined" ? frame : 0; if (f0 % GROUND_CACHES.every) { _gmFace(_gmCaches.felt); return _gmCaches.felt; }
+    let best = null, bd = Infinity, by = null;
+    if (!_gmCacheOff()) for (const f of _gmFeelers()) for (const s of GROUND_CACHES.spots) { if (_gmCaches.dug.has(s.id)) continue; const d = Math.hypot(s.at[0] - f.x, s.at[1] - f.y); if (d <= GROUND_CACHES.reach && d < bd) { bd = d; best = s; by = f; } }
+    _gmCaches.felt = best ? { spot: best, by } : null;
+    if (best) {
+        _gmFace(_gmCaches.felt);
+        let g = _gmCaches.glow; if (!g || typeof elementEffects === "undefined" || elementEffects.indexOf(g) < 0) g = _gmCaches.glow = _gmFx({ type: "feelglow", by, x: best.at[0], y: best.at[1], color: GROUND_MOVES.col.dust, radius: 0.5, life: GROUND_CACHES.every * 3, maxLife: GROUND_CACHES.every * 3, element: "ground", id: best.id });
+        if (g) { g.by = by; g.x = best.at[0]; g.y = best.at[1]; g.id = best.id; g.life = g.maxLife; }
+    }
+    return _gmCaches.felt;
+}
+// its feelers point: they lean forward, so it faces the spot while it stands (a step of its own turns it to its walk: js/npc.js; standing, it turns back to the spot)
+function _gmFace(F) { const by = F && F.by; if (!by || by.dead) return; const dx = F.spot.at[0] - by.x, dy = F.spot.at[1] - by.y, L = Math.hypot(dx, dy);
+    if (L > 0.3 && Math.abs(by.x - (by.lastX ?? by.x)) + Math.abs(by.y - (by.lastY ?? by.y)) < 0.002) { by.dirX = dx / L; by.dirY = dy / L; } }
+// A TAP (js/input.js handleInput, the floor under the finger): on the glowing spot, DUST FEELER burrows over and digs it up. Returns true when the tap was its.
+function groundCacheTap(wx, wy) {
+    const F = _gmCaches.felt; if (!F || _gmCacheOff()) return false;
+    const s = F.spot, f = F.by; if (!f || f.dead || _gmCaches.dug.has(s.id) || Math.hypot(wx - s.at[0], wy - s.at[1]) > GROUND_CACHES.tap) return false;
+    if (Math.hypot(s.at[0] - f.x, s.at[1] - f.y) > GROUND_CACHES.reach) return false;
+    return groundCacheDig(s, f);
+}
+// DUST FEELER digs it: down where it stands, up beside the spot (a puff at each), and the energy cards pop out of the spot (the words over it); the spot is dug for good
+function groundCacheDig(s, f) {
+    const rnd = GROUND_CACHES.rnd || Math.random, pool = (typeof elementsFound === "function" ? elementsFound() : []).filter(el => typeof energyElementOk !== "function" || energyElementOk(el));
+    if (!pool.length || typeof energyAdd !== "function") return false;
+    const el = pool[Math.floor(rnd() * pool.length) % pool.length], [lo, hi] = GROUND_CACHES.cards, n = lo + Math.floor(rnd() * (hi - lo + 1)) % (hi - lo + 1);
+    if (!energyAdd(el, n)) return false;
+    const x0 = f.x, y0 = f.y, dx = x0 - s.at[0], dy = y0 - s.at[1], L = Math.hypot(dx, dy) || 1, bx = s.at[0] + dx / L * 0.8, by = s.at[1] + dy / L * 0.8;
+    _gmFx({ type: "tunnelpop", by: f, who: f, x: x0, y: y0, color: GROUND_MOVES.col.dust, radius: 0.5, life: 26, maxLife: 26, element: "ground" });   // (down where it stood)
+    f.x = bx; f.y = by; if ("visualX" in f) { f.visualX = bx; f.visualY = by; } f.dirX = -dx / L; f.dirY = -dy / L;
+    _gmFx({ type: "tunnelpop", by: f, who: f, x: s.at[0], y: s.at[1], color: GROUND_MOVES.col.dust, radius: 0.5, life: 26, maxLife: 26, element: "ground" });   // (the spot broken open)
+    _gmCaches.dug.add(s.id); _gmCaches.felt = null; if (_gmCaches.glow) { _gmCaches.glow.life = 0; _gmCaches.glow = null; }
+    const lab = typeof energyLabel === "function" ? energyLabel(el) : el, col = typeof energyColor === "function" ? energyColor(el) : GROUND_MOVES.col.dust;
+    _gmWord({ x: s.at[0], y: s.at[1] }, "DUG UP: +" + n + " " + lab + " ENERGY", col);
+    if (typeof facilitySaveWrite === "function") facilitySaveWrite();   // (once only: kept at once)
+    return true;
+}
