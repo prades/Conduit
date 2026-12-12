@@ -33,9 +33,9 @@ const ELEMENTS = [
     { id:"water",    label:"WATER",    color:"#2f8cff", unfound: true },
     // GROUND, the ninth (docs/GROUND-LINE.md; the owner, 2026-12-11: "Start building"; stage 1: on the element chart since build 2026-11-17jn, js/elements.js; its status is the game's SLOWED).
     // `unfound`, as WATER: nothing makes it: no recruit, egg, creature or pack card is GROUND; its three forms (stage 2) are made only in the test chamber. Its colour, a dusty tan, is the agent's, PROVISIONAL.
-    // `nocard`: its cards are not made yet (stage 4: its energy card, ward and card texture), so no GROUND energy card can be held, decked, dealt, priced or saved (js/energy.js energyElementOk), as WATER's could
-    // not before its own stage 4. The flag goes when the cards come.
-    { id:"ground",   label:"GROUND",   color:"#b9925e", unfound: true, nocard: true },
+    // Its cards since its stage 4 (docs/GROUND-LINE.md §5.8, 2026-12-12): a GROUND energy card can be held, decked and saved, as WATER's; none is dealt (a pack's pool is elementsFound) and its ward
+    // is not dealt or sold (js/cards.js equipWardReady) while it is `unfound`. (`nocard`, which kept its cards out from stage 1 to stage 4, is gone from it: js/energy.js still reads the flag.)
+    { id:"ground",   label:"GROUND",   color:"#b9925e", unfound: true },
     // NO ELEMENT (docs/ENERGY-CARDS.md; build 2026-11-09s): an unevolved follower without an energy card in its slot (js/energy.js ENERGY_NONE). `none`: it is no element at all: never found, never dealt as a card,
     // never a creature's; its egg is the clear, unlit crystal (js/hdsprites.js); its hits are plain, ×1 against everything (js/damage.js); its name is its role alone (js/levels.js unitTypeLabel).
     // NEUTRAL since the owner's answers of 2026-12-07 (docs/INSTINCT-BATTLES.md §9.31: "Yes, and call them NEUTRAL"): its word is NEUTRAL, and it has an energy card of its own, NEUTRAL ENERGY

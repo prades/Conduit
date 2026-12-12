@@ -151,7 +151,7 @@ EQUIP_PACK1.forEach(([id, name, element, rarity, fx]) => { EQUIP_CARDS[id] = Obj
 // element, class or form (a fire ward is for an ice follower as much as a fire one); `match` is the element it resists. The ELEMENT'S PART of a hit of that element on its wearer is ×DMG_RESIST
 // (js/damage.js dmgApply, the game's own resistance, ×0.7), on top of the wheel (an ice follower hit by fire: ×1.75 × 0.7 ≈ ×1.2), in a card battle and in real time alike; its word is the
 // game's (FIRE RESIST). Two wards of different elements on one follower each count; one card cannot be worn twice. Dealt by Pack 1 with its element cards, at Refined; an element nothing in the
-// game is yet (WATER: `unfound`, js/config.js ELEMENTS) has its ward dealt and sold only once something is of it (equipWardReady), and BLOOM's, as BLOOM's cards are (equipBloomReady). THE AGENT'S,
+// game is yet (WATER and GROUND: `unfound`, js/config.js ELEMENTS) has its ward dealt and sold only once something is of it (equipWardReady), and BLOOM's, as BLOOM's cards are (equipBloomReady). THE AGENT'S,
 // PROVISIONAL: the names, the rarity, the symbol.
 const EQUIP_WARDS = [
     ["ward_fire",     "HEAT SHIELD",     "fire"],
@@ -162,6 +162,7 @@ const EQUIP_WARDS = [
     ["ward_toxic",    "FILTER MASK",     "toxic"],
     ["ward_blossom",  "WEED BARRIER",    "blossom"],
     ["ward_water",    "SEALANT COAT",    "water"],
+    ["ward_ground",   "RUBBLE GUARD",    "ground"],   // (GROUND, its stage 4, docs/GROUND-LINE.md §5.8: the owner, 2026-12-12, "GROUND: yes, a ward"; its name the agent's, PROVISIONAL)
 ];
 const EQUIP_WARD = { rarity: "refined" };
 function _equipWardCut() { return 1 - (typeof DMG_RESIST === "number" ? DMG_RESIST : 0.7); }   // (the share a ward takes off: js/damage.js is read after this file, so it is asked when the words are)

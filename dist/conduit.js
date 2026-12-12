@@ -11,7 +11,7 @@ const ELEMENTS = [
     { id: "toxic", label: "TOXIC", color: "#66ff66" },
     { id: "blossom", label: "BLOOM", color: "#ff7ab8", converted: true },
     { id: "water", label: "WATER", color: "#2f8cff", unfound: true },
-    { id: "ground", label: "GROUND", color: "#b9925e", unfound: true, nocard: true },
+    { id: "ground", label: "GROUND", color: "#b9925e", unfound: true },
     { id: "none", label: "NEUTRAL", color: "#b4bcc8", none: true }
 ];
 function elementsFound() { return ELEMENTS.filter(e => !e.converted && !e.unfound && !e.none).map(e => e.id); }
@@ -349,6 +349,7 @@ const IMG_MAP = {
     "img/cards/energy_electric.png": "img/cards/energy_electric.webp?v=4687ab45",
     "img/cards/energy_fire.png": "img/cards/energy_fire.webp?v=22f37023",
     "img/cards/energy_flux.png": "img/cards/energy_flux.webp?v=f5e13a09",
+    "img/cards/energy_ground.png": "img/cards/energy_ground.webp?v=f97f522c",
     "img/cards/energy_ice.png": "img/cards/energy_ice.webp?v=ead7066f",
     "img/cards/energy_none.png": "img/cards/energy_none.webp?v=753b9ca2",
     "img/cards/energy_toxic.png": "img/cards/energy_toxic.webp?v=a57c7836",
@@ -12493,7 +12494,7 @@ const CARD_ICON_BORROW = { crushing_tide: "type:crushing", seep: "venom_gland", 
     backlash: "counter",
     raw_power: "impact_studs", honed_edge: "type:slashing", affinity: "attuned_core", amped: "overclock_chip", handoff: "tag_team", on_a_roll: "berserk", dead_mans_switch: "seared_charge",
     overclock: "speed_trial", blast_shield: "bulwark", for_the_fallen: "last_stand", spiked_plating: "thorn_band",
-    ward_fire: "cover", ward_electric: "cover", ward_ice: "cover", ward_flux: "cover", ward_core: "cover", ward_toxic: "cover", ward_blossom: "cover", ward_water: "cover",
+    ward_fire: "cover", ward_electric: "cover", ward_ice: "cover", ward_flux: "cover", ward_core: "cover", ward_toxic: "cover", ward_blossom: "cover", ward_water: "cover", ward_ground: "cover",
     res_ember_forge: "hearth_sigil", res_static_field: "voltaic_sigil", res_frosted_ground: "glacial_sigil", res_warp_field: "warp_sigil", res_miasma: "miasma_sigil", res_greenhouse: "petal_sigil", res_riptide_current: "keystone_sigil" };
 for (const id in CARD_ICON_BORROW) {
     const from = CARD_ICON_BORROW[id];
@@ -12713,6 +12714,7 @@ const EQUIP_WARDS = [
     ["ward_toxic", "FILTER MASK", "toxic"],
     ["ward_blossom", "WEED BARRIER", "blossom"],
     ["ward_water", "SEALANT COAT", "water"],
+    ["ward_ground", "RUBBLE GUARD", "ground"],
 ];
 const EQUIP_WARD = { rarity: "refined" };
 function _equipWardCut() { return 1 - (typeof DMG_RESIST === "number" ? DMG_RESIST : 0.7); }
@@ -14788,6 +14790,7 @@ const ENERGY_GLYPHS = {
     flux: '<path d="M12.2 11.4a1.3 1.3 0 1 1-1.6 1.5M10.6 12.9a3.6 3.6 0 1 1 5.1 1.9M15.7 14.8a6.2 6.2 0 1 1-1.9-9.6M13.8 5.2a8.8 8.8 0 0 1 6.3 9.9" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>',
     blossom: '<circle cx="12" cy="6.3" r="3.6"/><circle cx="17.4" cy="10.2" r="3.6"/><circle cx="15.3" cy="16.6" r="3.6"/><circle cx="8.7" cy="16.6" r="3.6"/><circle cx="6.6" cy="10.2" r="3.6"/><circle cx="12" cy="12" r="2.7" fill="rgba(0,0,0,0.35)"/>',
     water: '<path d="M2.4 12.6Q5.4 4.4 12.4 4.2Q17.6 4.2 19.4 8.2Q15.8 6.8 13.6 9Q11.6 11.4 14.4 13.4Q8.6 14.6 2.4 12.6z"/><path d="M2 17.2q2.5-2.2 5 0t5 0 5 0 5 0M2 21.4q2.5-2.2 5 0t5 0 5 0 5 0" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>',
+    ground: '<path d="M2.6 19.8C2.4 14.6 5 10.4 9 8.6c2.6-1.2 5.6-1.3 8.2.1 3.4 1.8 4.9 5.6 4.4 11.1z"/><path d="M12.4 8.4l1.1 3.4-2 2.4 1.7 2.8-1 2.8M11.5 14.2l-3.8 1.9M13.2 17l3.9-1.6 1.6 1.8" fill="none" stroke="rgba(0,0,0,0.45)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 22h20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>',
     none: '<path d="M4 8 8 4.6h8L20 8l-4 3.4H8z"/><path d="M4 8v7.6L8 19.4h8l4-3.8V8l-4 3.4H8z" opacity="0.55"/><path d="M8 11.4v8M16 11.4v8" fill="none" stroke="currentColor" stroke-width="1.2"/>',
     energy: '<path d="M12 1.8 18.8 9 12 22.2 5.2 9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13 6.6 9.6 12.4h2.6l-1 4.6 3.4-6h-2.6z"/>',
     lock: '<path d="M7.5 11V8.2a4.5 4.5 0 0 1 9 0V11" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="5.5" y="11" width="13" height="10" rx="2"/>',
@@ -15294,7 +15297,7 @@ const CARD_ART = {
     speciesHalf: { spinelegged: "cuAll" },
     speciesInElement: { elemental: true },
 };
-const CARD_ART_ELEMENTS = ["fire", "electric", "ice", "flux", "core", "toxic", "blossom", "water"];
+const CARD_ART_ELEMENTS = ["fire", "electric", "ice", "flux", "core", "toxic", "blossom", "water", "ground"];
 const CARD_ART_CLASSES = ["brawler", "mage", "technician"];
 const CARD_ART_SPECIES = ["spinelegged", "mollusk", "elemental", "drone", "jelly"];
 let _caSeed = 1;
@@ -15390,6 +15393,29 @@ const _CA_TEX = {
             drops.push('<path d="M' + x + " " + _caR(y - s * 1.6) + "Q" + _caR(x + s) + " " + y + " " + x + " " + _caR(y + s * .8) + "Q" + _caR(x - s) + " " + y + " " + x + " " + _caR(y - s * 1.6) + 'Z"/>');
         }
         return '<g fill="none" stroke="#2f8cff" stroke-width="1.6" stroke-linecap="round">' + rows.join("") + '</g><g fill="#2f8cff" fill-opacity=".08" stroke="#2f8cff" stroke-opacity=".3" stroke-width="1">' + drops.join("") + "</g>";
+    },
+    ground() {
+        _caSeed = 67;
+        const S = 46, nx = 9, ny = 11, P = [];
+        for (let j = 0; j < ny; j++) {
+            P.push([]);
+            for (let i = 0; i < nx; i++)
+                P[j].push([i * S - 30 + (j % 2) * S / 2 + (_caRnd() - .5) * S * .55, j * S - 26 + (_caRnd() - .5) * S * .5]);
+        }
+        const crack = (a, b) => { const mx = (a[0] + b[0]) / 2 + (_caRnd() - .5) * 12, my = (a[1] + b[1]) / 2 + (_caRnd() - .5) * 12; return "M" + _caR(a[0]) + " " + _caR(a[1]) + "L" + _caR(mx) + " " + _caR(my) + "L" + _caR(b[0]) + " " + _caR(b[1]); };
+        const bold = [], thin = [];
+        for (let j = 0; j < ny; j++)
+            for (let i = 0; i < nx; i++) {
+                const p = P[j][i], nb = [i + 1 < nx ? P[j][i + 1] : null, j + 1 < ny ? P[j + 1][i] : null, j + 1 < ny ? P[j + 1][i + (j % 2 ? 1 : -1)] : null];
+                nb.forEach((q, k) => { if (!q)
+                    return; const r = _caRnd(); if (k === 2 && r < .55)
+                    return; (r < .72 ? bold : thin).push(crack(p, q)); });
+            }
+        const crumbs = [];
+        for (let i = 0; i < 14; i++)
+            crumbs.push('<circle cx="' + _caR(10 + _caRnd() * 280) + '" cy="' + _caR(14 + _caRnd() * 392) + '" r="' + _caR(1.2 + _caRnd() * 2.2) + '"/>');
+        return '<g fill="none" stroke="#b9925e" stroke-linecap="round" stroke-linejoin="round"><path d="' + bold.join("") + '" stroke-opacity=".3" stroke-width="2"/><path d="' + thin.join("") + '" stroke-opacity=".14" stroke-width="1.1"/></g>'
+            + '<g fill="#b9925e" fill-opacity=".28">' + crumbs.join("") + "</g>";
     },
     core() {
         const hx = "28,12.1 21,24.2 7,24.2 0,12.1 7,0 21,0";
@@ -15846,6 +15872,19 @@ const CARD_ART_EMBLEMS = {
     electric: { col: "#ffee33", d() { return _caPoly([[13.5, 1.5], [22.5, 1.5], [17, 12.5], [24.5, 12.5], [10.5, 30.5], [14.5, 17.5], [7.5, 17.5]], true); } },
     blossom: { col: "#ff7ab8", d() { return _caPoly([[12.5, 30], [12.5, 10], [16, 3], [19.5, 10], [19.5, 30]], true) + _caPoly([[5, 30], [5, 17], [8, 12], [11, 17], [11, 30]], true) + _caPoly([[21, 30], [21, 19], [24, 14], [27, 19], [27, 30]], true); } },
     water: { col: "#2f8cff", d() { return "M16 2C16 2 7 13 7 19.5A9 9 0 0 0 25 19.5C25 13 16 2 16 2Z" + "M11.4 19.2A4.8 4.8 0 0 0 14.6 24.4L14 25.8A6.3 6.3 0 0 1 9.9 19.4Z"; } },
+    ground: { col: "#b9925e", d() {
+            const cut = (pts, w) => {
+                const L = [], R = [];
+                pts.forEach((p, i) => {
+                    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], n = Math.hypot(dx, dy) || 1, k = (i === 0 || i === pts.length - 1) ? w * .2 : w / 2;
+                    L.push([p[0] - dy / n * k, p[1] + dx / n * k]);
+                    R.push([p[0] + dy / n * k, p[1] - dx / n * k]);
+                });
+                return _caPoly(L.concat(R.reverse()), false);
+            };
+            return _caPoly([[4, 25], [3.2, 19], [5.6, 13], [10.4, 8.6], [16.4, 6.6], [22.6, 8.2], [27.4, 12.6], [29, 18.8], [27.6, 24.6], [22, 27.4], [11, 27.6]], true)
+                + cut([[16.6, 9.2], [18, 13.4], [15.2, 17], [17.2, 21.2], [15.8, 25.4]], 2.4) + cut([[15.6, 16.4], [10.4, 18.6], [7.4, 22.6]], 1.9) + cut([[17.6, 13.8], [22.6, 14.6], [25.8, 18.4]], 1.9);
+        } },
     ice: { col: "#99ddff", d() {
             let d = _caPoly([0, 1, 2, 3, 4, 5].map(i => [16 + 3.4 * Math.cos((i * 60 - 90) * Math.PI / 180), 16 + 3.4 * Math.sin((i * 60 - 90) * Math.PI / 180)]), true);
             for (let i = 0; i < 6; i++) {
@@ -18476,6 +18515,7 @@ const ENERGY_WORLD = {
     fire: { dir: "up", secs: 16 }, ice: { dir: "down", secs: 22 }, electric: { dir: "down", secs: 30, bolts: true }, flux: { dir: "down", secs: 40 },
     core: { dir: "up", secs: 18 }, toxic: { dir: "up", secs: 14 }, blossom: { dir: "down", secs: 20 },
     water: { dir: "up", secs: 18 },
+    ground: { dir: "down", secs: 26 },
     none: { dir: "up", secs: 26 },
 };
 const _EW_W = 450, _EW_H = 630, _ewCache = {};
@@ -18797,6 +18837,39 @@ const _EW_PAINT = {
         for (let k = 0; k < 30; k++) {
             const x = R() * W, y = R() * H, r = 2 + R() * 8;
             _ewWrap(H, y, r + 4, yy => { M.save(); M.strokeStyle = _ewA("#9fd8ff", 0.55); M.lineWidth = 1.2; M.beginPath(); M.arc(x, yy, r, 0, _EW_TAU); M.stroke(); _ewDot(M, x - r * 0.35, yy - r * 0.35, r * 0.25, "rgba(230,245,255,0.8)", 2); M.restore(); });
+        }
+    },
+    ground(S, M, B, W, H, R) {
+        S.fillStyle = _ewLin(S, 0, 0, 0, H, [[0, "#1a1109"], [0.42, "#3d2a17"], [0.6, "#5a4127"], [1, "#2a1c0f"]]);
+        S.fillRect(0, 0, W, H);
+        S.fillStyle = _ewRad(S, W * 0.5, H * 0.45, 0, W * 0.7, [[0, "rgba(232,190,120,0.3)"], [1, "rgba(232,190,120,0)"]]);
+        S.fillRect(0, 0, W, H);
+        const hz = H * 0.44;
+        S.save();
+        S.beginPath();
+        S.rect(0, hz, W, H - hz);
+        S.clip();
+        for (let row = 0; row < 14; row++) {
+            const t0 = row / 14, t1 = (row + 1) / 14, y0 = hz + (H - hz) * t0 * t0, y1 = hz + (H - hz) * t1 * t1, n = 3 + row;
+            S.strokeStyle = _ewA("#120b05", 0.35 + t0 * 0.4);
+            S.lineWidth = 0.6 + t0 * 2.6;
+            S.beginPath();
+            for (let k = 0; k <= n; k++) {
+                const x = (k + (R() - 0.5) * 0.6) / n * W * 1.4 - W * 0.2;
+                S.moveTo(W / 2 + (x - W / 2) * (0.3 + t0), y0);
+                S.lineTo(W / 2 + (x - W / 2 + (R() - 0.5) * 40) * (0.3 + t1), y1);
+            }
+            S.moveTo(0, y1);
+            for (let x = 0; x <= W; x += 18)
+                S.lineTo(x, y1 + (R() - 0.5) * (2 + t1 * 6));
+            S.stroke();
+        }
+        S.restore();
+        S.fillStyle = _ewLin(S, 0, hz - 30, 0, hz + 40, [[0, "rgba(185,146,94,0)"], [0.5, "rgba(214,176,118,0.3)"], [1, "rgba(185,146,94,0)"]]);
+        S.fillRect(0, hz - 30, W, 70);
+        for (let k = 0; k < 40; k++) {
+            const x = R() * W, y = R() * H, r = 0.8 + R() * 2.2, c = _ewA(R() < 0.5 ? "#d9b27a" : "#8a6a44", 0.5 + R() * 0.4);
+            _ewWrap(H, y, r + 3, yy => _ewDot(M, x, yy, r, c, R() < 0.3 ? 3 : 0));
         }
     },
     none(S, M, B, W, H, R) {
@@ -19550,7 +19623,7 @@ function _cdShopBody(body, sec, inSheet) {
 }
 let _cdSort = "rarity", _cdSel = null;
 const CD_RAIL = { settle: 110, wheel: 60 };
-const _CD_EL_ORDER = ["fire", "toxic", "electric", "ice", "flux", "core", "blossom", "water"], _CD_ROLE_ORDER = ["brawler", "sniper", "camper"];
+const _CD_EL_ORDER = ["fire", "toxic", "electric", "ice", "flux", "core", "blossom", "water", "ground"], _CD_ROLE_ORDER = ["brawler", "sniper", "camper"];
 const _CD_INFO_STATE = { hand: "IN YOUR HAND", found: "FOUND THIS RUN", locked: "LOCKED", "": "YOURS FOR GOOD" };
 function _cdRarityIdx(c) { return EQUIP_RARITIES.findIndex(r => r.id === c.rarity); }
 function _cdGroupIdx(c) { return c.kind === "element" ? _CD_EL_ORDER.indexOf(c.match) : c.kind === "class" ? 10 + _CD_ROLE_ORDER.indexOf(c.match) + (c.aura ? (1 + _CD_EL_ORDER.indexOf(c.aura.el)) / 10 : 0) : c.kind === "subclass" ? 20 + EQUIP_SUBCLASSES.findIndex(s => s.id === c.match) : c.kind === "ward" ? 8 + Math.max(0, _CD_EL_ORDER.indexOf(c.match)) / 10 : c.kind === "form" ? 30 : c.kind === "tactic" ? 35 : 40; }

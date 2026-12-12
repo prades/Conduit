@@ -53,6 +53,7 @@ const IMG_MAP = {
     "img/cards/energy_electric.png": "img/cards/energy_electric.webp?v=4687ab45",
     "img/cards/energy_fire.png": "img/cards/energy_fire.webp?v=22f37023",
     "img/cards/energy_flux.png": "img/cards/energy_flux.webp?v=f5e13a09",
+    "img/cards/energy_ground.png": "img/cards/energy_ground.webp?v=f97f522c",
     "img/cards/energy_ice.png": "img/cards/energy_ice.webp?v=ead7066f",
     "img/cards/energy_none.png": "img/cards/energy_none.webp?v=753b9ca2",
     "img/cards/energy_toxic.png": "img/cards/energy_toxic.webp?v=a57c7836",

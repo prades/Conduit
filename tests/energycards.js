@@ -230,6 +230,16 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(fs.existsSync(path.join(ROOT, 'img/cards/energy_water.png')), 'its gem (design/cards/energy/bake.js)');
     });
 
+    group('GROUND (docs/GROUND-LINE.md §5.8, its stage 4; the owner, 2026-12-12: "GROUND: clod of cracked dirt", "GROUND: quick drafts")');
+    check('a GROUND card exists: held, slotted, saved and drawn with its glyph, gem and world; never dealt in a pack (GROUND stays unfound till its stage 5)', () => {
+        const r = J(`(function(){ __clear(); const e = __mk('brawler', 'ground'); e.evolved = 'dustjaw'; energyEvolved(e); const add = energyAdd('ground', 2), put = energyPut(e, 0, 'ground');
+            const card = energyCardOf('ground'); let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, dealt = {}; for (let i = 0; i < 3000; i++) for (const x of energyPackRoll(rnd, 2)) dealt[x] = 1;
+            return { add, put, slot: energySlots(e)[0], saved: energySaveCollect(), name: card && card.name, glyph: !!ENERGY_GLYPHS.ground, world: !!ENERGY_WORLD.ground, dealt: !!dealt.ground, found: elementsFound().includes('ground') }; })()`);
+        same(JSON.stringify([r.add, r.put, r.slot, r.saved, r.name]), '[true,true,"ground",{"ground":1},"GROUND ENERGY"]', 'held, slotted, saved, named');
+        same(JSON.stringify([r.glyph, r.world, r.dealt, r.found]), '[true,true,false,false]', 'its glyph and world; not dealt, not found');
+        ok(fs.existsSync(path.join(ROOT, 'img/cards/energy_ground.png')), 'its gem, the clod (design/cards/energy/bake.js)');
+    });
+
     group('NEUTRAL ENERGY (the owner, 2026-12-07: "a neutral energy card", "10 at the start", "super hyper rare. You never get another one", "a 3-D hexagon"; docs/INSTINCT-BATTLES.md §9.31)');
     check('its card: NO ELEMENT is called NEUTRAL and has a card of its own, held, decked and saved, never an element (no slot, no evolving); its gem and world', () => {
         const r = J(`(function(){ const o = {}; const sac = ENERGY.sacrifice; ENERGY.sacrifice = true; __clear();
