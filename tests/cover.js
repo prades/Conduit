@@ -8,8 +8,9 @@
 // heights, a tall object nobody's own cover): docs/OPEN-QUESTIONS.md §1x.
 // The rules on the Flux test room's objects (?fluxlab: crates, a barrel, barriers, a generator, consoles, a desk: the roadmap's "Object that provides cover") and on the main map's walls, glass, doorways and low
 // objects; the shots fired the game's own way and moved by its own loop (render); the real page at ?fluxlab on a tablet (no Chromium: it says so and passes).
-// 2026-12-12, THE SWITCH TO THE HEXAGON FLOOR (docs/HEXAGON-SWITCH-PLAN.md §(e)): every address's floor is the hexagon floor now. This suite tests the OLD ground floor (its rooms, doorways,
-// relays, old tutorial or old Sewers), so it runs with ?hexfloor=off, the way back that still has it; what it holds is the old floor's, not what players get.
+// 2026-12-12, MOVED TO THE HEXAGON FLOOR (the owner, asked whether to move the suites still set up on the old ground floor: "Now"; docs/OPEN-QUESTIONS.md, "The capsule", item 3): from the
+// switch until then this suite ran on the old floor, the way back; it runs on the tests' own game now, the hexagon floor ('?tutorial=skip'), its set-ups on the floor's rooms and areas. What
+// only the old floor had is retired where it was checked, each with a dated note; a check that changed for the floor says so where it is.
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
@@ -17,7 +18,7 @@ const os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
 const { FOE } = require('./testfoe.js');
-process.on('unhandledRejection', () => {});
+const { failLoud, failLoudCatch, failLoudExit } = require('./failloud.js'); failLoud();   // a throw outside a check fails the suite (tests/failloud.js)
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
 let failures = 0;
@@ -59,13 +60,13 @@ function measure(w, h) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cv-')), file = path.join(dir, 'game.html'), prof = path.join(dir, 'profile');
     fs.writeFileSync(file, rd('game.html').replace(/<head>/i, '<head><base href="file://' + ROOT + '/">').replace(/<\/body>/i, () => SCRIPT));
     let dom = '';
-    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--user-data-dir=' + prof, '--window-size=' + w + ',' + h, '--virtual-time-budget=30000', '--dump-dom', require('./domstub.js').oldFloorPage('file://' + file + '?fluxlab')], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 180000, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = (e && e.stdout) || ''; }
+    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--user-data-dir=' + prof, '--window-size=' + w + ',' + h, '--virtual-time-budget=30000', '--dump-dom', require('./domstub.js').testPage('file://' + file + '?fluxlab')], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 180000, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = (e && e.stdout) || ''; }
     try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}
     const m = dom.match(/<pre id="__cv">([\s\S]*?)<\/pre>/); return m ? JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')) : undefined;
 }
 
 async function boot(search) {
-    const sb = makeBrowserSandbox({}, '?hexfloor=off'); sb.location.search = (search || '') + ((search || '') ? '&' : '?') + 'oldsewers&hexfloor=off';   /* (THE OLD SEWERS, for the counts and the sight over their river and gates: gone from the game since 2026-12-07, THE UNDERGROUND in their place; the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */
+    const sb = makeBrowserSandbox({}); sb.location.search = (search || '') + ((search || '') ? '&' : '?') + 'oldsewers&tutorial=skip';   /* (THE OLD SEWERS, for the counts and the sight over their river and gates: gone from the game since 2026-12-07, THE UNDERGROUND in their place; the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */
     const context = vm.createContext(sb);
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
@@ -108,10 +109,10 @@ async function boot(search) {
             o.cover = [...FAC_COVER].sort().join(); o.every = F.solids.every(t) && P.solids.every(t);
             o.n = main.length; o.nCover = main.filter(s => s.cover).length; o.nSeen = main.filter(s => s.cover && s.low).length; o.nLow = main.filter(s => s.low && !s.cover).length; o.nTall = main.filter(s => !s.low && !s.cover).length;
             o.middle = [...new Set(main.filter(s => s.cover && !s.low).map(s => s.kind))].sort().join(); o.lowKinds = [...new Set(main.filter(s => s.low && !s.cover).map(s => s.kind))].sort().join();
-            o.tallSome = ['generator', 'locker', 'vending', 'teleporter', 'rubble', 'server_rack', 'tank'].every(k => main.some(s => s.kind === k && !s.low && !s.cover)); return o; })()`);
+            o.tallSome = ['generator', 'locker', 'vending', 'rubble'].every(k => main.some(s => s.kind === k && !s.low && !s.cover)); return o; })()`);
         same(r.cover, 'barrel,barrier,boulder,chest,computer_desk,console,crate,crate_stack,desk,hazard_corrosive,hazard_explosive,lab_bench,pump,reception_desk,valve', 'what gives cover (and the Nest\'s boulder and chests since build 2026-11-12a) (the hazard containers since build 2026-11-09yy)'); same(r.every, true, 'a solid without its kind\'s traits');
-        same(r.n + ':' + r.nCover + ':' + r.nSeen + ':' + r.nLow + ':' + r.nTall, '192:65:52:14:113', 'the counts (the two turrets, low, gone 2026-12-11; the Ant Nest\'s eleven gone 2026-12-11, two flasks, a boulder and its console among them; the electrical domain\'s six racks, tall, gone 2026-12-11; solids : cover : cover seen over : low without cover : tall; the Cold Storage\'s intact part\'s console, crate stack, crate and barrel (cover) and two pallet racks (tall), build 2026-11-17h; the subway\'s vending machines, bins, crates, drums and barrier in, the sewers\' south gate out, build 2026-11-15c; the new Experiment Lab\'s six giant tanks and the Lounge\'s whiteboard, couches, table, beanbags and plants, build 2026-11-13a; the Catwalk Spur\'s chest in, the arena\'s north-east floodlight out, build 2026-11-12v; the Ant Nest\'s test console went in build 2026-11-12d; the server room\'s racks and the warehouse\'s shelving, crates and barrels for the lobby\'s and the show room\'s furniture, build 2026-11-07qq; the three hazard containers, low cover, build 2026-11-09yy)');
-        same(r.middle, 'console,crate_stack', 'cover too high to see over'); same(r.lowKinds, 'cart,couch,gate,pool,river,table', 'low objects that give no cover (the turrets went 2026-12-11; the lobby\'s table went in build 2026-11-07qq; the Lounge\'s low table came in build 2026-11-13a)'); same(r.tallSome, true, 'a tall kind');
+        same(r.n + ':' + r.nCover + ':' + r.nSeen + ':' + r.nLow + ':' + r.nTall, '177:46:39:11:120', 'the counts (on the hexagon floor since 2026-12-12: its furnishing for the old ground floor\'s rooms\' (192:65:52:14:113 on the old floor, the teleporters, server racks and tank among them); the two turrets, low, gone 2026-12-11; the Ant Nest\'s eleven gone 2026-12-11, two flasks, a boulder and its console among them; the electrical domain\'s six racks, tall, gone 2026-12-11; solids : cover : cover seen over : low without cover : tall; the Cold Storage\'s intact part\'s console, crate stack, crate and barrel (cover) and two pallet racks (tall), build 2026-11-17h; the subway\'s vending machines, bins, crates, drums and barrier in, the sewers\' south gate out, build 2026-11-15c; the new Experiment Lab\'s six giant tanks and the Lounge\'s whiteboard, couches, table, beanbags and plants, build 2026-11-13a; the Catwalk Spur\'s chest in, the arena\'s north-east floodlight out, build 2026-11-12v; the Ant Nest\'s test console went in build 2026-11-12d; the server room\'s racks and the warehouse\'s shelving, crates and barrels for the lobby\'s and the show room\'s furniture, build 2026-11-07qq; the three hazard containers, low cover, build 2026-11-09yy)');
+        same(r.middle, 'console,crate_stack', 'cover too high to see over'); same(r.lowKinds, 'cart,couch,gate,pool,river', 'low objects that give no cover (the old floor\'s Lounge\'s low table went with it, 2026-12-12; the turrets went 2026-12-11; the lobby\'s table went in build 2026-11-07qq; the Lounge\'s low table came in build 2026-11-13a)'); same(r.tallSome, true, 'a tall kind');
     });
     check('THE TEST ROOM HAS ITS OBJECT THAT GIVES COVER (the roadmap\'s room, docs/NEXT-PHASE-ROADMAP.md §3.5): its two crates, barrel and two barriers (that move) and its desk give cover and are seen over, its two consoles give cover and are not, its generator gives none and is tall', () => {
         const r = J(`_fp.F.solids.filter(s => s.room === 'flux_lab').map(s => s.id + ':' + (s.cover ? 'C' : '-') + (s.low ? 'L' : '-')).sort().join()`);
@@ -131,10 +132,10 @@ async function boot(search) {
             for (const d of F.openings) { const a = __across(d, [1, 1.5, 2]); if (!a) { o.doors.push(d.id + ':no line'); continue; }
                 const r0 = facilityRoomAt(a.p[0], a.p[1], F), r1 = facilityRoomAt(a.q[0], a.q[1], F); o.doors.push(d.id + ':' + (r0 && r1 && r0 !== r1 ? '2' : '1') + ':' + (facilitySees(a.p[0], a.p[1], a.q[0], a.q[1], F) ? 'seen' : 'HIDDEN') + ':' + __line(a.p[0], a.p[1], a.q[0], a.q[1])); }
             return o; })()`);
-        const tried = r.glass.filter(g => !/no line$/.test(g)); ok(tried.length >= 8, 'only ' + tried.length + ' of ' + r.glass.length + ' panes of glass tested: ' + r.glass.join(' | '));
+        const tried = r.glass.filter(g => !/no line$/.test(g)); ok(tried.length >= 2, 'only ' + tried.length + ' of ' + r.glass.length + ' panes of glass tested: ' + r.glass.join(' | '));   // (the hexagon floor's glass, the Observation Deck's over the arena, since 2026-12-12: eight panes or more on the old floor)
         for (const g of tried) ok(/:-:wall$/.test(g), 'glass: ' + g);
-        ok(['show_window_west', 'deck_window_arena', 'lounge_divider_south'].every(id => r.glass.some(g => g.startsWith(id + ':'))), 'a window not tested: ' + r.glass.join(' | '));
-        ok(r.doors.length === 19, 'the doorways (the Ant Nest\'s twelve mouths gone, 2026-12-11): ' + r.doors.join(' | ')); for (const d of r.doors) ok(/:2:seen:through$/.test(d), 'a doorway: ' + d);   // (31 since 2026-12-11: the electrical domain's steps gone; 32 since build 2026-11-17h: the Cold Storage's ice tunnel's mouth and its doorway into the intact part; 14 since build 2026-11-11d: the electrical domain's steps; 26 since 2026-11-12a: the Ant Nest's twelve mouths; 27 since 2026-11-13a: the Experiment Lab's staircase; 29 since 2026-11-13g: the Lounge's open north and east; 30 since 2026-11-15c: the subway's steps. The loop over each doorway sat inside this comment from 2026-11-11d until 2026-11-13g)
+        ok(['deck_window_arena'].every(id => r.glass.some(g => g.startsWith(id + ':'))), 'a window not tested: ' + r.glass.join(' | '));
+        ok(r.doors.length === 5, 'the doorways (five on the hexagon floor since 2026-12-12, nineteen on the old floor; the Ant Nest\'s twelve mouths gone, 2026-12-11): ' + r.doors.join(' | ')); for (const d of r.doors) ok(/:2:seen:through$/.test(d), 'a doorway: ' + d);   // (31 since 2026-12-11: the electrical domain's steps gone; 32 since build 2026-11-17h: the Cold Storage's ice tunnel's mouth and its doorway into the intact part; 14 since build 2026-11-11d: the electrical domain's steps; 26 since 2026-11-12a: the Ant Nest's twelve mouths; 27 since 2026-11-13a: the Experiment Lab's staircase; 29 since 2026-11-13g: the Lounge's open north and east; 30 since 2026-11-15c: the subway's steps. The loop over each doorway sat inside this comment from 2026-11-11d until 2026-11-13g)
     });
     check('IN PLAY: the auto-lock (js/targeting.js) takes a creature seen over the desk and not one behind the generator; the combat step\'s "enemy near" (js/facilityplay.js) the same', () => {
         const r = J(`(function(){ __wild(); const o = {}, T = __T; __put(...T([11, 4])); const a = __ant(...T([11, 8])); a.provoked = true; o.desk = targetNearest() === a; o.nearDesk = facilityEnemyNear() === a;
@@ -157,18 +158,18 @@ async function boot(search) {
         same(r.far, true, 'the follower was hurt through the crate'); same(r.spark, 1, 'no spark at the crate'); same(r.near, true, 'the shot from right behind the crate did not hit');
     });
     check('A WALL STOPS A SHOT: the player\'s round at a creature on the far side of the Lounge\'s divider (a thin wall; the old lab\'s glass until build 2026-11-13g) stops at it (a spark on it, the creature unhurt); through a doorway it hits', () => {
-        const r = J(`(function(){ __wild(); __gun(); const o = {}, F = _fp.F, ws = F.walls.filter(w => w.divider && w.room === 'lounge'); let a = null; for (const w of ws) { a = __across(w, [1.5, 2, 2.5, 3]); if (a) { o.pane = w.window; break; } }
-            o.fixture = !!a; if (!a) return o; const ins = facilityRoomAt(a.p[0], a.p[1], F).id === 'lounge', lab = ins ? a.p : a.q, hall = ins ? a.q : a.p; o.rooms = facilityRoomAt(hall[0], hall[1], F).id + '>' + facilityRoomAt(lab[0], lab[1], F).id;
+        const r = J(`(function(){ __wild(); __gun(); const o = {}, F = _fp.F, ws = F.walls.filter(w => w.window === 'deck_window_arena' && w.room === 'arena'); let a = null; for (const w of ws) { a = __across(w, [1.5, 2, 2.5, 3]); if (a) { o.pane = w.window; break; } }   /* (the Observation Deck's glass over the arena on the hexagon floor since 2026-12-12: the Lounge's divider, a thin wall, on the old floor) */
+            o.fixture = !!a; if (!a) return o; const ins = facilityRoomAt(a.p[0], a.p[1], F).id === 'arena', lab = ins ? a.p : a.q, hall = ins ? a.q : a.p; o.rooms = facilityRoomAt(hall[0], hall[1], F).id + '>' + facilityRoomAt(lab[0], lab[1], F).id;
             const foe = __ant(lab[0], lab[1]); __put(hall[0], hall[1]); playerAmmo = 20; player.attackCooldown = 0; firePlayerShot(foe); __fly(); o.hp = foe.health;
             o.spark = __sparks().map(e => +Math.hypot(e.x - a.m[0], e.y - a.m[1]).toFixed(2));
             __wild(); let d = null; for (const op of F.openings) { d = __across(op, [2, 1.5]); if (d) break; } o.door = !!d;
             const foe2 = __ant(d.q[0], d.q[1]); __put(d.p[0], d.p[1]); player.attackCooldown = 0; firePlayerShot(foe2); __fly(); o.door = foe2.health < 5000; __wild(); return o; })()`);
-        same(r.fixture, true, 'fixture: no clear line across the divider'); same(r.rooms, 'lab_hallway>lounge', 'fixture: the two rooms (' + r.pane + ')'); same(r.hp, 5000, 'the creature was hurt through the divider'); same(r.spark.length, 1, 'the sparks'); ok(r.spark[0] < 0.3, 'the spark is not on the divider: ' + r.spark[0]);
+        same(r.fixture, true, 'fixture: no clear line across the glass'); same(r.rooms, 'observation_deck>arena', 'fixture: the two rooms (' + r.pane + ')'); same(r.hp, 5000, 'the creature was hurt through the glass'); same(r.spark.length, 1, 'the sparks'); ok(r.spark[0] < 0.3, 'the spark is not on the glass: ' + r.spark[0]);
         same(r.door, true, 'the round through a doorway did not hit');
     });
     check('A TALL OBJECT stops a shot and is nobody\'s own cover (the generator, even from right beside it); COVER TOO HIGH TO SEE OVER is still its owner\'s (a console: from right behind it a shot passes over, from three tiles off it stops); A LOW OBJECT THAT GIVES NO COVER is passed over (the warehouse\'s cart, the deck\'s couch, the armory\'s cart, the Sewers\' river and barred gates)', () => {
         const r = J(`(function(){ const o = {}, F = _fp.F; o.gen = __L([9, 3], [9, 0]); o.genFar = __L([9, 6], [9, 0]); o.conNear = __L([7, 5], [7, 9]); o.conFar = __L([7, 3], [7, 9]);
-            o.low = []; for (const id of ['wh_cart', 'couch_2', 'armory_cart', 'sewer_river_w', 'sewer_river_e', 'sewer_gate_n1']) { const s = F.solids.find(q => q.id === id); const c = [(s.bb[0] + s.bb[2]) / 2, (s.bb[1] + s.bb[3]) / 2], hs = [Math.max(s.bb[2] - s.bb[0], s.bb[3] - s.bb[1]) / 2 + 1.2, Math.min(s.bb[2] - s.bb[0], s.bb[3] - s.bb[1]) / 2 + 1.2]; let got = null;   // (across its long side, else its short one: the narrowed river, 2026-11-07)
+            o.low = []; for (const id of ['couch_2', 'armory_cart', 'sewer_river_w', 'sewer_river_e', 'sewer_gate_n1']) {   /* (the old floor's warehouse cart went with it, 2026-12-12) */ const s = F.solids.find(q => q.id === id); const c = [(s.bb[0] + s.bb[2]) / 2, (s.bb[1] + s.bb[3]) / 2], hs = [Math.max(s.bb[2] - s.bb[0], s.bb[3] - s.bb[1]) / 2 + 1.2, Math.min(s.bb[2] - s.bb[0], s.bb[3] - s.bb[1]) / 2 + 1.2]; let got = null;   // (across its long side, else its short one: the narrowed river, 2026-11-07)
                 for (const h of hs) for (const [dx, dy] of [[1, 0], [0, 1], [0.7071, 0.7071], [0.7071, -0.7071]]) { for (const k of [1, 1.5, 2, 3]) { const p = [c[0] - dx * h * k, c[1] - dy * h * k], q = [c[0] + dx * h * k, c[1] + dy * h * k];
                     if (!facilityWalkable(p[0], p[1], F) || !facilityWalkable(q[0], q[1], F) || _facWallCrossed(p[0], p[1], q[0], q[1], F)) continue; let other = false, crosses = false;
                     for (let i = 0; i <= 40; i++) { const z = facilitySolidAt(p[0] + (q[0] - p[0]) * i / 40, p[1] + (q[1] - p[1]) * i / 40, F); if (z && z !== s) other = true; if (z === s) crosses = true; }
@@ -176,7 +177,7 @@ async function boot(search) {
                 o.low.push(got || id + ':no line'); }
             return o; })()`);
         same(r.gen, 'lab_generator', 'the generator from right beside it'); same(r.genFar, 'lab_generator', 'the generator from three off'); same(r.conNear, 'through', 'a console from right behind it'); same(r.conFar, 'lab_console_2', 'a console from three off');
-        same(r.low.join(), 'wh_cart:through:seen,couch_2:through:seen,armory_cart:through:seen,sewer_river_w:through:seen,sewer_river_e:through:seen,sewer_gate_n1:through:seen', 'the low objects');
+        same(r.low.join(), 'couch_2:through:seen,armory_cart:through:seen,sewer_river_w:through:seen,sewer_river_e:through:seen,sewer_gate_n1:through:seen', 'the low objects');
     });
     check('WHAT IS THE SHOOTER\'S OWN: cover within one tile (FAC_SHOT.own) of where the shot was fired, to its nearest edge: the crate from 0.9 tiles is passed over, from 1.1 it stops the shot; the next cover on the line stops it (from right behind a console, a shot passes over the console and stops at the crate)', () => {
         const r = J(`[FAC_SHOT.own, __L([6, 3.4], [6, 0]), __L([6, 3.6], [6, 0]), __L([6, 5], [6, 9]), __L([6, 5], [6, 0])].join()`);
@@ -224,8 +225,9 @@ async function boot(search) {
 
     group('THE MOVES THAT STRIKE AT ONCE NEED SIGHT (build 2026-11-06i; the owner, 2026-11-06: "Need sight": nothing strikes through a wall or a tall object)');
     // points on one line straight through the Lounge's divider (a thin wall; the old lab's glass until build 2026-11-13g): the follower 2 tiles out in the hallway; enemy A 0.75 out and C 1.5 out (both in its sight); enemy B 0.75 in, behind it
-    run(`globalThis.__glassLine = () => { const F = _fp.F; for (const w of F.walls.filter(w => w.divider && w.room === 'lab_hallway')) { const a = __across(w, [2]); if (!a) continue;
-            const u = [(a.m[0] - a.p[0]) / 2, (a.m[1] - a.p[1]) / 2], hs = facilityRoomAt(a.p[0], a.p[1], F).id === 'lab_hallway' ? -1 : 1, at = d => [a.m[0] + u[0] * d * hs, a.m[1] + u[1] * d * hs];
+    // (ON THE HEXAGON FLOOR since 2026-12-12: the Observation Deck's glass over the arena, the follower and A and C on the deck, B in the arena below; the Lounge's divider on the old floor)
+    run(`globalThis.__glassLine = () => { const F = _fp.F; for (const w of F.walls.filter(w => w.window === 'deck_window_arena' && w.room === 'observation_deck')) { const a = __across(w, [2]); if (!a) continue;
+            const u = [(a.m[0] - a.p[0]) / 2, (a.m[1] - a.p[1]) / 2], hs = facilityRoomAt(a.p[0], a.p[1], F).id === 'observation_deck' ? -1 : 1, at = d => [a.m[0] + u[0] * d * hs, a.m[1] + u[1] * d * hs];
             return { f: at(2), A: at(0.75), C: at(1.5), B: at(-0.75), pane: w.window }; } return null; };
         globalThis.__mover = () => { const f = followers[0]; f.power = 40; f.stance = 'hold'; return f; };
         globalThis.__at = (u, p) => { u.x = p[0]; u.y = p[1]; _ucolsFrame = -1; };`);
@@ -236,7 +238,7 @@ async function boot(search) {
             for (const k in moves) { __wild(); const b = __ant(...g.B); __at(f, g.A); frame++; const fired = moves[k](f); o.through[k] = (fired ? 'USED' : 'held') + (b.health < 5000 ? ' HURT' : '') + (elementEffects.some(e => e.type === 'staticVortex') ? ' STORM' : ''); }
             for (const k in moves) { __wild(); const a = __ant(...g.A); __at(f, g.C); frame++; o.open[k] = moves[k](f) ? 'used' : 'HELD'; }
             __wild(); __bench(); return o; })()`);
-        ok(r.pane, 'fixture: no clear line through the divider'); same(r.rooms, 'lab_hallway,lab_hallway,lab_hallway,lounge', 'fixture: where the points are (' + r.pane + ')');
+        ok(r.pane, 'fixture: no clear line through the glass'); same(r.rooms, 'observation_deck,observation_deck,observation_deck,arena', 'fixture: where the points are (' + r.pane + ')');
         same(Object.values(r.through).join(), Array(9).fill('held').join(), 'a move through the glass: ' + JSON.stringify(r.through));
         same(Object.values(r.open).join(), Array(9).fill('used').join(), 'a move on the same side: ' + JSON.stringify(r.open));
     });
@@ -305,5 +307,5 @@ async function boot(search) {
     }
 
     console.log(failures ? '\n' + failures + ' failing' : '\nall passing');
-    process.exit(failures ? 1 : 0);
-})();
+    failLoudExit(failures);
+})().catch(failLoudCatch);

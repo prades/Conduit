@@ -14,7 +14,7 @@
 const fs = require('fs'), vm = require('vm'), path = require('path'), os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
-process.on('unhandledRejection', () => {});
+const { failLoud, failLoudCatch, failLoudExit } = require('./failloud.js'); failLoud();   // a throw outside a check fails the suite (tests/failloud.js)
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
 function group(n) { console.log('\n' + n); }
@@ -55,7 +55,7 @@ async function boot(store, search) {
             return { named: out, room: _fp.F.byId.has('sewers'), under: M.interiors.filter(i => /^subway_/.test(i.id)).map(i => i.under), relay: M.relays.find(r => r.id === 'relay_armory').powers.includes('sd_west_walk_n'), old: M._oldSewers }; })()`);
         same(r.room, false, 'the room is there'); same(r.named.join(), '', 'still naming it'); same(r.under.join(), 'arena,arena', 'the subway is under'); same(r.relay, true, 'the Armory Relay does not power it'); ok(Array.isArray(r.old) && r.old.length === 4, 'where the old Sewers lay is not kept');
     });
-    const SD = await boot({}, '?sewerdungeon'), OLD = await boot({}, '?oldsewers');
+    const SD = await boot({}, '?sewerdungeon'), OLD = await boot({}, '?oldsewers&tutorial=skip');   /* (OLD: the old Sewers, ?oldsewers, the suites' switch, on the tests' own game on the hexagon floor since 2026-12-12 (on the old floor from the switch till then)) */
     check('?sewerdungeon does nothing now: with it the same rooms and the start where it is without it; with ?oldsewers the room `sewers`, its culvert labelled SEWERS, no piece of The Underground, and no error', () => {
         same(SD.J(`_fp.F.rooms.map(r => r.id).join()`), G.J(`_fp.F.rooms.map(r => r.id).join()`), 'the rooms'); same(SD.J(`__room()`), G.J(`__room()`), 'the start');
         const o = OLD.J(`({ s: _fp.F.byId.has('sewers'), sd: _fp.F.rooms.some(r => r.id.slice(0, 3) === 'sd_'), lab: _fp.F.portals.find(p => p.id === 'portal_arena_sewers').label, e: facilityValidate(_fp.F).errors.length })`);
@@ -194,8 +194,8 @@ async function boot(store, search) {
     });
 
     console.log('\n' + (failures ? failures + ' FAILING' : 'all passed'));
-    process.exitCode = failures ? 1 : 0;
-})();
+    failLoudExit(failures);
+})().catch(failLoudCatch);
 
 // the game's page in a real browser (software WebGL), as tests/engineplan.js runs it; its result is a hidden block (run once more if it left none: a loaded run's clock)
 function findChromium() {

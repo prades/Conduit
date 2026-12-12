@@ -10,8 +10,9 @@
 //   NOTHING ELSE  the nine test cards do nothing (the real ones (91 until BLOOM's nine, build 2026-11-09a; three Player cards retired 2026-12-11) are tests/crystalline.js's, tests/packs.js's, tests/series2.js's, tests/classcards.js's and tests/playercards.js's); with no card in the registry the button, the roster's slots and the sheet are there and say so; the game's own numbers (the stats, the save's other parts) are as they were
 //   THE SCREENS   in the real page: the CARDS button and its sheet (a rarity chip on each card's edge, THE COLLECTION with the cards taken into the run lit gold, nothing beside its stage, UNLOCK in two taps), the roster's
 //                 YOU (the strip's first tile: the player's card and YOUR SLOT 1 / YOUR SLOT 2, build 2026-11-01l), its SUBCLASS and CARD 1 / CARD 2, the start-of-run choice; a phone has none
-// 2026-12-12, THE SWITCH TO THE HEXAGON FLOOR (docs/HEXAGON-SWITCH-PLAN.md §(e)): on the hexagon floor, every address's now, the CARDS sheet has no SHOP tab (the shop's panels open from
-// the Card Shop's counter: tests/market.js). This suite's real page reads the SHOP tab, so it runs on the old floor (?hexfloor=off), where the tab is; the panels are the same code.
+// 2026-12-12, MOVED TO THE HEXAGON FLOOR (the owner: "Now"; docs/OPEN-QUESTIONS.md, "The capsule", item 3): on the hexagon floor the CARDS sheet has no SHOP tab (the shop opens from the
+// Card Shop's counter: tests/market.js), so this suite's real page opens it there (cardShopOpen) and finds REDEEM A CODE on the CARDS sheet; until then it ran on the old floor, the way back,
+// for the tab. The panels are the same code.
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
@@ -19,7 +20,7 @@ const os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
 const { FOE } = require('./testfoe.js');
-process.on('unhandledRejection', () => {});
+const { failLoud, failLoudCatch, failLoudExit } = require('./failloud.js'); failLoud();   // a throw outside a check fails the suite (tests/failloud.js)
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
 function group(n) { console.log('\n' + n); }
@@ -119,8 +120,10 @@ const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(a
         gold: ms.filter(function(m){ return m.classList.contains('hand'); }).length + '/' + ms.filter(function(m){ return m.classList.contains('hand') && goldLit(m, '.cd-mtex'); }).length,
         stageGold: (function(){ var c = stageCard(); return !!c && c.classList.contains('hand') && /255, 231, 51/.test(getComputedStyle(c.querySelector('.fc-card')).filter) && /IN YOUR HAND/.test((c.querySelector('.fc-band small') || {}).textContent || ''); })(),
         stageBtn: (function(){ var b = stageBtn(); return b ? b.querySelector('.cd-bl').textContent + ' ' + getComputedStyle(b).borderTopColor : null; })() };
-      await tab('SHOP'); out.shop = { secs: secs(), packs: $$('#cardsRoot .cd-pack').length, market: !!$('#cardsRoot .cd-market'), shopTabs: $$('#cardsRoot .cd-shoptabs .cd-view').map(function(b){ return b.textContent; }).join('|'), rail: minis().length, tabs: $$('#cardsRoot .cd-tab.on').map(function(b){ return b.querySelector('.cd-tl').textContent; }).join() };
-      await tab('CARDS'); out.back = { secs: secs(), rail: minis().length };
+      if (cardShopHere()) { cardsClose(); cardShopOpen(); await wait(150); } else await tab('SHOP');   // (on the hexagon floor the shop opens from the Card Shop's counter: the CARDS sheet has no SHOP tab there, 2026-12-12)
+      out.shop = { title: ($('#cardsRoot .cd-title') || {}).textContent,  secs: secs(), packs: $$('#cardsRoot .cd-pack').length, market: !!$('#cardsRoot .cd-market'), shopTabs: (cardShopHere() ? $$('#cardsRoot .cd-tab .cd-tl') : $$('#cardsRoot .cd-shoptabs .cd-view')).map(function(b){ return b.textContent; }).join('|'),   /* (the counter's sheet has its four panels as its tabs, on the hexagon floor: tests/market.js) */ rail: minis().length, tabs: $$('#cardsRoot .cd-tab.on').map(function(b){ return b.querySelector('.cd-tl').textContent; }).join() };
+      if (cardShopHere()) { cardsClose(); click(btn); await wait(200); } else await tab('CARDS');
+      out.back = { secs: secs(), rail: minis().length };
       out.bars = [];
       for (var bi = 0; bi < ms.length; bi++) {   // each card picked in its turn, and its chip measured on the stage
         var s = await pick(minis()[bi]), name = s.querySelector('.fc-name').textContent, c = Object.values(equipCards()).filter(function(x){ return x.name === name; })[0]; var chip = s.querySelector('.fc-rar'), sr = s.querySelector('.fc-card').getBoundingClientRect(), cr = chip ? chip.getBoundingClientRect() : null;
@@ -216,7 +219,7 @@ function measure(w, h, query, seed) {
     const pre = seed ? '<script>try { ' + Object.keys(seed).map(k => 'localStorage.setItem(' + JSON.stringify(k) + ', ' + JSON.stringify(seed[k]) + ');').join(' ') + ' } catch (e) {}</script>' : '';
     fs.writeFileSync(file, rd('game.html').replace(/<head>/i, '<head><base href="file://' + ROOT + '/">' + pre).replace(/<\/body>/i, () => SCRIPT));
     let dom = '';
-    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--window-size=' + w + ',' + h, '--virtual-time-budget=60000', '--dump-dom', require('./domstub.js').oldFloorPage('file://' + file + (query || ''))], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 120000 }); } catch (e) { dom = String(e.stdout || ''); }
+    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--window-size=' + w + ',' + h, '--virtual-time-budget=60000', '--dump-dom', require('./domstub.js').testPage('file://' + file + (query || ''))], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 120000 }); } catch (e) { dom = String(e.stdout || ''); }
     try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}
     const m = dom.match(/<pre id="__cd">([\s\S]*?)<\/pre>/); return m ? JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')) : undefined;
 }
@@ -462,10 +465,10 @@ function measure(w, h, query, seed) {
                 same(T.open.slabs, 136, 'the cards'); ok(/HAND 136 · 136 OF 136 UNLOCKED · TEST CARDS \(\?cards\)/.test(T.open.summary), 'the summary: ' + T.open.summary); ok(/^◆ \d+$/.test(T.open.shardsHead), 'the shards: ' + T.open.shardsHead);
             });
             await check('TWO MENUS (build l, the owner: "the items in the shop are in a new menu on the card menu called shop"): CARDS (THE COLLECTION, OWNED or ALL, and nothing beside its stage: "the hand part should be out of the picture ... remove the entire bordered in menu") and SHOP (the two booster packs and their boxes, under PACKS · SINGLES · SELL: the card shop\'s stage 2 took the market away); the rows of big cards for the hand and the cards found are gone', () => {
-                same(T.open.tabs, 'CARDS*|SHOP', 'the menus'); same(T.open.tabSubs, 'THE COLLECTION · 136 OWNED|PACKS · BROWSE · SINGLES · SELL', 'what each menu holds'); same(T.open.secs.join('|'), 'THE COLLECTION', 'the CARDS menu\'s parts'); same(T.open.views, 'OWNED 136*|ALL 136', 'the views (every card is owned with ?cards=all)');
+                same(T.open.tabs, 'CARDS*', 'the menus (on the hexagon floor since 2026-12-12 the CARDS sheet has no SHOP: the Card Shop\'s counter sells, tests/market.js; CARDS*|SHOP on the old floor)'); same(T.open.tabSubs, 'THE COLLECTION · 136 OWNED', 'what each menu holds'); same(T.open.secs.join('|'), 'THE COLLECTION|REDEEM A CODE', 'the CARDS menu\'s parts (REDEEM A CODE on it since the SHOP is the counter\'s)'); same(T.open.views, 'OWNED 136*|ALL 136', 'the views (every card is owned with ?cards=all)');
                 same(T.open.side, 0, 'the hand\'s notch, the player\'s slots or the panel beside the stage is still drawn');
-                same(T.shop.tabs, 'SHOP', 'the menu lit'); same(T.shop.secs.join('|'), 'BOOSTER PACK|BOOSTER PACK · SERIES 2|REDEEM A CODE', 'the SHOP\'s parts'); same(T.shop.packs, 2, 'the packs\' boxes'); same(T.shop.market, false, 'the market (gone: the card shop, stage 2)'); same(T.shop.shopTabs, 'PACKS|BROWSE|SINGLES|SELL', 'the SHOP\'s four panels (BROWSE since CARD-SHOP.md §4, 2b)'); same(T.shop.rail, 0, 'the collection is in the SHOP too');
-                same(T.back.secs.join('|'), 'THE COLLECTION', 'back to CARDS'); same(T.back.rail, 136, 'its rail');
+                same(T.shop.title, 'THE CARD SHOP', 'the counter\'s sheet'); same(T.shop.secs.join('|'), 'BOOSTER PACK|BOOSTER PACK · SERIES 2', 'the shop\'s parts (REDEEM A CODE on the CARDS sheet on the hexagon floor)'); same(T.shop.packs, 2, 'the packs\' boxes'); same(T.shop.market, false, 'the market (gone: the card shop, stage 2)'); same(T.shop.shopTabs, 'PACKS|BROWSE|SINGLES|SELL', 'the SHOP\'s four panels (BROWSE since CARD-SHOP.md §4, 2b)'); same(T.shop.rail, 0, 'the collection is in the SHOP too');
+                same(T.back.secs.join('|'), 'THE COLLECTION|REDEEM A CODE', 'back to CARDS'); same(T.back.rail, 136, 'its rail');
                 const css = rd('game.html'), ui = rd('js/cardsui.js'); ok(!/sec\("YOUR HAND"|sec\("FOUND THIS RUN"|sec\("YOU",/.test(ui), 'a row of the old sheet is still drawn'); ok(/#cardsRoot \.cd-tab\.on \{/.test(css), 'the menus are not styled'); ok(!/#cardsRoot \.cd-side\b/.test(css), 'the old 3D edge\'s class is in use again');
                 ok(!/\.cd-(aside|asideh|hand|hslot|hmore|stagewrap|pbtn|pslot|plist|you)\b/.test(css + ui), 'the notch, the bordered panel or the sheet\'s player slots are still in the page or the script'); ok(!/function _cdSide\b|function _cdPlayerSlot\b|_cdDD\b/.test(ui), 'the side panel\'s code is still there');
             });
@@ -562,7 +565,7 @@ function measure(w, h, query, seed) {
         same(N.plain.you.you, true, 'YOU did not come into view'); same(JSON.stringify(N.plain.you.dds), JSON.stringify([['YOUR SLOT 1', 'NO CARDS IN YOUR HAND', true], ['YOUR SLOT 2', 'NO CARDS IN YOUR HAND', true]]), 'the player\'s slots with no card to put in them');
         same(N.plain.you.slots.join('|'), 'SLOT 1EMPTY|SLOT 2EMPTY', 'the player\'s card'); ok(N.plain.you.note.some(t => /TAKE CARDS INTO THE RUN FROM THE CARDS SCREEN/.test(t)), 'what the column says: ' + N.plain.you.note);
         ok(N.emptySheet.cls.indexOf('open') >= 0, 'the sheet did not open'); same(N.emptySheet.slabs, 0, 'a card on the sheet'); same(N.emptySheet.side, 0, 'something beside the stage (the notch, the slots)');
-        same(N.emptySheet.secs.join('|'), 'THE COLLECTION', 'its parts (the CARDS menu; the packs and the market are in the SHOP)'); same(N.emptySheet.note, 'NO CARDS YET · THE FIRST ONES ARE STILL BEING DESIGNED', 'what the collection says'); ok(/HAND 0 \/ 3 · 0 OF 0 UNLOCKED/.test(N.emptySheet.summary) && !/TEST CARDS/.test(N.emptySheet.summary), 'the summary: ' + N.emptySheet.summary);
+        same(N.emptySheet.secs.join('|'), 'THE COLLECTION|REDEEM A CODE', 'its parts (the CARDS menu; the packs are the Card Shop\'s counter\'s on the hexagon floor, and REDEEM A CODE is here, since 2026-12-12)'); same(N.emptySheet.note, 'NO CARDS YET · THE FIRST ONES ARE STILL BEING DESIGNED', 'what the collection says'); ok(/HAND 0 \/ 3 · 0 OF 0 UNLOCKED/.test(N.emptySheet.summary) && !/TEST CARDS/.test(N.emptySheet.summary), 'the summary: ' + N.emptySheet.summary);
         same(N.emptySheet.closed.indexOf('open') < 0, true, 'close');
     });
     if (N !== null) await check('THE COLLECTION: a rail of mini cards (sorted by rarity, or by element) and the card picked on it shown on the stage above, in full, its parts labelled beside it (name, kind, rarity with a meter lit to its step, effect, state); a tap, ▶, the wheel and the arrow keys step through; a slide that settles picks the card in the middle', () => {
@@ -584,5 +587,5 @@ function measure(w, h, query, seed) {
         ok(P && !P.err, 'the probe: ' + (P && P.err)); same(P.wide, false, 'a phone'); same(P.phone.dock, false, 'the dock is shown'); same(P.phone.dds.indexOf('CARD 1'), -1, 'a slot'); same(P.phone.sub, -1, 'a subclass row');
     });
 
-    console.log(failures ? `\n${failures} failing` : '\nall passing'); process.exit(failures ? 1 : 0);
-})();
+    console.log(failures ? `\n${failures} failing` : '\nall passing'); failLoudExit(failures);
+})().catch(failLoudCatch);

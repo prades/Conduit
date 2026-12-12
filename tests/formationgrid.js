@@ -52,6 +52,13 @@ const POST = `window.__errs = []; window.addEventListener('error', function (e) 
     _fmnNoTap = 0; card(sq[2]).click(); hex(0, 0).click(); out.tapped = at(sq[2]);
     var h = hex(0, 0).getBoundingClientRect(), f = document.querySelector('#cardsRoot .fm-field').getBoundingClientRect(); out.inside = h.left >= f.left && h.right <= f.right && h.bottom <= f.bottom;
     out.label = card(sq[2]).querySelector('small').textContent;
+    out.letters = Array.prototype.map.call(document.querySelectorAll('#cardsRoot .fm-hex.spot'), function (e) { return e.getAttribute('data-spot') + e.getAttribute('data-d') + ':' + e.getAttribute('data-s') + (e.querySelector('.fm-letter') ? '' : '?'); }).sort().join(',');
+    // THE TEAM POSITION in the Command Center (2026-12-12): the top of the settings column; B for one off the formation puts it on B, and the one on B moves to a free spot
+    cardsClose(); ccOpen('roster'); ccFocusSet(sq[1]); ccRender(); var dds = function () { return Array.prototype.map.call(document.querySelectorAll('#ccSide .cc-dd .cc-dd-k'), function (e) { return e.textContent; }); };
+    out.ccDds = dds().join('|'); out.ccVal0 = document.querySelector('#ccSide .cc-dd .cc-dd-v').textContent;
+    document.querySelector('#ccSide .cc-dd').click(); out.ccOpts = Array.prototype.map.call(document.querySelectorAll('#ccSide .cc-dd-list .cc-btn .cc-bl'), function (e) { return e.textContent; }).join(',');
+    Array.prototype.find.call(document.querySelectorAll('#ccSide .cc-dd-list .cc-btn'), function (b) { return b.querySelector('.cc-bl').textContent === 'B'; }).click(); ccRender();
+    out.ccPick = at(sq[0]) + ',' + at(sq[1]) + ',' + at(sq[2]); out.ccVal1 = document.querySelector('#ccSide .cc-dd .cc-dd-v').textContent; ccClose();
   } catch (e) { out.err = String(e && e.stack || e); }
   out.errs = window.__errs; var pre = document.createElement('pre'); pre.id = '__tc'; pre.textContent = JSON.stringify(out); document.body.appendChild(pre);
 })(0);`;
@@ -65,7 +72,14 @@ else {
     check('dragged from the list onto a hex: placed there', () => same(r.placed, '1:-1,3:1', 'placed'));
     check('dragged onto a taken hex: the two swap', () => same(r.swap, '3:1,1:-1', 'swapped'));
     check('dragged off the grid (onto the list): it comes off; nothing left lifted', () => { same(r.off, '-,3:1', 'off'); same(r.ghost, 0, 'no ghost'); });
-    check('a tap on a follower, then on a hex: placed; its row in the list says where', () => { same(r.tapped, '0:0', 'tapped'); ok(/FRONT · MIDDLE/.test(r.label), 'its label: ' + r.label); });
+    check('a tap on a follower, then on a hex: placed; its row in the list says where, with its letter', () => { same(r.tapped, '0:0', 'tapped'); ok(/^[A-Z]+ · B · FRONT · MIDDLE/.test(r.label), 'its label (B: the free letter, A being the first one\'s): ' + r.label); });
+    check('THE TEAM POSITIONS, A, B AND C (the owner, 2026-12-12: "You choose which position he is in the formation a b or c"): each spot a lettered hex; a follower dragged onto an empty hex takes its letter with it, or a free one; the two that swap hexes swap letters', () => {
+        same(r.letters, 'A3:1,B0:0,C1:1', 'the lettered hexes (the first onto B; the second onto an empty hex took A there; the two swapped hexes and letters; the second came off; the third onto an empty hex took B, the free one, there)');
+    });
+    check('the Command Center: TEAM POSITION at the top of the settings column (the formation in use named), PLAY STYLE under it; B for one off the formation puts it on B, and the one there moves to the free spot', () => {
+        same(r.ccDds.split('|').slice(0, 2).join('|'), 'TEAM POSITION · OFFENSIVE|PLAY STYLE', 'the column'); same(r.ccVal0, 'NONE', 'one off the formation'); same(r.ccOpts, 'A,B,C,NONE', 'the choices');
+        same(r.ccPick, '3:1,0:0,1:1', 'the second (off the formation) on B, the third from B to C (the free one), the first on A as it was'); same(r.ccVal1, 'B · FRONT · MIDDLE', 'what it says after');
+    });
 }
 console.log(failures ? '\n' + failures + ' FAILING' : '\nall passed');
 process.exit(failures ? 1 : 0);

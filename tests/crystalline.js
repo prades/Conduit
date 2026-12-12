@@ -17,7 +17,7 @@ const os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
 const { FOE } = require('./testfoe.js');
-process.on('unhandledRejection', () => {});
+const { failLoud, failLoudCatch, failLoudExit } = require('./failloud.js'); failLoud();   // a throw outside a check fails the suite (tests/failloud.js)
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
 function group(n) { console.log('\n' + n); }
@@ -367,5 +367,5 @@ const restOf = (n, k) => Math.max(1, Math.round((n + 1) / k) - 1);   // the rest
         }
     }
 
-    console.log(failures ? `\n${failures} failing` : '\nall passing'); process.exit(failures ? 1 : 0);
-})();
+    console.log(failures ? `\n${failures} failing` : '\nall passing'); failLoudExit(failures);
+})().catch(failLoudCatch);

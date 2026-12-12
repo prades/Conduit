@@ -96,7 +96,7 @@ function dialoguePlace(force) {
         const qb = at ? (isFinite(at.bottom) ? at.bottom : at.top + (at.height || 0)) : 0;   // (a rectangle without its bottom: the test sandbox's)
         left = at ? Math.round(at.left) : DIALOGUE.margin; top = (at ? Math.round(qb) + DIALOGUE.above : DIALOGUE.margin) + DIALOGUE.rise;   // (room over it for the portrait standing out of its top)
         const net = typeof _fnRect !== "undefined" && _fnRect && _fnRect.w > 0 ? { left: _fnRect.x, top: _fnRect.y, width: _fnRect.w } : null, low = top + DIALOGUE.h + 2 * (DIALOGUE.choiceH + 10);   // (as tall as it is with two rows of choices)
-        for (const r of [_dlgRect("hudRight"), net]) if (r && r.width > 0 && r.left > W / 2 && r.top < low) right = Math.min(right, Math.round(r.left) - DIALOGUE.gap);
+        for (const r of [_dlgRect("hudRight"), net, _dlgSel("body.cb-on #cbScreen .cb-foes")]) if (r && r.width > 0 && r.left > W / 2 && r.top < low) right = Math.min(right, Math.round(r.left) - DIALOGUE.gap);
         bottom = top + DIALOGUE.h + DIALOGUE.above;
     } else {   // a phone: over the squad's row and the tool's chip, and clear of the round buttons at the right edge (SETTINGS, QUESTS: js/settings.js, js/questbox.js)
         for (const id of ["squadBar", "mixTool"]) { const r = _dlgRect(id); if (r && r.top > H * 0.45) bottom = Math.min(bottom, Math.round(r.top)); }

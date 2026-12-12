@@ -9,7 +9,7 @@ const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
 const { FOE } = require('./testfoe.js');
-process.on('unhandledRejection', () => {});
+const { failLoud, failLoudCatch, failLoudExit } = require('./failloud.js'); failLoud();   // a throw outside a check fails the suite (tests/failloud.js)
 
 let failures = 0;
 function group(n) { console.log('\n' + n); }
@@ -75,5 +75,5 @@ const rd = rel => fs.readFileSync(path.join(ROOT, rel), 'utf8');
     });
 
     console.log(failures ? `\n${failures} FAILING` : '\nall passing');
-    process.exit(failures ? 1 : 0);
-})();
+    failLoudExit(failures);
+})().catch(failLoudCatch);

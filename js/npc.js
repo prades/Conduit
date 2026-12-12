@@ -154,7 +154,8 @@ function followerSeekHeal(actor, foe) {
 
 // THE HEALING BAY (build 2026-11-17jo; the owner, 2026-12-11: "the charging station in the middle of the map, the hexagon map, should be redesigned a little bit, and it should be a healing bay";
 // asked: "Stand it to heal, remove the gun or recharge aspect", "Your squad", "Healing only"; its look, of three drafts: "Mend halo", design/props/models/healbay.js). The hexagon ground floor's
-// (?hexfloor): seven hexes of the floor in the charging station's place (design/maps/hex-ground-floor/furnishing.py), walked on but for its pylon (js/facility.js FAC_WALK_ON). No station, no tap.
+// (?hexfloor): seven hexes of the floor in the Experiment Lab's bay, where the stairwell down to the Cold Storage was (the owner, 2026-12-12: "Move the healing pad to the experiment lab. Made
+// room for it, remove stairs to cold storage"; in the charging station's place in the Main Hallway before) (design/maps/hex-ground-floor/furnishing.py), walked on but for its pylon (js/facility.js FAC_WALK_ON). No station, no tap.
 //  - STANDING ON IT: every HEAL_BAY.every frames, a follower of yours (your squad; a clone of yours too) standing on any of its seven hexes heals HEAL_BAY.share of its max health (healUnit:
 //    a green "+n" over it). You, the cube, do not. Not while a card battle is on (the battle has its own healing).
 //  - IT WALKS THERE ON ITS OWN: out of a fight (no enemy it has seen), a follower of yours that is hurt, while it and you are both within HEAL_BAY.reach tiles of the bay, walks onto a hex of the
@@ -557,7 +558,7 @@ function followPlayer(actor) {
 // A step of a follower's mind, with two card attacks' marks (cardAttackTry): WRAITHFIRE's ghost moves itself (wraithfireTick), and a VOLTAGE FIELD's mark makes it faster for this step
 function updateNPC(actor) {
     if (typeof cardBattleHolds === "function" && cardBattleHolds(actor)) return;   // CARD BATTLES' turns: everyone in the battle but the one whose turn it is holds still (js/cardbattle.js)
-    if (actor && actor._ctShow && typeof circuitTutorialHolds === "function" && circuitTutorialHolds(actor)) return;   // THE CIRCUIT'S TUTORIAL: a creature on show moves by its hop alone (js/circuittutorial.js)
+    if (actor && (actor._ctShow || actor._ctHop) && typeof circuitTutorialHolds === "function" && circuitTutorialHolds(actor)) return;   // THE CIRCUIT'S TUTORIAL: a creature on show moves by its hop alone (js/circuittutorial.js)
     if (actor && actor._wraith && typeof wraithfireTick === "function") { wraithfireTick(actor); return; }
     const v = actor && actor._voltUntil > (typeof frame !== "undefined" ? frame : 0) ? actor._voltMove || 1 : 1, x0 = actor ? actor.x : 0, y0 = actor ? actor.y : 0;
     if (v === 1) _updateNPCStep(actor);

@@ -6,14 +6,15 @@
 //   SWITCHING          the pack's SWITCH CLASS; each class keeps its perks (and rank), its stage, the weapon it last held (the Gunslinger's machine gun, once the locker has given it: the only
 //                      personal weapon since build 2026-11-17at; the others hold none), its kit and cases given once; the Mutator's clone waits
 //   SAVED              the save keeps every class's progress; a new game (the Crystal destroyed) starts them all afresh
-// 2026-12-12, THE SWITCH TO THE HEXAGON FLOOR (docs/HEXAGON-SWITCH-PLAN.md §(e)): every address's floor is the hexagon floor now. This suite tests the OLD ground floor (its rooms, doorways,
-// relays, old tutorial or old Sewers), so it runs with ?hexfloor=off, the way back that still has it; what it holds is the old floor's, not what players get.
+// 2026-12-12, MOVED TO THE HEXAGON FLOOR (the owner, asked whether to move the suites still set up on the old ground floor: "Now"; docs/OPEN-QUESTIONS.md, "The capsule", item 3): from the
+// switch until then this suite ran on the old floor, the way back; it runs on the tests' own game now, the hexagon floor ('?tutorial=skip'), its set-ups on the floor's rooms and areas. What
+// only the old floor had is retired where it was checked, each with a dated note; a check that changed for the floor says so where it is.
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
 const { FOE } = require('./testfoe.js');
-process.on('unhandledRejection', () => {});
+const { failLoud, failLoudCatch, failLoudExit } = require('./failloud.js'); failLoud();   // a throw outside a check fails the suite (tests/failloud.js)
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
 function group(n) { console.log('\n' + n); }
@@ -22,7 +23,7 @@ function ok(c, m) { if (!c) throw new Error(m); }
 function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`); }
 
 (async () => {
-    const context = vm.createContext(makeBrowserSandbox({}, '?hexfloor=off'));
+    const context = vm.createContext(makeBrowserSandbox({}));
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
@@ -80,9 +81,9 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
     check('the start kit comes once for each class, and each class\'s supply cases arrive the first time it is chosen, not again', () => {
         const r = J(`(function(){ __fresh(); const o = {}, cases = id => _fp.items.filter(i => i.fp === 'pickup' && i.cls === id).length;
-            classChoose('gunslinger', true); o.g1 = [invCount('flare'), cases('gunslinger')]; classChoose('mutator', true); o.m1 = [invCount('mutagen_sample'), cases('mutator')];
-            classChoose('gunslinger', true); classChoose('mutator', true); classChoose('gunslinger', true); o.again = [invCount('flare'), invCount('mutagen_sample'), cases('gunslinger'), cases('mutator')]; return o; })()`);
-        ok(r.g1[0] === 1 && r.g1[1] > 0, 'the Gambler\'s kit and cases: ' + r.g1); ok(r.m1[0] === 1 && r.m1[1] > 0, 'the Mutator\'s kit and cases: ' + r.m1);
+            classChoose('gunslinger', true); o.g1 = [invCount('flare'), cases('gunslinger')]; const c0 = invCount('power_cell'); classChoose('technomancer', true); o.m1 = [invCount('power_cell') - c0, cases('technomancer')];
+            classChoose('gunslinger', true); classChoose('technomancer', true); classChoose('gunslinger', true); o.again = [invCount('flare'), invCount('power_cell') - c0, cases('gunslinger'), cases('technomancer')]; return o; })()`);
+        ok(r.g1[0] === 1 && r.g1[1] > 0, 'the Gambler\'s kit and cases: ' + r.g1); ok(r.m1[0] === 1 && r.m1[1] > 0, 'the Technomancer\'s kit and cases: ' + r.m1);   /* (the Technomancer's, its mech parts in the Experiment Lab's bay: the Mutator's mutagen cases until 2026-12-12, which were in the old floor's rooms; the hexagon floor has none) */
         same(r.again.join(), [1, 1, r.g1[1], r.m1[1]].join(), 'switching back and forth gave the kit or the cases again');
     });
     check('the weapon in hand is the class\'s, and only the Gambler has one (build 2026-11-17at): none until the weapon locker\'s perk is its, then the machine gun, and the machine gun again when you come back to it; a Mutator and a Technomancer hold none, cannot take the Gambler\'s, and what was armed is put away with it; another class\'s weapon is never left in hand', () => {
@@ -93,15 +94,9 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.before.join(), 'false,false,', 'a Gambler before the locker took the machine gun'); same(r.take, true, 'the Gambler with the perk could not take it'); same(r.armed, true, 'the Gambler\'s gun did not arm');
         same(r.mut.join(), 'false,false,false,,0', 'as a Mutator: still armed, or the Gambler\'s gun taken'); same(r.tech.join(), 'false,false,,0', 'as a Technomancer: the Gambler\'s gun taken'); same(r.mine, true, 'back to the Gambler: the machine gun is not in hand');
     });
-    check('each class\'s stage is its own: the one you leave is put away as far as it got (its step, what it counted, and only the kills made while you were it), the one you come back to carries on; the picker shows each one\'s rank and objectives', () => {
-        const r = J(`(function(){ const S = __fresh(), o = {}; classChoose('gunslinger', true); __frames(2); classGrant('machinegun'); tutTally('flare'); lifetimeKills += 2; __frames(2); o.g = [S.cstep, (lifetimeKills - S.ck0), tutCount('flare')];
-            classChoose('technomancer', true); __frames(2); o.t = [S.cstep, tutCount('flare')]; lifetimeKills += 5; __frames(2); o.tk = (lifetimeKills - S.ck0);
-            classChoose('gunslinger', true); __frames(2); o.back = [(lifetimeKills - S.ck0), tutCount('flare'), tutClassProgress('gunslinger').join('/'), tutClassProgress('technomancer').join('/'), tutClassProgress('mutator').join('/')];
-            o.said = Object.keys(S.said).filter(k => /^c:/.test(k)).sort().join(); return o; })()`);
-        ok(r.g[0] >= 1 && r.g[1] === 2 && r.g[2] === 1, 'the Gambler\'s stage: ' + r.g); same(r.t.join(), '0,0', 'the Technomancer\'s stage began afresh'); same(r.tk, 5, 'the Technomancer\'s kills');
-        same(r.back[0], 2, 'the Gambler\'s kills counted the Technomancer\'s too'); same(r.back[1], 1, 'its tally'); same(r.back[2], '1/3', 'the Gambler\'s objectives (in order: its gear is done; the cameras are next, the flare already lit counts when they are)'); same(r.back[3], '0/1', 'the Technomancer\'s (one step, its gear: its relay step went with the relay repairs, build 2026-11-07qq, its punch and its arc with the gauntlet, build 2026-11-17at)'); same(r.back[4], '0/2', 'the Mutator\'s (never been: two steps, its lash went in build 2026-11-17at, its clone and its upgrade on 2026-12-11)');
-        ok(/c:gunslinger:perk/.test(r.said), 'each class says its own steps: ' + r.said);
-    });
+    // (Retired 2026-12-12, the move to the hexagon floor: each class's stage its own, put away as far as it got and carried on when you come back, its objectives in the picker. On the hexagon
+    // floor the class stages wait, paused (the owner, 2026-12-12: they move to a lab in The Underground; js/tutorial.js tutClassStage; tests/hexfloor.js), so no stage steps on; a save's stages
+    // are still kept and read (below, and tests/classstage.js).)
 
     group('SAVED UNTIL THE CRYSTAL FALLS');
     check('the save keeps every class\'s progress (the classes you have been, each one\'s stage, the weapon each last held; the clone waiting too, till the clones went, 2026-12-11) and a reload puts it back; a game saved before classes switched comes back with its one class; a new game (the Crystal destroyed) begins every class afresh', () => {
@@ -120,5 +115,5 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
 
     console.log(failures ? `\n${failures} FAILING` : '\nall passing');
-    process.exit(failures ? 1 : 0);
-})();
+    failLoudExit(failures);
+})().catch(failLoudCatch);

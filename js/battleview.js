@@ -238,13 +238,7 @@ const BV_FLOOR0 = -1e6, BV_STAMP0 = -9e5, BV_DECAL0 = -5e5;
 // (x, y) in the facility's floor coordinates (js/facilityplay.js _fpP); local x runs up-right along the floor, local y towards the camera
 function _bvOnFloor(x, y, fn) { _fpBase = facilityLiftPx(x, y); const o = _fpP(x, y, 0); ctx.save(); ctx.translate(o[0], o[1]); ctx.transform(1, -0.5, 1, 0.5, 0, 0); ctx.globalAlpha *= _bv.k; try { fn(); } finally { ctx.restore(); } }
 const BV_FLOOR_FACE = '"BV Titan", "Arial Black", Impact, sans-serif';   // the floor's one face (Titan One: fonts/battle, docs/BATTLE-LOOK.md)
-function _bvFloorWord(text, x, y, col, shake, alpha) {
-    _bvOnFloor(x, y, () => {
-        ctx.globalAlpha *= alpha; ctx.font = "19px " + BV_FLOOR_FACE; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round";
-        const f = _bvF(), sx = shake ? Math.sin(f * 2.1) * shake : 0, sy = shake ? Math.cos(f * 2.9) * shake * 0.6 : 0;
-        ctx.lineWidth = 5; ctx.strokeStyle = "rgba(5,6,12,0.85)"; ctx.strokeText(text, sx, sy); ctx.fillStyle = col; ctx.fillText(text, sx, sy);
-    });
-}
+function _bvFloorWord(text, x, y, col, shake, alpha) { _bvOnFloor(x, y, () => battleFloorText(text, col, shake, alpha)); }
 // an element's symbol (the energy cards' glyphs, js/energy.js ENERGY_GLYPHS), in its colour, made once
 function _bvGlyph(id) {
     if (_bvDraw.glyphs[id] !== undefined) return _bvDraw.glyphs[id];
@@ -259,20 +253,37 @@ function _bvGlyph(id) {
 }
 // a creature's bar on the floor before it, its level and its element's tag at the bar's left end
 function _bvCreatureBar(a, bx, by) {
-    const L = BATTLE_VIEW.bar.len, T = BATTLE_VIEW.bar.thick, f = Math.max(0, Math.min(1, battleBarHealth(a) / (a.maxHealth || 1))), f0 = _bvF(), at = _bvDraw.unitHit.get(a), k = at === undefined ? 1e9 : f0 - at, S = BATTLE_VIEW.num.shake;
+    const f = Math.max(0, Math.min(1, battleBarHealth(a) / (a.maxHealth || 1))), f0 = _bvF(), at = _bvDraw.unitHit.get(a), k = at === undefined ? 1e9 : f0 - at, S = BATTLE_VIEW.num.shake;
     _bvOnFloor(bx, by, () => {
         if (k >= 0 && k < S) ctx.translate(Math.sin(k * 2.6) * 1.2 * (1 - k / S), 0);   // a number landing shakes it, a little (the owner: less jumping)
-        ctx.fillStyle = "rgba(5,7,14,0.8)"; ctx.fillRect(-L / 2 - 2, -T / 2 - 2, L + 4, T + 4); ctx.fillStyle = "#e8443a"; ctx.fillRect(-L / 2, -T / 2, L * f, T);
-        ctx.fillStyle = "rgba(255,255,255,0.25)"; ctx.fillRect(-L / 2, -T / 2, L * f, 3); ctx.strokeStyle = "rgba(230,240,255,0.7)"; ctx.lineWidth = 1.2; ctx.strokeRect(-L / 2 - 2, -T / 2 - 2, L + 4, T + 4);
-        for (const c of _bvDraw.chunks) { if (c.a !== a) continue; const j = f0 - c.at; if (j < 0 || j > 18) continue;   // the piece a number knocked off: white for a moment, then falling away
-            ctx.save(); ctx.globalAlpha *= 1 - j / 18; ctx.translate(-L / 2 + L * c.f1, j * 1.1); ctx.rotate(j * 0.035); ctx.fillStyle = j < 3 ? "#ffffff" : "#e8443a"; ctx.fillRect(0, -T / 2, L * (c.f0 - c.f1), T); ctx.restore(); }
-        const el = a.element && a.element !== "none" && typeof ELEMENTS !== "undefined" ? ELEMENTS.find(e => e.id === a.element) : null, lv = "LV" + (a.level || 1);
-        let x = -L / 2 - 6; ctx.font = "12px " + BV_FLOOR_FACE; ctx.textAlign = "right"; ctx.textBaseline = "middle"; ctx.lineJoin = "round"; ctx.lineWidth = 3.5; ctx.strokeStyle = "rgba(5,6,12,0.9)";
-        ctx.strokeText(lv, x, 0.5); ctx.fillStyle = "#eef3fa"; ctx.fillText(lv, x, 0.5);
-        x -= ctx.measureText(lv).width + 5;
-        const im = el && !el.none ? _bvGlyph(el.id) : null;
-        if (el && !el.none) { const q = 15; ctx.fillStyle = "rgba(5,7,14,0.85)"; ctx.fillRect(x - q, -q / 2, q, q); ctx.strokeStyle = el.color; ctx.lineWidth = 1.3; ctx.strokeRect(x - q, -q / 2, q, q); if (im) ctx.drawImage(im, x - q + 2, -q / 2 + 2, q - 4, q - 4); }
+        battleFloorBar(a, f, 0, () => {
+            for (const c of _bvDraw.chunks) { if (c.a !== a) continue; const j = f0 - c.at; if (j < 0 || j > 18) continue;   // the piece a number knocked off: white for a moment, then falling away
+                const L = BATTLE_VIEW.bar.len, T = BATTLE_VIEW.bar.thick; ctx.save(); ctx.globalAlpha *= 1 - j / 18; ctx.translate(-L / 2 + L * c.f1, j * 1.1); ctx.rotate(j * 0.035); ctx.fillStyle = j < 3 ? "#ffffff" : "#e8443a"; ctx.fillRect(0, -T / 2, L * (c.f0 - c.f1), T); ctx.restore(); }
+        });
     });
+}
+// THE BAR ITSELF, in the floor's own frame (local x along it, from its middle; a unit is 1/60 of a tile, as everything the 2D writes on its floor): its dark back, the piece just lost (pale, to `chip`
+// of its length: a card battle's), its health (`f` of its length, from the left), its light top and edge, then `more` (the 2D's falling pieces), then its level and its element's tag at its left end.
+// The 2D's (_bvCreatureBar) and, since build 2026-11-17kf, a card battle's where the 3D view draws the fight (js/cardbattle.js _cbFloorBar: the owner, 2026-12-12, "I want this in the players game").
+function battleFloorBar(a, f, chip, more) {
+    const L = BATTLE_VIEW.bar.len, T = BATTLE_VIEW.bar.thick;
+    ctx.fillStyle = "rgba(5,7,14,0.8)"; ctx.fillRect(-L / 2 - 2, -T / 2 - 2, L + 4, T + 4);
+    if (chip > f) { ctx.fillStyle = "#ffe6dc"; ctx.fillRect(-L / 2, -T / 2, L * chip, T); }
+    ctx.fillStyle = "#e8443a"; ctx.fillRect(-L / 2, -T / 2, L * f, T);
+    ctx.fillStyle = "rgba(255,255,255,0.25)"; ctx.fillRect(-L / 2, -T / 2, L * f, 3); ctx.strokeStyle = "rgba(230,240,255,0.7)"; ctx.lineWidth = 1.2; ctx.strokeRect(-L / 2 - 2, -T / 2 - 2, L + 4, T + 4);
+    if (more) more();
+    const el = a.element && a.element !== "none" && typeof ELEMENTS !== "undefined" ? ELEMENTS.find(e => e.id === a.element) : null, lv = "LV" + (a.level || 1);
+    let x = -L / 2 - 6; ctx.font = "12px " + BV_FLOOR_FACE; ctx.textAlign = "right"; ctx.textBaseline = "middle"; ctx.lineJoin = "round"; ctx.lineWidth = 3.5; ctx.strokeStyle = "rgba(5,6,12,0.9)";
+    ctx.strokeText(lv, x, 0.5); ctx.fillStyle = "#eef3fa"; ctx.fillText(lv, x, 0.5);
+    x -= ((ctx.measureText ? ctx.measureText(lv) : null) || { width: lv.length * 7 }).width + 5;
+    const im = el && !el.none ? _bvGlyph(el.id) : null;
+    if (el && !el.none) { const q = 15; ctx.fillStyle = "rgba(5,7,14,0.85)"; ctx.fillRect(x - q, -q / 2, q, q); ctx.strokeStyle = el.color; ctx.lineWidth = 1.3; ctx.strokeRect(x - q, -q / 2, q, q); if (im) ctx.drawImage(im, x - q + 2, -q / 2 + 2, q - 4, q - 4); }
+}
+// a word written on the floor (WEAK!, STUNNED), in the floor's own frame: shaking, in the floor's face. The 2D's (_bvFloorWord) and a card battle's (js/cardbattle.js)
+function battleFloorText(text, col, shake, alpha) {
+    ctx.globalAlpha *= alpha; ctx.font = "19px " + BV_FLOOR_FACE; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round";
+    const f = _bvF(), sx = shake ? Math.sin(f * 2.1) * shake : 0, sy = shake ? Math.cos(f * 2.9) * shake * 0.6 : 0;
+    ctx.lineWidth = 5; ctx.strokeStyle = "rgba(5,6,12,0.85)"; ctx.strokeText(text, sx, sy); ctx.fillStyle = col; ctx.fillText(text, sx, sy);
 }
 // js/facilityplay.js facilityDrawItems: what is written on the floor joins the draw list, over the floor and under all that stands on it
 function battleViewDecals(drawList) {

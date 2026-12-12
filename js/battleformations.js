@@ -12,10 +12,18 @@
 // following places (js/formation.js), which are another thing. Grid size the agent's, provisional.
 const FORMATIONS = { names: ["OFFENSIVE", "DEFENSIVE", "BALANCED"], depth: 5, wide: 3, cols: ["FRONT", "", "", "", "BACK"], drag: 8 };
 let formationSets = [[], [], []], formationInUse = 0, _fmnPick = null;   // (each set: [{ u: a follower's uid, d: its column (0 the front), s: its row (-1 the top .. 1) }])
+// THE TEAM POSITIONS, A, B AND C (the owner, 2026-12-12: "the play style right under that needs to be the team position. And you can select A, B, or C for that follower within your formations";
+// then "You choose which position he is in the formation a b or c"): each formation has three SPOTS, A, B and C, each a hex of its grid. A follower placed on a spot's hex is in that position;
+// picked in the Command Center (formationPick) it goes onto that spot (whoever stood there takes its old spot, or another free one). On the FORMATIONS tab the spots are lettered; a follower
+// dragged onto an empty hex takes its letter with it (its spot moves there), or the first free letter if it had none; dragged onto another, the two swap hexes and so swap letters. Where the
+// three start on a new grid (A at the front in the middle, B and C behind it, above and below) is the agent's, provisional.
+const FORMATION_SPOTS = { letters: ["A", "B", "C"], start: [[0, 0], [1, -1], [1, 1]] };
+let formationSpots = [0, 1, 2].map(() => _fmnSpotsStart());
+function _fmnSpotsStart() { return FORMATION_SPOTS.start.map(([d, s]) => ({ d, s })); }
 
 function formationsInGame() { return typeof decksInGame === "function" && decksInGame(); }
-function formationReset() { formationSets = [[], [], []]; formationInUse = 0; _fmnPick = null; }
-function formationSave() { return { use: formationInUse, grid: 1, sets: formationSets.map(s => s.map(c => ({ u: c.u, d: c.d, s: c.s }))) }; }   // (saved with the run's decks: js/decks.js deckSaveCollect)
+function formationReset() { formationSets = [[], [], []]; formationInUse = 0; _fmnPick = null; formationSpots = [0, 1, 2].map(() => _fmnSpotsStart()); }
+function formationSave() { return { use: formationInUse, grid: 1, sets: formationSets.map(s => s.map(c => ({ u: c.u, d: c.d, s: c.s }))), spots: formationSpots.map(sp => sp.map(c => ({ d: c.d, s: c.s }))) }; }   // (spots: the A, B and C of each, 2026-12-12; a record without them takes them from where its followers stand)   // (saved with the run's decks: js/decks.js deckSaveCollect)
 const _FMN_OLD = [[2, 0], [3, 1], [4, -1]];   // (a run saved with the three places, build gv: FRONT, MIDDLE, BACK on the hexes they stood on)
 function _fmnOk(d, s) { return Number.isInteger(d) && Number.isInteger(s) && d >= 0 && d < FORMATIONS.depth && Math.abs(s) <= (FORMATIONS.wide - 1) / 2; }
 function formationApply(o) {   // a run saved before formations, or an odd record: all three empty, the first in use
@@ -25,6 +33,14 @@ function formationApply(o) {   // a run saved before formations, or an odd recor
             if (Number.isFinite(c) && c > 0 && k < 3) { if (!out.some(x => x.u === c)) out.push({ u: c, d: _FMN_OLD[k][0], s: _FMN_OLD[k][1] }); return; }   // (the three places of build gv)
             if (!c || typeof c !== "object" || !(Number.isFinite(c.u) && c.u > 0) || !_fmnOk(c.d, c.s) || out.some(x => x.u === c.u) || has(c.d, c.s)) return; out.push({ u: c.u, d: c.d, s: c.s }); }); });
     if (Number.isInteger(o.use) && o.use >= 0 && o.use < 3) formationInUse = o.use;
+    formationSpots = formationSets.map((set, i) => {   // the A, B and C saved, when they are three good hexes apart; else (a run saved before them) the hexes its placed followers stand on, front to back, then the starting ones
+        const sp = Array.isArray(o.spots) ? o.spots[i] : null;
+        if (Array.isArray(sp) && sp.length === 3 && sp.every(c => c && _fmnOk(c.d, c.s)) && new Set(sp.map(c => c.d + "," + c.s)).size === 3) return sp.map(c => ({ d: c.d, s: c.s }));
+        const out = set.slice().sort((a, b) => a.d - b.d || a.s - b.s).slice(0, 3).map(c => ({ d: c.d, s: c.s }));
+        for (const c of _fmnSpotsStart()) if (out.length < 3 && !out.some(x => x.d === c.d && x.s === c.s)) out.push(c);
+        for (let d = 0; out.length < 3 && d < FORMATIONS.depth; d++) for (let r = -1; out.length < 3 && r <= 1; r++) if (!out.some(x => x.d === d && x.s === r)) out.push({ d, s: r });
+        return out;
+    });
 }
 function _fmnUid(f) { return typeof followerUid === "function" ? followerUid(f) : f && f.uid; }
 function _fmnSquad() { return typeof _cbSquadNow === "function" ? _cbSquadNow().filter(f => f) : []; }
@@ -35,8 +51,32 @@ function _fmnCellOf(i, f) { const set = formationSets[i]; return set && f ? set.
 function formationPlace(i, d, s, f) {
     const set = formationSets[i]; if (!set || !f || !_fmnOk(d, s)) return; const u = _fmnUid(f), mine = set.find(c => c.u === u), there = set.find(c => c.d === d && c.s === s && c.u !== u);
     if (mine && mine.d === d && mine.s === s) { set.splice(set.indexOf(mine), 1); return; }
+    const k = mine ? _fmnSpotAt(i, mine.d, mine.s) : -1;   // (its letter before the move)
     if (there) { if (mine) { there.d = mine.d; there.s = mine.s; } else set.splice(set.indexOf(there), 1); }
     if (mine) { mine.d = d; mine.s = s; } else set.push({ u, d, s });
+    if (!there && _fmnSpotAt(i, d, s) < 0) {   // onto an empty hex that is no spot: its letter goes with it (its spot moves there), or the first free one if it had none
+        const kk = k >= 0 ? k : _fmnFreeSpot(i, u); if (kk < 0) return;
+        const old = formationSpots[i][kk], stale = set.find(c => c.u !== u && c.d === old.d && c.s === old.s); if (stale) set.splice(set.indexOf(stale), 1);   // (one who has left the squad, on the free spot)
+        formationSpots[i][kk] = { d, s };
+    }
+}
+// the spot (0 A, 1 B, 2 C) a hex is, or -1; a spot nobody of the squad stands on (but `u`), or -1
+function _fmnSpotAt(i, d, s) { const sp = formationSpots[i]; return sp ? sp.findIndex(c => c.d === d && c.s === s) : -1; }
+function _fmnFreeSpot(i, u, not) { const ids = _fmnSquad().map(_fmnUid), set = formationSets[i]; return formationSpots[i].findIndex((c, k) => k !== not && !set.some(e => e.u !== u && ids.indexOf(e.u) >= 0 && e.d === c.d && e.s === c.s)); }
+// a follower's TEAM POSITION in a formation (the one in use unless `i` says): 0 A, 1 B, 2 C, or null (not placed, or on a hex that is no spot: a run saved before the letters)
+function formationPos(f, i) { const n = i === undefined ? formationInUse : i, c = _fmnCellOf(n, f); if (!c) return null; const k = _fmnSpotAt(n, c.d, c.s); return k < 0 ? null : k; }
+function formationLetter(k) { return k === null || k === undefined ? null : FORMATION_SPOTS.letters[k] || null; }
+function formationSpotWhere(k, i) { const c = formationSpots[i === undefined ? formationInUse : i][k]; return c ? _fmnWhere(c) : ""; }
+function formationAtSpot(k, i) { const n = i === undefined ? formationInUse : i, c = formationSpots[n][k]; return c ? formationAt(n, c.d, c.s) : null; }
+// the Command Center's TEAM POSITION: `f` to spot `k` of the formation in use (null: off the formation). One already there takes the spot `f` leaves, or, when `f` had none, another free
+// one (only when none is free does it leave the grid). Only for a follower of the squad, the formations' own (js/commandcenter.js).
+function formationPick(f, k) {
+    const i = formationInUse; if (!f || _fmnSquad().indexOf(f) < 0) return false;
+    if (k === null) { formationTakeOff(i, f); return true; }
+    const sp = formationSpots[i][k]; if (!sp) return false; const c = _fmnCellOf(i, f); if (c && c.d === sp.d && c.s === sp.s) return true;
+    const g = formationAt(i, sp.d, sp.s);
+    if (g && !c) { const j = _fmnFreeSpot(i, _fmnUid(g), k); if (j >= 0) { const to = formationSpots[i][j]; formationPlace(i, to.d, to.s, g); } }
+    formationPlace(i, sp.d, sp.s, f); return true;
 }
 function formationTakeOff(i, f) { const set = formationSets[i], c = _fmnCellOf(i, f); if (c) set.splice(set.indexOf(c), 1); }
 // the hex of the formation in use a follower starts on ({ d, s }), or null (js/cardbattle.js _cbLayout)
@@ -49,7 +89,7 @@ function formationOrder(list) {
     placed.sort((a, b) => { const p = formationCell(a), q = formationCell(b); return p.d - q.d || p.s - q.s; });
     return placed.concat(list.filter(f => placed.indexOf(f) < 0));
 }
-function formationSig() { return formationInUse + ":" + formationSets.map(s => s.map(c => c.u + "@" + c.d + "," + c.s).join(";")).join("/") + ":" + (_fmnPick ? _fmnUid(_fmnPick) : "") + ":" + _fmnSquad().map(_fmnUid).join(","); }
+function formationSig() { return formationInUse + ":" + formationSets.map(s => s.map(c => c.u + "@" + c.d + "," + c.s).join(";")).join("/") + ":" + formationSpots.map(sp => sp.map(c => c.d + "," + c.s).join(";")).join("/") + ":" + (_fmnPick ? _fmnUid(_fmnPick) : "") + ":" + _fmnSquad().map(_fmnUid).join(","); }
 
 // THE PANEL, the Cards sheet's FORMATIONS tab (js/cardsui.js): the three as tabs; the grid, the front toward the enemy, your cube behind; the squad at the side. A follower is dragged onto a
 // hex (from the side or from another hex; onto one taken, the two swap; dragged off the grid, it is taken off), or tapped, then a hex tapped.
@@ -58,7 +98,7 @@ function _fmnHexXY(d, s) { const col = FORMATIONS.depth - 1 - d, r = s + (FORMAT
 let _fmnDrag = null, _fmnNoTap = 0;
 function formationsBody(body, sec, el, btn, click) {
     const i = _cdFmnTab, squad = _fmnSquad(), busy = typeof cardBattleActive === "function" && cardBattleActive(), tap = fn => () => { if (_cdNowFmn() < _fmnNoTap) return; fn(); };
-    sec("FORMATIONS", "WHERE EACH FOLLOWER STANDS WHEN A FIGHT BEGINS · THE ONE IN USE IS EVERY FIGHT'S · DRAG A FOLLOWER ONTO A HEX" + (busy ? " · NOT IN A BATTLE" : ""));
+    sec("FORMATIONS", "WHERE EACH FOLLOWER STANDS WHEN A FIGHT BEGINS · THE ONE IN USE IS EVERY FIGHT'S · DRAG A FOLLOWER ONTO A HEX · A, B AND C ARE ITS TEAM POSITIONS" + (busy ? " · NOT IN A BATTLE" : ""));
     const tabs = el("div", "fm-tabs");
     FORMATIONS.names.forEach((n, j) => { const t = el("button", "fm-tab" + (j === i ? " on" : "") + (j === formationInUse ? " use" : ""), (j + 1) + " · " + n); t.type = "button"; t.setAttribute("data-fm", j); click(t, () => { _cdFmnTab = j; _fmnPick = null; cardsRender(true); }); tabs.appendChild(t); });
     body.appendChild(tabs);
@@ -68,6 +108,7 @@ function formationsBody(body, sec, el, btn, click) {
         const f = formationAt(i, d, s), xy = _fmnHexXY(d, s), h = el("button", "fm-hex" + (f ? "" : " empty") + (_fmnPick && f === _fmnPick ? " pick" : "")); h.type = "button";
         h.setAttribute("data-d", d); h.setAttribute("data-s", s); h.style.left = xy[0] + "px"; h.style.top = xy[1] + "px";
         if (f) { const cv = document.createElement("canvas"); cv.width = cv.height = 96; cv.className = "fm-pic"; h.appendChild(cv); _fmnThumb(cv, f); h.appendChild(el("i", "fm-nm", _fmnName(f))); h.setAttribute("data-uid", _fmnUid(f)); }
+        { const k = _fmnSpotAt(i, d, s); if (k >= 0) { h.classList.add("spot"); h.setAttribute("data-spot", FORMATION_SPOTS.letters[k]); h.appendChild(el("b", "fm-letter", FORMATION_SPOTS.letters[k])); } }   // its TEAM POSITION's letter
         if (!busy) { click(h, tap(() => { if (_fmnPick) { formationPlace(i, d, s, _fmnPick); _fmnPick = null; } else if (f) _fmnPick = f; cardsRender(true); })); if (f) _fmnDragFrom(h, f, i); }
         field.appendChild(h);
     }
@@ -80,7 +121,7 @@ function formationsBody(body, sec, el, btn, click) {
     squad.forEach(f => {
         const c = _fmnCellOf(i, f), row = el("button", "fm-card" + (_fmnPick === f ? " sel" : "")); row.type = "button"; row.setAttribute("data-uid", _fmnUid(f));
         const cv = document.createElement("canvas"); cv.width = cv.height = 96; cv.className = "fm-pic"; row.appendChild(cv); _fmnThumb(cv, f);
-        const w = el("div", "fm-cw"); w.appendChild(el("b", null, _fmnName(f))); w.appendChild(el("small", null, _fmnRole(f) + " · " + (c ? _fmnWhere(c) : "NOT PLACED") + (_fmnPick === f ? " · PICKED" : ""))); row.appendChild(w);
+        const w = el("div", "fm-cw"); w.appendChild(el("b", null, _fmnName(f))); const L = formationLetter(formationPos(f, i)); w.appendChild(el("small", null, _fmnRole(f) + " · " + (c ? (L ? L + " · " : "") + _fmnWhere(c) : "NOT PLACED") + (_fmnPick === f ? " · PICKED" : ""))); row.appendChild(w);
         if (!busy) { click(row, tap(() => { _fmnPick = _fmnPick === f ? null : f; cardsRender(true); })); _fmnDragFrom(row, f, i); }
         side.appendChild(row);
     });

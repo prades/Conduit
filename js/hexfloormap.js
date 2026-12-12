@@ -6,12 +6,8 @@ const HEX_FLOOR_MAP = {
     ],
     interiors: [],
     openings: [],
-    connections: [
-        {"id":"conn_lab_cold","rooms":["lab_hallway","cold_annex"],"portal":"portal_lab_cold"}
-    ],
-    portals: [
-        {"id":"portal_lab_cold","room":"lab_hallway","rect":[-30,412.48,-2,436.48],"arrive":[32,424.48],"to":"portal_cold_lab","label":"COLD STORAGE","kind":"stairs_down","well":true,"note":"The stairwell down to the Cold Storage, in the Experiment Lab's bay off the stairs hallway."}
-    ],
+    connections: [],
+    portals: [],
     props: [
         {"id":"hx_pool_a","room":"lab_hallway","shape":"poly","poly":[[397.4,345.28],[687,345.28],[732.6,266.48],[352,266.48]],"status":"placed","kind":"pool","note":"A pool of the fancy floor: water, not walkable; walkable where it is frozen (js/facility.js facilityIced)."},
         {"id":"hx_pool_b","room":"lab_hallway","shape":"poly","poly":[[416,501.48],[330.4,501.48],[245.78,632.48],[285.86,725.98]],"status":"placed","kind":"pool","note":"A pool of the fancy floor: water, not walkable; walkable where it is frozen (js/facility.js facilityIced)."},
@@ -48,7 +44,6 @@ const HEX_FLOOR_MAP = {
         {"id":"hx_cascadewall_1","room":"lab_hallway","shape":"poly","poly":[[352,266.48],[732.6,266.48],[732.6,274.48],[352,274.48]],"status":"placed","kind":"cascadewall","size":"19x1","face":0,"stretch":1.0016},
         {"id":"hx_cascadewall_2","room":"lab_hallway","shape":"poly","poly":[[330.4,501.48],[218.4,674.88],[225.12,679.22],[337.12,505.82]],"status":"placed","kind":"cascadewall","size":"10x1","face":0.9973,"stretch":1.0321},
         {"id":"junction","room":"lab_hallway","shape":"poly","poly":[[360.6,84.92],[379.4,84.92],[379.4,102.92],[360.6,102.92]],"status":"placed","kind":"junction"},
-        {"id":"heal_bay","room":"lab_hallway","shape":"poly","poly":[[660,503.84],[660,515.39],[670,521.16],[670,532.71],[680,538.48],[690,532.71],[700,538.48],[710,532.71],[710,521.16],[720,515.39],[720,503.84],[710,498.07],[710,486.52],[700,480.75],[690,486.52],[680,480.75],[670,486.52],[670,498.07]],"status":"placed","kind":"healbay"},
         {"id":"hx_hexsofaart_1","room":"lab_hallway","shape":"poly","poly":[[350.6,451.65],[389.4,451.65],[389.4,464.85],[350.6,464.85]],"status":"placed","kind":"hexsofaart","face":3.1416},
         {"id":"hx_hexsofaart_2","room":"lab_hallway","shape":"poly","poly":[[410.6,451.65],[449.4,451.65],[449.4,464.85],[410.6,464.85]],"status":"placed","kind":"hexsofaart","face":3.1416},
         {"id":"hx_hexsofaart_3","room":"lab_hallway","shape":"poly","poly":[[470.6,451.65],[509.4,451.65],[509.4,464.85],[470.6,464.85]],"status":"placed","kind":"hexsofaart","face":3.1416},
@@ -57,6 +52,7 @@ const HEX_FLOOR_MAP = {
         {"id":"chamber_2","room":"lab_hallway","shape":"poly","poly":[[-39.4,327.41],[-20.6,327.41],[-20.6,345.41],[-39.4,345.41]],"status":"placed","kind":"test_chamber"},
         {"id":"cabinet_1","room":"lab_hallway","shape":"poly","poly":[[-49.4,448.65],[-30.6,448.65],[-30.6,466.65],[-49.4,466.65]],"status":"placed","kind":"cabinet"},
         {"id":"mech_bay","room":"lab_hallway","shape":"poly","poly":[[10.6,448.65],[69.4,448.65],[69.4,483.97],[10.6,483.97]],"status":"placed","kind":"mech_bay"},
+        {"id":"heal_bay","room":"lab_hallway","shape":"poly","poly":[[-40,399.92],[-40,411.47],[-30,417.24],[-30,428.79],[-20,434.56],[-10,428.79],[0,434.56],[10,428.79],[10,417.24],[20,411.47],[20,399.92],[10,394.15],[10,382.6],[0,376.82],[-10,382.6],[-20,376.82],[-30,382.6],[-30,394.15]],"status":"placed","kind":"healbay"},
         {"id":"hx_generator_1","room":"lab_hallway","shape":"poly","poly":[[30,172.61],[38.14,167.91],[38.14,158.51],[30,153.81],[21.86,158.51],[21.86,167.91]],"status":"placed","kind":"generator","face":1.1071},
         {"id":"hx_hexrack_1","room":"lab_hallway","shape":"poly","poly":[[320,155.28],[328.14,150.58],[328.14,141.18],[320,136.48],[311.86,141.18],[311.86,150.58]],"status":"placed","kind":"hexrack"},
         {"id":"hx_hexrack_2","room":"lab_hallway","shape":"poly","poly":[[330,172.61],[338.14,167.91],[338.14,158.51],[330,153.81],[321.86,158.51],[321.86,167.91]],"status":"placed","kind":"hexrack"},
@@ -110,5 +106,5 @@ const HEX_FLOOR_MAP = {
     replaces: ["lab_hallway"],
     keep: ["door_arena_hallway","conn_arena_hallway","r_arena_steps","door_teleport_1_deck","conn_teleport_1_deck","r_deck_door_steps"],
     rename: {"teleport_room_1":"lab_hallway"},
-    drop: ["sign_4"]
+    drop: ["sign_4","portal_cold_lab","cold_lab_stairs"]
 };

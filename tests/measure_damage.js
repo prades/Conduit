@@ -8,7 +8,7 @@ const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
 const { FOE } = require('./testfoe.js');
-process.on('unhandledRejection', () => {});
+const { failLoud, failLoudCatch, failLoudExit } = require('./failloud.js'); failLoud();   // a throw outside a check fails the suite (tests/failloud.js)
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
 (async () => {
@@ -92,5 +92,5 @@ const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
     for (const [type] of CLASSES) out.summary.followerMeanByClass[type] = Math.round(mean(out.followerDamage.filter(d => d.type === type).map(d => d.dealt)));
     for (const race of ALL_RACES) out.summary.biteMeanByRace[race] = Math.round(mean(out.biteDamage.filter(d => d.race === race).map(d => d.taken)) * 10) / 10;
     console.log(JSON.stringify(out, null, 1));
-    process.exit(0);
-})();
+    process.exit(process.exitCode ? 1 : 0);   // (a measurement never fails, but a throw outside it does: tests/failloud.js)
+})().catch(failLoudCatch);

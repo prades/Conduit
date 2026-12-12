@@ -125,9 +125,8 @@ add('front_lobby', 'R', 'junction', [(18.5, 0.9)])
 # (the stair door down to the electrical domain stood beside it, at (19.5, 0.9), till 2026-12-11: the domain deleted, the owner, "Delete the electricity domain", "Area and creatures": docs/DOMAINS.md)
 # (the four diagonal rows in the middle are gone: the owner, 2026-11-28, "All of the computers need to be aligning the walls, not just stacked in the middle of the room")
 # (THE MECH BAY stood here, in the Warehouse, till 2026-12-05: moved to the Experiment Lab's bay, below, when the Warehouse became the card shop: docs/CARD-SHOP.md §1.1)
-# THE HEALING BAY in the charging station's place (the owner, 2026-12-11: "the charging station in the middle of the map, the hexagon map, should be redesigned a little bit, and it
-# should be a healing bay"; "Make them occupy a 7 tile space cleanly"; the look picked: "Mend halo", design/props/models/healbay.js): its hex and the six round it, walked on (js/facility.js FAC_WALK_ON)
-add('lab_hallway', 'R', 'healing bay', [(35.4 + dx, 20.9 + dy) for (dx, dy) in ((0, 0), (1, 0), (0.5, H), (-0.5, H), (-1, 0), (-0.5, -H), (0.5, -H))])
+# (THE HEALING BAY stood here, in the charging station's place in the Main Hallway, from 2026-12-11 till 2026-12-12: moved to the Experiment Lab's bay, below, where the stairwell down to the
+# Cold Storage was: the owner, 2026-12-12, "Move the healing pad to the experiment lab. Made room for it, remove stairs to cold storage")
 # (the two sentries taken out, the owner, 2026-12-06: "clean up the facility", the hex floor: floodlight towers and sentry turrets)
 # THE LOUNGE (small: laid by hand along its wall): three sofas against the lounge wall, a coffee table before each, the coffee machine and the whiteboard at its ends, plants
 # (the owner, 2026-11-29: "reassemble the lobby to where there's just couches along the wall facing outward, and then put some paintings up"; asked which is the lobby: "The Lounge"): four
@@ -147,7 +146,7 @@ for wl in json.load(open(os.path.join(HERE, 'draft-5-chosen.json')))['walls']:  
         if poly.buffer(0.05).intersects(seg): WALLS.setdefault(rid, []).append(seg)
 KEEP = list(OPENS) + [LineString([(19.0, 38.5), (22.5, 38.5)])]   # (the ways between rooms, and the arena's door: kept clear)
 KEEP += [q['poly'] for q in POOLS] + [STAIRZ.intersection(FLOORP.buffer(0)).buffer(-0.0)] if False else [q['poly'] for q in POOLS]
-for (a, b) in (((-1.9, 16.1), (0.3, 17.7)), ((4.0, 28.4), (13.6, 33.9))):   # (and the foyer to the Observation Deck's door: kept clear)   # (the lab bay's stairwell down to the Cold Storage, and the deck's)   # the stairwells (tools/hexfloor.js portals), kept clear
+for (a, b) in (((4.0, 28.4), (13.6, 33.9)),):   # (and the foyer to the Observation Deck's door: kept clear)   # (the deck's; the lab bay's stairwell down to the Cold Storage, ((-1.9, 16.1), (0.3, 17.7)), went 2026-12-12: the healing bay stands there)   # the stairwells (tools/hexfloor.js portals), kept clear
     KEEP.append(Polygon([(a[0] + OFF[0], a[1] + OFF[1]), (b[0] + OFF[0], a[1] + OFF[1]), (b[0] + OFF[0], b[1] + OFF[1]), (a[0] + OFF[0], b[1] + OFF[1])]))
 def ring(room, clear=1.3):   # the free hexes against its walls, in order round the room
     poly = ROOMS[room]; W = WALLS.get(room, []); c = poly.centroid; out = []
@@ -196,7 +195,7 @@ def wall_consoles(area, gap=3.4, labels=None, limit=None):
                         if rect.distance(Point(*hxp)) < 0.5: TAKEN.add((round(hxp[0], 2), round(hxp[1], 2)))
             t += gap
 wall_consoles('crystal_chamber')
-# THE EXPERIMENT LAB'S BAY (the owner, 2026-11-28: smaller, "It doesn't have all that junk in it anymore"; asked what stays: "Stations + Cold stairs"): its four stations against its walls, nothing else
+# THE EXPERIMENT LAB'S BAY (the owner, 2026-11-28: smaller, "It doesn't have all that junk in it anymore"; asked what stays: "Stations + Cold stairs"): its four stations against its walls, nothing else (the Cold stairs gone and the healing bay come, 2026-12-12)
 wall_consoles('hx_lab', labels=['serum hood'], limit=1)
 def once(area, labels, step=2):   # each piece once, on the hexes against the area's walls, a few apart
     hs = ring(area, 0.8); i = 0
@@ -218,6 +217,11 @@ PICKUPS = [   # (world tiles; the items and the class as today's cases in js/fac
     ('pk_hx_lab_legs_2', (3.4, 19.7), [['mech_leg', 2]], 'Two more legs by them (Technomancer).'),
     ('pk_hx_lab_core', (0.6, 24.6), [['mech_core', 1]], 'A mech core, left beside the mech bay (Technomancer).'),
 ]
+# THE HEALING BAY, MOVED HERE (the owner, 2026-12-12: "Move the healing pad to the experiment lab. Made room for it, remove stairs to cold storage"; before, from 2026-12-11, in the charging station's
+# place in the Main Hallway: "should be a healing bay", "Make them occupy a 7 tile space cleanly", the look "Mend halo", design/props/models/healbay.js): its hex and the six round it, walked on
+# (js/facility.js FAC_WALK_ON), on the floor the stairwell down to the Cold Storage left, in the bay's west middle: a hex's gap from the sequencer chamber, the analysis cabinet, the mech bay, the
+# serum hood and the mech's parts, the way in from the stairs hallway on its east open. The spot is the agent's, PROVISIONAL.
+place('hx_lab', 'R', 'healing bay', [(0.0 + dx, 24 * H + dy) for (dx, dy) in ((0, 0), (1, 0), (0.5, H), (-0.5, H), (-1, 0), (-0.5, -H), (0.5, -H))])
 run('crystal_chamber', 'R', [None, 'generator', None, None, None, None, None, None], 'corner relay cabinet')
 # THE SERVER ROOM'S MIDDLE (the owner, 2026-11-28: "servers are going to stay in little rows in the middle. Just make sure that they're not taking up the hallway"): short rows of four down the floor's
 # 60 degree line in its north block, an aisle between rows and a hex's gap from the wall racks; nothing in the way through, the room's south strip from the west openings to the Warehouse and the Lounge

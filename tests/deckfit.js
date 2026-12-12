@@ -7,15 +7,16 @@
 //   THE SEARCH    every word typed, anywhere in a card's name, words, kind, rarity, element, class and type, in any case
 //   THE SCREENS   (real browser, an iPad's 1024 × 768) the shop's SINGLES and the DECKS builder: the box hides what does not match as you type without redrawing the sheet (the same box stays, so the
 //                 keyboard stays up), the count, ✕, FITS MY DECK against the deck in use, FITS THIS DECK against the deck open (a card in it always shown), the big view stepping through the matches
-// 2026-12-12, THE SWITCH TO THE HEXAGON FLOOR (docs/HEXAGON-SWITCH-PLAN.md §(e)): on the hexagon floor, every address's now, the CARDS sheet has no SHOP tab (the shop's panels open from
-// the Card Shop's counter: tests/market.js). This suite's real page reads the SHOP tab, so it runs on the old floor (?hexfloor=off), where the tab is; the panels are the same code.
+// 2026-12-12, MOVED TO THE HEXAGON FLOOR (the owner: "Now"; docs/OPEN-QUESTIONS.md, "The capsule", item 3): on the hexagon floor the CARDS sheet has no SHOP tab (the shop opens from the
+// Card Shop's counter: tests/market.js), so this suite's real page opens it there (cardShopOpen) and finds REDEEM A CODE on the CARDS sheet; until then it ran on the old floor, the way back,
+// for the tab. The panels are the same code.
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
-process.on('unhandledRejection', () => {});
+const { failLoud, failLoudCatch, failLoudExit } = require('./failloud.js'); failLoud();   // a throw outside a check fails the suite (tests/failloud.js)
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
 function group(n) { console.log('\n' + n); }
@@ -56,7 +57,7 @@ const SCRIPT = `<script>window.addEventListener('load', function(){ setTimeout(a
     shardCount = 5000; deckReset(); energyReset(); energyAdd('toxic', 3); energyAdd('fire', 1); tacticAdd('fester', 1); tacticAdd('seep', 1); tacticAdd('heavy_blow', 1);
     var i = deckNew('POISON'); deckAdd(i, 'energy:toxic'); deckAdd(i, 'energy:toxic'); deckAdd(i, 'energy:toxic'); deckAdd(i, 'tactic:fester'); deckUse(i);
     // THE SHOP's SINGLES, the tactic cards
-    _cdTab = 'shop'; _cdShopTab = 'singles'; _cdShopKind = 'tactic'; _cdShopRar = 'all'; cardsOpen(); await wait(150);
+    _cdShopTab = 'singles'; _cdShopKind = 'tactic'; _cdShopRar = 'all'; if (cardShopHere()) { cardsClose(); cardShopOpen(); } else { _cdTab = 'shop'; cardsOpen(); } await wait(150);   // (on the hexagon floor the shop is the Card Shop's counter's sheet: the CARDS sheet has no SHOP there, 2026-12-12)
     var all = shown(), inp0 = type('poison'); await wait(60);
     out.singles = { bar: !!$('#cardsRoot .cd-findbar'), all: all.length, tactics: shopSinglesKeys().filter(function(k){ return shopKind(k) === 'tactic'; }).length, poison: shown(), want: all.filter(function(k){ return cardSearchMatch(k, 'poison'); }),
       sameBox: document.contains(inp0) && $('#cardsRoot .cd-find-in') === inp0, count: $('#cardsRoot .cd-findn').textContent, fits: $('#cardsRoot .cd-fits').textContent, fitsOn: $('#cardsRoot .cd-fits').classList.contains('on') };
@@ -86,7 +87,7 @@ function measure(w, h, query) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'df-')), file = path.join(dir, 'game.html');
     fs.writeFileSync(file, rd('game.html').replace(/<head>/i, '<head><base href="file://' + ROOT + '/">').replace(/<\/body>/i, () => SCRIPT));
     let dom = '';
-    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--window-size=' + w + ',' + h, '--virtual-time-budget=60000', '--dump-dom', require('./domstub.js').oldFloorPage('file://' + file + (query || ''))], { encoding: 'utf8', timeout: 180000, maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = e.stdout || ''; }
+    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--window-size=' + w + ',' + h, '--virtual-time-budget=60000', '--dump-dom', require('./domstub.js').testPage('file://' + file + (query || ''))], { encoding: 'utf8', timeout: 180000, maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = e.stdout || ''; }
     try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}
     const m = dom.match(/<pre id="__cd">([\s\S]*?)<\/pre>/); return m ? JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')) : undefined;
 }
@@ -177,5 +178,5 @@ function measure(w, h, query) {
         }
     }
 
-    console.log(failures ? `\n${failures} failing` : '\nall passing'); process.exit(failures ? 1 : 0);
-})();
+    console.log(failures ? `\n${failures} failing` : '\nall passing'); failLoudExit(failures);
+})().catch(failLoudCatch);

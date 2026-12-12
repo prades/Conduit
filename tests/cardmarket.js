@@ -5,8 +5,9 @@
 //   THE BATTLES   a real card battle won moves the played tactic card, the attack card, the squad's forms and the cube's class up and the enemy's forms down (by form: the owner, 2026-12-11); a Circuit battle
 //                 moves the robot and its forms
 //   THE SHOP      (real browser) a price that moved since your last visit has its arrow
-// 2026-12-12, THE SWITCH TO THE HEXAGON FLOOR (docs/HEXAGON-SWITCH-PLAN.md §(e)): on the hexagon floor, every address's now, the CARDS sheet has no SHOP tab (the shop's panels open from
-// the Card Shop's counter: tests/market.js). This suite's real page reads the SHOP tab, so it runs on the old floor (?hexfloor=off), where the tab is; the panels are the same code.
+// 2026-12-12, MOVED TO THE HEXAGON FLOOR (the owner: "Now"; docs/OPEN-QUESTIONS.md, "The capsule", item 3): on the hexagon floor the CARDS sheet has no SHOP tab (the shop opens from the
+// Card Shop's counter: tests/market.js), so this suite's real page opens it there (cardShopOpen) and finds REDEEM A CODE on the CARDS sheet; until then it ran on the old floor, the way back,
+// for the tab. The panels are the same code.
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
@@ -14,7 +15,7 @@ const os = require('os');
 const { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
 const { FOE } = require('./testfoe.js');
-process.on('unhandledRejection', () => {});
+const { failLoud, failLoudCatch, failLoudExit } = require('./failloud.js'); failLoud();   // a throw outside a check fails the suite (tests/failloud.js)
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
 function group(n) { console.log('\n' + n); }
@@ -47,17 +48,17 @@ const SCRIPT = `<script>${FOE}</script><script>window.addEventListener('load', f
   try {
     if (!(typeof facilityPlay !== 'undefined' && facilityPlay) && typeof facilityPlayStart === 'function') facilityPlayStart(); await wait(200);
     gameState.running = true; facilityBlackoutSet(false); if (typeof classPickerClose === 'function') classPickerClose(); classPickerOpen = false; await wait(100); gameState.running = false;
-    marketReset(); shardCount = 3000;
+    marketReset(); shardCount = 3000; var openShop = function(){ return cardShopHere() ? cardShopOpen() : openShop(); };   // (on the hexagon floor the shop is the Card Shop's counter's sheet, its shard counts open the collection: 2026-12-12)
     var mk = function(){ return $('#cardsRoot .cd-shop .cd-card[data-key="tactic:heavy_blow"] .cd-mkt'); }, mk2 = function(){ return $('#cardsRoot .cd-shop .cd-card[data-key="tactic:guard_break"] .cd-mkt'); };   /* (GUARD BREAK, Unrefined as BLOCK was: no BLOCK card since 2026-12-11) */
-    _cdShopTab = 'singles'; _cdShopKind = 'tactic'; _cdShopRar = 'all'; cardsOpenShop(); await wait(150);
+    _cdShopTab = 'singles'; _cdShopKind = 'tactic'; _cdShopRar = 'all'; openShop(); await wait(150);
     out.first = { open: cardsPanelOpen, cards: document.querySelectorAll('#cardsRoot .cd-shop .cd-card').length, arrow: !!mk(), price: shopValue('tactic:heavy_blow') };
     cardsClose(); out.seen = marketSeenPrice('tactic:heavy_blow');
     for (var i = 0; i < 20; i++) marketBattleEnd({ result: 'win', forms: ['form:quillstone'], foes: ['form:x1'], cards: ['tactic:heavy_blow'] });
     for (var j = 0; j < 20; j++) marketBattleEnd({ result: 'loss', forms: ['form:quillstone'], foes: ['form:x1'], cards: ['tactic:guard_break'] });
-    _cdShopTab = 'singles'; _cdShopKind = 'tactic'; cardsOpenShop(); await wait(150);
+    _cdShopTab = 'singles'; _cdShopKind = 'tactic'; openShop(); await wait(150);
     var a = mk(), b = mk2(); out.after = { price: shopValue('tactic:heavy_blow'), up: a ? a.className + '|' + a.textContent : null, down: b ? b.className + '|' + b.textContent : null, btn: ($('#cardsRoot .cd-shop .cd-card[data-key="tactic:heavy_blow"] .cd-btn .cd-bl') || {}).textContent,
       eq: !!document.querySelector('#cardsRoot .cd-shop .cd-card:not([data-key^="tactic:"]) .cd-mkt'), w: a ? Math.round(a.getBoundingClientRect().width) : 0, cardW: Math.round($('#cardsRoot .cd-shop .cd-card[data-key="tactic:heavy_blow"]').getBoundingClientRect().width) };
-    cardsClose(); _cdShopTab = 'singles'; cardsOpenShop(); await wait(150); out.again = !!mk(); cardsClose();
+    cardsClose(); _cdShopTab = 'singles'; openShop(); await wait(150); out.again = !!mk(); cardsClose();
   } catch (err) { out.err = String(err && err.stack || err); }
   var pre = document.createElement('pre'); pre.id = '__mk'; pre.textContent = JSON.stringify(out); document.body.appendChild(pre);
 }, 2500); });</script></body>`;
@@ -66,7 +67,7 @@ function realShop() {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cm-')), file = path.join(dir, 'game.html');
     fs.writeFileSync(file, rd('game.html').replace(/<head>/i, '<head><base href="file://' + ROOT + '/">').replace(/<\/body>/i, () => SCRIPT));
     let dom = '';
-    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--window-size=1024,768', '--virtual-time-budget=60000', '--dump-dom', require('./domstub.js').oldFloorPage('file://' + file)], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 180000, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = String(e.stdout || ''); }
+    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--window-size=1024,768', '--virtual-time-budget=60000', '--dump-dom', require('./domstub.js').testPage('file://' + file)], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 180000, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = String(e.stdout || ''); }
     try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}
     const m = dom.match(/<pre id="__mk">([\s\S]*?)<\/pre>/); return m ? JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')) : undefined;
 }
@@ -214,5 +215,5 @@ function realShop() {
     });
 
     console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-    process.exit(failures ? 1 : 0);
-})();
+    failLoudExit(failures);
+})().catch(failLoudCatch);

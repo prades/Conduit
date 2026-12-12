@@ -5,14 +5,15 @@
 // and the Reaver an evolution of the electric sniper." Asked: automatically at
 // a level; a stat boost and a signature move.
 // The page boots the facility (js/init.js); its tutorial director would level every follower to TUT.followerLevel, which is switched off here (the levels are the fixture's).
-// 2026-12-12, THE SWITCH TO THE HEXAGON FLOOR (docs/HEXAGON-SWITCH-PLAN.md §(e)): this suite's set-ups stand on the old ground floor's places (its coordinates, relays or the old tutorial's
-// objectives), so it runs on the old floor with ?hexfloor=off, the way back; what it checks is the same code on either floor unless its own lines say otherwise.
+// 2026-12-12, MOVED TO THE HEXAGON FLOOR (the owner, asked whether to move the suites still set up on the old ground floor: "Now"; docs/OPEN-QUESTIONS.md, "The capsule", item 3): from the
+// switch until then this suite ran on the old floor, the way back; it runs on the tests' own game now, the hexagon floor ('?tutorial=skip'), its set-ups on the floor's rooms and areas. What
+// only the old floor had is retired where it was checked, each with a dated note; a check that changed for the floor says so where it is.
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
 const { FOE } = require('./testfoe.js');
-process.on('unhandledRejection', () => {});
+const { failLoud, failLoudCatch, failLoudExit } = require('./failloud.js'); failLoud();   // a throw outside a check fails the suite (tests/failloud.js)
 
 let failures = 0;
 function check(name, fn) {
@@ -23,7 +24,7 @@ function ok(c, m) { if (!c) throw new Error(m); }
 function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`); }
 
 (async () => {
-    const sb = makeBrowserSandbox({}, '?hexfloor=off');
+    const sb = makeBrowserSandbox({});
     const context = vm.createContext(sb); vm.runInContext(FOE, context);
     for (const rel of scriptOrder()) {
         try { vm.runInContext(fs.readFileSync(path.join(ROOT, rel), 'utf8'), context, { filename: rel }); } catch (e) {}
@@ -415,10 +416,10 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
                 { const f = mk('hovershell'), a = mkP(22, 2), b = mkP(23.5, 2), far = mkP(28, 2); frame++; out.zap = { fired: shockZap(f), a: a.glitched || 0, b: b.glitched || 0, far: far.glitched || 0, hurtA: d(a) > 0, hurtB: d(b), arc: ZAP_ARC }; clear(); gone(f); }
                 // (the icicles fly here: in the open field off the map nothing stops a shot, as nothing stops sight above; and only the Rimestar and the boss are in the frame. Until build 2026-11-14s
                 // the field's missing floor stopped every icicle on its first step, and the boss was hurt only when a Brawler left by the checks before happened to strike it that frame: a pass by luck)
-                { const boss = mkP(22, 2); boss.isBoss = true; const f = mk('rimestar'), keepActors = actors, keepStop = facilityShotStopAt, off = (x, y) => !facilityRoomAt(x, y, _fp.F);
-                  facilityShotStopAt = function (x0, y0, x1, y1) { return off(x0, y0) && off(x1, y1) ? null : keepStop.apply(this, arguments); }; actors = [f, boss];
+                { const boss = mkP(22, -60); boss.isBoss = true; const f = mk('rimestar'); f.y = -60; const keepActors = actors, others = followers.filter(q => q !== f).map(q => [q, q.x, q.y, q.stunned]), keepStop = facilityShotStopAt, off = (x, y) => !facilityRoomAt(x, y, _fp.F);
+                  facilityShotStopAt = function (x0, y0, x1, y1) { return off(x0, y0) && off(x1, y1) ? null : keepStop.apply(this, arguments); }; actors = [f, boss]; for (const o of others) { o[0].x += 500; o[0].stunned = 1e4; } elementEffects.length = 0;   /* (2026-12-12, on the hexagon floor: the two stand far off the map (at y 2 the floor's north wall was three tiles off and put them back on it, out of the icicles' way), and only the Rimestar is near: a Frost Maw left by the checks before chomped the boss) */
                   try { frame++; icicleVolley(f); for (let i = 0; i < 80 && followerProjectiles.length; i++) { frame++; if (typeof updateFollowerProjectiles === 'function') updateFollowerProjectiles(); else render(); } }
-                  finally { actors = keepActors; facilityShotStopAt = keepStop; }
+                  finally { actors = keepActors; for (const o of others) { o[0].x = o[1]; o[0].y = o[2]; o[0].stunned = o[3]; } facilityShotStopAt = keepStop; }
                   out.boss = { stun: boss.stunned || 0, slow: boss.slowed || 0, hit: d(boss) > 0 }; clear(); gone(f); }
             } finally { if (keepStand) facilityStandOk = keepStand; }
             return out; })()`);
@@ -644,5 +645,5 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     });
 
     console.log(failures ? `\n${failures} FAILING` : '\nall passing');
-    process.exit(failures ? 1 : 0);
-})();
+    failLoudExit(failures);
+})().catch(failLoudCatch);
