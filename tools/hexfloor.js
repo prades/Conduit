@@ -17,6 +17,10 @@ const rooms = [{ id: ONE, label: 'Facility', level: 0, status: 'placed', wall_ma
 // THE CARRIERS' AREAS (the owner, 2026-12-06: "the carriers are movable. They move around and hang out around the server room and the experiment lab"): the outlines of the areas the
 // Circuit's robots keep to (js/circuit.js CIRCUIT.robots `area`), in sketch px, as `hangout`
 rooms[0].zones = {}; for (const id of ['front_lobby', 'hx_lab']) { const z = R.rooms.find(r => r.id === id); if (z) rooms[0].zones[id] = z.polygon.map(px); }
+// THE AREAS' NAMES ON SCREEN (the room tag, js/facilitynet.js facilityZoneName; the switch, 2026-12-12): each area of the floor by its outline and the name the approved draft gives it (the
+// Warehouse is THE CARD SHOP since 2026-12-05: docs/CARD-SHOP.md). The order is the draft's; the first area a spot is in names it. The agent's, PROVISIONAL.
+const AREA_NAME = { show_room: 'Card Shop' };
+rooms[0].areas = R.rooms.map(r => ({ id: r.id, label: AREA_NAME[r.id] || r.label, poly: r.polygon.map(px) }));
 const ch = rooms[0]; ch.objects = [{ id: 'crystal', type: 'objective', at: [108, 224], radius: 40, status: 'placed' }];   // (the Crystal: put on its hex by the furnishing, below)
 const openings = [], connections = [];
 // the stairs: down from the stairs hallway (8) to the Experiment Lab, a stairwell in each floor; up from the far end of the way to the Observation Deck (7) to the deck (provisional spots)

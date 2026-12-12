@@ -6,7 +6,7 @@
 
 // The build this file belongs to — the same as window.__PAGE_BUILD and the
 // ?v= on every script tag in game.html (the boot check compares them).
-const BUILD_VERSION = "2026-11-17jz";
+const BUILD_VERSION = "2026-11-17kd";
 // The address a picture is loaded from, by its .png path (build 2026-11-11c; tools/images.js): the one js/imgmap.js names (the picture's lossless WebP copy where that is smaller) with a
 // fingerprint of the picture, so a new build does not make a player download every picture again; a picture the map does not have yet: its path and the build.
 function imgSrc(p) { const m = typeof IMG_MAP !== "undefined" ? IMG_MAP[p] : undefined; return m || p + "?v=" + BUILD_VERSION; }
@@ -78,7 +78,11 @@ function enginePlan(protocol, search) {
     // ?instinct turned its steps on. THE GAME'S BATTLES since build 2026-11-17fu (the owner, 2026-12-04: "Instinct in main no switch"): the plain address over the web has them, ?instinct names
     // them anywhere (?engine=3d&battles=cards&instinct is the players' game off the web), and ?instinct=off is the card battles as they were, the way back.
     const instinct = !/[?&]instinct=off(?:&|$)/.test(s) && (plain || /[?&]instinct\b/.test(s));
-    return { view3d, cards: view3d && (bat ? bat === "cards" : plain || /[?&]cards\b/.test(s)), plain, cam, instinct };
+    // THE HEXAGON GROUND FLOOR (docs/FACILITY.md, "The hexagon ground floor"; docs/HEXAGON-SWITCH-PLAN.md): EVERY ADDRESS GETS IT since the switch (the owner, 2026-12-11: "Yes, everything"; 2026-12-12:
+    // "Switch now"): the players' 3D game, ?engine=2d, the plain address off the web and the website's background (?attract). ?hexfloor=off is the old ground floor, the way back for testing (the
+    // agent's, PROVISIONAL). js/facilitymap.js HEX_FLOOR_ON reads it from here. (?hexfloor, its builder's switch until then, still names it and changes nothing.)
+    const hexfloor = !/[?&]hexfloor=off(?:&|$)/.test(s);
+    return { view3d, cards: view3d && (bat ? bat === "cards" : plain || /[?&]cards\b/.test(s)), plain, cam, instinct, hexfloor };
 }
 const ENGINE_PLAN = enginePlan(typeof location !== "undefined" && location ? location.protocol : "", typeof location !== "undefined" && location ? location.search : "");
 // THE MODE BUTTON's choice (js/cardbattle.js cardBattleModeSet; the owner, 2026-11-23: "HUD button"), kept on this device: it wins over the plain address, not over one that names the fights (?battles=, ?cards)

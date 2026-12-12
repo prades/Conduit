@@ -175,7 +175,7 @@ function facilitySaveApply(d) {
     if (typeof fluxApply === "function") fluxApply(d.moved);   // the moved objects where they were put (before the player's spot: one cannot be put back on top of it; js/fluxmove.js)
     // where the player stood (if that is still floor), and the followers with them
     let at = d.at; if (at && Number.isFinite(at[0]) && Number.isFinite(at[1]) && !facilityStandOk(at[0], at[1]) && typeof undergroundSaveLanding === "function") at = undergroundSaveLanding(at) || at;   // (a game saved standing in the old Sewers, gone since THE UNDERGROUND took their place: in the arena by the way down)
-    if (at && Number.isFinite(at[0]) && Number.isFinite(at[1]) && facilityStandOk(at[0], at[1])) { player.x = player.targetX = player.visualX = at[0]; player.y = player.targetY = player.visualY = at[1]; player.fpPath = null; }
+    if (at && Number.isFinite(at[0]) && Number.isFinite(at[1]) && facilityStandOk(at[0], at[1])) { player.x = player.targetX = player.visualX = at[0]; player.y = player.targetY = player.visualY = at[1]; player.fpPath = null; _fp.loadedAt = true; }   // (loadedAt: the hexagon floor keeps you here, js/facilityplay.js hexFloorStart)
     for (const f of followers) { f.x = player.x + (Math.random() - 0.5) * 1.2; f.y = player.y + (Math.random() - 0.5) * 1.2; f.returningToCrystal = false; }
     if (typeof partyPlacePosted === "function") partyPlacePosted();   // the followers that held rooms are in them again (js/party.js)
     if (typeof techAbilityLoaded === "function") techAbilityLoaded();   // the technicians in the squad were in it: no first wait again (js/techabilities.js)

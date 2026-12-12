@@ -49,7 +49,13 @@ const stubCtx = () => new Proxy({}, {
 // `store` is handed in so a test can seed localStorage before the page boots,
 // which is the only way to exercise the restore-from-save paths.
 // `search`: the page's address after the ?, for a suite that needs a switch at boot (the old Sewers' suites: '?oldsewers', js/facilitymap.js OLD_SEWERS_ON).
-function makeBrowserSandbox(store = {}, search = '') {
+// THE TESTS' OWN GAME SINCE THE HEXAGON FLOOR BECAME EVERY ADDRESS'S (2026-12-12; docs/HEXAGON-SWITCH-PLAN.md §(e)): with no address given, a suite gets '?tutorial=skip', the hexagon floor
+// with the old three followers (electric, core, fire) and the Circuit's tutorial passed, the game most suites test their fights, cards and followers in. Until the switch it was the old floor's
+// plain address. A suite that means the plain address (a new game: no follower until one picks you) says so with '' (tests/foundation.js, tests/circuittutorial.js), and one that tests the old
+// floor says '?hexfloor=off'.
+const TESTS_DEFAULT_SEARCH = '?tutorial=skip';
+function makeBrowserSandbox(store = {}, search) {
+    if (search === undefined) search = TESTS_DEFAULT_SEARCH;
     const sandbox = {
         console,
         Math, JSON, Date, Object, Array, String, Number, Boolean, Map, Set, WeakMap, Symbol,
@@ -132,4 +138,13 @@ function fnSource(relFile, name) {
     return src.slice(at, i + 1);
 }
 
-module.exports = { ROOT, scriptOrder, makeBrowserSandbox, stubEl, stubCtx, configNums, fnSource };
+// the same for a suite's real page (a copy of game.html opened in the browser): its address gets '?tutorial=skip' unless it names the tutorial, the old floor, the website's background, a test room
+// or the catalog's stage itself (2026-12-12, the switch to the hexagon floor)
+function testPage(url) {
+    const u = String(url), q = u.indexOf('?') >= 0 ? u.slice(u.indexOf('?')) : '';
+    if (/[?&](tutorial=|hexfloor=off|attract|fluxlab|testchamber)/.test(q)) return u;
+    return u + (q && q !== '?' ? '&' : q === '?' ? '' : '?') + 'tutorial=skip';
+}
+// a suite of the old ground floor's (its rooms, relays, old tutorial or old Sewers: kept, with ?hexfloor=off, as the way back still has them): its real page's address with the old floor named
+function oldFloorPage(url) { const u = String(url); return /[?&]hexfloor=off/.test(u) ? u : u + (u.indexOf('?') >= 0 ? (/\?$/.test(u) ? '' : '&') : '?') + 'hexfloor=off'; }
+module.exports = { ROOT, scriptOrder, makeBrowserSandbox, testPage, oldFloorPage, stubEl, stubCtx, configNums, fnSource };

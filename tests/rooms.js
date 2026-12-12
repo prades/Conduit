@@ -2,6 +2,8 @@
 // ASKED: "Category 1 rooms: two followers. Main Hallway Level 2: three followers. Arena Level 2: six followers. These room capacities are separate from the three active squad slots", the hallway and the arena "automatically a level 2 just
 // because of the amount of space", every other room Category 1; "When recruiting a follower requires replacing an existing follower, let the player select which follower to replace", the replaced one "has option to go to a vacancy in the
 // rooms but if not confirm retirement"; the arena over its six removes its weakest by "Roster order" to a "free room, else retired". (Retiring is called EXILE now: tests/exile.js.)
+// 2026-12-12, THE SWITCH TO THE HEXAGON FLOOR (docs/HEXAGON-SWITCH-PLAN.md §(e)): every address's floor is the hexagon floor now. This suite tests the OLD ground floor (its rooms, doorways,
+// relays, old tutorial or old Sewers), so it runs with ?hexfloor=off, the way back that still has it; what it holds is the old floor's, not what players get.
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
@@ -17,7 +19,7 @@ function ok(c, m) { if (!c) throw new Error(m); }
 function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`); }
 
 (async () => {
-    const context = vm.createContext(makeBrowserSandbox({}));
+    const context = vm.createContext(makeBrowserSandbox({}, '?hexfloor=off'));
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context);

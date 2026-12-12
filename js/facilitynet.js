@@ -42,7 +42,15 @@ function facilityZoneName() {
     if (typeof facilityPlay === "undefined" || !facilityPlay || !_fp || !_fp.F) return null;
     const r = facilityRoomAt(player.visualX, player.visualY, _fp.F); if (r) _fp.zoneRoom = r.id;
     const area = _fp.zoneRoom ? facilityAreaAt(player.visualX, player.visualY, _fp.zoneRoom) : null;   // (a named part of a room: the Sewers' Nest)
-    return area ? area.label : _fp.zoneRoom ? facilityRoomName(_fp.zoneRoom) : null;
+    const hx = !area && _fp.zoneRoom ? facilityHexAreaAt(player.visualX, player.visualY, _fp.zoneRoom) : null;   // (THE HEXAGON GROUND FLOOR, one room: the name of its area you stand in)
+    return area ? area.label : hx ? hx : _fp.zoneRoom ? facilityRoomName(_fp.zoneRoom) : null;
+}
+// THE HEXAGON GROUND FLOOR's areas (js/hexfloormap.js, the room's `areas`: tools/hexfloor.js): the name of the one (x, y) is in, or null (the floor's own label then, "Facility"). Their outlines in tiles, made once.
+function facilityHexAreaAt(x, y, room) {
+    const r = _fp && _fp.F && _fp.F.byId ? _fp.F.byId.get(room) : null, A = r && r.raw && r.raw.hex_floor && Array.isArray(r.raw.areas) ? r.raw.areas : null; if (!A || typeof facilityScale !== "function") return null;
+    if (!r._hexAreas) Object.defineProperty(r, "_hexAreas", { value: A.map(a => ({ label: a.label, poly: a.poly.map(q => [q[0] / facilityScale() + 0.5, q[1] / facilityScale() + 0.5]) })), enumerable: false });
+    for (const a of r._hexAreas) if (facilityPointInPoly(x, y, a.poly)) return a.label;
+    return null;
 }
 // a named AREA of a room the point is in (decor of kind `area`: a rectangle with a label; the Sewers' east end is THE NEST, js/population.js), or null
 function facilityAreaAt(x, y, room) {
@@ -75,6 +83,54 @@ function _fnDial(cx, cy, N, S) {
     ctx.restore();
     _netText(Math.round(ch * 100) + "%", cx, cy - 3, 17, ch > rv ? "#fff" : "#ff6a4a", "center"); _netText("CRYSTAL", cx, cy + 12, 8, "#9fb4d8", "center", true);
 }
+// THE DECK GAUGE (the owner, 2026-12-12: "Make the crystal gauge at the top right [...] show deck details in the same sort of radial format"; asked: "Energy by element, Energy vs tactics, Card count,
+// Win chance", the Crystal's charge "Replace it" (nothing in the new game drains it: js/crystalpower.js crystalSafe), a tap "Open current equipped deck"). On the hexagon floor, the deck in use (js/decks.js):
+//   THE OUTER RING   its energy cards by element, a segment of each element's colour for its share (neutral in grey)
+//   THE INNER RING   energy (teal) against tactic cards (gold), by count
+//   THE MIDDLE       how many cards it holds; under the dial its name and its win chance
+//   THE WIN CHANCE   (the agent's, PROVISIONAL: the formula is open, docs/CARD-MARKET.md §2d) the mean market rating of its tactic cards (js/cardmarket.js marketRating; an energy card is not rated)
+//                    against an even field (CARD_MARKET.start), as chess reads two ratings: 1 / (1 + 10^((start - mean) / 400)). Levels are not counted yet. No tactic card: no chance shown ("—").
+function deckGaugeState() {
+    const d = typeof deckActive === "function" ? deckActive() : null, els = [], start = typeof CARD_MARKET !== "undefined" ? CARD_MARKET.start : 1000;
+    let energy = 0, tactic = 0, rSum = 0;
+    if (d && d.cards) for (const key in d.cards) {
+        const n = Math.max(0, d.cards[key] | 0), k = deckKeyKind(key); if (!n) continue;
+        if (k === "energy") { energy += n; const el = deckKeyId(key), e = els.find(q => q.el === el); if (e) e.n += n; else els.push({ el, n }); }
+        else if (k === "tactic") { tactic += n; rSum += n * (typeof marketRating === "function" ? marketRating(key) : start); }
+    }
+    els.sort((a, b) => b.n - a.n || (a.el < b.el ? -1 : 1));
+    const win = tactic ? 1 / (1 + Math.pow(10, (start - rSum / tactic) / 400)) : null;
+    return { name: d ? d.name : "NO DECK", count: energy + tactic, energy, tactic, els, win };
+}
+function _fnDeckDial(cx, cy, W) {
+    const D = deckGaugeState(), TAU = Math.PI * 2, top = -Math.PI / 2, R1 = 40, R2 = 28;
+    const g = ctx.createRadialGradient(cx, cy, R2 * 0.4, cx, cy, R1 + 18); g.addColorStop(0, "rgba(4,6,14,0.62)"); g.addColorStop(0.75, "rgba(4,6,14,0.38)"); g.addColorStop(1, "rgba(4,6,14,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R1 + 18, 0, TAU); ctx.fill();
+    ctx.lineCap = "butt"; ctx.lineWidth = 9; ctx.strokeStyle = "rgba(14,22,46,0.85)"; ctx.beginPath(); ctx.arc(cx, cy, R1, 0, TAU); ctx.stroke();
+    if (D.energy) { let a = top; const gap = D.els.length > 1 ? 0.04 : 0; for (const e of D.els) { const sw = TAU * e.n / D.energy; ctx.strokeStyle = e.el === ENERGY_NONE ? "#cfd8e3" : energyColor(e.el); ctx.beginPath(); ctx.arc(cx, cy, R1, a + gap / 2, a + sw - gap / 2); ctx.stroke(); a += sw; } }
+    ctx.lineWidth = 5; ctx.strokeStyle = "rgba(14,22,46,0.85)"; ctx.beginPath(); ctx.arc(cx, cy, R2, 0, TAU); ctx.stroke();
+    if (D.count) { const ef = D.energy / D.count; if (ef > 0) { ctx.strokeStyle = "#5fe0c8"; ctx.beginPath(); ctx.arc(cx, cy, R2, top, top + ef * TAU); ctx.stroke(); } if (ef < 1) { ctx.strokeStyle = "#ffd34d"; ctx.beginPath(); ctx.arc(cx, cy, R2, top + ef * TAU, top + TAU); ctx.stroke(); } }
+    ctx.lineWidth = 1.5; ctx.strokeStyle = "#5fe0c8"; ctx.globalAlpha = 0.55; ctx.beginPath(); ctx.arc(cx, cy, R1 + 6.5, 0, TAU); ctx.stroke(); ctx.globalAlpha = 0.35; ctx.beginPath(); ctx.arc(cx, cy, R2 - 5, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1;
+    _netText(String(D.count), cx, cy - 3, 17, "#fff", "center"); _netText("CARDS", cx, cy + 12, 8, "#9fb4d8", "center", true);
+    // THE LABELS (the owner, 2026-12-12: "Identify the different parts", "Labels on the gauge"): each element's segment named with its count beside it, outside the ring; the inner ring's two
+    // colours read under the name in their own colours; an empty outer ring says NO ENERGY
+    if (D.energy) { let a = top; for (const e of D.els) { const sw = TAU * e.n / D.energy, m = a + sw / 2, lx = cx + Math.cos(m) * (R1 + 12), ly = cy + Math.sin(m) * (R1 + 12), right = Math.cos(m) >= 0;
+        _netText((e.el === ENERGY_NONE ? "NEUTRAL" : String(e.el).toUpperCase()) + " " + e.n, lx + (right ? 2 : -2), ly, 9, e.el === ENERGY_NONE ? "#cfd8e3" : energyColor(e.el), Math.abs(Math.cos(m)) < 0.2 ? "center" : right ? "left" : "right", true); a += sw; } }
+    else _netText("NO ENERGY", cx, cy - R1 - 12, 9, "#8a93a8", "center", true);
+    const by = cy + R1 + 20;
+    _netTextFit(D.name, cx, by, 12, "#cfe0ff", "center", W - 4, true);
+    const eT = D.energy + " ENERGY", tT = D.tactic + " TACTIC", sep = " \u00b7 "; ctx.save(); ctx.font = uiMono(10); const we = ctx.measureText(eT).width, ws = ctx.measureText(sep).width, wt = ctx.measureText(tT).width; ctx.restore();
+    const lx0 = cx - (we + ws + wt) / 2; _netText(eT, lx0, by + 14, 10, "#5fe0c8", "left", true); _netText(sep, lx0 + we, by + 14, 10, "#8a93a8", "left", true); _netText(tT, lx0 + we + ws, by + 14, 10, "#ffd34d", "left", true);
+    _netText(D.win === null ? "WIN CHANCE \u2014" : "WIN CHANCE " + Math.round(D.win * 100) + "%", cx, by + 28, 10, D.win === null ? "#8a93a8" : D.win >= 0.5 ? "#9dffb6" : "#ff9a4a", "center", true);
+}
+// a tap on the deck gauge: the CARDS sheet open on the deck in use, in its builder (the owner: "Open current equipped deck")
+function deckGaugeOpen() {
+    if (typeof cardsOpen !== "function" || typeof deckActive !== "function" || !deckActive()) return false;
+    if (typeof decksInGame === "function" && decksInGame()) { _cdTab = "decks"; _cdDeckEdit = deckInUseIndex(); }   // (no DECKS tab without the decks: the sheet as it opens)
+    return cardsOpen();
+}
+function _fnGaugeTop() { return 10; }   // (at the top, level with the HUD's top row)
+let _fnGaugeBody = false;   // (the page told the gauge is up: game.html's room tag makes room for it)
 let _fnBottom = 0;   // where the panel ends on screen (0: not drawn): on a phone the round button (js/targeting.js) goes under it
 let _fnRect = null;   // the panel on screen, for a tap (facilityNetTap)
 function drawFacilityNetworkHUD() {
@@ -82,6 +138,13 @@ function drawFacilityNetworkHUD() {
     if ((typeof attractOn === "function" && attractOn()) || (typeof showcaseOn === "function" && showcaseOn())) return;   // (and the catalog's stage, js/showcase.js) (the website's background, js/attract.js: no HUD over the picture; it showed through the home page, build 2026-11-15d)
     _fnBottom = 0;
     const N = facilityNetState(), S = FP_NET_STATES[N.state], narrow = canvas.width < 600;
+    if (typeof HEX_FLOOR_ON !== "undefined" && HEX_FLOOR_ON) {   // THE HEXAGON FLOOR: always powered, so no ROOMS, RELAYS or NETWORK (the owner, 2026-12-12: "Remove it"); the dial is THE DECK's (below)
+        const W = 172, H = 176, wide = canvas.width >= 700, zr = wide ? null : _netZoneRect(), X = zr ? Math.max(8, Math.round(zr.right - W)) : canvas.width - W - 10, Y = zr ? Math.round(zr.bottom - 2) : _fnGaugeTop();   // (at the top right, the map and the room tag moved to the left of the screen: the owner, 2026-12-12: "Move it up to the top and move the map and location title box to the left neatly", "Left side of the screen"; game.html body.deckgauge; under 700 px wide, the room tag keeps the top right and the gauge stands under it)
+        if (!_fnGaugeBody && document.body) { document.body.classList.add("deckgauge"); _fnGaugeBody = true; }
+        _fnBottom = Y + H; _fnRect = { x: X, y: Y, w: W, h: H };
+        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); _fnDeckDial(X + W / 2, Y + 70, W - 20); ctx.restore();
+        return;
+    }
     const W = narrow ? Math.min(canvas.width - 16, 230) : 236, IW = W - 8, DIAL = 104, H = DIAL + 24;
     const zr = narrow ? null : _netZoneRect(), X = zr ? Math.max(8, Math.round(zr.right - W)) : canvas.width - W - 10, Y = zr ? Math.round(zr.bottom - 2) : uiTopSafe(), mx = X + 4, right = X + W - 4;
     _fnBottom = Y + H; _fnRect = { x: X, y: Y, w: W, h: H };
@@ -103,5 +166,6 @@ function drawFacilityNetworkHUD() {
 function facilityNetTap(tx, ty) {
     const r = _fnRect; if (!r || !_fnBottom || typeof crystalBuyCharge !== "function") return false;
     if (tx < r.x || tx > r.x + r.w || ty < r.y || ty > r.y + r.h) return false;
+    if (typeof HEX_FLOOR_ON !== "undefined" && HEX_FLOOR_ON) { deckGaugeOpen(); return true; }   // (the hexagon floor: THE DECK GAUGE)
     crystalBuyCharge(); return true;
 }

@@ -20,7 +20,8 @@
 // THE UNDERGROUND, the sewer dungeon's map (docs/SEWER-DUNGEON.md, "As built: The Underground"; the owner, 2026-12-07: "Replace for everyone"): its rooms are in the map for everyone, in place of
 // the old Sewers (js/facilitygrow.js undergroundApply takes those out). ?sewerdungeon, its builder's switch until then, does nothing now. ?oldsewers puts the old Sewers back instead, for the
 // suites that still hold the old sewer quest line's code (tests only; never a player's).
-const HEX_FLOOR_ON = typeof location !== "undefined" && /[?&]hexfloor\b/.test(location.search || "");   // THE HEXAGON GROUND FLOOR while it is built (docs/FACILITY.md; js/hexfloormap.js, tools/hexfloor.js)
+// THE HEXAGON GROUND FLOOR (docs/FACILITY.md; js/hexfloormap.js, tools/hexfloor.js): every address's since the switch (2026-12-12), the rule's answer (js/config.js enginePlan); ?hexfloor=off the old floor
+const HEX_FLOOR_ON = typeof ENGINE_PLAN !== "undefined" && ENGINE_PLAN ? ENGINE_PLAN.hexfloor !== false : !(typeof location !== "undefined" && location && /[?&]hexfloor=off(?:&|$)/.test(location.search || ""));
 const OLD_SEWERS_ON = typeof location !== "undefined" && /[?&]oldsewers\b/.test(location.search || "");
 const SEWER_DUNGEON_ON = !OLD_SEWERS_ON;
 const FACILITY_MAP = {

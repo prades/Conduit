@@ -741,15 +741,8 @@ function equipSig(f) {   // what the settings column must redraw for
     if (!f || f.isFollower !== true) return "";
     return [equipSubclassOf(f), equipSlots(f).join(","), f.special || "", equipHand.join(","), equipFound.join(",")].join("|");
 }
-function _cdSubclassNote(f) {
-    const s = equipSubclassOf(f);
-    if (s) return equipSubclassLabel(s);
-    return f.evolved ? "NONE · A RETIRED FORM" : "NONE YET · IT HAS NOT EVOLVED";
-}
-function equipSubclassRow(side, f) {   // (drawn under the buttons, above the stats)
-    if (!f || f.isFollower !== true || typeof _ccEl !== "function") return;
-    const idx = _ccEl("div", "cc-stats"), row = _ccEl("div", "cc-stat"); row.appendChild(_ccEl("span", "cc-stat-k", "SUBCLASS")); row.appendChild(_ccEl("span", "cc-stat-v", _cdSubclassNote(f))); idx.appendChild(row); side.appendChild(idx);
-}
+// (its SUBCLASS row, under the settings column's buttons, is gone since 2026-12-12: the owner, "The subclass needs to be only depicted on the icon roster image", the tag on the
+// creature's picture in the middle of the roster, js/commandcenter.js _ccFocusDraw)
 function equipRosterDraw(side, f) {   // (drawn under the styles)
     if (!f || f.isFollower !== true || typeof _ccEl !== "function") return;
     if (typeof energyFor === "function" && energyFor(f)) energyRosterDraw(side, f);   // its ENERGY slots first (js/energy.js): 1 unevolved, 3 evolved

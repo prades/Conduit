@@ -10,6 +10,8 @@
 //   NOTHING ELSE  the nine test cards do nothing (the real ones (91 until BLOOM's nine, build 2026-11-09a; three Player cards retired 2026-12-11) are tests/crystalline.js's, tests/packs.js's, tests/series2.js's, tests/classcards.js's and tests/playercards.js's); with no card in the registry the button, the roster's slots and the sheet are there and say so; the game's own numbers (the stats, the save's other parts) are as they were
 //   THE SCREENS   in the real page: the CARDS button and its sheet (a rarity chip on each card's edge, THE COLLECTION with the cards taken into the run lit gold, nothing beside its stage, UNLOCK in two taps), the roster's
 //                 YOU (the strip's first tile: the player's card and YOUR SLOT 1 / YOUR SLOT 2, build 2026-11-01l), its SUBCLASS and CARD 1 / CARD 2, the start-of-run choice; a phone has none
+// 2026-12-12, THE SWITCH TO THE HEXAGON FLOOR (docs/HEXAGON-SWITCH-PLAN.md §(e)): on the hexagon floor, every address's now, the CARDS sheet has no SHOP tab (the shop's panels open from
+// the Card Shop's counter: tests/market.js). This suite's real page reads the SHOP tab, so it runs on the old floor (?hexfloor=off), where the tab is; the panels are the same code.
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
@@ -214,7 +216,7 @@ function measure(w, h, query, seed) {
     const pre = seed ? '<script>try { ' + Object.keys(seed).map(k => 'localStorage.setItem(' + JSON.stringify(k) + ', ' + JSON.stringify(seed[k]) + ');').join(' ') + ' } catch (e) {}</script>' : '';
     fs.writeFileSync(file, rd('game.html').replace(/<head>/i, '<head><base href="file://' + ROOT + '/">' + pre).replace(/<\/body>/i, () => SCRIPT));
     let dom = '';
-    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--window-size=' + w + ',' + h, '--virtual-time-budget=60000', '--dump-dom', 'file://' + file + (query || '')], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 120000 }); } catch (e) { dom = String(e.stdout || ''); }
+    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--window-size=' + w + ',' + h, '--virtual-time-budget=60000', '--dump-dom', require('./domstub.js').oldFloorPage('file://' + file + (query || ''))], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 120000 }); } catch (e) { dom = String(e.stdout || ''); }
     try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}
     const m = dom.match(/<pre id="__cd">([\s\S]*?)<\/pre>/); return m ? JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')) : undefined;
 }
@@ -494,14 +496,14 @@ function measure(w, h, query, seed) {
                 same(en(T.pList0), 'TEST · PLAYER A|TEST · PLAYER B', 'what the first slot can take'); same(T.pList0.length, 3, 'the list (EMPTY and the two that fit: since build 2026-11-07pp a card that does not fit is not shown)'); same(T.pAfter.join(), 'test_player_a,', 'slot one'); same(T.pShown, 'TEST · PLAYER A', 'what it shows');
                 same(T.you.worn.join('|'), 'TEST · PLAYER A(gold)|EMPTY', 'the player\'s card'); same(T.you.pips, 1, 'the tile\'s lit slots'); same(T.you.tapOpens, 'YOUR SLOT 2', 'a tap on the second card did not open its card picker');
                 same(en(T.pList1), 'TEST · PLAYER B', 'what the second can take once the first has A (EMPTY is off while it is empty)'); same(T.pList1.length, 2, 'the second\'s list (A, on the other slot, is not shown)'); same(T.pAfter2.join(), 'test_player_a,test_player_b', 'both slots');
-                same(T.you.next.join('|'), 'false|true|ATTACK STYLE|PLAY STYLE|ATTACK|CARD 1|CARD 2|none', '▸ from the player: the strip\'s first creature, its settings, the player\'s cards put away');
+                same(T.you.next.join('|'), 'false|true|ATTACK STYLE|PLAY STYLE|CARD 1|CARD 2|none', '▸ from the player: the strip\'s first creature, its settings, the player\'s cards put away');
             });
             await check('A CARD\'S ITEM is smaller since build l (the owner: "They\'re a little bit too big. They\'re blocking the buttons above it for sorting"): 140 × 176, and on the stage it stays clear of the SHOW / SORT BY bar, which is drawn over it in any case', () => {
                 ok(!T.item, 'EMBER PLATING shows its symbol on the stage, not its item (build 2026-11-17fk: the owner, "update all the artwork"); the item\'s size rules stay for a card without a symbol');
             });
             await check('✕ CLOSE and Escape shut the sheet and give the HUD back', () => { same(T.closed.cls.indexOf('open') < 0, true, 'close'); same(T.closed.body, false, 'body.cardsOpen after'); same(T.closed.hud, true, 'the dock did not come back'); same(T.escaped.indexOf('open') < 0, true, 'Escape'); });
-            await check('THE ROSTER: the creature in view shows its SUBCLASS (a row, and a tag on its picture), and CARD 1 and CARD 2 under its styles', () => {
-                same(T.ro.dds.join('|'), 'PLAY STYLE|ATTACK|CARD 1|CARD 2|SPECIAL ATTACK', 'the settings');   // (its ENERGY slots are on its card in the carousel, js/cardsui.js energyRow: not in this column)   // (no ATTACK STYLE for an evolved one: it keeps its role, build 2026-11-07gg)   // (ATTACK: NORMAL ATTACK or its alternate, build 2026-11-07ff) same(T.ro.sub.join(), 'SUBCLASS,SPINE-LEGGED', 'the row'); same(T.ro.chip, 'SPINE-LEGGED', 'the tag'); same(T.ro.chipShown, true, 'the tag is not shown');
+            await check('THE ROSTER: the creature in view shows its SUBCLASS as a tag on its picture alone (no row since 2026-12-12), and CARD 1 and CARD 2 under its styles (no ATTACK to pick since 2026-12-12)', () => {
+                same(T.ro.dds.join('|'), 'PLAY STYLE|CARD 1|CARD 2|SPECIAL ATTACK', 'the settings');   // (its ENERGY slots are on its card in the carousel, js/cardsui.js energyRow: not in this column)   // (no ATTACK STYLE for an evolved one: it keeps its role, build 2026-11-07gg)   // (ATTACK: NORMAL ATTACK or its alternate, build 2026-11-07ff) same(T.ro.sub, undefined, 'a SUBCLASS row in the column'); same(T.ro.chip, 'SPINE-LEGGED', 'the tag'); same(T.ro.chipShown, true, 'the tag is not shown');
             });
             await check('a slot lists only the cards it can take (since build 2026-11-07pp, the owner: "don\'t display cards that aren\'t available to the follower"), each with its short text on the card; a pick fills the slot and closes the picker; the other slot does not show the card worn on this one; EMPTY takes it off', () => {
                 const en = l => l.filter(x => !x[1]).map(x => x[0]).sort().join('|'), has = (l, n) => l.some(x => x[0] === n);
@@ -513,11 +515,11 @@ function measure(w, h, query, seed) {
                 same(T.ro.opts1.find(x => x[0] === 'TIDE SHELL')[5], 'BLOCKS A HIT, AGAIN AFTER 8 S', 'a long text shortened on its card');
                 same(T.ro.cards1.join(), 'test_fire,', 'slot one after the pick'); same(T.ro.closedAfter, 0, 'the card picker stayed open');
                 same(has(T.ro.opts2, 'TEST · FIRE'), false, 'the card on the other slot is shown'); same(en(T.ro.opts2), FITS.split('|').filter(n => n !== 'TEST · FIRE').join('|'), 'what the other slot lists'); same(T.ro.cards2.join(), 'test_fire,test_brawler', 'slot two after the pick');
-                same(T.ro.values.slice(1).join('|'), 'NORMAL ATTACK|TEST · FIRE|TEST · BRAWLER|EMPTY', 'what the drop-downs show'); same(T.ro.cards3.join(), ',test_brawler', 'EMPTY');   // (PLAY STYLE first: no ATTACK STYLE for an evolved one, gg)
+                same(T.ro.values.slice(1).join('|'), 'TEST · FIRE|TEST · BRAWLER|EMPTY', 'what the drop-downs show'); same(T.ro.cards3.join(), ',test_brawler', 'EMPTY');   // (PLAY STYLE first: no ATTACK STYLE for an evolved one, gg)
                 same(T.ro.headChips.join('|'), '1/6|3/6', 'the chip beside each card worn (its rarity: unrefined, precision)'); for (const o of [...T.ro.opts1, ...T.ro.opts2]) same(o[3], o[0] === 'EMPTY' ? '' : o[4], o[0] + '\'s chip in the list');
             });
-            await check('an egg has no subclass yet (the row says so, and no tag); a retired form has none (the row says so)', () => {
-                same(T.egg.sub.join(), 'SUBCLASS,NONE YET · IT HAS NOT EVOLVED', 'an egg'); same(T.egg.chipShown, false, 'an egg has a tag'); same(T.legacy.sub.join(), 'SUBCLASS,NONE · A RETIRED FORM', 'a retired form'); same(T.legacy.chipShown, false, 'a retired form has a tag');
+            await check('an egg has no subclass yet and a retired form has none: no tag on either picture (and no SUBCLASS row since 2026-12-12)', () => {
+                same(T.egg.sub, undefined, 'a row for an egg'); same(T.egg.chipShown, false, 'an egg has a tag'); same(T.legacy.sub, undefined, 'a row for a retired form'); same(T.legacy.chipShown, false, 'a retired form has a tag');
             });
         }
     }
@@ -555,8 +557,8 @@ function measure(w, h, query, seed) {
         same(N.real.names.slice(44, 51).join('|'), 'CINDERBRAND|MIREBLIGHT|STATIC LOCK|RIME SNARE|SIPHON FIELD|REPULSOR PULSE|DEWBURST', 'then the Precision cards, Pack 1\'s seven first, by element (fire, toxic, electric, ice, flux, core, BLOOM since build 2026-11-09a)');
         same(JSON.stringify(N.minis.map(m => m[0])), JSON.stringify(N.real.names), 'the rail\'s mini cards are not the stage\'s cards in the same order'); same(N.minis.map(m => m[2]).join(), N.real.lit.join(), 'a mini card\'s rarity chip'); same(N.minis.every(m => m[1]), true, 'a mini card not locked');
         ok(/HAND 0 \/ 3 · 0 OF 127 UNLOCKED$/.test(N.real.summary), 'the summary: ' + N.real.summary);
-        same(N.plain.dds.join('|'), 'PLAY STYLE|ATTACK|CARD 1|CARD 2|SPECIAL ATTACK', 'the roster\'s settings (its form has a card attack: its SPECIAL ATTACK menu too; and an alternate: ATTACK, build 2026-11-07ff; no ATTACK STYLE for an evolved one, gg)'); same(JSON.stringify(N.plain.cardDds), JSON.stringify([['CARD 1', 'NO CARDS IN YOUR HAND', true], ['CARD 2', 'NO CARDS IN YOUR HAND', true]]), 'the slots with no card to put in them');
-        same(N.plain.sub.join(), 'SUBCLASS,SPINE-LEGGED', 'the subclass row'); same(N.plain.chip, 'SPINE-LEGGED', 'the subclass tag'); same(N.plain.cardsOpen.indexOf('open') < 0, true, 'the sheet is open on its own');
+        same(N.plain.dds.join('|'), 'PLAY STYLE|CARD 1|CARD 2|SPECIAL ATTACK', 'the roster\'s settings (its form has a card attack: its SPECIAL ATTACK menu too; no ATTACK to pick since 2026-12-12; no ATTACK STYLE for an evolved one, gg)'); same(JSON.stringify(N.plain.cardDds), JSON.stringify([['CARD 1', 'NO CARDS IN YOUR HAND', true], ['CARD 2', 'NO CARDS IN YOUR HAND', true]]), 'the slots with no card to put in them');
+        same(N.plain.sub, undefined, 'a subclass row (gone, 2026-12-12)'); same(N.plain.chip, 'SPINE-LEGGED', 'the subclass tag'); same(N.plain.cardsOpen.indexOf('open') < 0, true, 'the sheet is open on its own');
         same(N.plain.you.you, true, 'YOU did not come into view'); same(JSON.stringify(N.plain.you.dds), JSON.stringify([['YOUR SLOT 1', 'NO CARDS IN YOUR HAND', true], ['YOUR SLOT 2', 'NO CARDS IN YOUR HAND', true]]), 'the player\'s slots with no card to put in them');
         same(N.plain.you.slots.join('|'), 'SLOT 1EMPTY|SLOT 2EMPTY', 'the player\'s card'); ok(N.plain.you.note.some(t => /TAKE CARDS INTO THE RUN FROM THE CARDS SCREEN/.test(t)), 'what the column says: ' + N.plain.you.note);
         ok(N.emptySheet.cls.indexOf('open') >= 0, 'the sheet did not open'); same(N.emptySheet.slabs, 0, 'a card on the sheet'); same(N.emptySheet.side, 0, 'something beside the stage (the notch, the slots)');

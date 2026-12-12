@@ -35,7 +35,9 @@ function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw
     run(helper('/* a battle of one follower'));
     // a fight of `form` with enemies at `offs` (tests/cardbattle.js __shaped); its basic hit noted as 10 (so a second attack's share is 6 before the enemy's own row); the enemies stand still.
     // __hex(P, o): the hex at offset o from P. __lost(foes): what each has lost. __at(a): its hex as an offset from P
-    run(`globalThis.__gm = (form, offs, free) => { const A = __shaped(form, offs, free); GROUND_MOVES.rnd = null; GROUND_MOVES.sink.under = true; techSecondClear(); if (A) { A.f._cbBasicRaw = 10; A.f._cbBasicHit = DMG_HIT_MAIN; A.f._gmDiveAt = undefined; for (const a of A.foes) a.moveSpeed = a.baseMoveSpeed = 0; } return A; };
+    // (ON THE HEXAGON FLOOR, main's `ka`, 2026-12-12: the helper's spot for a long row of enemies can be 13 tiles from you, and an enemy further than CARD_BATTLE.leave from you is let go from the
+    // battle at the next tenth frame, the last one let go ending it: js/cardbattle.js _cbKeepAtIt. That rule is not what is checked here, so it is put out of the way.)
+    run(`globalThis.__gm = (form, offs, free) => { CARD_BATTLE.leave = 1e6; const A = __shaped(form, offs, free); GROUND_MOVES.rnd = null; GROUND_MOVES.sink.under = true; techSecondClear(); if (A) { A.f._cbBasicRaw = 10; A.f._cbBasicHit = DMG_HIT_MAIN; A.f._gmDiveAt = undefined; for (const a of A.foes) a.moveSpeed = a.baseMoveSpeed = 0; } return A; };
         globalThis.__hex = (P, o) => cardHex(...__off(P, o));
         globalThis.__lost = (foes) => foes.map(a => +(9999 - a.health).toFixed(3));
         globalThis.__sq = (a) => { const s = _cb.slots.get(a); return s ? cardHexKey(s.x, s.y) : null; };

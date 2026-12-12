@@ -38,7 +38,7 @@ const C7 = [[0, 0], [1, 0], [0.5, 0.866], [-0.5, 0.866], [-1, 0], [-0.5, -0.866]
 
 (async () => {
     group('WITHOUT ?hexfloor: THE OLD CHARGING STATION AS IT WAS');
-    const OFF = await boot('');
+    const OFF = await boot('?hexfloor=off');   // (the old floor, the way back since the switch, 2026-12-12)
     check('the charging station and its station are there; no bay, no bay to heal at', () => {
         const r = OFF.J(`({ ch: _fp.F.solids.filter(s => s.kind === 'charger').map(s => s.id).join(), st: _fp.F.stations.some(s => s.id === 'st_charger'), bays: healBays().length, verb: STATION_KINDS.charger.verb || null })`);
         same(r.ch, 'charger_hall', 'the charger'); same(r.st, true, 'its station'); same(r.bays, 0, 'bays'); same(r.verb, 'RECHARGE', 'its button\'s word (it read "undefined")');

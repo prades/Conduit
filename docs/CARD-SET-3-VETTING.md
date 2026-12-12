@@ -150,3 +150,11 @@ The owner: "Record, then build some". Built: the cards that wait for no new elem
 **Verified:** `tests/cardbattle.js`, "THE DEC 9-10 SET, ITS FIRST PART BUILT" (the eleven cards' table; each MODIFY card's effect against a plain hit; HANDOFF's ally's basic hit; ON A ROLL's knockouts and DEAD MAN'S SWITCH's killer felled, its Instinct paid and refused; the three TEAM cards played and refused; SPIKED PLATING's 25% back and not from afar), and the counts in `tests/cardface.js` (77 tactic cards a run can own, each face fitting 225 × 315 in a real browser), `tests/cards.js`, `tests/packs.js`, `tests/series2.js`, `tests/classcards.js`, `tests/playercards.js`, `tests/market.js`, `tests/deckfit.js`, `tests/cardfan.js`. **Not played by hand; not seen on an iPad; the tactic trial not re-run.**
 
 **The robots:** they play no tactic, TEAM or equip cards yet (`FACILITY-CIRCUIT.md` §4, stage RI). A blow of a robot's form counts for ON A ROLL, DEAD MAN'S SWITCH, BLAST SHIELD and SPIKED PLATING as any enemy's does.
+
+## 10. The owner's answers, the third interview (2026-12-12)
+The owner: "Interview me"; then, in question boxes:
+- **TRANSPOSE** (ALLY SWITCH, a TEAM card): **"Drop on one, tap other"**: the card dragged onto the first follower lights it; a tap on a second of yours makes the two trade hexes; a tap anywhere else cancels and gives the card back (the cancel the agent's words in the question, accepted with it).
+- **WARP STEP** (REALM WARP, a class card): **"Technician"**: a Technician's class card, free for a Technician, its cost + 1 in any energy for another class (the class-card rule, §8).
+- **SEED MINE** (TRIGGERSEED): not asked again: the class-card rule (§8) makes it a Technician's class card.
+- **FINAL DRAIN** (GRUDGE): asked what it should do while a robot's forms hold no energy, the owner answered with a direction for the robots instead: **"I'm tired of hearing the robot doesn't do something. Create Robot cards battles with all instincts and class cards just no class users now."** So the robots get their card battles by your rules (`FACILITY-CIRCUIT.md` §4, stage RI), and FINAL DRAIN drains the energy a robot's side then holds.
+- **What next:** **"Record only"** for these four: nothing of them built yet.

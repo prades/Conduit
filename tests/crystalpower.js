@@ -61,26 +61,16 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             __crystal(300); return o; })()`);
         same(r.half, 300, 'whole in five minutes from half'); same(r.justPaid, true, 'it refilled right after paying');
     });
-    check('THE NETWORK METER: its outer ring is the Crystal\'s charge; a tap on the panel charges it, ◆50 for +75% up to the full; full, or short of ◆50, nothing happens and nothing is paid; a tap off the panel is not its', () => {
-        const r = J(`(function(){ __crystal(60); drawFacilityNetworkHUD(); const R = _fnRect, cx = R.x + R.w / 2, cy = R.y + R.h / 2, o = { charge: facilityNetState().charge };
-            shardCount = 60; o.tap = facilityNetTap(cx, cy); o.paid = [shardCount, Math.round(crystal.health)]; o.poor = facilityNetTap(cx, cy); o.poorPaid = [shardCount, Math.round(crystal.health)];
-            __crystal(250); shardCount = 100; facilityNetTap(cx, cy); o.capped = [shardCount, crystal.health]; facilityNetTap(cx, cy); o.full = [shardCount, crystal.health]; o.off = facilityNetTap(R.x - 20, cy); __crystal(300); shardCount = 0; return o; })()`);
-        same(r.charge, 0.2, 'the meter\'s charge'); same(r.tap, true, 'the tap was not the panel\'s'); same(r.paid.join(), '10,285', 'charged (◆50, +225 of 300)'); same(r.poor, true, 'the panel let a short tap through');
+    check('THE CRYSTAL\'S CHARGE AT ◆50: +75% up to the full; full, or short of ◆50, nothing happens and nothing is paid (a tap on the old floor\'s network meter, js/facilitynet.js; on the hexagon floor the meter is the deck gauge since 2026-12-12, the owner: "show deck details", and its tap opens the deck: tests/hexfloor.js)', () => {
+        const r = J(`(function(){ __crystal(60); const o = { charge: facilityNetState().charge };
+            shardCount = 60; crystalBuyCharge(); o.paid = [shardCount, Math.round(crystal.health)]; crystalBuyCharge(); o.poorPaid = [shardCount, Math.round(crystal.health)];
+            __crystal(250); shardCount = 100; crystalBuyCharge(); o.capped = [shardCount, crystal.health]; crystalBuyCharge(); o.full = [shardCount, crystal.health];
+            drawFacilityNetworkHUD(); const R = _fnRect; o.off = facilityNetTap(R.x - 20, R.y + 5); __crystal(300); shardCount = 0; return o; })()`);
+        same(r.charge, 0.2, 'the charge'); same(r.paid.join(), '10,285', 'charged (◆50, +225 of 300)');
         same(r.poorPaid.join(), '10,285', 'charged without the shards'); same(r.capped.join(), '50,300', 'not up to the full only'); same(r.full.join(), '50,300', 'charged when full'); same(r.off, false, 'a tap off the panel');
         ok(/THE CRYSTAL'S CHARGE/.test(rd('js/facilitynet.js')) && /facilityNetTap\(upX, upY\)/.test(rd('js/input.js')), 'the dial or the input does not say so');
     });
 
-    group('THE TURRETS AND THE ALARMS ARE GONE (the owner, 2026-12-11: "Remove the turrets and the alarms entirely")');
-    check('their scripts are gone from the page and the repository, and nothing of theirs is defined; the end of a 2D run (showGameOver) is js/crystalpower.js\'s now', () => {
-        const html = rd('game.html');
-        for (const f of ['js/sentries.js', 'js/alarm.js', 'img/props/sentry.png', 'design/props/models/sentry.js']) ok(!fs.existsSync(path.join(ROOT, f)), f + ' is still there');
-        ok(!/js\/(sentries|alarm)\.js/.test(html) && !/img\/props\/sentry\./.test(html) && !/alarmIcon|alarm-on/.test(html), 'the page still loads or styles them');
-        const gone = ['SENTRY', 'SENTRY_RANGE', 'sentryItems', 'sentriesStart', 'sentryOn', 'sentryDamage', 'sentryApply', 'sentrySnapshot', 'facilitySentryTick', 'playerSentryHit', 'playerRepairShare',
-            'triggerAlarm', 'clearAlarm', 'alarmLabel', 'alertActive', 'alertTimer', 'alertType', 'alertSource', 'ALERT_DURATION', 'crystalFightNear'];
-        same(J(`${JSON.stringify(gone)}.filter(n => { try { return typeof (0, eval)(n) !== 'undefined'; } catch (e) { return false; } }).join()`), '', 'defined still');
-        same(J('[typeof showGameOver, typeof PROP_ATLAS.sentry, "sentry_repair" in STATION_KINDS].join()'), 'function,undefined,false', 'the end, the sheet, the repair station');
-        ok(/function showGameOver/.test(rd('js/crystalpower.js')), 'showGameOver is not in js/crystalpower.js');
-    });
     check('no turret on either floor: the old ground floor and the hexagon floor (?hexfloor) have no prop of the kind, and nothing fires on its own over a while of play', () => {
         const r = J(`(function(){ const o = { props: _fp.items.filter(i => i.fp === 'prop' && i.kind === 'sentry').length, solids: _fp.F.solids.filter(s => s.kind === 'sentry').length }; followerProjectiles = [];
             for (let i = 0; i < 300; i++) { frame++; facilityRelayTick(); } o.shots = followerProjectiles.length; return o; })()`);

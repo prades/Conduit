@@ -335,10 +335,13 @@ function _partyXpBar(el, f) {
     _sbSet(el, "title", "LV " + p.level + " · XP " + xpText(p) + (p.evo ? " · " + xpEvoText(p) : f.evolved ? " · EVOLVED" : ""));
 }
 // a card's ULTIMATE (build 2026-11-07ss): a meter under the XP in its element's colour, ULT and the charge in it; full, gold and glowing, ULTIMATE ▲ and TAP: a tap fires it (partyBarClick). None for one with no Ultimate.
+// NOT IN THE CARD BATTLES WITH ENERGY (build 2026-11-17kc; the owner, 2026-12-12: "Need to remove the ultimate at the bottom on the roster menu thing that doesn't charge idly anymore"): where an Ultimate is paid
+// in energy (CARD_BATTLE.energy, the players' game: docs/INSTINCT-BATTLES.md) the charge is not what fires it, so neither the meter nor the tab shows; the charge itself is left as it was. ?instinct=off and ?engine=2d keep both.
+function partyUltShown() { return !(typeof CARD_BATTLE !== "undefined" && CARD_BATTLE.on && CARD_BATTLE.energy === true); }
 function _partyUltBar(el, f) {
     const bar = el.querySelector(".sb-ult"); if (!bar) return;
     const u = typeof followerUltimate === "function" ? followerUltimate(f) : null;
-    if (!u || typeof f.ultimateCharge !== "number") { _sbSet(bar, "hidden", true); return; }
+    if (!u || typeof f.ultimateCharge !== "number" || !partyUltShown()) { _sbSet(bar, "hidden", true); return; }
     _sbSet(bar, "hidden", false);
     const pct = Math.max(0, Math.min(100, Math.round(f.ultimateCharge))), full = pct >= 100, fill = bar.querySelector("u"), w = pct + "%";
     if (fill && fill.style.width !== w) fill.style.width = w;
@@ -385,7 +388,7 @@ const ULT_ICONS = {
 function ultIconSvg(formId) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ULT_ICONS[formId] || ULT_ICON_ANY) + '</svg>'; }
 function _partyUltBall(el, f) {
     const ball = el._sbBall || (el._sbBall = el.querySelector(".sb-ultball")); if (!ball) return;
-    const u = f && typeof followerUltimate === "function" ? followerUltimate(f) : null, up = !!(u && f.ultimateCharge >= 100);
+    const u = f && typeof followerUltimate === "function" ? followerUltimate(f) : null, up = !!(u && f.ultimateCharge >= 100 && partyUltShown());
     if (u && ball._form !== f.evolved) { ball._form = f.evolved; ball.innerHTML = ultIconSvg(f.evolved); }
     if (ball.classList.contains("up") !== up) ball.classList.toggle("up", up);
     _sbSet(ball, "title", u ? "ULTIMATE · " + String(u.name || "").toUpperCase() + (up ? " · TAP TO FIRE" : "") : "");

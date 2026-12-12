@@ -58,14 +58,14 @@ function onePage(query, post) {
 (async () => {
     const OFF = await boot('', {}), BOTH = await boot('?fluxlab&testchamber', {});
     group('WITHOUT THE FLAG: THE GAME AS IT WAS');
-    check('no test chamber in the map, no stairwell to it, its room without a name or a look; a new game starts as ever (the tutorial at its first step, the game saved as it goes, no energy card in stock); the mode\'s makers make nothing', () => {
+    check('no test chamber in the map, no stairwell to it, its room without a name or a look; a new game starts as ever (on the hexagon floor since 2026-12-12: the old tutorial passed, the Circuit\'s opening with nobody yet, the game saved as it goes, no energy card in stock); the mode\'s makers make nothing', () => {
         const r = OFF.J(`(function(){ const F = _fp.F; return { on: testChamberOn(), room: F.byId.has('test_chamber'), well: F.decor.some(d => d.id === 'crystal_chamber_stairwell'), portal: (F.portals || []).some(p => /chamber_crystal|crystal_chamber$/.test(p.id) && p.id !== 'portal_crystal_lab'),
-            tag: FP_ROOM_TAG.test_chamber || null, style: FP_STYLE_ROOMS.has('test_chamber'), start: __room(player.x, player.y), step: _fp.tut.script.step, save: _fp.saveReady, stock: energyTotal(), cham: !!_fp.testChamber,
+            tag: FP_ROOM_TAG.test_chamber || null, style: FP_STYLE_ROOMS.has('test_chamber'), start: __room(player.x, player.y), step: _fp.tut.script.step === TUT_STEPS.length, save: _fp.saveReady, stock: energyTotal(), cham: !!_fp.testChamber,
             made: [testChamberSquadSet([{ element: 'ice', role: 'brawler', evolved: true, level: 10 }]).length, testChamberEnergy(), testChamberClass('mutator'), testChamberChip(), testChamberPanel(true)].join(),
             squad: partyMembers().length, cls: playerClassKey || null }; })()`);
         same(JSON.stringify([r.on, r.room, r.well, r.portal, r.tag, r.style]), '[false,false,false,false,null,false]', 'the mode, its room, its stairwell, its doorway, its name, its look');
-        same(JSON.stringify([r.start, r.step, r.save, r.stock, r.cham]), '["crystal_chamber",0,true,0,false]', 'a new game: where it starts, the tutorial, the saving, the energy stock');
-        same(r.made, '0,0,false,false,false', 'without the flag the makers made something'); same(r.squad + ',' + r.cls, '3,null', 'the squad and the class were changed');
+        same(JSON.stringify([r.start, r.step, r.save, r.stock, r.cham]), '["lab_hallway",true,true,0,false]', 'a new game: where it starts, the old tutorial passed, the saving, the energy stock');
+        same(r.made, '0,0,false,false,false', 'without the flag the makers made something'); same(r.squad + ',' + r.cls, '0,null', 'the squad and the class were changed (a new game: nobody until the Circuit\'s tutorial picks you)');
     });
     check('with the Flux test room\'s flag too, the Flux test room is the one in the map (the two are drawn in the same place): one test room at a time', () => {
         const r = BOTH.J(`(function(){ const F = _fp.F; return [testChamberOn(), fluxLabOn(), F.byId.has('test_chamber'), F.byId.has('flux_lab'), __room(player.x, player.y)]; })()`);

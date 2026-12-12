@@ -198,13 +198,10 @@ async function passC() {
                 p.provoked = true; made.push(p);
             });
             did.push('creatures');
-            // (who engaged is noted AS THE FRAMES RUN, not only at the end: since the wild creatures went (2026-12-11) the three stand-ins are weak, and a squad that had felled all three before
-            // frame 300 held no enemy by then and was unhurt, so the old end-of-run reading said nobody had fought: 3 runs in 12 on 2026-12-11, with or without the change being tested)
-            const met = new Set();
-            for (let f = 0; f < 300; f++) { render(); for (const q of squad) if (q._nearestEnemy || q.dead || q.health < q.maxHealth) met.add(q); }
+            const engaged = new Set(); for (let f = 0; f < 300; f++) { render(); for (const m of squad) if (m._nearestEnemy) engaged.add(m); }   // (who engaged at any frame: on the hexagon floor, 2026-12-12, the squad can kill all three before the 300th frame, unhurt, and look at nobody by then)
             did.push('frames');
             const hurt = made.filter(p => p.dead || p.health < p.maxHealth).length;
-            const fought = met.size;
+            const fought = squad.filter(f => engaged.has(f) || f._nearestEnemy || f.dead || f.health < f.maxHealth).length;
             // Persistence is part of the gameplay path: it runs on a timer in
             // the real game, so nothing else here would exercise it.
             const wrote = facilitySaveWrite();

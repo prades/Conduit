@@ -2,6 +2,9 @@
 // for modified block cards", then "Everyone, bosses too", "Like the Basic", "MODIFY the block"). In a card battle with the deck every follower has its own BLOCK in its row (free, its action), no
 // BLOCK card is owned, dealt or sold, PERFECT BLOCK, COUNTER, ELEMENTAL BLOCK, BASTION and BRACE are MODIFY cards on that block (they stack, one action), bosses and the big-bodied block too, and
 // a save's BLOCK cards are paid back in shards. The game logic, in the sandbox, on the battle tests' own set-up (tests/cardbattle.js: its helpers are read from it). The look is not checked here.
+// 2026-12-12, THE SWITCH TO THE HEXAGON FLOOR (docs/HEXAGON-SWITCH-PLAN.md §(e)): the battles' RULES are checked here in the old floor's open Crystal Chamber, with ?hexfloor=off: its
+// set-ups (a squad and enemies placed round you on the cells of one room) were laid out for that room, and on the hexagon floor its furniture crowds them. The rules are the same on both floors;
+// card battles on the hexagon floor itself are checked by tests/circuit.js (the Carriers), tests/healbay.js and tests/engineplan.js (the players' page).
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
@@ -20,7 +23,7 @@ const CB = rd('tests/cardbattle.js');
 function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw new Error('tests/cardbattle.js: no helper block starting ' + start); const j = CB.indexOf("`);", i); return CB.slice(i + 5, j); }
 
 (async () => {
-    const context = vm.createContext(makeBrowserSandbox({})); vm.runInContext(FOE, context);   // (the tests' enemy, a robot's form: tests/testfoe.js)
+    const context = vm.createContext(makeBrowserSandbox({}, '?hexfloor=off')); vm.runInContext(FOE, context);   // (the tests' enemy, a robot's form: tests/testfoe.js)
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context);

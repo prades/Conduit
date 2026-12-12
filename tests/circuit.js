@@ -51,7 +51,7 @@ function onePage(query, post) {
 }
 
 (async () => {
-    const OFF = await boot(''), HEX = await boot('?hexfloor&tutorial=skip');
+    const OFF = await boot('?hexfloor=off'), HEX = await boot('?hexfloor&tutorial=skip');   // (OFF: the old floor, the way back since the hexagon floor became every address's, 2026-12-12)
     group('WITHOUT ?hexfloor: THE GAME AS IT WAS');
     check('the Circuit is off: no robot placed after frames of the game, nothing to challenge, its form-maker\'s forms never in your lists', () => {
         const r = OFF.J(`(function(){ for (let i = 0; i < 5; i++) circuitTick(); return { on: circuitOn(), n: circuitRobots().length, ch: circuitChallenge('carrier_fire'), tap: circuitTap(100, 100) }; })()`);
@@ -166,7 +166,7 @@ function onePage(query, post) {
             try { const forms = Object.keys(EVOLUTIONS).filter(k => !EVOLUTIONS[k].legacy && EVOLUTIONS[k].role);
                 for (let n = 0; n < forms.length; n += 3) { const id = forms[n], id2 = forms[(n + 7) % forms.length];
                     cardBattleReset(); actors = actors.filter(a => !a.isRival && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0;
-                    const cs = partyRoomCells('crystal_chamber'), c = cs[Math.floor(cs.length / 2)]; player.x = player.targetX = player.visualX = c[0]; player.y = player.targetY = player.visualY = c[1]; player.fpPath = null;
+                    const cs = partyRoomCells(partyCrystalRoom()), c = cs[Math.floor(cs.length / 2)]; player.x = player.targetX = player.visualX = c[0]; player.y = player.targetY = player.visualY = c[1]; player.fpPath = null;
                     const mine = [['fire', 'brawler', 0.5], ['core', 'sniper', -0.5]].map(([el, ro, dx]) => { spawnFollowerAtCrystal(el, ro); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 0; f.x = player.x + dx; f.y = player.y + 0.5; f.health = f.maxHealth = 1e6; return f; }); partyTick();
                     const e = circuitRival(id, 10, [mine[0].x + 1, mine[0].y]), e2 = circuitRival(id2, 10, [mine[0].x + 1, mine[0].y + 1]); for (const q of [e, e2]) if (q) { q.health = q.maxHealth = 1e6; roles.add(EVOLUTIONS[q.evolved].role); }
                     cardBattleChoose(e); for (let i = 0; i < 300; i++) _simStep(false);
@@ -178,7 +178,7 @@ function onePage(query, post) {
     });
     check('ROTTEN DECOY draws a robot\'s form (an evolved one, the Frost Maw) in a card battle: within its draw the decoy is the one it goes for', () => {
         const r = OFF.J(`(function(){ CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; cardBattleReset(); actors = actors.filter(a => !a.isRival && !a.isFollower); followers.length = 0; rotDecoys.length = 0;
-            const cs = partyRoomCells('crystal_chamber'), c = cs[Math.floor(cs.length / 2)]; player.x = player.targetX = c[0]; player.y = player.targetY = c[1]; spawnFollowerAtCrystal('fire', 'brawler'); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.x = player.x + 0.5; f.y = player.y + 0.5; partyTick();
+            const cs = partyRoomCells(partyCrystalRoom()), c = cs[Math.floor(cs.length / 2)]; player.x = player.targetX = c[0]; player.y = player.targetY = c[1]; spawnFollowerAtCrystal('fire', 'brawler'); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.x = player.x + 0.5; f.y = player.y + 0.5; partyTick();
             const e = circuitRival('maw', 10, [f.x + 2, f.y]); cardBattleChoose(e); const d = { isDecoy: true, team: 'green', x: e.x - 1, y: e.y, health: 5, maxHealth: 5, by: f, until: frame + 1e5, dead: false, name: 'ROTTEN DECOY' }; rotDecoys.push(d);
             const o = { near: _cbLure(e, [f]) === d }; d.x = e.x + DECOY_DRAW + 3; o.far = _cbLure(e, [f]) === null; cardBattleEnd(); cardBattleReset(); rotDecoys.length = 0; actors = actors.filter(a => !a.isRival); return o; })()`);
         same(JSON.stringify(r), '{"near":true,"far":true}', 'drawn within its reach, not beyond it');

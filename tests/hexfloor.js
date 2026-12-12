@@ -29,8 +29,8 @@ check('js/hexfloormap.js is what tools/hexfloor.js makes from rooms.json (run th
 });
 check('the game page loads it before the map', () => { const o = scriptOrder(); ok(o.indexOf('js/hexfloormap.js') >= 0 && o.indexOf('js/hexfloormap.js') < o.indexOf('js/facilitymap.js'), 'order'); });
 
-group('without ?hexfloor');
-const off = game('');
+group('with ?hexfloor=off (the old floor: the way back since the hexagon floor became every address\'s, 2026-12-12)');
+const off = game('?hexfloor=off');   // (the old floor, the way back since the switch, 2026-12-12)
 check('none of its rooms, doorways or stairs are in the map', () => {
     same(off('FACILITY_MAP.rooms.filter(r => r.id.slice(0, 3) === "hx_" || r.hex_floor).length'), 0, 'rooms');
     same(off('FACILITY_MAP.portals.filter(p => /hx/.test(p.id)).length + FACILITY_MAP.openings.filter(o => /hx_/.test(o.id)).length'), 0, 'ways');
@@ -72,9 +72,9 @@ check('its stairs come in pairs that lead to each other, each on floor', () => {
     same(r.length, 2, 'stair ends (the Cold Storage stairwell and its other end; the observatory is area 7 of the floor, no stairs)'); for (const p of r) { ok(p.back, p.id + ' leads back'); ok(p.on, p.id + ' on floor'); }
 });
 check('nothing of the map is left out (the electrical domain, reached by its door by the junction, deleted 2026-12-11)', () => { same(on('JSON.stringify(FACILITY_MAP._hexCut || [])'), '[]', 'left out'); });
-check('its furnishing is in (approved 2026-11-28): every piece a kind with a sheet; the junction, mech bay and tuning bench back with their stations (the charger\'s place THE HEALING BAY\'s, with none, 2026-12-11: tests/healbay.js); no door to the electrical domain by the junction (deleted 2026-12-11), nor its hatch', () => {
+check('its furnishing is in (approved 2026-11-28): every piece a kind with a sheet; the mech bay and tuning bench back with their stations, the junction a prop with none (decoration since the switch, 2026-12-12: the floor powered from the start) (the charger\'s place THE HEALING BAY\'s, with none, 2026-12-11: tests/healbay.js); no door to the electrical domain by the junction (deleted 2026-12-11), nor its hatch', () => {
     const r = JSON.parse(on(`(() => { const F = facilityBuild({ snap: true }), fur = HEX_FLOOR_MAP.props.map(p => p.id), S = F.solids.filter(s => fur.includes(s.id));
-        return JSON.stringify({ n: fur.length, built: S.length, nosheet: S.filter(s => !PS_FAMILY[s.kind] && s.kind !== 'pool').map(s => s.kind), st: ['st_junction', 'st_mech_bay', 'st_tune_bench', 'st_sequencer', 'st_serum_hood', 'st_analysis_bench'].filter(id => !F.stations.some(x => x.id === id)),
+        return JSON.stringify({ n: fur.length, built: S.length, nosheet: S.filter(s => !PS_FAMILY[s.kind] && s.kind !== 'pool').map(s => s.kind), st: ['st_mech_bay', 'st_tune_bench', 'st_sequencer', 'st_serum_hood', 'st_analysis_bench'].filter(id => !F.stations.some(x => x.id === id)),
             door: (F.portals.find(p => p.id === 'portal_lobby_elec') || {}).needs || null, hatch: S.filter(s => s.kind === 'hexhatch').length, turned: S.filter(s => typeof s.face === 'number').length, domain: !!F.byId.get('elec_servers') && !(FACILITY_MAP._hexCut || []).length }); })()`));
     ok(r.n >= 60, 'pieces: ' + r.n);   /* (60 since the Gift Shop, 2026-11-29: its eleven long pieces in place of the Warehouse's one-hex racks, crates, barrels, cart, locker and shelving; 80 before) */ ok(r.turned >= 20, 'pieces turned to their wall: ' + r.turned); same(r.built, r.n, 'pieces in the built map'); same(r.nosheet.join(), '', 'kinds with no sheet'); same(r.st.join(), '', 'stations missing'); same(r.door, null, 'the domain\'s door'); same(r.hatch, 0, 'the domain\'s hatch'); ok(!r.domain, 'the domain');
 });
@@ -134,5 +134,54 @@ check('THE CARD SHOP\'S STAGE 1 (the owner, 2026-12-05, docs/CARD-SHOP.md ยง1, ย
 });
 check('hexFloorStart is there', () => { ok(on('typeof hexFloorStart') === 'function', 'hexFloorStart'); });
 
-console.log(failures ? `\n${failures} failure(s)` : '\nall checks passed');
-process.exit(failures ? 1 : 0);
+// THE SWITCH (2026-12-12; the owner: "Switch now"; docs/HEXAGON-SWITCH-PLAN.md, "The owner's decisions"): the floor is every address's; a loaded game starts where it was saved when that spot is
+// floor, else in the Main Hallway; the floor powered from the start (the junction decoration); the old opening never runs (no blackout, no class picker); an old save keeps its class; no Side
+// Quest upstairs; the room tag names the floor's areas; the Mutator's coat in the Experiment Lab's bay.
+async function booted(search, store) {
+    const sb = makeBrowserSandbox(store || {}, search); const context = vm.createContext(sb);
+    for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
+    for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
+    return { run: code => vm.runInContext(code, context), J: code => JSON.parse(vm.runInContext('JSON.stringify(' + code + ')', context)) };
+}
+(async () => {
+    group('THE SWITCH (2026-12-12): every address, where a load starts, the power, the old opening, old saves, Side Quest, the names');
+    const A = await booted('?tutorial=skip');
+    const hall = A.J('[player.x, player.y]'), shop = A.J(`(function(){ const r = _fp.F.byId.get('lab_hallway'); let best = null; for (const c of _fp.cellsP.values()) if (facilityHexAreaAt(c[0], c[1], 'lab_hallway') === 'Card Shop' && !facilityPortalAt(c[0], c[1])) { best = c; break; } return best; })()`);
+    check('the plain run of the tests (?tutorial=skip) is on the floor: powered from the start (every relay online, quietly), no blackout, the old tutorial passed, no class picker, the junction no station, you in the Main Hallway', () => {
+        const r = A.J(`({ hex: HEX_FLOOR_ON, power: junctionRepaired(), dark: facilityBlackout(), tut: _fp.tut.script.step === TUT_STEPS.length, picker: classPickerOpen, junction: _fp.stations.some(s => s.kind === 'junction'), solid: _fp.F.solids.some(s => s.kind === 'junction'), room: facilityZoneName(), cls: playerClassKey })`);
+        same(JSON.stringify(r), JSON.stringify({ hex: true, power: true, dark: false, tut: true, picker: false, junction: false, solid: true, room: 'Main Hallway', cls: null }), 'the start');
+    });
+    check('the room tag names the floor\'s areas (the agent\'s, provisional): the Card Shop where the Warehouse was', () => { ok(shop, 'no floor in the Card Shop\'s area'); same(A.J(`(function(){ player.visualX = ${shop[0]}; player.visualY = ${shop[1]}; return facilityZoneName(); })()`), 'Card Shop', 'the tag'); });
+    // an old save: made on the old floor (?hexfloor=off), a Technomancer with three followers, the old tutorial over; saved at a spot that is floor on the new floor, then at one that is not
+    const O = await booted('?hexfloor=off&class=technomancer&power=on');
+    O.run(`facilityBlackoutSet(false); _fp.tut.script.step = TUT_STEPS.length; _fp.tut.script.doneAt = 3; classPickerOpen = false; _fp.saveReady = true;`);
+    const both = shop;   // (a spot on the floor: the save's own spot is set below)
+    const sv = O.J('facilitySaveCollect()');
+    const wall = A.J(`(function(){ for (let y = -40; y < 60; y++) for (let x = -40; x < 80; x++) if (!facilityStandOk(x, y)) { const c = _fpNearestCell(x, y); if (c && Math.hypot(c[0] - x, c[1] - y) < 3) return [x, y]; } return null; })()`);
+    const L1 = await booted('?tutorial=skip', { conduit_fp_save: JSON.stringify(Object.assign({}, sv, { at: both })) });
+    const L2 = await booted('?tutorial=skip', { conduit_fp_save: JSON.stringify(Object.assign({}, sv, { at: wall })) });
+    const L3 = await booted('', { conduit_fp_save: JSON.stringify(Object.assign({}, sv, { at: both, cls: null, perks: [] })) });
+    check('an old save keeps everything (followers, class) and starts where it was saved when that spot is floor; a spot that is not floor on this floor starts in the Main Hallway', () => {
+        const q = `({ at: [player.x, player.y], n: followers.length, cls: playerClassKey, dark: facilityBlackout(), power: junctionRepaired(), picker: classPickerOpen, room: facilityZoneName(), ctut: circuitTutorialBeat() })`, r1 = L1.J(q), r2 = L2.J(q);
+        same(JSON.stringify(r1.at), JSON.stringify(both), 'where it was saved'); same(r1.n, 3, 'its followers'); same(r1.cls, 'technomancer', 'its class'); same(r1.dark + ',' + r1.power + ',' + r1.picker, 'false,true,false', 'lit, powered, no picker');
+        ok(wall, 'no spot off the floor found'); same(r2.room, 'Main Hallway', 'a spot off the map: the Main Hallway (' + JSON.stringify(wall) + ')'); same(JSON.stringify(r2.at), JSON.stringify(hall), 'the Main Hallway\'s middle'); same(r2.n, 3, 'its followers');
+    });
+    check('at the plain address too: an old save with no class (the old tutorial over, its picker due) gets none and no picker, and the Circuit\'s tutorial does not start for it', () => {
+        const r = L3.J(`({ cls: playerClassKey, picker: classPickerOpen, ctut: circuitTutorialBeat(), n: followers.length, at: [player.x, player.y] })`);
+        same(JSON.stringify(r), JSON.stringify({ cls: null, picker: false, ctut: null, n: 3, at: both }), 'loaded');
+    });
+    check('no Side Quest upstairs (the owner: "Not upstairs yet"): a save where he had appeared by the Crystal or in the Lounge places nothing, says nothing; his record is kept', () => {
+        const r = L1.J(`(function(){ const before = JSON.stringify(sqState()); _fp.sidequest = Object.assign(sqState(), { appearedAt: 5, where: 'lounge' }); for (let i = 0; i < 5; i++) sqTick(); const placed = _fp.stations.some(s => s.id === 'st_sidequest') || _fp.items.some(i => i.fp === 'sidequest'); return { placed, kept: _fp.sidequest.where, place: sqPlace(true) }; })()`);
+        same(JSON.stringify(r), JSON.stringify({ placed: false, kept: 'lounge', place: false }), 'Side Quest');
+    });
+    check('the class stages wait (the owner, 2026-12-12: they move to a lab in The Underground; paused, the agent\'s) and the network panel is THE DECK GAUGE ("Remove it"; the owner, 2026-12-12: "show deck details in the same sort of radial format"): its count, energy by element, energy and tactics, a win chance, and a tap opening the deck in use', () => {
+        const r = L1.J(`(function(){ classChoose('gambler', true); const S = _fp.tut.script, was = S.cstep | 0; tutClassTick(); drawFacilityNetworkHUD(); const D = deckGaugeState(), d = deckActive(); let n = 0; for (const k in d.cards) n += d.cards[k]; const co = cardsOpen; let open = false; cardsOpen = () => (open = true); const tapped = facilityNetTap(_fnRect.x + 5, _fnRect.y + 5), tab = _cdTab, ed = _cdDeckEdit === deckInUseIndex(); cardsOpen = co; return { stage: tutClassStage(), cur: tutClassCurrent(), kept: (S.cstep | 0) === was, count: D.count === n && D.energy + D.tactic === n, els: D.els.reduce((a, e) => a + e.n, 0) === D.energy, win: D.win === null || (D.win > 0 && D.win < 1), tap: tapped && open && (!decksInGame() || (tab === 'decks' && ed)) }; })()`);
+        same(JSON.stringify(r), JSON.stringify({ stage: null, cur: -1, kept: true, count: true, els: true, win: true, tap: true }), 'paused; the deck gauge');
+    });
+    check('the Mutator\'s coat (the agent\'s, provisional): walking into the Experiment Lab\'s bay puts it on (Teleport Room 1, the trail\'s start, is gone)', () => {
+        const r = A.J(`(function(){ classChoose('mutator', true); const Z = _ciZone('hx_lab'), c = Array.from(_fp.cellsP.values()).find(q => _ciIn(Z, q[0], q[1])); const before = classHas('labcoat'); player.visualX = player.x = c[0]; player.visualY = player.y = c[1]; facilityGearTick(); return [before, classHas('labcoat')]; })()`);
+        same(JSON.stringify(r), '[false,true]', 'the coat');
+    });
+    console.log(failures ? `\n${failures} failure(s)` : '\nall checks passed');
+    process.exit(failures ? 1 : 0);
+})();
