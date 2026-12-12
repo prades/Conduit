@@ -55,7 +55,7 @@ async function boot(store, search) {
             return { named: out, room: _fp.F.byId.has('sewers'), under: M.interiors.filter(i => /^subway_/.test(i.id)).map(i => i.under), relay: M.relays.find(r => r.id === 'relay_armory').powers.includes('sd_west_walk_n'), old: M._oldSewers }; })()`);
         same(r.room, false, 'the room is there'); same(r.named.join(), '', 'still naming it'); same(r.under.join(), 'arena,arena', 'the subway is under'); same(r.relay, true, 'the Armory Relay does not power it'); ok(Array.isArray(r.old) && r.old.length === 4, 'where the old Sewers lay is not kept');
     });
-    const SD = await boot({}, '?sewerdungeon'), OLD = await boot({}, '?oldsewers');
+    const SD = await boot({}, '?sewerdungeon'), OLD = await boot({}, '?oldsewers&hexfloor=off');   /* (OLD: the old Sewers were the old floor's: there since the switch, 2026-12-12; before, it threw on the hexagon floor and the swallowed rejection hid it) */
     check('?sewerdungeon does nothing now: with it the same rooms and the start where it is without it; with ?oldsewers the room `sewers`, its culvert labelled SEWERS, no piece of The Underground, and no error', () => {
         same(SD.J(`_fp.F.rooms.map(r => r.id).join()`), G.J(`_fp.F.rooms.map(r => r.id).join()`), 'the rooms'); same(SD.J(`__room()`), G.J(`__room()`), 'the start');
         const o = OLD.J(`({ s: _fp.F.byId.has('sewers'), sd: _fp.F.rooms.some(r => r.id.slice(0, 3) === 'sd_'), lab: _fp.F.portals.find(p => p.id === 'portal_arena_sewers').label, e: facilityValidate(_fp.F).errors.length })`);

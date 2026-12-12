@@ -19,7 +19,9 @@ function ok(c, m) { if (!c) throw new Error(m); }
 function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`); }
 
 (async () => {
-    const context = vm.createContext(makeBrowserSandbox({}));
+    // (on the old floor, ?hexfloor=off: its rooms and doorways are what the tap rule is checked against. Since the switch it ran on the hexagon floor, one room, where its set-up threw and the
+    // swallowed rejection hid it; found by the fail-loud handlers, 2026-12-12. Re-pointing it to the floor's areas is open: docs/OPEN-QUESTIONS.md, "The capsule")
+    const context = vm.createContext(makeBrowserSandbox({}, '?hexfloor=off'));
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context);

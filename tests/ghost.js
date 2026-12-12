@@ -4,7 +4,7 @@
 //   A  every step is a normal render() (one picture each)                 [or, in LOOP mode, gameLoop at 60 Hz: one drawn step a refresh]
 //   X  every step is _simStep(false), no picture at all                   [or, in LOOP mode, gameLoop at 15 Hz: three ghost steps and a drawn one a refresh]
 // and compares the game's state: a cheap digest every step (the first step it differs), and a deep snapshot of every module-level variable every EVERY steps.
-//   node tests/ghost.js            (STEPS=600 EVERY=30 SCENARIO=tutorial|lit|attract MODE=direct|loop CONDUIT_ROOT=<a copy of the repo> GHOST_SELFTEST=1 VERBOSE=1 STRICT_CACHES=1)
+//   node tests/ghost.js            (STEPS=600 EVERY=30 SCENARIO=lit|attract MODE=direct|loop CONDUIT_ROOT=<a copy of the repo> GHOST_SELFTEST=1 VERBOSE=1 STRICT_CACHES=1)
 // Exit 0 = equivalent (apart from the allow-listed drawing state below); 1 = some state differs.
 'use strict';
 const fs = require('fs');
@@ -23,7 +23,7 @@ const W = 1180, H = 820;                            // an iPad-sized screen: the
 // ── what may legitimately differ between a drawn step and a step with no picture ──
 // (1) the clock's and the readout's own counters, and the pen; (2) values that only DRAWING reads. Anything else that differs is a failure.
 // Keep this list short and give every entry a reader check (Grep for the name) before adding it.
-const IGNORE = /^(_virusesOnScreen|_virusesCounting|_virusCountFrame|_perf|_simLast|_simDebt|_simStepsShown|_simStepsCount|_simStepsAt|_simGhost|_nullCtx|_lastDrawScan|_fpCam|_fpBase|_fpDimW|_fpDimFor|_evoGround|_sfFrame|_sfList|_bdFrame|_bdList|_hxFrame|_mrFrame|_mrList|_hxList|_thFrame|_thList|_bondHearts|_caveImgs|_caveDim|_caveWallsPrev|_caveRubbleImg|_caveWallKeys|_evoRect|_evoPartCv|_bvDraw|_coreDrawn|_psHeld|ctx|canvas)(\W|$)/;
+const IGNORE = /^(_virusesOnScreen|_virusesCounting|_virusCountFrame|_perf|_simLast|_simDebt|_simStepsShown|_simStepsCount|_simStepsAt|_simGhost|_nullCtx|_lastDrawScan|_fpCam|_fpBase|_fpDimW|_fpDimFor|_evoGround|_sfFrame|_sfList|_bdFrame|_bdList|_hxFrame|_mrFrame|_mrList|_hxList|_thFrame|_thList|_bondHearts|_caveImgs|_caveDim|_caveWallsPrev|_caveRubbleImg|_caveWallKeys|_evoRect|_evoPartCv|_bvDraw|_coreDrawn|_psHeld|_fpSeen|ctx|canvas)(\W|$)/;   // (_fp.rockSpr, the rock pieces painted once, and _fpSeen, the room you are in memoised by frame and place: 2026-12-12, met on the hexagon floor)
 // DRAW-ONLY caches that a step with no picture rightly does not fill (each checked with Grep: only the drawing code reads it): the tile column index (_colIndex*, built
 // lazily from `world` by tileColumns for the draw list), the rooms' colour cache (_fpRoomCol), the baked floor sprites (_fp.spr, and the pixels they hold, _fp.sprPx: build 2026-11-15a), a wall's bounds cache and the draw-depth cache (_fp.items[].bb and ._dd, _fpWallOnScreen and the sort).
 // `world` itself is followed through worldTileMap and the actors; as a root it is only the same array under another name.
@@ -40,7 +40,7 @@ const IGNORE = /^(_virusesOnScreen|_virusesCounting|_virusCountFrame|_perf|_simL
 // _fpGlowPics (a flickering light's diamond, painted once per colour, js/facilitydecor.js _fpGlowPic: build 2026-11-15b): set and read only by _fpGlowPic, called only by _fpPaintOps as it paints a light, checked
 // with Grep (build 2026-11-17ha; which lights a run paints depends on the frames drawn, and the run failed on it at builds gv to gz in the same container).
 // _psHeld (the props' pictures held and their pixels, js/propsprites.js: the budget that lets the least recently drawn go): set and read only by the drawing (_psHold, _psTrim, _psLetGo), checked with Grep (build 2026-11-15a).
-const IGNORE_PATH = /^(_colIndex\w*|_fpRoomCol|_fpGlowPics|_fp\.spr|_fp\.sprPx|_fp\.doorMids\w*|_fp\.items\[\]\.(bb|_dd)|world|.*\._gimg|.*\._evoWc|.*\._evoMoveAt)([\W]|$)/;
+const IGNORE_PATH = /^(_colIndex\w*|_fpRoomCol|_fpGlowPics|_fp\.spr|_fp\.sprPx|_fp\.rockSpr|_fp\.doorMids\w*|_fp\.items\[\]\.(bb|_dd)|world|.*\._gimg|.*\._evoWc|.*\._evoMoveAt)([\W]|$)/;
 // a root that looks like a cache of sprites/measurements: reported separately; it fails the run only with STRICT_CACHES=1 (verify with Grep that only drawing reads it, then add it to IGNORE)
 const CACHEY = /(sprite|cache|atlas|slice|sils|pattern|_img|dim|glyph|memo|tilemap|columns)/i;
 
@@ -160,18 +160,19 @@ function discoverRoots(context) {
 
 // ── one run: a fresh browser, a seeded facility, the same script of inputs ──
 const PT_JS = `globalThis.__PT = (function () { const F = _fp.F, R = id => F.byId.get(id), mid = b => [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], near = (x, y) => { const rx = Math.round(x), ry = Math.round(y); for (let r = 0; r < 6; r++) for (let dx = -r; dx <= r; dx++) for (let dy = -r; dy <= r; dy++) if (facilityWalkable(rx + dx, ry + dy, F)) return [rx + dx, ry + dy]; return [rx, ry]; };
-    const L = R('lounge'), H = R('lab_hallway'), A = R('arena'), C = R('crystal_chamber'), ad = F.openings.find(o => o.id === 'door_arena_hallway');   /* (the windowed room in the hallway's middle: the old lab's, THE LOUNGE since build 2026-11-13a) */
-    return { chamber: near(mid(C.bb)[0], mid(C.bb)[1] + 3), hallN: near(mid(L.bb)[0], (H.bb[1] + L.bb[1]) / 2), arena: near((ad.a[0] + ad.b[0]) / 2 + 8, ad.a[1] + 14), arenaDeep: near(mid(A.bb)[0], mid(A.bb)[1]), lab: near(mid(L.bb)[0] - 4, mid(L.bb)[1]) }; })();`;
+    /* ON THE HEXAGON FLOOR since 2026-12-12 (the old floor frozen in the capsule): the Main Hallway's middle (where a game starts you) and the Crystal; the old floor's rooms by name until then, which
+       the hexagon floor has not got, so the suite threw and the swallowed rejection hid it */
+    const hall = hexFloorHallSpot(); return { chamber: near(crystal.x + 2, crystal.y + 4), hallN: near(hall[0], hall[1] - 6), hall: near(hall[0], hall[1]) }; })();`;
 // the scenarios: how the facility is opened, and what the "player" does, by step number (the same in both runs; every number is a multiple of 4 so a 15 fps refresh lands on it)
 const WALK = k => `facilityWalkTo(__PT.${k}[0], __PT.${k}[1]);`;
 // a squad of six, dropped beside the nearest creature in the arena; the player locks on and fires; a follower is killed (it goes on the respawn queue); the player walks out through the doors
-const FIGHT_START = `(function(){ for (const el of ['ice', 'toxic', 'flux']) spawnFollowerAtCrystal(el); const t = actors.find(a => a.team === 'red' && !a.isNeutralRecruit && !a.dead); const c = _fpNearestCell(t.x - 4, t.y - 4);
+const FIGHT_START = `(function(){ for (const el of ['ice', 'toxic', 'flux']) spawnFollowerAtCrystal(el); const t = actors.find(a => a.team === 'red' && !a.isNeutralRecruit && !a.dead) || __foe(crystal.x + 8, crystal.y + 4, { walk: true }); const c = _fpNearestCell(t.x - 4, t.y - 4);   /* (no creature is out since 2026-12-11: the tests' enemy, tests/testfoe.js) */
     player.x = player.targetX = player.visualX = c[0]; player.y = player.targetY = player.visualY = c[1]; player.fpPath = null; playerAmmo = Math.max(playerAmmo, 200);
     followers.forEach((f, i) => { f.x = c[0] + 0.4 * i; f.y = c[1] + 1; f.returningToCrystal = false; f.stance = 'follow'; f.job = null; }); })();`;
 const FIGHT_SHOOT = `(function(){ playerAttackMode = true; const foes = actors.filter(a => a.team === 'red' && !a.isNeutralRecruit && !a.dead); if (!foes.length) return; foes.sort((p, q) => Math.hypot(p.x - player.x, p.y - player.y) - Math.hypot(q.x - player.x, q.y - player.y));
     gunLock(foes[0]); if (player.attackCooldown <= 0) firePlayerShot(foes[0]); })();`;
 const SCENARIOS = {
-    tutorial: { open: '', events: { 8: WALK('hallN'), 360: WALK('arena'), 560: WALK('chamber') } },                       // the opening blackout (power, lamps), then out through the doors
+    // (tutorial, the old opening's blackout and its walk out through the doors: retired 2026-12-12, the old floor and its opening frozen in the capsule, capsule/README.md)
     lit: { open: 'facilityBlackoutSet(false);', events: { 4: FIGHT_START, 240: 'applyDamage(followers[0], 99999, null);', 320: WALK('hallN'), 460: WALK('chamber') }, every: [{ from: 8, period: 12, until: 320, code: FIGHT_SHOOT }] },
     attract: { open: '', attract: true, events: {} },                                                                 // the website's background (no player: searchers walk the halls)
 };
@@ -186,8 +187,12 @@ async function bootRun(name, scn, mode, label) {
     run.eval = s => vm.runInContext(s, context);
     ACTIVE = run;
     for (const rel of scriptOrder()) { try { vm.runInContext(fs.readFileSync(path.join(ROOT, rel), 'utf8'), context, { filename: rel }); } catch (e) { console.log('  (load ' + rel + ': ' + e.message + ')'); } }
+    try { vm.runInContext(require('./testfoe.js').FOE, context); } catch (e) { console.log('  (load the tests\' enemy: ' + e.message + ')'); }
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const dc = makeDrawnCtx(run.eval('canvas')); sb.CanvasRenderingContext2D = dc.Ctx2D; sb.__pen = dc.pen; run.pen = dc.real;
+    // a picture's own canvas (a rock piece painted once, js/facilitydecor.js _fpRockPic) gets a pen of the same kind, so the dimmed pen (js/facilitystyle.js _fpDimCtx), which copies a pen's
+    // methods from its prototype, finds them (the sandbox's stub pen has none on its prototype: a throw on the hexagon floor's rock, 2026-12-12)
+    { const ce = sb.document.createElement; sb.document.createElement = function (t) { const e = ce.apply(this, arguments); if (String(t).toLowerCase() === 'canvas' && e) e.getContext = () => { const c = new dc.Ctx2D(); c.canvas = e; return c; }; return e; }; }
     run.eval('CanvasRenderingContext2D === undefined || (ctx = __pen);');
     run.eval('canvas.width = ' + W + '; canvas.height = ' + H + '; gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id));');
     if (scn.attract) run.eval('attractRefresh();');
