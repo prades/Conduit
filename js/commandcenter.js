@@ -24,7 +24,7 @@
 // most: js/cardbattle.js, docs/CARD-BATTLES.md §2.46). It is saved with the follower.
 //
 // THE CAROUSEL (the facility on a tablet or a desktop: hudCorners(), js/party.js; ASKED: the "Roster 5 · CAROUSEL" layout, "but no recruit button at the top"). The roster is ONE creature at a time: the squad's three slots across the top (a tap
-// looks at that member, ✕ REMOVE takes it out, DISBAND the lot), the creature in view big in the middle with ◂ ▸ to walk the roster and its settings beside it (ATTACK STYLE, PLAY STYLE, RE-ROLL, INFO and its base stats), the filters and a strip
+// looks at that member, ✕ REMOVE takes it out, DISBAND the lot), the creature in view big in the middle with ◂ ▸ to walk the roster and its settings beside it (PLAY STYLE, its card slots, EXILE; since 2026-12-12 no attack to pick and no RE-ROLL, every stat on the card in the middle, its INFO a tap on its name), the filters and a strip
 // of everyone under that (the squad first, a RECRUIT tile at its end), and one bar at the foot: ADD TO SQUAD, SWAP IN FOR one of the three, or REMOVE. What is in view is the roster's own FOCUS (_ccFocus): looking at a creature does not change
 // who the orders in the world go to (that is the squad bar's pick: js/squadfly.js), and the settings and the squad buttons are for the one in view. A phone keeps the grid of cards and the side panel below.
 // YOU (build 2026-11-01l; the owner: "I want a new player icon and player card in the roster that the player can equip their cards to their own player"): the strip's FIRST tile is the player (its own picture, gold), always
@@ -573,7 +573,7 @@ function _ccDrawSide(side) {
     if (statIdx) side.appendChild(statIdx);   // the stat index sits under the settings, so the choices are never pushed off the panel
 }
 // ATTACK STYLE (the role) and PLAY STYLE for `sel`: a follower's; a clone has neither
-function _ccDrawStyles(side, S, sel) {
+function _ccDrawStyles(side, S, sel, car) {   // (car: the carousel, where the attack is no longer picked: the owner, 2026-12-12, "You can no longer select the attack")
     if (!S.followers) return;
     const lab = (list, id) => (list.find(x => x.id === id) || {}).label, mixed = v => v === "mixed", lockedAll = S.followers - S.lockedRole <= 0;
     // (not there at all when no one picked can change it, every one evolved: the owner, 2026-11-07, of "EVOLVED KEEPS ITS ROLE": "Remove this when it's not selectable")
@@ -581,7 +581,7 @@ function _ccDrawStyles(side, S, sel) {
         ATTACK_STYLES.map(x => ({ label: x.label, col: x.col, sub: x.blurb, on: S.role === x.id, fn: () => ccApplyRole(sel, x.id) })));
     _ccDropdown(side, "play", "PLAY STYLE", mixed(S.playStyle) ? "MIXED" : (lab(PLAY_STYLES, S.playStyle) || "—"), "#ffe733",
         PLAY_STYLES.map(x => ({ label: x.label, col: "#ffe733", sub: x.blurb, on: S.playStyle === x.id, fn: () => ccApplyPlayStyle(sel, x.id) })));
-    const M = typeof MOVES !== "undefined" ? ccMoveChoices(sel) : null;
+    const M = !car && typeof MOVES !== "undefined" ? ccMoveChoices(sel) : null;
     if (M) {
         const nm = id => id === "normal" ? "NORMAL ATTACK" : id.indexOf("both:") === 0 ? "BOTH \u00b7 " + nm(id.slice(5)) : (MOVES[id] || {}).name || "\u2014";   // (BOTH: the owner, 2026-11-11, "select both of the moves and it will switch automatically")
         const who = m => m.can === M.evo.length ? "ALL CAN USE IT" : m.can + " OF " + M.evo.length + " CAN USE IT";
@@ -598,11 +598,14 @@ function _ccFocusStats(f) {
     const hp = Math.max(0, Math.round(f.health || 0)), mx = Math.max(1, Math.round(f.maxHealth || 1));
     const rows = [["HEALTH", hp / mx, hp + " / " + mx], ["POWER", pw(f) / top(pw), String(pw(f))], ["SPEED", sp(f) / top(sp), typeof cardBattleSpeedTier === "function" ? cardBattleSpeedTier(f) : String(sp(f))]];
     if (f.stats) rows.push(["DEFENSE", df(f) / top(df), String(df(f))], ["ATTACK", at(f) / top(at), String(at(f))]);
+    if (f.stats) CC_MORE_STATS.forEach(([k, label]) => { const g = a => a.stats ? Math.round(a.stats[k] || 0) : 0; if (Number.isFinite(f.stats[k])) rows.push([label, g(f) / top(g), String(g(f))]); });   // (the rest of its base stats, here since 2026-12-12: the owner, "all the stats need to be consolidated into the middle section")
     // its XP and how far it is from evolving (js/levels.js xpProgress): ASKED, "I need to see the progress. Add a progress experience bar or something so I know what's going on." The bar is how far through its level it is; EVOLVES is how far along the way from the recruit level to the evolution.
     const p = typeof xpProgress === "function" ? xpProgress(f) : null;
     if (p) { rows.push(["XP", p.frac, p.max ? "MAX" : Math.round(p.into) + " / " + Math.round(p.ask)]); if (p.evo) rows.push(["EVOLVES", p.evo.frac, p.evo.toGo + " TO GO"]); }
     return rows;
 }
+// the base stats the card in view shows after DEFENSE and ATTACK (js/unitinfo.js lists them all, BASE STATS); HP and SPEED are its HEALTH and SPEED above
+const CC_MORE_STATS = [["specialAttack", "SP. ATTACK"], ["accuracy", "ACCURACY"], ["will", "WILL"]];
 // the creature in view: its picture, name, state and numbers, with ◂ ▸ to walk the roster; built once, updated in place
 function _ccFocusBuild(box) {
     if (box._cf) return box._cf;
@@ -611,8 +614,9 @@ function _ccFocusBuild(box) {
     const card = _ccEl("div", "cf-card"), art = _ccEl("div", "cf-art"), cv = _ccEl("canvas", "cf-cv"); cv.width = 128; cv.height = 128; art.appendChild(cv);
     const lv = _ccEl("span", "cf-lv"), el = _ccEl("span", "cf-el"), sc = _ccEl("span", "cf-sc"); art.appendChild(lv); art.appendChild(el); art.appendChild(sc);   // (sc: its subclass tag, js/cards.js)
     const txt = _ccEl("div", "cf-txt"), name = _ccEl("div", "cf-name"), state = _ccEl("span", "cf-state"), bars = _ccEl("div", "cf-bars");
-    const rows = ["HEALTH", "POWER", "SPEED", "DEFENSE", "ATTACK", "XP", "EVOLVES"].map(k => { const r = _ccEl("div", "cf-bar"); r._k = k; r.appendChild(_ccEl("span", "cf-k", k)); const i = _ccEl("i"); i.appendChild(_ccEl("b")); r.appendChild(i); r.appendChild(_ccEl("em")); bars.appendChild(r); return r; });
+    const rows = ["HEALTH", "POWER", "SPEED", "DEFENSE", "ATTACK"].concat(CC_MORE_STATS.map(x => x[1]), ["XP", "EVOLVES"]).map(k => { const r = _ccEl("div", "cf-bar"); r._k = k; r.appendChild(_ccEl("span", "cf-k", k)); const i = _ccEl("i"); i.appendChild(_ccEl("b")); r.appendChild(i); r.appendChild(_ccEl("em")); bars.appendChild(r); return r; });
     const en = _ccEl("div", "cf-enbox");   // its ENERGY slots (js/cardsui.js energyRow), under its numbers
+    _ccClick(name, () => { const f = _ccFocus; if (f && f !== CC_YOU && typeof unitInfoOpen === "function") unitInfoOpen(f); });   // its INFO: a tap on its name (the owner, 2026-12-12, "Tap the name"; the ▸ after it, game.html)
     txt.appendChild(name); txt.appendChild(state); txt.appendChild(bars); txt.appendChild(en);
     card.appendChild(art); card.appendChild(txt); card.appendChild(_ccEl("div", "cf-none", "NOBODY HERE: TAP RECRUIT, AT THE END OF THE STRIP, TO CALL A FOLLOWER"));
     const prev = arrow(-1), next = arrow(1); box.appendChild(prev); box.appendChild(card); box.appendChild(next);
@@ -621,7 +625,7 @@ function _ccFocusBuild(box) {
 function _ccFocusDraw(box) {
     const E = _ccFocusBuild(box), f = _ccFocus, list = _ccStripUnits(), walk = list.length > (f && list.indexOf(f) >= 0 ? 1 : 0);
     E.card.classList.toggle("none", !f); E.prev.disabled = E.next.disabled = !walk;
-    const you = f === CC_YOU; E.card.classList.toggle("you", you); if (E.pc) E.pc.style.display = you ? "" : "none";
+    const you = f === CC_YOU; E.card.classList.toggle("you", you); E.name.classList.toggle("tap", !!f && !you); if (E.pc) E.pc.style.display = you ? "" : "none";
     if (typeof cardArtUnitClass === "function") cardArtMark(E.card, f && !you ? cardArtUnitClass(f) : "");   // its backdrop, behind its picture and its numbers (js/cardart.js); the player's card has none (it is gold)
     if (you || !f || f.isFollower !== true || typeof energyRow !== "function") { if (E.enSig !== "") { E.en.textContent = ""; E.enSig = ""; } }
     else { const sig = _ccUid(f) + "|" + f.evolved + "|" + f.element + "|" + energySlots(f).join() + "|" + energyHeld().map(el => el + energyCount(el)).join() + "|" + f.level; if (E.enSig !== sig) { E.enSig = sig; E.en.textContent = ""; E.en.appendChild(energyRow(f, "cf-en")); } }   // (made again only when what it shows changes)
@@ -667,36 +671,34 @@ function _ccFocusYou(E) {
     }
     if (E.key !== "you") { E.key = "you"; E.done = _ccYouThumb(E.cv); } else if (!E.done) E.done = _ccYouThumb(E.cv);   // (the player's sheet may still have been loading)
 }
-// the settings column: ATTACK STYLE, PLAY STYLE, RE-ROLL and INFO for the creature in view, then its base stats
+// the settings column for the creature in view: PLAY STYLE, its two card slots, EXILE and BREED. (The owner, 2026-12-12: the attack no longer picked, the RE-ROLL gone, the SUBCLASS only on
+// its picture, every stat on the card in the middle (_ccFocusStats) and its INFO opened by a tap on its name there (_ccFocusBuild).)
 function _ccDrawSettings(side) {
     side.textContent = "";
     const one = _ccFocus; if (!one) { _ccDD = null; return; }
     if (one === CC_YOU) { _ccDrawYouSettings(side); return; }
     const sel = [one], S = ccSelectionSummary(sel);
-    _ccDrawStyles(side, S, sel);
+    _ccDrawTeamPos(side, one);
+    _ccDrawStyles(side, S, sel, true);
     if (typeof equipRosterDraw === "function") equipRosterDraw(side, one);   // its two equip card slots (js/cardsui.js)
     const row = _ccEl("div", "cc-row"); side.appendChild(row);
-    if (S.followers) row.appendChild(_ccBtn(ccRerollArmed ? "TAP AGAIN" : "RE-ROLL", "#ff4a1c", ccRerollArmed, () => {
-        if (!ccRerollArmed) { ccRerollArmed = true; return; }
-        const nb = _ccNeighbour(one, 1); if (ccApplyReroll(sel) && nb) _ccFocus = nb;   // (made again at the Crystal: the next one comes into view)
-        ccRerollArmed = false;
-    }, "act"));
-    row.appendChild(_ccBtn("INFO ▸", "#8fe3ff", false, () => { if (typeof unitInfoOpen === "function") unitInfoOpen(one); }, "act"));
     const exArmed = S.followers > 0 && partyExileArmed([one]);   // EXILE (js/party.js partyExileTap): let it go for good, to make room; the first tap arms it, the second does it, and the next one comes into view
     if (S.followers) row.appendChild(_ccBtn(exArmed ? "TAP AGAIN TO EXILE" : "EXILE", "#ff3a4a", exArmed, () => { const nb = _ccNeighbour(one, 1); if (partyExileTap([one]) === "exiled") _ccFocus = nb && nb !== one && !nb.dead ? nb : null; }, "act cc-exile"));
-    if (ccRerollArmed) side.appendChild(_ccEl("div", "cc-note", "BACK TO THE CRYSTAL, MADE AGAIN AS SOMEONE NEW"));
     if (exArmed) side.appendChild(_ccEl("div", "cc-note", "EXILED: GONE FOR GOOD, NOTHING BACK · ITS PLACE IS FREE FOR SOMEONE NEW"));
     if (S.followers && typeof breedLabel === "function") {   // BREED (js/breeding.js): a bonded pair's offspring at the Crystal for BREED.price, two taps (the first arms it, the second pays); the button says why not when it cannot; unbonded, a line says what bonds
         if (breedPartner(one)) { const bl = breedLabel(one), brow = _ccEl("div", "cc-row"); side.appendChild(brow); brow.appendChild(_ccBtn(bl.text, "#ff7ab8", breedArmed(one), () => { breedTap(one); ccRender(); }, "wide cc-breed", bl.sub)); }
         else side.appendChild(_ccEl("div", "cc-note", "BREED ◆" + BREED.price + ": BONDS FIRST · TWO FOLLOWERS THAT FIGHT SIDE BY SIDE BECOME A PAIR"));
     }
-    if (typeof equipSubclassRow === "function") equipSubclassRow(side, one);   // its SUBCLASS, under the buttons: on a small tablet the buttons must not be pushed out of the column (js/cardsui.js)
-    const info = typeof unitInfo === "function" ? unitInfo(one) : null;
-    if (info) {   // (the card in view has VITALS, and the DEFENSE and ATTACK bars: the column lists the rest)
-        const idx = _ccEl("div", "cc-stats"), onCard = (sec, rw) => sec.h.indexOf("BASE STATS") === 0 && (rw[0] === "DEFENSE" || rw[0] === "ATTACK");
-        (info.stats || []).filter(sec => sec.h !== "VITALS").forEach(sec => { idx.appendChild(_ccEl("div", "cc-sec", sec.h)); (sec.rows || []).filter(rw => !onCard(sec, rw)).forEach(rw => { const r = _ccEl("div", "cc-stat"); r.appendChild(_ccEl("span", "cc-stat-k", rw[0])); r.appendChild(_ccEl("span", "cc-stat-v", rw[1])); idx.appendChild(r); }); });
-        side.appendChild(idx);
-    }
+}
+// TEAM POSITION (the owner, 2026-12-12: "the play style right under that needs to be the team position. And you can select A, B, or C for that follower within your formations"; "You choose
+// which position he is in the formation a b or c"): its spot, A, B or C, in the formation in use (js/battleformations.js formationPick), at the top of the column, PLAY STYLE under it. A
+// follower out of the squad has none (the formations are the squad's). Only where the formations are (the card battles with a deck: formationsInGame).
+function _ccDrawTeamPos(side, f) {
+    if (!f || f.isFollower !== true || typeof formationsInGame !== "function" || !formationsInGame() || typeof formationPick !== "function") return;
+    const inSq = typeof partyIsMember === "function" && partyIsMember(f), k = inSq ? formationPos(f) : null, nm = u => typeof unitTypeLabel === "function" ? unitTypeLabel(u) : "FOLLOWER";
+    const opts = FORMATION_SPOTS.letters.map((L, j) => { const g = formationAtSpot(j); return { label: L, col: "#ffe733", on: k === j, sub: formationSpotWhere(j) + " · " + (g === f ? "HERE NOW" : g ? nm(g) + " IS HERE: " + (k === null ? "IT MOVES TO A FREE SPOT" : "THE TWO TRADE PLACES") : "EMPTY"), fn: () => formationPick(f, j) }; });
+    opts.push({ label: "NONE", col: "#8aa0c8", on: inSq && k === null, sub: "OFF THE FORMATION: IT STANDS WHERE THE BATTLE PUTS IT", fn: () => formationPick(f, null) });
+    _ccDropdown(side, "pos", "TEAM POSITION · " + FORMATIONS.names[formationInUse], k === null ? "NONE" : FORMATION_SPOTS.letters[k] + " · " + formationSpotWhere(k), "#ffe733", opts, inSq ? null : "IN THE SQUAD ONLY");
 }
 // the settings column for the player's card (CC_YOU): YOUR SLOT 1 and YOUR SLOT 2 (js/cardsui.js), then what the player is (its class, its rank, its health)
 function _ccDrawYouSettings(side) {
@@ -785,7 +787,7 @@ function _ccSideSigNow() {
         const f = _ccFocus; if (!f) return "F-";
         if (f === CC_YOU) return "Y|" + (typeof equipPlayerSig === "function" ? equipPlayerSig() : "") + "|" + _ccDD + "|" + (typeof playerClassId === "function" ? playerClassId() : "") + "|" + (typeof classRank === "function" ? classRank() : "") + "|" + _ccYouHits().hp + "|" + (typeof partyMembers === "function" ? partyMembers().length : 0);   // (the player's card: its slots, the hand, its class, its health)
         return "F" + _ccUid(f) + "|" + [f.level, Math.round((f.health || 0) / 5), f.evolved, f.element, f.role, f.playStyle, f.partySlot, f.post, f.stance, f.isFollower].join() + "|" + JSON.stringify(ccSelectionSummary([f])) + "|" + _ccDD + "|" + ccRerollArmed + "|" + partyExileArmed([f]) + "|" + (typeof equipSig === "function" ? equipSig(f) : "") + "|" + (typeof energySig === "function" ? energySig(f) : "")
-            + "|" + (f.partnerUid || "") + "|" + (typeof breedArmed === "function" ? breedArmed(f) : "") + "|" + (typeof BREED !== "undefined" && typeof shardCount === "number" ? shardCount >= BREED.price : "");   // (the BREED button: its partner, its two taps, whether it can pay: js/breeding.js)
+            + "|" + (f.partnerUid || "") + "|" + (typeof formationSig === "function" ? formationSig() : "") + "|" + (typeof breedArmed === "function" ? breedArmed(f) : "") + "|" + (typeof BREED !== "undefined" && typeof shardCount === "number" ? shardCount >= BREED.price : "");   // (the BREED button: its partner, its two taps, whether it can pay: js/breeding.js)
     }
     const pool = typeof getCommandPool === "function" ? getCommandPool().filter(f => !f.dead).length : 0;
     const one = ccSelectionList().length === 1 ? ccSelectionList()[0] : null, snap = one ? [one.level, Math.round((one.health || 0) / 5), one.evolved, one.element, typeof energySig === "function" ? energySig(one) : ""].join() : "";

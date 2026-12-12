@@ -95,8 +95,8 @@ function findChromium() {
     });
 
     console.log('\nTHE CARDS (real browser)');
-    check('the buttons are wired on the roster card, the carousel\'s settings and the phone roster card (source; the Clone Bay\'s went with it, 2026-12-11)', () => {
-        ok(/cc-info[\s\S]{0,200}unitInfoOpen\(r\.unit\)/.test(rd('js/commandcenter.js')) && /"INFO ▸"[\s\S]{0,120}unitInfoOpen\(one\)/.test(rd('js/commandcenter.js')), 'Command Center'); ok(/"INFO"[\s\S]{0,260}unitInfoOpen\(r\.f\)/.test(rd('js/radialmenu.js')), 'phone roster');
+    check('the buttons are wired on the roster card, the carousel\'s name and the phone roster card (source; the Clone Bay\'s went with it, 2026-12-11)', () => {
+        ok(/cc-info[\s\S]{0,200}unitInfoOpen\(r\.unit\)/.test(rd('js/commandcenter.js')) && /_ccClick\(name, \(\) => \{ const f = _ccFocus; if \(f && f !== CC_YOU && typeof unitInfoOpen === "function"\) unitInfoOpen\(f\)/.test(rd('js/commandcenter.js')), 'Command Center'); ok(/"INFO"[\s\S]{0,260}unitInfoOpen\(r\.f\)/.test(rd('js/radialmenu.js')), 'phone roster');
     });
     const bin = findChromium();
     if (!bin) console.log('  (no Chromium here: skipped)');
@@ -119,8 +119,9 @@ function findChromium() {
           if (!ccOpenTab) { ccOpen(); await wait(300); btns = document.querySelectorAll('#ccGrid .cc-card:not(.cc-rtile) .cc-info'); }
           btns[1].click(); await wait(50); document.getElementById('unitInfo').click(); out.closedByOutside = !document.getElementById('unitInfo');
           btns[1].click(); await wait(50); document.querySelector('#unitInfo .ui-close').click(); out.closedByX = !document.getElementById('unitInfo'); out.reopenTab = (btns[2].click(), document.querySelector('#unitInfo .ui-tab.on').textContent); unitInfoClose();
-          // the carousel's settings column has INFO for the creature in view
-          var inf = Array.prototype.find.call(document.querySelectorAll('#ccSide .cc-btn'), function(b){ var l = b.querySelector('.cc-bl'); return l && /INFO/.test(l.textContent); });
+          // the creature in view: its INFO a tap on its name on the card in the middle (the owner, 2026-12-12, "Tap the name"; no INFO button in the settings column)
+          out.sideBtn = Array.prototype.some.call(document.querySelectorAll('#ccSide .cc-btn'), function(b){ var l = b.querySelector('.cc-bl'); return l && /INFO/.test(l.textContent); });
+          var inf = document.querySelector('#ccFocus .cf-name.tap');
           out.sideInfo = !!inf; if (inf) { inf.click(); await wait(50); out.sideOpen = !!document.getElementById('unitInfo'); out.sideTitle = document.querySelector('#unitInfo .ui-title').textContent; out.focusName = unitTypeLabel(ccFocusUnit()); unitInfoClose(); }
           ccClose();
           } catch (e) { out.err = String(e && e.stack || e); }
@@ -137,7 +138,7 @@ function findChromium() {
             check('THE ASK: every roster card has an INFO button, and it opens the info without selecting the card (or putting it in view)', () => { same(r.carousel, true, 'a tablet shows the carousel'); ok(r.cards >= 3, 'cards ' + r.cards); same(r.infos, r.cards, 'a card has no INFO'); same(r.open, true, 'did not open'); same(r.selectedByInfo, false, 'it selected the card'); same(r.focusedByInfo, false, 'it put the card in view'); });
             check('it has ATTACKS, JOBS and STATS tabs, the unit\'s name, and switches between them; JOBS says it is in the squad', () => { same(r.tabs.join(), 'ATTACKS,JOBS,STATS', 'tabs'); ok(r.title.length > 3, 'title'); ok(r.secs >= 3, 'sections ' + r.secs); same(r.jobsH, 'RIGHT NOW', 'jobs tab ' + r.jobsH); ok(/IN THE SQUAD|HOLDING/.test(r.jobsV), 'jobs value ' + r.jobsV); ok(/VITALS/.test(r.statsH), 'stats tab ' + r.statsH); });
             check('Escape, a tap outside and the X close it; it always opens on ATTACKS', () => { same(r.closedByEsc, true, 'esc'); same(r.closedByOutside, true, 'outside'); same(r.closedByX, true, 'x'); same(r.reopenTab, 'ATTACKS', 'tab'); });
-            check('the carousel\'s settings column has INFO ▸ for the creature in view', () => { same(r.sideInfo, true, 'no INFO in the settings'); same(r.sideOpen, true, 'did not open'); same(r.sideTitle, r.focusName, 'not the creature in view'); });
+            check('the creature in view opens its INFO with a tap on its name (2026-12-12; no INFO button in the settings column)', () => { same(r.sideBtn, false, 'an INFO button in the settings'); same(r.sideInfo, true, 'the name is not marked as a tap'); same(r.sideOpen, true, 'did not open'); same(r.sideTitle, r.focusName, 'not the creature in view'); });
         }
     }
     console.log(failures ? `\n${failures} FAILING\n` : '\nall passing\n');

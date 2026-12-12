@@ -50,6 +50,12 @@ const SCRIPT = `<script>${FOE}</script><script>window.addEventListener('load', f
     var ab = card(so).querySelector('.sb-ab'); out.chip = { text: ab.textContent, shown: card(so).classList.contains('has-ab'), title: ab.title };
     var p = __foe(so.x + 1.2, so.y, { exact: true }); p.team = 'red'; p.provoked = true; p.health = p.maxHealth = 1e6; p.update = function(){}; frame++;
     click(ab); await wait(40); out.release = { cap: so._cap, hurt: p.health < 1e6 }; p.dead = true;
+    // NO METER WHERE AN ULTIMATE IS PAID IN ENERGY (build 2026-11-17kc): the strip's meter and tab and the Command Center's squad box, then back as before
+    fh.ultimateCharge = 100; var on0 = CARD_BATTLE.on, en0 = CARD_BATTLE.energy, boxMeter = function(){ var s = $$('#ccSquadBox .sb-slot').filter(function(x){ return x._unit === fh; })[0], b = s && s.querySelector('.sb-ult'); return b ? { hidden: b.hidden, h: Math.round(b.getBoundingClientRect().height) } : null; };
+    if (typeof ccOpen === 'function') ccOpen(); await wait(120); out.boxBefore = boxMeter();
+    CARD_BATTLE.on = true; CARD_BATTLE.energy = true; partyBarRender(true); partyBoxRender(); await wait(120); out.energy = { strip: meter(fh), ball: ball(fh), box: boxMeter() };
+    CARD_BATTLE.on = on0; CARD_BATTLE.energy = en0; partyBarRender(true); partyBoxRender(); await wait(120); out.back = { strip: meter(fh), ball: ball(fh), box: boxMeter() };
+    if (typeof ccClose === 'function') ccClose();
   } catch (err) { out.err = String(err && err.stack || err); }
   var pre = document.createElement('pre'); pre.id = '__sa'; pre.textContent = JSON.stringify(out); document.body.appendChild(pre);
 }, 2500); });</script></body>`;
@@ -203,6 +209,17 @@ function measure(w, h) {
     });
 
     group('3. THE ULTIMATES: fired from the squad card, and a bigger bar');
+    await check('NO METER WHERE AN ULTIMATE IS PAID IN ENERGY (build 2026-11-17kc; the owner, 2026-12-12: "Need to remove the ultimate at the bottom on the roster menu thing that doesn\'t charge idly anymore"): its INFO card says to play its ULTIMATE card, with no CHARGE; elsewhere as before', () => {
+        const r = J(`(function(){ __clear(); const f = __fol('core', 'camper', 'hammerslug'); f.ultimateCharge = 40; const on0 = CARD_BATTLE.on, en0 = CARD_BATTLE.energy;
+            const pick = () => followerInfo(f).attacks.filter(x => /^ULTIMATE/.test(x.h))[0];
+            CARD_BATTLE.on = false; CARD_BATTLE.energy = false; const off = pick(), shownOff = partyUltShown();
+            CARD_BATTLE.on = true; CARD_BATTLE.energy = false; const cards = pick(), shownCards = partyUltShown();
+            CARD_BATTLE.on = true; CARD_BATTLE.energy = true; const en = pick(), shownEn = partyUltShown();
+            CARD_BATTLE.on = on0; CARD_BATTLE.energy = en0; return { off, cards, en, shownOff, shownCards, shownEn }; })()`);
+        same([r.shownOff, r.shownCards, r.shownEn].join(), 'true,true,false', 'the meter shown: no card battles, card battles without energy, with energy');
+        ok(/paid in energy: play its ULTIMATE card/.test(r.en.note), 'the note with energy: ' + r.en.note); same(r.en.rows.length, 0, 'no CHARGE with energy'); same(r.en.h, 'ULTIMATE · SHOCKWAVE SLAM', 'its heading');
+        ok(/fully charged, tap ULTIMATE on its squad card/.test(r.off.note) && /fully charged/.test(r.cards.note), 'the note elsewhere'); same(r.off.rows.map(x => x.join(' ')).join(), 'CHARGE 40%', 'its CHARGE elsewhere');
+    });
     await check('followerUltFire: only when full; one that finds nothing keeps its charge; the double-tap uses it; no DUO (a bond is for breeding since build 2026-11-09b); an unevolved follower and a flagged form fire nothing', () => {
         const r = J(`(function(){ __clear(); const f = __fol('core', 'camper', 'hammerslug'); const u = followerUltimate(f), keep = u.execute; let ran = 0; u.execute = a => { ran++; a.ultimateCharge = 0; };
             f.ultimateCharge = 99; const half = followerUltFire(f); f.ultimateCharge = 100; const full = followerUltFire(f); u.execute = () => {}; f.ultimateCharge = 100; const nothing = followerUltFire(f); u.execute = keep;
@@ -232,6 +249,12 @@ function measure(w, h) {
             });
             await check('a tap on the tab fires the Ultimate and the tab sinks back behind the card; a tap on a card not full is a tap on the card (it picks the follower)', () => {
                 same(T.fired.ran, 1, 'its Ultimate ran'); same(T.fired.charge, 0, 'its charge'); same(T.fired.after.full, false, 'the meter after'); same([T.fired.ball.up, T.fired.ball.op, T.fired.ball.pe].join(), 'false,0,none', 'the ball after'); same(T.notFull.sel, true, 'the card was not picked'); same(T.notFull.charge, 40, 'the charge');
+            });
+            await check('NO METER WHERE AN ULTIMATE IS PAID IN ENERGY (build 2026-11-17kc): with card battles and energy on, no ULT meter in the Command Center\'s squad box and no tab on the strip, even full; off again, both back', () => {
+                ok(T.boxBefore, 'the Command Center\'s squad box had no card for the follower'); same([T.boxBefore.hidden, T.boxBefore.h > 0].join(), 'false,true', 'the box\'s meter before (shown)');
+                same([T.energy.box.hidden, T.energy.box.h].join(), 'true,0', 'the box\'s meter with energy'); same([T.energy.strip.hidden, T.energy.strip.h].join(), 'true,0', 'the strip\'s meter with energy');
+                same([T.energy.ball.up, T.energy.ball.op, T.energy.ball.pe].join(), 'false,0,none', 'the tab with energy (full)');
+                same([T.back.box.hidden, T.back.ball.up, T.back.strip.n].join(), 'false,true,TAP', 'both back without energy');
             });
             await check('THE STATIC ORB\'S CHIP on its squad card: ⚡ and the charges; a tap with an enemy close releases them', () => {
                 same(T.chip.text, '⚡ 3/4', 'its chip'); same(T.chip.shown, true, 'the chip shown'); same(T.chip.title, 'CAPACITOR DISCHARGE · TAP TO RELEASE', 'its title');

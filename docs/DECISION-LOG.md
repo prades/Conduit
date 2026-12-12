@@ -4760,3 +4760,22 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - Affected: `js/circuitcards.js` (new), `js/cardbattle.js`, `game.html`; `tests/cardbattle.js`; `FACILITY-CIRCUIT.md` §4, `CARD-SET-3-VETTING.md` §10, `OPEN-QUESTIONS.md`.
 - Status: Implemented and verified (named tests); not played by hand.
 
+## DECISION: No Ultimate meter on the squad cards where an Ultimate is paid in energy (2026-12-12, branch `claude/friendly-thompson-w581x0`, build `2026-11-17kc`)
+- Context: the owner, 2026-12-12: "Need to remove the ultimate at the bottom on the roster menu thing that doesn't charge idly anymore." In the players' game an Ultimate is a card paid in energy (`INSTINCT-BATTLES.md`, rule 7), but each squad card in the Command Center still showed ULT and a charge, and a tab still rose on the field's strip when the charge was full.
+- Decision: in the card battles with energy (`CARD_BATTLE.energy`) neither the meter nor the tab shows, on any squad card; the INFO card says to play its ULTIMATE card, with no CHARGE. `?instinct=off` and `?engine=2d`, where the charge still fires an Ultimate, keep both.
+- The agent's reading, provisional: both the roster menu's meter and the field strip's tab are "the ultimate ... that doesn't charge idly"; the rule is "where energy pays for it", not "only in a battle". The charge itself is not touched (no rule changed).
+- Affected: `js/party.js` (`partyUltShown`), `js/unitinfo.js`; `tests/secondattacks.js`; `UI-STYLE.md`, `FACILITY-CIRCUIT.md` §4.
+- Status: Implemented and verified (named tests, before-and-after pictures); not seen on an iPad.
+
+## DECISION: The Command Center's creature in view: every stat on its card, its INFO on its name (2026-12-12, branch `claude/zen-cerf-3m8mq5`, build `2026-11-17kd`)
+- **Context:** the owner, 2026-12-12: "You can no longer select the attack, and all the stats need to be consolidated into the middle section. No longer on the right side. The subclass needs to be only depicted on the icon roster image, and the reroll needs to go away. The info can go in the box that says electroskink or the follower's name [...], and the play style right under that needs to be the team position. And you can select A, B, or C for that follower within your formations."
+- **Decided:** on the carousel, no ATTACK picker, no RE-ROLL, no SUBCLASS row and no stat list in the settings column; every base stat on the card in the middle; INFO by a tap on the name (asked: "Tap the name"); PLAY STYLE kept in the game, to stand under the team position (asked: "Keep, move lower").
+- **Open:** the team position, A, B or C within the formations: what the letters stand for was asked and not answered (`OPEN-QUESTIONS.md`).
+- **Docs:** `UI-STYLE.md` (the roster), `CHANGELOG.md`.
+
+## DECISION: Team positions A, B and C in each formation (2026-12-12, branch `claude/zen-cerf-3m8mq5`, build `2026-11-17ke`)
+- **Context:** the owner, 2026-12-12: "the play style right under that needs to be the team position. And you can select A, B, or C for that follower within your formations"; asked what A, B and C are: "You choose which position he is in the formation a b or c."
+- **Decided:** three spots per formation, lettered hexes of its grid; a squad member's TEAM POSITION picked at the top of the Command Center's settings column, PLAY STYLE under it.
+- **The agent's, provisional:** where the spots start (A front middle, B and C a column back); a pick onto a taken spot trades places (or moves the one there to a free spot); a drag onto an empty hex carries the letter.
+- **Docs:** `FACILITY-CIRCUIT.md` §0 (THE TEAM POSITIONS), `UI-STYLE.md`, `CHANGELOG.md`.
+
