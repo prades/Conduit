@@ -86,7 +86,10 @@ function groundMoveReach(id) { return id === "from_under" ? GROUND_MOVES.under.l
 function groundUnderAll(kind, id) { return kind === "move" && id === "tunnel"; }
 // BOULDER'S OWN CLOCK in a card battle (THE AGENT'S READING, for the owner): it lands at the end of the next round (the owner's), so it never charges as a Mage's cards do (js/cardbattle.js
 // _cbChargeTurns: a charge would land it a round or two later still); it recharges instead, as a Brawler's second attack does (_cbCools: RECHARGE 2 TURNS), so one boulder falls at a time
-function groundOwnClock(id) { return id === "boulder"; }
+// DUST FEELER'S TUNNEL has the same clock (the owner, 2026-12-12, asked whether it should wait 2 turns by class as a Technician's second attack: "DUST FEELER: open at once"): dug as it
+// is played, then RECHARGE 2 TURNS.
+function groundOwnClock(id) { return id === "boulder" || id === "tunnel"; }
+function groundClockTell(id) { return id === "boulder" ? { text: "LANDS AT THE END OF NEXT ROUND", ok: "later" } : id === "tunnel" ? { text: "OPENS NOW", ok: "now" } : null; }
 function _gmForm(a) { return a && a.evolved ? (typeof dmgFormId === "function" ? dmgFormId(a) : a.evolved) : null; }
 // BRICK ARMOUR (ADOBE's ability): a Slashing, Piercing or Crushing hit's physical part on it ×DMG_RESIST (js/damage.js dmgApply), on top of its species row (an Elemental resists Slashing and
 // Piercing already, so those two land ×0.49 on it, Crushing ×0.7). Either side's ADOBE, everywhere.
@@ -612,7 +615,7 @@ function groundMoveRows(id) {
         const N = GROUND_MOVES.tunnel, R = N.rt, sec = _gmTurnFrames(N.turns) / 60;
         return [["REACH", "from where it is to beside the nearest enemy within " + R.reach + " tiles, under walls too"], ["WIND-UP", (typeof _uiSec === "function" ? _uiSec(moveWindupFrames(id)) : "2.5 s")],
             ["OPEN", sec + " s; each of your followers within " + R.door + " tiles of an end, whose enemy is nearer the other end, goes through and comes up there (once a turn's time)"],
-            ["IN A CARD BATTLE", "from its own hex to a hex within " + N.reach + ", under walls too, open " + _gmTurnsWord(N.turns) + ": only your followers go through, in at an end or a hex touching it; a trip is a whole MOVE"],
+            ["IN A CARD BATTLE", "opens as it is played, from its own hex to a hex within " + N.reach + ", under walls too, open " + _gmTurnsWord(N.turns) + ": only your followers go through, in at an end or a hex touching it; a trip is a whole MOVE"],
             ["EFFECT", "It digs a tunnel between two spots. Only your squad travels through it"]];
     }
     if (id === "boulder") {

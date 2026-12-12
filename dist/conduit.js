@@ -31281,8 +31281,11 @@ function cardBattlePreview(f, kind, id, target) {
     const S = def && _cb.lay && typeof cardShapeFor === "function" ? cardShapeFor(f, kind, id, aimK === "any" ? null : aim) : null;
     if (S && !S.ok)
         return { text: S.why || "NOTHING TO HIT", ok: "no" };
-    if (kind === "move" && typeof groundOwnClock === "function" && groundOwnClock(id))
-        return { text: "LANDS AT THE END OF NEXT ROUND", ok: "later" };
+    {
+        const gt = kind === "move" && typeof groundClockTell === "function" ? groundClockTell(id) : null;
+        if (gt)
+            return gt;
+    }
     const ct = chanceP ? 0 : _cbChargeTurns(f, kind, id);
     if (ct > 0)
         return { text: "CHARGES \u00b7 LANDS IN " + ct + (ct === 1 ? " TURN" : " TURNS"), ok: "later" };
@@ -33562,7 +33565,8 @@ const DMG_HIT_SINKHOLE = Object.freeze({ which: "special", stat: "atk", type: "e
 function groundMoveIs(id) { return !!id && GROUND_MOVES.moves[id] === true; }
 function groundMoveReach(id) { return id === "from_under" ? GROUND_MOVES.under.len : id === "boulder" ? GROUND_MOVES.boulder.reach : id === "tunnel" ? GROUND_MOVES.tunnel.reach : undefined; }
 function groundUnderAll(kind, id) { return kind === "move" && id === "tunnel"; }
-function groundOwnClock(id) { return id === "boulder"; }
+function groundOwnClock(id) { return id === "boulder" || id === "tunnel"; }
+function groundClockTell(id) { return id === "boulder" ? { text: "LANDS AT THE END OF NEXT ROUND", ok: "later" } : id === "tunnel" ? { text: "OPENS NOW", ok: "now" } : null; }
 function _gmForm(a) { return a && a.evolved ? (typeof dmgFormId === "function" ? dmgFormId(a) : a.evolved) : null; }
 const _GM_PHYS = { slashing: 1, piercing: 1, crushing: 1 };
 function groundArmoured(a) { return !!a && a.isFollower === true && !!GROUND_MOVES.armour[_gmForm(a)]; }
@@ -34408,7 +34412,7 @@ function groundMoveRows(id) {
         const N = GROUND_MOVES.tunnel, R = N.rt, sec = _gmTurnFrames(N.turns) / 60;
         return [["REACH", "from where it is to beside the nearest enemy within " + R.reach + " tiles, under walls too"], ["WIND-UP", (typeof _uiSec === "function" ? _uiSec(moveWindupFrames(id)) : "2.5 s")],
             ["OPEN", sec + " s; each of your followers within " + R.door + " tiles of an end, whose enemy is nearer the other end, goes through and comes up there (once a turn's time)"],
-            ["IN A CARD BATTLE", "from its own hex to a hex within " + N.reach + ", under walls too, open " + _gmTurnsWord(N.turns) + ": only your followers go through, in at an end or a hex touching it; a trip is a whole MOVE"],
+            ["IN A CARD BATTLE", "opens as it is played, from its own hex to a hex within " + N.reach + ", under walls too, open " + _gmTurnsWord(N.turns) + ": only your followers go through, in at an end or a hex touching it; a trip is a whole MOVE"],
             ["EFFECT", "It digs a tunnel between two spots. Only your squad travels through it"]];
     }
     if (id === "boulder") {

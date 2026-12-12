@@ -4,6 +4,12 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-12
 
+### No build of its own · branch `claude/element-chart` · GROUND, DUST FEELER's report answered: the tunnel opens at once
+- **The owner's answers** (2026-12-12, by question box with the picture sheet, each naming DUST FEELER; `GROUND-LINE.md` §3.5): **"DUST FEELER: open at once"** (the tunnel no longer waits 2 turns by class: it opens as it is played and recharges 2 turns, as ADOBE's boulder; its tell over the floor says OPENS NOW), **"DUST FEELER: touching is fine"** (the doorway as built), **"DUST FEELER: looks right"**, and next **"DUST FEELER's map ability"** (an interview, then its build).
+- **Changed:** `js/groundmoves.js` (`groundOwnClock` takes the tunnel, `groundClockTell`, the INFO row), `js/cardbattle.js` (the tell read from `groundClockTell`).
+- **Tests:** `tests/groundmoves.js` (a new check: the tunnel's card has no charge and RECHARGE 2 TURNS with the charge by class on, its tell OPENS NOW, another Technician's second attack still charges). **Verified:** `node tests/groundmoves.js` and the suites named in the commit pass; the full run was not repeated for this one-line rule change (the next stage's full run covers it).
+- **Not on main.**
+
 ### No build of its own · branch `claude/element-chart` (over main's `2026-11-17kd`) · GROUND, stage 3, DUST FEELER's part: its tunnel, its ability and its Ultimate
 - **The owner's six answers before its build** (2026-12-12, by question box, each naming DUST FEELER; `GROUND-LINE.md` §3.5): "DUST FEELER: from itself", "the whole move", "×0.7, not next", "yes, under walls", "any hex, 3 turns", "2 turns".
 - **What it is:** DUST FEELER's bigger moves, in card battles and in fights in real time, under the place-holder names **TUNNEL, BURIED and TUNNEL NETWORK** (`GROUND-LINE.md` §5.6; `js/groundmoves.js`). **With it, stage 3 is built for all three GROUND creatures.** A player still gets nothing of GROUND (test chamber only).

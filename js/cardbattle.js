@@ -1321,7 +1321,7 @@ _cb.charge = new Map();   // follower → { kind, id, target, aim, left: turns s
 _cb.serums = [];   // the Mutator's serums at work (§2.70): each { left: the turns' worth still to come }
 function _cbChargeTurns(f, kind, id) {
     if (!f || kind === "ult" || !CARD_BATTLE.byClass || cardBattleEnergyOn()) return 0;   // (ENERGY IN THE HAND: no charging, §2.2 rule 6)
-    if (kind === "move" && typeof groundOwnClock === "function" && groundOwnClock(id)) return 0;   // (ADOBE's BOULDER: a clock of its own, js/groundmoves.js)
+    if (kind === "move" && typeof groundOwnClock === "function" && groundOwnClock(id)) return 0;   // (ADOBE's BOULDER, DUST FEELER's TUNNEL: a clock of their own, js/groundmoves.js)
     const m = kind === "move" ? _cbMv(id) : null, t = m ? _cbTurns(m.windup) : 1;
     const role = _cbRole(f);
     if (role === "sniper") return t;               // (a Mage: both its cards)
@@ -3413,7 +3413,7 @@ function cardBattlePreview(f, kind, id, target) {
         return wp ? { text: "MOVES IN FIRST", ok: "walk" } : { text: "NO WAY THROUGH", ok: "no" }; }
     const S = def && _cb.lay && typeof cardShapeFor === "function" ? cardShapeFor(f, kind, id, aimK === "any" ? null : aim) : null;
     if (S && !S.ok) return { text: S.why || "NOTHING TO HIT", ok: "no" };
-    if (kind === "move" && typeof groundOwnClock === "function" && groundOwnClock(id)) return { text: "LANDS AT THE END OF NEXT ROUND", ok: "later" };   // (ADOBE's BOULDER, js/groundmoves.js)
+    { const gt = kind === "move" && typeof groundClockTell === "function" ? groundClockTell(id) : null; if (gt) return gt; }   // (ADOBE's BOULDER, DUST FEELER's TUNNEL: js/groundmoves.js)
     const ct = chanceP ? 0 : _cbChargeTurns(f, kind, id);
     if (ct > 0) return { text: "CHARGES \u00b7 LANDS IN " + ct + (ct === 1 ? " TURN" : " TURNS"), ok: "later" };
     if (foe && foe._cbBlock) return { text: chanceP && chanceP.breaks ? "HITS NOW \u00b7 BREAKS ITS BLOCK" : "HITS NOW \u00b7 IT BLOCKS: HALF", ok: "now" };

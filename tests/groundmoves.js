@@ -278,6 +278,15 @@ function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw
         same(JSON.stringify(r.card), '[0,2]', 'BOULDER\'s card: no charge, RECHARGE 2 TURNS'); same(r.tell, 'LANDS AT THE END OF NEXT ROUND', 'its tell');
         ok(r.other[0] > 0 && r.other[1] === false, 'another Mage\'s second attack (PETAL BLAZE) charges and does not recharge: ' + JSON.stringify(r.other));
     });
+    check('TUNNEL\'s own clock in a battle with the charge by class on (the owner, 2026-12-12: "DUST FEELER: open at once"): it never charges as a Technician\'s second attack does, it recharges 2 turns, its tell says it opens now; another Technician\'s second attack still charges', () => {
+        const r = J(`(function(){ const A = __gm('dustfeeler', [[3, 0]]); if (!A) return null; const by = CARD_BATTLE.byClass; CARD_BATTLE.byClass = true;
+            try { const m = cardBattleCards(A.f).find(c => c.kind === 'move'), h = __hex(A.P, [3, 0]), P = cardBattlePreview(A.f, 'move', 'tunnel', { x: h[0], y: h[1], tile: true });
+                const o = typeof _cbMv === 'function' && Object.keys(MOVES).find(k => k !== 'tunnel' && MOVES[k].windup >= 2);
+                return { card: m && [m.chargeT, m.recharge], tell: P && P.text, other: o ? _cbChargeTurns(A.f, 'move', o) : -1 }; } finally { CARD_BATTLE.byClass = by; } })()`);
+        ok(r, 'no room');
+        same(JSON.stringify(r.card), '[0,2]', 'TUNNEL\'s card: no charge, RECHARGE 2 TURNS'); same(r.tell, 'OPENS NOW', 'its tell');
+        ok(r.other > 0, 'another Technician\'s second attack still charges: ' + r.other);
+    });
     check('GRAVEL passes under the room\'s walls and cover ("ADOBE: it passes under them"): with the room\'s sight cut, ADOBE\'s basic hit (and a tactic attack card\'s) still reaches an enemy 2 hexes off, its BOULDER does not, another Mage\'s basic hit does not; a wall a card raised (GLACIER WALL\'s kind) or MURK still cuts it; beyond its 3 hexes it does not reach; in flight only its own shot passes', () => {
         const r = J(`(function(){ const o = {}; const A = __gm('adobe', [[2, 0]]); if (!A) return null; const f = A.f, e = A.foes[0], keep = facilitySeesFrom;
             o.seen = [_cbCanHit(f, e, 'basic'), _cbCanHit(f, e, 'chance'), _cbCanHit(f, e, 'move', 'boulder')];
