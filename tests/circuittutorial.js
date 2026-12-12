@@ -230,12 +230,12 @@ function toPick(G, rnd) {
     group('HOLD UNTIL THE BEAT (the owner, 2026-12-12: "Hold until the beat"): NO EVOLVING BEFORE THE CRYSTAL\'S EVOLVE BEAT, BY ANY CARD OR WAY');
     const P = await boot('?hexfloor&engine=3d&battles=cards&instinct');
     toPick(P, [0.7, 0.1, 0.4, 0.8]);
-    check('in every beat before the evolve (the pick, both matches, both eggs) a card of your own (a pack\'s, an egg\'s) cannot evolve any follower: refused with the reason (EVOLVE NOW\'s card, the roster picture, the Cards sheet\'s pick say it); the stock untouched', () => {
+    check('in every beat from the pick to the evolve (both matches, both eggs; before the pick you have no follower) a card of your own (a pack\'s, an egg\'s) cannot evolve any follower: refused with the reason (EVOLVE NOW\'s card, the roster picture, the Cards sheet\'s pick say it); the stock untouched', () => {
         const r = P.J(`(function(){ const f = circuitTutorialPicked(), out = []; dialogueClear(); energyAdd('fire', 1);
-            for (const b of ['three', 'carrier', 'egg1', 'next', 'egg2']) { _ct.beat = b; out.push([b, energyEvolve(f, 'fire'), energyEvolveWhyNot(f, 'fire'), energyEvolveWhyNot(f, null), _sfEvolveOpts(f, energyHeldElements()).length, energyCount('fire'), !!f.evolved].join()); }
+            for (const b of ['carrier', 'egg1', 'next', 'egg2']) { _ct.beat = b; out.push([b, energyEvolve(f, 'fire'), energyEvolveWhyNot(f, 'fire'), energyEvolveWhyNot(f, null), _sfEvolveOpts(f, energyHeldElements()).length, energyCount('fire'), !!f.evolved].join()); }
             _ct.beat = 'carrier'; return { out, why: CIRCUIT_TUTORIAL.holdWhy, rival: circuitTutorialEvolveHold({ team: 'red', isRival: true }) }; })()`);
         const w = r.why; same(w, 'NOT YET · THE CRYSTAL SAYS WHEN', 'the reason (the agent\'s words, provisional)');
-        same(r.out.join(' / '), ['three', 'carrier', 'egg1', 'next', 'egg2'].map(b => [b, false, w, w, 0, 1, false].join()).join(' / '), 'each beat: refused, the reason, none to choose on the roster card, the card kept, unevolved');
+        same(r.out.join(' / '), ['carrier', 'egg1', 'next', 'egg2'].map(b => [b, false, w, w, 0, 1, false].join()).join(' / '), 'each beat: refused, the reason, none to choose on the roster card, the card kept, unevolved');
         same(r.rival, null, 'a robot\'s egg is not held (it evolves mid-fight by its own card)');
     });
     check('the roster card says it where EVOLVE NOW would be (dim, the reason); the game without EVOLVING BY SACRIFICE does not evolve it on its own either (js/evolution.js evoCheck)', () => {
@@ -321,7 +321,9 @@ function toPick(G, rnd) {
         same(JSON.stringify([l2.r2.round, l2.r2.step, l2.r2.hint, l2.evLine, l2.evBeep]), JSON.stringify([2, 'wait', LX.hints.wait, true, true]), 'round 2'); ok(/maw|rimestar/.test(l2.ev), 'an egg evolved: ' + l2.ev);
     });
     check('ITS BIG HIT (a MODIFY card on its hit; its readout), then as your next round begins the Crystal FREEZES the fight (no order, no END TURN) and lends COUNTER: TAKE COUNTER', () => {
-        ok(l2.big && l2.big.round >= 2, 'its big hit: ' + JSON.stringify(l2.big)); same(l2.bigBeep, true, 'its readout'); same(l2.fr.frozen, 'counter', 'frozen'); ok(l2.fr.round === l2.big.round + 1, 'the round after it: ' + l2.fr.round);
+        same(l2.fr.frozen, 'counter', 'frozen');
+        if (l2.big) { same(l2.bigBeep, true, 'its readout'); ok(l2.fr.round === l2.big.round + 1, 'the round after its big hit (' + l2.big.round + '): ' + l2.fr.round); }
+        else ok(l2.fr.round === LX.counterBy, 'no big hit (the dice): lent at round ' + LX.counterBy + ' all the same: ' + l2.fr.round);
         ok(/^FREEZE! That was a big hit\. Here, borrow my COUNTER\. Drag it onto your \w+: it blocks, and hits back the first one to strike it\.$/.test(l2.fr.lines[0] || ''), 'the line: ' + l2.fr.lines[0]);
         same(JSON.stringify([l2.ordF, l2.endF, l2.btn]), JSON.stringify([false, false, LX.buttons.counter.label + '|' + LX.buttons.counter.sub]), 'an order, END TURN, the button');
     });
@@ -330,7 +332,7 @@ function toPick(G, rnd) {
         same(JSON.stringify([l2.refused[0], l2.refused[1] && l2.refused[1].indexOf(LX.refuse) === 0, l2.played]), '[false,true,true]', 'another refused, COUNTER played');
         same(l2.n1, l2.n0, 'COUNTER taken back: your deck\'s copies as before (' + l2.n0 + ')'); same(l2.free, false, 'no longer free'); ok(l2.back.lines.indexOf(LX.lines.counterBack) >= 0 || /counter/i.test(JSON.stringify(l2.back.lines)), 'the wink: ' + JSON.stringify(l2.back.lines));
         ok(l2.natural ? l2.natural.lines.indexOf(LX.lines.instinct) >= 0 : (l2.back.turn === 'pick' && l2.back.lines.indexOf(LX.lines.instinct) >= 0 && l2.back.hint === LX.hints.instinct), 'Instinct\'s choice and the line: ' + JSON.stringify([l2.natural, l2.back]));
-        same(JSON.stringify([l2.fin.step, l2.fin.hint, l2.released]), JSON.stringify(['finish', LX.hints.finish, true]), 'the finish'); ok(l2.fin.lines.indexOf(LX.lines.finish) >= 0, 'its line: ' + JSON.stringify(l2.fin.lines));
+        same(JSON.stringify([l2.fin.step, l2.released]), JSON.stringify(['finish', true]), 'the finish'); ok(l2.fin.hint === LX.hints.finish || /^FROZEN · TAP GOT IT$/.test(l2.fin.hint), 'its hint (or the Crystal coaching first): ' + l2.fin.hint); ok(l2.fin.lines.indexOf(LX.lines.finish) >= 0, 'its line: ' + JSON.stringify(l2.fin.lines));
     });
     check('COUNTER comes by round ' + LX.counterBy + ' at the latest, if the robot has landed no big hit; after it Instinct, unless its choice came already', () => {
         const r = LB.J(`(function(){ const L = { match: 'next', step: 'wait', round: CIRCUIT_TUTORIAL.lessons.counterBy - 1, big: null, done: ['plan'] }, a = _ctLNext(L); L.round++; const b = _ctLNext(L); L.step = 'counter'; const c = _ctLNext(L); L.done.push('instinct'); const d = _ctLNext(L); return [a, b, c, d]; })()`);

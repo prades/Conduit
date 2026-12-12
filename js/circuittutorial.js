@@ -65,7 +65,7 @@ const CIRCUIT_TUTORIAL = {
     },
     // HOLD UNTIL THE BEAT (the owner, 2026-12-12: "Hold until the beat"): in these beats no follower can be evolved, by any card or way, until the Crystal's evolve beat after battle 2 (circuitTutorialEvolveHold);
     // where you would try, this reason (the agent's words, PROVISIONAL)
-    holdBeats: { open: 1, three: 1, carrier: 1, egg1: 1, next: 1, egg2: 1 },
+    holdBeats: { carrier: 1, egg1: 1, next: 1, egg2: 1 },   // (from the pick on: before it you have no follower to hold)
     holdWhy: "NOT YET · THE CRYSTAL SAYS WHEN",
     // THE SCRIPTED LESSONS inside the two Carrier matches (the owner, 2026-12-05 and 06; FACILITY-CIRCUIT.md §0: the five-turn lesson "Split across both": battle 1 teaches moving, attacking and energy;
     // battle 2 planning a turn, COUNTER lent at the robot's big hit, Instinct, and shows the Carrier's egg evolving). The approved lines of the five turns (2026-12-05, "Looks good") are not written in any
@@ -472,7 +472,7 @@ function circuitTutorialLessonTake() {   // TAKE COUNTER (the Crystal's box), or
     const L = _ct.lesson; if (!L || !L.frozen) return false; const was = L.frozen; L.frozen = null;
     if (typeof dialogueDismiss === "function") dialogueDismiss("ctut:freeze");
     if (was === "counter" && L.lent && !L.lent.given && typeof _cb !== "undefined" && _cb.tc) { _cb.tc.hand.push("counter"); L.lent.given = true; _ctLHint("counter", L.lent.f); L.want = "counter"; _ctLDone("counter"); if (typeof _cbRefresh === "function") _cbRefresh(); }
-    if (was === "coach") { const f = L.coach; L.coach = null; _ctLHint("coach", f); L.coachF = f; if (L.want && L.want !== "counter" && _ctLX().lines[L.step]) _ctLSay(L.step); }   // (the round's lesson line again, after the coaching)
+    if (was === "coach") { const f = L.coach; L.coach = null; _ctLHint("coach", f); L.coachF = f; }
     return true;
 }
 // a lent COUNTER costs nothing while lent (js/cardbattle.js cardBattleCost)
@@ -527,7 +527,7 @@ function circuitTutorialSpare(t, dmg) {
     return dmg;
 }
 function _ctLCoach(L) {   // the Crystal pauses the fight and names the card that saves you
-    const f = L.coach; if (!f || f.dead || L.frozen) return; L.coached.push(L.round); L.coachedF.push(f); L.frozen = "coach"; _ctBeep("coach"); L.hint = "FROZEN · TAP " + _ctLX().buttons.coach.label; if (typeof dialogueDismiss === "function") dialogueDismiss("ctut:lesson");
+    const f = L.coach; if (!f || f.dead || L.frozen) return; L.coached.push(L.round); L.coachedF.push(f); L.frozen = "coach"; _ctBeep("coach"); L.hint = "FROZEN · TAP " + _ctLX().buttons.coach.label;   // (the lesson's lines wait behind it: COUNTER's wink and Instinct's line may have just been said)
     const B = _ctLX().buttons.coach;
     if (typeof dialogueSay === "function") dialogueSay("crystal", _ctLFill(_ctLX().lines.coach, f), { key: "ctut:freeze:coach:" + L.round, group: "ctut:freeze", hold: true, now: true, choices: [{ label: B.label, sub: B.sub, col: CIRCUIT_TUTORIAL.col, fn: () => circuitTutorialLessonTake() }] });
 }

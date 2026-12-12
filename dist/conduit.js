@@ -47353,7 +47353,7 @@ const CIRCUIT_TUTORIAL = {
         feed: "Feed it this.",
         better: "Better. Now you look like a contestant.",
     },
-    holdBeats: { open: 1, three: 1, carrier: 1, egg1: 1, next: 1, egg2: 1 },
+    holdBeats: { carrier: 1, egg1: 1, next: 1, egg2: 1 },
     holdWhy: "NOT YET · THE CRYSTAL SAYS WHEN",
     lessons: {
         lines: {
@@ -48082,8 +48082,6 @@ function circuitTutorialLessonTake() {
         L.coach = null;
         _ctLHint("coach", f);
         L.coachF = f;
-        if (L.want && L.want !== "counter" && _ctLX().lines[L.step])
-            _ctLSay(L.step);
     }
     return true;
 }
@@ -48214,8 +48212,6 @@ function _ctLCoach(L) {
     L.frozen = "coach";
     _ctBeep("coach");
     L.hint = "FROZEN · TAP " + _ctLX().buttons.coach.label;
-    if (typeof dialogueDismiss === "function")
-        dialogueDismiss("ctut:lesson");
     const B = _ctLX().buttons.coach;
     if (typeof dialogueSay === "function")
         dialogueSay("crystal", _ctLFill(_ctLX().lines.coach, f), { key: "ctut:freeze:coach:" + L.round, group: "ctut:freeze", hold: true, now: true, choices: [{ label: B.label, sub: B.sub, col: CIRCUIT_TUTORIAL.col, fn: () => circuitTutorialLessonTake() }] });
