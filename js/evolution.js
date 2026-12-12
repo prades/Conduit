@@ -334,10 +334,11 @@ const EVOLUTIONS = {
     // these but the test chamber's (js/testchamber.js). Their models are the approved looks (design/evolutions/forms44.js, Nos. 952-954). Their everyday attacks, in the owner's words: DUSTJAW
     // "Lunges and bites" (Piercing) and DUST FEELER kicks up "A small rubble blast" (Projectile), both js/elements.js ELEMENT_ATTACKS.ground; ADOBE's "Brick erupts where it is aimed", gravel
     // under the enemy (Elemental), the Mages' shot (js/npc.js, its kind `gravel`; where it lands, gravelBurst below). Each slows a quarter of the time (js/combat.js PRIMARY_STATUS).
-    // THE ATTACKS' NAMES (BITE, GRAVEL, RUBBLE BLAST) ARE PLACE-HOLDERS, from the owner's words: the owner names them. No second attack, ability or Ultimate yet (stage 3); no species
-    // tag yet (js/cards.js EQUIP_FORM_SUBCLASS: the owner's pick).
+    // THE ATTACKS' NAMES (BITE, GRAVEL, RUBBLE BLAST) ARE PLACE-HOLDERS, from the owner's words: the owner names them. STAGE 3, one creature at a time (js/groundmoves.js):
+    // DUSTJAW's second attack FROM UNDER (js/moves.js), its ability ANCHORED and its Ultimate SINKHOLE (js/elements.js FORM_ULTIMATES); ADOBE and DUST FEELER have their everyday attack only.
+    // Their species: js/cards.js EQUIP_FORM_SUBCLASS (the owner's picks, 2026-12-12).
     // DUSTJAW, the ground BRAWLER (No. 952: a smooth, bare, pink-brown worm standing out of a ring of rubble, a mouth in the end of its rounded tip).
-    dustjaw: { id: "dustjaw", name: "DUSTJAW", element: "ground", role: "brawler", hit: "BITE", sheet: "img/evo/dustjaw.png",
+    dustjaw: { id: "dustjaw", name: "DUSTJAW", element: "ground", role: "brawler", hit: "BITE", move: "FROM UNDER", moves: ["from_under"], sheet: "img/evo/dustjaw.png",
               cell: 192, anchor: [96, 138.2], core: [96, 119.8], noGlow: true, color: "#b9925e" },   // (a 192 px cell: room for its ring of rubble and its lunge)
     // ADOBE, the ground MAGE ("sniper" in the code; No. 953: a square bell built of grey bricks on four big square blocks, a pale brick a little way out of its face, its core's light between the bricks).
     adobe: { id: "adobe", name: "ADOBE", element: "ground", role: "sniper", shot: "GRAVEL", sheet: "img/evo/adobe.png",
@@ -1692,12 +1693,29 @@ function _evoFacing(f) {
     const a = Math.atan2(f.dirY || 0, f.dirX === undefined ? 1 : f.dirX);
     return typeof faceEighth === "function" ? faceEighth(f, a) : ((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8;   // (held near a line between two eighths: js/draw.js faceEighth)
 }
+// A BODY SUNK IN A PIT, drawn over the pit (DUSTJAW's SINKHOLE: js/groundmoves.js; the owner, 2026-12-12: "Sink enemies dust jaw is the teeth under them"). The 2D frame draws its effects over
+// the units, so the pit's own drawing (js/elements.js, case "sinkhole") draws each body it holds again, where it stands: lowered by k (0 to 1) of GROUND_MOVES.sink.dip px and cut off at the
+// floor's line at its feet. An evolved form's body only (a robot's forms are evolved forms); any other body stays under the pit's drawing. True when it drew.
+function drawSunkBody(a, k, g) {
+    if (!a || a.dead || !a.evolved || !(k > 0) || typeof isoSX !== "function" || typeof canvas === "undefined") return false;
+    const px = isoSX(a.x, a.y) + canvas.width / 2, py = isoSY(a.x, a.y) + canvas.height / 2 - (typeof facilityLiftRel === "function" ? facilityLiftRel(a.x, a.y) : 0);
+    const turned = typeof VIEW_TURN !== "undefined" && VIEW_TURN && typeof a.dirX === "number" && typeof a.dirY === "number", dx = a.dirX, dy = a.dirY; let drawn = false;   // (THE VIEW'S TURN: it faces its way as the turned view sees it, for the drawing only: js/game.js)
+    if (turned) { a.dirX = viewTU(dx, dy); a.dirY = viewTV(dx, dy); }
+    g.save(); g.beginPath(); g.rect(px - 90, py - 230, 180, 232); g.clip(); g.translate(0, k * GROUND_MOVES.sink.dip);
+    try { drawn = _drawEvolvedBody(a, px, py, g); } finally { g.restore(); if (turned) { a.dirX = dx; a.dirY = dy; } }
+    return drawn;
+}
 // Draw it, if it is an evolved follower out of (or coming out of) the egg.
 // False: draw the egg as usual (before it has cracked open, or if the sheet
 // has not loaded).
 // UNDER THE FLOOR (BURROW STRIKE, FAULTLINE: burrowerDepth): while it dives it sinks into the floor (what goes below the floor is not drawn) as a mound rises; under it only the mound shows
 function drawEvolvedFollower(f, px, py, g) {
-    if ((f._fxHideUntil || 0) > (typeof frame !== "undefined" ? frame : 0)) return true;   // (out of sight for a move's moment: RIFT IMPALE between its two places, BLADE ROLL while its ball is drawn; build 2026-11-14a)
+    const f0 = typeof frame !== "undefined" ? frame : 0;
+    if ((f._fxHideUntil || 0) > f0) return true;   // (out of sight for a move's moment: RIFT IMPALE between its two places, BLADE ROLL while its ball is drawn; build 2026-11-14a)
+    // DUSTJAW's SINKHOLE (js/groundmoves.js groundSinkTick marks them each frame): DUSTJAW under the ground while its pit holds them in a card battle (a hole where it stands; it shows for
+    // a bite of its own); a body in the pit drawn sunk into it (what goes below its feet is not drawn)
+    if (f._gmUnderAt >= f0 - 1 && f.state !== "attack") { g.save(); g.fillStyle = "rgba(20,14,9,0.85)"; g.beginPath(); g.ellipse(px, py, 15, 7, 0, 0, Math.PI * 2); g.fill(); g.strokeStyle = "#5c4733"; g.lineWidth = 2; g.stroke(); g.restore(); return true; }
+    if (f._gmSunkAt >= f0 - 1 && f._gmSunk > 0) { let drawn = false; g.save(); g.beginPath(); g.rect(px - 90, py - 230, 180, 232); g.clip(); g.translate(0, f._gmSunk * GROUND_MOVES.sink.dip); try { drawn = _drawEvolvedBody(f, px, py, g); } finally { g.restore(); } return drawn; }
     const dep = typeof burrowerDepth === "function" ? burrowerDepth(f) : null;
     if (dep === null) return _drawEvolvedBody(f, px, py, g);
     if (dep >= 1) { _drawBurrowMound(f, px, py, g, 1); return true; }

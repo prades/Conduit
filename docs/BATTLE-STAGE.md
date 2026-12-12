@@ -30,3 +30,13 @@ The owner, 2026-12-12: "what we'll need is a stage for the battles to be fought 
   - what the robots look like (waiting on the owner);
   - its sounds.
 - **iPad performance:** the cost of a ring of crowd bodies.
+
+## 5. Said in the GROUND interview: the cubes are out of the fight, the robots at the side (the owner, 2026-12-12; recorded, nothing built)
+Asked, in ADOBE's questions before its build (`GROUND-LINE.md` §3.5), what happens to your own cube standing where ADOBE's boulder lands (offered: the boulder never hurts the cube; the cube is knocked down), the owner typed instead:
+
+> "Cubes should be out of the fight they should roll. Robots should be on the sidelines may be visible, but not interfere."
+
+- **What it says (the owner's words, wider than ADOBE):** in a battle the cubes are not fighters, and the robots stand at the side, where they may be seen, and take no part.
+- **What the code does today (inspected on the branch `claude/element-chart`, 2026-12-12):** in the players' game (the Instinct battles) nothing hurts the cube and no enemy goes for it (the owner, 2026-12-04: `DEALT-CARDS.md` §6.4.68; `js/helpers.js`), but the cube still stands on one of the battle's hexes and takes its own turn there (`js/cardbattle.js`); in the card battles as they were (`?instinct=off`) it can be struck. A Circuit robot stands by its forms (`js/circuit.js`).
+- **Open, the owner's (the agent has decided none of it):** what "they should roll" means (the cubes roll away as the battle starts, or roll about at the edge as it goes on); where the cubes are while the creatures fight, on this stage's edge or off it; whether both cubes are meant (yours and a challenger's); what becomes of the cube's own turn and the cards it plays (`TEAM-CARDS.md`, the class cards, its options); whether the robots at the side are the challengers themselves, this stage's crowd (§2), or both.
+- **Not built in the creature work.** It changes every battle, so it is its own piece of work, to plan with this stage. Until it is built, GROUND's moves are built so that they never strike your own cube (ADOBE's boulder: `GROUND-LINE.md` §6).

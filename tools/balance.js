@@ -113,7 +113,7 @@ function render(D, M) {
     for (const f of D.forms) {
         h += '<tr><td><b>' + esc(f.name) + '</b><br><span class="tag">' + esc(f.element) + ' · ' + esc(f.role.toLowerCase()) + '</span></td><td>';
         for (const a of f.attacks) {
-            h += '<details><summary>' + esc(a.h.replace(/^EVERYDAY · /, 'Everyday: ').replace(/^ALTERNATE · /, 'Alternate: ').replace(/^SECOND ATTACK · /, 'Second attack: ').replace(/^ULTIMATE · /, 'Ultimate: ').replace(/^ABILITY · /, 'Ability: ')) + '</summary><div class="rows">';
+            h += '<details><summary>' + esc(a.h.replace(/^EVERYDAY · /, 'Everyday: ').replace(/^ALTERNATE · /, 'Alternate: ').replace(/^ULTIMATE · /, 'Ultimate: ').replace(/^ABILITY · /, 'Ability: ')) + '</summary><div class="rows">';
             if (a.note && a.note !== f.name) h += '<div class="mut">' + esc(a.note) + '</div>';
             for (const r of a.rows) if (r[0] !== 'CHARGE') h += '<div><span class="k">' + esc(r[0]) + '</span>' + esc(r[1]) + '</div>';
             h += '</div></details>';

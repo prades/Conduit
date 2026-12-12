@@ -229,7 +229,7 @@ function applySleep(t, frames) {
 // KNOCKBACK: a push away from `from`, as the Core bash's (a velocity that decays by itself, each frame, below; the facility's walls stop it). A second push replaces the first: it does not add to it.
 function applyKnockback(t, from, push) {
     if (!t || t.dead || t.untargetable || !from || !(push > 0)) return false;
-    if (typeof groundAnchored === "function" && groundAnchored(t)) return false;   // (ANCHORED, DUSTJAW: it stands in the ground, nothing pushes it: js/groundmoves.js)
+    if (typeof groundFixed === "function" && groundFixed(t)) return false;   // (ANCHORED, DUSTJAW: it stands in the ground, nothing pushes it; and one held in its SINKHOLE in real time: js/groundmoves.js)
     if (typeof cardBattleStatusOk === "function" && !cardBattleStatusOk(t, true)) return false;   // (true: a push, which a spread Secondary keeps: js/cardbattle.js)   // (a card's turn in a battle: none on an enemy of it off the card's shape, js/cardbattle.js)
     if (typeof cardBattlePush === "function" && cardBattlePush(t, t.x - from.x, t.y - from.y, push / (typeof KNOCK_PER_TILE !== "undefined" ? KNOCK_PER_TILE : 0.28))) return true;   // (a fighter of a card battle: moved on its squares, by the push's own tiles, js/cardbattle.js §2.63)
     const dx = t.x - from.x, dy = t.y - from.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
@@ -317,7 +317,7 @@ function updateStatusEffects() {
         if (actor.shielded && actor.shieldAmount <= 0) actor.shielded = false;
 
         // ── KNOCKBACK VELOCITY — decays each frame, gives smooth animated push ──
-        if ((actor.kbVX || actor.kbVY) && typeof groundAnchored === "function" && groundAnchored(actor)) { actor.kbVX = 0; actor.kbVY = 0; }   // (ANCHORED, DUSTJAW: a knock or a pull set by hand moves it no more than a push does, js/groundmoves.js)
+        if ((actor.kbVX || actor.kbVY) && typeof groundFixed === "function" && groundFixed(actor)) { actor.kbVX = 0; actor.kbVY = 0; }   // (ANCHORED, DUSTJAW, and one held in its SINKHOLE in real time: a knock or a pull set by hand moves it no more than a push does, js/groundmoves.js)
         if (actor.kbVX || actor.kbVY) {
             const _kx = actor.x, _ky = actor.y;
             actor.x += actor.kbVX || 0;

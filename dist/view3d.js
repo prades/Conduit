@@ -41747,11 +41747,12 @@ function view3dWaterForms(K) {
 ;
 /* view3d/attacks_ground.js */
 function view3dGroundForms(K) {
-    const { TAU, clamp, ease, outC, lerp, H, low, floorY, put, FIRE, SMOKE, solid, flat, RINGF, DISCF, CAP, solidKind } = K;
-    if (!solidKind || !solid || !flat || !RINGF || !DISCF || !SMOKE || !FIRE)
+    const { env, TAU, clamp, ease, outC, lerp, H, low, floorY, put, FIRE, SMOKE, solid, flat, RINGF, DISCF, CAP, solidKind } = K;
+    if (!env || !solidKind || !solid || !flat || !RINGF || !DISCF || !SMOKE || !FIRE)
         throw new Error('the ground line needs the kit\'s solids, flats, haze and glow');
     const PI = Math.PI;
     const DIRT = [0.73, 0.57, 0.37], DARK = [0.36, 0.28, 0.2], DUSTC = [0.86, 0.78, 0.65], GREY = [0.62, 0.62, 0.6], GREYD = [0.42, 0.42, 0.41], LIGHT = [1, 0.87, 0.6];
+    const IVORY = [0.925, 0.886, 0.796], GUM = [0.36, 0.17, 0.14];
     const CHIPS = (() => {
         const g = new T.IcosahedronGeometry(0.5, 0), P = g.attributes.position;
         for (let i = 0; i < P.count; i++) {
@@ -41761,6 +41762,8 @@ function view3dGroundForms(K) {
         return solidKind('groundchip', g, (CAP && CAP.chip) || 48, () => 0, true);
     })();
     const chip = (x, y, z, s, tm, c) => solid(CHIPS, x, y - s * 0.5, z, Math.sin(tm * 1.3) * 0.7, 1, Math.cos(tm * 0.9) * 0.7, tm, s, s, c[0], c[1], c[2], 0, 0, 0);
+    const TEETH = (() => { const g = new T.ConeGeometry(0.5, 1, 5); g.translate(0, 0.5, 0); return solidKind('groundtooth', g, (CAP && CAP.tooth) || 48, () => 0, true); })();
+    const tooth = (x, y, z, dx, dy, dz, len, wid) => solid(TEETH, x, y, z, dx, dy, dz, 0, len, wid, IVORY[0], IVORY[1], IVORY[2], 0, 0, 0);
     const dust = (x, y, z, s, c, a) => put(SMOKE, x, y, z, c[0], c[1], c[2], a, s);
     const haze = (x, y, z, s, c, a) => put(SMOKE, x, y, z, c[0], c[1], c[2], a, -s);
     const glow = (x, y, z, s, c, a) => put(FIRE, x, y, z, c[0], c[1], c[2], a, -s);
@@ -41778,6 +41781,7 @@ function view3dGroundForms(K) {
         draw(m, age) { const X = m.x, Z = m.y, g = age - 5; if (g < 0 || g > 13)
             return; const u = g / 13; flat(RINGF, X, floorY(X, Z), Z, 0.18 + 0.5 * outC(u), DARK[0], DARK[1], DARK[2], 0.65 * (1 - u)); } };
     const DIVE = 22, RUN = 12;
+    const UNDER = 6, RISE = 8, SUNK = 0.45;
     const BOX = new T.Box3();
     const tallOf = b => { if (!(b.gmTall > 0)) {
         const h = b.holder;
@@ -41786,6 +41790,16 @@ function view3dGroundForms(K) {
         const t = (BOX.max.y - h.position.y) / (h.scale.y || 1);
         b.gmTall = (t > 0.2 && t < 40 ? t : 2) * 1.08;
     } return b.gmTall; };
+    const hole = (x, z, s, k) => {
+        const Y = floorY(x, z);
+        flat(DISCF, x, Y + 0.004, z, 0.24, 0.08, 0.06, 0.04, 0.9 * k);
+        flat(RINGF, x, Y + 0.006, z, 0.3, DARK[0], DARK[1], DARK[2], 0.7 * k);
+        if (k > 0.3)
+            for (let j = 0; j < (low() ? 4 : 7); j++) {
+                const an = H(j, s, 11) * TAU;
+                chip(x + Math.cos(an) * 0.3, Y + 0.05, z + Math.sin(an) * 0.3, 0.08 + 0.05 * H(j, s, 12), j * 2.1, j % 2 ? DIRT : DARK);
+            }
+    };
     const JAW = {
         body(f, b, f0) {
             clock(b, f0);
@@ -41810,15 +41824,8 @@ function view3dGroundForms(K) {
                     if (!n)
                         return;
                     const X0 = o.x, Z0 = o.y, head = clamp(age / RUN, 0, 1) * n;
-                    if (age < DIVE) {
-                        const Yf0 = floorY(X0, Z0), k = age < 4 ? age / 4 : age > DIVE - 5 ? Math.max(0, (DIVE - age) / 5) : 1;
-                        flat(DISCF, X0, Yf0 + 0.004, Z0, 0.24, 0.08, 0.06, 0.04, 0.9 * k);
-                        flat(RINGF, X0, Yf0 + 0.006, Z0, 0.3, DARK[0], DARK[1], DARK[2], 0.7 * k);
-                        for (let j = 0; j < (low() ? 4 : 7); j++) {
-                            const an = H(j, s, 11) * TAU;
-                            chip(X0 + Math.cos(an) * 0.3, Yf0 + 0.05, Z0 + Math.sin(an) * 0.3, 0.08 + 0.05 * H(j, s, 12), j * 2.1, j % 2 ? DIRT : DARK);
-                        }
-                    }
+                    if (age < DIVE)
+                        hole(X0, Z0, s, age < 4 ? age / 4 : age > DIVE - 5 ? Math.max(0, (DIVE - age) / 5) : 1);
                     for (let i = 0; i < n; i++) {
                         const k = head - i;
                         if (k <= 0)
@@ -41861,20 +41868,56 @@ function view3dGroundForms(K) {
                     }
                 } },
             sinkhole: { pre(e) { return e.type === 'sinkhole'; }, claim(e, f) { return e.by === f; }, span: 76,
-                draw(m, age) {
-                    const o = m.o, s = m.seed, X = o.x, Z = o.y, Yf = floorY(X, Z), R = o.radius || 1.5, L = o.maxLife || 70;
+                draw(m, age, f0, b) {
+                    const o = m.o, s = m.seed, X = o.x, Z = o.y, Yf = floorY(X, Z), R = o.radius || 1.5, L = o.maxLife || 70, f = m.owner;
+                    if (b && b.holder && f) {
+                        const h = b.holder, under = !m.gone && !!o.under && o.tickAt >= f0 - 2, up = o.upAt !== undefined ? f0 - o.upAt : -1;
+                        const d = under ? (f.state === 'attack' ? 0 : ease(clamp(age / UNDER, 0, 1))) : up >= 0 && up < RISE ? 1 - ease(up / RISE) : 0;
+                        if (d > 0) {
+                            if (d >= 0.999)
+                                h.visible = false;
+                            else
+                                h.position.y -= tallOf(b) * (h.scale.y || 1) * d;
+                            hole(f.x, f.y, s, Math.min(1, d * 2));
+                        }
+                    }
                     const open = outC(clamp(age / 14, 0, 1)), close = age > L - 16 ? clamp((L - age) / 16, 0, 1) : 1, k = open * close;
                     if (k <= 0)
                         return;
+                    const S = o.sunk, dip = ease(clamp((age - 2) / 12, 0, 1)) * close;
+                    if (S && dip > 0)
+                        for (let i = 0; i < S.length; i++) {
+                            const a = S[i], wb = a && !a.dead ? env.bodyOf(a) : null;
+                            if (!wb || !wb.holder || !wb.holder.visible)
+                                continue;
+                            wb.holder.position.y -= tallOf(wb) * (wb.holder.scale.y || 1) * SUNK * dip;
+                        }
                     flat(DISCF, X, Yf, Z, R * k, 0.1, 0.075, 0.05, 0.85 * close);
-                    flat(DISCF, X, Yf + 0.004, Z, R * 0.62 * k, 0.03, 0.02, 0.015, 0.9 * close);
-                    flat(RINGF, X, Yf + 0.008, Z, R * k * 1.04, DARK[0], DARK[1], DARK[2], 0.85 * close);
+                    flat(DISCF, X, Yf + 0.003, Z, R * 0.86 * k, GUM[0], GUM[1], GUM[2], 0.8 * close);
+                    flat(DISCF, X, Yf + 0.006, Z, R * 0.6 * k, 0.05, 0.03, 0.025, 0.92 * close);
+                    flat(RINGF, X, Yf + 0.009, Z, R * k * 1.04, DARK[0], DARK[1], DARK[2], 0.85 * close);
                     if (age < 10) {
                         const u = age / 10;
                         flat(RINGF, X, Yf, Z, R * (0.4 + 0.9 * outC(u)), DARK[0], DARK[1], DARK[2], 0.6 * (1 - u));
                     }
-                    const n = low() ? 8 : 16;
-                    for (let i = 0; i < n; i++) {
+                    {
+                        const grow = outC(clamp((age - 5) / 8, 0, 1)) * close, snap = clamp((age - 13) / 4, 0, 1), over = age > 17 && age < 24 ? 0.12 * Math.sin(PI * (age - 17) / 7) : 0, n = low() ? 8 : 12;
+                        if (grow > 0)
+                            for (let row = 0; row < (low() ? 1 : 2); row++)
+                                for (let i = 0; i < n; i++) {
+                                    const an = (i + row * 0.5) / n * TAU + 0.26, lean = lerp(-0.25, row ? 0.6 : 0.78, snap * snap) + over + 0.025 * Math.sin(f0 * 0.31 + i * 1.7 + row), rr = R * (row ? 0.9 : 0.96) * k, sl = Math.sin(lean), len = (row ? 0.3 : 0.5) * grow;
+                                    tooth(X + Math.cos(an) * rr, Yf + 0.01, Z + Math.sin(an) * rr, -Math.cos(an) * sl, Math.cos(lean), -Math.sin(an) * sl, len, (row ? 0.13 : 0.19) * Math.min(1, grow * 1.5));
+                                }
+                        if (age >= 13 && age < 25) {
+                            const u = (age - 13) / 12, nd = low() ? 5 : 9;
+                            for (let i = 0; i < nd; i++) {
+                                const an = H(i, s, 7) * TAU;
+                                dust(X + Math.cos(an) * R * 0.8, Yf + 0.2 + 0.3 * u, Z + Math.sin(an) * R * 0.8, 0.26 + 0.3 * u, DUSTC, 0.7 * (1 - u));
+                            }
+                        }
+                    }
+                    const nc = low() ? 8 : 16;
+                    for (let i = 0; i < nc; i++) {
                         const t = age - H(i, s, 1) * 18;
                         if (t < 0 || t > 26)
                             continue;
@@ -42346,7 +42389,7 @@ function view3dAttacks(env) {
     const { scene, GM, UPX } = env, TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v, ease = k => k * k * (3 - 2 * k), outC = k => 1 - (1 - k) * (1 - k) * (1 - k);
     const H = (i, s, k) => { const x = Math.sin(i * 12.9898 + s * 78.233 + k * 37.719) * 43758.5453; return x - Math.floor(x); };
     const low = () => !!GM.gfxLow, floorY = (x, y) => GM.liftPx(x, y) / UPX;
-    const CAP = { puff: 140, glint: 90, ice: 64, fire: 160, smoke: 90, solid: 40, flat: 40, bolt: 420, strand: 260, beam: 300, gem: 48, blade: 24, slab: 40, coregem: 40, coremodel: 10, petal: 90, thorn: 48, bgem: 48, bud: 24, stem: 120, stone: 32, grit: 40, chip: 48 };
+    const CAP = { puff: 140, glint: 90, ice: 64, fire: 160, smoke: 90, solid: 40, flat: 40, bolt: 420, strand: 260, beam: 300, gem: 48, blade: 24, slab: 40, coregem: 40, coremodel: 10, petal: 90, thorn: 48, bgem: 48, bud: 24, stem: 120, stone: 32, grit: 40, chip: 48, tooth: 48 };
     const VS = 'attribute vec4 aCol; attribute float aSize; uniform float uScale; varying vec4 vCol; varying float vRim; void main() { vCol = aCol; vRim = aSize < 0.0 ? 0.0 : 1.0; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = max(1.0, abs(aSize) * uScale); }';
     const FS_PUFF = 'varying vec4 vCol; varying float vRim; void main() { float d = length(gl_PointCoord - 0.5) * 2.0; float body = 1.0 - smoothstep(mix(0.3, 0.88, vRim), mix(1.0, 0.96, vRim), d); float rim = vRim * smoothstep(0.7, 0.86, d) * body; float a = vCol.a * body; if (a < 0.01) discard; gl_FragColor = vec4(mix(vCol.rgb, vCol.rgb * vec3(0.5, 0.7, 0.9), rim), a); }';
     const FS_GLINT = 'varying vec4 vCol; void main() { vec2 p = abs(gl_PointCoord - 0.5) * 2.0; float s = max(0.0, 1.0 - p.x * 7.0 - p.y * 0.9) + max(0.0, 1.0 - p.y * 7.0 - p.x * 0.9) + (1.0 - smoothstep(0.0, 0.45, length(p))); float a = vCol.a * clamp(s, 0.0, 1.0); if (a < 0.01) discard; gl_FragColor = vec4(vCol.rgb * a, a); }';

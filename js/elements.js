@@ -874,9 +874,10 @@ const FORM_ULTIMATES = {
         _ultSay(actor, "BUBBLE FLOOD", "#8fd0ff");
     } },
     // THE GROUND LINE'S (docs/GROUND-LINE.md §5.4, stage 3). DUSTJAW's SINKHOLE (the name a place-holder; the owner: "the ground caves in under a group of enemies; they are hurt, dragged into
-    // the hole and stuck there for a while"; "Where you aim it"; "Attack but not move"; "One turn"). `battle`: A CARD OF THE CARD BATTLES ONLY (js/groundmoves.js groundUltFire, from the card's
-    // shape: js/cardults.js cardUltFire): out of a card battle it is no Ultimate (followerUltimate, below: no meter, no button), so this does nothing and keeps its charge.
-    dustjaw: { name: "Sinkhole", desc: "The ground caves in under the enemy it is aimed at and the hexes touching it: the enemies on them are hurt and held where they stand through their next turn, able to attack but not to move", battle: true, execute(actor) {} },
+    // the hole and stuck there for a while"; "Where you aim it"; "Attack but not move"; "One turn"; 2026-12-12: "DUSTJAW: holds every time", "DUSTJAW: Earthquake", "DUSTJAW: real-time fights
+    // too"). In a fight in real time: sinkholeFire (js/groundmoves.js), under the nearest enemy it can see. In a card battle it is the card's (groundUltFire, from the card's shape: js/cardults.js
+    // cardUltFire), so this does nothing there and keeps its charge.
+    dustjaw: { name: "Sinkhole", desc: "The ground caves in under an enemy and those touching it: they sink into the pit, hurt, with its teeth round them, and are held there for a turn, able to attack but not to move", execute(actor) { if (typeof sinkholeFire === "function") sinkholeFire(actor); } },
 };
 // The Ultimate a follower fires: its form's own (null: an unevolved follower, a form without its own)
 // BLOOM's MEND (docs/CONVERSION.md §2, "Its status, MEND"; build 2026-11-08i): every hit a BLOOM follower lands heals the most hurt of your followers within 4 tiles by 2% of that one's maximum
@@ -902,8 +903,8 @@ function elementMend(src, opts) {
     return healUnit(best, best.maxHealth * ELEMENT_MEND.share * mult, src);
 }
 // A follower's Ultimate: its evolved form's own, or null (an unevolved follower has none; nor has a flagged form: build 2026-11-09b)
-function followerUltimate(a) { return a && a.evolved && FORM_ULTIMATES[a.evolved] && (!FORM_ULTIMATES[a.evolved].battle || (typeof cardBattleActive === "function" && cardBattleActive())) && (typeof energyUltOpen !== "function" || energyUltOpen(a)) ? FORM_ULTIMATES[a.evolved] : null; }   // (`battle`, THE GROUND LINE's: a card of the card battles only, js/groundmoves.js: none out of one, so no meter fills and no button shows there)   // (its ENERGY, js/energy.js: a follower's Ultimate is locked until its slots hold ENERGY.ultNeeds of its own element: three since build 2026-11-13u)
-function followerUltLocked(a) { return !!(a && a.evolved && FORM_ULTIMATES[a.evolved] && !FORM_ULTIMATES[a.evolved].battle && typeof energyUltOpen === "function" && !energyUltOpen(a)); }   // (it has one, locked: its INFO says what opens it)
+function followerUltimate(a) { return a && a.evolved && FORM_ULTIMATES[a.evolved] && (typeof energyUltOpen !== "function" || energyUltOpen(a)) ? FORM_ULTIMATES[a.evolved] : null; }   // (its ENERGY, js/energy.js: a follower's Ultimate is locked until its slots hold ENERGY.ultNeeds of its own element: three since build 2026-11-13u)
+function followerUltLocked(a) { return !!(a && a.evolved && FORM_ULTIMATES[a.evolved] && typeof energyUltOpen === "function" && !energyUltOpen(a)); }   // (it has one, locked: its INFO says what opens it)
 // FLAGGED (build 2026-11-09b; the owner: "flag every single creature that's evolved and does not have an ultimate"): an evolved form with no Ultimate of its own yet. It has none until its own is designed:
 // no meter on its card, nothing fired, "NOT DESIGNED YET" on its INFO card (js/unitinfo.js). Since build 2026-11-09c no current form is (the Electro Skink has LIGHTNING CIRCUIT), and the retired forms kept
 // for old saves never get one ("No, leave them"): they have no Ultimate and are not flagged.
@@ -951,7 +952,7 @@ function fxLater(effect) { _fxLater.push({ ...effect, currentRadius: 0 }); }
 // long area effects are kept.
 const FX_MAX = 80;
 const FX_CLOUD_MAX = 12;
-const FX_LONG = { circuit: 1, meteorrain: 1, flameCrater: 1, hexfire: 1, maelstrom: 1, buds: 1, staticVortex: 1, faultTrace: 1, seedfall: 1, thicket: 1, whirlpool: 1, rainstorm: 1, bubbleflood: 1 };   // (HEXFIRE's circle and STATIC VORTEX are play, not show; FAULTLINE's path is its telegraph: never dropped for the budget)
+const FX_LONG = { circuit: 1, meteorrain: 1, flameCrater: 1, hexfire: 1, maelstrom: 1, buds: 1, staticVortex: 1, faultTrace: 1, seedfall: 1, thicket: 1, whirlpool: 1, rainstorm: 1, bubbleflood: 1, sinkhole: 1 };   // (HEXFIRE's circle and STATIC VORTEX are play, not show; FAULTLINE's path is its telegraph: never dropped for the budget; DUSTJAW's SINKHOLE holds what is in it: js/groundmoves.js)
 function fxTidy() {
     if (!elementEffects.length) return;
     const keep = [], clouds = [];
@@ -1062,6 +1063,7 @@ function elementEffectStep(e) {
         if (e.type === "seedfall") { const age = e.maxLife - e.life; if (age > 0 && e.life > 0 && age % SEEDFALL_TICK === 0 && typeof seedfallBeat === "function") seedfallBeat(e); }   // (SEEDFALL: js/evolution.js)
         if (e.type === "magmavent" && !e._cbHeld) { const age = e.maxLife - e.life; if (age > 0 && e.life > 0 && age % MAGMA_TICK === 0 && typeof fieldBite === "function") { fieldBite(e, "fire"); e.burstAt = age; } }   // (a burst a second: js/evolution.js magmaVent)
         if (e.type === "staticVortex" && !e._cbHeld && typeof staticVortexTick === "function") staticVortexTick(e);
+        if (e.type === "sinkhole" && typeof groundSinkTick === "function") groundSinkTick(e);   // (DUSTJAW's SINKHOLE: its pit stays open while it holds an enemy, js/groundmoves.js)
         if (e.type === "whirlpool" && typeof whirlpoolTick === "function") whirlpoolTick(e);   // (the Hydra Stone's WHIRLPOOL: js/evolution.js; held in a battle, it only follows it)   // (_cbHeld: held in a battle of turns, it bites at the start of the enemies' turns instead)
         if (e.type === "buds" && !e._cbHeld) { const age = e.maxLife - e.life; if (age > 0 && e.life > 0 && age % BUD_TICK === 0 && typeof budsBeat === "function") budsBeat(e); }   // (the Thornwhip's SEEDFALL buds: js/evolution.js)
         if (e.type === "maelstrom" && !e._cbHeld) { const age = e.maxLife - e.life; if (age > 0 && e.life > 0 && age % MAEL_TICK === 0 && typeof maelstromBeat === "function") maelstromBeat(e); }   // (the Voidstar's MAELSTROM: js/evolution.js)
@@ -1539,8 +1541,10 @@ function drawElementEffects() {
                 ctx.restore(); break;
             }
             // THE GROUND LINE'S STAGE 3 IN 2D (docs/GROUND-LINE.md §5.4; js/groundmoves.js; the looks THE AGENT'S, PROVISIONAL; flat shapes only). FROM UNDER (DUSTJAW's): a hump of dirt running out
-            // along its row of hexes, clods thrown up and dust where each enemy on it stands. SINKHOLE (DUSTJAW's): a dark pit opening over the enemy picked and the hexes touching it, a crack ring
-            // round it, dust rising off its rim, clods sliding in.
+            // along its row of hexes, clods thrown up and dust where each enemy on it stands. SINKHOLE (DUSTJAW's; the owner, 2026-12-12: "Sink enemies dust jaw is the teeth under them"): a pit
+            // opening over the enemy picked and the hexes touching it, DUSTJAW's mouth under it: its gums inside the rim, its throat dark in the middle, its ivory teeth up out of the rim and
+            // snapping shut; a crack ring round it, dust rising off its rim, clods sliding in. It stays open while it holds an enemy (js/groundmoves.js groundSinkTick), and the bodies in it
+            // are drawn sunk (js/evolution.js drawEvolvedFollower).
             case "fromunder": {
                 const ep = Math.min(1, 1 - e.life / (e.maxLife || 34)), H = e.hexes || [], at = c => [isoSX(c[0], c[1]) + canvas.width / 2, isoSY(c[0], c[1]) + canvas.height / 2 + TILE_H * 0.6];
                 ctx.save();
@@ -1553,12 +1557,22 @@ function drawElementEffects() {
                 ctx.restore(); break;
             }
             case "sinkhole": {
-                const ep = Math.min(1, 1 - e.life / (e.maxLife || 70)), cy = py + TILE_H * 0.6, R = (e.radius || 1.5) * TILE_W * 0.72, open = Math.min(1, ep / 0.25), fade = ep > 0.75 ? (1 - ep) / 0.25 : 1;
+                const L = e.maxLife || 70, age = L - e.life, ep = Math.min(1, age / L), cy = py + TILE_H * 0.6, R = (e.radius || 1.5) * TILE_W * 1.3, open = Math.min(1, age / 14), fade = e.life < 16 ? Math.max(0, e.life / 16) : 1, Ro = R * open;   // (R: its reach as the floor shows it, so every body it holds stands in it: a tile sideways is about 1.4 tiles' width on the screen)
                 ctx.save();
-                ctx.globalAlpha = alpha * 0.78 * fade; ctx.fillStyle = "#2a2018"; ctx.beginPath(); ctx.ellipse(px, cy, R * open, R * 0.5 * open, 0, 0, Math.PI * 2); ctx.fill();   // (the pit)
-                ctx.globalAlpha = alpha * 0.9 * fade; ctx.strokeStyle = "#5c4733"; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(px, cy, R * open * 1.04, R * 0.52 * open, 0, 0, Math.PI * 2); ctx.stroke();   // (its cracked rim)
+                ctx.globalAlpha = alpha * 0.8 * fade; ctx.fillStyle = "#2a2018"; ctx.beginPath(); ctx.ellipse(px, cy, Ro, Ro * 0.5, 0, 0, Math.PI * 2); ctx.fill();   // (the pit: the earth fallen in)
+                ctx.fillStyle = "#5c2c24"; ctx.beginPath(); ctx.ellipse(px, cy, Ro * 0.86, Ro * 0.43, 0, 0, Math.PI * 2); ctx.fill();   // (its gums inside the rim)
+                ctx.globalAlpha = alpha * 0.9 * fade; ctx.fillStyle = "#150e09"; ctx.beginPath(); ctx.ellipse(px, cy, Ro * 0.6, Ro * 0.3, 0, 0, Math.PI * 2); ctx.fill();   // (its throat)
+                ctx.strokeStyle = "#5c4733"; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(px, cy, Ro * 1.04, Ro * 0.52, 0, 0, Math.PI * 2); ctx.stroke();   // (its cracked rim)
+                { const grow = Math.max(0, Math.min(1, (age - 5) / 8)) * fade, snap = Math.max(0, Math.min(1, (age - 13) / 4)), lean = -0.25 + 1.0 * snap * snap, sl = Math.sin(lean), cl = Math.cos(lean), len = 24 * grow, NT = 16;   // (its teeth: up out of the rim, leaning out; shut over them from frame 13)
+                    // its far teeth, then THE BODIES IT HOLDS, sunk in it, then its near teeth over them: the 2D frame draws its effects over the units, so the pit draws them again (js/evolution.js drawSunkBody)
+                    const teeth = near => { if (!(grow > 0)) return; ctx.globalAlpha = alpha * fade; ctx.fillStyle = "#ece2cb"; ctx.strokeStyle = "#5c4733"; ctx.lineWidth = 1;
+                        for (let i = 0; i < NT; i++) { const an = i / NT * Math.PI * 2 + 0.26, ca = Math.cos(an), sa = Math.sin(an); if ((sa >= 0) !== near) continue; const bx = px + ca * Ro * 0.96, by = cy + sa * Ro * 0.48, tx = bx - ca * sl * len, ty = by - sa * sl * len * 0.5 - cl * len;
+                            ctx.beginPath(); ctx.moveTo(bx - sa * 6, by + ca * 3); ctx.lineTo(tx, ty); ctx.lineTo(bx + sa * 6, by - ca * 3); ctx.closePath(); ctx.fill(); ctx.stroke(); } };
+                    teeth(false);
+                    if (e.sunk && typeof drawSunkBody === "function") { const k = typeof groundSinkDepth === "function" ? groundSinkDepth(e) : 0; ctx.globalAlpha = 1; if (k > 0) for (const a of e.sunk) drawSunkBody(a, k, ctx); }
+                    teeth(true); }
                 for (let i = 0; i < 10; i++) { const an = i * 0.63 + 0.2, k = Math.min(1, ep / 0.6), d = R * (1 - 0.55 * k); ctx.globalAlpha = alpha * (1 - k) * fade; ctx.fillStyle = i % 2 ? "#b9925e" : "#5c4733"; ctx.fillRect(px + Math.cos(an) * d - 2, cy + Math.sin(an) * d * 0.5 - 2 + 8 * k, 4, 4); }   // (clods sliding in)
-                ctx.fillStyle = "#dcc8a6"; for (let i = 0; i < 8; i++) { const an = i * 0.79 + 0.4, k = Math.min(1, ep / 0.7); ctx.globalAlpha = alpha * 0.55 * (1 - k); ctx.beginPath(); ctx.arc(px + Math.cos(an) * R * open, cy + Math.sin(an) * R * 0.5 * open - 10 * k, 6 + 7 * k, 0, Math.PI * 2); ctx.fill(); }   // (dust off its rim)
+                ctx.fillStyle = "#dcc8a6"; for (let i = 0; i < 8; i++) { const an = i * 0.79 + 0.4, k = Math.min(1, ep / 0.7); ctx.globalAlpha = alpha * 0.55 * (1 - k); ctx.beginPath(); ctx.arc(px + Math.cos(an) * Ro, cy + Math.sin(an) * Ro * 0.5 - 10 * k, 6 + 7 * k, 0, Math.PI * 2); ctx.fill(); }   // (dust off its rim)
                 ctx.restore(); break;
             }
             // THE WATER LINE'S STAGE 3 IN 2D (docs/WATER-LINE.md §13.4; the looks THE AGENT'S, PROVISIONAL; flat shapes only, the effects plan): WHIRLPOOL a turning disc of water round the Hydra Stone,

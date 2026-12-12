@@ -1782,7 +1782,8 @@ const FORM_ULTIMATES = {
             spawnElementEffect({ type: "bubbleflood", x: actor.x, y: actor.y, by: actor, radius: B.radius, life: B.frames, maxLife: B.frames, element: "water" });
             _ultSay(actor, "BUBBLE FLOOD", "#8fd0ff");
         } },
-    dustjaw: { name: "Sinkhole", desc: "The ground caves in under the enemy it is aimed at and the hexes touching it: the enemies on them are hurt and held where they stand through their next turn, able to attack but not to move", battle: true, execute(actor) { } },
+    dustjaw: { name: "Sinkhole", desc: "The ground caves in under an enemy and those touching it: they sink into the pit, hurt, with its teeth round them, and are held there for a turn, able to attack but not to move", execute(actor) { if (typeof sinkholeFire === "function")
+            sinkholeFire(actor); } },
 };
 const ELEMENT_MEND = { radius: 4, share: 0.02 };
 function elementMend(src, opts) {
@@ -1813,8 +1814,8 @@ function elementMend(src, opts) {
         elementEffects.push({ type: "impact", x: best.x, y: best.y, color: "#ffd3e8", radius: 0.8, life: 18 });
     return healUnit(best, best.maxHealth * ELEMENT_MEND.share * mult, src);
 }
-function followerUltimate(a) { return a && a.evolved && FORM_ULTIMATES[a.evolved] && (!FORM_ULTIMATES[a.evolved].battle || (typeof cardBattleActive === "function" && cardBattleActive())) && (typeof energyUltOpen !== "function" || energyUltOpen(a)) ? FORM_ULTIMATES[a.evolved] : null; }
-function followerUltLocked(a) { return !!(a && a.evolved && FORM_ULTIMATES[a.evolved] && !FORM_ULTIMATES[a.evolved].battle && typeof energyUltOpen === "function" && !energyUltOpen(a)); }
+function followerUltimate(a) { return a && a.evolved && FORM_ULTIMATES[a.evolved] && (typeof energyUltOpen !== "function" || energyUltOpen(a)) ? FORM_ULTIMATES[a.evolved] : null; }
+function followerUltLocked(a) { return !!(a && a.evolved && FORM_ULTIMATES[a.evolved] && typeof energyUltOpen === "function" && !energyUltOpen(a)); }
 function followerUltPending(a) { return !!(a && a.evolved && !FORM_ULTIMATES[a.evolved] && !(typeof EVOLUTIONS !== "undefined" && EVOLUTIONS[a.evolved] && EVOLUTIONS[a.evolved].legacy)); }
 function followerUltCharges(a) { return !!followerUltimate(a); }
 function formUltPending(id) { return !!id && typeof EVOLUTIONS !== "undefined" && !!EVOLUTIONS[id] && !EVOLUTIONS[id].legacy && !FORM_ULTIMATES[id]; }
@@ -1853,7 +1854,7 @@ let _fxLater = [];
 function fxLater(effect) { _fxLater.push({ ...effect, currentRadius: 0 }); }
 const FX_MAX = 80;
 const FX_CLOUD_MAX = 12;
-const FX_LONG = { circuit: 1, meteorrain: 1, flameCrater: 1, hexfire: 1, maelstrom: 1, buds: 1, staticVortex: 1, faultTrace: 1, seedfall: 1, thicket: 1, whirlpool: 1, rainstorm: 1, bubbleflood: 1 };
+const FX_LONG = { circuit: 1, meteorrain: 1, flameCrater: 1, hexfire: 1, maelstrom: 1, buds: 1, staticVortex: 1, faultTrace: 1, seedfall: 1, thicket: 1, whirlpool: 1, rainstorm: 1, bubbleflood: 1, sinkhole: 1 };
 function fxTidy() {
     if (!elementEffects.length)
         return;
@@ -1995,6 +1996,8 @@ function elementEffectStep(e) {
     }
     if (e.type === "staticVortex" && !e._cbHeld && typeof staticVortexTick === "function")
         staticVortexTick(e);
+    if (e.type === "sinkhole" && typeof groundSinkTick === "function")
+        groundSinkTick(e);
     if (e.type === "whirlpool" && typeof whirlpoolTick === "function")
         whirlpoolTick(e);
     if (e.type === "buds" && !e._cbHeld) {
@@ -2831,19 +2834,60 @@ function drawElementEffects() {
                 break;
             }
             case "sinkhole": {
-                const ep = Math.min(1, 1 - e.life / (e.maxLife || 70)), cy = py + TILE_H * 0.6, R = (e.radius || 1.5) * TILE_W * 0.72, open = Math.min(1, ep / 0.25), fade = ep > 0.75 ? (1 - ep) / 0.25 : 1;
+                const L = e.maxLife || 70, age = L - e.life, ep = Math.min(1, age / L), cy = py + TILE_H * 0.6, R = (e.radius || 1.5) * TILE_W * 1.3, open = Math.min(1, age / 14), fade = e.life < 16 ? Math.max(0, e.life / 16) : 1, Ro = R * open;
                 ctx.save();
-                ctx.globalAlpha = alpha * 0.78 * fade;
+                ctx.globalAlpha = alpha * 0.8 * fade;
                 ctx.fillStyle = "#2a2018";
                 ctx.beginPath();
-                ctx.ellipse(px, cy, R * open, R * 0.5 * open, 0, 0, Math.PI * 2);
+                ctx.ellipse(px, cy, Ro, Ro * 0.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = "#5c2c24";
+                ctx.beginPath();
+                ctx.ellipse(px, cy, Ro * 0.86, Ro * 0.43, 0, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.globalAlpha = alpha * 0.9 * fade;
+                ctx.fillStyle = "#150e09";
+                ctx.beginPath();
+                ctx.ellipse(px, cy, Ro * 0.6, Ro * 0.3, 0, 0, Math.PI * 2);
+                ctx.fill();
                 ctx.strokeStyle = "#5c4733";
                 ctx.lineWidth = 3;
                 ctx.beginPath();
-                ctx.ellipse(px, cy, R * open * 1.04, R * 0.52 * open, 0, 0, Math.PI * 2);
+                ctx.ellipse(px, cy, Ro * 1.04, Ro * 0.52, 0, 0, Math.PI * 2);
                 ctx.stroke();
+                {
+                    const grow = Math.max(0, Math.min(1, (age - 5) / 8)) * fade, snap = Math.max(0, Math.min(1, (age - 13) / 4)), lean = -0.25 + 1.0 * snap * snap, sl = Math.sin(lean), cl = Math.cos(lean), len = 24 * grow, NT = 16;
+                    const teeth = near => {
+                        if (!(grow > 0))
+                            return;
+                        ctx.globalAlpha = alpha * fade;
+                        ctx.fillStyle = "#ece2cb";
+                        ctx.strokeStyle = "#5c4733";
+                        ctx.lineWidth = 1;
+                        for (let i = 0; i < NT; i++) {
+                            const an = i / NT * Math.PI * 2 + 0.26, ca = Math.cos(an), sa = Math.sin(an);
+                            if ((sa >= 0) !== near)
+                                continue;
+                            const bx = px + ca * Ro * 0.96, by = cy + sa * Ro * 0.48, tx = bx - ca * sl * len, ty = by - sa * sl * len * 0.5 - cl * len;
+                            ctx.beginPath();
+                            ctx.moveTo(bx - sa * 6, by + ca * 3);
+                            ctx.lineTo(tx, ty);
+                            ctx.lineTo(bx + sa * 6, by - ca * 3);
+                            ctx.closePath();
+                            ctx.fill();
+                            ctx.stroke();
+                        }
+                    };
+                    teeth(false);
+                    if (e.sunk && typeof drawSunkBody === "function") {
+                        const k = typeof groundSinkDepth === "function" ? groundSinkDepth(e) : 0;
+                        ctx.globalAlpha = 1;
+                        if (k > 0)
+                            for (const a of e.sunk)
+                                drawSunkBody(a, k, ctx);
+                    }
+                    teeth(true);
+                }
                 for (let i = 0; i < 10; i++) {
                     const an = i * 0.63 + 0.2, k = Math.min(1, ep / 0.6), d = R * (1 - 0.55 * k);
                     ctx.globalAlpha = alpha * (1 - k) * fade;
@@ -2855,7 +2899,7 @@ function drawElementEffects() {
                     const an = i * 0.79 + 0.4, k = Math.min(1, ep / 0.7);
                     ctx.globalAlpha = alpha * 0.55 * (1 - k);
                     ctx.beginPath();
-                    ctx.arc(px + Math.cos(an) * R * open, cy + Math.sin(an) * R * 0.5 * open - 10 * k, 6 + 7 * k, 0, Math.PI * 2);
+                    ctx.arc(px + Math.cos(an) * Ro, cy + Math.sin(an) * Ro * 0.5 - 10 * k, 6 + 7 * k, 0, Math.PI * 2);
                     ctx.fill();
                 }
                 ctx.restore();
@@ -5368,7 +5412,7 @@ function applySleep(t, frames) {
 function applyKnockback(t, from, push) {
     if (!t || t.dead || t.untargetable || !from || !(push > 0))
         return false;
-    if (typeof groundAnchored === "function" && groundAnchored(t))
+    if (typeof groundFixed === "function" && groundFixed(t))
         return false;
     if (typeof cardBattleStatusOk === "function" && !cardBattleStatusOk(t, true))
         return false;
@@ -5441,7 +5485,7 @@ function updateStatusEffects() {
         tickSlowSpeed(actor);
         if (actor.shielded && actor.shieldAmount <= 0)
             actor.shielded = false;
-        if ((actor.kbVX || actor.kbVY) && typeof groundAnchored === "function" && groundAnchored(actor)) {
+        if ((actor.kbVX || actor.kbVY) && typeof groundFixed === "function" && groundFixed(actor)) {
             actor.kbVX = 0;
             actor.kbVY = 0;
         }
@@ -6016,7 +6060,7 @@ function unitsNear(x, r) {
     return out;
 }
 function vortexPullImmune(a) {
-    return !!a && (!!a.isBoss || (typeof groundAnchored === "function" && groundAnchored(a)));
+    return !!a && (!!a.isBoss || (typeof groundFixed === "function" && groundFixed(a)));
 }
 function isNeutralBystander(a) {
     return !!(a && a.isNeutralRecruit && a.team === "red");
@@ -9425,7 +9469,7 @@ const EVOLUTIONS = {
         cell: 192, anchor: [96, 138.2], core: [96, 123.3], noGlow: true, color: "#2f8cff" },
     divepod: { id: "divepod", name: "DIVEPOD", element: "water", role: "camper", hit: "WATER JET", move: "PRESSURE JET", moves: ["pressure_jet"], sheet: "img/evo/divepod.png",
         cell: 192, anchor: [96, 138.2], core: [96, 123.5], noGlow: true, color: "#2f8cff" },
-    dustjaw: { id: "dustjaw", name: "DUSTJAW", element: "ground", role: "brawler", hit: "BITE", sheet: "img/evo/dustjaw.png",
+    dustjaw: { id: "dustjaw", name: "DUSTJAW", element: "ground", role: "brawler", hit: "BITE", move: "FROM UNDER", moves: ["from_under"], sheet: "img/evo/dustjaw.png",
         cell: 192, anchor: [96, 138.2], core: [96, 119.8], noGlow: true, color: "#b9925e" },
     adobe: { id: "adobe", name: "ADOBE", element: "ground", role: "sniper", shot: "GRAVEL", sheet: "img/evo/adobe.png",
         cell: 192, anchor: [96, 138.2], core: [96, 119.8], noGlow: true, color: "#b9925e" },
@@ -11463,9 +11507,64 @@ function _evoFacing(f) {
     const a = Math.atan2(f.dirY || 0, f.dirX === undefined ? 1 : f.dirX);
     return typeof faceEighth === "function" ? faceEighth(f, a) : ((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8;
 }
+function drawSunkBody(a, k, g) {
+    if (!a || a.dead || !a.evolved || !(k > 0) || typeof isoSX !== "function" || typeof canvas === "undefined")
+        return false;
+    const px = isoSX(a.x, a.y) + canvas.width / 2, py = isoSY(a.x, a.y) + canvas.height / 2 - (typeof facilityLiftRel === "function" ? facilityLiftRel(a.x, a.y) : 0);
+    const turned = typeof VIEW_TURN !== "undefined" && VIEW_TURN && typeof a.dirX === "number" && typeof a.dirY === "number", dx = a.dirX, dy = a.dirY;
+    let drawn = false;
+    if (turned) {
+        a.dirX = viewTU(dx, dy);
+        a.dirY = viewTV(dx, dy);
+    }
+    g.save();
+    g.beginPath();
+    g.rect(px - 90, py - 230, 180, 232);
+    g.clip();
+    g.translate(0, k * GROUND_MOVES.sink.dip);
+    try {
+        drawn = _drawEvolvedBody(a, px, py, g);
+    }
+    finally {
+        g.restore();
+        if (turned) {
+            a.dirX = dx;
+            a.dirY = dy;
+        }
+    }
+    return drawn;
+}
 function drawEvolvedFollower(f, px, py, g) {
-    if ((f._fxHideUntil || 0) > (typeof frame !== "undefined" ? frame : 0))
+    const f0 = typeof frame !== "undefined" ? frame : 0;
+    if ((f._fxHideUntil || 0) > f0)
         return true;
+    if (f._gmUnderAt >= f0 - 1 && f.state !== "attack") {
+        g.save();
+        g.fillStyle = "rgba(20,14,9,0.85)";
+        g.beginPath();
+        g.ellipse(px, py, 15, 7, 0, 0, Math.PI * 2);
+        g.fill();
+        g.strokeStyle = "#5c4733";
+        g.lineWidth = 2;
+        g.stroke();
+        g.restore();
+        return true;
+    }
+    if (f._gmSunkAt >= f0 - 1 && f._gmSunk > 0) {
+        let drawn = false;
+        g.save();
+        g.beginPath();
+        g.rect(px - 90, py - 230, 180, 232);
+        g.clip();
+        g.translate(0, f._gmSunk * GROUND_MOVES.sink.dip);
+        try {
+            drawn = _drawEvolvedBody(f, px, py, g);
+        }
+        finally {
+            g.restore();
+        }
+        return drawn;
+    }
     const dep = typeof burrowerDepth === "function" ? burrowerDepth(f) : null;
     if (dep === null)
         return _drawEvolvedBody(f, px, py, g);
@@ -16679,6 +16778,7 @@ const MOVES = {
     whirlpool: { id: "whirlpool", name: "WHIRLPOOL", windup: 2.75, fn: f => whirlpool(f) },
     bolt_barrage: { id: "bolt_barrage", name: "BOLT BARRAGE", windup: 2.5, fn: f => boltBarrage(f) },
     pressure_jet: { id: "pressure_jet", name: "PRESSURE JET", windup: 2.5, fn: f => pressureJet(f) },
+    from_under: { id: "from_under", name: "FROM UNDER", windup: 2.5, fn: f => fromUnder(f) },
     capacitor_discharge: { id: "capacitor_discharge", name: "CAPACITOR DISCHARGE", windup: 0.75, manual: true, fn: f => capacitorRelease(f) },
 };
 function moveWindupFrames(id) { const m = MOVES[id]; return Math.round((m && m.windup > 0 ? m.windup : 2.5) * 60); }
@@ -16768,7 +16868,7 @@ const MOVE_REACH = { petal_blaze: () => BLOOM_RADIUS, quill_burst: () => QUILL_R
     static_vortex: () => VORTEX_RANGE, magma_vent: () => MAGMA_RANGE, rotten_decoy: () => ROT_RANGE, seedfall: () => SEEDFALL_RANGE, bash: () => BASH_RANGE, stake_ring: () => STAKE_RADIUS, zigzag_dash: () => ZIG_RANGE, wobble_slam: () => WOBBLE_RADIUS, icicle_volley: () => ICICLE_RANGE, echo_pulse: () => ECHO_RADIUS,
     shell_guard: () => GUARD_LURE, phase_swap: () => SWAP_RANGE, venom_bite: () => VENOM_RANGE, shock_zap: () => ZAP_RANGE, skate_charge: () => SKATE_RANGE, sweet_scent: () => SCENT_RADIUS, capacitor_discharge: () => CAP_REACH,
     ember_slash: () => EMBER_RANGE, rift_impale: () => RIFT_RANGE, blade_roll: () => ROLL_RANGE, briar_sweep: () => BRIAR_RADIUS, toxic_stomp: () => STOMP_RADIUS,
-    whirlpool: () => WHIRL.radius, bolt_barrage: () => BARRAGE.range, pressure_jet: () => PJET.range };
+    whirlpool: () => WHIRL.radius, bolt_barrage: () => BARRAGE.range, pressure_jet: () => PJET.range, from_under: () => GROUND_MOVES.under.len };
 function moveReach(id) { try {
     const r = MOVE_REACH[id] ? MOVE_REACH[id]() : 0;
     return r > 0 ? r : 5;
@@ -20401,6 +20501,7 @@ const MOVE_INFO = {
     "WHIRLPOOL": () => [["REACH", WHIRL.radius + " tiles, all round it"], ["WIND-UP", _uiSec(moveWindupFrames("whirlpool"))], ["POOL", "round it, moving with it, " + _uiSec(WHIRL.life)], ["DAMAGE", _uiX(WHIRL.mult) + " power, slashing, water, every " + _uiSec(WHIRL.tick)], ["EFFECT", "A pool of water opens round it: every enemy in it that it can see is pulled in towards it (not a beetle or a boss) and bitten while it is pulled"]],
     "BOLT BARRAGE": () => [["REACH", BARRAGE.range + " tiles, an enemy it can see"], ["WIND-UP", _uiSec(moveWindupFrames("bolt_barrage"))], ["DAMAGE", BARRAGE.count + " bolts, each its shot (" + _uiX(typeof MAGE_SHOT_MULT !== "undefined" ? MAGE_SHOT_MULT : 0.5) + " special attack), elemental, water"], ["EFFECT", "Three water bolts in a quick burst at the nearest enemy, " + _uiSec(BARRAGE.gap) + " apart"]],
     "PRESSURE JET": () => [["REACH", PJET.range + " tiles, an enemy it can see"], ["WIND-UP", _uiSec(moveWindupFrames("pressure_jet"))], ["DAMAGE", _uiX(PJET.mult) + " power, piercing, water"], ["EFFECT", "A strong jet from its bubble hole at the nearest enemy: it is pushed back " + PJET.push + " tiles"]],
+    "FROM UNDER": () => (typeof groundMoveRows === "function" ? groundMoveRows("from_under") : []),
     "BASH": () => [["REACH", BASH_RANGE + " tiles (it steps in to ram)"], ["WIND-UP", _uiSec(moveWindupFrames("bash"))], ["DAMAGE", _uiX(BASH_MULT) + " power, crushing"], ["EFFECT", "Rams the nearest enemy: pushed " + BASH_PUSH + " tile, stunned " + _uiSec(BASH_STUN)]],
     "CAPACITOR DISCHARGE": () => [["WIND-UP", "none: you release it (its squad card's ⚡ chip, or here)"], ["CHARGES", "1 every " + _uiSec(moveWindupFrames("capacitor_discharge")) + ", up to " + CAP_MAX + ", standing still"], ["REACH", CAP_REACH + " tiles, then it chains " + CAP_HOP + " tiles at a time"], ["DAMAGE", _uiX(CAP_MULT) + " power a charge, to each of 1 + the charges enemies"]],
     "CHOMP": () => [["REACH", MAW_RANGE + " tiles"], ["WIND-UP", _uiSec(moveWindupFrames("chomp"))], ["DAMAGE", _uiX(MAW_MULT) + " power"], ["EFFECT", "The fangs slam down: the target is frozen stiff for " + _uiSec(MAW_STUN) + " and everything within " + MAW_SLOW_R + " tiles of it is slowed"]],
@@ -20472,10 +20573,6 @@ function followerInfo(a) {
         out.attacks.push({ h: "SECOND ATTACK · " + evoMoveIds(mvd).map(id => MOVES[id].name).join(", ") + " · LOCKED", note: "It needs " + ENERGY.altNeeds + " energy card, of any element, in its ENERGY slots (the roster) to use it.", rows: [] });
     else if (ev && mvd && typeof evoMoveIds === "function" && evoMoveIds(mvd).length > 1 && typeof energyAlt2Open === "function" && !energyAlt2Open(a))
         out.attacks.push({ h: "EXTRA ATTACK · " + evoMoveIds(mvd).slice(1).map(id => MOVES[id].name).join(", ") + " · LOCKED", note: "It needs " + ENERGY.alt2Needs + " energy cards, of any element, in its ENERGY slots (the roster) to use it.", rows: [] });
-    else if (ev && !altIds.length && typeof groundMoveInfo === "function" && groundMoveInfo(a)) {
-        for (const s of groundMoveInfo(a))
-            out.attacks.push(s);
-    }
     else if (ev && !altIds.length)
         out.attacks.push({ h: "SIGNATURE", note: "The " + ev.name + " has no signature move yet.", rows: [] });
     else if (!ev) {
@@ -20503,11 +20600,9 @@ function followerInfo(a) {
             out.attacks.push(wa);
     }
     const u = typeof followerUltimate === "function" ? followerUltimate(a) : null;
-    const gu = typeof groundUltInfo === "function" ? groundUltInfo(a) : null;
-    if (gu)
-        out.attacks.push(gu);
-    else if (u)
-        out.attacks.push({ h: "ULTIMATE · " + u.name.toUpperCase(), note: (u.desc || u.name) + ". When it is fully charged, tap ULTIMATE on its squad card (or double-tap the follower).", rows: typeof a.ultimateCharge === "number" ? [["CHARGE", Math.round(Math.min(100, a.ultimateCharge)) + "%"]] : [] });
+    const gu = u && typeof groundUltRows === "function" ? groundUltRows(a) : null;
+    if (u)
+        out.attacks.push({ h: "ULTIMATE · " + u.name.toUpperCase(), note: (u.desc || u.name) + ". When it is fully charged, tap ULTIMATE on its squad card (or double-tap the follower).", rows: (gu || []).concat(typeof a.ultimateCharge === "number" ? [["CHARGE", Math.round(Math.min(100, a.ultimateCharge)) + "%"]] : []) });
     else if (typeof followerUltLocked === "function" && followerUltLocked(a))
         out.attacks.push({ h: "ULTIMATE · " + FORM_ULTIMATES[a.evolved].name.toUpperCase() + " · LOCKED", note: "It needs " + ENERGY.ultNeeds + " energy cards, of any element, in its ENERGY slots (the roster) to use it.", rows: [] });
     else if (typeof followerUltPending === "function" && followerUltPending(a))
@@ -26522,7 +26617,7 @@ function _cbChargeTurns(f, kind, id) {
         return kind === "move" ? t : 0;
     return 0;
 }
-function _cbMv(id) { return (typeof techSecondMove === "function" && techSecondMove(id)) || (typeof groundMove === "function" && groundMove(id)) || (typeof MOVES !== "undefined" && MOVES[id]) || null; }
+function _cbMv(id) { return (typeof techSecondMove === "function" && techSecondMove(id)) || (typeof MOVES !== "undefined" && MOVES[id]) || null; }
 function _cbCools(f, kind) { return kind === "move" && !!f && (!CARD_BATTLE.byClass || _cbRole(f) !== "sniper"); }
 function _cbRole(f) { const d = f && f.evolved && typeof evolvedDef === "function" ? evolvedDef(f) : null; return (d && d.role) || (f && f.role); }
 function cardBattleFlask(f, t) {
@@ -30158,7 +30253,7 @@ function _cbAllCards(f) {
         const named = d && (d.shot || d.hit) ? (d.shot || d.hit) : null, rows = named && typeof SHOT_INFO !== "undefined" ? _cbInfoRows(SHOT_INFO, named) : null;
         out.push({ kind: "basic", tag: "BASIC ATTACK", name: named || "BASIC ATTACK", fx: _cbRow(rows, "EFFECT") || "Its everyday hit.", ready: true, turns: 0, col });
     }
-    const md = typeof followerMoveDef === "function" ? followerMoveDef(f) : null, ids = (md && typeof evoMoveIds === "function" ? evoMoveIds(md).filter(id => typeof evoMoveAllowed !== "function" || evoMoveAllowed(f, md, id)) : []).map(id => typeof techSecondId === "function" ? techSecondId(f, id) : id).concat(typeof groundMoveIds === "function" ? groundMoveIds(f) : []);
+    const md = typeof followerMoveDef === "function" ? followerMoveDef(f) : null, ids = (md && typeof evoMoveIds === "function" ? evoMoveIds(md).filter(id => typeof evoMoveAllowed !== "function" || evoMoveAllowed(f, md, id)) : []).map(id => typeof techSecondId === "function" ? techSecondId(f, id) : id);
     const f0 = _cbF(), cools = typeof altCools === "function" && altCools(f);
     for (const id of ids) {
         const m = _cbMv(id);
@@ -33207,42 +33302,40 @@ function techSecondDraw(V) {
 ;
 /* js/groundmoves.js */
 const GROUND_MOVES = {
-    on: true,
-    of: { dustjaw: ["from_under"] },
-    name: { from_under: "FROM UNDER" },
-    windup: { from_under: 2.5 },
-    under: { len: 3, slow: 1 },
+    moves: { from_under: true },
+    under: { len: 3, wide: 0.5, slow: 1 },
     anchored: { dustjaw: 1 },
     ult: { dustjaw: "sinkhole" },
-    sink: { reach: 6, r: 1, mult: 2, turns: 1, sure: false },
-    life: { under: 34, sink: 70, dive: 22 },
-    col: { dirt: "#b9925e", dark: "#5c4733", dust: "#dcc8a6" },
+    sink: { reach: 6, r: 1, near: 1.2, mult: 2, turns: 1, under: true, dip: 22 },
+    life: { under: 34, sink: 70, dive: 22, close: 16 },
+    col: { dirt: "#b9925e", dark: "#5c4733", dust: "#dcc8a6", tooth: "#efe6d2" },
     rnd: null,
 };
-function groundMovesOn() { return !!GROUND_MOVES.on; }
-function groundMoveIs(id) { return !!id && !!GROUND_MOVES.name[id]; }
-function groundMoveIds(f) {
-    const ids = GROUND_MOVES.on && f && f.evolved ? GROUND_MOVES.of[f.evolved] : null;
-    if (!ids)
-        return [];
-    if (typeof energyAltOpen === "function" && !energyAltOpen(f))
-        return [];
-    return ids.slice();
-}
-function groundMove(id) { return groundMoveIs(id) ? { id, name: GROUND_MOVES.name[id], windup: GROUND_MOVES.windup[id] || 2, ground: true } : null; }
+const DMG_HIT_SINKHOLE = Object.freeze({ which: "special", stat: "atk", type: "earthquake" });
+function groundMoveIs(id) { return !!id && GROUND_MOVES.moves[id] === true; }
 function groundMoveReach(id) { return id === "from_under" ? GROUND_MOVES.under.len : undefined; }
 function groundAnchored(a) { if (!a || !a.evolved || a.isFollower !== true)
     return false; const id = typeof dmgFormId === "function" ? dmgFormId(a) : a.evolved; return !!GROUND_MOVES.anchored[id]; }
 function groundUltIs(f) { return !!(f && f.evolved && GROUND_MOVES.ult[f.evolved]); }
+function groundFixed(a) { return !!a && (groundAnchored(a) || a._gmHeldUntil > _gmF()); }
 function _gmFoe(a) { return typeof _cbFoeOk === "function" && _cbFoeOk(a) && _cb.foes.indexOf(a) >= 0; }
 function _gmWord(a, text, col) { if (a && typeof floatingTexts !== "undefined")
     floatingTexts.push({ world: true, x: a.x, y: a.y, text, color: col, size: 13, life: 50, vy: -0.04 }); }
 function _gmF() { return typeof frame !== "undefined" ? frame : 0; }
 function _gmSlowOdds(f) { return typeof primaryStatusOdds === "function" ? primaryStatusOdds(f, true) : 0.15; }
 function _gmTurnsWord(n) { return n + (n === 1 ? " turn" : " turns"); }
-function _gmHoldOdds() { return GROUND_MOVES.sink.sure || typeof CARD_BATTLE === "undefined" || !CARD_BATTLE.chances || !(CARD_BATTLE.chances.ult < 1) ? 1 : CARD_BATTLE.chances.ult; }
+function _gmTurnFrames(n) { return Math.round(n * (typeof CARD_BATTLE !== "undefined" ? CARD_BATTLE.turnSec : 2) * 60); }
+function _gmShare() { return typeof CARD_SPREAD !== "undefined" && CARD_SPREAD.share > 0 ? CARD_SPREAD.share : 0.6; }
+function _gmBite() { return typeof ELEMENT_ATTACKS !== "undefined" && ELEMENT_ATTACKS.ground ? ELEMENT_ATTACKS.ground.bite : 0.55; }
+function _gmRootCol() { return typeof TECH_SECOND !== "undefined" ? TECH_SECOND.col.root : "#ff8fc8"; }
 function _gmFx(e) { if (typeof elementEffects === "undefined")
     return null; e._gm = true; elementEffects.push(e); return e; }
+function _gmPit(f, x, y, hexes, held, until, under) {
+    const C = GROUND_MOVES, f0 = _gmF(), stay = !!(under && held.length);
+    if (!stay)
+        f._gmDiveAt = f0;
+    return _gmFx({ type: "sinkhole", by: f, x, y, hexes, sunk: held, held: held.length, until, under: stay, tickAt: f0, upAt: undefined, color: C.col.dark, radius: C.sink.r + 0.5, life: C.life.sink, maxLife: C.life.sink, element: "ground" });
+}
 CARD_SHAPES.from_under = { kind: "line", len: () => GROUND_MOVES.under.len, toWall: true, ground: true };
 CARD_ULTS.dustjaw = { kind: "seed", reach: () => GROUND_MOVES.sink.reach, r: () => GROUND_MOVES.sink.r, ground: true, ult: true };
 function groundMoveFire(f, id, S) {
@@ -33278,49 +33371,155 @@ function groundUltFire(f, S) {
     const amt = (f.power || 10) * C.mult, held = [];
     for (const a of hit) {
         if (typeof applyDamage === "function")
-            applyDamage(a, amt, f, f.element || "ground", false, false, typeof DMG_HIT_SPECIAL !== "undefined" ? DMG_HIT_SPECIAL : undefined);
+            applyDamage(a, amt, f, f.element || "ground", false, false, DMG_HIT_SINKHOLE);
         if (a.dead || !(a.health > 0))
-            continue;
-        if (!(C.sure || typeof cardBattleStatusOk !== "function" || cardBattleStatusOk(a)))
             continue;
         if (typeof techSecondRoot === "function" && techSecondRoot(a)) {
             held.push(a);
-            _gmWord(a, "ROOTED", typeof TECH_SECOND !== "undefined" ? TECH_SECOND.col.root : "#ff8fc8");
+            _gmWord(a, "ROOTED", _gmRootCol());
             if (typeof _cbLogAdd === "function")
                 _cbLogAdd(_cbLogName(a) + " · ROOTED", "you");
         }
     }
     const q = S.main ? _csSq(S.main) : S.A;
-    _gmFx({ type: "sinkhole", by: f, x: q[0], y: q[1], hexes: S.hit.map(c => [c[0], c[1]]), held: held.length, color: GROUND_MOVES.col.dark, radius: C.r + 0.5, life: GROUND_MOVES.life.sink, maxLife: GROUND_MOVES.life.sink, element: "ground" });
+    _gmPit(f, q[0], q[1], S.hit.map(c => [c[0], c[1]]), held, 0, C.under);
     if (typeof _ultSay === "function")
         _ultSay(f, "SINKHOLE", GROUND_MOVES.col.dust);
     return true;
 }
-CARD_SAYS.from_under = f => "<<Each enemy hit:>> " + _csN(Math.round(CARD_SPREAD.share * 100) + "%") + " of its basic hit. " + _csN(Math.round(_gmSlowOdds(f) * 100) + "%") + " chance " + _csKw("SLOWED") + " " + _csN(_gmTurnsWord(GROUND_MOVES.under.slow)) + ".";
-CARD_ULT_SAYS.dustjaw = () => { const p = _gmHoldOdds(); return "1 enemy in " + GROUND_MOVES.sink.reach + " hexes · It + the " + _csSquares(GROUND_MOVES.sink.r, true) + " round it hurt" + (p < 1 ? ". " + _cuN(Math.round(p * 100) + "%") + " chance " : " and ") + _cuK("ROOTED") + " " + _cuN(_gmTurnsWord(GROUND_MOVES.sink.turns)) + ": no MOVE."; };
-function groundMoveInfo(a) {
-    const ids = a && a.evolved && GROUND_MOVES.on ? GROUND_MOVES.of[a.evolved] : null;
-    if (!ids)
-        return null;
-    const out = [], pc = Math.round((typeof CARD_SPREAD !== "undefined" ? CARD_SPREAD.share : 0.6) * 100), cost = typeof ENERGY_COSTS !== "undefined" && ENERGY_COSTS[a.evolved] ? ENERGY_COSTS[a.evolved][0] : null;
-    for (const id of ids)
-        if (id === "from_under")
-            out.push({ h: "SECOND ATTACK · " + GROUND_MOVES.name[id], note: "A card of the card battles: it dives and tunnels straight ahead the way you aim it, and every enemy on the row is hit from underneath. Nobody is pushed or pulled, and it comes back up where it stood.",
-                rows: [["HEXES", "a row of " + GROUND_MOVES.under.len + " from its own, cut where a wall stands"], ["DAMAGE", pc + "% of its basic hit to each enemy on the row, earthquake"], ["SLOWED", Math.round(_gmSlowOdds(a) * 100) + "% chance on each enemy hit, " + _gmTurnsWord(GROUND_MOVES.under.slow)]].concat(cost !== null ? [["ENERGY", String(cost)]] : [], [["RECHARGE", _gmTurnsWord(Math.max(1, Math.ceil(GROUND_MOVES.windup[id] / (typeof CARD_BATTLE !== "undefined" ? CARD_BATTLE.turnSec : 2) - 1e-9)))]]) });
-    return out.length ? out : null;
+function fromUnder(f) {
+    if (!f || typeof _evoFoesSeen !== "function" || typeof applyDamage !== "function")
+        return false;
+    const C = GROUND_MOVES, U = C.under, seen = _evoFoesSeen(f.x, f.y, U.len + U.wide), t = _evoNearest(f.x, f.y, seen);
+    if (!t)
+        return false;
+    const dx = t.x - f.x, dy = t.y - f.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, f0 = _gmF(), hits = [], track = [];
+    const amt = (f.stats && f.stats.attack > 0 ? f.stats.attack : 10) * _gmBite() * _gmShare();
+    for (const a of seen) {
+        const s = (a.x - f.x) * ux + (a.y - f.y) * uy, w = Math.abs((a.x - f.x) * uy - (a.y - f.y) * ux);
+        if (s < 0 || s > U.len + U.wide || w > U.wide)
+            continue;
+        hits.push([a.x, a.y]);
+        applyDamage(a, amt, f, "ground", false, false, DMG_HIT_ALT);
+        if (!a.dead && a.health > 0 && typeof primaryStatusOnHit === "function")
+            primaryStatusOnHit(f, a, C.rnd);
+    }
+    for (let i = 1; i <= U.len; i++)
+        track.push([f.x + ux * i, f.y + uy * i]);
+    f.dirX = ux;
+    f.dirY = uy;
+    f._gmDiveAt = f0;
+    f._sigAt = f0;
+    f._sigCd = moveWindupFrames("from_under");
+    f.state = "attack";
+    f.attackAnim = 0;
+    _gmFx({ type: "fromunder", by: f, x: f.x, y: f.y, hexes: track, hits, color: C.col.dirt, radius: 0.5, life: C.life.under, maxLife: C.life.under, element: "ground" });
+    if (typeof _evoSay === "function")
+        _evoSay(f, "FROM UNDER", C.col.dust);
+    return true;
+}
+function sinkholeFire(f) {
+    if (!f || !(f.ultimateCharge >= 100) || typeof _evoFoesSeen !== "function" || typeof applyDamage !== "function")
+        return false;
+    if (typeof cardBattleActive === "function" && cardBattleActive())
+        return false;
+    const C = GROUND_MOVES.sink, t = _evoNearest(f.x, f.y, _evoFoesSeen(f.x, f.y, C.reach));
+    if (!t)
+        return false;
+    const hit = _evoFoes(t.x, t.y, C.near);
+    if (hit.indexOf(t) < 0)
+        hit.push(t);
+    f.ultimateCharge = 0;
+    const amt = (f.power || 10) * C.mult, frames = _gmTurnFrames(C.turns), f0 = _gmF(), held = [];
+    for (const a of hit) {
+        applyDamage(a, amt, f, "ground", false, false, DMG_HIT_SINKHOLE);
+        if (a.dead || !(a.health > 0))
+            continue;
+        if (typeof applySlow === "function")
+            applySlow(a, frames, 0);
+        a._gmHeldUntil = f0 + frames;
+        a.kbVX = 0;
+        a.kbVY = 0;
+        held.push(a);
+        _gmWord(a, "ROOTED", _gmRootCol());
+    }
+    {
+        const dx = t.x - f.x, dy = t.y - f.y, L = Math.hypot(dx, dy) || 1;
+        f.dirX = dx / L;
+        f.dirY = dy / L;
+    }
+    _gmPit(f, t.x, t.y, null, held, f0 + frames, false);
+    if (typeof _ultSay === "function")
+        _ultSay(f, "SINKHOLE", GROUND_MOVES.col.dust);
+    return true;
+}
+function groundSinkTick(e) {
+    const S = e && e.sunk;
+    if (!S)
+        return;
+    const C = GROUND_MOVES.life, f0 = _gmF(), by = e.by, R = (e.radius || 1.5) + 0.3, k = groundSinkDepth(e);
+    let n = 0, held = 0;
+    for (let i = 0; i < S.length; i++) {
+        const a = S[i];
+        if (!a || a.dead || !(a.health > 0))
+            continue;
+        const h = e.until ? f0 < e.until : !!a._tsRoot, inside = Math.hypot(a.x - e.x, a.y - e.y) <= R;
+        if (h) {
+            held++;
+            if (e.until) {
+                a.slowFactor = 0;
+                if (!(a.slowed >= e.until - f0))
+                    a.slowed = e.until - f0;
+            }
+        }
+        else if (!inside)
+            continue;
+        if (inside) {
+            a._gmSunkAt = f0;
+            a._gmSunk = k;
+        }
+        S[n++] = a;
+    }
+    S.length = n;
+    e.held = held;
+    if (held && e.life <= C.close)
+        e.life = C.close + 1;
+    if (e.under) {
+        if (held && by && !by.dead && by.health > 0) {
+            e.tickAt = f0;
+            by._gmUnderAt = f0;
+        }
+        else {
+            e.under = false;
+            e.upAt = f0;
+        }
+    }
+}
+function groundSinkDepth(e) { const C = GROUND_MOVES.life, age = (e.maxLife || C.sink) - e.life; return Math.max(0, Math.min(1, (age - 2) / 12)) * Math.max(0, Math.min(1, e.life / C.close)); }
+CARD_SAYS.from_under = f => "<<Each enemy hit:>> " + _csN(Math.round(_gmShare() * 100) + "%") + " of its basic hit. " + _csN(Math.round(_gmSlowOdds(f) * 100) + "%") + " chance " + _csKw("SLOWED") + " " + _csN(_gmTurnsWord(GROUND_MOVES.under.slow)) + ".";
+CARD_ULT_SAYS.dustjaw = () => "1 enemy in " + GROUND_MOVES.sink.reach + " hexes · It + the " + _csSquares(GROUND_MOVES.sink.r, true) + " round it hurt and " + _cuK("ROOTED") + " " + _cuN(_gmTurnsWord(GROUND_MOVES.sink.turns)) + ": no MOVE.";
+function groundMoveRows(id) {
+    if (id !== "from_under")
+        return [];
+    const U = GROUND_MOVES.under, pc = Math.round(_gmShare() * 100), odds = typeof PRIMARY_STATUS_CHANCE !== "undefined" ? PRIMARY_STATUS_CHANCE : 0.25;
+    return [["REACH", "a row of " + U.len + " tiles from it, toward the nearest enemy it can see"], ["WIND-UP", (typeof _uiSec === "function" ? _uiSec(moveWindupFrames(id)) : "2.5 s")],
+        ["DAMAGE", pc + "% of its bite (" + (typeof _uiX === "function" ? _uiX(Math.round(_gmBite() * _gmShare() * 100) / 100) : "0.33×") + " its attack) to each enemy on the row, earthquake"],
+        ["SLOWED", Math.round(odds * 100) + "% of the enemies it hits, as its bite slows"],
+        ["IN A CARD BATTLE", "a row of " + U.len + " hexes, cut where a wall stands: " + pc + "% of its basic hit to each enemy on it, " + Math.round(_gmSlowOdds(null) * 100) + "% chance SLOWED " + _gmTurnsWord(U.slow)],
+        ["EFFECT", "It dives and tunnels straight ahead: every enemy on the row is hit from underneath. Nobody is pushed or pulled, and it comes back up where it stood"]];
 }
 function groundAbilityInfo(a) {
     if (!groundAnchored(a))
         return null;
     return { h: "ABILITY · ANCHORED", note: "Always on: it stands in the ground, so nothing can push or pull it. Its own steps are its own: MOVE, and a card that steps it, still work.", rows: [["PUSHES AND PULLS", "none moves it: a blow's knock, a throw, a vortex, a whirlpool"]] };
 }
-function groundUltInfo(a) {
-    if (!groundUltIs(a) || typeof FORM_ULTIMATES === "undefined" || !FORM_ULTIMATES[a.evolved])
+function groundUltRows(a) {
+    if (!groundUltIs(a))
         return null;
-    const u = FORM_ULTIMATES[a.evolved], C = GROUND_MOVES.sink, cost = typeof ENERGY_COSTS !== "undefined" && ENERGY_COSTS[a.evolved] ? ENERGY_COSTS[a.evolved][1] : null, odds = _gmHoldOdds();
-    return { h: "ULTIMATE · " + u.name.toUpperCase(), note: (u.desc || u.name) + ". A card of the card battles: drop it on an enemy.",
-        rows: [["HEXES", "an enemy within " + C.reach + " hexes that it can see, and the " + (typeof _csSquares === "function" ? _csSquares(C.r, true) : 6) + " hexes touching its own"], ["DAMAGE", "×" + C.mult + " its power to each enemy on them, elemental"],
-            ["ROOTED", (odds < 1 ? Math.round(odds * 100) + "% chance on each enemy hit" : "each enemy hit") + ", through its next turn: it cannot move, but it still attacks"]].concat(cost !== null ? [["ENERGY", String(cost)]] : []) };
+    const C = GROUND_MOVES.sink, cost = typeof ENERGY_COSTS !== "undefined" && ENERGY_COSTS[a.evolved] ? ENERGY_COSTS[a.evolved][1] : null;
+    return [["WHERE", "an enemy it can see within " + C.reach + " tiles (in a card battle: the enemy its card is dropped on, within " + C.reach + " hexes) and the " + (typeof _csSquares === "function" ? _csSquares(C.r, true) : 6) + " hexes touching its own"],
+        ["DAMAGE", "×" + C.mult + " its power to each enemy on them, earthquake"],
+        ["ROOTED", "each enemy hit, every time, through its next turn (" + (_gmTurnFrames(C.turns) / 60) + " s in real time): it cannot move and nothing pushes or pulls it, but it still attacks"]].concat(cost !== null ? [["ENERGY", cost + " in a card battle"]] : []);
 }
 ;
 /* js/cubeoptions.js */

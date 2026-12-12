@@ -966,11 +966,18 @@ const GRD = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.at
   R.blast = { owned: !!rb && view3dOwnsFx(rb), hit: !!ri && view3dOwnsFx(ri), st: st(), same: same() }; step(30); elementEffects.length = 0; ants(); step(2);
   var g = spawnFollowerProjectile(ad, ant, '#b9925e', 1, 5, evoShotOnHit(ad, 1), DMG_HIT_SHOT, { kind: 'gravel' }); step(3); R.gravel = { owned: !!g && view3dOwnsFx(g), st: st(), same: same() };
   for (var i = 0; i < 80 && followerProjectiles.indexOf(g) >= 0; i++) step(1); var gb = of('gravelburst', ad); step(4); R.burst = { made: !!gb, owned: !!gb && view3dOwnsFx(gb), st: st(), same: same() }; step(34); elementEffects.length = 0; ants(); step(2);
-  // FROM UNDER and SINKHOLE (stage 3, DUSTJAW's two cards of the card battles): the look each leaves, with the fields js/groundmoves.js gives it; DUSTJAW's dive under the floor and back up
+  // FROM UNDER and SINKHOLE (stage 3, DUSTJAW's): the look each leaves, with the fields js/groundmoves.js gives it; DUSTJAW's dive under the floor and back up. SINKHOLE as a card battle
+  // leaves it (the owner, 2026-12-12: "Sink enemies dust jaw is the teeth under them"): the enemy it holds (ROOTED) sunk into the pit, its teeth round it, DUSTJAW under the ground while it
+  // holds (the game's own tick keeps the pit open and fresh: js/groundmoves.js groundSinkTick); let go, DUSTJAW comes back up and the pit closes
   var y0 = V.bodyOf(dj).position.y; dj._gmDiveAt = frame; var fu = { type: 'fromunder', by: dj, x: dj.x, y: dj.y, hexes: [[14.4, 19.5], [15.4, 19.5], [16.4, 19.5]], hits: [[ant.x, ant.y]], color: GROUND_MOVES.col.dirt, radius: 0.5, life: GROUND_MOVES.life.under, maxLife: GROUND_MOVES.life.under, element: 'ground', _gm: true }; elementEffects.push(fu); step(3); var sunk3 = y0 - V.bodyOf(dj).position.y, seen3 = V.bodyOf(dj).visible; step(5);
   R.under = { owned: view3dOwnsFx(fu), st: st(), same: same(), sunk: sunk3, seen: seen3, down: !V.bodyOf(dj).visible, tall: V.bodyOf(dj).scale.y }; step(40); R.under.back = Math.abs(V.bodyOf(dj).position.y - y0); R.under.up = V.bodyOf(dj).visible; elementEffects.length = 0; ants(); step(2);
-  var sk = { type: 'sinkhole', by: dj, x: ant.x, y: ant.y, hexes: [[ant.x, ant.y]], held: 1, color: GROUND_MOVES.col.dark, radius: GROUND_MOVES.sink.r + 0.5, life: GROUND_MOVES.life.sink, maxLife: GROUND_MOVES.life.sink, element: 'ground', _gm: true }; elementEffects.push(sk); step(20);
-  R.sink = { owned: view3dOwnsFx(sk), st: st(), same: same() }; step(60); elementEffects.length = 0; ants(); step(2);
+  var ay0 = V.bodyOf(ant).position.y, dy0 = V.bodyOf(dj).position.y; ant._tsRoot = true;
+  var sk = { type: 'sinkhole', by: dj, x: ant.x, y: ant.y, hexes: [[ant.x, ant.y]], sunk: [ant], held: 1, until: 0, under: true, tickAt: frame, upAt: undefined, color: GROUND_MOVES.col.dark, radius: GROUND_MOVES.sink.r + 0.5, life: GROUND_MOVES.life.sink, maxLife: GROUND_MOVES.life.sink, element: 'ground', _gm: true }; elementEffects.push(sk); step(20);
+  R.sink = { owned: view3dOwnsFx(sk), st: st(), same: same(), dip: ay0 - V.bodyOf(ant).position.y, tall: V.bodyOf(ant).scale.y, hid: !V.bodyOf(dj).visible, held: sk.held, under: sk.under };
+  step(80); R.sink.stays = [elementEffects.indexOf(sk) >= 0, sk.held, !V.bodyOf(dj).visible, ay0 - V.bodyOf(ant).position.y > 0.5 * R.sink.dip, view3dOwnsFx(sk)];
+  dj.state = 'attack'; dj.attackAnim = 0.5; step(1); R.sink.bite = V.bodyOf(dj).visible; dj.state = 'idle'; dj.attackAnim = 0; step(1); R.sink.back = !V.bodyOf(dj).visible;
+  ant._tsRoot = false; step(3); R.sink.up = [sk.held, sk.under, sk.upAt !== undefined, V.bodyOf(dj).visible]; step(40);
+  R.sink.after = [elementEffects.indexOf(sk) < 0, Math.abs(V.bodyOf(ant).position.y - ay0) < 1e-6, Math.abs(V.bodyOf(dj).position.y - dy0) < 1e-6, V.bodyOf(dj).visible]; elementEffects.length = 0; ants(); step(2);
   // LOW graphics: fewer chips and puffs, never more
   gfxLow = true; _fp.gfxSaved = 'low'; df.state = 'attack'; df.attackAnim = 0; ELEMENT_ATTACKS.ground.physical(df, ant); step(6); R.low = st(); gfxLow = false; _fp.gfxSaved = 'high'; step(30); elementEffects.length = 0; ants(); step(2);
   // A FAULT in one form's drawing: that form's attacks go back to the 2D frame's, its body and the others stay the view's
@@ -995,12 +1002,19 @@ if (GRD !== null) {
     check('at rest and through each attack, drawing writes nothing of the game\'s (the models\' slow motion runs on the view\'s own clock)', () => {
         const R = GRD.r; same(JSON.stringify([R.rest.same, R.bite.same, R.blast.same, R.gravel.same, R.burst.same, R.under.same, R.sink.same]), '[true,true,true,true,true,true,true]', 'unchanged');
     });
-    check('FROM UNDER and SINKHOLE (DUSTJAW\'s, stage 3): each the view\'s, drawn in 3D (the hump of dust and chips on its cracked track; the dark pit, its rim, clods and dust); DUSTJAW drops under the floor for its dive and is back where it stood after', () => {
+    check('FROM UNDER and SINKHOLE (DUSTJAW\'s, stage 3): each the view\'s, drawn in 3D (the hump of dust and chips on its cracked track; the pit, its gums and throat, its rim, its teeth, clods and dust); DUSTJAW drops under the floor for its dive and is back where it stood after', () => {
         const R = GRD.r; same(JSON.stringify([R.under.owned, R.sink.owned]), '[true,true]', 'claimed: ' + JSON.stringify([R.under, R.sink]));
         ok(R.under.st.flats >= 3 && R.under.st.smoke >= 2 && R.under.st.solids >= 6, 'FROM UNDER 8 frames in: its track and the hole it went down, the hump\'s dust, its chips and the hole\'s rubble: ' + JSON.stringify(R.under.st));
         ok(R.under.sunk > 0.2 * R.under.tall && R.under.seen === true, 'its dive, 3 frames in: ' + R.under.sunk + ' down on its way (its body\'s scale ' + R.under.tall + ')');
         same(JSON.stringify([R.under.down, R.under.up, R.under.back < 1e-6]), '[true,true,true]', 'its dive: not drawn while it is down (8 frames in), drawn again after, where it stood');
-        ok(R.sink.st.flats >= 3 && R.sink.st.solids >= 1 && R.sink.st.smoke >= 1, 'SINKHOLE 20 frames in: the pit\'s two discs and its rim, clods, dust: ' + JSON.stringify(R.sink.st));
+        ok(R.sink.st.flats >= 4 && R.sink.st.solids >= 20 && R.sink.st.smoke >= 1, 'SINKHOLE 20 frames in: the pit\'s three discs and its rim, its two rows of teeth and the clods, dust: ' + JSON.stringify(R.sink.st));
+    });
+    check('SINKHOLE holding an enemy (the owner, 2026-12-12: "Sink enemies dust jaw is the teeth under them"): the enemy is drawn sunk into the pit and DUSTJAW is under the ground (not drawn) for as long as the pit holds it, well past the pit\'s own 70 frames; DUSTJAW shows for a bite of its own and goes back under; let go, DUSTJAW comes back up, the pit closes, and both stand where they stood', () => {
+        const R = GRD.r, S = R.sink; ok(S.dip > 0.05 * S.tall, 'the enemy held, 20 frames in: ' + S.dip + ' down into the pit (its body\'s scale ' + S.tall + ')'); same(JSON.stringify([S.hid, S.held, S.under]), '[true,1,true]', '20 frames in: DUSTJAW not drawn, 1 held, under the ground');
+        same(JSON.stringify(S.stays), '[true,1,true,true,true]', '100 frames in: the pit still there, 1 held, DUSTJAW still not drawn, the enemy still sunk, the look still the view\'s');
+        same(JSON.stringify([S.bite, S.back]), '[true,true]', 'a bite of its own: drawn for it, and under again after');
+        same(JSON.stringify(S.up), '[0,false,true,true]', 'let go: none held, no longer under, the frame it came up noted, DUSTJAW drawn again');
+        same(JSON.stringify(S.after), '[true,true,true,true]', '40 frames on: the pit gone, the enemy and DUSTJAW where they stood, DUSTJAW drawn');
     });
     check('a fault in DUSTJAW\'s drawing: its attacks go back to the 2D frame\'s; its body, ADOBE and DUST FEELER stay the view\'s and the view stays on', () => {
         const F = GRD.fault; same(JSON.stringify([F.bad, F.owned, F.state, F.showing, F.body, F.others]), JSON.stringify([['dustjaw'], false, 'ready', true, true, true]), 'after the fault');
