@@ -1,4 +1,4 @@
-// LEVELS AND STATS — one system for followers, creatures and clones.
+// LEVELS AND STATS — one system for every unit (the followers, and a robot's forms, which are followers of the red side).
 //
 // THE REPORTED CASE: "There needs to be a level and stats system like in
 // Pokémon for all entities. All followers have a base stat modified by their
@@ -6,8 +6,14 @@
 // they should have the level and type of npc visible next to their health
 // bars." — "This will replace the current combat system."
 //
-// Asked: XP from kills; a creature's level is the arena's (js/levels.js creatureLevel: the top of the spawner's band, js/facilityspawn.js FP_SPAWN.levels);
-// cap 100, since build 2026-11-17gj 10 with the base stats at the cap (the owner, 2026-12-05); a death costs some XP. js/levels.js.
+// Asked: XP from kills; cap 100, since build 2026-11-17gj 10 with the base stats at the cap (the owner, 2026-12-05); a death costs some XP (since 2026-11-01 none). js/levels.js.
+//
+// REMOVED 2026-12-12 (the checks, after the things they checked): every creature and the whole clone system went on 2026-12-11 (build 2026-11-17jw; the owner: "Bugs and clones are gone
+// in this new game. No predators"; docs/CHANGELOG.md). With them went this suite's checks of the arena's creature level (creatureLevel) and the recruit's tie to it (RECRUIT_BEHIND), a
+// creature made at the arena's level, a creature's armour by class, a creature set past the cap, "stronger creatures are worth more" by class, the three CLONES checks, the clone's label and
+// the clone's save. Re-pointed at what is there now: the recruit's level (LEVEL_START), a unit's numbers × its level's factor, armour and the label on a robot's form (tests/testfoe.js
+// __foe, js/circuit.js circuitRival), worth by level, and the tag over the health bar of a follower and of a robot's form. Until then those checks printed FAIL unseen: the KEEPING IT block
+// threw on makeClone outside a check, the rejection was swallowed and node exited 0. Now an unhandled rejection or uncaught error fails the suite.
 //
 // THE FIXTURE: the page boots the facility (js/init.js). Its tutorial director puts every follower at TUT.followerLevel on each tick (js/tutorial.js), which
 // would hide the level system under test, so the fixture switches that off (TUT.followerLevel = 0). Units that have to stand still stand on open arena floor (__O).
@@ -16,7 +22,9 @@ const vm = require('vm');
 const path = require('path');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
 const { FOE } = require('./testfoe.js');
-process.on('unhandledRejection', () => {});
+// A throw outside a check fails the suite loudly (it was swallowed: process.on('unhandledRejection', () => {}), and node exited 0 with checks unrun).
+process.on('unhandledRejection', e => { console.log('\n  FAIL unhandled rejection — ' + (e && e.stack || e)); process.exitCode = 1; });
+process.on('uncaughtException', e => { console.log('\n  FAIL uncaught error — ' + (e && e.stack || e)); process.exitCode = 1; process.exit(1); });
 
 let failures = 0;
 function check(name, fn) {
@@ -77,10 +85,8 @@ async function boot(store) {
         same(r.health, r.h0 + (r.hp - r.m0), 'the new max health is added to its current health');
         same(r.sp2, r.sp, 'walking speed'); same(r.role2, r.role, 'role'); same(r.speed, r.b.speed, 'the speed stat');
     });
-    check('a recruit joins a little behind the arena\'s creatures (RECRUIT_BEHIND under creatureLevel), never under 5', () => {
-        same(run('creatureLevel()'), run('Math.max(LEVEL_START, FP_SPAWN.levels[1])'), 'the arena\'s level is the top of the spawner\'s band');
-        same(run('recruitLevel()'), run('Math.max(LEVEL_START, creatureLevel() - RECRUIT_BEHIND)'), 'recruitLevel');
-        ok(run('recruitLevel()') >= run('LEVEL_START'), 'under 5: ' + run('recruitLevel()'));
+    check('a recruit joins at level 5 (LEVEL_START: it came a little behind the arena\'s creatures until they went, 2026-12-11)', () => {
+        same(run('recruitLevel()'), run('LEVEL_START'), 'recruitLevel'); same(run('LEVEL_START'), 5, 'LEVEL_START');
         const lv = run(`(function(){ spawnFollowerAtCrystal('fire'); return followers[followers.length - 1].level; })()`);
         same(lv, run('recruitLevel()'), 'a recruit made at the Crystal');
     });
@@ -92,29 +98,13 @@ async function boot(store) {
         same(r.lv, 10, 'a level-25 save'); same(r.xp, 20000, 'its XP kept'); same(r.max + ':' + r.txt, 'true:MAX LEVEL', 'read as maxed');
     });
 
-    console.log('\nCREATURES (their level is the arena\'s)');
-    const lvAt = (n) => run(`(function(){ const out = [];
-        for (let i = 0; i < ${n || 20}; i++) { const p = __foe(__O.x, __O.y, { exact: true }); out.push(p.level); p.dead = true; }
-        actors = actors.filter(a => !a.dead); return out; })()`);
-    check('THE ASK: a creature made with no level of its own is at the arena\'s level (creatureLevel), every time', () => {
-        const want = run('creatureLevel()');
-        ok(lvAt(20).every(L => L === want), 'levels ' + lvAt(20) + ' (creatureLevel ' + want + ')');
-    });
-    check('its numbers are its base numbers (its level-10 numbers) × its level\'s factor', () => {
-        const r = run(`(function(){ const p = __foe(__O.x, __O.y, { level: 17, exact: true }); p.dead = true;
-            return { lv: p.level, hp: p.maxHealth, pw: p.power, base: p.base }; })()`);
-        same(r.lv, 17, 'the level it was given');
-        same(r.hp, Math.round(r.base.hp * run(`levelFactor(${r.lv})`)), 'health');
-        same(r.pw, Math.round(r.base.attack * run(`levelFactor(${r.lv})`)), 'power');
-    });
-    check('armour by class: a tank and a beetle have DEF; a scout has none', () => {
-        const r = run(`(function(){ const mk = (sp, cl) => { const p = __foe(__O.x, __O.y, { exact: true }); p.dead = true; return p.def; };
-            return { scout: mk('ant', 'scout'), tank: mk('ant', 'tank'), beetle: mk('beetle', 'scout') }; })()`);
-        same(r.scout, 0, 'ant scout'); ok(r.tank > 0, 'ant tank DEF ' + r.tank); ok(r.beetle > 0, 'beetle DEF ' + r.beetle);
-    });
-    check('a creature can be set past the followers\' cap (the number shown is still its real level)', () => {
-        const r = run(`(function(){ const p = __foe(__O.x, __O.y, { level: 150, exact: true }); p.dead = true; return { lv: p.level, cap: LEVEL_CAP }; })()`);
-        ok(r.lv === 150 && r.lv > r.cap, 'level ' + r.lv + ' against the followers\' cap of ' + r.cap);
+    console.log('\nA ROBOT\'S FORM (a follower of the red side: tests/testfoe.js __foe)');
+    check('its numbers are its base numbers (its level-10 numbers) × its level\'s factor, as a follower\'s', () => {
+        const r = run(`(function(){ const p = __foe(__O.x, __O.y, { level: 7, exact: true, armour: true }); p.dead = true;
+            return { lv: p.level, hp: p.maxHealth, pw: p.power, atk: p.stats.attack, base: p.base, team: p.team }; })()`);
+        same(r.team, 'red', 'the red side'); same(r.lv, 7, 'the level it was given');
+        same(r.atk, Math.max(1, Math.round(r.base.attack * run('levelFactor(7)'))), 'attack'); same(r.pw, r.atk, 'power');
+        same(r.hp, Math.round(Math.max(1, Math.round(r.base.hp * run('levelFactor(7)'))) * run('FOLLOWER_HP_MULT')), 'health');
     });
 
     console.log('\nDEFENSE (every unit now)');
@@ -127,8 +117,8 @@ async function boot(store) {
         const r = run(`(function(){ const f = ${FOL('', 2, 0)}; f.stats.defense = 10; const a = { level: 5 }, b = { level: 40 }; return [defenseMult(f, a), defenseMult(f, b)]; })()`);
         ok(r[1] > r[0], 'level 40 ' + r[1] + ' vs level 5 ' + r[0]);
     });
-    check('a creature\'s armour now cuts your damage too', () => {
-        const r = run(`(function(){ const p = __foe(__O.x, __O.y, { exact: true }); p.dead = false; p.health = p.maxHealth = 1e6;
+    check('an enemy\'s armour cuts your damage too (a robot\'s form with its DEF)', () => {
+        const r = run(`(function(){ const p = __foe(__O.x, __O.y, { exact: true, armour: true }); p.dead = false; p.health = p.maxHealth = 1e6;
             const f = ${FOL('', 2, 0)}; const h0 = p.health; applyDamage(p, 100, f); const took = h0 - p.health; p.dead = true; return { took, mult: defenseMult(p, f) }; })()`);
         ok(r.mult < 1 && Math.abs(r.took - 100 * r.mult) < 1.5, JSON.stringify(r));
     });
@@ -166,8 +156,9 @@ async function boot(store) {
         const r = KILL('scout', 'p.lastAttacker = { x: __O.x, y: __O.y - 2 };');
         ok(r.k > 0 && near(r.k + r.a, r.worth * 0.5, 1e-6), JSON.stringify(r));
     });
-    check('stronger creatures are worth more', () => {
-        ok(KILL('tank', 'p.level = 10;').worth > KILL('scout', 'p.level = 10;').worth, 'tank vs scout');
+    check('a higher-level enemy is worth more (its yield × level / 5; the yield by a creature\'s class went with the creatures)', () => {
+        const lo = KILL('scout', 'p.level = 5;'), hi = KILL('scout', 'p.level = 10;');
+        ok(hi.worth > lo.worth && hi.worth === lo.worth * 2, JSON.stringify([lo.worth, hi.worth]));
     });
     check('enough kills level a follower up, and it says so', () => {
         const r = run(`(function(){ const f = ${FOL('', 2, 0)}; const n0 = floatingTexts.length; gainXp(f, xpForLevel(6) - f.xp + 1);
@@ -202,7 +193,7 @@ async function boot(store) {
         const ev = XP(9, 50, "f.evolved = 'seeper';"), rr = XP(6, 100, 'f._evoOnLevelUp = true;'), top = run(`(function(){ const f = ${FOL('', 2, 0)}; f.level = LEVEL_CAP; f.xp = xpForLevel(LEVEL_CAP); const p = xpProgress(f); f.dead = true; return p; })()`);
         same(ev.evo, null, 'an evolved follower'); same(ev.into, 50, 'but it still levels'); same(rr.evo.next, true, 're-rolled: its next level'); same(rr.evo.level, 7, 'the next level'); same(rr.evo.levels, 1, 'one level'); same(rr.evo.toGo, rr.toNext, 'the XP it still needs for it'); ok(near(rr.evo.frac, rr.frac), 'the same bar as its level');
         same(top.max, true, 'the top level'); same(top.frac, 1, 'a full bar'); same(top.evo.toGo, 0, 'one that has not evolved by then is due now');
-        same(run('xpProgress(null)'), null, 'nobody'); same(run('xpProgress({})'), null, 'no level'); same(run('xpProgress({ level: 5, xp: 125, isClone: true }).evo'), null, 'a clone does not evolve');
+        same(run('xpProgress(null)'), null, 'nobody'); same(run('xpProgress({})'), null, 'no level'); same(run('xpProgress({ level: 5, xp: 125 }).evo'), null, 'a unit that is not a follower does not evolve');
     });
     check('…the words the cards say: the XP in this level, and what evolving still takes', () => {
         const t = (lv, into, extra) => run(`(function(){ const f = ${FOL('', 2, 0)}; f.level = ${lv}; f.xp = xpForLevel(${lv}) + ${into}; ${extra || ''} const p = xpProgress(f); f.dead = true; return [xpText(p), xpEvoText(p)]; })()`);
@@ -219,7 +210,7 @@ async function boot(store) {
         same(r.half.join(), '#05070f,' + r.col[0], 'the dark slab, then the fill'); ok(near(r.edge[0], 100 + 2 + 26 * 84.5 / 169, 1e-6), 'the fill\'s edge is half way (115): ' + r.edge); same(r.empty.join(), '#05070f', 'an empty bar has no fill'); same(r.nobody, 0, 'nobody: nothing');
         ok(new Set([r.soon0[1], r.soon1[1]]).size === 2 && [r.soon0[1], r.soon1[1]].includes(r.col[1]), 'a follower one level from evolving breathes: ' + r.soon0 + ' / ' + r.soon1);
     });
-    check('…it is drawn over every follower that is on show, and over nothing else: not an enemy, not a clone (nor an egg waiting on its pad, until the recruitment posts were removed, 2026-11-24)', () => {
+    check('…it is drawn over every follower that is on show, and over nothing else: not an enemy (a robot\'s form; nor a clone, until the clones went, 2026-12-11; nor an egg waiting on its pad, until the recruitment posts were removed, 2026-11-24)', () => {
         const r = run(`(function(){ actors = actors.filter(a => !(!!a && !!a.isRival)); canvas.width = 1280; canvas.height = 860; const fs = [${FOL('', 3, 1)}, ${FOL('', 4, 1)}]; fs.forEach((f, i) => { f.x = player.x + 1 + i; f.y = player.y + 1; });
             const foe = __foe(crystal.x, crystal.y, { exact: true }); foe.x = player.x - 1; foe.y = player.y - 1; foe.update = () => {};
             const seen = []; const was = drawXpBar; drawXpBar = (x, y, w, h, u) => seen.push(u); try { render(); } finally { drawXpBar = was; }
@@ -227,48 +218,26 @@ async function boot(store) {
         same(r.mine, true, 'a follower has its bar'); same(r.foe, false, 'an enemy has none'); same(r.only, true, 'only followers');
     });
 
-    console.log('\nCLONES');
-    check('a clone comes out at the arena\'s level (creatureLevel), its species × the clone multipliers', () => {
-        const r = run(`(function(){ const c = makeClone('ant', 'scout', __O.x, __O.y); c.dead = true;
-            return { lv: c.level, hp: c.maxHealth, base: SPECIES.ant.scout.health * CLONE_HEALTH_MULT, k: levelFactor(c.level) }; })()`);
-        same(r.lv, run('creatureLevel()'), 'level');
-        same(r.hp, Math.round(r.base * r.k), 'health');
-    });
-    check('…it gains XP from its kills and levels up', () => {
-        const r = run(`(function(){ actors = actors.filter(a => !(!!a && !!a.isRival)); const c = makeClone('ant', 'scout', __O.x, __O.y); c.update = () => {};
-            const p = __foe(__O.x + 0.4, __O.y, { exact: true }); p.update = () => {}; p.lastAttacker = c;
-            const x0 = c.xp; p.health = 0; p.dead = true; render();
-            const l0 = c.level, hp0 = c.maxHealth;
-            gainXp(c, xpForLevel(c.level + 3) - c.xp);
-            return { gained: c.xp - x0 > 0, l0, l1: c.level, hp0, hp1: c.maxHealth }; })()`);
-        ok(r.gained && r.l1 === r.l0 + 3 && r.hp1 > r.hp0, JSON.stringify(r));
-    });
-    check('a clone that dies now COMES BACK (it never did: it had no HP stat to read) — at its level', () => {
-        const r = run(`(function(){ actors = actors.filter(a => !a.isClone); respawnQueue.length = 0; const c = makeClone('ant', 'scout', __O.x, __O.y);
-            gainXp(c, xpForLevel(c.level + 2) - c.xp); const lv = c.level; c.health = 0; c.dead = true;
-            for (let i = 0; i < 3; i++) render();
-            const e = respawnQueue.find(q => q.isClone); if (!e) return null; e.timer = 1;
-            for (let i = 0; i < 3; i++) render();
-            const back = actors.find(a => a.isClone && !a.dead); return back ? { lv, lv2: back.level } : 'none'; })()`);
-        ok(r && r !== 'none', 'the clone was not queued or did not come back: ' + JSON.stringify(r));
-        same(r.lv2, r.lv, 'level after respawning');
-    });
-
     console.log('\nTHE LABEL');
-    check('THE ASK: level and kind over the bar — "Lv 5 FIRE BRAWLER", "Lv n ANT SCOUT", "Lv n ANT CLONE"', () => {
-        const r = run(`(function(){ const f = ${FOL('aggressive', 2, 0)}; const p = __foe(__O.x, __O.y, { exact: true }); p.dead = true;
-            const c = makeClone('ant', 'scout', __O.x, __O.y); c.dead = true;
+    check('THE ASK: level and kind over the bar — "Lv 5 FIRE BRAWLER" for a follower, "Lv n <ITS FORM>" for a robot\'s form (an ant\'s and a clone\'s went with them, 2026-12-11)', () => {
+        const r = run(`(function(){ const f = ${FOL('aggressive', 2, 0)}; const p = __foe(__O.x, __O.y, { form: 'quillstone', level: 4, exact: true }); p.dead = true;
             const said = []; const keep = drawPlate; drawPlate = (t, col, x, y, chip) => { if (!chip) said.push(t); return true; };
-            drawUnitTag(f, 0, 0, ctx); drawUnitTag(p, 0, 0, ctx); drawUnitTag(c, 0, 0, ctx); drawPlate = keep;
-            return { said, p: p.level, el: p.element || null, c: c.level, role: f.role.toUpperCase() }; })()`);
+            try { drawUnitTag(f, 0, 0, ctx); drawUnitTag(p, 0, 0, ctx); } finally { drawPlate = keep; }
+            return { said, p: p.level, name: EVOLUTIONS.quillstone.name, role: f.role.toUpperCase() }; })()`);
         same(r.said[0], 'Lv 5 FIRE ' + r.role, 'follower');
-        // A creature names its element when it has one (the arena's are made without one: js/clone.js spawnCreature).
-        same(r.said[1], 'Lv ' + r.p + ' ' + (r.el ? r.el.toUpperCase() + ' ' : '') + 'ANT SCOUT', 'creature');
-        same(r.said[2], 'Lv ' + r.c + ' ANT CLONE', 'clone');
+        same(r.said[1], 'Lv 4 ' + r.name, 'a robot\'s form');
     });
-    check('it is drawn over every unit\'s health bar', () => {
+    check('it is drawn over every unit\'s health bar: a follower\'s and a robot\'s form\'s', () => {
         const src = fs.readFileSync(path.join(ROOT, 'js/draw.js'), 'utf8');
-        ok((src.match(/drawUnitTag\(actor, px, py - /g) || []).length >= 2, 'not called from both health bars');
+        ok(/drawHealthBar\(px-14, py-76[^\n]*\n[^\n]*\n[^\n]*\n\s*if \(!_bare && !_bvHud && typeof drawUnitTag === "function"\) drawUnitTag\(actor, px, py - /.test(src), 'not called with the health bar (js/draw.js _drawVirus)');
+        const r = run(`(function(){ actors = actors.filter(a => !(!!a && !!a.isRival)); canvas.width = 1280; canvas.height = 860; const f = ${FOL('', 3, 1)}; f.x = player.x + 1; f.y = player.y + 1;
+            const foe = __foe(player.x - 1, player.y - 1, { exact: true }); foe.update = () => {};
+            // (an enemy that near starts the battle view, which hides every tag on purpose: its health on the roster, js/battleview.js battleHidesUnitHud; held off for this one frame)
+            const tags = [], bars = []; const wt = drawUnitTag, wb = drawHealthBar, wh = battleHidesUnitHud;
+            drawUnitTag = function (u) { tags.push(u); return wt.apply(this, arguments); }; drawHealthBar = function () { bars.push(1); return wb.apply(this, arguments); }; battleHidesUnitHud = () => false;
+            try { render(); } finally { drawUnitTag = wt; drawHealthBar = wb; battleHidesUnitHud = wh; }
+            const o = { mine: tags.includes(f), foe: tags.includes(foe), bars: bars.length }; f.dead = true; foe.dead = true; return o; })()`);
+        same(r.mine, true, 'a follower has its tag'); same(r.foe, true, 'a robot\'s form has its tag'); ok(r.bars >= 2, 'health bars drawn: ' + r.bars);
     });
 
     console.log('\nKEEPING IT (the facility\'s save, js/facilitysave.js)');
@@ -276,20 +245,15 @@ async function boot(store) {
         const store = {};
         const a = await boot(store);
         a(`(function(){ spawnFollowerAtCrystal('fire'); const f = followers[followers.length - 1]; gainXp(f, xpForLevel(14) - f.xp + 50);
-            const c = makeClone('beetle', 'scout', __O.x, __O.y); gainXp(c, xpForLevel(c.level + 4) - c.xp);
-            globalThis.__want = { uid: f.uid, f: [f.level, f.xp], c: [c.level, c.xp] }; facilitySaveWrite(); })()`);
+            globalThis.__want = { uid: f.uid, f: [f.level, f.xp] }; facilitySaveWrite(); })()`);
         const want = a('__want');
         const b = await boot(store);
         check('levels and XP survive a refresh — followers', () => {
             const got = b(`(function(){ const f = followers.find(x => x.uid === ${want.uid}); return f ? [f.level, f.xp] : null; })()`);
             same(JSON.stringify(got), JSON.stringify(want.f), 'follower');
         });
-        check('levels and XP survive a refresh — clones', () => {
-            const got = b(`(function(){ const c = actors.find(a => a.isClone && !a.dead); return c ? [c.level, c.xp] : null; })()`);
-            same(JSON.stringify(got), JSON.stringify(want.c), 'clone');
-        });
     }
 
     console.log(failures ? `\n${failures} FAILING` : '\nall passing');
-    process.exit(failures ? 1 : 0);
-})();
+    process.exit(failures || process.exitCode ? 1 : 0);
+})().catch(e => { console.log('\n  FAIL the suite threw — ' + (e && e.stack || e)); process.exit(1); });
