@@ -62,7 +62,7 @@ function partyFlyClick(ev) {
         _sfDD = null; partyFlyRender(true); if (typeof partyBarRender === "function") partyBarRender(true); return; }
     // EVOLVE NOW (_sfEvolveDraw): the lit picture opens CHOOSE ITS EVOLUTION (again, or ✕, shuts it); a form's card gives its energy card up and it evolves, the picture flashing in its new colour
     const eo = t.closest(".sf-evc-opt");
-    if (eo) { const el = eo.getAttribute("data-evo"); _sfDD = null; if (typeof energyEvolve === "function" && energyEvolve(f, el) && _sfEls && _sfEls.pic && _sfEls.pic.classList) { const pic = _sfEls.pic; if (pic.style && typeof pic.style.setProperty === "function") pic.style.setProperty("--pc", energyColor(el)); pic.classList.remove("pulse"); void pic.offsetWidth; pic.classList.add("pulse"); }
+    if (eo) { const el = eo.getAttribute("data-evo"), gift = eo.getAttribute("data-gift") === "1" && typeof circuitTutorialGiftEvolve === "function"; _sfDD = null; if ((gift ? circuitTutorialGiftEvolve(f, el) : typeof energyEvolve === "function" && energyEvolve(f, el)) && _sfEls && _sfEls.pic && _sfEls.pic.classList) { const pic = _sfEls.pic; if (pic.style && typeof pic.style.setProperty === "function") pic.style.setProperty("--pc", energyColor(el)); pic.classList.remove("pulse"); void pic.offsetWidth; pic.classList.add("pulse"); }
         partyFlyRender(true); if (typeof partyBarRender === "function") partyBarRender(true); return; }
     const ep = t.closest(".sf-pic.evo-now");
     if (ep) { _sfDD = _sfDD === "evo" ? null : "evo"; partyFlyRender(true); return; }
@@ -104,6 +104,15 @@ function partyFlyTapUnit(f) {
     if (typeof partySquadHas === "function" ? !partySquadHas(f) : !(typeof partyIsMember === "function" && partyIsMember(f))) return false;
     selectedUnits.clear(); selectedUnits.add(f); _sfLast = f; _sfAway = false; _sfDD = null; _sfMoveTo = null; if (typeof _sbPeek !== "undefined") _sbPeek = null;
     if (typeof partyBarRender === "function") partyBarRender(true); if (typeof mixToolRender === "function") mixToolRender(true); partyFlyRender(true); return true;
+}
+// ITS CARD WITH CHOOSE ITS EVOLUTION OPEN (the Circuit's tutorial, after its second match: js/circuittutorial.js circuitTutorialChoose). True when it is showing.
+function partyFlyEvolve(f) {
+    if (!f || f.dead || f.evolved || typeof selectedUnits === "undefined") return false;
+    if (typeof partySquadHas === "function" ? !partySquadHas(f) : !(typeof partyIsMember === "function" && partyIsMember(f))) return false;
+    selectedUnits.clear(); selectedUnits.add(f); _sfLast = f; _sfAway = false; _sfMoveTo = null; if (typeof _sbPeek !== "undefined") _sbPeek = null;
+    if (typeof partyBarRender === "function") partyBarRender(true); partyFlyRender(true);
+    if (!_sfEls || _sfEls.subject !== f || !_sfEvolveOpts(f, typeof energyHeldElements === "function" ? energyHeldElements() : []).length) return false;
+    _sfDD = "evo"; partyFlyRender(true); return _sfDD === "evo";
 }
 // a tap on the floor while MOVE TO waits: the member walks to that tile and holds it. True when the tap was taken.
 function partyFlyMoveTap(tile) {
@@ -234,7 +243,10 @@ function _sfEnergyDraw(E, f) {
 // for its class) the picture glows and says EVOLVE NOW; a tap on it opens CHOOSE ITS EVOLUTION over the middle and the right: one card for each form it can take, its picture, its name, its element and the card
 // it costs (YOU HOLD n). A tap on one gives that card up and it evolves (the picture flashes in its new colour); a second tap on the picture, or ✕, shuts it. Ready with no card to give: READY TO EVOLVE ·
 // NEEDS AN ENERGY CARD on the picture, dim. Under the numbers, where it stands; an evolved one's line, its attacks paid in energy from your hand in a battle.
-function _sfEvolveOpts(f, held) { return f.evolved ? [] : held.map(el => ({ el, d: typeof evolutionForElement === "function" ? evolutionForElement(f, el) : null })).filter(o => o.d && !energyEvolveWhyNot(f, o.el)); }
+function _sfEvolveOpts(f, held) {   // (and THE CRYSTAL'S CARDS in the Circuit's tutorial, after its second match: one of each element with a form for its class, only the one chosen given and spent, js/circuittutorial.js circuitTutorialGift)
+    if (f.evolved) return []; const gift = typeof circuitTutorialGift === "function" ? circuitTutorialGift(f) : [];
+    return gift.concat(held.filter(el => gift.indexOf(el) < 0)).map(el => ({ el, gift: gift.indexOf(el) >= 0, d: typeof evolutionForElement === "function" ? evolutionForElement(f, el) : null })).filter(o => o.d && !energyEvolveWhyNot(f, o.gift ? null : o.el));
+}
 function _sfEvoImgs(f, held) { return _sfEvolveOpts(f, held).map(o => typeof _evoImg === "function" && _evoImg(o.d) ? 1 : 0).join(""); }   // (a form's picture that has not arrived: drawn again when it has)
 function _sfPicEvolve(E, state) {   // the picture's EVOLVE NOW: "now" lit, "wait" dim (ready, no card), null nothing
     const pic = E.pic; if (!pic || !pic.classList) return;
@@ -258,7 +270,8 @@ function _sfEvolveDraw(E, f, held, mk, box, under, tw) {
             if (b.style && typeof b.style.setProperty === "function") b.style.setProperty("--c", energyColor(o.el));
             const cv = mk("canvas", "sf-evc-pic"); cv.width = 160; cv.height = 160; if (typeof _ccThumb === "function") _ccThumb(cv, { evolved: o.d.id, element: o.el, role: f.role });
             b.appendChild(cv); b.appendChild(mk("span", "sf-evc-nm", o.d.name));
-            b.appendChild(mk("span", "sf-evc-el", gl(o.el, "sf-evc-gl") + "1 " + energyLabel(o.el) + " CARD<small>YOU HOLD " + energyCount(o.el) + "</small>"));
+            if (o.gift) b.setAttribute("data-gift", "1");
+            b.appendChild(mk("span", "sf-evc-el", gl(o.el, "sf-evc-gl") + "1 " + energyLabel(o.el) + " CARD<small>" + (o.gift ? "THE CRYSTAL'S CARD" : "YOU HOLD " + energyCount(o.el)) + "</small>"));
             row.appendChild(b);
         }
         tray.appendChild(row); tw.appendChild(tray);

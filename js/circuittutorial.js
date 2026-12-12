@@ -3,31 +3,45 @@
 // ─────────────────────────────────────────────────────────
 // The owner, 2026-12-05: "let's try to work on the new tutorial, and it's going to take place, it's going to be the way we implement the new hexagon tile map. It'll be hosted there, and it will
 // bridge the gap between the two games, making it whole." Then, of the agent's options: "Old facility + Circuit" (the hexagon floor with this tutorial becomes the one game; the old map and its
-// tutorial retire once it is ready) and "Beat by beat" (the first beats behind ?hexfloor, shown, then the next). The play-by-play is the owner's (FACILITY-CIRCUIT.md §0). Built here:
+// tutorial retire once it is ready) and "Beat by beat" (the first beats behind ?hexfloor, shown, then the next). The play-by-play is the owner's (FACILITY-CIRCUIT.md §0). Then, 2026-12-06:
+// "the carriers are the ones that give you followers [...] they have only egg followers [...] during the first battle you only battle with egg creatures 1v1, and then the second battle it's 2v2,
+// but one of his eggs evolves mid-fight. and after the battle yours evolves too, but you get to choose what the evolution is"; answered: "Move it after battle 2", "Split across both", "Beat a
+// Carrier, get its egg", "It spends an energy card"; 2026-12-11: "Fire, then the next", "Your choice", "Match your follower"; 2026-12-12: "Let's build out the tutorial more the carriers reward
+// followers". Built here:
 //   BEAT 1 · THE OPENING   a new game on the hexagon floor (no follower saved) starts in the Crystal's great hall, the Crystal mid-speech: no dark screen, no arrival scene, no follower.
 //                          Moving is taught by a small hint on screen only, no talk about it: you walk to the lit ring in front of the Crystal.
 //   BEAT 2 · THE PICK      the Crystal shows three creatures, random each game, that hop out of it; one hops over and picks you; it is yours, at level 8 (the owner: so evolving's rule holds).
-//                          The Crystal gives you an energy card and you evolve it, quick: a tap on FEED IT, a flash, done. Its lines approved word for word (the owner: "Yes lines good").
-//                          Feeding it is not a must (the owner, 2026-12-07: "You don't need to do that. You can run to the shop and buy a pack and then involve [evolve] your follower that way, and that
-//                          text bubble should go away."): evolved any way, by a card from a pack included, the beat is passed, the Crystal's box with FEED IT goes and its card is never given.
-//                          WALKED AWAY FROM, IT CLOSES (the owner, 2026-12-11: "If you walk away from somebody for a quest, it should close and then in the quest line or the quest log it says
-//                          go talk to whoever and whenever you go back the quest for the dialog box comes back up"): further than CIRCUIT_TUTORIAL.talk tiles from the Crystal its box goes and the
-//                          quest box says GO TALK TO THE CRYSTAL; back within it, the box with FEED IT comes up again (Side Quest's talk has done the same since it was built: js/sidequest.js).
-//                          Then it sends you to the Fire Carrier (the first match, as the Circuit's challenge is built today: §4 R2, R3).
-// NOT BUILT YET (the next beats, §0): the scripted first match (two Quillstones, COUNTER lent, the finish by Instinct), the first pack with Blaze, the begging scene, formations at the board,
-// the Ultimate's pop-up. Nothing of the old facility story runs here: no blackout, no old tutorial, no class picker, no three starting followers, no cards screen on a fresh run.
-// THE AGENT'S, PROVISIONAL (for the owner): every line not marked approved; the three one of each class; the card's element (random among the elements found with a form for the follower's class);
-// the hall's spots; the hint's and the quest box's words. &tutorial=skip in the address is a builder's switch: the hexagon floor as it was before (three followers, the tutorial passed).
+//                          It stays in its first form (the Crystal's "Feed it this." here is SUPERSEDED, "Move it after battle 2"): the Crystal sends you to the Fire Carrier.
+//   BATTLE 1 · THE FIRE CARRIER (beat "carrier")   its match: eggs, 1 against 1, at your first follower's level (circuitTutorialLineup; js/circuit.js circuitLineup).
+//   ITS EGG (beat "egg1")  beaten, the Fire Carrier waits where it stands with one of its eggs: your choice of class (BRAWLER, MAGE, TECHNICIAN in its box), a fire egg at your first follower's
+//                          level; it hops over to you. That is follower 2.
+//   BATTLE 2 · THE NEXT CARRIER (beat "next")   the Ice Carrier (the agent's reading of "the next along": the Carrier nearest the Fire Carrier's area, the Experiment Lab's): eggs, 2 against 2;
+//                          from its round CIRCUIT_TUTORIAL.matches.next.evolveRound it evolves one of its eggs by an energy card (js/circuitcards.js _ccEvolve), and the Crystal says so.
+//   ITS EGG (beat "egg2")  its egg, your choice of class: follower 3.
+//   THE EVOLVE (beat "choose")   back at the Crystal: "Feed it this." with CHOOSE ITS EVOLUTION, which opens your first follower's roster card on CHOOSE ITS EVOLUTION (js/squadfly.js, build hi),
+//                          the Crystal's cards there, one of each element with a form for its class; the one chosen is given and spent; "Better. Now you look like a contestant." (beat "done").
+//   Feeding it is not a must (the owner, 2026-12-07): evolved any way before or at the beat, the beat is passed.
+//   WALKED AWAY FROM, IT CLOSES (the owner, 2026-12-11): a box that waits for you (a Carrier's eggs, the Crystal's CHOOSE ITS EVOLUTION) closes further than CIRCUIT_TUTORIAL.talk tiles from its
+//                          speaker; the quest box says GO TALK TO it; back within talk - talkBack the box comes up again (Side Quest's talk has done the same since it was built: js/sidequest.js).
+// NOT BUILT YET (§0): the scripted lessons inside the two matches (the Crystal naming the card each turn, COUNTER lent, the finish by Instinct, the pause that keeps you from losing): the matches
+// are the Circuit's challenge as built (§4 R2, R3, RI) with eggs; the first pack with Blaze, the begging scene (no begging to hook into), formations at the board, the Ultimate's pop-up.
+// THE AGENT'S, PROVISIONAL (for the owner): every line not marked approved (the drafts are listed in FACILITY-CIRCUIT.md §0); the three one of each class; each Carrier's egg the class of its own
+// form; the round its egg evolves on, and which; the hall's spots; the hint's and the quest box's words. &tutorial=skip in the address is a builder's switch: the hexagon floor as it was before
+// (three followers, the tutorial passed).
 const CIRCUIT_TUTORIAL = {
     level: 8,                       // the first follower's level (the owner, 2026-12-05)
     toward: [0.3, 1],               // which way from the Crystal the scene is laid out (on the floor): south of it, so that with the camera as it starts the Crystal stands up and to the right of you, clear of the talking box and the network panel
     start: 6.7, stage: 4.4, row: 2.8, apart: 1.3,   // tiles from the Crystal that way: where you start, the lit ring you walk to, the three's row (off its platform); a creature from the next
     clear: 0.8,                     // tiles a spot keeps from any piece of furniture
     reach: 1.2,                     // how near the ring counts as there (tiles)
-    talk: 7, talkBack: 0.6,         // tiles from the Crystal its box with FEED IT shows: further and it closes; back within talk - talkBack and it comes up again (the margin: no flicker on the edge). The agent's, PROVISIONAL
+    talk: 7, talkBack: 0.6,         // tiles from a speaker (the Crystal, a Carrier) its waiting box shows: further and it closes; back within talk - talkBack and it comes up again (the margin: no flicker on the edge). The agent's, PROVISIONAL
     popEvery: 18, hop: 22, peak: 24, hopLen: 1.7, near: 1.3, pickAfter: 75,   // frames between the three hopping out; a hop's frames, height (px) and longest reach (tiles); how near it lands by you; frames they stand before one picks
     ringEvery: 26, ringR: 1.5,      // frames between the lit ring's ripples, and how far each spreads (tiles)
     col: "#19e6c1",
+    // THE CARRIERS' MATCHES (the owner, 2026-12-06 and 11; FACILITY-CIRCUIT.md §0): the beat it is fought in, the robot, its eggs (so many: "1v1", "2v2"), the beat its egg is given in; the round
+    // the second one evolves an egg on is the agent's, PROVISIONAL. The robots and their areas: js/circuit.js CIRCUIT.robots.
+    matches: { carrier: { robot: "carrier_fire", vs: 1, egg: "egg1", room: "THE SERVER ROOM" }, next: { robot: "carrier_ice", vs: 2, egg: "egg2", room: "THE EXPERIMENT LAB", evolveRound: 2 } },
+    classes: ["brawler", "sniper", "camper"],   // an egg's class, your choice (the owner: "Your choice")
     lines: {
         // THE AGENT'S DRAFTS, for the owner's approval (the Crystal: a grand showman, warm, a fan of you; FACILITY-CIRCUIT.md §0)
         open: ["...and THAT is why nobody sits in the front row! Oh? A new face!",
@@ -36,25 +50,35 @@ const CIRCUIT_TUTORIAL = {
         you: "?",
         three: "Three of my creations, fresh out of the Crystal. Hold still. You don't choose them. They choose you.",
         go: "Your first match is waiting in the Server Room: the Fire Carrier. Walk up and challenge it. Give my crowd a show!",
-        // APPROVED word for word (the owner, 2026-12-05: "Yes lines good"; FACILITY-CIRCUIT.md §0, "Evolving in the tutorial")
-        picked: "It picked you. Good instinct. But nobody walks onto my stage in their first form.",
+        // THE AGENT'S DRAFTS, 2026-12-12 (the Carriers' eggs; listed for the owner line by line in FACILITY-CIRCUIT.md §0)
+        picked: "It picked you. Good instinct.",   // (the approved line's first two sentences; its third, "But nobody walks onto my stage in their first form.", no longer fits here: the evolve moved after battle 2)
+        next: "Two followers! The Ice Carrier is waiting in the Experiment Lab. Two against two this time.",
+        evolving: "Watch that egg! One energy card, and it evolves. Your turn comes after this match.",
+        back: "Three followers! Now come back to my hall. Your first one has waited long enough.",
+        ready: "Two Carriers down. And nobody goes far in my Circuit in their first form.",
+        gift: { carrier_fire: "A deal's a deal. One of my eggs is yours. Pick its class.",
+                carrier_ice: "You cracked my eggs. Fair is fair: choose one, any class." },
+        // APPROVED word for word (the owner, 2026-12-05: "Yes lines good"); their moment moved after battle 2 (the owner, 2026-12-06: "Move it after battle 2")
         feed: "Feed it this.",
         better: "Better. Now you look like a contestant.",
     },
-    hints: { walk: "TAP THE FLOOR TO WALK", carrier: "CHALLENGE THE FIRE CARRIER IN THE SERVER ROOM" },
+    hints: { walk: "TAP THE FLOOR TO WALK", carrier: "CHALLENGE THE FIRE CARRIER IN THE SERVER ROOM", next: "CHALLENGE THE ICE CARRIER IN THE EXPERIMENT LAB", back: "GO BACK TO THE CRYSTAL" },
     types: ["brawler", "sniper", "camper"],   // the three: one of each class, in a random order
-    beats: ["open", "three", "evolve", "carrier", "won"],   // in order, saved by name (a later build adds its beats after "won")
+    // in order, saved by name. "evolve" (FEED IT before the first match) is SUPERSEDED: a game saved at it comes back on the way to the Fire Carrier. "won" was the end of the part built until
+    // 2026-12-12: a game saved there stays passed (untouched). The Carriers' beats come after it; "done" is their end.
+    beats: ["open", "three", "evolve", "carrier", "won", "egg1", "next", "egg2", "choose", "done"],
     rnd: null,                      // the dice (Math.random unless a test sets them)
 };
-const _ct = { beat: null, t: 0, spots: null, arrived: false, made: 0, three: [], picker: null, land: null, order: null, leaving: [], picked: null, uid: null, el: null, dropped: false, away: false, ringAt: -1e9, hintEl: null, hintNow: "" };
+const _ct = { beat: null, t: 0, spots: null, arrived: false, made: 0, three: [], picker: null, land: null, order: null, leaving: [], picked: null, uid: null, away: false, ringAt: -1e9, hintEl: null, hintNow: "", hops: [], robotEvolved: null };
 function _ctF() { return typeof frame !== "undefined" ? frame : 0; }
 function _ctRnd() { return (CIRCUIT_TUTORIAL.rnd || Math.random)(); }
 function _ctSkip() { return /[?&]tutorial=skip\b/.test((typeof window !== "undefined" && window.location && window.location.search) || ""); }
-function circuitTutorialOn() { return !!_ct.beat && _ct.beat !== "won"; }
+function circuitTutorialOn() { return !!_ct.beat && _ct.beat !== "won" && _ct.beat !== "done"; }
 function circuitTutorialBeat() { return _ct.beat; }
 function circuitTutorialPicked() { return _ct.picked; }
 function circuitTutorialSpots() { return _ct.spots; }
 function circuitTutorialHint() { return _ct.hintNow; }
+function circuitTutorialRobotEvolve() { return _ct.robotEvolved; }   // (the Carrier's egg evolved mid-fight: { robot, form, round }, or null)
 
 // WHETHER A GAME BEGINS WITH IT (js/facilityplay.js facilityPlayStart, before anyone is made): on the hexagon floor, a new game (no follower saved) or one saved during it. A game saved without it
 // (the old facility's, or one begun with &tutorial=skip) has it passed: it starts as the hexagon floor always has.
@@ -64,7 +88,8 @@ function circuitTutorialWanted(saved) {
     if (!n) return true;
     return !!(saved.ctut && CIRCUIT_TUTORIAL.beats.indexOf(saved.ctut.beat) >= 0);
 }
-// THE START (js/facilityplay.js, after the hexagon floor and its robots are placed): the beat it was saved at, else the opening
+// THE START (js/facilityplay.js, after the hexagon floor and its robots are placed): the beat it was saved at, else the opening. A game saved at the old evolve (SUPERSEDED) comes back on the way to
+// the Fire Carrier; a game saved after the opening is left where the hexagon floor puts you.
 function circuitTutorialStart(F, saved) {
     _ctReset();
     if (typeof crystal === "undefined" || !crystal || typeof player === "undefined" || !player) return false;
@@ -72,24 +97,19 @@ function circuitTutorialStart(F, saved) {
     const d = saved && saved.ctut && typeof saved.ctut === "object" ? saved.ctut : null, mine = followers.filter(f => f && !f.dead);
     let beat = d && CIRCUIT_TUTORIAL.beats.indexOf(d.beat) >= 0 ? d.beat : "open";
     if (!mine.length) beat = "open";   // (no one has picked you yet: from the start)
-    else if (beat === "open" || beat === "three") beat = "evolve";
-    if (beat === "evolve") {
-        _ct.picked = (d && d.uid && mine.find(f => f.uid === d.uid)) || mine.find(f => !f.evolved) || null;
-        if (_ct.picked && _ct.picked.evolved) _ct.picked = null;   // (saved after it evolved another way, before the beat moved on: passed)
-        if (!_ct.picked) beat = "carrier";
-        else { _ct.uid = _ct.picked.uid || null; _ct.el = d && _ctElOk(_ct.picked, d.el) ? d.el : _ctElFor(_ct.picked); if (!_ct.el) beat = "carrier"; }
+    else if (beat === "open" || beat === "three" || beat === "evolve") beat = "carrier";
+    if (beat !== "open" && beat !== "won" && beat !== "done") {   // who picked you (its uid, saved), else your first follower
+        _ct.picked = (d && d.uid && mine.find(f => f.uid === d.uid)) || mine[0] || null; _ct.uid = (_ct.picked && _ct.picked.uid) || null;
+        if (beat === "choose" && (!_ct.picked || _ct.picked.evolved)) beat = "done";   // (saved the moment it evolved: past it)
     }
-    if (beat === "open" || beat === "evolve") {   // you, in the Crystal's hall (a game saved later is left where the hexagon floor puts you)
-        const at = beat === "open" ? _ct.spots.start : _ct.spots.stage;
-        player.x = player.targetX = player.visualX = at[0]; player.y = player.targetY = player.visualY = at[1]; player.fpPath = null;
-        if (_ct.picked) { const p = _ct.spots.row[1]; _ct.picked.x = p[0]; _ct.picked.y = p[1]; _ct.picked._fpPath = null; }
-    }
+    if (beat === "open") { const at = _ct.spots.start; player.x = player.targetX = player.visualX = at[0]; player.y = player.targetY = player.visualY = at[1]; player.fpPath = null; }   // you, in the Crystal's hall
     _ctGo(beat, !!d);
     return true;
 }
 function _ctReset() {
     for (const a of _ct.three.concat(_ct.leaving)) if (a && a._ctShow) _ctRemove(a);
-    Object.assign(_ct, { beat: null, t: 0, spots: null, arrived: false, made: 0, three: [], picker: null, land: null, order: null, leaving: [], picked: null, uid: null, el: null, dropped: false, away: false, ringAt: -1e9 });
+    for (const a of _ct.hops) if (a) { delete a._ctHop; a._flight = null; }
+    Object.assign(_ct, { beat: null, t: 0, spots: null, arrived: false, made: 0, three: [], picker: null, land: null, order: null, leaving: [], picked: null, uid: null, away: false, ringAt: -1e9, hops: [], robotEvolved: null });
     _ctHint("");
 }
 // THE HALL'S SPOTS: on a line from the Crystal (CIRCUIT_TUTORIAL.toward), each on the nearest hex's middle you can stand on, clear of the furniture
@@ -116,26 +136,69 @@ function _ctClear(x, y) {
 // ── THE BEATS ──
 function _ctGo(beat, loaded) {
     const C = CIRCUIT_TUTORIAL, L = C.lines; _ct.beat = beat; _ct.t = _ctF();
-    if (beat !== "evolve" && typeof dialogueDismiss === "function") dialogueDismiss("ctut:feed");   // (past the evolve, however it was passed: the Crystal's box with FEED IT goes)
+    if (beat !== "choose" && typeof dialogueDismiss === "function") dialogueDismiss("ctut:feed");   // (past the evolve, however it was passed: the Crystal's box with CHOOSE ITS EVOLUTION goes)
+    if (beat !== "egg1" && beat !== "egg2" && typeof dialogueDismiss === "function") dialogueDismiss("ctut:gift");   // (an egg chosen: the Carrier's box goes)
     if (beat === "open") {
         _ctSay(L.open[0]); if (typeof dialogueSay === "function") dialogueSay("player", L.you, { key: "ctut:you", group: "ctut" });
         for (let i = 1; i < L.open.length; i++) _ctSay(L.open[i]);
         _ctHint(C.hints.walk);
     } else if (beat === "three") { _ctHint(""); _ctSay(L.three); }
-    else if (beat === "evolve") { _ctHint(""); _ct.dropped = false; if (!loaded) _ctSay(L.picked); _ct.away = _ctAway(false); if (!_ct.away) _ctFeedLine(); }
-    else if (beat === "carrier") { _ctHint(C.hints.carrier); if (!loaded) { _ctSay(L.better); _ctSay(L.go); } }
+    else if (beat === "carrier") { _ctHint(C.hints.carrier); if (!loaded) _ctSay(L.go); }
+    else if (beat === "egg1" || beat === "egg2") { _ctHint(""); const r = _ctGiver(); _ct.away = r ? _ctAwayFrom(r, false) : true; if (!_ct.away) _ctGiftLine(); }
+    else if (beat === "next") { _ctHint(C.hints.next); if (!loaded) _ctSay(L.next); }
+    else if (beat === "choose") { if (!loaded) { _ctSay(L.back); _ctSay(L.ready); } _ct.away = _ctAway(false); _ctHint(_ct.away ? C.hints.back : ""); if (!_ct.away) _ctFeedLine(); }
     else _ctHint("");
     if (!loaded && typeof facilitySaveWrite === "function" && beat !== "open" && beat !== "three") facilitySaveWrite();
 }
 function _ctSay(text) { if (typeof dialogueSay === "function") dialogueSay("crystal", text, { key: "ctut:" + text.slice(0, 24), group: "ctut" }); }
 function _ctTalking() { return typeof dialogueLines === "function" && dialogueLines().some(l => l.group === "ctut"); }
-// are you away from the Crystal (its box with FEED IT closed)? `was`: whether you were (the margin)
-function _ctAway(was) { if (typeof player === "undefined" || !player || typeof crystal === "undefined" || !crystal) return false; const C = CIRCUIT_TUTORIAL, d = Math.hypot(player.x - crystal.x, player.y - crystal.y); return d > (was ? C.talk - C.talkBack : C.talk); }
-// "Feed it this." with its button: the card is the Crystal's gift; a tap gives it up and the follower evolves
+// are you away from a speaker (its waiting box closed)? `was`: whether you were (the margin)
+function _ctAwayFrom(q, was) { if (typeof player === "undefined" || !player || !q) return false; const C = CIRCUIT_TUTORIAL, d = Math.hypot(player.x - q.x, player.y - q.y); return d > (was ? C.talk - C.talkBack : C.talk); }
+function _ctAway(was) { return typeof crystal !== "undefined" && !!crystal && _ctAwayFrom(crystal, was); }
+// "Feed it this." (approved; moved after battle 2) with its button: CHOOSE ITS EVOLUTION, the Crystal's cards on your first follower's roster card
 function _ctFeedLine() {
-    if (typeof dialogueSay !== "function" || !_ct.el) return;
-    const lab = typeof energyLabel === "function" ? energyLabel(_ct.el) : String(_ct.el).toUpperCase(), col = typeof energyColor === "function" ? energyColor(_ct.el) : CIRCUIT_TUTORIAL.col;
-    dialogueSay("crystal", CIRCUIT_TUTORIAL.lines.feed, { key: "ctut:feed", group: "ctut:feed", hold: true, choices: [{ label: "FEED IT", sub: "◆ " + lab + " ENERGY CARD", col, fn: () => circuitTutorialFeed() }] });
+    if (typeof dialogueSay !== "function" || !_ct.picked) return;
+    dialogueSay("crystal", CIRCUIT_TUTORIAL.lines.feed, { key: "ctut:feed", group: "ctut:feed", hold: true, choices: [{ label: "CHOOSE ITS EVOLUTION", sub: "◆ THE CRYSTAL'S ENERGY CARD · ITS FORM YOUR CHOICE", col: CIRCUIT_TUTORIAL.col, fn: () => circuitTutorialChoose() }] });
+}
+// THE CARRIERS: the match a beat is fought in, the match whose egg a beat gives, the robot
+function _ctMatch(beat) { const M = CIRCUIT_TUTORIAL.matches; return beat === "carrier" ? M.carrier : beat === "next" ? M.next : null; }
+function _ctEggMatch(beat) { const M = CIRCUIT_TUTORIAL.matches; return beat === "egg1" ? M.carrier : beat === "egg2" ? M.next : null; }
+function _ctRobot(id) { return typeof circuitRobots === "function" ? circuitRobots().find(q => q.id === id) || null : null; }
+function _ctGiver() { const M = _ctEggMatch(_ct.beat); return M ? _ctRobot(M.robot) : null; }
+function _ctLevel() { const f = _ct.picked && !_ct.picked.dead ? _ct.picked : followers.find(q => q && !q.dead); return Math.max(1, (f && f.level) || CIRCUIT_TUTORIAL.level); }   // ("Match your follower")
+// what a Carrier sends out in its match (js/circuit.js circuitLineup asks): its own forms' eggs, so many, at your first follower's level; the second evolves one mid-fight. Null: its own forms
+function circuitTutorialLineup(r) {
+    const M = _ctMatch(_ct.beat); if (!M || !r || r.id !== M.robot || !r.def || !r.def.forms.length) return null;
+    const forms = []; for (let i = 0; i < M.vs; i++) forms.push(r.def.forms[Math.min(i, r.def.forms.length - 1)]);   // (each egg its own form's: the agent's, PROVISIONAL)
+    return { forms, eggs: true, level: _ctLevel(), evolve: M.evolveRound ? { round: M.evolveRound } : null };
+}
+// a Carrier beaten (js/circuit.js): in its match, on to its egg
+function circuitTutorialRobotLost(r, U) { const M = _ctMatch(_ct.beat); if (M && r && r.id === M.robot && U && U.tut) { _ctGo(M.egg); return true; } return false; }
+// its egg evolved mid-fight (js/circuitcards.js _ccEvolve): the Crystal says so
+function circuitTutorialRobotEvolved(R, a) { if (_ct.beat !== "next" || !a) return; _ct.robotEvolved = { robot: R.id, form: a.evolved, round: typeof _cb !== "undefined" ? _cb.round : 0 }; if (typeof dialogueSay === "function") dialogueSay("crystal", CIRCUIT_TUTORIAL.lines.evolving, { key: "ctut:evolving", group: "ctut", now: true }); }
+// a Carrier whose egg waits for you stays where it is (js/circuit.js: no stroll, no walk home)
+function circuitTutorialHoldsRobot(r) { const M = _ctEggMatch(_ct.beat); return !!M && !!r && r.id === M.robot; }
+// the Carrier's box: its line and the three classes (the owner: "Your choice"), each a fire (or ice) egg at your first follower's level
+function _ctGiftLine() {
+    const r = _ctGiver(); if (!r || typeof dialogueSay !== "function" || typeof circuitSpeaker !== "function") return;
+    const el = r.def.style, lab = typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase(), lv = _ctLevel(), col = typeof circuitColour === "function" ? circuitColour(el) : CIRCUIT_TUTORIAL.col;
+    dialogueSay(circuitSpeaker(r), CIRCUIT_TUTORIAL.lines.gift[r.id] || "", { key: "ctut:gift:" + r.id, group: "ctut:gift", hold: true,
+        choices: CIRCUIT_TUTORIAL.classes.map(role => ({ label: roleLabel(role), sub: "◆ " + lab + " EGG · LV " + lv, col, fn: () => circuitTutorialEgg(role) })) });
+}
+// THE EGG CHOSEN: a follower of the Carrier's element and your choice of class, made as any egg of an element is (js/helpers.js spawnFollowerAtCrystal: with EVOLVING BY SACRIFICE its element's
+// energy card comes with it into your stock, and it takes that element when it evolves), at your first follower's level; it hops from the Carrier to you. The follower, or null
+function circuitTutorialEgg(role) {
+    const C = CIRCUIT_TUTORIAL, M = _ctEggMatch(_ct.beat), r = M && _ctRobot(M.robot); if (!r || C.classes.indexOf(role) < 0 || typeof spawnFollowerAtCrystal !== "function") return null;
+    const el = r.def.style, lv = _ctLevel(), a = spawnFollowerAtCrystal(el, role); if (!a) return null;
+    a.level = lv; if (typeof xpForLevel === "function") a.xp = xpForLevel(lv); if (typeof _applyFollowerLevel === "function") _applyFollowerLevel(a, true); a.health = a.maxHealth;
+    a.x = a.targetX = r.x; a.y = a.targetY = r.y; a._fpPath = null; a.stance = "follow"; a._ctHop = true; _ct.hops.push(a);
+    const dx = player.x - r.x, dy = player.y - r.y, d = Math.hypot(dx, dy), land = d > 1e-6 ? _ctStand(player.x - dx / d * C.near, player.y - dy / d * C.near) : [r.x, r.y];
+    _ctFly(a, land[0], land[1], C.hop + 10, C.peak * 1.4);
+    const col = typeof circuitColour === "function" ? circuitColour(el) : C.col;
+    if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: r.x, y: r.y, text: "◆ " + (typeof energyLabel === "function" ? energyLabel(el) : el) + " " + roleLabel(role) + " EGG · LV " + lv, color: col, size: 14, life: 120, vy: -0.03 });
+    _ctRing(r.x, r.y, col, 0.9);
+    _ctGo(_ct.beat === "egg1" ? "next" : (_ct.picked && !_ct.picked.dead && !_ct.picked.evolved ? "choose" : "done"));
+    return a;
 }
 
 // EACH FRAME (js/facilitytutorial.js facilityTutorialTick)
@@ -144,6 +207,7 @@ function circuitTutorialTick() {
     const C = CIRCUIT_TUTORIAL, f0 = _ctF(), S = _ct.spots;
     for (const a of _ct.three) if (a && a._flight) _ctStep(a);
     for (const a of _ct.leaving.slice()) { if (a._flight) _ctStep(a); if (!a._flight) { _ctPuff(a.x, a.y, C.col); _ctRemove(a); _ct.leaving.splice(_ct.leaving.indexOf(a), 1); } }   // (back into the Crystal: gone)
+    for (const a of _ct.hops.slice()) { if (a._flight) _ctStep(a); if (!a._flight || a.dead) { delete a._ctHop; _ct.hops.splice(_ct.hops.indexOf(a), 1); _ctFace(a, player.x, player.y); _ctPuff(a.x, a.y, C.col); } }   // (an egg landed by you: one of yours)
     const battle = typeof cardBattleActive === "function" && cardBattleActive();
     if (_ct.hintEl) { const want = battle ? "" : _ct.hintNow; if (_ct.hintEl.textContent !== want || (want ? _ct.hintEl.style.display !== "block" : _ct.hintEl.style.display !== "none")) { _ct.hintEl.textContent = want; _ct.hintEl.style.display = want ? "block" : "none"; } }
     if (_ct.beat === "open") {
@@ -163,19 +227,14 @@ function circuitTutorialTick() {
             if (ld > 0.05) { const step = Math.min(C.hopLen, ld); _ctFly(p, p.x + lx / ld * step, p.y + ly / ld * step, C.hop, C.peak); }   // a hop towards you
             else _ctPicked(p);
         }
-    } else if (_ct.beat === "evolve") {
+    } else if (_ct.beat === "egg1" || _ct.beat === "egg2") {   // the Carrier's eggs: its box closes when you walk away from it and comes back when you return (it stays where it is: circuitTutorialHoldsRobot)
+        const r = _ctGiver(); if (!r || battle) return;
+        const away = _ctAwayFrom(r, _ct.away);
+        if (away !== _ct.away) { _ct.away = away; if (away) { if (typeof dialogueDismiss === "function") dialogueDismiss("ctut:gift"); } else _ctGiftLine(); }
+    } else if (_ct.beat === "choose") {   // back at the Crystal: CHOOSE ITS EVOLUTION
         const away = _ctAway(_ct.away);
-        if (away !== _ct.away) { _ct.away = away; if (away) { if (typeof dialogueDismiss === "function") dialogueDismiss("ctut:feed"); } else _ctFeedLine(); }   // (walked away: its box closes; back: it comes up again)
-        const cur = typeof dialogueCurrent === "function" ? dialogueCurrent() : null;
-        if (!_ct.dropped && cur && cur.key === "ctut:feed" && _ct.picked) {   // (an energy card drops)
-            _ct.dropped = true; const col = typeof energyColor === "function" ? energyColor(_ct.el) : C.col;
-            if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: _ct.picked.x, y: _ct.picked.y, text: "◆ " + (typeof energyLabel === "function" ? energyLabel(_ct.el) : _ct.el) + " ENERGY CARD", color: col, size: 14, life: 110, vy: -0.025 });
-            _ctRing(_ct.picked.x, _ct.picked.y, col, 0.8);
-        }
-        if (!_ct.picked || _ct.picked.dead || _ct.picked.evolved) _ctGo("carrier");   // (evolved without FEED IT, by a card of your own from a pack: passed all the same)
-    } else if (_ct.beat === "carrier") {
-        const r = typeof circuitRobots === "function" ? circuitRobots().find(q => q.id === "carrier_fire") : null;
-        if (r && r.beaten) _ctGo("won");   // the first match won: the beats after it are not built yet
+        if (away !== _ct.away) { _ct.away = away; _ctHint(away ? C.hints.back : ""); if (away) { if (typeof dialogueDismiss === "function") dialogueDismiss("ctut:feed"); } else _ctFeedLine(); }
+        if (!_ct.picked || _ct.picked.dead || _ct.picked.evolved) { const ev = !!(_ct.picked && _ct.picked.evolved); if (ev) { const col = typeof energyColor === "function" ? energyColor(_ct.picked.element) : C.col; _ctRing(_ct.picked.x, _ct.picked.y, col, 1.2); _ctPuff(_ct.picked.x, _ct.picked.y, col); _ctSay(C.lines.better); } _ctGo("done"); }   // (evolved: by the Crystal's card or one of your own, "the form your choice")
     }
 }
 // a creature hops out of the Crystal to its place in the row
@@ -188,7 +247,7 @@ function _ctPop(i) {
     return a;
 }
 function _ctShuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.min(i, Math.floor(_ctRnd() * (i + 1))); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
-// IT PICKED YOU: it is yours at level 8; the other two hop back into the Crystal
+// IT PICKED YOU: it is yours at level 8, in its first form (it evolves after the second Carrier's match); the other two hop back into the Crystal
 function _ctPicked(p) {
     const C = CIRCUIT_TUTORIAL;
     if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: p.x, y: p.y, text: "!", color: "#ffe733", size: 22, life: 70, vy: -0.03 });
@@ -197,22 +256,33 @@ function _ctPicked(p) {
     _ctIn(p); _ctFace(p, player.x, player.y);
     p.level = Math.max(p.level || 1, C.level); if (typeof xpForLevel === "function") p.xp = xpForLevel(p.level);
     if (typeof _applyFollowerLevel === "function") _applyFollowerLevel(p, true); p.health = p.maxHealth;
-    _ct.picked = p; _ct.uid = typeof followerUid === "function" ? followerUid(p) : p.uid || null; _ct.el = _ctElFor(p);
-    _ctGo(_ct.el ? "evolve" : "carrier");
+    _ct.picked = p; _ct.uid = typeof followerUid === "function" ? followerUid(p) : p.uid || null;
+    _ctSay(C.lines.picked);
+    _ctGo("carrier");
 }
-// THE CRYSTAL'S CARD: an element found with a form for its class (the agent's, provisional: at random)
+// THE CRYSTAL'S CARDS after the second match: one of each element found with a form for your first follower's class (an energy card it gives; only the one you choose is given, and spent at once)
 function _ctElOk(f, el) { return !!el && (typeof energyElementOk !== "function" || energyElementOk(el)) && typeof evolutionForElement === "function" && !!evolutionForElement(f, el); }
-function _ctElFor(f) { const pool = (typeof elementsFound === "function" ? elementsFound() : []).filter(el => _ctElOk(f, el)); return pool.length ? pool[Math.min(pool.length - 1, Math.floor(_ctRnd() * pool.length))] : null; }
-// FEED IT (the button in the Crystal's box): the card given and given up, and it evolves (EVOLVING BY SACRIFICE, js/energy.js energyEvolve; the game without it: its form at once)
-function circuitTutorialFeed() {
-    const f = _ct.picked, el = _ct.el; if (_ct.beat !== "evolve" || !f || f.dead || !el) return false;
+function circuitTutorialGift(f) {   // (js/squadfly.js _sfEvolveOpts: CHOOSE ITS EVOLUTION shows these as THE CRYSTAL'S CARD)
+    if (_ct.beat !== "choose" || !f || f !== _ct.picked || f.evolved || f.dead || _ct.away) return [];
+    return (typeof elementsFound === "function" ? elementsFound() : []).filter(el => _ctElOk(f, el));
+}
+// one of them chosen: given and given up, and it evolves (EVOLVING BY SACRIFICE, js/energy.js energyEvolve; the game without it: its form at once). True when it did
+function circuitTutorialGiftEvolve(f, el) {
+    if (circuitTutorialGift(f).indexOf(el) < 0) return false;
     let done = false;
     if (typeof energySacrificeOn === "function" && energySacrificeOn()) { if (typeof energyAdd === "function") energyAdd(el, 1); done = typeof energyEvolve === "function" && energyEvolve(f, el); if (!done && typeof energyAdd === "function") energyAdd(el, -1); }
-    else { const d = typeof evolutionForElement === "function" ? evolutionForElement(f, el) : null; if (d && typeof evoApply === "function") { if (typeof energySetElement === "function") energySetElement(f, el); evoApply(f, d); done = true; } }
-    if (!done) { const why = typeof energyEvolveWhyNot === "function" ? energyEvolveWhyNot(f, el) : null; if (why && typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: f.x, y: f.y, text: why, color: "#ff8a6a", size: 12, life: 80, vy: -0.03 }); return false; }
-    const col = typeof energyColor === "function" ? energyColor(el) : CIRCUIT_TUTORIAL.col;
-    _ctRing(f.x, f.y, col, 1.2); _ctPuff(f.x, f.y, col);   // a quick flash
-    _ctGo("carrier");   // (the box with FEED IT goes there)
+    else { const d = evolutionForElement(f, el); if (d && typeof evoApply === "function") { if (typeof energySetElement === "function") energySetElement(f, el); evoApply(f, d); done = true; } }
+    if (!done) { const why = typeof energyEvolveWhyNot === "function" ? energyEvolveWhyNot(f, el) : null; if (why && typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: f.x, y: f.y, text: why, color: "#ff8a6a", size: 12, life: 80, vy: -0.03 }); }
+    return done;
+}
+// CHOOSE ITS EVOLUTION (the button in the Crystal's box): your first follower's roster card on CHOOSE ITS EVOLUTION (js/squadfly.js partyFlyEvolve); where it cannot show (the game without
+// EVOLVING BY SACRIFICE, or the follower out of your squad), the forms as the box's own buttons. True when a choice is showing
+function circuitTutorialChoose() {
+    const f = _ct.picked; if (_ct.beat !== "choose" || !f || f.dead || f.evolved) return false;
+    if (typeof energySacrificeOn === "function" && energySacrificeOn() && typeof partyFlyEvolve === "function" && partyFlyEvolve(f)) return true;
+    const els = circuitTutorialGift(f); if (!els.length || typeof dialogueSay !== "function") return false;
+    dialogueSay("crystal", CIRCUIT_TUTORIAL.lines.feed, { key: "ctut:feed:forms", group: "ctut:feed", hold: true, now: true,
+        choices: els.map(el => ({ label: evolutionForElement(f, el).name, sub: "◆ " + (typeof energyLabel === "function" ? energyLabel(el) : el) + " ENERGY CARD", col: typeof energyColor === "function" ? energyColor(el) : CIRCUIT_TUTORIAL.col, fn: () => circuitTutorialGiftEvolve(f, el) })) });
     return true;
 }
 
@@ -233,8 +303,8 @@ function _ctRemove(a) {
     if (typeof actors !== "undefined") { const i = actors.indexOf(a); if (i >= 0) actors.splice(i, 1); }
     const i = followers.indexOf(a); if (i >= 0) followers.splice(i, 1);
 }
-// updateNPC asks first (js/npc.js): one on show is moved by its hop and nothing else
-function circuitTutorialHolds(a) { if (!a || !a._ctShow) return false; if (a._flight) _ctStep(a); return true; }
+// updateNPC asks first (js/npc.js): one on show, or an egg hopping to you, is moved by its hop and nothing else
+function circuitTutorialHolds(a) { if (!a || !(a._ctShow || a._ctHop)) return false; if (a._flight) _ctStep(a); return true; }   // (and an egg on its hop from a Carrier to you)
 // A HOP: the thrown follower's record (js/techabilities.js techFlightLift draws its height, in 2D and in the 3D view: view3d/gamemap.js flightLift), stepped here
 function _ctFly(a, x1, y1, dur, peak) {
     const lift = (x, y) => typeof facilityLiftPx === "function" ? facilityLiftPx(x, y) : 0;
@@ -264,13 +334,19 @@ function _ctHint(text) {
 // THE QUEST BOX (js/tutorial.js objectiveCurrent asks here first): the beat's objective
 function circuitTutorialObjective() {
     if (!circuitTutorialOn()) return null;
-    const col = CIRCUIT_TUTORIAL.col, b = _ct.beat, T = "THE CIRCUIT · ";
-    if (b === "open") return { key: "ct:open", title: T + "STEP INTO THE LIGHT", body: "WALK TO THE LIT RING IN FRONT OF THE CRYSTAL.", hint: CIRCUIT_TUTORIAL.hints.walk, col };
+    const C = CIRCUIT_TUTORIAL, col = C.col, b = _ct.beat, T = "THE CIRCUIT · ";
+    if (b === "open") return { key: "ct:open", title: T + "STEP INTO THE LIGHT", body: "WALK TO THE LIT RING IN FRONT OF THE CRYSTAL.", hint: C.hints.walk, col };
     if (b === "three") return { key: "ct:three", title: T + "YOUR FIRST FOLLOWER", body: "HOLD STILL. ONE OF THE CRYSTAL'S CREATURES WILL PICK YOU.", hint: "", col };
-    if (b === "evolve" && _ct.away) return { key: "ct:evolve:talk", title: T + "EVOLVE IT", body: "GO TALK TO THE CRYSTAL: IT HAS A CARD FOR YOUR FOLLOWER.", hint: "OR EVOLVE IT WITH A CARD FROM A PACK, AT THE CARD SHOP.", col };   // (walked away from it: the owner, 2026-12-11)
-    if (b === "evolve") return { key: "ct:evolve", title: T + "EVOLVE IT", body: "FEED IT THE CRYSTAL'S CARD, OR A CARD FROM A PACK.", hint: "TAP FEED IT, OR BUY A PACK AT THE CARD SHOP.", col };   // (either way: the owner, 2026-12-07, "You don't need to do that")
-    if (b === "carrier") return { key: "ct:carrier", title: T + "YOUR FIRST MATCH", body: "CHALLENGE THE FIRE CARRIER IN THE SERVER ROOM.", hint: "WALK UP TO IT AND TAP IT.", col };
+    if (b === "carrier") return { key: "ct:carrier", title: T + "YOUR FIRST MATCH", body: "CHALLENGE THE FIRE CARRIER IN THE SERVER ROOM.", hint: "ONE EGG AGAINST ONE. WALK UP TO IT AND TAP IT.", col };
+    if (b === "next") return { key: "ct:next", title: T + "YOUR SECOND MATCH", body: "CHALLENGE THE ICE CARRIER IN THE EXPERIMENT LAB.", hint: "TWO EGGS AGAINST TWO. WALK UP TO IT AND TAP IT.", col };
+    if (b === "egg1" || b === "egg2") {   // (walked away from the Carrier: GO TALK TO it, the owner, 2026-12-11)
+        const M = _ctEggMatch(b), r = _ctRobot(M.robot), name = r ? r.def.name : "THE CARRIER", el = r ? r.def.style : "", lab = typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase();
+        if (_ct.away) return { key: "ct:" + b + ":talk", title: T + "AN EGG FOR YOU", body: "GO TALK TO THE " + name + ": IT HAS AN EGG FOR YOU.", hint: "IT WAITS WHERE YOU BEAT IT.", col };
+        return { key: "ct:" + b, title: T + "AN EGG FOR YOU", body: "CHOOSE YOUR " + lab + " EGG'S CLASS.", hint: "TAP BRAWLER, MAGE OR TECHNICIAN.", col };
+    }
+    if (b === "choose" && _ct.away) return { key: "ct:choose:talk", title: T + "EVOLVE IT", body: "GO TALK TO THE CRYSTAL: IT HAS A CARD FOR YOUR FOLLOWER.", hint: "OR EVOLVE IT WITH A CARD OF YOUR OWN, ON ITS ROSTER CARD.", col };
+    if (b === "choose") return { key: "ct:choose", title: T + "EVOLVE IT", body: "CHOOSE YOUR FIRST FOLLOWER'S EVOLUTION.", hint: "TAP CHOOSE ITS EVOLUTION, THEN A FORM.", col };
     return null;
 }
-// THE SAVE (js/facilitysave.js): the beat, the card's element and who picked you; nothing when it is not running (a game without it has it passed)
-function circuitTutorialSave() { return _ct.beat ? { beat: _ct.beat, el: _ct.el || null, uid: (_ct.picked && _ct.picked.uid) || _ct.uid || null } : undefined; }
+// THE SAVE (js/facilitysave.js): the beat and who picked you; nothing when it is not running (a game without it has it passed)
+function circuitTutorialSave() { return _ct.beat ? { beat: _ct.beat, uid: (_ct.picked && _ct.picked.uid) || _ct.uid || null } : undefined; }

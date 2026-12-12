@@ -15,6 +15,7 @@
 //                 hand, as yours are. A Mage form's basic hit costs 1 energy (MAGE_BASIC_COST), as yours does
 //   ITS STYLE     how it chooses (§2.8, approved): fire VANGUARD always attacks, never blocks, every damage card on its hit; ice HUNTER slows first, then all its forms on the slowed one or the one
 //                 of yours with least health, MARK and FINISH on it. Every robot's way of choosing below is the agent's, provisional
+//   ITS EGG       in the Circuit's tutorial (js/circuittutorial.js), an egg of its evolved mid-fight by an energy card of its element it gives up (_ccEvolve), as you evolve yours out of a battle
 // NOT HERE ("just no class users now"): a robot has no class of its own, so none of the Challengers' own options (§2.11). Its forms' Secondaries and Ultimates come next (stage R4 with energy):
 // until then a form's every attack is its everyday hit. The decks are the agent's (built from §2.9's drafts with today's cards), provisional.
 
@@ -47,8 +48,26 @@ function circuitCardsBegin() {
     const a = _cb.foes.find(f => f && f.circuitRobot), def = a && typeof CIRCUIT !== "undefined" ? CIRCUIT.robots.find(q => q.id === a.circuitRobot) : null;   // (the robot whose forms these are: js/circuit.js)
     const D = def ? circuitDeckOf(def.id) : null; if (!D || typeof cardBattleDeckOn !== "function" || CARD_BATTLE.deck !== true || CARD_BATTLE.energy !== true) return;
     const style = def.style;
+    const U = typeof circuitActiveLineup === "function" ? circuitActiveLineup(def.id) : null;   // (what the Circuit's tutorial asked of it: an egg to evolve mid-fight, js/circuit.js circuitLineup)
     _cb.rob = { id: def.id, name: def.name, style, P: CIRCUIT_PLAY[style] || CIRCUIT_PLAY.other, en: { pool: _cbShuffle(D.energy), used: [], hand: [], on: new Map(), draw: 0 }, tc: { pool: _cbShuffle(D.tactics), used: [], hand: [], draw: 0 },
-        inst: { ticks: 0, level: 0, el: {}, picks: [] }, plays: new Map(), played: [], shield: false, round: 0 };
+        inst: { ticks: 0, level: 0, el: {}, picks: [] }, plays: new Map(), played: [], shield: false, round: 0, evolve: U && U.evolve ? { round: U.evolve.round, done: null } : null };
+}
+// ── ITS EGG EVOLVES (the owner, 2026-12-06: "one of his eggs evolves mid-fight"; "It spends an energy card": as you evolve yours, by giving up an energy card of its element; FACILITY-CIRCUIT.md §0).
+// As its round begins, from the round the tutorial named on (R.evolve.round: the agent's, PROVISIONAL), the first of its eggs still standing (its line's order: the agent's, PROVISIONAL) is given an
+// energy card of its form's element, from its hand, else from the energy on it; with none, it waits for a round with one. Said in the log and over it; its form is the robot's own (circuitEggOf).
+function _ccEvolve(R) {
+    const E = R.evolve; if (!E || E.done || !(_cb.round >= E.round) || typeof circuitRivalEvolve !== "function") return null;
+    const a = _ccForms().find(f => f && !f.evolved && f.circuitEggOf && typeof EVOLUTIONS !== "undefined" && EVOLUTIONS[f.circuitEggOf]); if (!a) return null;
+    const el = EVOLUTIONS[a.circuitEggOf].element, on = R.en.on.get(a) || []; let from = null;
+    if (R.en.hand.indexOf(el) >= 0) { R.en.hand.splice(R.en.hand.indexOf(el), 1); from = "hand"; } else if (on.indexOf(el) >= 0) { on.splice(on.indexOf(el), 1); if (!on.length) R.en.on.delete(a); from = "on"; }
+    if (!from) return null;
+    R.en.used.push(el); const name = typeof _cbLogName === "function" ? _cbLogName(a) : "ITS EGG";
+    if (!circuitRivalEvolve(a, a.circuitEggOf)) { R.en.used.pop(); if (from === "hand") R.en.hand.push(el); else { let L = R.en.on.get(a); if (!L) { L = []; R.en.on.set(a, L); } L.push(el); } return null; }
+    E.done = { round: _cb.round, form: a.evolved, el, unit: a };
+    _cbLogAdd(R.name + " · " + (typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase()) + " ENERGY CARD · " + name + " EVOLVES INTO " + EVOLUTIONS[a.evolved].name, "foe");
+    if (typeof floatingTexts !== "undefined") floatingTexts.push({ world: true, x: a.x, y: a.y + 0.5, text: "◆ " + (typeof energyLabel === "function" ? energyLabel(el) : el) + " ENERGY CARD", color: typeof circuitColour === "function" ? circuitColour(el) : "#7fd8ff", size: 13, life: 110, vy: -0.03 });
+    if (typeof circuitTutorialRobotEvolved === "function") circuitTutorialRobotEvolved(R, a);   // (the Crystal says so: js/circuittutorial.js)
+    return a;
 }
 function circuitCardsEnd() { const R = _ccRob(); if (!R) return; for (const a of _cb.foes || []) if (a) { a._cbModsOn = null; a._cbTeamShield = false; a._cbRoll = 0; a._cbRollN = 0; a._cbHitRound = 0; } _cb.rob = null; }
 
@@ -92,6 +111,7 @@ function _ccUse(id) { const R = _ccRob(), i = R.tc.hand.indexOf(id); if (i < 0) 
 function _ccTell(a, id, what) { const R = _ccRob(), C = CARD_CHANCE[id]; R.played.push({ round: _cb.round, id, form: a ? _cbLogName(a) : null }); _cbLogAdd(R.name + " · " + C.name + (a ? " · " + _cbLogName(a) : "") + (what ? " · " + what : ""), "foe"); if (typeof cardBattleTacticPop === "function" && a) cardBattleTacticPop(a, id, true); }
 function circuitCardsPlan() {
     const R = _ccRob(); if (!circuitCardsOn()) return; _ccDraw(); R.plays = new Map();
+    _ccEvolve(R);   // (an egg it evolves this round: before it plans, so its new form plans as itself)
     const forms = _ccForms(), yours = _ccYours(); if (!forms.length) return;
     // whom it goes for (its style), and whether its forms block
     const hunt = R.P.prey === "hunt" ? _ccHunt(yours.filter(t => typeof _cbFoePreyOk !== "function" || _cbFoePreyOk(forms[0], t))) : null;

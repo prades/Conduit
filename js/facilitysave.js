@@ -91,7 +91,7 @@ function facilitySaveCollect() {
         shards: shardCount, kills: lifetimeKills,   // the crystals, and how many kills
         crystal: crystal.health, at: [Math.round(player.x * 100) / 100, Math.round(player.y * 100) / 100],
         moved: typeof fluxSnapshot === "function" ? fluxSnapshot() : undefined,         // the objects a flux technician's FLUX MOVE has moved: each one's place and turn (js/fluxmove.js)
-        ctut: typeof circuitTutorialSave === "function" ? circuitTutorialSave() : undefined,   // THE CIRCUIT'S TUTORIAL on the hexagon floor: its beat, the card's element, who picked you (js/circuittutorial.js; a game saved without it has it passed)
+        ctut: typeof circuitTutorialSave === "function" ? circuitTutorialSave() : undefined,   // THE CIRCUIT'S TUTORIAL on the hexagon floor: its beat and who picked you (js/circuittutorial.js; a game saved without it has it passed)
     };
 }
 function facilitySaveWrite() {
