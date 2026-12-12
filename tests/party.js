@@ -4,8 +4,9 @@
 // the different tools [...] whenever they're in a room, they can have the follower hold that position and the followers will patrol that room until they are called upon again. each follower in your roster will show what room it's holding
 // and a new follower will not follow you unless you have room in your squad."
 // The logic runs in the sandbox, the bar and the roster in the real browser (no Chromium: it says so and passes).
-// 2026-12-12, THE SWITCH TO THE HEXAGON FLOOR (docs/HEXAGON-SWITCH-PLAN.md §(e)): every address's floor is the hexagon floor now. This suite tests the OLD ground floor (its rooms, doorways,
-// relays, old tutorial or old Sewers), so it runs with ?hexfloor=off, the way back that still has it; what it holds is the old floor's, not what players get.
+// 2026-12-12, MOVED TO THE HEXAGON FLOOR (the owner, asked whether to move the suites still set up on the old ground floor: "Now"; docs/OPEN-QUESTIONS.md, "The capsule", item 3): from the
+// switch until then this suite ran on the old floor, the way back; it runs on the tests' own game now, the hexagon floor ('?tutorial=skip'), its set-ups on the floor's rooms and areas. What
+// only the old floor had is retired where it was checked, each with a dated note; a check that changed for the floor says so where it is.
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
@@ -67,7 +68,7 @@ const SCRIPT = `<script>${FOE}</script><script>window.addEventListener('load', f
     out.tap = { sel: selectedUnits.size, cls: s0.classList.contains('sel'), who: $('#mixTool .mt-lab') ? $('#mixTool .mt-lab').textContent : null, to: $('#mixTool .mt-to b') ? $('#mixTool .mt-to b').textContent : null, name: s0.querySelector('.sb-name').textContent, fly: !!$('#squadFly.on') }; click(s0); await wait(30); out.tap.after = [selectedUnits.size, s0.classList.contains('sel'), $('#mixTool .mt-to b') ? $('#mixTool .mt-to b').textContent : null, !!$('#squadFly.on')];
     // HOLD: all three posted where the player is; the bar's cards are open slots
     squadMode = 'all'; if (!wide) { crystalMenuOpen = true; } mixToolRender(true); await wait(30);
-    var hc = partyRoomCells('lab_hallway'), H = hc[Math.floor(hc.length / 2)]; player.x = player.targetX = player.visualX = H[0]; player.y = player.targetY = player.visualY = H[1]; player.fpPath = null; partyMembers().forEach(function(f, i){ f.x = H[0] + 0.3 * i; f.y = H[1]; });   // (where three can hold: the Crystal Chamber holds two)
+    var hc = partyRoomCells('arena'), H = hc[Math.floor(hc.length / 2)]; player.x = player.targetX = player.visualX = H[0]; player.y = player.targetY = player.visualY = H[1]; player.fpPath = null; partyMembers().forEach(function(f, i){ f.x = H[0] + 0.3 * i; f.y = H[1]; });   // (where three can hold: the Crystal Chamber holds two)
     var room = partyRoomAt(player.x, player.y); click($('#mixTool [data-order=hold]')); await wait(60);
     out.hold = { names: names(), posted: partyPosted().length, rooms: partyPosted().map(function(f){ return f.post; }).join(), room: room, open: $$('#squadBar .sb-slot.empty .sb-open').map(function(e){ return getComputedStyle(e).display; }).join(), text: floatingTexts.slice(-2).map(function(t){ return t.text; }) };
     // an open slot opens the roster
@@ -88,13 +89,13 @@ function measure(w, h) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pt-')), file = path.join(dir, 'game.html');
     fs.writeFileSync(file, rd('game.html').replace(/<head>/i, '<head><base href="file://' + ROOT + '/">').replace(/<\/body>/i, () => SCRIPT));
     let dom = '';
-    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--window-size=' + w + ',' + h, '--virtual-time-budget=20000', '--dump-dom', require('./domstub.js').oldFloorPage('file://' + file)], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 100000, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = (e.stdout || '').toString(); }
+    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--window-size=' + w + ',' + h, '--virtual-time-budget=20000', '--dump-dom', require('./domstub.js').testPage('file://' + file)], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 100000, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = (e.stdout || '').toString(); }
     try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}
     const m = dom.match(/<pre id="__pt">([\s\S]*?)<\/pre>/); return m ? JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')) : undefined;
 }
 
 (async () => {
-    const context = vm.createContext(makeBrowserSandbox({}, '?hexfloor=off'));
+    const context = vm.createContext(makeBrowserSandbox({}));
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context);
@@ -103,7 +104,7 @@ function measure(w, h) {
     // fixtures: a floor cell in a named room, a creature (js/clone.js spawnCreature) that stays where it is put, a clean squad of the given size in the Crystal Chamber
     run(`globalThis.__cell = (room, k) => { const cs = partyRoomCells(room); return cs[Math.floor(cs.length * (k === undefined ? 0.5 : k))]; };
         globalThis.__mk = (x, y, o) => { const a = __foe(crystal.x, crystal.y, { exact: true }); a.x = x; a.y = y; a.team = 'red'; a.dead = false; a.level = 3; a.moveSpeed = 0; a.baseMoveSpeed = 0; a.health = a.maxHealth = 1e7; a.state = (o && o.calm) ? 'wander' : 'hunt'; a.provoked = !(o && o.calm); return a; };
-        globalThis.__fresh = (n, el) => { actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); squadMode = 'all'; floatingTexts.length = 0; player.x = player.targetX = player.visualX = __cell('crystal_chamber')[0]; player.y = player.targetY = player.visualY = __cell('crystal_chamber')[1];
+        globalThis.__fresh = (n, el) => { actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); squadMode = 'all'; floatingTexts.length = 0; player.x = player.targetX = player.visualX = __cell('lab_hallway')[0]; player.y = player.targetY = player.visualY = __cell('lab_hallway')[1];
             for (let i = 0; i < n; i++) { spawnFollowerAtCrystal(['electric', 'core', 'fire', 'ice', 'toxic', 'flux'][i % 6]); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 1e9; f.health = f.maxHealth = 1e7; f.currentWill = 1e5; f.x = player.x + 0.5 + i * 0.2; f.y = player.y + 0.5; } return followers.slice(); };
         globalThis.__near = (room, x, y, lo, hi) => { const cs = partyRoomCells(room).filter(c => { const d = Math.hypot(c[0] - x, c[1] - y); return d >= lo && d <= hi; }); return cs[0]; };
         globalThis.__frames = n => { for (let i = 0; i < n; i++) render(); };
@@ -118,9 +119,9 @@ function measure(w, h) {
     });
     check('a fourth follower does not follow: it is posted in the room it is in (the Crystal Chamber for a recruit) and says so; the squad is still the first three, and the posted one walks that room\'s round instead of coming to you', () => {
         const r = J(`(function(){ const fs = __fresh(3), o = {}; floatingTexts.length = 0; spawnFollowerAtCrystal('ice'); const f4 = followers[followers.length - 1]; o.n = followers.length; o.mem = partyMembers().length; o.post = f4.post; o.stance = f4.stance; o.slot = f4.partySlot; o.said = floatingTexts.map(t => t.text).join('|');
-            o.keep = fs.map(f => f.partySlot).join(); player.x = __cell('lab_hallway')[0]; player.y = __cell('lab_hallway')[1]; __frames(900); o.away = Math.hypot(f4.x - player.x, f4.y - player.y) > 10; o.room = __room(f4); return o; })()`);
-        same(r.n, 4, 'followers'); same(r.mem, 3, 'in the squad'); same(r.post, 'crystal_chamber', 'the room it holds'); same(r.stance, 'hold', 'stance'); same(r.slot, undefined, 'it has no slot'); ok(/SQUAD FULL/.test(r.said) && /CRYSTAL CHAMBER/.test(r.said), 'it said: ' + r.said); same(r.keep, '0,1,2', 'the first three kept their slots');
-        same(r.away, true, 'a posted follower came after the player'); same(r.room, 'crystal_chamber', 'it left its room');
+            o.keep = fs.map(f => f.partySlot).join(); player.x = __cell('arena')[0]; player.y = __cell('arena')[1]; __frames(900); o.away = Math.hypot(f4.x - player.x, f4.y - player.y) > 10; o.room = __room(f4); return o; })()`);
+        same(r.n, 4, 'followers'); same(r.mem, 3, 'in the squad'); same(r.post, 'lab_hallway', 'the room it holds'); same(r.stance, 'hold', 'stance'); same(r.slot, undefined, 'it has no slot'); ok(/SQUAD FULL/.test(r.said) && /FACILITY/.test(r.said), 'it said: ' + r.said); same(r.keep, '0,1,2', 'the first three kept their slots');
+        same(r.away, true, 'a posted follower came after the player'); same(r.room, 'lab_hallway', 'it left its room');
     });
     check('a slot a member leaves (it dies) is free for the next one, which takes that slot; and a squad made over-full some other way is cut to three at the next tick (the newest are posted)', () => {
         const r = J(`(function(){ const fs = __fresh(3), o = {}; fs[1].dead = true; partySync(false); o.free = partyOrdered().map(f => f.partySlot).join(); spawnFollowerAtCrystal('flux'); const n = followers[followers.length - 1]; o.took = n.partySlot; o.post = n.post || null; o.mem = partyMembers().length;
@@ -137,14 +138,14 @@ function measure(w, h) {
 
     group('ROOMS (HOLD posts a follower in the room it stands in; COME calls it back)');
     check('HOLD posts each follower in the room IT is in (two rooms, two posts), takes it out of the squad and says where; the stance is hold, with no job; a clone has no post', () => {
-        const r = J(`(function(){ const fs = __fresh(3), o = {}; const h = __cell('lab_hallway'), c = __cell('crystal_chamber'); fs[0].x = h[0]; fs[0].y = h[1]; fs[1].x = c[0]; fs[1].y = c[1]; fs[2].x = h[0] + 1; fs[2].y = h[1]; fs[1].job = { type: 'move', target: { x: 1, y: 1 } }; floatingTexts.length = 0;
+        const r = J(`(function(){ const fs = __fresh(3), o = {}; const h = __cell('arena'), c = __cell('lab_hallway'); fs[0].x = h[0]; fs[0].y = h[1]; fs[1].x = c[0]; fs[1].y = c[1]; fs[2].x = h[0] + 1; fs[2].y = h[1]; fs[1].job = { type: 'move', target: { x: 1, y: 1 } }; floatingTexts.length = 0;
             o.n = ccApplyStance(fs, 'hold'); o.posts = fs.map(f => f.post).join(); o.mem = partyMembers().length; o.stances = fs.map(f => f.stance + ':' + !!f.job).join(); o.said = floatingTexts.map(t => t.text).join('|');
             const clone = { isClone: true, isFollower: false, team: 'green', x: 3, y: 3, x0: 0, dead: false, stance: 'follow' }; o.clone = [ccApplyStance([clone], 'hold'), clone.post || null, clone.stance]; return o; })()`);
-        same(r.n, 3, 'ordered'); same(r.posts, 'lab_hallway,crystal_chamber,lab_hallway', 'each follower holds the room it stood in'); same(r.mem, 0, 'out of the squad'); same(r.stances, 'hold:false,hold:false,hold:false', 'stance and job'); ok(/HOLD/.test(r.said) && /2 ROOMS/.test(r.said), 'said ' + r.said);
+        same(r.n, 3, 'ordered'); same(r.posts, 'arena,lab_hallway,arena', 'each follower holds the room it stood in'); same(r.mem, 0, 'out of the squad'); same(r.stances, 'hold:false,hold:false,hold:false', 'stance and job'); ok(/HOLD/.test(r.said) && /2 ROOMS/.test(r.said), 'said ' + r.said);
         same(r.clone[0], 1, 'a clone held'); same(r.clone[1], null, 'a clone was posted'); same(r.clone[2], 'hold', 'a clone\'s stance');
     });
     check('COME calls a posted follower back into the squad while it has room; with the squad full it stays posted and the player is told; with room for some, as many as fit come', () => {
-        const r = J(`(function(){ const fs = __fresh(3), o = {}; const h = __cell('lab_hallway'); fs.forEach((f, i) => { f.x = h[0] + i * 0.3; f.y = h[1]; }); ccApplyStance(fs, 'hold'); o.mem0 = partyMembers().length; floatingTexts.length = 0;   // (where three can hold: the Crystal Chamber holds two)
+        const r = J(`(function(){ const fs = __fresh(3), o = {}; const h = __cell('arena'); fs.forEach((f, i) => { f.x = h[0] + i * 0.3; f.y = h[1]; }); ccApplyStance(fs, 'hold'); o.mem0 = partyMembers().length; floatingTexts.length = 0;   // (where three can hold: the Crystal Chamber holds two)
             o.one = [ccApplyStance([fs[0]], 'follow'), !fs[0].post, fs[0].stance, fs[0].partySlot !== undefined, partyMembers().length];
             o.two = ccApplyStance([fs[1], fs[2]], 'follow') + ':' + partyMembers().length; o.said = floatingTexts.map(t => t.text).join('|');
             const g = __fresh(4); const p4 = g.find(f => f.post); floatingTexts.length = 0; o.full = [ccApplyStance([p4], 'follow'), !!p4.post, partyMembers().length, floatingTexts.map(t => t.text).join('|')];
@@ -153,61 +154,61 @@ function measure(w, h) {
         same(r.full[0], 0, 'a call with the squad full'); same(r.full[1], true, 'it stayed posted'); same(r.full[2], 3, 'the squad'); ok(/SQUAD FULL/.test(r.full[3]), 'said ' + r.full[3]); same(r.room.join(), '2,false,false,true,3', 'two slots, three called: two come (in order) and the last stays posted; the squad is full again');
     });
     check('a posted follower walks its room\'s round: over a long while it moves about the room (not just stands), never leaves it, and rests at its stops; it does not come after the player, and is not carried through a doorway, caught up or put in the player\'s route', () => {
-        const r = J(`(function(){ const fs = __fresh(1), o = {}, f = fs[0]; const h = __cell('lab_hallway'); f.x = h[0]; f.y = h[1]; ccApplyStance([f], 'hold'); player.x = __cell('crystal_chamber')[0]; player.y = __cell('crystal_chamber')[1];
-            let out = 0, moved = 0, px = f.x, py = f.y, maxd = 0, rests = 0, last = null; for (let i = 0; i < 3000; i++) { _simStep(false); /* (fifty seconds of its patrol, watched in where it is: steps with no picture, js/game.js, a fifth of a drawn step's cost; tests/ghost.js holds them to drawn steps) */ if (__room(f) !== 'lab_hallway') out++; moved += Math.hypot(f.x - px, f.y - py); px = f.x; py = f.y; maxd = Math.max(maxd, Math.hypot(f.x - h[0], f.y - h[1])); if (f._patrol && f._patrol.wait > 0 && last !== f._patrol) { rests++; last = f._patrol; } }
+        const r = J(`(function(){ const fs = __fresh(1), o = {}, f = fs[0]; const h = __cell('arena'); f.x = h[0]; f.y = h[1]; ccApplyStance([f], 'hold'); player.x = __cell('lab_hallway')[0]; player.y = __cell('lab_hallway')[1];
+            let out = 0, moved = 0, px = f.x, py = f.y, maxd = 0, rests = 0, last = null; for (let i = 0; i < 3000; i++) { _simStep(false); /* (fifty seconds of its patrol, watched in where it is: steps with no picture, js/game.js, a fifth of a drawn step's cost; tests/ghost.js holds them to drawn steps) */ if (__room(f) !== 'arena') out++; moved += Math.hypot(f.x - px, f.y - py); px = f.x; py = f.y; maxd = Math.max(maxd, Math.hypot(f.x - h[0], f.y - h[1])); if (f._patrol && f._patrol.wait > 0 && last !== f._patrol) { rests++; last = f._patrol; } }
             o.out = out; o.moved = moved > 6; o.maxd = maxd > 3; o.rests = rests > 2; o.dist = Math.hypot(f.x - player.x, f.y - player.y) > 8;
             o.carries = _pCarries(f); const bx = f.x, by = f.y; facilityCatchUp(f, bx, by); o.catchUp = f.x === bx && f.y === by; o.goals = _fpGoals(f).includes(player) || _fpGoals(f).includes(crystal); return o; })()`);
         same(r.out, 0, 'frames spent outside its room'); same(r.moved, true, 'it never moved'); same(r.maxd, true, 'it did not go round the room'); same(r.rests, true, 'it never rested at a stop'); same(r.dist, true, 'it went to the player'); same(r.carries, false, 'carried through a doorway'); same(r.catchUp, true, 'caught up'); same(r.goals, false, 'the player or the Crystal is what it walks to');
     });
     check('a posted follower fights the creatures IN its room (it goes for one that is hunting, and ignores one in the next room) and goes back to its round afterwards; a follower put outside its room walks back to it', () => {
-        const r = J(`(function(){ const fs = __fresh(1), o = {}, f = fs[0]; f.role = 'brawler'; const h = __cell('lab_hallway', 0.3), c = __cell('crystal_chamber'); f.x = h[0]; f.y = h[1]; ccApplyStance([f], 'hold'); player.x = c[0]; player.y = c[1];
-            const q = __near('lab_hallway', h[0], h[1], 3.5, 5), e = __mk(q[0], q[1]); __frames(400); o.near = Math.hypot(f.x - e.x, f.y - e.y) < 2.5; o.hit = e.health < e.maxHealth; o.targets = f._nearestEnemy === e; e.dead = true; __frames(40); o.after = f._nearestEnemy === null || f._nearestEnemy.dead;
+        const r = J(`(function(){ const fs = __fresh(1), o = {}, f = fs[0]; f.role = 'brawler'; const h = __cell('arena', 0.3), c = __cell('lab_hallway'); f.x = h[0]; f.y = h[1]; ccApplyStance([f], 'hold'); player.x = c[0]; player.y = c[1];
+            const q = __near('arena', h[0], h[1], 3.5, 5), e = __mk(q[0], q[1]); __frames(400); o.near = Math.hypot(f.x - e.x, f.y - e.y) < 2.5; o.hit = e.health < e.maxHealth; o.targets = f._nearestEnemy === e; e.dead = true; __frames(40); o.after = f._nearestEnemy === null || f._nearestEnemy.dead;
             const far = __mk(c[0], c[1]); __frames(300); o.ignored = f._nearestEnemy !== far && Math.hypot(f.x - far.x, f.y - far.y) > 5; far.dead = true;
             f.x = c[0] + 1; f.y = c[1]; __frames(1200); o.back = __room(f); return o; })()`);
-        same(r.near, true, 'it did not go to the creature in its room'); same(r.hit, true, 'it did not fight it'); same(r.targets, true, 'its target'); same(r.after, true, 'it still has a target'); same(r.ignored, true, 'it went after a creature in another room'); same(r.back, 'lab_hallway', 'it did not walk back to its room');
+        same(r.near, true, 'it did not go to the creature in its room'); same(r.hit, true, 'it did not fight it'); same(r.targets, true, 'its target'); same(r.after, true, 'it still has a target'); same(r.ignored, true, 'it went after a creature in another room'); same(r.back, 'arena', 'it did not walk back to its room');
     });
     check('a posted follower sent at a creature from the enemy card goes (out of its room if it must) and goes back to its round after; RETREAT leaves it alone (it is not in the fight)', () => {
-        const r = J(`(function(){ const fs = __fresh(1), o = {}, f = fs[0]; const h = __cell('lab_hallway', 0.3), c = __cell('crystal_chamber'); f.x = h[0]; f.y = h[1]; ccApplyStance([f], 'hold'); player.x = h[0]; player.y = h[1];
+        const r = J(`(function(){ const fs = __fresh(1), o = {}, f = fs[0]; const c = __cell('lab_hallway'), h = __near('arena', 26, 43, 1, 4); f.x = h[0]; f.y = h[1]; ccApplyStance([f], 'hold'); player.x = h[0]; player.y = h[1];   /* (by the arena's steps up into the floor's hall: on the hexagon floor its far end was too long a walk for the frames, 2026-12-12) */
             const e = __mk(c[0], c[1], { calm: true }); selectedUnits.add(f); o.sent = mixToolAttack(e); o.stays = [f.post, f.stance]; __frames(900); o.went = Math.hypot(f.x - e.x, f.y - e.y) < 3 || e.health < e.maxHealth; e.dead = true; __frames(1500); o.back = [__room(f), f.post, f.attackOrder];
             selectedUnits.clear(); o.retreat = mixToolRetreat(); return o; })()`);
-        same(r.sent, 1, 'sent'); same(r.stays.join(), 'lab_hallway,hold', 'the order took its post'); same(r.went, true, 'it did not go'); same(r.back.join(), 'lab_hallway,lab_hallway,', 'it did not go back to its room and its round'); same(r.retreat, 0, 'RETREAT took a follower holding a room');
+        same(r.sent, 1, 'sent'); same(r.stays.join(), 'arena,hold', 'the order took its post'); same(r.went, true, 'it did not go'); same(r.back.join(), 'arena,arena,', 'it did not go back to its room and its round'); same(r.retreat, 0, 'RETREAT took a follower holding a room');
     });
-    check('what the roster says: a posted follower\'s status is HOLDING with the room it holds (HOLDING · MAIN HALLWAY on its card), a squad member\'s is FOLLOWING; INFO says the room; the tutorial counts posted followers near the Crystal', () => {
-        const r = J(`(function(){ const fs = __fresh(2), o = {}; ccApplyStance([fs[0]], 'hold'); const a = unitStatus(fs[0]), b = unitStatus(fs[1]); o.a = [a.text, a.room]; o.b = [b.text, b.room || null]; o.info = JSON.stringify(unitInfo(fs[0]).jobs).indexOf('HOLDING THE CRYSTAL CHAMBER') >= 0;
+    check('what the roster says: a posted follower\'s status is HOLDING with the room it holds (HOLDING · ARENA on its card), a squad member\'s is FOLLOWING; INFO says the room; the tutorial counts posted followers near the Crystal', () => {
+        const r = J(`(function(){ const fs = __fresh(2), o = {}; ccApplyStance([fs[0]], 'hold'); const a = unitStatus(fs[0]), b = unitStatus(fs[1]); o.a = [a.text, a.room]; o.b = [b.text, b.room || null]; o.info = JSON.stringify(unitInfo(fs[0]).jobs).indexOf('HOLDING THE FACILITY') >= 0;
             const c = ccRow(fs[0]); o.row = [c.holding, c.status.room]; fs[0].x = crystal.x; fs[0].y = crystal.y; o.held = tutHeld(); return o; })()`);
-        same(r.a.join(), 'HOLDING,CRYSTAL CHAMBER', 'status'); same(r.b.join(), 'FOLLOWING,', 'a squad member'); same(r.info, true, 'INFO'); same(r.row.join(), 'true,CRYSTAL CHAMBER', 'the roster row'); same(r.held, 1, 'the tutorial\'s POSITION objective counts a posted follower');
+        same(r.a.join(), 'HOLDING,FACILITY', 'status'); same(r.b.join(), 'FOLLOWING,', 'a squad member'); same(r.info, true, 'INFO'); same(r.row.join(), 'true,FACILITY', 'the roster row'); same(r.held, 1, 'the tutorial\'s POSITION objective counts a posted follower');
         const cc = rd('js/commandcenter.js'); ok(/r\.status\.room \? " \\u00b7 " \+ r\.status\.room/.test(cc) && /want\.push\("POST"\)/.test(cc), 'the card does not show the room');
     });
 
     group('NEW FOLLOWERS (a recruit, a follower made again, one back from the dead; an egg on a recruitment post until the posts were removed, 2026-11-24)');
     check('a recruit with room joins the squad; with the squad full it holds the Crystal Chamber', () => {
         const r = J(`(function(){ const fs = __fresh(2), o = {}; shardCount = 500; recruitFollower('brawler', 'fire'); o.join = [partyMembers().length, partyPosted().length]; recruitFollower('brawler', 'ice'); o.full = [partyMembers().length, partyPosted().length, followers[followers.length - 1].post]; return o; })()`);
-        same(r.join.join(), '3,0', 'a recruit with room'); same(r.full.join(), '3,1,crystal_chamber', 'a recruit with the squad full');
+        same(r.join.join(), '3,0', 'a recruit with room'); same(r.full.join(), '3,1,lab_hallway', 'a recruit with the squad full');
     });
     check('a follower made again (RE-ROLL) leaves the squad and is admitted again when it is back', () => {
         const r = J(`(function(){ const o = {}; const g = __fresh(2); const f = g[0]; startFollowerReroll(f, true); o.gone = [followers.includes(f), partyMembers().length]; f.x = crystal.x + 0.2; f.y = crystal.y; for (let i = 0; i < 200 && !followers.includes(f); i++) render(); o.again = [followers.includes(f), partyMembers().length, f.post || null]; return o; })()`);
         same(r.gone.join(), 'false,1', 'a re-roll leaves the squad'); same(r.again.join(), 'true,2,', 'it is back and in the squad');
     });
     check('a game is saved with the rooms its followers hold and loaded with them (each in its room again); more than three saved followers with no room come back three following and the rest holding the Crystal Chamber; a follower that dies holding a room is made again holding it', () => {
-        const r = J(`(function(){ const fs = __fresh(3), o = {}; const h = __cell('lab_hallway'); fs[0].x = h[0]; fs[0].y = h[1]; ccApplyStance([fs[0]], 'hold'); const snap = followerRosterSnapshot(); o.snap = snap.map(e => e.post || null).join();
+        const r = J(`(function(){ const fs = __fresh(3), o = {}; const h = __cell('arena'); fs[0].x = h[0]; fs[0].y = h[1]; ccApplyStance([fs[0]], 'hold'); const snap = followerRosterSnapshot(); o.snap = snap.map(e => e.post || null).join();
             __fresh(0); for (const e of snap) spawnFollowerFromSave(e); o.load = [partyMembers().length, partyPosted().length, partyPosted().map(f => f.post).join()]; partyPlacePosted(); o.at = partyPosted().map(f => __room(f)).join();
             __fresh(0); const old = snap.concat(snap.map(e => Object.assign({}, e, { post: undefined }))); for (const e of old) spawnFollowerFromSave(Object.assign({}, e, { post: e === snap[0] ? e.post : undefined })); o.many = [followers.length, partyMembers().length, partyPosted().length]; return o; })()`);
-        same(r.snap, 'lab_hallway,,', 'saved'); same(r.load.join(), '2,1,lab_hallway', 'loaded'); same(r.at, 'lab_hallway', 'put in its room'); ok(r.many[0] === 6 && r.many[1] === 3 && r.many[2] === 3, 'a crowded save: ' + r.many.join());
+        same(r.snap, 'arena,,', 'saved'); same(r.load.join(), '2,1,arena', 'loaded'); same(r.at, 'arena', 'put in its room'); ok(r.many[0] === 6 && r.many[1] === 3 && r.many[2] === 3, 'a crowded save: ' + r.many.join());
     });
     check('THE FALLEN (build 2026-11-12o; the owner: "When a follower is respawned at the crystal, it stays at the crystal. When the player returns to the crystal, they may join the squad automatically"; asked, COME does not reach them): one that falls holding a room lets it go at once; it and one that fell from the squad come back holding the Crystal Chamber, marked; COME and ADD TO SQUAD do not call them from afar (and say so); in the Crystal Chamber the one from the squad rejoins it and the other stays; saved and loaded marked', () => {
-        const r = J(`(function(){ const fs = __fresh(3), o = {}; const h = __cell('lab_hallway'); player.x = player.targetX = player.visualX = h[0]; player.y = player.targetY = player.visualY = h[1]; player.fpPath = null; fs.forEach(f => { f.x = h[0]; f.y = h[1]; });
-            ccApplyStance([fs[0]], 'hold'); o.held = fs[0].post; const a = fs[0], b = fs[1], ua = a.uid, ub = b.uid; a.dead = true; a.health = 0; b.dead = true; b.health = 0; render(); o.free = partyRoomCount('lab_hallway');
+        const r = J(`(function(){ const fs = __fresh(3), o = {}; const h = __cell('arena'); player.x = player.targetX = player.visualX = h[0]; player.y = player.targetY = player.visualY = h[1]; player.fpPath = null; fs.forEach(f => { f.x = h[0]; f.y = h[1]; });
+            ccApplyStance([fs[0]], 'hold'); o.held = fs[0].post; const a = fs[0], b = fs[1], ua = a.uid, ub = b.uid; a.dead = true; a.health = 0; b.dead = true; b.health = 0; render(); o.free = partyRoomCount('arena');
             for (let i = 0; i < 220; i++) render(); const A = followers.find(x => x.uid === ua && !x.dead), B = followers.find(x => x.uid === ub && !x.dead);
             o.back = [!!A, !!B, A && A.post, B && B.post, A && A.fell, B && B.fell, partyMembers().length, B && unitStatus(B).text];
             floatingTexts.length = 0; ccApplyStance([A, B], 'follow'); o.come = [A.post, B.post, partyMembers().length, floatingTexts.map(t => t.text).join('|')]; partyAdd([B]); o.add = B.post;
             const snap = followerRosterSnapshot().filter(e => e.uid === ub)[0]; o.saved = [snap && snap.fell, snap && snap.post]; const L = followerBuild(Object.assign({}, snap, { post: 'nest_brood' })); o.loaded = [L.fell, L.post, followerBuild(Object.assign({}, snap, { fell: undefined, post: 'nest_brood' })).post];
-            const c = __cell('crystal_chamber'); player.x = c[0]; player.y = c[1]; partyTick(); o.home = [B.post || null, B.fell || null, A.post, A.fell || null, partyMembers().length];
+            const c = __cell('lab_hallway'); player.x = c[0]; player.y = c[1]; partyTick(); o.home = [B.post || null, B.fell || null, A.post, A.fell || null, partyMembers().length];
             return o; })()`);
-        same(r.held, 'lab_hallway', 'it held the hallway'); same(r.free, 0, 'the hallway still counts the fallen one');
-        same(JSON.stringify(r.back), JSON.stringify([true, true, 'crystal_chamber', 'crystal_chamber', 'held', 'squad', 1, 'WAITING']), 'back at the Crystal, waiting');
-        same(r.come.slice(0, 3).join(), 'crystal_chamber,crystal_chamber,1', 'COME called them from afar'); ok(/WAIT AT THE CRYSTAL · GO BACK FOR THEM/.test(r.come[3]), 'COME did not say why: ' + r.come[3]); same(r.add, 'crystal_chamber', 'ADD TO SQUAD called it from afar');
-        same(r.saved.join(), 'squad,crystal_chamber', 'saved'); same(r.loaded.join(), 'squad,crystal_chamber,', 'loaded (and a Nest room saved before is no room: the Nest went, 2026-12-11)');
-        same(JSON.stringify(r.home), JSON.stringify([null, null, 'crystal_chamber', null, 2]), 'at the Crystal: the squad\'s one rejoins, the other holds the Crystal Chamber');
+        same(r.held, 'arena', 'it held the hallway'); same(r.free, 0, 'the hallway still counts the fallen one');
+        same(JSON.stringify(r.back), JSON.stringify([true, true, 'lab_hallway', 'lab_hallway', 'held', 'squad', 1, 'WAITING']), 'back at the Crystal, waiting');
+        same(r.come.slice(0, 3).join(), 'lab_hallway,lab_hallway,1', 'COME called them from afar'); ok(/WAIT AT THE CRYSTAL · GO BACK FOR THEM/.test(r.come[3]), 'COME did not say why: ' + r.come[3]); same(r.add, 'lab_hallway', 'ADD TO SQUAD called it from afar');
+        same(r.saved.join(), 'squad,lab_hallway', 'saved'); same(r.loaded.join(), 'squad,lab_hallway,', 'loaded (and a Nest room saved before is no room: the Nest went, 2026-12-11)');
+        same(JSON.stringify(r.home), JSON.stringify([null, null, 'lab_hallway', null, 2]), 'at the Crystal: the squad\'s one rejoins, the other holds the Crystal Chamber');
     });
 
     group('THE AMMUNITION: a small icon with the count (js/targeting.js)');
@@ -253,7 +254,7 @@ function measure(w, h) {
             same(r.openSlot.roster, 'roster', 'an open slot does not open the roster');
         });
         check(w + ': recruiting fills the open slots (three in the squad, the fourth holds the Crystal Chamber); the roster\'s cards say HOLDING · the room and carry a POST tag, the squad\'s say FOLLOWING; its summary counts the squad', () => {
-            same(r.recruit.members, 3, 'the squad'); same(r.recruit.posted, 4, 'posted (the three held, and the fourth recruit)'); same(r.recruit.fourth, 'crystal_chamber', 'the fourth recruit'); same(r.recruit.names.filter(n => n !== '-').length, 3, 'the bar');
+            same(r.recruit.members, 3, 'the squad'); same(r.recruit.posted, 4, 'posted (the three held, and the fourth recruit)'); same(r.recruit.fourth, 'lab_hallway', 'the fourth recruit'); same(r.recruit.names.filter(n => n !== '-').length, 3, 'the bar');
             const posted = r.roster.cards.filter(c => /^HOLDING · /.test(c.st)); same(posted.length, 4, 'cards that say the room'); ok(posted.every(c => /POST/.test(c.tags)), 'a POST tag'); ok(r.roster.cards.filter(c => /^FOLLOWING/.test(c.st)).length === 3, 'FOLLOWING cards'); ok(/^SQUAD 3\/3 · 4 POSTED/.test(r.roster.summary), 'summary ' + r.roster.summary);
         });
     }

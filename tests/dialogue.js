@@ -4,8 +4,9 @@
 // The box: a queue of lines, each with its speaker (the Crystal, the player, Side Quest), typed out a few letters a frame, three lines a page, a reading pace between pages, a tap / Enter to hurry; held lines with choice buttons.
 // The Crystal gives the blackout words, then each tutorial step (its words, then its hint) as it comes up, once a game; the class's stage the same; the player notes the quest line's turns. The objective plate is hidden: the record
 // stays (objectiveCurrent), the QUESTS panel shows it (the dock's button with a "!" for a new objective; a phone's round button), and opening it reads it. The logic runs in the sandbox, the picture and the real pointer handlers in Chromium.
-// 2026-12-12, THE SWITCH TO THE HEXAGON FLOOR (docs/HEXAGON-SWITCH-PLAN.md §(e)): this suite's set-ups stand on the old ground floor's places (its coordinates, relays or the old tutorial's
-// objectives), so it runs on the old floor with ?hexfloor=off, the way back; what it checks is the same code on either floor unless its own lines say otherwise.
+// 2026-12-12, MOVED TO THE HEXAGON FLOOR (the owner, asked whether to move the suites still set up on the old ground floor: "Now"; docs/OPEN-QUESTIONS.md, "The capsule", item 3): from the
+// switch until then this suite ran on the old floor, the way back; it runs on the tests' own game now, the hexagon floor ('?tutorial=skip'), its set-ups on the floor's rooms and areas. What
+// only the old floor had is retired where it was checked, each with a dated note; a check that changed for the floor says so where it is.
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
@@ -66,13 +67,13 @@ function measure(w, h) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dg-')), file = path.join(dir, 'game.html');
     fs.writeFileSync(file, rd('game.html').replace(/<head>/i, '<head><base href="file://' + ROOT + '/">').replace(/<\/body>/i, () => SCRIPT));
     let dom = '';
-    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--window-size=' + w + ',' + h, '--virtual-time-budget=20000', '--dump-dom', require('./domstub.js').oldFloorPage('file://' + file)], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 100000, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = (e && e.stdout) || ''; }
+    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--window-size=' + w + ',' + h, '--virtual-time-budget=20000', '--dump-dom', require('./domstub.js').testPage('file://' + file)], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 100000, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = (e && e.stdout) || ''; }
     try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}
     const m = dom.match(/<pre id="__dg">([\s\S]*?)<\/pre>/); return m ? JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')) : undefined;
 }
 
 (async () => {
-    const context = vm.createContext(makeBrowserSandbox({}, '?oldsewers&hexfloor=off')   /* (THE OLD SEWERS, gone from the game since 2026-12-07: THE UNDERGROUND in their place, tests/underground.js; their code is held here with the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */);
+    const context = vm.createContext(makeBrowserSandbox({}, '?oldsewers&tutorial=skip')   /* (THE OLD SEWERS, gone from the game since 2026-12-07: THE UNDERGROUND in their place, tests/underground.js; their code is held here with the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */);
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} }
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context);
@@ -126,13 +127,7 @@ function measure(w, h) {
             classSet('gunslinger'); dialogueClear(); questSay('X'); o.named = [dialogueLines()[0].name, dialogueLines()[0].col]; playerClassKey = null; questReset(); dialogueClear(); return o; })()`);
         same(r.step1, 'player:YOU:quest:purify:samples', 'the first step'); same(r.words && r.words.join(), 'true,true', 'its words and hint'); same(r.once, 1, 'said twice'); same(r.note, 'player', 'questSay'); same(r.step3, true, 'the module step'); same(r.skipped, false, 'a step passed by was said'); same(r.named.join(), 'GAMBLER,' + J('CLASSES.gunslinger.colour'), 'the class\'s name and colour');
     });
-    check('the class\'s stage: once a class is chosen and the tutorial is done the Crystal gives each step as it comes (GET YOUR GEAR first, its words then its hint), says a step done, and the stage complete', () => {
-        const r = J(`(function(){ const o = {}; const S = __fresh(); S.step = TUT_STEPS.length; S.doneAt = 1; classSet('gunslinger'); dialogueClear(); __tick(2); o.first = dialogueLines().map(l => l.who + ':' + l.key).join(); const L = dialogueLines()[0]; o.words = L && [L.text.indexOf(TUT_CLASS_STEP.text()) === 0, L.text.indexOf(TUT_CLASS_STEP.hint()) > 0];
-            classGrant(CLASS_SIGNATURE.gunslinger); __tick(2); o.done = dialogueLines().map(l => l.key); classGrant('cctv'); S.tally = { flare: 1 }; S.ck0 = lifetimeKills - 3; __tick(2); o.complete = dialogueLines().some(l => /GAMBLER STAGE COMPLETE/.test(l.text)); dialogueClear(); playerClassKey = null; classPerks.clear(); return o; })()`);
-        same(r.first, 'crystal:tut:cstep:gunslinger:perk', 'the gear step'); same(r.words && r.words.join(), 'true,true', 'its words and hint'); ok(r.done.includes('tut:c:gunslinger:perk') && r.done.includes('tut:cstep:gunslinger:cctv'), 'the step done and the next: ' + r.done); same(r.complete, true, 'the stage complete');
-    });
-
-    group('THE QUEST BOX (js/questbox.js) and the hidden plate (js/tutorial.js)');
+    // (Retired 2026-12-12, the move to the hexagon floor: the Crystal giving the class's stage step by step. On the hexagon floor the class stages wait, paused (js/tutorial.js tutClassStage; tests/hexfloor.js), so nothing is said of them.)
     check('QUESTS lists the objective now (its title, words and hint) and the steps of what is under way with a mark each (✓ ▶ ○); opening it reads the objective; a tap on it is its, CLOSE, a tap outside, or the button again shut it; it fits between the HUD and the dock; the dialogue waits while it is open; after the tutorial it lists the class\'s stage, and the quest line once found', () => {
         const r = J(`(function(){ const o = {}; const S = __fresh(); dialogueClear(); facilityDrawObjective(); o.unread0 = objectiveUnread(); o.toggle = questBoxToggle(); o.read = [questBoxOpen, objectiveUnread()];
             const L = _qbLayout(); o.rows = L.rows.map(r => (r.mark ? r.mark + ' ' : '') + r.text); o.title = L.rows[0].kind === 'title' && L.rows[0].text === objectiveCurrent().title; o.body = L.rows.filter(r => r.kind === 'body').map(r => r.text).join(' ') === uiWrap(TUT_STEPS[0].text(), L.chars).join(' '); o.hint = L.rows.some(r => r.kind === 'hint'); o.marks = L.rows.filter(r => r.kind === 'step').map(r => r.mark).join('');
@@ -144,7 +139,7 @@ function measure(w, h) {
             playerClassKey = null; classPerks.clear(); questReset(); S.step = 0; S.doneAt = 0; questBoxOpen = false; return o; })()`);
         same(r.unread0, true, 'a new objective'); same(r.toggle, true, 'toggle'); same(r.read.join(), 'true,false', 'opening reads it'); same(r.rows[0], 'OBJECTIVE 1/7  ·  FIND SUPPLIES', 'the title'); same(r.title, true, 'the title row'); same(r.body, true, 'the words'); same(r.hint, true, 'the hint'); same(r.marks, '▶○○○○○○', 'the marks (seven steps: the gun lesson went in build 2026-11-17at, DEFEND THE CRYSTAL on 2026-12-11)');
         same(r.fits.join(), 'true,true,true,true,true,false', 'it does not fit: ' + r.fits); same(r.drawn.join('|'), 'QUESTS|true|true', 'drawn'); same(r.marks2, '✓✓▶○○○○', 'two steps done'); same(r.section, 'THE TUTORIAL  ·  2/7', 'the section'); same(r.tapIn.join(), 'true,true', 'a tap on the panel'); same(r.tapClose.join(), 'true,false', 'CLOSE'); same(r.tapOut.join(), 'true,false', 'a tap outside'); same(r.again.join(), 'false,false', 'the button again');
-        same(r.waits.join(), 'true,', 'the dialogue did not wait'); same(r.goesOn, true, 'it did not go on'); same(r.stage, 'GAMBLER STAGE  ·  0/3', 'the class\'s stage (three steps since its hunt went, 2026-12-11)'); same(r.stageTitle, 'GAMBLER  ·  1/3  ·  GET YOUR GEAR', 'the stage\'s objective'); same(r.quest, 'GAMBLER STAGE  ·  0/3|PURIFY THE SEWERS  ·  0/5', 'the quest line'); same(r.questMarks, '▶○○▶○○○○', 'the quest\'s marks');
+        same(r.waits.join(), 'true,', 'the dialogue did not wait'); same(r.goesOn, true, 'it did not go on'); same(r.stage, '', 'no class\'s stage (paused on the hexagon floor since 2026-12-12: GAMBLER STAGE · 0/3 on the old floor)'); same(r.quest, 'PURIFY THE SEWERS  ·  0/5', 'the quest line'); same(r.questMarks, '▶○○○○', 'the quest\'s marks');
     });
     check('AN EXCITED LINE (the owner, 2026-12-05: "jiggle and buzz"; "Excited lines", "Small shake"): a "!" or a shouted word shakes the portrait, a calm line does not', () => {
         const r = J(`[_dlgExcited(["Hold up! Crystal!"]), _dlgExcited(["THAT is what my stage is for."]), _dlgExcited(["Better. Now you look like a contestant."]), DIALOGUE.shake]`);
@@ -175,7 +170,7 @@ function measure(w, h) {
         check(w + ': the Crystal\'s blackout words come first, then the first objective; the box stands at the top left under QUESTS (a tablet or a desktop, build 2026-11-12g: the owner, "put the quest information stuff at the top left"), clear of the dock, the squad and the top right\'s room name and network panel; above the squad row and the chip and clear of the round buttons (a phone); the plate left no foot; the QUESTS button wears its "!"', () => {
             same(JSON.stringify(S.lines), JSON.stringify([['crystal', 'blackout'], ['crystal', 'tut:step:supplies']]), 'the lines'); same(S.cur && S.cur.key, 'blackout', 'the line showing'); ok(B.w > 0 && B.h >= J('DIALOGUE.h'), 'the box is not drawn: ' + JSON.stringify(B));
             ok(B.x >= 0 && B.x + B.w <= Z.cw && B.y >= 0 && B.y + B.h <= Z.ch, 'off the screen: ' + JSON.stringify([B, Z.cw, Z.ch, Z.w])); same(S.bottom, 0, 'the plate left a foot');
-            if (!phone) { const over = (o) => !!o && B.x < o.r && o.l < B.x + B.w && B.y < o.b && o.t < B.y + B.h; same(Z.corners, true, 'the corners'); ok(S.qb && S.qb.l <= 20 && S.qb.t <= 20, 'QUESTS is not at the top left: ' + JSON.stringify(S.qb));
+            if (!phone) { const over = (o) => !!o && B.x < o.r && o.l < B.x + B.w && B.y < o.b && o.t < B.y + B.h; same(Z.corners, true, 'the corners'); ok(S.qb && S.qb.l <= 270 && S.qb.t <= 20, 'QUESTS is not at the top left: ' + JSON.stringify(S.qb));   // (264 px in: on the hexagon floor THE DECK GAUGE stands in the corner, QUESTS beside it, game.html body.corners.deckgauge; 2026-12-12)
                 const RISE = +((fs.readFileSync(path.join(__dirname, '..', 'js', 'dialogue.js'), 'utf8').match(/rise: (\d+)/) || [0, 0])[1]);   // (the big portrait stands out of the box's top: the box that much lower, 2026-12-05)
                 ok(Math.abs(B.x - S.qb.l) <= 1 && B.y >= S.qb.b + 6 + RISE && B.y <= S.qb.b + 16 + RISE, 'the box is not under QUESTS: ' + JSON.stringify([B, S.qb])); ok(!over(S.dock) && !over(S.sb) && !over(S.mt), 'the box lies over the dock, the squad or the orders: ' + JSON.stringify([B, S.dock, S.sb, S.mt]));
                 ok(S.net && B.x + B.w <= S.net.x - 10 && (!S.zone || B.x + B.w <= S.zone.l - 10 || B.y >= S.zone.b), 'the box runs under the top right (the network panel, the room name): ' + JSON.stringify([B, S.net, S.zone])); same(S.bang, 'block', 'the QUESTS badge'); }

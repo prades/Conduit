@@ -4,8 +4,9 @@
 // The cause: HOLD takes the follower out of the squad (its card on the bar becomes an open slot) and COME reached only the squad: a follower holding a room was left out of the pool unless it was selected, and nothing said so. A tap on its old slot
 // (it then opened the roster and let go of the selection) left COME nothing to bring back.
 // The logic runs in the sandbox, the bar, the tool's buttons and the taps in the real browser (no Chromium: it says so and passes).
-// 2026-12-12, THE SWITCH TO THE HEXAGON FLOOR (docs/HEXAGON-SWITCH-PLAN.md §(e)): every address's floor is the hexagon floor now. This suite tests the OLD ground floor (its rooms, doorways,
-// relays, old tutorial or old Sewers), so it runs with ?hexfloor=off, the way back that still has it; what it holds is the old floor's, not what players get.
+// 2026-12-12, MOVED TO THE HEXAGON FLOOR (the owner, asked whether to move the suites still set up on the old ground floor: "Now"; docs/OPEN-QUESTIONS.md, "The capsule", item 3): from the
+// switch until then this suite ran on the old floor, the way back; it runs on the tests' own game now, the hexagon floor ('?tutorial=skip'), its set-ups on the floor's rooms and areas. What
+// only the old floor had is retired where it was checked, each with a dated note; a check that changed for the floor says so where it is.
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
@@ -81,20 +82,20 @@ function measure(w, h) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hc-')), file = path.join(dir, 'game.html');
     fs.writeFileSync(file, rd('game.html').replace(/<head>/i, '<head><base href="file://' + ROOT + '/">').replace(/<\/body>/i, () => SCRIPT));
     let dom = '';
-    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--window-size=' + w + ',' + h, '--virtual-time-budget=20000', '--dump-dom', require('./domstub.js').oldFloorPage('file://' + file)], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 100000, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = (e && e.stdout) || ''; }
+    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--window-size=' + w + ',' + h, '--virtual-time-budget=20000', '--dump-dom', require('./domstub.js').testPage('file://' + file)], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 100000, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { dom = (e && e.stdout) || ''; }
     try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}
     const m = dom.match(/<pre id="__hc">([\s\S]*?)<\/pre>/); return m ? JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')) : undefined;
 }
 
 (async () => {
-    const context = vm.createContext(makeBrowserSandbox({}, '?hexfloor=off'));
+    const context = vm.createContext(makeBrowserSandbox({}));
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context);
     const J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
     run('gameState.running = true; unlockedElements = new Set(ELEMENTS.map(e => e.id)); facilityPlayStart(); facilityBlackoutSet(false); canvas.width = 1280; canvas.height = 860;');   // (the page boots the facility: the start returns early; only the tutorial's blackout is lifted)
     run(`globalThis.__cell = (room, k) => { const cs = partyRoomCells(room); return cs[Math.floor(cs.length * (k === undefined ? 0.5 : k))]; };
-        globalThis.__fresh = (n) => { actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); squadMode = 'all'; selectedRole = null; floatingTexts.length = 0; frame = 1000; player.x = player.targetX = player.visualX = __cell('crystal_chamber')[0]; player.y = player.targetY = player.visualY = __cell('crystal_chamber')[1];
+        globalThis.__fresh = (n) => { actors = actors.filter(a => !(!!a && !!a.isRival) && !a.isClone && !a.isFollower); followers.length = 0; for (const k in followerByElement) followerByElement[k].length = 0; selectedUnits.clear(); squadMode = 'all'; selectedRole = null; floatingTexts.length = 0; frame = 1000; player.x = player.targetX = player.visualX = __cell('lab_hallway')[0]; player.y = player.targetY = player.visualY = __cell('lab_hallway')[1];
             for (let i = 0; i < n; i++) { spawnFollowerAtCrystal(['electric', 'core', 'fire', 'ice', 'toxic', 'flux'][i % 6]); const f = followers[followers.length - 1]; f.returningToCrystal = false; f.spawnProtection = 1e9; f.health = f.maxHealth = 1e7; f.currentWill = 1e5; f.x = player.x + 0.5 + i * 0.2; f.y = player.y + 0.5; } partyTick(); return followers.slice(); };
         globalThis.__say = () => floatingTexts.map(t => t.text).join(' | ');`);
 
@@ -102,7 +103,7 @@ function measure(w, h) {
     check('HOLD with one selected posts it (out of the squad AND the selection, so the orders go back to the squad); COME with nobody selected brings it back, says who came, and the squad\'s cards do not move', () => {
         const r = J(`(function(){ const fs = __fresh(3), o = {}, F = fs[1]; const slot = F.partySlot; selectedUnits.add(F); mixToolOrder('hold'); o.hold = [F.post, F.stance, partyIsMember(F), selectedUnits.size, getCommandPool().length, partyMembers().length];
             frame += 600; floatingTexts.length = 0; o.come = [mixToolOrder('follow'), partyIsMember(F), F.partySlot === slot, !!F.post, F.stance, __say(), floatingTexts.map(t => t.size).join()]; return o; })()`);
-        same(r.hold[0], 'crystal_chamber', 'its room'); same(r.hold[1], 'hold', 'stance'); same(r.hold[2], false, 'in the squad'); same(r.hold[3], 0, 'still selected after HOLD'); same(r.hold[4], 2, 'the orders reach the squad'); same(r.hold[5], 2, 'the squad');
+        same(r.hold[0], 'lab_hallway', 'its room'); same(r.hold[1], 'hold', 'stance'); same(r.hold[2], false, 'in the squad'); same(r.hold[3], 0, 'still selected after HOLD'); same(r.hold[4], 2, 'the orders reach the squad'); same(r.hold[5], 2, 'the squad');
         ok(r.come[0] >= 1, 'COME did not call it: ' + r.come[0]); same(r.come[1], true, 'it is back in the squad'); same(r.come[2], true, 'the same card'); same(r.come[3], false, 'it still holds'); same(r.come[4], 'follow', 'stance'); ok(/COME · .* IS BACK IN THE SQUAD/.test(r.come[5]), 'said ' + r.come[5]); same(r.come[6], '16', 'the message is not large');
     });
     check('COME calls back the follower held LAST first: with two held and one slot free the newer comes and the other keeps holding (SQUAD FULL, said large); with room for both, both come; the squad\'s own members are left as they were', () => {

@@ -6,8 +6,9 @@
 // "FLUX MOVE", "Square" (diagonals count as one step). The defaults the first build follows (FLUX-MOVEMENT.md §11): a move never cuts the walkable floor in two; it is kept with the save.
 // The rules and the transaction run in the sandbox, checked against the map built afresh (the floor's paint, the cells, the stretches of floor, the draw pieces); the chip, the grid, the prompt's buttons and the keys
 // in the real page, on a tablet and a phone (no Chromium: it says so and passes).
-// 2026-12-12, THE SWITCH TO THE HEXAGON FLOOR (docs/HEXAGON-SWITCH-PLAN.md §(e)): every address's floor is the hexagon floor now. This suite tests the OLD ground floor (its rooms, doorways,
-// relays, old tutorial or old Sewers), so it runs with ?hexfloor=off, the way back that still has it; what it holds is the old floor's, not what players get.
+// 2026-12-12, MOVED TO THE HEXAGON FLOOR (the owner, asked whether to move the suites still set up on the old ground floor: "Now"; docs/OPEN-QUESTIONS.md, "The capsule", item 3): from the
+// switch until then this suite ran on the old floor, the way back; it runs on the tests' own game now, the hexagon floor ('?tutorial=skip'), its set-ups on the floor's rooms and areas. What
+// only the old floor had is retired where it was checked, each with a dated note; a check that changed for the floor says so where it is.
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
@@ -86,13 +87,13 @@ function measure(w, h) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fx-')), file = path.join(dir, 'game.html');
     fs.writeFileSync(file, rd('game.html').replace(/<head>/i, '<head><base href="file://' + ROOT + '/">').replace(/<\/body>/i, () => SCRIPT));
     let dom = '';
-    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--window-size=' + w + ',' + h, '--virtual-time-budget=30000', '--dump-dom', require('./domstub.js').oldFloorPage('file://' + file)], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 120000 }); } catch (e) { dom = String(e.stdout || ''); }
+    try { dom = execFileSync(bin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--window-size=' + w + ',' + h, '--virtual-time-budget=30000', '--dump-dom', require('./domstub.js').testPage('file://' + file)], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 120000 }); } catch (e) { dom = String(e.stdout || ''); }
     try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}
     const m = dom.match(/<pre id="__fx">([\s\S]*?)<\/pre>/); return m ? JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')) : undefined;
 }
 
 async function boot(store) {
-    const context = vm.createContext(makeBrowserSandbox(store || {}, '?oldsewers&hexfloor=off')   /* (THE OLD SEWERS, gone from the game since 2026-12-07: THE UNDERGROUND in their place, tests/underground.js; the moves tested on their machinery are held here with the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */);
+    const context = vm.createContext(makeBrowserSandbox(store || {}, '?oldsewers&tutorial=skip')   /* (THE OLD SEWERS, gone from the game since 2026-12-07: THE UNDERGROUND in their place, tests/underground.js; the moves tested on their machinery are held here with the suites' switch, js/facilitymap.js OLD_SEWERS_ON) */);
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context);
@@ -112,7 +113,7 @@ async function boot(store) {
             let bad = 0; const B = F.bounds; for (let x = Math.floor(B.minX); x <= Math.ceil(B.maxX); x++) for (let y = Math.floor(B.minY); y <= Math.ceil(B.maxY); y++) { const k = x + ',' + y, w = facilityWalkable(x, y, F); if (w !== _fp.cells.has(k)) bad++; if ((w && facilityWalkable(x, y, P)) !== _fp.cellsP.has(k)) bad++; }
             o.cells = bad; o.world = world.length === _fp.cells.size && world.every(t => _fp.cells.has(t.x + ',' + t.y) && worldTileMap.get(t.x + ',' + t.y) === t);
             const now = _fp.items.filter(i => i.fp === 'prop' && !i.spriteOnly && i.kind !== 'bridge').map(i => i.id + '@' + i.x + ',' + i.y + (i.sx ? 'X' : '') + (i.sy ? 'Y' : '') + (i.top ? 'T' : '') + (i.lf ? 'L' : '')).sort().join('|');
-            const fresh = []; for (const s of F.solids) for (const it of _fpPropItems(s)) fresh.push(it.id + '@' + it.x + ',' + it.y + (it.sx ? 'X' : '') + (it.sy ? 'Y' : '') + (it.top ? 'T' : '') + (it.lf ? 'L' : '')); o.items = now === fresh.sort().join('|');
+            const fresh = []; for (const s of F.solids) if (!s.walk) for (const it of _fpPropItems(s)) fresh.push(it.id + '@' + it.x + ',' + it.y + (it.sx ? 'X' : '') + (it.sy ? 'Y' : '') + (it.top ? 'T' : '') + (it.lf ? 'L' : '')); o.items = now === fresh.sort().join('|');   /* (not a piece WALKED ON, the healing bay: drawn whole, once, as a sprite, js/facilityplay.js; the hexagon floor's, since 2026-12-12 on this check) */
             const inc = _fp.comp ? new Map(_fp.comp) : null; _fp.comp = null; const lab = _fpComps(); let same = !!inc && inc.size === lab.size; const m = new Map(), back = new Map();
             if (same) for (const [k, v] of lab) { const w = inc.get(k); if (w === undefined || (m.has(v) && m.get(v) !== w) || (back.has(w) && back.get(w) !== v)) { same = false; break; } m.set(v, w); back.set(w, v); }
             o.stretches = same; o.ix = fluxObjects().every(s => { const H = fluxHere(s); return fluxCellsOf(H.x0, H.y0, H.w, H.h).every(k => { const [x, y] = k.split(',').map(Number); return facilitySolidAt(x, y, F) === s && facilitySolidAt(x, y, P) === P.solids.find(q => q.id === s.id); }); });
