@@ -7517,7 +7517,7 @@ function _fmHex(f, s, px, py) {
         x = px + ox * (1 - FORMATION.empathetic);
         y = py + oy * (1 - FORMATION.empathetic);
     }
-    const h = cardHexStand(x, y, 1.8, (k, m) => hexTaken(f, k) || !_fmOk(px, py, m[0], m[1]));
+    const h = cardHexStand(x, y, 1.8, (k, m) => hexTaken(f, k) || !_fmOk(px, py, m[0], m[1]) || (typeof healBayAt === "function" && !!healBayAt(m[0], m[1])));
     if (!h)
         return null;
     const out = [h[0], h[1]];

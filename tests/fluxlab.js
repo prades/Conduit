@@ -102,7 +102,7 @@ async function boot(search, store) {
     return { run, J, store: sb.localStorage };
 }
 let ARENA9 = null;   // what moves in the game without the flag: the map's own movable objects (the arena's nine, the Sewers' machinery, the hazard containers), read from the map by the first check below (FLUX MOVE's own list of them is tests/fluxmove.js's)
-const ROOMS = 'arena,armory,catwalk_spur,catwalks,cold_annex,cold_storage,cold_tunnel,lab_hallway,observation_deck,sewers,subway_platform,subway_tracks';   // (on the hexagon floor since 2026-12-12: its one room, lab_hallway, in place of the old ground floor's eleven, the Crystal Chamber among them)
+const ROOMS = 'arena,armory,battle_stage,catwalk_spur,catwalks,cold_annex,cold_storage,cold_tunnel,lab_hallway,observation_deck,sewers,subway_platform,subway_tracks';   // (THE BATTLE STAGE since 2026-12-12, js/battlestage.js) (on the hexagon floor since 2026-12-12: its one room, lab_hallway, in place of the old ground floor's eleven, the Crystal Chamber among them)
 const ROOMS_OLD = 'arena,armory,catwalk_spur,catwalks,cold_annex,cold_storage,cold_tunnel,crystal_chamber,experiment_lab,front_lobby,lab_hallway,lab_passage,lounge,observation_deck,security_room,sewers,show_room,subway_platform,subway_tracks,teleport_room_1,teleport_room_2,teleport_stair_room';   // (the old floor's: the one check held there, below)   // (the subway's two since build 2026-11-15c; the Ant Nest's fourteen went with the Nest, 2026-12-11)
 //   // (the electrical domain's two rooms from build 2026-11-11d till it was deleted, 2026-12-11; the Catwalk Spur since build 2026-11-12v)
 
