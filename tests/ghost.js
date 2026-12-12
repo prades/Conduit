@@ -115,6 +115,9 @@ function snapshotRoots(names, caps) {
         if (ks.length > caps.coll) { put(p + '#keys', ks.length); ks = ks.slice(0, caps.coll); }
         for (const k of ks) { let x; try { x = v[k]; } catch (e) { continue; } walk(p + '.' + k, x, d + 1); }
     }
+    // (the drawing's caches last: one that points at a game object, as the battle view's _bvDraw.item at a map item, would otherwise claim it first, and the drawn run's state would read "@ref _bvDraw.item"
+    // where the ghost run's has the item itself: a difference of the snapshot, not of the game; met 2026-12-12)
+    const late = /^(_bvDraw|_coreDrawn|_psHeld)$/; names = names.filter(n => !late.test(n)).concat(names.filter(n => late.test(n)));
     for (const n of names) { let v; try { v = (0, eval)(n); } catch (e) { try { v = eval(n); } catch (e2) { continue; } } walk(n, v, 0); }
     return out;
 }
