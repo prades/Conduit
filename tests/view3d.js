@@ -909,7 +909,7 @@ const WTR = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.at
   var b = spawnFollowerProjectile(ts, ant, '#2f8cff', 1, 5, null, DMG_HIT_SHOT, { kind: 'waterbolt' }); step(3); R.bolt = { owned: !!b && view3dOwnsFx(b), st: st(), same: same() };
   for (var i = 0; i < 80 && followerProjectiles.indexOf(b) >= 0; i++) step(1); step(3); R.bolt.burst = A.memos().some(function (m) { return /^waterbolt:/.test(m); }); step(30);
   // STAGE 3 (docs/WATER-LINE.md §13.4): each second attack, ability and Ultimate fired by the game's own code, then drawn; nothing of the game's written
-  var S3 = out.s3 = {}, fx3 = function (key, made) { elementEffects.length = 0; followerProjectiles.length = 0; ants(); step(2); made(); step(10); var e = elementEffects.filter(function (x) { return x.by === hs || x.by === ts || x.by === dp || x.on === hs; })[0] || followerProjectiles[0];
+  var S3 = out.s3 = {}, fx3 = function (key, made) { elementEffects.length = 0; followerProjectiles.length = 0; ants(); step(2); made(); step(10); var mine = function (u) { return u === hs || u === ts || u === dp; }, e = elementEffects.filter(function (x) { return mine(x.by) || x.on === hs; })[0] || followerProjectiles.filter(function (p) { return mine(p.source); })[0];   /* (the three's own shot, not whichever shot is first: now and then another follower of the room's had one in the air, and the check read that one: 2026-12-11) */
       S3[key] = { owned: !!e && view3dOwnsFx(e), st: st(), same: same() }; for (var i = 0; i < 30; i++) step(1); elementEffects.length = 0; followerProjectiles.length = 0; };
   [hs, ts, dp].forEach(function (f) { f.ultimateCharge = 0; });
   fx3('whirlpool', function () { ant.x = hs.x + 1.6; whirlpool(hs); });
@@ -941,6 +941,60 @@ if (WTR !== null) {
         same(keys.filter(k => !(S[k] && S[k].same)).join(), '', 'changed the game');
     });
 }
+
+group('THE GROUND LINE IN 3D (docs/GROUND-LINE.md §5.2, stage 2; the owner, 2026-12-11: "Start building"): DUSTJAW, ADOBE and DUST FEELER, their approved models and their everyday attacks (the attacks\' looks the agent\'s, provisional)');
+// The three ground forms beside a foe in the Crystal Chamber (their own updates stopped); each everyday attack fired by the game's own code (ELEMENT_ATTACKS.ground, the Mages' shot with ADOBE's own landing).
+const GRD = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.attacks; gfxLow = false; _fp.gfxSaved = 'high'; put(13, 19); step(3);
+  var mk = function (ev, role, x, y) { spawnFollowerAtCrystal('ground'); var f = followers[followers.length - 1]; f.element = 'ground'; f.role = role; f.evolved = ev; f._moltAt = -9999; f.level = 20; f.testChamber = true; f.energy = ['ground', 'ground', 'ground']; _applyFollowerLevel(f, true);
+    f.x = x; f.y = y; f.returningToCrystal = false; f.update = function () {}; f.currentWill = 999; f.attackCooldown = 1e6; return f; };
+  var dj = mk('dustjaw', 'brawler', 13.4, 19.5), ad = mk('adobe', 'sniper', 12.0, 18.6), df = mk('dustfeeler', 'camper', 12.6, 19.4);
+  var ant = __foe(crystal.x, crystal.y, { exact: true }); ant.health = ant.maxHealth = 1e6; ant.spawnProtection = 0;
+  actors.forEach(function (u) { if (u !== player) u.update = function () {}; });
+  var ants = function () { ant.x = 14.5; ant.y = 19.5; ant.kbVX = ant.kbVY = 0; ant.health = ant.maxHealth; ant.slowed = 0; [dj, ad, df].forEach(function (f) { f.attackCooldown = 1e6; f.state = 'idle'; f.attackAnim = 0; }); };
+  ants(); step(3); out.types = A.types(); out.bodies = [V.has(dj), V.has(ad), V.has(df)];
+  out.bodyBad = ['dustjaw', 'adobe', 'dustfeeler'].map(function (id) { return [id, V.checkBody(id)]; }).filter(function (q) { return q[1]; });
+  var snap = function () { var keep = function (q) { var r = {}; Object.keys(q).forEach(function (k) { var v = q[k]; if (/^_(evo|hd)/.test(k)) return; if (v === null || typeof v !== 'object' && typeof v !== 'function') r[k] = v; }); return r; };
+    return JSON.stringify({ a: actors.map(keep), e: elementEffects.map(keep), p: followerProjectiles.map(keep) }); };
+  var same = function () { var s1 = snap(); for (var i = 0; i < 4; i++) V.draw(null); return snap() === s1; };
+  var st = function () { return JSON.parse(JSON.stringify(A.stats)); }, of = function (type, by) { return elementEffects.filter(function (e) { return e.type === type && (!by || e.by === by); })[0]; }, R = out.r = {};
+  // AT REST: each model moves on the view's own clock (the worm sways, ADOBE's bricks shift, the feelers twitch), and that writes nothing of the game's
+  R.rest = { same: same() };
+  // BITE (DUSTJAW's hit), RUBBLE BLAST (DUST FEELER's hit): ELEMENT_ATTACKS.ground, each with its 'impact' of earth; GRAVEL (ADOBE's): the Mages' shot, kind gravel, and its 'gravelburst' where it lands
+  dj.state = 'attack'; dj.attackAnim = 0; ELEMENT_ATTACKS.ground.physical(dj, ant); var bt = of('dustbite', dj), bi = elementEffects.filter(function (e) { return e.type === 'impact' && e.color === '#b9925e'; })[0]; step(9);
+  R.bite = { owned: !!bt && view3dOwnsFx(bt), hit: !!bi && view3dOwnsFx(bi), st: st(), same: same() }; step(30); elementEffects.length = 0; ants(); step(2);
+  df.state = 'attack'; df.attackAnim = 0; ELEMENT_ATTACKS.ground.physical(df, ant); var rb = of('rubbleblast', df), ri = elementEffects.filter(function (e) { return e.type === 'impact' && e.color === '#b9925e'; })[0]; step(6);
+  R.blast = { owned: !!rb && view3dOwnsFx(rb), hit: !!ri && view3dOwnsFx(ri), st: st(), same: same() }; step(30); elementEffects.length = 0; ants(); step(2);
+  var g = spawnFollowerProjectile(ad, ant, '#b9925e', 1, 5, evoShotOnHit(ad, 1), DMG_HIT_SHOT, { kind: 'gravel' }); step(3); R.gravel = { owned: !!g && view3dOwnsFx(g), st: st(), same: same() };
+  for (var i = 0; i < 80 && followerProjectiles.indexOf(g) >= 0; i++) step(1); var gb = of('gravelburst', ad); step(4); R.burst = { made: !!gb, owned: !!gb && view3dOwnsFx(gb), st: st(), same: same() }; step(34); elementEffects.length = 0; ants(); step(2);
+  // LOW graphics: fewer chips and puffs, never more
+  gfxLow = true; _fp.gfxSaved = 'low'; df.state = 'attack'; df.attackAnim = 0; ELEMENT_ATTACKS.ground.physical(df, ant); step(6); R.low = st(); gfxLow = false; _fp.gfxSaved = 'high'; step(30); elementEffects.length = 0; ants(); step(2);
+  // A FAULT in one form's drawing: that form's attacks go back to the 2D frame's, its body and the others stay the view's
+  dj.state = 'attack'; dj.attackAnim = 0; ELEMENT_ATTACKS.ground.physical(dj, ant); var b2 = of('dustbite', dj); step(2); A.breakFor('dustjaw'); step(2);
+  out.fault = { bad: A.bad(), owned: !!b2 && view3dOwnsFx(b2), state: VIEW3D.state, showing: VIEW3D.showing, body: V.has(dj), others: V.has(ad) && V.has(df) }; A.mend('dustjaw'); step(2);
+  out.bad = A.bad(); out.err = A.error();`));
+if (GRD !== null) {
+    check('their models build in the view (the approved designs, Nos. 952-954) and the registry has their entries: the bite, the gravel, the blast', () => {
+        ok(!GRD.none, 'the page left no result'); ok(!GRD.threw, GRD.threw); same(GRD.errs.join(' | '), '', 'errors'); same(GRD.state, 'ready', 'the view');
+        same(JSON.stringify(GRD.bodies), '[true,true,true]', 'their bodies the view\'s'); same(JSON.stringify(GRD.bodyBad), '[]', 'a body the view cannot build');
+        same(JSON.stringify([GRD.types.dustjaw, GRD.types.adobe, GRD.types.dustfeeler]), JSON.stringify([['dustbite', 'impact'], ['gravelburst', 'shot:gravel'], ['rubbleblast', 'impact']]), 'what each draws (stage 2: the everyday attacks only)');
+        same(JSON.stringify(GRD.bad), '[]', 'an entry failed: ' + GRD.err);
+    });
+    check('BITE, GRAVEL and RUBBLE BLAST: each the view\'s (the earth\'s impact with the bite and the blast too), drawn in 3D (chips of earth and stone, dust, a crack ring on the floor), fewer on LOW', () => {
+        const R = GRD.r; same(JSON.stringify([R.bite.owned, R.bite.hit, R.blast.owned, R.blast.hit, R.gravel.owned, R.burst.made, R.burst.owned]), '[true,true,true,true,true,true,true]', 'claimed: ' + JSON.stringify(R));
+        ok(R.bite.st.solids >= 3 && R.bite.st.smoke >= 3 && R.bite.st.flats >= 1, 'BITE: clods, dust and the crack ring: ' + JSON.stringify(R.bite.st));
+        ok(R.blast.st.solids >= 4 && R.blast.st.smoke >= 1, 'RUBBLE BLAST: its chunks in the air and the dust at its mounds: ' + JSON.stringify(R.blast.st));
+        ok(R.gravel.st.solids >= 2 && R.gravel.st.smoke >= 3, 'GRAVEL on its way: the tremor\'s dust and its pebbles: ' + JSON.stringify(R.gravel.st));
+        ok(R.burst.st.solids >= 6 && R.burst.st.flats >= 1 && R.burst.st.smoke >= 1, 'GRAVEL where it lands: the gravel, the crack, the dust: ' + JSON.stringify(R.burst.st));
+        ok(R.low.solids > 0 && R.low.solids < R.blast.st.solids, 'LOW graphics: ' + R.low.solids + ' chunks of ' + R.blast.st.solids);
+    });
+    check('at rest and through each attack, drawing writes nothing of the game\'s (the models\' slow motion runs on the view\'s own clock)', () => {
+        const R = GRD.r; same(JSON.stringify([R.rest.same, R.bite.same, R.blast.same, R.gravel.same, R.burst.same]), '[true,true,true,true,true]', 'unchanged');
+    });
+    check('a fault in DUSTJAW\'s drawing: its attacks go back to the 2D frame\'s; its body, ADOBE and DUST FEELER stay the view\'s and the view stays on', () => {
+        const F = GRD.fault; same(JSON.stringify([F.bad, F.owned, F.state, F.showing, F.body, F.others]), JSON.stringify([['dustjaw'], false, 'ready', true, true, true]), 'after the fault');
+    });
+}
+
 
 
 // STAGE 5, THE ENEMIES IN 3D (the wild ants' bite, GROUND SLAM, LEAP STRIKE, CALL FOR BACKUP) and YOUR ANT CLONES IN 3D: removed with the creatures and the clones, 2026-12-11

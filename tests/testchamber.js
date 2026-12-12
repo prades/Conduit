@@ -118,6 +118,18 @@ function onePage(query, post) {
         same(r.sq, 'maw:ice:brawler:10:ice|ice|ice unevolved:fire:camper:3:fire unevolved:none:sniper:4:', 'the three (a fourth place is not the squad\'s; no element cannot be evolved; level 3 stays 3)'); same(JSON.stringify([r.n, r.gone, r.noFell, r.max, r.asked]), '[3,true,true,3,3]', 'how many, the old ones gone, nobody felled');
         same(r.two, '1:jellyram:core:brawler:10:core|core|', 'two places at NOBODY (a level asked above the cap is the cap)');
     });
+    check('GROUND, an element not found yet whose forms are built (docs/GROUND-LINE.md §5.2, stage 2): the squad\'s list has it, marked TEST ONLY, EVOLVED; the cards\' list does not (it has no card yet); each role is its form (DUSTJAW, ADOBE, DUST FEELER), evolved whether asked or not, its own element in the slots asked, the chamber\'s own; the stock is given none of its cards', () => {
+        const r = ON.J(`(function(){ const made = testChamberSquadSet([{ element: 'ground', role: 'brawler', evolved: true, level: 10, cards: 3 }, { element: 'ground', role: 'sniper', evolved: false, level: 6, cards: 1 }, { element: 'ground', role: 'camper', evolved: true, level: 4, cards: 0 }]);
+            const o = { sq: __sq(), n: made.length, names: made.map(f => EVOLUTIONS[f.evolved] && EVOLUTIONS[f.evolved].name).join(), own: made.every(f => f.testChamber === true && f.element === 'ground' && f.health === f.maxHealth && f.maxHealth > 0),
+                forms: TEST_CHAMBER.roles.map(q => (testChamberForm('ground', q) || {}).id).join(), squadList: _tcSquadElements().some(e => e.id === 'ground'), cardList: _tcElements().some(e => e.id === 'ground'), unfound: _tcUnfound('ground'), found: _tcUnfound('fire'),
+                row: _tcSquadRow(0, { element: 'ground', role: 'brawler', evolved: true, level: 10, cards: 3 }).indexOf('>GROUND (TEST ONLY, EVOLVED)</option>') >= 0, fire: _tcSquadRow(0, { element: 'fire', role: 'brawler', evolved: true, level: 10, cards: 3 }).indexOf('>FIRE</option>') >= 0,
+                filled: testChamberEnergy(), els: ELEMENTS.filter(e => energyElementOk(e.id)).length, stock: energyCount('ground') };
+            testChamberSquadSet(TEST_CHAMBER.squad.slice()); return o; })()`);
+        same(r.sq, 'dustjaw:ground:brawler:10:ground|ground|ground adobe:ground:sniper:6:ground|| dustfeeler:ground:camper:4:||', 'the three (the one asked for unevolved is its form all the same: the element has no unevolved follower)'); same(r.names, 'DUSTJAW,ADOBE,DUST FEELER', 'their names');
+        same(JSON.stringify([r.n, r.own, r.forms]), '[3,true,"dustjaw,adobe,dustfeeler"]', 'how many, the chamber\'s own at full health, the form of each role');
+        same(JSON.stringify([r.squadList, r.cardList, r.unfound, r.found, r.row, r.fire]), '[true,false,true,false,true,true]', 'the lists and the mark (an element that is found has no mark)');
+        same(JSON.stringify([r.filled === r.els, r.stock]), '[true,0]', 'the stock: every other element filled, none of GROUND\'s');
+    });
     check('an unevolved follower with a card at the evolving level evolves by the game\'s own rule (js/evolution.js evoCheck), as the panel says; one with no card does not', () => {
         const r = ON.J(`(function(){ const m = testChamberSquadSet([{ element: 'electric', role: 'sniper', evolved: false, level: EVOLVE_LEVEL }, { element: 'none', role: 'sniper', evolved: false, level: EVOLVE_LEVEL + 5 }]);
             const o = { was: [m[0].evolved || null, m[1].evolved || null], did: [evoCheck(m[0]), evoCheck(m[1])], now: [m[0].evolved || null, m[1].evolved || null] }; testChamberSquadSet(TEST_CHAMBER.squad.slice()); return o; })()`);

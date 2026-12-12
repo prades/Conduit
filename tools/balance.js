@@ -36,6 +36,7 @@ async function collect() {
             followers.splice(followers.indexOf(f), 1); actors = actors.filter(a => a !== f);
         }
         out.statusChance = PRIMARY_STATUS_CHANCE; out.blindMiss = BLIND_MISS; out.power = ENERGY.power.slice();
+        out.noType = typeof DMG_NO_TYPE !== 'undefined' ? DMG_NO_TYPE : {};   /* (the cells of the coverage grid left empty on purpose: js/damage.js) */
         return out; })()`);
 }
 
@@ -99,9 +100,12 @@ function render(D, M) {
     // THE COVERAGE GRID (the owner, 2026-11-13: "you can have like a fire piercing damage or a flux crushing damage just every single thing at your disposal if you try to get it"): for each element and
     // each of the four types, the forms whose everyday attack or alternate is declared that type (DMG_FORM, js/damage.js). An empty cell is a pairing the player cannot get yet.
     { const TYPES = ['slashing', 'piercing', 'crushing', 'elemental'], els = []; for (const f of D.forms) if (els.indexOf(f.element) < 0) els.push(f.element);
-      let empty = 0, rows = '';
-      for (const e of els) { rows += '<tr><td>' + el({ element: e }) + '</td>'; for (const t of TYPES) { const who = []; for (const f of D.forms) if (f.element === e) { if (f.mainType === t) who.push(f.name + ' (everyday)'); if (f.altType === t) who.push(f.name + ' (alternate)'); if (f.extraType === t) who.push(f.name + ' (extra)'); } if (!who.length) empty++; rows += '<td>' + (who.length ? esc(who.join(', ')) : '<b class="flag">EMPTY</b>') + '</td>'; } rows += '</tr>\n'; }
-      h += '<h2>4. The coverage grid: every element with every damage type</h2>\n<p>The rule: for each element and each of the four types, some form of that element has an attack of that type, so the player can bring it if they try. <b>' + (els.length * TYPES.length - empty) + ' of ' + (els.length * TYPES.length) + '</b> are filled' + (empty ? '; the empty ones are waiting for an attack to be designed' : '') + '. (The type shown is the attack&#39;s declared type; a move that deals no damage does not really fill its cell.)</p>\n' +
+      // (a cell left empty ON PURPOSE, js/damage.js DMG_NO_TYPE: GROUND has no Slashing and no Crushing attack; it is said so, not flagged, and is not one of the cells counted)
+      let empty = 0, none = 0, rows = ''; const NO = D.noType || {}, noted = [];
+      for (const e of els) { rows += '<tr><td>' + el({ element: e }) + '</td>'; for (const t of TYPES) { const who = []; for (const f of D.forms) if (f.element === e) { if (f.mainType === t) who.push(f.name + ' (everyday)'); if (f.altType === t) who.push(f.name + ' (alternate)'); if (f.extraType === t) who.push(f.name + ' (extra)'); }
+          const skip = !who.length && (NO[e] || []).indexOf(t) >= 0; if (skip) { none++; noted.push(e + ' ' + t); } else if (!who.length) empty++; rows += '<td>' + (who.length ? esc(who.join(', ')) : skip ? '<span class="mut">none, on purpose</span>' : '<b class="flag">EMPTY</b>') + '</td>'; } rows += '</tr>\n'; }
+      const cells = els.length * TYPES.length - none;
+      h += '<h2>4. The coverage grid: every element with every damage type</h2>\n<p>The rule: for each element and each of the four types, some form of that element has an attack of that type, so the player can bring it if they try. <b>' + (cells - empty) + ' of ' + cells + '</b> are filled' + (empty ? '; the empty ones are waiting for an attack to be designed' : '') + '.' + (none ? ' ' + none + ' more are left out on purpose (' + esc(noted.join(', ')) + '): that element has no attack of that type by design.' : '') + ' (The type shown is the attack&#39;s declared type; a move that deals no damage does not really fill its cell.)</p>\n' +
           '<div class="tw"><table><thead><tr><th>Element</th>' + TYPES.map(t => '<th>' + t.charAt(0).toUpperCase() + t.slice(1) + '</th>').join('') + '</tr></thead><tbody>\n' + rows + '</tbody></table></div>\n'; }
 
     // table 3: what each form does, as the game's INFO card says it

@@ -18631,6 +18631,625 @@ fx(948, "THE MANTA RAY, the electric technician from the owner's concept sheet (
     fx(951, 'DIVEPOD, the water Technician (approved 2026-11-29, "That\'s fine"): a little submarine drone, one narrow softly rounded box white all over, a groove recessed round its middle, the Hydra Stone\'s blue crystal inlaid flush at its front, four clear portholes, no eyes, a small exit hole at its rear puffing bubbles that rise, three short white legs; it floats a little.', () => design(2));
 })();
 ;
+/* design/evolutions/forms44.js */
+(function () {
+    const GLOW = '#ffdf9a', HALO = '#f0932e';
+    let seed = 7;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    const sm = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+    function dirtTex(size, s0, rgb, dark) {
+        seed = s0;
+        const c = document.createElement('canvas');
+        c.width = c.height = size;
+        const g = c.getContext('2d'), img = g.createImageData(size, size), d = img.data;
+        const pts = n => { const P = []; for (let i = 0; i < n; i++)
+            P.push([rnd() * size, rnd() * size, 0.95 + 0.1 * rnd()]); return P; }, P1 = pts(20), P2 = pts(110);
+        const edge = (P, x, y) => {
+            let d1 = 1e9, d2 = 1e9, k = 0;
+            for (let i = 0; i < P.length; i++) {
+                let dx = Math.abs(x - P[i][0]), dy = Math.abs(y - P[i][1]);
+                if (dx > size / 2)
+                    dx = size - dx;
+                if (dy > size / 2)
+                    dy = size - dy;
+                const q = dx * dx + dy * dy;
+                if (q < d1) {
+                    d2 = d1;
+                    d1 = q;
+                    k = i;
+                }
+                else if (q < d2)
+                    d2 = q;
+            }
+            return [Math.sqrt(d2) - Math.sqrt(d1), k, Math.sqrt(d1)];
+        };
+        for (let y = 0; y < size; y++)
+            for (let x = 0; x < size; x++) {
+                const [e1, k1, c1] = edge(P1, x, y), [e2] = edge(P2, x, y);
+                const w = size * 0.014 * (0.55 + 0.9 * (0.5 + 0.5 * Math.sin(x * TAU / size * 2 + 1.3) * Math.sin(y * TAU / size * 3 + 0.4)));
+                const crack = sm(1 - e1 / w), lip = Math.max(0, 1 - e1 / (w * 5)), hair = 0.42 * sm(1 - e2 / (size * 0.006));
+                const tone = P1[k1][2] * (1.05 - 0.13 * lip - 0.05 * Math.min(1, c1 / (size * 0.16))) * (0.96 + 0.08 * rnd()), m = Math.max(crack, hair), o = (y * size + x) * 4;
+                for (let j = 0; j < 3; j++)
+                    d[o + j] = Math.max(0, Math.min(255, rgb[j] * tone * (1 - m) + dark[j] * m));
+                d[o + 3] = 255;
+            }
+        g.putImageData(img, 0, 0);
+        const t = new T.CanvasTexture(c);
+        t.encoding = T.sRGBEncoding;
+        t.wrapS = t.wrapT = T.RepeatWrapping;
+        t.anisotropy = 4;
+        return t;
+    }
+    const TEXS = {}, tex = (key, s0, rgb, dark) => TEXS[key] || (TEXS[key] = dirtTex(256, s0, rgb, dark));
+    const matOf = (base, rx, ry, o) => {
+        const t = base.clone();
+        t.needsUpdate = true;
+        t.repeat.set(rx, ry);
+        o = o || {};
+        const m = new T.MeshStandardMaterial({ color: o.tint || 0xffffff, map: t, bumpMap: t, bumpScale: o.bump === undefined ? 0.03 : o.bump, roughness: 0.97, metalness: 0, flatShading: !!o.flat });
+        m.envMapIntensity = 0.3;
+        return m;
+    };
+    const dirtMat = (rx, ry, o) => matOf(tex('dirt', 11, [176, 164, 146], [60, 50, 42]), rx, ry, o);
+    const greyMat = (rx, ry, o) => matOf(tex('grey', 11, [143, 145, 148], [52, 54, 58]), rx, ry, o);
+    const brickMat = (rx, ry, o) => matOf(tex('brick', 23, [203, 201, 195], [96, 95, 92]), rx, ry, o);
+    const DARK = () => new T.MeshStandardMaterial({ color: 0x150e09, roughness: 1, metalness: 0 });
+    function clod(r, s0, sq, mat) {
+        const geo = new T.IcosahedronGeometry(r, 1), p = geo.attributes.position;
+        for (let i = 0; i < p.count; i++) {
+            const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + 0.24 * Math.sin(x / r * 5.1 + s0) * Math.sin(y / r * 4.3 + s0 * 1.7) + 0.13 * Math.sin(z / r * 7.7 + s0 * 0.6);
+            p.setXYZ(i, x * k, y * k * (sq || 0.7), z * k);
+        }
+        geo.computeVertexNormals();
+        return new T.Mesh(geo, mat);
+    }
+    function cracks(n, r0, r1, s0) {
+        seed = s0;
+        const pos = [];
+        for (let k = 0; k < n; k++) {
+            let a = k * TAU / n + 0.5 * (rnd() - 0.5), r = r0, w = 0.02 + 0.012 * rnd();
+            const L = r1 * (0.7 + 0.45 * rnd()), steps = 5;
+            let px = Math.cos(a) * r, pz = Math.sin(a) * r;
+            for (let i = 0; i < steps; i++) {
+                a += 0.5 * (rnd() - 0.5);
+                const r2 = r + (L - r0) / steps, qx = Math.cos(a) * r2, qz = Math.sin(a) * r2, w2 = w * (1 - (i + 1) / steps), nx = -Math.sin(a), nz = Math.cos(a);
+                pos.push(px - nx * w, 0, pz - nz * w, px + nx * w, 0, pz + nz * w, qx + nx * w2, 0, qz + nz * w2, px - nx * w, 0, pz - nz * w, qx + nx * w2, 0, qz + nz * w2, qx - nx * w2, 0, qz - nz * w2);
+                px = qx;
+                pz = qz;
+                r = r2;
+                w = w2;
+            }
+        }
+        const geo = new T.BufferGeometry();
+        geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+        geo.computeVertexNormals();
+        const m = new T.Mesh(geo, new T.MeshBasicMaterial({ color: 0x140d08, side: T.DoubleSide }));
+        m.position.y = 0.006;
+        return m;
+    }
+    function bristled(o) {
+        const len = o.len, az = o.az, e0 = o.e0, e1 = o.e1, ph = o.ph, N = 40, M2 = 8, HB = o.hb, fg = G();
+        seed = o.s0;
+        const br = [];
+        o.rows.forEach((row, ri) => { for (let k = 0; k < o.nb; k++)
+            br.push([row, 0.08 + 0.88 * (k + 0.5 * (ri % 2)) / o.nb, 0.8 + 0.4 * rnd()]); });
+        const sp = new Float32Array((N + 1) * M2 * 3), si = [];
+        for (let i = 0; i < N; i++)
+            for (let j = 0; j < M2; j++) {
+                const a = i * M2 + j, a2 = i * M2 + (j + 1) % M2;
+                si.push(a, a2, a + M2, a2, a2 + M2, a + M2);
+            }
+        const sg = new T.BufferGeometry();
+        sg.setAttribute('position', new T.BufferAttribute(sp, 3));
+        sg.setIndex(si);
+        const shaft = new T.Mesh(sg, BRISTLE.shaft());
+        shaft.frustumCulled = false;
+        fg.add(shaft);
+        const vp = new Float32Array(br.length * 18), vg = new T.BufferGeometry();
+        vg.setAttribute('position', new T.BufferAttribute(vp, 3));
+        const hairs = new T.Mesh(vg, BRISTLE.hair());
+        hairs.frustumCulled = false;
+        fg.add(hairs);
+        const P = [], D = [], Nn = [], W = [];
+        for (let i = 0; i <= N; i++) {
+            P.push([0, 0, 0]);
+            D.push([0, 0, 0]);
+            Nn.push([0, 0, 0]);
+            W.push([0, 0, 0]);
+        }
+        const prof = s => o.bl * (0.35 + 0.65 * sm((s - 0.04) / 0.2)) * (1 - 0.65 * sm((s - 0.7) / 0.3));
+        const rad = s => o.r0 * (0.72 + 0.28 * sm(s / 0.3)) * (1 - 0.7 * sm((s - 0.35) / 0.65)) * (1 - 0.55 * sm((s - 0.9) / 0.1)) + 0.004;
+        const C = [0, 0, 0];
+        const at = (s, out) => { const f = Math.max(0, Math.min(N - 1e-6, s * N)), i = Math.floor(f), u = f - i; for (let k = 0; k < 3; k++)
+            out[k] = P[i][k] + (P[i + 1][k] - P[i][k]) * u; return i; };
+        fg.pose = (t, ac, ts) => {
+            const ds = len / N, live = ts !== undefined;
+            let x = 0, y = -0.04, z = 0;
+            const flick = live ? 0.22 * Math.pow(Math.max(0, Math.sin(1.3 * ts + ph)), 20) * Math.sin(25 * ts) : 0, tap = live ? (o.tap || 0) * Math.pow(Math.max(0, Math.sin(0.9 * ts + ph * 1.3 + 2)), 14) : 0;
+            const swE = live ? 0.07 * Math.sin(1.7 * ts + ph) : 0.04 * Math.sin(1.6 * t + ph), swA = live ? 0.1 * Math.sin(1.1 * ts + ph * 1.7) : 0.05 * Math.sin(1.6 * t + ph * 1.7);
+            for (let i = 0; i <= N; i++) {
+                const s = i / N, e = e0 + (e1 - e0) * Math.pow(s, 1.25) + (swE + flick - tap) * s - 0.5 * ac * s, a = az * (1 - 0.45 * ac) + swA * s;
+                const ce = Math.cos(e), se = Math.sin(e), ca = Math.cos(a), sa = Math.sin(a);
+                P[i][0] = x;
+                P[i][1] = y;
+                P[i][2] = z;
+                D[i][0] = ca * ce;
+                D[i][1] = se;
+                D[i][2] = sa * ce;
+                Nn[i][0] = -ca * se;
+                Nn[i][1] = ce;
+                Nn[i][2] = -sa * se;
+                W[i][0] = -sa;
+                W[i][1] = 0;
+                W[i][2] = ca;
+                const r = rad(s);
+                for (let j = 0; j < M2; j++) {
+                    const q = j / M2 * TAU, cq = Math.cos(q), sq = Math.sin(q), k = (i * M2 + j) * 3;
+                    sp[k] = x + (Nn[i][0] * cq + W[i][0] * sq) * r;
+                    sp[k + 1] = y + Nn[i][1] * cq * r;
+                    sp[k + 2] = z + (Nn[i][2] * cq + W[i][2] * sq) * r;
+                }
+                x += D[i][0] * ds;
+                y += D[i][1] * ds;
+                z += D[i][2] * ds;
+            }
+            let k = 0;
+            const w3 = (px, py, pz) => { vp[k] = px; vp[k + 1] = py; vp[k + 2] = pz; k += 3; };
+            for (const [row, s, share] of br) {
+                const i = at(s, C), d = D[i], n = Nn[i], w = W[i], rs = rad(s), L = 1.05 * rs + prof(s) * share;
+                let ex = n[0] * row[0] + w[0] * row[1] + d[0] * row[2], ey = n[1] * row[0] + w[1] * row[1] + d[1] * row[2], ez = n[2] * row[0] + w[2] * row[1] + d[2] * row[2];
+                const el = Math.hypot(ex, ey, ez) || 1;
+                ex /= el;
+                ey /= el;
+                ez /= el;
+                let cx = d[1] * ez - d[2] * ey, cy = d[2] * ex - d[0] * ez, cz = d[0] * ey - d[1] * ex;
+                const cl = Math.hypot(cx, cy, cz) || 1;
+                cx /= cl;
+                cy /= cl;
+                cz /= cl;
+                const tx = C[0] + ex * L, ty = C[1] + ey * L, tz = C[2] + ez * L, b0 = 0.8 * rs, bx = C[0] + ex * b0, by = C[1] + ey * b0, bz = C[2] + ez * b0;
+                w3(bx - d[0] * HB, by - d[1] * HB, bz - d[2] * HB);
+                w3(bx + d[0] * HB, by + d[1] * HB, bz + d[2] * HB);
+                w3(tx, ty, tz);
+                w3(bx - cx * HB, by - cy * HB, bz - cz * HB);
+                w3(bx + cx * HB, by + cy * HB, bz + cz * HB);
+                w3(tx, ty, tz);
+            }
+            sg.attributes.position.needsUpdate = true;
+            sg.computeVertexNormals();
+            vg.attributes.position.needsUpdate = true;
+            vg.computeVertexNormals();
+        };
+        return fg;
+    }
+    const BRISTLE = { _s: null, _h: null,
+        shaft() { if (!this._s) {
+            this._s = new T.MeshStandardMaterial({ color: 0x0e0e11, roughness: 0.4, metalness: 0.15 });
+            this._s.envMapIntensity = 0.7;
+        } return this._s; },
+        hair() { if (!this._h) {
+            this._h = new T.MeshStandardMaterial({ color: 0x0c0c10, roughness: 0.6, metalness: 0.04, side: T.DoubleSide });
+            this._h.envMapIntensity = 0.4;
+        } return this._h; } };
+    function dustjaw() {
+        const g = G(), b = G();
+        g.add(b);
+        b.scale.setScalar(2.3);
+        b.rotation.y = -PI / 2;
+        const K = 76, ND = 9, M2 = 32, L0 = 1.42, RT = 0.15, CAP = 0.19;
+        const LIP = [[0.150, 0.092, 1, 1], [0.1555, 0.083, 1, 1], [0.1535, 0.075, 1, 1], [0.146, 0.070, 2, 1], [0.125, 0.066, 2, 0.8], [0.097, 0.060, 2, 0.55], [0.072, 0.05, 3, 1], [0.062, 0, 3, 1]];
+        const CN = ND + LIP.length, NR = K + 1 + CN, OPEN = 0.3;
+        const lin = h => new T.Color(h).convertSRGBToLinear();
+        const BACK = lin(0xa9705c), BELLY = lin(0xdcaa94), BAND = lin(0xd09a86), HEAD = lin(0x99604f), LIPC = lin(0x8a5346), GUM = lin(0x5c2c24), THROAT = lin(0x150e09);
+        const skin = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.48, metalness: 0 });
+        skin.envMapIntensity = 0.5;
+        const lump = dirtMat(1, 1, { flat: true }), dark = DARK();
+        const tooth = new T.MeshStandardMaterial({ color: 0xece2cb, roughness: 0.55, metalness: 0, flatShading: true });
+        const hole = new T.Mesh(new T.CircleGeometry(0.27, 24), dark);
+        hole.rotation.x = -PI / 2;
+        hole.position.y = 0.008;
+        b.add(hole);
+        b.add(cracks(9, 0.3, 0.58, 31));
+        seed = 5;
+        for (let i = 0; i < 11; i++) {
+            const a = i * TAU / 11 + 0.4 * (rnd() - 0.5), r = 0.3 + 0.09 * rnd(), s = 0.075 + 0.07 * rnd(), c = clod(s, 3 + i * 7, 0.62 + 0.25 * rnd(), lump);
+            c.position.set(Math.cos(a) * r, s * 0.34, Math.sin(a) * r);
+            c.rotation.set(rnd() * 0.6, rnd() * TAU, rnd() * 0.6);
+            b.add(c);
+        }
+        for (let i = 0; i < 7; i++) {
+            const a = rnd() * TAU, r = 0.5 + 0.2 * rnd(), s = 0.028 + 0.03 * rnd(), c = clod(s, 90 + i * 5, 0.7, lump);
+            c.position.set(Math.cos(a) * r, s * 0.4, Math.sin(a) * r);
+            c.rotation.y = rnd() * TAU;
+            b.add(c);
+        }
+        const saddle = s => sm((s - 0.29) / 0.035) * (1 - sm((s - 0.4) / 0.035));
+        const fine = s => 1 - sm((s - 0.72) / 0.2);
+        const rad = s => (0.2 - 0.05 * sm(s / 0.8)) * (1 + 0.04 * saddle(s)) * (1 + 0.011 * fine(s) * Math.cos(TAU * s * 46));
+        const RR = new Float32Array(NR), OFF = new Float32Array(NR), MO = new Float32Array(NR), CS = [], SN = [];
+        for (let j = 0; j < M2; j++) {
+            CS.push(Math.cos(j / M2 * TAU));
+            SN.push(Math.sin(j / M2 * TAU));
+        }
+        const col = new Float32Array(NR * M2 * 3), pos = new Float32Array(NR * M2 * 3), idx = [], c = new T.Color(), fL = Math.acos(0.1 / RT);
+        for (let i = 0; i < NR; i++) {
+            const sB = Math.min(1, i / K);
+            let q = null;
+            if (i <= K)
+                RR[i] = rad(sB);
+            else {
+                const j = i - K;
+                if (j <= ND) {
+                    const f = j / ND * fL;
+                    OFF[i] = CAP * Math.sin(f);
+                    RR[i] = rad(1) * Math.cos(f);
+                    MO[i] = sm((j / ND - 0.35) / 0.65);
+                }
+                else {
+                    q = LIP[j - ND - 1];
+                    OFF[i] = q[0];
+                    RR[i] = q[1];
+                    MO[i] = 1;
+                }
+            }
+            for (let j = 0; j < M2; j++) {
+                const o = (i * M2 + j) * 3;
+                c.copy(BACK).lerp(BELLY, sm(0.5 + 0.62 * CS[j])).lerp(BAND, 0.75 * saddle(sB)).multiplyScalar(1 - 0.05 * fine(sB) * (0.5 - 0.5 * Math.cos(TAU * sB * 46)));
+                c.lerp(HEAD, 0.45 * sm((i / (K + ND) - 0.78) / 0.2));
+                if (q) {
+                    if (q[2] === 1)
+                        c.lerp(LIPC, 0.6);
+                    else if (q[2] === 2)
+                        c.copy(GUM).multiplyScalar(q[3]);
+                    else
+                        c.copy(THROAT);
+                }
+                col[o] = c.r;
+                col[o + 1] = c.g;
+                col[o + 2] = c.b;
+            }
+        }
+        for (let i = 0; i < NR - 1; i++)
+            for (let j = 0; j < M2; j++) {
+                const a = i * M2 + j, a2 = i * M2 + (j + 1) % M2;
+                idx.push(a, a + M2, a2, a2, a + M2, a2 + M2);
+            }
+        const geo = new T.BufferGeometry();
+        geo.setAttribute('position', new T.BufferAttribute(pos, 3));
+        geo.setAttribute('color', new T.BufferAttribute(col, 3));
+        geo.setIndex(idx);
+        const body = new T.Mesh(geo, skin);
+        body.frustumCulled = false;
+        b.add(body);
+        const head = G(), teeth = G(), UP = new T.Vector3(0, 1, 0), dir = new T.Vector3();
+        head.add(teeth);
+        b.add(head);
+        const ring = (n, off, r, len, wid, tilt, a0) => {
+            for (let i = 0; i < n; i++) {
+                const a = a0 + i * TAU / n, m = new T.Mesh(new T.ConeGeometry(wid, len, 5), tooth);
+                dir.set(-Math.cos(a) * Math.cos(tilt), Math.sin(tilt), -Math.sin(a) * Math.cos(tilt));
+                m.quaternion.setFromUnitVectors(UP, dir);
+                m.position.set(Math.cos(a) * r + dir.x * len / 2, off + dir.y * len / 2, Math.sin(a) * r + dir.z * len / 2);
+                teeth.add(m);
+            }
+        };
+        ring(10, 0.122, 0.067, 0.042, 0.014, 0.3, 0);
+        ring(7, 0.098, 0.06, 0.032, 0.012, 0.3, 0.3);
+        function update(t, act) {
+            const ac = act || 0, live = S.ts !== undefined, u1 = live ? 1.1 * S.ts : 1.6 * t, u2 = live ? 0.8 * S.ts : 1.6 * t, amp = live ? 1 : 0.6;
+            S.lt = t;
+            S.la = ac;
+            const th0 = -0.26 + 0.6 * ac + 0.05 * amp * Math.sin(u1), th1 = 2.28 - 0.62 * ac + 0.1 * amp * Math.sin(u1 + 1.1), ds = (L0 - CAP) * (1 + 0.14 * ac) / K, SW = 0.09 * amp * (1 - 0.7 * ac);
+            let x = -0.03, y = -0.06, tx = 0, ty = 1, zz = 0, bx = 0, by = 0;
+            for (let i = 0; i < NR; i++) {
+                if (i <= K) {
+                    const sB = i / K, th = th0 + (th1 - th0) * sm((sB - 0.43) / 0.57);
+                    tx = Math.sin(th);
+                    ty = Math.cos(th);
+                    zz = SW * sB * sB * Math.sin(u2 + 1.6 * sB);
+                    if (i === K) {
+                        bx = x;
+                        by = y;
+                    }
+                }
+                const cx = i <= K ? x : bx + tx * OFF[i], cy = i <= K ? y : by + ty * OFF[i], nx = ty, ny = -tx, r = RR[i] * (1 + OPEN * ac * MO[i]);
+                for (let j = 0; j < M2; j++) {
+                    const o = (i * M2 + j) * 3;
+                    pos[o] = cx + nx * CS[j] * r;
+                    pos[o + 1] = cy + ny * CS[j] * r;
+                    pos[o + 2] = zz + SN[j] * r;
+                }
+                if (i < K) {
+                    x += tx * ds;
+                    y += ty * ds;
+                }
+            }
+            geo.attributes.position.needsUpdate = true;
+            geo.computeVertexNormals();
+            head.position.set(bx, by, zz);
+            dir.set(tx, ty, 0);
+            head.quaternion.setFromUnitVectors(UP, dir);
+            teeth.scale.set(1 + OPEN * ac, 1, 1 + OPEN * ac);
+        }
+        const S = { g, core: 0.5, ts: undefined, update };
+        update(0.5, 0);
+        return S;
+    }
+    function adobe() {
+        const g = G(), b = G();
+        g.add(b);
+        b.scale.setScalar(2.1);
+        b.rotation.y = -PI / 2;
+        const bodyG = G();
+        b.add(bodyG);
+        seed = 41;
+        const FH = 0.25, FW = 0.38, CH = 0.135, J = 0.02, TH = 0.13, N = 6;
+        const P = [0.5, 0.415, 0.385, 0.365, 0.35, 0.325, 0.265];
+        const LIT = [0.3, 0.55, 1, 0.6, 0.35, 0.3];
+        const y0 = FH - 0.03, yOf = k => y0 + (k + 0.5) * CH, bh = CH - J, Wm = k => (P[k] + P[k + 1]) / 2;
+        const prof = y => { const u = Math.max(0, Math.min(N - 1e-6, (y - y0) / CH)), k = Math.floor(u); return P[k] + (P[k + 1] - P[k]) * (u - k); };
+        const mats = [greyMat(1, 1, { bump: 0.02 }), greyMat(1, 1, { bump: 0.02, tint: 0xe0e0e0 }), greyMat(1, 1, { bump: 0.02, tint: 0xcdd0d6 })], pale = brickMat(1, 1, { bump: 0.015 });
+        const GL = new T.Color(GLOW).convertSRGBToLinear(), DK = new T.Color('#1b1612').convertSRGBToLinear(), lits = [];
+        const lit = f => { const m = new T.MeshBasicMaterial({ color: DK.clone().lerp(GL, f), toneMapped: false }); lits.push(m); return m; };
+        function brick(lx, ly, lz, ku, kv) {
+            const r = 0.017, s0 = 9 * rnd(), geo = new T.BoxGeometry(lx, ly, lz, 3, 3, 3), p = geo.attributes.position, uv = geo.attributes.uv, H = [lx / 2, ly / 2, lz / 2];
+            for (let i = 0; i < p.count; i++) {
+                const v = [p.getX(i), p.getY(i), p.getZ(i)], c = [0, 0, 0], n = [0, 0, 0];
+                for (let a = 0; a < 3; a++) {
+                    const h = H[a] - r;
+                    if (Math.abs(v[a]) < H[a] - 1e-6)
+                        v[a] = Math.sign(v[a]) * h;
+                    c[a] = Math.max(-h, Math.min(h, v[a]));
+                    n[a] = v[a] - c[a];
+                }
+                const l = Math.hypot(n[0], n[1], n[2]) || 1, k = r + 0.004 * Math.sin(v[0] * 23 + s0) * Math.sin(v[1] * 19 + s0 * 1.3 + v[2] * 17);
+                p.setXYZ(i, c[0] + n[0] / l * k, c[1] + n[1] / l * k, c[2] + n[2] / l * k);
+            }
+            const ou = rnd(), ov = rnd();
+            for (let i = 0; i < uv.count; i++)
+                uv.setXY(i, uv.getX(i) * (ku || 0.36) + ou, uv.getY(i) * (kv || 0.26) + ov);
+            geo.computeVertexNormals();
+            return geo;
+        }
+        const put = (geo, x, y, z, mat) => { const m = new T.Mesh(geo, mat || mats[Math.floor(rnd() * 3) % 3]); m.position.set(x, y, z); m.rotation.y = 0.03 * (rnd() - 0.5); bodyG.add(m); return m; };
+        const lay = (m, k) => {
+            m.updateMatrix();
+            const geo = m.geometry;
+            geo.applyMatrix4(m.matrix);
+            m.position.set(0, 0, 0);
+            m.rotation.set(0, 0, 0);
+            m.updateMatrix();
+            const q = geo.attributes.position, w = Wm(k);
+            for (let i = 0; i < q.count; i++) {
+                const f = prof(q.getY(i)) / w;
+                q.setXYZ(i, q.getX(i) * f, q.getY(i), q.getZ(i) * f);
+            }
+            geo.computeVertexNormals();
+            return m;
+        };
+        for (const sx of [-1, 1])
+            for (const sz of [-1, 1])
+                put(brick(FW, FH, FW, 0.62, 0.5), sx * (P[0] + 0.13 - FW / 2), FH / 2, sz * (P[0] + 0.13 - FW / 2), mats[0]);
+        let PA = 0, PL = 0;
+        const shifting = [], wall = (m, dx, dz) => { const i = shifting.length; shifting.push([m, dx, dz, (i * 2.399963) % TAU, 0.45 + 0.6 * ((i * 0.618034) % 1)]); return m; };
+        for (let k = 0; k < N - 1; k++) {
+            const w = Wm(k), y = yOf(k), fullX = k % 2 === 1, off = w - TH / 2;
+            for (const s of [-1, 1]) {
+                {
+                    const n = 3, L = 2 * w / n;
+                    for (let i = 0; i < n; i++) {
+                        const a = -w + (i + 0.5) * L, o = s * (off + 0.012 * (rnd() - 0.5));
+                        wall(lay(fullX ? put(brick(TH, bh, L - J), o, y, a) : put(brick(L - J, bh, TH), a, y, o), k), fullX ? s : 0, fullX ? 0 : s);
+                    }
+                }
+                {
+                    const span = 2 * (w - TH), n = 2, L = span / n;
+                    for (let i = 0; i < n; i++) {
+                        const a = -span / 2 + (i + 0.5) * L, o = s * (off + 0.012 * (rnd() - 0.5));
+                        if (k === 2 && s === 1 && i === 0) {
+                            PA = a;
+                            PL = L;
+                            continue;
+                        }
+                        wall(lay(fullX ? put(brick(L - J, bh, TH), a, y, o) : put(brick(TH, bh, L - J), o, y, a), k), fullX ? 0 : s, fullX ? s : 0);
+                    }
+                }
+            }
+            const lh = CH - J / 2 - 0.012, lin = new T.Mesh(new T.BoxGeometry(2 * (w - 0.035), lh, 2 * (w - 0.035)), lit(LIT[k]));
+            lin.position.y = y - CH / 2 + lh / 2;
+            bodyG.add(lin);
+            lay(lin, k);
+        }
+        {
+            const k = N - 1, w = Wm(k), e = 0.05, y = yOf(k), A = w + e - J, B = w - e - J, c1 = (w - e) / 2, c2 = (w + e) / 2;
+            lay(put(brick(A, bh, B), -c1, y, -c2), k);
+            lay(put(brick(B, bh, A), c2, y, -c1), k);
+            lay(put(brick(A, bh, B), c1, y, c2), k);
+            lay(put(brick(B, bh, A), -c2, y, c1), k);
+            const lh = CH - J / 2 - 0.03, lin = new T.Mesh(new T.BoxGeometry(2 * (w - 0.035), lh, 2 * (w - 0.035)), lit(LIT[k]));
+            lin.position.y = y - CH / 2 + lh / 2;
+            bodyG.add(lin);
+            lay(lin, k);
+            const hole = new T.Mesh(new T.BoxGeometry(2 * e + 0.02, 0.02, 2 * e + 0.02), lit(1));
+            hole.position.y = y + bh / 2 - 0.03;
+            bodyG.add(hole);
+        }
+        {
+            const hw = P[0] - 0.15, u = new T.Mesh(new T.BoxGeometry(2 * hw, 0.03, 2 * hw), lit(0.85));
+            u.position.y = y0 + 0.05;
+            bodyG.add(u);
+        }
+        let roundQ = null, poolQ = null;
+        const fade = (w, h, paint) => { const c = document.createElement('canvas'); c.width = w; c.height = h; paint(c.getContext('2d')); return new T.CanvasTexture(c); };
+        const roundM = new T.MeshBasicMaterial({ map: fade(128, 128, x => { const gr = x.createRadialGradient(64, 64, 10, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.45, 'rgba(255,255,255,0.4)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); }),
+            color: new T.Color(HALO).convertSRGBToLinear(), transparent: true, opacity: 0.55, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, side: T.DoubleSide });
+        {
+            const y = yOf(N - 1) + bh / 2 + 0.006, r = 0.19, q = new T.BufferGeometry();
+            q.setAttribute('position', new T.Float32BufferAttribute([-r, y, -r, r, y, -r, r, y, r, -r, y, r], 3));
+            q.setAttribute('uv', new T.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2));
+            q.setIndex([0, 1, 2, 0, 2, 3]);
+            const m = new T.Mesh(q, roundM);
+            m.renderOrder = 3;
+            m.userData.dynamic = true;
+            bodyG.add(m);
+            roundQ = m;
+        }
+        const poolM = new T.MeshBasicMaterial({ map: fade(128, 128, x => { const gr = x.createRadialGradient(64, 64, 6, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.55, 'rgba(255,255,255,0.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); }),
+            color: new T.Color('#f2a53c').convertSRGBToLinear(), transparent: true, opacity: 0.6, depthWrite: false, toneMapped: false });
+        {
+            const r = P[0] - 0.02, q = new T.BufferGeometry();
+            q.setAttribute('position', new T.Float32BufferAttribute([-r, 0.007, -r, r, 0.007, -r, r, 0.007, r, -r, 0.007, r], 3));
+            q.setAttribute('uv', new T.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2));
+            q.setIndex([0, 2, 1, 0, 3, 2]);
+            const m = new T.Mesh(q, poolM);
+            m.renderOrder = 2;
+            m.userData.dynamic = true;
+            bodyG.add(m);
+            poolQ = m;
+        }
+        const y2 = yOf(2), BL = 0.4, BH = 0.1, BW = PL - 0.05, pushed = new T.Mesh(brick(BL, BH, BW), pale);
+        bodyG.add(pushed);
+        const PX = Wm(2) + 0.05 - BL / 2;
+        const fuse = (ms, mat, cols) => {
+            let nv = 0, ni = 0;
+            for (const m of ms) {
+                m.updateMatrix();
+                nv += m.geometry.attributes.position.count;
+                ni += m.geometry.index.count;
+            }
+            const P3 = new Float32Array(nv * 3), N3 = new Float32Array(nv * 3), U2 = new Float32Array(nv * 2), C3 = cols ? new Float32Array(nv * 3) : null, I = new Uint16Array(ni), at = [];
+            let v0 = 0, i0 = 0;
+            ms.forEach((m, k) => {
+                const ge = m.geometry.clone().applyMatrix4(m.matrix), n = ge.attributes.position.count, ix = ge.index.array;
+                P3.set(ge.attributes.position.array, v0 * 3);
+                N3.set(ge.attributes.normal.array, v0 * 3);
+                U2.set(ge.attributes.uv.array, v0 * 2);
+                if (C3)
+                    for (let q = 0; q < n; q++) {
+                        C3[(v0 + q) * 3] = cols[k].r;
+                        C3[(v0 + q) * 3 + 1] = cols[k].g;
+                        C3[(v0 + q) * 3 + 2] = cols[k].b;
+                    }
+                for (let q = 0; q < ix.length; q++)
+                    I[i0 + q] = ix[q] + v0;
+                at.push([v0, n]);
+                i0 += ix.length;
+                v0 += n;
+                m.parent.remove(m);
+                m.geometry.dispose();
+                ge.dispose();
+            });
+            const geo = new T.BufferGeometry();
+            geo.setAttribute('position', new T.BufferAttribute(P3, 3));
+            geo.setAttribute('normal', new T.BufferAttribute(N3, 3));
+            geo.setAttribute('uv', new T.BufferAttribute(U2, 2));
+            if (C3)
+                geo.setAttribute('color', new T.BufferAttribute(C3, 3));
+            geo.setIndex(new T.BufferAttribute(I, 1));
+            const mesh = new T.Mesh(geo, mat);
+            mesh.userData.dynamic = true;
+            bodyG.add(mesh);
+            return { mesh, at };
+        };
+        const walls = [];
+        for (const mat of mats) {
+            const list = shifting.filter(q => q[0].material === mat);
+            if (!list.length)
+                continue;
+            const F = fuse(list.map(q => q[0]), mat);
+            list.forEach((q, k) => { q[5] = F.at[k][0]; q[6] = F.at[k][1]; q[7] = 0; });
+            walls.push({ pos: F.mesh.geometry.attributes.position, base: F.mesh.geometry.attributes.position.array.slice(), list });
+        }
+        const lm = [];
+        bodyG.traverse(o => { if (o.isMesh && lits.indexOf(o.material) >= 0)
+            lm.push(o); });
+        const glow = fuse(lm, new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), lm.map(o => o.material.color)).mesh;
+        function shift(u) {
+            for (const w of walls) {
+                const P3 = w.pos.array, B3 = w.base;
+                let ch = false;
+                for (const q of w.list) {
+                    const f = Math.sin(q[4] * u + q[3]), d = f > 0.55 ? 0.03 * sm((f - 0.55) / 0.45) : f < -0.7 ? -0.02 * sm((-f - 0.7) / 0.3) : 0;
+                    if (d === q[7])
+                        continue;
+                    q[7] = d;
+                    ch = true;
+                    const dx = q[1] * d, dz = q[2] * d;
+                    for (let j = q[5] * 3, e = (q[5] + q[6]) * 3; j < e; j += 3) {
+                        P3[j] = B3[j] + dx;
+                        P3[j + 2] = B3[j + 2] + dz;
+                    }
+                }
+                if (ch)
+                    w.pos.needsUpdate = true;
+            }
+        }
+        function update(t, act) {
+            const ac = act || 0, live = S.ts !== undefined, u = live ? S.ts : 0, br = 0.5 + 0.5 * Math.sin(live ? 1.4 * u : 1.6 * t), k = 0.92 + 0.1 * br + 0.5 * ac;
+            S.lt = t;
+            S.la = ac;
+            bodyG.position.x = (live ? 0.012 * Math.sin(0.8 * u) : 0) - 0.03 * ac;
+            glow.material.color.setScalar(k);
+            roundQ.material.opacity = Math.min(1, 0.5 + 0.1 * br + 0.4 * ac);
+            poolQ.material.opacity = Math.min(1, 0.5 + 0.12 * br + 0.35 * ac);
+            pushed.position.set(PX + (live ? 0.012 * Math.sin(0.9 * u) : 0) + 0.1 * ac, y2, PA);
+            shift(live ? u : 0.5);
+        }
+        const S = { g, core: 0.5, ts: undefined, update };
+        update(0.5, 0);
+        return S;
+    }
+    function feeler() {
+        const g = G(), b = G();
+        g.add(b);
+        b.scale.setScalar(2.2);
+        b.rotation.y = -PI / 2;
+        const lump = dirtMat(1, 1, { flat: true }), heap = dirtMat(2.2, 1.1, { tint: 0xf2ece2, bump: 0.02 }), dark = DARK();
+        const hole = new T.Mesh(new T.CircleGeometry(0.13, 18), dark);
+        hole.rotation.x = -PI / 2;
+        hole.position.y = 0.008;
+        b.add(hole);
+        b.add(cracks(8, 0.16, 0.6, 77));
+        function mound(r, h, s0) {
+            const geo = new T.SphereGeometry(1, 22, 10, 0, TAU, 0, PI / 2), p = geo.attributes.position;
+            for (let i = 0; i < p.count; i++) {
+                const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + 0.13 * Math.sin(x * 4 + s0) * Math.sin(z * 5 + s0 * 1.9) + 0.07 * Math.sin(x * 9 + z * 7 + s0);
+                p.setXYZ(i, x * r * k, Math.pow(Math.max(0, y), 0.8) * h * (1 + 0.2 * Math.sin(x * 3 + s0 * 0.8)), z * r * k);
+            }
+            geo.computeVertexNormals();
+            return new T.Mesh(geo, heap);
+        }
+        const mounds = [];
+        for (const [a, d, r, h, s0] of [[1.35, 0.33, 0.27, 0.17, 2], [2.75, 0.3, 0.2, 0.11, 9], [4.2, 0.34, 0.29, 0.19, 15], [5.75, 0.3, 0.2, 0.1, 23]]) {
+            const m = mound(r, h, s0);
+            m.position.set(Math.cos(a) * d, 0, Math.sin(a) * d);
+            m.rotation.y = s0;
+            b.add(m);
+            mounds.push(m);
+        }
+        seed = 41;
+        for (let i = 0; i < 9; i++) {
+            const a = rnd() * TAU, r = 0.14 + 0.5 * rnd(), s = 0.03 + 0.035 * rnd(), c = clod(s, 60 + i * 3, 0.7, lump);
+            c.position.set(Math.cos(a) * r, s * 0.4, Math.sin(a) * r);
+            c.rotation.y = rnd() * TAU;
+            b.add(c);
+        }
+        const ONE = [[-1, 0, 0.45]];
+        const F = [bristled({ len: 1.4, az: 0.3, e0: 1.25, e1: 0.62, ph: 0, s0: 3, r0: 0.04, rows: ONE, nb: 62, bl: 0.125, hb: 0.0085, tap: 0.3 }),
+            bristled({ len: 1.2, az: -0.3, e0: 1.33, e1: 0.78, ph: 2.1, s0: 19, r0: 0.037, rows: ONE, nb: 54, bl: 0.115, hb: 0.0085, tap: 0.3 })];
+        F[0].position.set(0.01, 0, 0.035);
+        F[1].position.set(0, 0, -0.035);
+        F.forEach(m => b.add(m));
+        function update(t, act) { const ac = act || 0, live = S.ts !== undefined; S.lt = t; S.la = ac; F.forEach(m => m.pose(t, ac, S.ts)); mounds.forEach((m, i) => { m.scale.y = 1 + 0.035 * Math.sin((live ? 1.9 * S.ts : 1.6 * t) + i * 1.7) + 0.12 * ac; }); }
+        const S = { g, core: 0.25, ts: undefined, update };
+        update(0.5, 0);
+        return S;
+    }
+    fx(952, 'DUSTJAW, the GROUND Brawler (approved 2026-12-11, round 4: "Yes, that\'s the worm"): a smooth, bare, pink-brown worm standing out of a ring of rubble, a rounded tip with a mouth in its end, the teeth set back inside; no feathers, no feelers.', () => dustjaw());
+    fx(953, 'ADOBE, the GROUND Mage (approved 2026-12-11, rounds 2 and 5: "Yes, that\'s ADOBE"): a square bell built of grey bricks on four big square blocks, a pale brick a little way out of its face, its core\'s light between the bricks; its bricks keep shifting.', () => adobe());
+    fx(954, 'DUST FEELER, the GROUND Technician (approved 2026-12-11, round 5: "Feelers A", "Yes, that\'s DUST FEELER"): two black feelers angled forward, one row of bristles on the forward side of each, out of mounds of dry dirt; the insect is never seen.', () => feeler());
+})();
+;
 if (!T.Pass) T.Pass = class {};
 const px = h => h / 73.48469228349533, PROPS = {};
 (function () {
@@ -33853,7 +34472,7 @@ function view3dCore(opts) {
         idMat, inkU: comp.uniforms };
 }
 ;
-const VIEW3D_JOBS = {"hydrastone":{"id":"hydrastone","form":949,"color":"#2f8cff","idleAct":0,"action":[0.55,1],"brightCrystal":true,"glowNormal":true},"tidestrider":{"id":"tidestrider","form":950,"color":"#2f8cff","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"divepod":{"id":"divepod","form":951,"color":"#2f8cff","idleAct":0,"action":[0,1],"pulse":true,"brightCrystal":true,"glowNormal":true},"coralcrab":{"id":"coralcrab","form":923,"color":"#ff7ab8","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"sundew":{"id":"sundew","form":925,"color":"#ff7ab8","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true,"consume":[0.04,0.12,0.2,0.5,1.2,1.4273,1.6545,1.8818]},"shrub":{"id":"shrub","form":921,"color":"#ff7ab8","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"electroskink":{"id":"electroskink","form":905,"color":"#ffe033","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"skinkswirl":{"id":"skinkswirl","form":926,"color":"#ffe033","idleAct":2,"action":[0,1],"pulse":false,"glowNormal":true},"tornadoA":{"id":"tornadoA","form":928,"color":"#ffe033","idleAct":0,"action":[0,1],"pulse":false,"unpremul":true,"lookY":2},"tornadoB":{"id":"tornadoB","form":929,"color":"#ffe033","idleAct":0,"action":[0,1],"pulse":false,"unpremul":true,"lookY":2},"tornadoC":{"id":"tornadoC","form":930,"color":"#ffe033","idleAct":0,"action":[0,1],"pulse":false,"unpremul":true,"lookY":2},"tornadoD":{"id":"tornadoD","form":931,"color":"#ffe033","idleAct":0,"action":[0,1],"pulse":false,"unpremul":true,"lookY":2},"tornadoE":{"id":"tornadoE","form":932,"color":"#ffe033","idleAct":0,"action":[0,1],"pulse":false,"unpremul":true,"lookY":2},"tornadoF":{"id":"tornadoF","form":933,"color":"#ffe033","idleAct":0,"action":[0,1],"pulse":false,"unpremul":true,"lookY":2},"staticvortex":{"id":"staticvortex","form":930,"color":"#ffe033","idleAct":0,"action":[0,1],"pulse":false,"unpremul":true,"lookY":2.5,"single":true},"hovershell_sleek":{"id":"hovershell_sleek","form":880,"color":"#ffe033","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"hovershell_manta":{"id":"hovershell_manta","form":882,"color":"#ffe033","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"jellyram_glass":{"id":"jellyram_glass","form":881,"color":"#00ccaa","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"jellyram_867":{"id":"jellyram_867","form":867,"color":"#00ccaa","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"blightspider":{"id":"blightspider","form":873,"color":"#33dd55","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"blightspider_old":{"id":"blightspider_old","form":870,"color":"#33dd55","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"blightspider_low":{"id":"blightspider_low","form":873,"color":"#33dd55","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"hovershell":{"id":"hovershell","form":948,"color":"#ffe033","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"hovershell_877":{"id":"hovershell_877","form":877,"color":"#ffe033","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"hovershell_old":{"id":"hovershell_old","form":871,"color":"#ffe033","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"hovershell_wings":{"id":"hovershell_wings","form":874,"color":"#ffe033","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"hovershell_stub":{"id":"hovershell_stub","form":875,"color":"#ffe033","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"hovershell_bare":{"id":"hovershell_bare","form":876,"color":"#ffe033","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"hovershell_tilt":{"id":"hovershell_tilt","form":877,"color":"#ffe033","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"jellyram":{"id":"jellyram","form":935,"color":"#00ccaa","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true,"blocks":[[{"lash":0.05,"act":0},{"lash":0.25,"act":0},{"lash":0.55,"act":0},{"lash":0.85,"act":0},{"lash":1,"act":0},{"lash":0.8,"act":0},{"lash":0.45,"act":0},{"lash":0.1,"act":0}]]},"jellyram_old":{"id":"jellyram_old","form":860,"color":"#00ccaa","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"jellyram_blue":{"id":"jellyram_blue","form":860,"color":"#2f6bff","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"jellyram_swim":{"id":"jellyram_swim","form":862,"color":"#00ccaa","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"jellyram_goo":{"id":"jellyram_goo","form":863,"color":"#00ccaa","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"jellyram_taper":{"id":"jellyram_taper","form":864,"color":"#00ccaa","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"jellyram_string":{"id":"jellyram_string","form":865,"color":"#00ccaa","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"jellyram_strings7":{"id":"jellyram_strings7","form":866,"color":"#00ccaa","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"jellyram_fat":{"id":"jellyram_fat","form":867,"color":"#00ccaa","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"rimestar":{"id":"rimestar","form":940,"color":"#7fd6ff","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true,"blocks":[[{"spread":0.1,"ball":0,"act":0},{"spread":0.3,"ball":0.15,"act":0},{"spread":0.55,"ball":0.4,"act":0},{"spread":0.8,"ball":0.65,"act":0},{"spread":1,"ball":0.9,"act":0},{"spread":1,"ball":1,"act":0},{"spread":0.6,"ball":0,"act":0},{"spread":0.2,"ball":0,"act":0}],[{"fan":0.15,"cry":0.1,"rot":0,"blur":0,"act":0},{"fan":0.4,"cry":0.3,"rot":0.4,"blur":0.05,"act":0},{"fan":0.7,"cry":0.55,"rot":0.95,"blur":0.14,"act":0},{"fan":0.9,"cry":0.8,"rot":1.7,"blur":0.26,"act":0},{"fan":1,"cry":1,"rot":2.6,"blur":0.4,"act":0},{"fan":1,"cry":1,"rot":3.7,"blur":0.5,"act":0},{"fan":1,"cry":1,"rot":4.9,"blur":0.52,"go":0.5,"act":0},{"fan":0.7,"cry":0.7,"rot":5.6,"blur":0.2,"go":1,"act":0}]]},"gooproxy":{"id":"gooproxy","form":853,"color":"#9933ff","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"gooproxy_old":{"id":"gooproxy_old","form":850,"color":"#9933ff","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"thermite":{"id":"thermite","form":855,"color":"#ff3300","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"thermite_old":{"id":"thermite_old","form":851,"color":"#ff3300","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"thermite_black":{"id":"thermite_black","form":854,"color":"#ff3300","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"thermite_bear":{"id":"thermite_bear","form":855,"color":"#ff3300","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"igloo":{"id":"igloo","form":857,"color":"#7fd6ff","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"igloo_old":{"id":"igloo_old","form":852,"color":"#7fd6ff","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"igloo_bricks":{"id":"igloo_bricks","form":856,"color":"#7fd6ff","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"igloo_cart":{"id":"igloo_cart","form":857,"color":"#7fd6ff","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"lg_insect":{"id":"lg_insect","form":831,"color":"#ff5522","idleAct":0,"action":[0,1],"brightCrystal":true},"lg_strut":{"id":"lg_strut","form":832,"color":"#ff5522","idleAct":0,"action":[0,1],"brightCrystal":true},"lg_spider":{"id":"lg_spider","form":833,"color":"#ff5522","idleAct":0,"action":[0,1],"brightCrystal":true},"lg_piston":{"id":"lg_piston","form":834,"color":"#ff5522","idleAct":0,"action":[0,1],"brightCrystal":true},"lg_scythe":{"id":"lg_scythe","form":835,"color":"#ff5522","idleAct":0,"action":[0,1],"brightCrystal":true},"lg_crab":{"id":"lg_crab","form":836,"color":"#ff5522","idleAct":0,"action":[0,1],"brightCrystal":true},"eg_clear":{"id":"eg_clear","form":821,"color":"#ff5522","idleAct":0,"action":[0,1],"brightCrystal":true},"eg_facet":{"id":"eg_facet","form":822,"color":"#ff5522","idleAct":0,"action":[0,1],"brightCrystal":true},"eg_ribbed":{"id":"eg_ribbed","form":823,"color":"#ff5522","idleAct":0,"action":[0,1],"brightCrystal":true},"eg_half":{"id":"eg_half","form":824,"color":"#ff5522","idleAct":0,"action":[0,1],"brightCrystal":true},"eg_fluid":{"id":"eg_fluid","form":825,"color":"#ff5522","idleAct":0,"action":[0,1],"brightCrystal":true},"eg_capsule":{"id":"eg_capsule","form":826,"color":"#ff5522","idleAct":0,"action":[0,1],"brightCrystal":true},"eg_clear_ice":{"id":"eg_clear_ice","form":821,"color":"#99ddff","idleAct":0,"action":[0,1],"brightCrystal":true},"player":{"id":"player","form":814,"color":"#19e6c1","idleAct":0,"action":[0,1],"rim":"#8d95a8"},"player_angry":{"id":"player_angry","form":815,"color":"#19e6c1","idleAct":0,"action":[0,1],"rim":"#8d95a8"},"player_gun":{"id":"player_gun","form":840,"color":"#19e6c1","idleAct":0,"action":[0,1],"rim":"#8d95a8"},"player_gun_aim":{"id":"player_gun_aim","form":841,"color":"#19e6c1","idleAct":0,"action":[0,1],"rim":"#8d95a8"},"player_laser":{"id":"player_laser","form":844,"color":"#19e6c1","idleAct":0,"action":[0,1],"rim":"#8d95a8"},"player_laser_aim":{"id":"player_laser_aim","form":845,"color":"#19e6c1","idleAct":0,"action":[0,1],"rim":"#8d95a8"},"player_mech":{"id":"player_mech","form":842,"color":"#19e6c1","idleAct":0,"action":[0,1],"rim":"#8d95a8"},"player_coat":{"id":"player_coat","form":843,"color":"#19e6c1","idleAct":0,"action":[0,1],"rim":"#8d95a8"},"egg_fire":{"id":"egg_fire","form":835,"color":"#ff3300","idleAct":0,"action":[0,1],"brightCrystal":true},"egg_electric":{"id":"egg_electric","form":835,"color":"#ffee33","idleAct":0,"action":[0,1],"brightCrystal":true},"egg_ice":{"id":"egg_ice","form":835,"color":"#99ddff","idleAct":0,"action":[0,1],"brightCrystal":true},"egg_flux":{"id":"egg_flux","form":835,"color":"#9933ff","idleAct":0,"action":[0,1],"brightCrystal":true},"egg_core":{"id":"egg_core","form":835,"color":"#00ccaa","idleAct":0,"action":[0,1],"brightCrystal":true},"egg_toxic":{"id":"egg_toxic","form":835,"color":"#66ff66","idleAct":0,"action":[0,1],"brightCrystal":true},"egg_blossom":{"id":"egg_blossom","form":835,"color":"#ff7ab8","idleAct":0,"action":[0,1],"brightCrystal":true},"egg_neutral":{"id":"egg_neutral","form":835,"color":"#b4bcc8","idleAct":0,"action":[0,1],"brightCrystal":true},"egg_pod":{"id":"egg_pod","form":801,"color":"#ff5522","idleAct":0,"action":[0,1]},"egg_shell":{"id":"egg_shell","form":802,"color":"#ff5522","idleAct":0,"action":[0,1]},"egg_lantern":{"id":"egg_lantern","form":803,"color":"#ff5522","idleAct":0,"action":[0,1]},"pl_runner":{"id":"pl_runner","form":811,"color":"#19e6c1","idleAct":0,"action":[0,1]},"pl_hover":{"id":"pl_hover","form":812,"color":"#19e6c1","idleAct":0,"action":[0,1]},"pl_mech":{"id":"pl_mech","form":813,"color":"#19e6c1","idleAct":0,"action":[0,1]},"staticorb":{"id":"staticorb","form":791,"color":"#ffe033","idleAct":0,"action":[0,1],"pulse":true,"keepSprites":true,"glowNormal":true},"voidstar":{"id":"voidstar","form":946,"color":"#9933ff","idleAct":0,"action":[0,1],"pulse":true,"keepSprites":true,"glowNormal":true,"blocks":[[{"lift":0.15,"thrust":0,"act":0},{"lift":0.35,"thrust":0,"act":0},{"lift":0.6,"thrust":0,"act":0},{"lift":0.8,"thrust":0,"act":0},{"lift":0.95,"thrust":0,"act":0},{"lift":1,"thrust":0,"act":0},{"lift":1,"thrust":1,"act":0},{"lift":0.4,"thrust":0.3,"act":0}],[{"wave":0.3,"ph":0.6,"act":0},{"wave":0.6,"ph":1.9,"act":0},{"wave":0.85,"ph":3.2,"act":0},{"wave":1,"ph":0,"act":0},{"wave":1,"ph":1.6,"act":0},{"wave":1,"ph":3.1,"act":0},{"wave":1,"ph":4.7,"act":0},{"wave":0.35,"ph":5.6,"act":0}]]},"voltring":{"id":"voltring","form":90,"color":"#ffee33","idleAct":0.1,"action":[0.6,1]},"embercowl":{"id":"embercowl","form":938,"color":"#ff3300","idleAct":0,"action":[0,1],"pulse":true,"rim":"#ff6a3a","blocks":[[{"sw":0.1,"ball":0,"act":0},{"sw":0.3,"ball":0.15,"act":0},{"sw":0.55,"ball":0.4,"act":0},{"sw":0.8,"ball":0.65,"act":0},{"sw":1,"ball":0.9,"act":0},{"sw":1,"ball":1,"act":0},{"sw":0.6,"ball":0,"act":0},{"sw":0.2,"ball":0,"act":0}],[{"sw":0.15,"ball":0,"heat":0.1,"act":0},{"sw":0.35,"ball":0,"heat":0.3,"act":0},{"sw":0.6,"ball":0,"heat":0.5,"act":0},{"sw":0.85,"ball":0,"heat":0.7,"act":0},{"sw":1.05,"ball":0,"heat":0.9,"act":0},{"sw":1.2,"ball":0,"heat":1,"act":0},{"sw":0.9,"ball":0,"heat":0.6,"act":0},{"sw":0.4,"ball":0,"heat":0.25,"act":0}]]},"seeper":{"id":"seeper","form":936,"color":"#33dd55","idleAct":0,"action":[0,1],"pulse":true,"blocks":[[{"up":0.1,"fwd":0.05,"lean":-0.04,"splat":0,"act":0},{"up":0.35,"fwd":0.1,"lean":-0.1,"splat":0,"act":0},{"up":0.6,"fwd":0.15,"lean":-0.16,"splat":0,"act":0},{"up":0.7,"fwd":0.25,"lean":-0.18,"splat":0,"act":0},{"up":0,"fwd":0.5,"lean":0.14,"splat":1,"act":0},{"up":0,"fwd":0.5,"lean":0.1,"splat":0.7,"act":0},{"up":0,"fwd":0.3,"lean":0.04,"splat":0.35,"act":0},{"up":0,"fwd":0.1,"lean":0,"splat":0.1,"act":0}]]},"thunderhead":{"id":"thunderhead","form":543,"color":"#ffee33","idleAct":0,"action":[0,1],"pulse":true,"keepSprites":true,"glowNormal":true},"reaver":{"id":"reaver","form":"reaver","color":"#ffee33","idleAct":0.3,"action":[0.8,1]},"bloom":{"id":"bloom","form":"bunker","color":"#ff3300","idleAct":0.2,"action":[0.5,1]},"serpent":{"id":"serpent","form":"s15","color":"#9933ff","idleAct":0,"action":[0.6,1],"period":2.855993321445266},"warden":{"id":"warden","form":57,"color":"#00ccaa","idleAct":0.2,"action":[0.62,1]},"hauler":{"id":"hauler","form":701,"color":"#9933ff","idleAct":0,"action":[0,1],"pulse":true},"manta":{"id":"manta","form":68,"color":"#ffee33","idleAct":0.2,"action":[0.55,1]},"pod":{"id":"pod","form":71,"color":"#ffee33","idleAct":0.2,"action":[0.55,1]},"halo":{"id":"halo","form":90,"color":"#ff3300","idleAct":0.1,"action":[0.6,1]},"hammerslug":{"id":"hammerslug","form":469,"color":"#00ccaa","idleAct":0,"action":[0,1],"pulse":true},"quillstone":{"id":"quillstone","form":927,"color":"#ff3300","idleAct":0,"action":[0,1],"pulse":true,"blocks":[[{"turn":0.12,"q":1},{"turn":0.4,"q":1},{"turn":0.8,"q":1},{"turn":1,"q":1,"act":0.5},{"turn":1,"q":0.9,"fly":0.6,"act":0.5},{"turn":1,"q":0.5,"fly":1.3},{"turn":1,"q":0.1,"fly":2},{"turn":1,"q":0,"fly":2.6}],[{"turn":0.85,"q":0},{"turn":0.6,"q":0},{"turn":0.3,"q":0},{"turn":0,"q":0},{"turn":0,"q":0.2},{"turn":0,"q":0.5},{"turn":0,"q":0.8},{"turn":0,"q":1}],[{"turn":0,"q":0},{"turn":0,"q":0},{"turn":0,"q":0},{"turn":0,"q":0},{"turn":0,"q":0},{"turn":0,"q":0},{"turn":0,"q":0},{"turn":0,"q":0}]]},"prism":{"id":"prism","form":391,"color":"#ffe033","idleAct":0,"action":[0,1],"pulse":true},"hornshell":{"id":"hornshell","form":942,"color":"#00ccaa","idleAct":0,"action":[0,1],"pulse":true,"blocks":[[{"pull":0.1,"ring":0,"act":0},{"pull":0.3,"ring":0,"act":0},{"pull":0.55,"ring":0,"act":0},{"pull":0.8,"ring":0,"act":0},{"pull":1,"ring":0,"act":0},{"pull":1,"ring":0,"act":0},{"pull":1,"ring":0.2,"act":0},{"pull":0.5,"ring":0.42,"act":0}],[{"pull":0.15,"goo":0,"act":0},{"pull":0.4,"goo":0.2,"act":0},{"pull":0.7,"goo":0.45,"act":0},{"pull":0.95,"goo":0.7,"act":0},{"pull":1,"goo":0.9,"act":0},{"pull":1,"goo":1,"act":0},{"pull":0.6,"goo":0,"act":0},{"pull":0.2,"goo":0,"act":0}]]},"maw":{"id":"maw","form":947,"color":"#7fd6ff","idleAct":0,"action":[0,1],"pulse":true,"blocks":[[{"sw":0.05,"rot":-0.1,"z":0,"y":0.05,"fang":0.06},{"sw":0.18,"rot":-0.25,"z":0.05,"y":0.15,"fang":0.08},{"sw":0.32,"rot":-0.4,"z":0.08,"y":0.28,"fang":0.1},{"sw":0.45,"rot":-0.5,"z":0.1,"y":0.4,"fang":0.11},{"sw":0.55,"rot":-0.58,"z":0.1,"y":0.5,"fang":0.12},{"sw":0.62,"rot":-0.62,"z":0.1,"y":0.58,"fang":0.12},{"sw":0.65,"rot":-0.64,"z":0.1,"y":0.62,"fang":0.12},{"sw":0.65,"rot":-0.64,"z":0.1,"y":0.62,"fang":0.12}],[{"sw":0.55,"rot":0.32,"z":0.5,"y":0.05,"fang":0.24},{"sw":0.52,"rot":0.34,"z":0.55,"y":0.02,"fang":0.25},{"sw":0.44,"rot":0.3,"z":0.5,"y":0,"fang":0.23},{"sw":0.34,"rot":0.24,"z":0.4,"y":0,"fang":0.18},{"sw":0.24,"rot":0.16,"z":0.3,"y":0,"fang":0.12},{"sw":0.14,"rot":0.1,"z":0.18,"y":0,"fang":0.06},{"sw":0.06,"rot":0.04,"z":0.07,"y":0,"fang":0.02},{"sw":0,"rot":0,"z":0,"y":0,"fang":0}]]},"vessel":{"id":"vessel","form":144,"color":"#00ccaa","idleAct":0,"action":[0.7,1]},"caldera":{"id":"caldera","form":140,"color":"#33dd55","idleAct":0,"action":[0,1],"pulse":true},"petal":{"id":"petal","form":120,"color":"#00ccaa","idleAct":0,"action":[0,1],"pulse":true},"mimic":{"id":"mimic","form":937,"color":"#9933ff","idleAct":0,"action":[0.55,1],"blocks":[[{"up":0.4,"tilt":0.3,"grow":1,"act":0},{"up":0.9,"tilt":1,"grow":1,"act":0},{"up":1,"tilt":1,"grow":0,"act":0},{"up":0,"tilt":0,"grow":0,"act":0},{"up":0,"tilt":0,"grow":0,"act":0},{"up":0,"tilt":0,"grow":0.3,"act":0},{"up":0,"tilt":0,"grow":0.65,"act":0},{"up":0,"tilt":0,"grow":1,"act":0}]]},"rotshard":{"id":"rotshard","form":945,"color":"#14c040","idleAct":0,"action":[0.5,1],"blocks":[[{"split":0.15,"go":0,"act":0},{"split":0.35,"go":0,"act":0},{"split":0.55,"go":0,"act":0},{"split":0.75,"go":0,"act":0},{"split":0.92,"go":0,"act":0},{"split":1,"go":0,"act":0},{"split":1,"go":0.45,"act":0},{"split":0,"go":0,"act":0}],[{"tip":0.1,"blob":0.1,"act":0},{"tip":0.3,"blob":0.3,"act":0},{"tip":0.55,"blob":0.55,"act":0},{"tip":0.8,"blob":0.8,"act":0},{"tip":1,"blob":1,"act":0},{"tip":1,"blob":1,"act":0},{"tip":-0.5,"blob":0,"act":0},{"tip":0.15,"blob":0,"act":0}]]}};
+const VIEW3D_JOBS = {"dustjaw":{"id":"dustjaw","form":952,"color":"#b9925e","idleAct":0,"action":[0,1],"pulse":true,"brightCrystal":true},"adobe":{"id":"adobe","form":953,"color":"#b9925e","idleAct":0,"action":[0,1],"pulse":true,"brightCrystal":true,"glowNormal":true},"dustfeeler":{"id":"dustfeeler","form":954,"color":"#b9925e","idleAct":0,"action":[0,1],"pulse":true,"brightCrystal":true},"hydrastone":{"id":"hydrastone","form":949,"color":"#2f8cff","idleAct":0,"action":[0.55,1],"brightCrystal":true,"glowNormal":true},"tidestrider":{"id":"tidestrider","form":950,"color":"#2f8cff","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"divepod":{"id":"divepod","form":951,"color":"#2f8cff","idleAct":0,"action":[0,1],"pulse":true,"brightCrystal":true,"glowNormal":true},"coralcrab":{"id":"coralcrab","form":923,"color":"#ff7ab8","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"sundew":{"id":"sundew","form":925,"color":"#ff7ab8","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true,"consume":[0.04,0.12,0.2,0.5,1.2,1.4273,1.6545,1.8818]},"shrub":{"id":"shrub","form":921,"color":"#ff7ab8","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"electroskink":{"id":"electroskink","form":905,"color":"#ffe033","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"skinkswirl":{"id":"skinkswirl","form":926,"color":"#ffe033","idleAct":2,"action":[0,1],"pulse":false,"glowNormal":true},"tornadoA":{"id":"tornadoA","form":928,"color":"#ffe033","idleAct":0,"action":[0,1],"pulse":false,"unpremul":true,"lookY":2},"tornadoB":{"id":"tornadoB","form":929,"color":"#ffe033","idleAct":0,"action":[0,1],"pulse":false,"unpremul":true,"lookY":2},"tornadoC":{"id":"tornadoC","form":930,"color":"#ffe033","idleAct":0,"action":[0,1],"pulse":false,"unpremul":true,"lookY":2},"tornadoD":{"id":"tornadoD","form":931,"color":"#ffe033","idleAct":0,"action":[0,1],"pulse":false,"unpremul":true,"lookY":2},"tornadoE":{"id":"tornadoE","form":932,"color":"#ffe033","idleAct":0,"action":[0,1],"pulse":false,"unpremul":true,"lookY":2},"tornadoF":{"id":"tornadoF","form":933,"color":"#ffe033","idleAct":0,"action":[0,1],"pulse":false,"unpremul":true,"lookY":2},"staticvortex":{"id":"staticvortex","form":930,"color":"#ffe033","idleAct":0,"action":[0,1],"pulse":false,"unpremul":true,"lookY":2.5,"single":true},"hovershell_sleek":{"id":"hovershell_sleek","form":880,"color":"#ffe033","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"hovershell_manta":{"id":"hovershell_manta","form":882,"color":"#ffe033","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"jellyram_glass":{"id":"jellyram_glass","form":881,"color":"#00ccaa","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"jellyram_867":{"id":"jellyram_867","form":867,"color":"#00ccaa","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"blightspider":{"id":"blightspider","form":873,"color":"#33dd55","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"blightspider_old":{"id":"blightspider_old","form":870,"color":"#33dd55","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"blightspider_low":{"id":"blightspider_low","form":873,"color":"#33dd55","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"hovershell":{"id":"hovershell","form":948,"color":"#ffe033","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"hovershell_877":{"id":"hovershell_877","form":877,"color":"#ffe033","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"hovershell_old":{"id":"hovershell_old","form":871,"color":"#ffe033","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"hovershell_wings":{"id":"hovershell_wings","form":874,"color":"#ffe033","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"hovershell_stub":{"id":"hovershell_stub","form":875,"color":"#ffe033","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"hovershell_bare":{"id":"hovershell_bare","form":876,"color":"#ffe033","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"hovershell_tilt":{"id":"hovershell_tilt","form":877,"color":"#ffe033","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"jellyram":{"id":"jellyram","form":935,"color":"#00ccaa","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true,"blocks":[[{"lash":0.05,"act":0},{"lash":0.25,"act":0},{"lash":0.55,"act":0},{"lash":0.85,"act":0},{"lash":1,"act":0},{"lash":0.8,"act":0},{"lash":0.45,"act":0},{"lash":0.1,"act":0}]]},"jellyram_old":{"id":"jellyram_old","form":860,"color":"#00ccaa","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"jellyram_blue":{"id":"jellyram_blue","form":860,"color":"#2f6bff","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"jellyram_swim":{"id":"jellyram_swim","form":862,"color":"#00ccaa","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"jellyram_goo":{"id":"jellyram_goo","form":863,"color":"#00ccaa","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"jellyram_taper":{"id":"jellyram_taper","form":864,"color":"#00ccaa","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"jellyram_string":{"id":"jellyram_string","form":865,"color":"#00ccaa","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"jellyram_strings7":{"id":"jellyram_strings7","form":866,"color":"#00ccaa","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"jellyram_fat":{"id":"jellyram_fat","form":867,"color":"#00ccaa","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"rimestar":{"id":"rimestar","form":940,"color":"#7fd6ff","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true,"blocks":[[{"spread":0.1,"ball":0,"act":0},{"spread":0.3,"ball":0.15,"act":0},{"spread":0.55,"ball":0.4,"act":0},{"spread":0.8,"ball":0.65,"act":0},{"spread":1,"ball":0.9,"act":0},{"spread":1,"ball":1,"act":0},{"spread":0.6,"ball":0,"act":0},{"spread":0.2,"ball":0,"act":0}],[{"fan":0.15,"cry":0.1,"rot":0,"blur":0,"act":0},{"fan":0.4,"cry":0.3,"rot":0.4,"blur":0.05,"act":0},{"fan":0.7,"cry":0.55,"rot":0.95,"blur":0.14,"act":0},{"fan":0.9,"cry":0.8,"rot":1.7,"blur":0.26,"act":0},{"fan":1,"cry":1,"rot":2.6,"blur":0.4,"act":0},{"fan":1,"cry":1,"rot":3.7,"blur":0.5,"act":0},{"fan":1,"cry":1,"rot":4.9,"blur":0.52,"go":0.5,"act":0},{"fan":0.7,"cry":0.7,"rot":5.6,"blur":0.2,"go":1,"act":0}]]},"gooproxy":{"id":"gooproxy","form":853,"color":"#9933ff","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"gooproxy_old":{"id":"gooproxy_old","form":850,"color":"#9933ff","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"thermite":{"id":"thermite","form":855,"color":"#ff3300","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"thermite_old":{"id":"thermite_old","form":851,"color":"#ff3300","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"thermite_black":{"id":"thermite_black","form":854,"color":"#ff3300","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"thermite_bear":{"id":"thermite_bear","form":855,"color":"#ff3300","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"igloo":{"id":"igloo","form":857,"color":"#7fd6ff","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"igloo_old":{"id":"igloo_old","form":852,"color":"#7fd6ff","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"igloo_bricks":{"id":"igloo_bricks","form":856,"color":"#7fd6ff","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"igloo_cart":{"id":"igloo_cart","form":857,"color":"#7fd6ff","idleAct":0,"action":[0,1],"pulse":true,"glowNormal":true},"lg_insect":{"id":"lg_insect","form":831,"color":"#ff5522","idleAct":0,"action":[0,1],"brightCrystal":true},"lg_strut":{"id":"lg_strut","form":832,"color":"#ff5522","idleAct":0,"action":[0,1],"brightCrystal":true},"lg_spider":{"id":"lg_spider","form":833,"color":"#ff5522","idleAct":0,"action":[0,1],"brightCrystal":true},"lg_piston":{"id":"lg_piston","form":834,"color":"#ff5522","idleAct":0,"action":[0,1],"brightCrystal":true},"lg_scythe":{"id":"lg_scythe","form":835,"color":"#ff5522","idleAct":0,"action":[0,1],"brightCrystal":true},"lg_crab":{"id":"lg_crab","form":836,"color":"#ff5522","idleAct":0,"action":[0,1],"brightCrystal":true},"eg_clear":{"id":"eg_clear","form":821,"color":"#ff5522","idleAct":0,"action":[0,1],"brightCrystal":true},"eg_facet":{"id":"eg_facet","form":822,"color":"#ff5522","idleAct":0,"action":[0,1],"brightCrystal":true},"eg_ribbed":{"id":"eg_ribbed","form":823,"color":"#ff5522","idleAct":0,"action":[0,1],"brightCrystal":true},"eg_half":{"id":"eg_half","form":824,"color":"#ff5522","idleAct":0,"action":[0,1],"brightCrystal":true},"eg_fluid":{"id":"eg_fluid","form":825,"color":"#ff5522","idleAct":0,"action":[0,1],"brightCrystal":true},"eg_capsule":{"id":"eg_capsule","form":826,"color":"#ff5522","idleAct":0,"action":[0,1],"brightCrystal":true},"eg_clear_ice":{"id":"eg_clear_ice","form":821,"color":"#99ddff","idleAct":0,"action":[0,1],"brightCrystal":true},"player":{"id":"player","form":814,"color":"#19e6c1","idleAct":0,"action":[0,1],"rim":"#8d95a8"},"player_angry":{"id":"player_angry","form":815,"color":"#19e6c1","idleAct":0,"action":[0,1],"rim":"#8d95a8"},"player_gun":{"id":"player_gun","form":840,"color":"#19e6c1","idleAct":0,"action":[0,1],"rim":"#8d95a8"},"player_gun_aim":{"id":"player_gun_aim","form":841,"color":"#19e6c1","idleAct":0,"action":[0,1],"rim":"#8d95a8"},"player_laser":{"id":"player_laser","form":844,"color":"#19e6c1","idleAct":0,"action":[0,1],"rim":"#8d95a8"},"player_laser_aim":{"id":"player_laser_aim","form":845,"color":"#19e6c1","idleAct":0,"action":[0,1],"rim":"#8d95a8"},"player_mech":{"id":"player_mech","form":842,"color":"#19e6c1","idleAct":0,"action":[0,1],"rim":"#8d95a8"},"player_coat":{"id":"player_coat","form":843,"color":"#19e6c1","idleAct":0,"action":[0,1],"rim":"#8d95a8"},"egg_fire":{"id":"egg_fire","form":835,"color":"#ff3300","idleAct":0,"action":[0,1],"brightCrystal":true},"egg_electric":{"id":"egg_electric","form":835,"color":"#ffee33","idleAct":0,"action":[0,1],"brightCrystal":true},"egg_ice":{"id":"egg_ice","form":835,"color":"#99ddff","idleAct":0,"action":[0,1],"brightCrystal":true},"egg_flux":{"id":"egg_flux","form":835,"color":"#9933ff","idleAct":0,"action":[0,1],"brightCrystal":true},"egg_core":{"id":"egg_core","form":835,"color":"#00ccaa","idleAct":0,"action":[0,1],"brightCrystal":true},"egg_toxic":{"id":"egg_toxic","form":835,"color":"#66ff66","idleAct":0,"action":[0,1],"brightCrystal":true},"egg_blossom":{"id":"egg_blossom","form":835,"color":"#ff7ab8","idleAct":0,"action":[0,1],"brightCrystal":true},"egg_neutral":{"id":"egg_neutral","form":835,"color":"#b4bcc8","idleAct":0,"action":[0,1],"brightCrystal":true},"egg_pod":{"id":"egg_pod","form":801,"color":"#ff5522","idleAct":0,"action":[0,1]},"egg_shell":{"id":"egg_shell","form":802,"color":"#ff5522","idleAct":0,"action":[0,1]},"egg_lantern":{"id":"egg_lantern","form":803,"color":"#ff5522","idleAct":0,"action":[0,1]},"pl_runner":{"id":"pl_runner","form":811,"color":"#19e6c1","idleAct":0,"action":[0,1]},"pl_hover":{"id":"pl_hover","form":812,"color":"#19e6c1","idleAct":0,"action":[0,1]},"pl_mech":{"id":"pl_mech","form":813,"color":"#19e6c1","idleAct":0,"action":[0,1]},"staticorb":{"id":"staticorb","form":791,"color":"#ffe033","idleAct":0,"action":[0,1],"pulse":true,"keepSprites":true,"glowNormal":true},"voidstar":{"id":"voidstar","form":946,"color":"#9933ff","idleAct":0,"action":[0,1],"pulse":true,"keepSprites":true,"glowNormal":true,"blocks":[[{"lift":0.15,"thrust":0,"act":0},{"lift":0.35,"thrust":0,"act":0},{"lift":0.6,"thrust":0,"act":0},{"lift":0.8,"thrust":0,"act":0},{"lift":0.95,"thrust":0,"act":0},{"lift":1,"thrust":0,"act":0},{"lift":1,"thrust":1,"act":0},{"lift":0.4,"thrust":0.3,"act":0}],[{"wave":0.3,"ph":0.6,"act":0},{"wave":0.6,"ph":1.9,"act":0},{"wave":0.85,"ph":3.2,"act":0},{"wave":1,"ph":0,"act":0},{"wave":1,"ph":1.6,"act":0},{"wave":1,"ph":3.1,"act":0},{"wave":1,"ph":4.7,"act":0},{"wave":0.35,"ph":5.6,"act":0}]]},"voltring":{"id":"voltring","form":90,"color":"#ffee33","idleAct":0.1,"action":[0.6,1]},"embercowl":{"id":"embercowl","form":938,"color":"#ff3300","idleAct":0,"action":[0,1],"pulse":true,"rim":"#ff6a3a","blocks":[[{"sw":0.1,"ball":0,"act":0},{"sw":0.3,"ball":0.15,"act":0},{"sw":0.55,"ball":0.4,"act":0},{"sw":0.8,"ball":0.65,"act":0},{"sw":1,"ball":0.9,"act":0},{"sw":1,"ball":1,"act":0},{"sw":0.6,"ball":0,"act":0},{"sw":0.2,"ball":0,"act":0}],[{"sw":0.15,"ball":0,"heat":0.1,"act":0},{"sw":0.35,"ball":0,"heat":0.3,"act":0},{"sw":0.6,"ball":0,"heat":0.5,"act":0},{"sw":0.85,"ball":0,"heat":0.7,"act":0},{"sw":1.05,"ball":0,"heat":0.9,"act":0},{"sw":1.2,"ball":0,"heat":1,"act":0},{"sw":0.9,"ball":0,"heat":0.6,"act":0},{"sw":0.4,"ball":0,"heat":0.25,"act":0}]]},"seeper":{"id":"seeper","form":936,"color":"#33dd55","idleAct":0,"action":[0,1],"pulse":true,"blocks":[[{"up":0.1,"fwd":0.05,"lean":-0.04,"splat":0,"act":0},{"up":0.35,"fwd":0.1,"lean":-0.1,"splat":0,"act":0},{"up":0.6,"fwd":0.15,"lean":-0.16,"splat":0,"act":0},{"up":0.7,"fwd":0.25,"lean":-0.18,"splat":0,"act":0},{"up":0,"fwd":0.5,"lean":0.14,"splat":1,"act":0},{"up":0,"fwd":0.5,"lean":0.1,"splat":0.7,"act":0},{"up":0,"fwd":0.3,"lean":0.04,"splat":0.35,"act":0},{"up":0,"fwd":0.1,"lean":0,"splat":0.1,"act":0}]]},"thunderhead":{"id":"thunderhead","form":543,"color":"#ffee33","idleAct":0,"action":[0,1],"pulse":true,"keepSprites":true,"glowNormal":true},"reaver":{"id":"reaver","form":"reaver","color":"#ffee33","idleAct":0.3,"action":[0.8,1]},"bloom":{"id":"bloom","form":"bunker","color":"#ff3300","idleAct":0.2,"action":[0.5,1]},"serpent":{"id":"serpent","form":"s15","color":"#9933ff","idleAct":0,"action":[0.6,1],"period":2.855993321445266},"warden":{"id":"warden","form":57,"color":"#00ccaa","idleAct":0.2,"action":[0.62,1]},"hauler":{"id":"hauler","form":701,"color":"#9933ff","idleAct":0,"action":[0,1],"pulse":true},"manta":{"id":"manta","form":68,"color":"#ffee33","idleAct":0.2,"action":[0.55,1]},"pod":{"id":"pod","form":71,"color":"#ffee33","idleAct":0.2,"action":[0.55,1]},"halo":{"id":"halo","form":90,"color":"#ff3300","idleAct":0.1,"action":[0.6,1]},"hammerslug":{"id":"hammerslug","form":469,"color":"#00ccaa","idleAct":0,"action":[0,1],"pulse":true},"quillstone":{"id":"quillstone","form":927,"color":"#ff3300","idleAct":0,"action":[0,1],"pulse":true,"blocks":[[{"turn":0.12,"q":1},{"turn":0.4,"q":1},{"turn":0.8,"q":1},{"turn":1,"q":1,"act":0.5},{"turn":1,"q":0.9,"fly":0.6,"act":0.5},{"turn":1,"q":0.5,"fly":1.3},{"turn":1,"q":0.1,"fly":2},{"turn":1,"q":0,"fly":2.6}],[{"turn":0.85,"q":0},{"turn":0.6,"q":0},{"turn":0.3,"q":0},{"turn":0,"q":0},{"turn":0,"q":0.2},{"turn":0,"q":0.5},{"turn":0,"q":0.8},{"turn":0,"q":1}],[{"turn":0,"q":0},{"turn":0,"q":0},{"turn":0,"q":0},{"turn":0,"q":0},{"turn":0,"q":0},{"turn":0,"q":0},{"turn":0,"q":0},{"turn":0,"q":0}]]},"prism":{"id":"prism","form":391,"color":"#ffe033","idleAct":0,"action":[0,1],"pulse":true},"hornshell":{"id":"hornshell","form":942,"color":"#00ccaa","idleAct":0,"action":[0,1],"pulse":true,"blocks":[[{"pull":0.1,"ring":0,"act":0},{"pull":0.3,"ring":0,"act":0},{"pull":0.55,"ring":0,"act":0},{"pull":0.8,"ring":0,"act":0},{"pull":1,"ring":0,"act":0},{"pull":1,"ring":0,"act":0},{"pull":1,"ring":0.2,"act":0},{"pull":0.5,"ring":0.42,"act":0}],[{"pull":0.15,"goo":0,"act":0},{"pull":0.4,"goo":0.2,"act":0},{"pull":0.7,"goo":0.45,"act":0},{"pull":0.95,"goo":0.7,"act":0},{"pull":1,"goo":0.9,"act":0},{"pull":1,"goo":1,"act":0},{"pull":0.6,"goo":0,"act":0},{"pull":0.2,"goo":0,"act":0}]]},"maw":{"id":"maw","form":947,"color":"#7fd6ff","idleAct":0,"action":[0,1],"pulse":true,"blocks":[[{"sw":0.05,"rot":-0.1,"z":0,"y":0.05,"fang":0.06},{"sw":0.18,"rot":-0.25,"z":0.05,"y":0.15,"fang":0.08},{"sw":0.32,"rot":-0.4,"z":0.08,"y":0.28,"fang":0.1},{"sw":0.45,"rot":-0.5,"z":0.1,"y":0.4,"fang":0.11},{"sw":0.55,"rot":-0.58,"z":0.1,"y":0.5,"fang":0.12},{"sw":0.62,"rot":-0.62,"z":0.1,"y":0.58,"fang":0.12},{"sw":0.65,"rot":-0.64,"z":0.1,"y":0.62,"fang":0.12},{"sw":0.65,"rot":-0.64,"z":0.1,"y":0.62,"fang":0.12}],[{"sw":0.55,"rot":0.32,"z":0.5,"y":0.05,"fang":0.24},{"sw":0.52,"rot":0.34,"z":0.55,"y":0.02,"fang":0.25},{"sw":0.44,"rot":0.3,"z":0.5,"y":0,"fang":0.23},{"sw":0.34,"rot":0.24,"z":0.4,"y":0,"fang":0.18},{"sw":0.24,"rot":0.16,"z":0.3,"y":0,"fang":0.12},{"sw":0.14,"rot":0.1,"z":0.18,"y":0,"fang":0.06},{"sw":0.06,"rot":0.04,"z":0.07,"y":0,"fang":0.02},{"sw":0,"rot":0,"z":0,"y":0,"fang":0}]]},"vessel":{"id":"vessel","form":144,"color":"#00ccaa","idleAct":0,"action":[0.7,1]},"caldera":{"id":"caldera","form":140,"color":"#33dd55","idleAct":0,"action":[0,1],"pulse":true},"petal":{"id":"petal","form":120,"color":"#00ccaa","idleAct":0,"action":[0,1],"pulse":true},"mimic":{"id":"mimic","form":937,"color":"#9933ff","idleAct":0,"action":[0.55,1],"blocks":[[{"up":0.4,"tilt":0.3,"grow":1,"act":0},{"up":0.9,"tilt":1,"grow":1,"act":0},{"up":1,"tilt":1,"grow":0,"act":0},{"up":0,"tilt":0,"grow":0,"act":0},{"up":0,"tilt":0,"grow":0,"act":0},{"up":0,"tilt":0,"grow":0.3,"act":0},{"up":0,"tilt":0,"grow":0.65,"act":0},{"up":0,"tilt":0,"grow":1,"act":0}]]},"rotshard":{"id":"rotshard","form":945,"color":"#14c040","idleAct":0,"action":[0.5,1],"blocks":[[{"split":0.15,"go":0,"act":0},{"split":0.35,"go":0,"act":0},{"split":0.55,"go":0,"act":0},{"split":0.75,"go":0,"act":0},{"split":0.92,"go":0,"act":0},{"split":1,"go":0,"act":0},{"split":1,"go":0.45,"act":0},{"split":0,"go":0,"act":0}],[{"tip":0.1,"blob":0.1,"act":0},{"tip":0.3,"blob":0.3,"act":0},{"tip":0.55,"blob":0.55,"act":0},{"tip":0.8,"blob":0.8,"act":0},{"tip":1,"blob":1,"act":0},{"tip":1,"blob":1,"act":0},{"tip":-0.5,"blob":0,"act":0},{"tip":0.15,"blob":0,"act":0}]]}};
 /* view3d/attacks_fire.js */
 function view3dFireForms(K) {
     const { GM, env, TAU, clamp, ease, outC, lerp, H, low, floorY, put, FIRE, SMOKE, GLINT, solid, QUILLS, ROCKS, SPIKES, CRATERS, HEXC, MOUNDS, VENTS, BLOBS, flat, RINGF, DISCF, GLOWF, ribbon, fwdOf, curOf, claimK, UPX } = K;
@@ -41209,12 +41828,169 @@ function view3dWaterForms(K) {
     return { hydrastone: HYDRA, tidestrider: STRIDER, divepod: POD };
 }
 ;
+/* view3d/attacks_ground.js */
+function view3dGroundForms(K) {
+    const { TAU, clamp, ease, outC, lerp, H, low, floorY, put, FIRE, SMOKE, solid, flat, RINGF, CAP, solidKind } = K;
+    if (!solidKind || !solid || !flat || !RINGF || !SMOKE || !FIRE)
+        throw new Error('the ground line needs the kit\'s solids, flats, haze and glow');
+    const PI = Math.PI;
+    const DIRT = [0.73, 0.57, 0.37], DARK = [0.36, 0.28, 0.2], DUSTC = [0.86, 0.78, 0.65], GREY = [0.62, 0.62, 0.6], GREYD = [0.42, 0.42, 0.41], LIGHT = [1, 0.87, 0.6];
+    const CHIPS = (() => {
+        const g = new T.IcosahedronGeometry(0.5, 0), P = g.attributes.position;
+        for (let i = 0; i < P.count; i++) {
+            const x = P.getX(i), y = P.getY(i), z = P.getZ(i), k = 0.78 + 0.44 * H(Math.round(x * 7), Math.round(y * 7), Math.round(z * 7));
+            P.setXYZ(i, x * k, y * k * 0.8 + 0.5, z * k);
+        }
+        return solidKind('groundchip', g, (CAP && CAP.chip) || 48, () => 0, true);
+    })();
+    const chip = (x, y, z, s, tm, c) => solid(CHIPS, x, y - s * 0.5, z, Math.sin(tm * 1.3) * 0.7, 1, Math.cos(tm * 0.9) * 0.7, tm, s, s, c[0], c[1], c[2], 0, 0, 0);
+    const dust = (x, y, z, s, c, a) => put(SMOKE, x, y, z, c[0], c[1], c[2], a, s);
+    const haze = (x, y, z, s, c, a) => put(SMOKE, x, y, z, c[0], c[1], c[2], a, -s);
+    const glow = (x, y, z, s, c, a) => put(FIRE, x, y, z, c[0], c[1], c[2], a, -s);
+    const clock = (b, f0) => { const B = b.B, first = B.ts === undefined; B.ts = f0 / 60; if (first && B.update) {
+        B.update(B.lt || 0, B.la || 0);
+        for (const o of b.hidden)
+            o.visible = false;
+    } };
+    const act = (b, k) => { b.B.update(b.B.lt || 0, k); for (const o of b.hidden)
+        o.visible = false; };
+    const swing = f => f.state === 'attack' ? Math.sin(clamp(f.attackAnim || 0, 0, PI)) : -1;
+    const isGroundHit = e => e.type === 'impact' && e.color === '#b9925e' && Math.abs((e.radius || 0) - 0.65) < 1e-6;
+    const hitBy = (e, f) => f.state === 'attack' && (f.attackAnim || 0) < 1.2 && Math.hypot(e.x - f.x, e.y - f.y) < 3.2;
+    const IMPACT = { pre(e) { return isGroundHit(e); }, find(e, f) { return isGroundHit(e) && hitBy(e, f); }, claim() { return true; }, span: 20,
+        draw(m, age) { const X = m.x, Z = m.y, g = age - 5; if (g < 0 || g > 13)
+            return; const u = g / 13; flat(RINGF, X, floorY(X, Z), Z, 0.18 + 0.5 * outC(u), DARK[0], DARK[1], DARK[2], 0.65 * (1 - u)); } };
+    const JAW = {
+        body(f, b, f0) { clock(b, f0); const k = swing(f); if (k >= 0)
+            act(b, k); },
+        fx: {
+            dustbite: { pre(e) { return e.type === 'dustbite'; }, claim(e, f) { return e.by === f; }, span: 28,
+                draw(m, age) {
+                    const s = m.seed, X = m.x, Z = m.y, Yf = floorY(X, Z), g = age - 6;
+                    if (g < 0)
+                        return;
+                    if (g < 14) {
+                        const u = g / 14, n = low() ? 3 : 5;
+                        for (let i = 0; i < n; i++) {
+                            const an = H(i, s, 1) * TAU, d = 0.1 + 0.32 * outC(u) * (0.5 + 0.5 * H(i, s, 2));
+                            dust(X + Math.cos(an) * d, Yf + 0.2 + 0.22 * u + 0.12 * H(i, s, 3), Z + Math.sin(an) * d, 0.2 + 0.2 * u, DUSTC, 0.8 * (1 - u));
+                        }
+                    }
+                    if (g < 20) {
+                        const n = low() ? 4 : 7;
+                        for (let i = 0; i < n; i++) {
+                            const an = H(i, s, 4) * TAU, v = 0.012 + 0.02 * H(i, s, 5), y = Yf + 0.34 + (0.03 + 0.035 * H(i, s, 6)) * g - 0.0046 * g * g;
+                            if (y < Yf + 0.02)
+                                continue;
+                            chip(X + Math.cos(an) * (0.1 + v * g), y, Z + Math.sin(an) * (0.1 + v * g), 0.07 + 0.05 * H(i, s, 7), g * 0.35 + i * 1.9, i % 2 ? DIRT : DARK);
+                        }
+                    }
+                } },
+            impact: IMPACT,
+        },
+    };
+    const ADO = {
+        body(f, b, f0) {
+            clock(b, f0);
+            const sa = f._shotFiredAt !== undefined ? f0 - f._shotFiredAt : -1;
+            if (f._shotWind > 0 && f._shotWind0 > 0)
+                act(b, ease(clamp((f._shotWind0 - f._shotWind) / f._shotWind0, 0, 1)));
+            else if (sa >= 0 && sa < 16)
+                act(b, 1 - ease(sa / 16));
+        },
+        fx: {
+            gravelburst: { pre(e) { return e.type === 'gravelburst'; }, claim(e, f) { return e.by === f; }, span: 34,
+                draw(m, age) {
+                    const s = m.seed, X = m.x, Z = m.y, Yf = floorY(X, Z), g = age, n = low() ? 7 : 13;
+                    if (g < 14) {
+                        const u = g / 14;
+                        flat(RINGF, X, Yf, Z, 0.16 + 0.55 * outC(u), DARK[0], DARK[1], DARK[2], 0.75 * (1 - u));
+                    }
+                    if (g < 8)
+                        glow(X, Yf + 0.1, Z, 0.55 * (1 - g / 8) + 0.12, LIGHT, 0.6 * (1 - g / 8));
+                    for (let i = 0; i < n; i++) {
+                        const t = g - H(i, s, 4) * 3;
+                        if (t < 0)
+                            continue;
+                        const an = H(i, s, 1) * TAU, v = 0.005 + 0.015 * H(i, s, 2), y = Yf + 0.03 + (0.06 + 0.045 * H(i, s, 3)) * t - 0.0035 * t * t;
+                        if (y < Yf + 0.01)
+                            continue;
+                        chip(X + Math.cos(an) * (0.07 + v * t), y, Z + Math.sin(an) * (0.07 + v * t), 0.06 + 0.06 * H(i, s, 5), t * 0.45 + i * 1.7, i % 3 === 0 ? GREYD : GREY);
+                    }
+                    if (g < 18) {
+                        const u = g / 18, nd = low() ? 3 : 5;
+                        for (let i = 0; i < nd; i++) {
+                            const an = H(i, s, 6) * TAU, d = 0.1 + 0.36 * outC(u);
+                            dust(X + Math.cos(an) * d, Yf + 0.1 + 0.2 * u, Z + Math.sin(an) * d, 0.2 + 0.22 * u, DUSTC, 0.75 * (1 - u));
+                        }
+                    }
+                } },
+        },
+        shots: {
+            gravel: { span(m) { return m.age; },
+                draw(m, age) {
+                    if (m.gone)
+                        return;
+                    const p = m.o, s = m.seed, X = m.x, Z = m.y, Yf = floorY(X, Z), vx = p.vx || 0, vz = p.vy || 0, sp = Math.hypot(vx, vz) || 1, ux = vx / sp, uz = vz / sp;
+                    dust(X, Yf + 0.07, Z, 0.2, DUSTC, 0.8);
+                    haze(X, Yf + 0.12, Z, 0.4, DUSTC, 0.35);
+                    for (let i = 1; i <= (low() ? 2 : 3); i++)
+                        dust(X - ux * 0.14 * i, Yf + 0.05, Z - uz * 0.14 * i, 0.17 - 0.035 * i, DUSTC, 0.6 - 0.15 * i);
+                    for (let i = 0; i < 2; i++) {
+                        const h = Math.abs(Math.sin(age * 0.8 + i * 1.9));
+                        chip(X - ux * 0.06 * i + uz * (i - 0.5) * 0.12, Yf + 0.04 + 0.09 * h, Z - uz * 0.06 * i - ux * (i - 0.5) * 0.12, 0.05, age * 0.5 + i, i ? GREY : GREYD);
+                    }
+                } },
+        },
+    };
+    const FLY = 7;
+    const FEEL = {
+        body(f, b, f0) { clock(b, f0); const k = swing(f); if (k >= 0)
+            act(b, k); },
+        fx: {
+            rubbleblast: { pre(e) { return e.type === 'rubbleblast'; }, claim(e, f) { return e.by === f; }, span: 30,
+                begin(m) { if (m.data)
+                    return; const o = m.o; m.data = { x: o.x, z: o.y, tx: o.tx === undefined ? o.x : o.tx, tz: o.ty === undefined ? o.y : o.ty }; },
+                draw(m, age) {
+                    const D = m.data, s = m.seed;
+                    if (!D)
+                        return;
+                    const dx = D.tx - D.x, dz = D.tz - D.z, L = Math.hypot(dx, dz) || 1, ux = dx / L, uz = dz / L, Y0 = floorY(D.x, D.z), Y1 = floorY(D.tx, D.tz), n = low() ? 4 : 7;
+                    const sx = D.x + ux * 0.28, sz = D.z + uz * 0.28;
+                    if (age < 10) {
+                        const u = age / 10;
+                        for (let i = 0; i < 3; i++)
+                            dust(sx + (H(i, s, 1) - 0.5) * 0.3, Y0 + 0.14 + 0.24 * u, sz + (H(i, s, 2) - 0.5) * 0.3, 0.2 + 0.22 * u, DUSTC, 0.75 * (1 - u));
+                    }
+                    for (let i = 0; i < n; i++) {
+                        const t = age - i * 0.55;
+                        if (t < 0)
+                            continue;
+                        const side = (H(i, s, 3) - 0.5) * 0.5, size = 0.08 + 0.07 * H(i, s, 4), c = i % 3 ? DIRT : DARK;
+                        if (t <= FLY) {
+                            const u = t / FLY, w = side * (1 - u);
+                            chip(lerp(sx, D.tx, u) - uz * w, lerp(Y0 + 0.2, Y1 + 0.32, u) + (0.3 + 0.25 * H(i, s, 5)) * Math.sin(PI * u), lerp(sz, D.tz, u) + ux * w, size, t * 0.6 + i * 2.3, c);
+                            continue;
+                        }
+                        const g = t - FLY, an = H(i, s, 6) * TAU, y = Y1 + 0.32 + 0.03 * g - 0.006 * g * g;
+                        if (g < 12 && y > Y1 + 0.02)
+                            chip(D.tx + Math.cos(an) * 0.03 * g, y, D.tz + Math.sin(an) * 0.03 * g, size * 0.8, t * 0.6 + i * 2.3, c);
+                        if (g < 9 && i % 2 === 0)
+                            dust(D.tx + Math.cos(an) * 0.12, Y1 + 0.26 + 0.02 * g, D.tz + Math.sin(an) * 0.12, 0.18 + 0.03 * g, DUSTC, 0.7 * (1 - g / 9));
+                    }
+                } },
+            impact: IMPACT,
+        },
+    };
+    return { dustjaw: JAW, adobe: ADO, dustfeeler: FEEL };
+}
+;
 /* view3d/attacks.js */
 function view3dAttacks(env) {
     const { scene, GM, UPX } = env, TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v, ease = k => k * k * (3 - 2 * k), outC = k => 1 - (1 - k) * (1 - k) * (1 - k);
     const H = (i, s, k) => { const x = Math.sin(i * 12.9898 + s * 78.233 + k * 37.719) * 43758.5453; return x - Math.floor(x); };
     const low = () => !!GM.gfxLow, floorY = (x, y) => GM.liftPx(x, y) / UPX;
-    const CAP = { puff: 140, glint: 90, ice: 64, fire: 160, smoke: 90, solid: 40, flat: 40, bolt: 420, strand: 260, beam: 300, gem: 48, blade: 24, slab: 40, coregem: 40, coremodel: 10, petal: 90, thorn: 48, bgem: 48, bud: 24, stem: 120, stone: 32, grit: 40 };
+    const CAP = { puff: 140, glint: 90, ice: 64, fire: 160, smoke: 90, solid: 40, flat: 40, bolt: 420, strand: 260, beam: 300, gem: 48, blade: 24, slab: 40, coregem: 40, coremodel: 10, petal: 90, thorn: 48, bgem: 48, bud: 24, stem: 120, stone: 32, grit: 40, chip: 48 };
     const VS = 'attribute vec4 aCol; attribute float aSize; uniform float uScale; varying vec4 vCol; varying float vRim; void main() { vCol = aCol; vRim = aSize < 0.0 ? 0.0 : 1.0; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = max(1.0, abs(aSize) * uScale); }';
     const FS_PUFF = 'varying vec4 vCol; varying float vRim; void main() { float d = length(gl_PointCoord - 0.5) * 2.0; float body = 1.0 - smoothstep(mix(0.3, 0.88, vRim), mix(1.0, 0.96, vRim), d); float rim = vRim * smoothstep(0.7, 0.86, d) * body; float a = vCol.a * body; if (a < 0.01) discard; gl_FragColor = vec4(mix(vCol.rgb, vCol.rgb * vec3(0.5, 0.7, 0.9), rim), a); }';
     const FS_GLINT = 'varying vec4 vCol; void main() { vec2 p = abs(gl_PointCoord - 0.5) * 2.0; float s = max(0.0, 1.0 - p.x * 7.0 - p.y * 0.9) + max(0.0, 1.0 - p.y * 7.0 - p.x * 0.9) + (1.0 - smoothstep(0.0, 0.45, length(p))); float a = vCol.a * clamp(s, 0.0, 1.0); if (a < 0.01) discard; gl_FragColor = vec4(vCol.rgb * a, a); }';
@@ -41977,6 +42753,18 @@ function view3dAttacks(env) {
             lastErr = String((x && x.message) || x);
             if (typeof console !== 'undefined' && console.warn)
                 console.warn('the 3D view draws the water line\'s attacks in 2D: ' + lastErr);
+        }
+    }
+    if (typeof view3dGroundForms === 'function') {
+        const nh = KIT.hooks.length;
+        try {
+            Object.assign(FORMS, view3dGroundForms(KIT));
+        }
+        catch (x) {
+            KIT.hooks.length = nh;
+            lastErr = String((x && x.message) || x);
+            if (typeof console !== 'undefined' && console.warn)
+                console.warn('the 3D view draws the ground line\'s attacks in 2D: ' + lastErr);
         }
     }
     const hook = k => { for (const h of KIT.hooks)

@@ -73,7 +73,17 @@ const DMG_FORM = {
     hydrastone: { main: "crushing",   alt: "slashing" },
     tidestrider:{ main: "projectile", alt: "elemental" },
     divepod:    { main: "crushing",   alt: "piercing" },
+    // THE GROUND LINE (docs/GROUND-LINE.md §3.5, §5.2, stage 2; the owner, 2026-12-11): DUSTJAW's bite Piercing, ADOBE's gravel Elemental, DUST FEELER's rubble blast Projectile. No `alt`
+    // yet (an alt reads as the main until stage 3 gives their second attacks: the owner's types for them are Earthquake for DUSTJAW's and round ADOBE's boulder). GROUND has no Slashing and
+    // no Crushing attack: the owner's choice, an exception to "every element has the four" (docs/DECISION-LOG.md).
+    dustjaw:    { main: "piercing" },
+    adobe:      { main: "elemental" },
+    dustfeeler: { main: "projectile" },
 };
+// THE FOUR TYPES PER ELEMENT (the owner, 2026-11-13: every element has Slashing, Piercing, Crushing and Elemental among its forms' attacks) has one exception, the owner's own (2026-12-11, asked with
+// the exception named in the option: docs/GROUND-LINE.md §3.5): GROUND has no Slashing and no Crushing attack. No rule of the game reads this: the balance page's coverage grid (tools/balance.js)
+// and tests/damage.js do, so a cell left empty on purpose is not listed as one waiting for an attack.
+const DMG_NO_TYPE = { ground: ["slashing", "crushing"] };
 // The ten retired forms copy the form that replaced each (docs/COMBAT.md §7.8): attack types, lean and row. PETAL BLAZE, BUNKER BLOOM's own move, is Elemental.
 const DMG_RETIRED = { bloom: "quillstone", reaver: "thunderhead", serpent: "voidstar", warden: "jellyram", manta: "staticorb", prism: "staticorb", voltring: "staticorb", halo: "embercowl", caldera: "seeper", petal: "hornshell" };
 const DMG_RETIRED_ALT = { bloom: "elemental" };

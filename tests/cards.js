@@ -226,10 +226,12 @@ function measure(w, h, query, seed) {
         const r = J('EQUIP_SUBCLASSES.map(function(s){ return s.id; })'); same(r.join(), 'spinelegged,mollusk,elemental,drone,jelly', 'the subclasses');
         same(J('EQUIP_SUBCLASSES.map(function(s){ return s.label; })').join(), 'SPINE-LEGGED,MOLLUSK,ELEMENTAL,DRONE,JELLY', 'their names');
     });
-    await check('each of the 24 forms (the water line\'s three since stage 2) has the subclass the chart gives it (by name), the Electro Skink Spine-legged since build 2026-11-08h; the Static Orb, set aside, keeps its own; the ten retired forms have none; nothing else is in the table', () => {
+    await check('each of the 24 forms (the water line\'s three since stage 2) has the subclass the chart gives it (by name), the Electro Skink Spine-legged since build 2026-11-08h; the Static Orb, set aside, keeps its own; the ten retired forms have none; the GROUND line\'s three (stage 2) have none YET: their tags are the owner\'s to pick (docs/GROUND-LINE.md §6); nothing else is in the table', () => {
         const forms = J('Object.values(EVOLUTIONS).map(function(e){ return { id: e.id, name: e.name, legacy: !!e.legacy, aside: !!e.aside, sub: equipSubclassOf({ evolved: e.id }) }; })');
-        const live = forms.filter(f => !f.legacy && !f.aside), aside = forms.filter(f => f.aside), legacy = forms.filter(f => f.legacy);
-        same(live.length, 24, 'forms in play'); same(aside.map(f => f.id).join(), 'staticorb', 'set aside'); same(legacy.length, 10, 'retired forms');
+        const NOTAG = ['DUSTJAW', 'ADOBE', 'DUST FEELER'], untagged = forms.filter(f => NOTAG.indexOf(f.name) >= 0);   // (GROUND's three: no species tag until the owner picks each; a form without one takes every damage type plainly and leans by its attack alone)
+        same(untagged.map(f => f.name + ':' + f.sub).join(), 'DUSTJAW:null,ADOBE:null,DUST FEELER:null', 'the GROUND forms have no tag yet');
+        const live = forms.filter(f => !f.legacy && !f.aside && NOTAG.indexOf(f.name) < 0), aside = forms.filter(f => f.aside), legacy = forms.filter(f => f.legacy);
+        same(live.length, 24, 'forms in play with a tag'); same(aside.map(f => f.id).join(), 'staticorb', 'set aside'); same(legacy.length, 10, 'retired forms');
         for (const f of live.concat(aside)) same(f.sub, CHART[f.name], f.name + '\'s subclass');   // (the Electro Skink: Spine-legged, the owner's answer of 2026-11-08)
         for (const f of legacy) same(f.sub, null, f.name + ' (retired) has a subclass');
         same(Object.keys(CHART).length, 25, 'the chart'); same(J('Object.keys(EQUIP_FORM_SUBCLASS).length'), 25, 'the table');

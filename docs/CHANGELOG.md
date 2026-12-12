@@ -2,6 +2,18 @@
 
 What changed, build by build, newest first. Each entry names its commit (`git log`); the full account of a change is in that commit's message, in the revision section of the design document it names, and in the game bible (bible.html), which quotes the code's own numbers. A build is stamped on game.html (`?v=`), js/config.js (`BUILD_VERSION`) and bible.html; the letter after the date is the build of that day.
 
+## 2026-12-12
+
+### No build yet · branch `claude/element-chart` (over `2026-11-17jx`) · GROUND, stage 2: DUSTJAW, ADOBE and DUST FEELER, their models, sheets and everyday attacks
+- **Stage 2 of five** (`GROUND-LINE.md` §5.2; the owner, 2026-12-11: "Start building"). **The three creatures are in the game's code as test-chamber forms. A player still gets nothing of GROUND:** the element is not found and has no card, so no follower is ever GROUND outside `?testchamber`, whose squad maker now lists GROUND (TEST ONLY, EVOLVED).
+- **What is in:** the three forms (`js/evolution.js`: `dustjaw`, `adobe`, `dustfeeler`), their approved models in the 3D view (`design/evolutions/forms44.js`, Nos. 952 to 954; `dist/view3d.js`), their 2D sheets (`img/evo/`), and their everyday attacks: DUSTJAW's bite (Piercing, 0.55 × its attack), ADOBE's gravel (Elemental: the Mages' shot, drawn as a tremor along the floor, gravel bursting up under the enemy) and DUST FEELER's rubble blast (Projectile, 0.45 × its attack), each slowing a quarter of the time. In 3D the attacks are drawn by `view3d/attacks_ground.js`; in 2D by `js/elements.js` and `js/game.js`. In a card battle each has its BASIC ATTACK card, BLOCK and MOVE.
+- **Place-holders and provisional:** the attacks' names (BITE, GRAVEL, RUBBLE BLAST), every number, and the attacks' looks are the agent's, for the owner to see and change. **No species tag yet** (the owner's pick): until then nothing is weak or resistant by species for the three. No second attack, ability or Ultimate (stage 3).
+- **GROUND's missing Slashing and Crushing** (the owner's choice, 2026-12-11) is written in the code as `DMG_NO_TYPE` (`js/damage.js`); the balance page's coverage grid shows those two cells as "none, on purpose" (`tools/balance.js`). No rule of the game reads it.
+- **Tests:** new groups in `tests/damage.js`, `tests/followercombat.js`, `tests/cardbattle.js`, `tests/view3d.js` (a real browser) and a check in `tests/testchamber.js`; the counts and lists three new forms change brought in step (`evolution`, `moves`, `secondattacks`, `cards`, `crystalline`, `balance`, `cardbattle`); `bible.html`'s six counts by `node tests/bible.js --fix`.
+- **Two shaky checks of main's steadied** (test files only): `tests/globals.js` (it read who held an enemy on the last frame only: it failed 5 runs of 12 before this stage) and the water line's helper in `tests/view3d.js` (it read whichever shot was first in the air).
+- **Verified:** the full run on this tree (`node tests/run.js`), **142 suites, 11.7 minutes, all suites passing**; before it the fifteen suites the stage touches. By eye, in a real browser: the catalog's stage, the test chamber in 2D and in 3D, and a real card battle with the three, each in its turn (DUSTJAW's bite 9 to 12 damage at level 10 and the enemy slowed; ADOBE's card charging a turn, then its gravel; DUST FEELER's blast), with no page error. main's `tests/levels.js` still prints 11 failed checks and is counted as passing (not changed: `OPEN-QUESTIONS.md`).
+- **Not on main.** Not playtested; not seen on an iPad (the drawing cost was measured on the build machine only: `GROUND-LINE.md` §5.2).
+
 ## 2026-12-11
 
 ### No build yet · branch `claude/element-chart` (over `2026-11-17jx`) · GROUND, stage 1: the element

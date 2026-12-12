@@ -360,6 +360,25 @@ const ELEMENT_ATTACKS = {
             spawnElementEffect({ type:"impact", x:target.x, y:target.y, color:"#2f8cff", radius:0.65, life:18, element:"water" });
             return { hit: true };
         }
+    },
+
+    // ── GROUND (docs/GROUND-LINE.md §5.2, stage 2; the owner, 2026-12-11) ─────
+    // The evolved Brawler's and Technician's everyday hit: DUSTJAW's BITE ("Lunges and bites": `bite` x its attack on the one it hits, Piercing) and DUST FEELER's RUBBLE BLAST ("A small rubble
+    // blast", "Small damage and may slow": `blast` x its attack, Projectile: js/damage.js DMG_FORM). One enemy each; each SLOWS a quarter of the time (js/combat.js PRIMARY_STATUS). Their looks:
+    // a "dustbite" and a "rubbleblast" effect (drawn below in 2D, view3d/attacks_ground.js in 3D), and an "impact" of earth where it lands. ADOBE's everyday attack is the Mages' shot (js/npc.js;
+    // js/evolution.js gravelBurst). THE NUMBERS ARE THE AGENT'S, PROVISIONAL: the bite the other Brawlers' (the Hydra Stone's splash, the ice Brawler's frost lance: 0.55), the blast the other
+    // Technicians' (the Divepod's jet, the Stonepetal's head: 0.45). THE NAMES ARE PLACE-HOLDERS (the owner names them).
+    ground: {
+        bite: 0.55, blast: 0.45,
+        physical(actor, target) {
+            if (!target) return { hit: false };
+            const blast = actor.evolved === "dustfeeler";
+            applyElementalDamage(target, (actor.stats?.attack||10) * (blast ? ELEMENT_ATTACKS.ground.blast : ELEMENT_ATTACKS.ground.bite), actor, "ground", DMG_HIT_MAIN);
+            spawnElementEffect(blast ? { type:"rubbleblast", x:actor.x, y:actor.y, tx:target.x, ty:target.y, by:actor, color:"#b9925e", radius:0.5, life:20, maxLife:20, element:"ground" }
+                                     : { type:"dustbite", x:target.x, y:target.y, fx:actor.x, fy:actor.y, by:actor, color:"#b9925e", radius:0.8, life:22, maxLife:22, element:"ground" });
+            spawnElementEffect({ type:"impact", x:target.x, y:target.y, color:"#b9925e", radius:0.65, life:18, element:"ground" });
+            return { hit: true };
+        }
     }
 };
 
@@ -1482,6 +1501,37 @@ function drawElementEffects() {
                 for (const [w, col, ga] of [[6, "#2f8cff", 0.7], [2.5, "#eaf6ff", 0.9]]) { ctx.globalAlpha = alpha * ga; ctx.strokeStyle = col; ctx.lineWidth = w * (1 - 0.6 * tail); ctx.beginPath(); for (let i = 0; i <= 10; i++) { const k = tail + (reach - tail) * i / 10, q = at(k); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); } ctx.stroke(); }
                 ctx.fillStyle = "#cfeaff"; for (let i = 0; i < 6; i++) { const k = tail + (reach - tail) * ((i * 0.37 + ep * 2) % 1), q = at(k); ctx.globalAlpha = alpha * 0.8; ctx.beginPath(); ctx.arc(q[0] + Math.sin(i * 3.3) * 3, q[1] + Math.cos(i * 2.1) * 3, 1.8, 0, Math.PI * 2); ctx.fill(); }
                 if (reach >= 1) { ctx.globalAlpha = alpha; for (let i = 0; i < 7; i++) { const an = -Math.PI * (0.1 + 0.8 * i / 6), d = 4 + 14 * (ep - 0.33); ctx.beginPath(); ctx.arc(tx + Math.cos(an) * d, ty0 + Math.sin(an) * d * 0.7, 2, 0, Math.PI * 2); ctx.fill(); } }
+                ctx.restore(); break;
+            }
+            // THE GROUND LINE's everyday attacks (ELEMENT_ATTACKS.ground, js/evolution.js gravelBurst; the looks the agent's, provisional, for the owner to see). BITE (DUSTJAW's): dust shaken up
+            // where it clamps on, clods of dirt thrown off. RUBBLE BLAST (DUST FEELER's): chunks of rubble thrown in a low arc from its mounds to the enemy, dust at both ends. GRAVEL (ADOBE's shot
+            // where it lands): a crack ring on the floor, its light from below for a moment, grey gravel bursting up under the enemy. Flat shapes only (the effects plan, docs/EFFECTS.md).
+            case "dustbite": {
+                const ep = Math.min(1, 1 - e.life / (e.maxLife || 22)), cy = py + TILE_H * 0.6, k = Math.max(0, (ep - 0.25) / 0.75);
+                if (k <= 0) break;
+                ctx.save();
+                ctx.fillStyle = "#dcc8a6"; for (let i = 0; i < 5; i++) { const an = i * 2.4 + 0.7, d = 6 + 16 * k * (0.5 + 0.5 * Math.sin(i * 1.7) * Math.sin(i * 1.7)); ctx.globalAlpha = alpha * 0.7 * (1 - k); ctx.beginPath(); ctx.arc(px + Math.cos(an) * d, cy - 14 - 10 * k + Math.sin(an) * d * 0.4, 5 + 5 * k, 0, Math.PI * 2); ctx.fill(); }
+                for (let i = 0; i < 6; i++) { const an = i * 1.05 + 0.3, d = 5 + 20 * k, h = 22 * Math.sin(Math.PI * Math.min(1, k * 1.1)) * (0.6 + 0.4 * Math.sin(i * 2.1)); ctx.globalAlpha = alpha * (1 - k * k); ctx.fillStyle = i % 2 ? "#b9925e" : "#5c4733"; ctx.fillRect(px + Math.cos(an) * d - 2, cy - 8 + Math.sin(an) * d * 0.5 - h - 2, 4, 4); }
+                ctx.restore(); break;
+            }
+            case "rubbleblast": {
+                const ep = Math.min(1, 1 - e.life / (e.maxLife || 20)), tx = isoSX(e.tx, e.ty) + canvas.width / 2, ty = isoSY(e.tx, e.ty) + canvas.height / 2, sy0 = py - 6, ty0 = ty - 12;
+                ctx.save();
+                for (let i = 0; i < 6; i++) { const k = (ep - i * 0.035) / 0.4; if (k <= 0 || k >= 1) continue;   // (each chunk in the air)
+                    const x = px + (tx - px) * k + Math.sin(i * 2.3) * 5 * (1 - k), y = sy0 + (ty0 - sy0) * k - Math.sin(Math.PI * k) * (14 + 5 * Math.sin(i * 1.9)), s = 4 + (i % 3); ctx.globalAlpha = alpha; ctx.fillStyle = i % 3 ? "#b9925e" : "#5c4733"; ctx.fillRect(x - s / 2, y - s / 2, s, s); }
+                ctx.fillStyle = "#dcc8a6";
+                { const k = Math.max(0, (ep - 0.4) / 0.6); if (k > 0) for (let i = 0; i < 4; i++) { const an = i * 1.7 + 0.5, d = 4 + 12 * k; ctx.globalAlpha = alpha * 0.7 * (1 - k); ctx.beginPath(); ctx.arc(tx + Math.cos(an) * d, ty0 + Math.sin(an) * d * 0.5 - 4 * k, 4 + 4 * k, 0, Math.PI * 2); ctx.fill(); } }   // (dust where they land)
+                { const k = Math.min(1, ep / 0.45); for (let i = 0; i < 3; i++) { ctx.globalAlpha = alpha * 0.6 * (1 - k); ctx.beginPath(); ctx.arc(px + (i - 1) * 7, sy0 - 6 * k, 4 + 5 * k, 0, Math.PI * 2); ctx.fill(); } }   // (dust at its mounds)
+                ctx.restore(); break;
+            }
+            case "gravelburst": {
+                const ep = Math.min(1, 1 - e.life / (e.maxLife || 22)), cy = py + TILE_H * 0.6, R = (e.radius || 0.7) * TILE_W * 0.5;
+                ctx.save();
+                ctx.globalAlpha = alpha * 0.7 * (1 - ep); ctx.strokeStyle = "#5c4733"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(px, cy, R * (0.3 + 0.9 * ep), R * (0.15 + 0.45 * ep), 0, 0, Math.PI * 2); ctx.stroke();   // (the crack ring)
+                if (ep < 0.35) { ctx.globalAlpha = alpha * 0.5 * (1 - ep / 0.35); ctx.fillStyle = "#ffdf9a"; ctx.beginPath(); ctx.ellipse(px, cy, R * 0.5, R * 0.25, 0, 0, Math.PI * 2); ctx.fill(); }   // (its light from below, a moment)
+                for (let i = 0; i < 10; i++) { const an = i * 0.63 + 0.2, d = 3 + (6 + 6 * Math.sin(i * 1.3) * Math.sin(i * 1.3)) * ep, h = (30 + 18 * Math.sin(i * 2.1)) * Math.sin(Math.PI * Math.min(1, ep * 1.05)), s = 3 + (i % 3);
+                    ctx.globalAlpha = alpha * (1 - ep * ep * 0.6); ctx.fillStyle = i % 3 ? "#9c9c98" : "#6a6a68"; ctx.fillRect(px + Math.cos(an) * d - s / 2, cy + Math.sin(an) * d * 0.5 - h - s / 2, s, s); }   // (the gravel, up and back)
+                ctx.fillStyle = "#dcc8a6"; for (let i = 0; i < 4; i++) { const an = i * 1.6 + 0.4, d = 6 + 14 * ep; ctx.globalAlpha = alpha * 0.6 * (1 - ep); ctx.beginPath(); ctx.arc(px + Math.cos(an) * d, cy - 4 + Math.sin(an) * d * 0.5, 5 + 5 * ep, 0, Math.PI * 2); ctx.fill(); }   // (dust at its foot)
                 ctx.restore(); break;
             }
             // THE WATER LINE'S STAGE 3 IN 2D (docs/WATER-LINE.md §13.4; the looks THE AGENT'S, PROVISIONAL; flat shapes only, the effects plan): WHIRLPOOL a turning disc of water round the Hydra Stone,

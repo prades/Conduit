@@ -364,6 +364,13 @@ function _drawFollowerProjectile(ctx, p, sx, sy) {
         ctx.globalAlpha = 1; ctx.fillStyle = '#2f8cff'; ctx.beginPath(); ctx.ellipse(sx, sy, r * 1.35 * wob, r * 1.35 / wob, Math.atan2(uy, ux), 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#eaf6ff'; ctx.beginPath(); ctx.arc(sx - r * 0.45, sy - r * 0.45, r * 0.45, 0, Math.PI * 2); ctx.fill();
 
+    } else if (el === 'ground') {
+        // GRAVEL (ADOBE's everyday shot, docs/GROUND-LINE.md §5.2; its look the agent's, provisional): nothing flies. A tremor runs along the floor to where it is aimed: a small hump of dust,
+        // a pebble or two hopping (a shot is drawn 40 px up; this one is put back down on the floor). Where it lands: `gravelburst` (js/elements.js)
+        const dx = isoDX(p.vx, p.vy), dy = isoDY(p.vx, p.vy), L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, gy = sy + 40;
+        ctx.fillStyle = '#dcc8a6'; for (let i = 3; i >= 0; i--) { ctx.globalAlpha = 0.75 - i * 0.17; ctx.beginPath(); ctx.ellipse(sx - ux * i * 7, gy - uy * i * 7 - 2, r * (1.7 - i * 0.3), r * (1.0 - i * 0.18), 0, 0, Math.PI * 2); ctx.fill(); }
+        ctx.globalAlpha = 1; for (let i = 0; i < 2; i++) { const h = Math.abs(Math.sin(f * 0.8 + i * 1.9)) * 7; ctx.fillStyle = i ? '#9c9c98' : '#6a6a68'; ctx.fillRect(sx + (i - 0.5) * 8 - 1.5, gy - 4 - h - 1.5, 3, 3); }
+
     } else if (el === 'blossom') {
         // SEED SHOT (build 2026-11-08j): a glowing pink seed pointed along its flight, a soft glow round it and a short trail (every BLOOM follower's shot: the THORNWHIP's, and a BLOOM Mage's
         // before it evolves)

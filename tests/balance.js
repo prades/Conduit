@@ -13,13 +13,17 @@ function ok(c, m) { if (!c) throw new Error(m); }
     const B = require(path.join(ROOT, 'tools/balance.js')), html = await B.make();
     group('THE BALANCE PAGE');
     check('balance.html is what the code makes now (node tools/balance.js)', () => ok(rd('balance.html') === html, 'stale: run node tools/balance.js'));
-    check('every evolved form is on it once, none says "not designed yet" (the water line\'s three have their Ultimates since stage 3) or "locked", and no build history is on it', () => {
+    check('every evolved form is on it once, none says "locked", only the GROUND line\'s three say "not designed yet" (no Ultimate until its stage 3: docs/GROUND-LINE.md §5.2; the water line\'s three have theirs since stage 3), and no build history is on it', () => {
         const forms = html.split('<tr><td><b>').length - 1;
         ok(forms >= 21 * 2, 'forms listed: ' + forms);
-        ok(!/NOT DESIGNED YET/i.test(html), 'a form has no Ultimate yet'); ok(!/LOCKED/.test(html), 'an Ultimate showed locked');
+        const pending = html.split('<tr><td><b>').slice(1).filter(r => /NOT DESIGNED YET/i.test(r)).map(r => r.slice(0, r.indexOf('</b>'))).sort().join();
+        ok(pending === 'ADOBE,DUST FEELER,DUSTJAW', 'the forms with no Ultimate yet: ' + pending); ok(!/LOCKED/.test(html), 'an Ultimate showed locked');
         ok(!/\bsince build\b|\bthe owner\b/i.test(html), 'history on the page');
     });
     check('the measured table is there and says which build it was run on', () => { ok(/Measured: what each mode did/.test(html), 'no measured table'); ok(/was run on build <b>20\d\d-\d\d-\d\d[a-z]+<\/b>/.test(html), 'no build named'); });
-    check('the balance system is on it: the score and the role bands, the flagged list, and the coverage grid with its empty cells named', () => { ok(/points a second, and the role bands/.test(html), 'no score'); ok(/<th>Verdict<\/th>/.test(html), 'no verdict'); ok(/<h3>Flagged<\/h3>/.test(html), 'no flagged list'); ok(/The coverage grid/.test(html), 'no grid'); const n = (html.match(/<b class="flag">EMPTY<\/b>/g) || []).length; ok(/<b>\d+ of 32<\/b> are filled/.test(html), 'the count (eight elements since the water line\'s stage 2)'); ok(html.indexOf('<b>' + (32 - n) + ' of 32</b>') >= 0, 'the count and the empty cells disagree: ' + n); });
+    check('the balance system is on it: the score and the role bands, the flagged list, and the coverage grid with its empty cells named', () => { ok(/points a second, and the role bands/.test(html), 'no score'); ok(/<th>Verdict<\/th>/.test(html), 'no verdict'); ok(/<h3>Flagged<\/h3>/.test(html), 'no flagged list'); ok(/The coverage grid/.test(html), 'no grid'); const n = (html.match(/<b class="flag">EMPTY<\/b>/g) || []).length, none = (html.match(/none, on purpose/g) || []).length;
+        // (nine elements since the GROUND line's stage 2; two of its 36 cells are left out on purpose, the owner's choice of 2026-12-11: GROUND has no Slashing and no Crushing attack, js/damage.js DMG_NO_TYPE)
+        ok(/<b>\d+ of 34<\/b> are filled/.test(html), 'the count (nine elements, GROUND\'s two cells left out)'); ok(html.indexOf('<b>' + (34 - n) + ' of 34</b>') >= 0, 'the count and the empty cells disagree: ' + n);
+        ok(none === 2 && /2 more are left out on purpose \(ground slashing, ground crushing\)/.test(html), 'the cells left out on purpose: ' + none); });
     console.log(failures ? '\n' + failures + ' FAILING' : '\nall passing'); process.exit(failures ? 1 : 0);
 })();

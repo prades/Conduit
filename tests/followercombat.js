@@ -867,6 +867,39 @@ function measure(w, h) {
         same(JSON.stringify(r.bubble), JSON.stringify({ fired: true, a: [true, 0.5], out: false, hurt: 0 }), 'BUBBLE FLOOD');
     });
 
+    group('THE GROUND LINE, STAGE 2 (docs/GROUND-LINE.md §5.2; the owner, 2026-12-11: "Start building"): the three everyday attacks, BITE, GRAVEL and RUBBLE BLAST (the names place-holders, every number the agent\'s, provisional)');
+    run(`globalThis.__gnd = (id) => { const E = EVOLUTIONS[id], f = __fol('ground', E.role, id); f.testChamber = true; f.energy = ['ground', 'ground', 'ground']; f.element = 'ground'; f.currentWill = 999; return f; };   /* (ground is not found and has no card: its energy as the test chamber gives it) */
+        globalThis.__seen = (fn) => { const hits = [], ad = applyDamage, keep = Math.random; Math.random = () => 0.99;   /* (no status, no critical hit: the plain hit) */
+            applyDamage = function (t, amt, src, el, rf, fx, hit) { hits.push([src && src.evolved, el || (src && src.element) /* (a shot names no element: its source's, js/damage.js dmgApply) */, hit === DMG_HIT_MAIN ? 'main' : hit === DMG_HIT_SHOT ? 'shot' : 'other', src ? +(amt / (hit === DMG_HIT_SHOT ? src.stats.specialAttack : src.stats.attack)).toFixed(4) : 0, src ? dmgFormType(src, 'main') : null].join(':')); return ad.apply(this, arguments); };
+            try { return fn(hits); } finally { applyDamage = ad; Math.random = keep; } };`);
+    check('BITE (DUSTJAW) and RUBBLE BLAST (DUST FEELER): the element\'s hit (js/elements.js ELEMENT_ATTACKS.ground), 0.55 and 0.45 of its attack, ground, its main hit (Piercing, Projectile); the bite\'s effect at the enemy and the blast\'s from it to the enemy, each with the earth\'s impact; an enemy out of reach is not touched', () => {
+        const r = J(`__seen(function (hits) { __clear(); const o = {}, fx = t => elementEffects.filter(e => e.type === t);
+            const j = __gnd('dustjaw'), a = __foe(j.x + 1, j.y), far = __foe(j.x + 6, j.y); ELEMENT_ATTACKS.ground.physical(j, a);
+            o.bite = { dmg: __dmg(a) > 0, far: __dmg(far), fx: fx('dustbite').map(e => [e.x === a.x && e.y === a.y, e.fx === j.x && e.fy === j.y, e.by === j, e.element].join()), hit: fx('impact').map(e => [e.color, e.radius, e.x === a.x && e.y === a.y].join()), other: fx('rubbleblast').length };
+            __clear(); const d = __gnd('dustfeeler'), b = __foe(d.x + 2, d.y + 1); ELEMENT_ATTACKS.ground.physical(d, b);
+            o.blast = { dmg: __dmg(b) > 0, fx: fx('rubbleblast').map(e => [e.x === d.x && e.y === d.y, e.tx === b.x && e.ty === b.y, e.by === d, e.element].join()), hit: fx('impact').map(e => [e.color, e.radius, e.x === b.x && e.y === b.y].join()), other: fx('dustbite').length };
+            o.hits = hits; o.none = (ELEMENT_ATTACKS.ground.physical(d, null), ELEMENT_ATTACKS.ground.physical(d, Object.assign({}, b, { dead: true })), hits.length); return o; })`);
+        same(JSON.stringify(r.bite), JSON.stringify({ dmg: true, far: 0, fx: ['true,true,true,ground'], hit: ['#b9925e,0.65,true'], other: 0 }), 'BITE');
+        same(JSON.stringify(r.blast), JSON.stringify({ dmg: true, fx: ['true,true,true,ground'], hit: ['#b9925e,0.65,true'], other: 0 }), 'RUBBLE BLAST');
+        same(JSON.stringify(r.hits), JSON.stringify(['dustjaw:ground:main:0.55:piercing', 'dustfeeler:ground:main:0.45:projectile']), 'the two hits (who, the element, which hit, its share of the attack, its type)'); same(r.none, 2, 'no enemy, or a dead one: nothing done');
+    });
+    check('GRAVEL (ADOBE): the Mages\' shot (js/npc.js: SP.ATK x 0.5, its kind `gravel`, ground, Elemental), and where it lands gravel bursts up under the enemy (`gravelburst`, a look: no second hit); the rest after it is every Mage\'s', () => {
+        const r = J(`__seen(function (hits) { __clear(); const f = __gnd('adobe'), a = __foe(f.x + 3, f.y), o = {}; f._shotTarget = a; _mageShotFire(f);
+            const p = followerProjectiles.filter(q => q.source === f); o.shot = p.map(q => [q.kind, q.hit === DMG_HIT_SHOT, +(q.damage / f.stats.specialAttack).toFixed(4), q.color].join()); o.rest = f.attackCooldown === followerRest(f, MAGE_SHOT_REST); o.before = [__dmg(a), elementEffects.filter(e => e.type === 'gravelburst').length];
+            let n = 0; while (followerProjectiles.indexOf(p[0]) >= 0 && n < 120) { __step(1); n++; }
+            o.landed = n > 0 && n < 120; o.dmg = __dmg(a) > 0; o.burst = elementEffects.filter(e => e.type === 'gravelburst').map(e => [e.by === f, Math.hypot(e.x - a.x, e.y - a.y) < 1e-9, e.element, e.radius].join()); o.hits = hits; return o; })`);
+        same(JSON.stringify(r.shot), JSON.stringify(['gravel,true,0.5,#b9925e']), 'its shot'); same(r.rest, true, 'the rest after it'); same(JSON.stringify(r.before), '[0,0]', 'nothing before it lands');
+        same(JSON.stringify([r.landed, r.dmg]), '[true,true]', 'it lands and hurts'); same(JSON.stringify(r.burst), JSON.stringify(['true,true,ground,0.7']), 'the gravel bursting up, under the enemy, ADOBE\'s');
+        same(JSON.stringify(r.hits), JSON.stringify(['adobe:ground:shot:0.5:elemental']), 'one hit, the shot\'s');
+    });
+    check('each one\'s everyday hit SLOWS a quarter of the time (js/combat.js PRIMARY_STATUS; the owner: GROUND\'s status is SLOWED, on all three): with the roll under the chance the enemy is slowed for the slow\'s own time and factor; over it, not', () => {
+        const r = J(`(function(){ const o = {}, keep = Math.random; try { for (const id of ['dustjaw', 'adobe', 'dustfeeler']) { __clear(); const f = __gnd(id), a = __foe(f.x + 1, f.y), b = __foe(f.x + 1, f.y + 1), hit = id === 'adobe' ? DMG_HIT_SHOT : DMG_HIT_MAIN;
+                Math.random = () => 0.2; applyDamage(a, 5, f, 'ground', false, false, hit); Math.random = () => 0.3; applyDamage(b, 5, f, 'ground', false, false, hit);
+                o[id] = [a.slowed, a.slowFactor, b.slowed || 0, PRIMARY_STATUS[id]]; } } finally { Math.random = keep; } o.fx = [PRIMARY_STATUS_CHANCE, PRIMARY_STATUS_FX.slow.frames, PRIMARY_STATUS_FX.slow.factor]; return o; })()`);
+        for (const id of ['dustjaw', 'adobe', 'dustfeeler']) same(JSON.stringify(r[id]), JSON.stringify([120, 0.6, 0, 'slow']), id);
+        same(JSON.stringify(r.fx), '[0.25,120,0.6]', 'the chance and the slow\'s numbers (every form\'s)');
+    });
+
     console.log(failures ? `\n${failures} FAILED` : '\nall passed');
     process.exit(failures ? 1 : 0);
 })();

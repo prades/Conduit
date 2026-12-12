@@ -60,7 +60,8 @@ const PRIMARY_STATUS_CHANCE = 0.25;
 const PRIMARY_STATUS_ODDS = { sundew: 1, maw: 0.5 };
 const PRIMARY_STATUS = { thunderhead: "stun", electroskink: "stun", staticorb: "stun", jellyram: "stun", maw: "slow", rimestar: "slow", hornshell: "glitch", sundew: "poison",
     seeper: "poison", rotshard: "poison", shrub: "poison", voidstar: "blind", mimic: "blind", embercowl: "burn", quillstone: "burn",
-    hydrastone: "soak", tidestrider: "soak", divepod: "soak" };   // (THE WATER LINE, the owner, 2026-11-29: each one's everyday hit SOAKS; the Divepod, a Technician, carries one though Technicians had none)
+    hydrastone: "soak", tidestrider: "soak", divepod: "soak",     // (THE WATER LINE, the owner, 2026-11-29: each one's everyday hit SOAKS; the Divepod, a Technician, carries one though Technicians had none)
+    dustjaw: "slow", adobe: "slow", dustfeeler: "slow" };   // (THE GROUND LINE, the owner, 2026-12-11: GROUND's status is SLOWED, on all three: "The worm's bite, The block's brick, The insect's rubble blast"; at the usual chance and the slow's own numbers, docs/GROUND-LINE.md §2)
 const PRIMARY_STATUS_FX = { stun: { frames: 45, text: "STUN", col: "#ffee55" }, slow: { frames: 120, factor: 0.6, text: "SLOW", col: "#aeeaff" }, poison: { frames: 180, factor: 0.6, text: "POISON", col: "#8cff5a" },
     blind: { frames: 60, text: "BLIND", col: "#cfd8e3" }, glitch: { frames: 30, text: "GLITCH", col: "#fff27a" }, burn: { frames: 180, tick: 0.05, text: "BURN", col: "#ff8844" },
     soak: { frames: 180, text: "SOAKED", col: "#5fb4ff" } };   // (SOAKED, below: what it does is SOAKED's own; the three water forms carry it, docs/WATER-LINE.md stage 2)

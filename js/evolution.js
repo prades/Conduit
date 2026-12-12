@@ -330,6 +330,21 @@ const EVOLUTIONS = {
     // DIVEPOD, the water TECHNICIAN ("camper" in the code; No. 951: a little white submarine drone with an inlaid blue crystal, four portholes, a bubble hole at its rear, three short legs; it floats).
     divepod: { id: "divepod", name: "DIVEPOD", element: "water", role: "camper", hit: "WATER JET", move: "PRESSURE JET", moves: ["pressure_jet"], sheet: "img/evo/divepod.png",
               cell: 192, anchor: [96, 138.2], core: [96, 123.5], noGlow: true, color: "#2f8cff" },   // (a 192 px cell: room for its rising bubbles)
+    // THE GROUND LINE (docs/GROUND-LINE.md §5.2; the owner, 2026-12-11: "Start building"; stage 2). GROUND is `unfound` (js/config.js): no follower is ground in play, so no one evolves into
+    // these but the test chamber's (js/testchamber.js). Their models are the approved looks (design/evolutions/forms44.js, Nos. 952-954). Their everyday attacks, in the owner's words: DUSTJAW
+    // "Lunges and bites" (Piercing) and DUST FEELER kicks up "A small rubble blast" (Projectile), both js/elements.js ELEMENT_ATTACKS.ground; ADOBE's "Brick erupts where it is aimed", gravel
+    // under the enemy (Elemental), the Mages' shot (js/npc.js, its kind `gravel`; where it lands, gravelBurst below). Each slows a quarter of the time (js/combat.js PRIMARY_STATUS).
+    // THE ATTACKS' NAMES (BITE, GRAVEL, RUBBLE BLAST) ARE PLACE-HOLDERS, from the owner's words: the owner names them. No second attack, ability or Ultimate yet (stage 3); no species
+    // tag yet (js/cards.js EQUIP_FORM_SUBCLASS: the owner's pick).
+    // DUSTJAW, the ground BRAWLER (No. 952: a smooth, bare, pink-brown worm standing out of a ring of rubble, a mouth in the end of its rounded tip).
+    dustjaw: { id: "dustjaw", name: "DUSTJAW", element: "ground", role: "brawler", hit: "BITE", sheet: "img/evo/dustjaw.png",
+              cell: 192, anchor: [96, 138.2], core: [96, 119.8], noGlow: true, color: "#b9925e" },   // (a 192 px cell: room for its ring of rubble and its lunge)
+    // ADOBE, the ground MAGE ("sniper" in the code; No. 953: a square bell built of grey bricks on four big square blocks, a pale brick a little way out of its face, its core's light between the bricks).
+    adobe: { id: "adobe", name: "ADOBE", element: "ground", role: "sniper", shot: "GRAVEL", sheet: "img/evo/adobe.png",
+              cell: 192, anchor: [96, 138.2], core: [96, 119.8], noGlow: true, color: "#b9925e" },   // (a 192 px cell: room for its blocks and the light on the floor)
+    // DUST FEELER, the ground TECHNICIAN ("camper" in the code; No. 954: two black feelers angled forward out of mounds of dry dirt; the insect is never seen).
+    dustfeeler: { id: "dustfeeler", name: "DUST FEELER", element: "ground", role: "camper", hit: "RUBBLE BLAST", sheet: "img/evo/dustfeeler.png",
+              cell: 192, anchor: [96, 138.2], core: [96, 129], noGlow: true, color: "#b9925e" },   // (a 192 px cell: room for its mounds)
 };
 // Which egg grows into which machine.
 function evolutionFor(f) { return f ? evolutionForElement(f, f.element) : null; }
@@ -1391,7 +1406,15 @@ function evoShotOnHit(f, dmg) {
     if (d.shot === "CHAIN LIGHTNING") return a => chainLightning(f, a, dmg);
     if (d.shot === "CORRODE SHOT") return a => corrodeTouch(a);
     if (d.id === "voidstar") return a => voidSlap(a);   // (the Voidstar's everyday shot: where it lands, a one-two slap of its telepathic tentacles is drawn; the shot, its damage and its timing are as they were)
+    if (d.id === "adobe") return a => gravelBurst(f, a);   // (ADOBE's everyday shot: where it lands, gravel bursts up under the enemy; the shot, its damage and its timing are every Mage's)
     return null;
+}
+// ADOBE'S EVERYDAY SHOT, GRAVEL (docs/GROUND-LINE.md §3.2, §5.2; the owner, 2026-12-11: "Brick erupts where it is aimed", then "It's gravel for regular and elemental"): nothing flies. The
+// shot is drawn as a tremor running along the floor (js/game.js, the ground shot; view3d/attacks_ground.js), and where it lands gravel bursts up out of the ground under the enemy
+// (`gravelburst`, js/elements.js). Looks only: the shot, its damage (SP.ATK x 0.5), its speed, its timing and what stops it (a wall, cover) are every Mage's.
+function gravelBurst(f, tgt) {
+    if (!tgt || typeof elementEffects === "undefined") return;
+    elementEffects.push({ type: "gravelburst", x: tgt.x, y: tgt.y, by: f, color: "#b9925e", radius: 0.7, life: 22, maxLife: 22, element: "ground" });
 }
 // CORRODE SHOT as the Rotshard's everyday shot (build 2026-11-07ss; the design notes, docs/NEXT-PHASE-ROADMAP.md §12.3: "Primary: CORRODE SHOT"; the owner: "Apply both"): the Mage's shot, its own damage, and where it
 // lands it eats the target's armour (ROT_SHRED for ROT_SHRED_FRAMES), weaker round it (ROT_SPLASH_SHRED within ROT_SPLASH_R, enemies seen from the target). It was a move with a wind-up (corrodeShot, kept).
