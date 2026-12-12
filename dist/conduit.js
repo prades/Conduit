@@ -32,7 +32,6 @@ function enginePlan(protocol, search) {
 const ENGINE_PLAN = enginePlan(typeof location !== "undefined" && location ? location.protocol : "", typeof location !== "undefined" && location ? location.search : "");
 if (ENGINE_PLAN.capsule)
     try {
-        window.__toCapsule = true;
         location.replace(location.pathname.replace(/[^/]*$/, "") + "capsule/play.html" + location.search + location.hash);
     }
     catch (e) { }

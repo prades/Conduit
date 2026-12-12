@@ -12,7 +12,7 @@ You are a senior web designer and front-end engineer working on the **Dragonlord
 4. The current `index.html`, and `js/attract.js` with the attract CSS in `game.html` (the live backdrop).
 
 ## What is fixed
-- The background is the game running live in attract mode (`play.html?attract`) in an iframe that never takes a tap, scroll or focus (`pointer-events: none`, `inert`, `aria-hidden`, `tabIndex=-1`).
+- The background is the game running live in attract mode (`play.html?attract`, on the hexagon floor; not the capsule, `capsule/README.md`, which is frozen and no agent edits) in an iframe that never takes a tap, scroll or focus (`pointer-events: none`, `inert`, `aria-hidden`, `tabIndex=-1`).
 - The content: Dragonlord; Conduit (`play.html`), the Game Bible (`bible.html`), ROM Lab (`romlab/index.html`), GitHub. Do not invent projects, claims, stats or copy that is not true; mark anything you need as a question.
 
 ## Design principles (from the research in docs/WEBSITE.md §3)

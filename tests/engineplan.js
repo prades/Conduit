@@ -87,8 +87,8 @@ check('THE CAPSULE (the owner, 2026-12-12: "Save the game as a capsule for now",
     for (const s of ['?engine=2d', '?dev&engine=2d', '?engine=2d&cards', '?hexfloor=off', '?engine=3d&battles=cards&hexfloor=off', '?dev&hexfloor=off&cards', '?engine=2d&hexfloor=off']) same(plan('https:', s).capsule, true, 'https ' + s);
     for (const s of ['', '?dev', '?engine=3d', '?engine=3d&battles=cards', '?attract', '?attract&hexfloor=off', '?attract&engine=2d', '?hexfloor', '?hexfloor=offx', '?engine=2dx', '?testchamber']) same(plan('https:', s).capsule, false, 'https ' + (s || '(plain)'));
     for (const p of ['file:', 'http:', '', undefined]) for (const s of ['', '?engine=2d', '?hexfloor=off', '?engine=2d&hexfloor=off']) same(plan(p, s).capsule, false, String(p) + ' ' + (s || '(plain)'));
-    ok(/if \(ENGINE_PLAN\.capsule\) try \{ window\.__toCapsule = true; location\.replace\(location\.pathname\.replace\(\/\[\^\/\]\*\$\/, ""\) \+ "capsule\/play\.html" \+ location\.search \+ location\.hash\);/.test(cfg), 'js/config.js does not send the page to the capsule');
-    ok(/window\.__toCapsule\) return STARTUP;/.test(rd('js/init.js')), 'js/init.js starts the game while the page goes to the capsule');
+    ok(/if \(ENGINE_PLAN\.capsule\) try \{ location\.replace\(location\.pathname\.replace\(\/\[\^\/\]\*\$\/, ""\) \+ "capsule\/play\.html" \+ location\.search \+ location\.hash\);/.test(cfg), 'js/config.js does not send the page to the capsule');
+    ok(/ENGINE_PLAN && ENGINE_PLAN\.capsule\) return STARTUP;/.test(rd('js/init.js')), 'js/init.js starts the game while the page goes to the capsule');
     ok(fs.existsSync(path.join(ROOT, 'capsule/play.html')) && /play\.html\?engine=2d&hexfloor=off/.test(rd('capsule/index.html')), 'the capsule is not there, or its front door opens something else');
 });
 check('the test cards (js/cards.js) come only with ?cards, as before: the players\' game brings none', () => {
