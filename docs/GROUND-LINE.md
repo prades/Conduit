@@ -187,7 +187,9 @@ Asked after ADOBE's look was approved and the other two were left as drafts. Ask
 - How it is dug up. (Offered: DUST FEELER digs it, "You tap the glowing hex; DUST FEELER burrows over, digs, and the find pops out"; the cube rolling onto it; any follower.) The owner: **"DUST FEELER digs it (Recommended)"**.
 - Where, and how many. (Offered: a few, placed, "A handful of buried spots for DUST FEELER, placed by hand in chosen rooms. I'd show you where before building"; random; one per room.) The owner: **"DUST FEELER: a few, placed (Recommended)"**.
 - Whether it comes back. (Offered: once only, "Each buried thing DUST FEELER digs up is gone for good in that save"; refills daily; refills each visit.) The owner: **"DUST FEELER: once only (Recommended)"**.
-- *The agent's in these:* every option's wording; the 6 hexes; "one or two" energy cards. *Still open:* where the spots are (to be shown to the owner before building, as promised in the option), which element's energy cards each holds, and the dig's look. *Not built.*
+- Which areas hide a spot (pick any; one spot in each, the exact spots shown in a picture before they are final). (Offered: the Crystal Chamber; the Server Room; the Lounge along the Main Hallway; the Underground, "one or two".) The owner: **all four**: "DUST FEELER: Crystal Chamber, DUST FEELER: Server Room, DUST FEELER: Lounge / Hallway, DUST FEELER: the Underground".
+- Which element's energy cards a spot holds (GROUND has none yet). (Offered: a random element you have found; one fixed element per spot; wait for GROUND's cards.) The owner: **"DUST FEELER: random element (Recommended)"**.
+- *The agent's in these:* every option's wording; the 6 hexes; "one or two" energy cards. *Still open:* the exact spots (a picture for the owner), the dig's look. *Not built.*
 
 ## 4. Non-goals (now)
 - ROCK's and METAL's creatures (next, each by its own interview); LIGHT ("No light yet"); WATER stays got by its code.
