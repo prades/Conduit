@@ -40,6 +40,7 @@ const _bs = { hex: null, back: null, look: null, furn: [], flash: 0, stamp: 0, f
 function _bsF() { return typeof frame !== "undefined" ? frame : 0; }
 // is the stage in the map, and may a battle use it now? (the hexagon floor: every address since 2026-12-12; not where the 3D view is drawing the frame but has not built the stage)
 function battleStageReady() {
+    if (typeof showcaseOn === "function" && showcaseOn()) return false;   // (THE CATALOG'S STAGE, js/showcase.js, lays its own two out in the test chamber: no cut there)
     if (!BATTLE_STAGE.on || typeof _fp === "undefined" || !_fp || !_fp.F || !_fp.F.byId || !_fp.F.byId.has(BATTLE_STAGE.room) || !_fp.cellsP) return false;
     if (typeof VIEW3D !== "undefined" && VIEW3D.showing && VIEW3D.view && typeof VIEW3D.view.covers === "function" && !VIEW3D.view.covers(BATTLE_STAGE.room)) return false;
     return true;

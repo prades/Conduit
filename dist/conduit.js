@@ -33271,6 +33271,8 @@ const BATTLE_STAGE = {
 const _bs = { hex: null, back: null, look: null, furn: [], flash: 0, stamp: 0, fights: 0 };
 function _bsF() { return typeof frame !== "undefined" ? frame : 0; }
 function battleStageReady() {
+    if (typeof showcaseOn === "function" && showcaseOn())
+        return false;
     if (!BATTLE_STAGE.on || typeof _fp === "undefined" || !_fp || !_fp.F || !_fp.F.byId || !_fp.F.byId.has(BATTLE_STAGE.room) || !_fp.cellsP)
         return false;
     if (typeof VIEW3D !== "undefined" && VIEW3D.showing && VIEW3D.view && typeof VIEW3D.view.covers === "function" && !VIEW3D.view.covers(BATTLE_STAGE.room))
