@@ -730,6 +730,13 @@ Nothing market-related is open: the eight questions above were all answered. (Wh
 3. **When:** open to you before you beat GRAFT, only after, or both in different ways?
 4. **Its look** and what is in it (tanks, grafted parts, beaten followers' pieces GRAFT collects?).
 
+### 2-casino. The Underground's casino and its slot machine owner (the owner, 2026-12-12; `FACILITY-CIRCUIT.md` §0, The Underground): decided, not designed
+1. **Who he is:** his name; owner, manager or ringleader; how he stands with Side Quest (who runs the fight club for his cut of the bets) and with the High Rollers Club's gang boss upstairs.
+2. **Where:** which room of The Underground's sewer map, off to the side.
+3. **What is played:** the roulette table and the slot machines (the owner's "maybe"): games you play, or the room's look? What is bet: chips (the Underground's word for the cards bet), money, something else? What can be won?
+4. **His face:** the reel spins as he talks and lands on a mood when a sentence ends (HAPPY, ANGRY, DOLLAR SIGNS, LAUGHING). Is the reel his talking-box portrait, his 3D body's face, or both? Any moods beyond the four?
+5. **His lines:** from the character interview, each with the mood it lands on.
+
 ### 2-trick. Trick cards (the owner's idea, 2026-12-06; `FACILITY-CIRCUIT.md` §0, The Underground, TRICK CARDS): noted, not designed
 1. **Where:** which junctions take a follower (the water valve is the owner's example); only in The Underground's sewer map, or upstairs too?
 2. **Which tricks,** and what each costs in Instinct (0 to 3); is each junction's trick its own, or does it depend on the follower left there (its element, its class)?

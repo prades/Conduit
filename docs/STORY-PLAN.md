@@ -37,6 +37,7 @@ The owner's rule: "more character interview before any lines". The holders' want
 | 2.6 | **The rivals' insults** to each other | The lines |
 | 2.8 | **The PROCESSOR GENE quest line** (the owner, 2026-12-07, decided as a beat): clean, discontinued cards brought up from The Underground → a very high-level Circuit battle won → 1 vial of PROCESSOR GENE, which lets a follower evolve past its first evolution, and a key upstairs to the HIGH ROLLERS CLUB | The open points, `OPEN-QUESTIONS.md` §2-gene (the second evolution's forms and rules belong with `FOLLOWER-PROGRESSION.md`) |
 | 2.9 | **The High Rollers Club's gang**: the gang boss who runs the club and the gangsters (robots and cubes), their interview, then lines | Each answer in a question box |
+| 2.10 | **The casino's owner**, the slot machine robot (the owner, 2026-12-12): his name, his place, what is played, his lines, each with the mood his reel lands on | Each answer in a question box |
 | 2.7 | **The levee and FLUSH as a quest**: where the levee is, which follower you leave, how you come back for it | The quest's steps (the numbers stay with the battle work) |
 
 Not in this track (they belong to the battle work): the tricks' numbers, FLUSH's damage, the bet's stake size.

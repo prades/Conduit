@@ -4604,3 +4604,6 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 
 ## 2026-12-11 · GRAFT's lab (branch `claude/sharp-meitner-whvn59`)
 - The owner: "And graft has a lab in the sewers". GRAFT, The Underground's Mutator holder, has a lab of its own in the sewers. Where, what it does and when you can go there: open (`OPEN-QUESTIONS.md` §2-graftlab). Not designed or built.
+
+## 2026-12-12 · The Underground's casino and its slot machine owner (branch `claude/sharp-meitner-whvn59`)
+- The owner: a little casino off to the side in one of The Underground's rooms, a roulette table and maybe slot machines on the wall, run by a robot who is a slot machine himself: his reel spins as he talks and lands on a mood when a sentence ends (happy, angry, dollar signs, laughing). Words in `FACILITY-CIRCUIT.md` §0. Open: `OPEN-QUESTIONS.md` §2-casino. Not designed or built.
