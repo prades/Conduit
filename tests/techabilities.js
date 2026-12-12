@@ -199,7 +199,7 @@ function measure(w, h) {
         ok(/if \(actor\._flight && typeof techFlightStep === "function" && techFlightStep\(actor\)\) return;/.test(N), 'the flight in updateNPC'); ok(/techStepOverride\(actor\)\) return;/.test(N), 'the walks');
         ok(/if \(_a\._flight \|\| _b\._flight\) continue;/.test(G), 'the separation'); ok(/if \(!f \|\| f\.dead \|\| f\._flight\) continue;/.test(E), 'a move from the air'); ok(/if \(a\._fpWalkGoal\) gs\.push\(a\._fpWalkGoal\);/.test(FP), 'the routing');
         ok(/techFlightLift\(obj\.actor\)/.test(G) && /techDrawItems\(drawList\)/.test(G) && /techDrawOverlay\(\)/.test(G) && /techAbilityTick\(\)/.test(G), 'the game loop');
-        for (const [f, k] of [['js/serum.js', 'q'], ['js/stations.js', 'e'], ['js/specimen.js', 'e']]) ok(new RegExp('e && !e\\.repeat && \\(e\\.key === "' + k + '"').test(rd(f)), f + ' repeats a held key');
+        for (const [f, k] of [['js/serum.js', 'q'], ['js/stations.js', 'e']]   /* (and js/specimen.js, till the Specimens went, 2026-12-11) */) ok(new RegExp('e && !e\\.repeat && \\(e\\.key === "' + k + '"').test(rd(f)), f + ' repeats a held key');
         ok(!/shadowBlur/.test(rd('js/techabilities.js')), 'shadowBlur');
     });
 

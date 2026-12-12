@@ -212,7 +212,6 @@ const IMG_MAP = {
     "img/props/pickups.png": "img/props/pickups.webp?v=f9db8c87",
     "img/props/plant.png": "img/props/plant.webp?v=6819e63b",
     "img/props/reef.png": "img/props/reef.webp?v=a7d059a4",
-    "img/props/sentry.png": "img/props/sentry.webp?v=a31e6041",
     "img/props/sewer.png": "img/props/sewer.webp?v=63ffe252",
     "img/props/sewerfinds.png": "img/props/sewerfinds.webp?v=866a1c27",
     "img/props/tank.png": "img/props/tank.webp?v=eae4844d",

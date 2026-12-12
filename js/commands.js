@@ -43,7 +43,7 @@ function executeCommand() {
     if (selectedRadialAction==="noop") { selectedRadialAction=null; return; }
     // a unit's order needs no tile under the press: a follower or a creature can be pressed where there is none
     const isUnitCmd = selectedRadialAction==="roster_card" || selectedRadialAction==="reroll_follower" || selectedRadialAction==="attack_mode" || selectedRadialAction==="stow_weapon"
-                      || (selectedRadialAction==="info" && (commandEnemyTarget||commandFollowerTarget)) || /_body$/.test(selectedRadialAction) || /_tech$/.test(selectedRadialAction);   // (a body's orders, and rubble's, need no tile)
+                      || (selectedRadialAction==="info" && (commandEnemyTarget||commandFollowerTarget)) || /_tech$/.test(selectedRadialAction);   // (rubble's orders need no tile; a fallen body's did, till the Specimens went, 2026-12-11)
     if (!commandTarget && !isUnitCmd) { commandMode=false; selectedRadialAction=null; return; }
 
     switch(selectedRadialAction) {
@@ -78,14 +78,12 @@ function executeCommand() {
             if (commandFollowerTarget) startFollowerReroll(commandFollowerTarget);
             break;
         }
-        // ── A FALLEN FOLLOWER'S BODY (js/mutator.js): its order goes to the body's handler (js/specimen.js) ──
         default: {
-            if (/_body$/.test(selectedRadialAction) && commandBodyTarget && typeof fallenBodyAct === "function") fallenBodyAct(commandBodyTarget, selectedRadialAction.replace(/_body$/, ""));
             // ── RUBBLE (js/techabilities.js): THERMITE DRILL sends a fire technician of the squad to drill it ──
             if (/_tech$/.test(selectedRadialAction) && commandTechTarget && typeof techRingAct === "function") techRingAct(commandTechTarget, selectedRadialAction.replace(/_tech$/, ""));
             break;
         }
     }
-    commandBodyTarget = null; commandTechTarget = null;
+    commandTechTarget = null;
     commandMode=false; commandTarget=null;
 }

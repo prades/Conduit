@@ -138,6 +138,25 @@ function onePage(query, post) {
 
     // ANY ENEMY AND LEVEL: removed with the creatures, 2026-12-11 (the owner: "Bugs and clones are gone in this new game. No predators"); what the chamber's enemies are now is open (docs/OPEN-QUESTIONS.md).
 
+    group('ENEMIES: A ROBOT\'S FORMS (the owner, 2026-12-11: "The test chamber\'s enemy picker offers robots\' creatures")');
+    check('the picker offers every follower form the Circuit\'s form-maker makes; SEND THEM OUT makes each place\'s form at its level by that maker (js/circuit.js circuitRival): a follower of the red side, in none of your lists, its energy cards in its slots, at the far end of the room facing you; up to three; NOBODY and a form the game has not are left out', () => {
+        const r = ON.J(`(function(){ const forms = testChamberForms(), o = { n: forms.length, all: forms.every(id => EVOLUTIONS[id] && !EVOLUTIONS[id].legacy && EVOLUTIONS[id].role), maw: forms.indexOf('maw') >= 0 };
+            const made = testChamberEnemySet([{ form: 'maw', level: 9 }, { form: 'rimestar', level: 4 }, { form: '', level: 5 }, { form: 'quillstone', level: 3 }]);
+            o.made = made.map(f => [f.evolved, f.level, f.team, f.isRival, followers.indexOf(f) < 0, partyMembers().indexOf(f) < 0, energySlots(f).filter(Boolean).length, __room(f.x, f.y), f.testChamberFoe].join(':'));
+            o.facing = made.every(f => (player.x - f.x) * f.dirX + (player.y - f.y) * f.dirY > 0); o.far = made.every(f => Math.hypot(f.x - player.x, f.y - player.y) > 3); o.enemies = testChamberEnemies().length;
+            o.foeOk = made.every(f => _cbFoeOk(f)); const lv = [made[0].maxHealth, made[0].stats.attack].join(); _applyFollowerLevel(made[0], true); o.lv = lv === [made[0].maxHealth, made[0].stats.attack].join();
+            o.asked = JSON.stringify(TEST_CHAMBER.enemies); o.bad = testChamberEnemySet([{ form: 'nothing_at_all', level: 5 }]).length; o.after = testChamberEnemies().length; return o; })()`);
+        ok(r.n >= 21 && r.all && r.maw, 'the forms offered: ' + r.n); same(r.made.join(' '), 'maw:9:red:true:true:true:3:test_chamber:true rimestar:4:red:true:true:true:3:test_chamber:true', 'the two made (the third place NOBODY, the fourth past the three)');
+        same(JSON.stringify([r.facing, r.far, r.enemies, r.foeOk, r.lv]), '[true,true,2,true,true]', 'facing you, at the far end, alive, a fight\'s enemy, the game\'s own levelling'); same(r.asked, JSON.stringify([{ form: 'maw', level: 9 }, { form: 'rimestar', level: 4 }, { form: '', level: 5 }]), 'what is asked, kept for the panel');
+        same(r.bad + ',' + r.after, '0,0', 'a form the game has not, and the last ones taken out first');
+    });
+    check('the chamber\'s enemies start a card battle as a robot\'s do; CLEAR takes them out (the battle ended first, nothing paid); sending out again replaces them', () => {
+        const r = ON.J(`(function(){ CARD_BATTLE.on = true; CARD_BATTLE.force3d = true; const made = testChamberEnemySet([{ form: 'quillstone', level: 5 }, { form: 'maw', level: 5 }]); const o = { chose: cardBattleChoose(made[0]) }; for (let i = 0; i < 5; i++) { frame++; cardBattleTick(); }
+            o.active = cardBattleActive(); o.foes = cardBattleFoes().length; const xp = partyMembers().map(f => f.xp).join(), sh = shardCount; o.cleared = testChamberClear(); o.after = [cardBattleActive(), testChamberEnemies().length, actors.some(a => made.indexOf(a) >= 0), partyMembers().map(f => f.xp).join() === xp, shardCount === sh];
+            o.again = testChamberEnemySet([{ form: 'thunderhead', level: 2 }]).map(f => f.evolved).join(); o.left = testChamberEnemies().map(f => f.evolved).join(); testChamberClear(); cardBattleReset(); CARD_BATTLE.on = false; CARD_BATTLE.force3d = false; return o; })()`);
+        same(JSON.stringify([r.chose, r.active, r.foes]), '[true,true,2]', 'a battle with both'); same(r.cleared, 2, 'cleared'); same(r.after.join(), 'false,0,false,true,true', 'the battle over, none left, none in the world, no XP, no shards'); same(r.again + '|' + r.left, 'thunderhead|thunderhead', 'sent out again');
+    });
+
     group('ENERGY CARDS, AND YOUR CLASS');
     check('every element\'s cards are filled back up to nine (spent ones come back; more than nine are left alone); a card goes in a follower\'s slot from the stock by the game\'s own rule', () => {
         const r = ON.J(`(function(){ const els = ELEMENTS.filter(e => energyElementOk(e.id)).map(e => e.id); energyAdd('fire', -5); energyAdd('ice', 4); const mid = [energyCount('fire'), energyCount('ice')].join(), n = testChamberEnergy();
@@ -178,10 +197,11 @@ function onePage(query, post) {
     out.names = rows.map(function (r) { return r.querySelector('.tc-form').textContent; }).join(); Q('#testChamberPanel [data-act="squad"]').click();
     out.squad = partyMembers().map(function (f) { return [f.evolved || 'unevolved', f.element, f.role, f.level, (f.energy || []).map(function (x) { return x || ''; }).join('|')].join(':'); }).join(' ');
     Q('#testChamberPanel [data-class="gunslinger"]').click(); out.cls = playerClassKey; out.lit = QA('#testChamberPanel [data-class].on').map(function (b) { return b.dataset.class; }).join();
-    out.enemyMaker = !!Q('#testChamberPanel [data-enemy]');   // (its ENEMIES part went with the creatures, 2026-12-11: what the chamber's enemies are now is open, docs/OPEN-QUESTIONS.md)
+    var erows = QA('#testChamberPanel [data-enemy]'); out.enemyRows = erows.length; fill(erows[0], { form: 'maw', level: 6 }); fill(erows[1], { form: '' }); fill(erows[2], { form: '' }); Q('#testChamberPanel [data-act="enemies"]').click();   // (ENEMIES: a robot's forms, the owner, 2026-12-11)
+    out.sent = testChamberEnemies().map(function (f) { return f.evolved + ':' + f.level; }).join(); out.sentSay = (Q('#testChamberPanel [data-say="enemies"]') || {}).textContent || '';
     Q('#testChamberPanel [data-act="energy"]').click(); out.stock = ELEMENTS.filter(function (e) { return energyElementOk(e.id); }).map(function (e) { return energyCount(e.id); }).join();
     Q('#testChamberPanel [data-act="close"]').click(); out.closed = !Q('#testChamberPanel').classList.contains('open'); step(3);
-    var foe = __foe(player.x + 3, player.y + 1); step(3);   // (the tests' enemy, a robot's form: tests/testfoe.js)
+    var foe = testChamberEnemies()[0] || __foe(player.x + 3, player.y + 1); step(3);   // (the one the panel sent out: a Frost Maw)
     out.bodies = V.has(foe) && partyMembers().every(function (f) { return V.has(f); });
     out.chose = cardBattleChoose(foe); step(3); out.battle = cardBattleActive(); out.inBattle = cardBattleFoes().length;
     var n = 0; V.dry(true); while (n++ < 900 && !document.body.classList.contains('cb-on')) render(); V.dry(false); step(1); out.screen = document.body.classList.contains('cb-on'); out.hidden = getComputedStyle(Q('#testChamberChip')).display;   // (the battle's own screen up: the walk to it and its black are over)
@@ -195,14 +215,14 @@ function onePage(query, post) {
         ok(!R.none, 'the page left no result'); same(R.threw || '', '', 'it threw'); same((R.errs || []).join(), '', 'page errors'); same(R.start + ',' + R.view, 'done,ready', 'the start and the view (' + R.error + ')');
         same(JSON.stringify([R.room, R.covers, R.showing, R.cards, R.chip, R.chipShown]), '["test_chamber",true,true,true,true,"block"]', 'the room, built, showing, card battles, the chip');
     });
-    check('the panel: three places set to a Frost Maw 10, a Rotshard 9 with one card and an unevolved fire technician 5 name their forms, and MAKE THIS SQUAD makes them; a class is chosen and lit; no enemy maker (its ENEMIES went with the creatures, 2026-12-11); the stock is nine of each; it closes', () => {
+    check('the panel: three places set to a Frost Maw 10, a Rotshard 9 with one card and an unevolved fire technician 5 name their forms, and MAKE THIS SQUAD makes them; a class is chosen and lit; ENEMIES sends out a Frost Maw 6 (a robot\'s form, the owner, 2026-12-11); the stock is nine of each; it closes', () => {
         if (!R || R.none || R.threw) { console.log('       (not run)'); return; }
         same(JSON.stringify([R.open, R.rows, R.names]), '[true,3,"FROST MAW,ROTSHARD,UNEVOLVED"]', 'open, its places, the forms named');
         same(R.squad, 'maw:ice:brawler:10:ice|ice|ice rotshard:toxic:sniper:9:toxic|| unevolved:fire:camper:5:fire', 'the squad made'); same(R.cls + ',' + R.lit, 'gunslinger,gunslinger', 'the class');
-        same(R.enemyMaker, false, 'an enemy maker on the panel');
+        same(R.enemyRows + '|' + R.sent, '3|maw:6', 'the enemy places, and what was sent out'); ok(/1 SENT OUT: FROST MAW 6/.test(R.sentSay), 'its words: ' + R.sentSay);
         ok(/^9(,9){6,}$/.test(R.stock), 'the stock: ' + R.stock); same(R.closed, true, 'it did not close');
     });
-    check('the 3D view draws the squad and an enemy (the tests\' robot\'s form); the enemy chosen starts a card battle with it in it, the chip out of its banner\'s way; nothing was written to storage', () => {
+    check('the 3D view draws the squad and the enemy the panel sent out (a robot\'s form); the enemy chosen starts a card battle with it in it, the chip out of its banner\'s way; nothing was written to storage', () => {
         if (!R || R.none || R.threw) { console.log('       (not run)'); return; }
         same(JSON.stringify([R.bodies, R.chose, R.battle, R.inBattle, R.screen, R.hidden]), '[true,true,true,1,true,"none"]', 'the bodies, the choosing, the battle, who is in it, its screen up, the chip'); same(R.store, 0, 'keys in storage');
     });

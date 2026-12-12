@@ -126,8 +126,6 @@ const handleInput=(ex,ey)=>{
     // Short tap near the Crystal → the battle tool (a phone's; it is always open on a tablet or desktop, js/mixtool.js)
     if (isTapNearCrystal(ex,ey)) { crystalMenuOpen=true; return; }
 
-    // The Resurrection Zone's plate, with a specimen capsule in the pack (js/specimen.js).
-    if (typeof specimenTap === "function" && specimenTap(ex, ey)) return;
     // Side Quest's choice buttons, while they are up (js/sidequest.js).
     if (typeof sqTap === "function" && sqTap(ex, ey)) return;
     // A tap on a class station (or its plate) uses it (js/stations.js).
@@ -159,7 +157,6 @@ const handleInput=(ex,ey)=>{
     // Only the room you are in and the rooms next door, sharing a doorway with it (js/facilityplay.js facilityTapAllowed, facilityNextDoor: 2026-11-27): a tap anywhere else is ignored, so a stray tap never sends you running across the map.
     if (typeof partyFlyMoveArmed === "function" && partyFlyMoveArmed()) { const _mt = getTile(gx, gy); if (_mt && !_mt.type.includes("wall") && partyFlyMoveTap(_mt)) return; }   /* (THE FOLLOWER'S CLOSE-UP: MOVE TO's spot, js/squadfly.js) */
     if (typeof facilityTapAllowed === "function" && !facilityTapAllowed(gx, gy)) { if (typeof facilityTapRefused === "function") facilityTapRefused(ex, ey); return; }
-    if (typeof mutatorCancel === "function") mutatorCancel();   // (a walk order calls off a walk to a fallen follower's body: js/mutator.js)
     // THE HEXES OUT OF A BATTLE (js/cardbattle.js hexWalkOn, cardHexStand; docs/CARD-BATTLES.md §2.85): in the 3D game the walk ends on the middle of the battle's hex under the finger (the
     // nearest of its room's, when that one is not floor a body can stand on); else, or none near, on the middle of the floor's square as before
     const _hx = typeof hexWalkOn === "function" && hexWalkOn() && typeof cardHexStand === "function" ? cardHexStand(_wx, _wy, 1.2) : null;
@@ -215,13 +212,10 @@ function handleLongHold(ex,ey) {
     // take every press meant for the follower.
     const _eD = enemyPickDistance(ex, ey);
     const _fD = followerPickDistance(ex, ey);
-    // A FALLEN CLONE'S BODY (js/mutator.js), when it is nearer the finger than any unit: its own ring (SALVAGE DNA)
-    const _bp = typeof fallenBodyAtScreen === "function" ? fallenBodyAtScreen(ex, ey) : null;
-    commandBodyTarget = _bp && _bp.d < _eD && _bp.d < _fD ? _bp.body : null;
-    // RUBBLE a fire technician can drill (js/techabilities.js), when it is nearer the finger than any unit: its own ring (THERMITE DRILL)
-    const _rp = !commandBodyTarget && typeof techRubbleAtScreen === "function" ? techRubbleAtScreen(ex, ey) : null;
+    // (A FALLEN BODY's ring went with the Specimens, 2026-12-11.) RUBBLE a fire technician can drill (js/techabilities.js), when it is nearer the finger than any unit: its own ring (THERMITE DRILL)
+    const _rp = typeof techRubbleAtScreen === "function" ? techRubbleAtScreen(ex, ey) : null;
     commandTechTarget = _rp && _rp.d < _eD && _rp.d < _fD ? _rp.r : null;
-    if (commandBodyTarget || commandTechTarget) { commandFollowerTarget = null; commandEnemyTarget = null; }
+    if (commandTechTarget) { commandFollowerTarget = null; commandEnemyTarget = null; }
     else if (_fD <= _eD) {
         commandFollowerTarget = findFollowerAtScreen(ex, ey);
         commandEnemyTarget    = null;
@@ -377,13 +371,6 @@ canvas.addEventListener('pointerup', e=>{
             const relAngle = Math.atan2(relY, relX);
             const _ringReach = 250 * (typeof _radialK === "function" ? _radialK() : 1);   // the slabs reach about 220 px from the middle (js/draw.js radialMargins): a tap further out is on none of them, so the ring closes and nothing is done (a tap anywhere left of an open follower ring used to RE-ROLL it)
             if (relDist > 18 && relDist <= _ringReach) {
-                // A fallen follower's body (mirrors its branch in drawRadialMenu): RIGHT is the body's order (js/mutator.js mutatorBodyRing)
-                if (commandBodyTarget) {
-                    const _ring = typeof mutatorBodyRing === "function" ? mutatorBodyRing(commandBodyTarget) : { up: true, right: null };
-                    if (relAngle < -Math.PI/4 && relAngle > -3*Math.PI/4 && _ring.up) selectedRadialAction = "salvage_body";
-                    else if (relAngle > -Math.PI/4 && relAngle < Math.PI/4 && _ring.right) selectedRadialAction = _ring.right.act;
-                    commandPendingTap = false; executeCommand(); commandTarget = null; isPressing = false; return;
-                }
                 // Rubble (mirrors its branch in drawRadialMenu): UP is THERMITE DRILL (js/techabilities.js techRingFor)
                 if (commandTechTarget) {
                     const _ring = typeof techRingFor === "function" ? techRingFor(commandTechTarget) : null;

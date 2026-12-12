@@ -3,7 +3,7 @@
 // shouldn't be only once": a code can be typed as often as the player likes, and nothing on the screen speaks of saving).
 //   a code gives its gift every time, however it is typed; an unknown code gives nothing and says so
 //   the gift was a level 10 (the cap since build 2026-11-17gj; 20 before) mantis tank clone with the name, at the Crystal, till the clones went (2026-12-11): the codes give nothing now and say so
-//   the name is what a unit is called (unitTypeLabel); it is cleaned (24 characters at most, no control characters) (a clone's save kept it; a follower's name is not saved)
+//   the name is what a unit is called (unitTypeLabel); it is cleaned (24 characters at most, no control characters); a follower's is saved with it and comes back from a fall (since 2026-12-11)
 //   the Cards sheet's shop tab has the REDEEM A CODE box, and nothing in it speaks of saving or of once (not a look test: the page is the owner's to judge)
 // Every number read here is the code's own, PROVISIONAL (the agent's reading of the answers, said in js/redeem.js).
 const fs = require('fs');
@@ -24,13 +24,13 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     for (const rel of scriptOrder()) { try { vm.runInContext(rd(rel), context, { filename: rel }); } catch (e) {} } try { vm.runInContext(FOE, context); } catch (e) {}
     for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r));
     const run = s => vm.runInContext(s, context), J = s => JSON.parse(run('JSON.stringify(' + s + ')'));
-    run(`facilityBlackoutSet(false); gameState.running = true; alertActive = false; _fp.items = _fp.items.filter(i => !(i.fp === 'prop' && i.kind === 'sentry'));   // (no sentries: the chamber's would shoot the creatures)
+    run(`facilityBlackoutSet(false); gameState.running = true; _fp.items = _fp.items.filter(i => !(i.fp === 'prop' && i.kind === 'sentry'));   // (no sentries: the chamber's would shoot the creatures)
         // (the fights are staged in the lower half of the Crystal Chamber, five tiles from the Crystal: a creature beside the Crystal chews on it and pays no heed to what bites it, js/predator.js)
         globalThis.__home = () => { player.x = player.targetX = player.visualX = crystal.x - 2; player.y = player.targetY = player.visualY = crystal.y + 5; player.fpPath = null; player.attackCooldown = 0; health = PLAYER_HITS; player.invuln = 0; };
         // a hit is a DROP of more than a point (a creature loses nothing on its own: js/game.js)
         globalThis.__hits = (u, n, each) => { const at = []; let h = u.health; for (let i = 0; i < n; i++) { render(); if (h - u.health > 1) { at.push(i); if (each) each(i); } h = u.health; } return at; };
         globalThis.__clear = () => { actors = actors.filter(a => !(!!a && !!a.isRival)); for (const f of followers) { f.x = crystal.x - 30; f.y = crystal.y; f.stance = 'hold'; f.job = { type: 'move', target: { x: f.x, y: f.y } }; }
-            respawnQueue.length = 0; floatingTexts.length = 0; followerProjectiles.length = 0; mutatorReset(); playerAttackMode = false; gunHold = null; playerLockTarget = null; __home(); };
+            respawnQueue.length = 0; floatingTexts.length = 0; followerProjectiles.length = 0; playerAttackMode = false; gunHold = null; playerLockTarget = null; __home(); };
         globalThis.__class = id => { invReset(); playerClassKey = null; classPerks = new Set(); weaponReset(); if (id) classSet(id); };
         globalThis.__creature = (sp, cl, lv, dx, dy, still) => { const p = __foe(player.x + (dx === undefined ? 3 : dx), player.y + (dy || 0), { level: lv || 3, exact: true }); p.provoked = true; if (still) p.update = () => {}; return p; };
         globalThis.__frames = n => { for (let i = 0; i < n; i++) render(); };`);
@@ -51,6 +51,16 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         const r = J(`(function(){ const u = { isFollower: true, element: 'fire', role: 'brawler' }, o = {}; o.a = unitSetNick(u, '  Mr\\u0007 Pinch ' + 'x'.repeat(40)); o.n = u.nick; o.len = u.nick.length; o.lab = unitTypeLabel(u); o.b = unitSetNick(u, '   '); o.gone = u.nick === undefined; o.c = unitSetNick(u, 12); o.kind = unitTypeLabel(u);
             const f = { isFollower: true, element: 'ice', role: 'sniper' }; unitSetNick(f, 'Ember'); o.f = unitTypeLabel(f); return o; })()`);
         ok(r.a, 'set'); ok(r.len <= 24 && !/[\u0000-\u001f]/.test(r.n), 'cleaned: ' + JSON.stringify(r.n)); ok(/^MR PINCH/.test(r.lab), 'the label: ' + r.lab); ok(!r.b && r.gone, 'empty name'); ok(!r.c, 'a non-string'); same(r.kind, 'FIRE BRAWLER', 'its kind again'); same(r.f, 'EMBER', 'a follower\'s name');
+    });
+
+    check('a follower\'s name is saved with it and comes back with it (2026-12-11: only a clone\'s was saved), from a save and from a fall; a save\'s odd name is cleaned or read past', () => {
+        const r = J(`(function(){ spawnFollowerAtCrystal('fire'); const f = followers[followers.length - 1]; unitSetNick(f, 'Ember'); const rec = followerRecord(f), back = followerBuild(JSON.parse(JSON.stringify(rec)));
+            const odd = followerBuild(Object.assign({}, rec, { nick: '  Fi\\u0007zz ' + 'y'.repeat(40) })), num = followerBuild(Object.assign({}, rec, { nick: 7 })), none = followerBuild(Object.assign({}, rec, { nick: undefined }));
+            const o = { rec: rec.nick, back: back.nick, odd: odd.nick, oddLen: (odd.nick || '').length, num: num.nick === undefined, none: none.nick === undefined };
+            f.health = 0; f.dead = true; render(); const q = respawnQueue.find(e => e.uid === f.uid); o.queued = q ? q.nick : null; if (q) { q.timer = 0; q.cbHold = false; q.rtHold = false; q.cbBack = true; } render(); render();
+            const again = followers.find(x => x !== f && x.uid === f.uid && !x.dead); o.again = again ? again.nick : null; return o; })()`);
+        same(r.rec, 'Ember', 'in its record'); same(r.back, 'Ember', 'back from the save'); ok(r.oddLen <= 24 && !/[\u0000-\u001f]/.test(r.odd || ''), 'an odd name cleaned: ' + JSON.stringify(r.odd)); ok(r.num && r.none, 'a name that is not a string, or none: none');
+        same(r.queued, 'Ember', 'carried while it waits'); same(r.again, 'Ember', 'back from the fall');
     });
 
     group('THE WATER CODE (docs/WATER-LINE.md stage 5)');

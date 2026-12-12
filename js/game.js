@@ -856,8 +856,6 @@ function render() {
     // ── PLAYER ATTACK COOLDOWN ──
     if (player.attackCooldown > 0) player.attackCooldown--;
     if (typeof gunTick === "function") gunTick();   // click or hold to fire: js/gunfire.js
-    if (typeof mutatorBodiesTick === "function") mutatorBodiesTick();   // a fallen follower's body (js/mutator.js)
-    if (typeof specimenTick === "function") specimenTick();   // the Ice Mage preserving a body; the capsule taken (js/specimen.js)
     if (typeof techAbilityTick === "function") techAbilityTick();   // the technicians' abilities: throws, launchers, broken sections (js/techabilities.js)
     if (typeof serumTick === "function") serumTick();   // the serum's pools heal; the Mutator's laboratory makes serum (js/serum.js)
     if (typeof technoTick === "function") technoTick();   // the Player cards' bolts fade (ARC WARDEN, ARC SLINGER: js/technomancer.js)
@@ -865,9 +863,6 @@ function render() {
     // The crystals, at the top left: only the change touches the page.
     if (shardCount !== _lastShardCount) { _lastShardCount = shardCount; shardUI.textContent = String(shardCount); }
     if (typeof coreTick === "function") coreTick();   // THE CORE: your cube in the bottom-right corner, its face, its bars, shards and surge (js/corehud.js; the corners layout)
-    // The ALARM is a red triangle beside the room tag (css: body.alarm-on). Only the change touches the page.
-    const _alarmOn = !!alertActive;
-    if (_alarmOn !== _lastAlarmOn) { _lastAlarmOn = _alarmOn; if (document.body && document.body.classList) document.body.classList.toggle("alarm-on", _alarmOn); }
     const _panelOpen = !!(settingsPanelOpen || infoPanelOpen || (typeof invPanelOpen !== "undefined" && invPanelOpen) || (typeof armoryPanelOpen !== "undefined" && armoryPanelOpen) || (typeof classPickerOpen !== "undefined" && classPickerOpen) || (typeof questBoxOpen !== "undefined" && questBoxOpen));
     if (document.body && document.body.classList && document.body.classList.contains("info-open") !== !!infoPanelOpen) document.body.classList.toggle("info-open", !!infoPanelOpen);
     if (_panelOpen !== _lastPanelOpen) { _lastPanelOpen = _panelOpen; if (document.body && document.body.classList) document.body.classList.toggle("panel-open", _panelOpen); }
@@ -879,11 +874,9 @@ function render() {
 
     // ── CRYSTAL DEATH CHECK ──
     if (crystal.health<=0) { if (typeof crystalNoEnd === "function" && crystalNoEnd()) crystal.health = Math.max(1, crystalFloor()); else { showGameOver(); return; } }   // (the new game: it cannot be destroyed, js/crystalpower.js)
-    // THE IDLE REFILL: no alarm up and nothing drawn on it for a while, it refills whole in five minutes (js/crystalpower.js; it was CRYSTAL_REGEN while no alarm was up)
+    // THE IDLE REFILL: nothing drawn on it for a while, it refills whole in five minutes (js/crystalpower.js; it was CRYSTAL_REGEN while no alarm was up; the alarms went on 2026-12-11)
     if (typeof crystalRefillTick === "function") crystalRefillTick();
 
-    // ── THE ALARM runs down, unless something keeps feeding it (the tutorial's assault does: js/tutorial.js) ──
-    if (alertActive) { alertTimer--; if (alertTimer <= 0) clearAlarm(); }
 
     // ── CLEAR SCREEN ──
     clearFrame();
@@ -950,7 +943,7 @@ function render() {
             // (it stays in the Crystal Chamber); in the facility the place it held is let go at once (it kept it while it came back).
             const keptHp = a.base?.hp ?? a.stats?.hp ?? 1, _inFacility = typeof partyOn === "function" && partyOn(), _fell = a.fell === "squad" || (a.isFollower === true && !a.post && !a.returningToCrystal) ? "squad" : "held";   // (one that falls again while it waits keeps its mark)
             const _respawnFrames = 180, _cbHold = typeof cardBattleHoldsFallen === "function" && cardBattleHoldsFallen(a);   // (the new game: back at the fight's end, js/cardbattle.js)
-            const _rtHold = !_cbHold && typeof crystalNoEnd === "function" && crystalNoEnd() && a.isFollower === true && !a.post && !a.returningToCrystal;   // (the new game, a squad member falling outside a card battle: back when no fight is near, js/crystalpower.js)
+            const _rtHold = !_cbHold && typeof crystalNoEnd === "function" && crystalNoEnd() && a.isFollower === true && !a.post && !a.returningToCrystal;   // (the new game, a squad member falling outside a card battle: back once no card battle is on, js/crystalpower.js)
             respawnQueue.push({ cbHold:_cbHold||undefined, rtHold:_rtHold||undefined, element:a.element, role:a.role, combatTrait:a.combatTrait, naturalTrait:a.naturalTrait, perk:a.perk, personality:a.personality, timer:_respawnFrames, totalTimer:_respawnFrames, nick:a.nick||undefined, hpStat:Math.max(1,keptHp), uid:a.uid, partnerUid:a.partnerUid||null, cards: typeof equipRecord === "function" ? equipRecord(a) : undefined, special: typeof equipSpecialRecord === "function" ? equipSpecialRecord(a) : undefined,   // (its equip cards come back with it: js/cards.js)
                 energy: typeof energyRecord === "function" ? energyRecord(a) : undefined,   // (and its energy cards: js/energy.js)
                 // Its level and its XP come back with it, all of them.
@@ -1009,7 +1002,6 @@ function render() {
     // nothing — so its units are not even laid out: the predators' body maths
     // was the biggest share of a step with no picture.
     if (!_simGhost) actors.forEach(a=>{ if(!a._swallowedBy && visibleForDraw(a.x,a.y) && (typeof facilityShowsActor !== "function" || facilityShowsActor(a))) drawList.push({type:'npc',x:a.x,y:a.y,actor:a}); });   // (one swallowed by ABSOLUTE ZERO is inside the Frost Maw: js/elements.js)
-    if (!_simGhost && typeof fallenBodiesDrawItems === "function") fallenBodiesDrawItems(drawList);   // a fallen follower's body (js/mutator.js)
     if (!_simGhost && typeof rotSpikeDrawItems === "function") rotSpikeDrawItems(drawList);   // TOXIC PUDDLE's modelled black spikes, among the units they burst up round (js/elements.js)
     if (!_simGhost && typeof techDrawItems === "function") techDrawItems(drawList);   // a Kinetic Launcher set up at a site, and the broken section the site's room is left by (js/techabilities.js)
     drawList.push({type:'crystal',x:crystal.x,y:crystal.y});
@@ -1050,9 +1042,6 @@ function render() {
         else if (obj.type==='rotspike') { if (typeof rotSpikeDrawItem === "function") rotSpikeDrawItem(obj, px, py); }   // (js/elements.js)
         else if (obj.type==='tech') {
             if (typeof techDrawItem === "function") techDrawItem(obj, px, py);
-        }
-        else if (obj.type==='body') {
-            if (typeof drawFallenBody === "function") drawFallenBody(obj.body, px, py);
         }
         else if (obj.type==='crystal') {
             // ── FLOATING GEM ──
@@ -1241,7 +1230,7 @@ function render() {
         const entry=respawnQueue[i];
         // HELD FOR THE FIGHT'S END (the new game, js/cardbattle.js cardBattleHoldsFallen): it waits while the battle is on; then at once, free, beside you, at full health
         if (entry.cbHold) { if (typeof cardBattleActive === "function" && cardBattleActive()) continue; entry.cbHold = false; entry.cbBack = true; entry.timer = 0; }
-        else if (entry.rtHold) { if ((typeof cardBattleActive === "function" && cardBattleActive()) || (typeof crystalFightNear === "function" && crystalFightNear())) continue; entry.rtHold = false; entry.cbBack = true; entry.timer = 0; }   // (outside a card battle: when no fight is near)
+        else if (entry.rtHold) { if (typeof cardBattleActive === "function" && cardBattleActive()) continue; entry.rtHold = false; entry.cbBack = true; entry.timer = 0; }   // (outside a card battle: once none is on)
         entry.timer--;
         // ITS RETURN IS PAID FROM THE CRYSTAL (js/crystalpower.js): a follower's 5% to 10% of its charge by the energy cards it had (build 2026-11-12o, crystalFallenCost); at or below the reserve it
         // WAITS until there is power for it (the owner, 2026-11-01; kept 2026-11-12: "Keep the 10% floor")
@@ -1277,6 +1266,7 @@ function render() {
                 };
                 // The same person back — same uid — and still bonded (a bond lasts through a fall since build 2026-11-09b).
                 if (typeof bondRestoreFields === "function") bondRestoreFields(npc, { uid: entry.uid, partnerUid: entry.partnerUid });
+                if (typeof entry.nick === "string" && typeof unitSetNick === "function") unitSetNick(npc, entry.nick);   // its name (js/redeem.js; it was carried here and never put back till 2026-12-11)
                 if (entry.playStyle) npc.playStyle = entry.playStyle;   // its play style (js/commandcenter.js)
                 if (entry.move) npc.move = entry.move;   // the signature move it was given (js/moves.js)
                 if (typeof entry.alt === "string") npc.alt = entry.alt;   // the alternate it is locked to (js/moves.js)
@@ -1373,7 +1363,6 @@ function render() {
     if (typeof drawBonds === "function") drawBonds();
     if (typeof drawPlayerCombatFx === "function") drawPlayerCombatFx();   // your guard's reach, your stun dive's streak (js/playercombat.js)
     if (typeof drawTechnoFx === "function") drawTechnoFx();   // the Player cards' bolts (ARC WARDEN's zap, ARC SLINGER's jump: js/technomancer.js)
-    if (typeof drawSpecimenOverlay === "function") drawSpecimenOverlay();   // the Ice Mage's beam; the Resurrection Zone and its plate (js/specimen.js)
     if (typeof drawSerumOverlay === "function") drawSerumOverlay();   // the allies a serum's pool is healing (js/serum.js)
     if (typeof drawPotionOverlay === "function") drawPotionOverlay();   // a Sleeping Potion in the air, where one shattered, the z z z over the sleepers (js/potion.js)
     if (typeof drawFollowerPoisonMarks === "function") drawFollowerPoisonMarks();   // green bubbles over a poisoned follower (js/combat.js)

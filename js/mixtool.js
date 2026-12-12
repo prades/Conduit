@@ -78,10 +78,10 @@ function mixToolRetreat() {
     for (const a of pool) { a.retreatUntil = f0 + BATTLE_RETREAT_FRAMES; a.attackOrder = null; if (a.job && a.job.type === "move") a.job = null; a.stance = "follow"; a._nearestEnemy = null; a._enemyCacheFrame = 0; }
     mixToolSay("RETREAT \u00b7 " + pool.length + " FALLING BACK", "#ff7755"); mixToolRender(true); return pool.length;
 }
-// FOCUS: the enemy class to go for first (the same one again, or ANY, lets it go).
+// FOCUS: the enemy class to go for first, a robot's form's (Brawler, Mage, Technician: js/npc.js _focusClassOf); the same one again, or ANY, lets it go.
 function mixToolFocus(c) {
     battleFocus = c === "any" || battleFocus === c || BATTLE_FOCUS_CLASSES.indexOf(c) < 0 ? null : c;
-    mixToolSay(battleFocus ? "FOCUS: " + battleFocus.toUpperCase() + "S" : "TARGET: WHOEVER IS NEAREST", battleFocus ? "#ff8a5c" : "#8aa0c8"); mixToolRender(true); return battleFocus;
+    mixToolSay(battleFocus ? "FOCUS: " + (typeof roleLabel === "function" ? roleLabel(battleFocus) : battleFocus.toUpperCase()) + "S" : "TARGET: WHOEVER IS NEAREST", battleFocus ? "#ff8a5c" : "#8aa0c8"); mixToolRender(true); return battleFocus;
 }
 // POSTURE: the play style of the picked followers (js/commandcenter.js PLAY_STYLES: how far each goes after an enemy).
 const MIXTOOL_POSTURES = [["defensive", "DEFEND"], ["balanced", "STEADY"], ["aggressive", "PUSH"]];

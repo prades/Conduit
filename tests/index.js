@@ -119,14 +119,12 @@ const menu = HTML.slice(HTML.indexOf('<div id="controlsMenu">'), HTML.indexOf('<
         ok(lines.length === 12, 'the detail has ' + lines.length + ' lines of the chart, not twelve');
         for (const l of lines) ok(l.slice(2).map(lid).sort().join() === run(`(ELEMENT_BEATS[${JSON.stringify(lid(l[1]))}] || []).slice().sort().join()`), 'the detail: what ' + l[1] + ' beats is not what the game plays');
     });
-    await check('the CONTROLS tab describes the HUD the player is looking at: the crystals, the health and ultimate, the room tag, the network panel, the alarm triangle, the squad bar and the dial', () => {
+    await check('the CONTROLS tab describes the HUD the player is looking at: the crystals, the health and ultimate, the room tag, the network panel, the squad bar and the dial (the alarm triangle went with the alarms, 2026-12-11)', () => {
         const c = section('cmControls');
         ok(/THE HUD/.test(c), 'no HUD section');
-        for (const w of ['room tag', 'network panel', 'alarm triangle', 'ULTIMATE', 'squad bar', 'enemy card', 'round dial']) ok(c.includes(w), 'the HUD section does not mention the ' + w);
+        for (const w of ['room tag', 'network panel', 'ULTIMATE', 'squad bar', 'enemy card', 'round dial']) ok(c.includes(w), 'the HUD section does not mention the ' + w);
         for (const b of ['ROSTER', 'SETTINGS', 'PACK', 'MAP', '?']) ok(new RegExp('<span class="cm-build-label">' + b.replace('?', '\\?') + '</span>').test(c), 'the dock description has no ' + b);
-        // The alarm names the index promises are the ones the game can raise (js/alarm.js).
-        const A = rd('js/alarm.js');
-        for (const kind of ['PROXIMITY ALARM', 'FACILITY BREACH']) ok(!menu.includes(kind) || A.includes(kind), kind + ': the index and js/alarm.js disagree');   // (the index named both in its ENEMIES tab till the creatures went, 2026-12-11: nothing raises an alarm now)
+        for (const kind of ['PROXIMITY ALARM', 'FACILITY BREACH', 'alarm triangle']) ok(!menu.includes(kind), kind + ': the index still names it (the alarms went, 2026-12-11)');
     });
     await check('reference rows flow as text (they were flex rows that broke sentences into columns)', () => {
         ok(/#controlsMenu \.ctrl-row, #controlsMenu \.cm-build-row \{ display: flow-root;/.test(HTML), 'rows are still flex');

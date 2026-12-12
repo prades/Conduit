@@ -66,7 +66,8 @@ function findChromium() {
 // appears mid-game is exactly the one nobody checks. The dock is a tablet's and
 // a desktop's; a phone (700px and under) has the radial menu's hub instead.
 // THE CORE (js/corehud.js, build 2026-11-11t): on a tablet or a desktop (the corners layout) your cube in the bottom-right corner holds the shards, the bars and the surge bar, which are hidden there.
-const IDS = ['shards', 'ui', 'ultWrap', 'topToggles', 'zoneInfo', 'alarmIcon', 'mixTool',
+const IDS = ['shards', 'ui', 'ultWrap', 'topToggles', 'zoneInfo', 'mixTool',   // (the alarm triangle, alarmIcon, went with the alarms, 2026-12-11)
+
              'squadBar', 'facilityNewChip', 'radialHub', 'coreHud'];
 const expectedAt = (id, w) => id === 'topToggles' || id === 'coreHud' ? w > 700 : id === 'radialHub' || id === 'shards' || id === 'ui' || id === 'ultWrap' || id === 'facilityNewChip' ? w <= 700 : true;   // (NEW GAME is in SETTINGS on a tablet: build 2026-11-11w)
 
@@ -249,15 +250,13 @@ check('the in-game index describes the HUD the player is actually looking at', (
     ok(at > -1, 'the index never explains the HUD');
     const docs = HTML.slice(at, at + 2500);
     // The pieces the index names are the pieces the page has.
-    for (const [word, id] of [['shards', 'shards'], ['ULTIMATE', 'ultWrap'], ['room tag', 'zoneInfo'], ['alarm triangle', 'alarmIcon'], ['squad bar', 'squadBar']]) {
+    for (const [word, id] of [['shards', 'shards'], ['ULTIMATE', 'ultWrap'], ['room tag', 'zoneInfo'], ['squad bar', 'squadBar']]) {
         ok(docs.indexOf(word) > -1, 'the index does not mention the ' + word);
         ok(new RegExp('id="' + id + '"').test(HTML), 'the index promises ' + word + ', which the page has not got');
     }
     ok(/siphon switch/.test(docs) && /id="siphonBtn"/.test(HTML), 'the siphon switch');
-    // The alarm names the index lists are the ones the code can raise (js/alarm.js).
-    const ALARM = fs.readFileSync(path.join(ROOT, 'js/alarm.js'), 'utf8');
-    // (it listed PROXIMITY ALARM and FACILITY BREACH, in the ENEMIES tab, till the creatures went, 2026-12-11: nothing raises an alarm now, js/alarm.js triggerAlarm has no caller; an alarm the index names must still be one the code can raise)
-    for (const kind of ['PROXIMITY ALARM', 'FACILITY BREACH']) if (HTML.indexOf(kind) > -1) ok(ALARM.indexOf(kind) > -1, 'the index promises ' + kind + ', which the alarm cannot raise');
+    // (the alarm names, PROXIMITY ALARM and FACILITY BREACH, and the alarm triangle went with the alarms, 2026-12-11: the index names none of them)
+    for (const kind of ['PROXIMITY ALARM', 'FACILITY BREACH', 'alarm triangle']) ok(HTML.indexOf(kind) < 0, 'the index still names the ' + kind);
     ok(!/HOME SECURE|NEXT: ZONE|ZONE ALARM/.test(HTML), 'the index still describes the strip game\'s banner');
 });
 

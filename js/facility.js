@@ -243,7 +243,7 @@ function _facSegHit(a, b, c, d) {   // where segment ab crosses segment cd, or n
 // edge (design/props/models/healbay.js PYLON; move the two together). r the agent's: the pylon's foot is 0.2 across, and a body's middle keeps off it by its own size.
 const FAC_WALK_ON = { healbay: { post: [-1.36, 0.05], r: 0.28 } };
 const FAC_COVER = new Set(["barrier", "crate", "crate_stack", "barrel", "desk", "computer_desk", "reception_desk", "console", "lab_bench", "pump", "valve", "hazard_explosive", "hazard_corrosive", "chest", "boulder"]);   // (the Nest's chest and boulder, build 2026-11-12a: cover, and seen over;) (a pump: the sewer's machinery, Milestone Four; the hazard containers, build 2026-11-09yy: a shot stops on one and sets it off, js/hazards.js)
-const FAC_LOW = new Set(["barrier", "crate", "barrel", "pump", "valve", "hazard_explosive", "hazard_corrosive", "desk", "computer_desk", "reception_desk", "lab_bench", "cart", "table", "couch", "sentry", "river", "pool", "gate", "boss_gate", "chest", "boulder"]);
+const FAC_LOW = new Set(["barrier", "crate", "barrel", "pump", "valve", "hazard_explosive", "hazard_corrosive", "desk", "computer_desk", "reception_desk", "lab_bench", "cart", "table", "couch", "river", "pool", "gate", "boss_gate", "chest", "boulder"]);
 // the first wall line the segment (x0,y0)-(x1,y1) crosses, or null: the walls are every room's outline but its openings, so this is a band between rooms and a thin wall (glass) alike
 function _facWallCrossed(x0, y0, x1, y1, F) {
     const ix = _facIndex(F), B = FAC_BUCKET, a = [x0, y0], b = [x1, y1], seen = new Set();

@@ -935,7 +935,7 @@ function _fpDrawWDecor(it) { const fn = (facilityStyleRoom(it.room) && FP_STYLE_
 
 // ═════════════ FURNITURE ═════════════
 // Returns true if it drew the kind. `it` is one tile of a solid prop (sx / sy: whether its +x / +y face is exposed, as for the desks).
-const FP_SMALL_PROPS = new Set(["sentry", "plant", "cooler", "bin", "barrel", "beanbag", "telescope", "floodlight", "cart", "teleporter", "table", "pingpong", "rail", "spool", "toolbox", "chair", "toppled_rack"]);   // (a toppled rack lies at an angle: the floor shows round it in its cells)
+const FP_SMALL_PROPS = new Set(["plant", "cooler", "bin", "barrel", "beanbag", "telescope", "floodlight", "cart", "teleporter", "table", "pingpong", "rail", "spool", "toolbox", "chair", "toppled_rack"]);   // (a toppled rack lies at an angle: the floor shows round it in its cells)
 // the floor under a solid piece (its own tile is solid, so the tile itself is not drawn): the plain floor, the decals that lie under props, and the room's darkness
 function _fpFloorUnder(it) {
     const x = it.x, y = it.y, c = _fpP(x, y, 0); ctx.fillStyle = "#0d1424"; ctx.beginPath(); ctx.moveTo(c[0], c[1] - TILE_H); ctx.lineTo(c[0] + TILE_W, c[1]); ctx.lineTo(c[0], c[1] + TILE_H); ctx.lineTo(c[0] - TILE_W, c[1]); ctx.closePath(); ctx.fill();

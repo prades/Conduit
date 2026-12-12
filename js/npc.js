@@ -370,7 +370,7 @@ function updateRTSNPC(actor) {
                     const dx=a.x-actor.x, dy=a.y-actor.y, d=Math.sqrt(dx*dx+dy*dy);
                     if (d < nearestEnemyDist) { nearestEnemyDist=d; actor._nearestEnemy=a; }
                     if (d < 6) _inReach.push(a);
-                    if (_focus && a.className === _focus && d < _focusD) { _focusD = d; _focusBest = a; }
+                    if (_focus && _focusClassOf(a) === _focus && d < _focusD) { _focusD = d; _focusBest = a; }
                 }
             });
             // OPPORTUNISTIC picks the weakest enemy in reach instead of the nearest.
@@ -503,6 +503,8 @@ function updateRTSNPC(actor) {
     actor.moveCooldown=60;
 }
 
+// THE FOCUS's class of an enemy (js/config.js BATTLE_FOCUS_CLASSES): a robot's form's class, its form's (a hybrid fights as a Brawler); one not evolved, its own
+function _focusClassOf(a) { const d = a && a.evolved && typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[a.evolved] : null, r = (d && d.role) || (a && a.role) || null; return r === "hybrid" ? "brawler" : r; }
 // The creature a unit was sent at (the enemy card, js/mixtool.js), or null; the order ends here when it is dead, its time is up, it is too far from the player or the unit was told to RETREAT.
 function attackOrderTarget(actor) {
     const o = actor.attackOrder; if (!o) return null;

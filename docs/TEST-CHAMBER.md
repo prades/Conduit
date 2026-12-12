@@ -1,10 +1,10 @@
 # The test chamber (`?testchamber`)
 
-> **2026-12-11: the ENEMIES part of the panel is removed** with every creature (the owner, 2026-12-11: "Bugs and clones are gone in this new game. No predators"; branch `claude/start-game-project-HSh7Z` over build `2026-11-17jt`; not stamped): no species, class or level of creature to make. **Open** (`OPEN-QUESTIONS.md`): what the chamber's enemies are now (a robot's forms of any form and level, as the Circuit makes them, would fit its "any type of enemy and level"; or none). The squad, your class and the energy cards are as they were.
+> **2026-12-11: the ENEMIES are a robot's forms** (the owner, 2026-12-11: "The test chamber's enemy picker offers robots' creatures. Pick any follower form and level for a robot to send out, reusing the Circuit robots' form-making code"; branch `claude/start-game-project-HSh7Z` over build `2026-11-17jw`; not stamped). The creatures it made went with every creature the same day (the owner: "Bugs and clones are gone in this new game. No predators"); the panel's ENEMIES now picks follower forms and levels and sends them out as a Circuit robot does (§4). The squad, your class and the energy cards are as they were.
 
 - **Status:** **Implemented** in build `2026-11-17da` on `claude/friendly-thompson-w581x0`; verified by `tests/testchamber.js` (the game's logic, and the real page in a browser with its panel worked) and by pictures of the real 3D game. **Not seen on an iPad.**
 - **Owner:** User (creative direction); agent (implementation)
-- **Last updated:** 2026-11-23
+- **Last updated:** 2026-12-11
 - **Related docs:** `FLUX-MOVEMENT.md` §9.1 (the Flux test room, whose pattern this follows), `VIEW-3D.md` (the 3D view, what an address gets), `CARD-BATTLES.md`, `ENERGY-CARDS.md`, `FOLLOWER-PROGRESSION.md`
 
 ## 1. Intent
@@ -37,15 +37,15 @@ A place to try a fight on purpose: pick who is on your side, pick what you are u
 - **WATER (TEST ONLY, EVOLVED)** (the water line's stage 2, `WATER-LINE.md` §13.3): an element no player can get yet (`unfound`) is offered in THE SQUAD's list, made only as its form (there is no water egg yet), EVOLVED ticked and fixed, its CARDS slots holding its own element's cards (none are in the stock). The forms: HYDRA STONE, TIDESTRIDER, DIVEPOD.
 - **GROUND (TEST ONLY, EVOLVED)** (the ground line's stage 2, `GROUND-LINE.md` §5.2; 2026-12-12, on the branch `claude/element-chart`, not on main): the same for GROUND, which is not found and has no card. The forms: DUSTJAW, ADOBE, DUST FEELER. Its CARDS slots take its own element's cards as WATER's do, but at stage 2 they open nothing: the three have their everyday attack only (no second attack, extra attack or Ultimate until stage 3).
 - **YOUR CLASS.** Gunslinger, Technomancer or Mutator, chosen as the game chooses it (its kit comes with it). The Crystal does not recite the class's tutorial lines here.
-- **ENEMIES.** A **species**, a **class** of it, an **element** or none, a **level**, **how many** (1 to 6). **ADD ENEMIES** puts them at the far end of the room, calm until you choose one (a tap on it starts a card battle, as anywhere). At most twelve alive. **CLEAR ENEMIES** takes them all out (not killed: nothing is paid, nothing dropped).
+- **ENEMIES** (since 2026-12-11: a robot's side). Three places (as a Carrier's three capsules: the agent's, provisional), each a **follower form** (every form the Circuit's form-maker makes, by element: FROST MAW · ICE BRAWLER; or NOBODY) and a **level**. **SEND THEM OUT** takes the last ones out and makes these at the far end of the room by the Circuit robots' own maker (`js/circuit.js` `circuitRival`: a follower of the red side, in none of your lists, its energy cards of its element in its slots), facing you, standing until a battle: a tap on one (or its card) starts a card battle with all of them, as a robot's challenge does. **CLEAR ENEMIES** takes them all out (not felled: nothing is paid). A form of an element no player has yet (WATER) gets its own cards in its slots, as the squad's does. (Until 2026-12-11: a species, a class, an element, a level and how many, of the creatures.)
 - **ENERGY CARDS.** **FILL THE STOCK AGAIN** brings every element back up to nine. Put them in a follower's slots on the roster, as any card.
 
 ## 5. Nothing here is a rule of the game, and no number is new
 
 - A follower is made by the game's own maker (`spawnFollowerAtCrystal`), levelled by its own levelling (`_applyFollowerLevel`), and evolved into **the form the game gives its element and role** (`evolutionFor`): all 21 forms of seven elements and three roles. Its energy cards sit in its slots as the game holds them. Its health and attack at a level are what the game computes for that form at that level.
 - **The game's own rule still runs:** an unevolved follower holding a card evolves by itself at level 8. To keep one unevolved above that, give it NO ELEMENT.
-- A creature is made by the facility's own spawner (`facilitySpawnCreature`) from its species' own class at the level asked, with the element asked. Its health and bite are the game's for that class and level.
-- **The chamber's own numbers are the agent's, for the owner to change** (`TEST_CHAMBER`, `js/testchamber.js`): the room's size and look, nine cards of each element, six enemies at a press, twelve alive, where you and the enemies start.
+- An enemy is made by the Circuit's own form-maker (`circuitRival`) of the form at the level asked: its health and attacks are the game's for that form at that level, as a robot's are. (A creature was made by the facility's spawner till the creatures went, 2026-12-11.)
+- **The chamber's own numbers are the agent's, for the owner to change** (`TEST_CHAMBER`, `js/testchamber.js`): the room's size and look, nine cards of each element, three enemy places, where you and the enemies start.
 
 ## 6. Limits (as built)
 
@@ -70,9 +70,9 @@ A place to try a fight on purpose: pick who is on your side, pick what you are u
 - **Without the flag** the game is as it was: no room, no stairwell, a new game starts as ever, the makers make nothing. With the Flux test room's flag too, the Flux test room is the one in the map.
 - **With it:** the room (236 floor tiles, nothing on it, 61 px down, joined to the Crystal Chamber), the start in it with the tutorial over, the squad of three, nine cards of every element, no enemy; a saved game in storage is not read and nothing is written.
 - **Any squad:** all 21 forms made at a level with 0 to 3 cards, each the form the game gives, its cards opening what they open; a Frost Maw's numbers at level 10 (the cap since build `2026-11-17gj`; a level asked above it is the cap) are the game's own levelling's; three places replace whoever was there; NOBODY is nobody; the tutorial's director lifts no level; an unevolved one with a card evolves by the game's rule at level 8.
-- **Any enemy:** species, class, level and element as asked, of the chamber, its health and bite the game's own; every species and class the game has; six at a press, twelve alive; CLEAR counts no kill and drops nothing.
+- **Any enemy** (since 2026-12-11): every form the Circuit's maker makes is offered; SEND THEM OUT makes each place's form at its level by that maker, a follower of the red side in none of your lists, its cards in its slots, at the far end facing you, its numbers the game's own levelling's; NOBODY and an unknown form left out, three at most; they start a card battle together; CLEAR ends it and pays nothing; sending out again replaces them.
 - **Energy cards and class:** filled back to nine; a card goes in a slot by the game's rule; the class chosen, its tutorial lines not said.
-- **In a real browser:** the chamber in the 3D view with card battles; its panel worked as a finger would (its controls set and pressed) makes a Frost Maw 20, a Rotshard 15 and an unevolved technician 5, a class, two toxic ant tanks of level 9; the view draws them; choosing one starts a card battle with both; CLEAR ends it; nothing written to storage.
+- **In a real browser:** the chamber in the 3D view with card battles; its panel worked as a finger would (its controls set and pressed) makes a Frost Maw 20, a Rotshard 15 and an unevolved technician 5, a class, and (since 2026-12-11) ENEMIES sending out a Frost Maw 6; the view draws them; choosing it starts a card battle with it; nothing written to storage.
 
 ## 8b. The catalog's stage
 
