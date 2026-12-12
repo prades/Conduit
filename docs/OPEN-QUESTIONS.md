@@ -193,6 +193,7 @@ Every creature, the Ant Nest, the queens, the raids and the clone system are rem
 
 ## The healing bay (2026-12-11, build `2026-11-17jo`; `COMBAT.md` §10b, `FACILITY.md`)
 - **How fast it heals:** a tenth of a follower's max a second (empty to whole in ten seconds) is the agent's stand-in.
+- **Its spot in the Experiment Lab's bay** (moved 2026-12-12, the owner: "Move the healing pad to the experiment lab"): the bay's west middle, where the stairwell down to the Cold Storage was, is the agent's; keep it, or another spot in the lab?
 - **When followers go to it on their own:** today, out of a fight, any of yours below its max while you and it are within 10 tiles of the bay; it stays till whole. Should it wait for you to step onto the bay, or only go when badly hurt?
 - ~~**Power:** the charging station needed the hallway relay's power; the bay heals with none. Should it need power (the relays are not on the hexagon floor yet)?~~ **Answered 2026-12-12** (the owner, with the switch): **the healing bay always works, with no power needed** (as built; the floor is powered from the start anyway).
 - ~~**The old floor:** without `?hexfloor` the CHARGING STATION is still there (gun and power cell). Should it become a bay there too, or go when the hexagon floor replaces the old one?~~ **Answered 2026-12-12** with the switch (`HEXAGON-SWITCH-PLAN.md`): the hexagon floor is every address's, so no player meets the old charger; it stays as it was only on the old floor behind `?hexfloor=off`, a way back for testing (*the agent's reading*).

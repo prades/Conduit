@@ -68,7 +68,7 @@ The website sends players to `play.html`, whose plain address is the 3D view wit
 | `js/stations.js` | The counter, a station (`card_shop`). |
 | `js/tutorial.js` | The old tutorial's Technomancer line names the Experiment Lab instead of the Warehouse. |
 | `js/inventory.js` | The mech parts' "build it" line names the Experiment Lab. |
-| `js/npc.js` | The healing bay stands where the charging station was. |
+| `js/npc.js` | The healing bay stands where the charging station was (moved to the Experiment Lab's bay 2026-12-12: `FACILITY.md`). |
 | `view3d/gamemap.js` | The 3D view builds the floor's rooms. |
 
 ## (b) The checklist, in a proposed order

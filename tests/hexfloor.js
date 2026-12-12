@@ -1,11 +1,12 @@
 // THE HEXAGON GROUND FLOOR while it is built (docs/FACILITY.md, "The hexagon ground floor"; the owner, 2026-11-28: "Save and create"): js/hexfloormap.js is made by tools/hexfloor.js from
-// design/maps/hex-ground-floor/rooms.json and is up to date; with ?hexfloor its eight rooms are in the map, valid, joined to one another and, by stairs, to the Experiment Lab and the Observation Deck;
+// design/maps/hex-ground-floor/rooms.json and is up to date; with ?hexfloor its eight rooms are in the map, valid, joined to one another, to the Experiment Lab's bay and the Observation Deck (no stairs of its own since 2026-12-12: the Cold Storage's stairwell went, the healing bay in its place);
 // without it nothing of them is in the map (the game players get is as it was).
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { ROOT, scriptOrder, makeBrowserSandbox } = require('./domstub.js');
+const facilityScaleOf = g => g.J('facilityScale()');
 const { failLoud, failLoudCatch, failLoudExit } = require('./failloud.js'); failLoud();   // a throw outside a check fails the suite (tests/failloud.js)
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let failures = 0;
@@ -37,7 +38,17 @@ check('the floor is ONE room in the map in place of today\'s ground floor, every
     same(on('JSON.stringify(FACILITY_MAP.rooms.filter(r => r.hex_floor).map(r => r.id))'), JSON.stringify(ROOMS), 'rooms');
     ok(on('FACILITY_MAP.rooms.filter(r => r.hex_floor).every(r => r.level === 0 && r.edge_kinds.every(k => k === "wall") && !FACILITY_MAP.interiors.some(i => i.id === r.id))'), 'level 0, all walls, in place');
     same(on(`FACILITY_MAP.rooms.filter(r => ${JSON.stringify(GONE)}.includes(r.id)).length`), 0, 'today\'s rooms');
-    ok(on('!FACILITY_MAP.interiors.some(i => i.id === "experiment_lab") && FACILITY_MAP.portals.some(p => p.id === "portal_lab_cold" && p.room === "lab_hallway")'), 'the Experiment Lab a bay of the floor, its stairwell down to the Cold Storage on it');
+    ok(on('!FACILITY_MAP.interiors.some(i => i.id === "experiment_lab")'), 'the Experiment Lab a bay of the floor');
+});
+check('THE STAIRWELL DOWN TO THE COLD STORAGE IS GONE (the owner, 2026-12-12: "Move the healing pad to the experiment lab. Made room for it, remove stairs to cold storage"): neither end of it, its connection, its flight nor its well; the healing bay stands in the Experiment Lab\'s bay where it was, every hex of it on floor in the bay', () => {
+    const r = JSON.parse(on(`(() => { const F = facilityBuild({ snap: true }), M = FACILITY_MAP, cold = /^(portal_lab_cold|portal_cold_lab|conn_lab_cold|cold_lab_stairs|lab_cold_stairwell)$/;
+        const left = ['portals', 'connections', 'decor'].flatMap(k => (M[k] || []).filter(o => cold.test(o.id)).map(o => k + ':' + o.id)).concat(F.portals.filter(p => cold.test(p.id)).map(p => 'built:' + p.id));
+        const Z = M.rooms.find(q => q.id === 'lab_hallway').zones.hx_lab, B = F.solids.find(s => s.id === 'heal_bay'), c = [(B.bb[0] + B.bb[2]) / 2, (B.bb[1] + B.bb[3]) / 2], P = [[0, 0], [1, 0], [0.5, 0.866], [-0.5, 0.866], [-1, 0], [-0.5, -0.866], [0.5, -0.866]].map(d => [c[0] + d[0], c[1] + d[1]]);
+        const inZ = (x, y) => facilityPointInPoly((x - 0.5) * facilityScale(), (y - 0.5) * facilityScale(), Z);   /* (an area\x27s outline in sketch px: js/circuit.js) */
+        return JSON.stringify({ left, wells: F.portals.filter(p => p.well).map(p => p.id), inBay: P.every(q => inZ(q[0], q[1])), floor: P.every(q => facilityWalkable(q[0], q[1], F)), coldDoor: F.portals.some(p => p.id === 'portal_arena_cold') && F.portals.some(p => p.id === 'portal_cold_arena'), c }); })()`));
+    same(r.left.join(), '', 'what is left of the stairwell'); same(r.wells.join(), '', 'a stairwell in a floor'); ok(r.coldDoor, 'the arena\'s freezer door, the Cold Storage\'s way in');
+    ok(r.inBay, 'the healing bay is not in the Experiment Lab\'s bay: ' + r.c); ok(r.floor, 'a hex of the healing bay is not floor');
+    const FUR = JSON.parse(rd('design/maps/hex-ground-floor/furnishing.json')); same((FUR.props.find(p => p.id === 'heal_bay') || {}).room, 'hx_lab', 'the healing bay\'s area in the furnishing');
 });
 check('the hallway\'s door and steps down into the arena are kept, the Crystal stands on the floor', () => {
     ok(on('FACILITY_MAP.connections.some(c => c.id === "conn_arena_hallway") && FACILITY_MAP.ramps.some(r => r.id === "r_arena_steps")'), 'the arena door and steps');
@@ -54,16 +65,15 @@ check('every wall runs flat, at 60°, upright or at 120° (the owner\'s rule for
 check('the map with it is valid (no errors)', () => {
     const e = on('JSON.stringify(facilityValidate(facilityBuild({ snap: true })).errors)'); same(e, '[]', 'errors');
 });
-check("every room is joined to the Main Hallway, the floor to the arena by the hallway's door as today, to the Experiment Lab and the Observation Deck by its stairs, and on to the Cold Storage", () => {
+check("every room is joined to the Main Hallway, the floor to the arena by the hallway's door as today, to the Experiment Lab's bay and the Observation Deck, and on to the Cold Storage (by the arena's freezer door since its stairwell went, 2026-12-12)", () => {
     const r = JSON.parse(on(`(() => { const F = facilityBuild({ snap: true }), nb = new Map(); for (const c of F.connections) { for (const a of c.rooms) { if (!nb.has(a)) nb.set(a, new Set()); for (const b of c.rooms) if (b !== a) nb.get(a).add(b); } }
         const seen = new Set(['lab_hallway']), q = ['lab_hallway']; while (q.length) { const a = q.shift(); for (const b of nb.get(a) || []) if (!seen.has(b)) { seen.add(b); q.push(b); } }
         return JSON.stringify({ all: ${JSON.stringify(ROOMS)}.filter(id => !seen.has(id)), lab: true, deck: seen.has('observation_deck'), arena: seen.has('arena'), cold: seen.has('cold_storage') }); })()`));
     same(JSON.stringify(r.all), '[]', 'rooms not reached'); ok(r.lab, 'the Experiment Lab'); ok(r.deck, 'the Observation Deck'); ok(r.arena, 'the arena'); ok(r.cold, 'the Cold Storage');
 });
-check('its stairs come in pairs that lead to each other, each on floor', () => {
-    const r = JSON.parse(on(`(() => { const F = facilityBuild({ snap: true }), P = F.portals.filter(p => /hx/.test(p.id) || /^portal_(lab_cold|cold_lab)$/.test(p.id)); return JSON.stringify(P.map(p => ({ id: p.id, back: (F.portals.find(q => q.id === p.to) || {}).to === p.id,
-        on: facilityWalkable((p.rect[0] + p.rect[2]) / 2, (p.rect[1] + p.rect[3]) / 2, F) && facilityWalkable(p.arrive[0], p.arrive[1], F) }))); })()`));
-    same(r.length, 2, 'stair ends (the Cold Storage stairwell and its other end; the observatory is area 7 of the floor, no stairs)'); for (const p of r) { ok(p.back, p.id + ' leads back'); ok(p.on, p.id + ' on floor'); }
+check('it has no stairs of its own (the Cold Storage\'s stairwell gone 2026-12-12; the observatory is area 7 of the floor, no stairs); every doorway of the map leads to one that leads back', () => {
+    const r = JSON.parse(on(`(() => { const F = facilityBuild({ snap: true }); return JSON.stringify({ own: F.portals.filter(p => /hx/.test(p.id) || /^portal_(lab_cold|cold_lab)$/.test(p.id)).map(p => p.id), bad: F.portals.filter(p => (F.portals.find(q => q.id === p.to) || {}).to !== p.id).map(p => p.id) }); })()`));
+    same(r.own.join(), '', 'stair ends of the floor'); same(r.bad.join(), '', 'a doorway that leads nowhere');
 });
 check('nothing of the map is left out (the electrical domain, reached by its door by the junction, deleted 2026-12-11)', () => { same(on('JSON.stringify(FACILITY_MAP._hexCut || [])'), '[]', 'left out'); });
 check('its furnishing is in (approved 2026-11-28): every piece a kind with a sheet; the mech bay and tuning bench back with their stations, the junction a prop with none (decoration since the switch, 2026-12-12: the floor powered from the start) (the charger\'s place THE HEALING BAY\'s, with none, 2026-12-11: tests/healbay.js); no door to the electrical domain by the junction (deleted 2026-12-11), nor its hatch', () => {
@@ -111,14 +121,14 @@ check('THE CARD SHOP\'S STAGE 1 (the owner, 2026-12-05, docs/CARD-SHOP.md §1, �
     const FUR = JSON.parse(rd('design/maps/hex-ground-floor/furnishing.json')), mb = FUR.props.find(p => p.id === 'mech_bay'), st = FUR.stations.find(x => x.id === 'st_mech_bay');
     same(mb && mb.room, 'hx_lab', 'the mech bay\'s area in the furnishing'); same(st && st.room, 'hx_lab', 'its station\'s');
     ok(['st_sequencer', 'st_serum_hood', 'st_analysis_bench'].every(id => (FUR.stations.find(x => x.id === id) || {}).room === 'hx_lab'), 'the bay\'s three stations kept (the Clone Bay\'s went with the clones, 2026-12-11)'); ok(!FUR.stations.some(x => x.id === 'st_clone_bay'), 'the Clone Bay\'s station is back');
-    const r = JSON.parse(on(`(() => { const F = facilityBuild({ snap: true }), m = F.solids.find(s => s.id === 'mech_bay'), w = F.portals.find(p => p.id === 'portal_lab_cold'), c = s => [(s.bb[0] + s.bb[2]) / 2, (s.bb[1] + s.bb[3]) / 2];
-        const kiosk = F.solids.find(s => s.kind === 'pay_kiosk'), mc = c(m), wc = [(w.rect[0] + w.rect[2]) / 2, (w.rect[1] + w.rect[3]) / 2], parts = F.pickups.filter(p => p.class === 'technomancer' && p.items.some(i => /^mech_/.test(i[0])));
+    const r = JSON.parse(on(`(() => { const F = facilityBuild({ snap: true }), m = F.solids.find(s => s.id === 'mech_bay'), w = F.solids.find(s => s.id === 'heal_bay'), c = s => [(s.bb[0] + s.bb[2]) / 2, (s.bb[1] + s.bb[3]) / 2];
+        const kiosk = F.solids.find(s => s.kind === 'pay_kiosk'), mc = c(m), wc = c(w), parts = F.pickups.filter(p => p.class === 'technomancer' && p.items.some(i => /^mech_/.test(i[0])));
         const n = k => F.solids.filter(s => s.kind === k).length;
         return JSON.stringify({ station: F.stations.some(x => x.id === 'st_mech_bay' && x.prop === 'mech_bay'), toWell: Math.hypot(mc[0] - wc[0], mc[1] - wc[1]), toShop: Math.hypot(mc[0] - c(kiosk)[0], mc[1] - c(kiosk)[1]),
             legs: parts.reduce((a, p) => a + p.items.filter(i => i[0] === 'mech_leg').reduce((b, i) => b + i[1], 0), 0), core: parts.some(p => p.items.some(i => i[0] === 'mech_core')), near: parts.every(p => Math.hypot(p.at[0] - mc[0], p.at[1] - mc[1]) < 6 && facilityWalkable(p.at[0], p.at[1], F)),
             kinds: { box_sealed: n('box_sealed'), box_counter: n('box_counter'), box_case: n('box_case'), cutout: n('cutout'), stocker: n('stocker') }, cells: ['box_sealed', 'box_counter', 'box_case', 'cutout', 'stocker'].every(k => !!PROP_ATLAS.giftshop.cells[k]),
             tut: (() => { const k = playerClassKey; playerClassKey = 'technomancer'; const t = TUT_CLASS_STEP.text() + ' ' + TUT_CLASS_STEP.hint(); playerClassKey = k; return t; })() }); })()`));
-    ok(r.station, 'the mech bay\'s station'); ok(r.toWell < 5, 'by the stairwell down to the Cold Storage, in the Experiment Lab\'s bay: ' + r.toWell.toFixed(1)); ok(r.toShop > 20, 'out of the shop: ' + r.toShop.toFixed(1));
+    ok(r.station, 'the mech bay\'s station'); ok(r.toWell < 5, 'by the healing bay (where the stairwell down to the Cold Storage was till 2026-12-12), in the Experiment Lab\'s bay: ' + r.toWell.toFixed(1)); ok(r.toShop > 20, 'out of the shop: ' + r.toShop.toFixed(1));
     ok(r.legs >= 4 && r.core && r.near, 'its four legs and its core by it, on floor: ' + JSON.stringify(r));
     for (const [k, v] of Object.entries(r.kinds)) ok(v >= (k === 'stocker' ? 1 : k === 'cutout' ? 1 : 2) && v <= (k === 'stocker' ? 1 : 6), k + ': ' + v);
     ok(r.cells, 'each new piece baked on the shop\'s sheet');
@@ -155,6 +165,10 @@ async function booted(search, store) {
     const L1 = await booted('?tutorial=skip', { conduit_fp_save: JSON.stringify(Object.assign({}, sv, { at: both })) });
     const L2 = await booted('?tutorial=skip', { conduit_fp_save: JSON.stringify(Object.assign({}, sv, { at: wall })) });
     const L3 = await booted('', { conduit_fp_save: JSON.stringify(Object.assign({}, sv, { at: both, cls: null, perks: [] })) });
+    // (the stairwell down to the Cold Storage, gone 2026-12-12: a game saved standing where it was in the lab's bay, and one saved in the Cold Storage's intact part by its other end with a follower posted there)
+    const well = [-16 / facilityScaleOf(A) + 0.5, 424.48 / facilityScaleOf(A) + 0.5], annex = A.J(`(function(){ let best = null, bd = 1e9; for (const c of _fp.cellsP.values()) { const r = facilityRoomAt(c[0], c[1], _fp.F); if (!r || r.id !== 'cold_annex' || !facilityStandOk(c[0], c[1]) || facilityPortalAt(c[0], c[1])) continue; const d = c[1]; if (d < bd) { bd = d; best = c; } } return best; })()`);
+    const L4 = await booted('?tutorial=skip', { conduit_fp_save: JSON.stringify(Object.assign({}, sv, { at: well })) });
+    const L5 = await booted('?tutorial=skip', { conduit_fp_save: JSON.stringify(Object.assign({}, sv, { at: annex, followers: sv.followers.map((f, i) => i === 2 ? Object.assign({}, f, { post: 'cold_annex' }) : f) })) });
     check('an old save keeps everything (followers, class) and starts where it was saved when that spot is floor; a spot that is not floor on this floor starts in the Main Hallway', () => {
         const q = `({ at: [player.x, player.y], n: followers.length, cls: playerClassKey, dark: facilityBlackout(), power: junctionRepaired(), picker: classPickerOpen, room: facilityZoneName(), ctut: circuitTutorialBeat() })`, r1 = L1.J(q), r2 = L2.J(q);
         same(JSON.stringify(r1.at), JSON.stringify(both), 'where it was saved'); same(r1.n, 3, 'its followers'); same(r1.cls, 'technomancer', 'its class'); same(r1.dark + ',' + r1.power + ',' + r1.picker, 'false,true,false', 'lit, powered, no picker');
@@ -163,6 +177,13 @@ async function booted(search, store) {
     check('at the plain address too: an old save with no class (the old tutorial over, its picker due) gets none and no picker, and the Circuit\'s tutorial does not start for it', () => {
         const r = L3.J(`({ cls: playerClassKey, picker: classPickerOpen, ctut: circuitTutorialBeat(), n: followers.length, at: [player.x, player.y] })`);
         same(JSON.stringify(r), JSON.stringify({ cls: null, picker: false, ctut: null, n: 3, at: both }), 'loaded');
+    });
+    check('THE COLD STORAGE\'S STAIRWELL GONE (2026-12-12): a game saved standing where it was loads there, on the healing bay; one saved in the Cold Storage by its other end loads there with nothing leading nowhere, the arena\'s freezer door its way out; a follower posted there keeps its post, in the Cold Storage', () => {
+        const q = `({ at: [player.x, player.y], n: followers.length, bay: !!healBayAt(player.x, player.y), room: (facilityRoomAt(player.x, player.y, _fp.F) || {}).id, stairs: _fp.portals.filter(p => /cold_lab|lab_cold/.test(p.id)).length, out: _fp.portals.some(p => p.id === 'portal_cold_arena'),
+            posted: followers.filter(f => f.post).map(f => f.post + ':' + ((facilityRoomAt(f.x, f.y, _fp.F) || {}).id)) })`, r4 = L4.J(q), r5 = L5.J(q);
+        same(JSON.stringify(r4.at), JSON.stringify(well), 'where the stairwell was'); same(r4.bay, true, 'on the healing bay'); same(r4.n, 3, 'its followers');
+        ok(annex, 'no floor in the Cold Storage\'s intact part'); same(JSON.stringify(r5.at), JSON.stringify(annex), 'in the Cold Storage'); same(r5.room + ',' + r5.stairs + ',' + r5.out, 'cold_annex,0,true', 'its room, no stairs up, the freezer door');
+        same(r5.n, 3, 'its followers'); same(r5.posted.join(), (L5.J('partyPlaceOf("cold_annex")')) + ':cold_annex', 'the follower posted there');
     });
     check('no Side Quest upstairs (the owner: "Not upstairs yet"): a save where he had appeared by the Crystal or in the Lounge places nothing, says nothing; his record is kept', () => {
         const r = L1.J(`(function(){ const before = JSON.stringify(sqState()); _fp.sidequest = Object.assign(sqState(), { appearedAt: 5, where: 'lounge' }); for (let i = 0; i < 5; i++) sqTick(); const placed = _fp.stations.some(s => s.id === 'st_sidequest') || _fp.items.some(i => i.fp === 'sidequest'); return { placed, kept: _fp.sidequest.where, place: sqPlace(true) }; })()`);
