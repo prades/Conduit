@@ -8705,6 +8705,7 @@ function _spLayout() {
         : [{ id: "gfx", label: "GRAPHICS: " + (gfxLow ? "LOW" : "HIGH"), col: UI_GOLD, on: gfxLow },
             { id: "perf", label: "PERFORMANCE: " + (perfReadout ? "ON" : "OFF"), col: UI_ICE, on: perfReadout },
             ...(typeof FP_MOVE !== "undefined" ? [{ id: "step", label: "COMBAT STEP: " + (FP_MOVE.cap ? FP_MOVE.capTiles + " TILES" : "OFF"), sub: "an enemy near stops a run; then a tap goes this far", col: UI_TEAL, on: FP_MOVE.cap }] : []),
+            ...(typeof cardBattleModeSet === "function" && typeof view3dShowing === "function" && view3dShowing() ? [{ id: "cards", label: "CARD BATTLES: " + (CARD_BATTLE.on ? "ON" : "OFF"), sub: cardBattleActive() ? "not while a battle is on" : "fights as card battles, or in real time", col: UI_GOLD, on: !!CARD_BATTLE.on }] : []),
             { id: "guide", label: "? GAME INDEX", sub: "the controls, the squad, the facility", col: UI_ICE },
             { id: "reset", label: "NEW GAME", sub: "starts the facility again", col: UI_RED },
             { id: "close", label: "CLOSE", col: "#6a7aa0" }];
@@ -8743,6 +8744,9 @@ function _handleSettingsPanelTap(tx, ty) {
             break;
         case "perf":
             togglePerfReadout();
+            break;
+        case "cards":
+            cardBattleModeSet(!CARD_BATTLE.on);
             break;
         case "step":
             if (typeof facilityCombatStepToggle === "function")
@@ -23880,7 +23884,7 @@ let _cbModeEl = null, _cbModeSig = "";
 function _cbModeButton(force) {
     if (typeof document === "undefined" || !document.body || typeof document.createElement !== "function")
         return;
-    const show = typeof view3dShowing === "function" && view3dShowing() && !(typeof attractOn === "function" && attractOn()), busy = cardBattleActive();
+    const show = false, busy = cardBattleActive();
     if (!_cbModeEl) {
         if (!show)
             return;
@@ -52302,7 +52306,7 @@ function drawFacilityNetworkHUD() {
     _fnBottom = 0;
     const N = facilityNetState(), S = FP_NET_STATES[N.state], narrow = canvas.width < 600;
     if (typeof HEX_FLOOR_ON !== "undefined" && HEX_FLOOR_ON) {
-        const W = 172, H = 176, X = canvas.width - W - 10, Y = _fnGaugeTop();
+        const W = 172, H = 176, wide = canvas.width >= 700, zr = wide ? null : _netZoneRect(), X = zr ? Math.max(8, Math.round(zr.right - W)) : canvas.width - W - 10, Y = zr ? Math.round(zr.bottom - 2) : _fnGaugeTop();
         if (!_fnGaugeBody && document.body) {
             document.body.classList.add("deckgauge");
             _fnGaugeBody = true;

@@ -1147,10 +1147,11 @@
     #shardGems { display: block; width: 60px; height: 60px; filter: drop-shadow(0 0 7px rgba(255,214,60,0.5)); } #shardGems svg { display: block; width: 100%; height: 100%; overflow: visible; }
     #shardCount { color: #fff; font-family: var(--neo-font); font-style: italic; font-weight: 900; font-size: 36px; letter-spacing: 0.5px; text-shadow: 0 0 14px var(--neo-gold), 0 2px 0 rgba(0,0,0,0.6); }
     #zoneLine { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
-    body.deckgauge #zoneLine { position: fixed; left: 14px; top: 62px; justify-content: flex-start; gap: 8px; }   /* THE DECK GAUGE at the top right (js/facilitynet.js, the hexagon floor): the map and the room tag in the left column, stacked under QUESTS, the tag as wide as QUESTS (the owner, 2026-12-12: "move the map and location title box to the left neatly", "Left side of the screen", "Stacked under QUESTS", "Same width as QUESTS"); the camera's buttons (js/view3d.js) and the mode toggle under them */
-    body.deckgauge #zoneLine #zoneMap { order: 2; }
-    body.deckgauge #zoneInfo { width: 168px; box-sizing: border-box; font-size: 15px !important; padding: 9px 12px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
-    body.deckgauge #cbMode { top: 152px; }
+    @media (min-width: 700px) {
+        body.deckgauge #zoneLine { position: fixed; left: 14px; top: 62px; justify-content: flex-start; gap: 8px; }   /* THE DECK GAUGE at the top right (js/facilitynet.js, the hexagon floor): the map and the room tag in the left column, stacked under QUESTS, the tag as wide as QUESTS (the owner, 2026-12-12: "move the map and location title box to the left neatly", "Left side of the screen", "Stacked under QUESTS", "Same width as QUESTS"); the camera's buttons (js/view3d.js) under them */
+        body.deckgauge #zoneLine #zoneMap { order: 2; }
+        body.deckgauge #zoneInfo { width: 168px; box-sizing: border-box; font-size: 15px !important; padding: 9px 12px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+    }
     body.info-open #radialRoot { display: none !important; }   /* the INFO panel is full height on a phone: nothing floats over it */
     @media (max-height: 600px) { body.panel-open #topHud, body.panel-open #topToggles { display: none !important; } }   /* a short screen gives the panel the whole height */
     @media (max-width: 900px) { #shardGems { width: 46px; height: 46px; } #shardCount { font-size: 26px; } }

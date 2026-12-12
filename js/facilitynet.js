@@ -139,7 +139,7 @@ function drawFacilityNetworkHUD() {
     _fnBottom = 0;
     const N = facilityNetState(), S = FP_NET_STATES[N.state], narrow = canvas.width < 600;
     if (typeof HEX_FLOOR_ON !== "undefined" && HEX_FLOOR_ON) {   // THE HEXAGON FLOOR: always powered, so no ROOMS, RELAYS or NETWORK (the owner, 2026-12-12: "Remove it"); the dial is THE DECK's (below)
-        const W = 172, H = 176, X = canvas.width - W - 10, Y = _fnGaugeTop();   // (at the top right, the map and the room tag moved to the left of the screen: the owner, 2026-12-12: "Move it up to the top and move the map and location title box to the left neatly", "Left side of the screen"; game.html body.deckgauge)
+        const W = 172, H = 176, wide = canvas.width >= 700, zr = wide ? null : _netZoneRect(), X = zr ? Math.max(8, Math.round(zr.right - W)) : canvas.width - W - 10, Y = zr ? Math.round(zr.bottom - 2) : _fnGaugeTop();   // (at the top right, the map and the room tag moved to the left of the screen: the owner, 2026-12-12: "Move it up to the top and move the map and location title box to the left neatly", "Left side of the screen"; game.html body.deckgauge; under 700 px wide, the room tag keeps the top right and the gauge stands under it)
         if (!_fnGaugeBody && document.body) { document.body.classList.add("deckgauge"); _fnGaugeBody = true; }
         _fnBottom = Y + H; _fnRect = { x: X, y: Y, w: W, h: H };
         ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); _fnDeckDial(X + W / 2, Y + 70, W - 20); ctx.restore();
