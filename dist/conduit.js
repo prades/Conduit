@@ -1859,7 +1859,7 @@ let _fxLater = [];
 function fxLater(effect) { _fxLater.push({ ...effect, currentRadius: 0 }); }
 const FX_MAX = 80;
 const FX_CLOUD_MAX = 12;
-const FX_LONG = { circuit: 1, meteorrain: 1, flameCrater: 1, hexfire: 1, maelstrom: 1, buds: 1, staticVortex: 1, faultTrace: 1, seedfall: 1, thicket: 1, whirlpool: 1, rainstorm: 1, bubbleflood: 1, sinkhole: 1, boulder: 1, fortwall: 1, tunnel: 1, tunnelnet: 1, feelglow: 1 };
+const FX_LONG = { circuit: 1, meteorrain: 1, flameCrater: 1, hexfire: 1, maelstrom: 1, buds: 1, staticVortex: 1, faultTrace: 1, seedfall: 1, thicket: 1, whirlpool: 1, rainstorm: 1, bubbleflood: 1, sinkhole: 1, boulder: 1, fortwall: 1, tunnel: 1, tunnelnet: 1 };
 function fxTidy() {
     if (!elementEffects.length)
         return;
@@ -2915,28 +2915,6 @@ function drawElementEffects() {
                     ctx.arc(px + Math.cos(an) * Ro, cy + Math.sin(an) * Ro * 0.5 - 10 * k, 6 + 7 * k, 0, Math.PI * 2);
                     ctx.fill();
                 }
-                ctx.restore();
-                break;
-            }
-            case "feelglow": {
-                const qx = isoSX(e.x, e.y) + canvas.width / 2, qy = isoSY(e.x, e.y) + canvas.height / 2 + TILE_H * 0.6, k = 0.75 + 0.25 * Math.sin(frame * 0.09), w = TILE_W * 0.5;
-                ctx.save();
-                ctx.globalAlpha = 0.5 * k;
-                ctx.fillStyle = "#f5a838";
-                ctx.beginPath();
-                ctx.ellipse(qx, qy, w, w * 0.5, 0, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.globalAlpha = 0.95 * k;
-                ctx.strokeStyle = "#ffc24d";
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.ellipse(qx, qy, w * 0.8, w * 0.4, 0, 0, Math.PI * 2);
-                ctx.stroke();
-                ctx.globalAlpha = 0.9;
-                ctx.fillStyle = "#b9925e";
-                ctx.beginPath();
-                ctx.ellipse(qx, qy - 2, w * 0.28, w * 0.14, 0, Math.PI, 0);
-                ctx.fill();
                 ctx.restore();
                 break;
             }
@@ -34497,8 +34475,8 @@ const GROUND_CACHES = {
     ],
     rnd: null,
 };
-let _gmCaches = { dug: new Set(), felt: null, glow: null };
-function groundCachesReset() { _gmCaches = { dug: new Set(), felt: null, glow: null }; }
+let _gmCaches = { dug: new Set(), felt: null };
+function groundCachesReset() { _gmCaches = { dug: new Set(), felt: null }; }
 function groundCachesSnapshot() { return Array.from(_gmCaches.dug); }
 function groundCachesApply(a) { _gmCaches.dug = new Set((Array.isArray(a) ? a : []).filter(id => GROUND_CACHES.spots.some(s => s.id === id))); _gmCaches.felt = null; }
 function groundCacheDug(id) { return _gmCaches.dug.has(id); }
@@ -34527,16 +34505,6 @@ function groundFeelTick() {
     _gmCaches.felt = best ? { spot: best, by } : null;
     if (best) {
         _gmFace(_gmCaches.felt);
-        let g = _gmCaches.glow;
-        if (!g || typeof elementEffects === "undefined" || elementEffects.indexOf(g) < 0)
-            g = _gmCaches.glow = _gmFx({ type: "feelglow", by, x: best.at[0], y: best.at[1], color: GROUND_MOVES.col.dust, radius: 0.5, life: GROUND_CACHES.every * 3, maxLife: GROUND_CACHES.every * 3, element: "ground", id: best.id });
-        if (g) {
-            g.by = by;
-            g.x = best.at[0];
-            g.y = best.at[1];
-            g.id = best.id;
-            g.life = g.maxLife;
-        }
     }
     return _gmCaches.felt;
 }
@@ -34581,10 +34549,6 @@ function groundCacheDig(s, f) {
     _gmFx({ type: "tunnelpop", by: f, who: f, x: s.at[0], y: s.at[1], color: GROUND_MOVES.col.dust, radius: 0.5, life: 26, maxLife: 26, element: "ground" });
     _gmCaches.dug.add(s.id);
     _gmCaches.felt = null;
-    if (_gmCaches.glow) {
-        _gmCaches.glow.life = 0;
-        _gmCaches.glow = null;
-    }
     const lab = typeof energyLabel === "function" ? energyLabel(el) : el, col = typeof energyColor === "function" ? energyColor(el) : GROUND_MOVES.col.dust;
     _gmWord({ x: s.at[0], y: s.at[1] }, "DUG UP: +" + n + " " + lab + " ENERGY", col);
     if (typeof facilitySaveWrite === "function")

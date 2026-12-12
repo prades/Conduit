@@ -42269,18 +42269,6 @@ function view3dGroundForms(K) {
             }
         }
     });
-    const GLOW = Object.assign({}, own, {
-        draw(m, age, f0) {
-            const o = m.o, s = m.seed, X = o.x, Z = o.y, Yf = floorY(X, Z), up = clamp(age / 12, 0, 1), k = (0.7 + 0.3 * Math.sin(f0 * 0.09)) * up;
-            flat(DISCF, X, Yf + 0.006, Z, 0.55, 0.96, 0.66, 0.22, 0.5 * k);
-            flat(RINGF, X, Yf + 0.01, Z, 0.52, 1, 0.76, 0.3, 0.95 * k);
-            flat(RINGF, X, Yf + 0.012, Z, 0.3 + 0.12 * k, 1, 0.82, 0.4, 0.6 * k);
-            for (let i = 0; i < (low() ? 3 : 5); i++) {
-                const an = (i + H(i, s, 1)) / 5 * TAU, r = 0.1 * H(i, s, 2);
-                chip(X + Math.cos(an) * r, Yf + 0.03 + 0.03 * H(i, s, 3), Z + Math.sin(an) * r, 0.08 * up, i + s, i % 2 ? DIRT : DARK);
-            }
-        }
-    });
     const POPUP = Object.assign({}, own, {
         draw(m, age) {
             const o = m.o, s = m.seed, X = o.x, Z = o.y, Yf = floorY(X, Z), u = clamp(age / 26, 0, 1);
@@ -42334,7 +42322,6 @@ function view3dGroundForms(K) {
             tunnel: Object.assign({ pre(e) { return e.type === 'tunnel'; } }, TUNNEL),
             tunnelnet: Object.assign({ pre(e) { return e.type === 'tunnelnet'; } }, NETWORK),
             tunnelpop: Object.assign({ pre(e) { return e.type === 'tunnelpop'; } }, POPUP),
-            feelglow: Object.assign({ pre(e) { return e.type === 'feelglow'; } }, GLOW),
         },
     };
     return { dustjaw: JAW, adobe: ADO, dustfeeler: FEEL };

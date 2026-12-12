@@ -4,6 +4,11 @@ What changed, build by build, newest first. Each entry names its commit (`git lo
 
 ## 2026-12-12
 
+### No build of its own · branch `claude/element-chart` · GROUND, DUST FEELER's buried spots: no glow
+- **The owner's answer** (2026-12-12, on the picture of the first build): "No, don't indicate any buried items", then, asked which was meant, **"DUST FEELER: no glow, keep feelers"** (`GROUND-LINE.md` §3.5). The glowing hex is gone; DUST FEELER still turns to face a spot it feels, and a tap on the spot still digs it up.
+- **Changed:** `js/groundmoves.js` (no glow made), `js/elements.js` and `view3d/attacks_ground.js` (the glow's looks taken out), `js/input.js` (a comment). **Tests:** `tests/groundmoves.js` (the feel check now asks for no glow; the 2D glow check taken out), `tests/view3d.js` (the glow no longer among DUST FEELER's looks). **Verified:** `node tests/groundmoves.js` passes; the suites `groundmoves view3d bundle images catalog balance` were running as this was saved, their result in the next commit.
+- **Next, the owner's:** **"GROUND: stage 4"** (its cards, energy card, ward, card look and the robots). **Not on main.**
+
 ### No build of its own · branch `claude/element-chart` (over main's `2026-11-17kd`) · GROUND, DUST FEELER's map ability: buried spots it feels and digs up
 - **The owner's answers** (2026-12-12, two rounds of question boxes, each naming DUST FEELER; `GROUND-LINE.md` §3.5): it feels **buried things** only, **within 6 hexes**, **always on and free**, its **feelers point**; a spot holds **energy cards**, **DUST FEELER digs it** when you tap it, **a few placed** (one each in the **Crystal Chamber, the Server Room, the Lounge along the Main Hallway and the Underground**), **once only**, of a **random element** you have found.
 - **What it is** (`GROUND-LINE.md` §5.7; `js/groundmoves.js`): out of a battle, a DUST FEELER of your squad feels the nearest spot not dug within 6 tiles, turns to face it while it stands, and the hex glows amber; a tap on the glow sends it under and up beside the spot, and 1 or 2 energy cards (the agent's) pop out, the words over it (DUG UP: +2 FIRE ENERGY). A dug spot stays dug; the save keeps them (`caches`); a game saved before has none dug.

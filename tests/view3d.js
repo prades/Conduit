@@ -1016,7 +1016,7 @@ if (GRD !== null) {
     check('their models build in the view (the approved designs, Nos. 952-954) and the registry has their entries: the bite, the gravel, the blast', () => {
         ok(!GRD.none, 'the page left no result'); ok(!GRD.threw, GRD.threw); same(GRD.errs.join(' | '), '', 'errors'); same(GRD.state, 'ready', 'the view');
         same(JSON.stringify(GRD.bodies), '[true,true,true]', 'their bodies the view\'s'); same(JSON.stringify(GRD.bodyBad), '[]', 'a body the view cannot build');
-        same(JSON.stringify([GRD.types.dustjaw, GRD.types.adobe, GRD.types.dustfeeler]), JSON.stringify([['fromunder', 'sinkhole', 'dustbite', 'impact'], ['gravelburst', 'boulder', 'fortwall', 'shot:gravel'], ['rubbleblast', 'impact', 'tunnel', 'tunnelnet', 'tunnelpop', 'feelglow']]), 'what each draws (the everyday attacks; DUSTJAW\'s two cards and ADOBE\'s since their turns of stage 3)');
+        same(JSON.stringify([GRD.types.dustjaw, GRD.types.adobe, GRD.types.dustfeeler]), JSON.stringify([['fromunder', 'sinkhole', 'dustbite', 'impact'], ['gravelburst', 'boulder', 'fortwall', 'shot:gravel'], ['rubbleblast', 'impact', 'tunnel', 'tunnelnet', 'tunnelpop']]), 'what each draws (the everyday attacks; DUSTJAW\'s two cards and ADOBE\'s since their turns of stage 3)');
         same(JSON.stringify(GRD.bad), '[]', 'an entry failed: ' + GRD.err);
     });
     check('BITE, GRAVEL and RUBBLE BLAST: each the view\'s (the earth\'s impact with the bite and the blast too), drawn in 3D (chips of earth and stone, dust, a crack ring on the floor), fewer on LOW', () => {

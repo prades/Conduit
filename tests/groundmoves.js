@@ -666,14 +666,14 @@ function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw
         same(r.length, 4, 'four spots'); for (const q of r) ok(q[1] && q[2], q[0] + ': not on open floor in its room: ' + JSON.stringify(q));
         same(r.map(q => q[3]).join(), 'Crystal Chamber,Server Room,Main Hallway,sd', 'their areas');
     });
-    check('it FEELS a spot within 6 tiles, always and free (no tap, nothing spent): the hex glows (an effect of its own, its maker DUST FEELER) and DUST FEELER turns to face it; further off, or in a card battle, it feels nothing', () => {
+    check('it FEELS a spot within 6 tiles, always and free (no tap, nothing spent): DUST FEELER turns to face it, its feelers pointing, and NOTHING ELSE shows it (the owner, 2026-12-12: "DUST FEELER: no glow, keep feelers"); further off, or in a card battle, it feels nothing', () => {
         const r = J(`(function(){ const o = {}; let T = __feel(4); if (!T.at) return null; const e0 = energyCount('fire'); groundFeelTick(); const g = elementEffects.find(e => e.type === 'feelglow');
-            o.near = [!!_gmCaches.felt && _gmCaches.felt.spot.id, !!g && g.by === T.f && g.x === T.S.at[0], Math.round((T.f.dirX * (T.S.at[0] - T.f.x) + T.f.dirY * (T.S.at[1] - T.f.y)) / Math.hypot(T.S.at[0] - T.f.x, T.S.at[1] - T.f.y) * 100) / 100, energyCount('fire') === e0];
+            o.near = [!!_gmCaches.felt && _gmCaches.felt.spot.id, !g, Math.round((T.f.dirX * (T.S.at[0] - T.f.x) + T.f.dirY * (T.S.at[1] - T.f.y)) / Math.hypot(T.S.at[0] - T.f.x, T.S.at[1] - T.f.y) * 100) / 100, energyCount('fire') === e0];
             T = __feel(8); if (!T.at) return null; groundFeelTick(); o.far = !!_gmCaches.felt;
             T = __feel(4); T.f.evolved = 'dustjaw'; groundFeelTick(); o.other = !!_gmCaches.felt; return o; })()`);
-        ok(r, 'no room'); same(JSON.stringify(r.near), '["bur_server",true,1,true]', 'felt, glowing, faced, nothing spent'); same(r.far, false, 'not from 8 tiles'); same(r.other, false, 'not by another form');
+        ok(r, 'no room'); same(JSON.stringify(r.near), '["bur_server",true,1,true]', 'felt, no glow, faced, nothing spent'); same(r.far, false, 'not from 8 tiles'); same(r.other, false, 'not by another form');
     });
-    check('A TAP on the glowing spot: DUST FEELER burrows over (a puff where it went down and at the spot), comes up beside it, and digs up 1 or 2 energy cards of a random found element; a tap elsewhere is not its; once only', () => {
+    check('A TAP on the spot its feelers point at: DUST FEELER burrows over (a puff where it went down and at the spot), comes up beside it, and digs up 1 or 2 energy cards of a random found element; a tap elsewhere is not its; once only', () => {
         const r = J(`(function(){ const T = __feel(4); if (!T.at) return null; groundFeelTick(); const o = {}; o.miss = groundCacheTap(T.S.at[0] + 3, T.S.at[1]);
             const before = {}; for (const el of elementsFound()) before[el] = energyCount(el); GROUND_CACHES.rnd = () => 0.99;
             o.hit = groundCacheTap(T.S.at[0] + 0.3, T.S.at[1]); let got = []; for (const el of elementsFound()) if (energyCount(el) !== before[el]) got.push(el + ':' + (energyCount(el) - before[el]));
@@ -682,12 +682,8 @@ function helper(start) { const i = CB.indexOf("run(`" + start); if (i < 0) throw
             groundFeelTick(); frame += 10; groundFeelTick(); o.again = [!!_gmCaches.felt, groundCacheTap(T.S.at[0], T.S.at[1])]; return o; })()`);
         ok(r, 'no room'); same(r.miss, false, 'a tap 3 tiles off'); same(r.hit, true, 'the tap on it');
         same(r.got.length, 1, 'one element\'s cards: ' + r.got.join()); ok(/:2$/.test(r.got[0]), 'two cards with the dice high: ' + r.got[0]);
-        same(r.near, 0.8, 'DUST FEELER up beside the spot'); same(r.pops, 2, 'a puff where it went down and where it came up'); same(r.glow, 0, 'the glow out');
+        same(r.near, 0.8, 'DUST FEELER up beside the spot'); same(r.pops, 2, 'a puff where it went down and where it came up'); same(r.glow, 0, 'no glow');
         same(r.dug, true, 'dug'); same(r.word, true, 'the words over it'); same(JSON.stringify(r.again), '[false,false]', 'once only: not felt again, not dug again');
-    });
-    check('THE LOOK in the 2D frame: the glow drawn without an error', () => {
-        const r = J(`(function(){ const T = __feel(4); if (!T.at) return null; groundFeelTick(); let err = null; try { drawElementEffects(); } catch (e) { err = String(e); } return { err, n: elementEffects.filter(e => e.type === 'feelglow').length }; })()`);
-        ok(r, 'no room'); same(r.err, null, 'an error'); same(r.n, 1, 'the glow');
     });
     check('ONCE ONLY IN A SAVE: the save keeps the spots dug (\'caches\'), a loaded game has them dug, an unknown id is dropped, a game saved before has none dug, a new game has them all full (js/facilityplay.js facilityResetState, as the chests)', () => {
         const r = J(`(function(){ groundCachesReset(); _gmCaches.dug.add('bur_crystal'); const d = facilitySaveCollect(); const o = { saved: d.caches };
