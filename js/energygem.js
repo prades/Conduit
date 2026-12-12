@@ -10,7 +10,8 @@
 const ENERGY_WORLD = {   // dir: which way its motes drift; secs: one tile's drift; bolts: a flickering lightning layer
     fire: { dir: "up", secs: 16 }, ice: { dir: "down", secs: 22 }, electric: { dir: "down", secs: 30, bolts: true }, flux: { dir: "down", secs: 40 },
     core: { dir: "up", secs: 18 }, toxic: { dir: "up", secs: 14 }, blossom: { dir: "down", secs: 20 },
-    water: { dir: "up", secs: 18 },   // (WATER, docs/WATER-LINE.md stage 4: the deep under light from above, bubbles rising; the agent's, PROVISIONAL)
+    water: { dir: "up", secs: 18 },
+    ground: { dir: "down", secs: 26 },   // (GROUND, docs/GROUND-LINE.md §5.8: a dry cracked plain under a dusty haze, grit falling; the agent's, PROVISIONAL)   // (WATER, docs/WATER-LINE.md stage 4: the deep under light from above, bubbles rising; the agent's, PROVISIONAL)
     none: { dir: "up", secs: 26 },   // (NEUTRAL, 2026-12-07, docs/INSTINCT-BATTLES.md §9.31: a quiet grey hall of hexagons, small hexagons rising; the agent's, PROVISIONAL)
 };
 const _EW_W = 450, _EW_H = 630, _ewCache = {};
@@ -104,6 +105,18 @@ const _EW_PAINT = {
         for (const [y, a] of [[0.12, 0.22], [0.2, 0.14]]) { S.save(); S.strokeStyle = _ewA("#8fd0ff", a); S.lineWidth = 2; S.beginPath(); for (let x = 0; x <= W; x += 6) S.lineTo(x, H * y + Math.sin(x / 22 + y * 9) * 5); S.stroke(); S.restore(); }   // the surface's ripples
         S.fillStyle = _ewRad(S, W * 0.5, H * 0.3, 0, W * 0.5, [[0, "rgba(47,140,255,0.3)"], [1, "rgba(47,140,255,0)"]]); S.fillRect(0, 0, W, H);
         for (let k = 0; k < 30; k++) { const x = R() * W, y = R() * H, r = 2 + R() * 8; _ewWrap(H, y, r + 4, yy => { M.save(); M.strokeStyle = _ewA("#9fd8ff", 0.55); M.lineWidth = 1.2; M.beginPath(); M.arc(x, yy, r, 0, _EW_TAU); M.stroke(); _ewDot(M, x - r * 0.35, yy - r * 0.35, r * 0.25, "rgba(230,245,255,0.8)", 2); M.restore(); }); }
+    },
+    ground(S, M, B, W, H, R) {   // (GROUND, docs/GROUND-LINE.md §5.8, the agent's, PROVISIONAL: a dry cracked plain running off under a dusty haze, grit falling)
+        S.fillStyle = _ewLin(S, 0, 0, 0, H, [[0, "#1a1109"], [0.42, "#3d2a17"], [0.6, "#5a4127"], [1, "#2a1c0f"]]); S.fillRect(0, 0, W, H);
+        S.fillStyle = _ewRad(S, W * 0.5, H * 0.45, 0, W * 0.7, [[0, "rgba(232,190,120,0.3)"], [1, "rgba(232,190,120,0)"]]); S.fillRect(0, 0, W, H);   // the low sun in the haze
+        const hz = H * 0.44; S.save(); S.beginPath(); S.rect(0, hz, W, H - hz); S.clip();   // the plain, its cracks closer together toward the horizon
+        for (let row = 0; row < 14; row++) { const t0 = row / 14, t1 = (row + 1) / 14, y0 = hz + (H - hz) * t0 * t0, y1 = hz + (H - hz) * t1 * t1, n = 3 + row;
+            S.strokeStyle = _ewA("#120b05", 0.35 + t0 * 0.4); S.lineWidth = 0.6 + t0 * 2.6; S.beginPath();
+            for (let k = 0; k <= n; k++) { const x = (k + (R() - 0.5) * 0.6) / n * W * 1.4 - W * 0.2; S.moveTo(W / 2 + (x - W / 2) * (0.3 + t0), y0); S.lineTo(W / 2 + (x - W / 2 + (R() - 0.5) * 40) * (0.3 + t1), y1); }
+            S.moveTo(0, y1); for (let x = 0; x <= W; x += 18) S.lineTo(x, y1 + (R() - 0.5) * (2 + t1 * 6)); S.stroke(); }
+        S.restore();
+        S.fillStyle = _ewLin(S, 0, hz - 30, 0, hz + 40, [[0, "rgba(185,146,94,0)"], [0.5, "rgba(214,176,118,0.3)"], [1, "rgba(185,146,94,0)"]]); S.fillRect(0, hz - 30, W, 70);   // the dust along the horizon
+        for (let k = 0; k < 40; k++) { const x = R() * W, y = R() * H, r = 0.8 + R() * 2.2, c = _ewA(R() < 0.5 ? "#d9b27a" : "#8a6a44", 0.5 + R() * 0.4); _ewWrap(H, y, r + 3, yy => _ewDot(M, x, yy, r, c, R() < 0.3 ? 3 : 0)); }   // the grit
     },
     none(S, M, B, W, H, R) {   // (NEUTRAL: the agent's, PROVISIONAL)
         S.fillStyle = _ewLin(S, 0, 0, 0, H, [[0, "#0c1118"], [0.55, "#222a36"], [1, "#3c4656"]]); S.fillRect(0, 0, W, H);

@@ -60,6 +60,12 @@ const ICONS = {
         <path d="M2 17.2 Q4.5 15 7 17.2 T12 17.2 T17 17.2 T22 17.2" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/>
         <path d="M2 21.4 Q4.5 19.2 7 21.4 T12 21.4 T17 21.4 T22 21.4" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
         <path d="M6 9.6 Q8.4 6.4 12 6" fill="none" stroke="#fff" stroke-width="1.2" opacity="0.8"/>`,
+    // GROUND (docs/GROUND-LINE.md, stage 1): a mound of dry earth, cracked (the agent's, PROVISIONAL: the owner has not seen it)
+    ground: c => `
+        <path d="M2 19.5 Q3.2 11.2 8.4 8.6 Q12.2 6.8 15.8 8.8 Q20.8 11.6 22 19.5 Z" fill="${c}"/>
+        <path d="M11.6 7.9 L12.9 11.2 L10.9 13.4 L12.6 16 L11.4 19.5" fill="none" stroke="#1b1612" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" opacity="0.75"/>
+        <path d="M10.9 13.4 L7.4 15.2 M12.6 16 L16.6 14.4 L18.4 16.2" fill="none" stroke="#1b1612" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.6"/>
+        <path d="M2 21.6 H22" stroke="${c}" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>`,
     crystal: c => `
         <path d="M12 1.6 L18.4 8.4 L12 22.4 L5.6 8.4 Z" fill="${c}"/>
         <path d="M12 1.6 L12 22.4 L5.6 8.4 Z" fill="#fff" opacity="0.25"/>
@@ -101,7 +107,7 @@ const ICONS = {
 };
 const ICON_IDS = Object.keys(ICONS);
 // The game's ids onto the icon set.
-const ELEMENT_ICON = { fire: "fire", electric: "electric", ice: "ice", flux: "flux", core: "core", toxic: "toxic", blossom: "bloom", water: "water" };   // (blossom: BLOOM's id, js/config.js)
+const ELEMENT_ICON = { fire: "fire", electric: "electric", ice: "ice", flux: "flux", core: "core", toxic: "toxic", blossom: "bloom", water: "water", ground: "ground" };   // (blossom: BLOOM's id, js/config.js)
 
 // The SVG markup for an icon, `size` css px square. Unknown ids draw nothing.
 function iconSVG(id, colour, size, title) {

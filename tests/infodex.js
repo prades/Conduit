@@ -37,13 +37,13 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(new Set(E.map(e => e.id)).size, E.length, 'duplicate ids');
         for (const e of E) { ok(e.name && e.sub && e.text.length && e.text.every(t => t.length > 20), e.id + ' is thin'); ok(cats.includes(e.cat), e.id + ' has category ' + e.cat); }
     });
-    check('three tabs — ALLIES, ELEMENTS, RULES (ENEMIES went with the creatures, 2026-12-11) — and every one has something in it; the elements tab lists the wheel and the eight (the six of the triangles, BLOOM, build 2026-11-08i, and WATER, docs/WATER-LINE.md stage 1)', () => {
+    check('three tabs — ALLIES, ELEMENTS, RULES (ENEMIES went with the creatures, 2026-12-11) — and every one has something in it; the elements tab lists the chart and the nine (the six, BLOOM, build 2026-11-08i, WATER, docs/WATER-LINE.md stage 1, and GROUND, docs/GROUND-LINE.md stage 1)', () => {
         same(J('INFO_CATS.map(c => c.id)').join(), 'allies,elements,rules', 'the tabs');
         const E = J('infoEntries()');
         for (const c of ['allies', 'elements', 'rules']) ok(E.some(e => e.cat === c), c + ' is empty');
         openIndex(); run(`_infoCat = 'elements'`);
         let navs = 0; for (let n = 0; n < 8; n++) { run(`_infoPageNo = ${n}`); const L = J('_ipLayout()'); if (n >= L.pages) break; navs += L.placed.filter(p => p.it.k === 'nav').length; }   // (the list may run to a second page on a phone)
-        same(navs, 9, 'the wheel and the eight elements');
+        same(navs, 10, 'the chart and the nine elements');
         for (const id of J('ELEMENTS.filter(e => !e.none).map(e => e.id)')) ok(E.some(e => e.id === 'el_' + id && e.cat === 'elements'), 'no entry for ' + id);   // (NO ELEMENT is no element: the ENERGY CARDS entry says what it is, build 2026-11-09s)
         run('closeInfoPanel(); _infoPageNo = 0');
     });
@@ -57,12 +57,12 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(rows('relays').some(r => r === 'RELAY NODES ' + run('_fp.F.relays.length')), 'the relay count');   // (relays are small wall nodes since build 2026-11-07qq: the junction turns them all on)
         ok(rows('crystal').some(r => r.includes(run('crystal.maxHealth') + ' HP')), 'the Crystal\'s health');
     });
-    check('the element entries say what each beats and is beaten by, as the game plays it; BLOOM\'s says its place on the wheel of twelve (beats ELECTRIC and WATER), never found, and that its hits mend', () => {
+    check('the element entries say what each beats and is beaten by, as the game plays it; BLOOM\'s says its place on the element chart (beats WATER, ROCK and GROUND), never found, and that its hits mend', () => {
         { const rows = J(`infoEntry('el_blossom').rows`).map(r => r.join(' ')), text = J(`infoEntry('el_blossom').text`).join(' ');
-          ok(rows.some(r => /^BEATS ELECTRIC/.test(r)) && rows.some(r => /^BEATS WATER/.test(r)) && rows.some(r => /^WEAK TO FLUX/.test(r)) && rows.some(r => /^WEAK TO TOXIC/.test(r)), 'BLOOM\'s match-ups: ' + rows.join(' | ')); ok(rows.some(r => /^MEND 2% · 4 tiles/.test(r)), 'its MEND'); ok(/never found/.test(text) && /purification module/.test(text), 'how it is made'); }
+          for (const w of ['BEATS WATER', 'BEATS ROCK', 'BEATS GROUND', 'WEAK TO FIRE', 'WEAK TO ICE', 'WEAK TO TOXIC', 'WEAK TO METAL']) ok(rows.some(r => r.indexOf(w) === 0), 'BLOOM\'s match-ups lack ' + w + ': ' + rows.join(' | ')); ok(!rows.some(r => /^BEATS ELECTRIC|^WEAK TO FLUX/.test(r)), 'BLOOM still has the wheel\'s match-ups'); ok(rows.some(r => /^MEND 2% · 4 tiles/.test(r)), 'its MEND'); ok(/never found/.test(text) && /purification module/.test(text), 'how it is made'); }
         for (const id of J('ELEMENTS.filter(e => !e.converted && !e.none).map(e => e.id)')) {
             const idOf = n => n.toLowerCase() === 'bloom' ? 'blossom' : n.toLowerCase(), rows = J(`infoEntry('el_${id}').rows`), beats = rows.filter(r => r[0] === 'BEATS'), weak = rows.filter(r => r[0] === 'WEAK TO');
-            same(beats.length + ':' + weak.length, '2:2', id + '\'s match-ups (the wheel of twelve: two each way)');
+            same(beats.length + ':' + weak.length, '3:' + J(`ELEMENT_BEATEN_BY[${JSON.stringify(id)}].length`), id + '\'s match-ups (the element chart: the three it beats, and every one that beats it)'); ok(weak.length >= 1, id + ' is beaten by nothing');
             for (const b of beats) ok(run(`getElementMultiplier(${JSON.stringify(id)}, ${JSON.stringify(idOf(b[1]))})`) > 1, id + ' does not beat ' + b[1]);
             for (const w of weak) ok(run(`getElementMultiplier(${JSON.stringify(idOf(w[1]))}, ${JSON.stringify(id)})`) > 1, w[1] + ' does not beat ' + id);
         }

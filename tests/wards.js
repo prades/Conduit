@@ -21,7 +21,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
 function near(a, b, m, eps) { if (!(Math.abs(a - b) <= (eps || 1e-9))) throw new Error(`${m}: expected ${b}, got ${a}`); }
 
 const WARDS = [['ward_fire', 'HEAT SHIELD', 'fire'], ['ward_electric', 'GROUNDING STRAP', 'electric'], ['ward_ice', 'INSULATED HIDE', 'ice'], ['ward_flux', 'PHASE ANCHOR', 'flux'],
-               ['ward_core', 'SHOCK PADDING', 'core'], ['ward_toxic', 'FILTER MASK', 'toxic'], ['ward_blossom', 'WEED BARRIER', 'blossom'], ['ward_water', 'SEALANT COAT', 'water']];
+               ['ward_core', 'SHOCK PADDING', 'core'], ['ward_toxic', 'FILTER MASK', 'toxic'], ['ward_blossom', 'WEED BARRIER', 'blossom'], ['ward_water', 'SEALANT COAT', 'water'], ['ward_ground', 'RUBBLE GUARD', 'ground']];
 
 (async () => {
     const context = vm.createContext(makeBrowserSandbox({}));
@@ -34,10 +34,10 @@ const WARDS = [['ward_fire', 'HEAT SHIELD', 'fire'], ['ward_electric', 'GROUNDIN
          globalThis.__drop = (f) => { followers.splice(followers.indexOf(f), 1); actors = actors.filter(a => a !== f); };`);
 
     group('THE CARDS (js/cards.js EQUIP_WARDS)');
-    check('eight wards, one for each element in the game\'s list but NEUTRAL (WATER\'s too), the WARD kind, Refined, dealt by Pack 1, with the agent\'s names', () => {
+    check('nine wards, one for each element in the game\'s list but NEUTRAL (WATER\'s too; GROUND\'s since its stage 4, docs/GROUND-LINE.md §5.8), the WARD kind, Refined, dealt by Pack 1, with the agent\'s names', () => {
         const cs = J('Object.values(EQUIP_CARDS).filter(function(c){ return c.kind === "ward"; }).map(function(c){ return [c.id, c.name, c.match, c.ward, c.rarity, c.pack]; })');
-        same(cs.length, 8, 'the wards'); for (const [id, name, el] of WARDS) { const c = cs.find(x => x[0] === id); ok(c, id + ' is missing'); same(c.slice(1).join(), [name, el, el, 'refined', 'pack1'].join(), id); }
-        same(J('ELEMENTS.filter(function(e){ return !e.none; }).map(function(e){ return e.id; }).sort().join()'), WARDS.map(w => w[2]).sort().join(), 'an element of the list without a ward, or a ward of none');
+        same(cs.length, 9, 'the wards'); for (const [id, name, el] of WARDS) { const c = cs.find(x => x[0] === id); ok(c, id + ' is missing'); same(c.slice(1).join(), [name, el, el, 'refined', 'pack1'].join(), id); }
+        same(J('ELEMENTS.filter(function(e){ return !e.none && !e.nocard; }).map(function(e){ return e.id; }).sort().join()'), WARDS.map(w => w[2]).sort().join(), 'an element of the list without a ward, or a ward of none');   // (GROUND: in the list since its stage 1, `nocard`: its ward owed with its cards, docs/GROUND-LINE.md §5 stage 4)
     });
     check('their words come from the game\'s own resistance (DMG_RESIST, 0.7: 30% less), full and short; the kind line says the element; each has a symbol, coloured by its element', () => {
         same(J('DMG_RESIST'), 0.7, 'the game\'s resistance');
@@ -56,11 +56,12 @@ const WARDS = [['ward_fire', 'HEAT SHIELD', 'fire'], ['ward_electric', 'GROUNDIN
     });
 
     group('THE HIT (js/damage.js dmgApply)');
-    check('a FIRE creature\'s hit on a neutral-to-fire follower (a toxic one): its fire part ×0.7 with HEAT SHIELD worn, its physical part as it was; in either slot', () => {
-        const r = J(`(function(){ const f = __mine('toxic'), a = __foe('fire'); const o = {};
+    check('a FIRE creature\'s hit on a neutral-to-fire follower (an electric one): its fire part ×0.7 with HEAT SHIELD worn, its physical part as it was; in either slot', () => {
+        const r = J(`(function(){ const f = __mine('electric'), a = __foe('fire'); const o = {};
             o.none = dmgApply(f, 20, a, 'fire', {}); f.cards = ['ward_fire', null]; o.worn = dmgApply(f, 20, a, 'fire', {}); f.cards = [null, 'ward_fire']; o.slot2 = dmgApply(f, 20, a, 'fire', {});
             f.cards = [null, null]; o.phys = dmgApply(f, 20, a, null, { element: 'none' }); __drop(f); return o; })()`);
-        // the creature's hit is half physical, half fire: 10 + 10 with none, 10 + 7 with the ward (toxic is even with fire on the wheel)
+        // the creature's hit is half physical, half fire: 10 + 10 with none, 10 + 7 with the ward (electric is even with fire on the element chart, js/elements.js; the toxic follower this check
+        // used under the wheel of twelve beats fire on the chart, so fire's part on it is ×0.7 before any ward)
         near(r.none, 20, 'with no ward'); near(r.worn, 10 + 10 * 0.7, 'with HEAT SHIELD'); near(r.slot2, r.worn, 'in the second slot');
     });
     check('it stacks with the wheel: fire on an ICE follower (×1.75) becomes ×1.75 × 0.7 ≈ ×1.2 on its fire part; electric on it, under HEAT SHIELD, is untouched; a follower that wears the ICE ward is not helped against fire', () => {
@@ -71,7 +72,7 @@ const WARDS = [['ward_fire', 'HEAT SHIELD', 'fire'], ['ward_electric', 'GROUNDIN
         same(r.wheel, 1.75, 'the wheel: fire on ice'); near(r.none, 10 + 10 * 1.75, 'with no ward'); near(r.worn, 10 + 10 * 1.75 * 0.7, 'with HEAT SHIELD'); near(r.elecWorn, r.elecNone, 'an electric hit under HEAT SHIELD'); near(r.wrong, r.none, 'the ICE ward against fire');
     });
     check('two wards of different elements each count against their own element; a follower that wears none, and an enemy that is no follower of yours (it wears no cards), are untouched', () => {
-        const r = J(`(function(){ const f = __mine('toxic'), g = __mine('toxic'); f.cards = ['ward_fire', 'ward_core']; const o = {};
+        const r = J(`(function(){ const f = __mine('core'), g = __mine('core'); f.cards = ['ward_fire', 'ward_core']; const o = {};   // (a core follower: even with fire and with core on the element chart)
             o.fire = dmgApply(f, 20, __foe('fire'), 'fire', {}); o.core = dmgApply(f, 20, __foe('core'), 'core', {}); o.other = dmgApply(g, 20, __foe('fire'), 'fire', {});
             const ant = __foe('toxic'); ant.cards = ['ward_fire', null]; o.creature = equipWardMult(ant, 'fire'); __drop(f); __drop(g); return o; })()`);
         near(r.fire, 17, 'fire on HEAT SHIELD and SHOCK PADDING'); near(r.core, 10 + 10 * 0.7 * 1, 'core on them'); near(r.other, 20, 'a follower with none'); same(r.creature, 1, 'an enemy');
@@ -89,7 +90,7 @@ const WARDS = [['ward_fire', 'HEAT SHIELD', 'fire'], ['ward_electric', 'GROUNDIN
             o.series2 = equipPackPool(EQUIP_PACK2).filter(function(c){ return c.kind === "ward"; }).length; return o; })()`);
         const six = 'core,electric,fire,flux,ice,toxic';   // (BLOOM's cards open from the start since THE UNDERGROUND: js/conversion.js convertReady; its ward goes with them)
         same(r.before, r.bloomBefore ? 'blossom,' + six : six, 'before the purification (BLOOM\'s ward as BLOOM\'s cards: ' + (r.bloomBefore ? 'open from the start)' : 'not yet)')); same(r.soldBefore, r.bloomBefore ? 7 : 6, 'sold before'); same(r.after, 'blossom,core,electric,fire,flux,ice,toxic', 'after');
-        same(r.water, 'blossom,core,electric,fire,flux,ice,toxic,water', 'once something is water'); same(r.series2, 0, 'Series 2 deals none');
+        same(r.water, 'blossom,core,electric,fire,flux,ice,toxic,water', 'once something is water (GROUND\'s not: nothing is GROUND yet, docs/GROUND-LINE.md §5.8)'); same(r.series2, 0, 'Series 2 deals none');
     });
     check('in 3000 packs each ward of the six comes up, about as often as each other Refined card of Pack 1', () => {
         const r = J(`(function(){ const n = {}; for (let s = 1; s <= 3000; s++) for (const id of equipPackRoll(s)) n[id] = (n[id] || 0) + 1; return { w: ["ward_fire", "ward_electric", "ward_ice", "ward_flux", "ward_core", "ward_toxic"].map(function(i){ return n[i] || 0; }), r: ["furnace_heart", "corrosive_reservoir", "vortex_core"].map(function(i){ return n[i] || 0; }) }; })()`);

@@ -112,7 +112,7 @@ const near = (a, b, tol, m) => { if (!(Math.abs(a - b) <= tol)) throw new Error(
         ok(r.far, 'a shot from 4 tiles off went through it'); same(r.farAt, -r.R, 'where it stopped (its edge, on the side it came from)');
         same(r.behind, null, 'a shot fired from right behind it was stopped'); same(r.beside, null, 'a shot 1.4 tiles off its middle');
         same(r.reach, +(4 - r.R).toFixed(3), 'a line\'s reach (to its edge)'); same(r.clear, false, 'a turret\'s aim through it'); same(r.clearBeside, true, 'a turret\'s aim beside it'); same(r.enemyShield, false, 'the Photonic Shield\'s check (shields only now)'); same(r.gone, null, 'with no outcrop');
-        const G = rd('js/game.js'); ok(/facilityShotStopAt\(p\.x - p\.vx, p\.y - p\.vy, p\.x, p\.y, p\.ox, p\.oy\) \|\| \(typeof techReefShotStop === "function" \? techReefShotStop\(/.test(G), 'the shots\' step asks it with the cover check');
+        const G = rd('js/game.js'); ok(/facilityShotStopAt\(p\.x - p\.vx, p\.y - p\.vy, p\.x, p\.y, p\.ox, p\.oy\)\)? \|\| \(typeof techReefShotStop === "function" \? techReefShotStop\(/.test(G), 'the shots\' step asks it with the cover check');   // (the wall's own test may sit in a bracket: ADOBE's gravel passes under walls and cover, docs/GROUND-LINE.md §5.5)
         ok(/!p\.arcData && !p\.noHitDetect && typeof facilityShotStopAt/.test(G), 'lobs skip the cover check'); ok(!/techReefShotReach|fireLaserShot/.test(rd('js/weapons.js')), 'the laser rifle is still in js/weapons.js (it went in build 2026-11-17at, and its beam\'s reach with it)');
     });
     check('your followers near it are mended (REEF PILLAR\'s 2% of their health every half second, within 2 tiles of its edge, in sight); one further off is not', () => {

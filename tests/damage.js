@@ -70,9 +70,10 @@ function sameJSON(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw 
         for (const k in want) sameJSON(T[k], want[k], k);
         sameJSON([T.jellyram[0], T.hammerslug[0], T.gooproxy[0]], ['crushing', 'piercing', 'crushing'], 'the Core\'s and the Flux\'s mains');
     });
-    check('THE FOUR TYPES PER ELEMENT (the owner, 2026-11-13: "each damage type, represented like piercing, slashing, crushing and magic or elemental"; builds 2026-11-13j and k): each element\'s forms cover the four among their main and alternate attacks, EXCEPT these gaps, left until the owner says where each goes (Jelly Ram\'s ram, Thermite\'s spikes, Goo Proxy\'s slam and Seeper\'s eruption were put back to what they were: "you can change"): core Slashing, fire Slashing, flux Piercing, toxic Crushing, blossom Slashing; WATER since stage 3 (its second attacks Slashing, Elemental, Piercing: docs/WATER-LINE.md)', () => {
-        const r = J(`(function(){ const m = {}; for (const k of Object.keys(EVOLUTIONS)) { const d = EVOLUTIONS[k]; if (d.legacy || !d.role) continue; const t = DMG_FORM[k]; (m[d.element] = m[d.element] || new Set()).add(t.main).add(t.alt); if (t.extra) m[d.element].add(t.extra); } const o = []; for (const e of Object.keys(m).sort()) for (const x of ['slashing', 'piercing', 'crushing', 'elemental']) if (!m[e].has(x)) o.push(e + ' ' + x); return o; })()`);
-        ok(r.join() === '', 'an element lacks a type (the five gaps were filled by the extra attacks, builds 2026-11-13v and w): ' + r.join());
+    check('THE FOUR TYPES PER ELEMENT (the owner, 2026-11-13: "each damage type, represented like piercing, slashing, crushing and magic or elemental"; builds 2026-11-13j and k): each element\'s forms cover the four among their main and alternate attacks, EXCEPT these gaps, left until the owner says where each goes (Jelly Ram\'s ram, Thermite\'s spikes, Goo Proxy\'s slam and Seeper\'s eruption were put back to what they were: "you can change"): core Slashing, fire Slashing, flux Piercing, toxic Crushing, blossom Slashing; WATER since stage 3 (its second attacks Slashing, Elemental, Piercing: docs/WATER-LINE.md). ONE EXCEPTION, THE OWNER\'S OWN (2026-12-11, asked with the exception named in the option: docs/GROUND-LINE.md §3.5): GROUND has no Slashing and no Crushing attack (js/damage.js DMG_NO_TYPE)', () => {
+        const r = J(`(function(){ const m = {}; for (const k of Object.keys(EVOLUTIONS)) { const d = EVOLUTIONS[k]; if (d.legacy || !d.role) continue; const t = DMG_FORM[k]; (m[d.element] = m[d.element] || new Set()).add(t.main).add(t.alt); if (t.extra) m[d.element].add(t.extra); } const o = [], skipped = []; for (const e of Object.keys(m).sort()) for (const x of ['slashing', 'piercing', 'crushing', 'elemental']) if (!m[e].has(x)) ((DMG_NO_TYPE[e] || []).indexOf(x) >= 0 ? skipped : o).push(e + ' ' + x); return { o, skipped, no: DMG_NO_TYPE }; })()`);
+        ok(r.o.join() === '', 'an element lacks a type (the five gaps were filled by the extra attacks, builds 2026-11-13v and w): ' + r.o.join());
+        sameJSON(r.no, { ground: ['slashing', 'crushing'] }, 'the cells left out on purpose'); sameJSON(r.skipped, ['ground slashing', 'ground crushing'], 'GROUND has neither (were one of its forms given such an attack, the table is out of date)');
     });
     check('an element special is Elemental for everyone; an egg hits with its scythe legs (Slashing), an egg Mage\'s shot is a shot', () => {
         ok(J(`dmgFormType({ evolved: 'maw', role: 'brawler' }, 'special')`) === 'elemental', 'special');
@@ -155,10 +156,10 @@ function sameJSON(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw 
 
     group('THE OTHERS (docs/COMBAT.md §7.8)');
     check('an enemy with an element splits its hit half and half; one without is all physical', () => {
-        const r = J(`(function(){ const tgt = { isFollower: true, evolved: 'quillstone', role: 'brawler', element: 'electric' };
+        const r = J(`(function(){ const tgt = { isFollower: true, evolved: 'quillstone', role: 'brawler', element: 'fire' };
             return { plain: dmgApply(tgt, 10, { team: 'red' }, null, { type: 'slashing' }), toxic: dmgApply(tgt, 10, { team: 'red', element: 'toxic' }, null, { type: 'slashing' }) }; })()`);
         near(r.plain, 7, 'all Slashing, resisted', 1e-9);
-        near(r.toxic, 5 * 0.7 + 5 * 1.75, 'half Slashing (resisted), half toxic (toxic beats electric)', 1e-9);
+        near(r.toxic, 5 * 0.7 + 5 * 1.75, 'half Slashing (resisted), half toxic (toxic beats fire)', 1e-9);
     });
     check('the player\'s hits are all of their type: the gun\'s Projectile on a THUNDERHEAD (weak to Projectile; a moth till the creatures went, 2026-12-11); ARC WARDEN\'s zap all Elemental (electric on a water STATIC ORB, weak to Elemental). The lash\'s Slashing and the punch\'s Crushing went with them (build 2026-11-17at)', () => {
         const r = J(`(function(){ const me = { isPlayer: true, team: 'green' };
@@ -172,7 +173,7 @@ function sameJSON(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw 
     group('THE STATS (docs/COMBAT.md §7.6, §7.7)');
     check('each form\'s lean, by the rule (Elemental species +1, spine-legged and mollusk −1, an Elemental main attack +1 more)', () => {
         const L = J(`(function(){ const o = {}; for (const k in DMG_FORM) o[k] = dmgLean({ evolved: k }); return o; })()`);
-        sameJSON(L, { quillstone: -1, maw: 1, staticorb: 0, electroskink: -1, jellyram: 0, seeper: -1, mimic: 0, thunderhead: 2, voidstar: 0, embercowl: 2, rimestar: 0, hornshell: -1, rotshard: 1, coralcrab: -1, sundew: -1, shrub: 2, hammerslug: -1, gooproxy: 0, thermite: 0, blightspider: -1, hovershell: -1, igloo: 1, hydrastone: 1, tidestrider: -1, divepod: 0 }, 'the leans');   // (the water forms: Elemental, Spine-legged, Drone; the owner, 2026-11-29)   // (the THORNWHIP, BLOOM's Mage: Elemental, and an Elemental SEED SHOT, build 2026-11-08j)
+        sameJSON(L, { quillstone: -1, maw: 1, staticorb: 0, electroskink: -1, jellyram: 0, seeper: -1, mimic: 0, thunderhead: 2, voidstar: 0, embercowl: 2, rimestar: 0, hornshell: -1, rotshard: 1, coralcrab: -1, sundew: -1, shrub: 2, hammerslug: -1, gooproxy: 0, thermite: 0, blightspider: -1, hovershell: -1, igloo: 1, hydrastone: 1, tidestrider: -1, divepod: 0, dustjaw: -1, adobe: 2, dustfeeler: -1 }, 'the leans');   // (the GROUND forms: a Mollusk, an Elemental with an Elemental main attack, a Spine-legged; the owner, 2026-12-12)   // (the water forms: Elemental, Spine-legged, Drone; the owner, 2026-11-29)   // (the THORNWHIP, BLOOM's Mage: Elemental, and an Elemental SEED SHOT, build 2026-11-08j)
         ok(J(`dmgLean({})`) === 0, 'an egg has none');
     });
     check('evolving raises SP.ATK by EVOLVE_MULT too, and the lean tilts the evolved stats (THUNDERHEAD toward SP.ATK, QUILLSTONE toward ATK)', () => {
@@ -209,17 +210,22 @@ function sameJSON(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw 
     });
 
     group('WATER, SOAKED AND THE BURN\'S CHANGE (docs/WATER-LINE.md, stage 1; js/elements.js, js/combat.js; the owner, 2026-11-29)');
-    check('WATER\'s match-ups: strong against FIRE, weak against ELECTRIC and BLOOM, at the wheel\'s ×1.75 and ×0.7 both ways; ×1 with the rest; the two triangles as they were', () => {
+    check('WATER\'s match-ups: strong against FIRE, weak against ELECTRIC, ICE and BLOOM, at ×1.75 and ×0.7 both ways; ×1 with the rest; and the element chart whole: every pair as the owner picked it, each element beating three', () => {
         const m = (a, d) => run(`getElementMultiplier(${JSON.stringify(a)}, ${JSON.stringify(d)})`);
         near(m('water', 'fire'), 1.75, 'water on fire'); near(m('fire', 'water'), 0.7, 'fire on water');
         near(m('electric', 'water'), 1.75, 'electric on water'); near(m('water', 'electric'), 0.7, 'water on electric');
         near(m('blossom', 'water'), 1.75, 'bloom on water'); near(m('water', 'blossom'), 0.7, 'water on bloom');
-        for (const e of ['ice', 'flux', 'core', 'toxic', 'water', 'none']) { near(m('water', e), 1, 'water on ' + e); near(m(e, 'water'), 1, e + ' on water'); }
-        // THE WHEEL OF TWELVE (js/elements.js; the owner, 2026-12-07, docs/COMBAT.md §11): each beats the next two round the wheel
-        sameJSON([m('fire', 'ice'), m('ice', 'fire'), m('fire', 'magnetic'), m('fire', 'flux'), m('flux', 'toxic'), m('toxic', 'flux'), m('core', 'flux'), m('ice', 'core'), m('blossom', 'electric'), m('toxic', 'blossom'), m('water', 'rock'), m('fire', 'none'), m('none', 'fire'), m('fire', 'nothing')],
-            [1.75, 0.7, 1.75, 1, 1.75, 0.7, 1.75, 1, 1.75, 1.75, 1.75, 1, 1, 1], 'the wheel elsewhere');
-        const W = run('ELEMENT_WHEEL.join()').split(','); near(W.length, 12, 'twelve on the wheel');
-        for (let i = 0; i < 12; i++) { let up = 0, down = 0; for (const d of W) { const x = m(W[i], d); if (x > 1) up++; if (x < 1) down++; } sameJSON(up + ':' + down, '2:2', W[i] + ' beats two, is beaten by two'); }
+        near(m('ice', 'water'), 1.75, 'ice on water'); near(m('water', 'ice'), 0.7, 'water on ice');
+        for (const e of ['flux', 'core', 'toxic', 'water', 'none']) { near(m('water', e), 1, 'water on ' + e); near(m(e, 'water'), 1, e + ' on water'); }
+        // THE ELEMENT CHART (js/elements.js; the owner, 2026-12-11, docs/COMBAT.md §11; the wheel of twelve till then): the owner's picks, pair by pair
+        const CHART = { fire: ['ice', 'blossom', 'metal'], water: ['fire', 'rock', 'ground'], electric: ['water', 'core', 'metal'], ice: ['blossom', 'water', 'ground'], flux: ['toxic', 'electric', 'rock'], toxic: ['blossom', 'fire', 'ground'],
+            core: ['ice', 'flux', 'light'], blossom: ['water', 'rock', 'ground'], ground: ['electric', 'fire', 'metal'], rock: ['ice', 'light', 'fire'], light: ['flux', 'toxic', 'ice'], metal: ['ice', 'rock', 'blossom'] }, E = Object.keys(CHART);
+        sameJSON(J('ELEMENT_BEATS'), CHART, 'the chart');
+        const M = J('(function () { const o = {}; for (const a in ELEMENT_BEATS) for (const d in ELEMENT_BEATS) o[a + ">" + d] = getElementMultiplier(a, d); return o; })()');
+        for (const a of E) for (const d of E) near(M[a + '>' + d], CHART[a].includes(d) ? 1.75 : CHART[d].includes(a) ? 0.7 : 1, a + ' on ' + d);
+        for (const a of E) { sameJSON(CHART[a].length, 3, a + ' beats three'); for (const d of CHART[a]) ok(!CHART[d].includes(a) && d !== a, a + ' and ' + d + ' beat each other'); }
+        sameJSON(J('Object.keys(ELEMENT_BEATEN_BY).map(e => e + ":" + ELEMENT_BEATEN_BY[e].length).join()'), 'fire:4,water:3,electric:2,ice:5,flux:2,toxic:2,core:1,blossom:4,ground:4,rock:4,light:2,metal:3', 'how many beat each');
+        sameJSON([m('fire', 'none'), m('none', 'fire'), m('fire', 'nothing'), m('magnetic', 'metal'), m('fire', 'flux'), m('ice', 'core'), m('core', 'ice')], [1, 1, 1, 1, 1, 0.7, 1.75], 'off the chart, and the old triangles gone');
     });
     check('WATER is in the list, blue, and nothing makes it yet: not found, never a recruit\'s draw (even with every element online), no energy card', () => {
         const r = J(`(function(){ const e = ELEMENTS.find(x => x.id === 'water'), keep = unlockedElements; unlockedElements = new Set(ELEMENTS.map(x => x.id)); const pool = recruitElementPool(); unlockedElements = keep;
@@ -287,6 +293,63 @@ function sameJSON(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw 
             for (let i = 0; i < 8; i++) { __noWords(); const t = __tgt({ team: 'red', health: 100, maxHealth: 100 }); if (primaryStatusOnHit(src, t, () => i / 8) === 'soak' && t.soaked === SOAKED.frames) n++; } out[id] = n; }
             return { out, n: [ELEMENT_ATTACKS.water.splash, ELEMENT_ATTACKS.water.jet, PRIMARY_STATUS_CHANCE] }; })()`);
         sameJSON(r.out, { hydrastone: 2, tidestrider: 2, divepod: 2 }, 'soaked on the draws under 25% (2 of 8)'); sameJSON(r.n, [0.55, 0.45, 0.25], 'the numbers');
+    });
+
+    group('GROUND, THE NINTH ELEMENT (docs/GROUND-LINE.md §5, stage 1; the owner, 2026-12-11: "Start building")');
+    check('GROUND is in the list, a dusty tan (the agent\'s, provisional), with its word and its icon, and nothing makes it yet: not found, not one of yours, never a recruit\'s draw (even with every element online) nor the Crystal\'s (300 made)', () => {
+        const r = J(`(function(){ const e = ELEMENTS.find(x => x.id === 'ground'), keep = unlockedElements; unlockedElements = new Set(ELEMENTS.map(x => x.id)); const pool = recruitElementPool();
+            let made = 0; for (let i = 0; i < 300; i++) { spawnFollowerAtCrystal(); const f = followers.pop(); if (f && f.element === 'ground') made++; const k = actors.indexOf(f); if (k >= 0) actors.splice(k, 1); for (const el in followerByElement) { const q = followerByElement[el].indexOf(f); if (q >= 0) followerByElement[el].splice(q, 1); } }
+            unlockedElements = keep;
+            return { label: e && e.label, col: e && e.color, unfound: e && e.unfound, found: elementsFound().includes('ground'), owned: elementsOwned().includes('ground'), pool: pool.includes('ground'), made, word: elementWord('ground'), icon: ELEMENT_ICON.ground, drawn: typeof ICONS.ground === 'function' && /<path/.test(ICONS.ground('#b9925e')) }; })()`);
+        sameJSON(r, { label: 'GROUND', col: '#b9925e', unfound: true, found: false, owned: false, pool: false, made: 0, word: 'GROUND', icon: 'ground', drawn: true }, 'GROUND');
+    });
+    check('GROUND\'s match-ups, as the owner picked them (docs/COMBAT.md §11): it beats ELECTRIC, FIRE and METAL; WATER, ICE, TOXIC and BLOOM beat it; ×1.75 and ×0.7 both ways; ×1 with the rest and with itself', () => {
+        const m = (a, d) => run(`getElementMultiplier(${JSON.stringify(a)}, ${JSON.stringify(d)})`);
+        for (const e of ['electric', 'fire', 'metal']) { near(m('ground', e), 1.75, 'ground on ' + e); near(m(e, 'ground'), 0.7, e + ' on ground'); }
+        for (const e of ['water', 'ice', 'toxic', 'blossom']) { near(m(e, 'ground'), 1.75, e + ' on ground'); near(m('ground', e), 0.7, 'ground on ' + e); }
+        for (const e of ['flux', 'core', 'rock', 'light', 'ground', 'none']) { near(m('ground', e), 1, 'ground on ' + e); near(m(e, 'ground'), 1, e + ' on ground'); }
+    });
+    check('the INFO panel has GROUND\'s entry: what it beats and what beats it, its status SLOWED with the game\'s own numbers (25% of hits, ×0.6 speed, 2 s), and that it is not found yet', () => {
+        const e = J(`(function(){ const x = infoEntries().find(q => q.id === 'el_ground'); return x ? { title: x.title || x.name, rows: (x.rows || []).map(r => r.slice(0, 2).join(' ')), text: JSON.stringify(x) } : null; })()`);
+        ok(e, 'no entry'); for (const w of ['BEATS ELECTRIC', 'BEATS FIRE', 'BEATS METAL', 'WEAK TO WATER', 'WEAK TO ICE', 'WEAK TO TOXIC', 'WEAK TO BLOOM']) ok(e.rows.some(r => r.indexOf(w) === 0), 'its rows lack ' + w + ': ' + e.rows.join(' | '));
+        ok(e.rows.some(r => /^SLOWED 25% of hits · ×0\.6 speed · 2/.test(r)), 'its SLOWED row: ' + e.rows.join(' | ')); ok(e.rows.some(r => r === 'FOUND not yet'), 'not found yet'); ok(/its forms are not in the game/.test(e.text), 'its forms');
+    });
+    check('GROUND has its card since its stage 4 (docs/GROUND-LINE.md §5.8; `nocard` gone, which kept it out from stage 1): a GROUND energy card can be added, held, priced and read from a save, as WATER\'s; never dealt by a pack (GROUND is `unfound`); its ward exists, not dealt or sold (equipWardReady); no element has `nocard` now', () => {
+        const r = J(`(function(){ const keep = JSON.stringify(energySaveCollect()); const o = { ok: energyElementOk('ground'), card: energyCardOk('ground'), add: energyAdd('ground', 1), n: energyCount('ground'), held: energyHeld().includes('ground'),
+            pool: energyPackPool().includes('ground'), price: typeof shopBaseValue === 'function' ? shopBaseValue('energy:ground') === shopBaseValue('energy:water') : false, ward: EQUIP_WARDS.some(w => w[2] === 'ground') && !equipWardReady(equipCard('ward_ground')), saved: (function(){ energySaveApply({ ground: 3, fire: 2 }); return energyCount('ground') + '/' + energyCount('fire'); })(),
+            others: ELEMENTS.filter(e => !e.none && e.id !== 'ground').every(e => energyElementOk(e.id)), flag: ELEMENTS.filter(e => e.nocard).map(e => e.id).join() };
+            energySaveApply(JSON.parse(keep)); return o; })()`);
+        sameJSON(r, { ok: true, card: true, add: true, n: 1, held: true, pool: false, price: true, ward: true, saved: '3/2', others: true, flag: '' }, 'GROUND\'s card');
+    });
+
+    group('THE GROUND FORMS (docs/GROUND-LINE.md §5.2, stage 2; the owner, 2026-12-11: "Start building"; the bite Piercing, the gravel Elemental, the rubble blast Projectile; each slows; names and numbers place-holders)');
+    check('DUSTJAW, ADOBE and DUST FEELER: ground, a Brawler, a Mage and a Technician, the forms the game gives GROUND\'s three roles, each in a 192 px cell; their everyday attacks named (place-holders); DUSTJAW AND ADOBE HAVE THEIR SECOND ATTACK AND THEIR ULTIMATE SINCE STAGE 3 (FROM UNDER and SINKHOLE, BOULDER and FORT, in a card battle and in real time: tests/groundmoves.js); DUST FEELER has NO second attack and NO Ultimate yet (left out until its turn of stage 3, not on BASH); GROUND still not found and still without a card', () => {
+        const r = J(`['dustjaw', 'adobe', 'dustfeeler'].map(id => { const d = EVOLUTIONS[id]; return [d.name, d.element, d.role, d.hit || d.shot, (evolutionFor({ isFollower: true, element: 'ground', role: d.role }) || {}).id, evoMoveIds(d).length, !!FORM_ULTIMATES[id], formUltPending(id), d.cell]; })`);
+        sameJSON(r, [['DUSTJAW', 'ground', 'brawler', 'BITE', 'dustjaw', 1, true, false, 192], ['ADOBE', 'ground', 'sniper', 'GRAVEL', 'adobe', 1, true, false, 192], ['DUST FEELER', 'ground', 'camper', 'RUBBLE BLAST', 'dustfeeler', 1, true, false, 192]], 'the forms');
+        ok(J(`elementsFound().indexOf('ground') < 0 && elementsOwned().indexOf('ground') < 0 && recruitElementPool().indexOf('ground') < 0`), 'GROUND is still not found: no player can get one (its card since stage 4, never dealt: the check above)');
+        sameJSON(J(`['dustjaw', 'adobe', 'dustfeeler'].map(id => [typeof ENERGY_COSTS !== 'undefined' && !!ENERGY_COSTS[id], typeof TECH_ABILITIES !== 'undefined' && !!TECH_ABILITIES.ground])`), [[true, false], [true, false], [true, false]], 'a card-battle cost for all three (stage 3, their turns), and no Technician utility yet');
+    });
+    check('their damage types, tags, rows and leans: the bite Piercing, the gravel Elemental, the blast Projectile; DUSTJAW\'s second attack Earthquake (stage 3: "Damages enemies from under"), ADOBE\'s too (its BOULDER: "earthquake damage to tiles around it"), DUST FEELER with no second type yet (an alt reads as the main); THEIR SPECIES TAGS, the owner\'s picks (2026-12-12): DUSTJAW a Mollusk, ADOBE an Elemental, DUST FEELER Spine-legged, each with its species\' two weaknesses and two resistances and its lean (−1, +2 with ADOBE\'s Elemental main attack, −1)', () => {
+        const r = J(`['dustjaw', 'adobe', 'dustfeeler'].map(id => { const row = dmgRow({ isFollower: true, evolved: id }); return [dmgFormType({ evolved: id, role: EVOLUTIONS[id].role }, 'main'), dmgFormType({ evolved: id, role: EVOLUTIONS[id].role }, 'alt'), dmgSubclass({ evolved: id }), dmgLean({ evolved: id }), row ? row.weak.join() : null, row ? row.resist.join() : null]; })`);
+        sameJSON(r, [['piercing', 'earthquake', 'mollusk', -1, 'slashing,piercing', 'crushing,earthquake'], ['elemental', 'earthquake', 'elemental', 2, 'earthquake,projectile', 'slashing,piercing'], ['projectile', 'projectile', 'spinelegged', -1, 'crushing,earthquake', 'slashing,piercing']], 'types, tag, lean, weak to, resists');
+        const w = J(`(function(){ const s = __src({ element: 'ground', evolved: 'dustjaw' }), t = __tgt(), kk = 10 / 20 * dmgNorm(s, 'atk', 0.5); return { got: dmgApply(t, 10, s, 'ground', DMG_HIT_MAIN), want: kk * 0.5 * 20 + kk * 0.5 * 10 }; })()`);
+        near(w.got, w.want, 'DUSTJAW\'s bite splits as every follower\'s hit', 1e-9);
+        const m = J(`(function(){ const s = __src({ element: 'ground', evolved: 'dustjaw' }), base = dmgApply(__tgt(), 10, s, 'ground', DMG_HIT_MAIN), on = el => dmgApply(__tgt({ isFollower: true, element: el }), 10, s, 'ground', DMG_HIT_MAIN) / base; return [on('fire'), on('electric'), on('water'), on('ice'), on('flux')]; })()`);
+        ok(m[0] > 1 && m[1] > 1 && m[2] < 1 && m[3] < 1 && Math.abs(m[4] - 1) < 1e-9, 'its bite on a fire, electric, water, ice and flux follower (GROUND beats fire and electric; water and ice beat it): ' + m.map(x => +x.toFixed(3)).join());
+    });
+    check('each species pick changes what hurts it (the owner, 2026-12-12): a plain hit of each of the six types on DUSTJAW, ADOBE and DUST FEELER against the same hit on an egg: a weakness ×1.75, a resistance ×0.7, the rest as they come; ADOBE\'s BRICK ARMOUR (its ability, stage 3: tests/groundmoves.js) ×0.7 more on a Slashing, Piercing or Crushing hit, so its species alone is read with the armour off', () => {
+        const r = J(`(function(){ const ant = { team: 'red' }, o = {}; for (const id of ['dustjaw', 'adobe', 'dustfeeler']) { const role = EVOLUTIONS[id].role; o[id] = DMG_TYPES.map(t => +(dmgApply({ isFollower: true, evolved: id, role: role }, 10, ant, null, { type: t }) / dmgApply({ isFollower: true, role: role }, 10, ant, null, { type: t })).toFixed(3)); }
+            const arm = o.adobe; GROUND_MOVES.armour.adobe = 0; o.adobe = DMG_TYPES.map(t => +(dmgApply({ isFollower: true, evolved: 'adobe', role: 'sniper' }, 10, ant, null, { type: t }) / dmgApply({ isFollower: true, role: 'sniper' }, 10, ant, null, { type: t })).toFixed(3)); GROUND_MOVES.armour.adobe = 1;
+            return { types: DMG_TYPES.join(), o: o, arm: arm }; })()`);
+        ok(r.types === 'slashing,piercing,projectile,crushing,earthquake,elemental', 'the six types, in order: ' + r.types);
+        sameJSON(r.o, { dustjaw: [1.75, 1.75, 1, 0.7, 0.7, 1], adobe: [0.7, 0.7, 1.75, 1, 1.75, 1], dustfeeler: [0.7, 0.7, 1, 1.75, 1.75, 1] }, 'DUSTJAW (Mollusk): weak to Slashing and Piercing, resists Crushing and Earthquake; ADOBE (Elemental): weak to Earthquake and Projectile, resists Slashing and Piercing; DUST FEELER (Spine-legged): weak to Crushing and Earthquake, resists Slashing and Piercing');
+        sameJSON(r.arm, [0.49, 0.49, 1.75, 0.7, 1.75, 1], 'ADOBE with its BRICK ARMOUR: Slashing and Piercing ×0.7 twice, Crushing ×0.7');
+    });
+    check('each everyday hit slows on a quarter of its hits (PRIMARY_STATUS), as a primary attack\'s status: ×0.6 speed for 120 frames, the game\'s own SLOWED; the numbers of the hits the agent\'s (0.55 and 0.45 x attack, the other Brawlers\' and Technicians\')', () => {
+        const r = J(`(function(){ const out = {}; for (const id of ['dustjaw', 'adobe', 'dustfeeler']) { const src = __src({ team: 'green', power: 10, evolved: id, element: 'ground', role: EVOLUTIONS[id].role }); let n = 0;
+            for (let i = 0; i < 8; i++) { __noWords(); const t = __tgt({ team: 'red', health: 100, maxHealth: 100 }); if (primaryStatusOnHit(src, t, () => i / 8) === 'slow' && t.slowed === PRIMARY_STATUS_FX.slow.frames) n++; } out[id] = n; }
+            return { out, n: [ELEMENT_ATTACKS.ground.bite, ELEMENT_ATTACKS.ground.blast, PRIMARY_STATUS_CHANCE, PRIMARY_STATUS_FX.slow.frames, PRIMARY_STATUS_FX.slow.factor], slow: Object.keys(PRIMARY_STATUS).filter(k => EVOLUTIONS[k] && EVOLUTIONS[k].element === 'ground').sort() }; })()`);
+        sameJSON(r.out, { dustjaw: 2, adobe: 2, dustfeeler: 2 }, 'slowed on the draws under 25% (2 of 8)'); sameJSON(r.n, [0.55, 0.45, 0.25, 120, 0.6], 'the numbers'); sameJSON(r.slow, ['adobe', 'dustfeeler', 'dustjaw'], 'the GROUND forms that carry it');
     });
 
     console.log(failures ? `\n${failures} failing` : '\nall passing');

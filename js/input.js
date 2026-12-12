@@ -155,6 +155,7 @@ const handleInput=(ex,ey)=>{
     const gx=Math.round(_wx);
     const gy=Math.round(_wy);
     // Only the room you are in and the rooms next door, sharing a doorway with it (js/facilityplay.js facilityTapAllowed, facilityNextDoor: 2026-11-27): a tap anywhere else is ignored, so a stray tap never sends you running across the map.
+    if (typeof groundCacheTap === "function" && groundCacheTap(_wx, _wy)) return;   // (a buried spot DUST FEELER feels, its feelers pointing at it: DUST FEELER digs it up, js/groundmoves.js)
     if (typeof partyFlyMoveArmed === "function" && partyFlyMoveArmed()) { const _mt = getTile(gx, gy); if (_mt && !_mt.type.includes("wall") && partyFlyMoveTap(_mt)) return; }   /* (THE FOLLOWER'S CLOSE-UP: MOVE TO's spot, js/squadfly.js) */
     if (typeof facilityTapAllowed === "function" && !facilityTapAllowed(gx, gy)) { if (typeof facilityTapRefused === "function") facilityTapRefused(ex, ey); return; }
     // THE HEXES OUT OF A BATTLE (js/cardbattle.js hexWalkOn, cardHexStand; docs/CARD-BATTLES.md §2.85): in the 3D game the walk ends on the middle of the battle's hex under the finger (the

@@ -364,6 +364,13 @@ function _drawFollowerProjectile(ctx, p, sx, sy) {
         ctx.globalAlpha = 1; ctx.fillStyle = '#2f8cff'; ctx.beginPath(); ctx.ellipse(sx, sy, r * 1.35 * wob, r * 1.35 / wob, Math.atan2(uy, ux), 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#eaf6ff'; ctx.beginPath(); ctx.arc(sx - r * 0.45, sy - r * 0.45, r * 0.45, 0, Math.PI * 2); ctx.fill();
 
+    } else if (el === 'ground') {
+        // GRAVEL (ADOBE's everyday shot, docs/GROUND-LINE.md §5.2; its look the agent's, provisional): nothing flies. A tremor runs along the floor to where it is aimed: a small hump of dust,
+        // a pebble or two hopping (a shot is drawn 40 px up; this one is put back down on the floor). Where it lands: `gravelburst` (js/elements.js)
+        const dx = isoDX(p.vx, p.vy), dy = isoDY(p.vx, p.vy), L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, gy = sy + 40;
+        ctx.fillStyle = '#dcc8a6'; for (let i = 3; i >= 0; i--) { ctx.globalAlpha = 0.75 - i * 0.17; ctx.beginPath(); ctx.ellipse(sx - ux * i * 7, gy - uy * i * 7 - 2, r * (1.7 - i * 0.3), r * (1.0 - i * 0.18), 0, 0, Math.PI * 2); ctx.fill(); }
+        ctx.globalAlpha = 1; for (let i = 0; i < 2; i++) { const h = Math.abs(Math.sin(f * 0.8 + i * 1.9)) * 7; ctx.fillStyle = i ? '#9c9c98' : '#6a6a68'; ctx.fillRect(sx + (i - 0.5) * 8 - 1.5, gy - 4 - h - 1.5, 3, 3); }
+
     } else if (el === 'blossom') {
         // SEED SHOT (build 2026-11-08j): a glowing pink seed pointed along its flight, a soft glow round it and a short trail (every BLOOM follower's shot: the THORNWHIP's, and a BLOOM Mage's
         // before it evolves)
@@ -850,6 +857,7 @@ function render() {
     if (player.attackCooldown > 0) player.attackCooldown--;
     if (typeof gunTick === "function") gunTick();   // click or hold to fire: js/gunfire.js
     if (typeof techAbilityTick === "function") techAbilityTick();   // the technicians' abilities: throws, launchers, broken sections (js/techabilities.js)
+    if (typeof groundFeelTick === "function") groundFeelTick();   // DUST FEELER feels a buried spot near it (js/groundmoves.js)
     if (typeof serumTick === "function") serumTick();   // the serum's pools heal; the Mutator's laboratory makes serum (js/serum.js)
     if (typeof technoTick === "function") technoTick();   // the Player cards' bolts fade (ARC WARDEN, ARC SLINGER: js/technomancer.js)
     if (typeof targetTick === "function") targetTick();   // the aim meter and the selection: js/targeting.js
@@ -1296,7 +1304,7 @@ function render() {
         // A SHOT THAT TRAVELS STOPS AT A WALL OR AT COVER, either side's (Milestone Two; the owner, 2026-11-06: "Walls stop shots", cover "Stops shots", "Shoot over own cover"): a small spark where it
         // stops; one that lands where it ends (HEXFIRE) lands on its own side of what stopped it. A lob (an arc) flies over everything, as before.
         if (!p.arcData && !p.noHitDetect && typeof facilityShotStopAt === "function") {
-            const st = facilityShotStopAt(p.x - p.vx, p.y - p.vy, p.x, p.y, p.ox, p.oy) || (typeof techReefShotStop === "function" ? techReefShotStop(p.x - p.vx, p.y - p.vy, p.x, p.y, p.ox, p.oy) : null);   // (and at REEF's rock and crystal, as at a crate: js/techabilities.js)
+            const st = (typeof groundShotPasses === "function" && groundShotPasses(p) ? null : facilityShotStopAt(p.x - p.vx, p.y - p.vy, p.x, p.y, p.ox, p.oy)) || (typeof techReefShotStop === "function" ? techReefShotStop(p.x - p.vx, p.y - p.vy, p.x, p.y, p.ox, p.oy) : null) || (typeof groundFortShotStop === "function" ? groundFortShotStop(p.x - p.vx, p.y - p.vy, p.x, p.y) : null);   // (and at REEF's rock and crystal, as at a crate: js/techabilities.js; ADOBE's GRAVEL runs under walls and cover, and a FORT's blocks stop every shot: js/groundmoves.js)
             if (st) {
                 p.x -= p.vx; p.y -= p.vy;
                 if (st.solid && typeof hazardShot === "function") hazardShot(st.solid);   // a shot that stops on a hazard container sets it off, whoever fired it (js/hazards.js)

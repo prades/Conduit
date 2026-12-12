@@ -218,7 +218,7 @@ const EVOLUTIONS = {
     // pair of long thick trapezoid brackets down its back, static arcing between them. The tread and core move, so its sheet carries its own light.
     // SET ASIDE since build 2026-11-08a (aside: true): the owner, 2026-11-07: "the old electric brawler [...] will now be the magnetic one, but if you just wanna throw him to the side
     // for now". It is kept whole (its moves, its attack types, its subclass, its Ultimate) for a follower already evolved into it, and no longer handed out: an electric brawler evolves
-    // into the ELECTRO SKINK below. When electric gets its conversion it becomes the MAGNETIC Brawler (docs/CONVERSION.md §13).
+    // into the ELECTRO SKINK below. It was to become the MAGNETIC Brawler; MAGNETIC is GROUND since 2026-12-11, and the owner made it METAL's Brawler to be the same day ("Metal"; docs/CONVERSION.md §13).
     staticorb:{ id: "staticorb", aside: true, name: "STATIC ORB", element: "electric", role: "brawler", move: "SONIC ROLL", moves: ["static_rush", "capacitor_discharge"], sheet: "img/evo/staticorb.png",
               cell: 144, anchor: [72, 114.2], core: [72, 80.1], noGlow: true, color: "#ffe033" },
     // The FIRE MAGE ("sniper" in the code): the hooded pyramid with the hovering gems (design No. 391), recoloured for fire. The gems turn, so its sheet carries its own light.
@@ -330,6 +330,22 @@ const EVOLUTIONS = {
     // DIVEPOD, the water TECHNICIAN ("camper" in the code; No. 951: a little white submarine drone with an inlaid blue crystal, four portholes, a bubble hole at its rear, three short legs; it floats).
     divepod: { id: "divepod", name: "DIVEPOD", element: "water", role: "camper", hit: "WATER JET", move: "PRESSURE JET", moves: ["pressure_jet"], sheet: "img/evo/divepod.png",
               cell: 192, anchor: [96, 138.2], core: [96, 123.5], noGlow: true, color: "#2f8cff" },   // (a 192 px cell: room for its rising bubbles)
+    // THE GROUND LINE (docs/GROUND-LINE.md §5.2; the owner, 2026-12-11: "Start building"; stage 2). GROUND is `unfound` (js/config.js): no follower is ground in play, so no one evolves into
+    // these but the test chamber's (js/testchamber.js). Their models are the approved looks (design/evolutions/forms44.js, Nos. 952-954). Their everyday attacks, in the owner's words: DUSTJAW
+    // "Lunges and bites" (Piercing) and DUST FEELER kicks up "A small rubble blast" (Projectile), both js/elements.js ELEMENT_ATTACKS.ground; ADOBE's "Brick erupts where it is aimed", gravel
+    // under the enemy (Elemental), the Mages' shot (js/npc.js, its kind `gravel`; where it lands, gravelBurst below). Each slows a quarter of the time (js/combat.js PRIMARY_STATUS).
+    // THE ATTACKS' NAMES (BITE, GRAVEL, RUBBLE BLAST) ARE PLACE-HOLDERS, from the owner's words: the owner names them. STAGE 3, one creature at a time (js/groundmoves.js):
+    // DUSTJAW's second attack FROM UNDER (js/moves.js), its ability ANCHORED and its Ultimate SINKHOLE (js/elements.js FORM_ULTIMATES); ADOBE and DUST FEELER have their everyday attack only.
+    // Their species: js/cards.js EQUIP_FORM_SUBCLASS (the owner's picks, 2026-12-12).
+    // DUSTJAW, the ground BRAWLER (No. 952: a smooth, bare, pink-brown worm standing out of a ring of rubble, a mouth in the end of its rounded tip).
+    dustjaw: { id: "dustjaw", name: "DUSTJAW", element: "ground", role: "brawler", hit: "BITE", move: "FROM UNDER", moves: ["from_under"], sheet: "img/evo/dustjaw.png",
+              cell: 192, anchor: [96, 138.2], core: [96, 119.8], noGlow: true, color: "#b9925e" },   // (a 192 px cell: room for its ring of rubble and its lunge)
+    // ADOBE, the ground MAGE ("sniper" in the code; No. 953: a square bell built of grey bricks on four big square blocks, a pale brick a little way out of its face, its core's light between the bricks).
+    adobe: { id: "adobe", name: "ADOBE", element: "ground", role: "sniper", shot: "GRAVEL", move: "BOULDER", moves: ["boulder"], sheet: "img/evo/adobe.png",
+              cell: 192, anchor: [96, 138.2], core: [96, 119.8], noGlow: true, color: "#b9925e" },   // (a 192 px cell: room for its blocks and the light on the floor)
+    // DUST FEELER, the ground TECHNICIAN ("camper" in the code; No. 954: two black feelers angled forward out of mounds of dry dirt; the insect is never seen).
+    dustfeeler: { id: "dustfeeler", name: "DUST FEELER", element: "ground", role: "camper", hit: "RUBBLE BLAST", move: "TUNNEL", moves: ["tunnel"], sheet: "img/evo/dustfeeler.png",
+              cell: 192, anchor: [96, 138.2], core: [96, 129], noGlow: true, color: "#b9925e" },   // (a 192 px cell: room for its mounds)
 };
 // Which egg grows into which machine.
 function evolutionFor(f) { return f ? evolutionForElement(f, f.element) : null; }
@@ -1394,7 +1410,15 @@ function evoShotOnHit(f, dmg) {
     if (d.shot === "CHAIN LIGHTNING") return a => chainLightning(f, a, dmg);
     if (d.shot === "CORRODE SHOT") return a => corrodeTouch(a);
     if (d.id === "voidstar") return a => voidSlap(a);   // (the Voidstar's everyday shot: where it lands, a one-two slap of its telepathic tentacles is drawn; the shot, its damage and its timing are as they were)
+    if (d.id === "adobe") return a => gravelBurst(f, a);   // (ADOBE's everyday shot: where it lands, gravel bursts up under the enemy; the shot, its damage and its timing are every Mage's)
     return null;
+}
+// ADOBE'S EVERYDAY SHOT, GRAVEL (docs/GROUND-LINE.md §3.2, §5.2; the owner, 2026-12-11: "Brick erupts where it is aimed", then "It's gravel for regular and elemental"): nothing flies. The
+// shot is drawn as a tremor running along the floor (js/game.js, the ground shot; view3d/attacks_ground.js), and where it lands gravel bursts up out of the ground under the enemy
+// (`gravelburst`, js/elements.js). Looks only: the shot, its damage (SP.ATK x 0.5), its speed, its timing and what stops it (a wall, cover) are every Mage's.
+function gravelBurst(f, tgt) {
+    if (!tgt || typeof elementEffects === "undefined") return;
+    elementEffects.push({ type: "gravelburst", x: tgt.x, y: tgt.y, by: f, color: "#b9925e", radius: 0.7, life: 22, maxLife: 22, element: "ground" });
 }
 // CORRODE SHOT as the Rotshard's everyday shot (build 2026-11-07ss; the design notes, docs/NEXT-PHASE-ROADMAP.md §12.3: "Primary: CORRODE SHOT"; the owner: "Apply both"): the Mage's shot, its own damage, and where it
 // lands it eats the target's armour (ROT_SHRED for ROT_SHRED_FRAMES), weaker round it (ROT_SPLASH_SHRED within ROT_SPLASH_R, enemies seen from the target). It was a move with a wind-up (corrodeShot, kept).
@@ -1670,12 +1694,29 @@ function _evoFacing(f) {
     const a = Math.atan2(f.dirY || 0, f.dirX === undefined ? 1 : f.dirX);
     return typeof faceEighth === "function" ? faceEighth(f, a) : ((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8;   // (held near a line between two eighths: js/draw.js faceEighth)
 }
+// A BODY SUNK IN A PIT, drawn over the pit (DUSTJAW's SINKHOLE: js/groundmoves.js; the owner, 2026-12-12: "Sink enemies dust jaw is the teeth under them"). The 2D frame draws its effects over
+// the units, so the pit's own drawing (js/elements.js, case "sinkhole") draws each body it holds again, where it stands: lowered by k (0 to 1) of GROUND_MOVES.sink.dip px and cut off at the
+// floor's line at its feet. An evolved form's body only (a robot's forms are evolved forms); any other body stays under the pit's drawing. True when it drew.
+function drawSunkBody(a, k, g) {
+    if (!a || a.dead || !a.evolved || !(k > 0) || typeof isoSX !== "function" || typeof canvas === "undefined") return false;
+    const px = isoSX(a.x, a.y) + canvas.width / 2, py = isoSY(a.x, a.y) + canvas.height / 2 - (typeof facilityLiftRel === "function" ? facilityLiftRel(a.x, a.y) : 0);
+    const turned = typeof VIEW_TURN !== "undefined" && VIEW_TURN && typeof a.dirX === "number" && typeof a.dirY === "number", dx = a.dirX, dy = a.dirY; let drawn = false;   // (THE VIEW'S TURN: it faces its way as the turned view sees it, for the drawing only: js/game.js)
+    if (turned) { a.dirX = viewTU(dx, dy); a.dirY = viewTV(dx, dy); }
+    g.save(); g.beginPath(); g.rect(px - 90, py - 230, 180, 232); g.clip(); g.translate(0, k * GROUND_MOVES.sink.dip);
+    try { drawn = _drawEvolvedBody(a, px, py, g); } finally { g.restore(); if (turned) { a.dirX = dx; a.dirY = dy; } }
+    return drawn;
+}
 // Draw it, if it is an evolved follower out of (or coming out of) the egg.
 // False: draw the egg as usual (before it has cracked open, or if the sheet
 // has not loaded).
 // UNDER THE FLOOR (BURROW STRIKE, FAULTLINE: burrowerDepth): while it dives it sinks into the floor (what goes below the floor is not drawn) as a mound rises; under it only the mound shows
 function drawEvolvedFollower(f, px, py, g) {
-    if ((f._fxHideUntil || 0) > (typeof frame !== "undefined" ? frame : 0)) return true;   // (out of sight for a move's moment: RIFT IMPALE between its two places, BLADE ROLL while its ball is drawn; build 2026-11-14a)
+    const f0 = typeof frame !== "undefined" ? frame : 0;
+    if ((f._fxHideUntil || 0) > f0) return true;   // (out of sight for a move's moment: RIFT IMPALE between its two places, BLADE ROLL while its ball is drawn; build 2026-11-14a)
+    // DUSTJAW's SINKHOLE (js/groundmoves.js groundSinkTick marks them each frame): DUSTJAW under the ground while its pit holds them in a card battle (a hole where it stands; it shows for
+    // a bite of its own); a body in the pit drawn sunk into it (what goes below its feet is not drawn)
+    if (f._gmUnderAt >= f0 - 1 && f.state !== "attack") { g.save(); g.fillStyle = "rgba(20,14,9,0.85)"; g.beginPath(); g.ellipse(px, py, 15, 7, 0, 0, Math.PI * 2); g.fill(); g.strokeStyle = "#5c4733"; g.lineWidth = 2; g.stroke(); g.restore(); return true; }
+    if (f._gmSunkAt >= f0 - 1 && f._gmSunk > 0) { let drawn = false; g.save(); g.beginPath(); g.rect(px - 90, py - 230, 180, 232); g.clip(); g.translate(0, f._gmSunk * GROUND_MOVES.sink.dip); try { drawn = _drawEvolvedBody(f, px, py, g); } finally { g.restore(); } return drawn; }
     const dep = typeof burrowerDepth === "function" ? burrowerDepth(f) : null;
     if (dep === null) return _drawEvolvedBody(f, px, py, g);
     if (dep >= 1) { _drawBurrowMound(f, px, py, g, 1); return true; }

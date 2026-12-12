@@ -51,7 +51,7 @@ const CARD_ART = {
     speciesHalf: { spinelegged: "cuAll" },    // laid at half its size: this drawing (its id) twice across the band
     speciesInElement: { elemental: true },   // laid in the follower's element's colour, not the species' own
 };
-const CARD_ART_ELEMENTS = ["fire", "electric", "ice", "flux", "core", "toxic", "blossom", "water"];   // (water: docs/WATER-LINE.md stage 4, its texture and emblem the agent's, PROVISIONAL)   // (blossom: BLOOM, js/config.js; its texture and emblem since build 2026-11-08i, approved 2026-11-08)
+const CARD_ART_ELEMENTS = ["fire", "electric", "ice", "flux", "core", "toxic", "blossom", "water", "ground"];   // (ground: docs/GROUND-LINE.md §5.8, its stage 4, its texture and emblem the agent's, PROVISIONAL)   // (water: docs/WATER-LINE.md stage 4, its texture and emblem the agent's, PROVISIONAL)   // (blossom: BLOOM, js/config.js; its texture and emblem since build 2026-11-08i, approved 2026-11-08)
 const CARD_ART_CLASSES = ["brawler", "mage", "technician"];
 const CARD_ART_SPECIES = ["spinelegged", "mollusk", "elemental", "drone", "jelly"];   // js/cards.js EQUIP_SUBCLASSES
 
@@ -128,6 +128,18 @@ const _CA_TEX = {
         for (let y = 24; y < 420; y += 34) { const o = _caRnd() * 40, op = _caR(0.14 + _caRnd() * 0.18); let d = "M" + _caR(-40 + o) + " " + y; for (let x = -40 + o; x < 330; x += 40) d += " q10 -9 20 0 t20 0"; rows.push('<path d="' + d + '" stroke-opacity="' + op + '"/>'); }
         const drops = []; for (let i = 0; i < 9; i++) { const x = _caR(20 + _caRnd() * 260), y = _caR(30 + _caRnd() * 360), s = _caR(5 + _caRnd() * 7); drops.push('<path d="M' + x + " " + _caR(y - s * 1.6) + "Q" + _caR(x + s) + " " + y + " " + x + " " + _caR(y + s * .8) + "Q" + _caR(x - s) + " " + y + " " + x + " " + _caR(y - s * 1.6) + 'Z"/>'); }
         return '<g fill="none" stroke="#2f8cff" stroke-width="1.6" stroke-linecap="round">' + rows.join("") + '</g><g fill="#2f8cff" fill-opacity=".08" stroke="#2f8cff" stroke-opacity=".3" stroke-width="1">' + drops.join("") + "</g>";
+    },
+    // GROUND (docs/GROUND-LINE.md §5.8, its stage 4; the agent's, PROVISIONAL): dry cracked dirt: a jittered lattice of cracks, the plates between them, a few faint, a few crumbs
+    ground() {
+        _caSeed = 67; const S = 46, nx = 9, ny = 11, P = [];
+        for (let j = 0; j < ny; j++) { P.push([]); for (let i = 0; i < nx; i++) P[j].push([i * S - 30 + (j % 2) * S / 2 + (_caRnd() - .5) * S * .55, j * S - 26 + (_caRnd() - .5) * S * .5]); }
+        const crack = (a, b) => { const mx = (a[0] + b[0]) / 2 + (_caRnd() - .5) * 12, my = (a[1] + b[1]) / 2 + (_caRnd() - .5) * 12; return "M" + _caR(a[0]) + " " + _caR(a[1]) + "L" + _caR(mx) + " " + _caR(my) + "L" + _caR(b[0]) + " " + _caR(b[1]); };
+        const bold = [], thin = [];
+        for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const p = P[j][i], nb = [i + 1 < nx ? P[j][i + 1] : null, j + 1 < ny ? P[j + 1][i] : null, j + 1 < ny ? P[j + 1][i + (j % 2 ? 1 : -1)] : null];
+            nb.forEach((q, k) => { if (!q) return; const r = _caRnd(); if (k === 2 && r < .55) return; (r < .72 ? bold : thin).push(crack(p, q)); }); }
+        const crumbs = []; for (let i = 0; i < 14; i++) crumbs.push('<circle cx="' + _caR(10 + _caRnd() * 280) + '" cy="' + _caR(14 + _caRnd() * 392) + '" r="' + _caR(1.2 + _caRnd() * 2.2) + '"/>');
+        return '<g fill="none" stroke="#b9925e" stroke-linecap="round" stroke-linejoin="round"><path d="' + bold.join("") + '" stroke-opacity=".3" stroke-width="2"/><path d="' + thin.join("") + '" stroke-opacity=".14" stroke-width="1.1"/></g>'
+            + '<g fill="#b9925e" fill-opacity=".28">' + crumbs.join("") + "</g>";
     },
     // CORE: hexagons, a few of them filled
     core() {
@@ -499,6 +511,13 @@ const CARD_ART_EMBLEMS = {
     blossom: { col: "#ff7ab8", d() { return _caPoly([[12.5, 30], [12.5, 10], [16, 3], [19.5, 10], [19.5, 30]], true) + _caPoly([[5, 30], [5, 17], [8, 12], [11, 17], [11, 30]], true) + _caPoly([[21, 30], [21, 19], [24, 14], [27, 19], [27, 30]], true); } },
     // WATER (docs/WATER-LINE.md stage 4; the agent's, PROVISIONAL): a drop, a glint cut into it, over a wave
     water: { col: "#2f8cff", d() { return "M16 2C16 2 7 13 7 19.5A9 9 0 0 0 25 19.5C25 13 16 2 16 2Z" + "M11.4 19.2A4.8 4.8 0 0 0 14.6 24.4L14 25.8A6.3 6.3 0 0 1 9.9 19.4Z"; } },
+    // GROUND (docs/GROUND-LINE.md §5.8, its stage 4; the agent's, PROVISIONAL): a clod of dry dirt, its cracks cut out of it
+    ground: { col: "#b9925e", d() {
+        const cut = (pts, w) => { const L = [], R = []; pts.forEach((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], n = Math.hypot(dx, dy) || 1, k = (i === 0 || i === pts.length - 1) ? w * .2 : w / 2;
+            L.push([p[0] - dy / n * k, p[1] + dx / n * k]); R.push([p[0] + dy / n * k, p[1] - dx / n * k]); }); return _caPoly(L.concat(R.reverse()), false); };
+        return _caPoly([[4, 25], [3.2, 19], [5.6, 13], [10.4, 8.6], [16.4, 6.6], [22.6, 8.2], [27.4, 12.6], [29, 18.8], [27.6, 24.6], [22, 27.4], [11, 27.6]], true)
+            + cut([[16.6, 9.2], [18, 13.4], [15.2, 17], [17.2, 21.2], [15.8, 25.4]], 2.4) + cut([[15.6, 16.4], [10.4, 18.6], [7.4, 22.6]], 1.9) + cut([[17.6, 13.8], [22.6, 14.6], [25.8, 18.4]], 1.9);
+    } },
     ice: { col: "#99ddff", d() {   // a snowflake: six arms, each with a pair of twigs, round a small hexagon
         let d = _caPoly([0, 1, 2, 3, 4, 5].map(i => [16 + 3.4 * Math.cos((i * 60 - 90) * Math.PI / 180), 16 + 3.4 * Math.sin((i * 60 - 90) * Math.PI / 180)]), true);
         for (let i = 0; i < 6; i++) { const a = (i * 60 - 90) * Math.PI / 180, b0 = [16 + 8 * Math.cos(a), 16 + 8 * Math.sin(a)];
