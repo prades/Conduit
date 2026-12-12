@@ -124,6 +124,16 @@ The first version of this file listed fifteen choices I had made that the briefs
 
 *(Resolved 2026-11-13: no swap. The owner: "we can keep the catwalks where they're at". `FACILITY.md`.)* **Open 2026-11-11, the catwalks and the observation deck swap sides** (decided: "Swap them"; the Armory stays): the details wait for a layout draft: the ways in on each side, the Armory's stairs, what moves with the catwalks (the power module, the launcher site, Side Quest's spot). `FACILITY.md`, "The catwalks and the observation deck swap sides".
 
+## The Carriers' eggs in the Circuit's tutorial (2026-12-12, the working tree after build `2026-11-17kh`, not stamped; `FACILITY-CIRCUIT.md` §0 "Built: the Carriers' eggs", §4 RI)
+1. **The draft lines** (ten, listed one by one in `FACILITY-CIRCUIT.md` §0): keep, change or cut each; including the cut of the approved "It picked you…" line at the pick, and the button's words CHOOSE ITS EVOLUTION · ◆ THE CRYSTAL'S ENERGY CARD · ITS FORM YOUR CHOICE.
+2. **An egg "of the Carrier's element" in the players' game.** With EVOLVING BY SACRIFICE an unevolved follower has no element; the egg is made as any egg of an element (its element's energy card into your stock, the egg neutral until it evolves). Keep that, or give the egg no card, or something else?
+3. **Evolving before battle 2.** The Fire Carrier's first win opens a pack (energy cards in it) and the egg brings its card: you can evolve a follower before the second match (the game's rule outside a battle). Keep it (as with "You don't need to do that", 2026-12-07), or hold the followers in their first forms until the evolve beat?
+4. **The mid-fight evolve:** which round (built: 2), which egg (built: the first still standing, the Brawler, into FROST MAW), and its health (built: the share it had kept; out of a battle evolving heals in full).
+5. **The Carrier waiting with its egg:** it stays where it stands until you choose (built). Or walk home and give it there?
+6. **Losing a tutorial match** costs nothing and you challenge again (built: the Circuit's rule). The old design's "you cannot lose it, the Crystal coaches you" waits for the scripted lessons, which are not built: build them next, and in which match first?
+7. **After the tutorial:** a Carrier gives an egg only in its tutorial match; later it sends its own forms at its own level (4 and 6) and a first win gives a pack. Should Carriers keep giving eggs, and send eggs, after the tutorial?
+8. **Begging the Crystal** (it refuses and points you to the Carriers): there is no begging interaction in the game; where and how is it started (a button at the Crystal, a line on tapping it)?
+
 ## The capsule (2026-12-12, unstamped after `2026-11-17ke`; `../capsule/README.md`, `DECISION-LOG.md`)
 The owner chose "Both" and "Separate copy". The agent's choices, provisional, to confirm or change:
 1. **The capsule's saves are its own** (every key under `conduit_fp_capsule_`). A game saved on the old floor in the main game before 2026-12-12 is not carried into the capsule. Should it be copied over once, or is a fresh start there right?

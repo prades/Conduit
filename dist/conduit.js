@@ -7336,7 +7336,7 @@ function followPlayer(actor) {
 function updateNPC(actor) {
     if (typeof cardBattleHolds === "function" && cardBattleHolds(actor))
         return;
-    if (actor && actor._ctShow && typeof circuitTutorialHolds === "function" && circuitTutorialHolds(actor))
+    if (actor && (actor._ctShow || actor._ctHop) && typeof circuitTutorialHolds === "function" && circuitTutorialHolds(actor))
         return;
     if (actor && actor._wraith && typeof wraithfireTick === "function") {
         wraithfireTick(actor);
@@ -46351,6 +46351,73 @@ function circuitRival(formId, level, at) {
     f._fpPath = null;
     return f;
 }
+function circuitRivalEgg(formId, level, at) {
+    const d = typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[formId] : null;
+    if (!d || d.legacy || !d.role || typeof spawnFollowerAtCrystal !== "function")
+        return null;
+    const f = spawnFollowerAtCrystal(d.element, d.role, true);
+    if (!f)
+        return null;
+    f.team = "red";
+    f.isRival = true;
+    f.role = d.role;
+    f.evolved = null;
+    f.circuitEggOf = d.id;
+    delete f._evoOnLevelUp;
+    f.post = null;
+    f.stance = "hold";
+    f.returningToCrystal = false;
+    f.level = Math.max(1, Math.round(level || 1));
+    if (typeof xpForLevel === "function")
+        f.xp = xpForLevel(f.level);
+    if (typeof _applyFollowerLevel === "function")
+        _applyFollowerLevel(f, true);
+    f.health = f.maxHealth;
+    f.ultimateCharge = 0;
+    if (at) {
+        f.x = f.targetX = at[0];
+        f.y = f.targetY = at[1];
+    }
+    f._fpPath = null;
+    return f;
+}
+function circuitRivalEvolve(f, formId) {
+    const d = typeof EVOLUTIONS !== "undefined" ? EVOLUTIONS[formId || (f && f.circuitEggOf)] : null;
+    if (!f || !f.isRival || f.evolved || f.dead || !d)
+        return false;
+    const frac = f.maxHealth > 0 ? Math.max(0, Math.min(1, f.health / f.maxHealth)) : 1;
+    f.evolved = d.id;
+    f.role = d.role;
+    f.element = d.element;
+    f._moltAt = typeof frame !== "undefined" ? frame : 0;
+    f._sigCd = 90;
+    const base = CIRCUIT.base || (typeof SHOWCASE !== "undefined" && SHOWCASE.base) || null;
+    if (base)
+        f.base = Object.assign({}, base);
+    if (typeof energyEvolved === "function")
+        energyEvolved(f);
+    if (typeof energyFill === "function")
+        energyFill(f);
+    if (typeof _applyFollowerLevel === "function")
+        _applyFollowerLevel(f, true);
+    f.health = Math.max(1, Math.round(f.maxHealth * frac));
+    if (typeof floatingTexts !== "undefined")
+        floatingTexts.push({ world: true, x: f.x, y: f.y, text: "◆ EVOLVED · " + d.name, color: circuitColour(d.element), life: 150, vy: -0.05, size: 14 });
+    if (typeof elementEffects !== "undefined") {
+        elementEffects.push({ type: "ring", x: f.x, y: f.y, radius: 1.3, color: circuitColour(d.element), life: 40 });
+        elementEffects.push({ type: "impact", x: f.x, y: f.y, color: circuitColour(d.element), radius: 1, life: 26 });
+    }
+    if (typeof shake !== "undefined")
+        shake = Math.max(shake || 0, 4);
+    return true;
+}
+function circuitLineup(r) {
+    const T = r && typeof circuitTutorialLineup === "function" ? circuitTutorialLineup(r) : null;
+    if (T && T.forms && T.forms.length)
+        return { forms: T.forms.slice(), eggs: !!T.eggs, level: T.level || r.def.level, evolve: T.evolve || null, tut: true };
+    return { forms: r.def.forms.slice(), eggs: false, level: r.def.level, evolve: null, tut: false };
+}
+function circuitActiveLineup(id) { const A = _ci.active; return A && A.r && (!id || A.r.id === id) ? A.lineup || null : null; }
 function _ciOpen(x, y, rad) {
     rad = rad || CIRCUIT.room;
     if (typeof facilityStandOk !== "function" || !_fp || !_fp.F)
@@ -46492,13 +46559,14 @@ function circuitChallenge(id, led) {
     }
     circuitPrompt(null);
     r.walk = null;
-    const ux = Math.cos(r.dir), uy = Math.sin(r.dir), px = -uy, py = ux, n = r.def.forms.length, spots = [];
+    const lineup = circuitLineup(r);
+    const ux = Math.cos(r.dir), uy = Math.sin(r.dir), px = -uy, py = ux, n = lineup.forms.length, spots = [];
     for (let i = 0; i < n; i++) {
         const off = (i - (n - 1) / 2) * 1.1, x = r.x + ux * CIRCUIT.popOut + px * off, y = r.y + uy * CIRCUIT.popOut + py * off, h = typeof cardHexStand === "function" ? cardHexStand(x, y, 1.2) : null;
         spots.push(h || [x, y]);
     }
-    _ci.active = { r, t0: _ciF(), spots, made: 0, battle: false, n };
-    _ciSay(r, r.def.name + " · " + n + (n === 1 ? " FORM" : " FORMS"));
+    _ci.active = { r, t0: _ciF(), spots, made: 0, battle: false, n, lineup };
+    _ciSay(r, r.def.name + " · " + n + (lineup.eggs ? (n === 1 ? " EGG" : " EGGS") : (n === 1 ? " FORM" : " FORMS")));
     _ciTalk(r, "challenge");
     return true;
 }
@@ -46508,7 +46576,7 @@ function _ciTalk(r, moment) { const L = CIRCUIT.lines && CIRCUIT.lines[r.id], t 
 function _ciSay(r, text) { if (typeof floatingTexts !== "undefined")
     floatingTexts.push({ world: true, x: r.x, y: r.y, text, color: r.col, size: 14, life: 90, vy: -0.03 }); }
 function _ciPop(A) {
-    const r = A.r, i = A.made, f = circuitRival(r.def.forms[i], r.def.level, A.spots[i]);
+    const r = A.r, i = A.made, U = A.lineup || circuitLineup(r), f = (U.eggs ? circuitRivalEgg : circuitRival)(U.forms[i], U.level, A.spots[i]);
     A.made++;
     if (!f)
         return null;
@@ -46517,7 +46585,7 @@ function _ciPop(A) {
     f.dirX = Math.cos(r.dir);
     f.dirY = Math.sin(r.dir);
     r.forms.push(f);
-    r.full = Math.max(0, r.def.forms.length - A.made);
+    r.full = Math.max(0, A.n - A.made);
     if (typeof elementEffects !== "undefined") {
         elementEffects.push({ type: "ring", x: f.x, y: f.y, radius: 0.9, color: r.col, life: 26 });
         elementEffects.push({ type: "impact", x: f.x, y: f.y, color: r.col, radius: 0.7, life: 18 });
@@ -46592,6 +46660,8 @@ function circuitTick() {
         _ciTalk(r, "lose");
         if (first)
             circuitReward(r);
+        if (typeof circuitTutorialRobotLost === "function")
+            circuitTutorialRobotLost(r, A.lineup || null);
         return;
     }
     if (!on && f0 - A.started > 30) {
@@ -46627,6 +46697,8 @@ function _ciStroll(r) {
     const S = CIRCUIT.stroll, f0 = _ciF();
     if (!r.zone || r.goal || _ci.active || r.walk || r.lead || f0 < r.rest)
         return;
+    if (typeof circuitTutorialHoldsRobot === "function" && circuitTutorialHoldsRobot(r))
+        return;
     if (typeof player !== "undefined" && player && Math.hypot(player.x - r.x, player.y - r.y) <= S.stopNear)
         return;
     const cs = _ciCells(r.zone);
@@ -46641,6 +46713,13 @@ function _ciStroll(r) {
     r.walk = { pts: way, i: 0 };
 }
 function _ciGlide(r) {
+    if (!_ci.active && typeof circuitTutorialHoldsRobot === "function" && circuitTutorialHoldsRobot(r)) {
+        r.walk = null;
+        r.goal = null;
+        if (typeof player !== "undefined" && player)
+            r.dir = Math.atan2(player.y - r.y, player.x - r.x);
+        return;
+    }
     if (r.walk && !r.goal) {
         if (r.lead) {
             const p = r.walk.pts[r.walk.i], dx = p[0] - r.x, dy = p[1] - r.y, d = Math.hypot(dx, dy), step = CIRCUIT.leadPace;
@@ -46790,9 +46869,11 @@ function circuitPrompt(r) {
         _ci.el.classList.remove("open");
         return true;
     }
-    const n = r.def.forms.length, names = r.def.forms.map(id => (EVOLUTIONS[id] && EVOLUTIONS[id].name || id).toUpperCase());
-    _ci.el.style.setProperty("--ci", r.col);
-    _ci.el.innerHTML = "<h3>" + r.def.name + (r.beaten ? " · BEATEN" : "") + "</h3><p>SENDS OUT " + n + (n === 1 ? " FORM" : " FORMS") + " AT LEVEL " + r.def.level + ": " + names.join(", ") + (r.beaten ? "" : " · A WIN: A BOOSTER PACK") + (typeof marketLine === "function" ? " · " + marketLine(marketRobotKey(r.id)) : "") + "</p>" +
+    const U = circuitLineup(r), n = U.forms.length, names = U.forms.map(id => { const d = EVOLUTIONS[id]; return d ? (U.eggs ? (typeof energyLabel === "function" ? energyLabel(d.element) : String(d.element).toUpperCase()) + " " + (typeof roleLabel === "function" ? roleLabel(d.role) : d.role) + " EGG" : d.name) : String(id).toUpperCase(); });
+    const prize = U.tut ? " · A WIN: ONE OF ITS EGGS" + (r.beaten ? "" : " AND A BOOSTER PACK") : r.beaten ? "" : " · A WIN: A BOOSTER PACK";
+    if (_ci.el.style && typeof _ci.el.style.setProperty === "function")
+        _ci.el.style.setProperty("--ci", r.col);
+    _ci.el.innerHTML = "<h3>" + r.def.name + (r.beaten ? " · BEATEN" : "") + "</h3><p>SENDS OUT " + n + (U.eggs ? (n === 1 ? " EGG" : " EGGS") : (n === 1 ? " FORM" : " FORMS")) + " AT LEVEL " + U.level + ": " + names.join(", ") + prize + (typeof marketLine === "function" ? " · " + marketLine(marketRobotKey(r.id)) : "") + "</p>" +
         '<button class="go" data-act="go" data-id="' + r.id + '">CHALLENGE</button><button data-act="no">NOT NOW</button>';
     _ci.el.classList.add("open");
     return true;
@@ -46832,8 +46913,54 @@ function circuitCardsBegin() {
     if (!D || typeof cardBattleDeckOn !== "function" || CARD_BATTLE.deck !== true || CARD_BATTLE.energy !== true)
         return;
     const style = def.style;
+    const U = typeof circuitActiveLineup === "function" ? circuitActiveLineup(def.id) : null;
     _cb.rob = { id: def.id, name: def.name, style, P: CIRCUIT_PLAY[style] || CIRCUIT_PLAY.other, en: { pool: _cbShuffle(D.energy), used: [], hand: [], on: new Map(), draw: 0 }, tc: { pool: _cbShuffle(D.tactics), used: [], hand: [], draw: 0 },
-        inst: { ticks: 0, level: 0, el: {}, picks: [] }, plays: new Map(), played: [], shield: false, round: 0 };
+        inst: { ticks: 0, level: 0, el: {}, picks: [] }, plays: new Map(), played: [], shield: false, round: 0, evolve: U && U.evolve ? { round: U.evolve.round, done: null } : null };
+}
+function _ccEvolve(R) {
+    const E = R.evolve;
+    if (!E || E.done || !(_cb.round >= E.round) || typeof circuitRivalEvolve !== "function")
+        return null;
+    const a = _ccForms().find(f => f && !f.evolved && f.circuitEggOf && typeof EVOLUTIONS !== "undefined" && EVOLUTIONS[f.circuitEggOf]);
+    if (!a)
+        return null;
+    const el = EVOLUTIONS[a.circuitEggOf].element, on = R.en.on.get(a) || [];
+    let from = null;
+    if (R.en.hand.indexOf(el) >= 0) {
+        R.en.hand.splice(R.en.hand.indexOf(el), 1);
+        from = "hand";
+    }
+    else if (on.indexOf(el) >= 0) {
+        on.splice(on.indexOf(el), 1);
+        if (!on.length)
+            R.en.on.delete(a);
+        from = "on";
+    }
+    if (!from)
+        return null;
+    R.en.used.push(el);
+    const name = typeof _cbLogName === "function" ? _cbLogName(a) : "ITS EGG";
+    if (!circuitRivalEvolve(a, a.circuitEggOf)) {
+        R.en.used.pop();
+        if (from === "hand")
+            R.en.hand.push(el);
+        else {
+            let L = R.en.on.get(a);
+            if (!L) {
+                L = [];
+                R.en.on.set(a, L);
+            }
+            L.push(el);
+        }
+        return null;
+    }
+    E.done = { round: _cb.round, form: a.evolved, el, unit: a };
+    _cbLogAdd(R.name + " · " + (typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase()) + " ENERGY CARD · " + name + " EVOLVES INTO " + EVOLUTIONS[a.evolved].name, "foe");
+    if (typeof floatingTexts !== "undefined")
+        floatingTexts.push({ world: true, x: a.x, y: a.y + 0.5, text: "◆ " + (typeof energyLabel === "function" ? energyLabel(el) : el) + " ENERGY CARD", color: typeof circuitColour === "function" ? circuitColour(el) : "#7fd8ff", size: 13, life: 110, vy: -0.03 });
+    if (typeof circuitTutorialRobotEvolved === "function")
+        circuitTutorialRobotEvolved(R, a);
+    return a;
 }
 function circuitCardsEnd() { const R = _ccRob(); if (!R)
     return; for (const a of _cb.foes || [])
@@ -46955,6 +47082,7 @@ function circuitCardsPlan() {
         return;
     _ccDraw();
     R.plays = new Map();
+    _ccEvolve(R);
     const forms = _ccForms(), yours = _ccYours();
     if (!forms.length)
         return;
@@ -47146,6 +47274,8 @@ const CIRCUIT_TUTORIAL = {
     popEvery: 18, hop: 22, peak: 24, hopLen: 1.7, near: 1.3, pickAfter: 75,
     ringEvery: 26, ringR: 1.5,
     col: "#19e6c1",
+    matches: { carrier: { robot: "carrier_fire", vs: 1, egg: "egg1", room: "THE SERVER ROOM" }, next: { robot: "carrier_ice", vs: 2, egg: "egg2", room: "THE EXPERIMENT LAB", evolveRound: 2 } },
+    classes: ["brawler", "sniper", "camper"],
     lines: {
         open: ["...and THAT is why nobody sits in the front row! Oh? A new face!",
             "Welcome, contestant, to my Circuit! I am the Crystal, and this whole facility is my stage.",
@@ -47153,24 +47283,31 @@ const CIRCUIT_TUTORIAL = {
         you: "?",
         three: "Three of my creations, fresh out of the Crystal. Hold still. You don't choose them. They choose you.",
         go: "Your first match is waiting in the Server Room: the Fire Carrier. Walk up and challenge it. Give my crowd a show!",
-        picked: "It picked you. Good instinct. But nobody walks onto my stage in their first form.",
+        picked: "It picked you. Good instinct.",
+        next: "Two followers! The Ice Carrier is waiting in the Experiment Lab. Two against two this time.",
+        evolving: "Watch that egg! One energy card, and it evolves. Your turn comes after this match.",
+        back: "Three followers! Now come back to my hall. Your first one has waited long enough.",
+        ready: "Two Carriers down. And nobody goes far in my Circuit in their first form.",
+        gift: { carrier_fire: "A deal's a deal. One of my eggs is yours. Pick its class.",
+            carrier_ice: "You cracked my eggs. Fair is fair: choose one, any class." },
         feed: "Feed it this.",
         better: "Better. Now you look like a contestant.",
     },
-    hints: { walk: "TAP THE FLOOR TO WALK", carrier: "CHALLENGE THE FIRE CARRIER IN THE SERVER ROOM" },
+    hints: { walk: "TAP THE FLOOR TO WALK", carrier: "CHALLENGE THE FIRE CARRIER IN THE SERVER ROOM", next: "CHALLENGE THE ICE CARRIER IN THE EXPERIMENT LAB", back: "GO BACK TO THE CRYSTAL" },
     types: ["brawler", "sniper", "camper"],
-    beats: ["open", "three", "evolve", "carrier", "won"],
+    beats: ["open", "three", "evolve", "carrier", "won", "egg1", "next", "egg2", "choose", "done"],
     rnd: null,
 };
-const _ct = { beat: null, t: 0, spots: null, arrived: false, made: 0, three: [], picker: null, land: null, order: null, leaving: [], picked: null, uid: null, el: null, dropped: false, away: false, ringAt: -1e9, hintEl: null, hintNow: "" };
+const _ct = { beat: null, t: 0, spots: null, arrived: false, made: 0, three: [], picker: null, land: null, order: null, leaving: [], picked: null, uid: null, away: false, ringAt: -1e9, hintEl: null, hintNow: "", hops: [], robotEvolved: null };
 function _ctF() { return typeof frame !== "undefined" ? frame : 0; }
 function _ctRnd() { return (CIRCUIT_TUTORIAL.rnd || Math.random)(); }
 function _ctSkip() { return /[?&]tutorial=skip\b/.test((typeof window !== "undefined" && window.location && window.location.search) || ""); }
-function circuitTutorialOn() { return !!_ct.beat && _ct.beat !== "won"; }
+function circuitTutorialOn() { return !!_ct.beat && _ct.beat !== "won" && _ct.beat !== "done"; }
 function circuitTutorialBeat() { return _ct.beat; }
 function circuitTutorialPicked() { return _ct.picked; }
 function circuitTutorialSpots() { return _ct.spots; }
 function circuitTutorialHint() { return _ct.hintNow; }
+function circuitTutorialRobotEvolve() { return _ct.robotEvolved; }
 function circuitTutorialWanted(saved) {
     if (typeof HEX_FLOOR_ON === "undefined" || !HEX_FLOOR_ON || _ctSkip())
         return false;
@@ -47188,32 +47325,19 @@ function circuitTutorialStart(F, saved) {
     let beat = d && CIRCUIT_TUTORIAL.beats.indexOf(d.beat) >= 0 ? d.beat : "open";
     if (!mine.length)
         beat = "open";
-    else if (beat === "open" || beat === "three")
-        beat = "evolve";
-    if (beat === "evolve") {
-        _ct.picked = (d && d.uid && mine.find(f => f.uid === d.uid)) || mine.find(f => !f.evolved) || null;
-        if (_ct.picked && _ct.picked.evolved)
-            _ct.picked = null;
-        if (!_ct.picked)
-            beat = "carrier";
-        else {
-            _ct.uid = _ct.picked.uid || null;
-            _ct.el = d && _ctElOk(_ct.picked, d.el) ? d.el : _ctElFor(_ct.picked);
-            if (!_ct.el)
-                beat = "carrier";
-        }
+    else if (beat === "open" || beat === "three" || beat === "evolve")
+        beat = "carrier";
+    if (beat !== "open" && beat !== "won" && beat !== "done") {
+        _ct.picked = (d && d.uid && mine.find(f => f.uid === d.uid)) || mine[0] || null;
+        _ct.uid = (_ct.picked && _ct.picked.uid) || null;
+        if (beat === "choose" && (!_ct.picked || _ct.picked.evolved))
+            beat = "done";
     }
-    if (beat === "open" || beat === "evolve") {
-        const at = beat === "open" ? _ct.spots.start : _ct.spots.stage;
+    if (beat === "open") {
+        const at = _ct.spots.start;
         player.x = player.targetX = player.visualX = at[0];
         player.y = player.targetY = player.visualY = at[1];
         player.fpPath = null;
-        if (_ct.picked) {
-            const p = _ct.spots.row[1];
-            _ct.picked.x = p[0];
-            _ct.picked.y = p[1];
-            _ct.picked._fpPath = null;
-        }
     }
     _ctGo(beat, !!d);
     return true;
@@ -47222,7 +47346,12 @@ function _ctReset() {
     for (const a of _ct.three.concat(_ct.leaving))
         if (a && a._ctShow)
             _ctRemove(a);
-    Object.assign(_ct, { beat: null, t: 0, spots: null, arrived: false, made: 0, three: [], picker: null, land: null, order: null, leaving: [], picked: null, uid: null, el: null, dropped: false, away: false, ringAt: -1e9 });
+    for (const a of _ct.hops)
+        if (a) {
+            delete a._ctHop;
+            a._flight = null;
+        }
+    Object.assign(_ct, { beat: null, t: 0, spots: null, arrived: false, made: 0, three: [], picker: null, land: null, order: null, leaving: [], picked: null, uid: null, away: false, ringAt: -1e9, hops: [], robotEvolved: null });
     _ctHint("");
 }
 function _ctSpots() {
@@ -47261,8 +47390,10 @@ function _ctGo(beat, loaded) {
     const C = CIRCUIT_TUTORIAL, L = C.lines;
     _ct.beat = beat;
     _ct.t = _ctF();
-    if (beat !== "evolve" && typeof dialogueDismiss === "function")
+    if (beat !== "choose" && typeof dialogueDismiss === "function")
         dialogueDismiss("ctut:feed");
+    if (beat !== "egg1" && beat !== "egg2" && typeof dialogueDismiss === "function")
+        dialogueDismiss("ctut:gift");
     if (beat === "open") {
         _ctSay(L.open[0]);
         if (typeof dialogueSay === "function")
@@ -47275,21 +47406,32 @@ function _ctGo(beat, loaded) {
         _ctHint("");
         _ctSay(L.three);
     }
-    else if (beat === "evolve") {
-        _ctHint("");
-        _ct.dropped = false;
-        if (!loaded)
-            _ctSay(L.picked);
-        _ct.away = _ctAway(false);
-        if (!_ct.away)
-            _ctFeedLine();
-    }
     else if (beat === "carrier") {
         _ctHint(C.hints.carrier);
-        if (!loaded) {
-            _ctSay(L.better);
+        if (!loaded)
             _ctSay(L.go);
+    }
+    else if (beat === "egg1" || beat === "egg2") {
+        _ctHint("");
+        const r = _ctGiver();
+        _ct.away = r ? _ctAwayFrom(r, false) : true;
+        if (!_ct.away)
+            _ctGiftLine();
+    }
+    else if (beat === "next") {
+        _ctHint(C.hints.next);
+        if (!loaded)
+            _ctSay(L.next);
+    }
+    else if (beat === "choose") {
+        if (!loaded) {
+            _ctSay(L.back);
+            _ctSay(L.ready);
         }
+        _ct.away = _ctAway(false);
+        _ctHint(_ct.away ? C.hints.back : "");
+        if (!_ct.away)
+            _ctFeedLine();
     }
     else
         _ctHint("");
@@ -47299,13 +47441,71 @@ function _ctGo(beat, loaded) {
 function _ctSay(text) { if (typeof dialogueSay === "function")
     dialogueSay("crystal", text, { key: "ctut:" + text.slice(0, 24), group: "ctut" }); }
 function _ctTalking() { return typeof dialogueLines === "function" && dialogueLines().some(l => l.group === "ctut"); }
-function _ctAway(was) { if (typeof player === "undefined" || !player || typeof crystal === "undefined" || !crystal)
-    return false; const C = CIRCUIT_TUTORIAL, d = Math.hypot(player.x - crystal.x, player.y - crystal.y); return d > (was ? C.talk - C.talkBack : C.talk); }
+function _ctAwayFrom(q, was) { if (typeof player === "undefined" || !player || !q)
+    return false; const C = CIRCUIT_TUTORIAL, d = Math.hypot(player.x - q.x, player.y - q.y); return d > (was ? C.talk - C.talkBack : C.talk); }
+function _ctAway(was) { return typeof crystal !== "undefined" && !!crystal && _ctAwayFrom(crystal, was); }
 function _ctFeedLine() {
-    if (typeof dialogueSay !== "function" || !_ct.el)
+    if (typeof dialogueSay !== "function" || !_ct.picked)
         return;
-    const lab = typeof energyLabel === "function" ? energyLabel(_ct.el) : String(_ct.el).toUpperCase(), col = typeof energyColor === "function" ? energyColor(_ct.el) : CIRCUIT_TUTORIAL.col;
-    dialogueSay("crystal", CIRCUIT_TUTORIAL.lines.feed, { key: "ctut:feed", group: "ctut:feed", hold: true, choices: [{ label: "FEED IT", sub: "◆ " + lab + " ENERGY CARD", col, fn: () => circuitTutorialFeed() }] });
+    dialogueSay("crystal", CIRCUIT_TUTORIAL.lines.feed, { key: "ctut:feed", group: "ctut:feed", hold: true, choices: [{ label: "CHOOSE ITS EVOLUTION", sub: "◆ THE CRYSTAL'S ENERGY CARD · ITS FORM YOUR CHOICE", col: CIRCUIT_TUTORIAL.col, fn: () => circuitTutorialChoose() }] });
+}
+function _ctMatch(beat) { const M = CIRCUIT_TUTORIAL.matches; return beat === "carrier" ? M.carrier : beat === "next" ? M.next : null; }
+function _ctEggMatch(beat) { const M = CIRCUIT_TUTORIAL.matches; return beat === "egg1" ? M.carrier : beat === "egg2" ? M.next : null; }
+function _ctRobot(id) { return typeof circuitRobots === "function" ? circuitRobots().find(q => q.id === id) || null : null; }
+function _ctGiver() { const M = _ctEggMatch(_ct.beat); return M ? _ctRobot(M.robot) : null; }
+function _ctLevel() { const f = _ct.picked && !_ct.picked.dead ? _ct.picked : followers.find(q => q && !q.dead); return Math.max(1, (f && f.level) || CIRCUIT_TUTORIAL.level); }
+function circuitTutorialLineup(r) {
+    const M = _ctMatch(_ct.beat);
+    if (!M || !r || r.id !== M.robot || !r.def || !r.def.forms.length)
+        return null;
+    const forms = [];
+    for (let i = 0; i < M.vs; i++)
+        forms.push(r.def.forms[Math.min(i, r.def.forms.length - 1)]);
+    return { forms, eggs: true, level: _ctLevel(), evolve: M.evolveRound ? { round: M.evolveRound } : null };
+}
+function circuitTutorialRobotLost(r, U) { const M = _ctMatch(_ct.beat); if (M && r && r.id === M.robot && U && U.tut) {
+    _ctGo(M.egg);
+    return true;
+} return false; }
+function circuitTutorialRobotEvolved(R, a) { if (_ct.beat !== "next" || !a)
+    return; _ct.robotEvolved = { robot: R.id, form: a.evolved, round: typeof _cb !== "undefined" ? _cb.round : 0 }; if (typeof dialogueSay === "function")
+    dialogueSay("crystal", CIRCUIT_TUTORIAL.lines.evolving, { key: "ctut:evolving", group: "ctut", now: true }); }
+function circuitTutorialHoldsRobot(r) { const M = _ctEggMatch(_ct.beat); return !!M && !!r && r.id === M.robot; }
+function _ctGiftLine() {
+    const r = _ctGiver();
+    if (!r || typeof dialogueSay !== "function" || typeof circuitSpeaker !== "function")
+        return;
+    const el = r.def.style, lab = typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase(), lv = _ctLevel(), col = typeof circuitColour === "function" ? circuitColour(el) : CIRCUIT_TUTORIAL.col;
+    dialogueSay(circuitSpeaker(r), CIRCUIT_TUTORIAL.lines.gift[r.id] || "", { key: "ctut:gift:" + r.id, group: "ctut:gift", hold: true,
+        choices: CIRCUIT_TUTORIAL.classes.map(role => ({ label: roleLabel(role), sub: "◆ " + lab + " EGG · LV " + lv, col, fn: () => circuitTutorialEgg(role) })) });
+}
+function circuitTutorialEgg(role) {
+    const C = CIRCUIT_TUTORIAL, M = _ctEggMatch(_ct.beat), r = M && _ctRobot(M.robot);
+    if (!r || C.classes.indexOf(role) < 0 || typeof spawnFollowerAtCrystal !== "function")
+        return null;
+    const el = r.def.style, lv = _ctLevel(), a = spawnFollowerAtCrystal(el, role);
+    if (!a)
+        return null;
+    a.level = lv;
+    if (typeof xpForLevel === "function")
+        a.xp = xpForLevel(lv);
+    if (typeof _applyFollowerLevel === "function")
+        _applyFollowerLevel(a, true);
+    a.health = a.maxHealth;
+    a.x = a.targetX = r.x;
+    a.y = a.targetY = r.y;
+    a._fpPath = null;
+    a.stance = "follow";
+    a._ctHop = true;
+    _ct.hops.push(a);
+    const dx = player.x - r.x, dy = player.y - r.y, d = Math.hypot(dx, dy), land = d > 1e-6 ? _ctStand(player.x - dx / d * C.near, player.y - dy / d * C.near) : [r.x, r.y];
+    _ctFly(a, land[0], land[1], C.hop + 10, C.peak * 1.4);
+    const col = typeof circuitColour === "function" ? circuitColour(el) : C.col;
+    if (typeof floatingTexts !== "undefined")
+        floatingTexts.push({ world: true, x: r.x, y: r.y, text: "◆ " + (typeof energyLabel === "function" ? energyLabel(el) : el) + " " + roleLabel(role) + " EGG · LV " + lv, color: col, size: 14, life: 120, vy: -0.03 });
+    _ctRing(r.x, r.y, col, 0.9);
+    _ctGo(_ct.beat === "egg1" ? "next" : (_ct.picked && !_ct.picked.dead && !_ct.picked.evolved ? "choose" : "done"));
+    return a;
 }
 function circuitTutorialTick() {
     if (!_ct.beat)
@@ -47321,6 +47521,16 @@ function circuitTutorialTick() {
             _ctPuff(a.x, a.y, C.col);
             _ctRemove(a);
             _ct.leaving.splice(_ct.leaving.indexOf(a), 1);
+        }
+    }
+    for (const a of _ct.hops.slice()) {
+        if (a._flight)
+            _ctStep(a);
+        if (!a._flight || a.dead) {
+            delete a._ctHop;
+            _ct.hops.splice(_ct.hops.indexOf(a), 1);
+            _ctFace(a, player.x, player.y);
+            _ctPuff(a.x, a.y, C.col);
         }
     }
     const battle = typeof cardBattleActive === "function" && cardBattleActive();
@@ -47367,10 +47577,26 @@ function circuitTutorialTick() {
                 _ctPicked(p);
         }
     }
-    else if (_ct.beat === "evolve") {
+    else if (_ct.beat === "egg1" || _ct.beat === "egg2") {
+        const r = _ctGiver();
+        if (!r || battle)
+            return;
+        const away = _ctAwayFrom(r, _ct.away);
+        if (away !== _ct.away) {
+            _ct.away = away;
+            if (away) {
+                if (typeof dialogueDismiss === "function")
+                    dialogueDismiss("ctut:gift");
+            }
+            else
+                _ctGiftLine();
+        }
+    }
+    else if (_ct.beat === "choose") {
         const away = _ctAway(_ct.away);
         if (away !== _ct.away) {
             _ct.away = away;
+            _ctHint(away ? C.hints.back : "");
             if (away) {
                 if (typeof dialogueDismiss === "function")
                     dialogueDismiss("ctut:feed");
@@ -47378,21 +47604,16 @@ function circuitTutorialTick() {
             else
                 _ctFeedLine();
         }
-        const cur = typeof dialogueCurrent === "function" ? dialogueCurrent() : null;
-        if (!_ct.dropped && cur && cur.key === "ctut:feed" && _ct.picked) {
-            _ct.dropped = true;
-            const col = typeof energyColor === "function" ? energyColor(_ct.el) : C.col;
-            if (typeof floatingTexts !== "undefined")
-                floatingTexts.push({ world: true, x: _ct.picked.x, y: _ct.picked.y, text: "◆ " + (typeof energyLabel === "function" ? energyLabel(_ct.el) : _ct.el) + " ENERGY CARD", color: col, size: 14, life: 110, vy: -0.025 });
-            _ctRing(_ct.picked.x, _ct.picked.y, col, 0.8);
+        if (!_ct.picked || _ct.picked.dead || _ct.picked.evolved) {
+            const ev = !!(_ct.picked && _ct.picked.evolved);
+            if (ev) {
+                const col = typeof energyColor === "function" ? energyColor(_ct.picked.element) : C.col;
+                _ctRing(_ct.picked.x, _ct.picked.y, col, 1.2);
+                _ctPuff(_ct.picked.x, _ct.picked.y, col);
+                _ctSay(C.lines.better);
+            }
+            _ctGo("done");
         }
-        if (!_ct.picked || _ct.picked.dead || _ct.picked.evolved)
-            _ctGo("carrier");
-    }
-    else if (_ct.beat === "carrier") {
-        const r = typeof circuitRobots === "function" ? circuitRobots().find(q => q.id === "carrier_fire") : null;
-        if (r && r.beaten)
-            _ctGo("won");
     }
 }
 function _ctPop(i) {
@@ -47440,14 +47661,17 @@ function _ctPicked(p) {
     p.health = p.maxHealth;
     _ct.picked = p;
     _ct.uid = typeof followerUid === "function" ? followerUid(p) : p.uid || null;
-    _ct.el = _ctElFor(p);
-    _ctGo(_ct.el ? "evolve" : "carrier");
+    _ctSay(C.lines.picked);
+    _ctGo("carrier");
 }
 function _ctElOk(f, el) { return !!el && (typeof energyElementOk !== "function" || energyElementOk(el)) && typeof evolutionForElement === "function" && !!evolutionForElement(f, el); }
-function _ctElFor(f) { const pool = (typeof elementsFound === "function" ? elementsFound() : []).filter(el => _ctElOk(f, el)); return pool.length ? pool[Math.min(pool.length - 1, Math.floor(_ctRnd() * pool.length))] : null; }
-function circuitTutorialFeed() {
-    const f = _ct.picked, el = _ct.el;
-    if (_ct.beat !== "evolve" || !f || f.dead || !el)
+function circuitTutorialGift(f) {
+    if (_ct.beat !== "choose" || !f || f !== _ct.picked || f.evolved || f.dead || _ct.away)
+        return [];
+    return (typeof elementsFound === "function" ? elementsFound() : []).filter(el => _ctElOk(f, el));
+}
+function circuitTutorialGiftEvolve(f, el) {
+    if (circuitTutorialGift(f).indexOf(el) < 0)
         return false;
     let done = false;
     if (typeof energySacrificeOn === "function" && energySacrificeOn()) {
@@ -47458,7 +47682,7 @@ function circuitTutorialFeed() {
             energyAdd(el, -1);
     }
     else {
-        const d = typeof evolutionForElement === "function" ? evolutionForElement(f, el) : null;
+        const d = evolutionForElement(f, el);
         if (d && typeof evoApply === "function") {
             if (typeof energySetElement === "function")
                 energySetElement(f, el);
@@ -47470,12 +47694,20 @@ function circuitTutorialFeed() {
         const why = typeof energyEvolveWhyNot === "function" ? energyEvolveWhyNot(f, el) : null;
         if (why && typeof floatingTexts !== "undefined")
             floatingTexts.push({ world: true, x: f.x, y: f.y, text: why, color: "#ff8a6a", size: 12, life: 80, vy: -0.03 });
-        return false;
     }
-    const col = typeof energyColor === "function" ? energyColor(el) : CIRCUIT_TUTORIAL.col;
-    _ctRing(f.x, f.y, col, 1.2);
-    _ctPuff(f.x, f.y, col);
-    _ctGo("carrier");
+    return done;
+}
+function circuitTutorialChoose() {
+    const f = _ct.picked;
+    if (_ct.beat !== "choose" || !f || f.dead || f.evolved)
+        return false;
+    if (typeof energySacrificeOn === "function" && energySacrificeOn() && typeof partyFlyEvolve === "function" && partyFlyEvolve(f))
+        return true;
+    const els = circuitTutorialGift(f);
+    if (!els.length || typeof dialogueSay !== "function")
+        return false;
+    dialogueSay("crystal", CIRCUIT_TUTORIAL.lines.feed, { key: "ctut:feed:forms", group: "ctut:feed", hold: true, now: true,
+        choices: els.map(el => ({ label: evolutionForElement(f, el).name, sub: "◆ " + (typeof energyLabel === "function" ? energyLabel(el) : el) + " ENERGY CARD", col: typeof energyColor === "function" ? energyColor(el) : CIRCUIT_TUTORIAL.col, fn: () => circuitTutorialGiftEvolve(f, el) })) });
     return true;
 }
 function _ctOut(a) {
@@ -47529,7 +47761,7 @@ function _ctRemove(a) {
     if (i >= 0)
         followers.splice(i, 1);
 }
-function circuitTutorialHolds(a) { if (!a || !a._ctShow)
+function circuitTutorialHolds(a) { if (!a || !(a._ctShow || a._ctHop))
     return false; if (a._flight)
     _ctStep(a); return true; }
 function _ctFly(a, x1, y1, dur, peak) {
@@ -47587,20 +47819,28 @@ function _ctHint(text) {
 function circuitTutorialObjective() {
     if (!circuitTutorialOn())
         return null;
-    const col = CIRCUIT_TUTORIAL.col, b = _ct.beat, T = "THE CIRCUIT · ";
+    const C = CIRCUIT_TUTORIAL, col = C.col, b = _ct.beat, T = "THE CIRCUIT · ";
     if (b === "open")
-        return { key: "ct:open", title: T + "STEP INTO THE LIGHT", body: "WALK TO THE LIT RING IN FRONT OF THE CRYSTAL.", hint: CIRCUIT_TUTORIAL.hints.walk, col };
+        return { key: "ct:open", title: T + "STEP INTO THE LIGHT", body: "WALK TO THE LIT RING IN FRONT OF THE CRYSTAL.", hint: C.hints.walk, col };
     if (b === "three")
         return { key: "ct:three", title: T + "YOUR FIRST FOLLOWER", body: "HOLD STILL. ONE OF THE CRYSTAL'S CREATURES WILL PICK YOU.", hint: "", col };
-    if (b === "evolve" && _ct.away)
-        return { key: "ct:evolve:talk", title: T + "EVOLVE IT", body: "GO TALK TO THE CRYSTAL: IT HAS A CARD FOR YOUR FOLLOWER.", hint: "OR EVOLVE IT WITH A CARD FROM A PACK, AT THE CARD SHOP.", col };
-    if (b === "evolve")
-        return { key: "ct:evolve", title: T + "EVOLVE IT", body: "FEED IT THE CRYSTAL'S CARD, OR A CARD FROM A PACK.", hint: "TAP FEED IT, OR BUY A PACK AT THE CARD SHOP.", col };
     if (b === "carrier")
-        return { key: "ct:carrier", title: T + "YOUR FIRST MATCH", body: "CHALLENGE THE FIRE CARRIER IN THE SERVER ROOM.", hint: "WALK UP TO IT AND TAP IT.", col };
+        return { key: "ct:carrier", title: T + "YOUR FIRST MATCH", body: "CHALLENGE THE FIRE CARRIER IN THE SERVER ROOM.", hint: "ONE EGG AGAINST ONE. WALK UP TO IT AND TAP IT.", col };
+    if (b === "next")
+        return { key: "ct:next", title: T + "YOUR SECOND MATCH", body: "CHALLENGE THE ICE CARRIER IN THE EXPERIMENT LAB.", hint: "TWO EGGS AGAINST TWO. WALK UP TO IT AND TAP IT.", col };
+    if (b === "egg1" || b === "egg2") {
+        const M = _ctEggMatch(b), r = _ctRobot(M.robot), name = r ? r.def.name : "THE CARRIER", el = r ? r.def.style : "", lab = typeof energyLabel === "function" ? energyLabel(el) : String(el).toUpperCase();
+        if (_ct.away)
+            return { key: "ct:" + b + ":talk", title: T + "AN EGG FOR YOU", body: "GO TALK TO THE " + name + ": IT HAS AN EGG FOR YOU.", hint: "IT WAITS WHERE YOU BEAT IT.", col };
+        return { key: "ct:" + b, title: T + "AN EGG FOR YOU", body: "CHOOSE YOUR " + lab + " EGG'S CLASS.", hint: "TAP BRAWLER, MAGE OR TECHNICIAN.", col };
+    }
+    if (b === "choose" && _ct.away)
+        return { key: "ct:choose:talk", title: T + "EVOLVE IT", body: "GO TALK TO THE CRYSTAL: IT HAS A CARD FOR YOUR FOLLOWER.", hint: "OR EVOLVE IT WITH A CARD OF YOUR OWN, ON ITS ROSTER CARD.", col };
+    if (b === "choose")
+        return { key: "ct:choose", title: T + "EVOLVE IT", body: "CHOOSE YOUR FIRST FOLLOWER'S EVOLUTION.", hint: "TAP CHOOSE ITS EVOLUTION, THEN A FORM.", col };
     return null;
 }
-function circuitTutorialSave() { return _ct.beat ? { beat: _ct.beat, el: _ct.el || null, uid: (_ct.picked && _ct.picked.uid) || _ct.uid || null } : undefined; }
+function circuitTutorialSave() { return _ct.beat ? { beat: _ct.beat, uid: (_ct.picked && _ct.picked.uid) || _ct.uid || null } : undefined; }
 ;
 /* js/propatlas.js */
 const PROP_ATLAS = { "bridge": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [411, 156], "cells": { "mid": { "x": 0, "y": 0, "w": 137, "h": 138, "ax": 69, "ay": 242, "marks": { "deck": [69, 72] }, "edge": false }, "tank": { "x": 137, "y": 0, "w": 137, "h": 156, "ax": 69, "ay": 260, "marks": { "deck": [69, 90] }, "edge": false }, "deck": { "x": 274, "y": 0, "w": 137, "h": 138, "ax": 69, "ay": 242, "marks": { "deck": [69, 72] }, "edge": false } } }, "cargo": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [1432, 996], "cells": { "crate.s0": { "x": 0, "y": 0, "w": 108, "h": 93, "ax": 54, "ay": 66, "marks": {}, "edge": false }, "crate.s1": { "x": 108, "y": 0, "w": 108, "h": 97, "ax": 54, "ay": 70, "marks": {}, "edge": false }, "crate.s2": { "x": 216, "y": 0, "w": 108, "h": 89, "ax": 54, "ay": 62, "marks": {}, "edge": false }, "crate.s3": { "x": 324, "y": 0, "w": 108, "h": 99, "ax": 54, "ay": 72, "marks": {}, "edge": false }, "crate_stack.s0": { "x": 432, "y": 0, "w": 120, "h": 120, "ax": 60, "ay": 90, "marks": {}, "edge": false }, "crate_stack.s1": { "x": 552, "y": 0, "w": 120, "h": 113, "ax": 60, "ay": 83, "marks": {}, "edge": false }, "barrel.s0": { "x": 672, "y": 0, "w": 68, "h": 73, "ax": 34, "ay": 57, "marks": {}, "edge": false }, "barrel.s1": { "x": 740, "y": 0, "w": 68, "h": 73, "ax": 34, "ay": 57, "marks": {}, "edge": false }, "barrel.s2": { "x": 808, "y": 0, "w": 68, "h": 73, "ax": 34, "ay": 57, "marks": {}, "edge": false }, "barrel.s3": { "x": 876, "y": 0, "w": 68, "h": 73, "ax": 34, "ay": 57, "marks": {}, "edge": false }, "floodlight": { "x": 944, "y": 0, "w": 110, "h": 186, "ax": 55, "ay": 157, "marks": {}, "edge": false }, "barrier": { "x": 1054, "y": 0, "w": 154, "h": 114, "ax": 77, "ay": 73, "marks": {}, "edge": false }, "barrier.1x2": { "x": 1208, "y": 0, "w": 154, "h": 114, "ax": 77, "ay": 73, "marks": {}, "edge": false }, "case": { "x": 1362, "y": 0, "w": 70, "h": 62, "ax": 35, "ay": 44, "marks": {}, "edge": false }, "case.s1": { "x": 0, "y": 186, "w": 70, "h": 62, "ax": 35, "ay": 44, "marks": {}, "edge": false }, "pallet_rack.1x3.s0": { "x": 70, "y": 186, "w": 238, "h": 230, "ax": 119, "ay": 169, "marks": {}, "edge": false }, "pallet_rack.1x3.s1": { "x": 308, "y": 186, "w": 238, "h": 230, "ax": 119, "ay": 169, "marks": {}, "edge": false }, "pallet_rack.1x4.s0": { "x": 546, "y": 186, "w": 298, "h": 260, "ax": 149, "ay": 184, "marks": {}, "edge": false }, "pallet_rack.1x4.s1": { "x": 844, "y": 186, "w": 298, "h": 260, "ax": 149, "ay": 184, "marks": {}, "edge": false }, "pallet_rack.1x5.s0": { "x": 0, "y": 446, "w": 358, "h": 290, "ax": 179, "ay": 199, "marks": {}, "edge": false }, "pallet_rack.1x5.s1": { "x": 358, "y": 446, "w": 358, "h": 290, "ax": 179, "ay": 199, "marks": {}, "edge": false }, "pallet_rack.3x1.s0": { "x": 716, "y": 446, "w": 238, "h": 230, "ax": 119, "ay": 169, "marks": {}, "edge": false }, "pallet_rack.3x1.s1": { "x": 954, "y": 446, "w": 238, "h": 230, "ax": 119, "ay": 169, "marks": {}, "edge": false }, "pallet_rack.4x1.s0": { "x": 0, "y": 736, "w": 298, "h": 260, "ax": 149, "ay": 184, "marks": {}, "edge": false }, "pallet_rack.4x1.s1": { "x": 298, "y": 736, "w": 298, "h": 260, "ax": 149, "ay": 184, "marks": {}, "edge": false } } }, "chest": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [240, 81], "cells": { "chest": { "x": 0, "y": 0, "w": 80, "h": 57, "ax": 40, "ay": 38, "marks": { "lamp": [40, 38.3] }, "edge": false }, "chest.open": { "x": 80, "y": 0, "w": 80, "h": 81, "ax": 40, "ay": 62, "marks": { "lamp": [40, 62.3] }, "edge": false }, "chest.empty": { "x": 160, "y": 0, "w": 80, "h": 62, "ax": 40, "ay": 43, "marks": { "lamp": [40, 43.3] }, "edge": false } } }, "cold": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [1497, 484], "cells": { "freezer_bank.10x3": { "x": 0, "y": 0, "w": 769, "h": 484, "ax": 379, "ay": 296, "marks": {}, "edge": false }, "toppled_rack.s0": { "x": 769, "y": 0, "w": 364, "h": 180, "ax": 182, "ay": 102, "marks": {}, "edge": false }, "toppled_rack.s1": { "x": 1133, "y": 0, "w": 364, "h": 173, "ax": 182, "ay": 102, "marks": {}, "edge": false } } }, "crystalpad": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [662, 633], "cells": { "pad": { "x": 0, "y": 0, "w": 402, "h": 156, "ax": 201, "ay": 90, "marks": { "well": [201, 67], "tip": [201, 14] }, "edge": false }, "rig": { "x": 402, "y": 0, "w": 260, "h": 633, "ax": 130, "ay": 672, "marks": { "core": [130, 417] }, "edge": false } } }, "crystaltank": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [200, 198], "cells": { "back": { "x": 0, "y": 0, "w": 100, "h": 198, "ax": 50, "ay": 198, "marks": { "top": [50, 6], "mid": [50, 89] }, "edge": false }, "front": { "x": 100, "y": 0, "w": 100, "h": 178, "ax": 50, "ay": 198, "marks": { "top": [50, 6], "mid": [50, 89] }, "edge": false } } }, "giftshop": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [2638, 902], "cells": { "display_shelf.1x1": { "x": 0, "y": 0, "w": 121, "h": 148, "ax": 61, "ay": 118, "marks": {}, "edge": false }, "display_shelf.2x1": { "x": 121, "y": 0, "w": 181, "h": 178, "ax": 91, "ay": 133, "marks": {}, "edge": false }, "display_shelf.3x1": { "x": 302, "y": 0, "w": 241, "h": 208, "ax": 121, "ay": 148, "marks": {}, "edge": false }, "display_shelf.4x1": { "x": 543, "y": 0, "w": 301, "h": 238, "ax": 151, "ay": 163, "marks": {}, "edge": false }, "display_shelf.5x1": { "x": 844, "y": 0, "w": 361, "h": 268, "ax": 181, "ay": 178, "marks": {}, "edge": false }, "display_shelf.6x1": { "x": 1205, "y": 0, "w": 421, "h": 298, "ax": 211, "ay": 193, "marks": {}, "edge": false }, "display_shelf.7x1": { "x": 1626, "y": 0, "w": 481, "h": 328, "ax": 241, "ay": 208, "marks": {}, "edge": false }, "display_shelf.8x1": { "x": 0, "y": 328, "w": 541, "h": 358, "ax": 271, "ay": 223, "marks": {}, "edge": false }, "display_shelf.9x1": { "x": 541, "y": 328, "w": 601, "h": 388, "ax": 301, "ay": 238, "marks": {}, "edge": false }, "display_shelf.10x1": { "x": 1142, "y": 328, "w": 661, "h": 418, "ax": 331, "ay": 253, "marks": {}, "edge": false }, "display_gondola.4x1": { "x": 1803, "y": 328, "w": 298, "h": 207, "ax": 149, "ay": 132, "marks": {}, "edge": false }, "display_gondola.3x1": { "x": 2101, "y": 328, "w": 238, "h": 177, "ax": 119, "ay": 117, "marks": {}, "edge": false }, "pay_kiosk.2x1": { "x": 2339, "y": 328, "w": 175, "h": 149, "ax": 86, "ay": 107, "marks": {}, "edge": false }, "feature_display": { "x": 2514, "y": 328, "w": 124, "h": 130, "ax": 62, "ay": 98, "marks": {}, "edge": false }, "box_sealed": { "x": 0, "y": 746, "w": 80, "h": 71, "ax": 39, "ay": 47, "marks": {}, "edge": false }, "box_counter": { "x": 80, "y": 746, "w": 54, "h": 120, "ax": 27, "ay": 105, "marks": {}, "edge": false }, "box_case": { "x": 134, "y": 746, "w": 72, "h": 71, "ax": 36, "ay": 52, "marks": {}, "edge": false }, "cutout": { "x": 206, "y": 746, "w": 49, "h": 93, "ax": 23, "ay": 90, "marks": {}, "edge": false }, "stocker": { "x": 255, "y": 746, "w": 52, "h": 108, "ax": 28, "ay": 95, "marks": {}, "edge": false }, "display_corner.r60": { "x": 307, "y": 746, "w": 136, "h": 156, "ax": 5, "ay": 90, "marks": {}, "edge": false }, "display_corner.r90": { "x": 443, "y": 746, "w": 85, "h": 131, "ax": 5, "ay": 90, "marks": {}, "edge": false }, "display_corner.r120": { "x": 528, "y": 746, "w": 82, "h": 129, "ax": 16, "ay": 95, "marks": {}, "edge": false }, "display_corner.r150": { "x": 610, "y": 746, "w": 74, "h": 126, "ax": 15, "ay": 95, "marks": {}, "edge": false } } }, "hazard": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [128, 87], "cells": { "hazard_explosive": { "x": 0, "y": 0, "w": 64, "h": 87, "ax": 32, "ay": 72, "marks": { "lamp": [32, 5.5], "glass": [32, 48] }, "edge": false }, "hazard_corrosive": { "x": 64, "y": 0, "w": 64, "h": 87, "ax": 32, "ay": 72, "marks": { "lamp": [32, 5.5], "glass": [32, 48] }, "edge": false } } }, "healbay": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [266, 248], "cells": { "healbay": { "x": 0, "y": 0, "w": 266, "h": 248, "ax": 133, "ay": 181, "marks": { "lamp": [133, 65] }, "edge": false } } }, "hexcargo": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [590, 220], "cells": { "hexcrate.s0": { "x": 0, "y": 0, "w": 92, "h": 84, "ax": 46, "ay": 61, "marks": {}, "edge": false }, "hexcrate.s1": { "x": 92, "y": 0, "w": 92, "h": 88, "ax": 46, "ay": 65, "marks": {}, "edge": false }, "hexcrate.s2": { "x": 184, "y": 0, "w": 92, "h": 80, "ax": 46, "ay": 57, "marks": {}, "edge": false }, "hexcrate.s3": { "x": 276, "y": 0, "w": 92, "h": 90, "ax": 46, "ay": 67, "marks": {}, "edge": false }, "hexbarrel.s0": { "x": 368, "y": 0, "w": 74, "h": 79, "ax": 37, "ay": 60, "marks": {}, "edge": false }, "hexbarrel.s1": { "x": 442, "y": 0, "w": 74, "h": 79, "ax": 37, "ay": 60, "marks": {}, "edge": false }, "hexbarrel.s2": { "x": 516, "y": 0, "w": 74, "h": 79, "ax": 37, "ay": 60, "marks": {}, "edge": false }, "hexbarrel.s3": { "x": 0, "y": 90, "w": 74, "h": 79, "ax": 37, "ay": 60, "marks": {}, "edge": false }, "hexcrate_stack.s0": { "x": 74, "y": 90, "w": 94, "h": 110, "ax": 47, "ay": 86, "marks": {}, "edge": false }, "hexcrate_stack.s1": { "x": 168, "y": 90, "w": 94, "h": 106, "ax": 47, "ay": 82, "marks": {}, "edge": false }, "hexbarrier": { "x": 262, "y": 90, "w": 156, "h": 130, "ax": 78, "ay": 90, "marks": {}, "edge": false }, "hexbarrier.1x2": { "x": 418, "y": 90, "w": 156, "h": 130, "ax": 78, "ay": 90, "marks": {}, "edge": false } } }, "hexequip": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [3340, 1407], "cells": { "hexrack": { "x": 0, "y": 0, "w": 92, "h": 125, "ax": 46, "ay": 101, "marks": {}, "edge": false }, "hexpallet": { "x": 92, "y": 0, "w": 92, "h": 128, "ax": 46, "ay": 104, "marks": {}, "edge": false }, "hextable": { "x": 184, "y": 0, "w": 80, "h": 44, "ax": 40, "ay": 32, "marks": {}, "edge": false }, "hexcoffee": { "x": 264, "y": 0, "w": 92, "h": 97, "ax": 46, "ay": 74, "marks": {}, "edge": false }, "hexrail": { "x": 356, "y": 0, "w": 74, "h": 66, "ax": 37, "ay": 47, "marks": {}, "edge": false }, "hexhatch": { "x": 430, "y": 0, "w": 88, "h": 89, "ax": 44, "ay": 66, "marks": {}, "edge": false }, "hexfountain": { "x": 518, "y": 0, "w": 97, "h": 180, "ax": 45, "ay": 157, "marks": {}, "edge": false }, "grandstair": { "x": 615, "y": 0, "w": 1071, "h": 715, "ax": 650, "ay": 479, "marks": {}, "edge": false }, "hexsofa.2x1": { "x": 1686, "y": 0, "w": 168, "h": 115, "ax": 86, "ay": 72, "marks": {}, "edge": false }, "hexbench.2x1": { "x": 1854, "y": 0, "w": 152, "h": 83, "ax": 76, "ay": 52, "marks": {}, "edge": false }, "hexstairs": { "x": 2006, "y": 0, "w": 206, "h": 175, "ax": 104, "ay": 122, "marks": {}, "edge": false }, "hexsofaart.s0": { "x": 2212, "y": 0, "w": 168, "h": 195, "ax": 86, "ay": 152, "marks": {}, "edge": false }, "hexsofaart.s1": { "x": 2380, "y": 0, "w": 168, "h": 195, "ax": 86, "ay": 152, "marks": {}, "edge": false }, "hexsofaart.s2": { "x": 2548, "y": 0, "w": 168, "h": 195, "ax": 86, "ay": 152, "marks": {}, "edge": false }, "cascadewall.10x1": { "x": 2716, "y": 0, "w": 624, "h": 422, "ax": 306, "ay": 274, "marks": {}, "edge": false }, "cascadewall.19x1": { "x": 0, "y": 715, "w": 1164, "h": 692, "ax": 576, "ay": 409, "marks": {}, "edge": false }, "hexcool120r3": { "x": 1164, "y": 715, "w": 99, "h": 110, "ax": 50, "ay": 84, "marks": {}, "edge": false }, "hexcool120r7": { "x": 1263, "y": 715, "w": 134, "h": 100, "ax": 67, "ay": 79, "marks": {}, "edge": false } } }, "holdtank": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [174, 278], "cells": { "holding_tank": { "x": 0, "y": 0, "w": 174, "h": 278, "ax": 88, "ay": 234, "marks": { "top": [88, 40], "mid": [88, 138.4] }, "edge": false } } }, "itemicons": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [1505, 831], "cells": { "ammo_pack": { "x": 0, "y": 0, "w": 280, "h": 231, "ax": 135.4, "ay": 164.8, "marks": {}, "edge": false }, "repair_kit": { "x": 280, "y": 0, "w": 286, "h": 227, "ax": 143, "ay": 154.8, "marks": {}, "edge": false }, "flare": { "x": 566, "y": 0, "w": 303, "h": 235, "ax": 156.8, "ay": 174.7, "marks": {}, "edge": false }, "power_cell": { "x": 869, "y": 0, "w": 164, "h": 260, "ax": 82, "ay": 218.1, "marks": {}, "edge": false }, "mutagen_sample": { "x": 1033, "y": 0, "w": 192, "h": 262, "ax": 96, "ay": 213.3, "marks": {}, "edge": false }, "power_module": { "x": 1225, "y": 0, "w": 255, "h": 234, "ax": 124.7, "ay": 169.7, "marks": {}, "edge": false }, "mech_leg": { "x": 0, "y": 262, "w": 255, "h": 121, "ax": 113.6, "ay": 70.2, "marks": {}, "edge": false }, "mech_core": { "x": 255, "y": 262, "w": 314, "h": 203, "ax": 157, "ay": 124, "marks": {}, "edge": false }, "scrap_metal": { "x": 569, "y": 262, "w": 270, "h": 163, "ax": 134.4, "ay": 95.4, "marks": {}, "edge": false }, "fuel_cell": { "x": 839, "y": 262, "w": 210, "h": 261, "ax": 105, "ay": 207.5, "marks": {}, "edge": false }, "healing_serum": { "x": 1049, "y": 262, "w": 202, "h": 270, "ax": 101, "ay": 218.6, "marks": {}, "edge": false }, "rock": { "x": 0, "y": 532, "w": 385, "h": 265, "ax": 200.9, "ay": 173.7, "marks": {}, "edge": false }, "toxic_sample": { "x": 385, "y": 532, "w": 193, "h": 283, "ax": 98, "ay": 235.1, "marks": {}, "edge": false }, "sewer_sample": { "x": 578, "y": 532, "w": 193, "h": 283, "ax": 98, "ay": 235.1, "marks": {}, "edge": false }, "purification_module": { "x": 771, "y": 532, "w": 206, "h": 265, "ax": 106.1, "ay": 212.4, "marks": {}, "edge": false }, "sleeping_potion": { "x": 977, "y": 532, "w": 230, "h": 299, "ax": 115, "ay": 240.6, "marks": {}, "edge": false }, "sleeping_potion_copy": { "x": 1207, "y": 532, "w": 230, "h": 299, "ax": 115, "ay": 240.6, "marks": {}, "edge": false } } }, "lab": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [2362, 612], "cells": { "lab_bench.8x2.s0": { "x": 0, "y": 0, "w": 604, "h": 350, "ax": 302, "ay": 202, "marks": {}, "edge": false }, "lab_bench.8x2.s1": { "x": 604, "y": 0, "w": 604, "h": 351, "ax": 302, "ay": 203, "marks": {}, "edge": false }, "fume_hood": { "x": 1208, "y": 0, "w": 294, "h": 235, "ax": 147, "ay": 163, "marks": {}, "edge": false }, "test_chamber.r85": { "x": 1502, "y": 0, "w": 148, "h": 186, "ax": 74, "ay": 127, "marks": { "top": [74, 33] }, "edge": false }, "test_chamber.r75": { "x": 1650, "y": 0, "w": 132, "h": 177, "ax": 66, "ay": 123, "marks": { "top": [66, 29] }, "edge": false }, "cart.1x1": { "x": 1782, "y": 0, "w": 111, "h": 105, "ax": 60, "ay": 77, "marks": {}, "edge": false }, "cart.2x1": { "x": 1893, "y": 0, "w": 171, "h": 135, "ax": 90, "ay": 92, "marks": {}, "edge": false }, "generator.1x2": { "x": 2064, "y": 0, "w": 174, "h": 165, "ax": 86, "ay": 121, "marks": {}, "edge": false }, "generator.1x1": { "x": 2238, "y": 0, "w": 124, "h": 149, "ax": 69, "ay": 119, "marks": {}, "edge": false }, "toolbox": { "x": 0, "y": 351, "w": 94, "h": 96, "ax": 47, "ay": 75, "marks": {}, "edge": false }, "speaker": { "x": 94, "y": 351, "w": 85, "h": 169, "ax": 42, "ay": 146, "marks": {}, "edge": false }, "spool": { "x": 179, "y": 351, "w": 109, "h": 111, "ax": 61, "ay": 80, "marks": {}, "edge": false }, "lab_bench.5x2": { "x": 288, "y": 351, "w": 424, "h": 261, "ax": 212, "ay": 158, "marks": {}, "edge": false } } }, "lounge": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [1359, 339], "cells": { "couch.3x1.s0": { "x": 0, "y": 0, "w": 238, "h": 153, "ax": 119, "ay": 98, "marks": {}, "edge": false }, "couch.3x1.s1": { "x": 238, "y": 0, "w": 238, "h": 153, "ax": 119, "ay": 98, "marks": {}, "edge": false }, "couch.1x3.s0": { "x": 476, "y": 0, "w": 238, "h": 153, "ax": 119, "ay": 98, "marks": {}, "edge": false }, "couch.1x3.s1": { "x": 714, "y": 0, "w": 238, "h": 153, "ax": 119, "ay": 98, "marks": {}, "edge": false }, "table": { "x": 952, "y": 0, "w": 172, "h": 105, "ax": 86, "ay": 65, "marks": {}, "edge": false }, "beanbag.s0": { "x": 1124, "y": 0, "w": 79, "h": 59, "ax": 40, "ay": 47, "marks": {}, "edge": false }, "beanbag.s1": { "x": 1203, "y": 0, "w": 77, "h": 59, "ax": 41, "ay": 47, "marks": {}, "edge": false }, "beanbag.s2": { "x": 1280, "y": 0, "w": 79, "h": 59, "ax": 40, "ay": 47, "marks": {}, "edge": false }, "beanbag.s3": { "x": 0, "y": 153, "w": 78, "h": 59, "ax": 37, "ay": 47, "marks": {}, "edge": false }, "pingpong": { "x": 78, "y": 153, "w": 346, "h": 186, "ax": 173, "ay": 113, "marks": {}, "edge": false }, "vending.1x1.s0": { "x": 424, "y": 153, "w": 109, "h": 124, "ax": 57, "ay": 101, "marks": {}, "edge": false }, "vending.1x1.s1": { "x": 533, "y": 153, "w": 109, "h": 124, "ax": 57, "ay": 101, "marks": {}, "edge": false }, "vending.1x1.s2": { "x": 642, "y": 153, "w": 109, "h": 124, "ax": 57, "ay": 101, "marks": {}, "edge": false }, "vending.2x1": { "x": 751, "y": 153, "w": 171, "h": 155, "ax": 88, "ay": 116, "marks": {}, "edge": false }, "cooler": { "x": 922, "y": 153, "w": 71, "h": 94, "ax": 38, "ay": 77, "marks": {}, "edge": false }, "bin.s0": { "x": 993, "y": 153, "w": 77, "h": 76, "ax": 40, "ay": 57, "marks": {}, "edge": false }, "bin.s1": { "x": 1070, "y": 153, "w": 77, "h": 76, "ax": 40, "ay": 57, "marks": {}, "edge": false }, "chair": { "x": 1147, "y": 153, "w": 69, "h": 75, "ax": 35, "ay": 60, "marks": {}, "edge": false } } }, "office": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [3839, 817], "cells": { "reception_desk": { "x": 0, "y": 0, "w": 996, "h": 547, "ax": 493, "ay": 296, "marks": {}, "edge": false }, "computer_desk.5x1.s0": { "x": 996, "y": 0, "w": 356, "h": 210, "ax": 178, "ay": 121, "marks": {}, "edge": false }, "computer_desk.5x1.s1": { "x": 1352, "y": 0, "w": 356, "h": 210, "ax": 178, "ay": 121, "marks": {}, "edge": false }, "computer_desk.6x1": { "x": 1708, "y": 0, "w": 416, "h": 240, "ax": 208, "ay": 136, "marks": {}, "edge": false }, "computer_desk.4x1": { "x": 2124, "y": 0, "w": 296, "h": 180, "ax": 148, "ay": 106, "marks": {}, "edge": false }, "computer_desk.1x2": { "x": 2420, "y": 0, "w": 175, "h": 150, "ax": 87, "ay": 106, "marks": {}, "edge": false }, "desk": { "x": 2595, "y": 0, "w": 236, "h": 195, "ax": 118, "ay": 138, "marks": {}, "edge": false }, "console.1x3": { "x": 2831, "y": 0, "w": 237, "h": 235, "ax": 118, "ay": 175, "marks": {}, "edge": false }, "console.3x1.s0": { "x": 3068, "y": 0, "w": 237, "h": 177, "ax": 119, "ay": 117, "marks": {}, "edge": false }, "console.3x1.s1": { "x": 3305, "y": 0, "w": 237, "h": 177, "ax": 119, "ay": 117, "marks": {}, "edge": false }, "console.4x1": { "x": 3542, "y": 0, "w": 297, "h": 206, "ax": 149, "ay": 131, "marks": {}, "edge": false }, "server_rack.1x5": { "x": 0, "y": 547, "w": 362, "h": 270, "ax": 181, "ay": 178, "marks": {}, "edge": false }, "server_rack.2x3": { "x": 362, "y": 547, "w": 269, "h": 262, "ax": 118, "ay": 185, "marks": {}, "edge": false } } }, "pickups": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [185, 103], "cells": { "ammo_pack": { "x": 0, "y": 0, "w": 34, "h": 29, "ax": 17, "ay": 21, "marks": {}, "edge": false }, "repair_kit": { "x": 34, "y": 0, "w": 32, "h": 28, "ax": 16, "ay": 19, "marks": {}, "edge": false }, "flare": { "x": 66, "y": 0, "w": 38, "h": 32, "ax": 19, "ay": 25, "marks": {}, "edge": false }, "power_cell": { "x": 104, "y": 0, "w": 20, "h": 34, "ax": 10, "ay": 28, "marks": {}, "edge": false }, "mutagen_sample": { "x": 124, "y": 0, "w": 24, "h": 33, "ax": 12, "ay": 26, "marks": {}, "edge": false }, "power_module": { "x": 148, "y": 0, "w": 37, "h": 33, "ax": 18, "ay": 24, "marks": {}, "edge": false }, "mech_leg": { "x": 0, "y": 34, "w": 49, "h": 17, "ax": 22, "ay": 12, "marks": {}, "edge": false }, "mech_core": { "x": 49, "y": 34, "w": 34, "h": 25, "ax": 17, "ay": 16, "marks": {}, "edge": false }, "scrap_metal": { "x": 83, "y": 34, "w": 47, "h": 30, "ax": 25, "ay": 18, "marks": {}, "edge": false }, "fuel_cell": { "x": 130, "y": 34, "w": 26, "h": 33, "ax": 13, "ay": 26, "marks": {}, "edge": false }, "healing_serum": { "x": 156, "y": 34, "w": 20, "h": 33, "ax": 10, "ay": 27, "marks": {}, "edge": false }, "rock": { "x": 40, "y": 67, "w": 23, "h": 19, "ax": 12, "ay": 15, "marks": {}, "edge": false }, "toxic_sample": { "x": 63, "y": 67, "w": 16, "h": 30, "ax": 8, "ay": 26, "marks": {}, "edge": false }, "sewer_sample": { "x": 79, "y": 67, "w": 16, "h": 30, "ax": 8, "ay": 26, "marks": {}, "edge": false }, "purification_module": { "x": 95, "y": 67, "w": 25, "h": 36, "ax": 13, "ay": 29, "marks": {}, "edge": false }, "sleeping_potion": { "x": 120, "y": 67, "w": 22, "h": 31, "ax": 11, "ay": 27, "marks": {}, "edge": false }, "sleeping_potion_copy": { "x": 142, "y": 67, "w": 22, "h": 31, "ax": 11, "ay": 27, "marks": {}, "edge": false } } }, "plant": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [296, 184], "cells": { "p0": { "x": 0, "y": 0, "w": 86, "h": 89, "ax": 41, "ay": 79, "marks": {}, "edge": false }, "p1": { "x": 86, "y": 0, "w": 68, "h": 98, "ax": 34, "ay": 81, "marks": {}, "edge": false }, "p2": { "x": 154, "y": 0, "w": 64, "h": 105, "ax": 32, "ay": 89, "marks": {}, "edge": false }, "p3": { "x": 218, "y": 0, "w": 78, "h": 111, "ax": 40, "ay": 97, "marks": {}, "edge": false }, "d0": { "x": 0, "y": 111, "w": 75, "h": 54, "ax": 32, "ay": 39, "marks": {}, "edge": false }, "d1": { "x": 75, "y": 111, "w": 86, "h": 73, "ax": 34, "ay": 57, "marks": {}, "edge": false } } }, "reef": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [1275, 974], "cells": { "s18": { "x": 0, "y": 0, "w": 220, "h": 198, "ax": 172, "ay": 100, "marks": { "lip": [172, 38.8], "toe": [45, 163.5] }, "edge": false }, "w18": { "x": 220, "y": 0, "w": 249, "h": 142, "ax": 194, "ay": 118, "marks": { "lip": [194, 56.8], "toe": [67, 54.5] }, "edge": false }, "e18": { "x": 469, "y": 0, "w": 249, "h": 183, "ax": 55, "ay": 96, "marks": { "lip": [55, 34.8], "toe": [182, 159.5] }, "edge": false }, "n18": { "x": 718, "y": 0, "w": 220, "h": 149, "ax": 48, "ay": 119, "marks": { "lip": [48, 57.8], "toe": [175, 55.5] }, "edge": false }, "s34": { "x": 938, "y": 0, "w": 296, "h": 278, "ax": 245, "ay": 147, "marks": { "lip": [245, 31.4], "toe": [69.2, 234.9] }, "edge": false }, "w34": { "x": 0, "y": 278, "w": 317, "h": 203, "ax": 260, "ay": 182, "marks": { "lip": [260, 66.4], "toe": [84.2, 94.1] }, "edge": false }, "e34": { "x": 317, "y": 278, "w": 317, "h": 268, "ax": 57, "ay": 144, "marks": { "lip": [57, 28.4], "toe": [232.8, 231.9] }, "edge": false }, "n34": { "x": 634, "y": 278, "w": 296, "h": 197, "ax": 51, "ay": 166, "marks": { "lip": [51, 50.4], "toe": [226.8, 78.1] }, "edge": false }, "s50": { "x": 930, "y": 278, "w": 345, "h": 350, "ax": 294, "ay": 195, "marks": { "lip": [294, 25], "toe": [69.3, 307.3] }, "edge": false }, "w50": { "x": 0, "y": 628, "w": 362, "h": 239, "ax": 309, "ay": 210, "marks": { "lip": [309, 40], "toe": [84.3, 97.7] }, "edge": false }, "e50": { "x": 362, "y": 628, "w": 362, "h": 346, "ax": 53, "ay": 198, "marks": { "lip": [53, 28], "toe": [277.7, 310.3] }, "edge": false }, "n50": { "x": 724, "y": 628, "w": 345, "h": 257, "ax": 51, "ay": 226, "marks": { "lip": [51, 56], "toe": [275.7, 113.7] }, "edge": false } } }, "sewer": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [723, 1083], "cells": { "drain_valve.shut": { "x": 0, "y": 0, "w": 80, "h": 84, "ax": 36, "ay": 68, "marks": {}, "edge": false }, "drain_valve.open": { "x": 80, "y": 0, "w": 80, "h": 84, "ax": 36, "ay": 68, "marks": {}, "edge": false }, "drain_valve_turned.shut": { "x": 160, "y": 0, "w": 80, "h": 83, "ax": 44, "ay": 68, "marks": {}, "edge": false }, "drain_valve_turned.open": { "x": 240, "y": 0, "w": 80, "h": 83, "ax": 44, "ay": 68, "marks": {}, "edge": false }, "sluice_gate.2x1.open": { "x": 320, "y": 0, "w": 140, "h": 191, "ax": 70, "ay": 155, "marks": {}, "edge": false }, "sluice_gate.2x1.shut": { "x": 460, "y": 0, "w": 140, "h": 162, "ax": 70, "ay": 126, "marks": {}, "edge": false }, "sluice_gate.1x2.open": { "x": 0, "y": 191, "w": 140, "h": 191, "ax": 70, "ay": 155, "marks": {}, "edge": false }, "sluice_gate.1x2.shut": { "x": 140, "y": 191, "w": 140, "h": 162, "ax": 70, "ay": 126, "marks": {}, "edge": false }, "sluice_switch.up": { "x": 280, "y": 191, "w": 47, "h": 150, "ax": 3, "ay": 155, "marks": {}, "edge": false }, "sluice_switch.thrown": { "x": 327, "y": 191, "w": 47, "h": 150, "ax": 3, "ay": 155, "marks": {}, "edge": false }, "sluice_switch_turned.up": { "x": 374, "y": 191, "w": 48, "h": 144, "ax": 45, "ay": 155, "marks": {}, "edge": false }, "sluice_switch_turned.thrown": { "x": 422, "y": 191, "w": 48, "h": 144, "ax": 45, "ay": 155, "marks": {}, "edge": false }, "floor_drain": { "x": 470, "y": 191, "w": 114, "h": 63, "ax": 57, "ay": 33, "marks": {}, "edge": false }, "subway_door.2x1.locked": { "x": 584, "y": 191, "w": 139, "h": 149, "ax": 47, "ay": 125, "marks": {}, "edge": false }, "subway_door.2x1.open": { "x": 0, "y": 382, "w": 139, "h": 149, "ax": 47, "ay": 125, "marks": {}, "edge": false }, "subway_door.1x2.locked": { "x": 139, "y": 382, "w": 139, "h": 149, "ax": 92, "ay": 125, "marks": {}, "edge": false }, "subway_door.1x2.open": { "x": 278, "y": 382, "w": 139, "h": 149, "ax": 92, "ay": 125, "marks": {}, "edge": false }, "shortcut_door.2x1.far": { "x": 417, "y": 382, "w": 139, "h": 145, "ax": 47, "ay": 121, "marks": {}, "edge": false }, "shortcut_door.2x1.near": { "x": 556, "y": 382, "w": 139, "h": 145, "ax": 47, "ay": 121, "marks": {}, "edge": false }, "shortcut_door.2x1.open": { "x": 0, "y": 531, "w": 171, "h": 161, "ax": 79, "ay": 121, "marks": {}, "edge": false }, "shortcut_door.1x2.far": { "x": 171, "y": 531, "w": 139, "h": 145, "ax": 92, "ay": 121, "marks": {}, "edge": false }, "shortcut_door.1x2.near": { "x": 310, "y": 531, "w": 139, "h": 145, "ax": 92, "ay": 121, "marks": {}, "edge": false }, "shortcut_door.1x2.open": { "x": 449, "y": 531, "w": 182, "h": 161, "ax": 92, "ay": 121, "marks": {}, "edge": false }, "rubble_heap.2x1.whole": { "x": 0, "y": 692, "w": 111, "h": 94, "ax": 53, "ay": 57, "marks": {}, "edge": false }, "rubble_heap.2x1.cleared": { "x": 111, "y": 692, "w": 146, "h": 90, "ax": 76, "ay": 58, "marks": {}, "edge": false }, "rubble_heap.1x2.whole": { "x": 257, "y": 692, "w": 137, "h": 82, "ax": 66, "ay": 54, "marks": {}, "edge": false }, "rubble_heap.1x2.cleared": { "x": 394, "y": 692, "w": 146, "h": 92, "ax": 80, "ay": 56, "marks": {}, "edge": false }, "secret_door.2x1.hidden": { "x": 540, "y": 692, "w": 139, "h": 145, "ax": 47, "ay": 121, "marks": {}, "edge": false }, "secret_door.2x1.open": { "x": 0, "y": 837, "w": 139, "h": 145, "ax": 47, "ay": 121, "marks": {}, "edge": false }, "secret_door.1x2.hidden": { "x": 139, "y": 837, "w": 139, "h": 145, "ax": 92, "ay": 121, "marks": {}, "edge": false }, "secret_door.1x2.open": { "x": 278, "y": 837, "w": 139, "h": 145, "ax": 92, "ay": 121, "marks": {}, "edge": false }, "loose_slab.2x1": { "x": 417, "y": 837, "w": 162, "h": 102, "ax": 80, "ay": 60, "marks": {}, "edge": false }, "loose_slab.1x2": { "x": 0, "y": 982, "w": 163, "h": 101, "ax": 80, "ay": 60, "marks": {}, "edge": false } } }, "sewerfinds": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [130, 95], "cells": { "subway_key": { "x": 0, "y": 0, "w": 18, "h": 33, "ax": 3, "ay": 29, "marks": {}, "edge": false }, "module_canister": { "x": 18, "y": 0, "w": 28, "h": 35, "ax": 11, "ay": 28, "marks": {}, "edge": false }, "module_membranes": { "x": 46, "y": 0, "w": 23, "h": 28, "ax": 9, "ay": 22, "marks": {}, "edge": false }, "module_pump": { "x": 69, "y": 0, "w": 21, "h": 26, "ax": 8, "ay": 20, "marks": {}, "edge": false }, "battery_pack": { "x": 90, "y": 0, "w": 34, "h": 32, "ax": 15, "ay": 23, "marks": {}, "edge": false }, "energy_card.unknown": { "x": 0, "y": 35, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.fire": { "x": 26, "y": 35, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.electric": { "x": 52, "y": 35, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.ice": { "x": 78, "y": 35, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.flux": { "x": 104, "y": 35, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.core": { "x": 0, "y": 65, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.toxic": { "x": 26, "y": 65, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false }, "energy_card.blossom": { "x": 52, "y": 65, "w": 26, "h": 30, "ax": 10, "ay": 26, "marks": {}, "edge": false } } }, "tank": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [594, 398], "cells": { "reserve": { "x": 0, "y": 0, "w": 382, "h": 398, "ax": 191, "ay": 298, "marks": { "top": [191, 128] }, "edge": false }, "lab": { "x": 382, "y": 0, "w": 212, "h": 182, "ax": 104, "ay": 129, "marks": { "top": [104, 49] }, "edge": false } } }, "tech": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [958, 740], "cells": { "teleporter.s0": { "x": 0, "y": 0, "w": 90, "h": 126, "ax": 45, "ay": 102, "marks": {}, "edge": false }, "teleporter.s1": { "x": 90, "y": 0, "w": 90, "h": 126, "ax": 45, "ay": 102, "marks": {}, "edge": false }, "charger.on": { "x": 180, "y": 0, "w": 90, "h": 116, "ax": 45, "ay": 93, "marks": {}, "edge": false }, "charger.off": { "x": 270, "y": 0, "w": 90, "h": 116, "ax": 45, "ay": 93, "marks": {}, "edge": false }, "relay.on": { "x": 360, "y": 0, "w": 89, "h": 133, "ax": 46, "ay": 111, "marks": {}, "edge": false }, "relay.off": { "x": 449, "y": 0, "w": 95, "h": 133, "ax": 52, "ay": 111, "marks": {}, "edge": false }, "mech_bay": { "x": 544, "y": 0, "w": 236, "h": 258, "ax": 118, "ay": 198, "marks": {}, "edge": false }, "locker.1x1.s0": { "x": 780, "y": 0, "w": 88, "h": 123, "ax": 44, "ay": 101, "marks": {}, "edge": false }, "locker.1x1.s1": { "x": 868, "y": 0, "w": 90, "h": 125, "ax": 45, "ay": 102, "marks": {}, "edge": false }, "locker.4x1": { "x": 0, "y": 258, "w": 274, "h": 216, "ax": 137, "ay": 147, "marks": {}, "edge": false }, "cabinet.1x1": { "x": 274, "y": 258, "w": 96, "h": 102, "ax": 48, "ay": 77, "marks": {}, "edge": false }, "cabinet.1x2": { "x": 370, "y": 258, "w": 170, "h": 170, "ax": 85, "ay": 127, "marks": {}, "edge": false }, "display_case.s0": { "x": 540, "y": 258, "w": 96, "h": 129, "ax": 48, "ay": 104, "marks": {}, "edge": false }, "display_case.s1": { "x": 636, "y": 258, "w": 96, "h": 129, "ax": 48, "ay": 104, "marks": {}, "edge": false }, "display_case.s2": { "x": 732, "y": 258, "w": 96, "h": 129, "ax": 48, "ay": 104, "marks": {}, "edge": false }, "telescope": { "x": 828, "y": 258, "w": 84, "h": 111, "ax": 38, "ay": 91, "marks": {}, "edge": false }, "junction.2x2.off": { "x": 0, "y": 474, "w": 210, "h": 266, "ax": 93, "ay": 208, "marks": { "lamp": [139.2, 123.6], "slot": [85.4, 169.8] }, "edge": false }, "junction.2x2.on": { "x": 210, "y": 474, "w": 210, "h": 266, "ax": 93, "ay": 208, "marks": { "lamp": [139.2, 123.6], "slot": [85.4, 169.8] }, "edge": false } } }, "truck": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [962, 588], "cells": { "truck": { "x": 0, "y": 0, "w": 962, "h": 588, "ax": 481, "ay": 347, "marks": {}, "edge": false } } }, "whiteboard": { "px": 84.8528137423857, "uh": 73.48469228349533, "sheet": [206, 132], "cells": { "whiteboard_stand": { "x": 0, "y": 0, "w": 206, "h": 132, "ax": 103, "ay": 102, "marks": { "top": [103, 14] }, "edge": false } } } };
@@ -53996,9 +54236,9 @@ function partyFlyClick(ev) {
     }
     const eo = t.closest(".sf-evc-opt");
     if (eo) {
-        const el = eo.getAttribute("data-evo");
+        const el = eo.getAttribute("data-evo"), gift = eo.getAttribute("data-gift") === "1" && typeof circuitTutorialGiftEvolve === "function";
         _sfDD = null;
-        if (typeof energyEvolve === "function" && energyEvolve(f, el) && _sfEls && _sfEls.pic && _sfEls.pic.classList) {
+        if ((gift ? circuitTutorialGiftEvolve(f, el) : typeof energyEvolve === "function" && energyEvolve(f, el)) && _sfEls && _sfEls.pic && _sfEls.pic.classList) {
             const pic = _sfEls.pic;
             if (pic.style && typeof pic.style.setProperty === "function")
                 pic.style.setProperty("--pc", energyColor(el));
@@ -54122,6 +54362,27 @@ function partyFlyTapUnit(f) {
         mixToolRender(true);
     partyFlyRender(true);
     return true;
+}
+function partyFlyEvolve(f) {
+    if (!f || f.dead || f.evolved || typeof selectedUnits === "undefined")
+        return false;
+    if (typeof partySquadHas === "function" ? !partySquadHas(f) : !(typeof partyIsMember === "function" && partyIsMember(f)))
+        return false;
+    selectedUnits.clear();
+    selectedUnits.add(f);
+    _sfLast = f;
+    _sfAway = false;
+    _sfMoveTo = null;
+    if (typeof _sbPeek !== "undefined")
+        _sbPeek = null;
+    if (typeof partyBarRender === "function")
+        partyBarRender(true);
+    partyFlyRender(true);
+    if (!_sfEls || _sfEls.subject !== f || !_sfEvolveOpts(f, typeof energyHeldElements === "function" ? energyHeldElements() : []).length)
+        return false;
+    _sfDD = "evo";
+    partyFlyRender(true);
+    return _sfDD === "evo";
 }
 function partyFlyMoveTap(tile) {
     const f = _sfMoveTo;
@@ -54351,7 +54612,12 @@ function _sfEnergyDraw(E, f) {
             pill(false, "energy", hy + " OF ANOTHER ELEMENT · NO POWER");
     }
 }
-function _sfEvolveOpts(f, held) { return f.evolved ? [] : held.map(el => ({ el, d: typeof evolutionForElement === "function" ? evolutionForElement(f, el) : null })).filter(o => o.d && !energyEvolveWhyNot(f, o.el)); }
+function _sfEvolveOpts(f, held) {
+    if (f.evolved)
+        return [];
+    const gift = typeof circuitTutorialGift === "function" ? circuitTutorialGift(f) : [];
+    return gift.concat(held.filter(el => gift.indexOf(el) < 0)).map(el => ({ el, gift: gift.indexOf(el) >= 0, d: typeof evolutionForElement === "function" ? evolutionForElement(f, el) : null })).filter(o => o.d && !energyEvolveWhyNot(f, o.gift ? null : o.el));
+}
 function _sfEvoImgs(f, held) { return _sfEvolveOpts(f, held).map(o => typeof _evoImg === "function" && _evoImg(o.d) ? 1 : 0).join(""); }
 function _sfPicEvolve(E, state) {
     const pic = E.pic;
@@ -54409,7 +54675,9 @@ function _sfEvolveDraw(E, f, held, mk, box, under, tw) {
                 _ccThumb(cv, { evolved: o.d.id, element: o.el, role: f.role });
             b.appendChild(cv);
             b.appendChild(mk("span", "sf-evc-nm", o.d.name));
-            b.appendChild(mk("span", "sf-evc-el", gl(o.el, "sf-evc-gl") + "1 " + energyLabel(o.el) + " CARD<small>YOU HOLD " + energyCount(o.el) + "</small>"));
+            if (o.gift)
+                b.setAttribute("data-gift", "1");
+            b.appendChild(mk("span", "sf-evc-el", gl(o.el, "sf-evc-gl") + "1 " + energyLabel(o.el) + " CARD<small>" + (o.gift ? "THE CRYSTAL'S CARD" : "YOU HOLD " + energyCount(o.el)) + "</small>"));
             row.appendChild(b);
         }
         tray.appendChild(row);
