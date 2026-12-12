@@ -730,7 +730,7 @@ Nothing market-related is open: the eight questions above were all answered. (Wh
 3. **When:** open to you before you beat GRAFT, only after, or both in different ways?
 4. **Its look** and what is in it (tanks, grafted parts, beaten followers' pieces GRAFT collects?).
 
-### 2-casino. The Underground's casino and its slot machine owner (the owner, 2026-12-12; `FACILITY-CIRCUIT.md` §0, The Underground): decided, not designed
+### 2-casino. The Underground's casino and its slot machine owner (the owner, 2026-12-12; `FACILITY-CIRCUIT.md` §0, The Underground): decided, not designed **The character interview, 2026-12-12, answered most of it** (his name JACKPOT, hot-tempered, fast and loud, bolted behind the counter, gives jobs of four kinds for a mix of pay, met by wandering in; `FACILITY-CIRCUIT.md` §0). Still open below: the room, the lines, the jobs in detail, more moods, games later.
 1. **Who he is:** his name; owner, manager or ringleader; how he stands with Side Quest (who runs the fight club for his cut of the bets) and with the High Rollers Club's gang boss upstairs. **Answered 2026-12-12: he and Side Quest are business partners**, splitting the take (fights in the ring, games in the casino).
 2. **Where:** which room of The Underground's sewer map, off to the side.
 3. **What is played:** the roulette table and the slot machines (the owner's "maybe"): games you play, or the room's look? What is bet: chips (the Underground's word for the cards bet), money, something else? What can be won? **Answered 2026-12-12: scenery for now**, games maybe later. Still open: what the casino is for in play meanwhile (talk, a quest, a shop?).
