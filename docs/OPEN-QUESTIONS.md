@@ -1211,6 +1211,11 @@ The line is called Water and the water Brawler HYDRA STONE (the owner, 2026-11-2
 - ~~The Circuit's prize: first defeat only, or every win?~~ **First win only** (the owner, 2026-12-11).
 - ~~Should the robots' squads wear them?~~ **Not yet** (the owner, 2026-12-11): when the robots get equip cards at all (`FACILITY-CIRCUIT.md` §4).
 
+## §2-robotcards · The robots' cards (built 2026-12-12, `FACILITY-CIRCUIT.md` §4)
+- The two robots' decks and how each style chooses are the agent's: the owner's to change (`js/circuitcards.js` `CIRCUIT_DECKS`, `CIRCUIT_PLAY`).
+- "Just no class users now": read as a robot having no class of its own (no Challengers' options, §2.11). To confirm.
+- Whether a robot's played cards should show bigger than a log line and the card over its form (yours show in the fan).
+
 ## §2-set3 · The Dec 9–10 card set (vetted 2026-12-11; `CARD-SET-3-VETTING.md` §5)
 - ~~The amounts left as "more"; SURF's damage; SEISMIC SHARD's reach and turns; TRIGGERSEED's shield and blast; ROUGH SKIN's share; DESTINY BOND's Instinct cost.~~ **Answered** (the owner, 2026-12-11; `CARD-SET-3-VETTING.md` §8).
 - ~~BACKLASH: "this round or the last"?~~ **Kept** (the owner, 2026-12-11).
@@ -1222,4 +1227,4 @@ The line is called Water and the water Brawler HYDRA STONE (the owner, 2026-11-2
 - ~~The names.~~ **Approved 2026-12-11** (the owner: "I like them all"); PURSUIT keeps its name.
 - The card element (look) of RAW POWER, HONED EDGE and SPIKED PLATING (homed in rock or metal on the page, which the game does not have).
 - **The agent's readings in build `2026-11-17jx`** (`CARD-SET-3-VETTING.md` §9): AMPED's three basics counting the attack it is on; OVERCLOCK as 1 hex farther to walk; BLAST SHIELD's spread hit a Secondary or an earthquake blow; SPIKED PLATING's "close" as beside, 25% of the hit as landed. Each the owner's to change.
-- **The rest of the set, before it can be built:** FINAL DRAIN takes "all its energy", but the game's enemies (a robot's forms) hold no energy: what does it take? TRANSPOSE picks two of your followers: how do you pick them (two taps, or a drag from one to the other)? WARP STEP is a class card of the page's "Trickster", not one of the game's classes: whose class card is it? SEED MINE is a Technician's class card: does the class-card rule take it on as it does the first deck's?
+- ~~**The rest of the set, before it can be built:** FINAL DRAIN's energy; TRANSPOSE's pick; WARP STEP's class; SEED MINE's class rule.~~ **Answered 2026-12-12** (`CARD-SET-3-VETTING.md` §10): FINAL DRAIN drains a robot's side's energy once the robots have their card battles (the owner's direction); TRANSPOSE dropped on one, a tap on the other; WARP STEP and SEED MINE Technicians' class cards.

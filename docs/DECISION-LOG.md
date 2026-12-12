@@ -4751,3 +4751,12 @@ When built, it supersedes evolution at level 10 with the element a follower was 
 - The agent's, provisional: `?hexfloor=off`, the old floor, a way back for testing; the room tag naming the floor's areas (the Warehouse's as the Card Shop); the Mutator's coat put on by walking into the Experiment Lab's bay (Teleport Room 1, the trail's start, is gone); the class rows' rooms and two class lines naming the Armory and the Experiment Lab; the old charging station left only on the old floor; the tests' own default game (`?tutorial=skip`: the floor, three followers, the opening passed).
 - Affected: `HEXAGON-SWITCH-PLAN.md`, `FACILITY.md`, `TUTORIAL.md`, `VIEW-3D.md`, `OPEN-QUESTIONS.md`, `CHANGELOG.md`, `../AGENTS.md`; `js/config.js`, `js/facilitymap.js`, `js/facilityplay.js`, `js/facilitysave.js`, `js/facilitygrow.js`, `js/facilitynet.js`, `js/sidequest.js`, `js/classes.js`, `js/playergear.js`, `tools/hexfloor.js`; the tests named in `CHANGELOG.md`.
 - Status: Implemented; verified by the named tests and the full run (`CHANGELOG.md`); not seen on an iPad, not played by hand.
+## DECISION: The robots play cards (2026-12-12, branch `claude/zen-cerf-3m8mq5`, build `2026-11-17kb`)
+- Context: asked what FINAL DRAIN should take while a robot's forms hold no energy, the owner: "I'm tired of hearing the robot doesn't do something. Create Robot cards battles with all instincts and class cards just no class users now."
+- Decision: stage RI of `FACILITY-CIRCUIT.md` §4 built in part: a robot's deck, hand, energy, Instinct, tactic cards, class cards (by the class-card rule) and TEAM cards, by its style (§2.8).
+- The agent's reading: "no class users" means a robot has no class of its own, so the Challengers' own options (§2.11) are not given; its forms' class cards are.
+- The agent's, provisional: the two decks; how each style chooses; the Instinct picks' order; HOLD THE LINE played whenever it is paid for.
+- Next: its forms' Secondaries and Ultimates (R4), paid with its energy; FINAL DRAIN can then drain a robot side's energy (recorded, not built).
+- Affected: `js/circuitcards.js` (new), `js/cardbattle.js`, `game.html`; `tests/cardbattle.js`; `FACILITY-CIRCUIT.md` §4, `CARD-SET-3-VETTING.md` §10, `OPEN-QUESTIONS.md`.
+- Status: Implemented and verified (named tests); not played by hand.
+

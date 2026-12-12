@@ -2668,7 +2668,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             const d0 = __hitM(f, a, []); o.alone = __near(__hitM(f, a, ['handoff']), d0); __nextTo(g, a); const b = _cbBasicOf(g); o.g = b.amount > 0 && b.hit.which === 'main';
             const T0 = _cb.turn; for (const k of _CB_HARM) a[k] = 0; a.health = a.maxHealth = 1e6; const L = [CARD_CHANCE.handoff], T = { who: 'act', f, kind: 'basic', mods: L }; _cb.turn = T; f._cbModsOn = L;
             const calls = [], AD = applyDamage; applyDamage = function (t, amt, src, ...rest) { if (src === g) calls.push([t === a, +amt.toFixed(6), rest[3] && rest[3].which].join(':')); return AD.call(this, t, amt, src, ...rest); };
-            const h0 = a.health; try { applyDamage(a, 100, f, null, false, false, DMG_HIT_MAIN); var d1 = h0 - a.health; applyDamage(a, 100, f, null, false, false, DMG_HIT_MAIN); var d2 = h0 - a.health - d1; } finally { applyDamage = AD; } f._cbModsOn = null; _cb.turn = T0;
+            const h0 = a.health; try { applyDamage(a, 100, f, null, false, false, DMG_HIT_MAIN); var d1 = h0 - a.health; for (const k of _CB_HARM) a[k] = 0; const h1 = a.health; applyDamage(a, 100, f, null, false, false, DMG_HIT_MAIN); var d2 = h1 - a.health; } finally { applyDamage = AD; } f._cbModsOn = null; _cb.turn = T0;
             o.with = d1 > d0 + 1e-6; o.calls = calls.join('|'); o.want = 'true:' + +b.amount.toFixed(6) + ':main'; o.once = __near(d2, d0); o.turn = _cb.acted.has(g); return o; })()`);
         same(r.alone, 1, 'no ally beside the enemy: a plain hit'); same(r.g, true, 'the ally\'s basic hit, as it last struck'); same(r.with, true, 'an ally beside it: its basic hit added'); same(r.calls, r.want, 'the ally struck once, its basic hit'); same(r.once, 1, 'once for the attack: its next blow plain'); same(r.turn, false, 'the ally\'s turn is its own');
     });
@@ -2795,6 +2795,79 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(r.lash, 'true:true:basic', 'INFERNO LASH held on the Brawler, its basic order given'); same(r.quake, 'true:', 'QUAKE: done at once, nothing to take back');
         same(r.int, 'true:intercept:true:0:0:1', 'INTERCEPT taken back: the mark off, the energy paid to your hand (§9.13)'); same(r.brace, 'true:true:true:false:false', 'BRACE taken back: no block, its action point its own');
         same(r.burned, true, 'the play-out: the lashed enemy BURNED');
+    });
+
+    group('THE ROBOTS\' CARDS (js/circuitcards.js; docs/FACILITY-CIRCUIT.md §4, stage RI; the owner, 2026-12-12: "Create Robot cards battles with all instincts and class cards just no class users now")');
+    run(`globalThis.__rob = (id, forms) => { const r = __deck(3); CARD_BATTLE.speedRound = true; const f = followers[0], a = r.a; a.health = 0; a.dead = true; const def = CIRCUIT.robots.find(d => d.id === id); const L = [];
+            (forms || def.forms).forEach((fm, i) => { const R = circuitRival(fm, def.level, [f.x, f.y]); R.health = R.maxHealth = 1e6; R.circuitRobot = id; R.canAct = false; _cb.foes.push(R); __put(R, __hexWhere(c => _cbHexDist(followers[i] || f, __at(c)) === 1)); L.push(R); });
+            for (const u of followers) { u.health = u.maxHealth = 1e6; } circuitCardsBegin(); return { f, R: L[0], S: L[1], L, rob: _cb.rob }; };
+        globalThis.__robPlan = (hand, energy, on) => { const B = _cb.rob; B.tc.pool = []; B.en.pool = []; _cbFoePlan(); B.tc.pool = (hand || []).slice(); B.en.pool = (energy || []).slice(); for (const [u, els] of (on || [])) B.en.on.set(u, els.slice()); B.tc.hand = []; B.en.hand = [];
+            const k = B.tc.pool.length, n = B.en.pool.length; B.tc.draw = k - 1; B.en.draw = n - 1; circuitCardsPlan(); B.tc.draw = 0; B.en.draw = 0; return B; };
+        globalThis.__robHit = (R, t, mods) => { R._cbModsOn = mods ? mods.map(id => CARD_CHANCE[id]) : null; for (const k of _CB_HARM) t[k] = 0; t.health = t.maxHealth = 1e6; const T0 = _cb.turn; _cb.turn = { who: 'foe', a: R, t0: _cbF(), hit: 0, queue: [] };
+            const h0 = t.health; applyDamage(t, 100, R, null, false, false, DMG_HIT_MAIN); const d = h0 - t.health; R._cbModsOn = null; _cb.turn = T0; return d; };`);
+    check('ITS DECK: a robot with a deck (the Fire Carrier, the Ice Carrier) has its own in a card battle with THE DECK on: 10 energy cards of its element and 10 tactic cards (class cards among them), shuffled; a robot\'s form without a robot, or with THE DECK off, has none (it fights as before)', () => {
+        const r = J(`(function(){ const o = {}; { __deck(3); circuitCardsBegin(); o.none = cardBattleDeckState().on + ':' + !!_cb.rob; }
+            { const { rob } = __rob('carrier_fire'); const S = circuitCardsState(); o.fire = [S.style, S.energy.pool, S.tactic.pool, rob.en.pool.every(e => e === 'fire'), rob.tc.pool.filter(id => id === 'heavy_blow').length].join(); }
+            { const { rob } = __rob('carrier_ice'); o.ice = [rob.style, rob.en.pool.length, rob.tc.pool.length, rob.en.pool.every(e => e === 'ice'), rob.tc.pool.indexOf('hold_the_line') >= 0, rob.tc.pool.indexOf('elem_surge') >= 0].join(); }
+            { __deck(3); CARD_BATTLE.deck = false; const def = CIRCUIT.robots[0]; const R = circuitRival(def.forms[0], 4, [player.x + 2, player.y]); R.circuitRobot = def.id; _cb.foes.push(R); circuitCardsBegin(); o.off = !!_cb.rob; R.dead = true; }
+            o.decks = Object.keys(CIRCUIT_DECKS).join() + ':' + CIRCUIT.robots.every(d => !!CIRCUIT_DECKS[d.id]); return o; })()`);
+        same(r.none, 'true:false', 'a form of no robot: no robot cards'); same(r.fire, 'fire,10,10,true,2', 'the Fire Carrier: 10 fire, 10 tactic cards, HEAVY BLOW ×2');
+        same(r.ice, 'ice,10,10,true,true,true', 'the Ice Carrier: 10 ice, 10 tactic cards, HOLD THE LINE and ELEMENTAL SURGE among them'); same(r.off, false, 'THE DECK off: none'); same(r.decks, 'carrier_fire,carrier_ice:true', 'every robot has its deck');
+    });
+    check('ITS ROUND: as each round begins it draws one energy and one tactic card, as you do; the round over, its tactic cards are discarded, the energy left in its hand goes to its form holding the least, and energy of another element than the form\'s lapses', () => {
+        const r = J(`(function(){ const o = {}; const { f, R, rob } = __rob('carrier_fire'); __spRound(); o.draw = rob.en.pool.length + ':' + rob.tc.pool.length + ':' + (rob.tc.hand.length + rob.tc.used.length) + ':' + (rob.en.hand.length + rob.en.used.length + circuitEnergyOf(R).length);
+            rob.tc.hand = ['heavy_blow']; rob.en.hand = ['fire', 'ice']; rob.en.on.set(R, ['ice']); circuitCardsRoundEnd(); o.end = [rob.tc.hand.length, rob.tc.used.indexOf('heavy_blow') >= 0, rob.en.hand.length, circuitEnergyOf(R).join()].join(); return o; })()`);
+        same(r.draw, '9:9:1:1', 'one of each drawn (in its hand, or played and paid already)'); same(r.end, '0,true,0,fire', 'discarded; the hand\'s energy on its form; the ice (not its element) lapsed');
+    });
+    check('ITS PLAYS (VANGUARD, the Fire Carrier): a form that can strike its prey gets every MODIFY card it can pay for on that hit, the strongest first, a class card free on its class (HEAVY BLOW on QUILLSTONE, a Brawler), each from its energy, then its hand; one it cannot pay for stays in the hand; it never blocks; at its slot its cards go on the hit it makes and are said (its log line, the card over it)', () => {
+        const r = J(`(function(){ const o = {}; const { f, R, rob } = __rob('carrier_fire'); __nextTo(R, f);
+            __robPlan(['heavy_blow', 'inferno_lash', 'charge'], ['fire'], [[R, ['fire']]]); const P = rob.plays.get(R); o.mods = P.mods.map(m => m.id).join(); o.left = rob.tc.hand.join(); o.paid = circuitEnergyOf(R).length + ':' + rob.en.hand.length; o.noBlock = _cb.foePlan.get(R).u;
+            const w = circuitCardsSlot(R, f, false); o.slot = (w || '') + ':' + (R._cbModsOn || []).map(C => C.name).join(); o.log = _cb.log.some(L => /FIRE CARRIER · HEAVY BLOW · QUILLSTONE · ON ITS HIT/.test(L.text)); return o; })()`);
+        same(r.mods, 'heavy_blow,inferno_lash', 'HEAVY BLOW (×1.5 first; free on its Brawler) and INFERNO LASH (2: its fire and the hand\'s); CHARGE not: it has not moved'); same(r.left, 'charge', 'CHARGE left in the hand');
+        same(r.paid, '0:0', 'paid from its energy, then the hand'); same(r.noBlock, 1, 'VANGUARD never blocks'); same(r.slot, ':HEAVY BLOW,INFERNO LASH', 'on its hit at its slot'); same(r.log, true, 'said in the log');
+    });
+    check('ITS CARDS ON THE BLOW: a MODIFY card on a robot form\'s hit acts on one of yours as yours do on its forms (HEAVY BLOW ×1.5, RAW POWER ×1.5 and no status, INFERNO LASH BURNING); a robot form\'s BACKLASH reads a blow of yours on it; HOLD THE LINE on its forms stops a blow of yours', () => {
+        const r = J(`(function(){ const o = {}; const { f, R, rob } = __rob('carrier_fire'); __nextTo(R, f);
+            const plain = __robHit(R, f, null), raw = __robHit(R, f, ['raw_power']); R._cbModsOn = [CARD_CHANCE.heavy_blow]; const m = cardBattleMod(R, f, DMG_HIT_MAIN); R._cbModsOn = null; _cb.pushQ = []; __robHit(R, f, ['heavy_blow']); o.k = [m && m.mult, Math.round(raw / plain * 100), (_cb.pushQ || []).some(q => q.t === f)].join(); _cb.pushQ = [];
+            __robHit(R, f, ['inferno_lash']); o.burn = f.burning > 0; for (const k of _CB_HARM) f[k] = 0; __robHit(R, f, ['inferno_lash', 'raw_power']); o.rawBurn = f.burning > 0;
+            R._cbHitRound = 0; applyDamage(R, 10, f, null, false, false, DMG_HIT_MAIN); o.struck = R._cbHitRound === _cb.round;
+            R._cbTeamShield = true; const h0 = R.health; applyDamage(R, 1000, f, null, false, false, DMG_HIT_MAIN); o.shield = (h0 - R.health) + ':' + R._cbTeamShield; return o; })()`);
+        same(r.k, '1.5,150,true', 'HEAVY BLOW ×1.5 on one of yours (all physical, so its armour has its say) and it is pushed; RAW POWER ×1.5'); same(r.burn, true, 'INFERNO LASH: BURNING'); same(r.rawBurn, false, 'with RAW POWER: no status');
+        same(r.struck, true, 'its form was hit (BACKLASH)'); same(r.shield, '0:false', 'HOLD THE LINE stopped your blow, spent');
+    });
+    check('ACTION CARDS: ON A ROLL (VANGUARD) on a form that cannot strike this round is its turn, said at its slot; each of yours it then knocks out adds 25% to its attacks; MARK (HUNTER) on its prey in reach while another of its forms can strike it: SHREDDED, its turn', () => {
+        const r = J(`(function(){ const o = {}; { const { f, R, rob } = __rob('carrier_fire'); __put(R, __hexWhere(c => _cbHexDist(f, __at(c)) >= 4)); followers.forEach(u => { if (u !== f) __put(u, __hexWhere(c => _cbHexDist(R, __at(c)) >= 4)); });
+            __robPlan(['on_a_roll'], [], [[R, ['fire']]]); o.act = rob.plays.get(R).act; o.word = circuitCardsSlot(R, f, false); o.roll = R._cbRoll;
+            f.health = 5; __nextTo(R, f); applyDamage(f, 100, R, null, false, false, DMG_HIT_MAIN); o.n = R._cbRollN; o.mult = cardBattleSet3Mult(R, followers[1]); }
+            { const { f, R, S, rob } = __rob('carrier_ice'); __nextTo(R, f); __nextTo(S, f); f.health = 10; followers.slice(1).forEach(u => { u.health = u.maxHealth; });
+            __robPlan(['mark'], [], [[R, ['ice', 'ice']], [S, ['ice', 'ice']]]); const who = [...rob.plays].find(([u, P]) => P.act === 'mark'); o.mark = !!who; const w = who ? circuitCardsSlot(who[0], f, false) : ''; o.markW = w + ':' + (f.defenseShredded > 0); }
+            return o; })()`);
+        same(r.act, 'on_a_roll', 'ON A ROLL planned: it cannot strike this round'); same(r.word, 'ON A ROLL', 'its turn, said'); same(r.roll, 0.25, 'its mark');
+        same(r.n, 1, 'a knockout of one of yours counted'); same(r.mult, 1.25, '+25% after it'); same(r.mark, true, 'MARK planned by one of the two'); same(r.markW, 'MARK:true', 'its prey SHREDDED, its turn');
+    });
+    check('HUNTER\'S PREY (the Ice Carrier): every form goes for a slowed one of yours, else the one with least health; a Mage form keeps 1 energy for its basic hit (A MAGE\'S PRIMARY ATTACK COSTS ENERGY) and pays it at its slot, or loses its turn (NO ENERGY); ELEMENTAL SURGE free on its Mage, its cost + 1 on its Brawler', () => {
+        const r = J(`(function(){ const o = {}; const { f, R, S, rob } = __rob('carrier_ice'); const g = followers[1], h = followers[2];
+            f.health = 9e5; g.health = 5e5; h.health = 8e5; __robPlan([], [], []); o.low = [_cb.foePlan.get(R).prey === g, _cb.foePlan.get(S).prey === g].join();
+            h.slowed = 100; h.slowFactor = 0.6; __robPlan([], [], []); o.slow = _cb.foePlan.get(R).prey === h; h.slowed = 0; h.slowFactor = 1;
+            o.cost = _ccCost(S, 'elem_surge') + ':' + (_ccCost(R, 'elem_surge') - tacticCost('elem_surge'));
+            __nextTo(S, f); _cb.foePlan.get(S).prey = f; rob.plays.set(S, { mods: [], act: null, paid: [] }); rob.en.on.set(S, ['ice']); o.pay = (circuitCardsSlot(S, f, false) || '') + ':' + circuitEnergyOf(S).length;
+            rob.plays.set(S, { mods: [], act: null, paid: [] }); o.none = circuitCardsSlot(S, f, false); return o; })()`);
+        same(r.low, 'true,true', 'both on the one with least health'); same(r.slow, true, 'a slowed one first'); same(r.cost, '0:1', 'ELEMENTAL SURGE free on RIMESTAR (a Mage), its cost + 1 on FROST MAW');
+        same(r.pay, ':0', 'its basic hit paid'); same(r.none, 'NO ENERGY', 'none left: its turn lost');
+    });
+    check('TEAM CARDS and INSTINCT: HOLD THE LINE played by the robot from its hand (3 energy): every form shielded till its next round, said; its own Instinct, earned as yours (a harmful status on one of yours ½, a block of its form that holds 1), a level every 3, taken at once by its style (VANGUARD: a tactic card first)', () => {
+        const r = J(`(function(){ const o = {}; { const { f, R, S, rob } = __rob('carrier_ice'); __robPlan(['hold_the_line'], ['ice', 'ice', 'ice'], []); o.team = [!!R._cbTeamShield, !!S._cbTeamShield, rob.en.hand.length, rob.tc.used.indexOf('hold_the_line') >= 0].join(); o.said = _cb.log.some(L => /ICE CARRIER · HOLD THE LINE · 2 FORMS SHIELDED/.test(L.text));
+            __robPlan([], [], []); o.next = !!R._cbTeamShield; }
+            { const { f, R, rob } = __rob('carrier_fire'); instinctStatus(f, 'burn'); o.status = rob.inst.ticks; R._cbBlock = true; instinctBlocked(R, f); o.block = rob.inst.ticks; circuitInstTick(2); o.lv = rob.inst.level + ':' + rob.inst.picks.join() + ':' + rob.tc.draw + ':' + rob.en.draw; o.yours = cardBattleInstinct().ticks; }
+            return o; })()`);
+        same(r.team, 'true,true,0,true', 'both forms shielded, 3 energy paid'); same(r.said, true, 'said'); same(r.next, false, 'gone at its next round');
+        same(r.status, 0.5, 'a status on one of yours: ½'); same(r.block, 1.5, 'its block held: 1'); same(r.lv, '1:tactic:1:0', 'level 1, a tactic card more a round'); same(r.yours, 0, 'none of it yours');
+    });
+    check('A ROUND PLAYED OUT: the Fire Carrier\'s QUILLSTONE next to one of yours, HEAVY BLOW in its hand: planned unseen, struck at its slot with the card on it (pushed, ×1.5), the card gone with the round', () => {
+        const r = J(`(function(){ const o = {}; const { f, R, rob } = __rob('carrier_fire'); __nextTo(R, f); R.canAct = true; rob.tc.pool = ['heavy_blow']; rob.en.pool = ['fire'];
+            __spRound(); o.planned = (rob.plays.get(R) || { mods: [] }).mods.map(m => m.id).join() + ':' + cardBattleSpeedOrder().length;
+            const h0 = f.health; cardBattlePlay(followers[1], 'basic', null, R, true); cardBattleEndTurn(); __spOut(); o.hit = f.health < h0; o.log = _cb.log.some(L => /HEAVY BLOW · QUILLSTONE · ON ITS HIT/.test(L.text)); o.gone = rob.tc.hand.length + ':' + rob.tc.used.indexOf('heavy_blow'); o.mods = !!R._cbModsOn; return o; })()`);
+        same(r.planned, 'heavy_blow:0', 'planned, nothing shown'); same(r.hit, true, 'it struck one of yours'); same(r.log, true, 'with HEAVY BLOW, said'); ok(r.gone.split(':')[0] === '0' && r.gone.split(':')[1] !== '-1', 'spent: ' + r.gone); same(r.mods, false, 'off it after its turn');
     });
 
     group('THE CUBE\'S OPTIONS (js/cubeoptions.js; docs/INSTINCT-BATTLES.md §5d, §9.10; the owner, 2026-12-04: "a little Quartet of cards", "Six, pick four", "Three for the battle", "Any time, once a round"; 2026-12-05: "let\'s build the next part of the player cards")');
