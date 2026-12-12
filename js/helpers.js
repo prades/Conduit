@@ -107,7 +107,7 @@ function unitsNear(x, r) {
 // singularity). They still take the damage and the slow; they just cannot be
 // dragged in and held.
 function vortexPullImmune(a) {
-    return !!a && !!a.isBoss;
+    return !!a && (!!a.isBoss || (typeof groundAnchored === "function" && groundAnchored(a)));   // (ANCHORED, DUSTJAW: it stands in the ground, js/groundmoves.js)
 }
 
 function isNeutralBystander(a) {

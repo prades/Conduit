@@ -120,6 +120,7 @@ function followerInfo(a) {
     const altLocked = ev && !altIds.length && typeof energyAltOpen === "function" && !energyAltOpen(a) && mvd && typeof evoMoveIds === "function" && evoMoveIds(mvd).length;   // ENERGY CARDS (js/energy.js): its second attack locked
     if (altLocked) out.attacks.push({ h: "SECOND ATTACK · " + evoMoveIds(mvd).map(id => MOVES[id].name).join(", ") + " · LOCKED", note: "It needs " + ENERGY.altNeeds + " energy card, of any element, in its ENERGY slots (the roster) to use it.", rows: [] });
     else if (ev && mvd && typeof evoMoveIds === "function" && evoMoveIds(mvd).length > 1 && typeof energyAlt2Open === "function" && !energyAlt2Open(a)) out.attacks.push({ h: "EXTRA ATTACK · " + evoMoveIds(mvd).slice(1).map(id => MOVES[id].name).join(", ") + " · LOCKED", note: "It needs " + ENERGY.alt2Needs + " energy cards, of any element, in its ENERGY slots (the roster) to use it.", rows: [] });   // (its form's extra attack: build 2026-11-13u)
+    else if (ev && !altIds.length && typeof groundMoveInfo === "function" && groundMoveInfo(a)) { for (const s of groundMoveInfo(a)) out.attacks.push(s); }   // (THE GROUND LINE's second attacks: cards of the card battles, js/groundmoves.js)
     else if (ev && !altIds.length) out.attacks.push({ h: "SIGNATURE", note: "The " + ev.name + " has no signature move yet.", rows: [] });   // (none now: every form has a second attack since build 2026-11-07ss)
     else if (!ev) {
         const f = typeof evolutionFor === "function" ? evolutionFor(a) : null;
@@ -129,9 +130,11 @@ function followerInfo(a) {
     }
     { const ab = typeof techAbilityInfo === "function" ? techAbilityInfo(a) : null; if (ab) out.attacks.push(ab); }   // a technician's ability: what it does, its numbers, when it is ready (js/techabilities.js)
     { const ab2 = typeof techAbility2Info === "function" ? techAbility2Info(a) : null; if (ab2) out.attacks.push(ab2); }   // the Thermite Burrower's second ability, FAULTLINE
-    { const wa = formAbilityInfo(a); if (wa) out.attacks.push(wa); }   // a form's own ability (THE WATER LINE's: SOAKS ATTACKERS, RAIN DANCER, SONAR PING)
+    { const wa = formAbilityInfo(a) || (typeof groundAbilityInfo === "function" ? groundAbilityInfo(a) : null); if (wa) out.attacks.push(wa); }   // (THE GROUND LINE's: ANCHORED, js/groundmoves.js)   // a form's own ability (THE WATER LINE's: SOAKS ATTACKERS, RAIN DANCER, SONAR PING)
     const u = typeof followerUltimate === "function" ? followerUltimate(a) : null;   // (its form's own Ultimate, js/elements.js; an unevolved follower has none since build 2026-11-09b)
-    if (u) out.attacks.push({ h: "ULTIMATE · " + u.name.toUpperCase(), note: (u.desc || u.name) + ". When it is fully charged, tap ULTIMATE on its squad card (or double-tap the follower).", rows: typeof a.ultimateCharge === "number" ? [["CHARGE", Math.round(Math.min(100, a.ultimateCharge)) + "%"]] : [] });
+    const gu = typeof groundUltInfo === "function" ? groundUltInfo(a) : null;   // (THE GROUND LINE's: an Ultimate that is a card of the card battles only, js/groundmoves.js: said the same in a battle and out of one)
+    if (gu) out.attacks.push(gu);
+    else if (u) out.attacks.push({ h: "ULTIMATE · " + u.name.toUpperCase(), note: (u.desc || u.name) + ". When it is fully charged, tap ULTIMATE on its squad card (or double-tap the follower).", rows: typeof a.ultimateCharge === "number" ? [["CHARGE", Math.round(Math.min(100, a.ultimateCharge)) + "%"]] : [] });
     else if (typeof followerUltLocked === "function" && followerUltLocked(a)) out.attacks.push({ h: "ULTIMATE · " + FORM_ULTIMATES[a.evolved].name.toUpperCase() + " · LOCKED", note: "It needs " + ENERGY.ultNeeds + " energy cards, of any element, in its ENERGY slots (the roster) to use it.", rows: [] });   // (ENERGY CARDS, js/energy.js)
     else if (typeof followerUltPending === "function" && followerUltPending(a)) out.attacks.push({ h: "ULTIMATE · NOT DESIGNED YET", note: "The " + (ev ? ev.name : "form") + " has no Ultimate of its own yet: none until it is designed.", rows: [] });   // (flagged: the owner, 2026-11-09)
     { const mk = _uiMarket(a, altIds, u); if (mk) out.attacks.push(mk); }   // THE CARD MARKET: its form's rating and its attack cards' (js/cardmarket.js)

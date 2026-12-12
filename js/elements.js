@@ -873,6 +873,10 @@ const FORM_ULTIMATES = {
         spawnElementEffect({ type: "bubbleflood", x: actor.x, y: actor.y, by: actor, radius: B.radius, life: B.frames, maxLife: B.frames, element: "water" });
         _ultSay(actor, "BUBBLE FLOOD", "#8fd0ff");
     } },
+    // THE GROUND LINE'S (docs/GROUND-LINE.md §5.4, stage 3). DUSTJAW's SINKHOLE (the name a place-holder; the owner: "the ground caves in under a group of enemies; they are hurt, dragged into
+    // the hole and stuck there for a while"; "Where you aim it"; "Attack but not move"; "One turn"). `battle`: A CARD OF THE CARD BATTLES ONLY (js/groundmoves.js groundUltFire, from the card's
+    // shape: js/cardults.js cardUltFire): out of a card battle it is no Ultimate (followerUltimate, below: no meter, no button), so this does nothing and keeps its charge.
+    dustjaw: { name: "Sinkhole", desc: "The ground caves in under the enemy it is aimed at and the hexes touching it: the enemies on them are hurt and held where they stand through their next turn, able to attack but not to move", battle: true, execute(actor) {} },
 };
 // The Ultimate a follower fires: its form's own (null: an unevolved follower, a form without its own)
 // BLOOM's MEND (docs/CONVERSION.md §2, "Its status, MEND"; build 2026-11-08i): every hit a BLOOM follower lands heals the most hurt of your followers within 4 tiles by 2% of that one's maximum
@@ -898,8 +902,8 @@ function elementMend(src, opts) {
     return healUnit(best, best.maxHealth * ELEMENT_MEND.share * mult, src);
 }
 // A follower's Ultimate: its evolved form's own, or null (an unevolved follower has none; nor has a flagged form: build 2026-11-09b)
-function followerUltimate(a) { return a && a.evolved && FORM_ULTIMATES[a.evolved] && (typeof energyUltOpen !== "function" || energyUltOpen(a)) ? FORM_ULTIMATES[a.evolved] : null; }   // (its ENERGY, js/energy.js: a follower's Ultimate is locked until its slots hold ENERGY.ultNeeds of its own element: three since build 2026-11-13u)
-function followerUltLocked(a) { return !!(a && a.evolved && FORM_ULTIMATES[a.evolved] && typeof energyUltOpen === "function" && !energyUltOpen(a)); }   // (it has one, locked: its INFO says what opens it)
+function followerUltimate(a) { return a && a.evolved && FORM_ULTIMATES[a.evolved] && (!FORM_ULTIMATES[a.evolved].battle || (typeof cardBattleActive === "function" && cardBattleActive())) && (typeof energyUltOpen !== "function" || energyUltOpen(a)) ? FORM_ULTIMATES[a.evolved] : null; }   // (`battle`, THE GROUND LINE's: a card of the card battles only, js/groundmoves.js: none out of one, so no meter fills and no button shows there)   // (its ENERGY, js/energy.js: a follower's Ultimate is locked until its slots hold ENERGY.ultNeeds of its own element: three since build 2026-11-13u)
+function followerUltLocked(a) { return !!(a && a.evolved && FORM_ULTIMATES[a.evolved] && !FORM_ULTIMATES[a.evolved].battle && typeof energyUltOpen === "function" && !energyUltOpen(a)); }   // (it has one, locked: its INFO says what opens it)
 // FLAGGED (build 2026-11-09b; the owner: "flag every single creature that's evolved and does not have an ultimate"): an evolved form with no Ultimate of its own yet. It has none until its own is designed:
 // no meter on its card, nothing fired, "NOT DESIGNED YET" on its INFO card (js/unitinfo.js). Since build 2026-11-09c no current form is (the Electro Skink has LIGHTNING CIRCUIT), and the retired forms kept
 // for old saves never get one ("No, leave them"): they have no Ultimate and are not flagged.
@@ -1532,6 +1536,29 @@ function drawElementEffects() {
                 for (let i = 0; i < 10; i++) { const an = i * 0.63 + 0.2, d = 3 + (6 + 6 * Math.sin(i * 1.3) * Math.sin(i * 1.3)) * ep, h = (30 + 18 * Math.sin(i * 2.1)) * Math.sin(Math.PI * Math.min(1, ep * 1.05)), s = 3 + (i % 3);
                     ctx.globalAlpha = alpha * (1 - ep * ep * 0.6); ctx.fillStyle = i % 3 ? "#9c9c98" : "#6a6a68"; ctx.fillRect(px + Math.cos(an) * d - s / 2, cy + Math.sin(an) * d * 0.5 - h - s / 2, s, s); }   // (the gravel, up and back)
                 ctx.fillStyle = "#dcc8a6"; for (let i = 0; i < 4; i++) { const an = i * 1.6 + 0.4, d = 6 + 14 * ep; ctx.globalAlpha = alpha * 0.6 * (1 - ep); ctx.beginPath(); ctx.arc(px + Math.cos(an) * d, cy - 4 + Math.sin(an) * d * 0.5, 5 + 5 * ep, 0, Math.PI * 2); ctx.fill(); }   // (dust at its foot)
+                ctx.restore(); break;
+            }
+            // THE GROUND LINE'S STAGE 3 IN 2D (docs/GROUND-LINE.md §5.4; js/groundmoves.js; the looks THE AGENT'S, PROVISIONAL; flat shapes only). FROM UNDER (DUSTJAW's): a hump of dirt running out
+            // along its row of hexes, clods thrown up and dust where each enemy on it stands. SINKHOLE (DUSTJAW's): a dark pit opening over the enemy picked and the hexes touching it, a crack ring
+            // round it, dust rising off its rim, clods sliding in.
+            case "fromunder": {
+                const ep = Math.min(1, 1 - e.life / (e.maxLife || 34)), H = e.hexes || [], at = c => [isoSX(c[0], c[1]) + canvas.width / 2, isoSY(c[0], c[1]) + canvas.height / 2 + TILE_H * 0.6];
+                ctx.save();
+                for (let i = 0; i < H.length; i++) { const k = (ep - i * 0.12) / 0.45; if (k <= 0 || k >= 1) continue; const q = at(H[i]), up = Math.sin(Math.PI * k);   // (the hump, hex after hex)
+                    ctx.globalAlpha = alpha * 0.8 * up; ctx.fillStyle = "#b9925e"; ctx.beginPath(); ctx.ellipse(q[0], q[1] - 3 * up, 15, 6 + 4 * up, 0, 0, Math.PI * 2); ctx.fill();
+                    ctx.strokeStyle = "#5c4733"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(q[0], q[1], 17, 8, 0, 0, Math.PI * 2); ctx.stroke(); }
+                for (const h of (e.hits || [])) { const q = at(h), k = Math.max(0, (ep - 0.3) / 0.7); if (k <= 0) continue;   // (up under each enemy on the row)
+                    for (let i = 0; i < 6; i++) { const an = i * 1.05 + 0.3, d = 4 + 16 * k, hh = 24 * Math.sin(Math.PI * Math.min(1, k * 1.1)) * (0.6 + 0.4 * Math.sin(i * 2.1)); ctx.globalAlpha = alpha * (1 - k * k); ctx.fillStyle = i % 2 ? "#b9925e" : "#5c4733"; ctx.fillRect(q[0] + Math.cos(an) * d - 2, q[1] - 6 + Math.sin(an) * d * 0.5 - hh - 2, 4, 4); }
+                    ctx.fillStyle = "#dcc8a6"; for (let i = 0; i < 4; i++) { const an = i * 1.6 + 0.4, d = 5 + 13 * k; ctx.globalAlpha = alpha * 0.65 * (1 - k); ctx.beginPath(); ctx.arc(q[0] + Math.cos(an) * d, q[1] - 6 + Math.sin(an) * d * 0.5 - 6 * k, 5 + 5 * k, 0, Math.PI * 2); ctx.fill(); } }
+                ctx.restore(); break;
+            }
+            case "sinkhole": {
+                const ep = Math.min(1, 1 - e.life / (e.maxLife || 70)), cy = py + TILE_H * 0.6, R = (e.radius || 1.5) * TILE_W * 0.72, open = Math.min(1, ep / 0.25), fade = ep > 0.75 ? (1 - ep) / 0.25 : 1;
+                ctx.save();
+                ctx.globalAlpha = alpha * 0.78 * fade; ctx.fillStyle = "#2a2018"; ctx.beginPath(); ctx.ellipse(px, cy, R * open, R * 0.5 * open, 0, 0, Math.PI * 2); ctx.fill();   // (the pit)
+                ctx.globalAlpha = alpha * 0.9 * fade; ctx.strokeStyle = "#5c4733"; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(px, cy, R * open * 1.04, R * 0.52 * open, 0, 0, Math.PI * 2); ctx.stroke();   // (its cracked rim)
+                for (let i = 0; i < 10; i++) { const an = i * 0.63 + 0.2, k = Math.min(1, ep / 0.6), d = R * (1 - 0.55 * k); ctx.globalAlpha = alpha * (1 - k) * fade; ctx.fillStyle = i % 2 ? "#b9925e" : "#5c4733"; ctx.fillRect(px + Math.cos(an) * d - 2, cy + Math.sin(an) * d * 0.5 - 2 + 8 * k, 4, 4); }   // (clods sliding in)
+                ctx.fillStyle = "#dcc8a6"; for (let i = 0; i < 8; i++) { const an = i * 0.79 + 0.4, k = Math.min(1, ep / 0.7); ctx.globalAlpha = alpha * 0.55 * (1 - k); ctx.beginPath(); ctx.arc(px + Math.cos(an) * R * open, cy + Math.sin(an) * R * 0.5 * open - 10 * k, 6 + 7 * k, 0, Math.PI * 2); ctx.fill(); }   // (dust off its rim)
                 ctx.restore(); break;
             }
             // THE WATER LINE'S STAGE 3 IN 2D (docs/WATER-LINE.md §13.4; the looks THE AGENT'S, PROVISIONAL; flat shapes only, the effects plan): WHIRLPOOL a turning disc of water round the Hydra Stone,

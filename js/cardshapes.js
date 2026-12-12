@@ -322,6 +322,7 @@ function cardShapeShot(p, actor) {
 // battle's turns. True when it went off.
 function cardShapeFire(f, id, S) {
     if (typeof techSecondIs === "function" && techSecondIs(id)) return techSecondFire(f, id, S);   // (a Technician's new Secondary: its own, js/techsecond.js)
+    if (typeof groundMoveIs === "function" && groundMoveIs(id)) return groundMoveFire(f, id, S);   // (a GROUND form's second attack: its own, js/groundmoves.js)
     const mv = typeof MOVES !== "undefined" ? MOVES[id] : null; if (!mv || typeof _altFire !== "function" || !S) return false;
     const f0 = _cbF(), fx0 = new Set(typeof elementEffects !== "undefined" ? elementEffects : []), dc0 = new Set(typeof rotDecoys !== "undefined" ? rotDecoys : []);
     if (mv.manual && typeof CAP_MAX !== "undefined") f._cap = CAP_MAX;   // (CAPACITOR DISCHARGE in a battle: a full release; its recharge is the time a full charge takes, js/cardbattle.js cardBattleCards)

@@ -202,6 +202,8 @@ function techSecondClear() {
 }
 // ROOTED (TAPROOT): it holds its hex through its next turn (js/cardbattle.js _cbStatusTick, "act": its turn is over)
 function techSecondRooted(a) { return !!a && !!a._tsRoot; }
+// ROOTED put on an enemy of the battle by another line's move (js/groundmoves.js: DUSTJAW's SINKHOLE): the state alone, none of TAPROOT's own look; true when it is rooted now
+function techSecondRoot(t) { if (!_tsFoe(t)) return false; t._tsRoot = true; _ts.rooted.add(t); return true; }
 function techSecondUnroot(list) { let n = 0; for (const a of list) if (a && a._tsRoot) { a._tsRoot = false; _ts.rooted.delete(a); n++; } if (n) _tsFxSync(); }
 // ITS PACE (js/cardbattle.js _cbTiles): rooted, none; in a PHASE FIELD, 1; by an ION ORB this round, a hex more
 function techSecondTiles(u, n) {

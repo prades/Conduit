@@ -76,7 +76,7 @@ const DMG_FORM = {
     // THE GROUND LINE (docs/GROUND-LINE.md §3.5, §5.2, stage 2; the owner, 2026-12-11): DUSTJAW's bite Piercing, ADOBE's gravel Elemental, DUST FEELER's rubble blast Projectile. No `alt`
     // yet (an alt reads as the main until stage 3 gives their second attacks: the owner's types for them are Earthquake for DUSTJAW's and round ADOBE's boulder). GROUND has no Slashing and
     // no Crushing attack: the owner's choice, an exception to "every element has the four" (docs/DECISION-LOG.md).
-    dustjaw:    { main: "piercing" },
+    dustjaw:    { main: "piercing", alt: "earthquake" },   // (FROM UNDER, its second attack: "Damages enemies from under", Earthquake: the owner, 2026-12-11; js/groundmoves.js)
     adobe:      { main: "elemental" },
     dustfeeler: { main: "projectile" },
 };

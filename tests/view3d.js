@@ -942,7 +942,7 @@ if (WTR !== null) {
     });
 }
 
-group('THE GROUND LINE IN 3D (docs/GROUND-LINE.md §5.2, stage 2; the owner, 2026-12-11: "Start building"): DUSTJAW, ADOBE and DUST FEELER, their approved models and their everyday attacks (the attacks\' looks the agent\'s, provisional)');
+group('THE GROUND LINE IN 3D (docs/GROUND-LINE.md §5.2, stage 2; the owner, 2026-12-11: "Start building"): DUSTJAW, ADOBE and DUST FEELER, their approved models and their everyday attacks; and, since stage 3, DUSTJAW\'s FROM UNDER and SINKHOLE (§5.4) (the attacks\' looks the agent\'s, provisional)');
 // The three ground forms beside a foe in the Crystal Chamber (their own updates stopped); each everyday attack fired by the game's own code (ELEMENT_ATTACKS.ground, the Mages' shot with ADOBE's own landing).
 const GRD = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.attacks; gfxLow = false; _fp.gfxSaved = 'high'; put(13, 19); step(3);
   var mk = function (ev, role, x, y) { spawnFollowerAtCrystal('ground'); var f = followers[followers.length - 1]; f.element = 'ground'; f.role = role; f.evolved = ev; f._moltAt = -9999; f.level = 20; f.testChamber = true; f.energy = ['ground', 'ground', 'ground']; _applyFollowerLevel(f, true);
@@ -966,6 +966,11 @@ const GRD = realPage('dev&engine=3d', RUN(SETUP + `var V = VIEW3D.view, A = V.at
   R.blast = { owned: !!rb && view3dOwnsFx(rb), hit: !!ri && view3dOwnsFx(ri), st: st(), same: same() }; step(30); elementEffects.length = 0; ants(); step(2);
   var g = spawnFollowerProjectile(ad, ant, '#b9925e', 1, 5, evoShotOnHit(ad, 1), DMG_HIT_SHOT, { kind: 'gravel' }); step(3); R.gravel = { owned: !!g && view3dOwnsFx(g), st: st(), same: same() };
   for (var i = 0; i < 80 && followerProjectiles.indexOf(g) >= 0; i++) step(1); var gb = of('gravelburst', ad); step(4); R.burst = { made: !!gb, owned: !!gb && view3dOwnsFx(gb), st: st(), same: same() }; step(34); elementEffects.length = 0; ants(); step(2);
+  // FROM UNDER and SINKHOLE (stage 3, DUSTJAW's two cards of the card battles): the look each leaves, with the fields js/groundmoves.js gives it; DUSTJAW's dive under the floor and back up
+  var y0 = V.bodyOf(dj).position.y; dj._gmDiveAt = frame; var fu = { type: 'fromunder', by: dj, x: dj.x, y: dj.y, hexes: [[14.4, 19.5], [15.4, 19.5], [16.4, 19.5]], hits: [[ant.x, ant.y]], color: GROUND_MOVES.col.dirt, radius: 0.5, life: GROUND_MOVES.life.under, maxLife: GROUND_MOVES.life.under, element: 'ground', _gm: true }; elementEffects.push(fu); step(3); var sunk3 = y0 - V.bodyOf(dj).position.y, seen3 = V.bodyOf(dj).visible; step(5);
+  R.under = { owned: view3dOwnsFx(fu), st: st(), same: same(), sunk: sunk3, seen: seen3, down: !V.bodyOf(dj).visible, tall: V.bodyOf(dj).scale.y }; step(40); R.under.back = Math.abs(V.bodyOf(dj).position.y - y0); R.under.up = V.bodyOf(dj).visible; elementEffects.length = 0; ants(); step(2);
+  var sk = { type: 'sinkhole', by: dj, x: ant.x, y: ant.y, hexes: [[ant.x, ant.y]], held: 1, color: GROUND_MOVES.col.dark, radius: GROUND_MOVES.sink.r + 0.5, life: GROUND_MOVES.life.sink, maxLife: GROUND_MOVES.life.sink, element: 'ground', _gm: true }; elementEffects.push(sk); step(20);
+  R.sink = { owned: view3dOwnsFx(sk), st: st(), same: same() }; step(60); elementEffects.length = 0; ants(); step(2);
   // LOW graphics: fewer chips and puffs, never more
   gfxLow = true; _fp.gfxSaved = 'low'; df.state = 'attack'; df.attackAnim = 0; ELEMENT_ATTACKS.ground.physical(df, ant); step(6); R.low = st(); gfxLow = false; _fp.gfxSaved = 'high'; step(30); elementEffects.length = 0; ants(); step(2);
   // A FAULT in one form's drawing: that form's attacks go back to the 2D frame's, its body and the others stay the view's
@@ -976,7 +981,7 @@ if (GRD !== null) {
     check('their models build in the view (the approved designs, Nos. 952-954) and the registry has their entries: the bite, the gravel, the blast', () => {
         ok(!GRD.none, 'the page left no result'); ok(!GRD.threw, GRD.threw); same(GRD.errs.join(' | '), '', 'errors'); same(GRD.state, 'ready', 'the view');
         same(JSON.stringify(GRD.bodies), '[true,true,true]', 'their bodies the view\'s'); same(JSON.stringify(GRD.bodyBad), '[]', 'a body the view cannot build');
-        same(JSON.stringify([GRD.types.dustjaw, GRD.types.adobe, GRD.types.dustfeeler]), JSON.stringify([['dustbite', 'impact'], ['gravelburst', 'shot:gravel'], ['rubbleblast', 'impact']]), 'what each draws (stage 2: the everyday attacks only)');
+        same(JSON.stringify([GRD.types.dustjaw, GRD.types.adobe, GRD.types.dustfeeler]), JSON.stringify([['fromunder', 'sinkhole', 'dustbite', 'impact'], ['gravelburst', 'shot:gravel'], ['rubbleblast', 'impact']]), 'what each draws (the everyday attacks; DUSTJAW\'s two cards since its turn of stage 3)');
         same(JSON.stringify(GRD.bad), '[]', 'an entry failed: ' + GRD.err);
     });
     check('BITE, GRAVEL and RUBBLE BLAST: each the view\'s (the earth\'s impact with the bite and the blast too), drawn in 3D (chips of earth and stone, dust, a crack ring on the floor), fewer on LOW', () => {
@@ -988,7 +993,14 @@ if (GRD !== null) {
         ok(R.low.solids > 0 && R.low.solids < R.blast.st.solids, 'LOW graphics: ' + R.low.solids + ' chunks of ' + R.blast.st.solids);
     });
     check('at rest and through each attack, drawing writes nothing of the game\'s (the models\' slow motion runs on the view\'s own clock)', () => {
-        const R = GRD.r; same(JSON.stringify([R.rest.same, R.bite.same, R.blast.same, R.gravel.same, R.burst.same]), '[true,true,true,true,true]', 'unchanged');
+        const R = GRD.r; same(JSON.stringify([R.rest.same, R.bite.same, R.blast.same, R.gravel.same, R.burst.same, R.under.same, R.sink.same]), '[true,true,true,true,true,true,true]', 'unchanged');
+    });
+    check('FROM UNDER and SINKHOLE (DUSTJAW\'s, stage 3): each the view\'s, drawn in 3D (the hump of dust and chips on its cracked track; the dark pit, its rim, clods and dust); DUSTJAW drops under the floor for its dive and is back where it stood after', () => {
+        const R = GRD.r; same(JSON.stringify([R.under.owned, R.sink.owned]), '[true,true]', 'claimed: ' + JSON.stringify([R.under, R.sink]));
+        ok(R.under.st.flats >= 3 && R.under.st.smoke >= 2 && R.under.st.solids >= 6, 'FROM UNDER 8 frames in: its track and the hole it went down, the hump\'s dust, its chips and the hole\'s rubble: ' + JSON.stringify(R.under.st));
+        ok(R.under.sunk > 0.2 * R.under.tall && R.under.seen === true, 'its dive, 3 frames in: ' + R.under.sunk + ' down on its way (its body\'s scale ' + R.under.tall + ')');
+        same(JSON.stringify([R.under.down, R.under.up, R.under.back < 1e-6]), '[true,true,true]', 'its dive: not drawn while it is down (8 frames in), drawn again after, where it stood');
+        ok(R.sink.st.flats >= 3 && R.sink.st.solids >= 1 && R.sink.st.smoke >= 1, 'SINKHOLE 20 frames in: the pit\'s two discs and its rim, clods, dust: ' + JSON.stringify(R.sink.st));
     });
     check('a fault in DUSTJAW\'s drawing: its attacks go back to the 2D frame\'s; its body, ADOBE and DUST FEELER stay the view\'s and the view stays on', () => {
         const F = GRD.fault; same(JSON.stringify([F.bad, F.owned, F.state, F.showing, F.body, F.others]), JSON.stringify([['dustjaw'], false, 'ready', true, true, true]), 'after the fault');

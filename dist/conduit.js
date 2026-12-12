@@ -1782,6 +1782,7 @@ const FORM_ULTIMATES = {
             spawnElementEffect({ type: "bubbleflood", x: actor.x, y: actor.y, by: actor, radius: B.radius, life: B.frames, maxLife: B.frames, element: "water" });
             _ultSay(actor, "BUBBLE FLOOD", "#8fd0ff");
         } },
+    dustjaw: { name: "Sinkhole", desc: "The ground caves in under the enemy it is aimed at and the hexes touching it: the enemies on them are hurt and held where they stand through their next turn, able to attack but not to move", battle: true, execute(actor) { } },
 };
 const ELEMENT_MEND = { radius: 4, share: 0.02 };
 function elementMend(src, opts) {
@@ -1812,8 +1813,8 @@ function elementMend(src, opts) {
         elementEffects.push({ type: "impact", x: best.x, y: best.y, color: "#ffd3e8", radius: 0.8, life: 18 });
     return healUnit(best, best.maxHealth * ELEMENT_MEND.share * mult, src);
 }
-function followerUltimate(a) { return a && a.evolved && FORM_ULTIMATES[a.evolved] && (typeof energyUltOpen !== "function" || energyUltOpen(a)) ? FORM_ULTIMATES[a.evolved] : null; }
-function followerUltLocked(a) { return !!(a && a.evolved && FORM_ULTIMATES[a.evolved] && typeof energyUltOpen === "function" && !energyUltOpen(a)); }
+function followerUltimate(a) { return a && a.evolved && FORM_ULTIMATES[a.evolved] && (!FORM_ULTIMATES[a.evolved].battle || (typeof cardBattleActive === "function" && cardBattleActive())) && (typeof energyUltOpen !== "function" || energyUltOpen(a)) ? FORM_ULTIMATES[a.evolved] : null; }
+function followerUltLocked(a) { return !!(a && a.evolved && FORM_ULTIMATES[a.evolved] && !FORM_ULTIMATES[a.evolved].battle && typeof energyUltOpen === "function" && !energyUltOpen(a)); }
 function followerUltPending(a) { return !!(a && a.evolved && !FORM_ULTIMATES[a.evolved] && !(typeof EVOLUTIONS !== "undefined" && EVOLUTIONS[a.evolved] && EVOLUTIONS[a.evolved].legacy)); }
 function followerUltCharges(a) { return !!followerUltimate(a); }
 function formUltPending(id) { return !!id && typeof EVOLUTIONS !== "undefined" && !!EVOLUTIONS[id] && !EVOLUTIONS[id].legacy && !FORM_ULTIMATES[id]; }
@@ -2783,6 +2784,78 @@ function drawElementEffects() {
                     ctx.globalAlpha = alpha * 0.6 * (1 - ep);
                     ctx.beginPath();
                     ctx.arc(px + Math.cos(an) * d, cy - 4 + Math.sin(an) * d * 0.5, 5 + 5 * ep, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+                break;
+            }
+            case "fromunder": {
+                const ep = Math.min(1, 1 - e.life / (e.maxLife || 34)), H = e.hexes || [], at = c => [isoSX(c[0], c[1]) + canvas.width / 2, isoSY(c[0], c[1]) + canvas.height / 2 + TILE_H * 0.6];
+                ctx.save();
+                for (let i = 0; i < H.length; i++) {
+                    const k = (ep - i * 0.12) / 0.45;
+                    if (k <= 0 || k >= 1)
+                        continue;
+                    const q = at(H[i]), up = Math.sin(Math.PI * k);
+                    ctx.globalAlpha = alpha * 0.8 * up;
+                    ctx.fillStyle = "#b9925e";
+                    ctx.beginPath();
+                    ctx.ellipse(q[0], q[1] - 3 * up, 15, 6 + 4 * up, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = "#5c4733";
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.ellipse(q[0], q[1], 17, 8, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+                for (const h of (e.hits || [])) {
+                    const q = at(h), k = Math.max(0, (ep - 0.3) / 0.7);
+                    if (k <= 0)
+                        continue;
+                    for (let i = 0; i < 6; i++) {
+                        const an = i * 1.05 + 0.3, d = 4 + 16 * k, hh = 24 * Math.sin(Math.PI * Math.min(1, k * 1.1)) * (0.6 + 0.4 * Math.sin(i * 2.1));
+                        ctx.globalAlpha = alpha * (1 - k * k);
+                        ctx.fillStyle = i % 2 ? "#b9925e" : "#5c4733";
+                        ctx.fillRect(q[0] + Math.cos(an) * d - 2, q[1] - 6 + Math.sin(an) * d * 0.5 - hh - 2, 4, 4);
+                    }
+                    ctx.fillStyle = "#dcc8a6";
+                    for (let i = 0; i < 4; i++) {
+                        const an = i * 1.6 + 0.4, d = 5 + 13 * k;
+                        ctx.globalAlpha = alpha * 0.65 * (1 - k);
+                        ctx.beginPath();
+                        ctx.arc(q[0] + Math.cos(an) * d, q[1] - 6 + Math.sin(an) * d * 0.5 - 6 * k, 5 + 5 * k, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+                ctx.restore();
+                break;
+            }
+            case "sinkhole": {
+                const ep = Math.min(1, 1 - e.life / (e.maxLife || 70)), cy = py + TILE_H * 0.6, R = (e.radius || 1.5) * TILE_W * 0.72, open = Math.min(1, ep / 0.25), fade = ep > 0.75 ? (1 - ep) / 0.25 : 1;
+                ctx.save();
+                ctx.globalAlpha = alpha * 0.78 * fade;
+                ctx.fillStyle = "#2a2018";
+                ctx.beginPath();
+                ctx.ellipse(px, cy, R * open, R * 0.5 * open, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.globalAlpha = alpha * 0.9 * fade;
+                ctx.strokeStyle = "#5c4733";
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.ellipse(px, cy, R * open * 1.04, R * 0.52 * open, 0, 0, Math.PI * 2);
+                ctx.stroke();
+                for (let i = 0; i < 10; i++) {
+                    const an = i * 0.63 + 0.2, k = Math.min(1, ep / 0.6), d = R * (1 - 0.55 * k);
+                    ctx.globalAlpha = alpha * (1 - k) * fade;
+                    ctx.fillStyle = i % 2 ? "#b9925e" : "#5c4733";
+                    ctx.fillRect(px + Math.cos(an) * d - 2, cy + Math.sin(an) * d * 0.5 - 2 + 8 * k, 4, 4);
+                }
+                ctx.fillStyle = "#dcc8a6";
+                for (let i = 0; i < 8; i++) {
+                    const an = i * 0.79 + 0.4, k = Math.min(1, ep / 0.7);
+                    ctx.globalAlpha = alpha * 0.55 * (1 - k);
+                    ctx.beginPath();
+                    ctx.arc(px + Math.cos(an) * R * open, cy + Math.sin(an) * R * 0.5 * open - 10 * k, 6 + 7 * k, 0, Math.PI * 2);
                     ctx.fill();
                 }
                 ctx.restore();
@@ -4796,7 +4869,7 @@ const DMG_FORM = {
     hydrastone: { main: "crushing", alt: "slashing" },
     tidestrider: { main: "projectile", alt: "elemental" },
     divepod: { main: "crushing", alt: "piercing" },
-    dustjaw: { main: "piercing" },
+    dustjaw: { main: "piercing", alt: "earthquake" },
     adobe: { main: "elemental" },
     dustfeeler: { main: "projectile" },
 };
@@ -5295,6 +5368,8 @@ function applySleep(t, frames) {
 function applyKnockback(t, from, push) {
     if (!t || t.dead || t.untargetable || !from || !(push > 0))
         return false;
+    if (typeof groundAnchored === "function" && groundAnchored(t))
+        return false;
     if (typeof cardBattleStatusOk === "function" && !cardBattleStatusOk(t, true))
         return false;
     if (typeof cardBattlePush === "function" && cardBattlePush(t, t.x - from.x, t.y - from.y, push / (typeof KNOCK_PER_TILE !== "undefined" ? KNOCK_PER_TILE : 0.28)))
@@ -5366,6 +5441,10 @@ function updateStatusEffects() {
         tickSlowSpeed(actor);
         if (actor.shielded && actor.shieldAmount <= 0)
             actor.shielded = false;
+        if ((actor.kbVX || actor.kbVY) && typeof groundAnchored === "function" && groundAnchored(actor)) {
+            actor.kbVX = 0;
+            actor.kbVY = 0;
+        }
         if (actor.kbVX || actor.kbVY) {
             const _kx = actor.x, _ky = actor.y;
             actor.x += actor.kbVX || 0;
@@ -5937,7 +6016,7 @@ function unitsNear(x, r) {
     return out;
 }
 function vortexPullImmune(a) {
-    return !!a && !!a.isBoss;
+    return !!a && (!!a.isBoss || (typeof groundAnchored === "function" && groundAnchored(a)));
 }
 function isNeutralBystander(a) {
     return !!(a && a.isNeutralRecruit && a.team === "red");
@@ -20393,6 +20472,10 @@ function followerInfo(a) {
         out.attacks.push({ h: "SECOND ATTACK · " + evoMoveIds(mvd).map(id => MOVES[id].name).join(", ") + " · LOCKED", note: "It needs " + ENERGY.altNeeds + " energy card, of any element, in its ENERGY slots (the roster) to use it.", rows: [] });
     else if (ev && mvd && typeof evoMoveIds === "function" && evoMoveIds(mvd).length > 1 && typeof energyAlt2Open === "function" && !energyAlt2Open(a))
         out.attacks.push({ h: "EXTRA ATTACK · " + evoMoveIds(mvd).slice(1).map(id => MOVES[id].name).join(", ") + " · LOCKED", note: "It needs " + ENERGY.alt2Needs + " energy cards, of any element, in its ENERGY slots (the roster) to use it.", rows: [] });
+    else if (ev && !altIds.length && typeof groundMoveInfo === "function" && groundMoveInfo(a)) {
+        for (const s of groundMoveInfo(a))
+            out.attacks.push(s);
+    }
     else if (ev && !altIds.length)
         out.attacks.push({ h: "SIGNATURE", note: "The " + ev.name + " has no signature move yet.", rows: [] });
     else if (!ev) {
@@ -20415,12 +20498,15 @@ function followerInfo(a) {
             out.attacks.push(ab2);
     }
     {
-        const wa = formAbilityInfo(a);
+        const wa = formAbilityInfo(a) || (typeof groundAbilityInfo === "function" ? groundAbilityInfo(a) : null);
         if (wa)
             out.attacks.push(wa);
     }
     const u = typeof followerUltimate === "function" ? followerUltimate(a) : null;
-    if (u)
+    const gu = typeof groundUltInfo === "function" ? groundUltInfo(a) : null;
+    if (gu)
+        out.attacks.push(gu);
+    else if (u)
         out.attacks.push({ h: "ULTIMATE · " + u.name.toUpperCase(), note: (u.desc || u.name) + ". When it is fully charged, tap ULTIMATE on its squad card (or double-tap the follower).", rows: typeof a.ultimateCharge === "number" ? [["CHARGE", Math.round(Math.min(100, a.ultimateCharge)) + "%"]] : [] });
     else if (typeof followerUltLocked === "function" && followerUltLocked(a))
         out.attacks.push({ h: "ULTIMATE · " + FORM_ULTIMATES[a.evolved].name.toUpperCase() + " · LOCKED", note: "It needs " + ENERGY.ultNeeds + " energy cards, of any element, in its ENERGY slots (the roster) to use it.", rows: [] });
@@ -24898,6 +24984,8 @@ function _cbReach(u, t, kind, id) {
         return edge;
     if (kind === "move" && id && typeof techSecondReach === "function" && techSecondReach(id) !== undefined)
         return techSecondReach(id);
+    if (kind === "move" && id && typeof groundMoveReach === "function" && groundMoveReach(id) !== undefined)
+        return groundMoveReach(id);
     if (kind === "move" && id && typeof moveReach === "function")
         return moveReach(id);
     const sp = typeof equipSpecial === "function" ? equipSpecial(u) : null;
@@ -25311,7 +25399,7 @@ function _cbUltOdds(t) {
     return M.get(t);
 }
 const CARD_SPREAD = { share: 0.6, decoyHp: 0.2, keep: { seedfall: 1 } };
-function cardBattleSpreadOn(f, id) { return !!CARD_BATTLE.spread && !!id && !CARD_SPREAD.keep[id] && !(typeof techSecondIs === "function" && techSecondIs(id)) && !(id === "sweet_scent" && f && (f._nectar || 0) >= 100); }
+function cardBattleSpreadOn(f, id) { return !!CARD_BATTLE.spread && !!id && !CARD_SPREAD.keep[id] && !(typeof techSecondIs === "function" && techSecondIs(id)) && !(typeof groundMoveIs === "function" && groundMoveIs(id)) && !(id === "sweet_scent" && f && (f._nectar || 0) >= 100); }
 function _cbSpreadT() { const T = _cb.turn; return _cb.phase === "on" && T && T.who === "act" && T.spread ? T : null; }
 const _CB_SPREAD_SKIP = Object.freeze({ skip: true });
 function cardBattleSpreadAmt(f) {
@@ -25524,7 +25612,7 @@ function _cbResquare(u) {
     if (best)
         _cb.slots.set(u, { x: best[0], y: best[1] });
 }
-function cardBattlePush(t, dx, dy, tiles, to) {
+function cardBattlePush(t, dx, dy, tiles, to, own) {
     if (_cb.phase !== "on" || !t || t.dead || !_cb.slots || !_cb.slots.has(t) || _cb.out.has(t) || !(tiles > 0))
         return false;
     if (_cb.miss && _cb.miss.t === t)
@@ -25538,6 +25626,11 @@ function cardBattlePush(t, dx, dy, tiles, to) {
         return false;
     if (t._tsRoot)
         return false;
+    if (!own && typeof groundAnchored === "function" && groundAnchored(t)) {
+        t.kbVX = 0;
+        t.kbVY = 0;
+        return true;
+    }
     if (!t.isBoss && !(t.bodyR > 0) && (to || dx || dy)) {
         (_cb.pushQ || (_cb.pushQ = [])).push({ t, dx, dy, n: Math.max(1, Math.ceil(tiles - 1e-6)), to: to ? cardHex(to[0], to[1]) : null, k: 0 });
         instinctStatus(t, "knockback");
@@ -25546,7 +25639,7 @@ function cardBattlePush(t, dx, dy, tiles, to) {
     t.kbVY = 0;
     return true;
 }
-function cardBattlePull(t, x, y, tiles) { return cardBattlePush(t, 0, 0, tiles, [x, y]); }
+function cardBattlePull(t, x, y, tiles, own) { return cardBattlePush(t, 0, 0, tiles, [x, y], own); }
 function _cbPushes() {
     const Q = _cb.pushQ;
     if (!Q || !Q.length)
@@ -26079,7 +26172,7 @@ function cardBattleHolds(a) {
     if (!T || _cb.phase !== "on" || !a)
         return false;
     if ((T.who === "act" && a === T.f) || (T.who === "foe" && a === T.a))
-        return !!T.walk || !!T.lost || (T.who === "act" && T.kind === "ult" && !!T.shape && !a._fault);
+        return !!T.walk || !!T.lost || (T.who === "act" && T.kind === "ult" && !!T.shape && !a._fault) || (T.who === "act" && T.kind === "move" && typeof groundMoveIs === "function" && groundMoveIs(T.id));
     if (_cb.foes.indexOf(a) >= 0)
         return true;
     return a !== (typeof player !== "undefined" ? player : null) && _cbMine(a);
@@ -26429,7 +26522,7 @@ function _cbChargeTurns(f, kind, id) {
         return kind === "move" ? t : 0;
     return 0;
 }
-function _cbMv(id) { return (typeof techSecondMove === "function" && techSecondMove(id)) || (typeof MOVES !== "undefined" && MOVES[id]) || null; }
+function _cbMv(id) { return (typeof techSecondMove === "function" && techSecondMove(id)) || (typeof groundMove === "function" && groundMove(id)) || (typeof MOVES !== "undefined" && MOVES[id]) || null; }
 function _cbCools(f, kind) { return kind === "move" && !!f && (!CARD_BATTLE.byClass || _cbRole(f) !== "sniper"); }
 function _cbRole(f) { const d = f && f.evolved && typeof evolvedDef === "function" ? evolvedDef(f) : null; return (d && d.role) || (f && f.role); }
 function cardBattleFlask(f, t) {
@@ -26842,7 +26935,7 @@ function _cbActEnd() {
         const hr = equipTactic(f, "hit_and_run");
         if (hr && !f.dead && f.health > 0) {
             T.ran = true;
-            cardBattlePush(f, f.x - T.target.x, f.y - T.target.y, hr.hexes);
+            cardBattlePush(f, f.x - T.target.x, f.y - T.target.y, hr.hexes, null, true);
         }
     }
 }
@@ -28406,7 +28499,8 @@ function _cbSpeedFinish() { _cb.sqAll = []; _cb.slot = null; if (instinctPickDue
 } _cbYourTurn(); _cbRefresh(); }
 CARD_BATTLE.energy = typeof ENGINE_PLAN !== "undefined" && !!ENGINE_PLAN && ENGINE_PLAN.instinct === true;
 const ENERGY_HAND = { draw: 1, max: 6, boost: 0.1 };
-const ENERGY_COSTS = { quillstone: [2, 8], embercowl: [1, 9], thermite: [1, 7], electroskink: [2, 8], staticorb: [3, 7], thunderhead: [2, 8], hovershell: [1, 6], maw: [2, 9], rimestar: [2, 8], igloo: [2, 7], mimic: [3, 8], voidstar: [2, 9], gooproxy: [1, 6], jellyram: [2, 6], hornshell: [2, 7], hammerslug: [1, 7], seeper: [3, 8], rotshard: [1, 7], blightspider: [1, 7], sundew: [1, 7], shrub: [2, 6], coralcrab: [2, 5], hydrastone: [2, 9], tidestrider: [2, 7], divepod: [2, 7] };
+const ENERGY_COSTS = { quillstone: [2, 8], embercowl: [1, 9], thermite: [1, 7], electroskink: [2, 8], staticorb: [3, 7], thunderhead: [2, 8], hovershell: [1, 6], maw: [2, 9], rimestar: [2, 8], igloo: [2, 7], mimic: [3, 8], voidstar: [2, 9], gooproxy: [1, 6], jellyram: [2, 6], hornshell: [2, 7], hammerslug: [1, 7], seeper: [3, 8], rotshard: [1, 7], blightspider: [1, 7], sundew: [1, 7], shrub: [2, 6], coralcrab: [2, 5], hydrastone: [2, 9], tidestrider: [2, 7], divepod: [2, 7],
+    dustjaw: [2, 8] };
 function _cbEnFresh() { return { pool: [], used: [], hand: [], on: new Map(), placed: false, draw: 0, made: {} }; }
 _cb.en = _cbEnFresh();
 function cardBattleEnergyOn() { return CARD_BATTLE.energy === true && _cb.phase === "on"; }
@@ -28971,7 +29065,7 @@ function _cbModHitOne(source, target, m, raw, plain) {
     if (m.push && live)
         cardBattlePush(target, target.x - source.x, target.y - source.y, m.push);
     if (sq0 && (_cb.pushQ || []).some(q => q.t === target)) {
-        cardBattlePull(source, sq0.x, sq0.y, 1);
+        cardBattlePull(source, sq0.x, sq0.y, 1, true);
         _cbMoved(source);
     }
     if (m.status && live && !m.off)
@@ -29550,7 +29644,7 @@ function _cbTcPlace(f, id, target, on) {
             }
             if (C.stalk) {
                 const s = _cbSq(pick);
-                cardBattlePull(f, s[0], s[1], C.stalk);
+                cardBattlePull(f, s[0], s[1], C.stalk, true);
                 _cbMoved(f);
                 f._cbStalk = { foe: pick, r: _cb.round, bonus: C.bonus };
                 what = C.name + " · ITS NEXT BASIC HIT ON IT A QUARTER MORE";
@@ -29679,7 +29773,7 @@ function _cbTcSelf(f, C, live, mates, word) {
     if (C.smoke) {
         const e = _cbNearest(f, live);
         if (e)
-            cardBattlePush(f, f.x - e.x, f.y - e.y, C.smoke);
+            cardBattlePush(f, f.x - e.x, f.y - e.y, C.smoke, null, true);
         _cbMoved(f);
         f._cbSmoke = true;
         word(f, "SMOKE");
@@ -30064,7 +30158,7 @@ function _cbAllCards(f) {
         const named = d && (d.shot || d.hit) ? (d.shot || d.hit) : null, rows = named && typeof SHOT_INFO !== "undefined" ? _cbInfoRows(SHOT_INFO, named) : null;
         out.push({ kind: "basic", tag: "BASIC ATTACK", name: named || "BASIC ATTACK", fx: _cbRow(rows, "EFFECT") || "Its everyday hit.", ready: true, turns: 0, col });
     }
-    const md = typeof followerMoveDef === "function" ? followerMoveDef(f) : null, ids = (md && typeof evoMoveIds === "function" ? evoMoveIds(md).filter(id => typeof evoMoveAllowed !== "function" || evoMoveAllowed(f, md, id)) : []).map(id => typeof techSecondId === "function" ? techSecondId(f, id) : id);
+    const md = typeof followerMoveDef === "function" ? followerMoveDef(f) : null, ids = (md && typeof evoMoveIds === "function" ? evoMoveIds(md).filter(id => typeof evoMoveAllowed !== "function" || evoMoveAllowed(f, md, id)) : []).map(id => typeof techSecondId === "function" ? techSecondId(f, id) : id).concat(typeof groundMoveIds === "function" ? groundMoveIds(f) : []);
     const f0 = _cbF(), cools = typeof altCools === "function" && altCools(f);
     for (const id of ids) {
         const m = _cbMv(id);
@@ -30388,7 +30482,7 @@ function cardBattleScreen() {
     {
         const T = _cb.turn, nm = a => a ? (a === player ? "YOU" : typeof unitTypeLabel === "function" && _cbMine(a) ? unitTypeLabel(a) : typeof targetName === "function" ? targetName(a) : "") : "";
         const mv = T && T.lost ? " · " + T.lostWord : T && T.walk ? " · MOVES " + T.walk.length + (T.walk.length === 1 ? " TILE" : " TILES") : "";
-        const txt = !T ? "" : T.who === "you" ? (_cb.say && _cbF() < _cb.say.until ? _cb.say.text : planOn() && !_cb.playing && E.popF && E.popF !== you && !_cbSpent(E.popF) && cardBattleChargedLine(E.popF) ? (typeof unitTypeLabel === "function" ? unitTypeLabel(E.popF) + " \u00b7 " : "") + cardBattleChargedLine(E.popF) : "YOUR TURN · " + (() => { const n = _cbSquad().filter(f => !_cbSpent(f)).length + (_cbYouTurn() ? 1 : 0); return n > 1 ? n + " TO PLAY" : "DRAG A CARD ONTO THE FIGHT"; })()) : T.who === "act" ? nm(T.f) + (mv || " · " + (T.kind === "shoot" ? "SHOOT" : T.kind === "smash" ? "SMASH" : T.kind === "serum" ? "HEALING SERUM" : T.kind === "conduit" && CARD_CONDUIT[T.id] ? CARD_CONDUIT[T.id].name : (T.chance ? T.chance : T.kind === "ult" ? "ULTIMATE" : T.kind === "move" && typeof MOVES !== "undefined" && MOVES[T.id] ? MOVES[T.id].name : "BASIC ATTACK") + (T.focused ? " \u00b7 FOCUSED \u00d7" + T.focused : ""))) : T.run ? "RUNNING · " + nm(T.a) + "'S LAST HIT" : T.field && typeof cardUltBanner === "function" ? cardUltBanner() : T.who === "pick" ? "INSTINCT \u00b7 LEVEL " + _cb.inst.level + " \u00b7 CHOOSE" : "ENEMY TURN · " + nm(T.a) + mv;
+        const txt = !T ? "" : T.who === "you" ? (_cb.say && _cbF() < _cb.say.until ? _cb.say.text : planOn() && !_cb.playing && E.popF && E.popF !== you && !_cbSpent(E.popF) && cardBattleChargedLine(E.popF) ? (typeof unitTypeLabel === "function" ? unitTypeLabel(E.popF) + " \u00b7 " : "") + cardBattleChargedLine(E.popF) : "YOUR TURN · " + (() => { const n = _cbSquad().filter(f => !_cbSpent(f)).length + (_cbYouTurn() ? 1 : 0); return n > 1 ? n + " TO PLAY" : "DRAG A CARD ONTO THE FIGHT"; })()) : T.who === "act" ? nm(T.f) + (mv || " · " + (T.kind === "shoot" ? "SHOOT" : T.kind === "smash" ? "SMASH" : T.kind === "serum" ? "HEALING SERUM" : T.kind === "conduit" && CARD_CONDUIT[T.id] ? CARD_CONDUIT[T.id].name : (T.chance ? T.chance : T.kind === "ult" ? "ULTIMATE" : T.kind === "move" && _cbMv(T.id) ? _cbMv(T.id).name : "BASIC ATTACK") + (T.focused ? " \u00b7 FOCUSED \u00d7" + T.focused : ""))) : T.run ? "RUNNING · " + nm(T.a) + "'S LAST HIT" : T.field && typeof cardUltBanner === "function" ? cardUltBanner() : T.who === "pick" ? "INSTINCT \u00b7 LEVEL " + _cb.inst.level + " \u00b7 CHOOSE" : "ENEMY TURN · " + nm(T.a) + mv;
         if (E.turn && E.turn._t !== txt) {
             E.turn._t = txt;
             E.turn.textContent = txt;
@@ -31490,6 +31584,8 @@ function cardShapeShot(p, actor) {
 function cardShapeFire(f, id, S) {
     if (typeof techSecondIs === "function" && techSecondIs(id))
         return techSecondFire(f, id, S);
+    if (typeof groundMoveIs === "function" && groundMoveIs(id))
+        return groundMoveFire(f, id, S);
     const mv = typeof MOVES !== "undefined" ? MOVES[id] : null;
     if (!mv || typeof _altFire !== "function" || !S)
         return false;
@@ -32166,7 +32262,7 @@ function cardUltFire(f, S, T) {
     let fired = false;
     S.stage = "aim";
     try {
-        fired = def.kind === "net" ? _cuNet(f, S) : def.fault ? _cuFault(f, S) : (typeof followerUltFire === "function" ? followerUltFire(f) : false);
+        fired = def.kind === "net" ? _cuNet(f, S) : def.fault ? _cuFault(f, S) : def.ground && typeof groundUltFire === "function" ? groundUltFire(f, S) : (typeof followerUltFire === "function" ? followerUltFire(f) : false);
     }
     finally {
         S.stage = "area";
@@ -32936,6 +33032,8 @@ function techSecondClear() {
     _ts.shielded.clear();
 }
 function techSecondRooted(a) { return !!a && !!a._tsRoot; }
+function techSecondRoot(t) { if (!_tsFoe(t))
+    return false; t._tsRoot = true; _ts.rooted.add(t); return true; }
 function techSecondUnroot(list) { let n = 0; for (const a of list)
     if (a && a._tsRoot) {
         a._tsRoot = false;
@@ -33105,6 +33203,124 @@ function techSecondDraw(V) {
         taproot: () => _csKw("ROOTED") + " through its next turn: it cannot move, but it still attacks.",
         murk: () => t(C.murk.turns) + ": no ranged attack passes through it, yours too. Walking still works.",
     });
+}
+;
+/* js/groundmoves.js */
+const GROUND_MOVES = {
+    on: true,
+    of: { dustjaw: ["from_under"] },
+    name: { from_under: "FROM UNDER" },
+    windup: { from_under: 2.5 },
+    under: { len: 3, slow: 1 },
+    anchored: { dustjaw: 1 },
+    ult: { dustjaw: "sinkhole" },
+    sink: { reach: 6, r: 1, mult: 2, turns: 1, sure: false },
+    life: { under: 34, sink: 70, dive: 22 },
+    col: { dirt: "#b9925e", dark: "#5c4733", dust: "#dcc8a6" },
+    rnd: null,
+};
+function groundMovesOn() { return !!GROUND_MOVES.on; }
+function groundMoveIs(id) { return !!id && !!GROUND_MOVES.name[id]; }
+function groundMoveIds(f) {
+    const ids = GROUND_MOVES.on && f && f.evolved ? GROUND_MOVES.of[f.evolved] : null;
+    if (!ids)
+        return [];
+    if (typeof energyAltOpen === "function" && !energyAltOpen(f))
+        return [];
+    return ids.slice();
+}
+function groundMove(id) { return groundMoveIs(id) ? { id, name: GROUND_MOVES.name[id], windup: GROUND_MOVES.windup[id] || 2, ground: true } : null; }
+function groundMoveReach(id) { return id === "from_under" ? GROUND_MOVES.under.len : undefined; }
+function groundAnchored(a) { if (!a || !a.evolved || a.isFollower !== true)
+    return false; const id = typeof dmgFormId === "function" ? dmgFormId(a) : a.evolved; return !!GROUND_MOVES.anchored[id]; }
+function groundUltIs(f) { return !!(f && f.evolved && GROUND_MOVES.ult[f.evolved]); }
+function _gmFoe(a) { return typeof _cbFoeOk === "function" && _cbFoeOk(a) && _cb.foes.indexOf(a) >= 0; }
+function _gmWord(a, text, col) { if (a && typeof floatingTexts !== "undefined")
+    floatingTexts.push({ world: true, x: a.x, y: a.y, text, color: col, size: 13, life: 50, vy: -0.04 }); }
+function _gmF() { return typeof frame !== "undefined" ? frame : 0; }
+function _gmSlowOdds(f) { return typeof primaryStatusOdds === "function" ? primaryStatusOdds(f, true) : 0.15; }
+function _gmTurnsWord(n) { return n + (n === 1 ? " turn" : " turns"); }
+function _gmHoldOdds() { return GROUND_MOVES.sink.sure || typeof CARD_BATTLE === "undefined" || !CARD_BATTLE.chances || !(CARD_BATTLE.chances.ult < 1) ? 1 : CARD_BATTLE.chances.ult; }
+function _gmFx(e) { if (typeof elementEffects === "undefined")
+    return null; e._gm = true; elementEffects.push(e); return e; }
+CARD_SHAPES.from_under = { kind: "line", len: () => GROUND_MOVES.under.len, toWall: true, ground: true };
+CARD_ULTS.dustjaw = { kind: "seed", reach: () => GROUND_MOVES.sink.reach, r: () => GROUND_MOVES.sink.r, ground: true, ult: true };
+function groundMoveFire(f, id, S) {
+    if (!f || !S || !S.ok || typeof _cb === "undefined")
+        return false;
+    if (id === "from_under") {
+        const C = GROUND_MOVES, hit = S.mask.filter(_gmFoe);
+        if (!hit.length)
+            return false;
+        const odds = _gmSlowOdds(f), rnd = C.rnd || Math.random, f0 = _gmF();
+        for (const a of hit) {
+            cardBattleSpreadBlow(a, f, f.element || "ground");
+            if (a.dead || !(a.health > 0) || !(rnd() < odds))
+                continue;
+            const was = a.slowed > 0;
+            _cbTcStatus(a, "slow", C.under.slow, f);
+            if (a.slowed > 0 && !was)
+                _gmWord(a, "SLOWED", typeof PRIMARY_STATUS_FX !== "undefined" ? PRIMARY_STATUS_FX.slow.col : "#aeeaff");
+        }
+        f._gmDiveAt = f0;
+        _gmFx({ type: "fromunder", by: f, x: f.x, y: f.y, hexes: S.hit.map(c => [c[0], c[1]]), hits: hit.map(a => [a.x, a.y]), color: C.col.dirt, radius: 0.5, life: C.life.under, maxLife: C.life.under, element: "ground" });
+        return true;
+    }
+    return false;
+}
+function groundUltFire(f, S) {
+    if (!f || !S || !S.ok || typeof _cb === "undefined" || !(f.ultimateCharge >= 100) || !groundUltIs(f))
+        return false;
+    const C = GROUND_MOVES.sink, hit = S.mask.filter(_gmFoe);
+    if (!hit.length)
+        return false;
+    f.ultimateCharge = 0;
+    const amt = (f.power || 10) * C.mult, held = [];
+    for (const a of hit) {
+        if (typeof applyDamage === "function")
+            applyDamage(a, amt, f, f.element || "ground", false, false, typeof DMG_HIT_SPECIAL !== "undefined" ? DMG_HIT_SPECIAL : undefined);
+        if (a.dead || !(a.health > 0))
+            continue;
+        if (!(C.sure || typeof cardBattleStatusOk !== "function" || cardBattleStatusOk(a)))
+            continue;
+        if (typeof techSecondRoot === "function" && techSecondRoot(a)) {
+            held.push(a);
+            _gmWord(a, "ROOTED", typeof TECH_SECOND !== "undefined" ? TECH_SECOND.col.root : "#ff8fc8");
+            if (typeof _cbLogAdd === "function")
+                _cbLogAdd(_cbLogName(a) + " · ROOTED", "you");
+        }
+    }
+    const q = S.main ? _csSq(S.main) : S.A;
+    _gmFx({ type: "sinkhole", by: f, x: q[0], y: q[1], hexes: S.hit.map(c => [c[0], c[1]]), held: held.length, color: GROUND_MOVES.col.dark, radius: C.r + 0.5, life: GROUND_MOVES.life.sink, maxLife: GROUND_MOVES.life.sink, element: "ground" });
+    if (typeof _ultSay === "function")
+        _ultSay(f, "SINKHOLE", GROUND_MOVES.col.dust);
+    return true;
+}
+CARD_SAYS.from_under = f => "<<Each enemy hit:>> " + _csN(Math.round(CARD_SPREAD.share * 100) + "%") + " of its basic hit. " + _csN(Math.round(_gmSlowOdds(f) * 100) + "%") + " chance " + _csKw("SLOWED") + " " + _csN(_gmTurnsWord(GROUND_MOVES.under.slow)) + ".";
+CARD_ULT_SAYS.dustjaw = () => { const p = _gmHoldOdds(); return "1 enemy in " + GROUND_MOVES.sink.reach + " hexes · It + the " + _csSquares(GROUND_MOVES.sink.r, true) + " round it hurt" + (p < 1 ? ". " + _cuN(Math.round(p * 100) + "%") + " chance " : " and ") + _cuK("ROOTED") + " " + _cuN(_gmTurnsWord(GROUND_MOVES.sink.turns)) + ": no MOVE."; };
+function groundMoveInfo(a) {
+    const ids = a && a.evolved && GROUND_MOVES.on ? GROUND_MOVES.of[a.evolved] : null;
+    if (!ids)
+        return null;
+    const out = [], pc = Math.round((typeof CARD_SPREAD !== "undefined" ? CARD_SPREAD.share : 0.6) * 100), cost = typeof ENERGY_COSTS !== "undefined" && ENERGY_COSTS[a.evolved] ? ENERGY_COSTS[a.evolved][0] : null;
+    for (const id of ids)
+        if (id === "from_under")
+            out.push({ h: "SECOND ATTACK · " + GROUND_MOVES.name[id], note: "A card of the card battles: it dives and tunnels straight ahead the way you aim it, and every enemy on the row is hit from underneath. Nobody is pushed or pulled, and it comes back up where it stood.",
+                rows: [["HEXES", "a row of " + GROUND_MOVES.under.len + " from its own, cut where a wall stands"], ["DAMAGE", pc + "% of its basic hit to each enemy on the row, earthquake"], ["SLOWED", Math.round(_gmSlowOdds(a) * 100) + "% chance on each enemy hit, " + _gmTurnsWord(GROUND_MOVES.under.slow)]].concat(cost !== null ? [["ENERGY", String(cost)]] : [], [["RECHARGE", _gmTurnsWord(Math.max(1, Math.ceil(GROUND_MOVES.windup[id] / (typeof CARD_BATTLE !== "undefined" ? CARD_BATTLE.turnSec : 2) - 1e-9)))]]) });
+    return out.length ? out : null;
+}
+function groundAbilityInfo(a) {
+    if (!groundAnchored(a))
+        return null;
+    return { h: "ABILITY · ANCHORED", note: "Always on: it stands in the ground, so nothing can push or pull it. Its own steps are its own: MOVE, and a card that steps it, still work.", rows: [["PUSHES AND PULLS", "none moves it: a blow's knock, a throw, a vortex, a whirlpool"]] };
+}
+function groundUltInfo(a) {
+    if (!groundUltIs(a) || typeof FORM_ULTIMATES === "undefined" || !FORM_ULTIMATES[a.evolved])
+        return null;
+    const u = FORM_ULTIMATES[a.evolved], C = GROUND_MOVES.sink, cost = typeof ENERGY_COSTS !== "undefined" && ENERGY_COSTS[a.evolved] ? ENERGY_COSTS[a.evolved][1] : null, odds = _gmHoldOdds();
+    return { h: "ULTIMATE · " + u.name.toUpperCase(), note: (u.desc || u.name) + ". A card of the card battles: drop it on an enemy.",
+        rows: [["HEXES", "an enemy within " + C.reach + " hexes that it can see, and the " + (typeof _csSquares === "function" ? _csSquares(C.r, true) : 6) + " hexes touching its own"], ["DAMAGE", "×" + C.mult + " its power to each enemy on them, elemental"],
+            ["ROOTED", (odds < 1 ? Math.round(odds * 100) + "% chance on each enemy hit" : "each enemy hit") + ", through its next turn: it cannot move, but it still attacks"]].concat(cost !== null ? [["ENERGY", String(cost)]] : []) };
 }
 ;
 /* js/cubeoptions.js */
@@ -52842,7 +53058,8 @@ const ULT_ICONS = {
     electroskink: '<path d="M4 4h6v6H4zM14 14h6v6h-6z"/><path d="M10 7h7v7M14 17H7v-7"/><path d="M13.5 8.5 11 12h3l-2.5 3.5" stroke-width="1.8"/>',
     hydrastone: '<path d="M2 21h20" /><path d="M3 18c1-7 5-13 12-13 4 0 6 3 4.5 5.5-1.4 2.2-4.5 1.5-4.5-1" fill="none"/><path d="M3 18c4 0 6-2 9-5" />',
     tidestrider: '<path d="M6.5 11a4 4 0 0 1-.3-8A5.5 5.5 0 0 1 16.8 4 3.6 3.6 0 0 1 17.5 11z" fill="currentColor"/><path d="M7 14l-1.5 3M12 14l-1.5 3M17 14l-1.5 3M9.5 19l-1 2.5M14.5 19l-1 2.5"/>',
-    divepod: '<circle cx="7" cy="16" r="3.5"/><circle cx="15.5" cy="12" r="2.6"/><circle cx="11" cy="6" r="2"/><circle cx="18.5" cy="4.5" r="1.3" fill="currentColor"/><path d="M2 21h20"/>'
+    divepod: '<circle cx="7" cy="16" r="3.5"/><circle cx="15.5" cy="12" r="2.6"/><circle cx="11" cy="6" r="2"/><circle cx="18.5" cy="4.5" r="1.3" fill="currentColor"/><path d="M2 21h20"/>',
+    dustjaw: '<ellipse cx="12" cy="16" rx="9.5" ry="4.5" fill="currentColor"/><path d="M12 3v6M9.5 7l2.5 2.5L14.5 7M4 9l2 2.5M20 9l-2 2.5"/>'
 };
 function ultIconSvg(formId) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ULT_ICONS[formId] || ULT_ICON_ANY) + '</svg>'; }
 function _partyUltBall(el, f) {

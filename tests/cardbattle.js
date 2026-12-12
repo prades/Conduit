@@ -1055,10 +1055,10 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
     const ULT = `const rel = (A, a) => { const s = _cb.slots.get(a); return s ? __rel({ x: s.x, y: s.y }, A.P).join() : (a._swallowedBy ? 'IN' : 'none'); }, act = () => { let n = 0; for (; n < 900 && _cb.turn && _cb.turn.who === 'act'; n++) __live(1); return n; },
         foesTurn = () => { for (let i = 0; i < 1200 && _cb.turn && _cb.turn.who === 'foe'; i++) __live(1); }, pass = () => { const f = _cbCurrent(); if (f) { _cb.acted.add(f); _cbAfterAct(frame); } else __live(2); foesTurn(); },
         fx = t => elementEffects.find(e => e.type === t), blows = (by, n) => { const ad = applyDamage; applyDamage = function (t, amt, src) { const h = t && t.health, r = ad.apply(this, arguments); if (t && t.health < h && (src === by || (src && src.by === by))) n.push(t); return r; }; return () => { applyDamage = ad; }; };`;   /* (pass: your squad's cards left unplayed, the enemies' turn had, yours again; blows: the hits of `by` that landed) */
-    check('every evolved form\'s Ultimate has its shape and the place its card is dropped (25, the water line\'s since stage 3): 8 on an enemy, 5 on a floor tile, 12 anywhere', () => {
+    check('every evolved form\'s Ultimate has its shape and the place its card is dropped (26: the water line\'s since its stage 3, DUSTJAW\'s SINKHOLE since the ground line\'s): 9 on an enemy, 5 on a floor tile, 12 anywhere', () => {
         const r = J(`(function(){ const by = { foe: [], tile: [], any: [] }, bad = []; for (const k of Object.keys(EVOLUTIONS).filter(k => !EVOLUTIONS[k].legacy && !formUltPending(k))) { const d = cardShapeDef({ evolved: k }, 'ult'); if (!d || !d.ult) { bad.push(k); continue; } by[cardShapeAim(d)].push(k); }
             return { bad, foe: by.foe.sort().join(), tile: by.tile.sort().join(), any: by.any.sort().join() }; })()`);
-        same(r.bad.join(), '', 'without a shape'); same(r.foe, 'coralcrab,hornshell,hovershell,hydrastone,shrub,staticorb,sundew,thermite', 'dropped on an enemy');
+        same(r.bad.join(), '', 'without a shape'); same(r.foe, 'coralcrab,dustjaw,hornshell,hovershell,hydrastone,shrub,staticorb,sundew,thermite', 'dropped on an enemy');
         same(r.tile, 'blightspider,electroskink,embercowl,rotshard,voidstar', 'dropped on a floor tile'); same(r.any, 'divepod,gooproxy,hammerslug,igloo,jellyram,maw,mimic,quillstone,rimestar,seeper,thunderhead,tidestrider', 'dropped anywhere');
     });
     check('a field keeps its own length in turns and its full damage, a turn\'s worth at a time (THUNDERSTORM, 6 s: 3 turns, the 11 bolts it strikes out of a battle as 4, 4 and 3): 4 as it is played, its turn lasting those 2 s; 4 as the enemies\' turn begins, the enemies waiting; standing still through your turn; its last 3 as the next enemy turn begins; then gone', () => {
@@ -1143,7 +1143,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(r.rocks >= 8 && r.down1 >= 4 && r.down1 < r.rocks && r.down2 === r.rocks, 'its rocks: ' + r.down1 + ' of ' + r.rocks + ' in its turn, ' + r.down2 + ' by the end of the next turn\'s worth');
     });
 
-    check('every Ultimate goes off in a battle and runs out (25, the water line\'s since stage 3; a form with none yet left out): played, its charge spent, its turn over in time; what it leaves is on the battle\'s clock and gone when its turns are over; your turn comes again; its follower on a square of the room after; the battle on, nothing thrown', () => {
+    check('every Ultimate goes off in a battle and runs out (26: the water line\'s since its stage 3, DUSTJAW\'s since the ground line\'s; a form with none yet left out): played, its charge spent, its turn over in time; what it leaves is on the battle\'s clock and gone when its turns are over; your turn comes again; its follower on a square of the room after; the battle on, nothing thrown', () => {
         const r = J(`(function(){ ${ULT} const out = {};
             for (const k of Object.keys(EVOLUTIONS).filter(k => !EVOLUTIONS[k].legacy && !formUltPending(k))) {
                 const A = __shaped(k, [[2, 0], [3, 1], [3, -1]], [[1, 0], [1, 1], [1, -1], [2, -2], [0, 1], [4, 1], [0, -1], [-1, 0]]); if (!A) { out[k] = { err: 'no room' }; continue; }
@@ -1159,7 +1159,7 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
             }
             return out; })()`);
         const bad = [], CLEAR = { tidestrider: 4, divepod: 3, thunderhead: 3, rimestar: 3, igloo: 3, mimic: 4, voidstar: 3, rotshard: 3, shrub: 3, electroskink: 3, blightspider: 5, embercowl: 2, maw: 4, sundew: 4, jellyram: 6, gooproxy: 4, coralcrab: 6 };   // (the round by which what it left is gone: a field of n turns has its last turn's worth as round n's enemy turn begins; a hold, a shield, a copy or a wall of n turns goes as its nth enemy turn ends, round n + 1)
-        same(Object.keys(r).length, 25, 'the forms');
+        same(Object.keys(r).length, 26, 'the forms');
         for (const k in r) { const o = r[k]; if (o.err) { bad.push(k + ': ' + o.err); continue; }
             if (!o.played || !o.spent) bad.push(k + ' not played or its charge kept'); if (!(o.frames > 0 && o.frames < 300)) bad.push(k + ' its turn: ' + o.frames + ' frames'); if (o.loose) bad.push(k + ' left off the clock: ' + o.loose);
             if (CLEAR[k] ? o.clear !== CLEAR[k] : !(o.clear > 0)) bad.push(k + ' gone by round ' + o.clear + (CLEAR[k] ? ', not ' + CLEAR[k] : '')); if (!o.back) bad.push(k + ' your turn did not come again'); if (!o.on) bad.push(k + ' ended the battle'); if (!o.sq) bad.push(k + ' its follower off the squares'); if (!o.did) bad.push(k + ' touched no enemy'); }
@@ -1315,8 +1315,8 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         same(JSON.stringify(r), JSON.stringify(['[[PUSH]] {{1 hex}} back. [[STUNNED]] {{1 turn}}.', 'Each [[PUSH]] {{2 hexes}} out.', 'Each [[PUSH]] {{1 hex}} out.', 'Each [[PUSH]] {{1 hex}}, [[SLOWED]] {{1 turn}}.', '[[PULL]] them in. <<As {{2}} enemy turns begin:>> it shocks.']), 'the words');
     });
 
-    group('THE GROUND LINE IN A BATTLE (docs/GROUND-LINE.md §5.2, stage 2: the three everyday attacks as cards, by the rules every form has; no Secondary and no Ultimate card until its stage 3)');
-    check('DUSTJAW, ADOBE and DUST FEELER: each one\'s cards are its BASIC ATTACK (BITE, GRAVEL, RUBBLE BLAST: Piercing, Elemental, Projectile; "Each hit: 15% chance SLOWED 1 turn"), BLOCK and MOVE, with no Secondary and no Ultimate; the basic card on an enemy in reach is its everyday attack, and it lands; the reach is its class\'s (the next hex; a Mage\'s shot 3 hexes)', () => {
+    group('THE GROUND LINE IN A BATTLE (docs/GROUND-LINE.md §5.2, stage 2: the three everyday attacks as cards, by the rules every form has; a Secondary and an Ultimate card for DUSTJAW since its turn of stage 3, tests/groundmoves.js; none for ADOBE and DUST FEELER until theirs)');
+    check('DUSTJAW, ADOBE and DUST FEELER: each one\'s cards are its BASIC ATTACK (BITE, GRAVEL, RUBBLE BLAST: Piercing, Elemental, Projectile; "Each hit: 15% chance SLOWED 1 turn"), BLOCK and MOVE; DUSTJAW has its Secondary and its Ultimate too (stage 3), ADOBE and DUST FEELER neither yet; the basic card on an enemy in reach is its everyday attack, and it lands; the reach is its class\'s (the next hex; a Mage\'s shot 3 hexes)', () => {
         const r = J(`(function(){ const o = {}; for (const [id, off, far] of [['dustjaw', [1, 0], [2, 0]], ['adobe', [3, 0], [4, 0]], ['dustfeeler', [1, 0], [2, 0]]]) { const A = __shaped(id, [off, far]); if (!A) return null; const f = A.f, cards = cardBattleCards(f), b = cards.find(c => c.kind === 'basic'), seen = new Set();
                 const R = { el: f.element, kinds: cards.map(c => c.kind).sort().join(), name: b && b.name, tag: b && b.tag, dtype: b && b.dtype, fx: b && String(b.fx), art: !!(b && b.art), reach: [_cbCanHit(f, A.foes[0], 'basic', null), _cbCanHit(f, A.foes[1], 'basic', null)], ult: !!followerUltimate(f), moves: evoMoveIds(evolvedDef(f)).length };
                 const h0 = A.foes.map(a => a.health); R.played = cardBattlePlay(f, 'basic', null, A.foes[0]); R.walk = !!(_cb.turn && _cb.turn.walk); let n = 0;
@@ -1325,7 +1325,8 @@ function same(a, b, m) { if (a !== b) throw new Error(`${m}: expected ${JSON.str
         ok(r, 'no room');
         const WANT = { dustjaw: ['BITE', 'piercing', 'dustbite'], adobe: ['GRAVEL', 'elemental', 'gravelburst,shot:gravel'], dustfeeler: ['RUBBLE BLAST', 'projectile', 'rubbleblast'] };
         for (const id of Object.keys(WANT)) { const x = r[id], w = WANT[id];
-            same(JSON.stringify([x.el, x.kinds, x.name, x.tag, x.dtype, x.ult, x.moves, x.art]), JSON.stringify(['ground', 'basic,block,walk', w[0], 'BASIC ATTACK', w[1], false, 0, false]), id + '\'s cards (its element, the kinds, the basic\'s name, tag and type; no Ultimate, no Secondary, no card picture yet)');
+            const has = id === 'dustjaw';   // (its turn of stage 3 is built: FROM UNDER and SINKHOLE)
+            same(JSON.stringify([x.el, x.kinds, x.name, x.tag, x.dtype, x.ult, x.moves, x.art]), JSON.stringify(['ground', has ? 'basic,block,move,ult,walk' : 'basic,block,walk', w[0], 'BASIC ATTACK', w[1], has, 0, false]), id + '\'s cards (its element, the kinds, the basic\'s name, tag and type; its Ultimate and its Secondary since its turn of stage 3, none before; no move of the real-time fights; no card picture yet)');
             ok(/15% chance \[\[SLOWED\]\] \{\{1 turn\}\}|15% chance SLOWED 1 turn/.test(x.fx), id + '\'s basic card does not say its slow: ' + x.fx);
             same(JSON.stringify(x.reach), '[true,false]', id + '\'s reach (the enemy in it, the one a hex further)');
             same(JSON.stringify([x.played, x.walk, x.turn, x.hurt, x.seen]), JSON.stringify([true, false, true, '10', w[2]]), id + '\'s basic card played (no walk, its turn runs and ends, the enemy it was dropped on hurt and no other, its own effect seen)'); }

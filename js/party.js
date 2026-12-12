@@ -378,7 +378,9 @@ const ULT_ICONS = {
     // THE WATER LINE'S (docs/WATER-LINE.md stage 3; the symbols the agent's, provisional)
     hydrastone:   '<path d="M2 21h20" /><path d="M3 18c1-7 5-13 12-13 4 0 6 3 4.5 5.5-1.4 2.2-4.5 1.5-4.5-1" fill="none"/><path d="M3 18c4 0 6-2 9-5" />',   // TIDAL WAVE: a big wave curling over
     tidestrider:  '<path d="M6.5 11a4 4 0 0 1-.3-8A5.5 5.5 0 0 1 16.8 4 3.6 3.6 0 0 1 17.5 11z" fill="currentColor"/><path d="M7 14l-1.5 3M12 14l-1.5 3M17 14l-1.5 3M9.5 19l-1 2.5M14.5 19l-1 2.5"/>',   // RAIN STORM: a cloud and its rain
-    divepod:      '<circle cx="7" cy="16" r="3.5"/><circle cx="15.5" cy="12" r="2.6"/><circle cx="11" cy="6" r="2"/><circle cx="18.5" cy="4.5" r="1.3" fill="currentColor"/><path d="M2 21h20"/>'   // BUBBLE FLOOD: bubbles rising off the floor
+    divepod:      '<circle cx="7" cy="16" r="3.5"/><circle cx="15.5" cy="12" r="2.6"/><circle cx="11" cy="6" r="2"/><circle cx="18.5" cy="4.5" r="1.3" fill="currentColor"/><path d="M2 21h20"/>',   // BUBBLE FLOOD: bubbles rising off the floor
+    // THE GROUND LINE'S (docs/GROUND-LINE.md §5.4, stage 3; the symbol the agent's, provisional)
+    dustjaw:      '<ellipse cx="12" cy="16" rx="9.5" ry="4.5" fill="currentColor"/><path d="M12 3v6M9.5 7l2.5 2.5L14.5 7M4 9l2 2.5M20 9l-2 2.5"/>'   // SINKHOLE: a pit in the floor, the ground going down into it
 };
 function ultIconSvg(formId) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ULT_ICONS[formId] || ULT_ICON_ANY) + '</svg>'; }
 function _partyUltBall(el, f) {

@@ -14,10 +14,16 @@
 //                a fountain under the enemy and falls back, dust at its foot.
 //   DUST FEELER  RUBBLE BLAST (the game's 'rubbleblast' from it to the enemy, and the ground 'impact'; the owner: "A small rubble blast"): its feelers dip forward and its mounds heave (the
 //                model's own action); a puff of dust at its mounds, and chunks of rubble thrown in a low arc to the enemy, scattering off it, dust where they land.
+// STAGE 3 (docs/GROUND-LINE.md §5.4; js/groundmoves.js, cards of the card battles), DUSTJAW's:
+//   FROM UNDER   (the game's 'fromunder', its row of hexes and where each enemy on it stood; the owner: "DUSTJAW dives and tunnels straight ahead"): it drops into the ground and comes back up
+//                (its body sinks and rises over GROUND_MOVES.life.dive frames from f._gmDiveAt); a hump of earth runs out along its row, hex after hex, the floor cracking behind it; under
+//                each enemy on the row the ground bursts up: clods thrown high, a puff of dust, a crack ring. The blows are struck as the card is played; this is only their look.
+//   SINKHOLE     (the game's 'sinkhole' over the enemy picked; the owner: "the ground caves in under a group of enemies"): the floor cracks and drops away: a dark pit opening over its hexes,
+//                darker in its middle, a cracked rim, clods breaking off the rim and sliding in, dust rising off the rim and hanging; it closes over in its last frames.
 // In scope (dist/view3d.js): T. Called once by view3dAttacks (view3d/attacks.js) with its kit K (after the other lines); returns the three forms' entries.
 function view3dGroundForms(K) {
-  const { TAU, clamp, ease, outC, lerp, H, low, floorY, put, FIRE, SMOKE, solid, flat, RINGF, CAP, solidKind } = K;
-  if (!solidKind || !solid || !flat || !RINGF || !SMOKE || !FIRE) throw new Error('the ground line needs the kit\'s solids, flats, haze and glow');
+  const { TAU, clamp, ease, outC, lerp, H, low, floorY, put, FIRE, SMOKE, solid, flat, RINGF, DISCF, CAP, solidKind } = K;
+  if (!solidKind || !solid || !flat || !RINGF || !DISCF || !SMOKE || !FIRE) throw new Error('the ground line needs the kit\'s solids, flats, haze and glow');
   const PI = Math.PI;
   // ── THE COLOURS (as the screen shows them): the dirt #b9925e, its dark, the pale dust, the gravel's greys, ADOBE's light #ffdf9a ──
   const DIRT = [0.73, 0.57, 0.37], DARK = [0.36, 0.28, 0.2], DUSTC = [0.86, 0.78, 0.65], GREY = [0.62, 0.62, 0.6], GREYD = [0.42, 0.42, 0.41], LIGHT = [1, 0.87, 0.6];
@@ -43,10 +49,48 @@ function view3dGroundForms(K) {
     draw(m, age) { const X = m.x, Z = m.y, g = age - 5; if (g < 0 || g > 13) return; const u = g / 13; flat(RINGF, X, floorY(X, Z), Z, 0.18 + 0.5 * outC(u), DARK[0], DARK[1], DARK[2], 0.65 * (1 - u)); } };
 
   // ════════ DUSTJAW (id dustjaw) ════════
+  const DIVE = 22, RUN = 12;   // (frames: its dive, js/groundmoves.js GROUND_MOVES.life.dive; the hump's run along its row)
+  // how far a body sinks to be under the floor: how tall it stands over its foot, in its holder's own units, and a little more (its bounding box, measured once: the view's own note on its body)
+  const BOX = new T.Box3();
+  const tallOf = b => { if (!(b.gmTall > 0)) { const h = b.holder; h.updateMatrixWorld(true); BOX.setFromObject(h); const t = (BOX.max.y - h.position.y) / (h.scale.y || 1); b.gmTall = (t > 0.2 && t < 40 ? t : 2) * 1.08; } return b.gmTall; };
   const JAW = {
     // ITS BODY. BITE: over the attack's 18 frames it lunges (straightens, stretches forward, its mouth opening) and comes back; it stays in its ring of rubble (nothing tilts or lifts it).
-    body(f, b, f0) { clock(b, f0); const k = swing(f); if (k >= 0) act(b, k); },
+    // FROM UNDER (js/groundmoves.js: f._gmDiveAt, the frame its card was played): it drops straight down into the ground by its own height (the floor hides what is under it), is not drawn
+    // while its hump runs out, and comes back up.
+    body(f, b, f0) { clock(b, f0); const dv = f._gmDiveAt !== undefined ? f0 - f._gmDiveAt : -1;
+      if (dv >= 0 && dv < DIVE) { const u = dv / DIVE, down = u < 0.25 ? ease(u / 0.25) : u > 0.7 ? 1 - ease((u - 0.7) / 0.3) : 1, h = b.holder;
+        if (down >= 0.999) { h.visible = false; return; }   // (down: not drawn, nor its shadow)
+        h.position.y -= tallOf(b) * (h.scale.y || 1) * down; return; }
+      const k = swing(f); if (k >= 0) act(b, k); },
     fx: {
+      // FROM UNDER: the hump of earth along its row, the floor cracking behind it; the ground bursting up under each enemy on the row as the hump reaches it
+      fromunder: { pre(e) { return e.type === 'fromunder'; }, claim(e, f) { return e.by === f; }, span: 40,
+        draw(m, age) { const o = m.o, s = m.seed, Hx = o.hexes || [], n = Hx.length; if (!n) return;
+          const X0 = o.x, Z0 = o.y, head = clamp(age / RUN, 0, 1) * n;   // (the hump's head: its n hexes in RUN frames)
+          if (age < DIVE) { const Yf0 = floorY(X0, Z0), k = age < 4 ? age / 4 : age > DIVE - 5 ? Math.max(0, (DIVE - age) / 5) : 1;   // (the hole it went down, its rubble pushed out round it, until it is back up)
+            flat(DISCF, X0, Yf0 + 0.004, Z0, 0.24, 0.08, 0.06, 0.04, 0.9 * k); flat(RINGF, X0, Yf0 + 0.006, Z0, 0.3, DARK[0], DARK[1], DARK[2], 0.7 * k);
+            for (let j = 0; j < (low() ? 4 : 7); j++) { const an = H(j, s, 11) * TAU; chip(X0 + Math.cos(an) * 0.3, Yf0 + 0.05, Z0 + Math.sin(an) * 0.3, 0.08 + 0.05 * H(j, s, 12), j * 2.1, j % 2 ? DIRT : DARK); } }
+          for (let i = 0; i < n; i++) { const k = head - i; if (k <= 0) break; const c = Hx[i], fade = age < 22 ? 1 : Math.max(0, 1 - (age - 22) / 12); flat(RINGF, c[0], floorY(c[0], c[1]), c[1], 0.3, DARK[0], DARK[1], DARK[2], 0.5 * Math.min(1, k) * fade); }   // (the cracked track)
+          if (age <= RUN) { const i0 = Math.min(n - 1, Math.floor(head)), a = i0 ? Hx[i0 - 1] : [X0, Z0], c = Hx[i0], t = Math.min(1, head - i0), x = lerp(a[0], c[0], t), z = lerp(a[1], c[1], t), Yf = floorY(x, z);   // (the hump itself)
+            dust(x, Yf + 0.12, z, 0.36, DUSTC, 0.85); dust(x, Yf + 0.2, z, 0.24, DIRT, 0.8);
+            for (let j = 0; j < (low() ? 2 : 4); j++) { const hop = Math.abs(Math.sin(age * 0.9 + j * 1.7)); chip(x + (H(j, s, 1) - 0.5) * 0.3, Yf + 0.08 + 0.14 * hop, z + (H(j, s, 2) - 0.5) * 0.3, 0.07, age * 0.5 + j, j % 2 ? DIRT : DARK); } }
+          const hits = o.hits || [];
+          for (let q = 0; q < hits.length; q++) { const p = hits[q], g = age - Math.min(RUN, Math.hypot(p[0] - X0, p[1] - Z0) * (RUN / Math.max(1, n))); if (g < 0 || g > 26) continue; const Yf = floorY(p[0], p[1]), nn = low() ? 5 : 9;   // (up under an enemy as the hump reaches it)
+            if (g < 12) { const u = g / 12; flat(RINGF, p[0], Yf, p[1], 0.18 + 0.5 * outC(u), DARK[0], DARK[1], DARK[2], 0.7 * (1 - u)); }
+            for (let i = 0; i < nn; i++) { const an = H(i, s, q * 9 + 3) * TAU, v = 0.008 + 0.018 * H(i, s, q * 9 + 4), y = Yf + 0.04 + (0.07 + 0.045 * H(i, s, q * 9 + 5)) * g - 0.0045 * g * g; if (y < Yf + 0.01) continue;
+              chip(p[0] + Math.cos(an) * (0.08 + v * g), y, p[1] + Math.sin(an) * (0.08 + v * g), 0.07 + 0.06 * H(i, s, q * 9 + 6), g * 0.4 + i * 1.7, i % 2 ? DIRT : DARK); }
+            if (g < 16) { const u = g / 16; for (let i = 0; i < (low() ? 3 : 5); i++) { const an = H(i, s, q * 9 + 8) * TAU, dd = 0.1 + 0.34 * outC(u); dust(p[0] + Math.cos(an) * dd, Yf + 0.14 + 0.24 * u, p[1] + Math.sin(an) * dd, 0.22 + 0.2 * u, DUSTC, 0.75 * (1 - u)); } } } } },
+      // SINKHOLE: the pit over the enemy picked and the hexes touching it
+      sinkhole: { pre(e) { return e.type === 'sinkhole'; }, claim(e, f) { return e.by === f; }, span: 76,
+        draw(m, age) { const o = m.o, s = m.seed, X = o.x, Z = o.y, Yf = floorY(X, Z), R = o.radius || 1.5, L = o.maxLife || 70;
+          const open = outC(clamp(age / 14, 0, 1)), close = age > L - 16 ? clamp((L - age) / 16, 0, 1) : 1, k = open * close; if (k <= 0) return;
+          flat(DISCF, X, Yf, Z, R * k, 0.1, 0.075, 0.05, 0.85 * close); flat(DISCF, X, Yf + 0.004, Z, R * 0.62 * k, 0.03, 0.02, 0.015, 0.9 * close);   // (the pit: dark, darker in its middle)
+          flat(RINGF, X, Yf + 0.008, Z, R * k * 1.04, DARK[0], DARK[1], DARK[2], 0.85 * close);   // (its cracked rim)
+          if (age < 10) { const u = age / 10; flat(RINGF, X, Yf, Z, R * (0.4 + 0.9 * outC(u)), DARK[0], DARK[1], DARK[2], 0.6 * (1 - u)); }   // (the crack running out as the floor gives way)
+          const n = low() ? 8 : 16; for (let i = 0; i < n; i++) { const t = age - H(i, s, 1) * 18; if (t < 0 || t > 26) continue; const an = H(i, s, 2) * TAU, u = t / 26, d = R * (1 - 0.7 * u * u);   // (clods breaking off its rim and sliding in)
+            chip(X + Math.cos(an) * d, Yf + 0.12 - 0.1 * u, Z + Math.sin(an) * d, 0.08 + 0.07 * H(i, s, 3), t * 0.4 + i * 1.9, i % 2 ? DIRT : DARK); }
+          const nd = low() ? 5 : 9; for (let i = 0; i < nd; i++) { const t = age - H(i, s, 4) * 10; if (t < 0 || t > 40) continue; const an = H(i, s, 5) * TAU, u = t / 40; dust(X + Math.cos(an) * R * 0.95, Yf + 0.16 + 0.5 * u, Z + Math.sin(an) * R * 0.95, 0.3 + 0.3 * u, DUSTC, 0.6 * (1 - u)); }   // (dust off its rim)
+          if (age < 30) haze(X, Yf + 0.3, Z, R * 1.6, DUSTC, 0.22 * (1 - age / 30)); } },
       // BITE, where it clamps on (the jaws are there about 6 frames in): dust shaken up, clods of dirt thrown off and falling
       dustbite: { pre(e) { return e.type === 'dustbite'; }, claim(e, f) { return e.by === f; }, span: 28,
         draw(m, age) { const s = m.seed, X = m.x, Z = m.y, Yf = floorY(X, Z), g = age - 6; if (g < 0) return;

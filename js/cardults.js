@@ -153,7 +153,7 @@ function cardUltFire(f, S, T) {
     const def = S.def, fx0 = new Set(typeof elementEffects !== "undefined" ? elementEffects : []), dc0 = new Set(typeof rotDecoys !== "undefined" ? rotDecoys : []), rf0 = new Set(typeof techReefs !== "undefined" ? techReefs : []), p0 = [f.x, f.y];
     T.fx0 = fx0; let fired = false;
     S.stage = "aim";
-    try { fired = def.kind === "net" ? _cuNet(f, S) : def.fault ? _cuFault(f, S) : (typeof followerUltFire === "function" ? followerUltFire(f) : false); }
+    try { fired = def.kind === "net" ? _cuNet(f, S) : def.fault ? _cuFault(f, S) : def.ground && typeof groundUltFire === "function" ? groundUltFire(f, S) : (typeof followerUltFire === "function" ? followerUltFire(f) : false); }   // (a GROUND form's Ultimate, a card of the card battles: js/groundmoves.js)
     finally { S.stage = "area"; }
     if (!fired) return false;
     const now = typeof elementEffects !== "undefined" ? elementEffects.filter(e => !fx0.has(e)) : [];

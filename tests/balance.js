@@ -13,11 +13,11 @@ function ok(c, m) { if (!c) throw new Error(m); }
     const B = require(path.join(ROOT, 'tools/balance.js')), html = await B.make();
     group('THE BALANCE PAGE');
     check('balance.html is what the code makes now (node tools/balance.js)', () => ok(rd('balance.html') === html, 'stale: run node tools/balance.js'));
-    check('every evolved form is on it once, none says "locked", only the GROUND line\'s three say "not designed yet" (no Ultimate until its stage 3: docs/GROUND-LINE.md §5.2; the water line\'s three have theirs since stage 3), and no build history is on it', () => {
+    check('every evolved form is on it once, none says "locked", only the GROUND line\'s ADOBE and DUST FEELER say "not designed yet" (no Ultimate until their turn of its stage 3: docs/GROUND-LINE.md §5.4; DUSTJAW has its own since stage 3, the water line\'s three theirs since their stage 3), and no build history is on it', () => {
         const forms = html.split('<tr><td><b>').length - 1;
         ok(forms >= 21 * 2, 'forms listed: ' + forms);
         const pending = html.split('<tr><td><b>').slice(1).filter(r => /NOT DESIGNED YET/i.test(r)).map(r => r.slice(0, r.indexOf('</b>'))).sort().join();
-        ok(pending === 'ADOBE,DUST FEELER,DUSTJAW', 'the forms with no Ultimate yet: ' + pending); ok(!/LOCKED/.test(html), 'an Ultimate showed locked');
+        ok(pending === 'ADOBE,DUST FEELER', 'the forms with no Ultimate yet: ' + pending); ok(!/LOCKED/.test(html), 'an Ultimate showed locked');
         ok(!/\bsince build\b|\bthe owner\b/i.test(html), 'history on the page');
     });
     check('the measured table is there and says which build it was run on', () => { ok(/Measured: what each mode did/.test(html), 'no measured table'); ok(/was run on build <b>20\d\d-\d\d-\d\d[a-z]+<\/b>/.test(html), 'no build named'); });

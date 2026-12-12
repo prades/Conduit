@@ -41747,8 +41747,8 @@ function view3dWaterForms(K) {
 ;
 /* view3d/attacks_ground.js */
 function view3dGroundForms(K) {
-    const { TAU, clamp, ease, outC, lerp, H, low, floorY, put, FIRE, SMOKE, solid, flat, RINGF, CAP, solidKind } = K;
-    if (!solidKind || !solid || !flat || !RINGF || !SMOKE || !FIRE)
+    const { TAU, clamp, ease, outC, lerp, H, low, floorY, put, FIRE, SMOKE, solid, flat, RINGF, DISCF, CAP, solidKind } = K;
+    if (!solidKind || !solid || !flat || !RINGF || !DISCF || !SMOKE || !FIRE)
         throw new Error('the ground line needs the kit\'s solids, flats, haze and glow');
     const PI = Math.PI;
     const DIRT = [0.73, 0.57, 0.37], DARK = [0.36, 0.28, 0.2], DUSTC = [0.86, 0.78, 0.65], GREY = [0.62, 0.62, 0.6], GREYD = [0.42, 0.42, 0.41], LIGHT = [1, 0.87, 0.6];
@@ -41777,10 +41777,121 @@ function view3dGroundForms(K) {
     const IMPACT = { pre(e) { return isGroundHit(e); }, find(e, f) { return isGroundHit(e) && hitBy(e, f); }, claim() { return true; }, span: 20,
         draw(m, age) { const X = m.x, Z = m.y, g = age - 5; if (g < 0 || g > 13)
             return; const u = g / 13; flat(RINGF, X, floorY(X, Z), Z, 0.18 + 0.5 * outC(u), DARK[0], DARK[1], DARK[2], 0.65 * (1 - u)); } };
+    const DIVE = 22, RUN = 12;
+    const BOX = new T.Box3();
+    const tallOf = b => { if (!(b.gmTall > 0)) {
+        const h = b.holder;
+        h.updateMatrixWorld(true);
+        BOX.setFromObject(h);
+        const t = (BOX.max.y - h.position.y) / (h.scale.y || 1);
+        b.gmTall = (t > 0.2 && t < 40 ? t : 2) * 1.08;
+    } return b.gmTall; };
     const JAW = {
-        body(f, b, f0) { clock(b, f0); const k = swing(f); if (k >= 0)
-            act(b, k); },
+        body(f, b, f0) {
+            clock(b, f0);
+            const dv = f._gmDiveAt !== undefined ? f0 - f._gmDiveAt : -1;
+            if (dv >= 0 && dv < DIVE) {
+                const u = dv / DIVE, down = u < 0.25 ? ease(u / 0.25) : u > 0.7 ? 1 - ease((u - 0.7) / 0.3) : 1, h = b.holder;
+                if (down >= 0.999) {
+                    h.visible = false;
+                    return;
+                }
+                h.position.y -= tallOf(b) * (h.scale.y || 1) * down;
+                return;
+            }
+            const k = swing(f);
+            if (k >= 0)
+                act(b, k);
+        },
         fx: {
+            fromunder: { pre(e) { return e.type === 'fromunder'; }, claim(e, f) { return e.by === f; }, span: 40,
+                draw(m, age) {
+                    const o = m.o, s = m.seed, Hx = o.hexes || [], n = Hx.length;
+                    if (!n)
+                        return;
+                    const X0 = o.x, Z0 = o.y, head = clamp(age / RUN, 0, 1) * n;
+                    if (age < DIVE) {
+                        const Yf0 = floorY(X0, Z0), k = age < 4 ? age / 4 : age > DIVE - 5 ? Math.max(0, (DIVE - age) / 5) : 1;
+                        flat(DISCF, X0, Yf0 + 0.004, Z0, 0.24, 0.08, 0.06, 0.04, 0.9 * k);
+                        flat(RINGF, X0, Yf0 + 0.006, Z0, 0.3, DARK[0], DARK[1], DARK[2], 0.7 * k);
+                        for (let j = 0; j < (low() ? 4 : 7); j++) {
+                            const an = H(j, s, 11) * TAU;
+                            chip(X0 + Math.cos(an) * 0.3, Yf0 + 0.05, Z0 + Math.sin(an) * 0.3, 0.08 + 0.05 * H(j, s, 12), j * 2.1, j % 2 ? DIRT : DARK);
+                        }
+                    }
+                    for (let i = 0; i < n; i++) {
+                        const k = head - i;
+                        if (k <= 0)
+                            break;
+                        const c = Hx[i], fade = age < 22 ? 1 : Math.max(0, 1 - (age - 22) / 12);
+                        flat(RINGF, c[0], floorY(c[0], c[1]), c[1], 0.3, DARK[0], DARK[1], DARK[2], 0.5 * Math.min(1, k) * fade);
+                    }
+                    if (age <= RUN) {
+                        const i0 = Math.min(n - 1, Math.floor(head)), a = i0 ? Hx[i0 - 1] : [X0, Z0], c = Hx[i0], t = Math.min(1, head - i0), x = lerp(a[0], c[0], t), z = lerp(a[1], c[1], t), Yf = floorY(x, z);
+                        dust(x, Yf + 0.12, z, 0.36, DUSTC, 0.85);
+                        dust(x, Yf + 0.2, z, 0.24, DIRT, 0.8);
+                        for (let j = 0; j < (low() ? 2 : 4); j++) {
+                            const hop = Math.abs(Math.sin(age * 0.9 + j * 1.7));
+                            chip(x + (H(j, s, 1) - 0.5) * 0.3, Yf + 0.08 + 0.14 * hop, z + (H(j, s, 2) - 0.5) * 0.3, 0.07, age * 0.5 + j, j % 2 ? DIRT : DARK);
+                        }
+                    }
+                    const hits = o.hits || [];
+                    for (let q = 0; q < hits.length; q++) {
+                        const p = hits[q], g = age - Math.min(RUN, Math.hypot(p[0] - X0, p[1] - Z0) * (RUN / Math.max(1, n)));
+                        if (g < 0 || g > 26)
+                            continue;
+                        const Yf = floorY(p[0], p[1]), nn = low() ? 5 : 9;
+                        if (g < 12) {
+                            const u = g / 12;
+                            flat(RINGF, p[0], Yf, p[1], 0.18 + 0.5 * outC(u), DARK[0], DARK[1], DARK[2], 0.7 * (1 - u));
+                        }
+                        for (let i = 0; i < nn; i++) {
+                            const an = H(i, s, q * 9 + 3) * TAU, v = 0.008 + 0.018 * H(i, s, q * 9 + 4), y = Yf + 0.04 + (0.07 + 0.045 * H(i, s, q * 9 + 5)) * g - 0.0045 * g * g;
+                            if (y < Yf + 0.01)
+                                continue;
+                            chip(p[0] + Math.cos(an) * (0.08 + v * g), y, p[1] + Math.sin(an) * (0.08 + v * g), 0.07 + 0.06 * H(i, s, q * 9 + 6), g * 0.4 + i * 1.7, i % 2 ? DIRT : DARK);
+                        }
+                        if (g < 16) {
+                            const u = g / 16;
+                            for (let i = 0; i < (low() ? 3 : 5); i++) {
+                                const an = H(i, s, q * 9 + 8) * TAU, dd = 0.1 + 0.34 * outC(u);
+                                dust(p[0] + Math.cos(an) * dd, Yf + 0.14 + 0.24 * u, p[1] + Math.sin(an) * dd, 0.22 + 0.2 * u, DUSTC, 0.75 * (1 - u));
+                            }
+                        }
+                    }
+                } },
+            sinkhole: { pre(e) { return e.type === 'sinkhole'; }, claim(e, f) { return e.by === f; }, span: 76,
+                draw(m, age) {
+                    const o = m.o, s = m.seed, X = o.x, Z = o.y, Yf = floorY(X, Z), R = o.radius || 1.5, L = o.maxLife || 70;
+                    const open = outC(clamp(age / 14, 0, 1)), close = age > L - 16 ? clamp((L - age) / 16, 0, 1) : 1, k = open * close;
+                    if (k <= 0)
+                        return;
+                    flat(DISCF, X, Yf, Z, R * k, 0.1, 0.075, 0.05, 0.85 * close);
+                    flat(DISCF, X, Yf + 0.004, Z, R * 0.62 * k, 0.03, 0.02, 0.015, 0.9 * close);
+                    flat(RINGF, X, Yf + 0.008, Z, R * k * 1.04, DARK[0], DARK[1], DARK[2], 0.85 * close);
+                    if (age < 10) {
+                        const u = age / 10;
+                        flat(RINGF, X, Yf, Z, R * (0.4 + 0.9 * outC(u)), DARK[0], DARK[1], DARK[2], 0.6 * (1 - u));
+                    }
+                    const n = low() ? 8 : 16;
+                    for (let i = 0; i < n; i++) {
+                        const t = age - H(i, s, 1) * 18;
+                        if (t < 0 || t > 26)
+                            continue;
+                        const an = H(i, s, 2) * TAU, u = t / 26, d = R * (1 - 0.7 * u * u);
+                        chip(X + Math.cos(an) * d, Yf + 0.12 - 0.1 * u, Z + Math.sin(an) * d, 0.08 + 0.07 * H(i, s, 3), t * 0.4 + i * 1.9, i % 2 ? DIRT : DARK);
+                    }
+                    const nd = low() ? 5 : 9;
+                    for (let i = 0; i < nd; i++) {
+                        const t = age - H(i, s, 4) * 10;
+                        if (t < 0 || t > 40)
+                            continue;
+                        const an = H(i, s, 5) * TAU, u = t / 40;
+                        dust(X + Math.cos(an) * R * 0.95, Yf + 0.16 + 0.5 * u, Z + Math.sin(an) * R * 0.95, 0.3 + 0.3 * u, DUSTC, 0.6 * (1 - u));
+                    }
+                    if (age < 30)
+                        haze(X, Yf + 0.3, Z, R * 1.6, DUSTC, 0.22 * (1 - age / 30));
+                } },
             dustbite: { pre(e) { return e.type === 'dustbite'; }, claim(e, f) { return e.by === f; }, span: 28,
                 draw(m, age) {
                     const s = m.seed, X = m.x, Z = m.y, Yf = floorY(X, Z), g = age - 6;
